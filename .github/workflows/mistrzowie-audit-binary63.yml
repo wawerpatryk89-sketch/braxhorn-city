@@ -19,7 +19,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api repos/$GITHUB_REPOSITORY/actions/jobs/141013578287/logs > /tmp/job.log
+          gh api --allow-escape-sequences repos/$GITHUB_REPOSITORY/actions/jobs/141013578287/logs > /tmp/job.log || true
           grep -E 'APK delivery failed|No space left|Release delivery:|asset.*(large|limit)|exceeds.*limit' /tmp/job.log | tail -20 || true
           gh run download 46156294283 -R "$GITHUB_REPOSITORY" -n 'mistrzowie-apk-46156294283-1-1d8aefebd83abbfe5f5ba99a43ee02461179b55c' -D original
           cd original
