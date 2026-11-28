@@ -11,7 +11,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import zipfile
 from pipeline import configuration
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -271,23 +270,15 @@ def api(path):
     return json.loads(command("gh", "api", path))
 
 
-def verify_artifact_contents(repo, artifact_id, manifest):
-    # Stream the ZIP to disk: the APK can be too large to hold twice in RAM.
+def verify_artifact_contents(repo, artifact, manifest):
     with tempfile.TemporaryDirectory(prefix="mistrzowie-artifact-") as tmp:
-        archive = Path(tmp) / "artifact.zip"
-        with archive.open("wb") as output:
-            subprocess.run(["gh", "api", f"repos/{repo}/actions/artifacts/{artifact_id}/zip"],
-                           stdout=output, check=True)
-        with zipfile.ZipFile(archive) as bundle:
-            matches = [entry for entry in bundle.infolist() if entry.filename == manifest["file"]]
-            if len(matches) != 1 or matches[0].file_size != manifest["bytes"]:
-                raise RuntimeError("Actions artifact APK missing, duplicated or wrong size")
-            h = hashlib.sha256()
-            with bundle.open(matches[0]) as apk:
-                for block in iter(lambda: apk.read(1024 * 1024), b""):
-                    h.update(block)
-            if h.hexdigest() != manifest["sha256"]:
-                raise RuntimeError("Actions artifact APK SHA-256 differs")
+        command("gh", "run", "download", str(artifact["workflow_run"]["id"]),
+                "--repo", repo, "--name", artifact["name"], "--dir", tmp)
+        apk = Path(tmp) / manifest["file"]
+        if not apk.is_file() or apk.stat().st_size != manifest["bytes"]:
+            raise RuntimeError("Actions artifact APK missing or wrong size")
+        if digest(apk) != manifest["sha256"]:
+            raise RuntimeError("Actions artifact APK SHA-256 differs")
 
 
 def verify():
@@ -309,7 +300,7 @@ def verify():
                 raise RuntimeError("Artifact belongs to a different commit")
             if str(artifact["workflow_run"]["id"]) != manifest["runId"]:
                 raise RuntimeError("Artifact belongs to a different workflow run")
-            verify_artifact_contents(repo, artifact_id, manifest)
+            verify_artifact_contents(repo, artifact, manifest)
             delivery["artifactUrl"] = os.environ["APK_ARTIFACT_URL"]
             delivery["artifactId"] = artifact["id"]
         except Exception as e:
