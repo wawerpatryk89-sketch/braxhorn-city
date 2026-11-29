@@ -26,7 +26,7 @@ class R1AndroidReceiptSafety(unittest.TestCase):
         self.assertIn('exit 1', WORKFLOW)
 
     def test_invalid_payload_is_still_rejected(self):
-        self.assertIn("len(data) != 68", VALIDATOR)
+        self.assertIn("len(data) not in (68, 84)", VALIDATOR)
         self.assertIn("Expected one city sea component", VALIDATOR)
         self.assertIn("sys.exit(1)", VALIDATOR)
 
