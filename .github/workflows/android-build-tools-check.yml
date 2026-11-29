@@ -7,6 +7,9 @@ on:
       - unity-tools/claude/rejon_buildu.py
       - unity-tools/claude/check_apk_scene_bounds.py
       - unity-tools/claude/test_*.py
+      - unity-tools/validation/requirements.txt
+      - unity-city/Assets/Claude/Runtime/BraxAkwen.cs
+      - unity-city/Assets/Claude/Runtime/BraxMorzeZaKamera.cs
       - .github/workflows/android-build-tools-check.yml
   workflow_dispatch:
 permissions:
@@ -22,7 +25,7 @@ jobs:
           # Testy odczytują rzeczywiste pliki generatorów Unity, manifesty paczek, narzędzia i źródła.
           # 16.11: pobranie rzadkie (wzorce, nie stożek) — całe repo BEZ zaszyfrowanych paczek (.cms, .tar.gz.enc, .ogg.enc ~1.3 GB),
           # dev/, public/, asset-library/, unity-preview/ (~250 MB zamiast ~2 GB). Testy paczek sprawdzają pliki pominięte przez indeks
-          # gita (unity-tools/claude/repo_pliki.py). Wcześniej stożek bez Prywatne/, sklep/, Source/ — 23 testy padały na każdym pushu.
+          # gita (unity-tools/claude/repo_pliki.py). Wyjątki niżej: sześć paczek, których testy celowo sprawdzają także zawartość na dysku.
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -34,4 +37,11 @@ jobs:
             !*.cms
             !*.tar.gz.enc
             !*.ogg.enc
+            /unity-city/Prywatne/braxhorn-zdjecia-bydgoszcz-01/*.cms
+            /unity-city/Prywatne/braxhorn-sklep-pojazdy-01/*.cms
+            /unity-city/Prywatne/braxhorn-sklep-bet-01/*.cms
+            /unity-city/Prywatne/braxhorn-sklep-nieruchomosci-01/*.cms
+            /unity-city/Prywatne/braxhorn-sklep-banery-r1-01/*.cms
+            /unity-city/Prywatne/braxhorn-sklep-szyldy-r1-01/*.cms
+      - run: python3 -m pip install --disable-pip-version-check -q -r unity-tools/validation/requirements.txt
       - run: python3 -m unittest discover -s unity-tools/claude -p 'test_*.py' -v
