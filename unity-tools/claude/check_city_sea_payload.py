@@ -26,11 +26,15 @@ PLAYER_FILES = ("level1", "globalgamemanagers.assets")
 
 
 def decode_payload(data):
-    if len(data) != 68:
-        raise ValueError(f'BraxMorzeZaKamera has {len(data)} bytes; expected 68 with four serialized fields')
-    material_file, material_id, cell, half_grid, x, y, width, height = struct.unpack('<iqfi4f', data[32:])
+    if len(data) not in (68, 84):
+        raise ValueError(f'BraxMorzeZaKamera has {len(data)} bytes; expected 68 or 84 bytes')
+    material_file, material_id, cell, half_grid, x, y, width, height = struct.unpack('<iqfi4f', data[32:68])
     if material_id == 0 or not all(math.isfinite(v) for v in (cell, x, y, width, height)) or cell <= 0 or half_grid <= 0 or width <= 0 or height <= 0:
         raise ValueError('Sea settings/material reference are invalid')
+    if len(data) == 84:
+        island = struct.unpack_from('<4f', data, 68)
+        if not all(math.isfinite(v) for v in island) or island[2] <= 0 or island[3] <= 0:
+            raise ValueError('Invalid fine island water rectangle')
     return dict(bytes=len(data), material_file=material_file, material_id=material_id,
                 cell=cell, half_grid=half_grid, port_rectangle=[x, y, width, height])
 
