@@ -70,7 +70,7 @@ jobs:
       run: |
         # 24.11 (build 45304516914): fetch_region liczy tekstury pochodne (lakier_blacha, plyty_szare, tynki Bydgoszczy) w numpy —
         # bez niego „BRAK TEKSTURY … No module named 'numpy'” i osiedle/Stary Rynek w gładkich kolorach
-        python3 -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
+        python3 -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.3.5
         python3 unity-tools/claude/fetch_polyhaven.py
         python3 unity-tools/claude/fetch_region.py
         python3 unity-tools/claude/fetch_morze_mistrzow.py
@@ -691,7 +691,7 @@ jobs:
           ${{ steps.library_profile.outputs.prefix }}
     - name: Trwala kopia Library gdy Actions usunelo cache
       id: durable_download
-      if: ${{ !cancelled() && steps.bibl_and.outputs.cache-matched-key == '' }}
+      if: ${{ success() && steps.bibl_and.outputs.cache-matched-key == '' }}
       continue-on-error: true
       env:
         GH_TOKEN: ${{ github.token }}
@@ -973,7 +973,7 @@ jobs:
         cat unity-city/Assets/PlayableGenerated/ClaudeNova/venues.json || echo 'BRAK raportu drzwi'
         cat unity-city/Assets/PlayableGenerated/ClaudeRegion/region.json || echo 'BRAK raportu regionu'
     - name: Wgraj APK do ukrytego wydania (instalacja na Androidzie)
-      if: always() && !cancelled() && steps.etap.outputs.etap1 != 'true'
+      if: always() && !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') && steps.etap.outputs.etap1 != 'true'
       env:
         GH_TOKEN: ${{ github.token }}
         REL: claude-region-preview
