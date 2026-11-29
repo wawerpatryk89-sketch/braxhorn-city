@@ -138,7 +138,7 @@ internal static class BraxMiastoMotory
     /// żebym mógł jeździć, bo to za dużo chodzenia”): pierwsze wolne miejsce z listy (płaska nawierzchnia, wolne 1.1 × 3.5 m).</summary>
     public static BraxVessel PodSilownia(Transform rodzic, IList<Vector3> miejsca, Vector3 przodem)
     {
-        if (!SaMotory) { Debug.Log("DO POPRAWKI: BRAXHORN_MOTOR_SILOWNIA brak paczki " + PaczkaMotory + " — ścigacza pod siłownią nie ma"); return null; }
+        if (!SaMotory && !SaPojazdyWlasciciela) { Debug.Log("DO POPRAWKI: BRAXHORN_MOTOR_SILOWNIA brak paczki " + PaczkaMotory + " — ścigacza pod siłownią nie ma"); return null; }
         przodem.y = 0f; przodem.Normalize(); float yaw = Quaternion.LookRotation(przodem).eulerAngles.y;
         Physics.SyncTransforms();
         for (int i = 0; i < miejsca.Count; i++)
@@ -150,6 +150,7 @@ internal static class BraxMiastoMotory
             // 18.11 15:13: ścigacz właściciela z zipa (gdy paczka jest), inaczej sportowy z paczki motocykli
             bool wl = SaPojazdyWlasciciela; string plik = wl ? ScigaczWlasciciela : Motory[0];
             var v = wl ? Motor(rodzic, PaczkaWlasciciela, ScigaczWlasciciela, p, yaw) : Motor(rodzic, 0, p, yaw);
+            if (!v && wl && SaMotory) { plik = Motory[0]; v = Motor(rodzic, 0, p, yaw); }
             if (!v) continue;
             v.name = "Ścigacz pod siłownią BRAXHORN · " + plik;
             Physics.SyncTransforms();

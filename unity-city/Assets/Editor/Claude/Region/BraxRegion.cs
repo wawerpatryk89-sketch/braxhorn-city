@@ -123,6 +123,16 @@ public static class BraxRegion
         // każdy zakamarek, każdy detal”): pomiar CAŁEGO miasta automatem po ustawieniu wszystkiego — auta, rośliny i meble na ziemi,
         // prześwity ścian we wnętrzach z podszyciem od środka (BraxKontrolaZakamarkow, raport Logs/r1-zakamarki.json).
         Step("kontrola zakamarków: auta, rośliny i meble na nawierzchni, prześwity ścian we wnętrzach (podszycie tynkiem)", () => BraxKontrolaZakamarkow.Wykonaj(world, root));
+        // 29.11: właściciel chce jeden pojazd do jazdy pod siłownią, bez przywracania ruchu aut ani NPC.
+        Step("pojazd gracza pod siłownią (Portowa, poza wejściem)", () =>
+        {
+            // Południowy chodnik Portowej: z 20.45…23.755; wejście siłowni x 2.5…9.5 zostaje wolne.
+            var miejsca = new List<Vector3>();
+            foreach (float x in new[] { 11.8f, 0f, -5f, 16.5f, -9f })
+                miejsca.Add(new Vector3(x, .15f, 22.9f));
+            if (!BraxMiastoMotory.PodSilownia(root, miejsca, Vector3.right))
+                Note("DO POPRAWKI: brak wolnego miejsca lub modelu motocykla gracza przy siłowni");
+        });
         // 16.11 (zasada OBRAZ — minimum Osiedle): słońce, otoczenie, mgła, kamera, przejście koloru (BraxR1Obraz)
         Step("obraz R1 wg zasady globalnej (słońce 1.24, otoczenie, mgła, bliska płaszczyzna 0.25, kolor 1.15/1.06)", () => BraxR1Obraz.Zastosuj(root));
         // Na końcu: przesunięcie głębi dla wszystkiego, co dobudowane (anty-migotanie).
