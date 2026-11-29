@@ -61,6 +61,13 @@ public sealed class BraxMorzeZaKamera : MonoBehaviour
     {
         var cam = Camera.main; if (!cam) return;
         var p = cam.transform.position;
+        // Nie wygaszaj stopniowo zasłony na lądzie: ma zniknąć w tej samej klatce.
+        if (!BraxAkwen.NadMorzem(p))
+        {
+            sztorm = mgla = 0f;
+            if (wiatr) { wiatr.volume = 0f; if (wiatr.isPlaying) wiatr.Stop(); }
+            return;
+        }
         float pr = BraxAkwen.Prad(p); int rod = BraxAkwen.Rodzaj;
         sztorm = Mathf.MoveTowards(sztorm, rod == 1 ? Mathf.Clamp01(pr * 1.4f) : 0f, Time.deltaTime * .5f);
         mgla = Mathf.MoveTowards(mgla, BraxAkwen.Mgla(p), Time.deltaTime * 2f);
@@ -96,6 +103,8 @@ public sealed class BraxMorzeZaKamera : MonoBehaviour
 
     void OnGUI()
     {
+        var cam = Camera.main;
+        if (!cam || !BraxAkwen.NadMorzem(cam.transform.position)) return;
         if (!biel) Tekstury();
         var full = new Rect(0, 0, Screen.width, Screen.height);
         if (sztorm > .01f)

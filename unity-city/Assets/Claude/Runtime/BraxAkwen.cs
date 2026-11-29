@@ -27,10 +27,14 @@ public static class BraxAkwen
     public static int Rodzaj;                 // 0 brak, 1 sztorm (wschód), 2 za pętlą (awaryjnie), 4 brzeg bez kolizji
     public static float Ciemno;               // do kiedy przyciemnienie po przeniesieniu (Time.unscaledTime)
 
+    // R1: po rozszerzeniu Bydgoszczy ląd sięga za północny pas pętli. Brda nie jest morzem.
+    public static bool NadMorzem(Vector3 p) => !BraxMiastoGranice.Lad(p.x, p.z);
+
     /// <summary>0 w akwenie, 0…1 w pasie miękkim, ≥ 1 za twardą granicą; doSrodka — kierunek powrotu (poziomo).</summary>
     public static float Prad(Vector3 p, out Vector3 doSrodka)
     {
         float t = 0f; Rodzaj = 0;
+        if (!NadMorzem(p)) { doSrodka = Vector3.zero; return 0f; }
         float te = (p.x - MiekkaX) / (TwardaX - MiekkaX); if (te > t) { t = te; Rodzaj = 1; }
         // za pasem mgły (gdyby przeniesienie zawiodło) — granica awaryjna
         float tn = Mathf.Max((p.z - (PetlaN + PasMgly + 60f)) / 100f, ((PetlaS - PasMgly - 60f) - p.z) / 100f); if (tn > t) { t = tn; Rodzaj = 2; }
@@ -48,13 +52,14 @@ public static class BraxAkwen
     public static float Prad(Vector3 p) => Prad(p, out _);
 
     /// <summary>Gęstość mgły pasa pętli (0 poza pasem, 1 w jego połowie).</summary>
-    public static float Mgla(Vector3 p) => Mathf.Max(Mathf.InverseLerp(PetlaN, PetlaN + PasMgly * .5f, p.z), Mathf.InverseLerp(PetlaS, PetlaS - PasMgly * .5f, p.z));
+    public static float Mgla(Vector3 p) => !NadMorzem(p) ? 0f : Mathf.Max(Mathf.InverseLerp(PetlaN, PetlaN + PasMgly * .5f, p.z), Mathf.InverseLerp(PetlaS, PetlaS - PasMgly * .5f, p.z));
 
     /// <summary>Pętla wybrzeża: punkt za połową pasa mgły → odpowiadający punkt na drugim końcu (ta sama odległość od brzegu,
     /// ten sam zapas za połową pasa, kurs bez zmian — wypływa się z mgły do środka akwenu). false = bez przeniesienia.</summary>
     public static bool Petla(Vector3 p, out Vector3 cel)
     {
         float zN = PetlaN + PasMgly * .5f, zS = PetlaS - PasMgly * .5f; cel = p;
+        if (!NadMorzem(p)) return false;
         if (p.z > zN) cel.z = zS + (p.z - zN);
         else if (p.z < zS) cel.z = zN + (p.z - zS);
         else return false;
