@@ -118,7 +118,7 @@ public static class BraxNabrzezePlaza
         Terenu(root);
         var z = new BraxNabrzeze.Zbior();
         BulwarPlazowy(z, root, kol, m);
-        Pianka(root);
+        // Piana przyboju jest częścią shadera morza Mistrzów; bez drugiej nakładającej się warstwy.
         Wyposazenie(z, root, kol, m);
         Kapielisko(z, root, kol, m);
         int n = z.Emit(root, "Plaża");

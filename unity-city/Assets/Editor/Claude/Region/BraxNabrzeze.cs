@@ -383,6 +383,8 @@ public static class BraxNabrzeze
         m.SetColor("_KTrawa", t ? trawa : new Color(.33f, .42f, .22f)); m.SetColor("_KSkala", s ? Color.white : new Color(.48f, .46f, .43f));
         m.SetFloat("_TPiasek", tPiasek);
         if (!p) { m.SetColor("_KPiasek", new Color(.86f, .78f, .62f)); m.SetColor("_KMokry", new Color(.62f, .55f, .44f)); }
+        m.SetTexture("_MakroTex", p);
+        BraxR1MorzeMistrzow.UstawPiasek(m, Woda);
         m.enableInstancing = false;
         BraxZapisAssetu.Utworz(m, Out + "/" + Bezpieczna(name) + ".mat");
         Log("materiał terenu " + name + ": piasek " + (p ? "fotoskan" : "BRAK") + ", mokry " + (mk ? "fotoskan" : "BRAK") + ", trawa " + (t ? t.name : "BRAK") + ", skała " + (s ? s.name : "BRAK"));

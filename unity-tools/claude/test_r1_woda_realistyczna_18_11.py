@@ -122,8 +122,12 @@ class Tekstury(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable, str(skrypt), "fale", tmp + "/f.png", "10", "7", "18"], check=True, capture_output=True)
             subprocess.run([sys.executable, str(skrypt), "kaustyki", tmp + "/k.png", "3", "3.5", "5", "2.4"], check=True, capture_output=True)
-            self.assertEqual(sha(tmp + "/f.png"), sha(TEX / "fale_normal.png"))
-            self.assertEqual(sha(tmp + "/k.png"), sha(TEX / "kaustyki.png"))
+            # PNG encoder/zlib versions may change compressed bytes. Require EXACT decoded pixels and dimensions.
+            from PIL import Image
+            for generated, source in ((tmp + "/f.png", TEX / "fale_normal.png"), (tmp + "/k.png", TEX / "kaustyki.png")):
+                with Image.open(generated) as a, Image.open(source) as b:
+                    self.assertEqual((a.mode, a.size), (b.mode, b.size))
+                    self.assertEqual(hashlib.sha256(a.tobytes()).hexdigest(), hashlib.sha256(b.tobytes()).hexdigest())
 
 
 if __name__ == "__main__":

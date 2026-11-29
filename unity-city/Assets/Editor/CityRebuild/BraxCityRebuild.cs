@@ -258,6 +258,7 @@ public static class BraxCityRebuild
         BraxClaudeVenues.Apply();
         // Region R1 na gotowo (Claude, gałąź claude/region-20261030): pawilon, taras, wnętrza, zieleń, anty-migotanie.
         BraxRegion.Apply(world,root);
+        if (BraxRegion.Enabled) BraxR1MorzeMistrzow.ZastosujMorze(root);
         BraxClaudeGround.Save();
         if(gymDoor&&(Vector3.Distance(gymDoorPosition,gymDoor.transform.position)>.0001f||Quaternion.Angle(gymDoorRotation,gymDoor.transform.rotation)>.0001f||Vector3.Distance(gymDoorScale,gymDoor.transform.lossyScale)>.0001f))
             Debug.LogWarning("DO POPRAWKI: Gym doorway integration boundary changed unexpectedly");

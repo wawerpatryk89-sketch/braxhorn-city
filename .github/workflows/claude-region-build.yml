@@ -64,7 +64,7 @@ jobs:
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
         path: unity-city/Assets/Source/Claude/PolyHaven
-        key: claude-cc0-${{ hashFiles('unity-tools/claude/fetch_polyhaven.py', 'unity-tools/claude/fetch_region.py') }}
+        key: claude-cc0-${{ hashFiles('unity-tools/claude/fetch_polyhaven.py', 'unity-tools/claude/fetch_region.py', 'unity-tools/claude/morze_plaza_mistrzow.py', 'unity-tools/claude/fetch_morze_mistrzow.py') }}
         restore-keys: claude-cc0-
     - name: Pobierz materialy i modele CC0 (Poly Haven, ambientCG) - tylko brakujace
       run: |
@@ -73,6 +73,7 @@ jobs:
         python3 -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6
         python3 unity-tools/claude/fetch_polyhaven.py
         python3 unity-tools/claude/fetch_region.py
+        python3 unity-tools/claude/fetch_morze_mistrzow.py
         du -sh unity-city/Assets/Source/Claude/PolyHaven
     - name: Katalog CC0 dla obu buildow Unity
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

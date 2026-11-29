@@ -7,6 +7,7 @@ public sealed class BraxMorzeZaKamera : MonoBehaviour
     public Material woda;
     public float komorka = 100f; public int pol = 16;            // 32 × 32 komórki po 100 m
     public Rect bezWody = Rect.MinMaxRect(84f, -340f, 884f, 460f); // woda portu (osobne siatki)
+    public Rect bezWodyWyspy; // R1 Champions: fixed fine surf mesh; default empty for other regions
     Mesh mesh; Vector2Int ostatnie = new Vector2Int(int.MinValue, int.MinValue);
     readonly List<Vector3> v = new List<Vector3>(); readonly List<Vector3> n = new List<Vector3>(); readonly List<Vector2> uv = new List<Vector2>(); readonly List<int> t = new List<int>();
     GUIStyle styl;
@@ -42,6 +43,7 @@ public sealed class BraxMorzeZaKamera : MonoBehaviour
             {
                 float cx0 = x0 + i * komorka, cz0 = z0 + j * komorka, cx1 = cx0 + komorka, cz1 = cz0 + komorka;
                 if (cx0 >= bezWody.xMin - .01f && cx1 <= bezWody.xMax + .01f && cz0 >= bezWody.yMin - .01f && cz1 <= bezWody.yMax + .01f) continue;   // woda portu
+                if (bezWodyWyspy.width > 0f && cx0 >= bezWodyWyspy.xMin - .01f && cx1 <= bezWodyWyspy.xMax + .01f && cz0 >= bezWodyWyspy.yMin - .01f && cz1 <= bezWodyWyspy.yMax + .01f) continue;
                 bool lad = true;   // komórka cała na lądzie (rogi i środek na zachód od linii brzegu z zapasem) — bez wody
                 foreach (var c in new[] { new Vector2(cx0, cz0), new Vector2(cx1, cz0), new Vector2(cx0, cz1), new Vector2(cx1, cz1), new Vector2((cx0 + cx1) * .5f, (cz0 + cz1) * .5f) })
                     if (c.x > BraxMiastoGranice.Brzeg(c.y) - 30f) { lad = false; break; }
