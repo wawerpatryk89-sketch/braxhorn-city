@@ -82,7 +82,7 @@ Shader "Braxhorn/NabrzezeTeren"
             float2 u1 = swiat / _Kafle.x;
             float2 u2 = float2(dot(swiat, float2(.292, .956)), dot(swiat, float2(-.956, .292))) / _Kafle.y + float2(.31, .67);
             float mixk = smoothstep(.35, .65, tex2D(_Szum, swiat / 90).g);
-            float2 uw = swiat / _Kafle.swiat;
+            float2 uw = swiat / _Kafle.w;
             float3 dry = lerp(tex2D(_Piasek, u1).rgb, tex2D(_Piasek, u2).rgb, mixk) * _SuchyTint.rgb;
             float3 wet = tex2D(_Mokry, uw).rgb * _MokryTint.rgb;
             // normals: the photo's (the second turn turned back into the mesh's frame: u along +x, v along +z)
