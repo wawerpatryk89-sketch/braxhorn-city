@@ -367,9 +367,11 @@ public static class BraxChampionsTorKladow
         float dk = DoParkingu(x, z);                                     // the car park's slab south of the paddock
         if (dk < 8f) h = Mathf.Min(h, Mathf.Lerp(PaddockY - .3f, h, Smooth(0f, 8f, dk)));
         float y = Droga(x, z, out float dr);
-        if (dr < DrogaPol + 1f + 8f) h = Mathf.Lerp(y - .3f, h, Smooth(0f, 8f, dr - DrogaPol - 1f));
         // at the city's edge (x 0) down to its grass, where the far land is pressed (along the road): no step, no gap
         if (dr <= 35f && x > -15f) h = Mathf.Lerp(.19f, h, Smooth(0f, 15f, -x));
+        // under the road and its kerbs: always under its asphalt (owner 30.11 16:20 "to coś na drodze, ten pasek niepotrzebny":
+        // the city's edge above, applied after this, lifted the grass to 0.19 over the road at 0.16 - a band of grass across it)
+        if (dr < DrogaPol + 1f + 8f) h = Mathf.Lerp(Mathf.Min(h, y - .3f), h, Smooth(0f, 8f, dr - DrogaPol - 1f));
         if (Najblizszy(x, z, 26f, out int i, out float u))
         {
             float e = Mathf.Abs(u), brzeg = Linia().w[i] * .5f + Pobocze, nat = h;
