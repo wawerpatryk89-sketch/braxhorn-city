@@ -141,6 +141,9 @@ public static class BraxChampionsBuildings
         // Owner 24.11 11:31-11:45 ("tor do kładów ... zachód", "górki, pagórki, wyskoki", "budkę ... wypożyczanie ... minimum 4
         // kłady"): the BRAXHORN quad track west of the city - after the villas (its press joins theirs), before the far land
         BraxChampionsFoundation.Optional("tor do kładów BRAXHORN (zachód) + wypożyczalnia 6 kładów",()=>BraxChampionsTorKladow.Zbuduj(null));
+        // Owner 30.11 01:35 ("salon samochodowy Braxhorn Auto Premium piętrowy"): the two-storey showroom on the corner of X1130 /
+        // Z330, east of the gallery's square (layout.SALON_SITE), six cars of the collection on display
+        BraxChampionsFoundation.Optional("salon BRAXHORN AUTO PREMIUM (piętrowy, X1130 / Z330)",()=>BraxChampionsSalonAuto.Zbuduj(null));
         // 9.11 owner: "Ten basen usuń całkowicie" - P1 removed from the game.
         // 9.11 owner: apartment buildings on the rental plots, one at a time,
         // each finished A-Z inside and out (empty, no furniture).

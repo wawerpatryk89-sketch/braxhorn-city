@@ -243,3 +243,15 @@ TOR_DRIVE_MOUTHS=[('TOR_KLADOW',60.0,926.0-DRIVE_MOUTH_R,60.0,932.0+DRIVE_MOUTH_
 TOR_MOUTH_CORNERS=[(60.0-DRIVE_MOUTH_R,926.0-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(60.0-DRIVE_MOUTH_R,932.0,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
 DRIVE_MOUTHS=DRIVE_MOUTHS+TOR_DRIVE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+TOR_DRIVE_STRIPS+TOR_MOUTH_CORNERS
+
+# Owner 30.11 01:35 ("salon samochodowy Braxhorn Auto Premium piętrowy"): the showroom on the corner of roads X1130 / Z330, east
+# of the gallery's square - the tower plot T14 and the lawn to both sidewalks (BraxChampionsSalonAuto lays all its ground: the
+# foundation lays nothing there, the street palms of that stretch stand in its planters). Its customers' car park is entered
+# straight from road Z330 across the south sidewalk (road edge z 320) into its 6 m aisle x 1021..1027. Must match the C#
+# (BraxChampionsSalonAuto.X0/X1/Z0/Z1, AisleX0/AisleX1, RoadZEdge; test_salon_auto_20261130.py).
+SALON_SITE=(1015.0,255.0,98.0,58.0)
+SALON_DRIVE_STRIPS=[(1021.0,313.0,6.0,7.0)]
+_m,_c=_mouth('SALON_AUTO',1021.0,1027.0,320.0,-1)
+SALON_DRIVE_MOUTHS=[_m];SALON_MOUTH_CORNERS=_c
+DRIVE_MOUTHS=DRIVE_MOUTHS+SALON_DRIVE_MOUTHS
+MOUTH_CUTS=MOUTH_CUTS+[SALON_SITE]+SALON_DRIVE_STRIPS+SALON_MOUTH_CORNERS

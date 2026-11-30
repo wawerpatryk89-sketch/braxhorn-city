@@ -357,7 +357,8 @@ public static partial class BraxChampionsD2
     // raised park - a granite edge 45 cm (a seat all round), lawn, a granite cross of paths, trees on a 10 m grid, benches
     static void G1TowerParks()
     {
-        foreach(var (x0,x1,z0,z1) in new[]{(-80f,-30f,80f,130f),(75f,125f,80f,130f)})
+        // (30.11: T14 is the showroom BRAXHORN AUTO PREMIUM's now - BraxChampionsSalonAuto, layout.SALON_SITE - only T15's park)
+        foreach(var (x0,x1,z0,z1) in new[]{(-80f,-30f,80f,130f)})
         {
             const float e=.40f,yb=-.25f,ye=WalkY+.45f,yl=WalkY+.40f;
             float xm=(x0+x1)*.5f,zm=(z0+z1)*.5f,pw=1.6f;

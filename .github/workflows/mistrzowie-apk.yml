@@ -189,6 +189,8 @@ jobs:
             public/assets/cars-src/car_918.glb
             public/assets/cars-src/car_r8.glb
             public/assets/cars-src/car_dc.glb
+            public/assets/cars-src/car_mus.glb
+            public/assets/cars-src/car_s4.glb
             public/assets/chars/brax.glb.gz
             public/assets/tex/brax_color.webp
             public/assets/tex/brax_normal.webp

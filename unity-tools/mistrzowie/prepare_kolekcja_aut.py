@@ -18,6 +18,9 @@ CARS = {
     "car_918.glb": ("fcc12f87c41cd665fd1e2c9e8d3292df3add280d", 1494016, "2026 Porsche 918 Spyder"),
     "car_r8.glb": ("011bac86bd8dc471908e014c55ce3f0822b89659", 1210028, "2010 Audi R8"),
     "car_dc.glb": ("f24c51f3f759bae3880240661be5ede3c6301d89", 1879084, "2015 Dodge Challenger"),
+    # 30.11 the showroom BRAXHORN AUTO PREMIUM (BraxChampionsSalonAuto): two more of the collection on display
+    "car_mus.glb": ("d8cf36993e2d652318405d0ab75bb7ce90d9a304", 1078168, "1996 Jack Roush Edition Ford Mustang GT"),
+    "car_s4.glb": ("ae91555ee38ecc599083e7fdfef649d9e6b44fd8", 911124, "2010 Audi S4"),
 }
 
 

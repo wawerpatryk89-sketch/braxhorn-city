@@ -69,7 +69,8 @@ class Kolekcja(unittest.TestCase):
 
     def test_sources_pinned_and_copied(self):
         import prepare_kolekcja_aut as p
-        self.assertEqual(sorted(p.CARS), ["car_918.glb", "car_dc.glb", "car_r8.glb"])
+        # (30.11: + the Mustang and the S4 for the showroom BRAXHORN AUTO PREMIUM)
+        self.assertEqual(sorted(p.CARS), ["car_918.glb", "car_dc.glb", "car_mus.glb", "car_r8.glb", "car_s4.glb"])
         p.prepare(dry_run=True)
         for name in p.CARS:
             self.assertIn("public/assets/cars-src/" + name, WF)

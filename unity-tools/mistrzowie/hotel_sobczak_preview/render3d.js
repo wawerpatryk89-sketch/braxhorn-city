@@ -180,6 +180,8 @@ window.setup=async function(w,h){
       const bp=new THREE.Mesh(new THREE.PlaneGeometry(w,d),bm);bp.rotation.x=-Math.PI/2;bp.position.set((b[0]+b[1])/2,scene.ground+.02,-(b[2]+b[3])/2);S.add(bp);}}
   // glTF models use glTFast's shader in Unity: RenderSettings trilight ambient (BraxChampionsExplorer), not CityStaticPBR's
   const loader=new GLTFLoader();const cache={};
+  // the estate's cars (and any meshopt / KTX2 glTF): the same decoders as the palm pack
+  loader.setMeshoptDecoder(MeshoptDecoder);loader.setKTX2Loader(new KTX2Loader().setTranscoderPath('http://preview.local/three/examples/jsm/libs/basis/').detectSupport(R));
   // PREVIEW_MODELS_NEAR="x,y,z,r" (three.js space: z = -Unity z): only the models within r of that point (a gallery
   // with 5 000 goods models does not fit the page's memory at once)
   const near=MODELS_NEAR?MODELS_NEAR.split(',').map(Number):null;
