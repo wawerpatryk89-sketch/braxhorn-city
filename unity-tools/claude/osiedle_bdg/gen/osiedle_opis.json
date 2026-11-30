@@ -717,14 +717,14 @@
   "o127": {
    "nazwa": "",
    "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 3748
+   "zrodlo": "ZDJ p16–p18, p43, p44: żółta hala, 2 kond., duże okna",
+   "trojkatow": 3754
   },
   "o128": {
    "nazwa": "",
    "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 3428
+   "zrodlo": "ZDJ p16–p18, p43, p44: żółta hala, 2 kond., duże okna",
+   "trojkatow": 3758
   },
   "o129": {
    "nazwa": "Łużycka 19",
@@ -792,11 +792,13 @@
   "furtka_32": 1,
   "kontener_32": 1,
   "murek_barierka_34": 1,
+  "plot_czarny_hale": 2,
+  "wiata_smietnikowa_hale": 1,
   "slupki_czarne_24": 1,
   "sygnalizator_pieszy_24": 1,
   "latarnia_24": 1,
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1098101
+ "trojkatow": 1099449
 }

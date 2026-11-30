@@ -126,7 +126,15 @@ DOMYSLNY = dict(kond=2, h_kond=3.0, tynk="tynk_szary", zr="ZAL 2 p. (brak zdjęc
 DOMYSLNY_MALY = dict(kond=1, h_kond=3.0, tynk="tynk_szary", zr="ZAL 1 p. (brak zdjęcia)")
 
 
+# 1.12 (zdjęcia p11, p16–p18, p43, p44 — Street View 09.2025): budynki bez numeru w OSM, rozpoznane po obrysie
+SPEC_OSM = {
+    "w217962112": dict(kond=2, h_kond=3.7, tynk="hala_zolta", okna=(2.9, 2.2, 2.0, .95), zr="ZDJ p16–p18, p43, p44: żółta hala, 2 kond., duże okna"),
+    "w217962128": dict(kond=2, h_kond=3.7, tynk="hala_zolta", okna=(2.9, 2.2, 2.0, .95), zr="ZDJ p16–p18, p43, p44: żółta hala, 2 kond., duże okna"),
+}
+
+
 def spec(b):
+    if b.get("osm") in SPEC_OSM: return SPEC_OSM[b["osm"]]
     for k, v in SPEC:
         if isinstance(k, str):
             if k in (b.get("nazwa") or ""): return v
@@ -432,6 +440,21 @@ def poludnie(d):
     d["ulice"].append({"osm": "wjazd2", "klasa": "residential", "nazwa": "wjazd z miasta 2 (ul. C0)", "pasy": None, "jednokier": None, "rondo": False,
                        "nawierzchnia": "asphalt", "szer": 2 * 4.5 / 1.294, "chodnik": (9.75 - 4.5) / 1.294,
                        "linia": [(xc, teren.POLUDNIE_ZW), (xc, zt if zt is not None else -250.0)]})
+
+
+def pas_pld_wyposazenie(d):
+    """1.12 (p43–p46, Street View 09.2025): po płd. stronie Zamenhofa wzdłuż parkingu czarny płot z prętów na granicy
+    terenu hal (OSM w190600126 / parking w626452239), za nim drzewa; na parkingu przy płocie wiata śmietnikowa z banerem
+    w liście (OSM w626452461). Płot przerwany na działce alei miasta (wjazd 1)."""
+    W_ = wyposazenie
+    zl = lambda x: -264.0 - (x + 46.5) * 24.4 / 116.2                        # linia płotu za parkingiem na wschód od x −46,5
+    odc = [[(-77.4, -257.5), (-56.6, -261.9), (-46.5, -264.0), (4.0, zl(4.0))], [(36.5, zl(36.5)), (69.7, -288.4)]]
+    for i, pts in enumerate(odc):
+        W_.PRZED.append(("plot_czarny_hale", lambda S, pts=pts: W_.plot_zielony(S, pts, "plot_rama_czarna", "plot_prety_czarne", 1.6)))
+    A, B_ = np.array([-56.6, -261.9]), np.array([-46.5, -264.0])
+    t = (B_ - A) / np.linalg.norm(B_ - A); n = np.array([-t[1], t[0]]); n = n if n[1] > 0 else -n
+    c = (A + B_) / 2 + n * 1.45                                               # wiata przed płotem, drzwi od parkingu
+    W_.PRZED.append(("wiata_smietnikowa_hale", lambda S, c=c, t=t, n=n: W_.wiata_smietnikowa(S, W_.X3(c[0], .12, c[1]), W_.X3(t[0], 0, t[1]), W_.X3(n[0], 0, n[1]))))
 
 
 def wczytaj():
@@ -952,6 +975,7 @@ if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "."); out.mkdir(parents=True, exist_ok=True)
     D = Siatka(); d = wczytaj(); WCZYTANE.update(d); wjazd1_cel = wjazd1(d)
     opis = {"wiezowce": wiezowce(D), "bloki": bloki(d, D), "male": male(d, D)}
+    pas_pld_wyposazenie(d)
     for b in d["budynki"]:
         if b.get("nr") in WIEZOWCE and (b.get("ulica") or "").startswith("Marii"): MODELE.append(b["poly"])
     opis["inne"] = inne(d, D)

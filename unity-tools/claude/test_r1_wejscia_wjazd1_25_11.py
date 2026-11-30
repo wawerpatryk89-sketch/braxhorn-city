@@ -824,3 +824,17 @@ def test_bloki_pestalozziego_1do1_i_mural_wyszynskiego_5_01_12():
     assert '"napis_mural_wysz5"' in pal and '"klatka_pest"' in pal
     tk = (ROOT / "unity-tools/claude/osiedle_bdg/tekstury_32a.py").read_text(encoding="utf-8")
     assert "def mural_wysz5" in tk and "nie kopia" in tk
+
+
+def test_pld_strona_zamenhofa_hale_plot_wiata_01_12():
+    """1.12 (p16–p18, p43–p46): żółte hale 2 kond. z dużymi oknami, czarny płot z prętów za parkingiem (przerwa na
+    działce alei miasta — wjazd 1), wiata śmietnikowa z banerem w liście."""
+    import osiedle as O
+    for osm in ("w217962112", "w217962128"):
+        sp = O.spec({"osm": osm}); assert sp["tynk"] == "hala_zolta" and sp["kond"] == 2
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert "pas_pld_wyposazenie(d)" in src and "wiata_smietnikowa_hale" in src
+    # płot nie wchodzi na działkę alei miasta (wjazd 1, x −4,7…35,5 m)
+    import re
+    odc = re.search(r"odc = \[\[\(-77.4.*?\]\]", src).group(0)
+    assert "(4.0, zl(4.0))], [(36.5, zl(36.5))" in odc
