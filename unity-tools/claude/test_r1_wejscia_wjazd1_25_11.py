@@ -623,9 +623,9 @@ def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
         assert "%s/%s.glb" % (m[0], m[1]) in man["files"], m
     for m in modele:
         if m[1] == "worek_wiszacy_czarno_zloty": assert abs(m[6] - (GD.BELKA_WORKOW - 1.75)) < .01 and abs(m[6] - GD.F - .9) < .01
-    assert len(swiatla) == 20 and all(len(x) == 5 for x in swiatla)                  # 18:23: + korytarz, szatnie, łazienka
+    assert len(swiatla) == 21 and all(len(x) == 5 for x in swiatla)                  # 18:23: + korytarz (L), szatnie, łazienka
     pk = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_punkty.json").read_text())
-    assert len(pk["swiatla"]) == 20 and sum(1 for m in pk["modele"] if m[0].startswith("silownia_") or m[0].startswith("sklep_")) == len(modele)
+    assert len(pk["swiatla"]) == 21 and sum(1 for m in pk["modele"] if m[0].startswith("silownia_") or m[0].startswith("sklep_")) == len(modele)
     cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "static int Swiatla(" in cs and 'IndexOf("\\"swiatla\\""' in cs and "LightRenderMode.ForceVertex" in cs and "LightShadows.None" in cs
     for m in sorted(mats):
@@ -661,9 +661,9 @@ def test_golden_dragon_szatnie_wysoka_sala_mural_wlasciciela_szyld_3d():
     # szatnie w parterze oficyny w217962142, za tylną ścianą sali, z przejściem
     from shapely.geometry import box as _box, Point
     of = b["w217962142"]["poly"]
-    for r in (GD.KORYTARZ, GD.SZATNIA_M, GD.SZATNIA_D, GD.LAZIENKA):
+    for r in (GD.KORYTARZ, GD.KORYTARZ_B, GD.SZATNIA_M, GD.SZATNIA_D, GD.LAZIENKA):
         for (s_, w_) in ((r[0], r[2]), (r[1], r[2]), (r[1], r[3]), (r[0], r[3])): assert of.buffer(.05).contains(Point(*R.P2(s_, w_))), r
-    assert GD.KORYTARZ[0] <= GD.DRZWI_SZATNI[0] < GD.DRZWI_SZATNI[1] <= GD.KORYTARZ[1] and GD.SALA[3] < GD.KORYTARZ[2]
+    assert GD.KORYTARZ_B[0] <= GD.DRZWI_SZATNI[0] < GD.DRZWI_SZATNI[1] <= GD.KORYTARZ_B[1] and GD.SALA[3] < GD.KORYTARZ_B[2]
     # sala: ring 2,9 m, rama świateł 1,7 m nad narożnikami, strop ≥ 6 m
     assert GD.H_SALI >= 6.0 and GD.RAMA_SWIATEL - (GD.F + 2.9) >= 1.5 and GD.H_SALI - GD.RAMA_SWIATEL >= 1.4
     v = np.array([p for (g, m), cz in S.dane().items() if g.startswith("gd_sala") and m == "gd_sufit" for p in cz["v"]])
@@ -695,4 +695,48 @@ def test_golden_dragon_szatnie_wysoka_sala_mural_wlasciciela_szyld_3d():
     vv = np.array(S3.dane()[("t", "gd_zloto")]["v"])
     assert abs(vv[:, 2].min() + .05) < 1e-6 and abs(vv[:, 2].max()) < 1e-6 and vv[:, 1].max() > .29     # 5 cm głębi, wysokość wersalika
     # światła: sala, aneks i szatnie
-    assert len(swiatla) == 20
+    assert len(swiatla) == 21
+
+
+def test_golden_dragon_mural_w_scianie_na_wprost_wejscia_18_52():
+    """30.11 18:51–18:53 (właściciel: „mural w dobrym, widocznym miejscu, a nie przy drzwiach”, „mural nie wisi, mural jest na
+    ścianie, w ścianie. Mural to jest mural, nie plakat”) i 21:00 („DYSCYPLINA… nie widać”): mural w tylnej ścianie sali (na wprost
+    drzwi 16 i portalu, za ringiem), w płaszczyźnie tynku, bez złotej ramy, od narożnika do stropu; drzwi do szatni obok, nie pod
+    muralem; nic nie wisi przed muralem; napis DYSCYPLINA nad portalem od strony sali, nie za stelażem worków."""
+    import numpy as np
+    import osiedle as O
+    import golden_dragon as GD
+    import sklodowskiej_16_24 as R
+    d = O.wczytaj(); b = {x["osm"]: x for x in d["budynki"]}
+    S, opis, obrys, kostka, trawa, modele, swiatla = R.pierzeja(b["w217962120"]["poly"])
+    s0, s1, w0, w1 = GD.SALA
+    sw = lambda v: np.array([R.SW(np.array([p[0], p[2]])) for p in v])
+    mu = [(g, np.array(cz["v"]), np.array(cz["uv1"])) for (g, m), cz in S.dane().items() if m == "gd_mural"]
+    assert len(mu) == 1 and mu[0][0] == "gd_sala_c"
+    g, v, u1 = mu[0]; q = sw(v)
+    assert np.abs(q[:, 1] - w1).max() < 1e-6                                          # w płaszczyźnie tylnej ściany (nic nie odstaje)
+    assert abs(q[:, 0].min() - s0) < 1e-6 and abs(v[:, 1].max() - GD.H_SALI) < 1e-6      # od narożnika, do stropu
+    assert q[:, 0].max() < GD.DRZWI_SZATNI[0] - .2 and v[:, 1].min() > 1.33              # drzwi obok, nad złotym pasem
+    kad = GD.MURAL_PIKS
+    assert abs(u1[:, 1].min() - (1 - kad[3] / kad[1])) < 1e-6 and abs(u1[:, 1].max() - (1 - kad[2] / kad[1])) < 1e-6
+    szer = q[:, 0].max() - q[:, 0].min(); wys = v[:, 1].max() - v[:, 1].min()
+    assert abs(szer / wys - kad[0] / (kad[3] - kad[2])) < 1e-3 and szer > 7.5           # proporcje pliku, bez rozciągania
+    # ściana pod muralem i wokół: czarna (bez jasnego tynku na tylnej ścianie), żadnej złotej ramki w płaszczyźnie muralu
+    for (gg, m), cz in S.dane().items():
+        if not gg.startswith("gd_sala"): continue
+        vv = np.array(cz["v"]); I = np.array(cz["i"]).reshape(-1, 3)
+        for t in I:
+            p = vv[t]; qq = sw(p); c = qq.mean(0); yc = p[:, 1].mean()
+            nad = q[:, 0].min() < c[0] < q[:, 0].max() and yc > v[:, 1].min() - .05
+            przed = nad and ((abs(qq[:, 1] - w1) < .3).all() or ((abs(qq[:, 1] - w1) < 1.5).all() and yc > GD.H_SALI - .6))   # na muralu / pod stropem przed nim
+            if m == "gd_sciana_jasna": assert not (np.abs(qq[:, 1] - w1) < 1e-3).all(), (gg, m)
+            if przed and m not in ("gd_mural", "gd_sciana_czarna", "gd_sufit"): raise AssertionError(("przed muralem", gg, m, c, yc))
+    # napis DYSCYPLINA w sali nad portalem; w aneksie go nie ma
+    na = [(g_, np.array(cz["v"])) for (g_, m), cz in S.dane().items() if m == "gd_napis_aneks"]
+    assert [g_ for g_, _ in na] == ["gd_sala_a"]
+    qn = sw(na[0][1]); assert np.abs(qn[:, 1] - w0).max() < .02 and na[0][1][:, 1].min() > GD.PORTAL[2]
+    assert abs(qn[:, 0].mean() - (GD.PORTAL[0] + GD.PORTAL[1]) / 2) < .05                          # nad środkiem portalu
+    # przejście do szatni wolne: żaden model właściciela w pasie 1 m przed drzwiami
+    for m in modele:
+        s_, w_ = R.SW(np.array([m[2], m[3]]))
+        assert not (GD.DRZWI_SZATNI[0] - .3 < s_ < s1 and w_ > w1 - 2.5), m

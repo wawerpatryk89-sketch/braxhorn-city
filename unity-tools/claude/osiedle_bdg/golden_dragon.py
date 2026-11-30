@@ -3,11 +3,15 @@
 Właściciel 30.11, 17:36: „Golden Dragon musi zrobić w środku salkę bokserską, zajebistą. Ring, sprzęt mamy wszędzie…
 Tam musi być wejście do tego, tam musi być salka bokserska z ringiem.” 18:23–18:26: „Szatnia jest, wszystko jest? Tu masz
 mural, daj tam zamiast napisu”, „ten ring to pod sufit jest”, „te tandetne ławki po co? jak ja mam sprzęt oryginalny”.
+18:51–18:53: „to miał być mural w dobrym, widocznym miejscu, a nie przy drzwiach”, „mural nie wisi, mural jest na ścianie, w ścianie.
+Mural to jest mural, nie plakat” — mural malowany w tylnej ścianie sali (na wprost obu wejść, tło ringu), w płaszczyźnie tynku, bez
+ramy, od narożnika do stropu; ściana tylna czarna. 21:00: „te napisy, DYSCYPLINA… nie widać” — napis przeniesiony nad portal, od sali.
 Zdjęć wnętrza nie ma — układ jest projektem (do akceptacji na renderach), w obrysach z OSM:
 - aneks od ulicy (5,3 × 5,4 m): sala worków widoczna przez okno z chodnika,
 - nr 18–16 z oficyną: sala 9,7 × 19,85 m wysoka na 6,2 m (ring ma 2,9 m — pod stropem jednej kondygnacji wyglądał jak
   wciśnięty pod sufit),
-- parter sąsiedniej oficyny (OSM w217962142) za tylną ścianą sali: korytarz, szatnia męska i damska, prysznice z WC.
+- parter sąsiedniej oficyny (OSM w217962142) za tylną ścianą sali: korytarz, szatnia męska i damska, prysznice z WC; drzwi do
+  szatni w zachodnim narożniku tylnej ściany (środek ściany zajmuje mural).
 Wejście jak na zdjęciach o147/o148: furtka „16” → przejście pod daszkiem → drzwi w ścianie nr 16 (otwarte do środka).
 
 Ring i sprzęt to WYŁĄCZNIE modele właściciela z paczek globalnych (silownia_ring_01, silownia_boks_01/02,
@@ -32,12 +36,14 @@ ANEKS_WN = (18.15, 23.5, -5.45, -.03)     # wnętrze aneksu
 H_ANEKSU_WN = 3.75
 PORTAL = (18.9, 22.9, 2.9)                # przejście aneks ↔ sala: s0, s1, wysokość
 RING = (23.05, 10.6)                      # środek ringu (s, w); model 7,4 × 6,8 m, wys. 2,9 m
-RAMA_SWIATEL = 4.6                        # rama świateł nad ringiem (1,7 m nad narożnikami ringu)
+RAMA_SWIATEL = 4.8                        # rama świateł nad ringiem (1,8 m nad narożnikami ringu; od wejścia nie zasłania muralu)
 BELKA_WORKOW = 2.77                       # spód belki, z której wiszą worki (worek z łańcuchami ma 1,75 m; dół 0,9 m nad posadzką)
-MURAL = (.55, 6.75, .3)                   # mural właściciela (16:9) na ścianie wschodniej przy wejściu: w0, w1, dół
-DRZWI_SZATNI = (23.4, 24.4)               # w tylnej ścianie sali
+MURAL = (18.2, 26.2)                      # mural właściciela w tylnej ścianie: s od narożnika wschodniego, góra = strop
+MURAL_PIKS = (1672, 941, 28, 916)         # plik właściciela: szer., wys., kadr w pionie (wiersze 0–27 to oprawy w stropie, od 916 podłoga)
+DRZWI_SZATNI = (26.55, 27.55)             # w tylnej ścianie sali, w narożniku zachodnim (obok muralu)
 H_SZATNI = 2.8
-KORYTARZ = (23.0, 24.8, 21.5, 28.0); SZATNIA_M = (17.7, 22.85, 21.5, 28.0); SZATNIA_D = (24.95, 28.1, 21.5, 28.0)
+KORYTARZ = (23.0, 24.8, 21.5, 28.0); KORYTARZ_B = (24.8, 28.1, 21.5, 23.0)    # korytarz w kształcie L: od drzwi z sali na wschód
+SZATNIA_M = (17.7, 22.85, 21.5, 28.0); SZATNIA_D = (24.95, 28.1, 23.15, 28.0)
 LAZIENKA = (19.5, 27.5, 28.15, 32.6)
 PASY = ((F, 1.25, "gd_sciana_czarna"), (1.25, 1.33, "gd_zloto"))
 TABLICZKI = ("SZATNIE", "SZATNIA MĘSKA", "SZATNIA DAMSKA", "PRYSZNICE  ·  WC", "WC")     # wiersze atlasu gd_tabliczki.png (od góry)
@@ -112,6 +118,22 @@ def tablica(S, g, mat, sw, n, szer, y0, h, odsun=.015, uv=(0., 0., 1., 1.)):
     S.tri_list(g, mat, q, nrm(n), r, u, u, idx)
 
 
+def mural_w_scianie(S, g, mat, sa, sb, w, n, y0, y1, piks=None):
+    """Mural malowany w ścianie biegnącej wzdłuż s (płaszczyzna w): pola siatki do 1,6 m (światło w wierzchołkach) w tej samej
+    płaszczyźnie co tynk — ściana ma w tym miejscu otwór, więc nic nie odstaje i nie ma ramy. UV1 = kadr pliku (piks)."""
+    R = _R(); W_, H_, k0, k1 = piks or MURAL_PIKS
+    v_d, v_g = 1. - k1 / H_, 1. - k0 / H_
+    r = np.array([-n[2], 0., n[0]]); szer = sb - sa; c = R.P3((sa + sb) / 2, 0., w)
+    nu, nv = max(1, int(math.ceil(szer / 1.6))), max(1, int(math.ceil((y1 - y0) / 1.6)))
+    P = lambda f, y: c + r * (f - .5) * szer + UP * y
+    V = lambda y: v_d + (y - y0) / (y1 - y0) * (v_g - v_d)
+    for i in range(nu):
+        for j in range(nv):
+            fa, fb = i / nu, (i + 1) / nu; ya, yb = y0 + (y1 - y0) * j / nv, y0 + (y1 - y0) * (j + 1) / nv
+            S.quad(g, mat, P(fa, ya), P(fb, ya), P(fb, yb), P(fa, yb), uv_o=c - r * szer / 2, uv1=[(fa, V(ya)), (fb, V(ya)), (fb, V(yb)), (fa, V(yb))],
+                   t=r, kier=n)
+
+
 def tabliczka(S, g, k, sw, n, szer=.9, y=2.22, h=.2):
     """Tabliczka nad drzwiami: wiersz k atlasu gd_tabliczki.png (TABLICZKI)."""
     nw = len(TABLICZKI); tablica(S, g, "gd_tabliczki", sw, n, szer, y, h, uv=(0., 1. - (k + 1) / nw, 1., 1. - k / nw))
@@ -182,16 +204,21 @@ def zbuduj(S, g="gd_sala"):
     sr = ((s0 + s1) / 2, (w0 + w1) / 2)
     pasy = PASY + ((1.33, 3.0, jasna), (3.0, 4.6, jasna), (4.6, HS, jasna))
     sciana_wn(S, g, pasy, (s0, w0), (s1, w0), sr, [(p0 - s0, p1 - s0, F, ph), (d0 - s0, d1 - s0, F, 2.22)])      # od ulicy: portal do aneksu i drzwi
-    sciana_wn(S, g, pasy, (s0, w0), (s0, w1), sr)                                                                # wschodnia (mural przy wejściu)
+    sciana_wn(S, g, pasy, (s0, w0), (s0, w1), sr)                                                                # wschodnia
     sciana_wn(S, g, pasy, (s1, w0), (s1, w1), sr)                                                                # zachodnia
-    sciana_wn(S, g, pasy, (s0, w1), (s1, w1), sr, [(z0 - s0, z1 - s0, F, HD)])                                   # tylna: drzwi do szatni
+    # tylna (na wprost obu wejść, za ringiem): cała czarna nad złotym pasem, mural właściciela w płaszczyźnie tynku od narożnika
+    # wschodniego do stropu, drzwi do szatni w narożniku zachodnim
+    ma, mb = MURAL; mh = (mb - ma) * (MURAL_PIKS[3] - MURAL_PIKS[2]) / MURAL_PIKS[0]; my = HS - mh
+    sciana_wn(S, g, PASY + ((1.33, HS, "gd_sciana_czarna"),), (s0, w1), (s1, w1), sr, [(z0 - s0, z1 - s0, F, HD), (ma - s0, mb - s0, my, HS)])
+    mural_w_scianie(S, g + "_c", "gd_mural", ma, mb, w1, n3, my, HS)
     plyta(S, g, "gd_podloga", s0, s1, w0, w1, F, siatka=True)
     plyta(S, g, "gd_sufit", s0, s1, w0, w1, HS, gora=False, siatka=True)
     swiatla = [[sx, HS - .7, wx, .95, 9.5] for wx in (2.2, 5.2, 8.6, 12.6, 16.2, 18.9) for sx in (20.4, 25.7)] + [[20.8, HA - .5, wx, .6, 5.5] for wx in (-1.5, -4.0)]
     # belki stropu (stalowe, czarne) w poprzek sali i oprawy liniowe między nimi
-    for w in np.arange(w0 + 2.2, w1 - .5, 3.3):
+    # (ostatnie 1,5 m przed tylną ścianą bez belek i opraw — nic nie wisi na tle muralu)
+    for w in np.arange(w0 + 2.2, w1 - 1.5, 3.3):
         skrzynka(S, g, "r14_kute", s0, s1, w - .1, w + .1, HS - .34, HS, bez=("+y",))
-    for w in np.arange(w0 + 1.1, w1, 2.2):
+    for w in np.arange(w0 + 1.1, w1 - 1.5, 2.2):
         for s in (s0 + 1.9, (s0 + s1) / 2, s1 - 1.9): oprawa(S, g, s, w, HS - .36, dl=1.8)
     # nad ringiem: kwadratowa rama z rury na czterech wieszakach, cztery oprawy (światło na matę) — 1,7 m nad narożnikami ringu
     rs, rw = RING; yr = RAMA_SWIATEL
@@ -201,17 +228,14 @@ def zbuduj(S, g="gd_sala"):
         S.rura(g, "r14_kute", P3(rs + ds, yr, rw + dw), P3(rs + ds, HS, rw + dw), .02, seg=5)
     for (ds, dw, wz) in ((0, -2.6, True), (0, 2.6, True), (-2.6, 0, False), (2.6, 0, False)): oprawa(S, g, rs + ds, rw + dw, yr - .05, wz, dl=2.2)
     M("silownia_ring_01", "ring_bokserski_01", rs, rw, t3)
-    # mural właściciela (18:23) na ścianie wschodniej przy wejściu — cała wysokość nad cokołem, w złotej ramie, nic go nie zasłania
-    mw0, mw1, my = MURAL; mh = (mw1 - mw0) * 941 / 1672
-    tablica(S, g + "_a", "gd_mural", (s0, (mw0 + mw1) / 2), t3, mw1 - mw0, my, mh)
-    for (wa, wb, ya, yb) in ((mw0 - .06, mw1 + .06, my - .06, my), (mw0 - .06, mw1 + .06, my + mh, my + mh + .06), (mw0 - .06, mw0, my, my + mh), (mw1, mw1 + .06, my, my + mh)):
-        S.box(g + "_a", "gd_zloto", P3(s0, ya, wa), m3, UP, t3, wb - wa, yb - ya, .03, bez=("-z",))
-    # ściana tylna: napis nad drzwiami do szatni, tabliczka, drabinki gimnastyczne przy macie (dwa przęsła)
-    tablica(S, g + "_c", "gd_napis_tyl", ((s0 + s1) / 2, w1), n3, 7.6, 3.1, .9)
+    # tabliczka nad drzwiami do szatni (obok muralu); drabinki gimnastyczne na ścianie zachodniej za ringiem (dwa przęsła) — przejście
+    # do szatni wzdłuż tej ściany zostaje wolne (1,2 m)
     tabliczka(S, g + "_c", 0, ((z0 + z1) / 2, w1), n3)
-    for sd in (19.0, 20.05):
-        for s_ in (sd, sd + .86): skrzynka(S, g + "_c", "gd_drewno", s_, s_ + .06, w1 - .14, w1 - .02, F + .04, 2.5)
-        for y in np.arange(.3, 2.5, .2): S.rura(g + "_c", "gd_drewno", P3(sd + .06, y, w1 - .08), P3(sd + .86, y, w1 - .08), .018, seg=6)
+    for wd in (16.4, 17.4):
+        for w_ in (wd, wd + .86): skrzynka(S, g + "_c", "gd_drewno", s1 - .14, s1 - .02, w_, w_ + .06, F + .04, 2.5)
+        for y in np.arange(.3, 2.5, .2): S.rura(g + "_c", "gd_drewno", P3(s1 - .08, y, wd + .06), P3(s1 - .08, y, wd + .86), .018, seg=6)
+    # nad portalem do sali worków, od strony sali (21:00: w aneksie zasłaniał go stelaż worków): DYSCYPLINA · SZACUNEK · SIŁA
+    tablica(S, g + "_a", "gd_napis_aneks", ((p0 + p1) / 2, w0), m3, 4.2, ph + .35, 1.3)
     # ściana zachodnia: tablica z grafikiem treningów w złotej ramie
     tablica(S, g + "_a", "gd_grafik", (s1, 5.2), -t3, 2.4, 1.5, 1.3)
     S.box(g + "_a", "gd_zloto", P3(s1, 1.46, 5.2 - 1.23), m3, UP, -t3, 2.46, 1.38, .008, bez=("-z",))
@@ -229,25 +253,26 @@ def zbuduj(S, g="gd_sala"):
                                   ("silownia_boks_02", "ochraniacz_tulowia_czerwony"))): M(pk, pl, 25.8 + k * .58, w0 + .2, m3, 1.85)
     for k, (pk, pl) in enumerate((("silownia_boks_01", "lapa_bokserska_czarno_zlota_1"), ("silownia_boks_01", "lapa_bokserska_czarno_zlota_2"),
                                   ("silownia_boks_01", "tarcza_thai_czarno_zlota_1"), ("silownia_boks_02", "tarcza_thai_czerwona_1"))): M(pk, pl, 25.8 + k * .58, w0 + .2, m3, .75)
-    # ---- strefa tylna lewa: mata (tatami) do techniki i gruszki; prawa: ciężary (sprzęt właściciela na gumowej płycie) ----
+    # ---- strefa tylna wschodnia: mata (tatami) z workami na ścianie i gruszkami; zachodnia: ciężary (sprzęt właściciela na gumowej płycie) ----
     gc = g + "_c"
     m_s0, m_s1, m_w0, m_w1 = s0 + .25, 23.1, 15.2, w1 - .25
     skrzynka(S, gc, "gd_mata", m_s0, m_s1, m_w0, m_w1, F, F + .04, bez=("-y",))
     skrzynka(S, gc, "gd_mata_brzeg", m_s0 - .08, m_s1 + .08, m_w0 - .08, m_w0, F, F + .04, bez=("-y",))
     skrzynka(S, gc, "gd_mata_brzeg", m_s1, m_s1 + .08, m_w0, m_w1, F, F + .04, bez=("-y",))
-    M("silownia_boks_01", "worek_stojacy_czarno_zloty", 19.3, 16.2, t3, F + .04)
-    M("silownia_boks_02", "gruszka_refleks_na_stojaku", 21.0, 18.9, t3, F + .04)
+    M("silownia_boks_01", "worek_stojacy_czarno_zloty", 20.5, 19.0, t3, F + .04)              # pod muralem (niższe niż jego dół)
+    M("silownia_boks_02", "gruszka_refleks_na_stojaku", 22.4, 19.0, t3, F + .04)
     gs, gw, gy = 22.2, 16.8, 1.55                                                    # gruszka podwójnie zaczepiona: kula na 1,55 m między poprzeczką a kotwą
     M("silownia_boks_02", "gruszka_podwojnie_zaczepiona", gs, gw, t3, gy - .3)
     for s in (gs - .7, gs + .7): S.rura(gc, "r14_kute", P3(s, F + .04, gw), P3(s, 2.6, gw), .03, seg=6)
     S.rura(gc, "r14_kute", P3(gs - .7, 2.6, gw), P3(gs + .7, 2.6, gw), .03, seg=6)
     S.rura(gc, "gd_guma", P3(gs, gy + .3, gw), P3(gs, 2.6, gw), .008, seg=4); S.rura(gc, "gd_guma", P3(gs, F + .04, gw), P3(gs, gy - .3, gw), .008, seg=4)
-    # stelaż na worki przy ścianie zachodniej: belka na dwóch wspornikach ściennych z zastrzałami
-    bw0_, bw1_ = 15.6, 19.6; bs = s1 - .75
+    # stelaż na worki przy ścianie wschodniej nad matą: belka na dwóch wspornikach ściennych z zastrzałami (przy zachodniej stał
+    # w przejściu do szatni)
+    bw0_, bw1_ = 15.6, 19.6; bs = s0 + .75
     skrzynka(S, gc, "r14_kute", bs - .05, bs + .05, bw0_, bw1_, BELKA_WORKOW, BELKA_WORKOW + .12)
     for w in (bw0_ + .25, bw1_ - .25):
-        skrzynka(S, gc, "r14_kute", bs, s1, w - .04, w + .04, BELKA_WORKOW + .02, BELKA_WORKOW + .1)
-        S.rura(gc, "r14_kute", P3(s1 - .02, BELKA_WORKOW - .7, w), P3(bs, BELKA_WORKOW + .02, w), .025, seg=6)
+        skrzynka(S, gc, "r14_kute", s0, bs, w - .04, w + .04, BELKA_WORKOW + .02, BELKA_WORKOW + .1)
+        S.rura(gc, "r14_kute", P3(s0 + .02, BELKA_WORKOW - .7, w), P3(bs, BELKA_WORKOW + .02, w), .025, seg=6)
     for w in (16.4, 18.6): M("silownia_boks_01", "worek_wiszacy_czarno_zloty", bs, w, t3, BELKA_WORKOW - 1.75)
     skrzynka(S, gc, "gd_guma_plyta", 24.6, s1 - 1.35, 15.6, w1 - .3, F, F + .02, bez=("-y",))
     M("silownia_sprzet_01", "stojak_hantli_3_poziomy", 25.55, w1 - .75, t3, F + .02)
@@ -277,7 +302,6 @@ def zbuduj(S, g="gd_sala"):
     for s in (a0 + .06, a1 - .06): skrzynka(S, ga, "r14_kute", s - .06, s + .06, bw - .06, bw + .06, F, BELKA_WORKOW)
     for s in (19.25, 20.8, 22.35): M("silownia_boks_01", "worek_wiszacy_czarno_zloty", s, bw, t3, BELKA_WORKOW - 1.75)
     for (s, w) in ((19.4, -1.1), (22.2, -1.1), (20.8, -4.3)): oprawa(S, ga, s, w, HA - .02)
-    tablica(S, ga, "gd_napis_aneks", (a0, -2.75), t3, 4.2, 1.6, 1.3)
     # ---------------- DRZWI „16”: otwarte do środka (wejście z przejścia za furtką) ----------------
     gd = "gd_drzwi"
     oscieze(S, gd, jasna, d0, d1, F, 2.22, 0., w0, prog="gd_podloga")
@@ -287,10 +311,12 @@ def zbuduj(S, g="gd_sala"):
     S.box(gd, "stal", P3(d1 - .1, 1.05, w0 + .8), m3, UP, t3, .12, .03, .05)
     # ---------------- SZATNIE, PRYSZNICE, WC (parter oficyny za tylną ścianą sali) ----------------
     HZ = H_SZATNI; pasy_z = PASY + ((1.33, HZ, jasna),); plytki = ((F, HZ, "gd_plytki"),)
-    k0, k1, kw0, kw1 = KORYTARZ; ms0, ms1, mw0_, mw1_ = SZATNIA_M; ds0, ds1, dw0, dw1 = SZATNIA_D; ls0, ls1, lw0, lw1 = LAZIENKA
+    k0, k1, kw0, kw1 = KORYTARZ; kb0, kb1, kbw0, kbw1 = KORYTARZ_B; ms0, ms1, mw0_, mw1_ = SZATNIA_M; ds0, ds1, dw0, dw1 = SZATNIA_D
+    ls0, ls1, lw0, lw1 = LAZIENKA
     dm, dd, dl = (23.0, 23.9), (25.0, 25.9), (23.45, 24.35)                              # drzwi: męska (po w), damska (po w), łazienka (po s)
-    oscieze(S, gd, jasna, z0, z1, F, HD, w1, kw0, prog="gd_podloga")                     # przejście sala → korytarz (przez dwie ściany)
-    pokoj(S, "gd_korytarz", KORYTARZ, HZ, pasy_z, "gd_podloga", {"n": [(z0, z1, F, HD)], "e": [dm + (F, HD)], "w": [dd + (F, HD)], "s": [dl + (F, HD)]})
+    oscieze(S, gd, jasna, z0, z1, F, HD, w1, kbw0, prog="gd_podloga")                    # przejście sala → korytarz (przez dwie ściany)
+    pokoj(S, "gd_korytarz", KORYTARZ, HZ, pasy_z, "gd_podloga", {"e": [dm + (F, HD)], "w": [dd + (F, HD), (kbw0, kbw1, F, HZ)], "s": [dl + (F, HD)]})
+    pokoj(S, "gd_korytarz", KORYTARZ_B, HZ, pasy_z, "gd_podloga", {"n": [(z0, z1, F, HD)], "e": [(kbw0, kbw1, F, HZ)]})
     pokoj(S, "gd_szatnia_m", SZATNIA_M, HZ, pasy_z, "gd_podloga", {"w": [dm + (F, HD)]})
     pokoj(S, "gd_szatnia_d", SZATNIA_D, HZ, pasy_z, "gd_podloga", {"e": [dd + (F, HD)]})
     pokoj(S, "gd_lazienka", LAZIENKA, HZ, plytki, "gd_plytki_podloga", {"n": [dl + (F, HD)]})
@@ -299,7 +325,7 @@ def zbuduj(S, g="gd_sala"):
     oscieze(S, "gd_korytarz", jasna, dl[0], dl[1], F, HD, kw1, lw0, prog="gd_plytki_podloga")
     tabliczka(S, "gd_korytarz", 1, (k0, (dm[0] + dm[1]) / 2), t3); tabliczka(S, "gd_korytarz", 2, (k1, (dd[0] + dd[1]) / 2), -t3)
     tabliczka(S, "gd_korytarz", 3, ((dl[0] + dl[1]) / 2, kw1), n3)
-    oprawa(S, "gd_korytarz", (k0 + k1) / 2, 24.7, HZ - .02, False)
+    oprawa(S, "gd_korytarz", (k0 + k1) / 2, 24.7, HZ - .02, False); oprawa(S, "gd_korytarz", (kb0 + kb1) / 2, (kbw0 + kbw1) / 2, HZ - .02)
     # szatnia męska: szafki przy dwóch ścianach, dwie ławki pośrodku, wieszaki na desce
     gm = "gd_szatnia_m"
     szafki(S, gm, (ms0, 21.75), m3, t3, 14)                                              # ściana wschodnia
@@ -308,11 +334,11 @@ def zbuduj(S, g="gd_sala"):
     skrzynka(S, gm, "gd_drewno", 18.6, 22.3, mw0_, mw0_ + .03, 1.6, 1.74)
     for s in np.arange(18.8, 22.2, .3): S.rura(gm, "gd_zloto", P3(s, 1.67, mw0_ + .03), P3(s, 1.67, mw0_ + .13), .012, seg=5)
     for w in (23.2, 26.3): oprawa(S, gm, 20.3, w, HZ - .02)
-    # szatnia damska: szafki przy ścianie zachodniej, ławka
+    # szatnia damska: szafki przy ścianie zachodniej i tylnej, ławka
     gz = "gd_szatnia_d"
-    szafki(S, gz, (ds1, 27.75), -m3, -t3, 14)
-    lawka(S, gz, 25.9, 26.3, 22.6, 26.6)
-    oprawa(S, gz, 26.4, 24.7, HZ - .02, False)
+    szafki(S, gz, (ds1, 27.75), -m3, -t3, 10); szafki(S, gz, (25.15, dw1), t3, -m3, 5)
+    lawka(S, gz, 25.9, 26.3, 23.8, 27.1)
+    oprawa(S, gz, 26.4, 25.6, HZ - .02, False)
     # prysznice (trzy kabiny), dwie kabiny WC z zamkniętymi drzwiami, blat z dwiema umywalkami
     gl = "gd_lazienka"
     for k in range(4):                                                                   # ścianki kabin prysznicowych przy tylnej ścianie
@@ -344,7 +370,7 @@ def zbuduj(S, g="gd_sala"):
         S.rura(gl, "stal_nierdzewna", P3(sc, .86, lw0 + .06), P3(sc, 1.1, lw0 + .06), .012, seg=6)
         S.rura(gl, "stal_nierdzewna", P3(sc, 1.1, lw0 + .06), P3(sc, 1.08, lw0 + .22), .011, seg=6)
     for s in (21.5, 25.5): oprawa(S, gl, s, 30.4, HZ - .02)
-    swiatla += [[(k0 + k1) / 2, 2.4, 24.7, .5, 4.5], [20.3, 2.4, 23.2, .6, 5.0], [20.3, 2.4, 26.3, .6, 5.0], [26.5, 2.4, 24.7, .6, 5.0], [21.5, 2.4, 30.4, .6, 5.5], [25.5, 2.4, 30.4, .6, 5.5]]
+    swiatla += [[(k0 + k1) / 2, 2.4, 24.7, .5, 4.5], [(kb0 + kb1) / 2, 2.4, (kbw0 + kbw1) / 2, .5, 4.0], [20.3, 2.4, 23.2, .6, 5.0], [20.3, 2.4, 26.3, .6, 5.0], [26.5, 2.4, 25.6, .6, 5.0], [21.5, 2.4, 30.4, .6, 5.5], [25.5, 2.4, 30.4, .6, 5.5]]
     sw = []
     for (sx, y, wx, moc, zas) in swiatla:
         p = R.P2(sx, wx); sw.append([round(float(p[0]), 2), round(float(y), 2), round(float(p[1]), 2), moc, zas])

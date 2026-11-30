@@ -588,11 +588,11 @@ def sklodowskiej_16_24(out):
     d.rectangle([W * .1, 356, W * .9, 362], fill=ZL)
     f = fit(d, "TRENINGI  ·  ZAPISY", 78, W - 160); srodek(d, W, 400, "TRENINGI  ·  ZAPISY", f, ZL2)
     img.save(out / "gd_szyld.png")
-    # ---- wnętrze sali (30.11 17:36, golden_dragon.py): mural przy ringu, napis nad lustrami, grafik, lada, napis w aneksie ----
-    # mural: w grze plik właściciela z paczki szyfrowanej; ten jawny (16:9) to zastępstwo, gdy paczki nie ma
+    # ---- wnętrze sali (30.11 17:36, golden_dragon.py): mural w tylnej ścianie, grafik, lada, napis nad portalem do sali worków ----
+    # mural: w grze plik właściciela z paczki szyfrowanej; ten jawny (ten sam format) to zastępstwo, gdy paczki nie ma — malowany
+    # w ścianie (golden_dragon.mural_w_scianie, kadr MURAL_PIKS), bez ramy (18:52: „mural to jest mural, nie plakat”)
     W, H = 1672, 941; img = Image.new("RGBA", (W, H), (16, 16, 18, 255)); d = ImageDraw.Draw(img)
     for k in range(-H, W, 46): d.line([(k, H), (k + H, 0)], fill=(26, 26, 30, 255), width=10)             # ukośne pasy w tle
-    d.rectangle([18, 18, W - 18, H - 18], outline=ZL, width=7)
     f = fit(d, "GOLDEN DRAGON", 300, W - 220); srodek(d, W, 250, "GOLDEN DRAGON", f, ZL, (5, (90, 66, 14, 255)))
     d.rectangle([W * .2, 520, W * .8, 528], fill=ZL)
     f = fit(d, "SZKÓŁKA KICKBOXINGU", 120, W - 500); srodek(d, W, 570, "SZKÓŁKA KICKBOXINGU", f, BIA)
