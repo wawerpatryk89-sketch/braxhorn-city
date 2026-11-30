@@ -66,6 +66,23 @@ MODELE = {
     "vintage radio 3d model (1).glb": ("radio_dorota", "d", .34),
     "wall clock 3d model.glb": ("zegar_metron", "max", .42),
     "workshop safety sign 3d model.glb": ("tablica_warsztat", "d", .65),
+    # Poly Haven (CC0, polyhaven_meble.py; owner 01:45 "taborety, jakieś sofy, takie te stare … przed nim mały stolik"): their
+    # real metres kept ("r"), the round coffee table down to a small one
+    "polyhaven_Sofa_01.glb": ("sofa_stara", "r", 1.0),
+    "polyhaven_coffee_table_round_01.glb": ("stolik_kawowy", "d", .85),
+    "polyhaven_WoodenTable_02.glb": ("stolik_boczny", "r", 1.0),
+    "polyhaven_folding_wooden_stool.glb": ("taboret_drewniany", "r", 1.0),
+    "polyhaven_metal_stool_01.glb": ("stolek_barowy", "r", 1.0),
+    "polyhaven_industrial_storage_cart.glb": ("wozek_warsztatowy", "r", 1.0),
+    # the workshop (owner: "żeby nie wyglądały na puste"): a tool chest and a vice on the bench, steel racks, oil drums, a
+    # welding cart, a car under its cover
+    "polyhaven_metal_tool_chest.glb": ("skrzynka_narzedziowa", "r", 1.0),
+    "polyhaven_bench_vice_01.glb": ("imadlo", "r", 1.0),
+    "polyhaven_oil_tin.glb": ("puszka_oleju", "r", 1.0),
+    "polyhaven_Barrel_01.glb": ("beczka_oleju", "r", 1.0),
+    "polyhaven_worn_metal_rack.glb": ("regal_metalowy", "r", 1.0),
+    "polyhaven_portable_welding_cart.glb": ("spawarka", "r", 1.0),
+    "polyhaven_covered_car.glb": ("auto_pod_plandeka", "r", 1.0),
 }
 GLB, JSON_, BIN = 0x46546C67, 0x4E4F534A, 0x004E4942
 
@@ -107,7 +124,7 @@ def przygotuj(src, dst, wymiar, rozmiar):
     sc = trimesh.load(str(src), force="scene")
     lo, hi = sc.bounds
     ext = hi - lo
-    miara = {"h": ext[1], "d": max(ext[0], ext[2]), "max": ext.max()}[wymiar]
+    miara = {"h": ext[1], "d": max(ext[0], ext[2]), "max": ext.max(), "r": 1.0}[wymiar]
     s = rozmiar / miara
     cx, cz, y0 = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, lo[1]
     # one new root over the scene's roots: p' = t + s * p (the base's centre on the origin, real metres)

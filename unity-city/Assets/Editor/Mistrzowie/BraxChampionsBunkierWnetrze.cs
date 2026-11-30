@@ -14,10 +14,11 @@ using W = BraxWnetrzaKit;
 ///     desk with the office chair, the dial telephone, the tea glass and the ID card on it; the eagle, the PZPR sign and the
 ///     two posters (Cieślewicz, Starowieyski) on the north wall over a cherry sideboard with the Dorota radio; the tiled stove
 ///     in the corner; the oriental carpet with two 366 armchairs before the Neptun TV; the map of the voivodeships, the Zawisza
-///     pennant and the Metron clock on the east wall;
+///     pennant and the Metron clock on the east wall; an old sofa, a small round table and a side table (Poly Haven, CC0);
 ///   - THE WORKSHOP (south, open to the aisle): anti-slip concrete, a steel workbench with a pegboard (the FSO plate, the
 ///     Belma badges), the tyre machine, the compressor, the oil dispenser, the engine on its stand, three stacks of tyres side
-///     by side along the wall, the CPN jerrycans, the workshop signs, the ticket punch board, the bus stop sign;
+///     by side along the wall, the CPN jerrycans, the workshop signs, the ticket punch board, the bus stop sign; Poly Haven's
+///     tool chest, vice, racks, drums, welding cart and a car under its cover so it is a working shop, not an empty floor;
 ///   - THE BAR (before the office): a cherry counter with a granite top, the Kujawiak figure on it, its sign over it;
 ///   - the militia uniform on its stand behind the militia Fiat.
 /// The models: the owner's own (encrypted pack braxhorn-sklep-bunkier-01, unity-tools/mistrzowie/bunkier/przygotuj_bunkier.py:
@@ -150,10 +151,17 @@ public static class BraxChampionsBunkierWnetrze
         var tv = Wym("telewizor_neptun");
         Postaw("telewizor_neptun", x1 - .04f - tv.z * .5f, .025f, 821.3f, -90f, true);
         NaScianie("zegar_metron", x1, 2.15f, 821.3f, pe);
-        // the carpet before it with two 366 armchairs facing it
+        // the sitting corner on the carpet before it (owner 01:45: "dwa te fotele … taborety, jakieś sofy, takie te stare. Tam
+        // przed nim jakiś mały stolik"): the old sofa facing the TV, a small round table before it, the two 366 armchairs either
+        // side of the table facing each other, a little side table at the sofa's end
         Postaw("dywan", -383.4f, .025f, 821.3f, 90f, false, 0f, .02f);
-        Postaw("fotel_366", -384.3f, .035f, 820.65f, -10f, true);
-        Postaw("fotel_366", -384.3f, .035f, 821.95f, 10f, true);
+        Postaw("sofa_stara", -384.95f, .035f, 821.3f, 90f, true);
+        Postaw("stolik_kawowy", -383.35f, .035f, 821.3f, 0f, true);
+        Postaw("fotel_366", -383.35f, .035f, 820.25f, -90f, true);
+        Postaw("fotel_366", -383.35f, .035f, 822.35f, 90f, true);
+        Postaw("stolik_boczny", -384.95f, .035f, 822.45f, 0f, true, 0f, .006f);
+        // a wooden stool by the stove
+        Postaw("taboret_drewniany", x0 + 1.75f, .025f, z1 - .75f, 20f, true, 0f, .006f);
         // a steel filing cabinet in the north-east corner
         W.MM(blacha, (x1 - .95f) * K, (x1 - .02f) * K, F * K, (F + 1.25f) * K, (z1 - .45f) * K, (z1 - .02f) * K, true);
     }
@@ -212,6 +220,20 @@ public static class BraxChampionsBunkierWnetrze
         Postaw("kompresor", -381.6f, .012f, z0 + .2f + Wym("kompresor").z * .5f, 0f, true);
         Postaw("dystrybutor_oleju", x1 - .3f - Wym("dystrybutor_oleju").z * .5f, .012f, 799.3f, -90f, true);
         Postaw("silnik_na_stojaku", -388.6f, .012f, 801.9f, 25f, true);
+        // (Poly Haven, CC0) the parts trolley, a wooden stool at the bench; on the bench a tool chest, a vice, an oil tin; two
+        // steel racks at the workshop's west edge, the welding cart by the tyre machine, two oil drums in the north-east
+        // corner, a car under its cover waiting its turn
+        Postaw("wozek_warsztatowy", -391.0f, .012f, 803.6f, 15f, true);
+        Postaw("taboret_drewniany", -389.6f, .012f, 798.75f, -12f, true, 0f, .006f);
+        Postaw("skrzynka_narzedziowa", -386.55f, .9f, z0 + .47f, 0f, false, 0f, .006f);
+        Postaw("imadlo", -391.45f, .9f, z0 + .55f, -8f, false, 0f, .004f);
+        Postaw("puszka_oleju", -389.9f, .9f, z0 + .5f, 30f, false, 0f, .003f);
+        Postaw("regal_metalowy", -392.62f, .012f, 799.2f, 90f, true);
+        Postaw("regal_metalowy", -392.62f, .012f, 800.18f, 90f, true);
+        Postaw("spawarka", -382.9f, .012f, 799.7f, -25f, true);
+        Postaw("beczka_oleju", x1 - .38f, .012f, z1 - .65f, 0f, true);
+        Postaw("beczka_oleju", x1 - .98f, .012f, z1 - .55f, 40f, true);
+        Postaw("auto_pod_plandeka", -387.5f, .012f, 805.2f, 90f, true);
         // the tyres: two rows of three stacks side by side along the east wall (owner 01:19: "jedna na drugiej … obok siebie")
         var op = Wym("opony_stos"); float sz = op.x > 0f ? op.x : .8f, gl = op.z > 0f ? op.z : .8f;
         for (int r = 0; r < 2; r++)
@@ -233,6 +255,8 @@ public static class BraxChampionsBunkierWnetrze
         W.MM(granit, (x0 - .05f) * K, (x1 + .05f) * K, (F + h - .04f) * K, (F + h) * K, (z0 - .05f) * K, (z1 + .05f) * K);
         W.MM(B.stal, x0 * K, x1 * K, F * K, (F + .12f) * K, (z0 - .04f) * K, z0 * K);                                   // the kick plate
         Postaw("kujawiak_figura", (x0 + x1) * .5f, h, (z0 + z1) * .5f, 180f, false, 0f, .01f);
+        // three steel bar stools before the counter
+        for (int i = 0; i < 3; i++) Postaw("stolek_barowy", x0 + .6f + i * 1.2f, .012f, z0 - .42f, 8f * i, true, 0f, .006f);
         NaScianie("kujawiak_tabliczka", (x0 + x1) * .5f, 2.2f, B.HallZ1 - .03f, new Vector2(0f, -1f));
         W.Lampa("bunkier bar lampa", S((x0 + x1) * .5f, 3.2f, 824.0f), 1.0f, 7f * K, new Color(1f, .86f, .66f));
     }

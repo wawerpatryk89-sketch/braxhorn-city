@@ -67,11 +67,37 @@ public static class BraxChampionsKlasyki
     public static Vector2 Wymiar(string model) { var m = Get(model); return m == null ? Vector2.zero : new Vector2(m.dlugosc, m.szerokosc); }
     public static string Typ(string model) => Get(model)?.typ ?? "";
     static readonly Material auto = new Material { name = "podglad_auto (klasyk bez zmian)", color = new Color(.35f, .36f, .38f), roughness = .4f };
+    /// <summary>The real classic from its pack (as BraxChampionsKlasyki.Postaw does: the body, the glass, the wheels at their
+    /// hubs, each part scaled K, its colour map from _tekstury); its silhouette only when its files are missing.</summary>
     public static GameObject Postaw(Transform g, string model, Vector3 p, float yaw, bool j = true)
     {
         var m = Get(model); if (m == null) return null; float K = BraxClaudeOsiedle.K, h = m.typ == "motor" ? 1.1f : Mathf.Min(1.5f, m.wysokosc);
-        // a vehicle's silhouette (its real length, width, height): the classics are not changed here (owner 30.11 01:18)
-        Zapis.OBox(auto, (p + new Vector3(0, h * .5f, 0)) * K, new Vector3(m.szerokosc, h, m.dlugosc) * K, Quaternion.Euler(0, yaw, 0));
+        var q = Quaternion.Euler(0, yaw, 0); bool jest = false;
+        var kp = Path.Combine(Podglad.Klasyki, "katalog.json");
+        using (var d = System.Text.Json.JsonDocument.Parse(File.ReadAllText(kp)))
+            foreach (var e in d.RootElement.GetProperty("modele").EnumerateArray())
+            {
+                if (e.GetProperty("model").GetString() != model) continue;
+                string kolor = e.GetProperty("kolor").GetString();
+                void Czesc(string plik, Vector3 piv, string tex)
+                {
+                    if (!File.Exists(Path.Combine(Podglad.Klasyki, plik + ".glb"))) return;
+                    var o = new GameObject(plik); o.transform.position = p * K + q * (piv * K); o.transform.rotation = q; o.transform.localScale = Vector3.one * K;
+                    Zapis.Modele.Add(("pojazdy_klasyki_01", plik, o)); Zapis.Tekstury[o] = tex; jest = true;
+                }
+                foreach (var c in e.GetProperty("czesci").EnumerateArray())
+                {
+                    string n = c.GetProperty("nazwa").GetString(), plik = c.GetProperty("plik").GetString(); var pv = c.GetProperty("pivot");
+                    var piv = new Vector3(pv[0].GetSingle(), pv[1].GetSingle(), pv[2].GetSingle());
+                    if (n == "korpus") Czesc(plik, Vector3.zero, kolor);
+                    else if (n.StartsWith("kolo")) Czesc(plik, piv, c.TryGetProperty("material", out var mk) && mk.GetString() == "kola" ? "kola_kolor" : kolor);
+                }
+                if (e.TryGetProperty("szyby", out var sz))
+                    foreach (var k in new[] { "plik", "otwarte", "ciemne" })
+                        if (sz.TryGetProperty(k, out var f)) Czesc(f.GetString(), Vector3.zero, k == "otwarte" ? "@szyba_jasna" : "@szyba");
+            }
+        // a vehicle's silhouette (its real length, width, height) when its files are not here
+        if (!jest) Zapis.OBox(auto, (p + new Vector3(0, h * .5f, 0)) * K, new Vector3(m.szerokosc, h, m.dlugosc) * K, q);
         return new GameObject(model);
     }
 }

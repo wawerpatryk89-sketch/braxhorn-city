@@ -38,6 +38,15 @@ for (const m of D.modele) {
     const g = await L.loadAsync('http://p.local/models/' + m.paczka + '/' + m.nazwa + '.glb');
     // glTFast imports a glTF into Unity mirrored on x; the scene below is Unity's space, mirrored on x as a whole for three
     const o = new THREE.Group(), f = new THREE.Group(); f.scale.x = -1; f.add(g.scene); o.add(f);
+    // the classics carry no images: their colour map from the pack's _tekstury, their glass tinted (as the game's materials)
+    if (m.tex) {
+      let mat;
+      if (m.tex[0] === '@') mat = new THREE.MeshStandardMaterial({ color: m.tex === '@szyba' ? 0x1a2228 : 0x9fb0b8, roughness: .05, metalness: .2,
+        transparent: true, opacity: m.tex === '@szyba' ? .82 : .35, side: THREE.DoubleSide, depthWrite: false });
+      else { const t = TL.load('http://p.local/models/' + m.paczka + '/_tekstury/' + m.tex + '.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false;
+        mat = new THREE.MeshStandardMaterial({ map: t, roughness: .45, metalness: .1, side: THREE.DoubleSide }); }
+      g.scene.traverse(c => { if (c.isMesh) c.material = mat; });
+    }
     o.position.set(...m.p); o.quaternion.set(...m.q); o.scale.set(...m.s); S.add(o);
   } catch (e) { console.log('model', m.nazwa, e); }
 }

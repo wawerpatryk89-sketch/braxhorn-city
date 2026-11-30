@@ -25,7 +25,7 @@ class Paczka(unittest.TestCase):
         self.assertEqual(m["target"], P.TARGET)
         self.assertEqual(m["target"], "wnetrze_bunkier_01")
         nazwy = {v[0] for v in P.MODELE.values()}
-        self.assertEqual(len(nazwy), 32)
+        self.assertEqual(len(nazwy), 45)          # the owner's 32 + Poly Haven's 13 (01:45: sofa, tables, stools; the workshop's)
         for n in nazwy:
             self.assertIn("wnetrze_bunkier_01/%s.glb" % n, m["files"])
         self.assertIn("wnetrze_bunkier_01/katalog.json", m["files"])
@@ -47,6 +47,13 @@ class Paczka(unittest.TestCase):
         self.assertEqual(P.MODELE["tripo_convert_eacf7c3c-acbd-41d6-bb92-cb3f043d7219.glb"], ("piec_kaflowy", "h", 2.30))
         self.assertEqual(P.MODELE["tea glass 3d model.glb"], ("szklanka_herbaty", "h", .11))
         self.assertEqual(P.MODELE["tripo_convert_ee0bbbf3-10a5-46a6-ad88-a89229437c61.glb"], ("biurko", "h", .78))
+        # Poly Haven's in their own real metres
+        self.assertEqual(P.MODELE["polyhaven_Sofa_01.glb"], ("sofa_stara", "r", 1.0))
+
+    def test_sitting_corner(self):
+        # owner 01:45: an old sofa, stools, a small table before the armchairs
+        for n in ("sofa_stara", "stolik_kawowy", "taboret_drewniany", "stolek_barowy"):
+            self.assertIn('Postaw("%s"' % n, WN)
 
 
 class Wykonczenie(unittest.TestCase):

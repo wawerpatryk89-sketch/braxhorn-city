@@ -11,6 +11,7 @@ public static class Zapis
     public class Siatka { public Material m; public List<Vector3> v = new List<Vector3>(); public List<Vector3> n = new List<Vector3>(); public List<Vector2> uv = new List<Vector2>(); public List<int> t = new List<int>(); }
     public static readonly Dictionary<Material, Siatka> Partie = new Dictionary<Material, Siatka>();
     public static readonly List<(string paczka, string nazwa, GameObject o)> Modele = new List<(string, string, GameObject)>();
+    public static readonly Dictionary<GameObject, string> Tekstury = new Dictionary<GameObject, string>();   // a model's colour map (the classics' _tekstury)
     public static readonly List<Light> Swiatla = new List<Light>();
     public static readonly List<(string tekst, Vector3 p, float yaw, float h, Material m)> Napisy = new List<(string, Vector3, float, float, Material)>();
     public static Siatka P(Material m) { if (m == null) m = Brak; if (!Partie.TryGetValue(m, out var s)) Partie[m] = s = new Siatka { m = m }; return s; }
@@ -69,7 +70,8 @@ public static class Zapis
         }
         sb.Append("],\"modele\":[");
         sb.Append(string.Join(",", Modele.Select(x => { var t = x.o.transform; return "{\"paczka\":\"" + x.paczka + "\",\"nazwa\":\"" + x.nazwa + "\",\"p\":" + V(t.position) +
-            ",\"q\":[" + F(t.rotation.x) + "," + F(t.rotation.y) + "," + F(t.rotation.z) + "," + F(t.rotation.w) + "],\"s\":" + V(t.localScale) + "}"; })));
+            ",\"q\":[" + F(t.rotation.x) + "," + F(t.rotation.y) + "," + F(t.rotation.z) + "," + F(t.rotation.w) + "],\"s\":" + V(t.localScale) +
+            (Tekstury.TryGetValue(x.o, out var tx) ? ",\"tex\":\"" + tx + "\"" : "") + "}"; })));
         sb.Append("],\"swiatla\":[");
         sb.Append(string.Join(",", Swiatla.Select(l => "{\"p\":" + V(l.transform.position) + ",\"i\":" + F(l.intensity) + ",\"r\":" + F(l.range) + ",\"c\":[" + F(l.color.r) + "," + F(l.color.g) + "," + F(l.color.b) + "]}")));
         sb.Append("],\"napisy\":[");
