@@ -1,0 +1,79 @@
+"""MIASTO MISTRZÓW - the BRAXHORN cars in the salon (owner 30.11.2026 17:37 "w tym salonie mają być wszystkie Braxhorn, nasze
+samochody"; 17:50 "Tylko te sportowe samochody wszystkie"; 18:08 "rozmiar … od 17 do 21")."""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[2]
+SALON = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsSalonAuto.cs").read_text(encoding="utf-8")
+TOOL = (ROOT / "unity-tools/mistrzowie/salon/auta_salonu.mjs").read_text(encoding="utf-8")
+PACKER = (ROOT / "unity-tools/mistrzowie/salon/przygotuj_auta_salonu.py").read_text(encoding="utf-8")
+PACK = ROOT / "unity-city/Prywatne/braxhorn-sklep-salon-auta-01"
+KLUCZE = ["coupe_bx10013", "gt6_bx10007", "graphite_bx10014", "l8_bx10011", "roadster_bx10009", "metalik_bx10010",
+          "s2_spider_bx10008", "shooting_bx10012"]
+
+
+class Paczka(unittest.TestCase):
+    def test_the_eight_sports_cars_encrypted(self):
+        m = json.loads((PACK / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(m["target"], "pojazdy_salon_01")
+        for k in KLUCZE:
+            self.assertIn("pojazdy_salon_01/%s.glb" % k, m["files"])
+            self.assertIn("pojazdy_salon_01/%s_lod1.glb" % k, m["files"])
+            self.assertTrue(any(f.startswith("pojazdy_salon_01/_tekstury/%s/" % k) for f in m["files"]))
+        self.assertIn("pojazdy_salon_01/katalog.json", m["files"])
+        for p in m["parts"]:
+            self.assertTrue((PACK / p["name"]).is_file()); self.assertLess(p["bytes"], 95 * 1024 * 1024)
+        for f in ("recipient.crt", "recipient.pem.enc"):
+            self.assertTrue((PACK / f).is_file())
+        # never in the clear: the repository is public
+        self.assertFalse(list((ROOT / "unity-city/Assets/Source/Prywatne/Miasto").glob("pojazdy_salon_01/**/*.glb")))
+        # the shop installer stages every braxhorn-sklep-* pack to Assets/Source/Prywatne/Miasto/<target>
+        inst = (ROOT / "unity-tools/sklep/install_sklep_modele.py").read_text(encoding="utf-8")
+        self.assertIn('packs.glob("braxhorn-sklep-*")', inst)
+
+    def test_the_tool_turns_scales_and_keeps_nothing_glowing(self):
+        for k in KLUCZE:
+            self.assertIn("  %s:" % k, TOOL)
+        self.assertNotIn("Ambulans", TOOL); self.assertNotIn("Policja", TOOL); self.assertNotIn("Taxi", TOOL)   # 17:50 not the service cars
+        self.assertIn("const yaw = Math.atan2(f[0], f[1]);", TOOL)                                 # the front to +z
+        self.assertIn("k2.FL.srodek[2] > k2.RL.srodek[2] && k2.FL.srodek[0] > k2.FR.srodek[0]", TOOL)   # checked after
+        self.assertIn("const s = a.dl / (hi[2] - lo[2]);", TOOL)                                  # its real length
+        self.assertIn("m.setEmissiveFactor([0, 0, 0]); m.setEmissiveTexture(null);", TOOL)       # nothing glowing
+        self.assertIn("export const LOD0_MAX = 160000, LOD1_RATIO = .25;", TOOL)
+        self.assertIn("if (p.getIndices() && p.getIndices().getCount() < 3) throw new Error(", TOOL)   # no part wiped out
+        self.assertIn("if (nowe.length < cel3 * .6) continue;", TOOL)
+        self.assertIn("quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 })", TOOL)
+
+    def test_shared_textures_outside_the_glb(self):
+        # LOD0 and LOD1 point at the same files (named by content): no second copy in the game; the CI step that takes
+        # images out of a .glb leaves an image that already has a uri as it is
+        self.assertIn('name = "%s_%s%s%s.%s" % (key, hashlib.sha256(b).hexdigest()[:10], "__lin" if lin else "", wrap, ext)', PACKER)
+        self.assertIn('img["uri"] = "_tekstury/%s/%s" % (key, name)', PACKER)
+        osobno = (ROOT / "unity-tools/mistrzowie/tekstury_glb_osobno.py").read_text(encoding="utf-8")
+        self.assertIn('or img.get("uri")', osobno)
+        imp = (ROOT / "unity-city/Assets/Editor/Claude/BraxMiastoAssetyTekstury.cs").read_text(encoding="utf-8")
+        self.assertIn('assetPath.Contains("/_tekstury/")', imp); self.assertIn('EndsWith("__lin")', imp)
+
+    def test_the_salon_loads_them_from_the_pack(self):
+        self.assertIn('static string Plik(Auto a, string dopisek = "") => !string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"', SALON)
+        self.assertEqual(len(re.findall(r'paczka = PaczkaAut, nazwa = "BRAXHORN', SALON)), 8)
+        for k in KLUCZE:
+            self.assertIn('plik = "%s", paczka = PaczkaAut' % k, SALON)
+        # the turntable's star: the red coupé (his poster's front car); the configurator's: the garnet roadster
+        self.assertIn('new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,', SALON)
+        # a missing pack never silently: the car's warning names the pack
+        self.assertIn('"the owner\'s pack " + a.paczka', SALON)
+        self.assertNotIn("car_rev", SALON); self.assertNotIn("car_s4", SALON); self.assertNotIn("car_r8", SALON)
+
+    def test_the_preview_finds_them_locally(self):
+        cars = (ROOT / "unity-tools/mistrzowie/podglad_premium/cars.py").read_text(encoding="utf-8")
+        self.assertIn("os.environ.get('PODGLAD_AUTA')", cars)
+        self.assertIn("if a.get('normalized'):", cars)
+
+
+if __name__ == "__main__":
+    unittest.main()

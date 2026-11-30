@@ -130,7 +130,7 @@ class Gra(unittest.TestCase):
         self.assertIn("public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu", KONF)
         self.assertIn("BraxChampionsStanowisko.Wejdz(this, 0);", KONF)
         self.assertIn("BraxChampionsStanowisko.Kadruj(cam, ekran.position, -ekran.forward, ekran.up, szer, wys, out oko, out obrot);", KONF)
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = false; Wybierz(k); }", KONF)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = false; trybRozm = false; Wybierz(k); }", KONF)
         # the picture's car: the cut-out's material swapped; the real car: a property block on the paint's slots (the shared
         # material is never written), over what the car builder set, the car's own paint kept for the first swatch
         self.assertIn("podglad.sharedMaterial = podglady[wybrany];", KONF)
@@ -151,26 +151,17 @@ class Gra(unittest.TestCase):
         ruch = (ED / "BraxChampionsRuchome.cs").read_text(encoding="utf-8")
         self.assertIn("foreach (var c in All<BraxChampionsKonfigurator>(scene)) { D(c.samochod); if (c.podglad) D(c.podglad.transform); }", ruch)
 
-    def test_the_car_is_the_red_audi_saloon_and_its_paint_is_a_plain_material(self):
-        m = re.search(r'new Auto \{ plik = "(car_[a-z0-9]+)", nazwa = "([^"]+)", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f, yaw = [-0-9.]+f, lakier = "([^"]+)"', SRC)
-        self.assertEqual((m.group(1), m.group(2), m.group(5)), ("car_s4", "AUDI S4", "body"))
+    def test_the_car_is_the_red_braxhorn_roadster_and_its_paint_is_a_plain_material(self):
+        # (owner 17:45 "konfigurator musi się zgadzać z tym, co mamy na stanie"): one of our cars - the garnet roadster
+        m = re.search(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f, yaw = [-0-9.]+f,\s+lakier = "([^"]+)"', SRC)
+        self.assertEqual((m.group(1), m.group(2), m.group(5)), ("roadster_bx10009", "BRAXHORN ROADSTER", "01 Garnet metallic | lacquer"))
         self.assertEqual(SRC.count("lakier = \""), 1)
         # it stands by the configurator (the counter at x 1080, the screen on the south wall)
         self.assertLess(abs(float(m.group(3)) - 1080.0), 10.0); self.assertLess(float(m.group(4)) - 262.0, 8.0)
-        # the GLB really has that material, without a colour map (a colour alone repaints it), and it is the body
-        glb = ROOT / "public/assets/cars-src/car_s4.glb"
-        with open(glb, "rb") as f:
-            f.read(12); n, _ = struct.unpack("<II", f.read(8)); g = json.loads(f.read(n))
-        mats = [i for i, mt in enumerate(g["materials"]) if mt.get("name") == "body"]
-        self.assertEqual(len(mats), 1)
-        pbr = g["materials"][mats[0]].get("pbrMetallicRoughness", {})
-        self.assertNotIn("baseColorTexture", pbr)
-        r, gg, bb = pbr["baseColorFactor"][:3]; self.assertTrue(r > .5 and gg < .1 and bb < .1)            # red
-        tris = {}
-        for me in g["meshes"]:
-            for p in me["primitives"]:
-                tris[p.get("material")] = tris.get(p.get("material"), 0) + g["accessors"][p["indices"]]["count"] // 3
-        self.assertEqual(max(tris, key=tris.get), mats[0])                                                 # the biggest: the body
+        # the pack's tool names that paint (a plain colour, no map: the property block repaints it) and keeps it
+        tool = (ROOT / "unity-tools/mistrzowie/salon/auta_salonu.mjs").read_text(encoding="utf-8")
+        self.assertIn("roadster_bx10009:   { src: 'Braxhorn_Roadster_BX10009.glb',        nazwa: 'BRAXHORN ROADSTER',       dl: 4.45, lakier: '01 Garnet metallic | lacquer' },", tool)
+        self.assertIn("if (a.lakier && !lakier) throw new Error(key + ': no paint material ' + a.lakier);", tool)
         # read before the PBR conversion replaces the materials; wired after the cars stand
         self.assertLess(SRC.index("if (ms[i] && ms[i].name == a.lakier) konfLakier.Add((r, i));"), SRC.index("BraxChampionsCarBuilder.ApplyCarPbr(copy);"))
         self.assertIn("        PodlaczKonfigurator();\n", SRC)

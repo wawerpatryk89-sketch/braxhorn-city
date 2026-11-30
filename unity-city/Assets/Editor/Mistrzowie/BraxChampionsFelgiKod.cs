@@ -59,7 +59,7 @@ public static class BraxChampionsFelgiKod
     public const float R = .2415f, Rl = .2575f, W = .216f, Rh = .075f, Pcd = .056f;
     public const int Boki = 56;                                     // the segments round the barrel
 
-    static Material srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, czerwien, tarcza, kapsel;
+    static Material srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, czerwien, tarcza, kapsel, guma;
     // the BRAXHORN centre cap (owner 17:43 "to będzie nasz kapsel … dawaj na kapsel na nasze felgi"): his picture from his pack
     // (salon/felgi_wlasciciela.py, install_owner_media.py); without it the cap is plain black with a red ring
     public const string KapselPlik = "Assets/Source/Mistrzowie/SalonWlasciciel/felgi/kapsel_braxhorn.png";
@@ -96,6 +96,7 @@ public static class BraxChampionsFelgiKod
         czerwien = BraxChampionsFoundation.SourceMaterial("felga_czerwien", "leather_white", .3f, new Color(.80f, .04f, .05f));
         tarcza = BraxChampionsFoundation.LibraryMetal("felga_tarcza", new Color(.40f, .40f, .41f));               // the brake disc's cast iron
         kapsel = Kapsel();
+        guma = BraxChampionsFoundation.Fotoskan("felga_opona", "rubberized_track", .35f, new Color(.07f, .07f, .075f), BraxChampionsFoundation.MeanRubberTrack);
     }
     static Material Kolor(int k) => k == 1 ? grafit : k == 2 ? czern : k == 3 ? braz : k == 4 ? tytan : srebro;
 
@@ -114,6 +115,46 @@ public static class BraxChampionsFelgiKod
             t[k] = b.Build(kont, "FELGA " + Wzory[k].nazwa + (zTarcza ? " z tarczą" : ""), folder, true, unit);
         }
         return t;
+    }
+
+    /// <summary>The configurator's tyres, one per rim size (inches): the car's own tyre's outer radius and width (nominal
+    /// metres), from the bead of the code rim at that size (its 19" bead x size / 19) - a bigger rim, a lower sidewall. Each in
+    /// the rims' frame (the rim's face plane z = 0, +z out, the tyre's outer face 1.5 cm before it). Inactive, copied.</summary>
+    public static Transform[] Opony(Transform parent, string folder, float unit, float rOut, float szer, int[] cale)
+    {
+        if (!srebro) Materialy();
+        var kont = new GameObject("FELGI Z KODU | opony (kopiowane)").transform; kont.SetParent(parent, false);
+        kont.gameObject.SetActive(false);
+        var t = new Transform[cale.Length];
+        for (int k = 0; k < cale.Length; k++)
+        {
+            var b = new BraxChampionsMeshBatch();
+            Opona(b, R * cale[k] / 19f, rOut, szer);
+            t[k] = b.Build(kont, "OPONA " + cale[k] + "\"", folder, true, unit);
+        }
+        return t;
+    }
+
+    // a tyre's section turned round the axis: the bead on the rim, the sidewall bulging a little, the shoulders rounded,
+    // the tread flat; the outer face at z = .015, the inner at .015 - szer
+    public static void Opona(BraxChampionsMeshBatch b, float rIn, float rOut, float szer)
+    {
+        if (!srebro) Materialy();
+        float z1 = .015f, z0 = z1 - szer, h = rOut - rIn, bulge = Mathf.Min(.012f, h * .12f), sh = Mathf.Min(.03f, h * .3f);
+        var sek = new[]
+        {
+            new Vector2(rIn - .004f, z1 - .012f), new Vector2(rIn + h * .2f, z1 - .002f), new Vector2(rIn + h * .55f, z1 + bulge * .4f),
+            new Vector2(rOut - sh, z1 - .004f), new Vector2(rOut - sh * .3f, z1 - sh * .5f), new Vector2(rOut, z1 - sh),
+            new Vector2(rOut, z0 + sh), new Vector2(rOut - sh * .3f, z0 + sh * .5f), new Vector2(rOut - sh, z0 + .004f),
+            new Vector2(rIn + h * .55f, z0 - bulge * .4f), new Vector2(rIn + h * .2f, z0 + .002f), new Vector2(rIn - .004f, z0 + .012f),
+        };
+        float pole = 0f; for (int i = 0; i < sek.Length; i++) { var a = sek[i]; var e = sek[(i + 1) % sek.Length]; pole += a.x * e.y - e.x * a.y; }
+        for (int i = 0; i < sek.Length; i++)
+        {
+            Vector2 a = sek[i], e = sek[(i + 1) % sek.Length], d = e - a;
+            var zew = (pole > 0f ? new Vector2(d.y, -d.x) : new Vector2(-d.y, d.x)).normalized;
+            Obrot(b, guma, v => v, Quaternion.identity, a, e, zew);
+        }
     }
 
     /// <summary>A copy of design k under parent: its face's centre at the local point p, its face looking along `twarz`, its

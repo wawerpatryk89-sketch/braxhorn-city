@@ -35,7 +35,7 @@ using W = BraxWnetrzaKit;
 ///     (BraxChampionsRekwizyt): leather sofas, armchairs and chairs, tables, stools, pendant lamps, cabinets, shelving,
 ///     tool chests; the screens and monitors the catalogue's working ones (BraxKatalog).
 ///   - INSIDE, ground (the board's plan): the entrance from the north straight into the double-height atrium - the
-///     Lamborghini Revuelto turning on its black turntable before the door, the reception behind it before a black marble
+///     BRAXHORN COUPÉ turning on its black turntable before the door, the reception behind it before a black marble
 ///     brand wall; KOMIS / SKUP AUT: the three used cars in a row before its wall; the clients' café (a marble bar, low
 ///     tables) and the lounge by the side entrance; BIURA SPRZEDAŻY: two glass offices; the configurator's video wall, the
 ///     wheel wall and the red tool cabinets (STREFA TUNINGU); the car lift and the steel stairs (29 x 18 cm, 28 cm treads)
@@ -44,8 +44,9 @@ using W = BraxWnetrzaKit;
 ///   - INSIDE, the gallery: the finance and leasing advisers' desks along the north glass, the lounge over the car park,
 ///     the atelier table, the management's glass office, SALON VIP (the bar, two lounges and a 98" screen over the atrium);
 ///     1.1 m glass balustrades round every void.
-/// Six cars of the estate collection (public/assets/cars-src, unchanged GLBs, real length x K, as BraxChampionsKolekcjaAut):
-/// on display - not driveable (the A1 car park has the driveable ones); AKCJA at each: its name and what it is.
+/// The eight BRAXHORN sports cars (the owner's pack pojazdy_salon_01, real length x K) and KOMIS's three used cars of the
+/// estate collection (public GLBs): on display - not driveable (the A1 car park has the driveable ones); AKCJA at each:
+/// its name and what it is.
 /// Nothing glows (the owner's rule): the light is the sky through the glass and a few warm points; the lamps are fittings.
 /// </summary>
 public static class BraxChampionsSalonAuto
@@ -84,22 +85,37 @@ public static class BraxChampionsSalonAuto
     // the turntable in the atrium
     public const float TurnX = BX0 + 20.5f * ModN, TurnZ = 294f, TurnR = 3.3f, TurnH = .12f;   // before the entrance (the board's plan)
 
-    /// <summary>The cars on display: the source GLB (the estate's), its name, real length; where it stands (the floor's
-    /// point under its middle) and its yaw (0: the front to +z, the street).</summary>
-    // lakier: the configurator's car - its paint material; kola / opona / zaciski: its wheels' nodes, the tyre's renderer's
-    // name end, the brake calipers' nodes (each pivot on its wheel's axis): the configurator puts the code rims on it
-    public struct Auto { public string plik, nazwa, opis, lakier, kola, opona, zaciski; public float dlugosc, x, z, yaw; public bool pietro, obrotnica; }
+    /// <summary>The cars on display: the source GLB, its name, real length; where it stands (the floor's point under its
+    /// middle) and its yaw (0: the front to +z, the street).</summary>
+    // (owner 30.11 17:37 "w tym salonie mają być wszystkie Braxhorn, nasze samochody, które mamy stworzone … Wszystkie najlepsze
+    // trzeba wstawić"; 17:50 "Tylko te sportowe samochody"): the eight BRAXHORN sports cars of the draft release "Postacie"
+    // (his models) from the pack PaczkaAut (unity-tools/mistrzowie/salon: front +z, real metres, tyres on y = 0, nothing
+    // glowing, LOD0 + LOD1 sharing their textures) - the Lamborghini and the two Audis are gone; KOMIS keeps its three
+    // used cars of the estate's collection (a used-car corner sells other makes).
+    // paczka: the owner's pack (else the collection's public GLB); lakier: the configurator's car - its paint material;
+    // kola: the part of its four wheels' node names (the configurator puts the code wheels in their place)
+    public struct Auto { public string plik, paczka, nazwa, opis, lakier, kola; public float dlugosc, x, z, yaw; public bool pietro, obrotnica; }
     public const float Podest = .1f;                                                // the cars' black plinths (not the turntable's)
+    public const string PaczkaAut = "pojazdy_salon_01";
     public static readonly Auto[] Auta =
     {
-        new Auto { plik = "car_rev", nazwa = "LAMBORGHINI REVUELTO", dlugosc = 4.95f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
-                   opis = "V12 hybryda, 1015 KM, 350 km/h. Gwiazda salonu - na obrotnicy w atrium." },
-        new Auto { plik = "car_r8", nazwa = "AUDI R8 5.2 FSI QUATTRO", dlugosc = 4.43f, x = 1070f, z = 294.5f, yaw = -30f,
-                   opis = "V10 5.2, 525 KM, napęd quattro. Gotowe do jazdy próbnej." },
-        // the configurator's car (owner 30.11 11:01: his screen shows a red Audi saloon - the S4 is the collection's red Audi
-        // saloon): it stands by the configurator; lakier = its paint's material in the GLB, the one the configurator recolours
-        new Auto { plik = "car_s4", nazwa = "AUDI S4", dlugosc = 4.72f, x = 1088.5f, z = 268.5f, yaw = -20f, lakier = "body", kola = "wheel_wheel_tire", opona = "tire_0", zaciski = "_caliper_$",
-                   opis = "Auto z konfiguratora: wybierz lakier na ekranie obok." },
+        new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
+                   opis = "Gwiazda salonu - na obrotnicy w atrium. Coupé centralnosilnikowe, BX 10013." },
+        // the configurator's car (his screen shows a red car: the garnet roadster) by the configurator; its paint and wheels change
+        new Auto { plik = "roadster_bx10009", paczka = PaczkaAut, nazwa = "BRAXHORN ROADSTER", dlugosc = 4.45f, x = 1088.5f, z = 268.5f, yaw = -20f,
+                   lakier = "01 Garnet metallic | lacquer", kola = "Wheel_", opis = "Auto z konfiguratora: wybierz lakier, felgi i rozmiar na ekranie obok." },
+        new Auto { plik = "gt6_bx10007", paczka = PaczkaAut, nazwa = "BRAXHORN GT6 COUPÉ", dlugosc = 4.77f, x = 1080.5f, z = 293.5f, yaw = 25f,
+                   opis = "Klasyczne gran turismo w zieleni wyścigowej, wnętrze w skórze siodłowej. BX 10007." },
+        new Auto { plik = "s2_spider_bx10008", paczka = PaczkaAut, nazwa = "BRAXHORN S2 SPIDER", dlugosc = 4.49f, x = 1098.3f, z = 292.5f, yaw = -20f,
+                   opis = "Otwarty spider z perłowym szafirem i kutymi felgami. BX 10008." },
+        new Auto { plik = "l8_bx10011", paczka = PaczkaAut, nazwa = "BRAXHORN L8", dlugosc = 5.17f, x = 1070f, z = 294.5f, yaw = -30f,
+                   opis = "Limuzyna flagowa: granat o głębokim połysku, chrom palladowy. BX 10011." },
+        new Auto { plik = "graphite_bx10014", paczka = PaczkaAut, nazwa = "BRAXHORN GRAPHITE", dlugosc = 4.71f, x = 1071f, z = 279.5f, yaw = 30f,
+                   opis = "Coupé w grafitowym lakierze, czerwone zaciski. BX 10014." },
+        new Auto { plik = "metalik_bx10010", paczka = PaczkaAut, nazwa = "BRAXHORN ROADSTER METALIK", dlugosc = 4.55f, x = 1082f, z = 277f, yaw = -25f,
+                   opis = "Roadster w szafirowym metaliku, wnętrze z koniakowej skóry. BX 10010." },
+        new Auto { plik = "shooting_bx10012", paczka = PaczkaAut, nazwa = "BRAXHORN SHOOTING BRAKE", dlugosc = 4.84f, x = 1097f, z = 271.5f, yaw = 15f,
+                   opis = "Sportowe kombi w szmaragdowym metaliku - cztery miejsca i bagażnik. BX 10012." },
         // the used cars' row before the KOMIS wall (the board's "Komis / odkup aut": a row of cars along the wall)
         new Auto { plik = "car_mus", nazwa = "FORD MUSTANG GT ROUSH", dlugosc = 4.61f, x = 1054.5f, z = 280.4f, yaw = 22f,
                    opis = "Komis: 1996, edycja Jack Roush Stage 3. Sprawdzony, z gwarancją BRAXHORN." },
@@ -181,7 +197,7 @@ public static class BraxChampionsSalonAuto
         Materialy();
         Directory.CreateDirectory(Folder);
         Ekspozycja.Clear(); Palmy.Clear(); Samochody = Lampy = 0;
-        konfigurator = null; konfAuto = null; konfAutoStoi = false; konfLakier.Clear(); konfFelgaWlasna.Clear(); konfFelgi = null; konfSiedziska.Clear();
+        konfigurator = null; konfAuto = null; konfAutoStoi = false; konfLakier.Clear(); konfFelgaWlasna.Clear(); konfFelgi = null; konfOpony = null; konfSiedziska.Clear(); Lody = 0;
         var g = new GameObject("MIASTO MISTRZÓW | SALON " + Nazwa + " | X1130 / Z330 (owner 30.11)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -745,7 +761,7 @@ public static class BraxChampionsSalonAuto
                 Model(R.FotelKoniak, "kawiarnia: fotel", tx - 1.45f, y, tz, 90f); Model(R.FotelKoniak, "kawiarnia: fotel", tx + 1.45f, y, tz, -90f);
             }
         }
-        // by the east glass, looking at the Porsche: two cognac lounge chairs and a side table
+        // by the east glass, looking at the SHOOTING BRAKE: two cognac lounge chairs and a side table
         Model(R.FotelKoniak, "hala: fotel", 1099.6f, y, 276.2f, -90f); Model(R.FotelKoniak, "hala: fotel", 1099.6f, y, 278.4f, -90f);
         Model(R.StolikBoczny, "hala: stolik", 1099.8f, y, 277.3f, 0f);
         // ---- the turntable in the atrium: a black polished disc 6.6 m, a steel rim, in a 12 cm step of black marble
@@ -1129,49 +1145,87 @@ public static class BraxChampionsSalonAuto
     /// <summary>The configurator's car's rims (owner 30.11 16:51 "felgi możesz wymienić"): its own rim's renderers (to hide),
     /// and for each code design a set of four on its wheels - each at the own rim's outer face, the own rim's diameter, the
     /// brake disc behind - off until chosen.</summary>
+    // the far LOD of an owner's car (its _lod1.glb, the same textures): placed exactly as the LOD0 copy, a LODGroup on the
+    // exhibit (LOD0 while the car is a fifth of the screen, LOD1 to 1.5 %, then culled). Not on the configurator's car (its
+    // paint and wheels change on LOD0 only).
+    public static int Lody;
+    static void Lod1(Transform root, GameObject copy, Auto a)
+    {
+        string path = Plik(a, "_lod1");
+        var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (!src) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_LOD1 " + a.nazwa + ": " + path + " missing - the car has no far LOD"); return; }
+        var lod = UnityEngine.Object.Instantiate(src, copy.transform.parent, false);
+        lod.name = "LOD1 " + a.plik;
+        lod.transform.localPosition = copy.transform.localPosition; lod.transform.localRotation = copy.transform.localRotation;
+        lod.transform.localScale = copy.transform.localScale;
+        BraxChampionsCarBuilder.ApplyCarPbr(lod);
+        foreach (var c in lod.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+        var grupa = root.gameObject.AddComponent<LODGroup>();
+        grupa.SetLODs(new[] { new LOD(.2f, copy.GetComponentsInChildren<Renderer>(true)), new LOD(.015f, lod.GetComponentsInChildren<Renderer>(true)) });
+        grupa.RecalculateBounds();
+        Lody++;
+    }
+
+    // the configurator's wheels (owner 30.11 16:51 "felgi możesz wymienić"; 18:08 "rozmiar można dać do wyboru od 17 do 21"):
+    // the car's four wheels are the top-most nodes with `kola` in their name; each one's renderers (its rim, tyre, disc)
+    // are its own wheel, hidden while a code wheel is on. A code wheel = the code rim (BraxChampionsFelgiKod, built at 19"
+    // with its brake disc) scaled to the chosen size + a code tyre from the rim's bead to the car's own tyre's outer
+    // radius and width: a bigger rim, a lower tyre - the wheel's size stays (as in the real world). Groups: one per design
+    // (four rims), one per size (four tyres); the screen switches them (BraxChampionsKonfigurator).
+    public static readonly int[] Cale = { 17, 18, 19, 20, 21 };
+    static GameObject[] konfOpony;
     static void KonfFelgi(Transform root, GameObject copy, Auto a)
     {
-        konfFelgaWlasna.Clear(); konfFelgi = null;
+        konfFelgaWlasna.Clear(); konfFelgi = null; konfOpony = null;
         if (felgiNaAuto == null || string.IsNullOrEmpty(a.kola)) return;
-        float yMin = float.MaxValue, yMax = float.MinValue, xL = float.MinValue, xR = float.MaxValue;
-        foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
+        var kola = copy.GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains(a.kola) && !(t.parent && t.parent.name.Contains(a.kola))).ToList();
+        var srodki = new List<Vector3>(); float rOut = 0f, szer = 0f;
+        foreach (var w in kola)
         {
-            bool kolo = false; for (var t = r.transform; t && t != copy.transform; t = t.parent) if (t.name.Contains(a.kola)) { kolo = true; break; }
-            if (!kolo || r.name.EndsWith(a.opona)) continue;
-            var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
-            konfFelgaWlasna.Add(r);
-            foreach (var v in mf.sharedMesh.vertices)
+            Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue; int n = 0;
+            foreach (var r in w.GetComponentsInChildren<Renderer>(true))
             {
-                var l = root.InverseTransformPoint(r.transform.TransformPoint(v));
-                yMin = Mathf.Min(yMin, l.y); yMax = Mathf.Max(yMax, l.y);
-                if (l.x > 0f) xL = Mathf.Max(xL, l.x); else xR = Mathf.Min(xR, l.x);
+                var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
+                konfFelgaWlasna.Add(r);
+                foreach (var v in mf.sharedMesh.vertices) { var l = root.InverseTransformPoint(r.transform.TransformPoint(v)); lo = Vector3.Min(lo, l); hi = Vector3.Max(hi, l); n++; }
             }
+            if (n == 0) continue;
+            srodki.Add((lo + hi) * .5f); rOut += (hi.y - lo.y) * .25f; szer += (hi.x - lo.x) * .25f;
         }
-        var srodki = new List<Vector3>();
-        foreach (var t in copy.GetComponentsInChildren<Transform>(true))
-            if (System.Text.RegularExpressions.Regex.IsMatch(t.name, a.zaciski)) srodki.Add(root.InverseTransformPoint(t.position));
-        if (konfFelgaWlasna.Count == 0 || srodki.Count != 4 || yMax <= yMin || xL <= 0f || xR >= 0f)
+        if (srodki.Count != 4 || rOut <= 0f)
         {
-            BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_FELGI " + a.plik + ": own rim renderers=" + konfFelgaWlasna.Count + " calipers=" + srodki.Count + " - the car keeps its rims");
+            BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_FELGI " + a.plik + ": wheels=" + srodki.Count + " (four '" + a.kola + "' nodes wanted) - the car keeps its wheels");
             konfFelgaWlasna.Clear(); return;
         }
-        float yc = (yMin + yMax) * .5f, skala = (yMax - yMin) / (2f * BraxChampionsFelgiKod.Rl * K);
         var wz = BraxChampionsFelgiKod.Wzory;
+        // the rim's face 1.5 cm inside the tyre's outer face
+        Vector3 Lico(Vector3 c) { float sg = c.x > 0f ? 1f : -1f; return new Vector3(c.x + sg * (szer * .5f - .015f * K), c.y, c.z); }
         konfFelgi = new GameObject[wz.Length + 1];
         for (int k = 0; k < wz.Length; k++)
         {
             var grupa = new GameObject("SALON AUTO | konfigurator: felgi " + wz[k].nazwa + " (wybór na ekranie)");
             grupa.transform.SetParent(root, false);
             foreach (var c in srodki)
-            {
-                float sg = c.x > 0f ? 1f : -1f;
-                BraxChampionsFelgiKod.Kopia(felgiNaAuto, k, grupa.transform, new Vector3(sg > 0f ? xL : xR, yc, c.z), new Vector3(sg, 0f, 0f), Vector3.up, skala, "felga " + wz[k].nazwa);
-            }
+                BraxChampionsFelgiKod.Kopia(felgiNaAuto, k, grupa.transform, Lico(c), new Vector3(c.x > 0f ? 1f : -1f, 0f, 0f), Vector3.up, 1f, "felga " + wz[k].nazwa);
             foreach (var t in grupa.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);   // switched at run time
             grupa.SetActive(false);
             konfFelgi[k + 1] = grupa;
         }
-        Debug.Log("MISTRZOWIE_SALON_KONFIGURATOR_FELGI auto=" + a.nazwa + " ownRim=" + konfFelgaWlasna.Count + " wheels=" + srodki.Count + " designs=" + wz.Length + " diameter=" + ((yMax - yMin) / K).ToString("F3") + "m");
+        // the tyres, one set per size: from the bead of the rim at that size to the car's own tyre (nominal metres, built x K)
+        var opony = BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, rOut / K, szer / K, Cale);
+        konfOpony = new GameObject[Cale.Length];
+        for (int s = 0; s < Cale.Length; s++)
+        {
+            var grupa = new GameObject("SALON AUTO | konfigurator: opony " + Cale[s] + "\" (wybór na ekranie)");
+            grupa.transform.SetParent(root, false);
+            foreach (var c in srodki)
+                BraxChampionsFelgiKod.Kopia(opony, s, grupa.transform, Lico(c), new Vector3(c.x > 0f ? 1f : -1f, 0f, 0f), Vector3.up, 1f, "opona " + Cale[s] + "\"");
+            foreach (var t in grupa.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+            grupa.SetActive(false);
+            konfOpony[s] = grupa;
+        }
+        Debug.Log("MISTRZOWIE_SALON_KONFIGURATOR_FELGI auto=" + a.nazwa + " ownWheel=" + konfFelgaWlasna.Count + " wheels=" + srodki.Count + " designs=" + wz.Length +
+                  " sizes=" + string.Join("/", Cale) + " tyre=" + (2f * rOut / K).ToString("F3") + "x" + (szer / K).ToString("F3") + "m");
     }
     static readonly List<(Renderer r, int gniazdo)> konfLakier = new List<(Renderer, int)>();
 
@@ -1267,6 +1321,7 @@ public static class BraxChampionsSalonAuto
         if (konfFelgi != null && konfFelgaWlasna.Count > 0)
         {
             konfigurator.felgaWlasna = konfFelgaWlasna.ToArray(); konfigurator.felgiGrupy = konfFelgi;
+            konfigurator.oponyGrupy = konfOpony ?? new GameObject[0]; konfigurator.cale = Cale;
             konfigurator.felgiNazwy = new[] { "SERYJNE" }.Concat(BraxChampionsFelgiKod.Wzory.Select(w => w.nazwa)).ToArray();
             var pola = new List<Rect> { Rect.MinMaxRect(KonfFelgaDuza[0] / KonfPxW, KonfFelgaDuza[1] / KonfPxH, KonfFelgaDuza[2] / KonfPxW, KonfFelgaDuza[3] / KonfPxH) };
             for (int i = 0; i < Mathf.Min(KonfFelgiSloty, BraxChampionsFelgiKod.Wzory.Length); i++)   // (all of them on the panel's buttons)
@@ -1285,7 +1340,8 @@ public static class BraxChampionsSalonAuto
     }
 
     // ================================================================ the cars, the palms, the lights
-    static string Plik(Auto a) => a.plik == "car_rev" ? BraxChampionsCarBuilder.OwnerCar : BraxChampionsKolekcjaAut.Folder + a.plik + ".glb";
+    static string Plik(Auto a, string dopisek = "") => !string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"
+                                                     : BraxChampionsKolekcjaAut.Folder + a.plik + ".glb";
 
     static bool Postaw(Transform g, Auto a)
     {
@@ -1293,7 +1349,7 @@ public static class BraxChampionsSalonAuto
         Ekspozycja.Add((a.plik, new Vector3(a.x, y, a.z), a.yaw, a.dlugosc));
         string path = Plik(a);
         var source = AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? AssetDatabase.LoadAllAssetsAtPath(path).OfType<GameObject>().FirstOrDefault();
-        if (!source) throw new InvalidOperationException("the collection GLB is not imported: " + path);
+        if (!source) throw new InvalidOperationException((string.IsNullOrEmpty(a.paczka) ? "the collection GLB" : "the owner's pack " + a.paczka) + " is not imported: " + path);
         // the turntable's disc turns with the car on it (BraxChampionsObrot: only while the camera is near, never static-batched)
         Transform rodzic = g;
         if (a.obrotnica)
@@ -1343,6 +1399,7 @@ public static class BraxChampionsSalonAuto
         Physics.SyncTransforms();
         bounds = BraxChampionsCarBuilder.BoundsLocal(root);
         if (!string.IsNullOrEmpty(a.lakier)) KonfFelgi(root, copy, a);
+        else if (!string.IsNullOrEmpty(a.paczka)) Lod1(root, copy, a);
         if (!(bounds.size.z >= 3.8f * K && bounds.size.z <= 5.6f * K && bounds.size.y < bounds.size.z * .45f && bounds.size.x < bounds.size.z * .6f))
             throw new InvalidOperationException("SALON_AUTO_NIE_STOI_NA_KOLACH " + a.nazwa + " length=" + bounds.size.z.ToString("F2") + " height=" + bounds.size.y.ToString("F2"));
         foreach (var c in root.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
@@ -1378,7 +1435,7 @@ public static class BraxChampionsSalonAuto
         return n;
     }
 
-    // a few warm points (no glowing strips): the hall, the atrium over the Revuelto, the handover room, the gallery
+    // a few warm points (no glowing strips): the hall, the atrium over the turntable's coupé, the handover room, the gallery
     static void Swiatla()
     {
         var cieply = new Color(1f, .93f, .84f);

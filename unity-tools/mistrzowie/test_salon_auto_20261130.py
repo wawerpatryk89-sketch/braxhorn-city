@@ -161,9 +161,28 @@ class Budynek(unittest.TestCase):
 class Auta(unittest.TestCase):
     def test_six_cars_of_the_collection_unchanged_real_length(self):
         auta = re.findall(r'new Auto \{ plik = "(car_[a-z0-9]+)", nazwa = "([^"]+)", dlugosc = ([0-9.]+)f', SRC)
-        # (owner 30.11 11:01: the red Audi saloon stands by the configurator - it is the car his screen shows; the 918 took
-        # its place in the used cars' row)
-        self.assertEqual([a[0] for a in auta], ["car_rev", "car_r8", "car_s4", "car_mus", "car_918", "car_dc"])
+        # (owner 30.11 17:37 "w tym salonie mają być wszystkie Braxhorn"): the collection keeps only KOMIS's used cars
+        self.assertEqual([a[0] for a in auta], ["car_mus", "car_918", "car_dc"])
+        bx = re.findall(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = ([0-9.]+)f, x = ([0-9.]+|TurnX)f?, z = ([0-9.]+|TurnZ)f?, yaw = (-?[0-9.]+)f', SRC)
+        self.assertEqual(len(bx), 8)
+        import json
+        kat = None
+        tool = (ROOT / "unity-tools/mistrzowie/salon/auta_salonu.mjs").read_text(encoding="utf-8")
+        for plik, nazwa, dl, x, z, yaw in bx:
+            self.assertIn("%s: " % plik, tool); self.assertIn("nazwa: '%s'" % nazwa, tool); self.assertIn("dl: %s" % dl, tool)   # the pack's own
+        self.assertIn('public const string PaczkaAut = "pojazdy_salon_01";', SRC)
+        self.assertIn("export const TARGET = 'pojazdy_salon_01';", tool)
+        # the eight places: clear of each other (centres 5.5 m apart at least) and of the columns (1.6 m from a car's centre)
+        pts = [(1090.84 if x == "TurnX" else float(x), 294.0 if z == "TurnZ" else float(z)) for _, _, _, x, z, _ in bx]
+        for i, a in enumerate(pts):
+            for b in pts[i + 1:]:
+                self.assertGreater(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5, 5.5, (a, b))
+            for cx in (1052.4, 1064.8, 1077.2, 1089.6):
+                for cz in (275.333, 288.667):
+                    self.assertGreater(((a[0] - cx) ** 2 + (a[1] - cz) ** 2) ** .5, 1.6, (a, cx, cz))
+        # the far LOD of each but the configurator's car
+        self.assertIn('else if (!string.IsNullOrEmpty(a.paczka)) Lod1(root, copy, a);', SRC)
+        self.assertIn("grupa.SetLODs(new[] { new LOD(.2f, copy.GetComponentsInChildren<Renderer>(true)), new LOD(.015f, lod.GetComponentsInChildren<Renderer>(true)) });", SRC)
         # the three used cars in a row before the KOMIS wall (the board's "Komis / odkup aut"), 4.1 m apart, clear of its columns
         rzad = re.findall(r'plik = "car_(?:mus|918|dc)", nazwa = "[^"]+", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f', SRC)
         self.assertEqual(len(rzad), 3); xs = [float(x) for x, _ in rzad]

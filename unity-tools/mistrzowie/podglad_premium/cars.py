@@ -1,6 +1,6 @@
-"""Put the collection's car GLBs into the dumped showroom geometry (the render's models): each at its floor point, its yaw,
+"""Put the collection's car GLBs (and the owner's BRAXHORN cars, decrypted locally in $PODGLAD_AUTA: never in the repository) into the dumped showroom geometry (the render's models): each at its floor point, its yaw,
 its real length (nominal), the model's bottom centre on the floor - as BraxChampionsSalonAuto.Postaw does in Unity."""
-import json, math, shutil, struct, sys
+import json, math, os, shutil, struct, sys
 from pathlib import Path
 import numpy as np
 geo, autos, repo, models = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
@@ -19,7 +19,9 @@ def glb_bounds(path):
         if 'mesh' in nd:
             for pr in j['meshes'][nd['mesh']]['primitives']:
                 a = j['accessors'][pr['attributes']['POSITION']]
-                mn, mx = np.array(a['min']), np.array(a['max'])
+                mn, mx = np.array(a['min'], float), np.array(a['max'], float)
+                if a.get('normalized'):   # (KHR_mesh_quantization: the ints' range)
+                    d = {5120: 127., 5121: 255., 5122: 32767., 5123: 65535.}[a['componentType']]; mn, mx = mn / d, mx / d
                 for k in range(8):
                     c = np.array([mx[0] if k & 1 else mn[0], mx[1] if k & 2 else mn[1], mx[2] if k & 4 else mn[2], 1.0])
                     w = M @ c; lo[:] = np.minimum(lo, w[:3]); hi[:] = np.maximum(hi, w[:3])
@@ -32,7 +34,13 @@ d = json.loads(geo.read_text())
 for line in autos.read_text().splitlines():
     if not line.startswith('AUTO '): continue
     _, plik, x, y, z, yaw, dl = line.split(); x, y, z, yaw, dl = map(float, (x, y, z, yaw, dl))
-    src = repo / 'public/assets/cars-src' / (plik + '.glb'); shutil.copy(src, models / 'cars' / src.name)
+    src = repo / 'public/assets/cars-src' / (plik + '.glb')
+    if not src.exists() and os.environ.get('PODGLAD_AUTA'):
+        src = Path(os.environ['PODGLAD_AUTA']) / (plik + '.glb')
+        tex = src.parent / '_tekstury' / plik
+        if tex.is_dir(): shutil.copytree(tex, models / 'cars' / '_tekstury' / plik, dirs_exist_ok=True)
+    if not src.exists(): print(plik, 'MISSING', src); continue
+    shutil.copy(src, models / 'cars' / src.name)
     lo, hi = glb_bounds(src); size = hi - lo
     ax = int(np.argmax(size[[0, 2]])) * 2        # the length's axis (x or z)
     s = dl / size[ax]
