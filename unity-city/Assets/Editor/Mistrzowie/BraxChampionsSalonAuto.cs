@@ -31,7 +31,7 @@ using W = BraxWnetrzaKit;
 ///     KOMIS, SKUP AUT, SERWIS, TUNING, DETAILING). Planters with ferns before the glass, bollard lamps on the forecourt.
 ///   - THE FINISH (the board's, 30.11 21:07): a white polished stone floor (Marble 01 slabs), white walls, black square
 ///     columns, black panelled ceilings with dense lines of white LED fittings (one row per column module), red LED strips
-///     and red lacquer accents, camel wool rugs. The furniture and the plants are real Poly Haven models
+///     and red lacquer accents, black wool rugs. The furniture and the plants are real Poly Haven models
 ///     (BraxChampionsRekwizyt): leather sofas, armchairs and chairs, tables, stools, pendant lamps, cabinets, shelving,
 ///     tool chests; the screens and monitors the catalogue's working ones (BraxKatalog).
 ///   - INSIDE, ground (the board's plan): the entrance from the north straight into the double-height atrium - the
@@ -41,9 +41,11 @@ using W = BraxWnetrzaKit;
 ///     wheel wall and the red tool cabinets (STREFA TUNINGU); the car lift and the steel stairs (29 x 18 cm, 28 cm treads)
 ///     to the gallery; SERWIS / ODBIÓR AUTA behind glass (two two-post lifts, a workbench, shelving, its 6 m gate to the
 ///     car park).
-///   - INSIDE, the gallery: the finance and leasing advisers' desks along the north glass, the lounge over the car park,
-///     the atelier table, the management's glass office, SALON VIP (the bar, two lounges and a 98" screen over the atrium);
-///     1.1 m glass balustrades round every void.
+///   - INSIDE, the gallery (owner 30.11 22:46 "zrób tą górę, przygotuj ładnie"): the ground floor's black, white and red -
+///     the finance and leasing advisers' black stone desks along the north glass, the lounge over the car park, the atelier
+///     before its black wall, the management's glass office, SALON VIP (a black stone bar wall, two lounges and a 98"
+///     screen over the atrium), three plinths on the open middle for the cars he is making (MiejscaPietra); 1.1 m glass
+///     balustrades round every void.
 /// The eight BRAXHORN sports cars (the owner's pack pojazdy_salon_01, real length x K) and KOMIS's three used cars of the
 /// estate collection (public GLBs): on display - not driveable (the A1 car park has the driveable ones); AKCJA at each:
 /// its name and what it is.
@@ -136,6 +138,7 @@ public static class BraxChampionsSalonAuto
     static Material posadzka, sufit, sciana, okladzina, fascia, czern, czerwien, biel, stal, szklo, marmurCzarny, marmur, skora, drewno, asfalt, farba,
                     niebieski, granit, kraweznik, trawa, podnosnik, dach, flagaCzarna, flagaZlota, chodnik, posadzkaSerwis, dywan, sciolka, zebra, blatCzarny,
                     marmurJasny, ledBialy, ledCzerwony;
+    public const float ScianaSwiatlo = 1.08f;                                         // the white walls' ambient (the hall's other materials: .70)
     static Transform korzen;
     static BraxKatalog.Ctx kat;
     public static int Roslin;
@@ -188,7 +191,7 @@ public static class BraxChampionsSalonAuto
         trawa = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/grass.mat");
         if (!trawa) trawa = BraxChampionsFoundation.SourceMaterial("salon_auto_trawa", "sparse_grass", 2f, Color.white);
         posadzkaSerwis = BraxChampionsFoundation.Fotoskan("salon_auto_posadzka_serwis", "garage_floor", 2f, new Color(.47f, .475f, .485f), new Vector3(124, 109, 87));   // the workshop's sealed concrete, grey
-        dywan = BraxChampionsFoundation.Fotoskan("salon_auto_dywan", "fabric_pattern_05", 1.1f, new Color(.62f, .47f, .33f), new Vector3(143, 147, 128));   // warm camel wool rugs (no grey)
+        dywan = BraxChampionsFoundation.Fotoskan("salon_auto_dywan", "fabric_pattern_05", 1.1f, new Color(.075f, .075f, .08f), new Vector3(143, 147, 128));   // black wool rugs (22:46: the camel ones read as orange tiles on the white stone; black, white and red only)
         zebra = BraxChampionsFoundation.Fotoskan("salon_auto_zebra", "corrugated_iron_02", 2.7f, new Color(.07f, .07f, .075f), new Vector3(89, 88, 81));   // the clad sides' upper storey: ribbed black metal
         sciolka = BraxChampionsFoundation.SourceMaterial("salon_auto_sciolka", "forest_floor", 2.14f, new Color(.66f, .63f, .58f));   // the planters' bark mulch
         podnosnik = BraxChampionsFoundation.SourceMaterial("salon_auto_podnosnik", "blue_metal_plate", 1.5f, new Color(.55f, .57f, .60f));
@@ -202,6 +205,9 @@ public static class BraxChampionsSalonAuto
         foreach (var m in new[] { posadzka, sciana, marmur, marmurJasny, marmurCzarny, blatCzarny, czerwien, stal, biel, czern, skora, drewno, dywan, posadzkaSerwis, podnosnik })
             BraxChampionsInteriorLight.Apply(m, BraxChampionsInteriorLight.Walls);
         BraxChampionsInteriorLight.Apply(sufit, BraxChampionsInteriorLight.Ceilings);
+        // (22:41 previews: the white walls grey beside the white floor - the floor takes the sun (the shader casts no shadows),
+        // a wall only the ambient: white plaster x .83 x .70 = a light grey): the white walls take the interior light in full
+        BraxChampionsInteriorLight.Apply(sciana, ScianaSwiatlo);
         foreach (var m in new[] { okladzina, fascia, zebra, dach }) BraxChampionsInteriorLight.Facade(m);
     }
 
@@ -1107,22 +1113,62 @@ public static class BraxChampionsSalonAuto
         Balustrada(b, LiftX0, LiftX0, BZ0 + Wall, LiftZ1, y);
         Balustrada(b, LiftX1, LiftX1, BZ0 + Wall, LiftZ1, y);
         // the lift's gate (closed: the platform is down)
-        b.BoxMinMax(stal, LiftX0, LiftX1, y, y + 1.1f, LiftZ1 - .03f, LiftZ1 + .03f);
-        for (float x = LiftX0 + .2f; x < LiftX1; x += .2f) b.BoxMinMax(czern, x - .01f, x + .01f, y + .05f, y + 1.05f, LiftZ1 - .02f, LiftZ1 + .02f);
+        b.BoxMinMax(marmurCzarny, LiftX0, LiftX1, y, y + 1.1f, LiftZ1 - .03f, LiftZ1 + .03f);                // (22:46: black stone, a red line on it - was a plain steel panel)
+        b.BoxMinMax(ledCzerwony, LiftX0, LiftX1, y + 1.1f, y + 1.14f, LiftZ1 - .035f, LiftZ1 + .035f);
         W.KolizjaMM(LiftX0 * K, LiftX1 * K, y * K, (y + 1.1f) * K, (LiftZ1 - .05f) * K, (LiftZ1 + .05f) * K);
-        // ---- the atelier: the client's table (teak, 3.2 x 1.4 m), six chairs, the samples on it (leather, carbon, wheels)
+        // (owner 30.11 22:41-22:46 on the gallery's previews - 30 m of bare floor from the stairs, teak desks, a teak bar wall
+        // on plain plaster, camel rugs, no red line anywhere: "Co tam jeszcze na górze musisz zrobić?", "zrób tą górę,
+        // przygotuj ładnie"; "Zaraz ci dostarczę auta na górę, bo ja już generuję"): the ground floor's language upstairs -
+        // the walls' red LED skirting, band and ceiling line, black stone walls behind the atelier, the director and the bar,
+        // the counters' desks (a red plinth, veined black stone, a red band, the thick black top), black rugs, his poster on
+        // the west wall and in the director's office, and three black plinths edged in red on the open middle for the cars
+        // he is making (MiejscaPietra)
+        float yt = Roof - SlabR, zs = BZ0 + Wall, xw = BX0 + Wall;
+        b.BoxMinMax(ledCzerwony, xw, BX1 - Wall, y + 3.2f, y + 3.35f, zs, zs + .05f);                          // the south wall: the hall's band at 3.2 m
+        b.BoxMinMax(ledCzerwony, xw, BX1 - Wall, yt - .06f, yt, zs, zs + .015f);                               // its line under the ceiling
+        foreach (var (s0, s1) in new[] { (xw, LiftX0), (LiftX1, StairHoleX0), (StairX1, BX1 - Wall) })          // its skirting (not across the lift and the stairwell)
+            b.BoxMinMax(ledCzerwony, s0, s1, y, y + .08f, zs, zs + .015f);
+        b.BoxMinMax(ledCzerwony, xw, xw + .015f, y, y + .08f, zs, WestGlassZ0);                                 // the west wall: skirting and ceiling line
+        b.BoxMinMax(ledCzerwony, xw, xw + .015f, yt - .06f, yt, zs, WestGlassZ0);
+        // ---- the atelier: a black stone wall with its lit name, the client's table (a polished black top 3.2 x 1.4 m on two
+        // stone slabs, a red band under it), six chairs, the samples on it (leather, wool, stone, teak, lacquer, steel)
         float tx = 1048f, tz = 274f;
-        b.BoxMinMax(drewno, tx - 1.6f, tx + 1.6f, y + .72f, y + .77f, tz - .7f, tz + .7f);
-        foreach (float sx in new[] { -1.4f, 1.4f }) b.BoxMinMax(czern, tx + sx - .05f, tx + sx + .05f, y, y + .72f, tz - .6f, tz + .6f);
+        b.BoxMinMax(marmurCzarny, xw, LiftX0 - .3f, y, yt, zs, zs + .03f);
+        b.RoundedBox(blatCzarny, new Vector3(tx, y + .745f, tz), new Vector3(3.2f, .05f, 1.4f), .02f, 3);
+        b.BoxMinMax(czerwien, tx - 1.5f, tx + 1.5f, y + .68f, y + .72f, tz - .62f, tz + .62f);
+        foreach (float sx in new[] { -1.4f, 1.4f }) b.BoxMinMax(marmurCzarny, tx + sx - .06f, tx + sx + .06f, y, y + .68f, tz - .6f, tz + .6f);
         W.KolizjaMM((tx - 1.6f) * K, (tx + 1.6f) * K, y * K, (y + .77f) * K, (tz - .7f) * K, (tz + .7f) * K);
         foreach (float sx in new[] { -1f, 0f, 1f }) { Model(R.Krzeslo, "atelier: krzesło", tx + sx, y, tz - 1.15f, 0f, false); Model(R.Krzeslo, "atelier: krzesło", tx + sx, y, tz + 1.15f, 180f, false); }
         b.BoxMinMax(dywan, tx - 2.6f, tx + 2.6f, y, y + .012f, tz - 2f, tz + 2f);
-        Model(R.Kredens, "atelier: kredens", tx, y, BZ0 + Wall + .32f, 0f);
-        foreach (float sx in new[] { -1.9f, 1.9f }) Model(R.LampaWiszaca, "atelier: lampa", tx + sx * .5f, Roof - SlabR, tz, 0f, false, 1f, true);
+        Model(R.Kredens, "atelier: kredens", tx, y, zs + .35f, 0f);
+        foreach (float sx in new[] { -1.9f, 1.9f }) Model(R.LampaWiszaca, "atelier: lampa", tx + sx * .5f, yt, tz, 0f, false, 1f, true);
         Material[] probki = { skora, dywan, marmurCzarny, drewno, czerwien, stal };
         for (int i = 0; i < probki.Length; i++) b.BoxMinMax(probki[i], tx - 1.2f + i * .45f, tx - .9f + i * .45f, y + .77f, y + .79f, tz - .15f, tz + .15f);
-        BraxChampionsLetters3D.Text(b, czern, czern, "ATELIER", new Vector3(tx, y + 2.8f, BZ0 + Wall + .01f), 0f, .3f, .03f, .16f, 5f);
+        BraxChampionsLetters3D.Text(b, ledBialy, czern, "ATELIER", new Vector3(tx, y + 2.62f, zs + .035f), 0f, .34f, .03f, .2f, 5f);
         W.Akcja("salon_auto_atelier", "ATELIER BRAXHORN", "Skóra, karbon, felgi, kolor - personalizacja auta przy stole z doradcą.", new Vector3(tx, y, tz - 2f) * K);
+        // the west wall by the atelier: his poster 5.9 x 3.3 m in a red LED frame (the reception's print; another picture of
+        // his takes its place when he sends one for the gallery)
+        {
+            var plakat = ObrazWlasciciela("plakat_sport_cars", PlakatyFolder, false);
+            if (plakat)
+            {
+                float h = 3.3f, w = h * 1672f / 941f, y0 = y + .5f;
+                b.BoxMinMax(ledCzerwony, xw, xw + .03f, y0 - .06f, y0 + h + .06f, tz - w * .5f - .06f, tz + w * .5f + .06f);
+                Vector3 P(float u, float v) => new Vector3(xw + .035f, y0 + h - v * h, tz - w * .5f + u * w);         // u from his picture's left (seen from the hall)
+                b.QuadUV(plakat, P(0f, 1f), P(0f, 0f), P(1f, 0f), P(1f, 1f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+                Plakaty++;
+            }
+        }
+        // ---- the open middle (between the two rows of columns): three plinths for the cars he is making for the gallery -
+        // polished black stone 10 cm, a red band round it, as every car's downstairs; a car placed there (pietro) brings its own
+        foreach (var (px, pz, yaw) in MiejscaPietra)
+        {
+            if (Auta.Any(a => a.pietro && Mathf.Abs(a.x - px) < 1f && Mathf.Abs(a.z - pz) < 1f)) continue;
+            var q = Quaternion.Euler(0f, yaw, 0f);
+            b.RoundedBox(blatCzarny, new Vector3(px, y + Podest * .5f, pz), new Vector3(2.3f, Podest, MiejsceL), .06f, q, 3);
+            b.RoundedBox(czerwien, new Vector3(px, y + .055f, pz), new Vector3(2.324f, .03f, MiejsceL + .024f), .07f, q, 3);
+            W.Kolizja(new Vector3(px, y + Podest * .5f, pz) * K, new Vector3(2.3f, Podest, MiejsceL) * K, q);
+        }
         // ---- the lounge by the west glass (the view over the car park): two sofas facing the glass, a low table before each
         foreach (float sz in new[] { 290.5f, 297.5f })
         {
@@ -1131,57 +1177,79 @@ public static class BraxChampionsSalonAuto
             Model(R.Stolik, "piętro: stolik", 1042.6f, y + .012f, sz, 0f);
         }
         Donica(b, BX0 + Wall + .6f, y, 294f, .7f, .7f, .6f, 1);
-        // ---- along the north glass (over the street): the finance and leasing advisers' four desks - teak on black steel, a
-        // monitor, the adviser's chair and one for the client, a rug under each pair, plants between
+        // ---- along the north glass (over the street): the finance and leasing advisers' four desks in the counters' language,
+        // a monitor, the adviser's black leather armchair by the glass and a cognac lounge chair for the client, a black rug
+        // under each pair, plants between
         for (int i = 0; i < 4; i++)
         {
             float dx = 1052.5f + i * 5.2f, dz = 297.6f;
             if (i % 2 == 0) b.BoxMinMax(dywan, dx - 1.6f, dx + 6.8f, y, y + .012f, dz - 2.2f, dz + 2f);
-            b.BoxMinMax(drewno, dx - .9f, dx + .9f, y + .72f, y + .76f, dz - .4f, dz + .4f);
-            foreach (float sx in new[] { -.82f, .82f }) b.BoxMinMax(czern, dx + sx - .04f, dx + sx + .04f, y + .012f, y + .72f, dz - .35f, dz + .35f);
-            W.KolizjaMM((dx - .9f) * K, (dx + .9f) * K, y * K, (y + .76f) * K, (dz - .4f) * K, (dz + .4f) * K);
-            BraxKatalog.Monitor(kat, new Vector3(dx + .2f, y + .76f, dz + .08f), Vector3.forward, i, 24f);
-            BraxKatalog.KeyboardMouse(kat, new Vector3(dx + .2f, y + .76f, dz + .26f), Vector3.forward);
-            Model(R.Krzeslo, "piętro: krzesło doradcy", dx + .2f, y + .012f, dz + 1f, 180f, false);
-            Model(R.Krzeslo, "piętro: krzesło klienta", dx - .1f, y + .012f, dz - 1f, 0f, false);
+            BiurkoCzarne(b, dx, y, dz);
+            BraxKatalog.Monitor(kat, new Vector3(dx + .2f, y + .77f, dz + .08f), Vector3.forward, i, 24f);
+            BraxKatalog.KeyboardMouse(kat, new Vector3(dx + .2f, y + .77f, dz + .26f), Vector3.forward);
+            Model(R.Fotel, "piętro: fotel doradcy", dx + .2f, y + .012f, dz + 1.15f, 180f, false);
+            Model(R.FotelKoniak, "piętro: fotel klienta", dx - .1f, y + .012f, dz - 1.25f, 0f, false);
             if (i < 3) Donica(b, dx + 2.6f, y, dz + 1.6f, .6f, .6f, .5f);
         }
-        BraxChampionsLetters3D.Text(b, biel, czern, "FINANSOWANIE / LEASING", new Vector3(1060.3f, y + .34f, 295.38f), 180f, .14f, .02f, .3f, 0f);
+        BraxChampionsLetters3D.Text(b, ledBialy, czern, "FINANSOWANIE / LEASING", new Vector3(1060.3f, y + .34f, 295.38f), 180f, .14f, .02f, .3f, 0f);
         b.BoxMinMax(marmurCzarny, 1057.2f, 1063.4f, y, y + .7f, 295.4f, 295.6f);                              // the zone's low sign wall
+        b.BoxMinMax(ledCzerwony, 1057.2f, 1063.4f, y + .7f, y + .74f, 295.38f, 295.62f);
         W.KolizjaMM(1057.2f * K, 1063.4f * K, y * K, (y + .7f) * K, 295.4f * K, 295.6f * K);
-        // ---- the director's office (glass, between the lift and the stairwell): a desk, his chair, two for the clients
-        Przeszklenie(b, false, 268.5f, LiftX1 + .3f, StairHoleX0 - .3f, y, Roof - SlabR, (1061f, 1062.6f));
-        Przeszklenie(b, true, LiftX1 + .3f, BZ0 + Wall, 268.5f, y, Roof - SlabR, (268.5f, 268.5f));   // no door
-        Przeszklenie(b, true, StairHoleX0 - .3f, BZ0 + Wall, 268.5f, y, Roof - SlabR, (268.5f, 268.5f));
+        // ---- the director's office (glass, between the lift and the stairwell): its back wall black stone with his poster
+        // framed over the desk, the counters' desk, his black leather armchair, two cognac lounge chairs for the clients
+        Przeszklenie(b, false, 268.5f, LiftX1 + .3f, StairHoleX0 - .3f, y, yt, (1061f, 1062.6f));
+        Przeszklenie(b, true, LiftX1 + .3f, zs, 268.5f, y, yt, (268.5f, 268.5f));   // no door
+        Przeszklenie(b, true, StairHoleX0 - .3f, zs, 268.5f, y, yt, (268.5f, 268.5f));
         float ox = 1062.2f, oz = 264.6f;
-        b.BoxMinMax(drewno, ox - 1.1f, ox + 1.1f, y + .72f, y + .77f, oz - .5f, oz + .5f);
-        b.BoxMinMax(czern, ox - 1.05f, ox + 1.05f, y, y + .72f, oz - .45f, oz - .4f);
-        W.KolizjaMM((ox - 1.1f) * K, (ox + 1.1f) * K, y * K, (y + .77f) * K, (oz - .5f) * K, (oz + .5f) * K);
-        Model(R.Krzeslo, "dyrekcja: krzesło", ox, y, oz - 1f, 0f, false);
-        foreach (float sx in new[] { -.6f, .6f }) Model(R.Krzeslo, "dyrekcja: krzesło gościa", ox + sx, y, oz + 1.1f, 180f, false);
+        b.BoxMinMax(marmurCzarny, LiftX1 + .3f, StairHoleX0 - .3f, y, yt, zs, zs + .03f);
+        b.BoxMinMax(dywan, ox - 2.4f, ox + 2.4f, y, y + .012f, oz - 1.7f, oz + 2.5f);
+        BiurkoCzarne(b, ox, y, oz);
+        Model(R.Fotel, "dyrekcja: fotel", ox, y + .012f, oz - 1.15f, 0f, false);
+        foreach (float sx in new[] { -.65f, .65f }) Model(R.FotelKoniak, "dyrekcja: fotel gościa", ox + sx, y + .012f, oz + 1.25f, 180f, false);
         BraxKatalog.Monitor(kat, new Vector3(ox - .4f, y + .77f, oz - .05f), Vector3.back, 0, 27f);
         BraxKatalog.KeyboardMouse(kat, new Vector3(ox - .4f, y + .77f, oz - .28f), Vector3.back);
-        Model(R.Komoda, "dyrekcja: komoda", LiftX1 + 1.1f, y, BZ0 + Wall + .3f, 0f);
-        Donica(b, StairHoleX0 - .85f, y, BZ0 + Wall + .5f, .6f, .6f, .6f, 1);
-        BraxChampionsLetters3D.Text(b, biel, czern, "DYREKCJA", new Vector3(1062.2f, y + 3.2f, 268.5f + .05f), 0f, .2f, .02f, .16f, 3f);
-        // ---- the BRAXHORN CLUB over the atrium: the bar along the south wall, four stools; two sofas facing the atrium
-        float bx0 = 1081f, bx1 = 1095f, bz = BZ0 + Wall;
-        b.BoxMinMax(marmurCzarny, bx0, bx1, y, y + 1.05f, bz + .7f, bz + 1.3f);
-        b.BoxMinMax(marmur, bx0 - .1f, bx1 + .1f, y + 1.05f, y + 1.1f, bz + .62f, bz + 1.38f);
-        W.KolizjaMM(bx0 * K, bx1 * K, y * K, (y + 1.1f) * K, (bz + .62f) * K, (bz + 1.38f) * K);
-        b.BoxMinMax(drewno, bx0, bx1, y + 1.2f, y + 3.6f, bz, bz + .3f);                                         // the back bar's teak wall
-        for (int i = 0; i < 3; i++) b.BoxMinMax(stal, bx0 + .3f, bx1 - .3f, y + 1.6f + i * .55f, y + 1.63f + i * .55f, bz + .3f, bz + .55f);
-        BraxChampionsLetters3D.Text(b, ledBialy, czern, "SALON VIP", new Vector3((bx0 + bx1) * .5f, y + 3.75f, bz + .01f), 0f, .32f, .03f, .14f, bx1 - bx0 - 1f);
+        Model(R.LampaWiszaca, "dyrekcja: lampa", ox, yt, oz, 0f, false, 1f, true);
+        Model(R.Komoda, "dyrekcja: komoda", LiftX1 + 1.1f, y, zs + .33f, 0f);
+        Donica(b, StairHoleX0 - .85f, y, zs + .5f, .6f, .6f, .6f, 1);
+        {
+            var plakat = ObrazWlasciciela("plakat_sport_cars", PlakatyFolder, false);
+            if (plakat)
+            {
+                float w = 2.6f, h = w * 941f / 1672f, y0 = y + 1.55f, zf = zs + .03f;
+                b.BoxMinMax(czern, ox - w * .5f - .04f, ox + w * .5f + .04f, y0 - .04f, y0 + h + .04f, zf, zf + .025f);
+                Vector3 P(float u, float v) => new Vector3(ox + w * .5f - u * w, y0 + h - v * h, zf + .03f);
+                b.QuadUV(plakat, P(0f, 1f), P(0f, 0f), P(1f, 0f), P(1f, 1f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+                Plakaty++;
+            }
+        }
+        BraxChampionsLetters3D.Text(b, ledCzerwony, czerwien, "DYREKCJA", new Vector3(1062.2f, y + 3.2f, 268.5f + .05f), 0f, .2f, .02f, .16f, 3f);
+        // ---- SALON VIP over the atrium: the bar along the south wall - a black stone wall from the floor to the ceiling, the
+        // back bar's black stone panel with three black shelves lit red under their edges, the counter in the counters'
+        // language (a red plinth, black stone, a red band, the thick black top), five stools; two lounges facing the atrium
+        float bx0 = 1081f, bx1 = 1095f, bz = zs;
+        b.BoxMinMax(marmurCzarny, bx0 - 1.2f, bx1 + 1.2f, y, yt, bz, bz + .03f);
+        b.BoxMinMax(ledCzerwony, bx0 + .08f, bx1 - .08f, y, y + .08f, bz + .75f, bz + 1.25f);
+        b.BoxMinMax(marmurCzarny, bx0, bx1, y + .08f, y + 1.05f, bz + .7f, bz + 1.3f);
+        b.RoundedBox(blatCzarny, new Vector3((bx0 + bx1) * .5f, y + 1.08f, bz + 1f), new Vector3(bx1 - bx0 + .2f, .06f, .76f), .02f, 3);
+        b.BoxMinMax(ledCzerwony, bx0, bx1, y + .93f, y + 1.01f, bz + 1.3f, bz + 1.312f);                          // its red band under the top
+        W.KolizjaMM(bx0 * K, bx1 * K, y * K, (y + 1.11f) * K, (bz + .62f) * K, (bz + 1.38f) * K);
+        b.BoxMinMax(marmurCzarny, bx0, bx1, y + 1.2f, y + 3.6f, bz, bz + .3f);                                    // the back bar's black stone panel
+        for (int i = 0; i < 3; i++)
+        {
+            float ysh = y + 1.6f + i * .55f;
+            b.BoxMinMax(czern, bx0 + .3f, bx1 - .3f, ysh, ysh + .03f, bz + .3f, bz + .55f);
+            b.BoxMinMax(ledCzerwony, bx0 + .3f, bx1 - .3f, ysh - .012f, ysh, bz + .53f, bz + .55f);
+        }
+        BraxChampionsLetters3D.Text(b, ledBialy, czern, "SALON VIP", new Vector3((bx0 + bx1) * .5f, y + 3.72f, bz + .035f), 0f, .3f, .03f, .14f, bx1 - bx0 - 1f);
         // the bottles on the back bar's three shelves: real ones (Poly Haven Wine Bottles 01), in groups of three (owner
         // 30.11 08:19: "nic nie wymyślamy ... na pewno jest do pobrania" - nothing made of blobs)
         for (int rzad = 0; rzad < 3; rzad++)
             for (int gr = 0; gr < 2; gr++)
                 for (int k = 0; k < 3; k++)
                     Model(R.Butelka(rzad + gr * 2 + k), "salon VIP: butelka", bx0 + 2.6f + gr * 6.6f + rzad * .9f + k * .16f, y + 1.63f + rzad * .55f, bz + .42f, 37f * (k + rzad), false);
-        b.BoxMinMax(ledCzerwony, bx0, bx1, y + .1f, y + .13f, bz + 1.3f, bz + 1.315f);                              // the bar's red line
         b.BoxMinMax(ledCzerwony, bx0, bx1, y + 3.6f, y + 3.65f, bz + .3f, bz + .32f);
         for (int i = 0; i < 5; i++) R.HokerSkorzany(korzen, b, "SALON AUTO | salon VIP: hoker", new Vector3(bx0 + 1.5f + i * 2.75f, y, bz + 1.85f));
-        foreach (float px in new[] { bx0 + 3.5f, bx1 - 3.5f }) Model(R.LampaWiszaca, "salon VIP: lampa nad barem", px, Roof - SlabR, bz + 1f, 0f, false, 1f, true);
+        foreach (float px in new[] { bx0 + 3.5f, bx1 - 3.5f }) Model(R.LampaWiszaca, "salon VIP: lampa nad barem", px, yt, bz + 1f, 0f, false, 1f, true);
         foreach (float sx in new[] { 1083f, 1093f })
         {
             b.BoxMinMax(dywan, sx - 2.6f, sx + 2.6f, y, y + .012f, 276.4f, 281.2f);                          // the rug
@@ -1193,9 +1261,27 @@ public static class BraxChampionsSalonAuto
         // screen); plants at the glass corners
         b.BoxMinMax(marmurCzarny, 1075.9f, 1076.2f, y, y + 2.6f, 276.3f, 279.7f);
         W.KolizjaMM(1075.9f * K, 1076.2f * K, y * K, (y + 2.6f) * K, 276.3f * K, 279.7f * K);
-        b.BoxMinMax(czerwien, 1075.88f, 1076.22f, y + 2.6f, y + 2.65f, 276.3f, 279.7f);
+        b.BoxMinMax(ledCzerwony, 1075.88f, 1076.22f, y + 2.6f, y + 2.65f, 276.3f, 279.7f);
         BraxKatalog.Tv(kat, new Vector3(1076.205f, y + 1.45f, 278f), Vector3.right, 98f, 1, false, "SALON AUTO | salon VIP: ekran");
-        Donica(b, BX1 - .8f, y, AZ0 - .8f, .7f, .7f, .6f, 1); Donica(b, 1076.05f, y, 275.6f, .6f, .6f, .6f); Donica(b, BX1 - .8f, y, BZ0 + Wall + .6f, .7f, .7f, .75f, 2);
+        Donica(b, BX1 - .8f, y, AZ0 - .8f, .7f, .7f, .6f, 1); Donica(b, 1076.05f, y, 275.6f, .6f, .6f, .6f); Donica(b, BX1 - .8f, y, zs + .6f, .7f, .7f, .75f, 2);
+    }
+
+    /// <summary>The gallery's places for the cars the owner is making (30.11 22:46 "Zaraz ci dostarczę auta na górę"): black
+    /// plinths on the open middle between the rows of columns, turned to the stairs' side. A car added to Auta with
+    /// pietro at one of them stands on its own plinth there.</summary>
+    public static readonly (float x, float z, float yaw)[] MiejscaPietra = { (1046.6f, 283.4f, 25f), (1058.6f, 282f, -25f), (1070.2f, 283.4f, 25f) };
+    public const float MiejsceL = 5.4f;
+
+    // a desk in the counters' language (the ground floor's VIP offices): a red LED plinth, a veined black stone body, a red
+    // band, the thick polished black top (w x 0.9 m); its collider
+    static void BiurkoCzarne(BraxChampionsMeshBatch b, float dx, float y, float dz, float w = 2.2f)
+    {
+        float h = w * .5f;
+        b.BoxMinMax(ledCzerwony, dx - h + .15f, dx + h - .15f, y + .012f, y + .08f, dz - .3f, dz + .3f);
+        b.BoxMinMax(marmurCzarny, dx - h + .1f, dx + h - .1f, y + .08f, y + .68f, dz - .38f, dz + .38f);
+        b.BoxMinMax(czerwien, dx - h + .095f, dx + h - .095f, y + .68f, y + .72f, dz - .385f, dz + .385f);
+        b.RoundedBox(blatCzarny, new Vector3(dx, y + .745f, dz), new Vector3(w, .05f, .9f), .02f, 3);
+        W.KolizjaMM((dx - h) * K, (dx + h) * K, y * K, (y + .77f) * K, (dz - .45f) * K, (dz + .45f) * K);
     }
 
     // a glass balustrade 1.1 m along a line (x0,z0)-(x1,z1) on the slab at y, a steel handrail, its collider

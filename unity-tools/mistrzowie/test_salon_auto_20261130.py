@@ -117,7 +117,7 @@ class Budynek(unittest.TestCase):
         self.assertIn('LibraryMetal("salon_auto_czern", new Color(.06f, .06f, .065f));', SRC)   # 21:00 black, not graphite
         self.assertNotRegex(SRC, r"Box\(czern, polnoc \? a : a, bandEnd")
         for s2 in ("Zewn(zebra, a, e, FFL1 + .25f, FasciaTop, .02f, .05f);", "if (!wOtworze) Zewn(fascia, uf - .1f, uf + .1f, FFL0 + .5f, FasciaTop, .02f, .22f);",
-                   'Fotoskan("salon_auto_dywan", "fabric_pattern_05", 1.1f, new Color(.62f, .47f, .33f)', 'Fotoskan("salon_auto_granit", "granite_tile_04", 2f,',
+                   'Fotoskan("salon_auto_dywan", "fabric_pattern_05", 1.1f, new Color(.075f, .075f, .08f)', 'Fotoskan("salon_auto_granit", "granite_tile_04", 2f,',
                    "KB(b, podnosnik, 1095.05f, 1096.05f, FFL0, FFL0 + 2.14f, BZ0 + .14f, BZ0 + .19f);"):
             self.assertIn(s2, SRC)
         # owner 30.11 08:19 ("nic nie wymyślamy ... Żadnych tandetnych rzeczy"): no prop faked from primitive shapes - the
