@@ -108,6 +108,10 @@ public static partial class BraxChampionsAquapark
         var w=new Material(sh){name="Aquapark "+id};
         w.SetColor("_DeepColor",deep);w.SetColor("_ShallowColor",shallow);w.SetFloat("_Opacity",opacity);w.SetFloat("_RippleStrength",ripple);w.SetFloat("_Bubbles",bubbles);
         w.SetFloat("_K",K);
+        // 30.11: the region's sky in the water (the towers' glass reads the same panorama; Skybox/Panoramic's tint .9834)
+        var sky=AssetDatabase.LoadAssetAtPath<Texture2D>(BraxChampionsSky.Source);
+        if(sky){w.SetTexture("_SkyPanorama",sky);w.SetFloat("_SkyRotation",BraxChampionsSky.Rotation);w.SetFloat("_SkyExposure",BraxChampionsSky.Exposure*.9834f);w.SetFloat("_HasSky",1f);}
+        else BraxBuildQuality.Warn("AQUAPARK_WATER_SKY "+id+": no panorama "+BraxChampionsSky.Source+" - the water reflects a plain sky colour");
         w.renderQueue=3000;
         string path=Out+"/Materials/"+id+".mat";
         var old=AssetDatabase.LoadAssetAtPath<Material>(path);
