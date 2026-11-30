@@ -392,8 +392,10 @@ public static partial class BraxObozEnvironment
         }
         if (!source)
         {
-            Debug.LogWarning("BRAXHORN_OBOZ_BULL_PENDING: Brak prywatnego GLB: " + sourcePath +
-                ". Nie wolno oznaczyc przebudowy ronda jako skonczonej.");
+            // Właściciel 30.11, 23:25: „nie ma mojego byka, który stał na tym rondzie”. Brak modelu ma być widoczny
+            // w raporcie jakości buildu, nie tylko w logu (build idzie dalej — AGENTS §4).
+            BraxBuildQuality.Warn("OBÓZ BRAK BYKA NA RONDZIE: brak prywatnego GLB " + sourcePath +
+                " (owner_release_assets.py restore). Przebudowa ronda NIE jest skończona.");
             return;
         }
         var monument = Group("Pomnik byka BRAXHORN — model wlasciciela",center,Vector3.zero);

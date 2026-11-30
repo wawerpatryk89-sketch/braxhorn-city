@@ -1,0 +1,569 @@
+{
+ "modele": [
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    54.45,
+    1.07,
+    4.8
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    54.45,
+    1.07,
+    5.28
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    54.45,
+    1.07,
+    5.76
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    54.45,
+    1.07,
+    6.24
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    54.45,
+    1.07,
+    6.72
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    54.45,
+    1.07,
+    7.2
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "gruszka_refleks_na_stojaku.glb",
+   "pakiet": "braxhorn-sklep-boks-02",
+   "cel": "silownia_boks_02",
+   "pos": [
+    54.8,
+    0.07,
+    -12.0
+   ],
+   "yaw": 0,
+   "skala": 1,
+   "opis": "gruszka refleksowa",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "lapa_bokserska_czarno_zlota_1.glb",
+   "pakiet": "braxhorn-sklep-boks-01",
+   "cel": "silownia_boks_01",
+   "pos": [
+    55.4,
+    0.71,
+    -21.6
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "tarcze i łapy na stojaku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "lapa_bokserska_czarno_zlota_2.glb",
+   "pakiet": "braxhorn-sklep-boks-01",
+   "cel": "silownia_boks_01",
+   "pos": [
+    55.4,
+    0.71,
+    -20.4
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "tarcze i łapy na stojaku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "tarcza_thai_czarno_zlota_1.glb",
+   "pakiet": "braxhorn-sklep-boks-01",
+   "cel": "silownia_boks_01",
+   "pos": [
+    55.4,
+    1.31,
+    -21.6
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "tarcze i łapy na stojaku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "tarcza_thai_czerwona_1.glb",
+   "pakiet": "braxhorn-sklep-boks-02",
+   "cel": "silownia_boks_02",
+   "pos": [
+    55.4,
+    1.31,
+    -20.4
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "tarcze i łapy na stojaku",
+   "czesc": "zadania"
+  },
+  {
+   "plik": "rekawice_bokserskie_braxhorn_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -56.3,
+    1.61,
+    -16.988
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "rękawice na kołku",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_bokserskie_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -61.139,
+    0.16,
+    -20.408
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_treningowe_czarne_braxhorn.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -61.139,
+    0.16,
+    -15.592
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "kettlebell_16kg.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -63.51,
+    0.16,
+    -18.867
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "kettlebell przy szafce",
+   "czesc": "domki"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -56.281,
+    1.78,
+    -17.085
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "domki"
+  },
+  {
+   "plik": "rekawice_bokserskie_braxhorn_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -56.3,
+    1.61,
+    -34.989
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "rękawice na kołku",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_bokserskie_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -61.139,
+    0.16,
+    -38.408
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_treningowe_czarne_braxhorn.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -61.139,
+    0.16,
+    -33.592
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "kettlebell_16kg.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -63.51,
+    0.16,
+    -36.867
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "kettlebell przy szafce",
+   "czesc": "domki"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -56.281,
+    1.78,
+    -35.085
+   ],
+   "yaw": 90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "domki"
+  },
+  {
+   "plik": "rekawice_bokserskie_braxhorn_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -45.7,
+    1.61,
+    -19.012
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "rękawice na kołku",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_bokserskie_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -40.861,
+    0.16,
+    -15.592
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_treningowe_czarne_braxhorn.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -40.861,
+    0.16,
+    -20.408
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "kettlebell_16kg.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -38.49,
+    0.16,
+    -17.133
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "kettlebell przy szafce",
+   "czesc": "domki"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -45.719,
+    1.78,
+    -18.915
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "domki"
+  },
+  {
+   "plik": "rekawice_bokserskie_braxhorn_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -45.7,
+    1.61,
+    -37.011
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "rękawice na kołku",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_bokserskie_czarno_zlote.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -40.861,
+    0.16,
+    -33.592
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "buty_treningowe_czarne_braxhorn.glb",
+   "pakiet": "braxhorn-sklep-walka-01",
+   "cel": "sklep_walka_01",
+   "pos": [
+    -40.861,
+    0.16,
+    -38.408
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "buty pod pryczą",
+   "czesc": "domki"
+  },
+  {
+   "plik": "kettlebell_16kg.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -38.49,
+    0.16,
+    -35.133
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "kettlebell przy szafce",
+   "czesc": "domki"
+  },
+  {
+   "plik": "skakanka.glb",
+   "pakiet": "braxhorn-sklep-sprzet-01",
+   "cel": "sklep_sprzet_01",
+   "pos": [
+    -45.719,
+    1.78,
+    -36.915
+   ],
+   "yaw": -90,
+   "skala": 1,
+   "opis": "skakanka na kołku",
+   "czesc": "domki"
+  }
+ ],
+ "akcje": [
+  {
+   "id": "arena1_walka",
+   "pos": [
+    0.0,
+    1.05,
+    -6.0
+   ],
+   "opis": "ARENA 1 — KLATKA: walka",
+   "czesc": "arena1"
+  },
+  {
+   "id": "arena2_walka",
+   "pos": [
+    44.0,
+    1.2,
+    -74.0
+   ],
+   "opis": "ARENA 2 — RING: walka",
+   "czesc": "arena2"
+  },
+  {
+   "id": "arena3_walka",
+   "pos": [
+    -54.0,
+    0.5,
+    5.0
+   ],
+   "opis": "ARENA 3 — LEŚNA: walka",
+   "czesc": "arena3"
+  },
+  {
+   "id": "zadania/skoki",
+   "pos": [
+    46.4,
+    1.75,
+    24.0
+   ],
+   "napis": "SKOKI NA SKRZYNIE",
+   "opis": "dynamika nóg: kopnięcia, wyskok — Kondycja",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/drabinka",
+   "pos": [
+    46.4,
+    1.75,
+    15.0
+   ],
+   "napis": "DRABINKA I PŁOTKI",
+   "opis": "praca nóg, szybkość — Kondycja",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/skakanka",
+   "pos": [
+    46.4,
+    1.75,
+    6.0
+   ],
+   "napis": "SKAKANKA",
+   "opis": "rytm i wytrzymałość — Kondycja",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/wahadlo",
+   "pos": [
+    46.4,
+    1.75,
+    -3.0
+   ],
+   "napis": "WAHADŁO UNIKÓW",
+   "opis": "uniki pod ciosem — Technika",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/gruszki",
+   "pos": [
+    46.4,
+    1.75,
+    -12.0
+   ],
+   "napis": "GRUSZKI",
+   "opis": "szybkość rąk i refleks — Technika",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze",
+   "pos": [
+    46.4,
+    1.75,
+    -21.0
+   ],
+   "napis": "TARCZE I ŁAPY Z TRENEREM",
+   "opis": "kombinacje na łapach i tarczach thai — Technika",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/lina",
+   "pos": [
+    46.4,
+    1.75,
+    -30.0
+   ],
+   "napis": "WSPINACZKA PO LINIE",
+   "opis": "siła chwytu i ramion — Siła",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/bale",
+   "pos": [
+    46.4,
+    1.75,
+    -39.0
+   ],
+   "napis": "NOSZENIE BALI I WORKÓW",
+   "opis": "siła całego ciała — Siła",
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/przeciaganie",
+   "pos": [
+    46.4,
+    1.75,
+    -48.0
+   ],
+   "napis": "PRZECIĄGANIE LINY",
+   "opis": "zawody z zawodnikiem — Siła",
+   "czesc": "zadania"
+  }
+ ]
+}

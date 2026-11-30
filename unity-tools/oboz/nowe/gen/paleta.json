@@ -1,0 +1,612 @@
+{
+"bal_kora": {
+"tex": "bark_brown_02",
+"m": 1.2,
+"kol": [
+92,
+72,
+56
+],
+"szorst": 1.0,
+"tint": [
+0.9325,
+0.8034,
+0.8022
+]
+},
+"bal_ciety": {
+"tex": "rough_wood",
+"m": 1.0,
+"kol": [
+128,
+96,
+66
+],
+"szorst": 1.0,
+"tint": [
+1.1852,
+0.9667,
+0.7454
+]
+},
+"belka": {
+"tex": "rough_wood",
+"m": 1.2,
+"kol": [
+112,
+82,
+56
+],
+"szorst": 1.0,
+"tint": [
+1.037,
+0.8257,
+0.6325
+]
+},
+"deski_podest": {
+"tex": "weathered_brown_planks",
+"m": 2.0,
+"kol": [
+118,
+92,
+70
+],
+"szorst": 1.0,
+"tint": [
+1.2163,
+1.2011,
+1.1856
+]
+},
+"deski_podloga": {
+"tex": "old_wooden_floor_03",
+"m": 2.0,
+"kol": [
+112,
+86,
+64
+],
+"szorst": 1.0,
+"tint": [
+0.8459,
+1.0768,
+1.8779
+]
+},
+"deski_sciana": {
+"tex": "weathered_plank_siding",
+"m": 2.0,
+"kol": [
+104,
+80,
+60
+],
+"szorst": 1.0,
+"tint": [
+1.3627,
+1.2967,
+1.1879
+]
+},
+"deski_skrzynia": {
+"tex": "green_rough_planks",
+"m": 1.0,
+"kol": [
+86,
+92,
+60
+],
+"szorst": 1.0,
+"tint": [
+0.909,
+0.831,
+0.6064
+]
+},
+"sklejka": {
+"tex": "plywood",
+"m": 1.2,
+"kol": [
+176,
+146,
+106
+],
+"szorst": 1.0,
+"tint": [
+1.3929,
+1.5031,
+1.6356
+]
+},
+"blat": {
+"tex": "wood_table",
+"m": 1.0,
+"kol": [
+128,
+92,
+60
+],
+"szorst": 1.0,
+"tint": [
+1.2688,
+1.411,
+1.4659
+]
+},
+"stal_czarna": {
+"tex": "metal_plate",
+"m": 1.0,
+"kol": [
+38,
+38,
+40
+],
+"szorst": 0.45,
+"metal": 0.85,
+"tint": [
+0.606,
+0.7359,
+1.3655
+]
+},
+"stal_ocynk": {
+"tex": "metal_plate_02",
+"m": 1.0,
+"kol": [
+128,
+130,
+132
+],
+"szorst": 0.4,
+"metal": 0.9,
+"tint": [
+1.5147,
+1.7794,
+1.8779
+]
+},
+"stal_oliwka": {
+"tex": "painted_metal_shutter",
+"m": 1.0,
+"kol": [
+76,
+84,
+58
+],
+"szorst": 0.55,
+"metal": 0.5,
+"tint": [
+0.5937,
+0.6382,
+0.4314
+]
+},
+"stal_rdza": {
+"tex": "rusty_metal_02",
+"m": 1.0,
+"kol": [
+104,
+76,
+58
+],
+"szorst": 0.8,
+"metal": 0.4,
+"tint": [
+0.6048,
+0.5207,
+0.5635
+]
+},
+"blacha_dach": {
+"tex": "box_profile_metal_sheet",
+"m": 2.0,
+"kol": [
+62,
+70,
+58
+],
+"szorst": 0.5,
+"metal": 0.6,
+"tint": [
+0.5839,
+1.8535,
+1.8779
+]
+},
+"mosiadz": {
+"tex": "metal_plate",
+"m": 1.0,
+"kol": [
+176,
+140,
+72
+],
+"szorst": 0.35,
+"metal": 0.95,
+"tint": [
+1.8779,
+1.8779,
+1.8779
+]
+},
+"siatka_klatki": {
+"tex": "metal_plate_02",
+"m": 1.0,
+"kol": [
+36,
+36,
+38
+],
+"szorst": 0.45,
+"metal": 0.85,
+"alfa": "siatka_klatki.png",
+"tint": [
+0.426,
+0.4927,
+0.6122
+]
+},
+"skora_czarna": {
+"tex": "fabric_leather_02",
+"m": 0.6,
+"kol": [
+30,
+30,
+32
+],
+"szorst": 0.55,
+"tint": [
+0.2322,
+0.3835,
+1.1916
+]
+},
+"skora_brazowa": {
+"tex": "brown_leather",
+"m": 0.6,
+"kol": [
+92,
+58,
+38
+],
+"szorst": 0.55,
+"tint": [
+1.1344,
+1.2725,
+1.8779
+]
+},
+"skora_czerwona": {
+"tex": "leather_red_02",
+"m": 0.6,
+"kol": [
+150,
+26,
+30
+],
+"szorst": 0.5,
+"tint": [
+1.8779,
+0.583,
+1.1073
+]
+},
+"skora_niebieska": {
+"tex": "leather_white",
+"m": 0.6,
+"kol": [
+30,
+56,
+128
+],
+"szorst": 0.5,
+"tint": [
+0.2005,
+0.3825,
+1.0018
+]
+},
+"skora_biala": {
+"tex": "leather_white",
+"m": 0.6,
+"kol": [
+226,
+222,
+212
+],
+"szorst": 0.5,
+"tint": [
+1.5107,
+1.5163,
+1.6593
+]
+},
+"skora_bordo": {
+"tex": "leather_red_02",
+"m": 0.6,
+"kol": [
+110,
+28,
+32
+],
+"szorst": 0.5,
+"tint": [
+1.3841,
+0.6279,
+1.1811
+]
+},
+"plotno_ringu": {
+"tex": "rough_linen",
+"m": 0.8,
+"kol": [
+206,
+200,
+186
+],
+"szorst": 0.9,
+"tint": [
+1.4185,
+1.1689,
+0.9055
+]
+},
+"mata_klatki": {
+"tex": "fabric_leather_01",
+"m": 0.8,
+"kol": [
+26,
+26,
+28
+],
+"szorst": 0.7,
+"tint": [
+0.2063,
+0.3081,
+0.4668
+]
+},
+"plotno_klatki": {
+"tex": "rough_linen",
+"m": 1.2,
+"kol": [
+172,
+168,
+160
+],
+"szorst": 0.9,
+"tint": [
+1.1844,
+0.9819,
+0.7789
+]
+},
+"koc_wojskowy": {
+"tex": "wool_boucle",
+"m": 0.5,
+"kol": [
+82,
+88,
+60
+],
+"szorst": 1.0,
+"tint": [
+0.6165,
+0.7164,
+0.5411
+]
+},
+"materac": {
+"tex": "rough_linen",
+"m": 0.6,
+"kol": [
+150,
+146,
+120
+],
+"szorst": 1.0,
+"tint": [
+1.0329,
+0.8533,
+0.5842
+]
+},
+"brezent": {
+"tex": "rough_linen",
+"m": 1.0,
+"kol": [
+92,
+96,
+64
+],
+"szorst": 1.0,
+"tint": [
+0.6335,
+0.5611,
+0.3116
+]
+},
+"flaga_bordo": {
+"tex": "rough_linen",
+"m": 1.0,
+"kol": [
+122,
+30,
+30
+],
+"szorst": 1.0,
+"tint": [
+0.8401,
+0.1753,
+0.146
+]
+},
+"guma": {
+"tex": "rubber_tiles",
+"m": 1.0,
+"kol": [
+36,
+36,
+38
+],
+"szorst": 0.9,
+"tint": [
+1.1254,
+1.0943,
+1.032
+]
+},
+"piasek_areny": {
+"tex": "forrest_sand_01",
+"m": 2.0,
+"kol": [
+168,
+146,
+112
+],
+"szorst": 1.0,
+"tint": [
+1.2976,
+1.3377,
+1.2555
+]
+},
+"ziemia_ubita": {
+"tex": "raked_dirt",
+"m": 3.0,
+"kol": [
+110,
+90,
+68
+],
+"szorst": 1.0,
+"tint": [
+0.9843,
+0.9086,
+0.8454
+]
+},
+"kamien": {
+"tex": "stone_wall_04",
+"m": 2.0,
+"kol": [
+126,
+120,
+110
+],
+"szorst": 1.0,
+"tint": [
+1.094,
+1.1165,
+1.0948
+]
+},
+"kamien_plyta": {
+"tex": "rock_tile_floor",
+"m": 2.0,
+"kol": [
+138,
+132,
+122
+],
+"szorst": 1.0,
+"tint": [
+0.9237,
+0.9222,
+0.9198
+]
+},
+"zwir": {
+"tex": "gravel_floor_02",
+"m": 2.0,
+"kol": [
+128,
+124,
+118
+],
+"szorst": 1.0,
+"tint": [
+0.7471,
+0.7414,
+0.7552
+]
+},
+"trawa_wyspy": {
+"tex": "grass_ground",
+"m": 2.0,
+"kol": [
+96,
+112,
+62
+],
+"szorst": 1.0,
+"tint": [
+0.8701,
+1.1607,
+0.9967
+]
+},
+"obrys": {
+"tex": "brushed_concrete_04",
+"m": 2.0,
+"kol": [
+190,
+186,
+176
+],
+"szorst": 1.0,
+"tint": [
+1.8238,
+1.8779,
+1.8779
+]
+},
+"obrys_dach": {
+"tex": "box_profile_metal_sheet",
+"m": 2.0,
+"kol": [
+70,
+76,
+66
+],
+"szorst": 0.5,
+"metal": 0.6,
+"tint": [
+0.6592,
+1.8779,
+1.8779
+]
+},
+"teren": {
+"tex": "forest_ground_04",
+"m": 4.0,
+"kol": [
+92,
+86,
+64
+],
+"szorst": 1.0,
+"tint": [
+0.8598,
+0.9483,
+0.9261
+]
+},
+"szyba": {
+"tex": null,
+"kol": [
+180,
+200,
+210
+],
+"szorst": 0.05,
+"metal": 0.1,
+"przezr": 0.25,
+"tint": [
+0.7059,
+0.7843,
+0.8235
+]
+}
+}

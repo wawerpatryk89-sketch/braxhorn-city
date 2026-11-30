@@ -1,0 +1,47 @@
+# OBÓZ — nowe części (30.11.2026)
+
+Właściciel 30.11, 23:18–23:31: obóz „nic nie daje”, mają być **co najmniej 3 areny**, **kilkanaście zadań**
+(skoki, tarcze…), **max 10 zawodników**, **byk na rondzie z płotem, duży**, domki „wojskowe, dużo przedmiotów,
+kuchenki, porządek”. **Tekstury tylko z Poly Haven**, ławki **obite skórą / materiałem**, **żadnych klocków**,
+modele najpierw z **biblioteki**, kompresja bez utraty jakości.
+
+## Co jest
+
+| część | gdzie (metry obozu, przed K) | trójkąty |
+|---|---|---|
+| `byk` — płot dookoła cokołu: 12 kamiennych słupów z czapą, kute przęsła z grotami | rondo (0, −94), r 4,55 m | ~5 tys. |
+| `arena1` — KLATKA pod wiatą z bali 32 × 32 m, trybuny z 3 stron (5 rzędów, siedziska w skórze), lampy, flagi | (0, −6) — **miejsce oktagonu** | ~10,5 tys. |
+| `arena2` — RING w hali z bali i desek 24 × 28 m, wrota od północy, trybuny po bokach, stół sędziów | (44, −74) | ~8,6 tys. |
+| `arena3` — LEŚNA: krąg z piasku w obwodzie z bali, nasyp z 3 pierścieniami ław w skórze, beczki z ogniem | (−54, 5) | ~7,9 tys. |
+| `zadania` — 9 stanowisk przy bieżni 100 m: skoki na skrzynie, drabinka i płotki, skakanka, wahadło uników, gruszki, tarcze i łapy, wspinaczka po linie, noszenie bali i worków, przeciąganie liny | x 52, z +24…−48 | ~5,7 tys. |
+| `domki` — wnętrza wojskowe 4 domków: prycze, szafki, skrzynie, koza z drewnem, aneks z kuchenką, półki z ubraniami w kostkę, apteczka, zegar | domki z `BraxObozEnvironment` | ~26,5 tys. (4×) |
+
+## Jak używać
+
+```
+python3 oboz_nowe.py gen gra gen/srednie.json      # pliki dla Unity: gen/czesci/*.bin, punkty_gra.json, paleta.json
+python3 pobierz_do_unity.py --tylko-meta           # .meta tekstur (stałe GUID) — w CI bez flagi pobiera mapy 2K
+python3 oboz_nowe.py <katalog> arena1,kontekst     # GLB do podglądu
+python3 pobierz_tekstury.py <katalog>/tex 2k       # tekstury podglądu + srednie.json
+node zdjecia.js "podglad.html?plik=...&oko=x,y,z&cel=x,y,z" ujecia.json 1400 900   # zdjęcia (bez serwera HTTP)
+python3 plan_napisy.py render.jpg ../../../unity-city/Assets/Editor/Oboz/CampusLayout.json plan.jpg
+```
+
+W grze: `unity-city/Assets/Editor/Oboz/BraxObozNowe.cs`, wołane z `BraxObozEnvironment.Prepare` przed roślinnością.
+Format BYD2 i `kit.py` — te same co w MIEŚCIE R1 (`unity-tools/claude/osiedle_bdg`).
+
+## Czeka na decyzję właściciela (flagi w BraxObozNowe.cs)
+
+- `Arena1ZamiastOktagonu = false` — arena 1 stoi tam, gdzie dzisiejszy oktagon (0, −5) z ławami z bali i słupami świateł.
+  Bez zgody na usunięcie oktagonu arena 1 nie wchodzi do gry.
+- `DomkiWojskowe = false` — w domkach są już modele właściciela (łóżka IKEA, szafki metalowe, aneks kuchenny).
+  Zamieniamy je na wnętrze wojskowe czy tylko dokładamy drobiazgi?
+- Modele z biblioteki (`braxhorn-sklep-boks-01/02`, `-sprzet-01`, `-walka-01`: łapy, tarcze thai, gruszka refleksowa,
+  skakanki, kettlebell, rękawice, buty) leżą zaszyfrowane na gałęzi MIASTA R1; w buildzie obozu ich dziś nie ma —
+  gra zapisze ostrzeżenie i postawi resztę.
+
+## Czego nie ma (następny krok)
+
+- Zadania mają tablice i znacznik `BraxObozTrainingStation` (dzisiejsze 10 s „SERIA UKOŃCZONA”). Minigier i statystyk
+  (Siła, Kondycja, Technika, Odporność, nauka ciosów — `CIOSY.md`) nie ma w żadnym rejonie.
+- Żadnego buildu ani testu w Unity. Kod C# nie był kompilowany (sprawdzony ręcznie i testami źródeł).

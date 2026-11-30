@@ -128,7 +128,8 @@ public static partial class BraxObozEnvironment
             Optional("Domek 3",()=>{ Cabin("Domek 3", -42, -18, 90); });
             Optional("Domek 4",()=>{ Cabin("Domek 4", -42, -36, 90); });
             Optional("Ring 1",()=>{ Ring("Ring 1", -23, 15); });
-            Optional("Oktagon",()=>{ Octagon(0, -5); });
+            // 30.11: ARENA 1 (klatka pod wiatą z bali) w miejscu oktagonu — tylko po zgodzie właściciela na zamianę.
+            if (!BraxObozNowe.Arena1ZamiastOktagonu) Optional("Oktagon",()=>{ Octagon(0, -5); });
             // Owner rejected the imported city gym. Replace its entire instance,
             // interior, doors and collision source with camp training facilities.
             Optional("pawilon z Ringiem 2",()=>{ TrainingCampus(); });
@@ -148,6 +149,8 @@ public static partial class BraxObozEnvironment
             Optional("ogrodzenie i brama",()=>{ CampusPerimeter(); });
             // Strumien lezy ZA ogrodzeniem jako naturalne tlo.
             // Nie stawiamy fikcyjnych mostow wewnatrz zamknietego obozu.
+            // 30.11 (właściciel 23:18–23:31): areny, plac zadań, płot byka, wnętrza domków — unity-tools/oboz/nowe.
+            Optional("nowe części obozu 30.11",()=>{ BraxObozNowe.Buduj(root); });
             Optional("las i murawa",()=>{ BraxObozVegetation.Populate(root); });
             var anchors = Group("Kotwice planu R3 — do połączenia z oryginalnymi modelami", root, Vector3.zero);
             foreach (var a in new[] { ("Fort 3 na 3",83f,25f), ("Chata leśniczego i sklep",-105f,-103f), ("Tartak",76f,-105f), ("Kojce",39f,-94f) })

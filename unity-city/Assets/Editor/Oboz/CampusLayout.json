@@ -98,6 +98,34 @@
       "z": -43.5,
       "width": 4,
       "depth": 10
+    },
+    {
+      "id": "arena1-wiata",
+      "x": 0,
+      "z": -6,
+      "width": 34,
+      "depth": 34
+    },
+    {
+      "id": "arena2-hala",
+      "x": 44,
+      "z": -74,
+      "width": 26,
+      "depth": 30
+    },
+    {
+      "id": "arena3-lesna",
+      "x": -54,
+      "z": 5,
+      "width": 30,
+      "depth": 30
+    },
+    {
+      "id": "plac-zadan",
+      "x": 52,
+      "z": -12,
+      "width": 12,
+      "depth": 84
     }
   ],
   "lawnClearances": [
@@ -226,6 +254,34 @@
       "z": -52,
       "width": 13,
       "depth": 11
+    },
+    {
+      "id": "arena1-wiata",
+      "x": 0,
+      "z": -6,
+      "width": 34,
+      "depth": 34
+    },
+    {
+      "id": "arena2-hala",
+      "x": 44,
+      "z": -74,
+      "width": 26,
+      "depth": 30
+    },
+    {
+      "id": "arena3-lesna",
+      "x": -54,
+      "z": 5,
+      "width": 30,
+      "depth": 30
+    },
+    {
+      "id": "plac-zadan",
+      "x": 52,
+      "z": -12,
+      "width": 12,
+      "depth": 84
     }
   ],
   "busDesignEnvelope": {

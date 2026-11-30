@@ -226,6 +226,9 @@ jobs:
       - name: Ciemna elewacja i białe kafelki murowanej łaźni — oryginalne Poly Haven 2K
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/facility_public_materials.py
+      - name: OBÓZ nowe części 30.11 — tekstury Poly Haven z palety (areny, zadania, płot byka)
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/nowe/pobierz_do_unity.py
       - name: Kontrola prawdziwych modeli GLB, FBX i PBR przed Unity — bez APK
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: |
@@ -722,6 +725,7 @@ jobs:
           fi
           python3 unity-tools/oboz/public_materials.py
           python3 unity-tools/oboz/facility_public_materials.py
+          python3 unity-tools/oboz/nowe/pobierz_do_unity.py
           python3 unity-tools/oboz/motion_candidates.py
           python3 unity-tools/oboz/shared_bus.py
           python3 unity-tools/oboz/restore_dialogue.py
