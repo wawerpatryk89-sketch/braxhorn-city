@@ -487,10 +487,11 @@ P["r14_skrzynki"] = {"tex": "weathered_brown_planks", "m": .8, "kol": [150, 116,
 # GOLDEN DRAGON — wnętrze (30.11 17:36, golden_dragon.py; projekt bez zdjęć: czerń, złoto, jasny tynk): posadzka z gumowych płyt
 # (rubber_tiles), mata tatami czerwona z niebieskim brzegiem (tatami_mat), ławki i półki z ciemnego drewna (dark_wood), ściany
 # tynk, złote listwy z lakierowanej blachy; gładkie tylko szyba i klosze opraw (przezroczysta albo świecą)
-SREDNIE.update({"rubber_tiles": [.125, .129, .144], "tatami_mat": [.559, .511, .376], "dark_wood": [.364, .167, .092]})
+SREDNIE.update({"rubber_tiles": [.125, .129, .144], "tatami_mat": [.559, .511, .376], "dark_wood": [.364, .167, .092],
+                "long_white_tiles": [.805, .778, .713], "large_floor_tiles_02": [.461, .464, .451]})
 P["gd_sciana_czarna"] = tynk4([38, 38, 42]); P["gd_sciana_jasna"] = tynk4([228, 224, 214]); P["gd_sufit"] = tynk4([238, 236, 230])
 P["gd_zloto"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [206, 164, 62], "szorst": .35, "metal": .7}
-P["gd_podloga"] = {"tex": "rubber_tiles", "m": 2.0, "kol": [62, 62, 66], "szorst": .9}
+P["gd_podloga"] = {"tex": "rubber_tiles", "m": 2.0, "kol": [112, 110, 106], "szorst": .9}   # 18:24: jaśniejsza — czarny ring i lamperia odcinają się od posadzki
 P["gd_guma_plyta"] = {"tex": "rubber_tiles", "m": 1.0, "kol": [24, 24, 26], "szorst": .95}
 P["gd_mata"] = {"tex": "tatami_mat", "m": 2.0, "kol": [168, 44, 38], "szorst": .9}
 P["gd_mata_brzeg"] = {"tex": "tatami_mat", "m": 2.0, "kol": [34, 60, 132], "szorst": .9}
@@ -498,7 +499,17 @@ P["gd_drewno"] = {"tex": "dark_wood", "m": 1.2, "kol": [96, 60, 40], "szorst": .
 P["gd_guma"] = {"tex": "lakier_blacha", "m": .5, "kol": [20, 20, 22], "szorst": .9}
 P["gd_szyba"] = {"tex": None, "kol": [150, 170, 178], "szorst": .04, "metal": .1, "przezr": .22}
 P["gd_oprawa"] = {"tex": None, "kol": [255, 246, 226], "szorst": .4, "emisja": 2.4}
-P["gd_mural"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [16, 16, 18], "szorst": .9, "nakl": "gd_mural.png"}
+# mural = plik właściciela z 18:23 (paczka szyfrowana braxhorn-sklep-bydgoszcz-golden-dragon-01); bez klucza: napis z kodu (jawny gd_mural.png)
+P["gd_mural"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [16, 16, 18], "szorst": .9, "nakl": "gd_mural.png", "prywatny": True}
+P["gd_tabliczki"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [16, 16, 18], "szorst": .6, "nakl": "gd_tabliczki.png"}
+# szatnie i prysznice (18:23): szafki z lakierowanej blachy, płytki ścian i posadzki, ścianki kabin, blat z granitu, ceramika
+P["gd_szafka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [36, 36, 40], "szorst": .6}
+P["gd_szafka_drzwi"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [62, 64, 70], "szorst": .5}
+P["gd_plytki"] = {"tex": "long_white_tiles", "m": 1.2, "kol": [232, 230, 224], "szorst": .4}
+P["gd_plytki_podloga"] = {"tex": "large_floor_tiles_02", "m": 1.6, "kol": [124, 124, 122], "szorst": .6}
+P["gd_scianka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 226, 222], "szorst": .5}
+P["gd_blat"] = {"tex": "granite_tile", "m": 2.3, "kol": [58, 58, 62], "szorst": .35}
+P["gd_ceramika"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [244, 244, 240], "szorst": .25}
 P["gd_napis_tyl"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [228, 224, 214], "szorst": 1.0, "nakl": "gd_napis_tyl.png"}
 P["gd_napis_aneks"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [228, 224, 214], "szorst": 1.0, "nakl": "gd_napis_aneks.png"}
 P["gd_grafik"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [16, 16, 18], "szorst": .6, "nakl": "gd_grafik.png"}

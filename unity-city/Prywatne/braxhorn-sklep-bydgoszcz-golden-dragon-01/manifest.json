@@ -1,0 +1,21 @@
+{
+ "source": "Właściciel 30.11.2026 18:23: mural GOLDEN DRAGON KICKBOXING (jego plik) na ścianę sali szkółki kickboxingu przy M. Skłodowskiej-Curie 18 — zamiast napisu z kodu",
+ "target": "bydgoszcz_golden_dragon",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_golden_dragon (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "4b668680467af6118b6d8abe82a318deae386f3ca263fe88416a0320dc823d5e",
+ "cmsSha256": "c1f46d2086d27529361a118976dae7a6f64dadbe8c9fef403ade7a9c84206060",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 6103616,
+   "sha256": "c1f46d2086d27529361a118976dae7a6f64dadbe8c9fef403ade7a9c84206060"
+  }
+ ],
+ "files": {
+  "bydgoszcz_golden_dragon/gd_mural.png": "2ad177edc6faeea5aef7dc8f9cf13157c21ce3364ebbff7db3257f075bbeda17",
+  "oryginal/gd_mural_wlasciciel_20261130.png": "2ad177edc6faeea5aef7dc8f9cf13157c21ce3364ebbff7db3257f075bbeda17",
+  "oryginal/spec.json": "610e3ba76f6784a9d027d90957548d7a79918661a689760bb0dc012267fca900"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

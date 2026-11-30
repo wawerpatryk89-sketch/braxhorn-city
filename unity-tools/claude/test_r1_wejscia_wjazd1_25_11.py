@@ -541,7 +541,7 @@ def test_pierzeja_sklodowskiej_14_24_golden_dragon_wg_o147_o152():
     assert "w217962120" in b and "w217962140" in b and teren.OKNO.bounds[0] == -430
     S, opis, obrys, kostka, trawa, modele, swiatla = R.pierzeja(b["w217962120"]["poly"])
     mats = {m for (_g, m) in S.dane()}
-    for m in ("gd_baner", "gd_szyld", "gd_plakaty", "r14_furtka", "r14_krata", "r14_firana", "r14_onduline", "r14_wieza_cegla", "r14_klinkier",
+    for m in ("gd_baner", "gd_plakaty", "r14_furtka", "r14_krata", "r14_firana", "r14_onduline", "r14_wieza_cegla", "r14_klinkier",
               "r14_pomarancz", "r14_rowek", "r14_tablica_bar", "r14_dachowka", "balustrada_prety", "okno", "okno_klatka"):
         assert m in mats, m
     assert "GOLDEN DRAGON" in opis["nazwa"] and "ZAL" in opis["zrodlo"]
@@ -568,7 +568,7 @@ def test_pierzeja_sklodowskiej_14_24_golden_dragon_wg_o147_o152():
         p = paleta.P[m]
         assert p.get("tex") or p.get("alfa") or m in ("r14_klosz", "gd_szyba", "gd_oprawa"), m      # gładkie: klosz, szyba, oprawa
     import fetch_region
-    wszystkie = set(fetch_region.TEXTURES) | set(fetch_region.TEXTURES_BYDGOSZCZ) | {"lakier_blacha", "tynk_plamy", "tynk_stary", "plotno_parasol", "blacha_rabek"}
+    wszystkie = set(fetch_region.TEXTURES) | set(fetch_region.TEXTURES_BYDGOSZCZ) | set(fetch_region.TEXTURES_DWORZEC) | set(fetch_region.TEXTURES_WYSPA) | {"lakier_blacha", "tynk_plamy", "tynk_stary", "plotno_parasol", "blacha_rabek"}
     for m in sorted(mats | m2):
         t = paleta.P.get(m, {}).get("tex")
         if (m.startswith("r14_") or m.startswith("gd_")) and t: assert t in wszystkie and t in paleta.SREDNIE, (m, t)
@@ -599,9 +599,10 @@ def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
     assert {"gd_sala_a", "gd_sala_b", "gd_sala_c", "gd_aneks", "gd_drzwi"} <= grupy          # sala w trzech strefach (światła w wierzchołkach)
     for m in ("gd_podloga", "gd_sufit", "gd_sciana_czarna", "gd_sciana_jasna", "gd_zloto", "gd_mural", "gd_grafik", "gd_mata", "gd_oprawa", "gd_szyba", "gd_drewno"):
         assert m in mats, m
-    # sala mieści się w bryle, ring z zapasem po bokach, sufit pod stropem piętra
+    # sala mieści się w bryle, ring z zapasem po bokach; 18:25 (właściciel: „ring pod sufit”) sala na parter i I piętro — sufit
+    # pod stropem II piętra
     s0, s1, w0, w1 = GD.SALA
-    assert R.SEG["18"][0] < s0 and s1 < R.SEG["16"][1] and w1 < 20.7 and GD.H_SALI < R.FFL[1]
+    assert R.SEG["18"][0] < s0 and s1 < R.SEG["16"][1] and w1 < 20.7 and R.FFL[1] < GD.H_SALI < R.FFL[2]
     assert GD.RING[0] - 3.7 > s0 + 1.0 and GD.RING[0] + 3.7 < s1 - 1.0 and (s1 - s0) > 9 and (w1 - w0) > 19
     # wejście: drzwi w ścianie nr 16 między ścianą aneksu a ceglanym murkiem przejścia, w zakresie sali; portal do aneksu w ścianie nr 18
     d0, d1 = R.DRZWI16
@@ -622,9 +623,9 @@ def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
         assert "%s/%s.glb" % (m[0], m[1]) in man["files"], m
     for m in modele:
         if m[1] == "worek_wiszacy_czarno_zloty": assert abs(m[6] - (GD.BELKA_WORKOW - 1.75)) < .01 and abs(m[6] - GD.F - .9) < .01
-    assert len(swiatla) == 14 and all(len(x) == 5 for x in swiatla)
+    assert len(swiatla) == 20 and all(len(x) == 5 for x in swiatla)                  # 18:23: + korytarz, szatnie, łazienka
     pk = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_punkty.json").read_text())
-    assert len(pk["swiatla"]) == 14 and sum(1 for m in pk["modele"] if m[0].startswith("silownia_") or m[0].startswith("sklep_")) == len(modele)
+    assert len(pk["swiatla"]) == 20 and sum(1 for m in pk["modele"] if m[0].startswith("silownia_") or m[0].startswith("sklep_")) == len(modele)
     cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "static int Swiatla(" in cs and 'IndexOf("\\"swiatla\\""' in cs and "LightRenderMode.ForceVertex" in cs and "LightShadows.None" in cs
     for m in sorted(mats):
@@ -639,3 +640,59 @@ def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
     w_ = np.array([p for (g, m), cz in S2.dane().items() if m == "r14_warzywa" for p in cz["v"]])
     assert w_[:, 1].max() - w_[:, 1].min() > .9                                   # trzy skośne rzędy skrzynek, nie płaskie półki
     assert paleta.P["r14_tynk_24"]["tex"] == "tynk_plamy"
+
+
+def test_golden_dragon_szatnie_wysoka_sala_mural_wlasciciela_szyld_3d():
+    """30.11 18:23–18:26 (właściciel: „szatnia jest?”, „tu masz mural, daj zamiast napisu”, „lepiej szyld 3D na wejściu”,
+    „ten ring to pod sufit”, „tandetne ławki po co? jak ja mam sprzęt oryginalny”): szatnia męska i damska, prysznice, WC;
+    sala na dwie kondygnacje; mural z pliku właściciela tylko w paczce szyfrowanej; litery przestrzenne na aneksie i nad furtką;
+    w sali żadnych ławek z kodu — tylko sprzęt właściciela."""
+    import json
+    import osiedle as O
+    import paleta
+    import golden_dragon as GD
+    import sklodowskiej_16_24 as R
+    d = O.wczytaj(); b = {x["osm"]: x for x in d["budynki"]}
+    S, opis, obrys, kostka, trawa, modele, swiatla = R.pierzeja(b["w217962120"]["poly"])
+    grupy = {g for (g, _m) in S.dane()}; mats = {m for (_g, m) in S.dane()}
+    assert {"gd_korytarz", "gd_szatnia_m", "gd_szatnia_d", "gd_lazienka"} <= grupy
+    for m in ("gd_szafka", "gd_szafka_drzwi", "gd_plytki", "gd_plytki_podloga", "gd_scianka", "gd_blat", "gd_ceramika", "gd_tabliczki", "gd_mural"):
+        assert m in mats and (paleta.P[m].get("tex") or paleta.P[m].get("alfa")), m
+    # szatnie w parterze oficyny w217962142, za tylną ścianą sali, z przejściem
+    from shapely.geometry import box as _box, Point
+    of = b["w217962142"]["poly"]
+    for r in (GD.KORYTARZ, GD.SZATNIA_M, GD.SZATNIA_D, GD.LAZIENKA):
+        for (s_, w_) in ((r[0], r[2]), (r[1], r[2]), (r[1], r[3]), (r[0], r[3])): assert of.buffer(.05).contains(Point(*R.P2(s_, w_))), r
+    assert GD.KORYTARZ[0] <= GD.DRZWI_SZATNI[0] < GD.DRZWI_SZATNI[1] <= GD.KORYTARZ[1] and GD.SALA[3] < GD.KORYTARZ[2]
+    # sala: ring 2,9 m, rama świateł 1,7 m nad narożnikami, strop ≥ 6 m
+    assert GD.H_SALI >= 6.0 and GD.RAMA_SWIATEL - (GD.F + 2.9) >= 1.5 and GD.H_SALI - GD.RAMA_SWIATEL >= 1.4
+    v = np.array([p for (g, m), cz in S.dane().items() if g.startswith("gd_sala") and m == "gd_sufit" for p in cz["v"]])
+    assert abs(v[:, 1] - GD.H_SALI).max() < 1e-6
+    # w sali i aneksie żadnych ławek z kodu (siedziska z ciemnego drewna na wys. 0,54–0,59 m)
+    for (g, m), cz in S.dane().items():
+        if g.startswith(("gd_sala", "gd_aneks")) and m == "gd_drewno":
+            y = np.array(cz["v"])[:, 1]
+            assert not np.any((y > GD.F + .41) & (y < GD.F + .48) & (np.abs(y - (GD.F + .42)) < 1e-6)), g
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/golden_dragon.py").read_text(encoding="utf-8")
+    zb = src[src.index("def zbuduj"):src.index("# ---------------- SZATNIE")]
+    assert "lawka(" not in zb and "lustro" not in zb
+    # mural właściciela: paczka szyfrowana, w Assets tylko zastępstwo z kodu; gra najpierw szuka pliku z paczki
+    m_ = json.loads((ROOT / "unity-city/Prywatne/braxhorn-sklep-bydgoszcz-golden-dragon-01/manifest.json").read_text())
+    assert m_["target"] == "bydgoszcz_golden_dragon" and "bydgoszcz_golden_dragon/gd_mural.png" in m_["files"]
+    assert not any(q.suffix in (".png", ".jpg") for q in (ROOT / "unity-city/Prywatne/braxhorn-sklep-bydgoszcz-golden-dragon-01").iterdir())
+    assert paleta.P["gd_mural"].get("prywatny")
+    cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+    assert 'PrywatneGoldenDragon = "Assets/Source/Prywatne/Miasto/bydgoszcz_golden_dragon/"' in cs and 'nazwa == "gd_mural" ? PrywatneGoldenDragon' in cs
+    from PIL import Image
+    im = Image.open(ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz/gd_mural.png")
+    assert abs(im.width / im.height - 1672 / 941) < .01
+    # szyld 3D: litery przestrzenne (lico + boki) na aneksie i nad furtką; dane liter w repo
+    assert (ROOT / "unity-tools/claude/osiedle_bdg/dane/litery_bold.json").exists()
+    zl = [np.array(cz["v"]) for (g, m), cz in S.dane().items() if m == "gd_zloto" and g == "o"]
+    sr = (ROOT / "unity-tools/claude/osiedle_bdg/sklodowskiej_16_24.py").read_text(encoding="utf-8")
+    assert sr.count('litery_3d(S, g, "gd_zloto", "GOLDEN DRAGON"') == 2 and 'litery_3d(S, g, "linia_biala", "KICKBOXING"' in sr
+    S3 = __import__("kit").Siatka(); R.litery_3d(S3, "t", "gd_zloto", "GD", np.zeros(3), np.array([0., 0., -1.]), .3, .05)
+    vv = np.array(S3.dane()[("t", "gd_zloto")]["v"])
+    assert abs(vv[:, 2].min() + .05) < 1e-6 and abs(vv[:, 2].max()) < 1e-6 and vv[:, 1].max() > .29     # 5 cm głębi, wysokość wersalika
+    # światła: sala, aneks i szatnie
+    assert len(swiatla) == 20

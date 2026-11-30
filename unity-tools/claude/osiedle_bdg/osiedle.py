@@ -190,6 +190,12 @@ def inne(d, dst):
         # 25.11: wejście od strony najbliższej drogi albo chodnika (ogolny.wejscie)
         bl = [LineString(u["linia"]) for u in d["ulice"] if len(u["linia"]) > 1 and LineString(u["linia"]).distance(P) < 60]
         sp = dict(sp, dojscia=unary_union(bl) if bl else None)
+        if b.get("osm") == "w217962142":
+            # 30.11 18:23 (właściciel: „szatnia jest?”): w parterze tej oficyny szatnie i prysznice GOLDEN DRAGON (golden_dragon.py);
+            # ściana wspólna z salą (niewidoczna z zewnątrz — pierzeja jest wyższa) pominięta, żeby przejście było otwarte
+            import sklodowskiej_16_24 as R14
+            sp = dict(sp, pomin=lambda a_, b_, n_: n_[0] * -R14.M2[0] + n_[2] * -R14.M2[1] > .9 and R14.SW(((a_ + b_) / 2)[[0, 2]])[1] < 21.6
+                      and 16.5 < R14.SW(((a_ + b_) / 2)[[0, 2]])[0] < 30.5)
         if (b.get("nr") or "").lower() == "38b" and (b.get("ulica") or "").startswith("Marii"):
             # 25.11 (właściciel 17:32, IMG_2152/2153): pawilon 38B wg zdjęć — pawilon38b.py, front do najbliższej drogi
             import pawilon38b

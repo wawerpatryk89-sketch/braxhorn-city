@@ -172,6 +172,51 @@ def karta(S, g, m, a, b, h, kier, dwustronna=False):
     if dwustronna: S.tri_list(g, m, q, -nrm(kier), nrm(b - a), uv, uv, idx[::-1])
 
 
+# ---------------- szyld z liter 3D ----------------
+_LITERY = {}
+
+
+def _litery():
+    if not _LITERY:
+        import json
+        _LITERY.update(json.loads((Path(__file__).resolve().parent / "dane" / "litery_bold.json").read_text(encoding="utf-8"))["litery"])
+    return _LITERY
+
+
+def szer_tekstu(txt):
+    """Szerokość napisu w wysokościach wersalika."""
+    return sum(_litery()[c]["szer"] for c in txt)
+
+
+def litery_3d(S, g, mat, txt, o, n, h, gl):
+    """Napis z liter przestrzennych (18:23 właściciel: „lepiej szyld 3D na wejściu”): obrysy liter (dane/litery_bold.json)
+    wyciągnięte na głębokość gl przed płaszczyznę; o — środek linii bazowej na płaszczyźnie tła, n — do patrzącego, h — wysokość
+    wersalika. Lico i boki liter to prawdziwa geometria (rzucają cień, widać grubość z boku)."""
+    L = _litery(); r = np.array([-n[2], 0., n[0]]); x = -szer_tekstu(txt) * h / 2
+    for ch in txt:
+        gly = L[ch]
+        if gly["obrysy"]:
+            geom = None
+            for ring in sorted(gly["obrysy"], key=lambda q: -Polygon(q).area):       # parzyste zagnieżdżenie = otwór (O, D, A, R…)
+                pg = Polygon(ring).buffer(0); geom = pg if geom is None else geom.symmetric_difference(pg)
+            for pg in getattr(geom, "geoms", [geom]):
+                if pg.is_empty or pg.geom_type != "Polygon": continue
+                pg = shapely.geometry.polygon.orient(pg, 1.0)
+                P_ = lambda px, py, d: o + r * (x + px * h) + UP * (py * h) + n * d
+                for tri in shapely.constrained_delaunay_triangles(pg).geoms:
+                    c2 = list(tri.exterior.coords)[:3]; q = [P_(px, py, gl) for (px, py) in c2]
+                    if np.dot(np.cross(q[1] - q[0], q[2] - q[0]), n) < 0: q = [q[0], q[2], q[1]]; c2 = [c2[0], c2[2], c2[1]]
+                    S.tri_list(g, mat, q, n, r, [(px * h, py * h) for (px, py) in c2], None, [0, 1, 2])
+                for ring in [pg.exterior] + list(pg.interiors):
+                    cc = list(ring.coords)
+                    for (ax, ay), (bx, by) in zip(cc, cc[1:]):
+                        dl = math.hypot(bx - ax, by - ay)
+                        if dl < 1e-5: continue
+                        kk = r * ((by - ay) / dl) + UP * (-(bx - ax) / dl)                # na zewnątrz materiału (obrys CCW, otwory CW)
+                        S.quad(g, mat, P_(ax, ay, 0.), P_(bx, by, 0.), P_(bx, by, gl), P_(ax, ay, gl), kier=kk)
+        x += gly["szer"] * h
+
+
 # ---------------- wieża klatki schodowej między 20 a 22 ----------------
 def wieza(S, g="wieza"):
     """Okrągła wieża klatki (o149 na wprost, o152 z ukosa): walec ⌀ 3,3 m wysunięty przed lico, wyższy od dachów, u góry pas
@@ -272,7 +317,13 @@ def aneks(S, g="aneks"):
     a = P3(s0, 1.2, bw0) - t3 * .03; b_ = P3(s0, 1.2, bw1) - t3 * .03
     S.box(g, "r14_listwa", a - UP * .04 - n3 * .04 + t3 * .01, n3, UP, -t3, float(np.linalg.norm(b_ - a)) + .08, 2.9 + .08, .02, bez=("-z",))
     karta(S, g, "gd_baner", a - t3 * .012, b_ - t3 * .012, 2.9, -t3)
-    S.box(g, "lampa", Pq(22.65, 3.05, -.02), t3, UP, n3, .12, .12, .1)                       # mała oprawa nad oknem (o148)
+    S.box(g, "lampa", Pq(22.65, 3.05, -.02), t3, UP, n3, .12, .12, .1)
+    # 30.11 18:23 (właściciel: „lepiej szyld 3D na wejściu”): nad oknem czarna listwa na całą szerokość lica i złote litery
+    # przestrzenne GOLDEN DRAGON (5 cm grubości, 3 cm przed listwą)
+    f0, f1 = s0 + rE + .1, s1 - rW - .1; sc_ = (f0 + f1) / 2
+    S.box(g, "r14_listwa", P3(f0, 3.74, wf), t3, UP, n3, f1 - f0, .54, .03, bez=("-z",))
+    hl = min(.34, (f1 - f0 - .3) / szer_tekstu("GOLDEN DRAGON"))
+    litery_3d(S, g, "gd_zloto", "GOLDEN DRAGON", P3(sc_, 4.01 - hl / 2, wf - .03), n3, hl, .05)                       # mała oprawa nad oknem (o148)
     return Pa
 
 
@@ -310,7 +361,12 @@ def wejscie_i_taras(S, g="taras"):
     # szyld nad furtką (o147): czarna tablica w ramie na słupkach, złoty napis
     sa, sb = 24.05, 25.55
     S.box(g, "r14_listwa", P3(sa - .05, 2.55, wF - .12), t3, UP, n3, sb - sa + .1, .86, .05)
-    karta(S, g, "gd_szyld", P3(sa, 2.58, wF - .18), P3(sb, 2.58, wF - .18), .8, n3)
+    S.box(g, "gd_zloto", P3(sa - .07, 2.53, wF - .13), t3, UP, n3, sb - sa + .14, .9, .03)                 # złota rama za tablicą
+    oc = P3((sa + sb) / 2, 0., wF - .17); szer_ = sb - sa - .12                                          # 18:23: litery wypukłe (3 cm) zamiast naklejki
+    h1 = min(.2, szer_ / szer_tekstu("GOLDEN DRAGON")); h2 = min(.17, szer_ * .86 / szer_tekstu("KICKBOXING"))
+    litery_3d(S, g, "gd_zloto", "GOLDEN DRAGON", oc + UP * 3.05, n3, h1, .03)
+    litery_3d(S, g, "linia_biala", "KICKBOXING", oc + UP * 2.72, n3, h2, .03)
+    S.box(g, "gd_zloto", oc + UP * 2.955 - t3 * szer_ * .4, t3, UP, n3, szer_ * .8, .015, .012, bez=("-z",))
     # przejście: po prawej ściana z cegły do budynku (po lewej ściana aneksu), posadzka z kostki (teren)
     S.box(g, "r14_cegla", P3(sP - .04, -.1, wF + .2), t3, UP, m3, .25, 2.6, -wF - .2, bez=("-y",))
     S.box(g, "r14_czapka", P3(sP - .08, 2.5, wF + .2), t3, UP, m3, .33, .06, -wF - .2)
@@ -399,13 +455,39 @@ def krzewy(S, R):
 
 
 def pojemnik(S, g, c, t, mat, duzy=True):
-    """Pojemnik na odpady na kółkach (o148): 1100 l z płaską pokrywą albo 240 l."""
+    """Pojemnik na odpady na kółkach (o148): 1100 l — skrzynia zwężona ku dołowi z listwą pod krawędzią i czopami, pokrywa
+    wypukła (łuk z pięciu pasów), cztery kółka na widełkach; 240 l — wąski, z pokrywą skośną i dwoma kołami."""
     n = np.array([-t[2], 0., t[0]])
-    sx, sy, sz = (1.37, 1.05, 1.07) if duzy else (.58, .95, .72)
-    S.box(g, mat, c - t * sx / 2 - n * sz / 2 + UP * .12, t, UP, n, sx, sy, sz)
-    S.box(g, mat, c - t * (sx / 2 + .03) - n * (sz / 2 + .03) + UP * (sy + .12), t, UP, n, sx + .06, .09, sz + .06)
-    for (u, v) in ((-.42, -.38), (.42, -.38), (-.42, .38), (.42, .38)):
-        S.rura(g, "opona", c + t * u * sx + n * v * sz, c + t * u * sx + n * v * sz + UP * .12, .06, seg=6)
+    sx, sy, sz = (1.36, 1.02, 1.06) if duzy else (.58, .92, .72)
+    y0 = .2 if duzy else .06; zw = .82 if duzy else .78                     # zwężenie dna
+    Pq = lambda u, y, v: c + t * u + UP * y + n * v
+    dol = [(-sx / 2 * zw, -sz / 2 * zw), (sx / 2 * zw, -sz / 2 * zw), (sx / 2 * zw, sz / 2 * zw), (-sx / 2 * zw, sz / 2 * zw)]
+    gora = [(-sx / 2, -sz / 2), (sx / 2, -sz / 2), (sx / 2, sz / 2), (-sx / 2, sz / 2)]
+    for k in range(4):
+        (a0, b0), (a1, b1) = dol[k], dol[(k + 1) % 4]; (c0, e0), (c1, e1) = gora[k], gora[(k + 1) % 4]
+        mid = Pq((a0 + a1) / 2, 0, (b0 + b1) / 2) - c
+        S.quad(g, mat, Pq(a0, y0, b0), Pq(a1, y0, b1), Pq(c1, y0 + sy, e1), Pq(c0, y0 + sy, e0), kier=nrm(np.array([mid[0], 0., mid[2]])))
+    S.quad(g, mat, *[Pq(u, y0, v) for (u, v) in dol], kier=-UP)
+    S.box(g, mat, Pq(-sx / 2 - .03, y0 + sy - .1, -sz / 2 - .03), t, UP, n, sx + .06, .07, sz + .06)       # listwa pod krawędzią
+    hl = .16 if duzy else .1; seg = 5                                        # pokrywa: łuk w przekroju (oś wzdłuż t)
+    for k in range(seg):
+        f0, f1 = math.pi * k / seg, math.pi * (k + 1) / seg
+        v0, v1 = -math.cos(f0) * (sz / 2 + .03), -math.cos(f1) * (sz / 2 + .03); h0, h1 = math.sin(f0) * hl, math.sin(f1) * hl
+        fm = (f0 + f1) / 2
+        S.quad(g, mat, Pq(-sx / 2 - .03, y0 + sy + h0, v0), Pq(sx / 2 + .03, y0 + sy + h0, v0), Pq(sx / 2 + .03, y0 + sy + h1, v1), Pq(-sx / 2 - .03, y0 + sy + h1, v1),
+               kier=nrm(UP * math.sin(fm) * (sz / 2) - n * math.cos(fm) * hl))
+    for sg in (-1, 1):                                                       # czoła pokrywy i czopy do podnoszenia
+        pts = [Pq(sg * (sx / 2 + .03), y0 + sy, 0)] + [Pq(sg * (sx / 2 + .03), y0 + sy + math.sin(math.pi * k / seg) * hl, -math.cos(math.pi * k / seg) * (sz / 2 + .03)) for k in range(seg + 1)]
+        for k in range(1, seg + 1):
+            tri = [pts[0], pts[k], pts[k + 1]]
+            if np.dot(np.cross(tri[1] - tri[0], tri[2] - tri[0]), t * sg) < 0: tri = [tri[0], tri[2], tri[1]]
+            S.tri_list(g, mat, tri, t * sg, n, [(0, 0), (.1, .1), (.2, 0)], None, [0, 1, 2])
+        if duzy: S.rura(g, mat, Pq(sg * (sx / 2 + .03), y0 + sy - .25, 0), Pq(sg * (sx / 2 + .12), y0 + sy - .25, 0), .035, seg=6)
+    kola = ((-.42, -.38), (.42, -.38), (-.42, .38), (.42, .38)) if duzy else ((-.3, .36), (.3, .36))
+    for (u, v) in kola:
+        w_ = Pq(u * sx * zw, .09 if duzy else .1, v * sz * zw)
+        S.rura(g, "opona", w_ - t * .03, w_ + t * .03, .09 if duzy else .1, seg=8)
+        if duzy: S.box(g, "stal_ocynk", w_ - t * .045 - n * .02 + UP * .02, t, UP, n, .09, y0 - .1, .04)
 
 
 def lukarna(S, g, sc, szer, tynk, dach):
@@ -468,6 +550,14 @@ def pierzeja(P_osm, nazwa="pierzeja"):
               # 12 i 10A: brak zdjęć — ta sama wysokość i dach co sąsiedzi (ZAŁOŻENIE), okna w zwykłym rytmie także od ulicy
               "12-10A": dict(kond=3, h_kond=KOND, parter=FFL[1], h_cokol=1.0, cokol="r14_cokol", okna=(3.0, 1.2, 1.4, .95), attyka=.45,
                              tynk="r14_tynk_20", dach="kamienica", dach_mat="r14_dachowka", spadek=SPADEK, kalenica_max=KALENICA)}
+        tylne = []                                                          # tylna ściana oficyny (wspólna z w217962142): z drzwiami do szatni
+
+        def pomin_1816(a, b, n):
+            if pomin(a, b, n): return True
+            if n[0] * M2[0] + n[2] * M2[1] > .9 and SW(((a + b) / 2)[[0, 2]])[1] > 19.0 and float(np.linalg.norm(b - a)) > 6:
+                tylne.append((np.array(a, float), np.array(b, float), np.array(n, float))); return True
+            return False
+        SP["18-16"] = dict(SP["18-16"], pomin=pomin_1816)
         for k, q in czesci.items():
             inni = shapely.unary_union([x for kk, x in czesci.items() if kk != k])
             Sc = ogolny.zbuduj(q, dict(SP[k], slepe=inni), nazwa)
@@ -476,6 +566,10 @@ def pierzeja(P_osm, nazwa="pierzeja"):
                 for f in ("v", "n", "t", "uv", "uv1"): dd[f] += cz[f]
                 dd["i"] += [b0 + x for x in cz["i"]]
         B.S = S; B.POZIOM0, B.KOND = FFL[0], KOND
+        for (a_, b_, n_) in tylne:                                           # ściana bez okien (za nią oficyna), otwór drzwi do szatni
+            L_ = float(np.linalg.norm(b_ - a_)); t_ = (b_ - a_) / L_
+            us = sorted(float(np.dot(P3(sd, 0., 20.9) - a_, t_)) for sd in (GD.DRZWI_SZATNI[0] - .04, GD.DRZWI_SZATNI[1] + .04))
+            S.sciana("r18-16", "r14_tynk_18", a_ - UP * .25, t_, L_, OKAP + .25, [(us[0], us[1], GD.F + .25, 2.15 + .04 + .25)])
         # ---- 22A: front cofnięty 1,7 m, balkon w narożniku uskoku, drzwi balkonowe w łuku (o149, o152) ----
         g = "r22A"; sa, sb = SEG["22A"]; wf = 1.7
         ok = [(-3.25, -1.95, R0[0], R0[1], "okno", 0), (-3.25, -1.95, R1[0], R1[1], "okno", 1), (-3.15, -2.35, 7.45, 7.9, "klatka", 2),

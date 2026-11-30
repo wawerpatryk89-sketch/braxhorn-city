@@ -589,13 +589,20 @@ def sklodowskiej_16_24(out):
     f = fit(d, "TRENINGI  ·  ZAPISY", 78, W - 160); srodek(d, W, 400, "TRENINGI  ·  ZAPISY", f, ZL2)
     img.save(out / "gd_szyld.png")
     # ---- wnętrze sali (30.11 17:36, golden_dragon.py): mural przy ringu, napis nad lustrami, grafik, lada, napis w aneksie ----
-    W, H = 2048, 563; img = Image.new("RGBA", (W, H), (16, 16, 18, 255)); d = ImageDraw.Draw(img)        # mural 8,0 × 2,2 m
+    # mural: w grze plik właściciela z paczki szyfrowanej; ten jawny (16:9) to zastępstwo, gdy paczki nie ma
+    W, H = 1672, 941; img = Image.new("RGBA", (W, H), (16, 16, 18, 255)); d = ImageDraw.Draw(img)
     for k in range(-H, W, 46): d.line([(k, H), (k + H, 0)], fill=(26, 26, 30, 255), width=10)             # ukośne pasy w tle
     d.rectangle([18, 18, W - 18, H - 18], outline=ZL, width=7)
-    f = fit(d, "GOLDEN DRAGON", 300, W - 220); srodek(d, W, 44, "GOLDEN DRAGON", f, ZL, (5, (90, 66, 14, 255)))
-    d.rectangle([W * .2, 352, W * .8, 360], fill=ZL)
-    f = fit(d, "SZKÓŁKA KICKBOXINGU", 120, W - 500); srodek(d, W, 390, "SZKÓŁKA KICKBOXINGU", f, BIA)
+    f = fit(d, "GOLDEN DRAGON", 300, W - 220); srodek(d, W, 250, "GOLDEN DRAGON", f, ZL, (5, (90, 66, 14, 255)))
+    d.rectangle([W * .2, 520, W * .8, 528], fill=ZL)
+    f = fit(d, "SZKÓŁKA KICKBOXINGU", 120, W - 500); srodek(d, W, 570, "SZKÓŁKA KICKBOXINGU", f, BIA)
     img.save(out / "gd_mural.png")
+    import golden_dragon as _gd                                                                              # tabliczki nad drzwiami (atlas, wiersz = napis)
+    nt = len(_gd.TABLICZKI); W, H = 900, 200 * nt; img = Image.new("RGBA", (W, H), (16, 16, 18, 255)); d = ImageDraw.Draw(img)
+    for k, txt in enumerate(_gd.TABLICZKI):
+        d.rectangle([8, k * 200 + 8, W - 8, k * 200 + 192], outline=ZL, width=5)
+        f = fit(d, txt, 110, W - 90); w_ = d.textlength(txt, font=f); d.text(((W - w_) / 2, k * 200 + (200 - f.size) / 2 - 10), txt, font=f, fill=ZL)
+    img.save(out / "gd_tabliczki.png")
     W, H = 2048, 242; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)              # nad lustrami 7,2 × 0,85 m
     f = fit(d, "KICKBOXING  ·  BOKS  ·  MUAY THAI", 170, W - 60); srodek(d, W, 36, "KICKBOXING  ·  BOKS  ·  MUAY THAI", f, (24, 24, 26, 255))
     d.rectangle([40, 222, W - 40, 232], fill=ZL); img.save(out / "gd_napis_tyl.png")
