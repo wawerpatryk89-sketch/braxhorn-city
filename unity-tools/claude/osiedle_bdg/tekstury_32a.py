@@ -514,6 +514,20 @@ def napis_sor(out, W=1536, H=652):
     im.convert("RGB").save(out)
 
 
+def sor_litery(out, W=2048, H=648):
+    """Litery na panelu SOR (o114): biały napis w trzech wierszach na przezroczystym tle — karta 3 cm przed płytami."""
+    im = Image.new("RGBA", (W, H), (246, 247, 248, 0)); d = ImageDraw.Draw(im)
+    REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+    for txt, y, frac in (("SZPITAL  UNIWERSYTECKI Nr1", .235, .51), ("im. dr. A. Jurasza", .385, .25), ("SZPITALNY  ODDZIAŁ  RATUNKOWY", .615, .52)):
+        size = 260
+        while size > 10:
+            f = ImageFont.truetype(REG, size)
+            if d.textlength(txt, font=f) <= W * frac: break
+            size -= 2
+        d.text(((W - d.textlength(txt, font=f)) / 2, int(H * y)), txt, font=f, fill=(246, 247, 248, 255))
+    im.save(out / "sor_litery.png")
+
+
 def sor_szklo(out):
     """Przeszklenie wejścia SOR pod daszkiem (o114: ciemne szkło w siatce słupków, 2 rzędy, drzwi w osi) i pionowe pasy
     szkła po bokach panelu (o114: tafle przedzielone białymi poprzeczkami). W teksturze — cienkie słupki z brył migoczą."""
@@ -578,6 +592,7 @@ if __name__ == "__main__":
     budki_fronty(out)
     tabliczka_40(out)
     sor_szklo(out)
+    sor_litery(out)
     for nr in ("28", "30", "32", "34", "36", "38"):
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
     print("ok")

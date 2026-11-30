@@ -56,6 +56,24 @@ def obrys(P, fk=(0, -1)):
     return P.difference(shapely.geometry.Polygon([tuple(p) for p in q])).buffer(0)
 
 
+def _szklenie(S, g, tynk, o, t, L, H, okna, rama=None, szyba=None):
+    """Ściana z prawdziwymi oknami (blok_32a: ościeża, rama, skrzydło, szyba z wnętrzem za nią) — jak w reszcie budynków,
+    zamiast płaskiego obrazka (właściciel 30.11 06:53: „jakby tam w ogóle tekstur nie było”). rama — materiał ram
+    i ościeży zamiast białego PCV (aluminium wejścia)."""
+    from kit import Siatka
+    tmp = Siatka(); stare = (B.S, B.POZIOM0, B.KOND); B.S = tmp; B.POZIOM0, B.KOND = 0.0, H
+    try:
+        B.sciana_okna(g, tynk, o, t, L, H, okna)
+    finally:
+        B.S, B.POZIOM0, B.KOND = stare
+    for (gg, m), cz in tmp.dane().items():
+        if rama and m in ("pcv", "opaska", "parapet"): m = rama
+        if szyba and m in ("okno", "okno_klatka"): m = szyba            # hol i klatki: ciemne szkło z odbiciem, nie pokój z firanką
+        d = S._c(gg, m); b0 = len(d["v"])
+        for f in ("v", "n", "t", "uv", "uv1"): d[f] += cz[f]
+        d["i"] += [b0 + q for q in cz["i"]]
+
+
 def _wygladz(pts, n=2):
     for _ in range(n):
         o = [pts[0]]
@@ -126,20 +144,26 @@ def front(S, g, f, H, att=.6):
         S.quad(g, "szpital_bialy", X(p, Y_WN, dep(p)), X(q, Y_WN, dep(q)), X(q, Y_WN, STRZ), X(p, Y_WN, STRZ), kier=-UP)
     o = X(-UR, 0, STRZ)
     S.sciana(g, "szpital_bialy", o + UP * YD, t, 2 * UR, Y_PAN0 - YD)
-    for u0 in (0.0, 2 * UR - SW):                              # pasy szkła po bokach panelu
-        S.quad(g, "sor_pas_szkla", o + t * u0 + UP * Y_PAN0, o + t * (u0 + SW) + UP * Y_PAN0, o + t * (u0 + SW) + UP * Y_WN, o + t * u0 + UP * Y_WN,
-               uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
+    hp = (Y_WN - Y_PAN0) / 9
+    tafle = [(.14, SW - .14, k * hp + .26, (k + 1) * hp - .04, "wit", 0) for k in range(9)]
+    for u0 in (0.0, 2 * UR - SW):                              # pasy szkła po bokach panelu: 9 tafli w białych ramach (o114)
+        _szklenie(S, g, "szpital_bialy", o + t * u0 + UP * Y_PAN0, t, SW, Y_WN - Y_PAN0, tafle, szyba="sor_szyba_pas")
     Lp = 2 * UR - 2 * SW
-    S.quad(g, "napis_sor", o + t * SW + UP * Y_PAN0, o + t * (SW + Lp) + UP * Y_PAN0, o + t * (SW + Lp) + UP * Y_PAN1, o + t * SW + UP * Y_PAN1,
-           uv1=[(0, 0), (1, 0), (1, 1), (0, 1)] if e > 0 else [(1, 0), (0, 0), (0, 1), (1, 1)], t=t, kier=n)
-    stare = B.POZIOM0, B.KOND; B.POZIOM0, B.KOND = 0.0, Y_WN - Y_PAN1
+    # panel: prawdziwa tekstura płyt z fugami (plyty_szare), płyty 2,4 × 1,2 m (8 × 5); litery osobno, 3 cm przed płytą
+    pp = [o + t * SW + UP * Y_PAN0, o + t * (SW + Lp) + UP * Y_PAN0, o + t * (SW + Lp) + UP * Y_PAN1, o + t * SW + UP * Y_PAN1]
+    ku, kv = 1.1 / (Lp / 8), 1.1 / ((Y_PAN1 - Y_PAN0) / 5)
+    S.tri_list(g, "sor_panel", pp, tuple(n), tuple(t), [(0, 0), (Lp * ku, 0), (Lp * ku, (Y_PAN1 - Y_PAN0) * kv), (0, (Y_PAN1 - Y_PAN0) * kv)], None,
+               [0, 1, 2, 0, 2, 3] if np.dot(np.cross(pp[1] - pp[0], pp[3] - pp[0]), n) > 0 else [0, 3, 2, 0, 2, 1])
+    import budki
+    budki._karta(S, g, "sor_litery", X(0, Y_PAN0, STRZ - .03), n, Lp, Y_PAN1 - Y_PAN0)
     kr = Lp / 8
     okna = [((i + .5) * kr - .75, (i + .5) * kr + .75, .30, 1.75, "okno", 0) for i in range(8)]
-    B.sciana_okna(g, "szpital_bialy", o + t * SW + UP * Y_PAN1, t, Lp, Y_WN - Y_PAN1, okna)
-    B.POZIOM0, B.KOND = stare
+    _szklenie(S, g, "szpital_bialy", o + t * SW + UP * Y_PAN1, t, Lp, Y_WN - Y_PAN1, okna)
     # przeszklone wejście pod daszkiem (tekstura: ciemne szkło w siatce słupków, drzwi w osi)
-    uw = 10.5
-    S.quad(g, "sor_witryna", X(-uw, YD, D_WIT), X(uw, YD, D_WIT), X(uw, Y_WIT, D_WIT), X(-uw, Y_WIT, D_WIT), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
+    uw = 10.5; nb = 14; kb = 2 * uw / nb; hw = Y_WIT - YD
+    wit = [(k * kb + .09, (k + 1) * kb - .09, .06 if k in (nb // 2 - 1, nb // 2) else .45, hw - .12, "drzwi" if k in (nb // 2 - 1, nb // 2) else "wit", 0)
+           for k in range(nb)]
+    _szklenie(S, g, "sor_rama", X(-uw, YD, D_WIT), t, 2 * uw, hw, wit, rama="sor_rama", szyba="sor_szyba")
     for u, kk in ((-uw, -t), (uw, t)):
         S.quad(g, "szpital_bialy", X(u, YD, D_WIT), X(u, YD, dep(u) + .05), X(u, Y_WIT, dep(u) + .05), X(u, Y_WIT, D_WIT), kier=kk)
     # daszek: trapez od łuku ściany do czoła, połać ze spadkiem do przodu, podbitka, blenda
@@ -149,7 +173,7 @@ def front(S, g, f, H, att=.6):
     Q = shapely.geometry.Polygon(obw)
     for tri in shapely.constrained_delaunay_triangles(Q).geoms:
         c = list(tri.exterior.coords)[:3]
-        for mat, yy, kier in (("sor_daszek", None, 1), ("szpital_bialy", Y_WIT, -1)):
+        for mat, yy, kier in (("sor_daszek", None, 1), ("sor_podbitka", Y_WIT, -1)):
             p3 = [X(u, yd(d) if yy is None else yy, d) for u, d in c]
             if np.cross(p3[1] - p3[0], p3[2] - p3[0])[1] * kier < 0: p3 = [p3[0], p3[2], p3[1]]
             S.tri_list(g, mat, p3, (0., float(kier), 0.), tuple(t), [(float(np.dot(q, t)), float(np.dot(q, n))) for q in p3], None, [0, 1, 2])
@@ -177,6 +201,19 @@ def front(S, g, f, H, att=.6):
     for u, kk in ((uz, -t), (uw_, t)):                         # boki dolnego poziomu i płyty
         S.quad(g, "sor_dol", X(u, 0, -DL), X(u, 0, .2), X(u, Hd, .2), X(u, Hd, -DL), kier=kk)
         S.quad(g, "sor_beton", X(u, Hd, -DF), X(u, Hd, .2), X(u, YD, .2), X(u, YD, -DF), kier=kk)
+    # latarnie (o114, o115): słup ze stożkowym daszkiem i kloszem — dwie z dolnego poziomu przed płytą, dwie na końcach płyty
+    import budki
+    for u, d_, y0, hh in ((-9.0, -DF - 1.4, 0., 8.0), (9.0, -DF - 1.4, 0., 8.0), (uz + 1.2, -DF + .75, YD, 5.0), (uw_ - 1.2, -DF + .75, YD, 5.0)):
+        c_ = X(u, y0, d_)
+        S.rura(g, "sor_rama", c_, c_ + UP * hh, .07, seg=8)
+        S.rura(g, "lampa", c_ + UP * (hh - .02), c_ + UP * (hh + .26), .19, seg=10)
+        budki._dysk(S, g, "lampa", c_ + UP * (hh - .02), -UP, .19, 10)
+        kat = np.linspace(0, 2 * math.pi, 13)
+        for f0, f1 in zip(kat, kat[1:]):                       # stożkowy daszek r 0,5 m
+            p0, p1 = (c_ + UP * (hh + .26) + (t * math.cos(f) + n * math.sin(f)) * .5 for f in (f0, f1))
+            S.tri_list(g, "sor_rama", [c_ + UP * (hh + .48), p0, p1], nrm(UP + (t * math.cos((f0 + f1) / 2) + n * math.sin((f0 + f1) / 2)) * .4), tuple(t), [(0, 0), (0, 1), (1, 1)], None,
+                       [0, 1, 2] if np.cross(p0 - c_, p1 - c_)[1] < 0 else [0, 2, 1])
+            S.tri_list(g, "sor_rama", [c_ + UP * (hh + .26), p0, p1], (0., -1., 0.), tuple(t), [(0, 0), (0, 1), (1, 1)], None, [0, 1, 2] if np.cross(p0 - c_, p1 - c_)[1] > 0 else [0, 2, 1])
     # rampy: od krawędzi płyty w dół (osie z OSM, wygładzone), murki po obu stronach
     for os_, strona in ((RAMPA_W, -1.0), (RAMPA_E, 1.0)):
         pts = _wygladz(os_); gran = (UW if strona < 0 else UE) - .05

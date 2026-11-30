@@ -141,7 +141,7 @@ SREDNIE = {"white_stucco_02": [.683, .679, .666], "brushed_concrete_04": [.409, 
            "bitumen": [.230, .214, .206], "gravel_floor_02": [.672, .656, .613], "painted_metal_shutter": [.502, .516, .527],
            "exterior_wall_cladding_03": [.678, .654, .607], "corrugated_iron_02": [.348, .345, .319], "red_bricks_04": [.386, .243, .145],
            "grass004": [.384, .431, .197], "herringbone_pavement_03": [.264, .232, .195], "red_brick_pavers": [.455, .250, .198],
-           "playground_sand": [.485, .411, .276], "lakier_blacha": [.745, .745, .745], "grey_tiles": [.432, .378, .287], "plyty_szare": [.80, .80, .80], "granite_tile": [.306, .307, .308], "granite_tile_04": [.443, .396, .339],
+           "playground_sand": [.485, .411, .276], "lakier_blacha": [.745, .745, .745], "blacha_rabek": [.747, .747, .747], "grey_tiles": [.432, .378, .287], "plyty_szare": [.80, .80, .80], "granite_tile": [.306, .307, .308], "granite_tile_04": [.443, .396, .339],
            "rectangular_paving": [.499, .424, .336], "sandstone_blocks_04": [.774, .647, .501], "plotno_parasol": [.847, .847, .847],
            # Stary Rynek 21:57 (lista właściciela, MATERIALY-WLASCICIELA): stare cegły, kamień, tynk z fakturą, dachówki, bruk
            "red_brick": [.557, .403, .315], "medieval_red_brick": [.509, .388, .312], "brick_wall_006": [.676, .456, .326],
@@ -392,9 +392,17 @@ P["b40_tabliczka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [24, 60, 150], "s
 P["sor_witryna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [52, 62, 70], "szorst": .15, "nakl": "sor_witryna.png"}
 P["sor_pas_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 176, 200], "szorst": .2, "nakl": "sor_pas_szkla.png"}
 P["szpital_brzoskwinia"] = tynk([222, 178, 142])   # pawilon łóżkowy: parter (o45, Street View 10.2025)
-P["sor_dol"] = tynk([214, 150, 84]); P["sor_beton"] = {"tex": BET, "m": 2.0, "kol": [204, 206, 204], "szorst": 1.0}
-P["sor_daszek"] = {"tex": "corrugated_iron_02", "m": 2.7, "kol": [128, 134, 138], "szorst": .7}
-P["sor_blacha"] = {"tex": "corrugated_iron_02", "m": 2.7, "kol": [196, 200, 204], "szorst": .7}
+P["sor_dol"] = tynk([214, 150, 84]); P["sor_beton"] = {"tex": BET, "m": 1.4, "kol": [188, 190, 188], "szorst": 1.0}
+# 30.11 06:53 (właściciel: „jakby tam w ogóle tekstur nie było”): blacha w pasy na rąbek = box_profile_metal_sheet z listy
+# właściciela, odbarwiona (fetch_region.blacha_rabek), barwę daje paleta; panel z napisem = płyty z fugami (plyty_szare)
+P["sor_daszek"] = {"tex": "blacha_rabek", "m": 3.6, "kol": [128, 134, 138], "szorst": .55}
+P["sor_blacha"] = {"tex": "blacha_rabek", "m": 3.6, "kol": [196, 200, 204], "szorst": .55}
+P["sor_podbitka"] = {"tex": "blacha_rabek", "m": 3.6, "kol": [222, 224, 224], "szorst": .6}
+P["sor_panel"] = {"tex": "plyty_szare", "m": 4.4, "kol": [116, 120, 126], "szorst": .8}
+P["sor_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [78, 84, 90], "szorst": .45}
+P["sor_szyba"] = {"tex": None, "kol": [40, 50, 58], "szorst": .05, "metal": .6}        # przeszklenie wejścia: ciemne szkło z odbiciem (o114)
+P["sor_szyba_pas"] = {"tex": None, "kol": [104, 138, 166], "szorst": .06, "metal": .55}   # pasy szkła przy panelu: niebieskawe (o114, o46)
+P["sor_litery"] = {"tex": None, "kol": [246, 247, 248], "szorst": .5, "alfa": "sor_litery.png"}
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
