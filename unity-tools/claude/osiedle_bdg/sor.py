@@ -39,6 +39,10 @@ SZER = 6.0                 # jezdnia ramp
 # osie ramp z OSM (w174084461, w1165561581, w1165561582): od płyty w dół do poziomu terenu
 RAMPA_W = [(-153.6, 116.3), (-158.9, 114.4), (-162.9, 110.8), (-164.1, 106.0), (-163.8, 102.6), (-162.6, 99.5), (-157.8, 96.0), (-152.9, 95.2), (-145.3, 95.2)]
 RAMPA_E = [(-120.4, 125.1), (-115.4, 126.0), (-111.2, 126.4), (-107.0, 125.1), (-103.1, 122.4), (-101.5, 116.2), (-103.6, 109.7)]
+# zieleń przy podjeździe (o114, o115, o44–o46: iglaki przed dolną ścianą i w ogrodach wewnątrz pętli ramp, młode drzewa)
+ZIELEN = [(-147.2, 113.2, "iglaste"), (-141.4, 114.7, "iglaste"), (-127.8, 118.1, "iglaste"), (-122.0, 119.6, "iglaste"),
+          (-150.0, 104.0, "mlode"), (-144.5, 107.5, "iglaste"), (-155.0, 108.0, "mlode"),
+          (-121.0, 110.0, "mlode"), (-114.5, 114.0, "iglaste"), (-117.5, 106.5, "mlode")]
 DOLNA_DROGA = [(-129.5, 95.2), (-133.0, 110.0), (-134.78, 118.87), (-136.0, 123.6)]     # od bramy do przejazdu pod płytą
 
 
@@ -92,13 +96,13 @@ def wstega(S, g, os_, h0, h1, szer=SZER):
     N = [np.cross(UP, t_) for t_ in T]
     for i in range(len(P) - 1):
         A, Bq = P[i] + UP * hs[i], P[i + 1] + UP * hs[i + 1]; na, nb = N[i], N[i + 1]; w = szer / 2
-        S.quad(g, "asfalt", A - na * w, Bq - nb * w, Bq + nb * w, A + na * w, kier=UP)
+        S.quad(g, "sor_jezdnia", A - na * w, Bq - nb * w, Bq + nb * w, A + na * w, kier=UP)
         for s in (-1, 1):
             a0, b0 = P[i] + na * (s * w), P[i + 1] + nb * (s * w); a1, b1 = P[i] + na * (s * (w + .3)), P[i + 1] + nb * (s * (w + .3))
             ya, yb = hs[i] + .9, hs[i + 1] + .9; ko = (na + nb) * s
             S.quad(g, "sor_beton", a1 - UP * .3, b1 - UP * .3, b1 + UP * yb, a1 + UP * ya, kier=ko)                    # lico zewnętrzne od ziemi
             S.quad(g, "sor_beton", a0 + UP * hs[i], b0 + UP * hs[i + 1], b0 + UP * yb, a0 + UP * ya, kier=-ko)        # lico od jezdni
-            S.quad(g, "sor_beton", a0 + UP * ya, b0 + UP * yb, b1 + UP * yb, a1 + UP * ya, kier=UP)                   # korona
+            S.quad(g, "sor_korona", a0 + UP * ya, b0 + UP * yb, b1 + UP * yb, a1 + UP * ya, kier=UP)                   # korona
     for i, k in ((0, -1), (len(P) - 1, 1)):                    # czoła murków na końcach
         for s in (-1, 1):
             a0 = P[i] + N[i] * (s * szer / 2); a1 = P[i] + N[i] * (s * (szer / 2 + .3))
@@ -183,10 +187,10 @@ def front(S, g, f, H, att=.6):
         S.quad(g, "obrobka", A_ + UP * Y_WIT, B_ + UP * Y_WIT, B_ + UP * (yd(d1) + .04), A_ + UP * (yd(d0) + .04), kier=kk)
     # płyta podjazdu na +YD: jezdnia, czoło z murkiem, spód; pod nią ściana dolnego poziomu z przejazdem w osi
     uz, uw_ = (-UW, UE) if e > 0 else (-UE, UW)                # zasięg płyty wzdłuż t
-    S.quad(g, "asfalt", X(uz, YD, -DF + .3), X(uw_, YD, -DF + .3), X(uw_, YD, STRZ), X(uz, YD, STRZ), kier=UP)
+    S.quad(g, "sor_jezdnia", X(uz, YD, -DF + .3), X(uw_, YD, -DF + .3), X(uw_, YD, STRZ), X(uz, YD, STRZ), kier=UP)
     S.quad(g, "sor_beton", X(uz, YD - .55, -DF), X(uw_, YD - .55, -DF), X(uw_, YD + .9, -DF), X(uz, YD + .9, -DF), t=t, kier=n)
     S.quad(g, "sor_beton", X(uz, YD, -DF + .3), X(uw_, YD, -DF + .3), X(uw_, YD + .9, -DF + .3), X(uz, YD + .9, -DF + .3), kier=-n)
-    S.quad(g, "sor_beton", X(uz, YD + .9, -DF), X(uw_, YD + .9, -DF), X(uw_, YD + .9, -DF + .3), X(uz, YD + .9, -DF + .3), kier=UP)
+    S.quad(g, "sor_korona", X(uz, YD + .9, -DF), X(uw_, YD + .9, -DF), X(uw_, YD + .9, -DF + .3), X(uz, YD + .9, -DF + .3), kier=UP)
     S.quad(g, "sor_beton", X(uz, YD - .55, -DF), X(uw_, YD - .55, -DF), X(uw_, YD - .55, -DL), X(uz, YD - .55, -DL), kier=-UP)
     pw, ph = PRZEJAZD; Hd = YD - .55
     od = X(uz, 0, -DL); Ld = uw_ - uz; uc = -uz                # ściana dolna: pomarańczowa, ciemne okna, przejazd w osi

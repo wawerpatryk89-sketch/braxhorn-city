@@ -539,6 +539,8 @@ if __name__ == "__main__":
     T, pola, G = teren.zbuduj(d, MODELE, PRZEDPOLA, boiska_asfalt(d), wyposazenie.zebry(pkt_osm, d["ulice"], teren.SZER), las=las_poly())
     przenies(T, D, "teren", 0.0, 0.0, 0.0)
     drzewa, latarnie = teren.punkty(d, G)
+    import sor as _sor2                                  # 30.11: zieleń przy podjeździe SOR wg zdjęć (drzewa stawia gra z punktów)
+    drzewa += [[x_, z_, r_] for (x_, z_, r_) in _sor2.ZIELEN]
     # 25.11 (właściciel 15:16: „chodniki zarośnięte”): trawa 3D 30 cm od krawędzi chodników, jezdni i obrzeży — kępy nie wchodzą na kostkę
     opis["teren"] = pola; opis["drzew"] = len(drzewa); opis["latarni"] = len(latarnie)
     # 30.11 (IMG_2148 z 10.2025): wiata przystanku przed marketem stoi na kostce na wschód od kiosku-baru, za asfaltowym

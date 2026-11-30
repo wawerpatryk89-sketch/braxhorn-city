@@ -338,6 +338,11 @@ def test_blok_40_wg_zdjec_o15_o16_o18():
     assert "blok40.zbuduj(L, W, kl_c" in src and 'przenies(S, dst, "b40"' in src
 
 
+def paleta_tex(m):
+    import paleta
+    return paleta.P[m]["tex"]
+
+
 def test_sor_front_podjazd_na_plus_jeden_wg_zdjec():
     """30.11 06:02 (właściciel: „Jurasza szpital”; o114–o117, Street View 10.2025 o44–o46, o95, satelita o80): „nos” obrysu
     OSM to daszek, front jest wklęsły, wejście na +1 pod daszkiem, podjazd z rampami i przejazdem pod płytą."""
@@ -359,7 +364,8 @@ def test_sor_front_podjazd_na_plus_jeden_wg_zdjec():
     v = np.array(S.cz[("s", "sor_panel")]["v"]); assert len(v) == 4 and abs(np.ptp(v[:, 1]) - 6.0) < 1e-6
     szer = float(np.linalg.norm(v[:, [0, 2]].max(0) - v[:, [0, 2]].min(0))); assert 18.5 < szer < 19.5, "panel 19 × 6 m (o114)"
     # podjazd: jezdnia płyty na +3,7; rampy schodzą do terenu; pod płytą przejazd (ściana dolna z otworem)
-    a = np.array(S.cz[("s", "asfalt")]["v"]); assert abs(a[:, 1].max() - sor.YD) < 1e-6 and a[:, 1].min() < .1
+    a = np.array(S.cz[("s", "sor_jezdnia")]["v"]); assert abs(a[:, 1].max() - sor.YD) < 1e-6 and a[:, 1].min() < .1
+    assert paleta_tex("sor_jezdnia") == "concrete_pavers" and ("s", "sor_korona") in S.cz and len(sor.ZIELEN) == 10
     bet = np.array(S.cz[("s", "sor_beton")]["v"]); assert bet[:, 1].max() <= sor.YD + .9 + 1e-6
     dol = np.array(S.cz[("s", "sor_dol")]["v"]); assert dol[:, 1].max() <= sor.YD - .5
     # osie ramp nie są już rysowane po ziemi, dolna droga dochodzi do przejazdu

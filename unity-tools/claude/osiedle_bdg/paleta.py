@@ -400,7 +400,11 @@ P["sor_blacha"] = {"tex": "blacha_rabek", "m": 3.6, "kol": [196, 200, 204], "szo
 P["sor_podbitka"] = {"tex": "blacha_rabek", "m": 3.6, "kol": [222, 224, 224], "szorst": .6}
 P["sor_panel"] = {"tex": "plyty_szare", "m": 4.4, "kol": [116, 120, 126], "szorst": .8}
 P["sor_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [78, 84, 90], "szorst": .45}
-P["sor_szyba"] = {"tex": None, "kol": [40, 50, 58], "szorst": .05, "metal": .6}        # przeszklenie wejścia: ciemne szkło z odbiciem (o114)
+# 30.11 07:05 (właściciel: „co słabe, poprawić”): jezdnia podjazdu i ramp z jasnej kostki betonowej (satelita o80 i lotnicze
+# o116: jaśniejsza niż asfalt ulic; concrete_pavers z listy właściciela), ciemniejsza korona murków, szkło jaśniejsze z odbiciem
+P["sor_jezdnia"] = {"tex": "concrete_pavers", "m": 2.0, "kol": [156, 156, 150], "szorst": 1.0}
+P["sor_korona"] = {"tex": BET, "m": 1.4, "kol": [128, 130, 130], "szorst": 1.0}
+P["sor_szyba"] = {"tex": None, "kol": [66, 84, 98], "szorst": .03, "metal": .75}        # przeszklenie wejścia: ciemne szkło z odbiciem (o114)
 P["sor_szyba_pas"] = {"tex": None, "kol": [104, 138, 166], "szorst": .06, "metal": .55}   # pasy szkła przy panelu: niebieskawe (o114, o46)
 P["sor_litery"] = {"tex": None, "kol": [246, 247, 248], "szorst": .5, "alfa": "sor_litery.png"}
 
