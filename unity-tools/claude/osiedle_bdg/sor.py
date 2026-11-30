@@ -147,7 +147,21 @@ def front(S, g, f, H, att=.6):
     for p, q in zip(srodek, srodek[1:]):
         S.quad(g, "szpital_bialy", X(p, Y_WN, dep(p)), X(q, Y_WN, dep(q)), X(q, Y_WN, STRZ), X(p, Y_WN, STRZ), kier=-UP)
     o = X(-UR, 0, STRZ)
-    S.sciana(g, "szpital_bialy", o + UP * YD, t, 2 * UR, Y_PAN0 - YD)
+    S.sciana(g, "szpital_bialy", o + UP * Y_WIT, t, 2 * UR, Y_PAN0 - Y_WIT)
+    # hol za przeszkleniem (właściciel 30.11 07:16–07:17: „czarne szyby z czego […] poprawić”): szkło jest przezroczyste
+    # i przyciemnione, za nim widać hol — posadzka, białe ściany, sufit z pasami opraw (o114: światła za szybą).
+    # BEZ ZDJĘCIA wnętrza: sama powłoka holu, bez mebli.
+    uh = 10.5; dh = STRZ + 7.0
+    for u in (-UR, uh):                                        # wnęka poza holem: ściana do poziomu przeszklenia
+        S.sciana(g, "szpital_bialy", X(u, YD, STRZ), t, UR - uh, Y_WIT - YD)
+    S.quad(g, "posadzka", X(-uh, YD + .01, D_WIT), X(uh, YD + .01, D_WIT), X(uh, YD + .01, dh), X(-uh, YD + .01, dh), kier=UP)
+    S.quad(g, "szpital_bialy", X(-uh, Y_WIT, D_WIT), X(uh, Y_WIT, D_WIT), X(uh, Y_WIT, dh), X(-uh, Y_WIT, dh), kier=-UP)
+    S.quad(g, "szpital_bialy", X(-uh, YD, dh), X(uh, YD, dh), X(uh, Y_WIT, dh), X(-uh, Y_WIT, dh), t=t, kier=n)
+    for u, kk in ((-uh, t), (uh, -t)):
+        S.quad(g, "szpital_bialy", X(u, YD, D_WIT), X(u, YD, dh), X(u, Y_WIT, dh), X(u, Y_WIT, D_WIT), kier=kk)
+    for d_ in (D_WIT + 1.6, D_WIT + 4.4):                       # dwa rzędy opraw w suficie
+        for u in np.linspace(-uh + 1.6, uh - 1.6, 7):
+            S.quad(g, "sor_oprawa", X(u - .6, Y_WIT - .02, d_ - .15), X(u + .6, Y_WIT - .02, d_ - .15), X(u + .6, Y_WIT - .02, d_ + .15), X(u - .6, Y_WIT - .02, d_ + .15), kier=-UP)
     hp = (Y_WN - Y_PAN0) / 9
     tafle = [(.14, SW - .14, k * hp + .26, (k + 1) * hp - .04, "wit", 0) for k in range(9)]
     for u0 in (0.0, 2 * UR - SW):                              # pasy szkła po bokach panelu: 9 tafli w białych ramach (o114)

@@ -404,7 +404,8 @@ P["sor_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [78, 84, 90], "szorst"
 # o116: jaśniejsza niż asfalt ulic; concrete_pavers z listy właściciela), ciemniejsza korona murków, szkło jaśniejsze z odbiciem
 P["sor_jezdnia"] = {"tex": "concrete_pavers", "m": 2.0, "kol": [156, 156, 150], "szorst": 1.0}
 P["sor_korona"] = {"tex": BET, "m": 1.4, "kol": [128, 130, 130], "szorst": 1.0}
-P["sor_szyba"] = {"tex": None, "kol": [66, 84, 98], "szorst": .03, "metal": .75}        # przeszklenie wejścia: ciemne szkło z odbiciem (o114)
+P["sor_szyba"] = {"tex": None, "kol": [34, 50, 62], "szorst": .03, "metal": .3, "przezr": .58}   # 07:17: przezroczyste, przyciemnione — widać hol
+P["sor_oprawa"] = {"tex": None, "kol": [255, 250, 236], "szorst": .4, "emisja": 2.2}                     # oprawy w suficie holu        # przeszklenie wejścia: ciemne szkło z odbiciem (o114)
 P["sor_szyba_pas"] = {"tex": None, "kol": [104, 138, 166], "szorst": .06, "metal": .55}   # pasy szkła przy panelu: niebieskawe (o114, o46)
 P["sor_litery"] = {"tex": None, "kol": [246, 247, 248], "szorst": .5, "alfa": "sor_litery.png"}
 
