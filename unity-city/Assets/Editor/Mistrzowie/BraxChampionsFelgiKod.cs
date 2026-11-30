@@ -50,7 +50,9 @@ public static class BraxChampionsFelgiKod
         new Wzor { nazwa = "SPLIT 5",   ramiona = 5,  podwojne = true,  rozstaw = .075f, skret = 0f,  szerPiasta = .013f, szerRant = .016f, wklesl = .072f, grubosc = .052f, kolor = 1, poler = true, toczona = true },
         new Wzor { nazwa = "KRZYŻ 3P",  ramiona = 10, podwojne = true,  krzyz = true, rozstaw = 0f, skret = .5f, szerPiasta = .0065f, szerRant = .0085f, wklesl = .055f, grubosc = .04f, kolor = 0, poler = true, miska = .2f, dno = .03f, sruby = 30 },
         new Wzor { nazwa = "KIERUNEK",  ramiona = 10, podwojne = false, rozstaw = 0f,   skret = .95f, szerPiasta = .008f, szerRant = .021f, wklesl = .05f, grubosc = .042f, kolor = 2, poler = false, toczona = true },
-        new Wzor { nazwa = "MISKA 8",   ramiona = 8,  podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .012f, szerRant = .019f, wklesl = .1f, grubosc = .05f, kolor = 2, poler = true, miska = .175f, dno = .072f, sruby = 32 },
+        // (18:27 "Ta biała felga jakby odwrotnie": the deep bowl with short black spokes read as a rim's back - now a stepped
+        // lip: a shallow polished step, long silver diamond-cut spokes reaching it, the bolts on the step)
+        new Wzor { nazwa = "MISKA 8",   ramiona = 8,  podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .014f, szerRant = .024f, wklesl = .066f, grubosc = .05f, kolor = 1, poler = true, toczona = true, miska = .198f, dno = .036f, sruby = 32 },
         new Wzor { nazwa = "FORGED 7",  ramiona = 7,  podwojne = true,  rozstaw = .042f, skret = 0f,  szerPiasta = .011f, szerRant = .013f, wklesl = .062f, grubosc = .048f, kolor = 4, poler = false },
         new Wzor { nazwa = "GT 6",      ramiona = 6,  podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .021f, szerRant = .032f, wklesl = .058f, grubosc = .05f, kolor = 3, poler = false },
     };
