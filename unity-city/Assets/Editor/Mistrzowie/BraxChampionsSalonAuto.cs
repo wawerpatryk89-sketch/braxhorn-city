@@ -113,7 +113,8 @@ public static class BraxChampionsSalonAuto
     public static int Trojkaty, Kolizje, Samochody, Lampy;
 
     static Material posadzka, sufit, sciana, okladzina, fascia, czern, czerwien, biel, stal, szklo, marmurCzarny, marmur, skora, drewno, asfalt, farba,
-                    niebieski, granit, kraweznik, trawa, podnosnik, dach, flagaCzarna, flagaZlota, chodnik, posadzkaSerwis, dywan, sciolka, zebra, blatCzarny;
+                    niebieski, granit, kraweznik, trawa, podnosnik, dach, flagaCzarna, flagaZlota, chodnik, posadzkaSerwis, dywan, sciolka, zebra, blatCzarny,
+                    marmurJasny;
     static Transform korzen;
     static BraxKatalog.Ctx kat;
     public static int Roslin;
@@ -141,6 +142,7 @@ public static class BraxChampionsSalonAuto
         biel = BraxChampionsFoundation.LibraryMetal("salon_auto_biel", new Color(.94f, .94f, .92f));              // white powder-coated aluminium (the letters, the lamps' lenses)
         szklo = BraxChampionsHarbour.Surface("salon_auto_szklo", new Color(.58f, .66f, .70f, .16f), .03f, .1f, null, true);   // clear low-iron glass
         marmurCzarny = BraxChampionsFoundation.LibraryMarble("salon_auto_marmur_czarny", Color.white, 1.2f);
+        marmurJasny = BraxChampionsFoundation.LibraryMarbleWhite("salon_auto_marmur_jasny", Color.white, 1.2f);   // (18:17 the rims' plinth tops)
         // the configurator's counter: polished black stone in one slab (marble_01 has no joints; brought to near black)
         blatCzarny = BraxChampionsFoundation.Fotoskan("salon_auto_blat_czarny", "marble_01", 2.6f, new Color(.085f, .085f, .09f), new Vector3(178, 157, 122));
         marmur = BraxChampionsFoundation.SourceMaterial("salon_auto_marmur", "marble_01", 1.5f, Color.white);
@@ -802,14 +804,15 @@ public static class BraxChampionsSalonAuto
             b.BoxMinMax(marmurCzarny, xc - mw * .5f, xc + mw * .5f, my0, my1, mz - .01f, mz);
             BraxChampionsLetters3D.Text(b, biel, czern, "BRAXHORN", new Vector3(xc, my0 + mh * .5f, mz + .005f), 0f, .5f, .04f, .14f, mw - 1f);
         }
-        // the plinth: two steps of black marble, their polished tops, a red line at each edge, the zone's name on the front
+        // the plinth: two steps, their sides black marble, their tops light marble (owner 18:17 "podest zrobił marmur czarny i
+        // jasny - jasny na górę, czarny boki"), a red line at each edge, the zone's name on the front
         float px0 = xc - 3.5f, px1 = xc + 3.5f;
         float pz0 = zs + .12f, pzS = zs + .62f, pz1 = zs + 1.22f;                                      // the high step, the low one before it
         KB(b, marmurCzarny, px0, px1, y, y + PietroH - .02f, pz0, pzS);
-        b.BoxMinMax(blatCzarny, px0 - .01f, px1 + .01f, y + PietroH - .02f, y + PietroH, pz0 - .01f, pzS + .01f);
+        b.BoxMinMax(marmurJasny, px0 - .01f, px1 + .01f, y + PietroH - .02f, y + PietroH, pz0 - .01f, pzS + .01f);
         b.BoxMinMax(czerwien, px0, px1, y + PietroH - .06f, y + PietroH - .03f, pzS, pzS + .006f);
         KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pzS, pz1);
-        b.BoxMinMax(blatCzarny, px0 - .01f, px1 + .01f, y + CokolH - .02f, y + CokolH, pzS, pz1 + .01f);
+        b.BoxMinMax(marmurJasny, px0 - .01f, px1 + .01f, y + CokolH - .02f, y + CokolH, pzS, pz1 + .01f);
         b.BoxMinMax(czerwien, px0, px1, y + CokolH - .06f, y + CokolH - .03f, pz1, pz1 + .006f);
         BraxChampionsLetters3D.Text(b, biel, czern, "STREFA TUNINGU", new Vector3(xc, y + .1f, pz1 + .008f), 0f, .12f, .015f, .22f, 5f);
         W.Kolizja(new Vector3(xc, y + PietroH * .5f, (pz0 + pz1) * .5f) * K, new Vector3(px1 - px0, PietroH, pz1 - pz0) * K, Quaternion.identity);

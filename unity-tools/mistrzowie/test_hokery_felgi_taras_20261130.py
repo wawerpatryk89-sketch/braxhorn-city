@@ -70,6 +70,11 @@ class Felgi(unittest.TestCase):
         self.assertIn("int n = BraxChampionsFelgiKod.Wzory.Length, kol = (n + 1) / 2; float krok = (px1 - px0) / kol;", wall)
         self.assertIn("KB(b, marmurCzarny, px0, px1, y, y + PietroH - .02f, pz0, pzS);", wall)
         self.assertIn("bool gora = i >= kol;", wall)
+        # 18:17 "podest zrobił marmur czarny i jasny - jasny na górę, czarny boki"
+        self.assertIn("b.BoxMinMax(marmurJasny, px0 - .01f, px1 + .01f, y + PietroH - .02f, y + PietroH, pz0 - .01f, pzS + .01f);", wall)
+        self.assertIn("b.BoxMinMax(marmurJasny, px0 - .01f, px1 + .01f, y + CokolH - .02f, y + CokolH, pzS, pz1 + .01f);", wall)
+        self.assertNotIn("blatCzarny", wall)
+        self.assertIn('marmurJasny = BraxChampionsFoundation.LibraryMarbleWhite("salon_auto_marmur_jasny", Color.white, 1.2f);', SALON)
         self.assertIn("public const float MuralW = 7f, MuralH = 3.66f, CokolH = .36f, PietroH = .95f;", SALON)
         # 18:07 "te zdjęcie na całą szerokość i trochę daj śmiało niżej": as wide as the plinth (px1 - px0 = 7 m), from the
         # high step's top; cropped (not squashed) to stay under the ceiling (FFL1 - Slab1 - FFL0 = 4.82 m)
