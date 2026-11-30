@@ -40,8 +40,22 @@ Format BYD2 i `kit.py` — te same co w MIEŚCIE R1 (`unity-tools/claude/osiedle
   skakanki, kettlebell, rękawice, buty) leżą zaszyfrowane na gałęzi MIASTA R1; w buildzie obozu ich dziś nie ma —
   gra zapisze ostrzeżenie i postawi resztę.
 
+## Co obóz daje (1.12)
+
+- `Assets/Oboz/BraxStatystyki.cs` — cztery statystyki 0–100 (Siła, Kondycja, Technika, Odporność, start 10), energia
+  100 (trening 15, odnowa 6/min, także przy zamkniętej grze), przyrost maleje z poziomem, zapis PlayerPrefs
+  `braxhorn_statystyki_v1`. Drzewko 9 ciosów z `CIOSY.md` (unik 20 tech … finisher wszystkie ≥ 90), egzamin u Misia:
+  wszystkie ≥ 60.
+- `BraxMinigra.cs` — trzy minigry 20–40 s: RYTM (wskaźnik w zielonym polu), SIŁA (6 s stukania), REFLEKS (trener
+  woła LEWO/PRAWO/DÓŁ/CIOS). Wynik 0–1.
+- `BraxObozTrainingStation` — każde stanowisko (9 pierwotnych + 9 z placu) odpala minigrę wg nazwy i daje główną
+  statystykę + połowę do drugiej; bez energii odsyła do domku.
+- Sparing w ringu: wygrana +5 tech/+3 odp, przegrana +2/+4. Worek: cios +siła, kopnięcie +technika, 0,6 energii.
+- `BraxObozSen` — „ŚPIJ” w środku każdego z 4 domków = energia do pełna. `BraxStatystykiHud` — pigułka ZAWODNIK
+  w lewym górnym rogu: paski, energia, ciosy, następny cios, egzamin.
+- Walka jeszcze nie czyta odblokowanych ciosów (kontroler walki) — to następny krok. Energia obozu jest osobna od
+  energii Nutrition z miasta (`BraxFighterEnergy`); przy jednym APK trzeba je połączyć.
+
 ## Czego nie ma (następny krok)
 
-- Zadania mają tablice i znacznik `BraxObozTrainingStation` (dzisiejsze 10 s „SERIA UKOŃCZONA”). Minigier i statystyk
-  (Siła, Kondycja, Technika, Odporność, nauka ciosów — `CIOSY.md`) nie ma w żadnym rejonie.
 - Żadnego buildu ani testu w Unity. Kod C# nie był kompilowany (sprawdzony ręcznie i testami źródeł).

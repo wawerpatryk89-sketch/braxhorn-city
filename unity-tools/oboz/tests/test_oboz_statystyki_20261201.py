@@ -1,0 +1,150 @@
+"""OBÓZ — co obóz daje (1.12.2026, właściciel 30.11: „ten obóz nic nie daje”): testy statyczne bez Unity.
+
+Pilnują: każde stanowisko (9 pierwotnych + 9 z placu zadań) ma minigrę i właściwą statystykę, trening kosztuje energię,
+sen w czterech domkach ją odnawia, sparing i worek podnoszą statystyki, drzewko 9 ciosów, egzamin ≥ 60, walidacja sceny
+liczy plac zadań osobno, nowe skrypty mają stałe GUID i nie rzucają wyjątków.
+"""
+import hashlib
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+A = ROOT / "unity-city/Assets"
+OBOZ = A / "Oboz"
+EDITOR = A / "Editor/Oboz"
+NOWE_SKRYPTY = ("BraxStatystyki.cs", "BraxMinigra.cs", "BraxStatystykiHud.cs", "BraxObozSen.cs")
+
+
+def czytaj(p):
+    return Path(p).read_text("utf8")
+
+
+def plany():
+    """Kolejne reguły Zaplanuj(): (słowa, rodzaj, stat, drugi) — w kolejności z kodu."""
+    src = czytaj(OBOZ / "BraxObozTrainingStation.cs")
+    ciało = src[src.index("static Plan Zaplanuj"):src.index("static string Krotko")]
+    reguly = []
+    for m in re.finditer(r"if \((.*?)\)\s*\n?\s*return new Plan \{ rodzaj = (\w), stat = (\w+), drugi = (\w+)", ciało, re.S):
+        slowa = re.findall(r'n\.Contains\("([^"]+)"\)', m.group(1))
+        reguly.append((slowa, m.group(2), m.group(3), m.group(4)))
+    dom = re.search(r"\n\s*return new Plan \{ rodzaj = (\w), stat = (\w+), drugi = (\w+)[^\n]*\n\s*\}", ciało)
+    return reguly, (dom.group(1), dom.group(2), dom.group(3))
+
+
+def zaplanuj(nazwa):
+    reguly, dom = plany()
+    n = nazwa.upper()
+    for slowa, r, s, d in reguly:
+        if any(w in n for w in slowa):
+            return r, s, d
+    return dom
+
+
+class StatystykiObozu(unittest.TestCase):
+    def test_stanowiska_placu_zadan_maja_wlasciwa_minigre_i_statystyke(self):
+        akcje = json.loads(czytaj(ROOT / "unity-tools/oboz/nowe/gen/punkty_gra.json"))["akcje"]
+        napisy = [a["napis"] for a in akcje if a["czesc"] == "zadania"]
+        self.assertEqual(len(napisy), 9)
+        # F = refleks, R = rytm, S = siła (minigra); si/ko/te/od = siła, kondycja, technika, odporność
+        oczekiwane = {
+            "SKOKI NA SKRZYNIE": ("R", "ko"), "DRABINKA I PŁOTKI": ("R", "ko"), "SKAKANKA": ("R", "ko"),
+            "WAHADŁO UNIKÓW": ("F", "te"), "GRUSZKI": ("F", "te"), "TARCZE I ŁAPY Z TRENEREM": ("F", "te"),
+            "WSPINACZKA PO LINIE": ("S", "si"), "NOSZENIE BALI I WORKÓW": ("S", "si"), "PRZECIĄGANIE LINY": ("S", "si"),
+        }
+        self.assertEqual(sorted(napisy), sorted(oczekiwane))
+        for n in napisy:
+            r, s, _ = zaplanuj(n)
+            self.assertEqual((r, s), oczekiwane[n], n)
+
+    def test_pierwotne_stanowiska_tez_daja_statystyki(self):
+        src = czytaj(EDITOR / "BraxObozTrainingStations.cs")
+        etykiety = re.findall(r'Station\("([^"]+)"', src)
+        self.assertGreaterEqual(len(etykiety), 7)
+        oczekiwane = {"Drążki": "si", "Poręcze": "si", "Pchanie sań — dwa tory": "si",
+                      "Opony do przewracania — ORYGINALNY MODEL 3D": "si", "Liny treningowe": "ko",
+                      "Stopnie treningowe": "ko", "Rozgrzewka i mobilność": "ko"}
+        for e in etykiety:
+            self.assertEqual(zaplanuj(e)[1], oczekiwane[e], e)
+
+    def test_trening_kosztuje_energie_a_sen_ja_odnawia(self):
+        st = czytaj(OBOZ / "BraxObozTrainingStation.cs")
+        self.assertIn("BraxStatystyki.MaEnergie()", st)
+        self.assertIn("BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu)", st)
+        self.assertIn("BraxMinigra.Rozpocznij(", st)
+        sen = czytaj(OBOZ / "BraxObozSen.cs")
+        self.assertIn("IBraxInterakcja", sen)
+        self.assertIn("BraxStatystyki.Sen()", sen)
+        nowe = czytaj(EDITOR / "BraxObozNowe.cs")
+        env = czytaj(EDITOR / "BraxObozEnvironment.cs")
+        domki_env = set(re.findall(r'Cabin\("(Domek \d)", (-?\d+), (-?\d+),', env))
+        domki_sen = set(re.findall(r'\("(Domek \d)", (-?\d+), (-?\d+)\)', nowe))
+        self.assertEqual(len(domki_env), 4)
+        self.assertEqual(domki_sen, domki_env, "sen musi stać w środku tych samych czterech domków")
+        self.assertIn("AddComponent<BraxObozSen>()", nowe)
+        self.assertIn("AddComponent<BraxStatystykiHud>()", nowe)
+
+    def test_drzewko_ciosow_i_egzamin(self):
+        s = czytaj(OBOZ / "BraxStatystyki.cs")
+        self.assertIn("enum Stat { Sila, Kondycja, Technika, Odpornosc }", s)
+        ciosy = re.findall(r'new Cios \{ id = "(\w+)".*?prog = (\d+) \}', s)
+        self.assertEqual(len(ciosy), 9)
+        progi = [int(p) for _, p in ciosy]
+        self.assertEqual(progi, sorted(progi), "drzewko rośnie od łatwych do trudnych")
+        self.assertIn("ProgEgzaminu = 60f", s)
+        self.assertIn("EnergiaMax = 100f", s)
+        # przyrost maleje z poziomem i nie przekracza 100
+        self.assertIn("1f - v / 115f", s)
+        self.assertIn("Mathf.Min(100f", s)
+
+    def test_sparing_i_worek_podnosza_statystyki(self):
+        arena = czytaj(OBOZ / "BraxObozArena.cs")
+        fin = arena[arena.index("void Finish(int result)"):arena.index("public void Cancel()")]
+        self.assertIn("BraxStatystyki.Sparing(result > 0)", fin)
+        self.assertIn("if (result != 0)", fin, "remis nie daje punktów")
+        worek = czytaj(A / "Claude/Runtime/BraxWorek.cs")
+        self.assertIn("if (TryStrike(kto, kierunek, kop)) TrafionyPrzezGracza?.Invoke(this, kop);", worek)
+        self.assertNotIn("TrafionyPrzezGracza", worek[worek.index("public bool StrikeFromNpc"):worek.index("bool TryStrike")],
+                         "ciosy NPC w worek nie liczą się graczowi")
+        hud = czytaj(OBOZ / "BraxStatystykiHud.cs")
+        self.assertIn("BraxWorek.TrafionyPrzezGracza += Worek", hud)
+        self.assertIn("BraxWorek.TrafionyPrzezGracza -= Worek", hud)
+        s = czytaj(OBOZ / "BraxStatystyki.cs")
+        w = s[s.index("public static void Worek(bool kop)"):s.index("static int trafieniaWorka")]
+        self.assertIn("D.energia < koszt", w, "bez energii worek nie podnosi statystyk")
+        self.assertIn("% 10 == 0", w, "zapis co 10 trafień, nie przy każdym ciosie")
+
+    def test_walidacja_liczy_plac_zadan_osobno(self):
+        v = czytaj(EDITOR / "BraxObozValidation.cs")
+        self.assertIn("stations.Count(s=>!s.placZadan)!=9", v)
+        self.assertIn("stations.Any(s=>!s.player)", v)
+        self.assertIn("s.placZadan = true", czytaj(EDITOR / "BraxObozNowe.cs"))
+
+    def test_nowe_skrypty_stale_guid_bez_wyjatkow(self):
+        wszystkie = {}
+        for meta in A.rglob("*.meta"):
+            m = re.search(r"^guid: ([0-9a-f]{32})", meta.read_text("utf8", errors="ignore"), re.M)
+            if m:
+                wszystkie.setdefault(m.group(1), []).append(meta)
+        for n in NOWE_SKRYPTY:
+            g = hashlib.sha256(("braxhorn-oboz-nowe:" + n).encode()).hexdigest()[:32]
+            meta = czytaj(OBOZ / (n + ".meta"))
+            self.assertIn("guid: " + g, meta, n)
+            self.assertIn("MonoImporter:", meta)
+            self.assertEqual(len(wszystkie[g]), 1, n + ": GUID powtórzony")
+            src = czytaj(OBOZ / n)
+            self.assertNotRegex(src, r"\bthrow\b", n + ": bez wyjątków w grze")
+            self.assertNotIn("GUI.skin.button", src, n + ": przyciski w stylu gry (BraxGui)")
+
+    def test_zapis_gracza_odporny(self):
+        s = czytaj(OBOZ / "BraxStatystyki.cs")
+        self.assertIn('Klucz = "braxhorn_statystyki_v1"', s)
+        self.assertIn("z.wersja == 1 && z.stat != null && z.stat.Length == 4", s, "zepsuty zapis = start od nowa")
+        self.assertIn("public static void ZapiszTeraz()", s)
+        hud = czytaj(OBOZ / "BraxStatystykiHud.cs")
+        self.assertIn("OnApplicationPause", hud)
+
+
+if __name__ == "__main__":
+    unittest.main()

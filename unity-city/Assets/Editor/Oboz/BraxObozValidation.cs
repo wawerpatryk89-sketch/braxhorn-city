@@ -60,8 +60,11 @@ public static class BraxObozValidation
             if(wcDoors.Length!=2||wcDoors.Any(d=>d.leaves==null||d.leaves.Length!=1||!d.leaves[0]))
                 errors.Add("Dwie kabiny WC muszą mieć oddzielne ruchome drzwi");
             var stations=scene.GetComponentsInChildren<BraxObozTrainingStation>(true);
-            if(stations.Length!=9||stations.Any(s=>!s.player))
+            // 30.11: plac zadań (BraxObozNowe) dokłada swoje stanowiska — liczą się osobno, ale też muszą mieć gracza.
+            if(stations.Count(s=>!s.placZadan)!=9||stations.Any(s=>!s.player))
                 errors.Add("Wymagane sześć stanowisk plenerowych i trzy aktywne stanowiska pod dachem");
+            int placZadan=stations.Count(s=>s.placZadan);
+            if(placZadan!=0&&placZadan!=9)errors.Add("Plac zadań: "+placZadan+" stanowisk zamiast 9");
             var buses=scene.GetComponentsInChildren<Transform>(true).Where(t=>t.name==BraxObozParkedBus.Name).ToArray();
             if(buses.Length!=1||!buses[0].GetComponent<BoxCollider>()||buses[0].GetComponentsInChildren<BraxAutobus>(true).Length!=0)
                 errors.Add("Wymagany jeden zaparkowany autobus z kolizją, bez sterownika jazdy");

@@ -1,0 +1,146 @@
+using System;
+using UnityEngine;
+
+/// <summary>
+/// BRAXHORN — minigry treningu w obozie (właściciel 30.11, 23:29: „zrób jakieś zadania, żeby tam było co robić”).
+/// Trzy rodzaje, każdy 20–40 s, sterowanie dużymi przyciskami (palec na telefonie, mysz na komputerze):
+///  • RYTM — wskaźnik chodzi po pasku, „TERAZ” w zielonym polu (worek, skakanka, liny, skoki, drabinka, drążki);
+///  • SIŁA — jak najwięcej uderzeń w przycisk w 6 s (opony, sanie, bale, lina, przeciąganie);
+///  • REFLEKS — trener pokazuje LEWO / PRAWO / DÓŁ / CIOS, trzeba trafić, zanim czas minie (tarcze, gruszki, wahadło).
+/// Wynik 0–1 trafia do zwrotki, stanowisko zamienia go na statystyki (BraxStatystyki).
+/// </summary>
+public sealed class BraxMinigra : MonoBehaviour
+{
+    public enum Rodzaj { Rytm, Sila, Refleks }
+
+    static BraxMinigra instancja;
+    public static bool Trwa => instancja && instancja.aktywna;
+
+    Rodzaj rodzaj; string tytul; Action<float> koniec; bool aktywna;
+    int proby, trafione, cel; float poczatek, okno, faza, strefa = .22f, nastepny;
+    int polecenie = -1; string komunikat = ""; float komunikatDo;
+    static readonly string[] Polecenia = { "< LEWO", "PRAWO >", "DÓŁ", "CIOS" };
+    static readonly System.Random los = new System.Random();
+
+    public static void Rozpocznij(Rodzaj rodzaj, string tytul, Action<float> koniec)
+    {
+        if (!instancja)
+        {
+            instancja = FindAnyObjectByType<BraxMinigra>();
+            if (!instancja) instancja = new GameObject("BRAXHORN · minigra treningu").AddComponent<BraxMinigra>();
+        }
+        instancja.Start2(rodzaj, tytul, koniec);
+    }
+
+    public static void Przerwij()
+    {
+        if (instancja && instancja.aktywna) { instancja.aktywna = false; instancja.koniec = null; BraxSport.Pokaz("TRENING PRZERWANY", 2f); }
+    }
+
+    void Start2(Rodzaj r, string t, Action<float> k)
+    {
+        rodzaj = r; tytul = t; koniec = k; aktywna = true;
+        proby = trafione = 0; faza = 0; strefa = .22f; poczatek = Time.unscaledTime; polecenie = -1; komunikat = "";
+        cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
+        okno = 1.3f; nastepny = Time.unscaledTime + .8f;
+    }
+
+    void Zakoncz()
+    {
+        aktywna = false;
+        float wynik = rodzaj == Rodzaj.Sila ? Mathf.Clamp01(trafione / (float)cel) : Mathf.Clamp01(trafione / (float)Mathf.Max(1, cel));
+        var k = koniec; koniec = null;
+        k?.Invoke(wynik);
+    }
+
+    void Update()
+    {
+        if (!aktywna) return;
+        float t = Time.unscaledTime;
+        if (rodzaj == Rodzaj.Rytm)
+        {
+            faza += Time.unscaledDeltaTime * (1.1f + trafione * .08f);              // coraz szybciej
+            if (proby >= cel) Zakoncz();
+        }
+        else if (rodzaj == Rodzaj.Sila)
+        {
+            if (t - poczatek >= 6f) Zakoncz();
+        }
+        else
+        {
+            if (polecenie < 0 && t >= nastepny) { polecenie = los.Next(4); nastepny = t + okno; }
+            else if (polecenie >= 0 && t >= nastepny) { Ocen(-1); }
+            if (proby >= cel) Zakoncz();
+        }
+    }
+
+    void Ocen(int wybor)
+    {
+        proby++;
+        bool ok = wybor == polecenie;
+        if (ok) { trafione++; okno = Mathf.Max(.6f, okno - .06f); }
+        Pokaz(ok ? "DOBRZE!" : wybor < 0 ? "ZA WOLNO" : "ŹLE");
+        polecenie = -1; nastepny = Time.unscaledTime + .45f;
+    }
+
+    void Pokaz(string s) { komunikat = s; komunikatDo = Time.unscaledTime + .6f; }
+
+    float Wskaznik => Mathf.PingPong(faza, 1f);
+
+    // Przycisk w stylu HUD-u gry (BraxGui): pigułka + napis, dotyk przez niewidzialny GUI.Button.
+    static bool Przycisk(Rect r, string napis, Color kolor, float s)
+    {
+        BraxGui.Pigulka(r, kolor);
+        BraxGui.Napis(r, napis, BraxGui.Styl(Mathf.RoundToInt(s * .042f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        return GUI.Button(r, GUIContent.none, GUIStyle.none);
+    }
+
+    void OnGUI()
+    {
+        if (!aktywna) return;
+        float s = Mathf.Min(Screen.width, Screen.height);
+        var duzy = BraxGui.Styl(Mathf.RoundToInt(s * .05f), true, TextAnchor.MiddleCenter);
+        var maly = BraxGui.Styl(Mathf.RoundToInt(s * .032f), false, TextAnchor.MiddleCenter);
+        var panel = new Rect(Screen.width * .5f - s * .46f, Screen.height * .5f - s * .34f, s * .92f, s * .6f);
+        BraxGui.Zaokraglony(panel, s * .035f, BraxGui.Panel);
+        BraxGui.Napis(new Rect(panel.x + s * .22f, panel.y + s * .015f, panel.width - s * .44f, s * .07f), tytul, duzy, BraxGui.Biel);
+        string stan = rodzaj == Rodzaj.Sila ? "UDERZENIA " + trafione + " · " + Mathf.Max(0f, 6f - (Time.unscaledTime - poczatek)).ToString("0.0") + " s"
+                    : "TRAFIONE " + trafione + " / " + proby + " z " + cel;
+        BraxGui.Napis(new Rect(panel.x, panel.y + s * .085f, panel.width, s * .05f), stan, maly, BraxGui.Szary);
+        if (Time.unscaledTime < komunikatDo)
+            BraxGui.Napis(new Rect(panel.x, panel.y + s * .14f, panel.width, s * .07f), komunikat, duzy,
+                komunikat == "DOBRZE!" ? BraxGui.Akcent : BraxGui.Trafienie);
+
+        float by = panel.y + panel.height - s * .2f;
+        if (rodzaj == Rodzaj.Rytm)
+        {
+            var pas = new Rect(panel.x + s * .06f, panel.y + s * .23f, panel.width - s * .12f, s * .07f);
+            BraxGui.Prostokat(pas, BraxGui.Ciemny);
+            float zs = .5f - strefa * .5f;
+            BraxGui.Prostokat(new Rect(pas.x + pas.width * zs, pas.y, pas.width * strefa, pas.height), new Color(.2f, .75f, .3f, .95f));
+            BraxGui.Prostokat(new Rect(pas.x + pas.width * Wskaznik - s * .008f, pas.y - s * .01f, s * .016f, pas.height + s * .02f), new Color(.95f, .85f, .3f, 1f));
+            if (Przycisk(new Rect(panel.x + panel.width * .25f, by, panel.width * .5f, s * .15f), "TERAZ!", BraxGui.AkcentCiemny, s))
+            {
+                proby++;
+                bool ok = Mathf.Abs(Wskaznik - .5f) <= strefa * .5f;
+                if (ok) { trafione++; strefa = Mathf.Max(.1f, strefa - .012f); }
+                Pokaz(ok ? "DOBRZE!" : "PUDŁO");
+            }
+        }
+        else if (rodzaj == Rodzaj.Sila)
+        {
+            var pas = new Rect(panel.x + s * .06f, panel.y + s * .23f, panel.width - s * .12f, s * .05f);
+            BraxGui.Pigulka(pas, BraxGui.Ciemny);
+            if (trafione > 0) BraxGui.Pigulka(new Rect(pas.x, pas.y, Mathf.Max(pas.height, pas.width * Mathf.Clamp01(trafione / (float)cel)), pas.height), new Color(.85f, .25f, .2f, .95f));
+            if (Przycisk(new Rect(panel.x + panel.width * .2f, by, panel.width * .6f, s * .15f), "SZYBKO!", new Color(.55f, .14f, .1f, .92f), s)) trafione++;
+        }
+        else
+        {
+            if (polecenie >= 0) BraxGui.Napis(new Rect(panel.x, panel.y + s * .21f, panel.width, s * .08f), "TRENER: " + Polecenia[polecenie], duzy, BraxGui.Biel);
+            float w = (panel.width - s * .1f) / 4f;
+            for (int i = 0; i < 4; i++)
+                if (Przycisk(new Rect(panel.x + s * .05f + i * w, by, w - s * .02f, s * .15f), Polecenia[i], BraxGui.SzkloMocne, s) && polecenie >= 0) Ocen(i);
+        }
+        if (Przycisk(new Rect(panel.x + panel.width - s * .22f, panel.y + s * .02f, s * .19f, s * .06f), "PRZERWIJ", BraxGui.Ciemny, s)) Przerwij();
+    }
+}

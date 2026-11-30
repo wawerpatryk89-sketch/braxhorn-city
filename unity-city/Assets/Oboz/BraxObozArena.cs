@@ -123,7 +123,8 @@ public sealed class BraxObozArena : MonoBehaviour, IBraxInterakcja
     {
         Status = result == 0 ? "REMIS" : result > 0 ? "WYGRANY SPARING" : "PRZEGRANY SPARING";
         if (progress && result != 0) progress.FinishSparring(result > 0);
-        StopFight(); BraxSport.Pokaz(Status, 3); BraxSport.UpewnijHud();
+        if (result != 0) Status += " · " + BraxStatystyki.Sparing(result > 0);     // sparing uczy: technika i odporność
+        StopFight(); BraxSport.Pokaz(Status, 4); BraxSport.UpewnijHud();
     }
     public void Cancel() { if (!Active) return; Status = "SPARING PRZERWANY"; StopFight(); }
     void StopFight()

@@ -57,6 +57,25 @@ public static class BraxObozNowe
         }
         try { Modele(root, czesci); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: modele biblioteki — " + e); }
         try { Napisy(root, czesci); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: napisy stanowisk — " + e); }
+        try { Gracz(root); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: panel zawodnika / sen w domkach — " + e); }
+    }
+
+    // Domki obozu (te same co BraxObozEnvironment.Cabin): nazwa, x, z w metrach.
+    static readonly (string nazwa, float x, float z)[] Domki = { ("Domek 1", -60, -18), ("Domek 2", -60, -36), ("Domek 3", -42, -18), ("Domek 4", -42, -36) };
+
+    /// <summary>Panel zawodnika (statystyki, energia, ciosy) i „ŚPIJ” w środku każdego domku.</summary>
+    static void Gracz(Transform root)
+    {
+        var t = new GameObject("OBÓZ NOWE · zawodnik").transform;
+        t.SetParent(root, false);
+        t.gameObject.AddComponent<BraxStatystykiHud>();
+        foreach (var d in Domki)
+        {
+            var go = new GameObject("Sen · " + d.nazwa);
+            go.transform.SetParent(t, false);
+            go.transform.position = new Vector3(d.x, 0f, d.z) * K;
+            go.AddComponent<BraxObozSen>().promien = 2.7f * K;     // wnętrze 5,8 × 7,8 m: tylko w środku, nie pod ścianą z zewnątrz
+        }
     }
 
     static string Tekst(BinaryReader r) { int n = r.ReadInt32(); return Encoding.UTF8.GetString(r.ReadBytes(n)); }
@@ -262,7 +281,7 @@ public static class BraxObozNowe
             st.transform.SetParent(parent, false);
             st.transform.position = p + new Vector3(5.6f * K, -1.75f * K, 0);
             var s = st.AddComponent<BraxObozTrainingStation>();
-            s.label = a.napis; s.footprint = new Vector2(10f, 8f) * K;
+            s.label = a.napis; s.footprint = new Vector2(10f, 8f) * K; s.placZadan = true;
         }
     }
 }

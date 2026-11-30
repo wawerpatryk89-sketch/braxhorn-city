@@ -65,8 +65,11 @@ public sealed class BraxWorek : MonoBehaviour
     // Środek worka na wysokości y (w świecie) przy obecnym wychyleniu.
     Vector3 Os(float h) => transform.position + transform.rotation * Quaternion.Inverse(spoczynek) * (Vector3.down * h);
 
+    /// <summary>Gracz trafił worek (ciosem albo kopnięciem). Obóz liczy z tego statystyki; inne rejony mogą nie słuchać.</summary>
+    public static event System.Action<BraxWorek, bool> TrafionyPrzezGracza;
+
     void Cios(Vector3 kto, Vector3 kierunek, bool kop)
-    { TryStrike(kto, kierunek, kop); }
+    { if (TryStrike(kto, kierunek, kop)) TrafionyPrzezGracza?.Invoke(this, kop); }
 
     public bool StrikeFromNpc(Vector3 from, Vector3 direction) => TryStrike(from, direction, false);
 
