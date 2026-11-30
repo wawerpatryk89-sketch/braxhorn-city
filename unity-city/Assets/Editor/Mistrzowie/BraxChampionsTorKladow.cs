@@ -430,7 +430,7 @@ public static class BraxChampionsTorKladow
     }
 
     // ---------------------------------------------------------------- materials
-    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, rampaBlacha;
+    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, rampaBlacha, dachTrybuny;
     internal static Material nawierzchnia, pobocze, trawa, szuter, woda, beton, drewno, stal, czern, zloto, biel, pomarancz, czerwien, szyba, led, siedzisko, bloto, kora, sciolka;
     static void Materialy()
     {
@@ -440,6 +440,7 @@ public static class BraxChampionsTorKladow
         asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
         if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "clean_asphalt", 3.0f, Color.white);
         kraweznik = BraxChampionsFoundation.SourceMaterial("tor_kladow_kraweznik", "granite_tile_03", 1.0f, Color.white);
+        dachTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_dach", "corrugated_iron_02", 2.7f, new Color(.72f, .725f, .78f));   // the grandstand's roof: ribbed steel
         trawaWyspy = BraxChampionsFoundation.SourceMaterial("tor_kladow_wyspa_trawa", "sparse_grass", 2.0f, Color.white);
         niebieski = BraxChampionsHarbour.Surface("tor_kladow_niebieski", new Color(.05f, .28f, .66f), .6f, 0f);   // the disabled bays' paint
         terrazzo = BraxChampionsFoundation.SourceMaterial("tor_kladow_biuro_terrazzo", "terrazzo_tiles", 1.2f, Color.white);
@@ -455,13 +456,13 @@ public static class BraxChampionsTorKladow
         // (owner 30.11 01:15 "wszystko ma być wykończone prawdziwą teksturą": the steel and the black steel no plain colours - the
         // region's brushed metal scan, galvanised grey and black powder coat)
         stal = BraxChampionsFoundation.LibraryMetal("tor_kladow_stal", new Color(.62f, .64f, .67f));
-        czern = BraxChampionsFoundation.LibraryMetal("tor_kladow_czern", new Color(.07f, .07f, .075f));
+        czern = BraxChampionsFoundation.LibraryMetal("tor_kladow_czern", new Color(.13f, .13f, .14f));   // graphite (audit 30.11: at .07 its brushed metal was a black void)
         zloto = BraxChampionsFoundation.LibraryMetal("tor_kladow_zloto", new Color(.93f, .74f, .34f));               // brushed brass (the marks, the gold letters)
         biel = BraxChampionsHarbour.Surface("tor_kladow_biel", new Color(.92f, .92f, .90f), .6f, 0f);
         pomarancz = BraxChampionsFoundation.SourceMaterial("tor_kladow_pomarancz", "leather_white", .5f, new Color(1f, .42f, .04f));   // orange lacquer (owner 30.11 06:39: every surface a material)
         czerwien = BraxChampionsFoundation.SourceMaterial("tor_kladow_czerwien", "leather_white", .5f, new Color(.78f, .08f, .06f));
         szyba = BraxChampionsHarbour.Surface("tor_kladow_szyba", new Color(.10f, .13f, .16f, .55f), .05f, .1f, null, true);
-        led = BraxChampionsHarbour.Surface("tor_kladow_led", new Color(1f, .96f, .88f), .4f, 0f, new Color(2.2f, 2.05f, 1.8f));
+        led = BraxChampionsFoundation.LibraryMetal("tor_kladow_led", new Color(.95f, .94f, .9f));   // the lamps' lenses: white, not glowing (the owner's rule; audit 30.11)
         siedzisko = BraxChampionsFoundation.SourceMaterial("tor_kladow_siedzisko", "leather_white", .4f, new Color(.12f, .14f, .17f));   // the grandstand's seats: graphite, a fine grain
         bloto = BraxChampionsFoundation.SourceMaterial("tor_kladow_bloto", "aerial_mud_1", 8f, new Color(1.06f, .86f, .68f));   // dark wet mud, its ruts (8 m), warmed to the track's brown
         kora = BraxChampionsFoundation.SourceMaterial("tor_kladow_kora", "pine_bark", 2f, Color.white);   // the logs' pine bark (2 m)
@@ -1095,7 +1096,13 @@ public static class BraxChampionsTorKladow
         {
             float z0 = gz + r * .85f, ty = y + .45f * (r + 1);
             b.BoxMinMax(beton, gx0, gx1, y, ty, z0, z0 + .85f);
-            for (float sx = gx0 + .3f; sx < gx1 - .3f; sx += .55f) b.BoxMinMax(siedzisko, sx, sx + .45f, ty, ty + .08f, z0 + .1f, z0 + .5f);
+            // the seats (audit 30.11: flat black slabs): a seat pan and a raked back each, 45 cm wide, 10 cm between them
+            for (float sx = gx0 + .3f; sx < gx1 - .3f; sx += .55f)
+            {
+                b.BoxMinMax(siedzisko, sx, sx + .45f, ty + .32f, ty + .37f, z0 + .12f, z0 + .52f);
+                b.Box(siedzisko, new Vector3(sx + .225f, ty + .58f, z0 + .57f), new Vector3(.45f, .44f, .04f), Quaternion.Euler(-12f, 0f, 0f));
+                b.BoxMinMax(stal, sx + .19f, sx + .26f, ty, ty + .32f, z0 + .3f, z0 + .36f);
+            }
             W.Kolizja(new Vector3((gx0 + gx1) * .5f, (y + ty) * .5f, z0 + .425f) * K, new Vector3(gx1 - gx0, ty - y, .85f) * K, Quaternion.identity);
         }
         b.BoxMinMax(stal, gx0, gx1, y + 2.7f, y + 3.6f, gz + 5.1f, gz + 5.2f);   // the back rail panel
@@ -1104,7 +1111,7 @@ public static class BraxChampionsTorKladow
         // on six steel columns behind the back rail, raking struts to its front; two flags at its east end
         {
             float ry = y + 6.2f, rz0 = gz - 1.6f, rz1 = gz + 6.1f, cz = gz + 5.6f;
-            b.BoxMinMax(czern, gx0 - .6f, gx1 + .6f, ry, ry + .3f, rz0, rz1);
+            b.BoxMinMax(dachTrybuny, gx0 - .6f, gx1 + .6f, ry, ry + .3f, rz0, rz1);
             b.BoxMinMax(drewno, gx0 - .5f, gx1 + .5f, ry - .04f, ry, rz0 + .1f, rz1 - .1f);
             for (int k = 0; k < 6; k++)
             {

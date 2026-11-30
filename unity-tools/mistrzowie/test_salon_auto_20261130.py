@@ -102,9 +102,19 @@ class Budynek(unittest.TestCase):
         self.assertIn('LibraryMetal("salon_auto_czern"', SRC); self.assertIn('LibraryMetal("salon_auto_biel"', SRC)
         self.assertIn('SourceMaterial("salon_auto_czerwien", "leather_white", .5f,', SRC)
         self.assertNotIn("white_stucco_02", SRC); self.assertNotIn("tynk", SRC)   # no bare plaster left
-        # the only plain colours: the glass and the paint on the asphalt
+        # the only plain colours: the glass (the panes, the bar's bottles) and the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
-        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
+        self.assertEqual(sorted(plain), ["salon_auto_butelka_biala", "salon_auto_butelka_bursztyn", "salon_auto_butelka_zielona",
+                                         "salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
+        # the audit of 30.11 07:43: the big planes carry panels (not black metal), the clad sides a plinth, a ribbed upper
+        # storey and fins, the rugs a visible weave, the forecourt a cool grey
+        self.assertIn('LibraryMetal("salon_auto_czern", new Color(.11f, .11f, .12f));', SRC)
+        self.assertNotRegex(SRC, r"Box\(czern, polnoc \? a : a, bandEnd")
+        for s2 in ("Zewn(zebra, a, e, FFL1 + .25f, FasciaTop, .02f, .05f);", "if (!wOtworze) Zewn(fascia, uf - .1f, uf + .1f, FFL0 + .5f, FasciaTop, .02f, .22f);",
+                   'SourceMaterial("salon_auto_dywan", "fabric_pattern_05", 1.1f,', 'Fotoskan("salon_auto_granit", "granite_tile_04", 2f,',
+                   "static void Kolo(", "static Material ObrazKonfiguratora(", "ObrazKonfiguratora(i));",
+                   "KB(b, podnosnik, 1095.05f, 1096.05f, FFL0, FFL0 + 2.14f, BZ0 + .14f, BZ0 + .19f);", "Material[] szkla = {"):
+            self.assertIn(s2, SRC)
         self.assertNotIn("_EmissionColor", SRC)                               # nothing glows (the owner's rule)
 
     def test_real_models_and_the_boards_zones(self):
@@ -163,7 +173,7 @@ class Auta(unittest.TestCase):
         r, tx, tz = const("TurnR"), 1040 + 20.5 * 2.48, const("TurnZ")
         self.assertGreater(r, ((4.95 / 2) ** 2 + (2.27 / 2) ** 2) ** .5)
         # the atrium clear of columns (two steel girders carry its roof); the gallery's edge 6 m and more behind the disc
-        self.assertIn("if (atrium) b.BoxMinMax(czern, cx - .2f, cx + .2f, yA - .7f, yA, AZ0, BZ1 - .25f);", SRC)
+        self.assertIn("if (atrium) b.BoxMinMax(fascia, cx - .2f, cx + .2f, yA - .7f, yA, AZ0, BZ1 - .25f);", SRC)
         self.assertGreater(tz - const("AZ0"), r + .9 + 5)
 
 

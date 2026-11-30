@@ -788,8 +788,9 @@ class KlubKladow(unittest.TestCase):
         self.assertGreater(const("SchodyX1", KLUB) - (stopni - 1) * bg, const("BX0", KLUB) + 3)
         self.assertGreaterEqual(const("WH", KLUB) - .25 - const("TH", KLUB), 2.5)
         self.assertIn("W.Kolizja(srodekRampy * K, new Vector3(z1 - z0, .1f, dlug) * K, obr);", KLUB)
-        self.assertIn('SourceMaterial("tor_kladow_klub_boucle", "curly_teddy_natural", .336f, Color.white);', KLUB)
-        self.assertIn("b.Box(teak, P(0f, .2f, 0f), new Vector3(len, .16f, .85f), q);", KLUB)
+        # (audit 30.11: the terrace's box sofas gone - leather sofas and armchairs, real models)
+        self.assertNotIn("static void Sofa(", KLUB); self.assertNotIn("boucle", KLUB)
+        self.assertIn('Model(R.Sofa, "taras VIP: sofa"', KLUB); self.assertIn('Model(R.FotelKoniak, "taras VIP: fotel"', KLUB)
         self.assertIn("BraxChampionsLasKladow.Dodatkowe.Add(", KLUB)
         self.assertIn("var lista = new List<Drzewo>(Drzewa()); lista.AddRange(Dodatkowe);", LAS)
         self.assertIn("BraxChampionsLasKladow.Dodatkowe.Clear();", KLUB)
@@ -846,6 +847,19 @@ class KlubKladow(unittest.TestCase):
         self.assertIn("python3 unity-tools/mistrzowie/prepare_hotel_sobczak_models.py\n", wf)
         self.assertEqual(wf.count("python3 unity-tools/mistrzowie/prepare_premium_models.py"), 1)
         self.assertLess(wf.index("prepare_hotel_sobczak_models.py"), wf.index("prepare_premium_models.py"))
+        # the audit of 30.11 07:43 ("zobacz, gdzie brakuje tekstur i co jest źle"): the helmets after the riders' own, jackets with
+        # sleeves and collars, things on the shelving, the grandstand's seats with backs, slat bays on the blank walls, the
+        # black metal and the rubber lighter (their texture shows), the lamps' lenses not emissive
+        zaw = (ED / "BraxChampionsKladZawodnik.cs").read_text(encoding="utf-8")
+        skorupa = "new Vector2(.118f, 0f), new Vector2(.142f, .04f), new Vector2(.156f, .11f)"
+        self.assertIn(skorupa, zaw); self.assertIn(skorupa, KLUB)
+        for fn in ("static void Kurtka(", "static void Regal(", "static void Lamele("):
+            self.assertIn(fn, KLUB)
+        self.assertGreaterEqual(KLUB.count("Lamele(b, "), 4)
+        self.assertIn("b.Box(siedzisko, new Vector3(sx + .225f, ty + .58f, z0 + .57f), new Vector3(.45f, .44f, .04f), Quaternion.Euler(-12f, 0f, 0f));", TOR)
+        self.assertIn('LibraryMetal("tor_kladow_czern", new Color(.13f, .13f, .14f));', TOR)
+        self.assertIn('LibraryMetal("tor_kladow_led"', TOR); self.assertNotRegex(TOR, r'Surface\("tor_kladow_led"')
+        self.assertIn('SourceMaterial("tor_kladow_trybuna_dach", "corrugated_iron_02", 2.7f,', TOR)
         # nothing glows: no emissive strip, the lamps are warm point lights with real fittings
         self.assertNotRegex(KLUB, r"\bT\.led\b|Emission")
         self.assertGreaterEqual(KLUB.count("W.Lampa("), 8)

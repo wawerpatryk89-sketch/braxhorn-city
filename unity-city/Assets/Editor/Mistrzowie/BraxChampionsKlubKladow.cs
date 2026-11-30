@@ -47,7 +47,7 @@ public static class BraxChampionsKlubKladow
     // the planted beds along the paving's car park edge (1.9 m wide, a 2.8 m walk left before the front)
     public const float RabataX0 = -60.3f, RabataX1 = -58.4f;
 
-    static Material granit, deski, teak, marmur, boucle, plotno, guma, szklo, szkloKlubu, elewacja, panel, terrazzo, roleta, dywan, zwir, skora, bialy, chodnik;
+    static Material granit, deski, teak, marmur, plotno, guma, szklo, szkloKlubu, elewacja, panel, terrazzo, roleta, dywan, zwir, skora, bialy, chodnik;
     static readonly Material[] lakier = new Material[6], kurtka = new Material[6];
     static void Materialy()
     {
@@ -55,9 +55,8 @@ public static class BraxChampionsKlubKladow
         deski = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_deski", "hinoki_planks", 1.89f, Color.white);
         teak = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_teak", "teak_veneer", 1f, Color.white);
         marmur = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_marmur", "marble_01", 1.5f, Color.white);
-        boucle = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_boucle", "curly_teddy_natural", .336f, Color.white);
         plotno = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_plotno", "terlenka", .266f, new Color(1.08f, 1.06f, 1.02f));
-        guma = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_guma", "rubber_tiles", 1f, new Color(.55f, .55f, .57f));   // the garage's rubber floor
+        guma = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_guma", "rubber_tiles", 1f, new Color(1.32f, 1.32f, 1.34f));   // the garage's rubber floor (audit 30.11: at .55 the tiles were a black plane)
         szklo = BraxChampionsHarbour.Surface("tor_kladow_klub_szklo", new Color(.72f, .80f, .84f, .22f), .04f, 0f, null, true);
         szkloKlubu = BraxChampionsHarbour.Surface("tor_kladow_klub_szklo_okna", new Color(.45f, .52f, .56f, .24f), .03f, .2f, null, true);   // clear glazing: the inside shows
         // the cladding: charcoal ribbed steel sheet (the scan is a grey-green zinc, 89/88/81: brought to a neutral charcoal),
@@ -101,6 +100,13 @@ public static class BraxChampionsKlubKladow
         Wypozyczalnia(b, y);
         Garaz(b, y);
         Zielen(b, y + .03f);
+        // the back (west) and the north walls (audit 30.11: blank dark planes): a granite plinth, bays of teak slats
+        b.BoxMinMax(granit, BX0 - .04f, BX0, y, y + .35f, HZ0, WZ1); b.BoxMinMax(granit, RX0 - .04f, RX0, y, y + .35f, WZ1, RZ1);
+        b.BoxMinMax(granit, GX0 - .04f, GX0, y, y + .35f, GZ0, GZ1); b.BoxMinMax(granit, GX0, BX1, y, y + .35f, GZ1, GZ1 + .04f);
+        foreach (var (z0, z1) in new[] { (941f, 945f), (950.5f, 954.5f), (957f, 960.5f) }) Lamele(b, true, BX0, -1f, z0, z1, y + .35f, y + TH - .5f);
+        foreach (var (z0, z1) in new[] { (967.5f, 971.5f), (974.5f, 978f) }) Lamele(b, true, RX0, -1f, z0, z1, y + .35f, y + RH - .45f);
+        foreach (var (z0, z1) in new[] { (985f, 989f), (993f, 997f) }) Lamele(b, true, GX0, -1f, z0, z1, y + .35f, y + GH - .45f);
+        Lamele(b, false, GZ1, 1f, GX0 + 2.5f, GX0 + 6.5f, y + .35f, y + GH - .45f);
         Brama(b);
         // the quads: 1-4 in the garage, 5 and 6 in the rental's open front, all facing the paddock (east)
         Klady = 0;
@@ -226,14 +232,76 @@ public static class BraxChampionsKlubKladow
     }
 
     static readonly Color[] kolory = { new Color(.75f, .06f, .05f), new Color(.08f, .2f, .65f), new Color(.92f, .92f, .9f), new Color(.6f, .85f, .08f), new Color(1f, .42f, .02f), new Color(.38f, .16f, .66f) };
-    /// <summary>A motocross helmet on a shelf at ky, facing +x: the lacquered shell, its peak, the chin bar, the black visor opening.</summary>
-    static void Kask(BraxChampionsMeshBatch b, int i, float x, float ky, float kz)
+    /// <summary>A motocross helmet standing at p (its base), facing yaw (0: +z) - the riders' own (BraxChampionsKladZawodnik):
+    /// the turned shell, the chin bar, the peak, the goggles' port and their strap (audit 30.11: the first ones were toys).</summary>
+    static void Kask(BraxChampionsMeshBatch b, int i, Vector3 p, float yaw)
     {
-        var m = lakier[i % 6];
-        b.Lathe(m, new Vector3(x + .2f, ky, kz), new[] { new Vector2(0f, 0f), new Vector2(.13f, .01f), new Vector2(.155f, .08f), new Vector2(.15f, .18f), new Vector2(.11f, .26f), new Vector2(0f, .29f) }, 16);
-        b.Box(m, new Vector3(x + .37f, ky + .255f, kz), new Vector3(.16f, .015f, .2f), Quaternion.Euler(0f, 0f, -12f));       // the peak
-        b.RoundedBox(m, new Vector3(x + .345f, ky + .07f, kz), new Vector3(.06f, .09f, .2f), .02f);                               // the chin bar
-        b.BoxMinMax(skora, x + .335f, x + .36f, ky + .125f, ky + .2f, kz - .1f, kz + .1f);                                        // the visor opening
+        var m = lakier[((i % 6) + 6) % 6]; var q = Quaternion.Euler(0f, yaw, 0f); var c = p + Vector3.up * .13f;
+        var shell = new[] { new Vector2(.118f, 0f), new Vector2(.142f, .04f), new Vector2(.156f, .11f), new Vector2(.154f, .17f), new Vector2(.134f, .225f), new Vector2(.094f, .266f), new Vector2(.046f, .287f), new Vector2(0f, .292f) };
+        b.Lathe(m, c + new Vector3(0f, -.13f, 0f), shell, 16, q, true, true);
+        b.RoundedBox(m, c + q * new Vector3(0f, -.085f, .135f), new Vector3(.17f, .1f, .13f), .045f, q * Quaternion.Euler(22f, 0f, 0f), 2);      // the chin bar
+        b.RoundedBox(skora, c + q * new Vector3(0f, .125f, .155f), new Vector3(.25f, .018f, .17f), .008f, q * Quaternion.Euler(-14f, 0f, 0f), 1);   // the peak
+        b.RoundedBox(skora, c + q * new Vector3(0f, .02f, .147f), new Vector3(.2f, .066f, .06f), .022f, q, 1);                                   // the goggles' port
+        b.RoundedBox(bialy, c + q * new Vector3(0f, .02f, 0f), new Vector3(.322f, .04f, .25f), .012f, q, 1);                                     // the strap's band
+    }
+
+    /// <summary>A riding jacket on its hanger, hung at `hak` (the rail), its front turned by yaw: the body, the black yoke and
+    /// collar, two sleeves with cuffs, the waistband, the zip, a white chest stripe front and back.</summary>
+    static void Kurtka(BraxChampionsMeshBatch b, int i, Vector3 hak, float yaw)
+    {
+        var m = kurtka[((i % 6) + 6) % 6]; var q = Quaternion.Euler(0f, yaw, 0f);
+        Vector3 P(float x, float y, float z) => hak + q * new Vector3(x, y, z);
+        b.Tube(T.stal, hak, P(0f, -.07f, 0f), .006f, 6);
+        b.Box(teak, P(0f, -.085f, 0f), new Vector3(.42f, .025f, .03f), q);                                             // the hanger
+        b.RoundedBox(m, P(0f, -.47f, 0f), new Vector3(.5f, .7f, .16f), .07f, q, 3);                                    // the body
+        b.RoundedBox(skora, P(0f, -.165f, 0f), new Vector3(.52f, .12f, .17f), .05f, q, 2);                             // the yoke
+        b.RoundedBox(skora, P(0f, -.1f, 0f), new Vector3(.18f, .07f, .14f), .03f, q, 1);                               // the collar
+        b.RoundedBox(skora, P(0f, -.81f, 0f), new Vector3(.5f, .07f, .165f), .03f, q, 1);                              // the waistband
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            b.RoundedBox(m, P(sx * .315f, -.45f, 0f), new Vector3(.13f, .6f, .13f), .055f, q * Quaternion.Euler(0f, 0f, sx * 5f), 2);   // a sleeve
+            b.RoundedBox(skora, P(sx * .34f, -.77f, 0f), new Vector3(.11f, .08f, .11f), .03f, q, 1);                                   // its cuff
+        }
+        b.Box(T.stal, P(0f, -.47f, .083f), new Vector3(.012f, .64f, .004f), q);                                        // the zip
+        foreach (float sz in new[] { -1f, 1f }) b.Box(bialy, P(0f, -.34f, sz * .0815f), new Vector3(.44f, .05f, .004f), q);   // the chest stripe
+    }
+
+    /// <summary>The steel-and-oak shelving (2.35 x 2.31 x 0.72 m) at p, its front turned by yaw, with what stands on it: `co` 0 -
+    /// helmets on every shelf; 1 - the workshop's: a tool chest, jerrycans, two spare quad tyres. Its shelves (measured from
+    /// the model): 0.66 m all its width, 1.09 and 1.75 m its right half, 1.32 m its left half.</summary>
+    static void Regal(BraxChampionsMeshBatch b, Vector3 p, float yaw, int co, string nazwa)
+    {
+        if (!Model(R.Regal, nazwa, p.x, p.y, p.z, yaw)) return;
+        var q = Quaternion.Euler(0f, yaw, 0f);
+        Vector3 L(float x, float y, float z) => p + q * new Vector3(x, y, z);
+        if (co == 0)
+        {
+            int k = Mathf.RoundToInt(p.z * 3f);
+            foreach (var (lx, ly) in new[] { (-.72f, .66f), (-.26f, .66f), (.42f, .66f), (.9f, .66f), (.42f, 1.09f), (.9f, 1.09f), (-.74f, 1.32f), (-.28f, 1.32f), (.64f, 1.75f) })
+                Kask(b, k++, L(lx, ly, .02f), yaw);
+        }
+        else
+        {
+            Model(R.SkrzynkaNarzedzi, nazwa + ": skrzynka", L(-.5f, .66f, 0f).x, L(-.5f, .66f, 0f).y, L(-.5f, .66f, 0f).z, yaw, false);
+            Model(R.Kanister, nazwa + ": kanister", L(.45f, .66f, .05f).x, L(.45f, .66f, .05f).y, L(.45f, .66f, .05f).z, yaw + 90f, false);
+            Model(R.Kanister, nazwa + ": kanister", L(.9f, .66f, -.05f).x, L(.9f, .66f, -.05f).y, L(.9f, .66f, -.05f).z, yaw + 80f, false);
+            // two spare quad tyres lying on the 1.32 m shelf (25x8-12: 0.6 m across, 0.2 m wide; knobbly rubber)
+            for (int i = 0; i < 2; i++)
+                b.Lathe(guma, L(-.5f, 1.32f + i * .2f, 0f), new[] { new Vector2(.15f, 0f), new Vector2(.26f, .0f), new Vector2(.3f, .05f), new Vector2(.3f, .15f), new Vector2(.26f, .2f), new Vector2(.15f, .2f) }, 18);
+        }
+    }
+
+    /// <summary>A bay of vertical teak slats on a wall's outside (the board's timber accents): 8 cm slats 16 cm apart on a black
+    /// backing. wzdluzZ: the wall runs along z at x = plane (s: its outside to +-x); else along x at z = plane.</summary>
+    static void Lamele(BraxChampionsMeshBatch b, bool wzdluzZ, float plane, float s, float u0, float u1, float y0, float y1)
+    {
+        void Pl(Material m, float d0, float d1, float a, float e)
+        {
+            float p0 = plane + s * d0, p1 = plane + s * d1; if (p0 > p1) { float t = p0; p0 = p1; p1 = t; }
+            if (wzdluzZ) b.BoxMinMax(m, p0, p1, y0, y1, a, e); else b.BoxMinMax(m, a, e, y0, y1, p0, p1);
+        }
+        Pl(T.czern, 0f, .02f, u0, u1);
+        for (float u = u0 + .04f; u + .08f <= u1 - .03f; u += .16f) Pl(teak, .02f, .09f, u, u + .08f);
     }
 
     // ---------------------------------------------------------------- the gate
@@ -412,11 +480,11 @@ public static class BraxChampionsKlubKladow
                 b.BoxMinMax(T.czern, cx - .08f, cx + .08f, yd, yp - .04f, cz - .08f, cz + .08f);
                 W.Kolizja(new Vector3(cx, yd + 1.45f, cz) * K, new Vector3(.16f, 2.9f, .16f) * K, Quaternion.identity);
             }
-        // under it: two lounges - a teak sofa to the track, two leather armchairs facing each other, a stone coffee table
+        // under it: two lounges - a leather sofa to the track, two leather armchairs facing each other, a stone coffee table
         Siedzisk = 0;
         foreach (float z in new[] { pz0 + 2.6f, pz1 - 2.4f })
         {
-            Sofa(b, new Vector3(xm, yd, z + 1.3f), 0f, 2.1f); Siedzisk += 3;
+            if (Model(R.Sofa, "taras VIP: sofa", xm, yd, z + 1.35f, 180f)) Siedzisk += 2;
             if (Model(R.Fotel, "taras VIP: fotel", xm - 1.95f, yd, z - .4f, 90f)) Siedzisk++;
             if (Model(R.Fotel, "taras VIP: fotel", xm + 1.95f, yd, z - .4f, -90f)) Siedzisk++;
             Model(R.Stolik, "taras VIP: stolik", xm, yd, z - .4f, 90f);
@@ -424,8 +492,9 @@ public static class BraxChampionsKlubKladow
         // the open south half: a lounge under a parasol, bar tables with stools along the glass over the track
         {
             float z = HZ0 + 6.2f;
-            Sofa(b, new Vector3(xm - 1f, yd, z + 1.3f), 0f, 2.1f); Siedzisk += 3;
-            Sofa(b, new Vector3(xm - 2.9f, yd, z - .4f), -90f, .85f); Sofa(b, new Vector3(xm + .9f, yd, z - .4f), 90f, .85f); Siedzisk += 2;
+            if (Model(R.Sofa, "taras VIP: sofa", xm - 1f, yd, z + 1.35f, 180f)) Siedzisk += 2;
+            if (Model(R.FotelKoniak, "taras VIP: fotel", xm - 2.9f, yd, z - .4f, 90f)) Siedzisk++;
+            if (Model(R.FotelKoniak, "taras VIP: fotel", xm + .9f, yd, z - .4f, -90f)) Siedzisk++;
             Model(R.StolikOkragly, "taras VIP: stolik", xm - 1f, yd, z - .45f, 0f);
             Parasol(b, new Vector3(xm - 1f, yd, z + .55f), 1.9f);
             if (Model(R.ZestawOgrodowy, "taras VIP: stolik z krzesłami", xm + 4.4f, yd, z + .4f, 90f)) Siedzisk += 2;
@@ -512,7 +581,7 @@ public static class BraxChampionsKlubKladow
             float sy = yf + 1.0f + rzad * .62f;
             b.BoxMinMax(teak, hx, hx + .36f, sy - .04f, sy, hz0, hz1);
             for (float z = hz0 + .3f; z < hz1; z += 1.48f) b.BoxMinMax(T.czern, hx, hx + .3f, sy - .16f, sy - .04f, z - .015f, z + .015f);
-            for (int i = 0; i < 6; i++) Kask(b, rzad * 6 + i + rzad, hx, sy, hz0 + .75f + i * 1.3f);
+            for (int i = 0; i < 6; i++) Kask(b, rzad * 6 + i + rzad, new Vector3(hx + .18f, sy, hz0 + .75f + i * 1.3f), 90f);
         }
         W.KolizjaMM(hx * K, (hx + .4f) * K, (yf + .9f) * K, (yf + 2.6f) * K, hz0 * K, hz1 * K);
         // the riding jackets on a steel rail by the north wall; two leather poufs for trying the boots on
@@ -520,13 +589,7 @@ public static class BraxChampionsKlubKladow
         b.Tube(T.stal, new Vector3(RX0 + 1.2f, yf + 1.7f, jz), new Vector3(BX1 - 2.2f, yf + 1.7f, jz), .02f, 8);
         foreach (float px in new[] { RX0 + 1.2f, BX1 - 2.2f }) b.Cylinder(T.stal, new Vector3(px, yf, jz), .025f, 1.7f, 8);
         int nk = 0;
-        for (float x = RX0 + 1.6f; x < BX1 - 2.5f; x += .55f)
-        {
-            b.RoundedBox(kurtka[nk % 6], new Vector3(x, yf + 1.28f, jz), new Vector3(.12f, .75f, .5f), .05f);
-            b.RoundedBox(skora, new Vector3(x, yf + 1.2f, jz - .32f), new Vector3(.1f, .6f, .16f), .04f);            // a sleeve
-            b.Tube(T.stal, new Vector3(x, yf + 1.7f, jz), new Vector3(x, yf + 1.64f, jz), .008f, 6);                 // the hanger's hook
-            nk++;
-        }
+        for (float x = RX0 + 1.6f; x < BX1 - 2.5f; x += .5f) Kurtka(b, nk++, new Vector3(x, yf + 1.7f, jz), 115f);     // fanned: their fronts to the room
         W.KolizjaMM((RX0 + 1.2f) * K, (BX1 - 2.2f) * K, yf * K, (yf + 1.75f) * K, (jz - .4f) * K, (jz + .3f) * K);
         foreach (float px in new[] { -72.6f, -66.6f }) if (Model(R.Puf, "wypożyczalnia: puf", px, yf, RZ1 - 4.6f, 90f)) Siedzisk++;
         // the counter (south part): marble on a black plinth, a teak top; a monitor and a laptop; a screen on the wall behind it
@@ -542,13 +605,13 @@ public static class BraxChampionsKlubKladow
         Model(R.Komoda, "wypożyczalnia: komoda", BX1 - 1.2f, yf, RZ1 - .62f, 180f);
         Donica(b, BX1 - .6f, yf, RZ0 + .75f, .5f, true, 1); Donica(b, RX0 + .85f, yf, RZ0 + .75f, .6f, true);
         // steel-and-oak shelving on the back wall's north part; in the middle a teak display table with four helmets, on a rug
-        foreach (float rz in new[] { RZ1 - 4.5f, RZ1 - 1.95f }) Model(R.Regal, "wypożyczalnia: regał", RX0 + .7f, yf, rz, 90f);
+        foreach (float rz in new[] { RZ1 - 4.5f, RZ1 - 1.95f }) Regal(b, new Vector3(RX0 + .7f, yf, rz), 90f, 0, "wypożyczalnia: regał");
         float dx = -69.6f, dzs = RZ1 - 4.6f;
         b.BoxMinMax(dywan, dx - 2.2f, dx + 2.2f, yf, yf + .012f, dzs - 1.5f, dzs + 1.5f);
         b.BoxMinMax(teak, dx - 1.2f, dx + 1.2f, yf + .84f, yf + .9f, dzs - .5f, dzs + .5f);
         foreach (float sx in new[] { -1.1f, 1.1f }) b.BoxMinMax(T.czern, dx + sx - .02f, dx + sx + .02f, yf + .012f, yf + .84f, dzs - .42f, dzs + .42f);
         W.KolizjaMM((dx - 1.2f) * K, (dx + 1.2f) * K, yf * K, (yf + .9f) * K, (dzs - .5f) * K, (dzs + .5f) * K);
-        for (int i = 0; i < 4; i++) Kask(b, i + 2, dx - 1.05f + i * .56f, yf + .9f, dzs + (i % 2 == 0 ? -.12f : .14f));
+        for (int i = 0; i < 4; i++) Kask(b, i + 2, new Vector3(dx - .84f + i * .56f, yf + .9f, dzs + (i % 2 == 0 ? -.12f : .14f)), i % 2 == 0 ? 160f : 20f);
         // the two quads in the open front (5, 6), on rubber mats
         for (int i = 0; i < 2; i++)
         {
@@ -592,7 +655,7 @@ public static class BraxChampionsKlubKladow
             // inside: the bay's number high on the back wall; steel-and-oak shelving (bays 1, 3) or a workbench with a tool
             // chest and a jerrycan (bays 2, 4)
             BraxChampionsLetters3D.Text(b, T.zloto, T.czern, (i + 1).ToString(), new Vector3(GX0 + .31f, yf + 2.85f, zc), 90f, .5f, .03f, .14f, 0f);
-            if (i % 2 == 0) Model(R.Regal, "garaż: regał boksu " + (i + 1), GX0 + .68f, yf, zc, 90f);
+            if (i % 2 == 0) Regal(b, new Vector3(GX0 + .68f, yf, zc), 90f, 1, "garaż: regał boksu " + (i + 1));
             else
             {
                 float wx = GX0 + .65f;
@@ -671,31 +734,6 @@ public static class BraxChampionsKlubKladow
         if (Model(R.ZestawOgrodowy, "ogródek: stolik z krzesłami", px - .2f, y, pz - 1.15f, 0f)) Siedzisk += 2;
         if (Model(R.ZestawOgrodowy, "ogródek: stolik z krzesłami", px + .2f, y, pz + 1.25f, 180f)) Siedzisk += 2;
         Donica(b, PlacX1 - .6f, y, HZ0 - .6f); Donica(b, PlacX1 - .6f, y, HZ0 + 4.2f);
-    }
-
-    /// <summary>A teak seat (a sofa of len m or an armchair), its back away from where it faces (yaw 0: facing -z), bouclé
-    /// cushions: 85 cm deep, the seat 44 cm up, the back 80 cm, 10 cm teak arms.</summary>
-    internal static void Sofa(BraxChampionsMeshBatch b, Vector3 c, float yaw, float len)
-    {
-        var q = Quaternion.Euler(0f, yaw, 0f);
-        Vector3 P(float x, float yy, float z) => c + q * new Vector3(x, yy, z);
-        float hw = len * .5f;
-        b.Box(teak, P(0f, .2f, 0f), new Vector3(len, .16f, .85f), q);                                   // the frame
-        foreach (float sx in new[] { -1f, 1f })
-        {
-            b.Box(teak, P(sx * (hw - .05f), .36f, 0f), new Vector3(.1f, .48f, .85f), q);                // the arms
-            foreach (float sz in new[] { -1f, 1f }) b.Box(teak, P(sx * (hw - .08f), .06f, sz * .34f), new Vector3(.08f, .12f, .08f), q);   // the feet
-        }
-        // the cushions: one seat and one back cushion per place (~66 cm), rounded
-        int miejsc = Mathf.Max(1, Mathf.RoundToInt((len - .22f) / .66f)); float cw = (len - .22f) / miejsc;
-        for (int i = 0; i < miejsc; i++)
-        {
-            float cx = -(len - .22f) * .5f + cw * (i + .5f);
-            b.RoundedBox(boucle, P(cx, .36f, -.06f), new Vector3(cw - .02f, .16f, .66f), .05f, q);       // the seat cushion
-            b.RoundedBox(boucle, P(cx, .62f, .31f), new Vector3(cw - .02f, .4f, .16f), .06f, q);         // the back cushion
-        }
-        b.Box(teak, P(0f, .55f, .395f), new Vector3(len - .2f, .5f, .06f), q);                         // the back's teak
-        W.Kolizja(P(0f, .4f, 0f) * K, new Vector3(len, .8f, .85f) * K, q);
     }
 
     /// <summary>A market parasol at p: a black weighted base, a teak pole, eight teak ribs, an octagonal canvas of radius r with
