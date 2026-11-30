@@ -10,16 +10,17 @@ using W = BraxWnetrzaKit;
 /// <summary>THE QUAD TRACK'S TYRES AND TAPE (owner 24.11.2026 17:11 "Jakie rampy barierki na zakrętach może?", his pick
 /// "Opony na zakrętach" + "Ściany z opon"). What real motocross and quad tracks put at their turns (the track standards of
 /// Motorcycling Victoria 2024, 4.8.1-4.8.2, 4.14.1):
-///   - a bundle of tyres at the apex of each turn, interlocked pyramid-style - 3-2-1 (six) at the field's and the start's
-///     turns, 2-1 (three) at the woods' switchbacks - on the inside, past the stakes;
+///   - owner 30.11 01:19 ("Opony mają leżeć normalnie jedna na drugie … pokładane obok siebie, jak to w prawdziwym życiu"):
+///     every tyre LIES FLAT, in stacks, the stacks side by side touching - at the apex of each turn three stacks of four
+///     (the field's and the start's turns) or two of three (the woods' switchbacks), on the inside past the stakes;
 ///   - breakable plastic tape between the field's stakes (red / white, sagging a little), in a picture with its own
 ///     transparency: a thin bright line drawn as geometry flickers from 50 m (ZASADA-MIGOTANIE 3.1), in a texture its
 ///     mipmaps fade it out;
 ///   - tyre walls: round the outside of the fast turns (a long run in, a hard braking: 90 deg+ where the race's speed falls
 ///     4 m/s+ from 45 km/h+) and between two sections of the track that run close side by side (shoulders under 10 m
 ///     apart, 80 m+ apart along the loop; the standard's "adjacent sections ... separated by straw bales or tyre walls").
-///     Two rows of upright tyres, the top row nested in the bottom one's gaps (1.1 m), every 3 m a box collider: a quad
-///     that hits one stops.
+///     A row of stacks of three flat tyres (0.5 m), the stacks touching (0.6 m apart), each tyre turned its own way and a
+///     centimetre or two off true (stacked by hand); every 3 m a box collider: a quad that hits one stops.
 /// The tyre is Poly Haven's scanned Old Tyre (CC0, a worn 0.6 m car tyre, its own 4K maps: prepare_assets.py 'old_tyre'),
 /// real size x K. Three levels per group of tyres (LODGroup): the scan (2880 triangles) close up, the same simplified with its
 /// UV seams kept (896, unity-tools/mistrzowie/opony/opona_lod.py), a plain 10-sided ring of its mean rubber colour far off -
@@ -30,7 +31,8 @@ public static class BraxChampionsOponyKladow
     public const string Dane = "Assets/Source/Mistrzowie/Opony/opona.bytes";
     const string Out = "Assets/PlayableGenerated/Mistrzowie";
     static string Folder => Out + "/Meshes/TorKladow";
-    public const float R = .3f, Szer = .165f, Wiersz = .52f;   // the scan: 0.6 m across, 0.165 m wide; a nested row 0.6 sin 60 up
+    public const float R = .3f, Szer = .165f;                  // the scan: 0.6 m across, 0.165 m wide (lying: its height)
+    public const int StosZakretu = 4, StosMaly = 3, StosSciany = 3;   // tyres a stack: the apex stacks, the woods' ones, the walls
     public const float OdPobocza = 1.1f;                        // the tyres past the shoulder (the stakes stand at 0.5 m)
     public const float MinKatPiramidy = 35f, MinKatSciany = 90f, MinVWjazdu = 12.5f, MinHamowanie = 4f;
     public const float MaxSzczelina = 10f, MinWzdluz = 80f, NaGrupe = 28f;
@@ -92,7 +94,7 @@ public static class BraxChampionsOponyKladow
     }
 
     // ---------------------------------------------------------------- where they stand (nominal metres)
-    public struct Opona { public Vector3 p; public float yaw; }     // upright, its axis across the yaw (towards the track)
+    public struct Opona { public Vector3 p; public float yaw; }     // lying flat, its centre p, turned yaw about its (vertical) axis
     public sealed class Grupa { public string nazwa; public List<Opona> opony = new List<Opona>(); }
     public static List<Grupa> Piramidy = new List<Grupa>(), Sciany = new List<Grupa>();
     public static int Opon, Trojkaty, PiramidSzesc, PiramidTrzy, ScianZakretow, ScianMiedzy;
@@ -150,20 +152,19 @@ public static class BraxChampionsOponyKladow
         {
             if (kat < MinKatPiramidy) continue;
             bool duza = o.w[sz] >= 6f && kat >= 60f; float sg = Mathf.Sign(o.kr[sz]);
-            float u = sg * (o.w[sz] * .5f + T.Pobocze + OdPobocza + Szer * .5f);
+            float u = sg * (o.w[sz] * .5f + T.Pobocze + OdPobocza + R);
             var c = Na(sz, u);
             if (OdInnych(c.x, c.z, sz, 30f) < 1.5f || T.DoPaddocku(c.x, c.z) < 2f) continue;
             float yaw = Mathf.Atan2(o.tx[sz], o.tz[sz]) * Mathf.Rad2Deg;
             var t = new Vector3(o.tx[sz], 0f, o.tz[sz]);
             float y0 = float.MaxValue; foreach (float d in new[] { -R * 2f, 0f, R * 2f }) y0 = Mathf.Min(y0, T.Grunt(c.x + t.x * d, c.z + t.z * d));
             var g = new Grupa { nazwa = "TOR DO KŁADÓW | opony na zakręcie " + (Piramidy.Count + 1) };
-            int dol = duza ? 3 : 2;
-            for (int rz = 0; rz < dol; rz++)                                   // 3-2-1 / 2-1, each row nested in the one below
-                for (int k = 0; k < dol - rz; k++)
-                {
-                    float d = (k - (dol - rz - 1) * .5f) * R * 2f;
-                    g.opony.Add(new Opona { p = new Vector3(c.x + t.x * d, y0 + R - .04f + rz * Wiersz, c.z + t.z * d), yaw = yaw });
-                }
+            int stosow = duza ? 3 : 2, wys = duza ? StosZakretu : StosMaly;
+            for (int k = 0; k < stosow; k++)                                    // the stacks side by side along the turn, touching
+            {
+                float d = (k - (stosow - 1) * .5f) * R * 2f;
+                for (int w = 0; w < wys; w++) g.opony.Add(Lezaca(new Vector3(c.x + t.x * d, y0 + Szer * (w + .5f), c.z + t.z * d), g.opony.Count + 7 * Piramidy.Count));
+            }
             Piramidy.Add(g); if (duza) PiramidSzesc++; else PiramidTrzy++;
         }
         var zajete = new List<Vector3>(); foreach (var g in Piramidy) foreach (var op in g.opony) zajete.Add(op.p);
@@ -195,7 +196,7 @@ public static class BraxChampionsOponyKladow
                 if (pol * Mathf.Rad2Deg >= kat * .6f) { s1 = o.s[m] + 2f; break; }
             }
             if (s1 < s0) s1 += o.dlugosc;
-            for (float s = s0; s <= s1; s += .25f) { int i = T.Indeks(s); linia.Add(Na(i, sg * (o.w[i] * .5f + T.Pobocze + OdPobocza + Szer * .5f))); }
+            for (float s = s0; s <= s1; s += .25f) { int i = T.Indeks(s); linia.Add(Na(i, sg * (o.w[i] * .5f + T.Pobocze + OdPobocza + R))); }
             if (Postaw(linia, "TOR DO KŁADÓW | ściana z opon (zakręt)", i => true, zajete)) ScianZakretow++;
         }
         // ---- the walls between two sections side by side
@@ -224,10 +225,50 @@ public static class BraxChampionsOponyKladow
         return w;
     }
 
-    /// <summary>A wall along the polyline: the bottom row every 0.6 m, the top row in its gaps; tyres off the other sections and
-    /// the apex bundles; pieces of 28 at most. False when nothing stood.</summary>
+    /// <summary>Off a steep bank (a berm's fill) down to where the ground lies flat (under 1:5), at most 3 m: a stack stands
+    /// on level ground as a real one does, not half sunk into the slope.</summary>
+    static Vector3 NaPlaskim(Vector3 p)
+    {
+        for (int k = 0; k < 12; k++)
+        {
+            float gx = (T.Grunt(p.x + .3f, p.z) - T.Grunt(p.x - .3f, p.z)) / .6f, gz = (T.Grunt(p.x, p.z + .3f) - T.Grunt(p.x, p.z - .3f)) / .6f, m = Mathf.Sqrt(gx * gx + gz * gz);
+            if (m < .2f) break;
+            p += new Vector3(-gx / m, 0f, -gz / m) * .25f;
+        }
+        return p;
+    }
+    /// <summary>A stack's foot: on the ground as the game draws it - the site's ground is a 2.5 m grid of the exact ground, so
+    /// over a bank its face can lie above the exact ground between the grid's points: the highest of the cell's corners and the
+    /// exact ground under the tyre, 3 cm into it (no tyre of the stack sunk out of sight).</summary>
+    static float Podstawa(Vector3 p)
+    {
+        const float krok = 2.5f;
+        float x0 = T.X0 + Mathf.Floor((p.x - T.X0) / krok) * krok, z0 = T.Z0 + Mathf.Floor((p.z - T.Z0) / krok) * krok;
+        float y = T.Grunt(p.x, p.z);
+        foreach (var (dx, dz) in new[] { (0f, 0f), (krok, 0f), (0f, krok), (krok, krok) })
+        {
+            // the corner's weight in the cell (bilinear): a far corner lifts it less
+            float wx = 1f - Mathf.Abs(p.x - (x0 + dx)) / krok, wz = 1f - Mathf.Abs(p.z - (z0 + dz)) / krok;
+            y = Mathf.Max(y, Mathf.Lerp(T.Grunt(p.x, p.z), T.Grunt(x0 + dx, z0 + dz), Mathf.Clamp01(wx * wz * 2f)));
+        }
+        return y - .03f;
+    }
+
+    /// <summary>A tyre lying flat at p, turned its own way about its axis and nudged a centimetre or two (stacked by hand).</summary>
+    static Opona Lezaca(Vector3 p, int nr)
+    {
+        float h = Mathf.Sin(nr * 12.9898f) * 43758.5453f; h -= Mathf.Floor(h);
+        float h2 = Mathf.Sin(nr * 78.233f) * 12345.678f; h2 -= Mathf.Floor(h2);
+        return new Opona { p = p + new Vector3((h - .5f) * .03f, 0f, (h2 - .5f) * .03f), yaw = h * 360f };
+    }
+
+    /// <summary>A wall along the polyline: a stack of three flat tyres every 0.6 m (touching); stacks off the other sections and
+    /// the apex stacks; pieces of 28 tyres at most. False when nothing stood.</summary>
     static bool Postaw(List<Vector3> linia, string nazwa, Func<int, bool> _, List<Vector3> zajete)
     {
+        // the whole line off the bank onto the flat, then smoothed: the stacks stay in one even row, touching
+        var plasko = new List<Vector3>(linia.Count); foreach (var q in linia) plasko.Add(NaPlaskim(q));
+        linia = Wygladz(Wygladz(Wygladz(plasko)));
         var dol = new List<(Vector3 p, float yaw)>(); float nast = 0f, s = 0f;
         for (int k = 1; k < linia.Count; k++)
         {
@@ -245,39 +286,32 @@ public static class BraxChampionsOponyKladow
             foreach (var z in zajete) if ((z.x - p.x) * (z.x - p.x) + (z.z - p.z) * (z.z - p.z) < 1.2f * 1.2f) return false;
             return true;
         }
-        var opony = new List<(Opona o, bool dolna, int k)>();
+        var stosy = new List<(Vector3 p, float yaw, int k)>();
         for (int k = 0; k < dol.Count; k++)
         {
-            var (p, yaw) = dol[k]; if (!Wolne(p)) { dol[k] = (new Vector3(float.NaN, 0f, 0f), yaw); continue; }
-            opony.Add((new Opona { p = new Vector3(p.x, T.Grunt(p.x, p.z) + R - .04f, p.z), yaw = yaw }, true, k));
+            var (p, yaw) = dol[k]; if (!Wolne(p)) continue;
+            stosy.Add((new Vector3(p.x, Podstawa(p) + .02f, p.z), yaw, k));
         }
-        var gora = new List<Opona>();
-        for (int k = 0; k + 1 < dol.Count; k++)
-        {
-            if (float.IsNaN(dol[k].p.x) || float.IsNaN(dol[k + 1].p.x)) continue;
-            var p = (dol[k].p + dol[k + 1].p) * .5f;
-            float y = (T.Grunt(dol[k].p.x, dol[k].p.z) + T.Grunt(dol[k + 1].p.x, dol[k + 1].p.z)) * .5f + R - .04f + Wiersz;
-            gora.Add(new Opona { p = new Vector3(p.x, y, p.z), yaw = Mathf.LerpAngle(dol[k].yaw, dol[k + 1].yaw, .5f) });
-        }
-        if (opony.Count < 3) return false;
-        // in pieces along the wall (each its own levels); a box per 5 bottom tyres
-        var wszystkie = new List<Opona>(); int gi = 0;
-        foreach (var t in opony) { wszystkie.Add(t.o); if (gi < gora.Count) wszystkie.Add(gora[gi++]); }
+        if (stosy.Count < 3) return false;
+        // in pieces along the wall (each its own levels); a box per 5 stacks
+        var wszystkie = new List<Opona>();
+        foreach (var st in stosy) for (int w = 0; w < StosSciany; w++) wszystkie.Add(Lezaca(st.p + Vector3.up * (Szer * (w + .5f) - .02f), st.k * 5 + w + 1000 * Sciany.Count));
         for (int k = 0; k < wszystkie.Count; k += (int)NaGrupe)
         {
             var g = new Grupa { nazwa = nazwa + " " + (Sciany.Count + 1) };
             for (int m = k; m < Mathf.Min(wszystkie.Count, k + (int)NaGrupe); m++) g.opony.Add(wszystkie[m]);
             Sciany.Add(g);
         }
-        for (int k = 0; k < opony.Count; k += 5)
+        float hs = Szer * StosSciany;
+        for (int k = 0; k < stosy.Count; k += 5)
         {
-            int e = Mathf.Min(opony.Count - 1, k + 5); var a = opony[k].o.p; var b = opony[e].o.p;
-            if (opony[e].k - opony[k].k != e - k) { e = k; b = a; }                    // a gap in the row: this tyre alone
+            int e = Mathf.Min(stosy.Count - 1, k + 5); var a = stosy[k].p; var b = stosy[e].p;
+            if (stosy[e].k - stosy[k].k != e - k) { e = k; b = a; }                    // a gap in the row: this stack alone
             var mid = (a + b) * .5f; float l = new Vector2(b.x - a.x, b.z - a.z).magnitude + R * 2f;
-            float yaw = l > R * 2f + .01f ? Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg : opony[k].o.yaw;
-            W.Kolizja(new Vector3(mid.x, mid.y - R + (R * 2f + Wiersz) * .5f, mid.z) * K, new Vector3(Szer + .1f, R * 2f + Wiersz, l) * K, Quaternion.Euler(0f, yaw, 0f));
+            float yaw = l > R * 2f + .01f ? Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg : stosy[k].yaw;
+            W.Kolizja(new Vector3(mid.x, mid.y + hs * .5f, mid.z) * K, new Vector3(R * 2f, hs, l) * K, Quaternion.Euler(0f, yaw, 0f));
         }
-        foreach (var t in opony) zajete.Add(t.o.p);
+        foreach (var t in stosy) zajete.Add(t.p);
         return true;
     }
 
@@ -297,10 +331,11 @@ public static class BraxChampionsOponyKladow
         foreach (var gr in Sciany) Grupuj(grupa, gr, lv, PoziomySciany, ProgiSciany, opona, daleka, nr++);
         foreach (var gr in Piramidy)
         {
-            // the bundle's collider: its row's length, its height
-            var a = gr.opony[0]; int dolnych = gr.opony.Count == 6 ? 3 : 2; var b = gr.opony[dolnych - 1];
-            var mid = (a.p + b.p) * .5f; float h = R * 2f + Wiersz * (dolnych - 1);
-            W.Kolizja(new Vector3(mid.x, mid.y - R + h * .5f, mid.z) * K, new Vector3(Szer + .1f, h, dolnych * R * 2f) * K, Quaternion.Euler(0f, a.yaw, 0f));
+            // the stacks' collider: their row's length, their height
+            int wys = gr.opony.Count == 3 * StosZakretu ? StosZakretu : StosMaly, stosow = gr.opony.Count / wys;
+            var a = gr.opony[0].p; var b = gr.opony[(stosow - 1) * wys].p; float h = Szer * wys;
+            var mid = (a + b) * .5f; var d = b - a; float kier = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            W.Kolizja(new Vector3(mid.x, mid.y - Szer * .5f + h * .5f, mid.z) * K, new Vector3(R * 2f, h, stosow * R * 2f) * K, Quaternion.Euler(0f, kier, 0f));
         }
         Tasma(g);
         Debug.Log("MISTRZOWIE_TOR_KLADOW_OPONY tyres=" + Opon + " apex6=" + PiramidSzesc + " apex3=" + PiramidTrzy + " walls_turns=" + ScianZakretow +
@@ -316,7 +351,7 @@ public static class BraxChampionsOponyKladow
             var p = lv[ktore[l]]; bool gruba = ktore[l] < 2; var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             foreach (var op in gr.opony)
             {
-                var q = Quaternion.Euler(0f, op.yaw + 90f, 0f); int b = v.Count;        // its axis (local z) across the row
+                var q = Quaternion.Euler(0f, op.yaw, 0f) * Quaternion.Euler(90f, 0f, 0f); int b = v.Count;   // lying flat: its axis (local z) vertical
                 for (int k = 0; k < p.v.Length; k++) { v.Add((op.p + q * p.v[k]) * K); n.Add(q * p.n[k]); uv.Add(p.uv[k]); }
                 foreach (int k in p.t) t.Add(b + k);
             }

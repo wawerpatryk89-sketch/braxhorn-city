@@ -712,7 +712,7 @@ class Opony(unittest.TestCase):
         self.assertIn('go => go.name.EndsWith(" LOD1") || go.name.EndsWith(" LOD2")', (TOOLS / "tor_preview/TorMain.cs").read_text(encoding="utf-8"))
 
     def test_bundles_and_walls_where_real_tracks_put_them(self):
-        # the apex of each turn of 35 deg+: 3-2-1 on the field and the start (60 deg+), 2-1 in the woods; past the stakes
+        # the apex of each turn of 35 deg+: three stacks of four on the field and the start (60 deg+), two of three in the woods
         self.assertIn("bool duza = o.w[sz] >= 6f && kat >= 60f;", OPONY)
         self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 90f, MinVWjazdu = 12.5f, MinHamowanie = 4f;", OPONY)
         self.assertGreater(const("OdPobocza", OPONY), .5 + .1)                     # the stakes stand 0.5 m past the shoulder
@@ -721,8 +721,13 @@ class Opony(unittest.TestCase):
         self.assertIn("bool start = k == pierwszy;", OPONY)
         self.assertIn("if (jb < i || gap > MaxSzczelina || gap < 1.4f) { Zamknij(); continue; }", OPONY)
         self.assertEqual((const("MaxSzczelina", OPONY), const("MinWzdluz", OPONY)), (10.0, 80.0))
-        # two rows, the top one nested (0.6 sin 60), a box collider each 5 tyres and each bundle
-        self.assertAlmostEqual(const("Wiersz", OPONY), .6 * math.sin(math.radians(60)), 2)
+        # 30.11 (owner 01:19 "Opony mają leżeć normalnie jedna na drugie … pokładane obok siebie"): every tyre lying flat, in
+        # stacks touching side by side (0.6 m apart), on level ground; a box collider each 5 stacks and each apex group
+        self.assertIn("var q = Quaternion.Euler(0f, op.yaw, 0f) * Quaternion.Euler(90f, 0f, 0f);", OPONY)
+        self.assertIn("public const int StosZakretu = 4, StosMaly = 3, StosSciany = 3;", OPONY)
+        self.assertNotIn("Wiersz", OPONY)
+        self.assertIn("dol.Add((p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg)); nast += R * 2f;", OPONY)
+        self.assertIn("var plasko = new List<Vector3>(linia.Count); foreach (var q in linia) plasko.Add(NaPlaskim(q));", OPONY)
         self.assertEqual(OPONY.count("W.Kolizja("), 2)
         self.assertIn("BraxChampionsOponyKladow.Zbuduj(g);", TOR)
         self.assertLess(TOR.index("BraxChampionsOponyKladow.Zbuduj(g);"), TOR.index('W.Zapisz("mistrzowie_tor_kladow");'))
