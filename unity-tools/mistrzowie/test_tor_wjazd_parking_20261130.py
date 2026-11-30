@@ -44,11 +44,12 @@ class Wjazd(unittest.TestCase):
         self.assertIn("Mathf.Abs(p.y - DrogaZ) < DrogaPol + 1.5f", TOR)
         las = (ED / "BraxChampionsLasKladow.cs").read_text(encoding="utf-8")
         self.assertIn("Mathf.Abs(z - T.DrogaZ) < T.DrogaPol + 8f", las)
-        # clear of the start straight (z 915, 8 m, its shoulders) and of its last corner's fillet (-35, 899, R 16)
-        self.assertGreater(const("DrogaZ") - const("DrogaPol") - (915 + 4 + 1.2), 5)
+        # clear of the start straight (z 915, its width Start, its shoulders) and of its last corner's fillet (-35, 899, R 16)
+        self.assertGreater(const("DrogaZ") - const("DrogaPol") - (915 + const("Start") / 2 + const("Pobocze")), 2)
 
     def test_asphalt_kerbs_lines_lamps(self):
-        self.assertIn('asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");', TOR)
+        # one asphalt from the city's kerb to the bunker's gate (owner 30.11 16:11 "wszystko … idealnie"): Asphalt Pit Lane
+        self.assertIn('asfalt = BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "asphalt_pit_lane", 2.0f,', TOR)
         self.assertIn('"tor_kladow_asfalt", v.ToArray(), n.ToArray(), uv.ToArray(), t, asfalt, true);', TOR)
         self.assertNotIn('"tor_kladow_szuter", v.ToArray()', TOR)                         # no gravel road, no gravel paddock
         self.assertIn('kraweznik = BraxChampionsFoundation.SourceMaterial("tor_kladow_kraweznik", "granite_tile_03"', TOR)

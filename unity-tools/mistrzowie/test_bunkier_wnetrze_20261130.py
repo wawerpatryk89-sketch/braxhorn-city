@@ -76,7 +76,8 @@ class Wykonczenie(unittest.TestCase):
             self.assertIn(s, slugi)
         # no plain-coloured wall, floor or ceiling left: the old tinted floor scan on the walls and the plain steel are gone
         self.assertNotIn("betonWnetrze", BU)
-        self.assertNotIn("T.stal", BU)
+        # (T.stal - the Quad Park's road lamps' steel, used by the bunker road's lamps since 30.11 16:11 - is the scanned metal)
+        self.assertIn('stal = BraxChampionsFoundation.LibraryMetal("tor_kladow_stal"', (ED / "BraxChampionsTorKladow.cs").read_text(encoding="utf-8"))
         self.assertNotIn("T.szuter", BU)
         self.assertIn('stal = BraxChampionsFoundation.LibraryMetal("bunkier_stal"', BU)
 

@@ -43,7 +43,12 @@ class NapisBunkra(unittest.TestCase):
 
 class DrogaDoBunkra(unittest.TestCase):
     def test_real_asphalt_pinned(self):
-        self.assertIn('asfalt = BraxChampionsFoundation.SourceMaterial("bunkier_asfalt", "asphalt_pit_lane", 2.0f', BU)
+        self.assertIn('asfalt = T.asfalt ? T.asfalt : BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "asphalt_pit_lane", 2.0f', BU)
+        # the bunker's road as wide as the Quad Park's from the city (6 m), its lamps the same (owner 30.11 16:11)
+        self.assertEqual(const(BU, "DrogaPol"), const(TOR, "DrogaPol"))
+        self.assertEqual(const(BU, "DrogaPol"), const(BU, "WykopPol"))
+        self.assertIn("Latarnie(iD);", BU)
+        self.assertIn("malowanie.Cylinder(T.stal, dol, .08f, 7.5f, 10);", BU)
         self.assertIn("'asphalt_pit_lane'", SLUGS)
         for kind in ("Diffuse", "nor_gl", "Rough", "arm"):
             e = PRE["asphalt_pit_lane"][kind]["4k"]["jpg"]
@@ -58,7 +63,7 @@ class DrogaDoBunkra(unittest.TestCase):
         self.assertIn("Mathf.Repeat(s[i], 6f) < 3f", linie)          # the dashed centre: 3 m line, 3 m gap
         self.assertIn("s[j] < sD - 6f", linie)                       # no centre line in the cut
         self.assertIn("+ .008f", linie)                              # 8 mm over the asphalt, never on its plane
-        self.assertIn('malowanie.Build(grupa, "BUNKIER | wjazd (linie na asfalcie)"', BU)
+        self.assertIn('malowanie.Build(grupa, "BUNKIER | wjazd (linie na asfalcie, latarnie)"', BU)
         pob = BU[BU.index("static void Pobocza("):BU.index("static void Linie(")]
         self.assertIn('"bunkier_pobocza"', pob)
         self.assertIn("pobocze, false", pob)
@@ -81,6 +86,16 @@ class DrogaDoBunkra(unittest.TestCase):
 
 
 class TorWykonczenie(unittest.TestCase):
+    def test_grandstand_seats(self):
+        # owner 30.11 16:11 ("Jak trybuna bez krzeseł? … obicie z Poly Haven … drewno"): seats made here - teak shells, black
+        # leather cushions, steel pedestals, on all six tiers, two aisles with half steps
+        self.assertIn("Krzesla(b, gx0, gx1, gz, y);", TOR)
+        self.assertIn('SourceMaterial("tor_kladow_trybuna_teak", "teak_veneer"', TOR)
+        self.assertIn('SourceMaterial("tor_kladow_trybuna_skora", "leather_white", .3f,', TOR)
+        for slug in ("teak_veneer", "leather_white"):
+            self.assertIn("'" + slug + "'", SLUGS)
+        self.assertIn("for (int r = 0; r < 6; r++)", TOR[TOR.index("static void Krzesla("):])
+
     def test_grandstand_cheeks(self):
         pd = TOR[TOR.index("static BraxChampionsTorCzas Paddock("):]
         self.assertIn("b.BoxMinMax(panelTrybuny, gx0, gx1, y + 2.7f, y + 3.6f", pd)

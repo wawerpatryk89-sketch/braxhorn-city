@@ -414,8 +414,10 @@ public static class BraxChampionsTorKladow
         nawierzchnia = BraxChampionsFoundation.SourceMaterial("tor_kladow_koleiny", "muddy_tracks", 2.25f, new Color(.95f, 1.08f, 1.25f));
         pobocze = BraxChampionsFoundation.SourceMaterial("tor_kladow_pobocze", "brown_mud_02", 1.3f, new Color(1.12f, 1.0f, .86f));   // warm packed earth
         szuter = BraxChampionsFoundation.SourceMaterial("tor_kladow_szuter", "gravel_ground_01", 3.0f, Color.white);
-        asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
-        if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "clean_asphalt", 3.0f, Color.white);
+        // one asphalt from the city's kerb to the bunker's gate (owner 30.11 16:11 "Dojazd jest z głównej drogi, wszystko …
+        // idealnie"): the road, the paddock, the car park and the bunker's road all Asphalt Pit Lane at its real 2 m - the city's
+        // Clean Asphalt drawn 2.1 m read as a flat grey sheet next to it
+        asfalt = BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "asphalt_pit_lane", 2.0f, new Color(.94f, .97f, 1.03f));
         kraweznik = BraxChampionsFoundation.SourceMaterial("tor_kladow_kraweznik", "granite_tile_03", 1.0f, Color.white);
         dachTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_dach", "corrugated_iron_02", 2.7f, new Color(.72f, .725f, .78f));   // the grandstand's roof: ribbed steel
         // owner 30.11 15:07 (the review photos: "wykończenie … elewacje"): the grandstand's cheek walls and the band that carries
@@ -926,6 +928,44 @@ public static class BraxChampionsTorKladow
         }
     }
 
+    /// <summary>The grandstand's seats (owner 30.11 16:11: "Jak trybuna bez krzeseł? … trybunę możemy obić sami, zrobić obicie z
+    /// Poly Haven … tu nie trzeba żadnych modeli … obicie, drewno, wszystko"): on each of the six tiers a row of seats facing the
+    /// track, 0.52 m apart - a teak shell (seat and back, the back leaning 8 deg), black leather cushions on both (Poly Haven
+    /// Leather White taken to black, its grain kept), a graphite steel pedestal and arm; three blocks with two 1.2 m aisles
+    /// between them, each aisle with a concrete half step on every tier (0.225 m: a stair up the stand).</summary>
+    public static int Krzesel;
+    static void Krzesla(BraxChampionsMeshBatch b, float gx0, float gx1, float gz, float y)
+    {
+        var teak = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_teak", "teak_veneer", 1f, Color.white);
+        var skoraK = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_skora", "leather_white", .3f, new Color(.17f, .17f, .18f));
+        const float rozstaw = .52f, przejscie = 1.2f;
+        float blok = (gx1 - gx0 - 2f * przejscie) / 3f; Krzesel = 0;
+        var przejscia = new[] { gx0 + blok, gx0 + 2f * blok + przejscie };          // each aisle's west edge
+        var oparcie = Quaternion.Euler(8f, 0f, 0f);                                 // the back's top leans away from the track (+z)
+        for (int r = 0; r < 6; r++)
+        {
+            float z0 = gz + r * .85f, ty = y + .45f * (r + 1), zt = z0 + .85f - .10f;   // the seat's back line
+            foreach (float ax in przejscia)
+                b.BoxMinMax(beton, ax, ax + przejscie, ty - .45f, ty - .225f, z0 - .42f, z0);   // the aisle's half step up to this tier
+            for (int k = 0; k < 3; k++)
+            {
+                float bx0 = gx0 + k * (blok + przejscie) + .2f, bx1 = bx0 + blok - .4f; int n = Mathf.FloorToInt((bx1 - bx0) / rozstaw) + 1;
+                float x0 = (bx0 + bx1) * .5f - (n - 1) * rozstaw * .5f;
+                for (int j = 0; j < n; j++)
+                {
+                    float sx = x0 + j * rozstaw, sz = zt - .22f;
+                    b.BoxMinMax(czern, sx - .025f, sx + .025f, ty, ty + .38f, sz - .025f, sz + .025f);              // the pedestal
+                    b.BoxMinMax(czern, sx - .02f, sx + .02f, ty + .34f, ty + .38f, sz, zt + .02f);                   // its arm to the back
+                    b.BoxMinMax(teak, sx - .23f, sx + .23f, ty + .38f, ty + .405f, sz - .22f, sz + .22f);            // the seat's shell
+                    b.RoundedBox(skoraK, new Vector3(sx, ty + .435f, sz - .01f), new Vector3(.44f, .06f, .40f), .02f, 2);   // its cushion
+                    b.Box(teak, new Vector3(sx, ty + .64f, zt + .04f), new Vector3(.46f, .44f, .025f), oparcie);    // the back's shell
+                    b.RoundedBox(skoraK, new Vector3(sx, ty + .655f, zt + .005f), new Vector3(.42f, .34f, .05f), .02f, oparcie, 2);   // its cushion
+                    Krzesel++;
+                }
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- the paddock: the rental booth, the quads, the grandstand,
     // the start gate, the START / META arch, the light masts, the banners; the lap timer
     static BraxChampionsTorCzas Paddock(Transform g, BraxChampionsMeshBatch b)
@@ -945,9 +985,9 @@ public static class BraxChampionsTorKladow
         {
             float z0 = gz + r * .85f, ty = y + .45f * (r + 1);
             b.BoxMinMax(beton, gx0, gx1, y, ty, z0, z0 + .85f);
-            // (no seats made in code - owner 30.11 08:14-08:19; the tiers are the benches until a real seat model is in)
             W.Kolizja(new Vector3((gx0 + gx1) * .5f, (y + ty) * .5f, z0 + .425f) * K, new Vector3(gx1 - gx0, ty - y, .85f) * K, Quaternion.identity);
         }
+        Krzesla(b, gx0, gx1, gz, y);
         b.BoxMinMax(panelTrybuny, gx0, gx1, y + 2.7f, y + 3.6f, gz + 5.1f, gz + 5.2f);   // the back rail panel (graphite facade panels)
         b.BoxMinMax(stal, gx0, gx1, y + 3.6f, y + 3.65f, gz + 5.08f, gz + 5.22f);       // its steel capping
         // the cheek walls at both ends (owner 30.11 15:07, the grandstand's photo: its tiers' raw ends showed): graphite panels

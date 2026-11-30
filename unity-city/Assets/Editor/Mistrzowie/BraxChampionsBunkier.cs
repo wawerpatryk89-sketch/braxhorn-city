@@ -26,9 +26,11 @@ public static class BraxChampionsBunkier
     // owner "Go") west along z 958, 43 m clear of the track, south inside the west fence (x -504),
     // into the cut; the portal's x found on the hill (where it stands PortalNad over the floor)
     static readonly Vector2[] Wezly = { new Vector2(T.PX0, 958f), new Vector2(-468f, 958f), new Vector2(-499f, 932f), new Vector2(-499f, 846f), new Vector2(-490f, 820f), new Vector2(-478f, 812.5f), new Vector2(-470f, 812f) };
+    // the road 6 m as the Quad Park's road from the city, the cut's floor and the tunnel 6 m (owner 30.11 16:11 "Dojazd jest z
+    // głównej drogi, wszystko … idealnie, żeby nie było jeden węższy, drugi mniejszy": it was 5 m, the city's road in 6 m);
     // the cut: its floor 6 m, the terrain's cells out over 5.5 m each side (BraxChampionsTorKladow.Teren), its walls' caps
     // to 7.4 m (over the cells' halves: 1.25 x sqrt 2), the portal's headwall 6.6 m deep over the tunnel's mouth
-    public const float DrogaPol = 2.5f, WykopPol = 3f, Sciana = 2.5f, Czapa = 7.4f, Tunel = 6f, TunelH = 4.5f, PortalNad = 6.6f, Glowica = 6.6f;
+    public const float DrogaPol = 3f, WykopPol = 3f, Sciana = 2.5f, Czapa = 7.4f, Tunel = 6f, TunelH = 4.5f, PortalNad = 6.6f, Glowica = 6.6f;
     // owner 30.11 01:05: "konkretne biuro … i konkretny bunkier na te auta" - the hall 14 m longer east: the cars to CarX1, then
     // the PRL office (north) and the workshop (south) with his models (BraxChampionsBunkierWnetrze)
     public const float HallX0 = -445f, HallX1 = -379f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f, Strop = .4f, OsZ = 812f, CarX1 = -395f;
@@ -165,14 +167,14 @@ public static class BraxChampionsBunkier
     public static void Zbuduj(Transform g)
     {
         Przygotuj();
-        napisy = new BraxChampionsMeshBatch(); malowanie = new BraxChampionsMeshBatch();
+        napisy = new BraxChampionsMeshBatch(); malowanie = new BraxChampionsMeshBatch(); Lamp = 0;
         beton = BraxChampionsFoundation.SourceMaterial("bunkier_beton", "concrete_wall_008", 2.6f, new Color(1.02f, 1.01f, .99f));
         scianaWykopu = BraxChampionsFoundation.SourceMaterial("bunkier_wykop", "concrete_wall_009", 3.0f, new Color(1.04f, 1.03f, 1.01f));
         portal = BraxChampionsFoundation.SourceMaterial("bunkier_portal", "rustic_stone_wall", 1.52f, Color.white);
         // owner 30.11 15:07 (the review photos: "jak ta droga wygląda … to ma być naprawdę premium", "wykończenie … asfalty, pasy"):
         // Clean Asphalt drawn 3 m wide (its scan is 2.1 m) read as a flat grey sheet - the road and the cut's floor are now Asphalt
         // Pit Lane at its real 2 m (a dark wearing course, its aggregate and its rolled patches seen), cooled to a neutral graphite
-        asfalt = BraxChampionsFoundation.SourceMaterial("bunkier_asfalt", "asphalt_pit_lane", 2.0f, new Color(.94f, .97f, 1.03f));
+        asfalt = T.asfalt ? T.asfalt : BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "asphalt_pit_lane", 2.0f, new Color(.94f, .97f, 1.03f));   // the Quad Park's own (one asphalt from the city to the gate)
         kraweznik = BraxChampionsFoundation.SourceMaterial("bunkier_kraweznik", "granite_tile_03", 1.0f, new Color(1.05f, 1.05f, 1.05f));
         posadzka = BraxChampionsFoundation.SourceMaterial("bunkier_posadzka", "large_floor_tiles_02", 2.4f, new Color(1.0f, 1.0f, 1.02f));   // 80 cm grey stone tiles (a garage floor read brown, oil-stained)
         glazura = BraxChampionsFoundation.SourceMaterial("bunkier_glazura", "long_white_tiles", 1.27f, Color.white);
@@ -199,11 +201,11 @@ public static class BraxChampionsBunkier
         BraxChampionsBunkierWnetrze.Zbuduj(grupa);
         W.Wnetrze = wn;
         BraxChampionsLetters3D.Build(napisy, grupa, "BUNKIER KLASYKÓW", K);
-        if (!malowanie.Empty) malowanie.Build(grupa, "BUNKIER | wjazd (linie na asfalcie)", T.Folder, false, K);
+        if (!malowanie.Empty) malowanie.Build(grupa, "BUNKIER | wjazd (linie na asfalcie, latarnie)", T.Folder, true, K);
         float nad = float.PositiveInfinity;
         for (float x = HallX0; x <= HallX1; x += 2f) for (float z = HallZ0; z <= HallZ1; z += 2f) nad = Mathf.Min(nad, T.Grunt(x, z, out _, false));
         Debug.Log("MISTRZOWIE_BUNKIER floor=" + Podloga.ToString("F2") + " portalX=" + PortalX.ToString("F1") + " road=" + sD.ToString("F0") +
-                  "m cut=" + (sF - sD).ToString("F0") + "m tunnel=" + (HallX0 - PortalX).ToString("F0") + "m hall=" + (HallX1 - HallX0) + "x" + (HallZ1 - HallZ0) +
+                  "m road_w=" + (2f * DrogaPol) + "m lamps=" + Lamp + " cut=" + (sF - sD).ToString("F0") + "m tunnel=" + (HallX0 - PortalX).ToString("F0") + "m hall=" + (HallX1 - HallX0) + "x" + (HallZ1 - HallZ0) +
                   "m ground over the hall >= " + (nad - Podloga - HallH - Strop).ToString("F1") + "m classics=" + Klasykow + " tri=" + Trojkaty);
         if (nad - Podloga - HallH - Strop < 1f) BraxBuildQuality.Warn("DO POPRAWKI BUNKIER: the hall's roof lies " + (nad - Podloga - HallH - Strop).ToString("F1") + " m under the ground");
     }
@@ -258,6 +260,7 @@ public static class BraxChampionsBunkier
         T.Zapisz(g, "BUNKIER | wjazd (krawężniki granitowe)", "bunkier_krawezniki", kv.ToArray(), kn.ToArray(), ku.ToArray(), kt, kraweznik, false);
         Pobocza(g, iD);
         Linie(iD);
+        Latarnie(iD);
     }
 
     // the road's gravel shoulders (owner 30.11 15:07, the road's photo: "jak ta droga wygląda"; the kerb stood straight out of
@@ -301,6 +304,29 @@ public static class BraxChampionsBunkier
             T.Zapisz(g, "BUNKIER | wjazd (pobocza żwirowe)", "bunkier_pobocza", v.ToArray(), n.ToArray(), uv.ToArray(), t, pobocze, false);
         }
     }
+
+    // the road's lamps (owner 30.11 16:11 "wszystko … idealnie"): the Quad Park road's own - a 7.5 m steel column, its arm 1.4 m
+    // over the road, a graphite LED head - every 25 m on the road's left (south, then east: the forest's side) from 10 m out of the paddock to
+    // where the cut's walls start, 0.6 m past the kerb, each its collider
+    static void Latarnie(int iD)
+    {
+        int iK = Mathf.Max(1, s.FindIndex(q => q >= sD - 4f)); if (iK > iD) iK = iD;
+        for (float sw = 10f; sw < s[iK]; sw += 25f)
+        {
+            int i = s.FindIndex(q => q >= sw); if (i < 1) continue;
+            var d = (p[Mathf.Min(i + 1, p.Count - 1)] - p[i - 1]).normalized; var l = new Vector2(-d.y, d.x);
+            var q = p[i] + l * (DrogaPol + .3f + .6f); float ly = T.Grunt(q.x, q.y);
+            var dol = new Vector3(q.x, ly, q.y); var ku = new Vector3(-l.x, 0f, -l.y);
+            malowanie.Cylinder(T.stal, dol, .08f, 7.5f, 10);
+            malowanie.Tube(T.stal, dol + Vector3.up * 7.45f, dol + Vector3.up * 7.6f + ku * 1.4f, .05f, 8);
+            var g = dol + Vector3.up * 7.58f + ku * 1.5f; var obr = Quaternion.LookRotation(ku);
+            malowanie.Box(T.czern, g, new Vector3(.5f, .16f, .8f), obr);
+            malowanie.Box(T.led, g - Vector3.up * .09f, new Vector3(.4f, .02f, .7f), obr);
+            W.Kolizja(S(dol.x, ly + 3.75f, dol.z), new Vector3(.2f, 7.5f, .2f) * K, Quaternion.identity);
+            Lamp++;
+        }
+    }
+    public static int Lamp;
 
     // the road's lines (owner 30.11 15:07-15:08: "asfalty … pasy, nie pasy … wszystko"), painted as the Quad Park's own road:
     // white edges 0.3 m in, 12 cm wide, and a dashed centre (3 m line, 3 m gap) from the paddock to the cut; in the cut the
