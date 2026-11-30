@@ -62,9 +62,13 @@ class Parking(unittest.TestCase):
         x0, x1, z0, z1 = (const(n) for n in ("ParkingX0", "ParkingX1", "ParkingZ0", "ParkingZ1"))
         self.assertEqual((x0, x1, z0, z1), (-58.0, -30.0, 926.0, 970.0))
         self.assertIn("var rzedy = new[] { (932f, 937f), (937f, 942f), (948f, 953f), (953f, 958f), (964f, 969f) };", TOR)
-        # 2.5 x 5 m bays, 6 m aisles, 40 bays, two for the disabled
-        self.assertIn("bx1 = bx0 + 8 * 2.5f", TOR)
-        self.assertIn("foreach (int k in new[] { 6, 7 })", TOR)
+        # 2.5 x 5 m bays, 6 m aisles, 35 bays between planted islands (a tree, a lamp), two for the disabled
+        self.assertIn("bx0 = ParkingX0 + 2.5f, bx1 = bx0 + 7 * 2.5f", TOR)
+        self.assertIn("foreach (int k in new[] { 5, 6 })", TOR)
+        self.assertIn("DrzewaParkingu.Add(", TOR)
+        self.assertIn("BraxChampionsLasKladow.Dodatkowe.AddRange(T.DrzewaParkingu);", KLUB)
+        self.assertLess(KLUB.index("BraxChampionsLasKladow.Dodatkowe.Clear();"), KLUB.index("Dodatkowe.AddRange(T.DrzewaParkingu)"))
+        self.assertGreaterEqual(const("ParkingX1") - 5.9, -58.0 + 2.5 + 7 * 2.5 + 1.95)         # the east lane ~6 m past the islands
         # clear of the club's plaza (z 976.5), the VIP terrace (x -91..-63), inside the site's rim band
         self.assertLess(z1, 976.5)
         self.assertGreater(x0, -63.0)
@@ -90,12 +94,19 @@ class Wypozyczalnia(unittest.TestCase):
         self.assertGreater(d, 2.03 + 1.5)                                                    # the Rancher's length
 
     def test_office_premium(self):
-        for slug in ("terrazzo_tiles", "hinoki_planks", "marble_01", "brown_leather", "rubber_tiles", "blue_metal_plate", "granite_tile_03", "clean_asphalt"):
+        # 30.11 02:29 (owner: "to biuro wypożyczalni … kpina, to nie biuro"): the office is the clubhouse's ground floor under the
+        # VIP terrace (a storey high), by the car park - floor-to-ceiling glass, clad ends, its entrance to the car park
+        for slug in ("terrazzo_tiles", "hinoki_planks", "marble_01", "rectangular_facade_tiles", "white_stucco_02", "rubber_tiles", "blue_metal_plate", "granite_tile_03", "clean_asphalt"):
             self.assertIn(slug, POLYHAVEN)
-        self.assertIn("float bx0 = -69f, bx1 = -55f, bz0 = 997.6f, bz1 = 1004.1f, bh = 3.6f", TOR)
-        self.assertIn('"WYPOŻYCZALNIA KŁADÓW"', TOR)
-        self.assertIn("BraxChampionsKlubKladow.Sofa(b,", TOR)
-        self.assertIn("internal static void Sofa(", KLUB)
+        self.assertIn("static void Klubowy(BraxChampionsMeshBatch b, float y, float yd)", KLUB)
+        self.assertIn("Klubowy(b, y, yd);", KLUB)
+        self.assertEqual(const("TH", KLUB), 3.6)
+        self.assertGreater(const("TH", KLUB) - .4 - .17, 2.9)                                # 3 m clear inside
+        self.assertIn('"WYPOŻYCZALNIA KŁADÓW"', KLUB)
+        self.assertNotIn("bx0 = -69f", TOR)                                                  # the small pavilion behind the stalls gone
+        # its entrance faces the car park (east), clear of it
+        self.assertLess(const("TX1", KLUB) + 2.05, const("ParkingX0"))
+        self.assertIn("Sofa(b, new Vector3(lx, y + .17f, cz + 1.25f), 0f, 2.1f);", KLUB)
 
 
 class Rampy(unittest.TestCase):

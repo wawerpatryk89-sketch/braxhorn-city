@@ -27,14 +27,21 @@ public static class BraxChampionsKlubKladow
     public const float WiataH = 4.3f, WiataX0 = -80.5f, WiataX1 = -43.5f, WiataZ0 = 977.6f, WiataZ1 = 995.6f;
     // the rental's bays (owner 30.11 01:15 "kłady stoją na jakichś podestach, bez sensu, żadnych podestów, jakieś boksy"; 01:49
     // "kłady poustawiać gdzieś jako do wypożyczalni"): six stalls under the canopy, three either side of the walk to the
-    // booth's counter, each 3.2 m wide and 4.2 m deep, the quad on its rubber floor facing out to the paddock
-    public const float BoksW = 3.2f, BoksD = 4.2f, BoksTylZ = 995.3f, BoksH = 1.25f, TylH = 2.6f, SrodekX = -62f, Przejscie = 12.8f;
+    // booth's counter, each 3.2 m wide and 4.2 m deep, the quad on its rubber floor facing out to the paddock; (30.11 02:29: the
+    // office moved into the clubhouse under the terrace - the six stalls side by side, one timber wall behind them all)
+    public const float BoksW = 3.2f, BoksD = 4.2f, BoksTylZ = 995.3f, BoksH = 1.25f, TylH = 3.4f, SrodekX = -62f, Przejscie = 0f;
     // the terrace over the start (the start gate at x -72 below it)
-    public const float TX0 = -91f, TX1 = -63f, TZ0 = 937.5f, TZ1 = 946.5f, TH = 2.6f, Balustrada = 1.1f;
-    public const float SchodyZ0 = 940f, SchodyZ1 = 944f, Stopien = .1625f, Bieg = .3f;   // the stairs down its west side, 4 m wide
-    public const int Stopni = 16;
+    // (30.11: a storey high over the clubhouse's ground floor - the rental office - not a deck on stilts)
+    public const float TX0 = -91f, TX1 = -63f, TZ0 = 937.5f, TZ1 = 946.5f, TH = 3.6f, Balustrada = 1.1f;
+    public const float SchodyZ0 = 940f, SchodyZ1 = 944f, Stopien = .163636f, Bieg = .3f;   // the stairs down its west side, 4 m wide
+    public const int Stopni = 22;
+    // the clubhouse's ground floor under the terrace (owner 30.11 02:29 "to biuro wypożyczalni … to jest kpina, to nie biuro";
+    // 02:31 "popatrz na internecie": the motorsport clubhouses - Area 27, Ten Tenths - a dark clad two-storey box, floor-to-
+    // ceiling glass under a deep timber soffit, the roof a terrace over the track): its walls 1.2 m in under the terrace's
+    // front (a shaded porch along the track), 0.3 m in elsewhere; its entrance in the east end facing the car park
+    public const float KX0 = TX0 + .3f, KX1 = TX1 - .3f, KZ0 = TZ0 + 1.2f, KZ1 = TZ1 - .3f, KDrzwiZ = 942f;
 
-    static Material granit, deski, teak, marmur, boucle, plotno, guma, drewnoBoksu, szklo;
+    static Material granit, deski, teak, marmur, boucle, plotno, guma, drewnoBoksu, szklo, szkloKlubu, elewacja, terrazzo, sufit;
     static void Materialy()
     {
         granit = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_granit", "granite_tile_04", 2f, new Color(1.02f, 1f, .98f));
@@ -46,6 +53,10 @@ public static class BraxChampionsKlubKladow
         guma = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_guma", "rubber_tiles", 1f, new Color(.55f, .55f, .57f));   // the stalls' rubber floor
         drewnoBoksu = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_boks", "hinoki_planks", 1.89f, Color.white);   // as the canopy's soffit
         szklo = BraxChampionsHarbour.Surface("tor_kladow_klub_szklo", new Color(.72f, .80f, .84f, .22f), .04f, 0f, null, true);
+        szkloKlubu = BraxChampionsHarbour.Surface("tor_kladow_klub_szklo_okna", new Color(.30f, .36f, .40f, .38f), .03f, .2f, null, true);   // tinted glazing
+        elewacja = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_elewacja", "rectangular_facade_tiles", 1.2f, Color.white);   // dark vertical ceramic cladding
+        terrazzo = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_terrazzo", "terrazzo_tiles", 1.2f, Color.white);
+        sufit = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_sufit", "white_stucco_02", 2f, new Color(1.05f, 1.04f, 1.02f));
     }
 
     public static int Klady;
@@ -55,6 +66,7 @@ public static class BraxChampionsKlubKladow
     {
         Materialy();
         BraxChampionsLasKladow.Dodatkowe.Clear();
+        BraxChampionsLasKladow.Dodatkowe.AddRange(T.DrzewaParkingu);                // the car park's islands' trees
         Plac(g, b, y, czas, wolne, jazda);
         Taras(b, y);
     }
@@ -76,17 +88,26 @@ public static class BraxChampionsKlubKladow
             b.BoxMinMax(T.stal, x0 + .02f, x1 - .02f, yp, yp + .015f, zf, zf + .06f);                                   // the floor's front edge
             b.BoxMinMax(drewnoBoksu, x0, x1, yp, yp + TylH, zt - .1f, zt);                                             // the back wall
             b.BoxMinMax(T.stal, x0, x1, yp + TylH, yp + TylH + .05f, zt - .12f, zt + .02f);
-            BraxChampionsLetters3D.Text(b, T.zloto, T.czern, (i + 1).ToString(), new Vector3(xc, yp + 1.75f, zt - .11f), 180f, .42f, .03f, .14f, 0f);
+            BraxChampionsLetters3D.Text(b, T.zloto, T.czern, (i + 1).ToString(), new Vector3(xc, yp + 1.55f, zt - .11f), 180f, .42f, .03f, .14f, 0f);
             W.Kolizja(new Vector3(xc, yp + TylH * .5f, zt - .05f) * K, new Vector3(BoksW, TylH, .1f) * K, Quaternion.identity);
             foreach (float xs in new[] { x0, x1 })
             {
-                if (i != 0 && i != 3 && xs == x0) continue;                                                               // shared partitions once
+                if (i != 0 && xs == x0) continue;                                                                         // shared partitions once
                 b.BoxMinMax(drewnoBoksu, xs - .04f, xs + .04f, yp, yp + BoksH, zf, zt - .1f);
                 b.BoxMinMax(T.stal, xs - .05f, xs + .05f, yp + BoksH, yp + BoksH + .04f, zf, zt - .1f);
                 W.Kolizja(new Vector3(xs, yp + BoksH * .5f, (zf + zt - .1f) * .5f) * K, new Vector3(.1f, BoksH, BoksD - .1f) * K, Quaternion.identity);
             }
             miejsca[i] = new Vector3(xc, yp + .02f, zt - BoksD * .55f);
         }
+        // the wall on either side of the stalls to the canopy's ends, BRAXHORN QUAD CLUB over the stalls
+        float sx0 = SrodekX - 3 * BoksW, sx1 = SrodekX + 3 * BoksW;
+        foreach (var (a0, a1) in new[] { (WiataX0 + .8f, sx0), (sx1, WiataX1 - .8f) })
+        {
+            b.BoxMinMax(drewnoBoksu, a0, a1, yp, yp + TylH, zt - .1f, zt);
+            b.BoxMinMax(T.stal, a0, a1, yp + TylH, yp + TylH + .05f, zt - .12f, zt + .02f);
+            W.Kolizja(new Vector3((a0 + a1) * .5f, yp + TylH * .5f, zt - .05f) * K, new Vector3(a1 - a0, TylH, .1f) * K, Quaternion.identity);
+        }
+        BraxChampionsLetters3D.Text(b, T.zloto, T.czern, "BRAXHORN QUAD CLUB", new Vector3(SrodekX, yp + 2.6f, zt - .11f), 180f, .45f, .04f, .14f, 6 * BoksW - 1f);
         // the quads in them, facing the paddock
         Klady = 0;
         for (int i = 0; i < BraxChampionsKlady.Flota.Length; i++)
@@ -109,6 +130,24 @@ public static class BraxChampionsKlubKladow
             W.Kolizja(new Vector3(cx, (yp + yw) * .5f, cz) * K, new Vector3(.24f, WiataH - PlacH, .24f) * K, Quaternion.identity);
         }
         BraxChampionsLetters3D.Text(b, T.zloto, T.czern, "BRAXHORN QUAD CLUB", new Vector3(SrodekX, yw + .08f, WiataZ0 - .01f), 180f, .3f, .03f, .14f, WiataX1 - WiataX0 - 4f);
+        // along the plaza's front, outside the stalls' way out: two planters with young pines and two teak benches
+        int nd = 0;
+        foreach (float px in new[] { -76.5f, -47.5f })
+        {
+            float pz = PlacZ0 + .9f;
+            b.BoxMinMax(T.czern, px - .5f, px + .5f, yp, yp + .75f, pz - .5f, pz + .5f);
+            b.BoxMinMax(T.sciolka, px - .44f, px + .44f, yp + .75f, yp + .77f, pz - .44f, pz + .44f);
+            W.Kolizja(new Vector3(px, yp + .375f, pz) * K, new Vector3(1f, .75f, 1f) * K, Quaternion.identity);
+            BraxChampionsLasKladow.Dodatkowe.Add(new BraxChampionsLasKladow.Drzewo { x = px, z = pz, y = yp + .77f, karta = nd % 2 == 0 ? 6 : 7, skala = 1.9f + .1f * nd, obrot = 53f * nd, odcien = 0f });
+            nd++;
+        }
+        foreach (float bx in new[] { -73.5f, -50.5f })
+        {
+            float bz = PlacZ0 + .9f;
+            b.BoxMinMax(T.czern, bx - 1.1f, bx - .95f, yp, yp + .42f, bz - .2f, bz + .2f); b.BoxMinMax(T.czern, bx + .95f, bx + 1.1f, yp, yp + .42f, bz - .2f, bz + .2f);
+            b.BoxMinMax(teak, bx - 1.2f, bx + 1.2f, yp + .42f, yp + .47f, bz - .22f, bz + .22f);
+            W.Kolizja(new Vector3(bx, yp + .24f, bz) * K, new Vector3(2.4f, .47f, .44f) * K, Quaternion.identity);
+        }
         // the two feather flags at the plaza's front corners (black, gold edge, orange)
         foreach (float fx in new[] { PlacX0 - 1.5f, PlacX1 + .7f })
         {
@@ -129,12 +168,14 @@ public static class BraxChampionsKlubKladow
         b.BoxMinMax(T.czern, TX0, TX1, yd - .4f, yd - .05f, TZ0, TZ1);
         b.Box(deski, new Vector3(xm, yd - .025f, (TZ0 + TZ1) * .5f), new Vector3(TX1 - TX0 - .04f, .05f, TZ1 - TZ0 - .04f), Quaternion.identity, false);
         W.Kolizja(new Vector3(xm, yd - .2f, (TZ0 + TZ1) * .5f) * K, new Vector3(TX1 - TX0, .4f, TZ1 - TZ0) * K, Quaternion.identity);
-        foreach (float cx in new[] { TX0 + .3f, -84f, -77f, -70f, TX1 - .3f })
-            foreach (float cz in new[] { TZ0 + .3f, TZ1 - .3f })
-            {
-                b.BoxMinMax(T.czern, cx - .13f, cx + .13f, y, yd - .4f, cz - .13f, cz + .13f);
-                W.Kolizja(new Vector3(cx, y + (TH - .4f) * .5f, cz) * K, new Vector3(.26f, TH - .4f, .26f) * K, Quaternion.identity);
-            }
+        // its front columns along the porch: 0.5 m square, clad as the walls
+        foreach (float cx in new[] { TX0 + .35f, -84f, -77f, -70f, TX1 - .35f })
+        {
+            b.BoxMinMax(elewacja, cx - .25f, cx + .25f, y, yd - .4f, TZ0 + .1f, TZ0 + .6f);
+            W.Kolizja(new Vector3(cx, y + (TH - .4f) * .5f, TZ0 + .35f) * K, new Vector3(.5f, TH - .4f, .5f) * K, Quaternion.identity);
+        }
+        b.BoxMinMax(deski, TX0 + .05f, TX1 - .05f, yd - .45f, yd - .41f, TZ0 + .05f, KZ0);                // the porch's timber soffit
+        Klubowy(b, y, yd);
         BraxChampionsLetters3D.Text(b, T.zloto, T.czern, "BRAXHORN VIP", new Vector3(xm, yd - .33f, TZ0 - .01f), 180f, .2f, .02f, .16f, 12f);
         // the glass balustrade with its teak handrail: the front full length, the sides between, the back either side of the stairs
         float hr = yd + Balustrada;
@@ -209,6 +250,84 @@ public static class BraxChampionsKlubKladow
             BraxChampionsLasKladow.Dodatkowe.Add(new BraxChampionsLasKladow.Drzewo { x = px, z = pz, y = yd + .9f, karta = n % 2 == 0 ? 7 : 6, skala = 2f + .1f * n, obrot = 37f * n, odcien = 0f });
             n++;
         }
+    }
+
+    /// <summary>The clubhouse's ground floor: the quad rental's office (reception, the helmet wall, a lounge) behind floor-to-
+    /// ceiling glass to the track and to the paddock, its ends clad (Rectangular Facade Tiles), the entrance in the east end under
+    /// a steel canopy with WYPOŻYCZALNIA KŁADÓW over it; terrazzo, a white ceiling, warm lights.</summary>
+    static void Klubowy(BraxChampionsMeshBatch b, float y, float yd)
+    {
+        float ys = yd - .42f, yg = 3.0f;                                                  // the ceiling; the glass to 3.0 m
+        b.BoxMinMax(granit, KX0 - .1f, KX1 + 1.6f, y - .05f, y + .15f, KZ0 - .1f, KZ1 + .1f);   // its plinth, the step at the door
+        b.BoxMinMax(terrazzo, KX0 + .2f, KX1 - .2f, y + .15f, y + .17f, KZ0 + .1f, KZ1 - .1f);
+        b.BoxMinMax(sufit, KX0 + .2f, KX1 - .2f, ys - .02f, ys, KZ0 + .1f, KZ1 - .1f);
+        // the long sides: glass between black mullions every 1.75 m, a clad band over it to the terrace's slab
+        foreach (float zc in new[] { KZ0, KZ1 })
+        {
+            for (float x = KX0; x < KX1 - .01f; x += 1.75f)
+            {
+                float x1 = Mathf.Min(x + 1.75f, KX1);
+                b.BoxMinMax(T.czern, x - .05f, x + .05f, y + .15f, y + yg, zc - .06f, zc + .06f);
+                b.BoxMinMax(szkloKlubu, x + .05f, x1 - .05f, y + .17f, y + yg, zc - .02f, zc + .02f);
+            }
+            b.BoxMinMax(T.czern, KX1 - .05f, KX1, y + .15f, y + yg, zc - .06f, zc + .06f);
+            b.BoxMinMax(T.czern, KX0, KX1, y + yg, y + yg + .08f, zc - .07f, zc + .07f);
+            b.BoxMinMax(elewacja, KX0, KX1, y + yg + .08f, yd - .4f, zc - .1f, zc + .1f);
+            W.Kolizja(new Vector3((KX0 + KX1) * .5f, y + 1.6f, zc) * K, new Vector3(KX1 - KX0, 3.2f, .12f) * K, Quaternion.identity);
+        }
+        // the ends: clad, the west one whole (the stairs beside it), the east one with the entrance (a 2.4 m glazed door)
+        b.BoxMinMax(elewacja, KX0 - .25f, KX0, y + .15f, yd - .4f, KZ0 - .1f, KZ1 + .1f);
+        W.Kolizja(new Vector3(KX0 - .125f, y + 1.6f, (KZ0 + KZ1) * .5f) * K, new Vector3(.25f, 3.2f, KZ1 - KZ0) * K, Quaternion.identity);
+        float d0 = KDrzwiZ - 1.2f, d1 = KDrzwiZ + 1.2f;
+        b.BoxMinMax(elewacja, KX1, KX1 + .25f, y + .15f, yd - .4f, KZ0 - .1f, d0);
+        b.BoxMinMax(elewacja, KX1, KX1 + .25f, y + .15f, yd - .4f, d1, KZ1 + .1f);
+        b.BoxMinMax(elewacja, KX1, KX1 + .25f, y + 2.6f, yd - .4f, d0, d1);
+        foreach (var (z0, z1) in new[] { (KZ0, d0), (d1, KZ1) }) W.Kolizja(new Vector3(KX1 + .125f, y + 1.6f, (z0 + z1) * .5f) * K, new Vector3(.25f, 3.2f, z1 - z0) * K, Quaternion.identity);
+        b.BoxMinMax(T.czern, KX1 + .02f, KX1 + .28f, y + 2.5f, y + 2.6f, d0 - .05f, d1 + .05f);                   // its frame
+        foreach (float zf in new[] { d0 - .05f, d1 }) b.BoxMinMax(T.czern, KX1 + .02f, KX1 + .28f, y + .15f, y + 2.6f, zf, zf + .05f);
+        b.BoxMinMax(szkloKlubu, KX1 - .1f, KX1 - .06f, y + .17f, y + 2.5f, d1 - .05f, d1 + 1.1f);                 // its leaf slid open
+        // the entrance canopy: a black steel box 1.8 m out, its timber soffit; the name over it on the cladding
+        b.BoxMinMax(T.czern, KX1 + .25f, KX1 + 2.05f, y + 2.75f, y + 3.15f, d0 - 1.0f, d1 + 1.0f);
+        b.BoxMinMax(deski, KX1 + .3f, KX1 + 2.0f, y + 2.73f, y + 2.75f, d0 - .95f, d1 + .95f);
+        BraxChampionsLetters3D.Text(b, T.biel, T.czern, "WYPOŻYCZALNIA KŁADÓW", new Vector3(KX1 + 2.06f, y + 2.83f, KDrzwiZ), 90f, .22f, .02f, .14f, d1 - d0 + 1.8f);
+        BraxChampionsLetters3D.Text(b, T.zloto, T.czern, "BRAXHORN QUAD PARK", new Vector3((KX0 + KX1) * .5f, y + yg + .3f, KZ1 + .11f), 0f, .42f, .04f, .14f, KX1 - KX0 - 4f);
+        // two planters with young pines either side of the door
+        int n = 0;
+        foreach (float pz in new[] { d0 - 1.4f, d1 + 1.4f })
+        {
+            float px = KX1 + 1.1f;
+            b.BoxMinMax(T.czern, px - .45f, px + .45f, y + .15f, y + .85f, pz - .45f, pz + .45f);
+            b.BoxMinMax(T.sciolka, px - .4f, px + .4f, y + .85f, y + .87f, pz - .4f, pz + .4f);
+            W.Kolizja(new Vector3(px, y + .5f, pz) * K, new Vector3(.9f, .7f, .9f) * K, Quaternion.identity);
+            BraxChampionsLasKladow.Dodatkowe.Add(new BraxChampionsLasKladow.Drzewo { x = px, z = pz, y = y + .87f, karta = 7 - n, skala = 1.7f, obrot = 40f * n, odcien = 0f });
+            n++;
+        }
+        // inside: the reception counter (timber, a marble top) facing the door, the helmet wall behind it on the west end, the
+        // logo over the helmets; the lounge in the east half: two sofas and two armchairs round a marble table, a rug
+        float cx = KX0 + 7.5f, cz = (KZ0 + KZ1) * .5f;
+        b.BoxMinMax(drewnoBoksu, cx - .4f, cx + .4f, y + .17f, y + 1.05f, cz - 2.6f, cz + 2.6f);
+        b.BoxMinMax(marmur, cx - .5f, cx + .45f, y + 1.05f, y + 1.1f, cz - 2.7f, cz + 2.7f);
+        W.Kolizja(new Vector3(cx, y + .6f, cz) * K, new Vector3(.9f, 1f, 5.4f) * K, Quaternion.identity);
+        b.BoxMinMax(drewnoBoksu, KX0 + .02f, KX0 + .06f, y + .17f, ys, KZ0 + .4f, KZ1 - .4f);                       // the west wall's timber
+        Color[] kolory = { new Color(.75f, .06f, .05f), new Color(.08f, .2f, .65f), new Color(.92f, .92f, .9f), new Color(.6f, .85f, .08f), new Color(1f, .42f, .02f), new Color(.38f, .16f, .66f) };
+        for (int i = 0; i < 12; i++)
+        {
+            var kask = BraxChampionsHarbour.Surface("tor_kladow_kask_" + (i % 6), kolory[i % 6], .25f, .1f);
+            float kz = cz - 3.75f + (i % 6) * 1.5f, ky = y + (i < 6 ? 1.25f : 1.85f), kx = KX0 + .3f;
+            b.BoxMinMax(T.stal, kx - .25f, kx + .12f, ky - .03f, ky, kz - .2f, kz + .2f);                          // its shelf
+            b.Lathe(kask, new Vector3(kx, ky, kz), new[] { new Vector2(0f, 0f), new Vector2(.15f, .02f), new Vector2(.16f, .14f), new Vector2(.11f, .26f), new Vector2(0f, .3f) }, 14);
+            b.BoxMinMax(T.czern, kx + .13f, kx + .17f, ky + .1f, ky + .17f, kz - .11f, kz + .11f);                   // the visor (towards the room)
+        }
+        BraxChampionsLetters3D.Text(b, T.zloto, T.czern, "BRAXHORN", new Vector3(KX0 + .08f, y + 2.5f, cz), 90f, .4f, .04f, .14f, 0f);
+        float lx = KX1 - 6.5f;
+        b.BoxMinMax(plotno, lx - 2f, lx + 2f, y + .17f, y + .18f, cz - 1.6f, cz + 1.6f);                                // the rug
+        Sofa(b, new Vector3(lx, y + .17f, cz + 1.25f), 0f, 2.1f);                                                       // facing the track's glass
+        Sofa(b, new Vector3(lx, y + .17f, cz - 1.25f), 180f, 2.1f);
+        foreach (float sx in new[] { -1f, 1f }) Sofa(b, new Vector3(lx + sx * 1.9f, y + .17f, cz), sx < 0 ? -90f : 90f, .85f);
+        b.BoxMinMax(teak, lx - .55f, lx + .55f, y + .17f, y + .47f, cz - .35f, cz + .35f);
+        b.BoxMinMax(marmur, lx - .6f, lx + .6f, y + .47f, y + .51f, cz - .4f, cz + .4f);
+        // its lights (two warm points under the ceiling)
+        foreach (float x in new[] { cx, lx }) W.Lampa("TOR DO KŁADÓW | klub: biuro wypożyczalni lampa", new Vector3(x, ys - .3f, cz) * K, 1.2f, 9f * K, new Color(1f, .9f, .78f));
     }
 
     /// <summary>A teak seat (a sofa of len m or an armchair), its back away from where it faces (yaw 0: facing -z), bouclé

@@ -57,6 +57,9 @@ class Paczka(unittest.TestCase):
         # owner 01:57: "żadnego baru nie kazałem robić … to miało być na wystawkę" - the figure and its sign on show, no counter
         self.assertNotIn("static void Bar(", WN)
         self.assertIn("static void Wystawka()", WN)
+        # 02:30 (owner: "wybrał miejsce naprawdę najgorsze"): at the end of the aisle on the hall's axis, facing the tunnel
+        self.assertIn('Postaw("kujawiak_figura", xc, h, B.OsZ, -90f, false, 0f, .006f);', WN)
+        self.assertIn("float x1 = B.HallX1 - .25f", WN)
 
 
 class Wykonczenie(unittest.TestCase):

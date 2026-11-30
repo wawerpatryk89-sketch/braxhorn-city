@@ -250,7 +250,7 @@ class Tor(unittest.TestCase):
 
     def test_paddock_and_timer(self):
         for s in ('"WYPOŻYCZALNIA KŁADÓW"', '"BRAXHORN"', '"BRAXHORN QUAD CROSS"'):
-            self.assertIn(s, TOR)
+            self.assertIn(s, TOR + KLUB)                       # (30.11: the rental office is the clubhouse, BraxChampionsKlubKladow)
         self.assertIn('"BRAXHORN QUAD CLUB"', KLUB)
         self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 180f, czas, wolne, jazda);", KLUB)
         self.assertIn("BraxChampionsKlubKladow.Zbuduj(g, b, y, czas, wolne, jazda);", TOR)
@@ -762,13 +762,14 @@ class KlubKladow(unittest.TestCase):
         self.assertNotRegex(KLUB, r"\bT\.led\b|Emission")                                         # nothing glows
 
     def test_vip_terrace(self):
-        # 2.6 m up over the start gate (x -72), in the paddock, clear of the grandstand and the riders' park
+        # a storey up (3.6 m, the clubhouse under it) over the start gate (x -72), in the paddock, clear of the grandstand and the riders' park
         tx0, tx1, tz0, tz1 = (const(n, KLUB) for n in ("TX0", "TX1", "TZ0", "TZ1"))
         self.assertTrue(tx0 < const("BramkaX") < tx1)
-        self.assertGreaterEqual(tz0, const("PZ0")); self.assertGreater(tx0 - 4.5, -108)            # the grandstand ends at x -108
+        stopni = int(re.search(r"public const int Stopni = (\d+);", KLUB).group(1))
+        self.assertGreaterEqual(tz0, const("PZ0")); self.assertGreater(tx0 - (stopni - 1) * const("Bieg", KLUB), -108)   # the grandstand ends at x -108
         self.assertLess(tz1, const("ParkZ") - 4)
         self.assertIn("foreach (float px in new[] { -98f })", TOR)                           # the middle banner gave way
-        # the balustrade 1.1 m (the building code's for a terrace), glass with a teak handrail; the stairs 16 x 16.25 = 2.6 m
+        # the balustrade 1.1 m (the building code's for a terrace), glass with a teak handrail; the stairs 22 x 16.4 = 3.6 m
         self.assertEqual(const("Balustrada", KLUB), 1.1)
         self.assertAlmostEqual(int(re.search(r"public const int Stopni = (\d+);", KLUB).group(1)) * const("Stopien", KLUB), const("TH", KLUB), 3)
         st, bg = const("Stopien", KLUB), const("Bieg", KLUB)

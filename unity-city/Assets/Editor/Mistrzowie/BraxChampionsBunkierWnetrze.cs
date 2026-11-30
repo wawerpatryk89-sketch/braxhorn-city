@@ -73,7 +73,7 @@ public static class BraxChampionsBunkierWnetrze
         return Postaw(nazwa, x + n.x * d, y, z + n.y * d, Mathf.Atan2(n.x, n.y) * Mathf.Rad2Deg);
     }
 
-    static Material panel, tynk, parkiet, sufitBiura, wisnia, blacha, blatWarsztatu, antypo, granit;
+    static Material panel, tynk, parkiet, sufitBiura, wisnia, blacha, blatWarsztatu, antypo, granit, aksamit, chrom;
 
     public static void Zbuduj(Transform g)
     {
@@ -88,6 +88,8 @@ public static class BraxChampionsBunkierWnetrze
         blatWarsztatu = BraxChampionsFoundation.SourceMaterial("bunkier_warsztat_blat", "wood_table", 1.5f, Color.white);
         antypo = BraxChampionsFoundation.SourceMaterial("bunkier_warsztat_posadzka", "anti_slip_concrete", 2.0f, new Color(1.0f, 1.0f, 1.02f));
         granit = BraxChampionsFoundation.LibraryMarble("bunkier_bar_blat", new Color(.26f, .27f, .27f), 1.0f);
+        chrom = BraxChampionsFoundation.LibraryMetal("bunkier_wystawka_chrom", new Color(.82f, .82f, .84f));          // the posts' polished steel
+        aksamit = BraxChampionsFoundation.SourceMaterial("bunkier_wystawka_aksamit", "velour_velvet", .5f, new Color(.62f, .06f, .07f));   // the display's rope
         foreach (var m in new[] { panel, tynk, parkiet, sufitBiura, wisnia, blacha, blatWarsztatu, antypo, granit }) BraxChampionsInteriorLight.Apply(m, .9f);
         Biuro();
         Warsztat();
@@ -249,16 +251,33 @@ public static class BraxChampionsBunkierWnetrze
     }
 
     // ---------------------------------------------------------------- the Kujawiak display
-    // owner 01:57: no bar - the beer man and the beer sign are things on show ("na wystawkę"): the figure on a low cherry
-    // plinth with a granite top by the north wall, the sign over it, a warm light on them
+    // owner 01:57: no bar - the beer man and the beer sign are things on show ("na wystawkę"); 02:30 (it stood by a column in
+    // a corner: "wybrał miejsce naprawdę najgorsze"): at the end of the aisle, on the hall's axis under KLASYKI BRAXHORN,
+    // facing the tunnel - the first thing seen coming in, at the end of the walk between the cars. A cherry plinth with a
+    // granite top, the sign on the wall over it, a velvet rope on two steel posts before it, a warm light on it.
     static void Wystawka()
     {
-        float x0 = -391.45f, x1 = -390.55f, z1 = B.HallZ1 - .15f, z0 = z1 - .9f, h = .8f;
+        float x1 = B.HallX1 - .25f, x0 = x1 - .8f, z0 = B.OsZ - .45f, z1 = B.OsZ + .45f, h = .95f, xc = (x0 + x1) * .5f;
         W.MM(wisnia, x0 * K, x1 * K, F * K, (F + h - .04f) * K, z0 * K, z1 * K, true);
         W.MM(granit, (x0 - .04f) * K, (x1 + .04f) * K, (F + h - .04f) * K, (F + h) * K, (z0 - .04f) * K, (z1 + .04f) * K);
         W.MM(B.stal, (x0 - .02f) * K, (x1 + .02f) * K, F * K, (F + .08f) * K, (z0 - .02f) * K, (z1 + .02f) * K);       // its plinth foot
-        Postaw("kujawiak_figura", (x0 + x1) * .5f, h, (z0 + z1) * .5f, 180f, false, 0f, .01f);
-        NaScianie("kujawiak_tabliczka", (x0 + x1) * .5f, 2.25f, B.HallZ1 - .03f, new Vector2(0f, -1f));
-        W.Lampa("bunkier wystawka lampa", S((x0 + x1) * .5f, 3.0f, z0 - .6f), 1.0f, 6f * K, new Color(1f, .86f, .66f));
+        Postaw("kujawiak_figura", xc, h, B.OsZ, -90f, false, 0f, .006f);
+        NaScianie("kujawiak_tabliczka", B.HallX1, 2.3f, B.OsZ, new Vector2(-1f, 0f));
+        // the rope before it: two polished posts 0.95 m on round-ish bases, a red velvet rope sagging between them
+        float xr = x0 - .9f, za = B.OsZ - 1.1f, zb = B.OsZ + 1.1f;
+        foreach (float zs in new[] { za, zb })
+        {
+            W.MM(chrom, (xr - .15f) * K, (xr + .15f) * K, F * K, (F + .025f) * K, (zs - .15f) * K, (zs + .15f) * K);
+            W.MM(chrom, (xr - .025f) * K, (xr + .025f) * K, F * K, (F + .95f) * K, (zs - .025f) * K, (zs + .025f) * K, true);
+            W.MM(chrom, (xr - .04f) * K, (xr + .04f) * K, (F + .95f) * K, (F + 1.0f) * K, (zs - .04f) * K, (zs + .04f) * K);
+        }
+        Vector3 Lina(float t) => new Vector3(xr, .9f - .16f * 4f * t * (1f - t), Mathf.Lerp(za + .03f, zb - .03f, t));
+        for (int k = 0; k < 12; k++)
+        {
+            var a0 = Lina(k / 12f); var a1 = Lina((k + 1) / 12f); var d = a1 - a0;
+            W.OBox(aksamit, S((a0.x + a1.x) * .5f, (a0.y + a1.y) * .5f, (a0.z + a1.z) * .5f), new Vector3(.035f, .035f, d.magnitude + .004f) * K,
+                   Quaternion.LookRotation(new Vector3(0f, d.y, d.z).normalized, Vector3.up));
+        }
+        W.Lampa("bunkier wystawka lampa", S(x0 - 1.2f, 3.4f, B.OsZ), 1.3f, 6f * K, new Color(1f, .86f, .66f));
     }
 }
