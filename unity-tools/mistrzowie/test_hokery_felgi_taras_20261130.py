@@ -26,9 +26,9 @@ def glb(path):
 
 
 class Felgi(unittest.TestCase):
-    def test_three_rims_cut_from_the_cars_pinned_and_without_tyres(self):
+    def test_two_rims_cut_from_the_cars_pinned_and_without_tyres(self):
         names = re.search(r"Felgi = \{ ([^}]+) \}", REK).group(1).replace('"', "").replace(" ", "").split(",")
-        self.assertEqual(names, ["s4", "918", "r8"])
+        self.assertEqual(names, ["s4", "r8"])        # (14:24: the 918's rim read bent - out)
         files = sorted(f.name for f in FELGI.glob("*.glb"))
         self.assertEqual(files, sorted("felga_%s.glb" % n for n in names))
         self.assertIn('P + "felgi/felga_" + Felgi[', REK)
@@ -55,7 +55,7 @@ class Felgi(unittest.TestCase):
         # the copy step runs with the models' preparation; the tool lies beside the rims
         self.assertIn("    felgi(dest)\n", PREP); self.assertTrue((TOOLS / "salon/felgi_z_aut.mjs").exists())
         # the cars they are cut from are the collection's
-        for car in ("car_s4", "car_918", "car_r8"):
+        for car in ("car_s4", "car_r8"):
             self.assertTrue((ROOT / "public/assets/cars-src" / (car + ".glb")).exists())
 
     def test_the_rims_stand_on_shelves_in_the_tuning_zone(self):
@@ -63,7 +63,7 @@ class Felgi(unittest.TestCase):
         wall = SALON.split("static void SciankaFelg(", 1)[1].split("\n    }\n", 1)[0]
         self.assertIn("float[] polki = { .62f, 1.38f, 2.14f };", wall)                       # three shelves, 76 cm apart (a rim is 50-53 cm)
         self.assertIn("for (int i = 0; i < 7; i++)", wall)
-        self.assertIn('Model(R.Felga(r * 2 + i), "strefa tuningu: felga", x0 + .6f + i * 1f, yp, zs + .24f,', wall)
+        self.assertIn('Model(R.Felga(r + i), "strefa tuningu: felga", x0 + .6f + i * 1f, yp, zs + .24f, 0f, false);', wall)   # square to the hall
         self.assertIn("BraxChampionsCarBuilder.ApplyCarPbr(go);", wall)                      # finished like the wheels on the cars
         self.assertIn("b.BoxMinMax(drewno, x, x + .06f, ya, yb, zs + .02f, zs + .05f);", wall)   # the slats behind
         self.assertIn('"STREFA TUNINGU"', wall)
@@ -103,6 +103,13 @@ class Taras(unittest.TestCase):
         # the fascia and the roof's edge are divided
         self.assertIn("for (float z = HZ0 + .3f; z < HZ1 - .2f; z += 2.1f) b.BoxMinMax(T.czern, BX1 - .01f, BX1 + .015f, yg + .12f, yd - .07f, z - .012f, z + .012f);", KLUB)
         self.assertIn("b.BoxMinMax(T.czern, BX1 - .02f, BX1 + .04f, yd - .07f, yd + .02f, HZ0 - .04f, HZ1);", KLUB)
+
+    def test_the_entrance_canopy_hangs_on_something(self):
+        # 14:24 "ten daszek, na czym wisi ten daszek?": a steel frame, a wall plate, two tie rods from the roof's edge
+        self.assertIn("foreach (float rz in new[] { d0 - 1.08f, d1 + 1.08f })", KLUB)
+        self.assertIn("var gora = new Vector3(BX1 + .05f, yd - .22f, rz); var dol = new Vector3(BX1 + 1.75f, y + 2.93f, rz);", KLUB)
+        self.assertIn("b.Tube(T.czern, gora, dol, .022f, 10);", KLUB)
+        self.assertIn("b.BoxMinMax(T.czern, BX1 - .01f, BX1 + .03f, y + 2.6f, y + 2.96f, d0 - 1.3f, d1 + 1.3f);", KLUB)
 
 
 if __name__ == "__main__":

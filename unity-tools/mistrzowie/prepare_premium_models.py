@@ -102,13 +102,12 @@ MODELS = {
 }
 
 
-# Alloy rims without tyres (owner 30.11.2026 14:08: "Tak, felgi możesz zrobić z aut"): the rims of three cars of the
-# collection, cut out of the cars' own models by salon/felgi_z_aut.mjs (public/assets/cars-src/<car>.glb -> one rim, its
+# Alloy rims without tyres (owner 30.11.2026 14:08: "Tak, felgi możesz zrobić z aut"): the rims of two cars of the
+# collection (AUDI S4, AUDI R8), cut out of the cars' own models by salon/felgi_z_aut.mjs (public/assets/cars-src/<car>.glb -> one rim, its
 # face to +z, at its real diameter; the car's own vertices, materials and textures). They lie in the repository beside
 # the tool (salon/felgi/) and are copied here into Premium/felgi/ - pinned by size and SHA-256, nothing downloaded.
 FELGI_SRC = Path(__file__).resolve().parent / "salon" / "felgi"
 FELGI = {
-    "felga_918.glb": (345744, "5b62fc45d177270a320d0b01ef4e01563fbdfeb8a47effe9d8a467e5f43e6128"),
     "felga_r8.glb": (61852, "49d6f3ac6255ccd78fe4ef5502ff3d93649aea062f1450fc85907d24b230c445"),
     "felga_s4.glb": (94920, "2cbbd133a132ff471407abbefeed1ea622c3a287fed18e7427ea9aed2072f031"),
 }

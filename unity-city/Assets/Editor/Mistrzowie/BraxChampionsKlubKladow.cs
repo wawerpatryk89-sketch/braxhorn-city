@@ -322,6 +322,22 @@ public static class BraxChampionsKlubKladow
         // the entrance canopy: a graphite box 2.4 m out, its timber soffit with four downlights; two planters either side of the door
         b.BoxMinMax(panel, BX1, BX1 + 2.4f, y + 2.68f, y + 2.88f, d0 - 1.2f, d1 + 1.2f);
         b.BoxMinMax(deski, BX1 + .05f, BX1 + 2.35f, y + 2.65f, y + 2.68f, d0 - 1.15f, d1 + 1.15f);
+        // what it hangs on (owner 30.11 14:24: "ten daszek, na czym wisi ten daszek?"): a black steel frame round its edge,
+        // fixed to the facade's steel on a wall plate, and two steel tie rods from the roof's edge down to its front
+        // third - each with a plate on the fascia and a lug on the canopy
+        b.BoxMinMax(T.czern, BX1, BX1 + 2.43f, y + 2.66f, y + 2.90f, d0 - 1.23f, d0 - 1.2f);
+        b.BoxMinMax(T.czern, BX1, BX1 + 2.43f, y + 2.66f, y + 2.90f, d1 + 1.2f, d1 + 1.23f);
+        b.BoxMinMax(T.czern, BX1 + 2.4f, BX1 + 2.43f, y + 2.66f, y + 2.90f, d0 - 1.23f, d1 + 1.23f);
+        b.BoxMinMax(T.czern, BX1 - .01f, BX1 + .03f, y + 2.6f, y + 2.96f, d0 - 1.3f, d1 + 1.3f);                    // the wall plate
+        foreach (float rz in new[] { d0 - 1.08f, d1 + 1.08f })                                            // (either side of the name on the fascia)
+        {
+            var gora = new Vector3(BX1 + .05f, yd - .22f, rz); var dol = new Vector3(BX1 + 1.75f, y + 2.93f, rz);
+            b.Tube(T.czern, gora, dol, .022f, 10);
+            b.BoxMinMax(T.czern, BX1, BX1 + .03f, yd - .32f, yd - .12f, rz - .08f, rz + .08f);                       // the plate on the fascia
+            b.BoxMinMax(T.czern, BX1 + .02f, BX1 + .09f, yd - .26f, yd - .18f, rz - .02f, rz + .02f);
+            b.BoxMinMax(T.czern, BX1 + 1.69f, BX1 + 1.81f, y + 2.88f, y + 2.90f, rz - .06f, rz + .06f);              // the lug on the canopy
+            b.BoxMinMax(T.czern, BX1 + 1.72f, BX1 + 1.78f, y + 2.90f, y + 2.97f, rz - .015f, rz + .015f);
+        }
         foreach (float dz in new[] { d0 - .5f, d0 + .7f, d1 - .7f, d1 + .5f })
         {
             b.Cylinder(T.czern, new Vector3(BX1 + 1.2f, y + 2.59f, dz), .07f, .06f, 14);                                // a downlight's black ring

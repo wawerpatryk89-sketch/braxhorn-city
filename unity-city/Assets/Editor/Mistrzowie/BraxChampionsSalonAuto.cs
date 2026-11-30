@@ -741,7 +741,7 @@ public static class BraxChampionsSalonAuto
     /// <summary>STREFA TUNINGU, the rims (owner 30.11 13:05: "Te felgi, gdzie stoją, mają być felgi bez opon. Na stojakach,
     /// na regałach"; 14:08: "felgi możesz zrobić z aut"; his picture of the zone: rims standing on black shelves before a
     /// wall of timber slats): on the south wall a field of teak slats on a black backing, three black steel shelves, on
-    /// each seven alloy rims without tyres - the rims of the collection's cars, cut out of the cars' own models
+    /// each seven alloy rims without tyres - the rims of the collection's two Audis, cut out of the cars' own models
     /// (R.Felga), finished like the wheels on the cars.</summary>
     public const float FelgiX0 = 1086.7f, FelgiX1 = 1093.9f;
     public static int Felg;
@@ -760,7 +760,7 @@ public static class BraxChampionsSalonAuto
             b.BoxMinMax(czern, x0 + .05f, x1 - .05f, yp - .05f, yp, zs + .05f, zs + .43f);                       // a shelf: a black steel plate out of the wall
             for (int i = 0; i < 7; i++)
             {
-                var go = Model(R.Felga(r * 2 + i), "strefa tuningu: felga", x0 + .6f + i * 1f, yp, zs + .24f, (i % 2 == 0 ? 9f : -9f), false);
+                var go = Model(R.Felga(r + i), "strefa tuningu: felga", x0 + .6f + i * 1f, yp, zs + .24f, 0f, false);   // (14:24 "krzywe jakieś": every rim square to the hall, none turned)
                 if (!go) continue;
                 BraxChampionsCarBuilder.ApplyCarPbr(go);                                                        // (the wheels on the cars are finished the same way)
                 Felg++;

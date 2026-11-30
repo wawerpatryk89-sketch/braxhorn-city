@@ -49,7 +49,7 @@ public static class BraxChampionsRekwizyt
     // alloy rims WITHOUT tyres (owner 30.11 13:05 "mają być felgi bez opon ... na regałach", 14:08 "Tak, felgi możesz zrobić
     // z aut"): each is the rim of a car of the collection, cut out of that car's own model (its vertices, materials and
     // textures; unity-tools/mistrzowie/salon/felgi_z_aut.mjs) - stood upright, its face to +z, at its real diameter
-    public static readonly string[] Felgi = { "s4", "918", "r8" };   // AUDI S4, PORSCHE 918 SPYDER, AUDI R8
+    public static readonly string[] Felgi = { "s4", "r8" };   // AUDI S4, AUDI R8 (the 918's rim read bent and jagged - owner 14:24 - and is out)
     public static string Felga(int i) => P + "felgi/felga_" + Felgi[((i % Felgi.Length) + Felgi.Length) % Felgi.Length] + ".glb";
 
     public static void Zeruj() { Postawione = 0; Brak = 0; HokeryWlasciciela = HokeryZKodu = 0; hokerStal = null; }
