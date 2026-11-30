@@ -26,6 +26,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour
         public string nazwa, plik; public GameObject korzen; public Renderer[] nadwozie = new Renderer[0]; public int[] gniazda = new int[0];
         public Renderer[] felgaWlasna = new Renderer[0]; public GameObject[] felgiGrupy = new GameObject[0]; public GameObject[] oponyGrupy = new GameObject[0];
         public Renderer[] tablice = new Renderer[0]; public int[] tabliceGniazda = new int[0];
+        public Renderer[] zaciski = new Renderer[0]; public int[] zaciskiGniazda = new int[0];
     }
     public TextAsset tablica;
     public Model[] modele = new Model[0]; public int model;

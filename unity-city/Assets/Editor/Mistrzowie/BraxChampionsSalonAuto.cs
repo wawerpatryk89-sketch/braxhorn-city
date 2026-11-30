@@ -1235,6 +1235,7 @@ public static class BraxChampionsSalonAuto
         public readonly List<(Renderer r, int gniazdo)> lakier = new List<(Renderer, int)>();
         public readonly List<Renderer> wlasne = new List<Renderer>();
         public readonly List<(Renderer r, int gniazdo)> tablice = new List<(Renderer, int)>();
+        public readonly List<(Renderer r, int gniazdo)> zaciski = new List<(Renderer, int)>();
         public GameObject[] felgi, opony;
     }
     static readonly List<KonfModel> konfModele = new List<KonfModel>();
@@ -1426,6 +1427,7 @@ public static class BraxChampionsSalonAuto
             felgaWlasna = km.felgi != null ? km.wlasne.ToArray() : new Renderer[0],
             felgiGrupy = km.felgi ?? new GameObject[0], oponyGrupy = km.opony ?? new GameObject[0],
             tablice = km.tablice.Select(t => t.r).ToArray(), tabliceGniazda = km.tablice.Select(t => t.gniazdo).ToArray(),
+            zaciski = km.zaciski.Select(t => t.r).ToArray(), zaciskiGniazda = km.zaciski.Select(t => t.gniazdo).ToArray(),
         }).ToArray();
         // the plate for the player's nick (owner 17:51; salon/tablica_nick.py, the pack salon-tablica)
         konfigurator.tablica = AssetDatabase.LoadAssetAtPath<TextAsset>(TablicaPlik);
@@ -1443,7 +1445,7 @@ public static class BraxChampionsSalonAuto
         // ZOBACZ AUTO: from the hall's side, three quarters on its front
         konfigurator.okoAuta = new Vector3(a.x - 4.6f, FFL0 + 1.5f, a.z + 4.4f) * K; konfigurator.celAuta = new Vector3(a.x, FFL0 + .62f, a.z) * K;
         Debug.Log("MISTRZOWIE_SALON_KONFIGURATOR models=" + konfigurator.modele.Length + " (" + string.Join(", ", konfModele.Select(m => m.plik + ":" + m.lakier.Count + "/" + m.wlasne.Count)) + ")" +
-                  " plates=" + konfModele.Sum(m => m.tablice.Count) + " paints=" + KonfNazwy.Length + " rims=" + konfigurator.felgiNazwy.Length + " sizes=" + Cale.Length + " seats=" + konfigurator.siedziska.Length);
+                  " plates=" + konfModele.Sum(m => m.tablice.Count) + " calipers=" + konfModele.Sum(m => m.zaciski.Count) + " paints=" + KonfNazwy.Length + " rims=" + konfigurator.felgiNazwy.Length + " sizes=" + Cale.Length + " seats=" + konfigurator.siedziska.Length);
     }
 
     // ================================================================ the cars, the palms, the lights
@@ -1499,6 +1501,7 @@ public static class BraxChampionsSalonAuto
                     if (!ms[i]) continue;
                     if (!string.IsNullOrEmpty(a.farba) && ms[i].name == a.farba) km.lakier.Add((r, i));
                     if (ms[i].name.StartsWith("Rejestracja")) km.tablice.Add((r, i));          // its plates (17:51: the player's nick)
+                    if (ms[i].name.StartsWith("Zacisk") || ms[i].name.IndexOf("caliper", StringComparison.OrdinalIgnoreCase) >= 0) km.zaciski.Add((r, i));   // its calipers
                 }
             }
         }

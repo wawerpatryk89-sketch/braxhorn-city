@@ -163,6 +163,15 @@ class TablicaNick(unittest.TestCase):
         self.assertIn("blokT.SetTexture(MainTex, tablicaTex);", self.KONF)
         self.assertIn("if (tablica) tryby.Add(TrTablica);", self.KONF)
 
+    def test_the_calipers_colour(self):
+        # 17:44 "tarcze hamulcowe, kolory … żeby było realnie, to można było zmienić podczas gry"
+        self.assertIn('if (ms[i].name.StartsWith("Zacisk") || ms[i].name.IndexOf("caliper", StringComparison.OrdinalIgnoreCase) >= 0) km.zaciski.Add((r, i));', SALON)
+        self.assertIn('public static readonly string[] ZaciskiNazwy = { "SERYJNE", "CZERWONE", "CZARNE", "ŻÓŁTE", "NIEBIESKIE", "SREBRNE", "POMARAŃCZOWE" };', self.KONF)
+        z = self.KONF.split("public void Zaciski(int k)", 1)[1].split("\n    void WybierzZaciski", 1)[0]
+        self.assertIn("blokZ.SetColor(Kolor, zacisk == 0 ? zaciskiWlasne[i] : ZaciskiKolory[zacisk]);", z)
+        self.assertIn('ZapisZacisk = "brax_salon_konfigurator_zaciski"', self.KONF)
+        self.assertIn("if (zaciski.Length > 0) tryby.Add(TrZaciski);", self.KONF)
+
 
 if __name__ == "__main__":
     unittest.main()

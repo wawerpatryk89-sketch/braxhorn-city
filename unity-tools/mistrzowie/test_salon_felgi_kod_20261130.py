@@ -107,8 +107,8 @@ class KonfiguratorFelgi(unittest.TestCase):
         self.assertIn("PlayerPrefs.SetInt(ZapisFelg, felga);", w)
         self.assertIn("naAuto = true;", w)                                            # shown on the car
         p = body(KONF, "public void Panel(int i, U ui)", "\n    public void Wstal")
-        # the button walks the car's modes: MODEL > LAKIER > FELGI > ROZMIAR > TABLICA
-        self.assertIn('static readonly string[] TrNazwy = { "MODEL", "LAKIER", "FELGI", "ROZMIAR", "TABLICA" };', KONF)
+        # the button walks the car's modes: MODEL > LAKIER > FELGI > ROZMIAR > ZACISKI > TABLICA
+        self.assertIn('static readonly string[] TrNazwy = { "MODEL", "LAKIER", "FELGI", "ROZMIAR", "ZACISKI", "TABLICA" };', KONF)
         self.assertIn("int nast = tryby[(tryby.IndexOf(tryb) + 1) % tryby.Count];", p)
         self.assertIn("if (ui.Dotyk(a, b, c, d)) { tryb = TrFelgi; WybierzFelgi(k); }", p)   # the rims on his picture
         # the size: the chosen rims scaled from 19", that size's tyres on; saved

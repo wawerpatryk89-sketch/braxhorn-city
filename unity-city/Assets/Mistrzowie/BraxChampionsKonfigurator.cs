@@ -18,11 +18,12 @@ using U = BraxChampionsStanowisko.Ui;
 // konfiguratorze"; 17:45 "musi się zgadzać z tym, co mamy na stanie"): every BRAXHORN car of the salon stands in turn at the
 // configurator (one copy each, hidden but the chosen); the paint, the rims and the size carry over. TABLICA (17:51 "tablica
 // rejestracyjna z nickiem gracza"): the player types his nick (the phone's keyboard; on a desktop the keys), it goes on the
-// car's plates (BraxTablica) and is kept for his car. OPCJE do nothing yet.
+// car's plates (BraxTablica) and is kept for his car. ZACISKI (17:44 "tarcze hamulcowe, kolory"): the brake calipers' colour.
+// OPCJE do nothing yet.
 public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu
 {
     public const string Zapis = "brax_salon_konfigurator_lakier", ZapisFelg = "brax_salon_konfigurator_felgi", ZapisRozm = "brax_salon_konfigurator_rozmiar",
-                        ZapisModel = "brax_salon_konfigurator_model";
+                        ZapisModel = "brax_salon_konfigurator_model", ZapisZacisk = "brax_salon_konfigurator_zaciski";
 
     /// <summary>One car the configurator can show (the editor fills them).</summary>
     [System.Serializable]
@@ -37,7 +38,14 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         public GameObject[] oponyGrupy = new GameObject[0];         // per size: its four code tyres
         public Renderer[] tablice = new Renderer[0];                // its plates: the renderer ...
         public int[] tabliceGniazda = new int[0];                   // ... and the slot
+        public Renderer[] zaciski = new Renderer[0];                // its brake calipers: the renderer ...
+        public int[] zaciskiGniazda = new int[0];                   // ... and the slot
     }
+    // the calipers' colours ([0] the car's own)
+    public static readonly string[] ZaciskiNazwy = { "SERYJNE", "CZERWONE", "CZARNE", "ŻÓŁTE", "NIEBIESKIE", "SREBRNE", "POMARAŃCZOWE" };
+    public static readonly Color[] ZaciskiKolory = { Color.white, new Color(.72f, .04f, .04f), new Color(.05f, .05f, .055f), new Color(.95f, .72f, .05f),
+                                                     new Color(.06f, .22f, .62f), new Color(.72f, .73f, .75f), new Color(.92f, .36f, .04f) };
+    public int zacisk;
     public TextAsset tablica;                                       // the blank plate and its letters (the owner's car pack)
     public Model[] modele = new Model[0];
     public int model;
@@ -74,8 +82,10 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     int Ile => Mathf.Min(Mathf.Min(pola.Length, nazwy.Length), Mathf.Min(lakiery.Length, podglady.Length));
     int IleFelg => felgiGrupy != null && felgiNazwy != null && felgaWlasna != null && felgaWlasna.Length > 0 ? Mathf.Min(felgiGrupy.Length, felgiNazwy.Length) : 0;
     // the panel's modes, in the order its button walks them
-    const int TrModel = 0, TrLakier = 1, TrFelgi = 2, TrRozmiar = 3, TrTablica = 4;
-    static readonly string[] TrNazwy = { "MODEL", "LAKIER", "FELGI", "ROZMIAR", "TABLICA" };
+    const int TrModel = 0, TrLakier = 1, TrFelgi = 2, TrRozmiar = 3, TrZaciski = 4, TrTablica = 5;
+    static readonly string[] TrNazwy = { "MODEL", "LAKIER", "FELGI", "ROZMIAR", "ZACISKI", "TABLICA" };
+    Color[] zaciskiWlasne; MaterialPropertyBlock blokZ;
+    Renderer[] zaciski = new Renderer[0]; int[] zaciskiGniazda = new int[0];
     int tryb = TrLakier;
     TouchScreenKeyboard klawiatura; bool edycja; string wpis = "";
     Texture2D tablicaTex; string tablicaNick; MaterialPropertyBlock blokT;
@@ -85,6 +95,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     void OnEnable()
     {
         BraxInterakcje.Dodaj(this);
+        zacisk = Mathf.Clamp(PlayerPrefs.GetInt(ZapisZacisk, 0), 0, ZaciskiKolory.Length - 1);
         if (modele != null && modele.Length > 0) UstawModel(Mathf.Clamp(PlayerPrefs.GetInt(ZapisModel, 0), 0, modele.Length - 1), false);
         Maluj(Mathf.Clamp(PlayerPrefs.GetInt(Zapis, 0), 0, Mathf.Max(0, Ile - 1)));
         if (IleRozm > 0) rozmiar = Mathf.Clamp(PlayerPrefs.GetInt(ZapisRozm, 2), 0, IleRozm - 1);
@@ -107,7 +118,9 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         nadwozie = md.nadwozie ?? new Renderer[0]; gniazda = md.gniazda ?? new int[0];
         felgaWlasna = md.felgaWlasna ?? new Renderer[0]; felgiGrupy = md.felgiGrupy ?? new GameObject[0]; oponyGrupy = md.oponyGrupy ?? new GameObject[0];
         wlasny = null;                                           // (the new car's own paint is read again)
+        zaciski = md.zaciski ?? new Renderer[0]; zaciskiGniazda = md.zaciskiGniazda ?? new int[0]; zaciskiWlasne = null;
         Tablice();
+        Zaciski(zacisk);
         if (!zaloz) return;
         Maluj(wybrany);
         if (IleFelg > 0) Zaloz(Mathf.Clamp(felga, 0, IleFelg - 1));
@@ -121,6 +134,40 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         Debug.Log("BRAXHORN_KONFIGURATOR model=" + auto);
     }
     static string Krotko(string n) => n != null && n.StartsWith("BRAXHORN ") ? n.Substring(9) : n;
+
+    // ---------------- the calipers
+    /// <summary>The chosen car's brake calipers in the colour k (0 = their own).</summary>
+    public void Zaciski(int k)
+    {
+        zacisk = Mathf.Clamp(k, 0, ZaciskiKolory.Length - 1);
+        int n = Mathf.Min(zaciski.Length, zaciskiGniazda.Length);
+        if (zaciskiWlasne == null || zaciskiWlasne.Length != n)
+        {
+            zaciskiWlasne = new Color[n];
+            for (int i = 0; i < n; i++)
+            {
+                var r = zaciski[i]; if (!r) continue;
+                var ms = r.sharedMaterials; int g = zaciskiGniazda[i];
+                zaciskiWlasne[i] = g >= 0 && g < ms.Length && ms[g] && ms[g].HasProperty(Kolor) ? ms[g].GetColor(Kolor) : Color.white;
+            }
+        }
+        if (blokZ == null) blokZ = new MaterialPropertyBlock();
+        for (int i = 0; i < n; i++)
+        {
+            var r = zaciski[i]; if (!r) continue;
+            int g = zaciskiGniazda[i]; if (g < 0 || g >= r.sharedMaterials.Length) continue;
+            r.GetPropertyBlock(blokZ, g);
+            blokZ.SetColor(Kolor, zacisk == 0 ? zaciskiWlasne[i] : ZaciskiKolory[zacisk]);
+            r.SetPropertyBlock(blokZ, g);
+        }
+    }
+    void WybierzZaciski(int k)
+    {
+        Zaciski(k);
+        PlayerPrefs.SetInt(ZapisZacisk, zacisk);
+        naAuto = true;
+        Debug.Log("BRAXHORN_KONFIGURATOR zaciski=" + ZaciskiNazwy[zacisk] + " auto=" + auto);
+    }
 
     // ---------------- the plates
     /// <summary>The player's nick on the chosen car's plates (its own plates while he has none).</summary>
@@ -288,6 +335,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         tryby.Add(TrLakier);
         if (nf > 0) tryby.Add(TrFelgi);
         if (nf > 0 && nr > 0) tryby.Add(TrRozmiar);
+        if (zaciski.Length > 0) tryby.Add(TrZaciski);
         if (tablica) tryby.Add(TrTablica);
         if (!tryby.Contains(tryb)) tryb = TrLakier;
         if (tryb != TrTablica) edycja = false;
@@ -298,6 +346,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         ui.Pole(nazR, TrNazwy[tryb],
                 tryb == TrModel ? Krotko(auto) : tryb == TrRozmiar ? (felga > 0 ? cale[rozmiar] + "\" · " + felgiNazwy[felga] : "SERYJNE")
                 : tryb == TrFelgi ? felgiNazwy[felga] : tryb == TrTablica ? (string.IsNullOrEmpty(nick) ? "BEZ NICKU" : nick)
+                : tryb == TrZaciski ? ZaciskiNazwy[zacisk]
                 : fabryczny ? "FABRYCZNY" : nazwy[wybrany], U.Krem);
         var trR = new Rect(nazR.xMax + p, y + h * .1f, tryby.Count > 1 ? r.width * .1f : 0f, h * .8f);
         int nast = tryby[(tryby.IndexOf(tryb) + 1) % tryby.Count];
@@ -315,6 +364,18 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
                 var b = new Rect(srR.x + kc * (bw + p * .5f), y + h * .1f + kr * (bh + p * .5f), bw, bh);
                 bool ten = k == model;
                 if (ui.Przycisk(b, Krotko(modele[k].nazwa), ten ? U.Czerwien : new Color(.16f, .16f, .18f), U.Krem, true, false, ten ? Color.white : new Color(1f, 1f, 1f, .25f))) WybierzModel(k);
+            }
+        }
+        else if (tryb == TrZaciski)
+        {
+            int nz = ZaciskiKolory.Length;
+            float bw = (srR.width - (nz - 1) * p * .5f) / nz;
+            for (int k = 0; k < nz; k++)
+            {
+                var b = new Rect(srR.x + k * (bw + p * .5f), y + h * .1f, bw, h * .8f);
+                var c = k == 0 && zaciskiWlasne != null && zaciskiWlasne.Length > 0 ? zaciskiWlasne[0] : ZaciskiKolory[k]; c.a = 1f;
+                if (ui.Przycisk(b, "", c, U.Krem, true, false, k == zacisk ? Color.white : new Color(1f, 1f, 1f, .25f))) WybierzZaciski(k);
+                if (k == zacisk) BraxGui.ObrysZaokraglony(new Rect(b.x - 3f, b.y - 3f, b.width + 6f, b.height + 6f), Mathf.Min(b.width, b.height) * .28f + 3f, Color.white);
             }
         }
         else if (tryb == TrTablica)
