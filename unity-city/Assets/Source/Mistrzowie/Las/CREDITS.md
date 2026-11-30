@@ -3,7 +3,8 @@
 `las_atlas.png` (4096 × 2048, 8 × 2 komórek 512 × 1024): każde drzewo z boku pod 0° i 90°, wyrenderowane z prawdziwych
 skanów Poly Haven (wyłącznie ich własne tekstury i siatki, nic nie domalowane). Robią to skrypty w `unity-tools/mistrzowie/las`:
 `pobierz_drzewo.py` (model 1k + igły w 4K z ich własną maską alfa), `wypal_drzewa.js` (render 2×), `atlas_lasu.py` (zmniejszenie,
-pokrycie maski, kolor pod przezroczystością). Używa `BraxChampionsLasKladow` (Unity: dwie skrzyżowane karty na drzewo).
+pokrycie maski, kolor pod przezroczystością), `zielen_atlasu.py` (30.11.2026, właściciel: „drzewa szare”: igłom oliwkowym
+przesunięty odcień ku zieleni i podniesione nasycenie; kora i maska bez zmian). Używa `BraxChampionsLasKladow` (Unity: dwie skrzyżowane karty na drzewo).
 
 | Komórki | Model | Skąd | Autor | Licencja |
 |---|---|---|---|---|
