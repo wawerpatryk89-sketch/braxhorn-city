@@ -24,6 +24,7 @@ SLUGS = (
     "concrete_pavement_02",         # sidewalks
     "concrete_floor_02",           # roof
     "fabric_pattern_05",           # entrance red carpet
+    "painted_plaster_wall",        # 30.11 the B1 garage's white painted walls, columns, ceiling (was a flat colour)
 )
 MAPS = (("diff", "jpg"), ("nor_gl", "png"), ("arm", "png"))
 COLOUR_VARIANT = {"fabric_pattern_05": "col_01"}

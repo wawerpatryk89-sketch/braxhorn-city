@@ -90,12 +90,11 @@ public static partial class BraxChampionsCasinoT11
         // Washable matte white walls, white structural columns and a white
         // reinforced ceiling ONLY below grade. The casino facade remains cream,
         // dark graphite and champagne gold as in the owner's reference photo.
-        // 30.11 (owner: "tekstury na każdej ścianie"): white PAINT on the concrete - the Poly Haven painted wall scan, white
-        // (as the apartments' walls), not a flat colour
-        garageWhite=BraxChampionsFoundation.SourceMaterial("B1_clean_white_wall_and_columns",BraxChampionsFoundation.InteriorPaintSlug,2.0f,
-            BraxChampionsFoundation.PaintTint(new Color(1.20f,1.20f,1.19f)));
-        garageWhiteBeam=BraxChampionsFoundation.SourceMaterial("B1_white_structural_roof_beams",BraxChampionsFoundation.InteriorPaintSlug,2.0f,
-            BraxChampionsFoundation.PaintTint(new Color(1.12f,1.13f,1.12f)));
+        // 30.11 (owner: "tekstury na każdej ścianie"): white PAINT on the concrete - Poly Haven Painted Plaster Wall, native
+        // 2K like every T11 map, not a flat colour. Tint: its mean (171,163,160) to white sRGB (228,228,225) in linear light,
+        // the brightest 1 % kept under .94 linear (the roller marks stay visible); the beams a shade darker
+        garageWhite=BraxChampionsCasinoPbr2K.Create(output,"B1_clean_white_wall_and_columns","painted_plaster_wall",2.0f,new Color(1.325f,1.387f,1.394f));
+        garageWhiteBeam=BraxChampionsCasinoPbr2K.Create(output,"B1_white_structural_roof_beams","painted_plaster_wall",2.0f,new Color(1.279f,1.346f,1.358f));
         // Black, real original Poly Haven 2K asphalt. Separate material prevents
         // the underground surface tint from darkening VIP/TAXI roads outside.
         garageBlackAsphalt=BraxChampionsCasinoPbr2K.Create(output,"t11_B1_black_asphalt",
