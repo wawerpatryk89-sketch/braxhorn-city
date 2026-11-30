@@ -835,7 +835,7 @@ public static class BraxChampionsTorKladow
                 if (duza)
                 {
                     foreach (float dz in new[] { -3f, 3f })
-                        DrzewaParkingu.Add(new BraxChampionsLasKladow.Drzewo { x = xc, z = zc + dz, y = yw, karta = (int)Mathf.Repeat(Mathf.Round(xc + zc + dz), 3f), skala = .5f, obrot = 31f * (zc + dz), odcien = .2f });
+                        DrzewaParkingu.Add(new BraxChampionsLasKladow.Drzewo { x = xc, z = zc + dz, y = yw, karta = (int)Mathf.Repeat(Mathf.Round(xc + zc + dz), 3f), skala = .34f, obrot = 31f * (zc + dz), odcien = .2f });
                     // the lamp in the island's middle: an 8 m column, an LED head
                     b.Cylinder(stal, new Vector3(xc, yw, zc), .09f, 8f, 10);
                     b.BoxMinMax(czern, xc - .5f, xc + .5f, yw + 8f, yw + 8.18f, zc - .2f, zc + .2f);
@@ -844,8 +844,6 @@ public static class BraxChampionsTorKladow
                 }
                 else DrzewaParkingu.Add(new BraxChampionsLasKladow.Drzewo { x = xc, z = zc, y = yw, karta = xc < -50f ? 6 : 7, skala = 2.1f, obrot = 17f * xc, odcien = .1f });
             }
-        // the zebra from the car park over the paddock's lane to the club's plaza
-        for (float x = -51f; x < -45.4f; x += 1f) b.BoxMinMax(biel, x, x + .5f, PaddockY + .002f, PaddockY + .012f, 970.3f, 976f);
         // the parking sign at its entrance: a blue plate, a white P
         {
             float px = ParkingX1 - .3f, pz = ParkingZ0 - .7f, py = Grunt(px, pz);
@@ -864,18 +862,7 @@ public static class BraxChampionsTorKladow
             b.BoxMinMax(led, x - .2f, x + .2f, ly + 7.48f, ly + 7.5f, lz - 1.85f, lz - 1.15f);
             W.Kolizja(new Vector3(x, ly + 3.75f, lz) * K, new Vector3(.2f, 7.5f, .2f) * K, Quaternion.identity);
         }
-        // the entrance's sign at the gate (x -8): a black steel pylon, BRAXHORN in gold, QUAD PARK · PARKING under it
-        {
-            float px = PlotWschodX - 2.5f, pz = DrogaZ + DrogaPol + 2.2f, py = Grunt(px, pz);
-            b.BoxMinMax(beton, px - 1.3f, px + 1.3f, py - .2f, py + .25f, pz - .45f, pz + .45f);
-            b.BoxMinMax(czern, px - 1.1f, px + 1.1f, py + .25f, py + 4.6f, pz - .3f, pz + .3f);
-            BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN", new Vector3(px, py + 3.6f, pz - .31f), 180f, .5f, .05f, .14f, 2f);
-            BraxChampionsLetters3D.Text(b, biel, czern, "QUAD PARK", new Vector3(px, py + 2.75f, pz - .31f), 180f, .32f, .04f, .14f, 2f);
-            BraxChampionsLetters3D.Text(b, biel, czern, "PARKING", new Vector3(px, py + 1.6f, pz - .31f), 180f, .26f, .04f, .14f, 2f);
-            BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN", new Vector3(px, py + 3.6f, pz + .31f), 0f, .5f, .05f, .14f, 2f);
-            BraxChampionsLetters3D.Text(b, biel, czern, "QUAD PARK", new Vector3(px, py + 2.75f, pz + .31f), 0f, .32f, .04f, .14f, 2f);
-            W.Kolizja(new Vector3(px, py + 2.2f, pz) * K, new Vector3(2.6f, 4.8f, .9f) * K, Quaternion.identity);
-        }
+        // (the entrance: the black gate portal over the road - BraxChampionsKlubKladow.Brama, the owner's site concept 30.11)
         // the street mouth across the city's west sidewalk of road X70 (its kerb opened in layout.TOR_DRIVE_MOUTHS)
         var miasto = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/paving.mat");
         if (!miasto) miasto = BraxChampionsFoundation.SourceMaterial("tor_kladow_chodnik", "concrete_pavement_02", 1.8f, Color.white);
@@ -1094,14 +1081,12 @@ public static class BraxChampionsTorKladow
     static BraxChampionsTorCzas Paddock(Transform g, BraxChampionsMeshBatch b)
     {
         var o = Linia(); float y = PaddockY;
-        // the rental office: the clubhouse under the VIP terrace by the car park (BraxChampionsKlubKladow.Klubowy); the stalls'
-        // back wall closes the plaza
+        // the paddock's building (owner's site concept 30.11): the main hall with the VIP terrace, the rental, the garage along the
+        // car park's west side, the gate portal over the road (BraxChampionsKlubKladow)
         var czas = new GameObject("TOR DO KŁADÓW | pomiar czasu okrążenia").AddComponent<BraxChampionsTorCzas>();
         czas.transform.SetParent(g, false);
         var wolne = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Source/Mistrzowie/Audio/Klad/klad_silnik_wolne.ogg");
         var jazda = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Source/Mistrzowie/Audio/Klad/klad_silnik_jazda.ogg");
-        // the quad club before the booth and the VIP terrace over the start (owner 19:31 "bardziej luksusowo"): the six quads on
-        // their podiums under the club's canopy, the flags at its corners (BraxChampionsKlubKladow)
         BraxChampionsKlubKladow.Zbuduj(g, b, y, czas, wolne, jazda);
         Klady = BraxChampionsKlubKladow.Klady;
         // the grandstand over the start straight: 30 m, six rows (0.45 m up, 0.85 m deep), steel frame, black seats
@@ -1115,6 +1100,29 @@ public static class BraxChampionsTorKladow
         }
         b.BoxMinMax(stal, gx0, gx1, y + 2.7f, y + 3.6f, gz + 5.1f, gz + 5.2f);   // the back rail panel
         BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN QUAD CROSS", new Vector3((gx0 + gx1) * .5f, y + 2.85f, gz + 5.08f), 180f, .55f, .06f, .12f, gx1 - gx0 - 4f);
+        // its roof (the owner's site concept 30.11: STANDS - a covered grandstand): a flat black roof 6.2 m up, its soffit timber,
+        // on six steel columns behind the back rail, raking struts to its front; two flags at its east end
+        {
+            float ry = y + 6.2f, rz0 = gz - 1.6f, rz1 = gz + 6.1f, cz = gz + 5.6f;
+            b.BoxMinMax(czern, gx0 - .6f, gx1 + .6f, ry, ry + .3f, rz0, rz1);
+            b.BoxMinMax(drewno, gx0 - .5f, gx1 + .5f, ry - .04f, ry, rz0 + .1f, rz1 - .1f);
+            for (int k = 0; k < 6; k++)
+            {
+                float cx = Mathf.Lerp(gx0 + .4f, gx1 - .4f, k / 5f);
+                b.BoxMinMax(czern, cx - .12f, cx + .12f, y, ry - .04f, cz - .12f, cz + .12f);
+                b.Tube(czern, new Vector3(cx, y + 3.9f, cz - .1f), new Vector3(cx, ry - .06f, gz - .6f), .07f, 8);
+                W.Kolizja(new Vector3(cx, y + 3.1f, cz) * K, new Vector3(.24f, 6.2f, .24f) * K, Quaternion.identity);
+            }
+            foreach (float fx in new[] { gx1 + 2.2f, gx1 + 4.6f })
+            {
+                float fz = gz - .8f;
+                b.Cylinder(stal, new Vector3(fx, y, fz), .06f, 9f, 10);
+                b.BoxMinMax(czern, fx + .06f, fx + 1.36f, y + 5.6f, y + 8.9f, fz - .015f, fz + .015f);
+                BraxChampionsKlubKladow.Znak(b, zloto, new Vector3(fx + .71f, y + 7.5f, fz - .02f), 180f, .9f);
+                BraxChampionsKlubKladow.Znak(b, zloto, new Vector3(fx + .71f, y + 7.5f, fz + .02f), 0f, .9f);
+                W.Kolizja(new Vector3(fx, y + 4.5f, fz) * K, new Vector3(.14f, 9f, .14f) * K, Quaternion.identity);
+            }
+        }
         // the START / META arch over the finish line: two black towers, a beam with BRAXHORN and the chequered band
         int im = IndeksMety();
         float my = Tor(im, 0f), half = Szer * .5f + Pobocze + .8f, mz = o.z[im];

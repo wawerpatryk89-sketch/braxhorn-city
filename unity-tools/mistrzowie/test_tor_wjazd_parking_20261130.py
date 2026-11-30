@@ -54,7 +54,7 @@ class Wjazd(unittest.TestCase):
         self.assertIn('kraweznik = BraxChampionsFoundation.SourceMaterial("tor_kladow_kraweznik", "granite_tile_03"', TOR)
         self.assertIn("if (Mathf.Repeat(x, 6f) < 3f)", TOR)                                 # the dashed centre line
         self.assertIn("for (float x = 45f; x > ParkingX1 + 2f; x -= 25f)", TOR)             # the road's lamps
-        self.assertIn('"QUAD PARK"', TOR)
+        self.assertIn('"QUAD PARK"', KLUB)                                                 # the gate portal (the owner's board 30.11)
 
 
 class Parking(unittest.TestCase):
@@ -79,35 +79,27 @@ class Parking(unittest.TestCase):
 
 
 class Wypozyczalnia(unittest.TestCase):
-    def test_stalls_not_podiums(self):
+    def test_no_podiums_garage_bays(self):
+        # 30.11 01:15 "żadnych podestów, jakieś boksy"; 05:20 the owner's board: a garage with roll-up doors and the rental
         kod = "\n".join(l for l in KLUB.split("</summary>", 1)[1].splitlines() if "owner 30.11" not in l)
         self.assertNotIn("podest", kod.lower())
         self.assertNotIn("podium", kod.lower())
-        self.assertIn("public const float BoksW = 3.2f, BoksD = 4.2f, BoksTylZ = 995.3f", KLUB)
         self.assertIn('guma = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_guma", "rubber_tiles"', KLUB)
-        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 180f, czas, wolne, jazda);", KLUB)
-        # three either side of the walk to the counter, inside the canopy's columns (x -78.5, -45.5)
-        w, d, srodek, przej = const("BoksW", KLUB), const("BoksD", KLUB), const("SrodekX", KLUB), const("Przejscie", KLUB)
-        self.assertGreater(srodek - przej / 2 - 3 * w, -78.5 + .2)
-        self.assertLess(srodek + przej / 2 + 3 * w, -45.5 - .2)
-        self.assertGreater(w, 1.28 + 1.2)                                                    # the Raptor's width and room
-        self.assertGreater(d, 2.03 + 1.5)                                                    # the Rancher's length
+        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 90f, czas, wolne, jazda);", KLUB)
+        self.assertIn("static void Garaz(BraxChampionsMeshBatch b, float y)", KLUB)
 
     def test_office_premium(self):
-        # 30.11 02:29 (owner: "to biuro wypożyczalni … kpina, to nie biuro"): the office is the clubhouse's ground floor under the
-        # VIP terrace (a storey high), by the car park - floor-to-ceiling glass, clad ends, its entrance to the car park
-        for slug in ("terrazzo_tiles", "hinoki_planks", "marble_01", "rectangular_facade_tiles", "white_stucco_02", "rubber_tiles", "blue_metal_plate", "granite_tile_03", "clean_asphalt"):
+        # 30.11 02:29 (owner: "to biuro wypożyczalni … kpina"), 05:20 his board (OFFICE, RENTAL): the main hall - glass from the
+        # floor, the reception before a timber-slat brand wall - and the rental's glass showroom beside it
+        for slug in ("hinoki_planks", "marble_01", "rectangular_facade_tiles", "rubber_tiles", "blue_metal_plate", "granite_tile_03", "granite_tile_04", "clean_asphalt", "teak_veneer"):
             self.assertIn(slug, POLYHAVEN)
-        self.assertIn("static void Klubowy(BraxChampionsMeshBatch b, float y, float yd)", KLUB)
-        self.assertIn("Klubowy(b, y, yd);", KLUB)
-        self.assertEqual(const("TH", KLUB), 3.6)
-        self.assertGreater(const("TH", KLUB) - .4 - .17, 2.9)                                # 3 m clear inside
+        self.assertIn("static void Hala(BraxChampionsMeshBatch b, float y)", KLUB)
+        self.assertIn("static void Wypozyczalnia(BraxChampionsMeshBatch b, float y)", KLUB)
+        self.assertGreater(const("TH", KLUB) - .45, 3.5)                                     # the hall's clear height
+        self.assertGreaterEqual(const("Szklo", KLUB), 3.0)                                   # glass from the floor to 3.1 m
         self.assertIn('"WYPOŻYCZALNIA KŁADÓW"', KLUB)
         self.assertNotIn("bx0 = -69f", TOR)                                                  # the small pavilion behind the stalls gone
-        # its entrance faces the car park (east), clear of it
-        self.assertLess(const("TX1", KLUB) + 2.05, const("ParkingX0"))
-        self.assertIn("Sofa(b, new Vector3(lx, y + .17f, cz + 1.25f), 0f, 2.1f);", KLUB)
-
+        self.assertIn('W.Akcja("tor_kladow_recepcja"', KLUB)
 
 class Rampy(unittest.TestCase):
     def test_take_off_ramps_on_the_jumps(self):

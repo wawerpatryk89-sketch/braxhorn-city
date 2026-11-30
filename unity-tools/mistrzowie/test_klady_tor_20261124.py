@@ -245,14 +245,14 @@ class Tor(unittest.TestCase):
         # after the villas (their press first), before the far land
         self.assertLess(BUILD.index("BraxChampionsWilleDzialki.Zbuduj(null)"), BUILD.index("BraxChampionsTorKladow.Zbuduj(null)"))
         # no flicker: thin layers at least 4 cm proud (the finish band, the club's plaza, the gate's pad), the skirts under every edge
-        self.assertIn("my + .04f, my + .07f", TOR); self.assertIn("b.BoxMinMax(granit, PlacX0, PlacX1, y - .08f, yp, PlacZ0, PlacZ1);", KLUB); self.assertIn("gy - .2f, gy + .08f", TOR)
+        self.assertIn("my + .04f, my + .07f", TOR); self.assertIn("b.BoxMinMax(granit, BX1, PlacX1, y - .08f, y + .03f, PlacZ0, PlacZ1);", KLUB); self.assertIn("gy - .2f, gy + .08f", TOR)
         self.assertIn("vT.Add(top - Vector3.up * .6f * K)", TOR)
 
     def test_paddock_and_timer(self):
         for s in ('"WYPOŻYCZALNIA KŁADÓW"', '"BRAXHORN"', '"BRAXHORN QUAD CROSS"'):
             self.assertIn(s, TOR + KLUB)                       # (30.11: the rental office is the clubhouse, BraxChampionsKlubKladow)
-        self.assertIn('"BRAXHORN QUAD CLUB"', KLUB)
-        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 180f, czas, wolne, jazda);", KLUB)
+        self.assertIn('"QUAD PARK"', KLUB)
+        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 90f, czas, wolne, jazda);", KLUB)
         self.assertIn("BraxChampionsKlubKladow.Zbuduj(g, b, y, czas, wolne, jazda);", TOR)
         self.assertIn("czas.punkty = pkt.ToArray();", TOR)
         self.assertIn("bool przezMete = indeks > n - 8 && i < 8;", CZAS)
@@ -747,41 +747,63 @@ class Opony(unittest.TestCase):
 
 
 class KlubKladow(unittest.TestCase):
-    """owner 24.11 19:31 "A tak trochę tak bardziej luksusowo zrobić tam ... koło tego wypożyczalni"; his pick: "Kłady na
-    podestach" and "Taras nad torem"."""
+    """owner 30.11.2026 05:20-05:33, his board BRAXHORN QUAD PARK / SITE CONCEPT ("Masz projekty ... plan mniej więcej, jak coś
+    nie gra to zmień, tylko na lepsze"): one long black building along the car park - the main hall with the VIP terrace on its
+    roof, the timber tower with the stairs, the rental, the garage; the gate portal; the covered grandstand."""
 
-    def test_quads_in_stalls_under_the_canopy(self):
-        # 30.11 01:15 (owner: "żadnych podestów, jakieś boksy"): the podiums and the turntable gone, six stalls (test_tor_wjazd_parking_20261130)
-        self.assertNotIn("PodestR", KLUB)
-        self.assertNotIn("BraxChampionsObrotnica", KLUB)
+    def test_building_along_the_car_park_in_the_boards_order(self):
+        bx0, bx1 = const("BX0", KLUB), const("BX1", KLUB)
+        hz0, hz1, wz0, wz1, rz0, rz1, gz0, gz1 = (const(n, KLUB) for n in ("HZ0", "HZ1", "WZ0", "WZ1", "RZ0", "RZ1", "GZ0", "GZ1"))
+        # south (the track) to north: hall, tower, rental, garage - touching, in the paddock, west of the car park's islands
+        self.assertEqual((hz1, wz1), (wz0, rz0)); self.assertLess(rz1, gz0)
+        self.assertGreaterEqual(hz0, const("PZ0")); self.assertLessEqual(gz1, const("PZ1"))
+        self.assertLess(bx1, const("ParkingX0") - 4)                         # 5 m of granite paving before the front
+        self.assertGreater(bx0, const("ParkX") + 3 * const("ParkKrok") + 4)  # clear of the riders' park
+        # the entrance on the car park's middle aisle (between rows B and C: z 942..948), clear of the islands' trees
+        self.assertTrue(942 < const("DrzwiZ", KLUB) < 948)
+        self.assertIn("var rzedy = new[] { (932f, 937f), (937f, 942f), (948f, 953f), (953f, 958f), (964f, 969f) };", TOR)
+        # no podiums, no turntable; the floors flush with the asphalt (4 cm), nothing glows
+        self.assertNotIn("PodestR", KLUB); self.assertNotIn("BraxChampionsObrotnica", KLUB)
         self.assertRegex((RT / "BraxChampionsObrotnica.cs.meta").read_text(encoding="utf-8"), r"guid: [0-9a-f]{32}\n")
-        # the canopy: its timber underside below the black slab (1 cm apart: nothing coplanar), BRAXHORN QUAD CLUB in gold
-        self.assertIn("b.BoxMinMax(deski, WiataX0 + .1f, WiataX1 - .1f, yw - .06f, yw - .01f, WiataZ0 + .1f, WiataZ1 - .1f);", KLUB)
+        self.assertEqual(const("Posadzka", KLUB), .04)
+        self.assertNotRegex(KLUB, r"\bT\.led\b|Emission")
         self.assertIn('SourceMaterial("tor_kladow_klub_granit", "granite_tile_04", 2f,', KLUB)
-        self.assertLess(const("PlacZ1", KLUB), 995.9)                                              # clear of the booth's plinth
-        self.assertNotRegex(KLUB, r"\bT\.led\b|Emission")                                         # nothing glows
 
-    def test_vip_terrace(self):
-        # a storey up (3.6 m, the clubhouse under it) over the start gate (x -72), in the paddock, clear of the grandstand and the riders' park
-        tx0, tx1, tz0, tz1 = (const(n, KLUB) for n in ("TX0", "TX1", "TZ0", "TZ1"))
-        self.assertTrue(tx0 < const("BramkaX") < tx1)
+    def test_six_quads_garage_and_rental_facing_out(self):
+        # four garage bays of 4.5 m with 3.4 x 3 m doors, the rental's two open 2.6 m bays: the Raptor is 1.28 m wide
+        self.assertAlmostEqual(const("GZ0", KLUB) + 4 * const("GModul", KLUB), const("GZ1", KLUB))
+        self.assertAlmostEqual(const("RZ0", KLUB) + 6 * const("RModul", KLUB), const("RZ1", KLUB), places=4)
+        self.assertGreater(const("BramaW", KLUB), 1.28 + 1.5); self.assertGreater(const("RModul", KLUB) - .16, 1.28 + .8)
+        self.assertIn("miejsca[i] = new Vector3(BX1 - 3.4f, yf, zc);", KLUB)
+        self.assertIn("miejsca[4 + i] = new Vector3(xq, yf + .012f, zq);", KLUB)
+        self.assertIn("float o0 = RZ0 + 2 * RModul, o1 = RZ0 + 4 * RModul;", KLUB)
+
+    def test_vip_terrace_on_the_halls_roof(self):
+        self.assertEqual(const("Balustrada", KLUB), 1.1)                     # the building code's for a terrace
         stopni = int(re.search(r"public const int Stopni = (\d+);", KLUB).group(1))
-        self.assertGreaterEqual(tz0, const("PZ0")); self.assertGreater(tx0 - (stopni - 1) * const("Bieg", KLUB), -108)   # the grandstand ends at x -108
-        self.assertLess(tz1, const("ParkZ") - 4)
-        self.assertIn("foreach (float px in new[] { -98f })", TOR)                           # the middle banner gave way
-        # the balustrade 1.1 m (the building code's for a terrace), glass with a teak handrail; the stairs 22 x 16.4 = 3.6 m
-        self.assertEqual(const("Balustrada", KLUB), 1.1)
-        self.assertAlmostEqual(int(re.search(r"public const int Stopni = (\d+);", KLUB).group(1)) * const("Stopien", KLUB), const("TH", KLUB), 3)
+        self.assertAlmostEqual(stopni * const("Stopien", KLUB), const("TH", KLUB), 3)
         st, bg = const("Stopien", KLUB), const("Bieg", KLUB)
-        self.assertTrue(.60 <= 2 * st + bg <= .65)                                                 # a comfortable step (2 rises + 1 tread)
-        self.assertIn("W.Kolizja(srodekRampy * K, new Vector3(SchodyZ1 - SchodyZ0, .1f, dlug) * K, obr);", KLUB)
-        # outdoor lounge furniture at real sizes; the owner's bouclé; four planters with young pines (the forest's cards)
+        self.assertTrue(.60 <= 2 * st + bg <= .65)                           # a comfortable step (2 rises + 1 tread)
+        # the stairs inside the building's depth; 2.5 m and more of headroom over the landing
+        self.assertGreater(const("SchodyX1", KLUB) - (stopni - 1) * bg, const("BX0", KLUB) + 3)
+        self.assertGreaterEqual(const("WH", KLUB) - .25 - const("TH", KLUB), 2.5)
+        self.assertIn("W.Kolizja(srodekRampy * K, new Vector3(z1 - z0, .1f, dlug) * K, obr);", KLUB)
         self.assertIn('SourceMaterial("tor_kladow_klub_boucle", "curly_teddy_natural", .336f, Color.white);', KLUB)
         self.assertIn("b.Box(teak, P(0f, .2f, 0f), new Vector3(len, .16f, .85f), q);", KLUB)
-        self.assertIn("b.BoxMinMax(marmur, x - .35f, x + .35f, yd + 1.03f, yd + 1.06f, z - .35f, z + .35f);", KLUB)
         self.assertIn("BraxChampionsLasKladow.Dodatkowe.Add(", KLUB)
         self.assertIn("var lista = new List<Drzewo>(Drzewa()); lista.AddRange(Dodatkowe);", LAS)
         self.assertIn("BraxChampionsLasKladow.Dodatkowe.Clear();", KLUB)
+
+    def test_gate_portal_and_covered_grandstand(self):
+        # the portal 4 m inside the fence, 8.4 m clear for the 6 m road and its kerbs, 5.2 m under the beam
+        self.assertEqual(const("BramaX", KLUB), const("PlotWschodX") - 4)
+        self.assertGreater(const("BramaSwiatlo", KLUB), 2 * const("DrogaPol") + 2 * .3 + 1)
+        self.assertGreaterEqual(const("BramaWys", KLUB), 4.5)
+        self.assertIn('BraxChampionsLetters3D.Text(b, T.zloto, T.czern, "QUAD PARK"', KLUB)
+        self.assertNotIn('"PARKING"', TOR)                                    # the old pylon gone
+        self.assertIn("float ry = y + 6.2f, rz0 = gz - 1.6f, rz1 = gz + 6.1f, cz = gz + 5.6f;", TOR)
+        self.assertIn("BraxChampionsKlubKladow.Znak(b, zloto,", TOR)
+
 
 
 def pole(name, src):
