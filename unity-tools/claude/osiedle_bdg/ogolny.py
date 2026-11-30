@@ -41,8 +41,8 @@ def zbuduj(poly, sp, nazwa="budynek"):
         pts = list(P.exterior.coords); fronty = []
         rozst, ow, oh, opar = sp.get("okna", (3.0, 1.4, 1.4, .9))
         Lmax_front = 0.0
-        if sp.get("market"):                       # najdłuższy front: tam drzwi do hali sklepu (BraxSupermarket.WOsiedlu)
-            fk_ = sp.get("okna_kier")
+        if sp.get("market") or sp.get("sor"):      # najdłuższy front: market — drzwi do hali; SOR — cięciwa wklęsłego frontu (sor.py)
+            fk_ = sp.get("okna_kier") or sp.get("front_kier")
             for (x0_, z0_), (x1_, z1_) in zip(pts, pts[1:]):
                 a_ = np.array([x0_, 0., z0_]); b_ = np.array([x1_, 0., z1_]); L_ = float(np.linalg.norm(b_ - a_))
                 if L_ < .3: continue
@@ -79,8 +79,8 @@ def zbuduj(poly, sp, nazwa="budynek"):
             fk = sp.get("okna_kier") or sp.get("front_kier")
             czy_front = bool(fk) and n[0] * fk[0] + n[2] * fk[1] > .5
             if czy_front: fronty.append((a, b, t, n, L))
-            if sp.get("market") and czy_front and abs(L - Lmax_front) < .01:
-                ulica_kr.append(False); continue      # 25.11 20:29: front główny marketu w całości z market_front_glowny (m02/m21/m25)
+            if (sp.get("market") or sp.get("sor")) and czy_front and abs(L - Lmax_front) < .01:
+                ulica_kr.append(False); continue      # 25.11 20:29: front główny marketu w całości z market_front_glowny (m02/m21/m25); 30.11: front SOR z sor.front
             kier_ok = sp.get("okna_kier")            # okna/witryny tylko na ścianach zwróconych w tę stronę (front marketu)
             sl = sp.get("slepe")                     # kamienice w pierzei: ściany przy sąsiednim budynku bez okien i gzymsów
             slepy = (lambda u: sl.contains(shapely.geometry.Point(*((a + t * u + n * .8)[[0, 2]])))) if sl is not None else (lambda u: False)
@@ -219,7 +219,8 @@ def zbuduj(poly, sp, nazwa="budynek"):
         if sp.get("ladowisko"):                    # SOR: cofnięta kondygnacja, płyta lądowiska z siatką (IMG_1744–1753)
             Qd = sor_dach(S, nazwa, P, y, sp.get("front_kier", (0, -1)))
         if sp.get("sor") and fronty:
-            sor_front(S, nazwa, max(fronty, key=lambda f: f[4]), H, sp.get("drogi"))
+            import sor                              # 30.11: front, daszek, podjazd na +1 i rampy wg o114–o117, o44–o46, o95
+            sor.front(S, nazwa, max(fronty, key=lambda f: f[4]), H, att)
         if sp.get("dach") == "kamienica":
             # obrys wklęsły (kamienica z oficyną, L/U): części wypukłe (Hertel–Mehlhorn), każda z własnym dachem;
             # krawędź wewnętrzna podziału = szczyt (jak przy sąsiedzie). Wypukła część: połacie bez „nurkowania” pod okap.
@@ -245,7 +246,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
         elif sp.get("dach", "plaski") == "koperta":
             dach_koperta(S, nazwa, P, y + .05, sp.get("dach_mat", "dachowka"), sp.get("spadek", 28))
         else:
-            fg_ = max(fronty, key=lambda f: f[4]) if sp.get("market") and fronty else None
+            fg_ = max(fronty, key=lambda f: f[4]) if (sp.get("market") or sp.get("sor")) and fronty else None
             dach_plaski(S, nazwa, P, y, att, sp.get("dach_mat", "papa"), (fg_[0], fg_[1]) if fg_ else None)
     finally:
         B.S, B.okno_nr[0], B.POZIOM0, B.KOND = stare
@@ -688,11 +689,9 @@ def sor_dach(S, g, P, y, fk):
     if Qc.geom_type != "Polygon": Qc = max(Qc.geoms, key=lambda q: q.area)
     Qc = Qc.simplify(.2)
     hc = 3.4
-    for a, b, t, n, L in _boki(Qc):                       # ściany kondygnacji technicznej: szkło + szprosy co 1,5 m
-        S.quad(g, "market_szklo", a + UP * y, b + UP * y, b + UP * (y + hc), a + UP * (y + hc), t=t, kier=n)
-        for u in np.arange(.75, L - .3, 1.5):
-            S.box(g, "stal", a + t * (u - .04) + UP * y, t, UP, n, .08, hc, .1, bez=("-z", "-y", "+y"))
-        S.box(g, "obrobka", a + UP * y, t, UP, n, L, .35, .12, bez=("-z", "-y"))
+    for a, b, t, n, L in _boki(Qc):                       # 30.11 (o117, o46): kondygnacja techniczna z jasnej blachy, u góry ciemny pas pod płytą
+        S.quad(g, "sor_blacha", a + UP * y, b + UP * y, b + UP * (y + hc - .9), a + UP * (y + hc - .9), t=t, kier=n)
+        S.quad(g, "market_szklo", a + UP * (y + hc - .9), b + UP * (y + hc - .9), b + UP * (y + hc), a + UP * (y + hc), t=t, kier=n)
     yd = y + hc
     Qd = P.buffer(1.2, join_style=2).intersection(przod)
     if Qd.geom_type != "Polygon": Qd = max(Qd.geoms, key=lambda q: q.area)

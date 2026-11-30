@@ -30,8 +30,9 @@ SPEC = [
     ("E.Leclerc", dict(kond=2, h_kond=3.6, parter=4.6, tynk="market_elewacja", witryny=True, okna_kier=(0, 1), okna=(3.6, 3.0, 1.7, .9), market=True,
                        attyka=1.0, okna_ulica=True,
                        zr="ZDJ IMG_1577 (front od Skłodowskiej: witryny pasażu w parterze, pas okien piętra) i IMG_1730 (tył: biała hala, niebieski pas); bez nazwy i logo (decyzja 16:49)")),
-    ("Pawilon Łóżkowy", dict(kond=5, h_kond=3.4, parter=3.8, tynk="szpital_krem", cokol="szpital_cegla", h_cokol=3.0, okna=(3.0, 1.6, 1.5, .9), zr="OSM 5 p., lotnicze IMG_1751 (kremowy, parter ceglasty)")),
-    ("SOR", dict(kond=4, h_kond=3.8, parter=4.5, tynk="szpital_krem", okna=(2.6, 1.9, 1.5, .9), ladowisko=True, sor=True, front_kier=(0, -1), zr="ZDJ IMG_1727, IMG_1744–1751 (kremowy, szary panel, przeszklone wejście, lamele i lądowisko na dachu)")),
+    ("Pawilon Łóżkowy", dict(kond=5, h_kond=3.4, parter=3.8, tynk="szpital_krem", cokol="szpital_brzoskwinia", h_cokol=3.0, okna=(3.0, 1.6, 1.5, .9), zr="OSM 5 p., lotnicze IMG_1751 (kremowy, parter ceglasty)")),
+    ("SOR", dict(kond=6, h_kond=3.15, parter=3.7, tynk="szpital_bialy", okna=(2.6, 1.3, 1.5, .9), ladowisko=True, sor=True, front_kier=(0, -1),
+                 zr="ZDJ o114–o117 (internet), Street View 10.2025 o44–o46, o95, satelita o80: biały, 5 kond. nad podjazdem, wklęsły front z szarym panelem i napisem, wejście na +1 pod daszkiem, rampy")),
     ("Budynek F", dict(kond=5, h_kond=3.4, tynk="szpital_krem", cokol="szpital_cegla", h_cokol=3.0, okna=(3.2, 1.6, 1.5, .9), zr="lotnicze IMG_1751 (kremowy, 5–6 kond., parter ceglasty)")),
     ("Budynek A ", dict(kond=1, h_kond=3.6, tynk="szpital_szary", zr="OSM 1 p.")),
     ("Budynek B ", dict(kond=2, h_kond=3.4, tynk="szpital_szary", zr="ZAL 2 p.")),
@@ -140,8 +141,9 @@ def inne(d, dst):
             sp = dict(kond=1, h_kond=6.0, parter=6.0, tynk="market_elewacja", cokol="cokol", h_cokol=.9, okna=(30.0, 1.2, .8, 3.6),
                       okna_kier=(0, -1), attyka=.6, zaplecze=True,
                       zr="ZDJ IMG_2134–2137 (zaplecze marketu: biała hala, rampy, bramy segmentowe, schody stalowe, czarny płot)")
-        if sp.get("sor"):                       # drogi przy SOR: przerwy w murkach podjazdu
-            sp = dict(sp, drogi=[LineString(u["linia"]) for u in d["ulice"] if len(u["linia"]) > 1 and LineString(u["linia"]).distance(P) < 40])
+        if sp.get("sor"):                       # 30.11: „nos” obrysu OSM to daszek nad podjazdem, nie ściana (sor.py)
+            import sor
+            P = sor.obrys(P, sp.get("front_kier", (0, -1)))
         # 25.11: wejście od strony najbliższej drogi albo chodnika (ogolny.wejscie)
         bl = [LineString(u["linia"]) for u in d["ulice"] if len(u["linia"]) > 1 and LineString(u["linia"]).distance(P) < 60]
         sp = dict(sp, dojscia=unary_union(bl) if bl else None)
@@ -302,6 +304,15 @@ def wczytaj():
         # skrzyżowaniami przy markecie ma 3 pasy (środkowy do skrętu, ciągłe linie po obu jego stronach), nie 2 jak przy 32a
         for u in d["ulice"]:
             if u.get("osm") == "w380056417": u["szer"] = 10.5
+        # 30.11 (właściciel 06:02: szpital Jurasza; o114–o116, o95, satelita o80): podjazd SOR jest na poziomie +1 — płytę
+        # i rampy buduje sor.py, więc ich osie z OSM nie są rysowane po ziemi; dochodzi dolna droga od bramy do przejazdu
+        import sor as _sor
+        d["ulice"] = [u for u in d["ulice"] if u.get("osm") != "w174084461"]
+        for u in d["ulice"]:
+            if u.get("osm") == "w1165561581": u["linia"] = [p for p in u["linia"] if p[0] >= -145.4]
+            if u.get("osm") == "w1165561582": u["linia"] = [p for p in u["linia"] if tuple(round(q, 1) for q in p) != (-101.5, 116.2)]
+        d["ulice"].append({"osm": "sor_dolna", "klasa": "service", "nazwa": None, "pasy": None, "jednokier": None, "rondo": False, "nawierzchnia": None,
+                           "linia": list(_sor.DOLNA_DROGA)})
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
         # 30.11 (właściciel 25.11 19:08–19:09: „co to za kształt, co to za nachodzenie… parking do zmiany”; satelita
         # IMG_2164/2165, Street View IMG_2128 i 10.2025): parking przy uliczce ze szlabanem między barem a 32A to prosty

@@ -244,7 +244,7 @@ P["kontener_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [200, 168, 36], "
 P["stal_nierdzewna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [196, 198, 200], "szorst": .3}
 P["kiosk_wnetrze_jasne"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [228, 226, 220], "szorst": .5}
 P["tablica_menu"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [34, 34, 36], "szorst": .5}
-P["napis_sor"] = {"tex": None, "kol": [96, 102, 110], "szorst": .3, "nakl": "napis_sor.png"}   # 25.11: nazwa szpitala na panelu SOR
+P["napis_sor"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [116, 120, 126], "szorst": .5, "nakl": "napis_sor.png"}   # 25.11: nazwa szpitala na panelu SOR
 P["market_elewacja"] = {"tex": "plyty_szare", "m": 4.4, "kol": [226, 226, 222], "szorst": 1.0}   # 25.11: biała jak na Street View   # kwadratowe płyty ~1,1 m (zdjęcia 18:47)
 P["slup_grafit"] = {"tex": "granite_tile", "m": 2.3, "kol": [72, 74, 76], "szorst": .35}   # 20:34: słupy podcienia — polerowany ciemny granit (płyty z fugami)
 P["posadzka"] = {"tex": BET, "m": 2.0, "kol": [168, 166, 160], "szorst": .8}
@@ -387,6 +387,14 @@ P["b40_panel"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 74, 52], "szors
 P["b40_okap"] = {"tex": None, "kol": [196, 204, 198], "szorst": .45, "metal": .4}
 P["b40_poliweglan"] = {"tex": None, "kol": [122, 110, 98], "szorst": .2, "metal": .2}
 P["b40_tabliczka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [24, 60, 150], "szorst": .5, "nakl": "b40_tabliczka.png"}
+# SOR szpitala Jurasza (30.11; o114–o117, o44–o46, o95): przeszklenie wejścia i pasy szkła w teksturze, dolny poziom
+# pomarańczowy, murki ramp z jasnego betonu, daszek i kondygnacja techniczna z blachy
+P["sor_witryna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [52, 62, 70], "szorst": .15, "nakl": "sor_witryna.png"}
+P["sor_pas_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 176, 200], "szorst": .2, "nakl": "sor_pas_szkla.png"}
+P["szpital_brzoskwinia"] = tynk([222, 178, 142])   # pawilon łóżkowy: parter (o45, Street View 10.2025)
+P["sor_dol"] = tynk([214, 150, 84]); P["sor_beton"] = {"tex": BET, "m": 2.0, "kol": [204, 206, 204], "szorst": 1.0}
+P["sor_daszek"] = {"tex": "corrugated_iron_02", "m": 2.7, "kol": [128, 134, 138], "szorst": .7}
+P["sor_blacha"] = {"tex": "corrugated_iron_02", "m": 2.7, "kol": [196, 200, 204], "szorst": .7}
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

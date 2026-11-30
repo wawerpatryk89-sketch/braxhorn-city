@@ -336,3 +336,30 @@ def test_blok_40_wg_zdjec_o15_o16_o18():
     # w generatorze blok stoi modelem (teren i wzór ogólny go omijają)
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
     assert "blok40.zbuduj(L, W, kl_c" in src and 'przenies(S, dst, "b40"' in src
+
+
+def test_sor_front_podjazd_na_plus_jeden_wg_zdjec():
+    """30.11 06:02 (właściciel: „Jurasza szpital”; o114–o117, Street View 10.2025 o44–o46, o95, satelita o80): „nos” obrysu
+    OSM to daszek, front jest wklęsły, wejście na +1 pod daszkiem, podjazd z rampami i przejazdem pod płytą."""
+    import ogolny
+    import osiedle as O
+    import sor
+    d = O.wczytaj(); b = [x for x in d["budynki"] if "SOR" in (x.get("nazwa") or "")][0]
+    P = sor.obrys(b["poly"]); assert 200 < b["poly"].area - P.area < 320, "odcięty tylko nos daszka"
+    sp = dict([s for s in O.SPEC if s[0] == "SOR"][0][1]); assert sp["kond"] == 6 and sp["tynk"] == "szpital_bialy"
+    S = ogolny.zbuduj(P, sp, "s"); mat = {m for _, m in S.cz}
+    assert {"napis_sor", "sor_witryna", "sor_pas_szkla", "sor_daszek", "sor_dol", "sor_beton", "sor_blacha"} <= mat
+    v = np.array(S.cz[("s", "napis_sor")]["v"]); assert len(v) == 4 and abs(np.ptp(v[:, 1]) - 6.0) < 1e-6
+    szer = float(np.linalg.norm(v[:, [0, 2]].max(0) - v[:, [0, 2]].min(0))); assert 18.5 < szer < 19.5, "panel 19 × 6 m (o114)"
+    # podjazd: jezdnia płyty na +3,7; rampy schodzą do terenu; pod płytą przejazd (ściana dolna z otworem)
+    a = np.array(S.cz[("s", "asfalt")]["v"]); assert abs(a[:, 1].max() - sor.YD) < 1e-6 and a[:, 1].min() < .1
+    bet = np.array(S.cz[("s", "sor_beton")]["v"]); assert bet[:, 1].max() <= sor.YD + .9 + 1e-6
+    dol = np.array(S.cz[("s", "sor_dol")]["v"]); assert dol[:, 1].max() <= sor.YD - .5
+    # osie ramp nie są już rysowane po ziemi, dolna droga dochodzi do przejazdu
+    osm = {u.get("osm") for u in d["ulice"]}; assert "w174084461" not in osm and "sor_dolna" in osm
+    assert min(p[0] for u in d["ulice"] if u.get("osm") == "w1165561581" for p in u["linia"]) >= -145.4
+    # napis jak na budynku (trzy wiersze), obraz pełny RGB
+    from PIL import Image
+    im = Image.open(ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz/napis_sor.png"); assert im.mode == "RGB" and im.size == (1536, 652)
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/tekstury_32a.py").read_text(encoding="utf-8")
+    assert "SZPITAL  UNIWERSYTECKI Nr1" in src and "im. dr. A. Jurasza" in src and "SZPITALNY  ODDZIAŁ  RATUNKOWY" in src

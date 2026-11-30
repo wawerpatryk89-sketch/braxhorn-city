@@ -497,19 +497,42 @@ def balustrada_most(out, px=512):
 
 
 def napis_sor(out, W=1536, H=652):
-    """25.11 (właściciel 15:44: „nie ma napisane, że to jest Jurasza Szpital […] tak jak jest oryginalnie”): napis na szarym
-    szklanym panelu frontu SOR — jak na zdjęciu ulicy (o95, Skłodowskiej-Curie 9): białe wersaliki, u góry nazwa szpitala,
-    u dołu nazwa oddziału. Przezroczyste tło (wypiekane na barwę panelu)."""
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for txt, y, frac in (("SZPITAL UNIWERSYTECKI NR 1 im. dr. A. JURASZA", .13, .80), ("SZPITALNY ODDZIAŁ RATUNKOWY", .74, .62)):
+    """Panel frontu SOR (o114, o46; właściciel 25.11 15:44: „tak jak jest oryginalnie”): szare płyty 8 × 5 z fugami,
+    biały napis w trzech wierszach jak na budynku. 30.11: obraz pełny (płyty, fugi i napis), nie sam napis."""
+    PAN = (116, 120, 126, 255); FUGA = (92, 96, 102, 255); BIA = (246, 247, 248, 255)
+    im = Image.new("RGBA", (W, H), PAN); d = ImageDraw.Draw(im)
+    for k in range(1, 8): d.line((int(W * k / 8), 0, int(W * k / 8), H), fill=FUGA, width=3)
+    for k in range(1, 5): d.line((0, int(H * k / 5), W, int(H * k / 5)), fill=FUGA, width=3)
+    REG = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+    for txt, y, frac in (("SZPITAL  UNIWERSYTECKI Nr1", .235, .51), ("im. dr. A. Jurasza", .385, .25), ("SZPITALNY  ODDZIAŁ  RATUNKOWY", .615, .52)):
         size = 200
         while size > 10:
-            f = ImageFont.truetype(FONT_B, size)
+            f = ImageFont.truetype(REG, size)
             if d.textlength(txt, font=f) <= W * frac: break
             size -= 2
-        w = d.textlength(txt, font=f)
-        d.text(((W - w) / 2, int(H * y)), txt, font=f, fill=(246, 247, 248, 255))
-    im.save(out)
+        d.text(((W - d.textlength(txt, font=f)) / 2, int(H * y)), txt, font=f, fill=BIA)
+    im.convert("RGB").save(out)
+
+
+def sor_szklo(out):
+    """Przeszklenie wejścia SOR pod daszkiem (o114: ciemne szkło w siatce słupków, 2 rzędy, drzwi w osi) i pionowe pasy
+    szkła po bokach panelu (o114: tafle przedzielone białymi poprzeczkami). W teksturze — cienkie słupki z brył migoczą."""
+    W, H = 2048, 384; SZK = (46, 56, 64, 255); SZK2 = (62, 76, 88, 255); RAM = (170, 176, 180, 255)
+    im = Image.new("RGBA", (W, H), SZK); d = ImageDraw.Draw(im); n = 16
+    for k in range(n):
+        if k % 3 == 1: d.rectangle((int(W * k / n), 0, int(W * (k + 1) / n), H), fill=SZK2)
+    d.rectangle((int(W * 7 / n), int(H * .28), int(W * 9 / n), H), fill=(74, 92, 106, 255))            # drzwi rozsuwane w osi
+    d.line((W // 2, int(H * .28), W // 2, H), fill=RAM, width=6)
+    for k in range(n + 1): d.rectangle((int(W * k / n) - 5, 0, int(W * k / n) + 5, H), fill=RAM)
+    for y in (0, int(H * .28), H - 10): d.rectangle((0, y - 5, W, y + 5), fill=RAM)
+    d.rectangle((0, H - 22, W, H), fill=(120, 124, 128, 255))
+    im.convert("RGB").save(out / "sor_witryna.png")
+    W, H = 128, 1024; im = Image.new("RGBA", (W, H), (150, 176, 200, 255)); d = ImageDraw.Draw(im); n = 9
+    for k in range(n):
+        y = int(H * k / n); d.rectangle((0, y, W, y + int(H / n * .34)), fill=(236, 238, 238, 255))
+        d.rectangle((0, y + int(H / n * .34), W, y + int(H / n * .34) + 4), fill=(120, 136, 150, 255))
+    for x in (0, W - 10): d.rectangle((x, 0, x + 10, H), fill=(236, 238, 238, 255))
+    im.convert("RGB").save(out / "sor_pas_szkla.png")
 
 
 def wypiecz(src, dst_gra, dst_prywatne):
@@ -554,6 +577,7 @@ if __name__ == "__main__":
     przeszklenie_market(out)
     budki_fronty(out)
     tabliczka_40(out)
+    sor_szklo(out)
     for nr in ("28", "30", "32", "34", "36", "38"):
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
     print("ok")

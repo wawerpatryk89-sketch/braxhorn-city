@@ -524,36 +524,36 @@
   },
   "o97": {
    "nazwa": "Budynek H - SOR",
-   "kond": 4,
-   "zrodlo": "ZDJ IMG_1727, IMG_1744–1751 (kremowy, szary panel, przeszklone wejście, lamele i lądowisko na dachu)",
-   "trojkatow": 31240
+   "kond": 6,
+   "zrodlo": "ZDJ o114–o117 (internet), Street View 10.2025 o44–o46, o95, satelita o80: biały, 5 kond. nad podjazdem, wklęsły front z szarym panelem i napisem, wejście na +1 pod daszkiem, rampy",
+   "trojkatow": 36173
   }
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 34674,
+  "jezdnie": 34355,
   "parkingi": 18949,
-  "chodniki": 42241,
-  "trawa": 142790,
+  "chodniki": 42234,
+  "trawa": 143867,
   "boiska": 3278,
   "place_zabaw": 1594,
-  "krawezniki": 2261,
+  "krawezniki": 2262,
   "boiska_asfalt": 720
  },
- "drzew": 798,
+ "drzew": 824,
  "latarni": 262,
  "wyposazenie": {
   "przystanki": 3,
   "sygnalizacje": 10,
-  "hydranty_pominiete": 26,
+  "hydranty_pominiete": 27,
   "lawki": 14,
-  "szlabany": 6,
+  "szlabany": 7,
   "kontenery": 3,
   "paczkomaty": 6,
   "ploty": 46,
   "zywoploty_na_plot": 20,
   "slupki": 3,
-  "ploty_szpital": 12,
+  "ploty_szpital": 13,
   "plot_zielony_32": 1,
   "blokady_parkingowe": 3,
   "kontener_braz": 1,
@@ -562,5 +562,5 @@
   "pojemniki_odziez": 2,
   "paliki": 56
  },
- "trojkatow": 869379
+ "trojkatow": 873787
 }
