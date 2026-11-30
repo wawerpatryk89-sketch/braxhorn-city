@@ -31,7 +31,7 @@ public sealed class BraxStatystykiHud : MonoBehaviour
               BraxStatystyki.Energia / BraxStatystyki.EnergiaMax, new Color(.95f, .8f, .22f));
         if (!otwarty) return;
 
-        var p = new Rect(b.x, b.yMax + s * .04f, s * .66f, s * .66f);
+        var p = new Rect(b.x, b.yMax + s * .04f, s * .66f, s * .62f);
         BraxGui.Zaokraglony(p, s * .03f, BraxGui.Panel);
         var st = BraxGui.Styl(Mathf.RoundToInt(s * .03f), true, TextAnchor.MiddleLeft);
         var maly = BraxGui.Styl(Mathf.RoundToInt(s * .025f), false, TextAnchor.UpperLeft, true);

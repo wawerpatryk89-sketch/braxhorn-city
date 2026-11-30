@@ -88,10 +88,10 @@ public sealed class BraxMinigra : MonoBehaviour
     float Wskaznik => Mathf.PingPong(faza, 1f);
 
     // Przycisk w stylu HUD-u gry (BraxGui): pigułka + napis, dotyk przez niewidzialny GUI.Button.
-    static bool Przycisk(Rect r, string napis, Color kolor, float s)
+    static bool Przycisk(Rect r, string napis, Color kolor, float s, float rozmiar = .042f)
     {
         BraxGui.Pigulka(r, kolor);
-        BraxGui.Napis(r, napis, BraxGui.Styl(Mathf.RoundToInt(s * .042f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        BraxGui.Napis(r, napis, BraxGui.Styl(Mathf.RoundToInt(s * rozmiar), true, TextAnchor.MiddleCenter), BraxGui.Biel);
         return GUI.Button(r, GUIContent.none, GUIStyle.none);
     }
 
@@ -99,11 +99,15 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         if (!aktywna) return;
         float s = Mathf.Min(Screen.width, Screen.height);
-        var duzy = BraxGui.Styl(Mathf.RoundToInt(s * .05f), true, TextAnchor.MiddleCenter);
-        var maly = BraxGui.Styl(Mathf.RoundToInt(s * .032f), false, TextAnchor.MiddleCenter);
         var panel = new Rect(Screen.width * .5f - s * .46f, Screen.height * .5f - s * .34f, s * .92f, s * .6f);
+        var duzy = BraxGui.Styl(Mathf.RoundToInt(s * .05f), true, TextAnchor.MiddleCenter);
+        // tytuł zmniejsza się, aż zmieści się obok PRZERWIJ (długie nazwy stanowisk, np. „TARCZE I ŁAPY Z TRENEREM”)
+        var tytulSt = duzy; float tytulW = panel.width - s * .52f;
+        for (int r = Mathf.RoundToInt(s * .05f) - 2; r >= Mathf.RoundToInt(s * .028f) && BraxGui.Szerokosc(tytul, tytulSt) > tytulW; r -= 2)
+            tytulSt = BraxGui.Styl(r, true, TextAnchor.MiddleCenter);
+        var maly = BraxGui.Styl(Mathf.RoundToInt(s * .032f), false, TextAnchor.MiddleCenter);
         BraxGui.Zaokraglony(panel, s * .035f, BraxGui.Panel);
-        BraxGui.Napis(new Rect(panel.x + s * .22f, panel.y + s * .015f, panel.width - s * .44f, s * .07f), tytul, duzy, BraxGui.Biel);
+        BraxGui.Napis(new Rect(panel.x + s * .26f, panel.y + s * .015f, tytulW, s * .07f), tytul, tytulSt, BraxGui.Biel);
         string stan = rodzaj == Rodzaj.Sila ? "UDERZENIA " + trafione + " · " + Mathf.Max(0f, 6f - (Time.unscaledTime - poczatek)).ToString("0.0") + " s"
                     : "TRAFIONE " + trafione + " / " + proby + " z " + cel;
         BraxGui.Napis(new Rect(panel.x, panel.y + s * .085f, panel.width, s * .05f), stan, maly, BraxGui.Szary);
@@ -139,8 +143,8 @@ public sealed class BraxMinigra : MonoBehaviour
             if (polecenie >= 0) BraxGui.Napis(new Rect(panel.x, panel.y + s * .21f, panel.width, s * .08f), "TRENER: " + Polecenia[polecenie], duzy, BraxGui.Biel);
             float w = (panel.width - s * .1f) / 4f;
             for (int i = 0; i < 4; i++)
-                if (Przycisk(new Rect(panel.x + s * .05f + i * w, by, w - s * .02f, s * .15f), Polecenia[i], BraxGui.SzkloMocne, s) && polecenie >= 0) Ocen(i);
+                if (Przycisk(new Rect(panel.x + s * .05f + i * w, by + s * .02f, w - s * .02f, s * .12f), Polecenia[i], BraxGui.SzkloMocne, s, .034f) && polecenie >= 0) Ocen(i);
         }
-        if (Przycisk(new Rect(panel.x + panel.width - s * .22f, panel.y + s * .02f, s * .19f, s * .06f), "PRZERWIJ", BraxGui.Ciemny, s)) Przerwij();
+        if (Przycisk(new Rect(panel.x + panel.width - s * .25f, panel.y + s * .025f, s * .22f, s * .06f), "PRZERWIJ", BraxGui.Ciemny, s, .028f)) Przerwij();
     }
 }

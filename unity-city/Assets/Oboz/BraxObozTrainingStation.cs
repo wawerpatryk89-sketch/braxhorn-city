@@ -56,7 +56,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         if (!player || !player.ready || player.Paused || BraxObozArena.AnyActive || !Nearby(p))return "";
         if (exercising || BraxMinigra.Trwa) return "";
-        return "TRENUJ · "+Krotko(label)+" · ENERGIA "+Mathf.FloorToInt(BraxStatystyki.Energia);
+        return "TRENUJ · "+Krotko(label);           // energia widoczna stale pod pigułką ZAWODNIK
     }
     public bool Wykonaj(Vector3 p)
     {
