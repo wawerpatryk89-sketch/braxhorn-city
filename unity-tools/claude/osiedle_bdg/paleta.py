@@ -129,13 +129,16 @@ for k, (dol, a, b, sz) in {1: ([168, 140, 120], [214, 196, 150], [206, 176, 110]
                            3: ([140, 118, 110], [222, 210, 180], [204, 170, 110], [214, 200, 160]),
                            4: ([170, 160, 140], [226, 214, 186], [214, 200, 160], [222, 210, 180]),
                            # 5 = blok 38 (o18, o20, Street View 10.2025): jasnoszary tynk, pola prawie jednolite, miętowy cokół osobno
-                           5: ([212, 208, 198], [216, 212, 202], [208, 204, 194], [214, 210, 200])}.items():   # ciepła szarość (o19, o20)
+                           5: ([212, 208, 198], [216, 212, 202], [208, 204, 194], [214, 210, 200]),   # ciepła szarość (o19, o20)
+                           # 6 = blok 36 (o22, Street View 10.2025): jasnoszary, dół (parter) beżowo-khaki, szczyt biały
+                           6: ([182, 172, 144], [214, 212, 206], [210, 208, 202], [224, 224, 222])}.items():
     P["pas_dol_%d" % k] = tynk4(dol); P["pole_a_%d" % k] = tynk4(a, "brud_32a_wejscie.png"); P["pole_b_%d" % k] = tynk4(b, "brud_32a_wejscie.png")
     P["szczyt4_%d" % k] = tynk4(sz, "brud_32a_slepa.png")
 P["cokol_mieta"] = tynk4([168, 214, 176])   # blok 38: miętowy cokół (o18, o20)
 P["klatka_oliwka"] = tynk4([188, 180, 120])  # blok 38: pasy klatek (o19, o21; pomiar: oliwka/szary = .89/.86/.66)
 P["garaz_szary"] = tynk([184, 186, 182], "brud_32a_slepa.png")   # garaże między 38 a 40 (o18, o20)
-for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 3), ("38", 5)):
+P["klatka_bez"] = tynk4([198, 184, 152])   # blok 36: pasy klatek (o22; klatka/góra = .91/.85/.73)
+for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 6), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)
 
 # średnie barwy tekstur (sRGB średniej liniowej, pomiar plików 2K Poly Haven 23.11) — do przeliczenia barwy docelowej na _Color

@@ -338,6 +338,13 @@ def wczytaj():
         for u in d["ulice"]:
             if u.get("klasa") in ("residential", "service") and any(abs(p[0] - x_) < 1.0 and abs(p[1] - y_) < 1.0 for p in u["linia"] for (x_, y_) in ((153.8, 29.1), (160.1, 44.9))):
                 u["nawierzchnia"] = "asphalt"
+        # 30.11 (o19, o22 — Street View 10.2025): ulica osiedlowa w165842394 od skrzyżowania przy bloku 38 do bloku 34 jest
+        # asfaltowa; dalej na zachód bez zdjęcia — zostaje jak było
+        for u in list(d["ulice"]):
+            if u.get("osm") == "w165842394":
+                pk = [tuple(p) for p in u["linia"]]; i_ = next(i for i, p in enumerate(pk) if abs(p[0] - 21.0) < 1.0 and abs(p[1] - 25.0) < 1.0)
+                u2 = dict(u, osm="w165842394_wsch", linia=pk[:i_ + 1], nawierzchnia="asphalt"); u["linia"] = pk[i_:]
+                d["ulice"].append(u2)
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
         # 30.11 (właściciel 25.11 19:08–19:09: „co to za kształt, co to za nachodzenie… parking do zmiany”; satelita
         # IMG_2164/2165, Street View IMG_2128 i 10.2025): parking przy uliczce ze szlabanem między barem a 32A to prosty
@@ -467,7 +474,9 @@ def wiezowce(dst):
 
 # bloki czterokondygnacyjne: numer -> paleta (paleta.py, ze zdjęć). Strona wejść: z występów klatek w OSM (28, 30),
 # dla pozostałych — do najbliższej drogi osiedlowej (ZAŁOŻENIE, na liście do potwierdzenia przez właściciela).
-BLOKI4 = {"28": 4, "30": 1, "32": 2, "34": 3, "36": 3, "38": 5}   # 38: paleta 5 — jasnoszary z miętowym cokołem (o18, o20)
+BLOKI4 = {"28": 4, "30": 1, "32": 2, "34": 3, "36": 6, "38": 5}   # 36: paleta 6 — jasnoszary z beżowym pasem dołu i klatki (o22)
+# 30.11 (o22): front (strona klatek) ze zdjęcia, gdy OSM nie ma występów klatek — kierunek, w który patrzy ściana z wejściami
+FRONT_ZDJ = {"36": (-1.0, 0.0)}   # 38: paleta 5 — jasnoszary z miętowym cokołem (o18, o20)
 PN = np.array([0., 1.])
 MODELE = []      # obrysy budynków postawionych modelem (teren je omija)
 PRZEDPOLA = []   # (A, B, normalna na zewnątrz, maks. głębokość, materiał) — kostka od ściany wejściowej do jezdni
@@ -514,20 +523,29 @@ def bloki(d, dst):
         if not ul.startswith("Marii") or nr not in BLOKI4 or b["pole_m2"] < 300 or w_lesie(b["poly"].centroid): continue
         c, a, L, W = prostokat(b["poly"])
         f = front_ze_wystepow(b["poly"], c, a); zrodlo = "występy klatek w OSM"
+        if f is None and nr in FRONT_ZDJ:
+            n_ = np.array([-a[1], a[0]]); f = n_ if n_ @ np.array(FRONT_ZDJ[nr]) > 0 else -n_; zrodlo = "ZDJĘCIE (o22): klatki od zachodu"
         if f is None: f = front_do_drogi(d, c, a); zrodlo = "ZAŁOŻENIE: do najbliższej drogi"
         k, ox, oz, X = ustaw(c, a, L, W, f)
         strona = "W" if (-X) @ PN > 0 else "E"           # napis na szczycie od głównej ulicy (północ)
         # 30.11 (o18, o20): blok 38 ma pion balkonów w szczycie południowym (od garaży) przy narożniku płd.-zach.,
         # nie z tyłu przy szczycie; lokalnie z = 0 to strona frontu (f), więc narożnik zachodni = front, gdy front patrzy na zachód
         szb = ("E" if strona == "W" else "W") if nr == "38" else None
-        S, okien = blok4.zbuduj(L, W, nr, BLOKI4[nr], klatki=3, seed=int(nr), napis_szczyt="napis_blok_" + nr, napis_strona=strona, szczyt_bal=szb,
-                                bal_rog="front" if f[0] < 0 else "tyl", klatka_dol="cokol4" if nr == "38" else None)   # o19: wejście w miętowym obramieniu (cokol4 -> cokol_mieta niżej)
+        pas_stary = blok4.PAS_DOL
+        if nr == "36": blok4.PAS_DOL = 3.35               # o22: beżowy pas dołu sięga nad okna parteru (nadproże 3,10 m)
+        try:
+            S, okien = blok4.zbuduj(L, W, nr, BLOKI4[nr], klatki=3, seed=int(nr), napis_szczyt="napis_blok_" + nr, napis_strona=strona, szczyt_bal=szb,
+                                    bal_rog="front" if f[0] < 0 else "tyl", klatka_dol="cokol4" if nr == "38" else None)   # o19: wejście w miętowym obramieniu (cokol4 -> cokol_mieta niżej)
+        finally:
+            blok4.PAS_DOL = pas_stary
+        if nr == "36":                                    # o22: pasy klatek beżowe jak pas dołu
+            for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_bez")] = S.cz.pop((g_, m_))
         if nr == "38":                                    # o18, o20: cokół bloku 38 jest miętowy, nie szary
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "cokol4"]: S.cz[(g_, "cokol_mieta")] = S.cz.pop((g_, m_))
             # o19, o21: pasy klatek oliwkowe (okienka co pół kondygnacji, brązowe drzwi wejściowe)
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_oliwka")] = S.cz.pop((g_, m_))
         przenies(S, dst, "b" + nr, k, ox, oz); MODELE.append(b["poly"])
-        if nr != "38":
+        if nr not in ("36", "38"):
             PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 12.0, "kostka"))
         else:
             # 30.11 08:23–11:00 (właściciel: „chodnik za szeroki”, potem „usunąłeś całkowicie”; o19 z bliska): przed wejściami
@@ -538,9 +556,12 @@ def bloki(d, dst):
             for c_ in [L * (2 * i_ + 1) / 6 for i_ in range(3)]:
                 teren.ASF_EXTRA.append(R_(c_ - 1.2, c_ + 1.2, -1.4, -.30))
             teren.TRAWA_EXTRA.append(R_(-1.0, L + 1.0, -1.3, .5))     # pas trawy przy ścianie (bez opaski z kostki), dojścia zostają
-            pas_ = R_(-1.0, L + 1.0, -9.3, -3.3)
-            d["tereny"].append({"rodzaj": "parking", "osm": "b38_pas", "nawierzchnia": "asphalt", "bez_linii": True,
-                                "linia": [tuple(q_) for q_ in pas_.exterior.coords]})
+            # blok 36: przed klatkami (od garaży) BEZ ZDJĘCIA z bliska — nie stawiam placu z kostki 12 m (założenie, które przy
+            # bloku 38 okazało się złe); trawa, chodnik i dojścia jak przy sąsiednim 38, bez pasa jezdni
+            if nr == "38":
+                pas_ = R_(-1.0, L + 1.0, -9.3, -3.3)
+                d["tereny"].append({"rodzaj": "parking", "osm": "b38_pas", "nawierzchnia": "asphalt", "bez_linii": True,
+                                    "linia": [tuple(q_) for q_ in pas_.exterior.coords]})
         opis[nr] = {"L": round(L, 2), "W": round(W, 2), "kat": round(k, 2), "front": zrodlo, "trojkatow": trojkaty(S)}
     return opis
 

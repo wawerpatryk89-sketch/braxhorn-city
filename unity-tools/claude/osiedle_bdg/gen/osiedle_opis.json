@@ -54,9 +54,9 @@
   "36": {
    "L": 50.18,
    "W": 10.15,
-   "kat": -95.1,
-   "front": "ZAŁOŻENIE: do najbliższej drogi",
-   "trojkatow": 14774
+   "kat": 84.9,
+   "front": "ZDJĘCIE (o22): klatki od zachodu",
+   "trojkatow": 14716
   },
   "32": {
    "L": 47.71,
@@ -533,14 +533,14 @@
  "teren": {
   "jezdnie": 34355,
   "parkingi": 19226,
-  "chodniki": 41721,
-  "trawa": 143997,
+  "chodniki": 41512,
+  "trawa": 144092,
   "boiska": 3278,
   "place_zabaw": 1594,
   "krawezniki": 2275,
   "boiska_asfalt": 720
  },
- "drzew": 834,
+ "drzew": 835,
  "latarni": 262,
  "wyposazenie": {
   "przystanki": 3,
@@ -550,7 +550,7 @@
   "szlabany": 7,
   "kontenery": 3,
   "paczkomaty": 6,
-  "ploty": 46,
+  "ploty": 47,
   "zywoploty_na_plot": 20,
   "slupki": 3,
   "ploty_szpital": 13,
@@ -562,5 +562,5 @@
   "pojemniki_odziez": 2,
   "paliki": 60
  },
- "trojkatow": 886068
+ "trojkatow": 886140
 }

@@ -437,3 +437,19 @@ def test_blok_38_przed_wejsciami_trawa_chodnik_jezdnia():
     assert '"osm": "b38_pas", "nawierzchnia": "asphalt"' in src
     t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
     assert "asf_piesze = list(ASF_EXTRA)" in t and "CHOD = CHOD.difference(unary_union(TRAWA_EXTRA).difference(PA))" in t
+
+
+def test_blok_36_front_od_zachodu_kolory_i_asfalt_wg_o22():
+    """30.11 (o22, Street View 10.2025): blok 36 — klatki od zachodu (od garaży), jasnoszary, beżowy pas dołu do nadproży
+    parteru i beżowe pasy klatek, biały szczyt; ulica osiedlowa od bloku 38 do 34 asfaltowa."""
+    import osiedle as O
+    import paleta
+    assert O.BLOKI4["36"] == 6 and O.FRONT_ZDJ["36"][0] < 0
+    assert paleta.P["pas_dol_6"]["kol"][2] < paleta.P["pole_a_6"]["kol"][2] - 40 and "klatka_bez" in paleta.P
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert 'if nr == "36": blok4.PAS_DOL = 3.35' in src and "blok4.PAS_DOL = pas_stary" in src
+    d = O.wczytaj(); u = [x for x in d["ulice"] if x.get("osm") == "w165842394_wsch"]
+    assert u and u[0]["nawierzchnia"] == "asphalt" and min(p[0] for p in u[0]["linia"]) > 20
+    import json
+    op = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json").read_text(encoding="utf-8"))
+    assert op["bloki"]["36"]["front"].startswith("ZDJĘCIE")
