@@ -235,7 +235,7 @@ class Tor(unittest.TestCase):
         self.assertGreater(const("PZ1"), const("PZ0")); self.assertLess(const("PZ1"), z1 - inset)
         self.assertLessEqual(const("DrogaX1"), 53.0)
         self.assertIn("Mathf.Lerp(DrogaMiasto, PaddockY, Smooth(0f, -DrogaX0, -x))", TOR)
-        self.assertIn("DrogaMiasto = .33f", TOR)                                                    # 12 cm over the grass (0.21)
+        self.assertIn("DrogaMiasto = .16f", TOR)            # 30.11: flush with the city's paving, its street mouth (test_tor_wjazd_parking_20261130)
 
     def test_ground_and_far_land(self):
         self.assertIn("if (e <= brzeg) h = Tor(i, u) - .35f;", TOR)                                 # under the riding surface
@@ -745,19 +745,10 @@ class KlubKladow(unittest.TestCase):
     """owner 24.11 19:31 "A tak trochę tak bardziej luksusowo zrobić tam ... koło tego wypożyczalni"; his pick: "Kłady na
     podestach" and "Taras nad torem"."""
 
-    def test_quads_on_podiums_one_turning(self):
-        # six podiums: five in a row, the lime Raptor in front on a bigger one; a quad rides off 28 cm as off a kerb
-        self.assertEqual((const("PodestR", KLUB), const("PodestH", KLUB), const("ObrotR", KLUB), const("ObrotH", KLUB)), (1.9, .28, 2.3, .32))
-        self.assertIn("public const int Bohater = 3;", KLUB)
-        rozstaw, r = const("Rozstaw", KLUB), const("PodestR", KLUB)
-        self.assertGreater(rozstaw - 2 * r, 1.0)                                                   # room between podiums
-        self.assertGreater(const("RzadZ", KLUB) - r - (const("ObrotZ", KLUB) + const("ObrotR", KLUB)), 2.5)   # the hero's quad can turn out
-        # the quad (2.03 x 1.24 m) stays on its podium's collider (the square inside the disc) as it turns: half its diagonal
-        self.assertLess(math.hypot(2.03, 1.24) / 2, r * 1.41 / 2)
-        self.assertIn("W.Kolizja(new Vector3(c.x, yp + h * .5f, c.z) * K, new Vector3(r * 1.41f, h, r * 1.41f) * K, Quaternion.identity);", KLUB)
-        # the turntable: only while parked on it, nobody riding, a showroom's 40 s a turn
-        self.assertIn("if (!klad || !rb || !rb.isKinematic || klad.Rywal || BraxChampionsKlad.Jedzie == klad) return;", OBROTNICA)
-        self.assertIn("public float stopniNaSekunde = 9f;", OBROTNICA)
+    def test_quads_in_stalls_under_the_canopy(self):
+        # 30.11 01:15 (owner: "żadnych podestów, jakieś boksy"): the podiums and the turntable gone, six stalls (test_tor_wjazd_parking_20261130)
+        self.assertNotIn("PodestR", KLUB)
+        self.assertNotIn("BraxChampionsObrotnica", KLUB)
         self.assertRegex((RT / "BraxChampionsObrotnica.cs.meta").read_text(encoding="utf-8"), r"guid: [0-9a-f]{32}\n")
         # the canopy: its timber underside below the black slab (1 cm apart: nothing coplanar), BRAXHORN QUAD CLUB in gold
         self.assertIn("b.BoxMinMax(deski, WiataX0 + .1f, WiataX1 - .1f, yw - .06f, yw - .01f, WiataZ0 + .1f, WiataZ1 - .1f);", KLUB)
@@ -771,7 +762,7 @@ class KlubKladow(unittest.TestCase):
         self.assertTrue(tx0 < const("BramkaX") < tx1)
         self.assertGreaterEqual(tz0, const("PZ0")); self.assertGreater(tx0 - 4.5, -108)            # the grandstand ends at x -108
         self.assertLess(tz1, const("ParkZ") - 4)
-        self.assertIn("foreach (float px in new[] { -98f, -42f })", TOR)                           # the middle banner gave way
+        self.assertIn("foreach (float px in new[] { -98f })", TOR)                           # the middle banner gave way
         # the balustrade 1.1 m (the building code's for a terrace), glass with a teak handrail; the stairs 16 x 16.25 = 2.6 m
         self.assertEqual(const("Balustrada", KLUB), 1.1)
         self.assertAlmostEqual(int(re.search(r"public const int Stopni = (\d+);", KLUB).group(1)) * const("Stopien", KLUB), const("TH", KLUB), 3)

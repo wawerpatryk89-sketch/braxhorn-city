@@ -6,11 +6,11 @@ using W = BraxWnetrzaKit;
 /// <summary>THE QUAD CLUB round the rental booth (owner 24.11.2026 19:31 "bardziej luksusowo ... koło tego wypożyczalni", his
 /// picks "Kłady na podestach" + "Taras nad torem"; the models: the motorsport clubhouses and the paddock hospitality of MotoGP -
 /// raised terraces over the track, floor-to-ceiling glass, timber, lounge seating facing it).
-///   - The showroom plaza before the booth: large granite tiles (Poly Haven Granite Tile 04, 2 m), the six quads on glossy black
-///     podiums as in a car showroom - five in a row, the sixth (the lime Raptor) in front on a bigger one, turning
-///     (BraxChampionsObrotnica: slowly while nobody rides it); under a new canopy: a 37 x 17 m flat black roof on five slim
-///     columns, its underside timber (Hinoki Planks), BRAXHORN QUAD CLUB in gold along its front; the feather flags at its
-///     front corners. A quad rides off its podium (28 cm) and back on as onto any kerb.
+///   - The rental plaza before the booth: large granite tiles (Poly Haven Granite Tile 04, 2 m), the six quads in their stalls
+///     (owner 30.11 01:15 "żadnych podestów, jakieś boksy"): rubber floors, timber partitions with steel caps, numbered back
+///     walls, three either side of the walk to the booth's counter, the quads facing out to the paddock; under the canopy:
+///     a 37 x 17 m flat black roof on five slim columns, its underside timber (Hinoki Planks), BRAXHORN QUAD CLUB in gold along
+///     its front; the feather flags at its front corners.
 ///   - The VIP terrace over the start: 28 x 9 m, its deck 2.6 m up on black steel (the start gate right below it, the
 ///     motocross field beyond), the decking Hinoki Planks, a glass balustrade 1.1 m with a teak handrail (the building
 ///     code's 1.1 m for a terrace), open-riser stairs down its west side (16 x 16.25 cm, 30 cm treads); along the glass five marble-topped bar
@@ -22,17 +22,19 @@ using W = BraxWnetrzaKit;
 public static class BraxChampionsKlubKladow
 {
     static float K => BraxClaudeOsiedle.K;
-    // the plaza before the booth (the booth's plinth from z 995.9), its canopy, the podiums
+    // the plaza before the booth (the booth's plinth from z 995.9), its canopy
     public const float PlacX0 = -80f, PlacX1 = -44f, PlacZ0 = 976.5f, PlacZ1 = 995.8f, PlacH = .12f;
     public const float WiataH = 4.3f, WiataX0 = -80.5f, WiataX1 = -43.5f, WiataZ0 = 977.6f, WiataZ1 = 995.6f;
-    public const float PodestR = 1.9f, PodestH = .28f, ObrotR = 2.3f, ObrotH = .32f, RzadZ = 990.6f, ObrotZ = 983.2f, Rozstaw = 5.6f, SrodekX = -62f;
-    public const int Bohater = 3;                                  // the fleet's 4th: the lime Raptor, on the turntable
+    // the rental's bays (owner 30.11 01:15 "kłady stoją na jakichś podestach, bez sensu, żadnych podestów, jakieś boksy"; 01:49
+    // "kłady poustawiać gdzieś jako do wypożyczalni"): six stalls under the canopy, three either side of the walk to the
+    // booth's counter, each 3.2 m wide and 4.2 m deep, the quad on its rubber floor facing out to the paddock
+    public const float BoksW = 3.2f, BoksD = 4.2f, BoksTylZ = 995.3f, BoksH = 1.25f, TylH = 2.6f, SrodekX = -62f, Przejscie = 12.8f;
     // the terrace over the start (the start gate at x -72 below it)
     public const float TX0 = -91f, TX1 = -63f, TZ0 = 937.5f, TZ1 = 946.5f, TH = 2.6f, Balustrada = 1.1f;
     public const float SchodyZ0 = 940f, SchodyZ1 = 944f, Stopien = .1625f, Bieg = .3f;   // the stairs down its west side, 4 m wide
     public const int Stopni = 16;
 
-    static Material granit, deski, teak, marmur, boucle, plotno, podest, szklo;
+    static Material granit, deski, teak, marmur, boucle, plotno, guma, drewnoBoksu, szklo;
     static void Materialy()
     {
         granit = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_granit", "granite_tile_04", 2f, new Color(1.02f, 1f, .98f));
@@ -41,13 +43,14 @@ public static class BraxChampionsKlubKladow
         marmur = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_marmur", "marble_01", 1.5f, Color.white);
         boucle = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_boucle", "curly_teddy_natural", .336f, Color.white);
         plotno = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_plotno", "terlenka", .266f, new Color(1.08f, 1.06f, 1.02f));
-        podest = BraxChampionsHarbour.Surface("tor_kladow_klub_podest", new Color(.022f, .022f, .026f), .12f, .25f);   // glossy black
+        guma = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_guma", "rubber_tiles", 1f, new Color(.55f, .55f, .57f));   // the stalls' rubber floor
+        drewnoBoksu = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_boks", "hinoki_planks", 1.89f, Color.white);   // as the canopy's soffit
         szklo = BraxChampionsHarbour.Surface("tor_kladow_klub_szklo", new Color(.72f, .80f, .84f, .22f), .04f, 0f, null, true);
     }
 
     public static int Klady;
 
-    /// <summary>The plaza, the podiums with the six quads, the canopy, the flags; the terrace.</summary>
+    /// <summary>The plaza, the stalls with the six quads, the canopy, the flags; the terrace.</summary>
     public static void Zbuduj(Transform g, BraxChampionsMeshBatch b, float y, BraxChampionsTorCzas czas, AudioClip wolne, AudioClip jazda)
     {
         Materialy();
@@ -56,23 +59,35 @@ public static class BraxChampionsKlubKladow
         Taras(b, y);
     }
 
-    // ---------------------------------------------------------------- the showroom plaza
+    // ---------------------------------------------------------------- the rental plaza
     static void Plac(Transform g, BraxChampionsMeshBatch b, float y, BraxChampionsTorCzas czas, AudioClip wolne, AudioClip jazda)
     {
         float yp = y + PlacH;
         b.BoxMinMax(granit, PlacX0, PlacX1, y - .08f, yp, PlacZ0, PlacZ1);
         W.Kolizja(new Vector3((PlacX0 + PlacX1) * .5f, (y - .08f + yp) * .5f, (PlacZ0 + PlacZ1) * .5f) * K, new Vector3(PlacX1 - PlacX0, PlacH + .08f, PlacZ1 - PlacZ0) * K, Quaternion.identity);
-        // the podiums: a glossy black disc with a bevelled edge (no thin bright ring), its collider the square inside it
+        // the six stalls: a rubber floor (Poly Haven Rubber Tiles) in a brushed steel edge, timber partitions (Hinoki Planks)
+        // 1.25 m high with a steel cap, a back wall 2.6 m with the stall's number; the quad on the floor facing out
         var miejsca = new Vector3[BraxChampionsKlady.Flota.Length];
-        for (int i = 0, k = 0; i < miejsca.Length; i++)
+        float zt = BoksTylZ, zf = zt - BoksD;
+        for (int i = 0; i < miejsca.Length; i++)
         {
-            bool bohater = i == Bohater; float r = bohater ? ObrotR : PodestR, h = bohater ? ObrotH : PodestH;
-            var c = bohater ? new Vector3(SrodekX, yp, ObrotZ) : new Vector3(SrodekX + (k++ - 2) * Rozstaw, yp, RzadZ);
-            b.Lathe(podest, c, new[] { new Vector2(0f, 0f), new Vector2(r, 0f), new Vector2(r, h - .05f), new Vector2(r - .05f, h), new Vector2(0f, h) }, 48);
-            W.Kolizja(new Vector3(c.x, yp + h * .5f, c.z) * K, new Vector3(r * 1.41f, h, r * 1.41f) * K, Quaternion.identity);
-            miejsca[i] = c + Vector3.up * h;
+            float x0 = i < 3 ? SrodekX - Przejscie * .5f - (3 - i) * BoksW : SrodekX + Przejscie * .5f + (i - 3) * BoksW, x1 = x0 + BoksW, xc = (x0 + x1) * .5f;
+            b.BoxMinMax(guma, x0 + .06f, x1 - .06f, yp, yp + .02f, zf + .06f, zt - .06f);
+            b.BoxMinMax(T.stal, x0 + .02f, x1 - .02f, yp, yp + .015f, zf, zf + .06f);                                   // the floor's front edge
+            b.BoxMinMax(drewnoBoksu, x0, x1, yp, yp + TylH, zt - .1f, zt);                                             // the back wall
+            b.BoxMinMax(T.stal, x0, x1, yp + TylH, yp + TylH + .05f, zt - .12f, zt + .02f);
+            BraxChampionsLetters3D.Text(b, T.zloto, T.czern, (i + 1).ToString(), new Vector3(xc, yp + 1.75f, zt - .11f), 180f, .42f, .03f, .14f, 0f);
+            W.Kolizja(new Vector3(xc, yp + TylH * .5f, zt - .05f) * K, new Vector3(BoksW, TylH, .1f) * K, Quaternion.identity);
+            foreach (float xs in new[] { x0, x1 })
+            {
+                if (i != 0 && i != 3 && xs == x0) continue;                                                               // shared partitions once
+                b.BoxMinMax(drewnoBoksu, xs - .04f, xs + .04f, yp, yp + BoksH, zf, zt - .1f);
+                b.BoxMinMax(T.stal, xs - .05f, xs + .05f, yp + BoksH, yp + BoksH + .04f, zf, zt - .1f);
+                W.Kolizja(new Vector3(xs, yp + BoksH * .5f, (zf + zt - .1f) * .5f) * K, new Vector3(.1f, BoksH, BoksD - .1f) * K, Quaternion.identity);
+            }
+            miejsca[i] = new Vector3(xc, yp + .02f, zt - BoksD * .55f);
         }
-        // the quads on them, facing the track; the lime Raptor on the turntable
+        // the quads in them, facing the paddock
         Klady = 0;
         for (int i = 0; i < BraxChampionsKlady.Flota.Length; i++)
         {
@@ -80,14 +95,7 @@ public static class BraxChampionsKlubKladow
             try
             {
                 var go = BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 180f, czas, wolne, jazda);
-                if (!go) continue;
-                Klady++;
-                if (i == Bohater)
-                {
-                    var ob = new GameObject("TOR DO KŁADÓW | klub: obrotnica (" + f.napis + ")").AddComponent<BraxChampionsObrotnica>();
-                    ob.transform.SetParent(g, false);
-                    ob.klad = go.GetComponent<BraxChampionsKlad>(); ob.srodek = miejsca[i] * K; ob.promien = ObrotR * K;
-                }
+                if (go) Klady++;
             }
             catch (System.Exception e) { BraxBuildQuality.Warn("DO POPRAWKI TOR_KLADOW_KLAD " + f.napis + ": " + e.Message); }
         }
@@ -205,7 +213,7 @@ public static class BraxChampionsKlubKladow
 
     /// <summary>A teak seat (a sofa of len m or an armchair), its back away from where it faces (yaw 0: facing -z), bouclé
     /// cushions: 85 cm deep, the seat 44 cm up, the back 80 cm, 10 cm teak arms.</summary>
-    static void Sofa(BraxChampionsMeshBatch b, Vector3 c, float yaw, float len)
+    internal static void Sofa(BraxChampionsMeshBatch b, Vector3 c, float yaw, float len)
     {
         var q = Quaternion.Euler(0f, yaw, 0f);
         Vector3 P(float x, float yy, float z) => c + q * new Vector3(x, yy, z);
