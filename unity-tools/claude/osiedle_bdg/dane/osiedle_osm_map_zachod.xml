@@ -1,0 +1,397 @@
+<?xml version='1.0' encoding='utf-8'?>
+<osm version="0.6" generator="osiedle_bdg 30.11 rozszerzenie zachodnie" note="OpenStreetMap (ODbL) — © autorzy OpenStreetMap"><way id="128463354" visible="true" version="14" changeset="164926685" timestamp="2025-04-14T08:23:53Z" user="adas" uid="23168">
+  <nd ref="1419642731" />
+  <nd ref="1433039397" />
+  <nd ref="1433039385" />
+  <nd ref="8551831647" />
+  <nd ref="1419642719" />
+  <nd ref="1419642729" />
+  <nd ref="3877099708" />
+  <nd ref="1419642728" />
+  <nd ref="1697279199" />
+  <nd ref="3877099710" />
+  <nd ref="3877099714" />
+  <nd ref="3877099718" />
+  <nd ref="1697278178" />
+  <nd ref="1697278753" />
+  <nd ref="4271357434" />
+  <nd ref="1419642727" />
+  <nd ref="1433060340" />
+  <nd ref="1433060312" />
+  <nd ref="1433052108" />
+  <nd ref="1419642725" />
+  <nd ref="1419642723" />
+  <nd ref="1419642730" />
+  <nd ref="12753839913" />
+  <nd ref="12753839912" />
+  <nd ref="1419642724" />
+  <nd ref="12753839914" />
+  <nd ref="1433920682" />
+  <nd ref="12753839916" />
+  <nd ref="1419642731" />
+  <tag k="barrier" v="fence" />
+  <tag k="landuse" v="village_green" />
+ </way>
+ <way id="129988380" visible="true" version="2" changeset="40364474" timestamp="2016-06-29T11:10:15Z" user="adas" uid="23168">
+  <nd ref="1433060303" />
+  <nd ref="4271354428" />
+  <nd ref="1433060312" />
+  <nd ref="1433060340" />
+  <nd ref="1433060400" />
+  <nd ref="1433060303" />
+  <tag k="amenity" v="parking" />
+  <tag k="barrier" v="fence" />
+  <tag k="fee" v="yes" />
+ </way>
+ <way id="376491938" visible="true" version="1" changeset="34815056" timestamp="2015-10-23T07:30:01Z" user="adas" uid="23168">
+  <nd ref="3799037799" />
+  <nd ref="3799037800" />
+  <nd ref="3799037801" />
+  <nd ref="3799037802" />
+  <nd ref="2275203247" />
+  <nd ref="2275203171" />
+  <nd ref="2275202894" />
+  <nd ref="2275203017" />
+  <nd ref="2275202921" />
+  <nd ref="2275202837" />
+  <nd ref="2275203283" />
+  <nd ref="2275202933" />
+  <nd ref="2275203084" />
+  <nd ref="2275202963" />
+  <nd ref="2275203279" />
+  <nd ref="2275202833" />
+  <nd ref="3799037803" />
+  <nd ref="1983051193" />
+  <nd ref="3799037799" />
+  <tag k="barrier" v="fence" />
+  <tag k="landuse" v="residential" />
+ </way>
+ <way id="384416073" visible="true" version="2" changeset="101532983" timestamp="2021-03-22T23:06:41Z" user="ISBM" uid="6850472">
+  <nd ref="1697279199" />
+  <nd ref="1697278513" />
+  <nd ref="7152165006" />
+  <nd ref="8551831750" />
+  <nd ref="8551831751" />
+  <nd ref="3877099711" />
+  <nd ref="3877099712" />
+  <nd ref="3877099713" />
+  <nd ref="3877099714" />
+  <nd ref="3877099710" />
+  <nd ref="1697279199" />
+  <tag k="barrier" v="fence" />
+  <tag k="landuse" v="residential" />
+ </way>
+ <way id="384416074" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:36Z" user="adas" uid="23168">
+  <nd ref="3877099713" />
+  <nd ref="3877099715" />
+  <nd ref="3877099716" />
+  <nd ref="3877099717" />
+  <nd ref="3877099718" />
+  <nd ref="3877099714" />
+  <nd ref="3877099713" />
+  <tag k="barrier" v="fence" />
+  <tag k="landuse" v="residential" />
+ </way>
+ <way id="394450375" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168">
+  <nd ref="1961029292" />
+  <nd ref="3974616980" />
+  <nd ref="3974616981" />
+  <nd ref="3974616982" />
+  <nd ref="3974616983" />
+  <nd ref="3974616984" />
+  <nd ref="3974616985" />
+  <nd ref="3974616986" />
+  <nd ref="3974616987" />
+  <nd ref="3974616988" />
+  <nd ref="3974616989" />
+  <nd ref="3974616990" />
+  <nd ref="3974616991" />
+  <nd ref="1961029570" />
+  <nd ref="1961029436" />
+  <nd ref="1961029425" />
+  <nd ref="1961029337" />
+  <nd ref="1961029310" />
+  <nd ref="1961029304" />
+  <nd ref="1961029290" />
+  <nd ref="1961029237" />
+  <nd ref="1961029656" />
+  <nd ref="1961030006" />
+  <nd ref="1961029271" />
+  <nd ref="1961029808" />
+  <nd ref="1961029805" />
+  <nd ref="1961029791" />
+  <nd ref="1961029718" />
+  <nd ref="1961029788" />
+  <nd ref="1961029645" />
+  <nd ref="1961029581" />
+  <nd ref="1961029336" />
+  <nd ref="1961029292" />
+  <tag k="barrier" v="fence" />
+  <tag k="landuse" v="residential" />
+ </way>
+ <node id="571466222" visible="true" version="4" changeset="143897990" timestamp="2023-11-11T12:35:37Z" user="zgroza" uid="4301165" lat="53.1242322" lon="18.0269280">
+  <tag k="is_in" v="Bydgoszcz" />
+  <tag k="name" v="Skrzetusko" />
+  <tag k="name:de" v="Schröttersdorf" />
+  <tag k="name:pl" v="Skrzetusko" />
+  <tag k="place" v="suburb" />
+ </node>
+ <node id="1419642719" visible="true" version="4" changeset="29739202" timestamp="2015-03-25T21:08:55Z" user="samely" uid="2512300" lat="53.1288353" lon="18.0263344" />
+ <node id="1419642723" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1273043" lon="18.0228082" />
+ <node id="1419642724" visible="true" version="4" changeset="164926685" timestamp="2025-04-14T08:23:53Z" user="adas" uid="23168" lat="53.1277814" lon="18.0226866" />
+ <node id="1419642725" visible="true" version="3" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1254433" lon="18.0242133" />
+ <node id="1419642727" visible="true" version="3" changeset="40364555" timestamp="2016-06-29T11:14:46Z" user="adas" uid="23168" lat="53.1259926" lon="18.0277266" />
+ <node id="1419642728" visible="true" version="4" changeset="35757225" timestamp="2015-12-04T21:18:36Z" user="adas" uid="23168" lat="53.1285325" lon="18.0275361" />
+ <node id="1419642729" visible="true" version="3" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1285649" lon="18.0263226" />
+ <node id="1419642730" visible="true" version="3" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1277152" lon="18.0227746" />
+ <node id="1419642731" visible="true" version="4" changeset="165097292" timestamp="2025-04-18T06:40:53Z" user="YomanNH" uid="718122" lat="53.1289063" lon="18.0225880" />
+ <node id="1433039385" visible="true" version="3" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1288507" lon="18.0255896" />
+ <node id="1433039397" visible="true" version="3" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1288855" lon="18.0235337" />
+ <node id="1433052108" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1255525" lon="18.0249493" />
+ <node id="1433060303" visible="true" version="3" changeset="40364474" timestamp="2016-06-29T11:10:15Z" user="adas" uid="23168" lat="53.1254654" lon="18.0251092" />
+ <node id="1433060312" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1255701" lon="18.0250679" />
+ <node id="1433060340" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:56Z" user="samely" uid="2512300" lat="53.1259527" lon="18.0276477" />
+ <node id="1433060400" visible="true" version="3" changeset="40364474" timestamp="2016-06-29T11:10:15Z" user="adas" uid="23168" lat="53.1258673" lon="18.0276870" />
+ <node id="1433920682" visible="true" version="3" changeset="164926685" timestamp="2025-04-14T08:23:53Z" user="adas" uid="23168" lat="53.1280835" lon="18.0226705" />
+ <node id="1697278178" visible="true" version="4" changeset="163763260" timestamp="2025-03-18T08:34:00Z" user="adas" uid="23168" lat="53.1266811" lon="18.0276581" />
+ <node id="1697278513" visible="true" version="2" changeset="35757225" timestamp="2015-12-04T21:18:36Z" user="adas" uid="23168" lat="53.1283751" lon="18.0276481" />
+ <node id="1697278753" visible="true" version="3" changeset="163763260" timestamp="2025-03-18T08:34:00Z" user="adas" uid="23168" lat="53.1262866" lon="18.0276853" />
+ <node id="1697279199" visible="true" version="3" changeset="35757225" timestamp="2015-12-04T21:18:36Z" user="adas" uid="23168" lat="53.1283721" lon="18.0275490" />
+ <node id="1961029237" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:57Z" user="samely" uid="2512300" lat="53.1237862" lon="18.0274462" />
+ <node id="1961029263" visible="true" version="3" changeset="62896533" timestamp="2018-09-24T22:27:55Z" user="doodniarz" uid="4733743" lat="53.1236419" lon="18.0269209">
+  <tag k="crossing" v="zebra" />
+  <tag k="highway" v="crossing" />
+ </node>
+ <node id="1961029271" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:57Z" user="samely" uid="2512300" lat="53.1237640" lon="18.0273421" />
+ <node id="1961029290" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:58Z" user="samely" uid="2512300" lat="53.1238203" lon="18.0274601" />
+ <node id="1961029292" visible="true" version="3" changeset="36865032" timestamp="2016-01-28T20:44:47Z" user="adas" uid="23168" lat="53.1238657" lon="18.0262093" />
+ <node id="1961029304" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:58Z" user="samely" uid="2512300" lat="53.1238284" lon="18.0274172" />
+ <node id="1961029310" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:58Z" user="samely" uid="2512300" lat="53.1239459" lon="18.0274682" />
+ <node id="1961029336" visible="true" version="3" changeset="36865032" timestamp="2016-01-28T20:44:47Z" user="adas" uid="23168" lat="53.1237251" lon="18.0272210" />
+ <node id="1961029337" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:58Z" user="samely" uid="2512300" lat="53.1239459" lon="18.0275191" />
+ <node id="1961029425" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:58Z" user="samely" uid="2512300" lat="53.1244142" lon="18.0276935" />
+ <node id="1961029436" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:58Z" user="samely" uid="2512300" lat="53.1244207" lon="18.0276211" />
+ <node id="1961029570" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1244348" lon="18.0276152" />
+ <node id="1961029581" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237076" lon="18.0272134" />
+ <node id="1961029645" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237076" lon="18.0272375" />
+ <node id="1961029656" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237688" lon="18.0274226" />
+ <node id="1961029718" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237157" lon="18.0272885" />
+ <node id="1961029788" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237076" lon="18.0272697" />
+ <node id="1961029791" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237286" lon="18.0273046" />
+ <node id="1961029805" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237479" lon="18.0273073" />
+ <node id="1961029808" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237543" lon="18.0273287" />
+ <node id="1961030006" visible="true" version="2" changeset="29739202" timestamp="2015-03-25T21:08:59Z" user="samely" uid="2512300" lat="53.1237575" lon="18.0273850" />
+ <node id="1983051193" visible="true" version="3" changeset="34815056" timestamp="2015-10-23T07:30:03Z" user="adas" uid="23168" lat="53.1226138" lon="18.0265051" />
+ <node id="2275202833" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1227181" lon="18.0267310" />
+ <node id="2275202837" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1230127" lon="18.0273104" />
+ <node id="2275202894" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1232174" lon="18.0273122" />
+ <node id="2275202921" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1231802" lon="18.0273502" />
+ <node id="2275202933" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1228431" lon="18.0271728" />
+ <node id="2275202963" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1227535" lon="18.0272017" />
+ <node id="2275203017" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1231881" lon="18.0273023" />
+ <node id="2275203084" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1227641" lon="18.0271302" />
+ <node id="2275203171" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1232079" lon="18.0273722" />
+ <node id="2275203247" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1232960" lon="18.0274080" />
+ <node id="2275203279" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1226508" lon="18.0271581" />
+ <node id="2275203283" visible="true" version="2" changeset="34815056" timestamp="2015-10-23T07:30:02Z" user="adas" uid="23168" lat="53.1228373" lon="18.0272133" />
+ <node id="2399349474" visible="true" version="7" changeset="67756523" timestamp="2019-03-04T07:20:46Z" user="b-jazz-bot" uid="9451067" lat="53.1256070" lon="18.0279054">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="10" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+  <tag k="name" v="Biuro Podróżników Flugo sp. z o. o." />
+  <tag k="opening_hours" v="09:00-17:00" />
+  <tag k="shop" v="travel_agency" />
+  <tag k="website" v="https://www.flugo.pl/" />
+  <tag k="wheelchair" v="no" />
+ </node>
+ <node id="2641888664" visible="true" version="5" changeset="139343564" timestamp="2023-08-02T11:43:56Z" user="G_P_J" uid="6751278" lat="53.1256595" lon="18.0282770">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="12" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+ </node>
+ <node id="2641888665" visible="true" version="5" changeset="130939833" timestamp="2023-01-06T09:57:13Z" user="serranowski" uid="16653973" lat="53.1256853" lon="18.0284353">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="14" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+  <tag k="amenity" v="restaurant" />
+  <tag k="cuisine" v="ukrainian" />
+  <tag k="name" v="Palanyca" />
+ </node>
+ <node id="2641888666" visible="true" version="5" changeset="139343564" timestamp="2023-08-02T11:43:56Z" user="G_P_J" uid="6751278" lat="53.1257036" lon="18.0285713">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="16" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+ </node>
+ <node id="2641888667" visible="true" version="5" changeset="139343564" timestamp="2023-08-02T11:43:56Z" user="G_P_J" uid="6751278" lat="53.1257135" lon="18.0286705">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="18" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+ </node>
+ <node id="2641888668" visible="true" version="5" changeset="139343564" timestamp="2023-08-02T11:43:56Z" user="G_P_J" uid="6751278" lat="53.1257327" lon="18.0287927">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="20" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+ </node>
+ <node id="2779608868" visible="true" version="5" changeset="166843365" timestamp="2025-05-27T20:37:46Z" user="bartgron" uid="13948004" lat="53.1256169" lon="18.0280990">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="10A" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+  <tag k="source:addr" v="EMUiA (emuia.gugik.gov.pl)" />
+ </node>
+ <node id="2779636802" visible="true" version="1" changeset="21590374" timestamp="2014-04-09T14:42:34Z" user="Zibi-importy" uid="1879367" lat="53.1237844" lon="18.0280379">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="19" />
+  <tag k="addr:street" v="Karola Kurpińskiego" />
+  <tag k="source:addr" v="EMUiA (emuia.gugik.gov.pl)" />
+ </node>
+ <node id="2964256926" visible="true" version="1" changeset="24159848" timestamp="2014-07-15T12:24:39Z" user="kotkiller" uid="2035952" lat="53.1235726" lon="18.0276336">
+  <tag k="emergency" v="fire_hydrant" />
+  <tag k="fire_hydrant:type" v="underground" />
+ </node>
+ <node id="2964256927" visible="true" version="1" changeset="24159848" timestamp="2014-07-15T12:24:39Z" user="kotkiller" uid="2035952" lat="53.1234011" lon="18.0280484">
+  <tag k="emergency" v="fire_hydrant" />
+  <tag k="fire_hydrant:type" v="pillar" />
+ </node>
+ <node id="3418288333" visible="true" version="3" changeset="65437369" timestamp="2018-12-13T10:33:49Z" user="fkdoo" uid="2300915" lat="53.1252460" lon="18.0244055">
+  <tag k="highway" v="crossing" />
+ </node>
+ <node id="3715694649" visible="true" version="2" changeset="119275937" timestamp="2022-04-03T19:11:49Z" user="conradoos" uid="6549455" lat="53.1256421" lon="18.0281223">
+  <tag k="name" v="Pegaz" />
+  <tag k="stars" v="2" />
+  <tag k="tourism" v="hotel" />
+ </node>
+ <node id="3715694651" visible="true" version="2" changeset="119275937" timestamp="2022-04-03T19:11:49Z" user="conradoos" uid="6549455" lat="53.1257261" lon="18.0286373">
+  <tag k="amenity" v="pub" />
+ </node>
+ <node id="3799037799" visible="true" version="1" changeset="34815056" timestamp="2015-10-23T07:30:01Z" user="adas" uid="23168" lat="53.1235512" lon="18.0269026" />
+ <node id="3799037800" visible="true" version="1" changeset="34815056" timestamp="2015-10-23T07:30:01Z" user="adas" uid="23168" lat="53.1234585" lon="18.0275409" />
+ <node id="3799037801" visible="true" version="1" changeset="34815056" timestamp="2015-10-23T07:30:01Z" user="adas" uid="23168" lat="53.1233292" lon="18.0274880" />
+ <node id="3799037802" visible="true" version="2" changeset="34815123" timestamp="2015-10-23T07:35:25Z" user="adas" uid="23168" lat="53.1233398" lon="18.0274267" />
+ <node id="3799037803" visible="true" version="1" changeset="34815056" timestamp="2015-10-23T07:30:01Z" user="adas" uid="23168" lat="53.1225889" lon="18.0266714" />
+ <node id="3877099708" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1285330" lon="18.0275191" />
+ <node id="3877099710" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1281745" lon="18.0275653" />
+ <node id="3877099711" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1282288" lon="18.0284423" />
+ <node id="3877099712" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1280825" lon="18.0283852" />
+ <node id="3877099713" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1278586" lon="18.0284318" />
+ <node id="3877099714" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1278910" lon="18.0275897" />
+ <node id="3877099715" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1271828" lon="18.0287231" />
+ <node id="3877099716" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1271308" lon="18.0284198" />
+ <node id="3877099717" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1272348" lon="18.0280704" />
+ <node id="3877099718" visible="true" version="1" changeset="35757225" timestamp="2015-12-04T21:18:35Z" user="adas" uid="23168" lat="53.1272235" lon="18.0276473" />
+ <node id="3974616980" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1238858" lon="18.0260485" />
+ <node id="3974616981" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245316" lon="18.0263300" />
+ <node id="3974616982" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245017" lon="18.0265634" />
+ <node id="3974616983" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245616" lon="18.0270303" />
+ <node id="3974616984" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245381" lon="18.0271907" />
+ <node id="3974616985" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245894" lon="18.0272138" />
+ <node id="3974616986" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1246204" lon="18.0274472" />
+ <node id="3974616987" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245520" lon="18.0278589" />
+ <node id="3974616988" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1244910" lon="18.0278304" />
+ <node id="3974616989" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245145" lon="18.0277181" />
+ <node id="3974616990" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1245124" lon="18.0276539" />
+ <node id="3974616991" visible="true" version="1" changeset="36865032" timestamp="2016-01-28T20:44:46Z" user="adas" uid="23168" lat="53.1244664" lon="18.0276219" />
+ <node id="4271354428" visible="true" version="1" changeset="40364474" timestamp="2016-06-29T11:10:15Z" user="adas" uid="23168" lat="53.1255342" lon="18.0250830">
+  <tag k="access" v="no" />
+  <tag k="barrier" v="gate" />
+ </node>
+ <node id="4271356473" visible="true" version="1" changeset="40364527" timestamp="2016-06-29T11:13:04Z" user="adas" uid="23168" lat="53.1262368" lon="18.0285122">
+  <tag k="amenity" v="restaurant" />
+  <tag k="name" v="Bar mleczny &quot;Kaprys&quot;" />
+ </node>
+ <node id="4271357434" visible="true" version="2" changeset="163763260" timestamp="2025-03-18T08:34:00Z" user="adas" uid="23168" lat="53.1262515" lon="18.0276886" />
+ <node id="5221740625" visible="true" version="1" changeset="53669732" timestamp="2017-11-10T15:30:08Z" user="abakus_uploader" uid="6065139" lat="53.1241983" lon="18.0278883">
+  <tag k="emergency" v="fire_hydrant" />
+  <tag k="fire_hydrant:diameter" v="80" />
+  <tag k="fire_hydrant:type" v="underground" />
+  <tag k="source" v="GPS(APK:StrazakOSM)" />
+  <tag k="strazakosm:send_date" v="2017-11-10_08-50-37" />
+  <tag k="strazakosm:sender_id" v="270" />
+ </node>
+ <node id="6245369293" visible="true" version="1" changeset="66750538" timestamp="2019-01-29T20:27:58Z" user="doodniarz" uid="4733743" lat="53.1234044" lon="18.0265498">
+  <tag k="entrance" v="main" />
+ </node>
+ <node id="6654646234" visible="true" version="1" changeset="72732966" timestamp="2019-07-28T09:08:18Z" user="topolpavel" uid="2892369" lat="53.1256909" lon="18.0285201">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="18" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+  <tag k="guest_house" v="apartment" />
+  <tag k="internet_access" v="wlan" />
+  <tag k="internet_access:fee" v="no" />
+  <tag k="name" v="Mega Hostel &amp; Apartamenty" />
+  <tag k="tourism" v="hostel" />
+ </node>
+ <node id="7152165006" visible="true" version="2" changeset="101532983" timestamp="2021-03-22T23:06:41Z" user="ISBM" uid="6850472" lat="53.1283772" lon="18.0276844">
+  <tag k="barrier" v="gate" />
+ </node>
+ <node id="7152165009" visible="true" version="1" changeset="79935204" timestamp="2020-01-22T19:19:47Z" user="ISBM" uid="6850472" lat="53.1281554" lon="18.0282982">
+  <tag k="barrier" v="gate" />
+ </node>
+ <node id="8551831647" visible="true" version="1" changeset="101532983" timestamp="2021-03-22T23:06:41Z" user="ISBM" uid="6850472" lat="53.1288415" lon="18.0260363" />
+ <node id="8551831750" visible="true" version="1" changeset="101532983" timestamp="2021-03-22T23:06:41Z" user="ISBM" uid="6850472" lat="53.1283784" lon="18.0277058" />
+ <node id="8551831751" visible="true" version="1" changeset="101532983" timestamp="2021-03-22T23:06:41Z" user="ISBM" uid="6850472" lat="53.1283573" lon="18.0277497" />
+ <node id="9132282061" visible="true" version="4" changeset="189628855" timestamp="2026-09-27T12:53:19Z" user="Cute_Leviathan" uid="14729578" lat="53.1240954" lon="18.0238824">
+  <tag k="crossing:markings" v="zebra" />
+  <tag k="crossing:signals" v="no" />
+  <tag k="highway" v="crossing" />
+  <tag k="tactile_paving" v="no" />
+ </node>
+ <node id="9595748562" visible="true" version="2" changeset="139343564" timestamp="2023-08-02T11:43:56Z" user="G_P_J" uid="6751278" lat="53.1262344" lon="18.0283538">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="1" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+  <tag k="amenity" v="pharmacy" />
+  <tag k="dispensing" v="yes" />
+  <tag k="name" v="Alba" />
+  <tag k="ref:csioz" v="1100378" />
+ </node>
+ <node id="11083489403" visible="true" version="1" changeset="139343564" timestamp="2023-08-02T11:43:56Z" user="G_P_J" uid="6751278" lat="53.1256828" lon="18.0284566">
+  <tag k="addr:city" v="Bydgoszcz" />
+  <tag k="addr:housenumber" v="14" />
+  <tag k="addr:postcode" v="85-094" />
+  <tag k="addr:street" v="Marii Skłodowskiej-Curie" />
+ </node>
+ <node id="11501091716" visible="true" version="1" changeset="146045171" timestamp="2024-01-08T22:20:36Z" user="kubzon7" uid="7383646" lat="53.1256220" lon="18.0277497">
+  <tag k="amenity" v="parcel_locker" />
+  <tag k="brand" v="Orlen Paczka" />
+  <tag k="brand:wikidata" v="Q110457879" />
+  <tag k="fixme" v="lokalizacja do weryfikacji" />
+  <tag k="opening_hours" v="24/7" />
+  <tag k="operator" v="Orlen" />
+  <tag k="operator:wikidata" v="Q971649" />
+  <tag k="parcel_mail_in" v="yes" />
+  <tag k="parcel_pickup" v="yes" />
+  <tag k="ref" v="417077" />
+ </node>
+ <node id="12686643302" visible="true" version="1" changeset="163896300" timestamp="2025-03-21T09:34:41Z" user="PGRM Biuro" uid="18251006" lat="53.1261978" lon="18.0282331">
+  <tag k="access" v="yes" />
+  <tag k="check_date" v="2025-03-21" />
+  <tag k="defibrillator:location:pl" v="Apteka Alba (na lewo od wejścia)" />
+  <tag k="emergency" v="defibrillator" />
+  <tag k="indoor" v="yes" />
+  <tag k="level" v="0" />
+ </node>
+ <node id="12753839912" visible="true" version="1" changeset="164926685" timestamp="2025-04-14T08:23:53Z" user="adas" uid="23168" lat="53.1277691" lon="18.0227409" />
+ <node id="12753839913" visible="true" version="1" changeset="164926685" timestamp="2025-04-14T08:23:53Z" user="adas" uid="23168" lat="53.1277149" lon="18.0227438" />
+ <node id="12753839914" visible="true" version="1" changeset="164926685" timestamp="2025-04-14T08:23:53Z" user="adas" uid="23168" lat="53.1279345" lon="18.0226830" />
+ <node id="12753839916" visible="true" version="1" changeset="164926685" timestamp="2025-04-14T08:23:53Z" user="adas" uid="23168" lat="53.1280896" lon="18.0226018" />
+ <node id="14410686814" visible="true" version="1" changeset="192379867" timestamp="2026-11-23T23:16:40Z" user="Multiriti" uid="20597354" lat="53.1241892" lon="18.0269605">
+  <tag k="amenity" v="shelter" />
+  <tag k="name" v="Punkt Schronienia" />
+  <tag k="public_id" v="OZO-3D09836E827A" />
+  <tag k="shelter_type" v="bomb_shelter" />
+ </node>
+ <node id="14410686815" visible="true" version="1" changeset="192379867" timestamp="2026-11-23T23:16:40Z" user="Multiriti" uid="20597354" lat="53.1240125" lon="18.0279852">
+  <tag k="amenity" v="shelter" />
+  <tag k="name" v="Punkt Schronienia" />
+  <tag k="public_id" v="OZO-6EB84C2A79B7" />
+  <tag k="shelter_type" v="bomb_shelter" />
+ </node>
+ </osm>

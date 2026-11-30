@@ -171,9 +171,27 @@
    "W": 11.02,
    "kat": -104.45,
    "trojkatow": 302
+  },
+  "garaze_105": {
+   "L": 53.56,
+   "W": 27.36,
+   "kat": 86.72,
+   "trojkatow": 1018
+  },
+  "garaze_121": {
+   "L": 22.03,
+   "W": 6.65,
+   "kat": -92.85,
+   "trojkatow": 566
   }
  },
  "inne": {
+  "o0": {
+   "nazwa": "Katedra i Zakład Chemii Fizycznej",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p.",
+   "trojkatow": 2468
+  },
   "o1": {
    "nazwa": "E.Leclerc",
    "kond": 2,
@@ -239,6 +257,12 @@
    "kond": 2,
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 8464
+  },
+  "o15": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1850
   },
   "o16": {
    "nazwa": "Jana Pestalozziego 8b",
@@ -348,6 +372,12 @@
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 9264
   },
+  "o53": {
+   "nazwa": "Karola Kurpińskiego 9",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 8986
+  },
   "o54": {
    "nazwa": "Łużycka 40",
    "kond": 2,
@@ -360,11 +390,17 @@
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 10854
   },
+  "o56": {
+   "nazwa": "M. Skłodowskiej-Curie 14–22A, aneks GOLDEN DRAGON (szkółka kickboxingu)",
+   "kond": 3,
+   "zrodlo": "ZDJ o147–o152 (Street View IX.2025): fronty 14–22A, wieża klatki, aneks, wejście 16, taras; tył i nr 12, 10A — ZAL (brak zdjęcia)",
+   "trojkatow": 15354
+  },
   "o57": {
-   "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 4388
+   "nazwa": "M. Skłodowskiej-Curie 24 (narożnik Łużyckiej) z warzywniakiem",
+   "kond": 3,
+   "zrodlo": "ZDJ o150, o151 (ściana od Skłodowskiej, warzywniak); ściany od Łużyckiej i od podwórza — ZAL (brak zdjęcia)",
+   "trojkatow": 5834
   },
   "o58": {
    "nazwa": "Jana Pestalozziego 23",
@@ -527,35 +563,125 @@
    "kond": 6,
    "zrodlo": "ZDJ o114–o117 (internet), Street View 10.2025 o44–o46, o95, satelita o80: biały, 5 kond. nad podjazdem, wklęsły front z szarym panelem i napisem, wejście na +1 pod daszkiem, rampy",
    "trojkatow": 37699
+  },
+  "o98": {
+   "nazwa": "Mieczysława Karłowicza 19",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 6713
+  },
+  "o99": {
+   "nazwa": "Wojewódzka Przychodnia Dermatologiczna",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4068
+  },
+  "o100": {
+   "nazwa": "Atma - Centrum Opieki Leczniczej",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4632
+  },
+  "o103": {
+   "nazwa": "Marii Skłodowskiej-Curie 1",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 8144
+  },
+  "o104": {
+   "nazwa": "Doktora Antoniego Jurasza 5",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4388
+  },
+  "o106": {
+   "nazwa": "Doktora Antoniego Jurasza 9",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4068
+  },
+  "o107": {
+   "nazwa": "Doktora Antoniego Jurasza 7",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4388
+  },
+  "o108": {
+   "nazwa": "Doktora Antoniego Jurasza 1",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4068
+  },
+  "o110": {
+   "nazwa": "Doktora Antoniego Jurasza 3",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4068
+  },
+  "o112": {
+   "nazwa": "Marii Skłodowskiej-Curie 8a",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 6426
+  },
+  "o116": {
+   "nazwa": "Żabka",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1332
+  },
+  "o118": {
+   "nazwa": "Karola Kurpińskiego 3",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 5215
+  },
+  "o119": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 3406
+  },
+  "o122": {
+   "nazwa": "Marii Skłodowskiej-Curie 10",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1153
+  },
+  "o123": {
+   "nazwa": "Karola Kurpińskiego 1",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1172
   }
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 34355,
-  "parkingi": 19226,
-  "chodniki": 40768,
-  "trawa": 144933,
-  "boiska": 3278,
-  "place_zabaw": 1594,
-  "krawezniki": 2275,
+  "jezdnie": 43496,
+  "parkingi": 23266,
+  "chodniki": 49931,
+  "trawa": 170755,
+  "boiska": 4254,
+  "place_zabaw": 1777,
+  "krawezniki": 2888,
   "boiska_asfalt": 720
  },
- "drzew": 831,
- "latarni": 262,
+ "drzew": 897,
+ "latarni": 319,
  "wyposazenie": {
   "przystanki": 3,
   "sygnalizacje": 10,
-  "hydranty_pominiete": 27,
+  "hydranty_pominiete": 30,
   "lawki": 14,
   "szlabany": 7,
   "kontenery": 3,
-  "paczkomaty": 6,
-  "ploty": 47,
+  "paczkomaty": 7,
+  "ploty": 68,
   "zywoploty_na_plot": 20,
   "slupki": 3,
-  "ploty_szpital": 13,
+  "ploty_szpital": 15,
   "wiaty_smietnikowe": 1,
-  "latarnie": 263,
+  "latarnie": 320,
   "pojemniki_odziez": 2,
   "plot_zielony_40": 1,
   "brama_40": 1,
@@ -570,5 +696,5 @@
   "murek_barierka_34": 1,
   "paliki": 60
  },
- "trojkatow": 884170
+ "trojkatow": 1000562
 }

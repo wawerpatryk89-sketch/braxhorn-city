@@ -36,7 +36,9 @@ SZER_PIESZE = {"footway": 2.0, "path": 1.6, "pedestrian": 3.0, "steps": 2.0, "cy
 # x 228 m (= x 150 j., brzeg morza BraxMiastoGranice.BrzegPolnoc); korytarz wjazdu 1 do z −268 m (= 162 j., działka po starym
 # supermarkecie, x −152…−100 j.).
 WJAZD1_X = (-126.0 + 145.9) / 1.294                  # oś alei miasta x −126 j. (BraxRegionMiastoB.AX)
-OKNO = unary_union([box(-320, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250)])
+# 30.11 (właściciel, o153): zachodnia granica z x −320 na −430 m — do ul. Kurpińskiego razem z nią (rząd Skłodowskiej 10–24,
+# Golden Dragon pod 18, Jurasza 1–9, Kurpińskiego 1–5A); zakończenie za Kurpińskiego — do zaplanowania z właścicielem
+OKNO = unary_union([box(-430, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250)])
 Y_JEZDNIA, Y_CHODNIK, Y_TRAWA = 0.0, 0.12, 0.08
 
 

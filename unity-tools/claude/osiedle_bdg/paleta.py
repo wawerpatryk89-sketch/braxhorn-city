@@ -443,6 +443,47 @@ P["sor_szyba"] = {"tex": None, "kol": [34, 50, 62], "szorst": .03, "metal": .3, 
 P["sor_oprawa"] = {"tex": None, "kol": [255, 250, 236], "szorst": .4, "emisja": 2.2}                     # oprawy w suficie holu        # przeszklenie wejścia: ciemne szkło z odbiciem (o114)
 P["sor_szyba_pas"] = {"tex": None, "kol": [104, 138, 166], "szorst": .06, "metal": .55}   # pasy szkła przy panelu: niebieskawe (o114, o46)
 P["sor_litery"] = {"tex": None, "kol": [246, 247, 248], "szorst": .5, "alfa": "sor_litery.png"}
+# pierzeja Skłodowskiej 14–22A, aneks GOLDEN DRAGON, nr 24 z warzywniakiem (30.11; o147–o152, Street View IX.2025 — zdjęcia pod
+# słońce, barwy przeliczone względem jasnego tynku nr 20). Każdy materiał ze skanem z listy właściciela: tynki tynk_plamy /
+# tynk_stary, cegła red_bricks_04 / red_brick / whitewashed_brick, dachówka clay_roof_tiles_03, płyta falista corrugated_iron_02,
+# drewno weathered_brown_planks, płótno plotno_parasol, blacha lakier_blacha / blacha_rabek. Gładkie tylko klosz lampy.
+P["r14_tynk_22"] = tynk4([228, 216, 178]); P["r14_rowek"] = tynk4([240, 238, 230]); P["r14_cokol"] = tynk4([176, 170, 158])
+P["r14_tynk_20"] = tynk4([236, 231, 216]); P["r14_tynk_18"] = tynk4([234, 216, 170]); P["r14_tynk_aneks"] = tynk4([236, 216, 166])
+P["r14_pomarancz"] = tynk4([222, 150, 84]); P["r14_tynk_wiezy"] = tynk4([236, 236, 232])
+P["r14_klinkier"] = {"tex": "red_brick", "m": 1.6, "kol": [170, 96, 70], "szorst": 1.0}
+P["r14_cegla"] = {"tex": "red_bricks_04", "m": 2.5, "kol": [136, 74, 58], "szorst": 1.0}
+P["r14_czapka"] = {"tex": BET, "m": 1.5, "kol": [140, 78, 62], "szorst": 1.0}
+P["r14_wieza_cegla"] = {"tex": "whitewashed_brick", "m": 2.0, "kol": [224, 216, 204], "szorst": 1.0}
+P["r14_dachowka"] = {"tex": "clay_roof_tiles_03", "m": 2.0, "kol": [104, 70, 60], "szorst": .8}
+P["r14_onduline"] = {"tex": "corrugated_iron_02", "m": 1.4, "kol": [112, 60, 48], "szorst": .8}
+P["r14_onduline_spod"] = {"tex": "corrugated_iron_02", "m": 1.4, "kol": [88, 50, 42], "szorst": .9}
+P["r14_belka"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [84, 58, 44], "szorst": .9}
+P["r14_firana"] = {"tex": "plotno_parasol", "m": .6, "kol": [244, 242, 236], "szorst": .95}
+P["r14_krata"] = {"tex": None, "kol": [30, 30, 32], "szorst": .5, "metal": .5, "alfa": "r14_krata.png"}
+P["r14_furtka"] = {"tex": None, "kol": [30, 30, 32], "szorst": .5, "metal": .5, "alfa": "r14_furtka.png"}
+P["r14_kute"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [34, 34, 36], "szorst": .55, "metal": .5}
+P["r14_klosz"] = {"tex": None, "kol": [214, 214, 208], "szorst": .15}
+P["r14_listwa"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [24, 24, 26], "szorst": .6}
+P["r14_drzwi_braz"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [120, 72, 46], "szorst": .8}
+P["r14_drzwi_rama"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [92, 56, 38], "szorst": .8}
+P["r14_drzwi_ciemne"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 40, 38], "szorst": .6}
+P["r14_drzwi_szare"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 156, 164], "szorst": .6}
+P["r14_daszek"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [60, 56, 54], "szorst": .6}
+P["r14_krawedz"] = {"tex": BET, "m": 1.5, "kol": [96, 84, 76], "szorst": 1.0}
+P["gd_baner"] = {"tex": "plotno_parasol", "m": 1.0, "kol": [14, 14, 16], "szorst": .8, "nakl": "gd_baner.png"}
+P["gd_szyld"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [14, 14, 16], "szorst": .5, "nakl": "gd_szyld.png"}
+P["gd_plakaty"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .4, "nakl": "gd_plakaty.png"}
+P["r14_tablica_bar"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [240, 240, 236], "szorst": .5, "nakl": "r14_tablica_bar.png"}
+P["r14_tynk_24"] = {"tex": "tynk_stary", "m": 2.4, "kol": [170, 168, 164], "szorst": 1.0}
+P["r14_zolty_24"] = tynk4([206, 190, 120])
+P["r14_cegla_24"] = {"tex": "red_brick", "m": 1.6, "kol": [150, 84, 66], "szorst": 1.0}
+P["r14_graffiti"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "r14_graffiti.png"}
+P["r14_klima"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 226, 222], "szorst": .5}
+P["r14_szafka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [228, 228, 224], "szorst": .6}
+P["r14_drewno"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [86, 58, 40], "szorst": .9}
+P["r14_blacha_dach"] = {"tex": "blacha_rabek", "m": 2.4, "kol": [214, 214, 210], "szorst": .55}
+P["r14_warzywa"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [120, 92, 62], "szorst": .8, "nakl": "r14_warzywa.png"}
+P["r14_skrzynki"] = {"tex": "weathered_brown_planks", "m": .8, "kol": [150, 116, 78], "szorst": .9}
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

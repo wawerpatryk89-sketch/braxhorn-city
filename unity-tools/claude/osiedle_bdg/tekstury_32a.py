@@ -549,6 +549,111 @@ def sor_szklo(out):
     im.convert("RGB").save(out / "sor_pas_szkla.png")
 
 
+def sklodowskiej_16_24(out):
+    """30.11 — pierzeja Skłodowskiej 14–24 (sklodowskiej_16_24.py; o147–o152): baner i szyld szkółki kickboxingu GOLDEN DRAGON
+    (decyzja właściciela: w miejscu „Centrum Sportu Grabarek”; sam napis — logo dojdzie z pliku właściciela), plakaty w oknie
+    aneksu, tablica BAR ze strzałką, kuta krata tarasu i furtka w łuku (wycinane), graffiti na nr 24 (wycinane), skrzynki
+    warzywniaka. Wszystko rysowane skryptem, bez zdjęć Google i bez cudzych znaków."""
+    from PIL import ImageDraw
+    ZL, ZL2, BIA, CZ = (224, 178, 62, 255), (255, 222, 120, 255), (244, 244, 240, 255), (14, 14, 16, 255)
+
+    def fit(d, txt, s, maxw):
+        f = ImageFont.truetype(FONT_B, s)
+        while d.textlength(txt, font=f) > maxw: f = ImageFont.truetype(FONT_B, f.size - 3)
+        return f
+
+    def srodek(d, W, y, txt, f, kol, obrys=None):
+        w = d.textlength(txt, font=f)
+        if obrys: d.text(((W - w) / 2, y), txt, font=f, fill=kol, stroke_width=obrys[0], stroke_fill=obrys[1])
+        else: d.text(((W - w) / 2, y), txt, font=f, fill=kol)
+    # baner na wschodniej ścianie aneksu: 4,85 × 2,9 m
+    W, H = 1672, 1000
+    img = Image.new("RGBA", (W, H), CZ); d = ImageDraw.Draw(img)
+    for k in range(0, H, 4):                                                  # ciemne tło z delikatnym przejściem
+        c = int(14 + 22 * (1 - abs(k / H - .45) * 2) ** 2); d.rectangle([0, k, W, k + 4], fill=(c, c - 2 if c > 16 else c, c - 6 if c > 20 else c, 255))
+    d.rectangle([22, 22, W - 22, H - 22], outline=ZL, width=8); d.rectangle([40, 40, W - 40, H - 40], outline=(120, 92, 30, 255), width=3)
+    f = fit(d, "GOLDEN DRAGON", 210, W - 170); srodek(d, W, 150, "GOLDEN DRAGON", f, ZL, (4, (90, 66, 14, 255)))
+    d.rectangle([W * .16, 420, W * .84, 428], fill=ZL)
+    f = fit(d, "SZKÓŁKA KICKBOXINGU", 120, W - 220); srodek(d, W, 462, "SZKÓŁKA KICKBOXINGU", f, BIA)
+    f = fit(d, "TRENINGI DLA DZIECI, MŁODZIEŻY I DOROSŁYCH", 60, W - 200); srodek(d, W, 640, "TRENINGI DLA DZIECI, MŁODZIEŻY I DOROSŁYCH", f, ZL2)
+    d.rectangle([0, H - 190, W, H - 60], fill=(120, 20, 18, 255))
+    f = fit(d, "ZAPISY NA MIEJSCU  ·  WEJŚCIE OD ULICY", 66, W - 180); srodek(d, W, H - 164, "ZAPISY NA MIEJSCU  ·  WEJŚCIE OD ULICY", f, BIA)
+    img.save(out / "gd_baner.png")
+    # szyld nad furtką (o147: tablica ~1,5 × 0,8 m, trzy rzędy napisów)
+    W, H = 1050, 560
+    img = Image.new("RGBA", (W, H), CZ); d = ImageDraw.Draw(img)
+    d.rectangle([10, 10, W - 10, H - 10], outline=ZL, width=6)
+    f = fit(d, "SZKÓŁKA KICKBOXINGU", 70, W - 120); srodek(d, W, 44, "SZKÓŁKA KICKBOXINGU", f, BIA)
+    f = fit(d, "GOLDEN DRAGON", 170, W - 80); srodek(d, W, 150, "GOLDEN DRAGON", f, ZL, (3, (90, 66, 14, 255)))
+    d.rectangle([W * .1, 356, W * .9, 362], fill=ZL)
+    f = fit(d, "TRENINGI  ·  ZAPISY", 78, W - 160); srodek(d, W, 400, "TRENINGI  ·  ZAPISY", f, ZL2)
+    img.save(out / "gd_szyld.png")
+    # trzy plakaty w dolnych polach okna aneksu (każde pole ~1,15 × 0,97 m)
+    W, H = 1536, 432; img = Image.new("RGBA", (W, H), (236, 236, 232, 255)); d = ImageDraw.Draw(img); w3 = W // 3
+    for i, (tlo, a, b, c) in enumerate((((20, 20, 24, 255), "KICKBOXING", "TRENINGI", "PONIEDZIAŁEK – PIĄTEK"),
+                                         ((120, 20, 18, 255), "GOLDEN", "DRAGON", "ZAPISY"),
+                                         ((20, 20, 24, 255), "GRUPY", "DZIECI · MŁODZIEŻ", "DOROŚLI"))):
+        x0 = i * w3; d.rectangle([x0 + 10, 10, x0 + w3 - 10, H - 10], fill=tlo); d.rectangle([x0 + 22, 22, x0 + w3 - 22, H - 22], outline=ZL, width=4)
+        for (txt, y, s_, kol) in ((a, 60, 92, ZL), (b, 180, 74, BIA), (c, 300, 52, ZL2)):
+            f = fit(d, txt, s_, w3 - 70); w = d.textlength(txt, font=f); d.text((x0 + (w3 - w) / 2, y), txt, font=f, fill=kol)
+    img.save(out / "gd_plakaty.png")
+    # tablica BAR (o152): biała, czerwony napis, strzałka, „80 metrów”
+    W, H = 420, 620; img = Image.new("RGBA", (W, H), (240, 240, 236, 255)); d = ImageDraw.Draw(img); CZE = (196, 34, 30, 255)
+    d.rectangle([6, 6, W - 6, H - 6], outline=CZE, width=8)
+    f = fit(d, "BAR", 210, W - 70); srodek(d, W, 40, "BAR", f, CZE)
+    d.rectangle([70, 330, 270, 362], fill=CZE); d.polygon([(260, 296), (350, 346), (260, 396)], fill=CZE)
+    f = fit(d, "80 metrów", 66, W - 80); srodek(d, W, 440, "80 metrów", f, CZE)
+    img.save(out / "r14_tablica_bar.png")
+    # kuta krata tarasu: przęsło 2,5 × 1,4 m — pręty zakończone grotami pod łukiem, rama
+    W, H = 1024, 576; im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im)
+    Y = lambda v: int((1 - v) * H)
+    luk = lambda x: .50 + .40 * math.sqrt(max(0.0, 1 - ((x - .5) / .5) ** 2))
+    d.rectangle([0, Y(.07), W, Y(.03)], fill=255); d.rectangle([0, 0, 14, H], fill=255); d.rectangle([W - 14, 0, W, H], fill=255)
+    pts = [(x * W, Y(luk(x))) for x in np.linspace(0, 1, 80)]
+    d.line(pts, fill=255, width=14); d.line([(x, y + 40) for x, y in pts[8:-8]], fill=255, width=7)
+    for k in range(21):
+        x = (k + .5) / 21; xp = x * W; top = luk(x) + .06
+        d.rectangle([xp - 5, Y(top), xp + 5, Y(.05)], fill=255)
+        d.polygon([(xp - 13, Y(top)), (xp, Y(top + .075)), (xp + 13, Y(top))], fill=255)
+    rgba = np.zeros((H, W, 4), np.uint8); rgba[..., :3] = (30, 30, 32); rgba[..., 3] = np.asarray(im)
+    Image.fromarray(rgba, "RGBA").save(out / "r14_krata.png")
+    # furtka dwuskrzydłowa w łuku: 1,18 × 2,45 m
+    W, H = 512, 1064; im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im)
+    Y = lambda v: int((1 - v) * H)
+    luk = lambda x: .80 + .19 * math.sqrt(max(0.0, 1 - ((x - .5) / .5) ** 2))
+    pts = [(x * W, Y(luk(x))) for x in np.linspace(0, 1, 80)]
+    d.line(pts, fill=255, width=16)
+    for xa in (0, W // 2 - 9, W // 2 + 1, W - 14): d.rectangle([xa, Y(.80 if xa in (0, W - 14) else luk(.5)), xa + 13, H], fill=255)
+    for v in (.02, .36, .42, .80): d.rectangle([0, Y(v + .012), W, Y(v)], fill=255)
+    for k in range(10):
+        x = (k + .5) / 10; xp = x * W
+        if abs(x - .5) < .04: continue
+        d.rectangle([xp - 5, Y(luk(x)), xp + 5, Y(.02)], fill=255)
+        d.ellipse([xp - 20, Y(.42) + 2, xp + 20, Y(.36) - 2], outline=255, width=6)
+    d.rectangle([W // 2 - 40, Y(.46), W // 2 - 14, Y(.40)], fill=255)                        # zamek
+    rgba = np.zeros((H, W, 4), np.uint8); rgba[..., :3] = (30, 30, 32); rgba[..., 3] = np.asarray(im)
+    Image.fromarray(rgba, "RGBA").save(out / "r14_furtka.png")
+    # graffiti na ścianie nr 24 (o150, o151): czarne litery z białym obrysem, 5,4 × 2,0 m
+    W, H = 1728, 640; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    f = ImageFont.truetype(FONT_B, 560)
+    wa = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dw = ImageDraw.Draw(wa)
+    dw.text((40, -40), "LMR", font=f, fill=(22, 22, 24, 255), stroke_width=22, stroke_fill=(236, 236, 232, 255))
+    wa = wa.transform((W, H), Image.AFFINE, (1, .22, -70, 0, 1, 0), resample=Image.BICUBIC)   # pochylenie liter
+    img.alpha_composite(wa); d.line([(60, 600), (1500, 560)], fill=(236, 236, 232, 255), width=18)
+    a = np.asarray(img).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0).astype(np.uint8); Image.fromarray(a, "RGBA").save(out / "r14_graffiti.png")
+    # skrzynki warzywniaka z góry: trzy rzędy po 9 skrzynek (jabłka, pomarańcze, pomidory, ogórki, cytryny, papryka…)
+    W, H = 1440, 480; img = Image.new("RGBA", (W, H), (120, 92, 62, 255)); d = ImageDraw.Draw(img); R = random.Random(24)
+    kol = [(196, 40, 34), (236, 140, 36), (214, 52, 40), (60, 130, 50), (238, 208, 60), (120, 170, 60), (150, 60, 110), (226, 180, 70), (190, 60, 44)]
+    for r in range(3):
+        for c in range(9):
+            x0, y0 = c * 160 + 8, r * 160 + 8; kc = kol[(c * 2 + r * 4) % 9]
+            d.rectangle([x0, y0, x0 + 144, y0 + 144], fill=(92, 70, 46, 255), outline=(176, 140, 96, 255), width=7)
+            for _ in range(30):
+                cx, cy = x0 + R.uniform(22, 122), y0 + R.uniform(22, 122); rr = R.uniform(13, 19); j = R.uniform(.82, 1.12)
+                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=tuple(min(255, int(v * j)) for v in kc) + (255,), outline=tuple(int(v * .6) for v in kc) + (255,))
+    img.save(out / "r14_warzywa.png")
+
+
 def wypiecz(src, dst_gra, dst_prywatne):
     """Do gry: naklejka nałożona na barwę ściany (paleta) — jedna tekstura na UV2. Mural (plik właściciela) do katalogu
     prywatnego (paczka szyfrowana), reszta (nasze napisy i graffiti) do Assets/Source/Claude/Bydgoszcz."""
@@ -562,7 +667,8 @@ def wypiecz(src, dst_gra, dst_prywatne):
         tlo.alpha_composite(nk)
         (dst_prywatne if nazwa == "mural_zawisza" else dst_gra).joinpath(nazwa + ".png").parent.mkdir(parents=True, exist_ok=True)
         tlo.convert("RGB").save((dst_prywatne if nazwa == "mural_zawisza" else dst_gra) / (nazwa + ".png"))
-    for f in ("balustrada_prety.png", "plot_prety.png", "zywoplot_lisc.png", "zywoplot_brzeg.png", "zywoplot_galazki.png", "balustrada_kuta.png", "balustrada_most.png"):
+    for f in ("balustrada_prety.png", "plot_prety.png", "zywoplot_lisc.png", "zywoplot_brzeg.png", "zywoplot_galazki.png", "balustrada_kuta.png", "balustrada_most.png",
+              "r14_krata.png", "r14_furtka.png", "r14_graffiti.png"):
         Image.open(src / f).save(dst_gra / f)
 
 
@@ -593,6 +699,7 @@ if __name__ == "__main__":
     tabliczka_40(out)
     sor_szklo(out)
     sor_litery(out)
+    sklodowskiej_16_24(out)
     for nr in ("28", "30", "32", "34", "36", "38"):
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
     print("ok")

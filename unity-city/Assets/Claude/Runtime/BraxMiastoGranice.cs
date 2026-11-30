@@ -16,7 +16,8 @@ public static class BraxMiastoGranice
     public const float Z0 = -85.45f; // południe: tył muru portalu tunelu na końcu Alei Południowej (lico portalu z = −84)
     public const float Z1 = 1591.3f; // północ (24.11, MIASTO R1): za Starym Rynkiem (okno Rynku do z 1591,3); wcześniej 900 — za osiedlem, 180 — za lasem za plażą
     public const float Z1Miasta = 180f;  // dawna północna krawędź miasta: od niej na północ osiedle (BraxBydgoszcz, x OsiedleX0…OsiedleX1)
-    public const float OsiedleX0 = -560f, OsiedleX1 = 150f;   // osiedle bydgoskie: zachód (okno −320 m) i brzeg morza (x 150)
+    // 30.11 (właściciel, o153: obszar 1:1 do ul. Kurpińskiego): zachód okna osiedla −430 m → −145,9 − 430 × 1,294 = −702,3 (było −320 m, −560)
+    public const float OsiedleX0 = -702.3f, OsiedleX1 = 150f;   // osiedle bydgoskie: zachód (okno −430 m) i brzeg morza (x 150)
     public const float Z1Osiedla = 897f; // szew osiedle / Stary Rynek: północna krawędź okna osiedla (508,8 + 300 m × K)
     // Stary Rynek, Mostowa, Focha, Brda (24.11, BraxBydgoszcz: rynek_bdg) — od szwu z osiedlem do Z1, od X0 do RynekX1
     // (okno −420…160 m × K od punktu zerowego x −328,5); na wschód od niego, na północ od osiedla — teren za granicą.

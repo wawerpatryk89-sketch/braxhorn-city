@@ -44,6 +44,19 @@ def osm():
         t = {g.get("k"): g.get("v") for g in w.iter("tag")}
         if t.get("barrier") in ("fence", "hedge", "wall", "bollard"):
             linie.append(([nd[x.get("ref")] for x in w.iter("nd") if x.get("ref") in nd], t))
+    # 30.11: rozszerzenie zachodnie (do Kurpińskiego) — punkty i ogrodzenia nowe względem głównego wyciągu
+    zp = DANE / "osiedle_osm_map_zachod.xml"
+    if zp.exists():
+        stare = set(nd); rz = ET.parse(zp).getroot()
+        for n in rz.iter("node"):
+            p = ((float(n.get("lon")) - lon0) * MLON, (float(n.get("lat")) - lat0) * MLAT)
+            t = {g.get("k"): g.get("v") for g in n.iter("tag")}
+            if t and n.get("id") not in stare: pkt.append((p, t))
+            nd.setdefault(n.get("id"), p)
+        for w in rz.iter("way"):
+            t = {g.get("k"): g.get("v") for g in w.iter("tag")}
+            if t.get("barrier") in ("fence", "hedge", "wall", "bollard"):
+                linie.append(([nd[x.get("ref")] for x in w.iter("nd") if x.get("ref") in nd], t))
     return pkt, linie
 
 

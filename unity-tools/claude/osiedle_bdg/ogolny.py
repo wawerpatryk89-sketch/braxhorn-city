@@ -75,6 +75,10 @@ def zbuduj(poly, sp, nazwa="budynek"):
             mid = (a + b) / 2 + n * .5
             if P.contains(shapely.geometry.Point(mid[0], mid[2])):           # normalna do środka — odwróć kierunek
                 a, b = b, a; t = -t; n = -n
+            # 30.11 (pierzeja Skłodowskiej 14–24, sklodowskiej_16_24.py): ściana z własną elewacją wg zdjęć — tu pomijana
+            # (dach, okap i attyka liczą ją normalnie jako krawędź wolną)
+            if sp.get("pomin") is not None and sp["pomin"](a, b, n):
+                ulica_kr.append(False); continue
             okna = []
             fk = sp.get("okna_kier") or sp.get("front_kier")
             czy_front = bool(fk) and n[0] * fk[0] + n[2] * fk[1] > .5

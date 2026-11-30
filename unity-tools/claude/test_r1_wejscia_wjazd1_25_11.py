@@ -525,3 +525,59 @@ def test_blok_36_wg_o134_pasy_szczyt_rowki_balkony_plac():
     assert hasattr(teren, "PLAC_KOSTKA") and blok4.PASY_KOND is None and blok4.SZCZYT_BAL_TYP == "blacha_biala"
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
     assert 'blok4.SZCZYT_BAL_TYP = "blacha_braz"' in src and "teren.PLAC_KOSTKA.append" in src
+
+
+def test_pierzeja_sklodowskiej_14_24_golden_dragon_wg_o147_o152():
+    """30.11 (właściciel: „golden Dragon szkółka kickboxing” w miejscu „Grabarek”; o147–o152): pierzeja 14–22A z obrysu OSM
+    dzielona wg zdjęć (22A i aneks węższe niż w OSM), okrągła wieża klatki, aneks z banerem i szyldem GOLDEN DRAGON, wejście
+    z furtką, taras pod daszkiem, płot z ceglanych słupków, tablica BAR; nr 24 z pasem cegły, graffiti i warzywniakiem.
+    Każdy materiał ma teksturę (gładki tylko klosz lampy); mapa sięga do ul. Kurpińskiego (okno −430 m)."""
+    import osiedle as O
+    import paleta
+    import teren
+    import sklodowskiej_16_24 as R
+    d = O.wczytaj()
+    b = {x["osm"]: x for x in d["budynki"]}
+    assert "w217962120" in b and "w217962140" in b and teren.OKNO.bounds[0] == -430
+    S, opis, obrys, kostka, trawa = R.pierzeja(b["w217962120"]["poly"])
+    mats = {m for (_g, m) in S.dane()}
+    for m in ("gd_baner", "gd_szyld", "gd_plakaty", "r14_furtka", "r14_krata", "r14_firana", "r14_onduline", "r14_wieza_cegla", "r14_klinkier",
+              "r14_pomarancz", "r14_rowek", "r14_tablica_bar", "r14_dachowka", "balustrada_prety", "okno", "okno_klatka"):
+        assert m in mats, m
+    assert "GOLDEN DRAGON" in opis["nazwa"] and "ZAL" in opis["zrodlo"]
+    # szerokości ze zdjęć, nie z OSM
+    assert R.SEG["22A"] == (-4.7, 0.0) and abs((R.ANEKS[1] - R.ANEKS[0]) - 5.85) < .01 and R.SEG["18"][0] < R.ANEKS[0] < R.ANEKS[1] < R.SEG["16"][1]
+    assert R.SEG["22"][1] == R.S_WIEZY == R.SEG["20"][0] and R.H_WIEZY > R.H22 > R.OKAP > R.H22A > R.H_ANEKSU
+    # wieża wyższa od dachów, aneks przed licem, nic poniżej terenu poza cokołem
+    v = np.array([p for cz in S.dane().values() for p in cz["v"]])
+    assert abs(v[:, 1].max() - (R.H_WIEZY + .06)) < 2.5 and v[:, 1].min() > -.3
+    sw = np.array([R.SW(p) for p in v[:, [0, 2]]])
+    assert sw[:, 1].min() < R.ANEKS[2] - .3 and sw[:, 1].min() > -8.0          # pojemniki przed tarasem, nic na jezdni
+    # obrys do terenu = to, co stoi (bez wschodniego paska z OSM), razem z wieżą i aneksem
+    from shapely.geometry import Point
+    assert not obrys.contains(Point(*R.P2(-5.4, 5.0))) and obrys.contains(Point(*R.P2(R.S_WIEZY, -1.2))) and obrys.contains(Point(*R.P2(20.8, -5.0)))
+    assert len(kostka) >= 3 and len(trawa) == 1
+    # nr 24
+    S2, opis2, plac = R.budynek_24(b["w217962140"]["poly"])
+    m2 = {m for (_g, m) in S2.dane()}
+    for m in ("r14_tynk_24", "r14_zolty_24", "r14_cegla_24", "r14_graffiti", "r14_warzywa", "r14_drewno", "r14_blacha_dach"): assert m in m2, m
+    assert plac[3][2] > .9                                                   # ściana wg zdjęć patrzy na północ (na Skłodowskiej)
+    # materiały: wszystko z teksturą, naklejką albo wycinaną kartą; gładki tylko klosz
+    for m in sorted(mats | m2):
+        if not (m.startswith("r14_") or m.startswith("gd_")): continue
+        p = paleta.P[m]
+        assert p.get("tex") or p.get("alfa") or m == "r14_klosz", m
+    import fetch_region
+    wszystkie = set(fetch_region.TEXTURES) | set(fetch_region.TEXTURES_BYDGOSZCZ) | {"lakier_blacha", "tynk_plamy", "tynk_stary", "plotno_parasol", "blacha_rabek"}
+    for m in sorted(mats | m2):
+        t = paleta.P.get(m, {}).get("tex")
+        if (m.startswith("r14_") or m.startswith("gd_")) and t: assert t in wszystkie and t in paleta.SREDNIE, (m, t)
+    # napisy: Golden Dragon zamiast dawnej nazwy; pliki naklejek i kart w Assets (gra) są
+    tx = (ROOT / "unity-tools/claude/osiedle_bdg/tekstury_32a.py").read_text(encoding="utf-8")
+    assert '"GOLDEN DRAGON"' in tx and "SZKÓŁKA KICKBOXINGU" in tx and '"GRABAREK"' not in tx.upper().replace("„CENTRUM SPORTU GRABAREK”", "")
+    gra = ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz"
+    for f in ("gd_baner.png", "gd_szyld.png", "gd_plakaty.png", "r14_tablica_bar.png", "r14_warzywa.png", "r14_krata.png", "r14_furtka.png", "r14_graffiti.png"):
+        assert (gra / f).exists(), f
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert 'b.get("osm") == "w217962120"' in src and "R14.pierzeja" in src and "R14.budynek_24" in src
+    assert "OsiedleX0 = -702.3f" in (ROOT / "unity-city/Assets/Claude/Runtime/BraxMiastoGranice.cs").read_text(encoding="utf-8")

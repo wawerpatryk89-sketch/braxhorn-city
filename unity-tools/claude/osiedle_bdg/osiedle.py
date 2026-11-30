@@ -76,7 +76,7 @@ def las_poly():
     zs = np.linspace(-260, 360, 63)
     pts = [(x_lasu(z), z) for z in zs]
     las = Polygon(pts + [(400, 360), (400, -260)])
-    pas = box(-330, -270, 240, -214)
+    pas = box(-440, -270, 240, -214)          # 30.11: od Kurpińskiego (rozszerzenie zachodnie, teren.OKNO)
     kor = [LineString(u["linia"]).buffer({"primary": 16, "secondary": 14, "tertiary": 12}.get(u["klasa"], 8))
            for u in WCZYTANE.get("ulice", []) if u["klasa"] in ("primary", "secondary", "tertiary", "residential", "service")
            and len(u["linia"]) > 1 and LineString(u["linia"]).intersects(pas)]
@@ -134,6 +134,23 @@ def inne(d, dst):
         if P.is_empty or P.area < 40 or not teren.OKNO.contains(P.centroid) or w_lesie(P.centroid): continue
         if b.get("rodzaj") in ("garages", "garage", "roof"): continue
         if P.intersection(zrobione).area > .3 * P.area: continue
+        # 30.11 (właściciel 15:58–16:35: „golden Dragon szkółka kickboxing”, „gdzie jest Grabarek napisane”; o147–o152):
+        # pierzeja Skłodowskiej 14–22A z aneksem GOLDEN DRAGON i narożny nr 24 z warzywniakiem — wg zdjęć (sklodowskiej_16_24.py)
+        if b.get("osm") == "w217962120":
+            import sklodowskiej_16_24 as R14
+            S, opis["o%d" % i], obrys_, kostka_, trawa_ = R14.pierzeja(P, "o%d" % i)
+            przenies(S, dst, "o%d" % i, 0.0, 0.0, 0.0); MODELE.append(obrys_)        # obrys wg zdjęć (22A i aneks węższe niż w OSM)
+            teren.KOSTKA_EXTRA.extend(kostka_); teren.TRAWA_EXTRA.extend(trawa_)
+            continue
+        if b.get("osm") == "w217962140":
+            import sklodowskiej_16_24 as R14
+            S, opis["o%d" % i], (a_, b_, t_, n_, L_) = R14.budynek_24(P, "o%d" % i)
+            przenies(S, dst, "o%d" % i, 0.0, 0.0, 0.0); MODELE.append(P)
+            q_ = lambda u, g: tuple((a_ + t_ * u + n_ * g)[[0, 2]])
+            # o150/o151: wzdłuż ściany od Skłodowskiej pas asfaltu (dojazd na podwórze), dalej plac z kostki do chodnika ulicy
+            teren.ASF_EXTRA.append(Polygon([q_(-3.0, .15), q_(L_ + 9.0, .15), q_(L_ + 9.0, 3.9), q_(-3.0, 3.9)]))
+            teren.KOSTKA_EXTRA.append(Polygon([q_(-5.0, 3.9), q_(L_ + 14.0, 3.9), q_(L_ + 14.0, 14.0), q_(-5.0, 14.0)]))
+            continue
         sp = spec(b)
         # 25.11 (Street View IMG_2134–2137, plan OSM): o92 przyklejony od południa do hali marketu to zaplecze — biała
         # hala ok. 6 m z szarym cokołem, rampy i bramy od placu rozładunku (ogolny.market_tyl), bez okien mieszkalnych
@@ -314,6 +331,12 @@ def wczytaj():
     pelny = DANE.parent / "osiedle_osm.json"
     if pelny.exists():
         d = json.loads(pelny.read_text(encoding="utf-8"))
+        # 30.11 (właściciel 15:58–16:13, o153: obszar 1:1 do ul. Kurpińskiego; Golden Dragon przy Skłodowskiej 18): rozszerzenie
+        # na zachód — tylko obiekty OSM nowe względem osiedle_osm.json (pobranie 30.11; stare obiekty bez zmian, sprawdzone)
+        zach = DANE.parent / "osiedle_osm_zachod.json"
+        if zach.exists():
+            z_ = json.loads(zach.read_text(encoding="utf-8")); juz = {x["osm"] for k in ("budynki", "ulice", "tereny") for x in d[k]}
+            for k in ("budynki", "ulice", "tereny"): d[k] += [x for x in z_[k] if x["osm"] not in juz]
         for b in d["budynki"]:
             b["poly"] = Polygon([tuple(p) for p in b["obrys"]]).buffer(0); b["pole_m2"] = round(b["poly"].area)
         for u in d["ulice"]: u["linia"] = [tuple(p) for p in u["linia"]]
