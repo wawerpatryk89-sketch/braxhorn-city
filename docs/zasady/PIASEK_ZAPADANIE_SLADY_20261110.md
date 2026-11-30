@@ -37,3 +37,9 @@
    - chodzenie po plaży zostawia ślady, a postać jest trochę zapadnięta;
    - po minucie ślady znikają;
    - na kostce nie ma śladów ani zapadania.
+
+## 30.11.2026 — uzupełnienie (właściciel: „Na piasku … ma się zapadać pod nogami”)
+
+- Sypki, suchy piasek: stopy zapadają się 5 cm; mokry, ubity piasek przy wodzie: 2 cm (granicę zna materiał plaży ChampionsPiasek: `_Poziom`, `_Mokro`).
+- Ślady na mokrym piasku fala zmywa szybciej: znikają po 25 s (na suchym po ok. 1 min, jak dotąd).
+- Dno śladu to ten sam piasek plaży, ubity: ciemniejszy i trochę gładszy (`_Ubity`), nie jaśniejsza ani płaska łata.

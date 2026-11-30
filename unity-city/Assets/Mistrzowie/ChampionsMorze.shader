@@ -16,6 +16,11 @@
 // (BraxChampionsHorizon) krawędź w krawędź, bez schodka.
 // 24.11 morze przy prywatnej plaży willi nad morzem (BraxChampionsNabrzezeMorze): jego pole kończy się po obu bokach na
 // brzegu dalekiego lądu, więc przybój i wbieganie gasną w pasie _Boki przy bokach x pola (0 = bez: plaża, wyspa).
+// 30.11 (właściciel: "co można jeszcze przy morzu, przy tej wodzie w morzu polepszyć"): w wodzie odbija się prawdziwe
+// niebo regionu (panorama skyboxa, ostre chmury blisko), sześć fal wiatru o różnych kierunkach i długościach zamiast trzech
+// (koniec regularnej kratki błysków, jak w basenach), a z odległością morze staje się matowe tak jak prawdziwe: fale
+// drobniejsze od piksela znikają, więc ich szorstkość przechodzi w rozmyte odbicie nieba i szeroką, srebrną drogę słońca
+// (zamiast płaskiego lustra z jedną kropką słońca).
 Shader "Braxhorn/ChampionsMorze"
 {
     Properties
@@ -39,6 +44,10 @@ Shader "Braxhorn/ChampionsMorze"
         _Boki ("Przybój gaśnie przy bokach x pola (j.; 0 = bez)", Float) = 0
         _SkyHorizon ("Niebo przy horyzoncie bez sondy", Color) = (0.62,0.70,0.78,1)
         _SkyZenith ("Niebo w zenicie bez sondy", Color) = (0.36,0.52,0.72,1)
+        _SkyPanorama ("Niebo: panorama regionu (szer.-dł., HDR, jak skybox)", 2D) = "black" {}
+        _SkyRotation ("Niebo: obrót panoramy (stopnie, jak skybox)", Float) = 0
+        _SkyExposure ("Niebo: ekspozycja (jak skybox)", Float) = 1
+        _HasSky ("1: odbijaj panoramę", Float) = 0
     }
     SubShader
     {
@@ -61,6 +70,7 @@ Shader "Braxhorn/ChampionsMorze"
             float4 _BrzegRect, _DnoTint, _Plytka, _Srednia, _Gleboka, _Pochlanianie, _Fala, _Przyboj;
             float _Poziom, _DnoKafel, _Metnosc, _Odbicie, _WzdluzZ, _Boki;
             half4 _SkyHorizon, _SkyZenith;
+            sampler2D _SkyPanorama; float _SkyRotation, _SkyExposure, _HasSky;
 
             struct appdata { float4 vertex : POSITION; };
             struct v2f
@@ -120,8 +130,18 @@ Shader "Braxhorn/ChampionsMorze"
                 return o;
             }
 
-            half3 Niebo(float3 r)
+            // the sky in direction r: the region's panorama (as Skybox/Panoramic: turned, exposed), blurred by lod (the
+            // rough far sea); without it the reflection probe or a gradient
+            half3 Niebo(float3 r, float lod)
             {
+                if (_HasSky > .5)
+                {
+                    float3 rd = normalize(r); rd.y = max(rd.y, .02);
+                    float sa, ca; sincos(radians(_SkyRotation), sa, ca);
+                    float3 rr = float3(ca * rd.x - sa * rd.z, rd.y, sa * rd.x + ca * rd.z);
+                    float2 pano = float2(.5 - atan2(rr.z, rr.x) * (.5 / UNITY_PI), 1 - acos(clamp(rr.y, -1, 1)) / UNITY_PI);
+                    return min(tex2Dlod(_SkyPanorama, float4(pano, 0, lod)).rgb * _SkyExposure, 8);
+                }
                 half4 enc = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, r, 2.5);
                 half3 probe = DecodeHDR(enc, unity_SpecCube0_HDR);
                 half3 grad = lerp(_SkyHorizon.rgb, _SkyZenith.rgb, saturate(r.y));
@@ -155,12 +175,25 @@ Shader "Braxhorn/ChampionsMorze"
                 float boki = Boki(w); surf *= boki;
                 float face = smoothstep(0, .08, p) - smoothstep(.08, .55, p) * .85;
                 float2 slope = -toSea * (face * surf * .18) * (.7 + .3 * n38.g);
+                // the wind's waves: six, their directions and lengths spread (30.11; three made a regular net of glints).
+                // The short ones near, the long ones on to the far sea; finer than a pixel: gone (their roughness: rough)
                 float3 ph = float3(dot(w, float2(.6, .8)) * 2.1, dot(w, float2(.958, -.287)) * 1.6, dot(w, float2(-.21, .978)) * 1.15)
                           - _Time.y * float3(1.73, 1.21, .87);
+                float3 ph2 = float3(dot(w, float2(-.83, .557)) * .62, dot(w, float2(.29, .957)) * .41, dot(w, float2(.995, .1)) * 3.3)
+                           - _Time.y * float3(.79, .64, 1.82);
                 float3 filt = 1 - smoothstep(1, 2.8, fwidth(ph));
+                float3 filt2 = 1 - smoothstep(1, 2.8, fwidth(ph2));
                 float3 sm = cos(ph) * float3(.035, .03, .026) * filt * (1 - smoothstep(40, 160, dist));
-                slope += sm.x * float2(.6, .8) + sm.y * float2(.958, -.287) + sm.z * float2(-.21, .978);
+                float3 sm2 = cos(ph2) * float3(.045, .040, .022) * filt2 * (1 - smoothstep(float3(120, 160, 25), float3(450, 600, 90), dist));
+                // groups: the wind roughens the sea in drifting patches (stronger and calmer), not an even corduroy
+                float g1 = tex2D(_Szum, w / 160 + _Time.y * float2(.0021, .0013)).g, g2 = tex2D(_Szum, w / 130 + float2(.5, .21) - _Time.y * float2(.0017, -.0009)).g;
+                float m1 = .3 + 1.4 * g1, m2 = .3 + 1.4 * g2;
+                sm *= m1; sm2 *= float3(m2, m1, m2);
+                slope += sm.x * float2(.6, .8) + sm.y * float2(.958, -.287) + sm.z * float2(-.21, .978)
+                       + sm2.x * float2(-.83, .557) + sm2.y * float2(.29, .957) + sm2.z * float2(.995, .1);
                 float3 N = normalize(float3(-slope.x, 1, -slope.y));
+                // the far sea: the waves too small to see still roughen it - a blurred sky and a broad path of the sun
+                float rough = smoothstep(30, 350, dist);
                 // the bed through the water: wet sand, bent by the surface, the light dancing on it, red lost with depth
                 float2 refr = w + N.xz * depth * 1.2;
                 float3 bed = tex2D(_Dno, refr / _DnoKafel).rgb * _DnoTint.rgb;
@@ -175,8 +208,9 @@ Shader "Braxhorn/ChampionsMorze"
                 float3 water = lerp(bed * T, sc, murk);
                 water *= 1 - max(face, 0) * surf * .12;
                 float F = .02 + .98 * pow(1 - saturate(dot(N, V)), 5);
-                float3 col = lerp(water, min(Niebo(reflect(-V, N)), 1.3), F * _Odbicie);
-                col += sun * pow(saturate(dot(normalize(L + V), N)), 220) * 1.5;
+                F *= 1 - .25 * rough;
+                float3 col = lerp(water, min(Niebo(reflect(-V, N), lerp(1, 5.5, rough)), 1.3), F * _Odbicie);
+                col += sun * pow(saturate(dot(normalize(L + V), N)), lerp(260, 38, rough)) * lerp(1.7, .30, rough);
                 // foam: the breaking crests running to the shore, the whitewash behind them, the run-up's sheet and lip
                 float4 n23 = tex2D(_Szum, w / 2.3), n51 = tex2D(_Szum, w / 5.1 + float2(.37, .11)), n11 = tex2D(_Szum, w / 11);
                 float lace = n23.r, lace2 = n51.r, blob = n11.b;

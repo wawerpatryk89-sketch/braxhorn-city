@@ -20,7 +20,17 @@ class SandSteps(unittest.TestCase):
         self.assertTrue((SRC.parent / (SRC.name + ".meta")).exists())
 
     def test_sink_and_a_minute_of_prints(self):
-        self.assertIn("public const float Sink = .04f, Life = 60f, Settle = 10f;", self.s)
+        # 30.11: deeper in loose dry sand, less in the wet packed sand, the waves wash the wet prints away sooner
+        self.assertIn("public const float Sink = .05f, SinkMokry = .02f, Life = 60f, LifeMokry = 25f, Settle = 10f;", self.s)
+        self.assertIn("sinkTo = !onSand ? 0f : Mokry(hit) ? SinkMokry : Sink;", self.s)
+        self.assertIn("return hit.point.y - m.GetFloat(\"_Poziom\") < m.GetVector(\"_Mokro\").y;", self.s)
+        self.assertIn("p.life = Mokry(hit) ? LifeMokry : Life;", self.s)
+
+    def test_print_sole_is_the_beach_sand_packed(self):
+        sh = (SRC.parent / "ChampionsPiasek.shader").read_text(encoding="utf-8")
+        self.assertIn('_Ubity ("Ubity (dno śladu): mnożnik albedo, + gładkość", Vector) = (1,0,0,0)', sh)
+        self.assertIn("o.Albedo *= _Ubity.x;", sh)
+        self.assertIn('sole.SetVector("_Ubity", new Vector4(.80f, .06f, 0f, 0f));', self.s)
         self.assertIn("public const int MaxPrints = 160;", self.s)
         self.assertIn('return s.Contains("sand") || s.Contains("piasek") || s.Contains("piask");', self.s)
 

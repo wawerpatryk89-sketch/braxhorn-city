@@ -145,6 +145,10 @@ public static class BraxChampionsPlaza
         m.SetFloat("_DnoKafel", 2f * K);
         m.SetVector("_Fala", new Vector4(Dlugosc, Okres, Wbieganie, ZasiegWbiegania));
         m.SetFloat("_WzdluzZ", wzdluzZ);
+        // 30.11 the region's real sky in the sea (as the pools' water and the towers' glass)
+        var sky = AssetDatabase.LoadAssetAtPath<Texture2D>(BraxChampionsSky.Source);
+        if (sky) { m.SetTexture("_SkyPanorama", sky); m.SetFloat("_SkyRotation", BraxChampionsSky.Rotation); m.SetFloat("_SkyExposure", BraxChampionsSky.Exposure * .9834f); m.SetFloat("_HasSky", 1f); }
+        else BraxBuildQuality.Warn("A1_PLAZA_MORZE_SKY " + nazwa + ": no panorama " + BraxChampionsSky.Source + " - the sea reflects the probe");
         AssetDatabase.DeleteAsset(matPath); AssetDatabase.CreateAsset(m, matPath);
         return m;
     }

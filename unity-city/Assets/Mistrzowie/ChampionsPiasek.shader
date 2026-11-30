@@ -7,6 +7,8 @@
 //   piasek, ciemniejszy i szarszy, ślady wygładzone, z drobną fakturą Poly Haven Damp Beach Sand (2 m); nad nim wilgotny,
 //   nieco ciemniejszy pas; mokry piasek błyszczy (odbija niebo);
 // - jasny, kremowy piasek plaży (średnia suchego 216,205,186 sRGB).
+// 30.11 (właściciel: "piasek ma się zapadać pod nogami"): kopia materiału na dno odcisku buta (BraxChampionsSandSteps) ma
+// _Ubity: ubity piasek jest ciemniejszy i trochę gładszy niż sypki wokół; domyślnie (1, 0) bez zmiany.
 Shader "Braxhorn/ChampionsPiasek"
 {
     Properties
@@ -21,6 +23,7 @@ Shader "Braxhorn/ChampionsPiasek"
         _Kafle ("j. na kafel: suchy, suchy obrócony, -, mokry", Vector) = (19.42,14.24,0,2.589)
         _Poziom ("Poziom morza (y)", Float) = -2.589
         _Mokro ("Mokry do, wilgotny do (j. nad morzem)", Vector) = (.29,.47,0,0)
+        _Ubity ("Ubity (dno śladu): mnożnik albedo, + gładkość", Vector) = (1,0,0,0)
     }
     SubShader
     {
@@ -30,7 +33,7 @@ Shader "Braxhorn/ChampionsPiasek"
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
         sampler2D _MainTex, _BumpMap, _Mokry, _MokryBump, _Szum;
-        float4 _SuchyTint, _MokryTint, _Kafle, _Mokro;
+        float4 _SuchyTint, _MokryTint, _Kafle, _Mokro, _Ubity;
         float _Poziom;
         struct Input { float3 worldPos; };
 
@@ -62,7 +65,8 @@ Shader "Braxhorn/ChampionsPiasek"
             float3 nn = normalize(lerp(nd, normalize(lerp(nd, float3(0, 0, 1), .45) + nw * float3(.5, .5, 0)), wk));
             o.Normal = normalize(lerp(float3(0, 0, 1), nn, .8));
             o.Metallic = 0;
-            o.Smoothness = lerp(.08, .62, wk);
+            o.Albedo *= _Ubity.x;
+            o.Smoothness = saturate(lerp(.08, .62, wk) + _Ubity.y);
             o.Occlusion = 1;
             o.Alpha = 1;
         }

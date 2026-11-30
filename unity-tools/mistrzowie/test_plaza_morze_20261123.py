@@ -127,6 +127,19 @@ class Morze(unittest.TestCase):
         self.assertIn("#pragma multi_compile_fog", MORZE)
         self.assertIn('"RenderType"="Opaque"', MORZE)                                          # opaque: no sorting, no z-fight look
 
+    def test_real_sky_wind_waves_rough_far_sea_20261130(self):
+        # 30.11 (owner: "co można jeszcze przy morzu ... polepszyć"): the region's own sky in the sea, six wind waves in drifting
+        # groups (no regular net of glints), the far sea rough as a real one (blurred sky, a broad path of the sun)
+        self.assertIn('_SkyPanorama ("Niebo: panorama regionu', MORZE)
+        self.assertIn("return min(tex2Dlod(_SkyPanorama, float4(pano, 0, lod)).rgb * _SkyExposure, 8);", MORZE)
+        self.assertIn('m.SetTexture("_SkyPanorama", sky); m.SetFloat("_SkyRotation", BraxChampionsSky.Rotation);', PLAZA)
+        self.assertIn('"A1_PLAZA_MORZE_SKY "', PLAZA)
+        self.assertIn("float3 filt2 = 1 - smoothstep(1, 2.8, fwidth(ph2));", MORZE)
+        self.assertIn("sm *= m1; sm2 *= float3(m2, m1, m2);", MORZE)
+        self.assertIn("float rough = smoothstep(30, 350, dist);", MORZE)
+        self.assertIn("Niebo(reflect(-V, N), lerp(1, 5.5, rough))", MORZE)
+        self.assertIn("pow(saturate(dot(normalize(L + V), N)), lerp(260, 38, rough)) * lerp(1.7, .30, rough)", MORZE)
+
     def test_the_far_sea_and_the_pool(self):
         self.assertIn('LoadAssetAtPath<Material>(Out + "/Materials/morze.mat")', HOR)
         self.assertIn('if (!sea) sea = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/sea.mat");', HOR)

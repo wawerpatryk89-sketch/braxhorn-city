@@ -12,17 +12,21 @@ using UnityEngine.SceneManagement;
 //     slope starts 10 mm BELOW the surface - real thickness, nothing lies on the sand 1-5 mm apart (zero migotania),
 //   - after 50 s a print settles back into the sand over 10 s (it sinks under the surface, no transparency) and is
 //     reused; at most 160 prints (a minute of walking).
+// 30.11 (owner: "Na piasku ... ma się zapadać pod nogami"): loose dry sand takes the feet deeper (5 cm) than the wet,
+// packed sand the waves reach (2 cm; the beach's ChampionsPiasek knows where: _Poziom, _Mokro); the waves wash the wet
+// sand's prints away sooner (25 s); the print's sole is the beach's own sand packed down (ChampionsPiasek _Ubity: darker,
+// a little smoother), as on a real beach, not a lighter or flat patch.
 [DisallowMultipleComponent]
 public sealed class BraxChampionsSandSteps : MonoBehaviour
 {
-    public const float Sink = .04f, Life = 60f, Settle = 10f;
+    public const float Sink = .05f, SinkMokry = .02f, Life = 60f, LifeMokry = 25f, Settle = 10f;
     public const int MaxPrints = 160;
     Transform lewa, prawa, visual; CharacterController cc;
     Vector3 visualBase; float sunk;
     float spocznikL = float.NaN, spocznikP = float.NaN; bool gorL, gorP;
-    float nextGround; bool onSand;
+    float nextGround; bool onSand; float sinkTo;
 
-    struct Print { public Transform t; public float born; public Vector3 at; public Vector3 up; }
+    struct Print { public Transform t; public float born, life; public Vector3 at; public Vector3 up; }
     static readonly List<Print> prints = new List<Print>();
     static int next;                                                    // the next print to reuse once all are out
     static Mesh mesh;
@@ -59,6 +63,14 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
         var r = c.GetComponent<Renderer>();
         return r && r.sharedMaterial && Says(r.sharedMaterial.name);
     }
+    // the wet, packed sand the waves reach: the beach's sand shader (ChampionsPiasek) holds the sea level and the wet band
+    static bool Mokry(RaycastHit hit)
+    {
+        var r = hit.collider ? hit.collider.GetComponent<Renderer>() : null;
+        var m = r ? r.sharedMaterial : null;
+        if (!m || !m.HasProperty("_Poziom") || !m.HasProperty("_Mokro")) return false;
+        return hit.point.y - m.GetFloat("_Poziom") < m.GetVector("_Mokro").y;
+    }
     static bool Says(string s) { if (string.IsNullOrEmpty(s)) return false; s = s.ToLowerInvariant(); return s.Contains("sand") || s.Contains("piasek") || s.Contains("piask"); }
 
     void LateUpdate()
@@ -68,9 +80,10 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
         {
             nextGround = Time.time + .15f;
             onSand = cc.isGrounded && Ground(transform.position + Vector3.up * .5f, 1.2f, out var hit) && IsSand(hit.collider);
+            sinkTo = !onSand ? 0f : Mokry(hit) ? SinkMokry : Sink;
         }
-        // the feet sink in (eased), back out on any other ground
-        sunk = Mathf.MoveTowards(sunk, onSand ? Sink : 0f, Time.deltaTime * .25f);
+        // the feet sink in (eased), deeper in loose dry sand than in the wet, packed sand; back out on any other ground
+        sunk = Mathf.MoveTowards(sunk, sinkTo, Time.deltaTime * .25f);
         if (visual) visual.localPosition = visualBase + visual.parent.InverseTransformVector(Vector3.down * sunk);
         float v = new Vector3(cc.velocity.x, 0f, cc.velocity.z).magnitude;
         bool ruch = cc.isGrounded && v > .3f;
@@ -114,7 +127,8 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
         if (!mats.TryGetValue(sand, out var m))
         {
             var sole = new Material(sand) { name = sand.name + " | ubity, ciemniejszy (ślad)" };
-            if (sole.HasProperty("_Color")) sole.SetColor("_Color", sole.GetColor("_Color") * new Color(.76f, .74f, .72f, 1f));
+            if (sole.HasProperty("_Ubity")) sole.SetVector("_Ubity", new Vector4(.80f, .06f, 0f, 0f));          // the beach's sand, packed
+            else if (sole.HasProperty("_Color")) sole.SetColor("_Color", sole.GetColor("_Color") * new Color(.76f, .74f, .72f, 1f));
             m = new[] { sole, sand };
             mats[sand] = m;
         }
@@ -139,7 +153,7 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
         p.t.localScale = new Vector3(left ? -k : k, k, k);                // mirrored for the left foot
         p.t.GetComponent<MeshRenderer>().sharedMaterials = m;
         p.t.gameObject.SetActive(true);
-        p.born = Time.time; p.at = hit.point; p.up = hit.normal;
+        p.born = Time.time; p.life = Mokry(hit) ? LifeMokry : Life; p.at = hit.point; p.up = hit.normal;
         prints[idx] = p;
     }
 
@@ -151,11 +165,12 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
             var p = prints[i];
             if (!p.t || !p.t.gameObject.activeSelf) continue;
             float age = now - p.born;
-            if (age >= Life) { p.t.gameObject.SetActive(false); continue; }
-            if (age > Life - Settle)
+            if (age >= p.life) { p.t.gameObject.SetActive(false); continue; }
+            if (age > p.life - Settle)
             {
-                // settles back into the sand: down by its full height (3.4 cm in model metres) over the last 10 s
-                float t = (age - (Life - Settle)) / Settle;
+                // settles back into the sand (washed away on the wet sand): down by its full height (3.4 cm in model metres)
+                // over the last 10 s
+                float t = (age - (p.life - Settle)) / Settle;
                 p.t.position = p.at - p.up * (.034f * t * p.t.lossyScale.y);
             }
         }
