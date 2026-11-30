@@ -527,10 +527,20 @@ def bloki(d, dst):
             # o19, o21: pasy klatek oliwkowe (okienka co pół kondygnacji, brązowe drzwi wejściowe)
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_oliwka")] = S.cz.pop((g_, m_))
         przenies(S, dst, "b" + nr, k, ox, oz); MODELE.append(b["poly"])
-        # 30.11 08:23 (właściciel: „co za chodnik […] gdzie tam taki chodnik jest szeroki?”; o19, o21): przed blokiem 38 nie ma
-        # placu z kostki — od ściany wąski pas trawy, chodnik przy jezdni i dojścia do klatek; zostaje opaska 1,2 m i chodnik uliczki
         if nr != "38":
             PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 12.0, "kostka"))
+        else:
+            # 30.11 08:23–11:00 (właściciel: „chodnik za szeroki”, potem „usunąłeś całkowicie”; o19 z bliska): przed wejściami
+            # bloku 38 od ściany: pas trawy ~1,3 m, asfaltowy chodnik ~2 m wzdłuż całego bloku, krawężnik, za nim asfalt,
+            # na którym przy krawężniku stoją auta (o19: dwa auta przy chodniku). Przy każdej klatce asfalt od chodnika do drzwi.
+            R_ = lambda x0, x1, z0, z1: Polygon([tuple(swiat(k, ox, oz, x, z)) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))])
+            teren.ASF_EXTRA.append(R_(-1.0, L + 1.0, -3.3, -1.3))
+            for c_ in [L * (2 * i_ + 1) / 6 for i_ in range(3)]:
+                teren.ASF_EXTRA.append(R_(c_ - 1.2, c_ + 1.2, -1.4, -.30))
+            teren.TRAWA_EXTRA.append(R_(-1.0, L + 1.0, -1.3, .5))     # pas trawy przy ścianie (bez opaski z kostki), dojścia zostają
+            pas_ = R_(-1.0, L + 1.0, -9.3, -3.3)
+            d["tereny"].append({"rodzaj": "parking", "osm": "b38_pas", "nawierzchnia": "asphalt", "bez_linii": True,
+                                "linia": [tuple(q_) for q_ in pas_.exterior.coords]})
         opis[nr] = {"L": round(L, 2), "W": round(W, 2), "kat": round(k, 2), "front": zrodlo, "trojkatow": trojkaty(S)}
     return opis
 

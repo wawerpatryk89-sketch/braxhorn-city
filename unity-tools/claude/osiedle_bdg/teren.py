@@ -21,6 +21,8 @@ from kit import Siatka, UP  # noqa: E402
 
 SCIEZKI_ASFALT = {"w165842380": (-290.0, -125.0, 2.15)}     # OSM → (x od, x do, pół szerokości): asfaltowa ścieżka przy markecie
 BEZ_LINII = []        # wielokąty bez linii miejsc postojowych (budki na skraju parkingu) — wypełnia osiedle.py
+ASF_EXTRA = []        # asfaltowe chodniki i dojścia wg zdjęć (np. przed blokiem 38, o19) — wypełnia osiedle.py
+TRAWA_EXTRA = []      # pasy trawy przy ścianie zamiast opaski z kostki (blok 38, o19) — wypełnia osiedle.py
 
 GLOWNE = ("primary", "secondary", "tertiary")   # Skłodowskiej-Curie w OSM = tertiary, a to główna ulica (właściciel 15:55)
 SZER = {"primary": 7.4, "secondary": 7.0, "tertiary": 7.0, "tertiary_link": 5.0, "residential": 5.5, "service": 4.6,
@@ -144,7 +146,7 @@ def czy_kostka(u):
 def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     S = Siatka()
     jezdnie, glowne, piesze, parkingi, boiska, place, rowery = [], [], [], [], [], [], []
-    asf_piesze = []
+    asf_piesze = list(ASF_EXTRA)
     jezdnie_kostka, parkingi_kostka, parkingi_czerwone = [], [], []
     serwis = []; parkingi_asfalt = []
     for u in d["ulice"]:
@@ -208,6 +210,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     CHOD = CHOD.difference(ROW)
     PA = unary_union(asf_piesze).difference(POZIOM0).difference(bud).intersection(OKNO) if asf_piesze else Polygon()
     CHOD = CHOD.difference(PA)
+    if TRAWA_EXTRA: CHOD = CHOD.difference(unary_union(TRAWA_EXTRA).difference(PA))
     if las is not None:                                    # za Wyszyńskiego las: bez ulic, chodników i placów
         JEZ = JEZ.difference(las); PARK = PARK.difference(las); POZIOM0 = POZIOM0.difference(las)
         CHOD = CHOD.difference(las); BOI = BOI.difference(las); ROW = ROW.difference(las)

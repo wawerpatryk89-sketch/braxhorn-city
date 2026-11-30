@@ -427,3 +427,13 @@ def test_sor_bok_zachodni_klatka_i_brzoskwiniowa_gora():
     v = np.array(S.cz[("s", "szpital_brzoskwinia")]["v"]); assert v[:, 1].min() > sp["parter"] + 3 * sp["h_kond"]
     sl = sor.slepe(sor.obrys(b["poly"])); assert sl is not None and 10 < sl.area < 45, "dwie krótkie ściany przy froncie bez okien"
     assert "sor.slepe(P" in (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+
+
+def test_blok_38_przed_wejsciami_trawa_chodnik_jezdnia():
+    """30.11 08:23–11:00 (właściciel: chodnik za szeroki, potem „usunąłeś całkowicie”; o19): przed wejściami bloku 38 od
+    ściany pas trawy ~1,3 m, asfaltowy chodnik 2 m, dojścia do klatek, krawężnik i asfalt jezdni z autami przy krawężniku."""
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert "teren.ASF_EXTRA.append(R_(-1.0, L + 1.0, -3.3, -1.3))" in src and "teren.TRAWA_EXTRA.append(R_(-1.0, L + 1.0, -1.3, .5))" in src
+    assert '"osm": "b38_pas", "nawierzchnia": "asphalt"' in src
+    t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
+    assert "asf_piesze = list(ASF_EXTRA)" in t and "CHOD = CHOD.difference(unary_union(TRAWA_EXTRA).difference(PA))" in t

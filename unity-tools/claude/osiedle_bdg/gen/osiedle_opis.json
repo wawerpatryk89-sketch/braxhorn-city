@@ -532,15 +532,15 @@
  "budki": 4,
  "teren": {
   "jezdnie": 34355,
-  "parkingi": 18949,
-  "chodniki": 41797,
-  "trawa": 144302,
+  "parkingi": 19226,
+  "chodniki": 41721,
+  "trawa": 143997,
   "boiska": 3278,
   "place_zabaw": 1594,
-  "krawezniki": 2262,
+  "krawezniki": 2275,
   "boiska_asfalt": 720
  },
- "drzew": 838,
+ "drzew": 834,
  "latarni": 262,
  "wyposazenie": {
   "przystanki": 3,
@@ -562,5 +562,5 @@
   "pojemniki_odziez": 2,
   "paliki": 60
  },
- "trojkatow": 885966
+ "trojkatow": 886068
 }
