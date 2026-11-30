@@ -455,21 +455,9 @@ def okolice_32(S, d, G, ile):
     """25.11 (właściciel 16:57–16:59, Street View IMG_2118, IMG_2122, IMG_2123): przy bloku 32 zielony płot z prętów
     zamyka przejście między końcem rzędu garaży a narożnikiem bloku (tablica „teren prywatny”, przed płotem blokady
     parkingowe i brązowy kontener); między muralem (bar 34b) a wieżowcem wiata śmietnikowa przy drodze z szlabanem."""
-    gar = blok = None
-    for b in d["budynki"]:
-        c = b["poly"].centroid
-        if b.get("rodzaj") == "garages" and abs(c.x + 54.3) < 3 and abs(c.y - 17.8) < 3: gar = b["poly"]
-        if b.get("nr") == "32" and (b.get("ulica") or "").startswith("Marii") and b["pole_m2"] > 300: blok = b["poly"]
-    if gar is not None and blok is not None:
-        rg = list(gar.minimum_rotated_rectangle.exterior.coords)[:4]; rb = list(blok.minimum_rotated_rectangle.exterior.coords)[:4]
-        pa, pb = min(((a, b) for a in rg for b in rb), key=lambda q: np.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]))
-        plot_zielony(S, [pa, pb]); ile("plot_zielony_32")
-        a, b = X3(pa[0], .1, pa[1]), X3(pb[0], .1, pb[1]); L = float(np.linalg.norm(b - a)); t = (b - a) / L
-        n = np.array([-t[2], 0, t[0]]); n = n if n[2] < 0 else -n             # strona placu przed garażami (południe)
-        B(S, "wyposazenie", "tablica_biala", a + t * (L / 2 - .25) + UP * .95 + n * .05, t, n, .5, .35, .02)
-        for k in (1, 2, 3):
-            blokada(S, a + t * (L * k / 4) + n * 2.2, t); ile("blokady_parkingowe")
-        kontener_1100(S, b - t * 1.6 + n * .9, t); ile("kontener_braz")
+    # 30.11 (o140, właściciel 14:30): ten płot z bramą, tablicą i brązowym kontenerem stoi przy WSCHODNIM rzędzie garaży, od
+    # strony wejść bloku 32 — budowany w osiedle.przed_klatkami. Wersja przy zachodnich garażach (25.11, przypisana do złego
+    # rzędu) usunięta, żeby nie było dwóch takich samych płotów.
     # Między 32a a „Restauracją Osiedlową” (bar 34b z muralem) — właściciel 18:08–18:09, IMG_2118/2127/2128: po zachodniej
     # stronie drogi ze szlabanem (30,8; 20,2) → (41,1; −16,0), za chodnikiem, w rzędzie od północy: wiata śmietnikowa
     # naprzeciw muralu, latarnia, dwa pojemniki na odzież, paczkomat; za nimi (na płd.-zach.) wieżowiec 32a (IMG_2128).

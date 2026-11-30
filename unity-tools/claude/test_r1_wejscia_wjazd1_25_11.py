@@ -120,7 +120,9 @@ def test_okolice_32_i_parking_bez_paska():
     assert "KOS = unary_union(jezdnie_kostka).intersection(JEZ)" in t
     import json
     op = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json").read_text(encoding="utf-8"))["wyposazenie"]
-    assert op.get("plot_zielony_32") == 1 and op.get("wiaty_smietnikowe") == 1 and op.get("pojemniki_odziez") == 2
+    # 30.11 (o140): płot przy 32 jest jeden — przy wschodnich garażach (plot_zielony_32_wsch), nie przy zachodnich
+    assert not op.get("plot_zielony_32") and op.get("plot_zielony_32_wsch") == 1
+    assert op.get("wiaty_smietnikowe") == 1 and op.get("pojemniki_odziez") == 2
 
 
 def test_parkingi_przy_blokach_kostka_bez_linii():

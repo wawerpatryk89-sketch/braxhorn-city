@@ -554,9 +554,6 @@
   "zywoploty_na_plot": 20,
   "slupki": 3,
   "ploty_szpital": 13,
-  "plot_zielony_32": 1,
-  "blokady_parkingowe": 3,
-  "kontener_braz": 1,
   "wiaty_smietnikowe": 1,
   "latarnie": 263,
   "pojemniki_odziez": 2,
@@ -572,5 +569,5 @@
   "murek_barierka_34": 1,
   "paliki": 60
  },
- "trojkatow": 888871
+ "trojkatow": 888555
 }
