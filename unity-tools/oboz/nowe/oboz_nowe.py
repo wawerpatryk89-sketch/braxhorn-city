@@ -16,7 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import Siatka, UP, zapisz_bin, zapisz_glb, trojkaty, scal_wg_budynku  # noqa: E402
-from geo import bx, bx_dol, walec, stozek, wielokat, graniastoslup, poduszka, bal, obrot, osie  # noqa: E402
+from geo import bx, bx_dol, walec, stozek, wielokat, graniastoslup, poduszka, bal, obrot, osie, obrotowa, szwy, torus, linka  # noqa: E402
 import paleta  # noqa: E402
 
 PUNKTY = {"modele": [], "akcje": []}
@@ -371,7 +371,7 @@ def arena3(s):
     g = "arena3"; c = A3
     R = 5.2
     pts = lambda r, n=48: [(c[0] + r * math.cos(2 * math.pi * k / n), c[2] + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
-    graniastoslup(s, g + "/plac", "ziemia_ubita", pts(R + 9.5, 64), -.08, .02)
+    graniastoslup(s, g + "/plac", "bloto", pts(R + 9.5, 64), -.08, .02)            # leśne błoto wokół kręgu (właściciel 1.12)
     graniastoslup(s, g + "/plac", "piasek_areny", pts(R), -.05, .06)
     # obwód: dwa leżące bale na palikach, z przerwą wejścia od południa
     n = 16
@@ -459,6 +459,9 @@ def skrzynie_do_skokow(s, g, c):
             bx(s, g, "blat", p + np.array([e * .376, h * .7, 0]), (.012, .08, .3))
         bx_dol(s, g, "guma", p + UP * h, (.7, .012, .55))
     bx_dol(s, g, "belka", c + np.array([-2.5, .07, 0]), (.4, .4, 2.2))               # ławka startowa
+    for (dx, dz), r, m in (((-.8, 2.7), .17, "skora_brazowa"), ((-.3, 2.8), .15, "skora_czarna"), ((.2, 2.7), .13, "skora_czerwona")):
+        pilka_lekarska(s, g, c + np.array([dx, .07 + r * .97, dz]), r, m, "skora_czarna" if m != "skora_czarna" else "skora_czerwona")
+    rekwizyty(s, g, c)
 
 
 def drabinka_i_plotki(s, g, c):
@@ -472,6 +475,7 @@ def drabinka_i_plotki(s, g, c):
             bx_dol(s, g, "stal_czarna", c + np.array([x, .075, 2.4 + e]), (.25, .02, .05))
             walec(s, g, "stal_czarna", c + np.array([x, .095, 2.4 + e]), c + np.array([x, .075 + h, 2.4 + e]), .014, 6)
         walec(s, g, "skora_czerwona", c + np.array([x, .075 + h, 1.95]), c + np.array([x, .075 + h, 2.85]), .02, 8)
+    rekwizyty(s, g, c)
 
 
 def skakanki(s, g, c):
@@ -485,6 +489,144 @@ def skakanki(s, g, c):
         model("skakanka.glb", "braxhorn-sklep-sprzet-01", p + np.array([-.15, 1.0, e]), 90, 1, "skakanka na kołku")
     bx(s, g, "stal_czarna", p + UP * 2.05 + np.array([-.05, 0, 0]), (.06, .3, .7))
     bx_dol(s, g, "belka", c + np.array([-3.0, .07, 0]), (.4, .4, 2.6))
+    rekwizyty(s, g, c, "recznik_bordo")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Sprzęt premium (właściciel 1.12, 00:28: „są niby jak gruszki, ale nie wygląda jak gruszki, słabo wygląda … musi być
+# premium”): skórzane bryły obrotowe z panelami i szwami, metalowe ucha i obrotniki, gumy i liny jak w prawdziwej sali.
+# ---------------------------------------------------------------------------------------------------------------------
+def _elipsa(rx, ry, n=12):
+    return [(rx * math.cos(t), ry * math.sin(t)) for t in np.linspace(-math.pi / 2, math.pi / 2, n + 1)]
+
+
+KULA_PODWOJNA = _elipsa(.115, .13)                         # gruszka refleksowa (double-end): 23 × 26 cm
+KROPLA = [(0, -.30), (.045, -.296), (.078, -.282), (.097, -.258), (.106, -.226), (.104, -.19), (.094, -.15), (.078, -.11),
+          (.058, -.07), (.040, -.035), (.028, -.012), (.020, 0), (0, .004)]   # gruszka szybkościowa: 30 cm, szyjka u góry
+KROPLA_UNIK = [(r * .78, h * .82) for r, h in KROPLA]      # gruszka do uników (slip bag), mniejsza
+KOTWICA = [(0, 0), (.17, 0), (.176, .008), (.176, .036), (.165, .046), (0, .046)]    # żeliwny talerz pod gumą
+DESKA_ODBICIOWA = [(0, 0), (.40, 0), (.42, .012), (.42, .048), (.40, .06), (0, .06)]
+MANIERKA = [(0, 0), (.055, 0), (.066, .01), (.068, .05), (.068, .15), (.058, .18), (.03, .2), (.017, .205), (.017, .225), (0, .225)]
+KAPSEL = [(0, .222), (.021, .222), (.022, .246), (0, .246)]
+WIADRO = [(0, 0), (.13, 0), (.165, .30), (.158, .30), (.125, .014), (0, .014)]
+BECZKA = [(0, 0), (.282, 0), (.29, .012), (.29, .868), (.282, .88), (.06, .88), (.06, .875), (0, .875)]
+
+
+def _opona(a=.1, b=.15, n=12):
+    """Przekrój opony: zaokrąglony prostokąt (superelipsa), a = połowa wysokości boku, b = połowa szerokości bieżnika."""
+    out = []
+    for k in range(n):
+        t = 2 * math.pi * k / n; c, si = math.cos(t), math.sin(t)
+        out.append((math.copysign(abs(c) ** .5, c) * a, math.copysign(abs(si) ** .5, si) * b))
+    return out
+
+
+def skorzana(s, g, m, m_szew, c, profil, szwow=4, seg=20, os_=UP, faza=0.0):
+    obrotowa(s, g, m, c, profil, seg, os_)
+    szwy(s, g, m_szew, c, profil, szwow, .0035, os_, faza)
+
+
+def ucho(s, g, c, os_=np.array([1., 0, 0]), R=.016):
+    torus(s, g, "stal_ocynk", c, R, .0035, 10, 5, os_)
+
+
+def gruszka_podwojna(s, g, x, z, y_belki, y, m, m_szew, y_podlogi=.07):
+    c = np.array([x, y, z])
+    ucho(s, g, np.array([x, y_belki - .02, z]), R=.022)                            # śruba z uchem w belce
+    linka(s, g, "guma", [x, y_belki - .04, z], [x, y + .15, z], .006, 0, 1, 6)    # guma do sufitu
+    ucho(s, g, c + UP * .145, np.array([0, 0, 1.]))
+    skorzana(s, g, m, m_szew, c, KULA_PODWOJNA, 4)
+    bx(s, g, m_szew, c + UP * .128, (.03, .012, .03))                                # skórzane zakładki szwów na biegunach
+    bx(s, g, m_szew, c - UP * .128, (.03, .012, .03))
+    ucho(s, g, c - UP * .145, np.array([0, 0, 1.]))
+    obrotowa(s, g, "stal_zeliwo", [x, y_podlogi, z], KOTWICA, 18)                  # kotwica w podłodze
+    ucho(s, g, np.array([x, y_podlogi + .066, z]), R=.02)
+    linka(s, g, "guma", [x, y - .16, z], [x, y_podlogi + .085, z], .006, 0, 1, 6)  # guma do podłogi
+
+
+def gruszka_szybka(s, g, c_deski, m="skora_brazowa", m_szew="skora_czarna"):
+    """Deska odbiciowa (okrągła, drewno) na stalowych ramionach, obrotnik i gruszka szybkościowa ze skóry."""
+    c = np.asarray(c_deski, float)
+    obrotowa(s, g, "blat", c, DESKA_ODBICIOWA, 28)
+    walec(s, g, "stal_ocynk", c, c - UP * .045, .012, 10)                         # obrotnik
+    ucho(s, g, c - UP * .055, np.array([1., 0, 0]), R=.013)
+    skorzana(s, g, m, m_szew, c - UP * .065, KROPLA, 4)
+
+
+def gruszka_unikow(s, g, x, z, y_belki, y_gora, m, m_szew):
+    linka(s, g, "lina", [x, y_belki, z], [x, y_gora + .012, z], .007, 0, 1, 6)
+    walec(s, g, m_szew, [x, y_gora + .012, z], [x, y_gora - .004, z], .019, 10)   # skórzany kołnierz z węzłem
+    skorzana(s, g, m, m_szew, [x, y_gora, z], KROPLA_UNIK, 4)
+
+
+def pilka_lekarska(s, g, c, r, m, m_szew):
+    skorzana(s, g, m, m_szew, c, _elipsa(r, r * .97, 10), 6, 18)
+
+
+def stos_opon(s, g, c, ile=3, R=.42):
+    for k in range(ile):
+        torus(s, g, "opona", np.asarray(c, float) + UP * (.15 + .3 * k) + np.array([.03 * (k % 2), 0, -.02 * k]), R, .1, 16, 12,
+              UP, _opona(.1, .15))
+
+
+def opona_traktor(s, g, c):
+    torus(s, g, "opona", np.asarray(c, float) + UP * .22, .62, .14, 20, 12, UP, _opona(.14, .22))
+
+
+def beczka(s, g, c, m="stal_oliwka", lezy=False):
+    c = np.asarray(c, float)
+    if lezy:
+        os_ = np.array([1., 0, 0]); c0 = c + UP * .29 - os_ * .44
+        obrotowa(s, g, m, c0, BECZKA, 18, os_)
+        for h in (.29, .59):
+            torus(s, g, m, c0 + os_ * h, .292, .009, 18, 4, os_)
+    else:
+        obrotowa(s, g, m, c, BECZKA, 18)
+        for h in (.29, .59):
+            torus(s, g, m, c + UP * h, .292, .009, 18, 4)
+
+
+def skrzynia(s, g, c, size=(1.0, .55, .6), yaw=0.0):
+    """Skrzynia wojskowa z desek: korpus, listwy na krawędziach, linowe uchwyty po bokach."""
+    c = np.asarray(c, float); sx, sy, sz = size; ex, ez = osie(yaw)
+    bx_dol(s, g, "deski_skrzynia", c, size, yaw)
+    for e in (-1, 1):
+        bx(s, g, "belka", c + ex * e * (sx / 2 + .006) + UP * sy / 2, (.03, sy - .02, sz - .02), yaw)
+        bx(s, g, "belka", c + ez * e * (sz / 2 + .006) + UP * (sy - .05), (sx - .02, .05, .03), yaw)
+        bx(s, g, "belka", c + ez * e * (sz / 2 + .006) + UP * .05, (sx - .02, .05, .03), yaw)
+        torus(s, g, "lina", c + ex * e * (sx / 2 + .03) + UP * sy * .62, .06, .008, 10, 4, ez)
+
+
+def mur_workow(s, g, c, dl=4, yaw=0.0, rzedy=2):
+    ex, ez = osie(yaw); c = np.asarray(c, float)
+    for r in range(rzedy):
+        for k in range(dl - (r % 2)):
+            p = c + ex * ((k - (dl - 1) / 2 + .5 * (r % 2)) * .56) + UP * (.155 * r)
+            poduszka(s, g, "brezent", p, (.54, .16, .32), yaw, .05)
+
+
+def lawka_skorzana(s, g, c, yaw=0.0, dl=1.4):
+    """Ławka: stalowe nogi, deska, poduszka obita skórą (właściciel: „ławki obijamy skórą”)."""
+    ex, ez = osie(yaw); c = np.asarray(c, float)
+    for e in (-1, 1):
+        for f in (-1, 1):
+            walec(s, g, "stal_czarna", c + ex * e * (dl / 2 - .1) + ez * f * .13, c + ex * e * (dl / 2 - .1) + ez * f * .13 + UP * .4, .016, 8)
+        walec(s, g, "stal_czarna", c + ex * e * (dl / 2 - .1) + ez * -.13 + UP * .12, c + ex * e * (dl / 2 - .1) + ez * .13 + UP * .12, .012, 6)
+    bx(s, g, "deski_podest", c + UP * .42, (dl, .04, .36), yaw)
+    poduszka(s, g, "skora_czarna", c + UP * .44, (dl - .02, .07, .34), yaw, .025)
+
+
+def rekwizyty(s, g, c, recznik="recznik"):
+    """Przy każdym stanowisku: ławka w skórze, manierka, ręcznik przewieszony przez ławkę, wiadro z wodą."""
+    b = np.asarray(c, float) + np.array([3.55, .07, -3.05])
+    lawka_skorzana(s, g + "/rekwizyty", b)
+    for dx, dz in ((-.38, .06), (-.18, -.05)):
+        obrotowa(s, g + "/rekwizyty", "stal_oliwka", b + np.array([dx, .51, dz]), MANIERKA, 12)
+        obrotowa(s, g + "/rekwizyty", "stal_czarna", b + np.array([dx, .51, dz]), KAPSEL, 10)
+    poduszka(s, g + "/rekwizyty", recznik, b + np.array([.5, .51, 0]), (.34, .012, .4), 0, .004)
+    bx(s, g + "/rekwizyty", recznik, b + np.array([.672, .39, 0]), (.012, .24, .4))
+    obrotowa(s, g + "/rekwizyty", "stal_ocynk", b + np.array([1.0, 0, 0]), WIADRO, 16)
+    linka(s, g + "/rekwizyty", "stal_ocynk", b + np.array([.84, .3, 0]), b + np.array([1.16, .3, 0]), .004, -.12, 6, 4)
 
 
 def wahadlo_unikow(s, g, c):
@@ -492,31 +634,35 @@ def wahadlo_unikow(s, g, c):
         bx_dol(s, g, "kamien", c + np.array([0, .07, e]), (.5, .25, .5))
         bal(s, g, c + np.array([0, .3, e]), c + np.array([0, 3.1, e]), .14, 12)
     bal(s, g, c + np.array([0, 3.0, -3.3]), c + np.array([0, 3.0, 3.3]), .13, 12)
-    for e in (-1.6, 0, 1.6):
-        walec(s, g, "materac", c + np.array([0, 2.9, e]), c + np.array([0, 1.85, e]), .012, 6, kapsle=False)
-        walec(s, g, "skora_czarna", c + np.array([0, 1.55, e]), c + np.array([0, 1.85, e]), .11, 14)
-        stozek(s, g, "skora_czarna", c + np.array([0, 1.55, e]), c + np.array([0, 1.45, e]), .11, 14)
+    # trzy skórzane gruszki do uników na linach, każda na innej wysokości (głowa niżej / wyżej)
+    for z, y, m, ms in ((-1.6, 1.78, "skora_czerwona", "skora_biala"), (0, 1.66, "skora_czarna", "skora_czerwona"),
+                        (1.6, 1.72, "skora_biala", "skora_czarna")):
+        gruszka_unikow(s, g, c[0], c[2] + z, 2.87, y, m, ms)
+    # lina do uników pod ciosem: przeciągnięta między słupami na wysokości barków, z taśmami co 60 cm
+    linka(s, g, "lina", c + np.array([0, 1.45, -2.86]), c + np.array([0, 1.45, 2.86]), .011, .06, 10, 6)
+    for z in np.arange(-2.4, 2.41, .6):
+        u = 1 - (z / 2.86) ** 2
+        walec(s, g, "skora_czerwona", c + np.array([0, 1.45 - .06 * u, z - .03]), c + np.array([0, 1.45 - .06 * u, z + .03]), .015, 8)
+    rekwizyty(s, g, c)
 
 
 def gruszki(s, g, c):
-    # rama z bali z gruszkami podwójnie zaczepionymi i platforma gruszki szybkościowej
+    # rama z bali: dwie gruszki refleksowe na gumach (sufit–podłoga) i deska z gruszką szybkościową
     for x in (-2.0, 2.0):
         bal(s, g, c + np.array([x, .07, -2.6]), c + np.array([x, 2.8, -2.6]), .1, 10)
     bal(s, g, c + np.array([-2.2, 2.7, -2.6]), c + np.array([2.2, 2.7, -2.6]), .09, 10)
-    for x in (-1.0, 1.0):
-        walec(s, g, "materac", c + np.array([x, 2.65, -2.6]), c + np.array([x, 1.62, -2.6]), .006, 5, kapsle=False)
-        walec(s, g, "skora_czerwona", c + np.array([x, 1.38, -2.6]), c + np.array([x, 1.62, -2.6]), .1, 14)
-        stozek(s, g, "skora_czerwona", c + np.array([x, 1.38, -2.6]), c + np.array([x, 1.30, -2.6]), .1, 14)
-        walec(s, g, "materac", c + np.array([x, 1.30, -2.6]), c + np.array([x, .1, -2.6]), .006, 5, kapsle=False)
+    for x, m, ms in ((-1.0, "skora_czerwona", "skora_biala"), (1.0, "skora_czarna", "skora_czerwona")):
+        gruszka_podwojna(s, g, c[0] + x, c[2] - 2.6, 2.61, 1.55, m, ms)
     p = c + np.array([0, 0, 2.3])
     for x in (-.9, .9):
-        bal(s, g, p + np.array([x, .07, 0]), p + np.array([x, 2.5, 0]), .09, 10)
-    bx(s, g, "deski_podest", p + UP * 2.35, (2.0, .1, .9))
-    bx(s, g, "stal_czarna", p + UP * 2.27 + np.array([0, 0, -.2]), (.06, .06, .5))
-    stozek(s, g, "skora_brazowa", p + np.array([0, 2.27, -.42]), p + np.array([0, 2.12, -.42]), .025, 8)
-    walec(s, g, "skora_brazowa", p + np.array([0, 1.98, -.42]), p + np.array([0, 2.12, -.42]), .1, 14)
-    stozek(s, g, "skora_brazowa", p + np.array([0, 1.98, -.42]), p + np.array([0, 1.9, -.42]), .1, 14)
+        bal(s, g, p + np.array([x, .07, 0]), p + np.array([x, 2.55, 0]), .09, 10)
+    bal(s, g, p + np.array([-1.05, 2.47, 0]), p + np.array([1.05, 2.47, 0]), .085, 10)
+    for x in (-.22, .22):                                                     # stalowe ramiona deski
+        walec(s, g, "stal_czarna", p + np.array([x, 2.47, 0]), p + np.array([x, 2.47, -.62]), .02, 8)
+        walec(s, g, "stal_czarna", p + np.array([x, 2.47, -.55]), p + np.array([x, 2.44, -.55]), .02, 8)
+    gruszka_szybka(s, g, p + np.array([0, 2.38, -.55]))
     model("gruszka_refleks_na_stojaku.glb", "braxhorn-sklep-boks-02", c + np.array([2.8, .07, 0]), 0, 1, "gruszka refleksowa")
+    rekwizyty(s, g, c, "recznik_bordo")
 
 
 def tarcze(s, g, c):
@@ -531,6 +677,7 @@ def tarcze(s, g, c):
     for i, (pl, pk) in enumerate((("lapa_bokserska_czarno_zlota_1.glb", "braxhorn-sklep-boks-01"), ("lapa_bokserska_czarno_zlota_2.glb", "braxhorn-sklep-boks-01"),
                                   ("tarcza_thai_czarno_zlota_1.glb", "braxhorn-sklep-boks-01"), ("tarcza_thai_czerwona_1.glb", "braxhorn-sklep-boks-02"))):
         model(pl, pk, p + np.array([0, .64 if i < 2 else 1.24, -.6 + 1.2 * (i % 2)]), 90, 1, "tarcze i łapy na stojaku")
+    rekwizyty(s, g, c, "recznik_bordo")
 
 
 def wspinaczka(s, g, c):
@@ -543,6 +690,7 @@ def wspinaczka(s, g, c):
     for x in (-.8, .8):
         walec(s, g, "materac", c + np.array([x, 5.4, 0]), c + np.array([x, .1, 0]), .025, 8)
         bx(s, g, "skora_czerwona", c + np.array([x, 5.25, 0]), (.08, .05, .08))
+    rekwizyty(s, g, c)
 
 
 def noszenie_bali(s, g, c):
@@ -556,6 +704,9 @@ def noszenie_bali(s, g, c):
         bx(s, g, "flaga_bordo", c + np.array([x, 1.2, 1.5]), (.02, .2, .35))
     for k in range(3):                                                          # worki z piaskiem
         walec(s, g, "brezent", c + np.array([-1.5 + 1.5 * k, .26, 2.6]), c + np.array([-.9 + 1.5 * k, .26, 2.6]), .19, 12)
+    stos_opon(s, g, c + np.array([-3.0, .07, -.8]))
+    opona_traktor(s, g, c + np.array([2.9, .07, -.6]))
+    rekwizyty(s, g, c, "recznik_bordo")
 
 
 def przeciaganie_liny(s, g, c):
@@ -563,6 +714,8 @@ def przeciaganie_liny(s, g, c):
     bx(s, g, "skora_czerwona", c + np.array([0, .12, 0]), (.12, .08, .08))
     for x in (-1.5, 1.5):
         bx_dol(s, g, "skora_biala", c + np.array([x, .075, 0]), (.06, .01, 3.0))
+    stos_opon(s, g, c + np.array([3.2, .07, 2.6]), 2)
+    rekwizyty(s, g, c)
 
 
 ZADANIA = [
@@ -578,10 +731,34 @@ ZADANIA = [
 ]
 
 
+# Za placem od wschodu, poza matami (x = 59,6): opony, skrzynie, beczki, worki z piaskiem — „dużo rzeczy musi być”.
+# Trawa rośnie między nimi (CampusLayout: lawnClearances tylko pod rzeczami, nie pas 12 m).
+REKWIZYTY_PLAC = [(24, "opony"), (15, "skrzynie"), (6, "beczki"), (-3, "worki"), (-12, "traktor"), (-21, "skrzynie"),
+                  (-30, "beczki"), (-39, "worki"), (-48, "opony")]
+REKWIZYTY_X = PLAC_X + 7.6
+
+
+def rekwizyty_placu(s):
+    for i, (z, co) in enumerate(REKWIZYTY_PLAC):
+        c = np.array([REKWIZYTY_X, 0, z]); g = "zadania/rekwizyty/%02d_%s" % (i, co)
+        if co == "opony":
+            stos_opon(s, g, c + np.array([-.3, 0, -.4]), 3); stos_opon(s, g, c + np.array([.55, 0, .55]), 2)
+        elif co == "traktor":
+            opona_traktor(s, g, c); stos_opon(s, g, c + np.array([.2, 0, 1.25]), 2, .38)
+        elif co == "skrzynie":
+            skrzynia(s, g, c + np.array([0, 0, -.35]), (1.0, .55, .6), 90); skrzynia(s, g, c + np.array([0, .55, -.3]), (.8, .45, .5), 84)
+            skrzynia(s, g, c + np.array([.1, 0, .55]), (.8, .45, .5), 95)
+        elif co == "beczki":
+            beczka(s, g, c + np.array([-.2, 0, -.35])); beczka(s, g, c + np.array([.25, 0, .3]), "stal_rdza"); beczka(s, g, c + np.array([.15, 0, 1.05]), lezy=True)
+        elif co == "worki":
+            mur_workow(s, g, c, 4, 90, 3)
+
+
 def plac_zadan(s):
     for kid, z, nazwa, opis, fn in ZADANIA:
         c = stanowisko(s, "zadania/" + kid, z, nazwa, opis)
         fn(s, "zadania/" + kid + "/sprzet", c)
+    rekwizyty_placu(s)
 
 
 # =====================================================================================================================

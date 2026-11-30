@@ -23,6 +23,9 @@ python3 oboz_nowe.py gen gra gen/srednie.json      # pliki dla Unity: gen/czesci
 python3 pobierz_do_unity.py --tylko-meta           # .meta tekstur (stałe GUID) — w CI bez flagi pobiera mapy 2K
 python3 oboz_nowe.py <katalog> arena1,kontekst     # GLB do podglądu
 python3 pobierz_tekstury.py <katalog>/tex 2k       # tekstury podglądu + srednie.json
+python3 podglad_teren.py <katalog>/out             # teren jak w grze (ściółka, żwir, trawnik, błoto) + kępy trawy
+# zdjęcia: podglad.html?...&punkty=punkty_plan.json&teren=1&trawa=<promień m>; kępy Grass Medium (Poly Haven, jak
+# OwnerAssets) w lib/trawa/grass_medium_0{1,2}/; byk w lib/; PW_CHROMIUM=<ścieżka> gdy Playwright nie ma przeglądarki
 node zdjecia.js "podglad.html?plik=...&oko=x,y,z&cel=x,y,z" ujecia.json 1400 900   # zdjęcia (bez serwera HTTP)
 python3 plan_napisy.py render.jpg ../../../unity-city/Assets/Editor/Oboz/CampusLayout.json plan.jpg
 ```
@@ -39,6 +42,20 @@ Format BYD2 i `kit.py` — te same co w MIEŚCIE R1 (`unity-tools/claude/osiedle
 - Modele z biblioteki (`braxhorn-sklep-boks-01/02`, `-sprzet-01`, `-walka-01`: łapy, tarcze thai, gruszka refleksowa,
   skakanki, kettlebell, rękawice, buty) leżą zaszyfrowane na gałęzi MIASTA R1; w buildzie obozu ich dziś nie ma —
   gra zapisze ostrzeżenie i postawi resztę.
+
+## Sprzęt premium, trawa i błoto (1.12, właściciel 00:28)
+
+- Gruszki: dwie refleksowe (skóra czerwona i czarna, szwy, guma do belki i do żeliwnej kotwicy w podłodze), gruszka
+  szybkościowa pod okrągłą deską odbiciową na stalowych ramionach, trzy gruszki do uników na linach + lina do uników
+  z taśmami. Bryły obrotowe ze szwami: `geo.obrotowa`, `geo.szwy`; opony `geo.torus`; liny `geo.linka`.
+- Rekwizyty przy każdym z 9 stanowisk (ławka obita skórą, manierki, ręcznik, wiadro), piłki lekarskie, opony,
+  opona traktorowa; za placem od wschodu 9 grup: opony, skrzynie wojskowe, beczki, mur z worków.
+- Arena leśna stoi na błocie (Poly Haven `mud_forest`). Teren gry (`BraxObozEnvironment.Terrain`): błoto wokół płyt
+  placu, wokół areny leśnej i przed wrotami hali ringu.
+- Trawa: obóz ma murawę Grass Medium właściciela (OwnerAssets, kępy do 33 cm) w pasie przy płocie; środek obozu jest
+  ubitą ziemią i błotem (6.11). Nowe strefy `wildGrass` (CampusLayout.json): za rekwizytami placu, wokół areny leśnej,
+  pod ścianami hali — dzika trawa ×1,55 dłuższa i dwa razy gęstsza (`DzikaSkala`).
+- Podgląd: `podglad_teren.py` liczy maskę terenu i kępy tymi samymi liczbami co gra (szum Perlina przybliżony).
 
 ## Co obóz daje (1.12)
 

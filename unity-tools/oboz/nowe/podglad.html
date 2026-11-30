@@ -43,6 +43,45 @@ const g=await new GLTFLoader().loadAsync('out/'+Q.get('plik'))
 g.scene.traverse(o=>{ if(!o.isMesh) return; const mat=(o.name.split('|')[1])||(o.parent&&o.parent.name.split('|')[1]); const m=M[mat]
   if(!m) console.log('BRAK',o.name); o.material=m||new THREE.MeshStandardMaterial({color:0xff00ff}); o.castShadow=!/teren|szyba|siatka/.test(mat||''); o.receiveShadow=true })
 sc.add(g.scene)
+// 1.12: teren jak w grze — ściółka, żwir przy ścieżkach, trawnik przy płocie, błoto przy stanowiskach (podglad_teren.py)
+if(Q.get('teren')){
+  g.scene.traverse(o=>{ if(o.isMesh&&o.material===M.teren) o.visible=false })
+  const t=(await new GLTFLoader().loadAsync('out/teren_mieszany.glb')).scene
+  const T=(slug,m)=>{const x=tex(slug,1,'diff'); x.repeat.set(1,1); return [x,m]}
+  const [base,bm]=T('forest_ground_04',3.5), [zw,zm]=T('gravel_floor_02',2), [tr,tm]=T('grass_ground',2), [bl,blm]=T('mud_forest',2.2)
+  const mat=new THREE.MeshStandardMaterial({map:base,vertexColors:true,roughness:1})
+  mat.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,{tZw:{value:zw},tTr:{value:tr},tBl:{value:bl},sk:{value:new THREE.Vector4(bm,zm,tm,blm)}})
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vW;').replace('#include <uv_vertex>','#include <uv_vertex>\nvW=uv;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vW; uniform sampler2D tZw,tTr,tBl; uniform vec4 sk;')
+      .replace('#include <color_fragment>','')
+      .replace('#include <map_fragment>',`vec3 cb=texture2D(map,vW/sk.x).rgb*vec3(.72,.64,.52); cb=mix(cb,texture2D(tZw,vW/sk.y).rgb,vColor.r);
+        cb=mix(cb,texture2D(tTr,vW/sk.z).rgb*vec3(.9,1.,.75),vColor.g); cb=mix(cb,texture2D(tBl,vW/sk.w).rgb*1.15,smoothstep(.15,.75,vColor.b)); diffuseColor.rgb*=cb;`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.42,smoothstep(.3,.85,vColor.b));')
+  }
+  t.traverse(o=>{if(o.isMesh){o.material=mat;o.receiveShadow=true}}); t.position.y=.001; sc.add(t)
+}
+// kępy Grass Medium (oryginał Poly Haven, wysokość jak w grze: najwyższa kępa 33 cm × skala punktu); w podglądzie
+// kępy GLB rozsiane wokół punktu (±45 cm), wysokość gruntu: wyspa ronda 0,16 m
+if(Q.get('trawa')){
+  const R=+Q.get('trawa'), cel0=num('cel'), P=(await (await fetch('out/trawa_punkty.json')).json()).kepy
+  const hs=(a,b)=>{let h=(Math.imul(a|0,73856093)^Math.imul(b|0,19349663))>>>0; h^=h>>>13; h=Math.imul(h,1274126177)>>>0; h^=h>>>16; return h>>>0}
+  for(const v of [1,2]){
+    const gg=await new GLTFLoader().loadAsync(`lib/trawa/grass_medium_0${v}/grass_medium_0${v}.gltf`); gg.scene.updateMatrixWorld(true)
+    let ymax=0; const kepy=[]
+    gg.scene.traverse(o=>{ if(o.isMesh&&/LOD0|_[a-e]$/.test(o.name+'')){ const q=o.geometry.clone(); q.computeBoundingBox(); const bb=q.boundingBox
+      q.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2); ymax=Math.max(ymax,bb.max.y-bb.min.y)
+      const m=o.material; m.transparent=false; m.depthWrite=true; m.side=THREE.DoubleSide; kepy.push([q,m]) } })
+    const k=.33/ymax, pts=P.filter(p=>p[4]===v&&Math.hypot(p[0]-cel0[0],p[1]-cel0[2])<R)
+    kepy.forEach(([q,m],ki)=>{
+      const im=new THREE.InstancedMesh(q,m,pts.length), m4=new THREE.Matrix4(), qq=new THREE.Quaternion(), e=new THREE.Euler()
+      pts.forEach((p,i)=>{ const h=hs(Math.round(p[0]*100)+ki*7919,Math.round(p[1]*100)+v*104729), dx=((h&1023)/1023-.5)*.9, dz=(((h>>>10)&1023)/1023-.5)*.9
+        const x=p[0]+dx, z=p[1]+dz, y=Math.hypot(x,z+94)<5.9?.16:0
+        e.set(0,((h>>>20)&1023)/1023*Math.PI*2,0); qq.setFromEuler(e); const s=k*p[3]; m4.compose(new THREE.Vector3(x,y,-z),qq,new THREE.Vector3(s,s,s)); im.setMatrixAt(i,m4) })
+      im.castShadow=false; im.receiveShadow=true; sc.add(im) })
+    console.log('TRAWA wariant',v,'punkty',pts.length,'kępy na punkt',kepy.length)
+  }
+}
 // modele właściciela: pos w układzie gry (z północ) → podgląd (−z); yaw w stopniach od osi x w stronę z gry
 const PT=Q.get('punkty')?await (await fetch('out/'+Q.get('punkty'))).json():{modele:[]}
 for(const p of PT.modele){ try{ const m=(await new GLTFLoader().loadAsync('lib/'+p.plik)).scene; m.scale.setScalar(p.skala||1)

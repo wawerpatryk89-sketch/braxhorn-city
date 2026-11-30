@@ -53,6 +53,13 @@ P = {
     "brezent": pt("rough_linen", 1.0, [92, 96, 64], 1.0),
     "flaga_bordo": pt("rough_linen", 1.0, [122, 30, 30], 1.0),
     "guma": pt("rubber_tiles", 1.0, [36, 36, 38], .9),
+    # 1.12 sprzęt premium i rekwizyty (te same tekstury Poly Haven, inne barwy)
+    "opona": pt("rubber_tiles", .35, [28, 28, 30], .85),
+    "lina": pt("rough_linen", .3, [170, 148, 108], 1.0),
+    "recznik": pt("rough_linen", .4, [212, 208, 198], 1.0),
+    "recznik_bordo": pt("rough_linen", .4, [118, 30, 34], 1.0),
+    "stal_zeliwo": pt("metal_plate", 1.0, [50, 50, 52], .6, .7),
+    "bloto": pt("mud_forest", 2.0, [66, 46, 26], .5),
     # grunt i kamień
     "piasek_areny": pt("forrest_sand_01", 2.0, [168, 146, 112]),
     "ziemia_ubita": pt("raked_dirt", 3.0, [110, 90, 68]),

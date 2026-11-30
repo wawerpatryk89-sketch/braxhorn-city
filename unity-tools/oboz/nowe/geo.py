@@ -119,3 +119,93 @@ def bal(s, g, a, b, r, seg=14, m="bal_kora", m_czolo="bal_ciety"):
 def obrot(p, yaw, c=(0, 0, 0)):
     ex, ez = osie(yaw); p = np.asarray(p, float)
     return np.asarray(c, float) + ex * p[0] + UP * p[1] + ez * p[2]
+
+
+# =====================================================================================================================
+# 1.12 (właściciel: „są niby jak gruszki, ale nie wygląda jak gruszki … musi być premium”): bryły obrotowe ze skóry ze
+# szwami, torusy (opony, kółka, obręcze), linki z ugięciem.
+# =====================================================================================================================
+def _baza(os_):
+    ax = nrm(np.asarray(os_, float)); p = nrm(np.cross(ax, UP if abs(ax[1]) < .9 else X)); q = np.cross(ax, p)
+    return ax, p, q
+
+
+def obrotowa(s, g, m, c, profil, seg=20, os_=UP):
+    """Bryła obrotowa: profil = [(r, h), ...] od dołu do góry wzdłuż osi os_ przez punkt c; r = 0 zamyka biegun.
+    Normalne gładkie z pochylenia profilu, UV w metrach (u po obwodzie największego promienia, v po łuku profilu)."""
+    c = np.asarray(c, float); ax, p, q = _baza(os_)
+    pr = [(float(r), float(h)) for r, h in profil]; n = len(pr)
+    rmax = max(r for r, _ in pr) or 1e-3
+    luk = [0.0]
+    for k in range(1, n):
+        luk.append(luk[-1] + math.hypot(pr[k][0] - pr[k - 1][0], pr[k][1] - pr[k - 1][1]))
+    nrm2 = []
+    for k in range(n):
+        a, b = pr[max(0, k - 1)], pr[min(n - 1, k + 1)]
+        dr, dh = b[0] - a[0], b[1] - a[1]; L = math.hypot(dr, dh) or 1.0
+        nrm2.append((dh / L, -dr / L))
+    for k in range(n - 1):
+        (r0, h0), (r1, h1) = pr[k], pr[k + 1]
+        if r0 < 1e-6 and r1 < 1e-6:
+            continue
+        for j in range(seg):
+            f0, f1 = 2 * math.pi * j / seg, 2 * math.pi * (j + 1) / seg
+            d0 = p * math.cos(f0) + q * math.sin(f0); d1 = p * math.cos(f1) + q * math.sin(f1)
+            pts = [c + d0 * r0 + ax * h0, c + d1 * r0 + ax * h0, c + d1 * r1 + ax * h1, c + d0 * r1 + ax * h1]
+            ns = [nrm(d0 * nrm2[k][0] + ax * nrm2[k][1]), nrm(d1 * nrm2[k][0] + ax * nrm2[k][1]),
+                  nrm(d1 * nrm2[k + 1][0] + ax * nrm2[k + 1][1]), nrm(d0 * nrm2[k + 1][0] + ax * nrm2[k + 1][1])]
+            t0 = -p * math.sin(f0) + q * math.cos(f0); t1 = -p * math.sin(f1) + q * math.cos(f1)
+            u0, u1 = j / seg * 2 * math.pi * rmax, (j + 1) / seg * 2 * math.pi * rmax
+            uv = [(u0, luk[k]), (u1, luk[k]), (u1, luk[k + 1]), (u0, luk[k + 1])]
+            sr = (d0 + d1) * .5
+            if r0 < 1e-6:
+                idx, uz = [0, 2, 3], None
+            elif r1 < 1e-6:
+                idx = [0, 1, 2]
+            else:
+                idx = [0, 1, 2, 0, 2, 3]
+            # zewnętrzna strona: normalna trójkąta zgodna z normalną gładką
+            a_, b_, c_ = pts[idx[0]], pts[idx[1]], pts[idx[2]]
+            if np.dot(np.cross(b_ - a_, c_ - a_), ns[idx[0]] + ns[idx[1]] + ns[idx[2]]) < 0:
+                idx = [idx[i] for i in (0, 2, 1)] + ([idx[i] for i in (3, 5, 4)] if len(idx) == 6 else [])
+            s.tri_list(g, m, pts, ns, [t0, t1, t1, t0], uv, None, idx)
+
+
+def szwy(s, g, m, c, profil, ile=6, r_szwu=.004, os_=UP, faza=0.0, odstep=.002):
+    """Szwy panelu wzdłuż południków bryły obrotowej (lamówka ze skóry): ile pasków co 360/ile stopni."""
+    c = np.asarray(c, float); ax, p, q = _baza(os_)
+    for i in range(ile):
+        f = 2 * math.pi * i / ile + faza; d = p * math.cos(f) + q * math.sin(f)
+        pts = [c + d * (r + odstep) + ax * h for r, h in profil if r > .01]
+        for a, b in zip(pts, pts[1:]):
+            s.rura(g, m, a, b, r_szwu, 4)
+
+
+def torus(s, g, m, c, R, r, seg=20, seg2=8, os_=UP, profil=None):
+    """Torus wokół osi os_ (opona, obręcz, kółko). profil: opcjonalny przekrój [(dr, dh)] zamiast okręgu (bieżnik)."""
+    c = np.asarray(c, float); ax, p, q = _baza(os_)
+    prz = profil or [(r * math.cos(2 * math.pi * k / seg2), r * math.sin(2 * math.pi * k / seg2)) for k in range(seg2)]
+    nk = len(prz); obw = 2 * math.pi * R
+    for j in range(seg):
+        f0, f1 = 2 * math.pi * j / seg, 2 * math.pi * (j + 1) / seg
+        d0 = p * math.cos(f0) + q * math.sin(f0); d1 = p * math.cos(f1) + q * math.sin(f1)
+        for k in range(nk):
+            (a0, b0), (a1, b1) = prz[k], prz[(k + 1) % nk]
+            pts = [c + d0 * (R + a0) + ax * b0, c + d1 * (R + a0) + ax * b0, c + d1 * (R + a1) + ax * b1, c + d0 * (R + a1) + ax * b1]
+            mid = (pts[0] + pts[1] + pts[2] + pts[3]) / 4
+            sr = c + (d0 + d1) * .5 * R * math.cos(math.pi / seg) + ax * (b0 + b1) * .5
+            n = nrm(mid - (c + nrm((d0 + d1) * .5) * R))
+            idx = [0, 1, 2, 0, 2, 3]
+            if np.dot(np.cross(pts[1] - pts[0], pts[2] - pts[0]), n) < 0:
+                idx = [0, 2, 1, 0, 3, 2]
+            ns = [nrm(pp - (c + nrm(dd) * R)) for pp, dd in zip(pts, (d0, d1, d1, d0))]
+            u0, u1 = j / seg * obw, (j + 1) / seg * obw
+            s.tri_list(g, m, pts, ns, [nrm(d1 - d0)] * 4, [(u0, 0), (u1, 0), (u1, r), (u0, r)], None, idx)
+
+
+def linka(s, g, m, a, b, r, ugiecie=0.0, n=6, seg=5):
+    """Linka / lina z a do b, z ugięciem w dół w środku (m), z n odcinków."""
+    a = np.asarray(a, float); b = np.asarray(b, float)
+    pts = [a + (b - a) * (k / n) - UP * ugiecie * 4 * (k / n) * (1 - k / n) for k in range(n + 1)]
+    for p0, p1 in zip(pts, pts[1:]):
+        s.rura(g, m, p0, p1, r, seg)

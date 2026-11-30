@@ -427,6 +427,16 @@ public static partial class BraxObozEnvironment
                 work=Mathf.Max(work,1f-Mathf.SmoothStep(0f,1f,
                     Mathf.InverseLerp(7f,19f,d)));
             }
+            // 1.12 (właściciel: „błoto musi być”): wydeptane błoto przy nowych częściach — wokół płyt placu zadań
+            // (od strony obozu mocniej, od wschodu krótko, bo tam rośnie trawa za rekwizytami), wokół areny leśnej
+            // i przed wrotami hali ringu.
+            float pdx=Mathf.Max(46.2f-px,0f,px-56.8f),pdz=Mathf.Max(-52.5f-pz,0f,pz-28.5f);
+            float dPlac=Mathf.Sqrt(pdx*pdx+pdz*pdz);
+            work=Mathf.Max(work,1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.4f,(px<52f?4.5f:2.2f)+noise*1.6f,dPlac)));
+            float dLesna=Vector2.Distance(new Vector2(px,pz),new Vector2(-54f,5f));
+            work=Mathf.Max(work,1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(14.5f,17.5f+noise*2f,dLesna)));
+            float dWrota=Vector2.Distance(new Vector2(px,pz),new Vector2(44f,-57.5f));
+            work=Mathf.Max(work,1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(2f,6.5f+noise*1.5f,dWrota)));
             float streamMud=(1f-Mathf.SmoothStep(0f,1f,
                 Mathf.InverseLerp(5.5f,11f,channel)))*(.28f+.18f*(1-noise));
             float mud=Mathf.Clamp01(Mathf.Max(work*(.68f+.20f*noise),

@@ -84,7 +84,8 @@ public static class BraxObozVegetation
             var grass=layout.grass.Where(p=>Mathf.Abs(p.x)<=138f&&Mathf.Abs(p.z)<=138f&&
                 BraxObozCampusLayout.InsidePlot(p.x,p.z,11f)&&
                 !BraxObozCampusLayout.ReservedLawn(p.x,p.z,.8f)&&
-                !FightCampBareGround(p.x,p.z)&&!OnWalkway(p)).ToList();
+                (!FightCampBareGround(p.x,p.z)||BraxObozCampusLayout.WildGrass(p.x,p.z))&&!OnWalkway(p)).ToList();
+            foreach(var p in grass)if(FightCampBareGround(p.x,p.z))p.scale*=DzikaSkala;   // dzika trawa: dłuższa
             int originalGrass=grass.Count;
             AddLawnGrass(grass);
             AddRondoGrass(grass);
@@ -270,6 +271,8 @@ public static class BraxObozVegetation
             if(Vector2.Distance(new Vector2(x,z),center)<17f)return true;
         return BraxObozCampusLayout.FenceDistance(x,z)>22f;
     }
+    // 1.12 (właściciel: „trawa musi być długa, rosnąć trawa”): trawa w strefach WildGrass rośnie dłuższa niż murawa obozu.
+    public const float DzikaSkala=1.55f;
     static void AddLawnGrass(List<Item> points)
     {
         // Reuse the original blade model and Claude's local instancing on lawns
@@ -298,7 +301,7 @@ public static class BraxObozVegetation
             float z=(iz+.15f+((h>>16)&255u)/255f*.7f)*spacing;
             if(!BraxObozCampusLayout.InsidePlot(x,z,11f) ||
                 BraxObozCampusLayout.ReservedLawn(x,z,.8f) ||
-                FightCampBareGround(x,z))continue;
+                (FightCampBareGround(x,z)&&!BraxObozCampusLayout.WildGrass(x,z)))continue;
             bool pathShoulder=false;
             foreach(var path in paths)
             {
@@ -306,7 +309,17 @@ public static class BraxObozVegetation
                 if(dx*dx+dz*dz<4){pathShoulder=true;break;}
             }
             if(pathShoulder)continue;
-            points.Add(new Item{x=x,z=z,yaw=(h&65535u)*360f/65535f,scale=.72f+((h>>24)&255u)/255f*.34f});
+            // dzika trawa przy nowych częściach (WildGrass): nieskoszona, dłuższa (×1,55 → do ok. 50 cm)
+            bool dzikaTrawa=FightCampBareGround(x,z);
+            float dzika=dzikaTrawa?DzikaSkala:1f;
+            points.Add(new Item{x=x,z=z,yaw=(h&65535u)*360f/65535f,scale=(.72f+((h>>24)&255u)/255f*.34f)*dzika});
+            if(dzikaTrawa)
+            {
+                // dzika trawa gęstsza: druga kępa w tej samej komórce, po przekątnej
+                float x2=x+((((h>>4)&1u)==0u)?.45f:-.45f),z2=z+((((h>>5)&1u)==0u)?.45f:-.45f);
+                if(BraxObozCampusLayout.WildGrass(x2,z2)&&!BraxObozCampusLayout.ReservedLawn(x2,z2,.8f))
+                    points.Add(new Item{x=x2,z=z2,yaw=((h>>7)&65535u)*360f/65535f,scale=(.80f+((h>>18)&63u)/63f*.30f)*DzikaSkala});
+            }
         }
     }
     static void AddRondoGrass(List<Item> points)
