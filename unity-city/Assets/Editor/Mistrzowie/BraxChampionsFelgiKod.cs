@@ -6,9 +6,13 @@ using UnityEngine;
 /// <summary>
 /// MIASTO MISTRZÓW - alloy rims made in code (owner 30.11.2026 16:58, on the rims cut out of the collection's cars: "Te felgi
 /// ogólnie to są tragiczne … do wywalenia wszystkie … Jeżeli potrafisz zrobić lepsze, różne modele, to zrób lepiej sam").
-/// Five designs of a real 19" rim (8.5" wide): the barrel turned from its section (the lip, the bead seats, the drop well,
+/// Twelve designs of a real 19" rim (8.5" wide): the barrel turned from its section (the lip, the bead seats, the drop well,
 /// the inner barrel), the spokes lofted from the hub to the lip - concave (the hub set back behind the lip), crowned across,
-/// flared where they meet the rim, single or paired, straight or twisted - the hub with five lug nuts and a centre cap.
+/// flared where they meet the rim, single or paired, straight, twisted or crossed (a mesh) - the hub with five lug nuts and
+/// the BRAXHORN cap; a deep dish (a turned bowl from the spokes' ends to the lip) and the bolts of a three-piece rim.
+/// (owner 17:58 "Tych felg nie więcej rodzai? Popatrz na necie jakieś fajne": the year's styles - split spokes, mesh,
+/// deep concave, deep dish with bolts, directional, forged six and seven spokes - as BRAXHORN's own designs, none a copy
+/// of a maker's wheel.)
 /// Brushed / powder-coated metal (the library's Metal048A scan in each finish), the lip polished.
 /// Each design is built once (Szablon) at its own origin - the face plane z = 0, +z out of the face, the axis through
 /// (0, 0) - and copied: the salon's rim wall and the configurator's car share the meshes.
@@ -28,6 +32,9 @@ public static class BraxChampionsFelgiKod
         public int kolor;               // 0 silver, 1 graphite, 2 black, 3 bronze, 4 titanium
         public bool poler;              // the lip polished (else in the face's colour)
         public bool toczona;            // the spokes' faces diamond-cut (polished), their sides in the colour
+        public bool krzyz;              // a mesh: each pair's spokes twisted opposite ways, crossing their neighbours'
+        public float miska, dno;        // a deep dish: the spokes end at radius `miska`, a bowl `dno` deep rises to the lip (m)
+        public int sruby;               // the bolts of a three-piece rim round the lip (or round the dish)
     }
 
     public static readonly Wzor[] Wzory =
@@ -39,6 +46,13 @@ public static class BraxChampionsFelgiKod
         // owner 17:42 "Zrobisz jakąś felgę, szprychę taką zajebistą": twenty thin spokes in ten pairs, deep, diamond-cut
         new Wzor { nazwa = "BRAXHORN 20", ramiona = 10, podwojne = true, rozstaw = .052f, skret = 0f, szerPiasta = .0085f, szerRant = .0105f, wklesl = .052f, grubosc = .044f, kolor = 0, poler = true, toczona = true },
         new Wzor { nazwa = "RACING 6",  ramiona = 6,  podwojne = true,  rozstaw = .095f, skret = .12f, szerPiasta = .011f, szerRant = .014f, wklesl = .04f, grubosc = .045f, kolor = 4, poler = true  },
+        // owner 17:58: six more (appended: a saved choice keeps its number)
+        new Wzor { nazwa = "SPLIT 5",   ramiona = 5,  podwojne = true,  rozstaw = .075f, skret = 0f,  szerPiasta = .013f, szerRant = .016f, wklesl = .072f, grubosc = .052f, kolor = 1, poler = true, toczona = true },
+        new Wzor { nazwa = "KRZYŻ 3P",  ramiona = 10, podwojne = true,  krzyz = true, rozstaw = 0f, skret = .5f, szerPiasta = .0065f, szerRant = .0085f, wklesl = .055f, grubosc = .04f, kolor = 0, poler = true, miska = .2f, dno = .03f, sruby = 30 },
+        new Wzor { nazwa = "KIERUNEK",  ramiona = 10, podwojne = false, rozstaw = 0f,   skret = .95f, szerPiasta = .008f, szerRant = .021f, wklesl = .05f, grubosc = .042f, kolor = 2, poler = false, toczona = true },
+        new Wzor { nazwa = "MISKA 8",   ramiona = 8,  podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .012f, szerRant = .019f, wklesl = .1f, grubosc = .05f, kolor = 2, poler = true, miska = .175f, dno = .072f, sruby = 32 },
+        new Wzor { nazwa = "FORGED 7",  ramiona = 7,  podwojne = true,  rozstaw = .042f, skret = 0f,  szerPiasta = .011f, szerRant = .013f, wklesl = .062f, grubosc = .048f, kolor = 4, poler = false },
+        new Wzor { nazwa = "GT 6",      ramiona = 6,  podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .021f, szerRant = .032f, wklesl = .058f, grubosc = .05f, kolor = 3, poler = false },
     };
 
     // the rim (m): the bead seat's radius (19"), the lip's outer radius, the width bead to bead, the hub
@@ -140,6 +154,29 @@ public static class BraxChampionsFelgiKod
             var m = i >= 1 && i <= 5 ? (w.poler ? poler : twarz) : i == 0 || i >= 15 ? twarz : beczka;
             Obrot(b, m, T, rot, a, e, zew);
         }
+        // ---- the deep dish: a turned bowl from the spokes' ends up to the lip, polished (or in the face's colour); its back
+        float zM = -w.dno;
+        if (w.miska > 0f)
+        {
+            Vector2 a = new Vector2(w.miska, zM), e = new Vector2(R - .012f, -.013f), d = e - a;
+            var mm = w.poler ? poler : twarz;
+            Obrot(b, mm, T, rot, a, e, new Vector2(-d.y, d.x).normalized);
+            Obrot(b, beczka, T, rot, a + new Vector2(0f, -.006f), e + new Vector2(0f, -.006f), new Vector2(d.y, -d.x).normalized);
+            Obrot(b, mm, T, rot, a, a + new Vector2(0f, -.006f), new Vector2(-1f, 0f));                    // its inner edge
+        }
+        // ---- the bolts of a three-piece rim: domed, round the lip's face (or round the dish's foot)
+        if (w.sruby > 0)
+        {
+            var osB = rot * Quaternion.Euler(90f, 0f, 0f);
+            for (int i = 0; i < w.sruby; i++)
+            {
+                float f = i * Mathf.PI * 2f / w.sruby;
+                float rb = w.miska > 0f ? w.miska + .012f : R - .002f;
+                float zb = w.miska > 0f ? Mathf.Lerp(zM, -.013f, .012f / (R - .012f - w.miska)) : 0f;
+                var p = new Vector3(Mathf.Cos(f) * rb, Mathf.Sin(f) * rb, zb - .001f);
+                b.Cylinder(nakretka, T(p), .0042f, .0035f, 8, osB, true, false, .0028f);
+            }
+        }
 
         // ---- the hub: a turned boss set back behind the lip, the spokes rising out of its rounded edge
         float zH = -w.wklesl;
@@ -212,7 +249,7 @@ public static class BraxChampionsFelgiKod
         {
             float th = Mathf.PI * .5f + i * Mathf.PI * 2f / n;
             var lico = w.toczona ? poler : twarz;
-            if (w.podwojne) { Ramie(b, twarz, lico, T, w, th, -1f); Ramie(b, twarz, lico, T, w, th, 1f); }
+            if (w.podwojne || w.krzyz) { Ramie(b, twarz, lico, T, w, th, -1f); Ramie(b, twarz, lico, T, w, th, 1f); }
             else Ramie(b, twarz, lico, T, w, th, 0f);
         }
     }
@@ -237,10 +274,13 @@ public static class BraxChampionsFelgiKod
     // a spoke from the hub to the lip; strona -1 / +1: the half of a pair, 0: a single spoke
     static void Ramie(BraxChampionsMeshBatch b, Material m, Material lico, Func<Vector3, Vector3> T, Wzor w, float th, float strona)
     {
-        float r0 = .06f, r1 = R - .006f;                                // (the root buried in the hub, the tip in the lip)
-        float Kat(float v) => th + w.skret * v + strona * (w.rozstaw * Mathf.Pow(v, .85f) + .004f);
+        // (the root buried in the hub, the tip in the lip - or in the dish's foot)
+        float r0 = .06f, r1 = w.miska > 0f ? w.miska + .006f : R - .006f;
+        // a mesh's pair twisted opposite ways (each crossing its neighbours'), one a hair before the other where they cross
+        float Kat(float v) => th + w.skret * v * (w.krzyz ? strona : 1f) + strona * (w.rozstaw * Mathf.Pow(v, .85f) + .004f);
         float Szer(float v) => Mathf.Lerp(w.szerPiasta, w.szerRant, Mathf.Pow(v, 1.2f)) + w.szerRant * .55f * Smooth(.8f, 1f, v);
-        float Przod(float v) => -.011f - (w.wklesl - .009f) * Mathf.Pow(1f - v, 1.7f);
+        float zR = w.miska > 0f ? -w.dno + .004f : -.011f, dz = w.krzyz ? strona * .0025f : 0f;
+        float Przod(float v) => zR + dz - (w.wklesl - .009f + zR + .011f) * Mathf.Pow(1f - v, 1.7f);
         float Grub(float v) => Mathf.Lerp(w.grubosc, .03f, v);
         float Garb(float u) => .0045f * (1f - u * u);                     // the face crowned across
         Vector3 Pkt(float u, float v, float z, float zwez)

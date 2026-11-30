@@ -160,10 +160,13 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         var srR = new Rect(sx, y, autoR.x - sx - p, h);
         if (trybFelg)
         {
-            float bw = (srR.width - (nf - 1) * p * .5f) / nf;
+            // twelve designs and the car's own: two rows of buttons past seven (owner 17:58 "więcej rodzai")
+            int rz = nf > 7 ? 2 : 1, wr = (nf + rz - 1) / rz;
+            float bw = (srR.width - (wr - 1) * p * .5f) / wr, bh = (h * .8f - (rz - 1) * p * .5f) / rz;
             for (int k = 0; k < nf; k++)
             {
-                var b = new Rect(srR.x + k * (bw + p * .5f), y + h * .1f, bw, h * .8f);
+                int kr = k / wr, kc = k % wr;
+                var b = new Rect(srR.x + kc * (bw + p * .5f), y + h * .1f + kr * (bh + p * .5f), bw, bh);
                 if (ui.Przycisk(b, felgiNazwy[k], k == felga ? U.Czerwien : new Color(.16f, .16f, .18f), U.Krem, true, false, k == felga ? Color.white : new Color(1f, 1f, 1f, .25f))) WybierzFelgi(k);
             }
         }

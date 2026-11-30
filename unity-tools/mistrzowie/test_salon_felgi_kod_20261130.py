@@ -27,10 +27,27 @@ def body(src, head, end):
 class FelgiZKodu(unittest.TestCase):
     def test_five_designs(self):
         wz = body(FK, "public static readonly Wzor[] Wzory =", "};")
-        self.assertEqual(wz.count("new Wzor {"), 6)
-        for n in ("SPORT Y", "TURBINA", "CZARNE 5", "SIATKA 10", "BRAXHORN 20", "RACING 6"):
+        self.assertEqual(wz.count("new Wzor {"), 12)
+        # 17:58 "Tych felg nie więcej rodzai? Popatrz na necie": the year's styles as our own designs, appended (saved choices keep)
+        for n in ("SPORT Y", "TURBINA", "CZARNE 5", "SIATKA 10", "BRAXHORN 20", "RACING 6",
+                  "SPLIT 5", "KRZYŻ 3P", "KIERUNEK", "MISKA 8", "FORGED 7", "GT 6"):
             self.assertIn('"%s"' % n, wz)
         self.assertIn("podwojne = true", wz); self.assertIn("skret = .62f", wz)      # a Y pair, a turbine
+
+    def test_mesh_dish_and_bolts(self):
+        # a mesh: each pair twisted opposite ways, one a hair before the other where they cross
+        self.assertIn("float Kat(float v) => th + w.skret * v * (w.krzyz ? strona : 1f) + strona * (w.rozstaw * Mathf.Pow(v, .85f) + .004f);", FK)
+        self.assertIn("dz = w.krzyz ? strona * .0025f : 0f;", FK)
+        # a deep dish: the spokes end at its foot, a turned bowl to the lip (its back and its edge closed)
+        self.assertIn("float r0 = .06f, r1 = w.miska > 0f ? w.miska + .006f : R - .006f;", FK)
+        self.assertEqual(FK.count("Obrot(b, mm, T, rot,"), 2); self.assertIn("Obrot(b, beczka, T, rot, a + new Vector2(0f, -.006f)", FK)
+        # the three-piece bolts: domed, steel
+        self.assertIn("b.Cylinder(nakretka, T(p), .0042f, .0035f, 8, osB, true, false, .0028f);", FK)
+        wz = FK.split("public static readonly Wzor[] Wzory", 1)[1].split("};", 1)[0]
+        self.assertIn("krzyz = true", wz); self.assertEqual(wz.count("sruby = "), 2); self.assertEqual(wz.count("miska = "), 2)
+        # none named after a maker
+        for brand in ("BBS", "VOSSEN", "HRE", "ROTIFORM", "ENKEI", "TE37", "RAYS", "OZ "):
+            self.assertNotIn(brand, wz.upper())
 
     def test_a_real_19_inch_rim(self):
         self.assertIn("public const float R = .2415f, Rl = .2575f, W = .216f, Rh = .075f, Pcd = .056f;", FK)
@@ -87,6 +104,13 @@ class KonfiguratorFelgi(unittest.TestCase):
         self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = true; WybierzFelgi(k); }", p)   # the rims on his picture
         self.assertIn('new[] { "SERYJNE" }.Concat(BraxChampionsFelgiKod.Wzory.Select(w => w.nazwa))', SALON)
         self.assertIn("public static readonly float[] KonfFelgaDuza = { 806f, 222f, 1050f, 468f };", SALON)
+
+    def test_twelve_on_the_panel_five_on_the_picture(self):
+        # his picture shows five small rims (x 699-1177): touch fields only there; all designs on the panel, two rows past seven
+        self.assertIn("public const int KonfFelgiSloty = 5;", SALON)
+        self.assertIn("for (int i = 0; i < Mathf.Min(KonfFelgiSloty, BraxChampionsFelgiKod.Wzory.Length); i++)", SALON)
+        self.assertIn("int rz = nf > 7 ? 2 : 1, wr = (nf + rz - 1) / rz;", KONF)
+        self.assertIn("var b = new Rect(srR.x + kc * (bw + p * .5f), y + h * .1f + kr * (bh + p * .5f), bw, bh);", KONF)
 
     def test_sit_down_and_it_opens(self):
         self.assertIn('konfSiedziska.Add(W.Siedzisko(new Vector3(kx + sx, y + .78f, 267.5f) * K, Vector3.back, "KONFIGURATOR"));', SALON)

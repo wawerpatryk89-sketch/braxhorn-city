@@ -67,10 +67,18 @@ class Felgi(unittest.TestCase):
         self.assertNotIn("polki", wall)
         self.assertIn('var plakat = ObrazWlasciciela("plakat_felgi", FelgiFolder, false);', wall)
         self.assertIn("float mw = MuralW, mh = mw * 941f / 1672f;", wall)                         # his photo 1:1
-        self.assertIn("int n = BraxChampionsFelgiKod.Wzory.Length; float krok = (px1 - px0) / n;", wall)
+        # 17:59 "Ja bym dał jeszcze piętro nad felg[ami]" / 18:02 "Piętro": a high step behind the low one, half the rims on each
+        self.assertIn("int n = BraxChampionsFelgiKod.Wzory.Length, kol = (n + 1) / 2; float krok = (px1 - px0) / kol;", wall)
+        self.assertIn("KB(b, marmurCzarny, px0, px1, y, y + PietroH - .02f, pz0, pzS);", wall)
+        self.assertIn("bool gora = i >= kol;", wall)
+        self.assertIn("public const float MuralW = 5.4f, MuralY0 = 1.6f, CokolH = .36f, PietroH = .95f;", SALON)
+        # the mural over the high step's rims (their tops 0.95 + 0.56 m), under the ceiling (FFL1 - Slab1 - FFL0 = 4.82 m)
+        self.assertGreater(1.6 - .06, .95 + .045 + 2 * .2575)
+        self.assertLess(1.6 + 5.4 * 941 / 1672 + .06, 5.4 - .4 - .18)
+        self.assertIn("W.Kolizja(new Vector3(xc, y + PietroH * .5f, (pz0 + pz1) * .5f) * K", wall)   # one can't walk through it
         self.assertIn("BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(rx, yp + BraxChampionsFelgiKod.Rl + .045f, zf), Quaternion.identity);", wall)
         self.assertNotIn("R.Felga(", SALON)                                                       # the cut-out rims are off the wall
-        self.assertIn("KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pz0, pz1);", wall)    # the plinth
+        self.assertIn("KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pzS, pz1);", wall)    # the low step
         self.assertIn("b.BoxMinMax(czerwien, px0, px1, y + CokolH - .06f, y + CokolH - .03f, pz1, pz1 + .006f);", wall)
         self.assertIn("// the cradle: two black chocks", wall)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_FELGI_PLAKAT', wall)        # never a silent hole

@@ -777,12 +777,14 @@ public static class BraxChampionsSalonAuto
     public static int Felg;
     static Transform[] felgiNaAuto;
     public const string FelgiFolder = "Assets/Source/Mistrzowie/SalonWlasciciel/felgi/";
-    public const float MuralW = 6.4f, MuralY0 = 1.0f, CokolH = .36f;
+    public const float MuralW = 5.4f, MuralY0 = 1.6f, CokolH = .36f, PietroH = .95f;
     static void SciankaFelg(BraxChampionsMeshBatch b, float y)
     {
         // (owner 17:38 with his photo of rims on black marble: "tam, gdzie masz te felgi na tą ścianę, wstaw to zdjęcie, bo
-        // tam jest tak goło"): his photo 1:1 as the mural (6.4 x 3.6 m, 1 m over the floor) in a black frame, the shelves gone;
-        // the rims made in code on a black marble plinth before it, each in a black cradle, STREFA TUNINGU on its front
+        // tam jest tak goło"): his photo 1:1 as the mural (5.4 x 3.04 m, 1.6 m over the floor) in a black frame, the shelves gone; (17:59 "Ja bym
+        // dał jeszcze piętro nad felg[ami]"): the rims made in code on a stepped black marble plinth before it - a low step
+        // in front, a high one behind, half the designs on each, each rim in a black cradle - STREFA TUNINGU on its front;
+        // the mural over the high step's rims, under the ceiling (4.82 m)
         float x0 = FelgiX0, x1 = FelgiX1, zs = BZ0 + Wall, xc = (x0 + x1) * .5f;
         var plakat = ObrazWlasciciela("plakat_felgi", FelgiFolder, false);
         float mw = MuralW, mh = mw * 941f / 1672f;                                                     // his photo's 1672 x 941
@@ -799,18 +801,24 @@ public static class BraxChampionsSalonAuto
             b.BoxMinMax(marmurCzarny, xc - mw * .5f, xc + mw * .5f, my0, my1, mz - .01f, mz);
             BraxChampionsLetters3D.Text(b, biel, czern, "BRAXHORN", new Vector3(xc, my0 + mh * .5f, mz + .005f), 0f, .5f, .04f, .14f, mw - 1f);
         }
-        // the plinth: black marble, its polished top, a red line at its edge, the zone's name on its front
-        float pz0 = zs + .12f, pz1 = zs + .74f, px0 = xc - 3.35f, px1 = xc + 3.35f;
-        KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pz0, pz1);
-        b.BoxMinMax(blatCzarny, px0 - .01f, px1 + .01f, y + CokolH - .02f, y + CokolH, pz0 - .01f, pz1 + .01f);
+        // the plinth: two steps of black marble, their polished tops, a red line at each edge, the zone's name on the front
+        float px0 = xc - 3.5f, px1 = xc + 3.5f;
+        float pz0 = zs + .12f, pzS = zs + .62f, pz1 = zs + 1.22f;                                      // the high step, the low one before it
+        KB(b, marmurCzarny, px0, px1, y, y + PietroH - .02f, pz0, pzS);
+        b.BoxMinMax(blatCzarny, px0 - .01f, px1 + .01f, y + PietroH - .02f, y + PietroH, pz0 - .01f, pzS + .01f);
+        b.BoxMinMax(czerwien, px0, px1, y + PietroH - .06f, y + PietroH - .03f, pzS, pzS + .006f);
+        KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pzS, pz1);
+        b.BoxMinMax(blatCzarny, px0 - .01f, px1 + .01f, y + CokolH - .02f, y + CokolH, pzS, pz1 + .01f);
         b.BoxMinMax(czerwien, px0, px1, y + CokolH - .06f, y + CokolH - .03f, pz1, pz1 + .006f);
         BraxChampionsLetters3D.Text(b, biel, czern, "STREFA TUNINGU", new Vector3(xc, y + .1f, pz1 + .008f), 0f, .12f, .015f, .22f, 5f);
+        W.Kolizja(new Vector3(xc, y + PietroH * .5f, (pz0 + pz1) * .5f) * K, new Vector3(px1 - px0, PietroH, pz1 - pz0) * K, Quaternion.identity);
         Felg = 0;
-        int n = BraxChampionsFelgiKod.Wzory.Length; float krok = (px1 - px0) / n;
-        float zf = pz1 - .16f, zc = zf - BraxChampionsFelgiKod.W * .5f, yp = y + CokolH;
+        int n = BraxChampionsFelgiKod.Wzory.Length, kol = (n + 1) / 2; float krok = (px1 - px0) / kol;
         for (int i = 0; i < n; i++)
         {
-            float rx = px0 + krok * (i + .5f);
+            bool gora = i >= kol;                                                                          // the first half below, the rest above
+            float rx = px0 + krok * ((gora ? i - kol : i) + .5f), yp = y + (gora ? PietroH : CokolH);
+            float zf = (gora ? pzS : pz1) - .16f, zc = zf - BraxChampionsFelgiKod.W * .5f;
             foreach (float sx in new[] { -1f, 1f })                                                            // the cradle: two black chocks
                 b.RoundedBoxMinMax(czern, rx + sx * .19f - .05f, rx + sx * .19f + .05f, yp, yp + .07f, zc - .11f, zc + .11f, .015f, 2);
             BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(rx, yp + BraxChampionsFelgiKod.Rl + .045f, zf), Quaternion.identity);
@@ -1112,6 +1120,7 @@ public static class BraxChampionsSalonAuto
     // the FELGI field of his picture: the big rim (the car's own) and the five small ones under it (the five designs), pixels
     public static readonly float[] KonfFelgaDuza = { 806f, 222f, 1050f, 468f };
     public const float KonfFelgiX0 = 699f, KonfFelgiKrok = 100f, KonfFelgiW = 78f, KonfFelgiY0 = 466f, KonfFelgiY1 = 546f;
+    public const int KonfFelgiSloty = 5;                                            // the small rims his picture shows
 
     /// <summary>The configurator's car's rims (owner 30.11 16:51 "felgi możesz wymienić"): its own rim's renderers (to hide),
     /// and for each code design a set of four on its wheels - each at the own rim's outer face, the own rim's diameter, the
@@ -1256,7 +1265,7 @@ public static class BraxChampionsSalonAuto
             konfigurator.felgaWlasna = konfFelgaWlasna.ToArray(); konfigurator.felgiGrupy = konfFelgi;
             konfigurator.felgiNazwy = new[] { "SERYJNE" }.Concat(BraxChampionsFelgiKod.Wzory.Select(w => w.nazwa)).ToArray();
             var pola = new List<Rect> { Rect.MinMaxRect(KonfFelgaDuza[0] / KonfPxW, KonfFelgaDuza[1] / KonfPxH, KonfFelgaDuza[2] / KonfPxW, KonfFelgaDuza[3] / KonfPxH) };
-            for (int i = 0; i < BraxChampionsFelgiKod.Wzory.Length; i++)
+            for (int i = 0; i < Mathf.Min(KonfFelgiSloty, BraxChampionsFelgiKod.Wzory.Length); i++)   // (all of them on the panel's buttons)
             {
                 float x0 = KonfFelgiX0 + i * KonfFelgiKrok;
                 pola.Add(Rect.MinMaxRect(x0 / KonfPxW, KonfFelgiY0 / KonfPxH, (x0 + KonfFelgiW) / KonfPxW, KonfFelgiY1 / KonfPxH));
