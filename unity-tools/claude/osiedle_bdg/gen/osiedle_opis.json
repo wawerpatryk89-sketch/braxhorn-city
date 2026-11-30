@@ -188,9 +188,9 @@
   },
   "o3": {
    "nazwa": "Budynek I - Pawilon Łóżkowy - Szpital Uniwersytecki nr 1 im. dr. A. Jurasza",
-   "kond": 5,
+   "kond": 6,
    "zrodlo": "OSM 5 p., lotnicze IMG_1751 (kremowy, parter ceglasty)",
-   "trojkatow": 18984
+   "trojkatow": 28774
   },
   "o5": {
    "nazwa": "Wydział Farmaceutyczny CM UMK",
@@ -562,5 +562,5 @@
   "pojemniki_odziez": 2,
   "paliki": 60
  },
- "trojkatow": 876999
+ "trojkatow": 886789
 }

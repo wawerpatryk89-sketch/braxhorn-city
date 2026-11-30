@@ -400,3 +400,15 @@ def test_blok_38_szary_z_mietowym_cokolem_i_asfalt_przy_garazach():
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8"); assert 'bal_rog="front" if f[0] < 0 else "tyl"' in src
     assert 'klatka_dol="cokol4" if nr == "38"' in src, "dół klatki w materiale cokołu, przemianowany razem z nim (bez nadpisania grupy)"
     assert "garaz_szary" in src and paleta.P["garaz_szary"]["kol"][0] < 200 and "klatka_oliwka" in src and "klatka_oliwka" in paleta.P
+
+
+def test_pawilon_lozkowy_bialy_szczyt_i_szara_ostatnia_kondygnacja():
+    """30.11 (Street View 10.2025 o45, o95): pawilon łóżkowy — od ulicy biały blok szczytowy na całą wysokość, skrzydło
+    kremowe z ostatnią kondygnacją w szarej okładzinie, małe okna z pomarańczowymi roletami; 6 kondygnacji."""
+    import osiedle as O
+    import paleta
+    sp = dict([s for s in O.SPEC if s[0] == "Pawilon Łóżkowy"][0][1]); assert sp["kond"] == 6
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert 'gora_mat="szpital_panel"' in src and 'tynk="szpital_bialy", cokol="szpital_bialy", gora_mat="szpital_bialy"' in src
+    assert paleta.P["szpital_okno_pom"]["kol"][0] > paleta.P["szpital_okno_pom"]["kol"][2] + 100
+    g = (ROOT / "unity-tools/claude/osiedle_bdg/ogolny.py").read_text(encoding="utf-8"); assert 'elif sp.get("gora_mat") and kond >= 2:' in g

@@ -30,7 +30,7 @@ SPEC = [
     ("E.Leclerc", dict(kond=2, h_kond=3.6, parter=4.6, tynk="market_elewacja", witryny=True, okna_kier=(0, 1), okna=(3.6, 3.0, 1.7, .9), market=True,
                        attyka=1.0, okna_ulica=True,
                        zr="ZDJ IMG_1577 (front od Skłodowskiej: witryny pasażu w parterze, pas okien piętra) i IMG_1730 (tył: biała hala, niebieski pas); bez nazwy i logo (decyzja 16:49)")),
-    ("Pawilon Łóżkowy", dict(kond=5, h_kond=3.4, parter=3.8, tynk="szpital_krem", cokol="szpital_brzoskwinia", h_cokol=3.0, okna=(3.0, 1.6, 1.5, .9), zr="OSM 5 p., lotnicze IMG_1751 (kremowy, parter ceglasty)")),
+    ("Pawilon Łóżkowy", dict(kond=6, h_kond=3.3, parter=3.8, tynk="szpital_krem", cokol="szpital_brzoskwinia", h_cokol=3.0, okna=(3.0, 1.6, 1.5, .9), zr="OSM 5 p., lotnicze IMG_1751 (kremowy, parter ceglasty)")),
     ("SOR", dict(kond=6, h_kond=3.15, parter=3.7, tynk="szpital_bialy", okna=(2.6, 1.3, 1.5, .9), ladowisko=True, sor=True, front_kier=(0, -1),
                  zr="ZDJ o114–o117 (internet), Street View 10.2025 o44–o46, o95, satelita o80: biały, 5 kond. nad podjazdem, wklęsły front z szarym panelem i napisem, wejście na +1 pod daszkiem, rampy")),
     ("Budynek F", dict(kond=5, h_kond=3.4, tynk="szpital_krem", cokol="szpital_cegla", h_cokol=3.0, okna=(3.2, 1.6, 1.5, .9), zr="lotnicze IMG_1751 (kremowy, 5–6 kond., parter ceglasty)")),
@@ -156,7 +156,25 @@ def inne(d, dst):
             opis["o%d" % i] = {"nazwa": "M. Skłodowskiej-Curie 38B", "kond": 2, "zrodlo": "ZDJ IMG_2152/2153 (pawilon38b.py)",
                                "trojkatow": sum(len(c["i"]) // 3 for c in S.dane().values())}
             continue
-        S = ogolny.zbuduj(P, sp, "o%d" % i)
+        if "Pawilon Łóżkowy" in (b.get("nazwa") or ""):
+            # 30.11 (Street View 10.2025 o45, o95): od ulicy biały blok szczytowy (ok. 12 m) na całą wysokość, dalej skrzydło
+            # w kremowym tynku z ostatnią kondygnacją w szarej okładzinie; w ostatniej kondygnacji małe okna z pomarańczowymi
+            # roletami. Obrys z OSM dzielony w poprzek osi długiej 12 m od krawędzi południowej (dwie bryły tej samej wysokości).
+            c_, a_, L_, W_ = prostokat(P); ax_ = a_ if a_[1] > 0 else -a_
+            s0_ = min(float(np.dot(q_, ax_)) for q_ in P.exterior.coords); pr_ = np.array([-ax_[1], ax_[0]])
+            ciecie = Polygon([tuple(ax_ * (s0_ - 5) + pr_ * 200), tuple(ax_ * (s0_ - 5) - pr_ * 200), tuple(ax_ * (s0_ + 12) - pr_ * 200), tuple(ax_ * (s0_ + 12) + pr_ * 200)])
+            S = Siatka()
+            for (Pc_, sp_) in ((P.intersection(ciecie), dict(sp, tynk="szpital_bialy", cokol="szpital_bialy", gora_mat="szpital_bialy", gora_okna=(.8, .9))),
+                               (P.difference(ciecie), dict(sp, gora_mat="szpital_panel", gora_okna=(.8, .9)))):
+                if Pc_.geom_type != "Polygon": Pc_ = max(Pc_.geoms, key=lambda q: q.area)
+                Sc_ = ogolny.zbuduj(Pc_, sp_, "o%d" % i)
+                for (g_, m_), cz_ in Sc_.dane().items():
+                    m_ = "szpital_okno_pom" if m_ == "okno_klatka" else m_
+                    dd_ = S._c(g_, m_); b0_ = len(dd_["v"])
+                    for f_ in ("v", "n", "t", "uv", "uv1"): dd_[f_] += cz_[f_]
+                    dd_["i"] += [b0_ + q_ for q_ in cz_["i"]]
+        else:
+            S = ogolny.zbuduj(P, sp, "o%d" % i)
         if sp.get("market"):        # 25.11 (IMG_2139–2141): pod podcieniem bocznym i do uliczki — kostka od ściany
             from shapely.geometry.polygon import orient as _or
             pp_ = list(_or(P.buffer(0).simplify(.15), 1.0).exterior.coords)

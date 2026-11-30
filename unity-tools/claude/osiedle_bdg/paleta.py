@@ -397,6 +397,7 @@ P["b40_tabliczka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [24, 60, 150], "s
 P["sor_witryna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [52, 62, 70], "szorst": .15, "nakl": "sor_witryna.png"}
 P["sor_pas_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 176, 200], "szorst": .2, "nakl": "sor_pas_szkla.png"}
 P["szpital_brzoskwinia"] = tynk([222, 178, 142])   # pawilon łóżkowy: parter (o45, Street View 10.2025)
+P["szpital_okno_pom"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [214, 138, 52], "szorst": .5}   # małe okna ostatniej kondygnacji: pomarańczowe rolety (o45, o95)
 P["sor_dol"] = tynk([214, 150, 84]); P["sor_beton"] = {"tex": BET, "m": 1.4, "kol": [188, 190, 188], "szorst": 1.0}
 # 30.11 06:53 (właściciel: „jakby tam w ogóle tekstur nie było”): blacha w pasy na rąbek = box_profile_metal_sheet z listy
 # właściciela, odbarwiona (fetch_region.blacha_rabek), barwę daje paleta; panel z napisem = płyty z fugami (plyty_szare)
