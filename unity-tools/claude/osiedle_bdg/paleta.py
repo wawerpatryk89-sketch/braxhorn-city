@@ -488,7 +488,10 @@ P["r14_skrzynki"] = {"tex": "weathered_brown_planks", "m": .8, "kol": [150, 116,
 # (rubber_tiles), mata tatami czerwona z niebieskim brzegiem (tatami_mat), ławki i półki z ciemnego drewna (dark_wood), ściany
 # tynk, złote listwy z lakierowanej blachy; gładkie tylko szyba i klosze opraw (przezroczysta albo świecą)
 SREDNIE.update({"rubber_tiles": [.125, .129, .144], "tatami_mat": [.559, .511, .376], "dark_wood": [.364, .167, .092],
-                "long_white_tiles": [.805, .778, .713], "large_floor_tiles_02": [.461, .464, .451]})
+                "long_white_tiles": [.805, .778, .713], "large_floor_tiles_02": [.461, .464, .451], "leather_white": [.587, .574, .501]})
+# 30.11 22:53 (właściciel: „ławki możesz ładnie obić materiałem z Poly Haven… poduszki robiliśmy miękkie”): siedziska ławek szatni —
+# czarna skóra (Poly Haven leather_white, barwiona), drewniana rama, mosiężne stopki
+P["gd_skora"] = {"tex": "leather_white", "m": .8, "kol": [30, 28, 28], "szorst": .55}
 P["gd_sciana_czarna"] = tynk4([38, 38, 42]); P["gd_sciana_jasna"] = tynk4([228, 224, 214]); P["gd_sufit"] = tynk4([238, 236, 230])
 P["gd_zloto"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [206, 164, 62], "szorst": .35, "metal": .7}
 P["gd_podloga"] = {"tex": "rubber_tiles", "m": 2.0, "kol": [112, 110, 106], "szorst": .9}   # 18:24: jaśniejsza — czarny ring i lamperia odcinają się od posadzki

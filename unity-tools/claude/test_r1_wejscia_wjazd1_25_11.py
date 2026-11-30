@@ -658,6 +658,24 @@ def test_golden_dragon_szatnie_wysoka_sala_mural_wlasciciela_szyld_3d():
     assert {"gd_korytarz", "gd_szatnia_m", "gd_szatnia_d", "gd_lazienka"} <= grupy
     for m in ("gd_szafka", "gd_szafka_drzwi", "gd_plytki", "gd_plytki_podloga", "gd_scianka", "gd_blat", "gd_ceramika", "gd_tabliczki", "gd_mural"):
         assert m in mats and (paleta.P[m].get("tex") or paleta.P[m].get("alfa")), m
+    # 22:53 (właściciel: „ławki obić materiałem z Poly Haven, poduszki miękkie”): siedziska ławek szatni ze skóry Poly Haven na gąbce
+    assert paleta.P["gd_skora"]["tex"] == "leather_white"
+    sk = [np.array(cz["v"]) for (g, m), cz in S.dane().items() if m == "gd_skora"]
+    assert sk and all(g in ("gd_szatnia_m", "gd_szatnia_d") for (g, m) in S.dane() if m == "gd_skora")
+    assert len({round(float(y), 3) for v in sk for y in v[:, 1]}) > 6                     # zaokrąglone krawędzie i wypchnięte lico, nie klocek
+    # 23:01 („żeby było przejście między szafkami”): od ławki do frontu każdej szafki ≥ 0,85 m; szafki w narożnikach nie zachodzą
+    for gz in ("gd_szatnia_m", "gd_szatnia_d"):
+        sw_ = lambda v: np.array([R.SW(np.array([q[0], q[2]])) for q in v])
+        drz = sw_(np.array(S.dane()[(gz, "gd_szafka_drzwi")]["v"]))
+        pts = sw_(np.array(S.dane()[(gz, "gd_skora")]["v"]))
+        if gz == "gd_szatnia_m":                                                     # dwie ławki: rozdzielone po w
+            grupy_ = [pts[pts[:, 1] < 24.6], pts[pts[:, 1] >= 24.6]]
+        else:
+            grupy_ = [pts]
+        for gp in grupy_:
+            lo, hi = gp.min(0), gp.max(0)
+            dx = np.maximum(0, np.maximum(lo[0] - drz[:, 0], drz[:, 0] - hi[0])); dy = np.maximum(0, np.maximum(lo[1] - drz[:, 1], drz[:, 1] - hi[1]))
+            assert np.hypot(dx, dy).min() >= .85, (gz, np.hypot(dx, dy).min())
     # szatnie w parterze oficyny w217962142, za tylną ścianą sali, z przejściem
     from shapely.geometry import box as _box, Point
     of = b["w217962142"]["poly"]

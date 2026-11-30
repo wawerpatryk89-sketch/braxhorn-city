@@ -151,15 +151,64 @@ def oprawa(S, g, s, w, y, wzdluz_s=True, dl=1.5):
     plyta(S, g, "gd_oprawa", s - a / 2 + .02, s + a / 2 - .02, w - b_ / 2 + .02, w + b_ / 2 - .02, y - .071, gora=False)
 
 
+def poducha(S, g, mat, o, ex, ey, ez, sx, sy, sz, r, wypuklosc=0., kroki=(22.5, 45.), pole=.5):
+    """Bryła o zaokrąglonych krawędziach (poducha, deska, noga): narożnik o, osie ex/ey/ez, wymiary; r — promień krawędzi
+    (gąbka pod obiciem / zaoblone drewno); wypuklosc — lico górne wypchnięte (miękkie siedzisko). Normalne gładkie, UV w metrach
+    wzdłuż dłuższego boku każdej ściany (słoje drewna wzdłuż deski)."""
+    E = [nrm(np.asarray(e, float)) for e in (ex, ey, ez)]; h = np.array([sx, sy, sz]) / 2.; r = min(r, *(h * .999))
+    c = np.asarray(o, float) + sum(E[k] * h[k] for k in range(3)); wn = h - r
+
+    def os_(k):                                                   # współrzędne wzdłuż osi: zaokrąglenie równym kątem (kroki), środek co ≤ pole
+        kat = [0.] + [r * math.tan(math.radians(f)) for f in kroki]
+        n_ = max(1, int(math.ceil(2 * wn[k] / pole)))
+        sr = [-wn[k] + 2 * wn[k] * i / n_ for i in range(n_ + 1)]
+        return sorted(set([round(-wn[k] - x, 6) for x in kat[1:]] + [round(x, 6) for x in sr] + [round(wn[k] + x, 6) for x in kat[1:]]))
+    for k in range(3):
+        for zn in (-1., 1.):
+            a_, b_ = [j for j in range(3) if j != k]
+            if h[b_] > h[a_]: a_, b_ = b_, a_                            # u wzdłuż dłuższego boku lica
+            ua, vb = os_(a_), os_(b_); pts, ns, uv = [], [], []
+            for v_ in vb:
+                for u_ in ua:
+                    q = np.zeros(3); q[k] = zn * h[k]; q[a_] = u_; q[b_] = v_
+                    w_ = np.clip(q, -wn, wn); d = q - w_; dl = np.linalg.norm(d); nl = d / dl if dl > 1e-9 else np.eye(3)[k] * zn
+                    pl = w_ + nl * r
+                    if wypuklosc and nl[1] > .3: pl[1] += wypuklosc * nl[1] * max(0., 1 - (pl[0] / h[0]) ** 2) * max(0., 1 - (pl[2] / h[2]) ** 2)
+                    pts.append(c + sum(E[j] * pl[j] for j in range(3))); ns.append(sum(E[j] * nl[j] for j in range(3)))
+                    uv.append((float(pl[a_]), float(pl[b_])))
+            nu = len(ua); idx = []
+            for j in range(len(vb) - 1):
+                for i in range(nu - 1):
+                    A, B, C, D = j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i
+                    t1 = [A, B, C, A, C, D]
+                    if np.dot(np.cross(pts[B] - pts[A], pts[C] - pts[A]), ns[A] + ns[C]) < 0: t1 = [A, C, B, A, D, C]
+                    idx += t1
+            S.tri_list(g, mat, pts, ns, E[a_], uv, None, idx)
+
+
 def lawka(S, g, s0, s1, w0, w1):
-    """Ławka szatni: siedzisko z ciemnego drewna na stalowych nogach."""
-    skrzynka(S, g, "gd_drewno", s0, s1, w0, w1, F + .42, F + .47)
+    """Ławka szatni (22:53: „obić materiałem z Poly Haven… poduszki miękkie”): rama z ciemnego drewna — boki z zaoblonymi
+    krawędziami, półka na buty z trzech listew, deska pod siedziskiem; siedzisko z gąbki obite czarną skórą (wypchnięte lico,
+    zaokrąglone krawędzie); mosiężne stopki."""
+    R = _R(); t3, m3 = R.t3, R.m3
     dl_s = (s1 - s0) > (w1 - w0)
-    n_ = max(2, int(round(((s1 - s0) if dl_s else (w1 - w0)) / 1.4)) + 1)
-    for k in range(n_):
-        f = k / (n_ - 1)
-        if dl_s: x = s0 + .08 + (s1 - s0 - .2) * f; skrzynka(S, g, "r14_kute", x, x + .04, w0 + .04, w1 - .04, F, F + .42)
-        else: x = w0 + .08 + (w1 - w0 - .2) * f; skrzynka(S, g, "r14_kute", s0 + .04, s1 - .04, x, x + .04, F, F + .42)
+    ex, ez = (t3, m3) if dl_s else (m3, t3)                         # ex wzdłuż ławki
+    L, D = ((s1 - s0), (w1 - w0)) if dl_s else ((w1 - w0), (s1 - s0))
+    o = R.P3(s0, F, w0)
+    P = lambda x, y, z: o + ex * x + UP * y + ez * z
+    nb = 2 if L < 2.4 else 3
+    for k in range(nb):                                             # boki (nogi) z deski 5 cm
+        x = .1 + (L - .25) * k / (nb - 1)
+        poducha(S, g, "gd_drewno", P(x, .012, .03), ex, UP, ez, .05, .343, D - .06, .012, kroki=(45.,), pole=1.)
+        for zz in (.05, D - .11): skrzynka_osi(S, g, "gd_zloto", P(x - .005, 0., zz), ex, ez, .06, .012, .06)
+    for k in range(3):                                              # półka na buty
+        poducha(S, g, "gd_drewno", P(.15, .11, .06 + k * (D - .2) / 2), ex, UP, ez, L - .3, .022, .08, .006, kroki=(45.,), pole=1.)
+    poducha(S, g, "gd_drewno", P(0., .355, 0.), ex, UP, ez, L, .03, D, .01, kroki=(45.,), pole=1.)                       # deska pod siedziskiem
+    poducha(S, g, "gd_skora", P(.012, .385, .012), ex, UP, ez, L - .024, .085, D - .024, .035, wypuklosc=.012, kroki=(30., 45.), pole=.5)
+
+
+def skrzynka_osi(S, g, mat, o, ex, ez, sx, sy, sz):
+    S.box(g, mat, o, ex, UP, ez, sx, sy, sz)
 
 
 def szafki(S, g, o_sw, wzdluz, do_pokoju, n_):
@@ -328,7 +377,7 @@ def zbuduj(S, g="gd_sala"):
     oprawa(S, "gd_korytarz", (k0 + k1) / 2, 24.7, HZ - .02, False); oprawa(S, "gd_korytarz", (kb0 + kb1) / 2, (kbw0 + kbw1) / 2, HZ - .02)
     # szatnia męska: szafki przy dwóch ścianach, dwie ławki pośrodku, wieszaki na desce
     gm = "gd_szatnia_m"
-    szafki(S, gm, (ms0, 21.75), m3, t3, 14)                                              # ściana wschodnia
+    szafki(S, gm, (ms0, 21.75), m3, t3, 13)                                              # ściana wschodnia (róg wolny: drzwiczki nie trą o rząd tylny)
     szafki(S, gm, (18.5, mw1_), t3, -m3, 9)                                              # ściana tylna
     lawka(S, gm, 19.4, 21.6, 23.4, 23.8); lawka(S, gm, 19.4, 21.6, 25.4, 25.8)
     skrzynka(S, gm, "gd_drewno", 18.6, 22.3, mw0_, mw0_ + .03, 1.6, 1.74)
@@ -336,8 +385,8 @@ def zbuduj(S, g="gd_sala"):
     for w in (23.2, 26.3): oprawa(S, gm, 20.3, w, HZ - .02)
     # szatnia damska: szafki przy ścianie zachodniej i tylnej, ławka
     gz = "gd_szatnia_d"
-    szafki(S, gz, (ds1, 27.75), -m3, -t3, 10); szafki(S, gz, (25.15, dw1), t3, -m3, 5)
-    lawka(S, gz, 25.9, 26.3, 23.8, 27.1)
+    szafki(S, gz, (ds1, 27.4), -m3, -t3, 9); szafki(S, gz, (25.15, dw1), t3, -m3, 5)
+    lawka(S, gz, 25.9, 26.3, 23.7, 26.4)                                                 # 23:01: przejście ≥ 0,9 m do szafek
     oprawa(S, gz, 26.4, 25.6, HZ - .02, False)
     # prysznice (trzy kabiny), dwie kabiny WC z zamkniętymi drzwiami, blat z dwiema umywalkami
     gl = "gd_lazienka"
