@@ -62,15 +62,18 @@ class Felgi(unittest.TestCase):
         self.assertIn("        SciankaFelg(b, y);\n", SALON)
         wall = SALON.split("static void SciankaFelg(", 1)[1].split("\n    }\n", 1)[0]
         self.assertIn("float[] polki = { .62f, 1.38f, 2.14f };", wall)                       # three shelves, 76 cm apart (a rim is 50-53 cm)
-        self.assertIn("for (int i = 0; i < 7; i++)", wall)
-        self.assertIn('Model(R.Felga(r + i), "strefa tuningu: felga", x0 + .6f + i * 1f, yp, zs + .24f, 0f, false);', wall)   # square to the hall
-        self.assertIn("BraxChampionsCarBuilder.ApplyCarPbr(go);", wall)                      # finished like the wheels on the cars
-        self.assertIn("b.BoxMinMax(drewno, x, x + .06f, ya, yb, zs + .02f, zs + .05f);", wall)   # the slats behind
+        # 16:58 "Te felgi … tragiczne … do wywalenia wszystkie … zrób lepiej sam": the rims made in code, one column per design,
+        # square to the hall; 17:10 "ta półka też mogła być jakaś lepsza … podciemne": a white field, steel shelves, cradles
+        self.assertIn("int n = BraxChampionsFelgiKod.Wzory.Length; float krok = (x1 - x0) / n;", wall)
+        self.assertIn("BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(xc, yp + BraxChampionsFelgiKod.Rl + .045f, zs + .3f), Quaternion.identity);", wall)
+        self.assertNotIn("R.Felga(", SALON)                                                       # the cut-out rims are off the wall
+        self.assertIn("b.BoxMinMax(biel, x0, x1, ya, yb, zs, zs + .03f);", wall)                 # the white field
+        self.assertIn("b.RoundedBoxMinMax(stal, x0 + .02f, x1 - .02f, yp - .06f, yp, zs + .03f, zs + .45f, .012f, 2);", wall)
+        self.assertIn("// the cradle: two black chocks", wall)
         self.assertIn('"STREFA TUNINGU"', wall)
         # clear of the service door (x 1095-1096.1) and of the configurator's screen (to x 1083.3)
         x0, x1 = (float(v) for v in re.search(r"FelgiX0 = ([0-9.]+)f, FelgiX1 = ([0-9.]+)f", SALON).groups())
         self.assertGreater(x0, 1084.5); self.assertLess(x1, 1094.9)
-        # nothing of the rims is drawn by the code
         self.assertNotIn("static void Kolo(", SALON)
 
 

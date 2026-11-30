@@ -96,12 +96,16 @@ class Budynek(unittest.TestCase):
                      "garage_floor", "poly_wool_herringbone", "forest_floor", "granite_tile"):
             self.assertIn(slug, POLYHAVEN)
         self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f,', SRC)
-        self.assertIn('SourceMaterial("salon_auto_sufit", "corrugated_iron_02", 2.7f,', SRC)
-        for m in ("salon_auto_sciana", "salon_auto_okladzina", "salon_auto_fascia"):
+        # 16:59-17:10 ("szary cały … podciemne … ta gra taka ciemna"): the ceiling and the walls inside white plaster (a
+        # photoscan, tinted), the cladding outside the graphite panels
+        self.assertIn('SourceMaterial("salon_auto_sufit", "white_stucco_02", 2.5f,', SRC)
+        self.assertIn('SourceMaterial("salon_auto_sciana", "white_stucco_02", 2.5f,', SRC)
+        self.assertIn("white_stucco_02", POLYHAVEN)
+        for m in ("salon_auto_okladzina", "salon_auto_fascia"):
             self.assertIn('SourceMaterial("%s", "concrete_tile_facade", 2.09f,' % m, SRC)
         self.assertIn('LibraryMetal("salon_auto_czern"', SRC); self.assertIn('LibraryMetal("salon_auto_biel"', SRC)
         self.assertIn('SourceMaterial("salon_auto_czerwien", "leather_white", .5f,', SRC)
-        self.assertNotIn("white_stucco_02", SRC); self.assertNotIn("tynk", SRC)   # no bare plaster left
+        self.assertNotIn("tynk", SRC)
         # the only plain colours: the glass and the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
         # (and the configurator's screen: the owner's picture, lit like every screen)

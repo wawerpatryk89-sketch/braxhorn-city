@@ -1,0 +1,217 @@
+using System;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// MIASTO MISTRZÓW - alloy rims made in code (owner 30.11.2026 16:58, on the rims cut out of the collection's cars: "Te felgi
+/// ogólnie to są tragiczne … do wywalenia wszystkie … Jeżeli potrafisz zrobić lepsze, różne modele, to zrób lepiej sam").
+/// Five designs of a real 19" rim (8.5" wide): the barrel turned from its section (the lip, the bead seats, the drop well,
+/// the inner barrel), the spokes lofted from the hub to the lip - concave (the hub set back behind the lip), crowned across,
+/// flared where they meet the rim, single or paired, straight or twisted - the hub with five lug nuts and a centre cap.
+/// Brushed / powder-coated metal (the library's Metal048A scan in each finish), the lip polished.
+/// Each design is built once (Szablon) at its own origin - the face plane z = 0, +z out of the face, the axis through
+/// (0, 0) - and copied: the salon's rim wall and the configurator's car share the meshes.
+/// </summary>
+public static class BraxChampionsFelgiKod
+{
+    public struct Wzor
+    {
+        public string nazwa;            // in the configurator
+        public int ramiona;             // the spokes (pairs when podwojne)
+        public bool podwojne;           // each spoke a pair splitting from the hub (a Y)
+        public float rozstaw;           // the pair's half spread at the lip (radians)
+        public float skret;             // the turbine's twist from hub to lip (radians)
+        public float szerPiasta, szerRant;   // the spoke's half width at the hub, at the lip (m)
+        public float wklesl;            // the hub set back behind the lip (m): the concave face
+        public float grubosc;           // the spoke's depth at the hub (m)
+        public int kolor;               // 0 silver, 1 graphite, 2 black, 3 bronze, 4 titanium
+        public bool poler;              // the lip polished (else in the face's colour)
+        public bool toczona;            // the spokes' faces diamond-cut (polished), their sides in the colour
+    }
+
+    public static readonly Wzor[] Wzory =
+    {
+        new Wzor { nazwa = "SPORT Y",   ramiona = 5,  podwojne = true,  rozstaw = .17f, skret = 0f,   szerPiasta = .015f, szerRant = .019f, wklesl = .048f, grubosc = .05f,  kolor = 0, poler = true, toczona = true },
+        new Wzor { nazwa = "TURBINA",   ramiona = 7,  podwojne = false, rozstaw = 0f,   skret = .62f, szerPiasta = .015f, szerRant = .027f, wklesl = .034f, grubosc = .046f, kolor = 1, poler = false },
+        new Wzor { nazwa = "CZARNE 5",  ramiona = 5,  podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .024f, szerRant = .047f, wklesl = .062f, grubosc = .055f, kolor = 2, poler = true },
+        new Wzor { nazwa = "SIATKA 10", ramiona = 10, podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .0095f, szerRant = .016f, wklesl = .026f, grubosc = .04f, kolor = 3, poler = false },
+        new Wzor { nazwa = "RACING 6",  ramiona = 6,  podwojne = true,  rozstaw = .095f, skret = .12f, szerPiasta = .011f, szerRant = .014f, wklesl = .04f, grubosc = .045f, kolor = 4, poler = true  },
+    };
+
+    // the rim (m): the bead seat's radius (19"), the lip's outer radius, the width bead to bead, the hub
+    public const float R = .2415f, Rl = .2575f, W = .216f, Rh = .075f, Pcd = .056f;
+    public const int Boki = 56;                                     // the segments round the barrel
+
+    static Material srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, czerwien, tarcza;
+    static void Materialy()
+    {
+        srebro = BraxChampionsFoundation.LibraryMetal("felga_srebro", new Color(.82f, .83f, .85f));
+        grafit = BraxChampionsFoundation.LibraryMetal("felga_grafit", new Color(.25f, .26f, .28f));
+        czern = BraxChampionsFoundation.LibraryMetal("felga_czern", new Color(.075f, .075f, .08f));
+        braz = BraxChampionsFoundation.LibraryMetal("felga_braz", new Color(.66f, .47f, .22f));
+        tytan = BraxChampionsFoundation.LibraryMetal("felga_tytan", new Color(.55f, .57f, .61f));
+        poler = BraxChampionsFoundation.LibraryMetal("felga_poler", new Color(.95f, .95f, .96f));
+        beczka = BraxChampionsFoundation.LibraryMetal("felga_beczka", new Color(.38f, .39f, .41f));
+        nakretka = BraxChampionsFoundation.LibraryMetal("felga_nakretka", new Color(.74f, .75f, .77f));
+        dekiel = BraxChampionsFoundation.LibraryMetal("felga_dekiel", new Color(.06f, .06f, .065f));
+        czerwien = BraxChampionsFoundation.SourceMaterial("felga_czerwien", "leather_white", .3f, new Color(.80f, .04f, .05f));
+        tarcza = BraxChampionsFoundation.LibraryMetal("felga_tarcza", new Color(.40f, .40f, .41f));               // the brake disc's cast iron
+    }
+    static Material Kolor(int k) => k == 1 ? grafit : k == 2 ? czern : k == 3 ? braz : k == 4 ? tytan : srebro;
+
+    /// <summary>Each design built once under parent at its origin (inactive: they are only copied), in world units (x unit);
+    /// zTarcza: with the brake disc behind the hub (for a car: its own rim hidden, the disc goes with it).</summary>
+    public static Transform[] Szablony(Transform parent, string folder, float unit, bool zTarcza = false)
+    {
+        Materialy();
+        var kont = new GameObject("FELGI Z KODU | wzory (kopiowane)" + (zTarcza ? " z tarczą" : "")).transform; kont.SetParent(parent, false);
+        kont.gameObject.SetActive(false);
+        var t = new Transform[Wzory.Length];
+        for (int k = 0; k < Wzory.Length; k++)
+        {
+            var b = new BraxChampionsMeshBatch();
+            Zbuduj(b, k, Vector3.zero, Quaternion.identity, zTarcza);
+            t[k] = b.Build(kont, "FELGA " + Wzory[k].nazwa + (zTarcza ? " z tarczą" : ""), folder, true, unit);
+        }
+        return t;
+    }
+
+    /// <summary>A copy of design k under parent: its face's centre at the local point p, its face looking along `twarz`, its
+    /// lip's diameter `srednica` (world units; 0: the design's own 0.515 m x unit).</summary>
+    public static GameObject Kopia(Transform[] szablony, int k, Transform parent, Vector3 p, Vector3 twarz, Vector3 gora, float skala, string nazwa)
+    {
+        var src = szablony[((k % szablony.Length) + szablony.Length) % szablony.Length];
+        var o = UnityEngine.Object.Instantiate(src.gameObject, parent, false);
+        o.name = nazwa; o.SetActive(true);
+        o.transform.localPosition = p; o.transform.localRotation = Quaternion.LookRotation(twarz, gora);
+        o.transform.localScale = Vector3.one * skala;
+        return o;
+    }
+
+    /// <summary>Design k into the batch: the face plane's centre c, rot turning the rim's +z (out of its face) and +y.</summary>
+    public static void Zbuduj(BraxChampionsMeshBatch b, int k, Vector3 c, Quaternion rot, bool zTarcza = false)
+    {
+        if (!srebro) Materialy();
+        var w = Wzory[k];
+        var twarz = Kolor(w.kolor);
+        Vector3 T(Vector3 l) => c + rot * l;
+
+        // ---- the barrel: its section (r, z) round the solid, the polished lip its first five edges
+        var sek = new[]
+        {
+            new Vector2(R - .012f, -.013f), new Vector2(R - .009f, 0f), new Vector2(Rl - .006f, 0f), new Vector2(Rl - .001f, -.003f),
+            new Vector2(Rl, -.008f), new Vector2(Rl, -.013f),
+            new Vector2(R + .006f, -.018f), new Vector2(R, -.025f), new Vector2(R, -.05f), new Vector2(R - .027f, -.073f),
+            new Vector2(R - .027f, -W + .05f), new Vector2(R, -W + .028f), new Vector2(R, -W + .009f), new Vector2(Rl - .007f, -W + .004f),
+            new Vector2(Rl - .007f, -W - .007f), new Vector2(R - .014f, -W - .009f), new Vector2(R - .041f, -W + .03f),
+            new Vector2(R - .041f, -.074f), new Vector2(R - .02f, -.04f),
+        };
+        float pole = 0f; for (int i = 0; i < sek.Length; i++) { var a = sek[i]; var e = sek[(i + 1) % sek.Length]; pole += a.x * e.y - e.x * a.y; }
+        for (int i = 0; i < sek.Length; i++)
+        {
+            Vector2 a = sek[i], e = sek[(i + 1) % sek.Length], d = e - a;
+            var zew = (pole > 0f ? new Vector2(d.y, -d.x) : new Vector2(-d.y, d.x)).normalized;    // out of the solid
+            var m = i >= 1 && i <= 5 ? (w.poler ? poler : twarz) : i == 0 || i >= 15 ? twarz : beczka;
+            Obrot(b, m, T, rot, a, e, zew);
+        }
+
+        // ---- the hub: a turned boss set back behind the lip, the spokes rising out of its rounded edge
+        float zH = -w.wklesl;
+        var piasta = new[] { new Vector2(0f, zH + .004f), new Vector2(Rh - .012f, zH + .004f), new Vector2(Rh - .003f, zH - .002f), new Vector2(Rh, zH - .012f), new Vector2(Rh, zH - .07f), new Vector2(0f, zH - .07f) };
+        for (int i = 0; i + 1 < piasta.Length; i++)
+        {
+            Vector2 a = piasta[i], e = piasta[i + 1], d = e - a;
+            Obrot(b, twarz, T, rot, a, e, new Vector2(-d.y, d.x).normalized);           // (front, side, back: the left normal is out)
+        }
+        // the centre cap (black, a red ring) and five lug nuts (hexagonal, steel) on the 112 mm circle
+        var cap = new[] { new Vector2(0f, zH + .013f), new Vector2(.021f, zH + .0122f), new Vector2(.027f, zH + .0105f), new Vector2(.03f, zH + .007f), new Vector2(.03f, zH + .003f) };
+        for (int i = 0; i + 1 < cap.Length; i++)
+        {
+            Vector2 a = cap[i], e = cap[i + 1], d = e - a;
+            Obrot(b, i == 1 ? czerwien : dekiel, T, rot, a, e, new Vector2(-d.y, d.x).normalized);
+        }
+        var osZ = rot * Quaternion.Euler(90f, 0f, 0f);
+        for (int i = 0; i < 5; i++)
+        {
+            float f = Mathf.PI * .5f + i * Mathf.PI * 2f / 5f + Mathf.PI / 5f;
+            var p = new Vector3(Mathf.Cos(f) * Pcd, Mathf.Sin(f) * Pcd, zH + .003f);
+            b.Cylinder(beczka, T(p), .0125f, .0035f, 16, osZ, true);                                       // the seat
+            b.Cylinder(nakretka, T(p + new Vector3(0f, 0f, .0035f)), .0098f, .0125f, 6, osZ, false);        // the nut
+            b.Cylinder(nakretka, T(p + new Vector3(0f, 0f, .016f)), .0098f, .003f, 12, osZ, true, false, .0075f);   // its domed top
+        }
+
+        // ---- the brake disc behind the hub (on a car): 330 mm, 26 mm thick, its hat to the hub
+        if (zTarcza)
+        {
+            float zt = zH - .075f;
+            var t = new[] { new Vector2(.07f, zt + .005f), new Vector2(.165f, zt), new Vector2(.165f, zt - .026f), new Vector2(.07f, zt - .026f) };
+            float pt = 0f; for (int i = 0; i < t.Length; i++) { var a = t[i]; var e = t[(i + 1) % t.Length]; pt += a.x * e.y - e.x * a.y; }
+            for (int i = 0; i < t.Length; i++)
+            {
+                Vector2 a = t[i], e = t[(i + 1) % t.Length], d = e - a;
+                Obrot(b, tarcza, T, rot, a, e, (pt > 0f ? new Vector2(d.y, -d.x) : new Vector2(-d.y, d.x)).normalized);
+            }
+        }
+
+        // ---- the spokes
+        int n = w.ramiona;
+        for (int i = 0; i < n; i++)
+        {
+            float th = Mathf.PI * .5f + i * Mathf.PI * 2f / n;
+            var lico = w.toczona ? poler : twarz;
+            if (w.podwojne) { Ramie(b, twarz, lico, T, w, th, -1f); Ramie(b, twarz, lico, T, w, th, 1f); }
+            else Ramie(b, twarz, lico, T, w, th, 0f);
+        }
+    }
+
+    // one edge (a -> e) of a section turned round the rim's axis: Boki quads, smooth round, crisp along the section
+    static void Obrot(BraxChampionsMeshBatch b, Material m, Func<Vector3, Vector3> T, Quaternion rot, Vector2 a, Vector2 e, Vector2 zew)
+    {
+        if ((e - a).sqrMagnitude < 1e-10f) return;
+        Vector3 P(float u, float v)
+        {
+            var q = Vector2.Lerp(a, e, u); float f = v * Mathf.PI * 2f;
+            return T(new Vector3(Mathf.Cos(f) * q.x, Mathf.Sin(f) * q.x, q.y));
+        }
+        // the faces out of the solid: the derivatives' cross against the wanted normal at a cell's middle
+        float u0 = .5f, v0 = .5f / Boki;
+        var du = P(.6f, v0) - P(.4f, v0); var dv = P(u0, v0 + .2f / Boki) - P(u0, v0 - .2f / Boki);
+        float f0 = v0 * Mathf.PI * 2f;
+        var chce = rot * new Vector3(Mathf.Cos(f0) * zew.x, Mathf.Sin(f0) * zew.x, zew.y);
+        b.Surface(m, P, 1, Boki, Vector3.Dot(Vector3.Cross(du, dv), chce) < 0f);
+    }
+
+    // a spoke from the hub to the lip; strona -1 / +1: the half of a pair, 0: a single spoke
+    static void Ramie(BraxChampionsMeshBatch b, Material m, Material lico, Func<Vector3, Vector3> T, Wzor w, float th, float strona)
+    {
+        float r0 = .06f, r1 = R - .006f;                                // (the root buried in the hub, the tip in the lip)
+        float Kat(float v) => th + w.skret * v + strona * (w.rozstaw * Mathf.Pow(v, .85f) + .004f);
+        float Szer(float v) => Mathf.Lerp(w.szerPiasta, w.szerRant, Mathf.Pow(v, 1.2f)) + w.szerRant * .55f * Smooth(.8f, 1f, v);
+        float Przod(float v) => -.011f - (w.wklesl - .009f) * Mathf.Pow(1f - v, 1.7f);
+        float Grub(float v) => Mathf.Lerp(w.grubosc, .03f, v);
+        float Garb(float u) => .0045f * (1f - u * u);                     // the face crowned across
+        Vector3 Pkt(float u, float v, float z, float zwez)
+        {
+            float a = Kat(v), r = Mathf.Lerp(r0, r1, v), hw = Szer(v) * zwez;
+            var er = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f); var et = new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f);
+            return T(er * r + et * (u * hw) + new Vector3(0f, 0f, z));
+        }
+        Vector3 Os(float v) { float a = Kat(v); return new Vector3(-Mathf.Sin(a), Mathf.Cos(a), 0f); }
+        const int nv = 12;
+        // the face, the two sides (drafted 12 % to the back), the back
+        Pow(b, lico, (u, v) => { float uu = u * 2f - 1f; return Pkt(uu, v, Przod(v) + Garb(uu), 1f); }, 6, nv, Vector3.forward, T);
+        foreach (float s in new[] { -1f, 1f })
+            Pow(b, m, (u, v) => Pkt(s * (1f - .12f * u), v, Mathf.Lerp(Przod(v), Przod(v) - Grub(v), u), 1f), 2, nv, Os(.5f) * s, T);
+        Pow(b, m, (u, v) => { float uu = u * 2f - 1f; return Pkt(uu * .88f, v, Przod(v) - Grub(v), 1f); }, 3, nv, Vector3.back, T);
+    }
+
+    // a lofted patch, its faces turned to the wanted side (local direction `chce` at its middle)
+    static void Pow(BraxChampionsMeshBatch b, Material m, Func<float, float, Vector3> P, int nu, int nv, Vector3 chce, Func<Vector3, Vector3> T)
+    {
+        var du = P(.55f, .5f) - P(.45f, .5f); var dv = P(.5f, .55f) - P(.5f, .45f);
+        var want = T(chce) - T(Vector3.zero);
+        b.Surface(m, P, nu, nv, Vector3.Dot(Vector3.Cross(du, dv), want) < 0f);
+    }
+
+    static float Smooth(float a, float b, float v) { float t = Mathf.Clamp01((v - a) / (b - a)); return t * t * (3f - 2f * t); }
+}

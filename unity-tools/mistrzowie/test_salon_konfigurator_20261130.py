@@ -81,8 +81,11 @@ class Obraz(unittest.TestCase):
         # the counter after his picture of the zone (13:05 "Krzesła, biurko, tak samo"): black stone in one slab on a
         # recessed plinth, a thick rounded top reaching past the block; a tall plant in a black planter by the screen
         self.assertIn('blatCzarny = BraxChampionsFoundation.Fotoskan("salon_auto_blat_czarny", "marble_01", 2.6f,', SRC)
-        self.assertIn("b.RoundedBox(blatCzarny, new Vector3(kx, y + 1.015f, 266.5f), new Vector3(2.4f, .07f, .96f), .03f, 3);", SRC)
-        self.assertIn("KB(b, czern, kx - .94f, kx + .94f, y, y + .08f, 266.28f, 266.72f);", SRC)
+        # 16:52 "biurko z takim czerwonym akcentem, ładne, marmurowe": black marble on a red plinth, a red band under the top
+        self.assertIn("b.RoundedBox(blatCzarny, new Vector3(kx, y + 1.015f, 266.5f), new Vector3(2.4f, .08f, .96f), .03f, 3);", SRC)
+        self.assertIn("KB(b, marmurCzarny, kx - 1f, kx + 1f, y + .08f, y + .9f, 266.22f, 266.78f);", SRC)
+        self.assertIn("b.BoxMinMax(czerwien, kx - .92f, kx + .92f, y, y + .08f, 266.3f, 266.7f);", SRC)
+        self.assertIn("b.BoxMinMax(czerwien, kx - 1.005f, kx + 1.005f, y + .9f, y + .975f, 266.215f, 266.785f);", SRC)
         self.assertIn("Donica(b, kx + 4.1f, y, BZ0 + Wall + .42f, .6f, .6f, .62f, 2);", SRC)
         # without his pack: the three catalogue screens stay, a warning, no configurator
         self.assertIn("if (!EkranKonfiguratora(b, kx, y))", SRC); self.assertIn("DO POPRAWKI SALON_AUTO_KONFIGURATOR the owner's picture is missing", SRC)
@@ -127,7 +130,7 @@ class Gra(unittest.TestCase):
         self.assertIn("public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu", KONF)
         self.assertIn("BraxChampionsStanowisko.Wejdz(this, 0);", KONF)
         self.assertIn("BraxChampionsStanowisko.Kadruj(cam, ekran.position, -ekran.forward, ekran.up, szer, wys, out oko, out obrot);", KONF)
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) Wybierz(k);", KONF)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = false; Wybierz(k); }", KONF)
         # the picture's car: the cut-out's material swapped; the real car: a property block on the paint's slots (the shared
         # material is never written), over what the car builder set, the car's own paint kept for the first swatch
         self.assertIn("podglad.sharedMaterial = podglady[wybrany];", KONF)

@@ -18,6 +18,8 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour
     public Rect[] pola = new Rect[0]; public string[] nazwy = new string[0]; public Color[] lakiery = new Color[0];
     public Renderer podglad; public Material[] podglady = new Material[0]; public Renderer[] nadwozie = new Renderer[0]; public int[] gniazda = new int[0];
     public Vector3 okoAuta, celAuta; public int wybrany;
+    public BraxSeat[] siedziska = new BraxSeat[0]; public string[] felgiNazwy = new string[0]; public GameObject[] felgiGrupy = new GameObject[0];
+    public Renderer[] felgaWlasna = new Renderer[0]; public Rect[] polaFelg = new Rect[0]; public int felga;
 }
 namespace UnityEngine
 {

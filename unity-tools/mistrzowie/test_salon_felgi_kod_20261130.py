@@ -1,0 +1,120 @@
+"""Owner 30.11 16:51-17:10 on the showroom: "ta konfiguracja … miało być funkcjonalne. Normalnie siadasz, akcja i wybierasz
+sobie kolor … felgi możesz wymienić"; "biurko z takim czerwonym akcentem, ładne, marmurowe … hokery"; 16:58 "Te felgi …
+tragiczne … do wywalenia wszystkie … zrób lepiej sam"; 16:59 "to nie wygląda, jakby był premium … szary cały … akcenty
+czerwone … kolory"; 17:10 "ta półka też mogła być jakaś lepsza … wszystko takie podciemne … ta gra taka ciemna".
+
+Static checks: five rims made in code (a real 19" section, spokes, hub, nuts, cap; textured metals), on the tuning wall and
+as the configurator's FELGI on the real car (its own rim hidden, the chosen set on, saved), the stools as the configurator's
+seats, the LAKIER / FELGI panel; the bright hall with its red accents and the cars on plinths.
+"""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ED = ROOT / "unity-city/Assets/Editor/Mistrzowie"
+FK = (ED / "BraxChampionsFelgiKod.cs").read_text(encoding="utf-8")
+SALON = (ED / "BraxChampionsSalonAuto.cs").read_text(encoding="utf-8")
+KONF = (ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsKonfigurator.cs").read_text(encoding="utf-8")
+PREV = (ROOT / "unity-tools/mistrzowie/salon_preview/salon_preview.csproj").read_text(encoding="utf-8")
+
+
+def body(src, head, end):
+    i = src.index(head)
+    return src[i:src.index(end, i + len(head))]
+
+
+class FelgiZKodu(unittest.TestCase):
+    def test_five_designs(self):
+        wz = body(FK, "public static readonly Wzor[] Wzory =", "};")
+        self.assertEqual(wz.count("new Wzor {"), 5)
+        for n in ("SPORT Y", "TURBINA", "CZARNE 5", "SIATKA 10", "RACING 6"):
+            self.assertIn('"%s"' % n, wz)
+        self.assertIn("podwojne = true", wz); self.assertIn("skret = .62f", wz)      # a Y pair, a turbine
+
+    def test_a_real_19_inch_rim(self):
+        self.assertIn("public const float R = .2415f, Rl = .2575f, W = .216f, Rh = .075f, Pcd = .056f;", FK)
+        z = body(FK, "public static void Zbuduj(", "\n    // one edge")
+        self.assertIn("new Vector2(R - .027f, -.073f)", z)                            # the drop well
+        self.assertIn("for (int i = 0; i < 5; i++)", z)                               # five lug nuts
+        self.assertIn(".0098f, .0125f, 6, osZ", z)                                    # hexagonal
+        self.assertIn("czerwien", z)                                                  # the cap's red ring
+        r = body(FK, "static void Ramie(", "\n    // a lofted patch")
+        self.assertIn("Mathf.Pow(1f - v, 1.7f)", r)                                   # concave
+        self.assertIn("float Garb(float u) => .0045f * (1f - u * u);", r)             # crowned
+        self.assertIn("w.szerRant * .55f * Smooth(.8f, 1f, v)", r)                    # flared into the lip
+
+    def test_every_surface_a_texture(self):
+        mats = body(FK, "static void Materialy()", "\n    }")
+        self.assertEqual(mats.count("LibraryMetal("), 10)                             # the Metal048A scan in each finish
+        self.assertIn('SourceMaterial("felga_czerwien", "leather_white"', mats)
+        self.assertNotIn("Harbour.Surface", FK)
+
+    def test_shared_templates_for_the_car(self):
+        self.assertIn("public static Transform[] Szablony(Transform parent, string folder, float unit, bool zTarcza = false)", FK)
+        self.assertIn("kont.gameObject.SetActive(false);", FK)
+        self.assertIn("if (zTarcza)", FK)                                             # the brake disc behind the hub on a car
+
+    def test_in_the_preview(self):
+        self.assertIn("BraxChampionsFelgiKod.cs", PREV)
+
+
+class KonfiguratorFelgi(unittest.TestCase):
+    def test_the_car_gets_the_rims(self):
+        self.assertIn('kola = "wheel_wheel_tire", opona = "tire_0", zaciski = "_caliper_$"', SALON)
+        self.assertIn("if (!string.IsNullOrEmpty(a.lakier)) KonfFelgi(root, copy, a);", SALON)
+        f = body(SALON, "static void KonfFelgi(", "\n    }\n")
+        self.assertIn("r.name.EndsWith(a.opona)", f)                                  # the tyre stays
+        self.assertIn("srodki.Count != 4", f)                                         # four wheels, from the calipers
+        self.assertIn("skala = (yMax - yMin) / (2f * BraxChampionsFelgiKod.Rl * K)", f)   # the own rim's diameter
+        self.assertIn("new Vector3(sg > 0f ? xL : xR, yc, c.z), new Vector3(sg, 0f, 0f)", f)   # its outer face, facing out
+        self.assertIn("GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);", f)  # switched at run time
+        self.assertIn("grupa.SetActive(false);", f)
+        self.assertIn("felgiNaAuto = BraxChampionsFelgiKod.Szablony(g, Folder + \"/FelgiAuto\", K, true);", SALON)
+
+    def test_the_screen_switches_them(self):
+        self.assertIn('ZapisFelg = "brax_salon_konfigurator_felgi"', KONF)
+        z = body(KONF, "public void Zaloz(int k)", "\n    }")
+        self.assertIn("foreach (var r in felgaWlasna) if (r) r.enabled = felga == 0;", z)
+        self.assertIn("felgiGrupy[i].SetActive(i == felga);", z)
+        w = body(KONF, "void WybierzFelgi(int k)", "\n    }")
+        self.assertIn("PlayerPrefs.SetInt(ZapisFelg, felga);", w)
+        self.assertIn("naAuto = true;", w)                                            # shown on the car
+        p = body(KONF, "public void Panel(int i, U ui)", "\n    public void Wstal")
+        self.assertIn('trybFelg ? "LAKIER" : "FELGI"', p)                             # the panel's tab
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = true; WybierzFelgi(k); }", p)   # the rims on his picture
+        self.assertIn('new[] { "SERYJNE" }.Concat(BraxChampionsFelgiKod.Wzory.Select(w => w.nazwa))', SALON)
+        self.assertIn("public static readonly float[] KonfFelgaDuza = { 806f, 222f, 1050f, 468f };", SALON)
+
+    def test_sit_down_and_it_opens(self):
+        self.assertIn('konfSiedziska.Add(W.Siedzisko(new Vector3(kx + sx, y + .78f, 267.5f) * K, Vector3.back, "KONFIGURATOR"));', SALON)
+        self.assertIn("konfigurator.siedziska = konfSiedziska.Where(x => x).ToArray();", SALON)
+        self.assertIn("if (siedziska != null) foreach (var s in siedziska) if (s) BraxChampionsStanowisko.Rejestruj(this, s, 0);", KONF)
+        self.assertIn("if (siedziska != null && siedziska.Length > 0) return \"\";", KONF)   # no second AKCJA by the stools
+        self.assertIn('R.HokerSkorzany(korzen, b, "SALON AUTO | konfigurator: hoker"', SALON)   # the region's leather stool
+
+
+class JasnySalon(unittest.TestCase):
+    def test_bright_with_red(self):
+        self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f, new Color(.75f, .76f, .78f)', SALON)
+        self.assertIn('SourceMaterial("salon_auto_sufit", "white_stucco_02"', SALON)
+        self.assertIn('SourceMaterial("salon_auto_sciana", "white_stucco_02"', SALON)
+        self.assertIn("b.BoxMinMax(marmur, x - ColR + .02f, x + ColR - .02f, y0, y1, z - ColR + .02f, z + ColR - .02f);", SALON)
+        self.assertIn("b.BoxMinMax(czerwien, HandX1 + .2f, BX1 - Wall, y + 3.2f, y + 3.35f, BZ0 + Wall, BZ0 + Wall + .05f);", SALON)
+        # letters on the white walls black (white on white was gone)
+        self.assertIn('Letters3D.Text(b, czern, czern, "STREFA TUNINGU"', SALON)
+        self.assertNotRegex(SALON, r'Text\(b, biel, czern, "[A-ZĄĆĘŁŃÓŚŹŻ /]+", new Vector3\([^;]*BZ0 \+ Wall \+ \.01f\)')
+
+    def test_cars_on_plinths(self):
+        self.assertIn("public const float Podest = .1f;", SALON)
+        self.assertIn("float y = a.pietro ? FFL1 + Podest : a.obrotnica ? FFL0 + TurnH : FFL0 + Podest;", SALON)
+        pl = body(SALON, "// ---- every other car on a plinth", "\n        }")
+        self.assertIn("b.RoundedBox(blatCzarny,", pl); self.assertIn("b.RoundedBox(czerwien,", pl)
+
+    def test_configurator_zone(self):
+        self.assertIn("b.BoxMinMax(marmurCzarny, kx - 4.2f, kx + 4.2f, y, y + 4.7f, zs, zs + .03f);", SALON)
+        self.assertIn('"KONFIGURATOR", new Vector3(kx, y + 4.22f, zs + .035f)', SALON)
+
+
+if __name__ == "__main__":
+    unittest.main()
