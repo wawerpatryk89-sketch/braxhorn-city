@@ -703,16 +703,9 @@ public static class BraxChampionsSalonAuto
         KB(b, marmurCzarny, kx - 1f, kx + 1f, y + .08f, y + .9f, 266.22f, 266.78f);
         b.BoxMinMax(czerwien, kx - 1.005f, kx + 1.005f, y + .9f, y + .975f, 266.215f, 266.785f);
         b.RoundedBox(blatCzarny, new Vector3(kx, y + 1.015f, 266.5f), new Vector3(2.4f, .08f, .96f), .03f, 3);
-        // the zone's wall: black marble from the floor to 4.7 m behind the screen, KONFIGURATOR over it on a red line
-        {
-            float zs = BZ0 + Wall;
-            b.BoxMinMax(marmurCzarny, kx - 4.2f, kx + 4.2f, y, y + 4.7f, zs, zs + .03f);
-            if (konfigurator)
-            {
-                BraxChampionsLetters3D.Text(b, biel, czern, "KONFIGURATOR", new Vector3(kx, y + 4.22f, zs + .035f), 0f, .24f, .025f, .2f, 5.6f);
-                b.BoxMinMax(czerwien, kx - 2.2f, kx + 2.2f, y + 4.08f, y + 4.14f, zs + .03f, zs + .045f);
-            }
-        }
+        // the zone's wall: black marble from the floor to 4.7 m behind the screen (his picture carries its own KONFIGURATOR:
+        // no title over it - owner 17:44 "Tutaj się dubluje napis"; the title only over the catalogue screens without it)
+        b.BoxMinMax(marmurCzarny, kx - 4.2f, kx + 4.2f, y, y + 4.7f, BZ0 + Wall, BZ0 + Wall + .03f);
         BraxKatalog.Laptop(kat, new Vector3(kx, y + 1.05f, 266.5f), Vector3.forward, 1);
         if (Model(R.RoslinaMala, "konfigurator: roślina na ladzie", kx + .85f, y + 1.05f, 266.5f, 0f, false)) Roslin++;
         Donica(b, kx + 4.1f, y, BZ0 + Wall + .42f, .6f, .6f, .62f, 2);                                               // (his picture: a tall plant in a black planter by the screen)
@@ -783,35 +776,47 @@ public static class BraxChampionsSalonAuto
     public const float FelgiX0 = 1086.7f, FelgiX1 = 1093.9f;
     public static int Felg;
     static Transform[] felgiNaAuto;
+    public const string FelgiFolder = "Assets/Source/Mistrzowie/SalonWlasciciel/felgi/";
+    public const float MuralW = 6.4f, MuralY0 = 1.0f, CokolH = .36f;
     static void SciankaFelg(BraxChampionsMeshBatch b, float y)
     {
-        // (owner 17:10 "ta półka też mogła być jakaś lepsza … wszystko takie podciemne"): a white marble field in a black steel
-        // frame (the rims stand out on it), three thick brushed-steel shelves with a red lip, each rim in a black cradle
-        float x0 = FelgiX0, x1 = FelgiX1, zs = BZ0 + Wall, ya = y + .25f, yb = y + 3.0f;
-        b.BoxMinMax(biel, x0, x1, ya, yb, zs, zs + .03f);                                                      // the field: white aluminium
-        b.BoxMinMax(czern, x0 - .06f, x1 + .06f, yb, yb + .06f, zs, zs + .07f);                                // its frame
-        b.BoxMinMax(czern, x0 - .06f, x1 + .06f, ya - .06f, ya, zs, zs + .07f);
-        foreach (float xf in new[] { x0 - .06f, x1 }) b.BoxMinMax(czern, xf, xf + .06f, ya, yb, zs, zs + .07f);
-        Felg = 0;
-        float[] polki = { .62f, 1.38f, 2.14f };
-        int n = BraxChampionsFelgiKod.Wzory.Length; float krok = (x1 - x0) / n;
-        for (int r = 0; r < polki.Length; r++)
+        // (owner 17:38 with his photo of rims on black marble: "tam, gdzie masz te felgi na tą ścianę, wstaw to zdjęcie, bo
+        // tam jest tak goło"): his photo 1:1 as the mural (6.4 x 3.6 m, 1 m over the floor) in a black frame, the shelves gone;
+        // the rims made in code on a black marble plinth before it, each in a black cradle, STREFA TUNINGU on its front
+        float x0 = FelgiX0, x1 = FelgiX1, zs = BZ0 + Wall, xc = (x0 + x1) * .5f;
+        var plakat = ObrazWlasciciela("plakat_felgi", FelgiFolder, false);
+        float mw = MuralW, mh = mw * 941f / 1672f;                                                     // his photo's 1672 x 941
+        float my0 = y + MuralY0, my1 = my0 + mh, mz = zs + .06f;
+        b.BoxMinMax(czern, xc - mw * .5f - .06f, xc + mw * .5f + .06f, my0 - .06f, my1 + .06f, zs, mz - .005f);       // the frame
+        if (plakat)
         {
-            float yp = y + polki[r];
-            b.RoundedBoxMinMax(stal, x0 + .02f, x1 - .02f, yp - .06f, yp, zs + .03f, zs + .45f, .012f, 2);        // a shelf: 6 cm of brushed steel
-            b.BoxMinMax(czerwien, x0 + .03f, x1 - .03f, yp - .045f, yp - .015f, zs + .45f, zs + .456f);           // its red lip
-            for (int i = 0; i < n; i++)
-            {
-                float xc = x0 + krok * (i + .5f), zc = zs + .3f - BraxChampionsFelgiKod.W * .5f;
-                foreach (float sx in new[] { -1f, 1f })                                                        // the cradle: two black chocks
-                    b.RoundedBoxMinMax(czern, xc + sx * .19f - .05f, xc + sx * .19f + .05f, yp, yp + .07f, zc - .11f, zc + .11f, .015f, 2);
-                BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(xc, yp + BraxChampionsFelgiKod.Rl + .045f, zs + .3f), Quaternion.identity);
-                Felg++;
-            }
+            Vector3 P(float u, float v) => new Vector3(xc + mw * .5f - u * mw, my1 - v * mh, mz);          // u from the picture's left (east)
+            b.QuadUV(plakat, P(0f, 1f), P(0f, 0f), P(1f, 0f), P(1f, 1f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
         }
-        W.KolizjaMM(x0 * K, x1 * K, y * K, yb * K, zs * K, (zs + .45f) * K);
-        BraxChampionsLetters3D.Text(b, czern, czern, "STREFA TUNINGU", new Vector3((x0 + x1) * .5f, y + 3.6f, zs + .01f), 0f, .2f, .02f, .16f, 8f);
-        Debug.Log("MISTRZOWIE_SALON_FELGI rims=" + Felg + " designs=" + n + " (made in code: BraxChampionsFelgiKod)");
+        else
+        {
+            BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_FELGI_PLAKAT his photo is missing (" + FelgiFolder + "): black marble in its place");
+            b.BoxMinMax(marmurCzarny, xc - mw * .5f, xc + mw * .5f, my0, my1, mz - .01f, mz);
+            BraxChampionsLetters3D.Text(b, biel, czern, "BRAXHORN", new Vector3(xc, my0 + mh * .5f, mz + .005f), 0f, .5f, .04f, .14f, mw - 1f);
+        }
+        // the plinth: black marble, its polished top, a red line at its edge, the zone's name on its front
+        float pz0 = zs + .12f, pz1 = zs + .74f, px0 = xc - 3.35f, px1 = xc + 3.35f;
+        KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pz0, pz1);
+        b.BoxMinMax(blatCzarny, px0 - .01f, px1 + .01f, y + CokolH - .02f, y + CokolH, pz0 - .01f, pz1 + .01f);
+        b.BoxMinMax(czerwien, px0, px1, y + CokolH - .06f, y + CokolH - .03f, pz1, pz1 + .006f);
+        BraxChampionsLetters3D.Text(b, biel, czern, "STREFA TUNINGU", new Vector3(xc, y + .1f, pz1 + .008f), 0f, .12f, .015f, .22f, 5f);
+        Felg = 0;
+        int n = BraxChampionsFelgiKod.Wzory.Length; float krok = (px1 - px0) / n;
+        float zf = pz1 - .16f, zc = zf - BraxChampionsFelgiKod.W * .5f, yp = y + CokolH;
+        for (int i = 0; i < n; i++)
+        {
+            float rx = px0 + krok * (i + .5f);
+            foreach (float sx in new[] { -1f, 1f })                                                            // the cradle: two black chocks
+                b.RoundedBoxMinMax(czern, rx + sx * .19f - .05f, rx + sx * .19f + .05f, yp, yp + .07f, zc - .11f, zc + .11f, .015f, 2);
+            BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(rx, yp + BraxChampionsFelgiKod.Rl + .045f, zf), Quaternion.identity);
+            Felg++;
+        }
+        Debug.Log("MISTRZOWIE_SALON_FELGI rims=" + Felg + " designs=" + n + " mural=" + (plakat ? "his photo" : "missing") + " (made in code: BraxChampionsFelgiKod)");
     }
 
     // the ceilings' lamps (the board's lines of light on the black ceilings): linear fittings 2.4 m long - a black body, a
@@ -1159,9 +1164,9 @@ public static class BraxChampionsSalonAuto
 
     /// <summary>his picture as a lit screen material: 1:1 (no rescale to a power of two - the cut-out and the picture
     /// round it must keep the same sharpness), mip-mapped, clamped</summary>
-    static Material ObrazWlasciciela(string plik)
+    static Material ObrazWlasciciela(string plik, string folder = KonfFolder, bool ekran = true)
     {
-        string path = KonfFolder + plik + ".png";
+        string path = folder + plik + ".png";
         if (!File.Exists(path)) return null;
         var ti = AssetImporter.GetAtPath(path) as TextureImporter;
         if (ti)
@@ -1176,6 +1181,13 @@ public static class BraxChampionsSalonAuto
         }
         var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         if (!tex) return null;
+        if (!ekran)
+        {
+            // a print on the wall (his photo): lit by the hall, nothing glows
+            var pm = BraxChampionsHarbour.Surface("salon_auto_wydruk_" + plik, Color.white, .55f, 0f);
+            pm.SetTexture("_MainTex", tex); EditorUtility.SetDirty(pm);
+            return pm;
+        }
         // lit from behind like every screen of the catalogue: a dark base and the picture as its light
         var mt = BraxChampionsHarbour.Surface("salon_auto_konfigurator_" + plik, new Color(.06f, .06f, .065f), .12f, 0f, new Color(.92f, .92f, .95f));
         mt.SetTexture("_MainTex", tex); mt.SetTexture("_EmissionMap", tex); EditorUtility.SetDirty(mt);

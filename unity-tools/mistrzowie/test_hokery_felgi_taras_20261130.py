@@ -61,15 +61,19 @@ class Felgi(unittest.TestCase):
     def test_the_rims_stand_on_shelves_in_the_tuning_zone(self):
         self.assertIn("        SciankaFelg(b, y);\n", SALON)
         wall = SALON.split("static void SciankaFelg(", 1)[1].split("\n    }\n", 1)[0]
-        self.assertIn("float[] polki = { .62f, 1.38f, 2.14f };", wall)                       # three shelves, 76 cm apart (a rim is 50-53 cm)
-        # 16:58 "Te felgi … tragiczne … do wywalenia wszystkie … zrób lepiej sam": the rims made in code, one column per design,
-        # square to the hall; 17:10 "ta półka też mogła być jakaś lepsza … podciemne": a white field, steel shelves, cradles
-        self.assertIn("int n = BraxChampionsFelgiKod.Wzory.Length; float krok = (x1 - x0) / n;", wall)
-        self.assertIn("BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(xc, yp + BraxChampionsFelgiKod.Rl + .045f, zs + .3f), Quaternion.identity);", wall)
+        # 16:58 "Te felgi … tragiczne … zrób lepiej sam": the rims made in code, one per design, square to the hall;
+        # 17:38 "tam, gdzie masz te felgi na tą ścianę, wstaw to zdjęcie … tak goło": his photo the mural, the shelves gone,
+        # the rims in black cradles on a black marble plinth before it
+        self.assertNotIn("polki", wall)
+        self.assertIn('var plakat = ObrazWlasciciela("plakat_felgi", FelgiFolder, false);', wall)
+        self.assertIn("float mw = MuralW, mh = mw * 941f / 1672f;", wall)                         # his photo 1:1
+        self.assertIn("int n = BraxChampionsFelgiKod.Wzory.Length; float krok = (px1 - px0) / n;", wall)
+        self.assertIn("BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(rx, yp + BraxChampionsFelgiKod.Rl + .045f, zf), Quaternion.identity);", wall)
         self.assertNotIn("R.Felga(", SALON)                                                       # the cut-out rims are off the wall
-        self.assertIn("b.BoxMinMax(biel, x0, x1, ya, yb, zs, zs + .03f);", wall)                 # the white field
-        self.assertIn("b.RoundedBoxMinMax(stal, x0 + .02f, x1 - .02f, yp - .06f, yp, zs + .03f, zs + .45f, .012f, 2);", wall)
+        self.assertIn("KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pz0, pz1);", wall)    # the plinth
+        self.assertIn("b.BoxMinMax(czerwien, px0, px1, y + CokolH - .06f, y + CokolH - .03f, pz1, pz1 + .006f);", wall)
         self.assertIn("// the cradle: two black chocks", wall)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_FELGI_PLAKAT', wall)        # never a silent hole
         self.assertIn('"STREFA TUNINGU"', wall)
         # clear of the service door (x 1095-1096.1) and of the configurator's screen (to x 1083.3)
         x0, x1 = (float(v) for v in re.search(r"FelgiX0 = ([0-9.]+)f, FelgiX1 = ([0-9.]+)f", SALON).groups())

@@ -109,7 +109,7 @@ class Budynek(unittest.TestCase):
         # the only plain colours: the glass and the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
         # (and the configurator's screen: the owner's picture, lit like every screen)
-        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_konfigurator_", "salon_auto_niebieski", "salon_auto_szklo"])
+        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_konfigurator_", "salon_auto_niebieski", "salon_auto_szklo", "salon_auto_wydruk_"])
         # the audit of 30.11 07:43: the big planes carry panels (not black metal), the clad sides a plinth, a ribbed upper
         # storey and fins, the rugs a visible weave, the forecourt a cool grey
         self.assertIn('LibraryMetal("salon_auto_czern", new Color(.11f, .11f, .12f));', SRC)

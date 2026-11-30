@@ -1,0 +1,19 @@
+{
+ "source": "owner 30.11.2026 17:38: his photo of alloy rims on black marble blocks - \"tam, gdzie masz te felgi na tą ścianę, wstaw to zdjęcie, bo tam jest tak goło\" (the STREFA TUNINGU mural, 1:1); 17:43: the BRAXHORN centre cap - \"to będzie nasz kapsel … dawaj na kapsel na nasze felgi\" (cut to its circle by unity-tools/mistrzowie/salon/felgi_wlasciciela.py, the cap of every rim made in code)",
+ "target": "Assets/Source/Mistrzowie/SalonWlasciciel/felgi (install_owner_media.py; BraxChampionsSalonAuto, BraxChampionsFelgiKod)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "fc70314aa5ea8890277eb5ccbccc3eb84864bd6abe38c34abdc6b8db4eb5416c",
+ "cmsSha256": "aefd6cc31e2bb7fc04b89e6a6dd4f3ec8a95a63b9315e66b5f44e164d5eae5ec",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3011136,
+   "sha256": "aefd6cc31e2bb7fc04b89e6a6dd4f3ec8a95a63b9315e66b5f44e164d5eae5ec"
+  }
+ ],
+ "files": {
+  "felgi/kapsel_braxhorn.png": "5c289f2c87cac3dc67847f192625fc6f2c7930edc4bdc34edddca983b50c5473",
+  "felgi/plakat_felgi.png": "85c29ee2f3de9c178746688690e4de587c50537ff4c6938578f565cb9697374f"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

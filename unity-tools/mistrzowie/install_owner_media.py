@@ -30,6 +30,9 @@ assety od właściciela pakować od razu):
   unity-city/Prywatne/braxhorn-mistrzowie-salon-konfigurator-20261130/ his KONFIGURATOR picture (30.11 11:01, the showroom's
                                                         screen) and its PODGLĄD car in the eight paints -> Assets/Source/
                                                         Mistrzowie/SalonWlasciciel/konfigurator/ 1:1; zrodlo/ stays in the pack
+  unity-city/Prywatne/braxhorn-mistrzowie-salon-felgi-20261130/ his photo of rims (30.11 17:38, the tuning wall's mural) and
+                                                        the BRAXHORN centre cap (17:43) -> Assets/Source/Mistrzowie/
+                                                        SalonWlasciciel/felgi/ (plakat_felgi.png, kapsel_braxhorn.png)
 
 Each pack: tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (the owner's CI transfer certificate "Braxhorn camp
 input transfer", release oboz-transfer-key-41749904696) -> parts <= 90 MB with SHA-256 in manifest.json. The private key
@@ -63,7 +66,10 @@ MISTRZOWIE_SRC = ROOT / "unity-city/Assets/Source/Mistrzowie"
 PLAKATY = (("braxhorn-mistrzowie-lototo-20261116", "LototoWlasciciel", "the LOTOTO studio and kolektura carry drawn names"),
            ("braxhorn-mistrzowie-nieruchomosci-20261116", "NieruchomosciWlasciciel", "the real estate office has no poster"),
            # 30.11 11:01: his KONFIGURATOR picture and its PODGLĄD car in the eight paints (salon/konfigurator_podglady.py)
-           ("braxhorn-mistrzowie-salon-konfigurator-20261130", "SalonWlasciciel", "the showroom's configurator keeps its three catalogue screens"))
+           ("braxhorn-mistrzowie-salon-konfigurator-20261130", "SalonWlasciciel", "the showroom's configurator keeps its three catalogue screens"),
+           # 30.11 17:38 / 17:43: his photo of rims (the STREFA TUNINGU mural) and the BRAXHORN centre cap of the rims made in
+           # code (salon/felgi_wlasciciela.py)
+           ("braxhorn-mistrzowie-salon-felgi-20261130", "SalonWlasciciel", "the tuning wall has no mural, the rims' caps are plain black"))
 SA = ROOT / "unity-city/Assets/StreamingAssets/Mistrzowie"
 WIDEO = ROOT / "unity-city/Assets/StreamingAssets/BraxhornWideo"
 TELEWIZOR = ROOT / "unity-city/Assets/BraxhornWideo/BraxTelewizor.cs"

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -35,6 +36,8 @@ public static class BraxChampionsFelgiKod
         new Wzor { nazwa = "TURBINA",   ramiona = 7,  podwojne = false, rozstaw = 0f,   skret = .62f, szerPiasta = .015f, szerRant = .027f, wklesl = .034f, grubosc = .046f, kolor = 1, poler = false },
         new Wzor { nazwa = "CZARNE 5",  ramiona = 5,  podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .024f, szerRant = .047f, wklesl = .062f, grubosc = .055f, kolor = 2, poler = true },
         new Wzor { nazwa = "SIATKA 10", ramiona = 10, podwojne = false, rozstaw = 0f,   skret = 0f,   szerPiasta = .0095f, szerRant = .016f, wklesl = .026f, grubosc = .04f, kolor = 3, poler = false },
+        // owner 17:42 "Zrobisz jakąś felgę, szprychę taką zajebistą": twenty thin spokes in ten pairs, deep, diamond-cut
+        new Wzor { nazwa = "BRAXHORN 20", ramiona = 10, podwojne = true, rozstaw = .052f, skret = 0f, szerPiasta = .0085f, szerRant = .0105f, wklesl = .052f, grubosc = .044f, kolor = 0, poler = true, toczona = true },
         new Wzor { nazwa = "RACING 6",  ramiona = 6,  podwojne = true,  rozstaw = .095f, skret = .12f, szerPiasta = .011f, szerRant = .014f, wklesl = .04f, grubosc = .045f, kolor = 4, poler = true  },
     };
 
@@ -42,7 +45,29 @@ public static class BraxChampionsFelgiKod
     public const float R = .2415f, Rl = .2575f, W = .216f, Rh = .075f, Pcd = .056f;
     public const int Boki = 56;                                     // the segments round the barrel
 
-    static Material srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, czerwien, tarcza;
+    static Material srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, czerwien, tarcza, kapsel;
+    // the BRAXHORN centre cap (owner 17:43 "to będzie nasz kapsel … dawaj na kapsel na nasze felgi"): his picture from his pack
+    // (salon/felgi_wlasciciela.py, install_owner_media.py); without it the cap is plain black with a red ring
+    public const string KapselPlik = "Assets/Source/Mistrzowie/SalonWlasciciel/felgi/kapsel_braxhorn.png";
+    const float Rk = .032f;
+    static Material Kapsel()
+    {
+        if (!File.Exists(KapselPlik)) return null;
+        var ti = AssetImporter.GetAtPath(KapselPlik) as TextureImporter;
+        if (ti)
+        {
+            bool dirty = false;
+            if (ti.maxTextureSize != 512) { ti.maxTextureSize = 512; dirty = true; }
+            if (!ti.mipmapEnabled) { ti.mipmapEnabled = true; dirty = true; }
+            if (ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; dirty = true; }
+            if (dirty) ti.SaveAndReimport();
+        }
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(KapselPlik);
+        if (!tex) return null;
+        var m = BraxChampionsHarbour.Surface("felga_kapsel_braxhorn", Color.white, .35f, .35f);
+        m.SetTexture("_MainTex", tex); EditorUtility.SetDirty(m);
+        return m;
+    }
     static void Materialy()
     {
         srebro = BraxChampionsFoundation.LibraryMetal("felga_srebro", new Color(.82f, .83f, .85f));
@@ -56,6 +81,7 @@ public static class BraxChampionsFelgiKod
         dekiel = BraxChampionsFoundation.LibraryMetal("felga_dekiel", new Color(.06f, .06f, .065f));
         czerwien = BraxChampionsFoundation.SourceMaterial("felga_czerwien", "leather_white", .3f, new Color(.80f, .04f, .05f));
         tarcza = BraxChampionsFoundation.LibraryMetal("felga_tarcza", new Color(.40f, .40f, .41f));               // the brake disc's cast iron
+        kapsel = Kapsel();
     }
     static Material Kolor(int k) => k == 1 ? grafit : k == 2 ? czern : k == 3 ? braz : k == 4 ? tytan : srebro;
 
@@ -123,12 +149,39 @@ public static class BraxChampionsFelgiKod
             Vector2 a = piasta[i], e = piasta[i + 1], d = e - a;
             Obrot(b, twarz, T, rot, a, e, new Vector2(-d.y, d.x).normalized);           // (front, side, back: the left normal is out)
         }
-        // the centre cap (black, a red ring) and five lug nuts (hexagonal, steel) on the 112 mm circle
-        var cap = new[] { new Vector2(0f, zH + .013f), new Vector2(.021f, zH + .0122f), new Vector2(.027f, zH + .0105f), new Vector2(.03f, zH + .007f), new Vector2(.03f, zH + .003f) };
-        for (int i = 0; i + 1 < cap.Length; i++)
+        // the centre cap: his BRAXHORN cap (the bull, the name, the steel ring) on a shallow dome 64 mm, its edge steel; without
+        // his picture black with a red ring. Five lug nuts (hexagonal, steel) on the 112 mm circle
+        if (kapsel)
         {
-            Vector2 a = cap[i], e = cap[i + 1], d = e - a;
-            Obrot(b, i == 1 ? czerwien : dekiel, T, rot, a, e, new Vector2(-d.y, d.x).normalized);
+            Obrot(b, nakretka, T, rot, new Vector2(Rk, zH + .009f), new Vector2(Rk, zH + .002f), Vector2.right);
+            float Z(float r) => zH + .0115f - .0025f * (r / Rk) * (r / Rk);
+            Vector2 U(float x, float yy) => new Vector2(.5f - x / (2f * Rk), .5f + yy / (2f * Rk));   // (seen from the face, +x is left)
+            const int seg = 40, pier = 4;
+            for (int j = 0; j < seg; j++)
+            {
+                float f0 = j * Mathf.PI * 2f / seg, f1 = (j + 1) * Mathf.PI * 2f / seg;
+                for (int r = 0; r < pier; r++)
+                {
+                    float r0 = Rk * r / pier, r1 = Rk * (r + 1) / pier;
+                    Vector3 L(float rr, float f) => new Vector3(Mathf.Cos(f) * rr, Mathf.Sin(f) * rr, Z(rr));
+                    Vector2 UV(float rr, float f) => U(Mathf.Cos(f) * rr, Mathf.Sin(f) * rr);
+                    if (r == 0) b.TriangleUV(kapsel, T(L(0f, 0f)), T(L(r1, f0)), T(L(r1, f1)), UV(0f, 0f), UV(r1, f0), UV(r1, f1));
+                    else
+                    {
+                        b.TriangleUV(kapsel, T(L(r0, f0)), T(L(r1, f0)), T(L(r1, f1)), UV(r0, f0), UV(r1, f0), UV(r1, f1));
+                        b.TriangleUV(kapsel, T(L(r0, f0)), T(L(r1, f1)), T(L(r0, f1)), UV(r0, f0), UV(r1, f1), UV(r0, f1));
+                    }
+                }
+            }
+        }
+        else
+        {
+            var cap = new[] { new Vector2(0f, zH + .013f), new Vector2(.021f, zH + .0122f), new Vector2(.027f, zH + .0105f), new Vector2(.03f, zH + .007f), new Vector2(.03f, zH + .003f) };
+            for (int i = 0; i + 1 < cap.Length; i++)
+            {
+                Vector2 a = cap[i], e = cap[i + 1], d = e - a;
+                Obrot(b, i == 1 ? czerwien : dekiel, T, rot, a, e, new Vector2(-d.y, d.x).normalized);
+            }
         }
         var osZ = rot * Quaternion.Euler(90f, 0f, 0f);
         for (int i = 0; i < 5; i++)

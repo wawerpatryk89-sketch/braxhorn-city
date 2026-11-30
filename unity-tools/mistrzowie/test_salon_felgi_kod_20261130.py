@@ -27,8 +27,8 @@ def body(src, head, end):
 class FelgiZKodu(unittest.TestCase):
     def test_five_designs(self):
         wz = body(FK, "public static readonly Wzor[] Wzory =", "};")
-        self.assertEqual(wz.count("new Wzor {"), 5)
-        for n in ("SPORT Y", "TURBINA", "CZARNE 5", "SIATKA 10", "RACING 6"):
+        self.assertEqual(wz.count("new Wzor {"), 6)
+        for n in ("SPORT Y", "TURBINA", "CZARNE 5", "SIATKA 10", "BRAXHORN 20", "RACING 6"):
             self.assertIn('"%s"' % n, wz)
         self.assertIn("podwojne = true", wz); self.assertIn("skret = .62f", wz)      # a Y pair, a turbine
 
@@ -48,7 +48,9 @@ class FelgiZKodu(unittest.TestCase):
         mats = body(FK, "static void Materialy()", "\n    }")
         self.assertEqual(mats.count("LibraryMetal("), 10)                             # the Metal048A scan in each finish
         self.assertIn('SourceMaterial("felga_czerwien", "leather_white"', mats)
-        self.assertNotIn("Harbour.Surface", FK)
+        # the one picture: his BRAXHORN cap (17:43), from his pack, a print (no light)
+        self.assertEqual(FK.count("Harbour.Surface("), 1)
+        self.assertIn('BraxChampionsHarbour.Surface("felga_kapsel_braxhorn", Color.white, .35f, .35f);', FK)
 
     def test_shared_templates_for_the_car(self):
         self.assertIn("public static Transform[] Szablony(Transform parent, string folder, float unit, bool zTarcza = false)", FK)
@@ -102,7 +104,7 @@ class JasnySalon(unittest.TestCase):
         self.assertIn("b.BoxMinMax(marmur, x - ColR + .02f, x + ColR - .02f, y0, y1, z - ColR + .02f, z + ColR - .02f);", SALON)
         self.assertIn("b.BoxMinMax(czerwien, HandX1 + .2f, BX1 - Wall, y + 3.2f, y + 3.35f, BZ0 + Wall, BZ0 + Wall + .05f);", SALON)
         # letters on the white walls black (white on white was gone)
-        self.assertIn('Letters3D.Text(b, czern, czern, "STREFA TUNINGU"', SALON)
+        self.assertIn('Letters3D.Text(b, biel, czern, "STREFA TUNINGU", new Vector3(xc, y + .1f, pz1 + .008f)', SALON)   # on the black plinth
         self.assertNotRegex(SALON, r'Text\(b, biel, czern, "[A-ZĄĆĘŁŃÓŚŹŻ /]+", new Vector3\([^;]*BZ0 \+ Wall \+ \.01f\)')
 
     def test_cars_on_plinths(self):
@@ -112,8 +114,24 @@ class JasnySalon(unittest.TestCase):
         self.assertIn("b.RoundedBox(blatCzarny,", pl); self.assertIn("b.RoundedBox(czerwien,", pl)
 
     def test_configurator_zone(self):
-        self.assertIn("b.BoxMinMax(marmurCzarny, kx - 4.2f, kx + 4.2f, y, y + 4.7f, zs, zs + .03f);", SALON)
-        self.assertIn('"KONFIGURATOR", new Vector3(kx, y + 4.22f, zs + .035f)', SALON)
+        self.assertIn("b.BoxMinMax(marmurCzarny, kx - 4.2f, kx + 4.2f, y, y + 4.7f, BZ0 + Wall, BZ0 + Wall + .03f);", SALON)
+        # 17:44 "Tutaj się dubluje napis": his picture has its own KONFIGURATOR - the 3D title only without it
+        self.assertEqual(SALON.count('"KONFIGURATOR", new Vector3(kx, y + 4.22f'), 1)
+
+    def test_his_cap_and_mural(self):
+        self.assertIn('public const string KapselPlik = "Assets/Source/Mistrzowie/SalonWlasciciel/felgi/kapsel_braxhorn.png";', FK)
+        self.assertIn("b.TriangleUV(kapsel,", FK)
+        self.assertIn('ObrazWlasciciela("plakat_felgi", FelgiFolder, false)', SALON)
+        self.assertIn('BraxChampionsHarbour.Surface("salon_auto_wydruk_" + plik', SALON)   # a print, no light
+        inst = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
+        self.assertIn('("braxhorn-mistrzowie-salon-felgi-20261130", "SalonWlasciciel",', inst)
+        pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-salon-felgi-20261130"
+        self.assertTrue((pack / "manifest.json").is_file())
+        self.assertTrue((pack / "part-000.cms").is_file())
+        # his pictures never in the clear in the repository
+        self.assertFalse(list((ROOT / "unity-city/Assets/Source/Mistrzowie").glob("SalonWlasciciel/**/*.png")))
+        tool = (ROOT / "unity-tools/mistrzowie/salon/felgi_wlasciciela.py").read_text(encoding="utf-8")
+        self.assertIn("CAP_BOX = (93, 43, 1157, 1107)", tool)
 
 
 if __name__ == "__main__":
