@@ -138,16 +138,28 @@ class KonfiguratorFelgi(unittest.TestCase):
 
 class JasnySalon(unittest.TestCase):
     def test_bright_with_red(self):
-        self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f, new Color(.75f, .76f, .78f)', SALON)
-        # 18:31 "Ten sufit i te szare nie ma tekstury … zakaz używania czegokolwiek w tym kolorze": the ceilings black
-        # textured metal, no beige marble, no grey-brown anywhere in the salon
-        self.assertIn('sufit = BraxChampionsFoundation.LibraryMetal("salon_auto_sufit", new Color(.065f, .065f, .07f));', SALON)
-        self.assertNotIn('"white_stucco_02", 2.5f, new Color(1.02f', SALON); self.assertNotIn('SourceMaterial("salon_auto_marmur", "marble_01"', SALON)
-        self.assertIn('marmur = BraxChampionsFoundation.LibraryMarbleWhite("salon_auto_marmur", Color.white, 1.2f);', SALON)
-        self.assertIn("b.BoxMinMax(czerwien, AX0, BX1 - Wall, yc0 + .12f, yc0 + .2f, AZ0, AZ0 + .012f);", SALON)   # the gallery's red edge
-        self.assertIn('SourceMaterial("salon_auto_sciana", "white_stucco_02"', SALON)
-        self.assertIn("b.BoxMinMax(marmur, x - ColR + .02f, x + ColR - .02f, y0, y1, z - ColR + .02f, z + ColR - .02f);", SALON)
-        self.assertIn("b.BoxMinMax(czerwien, HandX1 + .2f, BX1 - Wall, y + 3.2f, y + 3.35f, BZ0 + Wall, BZ0 + Wall + .05f);", SALON)
+        # 18:31-21:07 ("Ten sufit i te szare … zakaz", "jaki kolor przeważa", "ja już dostarczałem … cały projekt"): his
+        # board as it is - a white stone floor (no yellow grey_tiles, no beige limestone), black ceilings with white LED
+        # lines, black columns, white walls, red LED strips; black is black (no graphite library granite)
+        self.assertIn('posadzka = BraxChampionsFoundation.Fotoskan("salon_auto_posadzka", "marble_01", 3.6f, new Color(.90f, .90f, .89f), BraxChampionsFoundation.MeanMarble01);', SALON)
+        self.assertNotIn('"grey_tiles"', SALON); self.assertNotIn("LibraryMarbleWhite(", SALON); self.assertNotIn("LibraryMarble(", SALON)
+        self.assertIn('sufit = BraxChampionsFoundation.Fotoskan("salon_auto_sufit", "concrete_tile_facade", 2.09f, new Color(.05f, .05f, .055f)', SALON)
+        self.assertIn('marmur = BraxChampionsFoundation.Fotoskan("salon_auto_marmur", "marble_01", 3.6f, new Color(.92f, .92f, .91f)', SALON)
+        self.assertIn('marmurCzarny = BraxChampionsFoundation.Fotoskan("salon_auto_marmur_czarny", "granite_tile", 1.2f, new Color(.09f, .09f, .095f)', SALON)
+        self.assertIn("b.BoxMinMax(ledCzerwony, AX0, BX1 - Wall, yc0 + .12f, yc0 + .2f, AZ0, AZ0 + .012f);", SALON)   # the gallery's red LED edge
+        self.assertIn('Fotoskan("salon_auto_sciana", "white_stucco_02"', SALON)
+        self.assertIn("b.BoxMinMax(blatCzarny, x - ColR + .02f, x + ColR - .02f, y0, y1, z - ColR + .02f, z + ColR - .02f);", SALON)   # black columns
+        self.assertIn("b.BoxMinMax(ledCzerwony, HandX1 + .2f, BX1 - Wall, y + 3.2f, y + 3.35f, BZ0 + Wall, BZ0 + Wall + .05f);", SALON)
+        # the LED materials glow (CityStaticPBR _EmissionColor), white and red
+        self.assertIn('ledBialy = BraxChampionsHarbour.Surface("salon_auto_led_bialy", new Color(1f, .98f, .95f), .3f, 0f, new Color(1.7f, 1.65f, 1.55f));', SALON)
+        self.assertIn('ledCzerwony = BraxChampionsHarbour.Surface("salon_auto_led_czerwony", new Color(.90f, .04f, .05f), .3f, 0f, new Color(1.6f, .05f, .06f));', SALON)
+        # every material inside takes the interior light (the city's blue-sky / olive-ground ambient made white grey-brown)
+        self.assertIn("BraxChampionsInteriorLight.Apply(sufit, BraxChampionsInteriorLight.Ceilings);", SALON)
+        self.assertIn("foreach (var m in new[] { okladzina, fascia, zebra, dach }) BraxChampionsInteriorLight.Facade(m);", SALON)
+        # the turntable: no red inlay (its lathe caps painted the whole disc), its rings without caps, a white LED ring
+        ob = SALON.split("static void Obrotnica(", 1)[1].split("\n    }\n", 1)[0]
+        self.assertEqual(ob.count("Quaternion.identity, false, false);"), 2); self.assertIn("b.Lathe(ledBialy,", ob)
+        self.assertNotIn("db.Lathe(czerwien", SALON)
         # letters on the white walls black (white on white was gone)
         self.assertIn('Letters3D.Text(b, biel, czern, "STREFA TUNINGU", new Vector3(xc, y + .1f, pz1 + .008f)', SALON)   # on the black plinth
         self.assertNotRegex(SALON, r'Text\(b, biel, czern, "[A-ZĄĆĘŁŃÓŚŹŻ /]+", new Vector3\([^;]*BZ0 \+ Wall \+ \.01f\)')

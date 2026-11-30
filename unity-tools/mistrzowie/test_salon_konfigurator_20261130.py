@@ -84,7 +84,7 @@ class Obraz(unittest.TestCase):
         # 16:52 "biurko z takim czerwonym akcentem, ładne, marmurowe": black marble on a red plinth, a red band under the top
         self.assertIn("b.RoundedBox(blatCzarny, new Vector3(kx, y + 1.015f, 266.5f), new Vector3(2.4f, .08f, .96f), .03f, 3);", SRC)
         self.assertIn("KB(b, marmurCzarny, kx - 1f, kx + 1f, y + .08f, y + .9f, 266.22f, 266.78f);", SRC)
-        self.assertIn("b.BoxMinMax(czerwien, kx - .92f, kx + .92f, y, y + .08f, 266.3f, 266.7f);", SRC)
+        self.assertIn("b.BoxMinMax(ledCzerwony, kx - .92f, kx + .92f, y, y + .08f, 266.3f, 266.7f);", SRC)   # the plinth's red LED glow
         self.assertIn("b.BoxMinMax(czerwien, kx - 1.005f, kx + 1.005f, y + .9f, y + .975f, 266.215f, 266.785f);", SRC)
         self.assertIn("Donica(b, kx + 4.1f, y, BZ0 + Wall + .42f, .6f, .6f, .62f, 2);", SRC)
         # without his pack: the three catalogue screens stay, a warning, no configurator

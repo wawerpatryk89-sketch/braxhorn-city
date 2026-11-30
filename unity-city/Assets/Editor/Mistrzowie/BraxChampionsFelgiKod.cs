@@ -99,6 +99,9 @@ public static class BraxChampionsFelgiKod
         tarcza = BraxChampionsFoundation.LibraryMetal("felga_tarcza", new Color(.40f, .40f, .41f));               // the brake disc's cast iron
         kapsel = Kapsel();
         guma = BraxChampionsFoundation.Fotoskan("felga_opona", "rubberized_track", .35f, new Color(.07f, .07f, .075f), BraxChampionsFoundation.MeanRubberTrack);
+        // the rims stand in the salon's hall: its interior light (not the street's)
+        foreach (var m in new[] { srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, czerwien, tarcza, kapsel, guma })
+            if (m) BraxChampionsInteriorLight.Apply(m, BraxChampionsInteriorLight.Walls);
     }
     static Material Kolor(int k) => k == 1 ? grafit : k == 2 ? czern : k == 3 ? braz : k == 4 ? tytan : srebro;
 

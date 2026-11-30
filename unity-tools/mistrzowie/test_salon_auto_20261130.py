@@ -59,8 +59,9 @@ class Budynek(unittest.TestCase):
         # the owner's board (05:31): one black box - a tall black wall over the glass with the name, a red line under it
         self.assertIn("public const float RoofA = Roof;", SRC)
         self.assertGreaterEqual(const("FasciaTop") - (roof - const("SlabR")), 3.5)
-        self.assertIn('BraxChampionsLetters3D.Text(b, biel, czern, "BRAXHORN", new Vector3(xb, y1, BZ1 + p), 0f, 1.5f,', SRC)
-        self.assertIn("b.BoxMinMax(czerwien, BX0 - .03f, BX1 + p + .03f, ycR, ycR + .14f, BZ1 + p, BZ1 + p + .03f);", SRC)
+        # (21:07 "ja już dostarczałem … cały projekt"): the board's lit white letters and its red LED band
+        self.assertIn('BraxChampionsLetters3D.Text(b, ledBialy, czern, "BRAXHORN", new Vector3(xb, y1, BZ1 + p), 0f, 1.5f,', SRC)
+        self.assertIn("b.BoxMinMax(ledCzerwony, BX0 - .03f, BX1 + p + .03f, ycR, ycR + .14f, BZ1 + p, BZ1 + p + .03f);", SRC)
         self.assertNotIn("zloto", SRC)                                        # black, grey and red: no gold
         # the stairs: 29 risers of 18 cm, 28 cm treads (2h + s = 64 cm, the comfortable stair)
         rise = (ffl1 - ffl0) / 29
@@ -91,31 +92,32 @@ class Budynek(unittest.TestCase):
         """owner 30.11 06:37-06:39 (the first pictures after his board): "Gdzie jest premium? Gdzie jest wszystko wykończone
         teksturą? Wszystko, każda jedna ściana ... Zero sztucznych rzeczy" - the board's finish: a light grey polished floor,
         black panelled walls, black ceilings with lines of lamps, red accents; real furniture and plants."""
-        for slug in ("grey_tiles", "corrugated_iron_02", "concrete_tile_facade", "marble_01", "teak_veneer", "leather_white",
+        for slug in ("corrugated_iron_02", "concrete_tile_facade", "marble_01", "teak_veneer", "leather_white",
                      "granite_tile_04", "granite_tile_03", "clean_asphalt", "blue_metal_plate", "concrete_floor_02", "fabric_pattern_05",
                      "garage_floor", "poly_wool_herringbone", "forest_floor", "granite_tile"):
             self.assertIn(slug, POLYHAVEN)
-        self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f,', SRC)
-        # 16:59-17:10 ("szary cały … podciemne … ta gra taka ciemna"): the ceiling and the walls inside white plaster (a
-        # photoscan, tinted), the cladding outside the graphite panels
-        self.assertIn('LibraryMetal("salon_auto_sufit", new Color(.065f, .065f, .07f))', SRC)          # 18:31 the black ceiling
-        self.assertIn('SourceMaterial("salon_auto_sciana", "white_stucco_02", 2.5f,', SRC)
+        # (21:07 his board): the floor large white stone slabs, the ceilings black panels (with the LED lines), the walls
+        # inside white plaster (a photoscan, tinted), the cladding outside black panels (no graphite)
+        self.assertIn('Fotoskan("salon_auto_posadzka", "marble_01", 3.6f, new Color(.90f, .90f, .89f), BraxChampionsFoundation.MeanMarble01)', SRC)
+        self.assertIn('Fotoskan("salon_auto_sufit", "concrete_tile_facade", 2.09f, new Color(.05f, .05f, .055f)', SRC)
+        self.assertIn('Fotoskan("salon_auto_sciana", "white_stucco_02", 2.5f,', SRC)
         self.assertIn("white_stucco_02", POLYHAVEN)
         for m in ("salon_auto_okladzina", "salon_auto_fascia"):
-            self.assertIn('SourceMaterial("%s", "concrete_tile_facade", 2.09f,' % m, SRC)
+            self.assertIn('Fotoskan("%s", "concrete_tile_facade", 2.09f, new Color(.0' % m, SRC)
         self.assertIn('LibraryMetal("salon_auto_czern"', SRC); self.assertIn('LibraryMetal("salon_auto_biel"', SRC)
         self.assertIn('SourceMaterial("salon_auto_czerwien", "leather_white", .5f,', SRC)
         self.assertNotIn("tynk", SRC)
         # the only plain colours: the glass and the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
-        # (and the configurator's screen: the owner's picture, lit like every screen)
-        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_konfigurator_", "salon_auto_niebieski", "salon_auto_szklo", "salon_auto_wydruk_"])
+        # (and the configurator's screen: the owner's picture, lit like every screen; the board's LED lines, white and red)
+        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_konfigurator_", "salon_auto_led_bialy", "salon_auto_led_czerwony",
+                                         "salon_auto_niebieski", "salon_auto_szklo", "salon_auto_wydruk_"])
         # the audit of 30.11 07:43: the big planes carry panels (not black metal), the clad sides a plinth, a ribbed upper
         # storey and fins, the rugs a visible weave, the forecourt a cool grey
-        self.assertIn('LibraryMetal("salon_auto_czern", new Color(.11f, .11f, .12f));', SRC)
+        self.assertIn('LibraryMetal("salon_auto_czern", new Color(.06f, .06f, .065f));', SRC)   # 21:00 black, not graphite
         self.assertNotRegex(SRC, r"Box\(czern, polnoc \? a : a, bandEnd")
         for s2 in ("Zewn(zebra, a, e, FFL1 + .25f, FasciaTop, .02f, .05f);", "if (!wOtworze) Zewn(fascia, uf - .1f, uf + .1f, FFL0 + .5f, FasciaTop, .02f, .22f);",
-                   'SourceMaterial("salon_auto_dywan", "fabric_pattern_05", 1.1f,', 'Fotoskan("salon_auto_granit", "granite_tile_04", 2f,',
+                   'Fotoskan("salon_auto_dywan", "fabric_pattern_05", 1.1f, new Color(.62f, .47f, .33f)', 'Fotoskan("salon_auto_granit", "granite_tile_04", 2f,',
                    "KB(b, podnosnik, 1095.05f, 1096.05f, FFL0, FFL0 + 2.14f, BZ0 + .14f, BZ0 + .19f);"):
             self.assertIn(s2, SRC)
         # owner 30.11 08:19 ("nic nie wymyślamy ... Żadnych tandetnych rzeczy"): no prop faked from primitive shapes - the
@@ -142,16 +144,19 @@ class Budynek(unittest.TestCase):
             self.assertNotIn(f, SRC)
         # working screens and monitors from the catalogue, not black boxes
         self.assertGreaterEqual(SRC.count("BraxKatalog.Tv(kat,"), 2); self.assertGreaterEqual(SRC.count("BraxKatalog.Monitor(kat,"), 4)
-        # the ceilings' lines of lamps: fittings (a black body, a white lens), between the columns' lines, none across a void's edge
+        # the ceilings' lines of lamps: LED fittings (a black body, a glowing white lens), one row per column module (the
+        # board's dense lines), between the columns' lines, none across a void's edge
         self.assertIn("static void Oprawy(", SRC); self.assertNotIn("Downlighty", SRC)
+        self.assertIn("for (int k = 0; k < 25; k++)", SRC)
+        self.assertIn("b.BoxMinMax(ledBialy, x - .045f, x + .045f, yc - .075f, yc - .06f, z - pol + .03f, z + pol - .03f);", SRC)
         mod, bx0 = const("ModN"), const("BX0")
-        linie = [bx0 + mod * (k + .5) for k in range(0, 25, 2)]
+        linie = [bx0 + mod * (k + .5) for k in range(25)]
         for cx in (1052.4, 1064.8, 1077.2, 1089.6):
             self.assertGreater(min(abs(x - cx) for x in linie), .3 + .06 + .5)   # clear of every column (and the atrium's girders)
         self.assertIn("if (x > AX0 && !atrium && z + pol > AZ0) continue;", SRC)
         # the board's entrance portal, the planters before the glass, the café, the glass sales offices
         for s in ("foreach (float px in new[] { cx0, cx1 - .3f }) KB(b, fascia,", '"KAWIARNIA"', '"FINANSOWANIE / LEASING"',
-                  "Przeszklenie(b, false, oz1, ox0, oxm, y, yt, (1060.6f, 1061.8f));"):
+                  "Przeszklenie(b, false, oz1, ox0, oxm, y, yt, (1060.6f, 1061.8f), true);"):
             self.assertIn(s, SRC)
         # the sales offices leave the way to the stairs' foot behind them (the stairs 1.6 m wide by the south wall)
         oz0 = float(re.search(r"oz0 = ([0-9.]+)f", SRC).group(1))

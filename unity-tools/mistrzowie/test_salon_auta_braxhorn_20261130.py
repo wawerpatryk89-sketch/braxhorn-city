@@ -84,9 +84,13 @@ class PlakatIVip(unittest.TestCase):
         self.assertEqual(list(m["files"]), ["plakaty/plakat_sport_cars.png"])
         self.assertFalse(list((ROOT / "unity-city/Assets/Source/Mistrzowie").glob("SalonWlasciciel/plakaty/*.png")))
         self.assertIn("if (!PlakatRecepcji(b, rx, y, wz1))", SALON)                  # the letters only without it
-        self.assertIn("public const float PlakatW = 7.2f,", SALON)
-        self.assertIn("float w = PlakatW, h = w * 941f / 1672f, y0 = y + .08f;", SALON)
-        self.assertLessEqual(.08 + 7.2 * 941 / 1672 + .05, 4.2)                        # on the 4.2 m brand wall
+        # 18:43-18:44 "Czemu nie dałeś go na całą tą ścianę … jako mural na tą całą ścianę": from the floor to the gallery's
+        # ceiling, the black wall as wide as the poster (0.3 m each side), a red LED line framing it
+        self.assertIn("public const float PlakatH = 4.62f, PlakatW = PlakatH * 1672f / 941f,", SALON)
+        self.assertIn("float h = PlakatH, w = PlakatW, y0 = y + .1f;", SALON)
+        self.assertIn("wx0 = rx - PlakatW * .5f - .3f, wx1 = rx + PlakatW * .5f + .3f, wy1 = FFL1 - Slab1;", SALON)
+        self.assertLessEqual(.1 + 4.62 + .06, 5.4 - .4 - .18)                          # under the gallery's ceiling
+        self.assertIn("b.BoxMinMax(ledCzerwony, rx - w * .5f - .06f, rx + w * .5f + .06f, y0 - .06f, y0 + h + .06f, wz1, wz1 + .03f);", SALON)
         self.assertIn("        Billboard(b, yg);\n", SALON)
         bill = SALON.split("static void Billboard(", 1)[1].split("\n    }\n", 1)[0]
         self.assertIn("KB(b, okladzina, BillX0, BillX1, yg + .66f, yg + BillH, z0, z1);", bill)   # one solid slab, no thin posts
@@ -99,7 +103,9 @@ class PlakatIVip(unittest.TestCase):
     def test_vip_offices(self):
         # 18:32 "A to VIP? Strefa czy wieśniaków? Bo wygląda strasznie"
         o = SALON.split("// ---- the sales offices (the board's BIURA SPRZEDAŻY)", 1)[1].split("// ---- the configurator", 1)[0]
-        self.assertIn("KB(b, marmurCzarny, ox0, ox1, y, yt, oz0 - .25f, oz0);", o)      # the back wall black marble
+        self.assertIn("KB(b, sciana, ox0, ox1, y, yt, oz0 - .25f, oz0);", o)           # the back wall white, his poster on it
+        self.assertIn('BraxChampionsLetters3D.Text(b, ledCzerwony, czerwien, "BIURA VIP"', o)   # red LED letters
+        self.assertEqual(o.count("yt, (1060.6f, 1061.8f), true);") + o.count("yt, (1066.2f, 1067.4f), true);") + o.count("(oz1, oz1), true);"), 3)   # frameless glass
         self.assertIn('Model(R.Fotel, "biuro VIP: fotel doradcy"', o)
         self.assertIn('Model(R.FotelKoniak, "biuro VIP: fotel klienta"', o)
         self.assertIn('Model(R.LampaWiszaca, "biuro VIP: lampa"', o)

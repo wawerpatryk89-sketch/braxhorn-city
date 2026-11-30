@@ -74,7 +74,8 @@ class Felgi(unittest.TestCase):
         self.assertIn("b.BoxMinMax(marmurJasny, px0 - .01f, px1 + .01f, y + PietroH - .02f, y + PietroH, pz0 - .01f, pzS + .01f);", wall)
         self.assertIn("b.BoxMinMax(marmurJasny, px0 - .01f, px1 + .01f, y + CokolH - .02f, y + CokolH, pzS, pz1 + .01f);", wall)
         self.assertNotIn("blatCzarny", wall)
-        self.assertIn('marmurJasny = BraxChampionsFoundation.LibraryMarbleWhite("salon_auto_marmur_jasny", Color.white, 1.2f);', SALON)
+        # (21:07 his board: the light stone the floor's white stone, no beige limestone)
+        self.assertIn('marmurJasny = BraxChampionsFoundation.Fotoskan("salon_auto_marmur_jasny", "marble_01", 3.6f, new Color(.92f, .92f, .91f), BraxChampionsFoundation.MeanMarble01);', SALON)
         self.assertIn("public const float MuralW = 7f, MuralH = 3.66f, CokolH = .36f, PietroH = .95f;", SALON)
         # 18:07 "te zdjęcie na całą szerokość i trochę daj śmiało niżej": as wide as the plinth (px1 - px0 = 7 m), from the
         # high step's top; cropped (not squashed) to stay under the ceiling (FFL1 - Slab1 - FFL0 = 4.82 m)
@@ -87,7 +88,7 @@ class Felgi(unittest.TestCase):
         self.assertIn("BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(rx, yp + BraxChampionsFelgiKod.Rl + .045f, zf), Quaternion.identity);", wall)
         self.assertNotIn("R.Felga(", SALON)                                                       # the cut-out rims are off the wall
         self.assertIn("KB(b, marmurCzarny, px0, px1, y, y + CokolH - .02f, pzS, pz1);", wall)    # the low step
-        self.assertIn("b.BoxMinMax(czerwien, px0, px1, y + CokolH - .06f, y + CokolH - .03f, pz1, pz1 + .006f);", wall)
+        self.assertIn("b.BoxMinMax(ledCzerwony, px0, px1, y + CokolH - .06f, y + CokolH - .03f, pz1, pz1 + .006f);", wall)   # a red LED line
         self.assertIn("// the cradle: two black chocks", wall)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_FELGI_PLAKAT', wall)        # never a silent hole
         self.assertIn('"STREFA TUNINGU"', wall)
