@@ -126,12 +126,14 @@ public class BraxChampionsTrawa3D : MonoBehaviour
                 {
                     float y = dane.latkaY[l], dx = cx - p.x, dy = y - p.y, dz = cz - p.z;
                     if (dx * dx + dy * dy + dz * dz > r2) continue;
-                    if (!GeometryUtility.TestPlanesAABB(plaszczyzny, new Bounds(new Vector3(cx, y + .25f, cz), new Vector3(kaw + 1f, .9f, kaw + 1f)))) continue;
+                    // 30.11 (owner 01:15 "trawa się źle rysuje"): made as soon as it is in reach, in view or not - a piece made
+                    // only once it came into view stayed bare for frames as the camera turned (grass popping in round the player)
                     if (porcje[l] == null)
                     {
                         if (nowe >= naKlatke) continue;              // the rest in the next frames (made before they are close)
                         porcje[l] = Zrob(l); zrobione.Add(l); nowe++;
                     }
+                    if (!GeometryUtility.TestPlanesAABB(plaszczyzny, new Bounds(new Vector3(cx, y + .25f, cz), new Vector3(kaw + 1f, .9f, kaw + 1f)))) continue;
                     foreach (var arr in porcje[l])
                     {
                         Graphics.DrawMeshInstanced(siatka, 0, material, arr, arr.Length, mpb, ShadowCastingMode.Off, true, warstwa, cam, LightProbeUsage.Off);
