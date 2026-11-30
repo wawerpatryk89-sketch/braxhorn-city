@@ -56,7 +56,12 @@ class Budynek(unittest.TestCase):
         ffl0, ffl1, roof = const("FFL0"), const("FFL1"), const("Roof")
         self.assertGreater(ffl1 - const("Slab1") - ffl0, 4.5)                # the hall's clear height
         self.assertGreater(roof - const("SlabR") - ffl1, 4.0)                # the gallery's
-        self.assertGreater(const("RoofA"), roof + 3)                         # the corner lantern over the main roof
+        # the owner's board (05:31): one black box - a tall black wall over the glass with the name, a red line under it
+        self.assertIn("public const float RoofA = Roof;", SRC)
+        self.assertGreaterEqual(const("FasciaTop") - (roof - const("SlabR")), 3.5)
+        self.assertIn('BraxChampionsLetters3D.Text(b, biel, czern, "BRAXHORN", new Vector3(xb, y1, BZ1 + p), 0f, 1.5f,', SRC)
+        self.assertIn("b.BoxMinMax(czerwien, BX0 - .03f, BX1 + p + .03f, ycR, ycR + .14f, BZ1 + p, BZ1 + p + .03f);", SRC)
+        self.assertNotIn("zloto", SRC)                                        # black, grey and red: no gold
         # the stairs: 29 risers of 18 cm, 28 cm treads (2h + s = 64 cm, the comfortable stair)
         rise = (ffl1 - ffl0) / 29
         self.assertAlmostEqual(rise, .18, places=2)
@@ -71,11 +76,10 @@ class Budynek(unittest.TestCase):
         self.assertAlmostEqual((302 - 262) / 2.5, 16, places=6)
         self.assertAlmostEqual((const("AZ0") - 262) / 2.5 % 1, 0, places=6)
         self.assertAlmostEqual((302 - const("WestGlassZ0")) / 2.5 % 1, 0, places=6)
-        # the entrance midway between the columns, never on one
-        door = 1040 + 7.5 * 2.48
-        cols = [1052.4, 1064.8, 1077.2, 1089.6]
-        self.assertGreater(min(abs(door - c) for c in cols), 5)
-        self.assertIn("DoorX0 = BX0 + 7 * ModN, DoorX1 = BX0 + 8 * ModN", SRC)
+        # the entrance into the atrium, on the turntable's axis (the board's plan), a clear bay between mullions
+        self.assertIn("DoorX0 = BX0 + 20 * ModN, DoorX1 = BX0 + 21 * ModN", SRC)
+        self.assertIn("TurnX = BX0 + 20.5f * ModN", SRC)
+        self.assertGreater(1040 + 20 * 2.48, ax0)
 
     def test_every_void_guarded_and_collided(self):
         for s in ("Balustrada(b, AX0, BX1 - .3f, AZ0, AZ0, y);", "Balustrada(b, AX0, AX0, AZ0, BZ1 - .3f, y);",
@@ -92,7 +96,7 @@ class Budynek(unittest.TestCase):
         self.assertIn('LibraryMetal("salon_auto_czern"', SRC)
         # the only plain colours: glass, the screen, the letters' white, the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
-        self.assertEqual(sorted(plain), ["salon_auto_biel", "salon_auto_ekran", "salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
+        self.assertEqual(sorted(plain), ["salon_auto_biel", "salon_auto_czerwien", "salon_auto_ekran", "salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
         self.assertNotIn("_EmissionColor", SRC)                               # nothing glows (the owner's rule)
 
 
@@ -113,11 +117,15 @@ class Auta(unittest.TestCase):
     def test_the_revuelto_turns_on_its_turntable(self):
         self.assertIn("var spin = obr.gameObject.AddComponent<BraxChampionsObrot>();", SRC)
         self.assertIn('rodzic = obr;', SRC)
+        # the board's zones: the services on the pylon, KOMIS, SERWIS, the tuning zone, SALON VIP, the sales desks
+        for s in ('"SALON AUT", "KOMIS", "SKUP AUT", "SERWIS", "TUNING", "DETAILING"', '"KOMIS"', '"SERWIS / ODBIÓR AUTA"', '"STREFA TUNINGU"', '"SALON VIP"', '"BIURA SPRZEDAŻY"'):
+            self.assertIn(s, SRC)
         # its sweep (half the car's diagonal) inside the disc, clear of the atrium's columns
-        r, tx, tz = const("TurnR"), const("TurnX"), const("TurnZ")
+        r, tx, tz = const("TurnR"), 1040 + 20.5 * 2.48, const("TurnZ")
         self.assertGreater(r, ((4.95 / 2) ** 2 + (2.27 / 2) ** 2) ** .5)
-        for cx in (1077.2, 1089.6):
-            self.assertGreater(((tx - cx) ** 2 + (tz - 288.667) ** 2) ** .5, r + .9 + .3)
+        # the atrium clear of columns (two steel girders carry its roof); the gallery's edge 6 m and more behind the disc
+        self.assertIn("if (atrium) b.BoxMinMax(czern, cx - .2f, cx + .2f, yA - .7f, yA, AZ0, BZ1 - .25f);", SRC)
+        self.assertGreater(tz - const("AZ0"), r + .9 + 5)
 
 
 if __name__ == "__main__":
