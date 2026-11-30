@@ -1,0 +1,18 @@
+{
+ "source": "owner 30.11.2026 18:12: his poster \"BRAXHORN SALON SAMOCHODOWY - SPORT CARS\" (our cars) - \"Do salonu napewno znajdziesz gdzieś miejsce na to i bilbord na mieście\" (the print in the hall, the street billboard)",
+ "target": "Assets/Source/Mistrzowie/SalonWlasciciel/plakaty (install_owner_media.py; BraxChampionsSalonAuto)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "2e260e7900b629a3c97e90d15bb280a594be6accac5cbf35b0e33a58717610c1",
+ "cmsSha256": "6ad39d99a4cf6d71887cabc1f8ae92b1d4f31a7a1ca3feb0b75ea5d1d45e735d",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 2150976,
+   "sha256": "6ad39d99a4cf6d71887cabc1f8ae92b1d4f31a7a1ca3feb0b75ea5d1d45e735d"
+  }
+ ],
+ "files": {
+  "plakaty/plakat_sport_cars.png": "72d8ce85efc59c1d490d26cf7e938fc68651b90ac7fe58b9e29c841f96c6ecf7"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

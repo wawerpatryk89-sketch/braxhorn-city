@@ -75,5 +75,38 @@ class Paczka(unittest.TestCase):
         self.assertIn("if a.get('normalized'):", cars)
 
 
+class PlakatIVip(unittest.TestCase):
+    def test_his_poster_at_the_reception_and_on_the_billboard(self):
+        # 18:12 "Do salonu … miejsce na to i bilbord na mieście"; 18:31 "Na recepcji miałeś dać te zdjęcie"
+        inst = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
+        self.assertIn('("braxhorn-mistrzowie-salon-plakaty-20261130", "SalonWlasciciel",', inst)
+        m = json.loads((ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-salon-plakaty-20261130/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(m["files"]), ["plakaty/plakat_sport_cars.png"])
+        self.assertFalse(list((ROOT / "unity-city/Assets/Source/Mistrzowie").glob("SalonWlasciciel/plakaty/*.png")))
+        self.assertIn("if (!PlakatRecepcji(b, rx, y, wz1))", SALON)                  # the letters only without it
+        self.assertIn("public const float PlakatW = 7.2f,", SALON)
+        self.assertIn("float w = PlakatW, h = w * 941f / 1672f, y0 = y + .08f;", SALON)
+        self.assertLessEqual(.08 + 7.2 * 941 / 1672 + .05, 4.2)                        # on the 4.2 m brand wall
+        self.assertIn("        Billboard(b, yg);\n", SALON)
+        bill = SALON.split("static void Billboard(", 1)[1].split("\n    }\n", 1)[0]
+        self.assertIn("KB(b, okladzina, BillX0, BillX1, yg + .66f, yg + BillH, z0, z1);", bill)   # one solid slab, no thin posts
+        self.assertNotIn("Cylinder", bill)
+        self.assertIn("foreach (float sg in new[] { 1f, -1f })", bill)                # both faces
+        self.assertIn("Vector3 P(float u, float v) => new Vector3(xc + sg * (w * .5f - u * w), v0 + h - v * h, zf + sg * .045f);", bill)
+        # on the salon's own site (x 1015..1113, z 255..313), east of the glass (x 1102)
+        self.assertIn("BillX0 = 1102.6f, BillX1 = 1109.4f, BillZ = 309.5f", SALON)
+
+    def test_vip_offices(self):
+        # 18:32 "A to VIP? Strefa czy wieśniaków? Bo wygląda strasznie"
+        o = SALON.split("// ---- the sales offices (the board's BIURA SPRZEDAŻY)", 1)[1].split("// ---- the configurator", 1)[0]
+        self.assertIn("KB(b, marmurCzarny, ox0, ox1, y, yt, oz0 - .25f, oz0);", o)      # the back wall black marble
+        self.assertIn('Model(R.Fotel, "biuro VIP: fotel doradcy"', o)
+        self.assertIn('Model(R.FotelKoniak, "biuro VIP: fotel klienta"', o)
+        self.assertIn('Model(R.LampaWiszaca, "biuro VIP: lampa"', o)
+        self.assertIn('"BIURA VIP"', o)
+        self.assertIn("KB(b, marmurCzarny, dx - 1f, dx + 1f, y + .08f, y + .68f, dz - .38f, dz + .38f);", o)
+        self.assertNotIn("drewno", o)                                                   # the teak desk is gone
+
+
 if __name__ == "__main__":
     unittest.main()

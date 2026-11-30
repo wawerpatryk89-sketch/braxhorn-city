@@ -135,7 +135,12 @@ class KonfiguratorFelgi(unittest.TestCase):
 class JasnySalon(unittest.TestCase):
     def test_bright_with_red(self):
         self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f, new Color(.75f, .76f, .78f)', SALON)
-        self.assertIn('SourceMaterial("salon_auto_sufit", "white_stucco_02"', SALON)
+        # 18:31 "Ten sufit i te szare nie ma tekstury … zakaz używania czegokolwiek w tym kolorze": the ceilings black
+        # textured metal, no beige marble, no grey-brown anywhere in the salon
+        self.assertIn('sufit = BraxChampionsFoundation.LibraryMetal("salon_auto_sufit", new Color(.065f, .065f, .07f));', SALON)
+        self.assertNotIn('"white_stucco_02", 2.5f, new Color(1.02f', SALON); self.assertNotIn('SourceMaterial("salon_auto_marmur", "marble_01"', SALON)
+        self.assertIn('marmur = BraxChampionsFoundation.LibraryMarbleWhite("salon_auto_marmur", Color.white, 1.2f);', SALON)
+        self.assertIn("b.BoxMinMax(czerwien, AX0, BX1 - Wall, yc0 + .12f, yc0 + .2f, AZ0, AZ0 + .012f);", SALON)   # the gallery's red edge
         self.assertIn('SourceMaterial("salon_auto_sciana", "white_stucco_02"', SALON)
         self.assertIn("b.BoxMinMax(marmur, x - ColR + .02f, x + ColR - .02f, y0, y1, z - ColR + .02f, z + ColR - .02f);", SALON)
         self.assertIn("b.BoxMinMax(czerwien, HandX1 + .2f, BX1 - Wall, y + 3.2f, y + 3.35f, BZ0 + Wall, BZ0 + Wall + .05f);", SALON)

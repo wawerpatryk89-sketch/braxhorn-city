@@ -33,6 +33,9 @@ assety od właściciela pakować od razu):
   unity-city/Prywatne/braxhorn-mistrzowie-salon-felgi-20261130/ his photo of rims (30.11 17:38, the tuning wall's mural) and
                                                         the BRAXHORN centre cap (17:43) -> Assets/Source/Mistrzowie/
                                                         SalonWlasciciel/felgi/ (plakat_felgi.png, kapsel_braxhorn.png)
+  unity-city/Prywatne/braxhorn-mistrzowie-salon-plakaty-20261130/ his poster BRAXHORN SALON SAMOCHODOWY - SPORT CARS (30.11
+                                                        18:12: the hall's print, the street billboard) -> Assets/Source/
+                                                        Mistrzowie/SalonWlasciciel/plakaty/plakat_sport_cars.png
 
 Each pack: tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (the owner's CI transfer certificate "Braxhorn camp
 input transfer", release oboz-transfer-key-41749904696) -> parts <= 90 MB with SHA-256 in manifest.json. The private key
@@ -69,7 +72,9 @@ PLAKATY = (("braxhorn-mistrzowie-lototo-20261116", "LototoWlasciciel", "the LOTO
            ("braxhorn-mistrzowie-salon-konfigurator-20261130", "SalonWlasciciel", "the showroom's configurator keeps its three catalogue screens"),
            # 30.11 17:38 / 17:43: his photo of rims (the STREFA TUNINGU mural) and the BRAXHORN centre cap of the rims made in
            # code (salon/felgi_wlasciciela.py)
-           ("braxhorn-mistrzowie-salon-felgi-20261130", "SalonWlasciciel", "the tuning wall has no mural, the rims' caps are plain black"))
+           ("braxhorn-mistrzowie-salon-felgi-20261130", "SalonWlasciciel", "the tuning wall has no mural, the rims' caps are plain black"),
+           # 30.11 18:12: his poster of our cars - the hall's print and the street billboard (salon/plakaty_wlasciciela.py)
+           ("braxhorn-mistrzowie-salon-plakaty-20261130", "SalonWlasciciel", "no poster in the hall, no billboard on the street"))
 SA = ROOT / "unity-city/Assets/StreamingAssets/Mistrzowie"
 WIDEO = ROOT / "unity-city/Assets/StreamingAssets/BraxhornWideo"
 TELEWIZOR = ROOT / "unity-city/Assets/BraxhornWideo/BraxTelewizor.cs"

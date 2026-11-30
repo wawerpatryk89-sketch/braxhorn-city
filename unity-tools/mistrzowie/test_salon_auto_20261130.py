@@ -98,7 +98,7 @@ class Budynek(unittest.TestCase):
         self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f,', SRC)
         # 16:59-17:10 ("szary cały … podciemne … ta gra taka ciemna"): the ceiling and the walls inside white plaster (a
         # photoscan, tinted), the cladding outside the graphite panels
-        self.assertIn('SourceMaterial("salon_auto_sufit", "white_stucco_02", 2.5f,', SRC)
+        self.assertIn('LibraryMetal("salon_auto_sufit", new Color(.065f, .065f, .07f))', SRC)          # 18:31 the black ceiling
         self.assertIn('SourceMaterial("salon_auto_sciana", "white_stucco_02", 2.5f,', SRC)
         self.assertIn("white_stucco_02", POLYHAVEN)
         for m in ("salon_auto_okladzina", "salon_auto_fascia"):
