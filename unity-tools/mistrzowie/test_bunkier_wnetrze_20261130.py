@@ -1,5 +1,5 @@
 """30.11.2026 (owner 01:03-01:19): the classics' bunker premium - the asphalt road in with kerbs, every wall a real texture
-(glazed tiles under whitewashed brick, board-marked concrete, a stone-clad portal), and the PRL office, workshop and bar from
+(glazed tiles under whitewashed brick, board-marked concrete, a stone-clad portal), and the PRL office, workshop and the Kujawiak display (no bar, owner 01:57) from
 the owner's two packs (bunkier.zip, b7nkier2.zip)."""
 import json
 import re
@@ -54,6 +54,9 @@ class Paczka(unittest.TestCase):
         # owner 01:45: an old sofa, stools, a small table before the armchairs
         for n in ("sofa_stara", "stolik_kawowy", "taboret_drewniany", "stolek_barowy"):
             self.assertIn('Postaw("%s"' % n, WN)
+        # owner 01:57: "żadnego baru nie kazałem robić … to miało być na wystawkę" - the figure and its sign on show, no counter
+        self.assertNotIn("static void Bar(", WN)
+        self.assertIn("static void Wystawka()", WN)
 
 
 class Wykonczenie(unittest.TestCase):

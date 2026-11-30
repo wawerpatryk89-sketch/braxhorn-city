@@ -19,7 +19,7 @@ using W = BraxWnetrzaKit;
 ///     Belma badges), the tyre machine, the compressor, the oil dispenser, the engine on its stand, three stacks of tyres side
 ///     by side along the wall, the CPN jerrycans, the workshop signs, the ticket punch board, the bus stop sign; Poly Haven's
 ///     tool chest, vice, racks, drums, welding cart and a car under its cover so it is a working shop, not an empty floor;
-///   - THE BAR (before the office): a cherry counter with a granite top, the Kujawiak figure on it, its sign over it;
+///   - THE DISPLAY (before the office, owner 01:57 "na wystawkę", no bar): the Kujawiak figure on a cherry plinth, its sign over it;
 ///   - the militia uniform on its stand behind the militia Fiat.
 /// The models: the owner's own (encrypted pack braxhorn-sklep-bunkier-01, unity-tools/mistrzowie/bunkier/przygotuj_bunkier.py:
 /// real sizes, base centred on y = 0, front +z). No pack = the rooms stand finished, empty of his things (logged).
@@ -78,7 +78,7 @@ public static class BraxChampionsBunkierWnetrze
     public static void Zbuduj(Transform g)
     {
         Postawione = Brakujace = 0; wym = null;
-        grupa = new GameObject("BUNKIER | biuro, warsztat, bar (rzeczy właściciela)").transform; grupa.SetParent(g, false);
+        grupa = new GameObject("BUNKIER | biuro, warsztat, wystawka (rzeczy właściciela)").transform; grupa.SetParent(g, false);
         panel = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_boazeria", "wooden_panels", 2.1f, Color.white);
         tynk = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_tynk", "beige_wall_001", 2.0f, new Color(1.08f, 1.04f, .96f));
         parkiet = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_parkiet", "herringbone_parquet", 1.8f, Color.white);
@@ -91,7 +91,7 @@ public static class BraxChampionsBunkierWnetrze
         foreach (var m in new[] { panel, tynk, parkiet, sufitBiura, wisnia, blacha, blatWarsztatu, antypo, granit }) BraxChampionsInteriorLight.Apply(m, .9f);
         Biuro();
         Warsztat();
-        Bar();
+        Wystawka();
         if (B.Gdzie.TryGetValue("milicja", out var mo))
             Postaw("mundur_milicji", mo.x, 0f, B.HallZ0 + .55f + Wym("mundur_milicji").z * .5f, 0f, true);
         Debug.Log("MISTRZOWIE_BUNKIER_WNETRZE models=" + Postawione + " missing=" + Brakujace + (Brakujace > 0 && Postawione == 0
@@ -225,6 +225,7 @@ public static class BraxChampionsBunkierWnetrze
         // corner, a car under its cover waiting its turn
         Postaw("wozek_warsztatowy", -391.0f, .012f, 803.6f, 15f, true);
         Postaw("taboret_drewniany", -389.6f, .012f, 798.75f, -12f, true, 0f, .006f);
+        Postaw("stolek_barowy", -387.9f, .012f, 798.6f, 10f, true, 0f, .006f);                                      // a high stool at the bench
         Postaw("skrzynka_narzedziowa", -386.55f, .9f, z0 + .47f, 0f, false, 0f, .006f);
         Postaw("imadlo", -391.45f, .9f, z0 + .55f, -8f, false, 0f, .004f);
         Postaw("puszka_oleju", -389.9f, .9f, z0 + .5f, 30f, false, 0f, .003f);
@@ -247,17 +248,17 @@ public static class BraxChampionsBunkierWnetrze
         W.Lampa("bunkier warsztat lampa", S(-386f, 4.6f, 802.3f), 1.4f, 12f * K);
     }
 
-    // ---------------------------------------------------------------- the bar
-    static void Bar()
+    // ---------------------------------------------------------------- the Kujawiak display
+    // owner 01:57: no bar - the beer man and the beer sign are things on show ("na wystawkę"): the figure on a low cherry
+    // plinth with a granite top by the north wall, the sign over it, a warm light on them
+    static void Wystawka()
     {
-        float x0 = -393.6f, x1 = -390.0f, z0 = 824.6f, z1 = 825.4f, h = 1.05f;
+        float x0 = -391.45f, x1 = -390.55f, z1 = B.HallZ1 - .15f, z0 = z1 - .9f, h = .8f;
         W.MM(wisnia, x0 * K, x1 * K, F * K, (F + h - .04f) * K, z0 * K, z1 * K, true);
-        W.MM(granit, (x0 - .05f) * K, (x1 + .05f) * K, (F + h - .04f) * K, (F + h) * K, (z0 - .05f) * K, (z1 + .05f) * K);
-        W.MM(B.stal, x0 * K, x1 * K, F * K, (F + .12f) * K, (z0 - .04f) * K, z0 * K);                                   // the kick plate
+        W.MM(granit, (x0 - .04f) * K, (x1 + .04f) * K, (F + h - .04f) * K, (F + h) * K, (z0 - .04f) * K, (z1 + .04f) * K);
+        W.MM(B.stal, (x0 - .02f) * K, (x1 + .02f) * K, F * K, (F + .08f) * K, (z0 - .02f) * K, (z1 + .02f) * K);       // its plinth foot
         Postaw("kujawiak_figura", (x0 + x1) * .5f, h, (z0 + z1) * .5f, 180f, false, 0f, .01f);
-        // three steel bar stools before the counter
-        for (int i = 0; i < 3; i++) Postaw("stolek_barowy", x0 + .6f + i * 1.2f, .012f, z0 - .42f, 8f * i, true, 0f, .006f);
-        NaScianie("kujawiak_tabliczka", (x0 + x1) * .5f, 2.2f, B.HallZ1 - .03f, new Vector2(0f, -1f));
-        W.Lampa("bunkier bar lampa", S((x0 + x1) * .5f, 3.2f, 824.0f), 1.0f, 7f * K, new Color(1f, .86f, .66f));
+        NaScianie("kujawiak_tabliczka", (x0 + x1) * .5f, 2.25f, B.HallZ1 - .03f, new Vector2(0f, -1f));
+        W.Lampa("bunkier wystawka lampa", S((x0 + x1) * .5f, 3.0f, z0 - .6f), 1.0f, 6f * K, new Color(1f, .86f, .66f));
     }
 }
