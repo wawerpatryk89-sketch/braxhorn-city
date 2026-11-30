@@ -192,7 +192,8 @@ class Auta(unittest.TestCase):
         rzad = re.findall(r'plik = "car_(?:mus|918|dc)", nazwa = "[^"]+", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f', SRC)
         self.assertEqual(len(rzad), 3); xs = [float(x) for x, _ in rzad]
         self.assertTrue(all(1052.4 + 1.3 < x < 1064.8 - 1.3 for x in xs)); self.assertTrue(all(b - a >= 4.0 for a, b in zip(xs, xs[1:])))
-        self.assertNotIn("pietro = true", SRC)
+        # (30.11 23:06: his three new bodies stand on the gallery - test_salon_auta_tripo_20261130.py; no car of the first pack or of KOMIS there)
+        self.assertEqual(len(re.findall(r"paczka = PaczkaAut2,[^\n]*pietro = true", SRC)), SRC.count("pietro = true"))
         osiedle = (ROOT / "unity-city/Assets/Editor/Claude/BraxClaudeOsiedleAutaModel.cs").read_text(encoding="utf-8")
         for plik, _, dl in auta:
             self.assertIn('{ "%s", %sf }' % (plik, dl), osiedle)              # the estate's own real lengths

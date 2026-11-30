@@ -34,6 +34,14 @@ from PIL import Image                                            # noqa: E402
 ROOT = Path(__file__).resolve().parents[3]
 TARGET = "pojazdy_salon_01"
 PACK = "braxhorn-sklep-salon-auta-01"
+# (30.11 23:06, his new bodies for the gallery - auta_tripo.py: another pack by --target / --pack / --source / --oryginaly)
+ZRODLO_TXT = ("Draft release \"Postacie\" of the repository, asset Osiedle_14_pojazdow_z_tablicami.zip (the owner's models): the eight "
+              "sports cars BX 10007-10014. Prepared by unity-tools/mistrzowie/salon/auta_salonu.mjs and przygotuj_auta_salonu.py.\n")
+ZRODLO = ("Właściciel 30.11.2026 17:37: \"w tym salonie mają być wszystkie Braxhorn, nasze samochody, które mamy "
+          "stworzone\"; 17:50 \"nasze samochody to nie są te karetki … Tylko te sportowe\" - osiem aut sportowych "
+          "z wydania \"Postacie\" (Osiedle_14_pojazdow_z_tablicami.zip): BX 10007-10014, przód +z, prawdziwe "
+          "metry, opony na y = 0, bez świecenia, LOD0 + LOD1, tekstury wspólne w _tekstury/<auto>/")
+ORYGINALY = None       # a folder of his files as he sent them: kept in the pack under oryginal/ (he deletes his own copies)
 GLB_MAGIC, CH_JSON, CH_BIN = 0x46546C67, 0x4E4F534A, 0x004E4942
 CLAMP, MIRROR = 33071, 33648
 
@@ -187,16 +195,17 @@ def spakuj(d):
         shutil.copy2(wzor / f, pack / f)
     zrodlo = d.parent / "oryginal"
     zrodlo.mkdir(exist_ok=True)
-    (zrodlo / "zrodlo.txt").write_text(
-        "Draft release \"Postacie\" of the repository, asset Osiedle_14_pojazdow_z_tablicami.zip (the owner's models): the eight "
-        "sports cars BX 10007-10014. Prepared by unity-tools/mistrzowie/salon/auta_salonu.mjs and przygotuj_auta_salonu.py.\n",
-        encoding="utf-8")
+    (zrodlo / "zrodlo.txt").write_text(ZRODLO_TXT, encoding="utf-8")
     with tempfile.TemporaryDirectory() as tmp:
         skad = {}
         for p in sorted(d.rglob("*")):
             if p.is_file():
                 skad[TARGET + "/" + p.relative_to(d).as_posix()] = p
         skad["oryginal/zrodlo.txt"] = zrodlo / "zrodlo.txt"
+        if ORYGINALY:
+            for p in sorted(Path(ORYGINALY).rglob("*")):
+                if p.is_file():
+                    skad["oryginal/" + p.relative_to(ORYGINALY).as_posix()] = p
         files = {rel: sha256(skad[rel]) for rel in sorted(skad)}
         tar = Path(tmp) / "pack.tar"
         with tarfile.open(tar, "w") as t:
@@ -215,10 +224,7 @@ def spakuj(d):
             (pack / name).write_bytes(data[i:i + S])
             parts.append({"name": name, "bytes": len(data[i:i + S]), "sha256": sha256(pack / name)})
         manifest = {
-            "source": "Właściciel 30.11.2026 17:37: \"w tym salonie mają być wszystkie Braxhorn, nasze samochody, które mamy "
-                      "stworzone\"; 17:50 \"nasze samochody to nie są te karetki … Tylko te sportowe\" - osiem aut sportowych "
-                      "z wydania \"Postacie\" (Osiedle_14_pojazdow_z_tablicami.zip): BX 10007-10014, przód +z, prawdziwe "
-                      "metry, opony na y = 0, bez świecenia, LOD0 + LOD1, tekstury wspólne w _tekstury/<auto>/",
+            "source": ZRODLO,
             "target": TARGET,
             "staging": "unity-city/Assets/Source/Prywatne/Miasto/" + TARGET + " (BraxMiastoAssety.Model; BraxChampionsSalonAuto)",
             "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key "
@@ -232,6 +238,15 @@ def spakuj(d):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
+    arg = sys.argv[2:]
+
+    def opcja(nazwa):
+        return arg[arg.index(nazwa) + 1] if nazwa in arg and arg.index(nazwa) + 1 < len(arg) else None
+    TARGET = opcja("--target") or TARGET
+    PACK = opcja("--pack-name") or PACK
+    ZRODLO = opcja("--source") or ZRODLO
+    ZRODLO_TXT = (opcja("--source") + "\n") if opcja("--source") else ZRODLO_TXT
+    ORYGINALY = opcja("--oryginaly")
     d = przygotuj(sys.argv[1])
-    if "--pack" in sys.argv[2:]:
+    if "--pack" in arg:
         spakuj(d)

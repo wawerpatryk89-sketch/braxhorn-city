@@ -1,0 +1,39 @@
+{
+ "source": "Właściciel 30.11.2026 23:06-23:11: cztery nowe modele aut (Tripo; trzy nadwozia po 150 000 trójkątów bez kół: pikap, coupé, hipersamochód; czwarty, czerwony roadster 17 870 trójkątów z kołami - niewstawiony, w oryginal/) - \"trzeba szyby chyba wymienić, są czarne. Koła trzeba dorobić i pomalować je. Ładny lakier … I znaczek nasz dorobić\", \"Tylko odnowić je i koło dać\". Trzy nadwozia: unity-tools/mistrzowie/salon/auta_tripo.py (siatka bez zmian = LOD0, prawdziwe metry, przód +z, szyby i lakier w atlasie, pomiar nadkoli) + auta_tripo_lod.mjs (LOD1 ok. 1/5); koła i znaczek buduje gra (BraxChampionsSalonAuto.KolaZKodu). oryginal/ = jego pliki bez zmian.",
+ "target": "pojazdy_salon_02",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/pojazdy_salon_02 (BraxMiastoAssety.Model; BraxChampionsSalonAuto)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "302b94252bda14533554aaef34e7b07ffeb6d1a054b79c3d78aeab0a42c5b519",
+ "cmsSha256": "5f0cb82fdafc7e083f25ce3be80e8650f4329482496365804614a1dadbc872ff",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 63693381,
+   "sha256": "5f0cb82fdafc7e083f25ce3be80e8650f4329482496365804614a1dadbc872ff"
+  }
+ ],
+ "files": {
+  "oryginal/tripo_futuristic_sports_car_b0286baa.glb": "29baf61ac99920c2a414c70393deead1e32f84747274aef8a8fdd2534cba4c0a",
+  "oryginal/tripo_modern_pickup_truck_023cd1fd.glb": "81a0f3e071d02bf0fecb4998437e3709097cb8c43a51c7dafc535dddc9fa442d",
+  "oryginal/tripo_purple_supercar_f4ff4141.glb": "bc850c6160164f2481850a4320a89bea91e34f0ebfd10ea6e8d8f442afe47ce1",
+  "oryginal/tripo_red_supercar_2ccb8cf5_NIEUZYTY.glb": "46dcfaa8bc06c992766c6eafa4d57232e3f40a19060587f039fa7e3d0d79a4e2",
+  "oryginal/zrodlo.txt": "fac1b392cef299b5d8ea92db398656eff6b07ff033be2d00130903744fc92fbd",
+  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_1fb6eed367__lin.jpg": "1fb6eed3675fc00224adc588841583cb264d54fc3219b555f13efded192b95f0",
+  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_a6d16f58a4.jpg": "a6d16f58a453f1ae4f3c2d4de39cbdb2c2ba4fea6253a6f7390b2496cde06ca5",
+  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_bca8d4dcbd__lin.jpg": "bca8d4dcbd6474886c94b2d0f63d9385c6763c334415f09e55ce483268845de4",
+  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_0462caf6cf__lin.jpg": "0462caf6cf94d5410734379fe344b09abdba396e032849dff0a336c69289742d",
+  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_0e9628952f__lin.jpg": "0e9628952fc05bbe17f2faf83810057d74ccc4eda1ccf5eefb7861c644e4111c",
+  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_f68e0f6cbe.jpg": "f68e0f6cbec015d47e432e9c94d985e7f6f2fe0002d3036caa6a24aa470670fa",
+  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_3f2f446618__lin.jpg": "3f2f4466182492dbb041de6b31ef194e2c3fd3242be020d8e69b7b40b43d45e8",
+  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_76f04ef530.jpg": "76f04ef530206197309ba6d03dc7ac507f53ca64688e2d2dd300426056f314f8",
+  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_9682c06f34__lin.jpg": "9682c06f345cab19127270ed690ed5df63bc6e7ec4e615d4b0d28078e185314a",
+  "pojazdy_salon_02/hyper_bx10017.glb": "ac229fefb41ac65272d8eb447235e75051ac6d60afb78d48e18e1d9b4251b0b6",
+  "pojazdy_salon_02/hyper_bx10017_lod1.glb": "faa58f244ad8c5c11dc7fd6dcd1654a6ed5e688ea4e5f118a4622546c37fa287",
+  "pojazdy_salon_02/katalog.json": "66ec5c88f9e33ebe2ea040fa4dd14c9430997bef00a37b87c008dd53dac2a420",
+  "pojazdy_salon_02/storm_bx10016.glb": "ddbf07a06bd5975ff02de08a61e061c147365e2cc300d2eb795a9cbf0119a544",
+  "pojazdy_salon_02/storm_bx10016_lod1.glb": "355532a7dd932991d8fe3afb6f7e12afd8713e41c852d0c39a16c645bc64387f",
+  "pojazdy_salon_02/titan_bx10015.glb": "014eeb846cadcf03426c5b3679f3c95cf5b75d51b6a519d07bd8556ba24c81c1",
+  "pojazdy_salon_02/titan_bx10015_lod1.glb": "1842493bbc39b55443f013241c822bf95d91b41fffd02a311ada1e28addb3094"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

@@ -174,6 +174,43 @@ public static class BraxChampionsFelgiKod
         return o;
     }
 
+    /// <summary>The BRAXHORN badge on a car's body (owner 30.11 23:06 on his new cars: "I znaczek nasz dorobić"): his cap's
+    /// picture (the bull, the name) on a shallow dome in a steel ring, its centre at c on the body, facing n, the picture's
+    /// top to the car's roof; without his picture a black dome with a red ring, as the rims' cap. Nominal metres.</summary>
+    public static void Znaczek(BraxChampionsMeshBatch b, Vector3 c, Vector3 n, float srednica)
+    {
+        if (!srebro) Materialy();
+        n = n.normalized;
+        var gora = Vector3.ProjectOnPlane(Vector3.up, n); if (gora.sqrMagnitude < 1e-4f) gora = Vector3.forward; gora = gora.normalized;
+        var lewo = Vector3.Cross(gora, n).normalized;                                    // (seen from the face, +x is left: the rims' cap's frame)
+        float R0 = srednica * .5f, Rk = R0 * .86f;
+        Vector3 P(float x, float y, float z) => c + lewo * x + gora * y + n * z;
+        float Z(float r) => .004f - .002f * (r / Rk) * (r / Rk);
+        Vector2 U(float x, float y) => new Vector2(.5f - x / (2f * Rk), .5f + y / (2f * Rk));
+        var lico = kapsel ? kapsel : czern;
+        const int seg = 32, pier = 3;
+        for (int j = 0; j < seg; j++)
+        {
+            float f0 = j * Mathf.PI * 2f / seg, f1 = (j + 1) * Mathf.PI * 2f / seg;
+            Vector3 L(float rr, float f, float z) => P(Mathf.Cos(f) * rr, Mathf.Sin(f) * rr, z);
+            Vector2 UV(float rr, float f) => U(Mathf.Cos(f) * rr, Mathf.Sin(f) * rr);
+            // the steel ring: a bevel from the body up to the dome's edge
+            b.TriangleUV(nakretka, L(Rk, f0, Z(Rk)), L(R0, f0, 0f), L(R0, f1, 0f), UV(Rk, f0), UV(Rk, f0), UV(Rk, f1));
+            b.TriangleUV(nakretka, L(Rk, f0, Z(Rk)), L(R0, f1, 0f), L(Rk, f1, Z(Rk)), UV(Rk, f0), UV(Rk, f1), UV(Rk, f1));
+            for (int r = 0; r < pier; r++)
+            {
+                float r0 = Rk * r / pier, r1 = Rk * (r + 1) / pier;
+                var m = !kapsel && r == pier - 1 ? czerwien : lico;                      // (no picture: the red ring)
+                if (r == 0) b.TriangleUV(m, L(0f, 0f, Z(0f)), L(r1, f0, Z(r1)), L(r1, f1, Z(r1)), UV(0f, 0f), UV(r1, f0), UV(r1, f1));
+                else
+                {
+                    b.TriangleUV(m, L(r0, f0, Z(r0)), L(r1, f0, Z(r1)), L(r1, f1, Z(r1)), UV(r0, f0), UV(r1, f0), UV(r1, f1));
+                    b.TriangleUV(m, L(r0, f0, Z(r0)), L(r1, f1, Z(r1)), L(r0, f1, Z(r0)), UV(r0, f0), UV(r1, f1), UV(r0, f1));
+                }
+            }
+        }
+    }
+
     /// <summary>Design k into the batch: the face plane's centre c, rot turning the rim's +z (out of its face) and +y.</summary>
     public static void Zbuduj(BraxChampionsMeshBatch b, int k, Vector3 c, Quaternion rot, bool zTarcza = false)
     {

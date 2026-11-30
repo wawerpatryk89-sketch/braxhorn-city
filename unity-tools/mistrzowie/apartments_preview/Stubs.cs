@@ -144,8 +144,23 @@ namespace UnityEngine
         {
             // a preview model keeps its stand-in (drawn from the file: the BRAXHORN helicopter on the heliport)
             if (original is GameObject pg && pg.GetComponent<PreviewModel>() != null) { var c = Instantiate(original) as GameObject; c.transform.SetParent(parent, false); return c as T; }
-            if (original is GameObject g) { var c = new GameObject(g.name + "(Clone)"); c.transform.SetParent(parent, false); return c as T; }
+            if (original is GameObject g)
+            {
+                var c = new GameObject(g.name + "(Clone)"); c.transform.SetParent(parent, false);
+                // a template of meshes built in code (the salon's rims and tyres, 30.11): a real copy - its meshes and
+                // materials shared, its own transforms - so the preview draws every instance, as Unity does
+                if (g.All<MeshFilter>().Length > 0) KopiaSiatek(g.transform, c.transform);
+                return c as T;
+            }
             return original;
+        }
+        static void KopiaSiatek(Transform from, Transform to)
+        {
+            to.localPosition = from.localPosition; to.localRotation = from.localRotation; to.localScale = from.localScale; to.gameObject.activeSelf = from.gameObject.activeSelf;
+            var mf = from.gameObject.GetComponent<MeshFilter>(); var mr = from.gameObject.GetComponent<MeshRenderer>();
+            if (mf != null) to.gameObject.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+            if (mr != null) to.gameObject.AddComponent<MeshRenderer>().sharedMaterial = mr.sharedMaterial;
+            foreach (var ch in from.children.ToArray()) { var n = new GameObject(ch.gameObject.name); n.transform.SetParent(to, false); KopiaSiatek(ch, n.transform); }
         }
         public static void Destroy(Object o) { if (o is GameObject) DestroyImmediate(o); }
         public static void DestroyImmediate(Object o)

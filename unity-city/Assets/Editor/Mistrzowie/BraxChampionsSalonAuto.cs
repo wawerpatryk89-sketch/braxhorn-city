@@ -101,9 +101,19 @@ public static class BraxChampionsSalonAuto
     // none: the paint is in the model's own texture); kola: the part of its four wheels' node names (the configurator puts
     // the code wheels in their place); konfig: the car standing at the configurator (every BRAXHORN model can stand there:
     // owner 17:44 "wszystkie samochody … powinny być w konfiguratorze")
-    public struct Auto { public string plik, paczka, nazwa, opis, farba, kola; public float dlugosc, x, z, yaw; public bool pietro, obrotnica, konfig; }
+    public struct Auto
+    {
+        public string plik, paczka, nazwa, opis, farba, kola; public float dlugosc, x, z, yaw; public bool pietro, obrotnica, konfig;
+        // a body without wheels (his new cars, 30.11 22:58): the wheels made in code at its arches - the axles (z from the
+        // body's middle), the tyre's outer face (x), radius and width, the body's clearance (real metres, measured by
+        // unity-tools/mistrzowie/salon/auta_tripo.py), the rim's design (BraxChampionsFelgiKod.Wzory) and size (inches)
+        public float osP, osT, kolaX, kolaR, kolaS, przeswit; public int felga, cal;
+        // the BRAXHORN badge on its nose (23:06 "I znaczek nasz dorobić"): the point on the body and its normal (the same frame)
+        public Vector3 znaczek, znaczekN;
+    }
     public const float Podest = .1f;                                                // the cars' black plinths (not the turntable's)
     public const string PaczkaAut = "pojazdy_salon_01";
+    public const string PaczkaAut2 = "pojazdy_salon_02";                              // his new bodies for the gallery (30.11 23:06)
     public static readonly Auto[] Auta =
     {
         new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
@@ -123,6 +133,20 @@ public static class BraxChampionsSalonAuto
                    farba = "Sapphire metallic • two-coat lacquer", kola = "wheel assembly", opis = "Roadster w szafirowym metaliku, wnętrze z koniakowej skóry. BX 10010." },
         new Auto { plik = "shooting_bx10012", paczka = PaczkaAut, nazwa = "BRAXHORN SHOOTING BRAKE", dlugosc = 4.84f, x = 1097f, z = 271.5f, yaw = 15f,
                    farba = "Vernice | smeraldo metallico", kola = "Wheel_", opis = "Sportowe kombi w szmaragdowym metaliku - cztery miejsca i bagażnik. BX 10012." },
+        // ---- the gallery (owner 30.11 22:46 "Zaraz ci dostarczę auta na górę"; 23:06-23:11 his new bodies, 150 000
+        // triangles each, without wheels): on MiejscaPietra, on wheels made in code (the numbers: auta_tripo.py's <key>.json)
+        new Auto { plik = "storm_bx10016", paczka = PaczkaAut2, nazwa = "BRAXHORN STORM", dlugosc = 4.8f, x = 1046.6f, z = 283.4f, yaw = 25f, pietro = true,
+                   osP = 1.431f, osT = -1.366f, kolaX = .982f, kolaR = .304f, kolaS = .293f, przeswit = .084f, felga = 4, cal = 19,
+                   znaczek = new Vector3(0f, .536f, 2.292f), znaczekN = new Vector3(0f, .726f, .688f),
+                   opis = "Muscle coupé z szerokim nadwoziem, lakier morski metalik, felgi BRAXHORN 20. Robocza nazwa." },
+        new Auto { plik = "hyper_bx10017", paczka = PaczkaAut2, nazwa = "BRAXHORN HYPER", dlugosc = 4.62f, x = 1058.6f, z = 282f, yaw = -25f, pietro = true,
+                   osP = 1.207f, osT = -1.411f, kolaX = .903f, kolaR = .321f, kolaS = .282f, przeswit = .064f, felga = 6, cal = 19,
+                   znaczek = new Vector3(.001f, .324f, 2.22f), znaczekN = new Vector3(0f, .741f, .671f),
+                   opis = "Hipersamochód z centralnym silnikiem, lakier ametystowy, stałe skrzydło. Robocza nazwa." },
+        new Auto { plik = "titan_bx10015", paczka = PaczkaAut2, nazwa = "BRAXHORN TITAN", dlugosc = 5.4f, x = 1070.2f, z = 283.4f, yaw = 25f, pietro = true,
+                   osP = 1.753f, osT = -1.681f, kolaX = 1.071f, kolaR = .42f, kolaS = .305f, przeswit = .233f, felga = 2, cal = 21,
+                   znaczek = new Vector3(0f, .739f, 2.616f), znaczekN = new Vector3(0f, .778f, .628f),
+                   opis = "Pikap z poszerzonym nadwoziem, lakier grafitowy, czarne felgi 21 cali. Robocza nazwa." },
         // the used cars' row before the KOMIS wall (the board's "Komis / odkup aut": a row of cars along the wall)
         new Auto { plik = "car_mus", nazwa = "FORD MUSTANG GT ROUSH", dlugosc = 4.61f, x = 1054.5f, z = 280.4f, yaw = 22f,
                    opis = "Komis: 1996, edycja Jack Roush Stage 3. Sprawdzony, z gwarancją BRAXHORN." },
@@ -238,8 +262,11 @@ public static class BraxChampionsSalonAuto
         Szyldy(b);
         b.Build(g, "SALON AUTO | bryła i wnętrze", Folder, true, K);
         Trojkaty = b.Triangles;
+        KolZKodu = 0;
         foreach (var a in Auta)
         {
+            try { KolaZKodu(g, a); }
+            catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KOLA " + a.nazwa + ": " + e.Message); }
             try { if (Postaw(g, a)) Samochody++; }
             catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_AUTO " + a.nazwa + " (" + a.plik + ".glb): " + e.Message); }
         }
@@ -247,7 +274,7 @@ public static class BraxChampionsSalonAuto
         var baza = Auta.First(c => c.konfig);
         foreach (var a in Auta)
         {
-            if (string.IsNullOrEmpty(a.paczka) || a.konfig) continue;
+            if (string.IsNullOrEmpty(a.paczka) || a.konfig || a.kolaR > 0f) continue;   // (the gallery's new bodies: their code wheels stand with them, not at the screen yet)
             var k = a; k.x = baza.x; k.z = baza.z; k.yaw = baza.yaw; k.obrotnica = false; k.pietro = false;
             try { Postaw(g, k, true); }
             catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_MODEL " + a.nazwa + ": " + e.Message); }
@@ -1404,6 +1431,44 @@ public static class BraxChampionsSalonAuto
                 if (m && done.Add(m) && m.HasProperty("_SkyColor")) BraxChampionsInteriorLight.Apply(m, BraxChampionsInteriorLight.Walls);
     }
 
+    /// <summary>The wheels of a body that has none (owner 30.11 22:58-23:11, his new cars - Tripo bodies of 150 000 triangles
+    /// without wheels: "Koła trzeba dorobić i pomalować je", "Tylko odnowić je i koło dać"): the rims made in code
+    /// (BraxChampionsFelgiKod: his own designs' rims with their brake discs and his BRAXHORN cap) and code tyres at the
+    /// body's arches. Built from the car's data alone (the axles, the track, the tyre's radius and width measured from the
+    /// model by auta_tripo.py) - the same numbers place the body, so the wheels sit in its arches. Their own LOD group:
+    /// the rims while the car is near, the tyres alone further off, then nothing.</summary>
+    public static int KolZKodu;
+    static void KolaZKodu(Transform g, Auto a)
+    {
+        if (a.kolaR <= 0f || felgiNaAuto == null) return;
+        float y = a.pietro ? FFL1 + Podest : a.obrotnica ? FFL0 + TurnH : FFL0 + Podest;
+        var root = new GameObject("SALON AUTO | " + a.nazwa + " | koła z kodu").transform;
+        root.SetParent(g, false); root.position = new Vector3(a.x, y, a.z) * K; root.rotation = Quaternion.Euler(0f, a.yaw, 0f);
+        int cal = a.cal > 0 ? a.cal : 20;
+        var opony = BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, a.kolaR, a.kolaS, new[] { cal });
+        var felgi = new List<Renderer>(); var gumy = new List<Renderer>();
+        foreach (float oz in new[] { a.osP, a.osT })
+            foreach (float sg in new[] { 1f, -1f })
+            {
+                var lico = new Vector3(sg * (a.kolaX - .015f), a.kolaR, oz) * K;        // the rim's face 1.5 cm inside the tyre's outer face
+                var f = BraxChampionsFelgiKod.Kopia(felgiNaAuto, a.felga, root, lico, new Vector3(sg, 0f, 0f), Vector3.up, cal / 19f, "felga " + BraxChampionsFelgiKod.Wzory[a.felga].nazwa + " " + cal + "\"");
+                var o = BraxChampionsFelgiKod.Kopia(opony, 0, root, lico, new Vector3(sg, 0f, 0f), Vector3.up, 1f, "opona " + cal + "\"");
+                felgi.AddRange(f.GetComponentsInChildren<Renderer>(true)); gumy.AddRange(o.GetComponentsInChildren<Renderer>(true));
+            }
+        // his badge on the nose: the rims' BRAXHORN cap (his picture), 7.5 cm, on the body's point the tool measured
+        if (a.znaczekN.sqrMagnitude > .01f)
+        {
+            var zb = new BraxChampionsMeshBatch();
+            BraxChampionsFelgiKod.Znaczek(zb, a.znaczek + Vector3.up * a.przeswit + a.znaczekN.normalized * .001f, a.znaczekN, .075f);
+            var zt = zb.Build(root, "SALON AUTO | " + a.nazwa + " | znaczek BRAXHORN", Folder, true, K);
+            if (zt) felgi.AddRange(zt.GetComponentsInChildren<Renderer>(true));
+        }
+        var grupa = root.gameObject.AddComponent<LODGroup>();
+        grupa.SetLODs(new[] { new LOD(.12f, felgi.Concat(gumy).ToArray()), new LOD(.015f, gumy.ToArray()) });
+        grupa.RecalculateBounds();
+        KolZKodu += 4;
+    }
+
     // the far LOD of an owner's car (its _lod1.glb, the same textures): placed exactly as the LOD0 copy, a LODGroup on the
     // exhibit (LOD0 while the car is a fifth of the screen, LOD1 to 1.5 %, then culled). Not on the configurator's car (its
     // paint and wheels change on LOD0 only).
@@ -1612,7 +1677,7 @@ public static class BraxChampionsSalonAuto
     static bool Postaw(Transform g, Auto a, bool konfModel = false)
     {
         float y = a.pietro ? FFL1 + Podest : a.obrotnica ? FFL0 + TurnH : FFL0 + Podest;
-        if (!konfModel) Ekspozycja.Add((a.plik, new Vector3(a.x, y, a.z), a.yaw, a.dlugosc));
+        if (!konfModel) Ekspozycja.Add((a.plik, new Vector3(a.x, y + a.przeswit, a.z), a.yaw, a.dlugosc));   // (a body on code wheels: lifted by its clearance)
         string path = Plik(a);
         var source = AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? AssetDatabase.LoadAllAssetsAtPath(path).OfType<GameObject>().FirstOrDefault();
         if (!source) throw new InvalidOperationException((string.IsNullOrEmpty(a.paczka) ? "the collection GLB" : "the owner's pack " + a.paczka) + " is not imported: " + path);
@@ -1666,6 +1731,7 @@ public static class BraxChampionsSalonAuto
         Physics.SyncTransforms();
         bounds = BraxChampionsCarBuilder.BoundsLocal(root);
         copy.transform.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);   // the wheels on the floor
+        if (a.kolaR > 0f) copy.transform.localPosition += Vector3.up * a.przeswit * K;               // a body without wheels: on its code wheels (KolaZKodu)
         Physics.SyncTransforms();
         bounds = BraxChampionsCarBuilder.BoundsLocal(root);
         if (km != null) KonfFelgi(root, copy, a, km);

@@ -119,7 +119,7 @@ class KonfiguratorModele(unittest.TestCase):
 
     def test_every_braxhorn_car_at_the_configurator(self):
         # 17:44 "wszystkie samochody … powinny być w konfiguratorze"; 17:45 "musi się zgadzać z tym, co mamy na stanie"
-        self.assertIn("if (string.IsNullOrEmpty(a.paczka) || a.konfig) continue;", SALON)
+        self.assertIn("if (string.IsNullOrEmpty(a.paczka) || a.konfig || a.kolaR > 0f) continue;", SALON)
         self.assertIn("var k = a; k.x = baza.x; k.z = baza.z; k.yaw = baza.yaw; k.obrotnica = false; k.pietro = false;", SALON)
         self.assertIn("try { Postaw(g, k, true); }", SALON)
         self.assertIn("if (konfModel) { root.gameObject.SetActive(false); return true; }", SALON)       # hidden, no AKCJA
