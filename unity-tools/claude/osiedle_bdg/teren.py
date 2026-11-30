@@ -24,6 +24,7 @@ BEZ_LINII = []        # wielokąty bez linii miejsc postojowych (budki na skraju
 ASF_EXTRA = []        # asfaltowe chodniki i dojścia wg zdjęć (np. przed blokiem 38, o19) — wypełnia osiedle.py
 TRAWA_EXTRA = []      # pasy trawy przy ścianie zamiast opaski z kostki (blok 38, o19) — wypełnia osiedle.py
 KOSTKA_EXTRA = []     # 30.11 (o133–o138, o141): ścieżki i dojścia z kostki przed klatkami bloków 32–40 wg zdjęć — wypełnia osiedle.py
+PLAC_KOSTKA = []      # 30.11 (o134): część placu przed garażami z kostki zamiast betonu — wypełnia osiedle.py
 SZESC_EXTRA = []      # 30.11 (o133): płyty sześciokątne (trylinka) na początku ścieżki przy szczycie bloku 34
 
 GLOWNE = ("primary", "secondary", "tertiary")   # Skłodowskiej-Curie w OSM = tertiary, a to główna ulica (właściciel 15:55)
@@ -319,7 +320,10 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     plaski(S, "teren", "asfalt_parking", PARK.difference(PARK_K).simplify(.05), Y_JEZDNIA)
     plaski(S, "teren", "kostka_jezdnia", PARK_K.difference(PARK_C).simplify(.05), Y_JEZDNIA)
     plaski(S, "teren", "asfalt_parking", PLAC_G.difference(PLAC_B).difference(KRAW_PRE := POZIOM0.buffer(.15, join_style=2)).simplify(.05), Y_JEZDNIA + .01)
-    if not PLAC_B.is_empty: plaski(S, "teren", "plac_beton", PLAC_B.difference(KRAW_PRE).simplify(.05), Y_JEZDNIA + .01)
+    if not PLAC_B.is_empty:
+        PK = unary_union(PLAC_KOSTKA).intersection(PLAC_B) if PLAC_KOSTKA else Polygon()
+        plaski(S, "teren", "plac_beton", PLAC_B.difference(PK).difference(KRAW_PRE).simplify(.05), Y_JEZDNIA + .01)
+        if not PK.is_empty: plaski(S, "teren", "kostka_jezdnia", PK.difference(KRAW_PRE).simplify(.05), Y_JEZDNIA + .01)
     plaski(S, "teren", "kostka", CHOD.simplify(.05), Y_CHODNIK)
     plaski(S, "teren", "asfalt_czerwony", ROW.simplify(.05), Y_CHODNIK)
     if not SZ.is_empty:

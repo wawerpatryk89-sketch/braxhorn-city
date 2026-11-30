@@ -399,7 +399,7 @@ def test_blok_38_szary_z_mietowym_cokolem_i_asfalt_przy_garazach():
     S, _ = blok4.zbuduj(45.0, 11.2, "38", 5, napis_szczyt="napis_blok_38", napis_strona="W", szczyt_bal="E", bal_rog="front", klatka_dol="cokol_mieta")
     assert ("front", "cokol_mieta") in S.cz and blok4.KLATKA_DOL is None
     pl = np.array(S.cz[("szczyt_E", "beton_balkon")]["v"]); assert len(pl) == 3 * 20 and pl[:, 2].max() < 11.2 / 2, "balkony przy narożniku frontu"
-    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8"); assert 'bal_rog="front" if f[0] < 0 else "tyl"' in src
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8"); assert 'bal_rog=("front" if f[0] < 0 else "tyl") if nr != "36" else "tyl"' in src   # 30.11 o134: 36 — balkony przy narożniku tylnym
     assert 'klatka_dol="cokol4" if nr == "38"' in src, "dół klatki w materiale cokołu, przemianowany razem z nim (bez nadpisania grupy)"
     assert "garaz_szary" in src and paleta.P["garaz_szary"]["kol"][0] < 200 and "klatka_oliwka" in src and "klatka_oliwka" in paleta.P
 
@@ -449,7 +449,7 @@ def test_blok_36_front_od_zachodu_kolory_i_asfalt_wg_o22():
     assert O.BLOKI4["36"] == 6 and O.FRONT_ZDJ["36"][0] < 0
     assert paleta.P["pas_dol_6"]["kol"][2] < paleta.P["pole_a_6"]["kol"][2] - 40 and "klatka_bez" in paleta.P
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
-    assert O.PAS_DOL_ZDJ["36"] == 3.35 and "blok4.PAS_DOL = PAS_DOL_ZDJ[nr]" in src and "blok4.PAS_DOL = pas_stary" in src
+    assert O.PAS_DOL_ZDJ["36"] == 3.4 and "blok4.PAS_DOL = PAS_DOL_ZDJ[nr]" in src   # 30.11 o134: styka się z pasem stropu 1. p. and "blok4.PAS_DOL = pas_stary" in src
     d = O.wczytaj(); u = [x for x in d["ulice"] if x.get("osm") == "w165842394_wsch"]
     assert u and u[0]["nawierzchnia"] == "asphalt" and min(p[0] for p in u[0]["linia"]) > 20
     import json
@@ -462,7 +462,7 @@ def test_plac_przed_garazami_34_36_z_betonu_wg_o22():
     import paleta
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
     t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
-    assert '"plac_beton" if b["poly"].centroid.distance(Point(48.0, 46.0)) < 8 else "plac_garazy"' in src
+    assert 'beton = b["poly"].centroid.distance(Point(48.0, 46.0)) < 8' in src and '"plac_beton" if beton else "plac_garazy"' in src
     assert 'plaski(S, "teren", "plac_beton"' in t and paleta.P["plac_beton"]["kol"][0] > 160
 
 
@@ -509,3 +509,19 @@ def test_bloki_30_32_34_elewacje_wg_o140_o141_o133():
     assert paleta.P["pas_dol_3"]["kol"] == paleta.P["pole_a_3"]["kol"] and min(paleta.P["szczyt4_3"]["kol"]) > 225
     for m in ("tablica_bar", "wiata_smiec_panel", "market_bialy", "p38_sufit", "b40_okap"): assert paleta.P[m].get("tex"), m
     assert paleta.P["zywoplot_donica"].get("wlasna")
+
+
+def test_blok_36_wg_o134_pasy_szczyt_rowki_balkony_plac():
+    """30.11 (o134, blok 36 z bliska): żółte poziome pasy na stropach frontu, żółty dół parteru i pasy klatek; szczyt płd.
+    biały do cokołu, w poziome rowki, z pionem balkonów (brązowoczerwone płyty) przy narożniku tylnym; cokół ceglasty;
+    przy wschodnim końcu garaży 34–36 plac z kostki zamiast betonu."""
+    import osiedle as O
+    import paleta
+    import teren
+    import blok4
+    assert O.PAS_DOL_ZDJ["36"] == 3.4 and "pas_zolty_36" in paleta.P and "rowek_36" in paleta.P and "cokol_36" in paleta.P
+    assert paleta.P["pas_dol_6"]["kol"] == paleta.P["pas_zolty_36"]["kol"] == paleta.P["klatka_bez"]["kol"]
+    for m in ("pas_zolty_36", "rowek_36", "cokol_36"): assert paleta.P[m].get("tex"), m
+    assert hasattr(teren, "PLAC_KOSTKA") and blok4.PASY_KOND is None and blok4.SZCZYT_BAL_TYP == "blacha_biala"
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert 'blok4.SZCZYT_BAL_TYP = "blacha_braz"' in src and "teren.PLAC_KOSTKA.append" in src

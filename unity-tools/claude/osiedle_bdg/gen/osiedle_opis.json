@@ -56,7 +56,7 @@
    "W": 10.15,
    "kat": 84.9,
    "front": "ZDJĘCIE (o22, o134): klatki od zachodu",
-   "trojkatow": 14716
+   "trojkatow": 14788
   },
   "32": {
    "L": 47.71,
@@ -561,6 +561,7 @@
   "brama_40": 1,
   "plot_szary_36": 1,
   "furtka_36": 1,
+  "tabliczka_36": 1,
   "zywoplot_36": 1,
   "plot_zielony_32_wsch": 1,
   "brama_przesuwna_32": 1,
@@ -569,5 +570,5 @@
   "murek_barierka_34": 1,
   "paliki": 60
  },
- "trojkatow": 884210
+ "trojkatow": 884170
 }

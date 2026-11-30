@@ -137,7 +137,8 @@ for k, (dol, a, b, sz) in {# 1 = blok 30 (o141, Street View 10.2025; przeliczone
                            # 5 = blok 38 (o18, o20, Street View 10.2025): jasnoszary tynk, pola prawie jednolite, miętowy cokół osobno
                            5: ([212, 208, 198], [216, 212, 202], [208, 204, 194], [214, 210, 200]),   # ciepła szarość (o19, o20)
                            # 6 = blok 36 (o22, Street View 10.2025): jasnoszary, dół (parter) beżowo-khaki, szczyt biały
-                           6: ([182, 172, 144], [214, 212, 206], [210, 208, 202], [224, 224, 222])}.items():
+                           # 30.11 (o134 z bliska): dół parteru żółty jak pasy stropów i klatek, szczyt biały
+                           6: ([224, 206, 156], [214, 212, 206], [210, 208, 202], [238, 238, 234])}.items():
     P["pas_dol_%d" % k] = tynk4(dol); P["pole_a_%d" % k] = tynk4(a, "brud_32a_wejscie.png"); P["pole_b_%d" % k] = tynk4(b, "brud_32a_wejscie.png")
     P["szczyt4_%d" % k] = tynk4(sz, "brud_32a_slepa.png")
 P["cokol_mieta"] = tynk4([168, 214, 176])   # blok 38: miętowy cokół (o18, o20)
@@ -159,7 +160,10 @@ P["tablica_czerwona"] = {"tex": "lakier_blacha", "m": .5, "kol": [196, 40, 36], 
 P["murek"] = {"tex": BET, "m": 1.5, "kol": [158, 156, 148], "szorst": 1.0}
 P["barierka"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [150, 152, 150], "szorst": .5, "metal": .5}
 P["plyty_szesc"] = {"tex": "hexagonal_concrete_paving", "m": 1.2, "kol": [150, 148, 142], "szorst": 1.0}
-P["klatka_bez"] = tynk4([198, 184, 152])   # blok 36: pasy klatek (o22; klatka/góra = .91/.85/.73)
+P["klatka_bez"] = tynk4([224, 206, 156])   # blok 36: pasy klatek żółte (o134; względem pól .. 1,05/.98/.77)
+P["pas_zolty_36"] = tynk4([224, 206, 156])  # blok 36: poziome pasy na stropach (o134)
+P["rowek_36"] = tynk4([196, 196, 192])      # blok 36: rowki białego szczytu (o134)
+P["cokol_36"] = tynk4([186, 136, 104])      # blok 36: cokół ceglasty (o134)   # blok 36: pasy klatek (o22; klatka/góra = .91/.85/.73)
 for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 6), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)
 

@@ -34,6 +34,9 @@ KL_OKNO_W, KL_OKNO_H = 0.55, 0.62
 KL_OKNO0 = PROG + DRZWI_H + .45 + .12 + .45          # pierwsze okienko nad daszkiem
 KLATKA_DOL = None          # materiał dolnej części pasa klatki do daszku (blok 38, o19: miętowy jak cokół) — ustawia zbuduj
 SZCZYT_OKNA_FRONT = False  # 30.11 (o140, o133): pion okien szczytu przy narożniku od strony wejść — ustawia osiedle.py
+SZCZYT_BAL_TYLKO_PION = False   # 30.11 (o134, blok 36): w szczycie z balkonami tylko pion balkonu (drzwi + wąskie okno), reszta ślepa
+SZCZYT_BAL_TYP = "blacha_biala"  # typ balustrady balkonów w szczycie (38: o20 białe płyty; 36: o134 brązowoczerwone)
+PASY_KOND = None           # 30.11 (o134, blok 36): (wysokość pasa, materiał) — poziome pasy na froncie na wysokości stropów
 SZCZYT_BEZ_PASA = False    # 30.11 (o133, blok 34): szczyt biały do cokołu, bez dolnego pasu — ustawia osiedle.py na czas budowy
 
 
@@ -123,6 +126,20 @@ def front(L, kl_c, nr_kol, waskie=False):
     okna = sorted(set(okna))
     H = ATTYKA
     pola = pola_fasady(L, H, kl, nr_kol)
+    if PASY_KOND:
+        # pas na wysokości każdego stropu nad parterem, między rzędami okien (nadproże fl+2,2 m, parapet wyżej fl+3,7 m)
+        h, mat = PASY_KOND
+        pasy = [(POZIOM0 + k * KOND - h / 2, POZIOM0 + k * KOND + h / 2) for k in range(1, N_KOND)]
+        nowe = []
+        for (a, b, c, d, m) in pola:
+            if not (m.startswith("pole_") or m.startswith("pas_dol")): nowe.append((a, b, c, d, m)); continue
+            v = c
+            for (p0, p1) in pasy:
+                if p1 <= c or p0 >= d: continue
+                if p0 > v: nowe.append((a, b, v, p0, m))
+                nowe.append((a, b, max(p0, c), min(p1, d), mat)); v = min(p1, d)
+            if v < d: nowe.append((a, b, v, d, m))
+        pola = nowe
     sciana_pola("front", o, t, L, H, okna, pola, uv1=(L, H))
     for c in kl_c: klatka4("front", o, t, c)
     return okna
@@ -217,7 +234,7 @@ def szczyt(L, W, strona, nr_kol, napis=None, balkony=False, seed=0, rog="tyl"):
             uo = (W * .25 if strona == "E" else W * .75) if SZCZYT_OKNA_FRONT else W * .36
             okna.append((uo - .45, uo + .45, fl + PARAPET, fl + PARAPET + OKNO_H * .85, "klatka", k)); continue
         for (a_, b_, rodz, v0, v1) in ((1.05, 1.85, "drzwi", fl + .05, fl + PARAPET + OKNO_H), (2.05, 2.75, "klatka", fl + PARAPET, fl + PARAPET + OKNO_H),
-                                       (4.30, 4.95, "klatka", fl + PARAPET, fl + PARAPET + OKNO_H), (6.40, 7.90, "okno", fl + PARAPET, fl + PARAPET + OKNO_H)):
+                                       (4.30, 4.95, "klatka", fl + PARAPET, fl + PARAPET + OKNO_H), (6.40, 7.90, "okno", fl + PARAPET, fl + PARAPET + OKNO_H))[:2 if SZCZYT_BAL_TYLKO_PION else 4]:
             if rodz == "drzwi" and k == 0: rodz, v0 = "okno", fl + PARAPET
             u0, u1 = U(a_, b_); okna.append((u0, u1, v0, v1, rodz, k))
         if k > 0: bal.append((*U(.75, 3.05), fl))
@@ -232,7 +249,7 @@ def szczyt(L, W, strona, nr_kol, napis=None, balkony=False, seed=0, rog="tyl"):
     sciana_pola("szczyt_" + strona, o, t, W, ATTYKA, okna, pola, uv1=(W, ATTYKA))
     if bal:
         import random
-        n = nrm(np.cross(UP, t)); typ = "blacha_biala"            # o20: jasne płyty w ciemnej ramie
+        n = nrm(np.cross(UP, t)); typ = SZCZYT_BAL_TYP            # o20 (38): jasne płyty w ciemnej ramie; o134 (36): brązowoczerwone
         for (a_, b_, fl) in bal: B.balkon("szczyt_" + strona, o, t, n, a_, b_, fl, typ)
 
 
