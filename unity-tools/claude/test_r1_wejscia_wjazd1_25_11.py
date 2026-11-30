@@ -306,3 +306,33 @@ def test_bok_wschodni_marketu_i_ulica_przy_markecie():
     assert len(t["linia"]) == 5 and t.get("bez_linii") and t.get("nawierzchnia") == "asphalt"
     import teren
     assert "w165842380" in teren.SCIEZKI_ASFALT
+
+
+def test_blok_40_wg_zdjec_o15_o16_o18():
+    """30.11 (właściciel: bloki ze zdjęć 1 do 1): Skłodowskiej 40 — 5 kondygnacji, pomarańcz z łososiowymi pasami,
+    wnęki klatek z obrysu OSM, w szczycie południowym kolumna okien w pasie, pion 5 balkonów i tabliczka „40”."""
+    import blok40
+    import osiedle as O
+    d = O.wczytaj(); b = [x for x in d["budynki"] if x.get("nr") == "40" and (x.get("ulica") or "").startswith("Marii")][0]
+    assert b.get("pietra") == "5" and not any(k[0] == "40" for k, _ in O.SPEC if not isinstance(k, str)), "blok 40 nie może iść wzorem ogólnym"
+    L, W, kl = 49.66, 10.49, [8.22, 24.44, 41.11]
+    S, okien = blok40.zbuduj(L, W, kl, poludnie_przy_L=True)
+    assert blok40.N_KOND == 5 and okien == 3 * 5 * 4 + 3 * 4 + 3 * 5 * 4 + 2 * 5 * 3
+    mat = {m for _, m in S.cz}
+    assert {"b40_pomarancz", "b40_losos", "b40_cokol", "b40_panel", "b40_plyta", "b40_tabliczka", "b40_poliweglan"} <= mat and "opaska" not in mat
+    # wnęki: tylna ściana 0,8 m za licem, łososiowa do attyki
+    v = np.array(S.cz[("front", "b40_losos")]["v"])
+    we = v[np.abs(v[:, 2] - blok40.KL_GL) < 1e-6]
+    assert len(we) and abs(we[:, 1].max() - blok40.ATTYKA) < 1e-6
+    for c in kl: assert np.any((np.abs(we[:, 0] - (c - blok40.KL_W / 2)) < 1e-6)) and np.any((np.abs(we[:, 0] - (c + blok40.KL_W / 2)) < 1e-6))
+    # pasy okienne: półokrągłe zakończenia (trójkąty łuków) w tej samej płaszczyźnie co ściana — nic nie odstaje
+    lz = v[np.abs(v[:, 2]) < 1e-6]; assert len(lz) > 200
+    # szczyt południowy (x = L): 5 płyt balkonu, tabliczka tylko tam, daszek nad najwyższym
+    pl = np.array(S.cz[("szczyt_E", "b40_plyta")]["v"]); assert len(pl) == 5 * 20 and pl[:, 0].max() > L + 1.0
+    assert ("szczyt_E", "b40_tabliczka") in S.cz and ("szczyt_W", "b40_tabliczka") not in S.cz
+    dz = np.array(S.cz[("szczyt_E", "b40_poliweglan")]["v"]); assert dz[:, 1].min() > blok40.fl(4) + 2.3
+    # okna mieszkań na jednej linii nadproży, pas pod dachem zaczyna się nad nadprożem ostatniej kondygnacji
+    assert blok40.PAS_GORA > blok40.GLOWA5 + blok40.B.OPASKA and blok40.ATTYKA - blok40.PAS_GORA > .8
+    # w generatorze blok stoi modelem (teren i wzór ogólny go omijają)
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert "blok40.zbuduj(L, W, kl_c" in src and 'przenies(S, dst, "b40"' in src

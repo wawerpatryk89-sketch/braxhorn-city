@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import Siatka, UP, nrm, zapisz_bin, zapisz_glb, trojkaty  # noqa: E402
 import blok_32a  # noqa: E402
 import blok4  # noqa: E402
+import blok40  # noqa: E402
 import maly  # noqa: E402
 import teren  # noqa: E402
 import wyposazenie  # noqa: E402
@@ -41,7 +42,6 @@ SPEC = [
     ("Farmaceutyczny", dict(kond=3, h_kond=3.4, tynk="tynk_kremowy", zr="ZAL 3 p.")),
     ("Katedra", dict(kond=2, h_kond=3.2, tynk="tynk_kremowy", zr="ZAL 2 p.")),
     (("38b", "Marii"), dict(kond=2, h_kond=3.2, tynk="tynk_kremowy", witryny=True, zr="OSM 2 p.")),
-    (("40", "Marii"), dict(kond=5, h_kond=2.8, tynk="pole_a_1", okna=(3.0, 1.4, 1.3, .9), zr="OSM 5 p.")),
     (("30B", "Marii"), dict(kond=1, h_kond=3.6, tynk="tynk_paw_b", witryny=True, dach="koperta", dach_mat="dachowka", zr="ZDJ IMG_1596 (czerwony dach)")),
     (("36a", "Marii"), dict(kond=2, h_kond=3.2, tynk="przedszkole", okna=(2.8, 1.5, 1.3, .9), zr="ZDJ IMG_1736–1737 (2 kond., kremowe)")),
     (("7", "Aleja"), dict(kond=12, h_kond=2.8, parter=2.8, tynk="wysz_zolty", pola_kolorow=("wysz_zolty", "wysz_losos", "wysz_lawenda", "wysz_ziel"), nadbudowki=2, okna=(3.0, 1.5, 1.35, .9), zr="ZDJ IMG_1722–1726: 12 kond., pola kolorów, 2 nadbudówki")),
@@ -462,6 +462,19 @@ def bloki(d, dst):
     opis = {}
     for b in d["budynki"]:
         nr = b.get("nr"); ul = (b.get("ulica") or "")
+        if ul.startswith("Marii") and nr == "40" and b["pole_m2"] > 300:
+            # 30.11 (właściciel: bloki ze zdjęć 1 do 1; o15, o16, o18): blok 40 osobnym wzorem — 5 kondygnacji, pomarańcz
+            # z łososiowymi pasami; wnęki klatek z obrysu OSM (strona z wierzchołkami wnęk = zachodnia)
+            c, a, L, W = prostokat(b["poly"]); f = front_ze_wystepow(b["poly"], c, a)
+            k, ox, oz, X = ustaw(c, a, L, W, f); Zv = np.array([-X[1], X[0]]) if np.array([-X[1], X[0]]) @ f < 0 else np.array([X[1], -X[0]])
+            o_ = np.asarray(c) - X * L / 2 - Zv * W / 2
+            xs = sorted(float((np.array(q) - o_) @ X) for q in list(b["poly"].exterior.coords)[:-1] if .4 < float((np.array(q) - o_) @ Zv) < 1.5)
+            kl_c = [(xs[i] + xs[i + 1]) / 2 for i in range(0, len(xs) - 1, 2)]
+            S, okien = blok40.zbuduj(L, W, kl_c, poludnie_przy_L=bool(X @ PN < 0))
+            przenies(S, dst, "b40", k, ox, oz); MODELE.append(b["poly"])
+            opis[nr] = {"L": round(L, 2), "W": round(W, 2), "kat": round(k, 2), "klatki_x": [round(x, 2) for x in kl_c], "okien": okien,
+                        "poludnie_przy_L": bool(X @ PN < 0), "front": "wnęki klatek w OSM", "trojkatow": trojkaty(S)}
+            continue
         if not ul.startswith("Marii") or nr not in BLOKI4 or b["pole_m2"] < 300 or w_lesie(b["poly"].centroid): continue
         c, a, L, W = prostokat(b["poly"])
         f = front_ze_wystepow(b["poly"], c, a); zrodlo = "występy klatek w OSM"

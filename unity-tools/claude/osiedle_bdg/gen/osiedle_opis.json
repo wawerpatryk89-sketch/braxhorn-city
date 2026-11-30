@@ -30,6 +30,20 @@
   }
  },
  "bloki": {
+  "40": {
+   "L": 49.66,
+   "W": 10.49,
+   "kat": 102.48,
+   "klatki_x": [
+    8.22,
+    24.44,
+    41.11
+   ],
+   "okien": 162,
+   "poludnie_przy_L": true,
+   "front": "wnęki klatek w OSM",
+   "trojkatow": 13504
+  },
   "28": {
    "L": 47.0,
    "W": 11.69,
@@ -249,12 +263,6 @@
    "kond": 2,
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 8454
-  },
-  "o21": {
-   "nazwa": "Marii Skłodowskiej-Curie 40",
-   "kond": 5,
-   "zrodlo": "OSM 5 p.",
-   "trojkatow": 14282
   },
   "o34": {
    "nazwa": "Marii Skłodowskiej-Curie 30B",
@@ -554,5 +562,5 @@
   "pojemniki_odziez": 2,
   "paliki": 56
  },
- "trojkatow": 870157
+ "trojkatow": 869379
 }

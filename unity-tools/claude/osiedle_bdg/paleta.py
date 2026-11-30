@@ -379,6 +379,14 @@ P["deska_podbitka"] = {"tex": "weathered_brown_planks", "m": 1.6, "kol": [120, 9
 P["kostka_jezdnia"] = {"tex": "herringbone_pavement_03", "m": 2.4, "kol": [124, 122, 118], "szorst": 1.0}   # IMG_1758–1765
 P["kostka_parking"] = {"tex": "red_brick_pavers", "m": 1.8, "kol": [128, 82, 70], "szorst": 1.0}            # zatoki IMG_1760–1761
 P["plac_zabaw"] = {"tex": "playground_sand", "m": 2.07, "kol": [196, 170, 128], "szorst": 1.0}
+# blok Skłodowskiej 40 (30.11; o15/o16 w pochmurny dzień, o18 w słońcu): pomarańcz z łososiowymi pasami, łososiowy cokół,
+# białe ościeża, jasna płyta balkonu, ceglaste płyciny w ciemnej ramie, jasny okap, przydymiony daszek z poliwęglanu
+P["b40_pomarancz"] = tynk4([198, 140, 46]); P["b40_losos"] = tynk4([192, 118, 96]); P["b40_cokol"] = tynk4([184, 132, 112])
+P["b40_opaska"] = tynk4([232, 230, 224]); P["b40_plyta"] = {"tex": BET, "m": 1.5, "kol": [206, 204, 196], "szorst": 1.0}
+P["b40_panel"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 74, 52], "szorst": .6}
+P["b40_okap"] = {"tex": None, "kol": [196, 204, 198], "szorst": .45, "metal": .4}
+P["b40_poliweglan"] = {"tex": None, "kol": [122, 110, 98], "szorst": .2, "metal": .2}
+P["b40_tabliczka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [24, 60, 150], "szorst": .5, "nakl": "b40_tabliczka.png"}
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

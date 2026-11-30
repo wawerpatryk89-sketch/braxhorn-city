@@ -322,6 +322,18 @@ def numer_i_znak(out):
         img.save(out / plik)
 
 
+def tabliczka_40(out):
+    """Tabliczka adresowa bloku 40 (o15: niebieska, u góry „WSPÓLNOTA MIESZKANIOWA”, duże białe „40”, pod spodem ulica)."""
+    W, H = 256, 330; NIEB, BIA = (24, 60, 150, 255), (255, 255, 255, 255)
+    img = Image.new("RGBA", (W, H), NIEB); d = ImageDraw.Draw(img)
+    d.rectangle((6, 6, W - 7, H - 7), outline=BIA, width=4)
+    f1 = ImageFont.truetype(FONT_B, 21); f2 = ImageFont.truetype(FONT_B, 150)
+    for y, txt in ((24, "WSPÓLNOTA"), (48, "MIESZKANIOWA")): d.text(((W - d.textlength(txt, font=f1)) / 2, y), txt, font=f1, fill=BIA)
+    d.text(((W - d.textlength("40", font=f2)) / 2, 78), "40", font=f2, fill=BIA)
+    for y, txt in ((262, "M. SKŁODOWSKIEJ"), (286, "-CURIE")): d.text(((W - d.textlength(txt, font=f1)) / 2, y), txt, font=f1, fill=BIA)
+    img.save(out / "b40_tabliczka.png")
+
+
 def przeszklenie_market(out):
     """Przeszklenie nad wejściem marketu (m21 w powiększeniu): białe poziome lamele na szkle, 4 pola między słupkami,
     w środku okno bez lameli; pas przy wieży: 3 kolumny małych kwater w białych ramach. W teksturze (mipmapy), nie
@@ -541,6 +553,7 @@ if __name__ == "__main__":
     numer_i_znak(out)
     przeszklenie_market(out)
     budki_fronty(out)
+    tabliczka_40(out)
     for nr in ("28", "30", "32", "34", "36", "38"):
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
     print("ok")
