@@ -98,5 +98,24 @@ class Pietro(unittest.TestCase):
         self.assertNotIn("stal", bal)                                           # no plain steel rail
         self.assertEqual(len(re.findall(r"W\.KolizjaMM\(", bal)), 2)             # the whole run still collides (1.1 m)
 
+    def test_the_review_of_2303_handover_room_cafe_stairs_corner(self):
+        # owner 23:03 "Sprawdź cały salon, czy się zgadza wszystko ładnie": the handover room in the salon's language (no bare
+        # grey concrete floor: the hall's white stone, a black stone wall with lit names, red LED lines, the handover plinth)
+        self.assertNotIn("posadzkaSerwis", SRC); self.assertNotIn("garage_floor", SRC)
+        parter = SRC[SRC.index("static void Parter(BraxChampionsMeshBatch b)"):SRC.index("// ---- the car lift:")]
+        for s in ('BraxChampionsLetters3D.Text(b, ledBialy, czern, "SERWIS / ODBIÓR AUTA",', "b.BoxMinMax(marmurCzarny, xh, HandX1 - .06f, y, yh, zh, zh + .03f);",
+                  "b.RoundedBox(blatCzarny, new Vector3(hx, y + Podest * .5f, hz), new Vector3(hl, Podest, hw), .06f, 3);", "hz = (GateZ0 + GateZ1) * .5f"):
+            self.assertIn(s, parter)
+        self.assertGreaterEqual(len(re.findall(r"b\.BoxMinMax\(ledCzerwony, x[hw]", parter)), 6)
+        # the cafe's low tables by its bar (z 297.8), out of the hall's way before KOMIS, a rug under each
+        stoly = re.search(r"foreach \(var \(tx, tz\) in new\[\] \{ \(([0-9.]+)f, ([0-9.]+)f\), \(([0-9.]+)f, ([0-9.]+)f\) \}\)\s*\{\s*b\.BoxMinMax\(dywan,", SRC)
+        self.assertTrue(stoly); self.assertTrue(all(293.5 <= float(stoly.group(i)) <= 295.5 for i in (2, 4)))
+        # the stairs' rail by the balustrades' rule: a post at every pane, the rail red
+        schody = SRC[SRC.index("static void Schody("):SRC.index("static void Obrotnica(")]
+        self.assertIn("b.Tube(czerwien, new Vector3(StairX0, FFL0 + 1.1f, zr), new Vector3(StairX1, FFL1 + 1.0f, zr), .025f, 8);", schody)
+        self.assertIn("b.BoxMinMax(czern, x0 - .02f, x0 + .02f, y0 - Rise, y0 + 1.06f, zr - .02f, zr + .02f);", schody)
+        # no white strip up the black box's south-west corner
+        self.assertIn("b.BoxMinMax(okladzina, BX0 - .02f, BX0 + Wall + .02f, FFL0 - .02f, Roof, BZ0 - .045f, BZ0 - .02f);", SRC)
+
 if __name__ == "__main__":
     unittest.main()
