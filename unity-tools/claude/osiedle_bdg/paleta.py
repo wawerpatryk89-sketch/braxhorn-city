@@ -172,6 +172,7 @@ P["rowek_36"] = tynk4([196, 196, 192])      # blok 36: rowki białego szczytu (o
 P["cokol_36"] = tynk4([186, 136, 104])      # blok 36: cokół ceglasty (o134)   # blok 36: pasy klatek (o22; klatka/góra = .91/.85/.73)
 for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 6), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)
+P["murek_cegla"] = {"tex": "red_bricks_04", "m": 1.2, "kol": [168, 94, 72], "szorst": .95}   # 1.12: murki ogródków bloku 8 (p34, p37)
 P["klatka_pest"] = tynk4([222, 148, 60])      # 1.12: pasy klatek Pestalozziego 8 / 8a — pomarańcz (p34, p35, p37)
 P["klatka_ochra"] = tynk4([228, 196, 122])    # 1.12: klatki bloków ochrowych — odrobinę jaśniejsze od pól (p47, p52)
 P["napis_pest8"] = tynk4(P["szczyt4_7"]["kol"], None, "napis_pest8.png")          # p01, p37: „PESTALOZZIEGO 8” na szczycie

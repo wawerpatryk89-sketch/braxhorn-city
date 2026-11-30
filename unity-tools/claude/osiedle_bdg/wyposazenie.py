@@ -626,6 +626,16 @@ def brama_przesuwna(S, A, B, H=1.6):
     S.box(g, "tablica_czerwona", a + t * (L * .55) + UP * (H - .45) - n * .07, t, UP, n, .4, .25, .01)
 
 
+def murek_ceglany(S, pts, H=.42, gr=.24):
+    """1.12 (p01, p34, p37 — Pestalozziego 8): niski murek z czerwonej cegły na krawędzi ogródków przed blokiem, za nim
+    strzyżony żywopłot."""
+    g = "wyposazenie"
+    for A, B_ in zip(pts, pts[1:]):
+        a, b, L, t, n = _odc(A, B_, .0)
+        if L < .3: continue
+        S.box(g, "murek_cegla", a - n * gr / 2, t, UP, n, L, H, gr)
+
+
 def murek_barierka(S, pts, Hm=.45, Hb=.95):
     """Murek oporowy z betonu 0,2 m z barierką z rur na wierzchu (o133, przy szczycie bloku 34): słupki co ~1,6 m, pochwyt
     i pręt środkowy."""

@@ -38,6 +38,7 @@ SZCZYT_BAL_TYLKO_PION = False   # 30.11 (o134, blok 36): w szczycie z balkonami 
 SZCZYT_BAL_TYP = "blacha_biala"  # typ balustrady balkonów w szczycie (38: o20 białe płyty; 36: o134 brązowoczerwone)
 PASY_KOND = None           # 30.11 (o134, blok 36): (wysokość pasa, materiał) — poziome pasy na froncie na wysokości stropów
 SZCZYT_BEZ_PASA = False    # 30.11 (o133, blok 34): szczyt biały do cokołu, bez dolnego pasu — ustawia osiedle.py na czas budowy
+NAPIS_PRZY_FRONCIE = False # 1.12 (p37, Pestalozziego 8): napis szczytu w połowie przy narożniku ze ścianą wejść (też w szczycie E)
 MURAL_SZCZYT = None        # 1.12 (Wyszyńskiego 5): (strona, materiał) — ślepy szczyt z muralem malowanym na tynku, od pasa dołu pod attykę
 
 
@@ -247,7 +248,7 @@ def szczyt(L, W, strona, nr_kol, napis=None, balkony=False, seed=0, rog="tyl"):
         pola += [(0, W, PAS_DOL, M[2], "szczyt4_%d" % nr_kol), (0, M[0], M[2], M[3], "szczyt4_%d" % nr_kol), (M[0], M[1], M[2], M[3], mural),
                  (M[1], W, M[2], M[3], "szczyt4_%d" % nr_kol), (0, W, M[3], ATTYKA, "szczyt4_%d" % nr_kol)]
     elif napis:
-        NAP = (W * .5, W - .5, DACH - 2.6, DACH - .5)
+        NAP = (.5, W * .5, DACH - 2.6, DACH - .5) if NAPIS_PRZY_FRONCIE and strona == "E" else (W * .5, W - .5, DACH - 2.6, DACH - .5)
         pola += [(0, W, PAS_DOL, NAP[2], "szczyt4_%d" % nr_kol), (0, NAP[0], NAP[2], NAP[3], "szczyt4_%d" % nr_kol),
                  (NAP[0], NAP[1], NAP[2], NAP[3], napis), (NAP[1], W, NAP[2], NAP[3], "szczyt4_%d" % nr_kol),
                  (0, W, NAP[3], ATTYKA, "szczyt4_%d" % nr_kol)]

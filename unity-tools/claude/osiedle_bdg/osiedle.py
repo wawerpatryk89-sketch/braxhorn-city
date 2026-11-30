@@ -760,7 +760,7 @@ def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
 # klatek od strony wejść, napis = napis na szczycie (strona świata), mural = szczyt z muralem; pas = (A, B, szerokość) —
 # blok 8 ma obrys w kształcie „I” (głębsze końce od podwórza), model to pas wzdłuż ulicy od linii A–B na wschód
 PEST4 = {
-    "w165806077": dict(nr="8", kol=7, klatki=4, klatka="klatka_pest", napis=("napis_pest8", "S"),
+    "w165806077": dict(nr="8", kol=7, klatki=4, klatka="klatka_pest", napis=("napis_pest8", "S"), szczyt_bal="S", ogrodki=True,
                        pas=((-140.53, -183.67), (-156.94, -245.59), 11.6), front=(-1.0, .26),
                        zr="ZDJ p01, p34, p35, p37: 4 kond., jasnoszary, 4 pomarańczowe pasy klatek od Pestalozziego, napis na szczycie płd."),
     "w165806065": dict(nr="8a", kol=7, klatki=3, klatka="klatka_pest", zr="ZDJ p12–p15: 4 kond., jasnoszary, pomarańczowe klatki"),
@@ -788,11 +788,30 @@ def blok_pest(d, b, sp, dst):
     strona = lambda sw: ("E" if pn_E else "W") if sw == "N" else ("W" if pn_E else "E")
     napis, nstr = (sp["napis"][0], strona(sp["napis"][1])) if "napis" in sp else (None, "W")
     mur = blok4.MURAL_SZCZYT = (strona(sp["mural"][1]), sp["mural"][0]) if "mural" in sp else None
+    szb = strona(sp["szczyt_bal"]) if "szczyt_bal" in sp else None
+    # p37: napis przy narożniku od ulicy, pion balkonów (brązowe płyty) przy narożniku od podwórza
+    blok4.NAPIS_PRZY_FRONCIE = True; blok4.SZCZYT_BAL_TYLKO_PION = True; blok4.SZCZYT_BAL_TYP = "blacha_braz"
+    kl_c = [L * (2 * i + 1) / (2 * sp["klatki"]) for i in range(sp["klatki"])]
     try:
         S, okien = blok4.zbuduj(L, W, sp["nr"], sp["kol"], klatki=sp["klatki"], seed=sum(map(ord, sp["nr"])), napis_szczyt=napis,
-                                napis_strona=nstr, kl_c=[L * (2 * i + 1) / (2 * sp["klatki"]) for i in range(sp["klatki"])])
+                                napis_strona=nstr, szczyt_bal=szb, bal_rog="tyl", kl_c=kl_c)
     finally:
-        blok4.MURAL_SZCZYT = None
+        blok4.MURAL_SZCZYT = None; blok4.NAPIS_PRZY_FRONCIE = False; blok4.SZCZYT_BAL_TYLKO_PION = False; blok4.SZCZYT_BAL_TYP = "blacha_biala"
+    if sp.get("ogrodki"):
+        # p01, p34, p37: przed blokiem od ulicy ogródki — niski murek z cegły przy chodniku, za nim strzyżony żywopłot;
+        # przejścia do klatek wolne (2,4 m)
+        Zv = np.array([math.sin(math.radians(k)), math.cos(math.radians(k))]); o2 = np.array([ox, oz])
+        Pm = lambda u, z: tuple(o2 + X * u + Zv * z)
+        prz = sorted([(c_ - 1.2, c_ + 1.2) for c_ in kl_c]); odc = []; u0 = .6
+        for a_, b_ in prz: odc.append((u0, a_)); u0 = b_
+        odc.append((u0, L - .6))
+        import random as _r
+        for i, (a_, b_) in enumerate(odc):
+            W_ = wyposazenie
+            W_.PRZED.append(("murek_cegla_p8", lambda S, p=[Pm(a_, -3.6), Pm(b_, -3.6)]: W_.murek_ceglany(S, p)))
+            W_.PRZED.append(("zywoplot_p8", lambda S, p=[Pm(a_ + .3, -2.9), Pm(b_ - .3, -2.9)], i=i: W_.zywoplot(S, p, _r.Random(80 + i))))
+        for c_ in kl_c:                                                   # dojścia do klatek z kostki
+            teren.KOSTKA_EXTRA.append(Polygon([Pm(c_ - 1.0, 0), Pm(c_ + 1.0, 0), Pm(c_ + 1.0, -7.5), Pm(c_ - 1.0, -7.5)]))
     for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, sp["klatka"])] = S.cz.pop((g_, m_))
     przenies(S, dst, "bp" + sp["nr"], k, ox, oz)
     MODELE.append(b["poly"] if "pas" not in sp else Polygon([tuple(c + a * u * L / 2 + n_ * v * W / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
