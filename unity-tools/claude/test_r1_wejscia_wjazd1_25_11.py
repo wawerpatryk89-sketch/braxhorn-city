@@ -285,3 +285,24 @@ def test_schody_zewnetrzne_marketu_maja_dojscie():
     assert pod, "podest górny"
     p = pod[0]
     assert p[:, 0].min() - .05 <= dz[:, 0].min() and dz[:, 0].max() <= p[:, 0].max() + .05 and p[:, 2].min() - .05 <= dz[:, 2].min() and dz[:, 2].max() <= p[:, 2].max() + .05
+
+
+def test_bok_wschodni_marketu_i_ulica_przy_markecie():
+    """30.11 02:26 (właściciel: cała główna ulica i cały market naokoło 1 do 1; Street View 10.2025 o74/o76, o105, o120–o124):
+    bok wschodni — przeszklona klatka w białej ramie, pionowe żółte słupki, podcień na białych słupach nad wcięciem parteru;
+    Skłodowska przy markecie 3 pasy, asfaltowa ścieżka po południowej stronie; parking przy uliczce 32A prosty i bez linii."""
+    import ogolny
+    import osiedle as O
+    d = O.wczytaj(); b = [x for x in d["budynki"] if "Leclerc" in (x.get("nazwa") or "")][0]
+    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(b["poly"], sp, "m")
+    v = np.array(S.cz[("m", "slupek_zolty")]["v"]).reshape(-1, 3)
+    wsch = v[v[:, 0] > -166]                                       # słupki przy ścianie wschodniej
+    assert len(wsch) > 50
+    # każdy słupek pionowy: wierzchołki o tej samej pozycji w planie co ±promień
+    pary = np.round(wsch[:, [0, 2]], 2); assert len({tuple(p) for p in pary}) <= len(pary) / 2 + 1
+    assert ("m", "market_pas_szkla") in S.cz
+    u = [x for x in d["ulice"] if x.get("osm") == "w380056417"][0]; assert u.get("szer") == 10.5
+    t = [x for x in d["tereny"] if x.get("osm") == "w997347789"][0]
+    assert len(t["linia"]) == 5 and t.get("bez_linii") and t.get("nawierzchnia") == "asphalt"
+    import teren
+    assert "w165842380" in teren.SCIEZKI_ASFALT

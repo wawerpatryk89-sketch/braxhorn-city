@@ -204,6 +204,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
             market_tyl(S, nazwa, P, H, att)
         if sp.get("market"):
             market_bok_zach(S, nazwa, P, H, att)
+            market_bok_wsch(S, nazwa, P, H, att)
         if sp.get("market") and fronty:
             gl = max(fronty, key=lambda f: f[4])
             for k_, f_ in enumerate(sorted(fronty, key=lambda f: -f[4])):
@@ -1023,6 +1024,47 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     S.box(g, "market_bialy", P(u0b, yt + 1.66, -db), t, UP, n, wb, .3, .3); S.box(g, "market_bialy", P(u0b, yt + 1.66, -.3), t, UP, n, wb, .3, .3)
     for u_ in (u0b, u1b - .3):
         S.box(g, "market_bialy", P(u_, yt + 1.66, -db + .3), t, UP, n, .3, .3, db - .6)
+
+
+def market_bok_wsch(S, g, P, H, att):
+    """Bok marketu od uliczki przy blokach (Street View 10.2025, o120–o124): w północnej części ściany pionowy pas
+    przeszklenia klatki i żółte słupki wzdłuż ściany; dalej na południe parter jest cofnięty (wcięcie obrysu OSM) —
+    piętro idzie w linii ściany na białych okrągłych słupach (podcień)."""
+    pts = list(P.exterior.coords); kr = []
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        a = np.array([x0, 0., z0]); b = np.array([x1, 0., z1]); L = float(np.linalg.norm(b - a))
+        if L < 15: continue
+        t = (b - a) / L; n = nrm(np.cross(UP, t))
+        if P.contains(shapely.geometry.Point(*(((a + b) / 2 + n * .5)[[0, 2]]))): n = -n
+        if n[0] > .7:
+            if t[2] > 0: a, b, t = b, a, -t                # u rośnie na południe
+            kr.append((a, b, t, n, L))
+    if len(kr) < 2: return
+    kr.sort(key=lambda k: -k[0][2]); (a1, b1, t1, n1, L1), (a2, b2, t2, n2, L2) = kr[0], kr[1]
+    Q1 = lambda u, d, y: a1 + t1 * u + n1 * d + UP * y
+    # o105: przeszklona klatka w białej ramie, wysunięta przed ścianę (szkło z podziałem na kwatery), przy północnym końcu
+    ug0, ug1, wy = 1.5, 6.0, .8; hk = H + att + .6
+    S.box(g, "market_bialy", Q1(ug0 - .25, 0, -.25), t1, UP, n1, .25, hk + .25, wy + .1)
+    S.box(g, "market_bialy", Q1(ug1, 0, -.25), t1, UP, n1, .25, hk + .25, wy + .1)
+    S.box(g, "market_bialy", Q1(ug0 - .25, 0, hk), t1, UP, n1, ug1 - ug0 + .5, .25, wy + .1)
+    S.quad(g, "market_pas_szkla", Q1(ug0, wy, .15), Q1(ug1, wy, .15), Q1(ug1, wy, hk), Q1(ug0, wy, hk), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=n1)
+    S.box(g, "market_rama", Q1(ug0, wy - .05, -.25), t1, UP, n1, ug1 - ug0, .4, .1)
+    for u in np.arange(.5, L1 - .5, 1.8):
+        S.rura(g, "slupek_zolty", Q1(u, 1.6, 0), Q1(u, 1.6, .9), .08, seg=8)
+    D = float(np.dot(b1 - a2, n2))                        # wcięcie parteru względem lica części północnej
+    if not (2.0 < D < 8.0): return
+    Q2 = lambda u, d, y: a2 + t2 * u + n2 * d + UP * y
+    Y = 4.4
+    S.box(g, "market_elewacja", Q2(0, 0, Y), t2, UP, n2, L2, H + att - Y, D, bez=("-z",))
+    S.box(g, "obrobka", Q2(-.03, -.03, H + att), t2, UP, n2, L2 + .06, .06, D + .06)
+    for u in np.arange(2.0, L2 - 1.0, 5.0):
+        S.rura(g, "market_bialy", Q2(u, D - .45, 0), Q2(u, D - .45, Y), .25, seg=18)
+    for u in np.arange(3.0, L2 - 3.0, 6.0):               # okna pasmowe piętra nad podcieniem
+        S.quad(g, "market_szklo", Q2(u, D + .02, Y + 1.3), Q2(u + 3.4, D + .02, Y + 1.3), Q2(u + 3.4, D + .02, Y + 2.7), Q2(u, D + .02, Y + 2.7), t=t2, kier=n2)
+        for (du, w_) in ((0, .06), (1.67, .06), (3.34, .06)):
+            S.box(g, "market_rama", Q2(u + du, D + .02, Y + 1.3), t2, UP, n2, w_, 1.4, .04)
+        for dy in (0, 1.34):
+            S.box(g, "market_rama", Q2(u, D + .02, Y + 1.3 + dy), t2, UP, n2, 3.4, .06, .04)
 
 
 def market_bok_zach(S, g, P, H, att):
