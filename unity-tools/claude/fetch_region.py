@@ -67,7 +67,9 @@ TEXTURES_BYDGOSZCZ = ["white_stucco_02", "brushed_concrete_04", "concrete_pavers
                       "lacquered_cherry_wood",
                       # 24.11, 01:15 („spichrze chujowo… bardzo źle”): stary tynk z zaciekami. Spoza listy właściciela (ZASADY 5.8) —
                       # na liście są tylko tynki czyste (plastered_wall_05, white_stucco_02), żaden zabrudzony.
-                      "plaster_grey_04"]
+                      "plaster_grey_04",
+                      "hexagonal_concrete_paving",   # 30.11 (o133): płyty sześciokątne przy szczycie bloku 34
+                      "hessian_230"]                 # 30.11 (o140): siatka osłonowa na bramie przy bloku 32
 
 
 BERMUDA_KARTY = [(94, 846, 299, 275), (561, 816, 394, 298), (1091, 726, 388, 405), (1385, 212, 568, 287), (1580, 646, 348, 488), (78, 314, 568, 288)]

@@ -476,7 +476,12 @@ def wiezowce(dst):
 # dla pozostałych — do najbliższej drogi osiedlowej (ZAŁOŻENIE, na liście do potwierdzenia przez właściciela).
 BLOKI4 = {"28": 4, "30": 1, "32": 2, "34": 3, "36": 6, "38": 5}   # 36: paleta 6 — jasnoszary z beżowym pasem dołu i klatki (o22)
 # 30.11 (o22): front (strona klatek) ze zdjęcia, gdy OSM nie ma występów klatek — kierunek, w który patrzy ściana z wejściami
-FRONT_ZDJ = {"36": (-1.0, 0.0)}   # 38: paleta 5 — jasnoszary z miętowym cokołem (o18, o20)
+FRONT_ZDJ = {"36": (-1.0, 0.0), "32": (1.0, 0.0), "34": (1.0, 0.0)}   # 38: paleta 5 — jasnoszary z miętowym cokołem (o18, o20)
+FRONT_ZRODLO = {"36": "ZDJĘCIE (o22, o134): klatki od zachodu",
+                "32": "ZDJĘCIE (o140; właściciel 30.11 14:30: „wejścia takie same jak 30”, za zielonym płotem): klatki od wschodu",
+                "34": "ZDJĘCIE (o133, Street View 10.2025): klatki od wschodu, od garaży"}
+# 30.11: wysokość dolnego pasa ze zdjęć (nad nadprożami okien parteru); reszta bloków — blok4.PAS_DOL
+PAS_DOL_ZDJ = {"36": 3.35, "32": 3.45}   # 36: o22; 32: o140 (łososiowo-szarobeżowy pas szczytu i frontu)
 PN = np.array([0., 1.])
 MODELE = []      # obrysy budynków postawionych modelem (teren je omija)
 PRZEDPOLA = []   # (A, B, normalna na zewnątrz, maks. głębokość, materiał) — kostka od ściany wejściowej do jezdni
@@ -503,6 +508,89 @@ def boiska_asfalt(d):
     return out
 
 
+def _garaz_rog(d, P, maks=12.0):
+    """Najbliższy narożnik rzędu garaży (prostokąt obrysu OSM) do punktu P (mapa) albo None."""
+    best = None
+    for b in d["budynki"]:
+        if b.get("rodzaj") != "garages": continue
+        for q in list(b["poly"].minimum_rotated_rectangle.exterior.coords)[:4]:
+            dd = float(np.hypot(q[0] - P[0], q[1] - P[1]))
+            if dd < maks and (best is None or dd < best[0]): best = (dd, np.array(q))
+    return None if best is None else best[1]
+
+
+def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
+    """30.11 — teren przed ścianą z wejściami bloków 32, 34, 36, 40 ze zdjęć Street View 09–10.2025 (właściciel: osiedle 1 do 1,
+    porównywać cały kadr, nie tylko budynek). Układ lokalny bloku: x wzdłuż (0..L), z = 0 ściana z wejściami, z < 0 przed nią;
+    u = odległość od szczytu południowego (od ulicy osiedlowej i garaży).
+    - 34 (o133): przy ścianie trawa i krzewy ~2,6 m, ścieżka z kostki 1,8 m wzdłuż całego bloku do ulicy, dojścia do klatek;
+      przy szczycie płyty sześciokątne i murek oporowy z barierką (ogródek przed szczytem).
+    - 36 (o134): trawa ~3 m, ścieżka z kostki 1,8 m, dojścia; przy szczycie szary płot z furtką w poprzek ścieżki, żywopłot
+      wzdłuż szczytu i krzewy od strony garaży.
+    - 32 (o140, właściciel 14:30): narożnik bloku — koniec garaży zamknięty zielonym płotem z bramą przesuwną (siatka osłonowa)
+      i furtką; do bramy ścieżka z kostki, za płotem wzdłuż klatek ta sama kostka (za płotem nie widać — jak przy 30, o141).
+    - 40 (o138): między końcem garaży a narożnikiem zielony płot z dwuskrzydłową bramą na ścieżce z kostki ~3 m, ścieżka
+      wzdłuż klatek, przy ścianie pas trawy z krzewami ~2,5 m."""
+    pol = bool(X @ PN > 0)                                  # x = 0 na południu
+    xu = lambda u: u if pol else L - u
+    Pm = lambda u, z: swiat(k, ox, oz, xu(u), z)
+    R_ = lambda u0, u1, z0, z1: Polygon([tuple(Pm(u, z)) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))]).buffer(0)
+    Zv = np.array([math.sin(math.radians(k)), math.cos(math.radians(k))]); o_ = np.array([ox, oz])
+    lok = lambda P: (float((np.asarray(P) - o_) @ X), float((np.asarray(P) - o_) @ Zv))     # mapa -> (x, z) lokalne
+    kl = [L * (2 * i + 1) / 6 for i in range(3)]
+    W_ = wyposazenie
+    if nr == "34":
+        z0, z1 = -2.6, -4.4
+        teren.TRAWA_EXTRA.append(R_(-.5, L + .5, z0, .5))
+        teren.KOSTKA_EXTRA.append(R_(-9.0, L, z1, z0))
+        for c in kl: teren.KOSTKA_EXTRA.append(R_(c - 1.0, c + 1.0, z0 - .05, -.2))
+        teren.SZESC_EXTRA.append(R_(-8.6, -4.8, z1 - .7, z0 + .6))
+        pts = [tuple(Pm(-.8, z0 + .2)), tuple(Pm(-4.6, z0 + .2)), tuple(Pm(-4.6, W - .5))]
+        W_.PRZED.append(("murek_barierka_34", lambda S, pts=pts: W_.murek_barierka(S, pts)))
+    elif nr == "36":
+        z0, z1 = -3.0, -4.8
+        teren.TRAWA_EXTRA.append(R_(-.5, L + .5, z0, .5))
+        teren.KOSTKA_EXTRA.append(R_(-10.0, L, z1, z0))
+        for c in kl: teren.KOSTKA_EXTRA.append(R_(c - 1.0, c + 1.0, z0 - .05, -.2))
+        u_ = -1.5
+        W_.PRZED.append(("plot_szary_36", lambda S, a=tuple(Pm(u_, -.3)), b=tuple(Pm(u_, z0 + .05)), c=tuple(Pm(u_, z1 - .05)), e=tuple(Pm(u_, -7.0)):
+                         (W_.plot_zielony(S, [a, b], "plot_rama_szara", "plot_prety_szare", 1.3), W_.plot_zielony(S, [c, e], "plot_rama_szara", "plot_prety_szare", 1.3))))
+        W_.PRZED.append(("furtka_36", lambda S, a=tuple(Pm(u_, z0 + .05)), b=tuple(Pm(u_, z1 - .05)): W_.furtka(S, a, b, "plot_rama_szara", "plot_prety_szare", 1.3)))
+        import random as _r
+        W_.PRZED.append(("zywoplot_36", lambda S, p1=[tuple(Pm(-2.6, -2.3)), tuple(Pm(-2.6, W - .3))], p2=[tuple(Pm(-9.0, z1 - .9)), tuple(Pm(-2.2, z1 - .9))]:
+                         (W_.zywoplot(S, p1, _r.Random(36)), W_.zywoplot(S, p2, _r.Random(37)))))
+    elif nr in ("32", "40"):
+        # narożnik ściany z wejściami przy szczycie południowym; przy 40 płot idzie ~1,8 m przed szczytem i dalej wzdłuż niego
+        # (o138: na prawo od bramy płot biegnie przed krzewami pod szczytem)
+        rog = Pm(-.15, -.15) if nr == "32" else Pm(-1.8, -.15)
+        G0 = _garaz_rog(d, rog)
+        if G0 is None: print("UWAGA: przy bloku", nr, "brak garaży do płotu"); return
+        xg, zg = lok(G0); ug = xg if pol else L - xg
+        A = rog; B = np.array(G0); dl = float(np.linalg.norm(B - A)); t_ = (B - A) / dl
+        if nr == "32":
+            fur, bra = .95, min(3.2, dl - 1.6)
+            p1 = A + t_ * (dl - fur - bra); p2 = p1 + t_ * bra; p3 = B
+            sr = lok(p1 + t_ * bra / 2)[1]                      # z lokalne środka bramy
+            W_.PRZED.append(("plot_zielony_32_wsch", lambda S, a=tuple(A), b=tuple(p1): W_.plot_zielony(S, [a, b])))
+            W_.PRZED.append(("brama_przesuwna_32", lambda S, a=tuple(p1), b=tuple(p2): W_.brama_przesuwna(S, a, b)))
+            W_.PRZED.append(("furtka_32", lambda S, a=tuple(p2), b=tuple(p3): W_.furtka(S, a, b)))
+            # o140: za płotem przy narożniku bloku brązowy kontener 1100 l
+            W_.PRZED.append(("kontener_32", lambda S, o=W_.X3(*([Pm(1.4, -1.2)[0], .12, Pm(1.4, -1.2)[1]])), t=W_.X3(t_[0], 0, t_[1]): W_.kontener_1100(S, o, t)))
+            z0, z1 = min(-1.5, sr + .9), sr - .9
+        else:
+            z1 = zg + .4; z0 = z1 + 3.0                          # ścieżka ~3 m przy końcu garaży (o138)
+            pm = A + t_ * (float(np.dot(np.array(Pm(ug, (z0 + z1) / 2)) - A, t_)))
+            g0, g1 = pm - t_ * 1.6, pm + t_ * 1.6
+            ZC = ("plot_rama_ciemnoziel", "plot_prety_ciemnoziel")          # o138: płot butelkowozielony, nie jasnozielony jak przy 32
+            W_.PRZED.append(("plot_zielony_40", lambda S, a=tuple(Pm(-1.8, W + .3)), a2=tuple(A), b=tuple(g0), c=tuple(g1), e=tuple(B):
+                             (W_.plot_zielony(S, [a, a2, b], *ZC, H=1.5), W_.plot_zielony(S, [c, e], *ZC, H=1.5))))
+            W_.PRZED.append(("brama_40", lambda S, a=tuple(g1), b=tuple(pm), c=tuple(g0): (W_.furtka(S, a, b, *ZC, H=1.5), W_.furtka(S, c, b, *ZC, H=1.5))))
+        teren.TRAWA_EXTRA.append(R_(-.5, L + .5, z0, .5))
+        teren.KOSTKA_EXTRA.append(R_(-12.0 if nr == "32" else -10.0, L, z1, z0))
+        for c in (kl if nr == "32" else [(x_ if pol else L - x_) for x_ in (kl_x or [])]):
+            teren.KOSTKA_EXTRA.append(R_(c - 1.0, c + 1.0, z0 - .05, -.2))
+
+
 def bloki(d, dst):
     opis = {}
     for b in d["budynki"]:
@@ -517,6 +605,7 @@ def bloki(d, dst):
             kl_c = [(xs[i] + xs[i + 1]) / 2 for i in range(0, len(xs) - 1, 2)]
             S, okien = blok40.zbuduj(L, W, kl_c, poludnie_przy_L=bool(X @ PN < 0))
             przenies(S, dst, "b40", k, ox, oz); MODELE.append(b["poly"])
+            przed_klatkami(d, "40", k, ox, oz, L, W, X, kl_c)
             opis[nr] = {"L": round(L, 2), "W": round(W, 2), "kat": round(k, 2), "klatki_x": [round(x, 2) for x in kl_c], "okien": okien,
                         "poludnie_przy_L": bool(X @ PN < 0), "front": "wnęki klatek w OSM", "trojkatow": trojkaty(S)}
             continue
@@ -524,7 +613,7 @@ def bloki(d, dst):
         c, a, L, W = prostokat(b["poly"])
         f = front_ze_wystepow(b["poly"], c, a); zrodlo = "występy klatek w OSM"
         if f is None and nr in FRONT_ZDJ:
-            n_ = np.array([-a[1], a[0]]); f = n_ if n_ @ np.array(FRONT_ZDJ[nr]) > 0 else -n_; zrodlo = "ZDJĘCIE (o22): klatki od zachodu"
+            n_ = np.array([-a[1], a[0]]); f = n_ if n_ @ np.array(FRONT_ZDJ[nr]) > 0 else -n_; zrodlo = FRONT_ZRODLO[nr]
         if f is None: f = front_do_drogi(d, c, a); zrodlo = "ZAŁOŻENIE: do najbliższej drogi"
         k, ox, oz, X = ustaw(c, a, L, W, f)
         strona = "W" if (-X) @ PN > 0 else "E"           # napis na szczycie od głównej ulicy (północ)
@@ -532,7 +621,7 @@ def bloki(d, dst):
         # nie z tyłu przy szczycie; lokalnie z = 0 to strona frontu (f), więc narożnik zachodni = front, gdy front patrzy na zachód
         szb = ("E" if strona == "W" else "W") if nr == "38" else None
         pas_stary = blok4.PAS_DOL
-        if nr == "36": blok4.PAS_DOL = 3.35               # o22: beżowy pas dołu sięga nad okna parteru (nadproże 3,10 m)
+        if nr in PAS_DOL_ZDJ: blok4.PAS_DOL = PAS_DOL_ZDJ[nr]   # o22, o140: pas dołu sięga nad okna parteru (nadproże 3,10 m)
         try:
             S, okien = blok4.zbuduj(L, W, nr, BLOKI4[nr], klatki=3, seed=int(nr), napis_szczyt="napis_blok_" + nr, napis_strona=strona, szczyt_bal=szb,
                                     bal_rog="front" if f[0] < 0 else "tyl", klatka_dol="cokol4" if nr == "38" else None)   # o19: wejście w miętowym obramieniu (cokol4 -> cokol_mieta niżej)
@@ -540,12 +629,16 @@ def bloki(d, dst):
             blok4.PAS_DOL = pas_stary
         if nr == "36":                                    # o22: pasy klatek beżowe jak pas dołu
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_bez")] = S.cz.pop((g_, m_))
+        if nr == "34":                                    # o133: pasy klatek wrzosowe (szaroróżowe) między ochrowymi polami
+            for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_wrzos")] = S.cz.pop((g_, m_))
         if nr == "38":                                    # o18, o20: cokół bloku 38 jest miętowy, nie szary
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "cokol4"]: S.cz[(g_, "cokol_mieta")] = S.cz.pop((g_, m_))
             # o19, o21: pasy klatek oliwkowe (okienka co pół kondygnacji, brązowe drzwi wejściowe)
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_oliwka")] = S.cz.pop((g_, m_))
         przenies(S, dst, "b" + nr, k, ox, oz); MODELE.append(b["poly"])
-        if nr not in ("36", "38"):
+        if nr in ("32", "34", "36"):
+            przed_klatkami(d, nr, k, ox, oz, L, W, X)
+        elif nr not in ("36", "38"):
             PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 12.0, "kostka"))
         else:
             # 30.11 08:23–11:00 (właściciel: „chodnik za szeroki”, potem „usunąłeś całkowicie”; o19 z bliska): przed wejściami

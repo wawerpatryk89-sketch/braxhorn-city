@@ -1,0 +1,38 @@
+{
+ "opis": "zdjęcia wzorcowe właściciela (Bydgoszcz) — do odwzorowania, nie do gry",
+ "tar_sha256": "297cd5bdd5f5a3ebd1bb18b4c4eb9afd9c0b763175f65912264440d5e6bb1daa",
+ "pliki": {
+  "zdjecia/osiedle/o133_sv_blok34_wschod_garaze.png": "59a622ab6616ea93eff677064b14dffbeca26fb2da1550279dfd3713bb2877f0",
+  "zdjecia/osiedle/o134_sv_blok36_klatki_garaze.png": "b776ab84b50ab89e17bfa9cff0ce9fc0f97801298c99ac4997b9f50471222353",
+  "zdjecia/osiedle/o135_sv_ulica_36_38_polnoc.png": "215434ae4d2e3d35b54a0ff7c06f43534baffa748012788181631191505598ad",
+  "zdjecia/osiedle/o136_sv_blok38_szczyt_pld.png": "7418ecc8cb489899ee99dd67af38d63dd8d0effc61289e94e52111cb38c729f2",
+  "zdjecia/osiedle/o137_sv_garaze_blok40_wyszynskiego.png": "09a781f177dfac49b9a78e0bef1b2d77d13b640d9bef5fc85ded1cac09856aab",
+  "zdjecia/osiedle/o138_sv_blok40_furtka_klatki.png": "284e3b67e1f3486f5aea25ae1d4f694b22b101bec9b0ab79666a6e6c3d38a60d",
+  "zdjecia/osiedle/o139_sv_wyszynskiego_parking.png": "1fa701c8288ae3572e893dc9335ed39dd9921c8bfde2de826743135a656dc45d",
+  "zdjecia/osiedle/o140_sv_blok32_plot_brama.png": "2d901b2e7518bcf94ff212c0a94b6070fbd64affb23f836d10bf0a670f376611",
+  "zdjecia/osiedle/o141_sv_blok30_klatki.png": "31a421017839de3d2802d0eeea124bcc53e0b2d480960d4a39e178c22d03f7c9",
+  "zdjecia/osiedle/o142_sv_luzycka38_rowery.png": "483354f7896915649c77139cf276a7e1a87a8fdfc10ca8856e1e09dfc5aead3b",
+  "zdjecia/osiedle/o143_sv_luzycka40_rossmann.png": "930b7628c39c1fdc2568c4ce5db6dff0d35ec7af76015b441ad910d8064b7787",
+  "zdjecia/osiedle/o144_sv_luzycka29.png": "1451cff36d444f9900ca5119dcb3333dfd153df2c56f5b22fa96c84678eeb1c2",
+  "zdjecia/osiedle/o145_sv_sygnalizacja_jurasza_luzycka.png": "3cf335d06a3bdb2ab9d81b2c84a4fca5f07c8a49ae111d7e04156abc77651410",
+  "zdjecia/osiedle/o146_sv_sklodowskiej18.png": "8befed2965029d723c20ec95d054887522e6e4aacc06514d6709bb69163b1fcf",
+  "zdjecia/osiedle/o147_sv_sklodowskiej18_wejscie_sala.png": "7603c1deaf92bf8d38e2da6271afc416cc90e1bef166d5df627a8e9f8071a5f6",
+  "zdjecia/osiedle/o148_sv_sklodowskiej16_18.png": "0291106eb6e6dc531c82b6ee7264d8057aad91dc2151791ee1b712a199bcb320",
+  "zdjecia/osiedle/o149_sv_sklodowskiej22.png": "c85b1f133e211ad607f0d79c41f098d0d19e77aa31de55754e8d6bc538892a46",
+  "zdjecia/osiedle/o150_sv_sklodowskiej22_warzywniak.png": "c4e65bd7f0a645c525cbf798f41f597566f34a4541393112b1d0556b5676164b",
+  "zdjecia/osiedle/o151_sv_sklodowskiej22_luzycka.png": "376a04e50319b14851b81bdd14ba058b7b373ca129163f8312849852fc4befd3",
+  "zdjecia/osiedle/o152_sv_sklodowskiej22_bar.png": "7fb1b680db625ff3ba5955a0c36e8ac20ef61c307e7a219dc2f7d685432169f4"
+ },
+ "czesci": [
+  {
+   "name": "part-000.cms",
+   "bytes": 47185920,
+   "sha256": "72abd61a279d7a0971e9d4df739520faa6acbd5d00b1af6b9fc18f253f0bbc6f"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 13599301,
+   "sha256": "7069b014fd24f3b48fcfffbe34b0d4da19d0e6cb8afa096fce6d4835f0eeaabb"
+  }
+ ]
+}

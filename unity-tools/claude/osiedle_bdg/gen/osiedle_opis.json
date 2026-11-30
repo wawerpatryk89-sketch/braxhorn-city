@@ -55,15 +55,15 @@
    "L": 50.18,
    "W": 10.15,
    "kat": 84.9,
-   "front": "ZDJĘCIE (o22): klatki od zachodu",
+   "front": "ZDJĘCIE (o22, o134): klatki od zachodu",
    "trojkatow": 14716
   },
   "32": {
    "L": 47.71,
    "W": 12.93,
-   "kat": 75.77,
-   "front": "ZAŁOŻENIE: do najbliższej drogi",
-   "trojkatow": 14734
+   "kat": -104.23,
+   "front": "ZDJĘCIE (o140; właściciel 30.11 14:30: „wejścia takie same jak 30”, za zielonym płotem): klatki od wschodu",
+   "trojkatow": 14674
   },
   "30": {
    "L": 47.2,
@@ -83,7 +83,7 @@
    "L": 45.31,
    "W": 10.93,
    "kat": -104.45,
-   "front": "ZAŁOŻENIE: do najbliższej drogi",
+   "front": "ZDJĘCIE (o133, Street View 10.2025): klatki od wschodu, od garaży",
    "trojkatow": 13674
   }
  },
@@ -533,14 +533,14 @@
  "teren": {
   "jezdnie": 34355,
   "parkingi": 19226,
-  "chodniki": 41512,
-  "trawa": 144092,
+  "chodniki": 40767,
+  "trawa": 144929,
   "boiska": 3278,
   "place_zabaw": 1594,
   "krawezniki": 2275,
   "boiska_asfalt": 720
  },
- "drzew": 835,
+ "drzew": 831,
  "latarni": 262,
  "wyposazenie": {
   "przystanki": 3,
@@ -560,7 +560,17 @@
   "wiaty_smietnikowe": 1,
   "latarnie": 263,
   "pojemniki_odziez": 2,
+  "plot_zielony_40": 1,
+  "brama_40": 1,
+  "plot_szary_36": 1,
+  "furtka_36": 1,
+  "zywoplot_36": 1,
+  "plot_zielony_32_wsch": 1,
+  "brama_przesuwna_32": 1,
+  "furtka_32": 1,
+  "kontener_32": 1,
+  "murek_barierka_34": 1,
   "paliki": 60
  },
- "trojkatow": 886138
+ "trojkatow": 888871
 }

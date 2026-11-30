@@ -23,6 +23,7 @@ from kit import Siatka, UP, nrm
 
 DANE = Path(__file__).resolve().parent / "dane"
 X3 = lambda x, y, z: np.array([x, y, z], float)
+PRZED = []        # 30.11 (o133–o141): (nazwa, f(S)) — ogrodzenia przed klatkami bloków 32–40 ze zdjęć; wypełnia osiedle.bloki
 
 
 def rzut():
@@ -184,6 +185,7 @@ def zbuduj(d, G, szer, okno, drzewa, latarnie):
             if g.length < 2.0: continue
             plot(S, list(g.coords)); ile("ploty_szpital")
     okolice_32(S, d, G, ile)
+    for (nazwa, f) in PRZED: f(S); ile(nazwa)          # 30.11: płoty, bramy, furtki, murki przed klatkami bloków 32–40 (osiedle.py)
     latarnie = [q for q in latarnie if not zajete.contains(Point(q[0], q[1]))]
     for (x, z, typ) in latarnie:
         dr = droga_przy((x, z), ulice, 20)
@@ -488,19 +490,20 @@ def okolice_32(S, d, G, ile):
     paczkomat(S, o(12.0), -t); ile("paczkomaty")
 
 
-def plot_zielony(S, pts):
-    """Zielony płot z prętów 1,5 m (IMG_2122/2123): słupki co 2,5 m, dwie poprzeczki, pręty (alfa)."""
-    g = "wyposazenie"; H = 1.5
+def plot_zielony(S, pts, rama="plot_rama_ziel", prety="plot_prety_ziel", H=1.5):
+    """Zielony płot z prętów 1,5 m (IMG_2122/2123): słupki co 2,5 m, dwie poprzeczki, pręty (alfa).
+    30.11 (o134): ten sam płot w szarym lakierze przed blokiem 36 (rama/prety = plot_rama_szara/plot_prety_szare)."""
+    g = "wyposazenie"
     for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
         a, b = X3(x0, .1, z0), X3(x1, .1, z1); L = float(np.linalg.norm(b - a))
         if L < .2: continue
         t = (b - a) / L; n = np.array([-t[2], 0, t[0]])
         for s_ in list(np.arange(0, L, 2.5)) + [L]:
-            S.box(g, "plot_rama_ziel", a + t * s_ - t * .03 - n * .03, t, UP, n, .06, H + .05, .06)
+            S.box(g, rama, a + t * s_ - t * .03 - n * .03, t, UP, n, .06, H + .05, .06)
         for y in (.15, H - .15):
-            S.box(g, "plot_rama_ziel", a + UP * y - n * .02, t, UP, n, L, .04, .04)
-        S.quad(g, "plot_prety_ziel", a + UP * .05, b + UP * .05, b + UP * H, a + UP * H, t=t, kier=n)
-        S.quad(g, "plot_prety_ziel", b + UP * .05, a + UP * .05, a + UP * H, b + UP * H, t=-t, kier=-n)
+            S.box(g, rama, a + UP * y - n * .02, t, UP, n, L, .04, .04)
+        S.quad(g, prety, a + UP * .05, b + UP * .05, b + UP * H, a + UP * H, t=t, kier=n)
+        S.quad(g, prety, b + UP * .05, a + UP * .05, a + UP * H, b + UP * H, t=-t, kier=-n)
 
 
 def blokada(S, o, t):
@@ -563,3 +566,53 @@ def kontener_odziez(S, o, t, n):
     B(S, g, "kontener_odziez", f + UP * 1.65 - n * .02, t, n, 1.15, .06, .06)
     B(S, g, "kontener_odziez_klapa", f + UP * .15 + n * .005, t, n, 1.0, .82, .01)        # drzwiczki
     B(S, g, "stal", f + UP * .55 + t * .38 + n * .02, t, n, .06, .09, .03)
+
+
+def _odc(A, B, y=.1):
+    a, b = X3(A[0], y, A[1]), X3(B[0], y, B[1]); L = float(np.linalg.norm(b - a)); t = (b - a) / max(L, 1e-6)
+    return a, b, L, t, np.array([-t[2], 0., t[0]])
+
+
+def furtka(S, A, B, rama="plot_rama_ziel", prety="plot_prety_ziel", H=1.5):
+    """Furtka (o134, o138, o141): dwa słupki 8 × 8 cm, rama skrzydła z kształtownika 4 × 4 cm (szczelina 2 cm przy słupkach),
+    pręty (alfa), zamek z klamką po stronie skrzydła. Skrzydło od A do B."""
+    g = "wyposazenie"; a, b, L, t, n = _odc(A, B)
+    for c in (a, b): S.box(g, rama, c - t * .04 - n * .04, t, UP, n, .08, H + .1, .08)
+    a2, b2 = a + t * .06, b - t * .06; L2 = L - .12
+    for y in (.08, H - .06): S.box(g, rama, a2 + UP * y - n * .02, t, UP, n, L2, .04, .04)
+    for c in (a2, b2 - t * .04): S.box(g, rama, c + UP * .08 - n * .02, t, UP, n, .04, H - .1, .04)
+    S.quad(g, prety, a2 + UP * .1, b2 + UP * .1, b2 + UP * (H - .06), a2 + UP * (H - .06), t=t, kier=n)
+    S.quad(g, prety, b2 + UP * .1, a2 + UP * .1, a2 + UP * (H - .06), b2 + UP * (H - .06), t=-t, kier=-n)
+    S.box(g, "zamek_furtki", b2 - t * .16 + UP * .95 - n * .05, t, UP, n, .12, .2, .1)              # zamek
+    S.box(g, "zamek_furtki", b2 - t * .30 + UP * 1.02 - n * .09, t, UP, n, .14, .025, .025)        # klamka
+
+
+def brama_przesuwna(S, A, B, H=1.6):
+    """Brama przesuwna przed blokiem 32 (o140): rama z kształtownika 6 × 6 cm z ukośnym okuciem dołu, pręty (alfa) i od strony
+    podwórka zielona siatka osłonowa na całym polu; na bramie tabliczka; od strony ulicy dwa słupki 10 × 10 cm."""
+    g = "wyposazenie"; a, b, L, t, n = _odc(A, B)
+    for c in (a, b): S.box(g, "plot_rama_ziel", c - t * .05 - n * .05, t, UP, n, .1, H + .15, .1)
+    for y in (.06, H - .06, H * .5): S.box(g, "plot_rama_ziel", a + t * .1 + UP * y - n * .03, t, UP, n, L - .2, .06, .06)
+    for u in (.1, L - .16): S.box(g, "plot_rama_ziel", a + t * u + UP * .06 - n * .03, t, UP, n, .06, H - .06, .06)
+    S.quad(g, "plot_prety_ziel", a + t * .1 + UP * .1, b - t * .1 + UP * .1, b - t * .1 + UP * H, a + t * .1 + UP * H, t=t, kier=n)
+    S.quad(g, "plot_prety_ziel", b - t * .1 + UP * .1, a + t * .1 + UP * .1, a + t * .1 + UP * H, b - t * .1 + UP * H, t=-t, kier=-n)
+    m0, m1 = a + t * .16 + UP * .14 + n * .045, b - t * .16 + UP * .14 + n * .045                  # siatka od podwórka
+    S.quad(g, "brama_siatka", m0, m1, m1 + UP * (H - .3), m0 + UP * (H - .3), t=t, kier=n)
+    S.quad(g, "brama_siatka", m1 - n * .005, m0 - n * .005, m0 - n * .005 + UP * (H - .3), m1 - n * .005 + UP * (H - .3), t=-t, kier=-n)
+    S.box(g, "tablica_czerwona", a + t * (L * .55) + UP * (H - .45) - n * .07, t, UP, n, .4, .25, .01)
+
+
+def murek_barierka(S, pts, Hm=.45, Hb=.95):
+    """Murek oporowy z betonu 0,2 m z barierką z rur na wierzchu (o133, przy szczycie bloku 34): słupki co ~1,6 m, pochwyt
+    i pręt środkowy."""
+    g = "wyposazenie"
+    for A, B in zip(pts, pts[1:]):
+        a, b, L, t, n = _odc(A, B, .0)
+        if L < .3: continue
+        S.box(g, "murek", a - n * .1 - t * .1, t, UP, n, L + .2, Hm + .1, .2)
+        y0 = Hm + .1
+        k = max(1, int(round(L / 1.6)))
+        for i in range(k + 1):
+            c = a + t * (L * i / k) + UP * y0
+            S.rura(g, "barierka", c, c + UP * Hb, .024, seg=6)
+        for y in (Hb, Hb * .5): S.rura(g, "barierka", a + UP * (y0 + y), b + UP * (y0 + y), .022, seg=6)

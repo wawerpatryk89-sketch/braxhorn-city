@@ -436,7 +436,7 @@ def test_blok_38_przed_wejsciami_trawa_chodnik_jezdnia():
     assert "teren.ASF_EXTRA.append(R_(-1.0, L + 1.0, -3.3, -1.3))" in src and "teren.TRAWA_EXTRA.append(R_(-1.0, L + 1.0, -1.3, .5))" in src
     assert '"osm": "b38_pas", "nawierzchnia": "asphalt"' in src
     t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
-    assert "asf_piesze = list(ASF_EXTRA)" in t and "CHOD = CHOD.difference(unary_union(TRAWA_EXTRA).difference(PA))" in t
+    assert "asf_piesze = list(ASF_EXTRA)" in t and "CHOD = CHOD.difference(unary_union(TRAWA_EXTRA).difference(PA).difference(KE))" in t
 
 
 def test_blok_36_front_od_zachodu_kolory_i_asfalt_wg_o22():
@@ -447,7 +447,7 @@ def test_blok_36_front_od_zachodu_kolory_i_asfalt_wg_o22():
     assert O.BLOKI4["36"] == 6 and O.FRONT_ZDJ["36"][0] < 0
     assert paleta.P["pas_dol_6"]["kol"][2] < paleta.P["pole_a_6"]["kol"][2] - 40 and "klatka_bez" in paleta.P
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
-    assert 'if nr == "36": blok4.PAS_DOL = 3.35' in src and "blok4.PAS_DOL = pas_stary" in src
+    assert O.PAS_DOL_ZDJ["36"] == 3.35 and "blok4.PAS_DOL = PAS_DOL_ZDJ[nr]" in src and "blok4.PAS_DOL = pas_stary" in src
     d = O.wczytaj(); u = [x for x in d["ulice"] if x.get("osm") == "w165842394_wsch"]
     assert u and u[0]["nawierzchnia"] == "asphalt" and min(p[0] for p in u[0]["linia"]) > 20
     import json
@@ -462,3 +462,31 @@ def test_plac_przed_garazami_34_36_z_betonu_wg_o22():
     t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
     assert '"plac_beton" if b["poly"].centroid.distance(Point(48.0, 46.0)) < 8 else "plac_garazy"' in src
     assert 'plaski(S, "teren", "plac_beton"' in t and paleta.P["plac_beton"]["kol"][0] > 160
+
+
+def test_bloki_32_34_36_40_przed_klatkami_wg_zdjec_30_11():
+    """30.11 (o133–o141, Street View 09–10.2025; właściciel 14:30: „32 i 30 mają takie same wejścia, tu nie widać, bo płotek”):
+    32 i 34 — klatki od wschodu (od garaży); przed klatkami kostka zamiast placu 12 m; 32 — zielony płot z bramą przesuwną
+    i furtką między narożnikiem a garażami; 34 — płyty sześciokątne i murek z barierką; 36 — szary płot z furtką;
+    40 — butelkowozielony płot z bramą dwuskrzydłową. Każdy nowy materiał z teksturą (właściciel: „każda rzecz swoją teksturę”)."""
+    import json
+    import osiedle as O
+    import paleta
+    import teren
+    import wyposazenie as W
+    assert O.FRONT_ZDJ["32"][0] > 0 and O.FRONT_ZDJ["34"][0] > 0 and O.PAS_DOL_ZDJ["32"] > 3.1
+    assert paleta.P["szczyt4_2"]["kol"][2] > 200 and paleta.P["szczyt4_3"]["kol"][2] > 200   # białe szczyty 32 i 34
+    for m in ("plot_rama_szara", "plot_rama_ciemnoziel", "zamek_furtki", "brama_siatka", "tablica_czerwona", "murek", "barierka",
+              "plyty_szesc", "plot_rama_ziel", "klatka_wrzos"):
+        assert paleta.P[m].get("tex"), m
+    for m in ("plot_prety_szare", "plot_prety_ciemnoziel"): assert paleta.P[m].get("alfa")
+    assert "hexagonal_concrete_paving" in paleta.SREDNIE and "hessian_230" in paleta.SREDNIE
+    import fetch_region as F
+    assert "hexagonal_concrete_paving" in F.TEXTURES_BYDGOSZCZ and "hessian_230" in F.TEXTURES_BYDGOSZCZ
+    assert hasattr(teren, "KOSTKA_EXTRA") and hasattr(teren, "SZESC_EXTRA") and callable(W.brama_przesuwna) and callable(W.furtka)
+    op = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json").read_text(encoding="utf-8"))
+    for nr in ("32", "34", "36"): assert op["bloki"][nr]["front"].startswith("ZDJĘCIE"), nr
+    wy = op["wyposazenie"]
+    for k in ("brama_przesuwna_32", "furtka_32", "plot_zielony_32_wsch", "murek_barierka_34", "plot_szary_36", "furtka_36", "plot_zielony_40", "brama_40"):
+        assert wy.get(k) == 1, k
+    assert op["teren"]["chodniki"] > 0

@@ -23,6 +23,8 @@ SCIEZKI_ASFALT = {"w165842380": (-290.0, -125.0, 2.15)}     # OSM → (x od, x d
 BEZ_LINII = []        # wielokąty bez linii miejsc postojowych (budki na skraju parkingu) — wypełnia osiedle.py
 ASF_EXTRA = []        # asfaltowe chodniki i dojścia wg zdjęć (np. przed blokiem 38, o19) — wypełnia osiedle.py
 TRAWA_EXTRA = []      # pasy trawy przy ścianie zamiast opaski z kostki (blok 38, o19) — wypełnia osiedle.py
+KOSTKA_EXTRA = []     # 30.11 (o133–o138, o141): ścieżki i dojścia z kostki przed klatkami bloków 32–40 wg zdjęć — wypełnia osiedle.py
+SZESC_EXTRA = []      # 30.11 (o133): płyty sześciokątne (trylinka) na początku ścieżki przy szczycie bloku 34
 
 GLOWNE = ("primary", "secondary", "tertiary")   # Skłodowskiej-Curie w OSM = tertiary, a to główna ulica (właściciel 15:55)
 SZER = {"primary": 7.4, "secondary": 7.0, "tertiary": 7.0, "tertiary_link": 5.0, "residential": 5.5, "service": 4.6,
@@ -214,7 +216,11 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     CHOD = CHOD.difference(ROW)
     PA = unary_union(asf_piesze).difference(POZIOM0).difference(bud).intersection(OKNO) if asf_piesze else Polygon()
     CHOD = CHOD.difference(PA)
-    if TRAWA_EXTRA: CHOD = CHOD.difference(unary_union(TRAWA_EXTRA).difference(PA))
+    KE = unary_union(KOSTKA_EXTRA).difference(POZIOM0).difference(bud).difference(PA).intersection(OKNO) if KOSTKA_EXTRA else Polygon()
+    SZ = unary_union(SZESC_EXTRA).difference(POZIOM0).difference(bud).intersection(OKNO) if SZESC_EXTRA else Polygon()
+    if not KE.is_empty: CHOD = unary_union([CHOD, KE.difference(PLAC_G)])
+    if TRAWA_EXTRA: CHOD = CHOD.difference(unary_union(TRAWA_EXTRA).difference(PA).difference(KE))
+    if not SZ.is_empty: CHOD = CHOD.difference(SZ)
     if las is not None:                                    # za Wyszyńskiego las: bez ulic, chodników i placów
         JEZ = JEZ.difference(las); PARK = PARK.difference(las); POZIOM0 = POZIOM0.difference(las)
         CHOD = CHOD.difference(las); BOI = BOI.difference(las); ROW = ROW.difference(las)
@@ -223,7 +229,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     CHOD = CHOD.difference(BOI_A); BOI = BOI.difference(BOI_A)
     place = [p.difference(unary_union(boiska_asf)) for p in place]
     PLAC = unary_union(place).difference(POZIOM0).difference(CHOD).difference(bud).difference(BOI).intersection(OKNO)
-    TRAWA = OKNO.difference(unary_union([POZIOM0, CHOD, BOI, PLAC, PLAC_G, BOI_A, ROW, PA, bud]))
+    TRAWA = OKNO.difference(unary_union([POZIOM0, CHOD, BOI, PLAC, PLAC_G, BOI_A, ROW, PA, SZ, bud]))
     # krawężnik: pas 0,15 m po stronie chodnika/trawnika wzdłuż krawędzi jezdni i parkingów
     KRAW = POZIOM0.buffer(.15, join_style=2).difference(POZIOM0).difference(bud).intersection(OKNO)
     CHOD = CHOD.difference(KRAW); TRAWA = TRAWA.difference(KRAW)
@@ -316,6 +322,8 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     if not PLAC_B.is_empty: plaski(S, "teren", "plac_beton", PLAC_B.difference(KRAW_PRE).simplify(.05), Y_JEZDNIA + .01)
     plaski(S, "teren", "kostka", CHOD.simplify(.05), Y_CHODNIK)
     plaski(S, "teren", "asfalt_czerwony", ROW.simplify(.05), Y_CHODNIK)
+    if not SZ.is_empty:
+        plaski(S, "teren", "plyty_szesc", SZ.simplify(.05), Y_CHODNIK); boki(S, "teren", "plyty_szesc", SZ.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)
     plaski(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK); boki(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)
     plaski(S, "teren", "kraweznik", KRAW.simplify(.02), Y_CHODNIK + .01)
     boki(S, "teren", "kraweznik", KRAW.simplify(.02), Y_CHODNIK + .01, Y_JEZDNIA - .02)
@@ -335,7 +343,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
                                            ("boiska", BOI), ("place_zabaw", PLAC), ("krawezniki", KRAW))}
     pola["boiska_asfalt"] = round(BOI_A.area) if BA else 0
     return S, pola, {"LAS": las, "JEZ": JEZ, "GLOW": GLOW, "PARK": PARK, "CHOD": CHOD, "TRAWA": TRAWA, "bud": bud,
-                     "BEZ_DRZEW": unary_union([JEZ, PARK, CHOD, BOI, PLAC, PLAC_G, BOI_A, bud.buffer(3)])}
+                     "BEZ_DRZEW": unary_union([JEZ, PARK, CHOD, BOI, PLAC, PLAC_G, BOI_A, SZ, bud.buffer(3)])}
 
 
 def punkty(d, G, seed=5):

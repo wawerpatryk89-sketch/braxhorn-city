@@ -125,8 +125,10 @@ P = {
 }
 # bloki czterokondygnacyjne: palety ze zdjęć (1 = blok 30 IMG_1611, 2 = blok 32 IMG_1605, 3 = blok przy garażach IMG_1420, 4 = blok 28 kremowy)
 for k, (dol, a, b, sz) in {1: ([168, 140, 120], [214, 196, 150], [206, 176, 110], [208, 190, 140]),
-                           2: ([150, 118, 108], [218, 204, 168], [212, 180, 112], [212, 196, 150]),
-                           3: ([140, 118, 110], [222, 210, 180], [204, 170, 110], [214, 200, 160]),
+                           # 2 = blok 32 (o140, Street View 10.2025, przeliczone z cienia): łososiowo-szarobeżowy pas dołu, pola
+                           # ochrowe i jasnobeżowe, biały szczyt (było: ciemny pas, żółty szczyt — zdjęcie IMG_1605 z daleka)
+                           2: ([212, 190, 172], [228, 218, 196], [214, 184, 136], [236, 234, 228]),
+                           3: ([140, 118, 110], [222, 210, 180], [204, 170, 110], [232, 230, 224]),   # 34: szczyt biały (o133)
                            4: ([170, 160, 140], [226, 214, 186], [214, 200, 160], [222, 210, 180]),
                            # 5 = blok 38 (o18, o20, Street View 10.2025): jasnoszary tynk, pola prawie jednolite, miętowy cokół osobno
                            5: ([212, 208, 198], [216, 212, 202], [208, 204, 194], [214, 210, 200]),   # ciepła szarość (o19, o20)
@@ -138,12 +140,25 @@ P["cokol_mieta"] = tynk4([168, 214, 176])   # blok 38: miętowy cokół (o18, o2
 P["klatka_oliwka"] = tynk4([188, 180, 120])  # blok 38: pasy klatek (o19, o21; pomiar: oliwka/szary = .89/.86/.66)
 P["garaz_szary"] = tynk([184, 186, 182], "brud_32a_slepa.png")   # garaże między 38 a 40 (o18, o20)
 P["plac_beton"] = {"tex": BET, "m": 3.0, "kol": [178, 176, 168], "szorst": 1.0}   # plac przed garażami 34–36 (o22)
+P["klatka_wrzos"] = tynk4([182, 156, 160])   # blok 34: pasy klatek szaroróżowe (o133; w cieniu .98/.96/1.0 pola)
+# 30.11 (właściciel: „każda jedna rzecz ma mieć swoją teksturę”): ogrodzenia przed klatkami 32–40 (o133–o141) — rama z blachy
+# lakierowanej (jak plot_rama_ziel z listy LAKIER), pręty (alfa), siatka osłonowa z tkaniny, murek z betonu, płyty sześciokątne
+P["plot_rama_szara"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [168, 170, 168], "szorst": .5, "metal": .4}
+P["plot_rama_ciemnoziel"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [36, 74, 52], "szorst": .5, "metal": .4}   # o138 (blok 40)
+P["plot_prety_ciemnoziel"] = {"tex": None, "kol": [36, 74, 52], "szorst": .5, "metal": .4, "alfa": "plot_prety.png"}
+P["plot_prety_szare"] = {"tex": None, "kol": [168, 170, 168], "szorst": .5, "metal": .4, "alfa": "plot_prety.png"}
+P["zamek_furtki"] = {"tex": "lakier_blacha", "m": .5, "kol": [60, 62, 64], "szorst": .4, "metal": .6}
+P["brama_siatka"] = {"tex": "hessian_230", "m": .6, "kol": [44, 84, 74], "szorst": .9}
+P["tablica_czerwona"] = {"tex": "lakier_blacha", "m": .5, "kol": [196, 40, 36], "szorst": .5, "metal": .2}
+P["murek"] = {"tex": BET, "m": 1.5, "kol": [158, 156, 148], "szorst": 1.0}
+P["barierka"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [150, 152, 150], "szorst": .5, "metal": .5}
+P["plyty_szesc"] = {"tex": "hexagonal_concrete_paving", "m": 1.2, "kol": [150, 148, 142], "szorst": 1.0}
 P["klatka_bez"] = tynk4([198, 184, 152])   # blok 36: pasy klatek (o22; klatka/góra = .91/.85/.73)
 for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 6), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)
 
 # średnie barwy tekstur (sRGB średniej liniowej, pomiar plików 2K Poly Haven 23.11) — do przeliczenia barwy docelowej na _Color
-SREDNIE = {"white_stucco_02": [.683, .679, .666], "brushed_concrete_04": [.409, .368, .327], "concrete_pavers": [.409, .372, .328],
+SREDNIE = {"hexagonal_concrete_paving": [.672, .614, .53], "hessian_230": [.566, .483, .361], "white_stucco_02": [.683, .679, .666], "brushed_concrete_04": [.409, .368, .327], "concrete_pavers": [.409, .372, .328],
            "clean_asphalt": [.270, .274, .276], "weathered_brown_planks": [.380, .300, .232],
            "clay_roof_tiles_02": [.590, .323, .177],
            # 23.11 wieczorem (właściciel: „tekstury wszędzie, jak najbardziej realistycznie”) — pomiar plików 2K jak wyżej
