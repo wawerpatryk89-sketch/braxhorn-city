@@ -60,8 +60,18 @@ class Narzedzie(unittest.TestCase):
         # the glass no metal at all, smooth; the paint a clear coat's roughness
         self.assertLessEqual(T.METAL, .4); self.assertLessEqual(T.GLASS_ROUGH, .12); self.assertLessEqual(T.PAINT_ROUGH, .3)
         self.assertIn("metal = metal * (1 - g)", tool)
-        # the glass not black: its darkest tone a visible blue-grey, lighter to the top
-        m = re.search(r"dol, gora = np\.array\(\[([0-9., ]+)\]\), np\.array\(\[([0-9., ]+)\]\)", tool)
+        # the glass (owner 23:43 on the first, dark painted panes with torn edges: "jakie one mają czarne szyby? No, tak
+        # nie może być"): by default HIS picture of the glass, its darks opened and evened to one light blue-grey pane
+        # with a soft mask - no pane painted over the triangles; black seals stay black
+        self.assertIn('def tekstury(car, mg, wyglad="obraz"):', tool)
+        self.assertIn('ap.add_argument("--glass-look", choices=("obraz", "jasne", "dymne"), default="obraz"', tool)
+        self.assertTrue(.4 <= T.EVEN <= .8)
+        self.assertIn("u = EVEN * np.clip((lum - .06) / .14, 0, 1)", tool)
+        pane = [float(v) for v in re.search(r"np\.array\(\[([0-9., ]+)\]\) \* \.7\) \* \(\.86", tool).group(1).split(",")]
+        self.assertGreater(min(pane), .4); self.assertGreater(pane[2], pane[0])
+        self.assertIn("ImageFilter.GaussianBlur(1.6)", tool)
+        # the painted panes (kept as options) not black either: the darkest tone a visible blue-grey, lighter to the top
+        m = re.search(r"dol, gora = \(np\.array\(\[([0-9., ]+)\]\), np\.array\(\[([0-9., ]+)\]\)\) if wyglad == \"dymne\"", tool)
         dol = [float(v) for v in m.group(1).split(",")]; gora = [float(v) for v in m.group(2).split(",")]
         self.assertGreater(min(dol), .04); self.assertGreater(min(gora), .2); self.assertGreater(dol[2], dol[0]); self.assertGreater(gora[2], gora[0])
         # the tyre in the arch with a gap, the body on its wheels (a clearance), one tyre size on both axles

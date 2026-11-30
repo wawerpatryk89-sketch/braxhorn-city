@@ -1,15 +1,15 @@
 {
- "source": "Właściciel 30.11.2026 23:06-23:11: cztery nowe modele aut (Tripo; trzy nadwozia po 150 000 trójkątów bez kół: pikap, coupé, hipersamochód; czwarty, czerwony roadster 17 870 trójkątów z kołami - niewstawiony, w oryginal/) - \"trzeba szyby chyba wymienić, są czarne. Koła trzeba dorobić i pomalować je. Ładny lakier … I znaczek nasz dorobić\", \"Tylko odnowić je i koło dać\". Trzy nadwozia: unity-tools/mistrzowie/salon/auta_tripo.py (siatka bez zmian = LOD0, prawdziwe metry, przód +z, szyby i lakier w atlasie, pomiar nadkoli) + auta_tripo_lod.mjs (LOD1 ok. 1/5); koła i znaczek buduje gra (BraxChampionsSalonAuto.KolaZKodu). oryginal/ = jego pliki bez zmian.",
+ "source": "Właściciel 30.11.2026 23:06-23:11: cztery nowe modele aut (Tripo; trzy nadwozia po 150 000 trójkątów bez kół: pikap, coupé, hipersamochód; czwarty, czerwony roadster 17 870 trójkątów z kołami - niewstawiony, w oryginal/) - \"trzeba szyby chyba wymienić, są czarne. Koła trzeba dorobić i pomalować je. Ładny lakier … I znaczek nasz dorobić\", \"Tylko odnowić je i koło dać\"; 23:43 po pierwszych, ciemnych szybach: \"widzisz, jakie one mają czarne szyby? No, tak nie może być\" - szyby = jego obraz szkła, rozjaśniony i wyrównany do jasnej tafli. Trzy nadwozia: unity-tools/mistrzowie/salon/auta_tripo.py (siatka bez zmian = LOD0, prawdziwe metry, przód +z, szyby i lakier w atlasie, pomiar nadkoli) + auta_tripo_lod.mjs (LOD1 ok. 1/5); koła i znaczek buduje gra (BraxChampionsSalonAuto.KolaZKodu). oryginal/ = jego pliki bez zmian.",
  "target": "pojazdy_salon_02",
  "staging": "unity-city/Assets/Source/Prywatne/Miasto/pojazdy_salon_02 (BraxMiastoAssety.Model; BraxChampionsSalonAuto)",
  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
- "tarSha256": "302b94252bda14533554aaef34e7b07ffeb6d1a054b79c3d78aeab0a42c5b519",
- "cmsSha256": "5f0cb82fdafc7e083f25ce3be80e8650f4329482496365804614a1dadbc872ff",
+ "tarSha256": "7d6bfe36315ee7b49f2ed2a21f0c5c22f2a9dd081a765d2fb663d23a8f618da1",
+ "cmsSha256": "37018cebf6ba654b1bc06d16e15c57e9ba145e9490888fd82a7a66957cf2119f",
  "parts": [
   {
    "name": "part-000.cms",
-   "bytes": 63693381,
-   "sha256": "5f0cb82fdafc7e083f25ce3be80e8650f4329482496365804614a1dadbc872ff"
+   "bytes": 63590981,
+   "sha256": "37018cebf6ba654b1bc06d16e15c57e9ba145e9490888fd82a7a66957cf2119f"
   }
  ],
  "files": {
@@ -17,23 +17,23 @@
   "oryginal/tripo_modern_pickup_truck_023cd1fd.glb": "81a0f3e071d02bf0fecb4998437e3709097cb8c43a51c7dafc535dddc9fa442d",
   "oryginal/tripo_purple_supercar_f4ff4141.glb": "bc850c6160164f2481850a4320a89bea91e34f0ebfd10ea6e8d8f442afe47ce1",
   "oryginal/tripo_red_supercar_2ccb8cf5_NIEUZYTY.glb": "46dcfaa8bc06c992766c6eafa4d57232e3f40a19060587f039fa7e3d0d79a4e2",
-  "oryginal/zrodlo.txt": "fac1b392cef299b5d8ea92db398656eff6b07ff033be2d00130903744fc92fbd",
-  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_1fb6eed367__lin.jpg": "1fb6eed3675fc00224adc588841583cb264d54fc3219b555f13efded192b95f0",
-  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_a6d16f58a4.jpg": "a6d16f58a453f1ae4f3c2d4de39cbdb2c2ba4fea6253a6f7390b2496cde06ca5",
-  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_bca8d4dcbd__lin.jpg": "bca8d4dcbd6474886c94b2d0f63d9385c6763c334415f09e55ce483268845de4",
-  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_0462caf6cf__lin.jpg": "0462caf6cf94d5410734379fe344b09abdba396e032849dff0a336c69289742d",
-  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_0e9628952f__lin.jpg": "0e9628952fc05bbe17f2faf83810057d74ccc4eda1ccf5eefb7861c644e4111c",
-  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_f68e0f6cbe.jpg": "f68e0f6cbec015d47e432e9c94d985e7f6f2fe0002d3036caa6a24aa470670fa",
-  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_3f2f446618__lin.jpg": "3f2f4466182492dbb041de6b31ef194e2c3fd3242be020d8e69b7b40b43d45e8",
-  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_76f04ef530.jpg": "76f04ef530206197309ba6d03dc7ac507f53ca64688e2d2dd300426056f314f8",
-  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_9682c06f34__lin.jpg": "9682c06f345cab19127270ed690ed5df63bc6e7ec4e615d4b0d28078e185314a",
-  "pojazdy_salon_02/hyper_bx10017.glb": "ac229fefb41ac65272d8eb447235e75051ac6d60afb78d48e18e1d9b4251b0b6",
-  "pojazdy_salon_02/hyper_bx10017_lod1.glb": "faa58f244ad8c5c11dc7fd6dcd1654a6ed5e688ea4e5f118a4622546c37fa287",
-  "pojazdy_salon_02/katalog.json": "66ec5c88f9e33ebe2ea040fa4dd14c9430997bef00a37b87c008dd53dac2a420",
-  "pojazdy_salon_02/storm_bx10016.glb": "ddbf07a06bd5975ff02de08a61e061c147365e2cc300d2eb795a9cbf0119a544",
-  "pojazdy_salon_02/storm_bx10016_lod1.glb": "355532a7dd932991d8fe3afb6f7e12afd8713e41c852d0c39a16c645bc64387f",
-  "pojazdy_salon_02/titan_bx10015.glb": "014eeb846cadcf03426c5b3679f3c95cf5b75d51b6a519d07bd8556ba24c81c1",
-  "pojazdy_salon_02/titan_bx10015_lod1.glb": "1842493bbc39b55443f013241c822bf95d91b41fffd02a311ada1e28addb3094"
+  "oryginal/zrodlo.txt": "f6ddabdff0a49a504670817eabb38dc4be022f01d873127e51d0d923a1555a72",
+  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_07461b9c18__lin.jpg": "07461b9c1882a5ed124457ea0d5266fa2e315d1f7061fdef0ebb3d11b29da13d",
+  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_23c75cd97f__lin.jpg": "23c75cd97ff4287a19f9cbbb679774e6b43909c979164f8c3a5e4069f6d66f53",
+  "pojazdy_salon_02/_tekstury/hyper_bx10017/hyper_bx10017_7ee697fdb4.jpg": "7ee697fdb44abca237a25880b8c2f1b2dd8c2aab2e2e23656c583a802a8f5dc2",
+  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_92f6057a88.jpg": "92f6057a888d7f70f3c6b9a59203e2b1cf8d3a604ecdf27efd0b1a45e11b7268",
+  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_c7d1d1ecec__lin.jpg": "c7d1d1ececbd01f8e99184dab1f6e71fdeaa8a6d3a02b835c46bfe700c5c1239",
+  "pojazdy_salon_02/_tekstury/storm_bx10016/storm_bx10016_fc517b2fe5__lin.jpg": "fc517b2fe580f0cc019060c4491225c8f0857b08e32927d36008735469f8f7cb",
+  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_6c480476a9.jpg": "6c480476a92620715895984a1d23d5bc0023dabf14eef564b28a76cb6bb56893",
+  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_828c0d91b2__lin.jpg": "828c0d91b2c79968e88547debee0d16011b5cb541576b1a3102ef789ea5aa8c4",
+  "pojazdy_salon_02/_tekstury/titan_bx10015/titan_bx10015_93fa9c9678__lin.jpg": "93fa9c9678c15c1da65acdf123598febbc5c814ec64eb53899d3a3b625a3dcd1",
+  "pojazdy_salon_02/hyper_bx10017.glb": "e30f1a3580c947612c4ec97880f629f13be925bf858af13117acb850d148387b",
+  "pojazdy_salon_02/hyper_bx10017_lod1.glb": "450b238d492a0f0358eed0c54ea48d4a1bb23b0fe28539f925a179947799afc9",
+  "pojazdy_salon_02/katalog.json": "2680dd043057abfebec5f56bd62186f42ae23a6c0ec75fe03f5a1de192a17815",
+  "pojazdy_salon_02/storm_bx10016.glb": "535e1947d20740ede1379febb5f8677b7d5ec10058a4376e3a853fb619e181fe",
+  "pojazdy_salon_02/storm_bx10016_lod1.glb": "ed5e419939c62f72fcef2a36c6a4e7f7608a58b58b788c1b163f458deab7cc3d",
+  "pojazdy_salon_02/titan_bx10015.glb": "9f33620d28608629e3c4d14cf32d1e21df8f47989e7dcf5263725d2f8744f5a6",
+  "pojazdy_salon_02/titan_bx10015_lod1.glb": "870d7f5382e64e3af27927c7d85b57ccacb5ba4611d19fac82ded5a8ad39b84e"
  },
  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
 }

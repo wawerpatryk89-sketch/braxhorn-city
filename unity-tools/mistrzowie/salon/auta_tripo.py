@@ -37,6 +37,7 @@ from PIL import Image, ImageDraw, ImageFilter                    # noqa: E402
 GLB_MAGIC, CH_JSON, CH_BIN = 0x46546C67, 0x4E4F534A, 0x004E4942
 METAL = .33            # the atlas's metal x this (a full metal has no colour without reflections)
 GLASS_ROUGH, PAINT_ROUGH = .08, .22
+EVEN = .6              # the glass: how far his picture of it is evened to one pane (0..1)
 TYRE_GAP = .96         # the tyre's radius / the arch's
 WHEEL_DROP = .006      # the wheel's centre below the arch's (of the car's length): the suspension's travel shows at the top
 FACE_IN = .006         # the tyre's outer face inside the arch's lip (of the car's length)
@@ -145,7 +146,7 @@ def kola(P, dbg=None):
     return osie
 
 
-def szklo(car, zakres_z, y0, dach_ny=None, ciemne=.2):
+def szklo(car, zakres_z, y0, dach_ny=None, ciemne=0.0):
     """the window triangles: in the cabin (z range, above y0), grey in the atlas (no paint, no black trim), facing out"""
     P, N, UV, I, base = car["P"], car["N"], car["UV"], car["I"], np.asarray(car["base"]).astype(np.float64) / 255
     c = P[I].mean(axis=1); n = N[I].mean(axis=1); uv = UV[I].mean(axis=1)
@@ -182,7 +183,7 @@ def maska_uv(UV, I, m, rozmiar, wart=None):
     return np.asarray(im).astype(np.float64) / 255, np.asarray(val).astype(np.float64) / 255
 
 
-def tekstury(car, mg):
+def tekstury(car, mg, wyglad="obraz"):
     """the three maps with the glass repainted and the metal brought down"""
     P, UV, I = car["P"], car["UV"], car["I"]
     base = np.asarray(car["base"]).astype(np.float64) / 255; rm = np.asarray(car["rm"]).astype(np.float64) / 255
@@ -196,13 +197,34 @@ def tekstury(car, mg):
         t = np.zeros(len(I))
     g, wys = maska_uv(UV, I, mg, S, t)
     g3 = g[..., None]
-    # the glass: a dark tinted pane, lighter to the top (the sky in it), a trace of his picture's light kept
-    # (not black - the owner on his models in the game: "szyby … są czarne" - a smoky blue-grey that reads as glass
-    # without a room reflected in it); his baked reflections only as a soft, blurred trace (sharp they read as dirt)
-    lum = np.asarray(Image.fromarray((base.mean(axis=2) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7))).astype(np.float64)[..., None] / 255
-    dol, gora = np.array([.060, .080, .110]), np.array([.260, .320, .400])
-    szyba = dol + (gora - dol) * (wys[..., None] ** 1.3)
-    szyba = szyba * (.97 + .09 * np.clip(lum - .45, -.3, .4))
+    # the glass. (owner 30.11 23:43 on the first, dark smoky panes: "widzisz, jakie one mają czarne szyby? No, tak nie może
+    # być … nieładne") - "obraz" (the default): HIS picture of the glass stays (Tripo paints the cabin seen through it and
+    # the sky in it), only cleared of its darkness and given a light blue cast - under a glass's material (no metal,
+    # smooth) it shows as he drew it, not as a black metal; "jasne": a light blue-grey pane, lighter to the top (a car
+    # whose picture of the glass is unusable); "dymne": the dark smoky pane (kept for a car that should have it)
+    if wyglad == "obraz":
+        # no pane painted over it (a painted pane's edge follows the triangles: torn - owner 23:43 on the pickup's doors):
+        # his picture toned - its darks opened (gamma .78: black seals stay black, the cabin seen through comes out of the
+        # dark), its burnt highlights (the baked lamp) brought down, a light blue cast; the mask soft
+        v = np.clip(base, 0, 1) ** .78
+        v = np.where(v > .62, .62 + (v - .62) * .45, v)
+        lum = v.mean(axis=2, keepdims=True)
+        szyba = v * .55 + lum * np.array([.88, 1.0, 1.14]) * .45
+        # an even pane: his picture's patches (the far window seen through the cabin, drawn as a light box) brought
+        # towards one light blue-grey, lighter to the top - by EVEN (0: his picture only); black seals and pillars stay
+        # black (the weight falls to nothing on the dark)
+        jasne = (g > .5) & (lum[..., 0] > .18)
+        sredni = szyba[jasne].mean(axis=0) if jasne.any() else np.array([.4, .48, .57])
+        tafla = (sredni * .3 + np.array([.44, .52, .61]) * .7) * (.86 + .28 * wys[..., None])
+        u = EVEN * np.clip((lum - .06) / .14, 0, 1)
+        szyba = szyba * (1 - u) + tafla * u
+        g = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float64) / 255
+        g3 = g[..., None]
+    else:
+        lum = np.asarray(Image.fromarray((base.mean(axis=2) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7))).astype(np.float64)[..., None] / 255
+        dol, gora = (np.array([.060, .080, .110]), np.array([.260, .320, .400])) if wyglad == "dymne" else (np.array([.300, .370, .450]), np.array([.640, .730, .820]))
+        szyba = dol + (gora - dol) * (wys[..., None] ** 1.3)
+        szyba = szyba * (.97 + .09 * np.clip(lum - .45, -.3, .4))
     base2 = base * (1 - g3) + szyba * g3
     # the lacquer: the metal to a third everywhere; the paint (saturated, not dark) a clear coat's roughness
     mx, mn = base.max(2), base.min(2); sat = (mx - mn) / (mx + 1e-6)
@@ -285,7 +307,8 @@ def main(argv=None):
     ap.add_argument("--glass-z", nargs=2, type=float, default=None, help="the cabin's z range, unit length (default: between the axles)")
     ap.add_argument("--glass-y", type=float, default=None, help="the belt line, of the body's height (default .58)")
     ap.add_argument("--roof-y", type=float, default=None, help="a grey car: nothing above this part of the body's height is glass (the roof's panel), e.g. .93")
-    ap.add_argument("--glass-min", type=float, default=.2, help="the darkest atlas colour still glass (below it: black trim, carbon)")
+    ap.add_argument("--glass-min", type=float, default=0.0, help="the darkest atlas colour still glass (for the painted panes: .2 keeps black trim out)")
+    ap.add_argument("--glass-look", choices=("obraz", "jasne", "dymne"), default="obraz", help="the glass: his picture cleared (default), a light pane, the dark smoky pane")
     ap.add_argument("--tyre", type=float, default=None, help="the tyre's width in metres (default: 6.1 %% of the length)")
     ap.add_argument("--debug", action="store_true")
     a = ap.parse_args(argv)
@@ -302,7 +325,7 @@ def main(argv=None):
     gz = a.glass_z or (tyl[0] - .03, przod[0] + .02)
     gy = (a.glass_y if a.glass_y is not None else .58) * H
     mg = szklo(car, gz, gy, a.roof_y * H if a.roof_y else None, a.glass_min)
-    b, rm, nr, udzial_szkla, udzial_farby = tekstury(car, mg)
+    b, rm, nr, udzial_szkla, udzial_farby = tekstury(car, mg, a.glass_look)
     L = a.dlugosc
     # the body in metres: its middle over the origin, its bottom on y = 0
     sr = (P.max(0) + P.min(0)) / 2
