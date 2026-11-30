@@ -79,7 +79,7 @@ class Osiedle(unittest.TestCase):
 
     def test_budynki(self):
         self.assertEqual(set(self.opis["wiezowce"]), {"28a", "30a", "32a", "34a"})
-        self.assertEqual(set(self.opis["bloki"]), {"28", "30", "32", "34", "36", "38"})
+        self.assertEqual(set(self.opis["bloki"]), {"28", "30", "32", "34", "36", "38", "40"})   # 40: osobny wzór blok40 (30.11)
         self.assertIn("bar_34b", self.opis["male"])
         self.assertGreaterEqual(sum(k.startswith("garaze") for k in self.opis["male"]), 7)
 
