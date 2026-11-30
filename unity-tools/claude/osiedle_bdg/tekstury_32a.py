@@ -128,6 +128,105 @@ def napis_blok(out, nr, W_m=5.2, H_m=2.1, px_m=200):
     img.save(out)
 
 
+def napis_pest8(out, W_m=5.2, H_m=2.1, px_m=200):
+    """Napis na płd. szczycie bloku Pestalozziego 8 (Street View 09.2025, p01 i p37: „PESTALOZZIEGO” nad dużą cyfrą „8”,
+    ciemnoszare litery bez pola, wprost na tynku)."""
+    W, H = int(W_m * px_m), int(H_m * px_m)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for txt, wys, y, szer in (("PESTALOZZIEGO", .55, .10, .92), ("8", 1.25, .78, None)):
+        f = ImageFont.truetype(FONT_B, int(wys * px_m * 1.25))
+        w = ImageDraw.Draw(img).textlength(txt, font=f)
+        lay = Image.new("RGBA", (int(w) + 10, int(wys * px_m * 1.5)), (0, 0, 0, 0)); ImageDraw.Draw(lay).text((0, 0), txt, font=f, fill=(48, 48, 52, 235))
+        lay = lay.crop(lay.getbbox())
+        if szer: lay = lay.resize((int(W * szer), int(wys * px_m)))
+        img.alpha_composite(lay, ((W - lay.width) // 2, int(y * px_m)))
+    img.save(out)
+
+
+def mural_wysz5(out, W=1024, H=1080, seed=5):
+    """Mural na płn. szczycie Wyszyńskiego 5 (właściciel 30.11, 21:01: mural w tym miejscu, na całą ścianę). Własny projekt
+    (ryba z kolorowych łusek, fale, słońce, łódka, mewy) — nie kopia muralu ze zdjęcia (cudze dzieło); farba na tynku:
+    nierówne brzegi, ziarno z tynku pod farbą, bez ramy."""
+    R = random.Random(seed)
+    S = 2; w, h = W * S, H * S
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    K = (24, 22, 30, 255)                                   # kontur (ciemny fiolet)
+    lw = 10 * S
+    # tło: niebo od różu przez pomarańcz do turkusu (pasy jak malowane wałkiem)
+    pasy = [(250, 196, 140), (247, 170, 120), (238, 140, 120), (214, 120, 140), (160, 118, 168), (96, 132, 186), (60, 160, 190)]
+    for i, c in enumerate(pasy):
+        y0, y1 = int(h * i * .58 / len(pasy)), int(h * (i + 1) * .58 / len(pasy)) + 2
+        d.rectangle([0, y0, w, y1], fill=c + (255,))
+    # słońce z promieniami
+    cx, cy, r = int(w * .66), int(h * .25), int(w * .16)
+    for k in range(24):
+        a0, a1 = k * 2 * math.pi / 24, (k + .35) * 2 * math.pi / 24
+        d.polygon([(cx, cy), (cx + math.cos(a0) * r * 2.4, cy + math.sin(a0) * r * 2.4), (cx + math.cos(a1) * r * 2.4, cy + math.sin(a1) * r * 2.4)],
+                  fill=(255, 222, 140, 70))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 200, 70, 255), outline=K, width=lw)
+    d.ellipse([cx - r * .62, cy - r * .62, cx + r * .62, cy + r * .62], fill=(255, 232, 140, 255))
+    # morze: warstwy fal z grzebieniami (łuki)
+    fale = [(.56, (40, 120, 170)), (.64, (28, 98, 150)), (.73, (22, 78, 128)), (.83, (16, 58, 104)), (.93, (12, 40, 80))]
+    for j, (yf, c) in enumerate(fale):
+        y = int(h * yf); A = int(h * .025); L = int(w / (5 + j))
+        pts = [(0, h)] + [(x, y + A * math.sin(2 * math.pi * x / L + j * 1.3)) for x in range(0, w + 8, 8)] + [(w, h)]
+        d.polygon(pts, fill=c + (255,))
+        d.line(pts[1:-1], fill=K, width=lw // 2)
+        for x0 in range(int(-L * .25), w, L):                     # białe grzebienie
+            xs = x0 + L * .25
+            yy = y + A * math.sin(2 * math.pi * xs / L + j * 1.3)
+            d.arc([xs - L * .22, yy - A * 1.2, xs + L * .22, yy + A * 1.6], 200, 340, fill=(236, 244, 246, 255), width=lw // 2)
+    # wielka ryba z łusek-trójkątów (płynie w górę, w lewo)
+    fx, fy, fa, fb, rot = w * .40, h * .52, w * .33, h * .14, math.radians(-14)
+    def P(u, v):
+        x, y = u * fa, v * fb
+        return (fx + x * math.cos(rot) - y * math.sin(rot), fy + x * math.sin(rot) + y * math.cos(rot))
+    ogon = [P(.86, 0), P(1.32, -.95), P(1.18, 0), P(1.32, .95)]
+    d.polygon(ogon, fill=(60, 168, 176, 255), outline=K); d.line(ogon + [ogon[0]], fill=K, width=lw)
+    cialo = [P(math.cos(t), math.sin(t) * (1 - .25 * math.cos(t))) for t in [i * 2 * math.pi / 120 for i in range(120)]]
+    d.polygon(cialo, fill=(250, 150, 60, 255))
+    kol = [(250, 150, 60), (246, 108, 72), (255, 196, 80), (90, 190, 170), (60, 140, 190), (236, 90, 120), (255, 226, 150)]
+    for iu in range(-9, 9):
+        for iv in range(-5, 6):
+            u0, v0 = iu / 9.5, iv / 5.4
+            if (u0 / .98) ** 2 + (v0 / .9) ** 2 > 1: continue
+            tri = [P(u0, v0), P(u0 + .105, v0 + .09), P(u0 + .105, v0 - .09)] if (iu + iv) % 2 else [P(u0 + .105, v0), P(u0, v0 + .09), P(u0, v0 - .09)]
+            d.polygon(tri, fill=R.choice(kol) + (255,), outline=K)
+    d.line(cialo + [cialo[0]], fill=K, width=lw)
+    for t, c in ((-.55, (255, 220, 120)),):                    # skrzela
+        d.arc([P(t, 0)[0] - fb * .6, P(t, 0)[1] - fb * .8, P(t, 0)[0] + fb * .6, P(t, 0)[1] + fb * .8], 300, 60, fill=K, width=lw)
+    ok = P(-.74, -.18); ro = fb * .2
+    d.ellipse([ok[0] - ro, ok[1] - ro, ok[0] + ro, ok[1] + ro], fill=(250, 250, 244, 255), outline=K, width=lw)
+    d.ellipse([ok[0] - ro * .45, ok[1] - ro * .45, ok[0] + ro * .45, ok[1] + ro * .45], fill=K)
+    pl = [P(-.2, -.95), P(.2, -1.5), P(.42, -.88)]; d.polygon(pl, fill=(90, 190, 170, 255)); d.line(pl, fill=K, width=lw)
+    # papierowa łódka z czerwonym żaglem na falach (prawo, dół)
+    bx, by, bs = w * .80, h * .80, w * .085
+    kad = [(bx - bs, by), (bx + bs, by), (bx + bs * .7, by + bs * .35), (bx - bs * .7, by + bs * .35)]
+    d.polygon(kad, fill=(246, 240, 226, 255)); d.line(kad + [kad[0]], fill=K, width=lw)
+    d.line([(bx, by), (bx, by - bs * 1.5)], fill=K, width=lw)
+    zg = [(bx + 8, by - bs * 1.45), (bx + 8, by - bs * .1), (bx + bs * .9, by - bs * .1)]
+    d.polygon(zg, fill=(222, 58, 64, 255)); d.line(zg + [zg[0]], fill=K, width=lw)
+    # mewy
+    for (gx, gy, gs) in ((.18, .14, .06), (.30, .22, .045), (.12, .30, .035), (.86, .44, .04)):
+        X, Y, Sg = w * gx, h * gy, w * gs
+        d.arc([X - Sg, Y - Sg * .5, X, Y + Sg * .5], 200, 340, fill=K, width=lw // 2 + 2)
+        d.arc([X, Y - Sg * .5, X + Sg, Y + Sg * .5], 200, 340, fill=K, width=lw // 2 + 2)
+    # bańki
+    for _ in range(14):
+        X, Y, r_ = R.uniform(w * .05, w * .45), R.uniform(h * .62, h * .9), R.uniform(8, 26) * S
+        d.ellipse([X - r_, Y - r_, X + r_, Y + r_], outline=(230, 246, 250, 255), width=4 * S)
+    im = im.resize((W, H), Image.LANCZOS)
+    # farba na tynku: spray (ziarno) i miękkie krawędzie (mural malowany na ścianie, nie naklejony)
+    a = np.array(im).astype(np.float32)
+    rng = np.random.default_rng(seed)
+    # ziarno daje tynk pod spodem (tynk_plamy) — bez szumu w pliku (mniejszy PNG)
+    yy, xx = np.mgrid[0:H, 0:W]
+    brzeg = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy)).astype(np.float32)
+    a[..., 3] = np.clip(brzeg / 14.0 + rng.normal(0, .25, a.shape[:2]), 0, 1) * 255
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA").save(out)
+
+
+
 def mural_zawisza(out, plik, W_m=13.1, H_m=3.35, udzial=.64, px_m=150):
     """Mural Zawiszy na ścianie baru (plik od właściciela, mural jego kolegi; zgoda 23.11, 08:01 i 15:28). Ściana W_m x H_m,
     mural od frontu przez `udzial` długości, na całą wysokość od 0,1 do 3,25 m. Rozciągnięcie w poziomie wynika z pomiaru
@@ -735,4 +834,6 @@ if __name__ == "__main__":
     sklodowskiej_16_24(out)
     for nr in ("28", "30", "32", "34", "36", "38"):
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
+    napis_pest8(out / "napis_pest8.png")
+    mural_wysz5(out / "mural_wysz5.png")
     print("ok")

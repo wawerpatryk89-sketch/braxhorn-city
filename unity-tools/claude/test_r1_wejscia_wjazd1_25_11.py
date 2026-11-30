@@ -803,3 +803,24 @@ def test_pas_poludniowy_pestalozziego_dwie_drogi_z_miasta_30_11():
     assert "new[] { i == 0 && Wjazd2, i > 0, true, i < 3 }" in nd
     by = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "PasPoludniowy(cityRoot)" in by and "BraxNabrzeze.Wytnij(" in by
+
+
+def test_bloki_pestalozziego_1do1_i_mural_wyszynskiego_5_01_12():
+    """1.12 (właściciel 30.11, 21:01–23:28: ulica Pestalozziego → Wyszyńskiego 1:1 ze zdjęć; mural na niskim bloku przy
+    Wyszyńskiego): bloki 8, 8a–8d i Wyszyńskiego 5 wzorem czterokondygnacyjnym, kolory ze zdjęć, napis „PESTALOZZIEGO 8”
+    na szczycie płd. bloku 8, mural (własny projekt, nie kopia cudzego) w ścianie płn. szczytu Wyszyńskiego 5."""
+    import json
+    opis = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json").read_text(encoding="utf-8"))["bloki"]
+    for nr in ("8", "8a", "8b", "8c", "8d", "W5"):
+        assert "pest_" + nr in opis, nr
+    b8, w5 = opis["pest_8"], opis["pest_W5"]
+    assert b8["klatki"] == 4 and abs(b8["L"] - 64.06) < .1 and b8["napis"][0] == "napis_pest8"
+    assert w5["mural"][1] == "napis_mural_wysz5"
+    import osiedle as O
+    sp = O.PEST4["w165806077"]; assert sp["kol"] == 7 and O.PEST4["w165806085"]["mural"][1] == "N"
+    src = ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz"
+    for f in ("napis_pest8.png", "mural_wysz5.png"): assert (src / f).exists(), f
+    pal = (ROOT / "unity-tools/claude/osiedle_bdg/paleta.py").read_text(encoding="utf-8")
+    assert '"napis_mural_wysz5"' in pal and '"klatka_pest"' in pal
+    tk = (ROOT / "unity-tools/claude/osiedle_bdg/tekstury_32a.py").read_text(encoding="utf-8")
+    assert "def mural_wysz5" in tk and "nie kopia" in tk

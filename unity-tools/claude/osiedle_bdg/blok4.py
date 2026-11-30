@@ -38,6 +38,7 @@ SZCZYT_BAL_TYLKO_PION = False   # 30.11 (o134, blok 36): w szczycie z balkonami 
 SZCZYT_BAL_TYP = "blacha_biala"  # typ balustrady balkonów w szczycie (38: o20 białe płyty; 36: o134 brązowoczerwone)
 PASY_KOND = None           # 30.11 (o134, blok 36): (wysokość pasa, materiał) — poziome pasy na froncie na wysokości stropów
 SZCZYT_BEZ_PASA = False    # 30.11 (o133, blok 34): szczyt biały do cokołu, bez dolnego pasu — ustawia osiedle.py na czas budowy
+MURAL_SZCZYT = None        # 1.12 (Wyszyńskiego 5): (strona, materiał) — ślepy szczyt z muralem malowanym na tynku, od pasa dołu pod attykę
 
 
 def sciana_pola(g, o, t, L, H, okna, pola, uv1=None):
@@ -225,10 +226,12 @@ def szczyt(L, W, strona, nr_kol, napis=None, balkony=False, seed=0, rog="tyl"):
     if strona == "W": o = np.array([0., 0, W]); t = np.array([0., 0, -1])
     else: o = np.array([L, 0., 0]); t = np.array([0., 0, 1])
     okna = []; bal = []
+    mural = MURAL_SZCZYT[1] if MURAL_SZCZYT and MURAL_SZCZYT[0] == strona else None
     od_tylu = (strona == "W") == (rog == "tyl")                       # szczyt W zaczyna się w z = W, szczyt E w z = 0
     U = (lambda a, b: (a, b)) if od_tylu else (lambda a, b: (W - b, W - a))
     for k in range(N_KOND):
         fl = POZIOM0 + k * KOND
+        if mural: continue                                             # szczyt z muralem: ślepy (p53, p55)
         if not balkony:
             # 30.11 (o140, o133): w szczytach 32 i 34 pion okien ~1/4 szerokości od narożnika ze ścianą wejść
             uo = (W * .25 if strona == "E" else W * .75) if SZCZYT_OKNA_FRONT else W * .36
@@ -239,7 +242,11 @@ def szczyt(L, W, strona, nr_kol, napis=None, balkony=False, seed=0, rog="tyl"):
             u0, u1 = U(a_, b_); okna.append((u0, u1, v0, v1, rodz, k))
         if k > 0: bal.append((*U(.75, 3.05), fl))
     pola = [(0, W, 0, COKOL, "cokol4"), (0, W, COKOL, PAS_DOL, ("szczyt4_%d" if SZCZYT_BEZ_PASA else "pas_dol_%d") % nr_kol)]
-    if napis:
+    if mural:
+        M = (.35, W - .35, PAS_DOL + .15, ATTYKA - .5)
+        pola += [(0, W, PAS_DOL, M[2], "szczyt4_%d" % nr_kol), (0, M[0], M[2], M[3], "szczyt4_%d" % nr_kol), (M[0], M[1], M[2], M[3], mural),
+                 (M[1], W, M[2], M[3], "szczyt4_%d" % nr_kol), (0, W, M[3], ATTYKA, "szczyt4_%d" % nr_kol)]
+    elif napis:
         NAP = (W * .5, W - .5, DACH - 2.6, DACH - .5)
         pola += [(0, W, PAS_DOL, NAP[2], "szczyt4_%d" % nr_kol), (0, NAP[0], NAP[2], NAP[3], "szczyt4_%d" % nr_kol),
                  (NAP[0], NAP[1], NAP[2], NAP[3], napis), (NAP[1], W, NAP[2], NAP[3], "szczyt4_%d" % nr_kol),

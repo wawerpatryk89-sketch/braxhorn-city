@@ -755,10 +755,57 @@ def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
             teren.KOSTKA_EXTRA.append(R_(c - 1.0, c + 1.0, z0 - .05, -.2))
 
 
+# 1.12 (właściciel 30.11, 21:01–23:28: ulica od Wyszyńskiego obok bloku Pestalozziego 8 „1 do 1” ze zdjęć p01–p55): bloki
+# czterokondygnacyjne wzorem blok4. kol = paleta (7 jasnoszary z pomarańczowymi klatkami, 8 ochra), klatki = liczba pasów
+# klatek od strony wejść, napis = napis na szczycie (strona świata), mural = szczyt z muralem; pas = (A, B, szerokość) —
+# blok 8 ma obrys w kształcie „I” (głębsze końce od podwórza), model to pas wzdłuż ulicy od linii A–B na wschód
+PEST4 = {
+    "w165806077": dict(nr="8", kol=7, klatki=4, klatka="klatka_pest", napis=("napis_pest8", "S"),
+                       pas=((-140.53, -183.67), (-156.94, -245.59), 11.6), front=(-1.0, .26),
+                       zr="ZDJ p01, p34, p35, p37: 4 kond., jasnoszary, 4 pomarańczowe pasy klatek od Pestalozziego, napis na szczycie płd."),
+    "w165806065": dict(nr="8a", kol=7, klatki=3, klatka="klatka_pest", zr="ZDJ p12–p15: 4 kond., jasnoszary, pomarańczowe klatki"),
+    "w165806058": dict(nr="8b", kol=8, klatki=3, klatka="klatka_ochra", zr="ZDJ p41, p42: 4 kond., ochra"),
+    "w165806062": dict(nr="8c", kol=8, klatki=3, klatka="klatka_ochra", zr="ZDJ p47, p48: 4 kond., ochra"),
+    "w165806073": dict(nr="8d", kol=8, klatki=3, klatka="klatka_ochra", zr="ZDJ p49, p50: 4 kond., ochra, ciemniejszy dół"),
+    "w165806085": dict(nr="W5", kol=8, klatki=3, klatka="klatka_ochra", mural=("napis_mural_wysz5", "N"),
+                       zr="ZDJ p52, p53, p55: Wyszyńskiego 5, 4 kond., ochra, mural na szczycie płn. (własny projekt)"),
+}
+
+
+def blok_pest(d, b, sp, dst):
+    if "pas" in sp:
+        A_, B_, W = np.array(sp["pas"][0]), np.array(sp["pas"][1]), sp["pas"][2]
+        a = (B_ - A_) / np.linalg.norm(B_ - A_); L = float(np.linalg.norm(B_ - A_))
+        f = np.array(sp["front"]); f = f / np.linalg.norm(f)
+        n_ = np.array([-a[1], a[0]]); n_ = n_ if n_ @ f > 0 else -n_
+        c = (A_ + B_) / 2 - n_ * W / 2; zrodlo = "ZDJĘCIE: klatki od ulicy"
+    else:
+        c, a, L, W = prostokat(b["poly"])
+        f = front_ze_wystepow(b["poly"], c, a); zrodlo = "występy klatek w OSM"
+        if f is None: f = front_do_drogi(d, c, a); zrodlo = "ZAŁOŻENIE: do najbliższej drogi"
+    k, ox, oz, X = ustaw(c, a, L, W, f)
+    pn_E = bool(X @ PN > 0)                                   # szczyt E (x = L) patrzy na północ
+    strona = lambda sw: ("E" if pn_E else "W") if sw == "N" else ("W" if pn_E else "E")
+    napis, nstr = (sp["napis"][0], strona(sp["napis"][1])) if "napis" in sp else (None, "W")
+    mur = blok4.MURAL_SZCZYT = (strona(sp["mural"][1]), sp["mural"][0]) if "mural" in sp else None
+    try:
+        S, okien = blok4.zbuduj(L, W, sp["nr"], sp["kol"], klatki=sp["klatki"], seed=sum(map(ord, sp["nr"])), napis_szczyt=napis,
+                                napis_strona=nstr, kl_c=[L * (2 * i + 1) / (2 * sp["klatki"]) for i in range(sp["klatki"])])
+    finally:
+        blok4.MURAL_SZCZYT = None
+    for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, sp["klatka"])] = S.cz.pop((g_, m_))
+    przenies(S, dst, "bp" + sp["nr"], k, ox, oz)
+    MODELE.append(b["poly"] if "pas" not in sp else Polygon([tuple(c + a * u * L / 2 + n_ * v * W / 2) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+    return {"L": round(L, 2), "W": round(W, 2), "kat": round(k, 2), "klatki": sp["klatki"], "okien": okien, "front": zrodlo, "zr": sp["zr"],
+            "napis": (napis, nstr) if napis else None, "mural": mur, "trojkatow": trojkaty(S)}
+
+
 def bloki(d, dst):
     opis = {}
     for b in d["budynki"]:
         nr = b.get("nr"); ul = (b.get("ulica") or "")
+        if b["osm"] in PEST4 and teren.OKNO.contains(b["poly"].centroid):
+            opis["pest_" + PEST4[b["osm"]]["nr"]] = blok_pest(d, b, PEST4[b["osm"]], dst); continue
         if ul.startswith("Marii") and nr == "40" and b["pole_m2"] > 300:
             # 30.11 (właściciel: bloki ze zdjęć 1 do 1; o15, o16, o18): blok 40 osobnym wzorem — 5 kondygnacji, pomarańcz
             # z łososiowymi pasami; wnęki klatek z obrysu OSM (strona z wierzchołkami wnęk = zachodnia)

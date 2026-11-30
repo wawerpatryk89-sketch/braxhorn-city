@@ -30,6 +30,45 @@
   }
  },
  "bloki": {
+  "pest_8b": {
+   "L": 43.63,
+   "W": 13.11,
+   "kat": -78.31,
+   "klatki": 3,
+   "okien": 166,
+   "front": "ZAŁOŻENIE: do najbliższej drogi",
+   "zr": "ZDJ p41, p42: 4 kond., ochra",
+   "napis": null,
+   "mural": null,
+   "trojkatow": 13628
+  },
+  "pest_8a": {
+   "L": 42.41,
+   "W": 12.16,
+   "kat": -77.26,
+   "klatki": 3,
+   "okien": 162,
+   "front": "ZAŁOŻENIE: do najbliższej drogi",
+   "zr": "ZDJ p12–p15: 4 kond., jasnoszary, pomarańczowe klatki",
+   "napis": null,
+   "mural": null,
+   "trojkatow": 13314
+  },
+  "pest_8": {
+   "L": 64.06,
+   "W": 11.6,
+   "kat": 104.57,
+   "klatki": 4,
+   "okien": 232,
+   "front": "ZDJĘCIE: klatki od ulicy",
+   "zr": "ZDJ p01, p34, p35, p37: 4 kond., jasnoszary, 4 pomarańczowe pasy klatek od Pestalozziego, napis na szczycie płd.",
+   "napis": [
+    "napis_pest8",
+    "E"
+   ],
+   "mural": null,
+   "trojkatow": 19042
+  },
   "40": {
    "L": 49.66,
    "W": 10.49,
@@ -85,6 +124,45 @@
    "kat": -104.45,
    "front": "ZDJĘCIE (o133, Street View 10.2025): klatki od wschodu, od garaży",
    "trojkatow": 12950
+  },
+  "pest_8c": {
+   "L": 41.98,
+   "W": 11.67,
+   "kat": 100.54,
+   "klatki": 3,
+   "okien": 162,
+   "front": "ZAŁOŻENIE: do najbliższej drogi",
+   "zr": "ZDJ p47, p48: 4 kond., ochra",
+   "napis": null,
+   "mural": null,
+   "trojkatow": 13314
+  },
+  "pest_8d": {
+   "L": 42.32,
+   "W": 12.82,
+   "kat": -78.74,
+   "klatki": 3,
+   "okien": 162,
+   "front": "ZAŁOŻENIE: do najbliższej drogi",
+   "zr": "ZDJ p49, p50: 4 kond., ochra, ciemniejszy dół",
+   "napis": null,
+   "mural": null,
+   "trojkatow": 13314
+  },
+  "pest_W5": {
+   "L": 42.46,
+   "W": 11.06,
+   "kat": -77.79,
+   "klatki": 3,
+   "okien": 158,
+   "front": "ZAŁOŻENIE: do najbliższej drogi",
+   "zr": "ZDJ p52, p53, p55: Wyszyńskiego 5, 4 kond., ochra, mural na szczycie płn. (własny projekt)",
+   "napis": null,
+   "mural": [
+    "E",
+    "napis_mural_wysz5"
+   ],
+   "trojkatow": 13064
   }
  },
  "male": {
@@ -264,29 +342,11 @@
    "zrodlo": "ZAL 1 p. (brak zdjęcia)",
    "trojkatow": 1850
   },
-  "o16": {
-   "nazwa": "Jana Pestalozziego 8b",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 6106
-  },
   "o17": {
    "nazwa": "",
    "kond": 1,
    "zrodlo": "ZAL 1 p. (brak zdjęcia)",
    "trojkatow": 1652
-  },
-  "o18": {
-   "nazwa": "Jana Pestalozziego 8a",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 5466
-  },
-  "o19": {
-   "nazwa": "Jana Pestalozziego 8",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 8336
   },
   "o34": {
    "nazwa": "Marii Skłodowskiej-Curie 30B",
@@ -654,24 +714,6 @@
    "zrodlo": "ZAL 1 p. (brak zdjęcia)",
    "trojkatow": 1172
   },
-  "o124": {
-   "nazwa": "Jana Pestalozziego 8c",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 5466
-  },
-  "o125": {
-   "nazwa": "Jana Pestalozziego 8d",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 5786
-  },
-  "o126": {
-   "nazwa": "Aleja kardynała Stefana Wyszyńskiego 5",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 5352
-  },
   "o127": {
    "nazwa": "",
    "kond": 2,
@@ -713,8 +755,8 @@
  "teren": {
   "jezdnie": 44869,
   "parkingi": 24278,
-  "chodniki": 52167,
-  "trawa": 173068,
+  "chodniki": 52158,
+  "trawa": 173160,
   "boiska": 4254,
   "place_zabaw": 2272,
   "krawezniki": 2965,
@@ -754,5 +796,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1045923
+ "trojkatow": 1095042
 }

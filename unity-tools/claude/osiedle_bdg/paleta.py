@@ -138,7 +138,13 @@ for k, (dol, a, b, sz) in {# 1 = blok 30 (o141, Street View 10.2025; przeliczone
                            5: ([212, 208, 198], [216, 212, 202], [208, 204, 194], [214, 210, 200]),   # ciepła szarość (o19, o20)
                            # 6 = blok 36 (o22, Street View 10.2025): jasnoszary, dół (parter) beżowo-khaki, szczyt biały
                            # 30.11 (o134 z bliska): dół parteru żółty jak pasy stropów i klatek, szczyt biały
-                           6: ([224, 206, 156], [214, 212, 206], [210, 208, 202], [238, 238, 234])}.items():
+                           6: ([224, 206, 156], [214, 212, 206], [210, 208, 202], [238, 238, 234]),
+                           # 1.12: Pestalozziego 8 i 8a (Street View 09.2025 p01, p13, p34, p35, p37): jasnoszary ciepły tynk
+                           # jednolity, szczyt jaśniejszy; pasy klatek pomarańczowe osobno (klatka_pest)
+                           7: ([206, 203, 194], [208, 205, 196], [206, 203, 194], [216, 214, 208]),
+                           # 1.12: Pestalozziego 8b–8d i Wyszyńskiego 5 (p41, p42, p47–p50, p52, p55): ochra; dół parteru
+                           # ciemniejszy, brązowawy (p49, p50)
+                           8: ([198, 152, 98], [222, 188, 112], [220, 186, 110], [224, 192, 118])}.items():
     P["pas_dol_%d" % k] = tynk4(dol); P["pole_a_%d" % k] = tynk4(a, "brud_32a_wejscie.png"); P["pole_b_%d" % k] = tynk4(b, "brud_32a_wejscie.png")
     P["szczyt4_%d" % k] = tynk4(sz, "brud_32a_slepa.png")
 P["cokol_mieta"] = tynk4([168, 214, 176])   # blok 38: miętowy cokół (o18, o20)
@@ -166,6 +172,10 @@ P["rowek_36"] = tynk4([196, 196, 192])      # blok 36: rowki białego szczytu (o
 P["cokol_36"] = tynk4([186, 136, 104])      # blok 36: cokół ceglasty (o134)   # blok 36: pasy klatek (o22; klatka/góra = .91/.85/.73)
 for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 6), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)
+P["klatka_pest"] = tynk4([222, 148, 60])      # 1.12: pasy klatek Pestalozziego 8 / 8a — pomarańcz (p34, p35, p37)
+P["klatka_ochra"] = tynk4([228, 196, 122])    # 1.12: klatki bloków ochrowych — odrobinę jaśniejsze od pól (p47, p52)
+P["napis_pest8"] = tynk4(P["szczyt4_7"]["kol"], None, "napis_pest8.png")          # p01, p37: „PESTALOZZIEGO 8” na szczycie
+P["napis_mural_wysz5"] = tynk4(P["szczyt4_8"]["kol"], None, "mural_wysz5.png")    # mural na płn. szczycie Wyszyńskiego 5 (własny)
 
 # średnie barwy tekstur (sRGB średniej liniowej, pomiar plików 2K Poly Haven 23.11) — do przeliczenia barwy docelowej na _Color
 SREDNIE = {"hexagonal_concrete_paving": [.672, .614, .53], "hessian_230": [.566, .483, .361], "white_stucco_02": [.683, .679, .666], "brushed_concrete_04": [.409, .368, .327], "concrete_pavers": [.409, .372, .328],
