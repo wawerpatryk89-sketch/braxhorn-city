@@ -127,10 +127,14 @@ P = {
 for k, (dol, a, b, sz) in {1: ([168, 140, 120], [214, 196, 150], [206, 176, 110], [208, 190, 140]),
                            2: ([150, 118, 108], [218, 204, 168], [212, 180, 112], [212, 196, 150]),
                            3: ([140, 118, 110], [222, 210, 180], [204, 170, 110], [214, 200, 160]),
-                           4: ([170, 160, 140], [226, 214, 186], [214, 200, 160], [222, 210, 180])}.items():
+                           4: ([170, 160, 140], [226, 214, 186], [214, 200, 160], [222, 210, 180]),
+                           # 5 = blok 38 (o18, o20, Street View 10.2025): jasnoszary tynk, pola prawie jednolite, miętowy cokół osobno
+                           5: ([212, 212, 204], [216, 216, 208], [206, 208, 200], [214, 214, 206])}.items():
     P["pas_dol_%d" % k] = tynk4(dol); P["pole_a_%d" % k] = tynk4(a, "brud_32a_wejscie.png"); P["pole_b_%d" % k] = tynk4(b, "brud_32a_wejscie.png")
     P["szczyt4_%d" % k] = tynk4(sz, "brud_32a_slepa.png")
-for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 3), ("38", 1)):
+P["cokol_mieta"] = tynk4([168, 214, 176])   # blok 38: miętowy cokół (o18, o20)
+P["garaz_szary"] = tynk([184, 186, 182], "brud_32a_slepa.png")   # garaże między 38 a 40 (o18, o20)
+for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 3), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)
 
 # średnie barwy tekstur (sRGB średniej liniowej, pomiar plików 2K Poly Haven 23.11) — do przeliczenia barwy docelowej na _Color

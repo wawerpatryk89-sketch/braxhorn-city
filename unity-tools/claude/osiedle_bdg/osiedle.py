@@ -313,6 +313,11 @@ def wczytaj():
             if u.get("osm") == "w1165561582": u["linia"] = [p for p in u["linia"] if tuple(round(q, 1) for q in p) != (-101.5, 116.2)]
         d["ulice"].append({"osm": "sor_dolna", "klasa": "service", "nazwa": None, "pasy": None, "jednokier": None, "rondo": False, "nawierzchnia": None,
                            "linia": list(_sor.DOLNA_DROGA)})
+        # 30.11 07:25 (o16, o18–o23, Street View 09–10.2025): uliczka osiedlowa wzdłuż bloków Wyszyńskiego 9–13 do garaży
+        # przy bloku 40 i dojazd między garażami a blokiem 40 są z asfaltu (łatanego), nie z kostki
+        for u in d["ulice"]:
+            if u.get("klasa") in ("residential", "service") and any(abs(p[0] - x_) < 1.0 and abs(p[1] - y_) < 1.0 for p in u["linia"] for (x_, y_) in ((153.8, 29.1), (160.1, 44.9))):
+                u["nawierzchnia"] = "asphalt"
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
         # 30.11 (właściciel 25.11 19:08–19:09: „co to za kształt, co to za nachodzenie… parking do zmiany”; satelita
         # IMG_2164/2165, Street View IMG_2128 i 10.2025): parking przy uliczce ze szlabanem między barem a 32A to prosty
@@ -442,7 +447,7 @@ def wiezowce(dst):
 
 # bloki czterokondygnacyjne: numer -> paleta (paleta.py, ze zdjęć). Strona wejść: z występów klatek w OSM (28, 30),
 # dla pozostałych — do najbliższej drogi osiedlowej (ZAŁOŻENIE, na liście do potwierdzenia przez właściciela).
-BLOKI4 = {"28": 4, "30": 1, "32": 2, "34": 3, "36": 3, "38": 1}
+BLOKI4 = {"28": 4, "30": 1, "32": 2, "34": 3, "36": 3, "38": 5}   # 38: paleta 5 — jasnoszary z miętowym cokołem (o18, o20)
 PN = np.array([0., 1.])
 MODELE = []      # obrysy budynków postawionych modelem (teren je omija)
 PRZEDPOLA = []   # (A, B, normalna na zewnątrz, maks. głębokość, materiał) — kostka od ściany wejściowej do jezdni
@@ -492,7 +497,13 @@ def bloki(d, dst):
         if f is None: f = front_do_drogi(d, c, a); zrodlo = "ZAŁOŻENIE: do najbliższej drogi"
         k, ox, oz, X = ustaw(c, a, L, W, f)
         strona = "W" if (-X) @ PN > 0 else "E"           # napis na szczycie od głównej ulicy (północ)
-        S, okien = blok4.zbuduj(L, W, nr, BLOKI4[nr], klatki=3, seed=int(nr), napis_szczyt="napis_blok_" + nr, napis_strona=strona)
+        # 30.11 (o18, o20): blok 38 ma pion balkonów w szczycie południowym (od garaży) przy narożniku płd.-zach.,
+        # nie z tyłu przy szczycie; lokalnie z = 0 to strona frontu (f), więc narożnik zachodni = front, gdy front patrzy na zachód
+        szb = ("E" if strona == "W" else "W") if nr == "38" else None
+        S, okien = blok4.zbuduj(L, W, nr, BLOKI4[nr], klatki=3, seed=int(nr), napis_szczyt="napis_blok_" + nr, napis_strona=strona, szczyt_bal=szb,
+                                bal_rog="front" if f[0] < 0 else "tyl")
+        if nr == "38":                                    # o18, o20: cokół bloku 38 jest miętowy, nie szary
+            for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "cokol4"]: S.cz[(g_, "cokol_mieta")] = S.cz.pop((g_, m_))
         przenies(S, dst, "b" + nr, k, ox, oz); MODELE.append(b["poly"])
         PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 12.0, "kostka"))
         opis[nr] = {"L": round(L, 2), "W": round(W, 2), "kat": round(k, 2), "front": zrodlo, "trojkatow": trojkaty(S)}
@@ -507,7 +518,10 @@ def male(d, dst):
         c, a, L, W = prostokat(b["poly"])
         if rodzaj == "garages":
             f = front_garazy(d, c, a, L, W); k, ox, oz, X = ustaw(c, a, L, W, f)
-            S = maly.garaze(L, W, seed=i, kolor="garaz_a" if i % 2 else "garaz_b"); nazwa = "garaze_%d" % i
+            # 30.11 (o16, o18, o20, o22): garaże między blokami 38 i 40 — boki i tył szare, front biały, bramy brązowe i czerwone
+            szare = b["poly"].centroid.distance(Point(145.0, 41.0)) < 8
+            S = maly.garaze(L, W, seed=i, kolor="garaz_szary" if szare else ("garaz_a" if i % 2 else "garaz_b"), kolor_front="pilaster" if szare else None,
+                            typy_bram=("brama_drewno_braz", "brama_drewno_braz", "brama_drewno_czerw") if szare else None); nazwa = "garaze_%d" % i
         elif nr == "34b":
             n = np.array([-a[1], a[0]]); f = n if n @ PN > 0 else -n       # front na północ (uliczka), mural na zachód
             k, ox, oz, X = ustaw(c, a, L, W, f); S = maly.bar_mleczny(L, W); nazwa = "bar_34b"

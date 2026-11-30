@@ -31,7 +31,7 @@ def dach_plaski(S, g, L, W, H, okap=.25, grub=.18, mat_okap="beton_daszek"):
            np.array([L + okap - .02, H + grub + .005, W + okap - .02]), np.array([L + okap - .02, H + grub + .005, -okap + .02]), kier=UP)
 
 
-def garaze(L, W, seed=0, kolor="garaz_a"):
+def garaze(L, W, seed=0, kolor="garaz_a", kolor_front=None, typy_bram=None):
     """Rząd garaży: bramy od frontu (z = 0), boksy po L/n ≈ 2,9 m."""
     S = Siatka(); R = random.Random(seed); g = "garaze"; H = 2.45
     n = max(1, round(L / 2.9)); b = L / n
@@ -44,14 +44,14 @@ def garaze(L, W, seed=0, kolor="garaz_a"):
     for i in range(n):
         x0, x1 = i * b, (i + 1) * b
         S.sciana(g, "pilaster", np.array([x0, 0, 0]), X, .28, H, [])
-        S.sciana(g, kolor, np.array([x0 + .28, 0, 0]), X, b - .56, H, [(0, b - .56, 0, 2.05)])
+        S.sciana(g, kolor_front or kolor, np.array([x0 + .28, 0, 0]), X, b - .56, H, [(0, b - .56, 0, 2.05)])
         S.sciana(g, "pilaster", np.array([x1 - .28, 0, 0]), X, .28, H, [])
-        typ = R.choice(["brama_drewno_czerw", "brama_drewno_braz", "brama_uchylna", "brama_uchylna", "brama_drewno_braz"])
+        typ = R.choice(list(typy_bram or ["brama_drewno_czerw", "brama_drewno_braz", "brama_uchylna", "brama_uchylna", "brama_drewno_braz"]))
         u0, u1 = x0 + .28, x1 - .28; d = .08
         P = lambda u, v, dd=0.0: np.array([u, v, dd])
-        S.quad(g, kolor, P(u0, 0, 0), P(u0, 2.05, 0), P(u0, 2.05, d), P(u0, 0, d), kier=X)
-        S.quad(g, kolor, P(u1, 2.05, 0), P(u1, 0, 0), P(u1, 0, d), P(u1, 2.05, d), kier=-X)
-        S.quad(g, kolor, P(u0, 2.05, 0), P(u1, 2.05, 0), P(u1, 2.05, d), P(u0, 2.05, d), kier=-UP)
+        S.quad(g, kolor_front or kolor, P(u0, 0, 0), P(u0, 2.05, 0), P(u0, 2.05, d), P(u0, 0, d), kier=X)
+        S.quad(g, kolor_front or kolor, P(u1, 2.05, 0), P(u1, 0, 0), P(u1, 0, d), P(u1, 2.05, d), kier=-X)
+        S.quad(g, kolor_front or kolor, P(u0, 2.05, 0), P(u1, 2.05, 0), P(u1, 2.05, d), P(u0, 2.05, d), kier=-UP)
         S.quad(g, typ, P(u0, 0, d), P(u1, 0, d), P(u1, 2.05, d), P(u0, 2.05, d), kier=-Z, t=-X, obrot=typ.startswith("brama_drewno"))
         if typ.startswith("brama_drewno"):
             S.box(g, "stal", P((u0 + u1) / 2 - .01, .1, d - .015), X, UP, -Z, .02, 1.85, .015)

@@ -77,7 +77,7 @@
    "W": 11.59,
    "kat": 102.34,
    "front": "ZAŁOŻENIE: do najbliższej drogi",
-   "trojkatow": 13674
+   "trojkatow": 14182
   },
   "34": {
    "L": 45.31,
@@ -122,7 +122,7 @@
    "L": 24.9,
    "W": 6.72,
    "kat": -167.54,
-   "trojkatow": 592
+   "trojkatow": 688
   },
   "garaze_74": {
    "L": 21.53,
@@ -562,5 +562,5 @@
   "pojemniki_odziez": 2,
   "paliki": 60
  },
- "trojkatow": 876369
+ "trojkatow": 876981
 }

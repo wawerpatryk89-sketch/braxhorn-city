@@ -143,16 +143,17 @@ def klatka4(g, o, t, c):
     S.box(g, "domofon", Q(b_ + .15, PROG + 1.1, 0), t, UP, n, .14, .26, .03)
 
 
-def tyl(L, W, nr_kol, seed):
+def tyl(L, W, nr_kol, seed, bez_bal=None):
     S = B.S
     o = np.array([L, 0., W]); t = np.array([-1., 0, 0])
     okna = []; bal = []
     przesla = int(L // 3.9); krok = L / przesla
+    pomin = {"E": 0, "W": przesla - 1}.get(bez_bal, -1)    # przęsło przy szczycie E (x = L) albo W (x = 0) — bez balkonu
     for k in range(N_KOND):
         fl = POZIOM0 + k * KOND
         for i in range(przesla):
             c = (i + .5) * krok
-            if i in (0, przesla - 1):          # balkony przy szczytach: drzwi + okno
+            if i in (0, przesla - 1) and i != pomin:          # balkony przy szczytach: drzwi + okno
                 okna.append((c - 1.25, c - .45, fl + .05, fl + PARAPET + OKNO_H, "drzwi", k))
                 okna.append((c - .30, c + 1.15, fl + PARAPET, fl + PARAPET + OKNO_H, "okno", k))
                 bal.append((c - 1.4, c + 1.3, fl))
@@ -167,14 +168,24 @@ def tyl(L, W, nr_kol, seed):
         B.balkon("tyl", o, t, n, a, b, fl, R.choice(B.BALUSTRADY))
 
 
-def szczyt(L, W, strona, nr_kol, napis=None):
+def szczyt(L, W, strona, nr_kol, napis=None, balkony=False, seed=0, rog="tyl"):
+    """balkony = True (blok 38, o18/o20): w szczycie pion balkonów przy narożniku `rog` ("front" — od strony wejść, z = 0,
+    albo "tyl", z = W): drzwi + wąskie okno, dalej wąskie okno i okno pokoju na każdej kondygnacji."""
     S = B.S
     if strona == "W": o = np.array([0., 0, W]); t = np.array([0., 0, -1])
     else: o = np.array([L, 0., 0]); t = np.array([0., 0, 1])
-    okna = []
+    okna = []; bal = []
+    od_tylu = (strona == "W") == (rog == "tyl")                       # szczyt W zaczyna się w z = W, szczyt E w z = 0
+    U = (lambda a, b: (a, b)) if od_tylu else (lambda a, b: (W - b, W - a))
     for k in range(N_KOND):
         fl = POZIOM0 + k * KOND
-        okna.append((W * .36 - .45, W * .36 + .45, fl + PARAPET, fl + PARAPET + OKNO_H * .85, "klatka", k))
+        if not balkony:
+            okna.append((W * .36 - .45, W * .36 + .45, fl + PARAPET, fl + PARAPET + OKNO_H * .85, "klatka", k)); continue
+        for (a_, b_, rodz, v0, v1) in ((1.05, 1.85, "drzwi", fl + .05, fl + PARAPET + OKNO_H), (2.05, 2.75, "klatka", fl + PARAPET, fl + PARAPET + OKNO_H),
+                                       (4.30, 4.95, "klatka", fl + PARAPET, fl + PARAPET + OKNO_H), (6.40, 7.90, "okno", fl + PARAPET, fl + PARAPET + OKNO_H)):
+            if rodz == "drzwi" and k == 0: rodz, v0 = "okno", fl + PARAPET
+            u0, u1 = U(a_, b_); okna.append((u0, u1, v0, v1, rodz, k))
+        if k > 0: bal.append((*U(.75, 3.05), fl))
     pola = [(0, W, 0, COKOL, "cokol4"), (0, W, COKOL, PAS_DOL, "pas_dol_%d" % nr_kol)]
     if napis:
         NAP = (W * .5, W - .5, DACH - 2.6, DACH - .5)
@@ -184,6 +195,10 @@ def szczyt(L, W, strona, nr_kol, napis=None):
     else:
         pola.append((0, W, PAS_DOL, ATTYKA, "szczyt4_%d" % nr_kol))
     sciana_pola("szczyt_" + strona, o, t, W, ATTYKA, okna, pola, uv1=(W, ATTYKA))
+    if bal:
+        import random
+        n = nrm(np.cross(UP, t)); typ = "blacha_biala"            # o20: jasne płyty w ciemnej ramie
+        for (a_, b_, fl) in bal: B.balkon("szczyt_" + strona, o, t, n, a_, b_, fl, typ)
 
 
 def dach4(L, W, seed):
@@ -203,16 +218,16 @@ def dach4(L, W, seed):
             S.box(g, "stal", np.array([xx, DACH + 1.25, z - .3]), np.array([1., 0, 0]), UP, np.array([0., 0, 1]), .06, .3, .06)
 
 
-def zbuduj(L, W, nr, nr_kol, klatki=3, seed=0, napis_szczyt=None, napis_strona="W"):
+def zbuduj(L, W, nr, nr_kol, klatki=3, seed=0, napis_szczyt=None, napis_strona="W", szczyt_bal=None, bal_rog="tyl"):
     """Nowa siatka bloku. Kolory: pas_dol_<k>, pole_a_<k>, pole_b_<k>, szczyt4_<k> (paleta w podglądzie / materiały)."""
     stare = (B.POZIOM0, B.KOND, B.S, B.okno_nr[0])
     B.POZIOM0, B.KOND = POZIOM0, KOND
     B.S = Siatka(); B.okno_nr[0] = 0
     try:
         kl_c = [L * (2 * i + 1) / (2 * klatki) for i in range(klatki)]
-        front(L, kl_c, nr_kol); tyl(L, W, nr_kol, seed)
-        szczyt(L, W, "W", nr_kol, napis_szczyt if napis_strona == "W" else None)
-        szczyt(L, W, "E", nr_kol, napis_szczyt if napis_strona == "E" else None)
+        front(L, kl_c, nr_kol); tyl(L, W, nr_kol, seed, bez_bal=szczyt_bal)
+        szczyt(L, W, "W", nr_kol, napis_szczyt if napis_strona == "W" else None, balkony=szczyt_bal == "W", seed=seed, rog=bal_rog)
+        szczyt(L, W, "E", nr_kol, napis_szczyt if napis_strona == "E" else None, balkony=szczyt_bal == "E", seed=seed, rog=bal_rog)
         dach4(L, W, seed)
         S = B.S; okien = B.okno_nr[0]
     finally:
