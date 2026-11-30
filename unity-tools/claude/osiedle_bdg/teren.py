@@ -204,6 +204,10 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     prz_k = [przedpole(A, B, n, m, POZIOM0) for (A, B, n, m, mat) in przedpola if mat == "kostka"]
     prz_g = [przedpole(A, B, n, m, POZIOM0) for (A, B, n, m, mat) in przedpola if mat == "plac_garazy"]
     PLAC_G = unary_union(prz_g).difference(POZIOM0).difference(bud).intersection(OKNO) if prz_g else Polygon()
+    # 30.11 (o22): plac przed garażami 34–36 z jasnego, spękanego betonu, nie z asfaltu
+    prz_b = [przedpole(A, B, n, m, POZIOM0) for (A, B, n, m, mat) in przedpola if mat == "plac_beton"]
+    PLAC_B = unary_union(prz_b).difference(POZIOM0).difference(bud).difference(PLAC_G).intersection(OKNO) if prz_b else Polygon()
+    PLAC_G = unary_union([PLAC_G, PLAC_B])                 # dalej (chodniki, trawa, drzewa) oba place liczą się razem
     CHOD = unary_union(piesze + [opaska, wzdluz, przy_uliczkach] + prz_k).difference(POZIOM0).difference(bud).difference(PLAC_G).intersection(OKNO)
     BOI = unary_union(boiska).difference(POZIOM0).difference(CHOD).difference(bud).intersection(OKNO)
     ROW = unary_union(rowery).difference(POZIOM0).difference(bud).intersection(OKNO) if rowery else Polygon()
@@ -308,7 +312,8 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     plaski(S, "teren", "linia_biala", LINP.simplify(.01), Y_JEZDNIA)
     plaski(S, "teren", "asfalt_parking", PARK.difference(PARK_K).simplify(.05), Y_JEZDNIA)
     plaski(S, "teren", "kostka_jezdnia", PARK_K.difference(PARK_C).simplify(.05), Y_JEZDNIA)
-    plaski(S, "teren", "asfalt_parking", PLAC_G.difference(KRAW_PRE := POZIOM0.buffer(.15, join_style=2)).simplify(.05), Y_JEZDNIA + .01)
+    plaski(S, "teren", "asfalt_parking", PLAC_G.difference(PLAC_B).difference(KRAW_PRE := POZIOM0.buffer(.15, join_style=2)).simplify(.05), Y_JEZDNIA + .01)
+    if not PLAC_B.is_empty: plaski(S, "teren", "plac_beton", PLAC_B.difference(KRAW_PRE).simplify(.05), Y_JEZDNIA + .01)
     plaski(S, "teren", "kostka", CHOD.simplify(.05), Y_CHODNIK)
     plaski(S, "teren", "asfalt_czerwony", ROW.simplify(.05), Y_CHODNIK)
     plaski(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK); boki(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)

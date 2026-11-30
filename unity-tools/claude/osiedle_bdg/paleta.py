@@ -137,6 +137,7 @@ for k, (dol, a, b, sz) in {1: ([168, 140, 120], [214, 196, 150], [206, 176, 110]
 P["cokol_mieta"] = tynk4([168, 214, 176])   # blok 38: miętowy cokół (o18, o20)
 P["klatka_oliwka"] = tynk4([188, 180, 120])  # blok 38: pasy klatek (o19, o21; pomiar: oliwka/szary = .89/.86/.66)
 P["garaz_szary"] = tynk([184, 186, 182], "brud_32a_slepa.png")   # garaże między 38 a 40 (o18, o20)
+P["plac_beton"] = {"tex": BET, "m": 3.0, "kol": [178, 176, 168], "szorst": 1.0}   # plac przed garażami 34–36 (o22)
 P["klatka_bez"] = tynk4([198, 184, 152])   # blok 36: pasy klatek (o22; klatka/góra = .91/.85/.73)
 for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 6), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)

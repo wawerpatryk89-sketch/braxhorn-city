@@ -589,7 +589,8 @@ def male(d, dst):
             continue
         przenies(S, dst, nazwa, k, ox, oz); MODELE.append(b["poly"])
         if nazwa.startswith("garaze"):
-            PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 25.0, "plac_garazy"))   # do jezdni (dojazd)
+            PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 25.0,
+                              "plac_beton" if b["poly"].centroid.distance(Point(48.0, 46.0)) < 8 else "plac_garazy"))   # do jezdni; o22: przy 34–36 beton
         else:   # bar i pawilony: kostka dookoła (IMG_1631–1634)
             for (a0, a1, nn) in (((0, 0), (L, 0), (0, -1)), ((L, 0), (L, W), (1, 0)), ((0, W), (0, 0), (-1, 0)), ((L, W), (0, W), (0, 1))):
                 PRZEDPOLA.append((swiat(k, ox, oz, *a0), swiat(k, ox, oz, *a1), kier(k, *nn), 6.0 if nn == (0, -1) else 3.0, "kostka"))

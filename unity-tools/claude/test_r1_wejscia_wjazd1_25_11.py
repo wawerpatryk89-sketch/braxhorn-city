@@ -453,3 +453,12 @@ def test_blok_36_front_od_zachodu_kolory_i_asfalt_wg_o22():
     import json
     op = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json").read_text(encoding="utf-8"))
     assert op["bloki"]["36"]["front"].startswith("ZDJĘCIE")
+
+
+def test_plac_przed_garazami_34_36_z_betonu_wg_o22():
+    """30.11 (o22): plac przed garażami między blokami 34 i 36 z jasnego betonu, nie z ciemnego asfaltu."""
+    import paleta
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
+    assert '"plac_beton" if b["poly"].centroid.distance(Point(48.0, 46.0)) < 8 else "plac_garazy"' in src
+    assert 'plaski(S, "teren", "plac_beton"' in t and paleta.P["plac_beton"]["kol"][0] > 160
