@@ -269,3 +269,19 @@ def test_szyld_marketu_nie_jest_zasloniety():
             cu = (tri - a) @ t; cd = (tri - a) @ n
             if cu.max() < u.min() + .05 or cu.min() > u.max() - .05 or tri[:, 1].max() < y0 + .05 or tri[:, 1].min() > y1 - .05: continue
             assert cd.max() <= dn + 1e-6, "szyld zasłania: %s" % m
+
+
+def test_schody_zewnetrzne_marketu_maja_dojscie():
+    """25.11 19:42 (właściciel: „jak są schody, to musi do czegoś być dojście”; m11): podest górny schodów przy boku marketu
+    leży pod drzwiami piętra i sięga do ściany."""
+    import ogolny
+    import osiedle as O
+    d = O.wczytaj(); b = [x for x in d["budynki"] if "Leclerc" in (x.get("nazwa") or "")][0]
+    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(b["poly"], sp, "m")
+    drzwi = [p for p in _pudla(S, "m", "drzwi_stal") if abs(p[:, 1].min() - 3.62) < .02]
+    assert len(drzwi) == 1, "drzwi piętra przy schodach zewnętrznych"
+    dz = drzwi[0]; c = dz.mean(0)
+    pod = [p for p in _pudla(S, "m", "market_bialy") if abs(p[:, 1].max() - 3.62) < .02 and p[:, 1].min() > 3.4]
+    assert pod, "podest górny"
+    p = pod[0]
+    assert p[:, 0].min() - .05 <= dz[:, 0].min() and dz[:, 0].max() <= p[:, 0].max() + .05 and p[:, 2].min() - .05 <= dz[:, 2].min() and dz[:, 2].max() <= p[:, 2].max() + .05

@@ -303,6 +303,17 @@ def wczytaj():
         for u in d["ulice"]:
             if u.get("osm") == "w380056417": u["szer"] = 10.5
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
+        # 30.11 (właściciel 25.11 19:08–19:09: „co to za kształt, co to za nachodzenie… parking do zmiany”; satelita
+        # IMG_2164/2165, Street View IMG_2128 i 10.2025): parking przy uliczce ze szlabanem między barem a 32A to prosty
+        # pas — uliczka środkiem, auta prostopadle po obu stronach, ciemny asfalt bez linii. Wielokąt z OSM (trapez
+        # z wycięciem) zastąpiony równoległobokiem wzdłuż osi uliczki: 7,3 m w każdą stronę, długość jak w OSM.
+        for t in d["tereny"]:
+            if t.get("osm") != "w997347789": continue
+            A_, B_ = np.array([30.8, 20.2]), np.array([41.1, -16.1]); tt_ = (B_ - A_) / np.linalg.norm(B_ - A_); nn_ = np.array([-tt_[1], tt_[0]])
+            uu_ = [float((np.array(q_) - A_) @ tt_) for q_ in t["linia"]]; u0_, u1_ = min(uu_), max(uu_)
+            t["linia"] = [tuple(A_ + tt_ * u0_ - nn_ * 7.3), tuple(A_ + tt_ * u1_ - nn_ * 7.3), tuple(A_ + tt_ * u1_ + nn_ * 7.3), tuple(A_ + tt_ * u0_ + nn_ * 7.3),
+                          tuple(A_ + tt_ * u0_ - nn_ * 7.3)]
+            t["nawierzchnia"] = "asphalt"; t["bez_linii"] = True
         return d
     d = json.loads(DANE.read_text(encoding="utf-8"))
     for b in d["budynki"]:

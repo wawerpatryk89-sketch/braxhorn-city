@@ -1058,20 +1058,33 @@ def market_bok_zach(S, g, P, H, att):
         S.rura(g, "stal_ocynk", Q(um + 5.0 + j * .8, .4, .12), Q(um + 5.0 + j * .8, .4, .8), .02, seg=6)
         S.rura(g, "stal_ocynk", Q(um + 5.0 + j * .8, 1.2, .12), Q(um + 5.0 + j * .8, 1.2, .8), .02, seg=6)
         S.rura(g, "stal_ocynk", Q(um + 5.0 + j * .8, .4, .8), Q(um + 5.0 + j * .8, 1.2, .8), .02, seg=6)
-    # klatka zewnętrzna przy południowym końcu: bieg 1 wzdłuż ściany na spocznik +1,8, bieg 2 z powrotem do drzwi +3,6
-    us = 1.0; w = 1.2; hs = .18; ds = .28; n1 = 10
+    # klatka zewnętrzna przy południowym końcu (m11, 10.2025: białe schody z białą balustradą przy białym pilastrze):
+    # bieg 1 wzdłuż ściany na spocznik +1,8, bieg 2 z powrotem na podest +3,6. 30.11 (właściciel 19:42 „jak są schody, to
+    # musi do czegoś być dojście”): podest górny sięga od ściany na całą szerokość obu biegów — drzwi są NA podeście
+    # (dotąd podest był tylko przy zewnętrznym biegu, 1,5 m od drzwi); słupki pod spocznikami, balustrada dookoła.
+    us = 1.0; w = 1.2; hs = .18; ds = .28; n1 = 10; MS = "market_bialy"
     for k in range(n1):
-        S.box(g, "stal_ocynk", Q(us + k * ds, .1, (k + 1) * hs - .04), t, UP, n, ds, .04, w)
-        S.box(g, "stal_ocynk", Q(us + (n1 - 1 - k) * ds, w + .3, 1.8 + (k + 1) * hs - .04), t, UP, n, ds, .04, w)
-    S.box(g, "stal_ocynk", Q(us + n1 * ds, .1, 1.76), t, UP, n, 1.3, .06, 2 * w + .2)      # spocznik
-    S.box(g, "stal_ocynk", Q(us - 1.4, w + .3, 3.56), t, UP, n, 1.4, .06, w)                  # podest przy drzwiach
-    S.box(g, "drzwi_stal", Q(us - 1.2, .02, 3.6), t, UP, n, 1.0, 2.1, .03)
-    for (d_, y0, y1, ua, ub) in ((w + .1, 0, 1.8, us, us + n1 * ds), (w + .3 + w, 1.8, 3.6, us + n1 * ds, us)):
-        S.rura(g, "balustrada_biala", Q(ua, d_, y0 + 1.0), Q(ub, d_, y1 + 1.0), .025, seg=6)
-        for f in np.linspace(0, 1, 5):
-            uu = ua + (ub - ua) * f; yy = y0 + (y1 - y0) * f
-            S.rura(g, "balustrada_biala", Q(uu, d_, yy), Q(uu, d_, yy + 1.0), .02, seg=6)
-    S.rura(g, "balustrada_biala", Q(us + n1 * ds + 1.3, .1, 2.8), Q(us + n1 * ds + 1.3, 2 * w + .3, 2.8), .025, seg=6)
+        S.box(g, MS, Q(us + k * ds, .1, (k + 1) * hs - .06), t, UP, n, ds, .06, w)
+        S.box(g, MS, Q(us + (n1 - 1 - k) * ds, w + .3, 1.8 + (k + 1) * hs - .06), t, UP, n, ds, .06, w)
+    S.box(g, MS, Q(us + n1 * ds, .1, 1.72), t, UP, n, 1.3, .1, 2 * w + .2)                  # spocznik
+    S.box(g, MS, Q(us - 1.5, .02, 3.52), t, UP, n, 1.5, .1, 2 * w + .28)                    # podest górny od ściany, pod drzwiami
+    S.box(g, "drzwi_stal", Q(us - 1.25, .02, 3.62), t, UP, n, 1.0, 2.1, .04)
+    S.box(g, "market_rama", Q(us - 1.31, .02, 3.62), t, UP, n, 1.12, 2.16, .02)
+    S.box(g, MS, Q(us - 1.5, .0, Y0_ := -.1), t, UP, n, .25, 3.62, .45)                     # biały pilaster przy schodach (m11)
+    for (uu, dd, yy) in ((us + n1 * ds + 1.15, 2 * w + .1, 1.72), (us + n1 * ds + 1.15, .2, 1.72), (us - 1.4, 2 * w + .1, 3.52), (us - .1, 2 * w + .1, 3.52)):
+        S.rura(g, MS, Q(uu, dd, 0), Q(uu, dd, yy), .05, seg=8)                              # słupki pod spocznikami
+    def _bal(p0_, p1_):
+        for h_ in (.35, .7, 1.05): S.rura(g, "balustrada_biala", p0_ + UP * h_, p1_ + UP * h_, .02, seg=6)
+        k_ = max(1, int(np.linalg.norm(p1_ - p0_) / 1.1))
+        for f in np.linspace(0, 1, k_ + 1):
+            q_ = p0_ + (p1_ - p0_) * f; S.rura(g, "balustrada_biala", q_, q_ + UP * 1.05, .02, seg=6)
+    _bal(Q(us, w + .12, 0), Q(us + n1 * ds, w + .12, 1.8))                                   # bieg 1 — strona zewnętrzna
+    _bal(Q(us + n1 * ds, 2 * w + .32, 1.8), Q(us, 2 * w + .32, 3.6))                         # bieg 2 — strona zewnętrzna
+    _bal(Q(us + n1 * ds + 1.28, .12, 1.8), Q(us + n1 * ds + 1.28, 2 * w + .32, 1.8))         # spocznik — czoło
+    _bal(Q(us + n1 * ds, 2 * w + .32, 1.8), Q(us + n1 * ds + 1.28, 2 * w + .32, 1.8))
+    _bal(Q(us - 1.48, .1, 3.6), Q(us - 1.48, 2 * w + .28, 3.6))                              # podest górny — koniec
+    _bal(Q(us - 1.48, 2 * w + .28, 3.6), Q(us, 2 * w + .28, 3.6))                            # podest górny — strona zewnętrzna
+    _bal(Q(us - .02, .1, 3.6), Q(us - .02, w + .28, 3.6))                                    # podest górny — nad biegiem 1
 
 
 def market_tyl(S, g, P, H, att):

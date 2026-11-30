@@ -178,6 +178,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
             # IMG_2128): parkingi przy blokach to szara kostka jak alejki, bez malowanych linii; asfalt z liniami tylko tam,
             # gdzie OSM mówi asphalt, i przed marketem (IMG_2141–2144: ciemny asfalt). Tył marketu: kostka (IMG_2138).
             przed_marketem = t.get("osm") == "w128459442"
+            if t.get("bez_linii"): BEZ_LINII.append(p.buffer(.5))
             if t.get("nawierzchnia") != "asphalt" and not przed_marketem: parkingi_kostka.append(p)
             else: parkingi_asfalt.append(p)
             # 25.11 (właściciel 15:18/15:22: „kort tenisowy?”, „parkingi z dupy wzięte, czerwone”): bez czerwonych zatok
