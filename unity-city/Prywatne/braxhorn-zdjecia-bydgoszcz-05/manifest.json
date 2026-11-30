@@ -1,0 +1,14 @@
+{
+ "opis": "zdjęcia wzorcowe właściciela (Bydgoszcz) — do odwzorowania, nie do gry",
+ "tar_sha256": "5941a909c0b412d701144193ab70fbfcc406fc295b690eb7b8c37ebbc98b48f2",
+ "pliki": {
+  "zdjecia/osiedle/o153_mapa_obszar_1do1_wlasciciel.jpg": "dafde0f5c170361d8b40ae87a0cf4f07458231aad075ab996a5426b32624a6b9"
+ },
+ "czesci": [
+  {
+   "name": "part-000.cms",
+   "bytes": 594496,
+   "sha256": "3fd27a8f13268d1a098856d59d3a393bc1b70dfad456bd07f550e5f91a9875a2"
+  }
+ ]
+}
