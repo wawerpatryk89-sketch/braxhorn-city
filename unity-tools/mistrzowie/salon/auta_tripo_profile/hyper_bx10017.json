@@ -1,0 +1,43 @@
+{
+ "_": "BRAXHORN HYPER (his purple hypercar): the panes are grey in his atlas between purple paint - found by colour inside the cabin's box of each flat view (pixels of the view, 900 per car length)",
+ "colour": [0.3, 0.13, 0.43],
+ "bokP": {
+  "okna": [
+   {
+    "rect": [230, 20, 700, 110],
+    "smooth": 2.0,
+    "close": 4
+   }
+  ]
+ },
+ "bokL": {
+  "okna": [
+   {
+    "rect": [230, 20, 700, 110],
+    "smooth": 2.0,
+    "close": 4
+   }
+  ]
+ },
+ "gora": {
+  "okna": [
+   {
+    "rect": [40, 180, 360, 640],
+    "smooth": 2.0,
+    "close": 4
+   }
+  ]
+ },
+ "przod": {
+  "okna": [
+   {
+    "rect": [40, 20, 360, 110],
+    "smooth": 2.0,
+    "close": 4
+   }
+  ]
+ },
+ "tyl": {
+  "okna": []
+ }
+}

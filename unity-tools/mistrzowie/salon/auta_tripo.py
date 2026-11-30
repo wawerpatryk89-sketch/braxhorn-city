@@ -13,14 +13,20 @@ has no colour of its own - the windows and the paint come out black. This tool, 
   - the four wheel arches measured from the mesh (a side depth map; the lower edge of the outer skin; a circle fitted to
     each arch): the axles' places, the track, the tyre's radius and width, the body's clearance - the game builds the
     wheels there from the rims made in code (BraxChampionsSalonAuto.KolaZKodu, BraxChampionsFelgiKod);
-  - the glass: the triangles of the cabin's windows (above the belt line, grey in his atlas) found on the mesh and their
-    texels repainted - a dark tinted glass, lighter to the top, smooth (roughness .08, no metal, a flat normal);
-  - the lacquer: the atlas's metal brought to a third (the colour shows), the paint's roughness to a clear coat's;
+  - the glass (the third way - owner 1.12 00:02 "weź to zrób normalnie. Przednia szyba musi być jasna"): the body drawn
+    flat from its own texels (both sides, top, front, rear), the windows marked on those pictures and carried back to the
+    atlas - a light pane, lighter to the top, the windscreen the lightest, a black seal round each, smooth, no metal;
+  - the lacquer (owner 1.12 00:04 "Pomalowane lakier perfekcyjnie"): one clean colour over everything that is not black
+    trim, a lamp or glass (Tripo's baked studio lights go), the panel gaps kept, no relief under it; the normals counted
+    anew on the welded mesh and smoothed (the atlas's seams crumpled the shading) - the mesh itself untouched;
   - the badge's place: the nose's point on the car's middle line with its normal (the game puts the BRAXHORN cap
     there: his picture, from his pack);
   - <key>.json: every number above, real metres from the body's middle (pasted into BraxChampionsSalonAuto.Auta).
 
-    python3 auta_tripo.py SRC.glb OUT_DIR KEY "NAME" LENGTH_M [--glass-z Z0 Z1] [--glass-y Y0] [--debug]
+    python3 auta_tripo.py SRC.glb OUT_DIR KEY "NAME" LENGTH_M [--profile FILE] [--tyre M] [--debug]
+
+A car's profile (auta_tripo_profile/<key>.json): where its windows are on the flat views, its lacquer's colour.
+--debug writes the views with the windows marked and the repainted body flat (look at them before the game).
 
 Never starts Unity, a build or a workflow. The far LOD and the encrypted pack: auta_tripo_lod.mjs, przygotuj_auta_salonu.py."""
 import argparse
@@ -32,12 +38,20 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 import numpy as np                                               # noqa: E402
-from PIL import Image, ImageDraw, ImageFilter                    # noqa: E402
+from PIL import Image, ImageDraw                                 # noqa: E402
 
 GLB_MAGIC, CH_JSON, CH_BIN = 0x46546C67, 0x4E4F534A, 0x004E4942
-METAL = .33            # the atlas's metal x this (a full metal has no colour without reflections)
-GLASS_ROUGH, PAINT_ROUGH = .08, .22
-EVEN = .6              # the glass: how far his picture of it is evened to one pane (0..1)
+METAL = .33            # the atlas's metal x this, outside the lacquer (a full metal has no colour without reflections)
+GLASS_ROUGH, PAINT_ROUGH, PAINT_METAL = .06, .34, .35
+# the panes' colour, bottom -> top: the windscreen the lightest (owner 1.12 00:02 "Przednia szyba musi być jasna")
+GLASS_FRONT = ((.74, .82, .89), (.93, .96, .98))
+GLASS_SIDE = ((.68, .76, .84), (.87, .92, .96))
+SEAL_PX = 3.0          # the black seal round a pane, pixels of the flat view (about 1.6 cm)
+LINE_KEEP = .8         # a panel gap on the new lacquer: how dark it stays
+WIDOK_R = 900          # the flat views: pixels per car length (the profiles' rects and outlines are in these pixels)
+# the flat views: horizontal axis, vertical axis, the depth's axis and sign (x right, y up, z forward)
+WIDOKI = {"bokP": (2, 1, 0, 1), "bokL": (2, 1, 0, -1), "gora": (0, 2, 1, 1), "przod": (0, 1, 2, 1), "tyl": (0, 1, 2, -1)}
+PROFILE = Path(__file__).resolve().parent / "auta_tripo_profile"
 TYRE_GAP = .96         # the tyre's radius / the arch's
 WHEEL_DROP = .006      # the wheel's centre below the arch's (of the car's length): the suspension's travel shows at the top
 FACE_IN = .006         # the tyre's outer face inside the arch's lip (of the car's length)
@@ -146,101 +160,273 @@ def kola(P, dbg=None):
     return osie
 
 
-def szklo(car, zakres_z, y0, dach_ny=None, ciemne=0.0):
-    """the window triangles: in the cabin (z range, above y0), grey in the atlas (no paint, no black trim), facing out"""
-    P, N, UV, I, base = car["P"], car["N"], car["UV"], car["I"], np.asarray(car["base"]).astype(np.float64) / 255
-    c = P[I].mean(axis=1); n = N[I].mean(axis=1); uv = UV[I].mean(axis=1)
-    hh, ww = base.shape[:2]
-    px = base[np.clip((uv[:, 1] * hh).astype(int), 0, hh - 1), np.clip((uv[:, 0] * ww).astype(int), 0, ww - 1)]
-    mx, mn = px.max(1), px.min(1); sat = (mx - mn) / (mx + 1e-6)
-    m = (c[:, 1] > y0) & (c[:, 2] > zakres_z[0]) & (c[:, 2] < zakres_z[1]) & (sat < .3) & (mx > ciemne)
-    m &= (n[:, 1] > -.3)                                      # not an underside
-    if dach_ny is not None:                                   # a grey car (its paint as grey as its glass): not the roof's panel -
-        m &= (c[:, 1] < dach_ny)                              # nothing above this height (unit length)
-    # a window is a patch: drop triangles whose neighbours (sharing a vertex) are mostly not glass, add those mostly glass
+# ---------------------------------------------------------------------------------------------------------------------
+# the glass and the lacquer (owner 1.12 00:02 on the second glass: "przecież to są czarne … weź to zrób normalnie. Przednia
+# szyba musi być jasna"; 00:04 "Pomalowane lakier perfekcyjnie … No nie możemy wiochy robić")
+#
+# The first two tries chose the glass per TRIANGLE by its colour in the atlas: the panes' edges followed the triangles
+# (torn), a grey highlight on the paint counted as glass (a blue stain on the roof), a dark reflection in a pane did not
+# (holes). Now the car is drawn FLAT from its own texels - both sides, the top, the front, the rear - and the windows are
+# marked on those pictures (the grey panes between the black seals; a grey car: outlines drawn by hand, in the profile),
+# smoothed there, and carried back: every texel reads the pictures it faces. A black seal runs round every pane.
+# ---------------------------------------------------------------------------------------------------------------------
+def sstep(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def mapy(car):
+    """for every texel of the atlas: its triangle, its place on the body and its normal (unit length model)"""
+    P, N, UV, I = car["P"], car["N"], car["UV"], car["I"]
+    S = np.asarray(car["base"]).shape[0]
+    im = Image.new("I", (S, S), -1); dr = ImageDraw.Draw(im)
+    px = UV * S
+    for t in range(len(I)):
+        dr.polygon([(float(px[i, 0]), float(px[i, 1])) for i in I[t]], fill=t, outline=t)
+    tid = np.asarray(im).astype(np.int64)
+    ys, xs = np.where(tid >= 0); t = tid[ys, xs]
+    a, b, c = px[I[t, 0]], px[I[t, 1]], px[I[t, 2]]
+    q = np.stack([xs + .5, ys + .5], 1)
+    v0, v1, v2 = b - a, c - a, q - a
+    d00 = (v0 * v0).sum(1); d01 = (v0 * v1).sum(1); d11 = (v1 * v1).sum(1); d20 = (v2 * v0).sum(1); d21 = (v2 * v1).sum(1)
+    den = d00 * d11 - d01 * d01; den[np.abs(den) < 1e-12] = 1e-12
+    v = np.clip((d11 * d20 - d01 * d21) / den, 0, 1); w = np.clip((d00 * d21 - d01 * d20) / den, 0, 1)
+    s = np.maximum(v + w, 1.0); v /= s; w /= s; u = 1 - v - w
+    pos = np.zeros((S, S, 3), np.float32); nor = np.zeros((S, S, 3), np.float32)
+    pos[ys, xs] = P[I[t, 0]] * u[:, None] + P[I[t, 1]] * v[:, None] + P[I[t, 2]] * w[:, None]
+    nn = N[I[t, 0]] * u[:, None] + N[I[t, 1]] * v[:, None] + N[I[t, 2]] * w[:, None]
+    nor[ys, xs] = nn / (np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9)
+    return dict(tid=tid, pos=pos, nor=nor, lo=P.min(0), hi=P.max(0))
+
+
+def widok(m, w):
+    """a flat view of the body: per texel its pixel, whether the view sees it (nearest to the eye, facing it), how squarely"""
+    from scipy import ndimage as ndi
+    h, vax, dax, sd = WIDOKI[w]
+    lo, hi, pos = m["lo"], m["hi"], m["pos"]
+    u = ((pos[..., h] - lo[h]) * WIDOK_R).astype(np.int32) + 8
+    v = ((hi[vax] - pos[..., vax]) * WIDOK_R).astype(np.int32) + 8
+    ksztalt = (int((hi[vax] - lo[vax]) * WIDOK_R) + 17, int((hi[h] - lo[h]) * WIDOK_R) + 17)
+    dep = pos[..., dax] * sd; face = m["nor"][..., dax] * sd
+    ok = (m["tid"] >= 0) & (face > .05)
+    zb = np.full(ksztalt, -9., np.float32); np.maximum.at(zb, (v[ok], u[ok]), dep[ok])
+    zb = ndi.maximum_filter(zb, 3)
+    return dict(u=u, v=v, vis=ok & (dep > zb[v, u] - .012), zb=zb, face=face, shape=ksztalt, osie=(h, vax))
+
+
+def splat(V, kolor):
+    """the view's picture from an atlas image (S, S, k); the gaps between texels taken from their neighbours"""
+    Hh, W = V["shape"]; vis, u, v = V["vis"], V["u"], V["v"]
+    k = kolor.shape[2]; img = np.zeros((Hh, W, k), np.float32); cnt = np.zeros((Hh, W), np.float32)
+    for i in range(k):
+        np.add.at(img[..., i], (v[vis], u[vis]), kolor[..., i][vis])
+    np.add.at(cnt, (v[vis], u[vis]), 1)
+    pusty = cnt == 0; img /= np.maximum(cnt, 1)[..., None]
     for _ in range(3):
-        vg = np.zeros(len(P)); vn = np.zeros(len(P))
-        for k in range(3):
-            np.add.at(vg, I[:, k], m); np.add.at(vn, I[:, k], 1)
-        frac = (vg / np.maximum(vn, 1))[I].mean(axis=1)
-        m = np.where(m, frac > .35, (frac > .7) & (c[:, 1] > y0) & (c[:, 2] > zakres_z[0]) & (c[:, 2] < zakres_z[1]) & (sat < .35)
-                     & ((c[:, 1] < dach_ny) if dach_ny is not None else True))
-    return m
+        if not pusty.any():
+            break
+        acc = np.zeros_like(img); n = np.zeros_like(cnt)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            acc += np.roll(img * (~pusty)[..., None], (dy, dx), (0, 1)); n += np.roll(~pusty, (dy, dx), (0, 1))
+        f = pusty & (n > 0); img[f] = acc[f] / n[f][:, None]; pusty = pusty & ~f
+    return img, ~pusty
 
 
-def maska_uv(UV, I, m, rozmiar, wart=None):
-    """the chosen triangles drawn in the atlas (grown 2 px over their edges); wart: a value per triangle (0..1)"""
-    im = Image.new("L", (rozmiar, rozmiar), 0); dr = ImageDraw.Draw(im)
-    val = Image.new("L", (rozmiar, rozmiar), 0); dv = ImageDraw.Draw(val)
-    for t in np.where(m)[0]:
-        p = [(float(u) * rozmiar, float(v) * rozmiar) for u, v in UV[I[t]]]
-        dr.polygon(p, fill=255, outline=255)
-        if wart is not None:
-            w = int(255 * float(wart[t])); dv.polygon(p, fill=w, outline=w)
-    im = im.filter(ImageFilter.MaxFilter(5))
-    if wart is not None:
-        val = val.filter(ImageFilter.MaxFilter(5))
-    return np.asarray(im).astype(np.float64) / 255, np.asarray(val).astype(np.float64) / 255
+def maski(m, base, prof, dbg=None):
+    """per view: the windscreen, the other panes, black trim (a pillar between two panes) - marked on the flat picture.
+    A window of the profile: "rect" or "poly" (pixels of the view), the pane's colour there ("sat" at most, "val" between;
+    "all": the outline itself), "close" / "smooth" (the outline evened), "depth" (only what lies that deep in the view),
+    "front" (the windscreen; else by the pane's own normal), "kind": "black"."""
+    from scipy import ndimage as ndi
+    out = {}
+    for w in WIDOKI:
+        cfg = prof.get(w) or {}
+        V = widok(m, w); img, ok = splat(V, base); nz, _ = splat(V, m["nor"][..., 2:3])
+        mx, mn = img.max(2), img.min(2); sat = (mx - mn) / (mx + 1e-6)
+        Hh, W = mx.shape
+        front = np.zeros((Hh, W), bool); inne = np.zeros((Hh, W), bool); czarne = np.zeros((Hh, W), bool)
+        for z in cfg.get("okna", []):
+            strefa = np.zeros((Hh, W), bool)
+            if "poly" in z:
+                pi = Image.new("L", (W, Hh), 0); ImageDraw.Draw(pi).polygon([tuple(p) for p in z["poly"]], fill=255); strefa = np.asarray(pi) > 0
+            else:
+                x0, y0, x1, y1 = z.get("rect", [0, 0, W, Hh]); strefa[y0:y1, x0:x1] = True
+            if "depth" in z:
+                strefa &= (V["zb"] > z["depth"][0]) & (V["zb"] < z["depth"][1])
+            if z.get("all"):
+                cand = strefa & ok
+            else:
+                v0, v1 = z.get("val", prof.get("val", [.2, .8]))
+                cand = strefa & ok & (sat < z.get("sat", prof.get("sat", .2))) & (mx > v0) & (mx < v1)
+                cand = ndi.binary_opening(cand, iterations=1)
+            lab, n = ndi.label(cand)
+            if n == 0:
+                continue
+            ar = ndi.sum(cand, lab, range(1, n + 1))
+            keep = [int(np.argmax(ar)) + 1] if z.get("all") else [i + 1 for i, a in enumerate(ar) if a >= z.get("min", 250)]
+            for kid in keep:
+                g = lab == kid
+                if z.get("close", 3) > 0:
+                    g = ndi.binary_closing(g, iterations=z.get("close", 3))
+                g = ndi.binary_fill_holes(g) & strefa
+                g = ndi.gaussian_filter(g.astype(np.float32), z.get("smooth", 1.6)) > .5
+                if not g.any():
+                    continue
+                if z.get("kind") == "black":
+                    czarne |= g
+                elif z["front"] if "front" in z else float(nz[..., 0][g].mean()) > .25:
+                    front |= g
+                else:
+                    inne |= g
+        inne &= ~front; czarne &= ~(front | inne)
+        out[w] = (front, inne, czarne, V)
+        if dbg:
+            o = img.copy(); o[~ok] = (.25, .25, .25)
+            for maska, kol in ((czarne, (.1, .3, 1)), (inne, (1, .15, .15)), (front, (.15, 1, .15))):
+                o[maska] = o[maska] * .45 + np.array(kol) * .55
+            a = front | inne; o[a & ~ndi.binary_erosion(a)] = (1, 1, 0)
+            Image.fromarray((o * 255).astype(np.uint8)).save("%s_okna_%s.png" % (dbg, w))
+    return out
 
 
-def tekstury(car, mg, wyglad="obraz"):
-    """the three maps with the glass repainted and the metal brought down"""
+def na_atlas(m, mk):
+    """per texel: glass, windscreen, seal, black trim (0..1) - the views blended by how squarely the texel faces each of
+    them, the masks read between the pixels (a smooth edge, not a stair of texels); a texel no view sees (under another
+    layer, a sliver on an island's edge) takes its nearest seen neighbour's"""
+    from scipy import ndimage as ndi
+    S = m["tid"].shape[0]
+    acc = np.zeros((4, S, S), np.float32); sw = np.zeros((S, S), np.float32)
+    lo, hi, pos = m["lo"], m["hi"], m["pos"]
+    for w, (front, inne, czarne, V) in mk.items():
+        h, vax = V["osie"]
+        a = (front | inne).astype(np.float32)
+        odl = ndi.distance_transform_edt(a < .5)
+        warstwy = [ndi.gaussian_filter(a, .8), ndi.gaussian_filter(front.astype(np.float32), .8),
+                   ndi.gaussian_filter((np.clip(SEAL_PX + .5 - odl, 0, 1) * (a < .5)).astype(np.float32), .6),
+                   ndi.gaussian_filter(czarne.astype(np.float32), .8)]
+        vis = V["vis"]; wt = np.clip(V["face"][vis], 0, 1) ** 6
+        uf = (pos[..., h][vis] - lo[h]) * WIDOK_R + 7.5; vf = (hi[vax] - pos[..., vax][vis]) * WIDOK_R + 7.5
+        for k, warstwa in enumerate(warstwy):
+            acc[k][vis] += ndi.map_coordinates(warstwa, [vf, uf], order=1, mode="nearest") * wt
+        sw[vis] += wt
+    widziane = sw > 1e-6
+    acc /= np.maximum(sw, 1e-6)
+    odl, idx = ndi.distance_transform_edt(~widziane, return_indices=True)
+    blisko = (~widziane) & (odl <= 4)
+    for a in acc:
+        a[blisko] = a[idx[0], idx[1]][blisko]
+    return acc[0], acc[1], acc[2], acc[3]
+
+
+def gladkie_normalne(P, I, iters=22, kat=35., twarde=40., szklo=None, iters_szklo=60):
+    """the normals counted anew on the WELDED mesh and smoothed. (His atlas is cut into hundreds of islands: the vertices
+    are split along every seam and each island was shaded on its own - with one clean colour the lacquer looked crumpled.)
+    Two neighbours average only if their first normals stood within an angle (a panel's waviness goes; across an edge of
+    about a right angle nothing is mixed: the panel stays flat right up to it); a split vertex whose own faces stand far
+    from the smoothed normal keeps its own (a hard edge stays hard). szklo: a pane's vertices - one calm surface, smoothed much more,
+    inside the pane only. The mesh itself (positions, triangles) is not touched."""
+    q = np.round(P * 20000).astype(np.int64)
+    _, wid = np.unique(q, axis=0, return_inverse=True); wid = wid.ravel(); nw = int(wid.max()) + 1
+    W = wid[I]
+    fn = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])
+
+    def zbierz(idx, vec, n):
+        return np.stack([np.bincount(idx, weights=vec[:, k], minlength=n) for k in range(3)], 1)
+
+    def norm(a):
+        return a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-12)
+    vn = norm(sum(zbierz(W[:, k], fn, nw) for k in range(3)))
+    e = np.concatenate([W[:, [0, 1]], W[:, [1, 2]], W[:, [2, 0]]]); e.sort(1); e = np.unique(e, axis=0); a, b = e[:, 0], e[:, 1]
+    ok = (vn[a] * vn[b]).sum(1) > np.cos(np.radians(kat))
+    ap, bp = a[ok], b[ok]
+    for _ in range(iters):
+        vn = norm(vn + zbierz(ap, vn[bp], nw) + zbierz(bp, vn[ap], nw))
+    if szklo is not None:
+        gw = np.bincount(wid, weights=szklo.astype(float), minlength=nw) > 0
+        ok = gw[a] & gw[b]; ag, bg = a[ok], b[ok]
+        for _ in range(iters_szklo):
+            vn = norm(vn + zbierz(ag, vn[bg], nw) + zbierz(bg, vn[ag], nw))
+    ref = norm(sum(zbierz(I[:, k], fn, len(P)) for k in range(3)))
+    out = vn[wid]; hard = (out * ref).sum(1) < np.cos(np.radians(twarde)); out[hard] = ref[hard]
+    return out.astype(np.float32)
+
+
+def odcien(rgb):
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]; mx = rgb.max(-1); d = mx - rgb.min(-1) + 1e-6
+    return np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+
+
+def odnow(car, prof, dbg=None):
+    """the three maps and the normals: light glass with a seal round it, the lacquer one clean colour"""
+    from scipy import ndimage as ndi
     P, UV, I = car["P"], car["UV"], car["I"]
-    base = np.asarray(car["base"]).astype(np.float64) / 255; rm = np.asarray(car["rm"]).astype(np.float64) / 255
-    nor = np.asarray(car["normal"]).astype(np.float64) / 255
-    S = base.shape[0]
-    c = P[I].mean(axis=1)
-    if mg.any():
-        y0, y1 = c[mg, 1].min(), c[mg, 1].max()
-        t = np.clip((c[:, 1] - y0) / max(1e-6, y1 - y0), 0, 1)
+    base = np.asarray(car["base"]).astype(np.float32) / 255; rm = np.asarray(car["rm"]).astype(np.float32) / 255
+    nor = np.asarray(car["normal"]).astype(np.float32) / 255
+    m = mapy(car); pos = m["pos"]
+    mk = maski(m, base, prof, dbg=dbg)
+    g, fr, sl, cz = na_atlas(m, mk)
+    mx, mn = base.max(2), base.min(2); sat = (mx - mn) / (mx + 1e-6); val = mx
+    # ---- the lacquer: everything that is not black trim, a lamp, the glass - one colour. (Tripo bakes its studio's
+    # lights into the paint: white patches, dark sides. They are not the car's: the game's own light does that.)
+    tyl, przod = kola(P)
+    konce = (pos[..., 2] > przod[0] + 1.05 * przod[2]) | (pos[..., 2] < tyl[0] - 1.05 * tyl[2])      # the lamps live at the ends
+    d0, d1 = prof.get("dark", [.05, .12])
+    if prof.get("grey"):
+        w_ = sstep(val, d0, d1) * (sat < .25) * (1 - konce * sstep(val, .55, .7))
+        farba = np.array(prof.get("colour", [.52, .54, .57]))
     else:
-        t = np.zeros(len(I))
-    g, wys = maska_uv(UV, I, mg, S, t)
-    g3 = g[..., None]
-    # the glass. (owner 30.11 23:43 on the first, dark smoky panes: "widzisz, jakie one mają czarne szyby? No, tak nie może
-    # być … nieładne") - "obraz" (the default): HIS picture of the glass stays (Tripo paints the cabin seen through it and
-    # the sky in it), only cleared of its darkness and given a light blue cast - under a glass's material (no metal,
-    # smooth) it shows as he drew it, not as a black metal; "jasne": a light blue-grey pane, lighter to the top (a car
-    # whose picture of the glass is unusable); "dymne": the dark smoky pane (kept for a car that should have it)
-    if wyglad == "obraz":
-        # no pane painted over it (a painted pane's edge follows the triangles: torn - owner 23:43 on the pickup's doors):
-        # his picture toned - its darks opened (gamma .78: black seals stay black, the cabin seen through comes out of the
-        # dark), its burnt highlights (the baked lamp) brought down, a light blue cast; the mask soft
-        v = np.clip(base, 0, 1) ** .78
-        v = np.where(v > .62, .62 + (v - .62) * .45, v)
-        lum = v.mean(axis=2, keepdims=True)
-        szyba = v * .55 + lum * np.array([.88, 1.0, 1.14]) * .45
-        # an even pane: his picture's patches (the far window seen through the cabin, drawn as a light box) brought
-        # towards one light blue-grey, lighter to the top - by EVEN (0: his picture only); black seals and pillars stay
-        # black (the weight falls to nothing on the dark)
-        jasne = (g > .5) & (lum[..., 0] > .18)
-        sredni = szyba[jasne].mean(axis=0) if jasne.any() else np.array([.4, .48, .57])
-        tafla = (sredni * .3 + np.array([.44, .52, .61]) * .7) * (.86 + .28 * wys[..., None])
-        u = EVEN * np.clip((lum - .06) / .14, 0, 1)
-        szyba = szyba * (1 - u) + tafla * u
-        g = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float64) / 255
-        g3 = g[..., None]
-    else:
-        lum = np.asarray(Image.fromarray((base.mean(axis=2) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7))).astype(np.float64)[..., None] / 255
-        dol, gora = (np.array([.060, .080, .110]), np.array([.260, .320, .400])) if wyglad == "dymne" else (np.array([.300, .370, .450]), np.array([.640, .730, .820]))
-        szyba = dol + (gora - dol) * (wys[..., None] ** 1.3)
-        szyba = szyba * (.97 + .09 * np.clip(lum - .45, -.3, .4))
-    base2 = base * (1 - g3) + szyba * g3
-    # the lacquer: the metal to a third everywhere; the paint (saturated, not dark) a clear coat's roughness
-    mx, mn = base.max(2), base.min(2); sat = (mx - mn) / (mx + 1e-6)
-    farba = ((sat > .4) & (mx > .2)).astype(np.float64)
-    farba = np.asarray(Image.fromarray((farba * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))).astype(np.float64) / 255
-    rough = rm[..., 1] * (1 - farba) + np.minimum(rm[..., 1], PAINT_ROUGH) * farba
-    rough = np.maximum(rough, .12)
-    metal = rm[..., 2] * METAL
+        hh = odcien(base); sel = (sat > .35) & (val > .15)
+        h0 = float(np.degrees(np.arctan2(np.sin(np.radians(hh[sel])).mean(), np.cos(np.radians(hh[sel])).mean())) % 360)
+        dh = np.abs((hh - h0 + 180) % 360 - 180)
+        wcol = sstep(sat, .14, .28) * (dh < 50)                                   # the paint's own hue, lit or in shade
+        whi = sstep(val, .42, .6) * (sat < .3) * (1 - konce)                      # a baked white highlight on it
+        w_ = sstep(val, d0, d1) * np.maximum(wcol, whi)
+        farba = np.array(prof["colour"]) if prof.get("colour") else np.median(base[(wcol > .9) & (val > np.percentile(val[wcol > .9], 60))], axis=0)
+    w_ = ndi.gaussian_filter(w_.astype(np.float32), .6)
+    # the panel gaps, the handles' outlines: thin lines much darker than what lies round them stay dark on the new lacquer
+    used = m["tid"] >= 0
+    idx = ndi.distance_transform_edt(~used, return_distances=False, return_indices=True)
+    valf = val[idx[0], idx[1]]
+    med = ndi.median_filter(valf, size=11)
+    linia = (1 - sstep(valf / (med + .02), .5, .85)) * sstep(med, .08, .16)
+    p_ = (w_ * (1 - g) * (1 - sl) * (1 - cz))[..., None]
+    base2 = base * (1 - p_) + farba[None, None, :] * (1 - LINE_KEEP * linia[..., None]) * p_
+    # ---- the seal and the black trim, then the glass: light, lighter upwards; the windscreen the lightest
+    G = g[..., None]; SL = np.maximum(sl, cz * (1 - sl))[..., None] * (1 - G); polysk = cz * (1 - sl) * (1 - g)
+    gy = pos[..., 1][g > .5]; y0, y1 = (np.percentile(gy, 1), np.percentile(gy, 99)) if gy.size else (0, 1)
+    h = np.clip((pos[..., 1] - y0) / max(1e-6, y1 - y0), 0, 1)[..., None] ** 1.1
+    f0, f1 = np.array(GLASS_FRONT); b0, b1 = np.array(GLASS_SIDE)
+    tafla = (b0 + (b1 - b0) * h) * (1 - fr[..., None]) + (f0 + (f1 - f0) * h) * fr[..., None]
+    base2 = base2 * (1 - SL) + np.array([.02, .02, .022]) * SL
+    base2 = base2 * (1 - G) + tafla * G
+    rough = np.maximum(rm[..., 1] * (1 - p_[..., 0]) + prof.get("paint_rough", PAINT_ROUGH) * p_[..., 0], .12)
+    metal = rm[..., 2] * METAL * (1 - p_[..., 0]) + prof.get("paint_metal", PAINT_METAL) * p_[..., 0]
+    rough = rough * (1 - SL[..., 0]) + (.5 - .3 * polysk) * SL[..., 0]; metal = metal * (1 - SL[..., 0])
     rough = rough * (1 - g) + GLASS_ROUGH * g
     metal = metal * (1 - g)
+    plaski = np.maximum(np.maximum(p_, G), SL)                                    # no baked relief under a clean coat
+    nor2 = nor * (1 - plaski) + np.array([.5, .5, 1.0]) * plaski
     rm2 = np.stack([np.ones_like(rough), rough, metal], axis=2)
-    nor2 = nor * (1 - g3) + np.array([.5, .5, 1.0]) * g3
+    # the gutter round every island takes the island's edge (else the old dark glass shows as cracks on the seams)
+    base2, rm2, nor2 = base2[idx[0], idx[1]], rm2[idx[0], idx[1]], nor2[idx[0], idx[1]]
+    S = g.shape[0]
+    gv = g[np.clip((UV[:, 1] * S).astype(int), 0, S - 1), np.clip((UV[:, 0] * S).astype(int), 0, S - 1)] > .5
+    N2 = gladkie_normalne(P, I, prof.get("smooth_normals", 22), prof.get("smooth_angle", 35.), szklo=gv)
+    if dbg:
+        obr = {}
+        for w in WIDOKI:
+            img, ok = splat(mk[w][3], base2.astype(np.float32)); img[~ok] = (.3, .3, .3)
+            obr[w] = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
+        a, l_, gg, p, t = obr["bokP"], obr["bokL"], obr["gora"].rotate(90, expand=True), obr["przod"], obr["tyl"]
+        ark = Image.new("RGB", (max(a.width, p.width + t.width + 10), a.height * 2 + gg.height + p.height + 30), (60, 60, 60))
+        for im, xy in ((a, (0, 0)), (l_, (0, a.height + 10)), (gg, (0, 2 * a.height + 20)), (p, (0, 2 * a.height + gg.height + 30)), (t, (p.width + 10, 2 * a.height + gg.height + 30))):
+            ark.paste(im, xy)
+        ark.save("%s_wynik.png" % dbg)
 
     def jpg(a, q=93):
         o = io.BytesIO(); Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype(np.uint8)).save(o, "JPEG", quality=q, optimize=True); return o.getvalue()
-    return jpg(base2), jpg(rm2), jpg(nor2), float(g.mean()), float(farba.mean())
+    stat = dict(szklo=round(float(g.mean()), 4), przednia=round(float((g * fr).mean()), 4), lakier=round(float(p_.mean()), 4),
+                kolor=[round(float(v), 3) for v in farba])
+    return jpg(base2), jpg(rm2), jpg(nor2), N2, stat
 
 
 def znaczki(P, N):
@@ -304,11 +490,7 @@ def zapisz_glb(path, P, N, UV, I, obrazy, nazwa):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("out"); ap.add_argument("key"); ap.add_argument("nazwa"); ap.add_argument("dlugosc", type=float)
-    ap.add_argument("--glass-z", nargs=2, type=float, default=None, help="the cabin's z range, unit length (default: between the axles)")
-    ap.add_argument("--glass-y", type=float, default=None, help="the belt line, of the body's height (default .58)")
-    ap.add_argument("--roof-y", type=float, default=None, help="a grey car: nothing above this part of the body's height is glass (the roof's panel), e.g. .93")
-    ap.add_argument("--glass-min", type=float, default=0.0, help="the darkest atlas colour still glass (for the painted panes: .2 keeps black trim out)")
-    ap.add_argument("--glass-look", choices=("obraz", "jasne", "dymne"), default="obraz", help="the glass: his picture cleared (default), a light pane, the dark smoky pane")
+    ap.add_argument("--profile", default=None, help="the car's profile (default: auta_tripo_profile/<key>.json)")
     ap.add_argument("--tyre", type=float, default=None, help="the tyre's width in metres (default: 6.1 %% of the length)")
     ap.add_argument("--debug", action="store_true")
     a = ap.parse_args(argv)
@@ -322,15 +504,13 @@ def main(argv=None):
     if przod[3] <= 0 or tyl[3] <= 0:
         raise SystemExit("AUTA_TRIPO: the arches' lips not found")
     H = roz[1]
-    gz = a.glass_z or (tyl[0] - .03, przod[0] + .02)
-    gy = (a.glass_y if a.glass_y is not None else .58) * H
-    mg = szklo(car, gz, gy, a.roof_y * H if a.roof_y else None, a.glass_min)
-    b, rm, nr, udzial_szkla, udzial_farby = tekstury(car, mg, a.glass_look)
+    prof = json.loads(Path(a.profile or PROFILE / (a.key + ".json")).read_text(encoding="utf-8"))
+    b, rm, nr, N2, stat = odnow(car, prof, dbg=str(out / a.key) if a.debug else None)
     L = a.dlugosc
     # the body in metres: its middle over the origin, its bottom on y = 0
     sr = (P.max(0) + P.min(0)) / 2
     P2 = (P - np.array([sr[0], P[:, 1].min(), sr[2]])) * L
-    zapisz_glb(out / (a.key + ".glb"), P2, car["N"], car["UV"], car["I"],
+    zapisz_glb(out / (a.key + ".glb"), P2, N2, car["UV"], car["I"],
                [(a.key + "_basecolor", b), (a.key + "_rm", rm), (a.key + "_normal", nr)], a.nazwa)
     # the wheels: one size on both axles (the smaller arch's), the centre a little under the arch's, on the floor
     r_luk = min(tyl[2], przod[2]); r = r_luk * TYRE_GAP
@@ -344,12 +524,9 @@ def main(argv=None):
                 przeswit=round(float(max(0.0, r - cy) * L), 3),
                 luki=dict(tyl=[round(v * L, 3) for v in tyl], przod=[round(v * L, 3) for v in przod]),
                 znaczek={k: dict(p=[round(float(v * L), 3) for v in (p - np.array([sr[0], 0, sr[2]]))], n=[round(float(v), 3) for v in n]) for k, (p, n) in zn.items()},
-                szklo=dict(trojkaty=int(mg.sum()), atlas=round(udzial_szkla, 4), z=[round(float(v), 3) for v in gz], y=round(float(gy), 3)), farba_atlas=round(udzial_farby, 4))
+                szklo=dict(atlas=stat["szklo"], przednia=stat["przednia"]), lakier=dict(atlas=stat["lakier"], kolor=stat["kolor"]))
     (out / (a.key + ".json")).write_text(json.dumps(dane, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(dane, ensure_ascii=False))
-    if a.debug:
-        g, _ = maska_uv(car["UV"], car["I"], mg, 1024)
-        Image.fromarray((g * 255).astype(np.uint8)).save(out / (a.key + "_szklo_uv.png"))
     return dane
 
 

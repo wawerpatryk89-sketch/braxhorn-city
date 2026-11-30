@@ -2,7 +2,8 @@
 "150 000 trójkątów … poniżej to się auta psują. Ty musisz jakieś LOD-y zrobić", "trzeba szyby chyba wymienić, są czarne.
 Koła trzeba dorobić i pomalować je. Ładny lakier, żeby był. I znaczek nasz dorobić", "Tylko odnowić je i koło dać". The
 tool (auta_tripo.py: arches measured, glass and lacquer in the atlas), the far LOD, the encrypted pack, the game's code
-wheels and badge. Static checks, no Unity."""
+wheels and badge. 1.12 00:02-00:04 after two tries at the glass: "weź to zrób normalnie. Przednia szyba musi być jasna",
+"Pomalowane lakier perfekcyjnie" - the windows marked on flat views of the body, one clean lacquer. No Unity."""
 import json
 import re
 import sys
@@ -53,30 +54,121 @@ class Narzedzie(unittest.TestCase):
 
     def test_his_mesh_stays_the_glass_and_the_lacquer_in_the_atlas(self):
         tool = (ROOT / "unity-tools/mistrzowie/salon/auta_tripo.py").read_text(encoding="utf-8")
-        # LOD0 = every one of his triangles ("poniżej to się auta psują"): the tool writes his indices as they are
-        self.assertIn('zapisz_glb(out / (a.key + ".glb"), P2, car["N"], car["UV"], car["I"],', tool)
+        # LOD0 = every one of his triangles ("poniżej to się auta psują"): his positions (scaled), his UVs, his indices as
+        # they are - only the normals are counted anew (smoothed shading), nothing simplified
+        self.assertIn('zapisz_glb(out / (a.key + ".glb"), P2, N2, car["UV"], car["I"],', tool)
         self.assertNotIn("simplif", tool.split('"""', 2)[2])
         # a full metal has no colour without reflections (his windows and paint black in the game): the metal to a third,
-        # the glass no metal at all, smooth; the paint a clear coat's roughness
-        self.assertLessEqual(T.METAL, .4); self.assertLessEqual(T.GLASS_ROUGH, .12); self.assertLessEqual(T.PAINT_ROUGH, .3)
+        # the glass no metal at all, smooth
+        self.assertLessEqual(T.METAL, .4); self.assertLessEqual(T.GLASS_ROUGH, .12)
         self.assertIn("metal = metal * (1 - g)", tool)
-        # the glass (owner 23:43 on the first, dark painted panes with torn edges: "jakie one mają czarne szyby? No, tak
-        # nie może być"): by default HIS picture of the glass, its darks opened and evened to one light blue-grey pane
-        # with a soft mask - no pane painted over the triangles; black seals stay black
-        self.assertIn('def tekstury(car, mg, wyglad="obraz"):', tool)
-        self.assertIn('ap.add_argument("--glass-look", choices=("obraz", "jasne", "dymne"), default="obraz"', tool)
-        self.assertTrue(.4 <= T.EVEN <= .8)
-        self.assertIn("u = EVEN * np.clip((lum - .06) / .14, 0, 1)", tool)
-        pane = [float(v) for v in re.search(r"np\.array\(\[([0-9., ]+)\]\) \* \.7\) \* \(\.86", tool).group(1).split(",")]
-        self.assertGreater(min(pane), .4); self.assertGreater(pane[2], pane[0])
-        self.assertIn("ImageFilter.GaussianBlur(1.6)", tool)
-        # the painted panes (kept as options) not black either: the darkest tone a visible blue-grey, lighter to the top
-        m = re.search(r"dol, gora = \(np\.array\(\[([0-9., ]+)\]\), np\.array\(\[([0-9., ]+)\]\)\) if wyglad == \"dymne\"", tool)
-        dol = [float(v) for v in m.group(1).split(",")]; gora = [float(v) for v in m.group(2).split(",")]
-        self.assertGreater(min(dol), .04); self.assertGreater(min(gora), .2); self.assertGreater(dol[2], dol[0]); self.assertGreater(gora[2], gora[0])
         # the tyre in the arch with a gap, the body on its wheels (a clearance), one tyre size on both axles
         self.assertTrue(.9 <= T.TYRE_GAP <= .97)
         self.assertIn("przeswit=round(float(max(0.0, r - cy) * L), 3)", tool)
+
+    def test_glass_light_the_windscreen_the_lightest(self):
+        # owner 30.11 23:43 on the first, dark panes: "jakie one mają czarne szyby? No, tak nie może być"; 1.12 00:02 on
+        # the second (his picture of the glass lightened): "przecież to są czarne … weź to zrób normalnie. Przednia szyba
+        # musi być jasna" - a light pane, lighter to the top, the windscreen lighter than the others, a blue-grey cast
+        (f0, f1), (b0, b1) = T.GLASS_FRONT, T.GLASS_SIDE
+        self.assertGreaterEqual(min(f0), .7); self.assertGreaterEqual(min(b0), .6)
+        for k in range(3):
+            self.assertGreater(f1[k], f0[k]); self.assertGreater(b1[k], b0[k]); self.assertGreater(f0[k], b0[k]); self.assertGreaterEqual(f1[k], b1[k])
+        self.assertGreater(f0[2], f0[0]); self.assertGreater(b0[2], b0[0])
+        tool = (ROOT / "unity-tools/mistrzowie/salon/auta_tripo.py").read_text(encoding="utf-8")
+        # no pane chosen per triangle by its colour any more (torn edges, a blue stain on the roof, holes in the panes):
+        # the old ways are gone from the tool
+        for stare in ("def szklo(car", "def maska_uv(", "--glass-look", "EVEN"):
+            self.assertNotIn(stare, tool)
+        # the old dark glass must not show on the islands' seams: the gutter takes the island's edge
+        self.assertIn("base2, rm2, nor2 = base2[idx[0], idx[1]], rm2[idx[0], idx[1]], nor2[idx[0], idx[1]]", tool)
+
+    def test_windows_marked_on_the_flat_view_and_carried_to_the_atlas(self):
+        try:
+            import scipy  # noqa: F401
+        except ImportError:
+            self.skipTest("scipy")
+        from PIL import Image
+        # a door's skin facing +x (1 long, .3 high) with a grey pane painted between blue paint; the atlas = the skin
+        S = 256
+        P = np.array([[.2, 0, -.5], [.2, 0, .5], [.2, .3, .5], [.2, .3, -.5]], float); N = np.tile([1., 0, 0], (4, 1))
+        UV = np.array([[0, 1], [1, 1], [1, 0], [0, 0]], float); I = np.array([[0, 1, 2], [0, 2, 3]])
+        base = np.zeros((S, S, 3), np.uint8); base[:] = (20, 85, 110)
+        base[40:150, 70:190] = (125, 125, 128)                                   # the pane: z -.227..+.242, y .124..+.253
+        base[60:90, 100:150] = (20, 20, 22)                                      # a dark reflection inside it (was a hole)
+        car = dict(P=P, N=N, UV=UV, I=I, base=Image.fromarray(base))
+        m = T.mapy(car)
+        self.assertTrue((m["tid"] >= 0).all())
+        np.testing.assert_allclose(m["pos"][128, 128], [.2, .15, 0], atol=.01)
+        prof = {"bokP": {"okna": [{"rect": [0, 0, 2000, 2000]}]}}
+        mk = T.maski(m, np.asarray(car["base"]).astype(np.float32) / 255, prof)
+        front, inne, czarne, V = mk["bokP"]
+        self.assertFalse(front.any()); self.assertFalse(czarne.any())            # a side pane (its normal has no forward part)
+        self.assertFalse(any(mk[w][0].any() or mk[w][1].any() for w in ("bokL", "gora", "przod", "tyl")))   # no other view sees the skin
+        g, fr, sl, cz = T.na_atlas(m, mk)
+        self.assertGreater(g[95, 130], .95); self.assertGreater(g[75, 125], .95)  # the pane, the dark reflection in it too
+        self.assertLess(g[200, 128], .02); self.assertLess(g[95, 30], .02)        # the paint under it and beside it
+        self.assertLess(float(fr.max()), .05)
+        # a black seal round the pane, on the paint's side of the edge; none in the pane's middle, none far away
+        self.assertGreater(float(sl[152:160, 100:160].max()), .5); self.assertLess(sl[95, 130], .02); self.assertLess(sl[220, 128], .02)
+        # the pane's area about his picture's (the outline evened, not grown over the paint)
+        self.assertAlmostEqual(float((g > .5).mean()), 110 * 120 / S / S, delta=.02)
+
+    def test_lacquer_one_clean_colour_smooth_shading(self):
+        tool = (ROOT / "unity-tools/mistrzowie/salon/auta_tripo.py").read_text(encoding="utf-8")
+        # owner 1.12 00:04: "Pomalowane lakier perfekcyjnie … No nie możemy wiochy robić" - Tripo's baked studio lights
+        # (white patches, dark sides) go: one colour over the paint; the panel gaps stay; no baked relief under it; a
+        # satin clear coat (the bodies are wavy: a mirror coat shows every wave)
+        self.assertIn("base2 = base * (1 - p_) + farba[None, None, :] * (1 - LINE_KEEP * linia[..., None]) * p_", tool)
+        self.assertTrue(.5 <= T.LINE_KEEP <= .9); self.assertTrue(.25 <= T.PAINT_ROUGH <= .4); self.assertTrue(.15 <= T.PAINT_METAL <= .4)
+        self.assertIn("plaski = np.maximum(np.maximum(p_, G), SL)", tool)
+        # the shading: a wavy panel's normals come out calm, a hard edge stays hard, his points are not moved
+        rng = np.random.default_rng(3)
+        n = 21; xx, zz = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n))
+        P = np.c_[xx.ravel(), rng.normal(0, .004, n * n), zz.ravel()]
+        I = np.array([[i * n + j, (i + 1) * n + j, i * n + j + 1] for i in range(n - 1) for j in range(n - 1)]
+                     + [[i * n + j + 1, (i + 1) * n + j, (i + 1) * n + j + 1] for i in range(n - 1) for j in range(n - 1)])
+        surowe = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); surowe /= np.linalg.norm(surowe, axis=1, keepdims=True)
+        P0 = P.copy(); N2 = T.gladkie_normalne(P, I)
+        np.testing.assert_array_equal(P, P0)
+        self.assertLess(1 - float(np.abs(N2[:, 1]).mean()), (1 - float(np.abs(surowe[:, 1]).mean())) * .25)
+        # two panels meeting along an edge (split vertices along it, as on his atlas's seams): at a right angle each
+        # keeps its own normal right up to the edge (an arch's lip, a vent, the pickup's bed are not melted); a gentle
+        # crease (30 degrees) is rounded
+        def panel(a, b, k=6):
+            pts = np.array([a * i / k + b * j / k for i in range(k + 1) for j in range(k + 1)])
+            tri = [[i * (k + 1) + j, (i + 1) * (k + 1) + j, (i + 1) * (k + 1) + j + 1] for i in range(k) for j in range(k)] \
+                + [[i * (k + 1) + j, (i + 1) * (k + 1) + j + 1, i * (k + 1) + j + 1] for i in range(k) for j in range(k)]
+            return pts, np.array(tri)
+        z = np.array([0, 0, 1.])
+        for kat, ostra in ((90, True), (150, False)):
+            d = np.array([np.cos(np.radians(kat)), np.sin(np.radians(kat)), 0])
+            PA, IA = panel(z, np.array([1., 0, 0])); PB, IB = panel(d, z)
+            nA = np.array([0, 1., 0]); nB = np.cross(d, z)
+            N2 = T.gladkie_normalne(np.vstack([PA, PB]), np.vstack([IA, IB + len(PA)]))
+            odchA = np.degrees(np.arccos(np.clip(N2[:len(PA)] @ nA, -1, 1))); odchB = np.degrees(np.arccos(np.clip(N2[len(PA):] @ nB, -1, 1)))
+            if ostra:
+                self.assertLess(float(max(odchA.max(), odchB.max())), .1)
+            else:
+                self.assertGreater(float(odchA.max()), 5); self.assertLess(float(odchA.max()), 16)
+
+    def test_profiles_of_the_three_cars(self):
+        for k in KEYS:
+            prof = json.loads((ROOT / "unity-tools/mistrzowie/salon/auta_tripo_profile" / (k + ".json")).read_text(encoding="utf-8"))
+            self.assertEqual(len(prof["colour"]), 3)
+            for w in T.WIDOKI:
+                self.assertIn("okna", prof[w], (k, w))
+            self.assertTrue(prof["bokP"]["okna"] and prof["bokL"]["okna"] and prof["gora"]["okna"] and prof["przod"]["okna"], k)
+        # the grey pickup (grey paint, grey glass): outlines by hand in every view, the windscreen named, the pillar
+        # between the doors black on both sides, the rear pane held to the cab's back wall
+        t = json.loads((ROOT / "unity-tools/mistrzowie/salon/auta_tripo_profile/titan_bx10015.json").read_text(encoding="utf-8"))
+        self.assertTrue(t["grey"])
+        self.assertGreaterEqual(min(t["colour"]), .45)                          # a light grey lacquer, not graphite
+        for w in T.WIDOKI:
+            self.assertTrue(all("poly" in z and z.get("all") for z in t[w]["okna"]), w)
+        for w in ("bokP", "bokL"):
+            self.assertEqual(sum(z.get("kind") == "black" for z in t[w]["okna"]), 1); self.assertEqual(sum(z.get("kind") != "black" for z in t[w]["okna"]), 2)
+        self.assertTrue(t["gora"]["okna"][0]["front"] and t["przod"]["okna"][0]["front"]); self.assertIn("depth", t["tyl"]["okna"][0])
 
     def test_far_lod_about_a_fifth(self):
         m = re.search(r"export const LOD1_RATIO = ([0-9.]+), LOD1_ERROR = ([0-9.]+);", LOD)
