@@ -117,7 +117,10 @@ class CurtainWall(unittest.TestCase):
         self.assertIn("const int N=128,B=2;", SRC)
         self.assertIn("px[y*N+x]=frame?new Color32(18,18,20,0):new Color32(255,255,255,255);", SRC)
         self.assertIn("imp.mipmapEnabled=true;", SRC)
-        self.assertIn("lg.SetLODs(new[]{new LOD(.22f,rs)});", SRC)
+        self.assertIn("lg.SetLODs(new[]{new LOD(.10f,rs)});", SRC)
+        # 30.11 (owner: from afar the towers ugly): the units off true near, true far (no sky patchwork)
+        self.assertIn("lgGlass.SetLODs(new[]{new LOD(.12f,rn),new LOD(.0005f,rf)});", SRC)
+        self.assertIn("var keep=glassSkin;glassSkin=glassFar;UnitQuad(m,a,b,c,d,n);glassSkin=keep;", SRC)
         self.assertIn("int k=Mathf.FloorToInt((y-Shaft)/(8f*Storey));", SRC)
 
     def test_after_real_towers(self):

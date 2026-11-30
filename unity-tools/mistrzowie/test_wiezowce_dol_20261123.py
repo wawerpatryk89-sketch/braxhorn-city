@@ -32,7 +32,7 @@ class Podstawa(unittest.TestCase):
         self.assertIn("Mathf.RoundToInt((s1-s0)/1.5f)", g)
         self.assertIn("Glass(s0+k*w+.03f,s0+(k+1)*w-.03f,y0,y1-.02f);", g)
         self.assertNotIn("y0+4.0f", g)                      # no transom at 4 m
-        self.assertIn("W.OBox(gClear,", g)
+        self.assertIn("W.OBox(gLobby,", g)                   # 30.11 (owner): the dark glass to the ground
         self.assertIn("Podium(F,front,doorsX);", g)
 
     def test_podium_band_and_columns(self):
@@ -40,9 +40,12 @@ class Podstawa(unittest.TestCase):
         self.assertIn("Sides(podium,O,yb,Shaft);", p)
         self.assertIn("Q(lantern,", p)                       # the lit soffit
         self.assertIn("float h=yb+.01f-SiteY;", p)            # columns 1 cm into the band, never flush
-        self.assertIn("Mathf.Abs(p.x-dx)<3.25f", p)           # never in front of a door or its canopy
+        self.assertIn("Mathf.Abs(p.x-dx)<3.0f+podiumW*.5f+.1f", p)   # never in front of a door or its canopy
         self.assertIn('podium=t.shape==Shape.Ellipse||t.shape==Shape.Stacked?bandWhite:steel;', W)
-        self.assertIn("podiumEvery=t.shape==Shape.Setback?2:3;podiumW=t.shape==Shape.Setback?.30f:.45f;podiumD=t.shape==Shape.Setback?.45f:.55f;", W)
+        # 30.11 (owner 01:05 "większe filary, szersze na dole. Grubsze"): 1.0 x 0.8 m every 6 m, under a band that covers them
+        self.assertIn("podiumEvery=t.shape==Shape.Setback?2:4;podiumW=t.shape==Shape.Setback?.60f:1.0f;podiumD=.80f;", W)
+        self.assertIn("const float PodiumProud=.95f,PodiumBand=1.20f;", W)
+        self.assertGreater(.95, .80 + .05)                    # the band's face in front of the piers' (5 cm off the glass)
 
     def test_cores_in_stone(self):
         self.assertIn("if(working<0)W.MM(coreStone,core.xMin,core.xMax,y0,ceil,core.yMin,core.yMax,true);", W)

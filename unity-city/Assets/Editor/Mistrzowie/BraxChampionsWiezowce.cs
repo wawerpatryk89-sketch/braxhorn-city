@@ -251,6 +251,11 @@ public static class BraxChampionsWiezowce
     }
     const float Back=.03f;                            // frame bars reach 3 cm behind the glass line (units tilt <= 1.8 cm)
     static BraxChampionsMeshBatch glassSkin;          // the units (one mesh per material)
+    // 30.11 (owner 01:05: "z bliska wyglądają bardzo ładnie, szkło zajebiście wygląda, światło się odbija. Ale jak już z daleka
+    // jesteś, to budynki wyglądają brzydko"): far off, each unit's fraction of a degree broke the sky into a pixel-sized
+    // patchwork of light and dark (noise, flicker as the camera moves) - beyond the near range the same units true, one clean
+    // mirror of the sky per face, as a real tower reads from across a city
+    static BraxChampionsMeshBatch glassFar;
     static List<(float y0,float y1,BraxChampionsMeshBatch b)> frames;   // the 3D frame in 8-storey chunks (near LOD each)
     static BraxChampionsMeshBatch FrameAt(float y)
     {
@@ -279,6 +284,7 @@ public static class BraxChampionsWiezowce
         var ctr=(a+b+c+d)*.25f;var e=(b-a).normalized;var up=(d-a).normalized;
         Vector3 T(Vector3 p){var r=p-ctr;return p+n*(Vector3.Dot(r,e)*yawT+Vector3.Dot(r,up)*pitT);}
         UnitQuad(m,T(a),T(b),T(c),T(d),n);glassUnits++;
+        var keep=glassSkin;glassSkin=glassFar;UnitQuad(m,a,b,c,d,n);glassSkin=keep;                  // the far level: true
     }
     // a frame bar (mullion or transom cap) from a to b on the glass line: w wide, d in front of the glass (+3 cm behind
     // it); its face and two sides only - the back is in the wall, the ends meet the next bar or a band
@@ -400,10 +406,12 @@ public static class BraxChampionsWiezowce
         inside=new GameObject("lobby (finished)").transform;inside.SetParent(root,false);
         W.Wyczysc();W.Start(outside);W.Wnetrze=false;W.Komorka=40f;
         letters=new BraxChampionsMeshBatch();kat=new BraxChampionsMeshBatch();lights=new List<Light>();
-        glassSkin=new BraxChampionsMeshBatch();frames=new List<(float,float,BraxChampionsMeshBatch)>();
+        glassSkin=new BraxChampionsMeshBatch();glassFar=new BraxChampionsMeshBatch();frames=new List<(float,float,BraxChampionsMeshBatch)>();
         // the base speaks the tower's language: white aluminium under the white-banded towers, stainless under the rest
         podium=t.shape==Shape.Ellipse||t.shape==Shape.Stacked?bandWhite:steel;
-        podiumEvery=t.shape==Shape.Setback?2:3;podiumW=t.shape==Shape.Setback?.30f:.45f;podiumD=t.shape==Shape.Setback?.45f:.55f;
+        // 30.11 (owner 01:05 "mają być większe filary, szersze na dole. Grubsze ... żeby wyglądało premium"): 1.0 x 0.8 m every
+        // 6 m (the BRAXHORN TOWER 0.6 x 0.8 m on its blades' lines, every 3 m) - the piers of a premium tower's base
+        podiumEvery=t.shape==Shape.Setback?2:4;podiumW=t.shape==Shape.Setback?.60f:1.0f;podiumD=.80f;
         palmSpots.Clear();
         Site();
         Forecourt(t);
@@ -419,7 +427,18 @@ public static class BraxChampionsWiezowce
         int saved=W.Zapisz(id+"_tower");
         // the curtain wall: the glass units in one mesh per material; the 3D frame in 8-storey chunks, each shown while it is
         // near (>= 22 % of the screen high, ~120 m) - beyond that the frame in the glass texture carries it, without shimmer
-        glassSkin.Build(outside,id+" | curtain wall glass units",folder,true,1f);
+        var glassRoot=new GameObject(id+" | curtain wall glass (near: units off true, far: true)").transform;glassRoot.SetParent(outside,false);
+        var gNear=glassSkin.Build(glassRoot,id+" | curtain wall glass units",folder,true,1f);
+        var gFar=glassFar.Build(glassRoot,id+" | curtain wall glass units (far, true)",folder,true,1f);
+        {
+            var rn=gNear?gNear.GetComponentsInChildren<Renderer>(true):Array.Empty<Renderer>();
+            var rf=gFar?gFar.GetComponentsInChildren<Renderer>(true):Array.Empty<Renderer>();
+            if(rn.Length>0&&rf.Length>0)
+            {
+                var lgGlass=glassRoot.gameObject.AddComponent<LODGroup>();
+                lgGlass.SetLODs(new[]{new LOD(.12f,rn),new LOD(.0005f,rf)});lgGlass.RecalculateBounds();
+            }
+        }
         var frameRoot=new GameObject("curtain wall frame (black anodised caps, near LOD per 8 storeys)").transform;frameRoot.SetParent(root,false);
         int chunks=0;
         foreach(var (y0,y1,b) in frames)
@@ -427,7 +446,8 @@ public static class BraxChampionsWiezowce
             if(b.Empty)continue;
             var g=b.Build(frameRoot,id+" | curtain wall frame "+y0.ToString("F0")+"-"+y1.ToString("F0")+" m",folder,false,1f);
             var rs=g.GetComponentsInChildren<Renderer>(true);if(rs.Length==0)continue;
-            var lg=g.gameObject.AddComponent<LODGroup>();lg.SetLODs(new[]{new LOD(.22f,rs)});lg.RecalculateBounds();chunks++;
+            // (30.11: to ~10 % of the screen high, ~260 m: the frame's lines carry the tower's scale far off, not a bare mirror)
+            var lg=g.gameObject.AddComponent<LODGroup>();lg.SetLODs(new[]{new LOD(.10f,rs)});lg.RecalculateBounds();chunks++;
         }
         kat.Build(inside,id+" | lobby screens and pieces (catalogue)",folder,false,1f);
         BraxChampionsLetters3D.Build(letters,outside,id+" "+t.name+" lettering",1f);
@@ -584,7 +604,8 @@ public static class BraxChampionsWiezowce
                 if(s1-s0<.05f)return;
                 var pa=a+e*s0;var pb=a+e*s1;
                 // the pane (24 mm) on the edge line; black mullions at both ends, a transom at 4.0 m
-                W.OBox(gClear,V3((pa+pb)*.5f,(ya+yb)*.5f),new Vector3(s1-s0,yb-ya,.024f),Quaternion.LookRotation(o,Vector3.up));
+                // 30.11 (owner 01:05 "Dół ma być tak samo z tego ciemnego szkła"): smoked dark glass as the tower's, the lit lobby seen through it
+                W.OBox(gLobby,V3((pa+pb)*.5f,(ya+yb)*.5f),new Vector3(s1-s0,yb-ya,.024f),Quaternion.LookRotation(o,Vector3.up));
             }
             void Panes(float s0,float s1)
             {
@@ -623,7 +644,7 @@ public static class BraxChampionsWiezowce
     //    TOWER: on its blades' lines, 30 x 45 cm like the blades, so the blades run down to the ground), never in front of
     //    a door or its canopy.
     static int podiumEvery=3;static float podiumW=.45f,podiumD=.55f;
-    const float PodiumProud=.60f,PodiumBand=.90f;
+    const float PodiumProud=.95f,PodiumBand=1.20f;                   // (30.11: the band over the thicker piers, deeper)
     static void Podium(List<Vector2> F,float front,float[] doorsX)
     {
         float yb=Shaft-PodiumBand;
@@ -641,7 +662,7 @@ public static class BraxChampionsWiezowce
         bool NearDoor(Vector2 p,Vector2 n)
         {
             if(doorsX==null||n.y>-.7f||Mathf.Abs(p.y-front)>.6f)return false;                        // only on the front edge
-            foreach(float dx in doorsX)if(Mathf.Abs(p.x-dx)<3.25f)return true;                         // the canopy is 6 m wide
+            foreach(float dx in doorsX)if(Mathf.Abs(p.x-dx)<3.0f+podiumW*.5f+.1f)return true;          // the canopy is 6 m wide
             return false;
         }
         void Column(Vector2 p,Vector2 n)

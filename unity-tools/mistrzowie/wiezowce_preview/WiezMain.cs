@@ -62,7 +62,14 @@ public static class Program
             foreach (var l in root.gameObject.GetComponentsInChildren<Light>(true))
                 lights.Add("[" + V(Wv(root.InverseTransformPoint(l.transform.position))) + "," + F(l.range / K) + "," + F(l.intensity) + ",0]");
             // plain meshes (3D letters, catalogue screens and pieces) in root-local nominal metres -> world
-            string tmp = id + "_meshdump.json"; MeshDump.Write(tmp, root, 1f);
+            // the curtain wall's two levels (BraxChampionsWiezowce 30.11): PREVIEW_GLASS=far draws the far one (units true), else the near
+            bool daleko = Environment.GetEnvironmentVariable("PREVIEW_GLASS") == "far";
+            string tmp = id + "_meshdump.json"; MeshDump.Write(tmp, root, 1f, go =>
+            {
+                for (var t = go.transform; t != null; t = t.parent)
+                    if (daleko ? t.name.EndsWith(" | curtain wall glass units") : t.name.EndsWith("(far, true)")) return true;
+                return false;
+            });
             var md = File.ReadAllText(tmp);
             meshes.Add(id + "|" + p.yaw.ToString(CultureInfo.InvariantCulture) + "|" + p.x.ToString(CultureInfo.InvariantCulture) + "|" + p.z.ToString(CultureInfo.InvariantCulture) + "|" + tmp);
             Console.WriteLine("DUMP " + id + " quads=" + Rec.Quads.Count + " height=" + F(BraxChampionsWiezowce.Height(id)) + " colliders=" + Rec.Cols.Count + " texts=" + Rec.Texts.Count);
