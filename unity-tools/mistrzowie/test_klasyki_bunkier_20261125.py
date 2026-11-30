@@ -195,7 +195,8 @@ class Unity(unittest.TestCase):
     def test_bunkier_wymiary_i_bez_migotania(self):
         b = bez_komentarzy(self.bu)
         self.assertIn("Tunel = 6f, TunelH = 4.5f", b)
-        self.assertRegex(b, r"HallX0 = -445f, HallX1 = -393f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f")
+        # 30.11: 22 m longer east for the office and the workshop, the cars to CarX1 as before
+        self.assertRegex(b, r"HallX0 = -445f, HallX1 = -371f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f, Strop = .4f, OsZ = 812f, CarX1 = -395f")
         # the cut's floor ends at the headwall's face (the tunnel's floor from there): never two floors on one plane
         self.assertIn("q >= sF - .4f", b)
         self.assertIn("tunelX = p[i1].x;", b); self.assertIn("px = tunelX", b); self.assertIn("xk = HallX0 - sc", b)

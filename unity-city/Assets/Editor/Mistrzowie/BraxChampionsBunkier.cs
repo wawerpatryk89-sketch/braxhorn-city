@@ -28,7 +28,9 @@ public static class BraxChampionsBunkier
     // the cut: its floor 6 m, the terrain's cells out over 5.5 m each side (BraxChampionsTorKladow.Teren), its walls' caps
     // to 7.4 m (over the cells' halves: 1.25 x sqrt 2), the portal's headwall 6.6 m deep over the tunnel's mouth
     public const float DrogaPol = 2.5f, WykopPol = 3f, Sciana = 2.5f, Czapa = 7.4f, Tunel = 6f, TunelH = 4.5f, PortalNad = 6.6f, Glowica = 6.6f;
-    public const float HallX0 = -445f, HallX1 = -393f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f, Strop = .4f, OsZ = 812f;
+    // owner 30.11 01:05: "konkretne biuro … i konkretny bunkier na te auta" - the hall 22 m longer east: the cars to CarX1, then
+    // the PRL office (north) and the workshop (south) with his models (BraxChampionsBunkierWnetrze)
+    public const float HallX0 = -445f, HallX1 = -371f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f, Strop = .4f, OsZ = 812f, CarX1 = -395f;
     const float Krok = .5f;
 
     static List<Vector2> p; static List<float> s, y; static float sD, sF, podloga = float.NaN, portalX;
@@ -133,7 +135,7 @@ public static class BraxChampionsBunkier
         if (!Najblizszy(x, z, DrogaPol + 8f, out float sw, out float off, out float yd)) return float.NaN;
         if (sw > sD) return float.NaN;
         float e = Mathf.Abs(off);
-        if (e < DrogaPol + 1f + 6f) return Mathf.Lerp(yd - .3f, h, T.Smooth(0f, 6f, e - DrogaPol - 1f));
+        if (e < DrogaPol + 1f + 6f) return Mathf.Lerp(yd - .12f, h, T.Smooth(0f, 6f, e - DrogaPol - 1f));
         return float.NaN;
     }
     /// <summary>The forest keeps off: the road (its verge 4 m), the cut and round the portal.</summary>
@@ -144,22 +146,34 @@ public static class BraxChampionsBunkier
     }
 
     // ---------------------------------------------------------------- the build
-    static Material beton, betonWnetrze, posadzka, linie, sufit;
+    // owner 30.11 01:18: "każda tekstura, każda ściana ma mieć teksturę, płytki, glazury, wszystko … żeby nie było lipy" - every
+    // surface a Poly Haven scan from the region's set (prepare_assets.py), none a plain colour: the road asphalt with granite
+    // kerbs, the cut's walls board-marked concrete, the portal clad in stone, the hall an epoxy garage floor, white glazed tiles
+    // to 1.4 m under whitewashed brick, a concrete soffit, the steel textured metal
+    internal static Material beton, scianaWykopu, portal, asfalt, kraweznik, posadzka, glazura, cegla, sufit, stal, linie, tunelSciana;
     static BraxChampionsMeshBatch napisy;
     static float tunelX;
     public static int Trojkaty, Klasykow;
     static Vector3 S(float x, float yy, float z) => new Vector3(x, yy, z) * K;
+    public const float Glazura = 1.4f;
 
     public static void Zbuduj(Transform g)
     {
         Przygotuj();
         napisy = new BraxChampionsMeshBatch();
-        beton = T.beton;
-        betonWnetrze = BraxChampionsFoundation.SourceMaterial("bunkier_sciany", "concrete_floor_02", 2.4f, new Color(1.18f, 1.17f, 1.14f));
-        posadzka = BraxChampionsFoundation.SourceMaterial("bunkier_posadzka", "concrete_floor_02", 1.6f, new Color(.80f, .82f, .86f));
-        sufit = BraxChampionsFoundation.SourceMaterial("bunkier_strop", "concrete_floor_02", 3.0f, new Color(.62f, .62f, .62f));
+        beton = BraxChampionsFoundation.SourceMaterial("bunkier_beton", "concrete_wall_008", 2.6f, new Color(1.02f, 1.01f, .99f));
+        scianaWykopu = BraxChampionsFoundation.SourceMaterial("bunkier_wykop", "concrete_wall_009", 3.0f, new Color(1.04f, 1.03f, 1.01f));
+        portal = BraxChampionsFoundation.SourceMaterial("bunkier_portal", "rustic_stone_wall", 1.52f, Color.white);
+        asfalt = BraxChampionsFoundation.SourceMaterial("bunkier_asfalt", "clean_asphalt", 3.0f, Color.white);
+        kraweznik = BraxChampionsFoundation.SourceMaterial("bunkier_kraweznik", "granite_tile_03", 1.0f, new Color(1.05f, 1.05f, 1.05f));
+        posadzka = BraxChampionsFoundation.SourceMaterial("bunkier_posadzka", "garage_floor", 3.0f, new Color(.92f, .93f, .95f));
+        glazura = BraxChampionsFoundation.SourceMaterial("bunkier_glazura", "long_white_tiles", 1.27f, Color.white);
+        cegla = BraxChampionsFoundation.SourceMaterial("bunkier_cegla", "whitewashed_brick", 2.0f, new Color(1.02f, 1.02f, 1.0f));
+        sufit = BraxChampionsFoundation.SourceMaterial("bunkier_strop", "concrete_wall_008", 3.0f, new Color(.48f, .48f, .50f));
+        tunelSciana = BraxChampionsFoundation.SourceMaterial("bunkier_tunel", "concrete_wall_008", 2.4f, new Color(.92f, .92f, .92f));
+        stal = BraxChampionsFoundation.LibraryMetal("bunkier_stal", new Color(.16f, .16f, .17f));
         linie = BraxChampionsHarbour.Surface("bunkier_linie", new Color(.95f, .76f, .10f), .55f, 0f);
-        foreach (var m in new[] { betonWnetrze, posadzka, sufit, linie }) BraxChampionsInteriorLight.Apply(m, .9f);
+        foreach (var m in new[] { posadzka, glazura, cegla, sufit, tunelSciana, linie, stal }) BraxChampionsInteriorLight.Apply(m, .9f);
         var grupa = new GameObject("TOR DO KŁADÓW | BUNKIER KLASYKÓW (pod górką, wjazd od lasu)").transform; grupa.SetParent(g, false);
         Droga(grupa);
         bool wn = W.Wnetrze; W.Wnetrze = false;
@@ -168,6 +182,9 @@ public static class BraxChampionsBunkier
         Hala(grupa);
         W.Wnetrze = wn;
         Klasyki(grupa);
+        W.Wnetrze = true; W.Otoczenie = 1f;
+        BraxChampionsBunkierWnetrze.Zbuduj(grupa);
+        W.Wnetrze = wn;
         BraxChampionsLetters3D.Build(napisy, grupa, "BUNKIER KLASYKÓW", K);
         float nad = float.PositiveInfinity;
         for (float x = HallX0; x <= HallX1; x += 2f) for (float z = HallZ0; z <= HallZ1; z += 2f) nad = Mathf.Min(nad, T.Grunt(x, z, out _, false));
@@ -177,10 +194,13 @@ public static class BraxChampionsBunkier
         if (nad - Podloga - HallH - Strop < 1f) BraxBuildQuality.Warn("DO POPRAWKI BUNKIER: the hall's roof lies " + (nad - Podloga - HallH - Strop).ToString("F1") + " m under the ground");
     }
 
-    // the forest road: gravel 5 m wide on its bed, its skirts down 0.45 m (the banks meet it 0.3 m under), to the cut's floor
+    // the road in: asphalt 5 m wide (owner 30.11 01:03: "Wjazd do bunkra ma być normalnie zrobiony … ma być normalny asfalt
+    // wylany"; it was gravel standing 0.3 m proud like a slab), granite kerbs 0.3 m either side 0.13 m over it, its skirts down
+    // 0.45 m (the banks meet it 0.12 m under), to the cut's floor
     static void Droga(Transform g)
     {
         var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+        var kv = new List<Vector3>(); var kn = new List<Vector3>(); var ku = new List<Vector2>(); var kt = new List<int>();
         int iD = s.FindIndex(q => q >= sD);
         for (int i = 0; i <= iD; i++)
         {
@@ -188,8 +208,18 @@ public static class BraxChampionsBunkier
             var d = (p[b] - p[a]).normalized; var l = new Vector2(-d.y, d.x);
             float ya = y[b], yb = y[a], dl = Mathf.Max(.01f, s[b] - s[a]);
             var nn = new Vector3(-d.x * (ya - yb) / dl, 1f, -d.y * (ya - yb) / dl).normalized;
-            foreach (float o in new[] { -DrogaPol, DrogaPol }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] + .02f, q.y)); n.Add(nn); uv.Add(new Vector2(o / 3f, s[i] / 3f)); }
-            foreach (float o in new[] { -DrogaPol, DrogaPol }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] - .45f, q.y)); n.Add(new Vector3(l.x, 0f, l.y) * Mathf.Sign(o)); uv.Add(new Vector2(o / 3f, s[i] / 3f - .15f)); }
+            foreach (float o in new[] { -DrogaPol, DrogaPol }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] + .02f, q.y)); n.Add(nn); uv.Add(new Vector2(o, s[i]) * K); }
+            foreach (float o in new[] { -DrogaPol, DrogaPol }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] - .45f, q.y)); n.Add(new Vector3(l.x, 0f, l.y) * Mathf.Sign(o)); uv.Add(new Vector2(o, s[i] - .45f) * K); }
+            // the kerbs: per side the road's edge at the asphalt, its top inner and outer edge, its outer foot
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                Vector2 qi = p[i] + l * sg * DrogaPol, qo = p[i] + l * sg * (DrogaPol + .3f);
+                var na = new Vector3(l.x, 0f, l.y) * -sg;
+                kv.Add(S(qi.x, y[i] + .02f, qi.y)); kn.Add(na); ku.Add(new Vector2(s[i], 0f) * K);
+                kv.Add(S(qi.x, y[i] + .15f, qi.y)); kn.Add(Vector3.up); ku.Add(new Vector2(s[i], .13f) * K);
+                kv.Add(S(qo.x, y[i] + .15f, qo.y)); kn.Add(Vector3.up); ku.Add(new Vector2(s[i], .43f) * K);
+                kv.Add(S(qo.x, y[i] - .30f, qo.y)); kn.Add(-na); ku.Add(new Vector2(s[i], .88f) * K);
+            }
         }
         var top = new List<int>(); var bok = new List<int>();
         for (int i = 0; i < iD; i++)
@@ -197,13 +227,21 @@ public static class BraxChampionsBunkier
             int a = i * 4, c = a + 4;
             top.AddRange(new[] { a, a + 1, c, c, a + 1, c + 1 });
             bok.AddRange(new[] { a, c, a + 2, c, c + 2, a + 2, a + 1, a + 3, c + 1, c + 1, a + 3, c + 3 });
+            for (int sd = 0; sd < 2; sd++)
+                for (int k = 0; k < 3; k++)
+                {
+                    int A = i * 8 + sd * 4 + k, C = A + 8;
+                    // both sides: the kerb's faces are seen from the road and from the verge
+                    kt.AddRange(new[] { A, C, A + 1, C, C + 1, A + 1, A, A + 1, C, C, A + 1, C + 1 });
+                }
         }
         // the top faces up (the winding checked on its first triangle); the skirts both ways (seen from the banks)
         var e0 = v[4] - v[0]; var e1 = v[1] - v[0];
         if (Vector3.Cross(e1, e0).y < 0f) for (int k = 0; k + 2 < top.Count; k += 3) { int x = top[k + 1]; top[k + 1] = top[k + 2]; top[k + 2] = x; }
         t.AddRange(top); t.AddRange(bok);
         for (int k = 0; k + 2 < bok.Count; k += 3) { t.Add(bok[k]); t.Add(bok[k + 2]); t.Add(bok[k + 1]); }
-        T.Zapisz(g, "BUNKIER | leśna droga (szuter) | kolizja", "bunkier_droga", v.ToArray(), n.ToArray(), uv.ToArray(), t, T.szuter, true);
+        T.Zapisz(g, "BUNKIER | wjazd (asfalt) | kolizja", "bunkier_droga", v.ToArray(), n.ToArray(), uv.ToArray(), t, asfalt, true);
+        T.Zapisz(g, "BUNKIER | wjazd (krawężniki granitowe)", "bunkier_krawezniki", kv.ToArray(), kn.ToArray(), ku.ToArray(), kt, kraweznik, false);
     }
 
     // the cut: its floor, its walls (inner faces up to the ground, a 0.4 m coping, the forest's floor on the cap behind -
@@ -223,13 +261,13 @@ public static class BraxChampionsBunkier
         {
             Vector2 a = p[i], b = p[i + 1], d = (b - a).normalized, la = Lw(i), lb = Lw(i + 1);
             if (i + 1 == i1) { b = new Vector2(tunelX, OsZ); lb = new Vector2(0f, 1f); }      // square on the tunnel's floor
-            Quad(beton, a - la * WykopPol, a + la * WykopPol, b + lb * WykopPol, b - lb * WykopPol, Podloga, true);
+            Quad(asfalt, a - la * WykopPol, a + la * WykopPol, b + lb * WykopPol, b - lb * WykopPol, Podloga, true);
             foreach (float sg in new[] { -1f, 1f })
             {
                 Vector2 wa = a + la * WykopPol * sg, wb = b + lb * WykopPol * sg, ka = a + la * (WykopPol + .4f) * sg, kb = b + lb * (WykopPol + .4f) * sg;
                 Vector2 ca = a + la * Czapa * sg, cb = b + lb * Czapa * sg;
                 float ta = Wierzch(wa) + .1f, tb = Wierzch(wb) + .1f;
-                Sciana4(beton, wa, wb, Podloga, Podloga, ta, tb, sg > 0f);                // its face toward the road
+                Sciana4(scianaWykopu, wa, wb, Podloga, Podloga, ta, tb, sg > 0f);         // its face toward the road
                 Gora(beton, wa, wb, kb, ka, ta, tb, tb, ta);
                 Gora(T.sciolka, ka, kb, cb, ca, Wierzch(ka), Wierzch(kb), Wierzch(cb), Wierzch(ca));
                 Sciana4(T.sciolka, ca, cb, Wierzch(ca) - 1.5f, Wierzch(cb) - 1.5f, Wierzch(ca), Wierzch(cb), sg < 0f);   // a skirt under the cap's edge, outward
@@ -249,27 +287,27 @@ public static class BraxChampionsBunkier
             foreach (float sg in new[] { -1f, 1f })
             {
                 Vector2 w0 = a + l * WykopPol * sg, w1 = a + l * Czapa * sg;
-                Sciana4(beton, w0, w1, Podloga - .3f, Podloga - .3f, Wierzch(w0) + .1f, Wierzch(w1), sg < 0f);   // facing the road coming in
+                Sciana4(scianaWykopu, w0, w1, Podloga - .3f, Podloga - .3f, Wierzch(w0) + .1f, Wierzch(w1), sg < 0f);   // facing the road coming in
             }
         }
         // the portal's headwall: over the tunnel's lintel to the ground, its sides down to the floor, Glowica deep
         float px = PortalX, x1 = px + Glowica, top = Math.Max(T.Grunt(px, OsZ), Podloga + TunelH + .6f) + .3f, hw = Czapa;
-        W.MM(beton, (px - .4f) * K, x1 * K, (Podloga + TunelH + Strop) * K, top * K, (OsZ - Tunel * .5f - .5f) * K, (OsZ + Tunel * .5f + .5f) * K, true);
+        W.MM(portal, (px - .4f) * K, x1 * K, (Podloga + TunelH + Strop) * K, top * K, (OsZ - Tunel * .5f - .5f) * K, (OsZ + Tunel * .5f + .5f) * K, true);
         foreach (float sg in new[] { -1f, 1f })
         {
             float z0 = OsZ + sg * (Tunel * .5f + .5f), z1 = OsZ + sg * hw;
-            W.MM(beton, (px - .4f) * K, (px + .6f) * K, (Podloga - .3f) * K, top * K, Mathf.Min(z0, z1) * K, Mathf.Max(z0, z1) * K, true);
+            W.MM(portal, (px - .4f) * K, (px + .6f) * K, (Podloga - .3f) * K, top * K, Mathf.Min(z0, z1) * K, Mathf.Max(z0, z1) * K, true);
         }
         // its cap and the cut's caps round it: the forest's floor 10 cm under the ground
         Gora(T.sciolka, new Vector2(px + .6f, OsZ - hw), new Vector2(px + .6f, OsZ + hw), new Vector2(x1, OsZ + hw), new Vector2(x1, OsZ - hw),
              Wierzch(new Vector2(px + .6f, OsZ - hw)), Wierzch(new Vector2(px + .6f, OsZ + hw)), Wierzch(new Vector2(x1, OsZ + hw)), Wierzch(new Vector2(x1, OsZ - hw)));
         W.MM(beton, (px - .4f) * K, (px + .6f) * K, top * K, (top + .25f) * K, (OsZ - hw) * K, (OsZ + hw) * K);          // the coping
         // the steel gate's frame, open (its leaves folded back against the cut's walls)
-        W.MM(T.stal, (px - .55f) * K, (px - .4f) * K, (Podloga) * K, (Podloga + TunelH) * K, (OsZ - Tunel * .5f - .2f) * K, (OsZ - Tunel * .5f) * K);
-        W.MM(T.stal, (px - .55f) * K, (px - .4f) * K, (Podloga) * K, (Podloga + TunelH) * K, (OsZ + Tunel * .5f) * K, (OsZ + Tunel * .5f + .2f) * K);
-        W.MM(T.stal, (px - .55f) * K, (px - .4f) * K, (Podloga + TunelH - .2f) * K, (Podloga + TunelH) * K, (OsZ - Tunel * .5f) * K, (OsZ + Tunel * .5f) * K);
+        W.MM(stal, (px - .55f) * K, (px - .4f) * K, (Podloga) * K, (Podloga + TunelH) * K, (OsZ - Tunel * .5f - .2f) * K, (OsZ - Tunel * .5f) * K);
+        W.MM(stal, (px - .55f) * K, (px - .4f) * K, (Podloga) * K, (Podloga + TunelH) * K, (OsZ + Tunel * .5f) * K, (OsZ + Tunel * .5f + .2f) * K);
+        W.MM(stal, (px - .55f) * K, (px - .4f) * K, (Podloga + TunelH - .2f) * K, (Podloga + TunelH) * K, (OsZ - Tunel * .5f) * K, (OsZ + Tunel * .5f) * K);
         foreach (float sg in new[] { -1f, 1f })
-            W.MM(T.stal, (px - 3.6f) * K, (px - .6f) * K, (Podloga + .1f) * K, (Podloga + TunelH - .3f) * K, (OsZ + sg * (WykopPol - .12f)) * K, (OsZ + sg * (WykopPol - .02f)) * K);
+            W.MM(stal, (px - 3.6f) * K, (px - .6f) * K, (Podloga + .1f) * K, (Podloga + TunelH - .3f) * K, (OsZ + sg * (WykopPol - .12f)) * K, (OsZ + sg * (WykopPol - .02f)) * K);
         // its name over the mouth: the region's 3D letters (yellow faces, black returns) on the headwall
         BraxChampionsLetters3D.Text(napisy, linie, T.czern, "BUNKIER KLASYKI", new Vector3(px - .4f, Podloga + TunelH + .45f, OsZ),
                                     BraxChampionsLetters3D.YawFacing(Vector3.left), .55f, .06f, .12f, Tunel + 2f);
@@ -296,41 +334,65 @@ public static class BraxChampionsBunkier
         Trojkaty += 2;
     }
 
-    // the tunnel and the hall: a closed concrete shell (no sun inside: the kit's interior flag), lit
+    // a wall's run (x0..x1, z0..z1, its thickness in it): white glazed tiles to Glazura, whitewashed brick over them to y1, a steel
+    // skirting at the floor; y from the floor f (the tunnel's mouth leaves a gap - two runs)
+    static void Mur(float x0, float x1, float z0, float z1, float f, float y0, float y1)
+    {
+        if (y0 < Glazura) W.MM(glazura, x0 * K, x1 * K, (f + y0) * K, (f + Mathf.Min(y1, Glazura)) * K, z0 * K, z1 * K, true);
+        if (y1 > Glazura) W.MM(cegla, x0 * K, x1 * K, (f + Mathf.Max(y0, Glazura)) * K, (f + y1) * K, z0 * K, z1 * K, true);
+    }
+
+    // the tunnel and the hall: a closed shell (no sun inside: the kit's interior flag), lit; every surface a real texture
+    // (owner 30.11 01:18) - the epoxy garage floor, white glazed tiles under whitewashed brick, a concrete soffit, black steel
     static void Hala(Transform g)
     {
         // the tunnel: floor, walls, ceiling - from where the cut's floor ends to the hall's west wall's outer face (no two
         // faces on one plane: the cut's floor meets the tunnel's edge to edge, the wall over the mouth sits on its end)
         float f = Podloga, px = tunelX, hz = Tunel * .5f, sc = .5f, xk = HallX0 - sc;
         W.MM(posadzka, px * K, xk * K, (f - .3f) * K, f * K, (OsZ - hz) * K, (OsZ + hz) * K, true);
-        W.MM(betonWnetrze, px * K, xk * K, f * K, (f + TunelH) * K, (OsZ - hz - sc) * K, (OsZ - hz) * K, true);
-        W.MM(betonWnetrze, px * K, xk * K, f * K, (f + TunelH) * K, (OsZ + hz) * K, (OsZ + hz + sc) * K, true);
+        W.MM(tunelSciana, px * K, xk * K, f * K, (f + TunelH) * K, (OsZ - hz - sc) * K, (OsZ - hz) * K, true);
+        W.MM(tunelSciana, px * K, xk * K, f * K, (f + TunelH) * K, (OsZ + hz) * K, (OsZ + hz + sc) * K, true);
         W.MM(sufit, px * K, xk * K, (f + TunelH) * K, (f + TunelH + Strop) * K, (OsZ - hz - sc) * K, (OsZ + hz + sc) * K, true);
+        // the tunnel's walls: a black steel kick rail each side, LED strips along its ceiling
+        foreach (float sg in new[] { -1f, 1f })
+            W.MM(stal, px * K, xk * K, (f + .55f) * K, (f + .75f) * K, (OsZ + sg * (hz - .06f) - .04f) * K, (OsZ + sg * (hz - .06f) + .04f) * K);
         for (float x = px + 2f; x < xk - 1f; x += 5f) W.MM(T.led, (x - 1.2f) * K, (x + 1.2f) * K, (f + TunelH - .06f) * K, (f + TunelH) * K, (OsZ - .12f) * K, (OsZ + .12f) * K);
         // the hall: floor, the four walls (the tunnel's mouth in the west one), the ceiling
         W.MM(posadzka, HallX0 * K, HallX1 * K, (f - .3f) * K, f * K, HallZ0 * K, HallZ1 * K, true);
-        W.MM(betonWnetrze, (HallX0 - sc) * K, HallX0 * K, f * K, (f + HallH) * K, HallZ0 * K, (OsZ - hz) * K, true);
-        W.MM(betonWnetrze, (HallX0 - sc) * K, HallX0 * K, f * K, (f + HallH) * K, (OsZ + hz) * K, HallZ1 * K, true);
-        W.MM(betonWnetrze, (HallX0 - sc) * K, HallX0 * K, (f + TunelH) * K, (f + HallH) * K, (OsZ - hz) * K, (OsZ + hz) * K, true);
-        W.MM(betonWnetrze, HallX1 * K, (HallX1 + sc) * K, f * K, (f + HallH) * K, (HallZ0 - sc) * K, (HallZ1 + sc) * K, true);
-        W.MM(betonWnetrze, (HallX0 - sc) * K, (HallX1 + sc) * K, f * K, (f + HallH) * K, (HallZ0 - sc) * K, HallZ0 * K, true);
-        W.MM(betonWnetrze, (HallX0 - sc) * K, (HallX1 + sc) * K, f * K, (f + HallH) * K, HallZ1 * K, (HallZ1 + sc) * K, true);
+        Mur(HallX0 - sc, HallX0, HallZ0, OsZ - hz, f, 0f, HallH);
+        Mur(HallX0 - sc, HallX0, OsZ + hz, HallZ1, f, 0f, HallH);
+        W.MM(cegla, (HallX0 - sc) * K, HallX0 * K, (f + TunelH) * K, (f + HallH) * K, (OsZ - hz) * K, (OsZ + hz) * K, true);
+        Mur(HallX1, HallX1 + sc, HallZ0 - sc, HallZ1 + sc, f, 0f, HallH);
+        Mur(HallX0 - sc, HallX1 + sc, HallZ0 - sc, HallZ0, f, 0f, HallH);
+        Mur(HallX0 - sc, HallX1 + sc, HallZ1, HallZ1 + sc, f, 0f, HallH);
         W.MM(sufit, (HallX0 - sc) * K, (HallX1 + sc) * K, (f + HallH) * K, (f + HallH + Strop) * K, (HallZ0 - sc) * K, (HallZ1 + sc) * K, true);
-        // steel beams across the span every 7 m, the LED strips along the hall between them (three rows), the lamps
+        // the tiles' top: a black steel trim along every wall; the tunnel's mouth framed in steel
+        foreach (var (x0, x1, z0, z1) in new[] { (HallX0, HallX1, HallZ0, HallZ0 + .03f), (HallX0, HallX1, HallZ1 - .03f, HallZ1), (HallX1 - .03f, HallX1, HallZ0, HallZ1),
+                                                 (HallX0, HallX0 + .03f, HallZ0, OsZ - hz), (HallX0, HallX0 + .03f, OsZ + hz, HallZ1) })
+            W.MM(stal, x0 * K, x1 * K, (f + Glazura - .02f) * K, (f + Glazura + .04f) * K, z0 * K, z1 * K);
+        W.MM(stal, HallX0 * K, (HallX0 + .12f) * K, (f + TunelH) * K, (f + TunelH + .25f) * K, (OsZ - hz - .25f) * K, (OsZ + hz + .25f) * K);
+        W.MM(stal, HallX0 * K, (HallX0 + .12f) * K, f * K, (f + TunelH) * K, (OsZ - hz - .25f) * K, (OsZ - hz) * K);
+        W.MM(stal, HallX0 * K, (HallX0 + .12f) * K, f * K, (f + TunelH) * K, (OsZ + hz) * K, (OsZ + hz + .25f) * K);
+        // black steel beams across the span every 7 m on their columns along the walls, the LED strips along the hall between
+        // them (three rows), the lamps over the cars
         for (float x = HallX0 + 3.5f; x < HallX1; x += 7f)
-            W.MM(T.stal, (x - .2f) * K, (x + .2f) * K, (f + HallH - .7f) * K, (f + HallH) * K, HallZ0 * K, HallZ1 * K);
+        {
+            W.MM(stal, (x - .2f) * K, (x + .2f) * K, (f + HallH - .7f) * K, (f + HallH) * K, HallZ0 * K, HallZ1 * K);
+            foreach (float z in new[] { HallZ0 + .2f, HallZ1 - .2f })
+                W.MM(stal, (x - .18f) * K, (x + .18f) * K, f * K, (f + HallH - .7f) * K, (z - .2f) * K, (z + .2f) * K, true);
+        }
         foreach (float z in new[] { HallZ0 + 6f, OsZ, HallZ1 - 6f })
             for (float x = HallX0 + 7f; x < HallX1 - 3f; x += 7f)
                 W.MM(T.led, (x - 2.6f) * K, (x + 2.6f) * K, (f + HallH - .06f) * K, (f + HallH) * K, (z - .14f) * K, (z + .14f) * K);
-        for (float x = HallX0 + 10f; x < HallX1; x += 20f)
+        for (float x = HallX0 + 10f; x < CarX1; x += 20f)
             foreach (float z in new[] { HallZ0 + 8f, HallZ1 - 8f }) W.Lampa("bunkier lampa", S(x, f + HallH - 1f, z), 1.6f, 22f * K);
         W.Lampa("bunkier lampa tunelu", S((px + HallX0) * .5f, f + TunelH - .6f, OsZ), 1.2f, 14f * K);
-        // the yellow lines: the aisle's edges and the bays (2 cm proud, no bottom: never on the floor's plane)
+        // the yellow lines: the aisle's edges along the cars (2 cm proud, no bottom: never on the floor's plane)
         foreach (float z in new[] { OsZ - 6f, OsZ + 6f })
-            W.OBox(linie, S((HallX0 + HallX1) * .5f, f + .01f, z), new Vector3((HallX1 - HallX0 - 2f) * K, .02f * K, .12f * K), Quaternion.identity, false, true);
-        // the name on the east wall, facing the tunnel
-        BraxChampionsLetters3D.Text(napisy, linie, T.czern, "KLASYKI BRAXHORN", new Vector3(HallX1, f + HallH - 2.1f, OsZ),
-                                    BraxChampionsLetters3D.YawFacing(Vector3.left), .8f, .08f, .12f, HallZ1 - HallZ0 - 6f);
+            W.OBox(linie, S((HallX0 + CarX1) * .5f, f + .01f, z), new Vector3((CarX1 - HallX0 - 2f) * K, .02f * K, .12f * K), Quaternion.identity, false, true);
+        // the name on the east wall, facing the tunnel - between the workshop and the office
+        BraxChampionsLetters3D.Text(napisy, linie, T.czern, "KLASYKI BRAXHORN", new Vector3(HallX1, f + HallH - 1.9f, OsZ - 2.5f),
+                                    BraxChampionsLetters3D.YawFacing(Vector3.left), .55f, .07f, .12f, 6.5f);
     }
 
     // the classics: two rows facing the aisle (z 812 +- 6), their fronts on the aisle's lines; the trucks first, the motorcycles last
@@ -341,16 +403,17 @@ public static class BraxChampionsBunkier
                                         "trabant_tuning_braz", "trabant_tuning_czarny", "maluch_tuning_czerwony", "maluch_tuning_kremowy", "maluch_tuning_szary",
                                         "junak", "jawa", "wsk", "romet", "komar", "osa" };
     public static readonly List<Vector3> Miejsca = new List<Vector3>();
+    public static readonly Dictionary<string, Vector3> Gdzie = new Dictionary<string, Vector3>();
     static void Klasyki(Transform g)
     {
-        Klasykow = 0; Miejsca.Clear();
+        Klasykow = 0; Miejsca.Clear(); Gdzie.Clear();
         if (!BraxChampionsKlasyki.Jest) { Debug.Log("BRAXHORN_MIASTO_ASSETY bunkier: brak paczki " + BraxChampionsKlasyki.Paczka + " - hala bez klasyków"); return; }
         foreach (var (rzad, polnoc) in new[] { (Poludnie, false), (Polnoc, true) })
         {
             // the bays spread evenly along the row (a collection's hall: room round each), each its vehicle's width + 1.5 m
             // (a motorcycle 1 m) - closer when the row would not fit, never under 0.9 m (0.5 m) between two vehicles
             var lista = new List<(string model, Vector2 wym, float szer)>();
-            float dl = HallX1 - HallX0 - 4f, sumW = 0f, sumG = 0f;
+            float dl = CarX1 - HallX0 - 4f, sumW = 0f, sumG = 0f;
             foreach (var model in rzad)
             {
                 var wym = BraxChampionsKlasyki.Wymiar(model); if (wym.x <= 0f) continue;
@@ -369,7 +432,7 @@ public static class BraxChampionsBunkier
                 // the front on the aisle's line: the south row faces north (+z), the north row south
                 float cz = polnoc ? OsZ + 6f + wym.x * .5f : OsZ - 6f - wym.x * .5f;
                 var o = BraxChampionsKlasyki.Postaw(g, model, new Vector3(cx, Podloga, cz), polnoc ? 180f : 0f);
-                if (o) { Klasykow++; Miejsca.Add(new Vector3(cx, Podloga, cz)); }
+                if (o) { Klasykow++; Miejsca.Add(new Vector3(cx, Podloga, cz)); Gdzie[model] = new Vector3(cx, Podloga, cz); }
                 // the bay's lines either side (2 cm proud, no bottom)
                 foreach (float bx in new[] { cx - szer * .5f, cx + szer * .5f })
                     W.OBox(linie, S(bx, Podloga + .01f, polnoc ? OsZ + 6f + 2.6f : OsZ - 6f - 2.6f), new Vector3(.1f * K, .02f * K, 5.2f * K), Quaternion.identity, false, true);

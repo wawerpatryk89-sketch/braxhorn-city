@@ -1,0 +1,51 @@
+{
+ "source": "Właściciel 30.11.2026 01:05-01:19: wyposażenie bunkra klasyków (biuro i warsztat PRL) - bunkier.zip + b7nkier2.zip",
+ "target": "wnetrze_bunkier_01",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/wnetrze_bunkier_01 (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "cd37ac6b533fd0ceb96c02e8dcb5c290d76d3da0c7674867d3a25f53dd175148",
+ "cmsSha256": "2467dd8ac62ed92a1df279c1871c0695fb709dd731e29bc7c12baae90d5d37c7",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 50473541,
+   "sha256": "2467dd8ac62ed92a1df279c1871c0695fb709dd731e29bc7c12baae90d5d37c7"
+  }
+ ],
+ "files": {
+  "wnetrze_bunkier_01/biurko.glb": "011ad5ea486e73fa1334698e417b5b14d78ff54411dc77f2bd7e016c8094befa",
+  "wnetrze_bunkier_01/dowod_osobisty.glb": "2505281c04cb50b01675bef26f87884f100a2131a957911ab26f401048105c00",
+  "wnetrze_bunkier_01/dystrybutor_oleju.glb": "6e6c4d8b5f3879084a8a2ae5afb1a07eeca478e7f51e124905388873747d7f82",
+  "wnetrze_bunkier_01/dywan.glb": "bd06c7980a4c15f341b867286955748c49632ee3eb70256685bd2a60f3633cba",
+  "wnetrze_bunkier_01/emblematy_belma.glb": "e0e7d1b2cb617c95439cc1e83a921830a7a3dc20dafadf07a0184c215514fdb4",
+  "wnetrze_bunkier_01/fotel_366.glb": "330fc7ebab163b0282a8556f7a5ca495435d874f630500ba3decad806889d5f6",
+  "wnetrze_bunkier_01/kanister_cpn.glb": "da6e3b550e9b859f69a9ef9405a6d615fa7eff2fa7d3d05af90e45029f56bccf",
+  "wnetrze_bunkier_01/katalog.json": "ac4a20f19fe2da293f86061e02e382721928a694a19901edf23262efa25b2740",
+  "wnetrze_bunkier_01/kompresor.glb": "bc22f64b61da9dae83395c7e7cc2cde5f7fdcb10ae94aab655b1e2c7ee460117",
+  "wnetrze_bunkier_01/krzeslo_biurowe.glb": "889f39116cf057e92bda2d8c85fc0647078a63d8ca544776cb1119ef07eb55f1",
+  "wnetrze_bunkier_01/kujawiak_figura.glb": "c98a67ac561408a605f2328e4dbdcc9e65cf3c48b72786d2c856e6f0f4ff325b",
+  "wnetrze_bunkier_01/kujawiak_tabliczka.glb": "f3d103ba463ba17e13bf3422ec44d4eaf3a08acd9dcc55791e14eecfca1cf0fd",
+  "wnetrze_bunkier_01/mapa_wojewodztw.glb": "37ebf71ce2e1c364acafeec3268acfe07d3ff7d7defcf0c3c3d6493aee234270",
+  "wnetrze_bunkier_01/maszyna_do_opon.glb": "e128f500b85acab6a3931349da6e3c71f440d9ff753140aa6a32dafc0d7619c8",
+  "wnetrze_bunkier_01/mundur_milicji.glb": "103e95a31fbf624aa8084313987491b117c2c466817bee14d6295b39ef5b5302",
+  "wnetrze_bunkier_01/opony_stos.glb": "bda57d1c0ad88660338e488c23c9d96c90a9454845f04de9bd7fd2c3ada0f26d",
+  "wnetrze_bunkier_01/orzel.glb": "8a1fdee5234fd11d4a9c8ae5255f50d9c5e01afe81cae971d977d5d5c694733d",
+  "wnetrze_bunkier_01/piec_kaflowy.glb": "d44d66abc0a992c0199cadaef6a836f254fa3073de73eb9c8e4bf0153f4e67ac",
+  "wnetrze_bunkier_01/plakat_cieslewicz.glb": "af574bd20a4b2267257b000f1d05634bafaf3822c531682e44cd40a7b5373413",
+  "wnetrze_bunkier_01/plakat_glosy.glb": "f6f69a74f70847e3fa9fbd4e56c4b6cd15966118e716dad688afed59a99b6155",
+  "wnetrze_bunkier_01/proporczyk_zawisza.glb": "f62147efa7703b9335314d845cb6972d887f18f1db9a19102af266f89a210078",
+  "wnetrze_bunkier_01/radio_dorota.glb": "8779eece5a4b43da32bb5e1ea2930c871b18fb91d340a071a76020d9642e85c7",
+  "wnetrze_bunkier_01/silnik_na_stojaku.glb": "9bbe29867b192dbd445d2df51701b159f0300ec759ab95f2492d67272f67c364",
+  "wnetrze_bunkier_01/szklanka_herbaty.glb": "2f57b330ae5a14acc22817ff7b9cd4cc08ab638d686383e76dd16e43ad0fd14d",
+  "wnetrze_bunkier_01/tablica_kasowniki.glb": "32c70460973d277e42cefe3f74fe383f65d062e94942efe01d8ecef7900300b3",
+  "wnetrze_bunkier_01/tablica_pzpr.glb": "396430ff57953256b5908510703d2f382d77c4d9f079ba6cb0619dbb6bd5e1ae",
+  "wnetrze_bunkier_01/tablica_rzeczy_niemozliwe.glb": "30bce0a16ba6f06138ce6b8800e43a6ace581d62729181279a2c34a49407221b",
+  "wnetrze_bunkier_01/tablica_warsztat.glb": "b932d3c97ba05fa5add9066484e2c16c0c76574876c51c3a9ae33875dc3decf7",
+  "wnetrze_bunkier_01/tabliczka_fso.glb": "1100f3958343e13ae0972a74ede92febbaed3be1c261269c1ebb2e780bd91420",
+  "wnetrze_bunkier_01/tabliczka_przystanek.glb": "8ec10641ffa6d00b4c95550c57ec0510f04fe64d25793df7ae5d778d158e2214",
+  "wnetrze_bunkier_01/telefon.glb": "cafb6f78eb82ccf42008dbb6da5d1507f104fdc18109ee23a147ca5491857ab6",
+  "wnetrze_bunkier_01/telewizor_neptun.glb": "0aa2637d3cd1e86c3e9558caa41cc4abc3146ccc3805b0eeb1b6f7e22822c3ca",
+  "wnetrze_bunkier_01/zegar_metron.glb": "da32789439625add2985270b866835b9039dba47095a86ab9eb328bfc56f07e9"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
