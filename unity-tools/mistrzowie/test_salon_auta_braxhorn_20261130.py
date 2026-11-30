@@ -108,5 +108,34 @@ class PlakatIVip(unittest.TestCase):
         self.assertNotIn("drewno", o)                                                   # the teak desk is gone
 
 
+class KonfiguratorModele(unittest.TestCase):
+    KONF = (ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsKonfigurator.cs").read_text(encoding="utf-8")
+
+    def test_every_braxhorn_car_at_the_configurator(self):
+        # 17:44 "wszystkie samochody … powinny być w konfiguratorze"; 17:45 "musi się zgadzać z tym, co mamy na stanie"
+        self.assertIn("if (string.IsNullOrEmpty(a.paczka) || a.konfig) continue;", SALON)
+        self.assertIn("var k = a; k.x = baza.x; k.z = baza.z; k.yaw = baza.yaw; k.obrotnica = false; k.pietro = false;", SALON)
+        self.assertIn("try { Postaw(g, k, true); }", SALON)
+        self.assertIn("if (konfModel) { root.gameObject.SetActive(false); return true; }", SALON)       # hidden, no AKCJA
+        self.assertIn("if (!konfModel) Ekspozycja.Add(", SALON)
+        self.assertIn("konfigurator.modele = konfModele.Select(km => new BraxChampionsKonfigurator.Model", SALON)
+        # the paint names agree with the pack's tool (the configurator repaints those materials)
+        for plik, farba in re.findall(r'plik = "([a-z0-9_]+)", paczka = PaczkaAut,[^}]*?farba = "([^"]+)"', SALON, re.S):
+            self.assertIn("%s:" % plik, TOOL)
+            self.assertIn("lakier: '%s'" % farba, TOOL)
+        # the plinth takes the longest model
+        self.assertIn("L = (a.konfig ? Auta.Where(c => !string.IsNullOrEmpty(c.paczka)).Max(c => c.dlugosc) : a.dlugosc) + .5f", SALON)
+
+    def test_the_screen_switches_the_model(self):
+        u = self.KONF.split("public void UstawModel(int m, bool zaloz = true)", 1)[1].split("\n    void WybierzModel", 1)[0]
+        self.assertIn("modele[i].korzen.SetActive(i == model);", u)
+        self.assertIn("nadwozie = md.nadwozie ?? new Renderer[0]; gniazda = md.gniazda ?? new int[0];", u)
+        self.assertIn("wlasny = null;", u)
+        self.assertIn("Maluj(wybrany);", u)                                                  # the chosen paint and rims carry over
+        self.assertIn('ZapisModel = "brax_salon_konfigurator_model"', self.KONF)
+        self.assertIn('fabryczny ? "FABRYCZNY"', self.KONF)                                   # a model with its paint in its texture
+        self.assertIn("if (ui.Przycisk(b, Krotko(modele[k].nazwa)", self.KONF)
+
+
 if __name__ == "__main__":
     unittest.main()

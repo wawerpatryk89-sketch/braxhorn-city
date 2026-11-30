@@ -21,6 +21,13 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour
     public BraxSeat[] siedziska = new BraxSeat[0]; public string[] felgiNazwy = new string[0]; public GameObject[] felgiGrupy = new GameObject[0];
     public Renderer[] felgaWlasna = new Renderer[0]; public Rect[] polaFelg = new Rect[0]; public int felga;
     public GameObject[] oponyGrupy = new GameObject[0]; public int[] cale = new int[0];
+    public sealed class Model
+    {
+        public string nazwa, plik; public GameObject korzen; public Renderer[] nadwozie = new Renderer[0]; public int[] gniazda = new int[0];
+        public Renderer[] felgaWlasna = new Renderer[0]; public GameObject[] felgiGrupy = new GameObject[0]; public GameObject[] oponyGrupy = new GameObject[0];
+    }
+    public Model[] modele = new Model[0]; public int model;
+    public void UstawModel(int m, bool zaloz = true) { model = m; }
 }
 namespace UnityEngine
 {

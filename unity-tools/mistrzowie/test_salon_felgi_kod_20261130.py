@@ -81,8 +81,9 @@ class FelgiZKodu(unittest.TestCase):
 class KonfiguratorFelgi(unittest.TestCase):
     def test_the_car_gets_the_rims(self):
         # the BRAXHORN roadster: its four Wheel_ nodes; each whole wheel (rim, tyre, disc) hidden under a code wheel
-        self.assertIn('lakier = "01 Garnet metallic | lacquer", kola = "Wheel_"', SALON)
-        self.assertIn("if (!string.IsNullOrEmpty(a.lakier)) KonfFelgi(root, copy, a);", SALON)
+        self.assertIn('konfig = true, farba = "01 Garnet metallic | lacquer", kola = "Wheel_"', SALON)
+        self.assertIn("if (km != null) KonfFelgi(root, copy, a, km);", SALON)
+        self.assertEqual(SALON.count('kola = "Wheel_"'), 7); self.assertEqual(SALON.count('kola = "wheel assembly"'), 1)   # the Metalik's wheels
         f = body(SALON, "static void KonfFelgi(", "\n    }\n")
         self.assertIn("t.name.Contains(a.kola) && !(t.parent && t.parent.name.Contains(a.kola))", f)   # the top-most wheel nodes
         self.assertIn("srodki.Count != 4", f)
@@ -106,14 +107,16 @@ class KonfiguratorFelgi(unittest.TestCase):
         self.assertIn("PlayerPrefs.SetInt(ZapisFelg, felga);", w)
         self.assertIn("naAuto = true;", w)                                            # shown on the car
         p = body(KONF, "public void Panel(int i, U ui)", "\n    public void Wstal")
-        self.assertIn('string dalej = trybRozm ? "LAKIER" : trybFelg ? (nr > 0 ? "ROZMIAR" : "LAKIER") : "FELGI";', p)   # LAKIER, FELGI, ROZMIAR
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = true; trybRozm = false; WybierzFelgi(k); }", p)   # the rims on his picture
+        # MODEL, LAKIER, FELGI, ROZMIAR
+        self.assertIn('string dalej = trybModel ? "LAKIER" : trybRozm ? (nm > 1 ? "MODEL" : "LAKIER") : trybFelg ? (nr > 0 ? "ROZMIAR" : nm > 1 ? "MODEL" : "LAKIER") : nf > 0 ? "FELGI" : "MODEL";', p)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = true; trybRozm = false; trybModel = false; WybierzFelgi(k); }", p)   # the rims on his picture
         # the size: the chosen rims scaled from 19", that size's tyres on; saved
         z2 = body(KONF, "public void Zaloz(int k)", "\n    void WybierzRozmiar")
         self.assertIn("g.GetChild(c).localScale = Vector3.one * (cale[rozmiar] / 19f);", z2)
         self.assertIn("oponyGrupy[s].SetActive(felga > 0 && s == rozmiar);", z2)
         self.assertIn('ZapisRozm = "brax_salon_konfigurator_rozmiar"', KONF)
-        self.assertIn("konfigurator.oponyGrupy = konfOpony ?? new GameObject[0]; konfigurator.cale = Cale;", SALON)
+        self.assertIn("felgiGrupy = km.felgi ?? new GameObject[0], oponyGrupy = km.opony ?? new GameObject[0],", SALON)
+        self.assertIn("konfigurator.cale = Cale;", SALON)
         self.assertIn('new[] { "SERYJNE" }.Concat(BraxChampionsFelgiKod.Wzory.Select(w => w.nazwa))', SALON)
         self.assertIn("public static readonly float[] KonfFelgaDuza = { 806f, 222f, 1050f, 468f };", SALON)
 

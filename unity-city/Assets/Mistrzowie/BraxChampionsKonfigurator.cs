@@ -14,10 +14,28 @@ using U = BraxChampionsStanowisko.Ui;
 // ones the five rims made in code (BraxChampionsFelgiKod) - the car's own rim hidden, the chosen set on; the camera goes to
 // the car to show them. The two stools at the counter are its seats: sitting down opens it (16:51 "Normalnie siadasz, akcja
 // i wybierasz"). ROZMIAR (18:08 "rozmiar można dać do wyboru od 17 do 21"): the code rims at 17-21" - the rim scaled, the
-// tyre of that size on (a bigger rim, a lower tyre, the wheel the same). OPCJE do nothing yet.
+// tyre of that size on (a bigger rim, a lower tyre, the wheel the same). MODEL (17:44 "wszystkie samochody … powinny być w
+// konfiguratorze"; 17:45 "musi się zgadzać z tym, co mamy na stanie"): every BRAXHORN car of the salon stands in turn at the
+// configurator (one copy each, hidden but the chosen); the paint, the rims and the size carry over. OPCJE do nothing yet.
 public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu
 {
-    public const string Zapis = "brax_salon_konfigurator_lakier", ZapisFelg = "brax_salon_konfigurator_felgi", ZapisRozm = "brax_salon_konfigurator_rozmiar";
+    public const string Zapis = "brax_salon_konfigurator_lakier", ZapisFelg = "brax_salon_konfigurator_felgi", ZapisRozm = "brax_salon_konfigurator_rozmiar",
+                        ZapisModel = "brax_salon_konfigurator_model";
+
+    /// <summary>One car the configurator can show (the editor fills them).</summary>
+    [System.Serializable]
+    public sealed class Model
+    {
+        public string nazwa, plik;
+        public GameObject korzen;                                   // its copy at the configurator (only the chosen one on)
+        public Renderer[] nadwozie = new Renderer[0];               // its paint: the renderer ...
+        public int[] gniazda = new int[0];                          // ... and the slot (none: its paint is in its texture)
+        public Renderer[] felgaWlasna = new Renderer[0];            // its own wheels
+        public GameObject[] felgiGrupy = new GameObject[0];         // [0] null, then each design's four code rims
+        public GameObject[] oponyGrupy = new GameObject[0];         // per size: its four code tyres
+    }
+    public Model[] modele = new Model[0];
+    public int model;
 
     public string nazwa = "KONFIGURATOR";
     public string auto = "";                                    // the car's name in the top bar
@@ -50,18 +68,47 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
 
     int Ile => Mathf.Min(Mathf.Min(pola.Length, nazwy.Length), Mathf.Min(lakiery.Length, podglady.Length));
     int IleFelg => felgiGrupy != null && felgiNazwy != null && felgaWlasna != null && felgaWlasna.Length > 0 ? Mathf.Min(felgiGrupy.Length, felgiNazwy.Length) : 0;
-    bool trybFelg, trybRozm;
+    bool trybFelg, trybRozm, trybModel;
     int IleRozm => oponyGrupy != null && cale != null ? Mathf.Min(oponyGrupy.Length, cale.Length) : 0;
 
     void OnEnable()
     {
         BraxInterakcje.Dodaj(this);
+        if (modele != null && modele.Length > 0) UstawModel(Mathf.Clamp(PlayerPrefs.GetInt(ZapisModel, 0), 0, modele.Length - 1), false);
         Maluj(Mathf.Clamp(PlayerPrefs.GetInt(Zapis, 0), 0, Mathf.Max(0, Ile - 1)));
         if (IleRozm > 0) rozmiar = Mathf.Clamp(PlayerPrefs.GetInt(ZapisRozm, 2), 0, IleRozm - 1);
         if (IleFelg > 0) Zaloz(Mathf.Clamp(PlayerPrefs.GetInt(ZapisFelg, 0), 0, IleFelg - 1));
         if (siedziska != null) foreach (var s in siedziska) if (s) BraxChampionsStanowisko.Rejestruj(this, s, 0);
     }
     void OnDisable() { BraxInterakcje.Usun(this); }
+
+    // ---------------- the model
+    /// <summary>The model m at the configurator: its copy on (the others off), its paint, wheels and tyres the screen's;
+    /// the chosen paint, rims and size put on it.</summary>
+    public void UstawModel(int m, bool zaloz = true)
+    {
+        if (modele == null || modele.Length == 0) return;
+        model = Mathf.Clamp(m, 0, modele.Length - 1);
+        for (int i = 0; i < modele.Length; i++) if (modele[i] != null && modele[i].korzen) modele[i].korzen.SetActive(i == model);
+        var md = modele[model];
+        auto = md.nazwa;
+        samochod = md.korzen ? md.korzen.transform : null;
+        nadwozie = md.nadwozie ?? new Renderer[0]; gniazda = md.gniazda ?? new int[0];
+        felgaWlasna = md.felgaWlasna ?? new Renderer[0]; felgiGrupy = md.felgiGrupy ?? new GameObject[0]; oponyGrupy = md.oponyGrupy ?? new GameObject[0];
+        wlasny = null;                                           // (the new car's own paint is read again)
+        if (!zaloz) return;
+        Maluj(wybrany);
+        if (IleFelg > 0) Zaloz(Mathf.Clamp(felga, 0, IleFelg - 1));
+    }
+    void WybierzModel(int m)
+    {
+        if (m == model) { naAuto = true; return; }
+        UstawModel(m);
+        PlayerPrefs.SetInt(ZapisModel, model);
+        naAuto = true;
+        Debug.Log("BRAXHORN_KONFIGURATOR model=" + auto);
+    }
+    static string Krotko(string n) => n != null && n.StartsWith("BRAXHORN ") ? n.Substring(9) : n;
 
     // ---------------- the paint
     /// <summary>The car and the picture's car in the paint k (0 = the car's own red).</summary>
@@ -177,21 +224,37 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         // the bottom panel: what is chosen, LAKIER / FELGI, its choices, the look at the car
         var nazR = new Rect(r.x + p, y, r.width * .19f, h);
         int nr = IleRozm; if (nr <= 0) trybRozm = false;
-        ui.Pole(nazR, trybRozm ? "ROZMIAR" : trybFelg ? "FELGI" : "LAKIER",
-                trybRozm ? (felga > 0 ? cale[rozmiar] + "\" · " + felgiNazwy[felga] : "SERYJNE") : trybFelg ? felgiNazwy[felga] : nazwy[wybrany], U.Krem);
-        var trR = new Rect(nazR.xMax + p, y + h * .1f, nf > 0 ? r.width * .1f : 0f, h * .8f);
-        // LAKIER -> FELGI -> ROZMIAR -> LAKIER
-        string dalej = trybRozm ? "LAKIER" : trybFelg ? (nr > 0 ? "ROZMIAR" : "LAKIER") : "FELGI";
-        if (nf > 0 && ui.Przycisk(trR, dalej, new Color(.16f, .16f, .18f), U.Krem, true, false))
+        int nm = modele != null ? modele.Length : 0; if (nm <= 1) trybModel = false;
+        bool fabryczny = nadwozie == null || nadwozie.Length == 0;
+        ui.Pole(nazR, trybModel ? "MODEL" : trybRozm ? "ROZMIAR" : trybFelg ? "FELGI" : "LAKIER",
+                trybModel ? Krotko(auto) : trybRozm ? (felga > 0 ? cale[rozmiar] + "\" · " + felgiNazwy[felga] : "SERYJNE") : trybFelg ? felgiNazwy[felga] : fabryczny ? "FABRYCZNY" : nazwy[wybrany], U.Krem);
+        var trR = new Rect(nazR.xMax + p, y + h * .1f, nf > 0 || nm > 1 ? r.width * .1f : 0f, h * .8f);
+        // MODEL -> LAKIER -> FELGI -> ROZMIAR -> MODEL
+        string dalej = trybModel ? "LAKIER" : trybRozm ? (nm > 1 ? "MODEL" : "LAKIER") : trybFelg ? (nr > 0 ? "ROZMIAR" : nm > 1 ? "MODEL" : "LAKIER") : nf > 0 ? "FELGI" : "MODEL";
+        if ((nf > 0 || nm > 1) && ui.Przycisk(trR, dalej, new Color(.16f, .16f, .18f), U.Krem, true, false))
         {
-            if (trybRozm) { trybRozm = false; trybFelg = false; }
-            else if (trybFelg) { if (nr > 0) trybRozm = true; else trybFelg = false; }
-            else trybFelg = true;
+            if (trybModel) { trybModel = false; trybFelg = false; trybRozm = false; }
+            else if (trybRozm) { trybRozm = false; trybFelg = false; trybModel = nm > 1; }
+            else if (trybFelg) { if (nr > 0) trybRozm = true; else { trybFelg = false; trybModel = nm > 1; } }
+            else if (nf > 0) trybFelg = true;
+            else trybModel = true;
         }
         var autoR = new Rect(r.xMax - p - r.width * .17f, y, r.width * .17f, h);
         float sx = (nf > 0 ? trR.xMax : nazR.xMax) + p;
         var srR = new Rect(sx, y, autoR.x - sx - p, h);
-        if (trybRozm)
+        if (trybModel)
+        {
+            int rz = nm > 4 ? 2 : 1, wr = (nm + rz - 1) / rz;
+            float bw = (srR.width - (wr - 1) * p * .5f) / wr, bh = (h * .8f - (rz - 1) * p * .5f) / rz;
+            for (int k = 0; k < nm; k++)
+            {
+                int kr = k / wr, kc = k % wr;
+                var b = new Rect(srR.x + kc * (bw + p * .5f), y + h * .1f + kr * (bh + p * .5f), bw, bh);
+                bool ten = k == model;
+                if (ui.Przycisk(b, Krotko(modele[k].nazwa), ten ? U.Czerwien : new Color(.16f, .16f, .18f), U.Krem, true, false, ten ? Color.white : new Color(1f, 1f, 1f, .25f))) WybierzModel(k);
+            }
+        }
+        else if (trybRozm)
         {
             float bw = (srR.width - (nr - 1) * p * .5f) / nr;
             for (int k = 0; k < nr; k++)
@@ -231,14 +294,14 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         {
             var q = pola[k];
             Vector3 a = Punkt(q.xMin, q.yMin), b = Punkt(q.xMax, q.yMin), c = Punkt(q.xMax, q.yMax), d = Punkt(q.xMin, q.yMax);
-            if (ui.Dotyk(a, b, c, d)) { trybFelg = false; trybRozm = false; Wybierz(k); }
+            if (ui.Dotyk(a, b, c, d)) { trybFelg = false; trybRozm = false; trybModel = false; Wybierz(k); }
             if (k == wybrany) ui.Obrys(a, b, c, d, Color.white, Mathf.Max(2f, ui.s * .005f));
         }
         for (int k = 0; k < Mathf.Min(nf, polaFelg != null ? polaFelg.Length : 0); k++)
         {
             var q = polaFelg[k];
             Vector3 a = Punkt(q.xMin, q.yMin), b = Punkt(q.xMax, q.yMin), c = Punkt(q.xMax, q.yMax), d = Punkt(q.xMin, q.yMax);
-            if (ui.Dotyk(a, b, c, d)) { trybFelg = true; trybRozm = false; WybierzFelgi(k); }
+            if (ui.Dotyk(a, b, c, d)) { trybFelg = true; trybRozm = false; trybModel = false; WybierzFelgi(k); }
             if (k == felga && k > 0) ui.Obrys(a, b, c, d, Color.white, Mathf.Max(2f, ui.s * .005f));
         }
     }

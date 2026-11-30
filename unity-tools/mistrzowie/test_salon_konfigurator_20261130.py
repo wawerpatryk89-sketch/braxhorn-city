@@ -130,7 +130,7 @@ class Gra(unittest.TestCase):
         self.assertIn("public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu", KONF)
         self.assertIn("BraxChampionsStanowisko.Wejdz(this, 0);", KONF)
         self.assertIn("BraxChampionsStanowisko.Kadruj(cam, ekran.position, -ekran.forward, ekran.up, szer, wys, out oko, out obrot);", KONF)
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = false; trybRozm = false; Wybierz(k); }", KONF)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = false; trybRozm = false; trybModel = false; Wybierz(k); }", KONF)
         # the picture's car: the cut-out's material swapped; the real car: a property block on the paint's slots (the shared
         # material is never written), over what the car builder set, the car's own paint kept for the first swatch
         self.assertIn("podglad.sharedMaterial = podglady[wybrany];", KONF)
@@ -153,9 +153,9 @@ class Gra(unittest.TestCase):
 
     def test_the_car_is_the_red_braxhorn_roadster_and_its_paint_is_a_plain_material(self):
         # (owner 17:45 "konfigurator musi się zgadzać z tym, co mamy na stanie"): one of our cars - the garnet roadster
-        m = re.search(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f, yaw = [-0-9.]+f,\s+lakier = "([^"]+)"', SRC)
+        m = re.search(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f, yaw = [-0-9.]+f,\s+konfig = true, farba = "([^"]+)"', SRC)
         self.assertEqual((m.group(1), m.group(2), m.group(5)), ("roadster_bx10009", "BRAXHORN ROADSTER", "01 Garnet metallic | lacquer"))
-        self.assertEqual(SRC.count("lakier = \""), 1)
+        self.assertEqual(SRC.count("konfig = true"), 1)
         # it stands by the configurator (the counter at x 1080, the screen on the south wall)
         self.assertLess(abs(float(m.group(3)) - 1080.0), 10.0); self.assertLess(float(m.group(4)) - 262.0, 8.0)
         # the pack's tool names that paint (a plain colour, no map: the property block repaints it) and keeps it
@@ -163,9 +163,9 @@ class Gra(unittest.TestCase):
         self.assertIn("roadster_bx10009:   { src: 'Braxhorn_Roadster_BX10009.glb',        nazwa: 'BRAXHORN ROADSTER',       dl: 4.45, lakier: '01 Garnet metallic | lacquer' },", tool)
         self.assertIn("if (a.lakier && !lakier) throw new Error(key + ': no paint material ' + a.lakier);", tool)
         # read before the PBR conversion replaces the materials; wired after the cars stand
-        self.assertLess(SRC.index("if (ms[i] && ms[i].name == a.lakier) konfLakier.Add((r, i));"), SRC.index("BraxChampionsCarBuilder.ApplyCarPbr(copy);"))
+        self.assertLess(SRC.index("if (ms[i] && ms[i].name == a.farba) km.lakier.Add((r, i));"), SRC.index("BraxChampionsCarBuilder.ApplyCarPbr(copy);"))
         self.assertIn("        PodlaczKonfigurator();\n", SRC)
-        self.assertIn("konfigurator = null; konfAuto = null; konfAutoStoi = false; konfLakier.Clear();", SRC)
+        self.assertIn("konfigurator = null; konfModele.Clear(); konfSiedziska.Clear();", SRC)
 
 
 if __name__ == "__main__":
