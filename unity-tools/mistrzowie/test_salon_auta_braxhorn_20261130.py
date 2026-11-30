@@ -137,5 +137,32 @@ class KonfiguratorModele(unittest.TestCase):
         self.assertIn("if (ui.Przycisk(b, Krotko(modele[k].nazwa)", self.KONF)
 
 
+class TablicaNick(unittest.TestCase):
+    KONF = (ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsKonfigurator.cs").read_text(encoding="utf-8")
+    TAB = (ROOT / "unity-city/Assets/Mistrzowie/BraxTablica.cs").read_text(encoding="utf-8")
+
+    def test_the_players_nick_on_the_plates(self):
+        # 17:51 "tablica rejestracyjna z nickiem gracza … To akceptuję na pewno"
+        self.assertTrue((ROOT / "unity-city/Assets/Mistrzowie/BraxTablica.cs.meta").is_file())
+        self.assertIn('public const string ZapisNick = "brax_gracz_nick";', self.TAB)
+        self.assertIn("case 'Ł': c = 'L'; break;", self.TAB)                                   # Polish letters to Latin
+        self.assertIn("public const int MaxZnakow = 9;", self.TAB)
+        self.assertIn("float sx = suma > pole ? pole / (float)suma : 1f", self.TAB)              # a long nick narrowed
+        self.assertIn("d[0] != 'B' || d[1] != 'X' || d[2] != 'T' || d[3] != 'B'", self.TAB)
+        tool = (ROOT / "unity-tools/mistrzowie/salon/tablica_nick.py").read_text(encoding="utf-8")
+        self.assertIn('data = bytearray(b"BXTB")', tool)
+        self.assertIn('PACK, TARGET = "braxhorn-sklep-salon-tablica-01", "pojazdy_salon_tablica"', tool)
+        m = json.loads((ROOT / "unity-city/Prywatne/braxhorn-sklep-salon-tablica-01/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(m["target"], "pojazdy_salon_tablica"); self.assertEqual(list(m["files"]), ["pojazdy_salon_tablica/tablica.bytes"])
+        # its own target: two packs on one target would replace each other (install_sklep_modele removes the folder)
+        self.assertNotEqual(m["target"], "pojazdy_salon_01")
+        self.assertIn('public const string TablicaPlik = BraxMiastoAssety.Baza + "pojazdy_salon_tablica/tablica.bytes";', SALON)
+        self.assertIn('if (ms[i].name.StartsWith("Rejestracja")) km.tablice.Add((r, i));', SALON)
+        # the screen: TABLICA, the phone's keyboard, the plates by a property block
+        self.assertIn('TouchScreenKeyboard.Open(wpis, TouchScreenKeyboardType.Default, false, false, false, false, "NICK NA TABLICĘ", BraxTablica.MaxZnakow)', self.KONF)
+        self.assertIn("blokT.SetTexture(MainTex, tablicaTex);", self.KONF)
+        self.assertIn("if (tablica) tryby.Add(TrTablica);", self.KONF)
+
+
 if __name__ == "__main__":
     unittest.main()

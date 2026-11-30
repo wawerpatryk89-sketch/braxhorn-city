@@ -130,7 +130,7 @@ class Gra(unittest.TestCase):
         self.assertIn("public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu", KONF)
         self.assertIn("BraxChampionsStanowisko.Wejdz(this, 0);", KONF)
         self.assertIn("BraxChampionsStanowisko.Kadruj(cam, ekran.position, -ekran.forward, ekran.up, szer, wys, out oko, out obrot);", KONF)
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = false; trybRozm = false; trybModel = false; Wybierz(k); }", KONF)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { tryb = TrLakier; Wybierz(k); }", KONF)
         # the picture's car: the cut-out's material swapped; the real car: a property block on the paint's slots (the shared
         # material is never written), over what the car builder set, the car's own paint kept for the first swatch
         self.assertIn("podglad.sharedMaterial = podglady[wybrany];", KONF)
@@ -163,7 +163,7 @@ class Gra(unittest.TestCase):
         self.assertIn("roadster_bx10009:   { src: 'Braxhorn_Roadster_BX10009.glb',        nazwa: 'BRAXHORN ROADSTER',       dl: 4.45, lakier: '01 Garnet metallic | lacquer' },", tool)
         self.assertIn("if (a.lakier && !lakier) throw new Error(key + ': no paint material ' + a.lakier);", tool)
         # read before the PBR conversion replaces the materials; wired after the cars stand
-        self.assertLess(SRC.index("if (ms[i] && ms[i].name == a.farba) km.lakier.Add((r, i));"), SRC.index("BraxChampionsCarBuilder.ApplyCarPbr(copy);"))
+        self.assertLess(SRC.index("if (!string.IsNullOrEmpty(a.farba) && ms[i].name == a.farba) km.lakier.Add((r, i));"), SRC.index("BraxChampionsCarBuilder.ApplyCarPbr(copy);"))
         self.assertIn("        PodlaczKonfigurator();\n", SRC)
         self.assertIn("konfigurator = null; konfModele.Clear(); konfSiedziska.Clear();", SRC)
 

@@ -1,0 +1,19 @@
+{
+ "source": "Właściciel 30.11.2026 17:51: \"tablica rejestracyjna z nickiem gracza\" - nasza tablica (z paczki aut salonu) bez znaków i litery tablicy; nick gracza nakłada BraxTablica w grze",
+ "target": "pojazdy_salon_tablica",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/pojazdy_salon_tablica (BraxChampionsSalonAuto -> BraxChampionsKonfigurator.tablica)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions)",
+ "tarSha256": "3becf40d809e45adee5b38a80b865232c14b3f40ac91987609e02d0bd4bdf622",
+ "cmsSha256": "76326eb4ecba4259b908846f6197915e4e2e2dd699de442f03c40d8d21004e43",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 287296,
+   "sha256": "76326eb4ecba4259b908846f6197915e4e2e2dd699de442f03c40d8d21004e43"
+  }
+ ],
+ "files": {
+  "pojazdy_salon_tablica/tablica.bytes": "3c332b0d2db661fb205b8bc31cb79701642a14afaeaae73679c3f3a5c4f2a7f2"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

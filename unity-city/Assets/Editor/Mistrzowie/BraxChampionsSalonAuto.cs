@@ -1234,9 +1234,11 @@ public static class BraxChampionsSalonAuto
         public string nazwa, plik; public Transform korzen;
         public readonly List<(Renderer r, int gniazdo)> lakier = new List<(Renderer, int)>();
         public readonly List<Renderer> wlasne = new List<Renderer>();
+        public readonly List<(Renderer r, int gniazdo)> tablice = new List<(Renderer, int)>();
         public GameObject[] felgi, opony;
     }
     static readonly List<KonfModel> konfModele = new List<KonfModel>();
+    public const string TablicaPlik = BraxMiastoAssety.Baza + "pojazdy_salon_tablica/tablica.bytes";
     static readonly List<BraxSeat> konfSiedziska = new List<BraxSeat>();
     // the FELGI field of his picture: the big rim (the car's own) and the five small ones under it (the five designs), pixels
     public static readonly float[] KonfFelgaDuza = { 806f, 222f, 1050f, 468f };
@@ -1423,7 +1425,11 @@ public static class BraxChampionsSalonAuto
             nadwozie = km.lakier.Select(l => l.r).ToArray(), gniazda = km.lakier.Select(l => l.gniazdo).ToArray(),
             felgaWlasna = km.felgi != null ? km.wlasne.ToArray() : new Renderer[0],
             felgiGrupy = km.felgi ?? new GameObject[0], oponyGrupy = km.opony ?? new GameObject[0],
+            tablice = km.tablice.Select(t => t.r).ToArray(), tabliceGniazda = km.tablice.Select(t => t.gniazdo).ToArray(),
         }).ToArray();
+        // the plate for the player's nick (owner 17:51; salon/tablica_nick.py, the pack salon-tablica)
+        konfigurator.tablica = AssetDatabase.LoadAssetAtPath<TextAsset>(TablicaPlik);
+        if (!konfigurator.tablica) BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_TABLICA " + TablicaPlik + " missing: no TABLICA in the configurator");
         konfigurator.cale = Cale;
         konfigurator.felgiNazwy = new[] { "SERYJNE" }.Concat(BraxChampionsFelgiKod.Wzory.Select(w => w.nazwa)).ToArray();
         var pola = new List<Rect> { Rect.MinMaxRect(KonfFelgaDuza[0] / KonfPxW, KonfFelgaDuza[1] / KonfPxH, KonfFelgaDuza[2] / KonfPxW, KonfFelgaDuza[3] / KonfPxH) };
@@ -1437,7 +1443,7 @@ public static class BraxChampionsSalonAuto
         // ZOBACZ AUTO: from the hall's side, three quarters on its front
         konfigurator.okoAuta = new Vector3(a.x - 4.6f, FFL0 + 1.5f, a.z + 4.4f) * K; konfigurator.celAuta = new Vector3(a.x, FFL0 + .62f, a.z) * K;
         Debug.Log("MISTRZOWIE_SALON_KONFIGURATOR models=" + konfigurator.modele.Length + " (" + string.Join(", ", konfModele.Select(m => m.plik + ":" + m.lakier.Count + "/" + m.wlasne.Count)) + ")" +
-                  " paints=" + KonfNazwy.Length + " rims=" + konfigurator.felgiNazwy.Length + " sizes=" + Cale.Length + " seats=" + konfigurator.siedziska.Length);
+                  " plates=" + konfModele.Sum(m => m.tablice.Count) + " paints=" + KonfNazwy.Length + " rims=" + konfigurator.felgiNazwy.Length + " sizes=" + Cale.Length + " seats=" + konfigurator.siedziska.Length);
     }
 
     // ================================================================ the cars, the palms, the lights
@@ -1485,12 +1491,16 @@ public static class BraxChampionsSalonAuto
         {
             km = new KonfModel { nazwa = a.nazwa, plik = a.plik, korzen = root };
             konfModele.Add(km);
-            if (!string.IsNullOrEmpty(a.farba))
-                foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
+            foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++)
                 {
-                    var ms = r.sharedMaterials;
-                    for (int i = 0; i < ms.Length; i++) if (ms[i] && ms[i].name == a.farba) km.lakier.Add((r, i));
+                    if (!ms[i]) continue;
+                    if (!string.IsNullOrEmpty(a.farba) && ms[i].name == a.farba) km.lakier.Add((r, i));
+                    if (ms[i].name.StartsWith("Rejestracja")) km.tablice.Add((r, i));          // its plates (17:51: the player's nick)
                 }
+            }
         }
         BraxChampionsCarBuilder.ApplyCarPbr(copy);
         Physics.SyncTransforms();

@@ -107,9 +107,10 @@ class KonfiguratorFelgi(unittest.TestCase):
         self.assertIn("PlayerPrefs.SetInt(ZapisFelg, felga);", w)
         self.assertIn("naAuto = true;", w)                                            # shown on the car
         p = body(KONF, "public void Panel(int i, U ui)", "\n    public void Wstal")
-        # MODEL, LAKIER, FELGI, ROZMIAR
-        self.assertIn('string dalej = trybModel ? "LAKIER" : trybRozm ? (nm > 1 ? "MODEL" : "LAKIER") : trybFelg ? (nr > 0 ? "ROZMIAR" : nm > 1 ? "MODEL" : "LAKIER") : nf > 0 ? "FELGI" : "MODEL";', p)
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) { trybFelg = true; trybRozm = false; trybModel = false; WybierzFelgi(k); }", p)   # the rims on his picture
+        # the button walks the car's modes: MODEL > LAKIER > FELGI > ROZMIAR > TABLICA
+        self.assertIn('static readonly string[] TrNazwy = { "MODEL", "LAKIER", "FELGI", "ROZMIAR", "TABLICA" };', KONF)
+        self.assertIn("int nast = tryby[(tryby.IndexOf(tryb) + 1) % tryby.Count];", p)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { tryb = TrFelgi; WybierzFelgi(k); }", p)   # the rims on his picture
         # the size: the chosen rims scaled from 19", that size's tyres on; saved
         z2 = body(KONF, "public void Zaloz(int k)", "\n    void WybierzRozmiar")
         self.assertIn("g.GetChild(c).localScale = Vector3.one * (cale[rozmiar] / 19f);", z2)

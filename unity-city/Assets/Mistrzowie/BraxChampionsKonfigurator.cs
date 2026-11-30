@@ -16,7 +16,9 @@ using U = BraxChampionsStanowisko.Ui;
 // i wybierasz"). ROZMIAR (18:08 "rozmiar można dać do wyboru od 17 do 21"): the code rims at 17-21" - the rim scaled, the
 // tyre of that size on (a bigger rim, a lower tyre, the wheel the same). MODEL (17:44 "wszystkie samochody … powinny być w
 // konfiguratorze"; 17:45 "musi się zgadzać z tym, co mamy na stanie"): every BRAXHORN car of the salon stands in turn at the
-// configurator (one copy each, hidden but the chosen); the paint, the rims and the size carry over. OPCJE do nothing yet.
+// configurator (one copy each, hidden but the chosen); the paint, the rims and the size carry over. TABLICA (17:51 "tablica
+// rejestracyjna z nickiem gracza"): the player types his nick (the phone's keyboard; on a desktop the keys), it goes on the
+// car's plates (BraxTablica) and is kept for his car. OPCJE do nothing yet.
 public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu
 {
     public const string Zapis = "brax_salon_konfigurator_lakier", ZapisFelg = "brax_salon_konfigurator_felgi", ZapisRozm = "brax_salon_konfigurator_rozmiar",
@@ -33,7 +35,10 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         public Renderer[] felgaWlasna = new Renderer[0];            // its own wheels
         public GameObject[] felgiGrupy = new GameObject[0];         // [0] null, then each design's four code rims
         public GameObject[] oponyGrupy = new GameObject[0];         // per size: its four code tyres
+        public Renderer[] tablice = new Renderer[0];                // its plates: the renderer ...
+        public int[] tabliceGniazda = new int[0];                   // ... and the slot
     }
+    public TextAsset tablica;                                       // the blank plate and its letters (the owner's car pack)
     public Model[] modele = new Model[0];
     public int model;
 
@@ -68,7 +73,13 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
 
     int Ile => Mathf.Min(Mathf.Min(pola.Length, nazwy.Length), Mathf.Min(lakiery.Length, podglady.Length));
     int IleFelg => felgiGrupy != null && felgiNazwy != null && felgaWlasna != null && felgaWlasna.Length > 0 ? Mathf.Min(felgiGrupy.Length, felgiNazwy.Length) : 0;
-    bool trybFelg, trybRozm, trybModel;
+    // the panel's modes, in the order its button walks them
+    const int TrModel = 0, TrLakier = 1, TrFelgi = 2, TrRozmiar = 3, TrTablica = 4;
+    static readonly string[] TrNazwy = { "MODEL", "LAKIER", "FELGI", "ROZMIAR", "TABLICA" };
+    int tryb = TrLakier;
+    TouchScreenKeyboard klawiatura; bool edycja; string wpis = "";
+    Texture2D tablicaTex; string tablicaNick; MaterialPropertyBlock blokT;
+    static readonly int MainTex = Shader.PropertyToID("_MainTex");
     int IleRozm => oponyGrupy != null && cale != null ? Mathf.Min(oponyGrupy.Length, cale.Length) : 0;
 
     void OnEnable()
@@ -96,6 +107,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         nadwozie = md.nadwozie ?? new Renderer[0]; gniazda = md.gniazda ?? new int[0];
         felgaWlasna = md.felgaWlasna ?? new Renderer[0]; felgiGrupy = md.felgiGrupy ?? new GameObject[0]; oponyGrupy = md.oponyGrupy ?? new GameObject[0];
         wlasny = null;                                           // (the new car's own paint is read again)
+        Tablice();
         if (!zaloz) return;
         Maluj(wybrany);
         if (IleFelg > 0) Zaloz(Mathf.Clamp(felga, 0, IleFelg - 1));
@@ -109,6 +121,55 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         Debug.Log("BRAXHORN_KONFIGURATOR model=" + auto);
     }
     static string Krotko(string n) => n != null && n.StartsWith("BRAXHORN ") ? n.Substring(9) : n;
+
+    // ---------------- the plates
+    /// <summary>The player's nick on the chosen car's plates (its own plates while he has none).</summary>
+    void Tablice()
+    {
+        if (modele == null || modele.Length == 0 || !tablica) return;
+        var md = modele[model]; if (md == null || md.tablice == null) return;
+        string nick = BraxTablica.Nick;
+        if (!string.IsNullOrEmpty(nick) && (!tablicaTex || tablicaNick != nick))
+        {
+            if (tablicaTex) Destroy(tablicaTex);
+            tablicaTex = BraxTablica.Zrob(tablica.bytes, nick); tablicaNick = nick;
+        }
+        if (blokT == null) blokT = new MaterialPropertyBlock();
+        int n = Mathf.Min(md.tablice.Length, md.tabliceGniazda != null ? md.tabliceGniazda.Length : 0);
+        for (int i = 0; i < n; i++)
+        {
+            var r = md.tablice[i]; if (!r) continue;
+            int g = md.tabliceGniazda[i];
+            r.GetPropertyBlock(blokT, g);
+            if (!string.IsNullOrEmpty(nick) && tablicaTex) blokT.SetTexture(MainTex, tablicaTex); else blokT.Clear();
+            r.SetPropertyBlock(blokT, g);
+        }
+    }
+    void ZapiszNick(string s)
+    {
+        edycja = false; klawiatura = null;
+        BraxTablica.Nick = s;
+        Tablice();
+        naAuto = true;                                           // show it on the car
+        Debug.Log("BRAXHORN_KONFIGURATOR tablica=" + BraxTablica.Nick + " auto=" + auto);
+    }
+    void Update()
+    {
+        if (!edycja) return;
+        if (klawiatura != null)
+        {
+            wpis = BraxTablica.Normalizuj(klawiatura.text);
+            if (klawiatura.status == TouchScreenKeyboard.Status.Done) ZapiszNick(wpis);
+            else if (klawiatura.status == TouchScreenKeyboard.Status.Canceled || klawiatura.status == TouchScreenKeyboard.Status.LostFocus) { edycja = false; klawiatura = null; }
+            return;
+        }
+        foreach (char c in Input.inputString)                    // (a desktop: the keys)
+        {
+            if (c == '\b') { if (wpis.Length > 0) wpis = wpis.Substring(0, wpis.Length - 1); }
+            else if (c == '\n' || c == '\r') { ZapiszNick(wpis); return; }
+            else wpis = BraxTablica.Normalizuj(wpis + c);
+        }
+    }
 
     // ---------------- the paint
     /// <summary>The car and the picture's car in the paint k (0 = the car's own red).</summary>
@@ -219,30 +280,32 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     public void Panel(int i, U ui)
     {
         int n = Ile; if (n <= 0) return;
-        int nf = IleFelg; if (nf <= 0) trybFelg = false;
+        int nf = IleFelg, nr = IleRozm, nm = modele != null ? modele.Length : 0;
         var r = ui.dol; float p = ui.m, h = r.height - 2f * p, y = r.y + p;
-        // the bottom panel: what is chosen, LAKIER / FELGI, its choices, the look at the car
-        var nazR = new Rect(r.x + p, y, r.width * .19f, h);
-        int nr = IleRozm; if (nr <= 0) trybRozm = false;
-        int nm = modele != null ? modele.Length : 0; if (nm <= 1) trybModel = false;
+        // the modes this car has, in the button's order: MODEL > LAKIER > FELGI > ROZMIAR > TABLICA
+        var tryby = new System.Collections.Generic.List<int>();
+        if (nm > 1) tryby.Add(TrModel);
+        tryby.Add(TrLakier);
+        if (nf > 0) tryby.Add(TrFelgi);
+        if (nf > 0 && nr > 0) tryby.Add(TrRozmiar);
+        if (tablica) tryby.Add(TrTablica);
+        if (!tryby.Contains(tryb)) tryb = TrLakier;
+        if (tryb != TrTablica) edycja = false;
         bool fabryczny = nadwozie == null || nadwozie.Length == 0;
-        ui.Pole(nazR, trybModel ? "MODEL" : trybRozm ? "ROZMIAR" : trybFelg ? "FELGI" : "LAKIER",
-                trybModel ? Krotko(auto) : trybRozm ? (felga > 0 ? cale[rozmiar] + "\" · " + felgiNazwy[felga] : "SERYJNE") : trybFelg ? felgiNazwy[felga] : fabryczny ? "FABRYCZNY" : nazwy[wybrany], U.Krem);
-        var trR = new Rect(nazR.xMax + p, y + h * .1f, nf > 0 || nm > 1 ? r.width * .1f : 0f, h * .8f);
-        // MODEL -> LAKIER -> FELGI -> ROZMIAR -> MODEL
-        string dalej = trybModel ? "LAKIER" : trybRozm ? (nm > 1 ? "MODEL" : "LAKIER") : trybFelg ? (nr > 0 ? "ROZMIAR" : nm > 1 ? "MODEL" : "LAKIER") : nf > 0 ? "FELGI" : "MODEL";
-        if ((nf > 0 || nm > 1) && ui.Przycisk(trR, dalej, new Color(.16f, .16f, .18f), U.Krem, true, false))
-        {
-            if (trybModel) { trybModel = false; trybFelg = false; trybRozm = false; }
-            else if (trybRozm) { trybRozm = false; trybFelg = false; trybModel = nm > 1; }
-            else if (trybFelg) { if (nr > 0) trybRozm = true; else { trybFelg = false; trybModel = nm > 1; } }
-            else if (nf > 0) trybFelg = true;
-            else trybModel = true;
-        }
+        // the bottom panel: what is chosen, the next mode, its choices, the look at the car
+        var nazR = new Rect(r.x + p, y, r.width * .19f, h);
+        string nick = edycja ? wpis + "_" : BraxTablica.Nick;
+        ui.Pole(nazR, TrNazwy[tryb],
+                tryb == TrModel ? Krotko(auto) : tryb == TrRozmiar ? (felga > 0 ? cale[rozmiar] + "\" · " + felgiNazwy[felga] : "SERYJNE")
+                : tryb == TrFelgi ? felgiNazwy[felga] : tryb == TrTablica ? (string.IsNullOrEmpty(nick) ? "BEZ NICKU" : nick)
+                : fabryczny ? "FABRYCZNY" : nazwy[wybrany], U.Krem);
+        var trR = new Rect(nazR.xMax + p, y + h * .1f, tryby.Count > 1 ? r.width * .1f : 0f, h * .8f);
+        int nast = tryby[(tryby.IndexOf(tryb) + 1) % tryby.Count];
+        if (tryby.Count > 1 && ui.Przycisk(trR, TrNazwy[nast], new Color(.16f, .16f, .18f), U.Krem, true, false)) tryb = nast;
         var autoR = new Rect(r.xMax - p - r.width * .17f, y, r.width * .17f, h);
-        float sx = (nf > 0 ? trR.xMax : nazR.xMax) + p;
+        float sx = (tryby.Count > 1 ? trR.xMax : nazR.xMax) + p;
         var srR = new Rect(sx, y, autoR.x - sx - p, h);
-        if (trybModel)
+        if (tryb == TrModel)
         {
             int rz = nm > 4 ? 2 : 1, wr = (nm + rz - 1) / rz;
             float bw = (srR.width - (wr - 1) * p * .5f) / wr, bh = (h * .8f - (rz - 1) * p * .5f) / rz;
@@ -254,7 +317,21 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
                 if (ui.Przycisk(b, Krotko(modele[k].nazwa), ten ? U.Czerwien : new Color(.16f, .16f, .18f), U.Krem, true, false, ten ? Color.white : new Color(1f, 1f, 1f, .25f))) WybierzModel(k);
             }
         }
-        else if (trybRozm)
+        else if (tryb == TrTablica)
+        {
+            // the plate: WPISZ NICK opens the phone's keyboard (a desktop: type, ENTER), ZAPISZ puts it on the car
+            var b = new Rect(srR.x, y + h * .1f, srR.width * .45f, h * .8f);
+            if (ui.Przycisk(b, edycja ? "ZAPISZ" : "WPISZ NICK", edycja ? U.Czerwien : new Color(.16f, .16f, .18f), U.Krem, true, false))
+            {
+                if (edycja) ZapiszNick(wpis);
+                else
+                {
+                    edycja = true; wpis = BraxTablica.Nick;
+                    klawiatura = TouchScreenKeyboard.isSupported ? TouchScreenKeyboard.Open(wpis, TouchScreenKeyboardType.Default, false, false, false, false, "NICK NA TABLICĘ", BraxTablica.MaxZnakow) : null;
+                }
+            }
+        }
+        else if (tryb == TrRozmiar)
         {
             float bw = (srR.width - (nr - 1) * p * .5f) / nr;
             for (int k = 0; k < nr; k++)
@@ -264,7 +341,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
                 if (ui.Przycisk(b, cale[k] + "\"", ten ? U.Czerwien : new Color(.16f, .16f, .18f), U.Krem, true, false, ten ? Color.white : new Color(1f, 1f, 1f, .25f))) WybierzRozmiar(k);
             }
         }
-        else if (trybFelg)
+        else if (tryb == TrFelgi)
         {
             // twelve designs and the car's own: two rows of buttons past seven (owner 17:58 "więcej rodzai")
             int rz = nf > 7 ? 2 : 1, wr = (nf + rz - 1) / rz;
@@ -294,16 +371,16 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         {
             var q = pola[k];
             Vector3 a = Punkt(q.xMin, q.yMin), b = Punkt(q.xMax, q.yMin), c = Punkt(q.xMax, q.yMax), d = Punkt(q.xMin, q.yMax);
-            if (ui.Dotyk(a, b, c, d)) { trybFelg = false; trybRozm = false; trybModel = false; Wybierz(k); }
+            if (ui.Dotyk(a, b, c, d)) { tryb = TrLakier; Wybierz(k); }
             if (k == wybrany) ui.Obrys(a, b, c, d, Color.white, Mathf.Max(2f, ui.s * .005f));
         }
         for (int k = 0; k < Mathf.Min(nf, polaFelg != null ? polaFelg.Length : 0); k++)
         {
             var q = polaFelg[k];
             Vector3 a = Punkt(q.xMin, q.yMin), b = Punkt(q.xMax, q.yMin), c = Punkt(q.xMax, q.yMax), d = Punkt(q.xMin, q.yMax);
-            if (ui.Dotyk(a, b, c, d)) { trybFelg = true; trybRozm = false; trybModel = false; WybierzFelgi(k); }
+            if (ui.Dotyk(a, b, c, d)) { tryb = TrFelgi; WybierzFelgi(k); }
             if (k == felga && k > 0) ui.Obrys(a, b, c, d, Color.white, Mathf.Max(2f, ui.s * .005f));
         }
     }
-    public void Wstal(int i) { naAuto = false; }
+    public void Wstal(int i) { naAuto = false; edycja = false; klawiatura = null; }
 }
