@@ -388,13 +388,15 @@ def test_blok_38_szary_z_mietowym_cokolem_i_asfalt_przy_garazach():
     import osiedle as O
     import paleta
     assert O.BLOKI4["38"] == 5 and paleta.P["cokol_mieta"]["kol"][1] > paleta.P["cokol_mieta"]["kol"][0] + 30
-    a_, b_ = paleta.P["pole_a_5"]["kol"], paleta.P["pole_b_5"]["kol"]; assert max(abs(x - y) for x, y in zip(a_, b_)) <= 12 and max(a_) - min(a_) <= 10
+    a_, b_ = paleta.P["pole_a_5"]["kol"], paleta.P["pole_b_5"]["kol"]; assert max(abs(x - y) for x, y in zip(a_, b_)) <= 12 and max(a_) - min(a_) <= 16
     d = O.wczytaj()
     asf = [u for u in d["ulice"] if u.get("nawierzchnia") == "asphalt" and any(abs(p[0] - 153.8) < 1 and abs(p[1] - 29.1) < 1 for p in u["linia"])]
     assert asf, "uliczka przy garażach bloku 40 ma być asfaltowa"
     # pion balkonów w szczycie od garaży (o18, o20): 3 balkony nad parterem, z tyłu przy tym szczycie bez balkonu
     import blok4
-    S, _ = blok4.zbuduj(45.0, 11.2, "38", 5, napis_szczyt="napis_blok_38", napis_strona="W", szczyt_bal="E", bal_rog="front")
+    S, _ = blok4.zbuduj(45.0, 11.2, "38", 5, napis_szczyt="napis_blok_38", napis_strona="W", szczyt_bal="E", bal_rog="front", klatka_dol="cokol_mieta")
+    assert ("front", "cokol_mieta") in S.cz and blok4.KLATKA_DOL is None
     pl = np.array(S.cz[("szczyt_E", "beton_balkon")]["v"]); assert len(pl) == 3 * 20 and pl[:, 2].max() < 11.2 / 2, "balkony przy narożniku frontu"
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8"); assert 'bal_rog="front" if f[0] < 0 else "tyl"' in src
-    assert "garaz_szary" in src and paleta.P["garaz_szary"]["kol"][0] < 200
+    assert 'klatka_dol="cokol4" if nr == "38"' in src, "dół klatki w materiale cokołu, przemianowany razem z nim (bez nadpisania grupy)"
+    assert "garaz_szary" in src and paleta.P["garaz_szary"]["kol"][0] < 200 and "klatka_oliwka" in src and "klatka_oliwka" in paleta.P

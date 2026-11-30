@@ -32,6 +32,7 @@ OKNO_H, PARAPET = 1.25, 0.95
 PROG, KL_DRZWI, DRZWI_H = 0.12, 1.00, 2.10
 KL_OKNO_W, KL_OKNO_H = 0.55, 0.62
 KL_OKNO0 = PROG + DRZWI_H + .45 + .12 + .45          # pierwsze okienko nad daszkiem
+KLATKA_DOL = None          # materiał dolnej części pasa klatki do daszku (blok 38, o19: miętowy jak cokół) — ustawia zbuduj
 
 
 def sciana_pola(g, o, t, L, H, okna, pola, uv1=None):
@@ -106,9 +107,11 @@ def klatka4(g, o, t, c):
     S = B.S; n = nrm(np.cross(UP, t))
     a, b = c - KL_W / 2, c + KL_W / 2; d = KL_WYST
     P = lambda u, v, dd=0.0: o + t * u + UP * v - n * dd
-    # boki wysunięcia
-    S.quad(g, "klatka4", P(a, 0, 0), P(a, 0, -d), P(a, ATTYKA, -d), P(a, ATTYKA, 0), kier=-t)
-    S.quad(g, "klatka4", P(b, 0, -d), P(b, 0, 0), P(b, ATTYKA, 0), P(b, ATTYKA, -d), kier=t)
+    # boki wysunięcia (z KLATKA_DOL: dół do daszku w innym materiale, krawędzie się stykają)
+    hd = PROG + DRZWI_H + .45 if KLATKA_DOL else 0.0
+    for (v0, v1, m) in (((0, hd, KLATKA_DOL), (hd, ATTYKA, "klatka4")) if KLATKA_DOL else ((0, ATTYKA, "klatka4"),)):
+        S.quad(g, m, P(a, v0, 0), P(a, v0, -d), P(a, v1, -d), P(a, v1, 0), kier=-t)
+        S.quad(g, m, P(b, v0, -d), P(b, v0, 0), P(b, v1, 0), P(b, v1, -d), kier=t)
     o2 = o + n * d          # lico wysunięcia 0,35 m PRZED ścianą (do 25.11 było w środku bloku: drzwi niewidoczne)
     # 25.11 (zdjęcie właściciela IMG_2124, blok 30 od szlabanu): drzwi na poziomie chodnika we wnęce, cienki daszek nad
     # drzwiami, nad nim jeden pionowy rząd małych okienek klatki co pół kondygnacji; bez schodów na zewnątrz.
@@ -118,7 +121,11 @@ def klatka4(g, o, t, c):
         okna.append((c - KL_OKNO_W / 2, c + KL_OKNO_W / 2, v, v + KL_OKNO_H, "klatka", int((v - POZIOM0) // KOND)))
         v += KOND / 2
     dz = [(u0 - B.OPASKA, u1 + B.OPASKA, v0, v1 + B.OPASKA) for (u0, u1, v0, v1, *_r) in okna] + [(c - KL_DRZWI / 2, c + KL_DRZWI / 2, PROG, PROG + DRZWI_H)]
-    S.sciana(g, "klatka4", o2 + t * a, t, KL_W, ATTYKA, [(u0 - a, u1 - a, v0, v1) for (u0, u1, v0, v1) in dz])
+    if KLATKA_DOL:
+        S.sciana(g, KLATKA_DOL, o2 + t * a, t, KL_W, hd, [(u0 - a, u1 - a, v0, min(v1, hd)) for (u0, u1, v0, v1) in dz if v0 < hd])
+        S.sciana(g, "klatka4", o2 + t * a + UP * hd, t, KL_W, ATTYKA - hd, [(u0 - a, u1 - a, v0 - hd, v1 - hd) for (u0, u1, v0, v1) in dz if v0 >= hd])
+    else:
+        S.sciana(g, "klatka4", o2 + t * a, t, KL_W, ATTYKA, [(u0 - a, u1 - a, v0, v1) for (u0, u1, v0, v1) in dz])
     for (u0, u1, v0, v1, r, p) in okna:
         for aa, bb, cc, ddd in (((u0 - B.OPASKA, v0), (u0, v0), (u0, v1 + B.OPASKA), (u0 - B.OPASKA, v1 + B.OPASKA)),
                                 ((u1, v0), (u1 + B.OPASKA, v0), (u1 + B.OPASKA, v1 + B.OPASKA), (u1, v1 + B.OPASKA)),
@@ -218,9 +225,10 @@ def dach4(L, W, seed):
             S.box(g, "stal", np.array([xx, DACH + 1.25, z - .3]), np.array([1., 0, 0]), UP, np.array([0., 0, 1]), .06, .3, .06)
 
 
-def zbuduj(L, W, nr, nr_kol, klatki=3, seed=0, napis_szczyt=None, napis_strona="W", szczyt_bal=None, bal_rog="tyl"):
+def zbuduj(L, W, nr, nr_kol, klatki=3, seed=0, napis_szczyt=None, napis_strona="W", szczyt_bal=None, bal_rog="tyl", klatka_dol=None):
     """Nowa siatka bloku. Kolory: pas_dol_<k>, pole_a_<k>, pole_b_<k>, szczyt4_<k> (paleta w podglądzie / materiały)."""
-    stare = (B.POZIOM0, B.KOND, B.S, B.okno_nr[0])
+    global KLATKA_DOL
+    stare = (B.POZIOM0, B.KOND, B.S, B.okno_nr[0]); KLATKA_DOL = klatka_dol
     B.POZIOM0, B.KOND = POZIOM0, KOND
     B.S = Siatka(); B.okno_nr[0] = 0
     try:
@@ -231,7 +239,7 @@ def zbuduj(L, W, nr, nr_kol, klatki=3, seed=0, napis_szczyt=None, napis_strona="
         dach4(L, W, seed)
         S = B.S; okien = B.okno_nr[0]
     finally:
-        B.POZIOM0, B.KOND, B.S, B.okno_nr[0] = stare
+        B.POZIOM0, B.KOND, B.S, B.okno_nr[0] = stare; KLATKA_DOL = None
     return S, okien
 
 
