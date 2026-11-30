@@ -527,7 +527,10 @@ def bloki(d, dst):
             # o19, o21: pasy klatek oliwkowe (okienka co pół kondygnacji, brązowe drzwi wejściowe)
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_oliwka")] = S.cz.pop((g_, m_))
         przenies(S, dst, "b" + nr, k, ox, oz); MODELE.append(b["poly"])
-        PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 12.0, "kostka"))
+        # 30.11 08:23 (właściciel: „co za chodnik […] gdzie tam taki chodnik jest szeroki?”; o19, o21): przed blokiem 38 nie ma
+        # placu z kostki — od ściany wąski pas trawy, chodnik przy jezdni i dojścia do klatek; zostaje opaska 1,2 m i chodnik uliczki
+        if nr != "38":
+            PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 12.0, "kostka"))
         opis[nr] = {"L": round(L, 2), "W": round(W, 2), "kat": round(k, 2), "front": zrodlo, "trojkatow": trojkaty(S)}
     return opis
 
