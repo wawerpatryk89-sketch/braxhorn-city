@@ -38,6 +38,9 @@ public static class BraxChampionsRekwizyt
     // the planted beds: mossy boulders 1.2-2.2 m, ferns (one piece each, its base centre at the origin)
     public static readonly string[] Glazy = { "rock07", "rock08", "rock09", "rock10", "rock11", "rock12", "rock13" };
     public static readonly string[] Paprocie = { "a", "b", "c", "d" };
+    // the bar's wine bottles (0.30-0.33 m): one piece each
+    public static readonly string[] Butelki = { "alsace", "bordeaux", "burgundy", "champagne" };
+    public static string Butelka(int i) => P + "wine_bottles_01/wine_bottles_01__" + Butelki[Mod(i, Butelki.Length)] + ".gltf";
     public static string Glaz(int i) => P + "rock_moss_set_02/rock_moss_set_02__" + Glazy[Mod(i, Glazy.Length)] + ".gltf";
     public static string Paproc(int i) => P + "fern_02/fern_02__" + Paprocie[Mod(i, Paprocie.Length)] + ".gltf";
     static int Mod(int i, int n) => ((i % n) + n) % n;

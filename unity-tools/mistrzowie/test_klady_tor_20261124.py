@@ -803,7 +803,7 @@ class KlubKladow(unittest.TestCase):
         assets = (TOOLS / "prepare_assets.py").read_text(encoding="utf-8").split("POLYHAVEN_SLUGS=(", 1)[1].split("POLYHAVEN_MAPS", 1)[0]
         # nothing a plain colour but the two glasses; the track's gold, orange, red and the seats photoscanned too
         self.assertEqual(re.findall(r'BraxChampionsHarbour\.Surface\("(\w+)"', KLUB), ["tor_kladow_klub_szklo", "tor_kladow_klub_szklo_okna"])
-        for name in ("zloto", "pomarancz", "czerwien", "siedzisko"):
+        for name in ("zloto", "pomarancz", "czerwien"):
             self.assertNotRegex(TOR, name + r" = BraxChampionsHarbour\.Surface")
         # the cladding, the fascias, the shutters, the rug, the roofs' ballast: slugs the build fetches
         for slug in ("corrugated_iron_02", "concrete_tile_facade", "painted_metal_shutter", "poly_wool_herringbone",
@@ -846,7 +846,9 @@ class KlubKladow(unittest.TestCase):
             self.assertNotIn(fn, KLUB)
         self.assertIn("static void Regal(Vector3 p, float yaw, string nazwa)", KLUB); self.assertIn("static void Lamele(", KLUB)
         self.assertGreaterEqual(KLUB.count("Lamele(b, "), 4)
-        self.assertIn("b.Box(siedzisko, new Vector3(sx + .225f, ty + .58f, z0 + .57f), new Vector3(.45f, .44f, .04f), Quaternion.Euler(-12f, 0f, 0f));", TOR)
+        # owner 30.11 08:19 ("nic nie wymyślamy ... Żadnych tandetnych rzeczy"): no prop faked from boxes - the grandstand's
+        # box seats and the terrace's parasols are out until a real model is delivered
+        self.assertNotIn("siedzisko", TOR); self.assertNotIn("Parasol", KLUB); self.assertNotIn("plotno", KLUB)
         self.assertIn('LibraryMetal("tor_kladow_czern", new Color(.13f, .13f, .14f));', TOR)
         self.assertIn('LibraryMetal("tor_kladow_led"', TOR); self.assertNotRegex(TOR, r'Surface\("tor_kladow_led"')
         self.assertIn('SourceMaterial("tor_kladow_trybuna_dach", "corrugated_iron_02", 2.7f,', TOR)

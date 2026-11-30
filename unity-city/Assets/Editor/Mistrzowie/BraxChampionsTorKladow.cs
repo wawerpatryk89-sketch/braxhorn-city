@@ -431,7 +431,7 @@ public static class BraxChampionsTorKladow
 
     // ---------------------------------------------------------------- materials
     internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, rampaBlacha, dachTrybuny;
-    internal static Material nawierzchnia, pobocze, trawa, szuter, woda, beton, drewno, stal, czern, zloto, biel, pomarancz, czerwien, szyba, led, siedzisko, bloto, kora, sciolka;
+    internal static Material nawierzchnia, pobocze, trawa, szuter, woda, beton, drewno, stal, czern, zloto, biel, pomarancz, czerwien, szyba, led, bloto, kora, sciolka;
     static void Materialy()
     {
         nawierzchnia = BraxChampionsFoundation.SourceMaterial("tor_kladow_koleiny", "muddy_tracks", 2.25f, new Color(.96f, .9f, .86f));
@@ -463,7 +463,6 @@ public static class BraxChampionsTorKladow
         czerwien = BraxChampionsFoundation.SourceMaterial("tor_kladow_czerwien", "leather_white", .5f, new Color(.78f, .08f, .06f));
         szyba = BraxChampionsHarbour.Surface("tor_kladow_szyba", new Color(.10f, .13f, .16f, .55f), .05f, .1f, null, true);
         led = BraxChampionsFoundation.LibraryMetal("tor_kladow_led", new Color(.95f, .94f, .9f));   // the lamps' lenses: white, not glowing (the owner's rule; audit 30.11)
-        siedzisko = BraxChampionsFoundation.SourceMaterial("tor_kladow_siedzisko", "leather_white", .4f, new Color(.12f, .14f, .17f));   // the grandstand's seats: graphite, a fine grain
         bloto = BraxChampionsFoundation.SourceMaterial("tor_kladow_bloto", "aerial_mud_1", 8f, new Color(1.06f, .86f, .68f));   // dark wet mud, its ruts (8 m), warmed to the track's brown
         kora = BraxChampionsFoundation.SourceMaterial("tor_kladow_kora", "pine_bark", 2f, Color.white);   // the logs' pine bark (2 m)
         sciolka = BraxChampionsFoundation.SourceMaterial("tor_kladow_sciolka", "forest_floor", 2.14f, new Color(.66f, .63f, .58f));   // the pine forest's needles and cones (2.14 m), its sunlit scan taken down to the shade of a pine wood
@@ -1096,13 +1095,7 @@ public static class BraxChampionsTorKladow
         {
             float z0 = gz + r * .85f, ty = y + .45f * (r + 1);
             b.BoxMinMax(beton, gx0, gx1, y, ty, z0, z0 + .85f);
-            // the seats (audit 30.11: flat black slabs): a seat pan and a raked back each, 45 cm wide, 10 cm between them
-            for (float sx = gx0 + .3f; sx < gx1 - .3f; sx += .55f)
-            {
-                b.BoxMinMax(siedzisko, sx, sx + .45f, ty + .32f, ty + .37f, z0 + .12f, z0 + .52f);
-                b.Box(siedzisko, new Vector3(sx + .225f, ty + .58f, z0 + .57f), new Vector3(.45f, .44f, .04f), Quaternion.Euler(-12f, 0f, 0f));
-                b.BoxMinMax(stal, sx + .19f, sx + .26f, ty, ty + .32f, z0 + .3f, z0 + .36f);
-            }
+            // (no seats made in code - owner 30.11 08:14-08:19; the tiers are the benches until a real seat model is in)
             W.Kolizja(new Vector3((gx0 + gx1) * .5f, (y + ty) * .5f, z0 + .425f) * K, new Vector3(gx1 - gx0, ty - y, .85f) * K, Quaternion.identity);
         }
         b.BoxMinMax(stal, gx0, gx1, y + 2.7f, y + 3.6f, gz + 5.1f, gz + 5.2f);   // the back rail panel

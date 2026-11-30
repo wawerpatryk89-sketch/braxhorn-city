@@ -47,14 +47,13 @@ public static class BraxChampionsKlubKladow
     // the planted beds along the paving's car park edge (1.9 m wide, a 2.8 m walk left before the front)
     public const float RabataX0 = -60.3f, RabataX1 = -58.4f;
 
-    static Material granit, deski, teak, marmur, plotno, guma, szklo, szkloKlubu, elewacja, panel, terrazzo, roleta, dywan, zwir, skora, bialy, chodnik;
+    static Material granit, deski, teak, marmur, guma, szklo, szkloKlubu, elewacja, panel, terrazzo, roleta, dywan, zwir, skora, bialy, chodnik;
     static void Materialy()
     {
         granit = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_granit", "granite_tile_04", 2f, new Color(1.02f, 1f, .98f));
         deski = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_deski", "hinoki_planks", 1.89f, Color.white);
         teak = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_teak", "teak_veneer", 1f, Color.white);
         marmur = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_marmur", "marble_01", 1.5f, Color.white);
-        plotno = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_plotno", "terlenka", .266f, new Color(1.08f, 1.06f, 1.02f));
         guma = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_guma", "rubber_tiles", 1f, new Color(1.32f, 1.32f, 1.34f));   // the garage's rubber floor (audit 30.11: at .55 the tiles were a black plane)
         szklo = BraxChampionsHarbour.Surface("tor_kladow_klub_szklo", new Color(.72f, .80f, .84f, .22f), .04f, 0f, null, true);
         szkloKlubu = BraxChampionsHarbour.Surface("tor_kladow_klub_szklo_okna", new Color(.45f, .52f, .56f, .24f), .03f, .2f, null, true);   // clear glazing: the inside shows
@@ -435,14 +434,13 @@ public static class BraxChampionsKlubKladow
             if (Model(R.Fotel, "taras VIP: fotel", xm + 1.95f, yd, z - .4f, -90f)) Siedzisk++;
             Model(R.Stolik, "taras VIP: stolik", xm, yd, z - .4f, 90f);
         }
-        // the open south half: a lounge under a parasol, bar tables with stools along the glass over the track
+        // the open south half: a lounge, bar tables with stools along the glass over the track
         {
             float z = HZ0 + 6.2f;
             if (Model(R.Sofa, "taras VIP: sofa", xm - 1f, yd, z + 1.35f, 180f)) Siedzisk += 2;
             if (Model(R.FotelKoniak, "taras VIP: fotel", xm - 2.9f, yd, z - .4f, 90f)) Siedzisk++;
             if (Model(R.FotelKoniak, "taras VIP: fotel", xm + .9f, yd, z - .4f, -90f)) Siedzisk++;
             Model(R.StolikOkragly, "taras VIP: stolik", xm - 1f, yd, z - .45f, 0f);
-            Parasol(b, new Vector3(xm - 1f, yd, z + .55f), 1.9f);
             if (Model(R.ZestawOgrodowy, "taras VIP: stolik z krzesłami", xm + 4.4f, yd, z + .4f, 90f)) Siedzisk += 2;
         }
         foreach (float x in new[] { -74f, -71f, -68f, -65f })
@@ -656,32 +654,10 @@ public static class BraxChampionsKlubKladow
         Rabata(b, RabataX0, RabataX1, o1 + .6f, GZ0 - .4f, y, 2);
         // the gap between the rental and the garage: a boulder and grasses
         Rabata(b, BX1 - 6.5f, BX1 - .2f, RZ1 + .2f, GZ0 - .2f, y - .03f, 4);
-        // by the entrance, south of its axis: a parasol over two bistro sets on the paving (the board's seats outside)
+        // by the entrance, south of its axis: two bistro sets on the paving (the board's seats outside)
         float pz = HZ0 + 1.7f, px = (BX1 + PlacX1) * .5f;
-        Parasol(b, new Vector3(px, y, pz), 1.9f);
         if (Model(R.ZestawOgrodowy, "ogródek: stolik z krzesłami", px - .2f, y, pz - 1.15f, 0f)) Siedzisk += 2;
         if (Model(R.ZestawOgrodowy, "ogródek: stolik z krzesłami", px + .2f, y, pz + 1.25f, 180f)) Siedzisk += 2;
         Donica(b, PlacX1 - .6f, y, HZ0 - .6f); Donica(b, PlacX1 - .6f, y, HZ0 + 4.2f);
-    }
-
-    /// <summary>A market parasol at p: a black weighted base, a teak pole, eight teak ribs, an octagonal canvas of radius r with
-    /// its valance, 2.2 m clear under the rim.</summary>
-    static void Parasol(BraxChampionsMeshBatch b, Vector3 p, float r)
-    {
-        b.Cylinder(T.czern, p, .3f, .07f, 20);
-        b.Cylinder(teak, p + Vector3.up * .07f, .027f, 2.6f, 10);
-        var szczyt = p + Vector3.up * 2.72f; float ye = p.y + 2.22f;
-        var rim = new Vector3[8];
-        for (int k = 0; k < 8; k++) { float a = (k * 45f + 22.5f) * Mathf.Deg2Rad; rim[k] = new Vector3(p.x + r * Mathf.Cos(a), ye, p.z + r * Mathf.Sin(a)); }
-        for (int k = 0; k < 8; k++)
-        {
-            var a = rim[k]; var d = rim[(k + 1) % 8];
-            b.Triangle(plotno, szczyt, d, a); b.Triangle(plotno, szczyt, a, d);                          // the canvas, both sides
-            b.Quad(plotno, a, a - Vector3.up * .14f, d - Vector3.up * .14f, d); b.Quad(plotno, d, d - Vector3.up * .14f, a - Vector3.up * .14f, a);   // its valance
-            b.Tube(teak, szczyt - Vector3.up * .04f, a - Vector3.up * .02f, .011f, 6);                   // a rib
-            b.Tube(teak, p + Vector3.up * 2.05f, Vector3.Lerp(szczyt, a, .55f) - Vector3.up * .03f, .009f, 6);   // its stretcher
-        }
-        b.Cylinder(teak, szczyt, .03f, .1f, 8);                                                          // the finial
-        W.Kolizja(new Vector3(p.x, p.y + 1.35f, p.z) * K, new Vector3(.12f, 2.7f, .12f) * K, Quaternion.identity);
     }
 }

@@ -3,7 +3,7 @@
 
 Owner 30.11 06:37-06:39: "Gdzie jest premium? Gdzie jest wszystko wykończone teksturą? ... Zero sztucznych rzeczy."
 Real scanned / modelled pieces instead of boxes: mossy boulders and ferns for the planted beds, steel-and-oak
-shelving, a drawer cabinet, a sideboard, a mechanic's tool chest, a jerrycan.
+shelving, a drawer cabinet, a sideboard, a mechanic's tool chest, a jerrycan, wine bottles for the bar.
 
 Exact files, byte sizes and MD5 are pinned from api.polyhaven.com/files on 30.11; a changed provider file fails
 instead of silently changing the look. All 1K (texel density by real size; the APK's size).
@@ -28,7 +28,7 @@ USER_AGENT = "BRAXHORN-CITY-Unity6-PolyHaven-CC0-Staging/1.0"
 RES = "1k"
 
 # the sets cut into single pieces
-SETS = ("rock_moss_set_02", "fern_02")
+SETS = ("rock_moss_set_02", "fern_02", "wine_bottles_01")
 
 MODELS = {
     'rock_moss_set_02': {
@@ -82,6 +82,22 @@ MODELS = {
         'textures/metal_jerrycan_arm_1k.jpg': (988166, 'b1aa1ec8f9944e784b64ef64e3b0f7f1'),
         'textures/metal_jerrycan_diff_1k.jpg': (673499, 'd265ad6d7ae3583dbd1212743092ecc7'),
         'textures/metal_jerrycan_nor_gl_1k.jpg': (885424, '659b660e67aafc748364fa9d8a23059e'),
+    },
+    'wine_bottles_01': {
+        'textures/wine_bottles_01_arm_1k.jpg': (464325, '8e5cb44e88727fe72ca05e171d93ceb1'),
+        'textures/wine_bottles_01_diff_1k.jpg': (110230, 'e84ada778c6479c2abdd8087fb8eee19'),
+        'textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg': (148023, '961b508053ef1efa61fad81c28938cbb'),
+        'textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg': (148172, '3120c575d3b241e49805a5e6b7f0dcf1'),
+        'textures/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg': (214807, '1ab2d2ae76354374153f197319087e4b'),
+        'textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg': (323568, '030a590777a7d7da9aa4b5b3b4b9014a'),
+        'textures/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg': (152387, '45938162f0a40c5336a13020f260833a'),
+        'textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg': (207588, '866fdd9058077ebd52f57e9725ccc05e'),
+        'textures/wine_bottles_01_label_intertwine_01_arm_1k.jpg': (104730, '8fd5a9a2a55346b04fb7131708d32bd5'),
+        'textures/wine_bottles_01_label_intertwine_01_diff_1k.jpg': (143130, 'a94f8a59cdc95725bfa40efbe10fe22c'),
+        'textures/wine_bottles_01_nor_gl_1k.jpg': (194721, 'dc89329d642d0d11c4d4dd5340608342'),
+        'textures/wine_bottles_01_paper_nor_gl_1k.jpg': (980529, '4e2db4d9272da914123d244f3f81eb32'),
+        'wine_bottles_01.bin': (688000, '3b85db3b871a0392cfcb49ae501e3293'),
+        'wine_bottles_01_1k.gltf': (29107, '56ed090c274714cccafefe08f5b9c1a8'),
     },
 }
 

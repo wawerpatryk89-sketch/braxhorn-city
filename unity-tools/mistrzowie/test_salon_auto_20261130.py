@@ -93,7 +93,7 @@ class Budynek(unittest.TestCase):
         black panelled walls, black ceilings with lines of lamps, red accents; real furniture and plants."""
         for slug in ("grey_tiles", "corrugated_iron_02", "concrete_tile_facade", "marble_01", "teak_veneer", "leather_white",
                      "granite_tile_04", "granite_tile_03", "clean_asphalt", "blue_metal_plate", "concrete_floor_02", "fabric_pattern_05",
-                     "garage_floor", "poly_wool_herringbone", "rubber_tiles", "forest_floor", "granite_tile"):
+                     "garage_floor", "poly_wool_herringbone", "forest_floor", "granite_tile"):
             self.assertIn(slug, POLYHAVEN)
         self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f,', SRC)
         self.assertIn('SourceMaterial("salon_auto_sufit", "corrugated_iron_02", 2.7f,', SRC)
@@ -102,19 +102,28 @@ class Budynek(unittest.TestCase):
         self.assertIn('LibraryMetal("salon_auto_czern"', SRC); self.assertIn('LibraryMetal("salon_auto_biel"', SRC)
         self.assertIn('SourceMaterial("salon_auto_czerwien", "leather_white", .5f,', SRC)
         self.assertNotIn("white_stucco_02", SRC); self.assertNotIn("tynk", SRC)   # no bare plaster left
-        # the only plain colours: the glass (the panes, the bar's bottles) and the paint on the asphalt
+        # the only plain colours: the glass and the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
-        self.assertEqual(sorted(plain), ["salon_auto_butelka_biala", "salon_auto_butelka_bursztyn", "salon_auto_butelka_zielona",
-                                         "salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
+        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
         # the audit of 30.11 07:43: the big planes carry panels (not black metal), the clad sides a plinth, a ribbed upper
         # storey and fins, the rugs a visible weave, the forecourt a cool grey
         self.assertIn('LibraryMetal("salon_auto_czern", new Color(.11f, .11f, .12f));', SRC)
         self.assertNotRegex(SRC, r"Box\(czern, polnoc \? a : a, bandEnd")
         for s2 in ("Zewn(zebra, a, e, FFL1 + .25f, FasciaTop, .02f, .05f);", "if (!wOtworze) Zewn(fascia, uf - .1f, uf + .1f, FFL0 + .5f, FasciaTop, .02f, .22f);",
                    'SourceMaterial("salon_auto_dywan", "fabric_pattern_05", 1.1f,', 'Fotoskan("salon_auto_granit", "granite_tile_04", 2f,',
-                   "static void Kolo(", "static Material ObrazKonfiguratora(", "ObrazKonfiguratora(i));",
-                   "KB(b, podnosnik, 1095.05f, 1096.05f, FFL0, FFL0 + 2.14f, BZ0 + .14f, BZ0 + .19f);", "Material[] szkla = {"):
+                   "KB(b, podnosnik, 1095.05f, 1096.05f, FFL0, FFL0 + 2.14f, BZ0 + .14f, BZ0 + .19f);"):
             self.assertIn(s2, SRC)
+        # owner 30.11 08:19 ("nic nie wymyślamy ... Żadnych tandetnych rzeczy"): no prop faked from primitive shapes - the
+        # wheels, the screens' drawn picture, the car lifts, the red tool cabinets, the tyre stacks, the roof's air handlers
+        # are out; the bar's bottles are real models (Poly Haven wine_bottles_01)
+        prep = (ROOT / "unity-tools/mistrzowie/prepare_premium_models.py").read_text(encoding="utf-8")
+        for gone in ("static void Kolo(", "ObrazKonfiguratora", "Material[] szkla", "podnosnikNiebieski", "salon_auto_butelka",
+                     "salon_auto_guma", "salon_auto_zaluzja"):
+            self.assertNotIn(gone, SRC)
+        self.assertIn('Model(R.Butelka(rzad + gr * 2 + k), "salon VIP: butelka",', SRC)
+        self.assertIn("'wine_bottles_01': {", prep)
+        self.assertIn('SETS = ("rock_moss_set_02", "fern_02", "wine_bottles_01")', prep)
+        self.assertIn('Butelki = { "alsace", "bordeaux", "burgundy", "champagne" }', (ED / "BraxChampionsRekwizyt.cs").read_text(encoding="utf-8"))
         self.assertNotIn("_EmissionColor", SRC)                               # nothing glows (the owner's rule)
 
     def test_real_models_and_the_boards_zones(self):
@@ -135,9 +144,9 @@ class Budynek(unittest.TestCase):
         for cx in (1052.4, 1064.8, 1077.2, 1089.6):
             self.assertGreater(min(abs(x - cx) for x in linie), .3 + .06 + .5)   # clear of every column (and the atrium's girders)
         self.assertIn("if (x > AX0 && !atrium && z + pol > AZ0) continue;", SRC)
-        # the board's entrance portal, the planters before the glass, the café, the glass sales offices, two lifts in the service
+        # the board's entrance portal, the planters before the glass, the café, the glass sales offices
         for s in ("foreach (float px in new[] { cx0, cx1 - .3f }) KB(b, fascia,", '"KAWIARNIA"', '"FINANSOWANIE / LEASING"',
-                  "Przeszklenie(b, false, oz1, ox0, oxm, y, yt, (1060.6f, 1061.8f));", "foreach (float zc in new[] { 265.6f, 275.2f })"):
+                  "Przeszklenie(b, false, oz1, ox0, oxm, y, yt, (1060.6f, 1061.8f));"):
             self.assertIn(s, SRC)
         # the sales offices leave the way to the stairs' foot behind them (the stairs 1.6 m wide by the south wall)
         oz0 = float(re.search(r"oz0 = ([0-9.]+)f", SRC).group(1))
