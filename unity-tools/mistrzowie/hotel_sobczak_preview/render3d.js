@@ -195,7 +195,7 @@ window.setup=async function(w,h){
       if(cache[mo.path])cache[mo.path].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>cityAmbient(mt,[.55,.63,.71,.23,.27,.22,1]));});
       if(cache[mo.path]&&MODEL_TEX_MAX>0)cache[mo.path].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
         for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap']){const t=mt[k];const im=t&&t.image;
-          if(!im||!im.width||Math.max(im.width,im.height)<=MODEL_TEX_MAX||t.__small)continue;
+          if(!im||!im.width||Math.max(im.width,im.height)<=MODEL_TEX_MAX||t.__small||t.isCompressedTexture||!(im instanceof ImageBitmap||im instanceof HTMLImageElement||im instanceof HTMLCanvasElement))continue;
           const f=MODEL_TEX_MAX/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*f));c.height=Math.max(1,Math.round(im.height*f));
           c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();t.image=c;t.__small=true;t.needsUpdate=true;}});});
       // a model with its LODs as nodes (drzewo_verdant: pien, liscie_0/1/2 - the game's LODGroup): draw LOD 0 only

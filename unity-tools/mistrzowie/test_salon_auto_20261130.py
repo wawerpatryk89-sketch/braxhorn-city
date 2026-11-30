@@ -88,22 +88,61 @@ class Budynek(unittest.TestCase):
         self.assertIn("W.KolizjaMM(x0 * K, x1 * K, y * K, (y + 1.1f) * K", SRC)
 
     def test_real_materials_no_flat_walls(self):
-        for slug in ("rectangular_facade_tiles", "white_stucco_02", "marble_01", "teak_veneer", "brown_leather", "leather_white",
+        """owner 30.11 06:37-06:39 (the first pictures after his board): "Gdzie jest premium? Gdzie jest wszystko wykończone
+        teksturą? Wszystko, każda jedna ściana ... Zero sztucznych rzeczy" - the board's finish: a light grey polished floor,
+        black panelled walls, black ceilings with lines of lamps, red accents; real furniture and plants."""
+        for slug in ("grey_tiles", "corrugated_iron_02", "concrete_tile_facade", "marble_01", "teak_veneer", "leather_white",
                      "granite_tile_04", "granite_tile_03", "clean_asphalt", "blue_metal_plate", "concrete_floor_02", "fabric_pattern_05",
-                     "floor_tiles_02", "granite_tile"):
+                     "garage_floor", "poly_wool_herringbone", "rubber_tiles", "forest_floor", "granite_tile"):
             self.assertIn(slug, POLYHAVEN)
-        self.assertIn('LibraryMarbleWhite("salon_auto_posadzka"', SRC)
-        self.assertIn('LibraryMetal("salon_auto_czern"', SRC)
-        # the only plain colours: glass, the screen, the letters' white, the paint on the asphalt
+        self.assertIn('Fotoskan("salon_auto_posadzka", "grey_tiles", 2.2f,', SRC)
+        self.assertIn('SourceMaterial("salon_auto_sufit", "corrugated_iron_02", 2.7f,', SRC)
+        for m in ("salon_auto_sciana", "salon_auto_okladzina", "salon_auto_fascia"):
+            self.assertIn('SourceMaterial("%s", "concrete_tile_facade", 2.09f,' % m, SRC)
+        self.assertIn('LibraryMetal("salon_auto_czern"', SRC); self.assertIn('LibraryMetal("salon_auto_biel"', SRC)
+        self.assertIn('SourceMaterial("salon_auto_czerwien", "leather_white", .5f,', SRC)
+        self.assertNotIn("white_stucco_02", SRC); self.assertNotIn("tynk", SRC)   # no bare plaster left
+        # the only plain colours: the glass and the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
-        self.assertEqual(sorted(plain), ["salon_auto_biel", "salon_auto_czerwien", "salon_auto_ekran", "salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
+        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
         self.assertNotIn("_EmissionColor", SRC)                               # nothing glows (the owner's rule)
+
+    def test_real_models_and_the_boards_zones(self):
+        rek = (ED / "BraxChampionsRekwizyt.cs").read_text(encoding="utf-8")
+        for piece in ("R.Sofa", "R.Fotel", "R.FotelKoniak", "R.Krzeslo", "R.Hoker", "R.Stolik", "R.StolikOkragly", "R.StolikBoczny",
+                      "R.LampaWiszaca", "R.Roslina", "R.RoslinaNiska", "R.RoslinaMala", "R.Regal", "R.Komoda", "R.Kredens",
+                      "R.SkrzynkaNarzedzi", "R.Kanister", "R.Paproc("):
+            self.assertIn(piece, SRC); self.assertIn(piece.split(".")[1].rstrip("("), rek)
+        # no box furniture left
+        for f in ("static void Sofa(", "static void Fotel(", "static void Krzeslo(", "static void Hoker("):
+            self.assertNotIn(f, SRC)
+        # working screens and monitors from the catalogue, not black boxes
+        self.assertGreaterEqual(SRC.count("BraxKatalog.Tv(kat,"), 2); self.assertGreaterEqual(SRC.count("BraxKatalog.Monitor(kat,"), 4)
+        # the ceilings' lines of lamps: fittings (a black body, a white lens), between the columns' lines, none across a void's edge
+        self.assertIn("static void Oprawy(", SRC); self.assertNotIn("Downlighty", SRC)
+        mod, bx0 = const("ModN"), const("BX0")
+        linie = [bx0 + mod * (k + .5) for k in range(0, 25, 2)]
+        for cx in (1052.4, 1064.8, 1077.2, 1089.6):
+            self.assertGreater(min(abs(x - cx) for x in linie), .3 + .06 + .5)   # clear of every column (and the atrium's girders)
+        self.assertIn("if (x > AX0 && !atrium && z + pol > AZ0) continue;", SRC)
+        # the board's entrance portal, the planters before the glass, the café, the glass sales offices, two lifts in the service
+        for s in ("foreach (float px in new[] { cx0, cx1 - .3f }) KB(b, fascia,", '"KAWIARNIA"', '"FINANSOWANIE / LEASING"',
+                  "Przeszklenie(b, false, oz1, ox0, oxm, y, yt, (1060.6f, 1061.8f));", "foreach (float zc in new[] { 265.6f, 275.2f })"):
+            self.assertIn(s, SRC)
+        # the sales offices leave the way to the stairs' foot behind them (the stairs 1.6 m wide by the south wall)
+        oz0 = float(re.search(r"oz0 = ([0-9.]+)f", SRC).group(1))
+        self.assertGreater(oz0 - (const("BZ0") + const("Wall") + .25 + 1.6), 1.2)
 
 
 class Auta(unittest.TestCase):
     def test_six_cars_of_the_collection_unchanged_real_length(self):
         auta = re.findall(r'new Auto \{ plik = "(car_[a-z0-9]+)", nazwa = "([^"]+)", dlugosc = ([0-9.]+)f', SRC)
-        self.assertEqual([a[0] for a in auta], ["car_rev", "car_r8", "car_918", "car_s4", "car_dc", "car_mus"])
+        self.assertEqual([a[0] for a in auta], ["car_rev", "car_r8", "car_918", "car_mus", "car_s4", "car_dc"])
+        # the three used cars in a row before the KOMIS wall (the board's "Komis / odkup aut"), 4.1 m apart, clear of its columns
+        rzad = re.findall(r'plik = "car_(?:mus|s4|dc)", nazwa = "[^"]+", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f', SRC)
+        self.assertEqual(len(rzad), 3); xs = [float(x) for x, _ in rzad]
+        self.assertTrue(all(1052.4 + 1.3 < x < 1064.8 - 1.3 for x in xs)); self.assertTrue(all(b - a >= 4.0 for a, b in zip(xs, xs[1:])))
+        self.assertNotIn("pietro = true", SRC)
         osiedle = (ROOT / "unity-city/Assets/Editor/Claude/BraxClaudeOsiedleAutaModel.cs").read_text(encoding="utf-8")
         for plik, _, dl in auta:
             self.assertIn('{ "%s", %sf }' % (plik, dl), osiedle)              # the estate's own real lengths
