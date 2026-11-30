@@ -110,7 +110,7 @@ public static class BraxChampionsSalonAuto
     public static int Trojkaty, Kolizje, Samochody, Lampy;
 
     static Material posadzka, sufit, sciana, okladzina, fascia, czern, czerwien, biel, stal, szklo, marmurCzarny, marmur, skora, drewno, asfalt, farba,
-                    niebieski, granit, kraweznik, trawa, podnosnik, dach, flagaCzarna, flagaZlota, chodnik, posadzkaSerwis, dywan, sciolka, zebra;
+                    niebieski, granit, kraweznik, trawa, podnosnik, dach, flagaCzarna, flagaZlota, chodnik, posadzkaSerwis, dywan, sciolka, zebra, blatCzarny;
     static Transform korzen;
     static BraxKatalog.Ctx kat;
     public static int Roslin;
@@ -134,6 +134,8 @@ public static class BraxChampionsSalonAuto
         biel = BraxChampionsFoundation.LibraryMetal("salon_auto_biel", new Color(.94f, .94f, .92f));              // white powder-coated aluminium (the letters, the lamps' lenses)
         szklo = BraxChampionsHarbour.Surface("salon_auto_szklo", new Color(.58f, .66f, .70f, .16f), .03f, .1f, null, true);   // clear low-iron glass
         marmurCzarny = BraxChampionsFoundation.LibraryMarble("salon_auto_marmur_czarny", Color.white, 1.2f);
+        // the configurator's counter: polished black stone in one slab (marble_01 has no joints; brought to near black)
+        blatCzarny = BraxChampionsFoundation.Fotoskan("salon_auto_blat_czarny", "marble_01", 2.6f, new Color(.085f, .085f, .09f), new Vector3(178, 157, 122));
         marmur = BraxChampionsFoundation.SourceMaterial("salon_auto_marmur", "marble_01", 1.5f, Color.white);
         skora = BraxChampionsFoundation.LibraryLeather("salon_auto_skora", Color.white);                          // black leather
         drewno = BraxChampionsFoundation.SourceMaterial("salon_auto_drewno", "teak_veneer", 1f, Color.white);
@@ -683,10 +685,15 @@ public static class BraxChampionsSalonAuto
             BraxChampionsLetters3D.Text(b, biel, czern, "KONFIGURATOR", new Vector3(kx, y + 3.75f, BZ0 + Wall + .01f), 0f, .18f, .02f, .16f, 4f);
             W.Akcja("salon_auto_konfigurator", "KONFIGURATOR", "Wybierz kolor, felgi i skórę - doradca przygotuje ofertę.", new Vector3(kx, y, 267.6f) * K);
         }
-        KB(b, marmurCzarny, kx - .9f, kx + .9f, y, y + 1f, 266.2f, 266.8f);
-        b.BoxMinMax(marmurCzarny, kx - 1f, kx + 1f, y + 1f, y + 1.04f, 266.1f, 266.9f);                              // (his picture: a black counter)
-        BraxKatalog.Laptop(kat, new Vector3(kx, y + 1.04f, 266.5f), Vector3.forward, 1);
-        if (Model(R.RoslinaMala, "konfigurator: roślina na ladzie", kx - .7f, y + 1.04f, 266.5f, 0f, false)) Roslin++;
+        // the counter after his picture of the zone (owner 30.11 13:05: "Krzesła, biurko, tak samo"): a block of polished
+        // black stone on a recessed plinth, a thick black top with rounded edges reaching 20 cm past it on every side;
+        // on it the laptop and a plant in a pot
+        KB(b, czern, kx - .94f, kx + .94f, y, y + .08f, 266.28f, 266.72f);
+        KB(b, blatCzarny, kx - 1f, kx + 1f, y + .08f, y + .98f, 266.22f, 266.78f);
+        b.RoundedBox(blatCzarny, new Vector3(kx, y + 1.015f, 266.5f), new Vector3(2.4f, .07f, .96f), .03f, 3);
+        BraxKatalog.Laptop(kat, new Vector3(kx, y + 1.05f, 266.5f), Vector3.forward, 1);
+        if (Model(R.RoslinaMala, "konfigurator: roślina na ladzie", kx + .85f, y + 1.05f, 266.5f, 0f, false)) Roslin++;
+        Donica(b, kx + 4.1f, y, BZ0 + Wall + .42f, .6f, .6f, .62f, 2);                                               // (his picture: a tall plant in a black planter by the screen)
         foreach (float sx in new[] { -.55f, .55f }) Model(R.Hoker, "konfigurator: hoker", kx + sx, y, 267.5f, 180f, false);
         b.BoxMinMax(czerwien, 1083.6f, 1099.6f, y + 4.3f, y + 4.36f, BZ0 + Wall, BZ0 + Wall + .02f);                    // the zone's red line on the wall
         // ---- the lounge (north-west, by the glass and the side entrance): a rug, two black leather sofas, two cognac
