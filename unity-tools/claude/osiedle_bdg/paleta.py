@@ -200,6 +200,7 @@ P["szyld_sushi"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [24, 24, 26], "szor
 # 25.11 20:09–20:11 (właściciel): szyldy z jego plików — paczka szyfrowana braxhorn-sklep-bydgoszcz-szyldy-01 (nie w gicie jawnie)
 P["szyld_zabka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [10, 40, 10], "szorst": .5, "nakl": "szyld_zabka.png", "prywatny": True}
 P["szyld_market"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [235, 236, 240], "szorst": .5, "nakl": "szyld_market.png", "prywatny": True}
+P["litery_kebab"] = {"tex": None, "kol": [244, 244, 240], "szorst": .5, "alfa": "litery_kebab.png"}
 P["kontener_odziez"] = {"tex": None, "kol": [206, 194, 160], "szorst": .6}
 P["kontener_odziez_klapa"] = {"tex": None, "kol": [70, 66, 56], "szorst": .6}
 P["blokada_parking"] = {"tex": None, "kol": [180, 182, 184], "szorst": .4, "metal": .6}
@@ -250,6 +251,34 @@ P["posadzka"] = {"tex": BET, "m": 2.0, "kol": [168, 166, 160], "szorst": .8}
 P["pas_zielony"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [40, 120, 70], "szorst": .6}
 for _k in range(1, 5):
     P["baner_%d" % _k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [30, 70, 150], "szorst": .7, "nakl": "baner_%d.png" % _k}
+# 25.11 20:29–20:30 (właściciel: „tyle zdjęć tego marketu… wejście, gdzie jest… wszystkie szczegóły?”, m02/m21/m22/m25):
+# front marketu — beżowe płyty, parter z oklejonymi witrynami i plakatami, banery w pasie nad parterem (2:1, po jednym na
+# przęsło), numer „26”, niebieski bankomat, czerwona skrzynka, znak P, biała wieża
+P["market_plytki"] = {"tex": "plyty_szare", "m": 4.4, "kol": [236, 216, 180], "szorst": .9}       # m21/m25: beżowe płyty frontu
+P["market_bialy"] = {"tex": None, "kol": [238, 238, 235], "szorst": .45}                           # biała wieża, ściana przy drzwiach
+P["market_parter"] = tynk4([226, 212, 188])                                                       # m21: kremowa ściana parteru w przęsłach
+P["market_rama_dach"] = {"tex": "brushed_concrete_04", "m": 1.5, "kol": [122, 126, 132], "szorst": 1.0}   # m21/IMG_2192: szara rama nad dachem
+P["wozek_siatka"] = {"tex": None, "kol": [186, 190, 194], "szorst": .4, "metal": .6, "alfa": "plot_prety.png"}
+P["wozek_raczka"] = {"tex": None, "kol": [28, 60, 140], "szorst": .5}
+# przeszklenie nad wejściem (białe poziome lamele, słupki, okno bez lameli) i pas małych kwater przy wieży — w teksturze
+# 25.11 20:31–20:42 / 30.11 (IMG_2192/2193 z 10.2025): budki przy Skłodowskiej — fronty w teksturach (bez cienkich pasków z brył)
+P["burger_e"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 222, 120], "szorst": .6, "nakl": "burger_e.png"}
+P["burger_w"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 222, 120], "szorst": .6, "nakl": "burger_w.png"}
+P["cito_front"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 110, 64], "szorst": .15, "nakl": "cito_front.png"}
+P["litery_kawa"] = {"tex": None, "kol": [244, 244, 240], "szorst": .5, "alfa": "litery_kawa.png"}
+P["drewno_sosna"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [214, 168, 106], "szorst": .8}   # jasna sosna kawiarni (zdjęcia 20:33)
+P["zywoplot_donica"] = {"tex": None, "kol": [62, 104, 50], "szorst": .95}
+P["market_lamele"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 176, 200], "szorst": .2, "nakl": "market_lamele.png"}
+P["market_pas_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 176, 200], "szorst": .2, "nakl": "market_pas_szkla.png"}
+for _k, _c in ((1, [22, 24, 30]), (2, [226, 232, 228]), (3, [244, 244, 240]), (4, [24, 70, 160]), (5, [24, 70, 160])):
+    P["baner_f%d" % _k] = {"tex": "lakier_blacha", "m": 2.5, "kol": _c, "szorst": .7, "nakl": "baner_f%d.png" % _k}
+for _k, _c in ((1, [214, 40, 36]), (2, [240, 120, 30]), (3, [250, 200, 40])):
+    P["plakat_%d" % _k] = {"tex": "lakier_blacha", "m": 2.5, "kol": _c, "szorst": .5, "nakl": "plakat_%d.png" % _k}
+P["numer_26"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [244, 244, 240], "szorst": .5, "nakl": "numer_26.png"}
+P["znak_p"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [0, 88, 168], "szorst": .5, "nakl": "znak_p.png"}
+P["bankomat"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [22, 70, 150], "szorst": .35}
+P["bankomat_ekran"] = {"tex": None, "kol": [24, 34, 44], "szorst": .08, "metal": .2}
+P["skrzynka_czerwona"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [196, 32, 36], "szorst": .45}
 # Stary Rynek (rynek_bdg/rynek.py): tynki kamienic wg zdjęć właściciela (zdjecia/stare_miasto 01–13), płyty Rynku, nabrzeża Brdy
 # 21:56–21:59 właściciel: „nie wyglądają, jakby miały teksturę” → tynk z wyraźną fakturą (plastered_wall_05 z listy,
 # odbarwiony jak lakier_blacha — barwę daje paleta), parter z kamienia z listy (rustic_stone_wall) w odcieniu tynku.

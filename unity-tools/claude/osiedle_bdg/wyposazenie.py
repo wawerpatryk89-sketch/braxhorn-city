@@ -79,6 +79,7 @@ def zebry(pkt, ulice, szer):
 
 
 WIATY = []
+WIATA_PRZESUN = []      # [(punkt OSM (x, z), nowe miejsce (x, z), kierunek od jezdni (x, z))] — wypełnia osiedle.py
 PLOTY = []
 
 
@@ -120,6 +121,8 @@ def zbuduj(d, G, szer, okno, drzewa, latarnie):
             n = nrm(np.array([p[0] - q[0], 0, p[1] - q[1]]))
             if np.linalg.norm([p[0] - q[0], p[1] - q[1]]) < .5: continue      # punkt na osi jezdni (stop_position) — strona niepewna
             o = X3(q[0], .12, q[1]) + n * (szer.get(kl, 7) / 2 + 2.4)
+            for (pp_, oo_, nn_) in WIATA_PRZESUN:           # wiata w miejscu ze zdjęcia właściciela zamiast przy krawężniku z OSM
+                if np.linalg.norm([p[0] - pp_[0], p[1] - pp_[1]]) < 1.5: o = X3(oo_[0], .12, oo_[1]); n = nrm(np.array([nn_[0], 0, nn_[1]]))
             # 24.11 00:50 właściciel: przystanek po jednej i po drugiej stronie — jedna wiata na stronę (OSM ma peron
             # i punkt zatrzymania dla tej samej strony; peron ma pierwszeństwo, bo pętla bierze go wcześniej)
             if any(np.linalg.norm(o - e) < 35 and float(np.dot(n, en)) > .5 for (e, en) in WIATY): continue

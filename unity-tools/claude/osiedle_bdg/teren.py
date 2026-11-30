@@ -19,6 +19,8 @@ from shapely.ops import unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import Siatka, UP  # noqa: E402
 
+BEZ_LINII = []        # wielokąty bez linii miejsc postojowych (budki na skraju parkingu) — wypełnia osiedle.py
+
 GLOWNE = ("primary", "secondary", "tertiary")   # Skłodowskiej-Curie w OSM = tertiary, a to główna ulica (właściciel 15:55)
 SZER = {"primary": 7.4, "secondary": 7.0, "tertiary": 7.0, "tertiary_link": 5.0, "residential": 5.5, "service": 4.6,
         "unclassified": 5.0}
@@ -229,18 +231,50 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
         if q.is_empty or q.area < 25: continue
         moje = [a_.intersection(q.buffer(4)) for a_ in alejki if a_.distance(q) < 1.0]
         moje = [g_ for a_ in moje for g_ in getattr(a_, "geoms", [a_]) if g_.geom_type == "LineString" and g_.length > 4]
-        if moje:                                  # rzędy miejsc po obu stronach alejek, linie prostopadle do alejki
+        if moje:
+            # 30.11 (właściciel 01:28: „parking zjebanie wygląda” — kratki z linii; satelita IMG_2190): rzędy miejsc po obu
+            # stronach alejek, ale (1) alejki dzielone na proste odcinki, najpierw krótkie łączniki (prostopadłe do frontu
+            # marketu — między nimi podwójne rzędy aut), potem długie; (2) linia nie wchodzi na żadną alejkę i nie krzyżuje
+            # się z linią już położoną; (3) głębokość miejsca = połowa odstępu do sąsiedniej równoległej alejki (najwyżej
+            # 5 m), wspólna podziałka co 2,5 m — linie dwóch rzędów stykają się w jedną; (4) zostaje tylko linia mieszcząca
+            # się w parkingu na co najmniej 3,4 m.
+            odc = []
             for al in moje:
-                for strona in ("left", "right"):
-                    try: rz = al.parallel_offset(SZER["service"] / 2, strona)
-                    except Exception: continue
-                    for rr in getattr(rz, "geoms", [rz]):
-                        if rr.geom_type != "LineString" or rr.length < 3: continue
-                        for u in np.arange(1.25, rr.length, 2.5):
-                            p0 = np.array(rr.interpolate(u).coords[0]); p1 = np.array(rr.interpolate(min(rr.length, u + .2)).coords[0])
-                            tt = p1 - p0; tt = tt / (np.linalg.norm(tt) or 1); nn = np.array([-tt[1], tt[0]])
-                            if al.distance(shapely.geometry.Point(*(p0 + nn))) < al.distance(shapely.geometry.Point(*(p0 - nn))): nn = -nn
-                            lp.append(LineString([tuple(p0), tuple(p0 + nn * 5.0)]).buffer(.06, cap_style=2))
+                c_ = [np.array(x_) for x_ in al.coords]; pocz = 0
+                for i_ in range(1, len(c_)):
+                    koniec = i_ == len(c_) - 1
+                    if not koniec:
+                        d0_ = c_[i_] - c_[i_ - 1]; d1_ = c_[i_ + 1] - c_[i_]
+                        zal = abs(float(np.dot(d0_, d1_)) / ((np.linalg.norm(d0_) * np.linalg.norm(d1_)) or 1)) < math.cos(math.radians(25))
+                    if koniec or zal:
+                        if np.linalg.norm(c_[i_] - c_[pocz]) > 4: odc.append(LineString([tuple(x_) for x_ in c_[pocz:i_ + 1]]))
+                        pocz = i_
+            odc.sort(key=lambda o_: o_.length)
+            ALJ = unary_union([o_.buffer(SZER["service"] / 2 - .2, cap_style=2) for o_ in odc])
+            polozone = []
+            for al in odc:
+                e0_, e1_ = np.array(al.coords[0]), np.array(al.coords[-1]); tt = (e1_ - e0_) / (np.linalg.norm(e1_ - e0_) or 1)
+                for strona in (1, -1):
+                    nn = np.array([-tt[1], tt[0]]) * strona
+                    gl_ = 5.0                                                  # połowa odstępu do równoległej alejki po tej stronie
+                    for inny in odc:
+                        if inny is al: continue
+                        f0_, f1_ = np.array(inny.coords[0]), np.array(inny.coords[-1]); ti = (f1_ - f0_) / (np.linalg.norm(f1_ - f0_) or 1)
+                        if abs(float(np.dot(ti, tt))) < .9: continue
+                        odl = float(np.dot((f0_ + f1_) / 2 - (e0_ + e1_) / 2, nn))
+                        if SZER["service"] + 4 < odl < SZER["service"] + 10.5: gl_ = min(gl_, (odl - SZER["service"]) / 2)
+                    k0 = math.ceil((float(np.dot(e0_, tt)) + 1.0) / 2.5); k1 = math.floor((float(np.dot(e1_, tt)) - 1.0) / 2.5)
+                    for k_ in range(min(k0, k1), max(k0, k1) + 1):
+                        u_ = k_ * 2.5 - float(np.dot(e0_, tt))
+                        if not (0 <= u_ <= al.length): continue
+                        p0 = np.array(al.interpolate(u_).coords[0]) + nn * (SZER["service"] / 2)
+                        ln = LineString([tuple(p0), tuple(p0 + nn * gl_)])
+                        if ln.intersects(ALJ): continue
+                        w_ = ln.intersection(q)
+                        if w_.is_empty or w_.geom_type != "LineString" or w_.length < min(3.4, gl_ - .2): continue
+                        if any(w_.distance(x_) < .3 and abs(float(np.dot(np.subtract(x_.coords[-1], x_.coords[0]), nn))) < 1.0 for x_ in polozone): continue
+                        if any(w_.crosses(x_) for x_ in polozone): continue
+                        polozone.append(w_); lp.append(w_.buffer(.06, cap_style=2))
             continue
         r = list(q.minimum_rotated_rectangle.exterior.coords)[:4]
         e1 = np.subtract(r[1], r[0]); e2 = np.subtract(r[2], r[1])
@@ -251,6 +285,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
                 p0 = brzeg + a_ * u; lp.append(LineString([tuple(p0), tuple(p0 + kier * min(5.0, Wr / 2 - .5))]).buffer(.06, cap_style=2))
             if Wr < 11: break
     LINP = unary_union(lp).intersection(PARK).buffer(0) if lp else Polygon()
+    if BEZ_LINII and not LINP.is_empty: LINP = LINP.difference(unary_union(BEZ_LINII)).buffer(0)
     PARK = PARK.difference(LINP); PARK_K = PARK_K.difference(LINP); PARK_C = PARK_C.difference(LINP)
     plaski(S, "teren", "asfalt", ASF.simplify(.05), Y_JEZDNIA)
     plaski(S, "teren", "kostka_jezdnia", KOS.simplify(.05), Y_JEZDNIA)

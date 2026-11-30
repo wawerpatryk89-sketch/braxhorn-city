@@ -171,6 +171,15 @@ def szyldy(out):
         img.save(out / plik)
 
 
+def litery_kebab(out):
+    """Białe litery KEBAB na dachu kontenera (IMG_2146/2149) — karta z alfą: litery białe, tło przezroczyste."""
+    W, H = 1024, 256
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img); f = ImageFont.truetype(FONT_B, 230)
+    while d.textlength("KEBAB", font=f) > W * .97: f = ImageFont.truetype(FONT_B, f.size - 6)
+    d.text(((W - d.textlength("KEBAB", font=f)) / 2, -18), "KEBAB", font=f, fill=(255, 255, 255, 255))
+    img.save(out / "litery_kebab.png")
+
+
 def napis_38b(out):
     """Adres na attyce pawilonu 38B (IMG_2152/2153): ciemnoszare litery, proporcja tekstury = proporcja pola 12 × 0,8 m."""
     W, H = 2400, 160
@@ -234,6 +243,145 @@ def banery(out):
         d.text((40, 30), a, font=f1, fill=(255, 255, 255, 255)); d.text((44, 140), b, font=f2, fill=(255, 168, 40, 255))
         d.text((40, 236), "BRAXHORN MARKET", font=f3, fill=(24, 64, 150, 255))
         img.save(out / ("baner_%d.png" % (k + 1)))
+
+
+def banery_front(out):
+    """25.11 20:29 (właściciel: „zadbałeś o wszystkie szczegóły?”; zdjęcia m02 10.2025, m21, m25): banery w pasie nad
+    parterem frontu marketu, jeden na przęsło, od wschodu: ALKOHOLE I TYTOŃ / Whisky & Tobacco (ciemny), jasny ze zdjęciem
+    (bez czytelnego napisu — sam obraz), ZAKUPY Z DOWOZEM, ZDROWA ŻYWNOŚĆ | KUCHNIE ŚWIATA, WSZYSTKO I BLISKO z listą.
+    Hasła jak na zdjęciach, bez nazwy sieci i logo (ZASADY 7.4); pod banerem biały pas. Proporcja 2:1 (pole 3,7 × 1,85 m)."""
+    W, H = 1024, 512
+    def fit(d, txt, s, maxw):
+        f = ImageFont.truetype(FONT_B, s)
+        while d.textlength(txt, font=f) > maxw: f = ImageFont.truetype(FONT_B, f.size - 3)
+        return f
+    def pas(d):
+        d.rectangle((0, H - 70, W, H), fill=(246, 246, 244, 255)); d.rectangle((0, H - 72, W, H - 66), fill=(24, 70, 160, 255))
+    BIA, NIE, POM = (255, 255, 255, 255), (24, 70, 160, 255), (246, 140, 30, 255)
+    # 1 — ciemny: alkohole
+    img = Image.new("RGBA", (W, H), (22, 24, 30, 255)); d = ImageDraw.Draw(img)
+    f = fit(d, "ALKOHOLE I TYTOŃ", 54, 560); d.text((40, 40), "ALKOHOLE I TYTOŃ", font=f, fill=(214, 176, 90, 255))
+    f = fit(d, "Whisky & Tobacco", 92, 600); d.text((40, 150), "Whisky & Tobacco", font=f, fill=BIA)
+    for k, (x, h) in enumerate(((700, 250), (790, 300), (880, 270))):                  # butelki (sylwetki)
+        d.rounded_rectangle((x, 400 - h, x + 70, 420), 12, fill=(150 + 20 * k, 92, 30, 255))
+        d.rectangle((x + 26, 400 - h - 70, x + 44, 400 - h + 4), fill=(150 + 20 * k, 92, 30, 255))
+    pas(d); img.save(out / "baner_f1.png")
+    # 2 — jasny: obraz (auto, zieleń), bez napisu
+    img = Image.new("RGBA", (W, H), (226, 232, 228, 255)); d = ImageDraw.Draw(img)
+    d.rectangle((0, 300, W, H - 70), fill=(120, 168, 96, 255)); d.ellipse((620, 40, 980, 300), fill=(250, 250, 246, 255))
+    d.rounded_rectangle((180, 230, 640, 340), 40, fill=(200, 30, 36, 255)); d.rounded_rectangle((280, 170, 540, 260), 30, fill=(200, 30, 36, 255))
+    d.rectangle((310, 185, 520, 245), fill=(150, 190, 220, 255))
+    for x in (250, 560): d.ellipse((x - 45, 300, x + 45, 390), fill=(30, 30, 32, 255))
+    pas(d); img.save(out / "baner_f2.png")
+    # 3 — biały: zakupy z dowozem
+    img = Image.new("RGBA", (W, H), (244, 244, 240, 255)); d = ImageDraw.Draw(img)
+    d.rectangle((0, 0, 330, H - 70), fill=(24, 70, 160, 255)); d.ellipse((60, 90, 270, 300), fill=(246, 210, 180, 255))
+    d.rectangle((90, 300, 240, H - 70), fill=(246, 140, 30, 255))
+    f = fit(d, "ZAKUPY", 96, 640); d.text((370, 60), "ZAKUPY", font=f, fill=NIE)
+    f = fit(d, "Z DOWOZEM", 96, 640); d.text((370, 170), "Z DOWOZEM", font=f, fill=NIE)
+    d.rounded_rectangle((370, 300, 960, 380), 18, fill=POM)
+    pas(d); img.save(out / "baner_f3.png")
+    # 4 — niebieski, dwa pola: zdrowa żywność | kuchnie świata
+    img = Image.new("RGBA", (W, H), (24, 70, 160, 255)); d = ImageDraw.Draw(img)
+    d.line((W // 2, 30, W // 2, H - 100), fill=BIA, width=6)
+    for x0, (a, b) in ((30, ("ZDROWA", "ŻYWNOŚĆ")), (W // 2 + 30, ("KUCHNIE", "ŚWIATA"))):
+        f = fit(d, b, 64, 440); d.text((x0, 30), a, font=f, fill=BIA); d.text((x0, 100), b, font=f, fill=BIA)
+        for k, kol in enumerate(((60, 170, 70), (236, 80, 40), (250, 200, 40), (150, 90, 50))):
+            d.ellipse((x0 + k * 112, 250, x0 + k * 112 + 100, 350), fill=kol + (255,))
+    pas(d); img.save(out / "baner_f4.png")
+    # 5 — niebieski: wszystko i blisko + lista (pomarańczowe znaczniki, linie tekstu)
+    img = Image.new("RGBA", (W, H), (24, 70, 160, 255)); d = ImageDraw.Draw(img)
+    f = fit(d, "WSZYSTKO", 96, 520); d.text((36, 70), "WSZYSTKO", font=f, fill=BIA)
+    f = fit(d, "I BLISKO", 96, 520); d.text((36, 190), "I BLISKO", font=f, fill=BIA)
+    for k in range(6):
+        y = 40 + k * 66; d.rectangle((610, y, 650, y + 40), fill=POM); d.rectangle((670, y + 12, 670 + (220 if k % 2 else 280), y + 28), fill=(220, 228, 240, 255))
+    pas(d); img.save(out / "baner_f5.png")
+
+
+def plakaty(out):
+    """Małe plakaty promocyjne w oklejonych witrynach parteru marketu (m21/m25): czerwony, pomarańczowy, żółty."""
+    W, H = 512, 720
+    for k, (tlo, a, b, kol) in enumerate((((214, 40, 36), "PROMOCJA", "-30%", (255, 255, 255)), ((240, 120, 30), "NOWOŚĆ", "TANIEJ", (255, 255, 255)),
+                                          ((250, 200, 40), "OKAZJA", "2 + 1", (200, 30, 30)))):
+        img = Image.new("RGBA", (W, H), tlo + (255,)); d = ImageDraw.Draw(img)
+        d.rectangle((24, 24, W - 24, H - 24), outline=(255, 255, 255, 255), width=8)
+        for txt, y, s in ((a, 80, 92), (b, 300, 170)):
+            f = ImageFont.truetype(FONT_B, s)
+            while d.textlength(txt, font=f) > W - 80: f = ImageFont.truetype(FONT_B, f.size - 4)
+            d.text(((W - d.textlength(txt, font=f)) / 2, y), txt, font=f, fill=kol + (255,))
+        img.save(out / ("plakat_%d.png" % (k + 1)))
+
+
+def numer_i_znak(out):
+    """Numer budynku „26” przy wejściu marketu (m21: biała tabliczka, granatowe cyfry) i znak D-18 „parking” (biała litera P)."""
+    for plik, txt, tlo, kol in (("numer_26.png", "26", (244, 244, 240), (20, 40, 110)), ("znak_p.png", "P", (0, 88, 168), (255, 255, 255))):
+        img = Image.new("RGBA", (256, 256), tlo + (255,)); d = ImageDraw.Draw(img)
+        d.rounded_rectangle((8, 8, 248, 248), 14, outline=kol + (255,), width=8)
+        f = ImageFont.truetype(FONT_B, 190 if txt == "P" else 150)
+        d.text(((256 - d.textlength(txt, font=f)) / 2, (256 - f.size) / 2 - 18), txt, font=f, fill=kol + (255,))
+        img.save(out / plik)
+
+
+def przeszklenie_market(out):
+    """Przeszklenie nad wejściem marketu (m21 w powiększeniu): białe poziome lamele na szkle, 4 pola między słupkami,
+    w środku okno bez lameli; pas przy wieży: 3 kolumny małych kwater w białych ramach. W teksturze (mipmapy), nie
+    z geometrii — cienkie pasy z brył migoczą z daleka (ZASADA migotanie pasów i cienkich linii)."""
+    BIA = (240, 240, 237, 255); SZK = (150, 176, 200, 255); SZK2 = (166, 190, 212, 255)
+    W, H = 512, 1024; img = Image.new("RGBA", (W, H), SZK); d = ImageDraw.Draw(img)
+    n = 26; p_ = H / n
+    for k in range(n): d.rectangle((0, int(k * p_), W, int(k * p_ + p_ * .62)), fill=BIA)   # lamele (m25: jasne, gęste)
+    d.rectangle((int(W * .30), int(H * .40), int(W * .74), int(H * .62)), fill=SZK2)           # okno bez lameli
+    d.rectangle((int(W * .30), int(H * .40), int(W * .74), int(H * .62)), outline=BIA, width=10)
+    d.line((int(W * .52), int(H * .40), int(W * .52), int(H * .62)), fill=BIA, width=10); d.line((int(W * .30), int(H * .51), int(W * .74), int(H * .51)), fill=BIA, width=8)
+    for k in range(1, 4): d.rectangle((int(k * W / 4) - 6, 0, int(k * W / 4) + 6, H), fill=BIA)
+    img.save(out / "market_lamele.png")
+    W, H = 256, 2048; img = Image.new("RGBA", (W, H), SZK); d = ImageDraw.Draw(img)
+    for y in range(0, H, 2): d.line((0, y, W, y), fill=(150 - y // 60, 176 - y // 70, 200, 255))      # niebo w szkle: jaśniej u góry
+    for k in range(1, 3): d.rectangle((int(k * W / 3) - 11, 0, int(k * W / 3) + 11, H), fill=BIA)
+    for k in range(1, 20): d.rectangle((0, int(k * H / 20) - 9, W, int(k * H / 20) + 9), fill=BIA)
+    img.save(out / "market_pas_szkla.png")
+
+
+def budki_fronty(out):
+    """Fronty budek przy Skłodowskiej w teksturach (IMG_2192/2193, 10.2025): dwa moduły pawilonu z burgerami (pasy z czarnymi
+    paskami, okrągła odznaka, okno w czarnej ramie z żółtymi skosami), przeszklony front drewnianej kawiarni (czarne
+    szprosy, drzwi pośrodku, ciepłe wnętrze) i białe litery jej okrągłego logo. Bez nazw firm (ZASADY 7.4)."""
+    ZOL = (236, 222, 120, 255); CZ = (22, 22, 24, 255); BIA = (250, 250, 246, 255)
+    def paski(d, x0, x1, y0, y1, krok=30, sz=11):
+        for x in range(int(x0), int(x1), krok): d.rectangle((x, y0, x + sz, y1), fill=CZ)
+    def odznaka(d, cx, cy, r, txt):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=CZ); d.ellipse((cx - r + 8, cy - r + 8, cx + r - 8, cy + r - 8), outline=BIA, width=4)
+        f = ImageFont.truetype(FONT_B, int(r * .42))
+        while d.textlength(txt, font=f) > r * 1.6: f = ImageFont.truetype(FONT_B, f.size - 2)
+        d.rectangle((cx - r * .9, cy - f.size * .62, cx + r * .9, cy + f.size * .62), fill=CZ)
+        d.text((cx - d.textlength(txt, font=f) / 2, cy - f.size * .6), txt, font=f, fill=BIA)
+    W, H = 492, 512; img = Image.new("RGBA", (W, H), ZOL); d = ImageDraw.Draw(img)            # moduł wschodni
+    paski(d, 14, W - 10, 14, 120); paski(d, 14, W - 10, H - 96, H - 20)
+    odznaka(d, W // 2, 262, 118, "BURGER"); d.rectangle((W - 4, 0, W, H), fill=CZ)
+    img.save(out / "burger_e.png")
+    W, H = 614, 512; img = Image.new("RGBA", (W, H), ZOL); d = ImageDraw.Draw(img)            # moduł zachodni
+    paski(d, 14, 250, 14, 110); odznaka(d, 330, 70, 60, "BURGER"); paski(d, 420, W - 10, H - 96, H - 20)
+    d.rectangle((40, 160, W - 40, 400), fill=CZ); d.rectangle((54, 174, W - 54, 386), fill=(58, 56, 52, 255))
+    d.line((54, 386, 300, 174), fill=(236, 200, 60, 255), width=10); d.line((54, 174, 300, 386), fill=(236, 200, 60, 255), width=10)
+    d.rectangle((304, 174, 312, 386), fill=CZ)
+    f = ImageFont.truetype(FONT_B, 26); d.text((44, 420), "BURGERY · FRYTKI", font=f, fill=CZ)
+    img.save(out / "burger_w.png")
+    W, H = 1136, 512; img = Image.new("RGBA", (W, H), (60, 44, 28, 255)); d = ImageDraw.Draw(img)   # front kawiarni
+    for x in range(0, W, 4):                                                                  # ciepłe wnętrze: jaśniej u góry (lampy)
+        d.line((x, 0, x, H), fill=(196 + (x * 7) % 40, 142 + (x * 5) % 30, 78, 255))
+    d.rectangle((0, int(H * .62), W, H), fill=(120, 84, 50, 255))
+    kol = 7; kw = W / kol
+    for k in range(kol + 1): d.rectangle((int(k * kw) - 7, 0, int(k * kw) + 7, H), fill=CZ)
+    for k in range(kol):
+        if k == 3:
+            d.rectangle((int(k * kw) + 7, 0, int((k + 1) * kw) - 7, H), fill=(150, 108, 62, 255)); d.rectangle((int(k * kw) + 7, 0, int((k + 1) * kw) - 7, 70), fill=CZ)
+            d.rectangle((int((k + 1) * kw) - 40, int(H * .45), int((k + 1) * kw) - 30, int(H * .62)), fill=(200, 200, 196, 255)); continue
+        for y in (H / 3, 2 * H / 3): d.rectangle((int(k * kw), int(y) - 5, int((k + 1) * kw), int(y) + 5), fill=CZ)
+    d.rectangle((0, 0, W, 9), fill=CZ); d.rectangle((0, H - 12, W, H), fill=CZ)
+    img.save(out / "cito_front.png")
+    W, H = 480, 160; img = Image.new("RGBA", (W, H), (255, 255, 255, 0)); d = ImageDraw.Draw(img)
+    f = ImageFont.truetype(FONT_B, 130); d.text(((W - d.textlength("KAWA", font=f)) / 2, 2), "KAWA", font=f, fill=(255, 255, 255, 255))
+    img.save(out / "litery_kawa.png")
 
 
 def plot_prety(out, px=256):
@@ -388,6 +536,11 @@ if __name__ == "__main__":
     menu_bosna(out)
     przystanki(out)
     banery(out)
+    banery_front(out)
+    plakaty(out)
+    numer_i_znak(out)
+    przeszklenie_market(out)
+    budki_fronty(out)
     for nr in ("28", "30", "32", "34", "36", "38"):
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
     print("ok")

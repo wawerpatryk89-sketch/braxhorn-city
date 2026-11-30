@@ -117,7 +117,9 @@ def test_sklep_w_markecie_i_maska_trawy():
         t = (bb - a) / L; n = np.array([-t[1], t[0]])
         if P.contains(Point(*((a + bb) / 2 + n * .5))): a, bb, t, n = bb, a, -t, -n
         if n[1] > .5: fr.append((a, bb, t, n, L))
-    a, bb, t, n, L = max(fr, key=lambda f: f[4]); f = a + t * L / 2 - n * 4.8
+    # 25.11 20:29: wejście „26” (m25) MARKET_WEJSCIE_B m od zachodniego końca frontu (a = koniec zachodni, t na wschód)
+    wb = float(re.search(r"^MARKET_WEJSCIE_B = ([\d.]+)", (root / "unity-tools/claude/osiedle_bdg/ogolny.py").read_text(encoding="utf-8"), re.M).group(1))
+    a, bb, t, n, L = max(fr, key=lambda f: f[4]); assert a[0] < bb[0]; f = a + t * wb - n * 4.8
     cs = (root / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     m = re.search(r"SklepFront = new Vector3\((-?[\d.]+)f, .*?, (-?[\d.]+)f\)", cs); yaw = float(re.search(r"SklepYaw = ([\d.]+)f", cs).group(1))
     assert abs(float(m.group(1)) - (-145.9 + f[0] * 1.294)) < .1 and abs(float(m.group(2)) - (508.8 + f[1] * 1.294)) < .1

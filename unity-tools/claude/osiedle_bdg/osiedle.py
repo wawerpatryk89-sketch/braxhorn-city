@@ -164,6 +164,16 @@ def inne(d, dst):
                 n_ = np.array([e_[1], -e_[0]]) / L_
                 if P.contains(Point(*((np.array([x0_ + x1_, z0_ + z1_]) / 2 + n_ * .5)))): n_ = -n_
                 if n_[0] < -.7: PRZEDPOLA.append((np.array([x0_, z0_]), np.array([x1_, z1_]), n_, 10.0, "kostka"))
+                # 25.11 20:29 (m21/m25): przed frontem od parkingu kostka od samej ściany (była trawa między ścianą a parkingiem)
+                if n_[1] > .7: PRZEDPOLA.append((np.array([x0_, z0_]), np.array([x1_, z1_]), n_, 8.0, "kostka"))
+            # 30.11 (IMG_2192/2193): utwardzenie pod budkami przy Skłodowskiej i ścieżka z kostki od asfaltowej ścieżki na
+            # parking między kebabem a kawiarnią; pas trawy między ścieżką a budkami zostaje
+            B0_, ts_, ns_ = rzad_budek(d); R2 = lambda s_, g_: (B0_ + ts_ * s_ + ns_ * g_)[[0, 2]]
+            for (s0_, s1_, g0_, gl_) in ((-6.0, 10.3, 1.6, 6.4), (12.0, 34.7, 8.0, 2.0), (34.7, 39.7, 1.6, 9.5), (39.7, 48.6, 7.2, 3.0)):
+                PRZEDPOLA.append((R2(s0_, g0_), R2(s1_, g0_), ns_[[0, 2]], gl_, "kostka"))
+            # budki stoją na skraju parkingu — pod nimi i w ogródkach z palet nie ma linii miejsc postojowych
+            for (s0_, s1_, g0_, g1_) in ((12.0, 23.4, 8.0, 12.0), (24.3, 34.9, 8.0, 12.2), (40.0, 48.6, 7.4, 14.6)):
+                teren.BEZ_LINII.append(Polygon([R2(s0_, g0_), R2(s1_, g0_), R2(s1_, g1_), R2(s0_, g1_)]))
         if sp.get("zaplecze"):      # 25.11 (IMG_2135–2137): plac rozładunku z kostki za zapleczem — do jezdni
             c_, a_, L_, W_ = prostokat(P); nn_ = np.array([-a_[1], a_[0]]); nn_ = nn_ if nn_[1] < 0 else -nn_
             A_ = np.asarray(c_) - a_ * L_ / 2 + nn_ * W_ / 2; B_ = np.asarray(c_) + a_ * L_ / 2 + nn_ * W_ / 2
@@ -178,6 +188,22 @@ from shapely.geometry import Polygon, LineString, Point  # noqa: E402
 K = 1.294
 O = np.array([-145.9, 508.8])
 DANE = Path(__file__).resolve().parent / "dane" / "osiedle-sklodowskiej-32a.json"
+
+
+def rzad_budek(d):
+    """Układ rzędu budek przy Skłodowskiej: B0 — punkt 9 m od osi jezdni na wysokości przystanku przed marketem (OSM
+    stop_position), ts — wzdłuż ulicy na zachód, ns — od ulicy w stronę marketu. R(s, g) = B0 + ts·s + ns·g."""
+    lec = [b for b in d["budynki"] if "Leclerc" in (b.get("nazwa") or "")][0]
+    ul = [LineString(u["linia"]) for u in d["ulice"] if (u.get("nazwa") or "").startswith("Marii") and len(u["linia"]) > 1]
+    P0 = Point(-201.2, 57.7)
+    L0 = min(ul, key=lambda l: l.distance(P0)); s0 = L0.project(P0)
+    q0, q1 = L0.interpolate(max(0, s0 - 2)), L0.interpolate(min(L0.length, s0 + 2))
+    ts = nrm(np.array([q1.x - q0.x, 0., q1.y - q0.y])); ns = np.array([-ts[2], 0., ts[0]])
+    c_m = lec["poly"].centroid
+    if ns @ np.array([c_m.x - P0.x, 0., c_m.y - P0.y]) < 0: ns = -ns
+    if ts[0] > 0: ts = -ts
+    q = L0.interpolate(s0)
+    return np.array([q.x, Y_KOSTKI, q.y]) + ns * 9.0, ts, ns
 
 
 def budki_market(d, dst):
@@ -201,22 +227,21 @@ def budki_market(d, dst):
         # przystanku przed marketem, między chodnikiem a parkingiem — kiosk „BAR”, kosze, przyczepa z burgerami (głębiej,
         # na trawie), kontener z kebabem, drewniany pawilon kawa/lody z pergolą; girlanda żarówek, palety, hydrant, szafka.
         # (Wcześniejsze zapiekanki/kontener/lodziarnia na parkingu były ustawione na oko — usunięte.)
-        ul = [LineString(u["linia"]) for u in d["ulice"] if (u.get("nazwa") or "").startswith("Marii") and len(u["linia"]) > 1]
-        P0 = Point(-201.2, 57.7)                                                   # przystanek (OSM stop_position)
-        L0 = min(ul, key=lambda l: l.distance(P0)); s0 = L0.project(P0)
-        q0, q1 = L0.interpolate(max(0, s0 - 2)), L0.interpolate(min(L0.length, s0 + 2))
-        ts = nrm(np.array([q1.x - q0.x, 0., q1.y - q0.y])); ns = np.array([-ts[2], 0., ts[0]])
-        c_m = b["poly"].centroid
-        if ns @ np.array([c_m.x - P0.x, 0., c_m.y - P0.y]) < 0: ns = -ns       # ns: od ulicy w stronę marketu
-        if ts[0] > 0: ts = -ts                                                   # ts: na zachód (od przystanku)
-        q = L0.interpolate(s0); B0 = np.array([q.x, Y_KOSTKI, q.y]) + ns * 9.0
+        # 30.11 (właściciel 25.11 20:31–20:42 i 21:10, IMG_2192/2193 z 10.2025 — oba ujęcia prostopadle do ulicy): od ulicy
+        # kolejno chodnik, trawa, asfaltowa ścieżka (OSM ~9,8 m od osi jezdni), pas trawy z młodymi drzewami i dopiero budki,
+        # przy krawędzi parkingu (dotąd stały na ścieżce). Od przystanku na zachód: kiosk-bar (bliżej ulicy, z koszami),
+        # pawilon z burgerami z ogródkiem z palet (na utwardzeniu, nie na trawie), ciemny słup z girlandą, kontener z kebabem
+        # z szafką, hydrantem i paletami, ścieżka z kostki na parking, drewniana kawiarnia frontem do ścieżki.
+        B0, ts, ns = rzad_budek(d)
         R = lambda s_, g_=0.0: B0 + ts * s_ + ns * g_
-        budki.kiosk_bar(S, R(8.0), -ts, -ns)
-        budki.przyczepa_burger(S, R(15.5, 2.5), -ts, -ns)
-        budki.kontener_kebab(S, R(23.0, 1.0), -ts, -ns)
-        budki.pawilon_kawa(S, R(31.5, 2.0), -ts, -ns)
-        budki.girlanda(S, R(19.0, -1.5), R(27.0, -1.5)); budki.girlanda(S, R(27.0, -1.5), R(36.0, -1.5))
-        budki.palety(S, R(27.5, -.8), ts, ns, 4.8)
+        # Położenie z IMG_2192 (ujęcie prostopadłe z jezdni; skala z frontu marketu w tle: wieża z logo na osi kadru, front
+        # 34,8 m): kamera ~16 m na zachód od punktu przystanku, asfaltowa ścieżka 7–12 m od osi jezdni, fronty burgerów
+        # i kebabu ~18 m od osi (przy krawędzi parkingu z OSM), kiosk ~4 m bliżej ulicy (satelita IMG_2190: środki dachów).
+        budki.kiosk_bar(S, R(6.9, 5.9), ts, -ns)
+        budki.burger_pawilon(S, R(15.1, 9.6), ts, -ns)
+        budki.kontener_kebab(S, R(27.75, 9.9), ts, -ns)
+        budki.kawiarnia(S, R(46.0, 10.9), -ns, -ts)
+        budki.girlanda(S, R(24.7, 8.1), R(40.6, 7.6))
         przenies(S, dst, "budki", 0.0, 0.0, 0.0)
         # 22:44 właściciel: bus z bosną (jego model Tripo, paczka szyfrowana bydgoszcz_bosna); 24.11 00:02 „postaw go na
         # parkingu” — pole E4 siatki parkingu (32 m przed frontem marketu), wzdłuż frontu, okienko (bok +z modelu) w stronę
@@ -270,6 +295,9 @@ def wczytaj():
         for b in d["budynki"]:
             b["poly"] = Polygon([tuple(p) for p in b["obrys"]]).buffer(0); b["pole_m2"] = round(b["poly"].area)
         for u in d["ulice"]: u["linia"] = [tuple(p) for p in u["linia"]]
+        # 30.11 (IMG_2192, 10.2025): łącznika pieszego z OSM między ścieżką a parkingiem przed marketem nie ma — w tym
+        # miejscu jest trawa i ogródek z palet przy burgerach
+        d["ulice"] = [u for u in d["ulice"] if u.get("osm") != "w1368643506"]
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
         return d
     d = json.loads(DANE.read_text(encoding="utf-8"))
@@ -474,6 +502,10 @@ if __name__ == "__main__":
     drzewa, latarnie = teren.punkty(d, G)
     # 25.11 (właściciel 15:16: „chodniki zarośnięte”): trawa 3D 30 cm od krawędzi chodników, jezdni i obrzeży — kępy nie wchodzą na kostkę
     opis["teren"] = pola; opis["drzew"] = len(drzewa); opis["latarni"] = len(latarnie)
+    # 30.11 (IMG_2148 z 10.2025): wiata przystanku przed marketem stoi na kostce na wschód od kiosku-baru, za asfaltowym
+    # pasem, tyłem do parkingu — nie przy krawężniku przed burgerami (tam na IMG_2192 jej nie ma)
+    B0_, ts_, ns_ = rzad_budek(d)
+    wyposazenie.WIATA_PRZESUN.append(((-212.4, 45.0), tuple((B0_ + ts_ * -1.6 + ns_ * 4.3)[[0, 2]]), tuple(ns_[[0, 2]])))
     Wy, opis["wyposazenie"] = wyposazenie.zbuduj(d, G, teren.SZER, teren.OKNO, drzewa, latarnie)
     # 25.11 (15:43: wiata „zarośnięta trawą”): kępy trawy 3D nie rosną na płycie pod wiatą
     zapisz_maske_trawy(G["TRAWA"].buffer(-.3).difference(wyposazenie.plyty_wiat()), drzewa, out / "osiedle_trawa_maska.bin")

@@ -20,6 +20,23 @@ def _szyld(S, g, m, c, n, w, h):
     S.quad(g, m, c - r * w / 2, c + r * w / 2, c + r * w / 2 + UP * h, c - r * w / 2 + UP * h, uv1=UV1, kier=n)
 
 
+def _karta(S, g, m, c, n, w, h):
+    """Karta z wycinaną teksturą (materiał „alfa” — próbkuje UV0): cały obraz raz na prostokącie, dół na środku c, przodem do n
+    (napis czytelny dla patrzącego od strony n, jak w _szyld)."""
+    r = nrm(np.cross(UP, -n)); A = c - r * w / 2; B = c + r * w / 2
+    S.tri_list(g, m, [A, A + UP * h, B + UP * h, B], nrm(n), r, [(0, 0), (0, 1), (1, 1), (1, 0)], None, [0, 1, 2, 0, 2, 3])
+
+
+def _dysk(S, g, m, c, n, r, seg=24):
+    """Pełne koło (tarcza logo) o środku c, przodem do n; trójkąty w obu kolejnościach — widoczne niezależnie od zwrotu."""
+    n = nrm(n); p = nrm(np.cross(n, UP)); q = np.cross(n, p)
+    pts = [c] + [c + (p * math.cos(2 * math.pi * k / seg) + q * math.sin(2 * math.pi * k / seg)) * r for k in range(seg)]
+    idx = []
+    for k in range(seg):
+        a_, b_ = 1 + k, 1 + (k + 1) % seg; idx += [0, a_, b_, 0, b_, a_]
+    S.tri_list(g, m, pts, n, p, [(float(np.dot(x - c, p)), float(np.dot(x - c, q))) for x in pts], None, idx)
+
+
 def stolik(S, g, o):
     S.rura(g, "stal", o, o + UP * 1.05, .035, seg=8)
     S.rura(g, "stal", o + UP * .02, o + UP * .03, .28, seg=10)
@@ -228,71 +245,134 @@ def bosna_otwarta(S, P, c, s, g="budki"):
 # z kebabem, drewniany pawilon z kawą i lodami; girlanda żarówek na słupach, płotek z palet, hydrant, szafka energetyczna.
 # Napisy ogólne, bez nazw lokali. Układ: o = środek podstawy, t wzdłuż ulicy, n przodem do ulicy.
 
-def kiosk_bar(S, o, t, n, g="budki"):
-    """Kiosk (IMG_2145/2148): granatowe płyty z pomarańczowymi listwami, 3 okienka z białymi roletami, drzwi z boku,
-    płaski biały daszek z pasem napisu „BAR”. 4,2 × 3,0 × 2,6 m."""
-    L, D, H = 4.2, 3.0, 2.55
+def _kosz(S, g, m, c, t, n):
+    """Pojemnik na kółkach 0,55 × 0,65 × 1,0 m z klapą."""
+    _B(S, g, m, c, t, n, .55, .98, .65); _B(S, g, m, c + UP * .98 - n * .02, t, n, .6, .06, .72)
+
+
+def kiosk_bar(S, o, tw, nn, g="budki"):
+    """Kiosk-bar przy przystanku (IMG_2192, 10.2025; IMG_2145/2148): ciemnografitowe płyty z listwami z jasnego drewna,
+    od ulicy biała roleta i drzwi, na boku zachodnim tablica baru i szary blat, biały płaski dach z wysokim czołem —
+    wysunięty 0,9 m przed front i 2,6 m na wschód; przed zachodnim narożnikiem kosze: żółty i dwa zielone.
+    o — środek bryły 3,6 × 3,0 × 2,5 m, tw — na zachód wzdłuż ulicy, nn — do ulicy (front)."""
+    L, D, H = 3.6, 3.0, 2.5; t, n = nrm(tw), nrm(nn)
     _B(S, g, "kiosk_granat", o, t, n, L, H, D)
-    for k, u in enumerate((-1.35, -.2, .95)):                                   # okienka z roletami od ulicy
-        c = o + t * u + n * (D / 2 + .01)
-        _B(S, g, "roleta_biala", c + UP * .9, t, n, 1.0, 1.3, .03)
-        for (du, dv, w, h) in ((-.53, .85, .06, 1.42), (.53, .85, .06, 1.42), (0, .85, 1.12, .06), (0, 2.21, 1.12, .06)):
-            _B(S, g, "kiosk_listwa", c + t * du + UP * dv, t, n, w, h, .05)
-    d = o + t * (L / 2 + .01) + n * .6                                              # drzwi na boku
-    _B(S, g, "kiosk_granat", d + UP * .05, n, t, .9, 2.05, .04)
-    _B(S, g, "kiosk_listwa", d + UP * 2.1, n, t, 1.0, .06, .05)
-    _B(S, g, "kiosk_bialy", o + UP * H, t, n, L + .6, .55, D + .6)                 # daszek z pasem
-    _szyld(S, g, "szyld_bar", o + UP * (H + .05) + n * (D / 2 + .31), n, L * .7, .45)
+    f = o + n * (D / 2)
+    for u in (-L / 2 + .04, L / 2 - .04):                                           # listwy narożne i pas pod oknem
+        _B(S, g, "kiosk_listwa", f + t * u + n * .02, t, n, .08, H, .04)
+    _B(S, g, "kiosk_listwa", f + n * .02 + UP * .76, t, n, L, .07, .04)
+    cr = f + t * -.85 + n * .03                                                     # roleta (część wschodnia frontu)
+    _B(S, g, "roleta_biala", cr + UP * .9, t, n, 1.4, 1.35, .03)
+    for (du, dv, w, h) in ((-.74, .84, .07, 1.48), (.74, .84, .07, 1.48), (0, 2.25, 1.55, .07)):
+        _B(S, g, "kiosk_listwa", cr + t * du + UP * dv, t, n, w, h, .05)
+    cd = f + t * .8 + n * .03                                                       # drzwi w drewnianej ramie, z nadświetlem
+    _B(S, g, "kontener_czarny", cd + UP * .06, t, n, .92, 2.1, .03)
+    for (du, dv, w, h) in ((-.5, 0, .07, 2.25), (.5, 0, .07, 2.25), (0, 2.18, 1.07, .07), (0, 1.86, 1.0, .05)):
+        _B(S, g, "kiosk_listwa", cd + t * du + UP * dv, t, n, w, h, .05)
+    e_ = o - t * (L / 2)                                                            # bok wschodni pod okapem: 3 rolety (IMG_2148)
+    for k, v in enumerate((-.95, 0, .95)):
+        ce = e_ - t * .03 + n * v
+        _B(S, g, "roleta_biala", ce + UP * .9, n, t, .8, 1.35, .03)
+        for (dv, dy, w, h) in ((-.43, .84, .06, 1.48), (.43, .84, .06, 1.48), (0, 2.25, .92, .07), (0, .78, .92, .07)):
+            _B(S, g, "kiosk_listwa", ce + n * dv + UP * dy, n, t, w, h, .05)
+    b_ = o + t * (L / 2)                                                            # bok zachodni: listwy, tablica baru, blat
+    for v in (-D / 2 + .04, D / 2 - .04):
+        _B(S, g, "kiosk_listwa", b_ + n * v + t * .02, t, n, .04, H, .08)
+    _szyld(S, g, "szyld_bar", b_ + t * .03 + n * .25 + UP * 1.0, t, 1.5, .6)
+    _B(S, g, "stal_ocynk", b_ + t * .45 - n * .3, t, n, .8, .78, 1.5)
+    _B(S, g, "kiosk_bialy", o + t * -1.05 + n * .3 + UP * H, t, n, L + 3.1, .6, D + 1.2)   # dach z okapem na wschód
+    for k, m in enumerate(("kontener_zolty", "kontener_zielony", "kontener_zielony")):
+        _kosz(S, g, m, f + t * (1.25 + k * .62) + n * 1.0, t, n)
 
 
-def przyczepa_burger(S, o, t, n, g="budki"):
-    """Przyczepa gastronomiczna (IMG_2147): żółta, górny pas w czarne pionowe paski, duże okno od boku, na dachu
-    billboard z napisem i okap wyciągu; koła. 6,0 × 2,5 × 2,4 m na wysokości 0,6 m."""
-    L, D, H, Y = 6.0, 2.5, 2.4, .6
+def burger_pawilon(S, o, tw, nn, g="budki"):
+    """Pawilon z burgerami (IMG_2192/2193, 10.2025): dwa żółte moduły obok siebie (wschodni 2,4 m, zachodni 3,0 m), głębokość
+    2,4 m, wysokość 2,5 m, stoją na utwardzeniu przy krawędzi parkingu (właściciel 20:41: nie na trawie). Front od ulicy
+    w teksturze (mipmapy — bez migotania cienkich pasków): pasy z czarnymi paskami, okrągła odznaka, okno w czarnej ramie.
+    Nad wschodnim modułem czarna tablica reklamowa na słupach; na zachód ogródek z palet z zamkniętym czarnym parasolem.
+    o — środek bryły, tw — na zachód, nn — do ulicy."""
+    L1, L2, D, H, Y = 2.4, 3.0, 2.4, 2.5, .15; L = L1 + L2; t, n = nrm(tw), nrm(nn)
+    _B(S, g, "pas_czarny", o, t, n, L - .1, Y, D - .1)
     _B(S, g, "przyczepa_zolta", o + UP * Y, t, n, L, H, D)
-    for k in range(int(L / .35)):                                                   # paski u góry obu długich boków
-        u = -L / 2 + .2 + k * .35
-        for s in (1, -1):
-            _B(S, g, "pas_czarny", o + t * u + n * s * (D / 2 + .01) + UP * (Y + H - .75), t, n, .14, .6, .02)
-    _B(S, g, "szyba_wiata", o + t * 1.3 + n * (D / 2 + .02) + UP * (Y + .7), t, n, 2.4, 1.2, .02)
-    _B(S, g, "kiosk_wnetrze", o + t * 1.3 + n * (D / 2 - .05) + UP * (Y + .7), t, n, 2.3, 1.15, .04)
-    for u in (-1.2, -.4):
-        S.rura(g, "opona", o + t * u - n * (D / 2 + .1) + UP * .35, o + t * u + n * (D / 2 + .1) + UP * .35, .35, seg=12)
-    _B(S, g, "stal", o + t * 1.8 + UP * (Y + H), t, n, 1.1, .5, .8)                # okap wyciągu
-    _B(S, g, "stal", o - t * .8 + UP * (Y + H), t, n, .08, 1.0, .08)
-    c = o - t * .8 + UP * (Y + H + 1.0) + n * .05
-    _B(S, g, "pas_czarny", c, t, n, 3.0, 1.5, .08)
-    _szyld(S, g, "szyld_burger", c + UP * .05 + n * .05, n, 2.9, 1.4)
+    _B(S, g, "pas_czarny", o + UP * (Y + H), t, n, L + .12, .08, D + .12)
+    ue, uw = -L / 2 + L1 / 2, L / 2 - L2 / 2
+    _szyld(S, g, "burger_e", o + t * ue + n * (D / 2 + .012) + UP * Y, n, L1, H)
+    _szyld(S, g, "burger_w", o + t * uw + n * (D / 2 + .012) + UP * Y, n, L2, H)
+    for u in (ue - 1.5, ue + 1.9):                                                  # tablica reklamowa nad dachem (IMG_2193)
+        S.rura(g, "stal", o + t * u - n * (D / 2 - .25), o + t * u - n * (D / 2 - .25) + UP * (Y + H + 2.0), .06, seg=8)
+    cb = o + t * (ue + .2) - n * (D / 2 - .3) + UP * (Y + H + .35)
+    _B(S, g, "pas_czarny", cb, t, n, 4.0, 1.6, .1)
+    _szyld(S, g, "szyld_burger", cb + UP * .05 + n * .06, n, 3.8, 1.5)
+    x0, x1 = L / 2 + .25, L / 2 + 5.05                                              # ogródek z palet (U od ulicy i od zachodu)
+    palety(S, o + t * (x0 + x1) / 2 + n * (D / 2), t, n, x1 - x0, g)
+    palety(S, o + t * x1 - n * .3, n, t, D + .6, g)
+    pu = o + t * (x0 + 1.6) - n * .2                                                # zamknięty czarny parasol
+    S.rura(g, "stal", pu, pu + UP * 2.5, .025, seg=6); S.rura(g, "pas_czarny", pu + UP * 1.05, pu + UP * 2.35, .09, seg=8)
+    _B(S, g, "kontener_czarny", pu, t, n, .5, .1, .5)
 
 
-def kontener_kebab(S, o, t, n, g="budki"):
-    """Kontener (IMG_2146/2149): czarny, czerwone pasy u dołu i u góry, drzwi i okienko wydawcze, na dachu napis KEBAB.
-    5,0 × 2,4 × 2,5 m."""
-    L, D, H = 5.0, 2.4, 2.5
+def kontener_kebab(S, o, tw, nn, g="budki"):
+    """Kontener z kebabem (IMG_2192/2193, 10.2025; IMG_2146/2149): czarny 6,1 × 2,4 × 2,6 m, czerwone pasy u góry i u dołu;
+    od ulicy gładka ściana (okno wydawcze i drzwi od parkingu), na zachodnim szczycie okrągłe białe logo i szare drzwi,
+    na dachu białe litery KEBAB zwrócone do parkingu (z ulicy widać je odwrócone). Przed nim od ulicy szara szafka,
+    w trawie czerwony hydrant, na zachód ogródek z palet. o — środek, tw — na zachód, nn — do ulicy."""
+    L, D, H = 6.1, 2.4, 2.6; t, n = nrm(tw), nrm(nn); s = -n
     _B(S, g, "kontener_czarny", o, t, n, L, H, D)
-    for (y, h) in ((.25, .35), (H - .45, .45)):
+    for (y, h) in ((.08, .5), (H - .45, .45)):
         _B(S, g, "przyczepa_czerwona", o + UP * y, t, n, L + .02, h, D + .02)
-    _B(S, g, "kiosk_wnetrze", o + t * -.8 + n * (D / 2 + .01) + UP * 1.0, t, n, 1.6, .9, .03)
-    _B(S, g, "stal", o + t * -.8 + n * (D / 2 + .12) + UP * .98, t, n, 1.7, .04, .25)
-    _B(S, g, "kontener_czarny", o + t * 1.6 + n * (D / 2 + .01), t, n, .9, 2.05, .03)
-    _szyld(S, g, "szyld_kebab", o + UP * H + n * (D / 2 - .2), n, 3.2, .8)
+    _B(S, g, "kiosk_wnetrze", o + t * .8 + s * (D / 2 + .01) + UP * 1.0, t, s, 1.8, .95, .03)   # okno wydawcze od parkingu
+    _B(S, g, "stal", o + t * .8 + s * (D / 2 + .13) + UP * .98, t, s, 1.9, .04, .26)
+    _B(S, g, "kiosk_dach", o + t * -1.9 + s * (D / 2 + .012), t, s, .9, 2.05, .03)              # drzwi od parkingu
+    w = o + t * (L / 2)                                                                          # szczyt zachodni
+    _B(S, g, "stal_ocynk", w + t * .012 - n * .5 + UP * .1, n, t, .85, 2.0, .03)
+    _dysk(S, g, "kiosk_bialy", w + n * .55 + UP * 1.55 + t * .02, t, .32)
+    c = o + t * (-L / 2 + 2.55) + s * (D / 2 - .25) + UP * H                                     # litery na dachu
+    for u in (-.9, .9): _B(S, g, "stal", c + t * u - s * .04, t, n, .04, .12, .04)
+    _karta(S, g, "litery_kebab", c + UP * .1, s, 2.0, .53)
+    _B(S, g, "kiosk_dach", o + t * -.6 + n * (D / 2 + .08) + UP * (H - .38), t, n, .3, .22, .16)  # lampa od ulicy
+    _B(S, g, "stal_ocynk", o + t * (-L / 2 + .95) + n * (D / 2 + 1.0), t, n, .8, 1.15, .4)       # szafka (IMG_2192)
+    h = o + t * (L / 2 + 2.2) + n * (D / 2 + .8)                                                 # hydrant
+    S.rura(g, "hydrant", h, h + UP * .72, .09, seg=10); S.rura(g, "hydrant", h + UP * .72, h + UP * .8, .12, seg=10, kapsle=True)
+    S.rura(g, "hydrant", h + UP * .5 - t * .16, h + UP * .5 + t * .16, .045, seg=8)
+    x0, x1 = L / 2 + .3, L / 2 + 3.9                                                             # ogródek z palet
+    palety(S, o + t * (x0 + x1) / 2 + n * (D / 2), t, n, x1 - x0, g)
+    palety(S, o + t * x1 - n * .3, n, t, D + .6, g)
 
 
-def pawilon_kawa(S, o, t, n, g="budki"):
-    """Drewniany pawilon z kawą i lodami (IMG_2149, 2146): deski, przeszklony front, okrągłe logo na boku, pergola
-    z drewnianych słupów przed frontem, napis na dachu. 5,5 × 3,5 × 2,8 m + pergola 3,0 m."""
-    L, D, H = 5.5, 3.5, 2.8
-    _B(S, g, "drewno_pawilon", o, t, n, L, H, D)
-    _B(S, g, "szyba_wiata", o + n * (D / 2 + .01) + UP * .4, t, n, L - 1.0, 2.1, .02)
-    _B(S, g, "kiosk_wnetrze", o + n * (D / 2 - .05) + UP * .4, t, n, L - 1.1, 2.05, .04)
-    S.rura(g, "pas_czarny", o + t * (L / 2) + UP * 1.5, o + t * (L / 2 + .03) + UP * 1.5, .7, seg=20)
-    _B(S, g, "drewno_pawilon", o + UP * H, t, n, L + .4, .2, D + .4)
-    for u in (-L / 2 + .1, 0, L / 2 - .1):                                              # pergola przed frontem
-        _B(S, g, "drewno_pawilon", o + t * u + n * (D / 2 + 2.9), t, n, .14, 2.6, .14)
-    for u in (-L / 2 + .1, L / 2 - .1):
-        _B(S, g, "drewno_pawilon", o + t * u + n * (D / 2 + 1.5) + UP * 2.5, n, t, 3.0, .14, .14)
-    _B(S, g, "drewno_pawilon", o + n * (D / 2 + 2.9) + UP * 2.5, t, n, L, .14, .14)
-    _szyld(S, g, "szyld_kawa", o + UP * (H + .2) + n * (D / 2 - .1), n, 3.4, .7)
+def kawiarnia(S, o, tn, ne, g="budki"):
+    """Drewniana kawiarnia (właściciel 20:31–20:33, IMG_2193 z 10.2025, zdjęcia dzienne i nocne z 20:33): skrzynia z pionowych
+    desek sosnowych 6,0 × 4,0 × 2,9 m; front od ścieżki cofnięty w drewnianej ramie, cały przeszklony w czarnych
+    szprosach z drzwiami pośrodku (tekstura); na ścianie od ulicy duże okrągłe czarne logo; przed frontem taras z desek
+    pod dachem na 3 drewnianych słupach, od ulicy przezroczysta osłona i ciemne donice; okrągły szyld na dachu, wywietrznik.
+    o — środek skrzyni, tn — do ulicy (ściana z logo), ne — front (do ścieżki)."""
+    L, D, H, W, R_, TD, Y = 6.0, 4.0, 2.9, .16, .5, 3.5, .18; t, n = nrm(tn), nrm(ne)
+    _B(S, g, "drewno_sosna", o - n * (R_ / 2), t, n, L, H, D - R_)
+    for s_ in (1, -1):
+        _B(S, g, "drewno_sosna", o + t * s_ * (L / 2 - W / 2) + n * (D / 2 - R_ / 2), t, n, W, H, R_)
+    _B(S, g, "drewno_sosna", o + n * (D / 2 - R_ / 2) + UP * (H - W), t, n, L - 2 * W, W, R_)
+    _B(S, g, "drewno_sosna", o + n * (D / 2 - R_ / 2), t, n, L - 2 * W, Y, R_)
+    _szyld(S, g, "cito_front", o + n * (D / 2 - R_ + .012) + UP * Y, n, L - 2 * W, H - W - Y)
+    _B(S, g, "kontener_czarny", o + UP * H, t, n, L - .1, .03, D - .1)                            # papa na dachu
+    cl = o + t * (L / 2) + UP * 1.55                                                              # logo na ścianie od ulicy
+    _dysk(S, g, "kiosk_bialy", cl + t * .015, t, .68, 28); _dysk(S, g, "pas_czarny", cl + t * .035, t, .62, 28)
+    _karta(S, g, "litery_kawa", cl + t * .05 - UP * .16, t, .95, .32)
+    tc = o + n * (D / 2 + TD / 2)                                                                 # taras pod dachem
+    _B(S, g, "drewno_sosna", tc, t, n, L, Y, TD)
+    _B(S, g, "drewno_sosna", o + n * (D / 2 + TD + .2), t, n, 2.2, .09, .4)
+    _B(S, g, "drewno_sosna", tc + UP * (H - .14), t, n, L, .14, TD)
+    for u in (-L / 2 + .1, 0, L / 2 - .1):
+        _B(S, g, "drewno_sosna", o + t * u + n * (D / 2 + TD - .1) + UP * Y, t, n, .14, H - .14 - Y, .14)
+    q0, q1 = o + t * (L / 2 - .05) + n * (D / 2) + UP * Y, o + t * (L / 2 - .05) + n * (D / 2 + TD - .2) + UP * Y   # osłona od ulicy
+    S.quad(g, "szyba_wiata", q0, q1, q1 + UP * (H - .34), q0 + UP * (H - .34), kier=t)
+    S.quad(g, "szyba_wiata", q1, q0, q0 + UP * (H - .34), q1 + UP * (H - .34), kier=-t)
+    for k in range(3):                                                                            # donice od ulicy
+        _B(S, g, "kontener_czarny", o + t * (L / 2 + .45) + n * (D / 2 + .7 + k * 1.15), t, n, .45, .42, 1.05)
+        _B(S, g, "zywoplot_donica", o + t * (L / 2 + .45) + n * (D / 2 + .7 + k * 1.15) + UP * .42, t, n, .37, .22, .95)
+    _B(S, g, "stal", o + t * (L / 2 - .7) - n * (D / 2 - .8) + UP * (H + .03), t, n, .4, .55, .4)   # wywietrznik
+    cs = o + t * (L / 2 - 1.7) + n * (D / 2 - .15) + UP * (H + .6)                                 # okrągły szyld na dachu
+    _B(S, g, "stal", cs - UP * .6, t, n, .05, .2, .05)
+    S.rura(g, "pas_czarny", cs - n * .03, cs + n * .03, .46, seg=24); _dysk(S, g, "pas_czarny", cs + n * .03, n, .46); _dysk(S, g, "pas_czarny", cs - n * .03, -n, .46)
+    _karta(S, g, "litery_kawa", cs + n * .04 - UP * .12, n, .7, .24)
 
 
 def girlanda(S, a, b, g="budki"):

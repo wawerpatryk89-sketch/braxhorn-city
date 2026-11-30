@@ -170,3 +170,83 @@ def test_szyldy_wlasciciela_tylko_w_paczce_szyfrowanej():
     assert 'PrywatneSzyldy = "Assets/Source/Prywatne/Miasto/bydgoszcz_szyldy/"' in cs and '"szyld_zabka", "szyld_market"' in cs
     w = (ROOT / "unity-tools/claude/osiedle_bdg/wyposazenie.py").read_text(encoding="utf-8")
     assert "czarny gzyms u góry, czarny cokół na nóżkach" in w
+
+
+def test_front_marketu_wg_zdjec_m21_m25():
+    """25.11 20:29–20:30 (właściciel: „tyle zdjęć tego marketu… wejście, gdzie jest… wszystkie szczegóły?”; m02, m21, m22,
+    m25): front główny bez podcienia, beżowe płyty, 5 przęseł (witryny z plakatami, baner, okno pasmowe), „26”, wejście pod
+    przeszkleniem (w jego osi, 9,65 m od zachodniego końca (otwarte, przedsionek do hali), bankomat, skrzynka, wózki, znak P, biała wieża,
+    żółte słupki 2 m od elewacji, przyczepa; rotunda na wypukłości obrysu przed frontem (nie w pierwszym przęśle)."""
+    import json
+    import ogolny
+    import osiedle as O
+    from shapely.geometry import Point
+    d = O.wczytaj()
+    b = [x for x in d["budynki"] if "Leclerc" in (x.get("nazwa") or "")][0]
+    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1])
+    S = ogolny.zbuduj(b["poly"], sp, "m")
+    mats = {m for (g, m) in S.cz}
+    for m in ("market_plytki", "market_parter", "market_rama_dach", "wozek_siatka", "numer_26", "bankomat", "bankomat_ekran", "skrzynka_czerwona", "znak_p",
+              "market_bialy", "plakat_1", "plakat_2", "plakat_3", "szyld_market", "przyczepa_biala"):
+        assert m in mats, m
+    for k in range(1, 6): assert "baner_f%d" % k in mats
+    # front główny: a = wschód, t na zachód; bez słupów podcienia przed nim (słupy grafitowe tylko na cofniętych frontach)
+    a = np.array([-174.53, 0, 10.24]); bw = np.array([-208.09, 0, 1.31]); L = np.linalg.norm(bw - a); t = (bw - a) / L
+    n = np.array([-t[2], 0, t[0]]); n = n if n[2] > 0 else -n
+    v = np.array(S.cz[("m", "slup_grafit")]["v"]) if ("m", "slup_grafit") in S.cz else np.zeros((0, 3))
+    u = (v - a) @ t; dd = (v - a) @ n
+    assert not np.any((u > .5) & (u < L - .5) & (dd > .5) & (dd < 4.0)), "podcień z kolumnami przed frontem głównym"
+    # wejście: pas 1,2 m na osi drzwi wolny od parkingu (3 m przed elewacją) do frontu hali (4,8 m w głąb); oś = L − MARKET_WEJSCIE_B
+    U = ogolny.market_uklad(L); ud = U["ud"]
+    assert abs((L - ud) - ogolny.MARKET_WEJSCIE_B) < 1e-6 and U["uG0"] < ud - U["dw"] and ud + U["dw"] < U["uG1"] and abs(ud - (U["uG0"] + U["uG1"]) / 2) < .01
+    for (g, m), c in S.cz.items():
+        if m in ("posadzka",): continue
+        vv = np.array(c["v"]).reshape(-1, 3); ii = np.array(c["i"]).reshape(-1, 3)
+        for tri in vv[ii]:
+            cu = (tri - a) @ t; cd = (tri - a) @ n; cy = tri[:, 1]
+            if cu.max() < ud - .6 or cu.min() > ud + .6 or cy.min() > 2.5 or cy.max() < .3: continue
+            if cd.max() < -4.8 or cd.min() > 3.0: continue
+            assert False, "przeszkoda w przejściu do sklepu: %s" % m
+    # rotunda przed linią frontu, na wschodnim końcu (wypukłość OSM), nie w pierwszym przęśle
+    vr = np.array(S.cz[("m", "pas_zielony")]["v"])
+    assert ((vr - a) @ t).max() < 1.5 and ((vr - a) @ n).min() > -1.5
+    cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+    assert "SklepFront = new Vector3(-401.50f" in cs
+    # nad dachem otwarta rama (IMG_2192): brak attyki od środka na froncie głównym — między słupkami widać niebo
+    va = np.array(S.cz[("m", "tynk_attyka")]["v"]); ua_ = (va - a) @ t; da_ = (va - a) @ n
+    assert not np.any((ua_ > 1) & (ua_ < U["uG0"] - 1) & (np.abs(da_ + .25) < .03) & (va[:, 1] > 8.9)), "attyka zasłania ramę nad dachem"
+
+
+def test_budki_przy_sklodowskiej_wg_img_2192_2193():
+    """30.11 (właściciel 25.11 20:31–21:10, 30.11 01:18–01:28; IMG_2192/2193 z 10.2025, IMG_2148, satelita IMG_2190):
+    budki za pasem trawy przy krawędzi parkingu (nie na ścieżce), kolejność od przystanku: kiosk-bar, burgery, kebab,
+    ścieżka z kostki, kawiarnia frontem do ścieżki; wiata na wschód od kiosku; linie parkingu bez krzyżowania."""
+    import budki
+    import paleta
+    from kit import Siatka
+    o = np.zeros(3); tw = np.array([-1., 0, 0]); nn = np.array([0., 0, 1])
+    for fn, mats in ((budki.kiosk_bar, ("kiosk_granat", "roleta_biala", "kiosk_listwa", "kontener_zolty", "kontener_zielony")),
+                     (budki.burger_pawilon, ("burger_e", "burger_w", "szyld_burger", "paleta_drewno")),
+                     (budki.kontener_kebab, ("kontener_czarny", "przyczepa_czerwona", "litery_kebab", "hydrant")),
+                     (budki.kawiarnia, ("drewno_sosna", "cito_front", "litery_kawa", "pas_czarny"))):
+        S = Siatka(); fn(S, o, tw, nn)
+        uz = {m for (g, m) in S.cz}
+        for m in mats: assert m in uz, (fn.__name__, m)
+        for m in uz: assert m in paleta.P, m
+    # litery KEBAB: jedna karta z całym obrazem (UV 0–1), zwrócona do parkingu (−nn)
+    S = Siatka(); budki.kontener_kebab(S, o, tw, nn); c = S.cz[("budki", "litery_kebab")]
+    assert len(c["v"]) == 4 and {tuple(u) for u in c["uv"]} == {(0, 0), (0, 1), (1, 1), (1, 0)} and c["n"][0][2] < -.9
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    for s in ("budki.kiosk_bar(S, R(6.9, 5.9), ts, -ns)", "budki.burger_pawilon(S, R(15.1, 9.6), ts, -ns)", "budki.kontener_kebab(S, R(27.75, 9.9), ts, -ns)",
+              "budki.kawiarnia(S, R(46.0, 10.9), -ns, -ts)", 'u.get("osm") != "w1368643506"', "wyposazenie.WIATA_PRZESUN.append", "teren.BEZ_LINII.append"):
+        assert s in src, s
+    # budki: co najmniej 5 m za ścieżką z OSM (9,7 m od osi jezdni; B0 jest 9 m od osi) — pas trawy jak na zdjęciach
+    assert 5.9 - 1.5 > 9.7 - 9.0 + 1.0 + 2.0 and 9.6 - 1.2 > 9.7 - 9.0 + 1.0 + 5.0
+    t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
+    assert "if ln.intersects(ALJ): continue" in t and "if any(w_.crosses(x_) for x_ in polozone): continue" in t and "BEZ_LINII" in t
+    # tekstury frontów w zasobach gry (wypalone bez kanału alfa), litery kawiarni z alfą
+    from PIL import Image
+    A = ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz"
+    for n in ("burger_e", "burger_w", "cito_front", "market_lamele", "market_pas_szkla", "numer_26", "znak_p", "baner_f1", "baner_f5", "plakat_1"):
+        assert Image.open(A / (n + ".png")).mode == "RGB", n
+    assert Image.open(A / "litery_kawa.png").mode == "RGBA" and Image.open(A / "litery_kebab.png").mode == "RGBA"

@@ -33,9 +33,10 @@ public static class BraxBydgoszcz
 {
     public static readonly bool Wlaczone = true;
     // Hala sklepu (BraxSupermarket, 28 × 20 m × K) w markecie przy Skłodowskiej: środek frontu hali 4,8 m za najdłuższą
-    // elewacją od parkingu, na osi drzwi w witrynie (osiedle_bdg/ogolny.py: „otwor”), posadzka marketu +0,12 m × K.
+    // elewacją od parkingu, na osi wejścia „26” — 25.11 20:29 (właściciel: „wejście, gdzie jest”, zdjęcie m25): drzwi w osi
+    // przeszklenia, 9,65 m od zachodniego końca frontu (osiedle_bdg/ogolny.py MARKET_WEJSCIE_B), posadzka +0,12 m × K.
     // Wartości liczy test_r1_bydgoszcz_32a.py (test_sklep_w_markecie) z obrysu OSM — przy zmianie danych test pokaże nowe.
-    public static readonly Vector3 SklepFront = new Vector3(-391.86f, .12f * 1.294f + .03f, 510.27f);
+    public static readonly Vector3 SklepFront = new Vector3(-401.50f, .12f * 1.294f + .03f, 507.70f);
     public const float SklepYaw = 165.1f;
     public static readonly Vector2 PunktZerowy = new Vector2(-145.9f, 508.8f);
     public static readonly Vector2 PunktZerowyRynku = new Vector2(-328.5f, 1384.3f);   // rynek_bdg/dane/rynek_rzut.json: gra_a
