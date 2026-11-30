@@ -813,6 +813,8 @@ public static class BraxChampionsSalonAuto
         Sofa(b, new Vector3(1093f, y, 278.4f), 180f, 2.4f);
         foreach (float sx in new[] { 1083f, 1093f })
         {
+            b.BoxMinMax(flagaCzarna, sx - 2.2f, sx + 2.2f, y, y + .012f, 277.4f, 281.6f);                   // the rug
+            Fotel(b, new Vector3(sx - 1.9f, y + .012f, 280.1f), -90f); Fotel(b, new Vector3(sx + 1.9f, y + .012f, 280.1f), 90f);
             b.BoxMinMax(czern, sx - .5f, sx + .5f, y, y + .34f, 279.7f, 280.5f);
             b.BoxMinMax(marmur, sx - .6f, sx + .6f, y + .34f, y + .38f, 279.6f, 280.6f);
             W.KolizjaMM((sx - .6f) * K, (sx + .6f) * K, y * K, (y + .38f) * K, 279.6f * K, 280.6f * K);
