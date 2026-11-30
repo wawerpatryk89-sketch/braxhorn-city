@@ -66,15 +66,18 @@ class Felgi(unittest.TestCase):
         # the rims in black cradles on a black marble plinth before it
         self.assertNotIn("polki", wall)
         self.assertIn('var plakat = ObrazWlasciciela("plakat_felgi", FelgiFolder, false);', wall)
-        self.assertIn("float mw = MuralW, mh = mw * 941f / 1672f;", wall)                         # his photo 1:1
         # 17:59 "Ja bym dał jeszcze piętro nad felg[ami]" / 18:02 "Piętro": a high step behind the low one, half the rims on each
         self.assertIn("int n = BraxChampionsFelgiKod.Wzory.Length, kol = (n + 1) / 2; float krok = (px1 - px0) / kol;", wall)
         self.assertIn("KB(b, marmurCzarny, px0, px1, y, y + PietroH - .02f, pz0, pzS);", wall)
         self.assertIn("bool gora = i >= kol;", wall)
-        self.assertIn("public const float MuralW = 5.4f, MuralY0 = 1.6f, CokolH = .36f, PietroH = .95f;", SALON)
-        # the mural over the high step's rims (their tops 0.95 + 0.56 m), under the ceiling (FFL1 - Slab1 - FFL0 = 4.82 m)
-        self.assertGreater(1.6 - .06, .95 + .045 + 2 * .2575)
-        self.assertLess(1.6 + 5.4 * 941 / 1672 + .06, 5.4 - .4 - .18)
+        self.assertIn("public const float MuralW = 7f, MuralH = 3.66f, CokolH = .36f, PietroH = .95f;", SALON)
+        # 18:07 "te zdjęcie na całą szerokość i trochę daj śmiało niżej": as wide as the plinth (px1 - px0 = 7 m), from the
+        # high step's top; cropped (not squashed) to stay under the ceiling (FFL1 - Slab1 - FFL0 = 4.82 m)
+        self.assertIn("float px0 = xc - 3.5f, px1 = xc + 3.5f;", wall)
+        self.assertIn("float my0 = y + PietroH + .06f, my1 = my0 + mh, mz = zs + .06f;", wall)
+        self.assertIn("obc = .5f * (1f - mh / (mw * 941f / 1672f));", wall)
+        self.assertLess(.95 + .06 + 3.66 + .06, 5.4 - .4 - .18)
+        self.assertGreater(7 * 941 / 1672, 3.66); self.assertLess(.5 * (1 - 3.66 / (7 * 941 / 1672)), .04)   # at most 4 % off each edge
         self.assertIn("W.Kolizja(new Vector3(xc, y + PietroH * .5f, (pz0 + pz1) * .5f) * K", wall)   # one can't walk through it
         self.assertIn("BraxChampionsFelgiKod.Zbuduj(b, i, new Vector3(rx, yp + BraxChampionsFelgiKod.Rl + .045f, zf), Quaternion.identity);", wall)
         self.assertNotIn("R.Felga(", SALON)                                                       # the cut-out rims are off the wall

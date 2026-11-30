@@ -777,23 +777,24 @@ public static class BraxChampionsSalonAuto
     public static int Felg;
     static Transform[] felgiNaAuto;
     public const string FelgiFolder = "Assets/Source/Mistrzowie/SalonWlasciciel/felgi/";
-    public const float MuralW = 5.4f, MuralY0 = 1.6f, CokolH = .36f, PietroH = .95f;
+    public const float MuralW = 7f, MuralH = 3.66f, CokolH = .36f, PietroH = .95f;
     static void SciankaFelg(BraxChampionsMeshBatch b, float y)
     {
         // (owner 17:38 with his photo of rims on black marble: "tam, gdzie masz te felgi na tą ścianę, wstaw to zdjęcie, bo
-        // tam jest tak goło"): his photo 1:1 as the mural (5.4 x 3.04 m, 1.6 m over the floor) in a black frame, the shelves gone; (17:59 "Ja bym
+        // tam jest tak goło"): his photo as the mural in a black frame, the shelves gone; (18:07 "te zdjęcie na całą szerokość i
+        // trochę daj śmiało niżej"): as wide as the plinth (7 m), from the high step's top up, 3.66 m (his photo cropped 3 % at
+        // the top and the bottom to stay under the ceiling), the high step's rims before it; (17:59 "Ja bym
         // dał jeszcze piętro nad felg[ami]"): the rims made in code on a stepped black marble plinth before it - a low step
-        // in front, a high one behind, half the designs on each, each rim in a black cradle - STREFA TUNINGU on its front;
-        // the mural over the high step's rims, under the ceiling (4.82 m)
+        // in front, a high one behind, half the designs on each, each rim in a black cradle - STREFA TUNINGU on its front
         float x0 = FelgiX0, x1 = FelgiX1, zs = BZ0 + Wall, xc = (x0 + x1) * .5f;
         var plakat = ObrazWlasciciela("plakat_felgi", FelgiFolder, false);
-        float mw = MuralW, mh = mw * 941f / 1672f;                                                     // his photo's 1672 x 941
-        float my0 = y + MuralY0, my1 = my0 + mh, mz = zs + .06f;
+        float mw = MuralW, mh = MuralH, obc = .5f * (1f - mh / (mw * 941f / 1672f));                     // his photo's 1672 x 941
+        float my0 = y + PietroH + .06f, my1 = my0 + mh, mz = zs + .06f;
         b.BoxMinMax(czern, xc - mw * .5f - .06f, xc + mw * .5f + .06f, my0 - .06f, my1 + .06f, zs, mz - .005f);       // the frame
         if (plakat)
         {
             Vector3 P(float u, float v) => new Vector3(xc + mw * .5f - u * mw, my1 - v * mh, mz);          // u from the picture's left (east)
-            b.QuadUV(plakat, P(0f, 1f), P(0f, 0f), P(1f, 0f), P(1f, 1f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+            b.QuadUV(plakat, P(0f, 1f), P(0f, 0f), P(1f, 0f), P(1f, 1f), new Vector2(0f, obc), new Vector2(0f, 1f - obc), new Vector2(1f, 1f - obc), new Vector2(1f, obc));
         }
         else
         {
