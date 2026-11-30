@@ -56,7 +56,7 @@ TEXTURES_WYSPA = [
 # tynk elewacji, beton cokołów i balkonów, kostka chodników (BraxBydgoszcz, paleta osiedle_bdg/paleta.py).
 TEXTURES_BYDGOSZCZ = ["white_stucco_02", "brushed_concrete_04", "concrete_pavers", "clay_roof_tiles_02",
                       "bitumen", "gravel_floor_02", "painted_metal_shutter", "exterior_wall_cladding_03", "corrugated_iron_02", "red_bricks_04",
-                      "herringbone_pavement_03", "red_brick_pavers", "playground_sand", "blue_metal_plate", "grey_tiles", "weathered_brown_planks", "granite_tile", "granite_tile_04",
+                      "herringbone_pavement_03", "red_brick_pavers", "playground_sand", "blue_metal_plate", "grey_tiles", "box_profile_metal_sheet", "weathered_brown_planks", "granite_tile", "granite_tile_04",
                       # Stary Rynek (21:56–21:59, lista właściciela): stare cegły, kamień, tynk z fakturą, dachówki, łupek, bruk
                       "red_brick", "medieval_red_brick", "brick_wall_006", "brick_wall_02", "stacked_brick_wall", "whitewashed_brick",
                       "castle_wall_varriation", "rustic_stone_wall", "stone_wall_04", "rock_wall_13", "plastered_wall_05",
@@ -121,6 +121,7 @@ def lakier_blacha(report: dict) -> None:
     odbarwiona(report, "rough_linen", "plotno_parasol", srednia=.85, kontrast=.7)                    # parasole ogródków Rynku
     odbarwiona(report, "plastered_wall_05", "tynk_kamienica", srednia=.75, kontrast=1.4)          # tynk kamienic Starego Rynku
     odbarwiona(report, "plaster_grey_04", "tynk_stary", srednia=.72, kontrast=1.25)                # spichrze: tynk z zaciekami (24.11)
+    odbarwiona(report, "box_profile_metal_sheet", "blacha_rabek")   # 30.11: blacha w pasy (daszek i kondygnacja techniczna SOR), z listy właściciela
 
 
 def tynk_plamy(report: dict) -> None:
