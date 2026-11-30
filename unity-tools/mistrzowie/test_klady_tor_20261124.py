@@ -34,7 +34,6 @@ BUILD = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
 PREP = (TOOLS / "klady/przygotuj_klady.py").read_text(encoding="utf-8")
 WYSCIG = (RT / "BraxChampionsWyscig.cs").read_text(encoding="utf-8")
 RYWAL = (RT / "BraxChampionsKladRywal.cs").read_text(encoding="utf-8")
-ZAWODNIK = (ED / "BraxChampionsKladZawodnik.cs").read_text(encoding="utf-8")
 BLOTO = (RT / "BraxChampionsBloto.cs").read_text(encoding="utf-8")
 LAS = (ED / "BraxChampionsLasKladow.cs").read_text(encoding="utf-8")
 LAS_IMPORT = (ED / "BraxChampionsLasTextureImport.cs").read_text(encoding="utf-8")
@@ -381,7 +380,7 @@ class Wyscig(unittest.TestCase):
     """owner 24.11 12:57: "wyścig z rywalami" - 4 AI quads, the gate, 3 laps, positions, the LED board"""
 
     def test_scripts_and_metas(self):
-        for f in (RT / "BraxChampionsWyscig.cs", RT / "BraxChampionsKladRywal.cs", ED / "BraxChampionsKladZawodnik.cs"):
+        for f in (RT / "BraxChampionsWyscig.cs", RT / "BraxChampionsKladRywal.cs"):
             meta = Path(str(f) + ".meta").read_text(encoding="utf-8")
             self.assertIn("MonoImporter:", meta)
             self.assertRegex(meta, r"guid: [0-9a-f]{32}\n")
@@ -459,23 +458,14 @@ class Wyscig(unittest.TestCase):
         self.assertIn("bool skacze = r[kf] >= VSkoku(q) - .5f;", TOR)                              # else rolled over
         self.assertEqual(const("VToczenie"), 7.0)
 
-    def test_rider_reaches_the_bars_and_the_footrests(self):
-        L = {n: const(n, ZAWODNIK) for n in ("Udo", "Golen", "Ramie", "Przedramie", "Pochylenie")}
-        self.assertIn("? (new Vector3(0f, .808f, -.019f), new Vector3(.44f, .99f, .366f), new Vector3(.34f, .30f, .03f))", ZAWODNIK)
-        self.assertIn(": (new Vector3(0f, .901f, -.135f), new Vector3(.44f, 1.135f, .216f), new Vector3(.36f, .40f, -.02f));", ZAWODNIK)
-        wym = {"raptor": ((0, .808, -.019), (.44, .99, .366), (.34, .30, .03)), "rancher": ((0, .901, -.135), (.44, 1.135, .216), (.36, .40, -.02))}
-        for model, (siodlo, chwyt, podnozek) in wym.items():
-            pelvis = (siodlo[0], siodlo[1] + .09, siodlo[2] - .03)
-            a = math.radians(L["Pochylenie"]); neck = (0, pelvis[1] + .52 * math.cos(a), pelvis[2] + .52 * math.sin(a))
-            bark = (.2, neck[1] - .075 * math.cos(a) + .02 * math.sin(a), neck[2] - .075 * math.sin(a) - .02 * math.cos(a))
-            dlon = (chwyt[0], chwyt[1] + .02, chwyt[2])
-            reka = math.dist(bark, dlon)
-            self.assertLess(reka, (L["Ramie"] + L["Przedramie"]) * .95, model)                    # bent at the elbow, not stretched
-            self.assertGreater(reka, abs(L["Ramie"] - L["Przedramie"]) + .05, model)
-            biodro = (.1, pelvis[1], pelvis[2]); kostka = (podnozek[0], podnozek[1] + .07, podnozek[2])
-            noga = math.dist(biodro, kostka)
-            self.assertLess(noga, (L["Udo"] + L["Golen"]) * .95, model); self.assertGreater(noga, .3, model)
-        self.assertIn("foreach (var tr in t.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(tr.gameObject, (StaticEditorFlags)0);", ZAWODNIK)
+    def test_no_code_made_riders(self):
+        """owner 30.11.2026 08:13 (the pictures of the riders on the rivals' quads): "Co to w ogóle za ludki ... Ja ich nie kazałem
+        robić ... to wypierdolić" - the figures built in code are gone; the rivals' quads stand and race without them."""
+        self.assertFalse((ED / "BraxChampionsKladZawodnik.cs").exists()); self.assertFalse((ED / "BraxChampionsKladZawodnik.cs.meta").exists())
+        for src in (KLADY, TOR, KLUB):
+            self.assertNotIn("BraxChampionsKladZawodnik.", src)
+        for proj in ("tor_preview/tor_preview.csproj", "salon_preview/salon_preview.csproj", "tor_preview/TorStubs.cs"):
+            self.assertNotIn("KladZawodnik.cs", (TOOLS / proj).read_text(encoding="utf-8"))
 
     def test_led_board(self):
         self.assertIn("public const int TW = 192, TH = 96;", WYSCIG)
@@ -817,7 +807,7 @@ class KlubKladow(unittest.TestCase):
             self.assertNotRegex(TOR, name + r" = BraxChampionsHarbour\.Surface")
         # the cladding, the fascias, the shutters, the rug, the roofs' ballast: slugs the build fetches
         for slug in ("corrugated_iron_02", "concrete_tile_facade", "painted_metal_shutter", "poly_wool_herringbone",
-                     "gravel_embedded_concrete_02", "leather_white", "granite_tile_04", "hinoki_planks", "teak_veneer"):
+                     "gravel_embedded_concrete_02", "granite_tile_04", "hinoki_planks", "teak_veneer"):
             self.assertIn('"' + slug + '"', KLUB); self.assertIn("'" + slug + "'", assets)
         # real models: leather sofas and armchairs, tables, pendant lamps, plants, shelving, boulders and ferns in the beds
         for piece in ("R.Sofa", "R.Fotel", "R.FotelKoniak", "R.Krzeslo", "R.Stolik", "R.StolikBoczny", "R.LampaWiszaca", "R.Roslina",
@@ -850,11 +840,11 @@ class KlubKladow(unittest.TestCase):
         # the audit of 30.11 07:43 ("zobacz, gdzie brakuje tekstur i co jest źle"): the helmets after the riders' own, jackets with
         # sleeves and collars, things on the shelving, the grandstand's seats with backs, slat bays on the blank walls, the
         # black metal and the rubber lighter (their texture shows), the lamps' lenses not emissive
-        zaw = (ED / "BraxChampionsKladZawodnik.cs").read_text(encoding="utf-8")
-        skorupa = "new Vector2(.118f, 0f), new Vector2(.142f, .04f), new Vector2(.156f, .11f)"
-        self.assertIn(skorupa, zaw); self.assertIn(skorupa, KLUB)
-        for fn in ("static void Kurtka(", "static void Regal(", "static void Lamele("):
-            self.assertIn(fn, KLUB)
+        # owner 30.11 08:14 (the helmets and the jackets made in code, zoomed in: "Ja nie chcę takich rzeczy ... musisz to
+        # usunąć"): no helmet, no jacket built of blobs - the rental holds real models only
+        for fn in ("static void Kask(", "static void Kurtka(", "lakier", "kurtka["):
+            self.assertNotIn(fn, KLUB)
+        self.assertIn("static void Regal(Vector3 p, float yaw, string nazwa)", KLUB); self.assertIn("static void Lamele(", KLUB)
         self.assertGreaterEqual(KLUB.count("Lamele(b, "), 4)
         self.assertIn("b.Box(siedzisko, new Vector3(sx + .225f, ty + .58f, z0 + .57f), new Vector3(.45f, .44f, .04f), Quaternion.Euler(-12f, 0f, 0f));", TOR)
         self.assertIn('LibraryMetal("tor_kladow_czern", new Color(.13f, .13f, .14f));', TOR)

@@ -30,7 +30,6 @@ public static class BraxChampionsKlady
     {
         var root = Postaw(parent, model, kolor, "RYWAL · " + imie, p, yaw);
         if (!root) { root = new GameObject("RYWAL · " + imie); root.transform.SetParent(parent, false); root.transform.position = p; root.transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
-        BraxChampionsKladZawodnik.Zbuduj(root.transform, model, stroj, akcent, "preview");
         var r = root.AddComponent<BraxChampionsKladRywal>(); r.imie = imie; r.numer = numer; r.parking = p;
         return r;
     }

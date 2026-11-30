@@ -180,15 +180,16 @@ public static class BraxChampionsKlady
         return root;
     }
 
-    /// <summary>A rival of the race (owner 24.11 12:57: "wyścig z rywalami"): one of the owner's quads in its paint with its
-    /// rider on it (BraxChampionsKladZawodnik) and the AI's hands (BraxChampionsKladRywal), parked at p; never the player's.</summary>
+    /// <summary>A rival of the race (owner 24.11 12:57: "wyścig z rywalami"): one of the owner's quads in its paint with
+    /// the AI's hands (BraxChampionsKladRywal), parked at p; never the player's.</summary>
     public static BraxChampionsKladRywal PostawRywala(Transform parent, string model, string kolor, string imie, int numer, Vector3 p, float yaw,
                                                      Color stroj, Color akcent, float umiejetnosc, float pas, AudioClip wolne = null, AudioClip jazda = null)
     {
         var root = Postaw(parent, model, kolor, "RYWAL · " + imie + " #" + numer, p, yaw, null, wolne, jazda);
         if (!root) return null;
         root.GetComponent<BraxChampionsKlad>().tylkoRywal = true;
-        BraxChampionsKladZawodnik.Zbuduj(root.transform, model, stroj, akcent, Folder);
+        // (owner 30.11 08:13: the code-made riders gone - "to wypierdolić"; the rivals' quads stand and race without figures
+        // until the owner's own rider model is in)
         var r = root.AddComponent<BraxChampionsKladRywal>();
         r.imie = imie; r.numer = numer; r.umiejetnosc = umiejetnosc; r.pas = pas;
         var f = Flota.FirstOrDefault(x => x.kolor == kolor);                // the paint's name as the fleet's labels say it
