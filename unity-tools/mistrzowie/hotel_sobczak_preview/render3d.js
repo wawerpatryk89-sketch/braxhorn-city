@@ -169,6 +169,9 @@ window.setup=async function(w,h){
       const e=m.pbr.emission;if(e[0]+e[1]+e[2]>0){p.emissive=S2L(e.map(x=>Math.min(x,1)));p.emissiveIntensity=Math.max(1,Math.max(...e));}
       if(m.pbr.picture){p.map=await tex('http://preview.local/pic/'+encodeURIComponent(m.pbr.picture),true);if(p.map){const net=/siatka|tasma/.test(m.pbr.picture),karta=/las_atlas/.test(m.pbr.picture);p.map.wrapS=p.map.wrapT=net?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;p.alphaTest=net||karta?.5:.08;if(net||karta)p.side=THREE.DoubleSide;if(e[0]+e[1]+e[2]>0)p.emissiveMap=p.map;}}
     }else if(/light|led|frosted/.test(n)){p.emissive=p.color.clone();p.emissiveIntensity=1.0;}
+    // the scan's own roughness map (fetch_preview_textures.py): the game's photo-scanned materials use their ARM map's
+    // roughness with _Roughness 1 - a flat 0.5 gave the ground a wet sheen it does not have in the game
+    if(m.slug&&!/brass|chrome|stainless|bronze|mirror/.test(n)){const rm=await tex('http://preview.local/tex/'+m.slug+'_rough_1k.jpg',false);if(rm){p.roughnessMap=rm;p.roughness=1;}}
     const transparent=c[3]<.99;
     if(transparent){p.transparent=true;p.opacity=Math.max(c[3],.18);p.depthWrite=false;p.roughness=.05;}
     const mat=new THREE.MeshStandardMaterial(p);cityAmbient(mat,m.ambient);

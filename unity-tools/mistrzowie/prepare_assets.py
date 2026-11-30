@@ -76,6 +76,9 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  # "wykończenie … asfalty, pasy"): the bunker's road and the cut's floor - a dark wearing course with its aggregate
                  # seen (Asphalt Pit Lane, 2 m); no asphalt on his list (ZASADY 5.8), Clean Asphalt read as a flat grey sheet
                  'asphalt_pit_lane',
+                 # 30.11 15:38 owner ("to ma być zajebisty tor"): the pine forest's floor round the quad track - pine needles,
+                 # twigs, soil (Forest Ground 03, 2 m; Poly Haven's own slug spelling) - Forest Floor was beech leaves
+                 'forrest_ground_03',
 )
 POLYHAVEN_MAPS=(('diff','jpg'),('nor_gl','exr'),('rough','exr'),('arm','png'))
 # Owner 10.11 19:12 ("Nieba też brak", "I panorama realistyczną HDR 360"): the region's sky is a real 360 HDR panorama

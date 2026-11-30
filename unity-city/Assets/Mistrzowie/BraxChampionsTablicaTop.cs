@@ -49,7 +49,7 @@ public sealed class BraxChampionsTablicaTop : MonoBehaviour
         var w = new List<string[]>();
         var l = R.Lista(r);
         for (int i = 0; i < l.Count && i < Wierszy; i++) w.Add(new[] { (i + 1) + ".", R.Wartosc(r, l[i].w), l[i].kto, l[i].klad, l[i].data });
-        if (l.Count == 0) w.Add(new[] { "", "", r == R.Rodzaj.Skok ? "SKOCZ NA FREESTYLE" : "BRAK WYNIKÓW · JEDŹ!", "", "" });
+        if (l.Count == 0) w.Add(new[] { "", "", r == R.Rodzaj.Skok ? "BRAK SKOKÓW · SKACZ!" : "BRAK WYNIKÓW · JEDŹ!", "", "" });
         Maluj(px, tytul, w, strona, Stron);
         tex.SetPixels32(px); tex.Apply(true);
     }

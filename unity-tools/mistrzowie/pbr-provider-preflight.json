@@ -8888,5 +8888,83 @@
         }
       }
     }
+  },
+  "forrest_ground_03": {
+    "Diffuse": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/forrest_ground_03/forrest_ground_03_diff_4k.exr",
+          "md5": "67bbf1173dfd5671f7677dfd04ae3af1",
+          "size": 34642884
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_diff_4k.jpg",
+          "md5": "7626e0e4001c4e34cdd62c81d86408fd",
+          "size": 13090351
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/forrest_ground_03/forrest_ground_03_diff_4k.png",
+          "md5": "3dbcc5d10fa9d8d08b9bdc9286c58063",
+          "size": 40084401
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/forrest_ground_03/forrest_ground_03_nor_gl_4k.exr",
+          "md5": "5882799a575704ec68e1449f84e7ab7a",
+          "size": 44118002
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_nor_gl_4k.jpg",
+          "md5": "ffc3d380d3f996fe60914166d93826fd",
+          "size": 24158462
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/forrest_ground_03/forrest_ground_03_nor_gl_4k.png",
+          "md5": "def71cab7e2918c59122c4c3d87fdb56",
+          "size": 41850502
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/forrest_ground_03/forrest_ground_03_rough_4k.exr",
+          "md5": "3bf078d33e5bc2384648e608c3cf733a",
+          "size": 19251597
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_rough_4k.jpg",
+          "md5": "4c4c109406798ad16993f4660cbcdfb4",
+          "size": 6773147
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/forrest_ground_03/forrest_ground_03_rough_4k.png",
+          "md5": "10dbe04431a636c60b1ea07f743a97eb",
+          "size": 31538157
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/forrest_ground_03/forrest_ground_03_arm_4k.exr",
+          "md5": "8ba09b45cab3d16a2725e0d73f1e9fe8",
+          "size": 35525317
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/forrest_ground_03/forrest_ground_03_arm_4k.jpg",
+          "md5": "0d0ccaf7169317a1ae9fb5c973f44268",
+          "size": 5529535
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/forrest_ground_03/forrest_ground_03_arm_4k.png",
+          "md5": "85883f22720bf3dc91832fe7f1f460c7",
+          "size": 30837398
+        }
+      }
+    }
   }
 }

@@ -30,11 +30,15 @@ for slug in sorted({m["slug"] for m in json.load(open(scene))["materials"] if m[
         print("tex", slug, flush=True)
         continue
     files = None
-    for kind, key in (("diff", COLOR_KEYS.get(slug, "Diffuse")), ("nor_gl", "nor_gl")):
+    # the roughness map too (30.11): the game's scanned materials take their roughness from the ARM map (_Roughness 1);
+    # without it the preview drew every ground at 0.5 - a wet sheen the game does not have
+    for kind, key in (("diff", COLOR_KEYS.get(slug, "Diffuse")), ("nor_gl", "nor_gl"), ("rough", "Rough")):
         out = dest / f"{slug}_{kind}_1k.jpg"
         if out.exists():
             continue
         files = files or json.loads(get("https://api.polyhaven.com/files/" + slug))
+        if key == "Rough" and "Rough" not in files:
+            continue
         entry = files.get(key) or files.get("Diffuse") or next(v for k, v in files.items() if k.startswith("col"))
         out.write_bytes(get(entry["1k"]["jpg"]["url"]))
     print("tex", slug, flush=True)

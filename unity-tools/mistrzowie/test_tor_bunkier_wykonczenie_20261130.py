@@ -2,8 +2,8 @@
 wygląda, po co te rampy … to ma być naprawdę premium"; "wykończenie … elewacje, chodniki, asfalty, pasy … wszystko".
 
 Static checks of the finish: the bunker's name fits its cut, the road has lines, verges and a real asphalt, the gate's
-leaves are framed ribbed steel, the tunnel is tiled like the hall, the freestyle kickers are closed, the freestyle zone is
-gravel (no grid of the earth's repeats), the grandstand has its cheek walls.
+leaves are framed ribbed steel, the tunnel is tiled like the hall, the grandstand has its cheek walls. The freestyle zone
+was removed at 15:38 ("Go"): the road to the bunker now starts at the paddock.
 """
 import json
 import re
@@ -64,6 +64,11 @@ class DrogaDoBunkra(unittest.TestCase):
         self.assertIn("pobocze, false", pob)
         self.assertIn('pobocze = BraxChampionsFoundation.SourceMaterial("bunkier_pobocze", "gravel_ground_01"', BU)
 
+    def test_road_from_the_paddock(self):
+        self.assertIn("static readonly Vector2[] Wezly = { new Vector2(T.PX0, 958f),", BU)
+        self.assertIn("yy = Mathf.Lerp(T.PaddockY - .02f, yy, T.Smooth(0f, 14f, T.DoPaddocku(p[i].x, p[i].y)));", BU)
+        self.assertIn("x > T.PX0 + 20f", BU)
+
     def test_gate_and_tunnel_finished(self):
         self.assertIn('brama = BraxChampionsFoundation.SourceMaterial("bunkier_brama", "painted_metal_shutter"', BU)
         portal = BU[BU.index("static void Wykop()"):BU.index("static void Quad(")]
@@ -76,18 +81,6 @@ class DrogaDoBunkra(unittest.TestCase):
 
 
 class TorWykonczenie(unittest.TestCase):
-    def test_kickers_closed(self):
-        fs = TOR[TOR.index("static void Freestyle("):TOR.index("static BraxChampionsTorCzas Paddock(")]
-        self.assertIn("uv.ToArray(), t, rampaBlacha, true);", fs)      # the deck: steel plate
-        self.assertGreaterEqual(fs.count("b.Quad(rampaBok,"), 3)        # both sides and the back
-        self.assertIn('rampaBok = BraxChampionsFoundation.SourceMaterial("tor_kladow_rampa_bok", "corrugated_iron_02"', TOR)
-
-    def test_freestyle_zone_gravel(self):
-        teren = TOR[TOR.index("static void Teren("):TOR.index("static void Wstega(")]
-        self.assertIn("DoFreestyle(c.x, c.z) < 8f", teren)
-        self.assertIn('"tor_kladow_grunt_freestyle", va, nrm, ua, tf, szuter, true', teren)
-        self.assertIn('"tor_kladow_grunt_ziemia", va, nrm, ua, tzz, pobocze, true', teren)
-
     def test_grandstand_cheeks(self):
         pd = TOR[TOR.index("static BraxChampionsTorCzas Paddock("):]
         self.assertIn("b.BoxMinMax(panelTrybuny, gx0, gx1, y + 2.7f, y + 3.6f", pd)

@@ -102,12 +102,10 @@ class Wypozyczalnia(unittest.TestCase):
         self.assertIn('W.Akcja("tor_kladow_recepcja"', KLUB)
 
 class Rampy(unittest.TestCase):
-    def test_take_off_ramps_on_the_jumps(self):
-        self.assertIn("RampyNaTorze(b);", TOR)
-        self.assertIn('rampaBlacha = BraxChampionsFoundation.SourceMaterial("tor_kladow_rampa_blacha", "blue_metal_plate"', TOR)
-        # the deck on the face's own curve (Tor), 3 cm over it: the ride is the jump's
-        self.assertIn("return new Vector3(o.x[i] - o.tz[i] * u, Tor(i, u) + dy, o.z[i] + o.tx[i] * u);", TOR)
-        self.assertIn("Pt(s, -w0, .03f)", TOR)
+    def test_no_steel_decks_on_the_jumps(self):
+        # owner 30.11 15:36: "ja nawet tego nie chciałem rampy na torze mieć" - the jumps are earth again
+        self.assertNotIn("RampyNaTorze", TOR)
+        self.assertNotIn("tor_kladow_rampa_blacha", TOR)
 
 
 if __name__ == "__main__":

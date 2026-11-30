@@ -28,12 +28,10 @@ public static class TorMain
         {
             // the centre line every 0.5 m: s, x, z, the base, the obstacles, the bank (for the jump check)
             using var w = new System.IO.StreamWriter("tor_profil.csv");
-            w.WriteLine("s,x,z,tor,kr");
-            for (int i = 0; i < o.N; i++) w.WriteLine(F(o.s[i]) + "," + F(o.x[i]) + "," + F(o.z[i]) + "," + F(BraxChampionsTorKladow.Tor(i, 0f)) + "," + o.kr[i].ToString("0.0000", CultureInfo.InvariantCulture));
+            w.WriteLine("s,x,z,tor,kr,w");
+            for (int i = 0; i < o.N; i++) w.WriteLine(F(o.s[i]) + "," + F(o.x[i]) + "," + F(o.z[i]) + "," + F(BraxChampionsTorKladow.Tor(i, 0f)) + "," + o.kr[i].ToString("0.0000", CultureInfo.InvariantCulture) + "," + F(o.w[i]));
             foreach (var p in BraxChampionsTorKladow.Ulozone) { int ip = BraxChampionsTorKladow.Indeks(p.s0); Console.WriteLine("PRZESZKODA " + p.typ + " prosta=" + p.prosta + " s0=" + F(p.s0) + " h=" + p.h + " dl=" + F(p.dl) + " x=" + F(o.x[ip]) + " z=" + F(o.z[ip]) + " tx=" + F(o.tx[ip]) + " tz=" + F(o.tz[ip]) + " y=" + F(BraxChampionsTorKladow.Tor(ip, 0f))); }
             Console.WriteLine("TOR length=" + F(o.dlugosc) + " samples=" + o.N);
-            Console.WriteLine("FREESTYLE y=" + F(BraxChampionsTorKladow.FreestyleY));
-            foreach (var r in BraxChampionsTorKladow.Rampy) Console.WriteLine("RAMPA z=" + r.z + " h=" + r.h + " kat=" + r.kat + " luka=" + r.luka + " dl=" + F(BraxChampionsTorKladow.RampaDl(r)) + " vmin=" + F(BraxChampionsTorKladow.VMin(r) * 3.6f) + "km/h");
             // the race's line: the riding speed every 2 m from the gate (the AI's), the doubles jumped or rolled
             var pw = BraxChampionsTorKladow.ProfilWyscigu();
             using (var wr = new System.IO.StreamWriter("wyscig_profil.csv"))

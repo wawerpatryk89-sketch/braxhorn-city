@@ -22,8 +22,7 @@ using W = BraxWnetrzaKit;
 /// Muddy Tracks (tyre ruts), its shoulders Brown Mud 02, the mud Aerial Mud 1, the paddock and the road Gravel Ground 01 (no
 /// dirt on the owner's list - ZASADY 5.8).
 /// The paddock: the rental booth (WYPOŻYCZALNIA KŁADÓW BRAXHORN) with the six quads in their bays (BraxChampionsKlady), the
-/// grandstand over the start straight, the start gate, the START / META arch, light masts, the riders' park; the freestyle
-/// zone north of the start straight; the road from the city's north-west corner (the street mouth at x 60, z 935). The lap
+/// grandstand over the start straight, the start gate, the START / META arch, light masts, the riders' park; the road from the city's north-west corner (the street mouth at x 60, z 935). The lap
 /// timer: BraxChampionsTorCzas; the race: BraxChampionsWyscig; the TOP 10 board in the paddock: BraxChampionsTablicaTop. All in
 /// nominal metres x K.</summary>
 public static class BraxChampionsTorKladow
@@ -34,7 +33,7 @@ public static class BraxChampionsTorKladow
 
     // ---------------------------------------------------------------- the site (nominal metres)
     public const float X0 = -530f, X1 = 0f, Z0 = 650f, Z1 = 1050f;
-    public const float Szer = 8f, Pobocze = 1.2f, RimBand = 25f, RimDip = 1.5f, FenceInset = 26f, PlotWschodX = -8f;
+    public const float Szer = Start, Pobocze = 1.2f, RimBand = 25f, RimDip = 1.5f, FenceInset = 26f, PlotWschodX = -8f;
     public const float PX0 = -160f, PX1 = -30f, PZ0 = 936f, PZ1 = 1008f;              // the paddock (inside the fence: z 1024)
     // the asphalt road from the city (owner 30.11 01:49 "Ma być dojazd zrobiony z ulicy, idealny"): straight on from road Z935
     // over the X70 junction, across its west sidewalk by a street mouth (layout.TOR_DRIVE_MOUTHS, x 53..60), flush with the
@@ -43,28 +42,34 @@ public static class BraxChampionsTorKladow
     // the car park in the paddock's south-east (owner 01:49 "ma być zrobiony parking dla samochodu, dla tych, co przyjeżdżają")
     public const float ParkingX0 = -58f, ParkingX1 = -30f, ParkingZ0 = 926f, ParkingZ1 = 970f;
     public const float MetaX = -130f, BramkaX = -72f;                                    // the finish line, the start gate
-    // the riding widths: the start straight, the motocross field, the woods' trail
-    public const float Start = 8f, MX = 7f, Las = 5f;
+    // the riding widths: the start straight, the motocross field, the woods' trail (owner 30.11 15:44-15:45: "ten tor też za
+    // wąski nie może być … jak tam się ścigać", "nie ma szans tam kogoś wyprzedzić i nie wypaść" - they were 8 / 7 / 5 m: one
+    // quad (1.2 m) and a half abreast in the woods. Now 14 m at the start (five gate slots of 2.8 m), 12 m on the field (three
+    // abreast with room), 8 m in the woods (two abreast); the bends that would bring two parts of the loop closer than 4 m
+    // shoulder to shoulder in the woods (8 m on the field: two berms' fills) moved out by 1-4 m)
+    public const float Start = 14f, MX = 12f, Las = 8f;
+    /// <summary>The woods' trail (not the field or the start): by its riding width, half way between the two.</summary>
+    public static bool WLesie(float w) => w < (Las + MX) * .5f;
     // the loop's corners in the riding order (x, z, fillet radius, the width from this corner on): the start straight runs west
     // along z 915 into corner 0; the woods from corner 1 to corner 32, the field from 32 on (the plan of 24.11, v9)
     public static readonly Vector4[] Rogi =
     {
         new Vector4(-266f, 915f, 16f, MX), new Vector4(-266f, 889f, 9f, Las), new Vector4(-318f, 889f, 14f, Las), new Vector4(-334f, 899f, 14f, Las),
         new Vector4(-374f, 899f, 14f, Las), new Vector4(-390f, 889f, 14f, Las), new Vector4(-482f, 889f, 9f, Las), new Vector4(-482f, 871f, 9f, Las),
-        new Vector4(-446f, 871f, 14f, Las), new Vector4(-432f, 865f, 14f, Las), new Vector4(-404f, 865f, 14f, Las), new Vector4(-390f, 871f, 14f, Las),
-        new Vector4(-326f, 871f, 9f, Las), new Vector4(-326f, 853f, 9f, Las), new Vector4(-452f, 853f, 9f, Las), new Vector4(-452f, 831f, 12f, Las),
+        new Vector4(-446f, 871f, 14f, Las), new Vector4(-432f, 867f, 14f, Las), new Vector4(-404f, 867f, 14f, Las), new Vector4(-390f, 871f, 14f, Las),
+        new Vector4(-326f, 871f, 9f, Las), new Vector4(-326f, 852f, 9f, Las), new Vector4(-452f, 852f, 9f, Las), new Vector4(-452f, 831f, 12f, Las),
         new Vector4(-432f, 814f, 12f, Las), new Vector4(-432f, 790f, 12f, Las), new Vector4(-452f, 770f, 12f, Las), new Vector4(-452f, 750f, 9f, Las),
         new Vector4(-412f, 750f, 12f, Las), new Vector4(-397f, 759f, 12f, Las), new Vector4(-372f, 759f, 12f, Las), new Vector4(-357f, 750f, 12f, Las),
-        new Vector4(-334f, 750f, 9f, Las), new Vector4(-334f, 732f, 9f, Las), new Vector4(-396f, 732f, 12f, Las), new Vector4(-406f, 727f, 12f, Las),
-        new Vector4(-428f, 727f, 12f, Las), new Vector4(-438f, 732f, 12f, Las), new Vector4(-452f, 732f, 9f, Las), new Vector4(-452f, 714f, 9f, Las),
+        new Vector4(-334f, 750f, 9f, Las), new Vector4(-334f, 732f, 9f, Las), new Vector4(-396f, 732f, 12f, Las), new Vector4(-406f, 729.5f, 12f, Las),
+        new Vector4(-428f, 729.5f, 12f, Las), new Vector4(-438f, 732f, 12f, Las), new Vector4(-452f, 732f, 9f, Las), new Vector4(-452f, 714f, 9f, Las),
         new Vector4(-300f, 714f, 25f, MX), new Vector4(-280f, 700f, 25f, MX), new Vector4(-235f, 700f, 16f, MX), new Vector4(-222f, 712f, 16f, MX),
         new Vector4(-200f, 712f, 16f, MX), new Vector4(-187f, 700f, 16f, MX), new Vector4(-50f, 700f, 21f, MX), new Vector4(-50f, 742f, 21f, MX),
-        new Vector4(-170f, 742f, 16f, MX), new Vector4(-183f, 754f, 16f, MX), new Vector4(-205f, 754f, 16f, MX), new Vector4(-218f, 742f, 16f, MX),
-        new Vector4(-250f, 742f, 21f, MX), new Vector4(-250f, 784f, 21f, MX), new Vector4(-220f, 784f, 16f, MX), new Vector4(-207f, 772f, 16f, MX),
-        new Vector4(-185f, 772f, 16f, MX), new Vector4(-172f, 784f, 16f, MX), new Vector4(-70f, 784f, 21f, MX), new Vector4(-70f, 826f, 21f, MX),
-        new Vector4(-172f, 826f, 16f, MX), new Vector4(-185f, 838f, 16f, MX), new Vector4(-207f, 838f, 16f, MX), new Vector4(-220f, 826f, 16f, MX),
-        new Vector4(-250f, 826f, 21f, MX), new Vector4(-250f, 868f, 21f, MX), new Vector4(-222f, 868f, 16f, MX), new Vector4(-209f, 858f, 16f, MX),
-        new Vector4(-187f, 858f, 16f, MX), new Vector4(-174f, 868f, 16f, MX), new Vector4(-19f, 868f, 16f, MX), new Vector4(-19f, 915f, 16f, Start),
+        new Vector4(-170f, 742f, 16f, MX), new Vector4(-183f, 751f, 16f, MX), new Vector4(-205f, 751f, 16f, MX), new Vector4(-218f, 742f, 16f, MX),
+        new Vector4(-250f, 742f, 21f, MX), new Vector4(-250f, 784f, 21f, MX), new Vector4(-220f, 784f, 16f, MX), new Vector4(-207f, 775f, 16f, MX),
+        new Vector4(-185f, 775f, 16f, MX), new Vector4(-172f, 784f, 16f, MX), new Vector4(-70f, 784f, 21f, MX), new Vector4(-70f, 826f, 21f, MX),
+        new Vector4(-172f, 826f, 16f, MX), new Vector4(-185f, 836f, 16f, MX), new Vector4(-207f, 836f, 16f, MX), new Vector4(-220f, 826f, 16f, MX),
+        new Vector4(-250f, 826f, 21f, MX), new Vector4(-250f, 868f, 21f, MX), new Vector4(-222f, 868f, 16f, MX), new Vector4(-209f, 860f, 16f, MX),
+        new Vector4(-187f, 860f, 16f, MX), new Vector4(-174f, 868f, 16f, MX), new Vector4(-19f, 868f, 16f, MX), new Vector4(-19f, 915f, 16f, Start),
     };
 
     // ---------------------------------------------------------------- the hill (owner 14:04: "lasy, górki")
@@ -114,37 +119,9 @@ public static class BraxChampionsTorKladow
     };
     public const float WodaGlebokosc = .42f;
 
-    // ---------------------------------------------------------------- the freestyle zone (owner 24.11 12:57: "rampy po bokach";
-    // 14:00 "jak to takie dziwne przeskoczyć?" - redone as a real FMX set-up and moved north of the start straight)
-    // On bare earth, 25 m+ from the track: three lanes running east, each an FMX kicker - a steel deck on a circular
-    // transition to its lip, on an open steel frame (posts, diagonal braces, the lip's legs), its lip painted - and a big dirt
-    // landing: a steep 1:1 face towards the kicker, a 2 m knuckle 0.5 m over the lip, then a long landing (a smooth curve,
-    // steepest ~32 deg) into the run-out. The gap and the window of speeds from the ballistics (VMin to the knuckle, VMax to
-    // the landing's foot); a board at each run-up's start gives it; both quads reach the slowest on the 70 m run-up after the
-    // climb (the utility Rancher with 18 % to spare on the big one).
-    public const float FX0 = -300f, FX1 = -170f, FZ0 = 945f, FZ1 = 1018f, FLip = -220f, FBieg = 70f;
-    public struct Wyrzutnia { public float z, h, kat, luka, ladowanie; public Wyrzutnia(float z, float h, float kat, float luka, float ladowanie) { this.z = z; this.h = h; this.kat = kat; this.luka = luka; this.ladowanie = ladowanie; } }
-    public static readonly Wyrzutnia[] Rampy = { new Wyrzutnia(958f, 2.2f, 35f, 12f, 2.7f), new Wyrzutnia(980f, 2.6f, 38f, 14f, 3.1f), new Wyrzutnia(1002f, 3.0f, 40f, 16f, 3.5f) };
-    public const float RampaSzer = 4.5f, LadowanieSzer = 10f, LadowanieDeck = 2f, LadowanieKat = 28f, Wybieg = 15f;
-    /// <summary>The landing's slope length (a smooth curve from the knuckle to the ground, steepest ~32 deg).</summary>
-    public static float LadowanieDl(Wyrzutnia r) => r.ladowanie / Mathf.Tan(LadowanieKat * Mathf.Deg2Rad) * 1.6f;
-    /// <summary>The fastest speed at the lip (real m/s) that still lands on the landing (at its foot).</summary>
-    public static float VMax(Wyrzutnia r)
-    {
-        float a = r.kat * Mathf.Deg2Rad, l = r.luka + LadowanieDeck + LadowanieDl(r), dh = r.h + l * Mathf.Tan(a);
-        return Mathf.Sqrt(9.81f * l * l / (2f * Mathf.Cos(a) * Mathf.Cos(a) * Mathf.Max(.01f, dh)));
-    }
-    /// <summary>The kicker's length (the circular transition: radius h / (1 - cos a), length R sin a).</summary>
-    public static float RampaDl(Wyrzutnia r) { float a = r.kat * Mathf.Deg2Rad, R = r.h / (1f - Mathf.Cos(a)); return R * Mathf.Sin(a); }
-    /// <summary>The slowest speed at the lip (real m/s) that reaches the landing's knuckle.</summary>
-    public static float VMin(Wyrzutnia r)
-    {
-        float a = r.kat * Mathf.Deg2Rad, dh = r.h + r.luka * Mathf.Tan(a) - r.ladowanie;
-        return Mathf.Sqrt(9.81f * r.luka * r.luka / (2f * Mathf.Cos(a) * Mathf.Cos(a) * Mathf.Max(.01f, dh)));
-    }
-    static float freestyleY = float.NaN;
-    public static float FreestyleY { get { if (float.IsNaN(freestyleY)) freestyleY = Naturalna((FX0 + FX1) * .5f, (FZ0 + FZ1) * .5f); return freestyleY; } }
-    public static float DoFreestyle(float x, float z) { float dx = Mathf.Max(Mathf.Max(FX0 - x, x - FX1), 0f), dz = Mathf.Max(Mathf.Max(FZ0 - z, z - FZ1), 0f); return Mathf.Sqrt(dx * dx + dz * dz); }
+    // (the freestyle zone - three FMX kickers and their dirt landings north of the start straight - removed: owner 30.11
+    // 15:36-15:38 "po co te rampy żeby sobie wyskoczyć i co dalej? Przecież to sensu nie ma … zajebisty tor, opony na
+    // zakrętach", the removal list answered "Go". The tricks (OBRÓT, SALTO) stay on the track's own jumps.)
 
     // ---------------------------------------------------------------- the centre line: fillets, sampled every 0.5 m
     public sealed class Os
@@ -389,10 +366,6 @@ public static class BraxChampionsTorKladow
         if (dp < 14f) h = Mathf.Lerp(PaddockY - .3f, h, Smooth(0f, 14f, dp));
         float dk = DoParkingu(x, z);                                     // the car park's slab south of the paddock
         if (dk < 8f) h = Mathf.Min(h, Mathf.Lerp(PaddockY - .3f, h, Smooth(0f, 8f, dk)));
-        // the freestyle zone flat (its ramps' gaps are worked out on level ground), its run-up lanes bare earth
-        float df = DoFreestyle(x, z);
-        if (df < 15f) h = Mathf.Lerp(FreestyleY, h, Smooth(0f, 15f, df));
-        if (df < 6f) ziemia = Mathf.Max(ziemia, 1f - df / 6f);            // the whole zone bare earth (an FMX arena), a soft edge
         float y = Droga(x, z, out float dr);
         if (dr < DrogaPol + 1f + 8f) h = Mathf.Lerp(y - .3f, h, Smooth(0f, 8f, dr - DrogaPol - 1f));
         // at the city's edge (x 0) down to its grass, where the far land is pressed (along the road): no step, no gap
@@ -430,21 +403,21 @@ public static class BraxChampionsTorKladow
     }
 
     // ---------------------------------------------------------------- materials
-    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, rampaBlacha, dachTrybuny, rampaBok, panelTrybuny;
+    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, dachTrybuny, panelTrybuny;
     internal static Material nawierzchnia, pobocze, trawa, szuter, woda, beton, drewno, stal, czern, zloto, biel, pomarancz, czerwien, szyba, led, bloto, kora, sciolka;
     static void Materialy()
     {
-        nawierzchnia = BraxChampionsFoundation.SourceMaterial("tor_kladow_koleiny", "muddy_tracks", 2.25f, new Color(.96f, .9f, .86f));
+        // owner 30.11 15:38 ("to ma być zajebisty tor"): the riding surface read brick red (the scan's own mean sRGB 80,48,28) -
+        // taken to a dark chocolate earth (the ruts kept), as a worked MX track's soil
+        nawierzchnia = BraxChampionsFoundation.SourceMaterial("tor_kladow_koleiny", "muddy_tracks", 2.25f, new Color(.95f, 1.08f, 1.25f));
         pobocze = BraxChampionsFoundation.SourceMaterial("tor_kladow_pobocze", "brown_mud_02", 1.3f, new Color(1.12f, 1.0f, .86f));   // warm packed earth
         szuter = BraxChampionsFoundation.SourceMaterial("tor_kladow_szuter", "gravel_ground_01", 3.0f, Color.white);
         asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
         if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "clean_asphalt", 3.0f, Color.white);
         kraweznik = BraxChampionsFoundation.SourceMaterial("tor_kladow_kraweznik", "granite_tile_03", 1.0f, Color.white);
         dachTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_dach", "corrugated_iron_02", 2.7f, new Color(.72f, .725f, .78f));   // the grandstand's roof: ribbed steel
-        // owner 30.11 15:07 (the review photos: "po co te rampy, co to w ogóle jest", "wykończenie … elewacje"): the freestyle
-        // kickers' closed sides and backs - graphite ribbed steel (they were a bare deck on thin legs); the grandstand's cheek
-        // walls and the band that carries its name - the Quad Park's graphite facade panels with their joints
-        rampaBok = BraxChampionsFoundation.SourceMaterial("tor_kladow_rampa_bok", "corrugated_iron_02", 2.7f, new Color(.72f, .725f, .78f));
+        // owner 30.11 15:07 (the review photos: "wykończenie … elewacje"): the grandstand's cheek walls and the band that carries
+        // its name - the Quad Park's graphite facade panels with their joints
         panelTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_panel", "concrete_tile_facade", 2.09f, new Color(1.12f, 1.12f, 1.12f));
         trawaWyspy = BraxChampionsFoundation.SourceMaterial("tor_kladow_wyspa_trawa", "sparse_grass", 2.0f, Color.white);
         niebieski = BraxChampionsHarbour.Surface("tor_kladow_niebieski", new Color(.05f, .28f, .66f), .6f, 0f);   // the disabled bays' paint
@@ -452,7 +425,6 @@ public static class BraxChampionsTorKladow
         okladzina = BraxChampionsFoundation.SourceMaterial("tor_kladow_biuro_okladzina", "hinoki_planks", 1.89f, Color.white);
         marmurBlat = BraxChampionsFoundation.SourceMaterial("tor_kladow_biuro_marmur", "marble_01", 1.5f, Color.white);
         skora = BraxChampionsFoundation.SourceMaterial("tor_kladow_biuro_skora", "brown_leather", .8f, Color.white);
-        rampaBlacha = BraxChampionsFoundation.SourceMaterial("tor_kladow_rampa_blacha", "blue_metal_plate", 1.5f, new Color(.62f, .66f, .70f));
         trawa = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/grass.mat");
         if (!trawa) trawa = BraxChampionsFoundation.SourceMaterial("tor_kladow_trawa", "sparse_grass", 2.0f, Color.white);
         beton = BraxChampionsFoundation.SourceMaterial("tor_kladow_beton", "concrete_floor_02", 2.0f, new Color(1.05f, 1.04f, 1.02f));
@@ -470,7 +442,9 @@ public static class BraxChampionsTorKladow
         led = BraxChampionsFoundation.LibraryMetal("tor_kladow_led", new Color(.95f, .94f, .9f));   // the lamps' lenses: white, not glowing (the owner's rule; audit 30.11)
         bloto = BraxChampionsFoundation.SourceMaterial("tor_kladow_bloto", "aerial_mud_1", 8f, new Color(1.06f, .86f, .68f));   // dark wet mud, its ruts (8 m), warmed to the track's brown
         kora = BraxChampionsFoundation.SourceMaterial("tor_kladow_kora", "pine_bark", 2f, Color.white);   // the logs' pine bark (2 m)
-        sciolka = BraxChampionsFoundation.SourceMaterial("tor_kladow_sciolka", "forest_floor", 2.14f, new Color(.66f, .63f, .58f));   // the pine forest's needles and cones (2.14 m), its sunlit scan taken down to the shade of a pine wood
+        // the pine forest's floor (owner 30.11 15:38 "zajebisty tor"): Forest Ground 03 - pine needles, twigs and soil (2 m); the
+        // old Forest Floor was a beech wood's orange autumn leaves under pines. Taken down to the shade of a pine wood
+        sciolka = BraxChampionsFoundation.SourceMaterial("tor_kladow_sciolka", "forrest_ground_03", 2.0f, new Color(.74f, .71f, .66f));
     }
 
     // ---------------------------------------------------------------- the build
@@ -493,10 +467,8 @@ public static class BraxChampionsTorKladow
         DrogaIPaddock(g);
         var b = new BraxChampionsMeshBatch();
         Wjazd(g, b);
-        RampyNaTorze(b);
         Tyczki(b);
         Plot(b);
-        Freestyle(g, b);
         var czas = Paddock(g, b);
         Rywali = Belek = 0;
         var wyscig = Wyscig(g, b);
@@ -583,16 +555,7 @@ public static class BraxChampionsTorKladow
         }
         var va = vl.ToArray(); var ua = uvl.ToArray();
         Zapisz(g, "TOR DO KŁADÓW | grunt: trawa | kolizja", "tor_kladow_grunt_trawa", va, nrm, ua, tg, trawa, true);
-        // the freestyle zone's own ground (owner 30.11 15:07, its photo): the packed earth's 1.3 m scan over 130 x 73 m of flat
-        // ground drew a grid of its repeats - the zone is rolled gravel (3 m, no lines in it), the track's fills and cuts stay earth
-        var tf = new List<int>(); var tzz = new List<int>();
-        for (int k = 0; k + 2 < tz.Count; k += 3)
-        {
-            var c = (va[tz[k]] + va[tz[k + 1]] + va[tz[k + 2]]) / (3f * K);
-            var l = DoFreestyle(c.x, c.z) < 8f ? tf : tzz; l.Add(tz[k]); l.Add(tz[k + 1]); l.Add(tz[k + 2]);
-        }
-        Zapisz(g, "TOR DO KŁADÓW | grunt: ziemia (nasypy, przekopy) | kolizja", "tor_kladow_grunt_ziemia", va, nrm, ua, tzz, pobocze, true);
-        if (tf.Count > 0) Zapisz(g, "TOR DO KŁADÓW | grunt: strefa freestyle (żwir) | kolizja", "tor_kladow_grunt_freestyle", va, nrm, ua, tf, szuter, true);
+        Zapisz(g, "TOR DO KŁADÓW | grunt: ziemia (nasypy, przekopy) | kolizja", "tor_kladow_grunt_ziemia", va, nrm, ua, tz, pobocze, true);
         Zapisz(g, "TOR DO KŁADÓW | grunt: ściółka lasu | kolizja", "tor_kladow_grunt_sciolka", va, nrm, ua, tl, sciolka, true);
     }
 
@@ -887,38 +850,8 @@ public static class BraxChampionsTorKladow
         }, asfalt, miasto, kraweznik);
     }
 
-    /// <summary>The take-off ramps on the motocross field's jumps (owner 30.11 01:03 "Nie ma ramp do wyskoków. Rampy są gdzieś w
-    /// innym miejscu"): over each table's, double's and step-up's take-off face a steel deck (Poly Haven Blue Metal Plate,
-    /// painted grey) laid on the face's own curve 3 cm over it - the ride is the jump's as it was - its sides' plates, its lip
-    /// painted orange and white; 7 ramps.</summary>
-    public static int RampNaTorze;
-    static void RampyNaTorze(BraxChampionsMeshBatch b)
-    {
-        var o = Linia(); RampNaTorze = 0;
-        foreach (var p in ulozone)
-        {
-            float up = p.typ == Typ.Stol ? (p.h >= 1.8f ? 8f : 6f) : p.typ == Typ.Podwojna ? 6f : p.typ == Typ.Schodek ? 4.5f : 0f;
-            if (up <= 0f) continue;
-            Vector3 Pt(float s, float u, float dy) { int i = Indeks(s); return new Vector3(o.x[i] - o.tz[i] * u, Tor(i, u) + dy, o.z[i] + o.tx[i] * u); }
-            float hw(float s) => o.w[Indeks(s)] * .5f - .3f;
-            const float krok = .5f;
-            for (float s = p.s0; s < p.s0 + up - .01f; s += krok)
-            {
-                float s1 = Mathf.Min(s + krok, p.s0 + up), w0 = hw(s), w1 = hw(s1);
-                Vector3 a = Pt(s, -w0, .03f), c = Pt(s, w0, .03f), a1 = Pt(s1, -w1, .03f), c1 = Pt(s1, w1, .03f);
-                bool warga = s1 > p.s0 + up - .3f;
-                var mat = warga ? (Mathf.RoundToInt(s * 2f) % 2 == 0 ? pomarancz : biel) : rampaBlacha;
-                b.Quad(mat, a, a1, c1, c); b.Quad(mat, a, c, c1, a1);
-                // its sides: a 15 cm steel plate down to the dirt
-                foreach (var (q0, q1) in new[] { (a, a1), (c, c1) })
-                {
-                    var d0 = q0 - Vector3.up * .15f; var d1 = q1 - Vector3.up * .15f;
-                    b.Quad(stal, q0, q1, d1, d0); b.Quad(stal, q0, d0, d1, q1);
-                }
-            }
-            RampNaTorze++;
-        }
-    }
+    // (the steel decks over the jumps' take-off faces - added 30.11 after "Nie ma ramp do wyskoków" - removed: owner 30.11
+    // 15:36 "ja nawet tego nie chciałem rampy na torze mieć"; the jumps are earth, as on a real MX track)
 
     // the track's markers: orange and white stakes either side every 8 m (no colliders - they bend under a quad)
     /// <summary>The stakes along each side (left, right) in the order the track runs; a NaN where the row breaks (the
@@ -932,7 +865,7 @@ public static class BraxChampionsTorKladow
         {
             if (o.s[i] < nast) continue; nast = o.s[i] + 8f;
             if (Mathf.Abs(o.x[i] - MetaX) < 6f && o.z[i] > 905f) { Paliki[0].Add(przerwa); Paliki[1].Add(przerwa); continue; }
-            if (o.w[i] < 6f) { Paliki[0].Add(przerwa); Paliki[1].Add(przerwa); continue; }      // in the woods the trees mark the trail
+            if (WLesie(o.w[i])) { Paliki[0].Add(przerwa); Paliki[1].Add(przerwa); continue; }      // in the woods the trees mark the trail
             foreach (float bok in new[] { 1f, -1f })
             {
                 float u = bok * (o.w[i] * .5f + Pobocze + .5f), x = o.x[i] - o.tz[i] * u, z = o.z[i] + o.tx[i] * u, y = Grunt(x, z);
@@ -989,115 +922,6 @@ public static class BraxChampionsTorKladow
                 Ogrodzenie += Mathf.RoundToInt(l);
             }
         }
-    }
-
-    // the freestyle zone: per lane the FMX kicker (its deck a collider, its underside, the painted lip, an open steel frame
-    // under it) and the dirt landing (one mesh with its 1:1 sides sunk into the ground, its collider); at each run-up's start
-    // a board with the lane's window of speeds; the sign over the zone
-    static void Freestyle(Transform g, BraxChampionsMeshBatch b)
-    {
-        float y0 = FreestyleY; int nr = 0;
-        foreach (var r in Rampy)
-        {
-            nr++;
-            float a = r.kat * Mathf.Deg2Rad, R = r.h / (1f - Mathf.Cos(a)), L = RampaDl(r), x0 = FLip - L, hw = RampaSzer * .5f;
-            float Prof(float t) => R - Mathf.Sqrt(Mathf.Max(0f, R * R - t * t));     // t from the kicker's foot
-            // the deck: 0.25 m steps along, a mesh with its collider, and its underside 6 cm below (an open frame shows it)
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
-            var vd = new List<Vector3>(); var nd = new List<Vector3>(); var td = new List<int>();
-            int m = Mathf.CeilToInt(L / .25f);
-            for (int i = 0; i <= m; i++)
-            {
-                float tt = L * i / m, yy = y0 + Prof(tt), sl = tt / Mathf.Sqrt(Mathf.Max(1e-4f, R * R - tt * tt));
-                var nn = new Vector3(-sl, 1f, 0f).normalized;
-                foreach (float zz in new[] { r.z - hw, r.z + hw })
-                {
-                    v.Add(new Vector3(x0 + tt, yy + .02f, zz) * K); n.Add(nn); uv.Add(new Vector2(tt / 1.5f, (zz - r.z) / 1.5f));
-                    vd.Add(new Vector3(x0 + tt, yy - .04f, zz) * K); nd.Add(-nn);
-                }
-            }
-            for (int i = 0; i < m; i++) { int q = i * 2; t.AddRange(new[] { q, q + 1, q + 2, q + 1, q + 3, q + 2 }); td.AddRange(new[] { q, q + 2, q + 1, q + 1, q + 2, q + 3 }); }
-            Zapisz(g, "TOR DO KŁADÓW | freestyle rampa " + nr + " | kolizja", "tor_kladow_rampa_" + nr, v.ToArray(), n.ToArray(), uv.ToArray(), t, rampaBlacha, true);
-            Zapisz(g, "TOR DO KŁADÓW | freestyle rampa " + nr + " | spód", "tor_kladow_rampa_" + nr + "_spod", vd.ToArray(), nd.ToArray(), uv.ToArray(), td, czern, false);
-            // the deck's edges (6 cm plates) and the lip painted orange across its last 0.5 m
-            for (int i = 0; i < m; i++)
-            {
-                float t0 = L * i / m, t1 = L * (i + 1) / m;
-                Vector3 A(float tt, float zz, bool gora) => new Vector3(x0 + tt, y0 + Prof(tt) + (gora ? .02f : -.04f), zz);
-                float zl = r.z - hw, zr = r.z + hw;
-                b.Quad(czern, A(t0, zl, false), A(t0, zl, true), A(t1, zl, true), A(t1, zl, false));   // facing -z (outward)
-                b.Quad(czern, A(t1, zr, false), A(t1, zr, true), A(t0, zr, true), A(t0, zr, false));   // facing +z (outward)
-                // the closed sides under the deck's edges, down into the ground (ribbed steel)
-                Vector3 D(float tt, float zz) => new Vector3(x0 + tt, y0 - .1f, zz);
-                if (Prof(t1) > .06f)
-                {
-                    b.Quad(rampaBok, D(t0, zl), A(t0, zl, false), A(t1, zl, false), D(t1, zl));
-                    b.Quad(rampaBok, D(t1, zr), A(t1, zr, false), A(t0, zr, false), D(t0, zr));
-                }
-                if (t1 > L - .5f)
-                {
-                    Vector3 P(float tt, float zz) => new Vector3(x0 + tt, y0 + Prof(tt) + .035f, zz);
-                    b.Quad(pomarancz, P(t0, zl + .05f), P(t0, zr - .05f), P(t1, zr - .05f), P(t1, zl + .05f));
-                }
-            }
-            // the frame: posts every 1.2 m both sides down to the ground, diagonal braces between them, the lip's two legs
-            // and their cross brace
-            var slupki = new List<float>(); for (float tt = .9f; tt < L - .3f; tt += 1.2f) slupki.Add(tt); slupki.Add(L - .06f);
-            foreach (float zz in new[] { r.z - hw + .12f, r.z + hw - .12f })
-            {
-                for (int k = 0; k < slupki.Count; k++)
-                {
-                    float tt = slupki[k], top = y0 + Prof(tt) - .04f;
-                    b.BoxMinMax(stal, x0 + tt - .05f, x0 + tt + .05f, y0 - .1f, top, zz - .05f, zz + .05f);
-                    if (k == 0) continue;
-                    var p0 = new Vector3(x0 + slupki[k - 1], y0 + .05f, zz); var p1 = new Vector3(x0 + tt, top - .05f, zz);
-                    var d = p1 - p0; b.Box(stal, (p0 + p1) * .5f, new Vector3(.035f, d.magnitude, .035f), Quaternion.FromToRotation(Vector3.up, d));
-                }
-            }
-            b.BoxMinMax(stal, FLip - .1f, FLip - .02f, y0 + .25f, y0 + .35f, r.z - hw + .12f, r.z + hw - .12f);       // the lip legs' cross brace
-            // the closed back under the lip, facing the landing (ribbed steel), a steel edge round it
-            b.Quad(rampaBok, new Vector3(FLip, y0 - .1f, r.z - hw), new Vector3(FLip, y0 + r.h - .04f, r.z - hw), new Vector3(FLip, y0 + r.h - .04f, r.z + hw), new Vector3(FLip, y0 - .1f, r.z + hw));
-            foreach (float zz in new[] { r.z - hw, r.z + hw }) b.BoxMinMax(stal, FLip - .05f, FLip + .03f, y0 - .1f, y0 + r.h - .04f, zz - .04f, zz + .04f);
-            W.Kolizja(new Vector3(x0 + L * .5f, y0 + r.h * .3f, r.z) * K, new Vector3(L * .7f, r.h * .6f, RampaSzer) * K, Quaternion.identity);
-            BraxChampionsLetters3D.Text(b, zloto, czern, nr.ToString(), new Vector3(FLip - .3f, y0 + r.h * .45f, r.z - hw - .1f), 180f, .6f, .05f, .12f, 0f);
-            // the board at the run-up's start: the lane's window of speeds (km/h at the lip)
-            float bx = x0 - FBieg + 3f, bz = r.z + hw + 3.5f;
-            foreach (float px in new[] { bx - .9f, bx + .9f }) b.Cylinder(stal, new Vector3(px, y0, bz), .05f, 2.1f, 8);
-            b.BoxMinMax(czern, bx - 1.2f, bx + 1.2f, y0 + 1.2f, y0 + 2.0f, bz - .04f, bz + .04f);
-            BraxChampionsLetters3D.Text(b, zloto, czern, Mathf.RoundToInt(VMin(r) * 3.6f / 5f) * 5 + "-" + Mathf.FloorToInt(VMax(r) * 3.6f / 5f) * 5 + " KM/H", new Vector3(bx, y0 + 1.42f, bz - .06f), 180f, .32f, .03f, .12f, 2.2f);
-            // the landing: its 1:1 face, the 2 m knuckle, the long landing; 1:1 sides; under the ground past its foot
-            float lx0 = FLip + r.luka - r.ladowanie, lx1 = FLip + r.luka, lx2 = lx1 + LadowanieDeck, lx3 = lx2 + LadowanieDl(r);
-            float Ld(float x)
-            {
-                if (x < lx0 || x > lx3) return -.3f;
-                if (x < lx1) return r.ladowanie * Esa((x - lx0) / (lx1 - lx0)) * .98f + .02f;
-                if (x < lx2) return r.ladowanie;
-                return r.ladowanie * (1f - Esa((x - lx2) / (lx3 - lx2)));
-            }
-            var lv = new List<Vector3>(); var ln = new List<Vector3>(); var lu = new List<Vector2>(); var lt = new List<int>();
-            float hl = LadowanieSzer * .5f, side = r.ladowanie + 1f; int nxL = Mathf.CeilToInt((lx3 - lx0 + 2f) / .5f), nu = Mathf.CeilToInt((2f * (hl + side)) / .5f);
-            float H(float x, float zz) => Mathf.Max(-.3f, Ld(x) - Mathf.Max(0f, Mathf.Abs(zz - r.z) - hl));
-            for (int i = 0; i <= nxL; i++)
-                for (int j = 0; j <= nu; j++)
-                {
-                    float x = lx0 - 1f + i * .5f, zz = r.z - hl - side + j * .5f, yy = H(x, zz);
-                    float gx = H(x + .25f, zz) - H(x - .25f, zz), gz = H(x, zz + .25f) - H(x, zz - .25f);
-                    lv.Add(new Vector3(x, y0 + yy, zz) * K); ln.Add(new Vector3(-gx * 2f, 1f, -gz * 2f).normalized); lu.Add(new Vector2(x, zz));
-                }
-            for (int i = 0; i < nxL; i++)
-                for (int j = 0; j < nu; j++)
-                {
-                    int q = i * (nu + 1) + j, qa = (i + 1) * (nu + 1) + j;
-                    if (lv[q].y < (y0 - .29f) * K && lv[q + 1].y < (y0 - .29f) * K && lv[qa].y < (y0 - .29f) * K && lv[qa + 1].y < (y0 - .29f) * K) continue;
-                    lt.AddRange(new[] { q, q + 1, qa, q + 1, qa + 1, qa });           // (x rising, z rising): the villas' winding, facing up
-                }
-            Zapisz(g, "TOR DO KŁADÓW | freestyle lądowisko " + nr + " | kolizja", "tor_kladow_ladowisko_" + nr, lv.ToArray(), ln.ToArray(), lu.ToArray(), lt, pobocze, true);
-        }
-        // the sign: BRAXHORN FREESTYLE on a black board on two posts at the zone's north edge, facing the lanes
-        float sx = (FX0 + FX1) * .5f, sz = FZ1 - 7f;
-        foreach (float px in new[] { sx - 5.5f, sx + 5.5f }) { b.Cylinder(stal, new Vector3(px, y0, sz), .09f, 4.75f, 10); W.Kolizja(new Vector3(px, y0 + 2.375f, sz) * K, new Vector3(.25f, 4.75f, .25f) * K, Quaternion.identity); }   // the posts' tops over the board
-        b.BoxMinMax(czern, sx - 6f, sx + 6f, y0 + 3f, y0 + 4.6f, sz - .06f, sz + .06f);
-        BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN FREESTYLE", new Vector3(sx, y0 + 3.45f, sz - .08f), 180f, .7f, .06f, .12f, 11f);
     }
 
     // ---------------------------------------------------------------- the paddock: the rental booth, the quads, the grandstand,

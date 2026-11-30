@@ -8,7 +8,7 @@ using W = BraxWnetrzaKit;
 /// THE CLASSICS' BUNKER under the quad track's hill (owner 24.11.2026 23:09-23:13: "Musimy zrobić jakąś miejscówę dla tych
 /// klasyków. Tak bardziej trochę ukrytą ... Albo w podziemiu"; his pick "Bunkier w górce przy torze", "ładny, oświetlony pod
 /// ziemią, z wjazdem", the entrance "A: ukryty od lasu"). Hidden from the track and the paddock:
-///   - a forest road (gravel, 5 m) from the freestyle zone's west edge along z 958 to the site's west fence, south inside it
+///   - a forest road (asphalt, 5 m) from the paddock's west edge (x -160) along z 958 to the site's west fence, south inside it
 ///     (x -499, 5 m from the fence, 12 m from the woods' trail) and down into a cut in the hill's west flank;
 ///   - the cut: a concrete floor between concrete retaining walls that grow with the hill (their tops under the forest's
 ///     floor), ending at the portal's headwall, where the hill stands over 6 m above the floor;
@@ -22,9 +22,10 @@ using W = BraxWnetrzaKit;
 public static class BraxChampionsBunkier
 {
     static float K => BraxClaudeOsiedle.K;
-    // the road's line (x, z): from the freestyle zone (FX0 -300) west along z 958, south inside the west fence (x -504),
+    // the road's line (x, z): from the paddock's west edge (PX0 -160; it began at the freestyle zone, removed 30.11 15:38 -
+    // owner "Go") west along z 958, 43 m clear of the track, south inside the west fence (x -504),
     // into the cut; the portal's x found on the hill (where it stands PortalNad over the floor)
-    static readonly Vector2[] Wezly = { new Vector2(-300f, 958f), new Vector2(-468f, 958f), new Vector2(-499f, 932f), new Vector2(-499f, 846f), new Vector2(-490f, 820f), new Vector2(-478f, 812.5f), new Vector2(-470f, 812f) };
+    static readonly Vector2[] Wezly = { new Vector2(T.PX0, 958f), new Vector2(-468f, 958f), new Vector2(-499f, 932f), new Vector2(-499f, 846f), new Vector2(-490f, 820f), new Vector2(-478f, 812.5f), new Vector2(-470f, 812f) };
     // the cut: its floor 6 m, the terrain's cells out over 5.5 m each side (BraxChampionsTorKladow.Teren), its walls' caps
     // to 7.4 m (over the cells' halves: 1.25 x sqrt 2), the portal's headwall 6.6 m deep over the tunnel's mouth
     public const float DrogaPol = 2.5f, WykopPol = 3f, Sciana = 2.5f, Czapa = 7.4f, Tunel = 6f, TunelH = 4.5f, PortalNad = 6.6f, Glowica = 6.6f;
@@ -87,6 +88,8 @@ public static class BraxChampionsBunkier
             float sum = 0f; int c = 0;
             for (int k = Mathf.Max(0, i - 10); k <= Mathf.Min(p.Count - 1, i + 10); k++) { sum += nat[k]; c++; }
             float yy = s[i] >= sD ? podloga : Mathf.Lerp(sum / c, podloga, T.Smooth(sD - spad, sD, s[i]));
+            // flush with the paddock's asphalt where it leaves it (over its first 14 m)
+            yy = Mathf.Lerp(T.PaddockY - .02f, yy, T.Smooth(0f, 14f, T.DoPaddocku(p[i].x, p[i].y)));
             y.Add(yy);
         }
         siatka = new Dictionary<long, List<int>>();
@@ -102,7 +105,7 @@ public static class BraxChampionsBunkier
     public static bool Najblizszy(float x, float z, float zasieg, out float sw, out float off, out float yd)
     {
         sw = off = yd = 0f;
-        if (x < -520f || x > -280f || z < 790f || z > 980f) return false;
+        if (x < -520f || x > T.PX0 + 20f || z < 790f || z > 980f) return false;
         Przygotuj();
         int cx = Mathf.FloorToInt(x / 8f), cz = Mathf.FloorToInt(z / 8f), r = Mathf.CeilToInt(zasieg / 8f); int bi = -1; float bd = zasieg * zasieg;
         for (int a = -r; a <= r; a++)
@@ -259,7 +262,7 @@ public static class BraxChampionsBunkier
 
     // the road's gravel shoulders (owner 30.11 15:07, the road's photo: "jak ta droga wygląda"; the kerb stood straight out of
     // the forest's needles): 1.6 m of gravel each side from 4 cm under the kerb's top down into the ground (its outer edge 12 cm
-    // under it - the forest's floor closes over it), from the freestyle zone to where the cut's walls start
+    // under it - the forest's floor closes over it), from the paddock to where the cut's walls start
     static void Pobocza(Transform g, int iD)
     {
         var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
@@ -300,7 +303,7 @@ public static class BraxChampionsBunkier
     }
 
     // the road's lines (owner 30.11 15:07-15:08: "asfalty … pasy, nie pasy … wszystko"), painted as the Quad Park's own road:
-    // white edges 0.3 m in, 12 cm wide, and a dashed centre (3 m line, 3 m gap) from the freestyle zone to the cut; in the cut the
+    // white edges 0.3 m in, 12 cm wide, and a dashed centre (3 m line, 3 m gap) from the paddock to the cut; in the cut the
     // edges alone, 0.3 m off its walls, to the gate. Paint 8 mm over the asphalt (the car park's lines' height)
     static void Linie(int iD)
     {

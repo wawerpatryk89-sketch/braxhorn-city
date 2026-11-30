@@ -22,8 +22,8 @@ using T = BraxChampionsTorKladow;
 /// call per 60 m square (with its shadows). Every grown tree's trunk is a capsule collider (the quads hit them), the
 /// saplings bend under a wheel (none). The ground under the forest is its needle litter (Poly Haven Forest Floor, 2.14 m):
 /// BraxChampionsTorKladow.Teren splits the grass by Las().
-/// Clear of the track (the woods' trail 2.5 m past its shoulders, the field and the start 6 m), the paddock, the freestyle
-/// zone, the road, the LED board and the fence.</summary>
+/// Clear of the track (the woods' trail 2.5 m past its shoulders, the field and the start 6 m), the paddock,
+/// the road, the LED board and the fence.</summary>
 public static class BraxChampionsLasKladow
 {
     static float K => BraxClaudeOsiedle.K;
@@ -57,7 +57,7 @@ public static class BraxChampionsLasKladow
 
     // ---------------------------------------------------------------- where the forest stands (nominal metres)
     public const float Oczko = 4.6f, OczkoMlodych = 3.2f, Kwadrat = 60f, PoleGestosc = .32f;
-    public const float OdLesnejSciezki = 2.5f, OdToru = 6f, OdPaddocku = 12f, OdFreestyle = 18f, OdTablicy = 14f, OdPlotu = 2.5f;
+    public const float OdLesnejSciezki = 2.5f, OdToru = 6f, OdPaddocku = 12f, OdTablicy = 14f, OdPlotu = 2.5f;
 
     static float Hash(int x, int y)
     {
@@ -87,6 +87,10 @@ public static class BraxChampionsLasKladow
         float dh = Mathf.Sqrt((x - T.GoraX) * (x - T.GoraX) + (z - T.GoraZ) * (z - T.GoraZ)) + brzeg * 40f;
         float gora = 1f - Smooth(T.GoraR * .9f, T.GoraR * 1.1f, dh);
         float nw = Smooth(-298f, -318f, x + brzeg * 16f) * Smooth(868f, 898f, z);
+        // north of the start straight, west of the paddock (the freestyle zone's ground, removed 30.11 15:38 - "W to miejsce
+        // wraca las"): the woods carried on from the north-west to the paddock's clearance, their edge ragged
+        float pn = Smooth(-150f, -176f, x + brzeg * 12f) * Smooth(930f, 948f, z + brzeg * 8f);
+        nw = Mathf.Max(nw, pn);
         float n = Szum(x / 42f + 3.1f, z / 42f - 5.7f) * .65f + Szum(x / 17f + 31f, z / 17f - 7f) * .35f;
         float kepa = Smooth(.60f, .70f, n) * wschod;
         return Mathf.Max(Mathf.Max(sciana, gora), Mathf.Max(nw, kepa));
@@ -99,13 +103,13 @@ public static class BraxChampionsLasKladow
     {
         e = 99f; odstep = OdToru;
         if (!T.Najblizszy(x, z, 30f, out int i, out float u)) return false;
-        var o = T.Linia(); e = Mathf.Abs(u) - (o.w[i] * .5f + T.Pobocze); odstep = o.w[i] < 6f ? OdLesnejSciezki : OdToru;
+        var o = T.Linia(); e = Mathf.Abs(u) - (o.w[i] * .5f + T.Pobocze); odstep = T.WLesie(o.w[i]) ? OdLesnejSciezki : OdToru;
         return true;
     }
-    /// <summary>Kept clear of trees: the paddock, the freestyle zone, the road, the LED board, the fence line.</summary>
+    /// <summary>Kept clear of trees: the paddock, the road, the LED board, the fence line.</summary>
     public static bool Wolne(float x, float z)
     {
-        if (T.DoPaddocku(x, z) < OdPaddocku || T.DoFreestyle(x, z) < OdFreestyle) return true;
+        if (T.DoPaddocku(x, z) < OdPaddocku) return true;
         if (x > T.DrogaX0 - 15f && Mathf.Abs(z - T.DrogaZ) < T.DrogaPol + 8f) return true;
         if (x > T.PlotWschodX - 25f) return true;                                          // the city's side
         if (BraxChampionsBunkier.Wolne(x, z)) return true;                                 // the bunker's forest road and its cut

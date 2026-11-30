@@ -86,7 +86,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     const int WarstwaGracza = 8;
 
     // ---------------------------------------------------------------- freestyle (owner 24.11 12:57: "rampy po bokach")
-    // In the air (a jump of the track or a kicker of the freestyle zone) OBRÓT turns the quad a flat 360 and SALTO a backflip
+    // In the air (a jump of the track; the freestyle zone was removed 30.11) OBRÓT turns the quad a flat 360 and SALTO a backflip
     // (the FMX quad riders' trick); a clean landing (on its wheels, under 44 degrees of tilt) scores, a trick still turning
     // when the wheels or the body meet the ground is a crash and the jump scores nothing.
     enum Trik { Brak, Obrot, Salto }

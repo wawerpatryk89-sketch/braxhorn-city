@@ -181,8 +181,12 @@ class Tor(unittest.TestCase):
         dl = sum(luki) + sum(proste)
         self.assertGreater(dl, 2300); self.assertLess(dl, 2700)                                    # 2.5 km: two laps a race
         self.assertGreaterEqual(len(rogi()), 60)                                                   # owner 14:01 "jakieś zakręty"
-        # the widths: the start 8 m, the motocross field 7 m (FIM >= 6 m), the woods' trail 5 m (two quads side by side)
-        self.assertEqual((const("Start"), const("MX"), const("Las")), (8.0, 7.0, 5.0))
+        # the widths (owner 30.11 15:44-15:45 "za wąski … nie ma szans tam kogoś wyprzedzić"): the start 14 m (five gate slots),
+        # the motocross field 12 m (three abreast), the woods' trail 8 m (two abreast with room); the woods told by width
+        self.assertEqual((const("Start"), const("MX"), const("Las")), (14.0, 12.0, 8.0))
+        self.assertIn("public const float Szer = Start,", TOR)
+        self.assertIn("public static bool WLesie(float w) => w < (Las + MX) * .5f;", TOR)
+        self.assertGreaterEqual(const("Las"), 4 * 1.28 + 2)                                        # two quads passing, room each side
         self.assertGreaterEqual(const("MX"), 6.0); self.assertGreaterEqual(const("Las"), 2 * 1.28 + 1.5)
         C = rogi()
         self.assertEqual([w for _, _, _, w in C[1:32]], [const("Las")] * 31)                      # corners 1-31: the woods
@@ -301,53 +305,15 @@ def linia_w(krok=1.0):
     return pts
 
 
-def rampy():
-    blok = TOR.split("public static readonly Wyrzutnia[] Rampy =")[1].split("};")[0]
-    return [tuple(float(v) for v in w) for w in re.findall(r"new Wyrzutnia\(([\d.]+)f, ([\d.]+)f, ([\d.]+)f, ([\d.]+)f, ([\d.]+)f\)", blok)]
-
-
 class Freestyle(unittest.TestCase):
-    """owner 24.11 12:57: "rampy po bokach" - the freestyle zone, its kickers and the tricks in the air"""
+    """owner 24.11 12:57: "rampy po bokach" - the tricks in the air. The freestyle zone itself (three kickers and their
+    landings) removed 30.11: "po co te rampy … to sensu nie ma … zajebisty tor, opony na zakrętach" (15:36), "Go" (15:38)."""
 
-    def test_zone_clear_of_the_track(self):
-        X0, X1, Z0, Z1 = const("FX0"), const("FX1"), const("FZ0"), const("FZ1")
-        lip, bieg = const("FLip"), const("FBieg")
-        deck, kat_l = const("LadowanieDeck"), const("LadowanieKat")
-        pts = linia()
-        def odl(x, z):
-            dx = max(X0 - x, x - X1, 0.0); dz = max(Z0 - z, z - Z1, 0.0); return math.hypot(dx, dz)
-        self.assertGreaterEqual(min(odl(x, z) for x, z in pts), 25.0)                           # no section within 25 m
-        for z, h, kat, luka, lad in rampy():
-            a = math.radians(kat); L = h / (1 - math.cos(a)) * math.sin(a)
-            start, koniec = lip - L - bieg, lip + luka + deck + lad / math.tan(math.radians(kat_l))
-            self.assertGreater(koniec, lip + luka); self.assertLess(koniec + 18, X1)            # the run-out inside the zone
-            # the run-up's lane is clear of the track too (the west straight)
-            for x in (start, start + 10):
-                self.assertGreater(min(math.hypot(x - px, z - pz) for px, pz in pts), 20.0)
-            self.assertTrue(Z0 < z < Z1)
-
-    def test_ballistics_reachable_and_long_enough(self):
-        vmax_wolny, a0 = 75 / 3.6, 3.4                                                          # the rancher, the slower one
-        bieg = const("FBieg")
-        for z, h, kat, luka, lad in rampy():
-            a = math.radians(kat)
-            dh = h + luka * math.tan(a) - lad
-            vmin = math.sqrt(9.81 * luka * luka / (2 * math.cos(a) ** 2 * dh))                   # as VMin() in the C#
-            # the rancher gets there on the run-up (its acceleration falls with v^2 to its top speed), with 10 % to spare
-            v, s = 0.0, 0.0
-            while s < bieg:
-                v += a0 * (1 - (v / vmax_wolny) ** 2) * .01; s += v * .01
-            v_lip = math.sqrt(v * v - 2 * 9.81 * h)                                             # the climb up the kicker
-            self.assertGreater(v_lip, vmin * 1.15, "rampa z=%s" % z)
-            # in the air long enough for the trick it is meant for (the button shows after .15 s): a 360 on every
-            # kicker, the backflip on the medium and the big one
-            t = luka / (vmin * math.cos(a))
-            self.assertGreater(t, const("CzasObrotu", KLAD) + .15, "rampa z=%s t=%.2f" % (z, t))
-            if h >= 2.0:
-                self.assertGreater(t, const("CzasSalta", KLAD) + .15, "rampa z=%s t=%.2f" % (z, t))
-            # the landing: the flight path at the knuckle within the clean-landing tilt (cos > .72 -> under 44 deg)
-            vy = vmin * math.sin(a) - 9.81 * t
-            self.assertLess(abs(math.degrees(math.atan2(vy, vmin * math.cos(a)))), 44.0)
+    def test_zone_and_track_ramps_removed(self):
+        for gone in ("Freestyle(g, b);", "static void Freestyle(", '"BRAXHORN FREESTYLE"', "tor_kladow_rampa_", "tor_kladow_ladowisko_",
+                     "Wyrzutnia", "FreestyleY", "DoFreestyle", "RampyNaTorze", "rampaBlacha", "tor_kladow_grunt_freestyle"):
+            self.assertNotIn(gone, TOR, gone)
+        self.assertNotIn("DoFreestyle", LAS); self.assertNotIn("OdFreestyle", LAS)
 
     def test_tricks(self):
         self.assertIn("public const int PunktyObrot = 150, PunktySalto = 400;", KLAD)
@@ -369,11 +335,6 @@ class Freestyle(unittest.TestCase):
         self.assertIn('const string KluczRekordu = "BRAX_KLAD_REKORD_SKOKU";', KLAD)
         # the camera keeps the flight's direction in the air (no whip in a backflip)
         self.assertIn("if (lot > .1f || trik != Trik.Brak) kier =", KLAD)
-        # the zone is built by the track's builder
-        self.assertIn("Freestyle(g, b);", TOR)
-        for nr in (1, 2, 3):
-            self.assertIn("tor_kladow_rampa_", TOR); self.assertIn("tor_kladow_ladowisko_", TOR)
-        self.assertIn('"BRAXHORN FREESTYLE"', TOR)
 
 
 class Wyscig(unittest.TestCase):
@@ -411,7 +372,7 @@ class Wyscig(unittest.TestCase):
         for model, kolor, imie, numer, umiej, pas in r:
             self.assertIn('("%s", "%s",' % (model, kolor), KLADY)                                 # a paint of the owner's pack
             self.assertTrue(.85 <= float(umiej) <= .97)
-            self.assertLessEqual(abs(float(pas)) + 1.28 / 2, const("Szer") / 2 - .5)             # its lane inside the track
+            self.assertLessEqual(abs(float(pas)) + 1.28 / 2, const("Start") / 2 - .5)            # its lane inside the track
             # its lane drawn in where the track narrows (the field 7 m, the woods' trail 5 m): still inside, quads apart
             for w in (const("Start"), const("MX"), const("Las")):
                 hw = w / 2; skala = min(1.0, max(0.0, (hw - .8) / 3.2)); granica = max(.3, hw - .9)
@@ -634,11 +595,11 @@ class Las(unittest.TestCase):
         for s in ("float gora = 1f - Smooth(T.GoraR * .9f, T.GoraR * 1.1f, dh);", "float sciana = (1f - Smooth(T.FenceInset - 2f, T.FenceInset + 12f, kr + brzeg * 14f)) * wschod;",
                   "float kepa = Smooth(.60f, .70f, n) * wschod;", "if (NaPolu(x, z)) d = Mathf.Max(d, PoleGestosc);"):
             self.assertIn(s, LAS)
-        # clear of the trail 2.5 m past its shoulders, of the field and the start 6 m; the paddock, the freestyle zone, the road,
+        # clear of the trail 2.5 m past its shoulders, of the field and the start 6 m; the paddock, the road,
         # the LED board, the fence line
         self.assertGreaterEqual(const("OdLesnejSciezki", LAS), 2.0); self.assertGreaterEqual(const("OdToru", LAS), 5.0)
-        self.assertGreaterEqual(const("OdFreestyle", LAS), 15.0); self.assertGreaterEqual(const("OdPaddocku", LAS), 10.0)
-        for s in ("T.DoPaddocku(x, z) < OdPaddocku", "T.DoFreestyle(x, z) < OdFreestyle", "Mathf.Abs(z - T.DrogaZ) < T.DrogaPol + 8f",
+        self.assertGreaterEqual(const("OdPaddocku", LAS), 10.0)
+        for s in ("T.DoPaddocku(x, z) < OdPaddocku", "Mathf.Abs(z - T.DrogaZ) < T.DrogaPol + 8f",
                   "dx * dx + dz * dz < OdTablicy * OdTablicy", "Mathf.Abs(x - fx0) < OdPlotu", "if (e < 1.6f) continue;",
                   "(e < od || los >= d * Mathf.Lerp(.55f, 1f, Smooth(od, od + 3f, e)))"):
             self.assertIn(s, LAS)
@@ -649,11 +610,11 @@ class Las(unittest.TestCase):
         # the grass split again where the forest stands: its needle litter under it (one closed surface with the grass)
         self.assertIn("foreach (var q in vl) pl.Add(BraxChampionsLasKladow.Las(q.x / K, q.z / K) - .45f);", TOR)
         self.assertIn('Zapisz(g, "TOR DO KŁADÓW | grunt: ściółka lasu | kolizja", "tor_kladow_grunt_sciolka", va, nrm, ua, tl, sciolka, true);', TOR)
-        self.assertIn('SourceMaterial("tor_kladow_sciolka", "forest_floor", 2.14f,', TOR)
+        self.assertIn('SourceMaterial("tor_kladow_sciolka", "forrest_ground_03", 2.0f,', TOR)   # pine needles (30.11 15:38)
         self.assertIn("BraxChampionsLasKladow.Zbuduj(g);", TOR)
         prep = (TOOLS / "prepare_assets.py").read_text(encoding="utf-8")
         fx = json.loads((TOOLS / "pbr-provider-preflight.json").read_text(encoding="utf-8"))
-        for slug in ("pine_bark", "forest_floor"):
+        for slug in ("pine_bark", "forest_floor", "forrest_ground_03"):
             self.assertIn("'" + slug + "'", prep)
             for key in ("Diffuse", "nor_gl", "Rough", "arm"):
                 self.assertIn("/4k/", json.dumps(fx[slug][key]["4k"]))
@@ -702,19 +663,25 @@ class Opony(unittest.TestCase):
         self.assertIn('go => go.name.EndsWith(" LOD1") || go.name.EndsWith(" LOD2")', (TOOLS / "tor_preview/TorMain.cs").read_text(encoding="utf-8"))
 
     def test_bundles_and_walls_where_real_tracks_put_them(self):
-        # the apex of each turn of 35 deg+: three stacks of four on the field and the start (60 deg+), two of three in the woods
-        self.assertIn("bool duza = o.w[sz] >= 6f && kat >= 60f;", OPONY)
-        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 90f, MinVWjazdu = 12.5f, MinHamowanie = 4f;", OPONY)
-        self.assertGreater(const("OdPobocza", OPONY), .5 + .1)                     # the stakes stand 0.5 m past the shoulder
-        # the walls: the fast turns' outsides (and the start's first turn), the sections closer than 10 m side by side
+        # owner 30.11 15:52-15:54 ("Te opony to też jakiś żart … byle jak, byle gdzie i nawet funkcji swojej nie spełniają",
+        # "opony na zakrętach wysoko dość, minimum 4 … 4-5"): walls round the OUTSIDE of every turn of 60 deg+ on the field and
+        # the start, every hairpin of 150 deg+ in the woods, from 6 m before it to 85 % round; five high, the ends four
+        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 150f, ObjecieZakretu = .85f,", OPONY)
+        self.assertIn("if (!start && kat < (T.WLesie(o.w[sz]) ? MinKatLasu : MinKatSciany)) continue;", OPONY)
         self.assertIn("float sg = -Mathf.Sign(o.kr[sz]);", OPONY)
         self.assertIn("bool start = k == pierwszy;", OPONY)
-        self.assertIn("if (jb < i || gap > MaxSzczelina || gap < 1.4f) { Zamknij(); continue; }", OPONY)
-        self.assertEqual((const("MaxSzczelina", OPONY), const("MinWzdluz", OPONY)), (10.0, 80.0))
+        self.assertIn("StosSciany = 5, StosKonca = 4;", OPONY)
+        self.assertGreater(const("OdPobocza", OPONY), .5 + .1)                     # the stakes stand 0.5 m past the shoulder
+        # gone: the apex bundles on the inside, the walls between two sections side by side
+        self.assertNotIn("// ---- the apex bundles", OPONY); self.assertNotIn("MaxSzczelina", OPONY); self.assertNotIn("Zamknij()", OPONY)
+        # the walls drawn instanced from a handful of shared stack meshes (never a unique mesh per 28 tyres), not static-batched
+        self.assertIn("var mesh = MeshStosu(lv, st.wys, st.wariant, poziom);", OPONY)
+        self.assertIn("opona.enableInstancing = true; daleka.enableInstancing = true;", OPONY)
+        self.assertIn("GameObjectUtility.SetStaticEditorFlags(c, StaticEditorFlags.OccludeeStatic);", OPONY)
+        self.assertIn("public const int Warianty = 6;", OPONY)
         # 30.11 (owner 01:19 "Opony mają leżeć normalnie jedna na drugie … pokładane obok siebie"): every tyre lying flat, in
-        # stacks touching side by side (0.6 m apart), on level ground; a box collider each 5 stacks and each apex group
+        # stacks touching side by side (0.6 m apart), on level ground; a box collider each 5 stacks
         self.assertIn("var q = Quaternion.Euler(0f, op.yaw, 0f) * Quaternion.Euler(90f, 0f, 0f);", OPONY)
-        self.assertIn("public const int StosZakretu = 4, StosMaly = 3, StosSciany = 3;", OPONY)
         self.assertNotIn("Wiersz", OPONY)
         self.assertIn("dol.Add((p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg)); nast += R * 2f;", OPONY)
         self.assertIn("var plasko = new List<Vector3>(linia.Count); foreach (var q in linia) plasko.Add(NaPlaskim(q));", OPONY)
