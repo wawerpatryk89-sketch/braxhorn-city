@@ -46,7 +46,13 @@ public static class BraxChampionsRekwizyt
     static int Mod(int i, int n) => ((i % n) + n) % n;
 
     public static int Postawione, Brak;
-    public static void Zeruj() { Postawione = 0; Brak = 0; }
+    // alloy rims WITHOUT tyres (owner 30.11 13:05 "mają być felgi bez opon ... na regałach", 14:08 "Tak, felgi możesz zrobić
+    // z aut"): each is the rim of a car of the collection, cut out of that car's own model (its vertices, materials and
+    // textures; unity-tools/mistrzowie/salon/felgi_z_aut.mjs) - stood upright, its face to +z, at its real diameter
+    public static readonly string[] Felgi = { "s4", "918", "r8" };   // AUDI S4, PORSCHE 918 SPYDER, AUDI R8
+    public static string Felga(int i) => P + "felgi/felga_" + Felgi[((i % Felgi.Length) + Felgi.Length) % Felgi.Length] + ".glb";
+
+    public static void Zeruj() { Postawione = 0; Brak = 0; HokeryWlasciciela = HokeryZKodu = 0; hokerStal = null; }
 
     /// <summary>The model `sciezka` under g at p (nominal metres): its lowest point on p.y (podSufit: its highest point under
     /// p.y), its front (+z) turned by yaw; kolizja: a box collider round it; skala only for natural pieces (a rock, a plant) -
@@ -64,7 +70,7 @@ public static class BraxChampionsRekwizyt
         }
         var go = PrefabUtility.InstantiatePrefab(zrodlo) as GameObject;
         if (!go) { Brak++; return null; }
-        go.name = nazwa + " | Poly Haven CC0, real size";
+        go.name = nazwa + (sciezka.Contains("/felgi/") ? " | felga z auta kolekcji, real size" : " | Poly Haven CC0, real size");
         go.transform.SetParent(g, false);
         go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * go.transform.localRotation;
         go.transform.localScale = go.transform.localScale * (K * BraxChampionsRealSize.Scale(sciezka) * skala);
@@ -85,6 +91,64 @@ public static class BraxChampionsRekwizyt
         if (!MaTekstury(go)) BraxBuildQuality.Warn("DO POPRAWKI REKWIZYT_BEZ_TEKSTUR " + full);
         Postawione++;
         return go;
+    }
+
+    // ================================================================ the leather bar stool
+    // Owner 30.11.2026 14:09: "Hokery robiliśmy takie ładne, zrobione w miasto mistrzów ... w dyskotece ... to ja mam ci
+    // ściągać hokery?" - the region HAS its bar stool: at the E1 club's bar stands the owner's own model from his library
+    // (the pack osiedle_wnetrza: NosTeam's "Leather High Bar Stool", CC BY 4.0, Assets/Source/Mistrzowie/E1/CREDITS.md)
+    // and, where the pack is not restored, the E1's own stool (a domed base, a column with its sleeve, a foot ring on
+    // four spokes, a round black leather cushion with a red welt, no backrest). The same stool, the same way, here.
+    public const string Biblioteka = "osiedle_wnetrza", HokerWlasciciela = "bar_hoker_skora_nosteam";
+    public static int HokeryWlasciciela, HokeryZKodu;
+    static Material hokerStal, hokerSkora, hokerLamowka;
+
+    /// <summary>A leather bar stool, its seat h over p (nominal metres): the owner's model, else the E1's stool into b.</summary>
+    public static void HokerSkorzany(Transform g, BraxChampionsMeshBatch b, string nazwa, Vector3 p, float yaw = 0f, float h = .78f)
+    {
+        if (BraxMiastoAssety.Jest(Biblioteka))
+        {
+            var src = BraxMiastoAssety.Model(Biblioteka, HokerWlasciciela);
+            if (src)
+                try
+                {
+                    var o = (GameObject)Object.Instantiate(src, g, false);
+                    o.name = nazwa + " | " + HokerWlasciciela + " (biblioteka właściciela, CC BY)";
+                    o.transform.position = Vector3.zero; o.transform.rotation = g.rotation * Quaternion.Euler(0f, yaw, 0f) * src.transform.localRotation;
+                    o.transform.localScale = src.transform.localScale * (K * .99f * h / .78f);
+                    var bb = BraxMiastoAssety.Granice(o); var t = g.TransformPoint(p * K);
+                    o.transform.position += new Vector3(t.x - bb.center.x, t.y - bb.min.y, t.z - bb.center.z);
+                    BraxMiastoAssety.Przygotuj(o, true, true);
+                    HokeryWlasciciela++; return;
+                }
+                catch (System.Exception e) { BraxBuildQuality.Warn("DO POPRAWKI REKWIZYT_HOKER " + nazwa + ": " + e.Message); }
+        }
+        if (!hokerStal)
+        {
+            hokerStal = BraxChampionsFoundation.LibraryMetal("rekwizyt_hoker_stal", new Color(.30f, .31f, .33f));
+            hokerSkora = BraxChampionsFoundation.LibraryLeather("rekwizyt_hoker_skora", new Color(.30f, .52f, .70f));
+            hokerLamowka = BraxChampionsFoundation.SourceMaterial("rekwizyt_hoker_lamowka", "leather_white", .5f, new Color(.78f, .06f, .06f));
+        }
+        float x = p.x, z = p.z;
+        b.Lathe(hokerStal, p, new[] { new Vector2(0, 0), new Vector2(.215f, 0), new Vector2(.225f, .006f), new Vector2(.222f, .016f), new Vector2(.15f, .030f), new Vector2(.06f, .040f), new Vector2(.030f, .056f) }, 40, Quaternion.identity, true, false);
+        b.Cylinder(hokerStal, p + Vector3.up * .05f, .026f, h - .26f, 20);
+        b.Lathe(hokerStal, p + Vector3.up * (h - .30f), new[] { new Vector2(.041f, 0), new Vector2(.041f, .12f), new Vector2(.03f, .14f) }, 24, Quaternion.identity, true, false);
+        float yr = p.y + .30f; const int seg = 24;
+        for (int i = 0; i < seg; i++)
+        {
+            float a0 = i * Mathf.PI * 2f / seg, a1 = (i + 1) * Mathf.PI * 2f / seg;
+            b.Tube(hokerStal, new Vector3(x + Mathf.Cos(a0) * .19f, yr, z + Mathf.Sin(a0) * .19f), new Vector3(x + Mathf.Cos(a1) * .19f, yr, z + Mathf.Sin(a1) * .19f), .011f, 8);
+        }
+        for (int i = 0; i < 4; i++) { float a = (45f + i * 90f) * Mathf.Deg2Rad; b.Tube(hokerStal, new Vector3(x, yr, z), new Vector3(x + Mathf.Cos(a) * .19f, yr, z + Mathf.Sin(a) * .19f), .008f, 8); }
+        var s0 = p + Vector3.up * (h - .16f);
+        b.Lathe(hokerStal, s0, new[] { new Vector2(.03f, 0), new Vector2(.16f, .03f), new Vector2(.175f, .05f), new Vector2(0, .05f) }, 32, Quaternion.identity, false, false);
+        b.Lathe(hokerSkora, s0 + Vector3.up * .05f, new[] { new Vector2(0, 0), new Vector2(.178f, 0), new Vector2(.196f, .010f), new Vector2(.203f, .035f), new Vector2(.199f, .070f), new Vector2(.186f, .090f), new Vector2(.15f, .102f), new Vector2(.08f, .108f), new Vector2(0, .110f) }, 40, Quaternion.identity, true, false);
+        for (int i = 0; i < 40; i++)
+        {
+            float a0 = i * Mathf.PI * 2f / 40, a1 = (i + 1) * Mathf.PI * 2f / 40; float yw = s0.y + .05f + .072f;
+            b.Tube(hokerLamowka, new Vector3(x + Mathf.Cos(a0) * .198f, yw, z + Mathf.Sin(a0) * .198f), new Vector3(x + Mathf.Cos(a1) * .198f, yw, z + Mathf.Sin(a1) * .198f), .0065f, 6);
+        }
+        HokeryZKodu++;
     }
 
     static bool MaTekstury(GameObject go)

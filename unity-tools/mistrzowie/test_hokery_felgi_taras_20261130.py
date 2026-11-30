@@ -1,0 +1,109 @@
+"""30.11.2026 14:08-14:10 (owner): the rims without tyres come from the collection's cars and stand on shelves in the tuning
+zone ("Tak, felgi możesz zrobić z aut ... na regałach zrobić"); the bar stools are the region's own leather stool, the E1
+bar's ("Hokery robiliśmy takie ładne, zrobione w miasto mistrzów ... to ja mam ci ściągać hokery?"); the Quad Park terrace's
+glass rail is divided ("To jest jedna bryła wielka ... żadnych przedziałek")."""
+import hashlib
+import json
+import re
+import struct
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOLS = ROOT / "unity-tools/mistrzowie"
+ED = ROOT / "unity-city/Assets/Editor/Mistrzowie"
+SALON = (ED / "BraxChampionsSalonAuto.cs").read_text(encoding="utf-8")
+KLUB = (ED / "BraxChampionsKlubKladow.cs").read_text(encoding="utf-8")
+REK = (ED / "BraxChampionsRekwizyt.cs").read_text(encoding="utf-8")
+E1 = (ED / "BraxChampionsE1Premium.cs").read_text(encoding="utf-8")
+PREP = (TOOLS / "prepare_premium_models.py").read_text(encoding="utf-8")
+FELGI = TOOLS / "salon/felgi"
+
+
+def glb(path):
+    with open(path, "rb") as f:
+        f.read(12); n, _ = struct.unpack("<II", f.read(8)); return json.loads(f.read(n))
+
+
+class Felgi(unittest.TestCase):
+    def test_three_rims_cut_from_the_cars_pinned_and_without_tyres(self):
+        names = re.search(r"Felgi = \{ ([^}]+) \}", REK).group(1).replace('"', "").replace(" ", "").split(",")
+        self.assertEqual(names, ["s4", "918", "r8"])
+        files = sorted(f.name for f in FELGI.glob("*.glb"))
+        self.assertEqual(files, sorted("felga_%s.glb" % n for n in names))
+        self.assertIn('P + "felgi/felga_" + Felgi[', REK)
+        for name in files:
+            blob = (FELGI / name).read_bytes()
+            self.assertIn('    "%s": (%d, "%s")' % (name, len(blob), hashlib.sha256(blob).hexdigest()), PREP)
+            g = glb(FELGI / name)
+            # one rim: one node, the car's own materials, no tyre among them, nothing of the car's glass or paint extensions
+            self.assertEqual([n.get("name") for n in g["nodes"]], ["BRAXHORN_felga"])
+            mats = [m.get("name", "") for m in g["materials"]]
+            self.assertTrue(mats); self.assertFalse([m for m in mats if re.search(r"tire|tyre|rubber", m, re.I)])
+            self.assertLessEqual(set(g.get("extensionsUsed", [])), {"KHR_texture_basisu", "KHR_texture_transform"})
+            lo = [1e9] * 3; hi = [-1e9] * 3; tris = 0
+            for p in g["meshes"][0]["primitives"]:
+                a = g["accessors"][p["attributes"]["POSITION"]]
+                self.assertEqual(a["componentType"], 5126)                                  # plain floats: no quantisation left
+                lo = [min(x, y) for x, y in zip(lo, a["min"])]; hi = [max(x, y) for x, y in zip(hi, a["max"])]
+                tris += g["accessors"][p["indices"]]["count"] // 3
+            dx, dy, dz = (h - l for l, h in zip(lo, hi))
+            # upright on its base centre, its axle along z, a real 19-21 inch rim (0.48-0.54 m), far narrower than a pair
+            self.assertAlmostEqual(lo[1], 0.0, delta=.002); self.assertAlmostEqual((lo[0] + hi[0]) / 2, 0.0, delta=.01)
+            self.assertTrue(.47 < dy < .55 and abs(dx - dy) < .02, (name, dx, dy)); self.assertTrue(.15 < dz < .30, (name, dz))
+            self.assertTrue(700 < tris < 2500, (name, tris))
+        # the copy step runs with the models' preparation; the tool lies beside the rims
+        self.assertIn("    felgi(dest)\n", PREP); self.assertTrue((TOOLS / "salon/felgi_z_aut.mjs").exists())
+        # the cars they are cut from are the collection's
+        for car in ("car_s4", "car_918", "car_r8"):
+            self.assertTrue((ROOT / "public/assets/cars-src" / (car + ".glb")).exists())
+
+    def test_the_rims_stand_on_shelves_in_the_tuning_zone(self):
+        self.assertIn("        SciankaFelg(b, y);\n", SALON)
+        wall = SALON.split("static void SciankaFelg(", 1)[1].split("\n    }\n", 1)[0]
+        self.assertIn("float[] polki = { .62f, 1.38f, 2.14f };", wall)                       # three shelves, 76 cm apart (a rim is 50-53 cm)
+        self.assertIn("for (int i = 0; i < 7; i++)", wall)
+        self.assertIn('Model(R.Felga(r * 2 + i), "strefa tuningu: felga", x0 + .6f + i * 1f, yp, zs + .24f,', wall)
+        self.assertIn("BraxChampionsCarBuilder.ApplyCarPbr(go);", wall)                      # finished like the wheels on the cars
+        self.assertIn("b.BoxMinMax(drewno, x, x + .06f, ya, yb, zs + .02f, zs + .05f);", wall)   # the slats behind
+        self.assertIn('"STREFA TUNINGU"', wall)
+        # clear of the service door (x 1095-1096.1) and of the configurator's screen (to x 1083.3)
+        x0, x1 = (float(v) for v in re.search(r"FelgiX0 = ([0-9.]+)f, FelgiX1 = ([0-9.]+)f", SALON).groups())
+        self.assertGreater(x0, 1084.5); self.assertLess(x1, 1094.9)
+        # nothing of the rims is drawn by the code
+        self.assertNotIn("static void Kolo(", SALON)
+
+
+class Hokery(unittest.TestCase):
+    def test_the_regions_own_leather_stool_everywhere(self):
+        # the E1 bar's stool: the owner's library model, else the E1's code stool - the same file, the same pack
+        self.assertIn('const string OwnerPack="osiedle_wnetrza";', E1); self.assertIn('"bar_hoker_skora_nosteam"', E1)
+        self.assertIn('public const string Biblioteka = "osiedle_wnetrza", HokerWlasciciela = "bar_hoker_skora_nosteam";', REK)
+        self.assertIn("if (BraxMiastoAssety.Jest(Biblioteka))", REK); self.assertIn("BraxMiastoAssety.Model(Biblioteka, HokerWlasciciela)", REK)
+        credits = (ROOT / "unity-city/Assets/Source/Mistrzowie/E1/CREDITS.md").read_text(encoding="utf-8")
+        self.assertIn("bar_hoker_skora_nosteam.glb", credits)
+        # the stand-in is the E1's stool, profile for profile (the cushion's lathe)
+        cushion = "new Vector2(.178f,0),new Vector2(.196f,.010f),new Vector2(.203f,.035f),new Vector2(.199f,.070f),new Vector2(.186f,.090f)"
+        self.assertIn(cushion, E1); self.assertIn(cushion.replace(",", ", ").replace("f, 0)", "f, 0)"), REK.replace("new Vector2(.178f, 0)", "new Vector2(.178f, 0)"))
+        # no antique stool left in the two buildings
+        self.assertNotIn("R.Hoker,", SALON); self.assertNotIn("R.Hoker,", KLUB)
+        self.assertEqual(SALON.count("R.HokerSkorzany(korzen, b,"), 3); self.assertEqual(KLUB.count("R.HokerSkorzany(korzen, b,"), 1)
+        self.assertIn('R.HokerSkorzany(korzen, b, "SALON AUTO | konfigurator: hoker", new Vector3(kx + sx, y, 267.5f));', SALON)
+
+
+class Taras(unittest.TestCase):
+    def test_the_glass_rail_is_posts_panes_and_rails(self):
+        rail = KLUB.split("void Odcinek(float x0, float x1, float z0, float z1, bool wzdluzX)", 1)[1].split("Odcinek(BX0, BX1, HZ0", 1)[0]
+        self.assertIn("int n = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / 1.3f));", rail)      # a post every ~1.3 m
+        self.assertIn("P(T.czern, u0, u1, yd, yd + .07f, .035f);", rail)                     # the shoe rail
+        self.assertIn("P(T.czern, u - .025f, u + .025f, yd + .07f, hr - .05f, .025f);", rail)   # a post
+        self.assertIn("P(szklo, u0 + i * m + .045f, u0 + (i + 1) * m - .045f, yd + .10f, hr - .09f, .008f);", rail)   # a pane, clear of post, shoe and handrail
+        self.assertIn("P(teak, u0, u1, hr - .05f, hr, .04f);", rail)
+        self.assertNotIn("b.BoxMinMax(szklo, x0 + .05f, x1 - .05f, yd, hr - .06f", KLUB)      # the one slab is gone
+        # the fascia and the roof's edge are divided
+        self.assertIn("for (float z = HZ0 + .3f; z < HZ1 - .2f; z += 2.1f) b.BoxMinMax(T.czern, BX1 - .01f, BX1 + .015f, yg + .12f, yd - .07f, z - .012f, z + .012f);", KLUB)
+        self.assertIn("b.BoxMinMax(T.czern, BX1 - .02f, BX1 + .04f, yd - .07f, yd + .02f, HZ0 - .04f, HZ1);", KLUB)
+
+
+if __name__ == "__main__":
+    unittest.main()

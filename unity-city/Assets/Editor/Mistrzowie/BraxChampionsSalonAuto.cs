@@ -694,7 +694,7 @@ public static class BraxChampionsSalonAuto
         BraxKatalog.Laptop(kat, new Vector3(kx, y + 1.05f, 266.5f), Vector3.forward, 1);
         if (Model(R.RoslinaMala, "konfigurator: roślina na ladzie", kx + .85f, y + 1.05f, 266.5f, 0f, false)) Roslin++;
         Donica(b, kx + 4.1f, y, BZ0 + Wall + .42f, .6f, .6f, .62f, 2);                                               // (his picture: a tall plant in a black planter by the screen)
-        foreach (float sx in new[] { -.55f, .55f }) Model(R.Hoker, "konfigurator: hoker", kx + sx, y, 267.5f, 180f, false);
+        foreach (float sx in new[] { -.55f, .55f }) R.HokerSkorzany(korzen, b, "SALON AUTO | konfigurator: hoker", new Vector3(kx + sx, y, 267.5f));   // (14:09: the region's own leather stool, the E1 bar's)
         b.BoxMinMax(czerwien, 1083.6f, 1099.6f, y + 4.3f, y + 4.36f, BZ0 + Wall, BZ0 + Wall + .02f);                    // the zone's red line on the wall
         // ---- the lounge (north-west, by the glass and the side entrance): a rug, two black leather sofas, two cognac
         // armchairs, a marble coffee table; a big plant pot
@@ -712,7 +712,7 @@ public static class BraxChampionsSalonAuto
             KB(b, marmurCzarny, cx - 2.1f, cx + 2.1f, y, y + 1.05f, cz - .3f, cz + .3f);
             b.BoxMinMax(marmur, cx - 2.2f, cx + 2.2f, y + 1.05f, y + 1.1f, cz - .4f, cz + .4f);
             b.BoxMinMax(czerwien, cx - 2.1f, cx + 2.1f, y + .1f, y + .13f, cz + .3f, cz + .315f);
-            for (int i = 0; i < 4; i++) Model(R.Hoker, "kawiarnia: hoker", cx - 1.5f + i * 1f, y, cz + .85f, 180f, false);
+            for (int i = 0; i < 4; i++) R.HokerSkorzany(korzen, b, "SALON AUTO | kawiarnia: hoker", new Vector3(cx - 1.5f + i * 1f, y, cz + .85f));
             foreach (float sx in new[] { -1.1f, 1.1f }) Model(R.LampaWiszaca, "kawiarnia: lampa", cx + sx, FFL1 - Slab1, cz, 0f, false, 1f, true);
             BraxChampionsLetters3D.Text(b, biel, czern, "KAWIARNIA", new Vector3(cx, y + .6f, cz + .31f), 0f, .16f, .02f, .3f, 0f);
             W.Akcja("salon_auto_kawiarnia", "KAWIARNIA SALONU", "Kawa dla klientów salonu - zapraszamy.", new Vector3(cx, y, cz + 1.7f) * K);
@@ -727,8 +727,7 @@ public static class BraxChampionsSalonAuto
         Model(R.StolikBoczny, "hala: stolik", 1099.8f, y, 277.3f, 0f);
         // ---- the turntable in the atrium: a black polished disc 6.6 m, a steel rim, in a 12 cm step of black marble
         Obrotnica(b);
-        // (the wheel wall made in code is gone - owner 30.11 08:14-08:19; real wheels when their model is in)
-        BraxChampionsLetters3D.Text(b, biel, czern, "STREFA TUNINGU", new Vector3(1092.5f, y + 3.6f, BZ0 + Wall + .01f), 0f, .2f, .02f, .16f, 8f);
+        SciankaFelg(b, y);
         // ---- two palms in the atrium, in black planters (the atrium is 9.5 m high)
         foreach (var (px, pz) in new[] { (1099.6f, 299.6f), (1077.4f, 299.4f) })
         {
@@ -737,6 +736,39 @@ public static class BraxChampionsSalonAuto
             Palmy.Add(new Vector3(px, y + .905f, pz));
         }
         Oprawy(b);
+    }
+
+    /// <summary>STREFA TUNINGU, the rims (owner 30.11 13:05: "Te felgi, gdzie stoją, mają być felgi bez opon. Na stojakach,
+    /// na regałach"; 14:08: "felgi możesz zrobić z aut"; his picture of the zone: rims standing on black shelves before a
+    /// wall of timber slats): on the south wall a field of teak slats on a black backing, three black steel shelves, on
+    /// each seven alloy rims without tyres - the rims of the collection's cars, cut out of the cars' own models
+    /// (R.Felga), finished like the wheels on the cars.</summary>
+    public const float FelgiX0 = 1086.7f, FelgiX1 = 1093.9f;
+    public static int Felg;
+    static void SciankaFelg(BraxChampionsMeshBatch b, float y)
+    {
+        float x0 = FelgiX0, x1 = FelgiX1, zs = BZ0 + Wall, ya = y + .25f, yb = y + 3.0f;
+        b.BoxMinMax(czern, x0, x1, ya, yb, zs, zs + .02f);                                                     // the backing
+        for (float x = x0 + .03f; x < x1 - .08f; x += .12f) b.BoxMinMax(drewno, x, x + .06f, ya, yb, zs + .02f, zs + .05f);   // the slats
+        b.BoxMinMax(czern, x0 - .04f, x1 + .04f, yb, yb + .05f, zs, zs + .07f);                                // the field's head and foot
+        b.BoxMinMax(czern, x0 - .04f, x1 + .04f, ya - .05f, ya, zs, zs + .07f);
+        Felg = 0;
+        float[] polki = { .62f, 1.38f, 2.14f };
+        for (int r = 0; r < polki.Length; r++)
+        {
+            float yp = y + polki[r];
+            b.BoxMinMax(czern, x0 + .05f, x1 - .05f, yp - .05f, yp, zs + .05f, zs + .43f);                       // a shelf: a black steel plate out of the wall
+            for (int i = 0; i < 7; i++)
+            {
+                var go = Model(R.Felga(r * 2 + i), "strefa tuningu: felga", x0 + .6f + i * 1f, yp, zs + .24f, (i % 2 == 0 ? 9f : -9f), false);
+                if (!go) continue;
+                BraxChampionsCarBuilder.ApplyCarPbr(go);                                                        // (the wheels on the cars are finished the same way)
+                Felg++;
+            }
+        }
+        W.KolizjaMM(x0 * K, x1 * K, y * K, yb * K, zs * K, (zs + .45f) * K);
+        BraxChampionsLetters3D.Text(b, biel, czern, "STREFA TUNINGU", new Vector3((x0 + x1) * .5f, y + 3.6f, zs + .01f), 0f, .2f, .02f, .16f, 8f);
+        Debug.Log("MISTRZOWIE_SALON_FELGI rims=" + Felg + " designs=" + R.Felgi.Length + " (cut from the collection's cars, without tyres)");
     }
 
     // the ceilings' lamps (the board's lines of light on the black ceilings): linear fittings 2.4 m long - a black body, a
@@ -952,7 +984,7 @@ public static class BraxChampionsSalonAuto
                     Model(R.Butelka(rzad + gr * 2 + k), "salon VIP: butelka", bx0 + 2.6f + gr * 6.6f + rzad * .9f + k * .16f, y + 1.63f + rzad * .55f, bz + .42f, 37f * (k + rzad), false);
         b.BoxMinMax(czerwien, bx0, bx1, y + .1f, y + .13f, bz + 1.3f, bz + 1.315f);                              // the bar's red line
         b.BoxMinMax(czerwien, bx0, bx1, y + 3.6f, y + 3.65f, bz + .3f, bz + .32f);
-        for (int i = 0; i < 5; i++) Model(R.Hoker, "salon VIP: hoker", bx0 + 1.5f + i * 2.75f, y, bz + 1.85f, 180f, false);
+        for (int i = 0; i < 5; i++) R.HokerSkorzany(korzen, b, "SALON AUTO | salon VIP: hoker", new Vector3(bx0 + 1.5f + i * 2.75f, y, bz + 1.85f));
         foreach (float px in new[] { bx0 + 3.5f, bx1 - 3.5f }) Model(R.LampaWiszaca, "salon VIP: lampa nad barem", px, Roof - SlabR, bz + 1f, 0f, false, 1f, true);
         foreach (float sx in new[] { 1083f, 1093f })
         {

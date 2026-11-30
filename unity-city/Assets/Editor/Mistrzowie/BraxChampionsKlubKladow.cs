@@ -309,6 +309,14 @@ public static class BraxChampionsKlubKladow
         b.BoxMinMax(szkloKlubu, BX1 - .14f, BX1 - .11f, yf, y + DrzwiH, d1 - .1f, d1 + 1.1f);
         foreach (float zc in new[] { HZ0, HZ1 - .3f }) Mur(b, elewacja, BX1 - .3f, BX1, y, yg + .08f, zc, zc + .3f);   // the front's end piers
         b.BoxMinMax(panel, BX1 - .3f, BX1, yg + .08f, yd - .4f, HZ0, HZ1);                                          // the fascia
+        // (14:08 "jedna bryła ... żadnych przedziałek"): the fascia and the roof's edge are divided - a black steel coping
+        // on the roof's edge over the car park and the track, a shadow line under the fascia, joints every 2.1 m (the
+        // glazing's module) down the fascia and the slab's edge
+        b.BoxMinMax(T.czern, BX1 - .02f, BX1 + .04f, yd - .07f, yd + .02f, HZ0 - .04f, HZ1);
+        b.BoxMinMax(T.czern, BX0, BX1 + .04f, yd - .07f, yd + .02f, HZ0 - .04f, HZ0 + .02f);
+        b.BoxMinMax(T.czern, BX1 - .02f, BX1 + .02f, yg + .08f, yg + .12f, HZ0, HZ1);
+        for (float z = HZ0 + .3f; z < HZ1 - .2f; z += 2.1f) b.BoxMinMax(T.czern, BX1 - .01f, BX1 + .015f, yg + .12f, yd - .07f, z - .012f, z + .012f);
+        for (float x = BX0 + .3f; x < BX1 - .2f; x += 2.1f) b.BoxMinMax(T.czern, x - .012f, x + .012f, yd - .4f, yd - .07f, HZ0 - .015f, HZ0 + .01f);
         BraxChampionsLetters3D.Text(b, bialy, T.czern, "BRAXHORN", new Vector3(BX1 + .01f, yg + .24f, DrzwiZ), 90f, .42f, .04f, .22f, 0f);
         Znak(b, T.zloto, new Vector3(BX1 + .02f, yg + .74f, DrzwiZ), 90f, .8f);
         // the entrance canopy: a graphite box 2.4 m out, its timber soffit with four downlights; two planters either side of the door
@@ -400,13 +408,27 @@ public static class BraxChampionsKlubKladow
     {
         float xm = (BX0 + BX1) * .5f;
         b.Box(deski, new Vector3(xm, yd - .025f, (HZ0 + HZ1) * .5f), new Vector3(BX1 - BX0 - .04f, .05f, HZ1 - HZ0 - .04f), Quaternion.identity, false);
-        // the glass balustrade with its teak handrail: all round but the stairs' landing (the north edge's west 4 m)
+        // the glass balustrade (owner 30.11 14:08, of the terrace's rail: "To jest jedna bryła wielka, nic więcej ... żadnych
+        // przedziałek"): not one slab of glass - black steel posts every 1.3 m on a black shoe rail, a pane of glass
+        // between each two posts (clear of the posts, the shoe and the handrail), the teak handrail on the posts; all
+        // round but the stairs' landing (the north edge's west 4 m)
         float hr = yd + Balustrada;
         void Odcinek(float x0, float x1, float z0, float z1, bool wzdluzX)
         {
-            if (wzdluzX) b.BoxMinMax(szklo, x0 + .05f, x1 - .05f, yd, hr - .06f, (z0 + z1) * .5f - .01f, (z0 + z1) * .5f + .01f);
-            else b.BoxMinMax(szklo, (x0 + x1) * .5f - .01f, (x0 + x1) * .5f + .01f, yd, hr - .06f, z0 + .05f, z1 - .05f);
-            b.BoxMinMax(teak, x0, x1, hr - .06f, hr, z0, z1);
+            float u0 = wzdluzX ? x0 : z0, u1 = wzdluzX ? x1 : z1, c = wzdluzX ? (z0 + z1) * .5f : (x0 + x1) * .5f;
+            int n = Mathf.Max(1, Mathf.RoundToInt((u1 - u0) / 1.3f)); float m = (u1 - u0) / n;
+            void P(Material mat, float a, float e, float ya, float yb, float half)
+            {
+                if (wzdluzX) b.BoxMinMax(mat, a, e, ya, yb, c - half, c + half); else b.BoxMinMax(mat, c - half, c + half, ya, yb, a, e);
+            }
+            P(T.czern, u0, u1, yd, yd + .07f, .035f);                                                        // the shoe rail
+            for (int i = 0; i <= n; i++)
+            {
+                float u = Mathf.Clamp(u0 + i * m, u0 + .025f, u1 - .025f);
+                P(T.czern, u - .025f, u + .025f, yd + .07f, hr - .05f, .025f);                                 // a post
+            }
+            for (int i = 0; i < n; i++) P(szklo, u0 + i * m + .045f, u0 + (i + 1) * m - .045f, yd + .10f, hr - .09f, .008f);   // a pane
+            P(teak, u0, u1, hr - .05f, hr, .04f);                                                            // the handrail
             W.Kolizja(new Vector3((x0 + x1) * .5f, yd + Balustrada * .5f, (z0 + z1) * .5f) * K, new Vector3(Mathf.Max(x1 - x0, .1f), Balustrada, Mathf.Max(z1 - z0, .1f)) * K, Quaternion.identity);
         }
         Odcinek(BX0, BX1, HZ0, HZ0 + .08f, true);                                        // over the track
@@ -450,7 +472,7 @@ public static class BraxChampionsKlubKladow
             b.Cylinder(T.czern, new Vector3(x, yd + .03f, z), .045f, 1.0f, 10);
             b.BoxMinMax(marmur, x - .35f, x + .35f, yd + 1.03f, yd + 1.06f, z - .35f, z + .35f);
             W.Kolizja(new Vector3(x, yd + .53f, z) * K, new Vector3(.7f, 1.06f, .7f) * K, Quaternion.identity);
-            foreach (float sx in new[] { -.42f, .42f }) if (Model(R.Hoker, "taras VIP: hoker", x + sx, yd, z + .68f, 180f, false)) Siedzisk++;
+            foreach (float sx in new[] { -.42f, .42f }) { R.HokerSkorzany(korzen, b, "TOR DO KŁADÓW | taras VIP: hoker", new Vector3(x + sx, yd, z + .68f)); Siedzisk++; }
         }
         // planters with grasses and ferns at the corners over the car park and the track
         Donica(b, BX1 - .7f, yd, HZ0 + 2.6f, .7f); Donica(b, BX1 - .7f, yd, HZ0 + 9.6f, .7f); Donica(b, BX0 + .7f, yd, HZ0 + 2.6f, .7f); Donica(b, BX0 + .7f, yd, HZ0 + 9.6f, .7f);

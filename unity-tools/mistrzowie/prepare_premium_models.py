@@ -14,7 +14,7 @@ single boulder or a single fern where it wants it.
 Writes only unity-city/Assets/Source/Mistrzowie/Premium/<slug>/ (or --dest). No Unity, no APK.
 """
 import argparse
-from hashlib import md5
+from hashlib import md5, sha256
 import json
 from pathlib import Path, PurePosixPath
 import time
@@ -100,6 +100,29 @@ MODELS = {
         'wine_bottles_01_1k.gltf': (29107, '56ed090c274714cccafefe08f5b9c1a8'),
     },
 }
+
+
+# Alloy rims without tyres (owner 30.11.2026 14:08: "Tak, felgi możesz zrobić z aut"): the rims of three cars of the
+# collection, cut out of the cars' own models by salon/felgi_z_aut.mjs (public/assets/cars-src/<car>.glb -> one rim, its
+# face to +z, at its real diameter; the car's own vertices, materials and textures). They lie in the repository beside
+# the tool (salon/felgi/) and are copied here into Premium/felgi/ - pinned by size and SHA-256, nothing downloaded.
+FELGI_SRC = Path(__file__).resolve().parent / "salon" / "felgi"
+FELGI = {
+    "felga_918.glb": (345744, "5b62fc45d177270a320d0b01ef4e01563fbdfeb8a47effe9d8a467e5f43e6128"),
+    "felga_r8.glb": (61852, "49d6f3ac6255ccd78fe4ef5502ff3d93649aea062f1450fc85907d24b230c445"),
+    "felga_s4.glb": (94920, "2cbbd133a132ff471407abbefeed1ea622c3a287fed18e7427ea9aed2072f031"),
+}
+
+
+def felgi(dest):
+    out = dest / "felgi"
+    out.mkdir(parents=True, exist_ok=True)
+    for name, (size, digest) in FELGI.items():
+        blob = (FELGI_SRC / name).read_bytes()
+        if len(blob) != size or sha256(blob).hexdigest() != digest:
+            raise RuntimeError(f"rim {name}: size/SHA-256 differs from the 30.11 pin")
+        (out / name).write_bytes(blob)
+    print(f"BRAX_PREMIUM_FELGI OK rims={len(FELGI)} (cut from the collection's cars)", flush=True)
 
 
 def fetch(url):
@@ -218,6 +241,7 @@ def main():
         if slug in SETS:
             cut += split(slug, out)
         print(f"BRAX_PREMIUM_MODEL {slug} {RES} files={len(files)}", flush=True)
+    felgi(dest)
     print(f"BRAX_PREMIUM_MODELS OK models={len(MODELS)} pieces={cut} bytes={total} (Powered by Poly Haven, CC0)")
 
 
