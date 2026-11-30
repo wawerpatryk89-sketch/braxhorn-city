@@ -76,10 +76,15 @@ def las_poly():
     zs = np.linspace(-260, 360, 63)
     pts = [(x_lasu(z), z) for z in zs]
     las = Polygon(pts + [(400, 360), (400, -260)])
-    pas = box(-440, -270, 240, -214)          # 30.11: od Kurpińskiego (rozszerzenie zachodnie, teren.OKNO)
+    # 30.11 23:30: pas lasu tylko na zachód od Pestalozziego (Łużycka bez zmian); na południe od niego ulica do Wyszyńskiego
+    # i pierwsza linia 1:1 (teren.POLUDNIE); zieleń przejścia do miasta: przy drodze 2 (C0) i za zawrotką Wyszyńskiego
+    pas = unary_union([box(-440, -270, teren.POLUDNIE_X0, -214), box(teren.POLUDNIE_X0, teren.POLUDNIE_ZW, teren.POLUDNIE_XC, teren.POLUDNIE_ZW + 9.0),
+                       box(98.0, teren.POLUDNIE_ZE, teren.POLUDNIE_X1, WYSZ_KONIEC_Z - 12.0)])
+    las = las.difference(unary_union([PLAZA_PARKING.buffer(2.0), box(150, WYSZ_KONIEC_Z - 14, 186, WYSZ_KONIEC_Z + 4)]))
     kor = [LineString(u["linia"]).buffer({"primary": 16, "secondary": 14, "tertiary": 12}.get(u["klasa"], 8))
            for u in WCZYTANE.get("ulice", []) if u["klasa"] in ("primary", "secondary", "tertiary", "residential", "service")
            and len(u["linia"]) > 1 and LineString(u["linia"]).intersects(pas)]
+    kor += [b["poly"].buffer(4.0) for b in WCZYTANE.get("budynki", []) if b["poly"].intersects(pas)]
     return unary_union([las, pas.difference(unary_union(kor))]) if kor else unary_union([las, pas])
 
 
@@ -89,11 +94,11 @@ WCZYTANE = {}
 def wjazd1(d):
     """Wjazd 1 z miasta (właściciel 19:51–19:52): ulica z działki po starym supermarkecie (oś x −126 j.) na północ do
     najbliższej drogi osiedla; przekrój jak uliczka osiedlowa (kostka, chodniki)."""
-    p0 = (teren.WJAZD1_X, -268.0)
+    p0 = (teren.WJAZD1_X, teren.ALEJA_PN_KONIEC_Z)     # 30.11: koniec Alei Północnej miasta przy Zamenhofa (BraxRegionMiastoB)
     best = None
     for u in d["ulice"]:
         if u["klasa"] not in ("residential", "service", "tertiary", "living_street", "unclassified") or len(u["linia"]) < 2: continue
-        L = LineString(u["linia"]).intersection(box(-330, -200, 250, 300))
+        L = LineString(u["linia"]).intersection(box(-330, -300, 250, 300))
         for g in getattr(L, "geoms", [L]):
             if g.is_empty or g.geom_type != "LineString": continue
             q = g.interpolate(g.project(Point(p0[0], -150)))
@@ -104,7 +109,7 @@ def wjazd1(d):
                        "rondo": False, "nawierzchnia": "asphalt",
                        "szer": 2 * 4.5 / 1.294,   # 25.11: jezdnia jak Aleja Północna miasta (2 × AH = 9 j.), styk bez uskoku
                        "chodnik": (12.0 - 4.5) / 1.294,   # chodnik do lica alei (12 j. od osi) — przedłużenie chodników alei
-                       "linia": [p0, (p0[0], -212.0), (cel[0] * .5 + p0[0] * .5, (cel[1] - 212) * .5), cel]})
+                       "linia": [p0, cel] if cel[1] < -250 else [p0, (p0[0], -212.0), (cel[0] * .5 + p0[0] * .5, (cel[1] - 212) * .5), cel]})
     return cel
 
 
@@ -359,6 +364,58 @@ def zapisz_maske_trawy(trawa, drzewa, plik, krok=.32):
     return W, H
 
 
+POMIN_POLUDNIE = {
+    "w387020302",    # garaże przy końcu Pestalozziego: na osi drogi 2 z miasta (ul. C0 nowych dzielnic) — zakończenie „po swojemu”
+}
+WYSZ_KONIEC_Z = -246.0      # Wyszyńskiego kończy się zawrotką i zjazdem do morza (miasto dalej na południe — bez ślepej jezdni)
+PLAZA_PARKING = box(184.0, -254.0, 206.0, -236.0)
+
+
+def poludnie(d):
+    """30.11 23:30 (właściciel 21:01–23:28): pas na południe od z −254 m. Ulica od bloku Pestalozziego 8 do Wyszyńskiego
+    (Google: „Pestalozziego”, OSM: Zamenhofa, living_street) jako zwykła ulica osiedlowa (p23–p30, p43–p50: asfalt, parkingi);
+    budynki pasa tylko w całości w oknie; Wyszyńskiego obcięte na z −246 m, zawrotka i zjazd na parking plaży; droga 2 z miasta
+    (oś ul. C0 nowych dzielnic, x −300 j.) do Zamenhofa."""
+    for u in d["ulice"]:
+        if u.get("osm") == "w165806052": u["klasa"] = "residential"; u["nawierzchnia"] = "asphalt"
+    nowe = {x["osm"] for x in json.loads((DANE.parent / "osiedle_osm_poludnie.json").read_text(encoding="utf-8"))["budynki"]} \
+        if (DANE.parent / "osiedle_osm_poludnie.json").exists() else set()
+    okno = teren.OKNO.buffer(.6)
+    d["budynki"] = [b for b in d["budynki"] if not (b["osm"] in POMIN_POLUDNIE or (b["osm"] in nowe and not okno.contains(b["poly"])))]
+    # Wyszyńskiego: obie jezdnie do z −246 m
+    for u in d["ulice"]:
+        if (u.get("nazwa") or "").startswith("Aleja Stefana Kardynała Wyszy") and u["klasa"] == "primary":
+            L = LineString(u["linia"]).intersection(box(-1e4, WYSZ_KONIEC_Z, 1e4, 1e4))
+            g = max(getattr(L, "geoms", [L]), key=lambda q: q.length) if not L.is_empty else None
+            u["linia"] = [tuple(p) for p in g.coords] if g is not None and g.geom_type == "LineString" else []
+    d["ulice"] = [u for u in d["ulice"] if len(u["linia"]) > 1]
+    def x_na(osm, z):
+        for u in d["ulice"]:
+            if u.get("osm") == osm:
+                L = LineString(u["linia"]); q = L.intersection(LineString([(-1e4, z), (1e4, z)]))
+                if not q.is_empty: return (getattr(q, "geoms", [q])[0]).x
+        return None
+    xw, xe = x_na("w1095168808", WYSZ_KONIEC_Z + .01), x_na("w46237432", WYSZ_KONIEC_Z + .01)
+    if xw is not None and xe is not None:
+        zs = WYSZ_KONIEC_Z - 6.0
+        d["ulice"].append({"osm": "wysz_zawrotka", "klasa": "residential", "nazwa": "Wyszyńskiego — zawrotka", "pasy": None, "jednokier": None, "rondo": False,
+                           "nawierzchnia": "asphalt", "szer": 7.0,
+                           "linia": [(xw, WYSZ_KONIEC_Z), (xw + 3.0, zs), ((xw + xe) / 2, zs - 1.0), (xe - 3.0, zs), (xe, WYSZ_KONIEC_Z)]})
+        d["ulice"].append({"osm": "zjazd_plaza", "klasa": "residential", "nazwa": "zjazd na plażę", "pasy": None, "jednokier": None, "rondo": False,
+                           "nawierzchnia": "asphalt", "szer": 6.0, "linia": [(xe - 3.0, zs), (xe + 8.0, zs + .5), (PLAZA_PARKING.bounds[0] + 1.0, zs + 1.0)]})
+        d["tereny"].append({"rodzaj": "parking", "osm": "parking_plaza", "nawierzchnia": "asphalt", "zamkniety": True,
+                            "linia": [tuple(q) for q in PLAZA_PARKING.exterior.coords]})
+    # droga 2 z miasta: ul. C0 nowych dzielnic (x −300 j.) na północ do Zamenhofa
+    xc = (-300.0 + 145.9) / 1.294; zt = None
+    for u in d["ulice"]:
+        if u.get("osm") == "w1081673692":
+            q = LineString(u["linia"]).intersection(LineString([(xc, -400), (xc, -200)]))
+            if not q.is_empty: zt = (getattr(q, "geoms", [q])[0]).y
+    d["ulice"].append({"osm": "wjazd2", "klasa": "residential", "nazwa": "wjazd z miasta 2 (ul. C0)", "pasy": None, "jednokier": None, "rondo": False,
+                       "nawierzchnia": "asphalt", "szer": 2 * 4.5 / 1.294, "chodnik": (9.75 - 4.5) / 1.294,
+                       "linia": [(xc, teren.POLUDNIE_ZW), (xc, zt if zt is not None else -250.0)]})
+
+
 def wczytaj():
     """Mapa osiedla w metrach. Najpierw pełny wycinek (pobierz_osm.py: do ronda i szpitala), inaczej wycinek kolegi (gra)."""
     pelny = DANE.parent / "osiedle_osm.json"
@@ -369,6 +426,12 @@ def wczytaj():
         zach = DANE.parent / "osiedle_osm_zachod.json"
         if zach.exists():
             z_ = json.loads(zach.read_text(encoding="utf-8")); juz = {x["osm"] for k in ("budynki", "ulice", "tereny") for x in d[k]}
+            for k in ("budynki", "ulice", "tereny"): d[k] += [x for x in z_[k] if x["osm"] not in juz]
+        # 30.11 23:30 (właściciel 21:01–23:28: Pestalozziego, ulica do Wyszyńskiego i Wyszyńskiego 5 ze zdjęć p01–p55): pas na
+        # południe od z −254 m — tylko obiekty OSM nowe względem powyższych (pobranie 30.11)
+        pol = DANE.parent / "osiedle_osm_poludnie.json"
+        if pol.exists():
+            z_ = json.loads(pol.read_text(encoding="utf-8")); juz = {x["osm"] for k in ("budynki", "ulice", "tereny") for x in d[k]}
             for k in ("budynki", "ulice", "tereny"): d[k] += [x for x in z_[k] if x["osm"] not in juz]
         for b in d["budynki"]:
             b["poly"] = Polygon([tuple(p) for p in b["obrys"]]).buffer(0); b["pole_m2"] = round(b["poly"].area)
@@ -401,6 +464,7 @@ def wczytaj():
                 pk = [tuple(p) for p in u["linia"]]; i_ = next(i for i, p in enumerate(pk) if abs(p[0] - 21.0) < 1.0 and abs(p[1] - 25.0) < 1.0)
                 u2 = dict(u, osm="w165842394_wsch", linia=pk[:i_ + 1], nawierzchnia="asphalt"); u["linia"] = pk[i_:]
                 d["ulice"].append(u2)
+        poludnie(d)
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
         # 30.11 (właściciel 25.11 19:08–19:09: „co to za kształt, co to za nachodzenie… parking do zmiany”; satelita
         # IMG_2164/2165, Street View IMG_2128 i 10.2025): parking przy uliczce ze szlabanem między barem a 32A to prosty

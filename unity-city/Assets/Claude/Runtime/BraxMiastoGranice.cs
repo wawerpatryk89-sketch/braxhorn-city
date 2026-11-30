@@ -33,12 +33,20 @@ public static class BraxMiastoGranice
     // (płot lasu z kolizją 3 m, BraxRegionHoryzont) szła wzdłuż z 126.3 — w poprzek dojścia, 5 m przed drzwiami. Działka sklepu
     // (z dojściem i placem dookoła hali) jest teraz GRYWALNA: wycięcie lasu ma w tym miejscu wnękę, granica obchodzi działkę.
     public static readonly Rect DzialkaSupermarketu = Rect.MinMaxRect(-152f, 126f, -100f, 162f);
+    // 30.11 (właściciel 21:01–23:28: Pestalozziego i ulica do Wyszyńskiego 1:1 — „ostatnie 1:1”, zakończenie „z rękami i nogami”,
+    // dwie przejezdne drogi R1 ↔ osiedle): osiedle (BraxBydgoszcz, osiedle_bdg teren.POLUDNIE) schodzi na południe od z 180 —
+    // na zachód od x −262 do z 156 (północna krawędź nowych dzielnic, od x OsiedlePoludnieX0), dalej do z 126 (krawędź miasta).
+    // Las miasta w tym pasie (dawne wycięcia x −262…−152 i −100…−40, z 126…180) zastąpiony osiedlem — granica gry tam znika,
+    // miasto i osiedle stykają się nawierzchniami. Aleja Północna kończy się na AlejaPnKoniecZ (przy ul. Zamenhofa osiedla),
+    // droga 2: ul. C0 nowych dzielnic (x −300) przedłużona na północ do z 156 (BraxRegionMiastoBDzielnice), dalej osiedle.
+    public const float OsiedlePoludnieX0 = -411.2f;    // −205 m osiedla × K + (−145.9): zachodni koniec pasa południowego
+    public const float AlejaPnKoniecZ = 151f;          // koniec jezdni Alei Północnej (wjazd 1 osiedla od tego z)
     public static readonly Rect[] Wyciecia =
     {
         // 23.11 (osiedle bydgoskie na północ od miasta): las miasta tylko do dawnej krawędzi z 180; działka po starym sklepie
         // (x −152…−100) od z 162 to wjazd 1 na osiedle (siatka osiedla); na zachód od osiedla i na wschód od brzegu — teren za granicą
-        Rect.MinMaxRect(-262f, 126f, -152f, Z1Miasta), Rect.MinMaxRect(-100f, 126f, -40f, Z1Miasta),
-        Rect.MinMaxRect(X0, 156f, -262f, Z1Miasta), Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla), Rect.MinMaxRect(OsiedleX1, Z1Miasta, X1, Z1),
+        // 30.11: pasy lasu x −262…−152 i −100…−40 (z 126…180) i część x OsiedlePoludnieX0…−262 (z 156…180) są osiedlem
+        Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta), Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla), Rect.MinMaxRect(OsiedleX1, Z1Miasta, X1, Z1),
         Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, Z1),
         Rect.MinMaxRect(FawelaX1, Z0, 84f, -68f)
     };

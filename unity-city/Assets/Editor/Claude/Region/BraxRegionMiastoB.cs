@@ -886,7 +886,7 @@ public static partial class BraxRegionMiastoB   // partial: nowe dzielnice ze Sk
             // 25.11 (właściciel 15:14: „sklep usunięty… po co ten parking tu został… gdzie jest połączenie drogi z drugim
             // osiedlem”): parking starego supermarketu zdjęty; Aleja Północna idzie dalej na północ przez działkę po sklepie
             // do z 162, gdzie przechodzi w wjazd 1 osiedla (osiedle_bdg: ta sama jezdnia 2 × AH, kostka do lica alei).
-            float zK = BraxMiastoGranice.DzialkaSupermarketu.yMax;                 // 162
+            float zK = BraxMiastoGranice.AlejaPnKoniecZ;                           // 151 (30.11: dalej ul. Zamenhofa osiedla; było 162)
             float zZ = z1 - ZebraParkingu;                                         // zebra jak dotąd (76,5)
             PrzekrojZ("Aleja Północna", AX, AH, Ziel, Chod, z0, zK, true, (z0, z0 + 6f), (zZ - 2f * K - 1f, zZ + 2f * K + 1f));
             float xW = AX - PetlaPlac - 3f, xE = AX + PetlaPlac + 3f;              // −151 / −101: dawne krawędzie chodników parkingu
@@ -1311,8 +1311,8 @@ public static partial class BraxRegionMiastoB   // partial: nowe dzielnice ze Sk
         for (float x = WX - osOd - 19f; x - 3f > -98f; x -= 7f) farbaB.MinMax(new Vector3(x - 3f, YA + .02f, GZ - .06f), new Vector3(x, YA + .021f, GZ + .06f));
         // osie alej: przerywane, przed skrzyżowaniami ciągłe
         for (float z = RZ + RPlac + 10f; z + 3f < PetlaZ - PetlaPlac - 7f; z += 7f) farbaB.MinMax(new Vector3(AX - .06f, YA + .02f, z), new Vector3(AX + .06f, YA + .021f, z + 3f));
-        if (Wjazd1)   // dalej za zebrą do wjazdu 1 osiedla (z 162)
-            for (float z = PetlaZ - PetlaPlac + 2f; z + 3f < BraxMiastoGranice.DzialkaSupermarketu.yMax - 4f; z += 7f) farbaB.MinMax(new Vector3(AX - .06f, YA + .02f, z), new Vector3(AX + .06f, YA + .021f, z + 3f));
+        if (Wjazd1)   // dalej za zebrą do wjazdu 1 osiedla (z 151 — BraxMiastoGranice.AlejaPnKoniecZ)
+            for (float z = PetlaZ - PetlaPlac + 2f; z + 3f < BraxMiastoGranice.AlejaPnKoniecZ - 4f; z += 7f) farbaB.MinMax(new Vector3(AX - .06f, YA + .02f, z), new Vector3(AX + .06f, YA + .021f, z + 3f));
         for (float z = RZ - RPlac - 10f; z > SZ + SH + 18f; z -= 7f) farbaB.MinMax(new Vector3(AX - .06f, YA + .02f, z - 3f), new Vector3(AX + .06f, YA + .021f, z));
         for (float z = SZ - SH - 18f; z > AS1 + 16f; z -= 7f) farbaB.MinMax(new Vector3(AX - .06f, YA + .02f, z - 3f), new Vector3(AX + .06f, YA + .021f, z));
         // Linie stanowisk wierzchnią farbą W WYCIĘCIACH asfaltu, bez z-fightingu.

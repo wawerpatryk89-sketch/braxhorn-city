@@ -36,9 +36,20 @@ SZER_PIESZE = {"footway": 2.0, "path": 1.6, "pedestrian": 3.0, "steps": 2.0, "cy
 # x 228 m (= x 150 j., brzeg morza BraxMiastoGranice.BrzegPolnoc); korytarz wjazdu 1 do z −268 m (= 162 j., działka po starym
 # supermarkecie, x −152…−100 j.).
 WJAZD1_X = (-126.0 + 145.9) / 1.294                  # oś alei miasta x −126 j. (BraxRegionMiastoB.AX)
+ALEJA_PN_KONIEC_Z = (151.0 - 508.8) / 1.294         # 30.11: Aleja Północna miasta kończy się na z 151 j. (BraxMiastoGranice.AlejaPnKoniecZ) — przy Zamenhofa
 # 30.11 (właściciel, o153): zachodnia granica z x −320 na −430 m — do ul. Kurpińskiego razem z nią (rząd Skłodowskiej 10–24,
 # Golden Dragon pod 18, Jurasza 1–9, Kurpińskiego 1–5A); zakończenie za Kurpińskiego — do zaplanowania z właścicielem
-OKNO = unary_union([box(-430, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250)])
+# 30.11 21:01–23:28 (właściciel: Pestalozziego i ulica do Wyszyńskiego 1:1 ze zdjęć, „to będzie ostatnie 1:1”, zakończenie
+# „z rękami i nogami”, dwie drogi z R1): pas na południe od z −254 m — na zachód od x −89,7 m (= −262 j., nowe dzielnice miasta
+# od z 156 j.) do z −272 m, dalej do z −294 m (= 128,4 j.; miasto grywalne od z 126 j. — pętla/działka po sklepie)
+POLUDNIE_X0, POLUDNIE_XC, POLUDNIE_X1 = -205.0, (-262 + 145.9) / 1.294, 135.0
+POLUDNIE_ZW, POLUDNIE_ZE = (156 - 508.8) / 1.294, (126 - 508.8) / 1.294
+POLUDNIE = Polygon([(POLUDNIE_X0, -254), (POLUDNIE_X1, -254), (POLUDNIE_X1, POLUDNIE_ZE), (POLUDNIE_XC, POLUDNIE_ZE), (POLUDNIE_XC, POLUDNIE_ZW),
+                    (POLUDNIE_X0, POLUDNIE_ZW)])
+# działka po starym sklepie (x −152…−100 j.) do z 151 j. to Aleja Północna miasta (BraxMiastoGranice.AlejaPnKoniecZ)
+ALEJA_MIASTA = box((-152 + 145.9) / 1.294, -400, (-100 + 145.9) / 1.294, (151.0 - 508.8) / 1.294)
+POLUDNIE = POLUDNIE.difference(ALEJA_MIASTA)
+OKNO = unary_union([box(-430, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250), POLUDNIE]).difference(ALEJA_MIASTA)
 Y_JEZDNIA, Y_CHODNIK, Y_TRAWA = 0.0, 0.12, 0.08
 
 

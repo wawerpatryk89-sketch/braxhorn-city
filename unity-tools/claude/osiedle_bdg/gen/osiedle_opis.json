@@ -286,7 +286,7 @@
    "nazwa": "Jana Pestalozziego 8",
    "kond": 2,
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 8454
+   "trojkatow": 8336
   },
   "o34": {
    "nazwa": "Marii Skłodowskiej-Curie 30B",
@@ -653,21 +653,75 @@
    "kond": 1,
    "zrodlo": "ZAL 1 p. (brak zdjęcia)",
    "trojkatow": 1172
+  },
+  "o124": {
+   "nazwa": "Jana Pestalozziego 8c",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 5466
+  },
+  "o125": {
+   "nazwa": "Jana Pestalozziego 8d",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 5786
+  },
+  "o126": {
+   "nazwa": "Aleja kardynała Stefana Wyszyńskiego 5",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 5352
+  },
+  "o127": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 3748
+  },
+  "o128": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 3428
+  },
+  "o129": {
+   "nazwa": "Łużycka 19",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1012
+  },
+  "o130": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1134
+  },
+  "o131": {
+   "nazwa": "Jana Pestalozziego 19",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1332
+  },
+  "o132": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 3748
   }
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 43496,
-  "parkingi": 23266,
-  "chodniki": 49831,
-  "trawa": 170819,
+  "jezdnie": 45218,
+  "parkingi": 24231,
+  "chodniki": 52198,
+  "trawa": 172712,
   "boiska": 4254,
-  "place_zabaw": 1777,
-  "krawezniki": 2888,
+  "place_zabaw": 2272,
+  "krawezniki": 2988,
   "boiska_asfalt": 720
  },
- "drzew": 904,
- "latarni": 319,
+ "drzew": 824,
+ "latarni": 325,
  "wyposazenie": {
   "przystanki": 3,
   "sygnalizacje": 10,
@@ -676,12 +730,12 @@
   "szlabany": 7,
   "kontenery": 3,
   "paczkomaty": 7,
-  "ploty": 68,
+  "ploty": 67,
   "zywoploty_na_plot": 20,
   "slupki": 3,
   "ploty_szpital": 15,
   "wiaty_smietnikowe": 1,
-  "latarnie": 320,
+  "latarnie": 326,
   "pojemniki_odziez": 2,
   "plot_zielony_40": 1,
   "brama_40": 1,
@@ -698,7 +752,7 @@
   "sygnalizator_pieszy_24": 1,
   "latarnia_24": 1,
   "krzewy_24": 1,
-  "paliki": 60
+  "paliki": 59
  },
- "trojkatow": 1012498
+ "trojkatow": 1046197
 }

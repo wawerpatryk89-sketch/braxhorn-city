@@ -74,7 +74,8 @@ public static partial class BraxRegionMiastoB
     static readonly List<(Rect r, int mat)> ndWstawkiToru = new List<(Rect, int)>();   // 0 farba, 1 główka szyny (stal), 2 rowek
     static readonly List<GameObject> ndBudynki = new List<GameObject>();
     static int ndMigotanie, ndLatarnie, ndDrzewa, ndZebry, ndWiezeMurowane;
-    public static bool NoweDzielnice => true;     // teren nowych dzielnic (drogi i kwartały) budowany zawsze; modele — gdy są paczki
+    public static bool NoweDzielnice => true;
+    static bool Wjazd2 => BraxBydgoszcz.Wlaczone;  // 30.11: druga droga miasto ↔ osiedle (ul. C0 na północ za Nowojorską)     // teren nowych dzielnic (drogi i kwartały) budowany zawsze; modele — gdy są paczki
 
     static void NdLog(string s) => Debug.Log("BRAXHORN_MIASTO_ASSETY " + s);
     // każdy krok budowy osobno (zasada 5): błąd = log „DO POPRAWKI”, następne kroki idą dalej
@@ -153,6 +154,9 @@ public static partial class BraxRegionMiastoB
             PrzekrojZ("ul. C" + i + " (płd.)", NC[i], AH, 0f, Chod, NS1 + NPR, RZ - APR, false);
             PrzekrojZ("ul. C" + i + " (płn.)", NC[i], AH, 0f, Chod, RZ + APR, NN1 - NPR, false);
         }
+        // 30.11 (właściciel 23:26–23:28: „nie jedną drogę, a dwie… dojezdne z R1 do osiedla”): ul. C0 przedłużona za Nowojorską
+        // na północ do krawędzi terenu (z 156) — dalej ta sama jezdnia w siatce osiedla (osiedle_bdg „wjazd2”) do ul. Zamenhofa
+        if (Wjazd2) PrzekrojZ("ul. C0 (do osiedla — wjazd 2)", NC[0], AH, 0f, Chod, NN1 + NPR, NZ1, false);
         // --- ul. Nowojorska i Tramwajowa (PrzekrojX); odcinek C1–C2 Tramwajowej bez asfaltu tu — asfalt z torowiskiem w kroku oznakowania ---
         for (int i = 0; i < 3; i++)
         {
@@ -175,8 +179,10 @@ public static partial class BraxRegionMiastoB
             ChodnikBez("kwartał A" + (i + 1) + " (płyty)", Rect.MinMaxRect(xa, RzA0, xb, RzA1), bezLokali);
             ChodnikBez("kwartał C" + (i + 1) + " z promenadą (płyty)", Rect.MinMaxRect(xa, RzC0, xb, RzC1), bezLokali);
         }
-        Chodnik("rząd B ul. Nowojorskiej (płyty)", NC[3] - NPR, NC[0] + NPR, RzB0, RzB1);
-        Chodnik("ciąg pieszy za rzędem B (płyty)", NXA, NC[0] + NPR, RzB1, NZ1);
+        // 30.11: przy wjeździe 2 płyty rzędu B i ciągu pieszego kończą się na chodniku ul. C0 (ulica idzie dalej na północ)
+        float xB = Wjazd2 ? NC[0] - NPR : NC[0] + NPR;
+        Chodnik("rząd B ul. Nowojorskiej (płyty)", NC[3] - NPR, xB, RzB0, RzB1);
+        Chodnik("ciąg pieszy za rzędem B (płyty)", NXA, xB, RzB1, NZ1);
         NdPlacAtlanty();   // 16.11: granit placu + betonowe podwórze ustawek za ATLANTĄ (BraxRegionMiastoBNoweMiejsca)
     }
 
@@ -204,7 +210,7 @@ public static partial class BraxRegionMiastoB
         for (int i = 0; i < 4; i++)
         {
             yield return (NC[i], RZ, new[] { true, true, true, i < 3 }, APR, "Aleja × C" + i);                               // N, E, S, W
-            yield return (NC[i], NN1, new[] { false, i > 0, true, i < 3 }, NPR, "Nowojorska × C" + i);
+            yield return (NC[i], NN1, new[] { i == 0 && Wjazd2, i > 0, true, i < 3 }, NPR, "Nowojorska × C" + i);
             yield return (NC[i], NS1, new[] { true, i > 0, false, i < 3 }, NPR, "Tramwajowa × C" + i);
         }
     }
@@ -310,6 +316,7 @@ public static partial class BraxRegionMiastoB
         OsX(RZ, NC[0] + 20f, PetlaZX - PetlaPlac - 9f);
         for (int i = 0; i < 3; i++) { OsX(RZ, NC[i + 1] + 20f, NC[i] - 20f); OsX(NN1, NC[i + 1] + 16f, NC[i] - 16f); OsX(NS1, NC[i + 1] + 16f, NC[i] - 16f); }
         for (int i = 0; i < 4; i++) { OsZ(NC[i], NS1 + 16f, RZ - 20f); OsZ(NC[i], RZ + 20f, NN1 - 16f); }
+        if (Wjazd2) OsZ(NC[0], NN1 + 16f, NZ1);
         // podział: na jezdnię z torowiskiem → wstawki toru; reszta → farba B (asfalt z wycięciami)
         foreach (var q in moja.r)
         {

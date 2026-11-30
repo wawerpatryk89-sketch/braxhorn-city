@@ -202,8 +202,43 @@ public static class BraxBydgoszcz
         okna.Clear(); rzeka = null; rzekaProba = false;
         Folder(Out); Folder(Out + "/Rynek");
         // każda część osobno: błąd osiedla nie zatrzymuje Rynku (i odwrotnie) — w logu DO POPRAWKI z przyczyną
+        Bezpiecznie("osiedle: pas południowy (źródło miasta wycięte)", () => PasPoludniowy(cityRoot));
         Bezpiecznie("osiedle", () => { Wczytaj(cityRoot, Plik, PunktZerowy, "BYDGOSZCZ osiedle Skłodowskiej-Curie", "osiedle", Out); return 1; });
         Bezpiecznie("Stary Rynek", () => { Wczytaj(cityRoot, PlikRynku, PunktZerowyRynku, "BYDGOSZCZ Stary Rynek (Mostowa, Focha, Brda)", "rynek", Out + "/Rynek"); return 1; });
+    }
+
+    // 30.11 (właściciel 21:01–23:28: Pestalozziego, ulica do Wyszyńskiego i Wyszyńskiego 5 ze zdjęć 1:1, dwie drogi z R1):
+    // osiedle schodzi na południe od z 180 (osiedle_bdg teren.POLUDNIE, BraxMiastoGranice.OsiedlePoludnieX0 / AlejaPnKoniecZ).
+    // Zasada właściciela 11:00 — najpierw zdjąć stare: geometria i kolizje źródłowego miasta w pasie wycięte; inne obiekty
+    // miasta w pasie tylko wypisane w logu (BRAXHORN_BYDGOSZCZ_PAS_PLD) — do przeglądu po buildzie, bez usuwania na ślepo.
+    public static readonly Rect[] PasPoludniowyGra =
+    {
+        Rect.MinMaxRect(BraxMiastoGranice.OsiedlePoludnieX0, 156f, -262f, BraxMiastoGranice.Z1Miasta),
+        Rect.MinMaxRect(-262f, 126f, -152f, BraxMiastoGranice.Z1Miasta),
+        Rect.MinMaxRect(-152f, BraxMiastoGranice.AlejaPnKoniecZ, -100f, BraxMiastoGranice.Z1Miasta),
+        Rect.MinMaxRect(-100f, 126f, 28.8f, BraxMiastoGranice.Z1Miasta),
+    };
+
+    static int PasPoludniowy(Transform cityRoot)
+    {
+        BraxNabrzeze.Przygotuj();
+        int k = 0;
+        foreach (var r in PasPoludniowyGra)
+        {
+            var b = new Bounds(new Vector3(r.center.x, 25f, r.center.y), new Vector3(r.width, 70f, r.height));
+            BraxNabrzeze.Wytnij(b, "osiedle pas płd. " + (++k));
+        }
+        var lista = new List<string>();
+        foreach (var rr in cityRoot.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!rr || !rr.enabled) continue;
+            var c = rr.bounds.center;
+            foreach (var r in PasPoludniowyGra)
+                if (r.Contains(new Vector2(c.x, c.z)) && c.y > -5f) { lista.Add(rr.transform.parent ? rr.transform.parent.name + "/" + rr.name : rr.name); break; }
+        }
+        Debug.Log("BRAXHORN_BYDGOSZCZ_PAS_PLD wycięto źródło w " + PasPoludniowyGra.Length + " prostokątach; obiekty miasta w pasie przed osiedlem: " + lista.Count +
+                  (lista.Count > 0 ? " — " + string.Join("; ", lista.GetRange(0, Mathf.Min(40, lista.Count))) : ""));
+        return lista.Count;
     }
 
     static int Bezpiecznie(string co, Func<int> f)

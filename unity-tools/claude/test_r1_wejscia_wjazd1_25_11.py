@@ -73,7 +73,7 @@ def test_aleja_polnocna_w_wjazd1_bez_parkingu():
     cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxRegionMiastoB.cs").read_text(encoding="utf-8")
     assert "static bool Wjazd1 => BraxBydgoszcz.Wlaczone;" in cs
     blok = cs.split("if (Wjazd1)")[1].split("return;")[0]
-    assert "DzialkaSupermarketu.yMax" in blok and "Asfalt(" not in blok and "MiejscaParkingu" not in blok
+    assert "AlejaPnKoniecZ" in blok and "Asfalt(" not in blok and "MiejscaParkingu" not in blok   # 30.11: koniec alei przy Zamenhofa
     luki = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxRegionMiastoBLuki.cs").read_text(encoding="utf-8")
     assert re.search(r"if \(!BraxBydgoszcz\.Wlaczone\)\s*\{\s*Luk\(\"Aleja Płn\. → parking", luki)
     os_ = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
@@ -758,3 +758,40 @@ def test_golden_dragon_mural_w_scianie_na_wprost_wejscia_18_52():
     for m in modele:
         s_, w_ = R.SW(np.array([m[2], m[3]]))
         assert not (GD.DRZWI_SZATNI[0] - .3 < s_ < s1 and w_ > w1 - 2.5), m
+
+
+def test_pas_poludniowy_pestalozziego_dwie_drogi_z_miasta_30_11():
+    """30.11 21:01–23:28 (właściciel: Pestalozziego i ulica do Wyszyńskiego 1:1 ze zdjęć, „to będzie ostatnie 1:1”,
+    zakończenie „z rękami i nogami”, „drogi muszą być dojezdne z R1 do osiedla — nie jedną drogę, a dwie”, dostęp do morza):
+    osiedle schodzi na południe do krawędzi miasta, las miasta w pasie zastąpiony osiedlem, Aleja Północna kończy się przy
+    ul. Zamenhofa (wjazd 1), ul. C0 nowych dzielnic przedłużona na północ (wjazd 2), Wyszyńskiego z zawrotką i zjazdem na plażę."""
+    import osiedle as O
+    import teren
+    K, O0 = 1.294, (-145.9, 508.8)
+    gra = lambda x, z: (O0[0] + x * K, O0[1] + z * K)
+    d = O.wczytaj()
+    # okno: na zachód od x −262 j. do z 156 j., dalej do z 126 j.; działka alei miasta poza oknem
+    assert abs(gra(0, teren.POLUDNIE_ZE)[1] - 126) < .05 and abs(gra(0, teren.POLUDNIE_ZW)[1] - 156) < .05
+    assert abs(gra(teren.POLUDNIE_XC, 0)[0] + 262) < .05 and abs(gra(teren.POLUDNIE_X0, 0)[0] + 411.2) < .1
+    assert teren.OKNO.contains(O.Point(93, -270)) and not teren.OKNO.contains(O.Point(15, -285))
+    # budynki z pasa ze zdjęć (Wyszyńskiego 5 z muralem, 8c, 8d, 19) są w danych; garaże na osi drogi 2 nie
+    b = {x["osm"] for x in d["budynki"]}
+    for osm in ("w165806085", "w165806062", "w165806073", "w218251433"): assert osm in b, osm
+    assert "w387020302" not in b
+    u = {x["osm"]: x for x in d["ulice"]}
+    assert u["w165806052"]["klasa"] == "residential"                   # ulica do Wyszyńskiego (p43–p50: asfalt z parkingami)
+    w2 = u["wjazd2"]["linia"]
+    assert all(abs(gra(x, 0)[0] + 300) < .05 for x, z in w2) and abs(gra(0, w2[0][1])[1] - 156) < .05 and w2[-1][1] > -252
+    wy = [x for x in d["ulice"] if (x.get("nazwa") or "").startswith("Aleja Stefana Kardynała Wyszy")]
+    assert wy and min(z for x in wy for (_, z) in x["linia"]) >= O.WYSZ_KONIEC_Z - 1e-6
+    assert "wysz_zawrotka" in u and "zjazd_plaza" in u and any(t.get("osm") == "parking_plaza" for t in d["tereny"])
+    # C#: wycięcia, koniec alei, droga 2 w nowych dzielnicach, wycięcie źródła pod osiedlem
+    g = (ROOT / "unity-city/Assets/Claude/Runtime/BraxMiastoGranice.cs").read_text(encoding="utf-8")
+    assert "public const float AlejaPnKoniecZ = 151f;" in g and "public const float OsiedlePoludnieX0 = -411.2f;" in g
+    assert "Rect.MinMaxRect(-262f, 126f, -152f, Z1Miasta)" not in g and "Rect.MinMaxRect(-100f, 126f, -40f, Z1Miasta)" not in g
+    assert "Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta)" in g
+    nd = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxRegionMiastoBDzielnice.cs").read_text(encoding="utf-8")
+    assert "static bool Wjazd2 => BraxBydgoszcz.Wlaczone;" in nd and 'PrzekrojZ("ul. C0 (do osiedla — wjazd 2)", NC[0], AH, 0f, Chod, NN1 + NPR, NZ1, false)' in nd
+    assert "new[] { i == 0 && Wjazd2, i > 0, true, i < 3 }" in nd
+    by = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+    assert "PasPoludniowy(cityRoot)" in by and "BraxNabrzeze.Wytnij(" in by
