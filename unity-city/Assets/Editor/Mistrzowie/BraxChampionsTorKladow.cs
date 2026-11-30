@@ -456,13 +456,13 @@ public static class BraxChampionsTorKladow
         // region's brushed metal scan, galvanised grey and black powder coat)
         stal = BraxChampionsFoundation.LibraryMetal("tor_kladow_stal", new Color(.62f, .64f, .67f));
         czern = BraxChampionsFoundation.LibraryMetal("tor_kladow_czern", new Color(.07f, .07f, .075f));
-        zloto = BraxChampionsHarbour.Surface("tor_kladow_zloto", new Color(.93f, .74f, .34f), .3f, .9f);
+        zloto = BraxChampionsFoundation.LibraryMetal("tor_kladow_zloto", new Color(.93f, .74f, .34f));               // brushed brass (the marks, the gold letters)
         biel = BraxChampionsHarbour.Surface("tor_kladow_biel", new Color(.92f, .92f, .90f), .6f, 0f);
-        pomarancz = BraxChampionsHarbour.Surface("tor_kladow_pomarancz", new Color(1f, .42f, .04f), .55f, 0f);
-        czerwien = BraxChampionsHarbour.Surface("tor_kladow_czerwien", new Color(.78f, .08f, .06f), .55f, 0f);
+        pomarancz = BraxChampionsFoundation.SourceMaterial("tor_kladow_pomarancz", "leather_white", .5f, new Color(1f, .42f, .04f));   // orange lacquer (owner 30.11 06:39: every surface a material)
+        czerwien = BraxChampionsFoundation.SourceMaterial("tor_kladow_czerwien", "leather_white", .5f, new Color(.78f, .08f, .06f));
         szyba = BraxChampionsHarbour.Surface("tor_kladow_szyba", new Color(.10f, .13f, .16f, .55f), .05f, .1f, null, true);
         led = BraxChampionsHarbour.Surface("tor_kladow_led", new Color(1f, .96f, .88f), .4f, 0f, new Color(2.2f, 2.05f, 1.8f));
-        siedzisko = BraxChampionsHarbour.Surface("tor_kladow_siedzisko", new Color(.10f, .12f, .14f), .5f, 0f);
+        siedzisko = BraxChampionsFoundation.SourceMaterial("tor_kladow_siedzisko", "leather_white", .4f, new Color(.12f, .14f, .17f));   // the grandstand's seats: graphite, a fine grain
         bloto = BraxChampionsFoundation.SourceMaterial("tor_kladow_bloto", "aerial_mud_1", 8f, new Color(1.06f, .86f, .68f));   // dark wet mud, its ruts (8 m), warmed to the track's brown
         kora = BraxChampionsFoundation.SourceMaterial("tor_kladow_kora", "pine_bark", 2f, Color.white);   // the logs' pine bark (2 m)
         sciolka = BraxChampionsFoundation.SourceMaterial("tor_kladow_sciolka", "forest_floor", 2.14f, new Color(.66f, .63f, .58f));   // the pine forest's needles and cones (2.14 m), its sunlit scan taken down to the shade of a pine wood

@@ -10,6 +10,9 @@ const PALMS_ON = process.env.PREVIEW_PALMS === '1';
 // palm the generator places - the real model, never a stand-in.
 const PALM_GLB = process.env.PREVIEW_PALM_GLB || '';
 const MODELS_NEAR = process.env.PREVIEW_MODELS_NEAR || '';
+// PREVIEW_MODEL_TEX_MAX=512: the models' maps drawn down to that size in the page (a scene with two hundred Poly Haven
+// models' 1K-2K maps does not fit the headless GL's memory); 0 = as they are
+const MODEL_TEX_MAX = +(process.env.PREVIEW_MODEL_TEX_MAX || 0);
 // PREVIEW_PALM_SCALE: 1/K when the scene is in nominal metres (the game places the real-metre palm in K-scaled world)
 const PALM_SCALE = parseFloat(process.env.PREVIEW_PALM_SCALE || '1');
 // PREVIEW_PALM_HALF=1: the preview palm file is a cluster of palms; keep one (the game plants one per bed)
@@ -40,7 +43,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-const process_flat=${FLAT};const CAP=${COLOUR_CAP};const MODELS_NEAR=${JSON.stringify(MODELS_NEAR)};const PALMS=${PALMS_ON};const PALM_GLB=${JSON.stringify(PALM_GLB)};const PALM_SCALE=${PALM_SCALE};const PALM_HALF=${PALM_HALF};const GROUND_TEX=${JSON.stringify(GROUND_TEX)};const GROUND_BANDS=${GROUND_BANDS};const SKY=${JSON.stringify(SKY_HDR?'yes':'')};const SKY_ROT=${SKY_ROT};const SKY_EXPO=${SKY_EXPO};
+const process_flat=${FLAT};const CAP=${COLOUR_CAP};const MODELS_NEAR=${JSON.stringify(MODELS_NEAR)};const MODEL_TEX_MAX=${MODEL_TEX_MAX};const PALMS=${PALMS_ON};const PALM_GLB=${JSON.stringify(PALM_GLB)};const PALM_SCALE=${PALM_SCALE};const PALM_HALF=${PALM_HALF};const GROUND_TEX=${JSON.stringify(GROUND_TEX)};const GROUND_BANDS=${GROUND_BANDS};const SKY=${JSON.stringify(SKY_HDR?'yes':'')};const SKY_ROT=${SKY_ROT};const SKY_EXPO=${SKY_EXPO};
 // Unity's Skybox/Panoramic lookup of a Unity-space direction (three.js z mirrored), turned by the sky's rotation; v = 1 -
 // acos(y)/pi as BraxChampionsPBR _SKY_GLASS: RGBELoader uploads the .hdr with flipY, the zenith row at v 1 (until 17.11 the
 // preview read v = acos(y)/pi - the panorama upside down, the ground fill of a puresky smeared over the sky)
@@ -190,6 +193,11 @@ window.setup=async function(w,h){
     if(!(mo.path in cache)){
       cache[mo.path]=await new Promise(res=>loader.load('http://preview.local/models/'+mo.path,gl=>res(gl.scene),undefined,()=>res(null)));
       if(cache[mo.path])cache[mo.path].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>cityAmbient(mt,[.55,.63,.71,.23,.27,.22,1]));});
+      if(cache[mo.path]&&MODEL_TEX_MAX>0)cache[mo.path].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(mt=>{
+        for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap']){const t=mt[k];const im=t&&t.image;
+          if(!im||!im.width||Math.max(im.width,im.height)<=MODEL_TEX_MAX||t.__small)continue;
+          const f=MODEL_TEX_MAX/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*f));c.height=Math.max(1,Math.round(im.height*f));
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();t.image=c;t.__small=true;t.needsUpdate=true;}});});
       // a model with its LODs as nodes (drzewo_verdant: pien, liscie_0/1/2 - the game's LODGroup): draw LOD 0 only
       if(cache[mo.path])cache[mo.path].traverse(o=>{if(/^liscie_[1-9]$/.test(o.name))o.visible=false;});
     }

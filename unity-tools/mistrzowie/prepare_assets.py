@@ -67,7 +67,12 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  'pine_bark','forest_floor',
                  # 24.11 17:11 owner's pick "Opony na zakrętach" + "Ściany z opon": the scanned Old Tyre's own 4K maps (its UVs;
                  # the geometry ships in Assets/Source/Mistrzowie/Opony/opona.bytes, unity-tools/mistrzowie/opony)
-                 'old_tyre')
+                 'old_tyre',
+                 # 30.11 06:37 owner (the quad park and the car showroom after his boards: "Gdzie jest wszystko wykończone
+                 # teksturą? Wszystko, każda jedna ściana"): charcoal ribbed steel cladding, graphite facade panels with their
+                 # joints, the garage's roller shutters, the showroom's large smooth floor tiles
+                 'corrugated_iron_02','concrete_tile_facade','painted_metal_shutter','grey_tiles',
+)
 POLYHAVEN_MAPS=(('diff','jpg'),('nor_gl','exr'),('rough','exr'),('arm','png'))
 # Owner 10.11 19:12 ("Nieba też brak", "I panorama realistyczną HDR 360"): the region's sky is a real 360 HDR panorama
 # (Poly Haven CC0), the original 4K Radiance .hdr checked against the provider's size and MD5 (BraxChampionsSky imports it

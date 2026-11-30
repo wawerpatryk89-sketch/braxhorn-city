@@ -12,6 +12,10 @@ public sealed class BraxChampionsArenaLobbyTextureImport : AssetPostprocessor
     public const string TrophyFolder="/Source/Mistrzowie/ArenaTrophies/";
     // HOTEL SOBCZAK T03 furniture and decor (prepare_hotel_sobczak_models.py), same ASTC 6x6 contract.
     public const string HotelFolder="/Source/Mistrzowie/HotelSobczak/";
+    // QUAD PARK / AUTO PREMIUM boulders, ferns, shelving, cabinets (prepare_premium_models.py, 30.11), the same ASTC 6x6
+    // contract. GetVersion stays 3: these maps are new, they are imported with this rule the first time - a bump would
+    // re-import every texture of the project for nothing.
+    public const string PremiumFolder="/Source/Mistrzowie/Premium/";
     public override uint GetVersion()=>3;
     void OnPreprocessTexture()
     {
@@ -27,7 +31,7 @@ public sealed class BraxChampionsArenaLobbyTextureImport : AssetPostprocessor
             p.SetPlatformTextureSettings(a);
             return;
         }
-        if(!assetPath.Contains(Folder)&&!assetPath.Contains(HotelFolder))return;
+        if(!assetPath.Contains(Folder)&&!assetPath.Contains(HotelFolder)&&!assetPath.Contains(PremiumFolder))return;
         var t=(TextureImporter)assetImporter;
         string name=System.IO.Path.GetFileNameWithoutExtension(assetPath);
         t.textureType=TextureImporterType.Default;

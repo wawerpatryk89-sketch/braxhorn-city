@@ -804,6 +804,52 @@ class KlubKladow(unittest.TestCase):
         self.assertIn("float ry = y + 6.2f, rz0 = gz - 1.6f, rz1 = gz + 6.1f, cz = gz + 5.6f;", TOR)
         self.assertIn("BraxChampionsKlubKladow.Znak(b, zloto,", TOR)
 
+    def test_premium_every_surface_a_material_and_real_models(self):
+        """owner 30.11.2026 06:37-06:39 (the first pictures after his board): "Gdzie jest premium? Gdzie jest wszystko wykończone
+        teksturą? Wszystko, każda jedna ściana ... Zero sztucznych rzeczy." """
+        rek = (ED / "BraxChampionsRekwizyt.cs").read_text(encoding="utf-8")
+        prep = (TOOLS / "prepare_premium_models.py").read_text(encoding="utf-8")
+        assets = (TOOLS / "prepare_assets.py").read_text(encoding="utf-8").split("POLYHAVEN_SLUGS=(", 1)[1].split("POLYHAVEN_MAPS", 1)[0]
+        # nothing a plain colour but the two glasses; the track's gold, orange, red and the seats photoscanned too
+        self.assertEqual(re.findall(r'BraxChampionsHarbour\.Surface\("(\w+)"', KLUB), ["tor_kladow_klub_szklo", "tor_kladow_klub_szklo_okna"])
+        for name in ("zloto", "pomarancz", "czerwien", "siedzisko"):
+            self.assertNotRegex(TOR, name + r" = BraxChampionsHarbour\.Surface")
+        # the cladding, the fascias, the shutters, the rug, the roofs' ballast: slugs the build fetches
+        for slug in ("corrugated_iron_02", "concrete_tile_facade", "painted_metal_shutter", "poly_wool_herringbone",
+                     "gravel_embedded_concrete_02", "leather_white", "granite_tile_04", "hinoki_planks", "teak_veneer"):
+            self.assertIn('"' + slug + '"', KLUB); self.assertIn("'" + slug + "'", assets)
+        # real models: leather sofas and armchairs, tables, pendant lamps, plants, shelving, boulders and ferns in the beds
+        for piece in ("R.Sofa", "R.Fotel", "R.FotelKoniak", "R.Krzeslo", "R.Stolik", "R.StolikBoczny", "R.LampaWiszaca", "R.Roslina",
+                      "R.RoslinaNiska", "R.Regal", "R.Komoda", "R.Kredens", "R.SkrzynkaNarzedzi", "R.ZestawOgrodowy", "R.Hoker",
+                      "R.Glaz(", "R.Paproc("):
+            self.assertIn(piece, KLUB)
+        self.assertIn("static void Rabata(", KLUB); self.assertIn("static void Sadzenie(", KLUB)
+        self.assertIn("BraxKatalog.Monitor(kat,", KLUB); self.assertIn("BraxKatalog.Tv(kat,", KLUB)
+        # every model path of the helper is a file one of the three pinned scripts writes
+        for folder, script in (("Premium", "prepare_premium_models.py"), ("HotelSobczak", "prepare_hotel_sobczak_models.py"),
+                               ("ArenaLobby", "prepare_arena_lobby_models.py")):
+            src = (TOOLS / script).read_text(encoding="utf-8")
+            pref = {"Premium": "P", "HotelSobczak": "H", "ArenaLobby": "A"}[folder]
+            for slug, plik in re.findall(r"= " + pref + r' \+ "(\w+)/(\w+\.gltf)"', rek):
+                self.assertIn("'" + slug + "'", src); self.assertIn("'" + plik + "'", src)
+        self.assertGreaterEqual(len(re.findall(r'= [AHP] \+ "\w+/\w+\.gltf"', rek)), 18)
+        for slug in ("rock_moss_set_02", "fern_02"):
+            self.assertIn('"' + slug + "/" + slug + '__"', rek); self.assertIn('"' + slug + '"', prep.split("SETS = (", 1)[1].split(")", 1)[0])
+        self.assertRegex((ED / "BraxChampionsRekwizyt.cs.meta").read_text(encoding="utf-8"), r"guid: [0-9a-f]{32}\n")
+        # the models' maps compressed as the hotel's and the arena's (ASTC 6x6), without re-importing every texture
+        imp = (ED / "BraxChampionsArenaLobbyTextureImport.cs").read_text(encoding="utf-8")
+        self.assertIn('PremiumFolder="/Source/Mistrzowie/Premium/"', imp); self.assertIn("!assetPath.Contains(PremiumFolder)", imp)
+        self.assertIn("public override uint GetVersion()=>3;", imp)
+        # the models' files pinned by size and MD5; the script in the build, after the hotel's
+        self.assertGreaterEqual(len(re.findall(r"\(\d+, '[0-9a-f]{32}'\)", prep)), 35)
+        wf = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 unity-tools/mistrzowie/prepare_hotel_sobczak_models.py\n", wf)
+        self.assertEqual(wf.count("python3 unity-tools/mistrzowie/prepare_premium_models.py"), 1)
+        self.assertLess(wf.index("prepare_hotel_sobczak_models.py"), wf.index("prepare_premium_models.py"))
+        # nothing glows: no emissive strip, the lamps are warm point lights with real fittings
+        self.assertNotRegex(KLUB, r"\bT\.led\b|Emission")
+        self.assertGreaterEqual(KLUB.count("W.Lampa("), 8)
+
 
 
 def pole(name, src):

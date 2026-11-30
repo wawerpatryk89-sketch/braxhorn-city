@@ -8498,5 +8498,317 @@
         }
       }
     }
+  },
+  "corrugated_iron_02": {
+    "Diffuse": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/corrugated_iron_02/corrugated_iron_02_diff_4k.exr",
+          "md5": "7b633c46aec34989dd7a2dfa7b7b643e",
+          "size": 15036882
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/corrugated_iron_02/corrugated_iron_02_diff_4k.jpg",
+          "md5": "e8e719389aa0980ff5fb0f0461e64d89",
+          "size": 9135314
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/corrugated_iron_02/corrugated_iron_02_diff_4k.png",
+          "md5": "a24eff0f4c7cab85814c91562a386b14",
+          "size": 84390160
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/corrugated_iron_02/corrugated_iron_02_nor_gl_4k.exr",
+          "md5": "61abba27b3a73c2466360721b7be9df4",
+          "size": 22168658
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/corrugated_iron_02/corrugated_iron_02_nor_gl_4k.jpg",
+          "md5": "ef53087864e2f803c8278b6463fd8128",
+          "size": 9563202
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/corrugated_iron_02/corrugated_iron_02_nor_gl_4k.png",
+          "md5": "6e81a1b689d40d60d3f06067c8fef877",
+          "size": 82955677
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/corrugated_iron_02/corrugated_iron_02_rough_4k.exr",
+          "md5": "284026f1678c01c99499759df95b2b6e",
+          "size": 14043431
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/corrugated_iron_02/corrugated_iron_02_rough_4k.jpg",
+          "md5": "de3b0f0ff0a376ebd9eeb4856ae10ced",
+          "size": 14982155
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/corrugated_iron_02/corrugated_iron_02_rough_4k.png",
+          "md5": "bfefdcf16279511398c90b1eb77df1cd",
+          "size": 31727730
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/corrugated_iron_02/corrugated_iron_02_arm_4k.exr",
+          "md5": "c7933a7c440e4bb10fdac3a58f39ba43",
+          "size": 35303234
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/corrugated_iron_02/corrugated_iron_02_arm_4k.jpg",
+          "md5": "7e9a94d69df2da04e6b56f8304f75be1",
+          "size": 17367019
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/corrugated_iron_02/corrugated_iron_02_arm_4k.png",
+          "md5": "206a3bd93a736505569cdfce806442d2",
+          "size": 83563012
+        }
+      }
+    }
+  },
+  "concrete_tile_facade": {
+    "Diffuse": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/concrete_tile_facade/concrete_tile_facade_diff_4k.exr",
+          "md5": "0556eba9937d5862292c4e72044a1a70",
+          "size": 20276077
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/concrete_tile_facade/concrete_tile_facade_diff_4k.jpg",
+          "md5": "2f8131424885ba2b4ed792dd70e3e589",
+          "size": 10951349
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/concrete_tile_facade/concrete_tile_facade_diff_4k.png",
+          "md5": "2167e5e35e6072c9470c8b9a60fae11f",
+          "size": 86074075
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/concrete_tile_facade/concrete_tile_facade_nor_gl_4k.exr",
+          "md5": "13d5c543dc8873ed190db8643a9ec56e",
+          "size": 31034730
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/concrete_tile_facade/concrete_tile_facade_nor_gl_4k.jpg",
+          "md5": "f2e7c44174c3bfd92601fdbdb8958de3",
+          "size": 14474642
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/concrete_tile_facade/concrete_tile_facade_nor_gl_4k.png",
+          "md5": "ef678b29d3b2ae67c732ca59f3d1db13",
+          "size": 82334283
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/concrete_tile_facade/concrete_tile_facade_rough_4k.exr",
+          "md5": "ca8613332b7e91db4262e5d08c324bbb",
+          "size": 7349442
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/concrete_tile_facade/concrete_tile_facade_rough_4k.jpg",
+          "md5": "b2eb18f235a6c88b1ed8bda51df38679",
+          "size": 6862873
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/concrete_tile_facade/concrete_tile_facade_rough_4k.png",
+          "md5": "c0f0ce60a1a2ba25c7dc8bc794c43349",
+          "size": 27557498
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/concrete_tile_facade/concrete_tile_facade_arm_4k.exr",
+          "md5": "f7d8d2fb3673cd5f75cb914ff5662918",
+          "size": 20060486
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/concrete_tile_facade/concrete_tile_facade_arm_4k.jpg",
+          "md5": "cc7a40c4bd3d0245f7435acc1a808de1",
+          "size": 10148141
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/concrete_tile_facade/concrete_tile_facade_arm_4k.png",
+          "md5": "cac92ab99094e965b03bd9cca8287f52",
+          "size": 61479960
+        }
+      }
+    }
+  },
+  "painted_metal_shutter": {
+    "Diffuse": {
+      "4k": {
+        "jpg": {
+          "size": 9072625,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/painted_metal_shutter/painted_metal_shutter_diff_4k.jpg",
+          "md5": "368eea07dd65e67356da570127a76584"
+        },
+        "png": {
+          "size": 82871594,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/painted_metal_shutter/painted_metal_shutter_diff_4k.png",
+          "md5": "c74cad6812ad4e4f44f7cd4e388d76f2"
+        },
+        "exr": {
+          "size": 13572391,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/painted_metal_shutter/painted_metal_shutter_diff_4k.exr",
+          "md5": "6d481973f9e328488873348db215bdae"
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "jpg": {
+          "size": 12037178,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/painted_metal_shutter/painted_metal_shutter_nor_gl_4k.jpg",
+          "md5": "8b45fe8d521647859dd0d61fb7d459ad"
+        },
+        "png": {
+          "size": 85193079,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/painted_metal_shutter/painted_metal_shutter_nor_gl_4k.png",
+          "md5": "74336825ee8abf23ca041cf0899e258f"
+        },
+        "exr": {
+          "size": 25994282,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/painted_metal_shutter/painted_metal_shutter_nor_gl_4k.exr",
+          "md5": "158abc4b944b1a6daf910fe94e886e0c"
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "jpg": {
+          "size": 8793423,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/painted_metal_shutter/painted_metal_shutter_rough_4k.jpg",
+          "md5": "e7b863448bc00aa7da79611aa7bc3c2d"
+        },
+        "png": {
+          "size": 28185920,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/painted_metal_shutter/painted_metal_shutter_rough_4k.png",
+          "md5": "a33fe413688a4f3fc054f97837525efa"
+        },
+        "exr": {
+          "size": 15785591,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/painted_metal_shutter/painted_metal_shutter_rough_4k.exr",
+          "md5": "70d2f1d33ced0c3cc5341b97b321ddb6"
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "jpg": {
+          "size": 10095668,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/painted_metal_shutter/painted_metal_shutter_arm_4k.jpg",
+          "md5": "bfcc7c82cd568873d1193a63d2d30d92"
+        },
+        "png": {
+          "size": 53361436,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/painted_metal_shutter/painted_metal_shutter_arm_4k.png",
+          "md5": "99d23e56a1ccde9c1ee25071d15120dd"
+        },
+        "exr": {
+          "size": 19975869,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/painted_metal_shutter/painted_metal_shutter_arm_4k.exr",
+          "md5": "434f99a3de411053769f596da73b5254"
+        }
+      }
+    }
+  },
+  "grey_tiles": {
+    "Diffuse": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_tiles/grey_tiles_diff_4k.exr",
+          "md5": "e53eb6d40cf8dafbec1f540e0b808d89",
+          "size": 16054585
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_tiles/grey_tiles_diff_4k.jpg",
+          "md5": "b876420d3e6d755886de95530fb43a4c",
+          "size": 9023688
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_tiles/grey_tiles_diff_4k.png",
+          "md5": "015b32172c2df0c00718fe174c6dbae6",
+          "size": 96070143
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_tiles/grey_tiles_nor_gl_4k.exr",
+          "md5": "e578013ff5a9b9a42c9ff48c6af87e9b",
+          "size": 12125221
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_tiles/grey_tiles_nor_gl_4k.jpg",
+          "md5": "c5b59018b8670d9079398b516efba590",
+          "size": 6304953
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_tiles/grey_tiles_nor_gl_4k.png",
+          "md5": "9f5bf46d2f6786b1922d3ee8f5d5a2f1",
+          "size": 78523851
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_tiles/grey_tiles_rough_4k.exr",
+          "md5": "7c50dc1bca77a22e105a6dbccf6052aa",
+          "size": 7515999
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_tiles/grey_tiles_rough_4k.jpg",
+          "md5": "70335bf0c8405c85607a4d61a53693b7",
+          "size": 7791394
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_tiles/grey_tiles_rough_4k.png",
+          "md5": "755be30fe4d3cd388d7dd04fec6a276d",
+          "size": 28131051
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_tiles/grey_tiles_arm_4k.exr",
+          "md5": "b5e5d7c79afbaad7d7c8a2ca1cc61275",
+          "size": 14976590
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_tiles/grey_tiles_arm_4k.jpg",
+          "md5": "56385ce97ac6f36e637b05e145b9ab0c",
+          "size": 8390633
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_tiles/grey_tiles_arm_4k.png",
+          "md5": "9397f5507be947eede35d23335c16100",
+          "size": 38239781
+        }
+      }
+    }
   }
 }
