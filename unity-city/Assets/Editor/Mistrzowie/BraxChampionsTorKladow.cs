@@ -452,8 +452,10 @@ public static class BraxChampionsTorKladow
         beton = BraxChampionsFoundation.SourceMaterial("tor_kladow_beton", "concrete_floor_02", 2.0f, new Color(1.05f, 1.04f, 1.02f));
         drewno = BraxChampionsFoundation.SourceMaterial("tor_kladow_budka_drewno", "dark_paneled_wood", 1.2f, Color.white);
         woda = BraxChampionsHarbour.Surface("tor_kladow_brod_woda", new Color(.20f, .19f, .13f, .86f), .03f, 0f, null, true);   // muddy water
-        stal = BraxChampionsHarbour.Surface("tor_kladow_stal", new Color(.55f, .57f, .60f), .35f, .85f);
-        czern = BraxChampionsHarbour.Surface("tor_kladow_czern", new Color(.05f, .05f, .055f), .45f, .3f);
+        // (owner 30.11 01:15 "wszystko ma być wykończone prawdziwą teksturą": the steel and the black steel no plain colours - the
+        // region's brushed metal scan, galvanised grey and black powder coat)
+        stal = BraxChampionsFoundation.LibraryMetal("tor_kladow_stal", new Color(.62f, .64f, .67f));
+        czern = BraxChampionsFoundation.LibraryMetal("tor_kladow_czern", new Color(.07f, .07f, .075f));
         zloto = BraxChampionsHarbour.Surface("tor_kladow_zloto", new Color(.93f, .74f, .34f), .3f, .9f);
         biel = BraxChampionsHarbour.Surface("tor_kladow_biel", new Color(.92f, .92f, .90f), .6f, 0f);
         pomarancz = BraxChampionsHarbour.Surface("tor_kladow_pomarancz", new Color(1f, .42f, .04f), .55f, 0f);
