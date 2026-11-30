@@ -28,9 +28,9 @@ public static class BraxChampionsBunkier
     // the cut: its floor 6 m, the terrain's cells out over 5.5 m each side (BraxChampionsTorKladow.Teren), its walls' caps
     // to 7.4 m (over the cells' halves: 1.25 x sqrt 2), the portal's headwall 6.6 m deep over the tunnel's mouth
     public const float DrogaPol = 2.5f, WykopPol = 3f, Sciana = 2.5f, Czapa = 7.4f, Tunel = 6f, TunelH = 4.5f, PortalNad = 6.6f, Glowica = 6.6f;
-    // owner 30.11 01:05: "konkretne biuro … i konkretny bunkier na te auta" - the hall 22 m longer east: the cars to CarX1, then
+    // owner 30.11 01:05: "konkretne biuro … i konkretny bunkier na te auta" - the hall 14 m longer east: the cars to CarX1, then
     // the PRL office (north) and the workshop (south) with his models (BraxChampionsBunkierWnetrze)
-    public const float HallX0 = -445f, HallX1 = -371f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f, Strop = .4f, OsZ = 812f, CarX1 = -395f;
+    public const float HallX0 = -445f, HallX1 = -379f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f, Strop = .4f, OsZ = 812f, CarX1 = -395f;
     const float Krok = .5f;
 
     static List<Vector2> p; static List<float> s, y; static float sD, sF, podloga = float.NaN, portalX;
@@ -148,7 +148,7 @@ public static class BraxChampionsBunkier
     // ---------------------------------------------------------------- the build
     // owner 30.11 01:18: "każda tekstura, każda ściana ma mieć teksturę, płytki, glazury, wszystko … żeby nie było lipy" - every
     // surface a Poly Haven scan from the region's set (prepare_assets.py), none a plain colour: the road asphalt with granite
-    // kerbs, the cut's walls board-marked concrete, the portal clad in stone, the hall an epoxy garage floor, white glazed tiles
+    // kerbs, the cut's walls board-marked concrete, the portal clad in stone, the hall grey stone floor tiles, white glazed tiles
     // to 1.4 m under whitewashed brick, a concrete soffit, the steel textured metal
     internal static Material beton, scianaWykopu, portal, asfalt, kraweznik, posadzka, glazura, cegla, sufit, stal, linie, tunelSciana;
     static BraxChampionsMeshBatch napisy;
@@ -166,10 +166,10 @@ public static class BraxChampionsBunkier
         portal = BraxChampionsFoundation.SourceMaterial("bunkier_portal", "rustic_stone_wall", 1.52f, Color.white);
         asfalt = BraxChampionsFoundation.SourceMaterial("bunkier_asfalt", "clean_asphalt", 3.0f, Color.white);
         kraweznik = BraxChampionsFoundation.SourceMaterial("bunkier_kraweznik", "granite_tile_03", 1.0f, new Color(1.05f, 1.05f, 1.05f));
-        posadzka = BraxChampionsFoundation.SourceMaterial("bunkier_posadzka", "garage_floor", 3.0f, new Color(.92f, .93f, .95f));
+        posadzka = BraxChampionsFoundation.SourceMaterial("bunkier_posadzka", "large_floor_tiles_02", 2.4f, new Color(1.0f, 1.0f, 1.02f));   // 80 cm grey stone tiles (a garage floor read brown, oil-stained)
         glazura = BraxChampionsFoundation.SourceMaterial("bunkier_glazura", "long_white_tiles", 1.27f, Color.white);
         cegla = BraxChampionsFoundation.SourceMaterial("bunkier_cegla", "whitewashed_brick", 2.0f, new Color(1.02f, 1.02f, 1.0f));
-        sufit = BraxChampionsFoundation.SourceMaterial("bunkier_strop", "concrete_wall_008", 3.0f, new Color(.48f, .48f, .50f));
+        sufit = BraxChampionsFoundation.SourceMaterial("bunkier_strop", "concrete_wall_008", 3.0f, new Color(.66f, .66f, .68f));
         tunelSciana = BraxChampionsFoundation.SourceMaterial("bunkier_tunel", "concrete_wall_008", 2.4f, new Color(.92f, .92f, .92f));
         stal = BraxChampionsFoundation.LibraryMetal("bunkier_stal", new Color(.16f, .16f, .17f));
         linie = BraxChampionsHarbour.Surface("bunkier_linie", new Color(.95f, .76f, .10f), .55f, 0f);
@@ -343,7 +343,7 @@ public static class BraxChampionsBunkier
     }
 
     // the tunnel and the hall: a closed shell (no sun inside: the kit's interior flag), lit; every surface a real texture
-    // (owner 30.11 01:18) - the epoxy garage floor, white glazed tiles under whitewashed brick, a concrete soffit, black steel
+    // (owner 30.11 01:18) - grey stone floor tiles, white glazed tiles under whitewashed brick, a concrete soffit, black steel
     static void Hala(Transform g)
     {
         // the tunnel: floor, walls, ceiling - from where the cut's floor ends to the hall's west wall's outer face (no two
@@ -391,7 +391,7 @@ public static class BraxChampionsBunkier
         foreach (float z in new[] { OsZ - 6f, OsZ + 6f })
             W.OBox(linie, S((HallX0 + CarX1) * .5f, f + .01f, z), new Vector3((CarX1 - HallX0 - 2f) * K, .02f * K, .12f * K), Quaternion.identity, false, true);
         // the name on the east wall, facing the tunnel - between the workshop and the office
-        BraxChampionsLetters3D.Text(napisy, linie, T.czern, "KLASYKI BRAXHORN", new Vector3(HallX1, f + HallH - 1.9f, OsZ - 2.5f),
+        BraxChampionsLetters3D.Text(napisy, linie, T.czern, "KLASYKI BRAXHORN", new Vector3(HallX1, f + HallH - 1.9f, OsZ),
                                     BraxChampionsLetters3D.YawFacing(Vector3.left), .55f, .07f, .12f, 6.5f);
     }
 

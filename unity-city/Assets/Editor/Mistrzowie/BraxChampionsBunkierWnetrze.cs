@@ -8,9 +8,9 @@ using W = BraxWnetrzaKit;
 /// <summary>
 /// THE BUNKER'S OFFICE, WORKSHOP AND BAR (owner 30.11.2026 01:05: "Tu Ci podsyłam materiały, jakieś obrazy, dywany, biurka stare,
 /// różne rzeczy … zrobisz konkretne biuro … i konkretny bunkier na te auta. Ma być zajebisty"; 01:18: "każda ściana ma mieć
-/// teksturę, płytki, glazury … żeby nie było lipy"). The hall's east 22 m (BraxChampionsBunkier: the cars end at CarX1):
-///   - THE OFFICE (north, 18 x 11 m, 3.4 m high): a PRL director's room behind a glazed cherry partition with its door to the
-///     aisle - herringbone parquet, dark panelling under cream plaster, a plaster ceiling with a cherry cornice; the owner's
+/// teksturę, płytki, glazury … żeby nie było lipy"). The hall's east 14 m (BraxChampionsBunkier: the cars end at CarX1):
+///   - THE OFFICE (north, 10 x 7 m, 3.4 m high): a PRL director's room behind a glazed cherry partition with its door to the
+///     aisle - herringbone parquet, raised wooden panels to 2.2 m under warm plaster, a light ceiling with a cherry cornice; the owner's
 ///     desk with the office chair, the dial telephone, the tea glass and the ID card on it; the eagle, the PZPR sign and the
 ///     two posters (Cieślewicz, Starowieyski) on the north wall over a cherry sideboard with the Dorota radio; the tiled stove
 ///     in the corner; the oriental carpet with two 366 armchairs before the Neptun TV; the map of the voivodeships, the Zawisza
@@ -26,7 +26,7 @@ using W = BraxWnetrzaKit;
 public static class BraxChampionsBunkierWnetrze
 {
     public const string Paczka = "wnetrze_bunkier_01";
-    public const float OX0 = -389f, OZ0 = 816f, OH = 3.4f, DrzwiX0 = -387.4f, DrzwiX1 = -386.0f, DrzwiH = 2.3f;
+    public const float OX0 = -389f, OZ0 = 819.5f, OH = 3.4f, DrzwiX0 = -387.4f, DrzwiX1 = -386.0f, DrzwiH = 2.3f;
     public const float WX1 = -393f, WZ1 = 808f;                                         // the workshop: x WX1..HallX1, z HallZ0..WZ1
     static float K => BraxClaudeOsiedle.K;
     static float F => B.Podloga;
@@ -78,14 +78,14 @@ public static class BraxChampionsBunkierWnetrze
     {
         Postawione = Brakujace = 0; wym = null;
         grupa = new GameObject("BUNKIER | biuro, warsztat, bar (rzeczy właściciela)").transform; grupa.SetParent(g, false);
-        panel = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_boazeria", "dark_paneled_wood", 1.3f, Color.white);
-        tynk = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_tynk", "plastered_wall_05", 2.0f, new Color(.98f, .92f, .80f));
+        panel = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_boazeria", "wooden_panels", 2.1f, Color.white);
+        tynk = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_tynk", "beige_wall_001", 2.0f, new Color(1.08f, 1.04f, .96f));
         parkiet = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_parkiet", "herringbone_parquet", 1.8f, Color.white);
-        sufitBiura = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_sufit", "plastered_wall_05", 2.0f, new Color(1.03f, 1.03f, 1.01f));
+        sufitBiura = BraxChampionsFoundation.SourceMaterial("bunkier_biuro_sufit", "beige_wall_001", 2.0f, new Color(1.25f, 1.23f, 1.18f));
         wisnia = BraxChampionsFoundation.SourceMaterial("bunkier_wisnia", "lacquered_cherry_wood", 1.0f, Color.white);
         blacha = BraxChampionsFoundation.SourceMaterial("bunkier_warsztat_blacha", "blue_metal_plate", 1.2f, new Color(.62f, .70f, .64f));
         blatWarsztatu = BraxChampionsFoundation.SourceMaterial("bunkier_warsztat_blat", "wood_table", 1.5f, Color.white);
-        antypo = BraxChampionsFoundation.SourceMaterial("bunkier_warsztat_posadzka", "anti_slip_concrete", 2.0f, new Color(.80f, .80f, .80f));
+        antypo = BraxChampionsFoundation.SourceMaterial("bunkier_warsztat_posadzka", "anti_slip_concrete", 2.0f, new Color(1.0f, 1.0f, 1.02f));
         granit = BraxChampionsFoundation.LibraryMarble("bunkier_bar_blat", new Color(.26f, .27f, .27f), 1.0f);
         foreach (var m in new[] { panel, tynk, parkiet, sufitBiura, wisnia, blacha, blatWarsztatu, antypo, granit }) BraxChampionsInteriorLight.Apply(m, .9f);
         Biuro();
@@ -99,59 +99,63 @@ public static class BraxChampionsBunkierWnetrze
     }
 
     // ---------------------------------------------------------------- the office
+    // its inner walls stand 0.42 m in from the hall's (the hall's columns behind them, not in the room)
+    public const float Odsuniecie = .42f;
     static void Biuro()
     {
-        float x0 = OX0, x1 = B.HallX1, z0 = OZ0, z1 = B.HallZ1;
-        // the floor, the ceiling with its cornice, the inner skins of the hall's walls (panelling to 1.1 m, plaster over it)
+        float x0 = OX0, x1 = B.HallX1 - Odsuniecie, z0 = OZ0, z1 = B.HallZ1 - Odsuniecie;
+        // the floor, the ceiling with its cornice, the walls: raised wooden panels to 2.2 m, warm plaster over them
         W.MM(parkiet, x0 * K, x1 * K, F * K, (F + .025f) * K, z0 * K, z1 * K);
-        W.MM(sufitBiura, x0 * K, x1 * K, (F + OH) * K, (F + OH + .12f) * K, (z0 - .08f) * K, z1 * K);
-        W.MM(panel, x0 * K, x1 * K, F * K, (F + 1.1f) * K, (z1 - .05f) * K, (z1 - .01f) * K);
-        W.MM(tynk, x0 * K, x1 * K, (F + 1.1f) * K, (F + OH) * K, (z1 - .03f) * K, (z1 - .01f) * K);
-        W.MM(panel, (x1 - .05f) * K, (x1 - .01f) * K, F * K, (F + 1.1f) * K, z0 * K, z1 * K);
-        W.MM(tynk, (x1 - .03f) * K, (x1 - .01f) * K, (F + 1.1f) * K, (F + OH) * K, z0 * K, z1 * K);
-        W.MM(wisnia, x0 * K, x1 * K, (F + 1.08f) * K, (F + 1.14f) * K, (z1 - .08f) * K, (z1 - .01f) * K);                   // the dado rail
-        W.MM(wisnia, (x1 - .08f) * K, (x1 - .01f) * K, (F + 1.08f) * K, (F + 1.14f) * K, z0 * K, z1 * K);
-        W.MM(wisnia, x0 * K, x1 * K, (F + OH - .1f) * K, (F + OH) * K, (z1 - .1f) * K, (z1 - .01f) * K);                    // the cornice
-        W.MM(wisnia, (x1 - .1f) * K, (x1 - .01f) * K, (F + OH - .1f) * K, (F + OH) * K, z0 * K, z1 * K);
+        W.MM(sufitBiura, x0 * K, B.HallX1 * K, (F + OH) * K, (F + OH + .12f) * K, (z0 - .08f) * K, B.HallZ1 * K);
+        W.MM(panel, x0 * K, x1 * K, F * K, (F + 2.2f) * K, z1 * K, (z1 + .06f) * K, true);
+        W.MM(tynk, x0 * K, x1 * K, (F + 2.2f) * K, (F + OH) * K, (z1 + .02f) * K, (z1 + .06f) * K);
+        W.MM(panel, x1 * K, (x1 + .06f) * K, F * K, (F + 2.2f) * K, z0 * K, z1 * K, true);
+        W.MM(tynk, (x1 + .02f) * K, (x1 + .06f) * K, (F + 2.2f) * K, (F + OH) * K, z0 * K, z1 * K);
+        W.MM(wisnia, x0 * K, x1 * K, (F + 2.18f) * K, (F + 2.26f) * K, (z1 - .03f) * K, z1 * K);                   // the panels' top rail
+        W.MM(wisnia, (x1 - .03f) * K, x1 * K, (F + 2.18f) * K, (F + 2.26f) * K, z0 * K, z1 * K);
+        W.MM(wisnia, x0 * K, x1 * K, (F + OH - .12f) * K, (F + OH) * K, (z1 - .1f) * K, z1 * K);                     // the cornice
+        W.MM(wisnia, (x1 - .1f) * K, x1 * K, (F + OH - .12f) * K, (F + OH) * K, z0 * K, z1 * K);
+        W.MM(wisnia, x0 * K, x1 * K, F * K, (F + .1f) * K, (z1 - .03f) * K, z1 * K);                                 // the skirting
+        W.MM(wisnia, (x1 - .03f) * K, x1 * K, F * K, (F + .1f) * K, z0 * K, z1 * K);
         // the glazed partition: south (z0, the door in it) and west (x0)
-        Przegroda(new Vector2(x0, z0), new Vector2(x1, z0), DrzwiX0, DrzwiX1);
-        Przegroda(new Vector2(x0, z0), new Vector2(x0, z1), float.NaN, float.NaN);
+        Przegroda(new Vector2(x0, z0), new Vector2(B.HallX1, z0), DrzwiX0, DrzwiX1);
+        Przegroda(new Vector2(x0, z0), new Vector2(x0, B.HallZ1), float.NaN, float.NaN);
         // the lights: two ceiling fittings (opal discs) and their lamps
-        foreach (float x in new[] { -382f, -375f })
+        foreach (float x in new[] { -386f, -381.5f })
         {
-            W.MM(T_led, (x - .35f) * K, (x + .35f) * K, (F + OH - .05f) * K, (F + OH) * K, (821.5f - .35f) * K, (821.5f + .35f) * K);
-            W.Lampa("bunkier biuro lampa", S(x, OH - .4f, 821.5f), 1.3f, 11f * K);
+            W.MM(T_led, (x - .3f) * K, (x + .3f) * K, (F + OH - .05f) * K, (F + OH) * K, (823f - .3f) * K, (823f + .3f) * K);
+            W.Lampa("bunkier biuro lampa", S(x, OH - .4f, 823f), 1.2f, 8f * K);
         }
-        // the furniture: the desk with its chair, the sideboard, a steel filing cabinet
-        Postaw("biurko", -377.5f, .025f, 824.0f, 0f, true);
-        Postaw("krzeslo_biurowe", -377.5f, .025f, 825.05f, 90f, true);
+        // the desk under the eagle, its chair, the telephone, the tea glass and the ID card on it
+        Postaw("biurko", -383.0f, .025f, z1 - 2.05f, 0f, true);
+        Postaw("krzeslo_biurowe", -383.0f, .025f, z1 - .95f, 90f, true);
         float blat = .025f + Mathf.Max(.70f, Wym("biurko").y);
-        Postaw("telefon", -378.15f, blat, 823.9f, 0f, false, 0f, .006f);
-        Postaw("szklanka_herbaty", -376.85f, blat, 823.85f, 0f, false, 0f, .004f);
-        Postaw("dowod_osobisty", -377.4f, blat + Wym("dowod_osobisty").z * .5f, 823.95f, 12f, false, -90f, .004f);
-        W.MM(wisnia, -385.15f * K, -382.95f * K, F * K, (F + .8f) * K, (z1 - .5f) * K, (z1 - .05f) * K, true);               // the sideboard (clear of the column at -385.5)
-        W.MM(wisnia, -385.2f * K, -382.9f * K, (F + .8f) * K, (F + .83f) * K, (z1 - .53f) * K, (z1 - .05f) * K);
-        Postaw("radio_dorota", -384.0f, .83f, z1 - .28f, 180f, false, 0f, .006f);
-        W.MM(blacha, -382.4f * K, -380.8f * K, F * K, (F + 1.25f) * K, (z1 - .5f) * K, (z1 - .05f) * K, true);              // the filing cabinet
-        // the north wall: the eagle over the desk, the PZPR sign, the two posters
+        Postaw("telefon", -383.6f, blat, z1 - 2.15f, 0f, false, 0f, .006f);
+        Postaw("szklanka_herbaty", -382.35f, blat, z1 - 2.2f, 0f, false, 0f, .004f);
+        Postaw("dowod_osobisty", -382.9f, blat + Wym("dowod_osobisty").z * .5f, z1 - 2.05f, 12f, false, -90f, .004f);
         var pd = new Vector2(0f, -1f);
-        NaScianie("orzel", -377.5f, 2.0f, z1 - .05f, pd);
-        NaScianie("tablica_pzpr", -381.5f, 1.65f, z1 - .05f, pd);
-        NaScianie("plakat_cieslewicz", -386.6f, 1.35f, z1 - .05f, pd);
-        NaScianie("plakat_glosy", -384.0f, 1.45f, z1 - .05f, pd);
+        NaScianie("orzel", -383.0f, 2.35f, z1, pd);
+        NaScianie("tablica_pzpr", -380.9f, 1.75f, z1, pd);
+        NaScianie("plakat_cieslewicz", -385.1f, 1.25f, z1, pd);
+        NaScianie("plakat_glosy", -387.0f, 1.25f, z1, pd);
         // the stove in the north-west corner, its door to the room
-        Postaw("piec_kaflowy", x0 + .75f, .025f, z1 - .75f, 135f, true);
-        // the corner by the TV: the carpet, two 366 armchairs, the Neptun TV on its legs, the clock over it
-        Postaw("dywan", -375.2f, .025f, 819.6f, 90f, false, 0f, .02f);
-        var tv = Wym("telewizor_neptun");
-        Postaw("telewizor_neptun", x1 - .06f - tv.z * .5f, .025f, 819.6f, -90f, true);
-        Postaw("fotel_366", -376.9f, .035f, 818.8f, -8f, true);                  // turned a little toward the TV
-        Postaw("fotel_366", -376.9f, .035f, 820.4f, 8f, true);
+        Postaw("piec_kaflowy", x0 + .72f, .025f, z1 - .72f, 135f, true);
+        // the east wall: the sideboard with the radio, the map over it, the pennant; the Neptun TV with the clock over it
         var pe = new Vector2(-1f, 0f);
-        NaScianie("zegar_metron", x1 - .05f, 2.05f, 819.6f, pe);
-        NaScianie("mapa_wojewodztw", x1 - .05f, 1.2f, 823.6f, pe);
-        NaScianie("proporczyk_zawisza", x1 - .05f, 1.6f, 825.9f, pe);
-        // the colliders of the rooms' walls come with the partition; the floor's is the hall's
+        W.MM(wisnia, (x1 - .48f) * K, x1 * K, F * K, (F + .8f) * K, 823.2f * K, 825.4f * K, true);                  // the sideboard
+        W.MM(wisnia, (x1 - .51f) * K, x1 * K, (F + .8f) * K, (F + .83f) * K, 823.15f * K, 825.45f * K);
+        Postaw("radio_dorota", x1 - .26f, .83f, 824.4f, -90f, false, 0f, .006f);
+        NaScianie("mapa_wojewodztw", x1, 1.2f, 824.3f, pe);
+        NaScianie("proporczyk_zawisza", x1, 1.55f, 826.05f, pe);
+        var tv = Wym("telewizor_neptun");
+        Postaw("telewizor_neptun", x1 - .04f - tv.z * .5f, .025f, 821.3f, -90f, true);
+        NaScianie("zegar_metron", x1, 2.15f, 821.3f, pe);
+        // the carpet before it with two 366 armchairs facing it
+        Postaw("dywan", -383.4f, .025f, 821.3f, 90f, false, 0f, .02f);
+        Postaw("fotel_366", -384.3f, .035f, 820.65f, -10f, true);
+        Postaw("fotel_366", -384.3f, .035f, 821.95f, 10f, true);
+        // a steel filing cabinet in the north-east corner
+        W.MM(blacha, (x1 - .95f) * K, (x1 - .02f) * K, F * K, (F + 1.25f) * K, (z1 - .45f) * K, (z1 - .02f) * K, true);
     }
 
     static Material T_led => BraxChampionsTorKladow.led;
@@ -195,29 +199,30 @@ public static class BraxChampionsBunkierWnetrze
         W.MM(antypo, x0 * K, (x1 - .03f) * K, F * K, (F + .012f) * K, (z0 + .03f) * K, z1 * K);
         W.OBox(B.linie, S((x0 + x1) * .5f, .013f, z1 - .06f), new Vector3((x1 - x0) * K, .02f * K, .12f * K), Quaternion.identity, false, true);
         W.OBox(B.linie, S(x0 + .06f, .013f, (z0 + z1) * .5f), new Vector3(.12f * K, .02f * K, (z1 - z0) * K), Quaternion.identity, false, true);
-        // the workbench: steel cabinets, a wooden top, the pegboard on the wall over it with the FSO plate and the Belma badges
-        W.MM(blacha, -392.2f * K, -385.8f * K, F * K, (F + .85f) * K, (z0 + .05f) * K, (z0 + .8f) * K, true);         // between the columns at -392.5 and -385.5
+        // the workbench between the hall's columns (x -392.5, -385.5): steel cabinets, a wooden top, the pegboard over it
+        W.MM(blacha, -392.2f * K, -385.8f * K, F * K, (F + .85f) * K, (z0 + .05f) * K, (z0 + .8f) * K, true);
         W.MM(blatWarsztatu, -392.25f * K, -385.75f * K, (F + .85f) * K, (F + .9f) * K, (z0 + .03f) * K, (z0 + .85f) * K);
         W.MM(blacha, -392.2f * K, -385.8f * K, (F + 1.15f) * K, (F + 2.15f) * K, (z0 + .03f) * K, (z0 + .06f) * K);
         var pn = new Vector2(0f, 1f);
-        NaScianie("tabliczka_fso", -387.2f, 1.45f, z0 + .06f, pn);
-        NaScianie("emblematy_belma", -390.4f, 1.6f, z0 + .06f, pn);
+        NaScianie("tabliczka_fso", -387.4f, 1.45f, z0 + .06f, pn);
+        NaScianie("emblematy_belma", -390.6f, 1.6f, z0 + .06f, pn);
         NaScianie("tablica_warsztat", -389.0f, 2.4f, z0 + .03f, pn);
         // the machines: the tyre machine, the compressor, the oil dispenser, the engine on its stand
-        Postaw("maszyna_do_opon", -380.6f, .012f, z0 + .2f + Wym("maszyna_do_opon").z * .5f, 0f, true);
-        Postaw("kompresor", -376.3f, .012f, z0 + .2f + Wym("kompresor").z * .5f, 0f, true);
-        Postaw("dystrybutor_oleju", x1 - .35f - Wym("dystrybutor_oleju").z * .5f, .012f, 799.6f, -90f, true);
-        Postaw("silnik_na_stojaku", -385.2f, .012f, 801.6f, 25f, true);
-        // the tyres: three stacks side by side along the east wall (owner 01:19: "jedna na drugiej … obok siebie")
-        var op = Wym("opony_stos"); float sz = op.x > 0f ? op.x : .8f;
-        for (int i = 0; i < 3; i++) Postaw("opony_stos", x1 - .1f - op.z * .5f, .012f, 801.2f + i * (sz + .02f), -90f, true);
-        Postaw("kanister_cpn", -384.95f, .012f, z0 + .12f + Wym("kanister_cpn").z * .5f, 0f, true, 0f, .006f);
-        Postaw("kanister_cpn", -384.45f, .012f, z0 + .12f + Wym("kanister_cpn").z * .5f, 6f, true, 0f, .006f);
-        // the signs: on the south wall, the punch board on the east wall
-        NaScianie("tablica_rzeczy_niemozliwe", -376.4f, 1.85f, z0 + .03f, pn);
-        NaScianie("tabliczka_przystanek", -373.0f, 2.05f, z0 + .03f, pn);
-        NaScianie("tablica_kasowniki", x1 - .03f, .95f, 806.3f, new Vector2(-1f, 0f));
-        W.Lampa("bunkier warsztat lampa", S(-381f, 4.6f, 802.5f), 1.4f, 14f * K);
+        Postaw("maszyna_do_opon", -384.4f, .012f, z0 + .2f + Wym("maszyna_do_opon").z * .5f, 0f, true);
+        Postaw("kompresor", -381.6f, .012f, z0 + .2f + Wym("kompresor").z * .5f, 0f, true);
+        Postaw("dystrybutor_oleju", x1 - .3f - Wym("dystrybutor_oleju").z * .5f, .012f, 799.3f, -90f, true);
+        Postaw("silnik_na_stojaku", -388.6f, .012f, 801.9f, 25f, true);
+        // the tyres: two rows of three stacks side by side along the east wall (owner 01:19: "jedna na drugiej … obok siebie")
+        var op = Wym("opony_stos"); float sz = op.x > 0f ? op.x : .8f, gl = op.z > 0f ? op.z : .8f;
+        for (int r = 0; r < 2; r++)
+            for (int i = 0; i < 3; i++) Postaw("opony_stos", x1 - .08f - gl * (.5f + r) - .02f * r, .012f, 800.75f + i * (sz + .02f), -90f + 17f * (i + r), true);
+        // the CPN jerrycans by the east wall, the signs on the south wall, the punch board on the east wall
+        Postaw("kanister_cpn", x1 - .1f - Wym("kanister_cpn").z * .5f, .012f, 804.9f, -90f, true, 0f, .006f);
+        Postaw("kanister_cpn", x1 - .1f - Wym("kanister_cpn").z * .5f, .012f, 805.35f, -84f, true, 0f, .006f);
+        NaScianie("tablica_rzeczy_niemozliwe", -381.8f, 1.85f, z0 + .03f, pn);
+        NaScianie("tabliczka_przystanek", -380.1f, 2.15f, z0 + .03f, pn);
+        NaScianie("tablica_kasowniki", x1 - .03f, .95f, 806.5f, new Vector2(-1f, 0f));
+        W.Lampa("bunkier warsztat lampa", S(-386f, 4.6f, 802.3f), 1.4f, 12f * K);
     }
 
     // ---------------------------------------------------------------- the bar

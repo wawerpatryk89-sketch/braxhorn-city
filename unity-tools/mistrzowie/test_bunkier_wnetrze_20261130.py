@@ -56,8 +56,8 @@ class Wykonczenie(unittest.TestCase):
         self.assertGreaterEqual(len(slugi), 18)
         for s in slugi:
             self.assertIn(s, POLYHAVEN, s)                   # downloaded by prepare_assets.py before Unity
-        for s in ("clean_asphalt", "granite_tile_03", "concrete_wall_009", "rustic_stone_wall", "garage_floor", "long_white_tiles",
-                  "whitewashed_brick", "herringbone_parquet", "dark_paneled_wood", "plastered_wall_05", "lacquered_cherry_wood",
+        for s in ("clean_asphalt", "granite_tile_03", "concrete_wall_009", "rustic_stone_wall", "large_floor_tiles_02", "long_white_tiles",
+                  "whitewashed_brick", "herringbone_parquet", "wooden_panels", "beige_wall_001", "lacquered_cherry_wood",
                   "anti_slip_concrete", "blue_metal_plate", "wood_table"):
             self.assertIn(s, slugi)
         # no plain-coloured wall, floor or ceiling left: the old tinted floor scan on the walls and the plain steel are gone
@@ -86,12 +86,15 @@ class Wykonczenie(unittest.TestCase):
         self.assertIn("BraxChampionsBunkierWnetrze.Zbuduj(grupa);", BU)
         self.assertLess(BU.index("Klasyki(grupa);"), BU.index("BraxChampionsBunkierWnetrze.Zbuduj(grupa);"))
         # the office: a door in its glazed partition, the owner's models through the region's helper (keeps a root scale)
-        self.assertIn("Przegroda(new Vector2(x0, z0), new Vector2(x1, z0), DrzwiX0, DrzwiX1);", WN)
+        self.assertIn("Przegroda(new Vector2(x0, z0), new Vector2(B.HallX1, z0), DrzwiX0, DrzwiX1);", WN)
+        # the office's walls in front of the hall's columns
+        self.assertIn("x1 = B.HallX1 - Odsuniecie", WN)
         self.assertIn("BraxChampionsModel.Postaw(", WN)
         self.assertNotIn("BraxMiastoAssety.Postaw(", WN)
         self.assertIn('B.Gdzie.TryGetValue("milicja", out var mo)', WN)
         # the tyres side by side, one stack on another as the model is (owner 01:19)
         self.assertIn('for (int i = 0; i < 3; i++) Postaw("opony_stos"', WN)
+        self.assertIn("for (int r = 0; r < 2; r++)", WN)
 
 
 if __name__ == "__main__":
