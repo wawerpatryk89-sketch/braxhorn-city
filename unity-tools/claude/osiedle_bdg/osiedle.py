@@ -298,6 +298,10 @@ def wczytaj():
         # 30.11 (IMG_2192, 10.2025): łącznika pieszego z OSM między ścieżką a parkingiem przed marketem nie ma — w tym
         # miejscu jest trawa i ogródek z palet przy burgerach
         d["ulice"] = [u for u in d["ulice"] if u.get("osm") != "w1368643506"]
+        # 30.11 (właściciel 02:26: cała główna ulica 1 do 1; Street View 10.2025 o74/o76 przy markecie): Skłodowska między
+        # skrzyżowaniami przy markecie ma 3 pasy (środkowy do skrętu, ciągłe linie po obu jego stronach), nie 2 jak przy 32a
+        for u in d["ulice"]:
+            if u.get("osm") == "w380056417": u["szer"] = 10.5
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
         return d
     d = json.loads(DANE.read_text(encoding="utf-8"))

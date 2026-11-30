@@ -19,6 +19,7 @@ from shapely.ops import unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import Siatka, UP  # noqa: E402
 
+SCIEZKI_ASFALT = {"w165842380": (-290.0, -125.0, 2.15)}     # OSM → (x od, x do, pół szerokości): asfaltowa ścieżka przy markecie
 BEZ_LINII = []        # wielokąty bez linii miejsc postojowych (budki na skraju parkingu) — wypełnia osiedle.py
 
 GLOWNE = ("primary", "secondary", "tertiary")   # Skłodowskiej-Curie w OSM = tertiary, a to główna ulica (właściciel 15:55)
@@ -80,7 +81,8 @@ def linie_glownej(d, jezdnie_glowne):
         if u["klasa"] not in GLOWNE or len(u["linia"]) < 2 or u.get("jednokier") == "yes": continue
         L = LineString(u["linia"]).intersection(OKNO)
         if L.is_empty: continue
-        for off in (-.12, .12):
+        # odcinek 3-pasowy przy markecie (o74): dwie ciągłe linie po bokach środkowego pasa; poza nim podwójna ciągła na osi
+        for off in ((-1.75, 1.75) if (u.get("szer") or 0) >= 10 else (-.12, .12)):
             try: znaki.append(L.parallel_offset(off, "left").buffer(.06, cap_style=2))
             except Exception: pass
     linie = unary_union(znaki).intersection(jezdnie_glowne) if znaki else Polygon()
@@ -142,6 +144,7 @@ def czy_kostka(u):
 def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     S = Siatka()
     jezdnie, glowne, piesze, parkingi, boiska, place, rowery = [], [], [], [], [], [], []
+    asf_piesze = []
     jezdnie_kostka, parkingi_kostka, parkingi_czerwone = [], [], []
     serwis = []; parkingi_asfalt = []
     for u in d["ulice"]:
@@ -157,6 +160,12 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
             if u["klasa"] in GLOWNE: glowne.append(g)
         elif u["klasa"] == "cycleway":
             rowery.append(ln.buffer(1.0, cap_style=1, join_style=1))
+        elif u.get("osm") in SCIEZKI_ASFALT:
+            # 30.11 (o76, IMG_2192/2193): po południowej stronie Skłodowskiej przy markecie zaraz za pasem kostki przy
+            # krawężniku biegnie asfaltowa ścieżka (~4 m), dopiero za nią pas trawy z młodymi drzewami
+            x0_, x1_, r_ = SCIEZKI_ASFALT[u["osm"]]
+            asf_piesze.append(ln.buffer(r_, cap_style=1, join_style=1).intersection(box(x0_, -9999, x1_, 9999)))
+            piesze.append(ln.buffer(SZER_PIESZE[u["klasa"]] / 2, cap_style=1, join_style=1).difference(box(x0_, -9999, x1_, 9999)))
         elif u["klasa"] in SZER_PIESZE:
             piesze.append(ln.buffer(SZER_PIESZE[u["klasa"]] / 2, cap_style=1, join_style=1))
     for t in d["tereny"]:
@@ -196,6 +205,8 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     BOI = unary_union(boiska).difference(POZIOM0).difference(CHOD).difference(bud).intersection(OKNO)
     ROW = unary_union(rowery).difference(POZIOM0).difference(bud).intersection(OKNO) if rowery else Polygon()
     CHOD = CHOD.difference(ROW)
+    PA = unary_union(asf_piesze).difference(POZIOM0).difference(bud).intersection(OKNO) if asf_piesze else Polygon()
+    CHOD = CHOD.difference(PA)
     if las is not None:                                    # za Wyszyńskiego las: bez ulic, chodników i placów
         JEZ = JEZ.difference(las); PARK = PARK.difference(las); POZIOM0 = POZIOM0.difference(las)
         CHOD = CHOD.difference(las); BOI = BOI.difference(las); ROW = ROW.difference(las)
@@ -204,7 +215,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     CHOD = CHOD.difference(BOI_A); BOI = BOI.difference(BOI_A)
     place = [p.difference(unary_union(boiska_asf)) for p in place]
     PLAC = unary_union(place).difference(POZIOM0).difference(CHOD).difference(bud).difference(BOI).intersection(OKNO)
-    TRAWA = OKNO.difference(unary_union([POZIOM0, CHOD, BOI, PLAC, PLAC_G, BOI_A, ROW, bud]))
+    TRAWA = OKNO.difference(unary_union([POZIOM0, CHOD, BOI, PLAC, PLAC_G, BOI_A, ROW, PA, bud]))
     # krawężnik: pas 0,15 m po stronie chodnika/trawnika wzdłuż krawędzi jezdni i parkingów
     KRAW = POZIOM0.buffer(.15, join_style=2).difference(POZIOM0).difference(bud).intersection(OKNO)
     CHOD = CHOD.difference(KRAW); TRAWA = TRAWA.difference(KRAW)
@@ -296,6 +307,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     plaski(S, "teren", "asfalt_parking", PLAC_G.difference(KRAW_PRE := POZIOM0.buffer(.15, join_style=2)).simplify(.05), Y_JEZDNIA + .01)
     plaski(S, "teren", "kostka", CHOD.simplify(.05), Y_CHODNIK)
     plaski(S, "teren", "asfalt_czerwony", ROW.simplify(.05), Y_CHODNIK)
+    plaski(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK); boki(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)
     plaski(S, "teren", "kraweznik", KRAW.simplify(.02), Y_CHODNIK + .01)
     boki(S, "teren", "kraweznik", KRAW.simplify(.02), Y_CHODNIK + .01, Y_JEZDNIA - .02)
     boki(S, "teren", "kostka", CHOD.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)

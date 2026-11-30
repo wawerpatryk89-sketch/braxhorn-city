@@ -249,6 +249,7 @@ P["market_elewacja"] = {"tex": "plyty_szare", "m": 4.4, "kol": [226, 226, 222], 
 P["slup_grafit"] = {"tex": "granite_tile", "m": 2.3, "kol": [72, 74, 76], "szorst": .35}   # 20:34: słupy podcienia — polerowany ciemny granit (płyty z fugami)
 P["posadzka"] = {"tex": BET, "m": 2.0, "kol": [168, 166, 160], "szorst": .8}
 P["pas_zielony"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [40, 120, 70], "szorst": .6}
+P["pas_niebieski_szyld"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [28, 66, 150], "szorst": .6}   # m07: niebieski pas szyldu na wschodnim końcu marketu
 for _k in range(1, 5):
     P["baner_%d" % _k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [30, 70, 150], "szorst": .7, "nakl": "baner_%d.png" % _k}
 # 25.11 20:29–20:30 (właściciel: „tyle zdjęć tego marketu… wejście, gdzie jest… wszystkie szczegóły?”, m02/m21/m22/m25):

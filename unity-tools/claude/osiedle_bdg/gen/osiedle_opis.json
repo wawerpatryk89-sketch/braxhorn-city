@@ -164,7 +164,7 @@
    "nazwa": "E.Leclerc",
    "kond": 2,
    "zrodlo": "ZDJ IMG_1577 (front od Skłodowskiej: witryny pasażu w parterze, pas okien piętra) i IMG_1730 (tył: biała hala, niebieski pas); bez nazwy i logo (decyzja 16:49)",
-   "trojkatow": 8606
+   "trojkatow": 8274
   },
   "o2": {
    "nazwa": "",
@@ -523,16 +523,16 @@
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 34103,
-  "parkingi": 18994,
-  "chodniki": 42718,
-  "trawa": 143481,
+  "jezdnie": 34674,
+  "parkingi": 18990,
+  "chodniki": 42260,
+  "trawa": 142728,
   "boiska": 3278,
   "place_zabaw": 1594,
-  "krawezniki": 2266,
+  "krawezniki": 2262,
   "boiska_asfalt": 720
  },
- "drzew": 788,
+ "drzew": 798,
  "latarni": 262,
  "wyposazenie": {
   "przystanki": 3,
@@ -554,5 +554,5 @@
   "pojemniki_odziez": 2,
   "paliki": 56
  },
- "trojkatow": 869502
+ "trojkatow": 869081
 }

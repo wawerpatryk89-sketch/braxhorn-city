@@ -207,9 +207,9 @@ def test_front_marketu_wg_zdjec_m21_m25():
             if cu.max() < ud - .6 or cu.min() > ud + .6 or cy.min() > 2.5 or cy.max() < .3: continue
             if cd.max() < -4.8 or cd.min() > 3.0: continue
             assert False, "przeszkoda w przejściu do sklepu: %s" % m
-    # rotunda przed linią frontu, na wschodnim końcu (wypukłość OSM), nie w pierwszym przęśle
+    # wschodni koniec (m07, 10.2025): biała prostopadła bryła na wypukłości obrysu OSM przed linią frontu, z pasami szyldów
     vr = np.array(S.cz[("m", "pas_zielony")]["v"])
-    assert ((vr - a) @ t).max() < 1.5 and ((vr - a) @ n).min() > -1.5
+    assert ((vr - a) @ t).max() < 1.5 and ((vr - a) @ n).min() > 2.0 and ("m", "pas_niebieski_szyld") in S.cz
     cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "SklepFront = new Vector3(-401.50f" in cs
     # nad dachem otwarta rama (IMG_2192): brak attyki od środka na froncie głównym — między słupkami widać niebo
@@ -250,3 +250,22 @@ def test_budki_przy_sklodowskiej_wg_img_2192_2193():
     for n in ("burger_e", "burger_w", "cito_front", "market_lamele", "market_pas_szkla", "numer_26", "znak_p", "baner_f1", "baner_f5", "plakat_1"):
         assert Image.open(A / (n + ".png")).mode == "RGB", n
     assert Image.open(A / "litery_kawa.png").mode == "RGBA" and Image.open(A / "litery_kebab.png").mode == "RGBA"
+
+
+def test_szyld_marketu_nie_jest_zasloniety():
+    """30.11 02:26 (właściciel: „co to za szyld, zasłonięty czymś”): przed płaszczyzną szyldu na dachu marketu, w jego obrysie,
+    nie ma żadnej bryły budynku (rama nad dachem stoi za szyldem)."""
+    import ogolny
+    import osiedle as O
+    d = O.wczytaj(); b = [x for x in d["budynki"] if "Leclerc" in (x.get("nazwa") or "")][0]
+    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(b["poly"], sp, "m")
+    a = np.array([-174.53, 0, 10.24]); bw = np.array([-208.09, 0, 1.31]); t = (bw - a) / np.linalg.norm(bw - a)
+    n = np.array([-t[2], 0, t[0]]); n = n if n[2] > 0 else -n
+    v = np.array(S.cz[("m", "szyld_market")]["v"]); u = (v - a) @ t; dn = float(((v - a) @ n).min()); y0, y1 = v[:, 1].min(), v[:, 1].max()
+    for (g, m), c in S.cz.items():
+        if m == "szyld_market": continue
+        vv = np.array(c["v"]).reshape(-1, 3); ii = np.array(c["i"]).reshape(-1, 3)
+        for tri in vv[ii]:
+            cu = (tri - a) @ t; cd = (tri - a) @ n
+            if cu.max() < u.min() + .05 or cu.min() > u.max() - .05 or tri[:, 1].max() < y0 + .05 or tri[:, 1].min() > y1 - .05: continue
+            assert cd.max() <= dn + 1e-6, "szyld zasłania: %s" % m

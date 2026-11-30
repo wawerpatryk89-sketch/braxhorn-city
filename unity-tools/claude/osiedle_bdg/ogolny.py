@@ -889,8 +889,10 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     S.box(g, "obrobka", P(0, yt, .32), t, UP, n, uG0, .05, .48)                                                 # obróbka szczytu ściany
     for (p0_, p1_) in U["pil"]:                                    # pilastry 10 cm przed licem + słupek ramy nad dachem
         S.box(g, T, P(p0_, Y0, 0), t, UP, n, p1_ - p0_, yt - Y0, .1, bez=("-z",))
-        S.box(g, "market_rama_dach", P(p0_, yt + .05, .3), t, UP, n, min(p1_ - p0_, .45), yr - .75 - yt - .05, .4, bez=("-y", "+y"))
-    S.box(g, "market_rama_dach", P(0, yr - .75, .32), t, UP, n, uG0, .75, .44)                                  # belka ramy (m21: szara)
+        S.box(g, "market_rama_dach", P(p0_, yt + .05, .85), t, UP, n, min(p1_ - p0_, .45), yr - .75 - yt - .05, .4, bez=("-y", "+y"))
+    # 30.11 02:26 (właściciel: „szyld zasłonięty czymś”): rama stoi ZA szyldem — 0,4–0,85 m w głąb od lica (była wysunięta
+    # 12 cm przed lico i przecinała szyld)
+    S.box(g, "market_rama_dach", P(0, yr - .75, .86), t, UP, n, uG0, .75, .44)                                  # belka ramy (m21: szara)
     # --- parter przęseł: ościeża, kremowa ściana w białym obramieniu, plakaty; 4. przęsło — biała brama (m21)
     for i, (o0, o1) in enumerate(U["przesla"]):
         for q, kk in (((P(o0, Y0), P(o0, 2.75), P(o0, 2.75, .2), P(o0, Y0, .2)), t), ((P(o1, Y0), P(o1, 2.75), P(o1, 2.75, .2), P(o1, Y0, .2)), -t),
@@ -994,32 +996,33 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
         S.box(g, "rama_ciemna", P(u - .08, yt, .2), t, UP, n, .16, hs_ + .2, .16)
     S.box(g, "rama_ciemna", P(us, ys, .04), t, UP, n, ws, hs_, .08)
     S.quad(g, "szyld_market", P(us, ys, -.07), P(us + ws, ys, -.07), P(us + ws, ys + hs_, -.07), P(us, ys + hs_, -.07), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=n)
-    # --- rotunda na wschodnim końcu: walec na wypukłości obrysu OSM przed linią frontu (dotąd stał 3 m w głąb 1. przęsła)
+    # --- wschodni koniec frontu (m07, 10.2025): na wypukłości obrysu OSM stoi dziś BIAŁA PROSTOPADŁA bryła z lokalami
+    # (dawnej przeszklonej rotundy ze starego zdjęcia m23 już nie ma): przeszklony parter w białych ramach, niebieski pas
+    # szyldu, wyżej zielony pas szyldu (oba bez nazw firm), nad dachem biała rama
     yt = H + att
-    c, R = a + t * -2.2 + n * 1.6, 2.7
-    if P_obrys is not None:                                               # okrąg dopasowany do wierzchołków wypukłości
+    u0b, u1b, db = -4.6, .3, 4.5
+    if P_obrys is not None:
         pk = [np.array([x_, 0., z_]) for (x_, z_) in P_obrys.exterior.coords]
         pk = [q for q in pk if np.dot(q - a, n) > .35 and np.linalg.norm(q - a) < 7.0]
         if len(pk) >= 3:
-            A_ = np.array([[2 * q[0], 2 * q[2], 1.0] for q in pk]); B_ = np.array([q[0] ** 2 + q[2] ** 2 for q in pk])
-            cx, cz, k0 = np.linalg.lstsq(A_, B_, rcond=None)[0]
-            c = np.array([cx, 0., cz]); R = max(float(np.linalg.norm(q - c)) for q in pk) + .12
-    dc = float(np.dot(c - a, n))                                          # środek przed licem frontu
-    fz = math.degrees(math.asin(max(-1.0, min(1.0, dc / R))))
-    f0, f1 = -fz + 4, 180 + fz - 4
-    S.luk(g, "market_elewacja", c, t, n, R, f0, f1, Y0, yt + .4, seg=28)
-    for (y0, y1) in ((.35, 3.7), (5.3, 7.3)):
-        S.luk(g, "market_szklo", c, t, n, R + .02, f0 + 6, f1 - 6, y0, y1, seg=24)
-        for fk in np.linspace(f0 + 6, f1 - 6, 9):
-            dk = t * math.cos(math.radians(fk)) + n * math.sin(math.radians(fk))
-            S.rura(g, "market_rama", c + dk * (R + .05) + UP * y0, c + dk * (R + .05) + UP * y1, .045, seg=6)
-        S.luk(g, "market_rama", c, t, n, R + .06, f0 + 6, f1 - 6, y1, y1 + .12, seg=24)
-    S.luk(g, "pas_zielony", c, t, n, R + .05, f0 + 25, f1 - 25, 4.2, 5.0, seg=20)                # pas szyldu (pusty, bez nazwy)
-    ring = [c + UP * (yt + .4) + (t * math.cos(math.radians(fk)) + n * math.sin(math.radians(fk))) * R for fk in np.linspace(f0, f1, 29)]
-    for p_, q_ in zip(ring, ring[1:]):                                                         # dach rotundy
-        tri = [c + UP * (yt + .4), p_, q_]
-        if np.cross(tri[1] - tri[0], tri[2] - tri[0])[1] < 0: tri = [tri[0], tri[2], tri[1]]
-        S.tri_list(g, "obrobka", tri, (0., 1., 0.), (1., 0., 0.), [(q[0], q[2]) for q in tri], None, [0, 1, 2])
+            us_ = [float(np.dot(q - a, t)) for q in pk]; u0b, u1b = min(us_) - .15, max(max(us_) + .15, .3); db = max(float(np.dot(q - a, n)) for q in pk) + .15
+    wb = u1b - u0b
+    S.box(g, "market_bialy", P(u0b, Y0, 0), t, UP, n, wb, yt + .1 - Y0, db, bez=("-z", "-y"))
+    S.box(g, "obrobka", P(u0b - .03, yt + .1, .03), t, UP, n, wb + .06, .06, db + .06)
+    S.quad(g, "market_szklo", P(u0b + .3, .35, -db - .02), P(u1b - .3, .35, -db - .02), P(u1b - .3, 3.0, -db - .02), P(u0b + .3, 3.0, -db - .02), t=t, kier=n)
+    k_ = max(2, int(round((wb - .6) / 1.3)))
+    for j in range(k_ + 1):
+        S.box(g, "market_rama", P(u0b + .3 + j * (wb - .6) / k_ - .03, .35, -db - .02), t, UP, n, .06, 2.65, .05, bez=("-z",))
+    for v_ in (.35, 2.45, 2.97):
+        S.box(g, "market_rama", P(u0b + .3, v_, -db - .02), t, UP, n, wb - .6, .06, .05, bez=("-z",))
+    S.box(g, "pas_niebieski_szyld", P(u0b + .25, 4.25, -db), t, UP, n, wb - .5, .75, .06, bez=("-z",))        # niebieski pas szyldu
+    S.box(g, "pas_zielony", P(u0b + .25, 6.2, -db), t, UP, n, wb - .5, .9, .06, bez=("-z",))               # zielony pas szyldu
+    for u_ in (u0b, u1b - .3):                                                                              # biała rama nad dachem
+        for d_ in (-db, -.3):
+            S.box(g, "market_bialy", P(u_, yt + .16, d_), t, UP, n, .3, 1.5, .3, bez=("-y",))
+    S.box(g, "market_bialy", P(u0b, yt + 1.66, -db), t, UP, n, wb, .3, .3); S.box(g, "market_bialy", P(u0b, yt + 1.66, -.3), t, UP, n, wb, .3, .3)
+    for u_ in (u0b, u1b - .3):
+        S.box(g, "market_bialy", P(u_, yt + 1.66, -db + .3), t, UP, n, .3, .3, db - .6)
 
 
 def market_bok_zach(S, g, P, H, att):

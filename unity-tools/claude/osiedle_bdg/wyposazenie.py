@@ -70,6 +70,7 @@ def zebry(pkt, ulice, szer):
         if not dr: continue
         _, q, tt, kl, _L = dr
         a = np.array([tt[0], tt[2]]); n = np.array([-a[1], a[0]]); W = szer[kl]; dl = 4.0 if kl in ("primary", "secondary", "tertiary") else 3.0
+        W = next((u["szer"] for u in ulice if u.get("szer") and len(u["linia"]) > 1 and LineString(u["linia"]).distance(Point(*p)) < 4.5), W)   # odcinek poszerzony
         k = -W / 2 + .35
         while k + .5 <= W / 2 - .2:
             c = q + n * (k + .25)
