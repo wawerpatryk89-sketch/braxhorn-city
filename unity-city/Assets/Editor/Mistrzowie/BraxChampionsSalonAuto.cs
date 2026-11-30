@@ -86,20 +86,22 @@ public static class BraxChampionsSalonAuto
 
     /// <summary>The cars on display: the source GLB (the estate's), its name, real length; where it stands (the floor's
     /// point under its middle) and its yaw (0: the front to +z, the street).</summary>
-    public struct Auto { public string plik, nazwa, opis; public float dlugosc, x, z, yaw; public bool pietro, obrotnica; }
+    public struct Auto { public string plik, nazwa, opis, lakier; public float dlugosc, x, z, yaw; public bool pietro, obrotnica; }
     public static readonly Auto[] Auta =
     {
         new Auto { plik = "car_rev", nazwa = "LAMBORGHINI REVUELTO", dlugosc = 4.95f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
                    opis = "V12 hybryda, 1015 KM, 350 km/h. Gwiazda salonu - na obrotnicy w atrium." },
         new Auto { plik = "car_r8", nazwa = "AUDI R8 5.2 FSI QUATTRO", dlugosc = 4.43f, x = 1070f, z = 294.5f, yaw = -30f,
                    opis = "V10 5.2, 525 KM, napęd quattro. Gotowe do jazdy próbnej." },
-        new Auto { plik = "car_918", nazwa = "PORSCHE 918 SPYDER", dlugosc = 4.64f, x = 1088.5f, z = 268.5f, yaw = -20f,
-                   opis = "Hybryda V8, 887 KM, 345 km/h. Egzemplarz kolekcjonerski." },
+        // the configurator's car (owner 30.11 11:01: his screen shows a red Audi saloon - the S4 is the collection's red Audi
+        // saloon): it stands by the configurator; lakier = its paint's material in the GLB, the one the configurator recolours
+        new Auto { plik = "car_s4", nazwa = "AUDI S4", dlugosc = 4.72f, x = 1088.5f, z = 268.5f, yaw = -20f, lakier = "body",
+                   opis = "Auto z konfiguratora: wybierz lakier na ekranie obok." },
         // the used cars' row before the KOMIS wall (the board's "Komis / odkup aut": a row of cars along the wall)
         new Auto { plik = "car_mus", nazwa = "FORD MUSTANG GT ROUSH", dlugosc = 4.61f, x = 1054.5f, z = 280.4f, yaw = 22f,
                    opis = "Komis: 1996, edycja Jack Roush Stage 3. Sprawdzony, z gwarancją BRAXHORN." },
-        new Auto { plik = "car_s4", nazwa = "AUDI S4", dlugosc = 4.72f, x = 1058.6f, z = 280.4f, yaw = 22f,
-                   opis = "Komis: auto używane z gwarancją BRAXHORN." },
+        new Auto { plik = "car_918", nazwa = "PORSCHE 918 SPYDER", dlugosc = 4.64f, x = 1058.6f, z = 280.4f, yaw = 22f,
+                   opis = "Komis: hybryda V8, 887 KM, 345 km/h. Egzemplarz kolekcjonerski, z gwarancją BRAXHORN." },
         new Auto { plik = "car_dc", nazwa = "DODGE CHALLENGER", dlugosc = 5.0f, x = 1062.7f, z = 280.4f, yaw = 22f,
                    opis = "Komis: V8 HEMI, klasyka muscle car. Skup i sprzedaż." },
     };
@@ -168,6 +170,7 @@ public static class BraxChampionsSalonAuto
         Materialy();
         Directory.CreateDirectory(Folder);
         Ekspozycja.Clear(); Palmy.Clear(); Samochody = Lampy = 0;
+        konfigurator = null; konfAuto = null; konfAutoStoi = false; konfLakier.Clear();
         var g = new GameObject("MIASTO MISTRZÓW | SALON " + Nazwa + " | X1130 / Z330 (owner 30.11)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -186,6 +189,7 @@ public static class BraxChampionsSalonAuto
             try { if (Postaw(g, a)) Samochody++; }
             catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_AUTO " + a.nazwa + " (" + a.plik + ".glb): " + e.Message); }
         }
+        PodlaczKonfigurator();
         int palm = PalmyNaPlacu(g);
         Swiatla();
         W.Zapisz("mistrzowie_salon_auto");
@@ -666,17 +670,25 @@ public static class BraxChampionsSalonAuto
                 Donica(b, dx + 2.3f, y, oz0 + .5f, .6f, .6f, .5f);
             }
         }
-        // ---- the configurator: a 6 x 2.6 m screen on the south wall, a standing table before it
+        // ---- the configurator (owner 30.11 11:01, with his picture of the screen: "Ten obraz na ścianę konfiguratora i ma
+        // on być funkcjonalny że zmieniasz kolor itd"): his picture as one screen on the south wall, a standing counter with
+        // a laptop and two stools before it. AKCJA at the counter opens the screen: a touch on a paint swatch repaints the
+        // AUDI S4 standing by it and the car in the picture's PODGLĄD (BraxChampionsKonfigurator). Without his pack the
+        // wall keeps the three catalogue screens and the plain AKCJA point.
         float kx = 1080f;
-        for (int i = 0; i < 3; i++) BraxKatalog.Tv(kat, new Vector3(kx + (i - 1) * 2.2f, y + 2.2f, BZ0 + Wall + .005f), Vector3.forward, 98f, 1, false, "SALON AUTO | konfigurator: ekran " + (i + 1));
-        b.BoxMinMax(czerwien, kx - 3.4f, kx + 3.4f, y + 3.02f, y + 3.07f, BZ0 + Wall, BZ0 + Wall + .02f);
-        BraxChampionsLetters3D.Text(b, biel, czern, "KONFIGURATOR", new Vector3(kx, y + 3.75f, BZ0 + Wall + .01f), 0f, .18f, .02f, .16f, 4f);
+        if (!EkranKonfiguratora(b, kx, y))
+        {
+            for (int i = 0; i < 3; i++) BraxKatalog.Tv(kat, new Vector3(kx + (i - 1) * 2.2f, y + 2.2f, BZ0 + Wall + .005f), Vector3.forward, 98f, 1, false, "SALON AUTO | konfigurator: ekran " + (i + 1));
+            b.BoxMinMax(czerwien, kx - 3.4f, kx + 3.4f, y + 3.02f, y + 3.07f, BZ0 + Wall, BZ0 + Wall + .02f);
+            BraxChampionsLetters3D.Text(b, biel, czern, "KONFIGURATOR", new Vector3(kx, y + 3.75f, BZ0 + Wall + .01f), 0f, .18f, .02f, .16f, 4f);
+            W.Akcja("salon_auto_konfigurator", "KONFIGURATOR", "Wybierz kolor, felgi i skórę - doradca przygotuje ofertę.", new Vector3(kx, y, 267.6f) * K);
+        }
         KB(b, marmurCzarny, kx - .9f, kx + .9f, y, y + 1f, 266.2f, 266.8f);
-        b.BoxMinMax(marmur, kx - 1f, kx + 1f, y + 1f, y + 1.04f, 266.1f, 266.9f);
+        b.BoxMinMax(marmurCzarny, kx - 1f, kx + 1f, y + 1f, y + 1.04f, 266.1f, 266.9f);                              // (his picture: a black counter)
         BraxKatalog.Laptop(kat, new Vector3(kx, y + 1.04f, 266.5f), Vector3.forward, 1);
+        if (Model(R.RoslinaMala, "konfigurator: roślina na ladzie", kx - .7f, y + 1.04f, 266.5f, 0f, false)) Roslin++;
         foreach (float sx in new[] { -.55f, .55f }) Model(R.Hoker, "konfigurator: hoker", kx + sx, y, 267.5f, 180f, false);
         b.BoxMinMax(czerwien, 1083.6f, 1099.6f, y + 4.3f, y + 4.36f, BZ0 + Wall, BZ0 + Wall + .02f);                    // the zone's red line on the wall
-        W.Akcja("salon_auto_konfigurator", "KONFIGURATOR", "Wybierz kolor, felgi i skórę - doradca przygotuje ofertę.", new Vector3(kx, y, 267.6f) * K);
         // ---- the lounge (north-west, by the glass and the side entrance): a rug, two black leather sofas, two cognac
         // armchairs, a marble coffee table; a big plant pot
         float lx = 1045.5f, lz = 296f;
@@ -991,6 +1003,113 @@ public static class BraxChampionsSalonAuto
         }
     }
 
+    // ================================================================ the configurator's screen (the owner's picture)
+    // His 1916 x 821 picture and its PODGLĄD car in the eight paints come from his encrypted pack (the repository is
+    // public; unity-tools/mistrzowie/salon/konfigurator_podglady.py, install_owner_media.py). The numbers below are his
+    // picture's own pixels: the cut-out of the PODGLĄD car (its edges lie on the picture's black) and the eight swatches.
+    public const string KonfFolder = "Assets/Source/Mistrzowie/SalonWlasciciel/konfigurator/";
+    public const float KonfW = 6.6f, KonfPxW = 1916f, KonfPxH = 821f, KonfY0 = 1.12f;
+    public static readonly float[] KonfOtworX = { 0f, 1210f, 1872f, 1916f }, KonfOtworY = { 0f, 226f, 565f, 821f };
+    public static readonly float[] KonfPolaX = { 88f, 208f, 227f, 346f, 365f, 485f, 503f, 622f }, KonfPolaY = { 277f, 364f, 393f, 481f };
+    public static readonly string[] KonfNazwy = { "CZERWONY", "BIAŁY", "CZARNY", "SREBRNY", "NIEBIESKI", "ZIELONY", "POMARAŃCZOWY", "ŻÓŁTY" };
+    public static readonly string[] KonfPliki = { "czerwony", "bialy", "czarny", "srebrny", "niebieski", "zielony", "pomaranczowy", "zolty" };
+    // the paint each swatch gives the real car ([0] = the car's own red, left as it is)
+    public static readonly Color[] KonfLakiery =
+    {
+        new Color(.66f, 0f, 0f), new Color(.90f, .90f, .91f), new Color(.02f, .02f, .025f), new Color(.56f, .57f, .59f),
+        new Color(.02f, .12f, .50f), new Color(.04f, .33f, .06f), new Color(.85f, .30f, .02f), new Color(.92f, .68f, .03f),
+    };
+    static BraxChampionsKonfigurator konfigurator; static Transform konfAuto; static bool konfAutoStoi;
+    static readonly List<(Renderer r, int gniazdo)> konfLakier = new List<(Renderer, int)>();
+
+    /// <summary>his picture as a lit screen material: 1:1 (no rescale to a power of two - the cut-out and the picture
+    /// round it must keep the same sharpness), mip-mapped, clamped</summary>
+    static Material ObrazWlasciciela(string plik)
+    {
+        string path = KonfFolder + plik + ".png";
+        if (!File.Exists(path)) return null;
+        var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (ti)
+        {
+            bool dirty = false;
+            if (ti.maxTextureSize != 2048) { ti.maxTextureSize = 2048; dirty = true; }
+            if (!ti.mipmapEnabled) { ti.mipmapEnabled = true; dirty = true; }
+            if (ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; dirty = true; }
+            if (ti.anisoLevel < 8) { ti.anisoLevel = 8; dirty = true; }
+            if (ti.npotScale != TextureImporterNPOTScale.None) { ti.npotScale = TextureImporterNPOTScale.None; dirty = true; }
+            if (dirty) ti.SaveAndReimport();
+        }
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (!tex) return null;
+        // lit from behind like every screen of the catalogue: a dark base and the picture as its light
+        var mt = BraxChampionsHarbour.Surface("salon_auto_konfigurator_" + plik, new Color(.06f, .06f, .065f), .12f, 0f, new Color(.92f, .92f, .95f));
+        mt.SetTexture("_MainTex", tex); mt.SetTexture("_EmissionMap", tex); EditorUtility.SetDirty(mt);
+        return mt;
+    }
+
+    /// <summary>The screen on the south wall: his picture round the PODGLĄD cut-out (a 3 x 3 grid of quads, no seam), the
+    /// cut-out in its own renderer (its material is swapped for the chosen paint), a black casing behind; the
+    /// configurator at the counter. False (nothing built) when his pack is not there.</summary>
+    static bool EkranKonfiguratora(BraxChampionsMeshBatch b, float kx, float y)
+    {
+        konfigurator = null;
+        var obraz = ObrazWlasciciela("konfigurator");
+        var podglady = new Material[KonfPliki.Length];
+        for (int i = 0; i < podglady.Length; i++) podglady[i] = ObrazWlasciciela("podglad_" + i + "_" + KonfPliki[i]);
+        if (!obraz || podglady.Any(m => !m))
+        {
+            BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR the owner's picture is missing (" + KonfFolder + "): the wall keeps the three catalogue screens");
+            return false;
+        }
+        float w = KonfW, h = w * KonfPxH / KonfPxW, y0 = y + KonfY0, y1 = y0 + h, zs = BZ0 + Wall + .06f;
+        b.BoxMinMax(czern, kx - w * .5f - .04f, kx + w * .5f + .04f, y0 - .04f, y1 + .04f, BZ0 + Wall, zs - .012f);   // the screen's casing
+        // (seen from the hall, looking south: the picture's left is at the east)
+        Vector3 P(float px, float py) => new Vector3(kx + w * .5f - px / KonfPxW * w, y1 - py / KonfPxH * h, zs);
+        Vector2 UV(float px, float py) => new Vector2(px / KonfPxW, 1f - py / KonfPxH);
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+            {
+                if (i == 1 && j == 1) continue;
+                float xa = KonfOtworX[i], xb = KonfOtworX[i + 1], ya = KonfOtworY[j], yb = KonfOtworY[j + 1];
+                b.QuadUV(obraz, P(xa, yb), P(xa, ya), P(xb, ya), P(xb, yb), UV(xa, yb), UV(xa, ya), UV(xb, ya), UV(xb, yb));
+            }
+        var pb = new BraxChampionsMeshBatch();
+        float ox0 = KonfOtworX[1], ox1 = KonfOtworX[2], oy0 = KonfOtworY[1], oy1 = KonfOtworY[2];
+        pb.QuadUV(podglady[0], P(ox0, oy1), P(ox0, oy0), P(ox1, oy0), P(ox1, oy1), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+        var pt = pb.Build(korzen, "SALON AUTO | konfigurator: podgląd (auto w wybranym lakierze)", Folder, false, K);
+        // the screen's frame for the game: +x = the picture's right (west), +y up
+        var ekran = new GameObject("SALON AUTO | konfigurator: ekran (środek obrazu)").transform;
+        ekran.SetParent(korzen, false); ekran.position = new Vector3(kx, (y0 + y1) * .5f, zs) * K; ekran.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
+        var go = new GameObject("SALON AUTO | konfigurator (dotknij lakieru na ekranie)");
+        go.transform.SetParent(korzen, false); go.transform.position = new Vector3(kx, y, 267.9f) * K;
+        var k = go.AddComponent<BraxChampionsKonfigurator>();
+        k.ekran = ekran; k.szer = w * K; k.wys = h * K; k.promien = 2.6f;
+        k.pola = new Rect[KonfNazwy.Length];
+        for (int i = 0; i < k.pola.Length; i++)
+        {
+            int kol = i % 4, rz = i / 4;
+            k.pola[i] = Rect.MinMaxRect(KonfPolaX[kol * 2] / KonfPxW, KonfPolaY[rz * 2] / KonfPxH, KonfPolaX[kol * 2 + 1] / KonfPxW, KonfPolaY[rz * 2 + 1] / KonfPxH);
+        }
+        k.nazwy = (string[])KonfNazwy.Clone(); k.lakiery = (Color[])KonfLakiery.Clone();
+        k.podglad = pt ? pt.gameObject.GetComponentsInChildren<Renderer>(true).FirstOrDefault() : null; k.podglady = podglady;
+        konfigurator = k;
+        return true;
+    }
+
+    /// <summary>After the cars stand: the configurator gets its car - the paint's renderers and slots, the camera's view of it.</summary>
+    static void PodlaczKonfigurator()
+    {
+        if (!konfigurator) return;
+        var a = Auta.First(c => !string.IsNullOrEmpty(c.lakier));
+        konfigurator.auto = a.nazwa; konfigurator.samochod = konfAuto;
+        konfigurator.nadwozie = konfLakier.Select(l => l.r).ToArray(); konfigurator.gniazda = konfLakier.Select(l => l.gniazdo).ToArray();
+        // ZOBACZ AUTO: from the hall's side, three quarters on its front
+        konfigurator.okoAuta = new Vector3(a.x - 4.6f, FFL0 + 1.5f, a.z + 4.4f) * K; konfigurator.celAuta = new Vector3(a.x, FFL0 + .62f, a.z) * K;
+        if (konfAutoStoi && konfLakier.Count == 0)
+            BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_LAKIER no material \"" + a.lakier + "\" on " + a.plik + ".glb: the screen works, the car keeps its paint");
+        Debug.Log("MISTRZOWIE_SALON_KONFIGURATOR auto=" + a.nazwa + " paintSlots=" + konfLakier.Count + " paints=" + KonfNazwy.Length);
+    }
+
     // ================================================================ the cars, the palms, the lights
     static string Plik(Auto a) => a.plik == "car_rev" ? BraxChampionsCarBuilder.OwnerCar : BraxChampionsKolekcjaAut.Folder + a.plik + ".glb";
 
@@ -1027,6 +1146,17 @@ public static class BraxChampionsSalonAuto
         var copy = UnityEngine.Object.Instantiate(source, root, false);
         copy.name = "ORIGINAL " + a.plik + " GLB from the estate collection, unchanged mesh + per-car PBR instance";
         copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
+        if (!string.IsNullOrEmpty(a.lakier))
+        {
+            // the configurator's car: its paint = the GLB's material of this name (read before the PBR conversion replaces
+            // the materials; the renderers and their slots stay)
+            konfAuto = root;
+            foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++) if (ms[i] && ms[i].name == a.lakier) konfLakier.Add((r, i));
+            }
+        }
         BraxChampionsCarBuilder.ApplyCarPbr(copy);
         Physics.SyncTransforms();
         BraxChampionsCarBuilder.PlaceWheelsDown(copy, root);
@@ -1043,6 +1173,7 @@ public static class BraxChampionsSalonAuto
         foreach (var c in root.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
         var box = root.gameObject.AddComponent<BoxCollider>(); box.center = bounds.center; box.size = bounds.size;
         W.Akcja("salon_auto_" + a.plik, a.nazwa, a.nazwa + " - " + a.opis, (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(-1.9f, 0f, .4f)) * K);
+        if (!string.IsNullOrEmpty(a.lakier)) konfAutoStoi = true;
         return true;
     }
 

@@ -1,0 +1,27 @@
+{
+ "source": "owner 30.11.2026 11:01: his KONFIGURATOR picture (1916 x 821: KOLOR NADWOZIA, FELGI, PODGLĄD, OPCJE) - \"Ten obraz na ścianę konfiguratora i ma on być funkcjonalny że zmieniasz kolor itd\"; used 1:1 as the showroom's configurator screen; podglad_*.png = its PODGLĄD car cut out (x 1210-1872, y 226-565) and repainted in its own eight swatch colours by unity-tools/mistrzowie/salon/konfigurator_podglady.py; zrodlo/ = his picture of the whole zone (reference, not staged)",
+ "target": "Assets/Source/Mistrzowie/SalonWlasciciel/konfigurator (install_owner_media.py; BraxChampionsSalonAuto)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "75b5692b9c306747b19d5586362b09ba8aff62fdf1439273dcc57ef8dac27732",
+ "cmsSha256": "e0a91c2f9553a40cd16e5ab69f1d3b31b0aecd6772c9ee4e3a6d13ffe2e9281e",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 5059136,
+   "sha256": "e0a91c2f9553a40cd16e5ab69f1d3b31b0aecd6772c9ee4e3a6d13ffe2e9281e"
+  }
+ ],
+ "files": {
+  "konfigurator/konfigurator.png": "928a07a0ccc711d6d41cb2a69c2564e8c18864016fdd652493298c81b7044f54",
+  "konfigurator/podglad_0_czerwony.png": "e8f6bca508d35d73a90186f2ef44beb652aedb04cf8f6e697f6d8e2ad6454cbb",
+  "konfigurator/podglad_1_bialy.png": "4e8b73a48ec1622bd91ddf1e87c5845b5b5d2ee046249457511058d9997cb076",
+  "konfigurator/podglad_2_czarny.png": "86034a57ccc0613eb92e55b6cb17d881ff6cc67729f0acd6d953109d59885256",
+  "konfigurator/podglad_3_srebrny.png": "1fe407431108114eea3267af6f22c8df3242b73c1fd5e73fbdebcf1882ea1c1a",
+  "konfigurator/podglad_4_niebieski.png": "33ec622806551b4f8668fe115a0798fb1bf89b744aa1814452e4f45d5f0250eb",
+  "konfigurator/podglad_5_zielony.png": "80d8152046ccdc7716bd02187eb7682c5286231a4cc8040a2fe99fcb43dcdd8c",
+  "konfigurator/podglad_6_pomaranczowy.png": "bb4ecd4543860b4d9550174894ad4a7ccc8c60a99b8a6eb12086f183276ae56a",
+  "konfigurator/podglad_7_zolty.png": "5af4c0428a93bed624583d5a082f4d729afac80ec45be05ebb55fe5ea4544144",
+  "zrodlo/koncepcja_strefy.jpg": "02c086fd4fe2436e47a880d8de5f96bd6fe8bd8b2e4e35f8bc5ca271f7c77011"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

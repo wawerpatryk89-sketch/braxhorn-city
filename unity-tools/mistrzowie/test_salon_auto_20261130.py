@@ -104,7 +104,8 @@ class Budynek(unittest.TestCase):
         self.assertNotIn("white_stucco_02", SRC); self.assertNotIn("tynk", SRC)   # no bare plaster left
         # the only plain colours: the glass and the paint on the asphalt
         plain = re.findall(r'BraxChampionsHarbour\.Surface\("(salon_auto_[a-z_]+)"', SRC)
-        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_niebieski", "salon_auto_szklo"])
+        # (and the configurator's screen: the owner's picture, lit like every screen)
+        self.assertEqual(sorted(plain), ["salon_auto_farba", "salon_auto_konfigurator_", "salon_auto_niebieski", "salon_auto_szklo"])
         # the audit of 30.11 07:43: the big planes carry panels (not black metal), the clad sides a plinth, a ribbed upper
         # storey and fins, the rugs a visible weave, the forecourt a cool grey
         self.assertIn('LibraryMetal("salon_auto_czern", new Color(.11f, .11f, .12f));', SRC)
@@ -156,9 +157,11 @@ class Budynek(unittest.TestCase):
 class Auta(unittest.TestCase):
     def test_six_cars_of_the_collection_unchanged_real_length(self):
         auta = re.findall(r'new Auto \{ plik = "(car_[a-z0-9]+)", nazwa = "([^"]+)", dlugosc = ([0-9.]+)f', SRC)
-        self.assertEqual([a[0] for a in auta], ["car_rev", "car_r8", "car_918", "car_mus", "car_s4", "car_dc"])
+        # (owner 30.11 11:01: the red Audi saloon stands by the configurator - it is the car his screen shows; the 918 took
+        # its place in the used cars' row)
+        self.assertEqual([a[0] for a in auta], ["car_rev", "car_r8", "car_s4", "car_mus", "car_918", "car_dc"])
         # the three used cars in a row before the KOMIS wall (the board's "Komis / odkup aut"), 4.1 m apart, clear of its columns
-        rzad = re.findall(r'plik = "car_(?:mus|s4|dc)", nazwa = "[^"]+", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f', SRC)
+        rzad = re.findall(r'plik = "car_(?:mus|918|dc)", nazwa = "[^"]+", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f', SRC)
         self.assertEqual(len(rzad), 3); xs = [float(x) for x, _ in rzad]
         self.assertTrue(all(1052.4 + 1.3 < x < 1064.8 - 1.3 for x in xs)); self.assertTrue(all(b - a >= 4.0 for a, b in zip(xs, xs[1:])))
         self.assertNotIn("pietro = true", SRC)

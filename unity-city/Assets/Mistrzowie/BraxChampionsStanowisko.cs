@@ -17,6 +17,8 @@ public interface IBraxStanowisko
     /// <summary>The player has stood up (a bet not yet played comes back; a hand already dealt plays out by the rules).</summary>
     void Wstal(int i);
 }
+/// <summary>A place that is not a casino game (the showroom's configurator): the top bar shows no casino credit.</summary>
+public interface IBraxStanowiskoBezKredytu { }
 
 // THE PLAYER'S PLACE AT A GAME. The way the big games do it (GTA Online's casino, the casino apps):
 //  - a machine's stool and a card table's chair are seats (BraxSeat, AKCJA "USIĄDŹ · <gra>"); sitting down at one opens its
@@ -181,7 +183,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         if (!aktywne || !Zywa(gra)) return;
         GUI.depth = -20;
         ui.Zacznij(kam);
-        ui.Rama(gra.Tytul(indeks));
+        ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu));
         if (ui.Przycisk(ui.wstan, "WSTAŃ", Ui.Szklo, Ui.Krem, true, false, Ui.Zloto)) { Koniec(true); if (Event.current.isMouse) Event.current.Use(); return; }
         try { gra.Panel(indeks, ui); } catch (Exception e) { Debug.LogException(e); }
         ui.Blysk();
@@ -279,10 +281,11 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         }
 
         // the top bar: WSTAŃ (drawn by the caller as a button), the game's name, the credit
-        public void Rama(string tytul)
+        public void Rama(string tytul, bool zKredytem = true)
         {
             // a soft dark band behind the top bar: its words read over a bright topper or the felt
             BraxGui.Prostokat(new Rect(0f, 0f, Screen.width, gora.yMax + m * .5f), new Color(0f, 0f, 0f, .30f));
+            if (!zKredytem) { RamaBezKredytu(tytul); return; }
             BraxGui.Zaokraglony(new Rect(kredyt.x, kredyt.y + s * .004f, kredyt.width, kredyt.height), kredyt.height * .5f, new Color(0, 0, 0, .25f));
             BraxGui.Pigulka(kredyt, Szklo); BraxGui.ObrysZaokraglony(kredyt, kredyt.height * .5f, new Color(Zloto.r, Zloto.g, Zloto.b, .7f));
             var mal = BraxGui.Styl(Mathf.RoundToInt(s * .022f), true, TextAnchor.MiddleLeft);
@@ -295,6 +298,16 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
             BraxGui.Zaokraglony(new Rect(dol.x, dol.y + s * .006f, dol.width, dol.height), s * .03f, new Color(0, 0, 0, .30f));
             BraxGui.Zaokraglony(dol, s * .03f, Szklo);
             BraxGui.ObrysZaokraglony(dol, s * .03f, new Color(Zloto.r, Zloto.g, Zloto.b, .55f));
+        }
+
+        // the same bar and panel without the casino's credit (the title centred on the screen)
+        void RamaBezKredytu(string tytul)
+        {
+            var t = new Rect(wstan.xMax + m, gora.y, gora.width - 2f * (wstan.width + m), gora.height);
+            BraxGui.Napis(t, tytul, BraxGui.Styl(Mathf.RoundToInt(s * .028f), true, TextAnchor.MiddleCenter), Krem);
+            BraxGui.Zaokraglony(new Rect(dol.x, dol.y + s * .006f, dol.width, dol.height), s * .03f, new Color(0, 0, 0, .30f));
+            BraxGui.Zaokraglony(dol, s * .03f, Szklo);
+            BraxGui.ObrysZaokraglony(dol, s * .03f, new Color(1f, 1f, 1f, .35f));
         }
 
         /// <summary>A button: rounded, its colour, pressed darker; a gold rim on the main ones. True when tapped.</summary>

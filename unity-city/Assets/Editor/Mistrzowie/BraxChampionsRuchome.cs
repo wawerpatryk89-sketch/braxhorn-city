@@ -38,6 +38,8 @@ public static class BraxChampionsRuchome
         foreach (var c in All<BraxChampionsD2Pociag>(scene)) D(c.transform);
         foreach (var c in All<BraxChampionsCar>(scene)) D(c.transform);
         foreach (var c in All<BraxChampionsRuletka>(scene)) if (c.stoly != null) foreach (var t in c.stoly) if (t != null) { D(t.rotor); D(t.kulka); }
+        // the showroom's configurator: the car it repaints and the screen's cut-out whose picture it swaps
+        foreach (var c in All<BraxChampionsKonfigurator>(scene)) { D(c.samochod); if (c.podglad) D(c.podglad.transform); }
         foreach (var c in All<BraxChampionsAutomaty>(scene))
             if (c.maszyny != null)
                 foreach (var m in c.maszyny)

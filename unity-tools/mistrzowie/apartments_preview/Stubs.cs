@@ -386,9 +386,10 @@ namespace UnityEditor
             // a real PNG on disk: its own size from the IHDR header (the owner's posters, 9:16 and 2:3)
             try { if (name != null && name.EndsWith(".png") && System.IO.File.Exists(name)) { var b = new byte[24]; using (var f = System.IO.File.OpenRead(name)) f.Read(b, 0, 24);
                     w = (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]; h = (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]; } } catch { }
-        } public bool isReadable, mipmapEnabled, sRGBTexture, alphaIsTransparency; public int maxTextureSize;
+        } public bool isReadable, mipmapEnabled, sRGBTexture, alphaIsTransparency; public int maxTextureSize; public TextureImporterNPOTScale npotScale;
         public TextureImporterType textureType; public TextureImporterAlphaSource alphaSource; public TextureImporterCompression textureCompression; }
     public enum TextureImporterType { Default, NormalMap, GUI, Sprite, Cursor, Cookie, Lightmap, SingleChannel }
+    public enum TextureImporterNPOTScale { None, ToNearest, ToLarger, ToSmaller }
     public enum TextureImporterAlphaSource { None, FromInput, FromGrayScale }
     public enum TextureImporterCompression { Uncompressed, Compressed, CompressedHQ, CompressedLQ }
     public static class Lightmapping { public static bool BakeReflectionProbe(ReflectionProbe p, string path) => true; }

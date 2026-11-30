@@ -11,3 +11,20 @@ public static class BraxChampionsCarBuilder
 public static class BraxChampionsKolekcjaAut { public const string Folder = "Assets/Source/Mistrzowie/Vehicles/"; }
 public sealed class BraxChampionsObrot : MonoBehaviour { public Vector3 os = Vector3.up; public float stopniNaSekunde = 24f, zasieg = 80f; }
 public sealed class Rigidbody : MonoBehaviour { public bool isKinematic, useGravity; }
+// the configurator's runtime component: its fields only (the generator fills them)
+public sealed class BraxChampionsKonfigurator : MonoBehaviour
+{
+    public string nazwa = "KONFIGURATOR", auto = ""; public float promien = 2.4f, szer = 6.6f, wys = 2.83f; public Transform ekran, samochod;
+    public Rect[] pola = new Rect[0]; public string[] nazwy = new string[0]; public Color[] lakiery = new Color[0];
+    public Renderer podglad; public Material[] podglady = new Material[0]; public Renderer[] nadwozie = new Renderer[0]; public int[] gniazda = new int[0];
+    public Vector3 okoAuta, celAuta; public int wybrany;
+}
+namespace UnityEngine
+{
+    public struct Rect
+    {
+        public float x, y, width, height;
+        public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; }
+        public static Rect MinMaxRect(float x0, float y0, float x1, float y1) => new Rect(x0, y0, x1 - x0, y1 - y0);
+    }
+}
