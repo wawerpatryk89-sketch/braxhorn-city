@@ -124,11 +124,15 @@ P = {
     "trawa": {"tex": "grass004", "m": 2.5, "kol": [86, 112, 58], "szorst": 1.0, "gra": "BraxRegionTrawa"},
 }
 # bloki czterokondygnacyjne: palety ze zdjęć (1 = blok 30 IMG_1611, 2 = blok 32 IMG_1605, 3 = blok przy garażach IMG_1420, 4 = blok 28 kremowy)
-for k, (dol, a, b, sz) in {1: ([168, 140, 120], [214, 196, 150], [206, 176, 110], [208, 190, 140]),
+for k, (dol, a, b, sz) in {# 1 = blok 30 (o141, Street View 10.2025; przeliczone z cienia, cień = 0,63 — pas dołu z tego samego
+                           # odcinka w słońcu na szczycie): szarobeżowy pas, beżowe pola jednolite, biały szczyt
+                           1: ([200, 182, 166], [226, 208, 176], [224, 206, 174], [240, 237, 232]),
                            # 2 = blok 32 (o140, Street View 10.2025, przeliczone z cienia): łososiowo-szarobeżowy pas dołu, pola
                            # ochrowe i jasnobeżowe, biały szczyt (było: ciemny pas, żółty szczyt — zdjęcie IMG_1605 z daleka)
-                           2: ([212, 190, 172], [228, 218, 196], [214, 184, 136], [236, 234, 228]),
-                           3: ([140, 118, 110], [222, 210, 180], [204, 170, 110], [232, 230, 224]),   # 34: szczyt biały (o133)
+                           2: ([204, 184, 168], [238, 226, 200], [212, 180, 136], [238, 236, 232]),
+                           # 3 = blok 34 (o133; front i szczyt w cieniu, barwy względem białego szczytu): pola jasnoochrowe
+                           # jednolite do cokołu (bez ciemnego pasa), szczyt biały
+                           3: ([234, 218, 170], [234, 218, 170], [232, 216, 168], [236, 236, 232]),
                            4: ([170, 160, 140], [226, 214, 186], [214, 200, 160], [222, 210, 180]),
                            # 5 = blok 38 (o18, o20, Street View 10.2025): jasnoszary tynk, pola prawie jednolite, miętowy cokół osobno
                            5: ([212, 208, 198], [216, 212, 202], [208, 204, 194], [214, 210, 200]),   # ciepła szarość (o19, o20)
@@ -140,7 +144,9 @@ P["cokol_mieta"] = tynk4([168, 214, 176])   # blok 38: miętowy cokół (o18, o2
 P["klatka_oliwka"] = tynk4([188, 180, 120])  # blok 38: pasy klatek (o19, o21; pomiar: oliwka/szary = .89/.86/.66)
 P["garaz_szary"] = tynk([184, 186, 182], "brud_32a_slepa.png")   # garaże między 38 a 40 (o18, o20)
 P["plac_beton"] = {"tex": BET, "m": 3.0, "kol": [178, 176, 168], "szorst": 1.0}   # plac przed garażami 34–36 (o22)
-P["klatka_wrzos"] = tynk4([182, 156, 160])   # blok 34: pasy klatek szaroróżowe (o133; w cieniu .98/.96/1.0 pola)
+P["klatka_wrzos"] = tynk4([226, 200, 192])   # blok 34: pasy klatek bladoróżowe (o133; względem białego szczytu .97/.86/.84)
+P["klatka_30"] = tynk4([203, 186, 173])     # blok 30: pasy klatek szarobeżowe (o141)
+P["klatka_32"] = tynk4([176, 156, 148])     # blok 32: pasy klatek taupe (o140)
 # 30.11 (właściciel: „każda jedna rzecz ma mieć swoją teksturę”): ogrodzenia przed klatkami 32–40 (o133–o141) — rama z blachy
 # lakierowanej (jak plot_rama_ziel z listy LAKIER), pręty (alfa), siatka osłonowa z tkaniny, murek z betonu, płyty sześciokątne
 P["plot_rama_szara"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [168, 170, 168], "szorst": .5, "metal": .4}
@@ -436,6 +442,14 @@ P["sor_litery"] = {"tex": None, "kol": [246, 247, 248], "szorst": .5, "alfa": "s
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
+
+# 30.11 (właściciel 15:17: „wszystko ma mieć swoją teksturę — trawa jest trawą, okno oknem, elewacja elewacją”): ostatnie gładkie
+# materiały, które nie są szkłem ani światłem, dostają skan — blacha lakierowana, tynk, liście. Gładkie zostają tylko szyby,
+# ekrany, klosze, soczewki sygnalizatorów, poliwęglan i woda (odbijają niebo albo świecą).
+for _k in ("tablica_bar", "paczkomat_szczelina", "wiata_smiec_panel", "market_bialy", "wozek_raczka", "b40_okap"):
+    if _k in P and not P[_k].get("tex"): P[_k] = dict(P[_k], tex="lakier_blacha", m=2.5, szorst=max(.45, P[_k].get("szorst", .5)))
+if "p38_sufit" in P and not P["p38_sufit"].get("tex"): P["p38_sufit"] = dict(tynk(P["p38_sufit"]["kol"]), szorst=.9)
+if "zywoplot_donica" in P: P["zywoplot_donica"] = dict(P["zywoplot"])
 
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "."); out.mkdir(parents=True, exist_ok=True)

@@ -481,7 +481,11 @@ FRONT_ZRODLO = {"36": "ZDJĘCIE (o22, o134): klatki od zachodu",
                 "32": "ZDJĘCIE (o140; właściciel 30.11 14:30: „wejścia takie same jak 30”, za zielonym płotem): klatki od wschodu",
                 "34": "ZDJĘCIE (o133, Street View 10.2025): klatki od wschodu, od garaży"}
 # 30.11: wysokość dolnego pasa ze zdjęć (nad nadprożami okien parteru); reszta bloków — blok4.PAS_DOL
-PAS_DOL_ZDJ = {"36": 3.35, "32": 3.45}   # 36: o22; 32: o140 (łososiowo-szarobeżowy pas szczytu i frontu)
+PAS_DOL_ZDJ = {"36": 3.35, "32": 3.7, "30": 3.7}   # 36: o22; 30, 32: o141, o140 — pas sięga do 40% między nadprożem parteru a parapetem 1. p.
+OKNA_WASKIE = {"30", "32", "34"}          # 30.11 (o141, o140, o133): od strony wejść tylko wąskie okna parami
+# 30.11 (o133): pierwsza klatka bloku 34 tuż przy szczycie południowym (środek ~4 m od narożnika); kolejne co 15,7 m jak w 30
+# — ZAŁOŻENIE dla 2. i 3. klatki (brak zdjęcia północnej części frontu 34)
+KLATKI_OD_PLD = {"34": [4.0, 19.7, 35.4]}
 PN = np.array([0., 1.])
 MODELE = []      # obrysy budynków postawionych modelem (teren je omija)
 PRZEDPOLA = []   # (A, B, normalna na zewnątrz, maks. głębokość, materiał) — kostka od ściany wejściowej do jezdni
@@ -537,15 +541,17 @@ def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
     R_ = lambda u0, u1, z0, z1: Polygon([tuple(Pm(u, z)) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))]).buffer(0)
     Zv = np.array([math.sin(math.radians(k)), math.cos(math.radians(k))]); o_ = np.array([ox, oz])
     lok = lambda P: (float((np.asarray(P) - o_) @ X), float((np.asarray(P) - o_) @ Zv))     # mapa -> (x, z) lokalne
-    kl = [L * (2 * i + 1) / 6 for i in range(3)]
+    kl = [(x_ if pol else L - x_) for x_ in kl_x] if kl_x else [L * (2 * i + 1) / 6 for i in range(3)]   # u środków klatek
     W_ = wyposazenie
     if nr == "34":
         z0, z1 = -2.6, -4.4
         teren.TRAWA_EXTRA.append(R_(-.5, L + .5, z0, .5))
         teren.KOSTKA_EXTRA.append(R_(-9.0, L, z1, z0))
         for c in kl: teren.KOSTKA_EXTRA.append(R_(c - 1.0, c + 1.0, z0 - .05, -.2))
-        teren.SZESC_EXTRA.append(R_(-8.6, -4.8, z1 - .7, z0 + .6))
-        pts = [tuple(Pm(-.8, z0 + .2)), tuple(Pm(-4.6, z0 + .2)), tuple(Pm(-4.6, W - .5))]
+        teren.SZESC_EXTRA.append(R_(-9.0, -6.3, z1 - .7, z0 + .3))
+        # o133: murek z barierką biegnie w poprzek przed szczytem (od lewej krawędzi ścieżki na zachód), nie wzdłuż ścieżki —
+        # wzdłuż ścieżki po lewej są krzewy
+        pts = [tuple(Pm(-6.0, z0 + .2)), tuple(Pm(-6.0, W - .5))]
         W_.PRZED.append(("murek_barierka_34", lambda S, pts=pts: W_.murek_barierka(S, pts)))
     elif nr == "36":
         z0, z1 = -3.0, -4.8
@@ -587,7 +593,7 @@ def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
             W_.PRZED.append(("brama_40", lambda S, a=tuple(g1), b=tuple(pm), c=tuple(g0): (W_.furtka(S, a, b, *ZC, H=1.5), W_.furtka(S, c, b, *ZC, H=1.5))))
         teren.TRAWA_EXTRA.append(R_(-.5, L + .5, z0, .5))
         teren.KOSTKA_EXTRA.append(R_(-12.0 if nr == "32" else -10.0, L, z1, z0))
-        for c in (kl if nr == "32" else [(x_ if pol else L - x_) for x_ in (kl_x or [])]):
+        for c in kl:
             teren.KOSTKA_EXTRA.append(R_(c - 1.0, c + 1.0, z0 - .05, -.2))
 
 
@@ -622,22 +628,28 @@ def bloki(d, dst):
         szb = ("E" if strona == "W" else "W") if nr == "38" else None
         pas_stary = blok4.PAS_DOL
         if nr in PAS_DOL_ZDJ: blok4.PAS_DOL = PAS_DOL_ZDJ[nr]   # o22, o140: pas dołu sięga nad okna parteru (nadproże 3,10 m)
+        blok4.SZCZYT_BEZ_PASA = nr == "34"                        # o133: szczyt 34 biały do cokołu
+        blok4.SZCZYT_OKNA_FRONT = nr in ("32", "34")              # o140, o133: okna szczytu przy narożniku od wejść
+        pol_ = bool(X @ PN > 0)
+        kl_c = [u if pol_ else L - u for u in KLATKI_OD_PLD[nr]] if nr in KLATKI_OD_PLD else [L * (2 * i + 1) / 6 for i in range(3)]
         try:
             S, okien = blok4.zbuduj(L, W, nr, BLOKI4[nr], klatki=3, seed=int(nr), napis_szczyt="napis_blok_" + nr, napis_strona=strona, szczyt_bal=szb,
-                                    bal_rog="front" if f[0] < 0 else "tyl", klatka_dol="cokol4" if nr == "38" else None)   # o19: wejście w miętowym obramieniu (cokol4 -> cokol_mieta niżej)
+                                    bal_rog="front" if f[0] < 0 else "tyl", klatka_dol="cokol4" if nr == "38" else None,   # o19: wejście w miętowym obramieniu (cokol4 -> cokol_mieta niżej)
+                                    kl_c=kl_c, waskie=nr in OKNA_WASKIE)
         finally:
-            blok4.PAS_DOL = pas_stary
+            blok4.PAS_DOL = pas_stary; blok4.SZCZYT_BEZ_PASA = False; blok4.SZCZYT_OKNA_FRONT = False
         if nr == "36":                                    # o22: pasy klatek beżowe jak pas dołu
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_bez")] = S.cz.pop((g_, m_))
-        if nr == "34":                                    # o133: pasy klatek wrzosowe (szaroróżowe) między ochrowymi polami
-            for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_wrzos")] = S.cz.pop((g_, m_))
+        KL_MAT = {"34": "klatka_wrzos", "30": "klatka_30", "32": "klatka_32"}   # o133, o141, o140: barwa pasów klatek ze zdjęć
+        if nr in KL_MAT:
+            for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, KL_MAT[nr])] = S.cz.pop((g_, m_))
         if nr == "38":                                    # o18, o20: cokół bloku 38 jest miętowy, nie szary
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "cokol4"]: S.cz[(g_, "cokol_mieta")] = S.cz.pop((g_, m_))
             # o19, o21: pasy klatek oliwkowe (okienka co pół kondygnacji, brązowe drzwi wejściowe)
             for (g_, m_) in [k_ for k_ in S.cz if k_[1] == "klatka4"]: S.cz[(g_, "klatka_oliwka")] = S.cz.pop((g_, m_))
         przenies(S, dst, "b" + nr, k, ox, oz); MODELE.append(b["poly"])
         if nr in ("32", "34", "36"):
-            przed_klatkami(d, nr, k, ox, oz, L, W, X)
+            przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_c)
         elif nr not in ("36", "38"):
             PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 12.0, "kostka"))
         else:

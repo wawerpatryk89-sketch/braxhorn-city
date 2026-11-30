@@ -63,14 +63,14 @@
    "W": 12.93,
    "kat": -104.23,
    "front": "ZDJĘCIE (o140; właściciel 30.11 14:30: „wejścia takie same jak 30”, za zielonym płotem): klatki od wschodu",
-   "trojkatow": 14674
+   "trojkatow": 12934
   },
   "30": {
    "L": 47.2,
    "W": 11.41,
    "kat": -104.48,
    "front": "występy klatek w OSM",
-   "trojkatow": 14734
+   "trojkatow": 12934
   },
   "38": {
    "L": 45.16,
@@ -84,7 +84,7 @@
    "W": 10.93,
    "kat": -104.45,
    "front": "ZDJĘCIE (o133, Street View 10.2025): klatki od wschodu, od garaży",
-   "trojkatow": 13674
+   "trojkatow": 12950
   }
  },
  "male": {
@@ -533,7 +533,7 @@
  "teren": {
   "jezdnie": 34355,
   "parkingi": 19226,
-  "chodniki": 40767,
+  "chodniki": 40772,
   "trawa": 144929,
   "boiska": 3278,
   "place_zabaw": 1594,
@@ -569,5 +569,5 @@
   "murek_barierka_34": 1,
   "paliki": 60
  },
- "trojkatow": 888555
+ "trojkatow": 884208
 }

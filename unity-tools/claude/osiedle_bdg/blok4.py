@@ -33,6 +33,8 @@ PROG, KL_DRZWI, DRZWI_H = 0.12, 1.00, 2.10
 KL_OKNO_W, KL_OKNO_H = 0.55, 0.62
 KL_OKNO0 = PROG + DRZWI_H + .45 + .12 + .45          # pierwsze okienko nad daszkiem
 KLATKA_DOL = None          # materiał dolnej części pasa klatki do daszku (blok 38, o19: miętowy jak cokół) — ustawia zbuduj
+SZCZYT_OKNA_FRONT = False  # 30.11 (o140, o133): pion okien szczytu przy narożniku od strony wejść — ustawia osiedle.py
+SZCZYT_BEZ_PASA = False    # 30.11 (o133, blok 34): szczyt biały do cokołu, bez dolnego pasu — ustawia osiedle.py na czas budowy
 
 
 def sciana_pola(g, o, t, L, H, okna, pola, uv1=None):
@@ -78,13 +80,37 @@ def pola_fasady(L, H, kl, nr_kol, przes=0.0):
     return pola
 
 
-def front(L, kl_c, nr_kol):
+def okna_waskie(L, kl):
+    """30.11 (o141 blok 30, o140 blok 32, o133 blok 34 — Street View 10.2025): od strony wejść tylko wąskie okna (kuchnie,
+    łazienki) parami: między szczytem a pierwszą klatką jedna para, między klatkami trzy pary (przy każdej klatce i w środku);
+    odcinek krótszy niż 3,5 m — jedno okno. Zwraca listę (u0, u1) otworów na jednej kondygnacji."""
+    W_, PRZERWA = .6, .45
+    granice = [0.0] + [x for (a, b) in kl for x in (a, b)] + [L]
+    out = []
+    for s0, s1 in zip(granice[::2], granice[1::2]):
+        s0_, s1_ = s0 + (.6 if s0 == 0 else .5), s1 - (.6 if s1 == L else .5)
+        dl = s1_ - s0_
+        if dl < 1.0: continue
+        if dl < 3.5:
+            c = (s0_ + s1_) / 2; out.append((c - W_ / 2, c + W_ / 2)); continue
+        n = max(1, int(round(dl / 4.3)))
+        for i in range(n):
+            c = s0_ + dl * (2 * i + 1) / (2 * n)
+            out += [(c - PRZERWA / 2 - W_, c - PRZERWA / 2), (c + PRZERWA / 2, c + PRZERWA / 2 + W_)]
+    return out
+
+
+def front(L, kl_c, nr_kol, waskie=False):
     """Ściana z wejściami (z = 0, patrzy na -Z; t = +X... widz od południa patrzy na północ: prawa ręka = +X)."""
     S = B.S
     o = np.array([0., 0, 0]); t = np.array([1., 0, 0])
     kl = [(c - KL_W / 2, c + KL_W / 2) for c in kl_c]
     okna = []
-    for k in range(N_KOND):
+    if waskie:
+        for k in range(N_KOND):
+            fl = POZIOM0 + k * KOND
+            for (u0, u1) in okna_waskie(L, kl): okna.append((u0, u1, fl + PARAPET, fl + PARAPET + OKNO_H, "okno", k))
+    for k in range(N_KOND if not waskie else 0):
         fl = POZIOM0 + k * KOND
         for (a, b) in kl:
             for strona in (-1, 1):
@@ -187,13 +213,15 @@ def szczyt(L, W, strona, nr_kol, napis=None, balkony=False, seed=0, rog="tyl"):
     for k in range(N_KOND):
         fl = POZIOM0 + k * KOND
         if not balkony:
-            okna.append((W * .36 - .45, W * .36 + .45, fl + PARAPET, fl + PARAPET + OKNO_H * .85, "klatka", k)); continue
+            # 30.11 (o140, o133): w szczytach 32 i 34 pion okien ~1/4 szerokości od narożnika ze ścianą wejść
+            uo = (W * .25 if strona == "E" else W * .75) if SZCZYT_OKNA_FRONT else W * .36
+            okna.append((uo - .45, uo + .45, fl + PARAPET, fl + PARAPET + OKNO_H * .85, "klatka", k)); continue
         for (a_, b_, rodz, v0, v1) in ((1.05, 1.85, "drzwi", fl + .05, fl + PARAPET + OKNO_H), (2.05, 2.75, "klatka", fl + PARAPET, fl + PARAPET + OKNO_H),
                                        (4.30, 4.95, "klatka", fl + PARAPET, fl + PARAPET + OKNO_H), (6.40, 7.90, "okno", fl + PARAPET, fl + PARAPET + OKNO_H)):
             if rodz == "drzwi" and k == 0: rodz, v0 = "okno", fl + PARAPET
             u0, u1 = U(a_, b_); okna.append((u0, u1, v0, v1, rodz, k))
         if k > 0: bal.append((*U(.75, 3.05), fl))
-    pola = [(0, W, 0, COKOL, "cokol4"), (0, W, COKOL, PAS_DOL, "pas_dol_%d" % nr_kol)]
+    pola = [(0, W, 0, COKOL, "cokol4"), (0, W, COKOL, PAS_DOL, ("szczyt4_%d" if SZCZYT_BEZ_PASA else "pas_dol_%d") % nr_kol)]
     if napis:
         NAP = (W * .5, W - .5, DACH - 2.6, DACH - .5)
         pola += [(0, W, PAS_DOL, NAP[2], "szczyt4_%d" % nr_kol), (0, NAP[0], NAP[2], NAP[3], "szczyt4_%d" % nr_kol),
@@ -225,15 +253,16 @@ def dach4(L, W, seed):
             S.box(g, "stal", np.array([xx, DACH + 1.25, z - .3]), np.array([1., 0, 0]), UP, np.array([0., 0, 1]), .06, .3, .06)
 
 
-def zbuduj(L, W, nr, nr_kol, klatki=3, seed=0, napis_szczyt=None, napis_strona="W", szczyt_bal=None, bal_rog="tyl", klatka_dol=None):
+def zbuduj(L, W, nr, nr_kol, klatki=3, seed=0, napis_szczyt=None, napis_strona="W", szczyt_bal=None, bal_rog="tyl", klatka_dol=None,
+           kl_c=None, waskie=False):
     """Nowa siatka bloku. Kolory: pas_dol_<k>, pole_a_<k>, pole_b_<k>, szczyt4_<k> (paleta w podglądzie / materiały)."""
     global KLATKA_DOL
     stare = (B.POZIOM0, B.KOND, B.S, B.okno_nr[0]); KLATKA_DOL = klatka_dol
     B.POZIOM0, B.KOND = POZIOM0, KOND
     B.S = Siatka(); B.okno_nr[0] = 0
     try:
-        kl_c = [L * (2 * i + 1) / (2 * klatki) for i in range(klatki)]
-        front(L, kl_c, nr_kol); tyl(L, W, nr_kol, seed, bez_bal=szczyt_bal)
+        kl_c = kl_c or [L * (2 * i + 1) / (2 * klatki) for i in range(klatki)]
+        front(L, kl_c, nr_kol, waskie); tyl(L, W, nr_kol, seed, bez_bal=szczyt_bal)
         szczyt(L, W, "W", nr_kol, napis_szczyt if napis_strona == "W" else None, balkony=szczyt_bal == "W", seed=seed, rog=bal_rog)
         szczyt(L, W, "E", nr_kol, napis_szczyt if napis_strona == "E" else None, balkony=szczyt_bal == "E", seed=seed, rog=bal_rog)
         dach4(L, W, seed)

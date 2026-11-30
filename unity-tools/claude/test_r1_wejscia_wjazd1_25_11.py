@@ -492,3 +492,20 @@ def test_bloki_32_34_36_40_przed_klatkami_wg_zdjec_30_11():
     for k in ("brama_przesuwna_32", "furtka_32", "plot_zielony_32_wsch", "murek_barierka_34", "plot_szary_36", "furtka_36", "plot_zielony_40", "brama_40"):
         assert wy.get(k) == 1, k
     assert op["teren"]["chodniki"] > 0
+
+
+def test_bloki_30_32_34_elewacje_wg_o140_o141_o133():
+    """30.11 (o141 blok 30, o140 blok 32, o133 blok 34): od strony wejść tylko wąskie okna parami (między szczytem a klatką
+    jedna para, między klatkami trzy); pas dołu 30 i 32 do 3,7 m; 34 bez ciemnego pasa, szczyt biały do cokołu, pierwsza
+    klatka ~4 m od szczytu płd.; okna szczytów 32 i 34 przy narożniku od wejść; ostatnie gładkie materiały nie-szklane z teksturą."""
+    import osiedle as O
+    import blok4
+    import paleta
+    kl = [(c - blok4.KL_W / 2, c + blok4.KL_W / 2) for c in (47.2 / 6, 47.2 / 2, 47.2 * 5 / 6)]
+    ok = blok4.okna_waskie(47.2, kl)
+    assert all(abs((b - a) - .6) < 1e-6 for a, b in ok) and len(ok) == 2 * (1 + 3 + 3 + 1)
+    assert O.OKNA_WASKIE >= {"30", "32", "34"} and O.PAS_DOL_ZDJ["30"] == O.PAS_DOL_ZDJ["32"] == 3.7
+    assert O.KLATKI_OD_PLD["34"][0] < 5
+    assert paleta.P["pas_dol_3"]["kol"] == paleta.P["pole_a_3"]["kol"] and min(paleta.P["szczyt4_3"]["kol"]) > 225
+    for m in ("tablica_bar", "wiata_smiec_panel", "market_bialy", "p38_sufit", "b40_okap"): assert paleta.P[m].get("tex"), m
+    assert paleta.P["zywoplot_donica"].get("wlasna")
