@@ -117,7 +117,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
                             fl = 0 if f == 0 else p0 + (f - 1) * hk
                             if f == 0 and i in osie_wej:
                                 okna.append((c - .6, c + .6, .45, 2.65, "drzwi", 0)); continue
-                            if f == kond - 1 and sp.get("gora_mat"):   # 30.11 (o45, o95): ostatnia kondygnacja z małymi oknami
+                            if f == kond - 1 and sp.get("gora_mat") and not (sp.get("gora_bez_frontu") and czy_front):   # 30.11 (o45, o95): ostatnia kondygnacja z małymi oknami
                                 gw, gh = sp.get("gora_okna", (.7, .9))
                                 okna.append((c - gw / 2, c + gw / 2, fl + 1.0, fl + 1.0 + gh, "klatka", f)); continue
                             if f == 0 and sp.get("market") and not front_ok:
@@ -162,7 +162,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
                 sciana(nazwa, sp["parter_mat"], a + UP * cok, t, n, L, hp, [o_ for o_ in gora if o_[3] <= hp + 1e-6], (L, hp))
                 sciana(nazwa, sp["tynk"], a + UP * (cok + hp), t, n, L, H + att - cok - hp,
                        [(u0, u1, v0 - hp, v1 - hp, r, pp) for (u0, u1, v0, v1, r, pp) in gora if v0 >= hp - 1e-6], (L, H + att))
-            elif sp.get("gora_mat") and kond >= 2:                 # 30.11 (szpital, o45/o95): ostatnia kondygnacja w innym materiale
+            elif sp.get("gora_mat") and kond >= 2 and not (sp.get("gora_bez_frontu") and czy_front):   # 30.11 (szpital, o45/o95): ostatnia kondygnacja w innym materiale
                 hg = p0 + (kond - 2) * hk - cok
                 sciana(nazwa, sp["tynk"], a + UP * cok, t, n, L, hg, [o_ for o_ in gora if o_[3] <= hg + 1e-6], (L, H + att))
                 sciana(nazwa, sp["gora_mat"], a + UP * (cok + hg), t, n, L, H + att - cok - hg,
@@ -228,7 +228,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
             Qd = sor_dach(S, nazwa, P, y, sp.get("front_kier", (0, -1)))
         if sp.get("sor") and fronty:
             import sor                              # 30.11: front, daszek, podjazd na +1 i rampy wg o114–o117, o44–o46, o95
-            sor.front(S, nazwa, max(fronty, key=lambda f: f[4]), H, att)
+            sor.front(S, nazwa, max(fronty, key=lambda f: f[4]), H, att, P)
         if sp.get("dach") == "kamienica":
             # obrys wklęsły (kamienica z oficyną, L/U): części wypukłe (Hertel–Mehlhorn), każda z własnym dachem;
             # krawędź wewnętrzna podziału = szczyt (jak przy sąsiedzie). Wypukła część: połacie bez „nurkowania” pod okap.

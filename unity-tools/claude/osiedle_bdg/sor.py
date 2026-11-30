@@ -78,6 +78,21 @@ def _szklenie(S, g, tynk, o, t, L, H, okna, rama=None, szyba=None):
         d["i"] += [b0 + q for q in cz["i"]]
 
 
+def slepe(P, fk=(0, -1)):
+    """Krótkie ściany od frontu po bokach wklęsłego frontu (o115: gładka biała ściana obok przeszklonej klatki, bez okien) —
+    obszar dla ogolny.zbuduj(sp["slepe"]): ściana, przed którą punkt 0,8 m leży w tym obszarze, nie dostaje okien.
+    Bufor z płaskim końcem, żeby nie ślepić narożnych okien sąsiednich ścian."""
+    from shapely.ops import unary_union
+    ex = list(shapely.geometry.polygon.orient(P, 1.0).exterior.coords); f = np.array(fk, float); kaw = []
+    for (x0, z0), (x1, z1) in zip(ex, ex[1:]):
+        a, b = np.array([x0, z0]), np.array([x1, z1]); Le = float(np.linalg.norm(b - a))
+        if not 2.5 < Le < 8.0: continue
+        t_ = (b - a) / Le; n_ = np.array([t_[1], -t_[0]])
+        if P.contains(shapely.geometry.Point(*((a + b) / 2 + n_ * .3))): n_ = -n_
+        if n_ @ f > .5: kaw.append(shapely.geometry.LineString([tuple(a), tuple(b)]).buffer(1.2, cap_style=2))
+    return unary_union(kaw) if kaw else None
+
+
 def _wygladz(pts, n=2):
     for _ in range(n):
         o = [pts[0]]
@@ -109,7 +124,7 @@ def wstega(S, g, os_, h0, h1, szer=SZER):
             S.quad(g, "sor_beton", a0 - UP * .3, a1 - UP * .3, a1 + UP * (hs[i] + .9), a0 + UP * (hs[i] + .9), kier=T[i] * k)
 
 
-def front(S, g, f, H, att=.6):
+def front(S, g, f, H, att=.6, P=None):
     a, b, t, n, L = f
     C = (a + b) / 2; R = L / 2; e = 1.0 if t[0] > 0 else -1.0            # e: znak u w stronę wschodu
     dep = lambda u: STRZ * (1 - (u / R) ** 2)
@@ -232,6 +247,26 @@ def front(S, g, f, H, att=.6):
             S.tri_list(g, "sor_rama", [c_ + UP * (hh + .48), p0, p1], nrm(UP + (t * math.cos((f0 + f1) / 2) + n * math.sin((f0 + f1) / 2)) * .4), tuple(t), [(0, 0), (0, 1), (1, 1)], None,
                        [0, 1, 2] if np.cross(p0 - c_, p1 - c_)[1] < 0 else [0, 2, 1])
             S.tri_list(g, "sor_rama", [c_ + UP * (hh + .26), p0, p1], (0., -1., 0.), tuple(t), [(0, 0), (0, 1), (1, 1)], None, [0, 1, 2] if np.cross(p0 - c_, p1 - c_)[1] > 0 else [0, 2, 1])
+    # bok zachodni (o115): w narożniku skrzydła zachodniego, na krótkiej ścianie od frontu, pionowy pas przeszklonej klatki
+    # na całą wysokość — 18 tafli w białych ramach, pas wysunięty 15 cm przed ścianę
+    if P is not None:
+        ex = list(shapely.geometry.polygon.orient(P, 1.0).exterior.coords); best = None
+        for (x0, z0), (x1, z1) in zip(ex, ex[1:]):
+            p0_, p1_ = np.array([x0, 0., z0]), np.array([x1, 0., z1]); Le = float(np.linalg.norm(p1_ - p0_))
+            if Le < 2.5: continue
+            te = (p1_ - p0_) / Le; ne = np.cross(UP, te); m_ = (p0_ + p1_) / 2
+            if P.contains(shapely.geometry.Point(*((m_ + ne * .3)[[0, 2]]))): ne = -ne
+            if np.dot(ne, n) < .5 or np.linalg.norm(m_ - C) < 1.0: continue          # tylko ściany od frontu, bez cięciwy frontu
+            w0, w1 = (p0_, p1_) if np.dot(p0_ - C, t) * e < np.dot(p1_ - C, t) * e else (p1_, p0_)
+            if best is None or np.dot(m_ - C, t) * e < best[0]: best = (np.dot(m_ - C, t) * e, w0, w1, ne)
+        if best:
+            _, A_, B_, ns = best; ts = nrm(B_ - A_); ws, hs = 1.6, H + att - .3
+            st = A_ + ts * .25
+            S.box(g, "szpital_bialy", st, ts, UP, ns, ws, hs, .15, bez=("-z", "+z"))
+            hp = hs / 18
+            tafle = [(.15, ws - .15, k * hp + .18, (k + 1) * hp - .04, "wit", 0) for k in range(18)]
+            ss = ts if np.dot(np.cross(UP, ts), ns) > 0 else -ts
+            _szklenie(S, g, "szpital_bialy", (st if ss is ts else st + ts * ws) + ns * .15, ss, ws, hs, tafle, szyba="sor_szyba_pas")
     # rampy: od krawędzi płyty w dół (osie z OSM, wygładzone), murki po obu stronach
     for os_, strona in ((RAMPA_W, -1.0), (RAMPA_E, 1.0)):
         pts = _wygladz(os_); gran = (UW if strona < 0 else UE) - .05

@@ -360,7 +360,7 @@ def test_sor_front_podjazd_na_plus_jeden_wg_zdjec():
     assert paleta.P["sor_panel"]["tex"] == "plyty_szare" and paleta.P["sor_daszek"]["tex"] == "blacha_rabek" and "blacha_rabek" in paleta.SREDNIE
     fr = (ROOT / "unity-tools/claude/fetch_region.py").read_text(encoding="utf-8")
     assert '"box_profile_metal_sheet"' in fr and 'odbarwiona(report, "box_profile_metal_sheet", "blacha_rabek")' in fr
-    assert len(S.cz[("s", "sor_szyba")]["v"]) >= 14 * 4 and len(S.cz[("s", "sor_szyba_pas")]["v"]) == 18 * 4
+    assert len(S.cz[("s", "sor_szyba")]["v"]) >= 14 * 4 and len(S.cz[("s", "sor_szyba_pas")]["v"]) == 36 * 4
     v = np.array(S.cz[("s", "sor_panel")]["v"]); assert len(v) == 4 and abs(np.ptp(v[:, 1]) - 6.0) < 1e-6
     szer = float(np.linalg.norm(v[:, [0, 2]].max(0) - v[:, [0, 2]].min(0))); assert 18.5 < szer < 19.5, "panel 19 × 6 m (o114)"
     # podjazd: jezdnia płyty na +3,7; rampy schodzą do terenu; pod płytą przejazd (ściana dolna z otworem)
@@ -411,4 +411,19 @@ def test_pawilon_lozkowy_bialy_szczyt_i_szara_ostatnia_kondygnacja():
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
     assert 'gora_mat="szpital_panel"' in src and 'tynk="szpital_bialy", cokol="szpital_bialy", gora_mat="szpital_bialy"' in src
     assert paleta.P["szpital_okno_pom"]["kol"][0] > paleta.P["szpital_okno_pom"]["kol"][2] + 100
-    g = (ROOT / "unity-tools/claude/osiedle_bdg/ogolny.py").read_text(encoding="utf-8"); assert 'elif sp.get("gora_mat") and kond >= 2:' in g
+    g = (ROOT / "unity-tools/claude/osiedle_bdg/ogolny.py").read_text(encoding="utf-8"); assert 'elif sp.get("gora_mat") and kond >= 2' in g
+
+
+def test_sor_bok_zachodni_klatka_i_brzoskwiniowa_gora():
+    """30.11 (o115, o117): bok zachodni SOR — pionowy pas przeszklonej klatki przy narożniku frontu, ostatnia kondygnacja
+    boków w brzoskwiniowym pasie z szerokimi oknami; ściany zwrócone do frontu bez pasa."""
+    import ogolny
+    import osiedle as O
+    import sor
+    d = O.wczytaj(); b = [x for x in d["budynki"] if "SOR" in (x.get("nazwa") or "")][0]
+    sp = dict([s for s in O.SPEC if s[0] == "SOR"][0][1]); assert sp.get("gora_bez_frontu") and sp["gora_mat"] == "szpital_brzoskwinia"
+    S = ogolny.zbuduj(sor.obrys(b["poly"]), sp, "s")
+    assert len(S.cz[("s", "sor_szyba_pas")]["v"]) // 4 == 18 + 18, "po 9 tafli przy panelu + 18 w klatce boku"
+    v = np.array(S.cz[("s", "szpital_brzoskwinia")]["v"]); assert v[:, 1].min() > sp["parter"] + 3 * sp["h_kond"]
+    sl = sor.slepe(sor.obrys(b["poly"])); assert sl is not None and 10 < sl.area < 45, "dwie krótkie ściany przy froncie bez okien"
+    assert "sor.slepe(P" in (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")

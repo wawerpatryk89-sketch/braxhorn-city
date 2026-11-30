@@ -32,6 +32,7 @@ SPEC = [
                        zr="ZDJ IMG_1577 (front od Skłodowskiej: witryny pasażu w parterze, pas okien piętra) i IMG_1730 (tył: biała hala, niebieski pas); bez nazwy i logo (decyzja 16:49)")),
     ("Pawilon Łóżkowy", dict(kond=6, h_kond=3.3, parter=3.8, tynk="szpital_krem", cokol="szpital_brzoskwinia", h_cokol=3.0, okna=(3.0, 1.6, 1.5, .9), zr="OSM 5 p., lotnicze IMG_1751 (kremowy, parter ceglasty)")),
     ("SOR", dict(kond=6, h_kond=3.15, parter=3.7, tynk="szpital_bialy", okna=(2.6, 1.3, 1.5, .9), ladowisko=True, sor=True, front_kier=(0, -1),
+                 gora_mat="szpital_brzoskwinia", gora_okna=(1.9, 1.2), gora_bez_frontu=True,   # o115: ostatnia kondygnacja boków w brzoskwiniowym pasie, szerokie ciemne okna; ściany od frontu białe
                  zr="ZDJ o114–o117 (internet), Street View 10.2025 o44–o46, o95, satelita o80: biały, 5 kond. nad podjazdem, wklęsły front z szarym panelem i napisem, wejście na +1 pod daszkiem, rampy")),
     ("Budynek F", dict(kond=5, h_kond=3.4, tynk="szpital_krem", cokol="szpital_cegla", h_cokol=3.0, okna=(3.2, 1.6, 1.5, .9), zr="lotnicze IMG_1751 (kremowy, 5–6 kond., parter ceglasty)")),
     ("Budynek A ", dict(kond=1, h_kond=3.6, tynk="szpital_szary", zr="OSM 1 p.")),
@@ -144,6 +145,7 @@ def inne(d, dst):
         if sp.get("sor"):                       # 30.11: „nos” obrysu OSM to daszek nad podjazdem, nie ściana (sor.py)
             import sor
             P = sor.obrys(P, sp.get("front_kier", (0, -1)))
+            sp = dict(sp, slepe=sor.slepe(P, sp.get("front_kier", (0, -1))))   # o115: krótkie ściany przy froncie bez okien
         # 25.11: wejście od strony najbliższej drogi albo chodnika (ogolny.wejscie)
         bl = [LineString(u["linia"]) for u in d["ulice"] if len(u["linia"]) > 1 and LineString(u["linia"]).distance(P) < 60]
         sp = dict(sp, dojscia=unary_union(bl) if bl else None)
