@@ -665,10 +665,15 @@ class Opony(unittest.TestCase):
     def test_bundles_and_walls_where_real_tracks_put_them(self):
         # owner 30.11 15:52-15:54 ("Te opony to też jakiś żart … byle jak, byle gdzie i nawet funkcji swojej nie spełniają",
         # "opony na zakrętach wysoko dość, minimum 4 … 4-5"): walls round the OUTSIDE of every turn of 60 deg+ on the field and
-        # the start, every hairpin of 150 deg+ in the woods, from 6 m before it to 85 % round; five high, the ends four
-        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 150f, ObjecieZakretu = .85f,", OPONY)
+        # the start, every hairpin of 150 deg+ in the woods, along the turn's arc only (16:05 "tylko na zakrętach"), on a level
+        # ledge at the track's height (16:04 "Skoro trasa jest wyżej?"); five high, the ends four
+        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 150f,", OPONY)
+        self.assertIn("float s0 = o.s[a], s1 = o.s[b];", OPONY)
+        self.assertIn("public const float PolkaSzer = 2.5f;", OPONY)
+        self.assertIn("dd = Mathf.Max(0f, e - brzeg - BraxChampionsOponyKladow.Polka(i, u));", TOR)
+        self.assertGreater(2.5, const("OdPobocza", OPONY) + 2 * .3)                 # the stacks on the ledge, not on its edge
         self.assertIn("if (!start && kat < (T.WLesie(o.w[sz]) ? MinKatLasu : MinKatSciany)) continue;", OPONY)
-        self.assertIn("float sg = -Mathf.Sign(o.kr[sz]);", OPONY)
+        self.assertIn("lista.Add(new Odcinek { s0 = s0, s1 = s1, sg = -Mathf.Sign(o.kr[sz]), a = a, b = b });", OPONY)   # the outside
         self.assertIn("bool start = k == pierwszy;", OPONY)
         self.assertIn("StosSciany = 5, StosKonca = 4;", OPONY)
         self.assertGreater(const("OdPobocza", OPONY), .5 + .1)                     # the stakes stand 0.5 m past the shoulder

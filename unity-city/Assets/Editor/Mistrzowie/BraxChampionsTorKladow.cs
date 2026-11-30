@@ -376,8 +376,10 @@ public static class BraxChampionsTorKladow
             if (e <= brzeg) h = Tor(i, u) - .35f;
             else
             {
-                // the fill 1:1.25 (a jump's, a berm's side), the cut 1:1 (the ford's banks): built of earth, so they read as jumps
-                float he = Tor(i, Mathf.Sign(u) * brzeg) - .1f, dd = e - brzeg;
+                // the fill 1:1.25 (a jump's, a berm's side), the cut 1:1 (the ford's banks): built of earth, so they read as jumps;
+                // on a turn's outside with its tyre wall a level ledge first, at the track's height (owner 30.11 16:04 "Skoro
+                // trasa jest wyżej?" - the wall had stood at the fill's foot, below the track), then the fill
+                float he = Tor(i, Mathf.Sign(u) * brzeg) - .1f, dd = Mathf.Max(0f, e - brzeg - BraxChampionsOponyKladow.Polka(i, u));
                 h = he + Mathf.Clamp(h - he, -dd / 1.25f, dd / 1.0f);
             }
             ziemia = Mathf.Max(Mathf.Abs(h - nat) - .2f, brzeg + 1.5f - e);
