@@ -21,7 +21,8 @@ from build_harbour_signs import CAP, FPS, _TT, CMAPS, FONT_FILES, _advance, _fon
 from matplotlib.textpath import TextPath
 from shapely.geometry import Polygon
 
-CHARSET = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'ĄĆĘŁŃÓŚŹŻÉÜÖ' '0123456789' "-/•.,:&'()!+#%")   # % for the shops' offers (16.11)
+CHARSET = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ' 'ĄĆĘŁŃÓŚŹŻÉÜÖ' '0123456789' "-/•.,:&'()!+#%°")   # % for the shops' offers (16.11)
+# ° (30.11): the aquapark's SAUNA FIŃSKA 90°C / ŁAŹNIA PAROWA 45°C signs lost it (build 65: DO POPRAWKI LETTER_KIT_GLYPH)
 BEVEL = .02          # in cap units: 2 mm on a 10 cm number
 
 

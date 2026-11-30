@@ -90,10 +90,12 @@ public static partial class BraxChampionsCasinoT11
         // Washable matte white walls, white structural columns and a white
         // reinforced ceiling ONLY below grade. The casino facade remains cream,
         // dark graphite and champagne gold as in the owner's reference photo.
-        garageWhite=Surface("B1_clean_white_wall_and_columns",new Color(.975f,.978f,.965f),false,false);
-        garageWhite.SetFloat("_Roughness",.82f);
-        garageWhiteBeam=Surface("B1_white_structural_roof_beams",new Color(.92f,.93f,.92f),false,false);
-        garageWhiteBeam.SetFloat("_Roughness",.76f);
+        // 30.11 (owner: "tekstury na każdej ścianie"): white PAINT on the concrete - the Poly Haven painted wall scan, white
+        // (as the apartments' walls), not a flat colour
+        garageWhite=BraxChampionsFoundation.SourceMaterial("B1_clean_white_wall_and_columns",BraxChampionsFoundation.InteriorPaintSlug,2.0f,
+            BraxChampionsFoundation.PaintTint(new Color(1.20f,1.20f,1.19f)));
+        garageWhiteBeam=BraxChampionsFoundation.SourceMaterial("B1_white_structural_roof_beams",BraxChampionsFoundation.InteriorPaintSlug,2.0f,
+            BraxChampionsFoundation.PaintTint(new Color(1.12f,1.13f,1.12f)));
         // Black, real original Poly Haven 2K asphalt. Separate material prevents
         // the underground surface tint from darkening VIP/TAXI roads outside.
         garageBlackAsphalt=BraxChampionsCasinoPbr2K.Create(output,"t11_B1_black_asphalt",
@@ -779,7 +781,7 @@ public static partial class BraxChampionsCasinoT11
                     x,-2.4f,z,.78f,3.44f,.78f,true,true);
                 // White column base is seated on the asphalt, not floating.
                 B(basement,"B1 WHITE column protective plinth",garageWhite,
-                    x,-4.015f,z,1.0f,.18f,1.0f,false);
+                    x,-4.015f,z,1.0f,.18f,1.0f,false,true);
             }
 
         // Eight real economical vertex lights, not emissive-only decorations:
@@ -892,7 +894,7 @@ public static partial class BraxChampionsCasinoT11
         B(shell,"T11 B1 solid WALKABLE roof over left-turn tunnel",paving,
             44.225f,.0775f,23f,10.15f,.26f,12f,true,true);
         B(shell,"T11 B1 WHITE ceiling underside under turn roof",garageWhite,
-            44.225f,-.063f,23f,10.15f,.015f,12f,false);
+            44.225f,-.063f,23f,10.15f,.015f,12f,false,true);
         // All exterior asphalt around T11 shares one exact finish elevation:
         // top y=.2485. Junctions meet EDGE-TO-EDGE; no duplicated road slabs.
         // The stone plot base finishes at y=.2075, so the wearing course begins

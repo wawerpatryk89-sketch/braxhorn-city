@@ -84,7 +84,8 @@ public static partial class BraxChampionsWille
         // in the scanned exterior stucco of the apartments (Poly Haven white_stucco_02, warm clean white), the roofs dark
         // standing-seam metal, the gable frames black steel
         elewacja = BraxChampionsFoundation.SourceMaterial("willa_tynk_elewacja", "white_stucco_02", 2.0f, new Color(1.42f, 1.41f, 1.38f));   // 18.11 his Miami photo's crisp white (was grey)
-        dachBlacha = BraxChampionsHarbour.Surface("willa_dach_blacha_grafit", new Color(.115f, .118f, .125f), .42f, .75f);
+        // 30.11 (owner: "tekstury na każdej ścianie"): the standing-seam roof is real scanned metal (Metal048A), graphite
+        dachBlacha = BraxChampionsFoundation.LibraryMetal("willa_dach_blacha_grafit", new Color(.115f, .118f, .125f));
         stalCzarna = BraxChampionsHarbour.Surface("willa_stal_czarna", new Color(.035f, .035f, .04f), .45f, .85f);
         dachowka = BraxChampionsFoundation.SourceMaterial("willa_dachowka", "clay_roof_tiles_02", 2.5f, new Color(1.0f, 1.0f, 1.0f));
         tynkKrem = BraxChampionsFoundation.SourceMaterial("willa_tynk_kremowy", "white_stucco_02", 2.0f, new Color(1.46f, 1.41f, 1.28f));   // 17.11: ivory as his photo (was grey-brown)

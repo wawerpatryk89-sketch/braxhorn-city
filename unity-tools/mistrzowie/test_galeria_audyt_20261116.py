@@ -311,6 +311,7 @@ class ShopPromotions(unittest.TestCase):
         kit = (ROOT / "unity-tools/mistrzowie/build_letter_kit.py").read_text(encoding="utf-8")
         charset = re.search(r"^CHARSET = (.*)$", kit, re.M).group(1)
         self.assertIn("%", charset)
+        self.assertIn("°", charset)                                        # 30.11: the saunas' 90°C, 45°C
 
 
 class NutritionPostersSpread(unittest.TestCase):
