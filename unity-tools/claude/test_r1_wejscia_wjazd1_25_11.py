@@ -785,6 +785,14 @@ def test_pas_poludniowy_pestalozziego_dwie_drogi_z_miasta_30_11():
     wy = [x for x in d["ulice"] if (x.get("nazwa") or "").startswith("Aleja Stefana Kardynała Wyszy")]
     assert wy and min(z for x in wy for (_, z) in x["linia"]) >= O.WYSZ_KONIEC_Z - 1e-6
     assert "wysz_zawrotka" in u and "zjazd_plaza" in u and any(t.get("osm") == "parking_plaza" for t in d["tereny"])
+    # 1.12: Pestalozziego kończy się na Zamenhofa (bez ślepej jezdni w bloki miasta), droga za halami usunięta, lasek w pasie
+    assert min(z for _, z in u["w46237428"]["linia"]) >= O.PESTALOZZIEGO_KONIEC_Z - 1e-6 and "w217962115" not in u
+    O.WCZYTANE.clear(); O.WCZYTANE.update(d)
+    las = O.las_poly().intersection(teren.OKNO)
+    for x, z in ((-150, -268), (-100, -268), (-15, -290), (60, -291)):
+        assert las.contains(O.Point(x, z)), (x, z)
+    for nm in ("wjazd2", "w165806052", "w1081673692"):
+        assert not las.intersects(O.LineString(u[nm]["linia"]).buffer(2.0)), nm
     # C#: wycięcia, koniec alei, droga 2 w nowych dzielnicach, wycięcie źródła pod osiedlem
     g = (ROOT / "unity-city/Assets/Claude/Runtime/BraxMiastoGranice.cs").read_text(encoding="utf-8")
     assert "public const float AlejaPnKoniecZ = 151f;" in g and "public const float OsiedlePoludnieX0 = -411.2f;" in g

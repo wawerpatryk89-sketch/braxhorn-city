@@ -78,13 +78,22 @@ def las_poly():
     las = Polygon(pts + [(400, 360), (400, -260)])
     # 30.11 23:30: pas lasu tylko na zachód od Pestalozziego (Łużycka bez zmian); na południe od niego ulica do Wyszyńskiego
     # i pierwsza linia 1:1 (teren.POLUDNIE); zieleń przejścia do miasta: przy drodze 2 (C0) i za zawrotką Wyszyńskiego
-    pas = unary_union([box(-440, -270, teren.POLUDNIE_X0, -214), box(teren.POLUDNIE_X0, teren.POLUDNIE_ZW, teren.POLUDNIE_XC, teren.POLUDNIE_ZW + 9.0),
-                       box(98.0, teren.POLUDNIE_ZE, teren.POLUDNIE_X1, WYSZ_KONIEC_Z - 12.0)])
+    # 1.12: lasek od krawędzi miasta do ul. Zamenhofa (zachód: za drogą 2; środek: między halami a Wyszyńskiego 5, poza
+    # działką alei miasta) — korytarze ulic, parkingów i budynków zostają wolne
+    pas = unary_union([box(-440, -270, teren.POLUDNIE_X0, -214), box(teren.POLUDNIE_X0, teren.POLUDNIE_ZW, teren.POLUDNIE_XC, -252.0),
+                       box(-26.0, teren.POLUDNIE_ZE, 98.0, -266.0), box(98.0, teren.POLUDNIE_ZE, teren.POLUDNIE_X1, WYSZ_KONIEC_Z - 12.0)])
     las = las.difference(unary_union([PLAZA_PARKING.buffer(2.0), box(150, WYSZ_KONIEC_Z - 14, 186, WYSZ_KONIEC_Z + 4)]))
     kor = [LineString(u["linia"]).buffer({"primary": 16, "secondary": 14, "tertiary": 12}.get(u["klasa"], 8))
            for u in WCZYTANE.get("ulice", []) if u["klasa"] in ("primary", "secondary", "tertiary", "residential", "service")
            and len(u["linia"]) > 1 and LineString(u["linia"]).intersects(pas)]
     kor += [b["poly"].buffer(4.0) for b in WCZYTANE.get("budynki", []) if b["poly"].intersects(pas)]
+    # ścieżki przez lasek zostają (przejście piesze osiedle ↔ miasto, właściciel 23:28: „jakieś przejście”)
+    kor += [LineString(u["linia"]).buffer(2.5) for u in WCZYTANE.get("ulice", []) if u["klasa"] in teren.SZER_PIESZE
+            and len(u["linia"]) > 1 and LineString(u["linia"]).intersects(pas)]
+    for t in WCZYTANE.get("tereny", []):
+        if t.get("rodzaj") == "parking" and len(t.get("linia", [])) > 2:
+            q = Polygon(t["linia"]).buffer(0)
+            if q.intersects(pas): kor.append(q.buffer(2.0))
     return unary_union([las, pas.difference(unary_union(kor))]) if kor else unary_union([las, pas])
 
 
@@ -369,6 +378,11 @@ POMIN_POLUDNIE = {
 }
 WYSZ_KONIEC_Z = -246.0      # Wyszyńskiego kończy się zawrotką i zjazdem do morza (miasto dalej na południe — bez ślepej jezdni)
 PLAZA_PARKING = box(184.0, -254.0, 206.0, -236.0)
+# 1.12 (właściciel 21:03: „jeżeli coś jest dalej tam w bok, to trzeba to usunąć”; 23:28: zakończenie „z rękami i nogami”):
+# Pestalozziego kończy się na skrzyżowaniu z Zamenhofa (dalej na południe w OSM — w grze tylne ściany bloków nowych dzielnic
+# miasta, ślepa jezdnia); droga serwisowa za halami (tył działki przy krawędzi miasta, z ulicy niewidoczna) — usunięta
+PESTALOZZIEGO_KONIEC_Z = -249.5
+POMIN_ULICE_POLUDNIE = {"w217962115"}
 
 
 def poludnie(d):
@@ -388,7 +402,11 @@ def poludnie(d):
             L = LineString(u["linia"]).intersection(box(-1e4, WYSZ_KONIEC_Z, 1e4, 1e4))
             g = max(getattr(L, "geoms", [L]), key=lambda q: q.length) if not L.is_empty else None
             u["linia"] = [tuple(p) for p in g.coords] if g is not None and g.geom_type == "LineString" else []
-    d["ulice"] = [u for u in d["ulice"] if len(u["linia"]) > 1]
+        if u.get("osm") == "w46237428":
+            L = LineString(u["linia"]).intersection(box(-1e4, PESTALOZZIEGO_KONIEC_Z, 1e4, 1e4))
+            g = max(getattr(L, "geoms", [L]), key=lambda q: q.length) if not L.is_empty else None
+            u["linia"] = [tuple(p) for p in g.coords] if g is not None and g.geom_type == "LineString" else []
+    d["ulice"] = [u for u in d["ulice"] if len(u["linia"]) > 1 and u.get("osm") not in POMIN_ULICE_POLUDNIE]
     def x_na(osm, z):
         for u in d["ulice"]:
             if u.get("osm") == osm:
