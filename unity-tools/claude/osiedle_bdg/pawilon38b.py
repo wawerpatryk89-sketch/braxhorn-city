@@ -11,7 +11,10 @@ Układ lokalny: X wzdłuż frontu (0..L), Z w głąb (0..W), front patrzy na −
 import numpy as np
 from kit import Siatka, UP
 
-H1, H2, ATT = 3.4, 6.6, 7.4        # strop parteru, strop piętra, attyka
+H1, H2, ATT = 3.4, 5.9, 7.9        # strop parteru, spód pasa attyki (góra okien piętra), wierzch attyki
+# 30.11 (właściciel 01:20 „Żabka budynek 1 do 1”; IMG_2152 w powiększeniu): pas attyki z adresem ma ~2 m (był 0,9 m),
+# strefa okien piętra nad balustradą ~1,5 m, żebra szerokie ~0,5 m co ~1,4 m (były 0,3 m co 1,8 m), lewy koniec piętra
+# bez żeber (gładka ściana ~3 m), za attyką z prawej nadbudówka z czerwonej cegły.
 COF = 2.4                          # parter cofnięty o 2,4 m (podcień pod galerią)
 
 
@@ -54,12 +57,15 @@ def zbuduj(L, W):
         S.box(g, "rama_ciemna", P(x, H1, -.3), ex, UP, ez, .05, 1.1, .05)
         S.quad(g, "balustrada_panel", P(x + .05, H1 + .1, -.29), P(min(x + 1.4, L + .1), H1 + .1, -.29), P(min(x + 1.4, L + .1), H1 + .95, -.29), P(x + .05, H1 + .95, -.29), t=ex, kier=-ez)
     # piętro: pionowe żebra co 1,8 m (wysunięte 0,35), między nimi wąskie okna
-    for x in np.arange(.9, L - .5, 1.8):
-        S.box(g, "p38_zebro", P(x - .15, H1, -.35), ex, UP, ez, .3, ATT - H1 - 1.0, .35)
-        S.quad(g, "market_szklo", P(x + .35, H1 + 1.0, -.01), P(x + 1.3, H1 + 1.0, -.01), P(x + 1.3, H2 - .3, -.01), P(x + .35, H2 - .3, -.01), t=ex, kier=-ez)
+    for x in np.arange(3.2, L - .6, 1.4):
+        S.box(g, "p38_zebro", P(x - .25, H1, -.35), ex, UP, ez, .5, H2 - H1, .35)
+        if x + 1.15 < L - .3:
+            S.quad(g, "market_szklo", P(x + .3, H1 + 1.05, -.01), P(x + 1.1, H1 + 1.05, -.01), P(x + 1.1, H2 - .1, -.01), P(x + .3, H2 - .1, -.01), t=ex, kier=-ez)
+    S.box(g, "p38_elewacja", P(-.02, H2, -.38), ex, UP, ez, L + .04, ATT - H2, .38, bez=("+z",))                 # pas attyki nad żebrami
+    S.box(g, "szpital_cegla", P(L * .5, ATT - .1, W * .35), ex, UP, ez, L * .5 - .4, 2.3, W * .65 - .4)            # nadbudówka z cegły
     # napis z adresem na attyce
     x0n = max(.5, L / 2 - 6.0); x1n = min(L - .5, L / 2 + 6.0)
-    S.quad(g, "napis_38b", P(x0n, ATT - .9, -.02), P(x1n, ATT - .9, -.02), P(x1n, ATT - .1, -.02), P(x0n, ATT - .1, -.02),
+    S.quad(g, "napis_38b", P(x0n, H2 + .35, -.4), P(x1n, H2 + .35, -.4), P(x1n, H2 + 1.15, -.4), P(x0n, H2 + 1.15, -.4),
            uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=-ez)
     # schody zewnętrzne na galerię z prawej (wzdłuż boku +X)
     n_st = 18; hs = H1 / n_st; ds = .28

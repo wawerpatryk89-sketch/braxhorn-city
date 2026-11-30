@@ -185,8 +185,8 @@ P["plot_blacha_czarna"] = {"tex": "painted_metal_shutter", "m": 1.0, "kol": [40,
 P["bluszcz"] = {"tex": None, "kol": [255, 255, 255], "szorst": .9, "alfa": "zywoplot_galazki.png"}
 P["balustrada_biala"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .6}
 # 25.11 budynek 38B (IMG_2152/2153): szara elewacja, jaśniejsze żebra, ciemne ramy i balustrada, słup ogłoszeniowy
-P["p38_elewacja"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [150, 154, 158], "szorst": 1.0}
-P["p38_zebro"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [178, 182, 186], "szorst": 1.0}
+P["p38_elewacja"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [130, 134, 139], "szorst": 1.0}   # 30.11: ciemniejszy szary jak na IMG_2152
+P["p38_zebro"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [170, 173, 177], "szorst": 1.0}
 P["p38_sufit"] = {"tex": None, "kol": [190, 190, 186], "szorst": .9}
 P["p38_slup"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [140, 144, 148], "szorst": 1.0}
 P["rama_ciemna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [52, 54, 58], "szorst": .6}
