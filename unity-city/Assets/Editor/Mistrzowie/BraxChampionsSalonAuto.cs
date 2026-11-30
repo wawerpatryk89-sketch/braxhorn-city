@@ -1284,24 +1284,25 @@ public static class BraxChampionsSalonAuto
         W.KolizjaMM((dx - h) * K, (dx + h) * K, y * K, (y + .77f) * K, (dz - .45f) * K, (dz + .45f) * K);
     }
 
-    // a glass balustrade 1.1 m along a line (x0,z0)-(x1,z1) on the slab at y, a steel handrail, its collider
+    // a glass balustrade 1.1 m along a line (x0,z0)-(x1,z1) on the slab at y, its collider
+    // (owner 30.11 22:58-22:59 on the atrium's edge, one glass slab under one steel rail: "nie rób takiej jednej całej
+    // rampy, rób takie przedziałki pomiędzy … zrób może czerwoną tą rampę, u góry i przedziałki"; "globalnie … Jedną bryłę
+    // robicie te rampy. Do barierki" - a rule for every balustrade): never one slab - panes of at most 1.5 m, each its
+    // own, between black posts on a black shoe, the handrail on top red
+    public const float BalPrzeslo = 1.5f;
     static void Balustrada(BraxChampionsMeshBatch b, float x0, float x1, float z0, float z1, float y)
     {
         bool wzdluzX = Mathf.Abs(z1 - z0) < .01f;
-        if (wzdluzX)
-        {
-            b.BoxMinMax(szklo, x0, x1, y + .05f, y + 1.05f, z0 - .01f, z0 + .01f);
-            b.BoxMinMax(stal, x0, x1, y, y + .05f, z0 - .03f, z0 + .03f);
-            b.BoxMinMax(stal, x0, x1, y + 1.05f, y + 1.1f, z0 - .03f, z0 + .03f);
-            W.KolizjaMM(x0 * K, x1 * K, y * K, (y + 1.1f) * K, (z0 - .05f) * K, (z0 + .05f) * K);
-        }
-        else
-        {
-            b.BoxMinMax(szklo, x0 - .01f, x0 + .01f, y + .05f, y + 1.05f, z0, z1);
-            b.BoxMinMax(stal, x0 - .03f, x0 + .03f, y, y + .05f, z0, z1);
-            b.BoxMinMax(stal, x0 - .03f, x0 + .03f, y + 1.05f, y + 1.1f, z0, z1);
-            W.KolizjaMM((x0 - .05f) * K, (x0 + .05f) * K, y * K, (y + 1.1f) * K, z0 * K, z1 * K);
-        }
+        float a = Mathf.Min(wzdluzX ? x0 : z0, wzdluzX ? x1 : z1), e = Mathf.Max(wzdluzX ? x0 : z0, wzdluzX ? x1 : z1), c = wzdluzX ? z0 : x0;
+        void Bx(Material m, float u0, float u1, float v, float y0, float y1)
+        { if (wzdluzX) b.BoxMinMax(m, u0, u1, y0, y1, c - v, c + v); else b.BoxMinMax(m, c - v, c + v, y0, y1, u0, u1); }
+        int n = Mathf.Max(1, Mathf.CeilToInt((e - a) / BalPrzeslo - .001f)); float krok = (e - a) / n;
+        Bx(czern, a, e, .03f, y, y + .05f);                                                                   // the shoe
+        for (int i = 0; i <= n; i++) Bx(czern, a + i * krok - .025f, a + i * krok + .025f, .025f, y + .05f, y + 1.05f);   // a post at every division
+        for (int i = 0; i < n; i++) Bx(szklo, a + i * krok + .04f, a + (i + 1) * krok - .04f, .008f, y + .09f, y + 1.01f);   // the panes
+        Bx(czerwien, a, e, .035f, y + 1.05f, y + 1.1f);                                                       // the red handrail
+        if (wzdluzX) W.KolizjaMM(a * K, e * K, y * K, (y + 1.1f) * K, (c - .05f) * K, (c + .05f) * K);
+        else W.KolizjaMM((c - .05f) * K, (c + .05f) * K, y * K, (y + 1.1f) * K, a * K, e * K);
     }
 
     // ================================================================ the names on the fascia

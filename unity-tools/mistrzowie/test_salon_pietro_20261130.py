@@ -86,5 +86,17 @@ class Pietro(unittest.TestCase):
         self.assertIn('"DYREKCJA"', PIETRO); self.assertIn('"ATELIER"', PIETRO); self.assertIn('"FINANSOWANIE / LEASING"', PIETRO)
 
 
+    def test_balustrades_in_panes_between_posts_a_red_handrail(self):
+        # owner 22:58-22:59 ("nie rób takiej jednej całej rampy, rób takie przedziałki … czerwoną … u góry"; a rule for
+        # every balustrade): panes of at most 1.5 m, each its own box, a black post at every division, the handrail red
+        bal = SRC[SRC.index("static void Balustrada("):SRC.index("the names on the fascia")]
+        self.assertLessEqual(float(re.search(r"public const float BalPrzeslo = ([0-9.]+)f;", SRC).group(1)), 1.5)
+        self.assertIn("int n = Mathf.Max(1, Mathf.CeilToInt((e - a) / BalPrzeslo - .001f)); float krok = (e - a) / n;", bal)
+        self.assertIn("for (int i = 0; i <= n; i++) Bx(czern,", bal)            # n + 1 posts
+        self.assertIn("for (int i = 0; i < n; i++) Bx(szklo, a + i * krok + .04f, a + (i + 1) * krok - .04f,", bal)   # n panes, clear of the posts
+        self.assertIn("Bx(czerwien, a, e, .035f, y + 1.05f, y + 1.1f);", bal)
+        self.assertNotIn("stal", bal)                                           # no plain steel rail
+        self.assertEqual(len(re.findall(r"W\.KolizjaMM\(", bal)), 2)             # the whole run still collides (1.1 m)
+
 if __name__ == "__main__":
     unittest.main()

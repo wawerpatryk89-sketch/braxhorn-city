@@ -86,7 +86,7 @@ class Budynek(unittest.TestCase):
         for s in ("Balustrada(b, AX0, BX1 - .3f, AZ0, AZ0, y);", "Balustrada(b, AX0, AX0, AZ0, BZ1 - .3f, y);",
                   "Balustrada(b, StairHoleX0, StairX1, StairHoleZ1, StairHoleZ1, y);", "Balustrada(b, LiftX0, LiftX0, BZ0 + Wall, LiftZ1, y);"):
             self.assertIn(s, SRC)
-        self.assertIn("W.KolizjaMM(x0 * K, x1 * K, y * K, (y + 1.1f) * K", SRC)
+        self.assertIn("W.KolizjaMM(a * K, e * K, y * K, (y + 1.1f) * K", SRC)   # (22:59: the run in panes between posts; its collider the whole run)
 
     def test_real_materials_no_flat_walls(self):
         """owner 30.11 06:37-06:39 (the first pictures after his board): "Gdzie jest premium? Gdzie jest wszystko wykończone
