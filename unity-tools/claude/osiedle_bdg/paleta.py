@@ -474,9 +474,9 @@ P["gd_baner"] = {"tex": "plotno_parasol", "m": 1.0, "kol": [14, 14, 16], "szorst
 P["gd_szyld"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [14, 14, 16], "szorst": .5, "nakl": "gd_szyld.png"}
 P["gd_plakaty"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .4, "nakl": "gd_plakaty.png"}
 P["r14_tablica_bar"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [240, 240, 236], "szorst": .5, "nakl": "r14_tablica_bar.png"}
-P["r14_tynk_24"] = {"tex": "tynk_stary", "m": 2.4, "kol": [170, 168, 164], "szorst": 1.0}
-P["r14_zolty_24"] = tynk4([206, 190, 120])
-P["r14_cegla_24"] = {"tex": "red_brick", "m": 1.6, "kol": [150, 84, 66], "szorst": 1.0}
+P["r14_tynk_24"] = tynk4([160, 156, 148], "brud_32a_slepa.png")   # o150/o151: szary tynk cementowy z zaciekami (17:36: bez plam tynk_stary)
+P["r14_zolty_24"] = tynk4([204, 186, 108])
+P["r14_cegla_24"] = {"tex": "red_brick", "m": 1.6, "kol": [136, 74, 60], "szorst": 1.0}
 P["r14_graffiti"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "r14_graffiti.png"}
 P["r14_klima"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 226, 222], "szorst": .5}
 P["r14_szafka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [228, 228, 224], "szorst": .6}
@@ -484,6 +484,25 @@ P["r14_drewno"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [86, 58, 40
 P["r14_blacha_dach"] = {"tex": "blacha_rabek", "m": 2.4, "kol": [214, 214, 210], "szorst": .55}
 P["r14_warzywa"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [120, 92, 62], "szorst": .8, "nakl": "r14_warzywa.png"}
 P["r14_skrzynki"] = {"tex": "weathered_brown_planks", "m": .8, "kol": [150, 116, 78], "szorst": .9}
+# GOLDEN DRAGON — wnętrze (30.11 17:36, golden_dragon.py; projekt bez zdjęć: czerń, złoto, jasny tynk): posadzka z gumowych płyt
+# (rubber_tiles), mata tatami czerwona z niebieskim brzegiem (tatami_mat), ławki i półki z ciemnego drewna (dark_wood), ściany
+# tynk, złote listwy z lakierowanej blachy; gładkie tylko szyba i klosze opraw (przezroczysta albo świecą)
+SREDNIE.update({"rubber_tiles": [.125, .129, .144], "tatami_mat": [.559, .511, .376], "dark_wood": [.364, .167, .092]})
+P["gd_sciana_czarna"] = tynk4([38, 38, 42]); P["gd_sciana_jasna"] = tynk4([228, 224, 214]); P["gd_sufit"] = tynk4([238, 236, 230])
+P["gd_zloto"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [206, 164, 62], "szorst": .35, "metal": .7}
+P["gd_podloga"] = {"tex": "rubber_tiles", "m": 2.0, "kol": [62, 62, 66], "szorst": .9}
+P["gd_guma_plyta"] = {"tex": "rubber_tiles", "m": 1.0, "kol": [24, 24, 26], "szorst": .95}
+P["gd_mata"] = {"tex": "tatami_mat", "m": 2.0, "kol": [168, 44, 38], "szorst": .9}
+P["gd_mata_brzeg"] = {"tex": "tatami_mat", "m": 2.0, "kol": [34, 60, 132], "szorst": .9}
+P["gd_drewno"] = {"tex": "dark_wood", "m": 1.2, "kol": [96, 60, 40], "szorst": .7}
+P["gd_guma"] = {"tex": "lakier_blacha", "m": .5, "kol": [20, 20, 22], "szorst": .9}
+P["gd_szyba"] = {"tex": None, "kol": [150, 170, 178], "szorst": .04, "metal": .1, "przezr": .22}
+P["gd_oprawa"] = {"tex": None, "kol": [255, 246, 226], "szorst": .4, "emisja": 2.4}
+P["gd_mural"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [16, 16, 18], "szorst": .9, "nakl": "gd_mural.png"}
+P["gd_napis_tyl"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [228, 224, 214], "szorst": 1.0, "nakl": "gd_napis_tyl.png"}
+P["gd_napis_aneks"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [228, 224, 214], "szorst": 1.0, "nakl": "gd_napis_aneks.png"}
+P["gd_grafik"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [16, 16, 18], "szorst": .6, "nakl": "gd_grafik.png"}
+P["gd_lada"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [38, 38, 42], "szorst": .9, "nakl": "gd_lada.png"}
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

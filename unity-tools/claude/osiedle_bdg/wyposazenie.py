@@ -440,6 +440,29 @@ def slupki(S, ln, krok=1.3):
         s_ += krok
 
 
+def slupek_czarny(S, o):
+    """Czarny słupek przy krawężniku (o150, o151: róg Skłodowskiej i Łużyckiej): stalowa rura 1 m z głowicą."""
+    g = "wyposazenie"
+    S.rura(g, "r14_kute", o, o + UP * .95, .045, seg=8)
+    S.rura(g, "r14_kute", o + UP * .95, o + UP * 1.02, .06, seg=8, kapsle=True)
+    S.quad(g, "r14_kute", o + UP * 1.02 + X3(-.06, 0, -.06), o + UP * 1.02 + X3(.06, 0, -.06), o + UP * 1.02 + X3(.06, 0, .06), o + UP * 1.02 + X3(-.06, 0, .06), kier=UP)
+
+
+def sygnalizator_pieszy(S, o, t, n):
+    """Sygnalizator dla pieszych (o150, o152): szary słup 3,3 m, żółta skrzynka przycisku, czarna głowica z dwiema komorami
+    (czerwona u góry, zielona na dole) z daszkami, zwrócona przez jezdnię (n); z tyłu szara skrzynka sterownika."""
+    g = "wyposazenie"
+    S.rura(g, "sygnal_szary", o, o + UP * 3.3, .06, seg=8)
+    B(S, g, "slupek_zolty", o + UP * 1.05 + n * .1, t, n, .14, .22, .1)
+    h = o + UP * 2.25 + n * .16
+    B(S, g, "sygnal_czarny", h, t, n, .3, .68, .2)
+    for k, m in enumerate(("swiatlo_czerwone", "swiatlo_zielone")):
+        c = h + UP * (.38 - k * .32) + n * .1
+        B(S, g, m, c + UP * .02, t, n, .2, .2, .02)
+        S.box(g, "sygnal_czarny", c + UP * .25 - t * .13 + n * .0, t, UP, n, .26, .02, .2)                 # daszek komory
+    B(S, g, "sygnal_szary", o + UP * 2.0 - n * .2, t, n, .34, .5, .22)
+
+
 def latarnia(S, o, ku_jezdni, glowna):
     """Główna: betonowy słup 10 m, wysięgnik 1,8 m, oprawa (IMG_1669–1670). Osiedlowa: stalowy słup 6 m, krótki wysięgnik."""
     g = "wyposazenie"

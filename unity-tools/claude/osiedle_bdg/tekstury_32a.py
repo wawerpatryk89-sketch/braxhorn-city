@@ -588,6 +588,32 @@ def sklodowskiej_16_24(out):
     d.rectangle([W * .1, 356, W * .9, 362], fill=ZL)
     f = fit(d, "TRENINGI  ·  ZAPISY", 78, W - 160); srodek(d, W, 400, "TRENINGI  ·  ZAPISY", f, ZL2)
     img.save(out / "gd_szyld.png")
+    # ---- wnętrze sali (30.11 17:36, golden_dragon.py): mural przy ringu, napis nad lustrami, grafik, lada, napis w aneksie ----
+    W, H = 2048, 563; img = Image.new("RGBA", (W, H), (16, 16, 18, 255)); d = ImageDraw.Draw(img)        # mural 8,0 × 2,2 m
+    for k in range(-H, W, 46): d.line([(k, H), (k + H, 0)], fill=(26, 26, 30, 255), width=10)             # ukośne pasy w tle
+    d.rectangle([18, 18, W - 18, H - 18], outline=ZL, width=7)
+    f = fit(d, "GOLDEN DRAGON", 300, W - 220); srodek(d, W, 44, "GOLDEN DRAGON", f, ZL, (5, (90, 66, 14, 255)))
+    d.rectangle([W * .2, 352, W * .8, 360], fill=ZL)
+    f = fit(d, "SZKÓŁKA KICKBOXINGU", 120, W - 500); srodek(d, W, 390, "SZKÓŁKA KICKBOXINGU", f, BIA)
+    img.save(out / "gd_mural.png")
+    W, H = 2048, 242; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)              # nad lustrami 7,2 × 0,85 m
+    f = fit(d, "KICKBOXING  ·  BOKS  ·  MUAY THAI", 170, W - 60); srodek(d, W, 36, "KICKBOXING  ·  BOKS  ·  MUAY THAI", f, (24, 24, 26, 255))
+    d.rectangle([40, 222, W - 40, 232], fill=ZL); img.save(out / "gd_napis_tyl.png")
+    W, H = 1400, 433; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)              # aneks 4,2 × 1,3 m
+    f = fit(d, "DYSCYPLINA", 190, W - 80); srodek(d, W, 10, "DYSCYPLINA", f, (24, 24, 26, 255))
+    f = fit(d, "SZACUNEK  ·  SIŁA", 150, W - 80); srodek(d, W, 220, "SZACUNEK  ·  SIŁA", f, (176, 132, 40, 255))
+    img.save(out / "gd_napis_aneks.png")
+    W, H = 1024, 555; img = Image.new("RGBA", (W, H), (16, 16, 18, 255)); d = ImageDraw.Draw(img)         # grafik 2,4 × 1,3 m
+    f = fit(d, "GRAFIK TRENINGÓW", 84, W - 80); srodek(d, W, 22, "GRAFIK TRENINGÓW", f, ZL); d.rectangle([40, 122, W - 40, 126], fill=ZL)
+    f1 = ImageFont.truetype(FONT_B, 46); y = 146
+    for (a_, b_) in (("PONIEDZIAŁEK – PIĄTEK", ""), ("DZIECI 7–12 LAT", "17:00"), ("MŁODZIEŻ", "18:30"), ("DOROŚLI", "20:00"), ("SOBOTA — SPARINGI", "10:00"), ("TRENING INDYWIDUALNY", "ZAPISY")):
+        d.text((60, y), a_, font=f1, fill=BIA if b_ else ZL2); d.text((W - 60 - d.textlength(b_, font=f1), y), b_, font=f1, fill=ZL2); y += 66
+    img.save(out / "gd_grafik.png")
+    W, H = 1024, 431; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)              # front lady 1,9 × 0,8 m
+    d.rectangle([14, 14, W - 14, H - 14], outline=ZL, width=6)
+    f = fit(d, "GOLDEN DRAGON", 150, W - 110); srodek(d, W, 84, "GOLDEN DRAGON", f, ZL)
+    f = fit(d, "RECEPCJA  ·  ZAPISY", 70, W - 200); srodek(d, W, 260, "RECEPCJA  ·  ZAPISY", f, BIA)
+    img.save(out / "gd_lada.png")
     # trzy plakaty w dolnych polach okna aneksu (każde pole ~1,15 × 0,97 m)
     W, H = 1536, 432; img = Image.new("RGBA", (W, H), (236, 236, 232, 255)); d = ImageDraw.Draw(img); w3 = W // 3
     for i, (tlo, a, b, c) in enumerate((((20, 20, 24, 255), "KICKBOXING", "TRENINGI", "PONIEDZIAŁEK – PIĄTEK"),

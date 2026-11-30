@@ -280,6 +280,7 @@ public static class BraxBydgoszcz
         int barier = Bezpiecznie(przedrostek + " bariery", () => Bariery(root, Swiat, punkty));
         int drzew = Bezpiecznie(przedrostek + " drzewa", () => Drzewa(root, Swiat, punkty));
         int modeli = Bezpiecznie(przedrostek + " modele właściciela", () => ModeleWlasciciela(root, Swiat, punkty));
+        Bezpiecznie(przedrostek + " światła wnętrz", () => Swiatla(root, Swiat, punkty));
         int muzyk = Bezpiecznie(przedrostek + " muzyka", () => Muzyka(root, Swiat, punkty, maty, katalogSiatek));
         // 24.11 doba (noc i dzień): klosze latarni Rynku i lampy osiedla świecą nocą (BraxLampyNoc; poziom z BraxObrazRejonu)
         int lamp = Bezpiecznie(przedrostek + " lampy nocą", () =>
@@ -436,6 +437,34 @@ public static class BraxBydgoszcz
                 }
             }
             if (jest) { var kol = o.AddComponent<BoxCollider>(); kol.center = lb.center; kol.size = lb.size; }
+            licz++;
+        }
+        return licz;
+    }
+
+    /// <summary>Światła wnętrz (osiedle_punkty.json → "swiatla": [x, y, z, moc, zasięg], metry osiedla). 30.11, 17:36 właściciel:
+    /// salka bokserska GOLDEN DRAGON przy Skłodowskiej 18 (osiedle_bdg/golden_dragon.py) — ciepłe światło opraw pod sufitem.
+    /// Punktowe, bez cieni, liczone w wierzchołkach (zasada BraxClaudeBezSwiecenia); ściany sali mają wierzchołki co ~1,6 m.</summary>
+    static int Swiatla(Transform root, Func<float, float, float, Vector3> swiat, string p)
+    {
+        if (!File.Exists(p)) return 0;
+        string json = File.ReadAllText(p);
+        int a = json.IndexOf("\"swiatla\"", StringComparison.Ordinal);
+        if (a < 0) return 0;
+        int e = json.IndexOf("]]", a, StringComparison.Ordinal);
+        var ci = System.Globalization.CultureInfo.InvariantCulture; var fs = System.Globalization.NumberStyles.Float;
+        int licz = 0;
+        foreach (var wpis in json.Substring(a, (e > a ? e + 2 : json.Length) - a).Split(new[] { "[" }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pola = wpis.Split(',');
+            if (pola.Length < 5) continue;
+            for (int k = 0; k < pola.Length; k++) pola[k] = pola[k].Trim().Trim('"', ' ', ']', '}', '\n', '\r');
+            if (!float.TryParse(pola[0], fs, ci, out float x) || !float.TryParse(pola[1], fs, ci, out float y) || !float.TryParse(pola[2], fs, ci, out float z) ||
+                !float.TryParse(pola[3], fs, ci, out float moc) || !float.TryParse(pola[4], fs, ci, out float zasieg)) continue;
+            var l = new GameObject("Bydgoszcz: światło wnętrza " + licz).AddComponent<Light>();
+            l.transform.SetParent(root, false); l.transform.position = swiat(x, y, z);
+            l.type = LightType.Point; l.color = new Color(1f, .93f, .82f); l.intensity = moc; l.range = zasieg * K;
+            l.shadows = LightShadows.None; l.renderMode = LightRenderMode.ForceVertex;
             licz++;
         }
         return licz;

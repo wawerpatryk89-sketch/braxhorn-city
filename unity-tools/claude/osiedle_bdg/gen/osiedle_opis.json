@@ -394,13 +394,13 @@
    "nazwa": "M. Skłodowskiej-Curie 14–22A, aneks GOLDEN DRAGON (szkółka kickboxingu)",
    "kond": 3,
    "zrodlo": "ZDJ o147–o152 (Street View IX.2025): fronty 14–22A, wieża klatki, aneks, wejście 16, taras; tył i nr 12, 10A — ZAL (brak zdjęcia)",
-   "trojkatow": 15354
+   "trojkatow": 17672
   },
   "o57": {
    "nazwa": "M. Skłodowskiej-Curie 24 (narożnik Łużyckiej) z warzywniakiem",
    "kond": 3,
    "zrodlo": "ZDJ o150, o151 (ściana od Skłodowskiej, warzywniak); ściany od Łużyckiej i od podwórza — ZAL (brak zdjęcia)",
-   "trojkatow": 5834
+   "trojkatow": 5822
   },
   "o58": {
    "nazwa": "Jana Pestalozziego 23",
@@ -659,14 +659,14 @@
  "teren": {
   "jezdnie": 43496,
   "parkingi": 23266,
-  "chodniki": 49931,
-  "trawa": 170755,
+  "chodniki": 49831,
+  "trawa": 170819,
   "boiska": 4254,
   "place_zabaw": 1777,
   "krawezniki": 2888,
   "boiska_asfalt": 720
  },
- "drzew": 897,
+ "drzew": 904,
  "latarni": 319,
  "wyposazenie": {
   "przystanki": 3,
@@ -694,7 +694,11 @@
   "furtka_32": 1,
   "kontener_32": 1,
   "murek_barierka_34": 1,
+  "slupki_czarne_24": 1,
+  "sygnalizator_pieszy_24": 1,
+  "latarnia_24": 1,
+  "krzewy_24": 1,
   "paliki": 60
  },
- "trojkatow": 1000562
+ "trojkatow": 1004183
 }

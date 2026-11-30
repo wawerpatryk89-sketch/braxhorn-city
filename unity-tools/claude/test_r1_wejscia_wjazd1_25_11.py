@@ -539,7 +539,7 @@ def test_pierzeja_sklodowskiej_14_24_golden_dragon_wg_o147_o152():
     d = O.wczytaj()
     b = {x["osm"]: x for x in d["budynki"]}
     assert "w217962120" in b and "w217962140" in b and teren.OKNO.bounds[0] == -430
-    S, opis, obrys, kostka, trawa = R.pierzeja(b["w217962120"]["poly"])
+    S, opis, obrys, kostka, trawa, modele, swiatla = R.pierzeja(b["w217962120"]["poly"])
     mats = {m for (_g, m) in S.dane()}
     for m in ("gd_baner", "gd_szyld", "gd_plakaty", "r14_furtka", "r14_krata", "r14_firana", "r14_onduline", "r14_wieza_cegla", "r14_klinkier",
               "r14_pomarancz", "r14_rowek", "r14_tablica_bar", "r14_dachowka", "balustrada_prety", "okno", "okno_klatka"):
@@ -566,7 +566,7 @@ def test_pierzeja_sklodowskiej_14_24_golden_dragon_wg_o147_o152():
     for m in sorted(mats | m2):
         if not (m.startswith("r14_") or m.startswith("gd_")): continue
         p = paleta.P[m]
-        assert p.get("tex") or p.get("alfa") or m == "r14_klosz", m
+        assert p.get("tex") or p.get("alfa") or m in ("r14_klosz", "gd_szyba", "gd_oprawa"), m      # gładkie: klosz, szyba, oprawa
     import fetch_region
     wszystkie = set(fetch_region.TEXTURES) | set(fetch_region.TEXTURES_BYDGOSZCZ) | {"lakier_blacha", "tynk_plamy", "tynk_stary", "plotno_parasol", "blacha_rabek"}
     for m in sorted(mats | m2):
@@ -581,3 +581,61 @@ def test_pierzeja_sklodowskiej_14_24_golden_dragon_wg_o147_o152():
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
     assert 'b.get("osm") == "w217962120"' in src and "R14.pierzeja" in src and "R14.budynek_24" in src
     assert "OsiedleX0 = -702.3f" in (ROOT / "unity-city/Assets/Claude/Runtime/BraxMiastoGranice.cs").read_text(encoding="utf-8")
+
+
+def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
+    """30.11 17:36 (właściciel: „Golden Dragon musi zrobić w środku salkę bokserską… ring, sprzęt mamy… tam musi być wejście”;
+    „na dolnym [o150] brak kolorystyki, tekstur”): wnętrze w parterze nr 18–16 z oficyną i w aneksie, wejście przez furtkę „16”
+    i otwarte drzwi; ring i sprzęt z paczek globalnych właściciela na liście modeli; światła wnętrza; przy nr 24 trawniki ze
+    słupkami, sygnalizator dla pieszych, drzewa między 24 a 22A."""
+    import json
+    import osiedle as O
+    import paleta
+    import golden_dragon as GD
+    import sklodowskiej_16_24 as R
+    d = O.wczytaj(); b = {x["osm"]: x for x in d["budynki"]}
+    S, opis, obrys, kostka, trawa, modele, swiatla = R.pierzeja(b["w217962120"]["poly"])
+    grupy = {g for (g, _m) in S.dane()}; mats = {m for (_g, m) in S.dane()}
+    assert {"gd_sala_a", "gd_sala_b", "gd_sala_c", "gd_aneks", "gd_drzwi"} <= grupy          # sala w trzech strefach (światła w wierzchołkach)
+    for m in ("gd_podloga", "gd_sufit", "gd_sciana_czarna", "gd_sciana_jasna", "gd_zloto", "gd_mural", "gd_grafik", "gd_mata", "gd_oprawa", "gd_szyba", "gd_drewno"):
+        assert m in mats, m
+    # sala mieści się w bryle, ring z zapasem po bokach, sufit pod stropem piętra
+    s0, s1, w0, w1 = GD.SALA
+    assert R.SEG["18"][0] < s0 and s1 < R.SEG["16"][1] and w1 < 20.7 and GD.H_SALI < R.FFL[1]
+    assert GD.RING[0] - 3.7 > s0 + 1.0 and GD.RING[0] + 3.7 < s1 - 1.0 and (s1 - s0) > 9 and (w1 - w0) > 19
+    # wejście: drzwi w ścianie nr 16 między ścianą aneksu a ceglanym murkiem przejścia, w zakresie sali; portal do aneksu w ścianie nr 18
+    d0, d1 = R.DRZWI16
+    assert R.ANEKS[1] < d0 < d1 < 25.6 and s0 < d0 and d1 < s1 and R.SEG["18"][0] < GD.PORTAL[0] < GD.PORTAL[1] < R.SEG["18"][1]
+    # posadzka na poziomie kostki (bez progu), nic z sali nie wystaje poza bryłę
+    v = {g: np.array(cz["v"]) for (g, m), cz in S.dane().items() if g.startswith("gd_sala") and m == "gd_podloga"}
+    assert all(abs(x[:, 1] - GD.F).max() < 1e-6 for x in v.values()) and abs(GD.F - .12) < 1e-9
+    # modele właściciela: ring, worki wiszące na belce (dół 0,9 m nad posadzką), gruszki, ławki, hantle; paczki są w repo
+    pl = [m[1] for m in modele]
+    assert pl.count("ring_bokserski_01") == 1 and pl.count("worek_wiszacy_czarno_zloty") == 5
+    for n in ("worek_stojacy_czarno_zloty", "gruszka_refleks_na_stojaku", "gruszka_podwojnie_zaczepiona", "stojak_hantli_3_poziomy", "lawka_plaska", "kask_bokserski_czerwony"):
+        assert n in pl, n
+    for m in modele:
+        assert len(m) == 7 and (ROOT / "unity-city/Prywatne" / ("braxhorn-sklep-" + {"silownia_ring_01": "ring-01", "silownia_boks_01": "boks-01", "silownia_boks_02": "boks-02",
+                "silownia_sprzet_01": "silownia-01", "sklep_walka_01": "walka-01", "sklep_sprzet_01": "sprzet-01"}[m[0]]) / "manifest.json").exists(), m
+        man = json.loads((ROOT / "unity-city/Prywatne" / ("braxhorn-sklep-" + {"silownia_ring_01": "ring-01", "silownia_boks_01": "boks-01", "silownia_boks_02": "boks-02",
+                "silownia_sprzet_01": "silownia-01", "sklep_walka_01": "walka-01", "sklep_sprzet_01": "sprzet-01"}[m[0]]) / "manifest.json").read_text())
+        assert "%s/%s.glb" % (m[0], m[1]) in man["files"], m
+    for m in modele:
+        if m[1] == "worek_wiszacy_czarno_zloty": assert abs(m[6] - (GD.BELKA_WORKOW - 1.75)) < .01 and abs(m[6] - GD.F - .9) < .01
+    assert len(swiatla) == 14 and all(len(x) == 5 for x in swiatla)
+    pk = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_punkty.json").read_text())
+    assert len(pk["swiatla"]) == 14 and sum(1 for m in pk["modele"] if m[0].startswith("silownia_") or m[0].startswith("sklep_")) == len(modele)
+    cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+    assert "static int Swiatla(" in cs and 'IndexOf("\\"swiatla\\""' in cs and "LightRenderMode.ForceVertex" in cs and "LightShadows.None" in cs
+    for m in sorted(mats):
+        if m.startswith("gd_") and paleta.P[m].get("nakl"): assert (ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz" / (m + ".png")).exists(), m
+    # plac przy nr 24: trawniki zamiast samej kostki, czarne słupki, sygnalizator, drzewa ze zdjęć; warzywniak ze skośną wystawą
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    for n in ("slupki_czarne_24", "sygnalizator_pieszy_24", "latarnia_24", "krzewy_24", "ZIELEN_EXTRA.extend", "BEZ_DRZEW.extend", "teren.TRAWA_EXTRA += [tr_w, tr_e]"):
+        assert n in src, n
+    import wyposazenie
+    assert hasattr(wyposazenie, "slupek_czarny") and hasattr(wyposazenie, "sygnalizator_pieszy")
+    S2, _o, plac = R.budynek_24(b["w217962140"]["poly"])
+    w_ = np.array([p for (g, m), cz in S2.dane().items() if m == "r14_warzywa" for p in cz["v"]])
+    assert w_[:, 1].max() - w_[:, 1].min() > .9                                   # trzy skośne rzędy skrzynek, nie płaskie półki
+    assert paleta.P["r14_tynk_24"]["tex"] == "tynk_plamy"

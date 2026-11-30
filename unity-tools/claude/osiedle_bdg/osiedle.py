@@ -138,18 +138,42 @@ def inne(d, dst):
         # pierzeja Skłodowskiej 14–22A z aneksem GOLDEN DRAGON i narożny nr 24 z warzywniakiem — wg zdjęć (sklodowskiej_16_24.py)
         if b.get("osm") == "w217962120":
             import sklodowskiej_16_24 as R14
-            S, opis["o%d" % i], obrys_, kostka_, trawa_ = R14.pierzeja(P, "o%d" % i)
+            S, opis["o%d" % i], obrys_, kostka_, trawa_, modele_, swiatla_ = R14.pierzeja(P, "o%d" % i)
+            MODELE_WL.extend(modele_); SWIATLA.extend(swiatla_)           # ring i sprzęt właściciela w sali GOLDEN DRAGON (paczki globalne; stawia gra)
             przenies(S, dst, "o%d" % i, 0.0, 0.0, 0.0); MODELE.append(obrys_)        # obrys wg zdjęć (22A i aneks węższe niż w OSM)
             teren.KOSTKA_EXTRA.extend(kostka_); teren.TRAWA_EXTRA.extend(trawa_)
             continue
         if b.get("osm") == "w217962140":
             import sklodowskiej_16_24 as R14
+            import wyposazenie as Wyp_
             S, opis["o%d" % i], (a_, b_, t_, n_, L_) = R14.budynek_24(P, "o%d" % i)
             przenies(S, dst, "o%d" % i, 0.0, 0.0, 0.0); MODELE.append(P)
             q_ = lambda u, g: tuple((a_ + t_ * u + n_ * g)[[0, 2]])
-            # o150/o151: wzdłuż ściany od Skłodowskiej pas asfaltu (dojazd na podwórze), dalej plac z kostki do chodnika ulicy
-            teren.ASF_EXTRA.append(Polygon([q_(-3.0, .15), q_(L_ + 9.0, .15), q_(L_ + 9.0, 3.9), q_(-3.0, 3.9)]))
-            teren.KOSTKA_EXTRA.append(Polygon([q_(-5.0, 3.9), q_(L_ + 14.0, 3.9), q_(L_ + 14.0, 14.0), q_(-5.0, 14.0)]))
+            R_ = lambda u0, u1, g0, g1: Polygon([q_(u0, g0), q_(u1, g0), q_(u1, g1), q_(u0, g1)])
+            # 30.11 17:36 (właściciel: „na dolnym tam się pogubiło… brak kolorystyki, tekstur”; o150, o151 w powiększeniu):
+            # ściana nr 24 jest równoległa do Skłodowskiej; od ściany: pas asfaltu (dojazd na podwórze — za narożnikiem skręca
+            # wzdłuż zachodniej ściany), plac z kostki z warzywniakiem przy narożniku, przy jezdni dwa trawniki po obu stronach
+            # dojścia do przejścia dla pieszych; przy krawężniku czarne słupki, przy przejściu sygnalizator dla pieszych,
+            # na wschodnim trawniku betonowa latarnia; za warzywniakiem, między nr 24 a 22A, gęste drzewa i krzewy.
+            ul_ = [LineString(u["linia"]) for u in d["ulice"] if (u.get("nazwa") or "").startswith("Marii") and len(u["linia"]) > 1]
+            gk_ = min(l.distance(Point(*q_(L_ / 2, 0.))) for l in ul_) - teren.SZER["tertiary"] / 2        # krawężnik jezdni (g od ściany)
+            teren.ASF_EXTRA.append(R_(-3.0, L_ + 3.9, .15, 3.9)); teren.ASF_EXTRA.append(R_(L_ + .2, L_ + 3.9, -14.0, 3.9))
+            tr_w = Polygon([q_(13.3, 9.4), q_(12.6, 10.2), q_(12.6, gk_ - .8), q_(24.0, gk_ - .8), q_(24.0, 8.2), q_(15.0, 8.2)])   # zachodni (o150)
+            tr_e = Polygon([q_(-1.0, 10.6), q_(-1.0, gk_ - .15), q_(8.2, gk_ - .15), q_(8.2, 9.6), q_(6.8, 8.8), q_(1.5, 8.8)])       # wschodni (o151)
+            teren.TRAWA_EXTRA += [tr_w, tr_e]; BEZ_DRZEW.extend([tr_w, tr_e])          # na tych trawnikach nie ma drzew (o150, o151)
+            teren.KOSTKA_EXTRA.append(R_(-5.0, 27.0, 3.9, gk_ - .15).difference(tr_w.buffer(.01)).difference(tr_e.buffer(.01)))
+            X3_ = lambda u, g, y=.12: Wyp_.X3(q_(u, g)[0], y, q_(u, g)[1])
+            t3_ = np.array([t_[0], 0., t_[2]]); n3_ = np.array([n_[0], 0., n_[2]])
+            slupki_ = [X3_(u, gk_ - .45) for u in list(np.arange(-.4, 8.0, 2.1)) + [8.9, 11.7] + list(np.arange(13.4, 24.0, 2.1))]
+            Wyp_.PRZED.append(("slupki_czarne_24", lambda S, pts=slupki_: [Wyp_.slupek_czarny(S, o) for o in pts]))
+            Wyp_.PRZED.append(("sygnalizator_pieszy_24", lambda S, o=X3_(12.25, gk_ - .55), t=t3_, n=n3_: Wyp_.sygnalizator_pieszy(S, o, t, n)))
+            Wyp_.PRZED.append(("latarnia_24", lambda S, o=X3_(6.4, gk_ - 1.3, .08), n=n3_: Wyp_.latarnia(S, o, n, True)))
+            import random as _rnd
+            Wyp_.PRZED.append(("krzewy_24", lambda S, pp=[[q_(L_ + 9.8, 2.6), q_(L_ + 15.5, 2.9)], [q_(L_ + 5.2, 1.4), q_(L_ + 9.2, 1.9)]]:
+                             [Wyp_.zywoplot(S, x, _rnd.Random(24)) for x in pp]))
+            ZIELEN_EXTRA.extend([q_(L_ + 6.6, -1.2) + ("srednie",), q_(L_ + 9.5, -3.5) + ("duze",), q_(L_ + 12.8, -.4) + ("duze",),
+                                 q_(L_ + 15.6, -4.2) + ("srednie",), q_(L_ + 10.8, -8.5) + ("duze",), q_(L_ + 6.9, -9.5) + ("iglaste",),
+                                 q_(L_ + 14.2, -11.0) + ("duze",)])
             continue
         sp = spec(b)
         # 25.11 (Street View IMG_2134–2137, plan OSM): o92 przyklejony od południa do hali marketu to zaplecze — biała
@@ -301,6 +325,9 @@ def budki_market(d, dst):
 
 Y_KOSTKI = 0.0
 AKCJE = []              # punkty akcji (osiedle_akcje.json → BraxBydgoszcz): kupno, miejsce sprzedawcy
+BEZ_DRZEW = []          # trawniki, na których zdjęcia nie pokazują drzew — punkty drzew z automatu są tam pomijane
+SWIATLA = []            # światła wnętrz: [x, y, z, moc, zasięg] (metry) — osiedle_punkty.json „swiatla” (BraxBydgoszcz.Swiatla)
+ZIELEN_EXTRA = []       # drzewa ze zdjęć: (x, z, rodzaj) — dopisywane do punktów drzew (stawia je gra)
 MODELE_WL = []          # modele właściciela z paczek szyfrowanych: [paczka, plik, x, z, kier_x, kier_z] (metry; kier = oś kabiny)
 
 
@@ -779,8 +806,11 @@ if __name__ == "__main__":
     T, pola, G = teren.zbuduj(d, MODELE, PRZEDPOLA, boiska_asfalt(d), wyposazenie.zebry(pkt_osm, d["ulice"], teren.SZER), las=las_poly())
     przenies(T, D, "teren", 0.0, 0.0, 0.0)
     drzewa, latarnie = teren.punkty(d, G)
+    if BEZ_DRZEW:
+        bez_ = unary_union(BEZ_DRZEW).buffer(1.0); drzewa = [x_ for x_ in drzewa if not bez_.contains(Point(x_[0], x_[1]))]
     import sor as _sor2                                  # 30.11: zieleń przy podjeździe SOR wg zdjęć (drzewa stawia gra z punktów)
     drzewa += [[x_, z_, r_] for (x_, z_, r_) in _sor2.ZIELEN]
+    drzewa += [[round(float(x_), 2), round(float(z_), 2), r_] for (x_, z_, r_) in ZIELEN_EXTRA]      # 30.11: zieleń przy nr 24 (o150, o151)
     # 25.11 (właściciel 15:16: „chodniki zarośnięte”): trawa 3D 30 cm od krawędzi chodników, jezdni i obrzeży — kępy nie wchodzą na kostkę
     opis["teren"] = pola; opis["drzew"] = len(drzewa); opis["latarni"] = len(latarnie)
     # 30.11 (IMG_2148 z 10.2025): wiata przystanku przed marketem stoi na kostce na wschód od kiosku-baru, za asfaltowym
@@ -791,7 +821,7 @@ if __name__ == "__main__":
     # 25.11 (15:43: wiata „zarośnięta trawą”): kępy trawy 3D nie rosną na płycie pod wiatą
     zapisz_maske_trawy(G["TRAWA"].buffer(-.3).difference(wyposazenie.plyty_wiat()), drzewa, out / "osiedle_trawa_maska.bin")
     przenies(Wy, D, "wyposazenie", 0.0, 0.0, 0.0)
-    (out / "osiedle_punkty.json").write_text(json.dumps({"drzewa": drzewa, "latarnie": latarnie, "modele": MODELE_WL}, ensure_ascii=False), encoding="utf-8")
+    (out / "osiedle_punkty.json").write_text(json.dumps({"drzewa": drzewa, "latarnie": latarnie, "modele": MODELE_WL, "swiatla": SWIATLA}, ensure_ascii=False), encoding="utf-8")
     (out / "osiedle_akcje.json").write_text(json.dumps({"akcje": AKCJE}, ensure_ascii=False, indent=1), encoding="utf-8")
     from kit import scal_wg_materialu, scal_wg_budynku
     zapisz_glb(scal_wg_materialu(D), out / "osiedle.glb")

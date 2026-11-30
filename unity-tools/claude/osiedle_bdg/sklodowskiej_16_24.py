@@ -57,7 +57,8 @@ H22, H22A, H_WIEZY, H_ANEKSU = 11.3, 9.3, 15.0, 4.4      # wieża: o152 — ok. 
 S_WIEZY, R_WIEZY = 7.75, 1.65
 SEG = {"22A": (-4.7, 0.0), "22": (0.0, S_WIEZY), "20": (S_WIEZY, 17.6), "18": (17.6, 23.1), "16": (23.1, 28.35), "14": (28.35, 39.7)}
 ANEKS = (17.9, 23.75, -5.75)                                 # s0, s1, lico frontu (w) — o148: 5,85 m szerokości, 4,4 m wysokości
-DRZWI16 = (23.8, 24.7)                                       # drzwi wejścia za furtką (o148: pod pionem okien klatki nr 16)
+DRZWI16 = (24.3, 25.3)                                       # drzwi wejścia za furtką (o148: pod pionem okien klatki nr 16)
+OKNO_ANEKSU = (19.0, 22.3, 1.36, 3.64); SLEMIE_ANEKSU = 2.3  # o148: okno 3,3 × 2,3 m, ślemię na 2,3 m
 SPADEK = 30.0                                                # dach 20–14 (o148: nad okapem widać ~1 m połaci)
 KALENICA = 3.3                                               # kalenica najwyżej 3,3 m nad okapem (oficyny nie wyrastają ponad wieżę — o152)
 
@@ -227,7 +228,7 @@ def aneks(S, g="aneks"):
     decyzji właściciela (30.11): GOLDEN DRAGON — szkółka kickboxingu (było: Centrum Sportu Grabarek)."""
     s0, s1, wf = ANEKS; H = H_ANEKSU; rE, rW = .4, .9; mat = "r14_tynk_aneks"
     PASY = ((.24, .39), (.56, .71), (.9, 1.05))
-    okno = (19.0, 22.3, 1.36, 3.64)                                 # o148: 3,3 × 2,3 m, ślemię na 2,3 m
+    okno = OKNO_ANEKSU
     # ściany: wschodnia (patrzy na wschód), front, zachodnia; łuki w narożach
     oE = P3(s0, 0., 0.); LE = -wf - rE                              # wschodnia: od lica budynku na północ
     S.sciana(g, mat, oE + UP * -.25, n3, LE, H + .25)
@@ -252,7 +253,7 @@ def aneks(S, g="aneks"):
     ogolny.dach_plaski(S, g, shapely.geometry.polygon.orient(Pa, 1.0), H - .35, .35, "papa")
     # okno: ościeża, białe ramy, trzy pola; góra — szkło z wnętrzem sali, dół — plakaty szkółki
     o = P3(0., 0., wf); Pq = lambda s, v, d=0.0: o + t3 * s + UP * v - n3 * d
-    u0, u1, v0, v1 = okno; G = .14; vs = 2.3
+    u0, u1, v0, v1 = okno; G = .14; vs = SLEMIE_ANEKSU
     for q, kk in (((Pq(u0, v0), Pq(u0, v1), Pq(u0, v1, G), Pq(u0, v0, G)), t3), ((Pq(u1, v0), Pq(u1, v0, G), Pq(u1, v1, G), Pq(u1, v1)), -t3),
                   ((Pq(u0, v1), Pq(u1, v1), Pq(u1, v1, G), Pq(u0, v1, G)), -UP)):
         S.quad(g, "opaska", *q, kier=kk)
@@ -260,14 +261,12 @@ def aneks(S, g="aneks"):
     us = [u0, u0 + (u1 - u0) * .335, u0 + (u1 - u0) * .665, u1]
     for u in us: S.box(g, "pcv", Pq(min(max(u - .04, u0), u1 - .08), v0, G - .04), t3, UP, n3, .08, v1 - v0, .05)
     for v in (v0, vs - .04, v1 - .08): S.box(g, "pcv", Pq(u0, v, G - .04), t3, UP, n3, u1 - u0, .08, .05)
-    k = B.okno_nr[0]; RW = (u1 - u0) + .8; ru0 = (u0 + u1) / 2 - RW / 2
-    for i, (ua, ub) in enumerate(zip(us, us[1:])):
+    for i, (ua, ub) in enumerate(zip(us, us[1:])):                  # 30.11 17:36: górne pola — prawdziwe szkło (za nim sala worków)
         a_, b_ = ua + .04, ub - .04
-        uv1 = [((x - ru0) / RW + k, (y - 0.0) / 3.8) for x, y in ((a_, vs + .04), (b_, vs + .04), (b_, v1 - .08), (a_, v1 - .08))]
-        S.quad(g, "okno", Pq(a_, vs + .04, G), Pq(b_, vs + .04, G), Pq(b_, v1 - .08, G), Pq(a_, v1 - .08, G), uv1=uv1, t=t3, kier=n3)
+        S.quad(g, "gd_szyba", Pq(a_, vs + .04, G), Pq(b_, vs + .04, G), Pq(b_, v1 - .08, G), Pq(a_, v1 - .08, G), t=t3, kier=n3)
+        S.quad(g, "gd_szyba", Pq(a_, vs + .04, G + .004), Pq(b_, vs + .04, G + .004), Pq(b_, v1 - .08, G + .004), Pq(a_, v1 - .08, G + .004), t=-t3, kier=-n3)
         S.quad(g, "gd_plakaty", Pq(a_, v0 + .08, G), Pq(b_, v0 + .08, G), Pq(b_, vs - .04, G), Pq(a_, vs - .04, G), t=t3, kier=n3,
                uv1=[(i / 3 + .01, 0), ((i + 1) / 3 - .01, 0), ((i + 1) / 3 - .01, 1), (i / 3 + .01, 1)])
-    B.okno_nr[0] += 1
     # baner na wschodniej ścianie (o149, o150): prawie cała ściana nad pasami klinkieru
     bw0, bw1 = -.35, wf + rE + .15
     a = P3(s0, 1.2, bw0) - t3 * .03; b_ = P3(s0, 1.2, bw1) - t3 * .03
@@ -296,15 +295,20 @@ def slupek(S, g, s, w, h, a=.42, mat="r14_cegla"):
 def wejscie_i_taras(S, g="taras"):
     """Wejście „16” (o147, o148): dwa ceglane słupki z kinkietami, kuta furtka w łuku, nad nią szyld, w głębi szare drzwi
     w ścianie nr 16; dalej taras pod daszkiem z brązowej płyty falistej — murek z cegły, słupki, kute kraty, białe firany."""
-    wF = -5.2                                                        # linia słupków (o148: lewy słupek przy zaokrąglonym narożu aneksu)
-    sL, sP, sT1 = 23.55, 25.2, 35.8                                  # słupki furtki (środki), zachodni koniec tarasu (5 przęseł)
+    wF = -5.0                                                        # linia słupków (o148: cofnięte względem frontu aneksu)
+    sL, sP, sT1 = 24.0, 25.6, 35.8                                   # słupki furtki (o148: lewy tuż za zachodnią ścianą aneksu), koniec tarasu
     for s in (sL, sP):
         slupek(S, g, s, wF, 2.5)
         lampa_kula(S, g, P3(s, 1.85, wF - .21), n3)
     # furtka dwuskrzydłowa w łuku (kuta, wycinana tekstura)
-    karta(S, g, "r14_furtka", P3(sL + .21, .05, wF), P3(sP - .21, .05, wF), 2.45, n3, dwustronna=True)
+    # 30.11 17:36 (właściciel: „tam musi być wejście”): oba skrzydła otwarte do środka, na oścież przy słupkach
+    szer_f = (sP - .21) - (sL + .21)
+    for (sh, u0, u1) in ((sL + .23, 0., .5), (sP - .23, 1., .5)):                # zawias przy słupku (u tekstury 0 albo 1), wolna krawędź w głąb
+        q = [P3(sh, .05, wF + .02), P3(sh, .05, wF + .02 + szer_f / 2), P3(sh, 2.5, wF + .02 + szer_f / 2), P3(sh, 2.5, wF + .02)]
+        uv = [(u0, 0), (u1, 0), (u1, 1), (u0, 1)]
+        S.tri_list(g, "r14_furtka", q, t3, m3, uv, uv, [0, 1, 2, 0, 2, 3]); S.tri_list(g, "r14_furtka", q, -t3, m3, uv, uv, [0, 2, 1, 0, 3, 2])
     # szyld nad furtką (o147): czarna tablica w ramie na słupkach, złoty napis
-    sa, sb = 23.62, 25.12
+    sa, sb = 24.05, 25.55
     S.box(g, "r14_listwa", P3(sa - .05, 2.55, wF - .12), t3, UP, n3, sb - sa + .1, .86, .05)
     karta(S, g, "gd_szyld", P3(sa, 2.58, wF - .18), P3(sb, 2.58, wF - .18), .8, n3)
     # przejście: po prawej ściana z cegły do budynku (po lewej ściana aneksu), posadzka z kostki (teren)
@@ -336,18 +340,12 @@ def wejscie_i_taras(S, g="taras"):
     S.box(g, "r14_cegla", P3(sT1 - .12, -.1, wF + .2), t3, UP, m3, .24, 1.0, -wF - .2, bez=("-y",))
     S.box(g, "r14_czapka", P3(sT1 - .15, .9, wF + .2), t3, UP, m3, .3, .05, -wF - .2)
     karta(S, g, "r14_krata", P3(sT1, .95, wF + .2), P3(sT1, .95, 0.), 1.4, t3, dwustronna=True)
-    # drzwi wejścia (o147): szare, pełne, z małym okienkiem — w ścianie nr 16 za furtką (otwór w ścianie: pierzeja)
-    u0, u1, v0, v1 = DRZWI16[0], DRZWI16[1], .12, 2.22; G = .14
+    # drzwi wejścia (o147): szare, z małym okienkiem — w ścianie nr 16 za furtką; skrzydło otwarte do środka i ościeże na całą
+    # grubość ściany rysuje golden_dragon.zbuduj, tu sama ościeżnica od zewnątrz
+    u0, u1, v0, v1 = DRZWI16[0], DRZWI16[1], .12, 2.22
     o = P3(0., 0., 0.); Pq = lambda u, v, d=0.0: o + t3 * u + UP * v - n3 * d
-    for q, kk in (((Pq(u0, v0), Pq(u0, v1), Pq(u0, v1, G), Pq(u0, v0, G)), t3), ((Pq(u1, v0), Pq(u1, v0, G), Pq(u1, v1, G), Pq(u1, v1)), -t3),
-                  ((Pq(u0, v1), Pq(u1, v1), Pq(u1, v1, G), Pq(u0, v1, G)), -UP)):
-        S.quad(g, "opaska", *q, kier=kk)
-    S.quad(g, "r14_drzwi_szare", Pq(u0, v0, G), Pq(u1, v0, G), Pq(u1, v1, G), Pq(u0, v1, G), t=t3, kier=n3)
-    for (ua, ub) in ((u0, u0 + .06), (u1 - .06, u1)): S.box(g, "r14_drzwi_rama", Pq(ua, v0, G - .03), t3, UP, n3, ub - ua, v1 - v0, .03)
-    S.box(g, "r14_drzwi_rama", Pq(u0, v1 - .06, G - .03), t3, UP, n3, u1 - u0, .06, .03)
-    S.quad(g, "szyba_drzwi", Pq(u0 + .3, 1.35, G - .01), Pq(u1 - .3, 1.35, G - .01), Pq(u1 - .3, 1.8, G - .01), Pq(u0 + .3, 1.8, G - .01), t=t3, kier=n3)
-    S.box(g, "stal", Pq(u1 - .2, 1.05, G - .01), t3, UP, n3, .12, .03, .05)
-    S.box(g, "beton_schody", Pq(u0 - .2, -.25, 0), t3, UP, n3, u1 - u0 + .4, .25 + v0, .6)
+    for (ua, ub) in ((u0 - .06, u0), (u1, u1 + .06)): S.box(g, "r14_drzwi_rama", Pq(ua, v0, 0.), t3, UP, n3, ub - ua, v1 - v0 + .06, .03, bez=("-z",))
+    S.box(g, "r14_drzwi_rama", Pq(u0, v1, 0.), t3, UP, n3, u1 - u0, .06, .03, bez=("-z",))
 
 
 def firany(S, g, s0, s1, w, y0, y1):
@@ -435,18 +433,25 @@ def lukarna(S, g, sc, szer, tynk, dach):
 
 # ---------------- pierzeja 14–22A ----------------
 def pierzeja(P_osm, nazwa="pierzeja"):
-    """Cały rząd z obrysu OSM w217962120. Zwraca (siatka, opis, obrys rzeczywisty do wycięcia z terenu, wielokąty kostki, trawy)."""
+    """Cały rząd z obrysu OSM w217962120. Zwraca (siatka, opis, obrys rzeczywisty do wycięcia z terenu, wielokąty kostki, trawy,
+    modele właściciela i światła do sali GOLDEN DRAGON)."""
+    import golden_dragon as GD
     S = Siatka(); stare = (B.S, B.okno_nr[0], B.POZIOM0, B.KOND)
     B.S = S; B.okno_nr[0] = 0; B.POZIOM0, B.KOND = FFL[0], KOND
     try:
         P = P_osm.buffer(0)
         glowny = P.intersection(_pas(-200, 200, 0.0, 80.0))            # bez aneksu (ten ma własną bryłę)
         czesci = {}
-        for k, (sa, sb) in SEG.items():
+        # 30.11 17:36: parter nr 18–16 z oficyną to sala GOLDEN DRAGON — nr 18 i 16 z oficyną jako jedna bryła (bez ściany
+        # w środku sali); oficyna (w > 11,8 m) odjęta od sąsiednich nr 20 i 14
+        oficyna = glowny.intersection(_pas(16.5, 31.5, 11.8, 80.0)).buffer(0)
+        pasma = dict(SEG); pasma["18-16"] = (SEG["18"][0], SEG["16"][1]); del pasma["18"], pasma["16"]
+        for k, (sa, sb) in pasma.items():
             if k == "22A":
                 q = glowny.intersection(_pas(sa, 0.0, 1.7, 80.0)).union(_pas(sa, 0.0, 1.7, 4.0))
             else:
                 q = glowny.intersection(_pas(sa, sb)).union(_pas(sa, sb, 0.0, 2.5))
+                q = q.union(oficyna) if k == "18-16" else q.difference(oficyna)
             q = q.buffer(0)
             czesci[k] = max(getattr(q, "geoms", [q]), key=lambda x: x.area).simplify(.05)
         zach = glowny.intersection(_pas(SEG["14"][1], 200.0)).buffer(0)
@@ -458,8 +463,7 @@ def pierzeja(P_osm, nazwa="pierzeja"):
         SP = {"22A": dict(wsp, h_kond=2.15, attyka=.75, tynk="r14_tynk_22", okna=(3.0, 1.2, 1.0, .95)),
               "22": dict(wsp, attyka=.75, tynk="r14_tynk_22"),
               "20": dict(wsp, attyka=.45, tynk="r14_tynk_20", dach="kamienica", dach_mat="r14_dachowka", spadek=SPADEK, kalenica_max=KALENICA),
-              "18": dict(wsp, attyka=.45, tynk="r14_tynk_18", dach="kamienica", dach_mat="r14_dachowka", spadek=SPADEK, kalenica_max=KALENICA),
-              "16": dict(wsp, attyka=.45, tynk="r14_tynk_20", dach="kamienica", dach_mat="r14_dachowka", spadek=SPADEK, kalenica_max=KALENICA),
+              "18-16": dict(wsp, attyka=.45, tynk="r14_tynk_18", dach="kamienica", dach_mat="r14_dachowka", spadek=SPADEK, kalenica_max=KALENICA),
               "14": dict(wsp, attyka=.45, tynk="r14_tynk_18", dach="kamienica", dach_mat="r14_dachowka", spadek=SPADEK, kalenica_max=KALENICA),
               # 12 i 10A: brak zdjęć — ta sama wysokość i dach co sąsiedzi (ZAŁOŻENIE), okna w zwykłym rytmie także od ulicy
               "12-10A": dict(kond=3, h_kond=KOND, parter=FFL[1], h_cokol=1.0, cokol="r14_cokol", okna=(3.0, 1.2, 1.4, .95), attyka=.45,
@@ -544,7 +548,7 @@ def pierzeja(P_osm, nazwa="pierzeja"):
         # ---- 18: ochra, pomarańczowe lizeny i obramienia okien; parter zasłania aneks (o148) ----
         g = "r18"; sa, sb = SEG["18"]
         ok = [(18.65, 19.8, FFL[2] + .05, R2[1], "drzwi", 2, True), (21.3, 22.2, 8.45, 9.75, "klatka", 2, True), (21.3, 22.2, 6.9, 8.3, "klatka", 1, True),
-              (18.3, 19.8, *R1, "okno", 1, True)]
+              (18.3, 19.8, *R1, "okno", 1, True), (GD.PORTAL[0], GD.PORTAL[1], GD.F, GD.PORTAL[2], "pusty", 0)]   # portal aneks ↔ sala
         sciana(S, g, "r14_tynk_18", sa, sb, 0., -.25, OKAP, ok)
         for s in (sa, sb - .35): S.box(g, "r14_pomarancz", P3(s, 1.0, 0.), t3, UP, n3, .35, OKAP - 1.0 - .1, .05, bez=("-z",))
         balkon(S, g, o, t3, n3, 18.5, 20.85, FFL[2])
@@ -566,6 +570,7 @@ def pierzeja(P_osm, nazwa="pierzeja"):
         # ---- aneks GOLDEN DRAGON, wejście „16”, taras ----
         Pa_aneks = aneks(S)
         wejscie_i_taras(S)
+        modele, swiatla = GD.zbuduj(S)                                                   # wnętrze: sala z ringiem, aneks z workami, drzwi otwarte
         plot_22(S)
         import random
         krzewy(S, random.Random(22))
@@ -585,7 +590,7 @@ def pierzeja(P_osm, nazwa="pierzeja"):
             "zrodlo": "ZDJ o147–o152 (Street View IX.2025): fronty 14–22A, wieża klatki, aneks, wejście 16, taras; tył i nr 12, 10A — ZAL (brak zdjęcia)",
             "trojkatow": sum(len(c["i"]) // 3 for c in S.dane().values())}
     obrys = shapely.unary_union(list(czesci.values()) + [Pa_aneks] + wyc).buffer(0)
-    return S, opis, obrys, kostka, trawa
+    return S, opis, obrys, kostka, trawa, modele, swiatla
 
 
 # ---------------- budynek 24 i warzywniak ----------------
@@ -625,7 +630,7 @@ def budynek_24(P_osm, nazwa="b24"):
 
         def sc(mat, u0, u1, y0, y1, okna):
             dz = [(ua - u0, ub - u0, max(v0, y0) - y0, min(v1, y1) - y0) for (ua, ub, v0, v1, *_r) in okna if ub > u0 and ua < u1 and v1 > y0 and v0 < y1]
-            S.sciana(g, mat, a + t * u0 + UP * y0, t, u1 - u0, y1 - y0, dz)
+            S.sciana(g, mat, a + t * u0 + UP * y0, t, u1 - u0, y1 - y0, dz, uv1_skala=(L, Hs + .25), uv1_o=(u0, y0 + .25))
         sc("r14_tynk_24", 0., uE, -.25, 1.2, [piw]); sc("r14_zolty_24", 0., uE, 1.2, 4.9, okE); sc("r14_tynk_24", 0., uE, 4.9, Hs, okE)
         sc("r14_tynk_24", uE, uC, -.25, 1.3, okC); sc("r14_cegla_24", uE, uC, 1.3, 8.0, okC); sc("r14_tynk_24", uE, uC, 8.0, Hs, okC)
         sc("r14_tynk_24", uC, L, -.25, Hs, [])
@@ -645,7 +650,7 @@ def budynek_24(P_osm, nazwa="b24"):
         S.box(g, "r14_szafka", Pq(uE - 1.05, 0., 0), t, UP, n, .9, 1.35, .35); S.box(g, "r14_szafka", Pq(uE + .05, 0., 0), t, UP, n, .6, 1.1, .3)
         S.rura(g, "obrobka", Pq(uC + .2, .2, -.07), Pq(uC + .2, Hs - .7, -.07), .05, seg=6)
         # warzywniak
-        c = a + t * (L + .3) + n * 4.6                                         # o151: od ~1 m przed narożnikiem na zachód, ~4 m przed ścianą
+        c = a + t * (L + 1.9) + n * 5.6                                         # o150/o151: przy płn.-zach. narożniku, na placu za pasem asfaltu
         stragan(S, c, t, n)
         plac = (a, b_, t, n, L)
     finally:
@@ -673,11 +678,14 @@ def stragan(S, c, t, n, g="stragan"):
     A, Bq, C, D = Pq(-W_ / 2 - .25, yF + .05, D_ / 2 + .3), Pq(W_ / 2 + .25, yF + .05, D_ / 2 + .3), Pq(W_ / 2 + .25, yB, -D_ / 2 - .2), Pq(-W_ / 2 - .25, yB, -D_ / 2 - .2)
     S.quad(g, "r14_blacha_dach", A, Bq, C, D, kier=UP); S.quad(g, "r14_drewno", D - UP * .04, C - UP * .04, Bq - UP * .04, A - UP * .04, kier=-UP)
     S.box(g, "r14_blacha_dach", A - UP * .08, t, UP, n, W_ + .5, .09, .03)
-    for k, (h, d0) in enumerate(((.55, D_ / 2 - .55), (.9, D_ / 2 - 1.05), (1.25, D_ / 2 - 1.55))):   # lada schodkowa ze skrzynkami
-        S.box(g, "r14_drewno", Pq(-W_ / 2 + .15, .1, d0), t, UP, n, W_ - .3, h - .1, .5, bez=("+y", "+z"))
-        a_, b_ = Pq(-W_ / 2 + .15, h, d0 + .5), Pq(W_ / 2 - .15, h, d0 + .5)
-        S.quad(g, "r14_warzywa", a_, b_, b_ - n * .5, a_ - n * .5, kier=UP, uv1=[(0, k / 3), (1, k / 3), (1, (k + 1) / 3), (0, (k + 1) / 3)])
-        S.quad(g, "r14_skrzynki", Pq(-W_ / 2 + .15, .1 if k == 0 else h - .35, d0 + .5), Pq(W_ / 2 - .15, .1 if k == 0 else h - .35, d0 + .5),
-               Pq(W_ / 2 - .15, h, d0 + .5), Pq(-W_ / 2 + .15, h, d0 + .5), kier=n, t=t)
+    for k in range(3):                                               # wystawa: trzy skośne rzędy skrzynek z owocami i warzywami (o150)
+        d0 = D_ / 2 - .2 - k * .58; y0 = .5 + k * .36                # przednia (niższa) krawędź rzędu
+        a_, b_ = Pq(-W_ / 2 + .15, y0, d0), Pq(W_ / 2 - .15, y0, d0)
+        c_, e_ = Pq(W_ / 2 - .15, y0 + .3, d0 - .5), Pq(-W_ / 2 + .15, y0 + .3, d0 - .5)
+        S.quad(g, "r14_warzywa", a_, b_, c_, e_, kier=nrm(UP + n * .6), uv1=[(0, k / 3), (1, k / 3), (1, (k + 1) / 3), (0, (k + 1) / 3)])
+        S.quad(g, "r14_skrzynki", Pq(-W_ / 2 + .15, .1 if k == 0 else y0 - .3, d0), Pq(W_ / 2 - .15, .1 if k == 0 else y0 - .3, d0), b_, a_, kier=n, t=t)
+        for u in (-W_ / 2 + .15, W_ / 2 - .15):
+            S.tri_list(g, "r14_skrzynki", [Pq(u, .1, d0), Pq(u, y0, d0), Pq(u, y0 + .3, d0 - .5), Pq(u, .1, d0 - .5)], t * (1 if u > 0 else -1), n,
+                       [(0, 0), (0, y0), (.5, y0 + .3), (.5, 0)], None, [0, 1, 2, 0, 2, 3] if u < 0 else [0, 2, 1, 0, 3, 2])
     for (u, d0, m) in ((-W_ / 2 + .3, D_ / 2 + .15, "kontener_zielony"), (-W_ / 2 + .95, D_ / 2 + .15, "kontener_niebieski"), (W_ / 2 - .9, D_ / 2 + .2, "kontener_zolty")):
         for j in range(2): S.box(g, m, Pq(u, .1 + j * .32, d0), t, UP, n, .6, .3, .4)
