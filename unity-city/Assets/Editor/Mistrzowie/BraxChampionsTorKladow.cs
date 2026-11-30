@@ -42,6 +42,12 @@ public static class BraxChampionsTorKladow
     // the car park in the paddock's south-east (owner 01:49 "ma być zrobiony parking dla samochodu, dla tych, co przyjeżdżają")
     public const float ParkingX0 = -58f, ParkingX1 = -30f, ParkingZ0 = 926f, ParkingZ1 = 970f;
     public const float MetaX = -130f, BramkaX = -72f;                                    // the finish line, the start gate
+    // the lane from the paddock down to the start (owner 30.11 16:21 "I oczywiście dojazd do mety, nie? Do startu. Musi być
+    // też zrobiony"): the road's 6 m and its asphalt, from the paddock's open asphalt by the riders' park, west of the club,
+    // straight down to the start straight's shoulder 13 m before the gate (in WYŚCIG's start zone), granite kerbs both sides.
+    // (First it ran down beside the car park, 16:33 - it ended at the club's café front and its sign stood on the grass before
+    // the glass: owner 16:43 "zero pomyślunku, zero zaplanowania" - moved here, the sign gone)
+    public const float WjazdX0 = -88f, WjazdX1 = WjazdX0 + 2f * DrogaPol;
     // the riding widths: the start straight, the motocross field, the woods' trail (owner 30.11 15:44-15:45: "ten tor też za
     // wąski nie może być … jak tam się ścigać", "nie ma szans tam kogoś wyprzedzić i nie wypaść" - they were 8 / 7 / 5 m: one
     // quad (1.2 m) and a half abreast in the woods. Now 14 m at the start (five gate slots of 2.8 m), 12 m on the field (three
@@ -343,6 +349,23 @@ public static class BraxChampionsTorKladow
     public static bool WTorze(float x, float z) => x > X0 && x < X1 && z > Z0 && z < Z1;
     public static float DoParkingu(float x, float z) { float dx = Mathf.Max(Mathf.Max(ParkingX0 - x, x - ParkingX1), 0f), dz = Mathf.Max(Mathf.Max(ParkingZ0 - z, z - ParkingZ1), 0f); return Mathf.Sqrt(dx * dx + dz * dz); }
     public static float DoPaddocku(float x, float z) { float dx = Mathf.Max(Mathf.Max(PX0 - x, x - PX1), 0f), dz = Mathf.Max(Mathf.Max(PZ0 - z, z - PZ1), 0f); return Mathf.Sqrt(dx * dx + dz * dz); }
+    static float wjazdZ0 = float.NaN, wjazdY0;
+    /// <summary>The lane's south end: the start straight's shoulder's outer edge, and the riding surface's height there.</summary>
+    public static float WjazdZ0
+    {
+        get
+        {
+            if (float.IsNaN(wjazdZ0))
+            {
+                var o = Linia(); int i = NaProstejStartu((WjazdX0 + WjazdX1) * .5f); float brzeg = o.w[i] * .5f + Pobocze;
+                wjazdZ0 = o.z[i] + brzeg; wjazdY0 = Tor(i, Mathf.Sign(o.tx[i]) * brzeg);     // the left normal (-tz, tx): north
+            }
+            return wjazdZ0;
+        }
+    }
+    /// <summary>The lane's asphalt at z: from 1 cm over the shoulder up to the paddock (a 10 cm rise over its 13 m).</summary>
+    public static float WjazdY(float z) { float z0 = WjazdZ0; return Mathf.Lerp(wjazdY0 + .01f, PaddockY, Mathf.InverseLerp(z0, PZ0, z)); }
+    public static float DoWjazdu(float x, float z) { float dx = Mathf.Max(Mathf.Max(WjazdX0 - x, x - WjazdX1), 0f), dz = Mathf.Max(Mathf.Max(WjazdZ0 - z, z - PZ0), 0f); return Mathf.Sqrt(dx * dx + dz * dz); }
     /// <summary>The road: its height at x (the region's grass 0.21 + 6 cm at the city's end, the paddock at the other), and the
     /// distance across it.</summary>
     public static float Droga(float x, float z, out float od)
@@ -363,15 +386,24 @@ public static class BraxChampionsTorKladow
         float h = Naturalna(x, z);
         ziemia = -1f;
         float dp = DoPaddocku(x, z);
-        if (dp < 14f) h = Mathf.Lerp(PaddockY - .3f, h, Smooth(0f, 14f, dp));
+        // the paddock's and the car park's slabs: under them 0.3 m down; round them the grass up to 6 cm under their edge (it
+        // had dropped 0.3 m at their edges: a dark 30 cm band of the slabs' skirts along the start straight - 30.11 16:40)
+        if (dp < 14f) h = dp <= 0f ? PaddockY - .3f : Mathf.Lerp(PaddockY - .06f, h, Smooth(0f, 14f, dp));
         float dk = DoParkingu(x, z);                                     // the car park's slab south of the paddock
-        if (dk < 8f) h = Mathf.Min(h, Mathf.Lerp(PaddockY - .3f, h, Smooth(0f, 8f, dk)));
+        if (dk < 8f) h = dk <= 0f ? Mathf.Min(h, PaddockY - .3f) : Mathf.Lerp(PaddockY - .06f, h, Smooth(0f, 8f, dk));
         float y = Droga(x, z, out float dr);
         // at the city's edge (x 0) down to its grass, where the far land is pressed (along the road): no step, no gap
         if (dr <= 35f && x > -15f) h = Mathf.Lerp(.19f, h, Smooth(0f, 15f, -x));
         // under the road and its kerbs: always under its asphalt (owner 30.11 16:20 "to coś na drodze, ten pasek niepotrzebny":
         // the city's edge above, applied after this, lifted the grass to 0.19 over the road at 0.16 - a band of grass across it)
         if (dr < DrogaPol + 1f + 8f) h = Mathf.Lerp(Mathf.Min(h, y - .3f), h, Smooth(0f, 8f, dr - DrogaPol - 1f));
+        // the lane to the start: under its asphalt, and round it the grass brought up to its edge over 4 m (no slab's step)
+        float dw = DoWjazdu(x, z);
+        if (dw < 4f)
+        {
+            float yw = WjazdY(Mathf.Clamp(z, WjazdZ0, PZ0));
+            h = dw <= 0f ? Mathf.Min(h, yw - .3f) : Mathf.Lerp(yw - .06f, h, Smooth(0f, 4f, dw));
+        }
         if (Najblizszy(x, z, 26f, out int i, out float u))
         {
             float e = Mathf.Abs(u), brzeg = Linia().w[i] * .5f + Pobocze, nat = h;
@@ -473,6 +505,7 @@ public static class BraxChampionsTorKladow
         DrogaIPaddock(g);
         var b = new BraxChampionsMeshBatch();
         Wjazd(g, b);
+        WjazdNaTor(g, b);
         Tyczki(b);
         Plot(b);
         var czas = Paddock(g, b);
@@ -772,9 +805,9 @@ public static class BraxChampionsTorKladow
             }
         // the car park's kerbs: its south edge (west of the road) and its west edge down to the paddock
         for (float x = ParkingX1; x > ParkingX0 + .01f; x -= 1f)
-            b.BoxMinMax(kraweznik, Mathf.Max(x - 1f, ParkingX0) + .003f, x - .003f, PaddockY - .04f, PaddockY + kh, ParkingZ0 - kw, ParkingZ0);
+            b.BoxMinMax(kraweznik, Mathf.Max(x - 1f, ParkingX0) + .003f, x - .003f, PaddockY - .2f, PaddockY + kh, ParkingZ0 - kw, ParkingZ0);
         for (float z = ParkingZ0 - kw; z < PZ0 - .01f; z += 1f)
-            b.BoxMinMax(kraweznik, ParkingX0 - kw, ParkingX0, PaddockY - .04f, PaddockY + kh, z + .003f, Mathf.Min(z + 1f, PZ0) - .003f);
+            b.BoxMinMax(kraweznik, ParkingX0 - kw, ParkingX0, PaddockY - .2f, PaddockY + kh, z + .003f, Mathf.Min(z + 1f, PZ0) - .003f);
         // the road's lines: the white edges 0.3 m in, the centre dashed (3 m line, 3 m gap), in the city white too
         for (float x = DrogaX1 - .5f; x > ParkingX1 + .5f; x -= 1f)
         {
@@ -859,6 +892,69 @@ public static class BraxChampionsTorKladow
     // (the steel decks over the jumps' take-off faces - added 30.11 after "Nie ma ramp do wyskoków" - removed: owner 30.11
     // 15:36 "ja nawet tego nie chciałem rampy na torze mieć"; the jumps are earth, as on a real MX track)
 
+    /// <summary>The lane from the paddock to the start (owner 30.11 16:21 "dojazd do mety … do startu"): the road's asphalt
+    /// 6 m wide, its own collider, a skirt round it; the granite kerbs along both sides, the white edges and the dashed centre
+    /// as the road's; at its mouth on the track the give-way teeth across the way down. No sign: the asphalt from the paddock
+    /// to the track says it (owner 16:39-16:43 on the first one's poles and its place).</summary>
+    public static float WjazdDlugosc;
+    static void WjazdNaTor(Transform g, BraxChampionsMeshBatch b)
+    {
+        float z0 = WjazdZ0, z1 = PZ0, x0 = WjazdX0, x1 = WjazdX1; WjazdDlugosc = z1 - z0;
+        var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+        int nz = Mathf.Max(1, Mathf.CeilToInt(z1 - z0));
+        var gora = (z1 - z0) > 0f ? new Vector3(0f, 1f, -(PaddockY - wjazdY0) / (z1 - z0)).normalized : Vector3.up;
+        for (int j = 0; j <= nz; j++)                                    // per row: top west, top east, skirt west, skirt east
+        {
+            float z = Mathf.Lerp(z0, z1, j / (float)nz), y = WjazdY(z);
+            v.Add(new Vector3(x0, y, z) * K); n.Add(gora); uv.Add(new Vector2(x0, z) * K);
+            v.Add(new Vector3(x1, y, z) * K); n.Add(gora); uv.Add(new Vector2(x1, z) * K);
+            v.Add(new Vector3(x0, y - .45f, z) * K); n.Add(Vector3.left); uv.Add(new Vector2(z, -.45f) * K);
+            v.Add(new Vector3(x1, y - .45f, z) * K); n.Add(Vector3.right); uv.Add(new Vector2(z, -.45f) * K);
+        }
+        for (int j = 0; j < nz; j++)
+        {
+            int a = j * 4, c = a + 4;                                    // a: (x0, z_j), a+1: (x1, z_j); c: the next row
+            t.AddRange(new[] { a, c, c + 1, a, c + 1, a + 1 });                          // the top, facing up
+            t.AddRange(new[] { a, a + 2, c + 2, a, c + 2, c });                          // the west skirt, facing -x
+            t.AddRange(new[] { a + 1, c + 1, c + 3, a + 1, c + 3, a + 3 });              // the east skirt, facing +x
+        }
+        {
+            int a = v.Count; float y = WjazdY(z0);                       // the south end's skirt (under the track's shoulder), facing -z
+            v.Add(new Vector3(x0, y, z0) * K); v.Add(new Vector3(x1, y, z0) * K); v.Add(new Vector3(x0, y - .45f, z0) * K); v.Add(new Vector3(x1, y - .45f, z0) * K);
+            for (int k = 0; k < 4; k++) { n.Add(Vector3.back); uv.Add(new Vector2(k % 2 == 0 ? x0 : x1, k < 2 ? 0f : -.45f) * K); }
+            t.AddRange(new[] { a, a + 1, a + 3, a, a + 3, a + 2 });
+        }
+        Zapisz(g, "TOR DO KŁADÓW | wjazd z padoku na start (asfalt) | kolizja", "tor_kladow_wjazd_na_tor", v.ToArray(), n.ToArray(), uv.ToArray(), t, asfalt, true);
+
+        // the kerbs: 1 m granite stones, 12 cm, both sides from the track's shoulder up to the paddock; set as deep as the
+        // asphalt's skirt (no edge of it shows over the ground by the track)
+        const float kw = .3f, kh = .12f, linia = .12f;
+        foreach (var (xa, xb, zk) in new[] { (x0 - kw, x0, z1), (x1, x1 + kw, z1) })
+            for (float z = z0; z < zk - .01f; z += 1f)
+            {
+                float za = z + .003f, zb = Mathf.Min(z + 1f, zk) - .003f, y = WjazdY((za + zb) * .5f);
+                b.BoxMinMax(kraweznik, xa, xb, y - .45f, y + kh, za, zb);
+            }
+        // the lines: the white edges 0.3 m in, the dashed centre (3 m line, 3 m gap) - from the paddock down to the teeth
+        float zz = z0 + 2.2f;
+        for (float z = z1 - .3f; z > zz + .01f; z -= 1f)
+        {
+            float za = Mathf.Max(z - 1f, zz), zb = z, y = WjazdY((za + zb) * .5f) + .008f;
+            foreach (float xl in new[] { x0 + .3f, x1 - .3f }) b.BoxMinMax(biel, xl - linia * .5f, xl + linia * .5f, y - .005f, y + .005f, za + .003f, zb - .003f);
+            if (Mathf.Repeat(z1 - z, 6f) < 3f) b.BoxMinMax(biel, (x0 + x1) * .5f - linia * .5f, (x0 + x1) * .5f + linia * .5f, y - .005f, y + .005f, za + .003f, zb - .003f);
+        }
+        // the give-way teeth (P-14) across the way down (the west half: riding south the right hand is west), their points
+        // up the lane to the rider coming down
+        {
+            float y = WjazdY(zz) + .008f, xc = (x0 + x1) * .5f, zt = zz - .25f;
+            for (float x = x0 + .45f; x + .5f <= xc - .15f; x += .85f)
+            {
+                var p0 = new Vector3(x, y, zt - .6f); var p1 = new Vector3(x + .5f, y, zt - .6f); var p2 = new Vector3(x + .25f, y, zt);
+                b.Triangle(biel, p0, p2, p1); b.Triangle(biel, p0, p1, p2);
+            }
+        }
+    }
+
     // the track's markers: orange and white stakes either side every 8 m (no colliders - they bend under a quad)
     /// <summary>The stakes along each side (left, right) in the order the track runs; a NaN where the row breaks (the
     /// woods, the finish line, the paddock): the tape (BraxChampionsOponyKladow) runs between neighbours.</summary>
@@ -876,7 +972,7 @@ public static class BraxChampionsTorKladow
             {
                 float u = bok * (o.w[i] * .5f + Pobocze + .5f), x = o.x[i] - o.tz[i] * u, z = o.z[i] + o.tx[i] * u, y = Grunt(x, z);
                 var lista = Paliki[bok > 0f ? 0 : 1];
-                if (DoPaddocku(x, z) < 1f) { lista.Add(przerwa); continue; }
+                if (DoPaddocku(x, z) < 1f || DoWjazdu(x, z) < .8f) { lista.Add(przerwa); continue; }      // the paddock, the lane to the start
                 lista.Add(new Vector3(x, y, z));
                 b.Box(n % 2 == 0 ? pomarancz : biel, new Vector3(x, y + .4f, z), new Vector3(.05f, .8f, .05f));
                 b.Box(n % 2 == 0 ? biel : pomarancz, new Vector3(x, y + .84f, z), new Vector3(.09f, .14f, .09f));                 // the cap 2 cm proud of the stake (no shared faces)
@@ -1061,7 +1157,9 @@ public static class BraxChampionsTorKladow
         foreach (float px in new[] { -98f })                             // (the middle one gave way to the VIP terrace, the east one to the car park)
         {
             float pz = PZ0 - .5f;
-            foreach (float sx in new[] { -3.2f, 3.2f }) b.Cylinder(stal, new Vector3(px + sx, y, pz), .05f, 1.9f, 8);
+            // the panel between two square black posts at its ends (they had been thin steel poles through its face - owner
+            // 30.11 16:39 "te słupy … na szyldach, ale strasznie")
+            foreach (float sx in new[] { -1f, 1f }) b.BoxMinMax(czern, px + sx * 3.2f - .07f + sx * .07f, px + sx * 3.2f + .07f + sx * .07f, y - .3f, y + 1.9f, pz - .07f, pz + .07f);
             b.BoxMinMax(czern, px - 3.2f, px + 3.2f, y + .7f, y + 1.8f, pz - .02f, pz + .02f);
             BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN", new Vector3(px, y + .95f, pz - .03f), 180f, .55f, .03f, .14f, 5.6f);
         }
@@ -1199,7 +1297,8 @@ public static class BraxChampionsTorKladow
             var t = Ruchomy(g, "TOR DO KŁADÓW | maszyna startowa: belka " + (k + 1), new Vector3(BramkaX - .09f, gy + .12f, zc), bb => bb.BoxMinMax(mat, -.03f, .03f, .005f, .425f, -hz, hz));
             t.localRotation = w.belkaDol; w.belki[k] = t; Belek++;
         }
-        w.strefaStartu = new Vector3(BramkaX + 12f, gy, gzc) * K; w.strefaPromien = 24f;
+        // the start zone round the gate: behind it, and the lane's mouth 13 m before it (WjazdNaTor)
+        w.strefaStartu = new Vector3(BramkaX, gy, gzc) * K; w.strefaPromien = 24f;
         // the riders' park: the four rivals on their quads, a black board with PARK ZAWODNIKÓW behind them
         var wolne = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Source/Mistrzowie/Audio/Klad/klad_silnik_wolne.ogg");
         var jazda = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Source/Mistrzowie/Audio/Klad/klad_silnik_jazda.ogg");
@@ -1216,7 +1315,8 @@ public static class BraxChampionsTorKladow
         }
         w.rywale = lista.ToArray();
         float px0 = ParkX - 2f, px1 = ParkX + 3f * ParkKrok + 2f, pz = ParkZ + 4.5f;
-        foreach (float sx in new[] { px0 + .3f, px1 - .3f }) { b.Cylinder(stal, new Vector3(sx, y, pz + .1f), .06f, 2.45f, 10); W.Kolizja(new Vector3(sx, y + 1.2f, pz + .1f) * K, new Vector3(.15f, 2.4f, .15f) * K, Quaternion.identity); }
+        // the board between two square black posts at its ends (thin steel poles behind it before - owner 30.11 16:39)
+        foreach (float sx in new[] { px0 - .07f, px1 + .07f }) { b.BoxMinMax(czern, sx - .07f, sx + .07f, y - .3f, y + 2.45f, pz - .03f, pz + .11f); W.Kolizja(new Vector3(sx, y + 1.2f, pz + .04f) * K, new Vector3(.14f, 2.4f, .14f) * K, Quaternion.identity); }
         b.BoxMinMax(czern, px0, px1, y + 1.55f, y + 2.35f, pz, pz + .08f);
         BraxChampionsLetters3D.Text(b, zloto, czern, "PARK ZAWODNIKÓW", new Vector3((px0 + px1) * .5f, y + 1.75f, pz - .02f), 180f, .42f, .03f, .12f, px1 - px0 - 1.2f);
         // the LED board in the infield across the start straight, facing the grandstand and the paddock: a black frame on two

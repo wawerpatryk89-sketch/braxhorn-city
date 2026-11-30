@@ -584,15 +584,27 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (silnikWolne) { wolne = gameObject.AddComponent<AudioSource>(); wolne.clip = silnikWolne; wolne.loop = true; wolne.playOnAwake = false; wolne.spatialBlend = .7f; wolne.minDistance = 3f * K; wolne.maxDistance = 60f * K; wolne.volume = .55f; }
         if (silnikJazda) { jazda = gameObject.AddComponent<AudioSource>(); jazda.clip = silnikJazda; jazda.loop = true; jazda.playOnAwake = false; jazda.spatialBlend = .7f; jazda.minDistance = 3f * K; jazda.maxDistance = 90f * K; jazda.volume = 0f; }
     }
-    float obroty;
+    float obroty, ton, glos = 1f;
     void Silnik()
     {
         if (!wolne && !jazda) return;
         float v = Mathf.Clamp01(Mathf.Abs(PredkoscKmh) / Mathf.Max(1f, vMaxKmh));
-        // a CVT quad: the revs follow the throttle first, then the speed
-        obroty = Mathf.MoveTowards(obroty, Mathf.Max(gaz * .55f, v), Time.deltaTime * (gaz > 0f ? 1.6f : .9f));
-        if (wolne) { wolne.volume = .5f * (1f - Mathf.Clamp01(obroty * 2.2f)) + .08f; wolne.pitch = 1f + obroty * .25f; }
-        if (jazda) { jazda.volume = Mathf.Clamp01(obroty * 2.2f) * .75f; jazda.pitch = .78f + obroty * .62f; }
+        // a CVT quad: the revs follow the throttle first, then the speed; in the air with the throttle open the wheels spin free
+        // and the revs climb (the jump's scream), on landing they fall back to the speed's
+        float cel = Mathf.Max(gaz * .55f, v);
+        if (!NaZiemi && gaz > 0f) cel = Mathf.Max(cel, .6f + .4f * gaz);
+        obroty = Mathf.MoveTowards(obroty, cel, Time.deltaTime * (gaz > 0f ? (NaZiemi ? 1.6f : 2.8f) : .9f));
+        // each machine its own voice (owner 30.11 16:21 "żeby te kłady miały swój dźwięk"): the sport quad (the Raptor's 686 cc
+        // single) higher and sharper, the utility one (the Rancher's 420 cc, 4x4) lower and softer; every one of them a few per
+        // cent off the next (from its name), so two never sound the same side by side
+        if (ton <= 0f)
+        {
+            int h = 17; foreach (char c in nazwa) h = h * 31 + c;
+            ton = (naprzod4x4 ? .86f : 1.06f) * (1f + ((h & 255) / 255f - .5f) * .07f);
+            glos = naprzod4x4 ? .85f : 1f;
+        }
+        if (wolne) { wolne.volume = (.5f * (1f - Mathf.Clamp01(obroty * 2.2f)) + .08f) * glos; wolne.pitch = (1f + obroty * .25f) * ton; }
+        if (jazda) { jazda.volume = Mathf.Clamp01(obroty * 2.2f) * .75f * glos; jazda.pitch = (.78f + obroty * .62f) * ton; }
     }
 
     // ---------------------------------------------------------------- the quad's own buttons
