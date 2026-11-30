@@ -30,7 +30,7 @@ public static class BraxChampionsTorKladow
 {
     static float K => BraxClaudeOsiedle.K;
     const string Out = "Assets/PlayableGenerated/Mistrzowie";
-    static string Folder => Out + "/Meshes/TorKladow";
+    internal static string Folder => Out + "/Meshes/TorKladow";
 
     // ---------------------------------------------------------------- the site (nominal metres)
     public const float X0 = -530f, X1 = 0f, Z0 = 650f, Z1 = 1050f;
@@ -430,7 +430,7 @@ public static class BraxChampionsTorKladow
     }
 
     // ---------------------------------------------------------------- materials
-    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, rampaBlacha, dachTrybuny;
+    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, rampaBlacha, dachTrybuny, rampaBok, panelTrybuny;
     internal static Material nawierzchnia, pobocze, trawa, szuter, woda, beton, drewno, stal, czern, zloto, biel, pomarancz, czerwien, szyba, led, bloto, kora, sciolka;
     static void Materialy()
     {
@@ -441,6 +441,11 @@ public static class BraxChampionsTorKladow
         if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "clean_asphalt", 3.0f, Color.white);
         kraweznik = BraxChampionsFoundation.SourceMaterial("tor_kladow_kraweznik", "granite_tile_03", 1.0f, Color.white);
         dachTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_dach", "corrugated_iron_02", 2.7f, new Color(.72f, .725f, .78f));   // the grandstand's roof: ribbed steel
+        // owner 30.11 15:07 (the review photos: "po co te rampy, co to w ogóle jest", "wykończenie … elewacje"): the freestyle
+        // kickers' closed sides and backs - graphite ribbed steel (they were a bare deck on thin legs); the grandstand's cheek
+        // walls and the band that carries its name - the Quad Park's graphite facade panels with their joints
+        rampaBok = BraxChampionsFoundation.SourceMaterial("tor_kladow_rampa_bok", "corrugated_iron_02", 2.7f, new Color(.72f, .725f, .78f));
+        panelTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_panel", "concrete_tile_facade", 2.09f, new Color(1.12f, 1.12f, 1.12f));
         trawaWyspy = BraxChampionsFoundation.SourceMaterial("tor_kladow_wyspa_trawa", "sparse_grass", 2.0f, Color.white);
         niebieski = BraxChampionsHarbour.Surface("tor_kladow_niebieski", new Color(.05f, .28f, .66f), .6f, 0f);   // the disabled bays' paint
         terrazzo = BraxChampionsFoundation.SourceMaterial("tor_kladow_biuro_terrazzo", "terrazzo_tiles", 1.2f, Color.white);
@@ -578,7 +583,16 @@ public static class BraxChampionsTorKladow
         }
         var va = vl.ToArray(); var ua = uvl.ToArray();
         Zapisz(g, "TOR DO KŁADÓW | grunt: trawa | kolizja", "tor_kladow_grunt_trawa", va, nrm, ua, tg, trawa, true);
-        Zapisz(g, "TOR DO KŁADÓW | grunt: ziemia (nasypy, przekopy) | kolizja", "tor_kladow_grunt_ziemia", va, nrm, ua, tz, pobocze, true);
+        // the freestyle zone's own ground (owner 30.11 15:07, its photo): the packed earth's 1.3 m scan over 130 x 73 m of flat
+        // ground drew a grid of its repeats - the zone is rolled gravel (3 m, no lines in it), the track's fills and cuts stay earth
+        var tf = new List<int>(); var tzz = new List<int>();
+        for (int k = 0; k + 2 < tz.Count; k += 3)
+        {
+            var c = (va[tz[k]] + va[tz[k + 1]] + va[tz[k + 2]]) / (3f * K);
+            var l = DoFreestyle(c.x, c.z) < 8f ? tf : tzz; l.Add(tz[k]); l.Add(tz[k + 1]); l.Add(tz[k + 2]);
+        }
+        Zapisz(g, "TOR DO KŁADÓW | grunt: ziemia (nasypy, przekopy) | kolizja", "tor_kladow_grunt_ziemia", va, nrm, ua, tzz, pobocze, true);
+        if (tf.Count > 0) Zapisz(g, "TOR DO KŁADÓW | grunt: strefa freestyle (żwir) | kolizja", "tor_kladow_grunt_freestyle", va, nrm, ua, tf, szuter, true);
         Zapisz(g, "TOR DO KŁADÓW | grunt: ściółka lasu | kolizja", "tor_kladow_grunt_sciolka", va, nrm, ua, tl, sciolka, true);
     }
 
@@ -1003,7 +1017,7 @@ public static class BraxChampionsTorKladow
                 }
             }
             for (int i = 0; i < m; i++) { int q = i * 2; t.AddRange(new[] { q, q + 1, q + 2, q + 1, q + 3, q + 2 }); td.AddRange(new[] { q, q + 2, q + 1, q + 1, q + 2, q + 3 }); }
-            Zapisz(g, "TOR DO KŁADÓW | freestyle rampa " + nr + " | kolizja", "tor_kladow_rampa_" + nr, v.ToArray(), n.ToArray(), uv.ToArray(), t, stal, true);
+            Zapisz(g, "TOR DO KŁADÓW | freestyle rampa " + nr + " | kolizja", "tor_kladow_rampa_" + nr, v.ToArray(), n.ToArray(), uv.ToArray(), t, rampaBlacha, true);
             Zapisz(g, "TOR DO KŁADÓW | freestyle rampa " + nr + " | spód", "tor_kladow_rampa_" + nr + "_spod", vd.ToArray(), nd.ToArray(), uv.ToArray(), td, czern, false);
             // the deck's edges (6 cm plates) and the lip painted orange across its last 0.5 m
             for (int i = 0; i < m; i++)
@@ -1013,6 +1027,13 @@ public static class BraxChampionsTorKladow
                 float zl = r.z - hw, zr = r.z + hw;
                 b.Quad(czern, A(t0, zl, false), A(t0, zl, true), A(t1, zl, true), A(t1, zl, false));   // facing -z (outward)
                 b.Quad(czern, A(t1, zr, false), A(t1, zr, true), A(t0, zr, true), A(t0, zr, false));   // facing +z (outward)
+                // the closed sides under the deck's edges, down into the ground (ribbed steel)
+                Vector3 D(float tt, float zz) => new Vector3(x0 + tt, y0 - .1f, zz);
+                if (Prof(t1) > .06f)
+                {
+                    b.Quad(rampaBok, D(t0, zl), A(t0, zl, false), A(t1, zl, false), D(t1, zl));
+                    b.Quad(rampaBok, D(t1, zr), A(t1, zr, false), A(t0, zr, false), D(t0, zr));
+                }
                 if (t1 > L - .5f)
                 {
                     Vector3 P(float tt, float zz) => new Vector3(x0 + tt, y0 + Prof(tt) + .035f, zz);
@@ -1034,6 +1055,9 @@ public static class BraxChampionsTorKladow
                 }
             }
             b.BoxMinMax(stal, FLip - .1f, FLip - .02f, y0 + .25f, y0 + .35f, r.z - hw + .12f, r.z + hw - .12f);       // the lip legs' cross brace
+            // the closed back under the lip, facing the landing (ribbed steel), a steel edge round it
+            b.Quad(rampaBok, new Vector3(FLip, y0 - .1f, r.z - hw), new Vector3(FLip, y0 + r.h - .04f, r.z - hw), new Vector3(FLip, y0 + r.h - .04f, r.z + hw), new Vector3(FLip, y0 - .1f, r.z + hw));
+            foreach (float zz in new[] { r.z - hw, r.z + hw }) b.BoxMinMax(stal, FLip - .05f, FLip + .03f, y0 - .1f, y0 + r.h - .04f, zz - .04f, zz + .04f);
             W.Kolizja(new Vector3(x0 + L * .5f, y0 + r.h * .3f, r.z) * K, new Vector3(L * .7f, r.h * .6f, RampaSzer) * K, Quaternion.identity);
             BraxChampionsLetters3D.Text(b, zloto, czern, nr.ToString(), new Vector3(FLip - .3f, y0 + r.h * .45f, r.z - hw - .1f), 180f, .6f, .05f, .12f, 0f);
             // the board at the run-up's start: the lane's window of speeds (km/h at the lip)
@@ -1098,7 +1122,20 @@ public static class BraxChampionsTorKladow
             // (no seats made in code - owner 30.11 08:14-08:19; the tiers are the benches until a real seat model is in)
             W.Kolizja(new Vector3((gx0 + gx1) * .5f, (y + ty) * .5f, z0 + .425f) * K, new Vector3(gx1 - gx0, ty - y, .85f) * K, Quaternion.identity);
         }
-        b.BoxMinMax(stal, gx0, gx1, y + 2.7f, y + 3.6f, gz + 5.1f, gz + 5.2f);   // the back rail panel
+        b.BoxMinMax(panelTrybuny, gx0, gx1, y + 2.7f, y + 3.6f, gz + 5.1f, gz + 5.2f);   // the back rail panel (graphite facade panels)
+        b.BoxMinMax(stal, gx0, gx1, y + 3.6f, y + 3.65f, gz + 5.08f, gz + 5.22f);       // its steel capping
+        // the cheek walls at both ends (owner 30.11 15:07, the grandstand's photo: its tiers' raw ends showed): graphite panels
+        // stepping up with the rows, 0.9 m over each tier, a steel capping on every step; their colliders
+        foreach (var (cx0, cx1) in new[] { (gx0 - .25f, gx0), (gx1, gx1 + .25f) })
+        {
+            for (int r = 0; r < 6; r++)
+            {
+                float z0 = gz + r * .85f, ty = y + .45f * (r + 1) + .9f;
+                b.BoxMinMax(panelTrybuny, cx0, cx1, y, ty, z0 - (r == 0 ? .25f : 0f), z0 + .85f + (r == 5 ? .1f : 0f));
+                b.BoxMinMax(stal, cx0 - .02f, cx1 + .02f, ty, ty + .05f, z0 - (r == 0 ? .27f : 0f), z0 + .85f + (r == 5 ? .12f : 0f));
+            }
+            W.Kolizja(new Vector3((cx0 + cx1) * .5f, y + 1.8f, gz + 2.55f) * K, new Vector3(.25f, 3.6f, 5.4f) * K, Quaternion.identity);
+        }
         BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN QUAD CROSS", new Vector3((gx0 + gx1) * .5f, y + 2.85f, gz + 5.08f), 180f, .55f, .06f, .12f, gx1 - gx0 - 4f);
         // its roof (the owner's site concept 30.11: STANDS - a covered grandstand): a flat black roof 6.2 m up, its soffit timber,
         // on six steel columns behind the back rail, raking struts to its front; two flags at its east end

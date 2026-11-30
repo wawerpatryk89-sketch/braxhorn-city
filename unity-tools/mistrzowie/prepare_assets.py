@@ -72,6 +72,10 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  # teksturą? Wszystko, każda jedna ściana"): charcoal ribbed steel cladding, graphite facade panels with their
                  # joints, the garage's roller shutters, the showroom's large smooth floor tiles
                  'corrugated_iron_02','concrete_tile_facade','painted_metal_shutter','grey_tiles',
+                 # 30.11 15:07 owner (the bunker road's review photo: "jak ta droga wygląda … to ma być naprawdę premium",
+                 # "wykończenie … asfalty, pasy"): the bunker's road and the cut's floor - a dark wearing course with its aggregate
+                 # seen (Asphalt Pit Lane, 2 m); no asphalt on his list (ZASADY 5.8), Clean Asphalt read as a flat grey sheet
+                 'asphalt_pit_lane',
 )
 POLYHAVEN_MAPS=(('diff','jpg'),('nor_gl','exr'),('rough','exr'),('arm','png'))
 # Owner 10.11 19:12 ("Nieba też brak", "I panorama realistyczną HDR 360"): the region's sky is a real 360 HDR panorama

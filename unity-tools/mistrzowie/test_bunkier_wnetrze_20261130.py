@@ -69,7 +69,8 @@ class Wykonczenie(unittest.TestCase):
         self.assertGreaterEqual(len(slugi), 18)
         for s in slugi:
             self.assertIn(s, POLYHAVEN, s)                   # downloaded by prepare_assets.py before Unity
-        for s in ("clean_asphalt", "granite_tile_03", "concrete_wall_009", "rustic_stone_wall", "large_floor_tiles_02", "long_white_tiles",
+        # owner 30.11 15:07 ("jak ta droga wygląda … premium"): the road and the cut's floor Asphalt Pit Lane (was Clean Asphalt)
+        for s in ("asphalt_pit_lane", "granite_tile_03", "concrete_wall_009", "rustic_stone_wall", "large_floor_tiles_02", "long_white_tiles",
                   "whitewashed_brick", "herringbone_parquet", "wooden_panels", "beige_wall_001", "lacquered_cherry_wood",
                   "anti_slip_concrete", "blue_metal_plate", "wood_table"):
             self.assertIn(s, slugi)

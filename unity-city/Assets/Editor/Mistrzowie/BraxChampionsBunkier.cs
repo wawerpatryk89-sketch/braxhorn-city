@@ -150,30 +150,40 @@ public static class BraxChampionsBunkier
     // surface a Poly Haven scan from the region's set (prepare_assets.py), none a plain colour: the road asphalt with granite
     // kerbs, the cut's walls board-marked concrete, the portal clad in stone, the hall grey stone floor tiles, white glazed tiles
     // to 1.4 m under whitewashed brick, a concrete soffit, the steel textured metal
-    internal static Material beton, scianaWykopu, portal, asfalt, kraweznik, posadzka, glazura, cegla, sufit, stal, linie, tunelSciana;
-    static BraxChampionsMeshBatch napisy;
+    internal static Material beton, scianaWykopu, portal, asfalt, kraweznik, posadzka, glazura, cegla, sufit, stal, linie, brama, fascia, pobocze;
+    static BraxChampionsMeshBatch napisy, malowanie;
     static float tunelX;
     public static int Trojkaty, Klasykow;
     static Vector3 S(float x, float yy, float z) => new Vector3(x, yy, z) * K;
     public const float Glazura = 1.4f;
+    /// <summary>The widest the name over the portal may be: the cut's clear width less 0.5 m each side.</summary>
+    public const float NapisSzer = 2f * WykopPol - 1f;
 
     public static void Zbuduj(Transform g)
     {
         Przygotuj();
-        napisy = new BraxChampionsMeshBatch();
+        napisy = new BraxChampionsMeshBatch(); malowanie = new BraxChampionsMeshBatch();
         beton = BraxChampionsFoundation.SourceMaterial("bunkier_beton", "concrete_wall_008", 2.6f, new Color(1.02f, 1.01f, .99f));
         scianaWykopu = BraxChampionsFoundation.SourceMaterial("bunkier_wykop", "concrete_wall_009", 3.0f, new Color(1.04f, 1.03f, 1.01f));
         portal = BraxChampionsFoundation.SourceMaterial("bunkier_portal", "rustic_stone_wall", 1.52f, Color.white);
-        asfalt = BraxChampionsFoundation.SourceMaterial("bunkier_asfalt", "clean_asphalt", 3.0f, Color.white);
+        // owner 30.11 15:07 (the review photos: "jak ta droga wygląda … to ma być naprawdę premium", "wykończenie … asfalty, pasy"):
+        // Clean Asphalt drawn 3 m wide (its scan is 2.1 m) read as a flat grey sheet - the road and the cut's floor are now Asphalt
+        // Pit Lane at its real 2 m (a dark wearing course, its aggregate and its rolled patches seen), cooled to a neutral graphite
+        asfalt = BraxChampionsFoundation.SourceMaterial("bunkier_asfalt", "asphalt_pit_lane", 2.0f, new Color(.94f, .97f, 1.03f));
         kraweznik = BraxChampionsFoundation.SourceMaterial("bunkier_kraweznik", "granite_tile_03", 1.0f, new Color(1.05f, 1.05f, 1.05f));
         posadzka = BraxChampionsFoundation.SourceMaterial("bunkier_posadzka", "large_floor_tiles_02", 2.4f, new Color(1.0f, 1.0f, 1.02f));   // 80 cm grey stone tiles (a garage floor read brown, oil-stained)
         glazura = BraxChampionsFoundation.SourceMaterial("bunkier_glazura", "long_white_tiles", 1.27f, Color.white);
         cegla = BraxChampionsFoundation.SourceMaterial("bunkier_cegla", "whitewashed_brick", 2.0f, new Color(1.02f, 1.02f, 1.0f));
         sufit = BraxChampionsFoundation.SourceMaterial("bunkier_strop", "concrete_wall_008", 3.0f, new Color(.66f, .66f, .68f));
-        tunelSciana = BraxChampionsFoundation.SourceMaterial("bunkier_tunel", "concrete_wall_008", 2.4f, new Color(.92f, .92f, .92f));
+        // the gate's leaves: graphite ribbed steel in a steel frame (they were two plain dark slabs); the band over the mouth that
+        // carries the name: graphite facade panels with their joints (the Quad Park's)
+        brama = BraxChampionsFoundation.SourceMaterial("bunkier_brama", "painted_metal_shutter", 2f, new Color(.36f, .36f, .38f));
+        // the road's verges: rolled forest gravel (the shoulders, not the road - that stays asphalt)
+        pobocze = BraxChampionsFoundation.SourceMaterial("bunkier_pobocze", "gravel_ground_01", 3f, new Color(.92f, .9f, .86f));
+        fascia = BraxChampionsFoundation.SourceMaterial("bunkier_fascia", "concrete_tile_facade", 2.09f, new Color(1.1f, 1.1f, 1.1f));
         stal = BraxChampionsFoundation.LibraryMetal("bunkier_stal", new Color(.16f, .16f, .17f));
         linie = BraxChampionsHarbour.Surface("bunkier_linie", new Color(.95f, .76f, .10f), .55f, 0f);
-        foreach (var m in new[] { posadzka, glazura, cegla, sufit, tunelSciana, linie, stal }) BraxChampionsInteriorLight.Apply(m, .9f);
+        foreach (var m in new[] { posadzka, glazura, cegla, sufit, linie, stal }) BraxChampionsInteriorLight.Apply(m, .9f);
         var grupa = new GameObject("TOR DO KŁADÓW | BUNKIER KLASYKÓW (pod górką, wjazd od lasu)").transform; grupa.SetParent(g, false);
         Droga(grupa);
         bool wn = W.Wnetrze; W.Wnetrze = false;
@@ -186,6 +196,7 @@ public static class BraxChampionsBunkier
         BraxChampionsBunkierWnetrze.Zbuduj(grupa);
         W.Wnetrze = wn;
         BraxChampionsLetters3D.Build(napisy, grupa, "BUNKIER KLASYKÓW", K);
+        if (!malowanie.Empty) malowanie.Build(grupa, "BUNKIER | wjazd (linie na asfalcie)", T.Folder, false, K);
         float nad = float.PositiveInfinity;
         for (float x = HallX0; x <= HallX1; x += 2f) for (float z = HallZ0; z <= HallZ1; z += 2f) nad = Mathf.Min(nad, T.Grunt(x, z, out _, false));
         Debug.Log("MISTRZOWIE_BUNKIER floor=" + Podloga.ToString("F2") + " portalX=" + PortalX.ToString("F1") + " road=" + sD.ToString("F0") +
@@ -242,6 +253,86 @@ public static class BraxChampionsBunkier
         for (int k = 0; k + 2 < bok.Count; k += 3) { t.Add(bok[k]); t.Add(bok[k + 2]); t.Add(bok[k + 1]); }
         T.Zapisz(g, "BUNKIER | wjazd (asfalt) | kolizja", "bunkier_droga", v.ToArray(), n.ToArray(), uv.ToArray(), t, asfalt, true);
         T.Zapisz(g, "BUNKIER | wjazd (krawężniki granitowe)", "bunkier_krawezniki", kv.ToArray(), kn.ToArray(), ku.ToArray(), kt, kraweznik, false);
+        Pobocza(g, iD);
+        Linie(iD);
+    }
+
+    // the road's gravel shoulders (owner 30.11 15:07, the road's photo: "jak ta droga wygląda"; the kerb stood straight out of
+    // the forest's needles): 1.6 m of gravel each side from 4 cm under the kerb's top down into the ground (its outer edge 12 cm
+    // under it - the forest's floor closes over it), from the freestyle zone to where the cut's walls start
+    static void Pobocza(Transform g, int iD)
+    {
+        var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+        int iK = Mathf.Max(1, s.FindIndex(q => q >= sD - 2f)); if (iK > iD) iK = iD;
+        const float szer = 1.6f;
+        for (int i = 0; i <= iK; i++)
+        {
+            int a = Mathf.Max(i - 1, 0), b = Mathf.Min(i + 1, p.Count - 1);
+            var d = (p[b] - p[a]).normalized; var l = new Vector2(-d.y, d.x);
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                Vector2 qi = p[i] + l * sg * (DrogaPol + .3f), qo = p[i] + l * sg * (DrogaPol + .3f + szer);
+                float yi = y[i] + .11f, yo = Mathf.Clamp(T.Grunt(qo.x, qo.y) - .12f, y[i] - .6f, y[i] + .5f);
+                var nn = new Vector3(l.x * sg * (yi - yo) / szer, 1f, l.y * sg * (yi - yo) / szer).normalized;
+                v.Add(S(qi.x, yi, qi.y)); n.Add(nn); uv.Add(new Vector2(sg * (DrogaPol + .3f), s[i]) * K);
+                v.Add(S(qo.x, yo, qo.y)); n.Add(nn); uv.Add(new Vector2(sg * (DrogaPol + .3f + szer), s[i]) * K);
+            }
+        }
+        for (int i = 0; i < iK; i++)
+        {
+            int a = i * 4, c = a + 4;
+            // the right side (sg -1: inner a, outer a+1) and the left (inner a+2, outer a+3), both facing up
+            t.AddRange(new[] { a + 1, a, c, a + 1, c, c + 1 });
+            t.AddRange(new[] { a + 2, a + 3, c + 2, a + 3, c + 3, c + 2 });
+        }
+        if (v.Count >= 8)
+        {
+            // facing up (the winding checked on each side's first triangle, as the road's top)
+            for (int side = 0; side < 2; side++)
+            {
+                int k0 = side * 6; Vector3 A = v[t[k0]], B = v[t[k0 + 1]], C = v[t[k0 + 2]];
+                if (Vector3.Cross(B - A, C - A).y < 0f)
+                    for (int k = side * 6; k + 5 < t.Count; k += 12)
+                        for (int q = k; q < k + 6; q += 3) { int x = t[q + 1]; t[q + 1] = t[q + 2]; t[q + 2] = x; }
+            }
+            T.Zapisz(g, "BUNKIER | wjazd (pobocza żwirowe)", "bunkier_pobocza", v.ToArray(), n.ToArray(), uv.ToArray(), t, pobocze, false);
+        }
+    }
+
+    // the road's lines (owner 30.11 15:07-15:08: "asfalty … pasy, nie pasy … wszystko"), painted as the Quad Park's own road:
+    // white edges 0.3 m in, 12 cm wide, and a dashed centre (3 m line, 3 m gap) from the freestyle zone to the cut; in the cut the
+    // edges alone, 0.3 m off its walls, to the gate. Paint 8 mm over the asphalt (the car park's lines' height)
+    static void Linie(int iD)
+    {
+        const float linia = .12f;
+        int iF = s.FindIndex(q => q >= sF - .6f); if (iF < 0) iF = p.Count - 1;
+        Vector2 Lw(int i) { var d0 = (p[Mathf.Min(i + 1, p.Count - 1)] - p[Mathf.Max(i - 1, 0)]).normalized; return new Vector2(-d0.y, d0.x); }
+        // the edge's offset: the road's 2.2 m, widening to the cut's 2.7 m over the 4 m before its walls
+        float Bok(int i) => Mathf.Lerp(DrogaPol - .3f, WykopPol - .3f, T.Smooth(sD - 4f, sD, s[i]));
+        float Wys(int i) => (s[i] >= sD ? Podloga : y[i] + .02f) + .008f;
+        void Pas(int i, int j, float o0, float o1)
+        {
+            Vector2 la = Lw(i), lb = Lw(j);
+            Vector2 a0 = p[i] + la * o0, a1 = p[i] + la * o1, b0 = p[j] + lb * o0, b1 = p[j] + lb * o1;
+            // (back right, back left, front left, front right): facing up
+            malowanie.Quad(T.biel, new Vector3(a0.x, Wys(i), a0.y), new Vector3(a1.x, Wys(i), a1.y), new Vector3(b1.x, Wys(j), b1.y), new Vector3(b0.x, Wys(j), b0.y));
+        }
+        for (int i = 1; i + 2 <= iF; i += 2)
+        {
+            int j = i + 2;
+            float ba = Bok(i), bb = Bok(j);
+            // each edge: o0 the right of o1 (the offsets rise to the left)
+            {
+                Vector2 la = Lw(i), lb = Lw(j);
+                foreach (float sg in new[] { -1f, 1f })
+                {
+                    float a0 = sg * ba - linia * .5f, a1 = sg * ba + linia * .5f, b0 = sg * bb - linia * .5f, b1 = sg * bb + linia * .5f;
+                    Vector2 A0 = p[i] + la * a0, A1 = p[i] + la * a1, B0 = p[j] + lb * b0, B1 = p[j] + lb * b1;
+                    malowanie.Quad(T.biel, new Vector3(A0.x, Wys(i), A0.y), new Vector3(A1.x, Wys(i), A1.y), new Vector3(B1.x, Wys(j), B1.y), new Vector3(B0.x, Wys(j), B0.y));
+                }
+            }
+            if (s[j] < sD - 6f && Mathf.Repeat(s[i], 6f) < 3f) Pas(i, j, -linia * .5f, linia * .5f);
+        }
     }
 
     // the cut: its floor, its walls (inner faces up to the ground, a 0.4 m coping, the forest's floor on the cap behind -
@@ -306,11 +397,26 @@ public static class BraxChampionsBunkier
         W.MM(stal, (px - .55f) * K, (px - .4f) * K, (Podloga) * K, (Podloga + TunelH) * K, (OsZ - Tunel * .5f - .2f) * K, (OsZ - Tunel * .5f) * K);
         W.MM(stal, (px - .55f) * K, (px - .4f) * K, (Podloga) * K, (Podloga + TunelH) * K, (OsZ + Tunel * .5f) * K, (OsZ + Tunel * .5f + .2f) * K);
         W.MM(stal, (px - .55f) * K, (px - .4f) * K, (Podloga + TunelH - .2f) * K, (Podloga + TunelH) * K, (OsZ - Tunel * .5f) * K, (OsZ + Tunel * .5f) * K);
+        // each leaf (3 x 4.1 m): ribbed steel sheet in a steel frame - stiles, top, bottom and middle rails - 2 cm proud of the sheet
         foreach (float sg in new[] { -1f, 1f })
-            W.MM(stal, (px - 3.6f) * K, (px - .6f) * K, (Podloga + .1f) * K, (Podloga + TunelH - .3f) * K, (OsZ + sg * (WykopPol - .12f)) * K, (OsZ + sg * (WykopPol - .02f)) * K);
+        {
+            float lx0 = px - 3.6f, lx1 = px - .6f, ly0 = Podloga + .1f, ly1 = Podloga + TunelH - .3f;
+            float za = OsZ + sg * (WykopPol - .10f), zb = OsZ + sg * (WykopPol - .04f), fa = OsZ + sg * (WykopPol - .13f), fb = OsZ + sg * (WykopPol - .02f);
+            W.MM(brama, (lx0 + .12f) * K, (lx1 - .12f) * K, (ly0 + .12f) * K, (ly1 - .12f) * K, Mathf.Min(za, zb) * K, Mathf.Max(za, zb) * K);
+            foreach (var (sx0, sx1) in new[] { (lx0, lx0 + .12f), (lx1 - .12f, lx1) })
+                W.MM(stal, sx0 * K, sx1 * K, ly0 * K, ly1 * K, Mathf.Min(fa, fb) * K, Mathf.Max(fa, fb) * K);
+            foreach (float ry in new[] { ly0, (ly0 + ly1) * .5f - .06f, ly1 - .12f })
+                W.MM(stal, (lx0 + .12f) * K, (lx1 - .12f) * K, ry * K, (ry + .12f) * K, Mathf.Min(fa, fb) * K, Mathf.Max(fa, fb) * K);
+        }
         // its name over the mouth: the region's 3D letters (yellow faces, black returns) on the headwall
-        BraxChampionsLetters3D.Text(napisy, linie, T.czern, "BUNKIER KLASYKI", new Vector3(px - .4f, Podloga + TunelH + .45f, OsZ),
-                                    BraxChampionsLetters3D.YawFacing(Vector3.left), .55f, .06f, .12f, Tunel + 2f);
+        // (owner 30.11 15:07, the portal's photo: "zobacz w ogóle napis do bunkra, jak to w ogóle wygląda" - it was let run 8 m
+        // wide over a 6 m cut: both its ends stood behind the cut's walls, "…UNKIER KLASY…". Now a graphite band from wall to
+        // wall over the gate's frame carries it - brass letters, fitted 0.5 m clear of each wall)
+        float fy0 = Podloga + TunelH, fy1 = fy0 + 1.25f;
+        W.MM(fascia, (px - .55f) * K, (px - .4f) * K, fy0 * K, fy1 * K, (OsZ - WykopPol + .01f) * K, (OsZ + WykopPol - .01f) * K);
+        W.MM(stal, (px - .57f) * K, (px - .4f) * K, (fy1 - .01f) * K, (fy1 + .05f) * K, (OsZ - WykopPol + .01f) * K, (OsZ + WykopPol - .01f) * K);   // its steel capping
+        BraxChampionsLetters3D.Text(napisy, T.zloto, T.czern, "BUNKIER KLASYKI", new Vector3(px - .55f, fy0 + .4f, OsZ),
+                                    BraxChampionsLetters3D.YawFacing(Vector3.left), .46f, .06f, .12f, NapisSzer);
     }
 
     // a quad on four points of the plan at its heights (the floor flat, a cap sloping); up = its face up
@@ -350,8 +456,12 @@ public static class BraxChampionsBunkier
         // faces on one plane: the cut's floor meets the tunnel's edge to edge, the wall over the mouth sits on its end)
         float f = Podloga, px = tunelX, hz = Tunel * .5f, sc = .5f, xk = HallX0 - sc;
         W.MM(posadzka, px * K, xk * K, (f - .3f) * K, f * K, (OsZ - hz) * K, (OsZ + hz) * K, true);
-        W.MM(tunelSciana, px * K, xk * K, f * K, (f + TunelH) * K, (OsZ - hz - sc) * K, (OsZ - hz) * K, true);
-        W.MM(tunelSciana, px * K, xk * K, f * K, (f + TunelH) * K, (OsZ + hz) * K, (OsZ + hz + sc) * K, true);
+        // its walls finished as the hall's (owner 30.11 15:07 "wykończenie"; the smooth concrete read as plain paint): white glazed
+        // tiles to 1.4 m, whitewashed brick over them, the black steel trim on the tiles' top
+        Mur(px, xk, OsZ - hz - sc, OsZ - hz, f, 0f, TunelH);
+        Mur(px, xk, OsZ + hz, OsZ + hz + sc, f, 0f, TunelH);
+        foreach (float sg in new[] { -1f, 1f })
+            W.MM(stal, px * K, xk * K, (f + Glazura - .02f) * K, (f + Glazura + .04f) * K, (OsZ + sg * (hz - .015f) - .015f) * K, (OsZ + sg * (hz - .015f) + .015f) * K);
         W.MM(sufit, px * K, xk * K, (f + TunelH) * K, (f + TunelH + Strop) * K, (OsZ - hz - sc) * K, (OsZ + hz + sc) * K, true);
         // the tunnel's walls: a black steel kick rail each side, LED strips along its ceiling
         foreach (float sg in new[] { -1f, 1f })
