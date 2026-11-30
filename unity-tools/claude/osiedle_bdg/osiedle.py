@@ -512,15 +512,20 @@ def boiska_asfalt(d):
     return out
 
 
-def _garaz_rog(d, P, maks=12.0):
-    """Najbliższy narożnik rzędu garaży (prostokąt obrysu OSM) do punktu P (mapa) albo None."""
+def _garaz_rog(d, P, maks=12.0, z_kierunkiem=False):
+    """Najbliższy narożnik rzędu garaży (prostokąt obrysu OSM) do punktu P (mapa) albo None. z_kierunkiem: (narożnik,
+    jednostkowy kierunek dłuższego boku od drugiego końca rzędu DO narożnika — przedłużenie lica garaży za narożnik)."""
     best = None
     for b in d["budynki"]:
         if b.get("rodzaj") != "garages": continue
-        for q in list(b["poly"].minimum_rotated_rectangle.exterior.coords)[:4]:
+        r = [np.array(q) for q in list(b["poly"].minimum_rotated_rectangle.exterior.coords)[:4]]
+        for i, q in enumerate(r):
             dd = float(np.hypot(q[0] - P[0], q[1] - P[1]))
-            if dd < maks and (best is None or dd < best[0]): best = (dd, np.array(q))
-    return None if best is None else best[1]
+            if dd < maks and (best is None or dd < best[0]):
+                sas = max((r[i - 1], r[(i + 1) % 4]), key=lambda s_: float(np.linalg.norm(s_ - q)))   # sąsiad po dłuższym boku
+                best = (dd, q, (q - sas) / float(np.linalg.norm(q - sas)))
+    if best is None: return None
+    return (best[1], best[2]) if z_kierunkiem else best[1]
 
 
 def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
@@ -574,14 +579,23 @@ def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
         xg, zg = lok(G0); ug = xg if pol else L - xg
         A = rog; B = np.array(G0); dl = float(np.linalg.norm(B - A)); t_ = (B - A) / dl
         if nr == "32":
-            fur, bra = .95, min(3.2, dl - 1.6)
-            p1 = A + t_ * (dl - fur - bra); p2 = p1 + t_ * bra; p3 = B
-            sr = lok(p1 + t_ * bra / 2)[1]                      # z lokalne środka bramy
+            # 30.11 15:28 (właściciel: „płotek po skosie — ma być na wprost i iść od garaży normalnie”, o140): płot jest
+            # przedłużeniem lica garaży (strona z bramami) prosto do ściany z wejściami, nie skosem do narożnika bloku.
+            # Od bloku: przęsło płotu (za nim kontener), brama przesuwna z siatką, furtka przy garażu — proporcje z o140 (40/42/18 %).
+            G0, kg = _garaz_rog(d, rog, z_kierunkiem=True)
+            xg0, zg0 = lok(G0); dxg, dzg = float(kg @ X), float(kg @ Zv)
+            tt = -zg0 / dzg if abs(dzg) > 1e-6 else 0.0                     # przecięcie z licem ściany (z lokalne = 0)
+            A = np.array(swiat(k, ox, oz, xg0 + dxg * (tt - .1 / max(abs(dzg), .2)), -.1))   # 10 cm przed ścianą
+            B = np.array(G0); dl = float(np.linalg.norm(B - A)); t_ = (B - A) / dl
+            p1 = A + t_ * dl * .40; p2 = A + t_ * dl * .82; p3 = B
+            sr = lok(p1 + (p2 - p1) / 2)[1]                    # z lokalne środka bramy
             W_.PRZED.append(("plot_zielony_32_wsch", lambda S, a=tuple(A), b=tuple(p1): W_.plot_zielony(S, [a, b])))
             W_.PRZED.append(("brama_przesuwna_32", lambda S, a=tuple(p1), b=tuple(p2): W_.brama_przesuwna(S, a, b)))
             W_.PRZED.append(("furtka_32", lambda S, a=tuple(p2), b=tuple(p3): W_.furtka(S, a, b)))
-            # o140: za płotem przy narożniku bloku brązowy kontener 1100 l
-            W_.PRZED.append(("kontener_32", lambda S, o=W_.X3(*([Pm(1.4, -1.2)[0], .12, Pm(1.4, -1.2)[1]])), t=W_.X3(t_[0], 0, t_[1]): W_.kontener_1100(S, o, t)))
+            # o140: za przęsłem płotu przy ścianie brązowy kontener 1100 l (od strony klatek)
+            nk = np.array([-t_[1], t_[0]]); nk = nk if float(nk @ (np.array(Pm(L / 2, -1.0)) - A)) > 0 else -nk
+            kp = A + t_ * dl * .2 + nk * 1.0
+            W_.PRZED.append(("kontener_32", lambda S, o=W_.X3(kp[0], .12, kp[1]), t=W_.X3(t_[0], 0, t_[1]): W_.kontener_1100(S, o, t)))
             z0, z1 = min(-1.5, sr + .9), sr - .9
         else:
             z1 = zg + .4; z0 = z1 + 3.0                          # ścieżka ~3 m przy końcu garaży (o138)

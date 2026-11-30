@@ -533,8 +533,8 @@
  "teren": {
   "jezdnie": 34355,
   "parkingi": 19226,
-  "chodniki": 40772,
-  "trawa": 144929,
+  "chodniki": 40768,
+  "trawa": 144933,
   "boiska": 3278,
   "place_zabaw": 1594,
   "krawezniki": 2275,
@@ -569,5 +569,5 @@
   "murek_barierka_34": 1,
   "paliki": 60
  },
- "trojkatow": 884208
+ "trojkatow": 884210
 }
