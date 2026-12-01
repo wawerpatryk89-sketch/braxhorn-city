@@ -70,7 +70,7 @@ public static class BraxChampionsPuls
     public static readonly int[] Risers = { 30, 28 };                                 // S1 / S2, per storey (plan 04)
     public const float Tread = .30f / Skala, FlightW = 1.5f, StairZ = 1.9f, WellX0 = 2.2f, WellX1 = 5.3f, WellZ1 = 6.9f;
 
-    public static int Trojkaty, Kolizje, Lampy, Miejsc, Loz, Przesel, Lamel, Hokerow, RegalyWlasciciela, Butelek, Roslin;
+    public static int Trojkaty, Kolizje, Lampy, Miejsc, Loz, Przesel, Lamel, Hokerow, RegalyWlasciciela, Butelek, Roslin, Palm, Flag;
     static Material kamien, cegla, pilaster, beton, czern, stal, zloto, posadzka, parkiet, sciana, sufit, welur, dywan, blat, ledFiolet, ledMagenta,
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW;
     static Transform korzen;
@@ -165,7 +165,7 @@ public static class BraxChampionsPuls
     {
         Materialy();
         Directory.CreateDirectory(Folder);
-        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = 0;
+        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -179,6 +179,7 @@ public static class BraxChampionsPuls
         for (int p = 1; p <= 2; p++) Galeria(b, p);
         Scena(b);
         Wykonczenie(b);
+        Zielen(g, b);
         Swiatla();
         b.Build(g, "PULS | bryła i wnętrze", Folder, true, K);
         Trojkaty = b.Triangles;
@@ -186,7 +187,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -779,6 +780,42 @@ public static class BraxChampionsPuls
             return n;
         }
         catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_REGAL_BAR: " + ex.Message); return 0; }
+    }
+
+    /// <summary>The forecourt of his board: the region's own palms (the owner's library miasto_palmy, as on the salon's
+    /// forecourt and the villas' lawns) in the planted beds before the front and along the west walk, and a flag either
+    /// side of the carpet - a steel mast 10 m, a violet banner with the white pulse line.</summary>
+    static void Zielen(Transform g, BraxChampionsMeshBatch b)
+    {
+        float cx = PX((DoorX0 + DoorX1) * .5f), yl = FFL0 + .31f;
+        foreach (float dx in new[] { -13f, 13f })
+        {
+            var p = new Vector3(cx + dx, FFL0, Z0 + 7.5f);
+            b.Cylinder(stal, p, .07f, 10f, 12); W.Kolizja((p + Vector3.up * 1.2f) * K, new Vector3(.3f, 2.4f, .3f) * K, Quaternion.identity);
+            b.BoxMinMax(czolo, p.x + .09f, p.x + 1.39f, FFL0 + 5.2f, FFL0 + 9.8f, p.z - .012f, p.z + .012f);
+            foreach (float zs in new[] { -.03f, .03f })
+                for (int i = 0; i + 1 < PulsKsztalt.Length; i++)
+                {
+                    var (t0, h0) = PulsKsztalt[i]; var (t1, h1) = PulsKsztalt[i + 1];
+                    b.Tube(ledBialy, new Vector3(p.x + .74f + h0 * .45f, FFL0 + 9.4f - t0 * 3.8f, p.z + zs), new Vector3(p.x + .74f + h1 * .45f, FFL0 + 9.4f - t1 * 3.8f, p.z + zs), .018f, 5);
+                }
+            Flag++;
+        }
+        var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");
+        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI PULS_PALMY: miasto_palmy/palma"); return; }
+        var miejsca = new List<Vector3>();
+        foreach (float dx in new[] { 13f, 21f, 29f }) { miejsca.Add(new Vector3(cx - dx - 2f, yl, Z0 + 3.5f)); miejsca.Add(new Vector3(cx + dx + 2f, yl, Z0 + 3.5f)); }
+        for (float z = BZ0 + 8f; z < BZ0 + PD * Skala - 4f; z += 14f) miejsca.Add(new Vector3(X0 + 2.2f, yl, z));
+        foreach (var s in miejsca)
+        {
+            var world = s * K;
+            var o = BraxChampionsModel.Postaw(g, palm, "PULS | palma przed frontem", world, (s.x * 31f + s.z * 7f + 3600f) % 360f, 1f, false, true);
+            if (!o) continue;
+            o.transform.localScale = Vector3.one;
+            BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+            BraxChampionsPalmTrunk.OnSpot(o, world);
+            Palm++;
+        }
     }
 
     static void Butelka(Vector3 p, int i)
