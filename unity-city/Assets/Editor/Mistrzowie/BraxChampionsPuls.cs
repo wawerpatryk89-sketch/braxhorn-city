@@ -97,7 +97,7 @@ public static class BraxChampionsPuls
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
     // wood panels and light marble floor, the black marble of the vanities and counters in warm light, the toilets' grey
     // marble floor and violet cubicle doors
-    static Material panelKor, marmurKor, marmurWc, czarnyMarmur, drzwiWc, drewnoLed;
+    static Material panelKor, marmurKor, marmurWc, drzwiWc, drewnoLed;
     public static int Plaszczy;
     static Material ledZloty;
     public static int Latarni, Glosnikow, Slupkow, Flaszek, Drzwi_, Kinkietow, Zeber;
@@ -262,8 +262,7 @@ public static class BraxChampionsPuls
         panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_drewno", "lacquered_cherry_wood", 1.2f, new Color(.30f, .19f, .12f), MeanWisnia);   // (19:35 "na ścianach nie ma tekstur": at .13 the grain was lost)
         marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "marble_01", 2.4f, new Color(.76f, .74f, .71f), BraxChampionsFoundation.MeanMarble01);   // (the board: light polished marble, quiet veins)
         marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "grey_cartago_03", 2.4f, new Color(.09f, .085f, .095f), MeanCartago03);   // (20:03: black marble, no grey)   // (the board: dark grey polished marble)
-        czarnyMarmur = BraxChampionsFoundation.Fotoskan("puls_czarny_marmur", "grey_cartago_03", 2.4f, new Color(.08f, .075f, .08f), MeanCartago03);
-        foreach (var m in new[] { panelKor, marmurKor, marmurWc, czarnyMarmur }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }
+        foreach (var m in new[] { panelKor, marmurKor, marmurWc }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }
         drzwiWc = BraxChampionsHarbour.Surface("puls_drzwi_wc", new Color(.13f, .05f, .17f), .35f, 0f, new Color(.03f, .005f, .05f));
         // the VIP wall's slats and lattice ground: wood lit warm from behind (the board: golden-brown, glowing)
         drewnoLed = BraxChampionsHarbour.Surface("puls_drewno_led", new Color(.42f, .24f, .11f), .45f, 0f, new Color(.42f, .22f, .08f));
@@ -943,8 +942,24 @@ public static class BraxChampionsPuls
         Korytarz(b);                                                                 // (18:20) the board's entrance corridor
         Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f));
         Mur(b, sciana, true, 7f, .2f, 7.2f, 32.8f, 0f, h, (DrzwiSaliX0, DrzwiSaliX1, DrzwiSaliH));   // (21:20) the hall shut off: only its doors
-        // the cash desk in the hall (HOL / KASA): a black stone counter against the guards' wall, a violet line under its top
-        KB(b, blat, 24.8f, 26.6f, 0f, 1.1f, 1.2f, 2.0f); B(b, ledFiolet, 24.8f, 26.6f, .98f, 1.02f, 1.18f, 1.2f);   // (by the corridor's wall)
+        // the cash desk in the hall (HOL / KASA) - (22:26, his picture: it was a violet box, a block) built as the bar is: a
+        // black plinth set back 5 cm, the body in the bar's black marble with white veins, a 6 cm top of it 1.10 m high with a
+        // 7.5 cm overhang to the guests, a violet line under the overhang, a gold kick strip; a payment terminal on the top.
+        // Measured: a standing counter 1.05-1.10 m, 0.60-0.80 m deep (here 0.81 m with the top), 2.70 m long for two tills
+        KB(b, czern, 24.85f, 26.55f, 0f, .1f, 1.25f, 1.94f - .05f / Skala);
+        KB(b, marmurBar, 24.8f, 26.6f, .1f, 1.04f, 1.2f, 1.94f);
+        B(b, blatStol, 24.77f, 26.63f, 1.04f, 1.1f, 1.17f, 1.94f + .075f / Skala);
+        B(b, ledFiolet, 24.8f, 26.6f, 1.02f, 1.035f, 1.94f + .045f / Skala, 1.94f + .06f / Skala);
+        B(b, zloto, 24.8f, 26.6f, .1f, .13f, 1.94f, 1.94f + .004f);
+        foreach (float tx in new[] { 25.3f, 26.1f })
+        {
+            var tp = P(tx, 1.1f, 1.62f);                                                   // a till's terminal: a foot, a stem, a tilted screen
+            b.Cylinder(czern, tp, .07f, .012f, 20, Quaternion.identity, true);
+            b.Tube(czern, tp + Vector3.up * .012f, tp + Vector3.up * .16f, .014f, 8);
+            var scr = Quaternion.Euler(-20f, 180f, 0f);
+            b.RoundedBox(czern, tp + Vector3.up * .23f, new Vector3(.26f, .18f, .025f), .008f, scr, 2);
+            b.RoundedBox(ekran, tp + Vector3.up * .23f + scr * new Vector3(0f, 0f, .0135f), new Vector3(.235f, .155f, .002f), .002f, scr, 1);
+        }
         BraxChampionsLetters3D.Text(b, ledBialy, czern, "KASA", P(25.4f, 2.6f, Wall + .02f), 0f, .34f, .04f, .14f, 0f);
         // the red carpet runs on through the hall to the dance floor's edge
         // (21:20 "czy ten dywan jest dywanem?" - a flat red board 12 mm) a runner: its pile 2 cm with eased edges, its long
@@ -1547,7 +1562,7 @@ public static class BraxChampionsPuls
     static void Szatnia(BraxChampionsMeshBatch b)
     {
         const float x = 13.2f;
-        KB(b, czern, x, x + .2f, 0f, 1.05f, 1.6f, 5.4f); B(b, czarnyMarmur, x - .15f, x + .32f, 1.05f, 1.1f, 1.55f, 5.45f);
+        KB(b, czern, x, x + .2f, 0f, 1.05f, 1.6f, 5.4f); B(b, blatStol, x - .15f, x + .32f, 1.05f, 1.1f, 1.55f, 5.45f);   // (22:26 it read grey: the bar's black marble)
         for (float z = 1.68f; z < 5.36f; z += .09f) B(b, panelKor, x + .2f, x + .235f, .06f, 1.0f, z, z + .05f);   // (the board: dark wood flutes)
         B(b, ledCieply, x + .2f, x + .3f, 1.0f, 1.03f, 1.62f, 5.38f);
         // the slatted panel over the opening, the sign and the hanger
