@@ -62,12 +62,13 @@ class Puls(unittest.TestCase):
         klub = SRC[SRC.index("static void Klub("):SRC.index("// ---- plan coordinates -> the world")]
         for t in ('"_SkyColor", KlubNiebo', '"_GroundColor", KlubZiemia', 'm.SetFloat("_SunIntensity", 0f);'):
             self.assertIn(t, klub)
-        for m in ("parkiet", "posadzka", "sciana", "sufit", "blat", "welur"):
+        for m in ("parkiet", "posadzka", "sufit", "blat", "welur"):
             self.assertRegex(SRC, r"Klub\(" + m + r", [0-9.]+f\)")
         self.assertNotIn("concrete_tile_facade", SRC)                              # no tile grid on the walls
         # owner 16:19 "tam są tekstury? Marmury itd.": the hall's stone is a veined marble that shows (Poly Haven
-        # grey_cartago_03, registered for the build) - floors, walls, the galleries' fronts, the bars' fronts and tops
-        for mid in ("puls_posadzka", "puls_parkiet", "puls_sciana", "puls_czolo_kamien", "puls_marmur_bar", "puls_blat"):
+        # grey_cartago_03, registered for the build) - floors, the galleries' fronts, the bars' fronts and tops (the walls
+        # are wood since 17:31: test_the_material_plan_doors_and_console)
+        for mid in ("puls_posadzka", "puls_parkiet", "puls_czolo_kamien", "puls_marmur_bar", "puls_blat"):
             m = re.search(r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanCartago03\)', SRC)
             self.assertIsNotNone(m, mid); self.assertGreaterEqual(min(float(g) for g in m.groups()), .10, mid)
         tools = ROOT / "unity-tools/mistrzowie"
@@ -184,14 +185,58 @@ class Puls(unittest.TestCase):
             self.assertIn('Obraz("' + n + '")', SRC)
         # a mural is a wall, not a poster: the stage's is 14 plan units (21 m) wide from the stage's floor up
         self.assertIn("float mx0 = StageX0, mx1 = StageX1, my0 = StageH + .2f, my1 = StageH + .2f + (StageX1 - StageX0) * Skala * 9f / 16f", SRC)
-        # 17:10 "konsoli DJ nie widzę": the console is a tower 9 m wide and 3.05 m high, the DJ 2 m over the stage
-        self.assertIn("float kz = StageZ0 + .9f, kx0 = 17f, kx1 = 23f, kh = 3.05f, pod = 2f;", SRC)
-        self.assertIn('SourceMaterial("puls_drewno", "smoked_walnut_veneer"', SRC)
-        self.assertIn("KB(b, drewno, kx0, kx1, StageH, StageH + kh, kz, kz + .9f);", SRC)
+        # (the console itself: test_the_material_plan_doors_and_console)
         glo = SRC[SRC.index("static void Glosnik("):SRC.index("public const string GrafikiFolder")]
         for t in ("new Vector3(.34f, .54f, .30f) * s", "b.Cylinder(membrana,", "Glosnikow++"):
             self.assertIn(t, glo)                                                 # the game's own speaker design, at club size
         self.assertGreaterEqual(SRC.count("Glosnik(b, P("), 2)
+
+    def test_the_material_plan_doors_and_console(self):
+        # owner 1.12 17:30-17:31, of the pictures: "akurat ta kostka tu nie pasuje, może czarny marmur?"; "ta konsola ...
+        # słabo wygląda"; "wejście do kibli takie otwierane ... za dużo tych kibli, wszędzie kible widzę"; "podłoga mogła
+        # być chyba w innym kolorze niż ściany ... nie masz planu, nie badasz tekstur, które by pasowały"
+        tools = ROOT / "unity-tools/mistrzowie"
+        fx = json.loads((tools / "pbr-provider-preflight.json").read_text(encoding="utf-8"))
+        prep = (tools / "prepare_assets.py").read_text(encoding="utf-8")
+        # the walls and the console / doors are the two finishing woods of HIS Poly Haven list, both in the build's assets
+        self.assertIn('Fotoskan("puls_sciana", "dark_paneled_wood", 4.2f,', SRC)
+        self.assertIn('Fotoskan("puls_drewno", "lacquered_cherry_wood", 1.0f,', SRC)
+        for slug in ("dark_paneled_wood", "lacquered_cherry_wood"):
+            self.assertIn(slug, fx); self.assertIn("'" + slug + "'", prep)
+        self.assertNotIn("smoked_walnut_veneer", SRC)
+        # the floor is violet stone, the walls warm wood: the walls take the warm interior light, not the club's violet
+        self.assertIn("BraxChampionsInteriorLight.Apply(sciana, 1.0f); sciana.SetFloat(\"_SunIntensity\", 0f);", SRC)
+        self.assertNotRegex(SRC, r"Klub\(sciana,")
+        # the forecourt and the walks are black marble (the veined marble near black), the slab under the building is not seen
+        m = re.search(r'plac = BraxChampionsFoundation\.Fotoskan\("puls_plac", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanCartago03\)', SRC)
+        self.assertIsNotNone(m); self.assertLessEqual(max(float(g) for g in m.groups()), .13)
+        teren = SRC[SRC.index("static void Teren("):SRC.index("// the red carpet from the sidewalk")]
+        self.assertEqual(teren.count("KW(b, plac,"), 3); self.assertEqual(teren.count("KW(b, granit,"), 1)
+        # no doorway of the hall stands open and none carries lit letters: four toilets' doors, two staff doors, the
+        # backstage's - shut leaves with a small plate
+        self.assertEqual(SRC.count('Drzwi(b, '), 4)                                # the ground's toilets and staff doors (both sides), a gallery's toilets (two levels), the backstage: 7 doors
+        self.assertNotRegex(SRC, r'Text\(b, [A-Za-z0-9 ?:=]+, czern, (p == 2 \? "WC VIP" : )?"WC"')
+        drzwi = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
+        for t in ("Bx(drewno,", "true);", "Bx(zloto,", ".09f, .008f,", "Drzwi_++"):
+            self.assertIn(t, drzwi)
+        # the piers' wall lights are gold fittings with amber light, not white strips
+        self.assertEqual(SRC.count("KinkietSali(b, prawa,"), 2)
+        self.assertNotIn("B(b, ledCieply, xf, xf + .03f,", SRC)
+        m = re.search(r'ledCieply = BraxChampionsHarbour\.Surface\("puls_led_cieply", new Color\(1f, ([0-9.]+)f, ([0-9.]+)f\)', SRC)
+        self.assertLess(float(m.group(2)), .6)                                    # amber, not white
+        # the console: a body with his mural 3 : 1, two wings turned to the floor with bars of light, gear that shows
+        self.assertIn("float kz = StageZ0 + 1.2f, kx0 = 17.4f, kx1 = 22.6f, kh = 2.6f, pod = 1.6f;", SRC)
+        self.assertIn("float ux0 = 20f - 2.4f, ux1 = 20f + 2.4f, uy0 = StageH + .1f, uy1 = StageH + 2.5f", SRC)
+        self.assertAlmostEqual((2.4 * 2 * 1.5) / (2.5 - .1), 3.0, delta=.01)
+        self.assertIn("const float Lw = 3f, Tw = .7f, zak = .45f, kat = 28f;", SRC)
+        import math
+        # a wing with its top's overhang stays on the stage (its front edge at plan Z 25)
+        self.assertLess((3 * math.sin(math.radians(28)) + .16) / 1.5, 1.2)
+        # the stairs (8 treads of 28 cm) end behind the wings
+        self.assertLess(8 * .28, 3 * math.cos(math.radians(28)))
+        kon = SRC[SRC.index("float kz = StageZ0 + 1.2f"):SRC.index("// THE LOUDSPEAKERS")]
+        for t in ('Nova("dj_mixer.glb"', 'Nova("laser_light.glb"', "Glosnik(b, P(", "W.Kolizja(", "hw = kh - .1f"):
+            self.assertIn(t, kon)
 
     def test_the_long_bar_and_no_static_beams(self):
         # owner 1.12 17:10: "weź te światła powyłączaj, bo nie mogę ocenić lokalu ... jak na dużą imprezę bar jest do dupy,
