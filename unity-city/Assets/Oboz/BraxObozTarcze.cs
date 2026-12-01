@@ -15,7 +15,10 @@ using Reka = BraxObozTarczeDane.Reka;
 ///    korpus, kopnięcie wysokie, kopnięcie niskie) — zawsze ten, który gracz wybrał (zły = bije w powietrze);
 ///  • w klatce trafienia Areny tarcza dostaje odskok i „pac” skóry, jeśli cios był ten wołany;
 ///  • ułożenie rąk Nyxy (nadgarstek, łokieć, przód tarczy) policzone z kości Braxa w klatce trafienia i z zasięgu jej
-///    ramion (BraxObozTarczeDane, wygenerowane z eksportu Areny) — tu tylko IK dwóch kości i tarcza na przedramieniu;
+///    ramion (BraxObozTarczeDane, wygenerowane z eksportu Areny) i sprawdzone na naturalność (właściciel 22:35:
+///    „deformacje”, „brak ręki”): łokieć zgina się w swojej osi (ramię skręca się wokół własnej osi, nie łokieć
+///    w bok), ręka poza tułowiem i głową, nie złożona; tarcza leży na grzbiecie przedramienia, dłoń na uchwycie
+///    środkiem do Nyxy — skręt bierze nadgarstek schowany za tarczą, przedramię zostaje bez skrętu;
 ///  • koniec minigry: tarcze wracają na haki, Nyxa na swoje miejsce przy ringu, panel minigry na środek.
 /// </summary>
 [DefaultExecutionOrder(200)]
@@ -40,7 +43,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
     Cios biezacy, kolejny; int krokBiezacy, krokKolejny; bool trafil;
     float odskokL, odskokP;
     readonly Stan stanL = new Stan(), stanP = new Stan();
-    Transform[] rekaL, rekaP;                       // ramię, przedramię, dłoń, środkowy palec
+    Transform[] rekaL, rekaP;                       // ramię, przedramię, dłoń
+    Quaternion dlonL, dlonP;                        // układ dłoni w kości dłoni: +z = środek dłoni, +y = palce
+    Quaternion obrotNyxy;
     Transform[] nogaL, nogaP; Transform biodra;     // udo, podudzie, stopa — przysiad przy niskich tarczach
     float przysiad;
     AudioSource dzwiek; AudioClip pac;
@@ -77,8 +82,11 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (przod.sqrMagnitude < 1e-4f) return;
         przod.Normalize(); prawo = Vector3.Cross(Vector3.up, przod);
         dNyxy = BraxObozTarczeDane.DGardy; zNyxy = BraxObozTarczeDane.ZNyxy;
-        if (!nyxa.Lapy(PozycjaNyxy(), -przod)) return;                  // Nyxa zajęta (walka) — minigra bez sceny
-        rekaL = Reka_("Left"); rekaP = Reka_("Right");
+        // Nyxa stoi barkami bardziej równolegle do Braxa niż w postawie bokserskiej (kierunek z danych, ramka Braxa)
+        var patrzy = prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z;
+        obrotNyxy = Quaternion.LookRotation(patrzy.normalized, Vector3.up);
+        if (!nyxa.Lapy(PozycjaNyxy(), patrzy)) return;                 // Nyxa zajęta (walka) — minigra bez sceny
+        rekaL = Reka_("Left", out dlonL); rekaP = Reka_("Right", out dlonP);
         if (rekaL == null || rekaP == null) { nyxa.KoniecLap(); return; }
         nogaL = Noga("Left"); nogaP = Noga("Right"); biodra = nyxa.Kosc("mixamorigHips"); przysiad = 0f;
         Trwa = true; BraxMinigra.Kompakt = true; brax.BezPrzesuniecia = true;
@@ -87,10 +95,20 @@ public sealed class BraxObozTarcze : MonoBehaviour
         pokazuje = -1; biezacy = kolejny = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false;
     }
 
-    Transform[] Reka_(string s)
+    Transform[] Reka_(string s, out Quaternion ukladDloni)
     {
-        var t = new[] { nyxa.Kosc("mixamorig" + s + "Arm"), nyxa.Kosc("mixamorig" + s + "ForeArm"), nyxa.Kosc("mixamorig" + s + "Hand"), nyxa.Kosc("mixamorig" + s + "HandMiddle1") };
-        return t[0] && t[1] && t[2] ? t : null;
+        ukladDloni = Quaternion.identity;
+        var t = new[] { nyxa.Kosc("mixamorig" + s + "Arm"), nyxa.Kosc("mixamorig" + s + "ForeArm"), nyxa.Kosc("mixamorig" + s + "Hand") };
+        var m1 = nyxa.Kosc("mixamorig" + s + "HandMiddle1"); var m3 = nyxa.Kosc("mixamorig" + s + "HandMiddle3");
+        if (!t[0] || !t[1] || !t[2] || !m1 || !m3) return null;
+        // Układ dłoni z kości palców (bez zgadywania osi kości): palce = nadgarstek → knykieć środkowego palca,
+        // środek dłoni = strona, w którą zgina się palec (pięść w gardzie). Lokalnie w kości dłoni — stałe.
+        var palce = t[2].InverseTransformPoint(m1.position).normalized;
+        var zgiecie = t[2].InverseTransformPoint(m3.position) - t[2].InverseTransformPoint(m1.position);
+        zgiecie -= palce * Vector3.Dot(zgiecie, palce);
+        if (zgiecie.sqrMagnitude < 1e-10f) return null;
+        ukladDloni = Quaternion.LookRotation(zgiecie.normalized, palce);
+        return t;
     }
 
     Transform[] Noga(string s)
@@ -194,13 +212,13 @@ public sealed class BraxObozTarcze : MonoBehaviour
         var c = pokazuje >= 0 ? wolane[pokazuje] : null;
         // krok bliżej przy haku (d 0,98 m zamiast 1,12 m), potem z powrotem
         dNyxy = Mathf.Lerp(dNyxy, c != null ? c.d : BraxObozTarczeDane.DGardy, 1f - Mathf.Exp(-dt * 8f));
-        nyxa.UstawNaMacie(PozycjaNyxy(), Quaternion.LookRotation(-przod));
+        nyxa.UstawNaMacie(PozycjaNyxy(), obrotNyxy);
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
         // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie
         przysiad = Mathf.Lerp(przysiad, c != null ? c.przysiad : 0f, 1f - Mathf.Exp(-dt * 8f));
         if (przysiad > .002f) Przysiad(przysiad * K);
-        Trzymaj(rekaL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, odskokL, a);
-        Trzymaj(rekaP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, odskokP, a);
+        Trzymaj(rekaL, dlonL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, odskokL, a);
+        Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, odskokP, a);
     }
 
     void Przysiad(float h)
@@ -217,7 +235,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     Vector3 Swiat(Vector3 r) { var t = nyxa.transform; return t.position + (t.right * r.x + Vector3.up * r.y + t.forward * r.z) * K; }
     Vector3 Kier(Vector3 r) { var t = nyxa.transform; return (t.right * r.x + Vector3.up * r.y + t.forward * r.z).normalized; }
 
-    void Trzymaj(Transform[] k, Stan s, Reka cel, Transform tarcza, float odskok, float a)
+    void Trzymaj(Transform[] k, Quaternion ukladDloni, Stan s, Reka cel, Transform tarcza, float odskok, float a)
     {
         if (k == null || cel == null || !tarcza) return;
         var w = Swiat(cel.nadgarstek); var l = Swiat(cel.lokiec); var u = Kier(cel.U); var n = Kier(cel.N);
@@ -227,20 +245,44 @@ public sealed class BraxObozTarcze : MonoBehaviour
             s.nadgarstek = Vector3.Lerp(s.nadgarstek, w, a); s.lokiec = Vector3.Lerp(s.lokiec, l, a);
             s.U = Vector3.Slerp(s.U, u, a); s.N = Vector3.Slerp(s.N, n, a);
         }
-        // łokieć jako biegun: odsunięty od środka barku–nadgarstka (jak w generatorze), IK dwóch kości
-        var bark = k[0].position;
-        IK(k[0], k[1], k[2], s.nadgarstek, s.lokiec + (s.lokiec - (bark + s.nadgarstek) * .5f) * .5f);
-        // dłoń wzdłuż przedramienia (palce na uchwycie tarczy)
+        IKZawias(k[0], k[1], k[2], s.nadgarstek, s.lokiec);
+        // tarcza na grzbiecie przedramienia: +y wzdłuż przedramienia, +z (przód) jak w ułożeniu, uchwyt w dłoni
         var przedramie = k[2].position - k[1].position;
-        if (k[3] && przedramie.sqrMagnitude > 1e-8f)
-            k[2].rotation = Quaternion.FromToRotation(k[3].position - k[2].position, przedramie) * k[2].rotation;
-        // tarcza na przedramieniu: +y wzdłuż przedramienia, +z (przód) jak w ułożeniu, uchwyt w dłoni
         var U = przedramie.sqrMagnitude > 1e-8f ? przedramie.normalized : s.U;
         var N = s.N - U * Vector3.Dot(s.N, U); N = N.sqrMagnitude > 1e-6f ? N.normalized : nyxa.transform.forward;
+        // dłoń na uchwycie: palce wzdłuż przedramienia, środek dłoni do Nyxy (grzbiet dłoni do tarczy)
+        k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);
         tarcza.SetPositionAndRotation(k[2].position + (U * BraxObozTarczeDane.Chwyt - N * .04f * odskok) * K, Quaternion.LookRotation(N, U));
     }
 
-    /// <summary>Dwukostkowe IK bez znajomości osi kości (jak BraxObozLina): ramię celuje w łokieć, przedramię w cel.</summary>
+    /// <summary>IK ręki z zawiasem łokcia (jak arena_rig.ik_zawias w generatorze): ramię celuje w łokieć i skręca się
+    /// wokół własnej osi tak, żeby oś zgięcia łokcia z pozy animacji została osią zgięcia nowej pozy — łokieć zgina
+    /// się jak łokieć, nie w bok; przedramię obraca się już tylko w tej płaszczyźnie.</summary>
+    static void IKZawias(Transform a, Transform b, Transform c, Vector3 cel, Vector3 lokiec)
+    {
+        Vector3 A = a.position, B = b.position, C = c.position;
+        float la = Vector3.Distance(A, B), lb = Vector3.Distance(B, C);
+        var osStara = Vector3.Cross(B - A, C - B);
+        var doCelu = cel - A; float d = Mathf.Clamp(doCelu.magnitude, Mathf.Abs(la - lb) + 1e-4f, (la + lb) * .999f);
+        var kier = doCelu.normalized;
+        var bok = (lokiec - A) - kier * Vector3.Dot(lokiec - A, kier);
+        if (bok.sqrMagnitude < 1e-8f) bok = Vector3.Cross(kier, Vector3.right);
+        bok.Normalize();
+        float x = (la * la - lb * lb + d * d) / (2f * d), h = Mathf.Sqrt(Mathf.Max(la * la - x * x, 0f));
+        Vector3 B2 = A + kier * x + bok * h, C2 = A + kier * d;
+        var r1 = Quaternion.FromToRotation(B - A, B2 - A);
+        a.rotation = r1 * a.rotation;
+        var osNowa = Vector3.Cross(B2 - A, C2 - B2);
+        if (osStara.sqrMagnitude > 1e-10f && osNowa.sqrMagnitude > 1e-10f)
+        {
+            var os = (B2 - A).normalized;
+            float skret = Vector3.SignedAngle(Vector3.ProjectOnPlane(r1 * osStara, os), Vector3.ProjectOnPlane(osNowa, os), os);
+            a.rotation = Quaternion.AngleAxis(skret, os) * a.rotation;
+        }
+        b.rotation = Quaternion.FromToRotation(c.position - b.position, C2 - b.position) * b.rotation;
+    }
+
+    /// <summary>Dwukostkowe IK nóg przy przysiadzie (jak BraxObozLina): udo celuje w kolano, podudzie w stopę.</summary>
     static void IK(Transform a, Transform b, Transform c, Vector3 cel, Vector3 biegun)
     {
         float la = Vector3.Distance(a.position, b.position), lb = Vector3.Distance(b.position, c.position);

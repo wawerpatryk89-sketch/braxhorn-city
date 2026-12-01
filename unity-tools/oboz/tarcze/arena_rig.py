@@ -25,6 +25,20 @@ def z_do(a, b):
     return np.eye(3) + K + K @ K / (1 + c)
 
 
+def obrot_osi(os_, kat):
+    """Obrót o kąt (rad) wokół osi (Rodrigues)."""
+    k = os_ / np.linalg.norm(os_); K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + np.sin(kat) * K + (1 - np.cos(kat)) * K @ K
+
+
+def kat_wokol(os_, a, b):
+    """Kąt ze znakiem (rad) wokół osi, o jaki trzeba obrócić a, żeby (w rzucie prostopadłym do osi) pokryło b."""
+    k = os_ / np.linalg.norm(os_); a = a - k * np.dot(a, k); b = b - k * np.dot(b, k)
+    if np.linalg.norm(a) < 1e-9 or np.linalg.norm(b) < 1e-9: return 0.
+    a /= np.linalg.norm(a); b /= np.linalg.norm(b)
+    return float(np.arctan2(np.dot(np.cross(a, b), k), np.dot(a, b)))
+
+
 class Postac:
     def __init__(self, kat):
         self.kat = kat
@@ -90,6 +104,55 @@ class Postac:
         B, C = sw[b][:3, 3], sw[c][:3, 3]
         self.obroc_kosc(lok, sw, b, z_do(C - B, C2 - B))
         return lok
+
+    def rot(self, sw, idx):
+        R = sw[idx][:3, :3]; return R / np.linalg.norm(R, axis=0, keepdims=True)
+
+    def dlon_osie(self, sw, strona):
+        """Świat: kierunek palców (nadgarstek → knykieć środkowego) i normalna dłoni (wychodzi ze środka dłoni)."""
+        h = self.pozycja(sw, strona + 'Hand'); f = self.pozycja(sw, strona + 'HandMiddle1') - h; f /= np.linalg.norm(f)
+        ip = self.pozycja(sw, strona + 'HandIndex1') - self.pozycja(sw, strona + 'HandPinky1')
+        p = np.cross(f, ip) * (1. if strona == 'Left' else -1.); p = p - f * np.dot(p, f)
+        return f, p / np.linalg.norm(p)
+
+    def dlon_w_przedramieniu(self, strona):
+        """Normalna dłoni w układzie kości przedramienia w pozie wiązania (nadgarstek bez skrętu)."""
+        swb = self.swiat(self.lokal()); _, p = self.dlon_osie(swb, strona)
+        return self.rot(swb, self.i(strona + 'ForeArm')).T @ p
+
+    def ik_zawias(self, lok, strona, cel, lokiec):
+        """IK ręki z zawiasem łokcia: ramię celuje w łokieć i SKRĘCA się wokół własnej osi tak, żeby oś zgięcia
+        łokcia z pozy animacji została osią zgięcia nowej pozy (łokieć zgina się jak łokieć, nie w bok);
+        przedramię obraca się już tylko w tej płaszczyźnie. Zwraca skręt ramienia (rad) — do oceny naturalności."""
+        a, b, c = (self.i(strona + k) for k in ('Arm', 'ForeArm', 'Hand'))
+        sw = self.swiat(lok); A, B, C = sw[a][:3, 3], sw[b][:3, 3], sw[c][:3, 3]
+        l1, l2 = np.linalg.norm(B - A), np.linalg.norm(C - B)
+        n_stara = np.cross(B - A, C - B)
+        d = cel - A; dl = np.clip(np.linalg.norm(d), abs(l1 - l2) + 1e-4, (l1 + l2) * .999); dn = d / np.linalg.norm(d)
+        p = lokiec - A; p = p - dn * np.dot(p, dn); p = p / max(np.linalg.norm(p), 1e-6)
+        x = (l1 * l1 - l2 * l2 + dl * dl) / (2 * dl); h = np.sqrt(max(l1 * l1 - x * x, 0))
+        B2 = A + dn * x + p * h; C2 = A + dn * dl
+        R1 = z_do(B - A, B2 - A); self.obroc_kosc(lok, sw, a, R1)
+        n_nowa = np.cross(B2 - A, C2 - B2); skret = 0.
+        if np.linalg.norm(n_stara) > 1e-8 and np.linalg.norm(n_nowa) > 1e-8:
+            skret = kat_wokol(B2 - A, R1 @ n_stara, n_nowa)
+            sw = self.swiat(lok); self.obroc_kosc(lok, sw, a, obrot_osi(B2 - A, skret))
+        sw = self.swiat(lok); B, C = sw[b][:3, 3], sw[c][:3, 3]
+        self.obroc_kosc(lok, sw, b, z_do(C - B, C2 - B))
+        return skret
+
+    def ustaw_dlon(self, lok, strona, N, dlon_lok, udzial=.5, maks=np.radians(45)):
+        """Dłoń na uchwycie tarczy: palce wzdłuż przedramienia, środek dłoni do tarczy (N). Potrzebny skręt
+        nadgarstka dzielony: część bierze przedramię (pronacja), resztę dłoń. Zwraca cały skręt (rad)."""
+        f, h = self.i(strona + 'ForeArm'), self.i(strona + 'Hand')
+        sw = self.swiat(lok); U = sw[h][:3, 3] - sw[f][:3, 3]; U /= np.linalg.norm(U)
+        Nn = N - U * np.dot(N, U); Nn /= np.linalg.norm(Nn)
+        kat = kat_wokol(U, self.rot(sw, f) @ dlon_lok, Nn)
+        self.obroc_kosc(lok, sw, f, obrot_osi(U, float(np.clip(kat * udzial, -maks, maks))))
+        sw = self.swiat(lok); pal, dl = self.dlon_osie(sw, strona)
+        M0 = np.column_stack([pal, dl, np.cross(pal, dl)]); M1 = np.column_stack([U, Nn, np.cross(U, Nn)])
+        self.obroc_kosc(lok, sw, h, M1 @ M0.T)
+        return kat
 
     def ik_noga(self, lok, strona, cel, biegun):
         return self.ik_ramie(lok, strona, cel, biegun, ('UpLeg', 'Leg', 'Foot'))

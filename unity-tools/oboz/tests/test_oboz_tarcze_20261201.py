@@ -67,11 +67,25 @@ class DaneUlozenia(unittest.TestCase):
 
     def test_przod_tarczy_w_punkcie_trafienia(self):
         for c in self.d["ciosy"]:
-            for reka, t in c["tarcze"].items():
-                self.assertLess(t["blad_dloni_cm"], 1.5, (c["cios"], reka))
-                if t["rola"] == "cel":
-                    self.assertLess(abs(t["odleglosc_od_przodu_cm"]), 1.5, c["cios"])        # pięść / stopa na skórze
-                    self.assertLess(t["kontakt_od_srodka_poduszki_cm"], 18.0, c["cios"])    # w obrębie poduszki 40 cm
+            cel = [t for t in c["tarcze"].values() if t["rola"] == "cel"]
+            self.assertEqual(len(cel), 1, c["cios"])
+            self.assertLess(abs(cel[0]["odleglosc_od_przodu_cm"]), 1.5, c["cios"])        # pięść / stopa na skórze
+            self.assertLess(cel[0]["kontakt_od_srodka_poduszki_cm"], 18.0, c["cios"])    # w obrębie poduszki 40 cm
+
+    def test_rece_naturalne_bez_deformacji(self):
+        """Właściciel 22:35: „deformacje”, „brak ręki”. Każda ręka z tarczą (także garda): dłoń dochodzi do uchwytu,
+        ręka nie wchodzi w tułów ani głowę, nie jest złożona ani przeprostowana, ramię nie jest wykręcone."""
+        rece = [(c["cios"], k, t) for c in self.d["ciosy"] for k, t in c["tarcze"].items()]
+        rece += [("GARDA", k, t) for k, t in self.d["garda"].items()]
+        self.assertEqual(len(rece), 12)
+        for cios, reka, t in rece:
+            n = t["naturalnosc"]
+            self.assertLess(n["blad_cm"], 1.5, (cios, reka))
+            self.assertLess(n["w_ciele_cm"], 4.0, (cios, reka))
+            self.assertLess(abs(n["skret_ramienia"]), 55.0, (cios, reka))
+            self.assertLess(abs(n["skret_nadgarstka"]), 125.0, (cios, reka))
+            self.assertGreater(n["wyprost"], .5, (cios, reka))
+            self.assertLess(n["wyprost"], .98, (cios, reka))
 
     def test_gorne_i_dolne_tarcze(self):
         ciosy = {c["cios"]: c for c in self.d["ciosy"]}
@@ -87,7 +101,8 @@ class DaneUlozenia(unittest.TestCase):
         self.assertIn("public static readonly Reka GardaLewa", self.cs)
         self.assertIn("public static readonly Reka GardaPrawa", self.cs)
         self.assertIn("public float d, z, przysiad;", self.cs)
-        self.assertIn("DGardy = 1.220f", self.cs)
+        self.assertIn("DGardy = 1.450f", self.cs)
+        self.assertIn("public static readonly Vector3 PrzodNyxy", self.cs)
         self.assertIn("// WYGENEROWANE przez unity-tools/oboz/tarcze/tarcze_dane.py", self.cs)
 
 
@@ -106,6 +121,8 @@ class Gra(unittest.TestCase):
         t = czytaj(OBOZ / "BraxObozTarcze.cs")
         for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.Cios += Cios_", "brax.ZagrajTeraz(c.akcja)",
                   "brax.Klatka >= biezacy.klatka", "brax.Klatka >= biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
+                  "static void IKZawias(Transform a, Transform b, Transform c, Vector3 cel, Vector3 lokiec)",
+                  "k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);",
                   "BraxObozTarczeDane.Chwyt", "void Przysiad(float h)", "[DefaultExecutionOrder(200)]"):
             self.assertIn(s, t)
         z = czytaj(OBOZ / "BraxObozZawodnik.cs")
