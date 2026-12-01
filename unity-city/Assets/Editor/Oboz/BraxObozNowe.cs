@@ -57,6 +57,7 @@ public static class BraxObozNowe
         }
         try { Modele(root, czesci); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: modele biblioteki — " + e); }
         try { Napisy(root, czesci); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: napisy stanowisk — " + e); }
+        try { Drabinka(root); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: drabinka turnieju — " + e); }
         try { Gracz(root); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: panel zawodnika / sen w domkach — " + e); }
     }
 
@@ -306,16 +307,42 @@ public static class BraxObozNowe
             go.AddComponent<BraxCitySignText>();
             var st = new GameObject("Stanowisko · " + a.napis);
             st.transform.SetParent(parent, false);
-            st.transform.position = p + new Vector3(5.74f * K, -1.75f * K, 0);   // środek maty (deska 14 cm przed osią słupów)
+            st.transform.position = new Vector3(p.x + 5.74f * K, 0f, p.z);   // środek maty na gruncie (deska 14 cm przed osią słupów)
             var s = st.AddComponent<BraxObozTrainingStation>();
             s.label = a.napis; s.footprint = new Vector2(10f, 8f) * K; s.placZadan = true;
         }
     }
 
+    const string PolePrefix = "Napis · turniej/drabinka/";
+    static int Runda(TextMesh t) => int.Parse(t.name.Substring(PolePrefix.Length + 1, t.name.IndexOf('m', PolePrefix.Length) - PolePrefix.Length - 1));
+    static int Nr(TextMesh t) => int.Parse(t.name.Substring(t.name.IndexOf('m', PolePrefix.Length) + 1));
+
+    /// <summary>Drabinka turnieju w hali: pola z generatora (napisy „turniej/drabinka/r{runda}m{nr}”) dostają komponent,
+    /// który wpisuje zawodników i wyniki ze stanu obozu (BraxObozDrabinka).</summary>
+    static void Drabinka(Transform root)
+    {
+        var hala = root.Find("OBÓZ NOWE · arena2"); if (!hala) return;
+        const string P = PolePrefix;
+        var pola = hala.GetComponentsInChildren<TextMesh>(true).Where(t => t.name.StartsWith(P + "r", StringComparison.Ordinal)).ToList();
+        if (pola.Count == 0) { BraxBuildQuality.Warn("OBÓZ NOWE: brak pól drabinki w hali"); return; }
+        var go = new GameObject("Drabinka turnieju — wypełnia gra"); go.transform.SetParent(hala, false);
+        var d = go.AddComponent<BraxObozDrabinka>();
+        d.pierwszaRunda = pola.Where(t => Runda(t) == 0).OrderBy(Nr).ToArray();
+        d.dalszeRundy = pola.Where(t => Runda(t) > 0).OrderBy(Runda).ThenBy(Nr).ToArray();
+        d.status = hala.GetComponentsInChildren<TextMesh>(true).FirstOrDefault(t => t.name == P + "status");
+        var pkt = WczytajPunkty();
+        var akcje = (pkt.akcje ?? new Akcja[0]).Where(a => a.id != null && a.id.StartsWith("turniej/drabinka/r", StringComparison.Ordinal)).ToList();
+        d.zawodnicy = akcje.Where(a => a.id.StartsWith("turniej/drabinka/r0m", StringComparison.Ordinal))
+            .OrderBy(a => int.Parse(a.id.Substring("turniej/drabinka/r0m".Length))).Select(a => a.napis).Where(n => n != "WOLNY LOS").ToArray();
+        float szerPola = akcje.Count > 0 ? akcje.Max(a => a.szer) : 1f;
+        d.szerokoscPola = szerPola * K; d.szerokoscStatusu = 2.6f * K;
+        Debug.Log("BRAXHORN_OBOZ_DRABINKA pola=" + pola.Count + " zawodnicy=" + string.Join(",", d.zawodnicy));
+    }
+
     /// <summary>Sam napis (tablice turnieju, podium, logo na płótnie): TextMesh na powierzchni, 8 mm w stronę widza.</summary>
     static void SamNapis(Transform parent, Akcja a, Vector3 p, Font font)
     {
-        var go = new GameObject("Napis · " + a.napis.Replace("|", " "));
+        var go = new GameObject("Napis · " + a.id);
         go.transform.SetParent(parent, false);
         go.transform.rotation = Quaternion.Euler(a.pochyl, a.yaw, 0);
         go.transform.position = p + go.transform.rotation * Vector3.back * (.008f * K);
@@ -330,17 +357,29 @@ public static class BraxObozNowe
         go.AddComponent<BraxCitySignText>();
     }
 
-    /// <summary>Podział napisu na wiersze po słowach (najwyżej <paramref name="max"/> znaków w wierszu).</summary>
+    /// <summary>Podział napisu tablicy na wiersze po słowach: do <paramref name="max"/> znaków jeden wiersz, dłuższe —
+    /// dwa wiersze o możliwie równej długości („TARCZE I ŁAPY / Z TRENEREM”), a gdy i tak wychodzi ponad 16 znaków — trzy.
+    /// Ten sam podział liczy podgląd (podglad.html), żeby zdjęcia pokazywały to, co gra.</summary>
+    static string Linia(string[] s, int a, int b) => string.Join(" ", s, a, b - a);
     static string Wiersze(string napis, int max)
     {
-        var wiersze = new List<string>(); string w = "";
-        foreach (var slowo in napis.Split(' '))
+        if (napis.Length <= max) return napis;
+        var s = napis.Split(' ');
+        string best2 = null; int dl2 = int.MaxValue;
+        for (int i = 1; i < s.Length; i++)
         {
-            if (w.Length > 0 && w.Length + 1 + slowo.Length > max) { wiersze.Add(w); w = slowo; }
-            else w = w.Length > 0 ? w + " " + slowo : slowo;
+            int d = Math.Max(Linia(s, 0, i).Length, Linia(s, i, s.Length).Length);
+            if (d < dl2) { dl2 = d; best2 = Linia(s, 0, i) + "\n" + Linia(s, i, s.Length); }
         }
-        if (w.Length > 0) wiersze.Add(w);
-        return string.Join("\n", wiersze);
+        if (best2 != null && dl2 <= 16) return best2;
+        string best3 = best2 ?? napis; int dl3 = int.MaxValue;
+        for (int i = 1; i < s.Length; i++)
+            for (int j = i + 1; j < s.Length; j++)
+            {
+                int d = Math.Max(Linia(s, 0, i).Length, Math.Max(Linia(s, i, j).Length, Linia(s, j, s.Length).Length));
+                if (d < dl3) { dl3 = d; best3 = Linia(s, 0, i) + "\n" + Linia(s, i, j) + "\n" + Linia(s, j, s.Length); }
+            }
+        return best3;
     }
 
     /// <summary>Zmniejsza napis tak, by najszerszy wiersz i wszystkie wiersze zmieściły się na desce (pomiar glifów).</summary>

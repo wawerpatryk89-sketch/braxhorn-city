@@ -71,7 +71,9 @@ public static class BraxObozActors
                 miejsca.Add(Miejsce(info.transform, nazwa, arena.transform.position, arena.transform.eulerAngles.y, arena.halfSize.x * .9f, arena.halfSize, false, walka, player));
             }
             if (info.transform.Find("OBÓZ NOWE · arena2") != null || ExistsNamed(info.transform, "arena2"))
-                miejsca.Add(Miejsce(info.transform, "ARENA 2 · HALA", Arena2 * K, 0f, 3.05f * K * .95f, new Vector2(3.05f, 3.05f) * K, ArenaTurniejowa == "ARENA 2 · HALA", walka, player));
+                // 1.12 wieczór: obszar AKCJI obejmuje fartuch, schody i podłogę przy ringu (5 m od środka) — gracz idzie
+                // chodnikiem od wrót, wchodzi po schodach i przy ringu dostaje „TURNIEJ · FINAŁ Z NYXĄ”.
+                miejsca.Add(Miejsce(info.transform, "ARENA 2 · HALA", Arena2 * K, 0f, 3.05f * K * .95f, new Vector2(5f, 5f) * K, ArenaTurniejowa == "ARENA 2 · HALA", walka, player));
             else BraxBuildQuality.Warn("OBOZ_ARENA2_BRAK — brak części arena2 w scenie, turniej przeniesiony do pierwszego ringu");
             if (info.transform.Find("OBÓZ NOWE · arena3") != null || ExistsNamed(info.transform, "arena3"))
                 miejsca.Add(Miejsce(info.transform, "ARENA 3 · LEŚNA", Arena3 * K, 0f, 5.2f * K * .85f, new Vector2(5.2f, 5.2f) * K, ArenaTurniejowa == "ARENA 3 · LEŚNA", walka, player));
@@ -80,12 +82,16 @@ public static class BraxObozActors
             if (!turniej) { turniej = miejsca[0]; turniej.turniejowa = true; }
 
             // ---------------- NYXA — przy arenie turniejowej, od strony wejścia ----------------
-            var przyArenie = turniej.transform.position + turniej.transform.forward * (turniej.obszar.y + 1.3f * K);
+            // Hala: obok schodów z chodnika (1,7 m w bok, 4,75 m od środka ringu), przodem do wrót — nie na schodach.
+            bool hala = turniej.nazwa == "ARENA 2 · HALA";
+            var przyArenie = hala
+                ? turniej.transform.position + turniej.transform.forward * (4.75f * K) + turniej.transform.right * (1.7f * K)
+                : turniej.transform.position + turniej.transform.forward * (turniej.obszar.y + 1.3f * K);
             przyArenie.y = 0f;   // promień do podłoża startuje 3,2 m nad gruntem — pod okapem hali, nie nad dachem
             var nyxaGo = Postac("NYXA — partnerka (Arena v271)", nyxaDef, przyArenie / K, info.transform, 1.78f, out var nyxaBody, out var ramkaNyxy, out var pozaNyxy);
             UnityEngine.Object.DestroyImmediate(nyxaBody);
             var kapsula = nyxaGo.AddComponent<CapsuleCollider>(); kapsula.height = 1.78f * K; kapsula.radius = .3f * K; kapsula.center = Vector3.up * kapsula.height * .5f;
-            nyxaGo.transform.rotation = Quaternion.LookRotation(-turniej.transform.forward);
+            nyxaGo.transform.rotation = Quaternion.LookRotation(hala ? turniej.transform.forward : -turniej.transform.forward);
             var nyxa = nyxaGo.AddComponent<BraxObozNyxa>();
             nyxa.postac = nyxaDef; nyxa.poza = pozaNyxy; nyxa.ramka = ramkaNyxy; nyxa.gracz = player; nyxa.walka = walka; nyxa.dom = turniej;
             walka.nyxa = nyxa;

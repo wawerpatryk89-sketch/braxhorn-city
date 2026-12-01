@@ -447,6 +447,106 @@
    "czesc": "arena1"
   },
   {
+   "id": "ring/logo",
+   "pos": [
+    44.0,
+    1.15,
+    -74.0
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 90,
+   "szer": 3.6,
+   "wys": 0.7,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "ring/fartuch_n",
+   "pos": [
+    42.25,
+    0.625,
+    -70.35
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 0.0,
+   "szer": 2.2,
+   "wys": 0.36,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "ring/fartuch_s",
+   "pos": [
+    45.2,
+    0.625,
+    -77.65
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 2.2,
+   "wys": 0.36,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "ring/fartuch_e",
+   "pos": [
+    47.65,
+    0.625,
+    -74.0
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 270,
+   "pochyl": 0.0,
+   "szer": 2.2,
+   "wys": 0.36,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "ring/fartuch_w",
+   "pos": [
+    40.35,
+    0.625,
+    -74.0
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 90,
+   "pochyl": 0.0,
+   "szer": 2.2,
+   "wys": 0.36,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
    "id": "turniej/baner",
    "pos": [
     44.0,
@@ -547,10 +647,110 @@
    "czesc": "arena2"
   },
   {
+   "id": "turniej/drabinka/r0m0",
+   "pos": [
+    36.817,
+    2.045,
+    -60.97
+   ],
+   "napis": "BRAX",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 0.85914,
+   "wys": 0.1612,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/drabinka/r0m1",
+   "pos": [
+    36.817,
+    1.495,
+    -60.97
+   ],
+   "napis": "NYXA",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 0.85914,
+   "wys": 0.1612,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/drabinka/r1m0",
+   "pos": [
+    38.167,
+    1.77,
+    -60.97
+   ],
+   "napis": "?",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 0.85914,
+   "wys": 0.1612,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/drabinka/naglowek0",
+   "pos": [
+    36.817,
+    2.46,
+    -60.97
+   ],
+   "napis": "FINAŁ",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 0.999,
+   "wys": 0.1,
+   "kolor": [
+    0.85,
+    0.8,
+    0.62
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/drabinka/naglowek1",
+   "pos": [
+    38.167,
+    2.46,
+    -60.97
+   ],
+   "napis": "ZWYCIĘZCA",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 0.999,
+   "wys": 0.1,
+   "kolor": [
+    0.85,
+    0.8,
+    0.62
+   ],
+   "czesc": "arena2"
+  },
+  {
    "id": "turniej/drabinka",
    "pos": [
     37.6,
-    2.7,
+    2.72,
     -60.97
    ],
    "napis": "DRABINKA TURNIEJU",
@@ -558,7 +758,7 @@
    "yaw": 0,
    "pochyl": 0.0,
    "szer": 2.6,
-   "wys": 0.22,
+   "wys": 0.2,
    "kolor": [
     0.93,
     0.89,
@@ -567,42 +767,22 @@
    "czesc": "arena2"
   },
   {
-   "id": "turniej/final",
+   "id": "turniej/drabinka/status",
    "pos": [
     37.6,
-    1.9,
+    1.09,
     -60.97
    ],
-   "napis": "FINAŁ",
+   "napis": "TURNIEJ W 7. DNIU OBOZU",
    "tylko": true,
    "yaw": 0,
    "pochyl": 0.0,
-   "szer": 0.5,
-   "wys": 0.14,
+   "szer": 2.6,
+   "wys": 0.11,
    "kolor": [
-    0.93,
-    0.89,
-    0.76
-   ],
-   "czesc": "arena2"
-  },
-  {
-   "id": "turniej/logo",
-   "pos": [
-    44.0,
-    1.15,
-    -74.0
-   ],
-   "napis": "BRAXHORN",
-   "tylko": true,
-   "yaw": 180,
-   "pochyl": 90,
-   "szer": 3.6,
-   "wys": 0.7,
-   "kolor": [
-    0.46,
-    0.12,
-    0.12
+    0.85,
+    0.8,
+    0.62
    ],
    "czesc": "arena2"
   },
@@ -630,7 +810,7 @@
    "id": "zadania/skoki",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     24.0
    ],
    "napis": "SKOKI NA SKRZYNIE",
@@ -641,7 +821,7 @@
    "id": "zadania/drabinka",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     15.0
    ],
    "napis": "DRABINKA I PŁOTKI",
@@ -652,7 +832,7 @@
    "id": "zadania/skakanka",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     6.0
    ],
    "napis": "SKAKANKA",
@@ -663,7 +843,7 @@
    "id": "zadania/wahadlo",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     -3.0
    ],
    "napis": "WAHADŁO UNIKÓW",
@@ -674,7 +854,7 @@
    "id": "zadania/gruszki",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     -12.0
    ],
    "napis": "GRUSZKI",
@@ -685,7 +865,7 @@
    "id": "zadania/tarcze",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     -21.0
    ],
    "napis": "TARCZE I ŁAPY Z TRENEREM",
@@ -696,7 +876,7 @@
    "id": "zadania/lina",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     -30.0
    ],
    "napis": "WSPINACZKA PO LINIE",
@@ -707,7 +887,7 @@
    "id": "zadania/bale",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     -39.0
    ],
    "napis": "NOSZENIE BALI I WORKÓW",
@@ -718,7 +898,7 @@
    "id": "zadania/przeciaganie",
    "pos": [
     46.26,
-    1.75,
+    2.85,
     -48.0
    ],
    "napis": "PRZECIĄGANIE LINY",

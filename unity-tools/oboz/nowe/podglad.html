@@ -93,9 +93,15 @@ for(const p of PT.modele){ try{ const m=(await new GLTFLoader().loadAsync('lib/'
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}}); sc.add(m); console.log('MODEL',p.plik,bb.getSize(new THREE.Vector3()).toArray().map(v=>v.toFixed(2)).join('x')) }catch(e){console.log('BRAK modelu',p.plik)} }
 // napisy jak w grze (BraxObozNowe.Napisy: TextMesh, LegacyRuntime/Arial): tablice stanowisk (yaw 90, wiersze po słowach
 // ≤ 12 znaków) i same napisy turnieju („tylko”: yaw/pochyl Unity, „|” = nowy wiersz), dopasowane do szer × wys
+// ten sam podział co BraxObozNowe.Wiersze: ≤ max znaków jeden wiersz, inaczej 2 wiersze o równej długości, > 16 → 3
+function WIERSZE(t,max){ if(t.length<=max) return [t]; const s=t.split(' '), L=(a,b)=>s.slice(a,b).join(' ')
+  let b2=null,d2=1e9; for(let i=1;i<s.length;i++){const d=Math.max(L(0,i).length,L(i,s.length).length); if(d<d2){d2=d;b2=[L(0,i),L(i,s.length)]}}
+  if(b2&&d2<=16) return b2; let b3=b2||[t],d3=1e9
+  for(let i=1;i<s.length;i++) for(let j=i+1;j<s.length;j++){const d=Math.max(L(0,i).length,L(i,j).length,L(j,s.length).length); if(d<d3){d3=d;b3=[L(0,i),L(i,j),L(j,s.length)]}}
+  return b3 }
 for(const a of (PT.akcje||[])){ if(!a.napis) continue
   const tylko=!!a.tylko, W_=tylko?a.szer:1.74, H_=tylko?a.wys:.74, yaw=tylko?a.yaw:90, pitch=tylko?(a.pochyl||0):0
-  let lin=a.napis.split('|'); if(!tylko){lin=[]; let w=''; for(const sl of a.napis.split(' ')){ if(w&&w.length+1+sl.length>12){lin.push(w);w=sl}else w=w?w+' '+sl:sl } if(w)lin.push(w)}
+  let lin=a.napis.split('|'); if(!tylko) lin=WIERSZE(a.napis,12)
   const cv=document.createElement('canvas'), px=128, ctx=cv.getContext('2d'); ctx.font=`${px}px Arial`
   const szer=Math.max(...lin.map(l=>ctx.measureText(l).width)), lh=px*1.15
   cv.width=Math.ceil(szer+px*.2); cv.height=Math.ceil(lh*lin.length); const c2=cv.getContext('2d'); c2.font=`${px}px Arial`
@@ -109,6 +115,13 @@ for(const a of (PT.akcje||[])){ if(!a.napis) continue
   const e=new THREE.Euler(-pitch*Math.PI/180,-yaw*Math.PI/180,0,'YXZ'); pl.rotation.copy(e)
   const przod=new THREE.Vector3(0,0,1).applyEuler(e)
   pl.position.set(a.pos[0],a.pos[1],-a.pos[2]).addScaledVector(przod,.008); sc.add(pl) }
+// skala: szary manekin 1,85 m (wzrost Braxa w obozie) w punktach postac=x,z;x,z — do oceny wysokości tablic
+if(Q.get('postac')){ const mm=new THREE.MeshStandardMaterial({color:0x8a8f96,roughness:.7})
+  for(const s_ of Q.get('postac').split(';')){ const [x,z,y0]=s_.split(',').map(Number), y=y0||0
+    const tul=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.75,6,12),mm); tul.position.set(x,y+1.0+.0,-z)
+    const glowa=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),mm); glowa.position.set(x,y+1.73,-z)
+    for(const e of [-1,1]){ const n=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.62,4,8),mm); n.position.set(x+e*.1,y+.39,-z); sc.add(n) }
+    for(const o of [tul,glowa]){o.castShadow=true; sc.add(o)} } }
 // wnętrze: lampa sufitowa i światło z okien (w grze: oprawa ForceVertex + słońce przez okna)
 if(Q.get('lampy')){ for(const s of Q.get('lampy').split(';')){ const [x,y,z,moc,zasieg]=s.split(',').map(Number); const L=new THREE.PointLight(0xffd9a8,moc||8,zasieg||8,1.6); L.position.set(x,y,-z); sc.add(L) } }
 const ORTO=+(Q.get('orto')||0)

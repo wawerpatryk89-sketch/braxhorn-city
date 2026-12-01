@@ -34,6 +34,7 @@ public static class BraxObozPlan
         public bool sparing;
         public int zrobione, mozliwe;       // zadania zrobione / możliwe w dniach 1–6 tego obozu (forma)
         public bool turniejRozegrany;
+        public int wynikTurnieju;           // 0 = jeszcze nie, 1 = wygrał Brax, 2 = wygrała Nyxa (drabinka w hali)
         public int zlote, srebrne, punktyUmiejetnosci;
         public string ostatniWynik = "";
     }
@@ -65,6 +66,8 @@ public static class BraxObozPlan
     public static int PunktyUmiejetnosci => D.punktyUmiejetnosci;
     public static string OstatniWynik => D.ostatniWynik ?? "";
     public static bool TurniejRozegrany => D.turniejRozegrany;
+    public static int WynikTurnieju => !D.turniejRozegrany ? 0 : D.wynikTurnieju != 0 ? D.wynikTurnieju
+        : (D.ostatniWynik ?? "").Contains("1. MIEJSCE") ? 1 : 2;      // zapis sprzed 1.12 bez pola wyniku
 
     public static bool Zrobione(Zadanie z)
     {
@@ -180,7 +183,7 @@ public static class BraxObozPlan
     public static string Turniej(bool wygrana)
     {
         if (D.turniejRozegrany) return "";
-        D.turniejRozegrany = true;
+        D.turniejRozegrany = true; D.wynikTurnieju = wygrana ? 1 : 2;
         int punkty = wygrana ? 3 : 1;
         if (wygrana) D.zlote++; else D.srebrne++;
         D.punktyUmiejetnosci += punkty;

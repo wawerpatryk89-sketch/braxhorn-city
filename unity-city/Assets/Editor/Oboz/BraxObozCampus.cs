@@ -153,7 +153,7 @@ public static partial class BraxObozEnvironment
                 t.GetComponentsInChildren<Collider>());
             build(t);
             float signWidth=Mathf.Min(width-1,8);
-            Sign(t,label,new Vector3(0,1.6f,depth*.5f),signWidth);
+            Sign(t,label,new Vector3(0,SignCentreY,depth*.5f),signWidth);
             // This marker records geometry only. Exercise animations are not implemented.
             var station=t.gameObject.AddComponent<BraxObozTrainingStation>();station.label=label;
             station.footprint=new Vector2(width,depth)*K;
@@ -171,6 +171,9 @@ public static partial class BraxObozEnvironment
                 new Vector3(width-.3f,.04f,.15f),wood);
         }
     }
+    // 01.12 wieczór (właściciel: „szyld przy przystanku jest za niski”): wolnostojące tablice obozu mają środek deski
+    // 2,75 m nad gruntem — spód deski 2,43 m, nad głową Braxa (1,85 m) z zapasem. Dotyczy przystanku, stanowisk i 100 M.
+    internal const float SignCentreY=2.75f;
     static void Sign(Transform parent,string label,Vector3 p,float width)
     {
         var board=Group("Drewniana tablica · "+label,parent,p*K);
@@ -256,7 +259,7 @@ public static partial class BraxObozEnvironment
         // rendered as unbroken cubes through the red running surface.
         // Owner's 6 November follow-up: remove the unnecessary road stripes
         // beside the entrance. Track lane markings remain part of the track.
-        Sign(t,"BRAXHORN · PRZYJAZDY",new Vector3(26,2.1f,-84),5);
+        Sign(t,"BRAXHORN · PRZYJAZDY",new Vector3(26,SignCentreY,-84),5);
         foreach(float z in new[]{-110f,-100f,-90f,-80f})Lamp(t,new Vector3(28,0,z));
         // Footpath protection, leaving boarding openings at both coach doors.
         foreach(float z in new[]{-99f,-93f,-86f})

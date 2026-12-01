@@ -46,6 +46,8 @@ P = {
     "skora_biala": pt("leather_white", .6, [226, 222, 212], .5),
     "skora_bordo": pt("leather_red_02", .6, [110, 28, 32], .5),
     "plotno_ringu": pt("rough_linen", .8, [206, 200, 186], .9),
+    "plotno_ringu_granat": pt("rough_linen", .8, [36, 54, 94], .9),       # płótno ringu hali (1.12: „nie białe”)
+    "mata_bordo": pt("rough_linen", .6, [94, 28, 30], .95),               # maty treningowe (tarcze, asekuracja), matowe
     "mata_klatki": pt("fabric_leather_01", .8, [26, 26, 28], .7),
     "plotno_klatki": pt("rough_linen", 1.2, [172, 168, 160], .9),
     "koc_wojskowy": pt("wool_boucle", .5, [82, 88, 60], 1.0),

@@ -305,7 +305,7 @@ public static partial class BraxObozEnvironment
         // with the measured physical length of the track's surface.
         // Extending the physical sprint to 100 source metres would put its
         // former sign on the oval. Keep both feet outside either track.
-        Sign(root,"BRAXHORN · 100 M",new Vector3(61,2f,-70),width);
+        Sign(root,"BRAXHORN · 100 M",new Vector3(61,SignCentreY,-70),width);
         Debug.Log("BRAXHORN_OBOZ_BIEZNIE podbudowaOdGruntu=true poziom=.09 podejście=1m"+
             " prostaPrzedK="+length+" prostaJednostkiŚwiata="+(length*K)+
             " granicaWspólna=128 odcinków; przejście NavMesh/telefon do weryfikacji");

@@ -143,7 +143,18 @@ public sealed class BraxObozWalka : MonoBehaviour
         {
             // Wyjście przy krawędzi ringu, przodem do środka; kamera wraca za plecy.
             var p = miejsce.transform.position - miejsce.transform.forward * (miejsce.polowa * .6f) + Vector3.up * .05f;
-            gracz.TravelTo(p, miejsce.transform.eulerAngles.y + 180f);
+            float yaw = miejsce.transform.eulerAngles.y + 180f;
+            if (miejsce.nazwa == "ARENA 2 · HALA")
+            {
+                // 1.12: ring w hali ma liny z kolizją — po walce zawodnik schodzi na chodnik za schodami (nie zostaje
+                // zamknięty w linach), przodem do ringu.
+                p = miejsce.transform.position + miejsce.transform.forward * (miejsce.obszar.y + .6f * K);
+                if (Physics.Raycast(p + Vector3.up * (.5f * K), Vector3.down, out var podloga, 3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+                    p = podloga.point;
+                p += Vector3.up * .05f;
+                yaw = miejsce.transform.eulerAngles.y;
+            }
+            gracz.TravelTo(p, yaw);
         }
         miejsce = null;
     }

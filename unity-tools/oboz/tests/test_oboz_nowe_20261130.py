@@ -19,7 +19,7 @@ NOWE = ROOT / "unity-tools/oboz/nowe"
 GEN = NOWE / "gen"
 EDITOR = ROOT / "unity-city/Assets/Editor/Oboz"
 CZESCI = ("byk", "arena1", "arena2", "arena3", "zadania", "domki")
-BUDZET = {"byk": 8000, "arena1": 15000, "arena2": 12000, "arena3": 10000, "zadania": 40000, "domki": 32000}
+BUDZET = {"byk": 8000, "arena1": 15000, "arena2": 14000, "arena3": 10000, "zadania": 40000, "domki": 32000}
 
 
 def czytaj_byd2(plik):

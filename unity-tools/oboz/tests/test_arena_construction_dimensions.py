@@ -118,7 +118,7 @@ class ArenaConstructionDimensions(unittest.TestCase):
             self.assertGreaterEqual(sprint['depth'],102)
             self.assertGreaterEqual(sprint['width'],7)
         # The sign's two .12 m log feet also remain clear of both surfaces.
-        self.assertIn('new Vector3(61,2f,-70)',TRACK)
+        self.assertIn('new Vector3(61,SignCentreY,-70)',TRACK)
         for post_x in (61-6*.42,61+6*.42):
             self.assertLess(post_x+.12,65)
             self.assertLess(((post_x+.12)/81.2)**2+((-70+.08-.12+22)/94.2)**2,1)

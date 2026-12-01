@@ -352,6 +352,36 @@
 0.9055
 ]
 },
+"plotno_ringu_granat": {
+"tex": "rough_linen",
+"m": 0.8,
+"kol": [
+36,
+54,
+94
+],
+"szorst": 0.9,
+"tint": [
+0.2479,
+0.3156,
+0.4576
+]
+},
+"mata_bordo": {
+"tex": "rough_linen",
+"m": 0.6,
+"kol": [
+94,
+28,
+30
+],
+"szorst": 0.95,
+"tint": [
+0.6473,
+0.1636,
+0.146
+]
+},
 "mata_klatki": {
 "tex": "fabric_leather_01",
 "m": 0.8,
