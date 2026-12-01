@@ -94,7 +94,14 @@ class Puls(unittest.TestCase):
             self.assertIn(t, wyk)
         self.assertIn("Wykonczenie(b);", SRC)
         self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_polki_butelki_windupbird")', SRC)
-        self.assertEqual(SRC.count("KrzesloBarowe(b, P("), 3); self.assertNotIn("R.HokerSkorzany", SRC)   # (the third: the drink rail of the 20:30 proposal, off)
+        # (22:04 "te twoje wypierdol ... nie widać, żeby była tam tekstura ... czarne by lepiej pasowały") the board's velvet
+        # bar chair is gone: the region's leather stool (his library's, as at the E1 bar and the showroom), its frame black
+        self.assertNotIn("KrzesloBarowe", SRC)
+        self.assertEqual(SRC.count("Hoker(b, P("), 3)   # (the third: the drink rail of the 20:30 proposal, off)
+        self.assertIn('R.HokerSkorzany(korzen, b, "PULS | hoker", p, Quaternion.LookRotation(do_).eulerAngles.y, .78f, kopulka);', SRC)
+        self.assertIn('W.Siedzisko((p + Vector3.up * .78f) * K, do_, "PULS | hoker");', SRC)
+        rek = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsRekwizyt.cs").read_text(encoding="utf-8")
+        self.assertIn("float yaw = 0f, float h = .78f, Material stal = null)", rek); self.assertIn("var st = stal ? stal : hokerStal;", rek)
         self.assertIn("public const bool DrugiRzadGalerii = false;", SRC)
         # still not in the city until the owner says so
         self.assertIn("public const bool WSwiecie = false;", SRC)
@@ -140,8 +147,6 @@ class Puls(unittest.TestCase):
             self.assertIn(t, stol)
         self.assertIn('blatStol = BraxChampionsFoundation.SourceMaterialMaps("puls_nero", "nero_marquina", "marble_rock_02", .9f, Color.white);', SRC)
         self.assertNotIn("R.Sofa", SRC)
-        chair = SRC[SRC.index("static void KrzesloBarowe("):SRC.index("static void Flaszka(")]
-        self.assertIn("b.Lathe(welur, L(0f, hs, 0f), prof, 18, r, false, false);", chair); self.assertIn("const float hs = .70f;", chair)
         pot = SRC[SRC.index("static void Doniczka("):SRC.index("static void Loza(")]
         self.assertIn("b.Lathe(czern, p,", pot); self.assertNotIn("b.Box(", pot)
         # the DJ's console carries the game's own real club models (the NOVA club's, credited); a missing model is a warning

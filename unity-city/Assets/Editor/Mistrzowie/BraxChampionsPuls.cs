@@ -39,7 +39,7 @@ using W = BraxWnetrzaKit;
 /// (layout.PULS_DRIVE_MOUTHS), deliveries behind.
 ///
 /// Made here: the site, the shell, the slabs, the stairs, the elevations, the rooms' walls, the stage and the console, the
-/// bars and their bar chairs and pendants, the sofas (upholstered in the velvet scan), the corridor's rope posts, the
+/// bars and their stools (the region's) and pendants, the sofas (upholstered in the velvet scan), the corridor's rope posts, the
 /// cloakroom (the game's own coats), the toilets (the game's porcelain, mirrors and door), the sound system (cabinets with
 /// real drivers whose cones move with the music), the balustrades (in bays, a post at every division - the owner's rule of
 /// 30.11), the LED lines. Taken from the game's own models: the DJ's mixer, the lasers, the mirror ball, the back-bar
@@ -992,7 +992,7 @@ public static class BraxChampionsPuls
     /// back wall: his mural (the stone head) 7.1 x 4 m in the middle, whole and unbroken in a gold frame under a warm line,
     /// one row of bottles along its foot; either side of it a wall of bottles - five lit shelves on a warm backlit panel,
     /// some 25 bottles a shelf; a marble base cabinet the whole length. The counter: marble front over a violet line,
-    /// marble top, a brass foot rail, the board's velvet bar chairs every 0.6 m and brass pendants over the counter, a
+    /// marble top, a brass foot rail, the region's black leather stools every 0.9 m and brass pendants over the counter, a
     /// return at the near end, the staff's way in at the far one; his waves behind the bottles (TloPolek).</summary>
     static void Bar(BraxChampionsMeshBatch b, bool prawa, float y, float z0, float z1)
     {
@@ -1042,7 +1042,7 @@ public static class BraxChampionsPuls
         Kb(marmurBar, 1.7f, 2.6f, .1f, 1.04f, z1 - .5f, z1); Bb(blatStol, 1.65f, 2.6f, 1.04f, 1.1f, z1 - .55f, z1 + .05f);     // the staff's way in: 1.6 m by the wall
         b.Tube(zloto, P(M(3.42f), y + .2f, z0 + .1f), P(M(3.42f), y + .2f, z1 - .1f), .022f, 8);
         for (float z = z0 + .2f; z < z1; z += 1.2f) b.Tube(zloto, P(M(3.42f), y + .2f, z), P(M(3.12f), y + .2f, z), .014f, 6);
-        for (float z = z0 + .4f; z < z1 - .25f; z += .6f) KrzesloBarowe(b, P(M(3.85f), y, z), prawa ? 90f : -90f);
+        for (float z = z0 + .4f; z < z1 - .25f; z += .6f) Hoker(b, P(M(3.85f), y, z), prawa ? Vector3.right : Vector3.left);
         for (float z = z0 + .7f; z < z1 - .5f; z += 1.1f) Lampa(b, P(M(2.95f), y + 2.55f, z), y + H1 - Slab);
     }
 
@@ -1072,49 +1072,18 @@ public static class BraxChampionsPuls
         b.Tube(czern, p + Vector3.up * .55f, new Vector3(p.x, FFL0 + sufit, p.z), .006f, 4);
     }
 
-    /// <summary>THE BOARD'S BAR CHAIR (owner 1.12 20:04 "te krzesła przy barze ... żadnych klocków"), measured: the counter's
-    /// top at 1.10 m, so the seat at 0.76 m (0.30-0.35 below a counter is the rule); a round seat 0.43 m, a foam cushion
-    /// 7 cm turned from its profile and swelling 1.5 cm in the middle, in the plum velvet; a curved back 140 deg round the
-    /// seat from 0.84 to 1.05 m, upholstered both sides with a rolled top edge; a black seat pan and two black posts; four
-    /// slim black legs splayed 2 cm, a gold foot ring at 0.30 m on four stays, gold glides. Some 560 triangles.</summary>
-    static void KrzesloBarowe(BraxChampionsMeshBatch b, Vector3 p, float yaw)
+    /// <summary>A BAR STOOL (owner 1.12 22:04 of the board's velvet bar chair: "te twoje wypierdol ... nie widać, żeby była
+    /// tam tekstura ... tam to chociaż wiemy, że są dobre"; "czarne by lepiej pasowały"): the region's leather stool, the one
+    /// he praised on 30.11 ("hokery robiliśmy takie ładne ... w dyskotece") - his library's leather high bar stool
+    /// (osiedle_wnetrza, NosTeam, CC BY), as at the E1 bar and the showroom; without the pack the E1's black leather stool.
+    /// Measured: the counters' tops at 1.10 m (the drink rail 1.08), so the seat at 0.78 m - 0.32 below (the rule: 0.25-0.35);
+    /// one stool every 0.90 m (0.60-0.75 m is the least). `do_` is where the sitter looks (towards the counter).</summary>
+    static void Hoker(BraxChampionsMeshBatch b, Vector3 p, Vector3 do_)
     {
-        var r = Quaternion.Euler(0f, yaw, 0f); Vector3 L(float x, float y, float z) => p + r * new Vector3(x, y, z);
-        const float hs = .70f;                                                   // the seat pan's top
-        // the legs, splayed, and their glides
-        foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
-            {
-                b.Tube(czern, L(sx * .175f, .012f, sz * .175f), L(sx * .15f, hs - .02f, sz * .15f), .012f, 6);
-                b.Cylinder(zloto, L(sx * .175f, 0f, sz * .175f), .014f, .012f, 6, r, true);
-            }
-        // the gold foot ring (r 0.19 m at 0.30 m) on four stays to the legs
-        const int nr = 16; float yr = .30f, rr = .19f;
-        for (int i = 0; i < nr; i++)
-        {
-            float a0 = i * Mathf.PI * 2f / nr, a1 = (i + 1) * Mathf.PI * 2f / nr;
-            b.Tube(zloto, L(Mathf.Cos(a0) * rr, yr, Mathf.Sin(a0) * rr), L(Mathf.Cos(a1) * rr, yr, Mathf.Sin(a1) * rr), .011f, 6);
-        }
-        foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
-            {
-                float t = (yr - .012f) / (hs - .032f), lx = Mathf.Lerp(.175f, .15f, t);
-                b.Tube(zloto, L(sx * rr * .7071f, yr, sz * rr * .7071f), L(sx * lx, yr, sz * lx), .008f, 5);
-            }
-        // the seat pan and the cushion turned from its profile (radius, height) - the swell in the middle, the rolled rim
-        b.Cylinder(czern, L(0f, hs - .025f, 0f), .2f, .025f, 16, r, false, true);
-        var prof = new[] { new Vector2(0f, 0f), new Vector2(.2f, 0f), new Vector2(.212f, .008f), new Vector2(.2175f, .025f), new Vector2(.2165f, .045f),
-                           new Vector2(.208f, .062f), new Vector2(.19f, .072f), new Vector2(.14f, .08f), new Vector2(.07f, .084f), new Vector2(0f, .085f) };
-        b.Lathe(welur, L(0f, hs, 0f), prof, 18, r, false, false);
-        // the back: a curved upholstered shell round the seat's back half, both faces velvet, a rolled top and rolled ends
-        const float ra = .205f, t2 = .035f, yb0 = .84f, yb1 = 1.05f, th = 70f * Mathf.Deg2Rad;
-        Vector3 S(float rad, float u, float y) { float a = -Mathf.PI * .5f + (u * 2f - 1f) * th; return L(Mathf.Cos(a) * rad, y, Mathf.Sin(a) * rad); }
-        b.Surface(welur, (u, v) => S(ra, u, Mathf.Lerp(yb0, yb1, v)), 10, 2, false);                      // the face towards the sitter
-        b.Surface(welur, (u, v) => S(ra + t2, u, Mathf.Lerp(yb0 - .02f, yb1, v)), 10, 2, true);           // the outer face
-        b.Surface(welur, (u, v) => S(ra + t2 * v, u, yb0 - .02f * v), 10, 1, true);                       // its underside
-        for (int i = 0; i < 10; i++) b.Tube(welur, S(ra + t2 * .5f, i / 10f, yb1), S(ra + t2 * .5f, (i + 1) / 10f, yb1), t2 * .5f + .002f, 6);
-        foreach (float u in new[] { 0f, 1f }) b.Tube(welur, S(ra + t2 * .5f, u, yb0 - .01f), S(ra + t2 * .5f, u, yb1), t2 * .5f + .002f, 6);
-        // the two black posts from the pan up into the back
-        foreach (float u in new[] { .22f, .78f }) b.Tube(czern, S(.19f, u, hs - .012f), S(ra + t2 * .5f, u, yb0 + .02f), .011f, 6);
-        W.Kolizja(L(0f, .5f, 0f) * K, new Vector3(.44f, 1f, .44f) * K, r);
+        do_.y = 0f; do_.Normalize();
+        R.HokerSkorzany(korzen, b, "PULS | hoker", p, Quaternion.LookRotation(do_).eulerAngles.y, .78f, kopulka);   // black frame (20:03: no grey)
+        W.Kolizja((p + Vector3.up * .4f) * K, new Vector3(.42f, .8f, .42f) * K, Quaternion.identity);
+        W.Siedzisko((p + Vector3.up * .78f) * K, do_, "PULS | hoker");
         Hokerow++;
     }
 
@@ -1631,7 +1600,7 @@ public static class BraxChampionsPuls
                     B(b, ledCieply, Mathf.Min(M(xb0 + .02f), M(xb1)), Mathf.Max(M(xb0 + .02f), M(xb1)), y + 1.022f, y + 1.03f, za + .02f, zb - .02f);
                     for (float zz = za + .1f; zz < zb; zz += 1.0f) b.Tube(zloto, P(M((xb0 + xb1) * .5f), y, zz), P(M((xb0 + xb1) * .5f), y + 1.03f, zz), .018f, 8);
                     W.Kolizja(ga * K, new Vector3(.35f, .05f, (zb - za) * Skala) * K, Quaternion.identity);
-                    for (float zz = za + .35f / Skala; zz < zb - .2f / Skala; zz += .65f / Skala) KrzesloBarowe(b, P(M(xb0 - .32f / Skala), y, zz), prawa ? -90f : 90f);
+                    for (float zz = za + .35f / Skala; zz < zb - .2f / Skala; zz += .65f / Skala) Hoker(b, P(M(xb0 - .32f / Skala), y, zz), prawa ? Vector3.left : Vector3.right);
                 }
             }
             // the back of the gallery (Z 25..31.6): the bar on the left, the toilets on the right (a wall, a door, the sign)
@@ -1727,7 +1696,7 @@ public static class BraxChampionsPuls
             for (float x = xa + .2f; x < xb - .15f; x += .15f) Flaszka(b, P(x, ys + .03f, zb - .19f), Flaszek);
         }
         B(b, vip ? zloto : ledCieply, xa, xb, y + top, y + top + .04f, zb - .1f, zb - .06f);
-        for (float x = Wall + .7f; x < VoidX0 - 1.4f; x += .9f / Skala) KrzesloBarowe(b, P(x, y, zb - 3.8f), 180f);
+        for (float x = Wall + .7f; x < VoidX0 - 1.4f; x += .9f / Skala) Hoker(b, P(x, y, zb - 3.8f), Vector3.forward);
         KB(b, marmurBar, Wall + .2f, VoidX0 - 1.2f, y + .1f, y + 1.04f, zb - 3.1f, zb - 2.6f); B(b, blatStol, Wall + .15f, VoidX0 - 1.15f, y + 1.04f, y + 1.1f, zb - 3.35f, zb - 2.5f);
         B(b, vip ? zloto : ledFiolet, Wall + .2f, VoidX0 - 1.2f, y + .04f, y + .09f, zb - 3.12f, zb - 3.1f);
         b.Tube(zloto, P(Wall + .3f, y + .2f, zb - 3.42f), P(VoidX0 - 1.3f, y + .2f, zb - 3.42f), .022f, 8);

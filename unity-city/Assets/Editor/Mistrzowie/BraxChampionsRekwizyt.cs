@@ -103,8 +103,9 @@ public static class BraxChampionsRekwizyt
     public static int HokeryWlasciciela, HokeryZKodu;
     static Material hokerStal, hokerSkora, hokerLamowka;
 
-    /// <summary>A leather bar stool, its seat h over p (nominal metres): the owner's model, else the E1's stool into b.</summary>
-    public static void HokerSkorzany(Transform g, BraxChampionsMeshBatch b, string nazwa, Vector3 p, float yaw = 0f, float h = .78f)
+    /// <summary>A leather bar stool, its seat h over p (nominal metres): the owner's model, else the E1's stool into b (its
+    /// steel, or the caller's `stal`).</summary>
+    public static void HokerSkorzany(Transform g, BraxChampionsMeshBatch b, string nazwa, Vector3 p, float yaw = 0f, float h = .78f, Material stal = null)
     {
         if (BraxMiastoAssety.Jest(Biblioteka))
         {
@@ -129,19 +130,20 @@ public static class BraxChampionsRekwizyt
             hokerSkora = BraxChampionsFoundation.LibraryLeather("rekwizyt_hoker_skora", new Color(.30f, .52f, .70f));
             hokerLamowka = BraxChampionsFoundation.SourceMaterial("rekwizyt_hoker_lamowka", "leather_white", .5f, new Color(.78f, .06f, .06f));
         }
+        var st = stal ? stal : hokerStal;   // (PULS 1.12 22:04: the caller's metal - black there, grey is banned in the club)
         float x = p.x, z = p.z;
-        b.Lathe(hokerStal, p, new[] { new Vector2(0, 0), new Vector2(.215f, 0), new Vector2(.225f, .006f), new Vector2(.222f, .016f), new Vector2(.15f, .030f), new Vector2(.06f, .040f), new Vector2(.030f, .056f) }, 40, Quaternion.identity, true, false);
-        b.Cylinder(hokerStal, p + Vector3.up * .05f, .026f, h - .26f, 20);
-        b.Lathe(hokerStal, p + Vector3.up * (h - .30f), new[] { new Vector2(.041f, 0), new Vector2(.041f, .12f), new Vector2(.03f, .14f) }, 24, Quaternion.identity, true, false);
+        b.Lathe(st, p, new[] { new Vector2(0, 0), new Vector2(.215f, 0), new Vector2(.225f, .006f), new Vector2(.222f, .016f), new Vector2(.15f, .030f), new Vector2(.06f, .040f), new Vector2(.030f, .056f) }, 40, Quaternion.identity, true, false);
+        b.Cylinder(st, p + Vector3.up * .05f, .026f, h - .26f, 20);
+        b.Lathe(st, p + Vector3.up * (h - .30f), new[] { new Vector2(.041f, 0), new Vector2(.041f, .12f), new Vector2(.03f, .14f) }, 24, Quaternion.identity, true, false);
         float yr = p.y + .30f; const int seg = 24;
         for (int i = 0; i < seg; i++)
         {
             float a0 = i * Mathf.PI * 2f / seg, a1 = (i + 1) * Mathf.PI * 2f / seg;
-            b.Tube(hokerStal, new Vector3(x + Mathf.Cos(a0) * .19f, yr, z + Mathf.Sin(a0) * .19f), new Vector3(x + Mathf.Cos(a1) * .19f, yr, z + Mathf.Sin(a1) * .19f), .011f, 8);
+            b.Tube(st, new Vector3(x + Mathf.Cos(a0) * .19f, yr, z + Mathf.Sin(a0) * .19f), new Vector3(x + Mathf.Cos(a1) * .19f, yr, z + Mathf.Sin(a1) * .19f), .011f, 8);
         }
-        for (int i = 0; i < 4; i++) { float a = (45f + i * 90f) * Mathf.Deg2Rad; b.Tube(hokerStal, new Vector3(x, yr, z), new Vector3(x + Mathf.Cos(a) * .19f, yr, z + Mathf.Sin(a) * .19f), .008f, 8); }
+        for (int i = 0; i < 4; i++) { float a = (45f + i * 90f) * Mathf.Deg2Rad; b.Tube(st, new Vector3(x, yr, z), new Vector3(x + Mathf.Cos(a) * .19f, yr, z + Mathf.Sin(a) * .19f), .008f, 8); }
         var s0 = p + Vector3.up * (h - .16f);
-        b.Lathe(hokerStal, s0, new[] { new Vector2(.03f, 0), new Vector2(.16f, .03f), new Vector2(.175f, .05f), new Vector2(0, .05f) }, 32, Quaternion.identity, false, false);
+        b.Lathe(st, s0, new[] { new Vector2(.03f, 0), new Vector2(.16f, .03f), new Vector2(.175f, .05f), new Vector2(0, .05f) }, 32, Quaternion.identity, false, false);
         b.Lathe(hokerSkora, s0 + Vector3.up * .05f, new[] { new Vector2(0, 0), new Vector2(.178f, 0), new Vector2(.196f, .010f), new Vector2(.203f, .035f), new Vector2(.199f, .070f), new Vector2(.186f, .090f), new Vector2(.15f, .102f), new Vector2(.08f, .108f), new Vector2(0, .110f) }, 40, Quaternion.identity, true, false);
         for (int i = 0; i < 40; i++)
         {
