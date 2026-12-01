@@ -3,7 +3,9 @@
 Koła trzeba dorobić i pomalować je. Ładny lakier, żeby był. I znaczek nasz dorobić", "Tylko odnowić je i koło dać". The
 tool (auta_tripo.py: arches measured, glass and lacquer in the atlas), the far LOD, the encrypted pack, the game's code
 wheels and badge. 1.12 00:02-00:04 after two tries at the glass: "weź to zrób normalnie. Przednia szyba musi być jasna",
-"Pomalowane lakier perfekcyjnie" - the windows marked on flat views of the body, one clean lacquer. No Unity."""
+"Pomalowane lakier perfekcyjnie" - the windows marked on flat views of the body, one clean lacquer; 01:25 "Te szyby nie
+są przeźroczyste? Perfekcyjnie to wykonaj bo oszpecimy salon" - the panes cut out as real glass, the cabin lined, his
+GT6's interior behind them. No Unity."""
 import json
 import re
 import sys
@@ -54,34 +56,76 @@ class Narzedzie(unittest.TestCase):
 
     def test_his_mesh_stays_the_glass_and_the_lacquer_in_the_atlas(self):
         tool = (ROOT / "unity-tools/mistrzowie/salon/auta_tripo.py").read_text(encoding="utf-8")
-        # LOD0 = every one of his triangles ("poniżej to się auta psują"): his positions (scaled), his UVs, his indices as
-        # they are - only the normals are counted anew (smoothed shading), nothing simplified
-        self.assertIn('zapisz_glb(out / (a.key + ".glb"), P2, N2, car["UV"], car["I"],', tool)
+        # LOD0 = his mesh at full detail ("poniżej to się auta psują"): his points where they were (scaled), nothing
+        # simplified; only the triangles a pane's edge crosses are split along it; the normals counted anew
+        self.assertIn('zapisz_glb(out / (a.key + ".glb"), metry(Pc), Nc, UVc, I_nad,', tool)
         self.assertNotIn("simplif", tool.split('"""', 2)[2])
-        # a full metal has no colour without reflections (his windows and paint black in the game): the metal to a third,
-        # the glass no metal at all, smooth
-        self.assertLessEqual(T.METAL, .4); self.assertLessEqual(T.GLASS_ROUGH, .12)
+        # a full metal has no colour without reflections (his windows and paint black in the game): the metal to a third
+        self.assertLessEqual(T.METAL, .4)
         self.assertIn("metal = metal * (1 - g)", tool)
         # the tyre in the arch with a gap, the body on its wheels (a clearance), one tyre size on both axles
         self.assertTrue(.9 <= T.TYRE_GAP <= .97)
         self.assertIn("przeswit=round(float(max(0.0, r - cy) * L), 3)", tool)
 
-    def test_glass_light_the_windscreen_the_lightest(self):
-        # owner 30.11 23:43 on the first, dark panes: "jakie one mają czarne szyby? No, tak nie może być"; 1.12 00:02 on
-        # the second (his picture of the glass lightened): "przecież to są czarne … weź to zrób normalnie. Przednia szyba
-        # musi być jasna" - a light pane, lighter to the top, the windscreen lighter than the others, a blue-grey cast
-        (f0, f1), (b0, b1) = T.GLASS_FRONT, T.GLASS_SIDE
-        self.assertGreaterEqual(min(f0), .7); self.assertGreaterEqual(min(b0), .6)
-        for k in range(3):
-            self.assertGreater(f1[k], f0[k]); self.assertGreater(b1[k], b0[k]); self.assertGreater(f0[k], b0[k]); self.assertGreaterEqual(f1[k], b1[k])
-        self.assertGreater(f0[2], f0[0]); self.assertGreater(b0[2], b0[0])
+    def test_glass_real_see_through_the_windscreen_the_clearest(self):
+        # owner 30.11 23:43 "jakie one mają czarne szyby? No, tak nie może być"; 1.12 00:02 "Przednia szyba musi być
+        # jasna"; 01:25 "Te szyby nie są przeźroczyste? Perfekcyjnie to wykonaj bo oszpecimy salon" - the panes are
+        # geometry of their own with see-through materials (his own cars': the GT6's clear windscreen, BX 10013's
+        # laminated glass), the windscreen the clearest
+        f, b = T.GLASS_FRONT, T.GLASS_SIDE
+        for g in (f, b):
+            self.assertTrue(g["blend"] and g["dwustronny"]); self.assertLessEqual(g["kolor"][3], .2); self.assertGreater(g["kolor"][3], .03)
+            self.assertLessEqual(g["rough"], .1); self.assertGreater(g["kolor"][2], g["kolor"][0])
+        self.assertLess(f["kolor"][3], b["kolor"][3]); self.assertGreater(sum(f["kolor"][:3]), sum(b["kolor"][:3]))
         tool = (ROOT / "unity-tools/mistrzowie/salon/auta_tripo.py").read_text(encoding="utf-8")
-        # no pane chosen per triangle by its colour any more (torn edges, a blue stain on the roof, holes in the panes):
-        # the old ways are gone from the tool
-        for stare in ("def szklo(car", "def maska_uv(", "--glass-look", "EVEN"):
+        # no pane chosen per triangle by its colour, no pane painted into the atlas any more
+        for stare in ("def szklo(car", "def maska_uv(", "--glass-look", "EVEN", "tafla"):
             self.assertNotIn(stare, tool)
-        # the old dark glass must not show on the islands' seams: the gutter takes the island's edge
+        # in the atlas a pane's place is the seal's black (no light rim where the cut and the texels differ by a hair);
+        # the islands' gutters take the islands' edges
+        self.assertIn("base2 = base2 * (1 - G) + np.array([.02, .02, .022]) * G", tool)
         self.assertIn("base2, rm2, nor2 = base2[idx[0], idx[1]], rm2[idx[0], idx[1]], nor2[idx[0], idx[1]]", tool)
+        # the cabin behind the glass: lined dark (single-sided, facing in), panels dark
+        self.assertFalse(T.LINING["dwustronny"] or T.LINING["blend"]); self.assertLess(max(T.LINING["kolor"][:3]), .06)
+        self.assertTrue(.003 <= T.LINING_IN <= .012)
+        self.assertIn('czesci.append(("Kabina | podsufitka i boczki", metry(lp - ln * (LINING_IN / L)), -ln, li[:, ::-1], LINING))', tool)
+
+    def test_pane_cut_out_along_the_line(self):
+        # a flat sheet of triangles, a pane = the disc r < .3: the triangles the circle crosses are split on it
+        n = 25; xx, yy = np.meshgrid(np.linspace(-.5, .5, n), np.linspace(-.5, .5, n))
+        P = np.c_[xx.ravel(), yy.ravel(), np.zeros(n * n)]; N = np.tile([0., 0, 1], (n * n, 1)); UV = P[:, :2] + .5
+        I = np.array([[i * n + j, i * n + j + 1, (i + 1) * n + j] for i in range(n - 1) for j in range(n - 1)]
+                     + [[i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(n - 1) for j in range(n - 1)])
+        s = .3 - np.hypot(P[:, 0], P[:, 1])
+        P2, N2, UV2, poza, wsr = T.tnij(P, N, np.c_[UV, s], I, s)
+        np.testing.assert_array_equal(P2[:len(P)], P)                             # his points first, untouched
+        pole = lambda tr: float(np.linalg.norm(np.cross(P2[tr[:, 1]] - P2[tr[:, 0]], P2[tr[:, 2]] - P2[tr[:, 0]]), axis=1).sum() / 2)
+        self.assertAlmostEqual(pole(poza) + pole(wsr), 1.0, places=9)             # nothing lost, nothing doubled
+        self.assertAlmostEqual(pole(wsr), np.pi * .09, delta=.004)                # the pane = the disc (chords for arcs)
+        nowe = P2[len(P):]
+        self.assertGreater(len(nowe), 50); self.assertLess(float(np.abs(np.hypot(nowe[:, 0], nowe[:, 1]) - .3).max()), .004)   # the new points lie on the line
+        self.assertLess(float(np.abs(UV2[len(P):, 2]).max()), .004)               # whatever rides along is carried to the line too
+        self.assertTrue((np.hypot(*P2[wsr].mean(1)[:, :2].T) < .3).all()); self.assertTrue((np.hypot(*P2[poza].mean(1)[:, :2].T) > .29).all())
+        # the winding kept: every triangle still faces +z
+        for tr in (poza, wsr):
+            self.assertTrue((np.cross(P2[tr[:, 1]] - P2[tr[:, 0]], P2[tr[:, 2]] - P2[tr[:, 0]])[:, 2] > -1e-12).all())
+        # a pane is one kind of glass: the piece mostly read as the windscreen is the windscreen whole
+        fr = np.where(P2[:, 0] > -.1, 1., 0.)
+        self.assertTrue(T.szyby_cale(P2, wsr, fr).all()); self.assertFalse(T.szyby_cale(P2, wsr, 1 - fr).any())
+
+    def test_bulkhead_stays_inside_the_hollow_body(self):
+        # a hollow box body 1 long, .4 wide, .3 high: a bulkhead across it, a deck held back by a limit
+        v = np.array([[x, y, z] for x in (-.2, .2) for y in (0, .3) for z in (-.5, .5)], float)
+        I = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
+        self.assertEqual(len(T.promien(v, I, np.array([.07, .11, -2.]), np.array([0., 0., 1.]))), 2)
+        g = T.plyta(v, I, "z", .1)
+        self.assertTrue((np.abs(g[0][:, 2] - .1) < 1e-9).all())
+        self.assertTrue((np.abs(g[0][:, 0]) < .2).all() and (g[0][:, 1] > 0).all() and (g[0][:, 1] < .3).all())
+        self.assertGreater(float(np.abs(g[0][:, 0]).max()), .18); self.assertGreater(float(g[0][:, 1].max()), .27)   # it reaches the skin
+        self.assertEqual(len(g[2]) % 2, 0)                                         # both sides drawn
+        d = T.plyta(v, I, "y", .2, srodek=[0., -.3], lim={"max_z": -.1})
+        self.assertTrue((d[0][:, 2] <= -.1 + 1e-9).all() and (d[0][:, 2] > -.5).all() and (np.abs(d[0][:, 1] - .2) < 1e-9).all())
+        self.assertIsNone(T.plyta(v, I, "y", .2, srodek=[0., .3], lim={"max_z": -.1}))   # its middle outside the limits: no panel
 
     def test_windows_marked_on_the_flat_view_and_carried_to_the_atlas(self):
         try:
@@ -170,6 +214,26 @@ class Narzedzie(unittest.TestCase):
             self.assertEqual(sum(z.get("kind") == "black" for z in t[w]["okna"]), 1); self.assertEqual(sum(z.get("kind") != "black" for z in t[w]["okna"]), 2)
         self.assertTrue(t["gora"]["okna"][0]["front"] and t["przod"]["okna"][0]["front"]); self.assertIn("depth", t["tyl"]["okna"][0])
 
+    def test_cabin_and_his_gt6_interior_behind_the_glass(self):
+        # his bodies are hollow skins: behind real glass there was nothing. The cabin lined, closed towards the hollow
+        # nose, and HIS interior put in (the GT6's, BX 10007 - the way BX 10013 / 10014 got its steering wheel)
+        for k in KEYS:
+            prof = json.loads((ROOT / "unity-tools/mistrzowie/salon/auta_tripo_profile" / (k + ".json")).read_text(encoding="utf-8"))
+            kab, w = prof["kabina"], prof["wnetrze"]
+            self.assertLess(kab["z"][0], kab["z"][1])
+            grodzie = [p for p in kab["plyty"] if p["os"] == "z" and "lim" not in p]
+            self.assertTrue(any(abs(p["na"] - kab["z"][1]) < .06 for p in grodzie), k)       # a bulkhead at the cabin's front end
+            self.assertEqual(len(w["t"]), 3); self.assertEqual(len(w["s"]), 3)
+            self.assertTrue(all(.8 <= v <= 1.2 for v in w["s"]), k)                           # his seats are not stretched out of shape
+            self.assertIn("Charcoal \\| carpet", w["bez_materialow"])
+        t = json.loads((ROOT / "unity-tools/mistrzowie/salon/auta_tripo_profile/titan_bx10015.json").read_text(encoding="utf-8"))["wnetrze"]
+        self.assertTrue(.7 <= t["tyl"] <= 1.0); self.assertGreater(t["fotele_dy"], 0)       # a double cab: two rows, the seats on a base
+        mjs = (ROOT / "unity-tools/mistrzowie/salon/auta_tripo_wnetrze.mjs").read_text(encoding="utf-8")
+        self.assertIn("export const KIT = /^(Seat \\| |Steering wheel \\| |15 Instrument panel|16 Driver controls|14 Cabin \\| )/;", mjs)
+        self.assertIn("Nothing is modelled here.", mjs)
+        self.assertIn("if (w.przytnij && !SEATS.test(node.getName())) {", mjs)               # the seats are never trimmed
+        self.assertNotIn("simplify", mjs)
+
     def test_far_lod_about_a_fifth(self):
         m = re.search(r"export const LOD1_RATIO = ([0-9.]+), LOD1_ERROR = ([0-9.]+);", LOD)
         self.assertTrue(.15 <= float(m.group(1)) <= .25); self.assertLessEqual(float(m.group(2)), .006)
@@ -183,15 +247,18 @@ class Paczka(unittest.TestCase):
         for k in KEYS:
             self.assertIn("pojazdy_salon_02/%s.glb" % k, m["files"]); self.assertIn("pojazdy_salon_02/%s_lod1.glb" % k, m["files"])
             tex = [f for f in m["files"] if f.startswith("pojazdy_salon_02/_tekstury/%s/" % k)]
-            self.assertEqual(len(tex), 3)                                      # one copy of the three maps for LOD0 and LOD1
-            self.assertEqual(sum("__lin" in f for f in tex), 2)                # the data maps (normal, roughness / metal) linear
+            self.assertGreaterEqual(len(tex), 3)                               # the body's three maps + his GT6 interior's, one copy for LOD0 and LOD1
+            self.assertGreaterEqual(sum("__lin" in f for f in tex), 2)         # the data maps (normal, roughness / metal) linear
+            kat = json.loads((ROOT / "unity-tools/mistrzowie/salon/auta_tripo_profile" / (k + ".json")).read_text(encoding="utf-8"))
+            self.assertIn("wnetrze", kat)
         self.assertIn("pojazdy_salon_02/katalog.json", m["files"])
         # his four files as he sent them (he deletes his own copies), the unused roadster among them
         oryg = [f for f in m["files"] if f.startswith("oryginal/") and f.endswith(".glb")]
         self.assertEqual(len(oryg), 4); self.assertEqual(sum("NIEUZYTY" in f for f in oryg), 1)
         # the repository is public: only the encrypted parts, nothing of his in the clear
-        self.assertEqual(sorted(p.name for p in PACK.iterdir()), ["manifest.json", "part-000.cms", "recipient.crt", "recipient.pem.enc"])
-        self.assertEqual(sum(p["bytes"] for p in m["parts"]), (PACK / "part-000.cms").stat().st_size)
+        self.assertEqual(sorted(p.name for p in PACK.iterdir()), ["manifest.json"] + [p["name"] for p in m["parts"]] + ["recipient.crt", "recipient.pem.enc"])
+        for part in m["parts"]:
+            self.assertEqual(part["bytes"], (PACK / part["name"]).stat().st_size); self.assertLess(part["bytes"], 100 * 1024 * 1024)   # GitHub's file limit
         self.assertFalse(list((ROOT / "unity-city/Assets/Source").rglob("pojazdy_salon_02")))
         # the shop packs' installer stages every braxhorn-sklep-* pack by its target
         inst = (ROOT / "unity-tools/sklep/install_sklep_modele.py").read_text(encoding="utf-8")

@@ -8,14 +8,20 @@ glass and the lamps painted into one picture), 1 unit long along z, front +z, th
 metal map says "metal 0.96" for the paint and the glass: under the game's shader (no reflections of a room) a full metal
 has no colour of its own - the windows and the paint come out black. This tool, per car:
 
-  - the mesh untouched (every one of his triangles: LOD0), scaled to the car's real length, its middle over the origin,
-    the body's bottom on y = 0, front +z;
+  - his mesh at full detail (LOD0: every one of his points where it was, never simplified), scaled to the car's real
+    length, its middle over the origin, the body's bottom on y = 0, front +z; only the triangles the panes' edges
+    cross are split along them;
   - the four wheel arches measured from the mesh (a side depth map; the lower edge of the outer skin; a circle fitted to
     each arch): the axles' places, the track, the tyre's radius and width, the body's clearance - the game builds the
     wheels there from the rims made in code (BraxChampionsSalonAuto.KolaZKodu, BraxChampionsFelgiKod);
-  - the glass (the third way - owner 1.12 00:02 "weź to zrób normalnie. Przednia szyba musi być jasna"): the body drawn
-    flat from its own texels (both sides, top, front, rear), the windows marked on those pictures and carried back to the
-    atlas - a light pane, lighter to the top, the windscreen the lightest, a black seal round each, smooth, no metal;
+  - the glass (owner 1.12 00:02 "weź to zrób normalnie. Przednia szyba musi być jasna"; 01:25 "Te szyby nie są
+    przeźroczyste? Perfekcyjnie to wykonaj bo oszpecimy salon"): the body drawn flat from its own texels (both sides,
+    top, front, rear), the windows marked on those pictures; the panes are then CUT OUT of the body along those
+    outlines and become real see-through glass (their own nodes and materials, the windscreen the clearest), a black
+    seal round each in the atlas;
+  - the cabin: his bodies are hollow skins, so behind the glass the body's own inner side is lined dark (a copy of the
+    skin turned inwards), flat dark panels close the hollow nose / tail and make a deck under a fastback's rear glass;
+    the seats, the steering wheel and the dash are HIS (the GT6's): auta_tripo_wnetrze.mjs puts them in;
   - the lacquer (owner 1.12 00:04 "Pomalowane lakier perfekcyjnie"): one clean colour over everything that is not black
     trim, a lamp or glass (Tripo's baked studio lights go), the panel gaps kept, no relief under it; the normals counted
     anew on the welded mesh and smoothed (the atlas's seams crumpled the shading) - the mesh itself untouched;
@@ -25,10 +31,12 @@ has no colour of its own - the windows and the paint come out black. This tool, 
 
     python3 auta_tripo.py SRC.glb OUT_DIR KEY "NAME" LENGTH_M [--profile FILE] [--tyre M] [--debug]
 
-A car's profile (auta_tripo_profile/<key>.json): where its windows are on the flat views, its lacquer's colour.
+A car's profile (auta_tripo_profile/<key>.json): where its windows are on the flat views, its lacquer's colour, its
+cabin's ends and panels ("kabina", metres of the finished car), where the interior goes ("wnetrze").
 --debug writes the views with the windows marked and the repainted body flat (look at them before the game).
 
-Never starts Unity, a build or a workflow. The far LOD and the encrypted pack: auta_tripo_lod.mjs, przygotuj_auta_salonu.py."""
+Never starts Unity, a build or a workflow. Then: auta_tripo_wnetrze.mjs (the interior), auta_tripo_lod.mjs (the far
+LOD), przygotuj_auta_salonu.py (the encrypted pack)."""
 import argparse
 import io
 import json
@@ -42,10 +50,15 @@ from PIL import Image, ImageDraw                                 # noqa: E402
 
 GLB_MAGIC, CH_JSON, CH_BIN = 0x46546C67, 0x4E4F534A, 0x004E4942
 METAL = .33            # the atlas's metal x this, outside the lacquer (a full metal has no colour without reflections)
-GLASS_ROUGH, PAINT_ROUGH, PAINT_METAL = .06, .34, .35
-# the panes' colour, bottom -> top: the windscreen the lightest (owner 1.12 00:02 "Przednia szyba musi być jasna")
-GLASS_FRONT = ((.74, .82, .89), (.93, .96, .98))
-GLASS_SIDE = ((.68, .76, .84), (.87, .92, .96))
+PAINT_ROUGH, PAINT_METAL = .34, .35
+# the panes are real glass (owner 1.12 01:25 "Te szyby nie są przeźroczyste? Perfekcyjnie to wykonaj bo oszpecimy salon"):
+# cut out of the body along the seals, their own see-through materials - his own cars' (the GT6's clear windscreen,
+# the red coupé BX 10013's laminated glass); the windscreen the clearest (1.12 00:02 "Przednia szyba musi być jasna")
+GLASS_FRONT = dict(name="Szkło | przednie, jasne", kolor=(.356, .497, .552, .08), rough=.035, metal=0., blend=True, dwustronny=True)
+GLASS_SIDE = dict(name="Szkło | laminowane", kolor=(.17, .24, .26, .135), rough=.065, metal=.15, blend=True, dwustronny=True)
+LINING = dict(name="Kabina | antracyt, podsufitka i boczki", kolor=(.034, .036, .04, 1.), rough=.78, metal=0., blend=False, dwustronny=False)
+BULKHEAD = dict(name="Kabina | antracyt, grodzie", kolor=(.03, .032, .035, 1.), rough=.8, metal=0., blend=False, dwustronny=True)
+LINING_IN = .006       # the cabin's lining: this far inside the body's skin (metres)
 SEAL_PX = 3.0          # the black seal round a pane, pixels of the flat view (about 1.6 cm)
 LINE_KEEP = .8         # a panel gap on the new lacquer: how dark it stays
 WIDOK_R = 900          # the flat views: pixels per car length (the profiles' rects and outlines are in these pixels)
@@ -392,16 +405,14 @@ def odnow(car, prof, dbg=None):
     base2 = base * (1 - p_) + farba[None, None, :] * (1 - LINE_KEEP * linia[..., None]) * p_
     # ---- the seal and the black trim, then the glass: light, lighter upwards; the windscreen the lightest
     G = g[..., None]; SL = np.maximum(sl, cz * (1 - sl))[..., None] * (1 - G); polysk = cz * (1 - sl) * (1 - g)
-    gy = pos[..., 1][g > .5]; y0, y1 = (np.percentile(gy, 1), np.percentile(gy, 99)) if gy.size else (0, 1)
-    h = np.clip((pos[..., 1] - y0) / max(1e-6, y1 - y0), 0, 1)[..., None] ** 1.1
-    f0, f1 = np.array(GLASS_FRONT); b0, b1 = np.array(GLASS_SIDE)
-    tafla = (b0 + (b1 - b0) * h) * (1 - fr[..., None]) + (f0 + (f1 - f0) * h) * fr[..., None]
+    # (the panes are cut out of the mesh and drawn as glass: in the atlas their place is the seal's black, so no light
+    # rim shows wherever the cut and the texel edge differ by a hair)
     base2 = base2 * (1 - SL) + np.array([.02, .02, .022]) * SL
-    base2 = base2 * (1 - G) + tafla * G
+    base2 = base2 * (1 - G) + np.array([.02, .02, .022]) * G
     rough = np.maximum(rm[..., 1] * (1 - p_[..., 0]) + prof.get("paint_rough", PAINT_ROUGH) * p_[..., 0], .12)
     metal = rm[..., 2] * METAL * (1 - p_[..., 0]) + prof.get("paint_metal", PAINT_METAL) * p_[..., 0]
-    rough = rough * (1 - SL[..., 0]) + (.5 - .3 * polysk) * SL[..., 0]; metal = metal * (1 - SL[..., 0])
-    rough = rough * (1 - g) + GLASS_ROUGH * g
+    rough = rough * (1 - SL[..., 0]) + (.5 - .06 * polysk) * SL[..., 0]; metal = metal * (1 - SL[..., 0])
+    rough = rough * (1 - g) + .5 * g
     metal = metal * (1 - g)
     plaski = np.maximum(np.maximum(p_, G), SL)                                    # no baked relief under a clean coat
     nor2 = nor * (1 - plaski) + np.array([.5, .5, 1.0]) * plaski
@@ -426,7 +437,170 @@ def odnow(car, prof, dbg=None):
         o = io.BytesIO(); Image.fromarray(np.clip(a * 255 + .5, 0, 255).astype(np.uint8)).save(o, "JPEG", quality=q, optimize=True); return o.getvalue()
     stat = dict(szklo=round(float(g.mean()), 4), przednia=round(float((g * fr).mean()), 4), lakier=round(float(p_.mean()), 4),
                 kolor=[round(float(v), 3) for v in farba])
-    return jpg(base2), jpg(rm2), jpg(nor2), N2, stat
+    return jpg(base2), jpg(rm2), jpg(nor2), N2, stat, mk
+
+
+def pole_szkla(P, N, I, mk, lo, hi):
+    """per vertex: how deep inside a pane it lies (pixels of the flat view, + inside) and whether that pane is the
+    windscreen - read from the views the vertex faces, the same for every copy of a welded vertex. A point no view
+    sees (the flank of a wiper, a step in a window's frame) takes its neighbours' value - else it stayed a sliver of
+    body in the middle of the glass."""
+    from scipy import ndimage as ndi
+    acc = np.zeros(len(P)); accf = np.zeros(len(P)); sw = np.zeros(len(P))
+    for w, (front, inne, czarne, V) in mk.items():
+        h, vax, dax, sd = WIDOKI[w]
+        a = front | inne
+        pole = ndi.distance_transform_edt(a) - ndi.distance_transform_edt(~a)
+        pole = np.where(pole > 0, pole - .5, pole + .5)
+        pole = np.clip(pole, -6., 6.)                          # (a view far from any pane must not outvote the view the point faces)
+        uf = (P[:, h] - lo[h]) * WIDOK_R + 7.5; vf = (hi[vax] - P[:, vax]) * WIDOK_R + 7.5
+        ui = np.clip(uf.round().astype(int), 0, a.shape[1] - 1); vi = np.clip(vf.round().astype(int), 0, a.shape[0] - 1)
+        face = N[:, dax] * sd
+        vis = (face > .05) & (P[:, dax] * sd > V["zb"][vi, ui] - .012)
+        wt = np.clip(face[vis], 0, 1) ** 6
+        acc[vis] += ndi.map_coordinates(pole, [vf[vis], uf[vis]], order=1, mode="nearest") * wt
+        accf[vis] += ndi.map_coordinates(ndi.gaussian_filter(front.astype(np.float32), .8), [vf[vis], uf[vis]], order=1, mode="nearest") * wt
+        sw[vis] += wt
+    q = np.round(P * 20000).astype(np.int64)
+    _, wid = np.unique(q, axis=0, return_inverse=True); wid = wid.ravel(); n = int(wid.max()) + 1
+    wiem = sw > 1e-6
+    ile = np.bincount(wid, weights=wiem.astype(float), minlength=n)
+    s = np.bincount(wid, weights=np.where(wiem, acc / np.maximum(sw, 1e-6), 0.), minlength=n) / np.maximum(ile, 1)
+    f = np.bincount(wid, weights=np.where(wiem, accf / np.maximum(sw, 1e-6), 0.), minlength=n) / np.maximum(ile, 1)
+    znane = ile > 0
+    W = wid[I]; e = np.concatenate([W[:, [0, 1]], W[:, [1, 2]], W[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+    for _ in range(12):                                        # the unseen points: from their seen neighbours, ring by ring
+        if znane.all():
+            break
+        ok = znane[e[:, 1]] & ~znane[e[:, 0]]
+        if not ok.any():
+            break
+        lz = np.bincount(e[ok, 0], minlength=n)
+        ns = np.bincount(e[ok, 0], weights=s[e[ok, 1]], minlength=n); nf = np.bincount(e[ok, 0], weights=f[e[ok, 1]], minlength=n)
+        nowe = lz > 0
+        s[nowe] = ns[nowe] / lz[nowe]; f[nowe] = nf[nowe] / lz[nowe]; znane = znane | nowe
+    s[~znane] = -99.
+    # a thin ridge inside a pane (a wiper, the bar between a door's glass and its quarter glass, a step in a frame) is
+    # read as body by some view and stayed a dashed dark thread across the glass: the glass closed over anything
+    # narrower than two rings of points (pillars are four times that), and over small islands of body inside it
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    szk = s > 0
+    szer = szk.copy(); szer[e[szk[e[:, 1]], 0]] = True                                   # one ring wider
+    zw = szer.copy(); zw[e[~szer[e[:, 1]], 0]] = False                                   # one ring back
+    nowe = zw & ~szk
+    cialo = ~zw
+    m = cialo[e[:, 0]] & cialo[e[:, 1]]
+    _, lab = connected_components(coo_matrix((np.ones(int(m.sum())), (e[m, 0], e[m, 1])), shape=(n, n)), directed=False)
+    wielkosc = np.bincount(lab, minlength=int(lab.max()) + 1)
+    przy_szkle = np.zeros(int(lab.max()) + 1, bool); przy_szkle[lab[e[cialo[e[:, 0]] & zw[e[:, 1]], 0]]] = True
+    nowe |= cialo & (wielkosc[lab] < 150) & przy_szkle[lab]                              # a small island of body in the glass
+    s[nowe] = .5
+    return s[wid], f[wid]
+
+
+def tnij(P, N, UV, I, s):
+    """the mesh cut along s = 0: the triangles the line crosses are split there (new points on their edges).
+    -> P, N, UV (his points first, unchanged, the new ones after them), the triangles outside, the triangles inside"""
+    s = np.where(np.abs(s) < 1e-3, -1e-3, s)
+    ins = s[I] > 0; k = ins.sum(1)
+    poza = [I[k == 0]]; w_srodku = [I[k == 3]]
+    mieszane = I[(k == 1) | (k == 2)]
+    nP, nN, nUV = [P], [N], [UV]; n0 = len(P)
+    for rot in range(3):
+        t = mieszane[:, [rot, (rot + 1) % 3, (rot + 2) % 3]]
+        sel = ((s[t[:, 0]] > 0) != (s[t[:, 1]] > 0)) & ((s[t[:, 0]] > 0) != (s[t[:, 2]] > 0))      # the lone corner first
+        A, B, C = t[sel].T
+        if not len(A):
+            continue
+        tab = (s[A] / (s[A] - s[B]))[:, None]; tac = (s[A] / (s[A] - s[C]))[:, None]
+        for src, dst in ((P, nP), (N, nN), (UV, nUV)):
+            dst.append(src[A] + (src[B] - src[A]) * tab); dst.append(src[A] + (src[C] - src[A]) * tac)
+        iab = n0 + np.arange(len(A)); iac = iab + len(A); n0 += 2 * len(A)
+        rog = np.stack([A, iab, iac], 1); reszta = np.concatenate([np.stack([iab, B, C], 1), np.stack([iab, C, iac], 1)])
+        a_in = s[A] > 0
+        w_srodku.append(rog[a_in]); poza.append(rog[~a_in])
+        w_srodku.append(reszta[np.tile(~a_in, 2)]); poza.append(reszta[np.tile(a_in, 2)])
+    P2 = np.concatenate(nP); N2 = np.concatenate(nN); N2 = N2 / (np.linalg.norm(N2, axis=1, keepdims=True) + 1e-12)
+    return P2, N2, np.concatenate(nUV), np.concatenate(poza), np.concatenate(w_srodku)
+
+
+def szyby_cale(P, I, fr):
+    """per glass triangle: is its pane the windscreen? A pane is one piece of glass (triangles joined by their points):
+    the whole piece is one kind, by the larger part of its area (else a line of another tint runs across a windscreen
+    where its wrapped-round sides were read from the side view)"""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    if not len(I):
+        return np.zeros(0, bool)
+    _, wid = np.unique(np.round(P * 20000).astype(np.int64), axis=0, return_inverse=True); wid = wid.ravel()
+    W = wid[I]; n = int(wid.max()) + 1
+    g = coo_matrix((np.ones(len(W) * 2), (np.r_[W[:, 0], W[:, 1]], np.r_[W[:, 1], W[:, 2]])), shape=(n, n))
+    _, lab = connected_components(g, directed=False)
+    tl = lab[W[:, 0]]
+    pole = np.linalg.norm(np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]), axis=1) + 1e-12
+    k = int(tl.max()) + 1
+    udzial = np.bincount(tl, weights=pole * (fr[I].mean(1) > .5), minlength=k) / np.maximum(np.bincount(tl, weights=pole, minlength=k), 1e-12)
+    return udzial[tl] > .5
+
+
+def wytnij(P, N, I):
+    """a part's own points: the ones its triangles use, renumbered"""
+    uzyte, odw = np.unique(I, return_inverse=True)
+    return P[uzyte], N[uzyte], odw.reshape(I.shape), uzyte
+
+
+def promien(P, I, o, d):
+    """a ray against the mesh: the distances of its crossings, sorted"""
+    a, b, c = P[I[:, 0]], P[I[:, 1]], P[I[:, 2]]
+    e1, e2 = b - a, c - a
+    h = np.cross(d, e2); det = (e1 * h).sum(1)
+    ok = np.abs(det) > 1e-14; inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+    sv = o - a; u = (sv * h).sum(1) * inv
+    q = np.cross(sv, e1); v = (q @ d) * inv
+    t = (e2 * q).sum(1) * inv
+    return np.sort(t[ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-9)])
+
+
+def plyta(P, I, os, na, srodek=None, lim=None, n=120):
+    """a flat dark panel across the hollow body (the cabin must not open into the empty nose or tail; a deck under a
+    fastback's rear glass): the plane os = na ("z": a bulkhead, "y": a deck), its outline the body's inner outline
+    there - rays from a point of the hollow in that plane, a little inside the skin - held within lim (min / max per
+    axis). Unit-length model coordinates. Both sides drawn. -> P, N, I or None"""
+    lim = lim or {}
+    k = "xyz".index(os); a, b = [i for i in range(3) if i != k]
+
+    def w_granicach(p):
+        return all(lim.get("min_" + "xyz"[i], -9) <= p[i] <= lim.get("max_" + "xyz"[i], 9) for i in range(3))
+    if os == "z":                                              # the hollow's middle at this station: between floor and roof
+        t = promien(P, I, np.array([0., 9., na]), np.array([0., -1., 0.]))
+        if len(t) < 2:
+            return None
+        y = 9. - t; j = int(np.argmax(y[:-1] - y[1:]))
+        gora = min(y[j], lim.get("max_y", 9)); dol = max(y[j + 1], lim.get("min_y", -9))
+        c = np.array([0., (gora + dol) / 2, na])
+    else:
+        c = np.zeros(3); c[k] = na; c[a], c[b] = srodek
+    if not w_granicach(c):
+        return None
+    pts = [c]
+    for j in range(n):
+        an = 2 * np.pi * j / n; d = np.zeros(3); d[a] = np.cos(an); d[b] = np.sin(an)
+        tt = promien(P, I, c, d)
+        r = (tt[0] if len(tt) else .02) * .975 - .0015
+        for i in (a, b):                                       # held within the limits
+            for znak, klucz in ((1, "max_"), (-1, "min_")):
+                g = lim.get(klucz + "xyz"[i])
+                if g is not None and d[i] * znak > 1e-9:
+                    r = min(r, (g - c[i]) / d[i])
+        pts.append(c + d * max(r, .002))
+    pts = np.array(pts)
+    tri = np.array([[0, 1 + j, 1 + (j + 1) % n] for j in range(n)])
+    nn = np.zeros((len(pts), 3)); nn[:, k] = 1.
+    m = np.cross(pts[tri[0, 1]] - pts[0], pts[tri[0, 2]] - pts[0])
+    if m[k] < 0:
+        tri = tri[:, ::-1]
+    return np.concatenate([pts, pts]), np.concatenate([nn, -nn]), np.concatenate([tri, tri[:, ::-1] + len(pts)])
 
 
 def znaczki(P, N):
@@ -448,8 +622,9 @@ def znaczki(P, N):
     return wynik
 
 
-def zapisz_glb(path, P, N, UV, I, obrazy, nazwa):
-    """one mesh, one material, the three maps inside (przygotuj_auta_salonu.py takes them out for the pack)"""
+def zapisz_glb(path, P, N, UV, I, obrazy, nazwa, czesci=()):
+    """the body (one material, the three maps inside - przygotuj_auta_salonu.py takes them out for the pack) and the
+    other parts, each its own node and plain material: (name, P, N, I, material) - the panes, the cabin's lining"""
     buf = bytearray(); views = []; accs = []
 
     def widok(b, target=None):
@@ -470,13 +645,27 @@ def zapisz_glb(path, P, N, UV, I, obrazy, nazwa):
     an = akcesor(N.astype("<f4"), "VEC3", 5126, 34962)
     au = akcesor(UV.astype("<f4"), "VEC2", 5126, 34962)
     ai = akcesor(I.astype("<u4").reshape(-1, 1), "SCALAR", 5125, 34963)
+    wezly = [dict(name="BRAXHORN " + nazwa + " | nadwozie (przód +z)", mesh=0)]
+    siatki = [dict(name="nadwozie", primitives=[dict(attributes=dict(POSITION=ap, NORMAL=an, TEXCOORD_0=au), indices=ai, material=0)])]
+    materialy = [dict(name="Nadwozie | lakier w atlasie", doubleSided=True,
+                      pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicRoughnessTexture=dict(index=1)),
+                      normalTexture=dict(index=2))]
+    for nz, cp, cn, ci, mat in czesci:
+        if mat["name"] not in [m["name"] for m in materialy]:
+            md = dict(name=mat["name"], doubleSided=bool(mat["dwustronny"]),
+                      pbrMetallicRoughness=dict(baseColorFactor=[float(v) for v in mat["kolor"]], roughnessFactor=float(mat["rough"]), metallicFactor=float(mat["metal"])))
+            if mat["blend"]:
+                md["alphaMode"] = "BLEND"
+            materialy.append(md)
+        mi = [m["name"] for m in materialy].index(mat["name"])
+        cap = akcesor(cp.astype("<f4"), "VEC3", 5126, 34962, True); can = akcesor(cn.astype("<f4"), "VEC3", 5126, 34962)
+        cai = akcesor(ci.astype("<u4").reshape(-1, 1), "SCALAR", 5125, 34963)
+        siatki.append(dict(name=nz, primitives=[dict(attributes=dict(POSITION=cap, NORMAL=can), indices=cai, material=mi)]))
+        wezly.append(dict(name=nz, mesh=len(siatki) - 1))
     images = [dict(bufferView=widok(b), mimeType="image/jpeg", name=n) for n, b in obrazy]
-    js = dict(asset=dict(version="2.0", generator="BRAXHORN auta_tripo.py (the owner's Tripo body, its mesh unchanged)"),
-              scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name="BRAXHORN " + nazwa + " | nadwozie (przód +z)", mesh=0)],
-              meshes=[dict(name="nadwozie", primitives=[dict(attributes=dict(POSITION=ap, NORMAL=an, TEXCOORD_0=au), indices=ai, material=0)])],
-              materials=[dict(name="Nadwozie | lakier w atlasie", doubleSided=True,
-                              pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicRoughnessTexture=dict(index=1)),
-                              normalTexture=dict(index=2))],
+    js = dict(asset=dict(version="2.0", generator="BRAXHORN auta_tripo.py (the owner's Tripo body: his points, the panes cut out along the seals)"),
+              scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name="BRAXHORN " + nazwa, children=list(range(1, len(wezly) + 1)))] + wezly,
+              meshes=siatki, materials=materialy,
               textures=[dict(sampler=0, source=k) for k in range(3)], samplers=[dict(magFilter=9729, minFilter=9987)],
               images=images, accessors=accs, bufferViews=views, buffers=[dict(byteLength=len(buf))])
     raw = json.dumps(js, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -505,26 +694,75 @@ def main(argv=None):
         raise SystemExit("AUTA_TRIPO: the arches' lips not found")
     H = roz[1]
     prof = json.loads(Path(a.profile or PROFILE / (a.key + ".json")).read_text(encoding="utf-8"))
-    b, rm, nr, N2, stat = odnow(car, prof, dbg=str(out / a.key) if a.debug else None)
+    b, rm, nr, N2, stat, mk = odnow(car, prof, dbg=str(out / a.key) if a.debug else None)
     L = a.dlugosc
-    # the body in metres: its middle over the origin, its bottom on y = 0
-    sr = (P.max(0) + P.min(0)) / 2
-    P2 = (P - np.array([sr[0], P[:, 1].min(), sr[2]])) * L
-    zapisz_glb(out / (a.key + ".glb"), P2, N2, car["UV"], car["I"],
-               [(a.key + "_basecolor", b), (a.key + "_rm", rm), (a.key + "_normal", nr)], a.nazwa)
+    sr = (P.max(0) + P.min(0)) / 2; zero = np.array([sr[0], P[:, 1].min(), sr[2]])
+
+    def metry(p):                                              # the body in metres: its middle over the origin, its bottom on y = 0
+        return (p - zero) * L
+    # the panes cut out of the body along the seals: real glass (two materials: the windscreen the clearest)
+    sd, fr = pole_szkla(P, N2, car["I"], mk, P.min(0), P.max(0))
+    Pc, Nc, UVc, I_nad, I_szk = tnij(P, N2, np.c_[car["UV"], fr], car["I"], sd)
+    frc = UVc[:, 2]; UVc = UVc[:, :2]
+    przod_t = szyby_cale(Pc, I_szk, frc)
+    czesci = []
+    for nz, tr, mat in (("Szyba | przednia", I_szk[przod_t], GLASS_FRONT), ("Szyby | boczne i tylna", I_szk[~przod_t], GLASS_SIDE)):
+        if len(tr):
+            gp, gn, gi, _ = wytnij(Pc, Nc, tr); czesci.append((nz, metry(gp), gn, gi, mat))
+    # the cabin from inside: the body's own skin there, turned inwards, a little inside it, dark (else the lacquer's
+    # texture shows inside the car); a bulkhead where the cabin would open into the hollow nose / tail
+    # ("kabina" in the profile, metres of the finished car: "z": the cabin's ends; "plyty": [{"os", "na", "srodek", "lim"}])
+    kab = prof.get("kabina") or {}
+
+    def jedn(v, os):                                           # metres of the finished car -> the unit model
+        return v / L + zero["xyz".index(os)]
+    if kab.get("z"):
+        cz = Pc[I_nad].mean(1)[:, 2]
+        tr = I_nad[(cz > jedn(kab["z"][0], "z")) & (cz < jedn(kab["z"][1], "z"))]
+        lp, ln, li, _ = wytnij(Pc, Nc, tr)
+        czesci.append(("Kabina | podsufitka i boczki", metry(lp - ln * (LINING_IN / L)), -ln, li[:, ::-1], LINING))
+        for nr_p, pl in enumerate(kab.get("plyty", [])):
+            k = "xyz".index(pl["os"]); ab = [i for i in range(3) if i != k]
+            lim = {kl: jedn(v, kl[-1]) for kl, v in (pl.get("lim") or {}).items()}
+            sro = [jedn(v, "xyz"[i]) for v, i in zip(pl["srodek"], ab)] if "srodek" in pl else None
+            g = plyta(P, car["I"], pl["os"], jedn(pl["na"], pl["os"]), sro, lim)
+            if g is None:
+                raise SystemExit("AUTA_TRIPO: the panel %s = %s has no place in the hollow" % (pl["os"], pl["na"]))
+            czesci.append(("Kabina | %s %s = %+.2f" % ("gródź" if pl["os"] == "z" else "pokład", pl["os"], pl["na"]), metry(g[0]), g[1], g[2], BULKHEAD))
+    zapisz_glb(out / (a.key + ".glb"), metry(Pc), Nc, UVc, I_nad,
+               [(a.key + "_basecolor", b), (a.key + "_rm", rm), (a.key + "_normal", nr)], a.nazwa, czesci)
+
+    # the cabin measured for the interior (auta_tripo_wnetrze.mjs): the panes' extents, the hollow's floor, roof, width
+    def zakres(tr, os):
+        return [round(float(v), 3) for v in (metry(Pc[tr.ravel()])[:, os].min(), metry(Pc[tr.ravel()])[:, os].max())] if len(tr) else None
+    fs, bs = I_szk[przod_t], I_szk[~przod_t]
+    pomiar = dict(przednia=dict(y=zakres(fs, 1), z=zakres(fs, 2), x=zakres(fs, 0)), reszta=dict(y=zakres(bs, 1), z=zakres(bs, 2)), stacje=[])
+    if len(fs):
+        srodek = metry(Pc[np.unique(fs)]); srodek = srodek[np.abs(srodek[:, 0]) < .08]
+        k = int(np.argmin(srodek[:, 1])); pomiar["przednia"]["podstawa"] = [round(float(srodek[k, 1]), 3), round(float(srodek[k, 2]), 3)]
+        k = int(np.argmax(srodek[:, 1])); pomiar["przednia"]["gora"] = [round(float(srodek[k, 1]), 3), round(float(srodek[k, 2]), 3)]
+    if kab.get("z"):
+        for zs in np.arange(jedn(kab["z"][0], "z") + .01, jedn(kab["z"][1], "z"), .03):
+            t = promien(P, car["I"], np.array([.3 / L + sr[0], 9., zs]), np.array([0., -1., 0.]))
+            if len(t) < 2:
+                continue
+            yy = (9. - t - zero[1]) * L
+            tx = promien(P, car["I"], np.array([sr[0], (yy[0] + yy[-1]) / 2 / L + zero[1], zs]), np.array([1., 0., 0.]))
+            pomiar["stacje"].append(dict(z=round(float((zs - sr[2]) * L), 3), podloga=round(float(yy[-1]), 3), dach=round(float(yy[0]), 3),
+                                         pol=round(float(tx[0] * L), 3) if len(tx) else None))
     # the wheels: one size on both axles (the smaller arch's), the centre a little under the arch's, on the floor
     r_luk = min(tyl[2], przod[2]); r = r_luk * TYRE_GAP
     cy = min(tyl[1], przod[1]) - WHEEL_DROP
     szer = a.tyre if a.tyre else .061 * L
     zn = znaczki(P, car["N"])
-    dane = dict(key=a.key, nazwa=a.nazwa, dlugosc=L, trojkaty=int(len(car["I"])),
+    dane = dict(key=a.key, nazwa=a.nazwa, dlugosc=L, trojkaty=int(len(car["I"])), czesci={"nadwozie": int(len(I_nad)), **{c[0]: int(len(c[3])) for c in czesci}},
                 szerokosc=round(float(roz[0] * L), 3), wysokosc=round(float(H * L), 3),
                 osP=round(float((przod[0] - sr[2]) * L), 3), osT=round(float((tyl[0] - sr[2]) * L), 3),
                 kolaX=round(float((min(tyl[3], przod[3]) - FACE_IN) * L), 3), kolaR=round(float(r * L), 3), kolaS=round(float(szer), 3),
                 przeswit=round(float(max(0.0, r - cy) * L), 3),
                 luki=dict(tyl=[round(v * L, 3) for v in tyl], przod=[round(v * L, 3) for v in przod]),
                 znaczek={k: dict(p=[round(float(v * L), 3) for v in (p - np.array([sr[0], 0, sr[2]]))], n=[round(float(v), 3) for v in n]) for k, (p, n) in zn.items()},
-                szklo=dict(atlas=stat["szklo"], przednia=stat["przednia"]), lakier=dict(atlas=stat["lakier"], kolor=stat["kolor"]))
+                szklo=dict(atlas=stat["szklo"], przednia=stat["przednia"]), lakier=dict(atlas=stat["lakier"], kolor=stat["kolor"]), kabina=pomiar)
     (out / (a.key + ".json")).write_text(json.dumps(dane, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(dane, ensure_ascii=False))
     return dane

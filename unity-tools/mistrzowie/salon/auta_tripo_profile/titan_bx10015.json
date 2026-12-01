@@ -95,5 +95,26 @@
     "front": false
    }
   ]
+ },
+ "kabina": {
+  "z": [-1.15, 1.41],
+  "plyty": [
+   {
+    "os": "z",
+    "na": 1.4
+   }
+  ]
+ },
+ "wnetrze": {
+  "t": [0, 0.16, 0.805],
+  "s": [1.15, 1.05, 1],
+  "tyl": 0.85,
+  "bez_materialow": [
+   "Charcoal \\| carpet"
+  ],
+  "fotele_dy": 0.12,
+  "przytnij": [
+   [0.32, 3, -1, 3, -9, 9, "^14 Cabin"]
+  ]
  }
 }
