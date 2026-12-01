@@ -139,13 +139,18 @@ class Puls(unittest.TestCase):
         # string courses and base blocks; no grey tile strips, no near-black tiles
         self.assertIn('SourceMaterial("puls_kamien", "rustic_stone_wall"', SRC)
         self.assertIn('SourceMaterial("puls_cegla", "rustic_stone_wall"', SRC)
-        self.assertIn('SourceMaterial("puls_pilaster", "sandstone_blocks_08"', SRC)
+        # 17:12 "te słupy szare ... żadnego szarego wykończenia, zajebista cegła ... listwy białe złote mogą być": the piers
+        # are brick, the outside's lines of light gold - no white or warm-white line is left in the elevations' code
+        self.assertIn('SourceMaterial("puls_pilaster", "exterior_wall_cladding_02"', SRC)
+        for a, e in (("static void Elewacje(", "static void Led("), ("static void Kinkiet(", "static void KinkietBok("), ("static void Zewnatrz2(", "static void Butelka(")):
+            blok = SRC[SRC.index(a):SRC.index(e, SRC.index(a) + 10)]
+            self.assertNotIn("ledBialy", blok, a); self.assertNotIn("ledCieply", blok, a); self.assertIn("ledZloty", blok, a)
         self.assertNotIn('"puls_pilaster", "granite_tile_04"', SRC)
         zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("static void Butelka(")]
         self.assertIn("foreach (float yg in new[] { DoorH + 2.1f, H - 1.25f })", zew)      # the string courses
         self.assertIn("B(b, czern, -o, PW + o, H - .04f, H + .2f, -o, -d);", zew)           # the coping
         tools = (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8")
-        for slug in ("'rustic_stone_wall'", "'sandstone_blocks_08'"):
+        for slug in ("'rustic_stone_wall'", "'exterior_wall_cladding_02'"):
             self.assertIn(slug, tools)
         self.assertIn("foreach (float dx in new[] { -24f, 24f })", SRC)                    # the flags clear of the sign
         # 16:54 "nadal nic nie ma. Działaj": the roof line steps as on the board (a set-back attic over the centre, its
@@ -185,6 +190,18 @@ class Puls(unittest.TestCase):
         for t in ("new Vector3(.34f, .54f, .30f) * s", "b.Cylinder(membrana,", "Glosnikow++"):
             self.assertIn(t, glo)                                                 # the game's own speaker design, at club size
         self.assertGreaterEqual(SRC.count("Glosnik(b, P("), 2)
+
+    def test_the_long_bar_and_no_static_beams(self):
+        # owner 1.12 17:10: "weź te światła powyłączaj, bo nie mogę ocenić lokalu ... jak na dużą imprezę bar jest do dupy,
+        # jak na wiejską, taki mały, murale byle jak zrobione ... powoli i dokładnie"
+        self.assertIn("public const bool SnopyWlaczone = false;", SRC); self.assertIn("if (SnopyWlaczone) Snopy(b);", SRC)
+        self.assertIn("Bar(b, prawa, 0f, 8.4f, 20.8f);", SRC)                       # 12.4 plan units = 18.6 m a side
+        bar = SRC[SRC.index("    static void Bar("):SRC.index("    static void Flaszka(")]
+        # his mural whole in the middle, in a gold frame, no shelf across its face; walls of bottles either side
+        self.assertIn("float zc = (z0 + z1) * .5f, mw = (top - cab) * 16f / 9f / Skala * .5f;", bar)
+        self.assertEqual(bar.count("b.QuadUV(mural,"), 1)
+        self.assertIn("for (int i = 0; i < 5; i++)", bar); self.assertIn("Bb(polkaTlo,", bar); self.assertIn("b.Tube(zloto,", bar)
+        self.assertNotIn("Loza(b, M(1.9f)", SRC)                                    # the wall column of booths made way
 
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
