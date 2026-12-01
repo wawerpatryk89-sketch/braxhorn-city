@@ -93,7 +93,7 @@ public static class BraxChampionsPuls
     static Material[] snop, plama, poswiata;
     static Material czoloK, marmurBar, plamaCiepla, plamaFiolet, drewno, polkaTlo, obudowa, guma, stozek, kopulka;
     static Material[] szklo;
-    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol, dywanObszycie, szafkaWc;
+    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol, dywanObszycie, szafkaWc, skora;
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
     // wood panels and light marble floor, the black marble of the vanities and counters in warm light, the toilets' grey
     // marble floor and violet cubicle doors
@@ -271,6 +271,10 @@ public static class BraxChampionsPuls
         // one - Poly Haven teak veneer smoked dark (A1 athletes: teak cabinet, dark stone top, the region's basin, gold taps)
         szafkaWc = BraxChampionsFoundation.SourceMaterial("puls_wc_szafka", "teak_veneer", 1.2f, new Color(.40f, .27f, .18f));
         szafkaWc.SetFloat("_Roughness", .38f); EditorUtility.SetDirty(szafkaWc);
+        // (22:55 "obite skórą") the club armchairs' black leather: Poly Haven's leather (the E1 stool's), a soft sheen
+        skora = BraxChampionsFoundation.LibraryLeather("puls_skora_czarna", Color.white);
+        BraxChampionsInteriorLight.Apply(skora, 1.4f); skora.SetFloat("_SunIntensity", 0f);   // (black on the dark balcony: more of the warm light, so its sheen and buttons read)
+        skora.SetFloat("_Roughness", .30f); EditorUtility.SetDirty(skora);
         marmurBar.SetFloat("_BumpScale", .1f); marmurBar.SetFloat("_Roughness", .35f); EditorUtility.SetDirty(marmurBar);
         foreach (var m in new[] { orzech, ziemia, blatStol, szafkaWc, marmurBar }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }   // (20:53) the tables' walnut, the planters' soil; (21:06) the tables' marble in warm light, not the club's violet (its white veins read violet)
         BraxKatalog.Materials();
@@ -1227,6 +1231,79 @@ public static class BraxChampionsPuls
         Flaszek++;
     }
 
+    /// <summary>THE CLUB ARMCHAIR (owner 1.12 22:55 "co to są za fotele ... sofy fotelowe, premium, obite skórą ... masz stworzyć
+    /// zajebiste"): a Chesterfield club armchair in black leather (Poly Haven's leather, the E1 stool's), measured on the real
+    /// ones - 0.96 m wide, 0.90 deep, the back and the arms one line 0.74 m high (the Chesterfield's), the seat 0.46 m on a
+    /// cushion 0.55 x 0.66 m, 16 cm thick. The back's and the arms' inner faces deep-buttoned in diamonds some 0.18 m with a
+    /// button in every crossing; their tops one roll of leather 12 cm round, rounded at the corners; the arm fronts round
+    /// scrolls 0.20 m with a button; brass nailheads 4.5 cm apart along the foot of the front and the sides; four turned
+    /// walnut feet 9 cm on brass cups. Some 5 000 triangles. o = its footprint's middle on the floor, facing rot * forward.</summary>
+    static void FotelKlubowy(BraxChampionsMeshBatch b, Vector3 o, Quaternion rot)
+    {
+        Vector3 L(float x, float y, float z) => o + rot * new Vector3(x, y, z);
+        const float Sz = .96f, Gl = .90f, hw = Sz * .5f, hd = Gl * .5f, ar = .20f, Ht = .74f, rr = .06f, y0 = .09f, bt = .22f;
+        void Cu(float x0, float x1, float ya, float yb, float z0, float z1, float r, float puf, int seg, int mid, bool tyl = true)
+            => b.Cushion(skora, L((x0 + x1) * .5f, (ya + yb) * .5f, (z0 + z1) * .5f), new Vector3(x1 - x0, yb - ya, z1 - z0), r, puf, rot, seg, mid, false, tyl);
+        // the feet: turned walnut on brass cups
+        foreach (float sx in new[] { -1f, 1f })
+            foreach (float sz in new[] { -1f, 1f })
+            {
+                var f = L(sx * (hw - .07f), 0f, sz * (hd - .07f));
+                b.Cylinder(zloto, f, .024f, .012f, 12, rot, true);
+                b.Lathe(orzech, f + Vector3.up * .012f, new[] { new Vector2(.022f, 0f), new Vector2(.026f, .025f), new Vector2(.031f, .05f), new Vector2(.034f, .066f),
+                                                               new Vector2(.034f, y0 - .012f), new Vector2(0f, y0 - .012f) }, 12, rot, false, false);
+            }
+        // the body: the base under the seat, the back's shell, the arms - each a soft leather cushion with rounded edges
+        Cu(-hw, hw, y0, .30f, -hd, hd, .03f, .006f, 1, 1);
+        Cu(-hw, hw, y0, Ht - rr, -hd, -hd + bt, .04f, .006f, 2, 1);
+        Cu(-hw, -hw + ar, y0, Ht - rr, -hd, hd - .02f, .04f, .006f, 2, 1);
+        Cu(hw - ar, hw, y0, Ht - rr, -hd, hd - .02f, .04f, .006f, 2, 1);
+        Cu(-hw + ar + .005f, hw - ar - .005f, .30f, .46f, -hd + bt + .005f, hd - .01f, .05f, .02f, 2, 1, false);   // the seat cushion
+        // the rolled tops: along the back and down both arms, a ball at each back corner
+        float zr = -hd + bt * .5f, xa = hw - ar * .5f, yr = Ht - rr;
+        b.Tube(skora, L(-xa, yr, zr), L(xa, yr, zr), rr, 12);
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            b.Tube(skora, L(sx * xa, yr, zr), L(sx * xa, yr, hd - .03f), rr, 12);
+            b.Lathe(skora, L(sx * xa, yr - rr, zr), new[] { new Vector2(0f, 0f), new Vector2(rr * .7f, rr * .29f), new Vector2(rr, rr), new Vector2(rr * .7f, rr * 1.71f), new Vector2(0f, 2f * rr) }, 12, rot, false, false);
+            // the arm's front: a round scroll with a button at its heart
+            var sc = L(sx * xa, .52f, hd - .02f);
+            b.Cylinder(skora, sc, .1f, .02f, 20, rot * Quaternion.Euler(90f, 0f, 0f), true, true);
+            b.Cylinder(skora, sc + rot * Vector3.forward * .02f, .014f, .008f, 8, rot * Quaternion.Euler(90f, 0f, 0f), true);
+        }
+        // the deep buttoning: a diamond quilt over a face from `a` along ua (w) and up (ya..ya+h), swelling off it towards n
+        float Obw(float d, float w2) => Mathf.Pow(Mathf.Sin(Mathf.PI * .5f * Mathf.Clamp01(d / w2)), .6f);
+        void Pik(Vector3 a, Vector3 ua, Vector3 n, float w, float ya, float h)
+        {
+            int k = Mathf.Max(2, Mathf.RoundToInt(w / .18f)); float cw = w / k, ch = h * .5f;
+            float G(float x, float yy)
+            {
+                float t = Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * (x / cw + yy / ch)) * Mathf.Sin(Mathf.PI * (x / cw - yy / ch))), .35f);
+                return Obw(Mathf.Min(x, w - x), .05f) * Obw(Mathf.Min(yy, h - yy), .04f) * (.025f + .035f * t);
+            }
+            bool odwr = Vector3.Dot(Vector3.Cross(ua, Vector3.up), n) < 0f;
+            b.Surface(skora, (u, v) => { var q = a + ua * (w * u) + Vector3.up * (ya + h * v) + n * G(w * u, h * v); return L(q.x, q.y, q.z); }, k * 5, 10, odwr);
+            for (int i = -k; i <= 2 * k; i++)
+                for (int j = 1; j <= 3; j += 2)
+                {
+                    float x = cw * (i + .5f * j), yy = ch * .5f * j;
+                    if (x < .05f || x > w - .05f || yy > h - .03f) continue;
+                    var q = a + ua * x + Vector3.up * (ya + yy) + n * (G(x, yy) - .004f);
+                    b.Cylinder(skora, L(q.x, q.y, q.z), .011f, .01f, 6, rot * Quaternion.LookRotation(n) * Quaternion.Euler(90f, 0f, 0f), true);
+                }
+        }
+        float hp = yr - .46f;                                                       // the quilted height: the seat's top to the roll
+        Pik(new Vector3(-hw + ar, 0f, -hd + bt), Vector3.right, Vector3.forward, Sz - 2f * ar, .46f, hp);
+        Pik(new Vector3(-hw + ar, 0f, hd - .04f), Vector3.back, Vector3.right, Gl - bt - .04f, .46f, hp);
+        Pik(new Vector3(hw - ar, 0f, -hd + bt), Vector3.forward, Vector3.left, Gl - bt - .04f, .46f, hp);
+        // brass nailheads along the foot of the front and the sides
+        for (float x = -hw + .03f; x <= hw - .03f; x += .045f) b.Cylinder(zloto, L(x, .14f, hd + .001f), .0075f, .004f, 5, rot * Quaternion.Euler(90f, 0f, 0f), true);
+        foreach (float sx in new[] { -1f, 1f })
+            for (float z = -hd + .03f; z <= hd - .03f; z += .045f) b.Cylinder(zloto, L(sx * (hw + .001f), .14f, z), .0075f, .004f, 5, rot * Quaternion.Euler(0f, 0f, -90f * sx), true);
+        W.Kolizja(L(0f, .37f, 0f) * K, new Vector3(Sz, .74f, Gl) * K, rot);
+        W.Siedzisko(L(0f, .46f, .08f) * K, rot * Vector3.forward, "PULS | fotel"); Fotele++;
+    }
+
     /// <summary>THE BOARD'S SOFA, upholstered (owner 1.12 20:03-20:06: "wszystkiego soft, wszystkiego tekstury jak realne",
     /// "w R1 mam takie zajebiste loże porobione z materiałów", "żadnych klocków", "wymiary, liczysz"). Real measures: 0.90 m
     /// deep, the seat at 0.45 m, the back's top at 0.90 m, seat cushions 15 cm thick and some 0.62 m deep in front of the
@@ -1707,23 +1784,21 @@ public static class BraxChampionsPuls
                 Ekran(z);
                 if (i > 0) Ekran(z - 2.75f);
             }
-            // (owner 1.12 22:47 "tam, gdzie jest pusto, to robisz po jakimś zajebistym fotelu, raz, dwa, trzy i stolik przy tym
-            // szklanym czymś ... na balkonach") on the balcony's empty floor, between each two of the piers at its edge (X 7.5-8,
-            // every 4 m: the spans Z 8.5-11.5 ... 20.5-23.5, 4.5 m clear), a group looking at the dance floor over the glass: three of Poly Haven's Modern Arm Chair 01 (black leather on oak - the arena lobby's and
-            // the showroom's chair; 0.82 x 0.99 m, seat 0.42 m) side by side 0.10 m apart (2.66 m), his table no. 1 (1.084 m,
-            // 0.42 m high) before them - 0.40 m from their fronts (the rule 0.35-0.45) and 0.40 m from the glass. Behind them
-            // 5.7 m of floor to the booths. Each chair a seat (BraxSeat) with its collider.
+            // (owner 1.12 22:47 "tam, gdzie jest pusto, to robisz po jakimś zajebistym fotelu ... na balkonach"; 22:55 "sofy
+            // fotelowe, premium, obite skórą ... jeden po prawej stronie, po lewej, stolik po środku i po drugiej trzecie"; 22:56
+            // "tam, gdzie stały te fotele, tam mają stać") between each two of the balcony's edge piers (X 7.5-8, every 4 m: the
+            // spans Z 8.5-11.5 ... 20.5-23.5, 4.5 m clear) a group round his table no. 1 (1.084 m, 0.42 m high) set 0.50 m off
+            // the glass: a club armchair either side of it facing each other along the balcony, a third across it from the
+            // glass facing the dance floor - each 0.35 m from the table's edge (the rule 0.35-0.45). Measured: the group
+            // 3.58 m along the balcony (0.46 m to each pier), 2.83 m deep from the glass.
             if (!DrugiRzadGalerii)
                 for (float z = 10f; z <= 22.1f; z += 4f)
                 {
-                    float xt = VoidX0 - (.40f + StolA * .5f) / Skala, xc = xt - (StolA * .5f + .40f + .495f) / Skala;
+                    float xt = VoidX0 - (.50f + StolA * .5f) / Skala, od = (StolA * .5f + .35f + .45f) / Skala;
                     Stolik(b, P(M(xt), y, z), Quaternion.Euler(0f, prawa ? -90f : 90f, 0f), StolA, StolA, p == 2, 2);
-                    for (int k = -1; k <= 1; k++)
-                    {
-                        var cp = P(M(xc), y, z + k * (.82f + .10f) / Skala);
-                        if (R.Postaw(korzen, R.Fotel, "PULS | balkon: fotel", cp, prawa ? -90f : 90f, true))
-                        { W.Siedzisko((cp + Vector3.up * .44f) * K, prawa ? Vector3.left : Vector3.right, "PULS | fotel"); Fotele++; }
-                    }
+                    FotelKlubowy(b, P(M(xt), y, z - od), Quaternion.identity);                   // facing +z, to the table
+                    FotelKlubowy(b, P(M(xt), y, z + od), Quaternion.Euler(0f, 180f, 0f));
+                    FotelKlubowy(b, P(M(xt - od), y, z), Quaternion.Euler(0f, prawa ? -90f : 90f, 0f));   // across, facing the glass
                 }
             // (owner 20:34 "drugi rząd lóż ... musisz mi to pokazać"; the 20:30 proposal, measured across the gallery's 11.40 m:
             // the wall's booths 0.09 + 2.55, an aisle 2.40, a second row of the same booths open to the dance floor 2.55, an

@@ -350,8 +350,14 @@ class Puls(unittest.TestCase):
         # two piers of the balconies' edge three of Poly Haven's leather armchairs and his table, facing the floor, each a seat
         gal = SRC[SRC.index("static void Galeria("):SRC.index("static void Galeria(") + 9000]
         self.assertIn("for (float z = 10f; z <= 22.1f; z += 4f)", gal)
-        self.assertIn('R.Postaw(korzen, R.Fotel, "PULS | balkon: fotel", cp, prawa ? -90f : 90f, true)', gal)
-        self.assertIn('W.Siedzisko((cp + Vector3.up * .44f) * K, prawa ? Vector3.left : Vector3.right, "PULS | fotel"); Fotele++;', gal)
+        # (22:55 "sofy fotelowe, premium, obite skórą ... jeden po prawej, po lewej, stolik po środku i po drugiej trzecie"; 22:56
+        # "te krzesła ... to z PRL-u") not Poly Haven's chair: his own club armchair in buttoned black leather, round the table
+        self.assertNotIn("R.Fotel", SRC)
+        self.assertEqual(gal.count("FotelKlubowy(b, P(M("), 3)
+        fk = SRC[SRC.index("static void FotelKlubowy("):SRC.index("static void SofaWelur(")]
+        for t in ("const float Sz = .96f, Gl = .90f", "Pik(", "b.Tube(skora, L(-xa, yr, zr), L(xa, yr, zr), rr, 12);", 'W.Siedzisko(L(0f, .46f, .08f) * K, rot * Vector3.forward, "PULS | fotel"); Fotele++;'):
+            self.assertIn(t, fk)
+        self.assertIn('skora = BraxChampionsFoundation.LibraryLeather("puls_skora_czarna", Color.white);', SRC)
         # (22:47 "głośniki ... premium ... metal ... prawdziwe drewno") the cabinets' shells in the walnut veneer, a brass bezel
         kol = SRC[SRC.index("static void Kolumna("):SRC.index("static void Kolumna(") + 9000]
         self.assertIn("b.RoundedBox(orzech, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);", kol)
