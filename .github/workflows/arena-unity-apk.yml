@@ -170,7 +170,9 @@ jobs:
           versioning: None
       - name: Znajdz APK
         run: |
-          # ArenaBuild.AndroidCombat zapisuje do ../build/Android wzgledem projektu
+          # ArenaBuild.AndroidCombat zapisuje do ../build/Android wzgledem projektu.
+          # Kontener Unity tworzy katalog jako root - przejmij go przed zapisem sumy.
+          sudo chown -R "$(id -u):$(id -g)" arena/build
           ls -la arena/build/Android/ || true
           find . -name "*.apk" -not -path "*/.git/*" | head
           test -s arena/build/Android/BraxhornArena-UnityCombat.apk
