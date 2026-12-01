@@ -79,7 +79,8 @@ class Puls(unittest.TestCase):
             self.assertIn('SourceMaterialMaps("' + mid + '", "nero_marquina", "marble_rock_02", 1.6f, Color.white)', SRC)
             self.assertNotRegex(SRC, r'Fotoskan\("' + mid + r'", "floor_tiles_06"')
         # 23:55 the corridor's walls: no. 4 of four, black (the doors' black stone), not the cherry panels
-        self.assertIn('panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_czarny", "grey_cartago_03", 1.2f, new Color(.04f, .037f, .045f), MeanCartago03);', SRC)
+        # 23:59 "ta ściana nie ma żadnej tekstury": the WC's black marble tint (.09), its veins visible
+        self.assertIn('panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_czarny", "grey_cartago_03", 1.2f, new Color(.09f, .085f, .095f), MeanCartago03);', SRC)
         self.assertNotIn('"puls_panel_drewno"', SRC)
         self.assertIn('foreach (var pod in new[] { posadzka, parkiet }) { pod.SetFloat("_BumpScale", .1f); pod.SetFloat("_Roughness", .40f);', SRC)
         for mid in ("puls_czolo_kamien", "puls_blat"):
