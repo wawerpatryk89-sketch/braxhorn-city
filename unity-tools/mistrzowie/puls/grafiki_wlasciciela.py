@@ -34,7 +34,11 @@ PACK = "braxhorn-mistrzowie-puls-grafiki-20261201"
 #   konsola_srodek    19:53  a pink glowing tablet on neon waves, 1254 x 1254 (1 : 1): "stanowisko DJ-a, tamto zdjęcie usuń,
 #                            wrzuć te, tak żeby było na całości" - the DJ desk's whole middle panel (mural_konsola_dj is
 #                            no longer on the desk; it stays in the pack)
-NAMES = ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar", "konsola_srodek")
+#   tancerz_1..4      21:10  his four glowing dancers for the corridor's light boxes (1 : 2): no. 1 887 x 1774, nos. 2-4
+#                            1199 x 1312 - brought to 1 : 2 by carrying their own background up and down (each column's
+#                            darkest third), the dancer untouched, never stretched or cropped; all 1024 x 2048
+NAMES = ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar", "konsola_srodek",
+         "tancerz_1", "tancerz_2", "tancerz_3", "tancerz_4")
 
 
 def spakuj(d):

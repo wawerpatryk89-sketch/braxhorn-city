@@ -2,13 +2,13 @@
  "source": "owner 1.12.2026 16:56: his pictures for the discotheque PULS (the mural for the DJ console's front; wall murals to follow)",
  "target": "Assets/Source/Mistrzowie/PulsWlasciciel/grafiki (install_owner_media.py; BraxChampionsPuls.Obraz)",
  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
- "tarSha256": "f393b0a1bb0d44e1b773b0bdaf298f20727e8ce87d22f1d7881bc861beb11d43",
- "cmsSha256": "46985db83a98d5dd57a61325838a104e8248bd771f3d784924597ec90ba305e7",
+ "tarSha256": "6ccfa0ee3e4abf243c7bfe4bfe767b36c912e15f54a0f059dfd5b35483bd3c2e",
+ "cmsSha256": "9e863f076018bae1ea93a3789c4ec535bad389ba5beceb672d32f2d223c47e76",
  "parts": [
   {
    "name": "part-000.cms",
-   "bytes": 20326981,
-   "sha256": "46985db83a98d5dd57a61325838a104e8248bd771f3d784924597ec90ba305e7"
+   "bytes": 26911301,
+   "sha256": "9e863f076018bae1ea93a3789c4ec535bad389ba5beceb672d32f2d223c47e76"
   }
  ],
  "files": {
@@ -17,6 +17,10 @@
   "grafiki/mural_front.png": "fd90c56cd854548e27e40269f9aaf880a5044d3f299c88715a9d885ed5915bc5",
   "grafiki/mural_konsola_dj.png": "ac52b74156aeb4f25a0609e0afc7f0535d0ed20b883f284ffa41017da00354c0",
   "grafiki/mural_scena.png": "7a5208eafc7f26cfea5b1f8dc67afa0fe8ed1527da4b80b1458a09633047460c",
+  "grafiki/tancerz_1.png": "5ea95f43f93608355b08e3dea32a48e064c4c3ca9538f3b009b095e87ba60109",
+  "grafiki/tancerz_2.png": "90b9dab9a163f59acd6faf1157028ca4b5bf8b163b946e4f4f4c8deefe1edd6e",
+  "grafiki/tancerz_3.png": "06139d68a8880dde8e547fcb465ea69dd5c7ca8f77a664d2313917a02fcdb032",
+  "grafiki/tancerz_4.png": "43708e6acc236f96e147d98bb1ef9cd859d7aa77704aca91088b9bcd57772cba",
   "grafiki/tlo_polek_bar.png": "e32f31cd612a05a88b2f9f4f7da6531b565342346336c25d783b3995b468dad4",
   "grafiki/wzor_wejscie.png": "d37a77a2b8f959816ed4d7736bc1b67f46ee59a30eee0fadfac2b275b3e5e548"
  },
