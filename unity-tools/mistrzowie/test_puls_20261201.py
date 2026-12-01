@@ -256,8 +256,9 @@ class Puls(unittest.TestCase):
         pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-puls-grafiki-20261201"
         man = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(man["files"]), ["grafiki/konsola_srodek.png", "grafiki/mural_bar.png", "grafiki/mural_front.png",
-                                                 "grafiki/mural_konsola_dj.png", "grafiki/mural_scena.png", "grafiki/tlo_polek_bar.png",
-                                                 "grafiki/wzor_wejscie.png"])
+                                                 "grafiki/mural_konsola_dj.png", "grafiki/mural_scena.png", "grafiki/tancerz_1.png",
+                                                 "grafiki/tancerz_2.png", "grafiki/tancerz_3.png", "grafiki/tancerz_4.png",
+                                                 "grafiki/tlo_polek_bar.png", "grafiki/wzor_wejscie.png"])   # (21:10 his four dancers)
         for part in man["parts"]:
             self.assertEqual((pack / part["name"]).stat().st_size, part["bytes"])
         self.assertFalse(any(ROOT.glob("unity-city/Assets/Source/Mistrzowie/PulsWlasciciel/**/*.png")))
@@ -324,7 +325,16 @@ class Puls(unittest.TestCase):
         # the board's toilets: a black marble vanity with white vessel basins and gold taps, mirrors with warm frames,
         # cubicles, a palm; the board's cloakroom (coats on gold rails) and entrance corridor (red carpet, gold rope posts,
         # his dancers' light boxes when he sends them) - the red carpet runs from the doors to the dance floor
-        self.assertIn("B(b, dywanW, 18.5f, 21.5f, 0f, .012f, Wall, 7.9f);", SRC)
+        # (21:20 "czy ten dywan jest dywanem ... czy tam nie powinna być jakaś ścianka i takie wejście do hali") the runner 2 cm
+        # with bound edges; the hall shut off by the board's wall and its four violet glass doors, the middle two sliding
+        self.assertIn("b.RoundedBox(dywanW, P(20f, .01f, (Wall + 7.9f) * .5f), new Vector3(3f * Skala - .08f, .02f,", SRC)
+        self.assertIn("Mur(b, sciana, true, 7f, .2f, 7.2f, 32.8f, 0f, h, (DrzwiSaliX0, DrzwiSaliX1, DrzwiSaliH));", SRC)
+        self.assertIn("public const float DrzwiSaliX0 = 20f - 3.1f / Skala, DrzwiSaliX1 = 20f + 3.1f / Skala, DrzwiSaliH = 4.0f;", SRC)
+        self.assertAlmostEqual(.46 * 13.5, 6.2, places=1); self.assertAlmostEqual(.78 * 5.1, 4.0, places=1)
+        drz = SRC[SRC.index("static void DrzwiSali("):SRC.index("/// <summary>THE BOARD'S CLOAKROOM:")]
+        for t in ("AddComponent<BraxDrzwiAutomatyczne>()", "d.skrzydloL = Skrzydlo(", "AddComponent<BoxCollider>()", "SetStaticEditorFlags"):
+            self.assertIn(t, drz)
+        self.assertNotIn("the glazed screen in the hall's opening", SRC)
         wc = SRC[SRC.index("static void Toalety("):SRC.index("static void Galeria(")]
         for t in ("BraxKatalog.Porcelain", "BraxChampionsMirror.Wall(", "BraxChampionsInteriorDoor.Single(", "Doniczka(b,"):
             self.assertIn(t, wc)

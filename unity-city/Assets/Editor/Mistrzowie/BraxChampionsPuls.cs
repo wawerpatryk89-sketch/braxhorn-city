@@ -93,7 +93,7 @@ public static class BraxChampionsPuls
     static Material[] snop, plama, poswiata;
     static Material czoloK, marmurBar, plamaCiepla, plamaFiolet, drewno, polkaTlo, obudowa, guma, stozek, kopulka;
     static Material[] szklo;
-    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol;
+    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol, dywanObszycie;
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
     // wood panels and light marble floor, the black marble of the vanities and counters in warm light, the toilets' grey
     // marble floor and violet cubicle doors
@@ -160,6 +160,7 @@ public static class BraxChampionsPuls
         welurC = BraxChampionsFoundation.Fotoskan("puls_welur_c", "velour_velvet", .5f, new Color(.15f, .025f, .11f), BraxChampionsFoundation.MeanVelvet);   // (20:20) the sofas' frames and arms a shade deeper than their cushions (the board)
         dywan = BraxChampionsFoundation.Fotoskan("puls_dywan", "velour_velvet", .6f, new Color(.50f, .03f, .06f), BraxChampionsFoundation.MeanVelvet);     // the red carpet
         dywanW = BraxChampionsFoundation.Fotoskan("puls_dywan_w", "velour_velvet", .6f, new Color(.50f, .03f, .06f), BraxChampionsFoundation.MeanVelvet);  // the carpet inside
+        dywanObszycie = BraxChampionsFoundation.Fotoskan("puls_dywan_obszycie", "velour_velvet", .3f, new Color(.28f, .02f, .04f), BraxChampionsFoundation.MeanVelvet);   // (21:20) the runner's bound edges
         blat = BraxChampionsFoundation.Fotoskan("puls_blat", "grey_cartago_03", 3.6f, new Color(.06f, .055f, .065f), MeanCartago03);               // black marble tops (20:03: they read grey)
         // the light of his board (owner's rule 10.11: the lines on his boards are LED light and may glow)
         ledFiolet = BraxChampionsHarbour.Surface("puls_led_fiolet", new Color(.62f, .16f, .95f), .3f, 0f, new Color(1.25f, .30f, 1.9f));
@@ -239,7 +240,7 @@ public static class BraxChampionsPuls
         // the black marble of the walls stands in the warm light of the gold wall lights, not in the floor's violet
         BraxChampionsInteriorLight.Apply(sciana, .75f); sciana.SetFloat("_SunIntensity", 0f);
         // the hall's carpet: its own warm light, without the sun as well
-        BraxChampionsInteriorLight.Apply(dywanW, 1.0f); dywanW.SetFloat("_SunIntensity", 0f);
+        foreach (var m in new[] { dywanW, dywanObszycie }) { BraxChampionsInteriorLight.Apply(m, 1.0f); m.SetFloat("_SunIntensity", 0f); }
         Klub(welur, .85f); Klub(welurC, .85f);                                          // plum stays plum in violet light (warm light browned it)
         foreach (var m in new[] { kamien, cegla, pilaster, beton, dach, plac }) BraxChampionsInteriorLight.Facade(m);
         pilaster.SetColor("_SkyColor", new Color(.80f, .77f, .70f));                    // (19:12 "kremowe, nie szare": the shade under the blue sky read grey)
@@ -902,12 +903,15 @@ public static class BraxChampionsPuls
         Szatnia(b);                                                                  // (18:20) the board's cloakroom
         Korytarz(b);                                                                 // (18:20) the board's entrance corridor
         Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f));
-        Mur(b, sciana, true, 7f, .2f, 7.2f, 32.8f, 0f, h, (14f, 26f, 3.6f));
+        Mur(b, sciana, true, 7f, .2f, 7.2f, 32.8f, 0f, h, (DrzwiSaliX0, DrzwiSaliX1, DrzwiSaliH));   // (21:20) the hall shut off: only its doors
         // the cash desk in the hall (HOL / KASA): a black stone counter against the guards' wall, a violet line under its top
         KB(b, blat, 24.8f, 26.6f, 0f, 1.1f, 1.2f, 2.0f); B(b, ledFiolet, 24.8f, 26.6f, .98f, 1.02f, 1.18f, 1.2f);   // (by the corridor's wall)
         BraxChampionsLetters3D.Text(b, ledBialy, czern, "KASA", P(25.4f, 2.6f, Wall + .02f), 0f, .34f, .04f, .14f, 0f);
         // the red carpet runs on through the hall to the dance floor's edge
-        B(b, dywanW, 18.5f, 21.5f, 0f, .012f, Wall, 7.9f);
+        // (21:20 "czy ten dywan jest dywanem?" - a flat red board 12 mm) a runner: its pile 2 cm with eased edges, its long
+        // edges bound in a deeper red 4 cm wide, running under the hall's doors to the floor's edge
+        b.RoundedBox(dywanW, P(20f, .01f, (Wall + 7.9f) * .5f), new Vector3(3f * Skala - .08f, .02f, (7.9f - Wall) * Skala), .006f, Quaternion.identity, 1);
+        foreach (float xs in new[] { 18.5f + .02f / Skala, 21.5f - .02f / Skala }) b.RoundedBox(dywanObszycie, P(xs, .0105f, (Wall + 7.9f) * .5f), new Vector3(.04f, .021f, (7.9f - Wall) * Skala), .008f, Quaternion.identity, 1);
         // the piers along the dance floor (X = 8 and X = 32, every 4 m) carrying the galleries, to the roof; a warm wall
         // light on each towards the floor (the board), a violet line up its floor-side edge
         foreach (bool prawa in new[] { false, true })
@@ -1354,17 +1358,66 @@ public static class BraxChampionsPuls
         foreach (float xl in new[] { 16.25f, 23.7f }) B(b, ledCieply, xl, xl + .05f, yc - .37f, yc - .33f, 1.0f, 6.6f);
         foreach (float zl in new[] { .95f, 6.6f }) B(b, ledFiolet, 16.3f, 23.7f, yc - .37f, yc - .33f, zl, zl + .05f);
         for (float zz = 1.6f; zz < 6.2f; zz += 1.2f) foreach (float xx in new[] { 17.4f, 20f, 22.6f }) B(b, ledCieply, xx - .07f, xx + .07f, yc - .36f, yc - .355f, zz - .07f, zz + .07f);
-        // the glazed screen in the hall's opening (X 14..26, 3.6 m): fixed glass by the walls, the doors standing open
-        float zg = 7.1f;
-        foreach (float mx in new[] { 14f, 15.5f, 17f, 23f, 24.5f, 26f }) KB(b, czern, mx - .05f, mx + .05f, 0f, 3.6f, zg - .05f, zg + .05f);
-        B(b, czern, 14f, 26f, 3.5f, 3.6f, zg - .05f, zg + .05f);
-        foreach (var (x0, x1) in new[] { (14.05f, 15.45f), (24.55f, 25.95f), (15.55f, 16.95f), (23.05f, 24.45f) }) KB(b, szkloDrzwi, x0, x1, .02f, 3.45f, zg - .006f, zg + .006f);
-        foreach (var (hx, kier) in new[] { (17.05f, 1f), (22.95f, -1f) })
+        DrzwiSali(b);
+    }
+
+    /// <summary>THE HALL'S DOORS (owner 1.12 21:20 "czy tam nie powinna być jakaś ścianka i takie wejście do hali, odizolowane
+    /// trochę, czy pomieszczenie"), measured on his board: at the corridor's end a dark wall and in it four glowing violet
+    /// glass doors, 0.46 of the wall's width and 0.78 of its height - here 6.20 x 4.00 m of the corridor's 13.50 x 5.10.
+    /// Four leaves of 1.55 m in a black marble frame with a violet line round it: the outer two fixed, the middle two
+    /// sliding apart as the player walks up (BraxDrzwiAutomatyczne, the hotel's and the metro's doors; shut, they block),
+    /// running 7 cm before the fixed ones. The wall's corridor face clad in the corridor's wood panels.</summary>
+    public const float DrzwiSaliX0 = 20f - 3.1f / Skala, DrzwiSaliX1 = 20f + 3.1f / Skala, DrzwiSaliH = 4.0f;
+    static void DrzwiSali(BraxChampionsMeshBatch b)
+    {
+        const float zc = 7.1f, lw = 1.55f, hd = DrzwiSaliH;
+        float x0 = DrzwiSaliX0, x1 = DrzwiSaliX1, lp = lw / Skala, h = H1 - Slab;
+        // the frame: black marble jambs and head 15 cm, the violet line round the opening on the corridor's side
+        KB(b, czern, x0 - .1f, x0, 0f, hd + .15f, 6.98f, 7.22f); KB(b, czern, x1, x1 + .1f, 0f, hd + .15f, 6.98f, 7.22f);
+        B(b, czern, x0 - .1f, x1 + .1f, hd, hd + .15f, 6.98f, 7.22f);
+        B(b, ledFiolet, x0 - .1f, x1 + .1f, hd + .15f, hd + .18f, 6.975f, 6.99f);
+        foreach (float xl in new[] { x0 - .1f, x1 + .08f }) B(b, ledFiolet, xl, xl + .02f, 0f, hd + .15f, 6.975f, 6.99f);
+        // the fixed leaves: violet glass in black stiles and rails
+        foreach (float xa in new[] { x0, x1 - lp })
         {
-            float x0 = kier > 0 ? hx : hx - .05f;
-            KB(b, czern, x0, x0 + .05f, .02f, 3.4f, zg + .05f, zg + 2f);
-            B(b, szkloDrzwi, x0 + .012f, x0 + .038f, .1f, 3.3f, zg + .12f, zg + 1.94f);
+            KB(b, szkloDrzwi, xa + .02f, xa + lp - .02f, .1f, hd - .06f, zc - .006f, zc + .006f);
+            B(b, czern, xa, xa + lp, 0f, .1f, zc - .02f, zc + .02f); B(b, czern, xa, xa + lp, hd - .06f, hd, zc - .02f, zc + .02f);
+            B(b, czern, xa, xa + .03f, 0f, hd, zc - .02f, zc + .02f); B(b, czern, xa + lp - .03f, xa + lp, 0f, hd, zc - .02f, zc + .02f);
         }
+        // the corridor's wood panels on the wall's corridor face either side of the doors (as its side walls)
+        for (float x = PortalX0 + .02f; x < PortalX1 - .1f; x += .4f / Skala)
+        {
+            float xe = Mathf.Min(x + .4f / Skala - .012f, PortalX1 - .02f);
+            float da = x0 - .12f, db = x1 + .12f;                                        // the doors' frame with its margin
+            if (xe <= da || x >= db) { B(b, panelKor, x, xe, 0f, h - .02f, 6.97f, 7f); continue; }
+            if (x < da) B(b, panelKor, x, da, 0f, h - .02f, 6.97f, 7f);               // a panel cut by the frame: full height beside it,
+            if (xe > db) B(b, panelKor, db, xe, 0f, h - .02f, 6.97f, 7f);
+            B(b, panelKor, Mathf.Max(x, da), Mathf.Min(xe, db), hd + .2f, h - .02f, 6.97f, 7f);   // over it above the doors
+        }
+        // the two sliding leaves, each its own moving object
+        var root = new GameObject("PULS | drzwi do sali (automatyczne, rozsuwane)").transform;
+        root.SetParent(korzen, false); root.position = P(20f, 0f, zc - .07f / Skala) * K;
+        var d = root.gameObject.AddComponent<BraxDrzwiAutomatyczne>();
+        d.nazwa = "PULS"; d.przesuw = lw * K; d.zasieg = 3.2f * K;
+        Transform Skrzydlo(string nazwa, float x)
+        {
+            var piv = new GameObject("PULS drzwi sali | skrzydło " + nazwa).transform; piv.SetParent(root, false); piv.localPosition = new Vector3(x * K, 0f, 0f);
+            var mb = new BraxChampionsMeshBatch(); float w = lw * .5f;
+            mb.Box(szkloDrzwi, new Vector3(0f, hd * .5f + .02f, 0f), new Vector3(lw - .06f, hd - .14f, .012f), Quaternion.identity);
+            mb.Box(czern, new Vector3(0f, .055f, 0f), new Vector3(lw, .09f, .04f), Quaternion.identity);
+            mb.Box(czern, new Vector3(0f, hd - .035f, 0f), new Vector3(lw, .05f, .04f), Quaternion.identity);
+            foreach (float sx in new[] { -1f, 1f }) mb.Box(czern, new Vector3(sx * (w - .015f), hd * .5f, 0f), new Vector3(.03f, hd, .04f), Quaternion.identity);
+            float xh = x < 0f ? w - .12f : -w + .12f;                                   // a gold pull bar 1.2 m by the meeting stile
+            mb.Tube(zloto, new Vector3(xh, .95f, -.06f), new Vector3(xh, 2.15f, -.06f), .016f, 8);
+            foreach (float yy in new[] { 1.0f, 2.1f }) mb.Tube(zloto, new Vector3(xh, yy, -.02f), new Vector3(xh, yy, -.06f), .01f, 6);
+            mb.Box(ledFiolet, new Vector3(x < 0f ? w - .032f : -w + .032f, hd * .5f, -.021f), new Vector3(.006f, hd - .2f, .004f), Quaternion.identity);
+            var g = mb.Build(piv, "drzwi sali " + nazwa, Folder, false, K);
+            foreach (var f in g.GetComponentsInChildren<MeshFilter>(true)) GameObjectUtility.SetStaticEditorFlags(f.gameObject, (StaticEditorFlags)0);   // it moves
+            var col = piv.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(0f, hd * .5f, 0f) * K; col.size = new Vector3(lw, hd, .06f) * K;
+            return piv;
+        }
+        d.skrzydloL = Skrzydlo("lewe", -lw * .5f); d.skrzydloP = Skrzydlo("prawe", lw * .5f);
+        Drzwi_++;
     }
 
     /// <summary>THE BOARD'S CLOAKROOM: the counter in the cloakroom's wall (X 13, Z 1.6..5.4) with a front of gold vertical

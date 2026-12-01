@@ -19,6 +19,7 @@
     <Compile Include="../tor_preview/TorStubs.cs" />
     
     <Compile Include="PulsMain.cs" />
+    <Compile Include="PulsStubs.cs" />
     <Compile Include="../salon_preview/SalonStubs.cs" />
     <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsPuls.cs" />
     <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsSalonAuto.cs" />
