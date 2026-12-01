@@ -86,6 +86,9 @@ class Puls(unittest.TestCase):
         self.assertIn("const float cx0 = PortalX1, cx1 = PortalX1 + .5f, cz0 = 2.05f, cz1 = 4.55f;", SRC)
         self.assertNotIn("KB(b, marmurBar, 24.8f, 26.6f", SRC)
         self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 4)
+        # 00:17 "gdzie tam jest dojście do kasy?": the rope open opposite the cash window and the cloakroom (Z 2.4..3.8)
+        self.assertIn("bool przejscie = pz > 2.0f && sz < 4.6f;", SRC)
+        self.assertIn("if (poprz.HasValue && !przejscie) b.Tube(dywan,", SRC)
         # 23:55 the corridor's walls: no. 4 of four, black (the doors' black stone), not the cherry panels
         # 23:59 "ta ściana nie ma żadnej tekstury": the WC's black marble tint (.09), its veins visible
         self.assertIn('panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_czarny", "grey_cartago_03", 1.2f, new Color(.09f, .085f, .095f), MeanCartago03);', SRC)

@@ -1651,15 +1651,19 @@ public static class BraxChampionsPuls
             // tall warm wall lights between the pictures and the opening, palms by the doors and by the hall
             foreach (float zl in new[] { 1.85f, 5.05f }) B(b, ledCieply, Mathf.Min(xf, xf + s * .05f), Mathf.Max(xf, xf + s * .05f), 2.2f, 3.6f, zl - .05f, zl + .05f);
             foreach (float zp in new[] { .95f + .4f, 6.4f }) Doniczka(b, P(xf + s * .45f, 0f, zp), 1.9f);
-            // the rope posts down the carpet's side
-            float sx = prawa ? 21.9f : 18.1f; Vector3? poprz = null;
+            // the rope posts down the carpet's side; (2.12 00:17 "gdzie tam jest dojście do kasy?" - the rope ran unbroken past the
+            // cash window and the cloakroom, the way to them only round its first post by the doors) the rope is open opposite
+            // each window: between the posts at Z 2.4 and 3.8 (2.1 m, before the counters' middles) no rope and the guests step
+            // off the carpet straight to the counter
+            float sx = prawa ? 21.9f : 18.1f; Vector3? poprz = null; float pz = -1f;
             for (float sz = 1.0f; sz <= 6.61f; sz += 1.4f)
             {
                 var sp = P(sx, .012f, sz);
                 b.Cylinder(zloto, sp, .16f, .03f, 16); b.Cylinder(zloto, sp, .028f, .92f, 10); b.Cylinder(zloto, sp + Vector3.up * .92f, .05f, .07f, 12);
                 W.Kolizja((sp + Vector3.up * .5f) * K, new Vector3(.2f, 1f, .2f) * K, Quaternion.identity);
-                if (poprz.HasValue) b.Tube(dywan, poprz.Value + Vector3.up * .88f, sp + Vector3.up * .88f, .022f, 6, 8, .22f);
-                poprz = sp; Slupkow++;
+                bool przejscie = pz > 2.0f && sz < 4.6f;                                    // the way to the window
+                if (poprz.HasValue && !przejscie) b.Tube(dywan, poprz.Value + Vector3.up * .88f, sp + Vector3.up * .88f, .022f, 6, 8, .22f);
+                poprz = sp; pz = sz; Slupkow++;
             }
         }
         // the floor: light polished marble (the board), 6 mm over the hall's stone, under the carpet
