@@ -222,6 +222,7 @@ public static partial class BraxObozEnvironment
 
     // 4 oryginalne murale: źródłowy JPEG pozostaje nietknięty, bez przycinania.
     // Obraz na Quad ma dokładnie naturalną proporcję z JPEG, w tym liternictwo.
+    internal const float MuralCabinHeight=2.36f,MuralPavilionHeight=5.4f,MuralGymHeight=4.64f;
     static void OriginalMural(Transform parent,string key,string filename,Vector3 at,
         Quaternion facing,float width,bool woodenBacking)
     {
@@ -259,7 +260,12 @@ public static partial class BraxObozEnvironment
         // stretched: one physical width and the original source proportion.
         float aspect=sourceWidth/(float)sourceHeight;
         bool cabinWall=parent.name.StartsWith("Domek ",StringComparison.Ordinal);
-        float maxHeight=cabinWall?2.72f:(woodenBacking?3.8f:2.35f);
+        // 1.12 (właściciel: „na całe ściany, żeby były”): ściana z desek pod mural ma rozmiar muralu, więc obraz
+        // zakrywa ją całą. Pawilon 9,6 × 5,4 m (było 6,76 × 3,8 i 4,6 × 2,59), siłownia 8,25 × 4,64 m (było 6,76 × 3,8).
+        // Domek: 4,2 × 2,36 m — górna krawędź 2,51 m, POD pasem dolnym wiązara (2,55–2,79 m, 16 cm przed ścianą),
+        // który przy 2,72 m zasłaniał rogi byka i koronę. Proporcja JPEG bez zmian, bez przycinania.
+        bool gymWall=parent.name.Contains("SIŁOWNIA");
+        float maxHeight=cabinWall?MuralCabinHeight:(woodenBacking?(gymWall?MuralGymHeight:MuralPavilionHeight):2.35f);
         width=Mathf.Min(width,maxHeight*aspect);
         float height=width/aspect;
         var board=Group("Oryginalny mural BRAXHORN — "+key,parent,P(at.x,at.y,at.z));
@@ -270,7 +276,8 @@ public static partial class BraxObozEnvironment
             // collider must not be excluded with the painting's own hierarchy.
             var wall=Group("Drewniana ściana budynku — mural "+key,parent,P(at.x,at.y,at.z));
             wall.localRotation=facing;
-            float wallHeight=parent.name.Contains("SIŁOWNIA")?5.1f:5.45f;
+            // Oczep ściany (r 0,16) zostaje ≥ 4 cm nad obrazem i pod połacią dachu.
+            float wallHeight=gymWall?5.1f:5.85f;
             float wallWidth=width+.35f;
             int planks=Mathf.CeilToInt(wallWidth/.18f);
             for(int i=0;i<planks;i++)
@@ -353,7 +360,7 @@ public static partial class BraxObozEnvironment
         {
             if(!cabin){BraxBuildQuality.Warn("OBÓZ MURAL "+key+" — brak domku");return;}
             Optional("mural "+key+" na całej ścianie "+cabin.name,()=>OriginalMural(cabin,key,file,
-                new Vector3(0,1.48f,4.14f),Quaternion.identity,5.85f,false));
+                new Vector3(0,1.33f,4.14f),Quaternion.identity,5.85f,false));
         }
         // WŁAŚCICIEL 7.11: KAŻDY z 4 domków ma duży mural właściciela na całej
         // dostępnej ścianie. Oryginalne JPEG-i i proporcje obrazu pozostają bez zmian.
@@ -371,16 +378,16 @@ public static partial class BraxObozEnvironment
         {
             Optional("mural FIGHT ZONE",()=>OriginalMural(pavilion,"FIGHT_ZONE",
                 "35502A48-F7AB-4650-9874-3266881B2DF6.jpeg",
-                new Vector3(-20.05f,2.7f,0),Quaternion.Euler(0,90,0),8.8f,true));
+                new Vector3(-20.05f,2.95f,0),Quaternion.Euler(0,90,0),9.6f,true));
             // East elevation faces the obstacle/strength exercise stations.
             Optional("mural OBÓZ WOJOWNIKÓW",()=>OriginalMural(pavilion,"WOJOWNIKOW",
                 "87405F34-A95B-4AD6-8637-A19599AADA61.jpeg",
-                new Vector3(20.05f,2.7f,0),Quaternion.Euler(0,90,0),4.6f,true));
+                new Vector3(20.05f,2.95f,0),Quaternion.Euler(0,90,0),9.6f,true));
         }
         else BraxBuildQuality.Warn("OBÓZ MURALE FIGHT ZONE/WOJOWNIKÓW — brak budynku treningowego");
         if(gym)Optional("mural TRAINING CAMP",()=>OriginalMural(gym,"TRAINING_CAMP",
             "6B6E1CA3-605A-47FB-BF0E-F23B1D2C3301(1).jpeg",
-            new Vector3(13.85f,2.7f,0),Quaternion.Euler(0,90,0),7f,true));
+            new Vector3(13.85f,2.57f,0),Quaternion.Euler(0,90,0),8.25f,true));
         else BraxBuildQuality.Warn("OBÓZ MURAL TRAINING CAMP — brak budynku siłowni");
     }
 

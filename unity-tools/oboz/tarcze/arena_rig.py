@@ -193,5 +193,23 @@ class Postac:
             wyj.append(np.c_[Pw, Nw, UV])
         return np.concatenate(wyj)
 
+    def dominujace(self):
+        """Nazwa kości o największej wadze dla każdego wierzchołka — w kolejności wierszy skin()."""
+        if getattr(self, '_dom', None) is None:
+            wyj = []
+            for me in self.model['meshes']:
+                if not me['bones']:
+                    continue
+                A = me['attributes']
+                idx = np.concatenate([np.array(A['skinIndex']['array']).reshape(-1, 4), np.array(A['skinIndex2']['array']).reshape(-1, 4)], 1).astype(int)
+                wag = np.concatenate([np.array(A['skinWeight']['array']).reshape(-1, 4), np.array(A['skinWeight2']['array']).reshape(-1, 4)], 1)
+                b = np.array(me['bones'])[idx[np.arange(len(idx)), wag.argmax(1)]]
+                if me.get('index'):
+                    b = b[np.array(me['index'], dtype=int)]
+                wyj.append(b)
+            nazwy = np.array([n.get('name', '') for n in self.model['nodes']])
+            self._dom = nazwy[np.concatenate(wyj)]
+        return self._dom
+
     def stopy(self, sw):
         return min(sw[self.i(b)][1, 3] for b in ('LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot'))

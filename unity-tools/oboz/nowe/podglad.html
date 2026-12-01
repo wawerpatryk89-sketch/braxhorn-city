@@ -115,6 +115,10 @@ for(const a of (PT.akcje||[])){ if(!a.napis||a.stanowisko||a.punkt) continue
   const e=new THREE.Euler(-pitch*Math.PI/180,-yaw*Math.PI/180,0,'YXZ'); pl.rotation.copy(e)
   const przod=new THREE.Vector3(0,0,1).applyEuler(e)
   pl.position.set(a.pos[0],a.pos[1],-a.pos[2]).addScaledVector(przod,.008); sc.add(pl) }
+// murale właściciela (murale_podglad.py → „obrazy”): płaszczyzna bez światła jak Unlit/Texture w grze; yaw = obrót Y z Unity
+for(const o of (PT.obrazy||[])){ const tx=ld('out/'+o.plik); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=8
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(o.szer,o.wys),new THREE.MeshBasicMaterial({map:tx,transparent:!!o.maska,alphaTest:o.maska?.5:0,toneMapped:false}))
+  pl.rotation.y=Math.PI-o.yaw*Math.PI/180; pl.position.set(o.pos[0],o.pos[1],-o.pos[2]); sc.add(pl) }
 // skala: szary manekin 1,85 m (wzrost Braxa w obozie) w punktach postac=x,z;x,z — do oceny wysokości tablic
 if(Q.get('postac')){ const mm=new THREE.MeshStandardMaterial({color:0x8a8f96,roughness:.7})
   for(const s_ of Q.get('postac').split(';')){ const [x,z,y0]=s_.split(',').map(Number), y=y0||0

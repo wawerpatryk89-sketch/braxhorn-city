@@ -43,7 +43,7 @@ class GateAndMuralsTest(unittest.TestCase):
         self.assertIn('var cabin3 = buildings.FirstOrDefault(t => t.name == "Domek 3")', ENV)
         self.assertIn('OriginalMural(pavilion,"WOJOWNIKOW"', ENV)
         self.assertIn('OriginalMural(pavilion,"FIGHT_ZONE"', ENV)
-        self.assertIn("new Vector3(-20.05f,2.7f,0),Quaternion.Euler(0,90,0)", ENV)
+        self.assertIn("new Vector3(-20.05f,2.95f,0),Quaternion.Euler(0,90,0)", ENV)
         self.assertNotIn("new Vector3(-15f,2.7f,-7.5f),Quaternion.identity,8.8f,true)",ENV)
         self.assertNotIn("Bariera końca odcinka drogi",CAMPUS)
         self.assertIn("Drewniana ściana budynku — mural", ENV)

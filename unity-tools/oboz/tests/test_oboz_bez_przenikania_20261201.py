@@ -1,0 +1,45 @@
+"""OBÓZ — zasada bez przenikania (właściciel 1.12, 23:02): zapis zasady i narzędzie kontroli na siatkach.
+
+Sam pomiar wymaga prywatnego eksportu Areny, więc nie biegnie w CI; tu pilnowane są rachunki narzędzia i zapis zasady.
+"""
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+
+R = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(R / "unity-tools/oboz/tarcze"))
+
+
+class BezPrzenikania(unittest.TestCase):
+    def test_zasada_zapisana_dla_wszystkich(self):
+        t = (R / "docs/zasady/ZASADA_BEZ_PRZENIKANIA_POSTACI_20261201.md").read_text("utf-8")
+        self.assertIn("Do każdej postaci, która będzie w grze, blokada przenikania przez ciało", t)
+        self.assertIn("wszystkich wykonawców", t)
+        self.assertIn("bez_przenikania.py", t)
+
+    def test_glebokosc_w_poduszce(self):
+        import bez_przenikania as B
+        M = np.eye(4)                                     # tarcza w początku układu: przód poduszki z = 0,145
+        self.assertEqual(B.w_poduszce(np.array([[0, -.11, .20]]), M), 0.)              # przed tarczą
+        self.assertAlmostEqual(B.w_poduszce(np.array([[0, -.11, .115]]), M), .03)       # 3 cm pod przodem
+        self.assertEqual(B.w_poduszce(np.array([[.20, -.11, .10]]), M), 0.)            # obok poduszki
+        self.assertEqual(B.w_poduszce(np.array([[0, .20, .10]]), M), 0.)               # nad poduszką (uchwyt)
+
+    def test_glebokosc_w_ciele(self):
+        import bez_przenikania as B
+        # „skóra”: płaszczyzna z = 0 z normalną +z; punkt 2 cm pod nią jest w ciele, 2 cm nad — nie
+        xs, ys = np.meshgrid(np.linspace(-.1, .1, 21), np.linspace(-.1, .1, 21))
+        VN = np.c_[xs.ravel(), ys.ravel(), np.zeros(xs.size), np.zeros(xs.size), np.zeros(xs.size), np.ones(xs.size)]
+        self.assertAlmostEqual(B.w_ciele(np.array([[0, 0, -.02]]), VN), .02, places=4)
+        self.assertEqual(B.w_ciele(np.array([[0, 0, .02]]), VN), 0.)
+        self.assertEqual(B.w_ciele(np.array([[0, 0, .5]]), VN), 0.)                     # daleko od skóry
+
+    def test_prog_pieciu_milimetrow(self):
+        import bez_przenikania as B
+        self.assertLessEqual(B.PROG, .005)
+
+
+if __name__ == "__main__":
+    unittest.main()
