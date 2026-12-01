@@ -75,7 +75,7 @@ public static class BraxChampionsPuls
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW, roleta;
     static Material[] snop, plama, poswiata;
     static Material czoloK, marmurBar, plamaCiepla, plamaFiolet, drewno, siatka, membrana;
-    public static int Latarni, Glosnikow;
+    public static int Latarni, Glosnikow, Slupkow;
     static readonly Vector3 MeanCartago03 = new Vector3(95, 91, 83);
     static Transform korzen;
 
@@ -206,7 +206,7 @@ public static class BraxChampionsPuls
         Materialy();
         Directory.CreateDirectory(Folder);
         obrazy.Clear();
-        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = Glosnikow = 0;
+        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = Glosnikow = Slupkow = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -230,7 +230,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " ropePosts=" + Slupkow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -475,7 +475,10 @@ public static class BraxChampionsPuls
             B(b, ledCieply, px + .42f, px + .58f, 1.2f, H - .2f, -d - .87f, -d - .85f);                // a warm slot up each corner pier
         }
         // the portal: a lit stone frame round the doors under the canopy (the board's bright entrance)
-        foreach (float px in new[] { DoorX0 - 1.2f, DoorX1 + .6f }) B(b, pilaster, px, px + .6f, 0f, DoorH + .5f, -d - .75f, -d - .5f);
+        // (owner 1.12 17:03, his picture of the entrance and its mural "PULS CLUB": "tak zrób wejście do klubu, a resztę jak
+        // w projekcie - elewacja, słupy itd.") with his mural the doors stand in a black frame, not in cream stone
+        var front = Obraz("mural_front");
+        foreach (float px in new[] { DoorX0 - 1.2f, DoorX1 + .6f }) B(b, front ? czern : pilaster, px, px + .6f, 0f, DoorH + .5f, -d - .75f, -d - .5f);
         B(b, ledBialy, DoorX0 - .1f, DoorX1 + .1f, DoorH + .05f, DoorH + .13f, -d - .56f, -d - .5f);
         // the canopy over the entrance (X 13..27, 4 m out): a black slab, a violet LED edge, warm lines in its soffit
         B(b, czern, 13f, 27f, DoorH + .5f, DoorH + 1.1f, -4.6f, -d - .5f);
@@ -499,9 +502,29 @@ public static class BraxChampionsPuls
         foreach (float sx in new[] { DoorX0 - .5f, DoorX1 + .32f }) B(b, ledCieply, sx, sx + .18f, .3f, DoorH - .2f, -d - .53f, -d - .5f);
         // the sign: PULS in lit white capitals 2.4 m, the violet pulse line running through it (the board)
         float ys = 10.4f, zs = -d - .5f;
-        float w = BraxChampionsLetters3D.Text(b, ledBialy, czern, "PULS", P(20f, ys, zs), 180f, 2.4f * Skala, .16f, .14f, 0f) / Skala;
-        Puls(b, 20f - w * .5f - 5.2f, 20f - w * .5f - .4f, ys + 1.8f, zs - .04f, 2.4f);
-        Puls(b, 20f + w * .5f + .4f, 20f + w * .5f + 5.2f, ys + 1.8f, zs - .04f, 2.4f);
+        if (front)
+        {
+            // HIS MURAL IS THE CENTRE BLOCK'S WHOLE FRONT between its two corner piers: 30 x 16.9 m (16 : 9), its sign
+            // "PULS CLUB" part of it, the doors cut out of its foot (three faces, one picture); a row of black wall-wash
+            // lamps under the coping lights it down (his picture)
+            float fx0 = 10f, fx1 = 30f, fy0 = .1f, fy1 = H + 1f, fz = zs - .015f;
+            void Q(float xa, float xb, float ya, float yb)
+            {
+                Vector2 U(float x, float y) => new Vector2((x - fx0) / (fx1 - fx0), (y - fy0) / (fy1 - fy0));
+                b.QuadUV(front, P(xb, yb, fz), P(xb, ya, fz), P(xa, ya, fz), P(xa, yb, fz), U(xb, yb), U(xb, ya), U(xa, ya), U(xa, yb));
+            }
+            Q(fx0, DoorX0, fy0, fy1); Q(DoorX1, fx1, fy0, fy1); Q(DoorX0, DoorX1, DoorH, fy1);
+            for (float x = 11.4f; x < 29f; x += 2.45f)
+            {
+                B(b, czern, x - .12f, x + .12f, H + .72f, H + .9f, zs - .55f, zs); B(b, ledCieply, x - .09f, x + .09f, H + .7f, H + .72f, zs - .52f, zs - .2f);
+            }
+        }
+        else
+        {
+            float w = BraxChampionsLetters3D.Text(b, ledBialy, czern, "PULS", P(20f, ys, zs), 180f, 2.4f * Skala, .16f, .14f, 0f) / Skala;
+            Puls(b, 20f - w * .5f - 5.2f, 20f - w * .5f - .4f, ys + 1.8f, zs - .04f, 2.4f);
+            Puls(b, 20f + w * .5f + .4f, 20f + w * .5f + 5.2f, ys + 1.8f, zs - .04f, 2.4f);
+        }
         // SIDES and BACK: a light stone pier every 8 m with a wall light, between them a concrete panel with a vertical
         // violet line (plan 04); the side exits' and the delivery door's black leaves
         for (float z = 3f; z < PD - 2f; z += 8f)
@@ -940,8 +963,40 @@ public static class BraxChampionsPuls
                 }
             Flag++;
         }
+        // (17:03, his picture of the entrance) gold rope posts either side of the carpet, a red rope between them - made as
+        // R1's NOVA makes its own, from the kit; four black planters by the doors for the palms below
+        foreach (float sx in new[] { 18.25f, 21.75f })
+        {
+            Vector3? poprz = null;
+            foreach (float sz in new[] { -1.3f, -3.1f, -4.9f })
+            {
+                var sp = P(sx, .012f, sz);
+                b.Cylinder(zloto, sp, .16f, .03f, 16); b.Cylinder(zloto, sp, .028f, .92f, 10); b.Cylinder(zloto, sp + Vector3.up * .92f, .05f, .07f, 12);
+                W.Kolizja((sp + Vector3.up * .5f) * K, new Vector3(.2f, 1f, .2f) * K, Quaternion.identity);
+                if (poprz.HasValue) b.Tube(dywan, poprz.Value + Vector3.up * .88f, sp + Vector3.up * .88f, .022f, 6, 8, .22f);
+                poprz = sp; Slupkow++;
+            }
+        }
+        var donice = new[] { P(15.1f, 0f, -1.7f), P(24.9f, 0f, -1.7f), P(11.6f, 0f, -1.7f), P(28.4f, 0f, -1.7f) };
+        foreach (var dn in donice)
+        {
+            b.BoxMinMax(czern, dn.x - .65f, dn.x + .65f, dn.y, dn.y + 1.1f, dn.z - .65f, dn.z + .65f);
+            b.BoxMinMax(ledCieply, dn.x - .5f, dn.x + .5f, dn.y + .02f, dn.y + .05f, dn.z - .67f, dn.z - .65f);
+            W.KolizjaMM((dn.x - .65f) * K, (dn.x + .65f) * K, dn.y * K, (dn.y + 1.1f) * K, (dn.z - .65f) * K, (dn.z + .65f) * K);
+        }
         var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");
         if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI PULS_PALMY: miasto_palmy/palma"); return; }
+        foreach (var dn in donice)
+        {
+            // a palm in its planter: the region's palm brought to 3.6 m (a potted palm, not a street tree)
+            var world = (dn + Vector3.up * 1.05f) * K;
+            var o = BraxChampionsModel.Postaw(g, palm, "PULS | palma w donicy przy wejściu", world, (dn.x * 53f) % 360f, 1f, false, true);
+            if (!o) continue;
+            o.transform.localScale = Vector3.one; float hb = BraxMiastoAssety.Granice(o).size.y;
+            if (hb > 1e-3f) o.transform.localScale = Vector3.one * (3.6f * K / hb);
+            BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+            Palm++;
+        }
         var miejsca = new List<Vector3>();
         foreach (float dx in new[] { 13f, 21f, 29f }) { miejsca.Add(new Vector3(cx - dx - 2f, yl, Z0 + 3.5f)); miejsca.Add(new Vector3(cx + dx + 2f, yl, Z0 + 3.5f)); }
         for (float z = BZ0 + 8f; z < BZ0 + PD * Skala - 4f; z += 14f) miejsca.Add(new Vector3(X0 + 2.2f, yl, z));

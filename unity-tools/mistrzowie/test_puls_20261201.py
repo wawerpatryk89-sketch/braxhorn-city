@@ -161,13 +161,21 @@ class Puls(unittest.TestCase):
         # only in the encrypted pack, never in the clear.
         pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-puls-grafiki-20261201"
         man = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(man["files"]), ["grafiki/mural_bar.png", "grafiki/mural_konsola_dj.png", "grafiki/mural_scena.png"])
+        self.assertEqual(sorted(man["files"]), ["grafiki/mural_bar.png", "grafiki/mural_front.png", "grafiki/mural_konsola_dj.png",
+                                                 "grafiki/mural_scena.png", "grafiki/wzor_wejscie.png"])
         for part in man["parts"]:
             self.assertEqual((pack / part["name"]).stat().st_size, part["bytes"])
         self.assertFalse(any(ROOT.glob("unity-city/Assets/Source/Mistrzowie/PulsWlasciciel/**/*.png")))
         inst = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
         self.assertIn('("braxhorn-mistrzowie-puls-grafiki-20261201", "PulsWlasciciel",', inst)
-        for n in ("mural_konsola_dj", "mural_scena", "mural_bar"):
+        # 17:03, his picture of the entrance and its mural "PULS CLUB": "tak zrób wejście do klubu, a resztę jak w projekcie
+        # - elewacja, słupy itd." - the mural is the centre block's whole front between its corner piers (30 x 16.9 m,
+        # 16 : 9), the doors cut out of its foot; the wings keep the project's piers and recesses
+        self.assertIn("float fx0 = 10f, fx1 = 30f, fy0 = .1f, fy1 = H + 1f, fz = zs - .015f;", SRC)
+        self.assertIn("Q(fx0, DoorX0, fy0, fy1); Q(DoorX1, fx1, fy0, fy1); Q(DoorX0, DoorX1, DoorH, fy1);", SRC)
+        self.assertAlmostEqual((30 - 10) * 1.5 / (16 + 1 - .1), 16 / 9, delta=.01)
+        self.assertIn("Slupkow++", SRC); self.assertIn('"PULS | palma w donicy przy wejściu"', SRC)
+        for n in ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front"):
             self.assertIn('Obraz("' + n + '")', SRC)
         # a mural is a wall, not a poster: the stage's is 14 plan units (21 m) wide from the stage's floor up
         self.assertIn("float mx0 = 12.3f, mx1 = 26.3f, my0 = StageH + .3f, my1 = StageH + 12.1f", SRC)
