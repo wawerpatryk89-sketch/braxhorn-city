@@ -156,6 +156,70 @@ public sealed class BraxChampionsMeshBatch
         Face(ax, ay, (x, y) => new Vector3(x, y, h.z)); Face(ax, ay, (x, y) => new Vector3(x, y, -h.z));
     }
     public void RoundedBox(Material m, Vector3 c, Vector3 size, float r, int seg = 4) => RoundedBox(m, c, size, r, Quaternion.identity, seg);
+
+    /// <summary>AN UPHOLSTERED CUSHION (owner 1.12 20:04 "w R1 mam takie zajebiste loże porobione z materiałów ... żadnych
+    /// klocków"): a box with every edge rounded by r and every face filled out by `puf` in its middle, as foam pushes the
+    /// cover out (the R1 booths' cushions). The flat middle of each face is split `mid` times so the swell is round; seg =
+    /// steps per quarter round. bottom / back = false leave the underside / the -Z face out (they lie on a base, against a
+    /// wall). Normals from the surface itself; UVs planar metres (the velvet's weave runs on across the rounding).</summary>
+    public void Cushion(Material m, Vector3 c, Vector3 size, float r, float puf, Quaternion rot, int seg = 2, int mid = 2, bool bottom = false, bool back = true)
+    {
+        var h = size * .5f;
+        r = Mathf.Min(r, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * .95f);
+        if (r <= 1e-4f) { Box(m, c, size, rot, bottom); return; }
+        float[] Axis(float e)
+        {
+            var s = new List<float>();
+            for (int i = 0; i <= seg; i++) s.Add(-e + r * i / seg);
+            for (int i = 1; i <= mid; i++) { float v = -e + r + (2f * (e - r)) * i / mid; if (v > s[s.Count - 1] + 1e-5f) s.Add(v); }
+            for (int i = 1; i <= seg; i++) { float v = e - r + r * i / seg; if (v > s[s.Count - 1] + 1e-5f) s.Add(v); }
+            return s.ToArray();
+        }
+        float[] ax = Axis(h.x), ay = Axis(h.y), az = Axis(h.z);
+        var inner = h - Vector3.one * r;
+        Vector3 Pos(Vector3 q, Vector3 fn)
+        {
+            var k = new Vector3(Mathf.Clamp(q.x, -inner.x, inner.x), Mathf.Clamp(q.y, -inner.y, inner.y), Mathf.Clamp(q.z, -inner.z, inner.z));
+            var d = q - k; float l = d.magnitude; var pos = l > 1e-7f ? k + d * (r / l) : q;
+            // the swell: greatest in the face's middle, nothing at its edges (so faces meet without a step)
+            float su, sw, hf;
+            if (Mathf.Abs(fn.x) > .5f) { su = q.y / h.y; sw = q.z / h.z; hf = h.x; }
+            else if (Mathf.Abs(fn.y) > .5f) { su = q.x / h.x; sw = q.z / h.z; hf = h.y; }
+            else { su = q.x / h.x; sw = q.y / h.y; hf = h.z; }
+            float pf = fn.y < -.5f ? 0f : Mathf.Min(puf, hf * .35f);
+            return pos + fn * (pf * Mathf.Max(0f, 1f - su * su) * Mathf.Max(0f, 1f - sw * sw));
+        }
+        var p = Of(m);
+        void Face(float[] us, float[] vs, Vector3 fn, Func<float, float, Vector3> Q)
+        {
+            Vector3 At(float u, float v) => c + rot * Pos(Q(u, v), fn);
+            Vector3 Nrm(float u, float v)
+            {
+                const float e = 1e-3f;
+                var n = Vector3.Cross(At(u + e, v) - At(u - e, v), At(u, v + e) - At(u, v - e));
+                if (n.sqrMagnitude < 1e-16f) return rot * fn;
+                n.Normalize();
+                var k = Q(u, v); var kk = new Vector3(Mathf.Clamp(k.x, -inner.x, inner.x), Mathf.Clamp(k.y, -inner.y, inner.y), Mathf.Clamp(k.z, -inner.z, inner.z));
+                var outw = (k - kk).sqrMagnitude > 1e-12f ? rot * (k - kk).normalized : rot * fn;
+                return Vector3.Dot(n, outw) < 0f ? -n : n;
+            }
+            for (int i = 0; i + 1 < us.Length; i++)
+                for (int j = 0; j + 1 < vs.Length; j++)
+                {
+                    Vector3 a = At(us[i], vs[j]), b = At(us[i + 1], vs[j]), cc = At(us[i + 1], vs[j + 1]), d = At(us[i], vs[j + 1]);
+                    Vector3 na = Nrm(us[i], vs[j]), nb = Nrm(us[i + 1], vs[j]), nc = Nrm(us[i + 1], vs[j + 1]), nd = Nrm(us[i], vs[j + 1]);
+                    var fnw = (na + nb + nc + nd).normalized;
+                    int s = p.v.Count;
+                    if (Vector3.Dot(Vector3.Cross(cc - a, d - b), fnw) > 0) { p.v.Add(a); p.v.Add(b); p.v.Add(cc); p.v.Add(d); p.n.Add(na); p.n.Add(nb); p.n.Add(nc); p.n.Add(nd); }
+                    else { p.v.Add(d); p.v.Add(cc); p.v.Add(b); p.v.Add(a); p.n.Add(nd); p.n.Add(nc); p.n.Add(nb); p.n.Add(na); }
+                    for (int q = 0; q < 4; q++) p.uv.Add(Planar(p.v[s + q], fnw));
+                    p.t.Add(s); p.t.Add(s + 1); p.t.Add(s + 2); p.t.Add(s); p.t.Add(s + 2); p.t.Add(s + 3);
+                }
+        }
+        Face(ay, az, Vector3.right, (y, z) => new Vector3(h.x, y, z)); Face(ay, az, Vector3.left, (y, z) => new Vector3(-h.x, y, z));
+        Face(ax, az, Vector3.up, (x, z) => new Vector3(x, h.y, z)); if (bottom) Face(ax, az, Vector3.down, (x, z) => new Vector3(x, -h.y, z));
+        Face(ax, ay, Vector3.forward, (x, y) => new Vector3(x, y, h.z)); if (back) Face(ax, ay, Vector3.back, (x, y) => new Vector3(x, y, -h.z));
+    }
     public void RoundedBoxMinMax(Material m, float x0, float x1, float y0, float y1, float z0, float z1, float r, int seg = 4)
         => RoundedBox(m, new Vector3((x0 + x1) * .5f, (y0 + y1) * .5f, (z0 + z1) * .5f), new Vector3(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0), Mathf.Abs(z1 - z0)), r, Quaternion.identity, seg);
     public void BoxMinMax(Material m, float x0, float x1, float y0, float y1, float z0, float z1)

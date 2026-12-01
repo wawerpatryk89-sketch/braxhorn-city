@@ -112,17 +112,32 @@ class Puls(unittest.TestCase):
         self.assertNotIn("moving head", snop.lower())
 
     def test_real_sofas_and_the_djs_real_gear(self):
-        # owner 18:21 "każda sofa, wszystko ma być tak samo ... sam robić, obijać ... poobijać materiałami": the board's
-        # sofas are made here and upholstered in the plum velvet scan - the ground floor's L booths, the galleries' U, the
-        # VIP's tufted in alcoves - a bevelled cushion per seat, arms, a black plinth; a table with bottles on the VIP's
+        # owner 18:21 "każda sofa ... obijać materiałami"; 20:03-20:06 "wszystkiego soft, wszystkiego tekstury jak realne",
+        # "żadnych klocków", "taki wielki plac jest ... więcej miejsca sofy", "bez obliczeń ... nic nie robisz": the sofas are
+        # soft cushions in the plum velvet (no plain velvet box), measured - 0.90 m deep, the seat at 0.45, the back at 0.90 -
+        # in a U tight round the table (0.40 m), the booth table + 2 x 0.40 + 2 x 0.90 wide; the bar chairs and the planters
+        # turned, not boxes
+        mb = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsMeshBatch.cs").read_text(encoding="utf-8")
+        self.assertIn("public void Cushion(Material m, Vector3 c, Vector3 size, float r, float puf, Quaternion rot,", mb)
         sofa = SRC[SRC.index("static void SofaWelur("):SRC.index("static void Stolik(")]
-        for t in ("welur", "pikowana"):
+        for t in ("b.Cushion(rama ? welurC : welur,", "Cu(-hl, hl, .10f, .90f, -.45f, -.30f,", "Cu(a0 + i * sw + .006f, a0 + (i + 1) * sw - .006f, .30f, .45f,",
+                  "b.Surface(welur, (u, v) => L(a0 + dl * u, yb0 + hb * v, zb + Glab(u, v)),", "pikowana", "Kanaly("):
             self.assertIn(t, sofa)
+        self.assertNotIn("b.Box(welur", SRC)
         loza = SRC[SRC.index("static void Loza("):SRC.index("Loz++;")]
-        self.assertIn("SofaWelur(b, c + rot * new Vector3((x0s + x1s) * .5f, 0f, -hd + SD * .5f), rot, x1s - x0s, vip, !u, !u);", loza)
-        self.assertIn("Stolik(b, c + rot * new Vector3(tx, 0f, tz), rot, vip ? 1.1f : .9f, vip, vip ? 4 : 2);", loza)
+        for t in ("const float SD = .90f, G = .40f, Wolne = .35f;", "float W2 = tw * .5f + G + SD, D2 = (SD + G + td + Wolne) * .5f;",
+                  "Stolik(b, c + rot * new Vector3(0f, 0f, zs0 + G + td * .5f), rot, tw, td, vip, vip ? 4 : 2);"):
+            self.assertIn(t, loza)
+        self.assertIn("public const float LozaVipW = 3.90f, LozaVipD = 2.55f, LozaSalaW = 3.50f, LozaSalaD = 2.55f;", SRC)
+        self.assertAlmostEqual(1.30 + 2 * .40 + 2 * .90, 3.90); self.assertAlmostEqual(.90 + 2 * .40 + 2 * .90, 3.50)
+        self.assertAlmostEqual(.90 + .40 + .90 + .35, 2.55)
+        self.assertIn("foreach (float zl in new[] { 10f, 14f, 18f })", SRC)
+        self.assertIn("Loza(b, M(xl), y, z + s * dz, prawa ? -90f : 90f, p == 2, 1.30f, .90f);", SRC)
         self.assertNotIn("R.Sofa", SRC)
-        self.assertIn("prawa ? -90f : 90f, true, p == 2);", SRC)
+        chair = SRC[SRC.index("static void KrzesloBarowe("):SRC.index("static void Flaszka(")]
+        self.assertIn("b.Lathe(welur, L(0f, hs, 0f), prof, 18, r, false, false);", chair); self.assertIn("const float hs = .70f;", chair)
+        pot = SRC[SRC.index("static void Doniczka("):SRC.index("static void Loza(")]
+        self.assertIn("b.Lathe(czern, p,", pot); self.assertNotIn("b.Box(", pot)
         # the DJ's console carries the game's own real club models (the NOVA club's, credited); a missing model is a warning
         nova = SRC[SRC.index("static void Nova("):SRC.index("static void Zewnatrz2(")]
         self.assertIn('AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Source/Claude/Nova/" + plik)', nova)
@@ -132,14 +147,16 @@ class Puls(unittest.TestCase):
             self.assertTrue((ROOT / "unity-city/Assets/Source/Claude/Nova" / f).is_file(), f)
 
     def test_vip_stage_and_outside_of_16_27(self):
-        # owner 1.12 16:27 "gdzie VIP room", then 18:20 his board 1:1: the VIP level's boxes are alcoves (partitions 2.3 m,
-        # gold caps, warm uprights); on the wall behind them the board's three panels - gold slats, the pulse in violet neon,
-        # a gold lattice - under a gold-framed VIP sign with a crown; the rear has roller shutters, the car park its bed
-        loza = SRC[SRC.index("static void Loza("):SRC.index("Loz++;")]
-        self.assertIn("Lb(sciana, x0, x0 + G, 0f, 2.3f, -hd, hd - .6f, true); Lb(zloto, x0 - .02f, x0 + G + .02f, 2.3f, 2.34f,", loza)
+        # owner 1.12 16:27 "gdzie VIP room", 18:20 his board 1:1, 20:05 "wymiary, liczysz": behind each VIP booth the board's
+        # panels in the board's proportions of the sofa's back - gold slats, the pulse in violet neon, a gold lattice - and
+        # the gold-framed VIP sign with its crown; the booths parted by smoked glass in gold frames (no slabs); the rear has
+        # roller shutters, the car park its bed
         vip = SRC[SRC.index("static void ScianaVip("):SRC.index("static void BarTyl(")]
-        for t in ("Wb(drewnoLed, .006f, .05f, y0, y1, zz,", "b.Tube(ledFiolet,", '"VIP"', "float s0 = a, s1 = a + 1.6f, p1 = a + 2.8f, l1 = a + 3.6f, zc = a + 4.0f;"):
+        for t in ("Wb(drewnoLed, .006f, .05f, y0, y1, zz,", "b.Tube(ledFiolet,", '"VIP"',
+                  "float s0 = Zt(.073f), s1 = Zt(.393f), p1 = Zt(.663f), l1 = Zt(.783f), zc = Zt(.905f);"):
             self.assertIn(t, vip)
+        self.assertIn("if (p == 2) ScianaVip(b, prawa, y, z + s * dz, LozaVipW);", SRC)
+        self.assertIn("KB(b, szkloDrzwi, xa + .02f, xb - .02f, y + .06f, y + 1.33f, zz - .005f, zz + .005f);", SRC)
         self.assertIn("ScianaVip(b", SRC)
         zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("public const float SkalaGlownej")]
         for t in ("B(b, roleta,", "KW(b, kraweznik, bx0, bx1, Y, Y + .3f, bz0, bz1);", "Latarni++"):
@@ -147,6 +164,18 @@ class Puls(unittest.TestCase):
         self.assertIn("Zewnatrz2(b);", SRC); self.assertIn("Elewacje(b);", SRC)
         self.assertIn("miejsca.Add(new Vector3(X1 - 3.9f, Y + .31f, z));", SRC)
         self.assertIn("'painted_metal_shutter'", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
+
+    def test_no_grey_anywhere_20_03(self):
+        # owner 1.12 20:03 "masz zakaz używania szarego koloru. Gdziekolwiek, globalnie ... a la marmur czarny": the
+        # blacks are black marble (not a metal the sky turns grey), the tops, the bar, the panels near-black
+        for nazwa in ("puls_czern", "puls_blat", "puls_marmur_bar", "puls_marmur_wc", "puls_czolo_kamien"):
+            m = re.search(r'Fotoskan\("' + nazwa + r'", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\)', SRC)
+            self.assertTrue(m, nazwa)
+            self.assertLess(max(float(v) for v in m.groups()), .14, nazwa)
+        m = re.search(r'beton = BraxChampionsFoundation\.SourceMaterial\("puls_beton", "concrete_wall_008", 2\.4f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\)', SRC)
+        self.assertLess(max(float(v) for v in m.groups()), .1)
+        self.assertIn("stal = czern;", SRC); self.assertIn("kraweznik = cegla;", SRC)
+        self.assertNotIn('LibraryMetal("puls_czern"', SRC); self.assertNotIn('LibraryMetal("puls_stal"', SRC)
 
     def test_the_outside_is_masonry_not_grey_strips(self):
         # owner 18:20, his board: "1 do 1 to ma wyglądać z zewnątrz ... Każdy filar ... przeliczenia robić. Grubości,
