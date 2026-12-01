@@ -317,10 +317,19 @@ class Puls(unittest.TestCase):
         self.assertEqual(teren.count("KW(b, plac,"), 3); self.assertEqual(teren.count("KW(b, granit,"), 1)
         # no doorway stands open and none carries lit letters: the ground toilets' doors open on approach (the game's
         # interior door), the staff doors, the galleries' toilets and the backstage are shut leaves with a small plate
-        self.assertEqual(SRC.count('Drzwi(b, '), 3)
+        # (21:31 "drzwi wszystkie otwierane prawidłowo") every door OPENS: the staff's, the galleries' toilets', the backstage's,
+        # the entrance's three glass pairs, the side exits', the deliveries' - the city's door (BraxCityDoor) on hinges; the
+        # cubicles and the ground toilets the region's interior door; the hall's the automatic sliding one
+        self.assertEqual(SRC.count('Drzwi(b, '), 6)
+        drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
+        for t in ("AddComponent<BraxCityDoor>()", "drzwi.leaves = zawiasy; drzwi.sides = strony;", "AddComponent<BoxCollider>()", "SetStaticEditorFlags"):
+            self.assertIn(t, drz)
+        self.assertNotIn("KB(b, czern, 3f, 5.4f, .02f, 2.56f, PD - .2f, PD - .14f);", SRC)
+        self.assertNotIn("Bm(drzwiWc, xx + .03f, xx + cw - .03f, .12f, 2.15f, cz - .02f, cz, true);", SRC)
+        self.assertIn('BraxChampionsInteriorDoor.Single("puls_wc_kabina_"', SRC)
         self.assertNotRegex(SRC, r'Text\(b, [A-Za-z0-9 ?:=]+, czern, (p == 2 \? "WC VIP" : )?"WC"')
         drzwi = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
-        for t in ("Bx(drewno,", "Bx(zloto,", "Drzwi_++"):
+        for t in ("skrz = skrz ? skrz : drewno;", "mb.Box(skrz,", "Bx(zloto,", "Drzwi_++"):
             self.assertIn(t, drzwi)
         # the board's toilets: a black marble vanity with white vessel basins and gold taps, mirrors with warm frames,
         # cubicles, a palm; the board's cloakroom (coats on gold rails) and entrance corridor (red carpet, gold rope posts,

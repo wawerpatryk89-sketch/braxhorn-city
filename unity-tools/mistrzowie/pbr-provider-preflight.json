@@ -9356,5 +9356,83 @@
         }
       }
     }
+  },
+  "dirty_carpet": {
+    "Diffuse": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/dirty_carpet/dirty_carpet_diff_4k.jpg",
+          "size": 13196738,
+          "md5": "5e5ab7f3155872457fa8feff064bc174"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/dirty_carpet/dirty_carpet_diff_4k.png",
+          "size": 78381727,
+          "md5": "aa64d5df3f8811f4415c0125a9aef865"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/dirty_carpet/dirty_carpet_diff_4k.exr",
+          "size": 25855005,
+          "md5": "12a034dadf412590b8d5b86ad12bcc63"
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/dirty_carpet/dirty_carpet_nor_gl_4k.jpg",
+          "size": 16986254,
+          "md5": "b5fa4314579ddf86448ab304976ce24e"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/dirty_carpet/dirty_carpet_nor_gl_4k.png",
+          "size": 69234830,
+          "md5": "c33a78cf7bfbd16d545db9efa49a7abc"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/dirty_carpet/dirty_carpet_nor_gl_4k.exr",
+          "size": 34643193,
+          "md5": "806640d551c3dc71fd240ea6aabc2142"
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/dirty_carpet/dirty_carpet_rough_4k.jpg",
+          "size": 6355231,
+          "md5": "a5b0e71c66fea6e9d257573678cea9e2"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/dirty_carpet/dirty_carpet_rough_4k.png",
+          "size": 32131254,
+          "md5": "d82275837745dd02bba35e94a617e144"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/dirty_carpet/dirty_carpet_rough_4k.exr",
+          "size": 6115949,
+          "md5": "39b1c5ed7ef8e1d737d6b1b21e7a3afe"
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/dirty_carpet/dirty_carpet_arm_4k.jpg",
+          "size": 17403634,
+          "md5": "5fbe2e46c4df1e9ef296945ac59e49ac"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/dirty_carpet/dirty_carpet_arm_4k.png",
+          "size": 61946700,
+          "md5": "b788ff1d36e985a84227dcc5852432f1"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/dirty_carpet/dirty_carpet_arm_4k.exr",
+          "size": 35863797,
+          "md5": "bbcce666b50422d015f8655056eb7956"
+        }
+      }
+    }
   }
 }

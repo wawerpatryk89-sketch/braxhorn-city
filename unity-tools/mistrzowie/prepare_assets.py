@@ -57,6 +57,8 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  # PULS 1.12 21:03 (owner: "na stolikach czarny marmur ... z białymi dodatkami"): Marble Rock 02, the scan the
                  # tables' black marble with white veins is made from (nero_marquina.py)
                  'marble_rock_02',
+                 # PULS 1.12 21:32 (owner, of five carpets shown: "daj dwójkę"): the red carpet's pile
+                 'dirty_carpet',
                  # 23.11 21:24-21:59 owner (the hill villa: "kompletnie przebudowę ... okna ... elewacja do zmiany, w środku tak
                  # samo", "nowoczesna jak wyspa"; his Poly Haven library: "ile jest zajebistych tekstur, na mury, na kostki, na
                  # podłogi"): the hill villa's own finish from his list - drystone, flagstones, herringbone, the garden path,
