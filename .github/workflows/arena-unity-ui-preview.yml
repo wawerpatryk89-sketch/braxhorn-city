@@ -4,7 +4,7 @@ name: ARENA (osobna gra) - podglad interfejsu Unity 1:1 (zrzuty, bez APK)
 # Ten workflow NIE buduje APK. Buduje szybkiego gracza Linux z interfejsem przeniesionym
 # 1:1 z oryginalnej gry v271 i zapisuje zrzuty ekranów do porównania z oryginałem.
 # Kod miasta nie jest używany ani zmieniany. Licencja Unity z sekretów tego repo.
-# Przebieg 8: ekran walki (film, STEROWANIE, HUD, przyciski, pauza).
+# Przebieg 9: walka - komunikaty, wynik, powtorka, stany COMBO, pelne paski.
 
 on:
   workflow_dispatch:
