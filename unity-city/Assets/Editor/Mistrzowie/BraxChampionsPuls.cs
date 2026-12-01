@@ -74,7 +74,8 @@ public static class BraxChampionsPuls
     static Material kamien, cegla, pilaster, beton, czern, stal, zloto, posadzka, parkiet, sciana, sufit, welur, dywan, blat, ledFiolet, ledMagenta,
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW, roleta;
     static Material[] snop, plama, poswiata;
-    static Material czoloK, marmurBar;
+    static Material czoloK, marmurBar, plamaCiepla, plamaFiolet;
+    public static int Latarni;
     static readonly Vector3 MeanCartago03 = new Vector3(95, 91, 83);
     static Transform korzen;
 
@@ -132,6 +133,11 @@ public static class BraxChampionsPuls
             poswiata[i] = BraxChampionsHarbour.Surface("puls_poswiata_" + i, new Color(k.r, k.g, k.b, .09f), .2f, 0f, k * .9f, true);
             foreach (var m in new[] { snop[i], plama[i], poswiata[i] }) { m.SetFloat("_SunIntensity", 0f); m.SetFloat("_AmbientIntensity", 0f); EditorUtility.SetDirty(m); }
         }
+        // light lying on the paving outside (16:54 "nadal nic nie ma"): warm under the canopy and at the piers' feet, violet
+        // before the lit recesses - see-through, lit by themselves
+        plamaCiepla = BraxChampionsHarbour.Surface("puls_plama_ciepla", new Color(1f, .78f, .48f, .22f), .3f, 0f, new Color(1f, .74f, .42f), true);
+        plamaFiolet = BraxChampionsHarbour.Surface("puls_plama_fiolet", new Color(.62f, .20f, 1f, .20f), .3f, 0f, new Color(.55f, .17f, .9f), true);
+        foreach (var m in new[] { plamaCiepla, plamaFiolet }) { m.SetFloat("_SunIntensity", 0f); m.SetFloat("_AmbientIntensity", 0f); EditorUtility.SetDirty(m); }
         ekran = BraxChampionsHarbour.Surface("puls_ekran", new Color(.06f, .02f, .10f), .25f, 0f, new Color(.10f, .03f, .18f));        // the stage's LED wall, dark violet
         asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
         if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("puls_asfalt", "clean_asphalt", 3f, Color.white);
@@ -192,7 +198,7 @@ public static class BraxChampionsPuls
     {
         Materialy();
         Directory.CreateDirectory(Folder);
-        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = 0;
+        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -216,7 +222,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -963,6 +969,43 @@ public static class BraxChampionsPuls
         }
         foreach (var (px, sz) in new[] { (0f, 1f), (6f, 3f), (31f, 3f), (39f, 1f) }) B(b, kamien, px - .06f, px + sz + .06f, 0f, .9f, -d - .45f, -d);
         foreach (float px in new[] { 9f, 30f }) B(b, kamien, px - .06f, px + 1.06f, 0f, .9f, -d - .95f, -d - .5f);
+        // (owner 1.12 16:54 "tam i tak nic nie ma, nadal nic nie ma. Działaj") THE BOARD'S STEPPED BODY: over the centre
+        // block a second, set-back attic with its own coping and violet line; the centre's corner piers rise over it as
+        // two towers with stepped heads; the wings get a set-back upper band, so the roof line steps in three
+        B(b, kamien, 10.2f, 29.8f, H + 1.2f, H + 3.2f, -d - .1f, 1.6f); B(b, czern, 10f, 30f, H + 3.2f, H + 3.42f, -d - .3f, 1.8f);
+        Led(b, ledFiolet, 10.2f, H + 3.1f, -d - .12f, 29.8f, H + 3.1f, -d - .12f);
+        foreach (float px in new[] { 9f, 30f })
+        {
+            B(b, pilaster, px, px + 1f, H + 1f, H + 4.2f, -d - .85f, -d - .5f); B(b, pilaster, px - .08f, px + 1.08f, H + 4.2f, H + 4.5f, -d - .93f, -d - .42f);
+            B(b, pilaster, px + .15f, px + .85f, H + 4.5f, H + 4.9f, -d - .8f, -d - .55f); B(b, ledCieply, px + .42f, px + .58f, H + 1.2f, H + 4f, -d - .87f, -d - .85f);
+        }
+        foreach (var (xa, xb) in new[] { (.6f, 8.4f), (31.6f, 39.4f) })
+        {
+            B(b, cegla, xa, xb, H + .2f, H + 1.1f, .5f, 1.1f); B(b, czern, xa - .15f, xb + .15f, H + 1.1f, H + 1.28f, .35f, 1.25f);
+            Led(b, ledFiolet, xa, H + 1.02f, .48f, xb, H + 1.02f, .48f);
+        }
+        // light on the paving: warm under the canopy's coffers and at every front pier's foot, violet before the recesses
+        void Plama(Material m, float x, float z, float rx, float rz)
+        {
+            var c = P(x, .016f, z);
+            for (int i = 0; i < 18; i++)
+            {
+                float a0 = i * Mathf.PI / 9f, a1 = (i + 1) * Mathf.PI / 9f;
+                b.Triangle(m, c, c + new Vector3(Mathf.Cos(a1) * rx, 0f, Mathf.Sin(a1) * rz), c + new Vector3(Mathf.Cos(a0) * rx, 0f, Mathf.Sin(a0) * rz));
+            }
+        }
+        for (float x = 14.6f; x <= 25.5f; x += 2.25f) Plama(plamaCiepla, x + .05f, -2.6f, 1.6f, 2.6f);
+        foreach (float px in new[] { .5f, 6.8f, 8.2f, 31.8f, 33.2f, 39.5f }) Plama(plamaCiepla, px, -d - 1.2f, 1.3f, 1.5f);
+        foreach (float rx in new[] { 3.5f, 36.5f }) Plama(plamaFiolet, rx, -d - 1.8f, 3.6f, 2.4f);
+        // the car park's lamps: a black steel post 6 m with an arm and a lit head, along its west edge and its bed
+        foreach (var (lx, kier) in new[] { (BX0 + PW * Skala + 7.2f, 1f), (X1 - 6.9f, -1f) })
+            for (float z = Z0 + 16f; z < Z1 - 8f; z += 16f)
+            {
+                b.BoxMinMax(czern, lx - .07f, lx + .07f, Y, Y + 6f, z - .07f, z + .07f);
+                b.BoxMinMax(czern, Mathf.Min(lx, lx + kier * 1.5f), Mathf.Max(lx, lx + kier * 1.5f), Y + 5.9f, Y + 6f, z - .06f, z + .06f);
+                b.BoxMinMax(ledBialy, Mathf.Min(lx + kier * .6f, lx + kier * 1.5f), Mathf.Max(lx + kier * .6f, lx + kier * 1.5f), Y + 5.86f, Y + 5.9f, z - .1f, z + .1f);
+                W.Kolizja(new Vector3(lx, Y + 1.2f, z) * K, new Vector3(.3f, 2.4f, .3f) * K, Quaternion.identity); Latarni++;
+            }
         // the sides' neon pulse (the board's side view): over the bay Z 12..18, standing proud of the pier line
         foreach (bool prawa in new[] { false, true })
         {

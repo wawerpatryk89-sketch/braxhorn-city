@@ -148,6 +148,11 @@ class Puls(unittest.TestCase):
         for slug in ("'rustic_stone_wall'", "'sandstone_blocks_08'"):
             self.assertIn(slug, tools)
         self.assertIn("foreach (float dx in new[] { -24f, 24f })", SRC)                    # the flags clear of the sign
+        # 16:54 "nadal nic nie ma. Działaj": the roof line steps as on the board (a set-back attic over the centre, its
+        # corner piers as towers, a set-back band on the wings), light lies on the paving, the car park has its lamps
+        for t in ("B(b, kamien, 10.2f, 29.8f, H + 1.2f, H + 3.2f, -d - .1f, 1.6f);", "B(b, pilaster, px, px + 1f, H + 1f, H + 4.2f,",
+                  "Plama(plamaCiepla,", "Plama(plamaFiolet,", "Latarni++"):
+            self.assertIn(t, zew)
 
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
