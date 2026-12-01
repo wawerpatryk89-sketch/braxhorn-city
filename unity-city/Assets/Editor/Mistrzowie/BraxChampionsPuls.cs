@@ -264,7 +264,10 @@ public static class BraxChampionsPuls
         // black marble with white veins: Poly Haven's Marble Rock 02 inverted (nero_marquina.py), polished - its normal flattened
         blatStol = BraxChampionsFoundation.SourceMaterialMaps("puls_nero", "nero_marquina", "marble_rock_02", .9f, Color.white);
         blatStol.SetFloat("_BumpScale", .1f); blatStol.SetFloat("_Roughness", .35f); EditorUtility.SetDirty(blatStol);
-        panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_drewno", "lacquered_cherry_wood", 1.2f, new Color(.30f, .19f, .12f), MeanWisnia);   // (19:35 "na ścianach nie ma tekstur": at .13 the grain was lost)
+        // (owner 1.12 23:55 of the corridor's cherry panels "ściana korytarza jest brzydka ogólnie", his choice no. 4 of four:
+        // black) the corridor's wall panels are the black stone of the doors and frames (Poly Haven Grey Cartago 03 in black),
+        // the panels and their joints kept
+        panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_czarny", "grey_cartago_03", 1.2f, new Color(.04f, .037f, .045f), MeanCartago03);
         marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "marble_01", 2.4f, new Color(.76f, .74f, .71f), BraxChampionsFoundation.MeanMarble01);   // (the board: light polished marble, quiet veins)
         marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "grey_cartago_03", 2.4f, new Color(.09f, .085f, .095f), MeanCartago03);   // (20:03: black marble, no grey)   // (the board: dark grey polished marble)
         foreach (var m in new[] { panelKor, marmurKor, marmurWc }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }

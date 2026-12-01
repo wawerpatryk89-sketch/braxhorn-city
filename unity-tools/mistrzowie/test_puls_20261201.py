@@ -78,6 +78,9 @@ class Puls(unittest.TestCase):
         for mid in ("puls_posadzka", "puls_parkiet"):
             self.assertIn('SourceMaterialMaps("' + mid + '", "nero_marquina", "marble_rock_02", 1.6f, Color.white)', SRC)
             self.assertNotRegex(SRC, r'Fotoskan\("' + mid + r'", "floor_tiles_06"')
+        # 23:55 the corridor's walls: no. 4 of four, black (the doors' black stone), not the cherry panels
+        self.assertIn('panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_czarny", "grey_cartago_03", 1.2f, new Color(.04f, .037f, .045f), MeanCartago03);', SRC)
+        self.assertNotIn('"puls_panel_drewno"', SRC)
         self.assertIn('foreach (var pod in new[] { posadzka, parkiet }) { pod.SetFloat("_BumpScale", .1f); pod.SetFloat("_Roughness", .40f);', SRC)
         for mid in ("puls_czolo_kamien", "puls_blat"):
             self.assertRegex(SRC, r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\([0-9.f, ]+\), MeanCartago03\)', mid)
