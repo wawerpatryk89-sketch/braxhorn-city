@@ -262,7 +262,7 @@
    "kat": -92.85,
    "trojkatow": 566
   },
-  "garaze_134": {
+  "garaze_135": {
    "L": 42.34,
    "W": 6.0,
    "kat": 14.05,
@@ -753,8 +753,14 @@
   "o132": {
    "nazwa": "",
    "kond": 3,
-   "zrodlo": "ZDJ p38, p39: narożnik, 3 kond., kremowy",
-   "trojkatow": 5474
+   "zrodlo": "ZDJ p38, p39: narożnik, 3 kond., oliwkowo-kremowy",
+   "trojkatow": 4514
+  },
+  "o134": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZDJ p38, p39: przybudówka z różowej cegły, 2 kond.",
+   "trojkatow": 2098
   }
  },
  "budki": 4,
@@ -800,6 +806,9 @@
   "murek_barierka_34": 1,
   "plot_czarny_hale": 2,
   "wiata_smietnikowa_hale": 1,
+  "plot_narozny_pest": 1,
+  "zywoplot_narozny_pest": 1,
+  "lustro_drogowe_pest": 1,
   "graffiti_wks_7": 1,
   "slupki_czarne_24": 1,
   "sygnalizator_pieszy_24": 1,
@@ -807,5 +816,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1117186
+ "trojkatow": 1119931
 }

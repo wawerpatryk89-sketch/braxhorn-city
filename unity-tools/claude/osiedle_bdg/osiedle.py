@@ -137,7 +137,8 @@ SPEC_OSM = {
     "w218251443": dict(kond=2, h_kond=3.0, tynk="willa_zolta", dach="koperta", dach_mat="dachowka_grafit", spadek=24, zr="ZDJ p31, p33: willa 25, żółta, dach kopertowy"),
     "w218251441": dict(kond=2, h_kond=3.1, tynk="willa_szara", okna=(2.8, 1.6, 1.5, .9), zr="ZDJ p29: willa 27, nowoczesna szara, płaski dach"),
     # narożnik na końcu Pestalozziego (p38, p39): 3 kond., kremowy, dach kopertowy grafitowy
-    "w218251434": dict(kond=3, h_kond=3.0, tynk="kamienica_krem", dach="koperta", dach_mat="dachowka_grafit", spadek=26, zr="ZDJ p38, p39: narożnik, 3 kond., kremowy"),
+    "w218251434": dict(kond=3, h_kond=3.0, tynk="kamienica_oliwka", dach="koperta", dach_mat="dachowka_grafit", spadek=32, zr="ZDJ p38, p39: narożnik, 3 kond., oliwkowo-kremowy"),
+    "w218251434_przyb": dict(kond=2, h_kond=3.0, tynk="cegla_rozowa", dach="koperta", dach_mat="dachowka_grafit", spadek=18, zr="ZDJ p38, p39: przybudówka z różowej cegły, 2 kond."),
     # nr 16 (p25–p28): nowy blok 5 kond., pola beżowe i szare, płaski dach
     "w404584802": dict(kond=5, h_kond=3.0, tynk="nowy_bez", pola_kolorow=("nowy_bez", "nowy_bez", "nowy_szary"), okna=(2.7, 1.5, 1.5, .9),
                        zr="ZDJ p25–p28: Pestalozziego 16, 5 kond., beż i szare pola"),
@@ -442,6 +443,18 @@ def poludnie(d):
                            "nawierzchnia": "asphalt", "szer": 6.0, "linia": [(xe - 3.0, zs), (xe + 8.0, zs + .5), (PLAZA_PARKING.bounds[0] + 1.0, zs + 1.0)]})
         d["tereny"].append({"rodzaj": "parking", "osm": "parking_plaza", "nawierzchnia": "asphalt", "zamkniety": True,
                             "linia": [tuple(q) for q in PLAZA_PARKING.exterior.coords]})
+    # 1.12 (p38, p39): narożnik na końcu Pestalozziego — od płd. 16 m domu 3-kond. (oliwkowo-kremowy, dach grafitowy), od płn.
+    # niższa przybudówka 2-kond. z różowej cegły; w OSM jeden obrys 22,8 m
+    for b in list(d["budynki"]):
+        if b["osm"] == "w218251434":
+            A_ = np.array([-195.9, -244.4]); t_ = np.array([-201.2, -266.5]) - A_; Lc = float(np.linalg.norm(t_)); t_ = t_ / Lc
+            cut = box(-1e4, -1e4, 1e4, 1e4)
+            pn = Polygon([tuple(A_ - t_ * 2 + np.array([t_[1], -t_[0]]) * s_ * 40) for s_ in (-1, 1)] +
+                         [tuple(A_ + t_ * 6.8 + np.array([t_[1], -t_[0]]) * s_ * 40) for s_ in (1, -1)])
+            prz = b["poly"].intersection(pn); gl = b["poly"].difference(pn)
+            if prz.area > 20 and gl.area > 100:
+                b["poly"] = gl
+                d["budynki"].append({**{k: v for k, v in b.items() if k != "poly"}, "osm": "w218251434_przyb", "poly": prz})
     # 1.12 (p07–p09, Street View 09.2025): rząd garaży z zielonymi bramami u stóp bloku Pestalozziego 16 od płd. (podwórze
     # od bloku 8) — w OSM go nie ma; 42 m wzdłuż płd. ściany 16, głębokość 6 m, bramy na południe
     A_, B_ = np.array([-136.29, -158.29]), np.array([-95.22, -168.57])
@@ -473,6 +486,10 @@ def pas_pld_wyposazenie(d):
     t = (B_ - A) / np.linalg.norm(B_ - A); n = np.array([-t[1], t[0]]); n = n if n[1] > 0 else -n
     c = (A + B_) / 2 + n * 1.45                                               # wiata przed płotem, drzwi od parkingu
     W_.PRZED.append(("wiata_smietnikowa_hale", lambda S, c=c, t=t, n=n: W_.wiata_smietnikowa(S, W_.X3(c[0], .12, c[1]), W_.X3(t[0], 0, t[1]), W_.X3(n[0], 0, n[1]))))
+    # p38, p39: przed narożnikiem płot z ciemnozielonych paneli przy chodniku (za nim żywopłot), lustro drogowe na rogu
+    W_.PRZED.append(("plot_narozny_pest", lambda S: W_.plot_zielony(S, [(-176.8, -243.6), (-182.6, -268.6)], "plot_rama_ciemnoziel", "plot_prety_ciemnoziel", 1.3)))
+    W_.PRZED.append(("zywoplot_narozny_pest", lambda S: W_.zywoplot(S, [(-177.9, -244.2), (-183.4, -267.4)], __import__("random").Random(91))))
+    W_.PRZED.append(("lustro_drogowe_pest", lambda S: W_.lustro_drogowe(S, W_.X3(-174.6, .1, -247.2), W_.X3(.62, 0, .78))))
     # p51, p54, p55: graffiti „WKS” na płd. ścianie wieżowca Wyszyńskiego 7 nad garażami (litery na tynku, 2 cm przed licem)
     A, B_ = np.array([102.66, -204.19]), np.array([110.39, -200.71])
     t = (B_ - A) / np.linalg.norm(B_ - A); n = np.array([-t[1], t[0]]); n = n if n @ (A - np.array([101.0, -183.0])) > 0 else -n

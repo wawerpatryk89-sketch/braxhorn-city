@@ -626,6 +626,17 @@ def brama_przesuwna(S, A, B, H=1.6):
     S.box(g, "tablica_czerwona", a + t * (L * .55) + UP * (H - .45) - n * .07, t, UP, n, .4, .25, .01)
 
 
+def lustro_drogowe(S, o, kier, H=2.6, R=.30):
+    """1.12 (p38, p39): lustro drogowe na rogu Pestalozziego i Zamenhofa — ocynkowany słup, okrągłe wypukłe lustro w czerwonej
+    obręczy, zwrócone w stronę kier (wyjazd)."""
+    g = "wyposazenie"; k = nrm(kier)
+    S.rura(g, "slup_ocynk", o, o + UP * (H + .25), .038, seg=10, kapsle=True)
+    c = o + UP * H + k * .12
+    S.rura(g, "lustro_rama", c - k * .05, c + k * .01, R + .035, seg=20, kapsle=True)
+    S.rura(g, "lustro_szklo", c + k * .01, c + k * .03, R, seg=20, kapsle=True)
+    S.box(g, "slup_ocynk", o + UP * (H - .06) - nrm(np.cross(UP, k)) * .03, nrm(np.cross(UP, k)), UP, k, .06, .12, .14)
+
+
 def murek_ceglany(S, pts, H=.42, gr=.24):
     """1.12 (p01, p34, p37 — Pestalozziego 8): niski murek z czerwonej cegły na krawędzi ogródków przed blokiem, za nim
     strzyżony żywopłot."""

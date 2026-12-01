@@ -197,7 +197,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
         for k in range(sp.get("nadbudowki", 0)):          # maszynownie wind / klatki nad dachem (IMG_1722–1726)
             r = list(P.minimum_rotated_rectangle.exterior.coords)[:4]
             e1 = np.subtract(r[1], r[0]); e2 = np.subtract(r[2], r[1])
-            if np.linalg.norm(e1) < np.linalg.norm(e2): r = r[1:] + r[:1]; e1, e2 = e2, e1
+            if np.linalg.norm(e1) < np.linalg.norm(e2): r = r[1:] + r[:1]; e1 = np.subtract(r[1], r[0]); e2 = np.subtract(r[2], r[1])   # 1.12: jak w dach_koperta
             Lr = np.linalg.norm(e1); ax_ = e1 / Lr; bx_ = e2 / np.linalg.norm(e2)
             c = np.array(r[0]) + ax_ * Lr * (k + 1) / (sp["nadbudowki"] + 1) + e2 / 2
             Q = shapely.geometry.Polygon([tuple(c + ax_ * i * 3.2 + bx_ * j * 4.5) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
@@ -1221,7 +1221,10 @@ def dach_koperta(S, g, P, y, mat, spadek):
     """Dach kopertowy nad prostokątem opisanym (pawilony): kalenica wzdłuż dłuższego boku, okap 0,4 m."""
     r = list(P.minimum_rotated_rectangle.exterior.coords)[:4]
     e1 = np.subtract(r[1], r[0]); e2 = np.subtract(r[2], r[1])
-    if np.linalg.norm(e1) < np.linalg.norm(e2): r = r[1:] + r[:1]; e1, e2 = e2, e1
+    if np.linalg.norm(e1) < np.linalg.norm(e2):
+        # 1.12: po obrocie narożników krawędzie liczone od nowa (dawniej e2 = -bok → dach odbity na sąsiednią działkę,
+        # budynek bez dachu — przybudówka narożnika Pestalozziego, render pp_gora)
+        r = r[1:] + r[:1]; e1 = np.subtract(r[1], r[0]); e2 = np.subtract(r[2], r[1])
     L, W = np.linalg.norm(e1), np.linalg.norm(e2); a = e1 / L; b = e2 / W; o = np.array(r[0])
     ok = .4; h = (W / 2 + ok) * math.tan(math.radians(spadek))
     Q = lambda u, v, yy: np.array([*(o + a * u + b * v)][:1] + [yy] + [*(o + a * u + b * v)][1:])

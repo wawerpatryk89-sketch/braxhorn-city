@@ -878,3 +878,18 @@ def test_mural_wyszynskiego_5_plik_wlasciciela_w_paczce_01_12():
     src = ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz"
     for f in ("napis_mural_wysz5.png", "napis_pest8.png"):
         assert Image.open(src / f).mode == "RGB", f          # naklejki do gry: wypieczone na barwie ściany, bez alfy
+
+
+def test_narożnik_przybudowka_dach_nad_obrysem_01_12():
+    """1.12 (p38, p39): narożnik na końcu Pestalozziego dzielony na dom 3-kond. i różową przybudówkę 2-kond.; dach kopertowy
+    zawsze nad własnym obrysem (błąd: przy krótszym pierwszym boku prostokąta dach odbijał się na sąsiednią działkę)."""
+    import numpy as np
+    from shapely.geometry import MultiPoint
+    import osiedle as O, ogolny
+    d = O.wczytaj()
+    cz = {b["osm"]: b for b in d["budynki"] if b["osm"].startswith("w218251434")}
+    assert set(cz) == {"w218251434", "w218251434_przyb"} and O.spec(cz["w218251434_przyb"])["tynk"] == "cegla_rozowa"
+    for osm, b in cz.items():
+        S = ogolny.zbuduj(b["poly"], O.spec(b), osm)
+        v = np.array([q for (g, m), c in S.dane().items() if m == "dachowka_grafit" for q in c["v"]]).reshape(-1, 3)
+        assert len(v) and b["poly"].buffer(.6).contains(MultiPoint([(x, z) for x, _, z in v]).convex_hull), osm
