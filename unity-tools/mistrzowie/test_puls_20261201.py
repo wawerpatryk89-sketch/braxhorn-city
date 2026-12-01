@@ -358,10 +358,12 @@ class Puls(unittest.TestCase):
         for t in ("const float Sz = .96f, Gl = .90f", "Pik(", "b.Tube(skora, L(-xa, yr, zr), L(xa, yr, zr), rr, 12);", 'W.Siedzisko(L(0f, .46f, .08f) * K, rot * Vector3.forward, "PULS | fotel"); Fotele++;'):
             self.assertIn(t, fk)
         self.assertIn('skora = BraxChampionsFoundation.LibraryLeather("puls_skora_czarna", Color.white);', SRC)
-        # (22:47 "głośniki ... premium ... metal ... prawdziwe drewno") the cabinets' shells in the walnut veneer, a brass bezel
+        # (23:07 his pictures of club PA, "te okrągłe widać, te bębny w innym kolorze ... żeby one drżały") black PA cabinets
+        # with steel corners and side handles (not the walnut and brass of 22:47), the cones pumping harder with the bass
         kol = SRC[SRC.index("static void Kolumna("):SRC.index("static void Kolumna(") + 9000]
-        self.assertIn("b.RoundedBox(orzech, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);", kol)
-        self.assertNotIn("b.RoundedBox(obudowa, L(0f, H * .5f - t * .5f", kol); self.assertIn("b.RoundedBox(zloto, L(0f, sv * (H * .5f - .0125f), .004f)", kol)
+        self.assertIn("b.RoundedBox(obudowa, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);", kol)
+        self.assertNotIn("b.RoundedBox(orzech", kol); self.assertIn("// the corner protectors", kol)
+        self.assertIn("Otwor(G18, cu, cv, .26f, .6f, 0);", SRC); self.assertIn("BraxChampionsInteriorLight.Apply(stozek, .95f);", SRC)
         drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
         for t in ("AddComponent<BraxCityDoor>()", "drzwi.leaves = zawiasy; drzwi.sides = strony;", "AddComponent<BoxCollider>()", "SetStaticEditorFlags"):
             self.assertIn(t, drz)

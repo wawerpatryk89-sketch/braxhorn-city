@@ -207,7 +207,9 @@ public static class BraxChampionsPuls
         guma = BraxChampionsFoundation.Fotoskan("puls_kolumna_guma", "rubberized_track", .2f, new Color(.032f, .032f, .035f), BraxChampionsFoundation.MeanRubberTrack);
         stozek = BraxChampionsFoundation.Fotoskan("puls_membrana", "rough_linen", .22f, new Color(.06f, .06f, .066f), MeanLen);
         kopulka = BraxChampionsFoundation.LibraryMetal("puls_kopulka", new Color(.05f, .045f, .06f));                                 // (20:03: black, not grey)
-        foreach (var m in new[] { obudowa, guma, stozek }) Klub(m, .8f);
+        foreach (var m in new[] { obudowa, guma }) Klub(m, .8f);
+        // (23:07 "te bębny w innym kolorze niż głośniki") the cones in the warm light, so their own colour reads (not washed violet)
+        BraxChampionsInteriorLight.Apply(stozek, .95f); stozek.SetFloat("_SunIntensity", 0f);
         BraxChampionsInteriorLight.Apply(kopulka, BraxChampionsInteriorLight.Walls); kopulka.SetFloat("_SunIntensity", 0f);
         // the long bar's walls of bottles: a warm backlit panel, five glasses lit through from behind
         polkaTlo = BraxChampionsHarbour.Surface("puls_polka_tlo", new Color(.30f, .17f, .07f), .5f, 0f, new Color(.56f, .30f, .10f));   // deep amber, not orange
@@ -2461,23 +2463,32 @@ public static class BraxChampionsPuls
             b.Box(czern, L(0f, cv + mh * .5f + .008f, -zb + .006f), Rm(mw + .032f, .016f, .012f), q); b.Box(czern, L(0f, cv - mh * .5f - .008f, -zb + .006f), Rm(mw + .032f, .016f, .012f), q);
             b.Box(czern, L(-mw * .5f - .008f, cv, -zb + .006f), Rm(.016f, mh, .012f), q); b.Box(czern, L(mw * .5f + .008f, cv, -zb + .006f), Rm(.016f, mh, .012f), q);
         }
-        // the shell: top, bottom and sides with softened edges, the back - (owner 1.12 22:47 "głośniki to mają być premium ...
-        // metal ... drewno, takie prawdziwe drewno") in real wood, the tables' Poly Haven smoked walnut veneer, its grain
-        // along each panel; a brass bezel 2.5 cm round the front's edge (the baffle and the drivers stay black)
-        b.RoundedBox(orzech, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
-        b.RoundedBox(orzech, L(0f, -H * .5f + t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
-        b.RoundedBox(orzech, L(-W * .5f + t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
-        b.RoundedBox(orzech, L(W * .5f - t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
-        b.Box(orzech, L(0f, 0f, -D + t * .5f), Rm(W - 2f * t, H - 2f * t, t), q);
-        foreach (float sv in new[] { -1f, 1f }) b.RoundedBox(zloto, L(0f, sv * (H * .5f - .0125f), .004f), Rm(W + .004f, .025f, .012f), .004f * s, q, 1);
-        foreach (float su in new[] { -1f, 1f }) b.RoundedBox(zloto, L(su * (W * .5f - .0125f), 0f, .004f), Rm(.025f, H - .05f, .012f), .004f * s, q, 1);
+        // the shell: top, bottom and sides with softened edges, the back - (owner 1.12 23:07, his pictures of club PA: DAP
+        // Audio, Vonyx - not the walnut and brass of 22:47, "nie nadają się kompletnie") a PA cabinet's black textured coating,
+        // steel corner protectors on all eight corners, a recessed handle in each side; the drivers in the open, their cones
+        // a colour of their own against the black ("te okrągłe widać, te bębny w innym kolorze") and pumping with the bass
+        b.RoundedBox(obudowa, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
+        b.RoundedBox(obudowa, L(0f, -H * .5f + t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
+        b.RoundedBox(obudowa, L(-W * .5f + t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
+        b.RoundedBox(obudowa, L(W * .5f - t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
+        b.Box(obudowa, L(0f, 0f, -D + t * .5f), Rm(W - 2f * t, H - 2f * t, t), q);
+        foreach (float su in new[] { -1f, 1f })
+            foreach (float sv in new[] { -1f, 1f })
+                foreach (float zc in new[] { -.03f, -D + .03f })
+                    b.RoundedBox(kopulka, L(su * (W * .5f - .025f), sv * (H * .5f - .025f), zc), Rm(.07f, .07f, .07f), .018f * s, q, 2);   // the corner protectors
+        if (typ != Glowna)
+            foreach (float su in new[] { -1f, 1f })
+            {
+                b.Box(czern, L(su * (W * .5f + .001f), H * .12f, -D * .5f), Rm(.004f, .10f, .22f), q);                          // the handle's dish
+                b.Tube(kopulka, L(su * (W * .5f + .012f), H * .12f, -D * .5f - .08f), L(su * (W * .5f + .012f), H * .12f, -D * .5f + .08f), .011f * s, 8);
+            }
         float iu = W * .5f - t, iv = H * .5f - t;                                      // the baffle's half size
         if (typ == Glowna)
         {
             // two rows of two 18" drivers, the horn over them, a steel plate at the top
             foreach (float cv in new[] { -.705f, -.165f })
             {
-                foreach (float cu in new[] { -.27f, .27f }) Otwor(G18, cu, cv, .26f, .4f, 0);
+                foreach (float cu in new[] { -.27f, .27f }) Otwor(G18, cu, cv, .26f, .6f, 0);
                 Prost(-iu, -.53f, cv - .26f, cv + .26f); Prost(-.01f, .01f, cv - .26f, cv + .26f); Prost(.53f, iu, cv - .26f, cv + .26f);
             }
             Prost(-iu, iu, -.445f, -.425f); Prost(-iu, iu, .095f, .215f); Prost(-iu, -.5f, .215f, .715f); Prost(.5f, iu, .215f, .715f); Prost(-iu, iu, .715f, iv);
@@ -2498,7 +2509,7 @@ public static class BraxChampionsPuls
         }
         else if (typ == Sub)
         {
-            foreach (float cu in new[] { -.305f, .305f }) Otwor(G21, cu, 0f, .30f, .45f, 0);
+            foreach (float cu in new[] { -.305f, .305f }) Otwor(G21, cu, 0f, .30f, .65f, 0);
             Prost(-iu, -.605f, -.3f, .3f); Prost(-.005f, .005f, -.3f, .3f); Prost(.605f, iu, -.3f, .3f); Prost(-iu, iu, -iv, -.3f); Prost(-iu, iu, .3f, iv);
             foreach (float su in new[] { -1f, 1f })
                 foreach (float sv in new[] { -1f, 1f }) b.RoundedBox(stal, L(su * (W * .5f - .028f), sv * (H * .5f - .028f), -.028f), Vector3.one * .07f * s, .022f * s, q, 2);
@@ -2509,7 +2520,7 @@ public static class BraxChampionsPuls
         {
             foreach (float cv in new[] { -.375f, .045f })
             {
-                Otwor(G12, 0f, cv, .2f, .32f, 1);
+                Otwor(G12, 0f, cv, .2f, .5f, 1);
                 Prost(-iu, -.2f, cv - .2f, cv + .2f); Prost(.2f, iu, cv - .2f, cv + .2f);
             }
             Prost(-iu, iu, -.175f, -.155f); Prost(-iu, iu, .245f, .275f); Prost(-iu, -.28f, .275f, .515f); Prost(.28f, iu, .275f, .515f); Prost(-iu, iu, .515f, iv);
