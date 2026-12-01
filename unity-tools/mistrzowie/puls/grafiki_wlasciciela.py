@@ -1,0 +1,63 @@
+"""MIASTO MISTRZÓW - the owner's pictures for the discotheque PULS (1.12.2026 16:56: his mural "PULS" with the dancers and
+the DJ, 2172 x 724 - "jak zrobisz konsoletę DJ-a, to możesz dać na niego przód ... potem ci dam murale na ścianę"). Every
+PNG of the given folder goes 1:1 as grafiki/<name>.png into the encrypted pack braxhorn-mistrzowie-puls-grafiki-20261201
+(install_owner_media.py -> Assets/Source/Mistrzowie/PulsWlasciciel/grafiki/; BraxChampionsPuls.Obraz). The repository is
+public: his pictures are never committed in the clear.
+
+    python3 grafiki_wlasciciela.py FOLDER_WITH_PNG [--pack]
+
+Never starts Unity, a build or a workflow."""
+import json
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "salon"))
+from felgi_wlasciciela import ROOT, sha256                       # noqa: E402
+
+PACK = "braxhorn-mistrzowie-puls-grafiki-20261201"
+# the pictures the generator asks for; more join as he sends them:
+#   mural_konsola_dj  16:56  "PULS" with the dancers, 2172 x 724 (3 : 1)  - the DJ console's front
+#   mural_scena       16:59  the DJ and her dancers, 1672 x 941 (16 : 9)  - "za DJ-em. Mural, nie plakat": the stage's whole wall
+#   mural_bar         17:00  the stone head with the red neon, 1672 x 941 (16 : 9) - "na ścianę za barem ... i na to półki
+#                            poukładasz": the wall behind each ground-floor bar, the shelves on it
+NAMES = ("mural_konsola_dj", "mural_scena", "mural_bar")
+
+
+def spakuj(d):
+    wzor = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-lototo-20261116"
+    pack = ROOT / "unity-city/Prywatne" / PACK; pack.mkdir(parents=True, exist_ok=True)
+    for f in ("recipient.crt", "recipient.pem.enc"): shutil.copy2(wzor / f, pack / f)
+    skad = {"grafiki/" + f.name: f for f in sorted(Path(d).glob("*.png"))}
+    brak = [n for n in NAMES if "grafiki/" + n + ".png" not in skad]
+    if brak: raise SystemExit("PULS_GRAFIKI: missing " + ", ".join(brak))
+    with tempfile.TemporaryDirectory() as tmp:
+        files = {rel: sha256(skad[rel]) for rel in sorted(skad)}
+        tar = Path(tmp) / "pack.tar"
+        with tarfile.open(tar, "w") as t:
+            for rel in files: t.add(skad[rel], arcname=rel)
+        cms = Path(tmp) / "pack.cms"
+        subprocess.run(["openssl", "cms", "-encrypt", "-binary", "-aes256", "-outform", "DER", "-in", str(tar), "-out", str(cms),
+                        str(pack / "recipient.crt")], check=True)
+        if cms.stat().st_size < tar.stat().st_size: raise SystemExit("PULS_GRAFIKI: the encrypted pack is shorter than its tar")
+        for old in pack.glob("part-*.cms"): old.unlink()
+        data = cms.read_bytes(); parts = []; S = 90 * 1024 * 1024
+        for i in range(0, len(data), S):
+            name = "part-%03d.cms" % (i // S); (pack / name).write_bytes(data[i:i + S])
+            parts.append({"name": name, "bytes": len(data[i:i + S]), "sha256": sha256(pack / name)})
+        manifest = {"source": "owner 1.12.2026 16:56: his pictures for the discotheque PULS (the mural for the DJ console's front; wall murals to follow)",
+                    "target": "Assets/Source/Mistrzowie/PulsWlasciciel/grafiki (install_owner_media.py; BraxChampionsPuls.Obraz)",
+                    "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+                    "tarSha256": sha256(tar), "cmsSha256": sha256(cms), "parts": parts, "files": files,
+                    "recipientCertificateSha256": sha256(pack / "recipient.crt")}
+        (pack / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+    print("PULS_GRAFIKI_PACK %s: %d files, %d parts" % (pack.relative_to(ROOT), len(files), len(parts)))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2: raise SystemExit(__doc__)
+    if "--pack" in sys.argv[2:]: spakuj(sys.argv[1])

@@ -74,8 +74,8 @@ public static class BraxChampionsPuls
     static Material kamien, cegla, pilaster, beton, czern, stal, zloto, posadzka, parkiet, sciana, sufit, welur, dywan, blat, ledFiolet, ledMagenta,
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW, roleta;
     static Material[] snop, plama, poswiata;
-    static Material czoloK, marmurBar, plamaCiepla, plamaFiolet;
-    public static int Latarni;
+    static Material czoloK, marmurBar, plamaCiepla, plamaFiolet, drewno, siatka, membrana;
+    public static int Latarni, Glosnikow;
     static readonly Vector3 MeanCartago03 = new Vector3(95, 91, 83);
     static Transform korzen;
 
@@ -138,6 +138,13 @@ public static class BraxChampionsPuls
         plamaCiepla = BraxChampionsHarbour.Surface("puls_plama_ciepla", new Color(1f, .78f, .48f, .22f), .3f, 0f, new Color(1f, .74f, .42f), true);
         plamaFiolet = BraxChampionsHarbour.Surface("puls_plama_fiolet", new Color(.62f, .20f, 1f, .20f), .3f, 0f, new Color(.55f, .17f, .9f), true);
         foreach (var m in new[] { plamaCiepla, plamaFiolet }) { m.SetFloat("_SunIntensity", 0f); m.SetFloat("_AmbientIntensity", 0f); EditorUtility.SetDirty(m); }
+        // the DJ console's walnut (owner 16:57 "zajebistego drewna") in the hall's warm light, without the sun; the speakers'
+        // grille and cones (the game's speaker design)
+        drewno = BraxChampionsFoundation.SourceMaterial("puls_drewno", "smoked_walnut_veneer", 1.4f, new Color(.60f, .47f, .38f));   // deep walnut
+        BraxChampionsInteriorLight.Apply(drewno, 1.0f); drewno.SetFloat("_SunIntensity", 0f);
+        siatka = BraxChampionsHarbour.Surface("puls_glosnik_siatka", new Color(.10f, .105f, .11f), .7f, .3f);
+        membrana = BraxChampionsHarbour.Surface("puls_glosnik_membrana", new Color(.02f, .02f, .022f), .45f, 0f);
+        foreach (var m in new[] { siatka, membrana }) { BraxChampionsInteriorLight.Apply(m, BraxChampionsInteriorLight.Walls); m.SetFloat("_SunIntensity", 0f); }
         ekran = BraxChampionsHarbour.Surface("puls_ekran", new Color(.06f, .02f, .10f), .25f, 0f, new Color(.10f, .03f, .18f));        // the stage's LED wall, dark violet
         asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
         if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("puls_asfalt", "clean_asphalt", 3f, Color.white);
@@ -198,7 +205,8 @@ public static class BraxChampionsPuls
     {
         Materialy();
         Directory.CreateDirectory(Folder);
-        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = 0;
+        obrazy.Clear();
+        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = Glosnikow = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -222,7 +230,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -636,7 +644,25 @@ public static class BraxChampionsPuls
         Kb(blat, Wall + .06f, Wall + .62f, 0f, .95f, z0, z1);
         // (step 2) the bottles: the owner's back-bar units (his library, as at the E1's bar) on the lower cabinet; where
         // his pack is not restored, three black shelves lit warm from under and a few real bottles (Poly Haven)
-        if (Regaly(P(M(Wall + .09f), y + .95f, z0 + .1f), P(M(Wall + .09f), y + .95f, z1 - .1f), prawa ? Vector3.left : Vector3.right, 2.15f) == 0)
+        // (owner 1.12 17:00, his third picture - the stone head with the red neon: "na ścianę za barem ... i na to półki
+        // poukładasz, będzie ładnie wyglądało ... zamiast tego drewna") HIS MURAL IS THE BAR'S BACK WALL, the bar's whole
+        // length (6.3 x 3.5 m, 16 : 9), lit; on it three slim black shelves with a warm line under their fronts and real
+        // bottles on the lower two
+        var muralBar = Obraz("mural_bar");
+        if (muralBar)
+        {
+            float xm = M(Wall + .07f), yt = y + .95f + (z1 - z0) * Skala * 9f / 16f, zr = prawa ? z0 : z1, zl = prawa ? z1 : z0;
+            b.QuadUV(muralBar, P(xm, yt, zr), P(xm, y + .95f, zr), P(xm, y + .95f, zl), P(xm, yt, zl), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
+            Bb(czern, Wall, Wall + .06f, 3.2f, yt - y + .06f, z0 - .04f, z1 + .04f);
+            for (int i = 0; i < 3; i++)
+            {
+                float ys = 1.6f + i * .8f;
+                Bb(czern, Wall + .075f, Wall + .3f, ys, ys + .03f, z0 + .25f, z1 - .25f);
+                Bb(ledCieply, Wall + .27f, Wall + .3f, ys - .02f, ys, z0 + .25f, z1 - .25f);
+                if (i < 2) for (int k = 0; k < 4; k++) Butelka(P(M(Wall + .2f), y + ys + .03f, Mathf.Lerp(z0, z1, .17f + k * .22f)), k + i + (prawa ? 2 : 0));
+            }
+        }
+        else if (Regaly(P(M(Wall + .09f), y + .95f, z0 + .1f), P(M(Wall + .09f), y + .95f, z1 - .1f), prawa ? Vector3.left : Vector3.right, 2.15f) == 0)
             for (int i = 0; i < 3; i++)
             {
                 float ys = 1.35f + i * .5f;
@@ -767,33 +793,68 @@ public static class BraxChampionsPuls
         // the wall behind the stage (the backstage behind it, a door at its end) carrying the LED wall 14 x 6 m with the
         // sign PULS and its pulse line
         Mur(b, sciana, true, StageZ1, .2f, StageX0, StageX1, 0f, RoofB - FFL0, (StageX1 - 1.6f, StageX1 - .4f, StageH + 2.2f));
-        B(b, czern, 13f, 26f, StageH + .5f, StageH + 8.6f, StageZ1 - .1f, StageZ1); B(b, ekran, 13.15f, 25.85f, StageH + .65f, StageH + 8.45f, StageZ1 - .12f, StageZ1 - .1f);
-        float w = BraxChampionsLetters3D.Text(b, ledBialy, czern, "PULS", P(19.5f, StageH + 4.2f, StageZ1 - .13f), 180f, 1.3f * Skala, .05f, .14f, 0f) / Skala;
-        Puls(b, 19.5f - w * .5f - 3.2f, 19.5f - w * .5f - .3f, StageH + 5.2f, StageZ1 - .15f, 1.35f);
-        Puls(b, 19.5f + w * .5f + .3f, 19.5f + w * .5f + 3.2f, StageH + 5.2f, StageZ1 - .15f, 1.35f);
-        // (owner 16:27) the LED wall lives: 48 lit bars of an equaliser across it under the sign, a magenta frame round it
-        for (int i = 0; i < 48; i++)
+        // (owner 1.12 16:59, his second picture - the DJ and her dancers, 16 : 9: "to możesz powiesić za DJ-em. Mural zrobić,
+        // ale mural, nie plakat") HIS MURAL IS THE STAGE'S WALL: 21 x 11.8 m, from the stage's floor up, lit like an LED wall,
+        // a magenta line round it. Without his pack the wall keeps the LED screen with the sign and the equaliser.
+        var tlo = Obraz("mural_scena");
+        if (tlo)
         {
-            float x = 13.55f + i * .25f, hgt = .5f + 2.3f * Mathf.Abs(Mathf.Sin(i * 1.7f) + .5f * Mathf.Sin(i * .6f)) / 1.5f;
-            B(b, i % 3 == 0 ? ledMagenta : ledFiolet, x, x + .12f, StageH + .9f, StageH + .9f + hgt, StageZ1 - .135f, StageZ1 - .12f);
+            float mx0 = 12.3f, mx1 = 26.3f, my0 = StageH + .3f, my1 = StageH + 12.1f, mz = StageZ1 - .02f;
+            b.QuadUV(tlo, P(mx1, my1, mz), P(mx1, my0, mz), P(mx0, my0, mz), P(mx0, my1, mz), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
+            Led(b, ledMagenta, mx0, my0, mz - .02f, mx1, my0, mz - .02f); Led(b, ledMagenta, mx0, my1, mz - .02f, mx1, my1, mz - .02f);
+            Led(b, ledMagenta, mx0, my0, mz - .02f, mx0, my1, mz - .02f); Led(b, ledMagenta, mx1, my0, mz - .02f, mx1, my1, mz - .02f);
         }
-        Led(b, ledMagenta, 13.15f, StageH + .65f, StageZ1 - .13f, 25.85f, StageH + .65f, StageZ1 - .13f); Led(b, ledMagenta, 13.15f, StageH + 8.45f, StageZ1 - .13f, 25.85f, StageH + 8.45f, StageZ1 - .13f);
-        Led(b, ledMagenta, 13.15f, StageH + .65f, StageZ1 - .13f, 13.15f, StageH + 8.45f, StageZ1 - .13f); Led(b, ledMagenta, 25.85f, StageH + .65f, StageZ1 - .13f, 25.85f, StageH + 8.45f, StageZ1 - .13f);
-        // the DJ's booth: a black counter 4.4 m with vertical violet fins on its front (the board)
-        KB(b, czern, 17.8f, 22.2f, StageH, StageH + 1.05f, StageZ0 + .9f, StageZ0 + 1.7f); B(b, blat, 17.7f, 22.3f, StageH + 1.05f, StageH + 1.1f, StageZ0 + .8f, StageZ0 + 1.8f);
-        for (float x = 17.95f; x < 22.1f; x += .22f) B(b, ledFiolet, x, x + .05f, StageH + .08f, StageH + .98f, StageZ0 + .88f, StageZ0 + .9f);
-        // (owner 1.12 16:27 "gdzie zajebiste stanowisko DJ") the console grows to three parts: a lower marble wing either
-        // side of the counter with the same lit fins, a magenta line under all three, a black screen wall behind the DJ with
-        // two violet uprights; ON it the game's own real club models (the NOVA club's, CC BY - credits in
-        // Assets/Source/Claude/Nova/CREDITS.md): the DJ mixer in the middle, a laser at each end of the counter
-        foreach (var (xa, xb) in new[] { (16.1f, 17.7f), (22.3f, 23.9f) })
+        else
         {
-            KB(b, czern, xa, xb, StageH, StageH + .8f, StageZ0 + 1.0f, StageZ0 + 1.7f); B(b, blat, xa - .05f, xb + .05f, StageH + .8f, StageH + .85f, StageZ0 + .92f, StageZ0 + 1.78f);
-            for (float x = xa + .12f; x < xb - .1f; x += .22f) B(b, ledFiolet, x, x + .05f, StageH + .08f, StageH + .74f, StageZ0 + .98f, StageZ0 + 1.0f);
+            B(b, czern, 13f, 26f, StageH + .5f, StageH + 8.6f, StageZ1 - .1f, StageZ1); B(b, ekran, 13.15f, 25.85f, StageH + .65f, StageH + 8.45f, StageZ1 - .12f, StageZ1 - .1f);
+            float w = BraxChampionsLetters3D.Text(b, ledBialy, czern, "PULS", P(19.5f, StageH + 4.2f, StageZ1 - .13f), 180f, 1.3f * Skala, .05f, .14f, 0f) / Skala;
+            Puls(b, 19.5f - w * .5f - 3.2f, 19.5f - w * .5f - .3f, StageH + 5.2f, StageZ1 - .15f, 1.35f);
+            Puls(b, 19.5f + w * .5f + .3f, 19.5f + w * .5f + 3.2f, StageH + 5.2f, StageZ1 - .15f, 1.35f);
+            // (owner 16:27) the LED wall lives: 48 lit bars of an equaliser across it under the sign, a magenta frame round it
+            for (int i = 0; i < 48; i++)
+            {
+                float x = 13.55f + i * .25f, hgt = .5f + 2.3f * Mathf.Abs(Mathf.Sin(i * 1.7f) + .5f * Mathf.Sin(i * .6f)) / 1.5f;
+                B(b, i % 3 == 0 ? ledMagenta : ledFiolet, x, x + .12f, StageH + .9f, StageH + .9f + hgt, StageZ1 - .135f, StageZ1 - .12f);
+            }
+            Led(b, ledMagenta, 13.15f, StageH + .65f, StageZ1 - .13f, 25.85f, StageH + .65f, StageZ1 - .13f); Led(b, ledMagenta, 13.15f, StageH + 8.45f, StageZ1 - .13f, 25.85f, StageH + 8.45f, StageZ1 - .13f);
+            Led(b, ledMagenta, 13.15f, StageH + .65f, StageZ1 - .13f, 13.15f, StageH + 8.45f, StageZ1 - .13f); Led(b, ledMagenta, 25.85f, StageH + .65f, StageZ1 - .13f, 25.85f, StageH + 8.45f, StageZ1 - .13f);
         }
-        B(b, ledMagenta, 16.1f, 23.9f, StageH + .005f, StageH + .03f, StageZ0 + .84f, StageZ0 + .88f);
-        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + 1.1f, StageZ0 + 1.3f), 180f, 1.05f);
-        foreach (float lx in new[] { 18.05f, 21.95f }) Nova("laser_light.glb", "PULS scena | laser (klub NOVA)", P(lx, StageH + 1.1f, StageZ0 + 1.3f), 180f, .34f);
+        // (owner 1.12 16:56-16:58: "ładną, drewnianą, zrób takiego zajebistego drewna ... na nią nałożysz to na przód, po
+        // bokach drewno, u góry zajebisty sprzęt ... głośniki muszą być, cały osprzęt") THE DJ'S CONSOLE: a walnut body
+        // 7.2 x 2.05 m on the stage's front with HIS MURAL "PULS" 6 x 2 m (3 : 1, his picture 1:1) lit on its face, walnut
+        // either side of it and on its top, the DJ's riser 1 m behind it with steps at both ends; on the top the game's
+        // real gear (the NOVA club's mixer and two lasers); a warm line under the top's lip, a magenta one at the foot
+        float kz = StageZ0 + .9f;
+        KB(b, drewno, 17.6f, 22.4f, StageH, StageH + 2.05f, kz, kz + .85f); B(b, drewno, 17.5f, 22.5f, StageH + 2.05f, StageH + 2.11f, kz - .1f, kz + .95f);
+        var mural = Obraz("mural_konsola_dj");
+        if (mural)
+            b.QuadUV(mural, P(22f, StageH + 2.03f, kz - .012f), P(22f, StageH + .03f, kz - .012f), P(18f, StageH + .03f, kz - .012f), P(18f, StageH + 2.03f, kz - .012f),
+                     new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
+        else BraxBuildQuality.Warn("DO POPRAWKI PULS_MURAL_KONSOLA: " + GrafikiFolder + "mural_konsola_dj.png");
+        B(b, ledCieply, 17.6f, 22.4f, StageH + 2.02f, StageH + 2.05f, kz - .09f, kz - .06f); B(b, ledMagenta, 17.5f, 22.5f, StageH + .005f, StageH + .03f, kz - .05f, kz - .01f);
+        KB(b, drewno, 17.6f, 22.4f, StageH, StageH + 1f, kz + .85f, kz + 2.3f);                                  // the riser
+        foreach (bool prawa in new[] { false, true })
+            for (int k = 0; k < 4; k++)
+            {
+                float xa = prawa ? 22.4f + k * .2f : 17.6f - (k + 1) * .2f;
+                KB(b, drewno, xa, xa + .2f, StageH, StageH + 1f - (k + 1) * .2f, kz + .95f, kz + 2.2f);
+            }
+        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + 2.11f, kz + .42f), 180f, 1.05f);
+        foreach (float lx in new[] { 18.1f, 21.9f }) Nova("laser_light.glb", "PULS scena | laser (klub NOVA)", P(lx, StageH + 2.11f, kz + .42f), 180f, .34f);
+        // THE LOUDSPEAKERS (16:57 "głośniki muszą być"; the game's own speaker - the osiedle's and R1's black cabinet with
+        // a grille, two cones and a logo strip, BraxClaudeGlosniki - at a club's size): a stack of three each side of the
+        // stage's front, two flown from the stage's truss each side
+        foreach (float gx in new[] { 13.1f, 26.9f })
+        {
+            for (int k = 0; k < 3; k++) Glosnik(b, P(gx, StageH + .9f + k * 1.78f, StageZ0 + .75f), 180f, 3.2f);
+            W.KolizjaMM(PX(gx - .4f) * K, PX(gx + .4f) * K, (FFL0 + StageH) * K, (FFL0 + StageH + 5.4f) * K, PZ(StageZ0 + .4f) * K, PZ(StageZ0 + 1.1f) * K);
+        }
+        float yg = RoofB - FFL0 - 2.6f;
+        foreach (float gx in new[] { 14.6f, 16f, 24f, 25.4f })
+        {
+            Glosnik(b, P(gx, yg - 1.25f, StageZ0 + .3f), 180f, 2.2f);
+            b.Tube(czern, P(gx, yg - .62f, StageZ0 + .3f), P(gx, yg - .15f, StageZ0 + .3f), .03f, 6);
+        }
         // the trusses (steel lattice - structure, made here; the lamps that hang on them need real models): a ring 11 m
         // over the dance floor, a straight truss over the stage's front, hung from the roof
         float yr = RoofB - FFL0 - 2.6f; var c = P(20f, yr, 16.5f);
@@ -1039,6 +1100,48 @@ public static class BraxChampionsPuls
         b.BoxMinMax(trawa, bx0 + .12f, bx1 - .12f, Y + .3f, Y + .31f, bz0 + .12f, bz1 - .12f);
     }
 
+    /// <summary>The game's loudspeaker (the design of BraxClaudeGlosniki, the osiedle's and R1's: a black cabinet 0.34 x 0.54
+    /// x 0.30 m with a grille, a woofer and a tweeter cone and a logo strip) in this region's own mesh and materials, `s`
+    /// times its size, its centre at p (nominal metres), its front towards yaw.</summary>
+    static void Glosnik(BraxChampionsMeshBatch b, Vector3 p, float yaw, float s)
+    {
+        var r = Quaternion.Euler(0f, yaw, 0f); var przod = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(90f, 0f, 0f);
+        b.Box(czern, p, new Vector3(.34f, .54f, .30f) * s, r);
+        b.Box(siatka, p + r * new Vector3(0f, 0f, .152f) * s, new Vector3(.31f, .51f, .008f) * s, r);
+        b.Cylinder(membrana, p + r * new Vector3(0f, -.085f, .156f) * s, .105f * s, .006f * s, 20, przod);
+        b.Cylinder(membrana, p + r * new Vector3(0f, .15f, .156f) * s, .04f * s, .006f * s, 14, przod);
+        b.Box(stal, p + r * new Vector3(0f, .245f, .158f) * s, new Vector3(.12f, .012f, .004f) * s, r);
+        Glosnikow++;
+    }
+
+    /// <summary>One of the owner's pictures for PULS (his encrypted pack braxhorn-mistrzowie-puls-grafiki-20261201, staged
+    /// by install_owner_media.py), lit from behind like a printed light box; null where the pack is not restored.</summary>
+    public const string GrafikiFolder = "Assets/Source/Mistrzowie/PulsWlasciciel/grafiki/";
+    static readonly Dictionary<string, Material> obrazy = new Dictionary<string, Material>();
+    static Material Obraz(string plik)
+    {
+        if (obrazy.TryGetValue(plik, out var gotowy) && gotowy) return gotowy;
+        string path = GrafikiFolder + plik + ".png";
+        if (!File.Exists(path)) return null;
+        var ti = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (ti)
+        {
+            bool dirty = false;
+            if (ti.maxTextureSize != 2048) { ti.maxTextureSize = 2048; dirty = true; }
+            if (!ti.mipmapEnabled) { ti.mipmapEnabled = true; dirty = true; }
+            if (ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; dirty = true; }
+            if (ti.anisoLevel < 8) { ti.anisoLevel = 8; dirty = true; }
+            if (ti.npotScale != TextureImporterNPOTScale.None) { ti.npotScale = TextureImporterNPOTScale.None; dirty = true; }
+            if (dirty) ti.SaveAndReimport();
+        }
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (!tex) return null;
+        var m = BraxChampionsHarbour.Surface("puls_obraz_" + plik, new Color(.06f, .06f, .065f), .2f, 0f, new Color(.95f, .95f, .97f));
+        m.SetTexture("_MainTex", tex); m.SetTexture("_EmissionMap", tex); m.SetFloat("_SunIntensity", 0f); EditorUtility.SetDirty(m);
+        obrazy[plik] = m;
+        return m;
+    }
+
     static void Butelka(Vector3 p, int i)
     { if (R.Postaw(korzen, R.Butelka(i), "PULS bar | butelka", p, 37f * i)) Butelek++; }
 
@@ -1096,7 +1199,7 @@ public static class BraxChampionsPuls
         // bars either side of the screen, over the backstage door's height
         foreach (var (xa, xb, za, zb) in new[] { (8.3f, 31.7f, 8.3f, 8.36f), (8.3f, 31.7f, 24.64f, 24.7f), (8.3f, 8.36f, 8.36f, 24.64f), (31.64f, 31.7f, 8.36f, 24.64f) })
             B(b, ledFiolet, xa, xb, .006f, .014f, za, zb);
-        foreach (float x in new[] { 12.25f, 12.55f, 12.85f, 27.05f, 27.35f, 27.65f })
+        foreach (float x in new[] { 27.05f, 27.35f, 27.65f })                             // (the left ones made way for his mural)
             B(b, ledFiolet, x, x + .1f, StageH + 2.6f, StageH + 8.6f, StageZ1 - .03f, StageZ1);
         // plants in their pots (Poly Haven; the model is heavy, so only the two at the hall's opening - a light version first)
         foreach (float x in new[] { 13.55f, 26.45f })

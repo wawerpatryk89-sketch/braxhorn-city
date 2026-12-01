@@ -154,6 +154,30 @@ class Puls(unittest.TestCase):
                   "Plama(plamaCiepla,", "Plama(plamaFiolet,", "Latarni++"):
             self.assertIn(t, zew)
 
+    def test_the_owners_murals_console_and_speakers(self):
+        # owner 1.12 16:56-17:00: three pictures of his own - "PULS" on the DJ console's front ("ładną, drewnianą ... po
+        # bokach drewno, u góry zajebisty sprzęt ... głośniki muszą być"), the DJ and her dancers "za DJ-em. Mural, nie
+        # plakat", the stone head "na ścianę za barem ... i na to półki poukładasz". The repository is public: they live
+        # only in the encrypted pack, never in the clear.
+        pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-puls-grafiki-20261201"
+        man = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(man["files"]), ["grafiki/mural_bar.png", "grafiki/mural_konsola_dj.png", "grafiki/mural_scena.png"])
+        for part in man["parts"]:
+            self.assertEqual((pack / part["name"]).stat().st_size, part["bytes"])
+        self.assertFalse(any(ROOT.glob("unity-city/Assets/Source/Mistrzowie/PulsWlasciciel/**/*.png")))
+        inst = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
+        self.assertIn('("braxhorn-mistrzowie-puls-grafiki-20261201", "PulsWlasciciel",', inst)
+        for n in ("mural_konsola_dj", "mural_scena", "mural_bar"):
+            self.assertIn('Obraz("' + n + '")', SRC)
+        # a mural is a wall, not a poster: the stage's is 14 plan units (21 m) wide from the stage's floor up
+        self.assertIn("float mx0 = 12.3f, mx1 = 26.3f, my0 = StageH + .3f, my1 = StageH + 12.1f", SRC)
+        self.assertIn('SourceMaterial("puls_drewno", "smoked_walnut_veneer"', SRC)
+        self.assertIn("KB(b, drewno, 17.6f, 22.4f, StageH, StageH + 2.05f, kz, kz + .85f);", SRC)
+        glo = SRC[SRC.index("static void Glosnik("):SRC.index("public const string GrafikiFolder")]
+        for t in ("new Vector3(.34f, .54f, .30f) * s", "b.Cylinder(membrana,", "Glosnikow++"):
+            self.assertIn(t, glo)                                                 # the game's own speaker design, at club size
+        self.assertGreaterEqual(SRC.count("Glosnik(b, P("), 2)
+
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge
