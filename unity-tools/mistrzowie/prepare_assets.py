@@ -45,6 +45,8 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  # grey Rock Wall 16 facade and Stone Wall 04 retaining walls gone, both now the warm Rustic Stone Wall)
                  'plastered_wall_05','whitewashed_brick','rustic_stone_wall','dark_paneled_wood','wooden_floor_01','wooden_floor_02',
                  'square_tiles_03','rock_tile_floor','rough_linen',
+                 # PULS 1.12 (owner 16:19 "tam są tekstury? Marmury itd."): Poly Haven's dark veined marble slabs.
+                 'grey_cartago_03',
                  # 23.11 21:24-21:59 owner (the hill villa: "kompletnie przebudowę ... okna ... elewacja do zmiany, w środku tak
                  # samo", "nowoczesna jak wyspa"; his Poly Haven library: "ile jest zajebistych tekstur, na mury, na kostki, na
                  # podłogi"): the hill villa's own finish from his list - drystone, flagstones, herringbone, the garden path,

@@ -184,7 +184,7 @@ public static class BraxWnetrzaKit
     public static Transform Akcja(string id, string etykieta, string odpowiedz, Vector3 at, Transform mowca = null, float promien = 1.7f) { var g = new GameObject("AKCJA " + id); g.transform.SetParent(Grupa, false); g.transform.position = at; return g.transform; }
     public static Transform Obsada(string rola, Vector3 at, float yaw) { var g = new GameObject("BRAXHORN obsada: " + rola); g.transform.SetParent(Grupa, false); g.transform.position = at; return g.transform; }
     public static Light Lampa(string n, Vector3 at, float moc, float zasieg, Color? k = null)
-    { var g = new GameObject(n); g.transform.SetParent(Grupa, false); g.transform.position = at; var l = g.AddComponent<Light>(); l.range = zasieg; l.intensity = moc; return l; }
+    { var g = new GameObject(n); g.transform.SetParent(Grupa, false); g.transform.position = at; var l = g.AddComponent<Light>(); l.range = zasieg; l.intensity = moc; l.color = k ?? new Color(1f, .95f, .86f); return l; }
     public static void Napis(string t, Vector3 at, Vector3 n, float h, Color c) => Rec.Texts.Add(t + "@" + at.x.ToString("F2") + "," + at.y.ToString("F2") + "," + at.z.ToString("F2"));
     public static int Zapisz(string label) => Rec.Quads.Select(q => q.g + "|" + q.m + "|" + q.inside).Distinct().Count();
     public static class Mat { public static Material Plain(string n, Color c, float s = .7f, float m = 0f) => new Material { name = "plain:" + n }; }

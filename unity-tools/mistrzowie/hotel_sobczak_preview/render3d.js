@@ -59,17 +59,18 @@ const S2L=c=>new THREE.Color().setRGB(c[0],c[1],c[2],THREE.SRGBColorSpace);
 function cityAmbient(mat,a){
   a=a||[.60,.68,.78,.42,.40,.36,.65];
   const uSky={value:S2L(a.slice(0,3))},uGround={value:S2L(a.slice(3,6))},uAmb={value:a[6]};
-  const uSun={value:a.length>7?a[7]/2.4:1};   // the material's own _SunIntensity (a club's hall: 0 - no sun indoors; it takes the lamps with it here)
+  const uSun={value:a.length>7?a[7]/2.4:1};   // the material's own _SunIntensity (a club's hall: 0 - no sun indoors; the lamps stay)
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,{uSky,uGround,uAmb,uSun});
     const NL=String.fromCharCode(10);
-    const inject=['#include <lights_fragment_begin>',
+    // a material without the sun (uSun 0) keeps its lamps: only the directional light is scaled
+    const inject=[THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= uSun;'),
       '{ vec3 wn=inverseTransformDirection(normal,viewMatrix); irradiance+=mix(uGround,uSky,wn.y*.5+.5)*uAmb*PI; }',
       '#if defined( RE_IndirectSpecular )',
       '{ vec3 wr=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix); radiance+=mix(uGround,uSky,wr.y*.5+.5)*.4*(1.-.65*material.roughness); }',
       '#endif'].join(NL);
     sh.fragmentShader='uniform vec3 uSky;uniform vec3 uGround;uniform float uAmb;uniform float uSun;'+NL+sh.fragmentShader.replace('#include <lights_fragment_begin>',inject)
-      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+NL+'reflectedLight.directDiffuse*=uSun;reflectedLight.directSpecular*=uSun;');
+;
   };
   mat.customProgramCacheKey=()=>a.join(',');
 }
@@ -266,7 +267,7 @@ window.setup=async function(w,h){
     for(const p of scene.palms){const o=palm.clone(true);o.position.set(p[0],p[1],p[2]);o.rotation.y=p[0]*.7+p[2]*.3;if(p.length>3&&p[3]>0&&p[3]!==1)o.scale.multiplyScalar(p[3]*11/7.6);S.add(o);}   // [3]: the palm's scale (11 m = 1)
   }
   // W.Lampa: colour (1,.95,.86), ForceVertex. Unity per-vertex-light attenuation ~ 1/(1+25 d^2/r^2): decay 1, I = 2.5 x intensity
-  window.lights=scene.lights.map(l=>{const L=new THREE.PointLight(S2L([1,.95,.86]),l[4]*2.5,l[3],1);L.position.set(l[0],l[1],l[2]);L.visible=false;S.add(L);return L;});
+  window.lights=scene.lights.map(l=>{const L=new THREE.PointLight(S2L(l.length>7?[l[5],l[6],l[7]]:[1,.95,.86]),l[4]*2.5,l[3],1);L.position.set(l[0],l[1],l[2]);L.visible=false;S.add(L);return L;});
   window.R=R;window.S=S;return {materials:scene.materials.length,models:scene.models.length};
 };
 window.shot=function(v,w,h){

@@ -64,13 +64,23 @@ class Puls(unittest.TestCase):
             self.assertIn(t, klub)
         for m in ("parkiet", "posadzka", "sciana", "sufit", "blat", "welur"):
             self.assertRegex(SRC, r"Klub\(" + m + r", [0-9.]+f\)")
-        self.assertNotIn("concrete_tile_facade", SRC)                              # the walls: smooth black panels
+        self.assertNotIn("concrete_tile_facade", SRC)                              # no tile grid on the walls
+        # owner 16:19 "tam są tekstury? Marmury itd.": the hall's stone is a veined marble that shows (Poly Haven
+        # grey_cartago_03, registered for the build) - floors, walls, the galleries' fronts, the bars' fronts and tops
+        for mid in ("puls_posadzka", "puls_parkiet", "puls_sciana", "puls_czolo_kamien", "puls_marmur_bar", "puls_blat"):
+            m = re.search(r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanCartago03\)', SRC)
+            self.assertIsNotNone(m, mid); self.assertGreaterEqual(min(float(g) for g in m.groups()), .10, mid)
+        tools = ROOT / "unity-tools/mistrzowie"
+        self.assertIn("'grey_cartago_03',", (tools / "prepare_assets.py").read_text(encoding="utf-8"))
+        fx = json.loads((tools / "pbr-provider-preflight.json").read_text(encoding="utf-8"))["grey_cartago_03"]
+        for kind in ("Diffuse", "nor_gl", "Rough", "arm"):
+            self.assertTrue(fx[kind]["4k"]["jpg"]["url"].startswith("https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_cartago_03/"))
         # two floors never in one plane: the slab under the building 20 mm under the finish, which covers the whole footprint
         self.assertIn("KW(b, granit, wx0, wx1, Y - .3f, FFL0 - .02f, wz0, wz1);", SRC)
         self.assertIn("B(b, posadzka, 0f, PW, -.02f, 0f, 0f, PD);", SRC)
         # the board's hall: lit gallery fronts, slatted walls, the owner's back-bar units (his library) and the region's stool
         wyk = SRC[SRC.index("static void Wykonczenie("):SRC.index("// a box truss 0.3 m")]
-        for t in ("B(b, czolo,", "Bm(lamelaTlo,", "Lamel++"):
+        for t in ("B(b, czoloK,", "Bm(lamelaTlo,", "Lamel++"):
             self.assertIn(t, wyk)
         self.assertIn("Wykonczenie(b);", SRC)
         self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_polki_butelki_windupbird")', SRC)

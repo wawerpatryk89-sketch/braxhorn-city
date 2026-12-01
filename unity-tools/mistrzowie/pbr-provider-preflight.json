@@ -8966,5 +8966,83 @@
         }
       }
     }
+  },
+  "grey_cartago_03": {
+    "Diffuse": {
+      "4k": {
+        "jpg": {
+          "size": 9217481,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_cartago_03/grey_cartago_03_diff_4k.jpg",
+          "md5": "f46e2d873ab5a585974b2491d26cfe2e"
+        },
+        "png": {
+          "size": 84029189,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_cartago_03/grey_cartago_03_diff_4k.png",
+          "md5": "03072b79b31720d935e7732fdcb53366"
+        },
+        "exr": {
+          "size": 15749385,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_cartago_03/grey_cartago_03_diff_4k.exr",
+          "md5": "29266b36c9d050470c25ba0b98fd3c38"
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "jpg": {
+          "size": 8969736,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_cartago_03/grey_cartago_03_nor_gl_4k.jpg",
+          "md5": "088330835c0f9c41d86563ce6e639821"
+        },
+        "png": {
+          "size": 79888888,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_cartago_03/grey_cartago_03_nor_gl_4k.png",
+          "md5": "918d751834e704209c57bc8614ff6ff0"
+        },
+        "exr": {
+          "size": 19198110,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_cartago_03/grey_cartago_03_nor_gl_4k.exr",
+          "md5": "d7c45d2a64d89abdaecafd887983b70d"
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "jpg": {
+          "size": 5015043,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_cartago_03/grey_cartago_03_rough_4k.jpg",
+          "md5": "46226e5de7c62eeb8181b3b3b1cee2dc"
+        },
+        "png": {
+          "size": 26300466,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_cartago_03/grey_cartago_03_rough_4k.png",
+          "md5": "aaf92e4148330ef523ee86a15712b0a5"
+        },
+        "exr": {
+          "size": 12073616,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_cartago_03/grey_cartago_03_rough_4k.exr",
+          "md5": "c46f1b4a0c8a60447781d3190b1b63f8"
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "jpg": {
+          "size": 6512126,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/grey_cartago_03/grey_cartago_03_arm_4k.jpg",
+          "md5": "17c0ea44d02dea7c9b9cefd88e5879db"
+        },
+        "png": {
+          "size": 60716846,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/grey_cartago_03/grey_cartago_03_arm_4k.png",
+          "md5": "a631e2e319d2912089ea1d31ea76fb39"
+        },
+        "exr": {
+          "size": 10246076,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/grey_cartago_03/grey_cartago_03_arm_4k.exr",
+          "md5": "dd2f49cfe65abd758cc31f2994d05c55"
+        }
+      }
+    }
   }
 }

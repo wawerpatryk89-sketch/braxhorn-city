@@ -74,6 +74,8 @@ public static class BraxChampionsPuls
     static Material kamien, cegla, pilaster, beton, czern, stal, zloto, posadzka, parkiet, sciana, sufit, welur, dywan, blat, ledFiolet, ledMagenta,
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW;
     static Material[] snop, plama, poswiata;
+    static Material czoloK, marmurBar;
+    static readonly Vector3 MeanCartago03 = new Vector3(95, 91, 83);
     static Transform korzen;
 
     static void Materialy()
@@ -89,14 +91,21 @@ public static class BraxChampionsPuls
         stal = BraxChampionsFoundation.LibraryMetal("puls_stal", new Color(.70f, .72f, .75f));
         zloto = BraxChampionsFoundation.LibraryMetal("puls_zloto", new Color(.83f, .66f, .28f));                                      // the board's gold accents (VIP)
         // inside (plan 01 "ciemny gres / beton", "czarne panele", "okładzina akustyczna", "śliwkowy welur")
-        posadzka = BraxChampionsFoundation.Fotoskan("puls_posadzka", "granite_tile", 1.2f, new Color(.12f, .12f, .13f), BraxChampionsFoundation.MeanGraniteTile);
-        parkiet = BraxChampionsFoundation.Fotoskan("puls_parkiet", "marble_01", 3.6f, new Color(.16f, .15f, .18f), BraxChampionsFoundation.MeanMarble01);   // polished black stone (it carries the hall's violet light)
-        sciana = BraxChampionsFoundation.SourceMaterial("puls_sciana", "concrete_wall_008", 2.4f, new Color(.11f, .10f, .12f));     // smooth black panels (owner 1.12 04:26: the tile grid read as a bathroom)
+        // (owner 1.12 16:19, of the hall's picture: "patrz jak to wygląda, tam są tekstury? Marmury itd." - the scans were
+        // there but tinted so dark, and the walls so smooth, that every face read as flat colour) THE STONE MUST SHOW: the
+        // hall's floors, walls, gallery fronts, bar fronts and tops are Poly Haven's dark veined marble in large slabs
+        // (grey_cartago_03: white veins that hold under a dark tint - marble_01 is almost plain; his rule of 16.11 "tylko
+        // Poly Haven" rules out the black Marble016 of ambientCG)
+        posadzka = BraxChampionsFoundation.Fotoskan("puls_posadzka", "grey_cartago_03", 5.4f, new Color(.17f, .16f, .20f), MeanCartago03);
+        czoloK = BraxChampionsFoundation.Fotoskan("puls_czolo_kamien", "grey_cartago_03", 4.2f, new Color(.30f, .22f, .42f), MeanCartago03);
+        marmurBar = BraxChampionsFoundation.Fotoskan("puls_marmur_bar", "grey_cartago_03", 3.6f, new Color(.26f, .25f, .30f), MeanCartago03);
+        parkiet = BraxChampionsFoundation.Fotoskan("puls_parkiet", "grey_cartago_03", 6.0f, new Color(.20f, .19f, .24f), MeanCartago03);   // polished black stone (it carries the hall's violet light)
+        sciana = BraxChampionsFoundation.Fotoskan("puls_sciana", "grey_cartago_03", 4.8f, new Color(.11f, .105f, .13f), MeanCartago03);     // smooth black panels (owner 1.12 04:26: the tile grid read as a bathroom)
         sufit = BraxChampionsFoundation.SourceMaterial("puls_sufit", "concrete_wall_008", 2.4f, new Color(.09f, .085f, .10f));
         welur = BraxChampionsFoundation.Fotoskan("puls_welur", "velour_velvet", .5f, new Color(.26f, .05f, .19f), BraxChampionsFoundation.MeanVelvet);    // plum velvet, deep (04:26: it read pink)
         dywan = BraxChampionsFoundation.Fotoskan("puls_dywan", "velour_velvet", .6f, new Color(.50f, .03f, .06f), BraxChampionsFoundation.MeanVelvet);     // the red carpet
         dywanW = BraxChampionsFoundation.Fotoskan("puls_dywan_w", "velour_velvet", .6f, new Color(.50f, .03f, .06f), BraxChampionsFoundation.MeanVelvet);  // the carpet inside
-        blat = BraxChampionsFoundation.Fotoskan("puls_blat", "marble_01", 2.6f, new Color(.085f, .085f, .09f), new Vector3(178, 157, 122));               // black marble tops
+        blat = BraxChampionsFoundation.Fotoskan("puls_blat", "grey_cartago_03", 3.6f, new Color(.16f, .16f, .18f), MeanCartago03);               // black marble tops
         // the light of his board (owner's rule 10.11: the lines on his boards are LED light and may glow)
         ledFiolet = BraxChampionsHarbour.Surface("puls_led_fiolet", new Color(.62f, .16f, .95f), .3f, 0f, new Color(1.25f, .30f, 1.9f));
         ledMagenta = BraxChampionsHarbour.Surface("puls_led_magenta", new Color(.95f, .12f, .78f), .3f, 0f, new Color(1.8f, .22f, 1.4f));
@@ -116,8 +125,8 @@ public static class BraxChampionsPuls
         {
             var k = barwy[i];
             snop[i] = BraxChampionsHarbour.Surface("puls_snop_" + i, new Color(k.r, k.g, k.b, .10f), .9f, 0f, k * .85f, true);
-            plama[i] = BraxChampionsHarbour.Surface("puls_plama_" + i, new Color(k.r, k.g, k.b, .42f), .2f, 0f, k * 1.1f, true);
-            poswiata[i] = BraxChampionsHarbour.Surface("puls_poswiata_" + i, new Color(k.r, k.g, k.b, .16f), .2f, 0f, k * .9f, true);
+            plama[i] = BraxChampionsHarbour.Surface("puls_plama_" + i, new Color(k.r, k.g, k.b, .24f), .2f, 0f, k * 1.1f, true);
+            poswiata[i] = BraxChampionsHarbour.Surface("puls_poswiata_" + i, new Color(k.r, k.g, k.b, .09f), .2f, 0f, k * .9f, true);
             foreach (var m in new[] { snop[i], plama[i], poswiata[i] }) { m.SetFloat("_SunIntensity", 0f); m.SetFloat("_AmbientIntensity", 0f); EditorUtility.SetDirty(m); }
         }
         ekran = BraxChampionsHarbour.Surface("puls_ekran", new Color(.06f, .02f, .10f), .25f, 0f, new Color(.10f, .03f, .18f));        // the stage's LED wall, dark violet
@@ -136,7 +145,7 @@ public static class BraxChampionsPuls
         // (owner 1.12 04:26 "to na pewno nie wygląda tak, jak ma wyglądać": the hall read grey) THE CLUB'S OWN LIGHT: his
         // board's hall is lit by violet LED from above and its magenta bounce off the floor, not by a white room's light -
         // the surfaces of the hall take that as their irradiance (the shader has no GI: per material, as InteriorLight)
-        Klub(parkiet, 1.7f); Klub(posadzka, 1.5f); Klub(sciana, 1.25f); Klub(sufit, 1.1f); Klub(blat, 1.3f);
+        Klub(parkiet, 1.7f); Klub(posadzka, 1.5f); Klub(sciana, 1.25f); Klub(sufit, 1.1f); Klub(blat, 1.3f); Klub(czoloK, 2.0f); Klub(marmurBar, 1.8f);
         // the hall's carpet: its own warm light, without the sun as well
         BraxChampionsInteriorLight.Apply(dywanW, 1.0f); dywanW.SetFloat("_SunIntensity", 0f);
         Klub(welur, .85f);                                                              // plum stays plum in violet light (warm light browned it)
@@ -622,10 +631,10 @@ public static class BraxChampionsPuls
                 if (i == 1) for (int k = 0; k < 3; k++) Butelka(P(M(Wall + .21f), y + ys + .03f, Mathf.Lerp(z0, z1, .25f + k * .25f)), k + (prawa ? 2 : 0));
             }
         // the counter: 1.1 m, the top overhanging the guests' side, the front in plum velvet over a violet line at the foot
-        Kb(welur, 2.6f, 3.1f, .1f, 1.04f, z0, z1); Bb(blat, 2.5f, 3.35f, 1.04f, 1.1f, z0 - .05f, z1 + .05f);
+        Kb(marmurBar, 2.6f, 3.1f, .1f, 1.04f, z0, z1); Bb(blat, 2.5f, 3.35f, 1.04f, 1.1f, z0 - .05f, z1 + .05f);
         Bb(ledFiolet, 3.1f, 3.12f, .04f, .09f, z0, z1); Bb(ledFiolet, 3.33f, 3.35f, 1.0f, 1.04f, z0 - .05f, z1 + .05f);
         // the counter's returns to the back wall but a staff gap at the front end
-        Kb(welur, Wall + .62f, 2.6f, .1f, 1.04f, z1 - .5f, z1); Bb(blat, Wall + .62f, 2.6f, 1.04f, 1.1f, z1 - .55f, z1 + .05f);
+        Kb(marmurBar, Wall + .62f, 2.6f, .1f, 1.04f, z1 - .5f, z1); Bb(blat, Wall + .62f, 2.6f, 1.04f, 1.1f, z1 - .55f, z1 + .05f);
         // (step 2) the region's leather bar stools along the guests' side (owner 30.11 14:09: the stools "w dyskotece")
         for (float z = z0 + .35f; z < z1 - .25f; z += .85f / Skala) { R.HokerSkorzany(korzen, b, "PULS | bar: hoker", P(M(3.8f), y, z), prawa ? 90f : -90f); Hokerow++; }
     }
@@ -705,7 +714,7 @@ public static class BraxChampionsPuls
                 if (i == 1) for (int k = 0; k < 3; k++) Butelka(P(Mathf.Lerp(Wall + .3f, VoidX0 - .5f, .25f + k * .25f), ys + .03f, zb - .21f), k + (vip ? 1 : 3));
             }
         for (float x = Wall + .7f; x < VoidX0 - 1.4f; x += .9f / Skala) { R.HokerSkorzany(korzen, b, "PULS | bar galerii: hoker", P(x, y, zb - 3.8f), 0f); Hokerow++; }
-        KB(b, welur, Wall + .2f, VoidX0 - 1.2f, y + .1f, y + 1.04f, zb - 3.1f, zb - 2.6f); B(b, blat, Wall + .15f, VoidX0 - 1.15f, y + 1.04f, y + 1.1f, zb - 3.35f, zb - 2.5f);
+        KB(b, marmurBar, Wall + .2f, VoidX0 - 1.2f, y + .1f, y + 1.04f, zb - 3.1f, zb - 2.6f); B(b, blat, Wall + .15f, VoidX0 - 1.15f, y + 1.04f, y + 1.1f, zb - 3.35f, zb - 2.5f);
         B(b, vip ? zloto : ledFiolet, Wall + .2f, VoidX0 - 1.2f, y + .04f, y + .09f, zb - 3.12f, zb - 3.1f);
         BraxChampionsLetters3D.Text(b, vip ? zloto : ledBialy, czern, vip ? "BAR VIP" : "BAR", P((Wall + VoidX0) * .5f, y + 3.3f, zb - .08f), 180f, .3f, .03f, .14f, 0f);
     }
@@ -888,10 +897,10 @@ public static class BraxChampionsPuls
             foreach (bool prawa in new[] { false, true })
             {
                 float x0 = prawa ? VoidX1 - .03f : VoidX0, xl = prawa ? VoidX1 - .045f : VoidX0 + .03f;
-                B(b, czolo, x0, x0 + .03f, y - .9f, y - .02f, VoidZ0, ze);
+                B(b, czoloK, x0, x0 + .03f, y - .9f, y - .02f, VoidZ0, ze);
                 foreach (float yl in new[] { y - .88f, y - .08f }) B(b, ledFiolet, xl, xl + .015f, yl, yl + .04f, VoidZ0, ze);
             }
-            B(b, czolo, VoidX0 + .03f, VoidX1 - .03f, y - .9f, y - .02f, VoidZ0, VoidZ0 + .03f);
+            B(b, czoloK, VoidX0 + .03f, VoidX1 - .03f, y - .9f, y - .02f, VoidZ0, VoidZ0 + .03f);
             foreach (float yl in new[] { y - .88f, y - .08f }) B(b, ledFiolet, VoidX0 + .045f, VoidX1 - .045f, yl, yl + .04f, VoidZ0 + .03f, VoidZ0 + .045f);
             // under each gallery: a warm cove line along the outer wall and a violet one behind the front
             float yc = y - Slab;

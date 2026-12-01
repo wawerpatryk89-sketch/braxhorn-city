@@ -115,10 +115,11 @@ def main(src, out, ground=None):
                 md["quat"] = unity_to_three_quat(mo["rot"])
             models.append(md)
     lights = []
-    for x, y, z, rng, inten, tmpl in d.get("lights", []):
+    for L in d.get("lights", []):
+        x, y, z, rng, inten, tmpl = L[:6]
         if tmpl:
             y += lv[2]
-        lights.append([x, y, -z, rng, inten])
+        lights.append([x, y, -z, rng, inten] + list(L[6:9]))                     # (+ the lamp's own colour, when dumped)
     palms = [[p[0], p[1], -p[2]] + list(p[3:4]) for p in d.get("palms", [])]   # [x, y, z(, size)]
     json.dump(dict(materials=mats, models=models, lights=lights, ground=ground, palms=palms), open(out / "scene.json", "w"))
     print("materials", len(mats), "triangles", sum(m["count"] for m in mats), "models", len(models), "lights", len(lights),

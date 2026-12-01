@@ -125,7 +125,8 @@ public static class MeshDump
         sb.Write("},\"lights\":[");
         var lights = new List<string>();
         foreach (var l in root.gameObject.GetComponentsInChildren<Light>(true))
-        { var p = root.InverseTransformPoint(l.transform.position) / scale; lights.Add("[" + V(p) + "," + F(l.range / scale) + "," + F(l.intensity) + ",0]"); }
+        { var p = root.InverseTransformPoint(l.transform.position) / scale; var lc = l.color.r + l.color.g + l.color.b > 0f ? l.color : new Color(1f, .95f, .86f);   // the lamp's own colour (a club's lamps are violet)
+          lights.Add("[" + V(p) + "," + F(l.range / scale) + "," + F(l.intensity) + ",0," + F(lc.r) + "," + F(lc.g) + "," + F(lc.b) + "]"); }
         sb.Write(string.Join(",", lights) + "]}");
         sb.Flush();
         Console.WriteLine("DUMP " + file + " quads=" + mine.Count + " objects=" + objects + " meshTris=" + tris + " models=" + models.Count + " materials=" + mats.Count + " lights=" + lights.Count);
