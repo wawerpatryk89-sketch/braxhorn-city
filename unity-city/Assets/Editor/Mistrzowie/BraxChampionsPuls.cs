@@ -91,7 +91,7 @@ public static class BraxChampionsPuls
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
     // wood panels and light marble floor, the black marble of the vanities and counters in warm light, the toilets' grey
     // marble floor and violet cubicle doors
-    static Material panelKor, marmurKor, marmurWc, czarnyMarmur, drzwiWc;
+    static Material panelKor, marmurKor, marmurWc, czarnyMarmur, drzwiWc, drewnoLed;
     public static int Plaszczy;
     static Material ledZloty;
     public static int Latarni, Glosnikow, Slupkow, Flaszek, Drzwi_, Kinkietow, Zeber;
@@ -245,6 +245,8 @@ public static class BraxChampionsPuls
         czarnyMarmur = BraxChampionsFoundation.Fotoskan("puls_czarny_marmur", "grey_cartago_03", 2.4f, new Color(.08f, .075f, .08f), MeanCartago03);
         foreach (var m in new[] { panelKor, marmurKor, marmurWc, czarnyMarmur }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }
         drzwiWc = BraxChampionsHarbour.Surface("puls_drzwi_wc", new Color(.13f, .05f, .17f), .35f, 0f, new Color(.03f, .005f, .05f));
+        // the VIP wall's slats and lattice ground: wood lit warm from behind (the board: golden-brown, glowing)
+        drewnoLed = BraxChampionsHarbour.Surface("puls_drewno_led", new Color(.42f, .24f, .11f), .45f, 0f, new Color(.42f, .22f, .08f));
         BraxChampionsInteriorLight.Apply(kafel, .8f); kafel.SetFloat("_SunIntensity", 0f);
         BraxKatalog.Materials();
     }
@@ -1349,7 +1351,7 @@ public static class BraxChampionsPuls
             for (int i = 0; i < 3; i++)
             {
                 float z = 8.4f + i * 5.5f + 2.4f;
-                Loza(b, M(3f), y, z, 4.4f, 3.6f, prawa ? -90f : 90f, true, p == 2);
+                Loza(b, M(Wall + 1.85f), y, z, 4.4f, 3.6f, prawa ? -90f : 90f, true, p == 2);   // (the board's VIP: the sofa's back against the wall, the panels right over it)
                 if (i > 0) KB(b, sciana, Mathf.Min(M(.6f), M(5.4f)), Mathf.Max(M(.6f), M(5.4f)), y, y + 1.5f, z - 2.75f - .06f, z - 2.75f + .06f);
                 if (p == 2) ScianaVip(b, prawa, y, z);
             }
@@ -1374,11 +1376,11 @@ public static class BraxChampionsPuls
         // neon on black, a gold lattice lit warm, the VIP sign with its crown in a gold frame)
         float M(float x) => prawa ? PW - x : x;
         void Wb(Material m, float w0, float w1, float y0, float y1, float z0, float z1) => B(b, m, Mathf.Min(M(Wall + w0), M(Wall + w1)), Mathf.Max(M(Wall + w0), M(Wall + w1)), y0, y1, z0, z1);
-        float y0 = y + .95f, y1 = y + 3.5f, a = z - 2.2f;
+        float y0 = y + .85f, y1 = y + 3.5f, a = z - 2.2f;
         float s0 = a, s1 = a + 1.6f, p1 = a + 2.8f, l1 = a + 3.6f, zc = a + 4.0f;
-        // the slats: dark wood 11 cm, 3.75 cm joints glowing amber
-        Wb(ledCieply, 0f, .006f, y0, y1, s0, s1);
-        for (float zz = s0 + .02f; zz < s1 - .05f; zz += .1f) Wb(panelKor, .006f, .05f, y0, y1, zz, Mathf.Min(zz + .075f, s1 - .02f));
+        // the slats: wood lit warm 11 cm wide, dark joints 3.75 cm between them (the board)
+        Wb(czern, 0f, .006f, y0, y1, s0, s1);
+        for (float zz = s0 + .02f; zz < s1 - .05f; zz += .1f) Wb(drewnoLed, .006f, .05f, y0, y1, zz, Mathf.Min(zz + .075f, s1 - .02f));
         // the pulse in violet neon on black
         Wb(czern, 0f, .02f, y0, y1, s1, p1);
         float xn = prawa ? PW - Wall - .05f : Wall + .05f;
@@ -1388,7 +1390,7 @@ public static class BraxChampionsPuls
             b.Tube(ledFiolet, P(xn, (y0 + y1) * .5f + h0 * .9f, s1 + .1f + t0 * (p1 - s1 - .2f)), P(xn, (y0 + y1) * .5f + h1 * .9f, s1 + .1f + t1 * (p1 - s1 - .2f)), .022f, 6);
         }
         // the gold lattice on a warm glow
-        Wb(panelKor, 0f, .006f, y0, y1, p1, l1); Wb(ledCieply, .006f, .009f, y0, y0 + .03f, p1, l1); Wb(ledCieply, .006f, .009f, y1 - .03f, y1, p1, l1);
+        Wb(drewnoLed, 0f, .006f, y0, y1, p1, l1);
         float sz = (l1 - p1) / 2f;
         for (int i = -4; i <= 4; i++)
         {

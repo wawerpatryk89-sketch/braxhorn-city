@@ -135,7 +135,7 @@ class Puls(unittest.TestCase):
         loza = SRC[SRC.index("static void Loza("):SRC.index("Loz++;")]
         self.assertIn("Lb(sciana, x0, x0 + G, 0f, 2.3f, -hd, hd - .6f, true); Lb(zloto, x0 - .02f, x0 + G + .02f, 2.3f, 2.34f,", loza)
         vip = SRC[SRC.index("static void ScianaVip("):SRC.index("static void BarTyl(")]
-        for t in ("Wb(panelKor, .006f, .05f, y0, y1, zz,", "b.Tube(ledFiolet,", '"VIP"', "float s0 = a, s1 = a + 1.6f, p1 = a + 2.8f, l1 = a + 3.6f, zc = a + 4.0f;"):
+        for t in ("Wb(drewnoLed, .006f, .05f, y0, y1, zz,", "b.Tube(ledFiolet,", '"VIP"', "float s0 = a, s1 = a + 1.6f, p1 = a + 2.8f, l1 = a + 3.6f, zc = a + 4.0f;"):
             self.assertIn(t, vip)
         self.assertIn("ScianaVip(b", SRC)
         zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("public const float SkalaGlownej")]
