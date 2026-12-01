@@ -119,6 +119,20 @@ class Puls(unittest.TestCase):
         for f in ("dj_mixer.glb", "laser_light.glb", "CREDITS.md"):
             self.assertTrue((ROOT / "unity-city/Assets/Source/Claude/Nova" / f).is_file(), f)
 
+    def test_vip_stage_and_outside_of_16_27(self):
+        # owner 1.12 16:27 "gdzie VIP room ... gdzie zdjęcia z zewnątrz": the VIP level's boxes are alcoves (partitions
+        # 2.3 m, gold caps) under a gold-framed VIP plate; the stage's LED wall has its equaliser; outside the sides carry
+        # the neon pulse, the rear its roller shutters, DOSTAWY and wall lights, the car park a planted bed with palms
+        self.assertIn("float hs = vip ? 2.3f : 1.25f; var czapa = vip ? zloto : czern;", SRC)
+        self.assertIn('"VIP", P(M(.525f), y + 2.32f, z), prawa ? -90f : 90f, .55f', SRC)
+        self.assertIn("for (int i = 0; i < 48; i++)", SRC[SRC.index("static void Scena("):SRC.index("static void Krata(")] if "static void Krata(" in SRC else SRC)
+        zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("static void Butelka(")]
+        for t in ("b.Tube(ledMagenta, P(x, H - 5.5f + h0 * 2.4f", "B(b, roleta,", '"DOSTAWY"', "KW(b, kraweznik, bx0, bx1, Y, Y + .3f, bz0, bz1);"):
+            self.assertIn(t, zew)
+        self.assertIn("Zewnatrz2(b);", SRC)
+        self.assertIn("miejsca.Add(new Vector3(X1 - 3.9f, Y + .31f, z));", SRC)
+        self.assertIn("'painted_metal_shutter'", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
+
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge
