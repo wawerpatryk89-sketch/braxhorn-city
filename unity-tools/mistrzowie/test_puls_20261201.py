@@ -39,11 +39,17 @@ class Puls(unittest.TestCase):
         self.assertEqual((stala("DoorX0"), stala("DoorX1")), (17, 23))
         self.assertEqual((stala("VoidX0"), stala("VoidX1"), stala("VoidZ0"), stala("VoidZ1")), (8, 32, 8, 31.6))
         self.assertEqual((stala("StageX0"), stala("StageX1"), stala("StageZ0"), stala("StageZ1"), stala("StageH")), (12, 28, 25, 29, .6))
-        # plan 04: levels 0 / +4.50 / +8.80, roof underside 13.00, top 13.50, gallery slabs 0.30, stairs 26 / 24 risers
-        for t in ("F1 = FFL0 + 4.5f", "F2 = FFL0 + 8.8f", "RoofB = FFL0 + 13f", "RoofT = FFL0 + 13.5f", "Slab = .3f", "Risers = { 26, 24 }"):
+        # owner 1.12 04:51, of the pictures of the plan built 1:1: "Za mały ten budynek, to nie jest premium" - the plan's
+        # unit is 1.5 m (60 x 48 m) and the storeys higher: 0 / +5.40 / +10.40, the roof's top 16.00 (the plan: "wymiary
+        # proponowane, do zatwierdzenia"); gallery slabs 0.30, the stairs still "ok. 17-18 cm" a riser
+        self.assertEqual(stala("Skala"), 1.5)
+        self.assertIn("static float PX(float x) => BX0 + x * Skala;", SRC); self.assertIn("static float PZ(float z) => BZ0 + z * Skala;", SRC)
+        for t in ("F1 = FFL0 + 5.4f", "F2 = FFL0 + 10.4f", "RoofB = FFL0 + 15.4f", "RoofT = FFL0 + 16f", "Slab = .3f", "Risers = { 30, 28 }"):
             self.assertIn(t, SRC)
-        for n, storey in ((26, 4.5), (24, 4.3)):
-            self.assertTrue(.17 <= storey / n <= .18)                             # "ok. 17-18 cm"
+        for n, storey in ((30, 5.4), (28, 5.0)):
+            self.assertTrue(.17 <= storey / n <= .18 + 1e-9)                      # "ok. 17-18 cm"
+        # what keeps its real size although the plan grew: a tread 0.30 m, a balustrade bay at most 1.5 m
+        self.assertIn("Tread = .30f / Skala", SRC); self.assertIn("BalBay = 1.5f / Skala", SRC)
         # plans 02 / 03: no slab in the void - the galleries' slabs stop at X 8 / 32, the link at Z 8
         self.assertIn("Strop(b, y, 7f, 33f, Wall, VoidZ0);", SRC)
         self.assertIn("Strop(b, y, Wall, VoidX0, 7f, PD - Wall); Strop(b, y, VoidX1, PW - Wall, 7f, PD - Wall);", SRC)
@@ -75,7 +81,7 @@ class Puls(unittest.TestCase):
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge
-        self.assertEqual(stala("BalH"), 1.2); self.assertLessEqual(stala("BalBay"), 1.5)
+        self.assertEqual(stala("BalH"), 1.2)
         cialo = SRC[SRC.index("static void Balustrada("):SRC.index("// ================================================================ the elevations")]
         self.assertIn("int n = Mathf.Max(1, Mathf.CeilToInt(L / BalBay));", cialo)
         self.assertIn("for (int i = 0; i <= n; i++)", cialo)                      # a post at every division
@@ -93,7 +99,7 @@ class Puls(unittest.TestCase):
         self.assertEqual(L.PULS_SITE in L.MOUTH_CUTS, w_swiecie); self.assertEqual(L.PULS_DRIVE_MOUTHS[0] in L.DRIVE_MOUTHS, w_swiecie)
         # the building inside its site, the forecourt before the front, nothing on a road's sidewalk, clear of the neighbours
         bx, bz = stala("BX0"), stala("BZ0")
-        self.assertTrue(x < bx and bx + 40 < x + w and z + 10 <= bz and bz + 32 < z + d)
+        self.assertTrue(x < bx and bx + 40 * 1.5 < x + w and z + 10 <= bz and bz + 32 * 1.5 < z + d)
         self.assertGreaterEqual(z, 70 + 17); self.assertLessEqual(x + w, 800 - 17)
         self.assertGreaterEqual(x, 632 + 40)                                      # the aquapark ends at x 632
         inv = json.loads((ROOT / "unity-tools/mistrzowie/plan_inventory.json").read_text(encoding="utf-8"))["buildings"]

@@ -1,7 +1,7 @@
 #!/bin/bash
 # PODGLĄD (nie gra) dyskoteki PULS (puls_preview) - jak salon.sh. Wymaga katalogu roboczego S (poza repozytorium) z three/
 # (npm install three), skydl/sky_4k.hdr (opcja) i katalogiem puls_p z dowiązaniem Assets/Source/Mistrzowie (LetterKit.bytes).
-# Widoki: JSON [{"out","eye","target","fov"}] w metrach nominalnych (plan + 693 / 105). Nie uruchamia Unity ani builda.
+# Widoki: JSON [{"out","eye","target","fov"}] w metrach nominalnych (plan x 1.5 + 690 / 105). Nie uruchamia Unity ani builda.
 S=${PODGLAD_S:?ustaw PODGLAD_S na katalog roboczy}; R=$(cd "$(dirname "$0")/../../.." && pwd); H=$R/unity-tools/mistrzowie/hotel_sobczak_preview
 P=$R/unity-tools/mistrzowie/puls_preview
 (cd $P && timeout 600 dotnet build -c Release -nologo -v q 2>&1 | grep -E " error |Build succeeded" | sort -u | head -20)

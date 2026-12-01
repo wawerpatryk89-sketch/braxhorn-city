@@ -5,6 +5,10 @@
 plików tu nie ma; poniżej przepisane liczby i opis obrazów. Słowa właściciela: „plan budowy dyskoteki masz. Jak puścisz
 build, to dyskotekę rób”.
 
+**ZMIANA WŁAŚCICIELA 1.12.2026, 04:51 (po zdjęciach bryły 1:1): „Za mały ten budynek, to nie jest premium”.** Od tej chwili
+1 jednostka planu = **1,5 m**: budynek 60 × 48 m, parkiet 36 × 25,5 m; kondygnacje wyższe: 0 / +5,40 / +10,40, dach 16,00 m
+(`BraxChampionsPuls.Skala`). Liczby poniżej to plan właściciela w jego jednostkach.
+
 Układ planu: X poziomo 0–40, Z pionowo 0–32, **front / wejście na Z = 0**, 1 jednostka = 1 m. „Wymiary proponowane, do
 zatwierdzenia”, „plan koncepcyjny, nie projekt budowlany”.
 
