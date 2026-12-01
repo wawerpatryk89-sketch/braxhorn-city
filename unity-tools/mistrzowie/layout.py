@@ -255,3 +255,15 @@ _m,_c=_mouth('SALON_AUTO',1021.0,1027.0,320.0,-1)
 SALON_DRIVE_MOUTHS=[_m];SALON_MOUTH_CORNERS=_c
 DRIVE_MOUTHS=DRIVE_MOUTHS+SALON_DRIVE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+[SALON_SITE]+SALON_DRIVE_STRIPS+SALON_MOUTH_CORNERS
+
+# Owner 1.12.2026 03:56 (his plan PULS_plan_budowy_Unity.pdf and his board; "plan budowy dyskoteki masz ... dyskotekę rób"):
+# the discotheque PULS, a building of its own 40 x 32 m - on the free land east of the aquapark at the corner of roads Z70
+# and X800 (BraxChampionsPuls lays all its ground: the foundation lays nothing there). Its front faces road Z70; the
+# guests' car park east of it is entered straight from road Z70 across the north sidewalk (road edge z 80) into its 6 m
+# aisle x 757..763. Must match the C# (BraxChampionsPuls.X0/X1/Z0/Z1, AisleX0/AisleX1, RoadZEdge; test_puls_20261201.py).
+PULS_SITE=(683.0,87.0,100.0,78.0)
+PULS_DRIVE_STRIPS=[(757.0,80.0,6.0,7.0)]
+_m,_c=_mouth('PULS',757.0,763.0,80.0,1)
+PULS_DRIVE_MOUTHS=[_m];PULS_MOUTH_CORNERS=_c
+DRIVE_MOUTHS=DRIVE_MOUTHS+PULS_DRIVE_MOUTHS
+MOUTH_CUTS=MOUTH_CUTS+[PULS_SITE]+PULS_DRIVE_STRIPS+PULS_MOUTH_CORNERS

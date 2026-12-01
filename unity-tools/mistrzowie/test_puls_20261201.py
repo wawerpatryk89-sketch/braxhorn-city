@@ -1,0 +1,94 @@
+"""MIASTO MISTRZÓW - the discotheque PULS (owner 1.12.2026 03:36 "plan budowy dyskoteki masz. Jak puścisz build, to
+dyskotekę rób"; 03:56 his plan PULS_plan_budowy_Unity.pdf and his board of nine pictures - encrypted pack
+braxhorn-mistrzowie-puls-plan-20261201, the numbers in docs/zlecenia/MISTRZOWIE_PULS_PLAN_20261201.md).
+The generator keeps the plan's numbers, the site matches the layout, nothing is faked from blocks. Static, no Unity."""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "unity-tools/mistrzowie"))
+import layout as L  # noqa: E402
+
+SRC = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPuls.cs").read_text(encoding="utf-8")
+
+
+def stala(nazwa):
+    m = re.search(r"\b" + nazwa + r" = ([-0-9.]+)f", SRC)
+    assert m, nazwa
+    return float(m.group(1))
+
+
+class Puls(unittest.TestCase):
+    def test_plan_saved_encrypted_and_written_out(self):
+        pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-puls-plan-20261201"
+        m = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(m["files"]), ["puls/zrodlo/PULS_plan_budowy_Unity.pdf", "puls/zrodlo/PULS_plansza_wlasciciel.png"])
+        self.assertEqual(sorted(p.name for p in pack.iterdir()), ["manifest.json", "part-000.cms", "recipient.crt", "recipient.pem.enc"])
+        # the repository is public: his files nowhere in the clear
+        self.assertFalse([p for p in (ROOT / "docs").rglob("*PULS*") if p.suffix.lower() in (".pdf", ".png", ".jpg")])
+        doc = (ROOT / "docs/zlecenia/MISTRZOWIE_PULS_PLAN_20261201.md").read_text(encoding="utf-8")
+        for t in ("40 × 32 m", "X 8–32, Z 8–25", "X 12–28, Z 25–29", "4,80 × 4,80 m", "13,50 m", "26 / 24 stopnie"):
+            self.assertIn(t, doc)
+
+    def test_the_plans_numbers(self):
+        # plan 01: 40 x 32 m, walls 0.40, entrance X 17..23, dance floor / void X 8..32 from Z 8, stage X 12..28, Z 25..29, +0.60
+        self.assertEqual((stala("PW"), stala("PD"), stala("Wall")), (40, 32, .4))
+        self.assertEqual((stala("DoorX0"), stala("DoorX1")), (17, 23))
+        self.assertEqual((stala("VoidX0"), stala("VoidX1"), stala("VoidZ0"), stala("VoidZ1")), (8, 32, 8, 31.6))
+        self.assertEqual((stala("StageX0"), stala("StageX1"), stala("StageZ0"), stala("StageZ1"), stala("StageH")), (12, 28, 25, 29, .6))
+        # plan 04: levels 0 / +4.50 / +8.80, roof underside 13.00, top 13.50, gallery slabs 0.30, stairs 26 / 24 risers
+        for t in ("F1 = FFL0 + 4.5f", "F2 = FFL0 + 8.8f", "RoofB = FFL0 + 13f", "RoofT = FFL0 + 13.5f", "Slab = .3f", "Risers = { 26, 24 }"):
+            self.assertIn(t, SRC)
+        for n, storey in ((26, 4.5), (24, 4.3)):
+            self.assertTrue(.17 <= storey / n <= .18)                             # "ok. 17-18 cm"
+        # plans 02 / 03: no slab in the void - the galleries' slabs stop at X 8 / 32, the link at Z 8
+        self.assertIn("Strop(b, y, 7f, 33f, Wall, VoidZ0);", SRC)
+        self.assertIn("Strop(b, y, Wall, VoidX0, 7f, PD - Wall); Strop(b, y, VoidX1, PW - Wall, 7f, PD - Wall);", SRC)
+        # three boxes a side on each gallery, six booths a side on the ground: 2 x (2 x 3 + 6) = 24
+        self.assertIn("for (int p = 1; p <= 2; p++) Galeria(b, p);", SRC)
+
+    def test_balustrades_in_bays_with_posts(self):
+        # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
+        # solid below, metal above, a violet line on the gallery's edge
+        self.assertEqual(stala("BalH"), 1.2); self.assertLessEqual(stala("BalBay"), 1.5)
+        cialo = SRC[SRC.index("static void Balustrada("):SRC.index("// ================================================================ the elevations")]
+        self.assertIn("int n = Mathf.Max(1, Mathf.CeilToInt(L / BalBay));", cialo)
+        self.assertIn("for (int i = 0; i <= n; i++)", cialo)                      # a post at every division
+        self.assertIn("b.Tube(ledFiolet", cialo)
+
+    def test_site_matches_the_layout_and_is_registered(self):
+        x, z, w, d = L.PULS_SITE
+        self.assertEqual((stala("X0"), stala("X1"), stala("Z0"), stala("Z1")), (x, x + w, z, z + d))
+        self.assertEqual(L.PULS_DRIVE_STRIPS, [(stala("AisleX0"), stala("RoadZEdge"), stala("AisleX1") - stala("AisleX0"), 7.0)])
+        self.assertIn(L.PULS_SITE, L.MOUTH_CUTS); self.assertIn(L.PULS_DRIVE_MOUTHS[0], L.DRIVE_MOUTHS)
+        # the building inside its site, the forecourt before the front, nothing on a road's sidewalk, clear of the neighbours
+        bx, bz = stala("BX0"), stala("BZ0")
+        self.assertTrue(x < bx and bx + 40 < x + w and z + 10 <= bz and bz + 32 < z + d)
+        self.assertGreaterEqual(z, 70 + 17); self.assertLessEqual(x + w, 800 - 17)
+        self.assertGreaterEqual(x, 632 + 40)                                      # the aquapark ends at x 632
+        inv = json.loads((ROOT / "unity-tools/mistrzowie/plan_inventory.json").read_text(encoding="utf-8"))["buildings"]
+        for b in inv:
+            poza = b["x"] + b["w"] / 2 <= x or b["x"] - b["w"] / 2 >= x + w or b["z"] + b["d"] / 2 <= z or b["z"] - b["d"] / 2 >= z + d
+            self.assertTrue(poza, b["id"])
+        builds = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuildings.cs").read_text(encoding="utf-8")
+        self.assertEqual(builds.count("BraxChampionsPuls.Zbuduj(null)"), 1)
+        self.assertTrue((ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPuls.cs.meta").exists())
+
+    def test_nothing_faked_and_every_surface_a_scan(self):
+        # the owner's rules: no props made of blocks (the lamps, loudspeakers, players wait for real models), every surface
+        # textured, the lines of his board are LED light, black is black
+        for brak in ("moving heads", "loudspeakers", "basins and toilets"):
+            self.assertIn(brak, SRC[:SRC.index("public static class")])
+        mat = SRC[SRC.index("static void Materialy()"):SRC.index("// ---- plan coordinates")]
+        self.assertGreaterEqual(mat.count("Fotoskan(") + mat.count("SourceMaterial(") + mat.count("LibraryMetal("), 18)
+        for led in ("puls_led_fiolet", "puls_led_magenta", "puls_led_bialy"):
+            self.assertIn(led, mat)
+        self.assertIn('"velour_velvet"', mat)                                    # "śliwkowy welur"
+        self.assertNotIn("PrimitiveType", SRC)
+
+
+if __name__ == "__main__":
+    unittest.main()
