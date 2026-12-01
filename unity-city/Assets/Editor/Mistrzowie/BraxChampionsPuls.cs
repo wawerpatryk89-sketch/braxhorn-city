@@ -138,7 +138,7 @@ public static class BraxChampionsPuls
         // Tile), its colour from the club's violet light; the walls and piers matt charcoal; the galleries' fronts grey stone
         posadzka = BraxChampionsFoundation.Fotoskan("puls_posadzka", "granite_tile", 4.2f, new Color(.19f, .19f, .20f), BraxChampionsFoundation.MeanGraniteTile);
         czoloK = BraxChampionsFoundation.Fotoskan("puls_czolo_kamien", "grey_cartago_03", 4.2f, new Color(.30f, .29f, .32f), MeanCartago03);   // the board's grey stone fronts
-        marmurBar = BraxChampionsFoundation.Fotoskan("puls_marmur_bar", "grey_cartago_03", 3.6f, new Color(.26f, .25f, .30f), MeanCartago03);
+        marmurBar = BraxChampionsFoundation.Fotoskan("puls_marmur_bar", "grey_cartago_03", 3.6f, new Color(.30f, .28f, .33f), MeanCartago03);
         parkiet = BraxChampionsFoundation.Fotoskan("puls_parkiet", "granite_tile", 4.2f, new Color(.17f, .17f, .18f), BraxChampionsFoundation.MeanGraniteTile);
         // (owner 1.12 17:31: "podłoga mogła być chyba w innym kolorze niż ściany"; 18:13: "kto kazał ci w ogóle zmieniać
         // ściany w środku na cegłę?" - the dark wood panels put on the walls at 17:31 read as brick and were never asked
@@ -225,7 +225,7 @@ public static class BraxChampionsPuls
         // board's hall is lit by violet LED from above and its magenta bounce off the floor, not by a white room's light -
         // the surfaces of the hall take that as their irradiance (the shader has no GI: per material, as InteriorLight)
         Klub(parkiet, 1.15f, KlubPodlogaNiebo); Klub(posadzka, 1.0f, KlubPodlogaNiebo); Klub(sufit, 1.1f); Klub(blat, 1.3f); Klub(czoloK, 1.0f);
-        Klub(marmurBar, 1.5f);                                                          // black marble, white veins, washed pink-violet (the board's bar)
+        Klub(marmurBar, 1.8f);                                                          // black marble, white veins, washed pink-violet (the board's bar)
         // the black marble of the walls stands in the warm light of the gold wall lights, not in the floor's violet
         BraxChampionsInteriorLight.Apply(sciana, .75f); sciana.SetFloat("_SunIntensity", 0f);
         // the hall's carpet: its own warm light, without the sun as well
@@ -240,8 +240,8 @@ public static class BraxChampionsPuls
         // the toilets' walls: large dark stone tiles (the board)
         kafel = BraxChampionsFoundation.Fotoskan("puls_wc_kafel", "granite_tile", 3.2f, new Color(.17f, .15f, .13f), BraxChampionsFoundation.MeanGraniteTile);   // (the board: warm brown-grey)
         panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_drewno", "lacquered_cherry_wood", 1.2f, new Color(.13f, .08f, .055f), MeanWisnia);
-        marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "grey_cartago_03", 3.0f, new Color(.62f, .58f, .54f), MeanCartago03);
-        marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "grey_cartago_03", 3.0f, new Color(.36f, .35f, .36f), MeanCartago03);
+        marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "marble_01", 2.4f, new Color(.76f, .74f, .71f), BraxChampionsFoundation.MeanMarble01);   // (the board: light polished marble, quiet veins)
+        marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "marble_01", 2.4f, new Color(.29f, .28f, .30f), BraxChampionsFoundation.MeanMarble01);   // (the board: dark grey polished marble)
         czarnyMarmur = BraxChampionsFoundation.Fotoskan("puls_czarny_marmur", "grey_cartago_03", 2.4f, new Color(.08f, .075f, .08f), MeanCartago03);
         foreach (var m in new[] { panelKor, marmurKor, marmurWc, czarnyMarmur }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }
         drzwiWc = BraxChampionsHarbour.Surface("puls_drzwi_wc", new Color(.13f, .05f, .17f), .35f, 0f, new Color(.03f, .005f, .05f));
@@ -1261,7 +1261,8 @@ public static class BraxChampionsPuls
         b.Tube(ledBialy, H(0f, .05f), H(0f, .16f), .02f, 6);
         for (int i = 0; i < 8; i++) { float a0 = i * Mathf.PI / 5f, a1 = (i + 1) * Mathf.PI / 5f; b.Tube(ledBialy, H(.05f * Mathf.Sin(a0) / Skala, .21f + .05f * Mathf.Cos(a0)), H(.05f * Mathf.Sin(a1) / Skala, .21f + .05f * Mathf.Cos(a1)), .02f, 6); }
         foreach (float zl in new[] { 1.25f, 5.75f }) B(b, ledCieply, x + .22f, x + .27f, .8f, 2.6f, zl - .04f, zl + .04f);
-        foreach (float zl in new[] { 1.4f, 5.6f }) B(b, ledFiolet, x + .22f, x + .25f, .1f, h1() - .1f, zl - .02f, zl + .02f);
+        B(b, ledFiolet, x + .22f, x + .25f, 2.5f, 2.55f, 1.4f, 5.6f);                    // (the board: violet along the window's head)
+        B(b, zloto, x - .02f, x + .02f, 1.1f, 2.55f, 3.47f, 3.53f);                      // the gold mullion between its two windows
         // the coats on two gold rails, warm spots over them
         var ctx = new BraxKatalog.Ctx { m = b, root = korzen, cols = korzen, unit = K, water = null, inst = korzen, seat = (p, f, l) => { } };
         BraxKatalog.ClothesMaterials();
@@ -1387,7 +1388,7 @@ public static class BraxChampionsPuls
             b.Tube(ledFiolet, P(xn, (y0 + y1) * .5f + h0 * .9f, s1 + .1f + t0 * (p1 - s1 - .2f)), P(xn, (y0 + y1) * .5f + h1 * .9f, s1 + .1f + t1 * (p1 - s1 - .2f)), .022f, 6);
         }
         // the gold lattice on a warm glow
-        Wb(lamelaTlo, 0f, .006f, y0, y1, p1, l1);
+        Wb(panelKor, 0f, .006f, y0, y1, p1, l1); Wb(ledCieply, .006f, .009f, y0, y0 + .03f, p1, l1); Wb(ledCieply, .006f, .009f, y1 - .03f, y1, p1, l1);
         float sz = (l1 - p1) / 2f;
         for (int i = -4; i <= 4; i++)
         {
