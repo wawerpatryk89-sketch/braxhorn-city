@@ -82,9 +82,12 @@ public static class BraxChampionsPuls
     {
         // outside (plan 04 "grafitowy kamień / cegła klinkierowa", "pionowe panele z betonu architektonicznego"; the board:
         // light stone piers) - every surface a scan
-        kamien = BraxChampionsFoundation.Fotoskan("puls_kamien", "granite_tile", 1.2f, new Color(.13f, .13f, .14f), BraxChampionsFoundation.MeanGraniteTile);
-        cegla = BraxChampionsFoundation.SourceMaterial("puls_cegla", "whitewashed_brick", 1.6f, new Color(.20f, .19f, .20f));          // graphite clinker
-        pilaster = BraxChampionsFoundation.Fotoskan("puls_pilaster", "granite_tile_04", 2f, new Color(.66f, .65f, .64f), BraxChampionsFoundation.MeanGraniteTile04);
+        // (owner 1.12 16:48, of the six pictures: "stanowczo nie. Z zewnątrz ... nie ma tam wykończenia, jakieś szare
+        // słupy") THE STONE OF HIS BOARD: the body in dark coursed stone blocks, the piers in cream ashlar - real masonry
+        // scans the region already has, instead of near-black tiles and grey tile strips
+        kamien = BraxChampionsFoundation.SourceMaterial("puls_kamien", "rustic_stone_wall", 3.4f, new Color(.31f, .34f, .43f));
+        cegla = BraxChampionsFoundation.SourceMaterial("puls_cegla", "rustic_stone_wall", 3.0f, new Color(.25f, .28f, .37f));          // the wings and sides: the same stone, a shade darker
+        pilaster = BraxChampionsFoundation.SourceMaterial("puls_pilaster", "sandstone_blocks_08", 2.6f, new Color(.97f, .94f, .90f));   // cream ashlar (the board's piers)
         beton = BraxChampionsFoundation.SourceMaterial("puls_beton", "concrete_wall_008", 2.4f, new Color(.17f, .17f, .19f));        // dark panels (the board; the light tint read grey-brown)
         dach = BraxChampionsFoundation.SourceMaterial("puls_dach", "concrete_floor_02", 2f, new Color(.5f, .5f, .52f));
         czern = BraxChampionsFoundation.LibraryMetal("puls_czern", new Color(.05f, .05f, .055f));                                     // black metal (doors, frames, trusses)
@@ -111,7 +114,7 @@ public static class BraxChampionsPuls
         ledMagenta = BraxChampionsHarbour.Surface("puls_led_magenta", new Color(.95f, .12f, .78f), .3f, 0f, new Color(1.8f, .22f, 1.4f));
         ledBialy = BraxChampionsHarbour.Surface("puls_led_bialy", new Color(1f, .98f, .96f), .3f, 0f, new Color(1.7f, 1.65f, 1.6f));
         ledCieply = BraxChampionsHarbour.Surface("puls_led_cieply", new Color(1f, .90f, .74f), .3f, 0f, new Color(1.5f, 1.2f, .85f)); // the piers' wall lights
-        panelFiolet = BraxChampionsHarbour.Surface("puls_panel_fiolet", new Color(.34f, .08f, .52f), .42f, .15f, new Color(.30f, .06f, .48f));   // the recesses' faceted panels, lit violet
+        panelFiolet = BraxChampionsHarbour.Surface("puls_panel_fiolet", new Color(.26f, .07f, .42f), .42f, .15f, new Color(.17f, .035f, .30f));   // the recesses' faceted panels, lit violet (16:48: deeper, they glared)
         // step 2 (the board's hall): the galleries' fronts are stone washed violet by the LED lines over and under them; the
         // slatted walls behind the booths glow warm between black slats
         czolo = BraxChampionsHarbour.Surface("puls_czolo", new Color(.20f, .11f, .30f), .5f, 0f, new Color(.13f, .04f, .22f));
@@ -857,7 +860,7 @@ public static class BraxChampionsPuls
     static void Zielen(Transform g, BraxChampionsMeshBatch b)
     {
         float cx = PX((DoorX0 + DoorX1) * .5f), yl = FFL0 + .31f;
-        foreach (float dx in new[] { -13f, 13f })
+        foreach (float dx in new[] { -24f, 24f })                                       // (16:48: clear of the sign - they stood before its letters)
         {
             var p = new Vector3(cx + dx, FFL0, Z0 + 7.5f);
             b.Cylinder(stal, p, .07f, 10f, 12); W.Kolizja((p + Vector3.up * 1.2f) * K, new Vector3(.3f, 2.4f, .3f) * K, Quaternion.identity);
@@ -946,6 +949,20 @@ public static class BraxChampionsPuls
     static void Zewnatrz2(BraxChampionsMeshBatch b)
     {
         float H = RoofT - FFL0; const float d = .12f;
+        // (16:48 "nie ma tam wykończenia") the finish of a built house: a black metal coping standing out over every wall's
+        // head, two string courses of the cream stone round the whole building, a dark stone base block under every pier
+        float o = d + .28f;
+        B(b, czern, -o, PW + o, H - .04f, H + .2f, -o, -d); B(b, czern, -o, PW + o, H - .04f, H + .2f, PD + d, PD + o);
+        B(b, czern, -o, -d, H - .04f, H + .2f, -d, PD + d); B(b, czern, PW + d, PW + o, H - .04f, H + .2f, -d, PD + d);
+        B(b, czern, 8.8f, 31.2f, H + .96f, H + 1.2f, -d - .7f, -d - .5f);                // the centre block's own, over its sign
+        foreach (float yg in new[] { DoorH + 2.1f, H - 1.25f })
+        {
+            B(b, pilaster, -d - .06f, 9f, yg, yg + .22f, -d - .06f, -d); B(b, pilaster, 31f, PW + d + .06f, yg, yg + .22f, -d - .06f, -d);
+            B(b, pilaster, -d - .06f, -d, yg, yg + .22f, -d, PD + d); B(b, pilaster, PW + d, PW + d + .06f, yg, yg + .22f, -d, PD + d);
+            B(b, pilaster, -d - .06f, PW + d + .06f, yg, yg + .22f, PD + d, PD + d + .06f);
+        }
+        foreach (var (px, sz) in new[] { (0f, 1f), (6f, 3f), (31f, 3f), (39f, 1f) }) B(b, kamien, px - .06f, px + sz + .06f, 0f, .9f, -d - .45f, -d);
+        foreach (float px in new[] { 9f, 30f }) B(b, kamien, px - .06f, px + 1.06f, 0f, .9f, -d - .95f, -d - .5f);
         // the sides' neon pulse (the board's side view): over the bay Z 12..18, standing proud of the pier line
         foreach (bool prawa in new[] { false, true })
         {

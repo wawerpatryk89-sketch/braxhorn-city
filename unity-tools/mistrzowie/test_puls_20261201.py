@@ -133,6 +133,22 @@ class Puls(unittest.TestCase):
         self.assertIn("miejsca.Add(new Vector3(X1 - 3.9f, Y + .31f, z));", SRC)
         self.assertIn("'painted_metal_shutter'", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
 
+    def test_the_outside_is_masonry_not_grey_strips(self):
+        # owner 1.12 16:48, of the six pictures: "stanowczo nie. Z zewnątrz, co to jest? Nie ma tam wykończenia, jakieś
+        # szare słupy" - the body is dark coursed stone, the piers cream ashlar (real masonry scans), with a coping, two
+        # string courses and base blocks; no grey tile strips, no near-black tiles
+        self.assertIn('SourceMaterial("puls_kamien", "rustic_stone_wall"', SRC)
+        self.assertIn('SourceMaterial("puls_cegla", "rustic_stone_wall"', SRC)
+        self.assertIn('SourceMaterial("puls_pilaster", "sandstone_blocks_08"', SRC)
+        self.assertNotIn('"puls_pilaster", "granite_tile_04"', SRC)
+        zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("static void Butelka(")]
+        self.assertIn("foreach (float yg in new[] { DoorH + 2.1f, H - 1.25f })", zew)      # the string courses
+        self.assertIn("B(b, czern, -o, PW + o, H - .04f, H + .2f, -o, -d);", zew)           # the coping
+        tools = (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8")
+        for slug in ("'rustic_stone_wall'", "'sandstone_blocks_08'"):
+            self.assertIn(slug, tools)
+        self.assertIn("foreach (float dx in new[] { -24f, 24f })", SRC)                    # the flags clear of the sign
+
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge
