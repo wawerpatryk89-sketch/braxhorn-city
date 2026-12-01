@@ -265,7 +265,10 @@ public static class BraxChampionsPuls
         marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "marble_01", 2.4f, new Color(.76f, .74f, .71f), BraxChampionsFoundation.MeanMarble01);   // (the board: light polished marble, quiet veins)
         marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "grey_cartago_03", 2.4f, new Color(.09f, .085f, .095f), MeanCartago03);   // (20:03: black marble, no grey)   // (the board: dark grey polished marble)
         foreach (var m in new[] { panelKor, marmurKor, marmurWc }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }
-        drzwiWc = BraxChampionsHarbour.Surface("puls_drzwi_wc", new Color(.13f, .05f, .17f), .35f, 0f, new Color(.03f, .005f, .05f));
+        // (23:21 "czy wszędzie są tekstury": the cubicle doors were a flat colour) the board's violet doors as violet-stained
+        // lacquered wood - Poly Haven's Lacquered Cherry Wood, its grain under the stain
+        drzwiWc = BraxChampionsFoundation.Fotoskan("puls_drzwi_wc", "lacquered_cherry_wood", 1.2f, new Color(.13f, .05f, .17f), MeanWisnia);
+        BraxChampionsInteriorLight.Apply(drzwiWc, .95f); drzwiWc.SetFloat("_SunIntensity", 0f);
         // the VIP wall's slats and lattice ground: wood lit warm from behind (the board: golden-brown, glowing)
         drewnoLed = BraxChampionsHarbour.Surface("puls_drewno_led", new Color(.42f, .24f, .11f), .45f, 0f, new Color(.42f, .22f, .08f));
         BraxChampionsInteriorLight.Apply(kafel, .8f); kafel.SetFloat("_SunIntensity", 0f);
