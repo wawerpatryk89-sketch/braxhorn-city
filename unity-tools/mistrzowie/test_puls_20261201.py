@@ -340,10 +340,12 @@ class Puls(unittest.TestCase):
         self.assertEqual(SRC.count('Drzwi(b, '), 7)   # (+22:36 the cashier's door behind the cash desk)
         self.assertIn('Drzwi(b, false, 26.8f, .2f, .52f, 1.14f, .02f, 2.1f, -1, "PERSONEL", true, false, true, czern);', SRC)
         self.assertIn('Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f), (.52f, 1.14f, 2.15f));', SRC)
-        # (22:36 "ten napis kasa ... widzisz sam") the sign on a carrier with LED lines, as the cloakroom's; (22:36 "szatnie też
-        # w innym kolorze") the cloakroom's wood a material of its own, for his choice
-        self.assertIn('BraxChampionsLetters3D.Text(b, ledBialy, czern, "KASA", P(25.7f, 3.21f, Wall + .085f)', SRC)
-        self.assertIn('szatniaMat = BraxChampionsFoundation.Fotoskan("puls_szatnia_drewno",', SRC)
+        # (22:42 "napis szatnia, wypierdolić ... napis kasa, wypierdolić. Kasa, lampy, wypierdolić"; "szatnia 2") no signs, no
+        # pendants at the cash desk; the cloakroom's flutes and pillars in the bar's black marble with white veins
+        self.assertNotIn('"KASA"', SRC); self.assertNotIn('"SZATNIA"', SRC); self.assertNotIn("Lampa(b, P(lx", SRC)
+        sz = SRC[SRC.index("static void Szatnia("):SRC.index("static void Toalety(")]
+        self.assertIn("B(b, marmurBar, x + .2f, x + .235f, .06f, 1.0f, z, z + .05f);", sz); self.assertIn("KB(b, marmurBar, x + .2f, x + .37f, 0f, h1(), zp, zp + .27f);", sz)
+        self.assertNotIn("panelKor", sz)
         drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
         for t in ("AddComponent<BraxCityDoor>()", "drzwi.leaves = zawiasy; drzwi.sides = strony;", "AddComponent<BoxCollider>()", "SetStaticEditorFlags"):
             self.assertIn(t, drz)
@@ -387,7 +389,7 @@ class Puls(unittest.TestCase):
         dj = SRC[SRC.index("srodek = Obraz(\"konsola_srodek\")") - 3000:SRC.index("srodek = Obraz(\"konsola_srodek\")")]
         self.assertNotIn("marmurBar", dj); self.assertNotIn("blatStol", dj)
         sz = SRC[SRC.index("static void Szatnia("):SRC.index("static void Toalety(")]
-        for t in ('"SZATNIA"', "BraxKatalog.Garment(ctx,", "Plaszczy = n;"):
+        for t in ("BraxKatalog.Garment(ctx,", "Plaszczy = n;"):
             self.assertIn(t, sz)
         kor = SRC[SRC.index("static void Korytarz("):SRC.index("static void Szatnia(")]
         for t in ('Obraz("tancerz_" + nr++)', "b.Tube(dywan,", "Doniczka(b,"):
