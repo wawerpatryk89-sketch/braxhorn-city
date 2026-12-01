@@ -736,10 +736,21 @@ public static class BraxChampionsPuls
             Bf(b, f, czern, 22.8f, 25.2f, 3.05f, 3.3f, wb, wb + .75f); Bf(b, f, ledCieply, 23.0f, 25.0f, 3.03f, 3.05f, wb + .15f, wb + .7f);
             Filar(b, f, 30f, PD, HA + 1.2f, PBok, 5.5f, 1);
         }
-        // ---- BACK (the board's car park view): dark stone, warm wall lights in pairs, its coping, two roller shutters
+        // ---- BACK (the board's car park view) - (owner 1.12 23:04-23:08: the long back wall was one bare black plane, "do
+        // poprawy") built as the sides are: the dark stone face and its plinth, seven light stone piers 1.45 units (2.2 m)
+        // proud 0.6 m with their wall lights, the front's violet faceted panels between them from the ground to the violet
+        // line under the coping - over the delivery door (X 3-5.4) and the two roller shutters (X 14.6-17.5, 22.6-25.5) only
+        // from above their heads, so every opening stays as it is
         Bf(b, 3, kamien, 0f, PW, 0f, HA, 0f, Ok); Bf(b, 3, cegla, 0f, PW, 0f, Cokol, Ok, Ok + .05f);
         Bf(b, 3, czern, -.08f, PW + .08f, HA, HA + .08f, 0f, Ok + .06f);
-        for (float x = 3f; x < PW - 2f; x += 4f) KinkietF(b, 3, x, 4.2f, Ok);
+        foreach (var (u0, u1) in new[] { (0f, 1.45f), (6.0f, 7.45f), (11.9f, 13.35f), (19.4f, 20.85f), (26.8f, 28.25f), (32.65f, 34.1f), (38.55f, 40f) })
+            Filar(b, 3, u0, u1, HA + 1.2f, PBok, 5.5f, 1);
+        foreach (var (u0, u1, y0) in new[] { (1.45f, 6.0f, 3.2f), (7.45f, 11.9f, .12f), (13.35f, 19.4f, 4.4f), (20.85f, 26.8f, 4.4f), (28.25f, 32.65f, .12f), (34.1f, 38.55f, .12f) })
+        {
+            FasetyF(b, 3, u0 + .15f, u1 - .15f, y0, HA - .25f, Ok);
+            Bf(b, 3, ledFiolet, u0, u1, HA - .12f, HA - .01f, Ok, Ok + .02f);
+            Zeber++;
+        }
         foreach (int f in new[] { 1, 2 }) Bf(b, f, czern, -.08f, PD + .08f, HA, HA + .08f, 0f, Ok + .06f);
         // the planted beds at the front's foot (the board: low clipped shrubs before the wings, bollard lights before them)
         Rabaty(b);

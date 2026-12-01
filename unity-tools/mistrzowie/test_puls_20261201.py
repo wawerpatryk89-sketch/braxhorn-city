@@ -252,7 +252,9 @@ class Puls(unittest.TestCase):
                   "new[] { (-Ok, 2.4f), (5.65f, 7.1f), (10.35f, 11.8f), (15.05f, 16.5f) }",
                   "new[] { (2.4f, 5.65f), (7.1f, 10.35f), (11.8f, 15.05f), (16.5f, 19.75f), (26.75f, 30f) }",
                   "FasetyF(b, f, u0 + .15f, u1 - .15f, .12f, HA - .25f, Ok);",            # 19:15 "między filarami ... fioletowe", 19:33 "od góry do dołu"
-                  "float hb = HA + 2.4f, wb = Ok + PBlok;", "KinkietF(b, 3, x, 4.2f, Ok);", "Rabaty(b);"):
+                  "float hb = HA + 2.4f, wb = Ok + PBlok;", "Rabaty(b);",
+                  # (23:08 "tam do poprawy") the back as the sides: seven piers, violet facets, over the openings only above them
+                  "Filar(b, 3, u0, u1, HA + 1.2f, PBok, 5.5f, 1);", "FasetyF(b, 3, u0 + .15f, u1 - .15f, y0, HA - .25f, Ok);"):
             self.assertIn(t, ele)
         self.assertNotIn("Zebra(b, f,", ele)                                     # 19:33 "te między filarami, co są wszystkie": all violet
         self.assertAlmostEqual(2.4 + 4 * 3.25 + 3 * 1.45 + 7 + 3.25 + 2, 32, delta=.01)
