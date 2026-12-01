@@ -1,0 +1,152 @@
+name: ARENA (osobna gra) - podglad interfejsu Unity 1:1 (zrzuty, bez APK)
+
+# Braxhorn Arena to OSOBNA gra (repo wawerpatryk89-sketch/braxhorn-arena).
+# Ten workflow NIE buduje APK. Buduje szybkiego gracza Linux z interfejsem przeniesionym
+# 1:1 z oryginalnej gry v271 i zapisuje zrzuty ekranów do porównania z oryginałem.
+# Kod miasta nie jest używany ani zmieniany. Licencja Unity z sekretów tego repo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      arena_ref:
+        description: 'Galaz/commit repo braxhorn-arena'
+        required: false
+        default: 'codex/arena-unity6-migration-20261102'
+  push:
+    branches: ['arena/unity-apk-20261130']
+    paths: ['.github/workflows/arena-unity-ui-preview.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arena-unity-ui-preview
+  cancel-in-progress: true
+
+env:
+  ARENA_REPO: wawerpatryk89-sketch/braxhorn-arena
+  ARENA_REF: ${{ inputs.arena_ref || 'codex/arena-unity6-migration-20261102' }}
+
+jobs:
+  skin:
+    name: Arena - skorka 1:1 z oryginalu v271
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ARENA_REPO }}
+          ref: ${{ env.ARENA_REF }}
+          lfs: false
+          persist-credentials: false
+          sparse-checkout: unity-tools/ui-reference
+      - name: Zapisz commit Areny
+        run: git rev-parse HEAD | tee arena-commit.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright
+        working-directory: unity-tools/ui-reference
+        run: |
+          npm init -y >/dev/null
+          npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Skorka z oryginalu (bez trybu przygodowego)
+        working-directory: unity-tools/ui-reference
+        run: node skin-export.mjs - "$GITHUB_WORKSPACE/ui-skin"
+      - run: cp arena-commit.txt ui-skin/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-ui-skin-${{ github.run_id }}
+          path: ui-skin/
+          if-no-files-found: error
+          retention-days: 30
+
+  media:
+    name: Arena - media (bez przygody)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ARENA_REPO }}
+          ref: ${{ env.ARENA_REF }}
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python unity-tools/arena/export-media.py --project native-media/unity-arena
+      - run: tar -C native-media/unity-arena/Assets -czf arena-native-media.tar.gz StreamingAssets Arena/Resources/ArenaMediaCatalog.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-preview-media-${{ github.run_id }}
+          path: arena-native-media.tar.gz
+          compression-level: 0
+          retention-days: 7
+
+  preview:
+    name: Arena - gracz Linux i zrzuty ekranow
+    needs: [skin, media]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: arena-ui-skin-${{ github.run_id }}
+          path: ui-skin
+      - name: Ten sam commit Areny co skorka
+        id: ref
+        run: echo "sha=$(cat ui-skin/arena-commit.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ARENA_REPO }}
+          ref: ${{ steps.ref.outputs.sha }}
+          path: arena
+          lfs: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: arena-preview-media-${{ github.run_id }}
+      - name: Media i skorka do projektu Unity
+        run: |
+          tar -xzf arena-native-media.tar.gz -C arena/unity-arena/Assets
+          mkdir -p arena/unity-arena/Assets/StreamingAssets/UiSkin arena/unity-arena/Assets/Arena/Resources/UiSkinFonts
+          cp -r ui-skin/fonts/. arena/unity-arena/Assets/Arena/Resources/UiSkinFonts/
+          rsync -a --exclude fonts --exclude arena-commit.txt ui-skin/ arena/unity-arena/Assets/StreamingAssets/UiSkin/
+          du -sh arena/unity-arena/Assets/StreamingAssets/UiSkin
+      - name: Zwolnij miejsce na dysku
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          projectPath: arena/unity-arena
+          unityVersion: 6000.3.27f2
+          targetPlatform: StandaloneLinux64
+          buildMethod: Braxhorn.Arena.Editor.ArenaBuild.LinuxUiPreview
+          allowDirtyBuild: true
+          versioning: None
+      - name: Uruchom gracza i zrob zrzuty (telefon poziomo 2745x1236)
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" arena/build
+          sudo apt-get update >/dev/null && sudo apt-get install -y xvfb libgl1-mesa-dri libglu1-mesa >/dev/null
+          mkdir -p preview
+          cd arena/build/LinuxPreview && chmod +x arena-ui-preview.x86_64
+          timeout 300 xvfb-run -a -s "-screen 0 2800x1300x24" ./arena-ui-preview.x86_64 -force-glcore -screen-fullscreen 0 -screen-width 2745 -screen-height 1236 -logFile "$GITHUB_WORKSPACE/preview/player.log" -arena-ui-preview "$GITHUB_WORKSPACE/preview" || true
+          grep -a "ARENA_UI_PREVIEW\|Exception\|error" "$GITHUB_WORKSPACE/preview/player.log" | head -60 || true
+          ls -la "$GITHUB_WORKSPACE/preview"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARENA-UI-PREVIEW-${{ github.run_id }}
+          path: |
+            preview/
+            artifacts/
+          if-no-files-found: warn
+          retention-days: 30
