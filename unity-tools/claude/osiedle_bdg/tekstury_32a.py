@@ -162,7 +162,8 @@ def graffiti_wks(out, W=1560, H=576):
 
 
 def mural_wysz5(out, W=1024, H=1080, seed=5):
-    """Mural na płn. szczycie Wyszyńskiego 5 (właściciel 30.11, 21:01: mural w tym miejscu, na całą ścianę). Własny projekt
+    """ZAPAS bez klucza (1.12 01:26 właściciel przysłał plik muralu — paczka braxhorn-sklep-bydgoszcz-mural-wysz5-01).
+    Mural na płn. szczycie Wyszyńskiego 5 (właściciel 30.11, 21:01: mural w tym miejscu, na całą ścianę). Własny projekt
     (ryba z kolorowych łusek, fale, słońce, łódka, mewy) — nie kopia muralu ze zdjęcia (cudze dzieło); farba na tynku:
     nierówne brzegi, ziarno z tynku pod farbą, bez ramy."""
     R = random.Random(seed)
@@ -853,6 +854,6 @@ if __name__ == "__main__":
     for nr in ("28", "30", "32", "34", "36", "38"):
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
     napis_pest8(out / "napis_pest8.png")
-    mural_wysz5(out / "mural_wysz5.png")
+    mural_wysz5(out / "mural_wysz5.png", W=1104, H=1024)     # pole szczytu 10,36 × 9,60 m
     graffiti_wks(out / "graffiti_wks.png")
     print("ok")

@@ -187,7 +187,9 @@ P["plot_prety_czarne"] = {"tex": None, "kol": [34, 34, 36], "szorst": .5, "metal
 P["klatka_pest"] = tynk4([222, 148, 60])      # 1.12: pasy klatek Pestalozziego 8 / 8a — pomarańcz (p34, p35, p37)
 P["klatka_ochra"] = tynk4([228, 196, 122])    # 1.12: klatki bloków ochrowych — odrobinę jaśniejsze od pól (p47, p52)
 P["napis_pest8"] = tynk4(P["szczyt4_7"]["kol"], None, "napis_pest8.png")          # p01, p37: „PESTALOZZIEGO 8” na szczycie
-P["napis_mural_wysz5"] = tynk4(P["szczyt4_8"]["kol"], None, "mural_wysz5.png")    # mural na płn. szczycie Wyszyńskiego 5 (własny)
+# mural na płn. szczycie Wyszyńskiego 5: plik właściciela z 1.12 01:26 (paczka szyfrowana braxhorn-sklep-bydgoszcz-mural-wysz5-01);
+# bez klucza mural z kodu (tekstury_32a.mural_wysz5, jawny Naklejki/napis_mural_wysz5.png)
+P["napis_mural_wysz5"] = tynk4(P["szczyt4_8"]["kol"], None, "mural_wysz5.png")
 
 # średnie barwy tekstur (sRGB średniej liniowej, pomiar plików 2K Poly Haven 23.11) — do przeliczenia barwy docelowej na _Color
 SREDNIE = {"hexagonal_concrete_paving": [.672, .614, .53], "hessian_230": [.566, .483, .361], "white_stucco_02": [.683, .679, .666], "brushed_concrete_04": [.409, .368, .327], "concrete_pavers": [.409, .372, .328],

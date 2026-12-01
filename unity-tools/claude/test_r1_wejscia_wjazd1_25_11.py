@@ -862,3 +862,19 @@ def test_garaze_16_i_7_graffiti_wks_01_12():
     assert (ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz/graffiti_wks.png").exists()
     tk = (ROOT / "unity-tools/claude/osiedle_bdg/tekstury_32a.py").read_text(encoding="utf-8")
     assert "def graffiti_wks" in tk and "bez herbu" in tk
+
+
+def test_mural_wyszynskiego_5_plik_wlasciciela_w_paczce_01_12():
+    """1.12 01:26 (właściciel: „ten tam był gdzieś”, „widać go na zdjęciu”): mural z jego pliku na płn. szczycie
+    Wyszyńskiego 5 — tylko w paczce szyfrowanej (repo publiczne), bez klucza mural z kodu; napisy wypieczone na tynku (RGB)."""
+    import json
+    from PIL import Image
+    pk = ROOT / "unity-city/Prywatne/braxhorn-sklep-bydgoszcz-mural-wysz5-01"
+    m_ = json.loads((pk / "manifest.json").read_text())
+    assert m_["target"] == "bydgoszcz_mural_wysz5" and "bydgoszcz_mural_wysz5/napis_mural_wysz5.png" in m_["files"]
+    assert not any(q.suffix in (".png", ".jpg") for q in pk.iterdir())
+    cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+    assert 'PrywatneMuralWysz5 = "Assets/Source/Prywatne/Miasto/bydgoszcz_mural_wysz5/"' in cs and 'nazwa == "napis_mural_wysz5" ? PrywatneMuralWysz5' in cs
+    src = ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz"
+    for f in ("napis_mural_wysz5.png", "napis_pest8.png"):
+        assert Image.open(src / f).mode == "RGB", f          # naklejki do gry: wypieczone na barwie ściany, bez alfy

@@ -50,6 +50,9 @@ public static class BraxBydgoszcz
     static readonly string[] SzyldyWlasciciela = { "szyld_zabka", "szyld_market" };
     // 30.11 18:23: mural GOLDEN DRAGON (plik właściciela) — paczka braxhorn-sklep-bydgoszcz-golden-dragon-01; bez klucza napis z kodu (Naklejki)
     const string PrywatneGoldenDragon = "Assets/Source/Prywatne/Miasto/bydgoszcz_golden_dragon/";
+    // 1.12 01:26: mural z niskiego bloku Wyszyńskiego 5 (plik właściciela, zdjęcia p53, p55) — paczka
+    // braxhorn-sklep-bydgoszcz-mural-wysz5-01; bez klucza mural z kodu (Naklejki/napis_mural_wysz5.png)
+    const string PrywatneMuralWysz5 = "Assets/Source/Prywatne/Miasto/bydgoszcz_mural_wysz5/";
     const string Pokoje = "Assets/Source/Claude/Osiedle/detail/pokoje.png";
     static float K => BraxClaudeOsiedle.K;
     static string Out => BraxRegion.Out + "/Bydgoszcz";
@@ -137,9 +140,10 @@ public static class BraxBydgoszcz
             // naklejka wypieczona na barwie ściany (osiedle_bdg/tekstury_32a.py: wypiecz), na UV2; relief tynku z UV1
             // 25.11 (właściciel 20:09–20:11): szyldy z jego plików (sklep w 38B, market) — paczka szyfrowana
             // braxhorn-sklep-bydgoszcz-szyldy-01 -> PrywatneSzyldy; bez klucza: płyta w barwie z palety (poniżej)
-            string plik = (nazwa == "mural_zawisza" ? Prywatne : nazwa == "gd_mural" ? PrywatneGoldenDragon : System.Array.IndexOf(SzyldyWlasciciela, nazwa) >= 0 ? PrywatneSzyldy : Naklejki) + nazwa + ".png";
+            string plik = (nazwa == "mural_zawisza" ? Prywatne : nazwa == "gd_mural" ? PrywatneGoldenDragon : nazwa == "napis_mural_wysz5" ? PrywatneMuralWysz5
+                           : System.Array.IndexOf(SzyldyWlasciciela, nazwa) >= 0 ? PrywatneSzyldy : Naklejki) + nazwa + ".png";
             var t = Obraz(plik);
-            if (!t && nazwa == "gd_mural") t = Obraz(Naklejki + nazwa + ".png");
+            if (!t && (nazwa == "gd_mural" || nazwa == "napis_mural_wysz5")) t = Obraz(Naklejki + nazwa + ".png");
             if (!t)
             {
                 BraxRegion.Note("Bydgoszcz: brak naklejki " + plik + " — ściana w barwie tynku");

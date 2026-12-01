@@ -1,0 +1,21 @@
+{
+ "source": "Właściciel 1.12.2026 01:26: mural z niskiego bloku Wyszyńskiego 5 (jego plik, widoczny na zdjęciach p53, p55) na północny szczyt bloku — zamiast muralu z kodu",
+ "target": "bydgoszcz_mural_wysz5",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_mural_wysz5 (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "3436762f0d6257b43db72ccfcf8662970be3086c49018cef3a0743331ff91ed4",
+ "cmsSha256": "789d50db4702de38bc3128c81e6ff51c241591219dc5db7184bb0517dd79957e",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3902016,
+   "sha256": "789d50db4702de38bc3128c81e6ff51c241591219dc5db7184bb0517dd79957e"
+  }
+ ],
+ "files": {
+  "bydgoszcz_mural_wysz5/napis_mural_wysz5.png": "c57df43d12beb23302fab7fa7c9e4de9440ce8a964174a68f4b6aa2a91c314b2",
+  "oryginal/mural_wysz5_wlasciciel_20261201.png": "8bb58340b2e294ac48f93e85da995c4649e6d8d5a4cb366f5d72e3dd00c37c3b",
+  "oryginal/spec.json": "75826f45107803854c230b281cd2a33d6b930f9fe66f243e45a086b396fd195e"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
