@@ -118,6 +118,20 @@ public static class BraxChampionsPulsEfekty
         return o;
     }
 
+    /// <summary>(owner 2.12 00:28 "tam taka podłoga jest świecąca, mruga ... kwadraciki ... zmieniają kolory, też mogłaby być
+    /// tutaj") R1's LED DANCE FLOOR, the same as NOVA's (BraxMiastoNova: shader Braxhorn/NovaParkiet, _Moc 1.25): square tiles
+    /// with dark joints, each lit its own colour by a programme that changes every 8 beats (a diagonal wave, random tiles
+    /// flashing, rings from the middle) - driven by the globals that BraxNovaEfekty sets (_NovaBeat, _NovaAktywny), so it
+    /// runs on the same beat as the lasers and the ball and goes dark when the player is away. srodek: the rings' middle
+    /// (world); plytka: a tile's side in world units.</summary>
+    public static Material ParkietLed(Vector3 srodek, float plytka)
+    {
+        ParkietLedow++;
+        return Mat("Braxhorn/NovaParkiet", "parkiet_led", m => { m.SetFloat("_Plytka", plytka); m.SetVector("_Srodek", new Vector4(srodek.x, srodek.z, 0f, 0f)); m.SetFloat("_Pion", 0f); m.SetFloat("_Moc", 1.25f);
+                                                              m.SetColor("_Baza", new Color(.025f, .012f, .035f)); });   // (zero grey: R1's dark glass .03/.03/.04 read grey, here violet-black)
+    }
+    public static int ParkietLedow;
+
     /// <summary>All in WORLD units (the generator's nominal metres x K). kula: the ball's centre; srednica: its diameter;
     /// sala: the hall (the spots stop on its walls); lasery / glowice: the fixtures' places on the truss; cel: the middle of
     /// the dance floor; czarny: the fixtures' black material (the region's); swiatla: the hall's coloured lamps.</summary>

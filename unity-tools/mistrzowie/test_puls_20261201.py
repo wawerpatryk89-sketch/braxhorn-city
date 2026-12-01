@@ -86,6 +86,16 @@ class Puls(unittest.TestCase):
         self.assertIn("const float cx0 = PortalX1, cx1 = PortalX1 + .5f, cz0 = 2.05f, cz1 = 4.55f;", SRC)
         self.assertNotIn("KB(b, marmurBar, 24.8f, 26.6f", SRC)
         self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 4)
+        # 00:28 "podłoga jest świecąca, mruga ... kwadraciki": R1's LED floor (shader Braxhorn/NovaParkiet, _Moc 1.25 as NOVA)
+        # before the DJ (past the board's pulse line), 12 x 9.9 m of 1 m tiles, a gold frame; driven by the same BraxNovaEfekty globals as the lights
+        ef = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs").read_text(encoding="utf-8")
+        self.assertIn('Mat("Braxhorn/NovaParkiet", "parkiet_led"', ef); self.assertIn('m.SetFloat("_Moc", 1.25f)', ef)
+        self.assertIn('m.SetColor("_Baza", new Color(.025f, .012f, .035f));', ef)   # no grey glass between the lit tiles
+        self.assertIn("ef = efekty.gameObject.AddComponent<BraxNovaEfekty>();", ef)
+        self.assertIn("const float lx0 = 16f, lx1 = 24f, lz0 = 17.8f, lz1 = 24.4f, ly = .0068f;", SRC)
+        self.assertIn("BraxChampionsPulsEfekty.ParkietLed(", SRC)
+        nova = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxMiastoNova.cs").read_text(encoding="utf-8")
+        self.assertIn('m.SetFloat("_Moc", 1.25f)', nova)
         # 00:17 "gdzie tam jest dojście do kasy?" the rope was opened at the windows; 00:23 "to weź to usuń": no rope posts in
         # the corridor at all (the ones outside by the doors stay until he says)
         kor = SRC[SRC.index("static void Korytarz("):SRC.index("static void Szatnia(")]

@@ -359,7 +359,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " balconyArmchairs=" + Fotele + " ownerBackBars=" + RegalyWlasciciela + " ownerBottleSets=" + ZestawowButelek + " (" + TrojkatyButelek + " tris) ownerBarLamps=" + LampyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " ropePosts=" + Slupkow + " barBottles=" + Flaszek + " doors=" + Drzwi_ + " hallWallLights=" + Kinkietow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " ropePosts=" + Slupkow + " barBottles=" + Flaszek + " doors=" + Drzwi_ + " hallWallLights=" + Kinkietow + " flags=" + Flag + " ledFloor=" + BraxChampionsPulsEfekty.ParkietLedow + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -472,6 +472,20 @@ public static class BraxChampionsPuls
         // the floors: the ground (dark stone; the dance floor polished black), the two galleries' slabs with the void
         B(b, posadzka, 0f, PW, -.02f, 0f, 0f, PD);
         B(b, parkiet, VoidX0, VoidX1, 0f, .006f, VoidZ0, StageZ0);
+        // (owner 2.12 00:28 "podłoga jest świecąca, mruga ... kwadraciki ... zmieniają kolory") R1's LED DANCE FLOOR, NOVA's own
+        // (BraxChampionsPulsEfekty.ParkietLed: shader Braxhorn/NovaParkiet on R1's beat): 12 x 9.9 m of 1 m tiles before the DJ
+        // (X 16..24, Z 17.8..24.4: between the board's pulse line in the floor, Z 13.7..17.4, and the floor's violet edge
+        // before the stage; R1's is 9.5 x 9 m in a hall half this one), flush on the black marble, a gold frame 6 cm wide and
+        // 2 cm high (R1's is steel - no grey here)
+        {
+            const float lx0 = 16f, lx1 = 24f, lz0 = 17.8f, lz1 = 24.4f, ly = .0068f;
+            var sr = P(20f, 0f, (lz0 + lz1) * .5f) * K;
+            var led = BraxChampionsPulsEfekty.ParkietLed(korzen ? korzen.TransformPoint(sr) : sr, 1f * K);
+            if (led) b.QuadUV(led, P(lx0, ly, lz0), P(lx0, ly, lz1), P(lx1, ly, lz1), P(lx1, ly, lz0), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));   // facing up
+            float r = .06f / Skala;
+            foreach (var (xa, xb, za, zb) in new[] { (lx0 - r, lx1 + r, lz0 - r, lz0), (lx0 - r, lx1 + r, lz1, lz1 + r), (lx0 - r, lx0, lz0, lz1), (lx1, lx1 + r, lz0, lz1) })
+                B(b, zloto, xa, xb, .006f, .026f, za, zb);
+        }
         W.KolizjaMM(PX(0) * K, PX(PW) * K, (FFL0 - .3f) * K, FFL0 * K, PZ(0) * K, PZ(PD) * K);
         for (int p = 1; p <= 2; p++)
         {

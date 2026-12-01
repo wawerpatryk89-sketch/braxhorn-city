@@ -23,6 +23,12 @@ public static class BraxChampionsPulsEfekty
     public static void Zbuduj(UnityEngine.Transform root, UnityEngine.Vector3 kula, float srednica, UnityEngine.Bounds sala, UnityEngine.Vector3[] lasery, UnityEngine.Vector3[] glowice,
                               UnityEngine.Vector3 cel, UnityEngine.Material czarny, UnityEngine.Light[] swiatla, float K)
     { Wywolan++; System.Console.WriteLine("PULS_EFEKTY (stub) lasery=" + lasery.Length + " glowice=" + glowice.Length + " swiatla=" + swiatla.Length + " kula=" + srednica); }
+    // R1's LED floor is a shader (Braxhorn/NovaParkiet) the preview cannot run: it draws one frame of its programme from a
+    // picture made by podglad_parkiet_led.py (PREVIEW_PICTURES/parkiet_led_podglad.png), unlit (black colour, the picture
+    // as its own light), as the floor glows in the game
+    public static int ParkietLedow;
+    public static UnityEngine.Material ParkietLed(UnityEngine.Vector3 srodek, float plytka)
+    { ParkietLedow++; return new UnityEngine.Material { name = "PULS efekty: parkiet_led", textured = true, picture = "parkiet_led_podglad.png", color = new UnityEngine.Color(0f, 0f, 0f), emission = new UnityEngine.Color(1f, 1f, 1f) }; }
 }
 
 // The hall's music and the cones that move with it are runtime components (BraxClaudeMuzyka, BraxChampionsMembrany): the
