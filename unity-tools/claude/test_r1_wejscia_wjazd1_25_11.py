@@ -838,3 +838,12 @@ def test_pld_strona_zamenhofa_hale_plot_wiata_01_12():
     import re
     odc = re.search(r"odc = \[\[\(-77.4.*?\]\]", src).group(0)
     assert "(4.0, zl(4.0))], [(36.5, zl(36.5))" in odc
+
+
+def test_wille_narożnik_i_16_pestalozziego_01_12():
+    """1.12 (p25–p33, p38, p39): wille 19–27, narożnik na końcu Pestalozziego i nr 16 — wysokości i kolory ze zdjęć."""
+    import osiedle as O
+    sp = lambda osm: O.spec({"osm": osm})
+    assert sp("w218251434")["kond"] == 3 and sp("w218251434")["dach"] == "koperta"
+    assert all(sp(o)["kond"] == 2 for o in ("w218251433", "w218251423", "w218251410", "w218251443", "w218251441"))
+    assert sp("w404584802")["kond"] == 5 and "nowy_szary" in sp("w404584802")["pola_kolorow"]

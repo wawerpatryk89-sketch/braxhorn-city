@@ -464,15 +464,15 @@
   },
   "o58": {
    "nazwa": "Jana Pestalozziego 23",
-   "kond": 1,
-   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
-   "trojkatow": 1256
+   "kond": 2,
+   "zrodlo": "ZDJ p33: willa 23, żółta kostka, płaski dach",
+   "trojkatow": 2240
   },
   "o59": {
    "nazwa": "Jana Pestalozziego 21",
-   "kond": 1,
-   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
-   "trojkatow": 1172
+   "kond": 2,
+   "zrodlo": "ZDJ p32: willa 21, żółta kostka, płaski dach",
+   "trojkatow": 2468
   },
   "o60": {
    "nazwa": "Łużycka 32",
@@ -489,14 +489,14 @@
   "o62": {
    "nazwa": "Jana Pestalozziego 27",
    "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 3734
+   "zrodlo": "ZDJ p29: willa 27, nowoczesna szara, płaski dach",
+   "trojkatow": 3894
   },
   "o63": {
    "nazwa": "Jana Pestalozziego 25",
-   "kond": 1,
-   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
-   "trojkatow": 920
+   "kond": 2,
+   "zrodlo": "ZDJ p31, p33: willa 25, żółta, dach kopertowy",
+   "trojkatow": 1466
   },
   "o64": {
    "nazwa": "",
@@ -542,9 +542,9 @@
   },
   "o77": {
    "nazwa": "Jana Pestalozziego 16",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 6682
+   "kond": 5,
+   "zrodlo": "ZDJ p25–p28: Pestalozziego 16, 5 kond., beż i szare pola",
+   "trojkatow": 18314
   },
   "o82": {
    "nazwa": "",
@@ -740,15 +740,15 @@
   },
   "o131": {
    "nazwa": "Jana Pestalozziego 19",
-   "kond": 1,
-   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
-   "trojkatow": 1332
+   "kond": 2,
+   "zrodlo": "ZDJ p31: willa 19, żółta, dach kopertowy",
+   "trojkatow": 2418
   },
   "o132": {
    "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 3748
+   "kond": 3,
+   "zrodlo": "ZDJ p38, p39: narożnik, 3 kond., kremowy",
+   "trojkatow": 5474
   }
  },
  "budki": 4,
@@ -800,5 +800,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1099449
+ "trojkatow": 1116879
 }

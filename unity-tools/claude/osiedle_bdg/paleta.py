@@ -173,6 +173,12 @@ P["cokol_36"] = tynk4([186, 136, 104])      # blok 36: cokół ceglasty (o134)  
 for nr, k in (("28", 4), ("30", 1), ("32", 2), ("34", 3), ("36", 6), ("38", 5)):
     P["napis_blok_" + nr] = tynk4(P["szczyt4_%d" % k]["kol"], None, "napis_blok_%s.png" % nr)
 P["murek_cegla"] = {"tex": "red_bricks_04", "m": 1.2, "kol": [168, 94, 72], "szorst": .95}   # 1.12: murki ogródków bloku 8 (p34, p37)
+P["willa_zolta"] = tynk([214, 188, 128])     # 1.12: wille Pestalozziego 19–25 (p31–p33)
+P["willa_szara"] = tynk([170, 172, 172])     # 1.12: willa 27 (p29)
+P["kamienica_krem"] = tynk([226, 212, 182])  # 1.12: narożnik na końcu Pestalozziego (p38, p39)
+P["nowy_bez"] = tynk4([226, 206, 160])       # 1.12: Pestalozziego 16 (p25–p28)
+P["nowy_szary"] = tynk4([176, 178, 178])
+P["dachowka_grafit"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [74, 74, 78], "szorst": .8}
 P["hala_zolta"] = tynk4([226, 202, 136])     # 1.12: hale po płd. stronie Zamenhofa (p16–p18, p43, p44)
 P["plot_rama_czarna"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [34, 34, 36], "szorst": .5, "metal": .4}   # p43, p44: płot z prętów
 P["plot_prety_czarne"] = {"tex": None, "kol": [34, 34, 36], "szorst": .5, "metal": .4, "alfa": "plot_prety.png"}

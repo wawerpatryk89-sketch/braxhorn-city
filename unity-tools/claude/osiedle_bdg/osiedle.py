@@ -130,6 +130,17 @@ DOMYSLNY_MALY = dict(kond=1, h_kond=3.0, tynk="tynk_szary", zr="ZAL 1 p. (brak z
 SPEC_OSM = {
     "w217962112": dict(kond=2, h_kond=3.7, tynk="hala_zolta", okna=(2.9, 2.2, 2.0, .95), zr="ZDJ p16–p18, p43, p44: żółta hala, 2 kond., duże okna"),
     "w217962128": dict(kond=2, h_kond=3.7, tynk="hala_zolta", okna=(2.9, 2.2, 2.0, .95), zr="ZDJ p16–p18, p43, p44: żółta hala, 2 kond., duże okna"),
+    # wille po zach. stronie Pestalozziego (p29, p31–p33): żółty tynk, 2 kond.; część z dachem kopertowym, część płaska kostka
+    "w218251433": dict(kond=2, h_kond=3.0, tynk="willa_zolta", dach="koperta", dach_mat="dachowka_grafit", spadek=24, zr="ZDJ p31: willa 19, żółta, dach kopertowy"),
+    "w218251423": dict(kond=2, h_kond=3.0, tynk="willa_zolta", okna=(2.6, 1.5, 1.4, .9), zr="ZDJ p32: willa 21, żółta kostka, płaski dach"),
+    "w218251410": dict(kond=2, h_kond=3.0, tynk="willa_zolta", okna=(2.6, 1.5, 1.4, .9), zr="ZDJ p33: willa 23, żółta kostka, płaski dach"),
+    "w218251443": dict(kond=2, h_kond=3.0, tynk="willa_zolta", dach="koperta", dach_mat="dachowka_grafit", spadek=24, zr="ZDJ p31, p33: willa 25, żółta, dach kopertowy"),
+    "w218251441": dict(kond=2, h_kond=3.1, tynk="willa_szara", okna=(2.8, 1.6, 1.5, .9), zr="ZDJ p29: willa 27, nowoczesna szara, płaski dach"),
+    # narożnik na końcu Pestalozziego (p38, p39): 3 kond., kremowy, dach kopertowy grafitowy
+    "w218251434": dict(kond=3, h_kond=3.0, tynk="kamienica_krem", dach="koperta", dach_mat="dachowka_grafit", spadek=26, zr="ZDJ p38, p39: narożnik, 3 kond., kremowy"),
+    # nr 16 (p25–p28): nowy blok 5 kond., pola beżowe i szare, płaski dach
+    "w404584802": dict(kond=5, h_kond=3.0, tynk="nowy_bez", pola_kolorow=("nowy_bez", "nowy_bez", "nowy_szary"), okna=(2.7, 1.5, 1.5, .9),
+                       zr="ZDJ p25–p28: Pestalozziego 16, 5 kond., beż i szare pola"),
 }
 
 
