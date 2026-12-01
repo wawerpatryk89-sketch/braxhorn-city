@@ -317,7 +317,7 @@ public static class BraxChampionsPuls
         Materialy();
         Directory.CreateDirectory(Folder);
         obrazy.Clear();
-        ZestawowButelek = TrojkatyButelek = LampyWlasciciela = 0; butelkiTri = -1; butelkiSrc = null;
+        ZestawowButelek = TrojkatyButelek = LampyWlasciciela = Fotele = 0; butelkiTri = -1; butelkiSrc = null;
         Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = Glosnikow = Slupkow = Flaszek = Drzwi_ = Kinkietow = Zeber = Plaszczy = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
@@ -341,7 +341,7 @@ public static class BraxChampionsPuls
         W.Zapisz("mistrzowie_puls");
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
-                  " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " ownerBottleSets=" + ZestawowButelek + " (" + TrojkatyButelek + " tris) ownerBarLamps=" + LampyWlasciciela + " bottles=" + Butelek +
+                  " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " balconyArmchairs=" + Fotele + " ownerBackBars=" + RegalyWlasciciela + " ownerBottleSets=" + ZestawowButelek + " (" + TrojkatyButelek + " tris) ownerBarLamps=" + LampyWlasciciela + " bottles=" + Butelek +
                   " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " ropePosts=" + Slupkow + " barBottles=" + Flaszek + " doors=" + Drzwi_ + " hallWallLights=" + Kinkietow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
@@ -1213,7 +1213,7 @@ public static class BraxChampionsPuls
         }
         catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI: " + ex.Message); return 0; }
     }
-    public static int ZestawowButelek, TrojkatyButelek;
+    public static int ZestawowButelek, TrojkatyButelek, Fotele;
 
     /// <summary>A bottle on the bar's shelves, turned from its profile (body, shoulder, neck, cap - eight sides): five
     /// shapes and five glasses in turn, lit from the panel behind. Made in code so that hundreds can stand (the scanned
@@ -1707,6 +1707,24 @@ public static class BraxChampionsPuls
                 Ekran(z);
                 if (i > 0) Ekran(z - 2.75f);
             }
+            // (owner 1.12 22:47 "tam, gdzie jest pusto, to robisz po jakimś zajebistym fotelu, raz, dwa, trzy i stolik przy tym
+            // szklanym czymś ... na balkonach") on the balcony's empty floor, between each two of the piers at its edge (X 7.5-8,
+            // every 4 m: the spans Z 8.5-11.5 ... 20.5-23.5, 4.5 m clear), a group looking at the dance floor over the glass: three of Poly Haven's Modern Arm Chair 01 (black leather on oak - the arena lobby's and
+            // the showroom's chair; 0.82 x 0.99 m, seat 0.42 m) side by side 0.10 m apart (2.66 m), his table no. 1 (1.084 m,
+            // 0.42 m high) before them - 0.40 m from their fronts (the rule 0.35-0.45) and 0.40 m from the glass. Behind them
+            // 5.7 m of floor to the booths. Each chair a seat (BraxSeat) with its collider.
+            if (!DrugiRzadGalerii)
+                for (float z = 10f; z <= 22.1f; z += 4f)
+                {
+                    float xt = VoidX0 - (.40f + StolA * .5f) / Skala, xc = xt - (StolA * .5f + .40f + .495f) / Skala;
+                    Stolik(b, P(M(xt), y, z), Quaternion.Euler(0f, prawa ? -90f : 90f, 0f), StolA, StolA, p == 2, 2);
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        var cp = P(M(xc), y, z + k * (.82f + .10f) / Skala);
+                        if (R.Postaw(korzen, R.Fotel, "PULS | balkon: fotel", cp, prawa ? -90f : 90f, true))
+                        { W.Siedzisko((cp + Vector3.up * .44f) * K, prawa ? Vector3.left : Vector3.right, "PULS | fotel"); Fotele++; }
+                    }
+                }
             // (owner 20:34 "drugi rząd lóż ... musisz mi to pokazać"; the 20:30 proposal, measured across the gallery's 11.40 m:
             // the wall's booths 0.09 + 2.55, an aisle 2.40, a second row of the same booths open to the dance floor 2.55, an
             // aisle 2.40, at the balustrade a black marble drink rail 0.35 m at 1.08 m on gold posts with bar chairs every
@@ -2368,12 +2386,16 @@ public static class BraxChampionsPuls
             b.Box(czern, L(0f, cv + mh * .5f + .008f, -zb + .006f), Rm(mw + .032f, .016f, .012f), q); b.Box(czern, L(0f, cv - mh * .5f - .008f, -zb + .006f), Rm(mw + .032f, .016f, .012f), q);
             b.Box(czern, L(-mw * .5f - .008f, cv, -zb + .006f), Rm(.016f, mh, .012f), q); b.Box(czern, L(mw * .5f + .008f, cv, -zb + .006f), Rm(.016f, mh, .012f), q);
         }
-        // the shell: top, bottom and sides with softened edges, the back
-        b.RoundedBox(obudowa, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
-        b.RoundedBox(obudowa, L(0f, -H * .5f + t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
-        b.RoundedBox(obudowa, L(-W * .5f + t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
-        b.RoundedBox(obudowa, L(W * .5f - t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
-        b.Box(obudowa, L(0f, 0f, -D + t * .5f), Rm(W - 2f * t, H - 2f * t, t), q);
+        // the shell: top, bottom and sides with softened edges, the back - (owner 1.12 22:47 "głośniki to mają być premium ...
+        // metal ... drewno, takie prawdziwe drewno") in real wood, the tables' Poly Haven smoked walnut veneer, its grain
+        // along each panel; a brass bezel 2.5 cm round the front's edge (the baffle and the drivers stay black)
+        b.RoundedBox(orzech, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
+        b.RoundedBox(orzech, L(0f, -H * .5f + t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);
+        b.RoundedBox(orzech, L(-W * .5f + t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
+        b.RoundedBox(orzech, L(W * .5f - t * .5f, 0f, -D * .5f), Rm(t, H - 2f * t, D), .012f * s, q, 2);
+        b.Box(orzech, L(0f, 0f, -D + t * .5f), Rm(W - 2f * t, H - 2f * t, t), q);
+        foreach (float sv in new[] { -1f, 1f }) b.RoundedBox(zloto, L(0f, sv * (H * .5f - .0125f), .004f), Rm(W + .004f, .025f, .012f), .004f * s, q, 1);
+        foreach (float su in new[] { -1f, 1f }) b.RoundedBox(zloto, L(su * (W * .5f - .0125f), 0f, .004f), Rm(.025f, H - .05f, .012f), .004f * s, q, 1);
         float iu = W * .5f - t, iv = H * .5f - t;                                      // the baffle's half size
         if (typ == Glowna)
         {

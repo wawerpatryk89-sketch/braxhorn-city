@@ -346,6 +346,16 @@ class Puls(unittest.TestCase):
         sz = SRC[SRC.index("static void Szatnia("):SRC.index("static void Toalety(")]
         self.assertIn("B(b, marmurBar, x + .2f, x + .235f, .06f, 1.0f, z, z + .05f);", sz); self.assertIn("KB(b, marmurBar, x + .2f, x + .37f, 0f, h1(), zp, zp + .27f);", sz)
         self.assertNotIn("panelKor", sz)
+        # (22:47 "tam, gdzie jest pusto ... fotel, raz, dwa, trzy i stolik przy tym szklanym czymś ... na balkonach") between each
+        # two piers of the balconies' edge three of Poly Haven's leather armchairs and his table, facing the floor, each a seat
+        gal = SRC[SRC.index("static void Galeria("):SRC.index("static void Galeria(") + 9000]
+        self.assertIn("for (float z = 10f; z <= 22.1f; z += 4f)", gal)
+        self.assertIn('R.Postaw(korzen, R.Fotel, "PULS | balkon: fotel", cp, prawa ? -90f : 90f, true)', gal)
+        self.assertIn('W.Siedzisko((cp + Vector3.up * .44f) * K, prawa ? Vector3.left : Vector3.right, "PULS | fotel"); Fotele++;', gal)
+        # (22:47 "głośniki ... premium ... metal ... prawdziwe drewno") the cabinets' shells in the walnut veneer, a brass bezel
+        kol = SRC[SRC.index("static void Kolumna("):SRC.index("static void Kolumna(") + 9000]
+        self.assertIn("b.RoundedBox(orzech, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);", kol)
+        self.assertNotIn("b.RoundedBox(obudowa, L(0f, H * .5f - t * .5f", kol); self.assertIn("b.RoundedBox(zloto, L(0f, sv * (H * .5f - .0125f), .004f)", kol)
         drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
         for t in ("AddComponent<BraxCityDoor>()", "drzwi.leaves = zawiasy; drzwi.sides = strony;", "AddComponent<BoxCollider>()", "SetStaticEditorFlags"):
             self.assertIn(t, drz)
