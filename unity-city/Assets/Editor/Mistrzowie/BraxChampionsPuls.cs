@@ -145,12 +145,15 @@ public static class BraxChampionsPuls
         // Poly Haven" rules out the black Marble016 of ambientCG)
         // (18:20, his board 1 : 1) THE HALL'S FLOOR: dark polished stone in square tiles a metre each (Poly Haven Granite
         // Tile), its colour from the club's violet light; the walls and piers matt charcoal; the galleries' fronts grey stone
-        posadzka = BraxChampionsFoundation.Fotoskan("puls_posadzka", "floor_tiles_06", 3.0f, new Color(.19f, .19f, .196f), MeanFloorTiles06);   // (19:40 his choice, no. 3 of five indoor floors)
+        // (owner 1.12 23:38 of the cream chequer "tych na pewno nie ma być w tym kolorze"; the grey one broke his rule "zero
+        // szarego"; 23:51 "Podłoga A") THE FLOORS ARE THE TABLES' AND BARS' BLACK MARBLE WITH WHITE VEINS: Nero Marquina (Poly
+        // Haven Marble Rock 02 inverted, nero_marquina.py) in 1.6 m of the map, polished a little less than the tops
+        posadzka = BraxChampionsFoundation.SourceMaterialMaps("puls_posadzka", "nero_marquina", "marble_rock_02", 1.6f, Color.white);
         czoloK = BraxChampionsFoundation.Fotoskan("puls_czolo_kamien", "grey_cartago_03", 4.2f, new Color(.11f, .095f, .13f), MeanCartago03);   // (20:03: black marble, no grey)   // the board's grey stone fronts
         // (owner 1.12 21:45 "czarny marmur z białymi żyłkami ... w barze też ma być, DJ ma być co innego") the bars' fronts:
         // the tables' Nero Marquina (Poly Haven Marble Rock 02 inverted), in warm light like the tables (set with blatStol)
         marmurBar = BraxChampionsFoundation.SourceMaterialMaps("puls_nero_bar", "nero_marquina", "marble_rock_02", 1.2f, Color.white);
-        parkiet = BraxChampionsFoundation.Fotoskan("puls_parkiet", "floor_tiles_06", 3.0f, new Color(.171f, .171f, .177f), MeanFloorTiles06);
+        parkiet = BraxChampionsFoundation.SourceMaterialMaps("puls_parkiet", "nero_marquina", "marble_rock_02", 1.6f, Color.white);   // the dance floor in the same stone
         // (owner 1.12 17:31: "podłoga mogła być chyba w innym kolorze niż ściany"; 18:13: "kto kazał ci w ogóle zmieniać
         // ściany w środku na cegłę?" - the dark wood panels put on the walls at 17:31 read as brick and were never asked
         // for: gone) THE WALLS AND PIERS INSIDE ARE BLACK MARBLE, as the outside (17:53 "czarny marmur"), in the warm light
@@ -281,6 +284,7 @@ public static class BraxChampionsPuls
         BraxChampionsInteriorLight.Apply(skora, 1.4f); skora.SetFloat("_SunIntensity", 0f);   // (black on the dark balcony: more of the warm light, so its sheen and buttons read)
         skora.SetFloat("_Roughness", .30f); EditorUtility.SetDirty(skora);
         marmurBar.SetFloat("_BumpScale", .1f); marmurBar.SetFloat("_Roughness", .35f); EditorUtility.SetDirty(marmurBar);
+        foreach (var pod in new[] { posadzka, parkiet }) { pod.SetFloat("_BumpScale", .1f); pod.SetFloat("_Roughness", .40f); EditorUtility.SetDirty(pod); }
         foreach (var m in new[] { orzech, ziemia, blatStol, szafkaWc, marmurBar }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }   // (20:53) the tables' walnut, the planters' soil; (21:06) the tables' marble in warm light, not the club's violet (its white veins read violet)
         BraxKatalog.Materials();
     }

@@ -73,10 +73,12 @@ class Puls(unittest.TestCase):
         # dark polished stone tiles (Poly Haven granite_tile), the galleries' and bars' fronts and the tops a veined marble
         # (grey_cartago_03); the walls matt charcoal - the floor's tiles and the walls never one surface
         # 19:36 "dałeś podłogę, którą się daje na zewnątrz ... żadna nie nadaje się do środka"; 19:40 of five indoor floors
-        # "chyba trójka": a dark marble chequer (Poly Haven floor_tiles_06)
+        # "chyba trójka" (a chequer); 23:38 the cream one "na pewno nie", grey banned; 23:51 "Podłoga A": the tables' and
+        # bars' black marble with white veins (Nero Marquina from Poly Haven Marble Rock 02), polished, no chequer left
         for mid in ("puls_posadzka", "puls_parkiet"):
-            m = re.search(r'Fotoskan\("' + mid + r'", "floor_tiles_06", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanFloorTiles06\)', SRC)
-            self.assertIsNotNone(m, mid); self.assertGreaterEqual(min(float(g) for g in m.groups()), .10, mid)
+            self.assertIn('SourceMaterialMaps("' + mid + '", "nero_marquina", "marble_rock_02", 1.6f, Color.white)', SRC)
+            self.assertNotRegex(SRC, r'Fotoskan\("' + mid + r'", "floor_tiles_06"')
+        self.assertIn('foreach (var pod in new[] { posadzka, parkiet }) { pod.SetFloat("_BumpScale", .1f); pod.SetFloat("_Roughness", .40f);', SRC)
         for mid in ("puls_czolo_kamien", "puls_blat"):
             self.assertRegex(SRC, r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\([0-9.f, ]+\), MeanCartago03\)', mid)
         self.assertIn('sciana = BraxChampionsFoundation.SourceMaterial("puls_sciana", "concrete_wall_008",', SRC)
