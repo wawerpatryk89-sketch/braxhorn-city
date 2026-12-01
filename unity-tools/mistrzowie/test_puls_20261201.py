@@ -38,7 +38,8 @@ class Puls(unittest.TestCase):
         self.assertEqual((stala("PW"), stala("PD"), stala("Wall")), (40, 32, .4))
         self.assertEqual((stala("DoorX0"), stala("DoorX1")), (17, 23))
         self.assertEqual((stala("VoidX0"), stala("VoidX1"), stala("VoidZ0"), stala("VoidZ1")), (8, 32, 8, 31.6))
-        self.assertEqual((stala("StageX0"), stala("StageX1"), stala("StageZ0"), stala("StageZ1"), stala("StageH")), (12, 28, 25, 29, .6))
+        self.assertEqual((stala("StageX0"), stala("StageX1"), stala("StageZ0"), stala("StageZ1")), (12, 28, 25, 29))
+        self.assertEqual(stala("StageH"), 1.2)                                      # (19:40 the board 1:1: its lip 0.43 of the desk; the plan said +0.60)
         # owner 1.12 04:51, of the pictures of the plan built 1:1: "Za mały ten budynek, to nie jest premium" - the plan's
         # unit is 1.5 m (60 x 48 m) and the storeys higher: 0 / +5.40 / +10.40, the roof's top 16.00 (the plan: "wymiary
         # proponowane, do zatwierdzenia"); gallery slabs 0.30, the stairs still "ok. 17-18 cm" a riser
@@ -71,8 +72,10 @@ class Puls(unittest.TestCase):
         # (owner 18:20, his board "1 do 1"; 17:31 "podłoga mogła być w innym kolorze niż ściany") the floors are the board's
         # dark polished stone tiles (Poly Haven granite_tile), the galleries' and bars' fronts and the tops a veined marble
         # (grey_cartago_03); the walls matt charcoal - the floor's tiles and the walls never one surface
+        # 19:36 "dałeś podłogę, którą się daje na zewnątrz ... żadna nie nadaje się do środka"; 19:40 of five indoor floors
+        # "chyba trójka": a dark marble chequer (Poly Haven floor_tiles_06)
         for mid in ("puls_posadzka", "puls_parkiet"):
-            m = re.search(r'Fotoskan\("' + mid + r'", "granite_tile", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), BraxChampionsFoundation\.MeanGraniteTile\)', SRC)
+            m = re.search(r'Fotoskan\("' + mid + r'", "floor_tiles_06", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanFloorTiles06\)', SRC)
             self.assertIsNotNone(m, mid); self.assertGreaterEqual(min(float(g) for g in m.groups()), .10, mid)
         for mid in ("puls_czolo_kamien", "puls_marmur_bar", "puls_blat"):
             self.assertRegex(SRC, r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\([0-9.f, ]+\), MeanCartago03\)', mid)
@@ -124,7 +127,7 @@ class Puls(unittest.TestCase):
         nova = SRC[SRC.index("static void Nova("):SRC.index("static void Zewnatrz2(")]
         self.assertIn('AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Source/Claude/Nova/" + plik)', nova)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PULS_NOVA_BRAK: "', nova)
-        self.assertIn('Nova("dj_mixer.glb"', SRC); self.assertIn('Nova("laser_light.glb"', SRC)
+        self.assertIn('Nova("dj_mixer.glb"', SRC); self.assertNotIn('Nova("laser_light.glb"', SRC)     # (the board: no lasers on the desk; R1's on the truss)
         for f in ("dj_mixer.glb", "laser_light.glb", "CREDITS.md"):
             self.assertTrue((ROOT / "unity-city/Assets/Source/Claude/Nova" / f).is_file(), f)
 
@@ -279,20 +282,20 @@ class Puls(unittest.TestCase):
         self.assertEqual(SRC.count("KinkietSali(b, prawa,"), 2)
         m = re.search(r'ledCieply = BraxChampionsHarbour\.Surface\("puls_led_cieply", new Color\(1f, ([0-9.]+)f, ([0-9.]+)f\)', SRC)
         self.assertLess(float(m.group(2)), .6)                                    # amber, not white
-        # the console (asked, "czarna jak na planszy"): a black body with a white edge, his mural 3 : 1 in a white frame in
-        # its middle, two black wings turned to the floor with 15 white LED slats each, the gear on top, black stairs
-        self.assertIn("float kz = StageZ0 + 1.2f, kx0 = 17.4f, kx1 = 22.6f, kh = 2.6f, pod = 1.6f;", SRC)
-        self.assertIn("float ux0 = 20f - 2.4f, ux1 = 20f + 2.4f, uy0 = StageH + .1f, uy1 = StageH + 2.5f", SRC)
-        self.assertAlmostEqual((2.4 * 2 * 1.5) / (2.5 - .1), 3.0, delta=.01)
-        self.assertIn("const float Lw = 3f, Tw = .7f, zak = .45f, kat = 28f;", SRC)
-        import math
-        self.assertLess((3 * math.sin(math.radians(28)) + .16) / 1.5, 1.2)       # a wing stays on the stage
-        self.assertLess(8 * .28, 3 * math.cos(math.radians(28)))                  # the stairs end behind the wings
-        kon = SRC[SRC.index("float kz = StageZ0 + 1.2f"):SRC.index("Naglosnienie(b);")]
-        for t in ("KB(b, czern, kx0, kx1, StageH, StageH + kh, kz, kz + kd);", "for (int i = 0; i < 15; i++)", 'Nova("dj_mixer.glb"',
-                  'Nova("laser_light.glb"', "W.Kolizja(", "hw = kh - .1f"):
+        # the DJ's station 1 : 1 with the board (19:40 "ma być 1 do 1. Inaczej nie puszczę"), measured on the board's hall
+        # (the stage with its steps 310 px, the desk 210 x 57 px, the stage's lip 25 px): a straight black desk 12 x 2.8 m
+        # on the stage's front - 16 white slats on each 4.4 m side, his mural 3 : 1 in the middle; the NOVA mixer on its
+        # top, the DJ on a 1.5 m riser behind it, steps 3.4 m beside it
+        self.assertIn("public const float KonX0 = 16f, KonX1 = 24f, KonH = 2.8f, KonSchod = 2.25f;", SRC)
+        self.assertAlmostEqual((24 - 16) * 1.5 / (24 * 1.0), 210 / 310 * .75, delta=.05)        # the desk ~ half the stage
+        self.assertAlmostEqual(2.8 / 1.2, 57 / 25, delta=.1)                                  # its face 2.3 stage lips (the board)
+        kon = SRC[SRC.index("float kz = StageZ0 + .05f, kx0 = KonX0"):SRC.index("Naglosnienie(b);")]
+        for t in ("KB(b, czern, kx0, kx1, StageH, StageH + kh, kz, kz + kd);", "for (int i = 0; i < 16; i++)", "float sl = 4.4f / Skala",
+                  "mh = (ux1 - ux0) * Skala / 3f", 'Nova("dj_mixer.glb"', "KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);"):
             self.assertIn(t, kon)
-        self.assertNotIn("drewno", kon)
+        for t in ("Lw = 3f", "kat = 28f", "pod = 1.6f", "laser_light", "drewno"):
+            self.assertNotIn(t, kon)
+        self.assertIn("foreach (float sx in new[] { KonX0 - .3f - KonSchod, KonX1 + .3f })", SRC)
 
     def test_the_long_bar_and_no_static_beams(self):
         # owner 1.12 17:10: "weź te światła powyłączaj, bo nie mogę ocenić lokalu ... jak na dużą imprezę bar jest do dupy,

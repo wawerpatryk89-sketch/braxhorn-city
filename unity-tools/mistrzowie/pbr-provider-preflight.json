@@ -9200,5 +9200,83 @@
         }
       }
     }
+  },
+  "floor_tiles_06": {
+    "Diffuse": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/floor_tiles_06/floor_tiles_06_diff_4k.jpg",
+          "size": 5653655,
+          "md5": "d4ab2ac24cea29af5619d843a7e830ba"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/floor_tiles_06/floor_tiles_06_diff_4k.png",
+          "size": 23278252,
+          "md5": "5fc3d4ef87532162917f79c63bbf5cc0"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/floor_tiles_06/floor_tiles_06_diff_4k.exr",
+          "size": 14369317,
+          "md5": "fcf04a42a22774fb7ba30e96a1b2bbce"
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/floor_tiles_06/floor_tiles_06_nor_gl_4k.jpg",
+          "size": 5600028,
+          "md5": "578b6fb61a59ed8cb4dcb9bb19d76d70"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/floor_tiles_06/floor_tiles_06_nor_gl_4k.png",
+          "size": 20779490,
+          "md5": "67097a999e6fcfa04fc13af5cb2d17ac"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/floor_tiles_06/floor_tiles_06_nor_gl_4k.exr",
+          "size": 16749810,
+          "md5": "5980443408372038a23624220819f586"
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/floor_tiles_06/floor_tiles_06_rough_4k.jpg",
+          "size": 2222028,
+          "md5": "d06f99b52557680181a4c616e8cd7ad9"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/floor_tiles_06/floor_tiles_06_rough_4k.png",
+          "size": 28095294,
+          "md5": "660014064abad831d86df744b33c0486"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/floor_tiles_06/floor_tiles_06_rough_4k.exr",
+          "size": 15877088,
+          "md5": "588a349d688bfcef7c7f7812ce7bf8cc"
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/floor_tiles_06/floor_tiles_06_arm_4k.jpg",
+          "size": 1543581,
+          "md5": "3c78e1a49c49e33c2077a789cf46793e"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/floor_tiles_06/floor_tiles_06_arm_4k.png",
+          "size": 21161177,
+          "md5": "39b6e7a8cf85c147ffca907f298a8e2e"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/floor_tiles_06/floor_tiles_06_arm_4k.exr",
+          "size": 17254239,
+          "md5": "2d7780ff7fefe99668e4b2b5ddf6de4b"
+        }
+      }
+    }
   }
 }

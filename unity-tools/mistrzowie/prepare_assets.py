@@ -51,6 +51,8 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  # the board's light piers; the board's dark ashlar of the body (regular dark blocks; never the grey Rock Wall
                  # 16 the villa's owner turned down)
                  'large_sandstone_blocks_01','stone_wall_05',
+                 # PULS 1.12 19:40 (owner, of five indoor floors in the hall: "chyba trójka"): dark marble chequer
+                 'floor_tiles_06',
                  # 23.11 21:24-21:59 owner (the hill villa: "kompletnie przebudowę ... okna ... elewacja do zmiany, w środku tak
                  # samo", "nowoczesna jak wyspa"; his Poly Haven library: "ile jest zajebistych tekstur, na mury, na kostki, na
                  # podłogi"): the hill villa's own finish from his list - drystone, flagstones, herringbone, the garden path,

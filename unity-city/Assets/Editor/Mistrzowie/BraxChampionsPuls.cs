@@ -74,7 +74,10 @@ public static class BraxChampionsPuls
     public const float BX0 = 690f, BZ0 = 105f, PW = 40f, PD = 32f;                       // (x Skala: 60 x 48 m, world x 690..750, z 105..153)
     public const float Wall = .4f, FFL0 = Y + .02f, F1 = FFL0 + 5.4f, F2 = FFL0 + 10.4f, RoofB = FFL0 + 15.4f, RoofT = FFL0 + 16f, Slab = .3f, H1 = 5.4f;
     public const float VoidX0 = 8f, VoidX1 = 32f, VoidZ0 = 8f, VoidZ1 = 31.6f;       // no slab here (plan 02 / 03)
-    public const float StageX0 = 12f, StageX1 = 28f, StageZ0 = 25f, StageZ1 = 29f, StageH = .6f;
+    public const float StageX0 = 12f, StageX1 = 28f, StageZ0 = 25f, StageZ1 = 29f, StageH = 1.2f;   // (19:40, the board: the stage's lip 0.43 of the desk's face - his plan said 0.60)
+    /// <summary>The DJ's desk (the board's hall: 55 % of the stage's width with its steps, its face 2.3 times the stage's lip,
+    /// 4 : 1 - 12 m x 2.8 m on the 24 m stage), centred on the stage's front.</summary>
+    public const float KonX0 = 16f, KonX1 = 24f, KonH = 2.8f, KonSchod = 2.25f;
     public const float DoorX0 = 17f, DoorX1 = 23f, DoorH = 4.4f;                     // (18:20, the board: tall glass doors under a transom)
     public const float BalH = 1.2f, BalBay = 1.5f / Skala;                                    // the balustrade: its height, a bay at most this long
     public static readonly float[] Levels = { FFL0, F1, F2 };
@@ -97,7 +100,7 @@ public static class BraxChampionsPuls
     public static int Latarni, Glosnikow, Slupkow, Flaszek, Drzwi_, Kinkietow, Zeber;
     static readonly Vector3 MeanCartago03 = new Vector3(95, 91, 83);
     // the mean colours of the two woods of the owner's list (their 1K colour maps, sRGB)
-    static readonly Vector3 MeanStoneWall05 = new Vector3(78, 70, 58), MeanLargeSandstone01 = new Vector3(146, 133, 104);
+    static readonly Vector3 MeanFloorTiles06 = new Vector3(121, 111, 107), MeanStoneWall05 = new Vector3(78, 70, 58), MeanLargeSandstone01 = new Vector3(146, 133, 104);
     static readonly Vector3 MeanWisnia = new Vector3(47, 28, 15), MeanLen = new Vector3(145, 171, 205);
     static Transform korzen;
 
@@ -136,10 +139,10 @@ public static class BraxChampionsPuls
         // Poly Haven" rules out the black Marble016 of ambientCG)
         // (18:20, his board 1 : 1) THE HALL'S FLOOR: dark polished stone in square tiles a metre each (Poly Haven Granite
         // Tile), its colour from the club's violet light; the walls and piers matt charcoal; the galleries' fronts grey stone
-        posadzka = BraxChampionsFoundation.Fotoskan("puls_posadzka", "granite_tile", 4.2f, new Color(.19f, .19f, .20f), BraxChampionsFoundation.MeanGraniteTile);
+        posadzka = BraxChampionsFoundation.Fotoskan("puls_posadzka", "floor_tiles_06", 3.0f, new Color(.19f, .19f, .196f), MeanFloorTiles06);   // (19:40 his choice, no. 3 of five indoor floors)
         czoloK = BraxChampionsFoundation.Fotoskan("puls_czolo_kamien", "grey_cartago_03", 4.2f, new Color(.30f, .29f, .32f), MeanCartago03);   // the board's grey stone fronts
         marmurBar = BraxChampionsFoundation.Fotoskan("puls_marmur_bar", "grey_cartago_03", 3.6f, new Color(.30f, .28f, .33f), MeanCartago03);
-        parkiet = BraxChampionsFoundation.Fotoskan("puls_parkiet", "granite_tile", 4.2f, new Color(.17f, .17f, .18f), BraxChampionsFoundation.MeanGraniteTile);
+        parkiet = BraxChampionsFoundation.Fotoskan("puls_parkiet", "floor_tiles_06", 3.0f, new Color(.171f, .171f, .177f), MeanFloorTiles06);
         // (owner 1.12 17:31: "podłoga mogła być chyba w innym kolorze niż ściany"; 18:13: "kto kazał ci w ogóle zmieniać
         // ściany w środku na cegłę?" - the dark wood panels put on the walls at 17:31 read as brick and were never asked
         // for: gone) THE WALLS AND PIERS INSIDE ARE BLACK MARBLE, as the outside (17:53 "czarny marmur"), in the warm light
@@ -1469,12 +1472,12 @@ public static class BraxChampionsPuls
         // the platform 16 x 4 m, 0.60 m: black panels, a violet line under its lip; steps either side of the booth
         KB(b, sciana, StageX0, StageX1, 0f, StageH - .04f, StageZ0, PD - Wall); B(b, parkiet, StageX0, StageX1, StageH - .04f, StageH, StageZ0 - .06f, PD - Wall);
         Led(b, ledFiolet, StageX0, StageH - .1f, StageZ0 - .07f, StageX1, StageH - .1f, StageZ0 - .07f);
-        foreach (float sx in new[] { 14f, 24.4f })
+        foreach (float sx in new[] { KonX0 - .3f - KonSchod, KonX1 + .3f })              // (19:40, the board: 3.4 m beside the console)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 5; i++)                                                  // six risers of 20 cm, treads 30 cm, magenta noses
             {
-                KB(b, sciana, sx, sx + 1.6f, 0f, (i + 1) * .15f, StageZ0 - .9f + i * .3f, StageZ0 - .6f + i * .3f + .001f);
-                Led(b, ledMagenta, sx, (i + 1) * .15f - .02f, StageZ0 - .9f + i * .3f - .005f, sx + 1.6f, (i + 1) * .15f - .02f, StageZ0 - .9f + i * .3f - .005f);
+                KB(b, sciana, sx, sx + KonSchod, 0f, (i + 1) * .2f, StageZ0 - 1f + i * .2f, StageZ0 - .8f + i * .2f + .001f);
+                Led(b, ledMagenta, sx, (i + 1) * .2f - .02f, StageZ0 - 1f + i * .2f - .005f, sx + KonSchod, (i + 1) * .2f - .02f, StageZ0 - 1f + i * .2f - .005f);
             }
         }
         // the wall behind the stage (the backstage behind it, a door at its end) carrying the LED wall 14 x 6 m with the
@@ -1515,64 +1518,48 @@ public static class BraxChampionsPuls
             Led(b, ledMagenta, 13.15f, StageH + .65f, StageZ1 - .13f, 25.85f, StageH + .65f, StageZ1 - .13f); Led(b, ledMagenta, 13.15f, StageH + 8.45f, StageZ1 - .13f, 25.85f, StageH + 8.45f, StageZ1 - .13f);
             Led(b, ledMagenta, 13.15f, StageH + .65f, StageZ1 - .13f, 13.15f, StageH + 8.45f, StageZ1 - .13f); Led(b, ledMagenta, 25.85f, StageH + .65f, StageZ1 - .13f, 25.85f, StageH + 8.45f, StageZ1 - .13f);
         }
-        // (owner 1.12 16:56-16:58: "ładną, drewnianą, zrób takiego zajebistego drewna ... na nią nałożysz to na przód, po
-        // bokach drewno, u góry zajebisty sprzęt ... głośniki muszą być, cały osprzęt") THE DJ'S CONSOLE: a walnut body
-        // 7.2 x 2.05 m on the stage's front with HIS MURAL "PULS" 6 x 2 m (3 : 1, his picture 1:1) lit on its face, walnut
-        // either side of it and on its top, the DJ's riser 1 m behind it with steps at both ends; on the top the game's
-        // real gear (the NOVA club's mixer and two lasers); a warm line under the top's lip, a magenta one at the foot
-        // (17:10 "konsoli DJ nie widzę": at 7 m it was lost in a hall 36 m wide) THE CONSOLE IS A TOWER NOW: 9 m wide and
-        // 3.05 m high on the stage's front, his mural 8.4 x 2.8 m in a gold frame on its face, the DJ 2 m over the stage
-        // behind it, ten steps up at either end
-        // (17:31, of the stage's picture: "ta konsola ... słabo wygląda") it was a flat board with a picture, its 30 cm of
-        // walnut and a 1 m mixer lost on 9 m, its yellow stairs in full view. THE CONSOLE IS A PIECE OF FURNITURE NOW, in
-        // his lacquered cherry: a body 7.8 x 2.6 m with HIS MURAL 7.2 x 2.4 m (3 : 1) in a gold frame on its face; either
-        // side a wing 3 m turned 28 degrees towards the floor, seven bars of amber light up its face (13 m across in all);
-        // a counter top 8 cm thick with a gold edge over a warm line; the DJ's floor 1.6 m over the stage behind it (the
-        // top at his waist), the stairs at both ends behind the wings; on the top the game's gear at a club's size - the
-        // NOVA mixer 1.7 m and a laser on each wing (17:52: the two speakers on its top are gone - "wypierdalasz")
-        float kz = StageZ0 + 1.2f, kx0 = 17.4f, kx1 = 22.6f, kh = 2.6f, pod = 1.6f; const float kd = .6f, top = .08f;
+        // THE DJ'S STATION, 1 : 1 WITH THE BOARD (owner 19:40: "stanowisko DJ-a ... to nie jest to samo ... tam są schodki,
+        // podesty ... ma być 1 do 1. Inaczej nie puszczę"). Measured on the board's hall (its stage with the steps 310 px,
+        // the desk 210 x 57 px, the stage's lip 25 px): a straight black desk over half the stage - 12 m x 2.8 m on its
+        // front; its face white LED slats on the left and right 4.4 m (16 each, 14 cm), the middle 3.2 m dark with his
+        // mural "PULS" (3 : 1); a black top 6 cm with a white edge, the NOVA mixer on it; the DJ on a riser 1.5 m behind
+        // it (his chest at the top, as on the board) with stairs at both its ends; the steps 3.4 m beside it.
+        float kz = StageZ0 + .05f, kx0 = KonX0, kx1 = KonX1, kh = KonH; const float kd = .6f, top = .06f;
         KB(b, czern, kx0, kx1, StageH, StageH + kh, kz, kz + kd);
-        B(b, czern, kx0 - .02f, kx1 + .02f, StageH + kh, StageH + kh + top, kz - .1f, kz + kd + .04f);
-        B(b, ledBialy, kx0 - .02f, kx1 + .02f, StageH + kh + .02f, StageH + kh + top - .015f, kz - .106f, kz - .1f);      // the top's white edge (the board)
+        B(b, czern, kx0 - .02f, kx1 + .02f, StageH + kh, StageH + kh + top, kz - .04f, kz + kd + .02f);
+        B(b, ledBialy, kx0 - .02f, kx1 + .02f, StageH + kh + .015f, StageH + kh + top - .015f, kz - .046f, kz - .04f);   // the top's white edge
+        B(b, ledMagenta, kx0, kx1, StageH + .01f, StageH + .04f, kz - .03f, kz - .005f);                              // the foot's magenta line
+        float sl = 4.4f / Skala, ys0 = StageH + .2f, ys1 = StageH + kh - .18f;
+        foreach (bool prawa in new[] { false, true })
+        {
+            float a0 = prawa ? kx1 - sl : kx0, a1 = prawa ? kx1 : kx0 + sl, krok = (a1 - a0 - .2f) / 15f;
+            for (int i = 0; i < 16; i++)                                                 // 16 white slats 14 cm, as dense as on the board (a slat half its pitch)
+            {
+                float xs = a0 + .1f + i * krok;
+                B(b, ledBialy, xs - .047f, xs + .047f, ys0, ys1, kz - .02f, kz);
+            }
+        }
         var mural = Obraz("mural_konsola_dj");
-        float ux0 = 20f - 2.4f, ux1 = 20f + 2.4f, uy0 = StageH + .1f, uy1 = StageH + 2.5f, uz = kz - .012f;
+        float ux0 = kx0 + sl + .08f, ux1 = kx1 - sl - .08f, mh = (ux1 - ux0) * Skala / 3f, uyc = StageH + kh * .55f;
+        float uy0 = uyc - mh * .5f, uy1 = uyc + mh * .5f, uz = kz - .012f;
         if (mural)
         {
             b.QuadUV(mural, P(ux1, uy1, uz), P(ux1, uy0, uz), P(ux0, uy0, uz), P(ux0, uy1, uz), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
-            B(b, ledBialy, ux0 - .035f, ux1 + .035f, uy0 - .05f, uy0, uz - .02f, uz); B(b, ledBialy, ux0 - .035f, ux1 + .035f, uy1, uy1 + .05f, uz - .02f, uz);
-            B(b, ledBialy, ux0 - .035f, ux0, uy0, uy1, uz - .02f, uz); B(b, ledBialy, ux1, ux1 + .035f, uy0, uy1, uz - .02f, uz);
+            B(b, ledBialy, ux0 - .02f, ux1 + .02f, uy0 - .04f, uy0, uz - .015f, uz); B(b, ledBialy, ux0 - .02f, ux1 + .02f, uy1, uy1 + .04f, uz - .015f, uz);
         }
         else BraxBuildQuality.Warn("DO POPRAWKI PULS_MURAL_KONSOLA: " + GrafikiFolder + "mural_konsola_dj.png");
-        B(b, ledCieply, kx0, kx1, StageH + kh - .03f, StageH + kh, kz - .09f, kz - .06f); B(b, ledMagenta, kx0, kx1, StageH + .005f, StageH + .03f, kz - .05f, kz - .01f);
         W.Lampa("PULS | konsola DJ", P(20f, StageH + 1.5f, kz - 1.4f) * K, 1.0f, 9f * K, new Color(1f, .82f, .58f)); Lampy++;
-        // the wings (world metres from here: they stand at an angle): 10 cm lower than the body, so no two tops share a plane
-        const float Lw = 3f, Tw = .7f, zak = .45f, kat = 28f; float hw = kh - .1f;
-        foreach (bool prawa in new[] { false, true })
-        {
-            float sg = prawa ? 1f : -1f; var rot = Quaternion.Euler(0f, sg * kat, 0f);
-            Vector3 ex = rot * Vector3.right, ez = rot * Vector3.forward, nf = -ez;      // along the wing, its back, its face
-            var naroznik = P(prawa ? kx1 : kx0, StageH, kz);                              // the body's front corner the wing grows from
-            var srodek = naroznik + ex * (sg * (Lw - zak) * .5f) + ez * (Tw * .5f);
-            b.Box(czern, srodek + Vector3.up * (hw * .5f), new Vector3(Lw + zak, hw, Tw), rot);
-            W.Kolizja((srodek + Vector3.up * (hw * .5f)) * K, new Vector3(Lw + zak, hw, Tw) * K, rot);
-            b.Box(czern, srodek + Vector3.up * (hw + top * .5f) + nf * .06f, new Vector3(Lw + zak + .04f, top, Tw + .2f), rot);
-            b.Box(ledBialy, naroznik + ex * (sg * Lw * .5f) + Vector3.up * (hw + top * .5f) + nf * (.16f + .004f), new Vector3(Lw, top - .035f, .008f), rot);
-            b.Box(ledMagenta, naroznik + ex * (sg * Lw * .5f) + Vector3.up * .018f + nf * .03f, new Vector3(Lw, .025f, .05f), rot);
-            for (int i = 0; i < 15; i++)                                                 // (the board) dense white LED slats
-            {
-                var pb = naroznik + ex * (sg * (.2f + i * (Lw - .4f) / 14f)) + Vector3.up * (hw * .5f);
-                b.Box(ledBialy, pb + nf * .012f, new Vector3(.045f, hw - .3f, .022f), rot);
-            }
-            Nova("laser_light.glb", "PULS scena | laser (klub NOVA)", naroznik + ex * (sg * (Lw - .5f)) + ez * (Tw * .5f) + Vector3.up * (hw + top), 180f, .4f);
-        }
         Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + kh + top, kz + .3f), 180f, 1.7f);
-        // the DJ's floor and the stairs up to it at both ends, behind the wings (9 risers of 17.8 cm), black as the console
-        KB(b, czern, kx0, kx1, StageH, StageH + pod, kz + kd, kz + 1.8f);
+        // the DJ's riser 1.5 m behind the desk, black with a magenta line on its lip, and its stairs at both ends (9 risers
+        // of 16.7 cm, 28 cm treads), hidden behind the desk
+        const float pod = 1.5f; float rz0 = kz + kd, rz1 = kz + kd + 1.2f;
+        KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);
+        B(b, ledMagenta, kx0 + 1f, kx1 - 1f, StageH + pod - .03f, StageH + pod - .01f, rz1, rz1 + .012f);
         foreach (bool prawa in new[] { false, true })
-            for (int k = 0; k < 8; k++)
+            for (int k = 0; k < 9; k++)
             {
-                const float bieg = .28f / Skala; float xa = prawa ? kx1 + k * bieg : kx0 - (k + 1) * bieg;
-                KB(b, czern, xa, xa + bieg, StageH, StageH + pod * (8 - k) / 9f, kz + .75f, kz + 1.75f);
+                const float bieg = .28f / Skala; float xa = prawa ? kx1 - 1f + k * bieg : kx0 + 1f - (k + 1) * bieg;
+                KB(b, czern, xa, xa + bieg, StageH, StageH + pod * (9 - k) / 10f, rz0, rz1);
             }
         // THE SOUND SYSTEM (owner 17:52): Naglosnienie - two big mains flown from the stage's truss, a stack of two subs and a
         // top each side of the stage's front, fills under the galleries at the back and the sides; the drivers' cones move
@@ -1856,7 +1843,7 @@ public static class BraxChampionsPuls
             }
             // (the board) beside the stage's stairs, on the floor: a block of four subs, two by two, against the stage's front
             {
-                const float s = SkalaStosu; var stopa = new Vector3(PX(prawa ? 27.4f : 12.6f), FFL0, PZ(StageZ0 - 1f));
+                const float s = SkalaStosu; var stopa = new Vector3(PX(prawa ? 29.4f : 10.6f), FFL0, PZ(StageZ0 - 1f));   // (the board: at the stage's outer corners, clear of its steps)
                 foreach (float dx in new[] { -.66f, .66f })
                     for (int k = 0; k < 2; k++) Kolumna(b, Sub, stopa + new Vector3(dx * s, (.015f + .37f + k * .74f) * s, 0f), 180f, 0f, s);
                 W.Kolizja((stopa + new Vector3(0f, .76f * s, .5f * s)) * K, new Vector3(2.64f * s, 1.52f * s, 1f * s) * K, Quaternion.identity);
