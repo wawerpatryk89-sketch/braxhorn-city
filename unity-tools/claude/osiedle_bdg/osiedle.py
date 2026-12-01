@@ -141,6 +141,7 @@ SPEC_OSM = {
     "w218251434_przyb": dict(kond=2, h_kond=3.0, tynk="cegla_rozowa", dach="koperta", dach_mat="dachowka_grafit", spadek=18, zr="ZDJ p38, p39: przybudówka z różowej cegły, 2 kond."),
     # nr 16 (p25–p28): nowy blok 5 kond., pola beżowe i szare, płaski dach
     "w404584802": dict(kond=6, h_kond=2.95, tynk="nowy_bez", pola_kolorow=("nowy_bez", "nowy_bez", "nowy_szary"), okna=(2.7, 1.5, 1.5, .9),
+                       balkony=dict(min_L=10.0, parzystosc=0, typ="blacha_ciemna"),
                        zr="ZDJ p25–p28: Pestalozziego 16, 6 kond. (parter z bramą + 5 pięter z balkonami), beż i szare pola"),
 }
 

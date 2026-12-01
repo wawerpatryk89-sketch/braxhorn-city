@@ -911,3 +911,15 @@ def test_pestalozziego_balkony_od_ulicy_16_szesc_kond_znaki_p_01_12():
     assert O.PEST4["w165806077"]["front_bal"] == 1 and O.spec({"osm": "w404584802"})["kond"] == 6
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
     assert '"znak_p_zamenhofa"' in src
+
+
+def test_nr16_piony_balkonow_01_12():
+    """1.12 (p27, p28): Pestalozziego 16 — piony balkonów z ciemną balustradą co druga oś, od 1. piętra (5 poziomów);
+    budynki bez opcji „balkony” bez zmian."""
+    import osiedle as O, ogolny
+    d = O.wczytaj()
+    b = [x for x in d["budynki"] if x["osm"] == "w404584802"][0]
+    S = ogolny.zbuduj(b["poly"], O.spec(b), "t16")
+    assert any(m == "beton_balkon" for (g, m) in S.dane()) and any(m == "balustrada_blacha_ciemna" for (g, m) in S.dane())
+    h = [x for x in d["budynki"] if x["osm"] == "w217962112"][0]
+    assert not any(m == "beton_balkon" for (g, m) in ogolny.zbuduj(h["poly"], O.spec(h), "th").dane())

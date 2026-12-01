@@ -95,6 +95,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
             ulica_kr.append(pub and udz_slepe < .5)
             oz = sp.get("ozdoby") if (pub and udz_slepe < .5) else None
             wyk_osie, balk_os, k, off = set(), None, 0, 0.0
+            bal_sp, bal_lista = sp.get("balkony"), []      # 1.12 (p27, p28 — Pestalozziego 16): piony balkonów co druga oś
             # 25.11 (właściciel 15:41, market: „elewacja, okien nie ma”): okna także na ścianach od ulicy (do 22 m od drogi)
             ulica_ok = bool(sp.get("okna_ulica")) and dj is not None and not dj.is_empty and \
                 dj.distance(shapely.geometry.Point(*(((a + b) / 2 + n * 6.0)[[0, 2]]))) < 22.0
@@ -134,6 +135,9 @@ def zbuduj(poly, sp, nazwa="budynek"):
                                 continue                           # okno na froncie wykusza (ozdoby_sciany)
                             elif f == 1 and i == balk_os:              # drzwi balkonowe
                                 okna.append((c - ow / 2, c + ow / 2, fl + .05, fl + opar + oh, rodz, f))
+                            elif bal_sp and f >= 1 and L >= bal_sp.get("min_L", 10.0) and k >= 3 and i % 2 == bal_sp.get("parzystosc", 0):
+                                okna.append((c - ow / 2, c + ow / 2, fl + .05, fl + opar + oh, rodz, f))   # drzwi na balkon
+                                bal_lista.append((c, fl))
                             elif sp.get("drzwi_bal") and (f, i) == sp["drzwi_bal"][:2] and k == sp["drzwi_bal"][2] and \
                                     n[0] * sp["drzwi_bal"][3][0] + n[2] * sp["drzwi_bal"][3][1] > .8:
                                 # 24.11: drzwi na balkon z DJ-em (rynek_bdg/balkon_dj.py) — kondygnacja, oś, liczba osi, ściana
@@ -177,6 +181,8 @@ def zbuduj(poly, sp, nazwa="budynek"):
                 sciana(nazwa, sp["tynk"], a + UP * cok, t, n, L, H + att - cok, gora, (L, H + att), "szklo" if sp.get("market") else None)
             for (u0, u1, v0, v1, r, pp) in okna:
                 if r == "drzwi": wejscie(S, nazwa, a, t, n, u0, u1, v0, v1, sp)
+            for (c_, fl_) in bal_lista:                 # płyta, kapinos, balustrada (blok_32a.balkon; n = na zewnątrz)
+                B.balkon(nazwa, a, t, n, c_ - .95, c_ + .95, fl_, bal_sp.get("typ", "blacha_ciemna"))
             if sp.get("mur_pruski") and L >= 1.0:
                 mur_pruski(S, nazwa, a, t, n, L, okna, p0, hk, kond, H + att, rozst, off, k)
             if oz:
