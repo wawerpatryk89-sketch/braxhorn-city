@@ -287,7 +287,7 @@ class Puls(unittest.TestCase):
         self.assertLess(float(m.group(2)), .6)                                    # amber, not white
         # the DJ's station 1 : 1 with the board (19:40 "ma być 1 do 1. Inaczej nie puszczę"), measured on the board's hall
         # (the stage with its steps 310 px, the desk 210 x 57 px, the stage's lip 25 px): a straight black desk 12 x 2.8 m
-        # on the stage's front - 16 white slats on each 4.4 m side, his mural 3 : 1 in the middle; the NOVA mixer on its
+        # on the stage's front - 20 white slats in a framed panel on each side, his mural 3 : 1 in the middle; the NOVA mixer on its
         # top, the DJ on a 1.5 m riser behind it, steps 3.4 m beside it
         self.assertIn("public const float KonX0 = 16f, KonX1 = 24f, KonH = 2.8f, KonSchod = 2.25f;", SRC)
         self.assertAlmostEqual((24 - 16) * 1.5 / (24 * 1.0), 210 / 310 * .75, delta=.05)        # the desk ~ half the stage
@@ -296,7 +296,8 @@ class Puls(unittest.TestCase):
         # 19:53 "lekko zaokrąglone ... taki okrąg zrobiony": the face an arc (the 12 m chord bowed 0.8 m), his square picture
         # konsola_srodek over the face's whole height in its middle, never stretched
         for t in ("strzalka = .8f, glab = .8f", "R = (cieciwa * cieciwa * .25f + strzalka * strzalka) / (2f * strzalka)", "const int seg = 24;",
-                  "for (int i = 0; i < 16; i++)", "float bok = kh - .2f, fc = bok * .5f / R", 'Obraz("konsola_srodek")',
+                  "for (int i = 0; i < 20; i++)", "float bok = kh - .2f, fc = bok * .5f / R", 'Obraz("konsola_srodek")',
+                  "KB(b, czern, xa, xa + .08f, StageH, StageH + kh + top, zc0, zc1);",          # 20:00 the ends closed back past the riser
                   'Nova("dj_mixer.glb"', "KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);"):
             self.assertIn(t, kon)
         import math

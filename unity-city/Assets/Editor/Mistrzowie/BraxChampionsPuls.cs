@@ -1553,6 +1553,15 @@ public static class BraxChampionsPuls
             if (tk < 0f) b.Quad(czern, Luk(tk, rw, y0), Luk(tk, rw, y1 + top), Luk(tk, R + .04f, y1 + top), Luk(tk, R + .04f, y0));
             else b.Quad(czern, Luk(tk, R + .04f, y0), Luk(tk, R + .04f, y1 + top), Luk(tk, rw, y1 + top), Luk(tk, rw, y0));
         }
+        // (20:00) the desk's ends wrap back: a black cheek 12 cm at each end from the arc's back to behind the riser, as tall
+        // as the desk, a white edge on its top - the riser and its stairs are never seen from the floor
+        foreach (float sg in new[] { -1f, 1f })
+        {
+            var e0 = Luk(sg * th, rw, 0f); float xc = (e0.x - BX0) / Skala, zc0 = (e0.z - BZ0) / Skala, zc1 = StageZ1 - .3f;
+            float xa = sg < 0f ? xc : xc - .08f;
+            KB(b, czern, xa, xa + .08f, StageH, StageH + kh + top, zc0, zc1);
+            B(b, ledBialy, xa - .005f, xa + .085f, StageH + kh + top, StageH + kh + top + .012f, zc0, zc1);
+        }
         // his picture in the middle: a square as tall as the face (less 10 cm a side), in a thin white frame
         float bok = kh - .2f, fc = bok * .5f / R, py0 = y0 + .1f, py1 = py0 + bok;
         var srodek = Obraz("konsola_srodek");
@@ -1570,12 +1579,18 @@ public static class BraxChampionsPuls
         float fr = .03f / R;
         Pas(ledBialy, R + .016f, py0 - .03f, py0, -fc - fr, fc + fr); Pas(ledBialy, R + .016f, py1, py1 + .03f, -fc - fr, fc + fr);
         Pas(ledBialy, R + .016f, py0, py1, -fc - fr, -fc); Pas(ledBialy, R + .016f, py0, py1, fc, fc + fr);
-        // the white slats either side of it (the board: a slat half its pitch)
-        float ys0 = y0 + .2f, ys1 = y1 - .18f, sw = .14f / R;
+        // the white slats either side of it in a framed panel (owner 20:00, the desk from the side: "myślisz, że to jest
+        // OK?" - flat stripes on a black box): a light rail over and under each panel, a black frame 4 cm proud round it,
+        // 20 slats 10 cm at a 22 cm pitch (the board: a slat half its pitch)
+        float ys0 = y0 + .22f, ys1 = y1 - .2f, sw = .10f / R;
         foreach (float sg in new[] { -1f, 1f })
         {
-            float ta = fc + .12f / R, tb = th - .1f / R, krok = (tb - ta - sw) / 15f;
-            for (int i = 0; i < 16; i++)                                                 // 16 white slats 14 cm a side
+            float ta = fc + .14f / R, tb = th - .12f / R, krok = (tb - ta - sw) / 19f;
+            float pa = sg < 0f ? -tb - .03f / R : ta - .03f / R, pb = sg < 0f ? -ta + .03f / R : tb + .03f / R;
+            Pas(ledBialy, R + .02f, ys0 - .05f, ys0 - .03f, pa, pb); Pas(ledBialy, R + .02f, ys1 + .03f, ys1 + .05f, pa, pb);   // the rails
+            Pas(czern, R + .04f, ys0 - .09f, ys0 - .05f, pa, pb); Pas(czern, R + .04f, ys1 + .05f, ys1 + .09f, pa, pb);       // the frame
+            Pas(czern, R + .04f, ys0 - .05f, ys1 + .05f, pa, pa + .04f / R); Pas(czern, R + .04f, ys0 - .05f, ys1 + .05f, pb - .04f / R, pb);
+            for (int i = 0; i < 20; i++)
             {
                 float t0 = ta + i * krok, t1 = t0 + sw;
                 if (sg < 0f) { float u = -t1; t1 = -t0; t0 = u; }
@@ -1584,17 +1599,16 @@ public static class BraxChampionsPuls
         }
         W.Lampa("PULS | konsola DJ", P(20f, StageH + 1.5f, kz - 1.4f) * K, 1.0f, 9f * K, new Color(1f, .82f, .58f)); Lampy++;
         Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + kh + top, kz + glab * .5f / Skala), 180f, 1.7f);
-        // the DJ's riser 1.5 m behind the desk (clear of its arc), black with a magenta line on its lip, and its stairs at
-        // both ends (9 risers of 16.7 cm, 28 cm treads), hidden behind the desk
+        // the DJ's riser 1.5 m behind the desk (clear of its arc), black with a magenta line on its lip, and its stairs
+        // behind it towards the stage's wall (9 risers of 16.7 cm, 28 cm treads), hidden behind the desk and its cheeks
         const float pod = 1.5f; float kx0 = KonX0, kx1 = KonX1, rz0 = kz + (R - Mathf.Sqrt(R * R - 4.5f * 4.5f) + glab + .05f) / Skala, rz1 = rz0 + 1.2f;
         KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);
         B(b, ledMagenta, kx0 + 1f, kx1 - 1f, StageH + pod - .03f, StageH + pod - .01f, rz1, rz1 + .012f);
-        foreach (bool prawa in new[] { false, true })
-            for (int k = 0; k < 9; k++)
-            {
-                const float bieg = .28f / Skala; float xa = prawa ? kx1 - 1f + k * bieg : kx0 + 1f - (k + 1) * bieg;
-                KB(b, czern, xa, xa + bieg, StageH, StageH + pod * (9 - k) / 10f, rz0, rz1);
-            }
+        for (int k = 0; k < 9; k++)                                                          // (20:00) behind it, inside the cheeks
+        {
+            const float bieg = .28f / Skala; float za = rz1 + k * bieg;
+            KB(b, czern, 19.2f, 20.8f, StageH, StageH + pod * (9 - k) / 10f, za, za + bieg);
+        }
         // THE SOUND SYSTEM (owner 17:52): Naglosnienie - two big mains flown from the stage's truss, a stack of two subs and a
         // top each side of the stage's front, fills under the galleries at the back and the sides; the drivers' cones move
         // with the music (BraxChampionsMembrany)
