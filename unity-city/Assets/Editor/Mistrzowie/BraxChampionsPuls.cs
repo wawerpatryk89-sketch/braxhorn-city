@@ -93,7 +93,7 @@ public static class BraxChampionsPuls
     static Material[] snop, plama, poswiata;
     static Material czoloK, marmurBar, plamaCiepla, plamaFiolet, drewno, polkaTlo, obudowa, guma, stozek, kopulka;
     static Material[] szklo;
-    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol, dywanObszycie;
+    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol, dywanObszycie, szafkaWc;
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
     // wood panels and light marble floor, the black marble of the vanities and counters in warm light, the toilets' grey
     // marble floor and violet cubicle doors
@@ -147,7 +147,9 @@ public static class BraxChampionsPuls
         // Tile), its colour from the club's violet light; the walls and piers matt charcoal; the galleries' fronts grey stone
         posadzka = BraxChampionsFoundation.Fotoskan("puls_posadzka", "floor_tiles_06", 3.0f, new Color(.19f, .19f, .196f), MeanFloorTiles06);   // (19:40 his choice, no. 3 of five indoor floors)
         czoloK = BraxChampionsFoundation.Fotoskan("puls_czolo_kamien", "grey_cartago_03", 4.2f, new Color(.11f, .095f, .13f), MeanCartago03);   // (20:03: black marble, no grey)   // the board's grey stone fronts
-        marmurBar = BraxChampionsFoundation.Fotoskan("puls_marmur_bar", "grey_cartago_03", 3.6f, new Color(.085f, .075f, .095f), MeanCartago03);   // (20:03: black marble, never grey)
+        // (owner 1.12 21:45 "czarny marmur z białymi żyłkami ... w barze też ma być, DJ ma być co innego") the bars' fronts:
+        // the tables' Nero Marquina (Poly Haven Marble Rock 02 inverted), in warm light like the tables (set with blatStol)
+        marmurBar = BraxChampionsFoundation.SourceMaterialMaps("puls_nero_bar", "nero_marquina", "marble_rock_02", 1.2f, Color.white);
         parkiet = BraxChampionsFoundation.Fotoskan("puls_parkiet", "floor_tiles_06", 3.0f, new Color(.171f, .171f, .177f), MeanFloorTiles06);
         // (owner 1.12 17:31: "podłoga mogła być chyba w innym kolorze niż ściany"; 18:13: "kto kazał ci w ogóle zmieniać
         // ściany w środku na cegłę?" - the dark wood panels put on the walls at 17:31 read as brick and were never asked
@@ -238,7 +240,6 @@ public static class BraxChampionsPuls
         // board's hall is lit by violet LED from above and its magenta bounce off the floor, not by a white room's light -
         // the surfaces of the hall take that as their irradiance (the shader has no GI: per material, as InteriorLight)
         Klub(parkiet, 1.15f, KlubPodlogaNiebo); Klub(posadzka, 1.0f, KlubPodlogaNiebo); Klub(sufit, 1.1f); Klub(blat, 1.3f); Klub(czoloK, 1.0f);
-        Klub(marmurBar, 1.8f);                                                          // black marble, white veins, washed pink-violet (the board's bar)
         // the black marble of the walls stands in the warm light of the gold wall lights, not in the floor's violet
         BraxChampionsInteriorLight.Apply(sciana, .75f); sciana.SetFloat("_SunIntensity", 0f);
         // the hall's carpet: its own warm light, without the sun as well
@@ -267,7 +268,12 @@ public static class BraxChampionsPuls
         // the VIP wall's slats and lattice ground: wood lit warm from behind (the board: golden-brown, glowing)
         drewnoLed = BraxChampionsHarbour.Surface("puls_drewno_led", new Color(.42f, .24f, .11f), .45f, 0f, new Color(.42f, .22f, .08f));
         BraxChampionsInteriorLight.Apply(kafel, .8f); kafel.SetFloat("_SunIntensity", 0f);
-        foreach (var m in new[] { orzech, ziemia, blatStol }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }   // (20:53) the tables' walnut, the planters' soil; (21:06) the tables' marble in warm light, not the club's violet (its white veins read violet)
+        // (21:42 "umywalki to kpina ... brać zrobione dobre, zaakceptowane") the WC vanity's cabinet: the arena changing rooms' accepted
+        // one - Poly Haven teak veneer smoked dark (A1 athletes: teak cabinet, dark stone top, the region's basin, gold taps)
+        szafkaWc = BraxChampionsFoundation.SourceMaterial("puls_wc_szafka", "teak_veneer", 1.2f, new Color(.40f, .27f, .18f));
+        szafkaWc.SetFloat("_Roughness", .38f); EditorUtility.SetDirty(szafkaWc);
+        marmurBar.SetFloat("_BumpScale", .1f); marmurBar.SetFloat("_Roughness", .35f); EditorUtility.SetDirty(marmurBar);
+        foreach (var m in new[] { orzech, ziemia, blatStol, szafkaWc, marmurBar }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }   // (20:53) the tables' walnut, the planters' soil; (21:06) the tables' marble in warm light, not the club's violet (its white veins read violet)
         BraxKatalog.Materials();
     }
 
@@ -996,7 +1002,7 @@ public static class BraxChampionsPuls
         const float top = 4.95f, cab = .95f;
         float zc = (z0 + z1) * .5f, mw = (top - cab) * 16f / 9f / Skala * .5f;            // the mural's half width in plan units
         Bb(czern, Wall, Wall + .06f, 0f, top + .1f, z0, z1);
-        Kb(marmurBar, Wall + .06f, Wall + .62f, 0f, cab - .05f, z0, z1); Bb(blat, Wall + .06f, Wall + .66f, cab - .05f, cab, z0, z1);
+        Kb(marmurBar, Wall + .06f, Wall + .62f, 0f, cab - .05f, z0, z1); Bb(blatStol, Wall + .06f, Wall + .66f, cab - .05f, cab, z0, z1);
         Bb(ledCieply, Wall + .06f, Wall + .1f, top, top + .04f, z0, z1);
         var mural = Obraz("mural_bar");
         var odcinki = new List<(float a, float c)>();
@@ -1030,10 +1036,10 @@ public static class BraxChampionsPuls
             }
         }
         // the counter
-        Kb(marmurBar, 2.6f, 3.1f, .1f, 1.04f, z0, z1); Bb(blat, 2.5f, 3.35f, 1.04f, 1.1f, z0 - .05f, z1 + .05f);
+        Kb(marmurBar, 2.6f, 3.1f, .1f, 1.04f, z0, z1); Bb(blatStol, 2.5f, 3.35f, 1.04f, 1.1f, z0 - .05f, z1 + .05f);
         Bb(ledFiolet, 3.1f, 3.12f, .04f, .09f, z0, z1); Bb(ledFiolet, 3.33f, 3.35f, 1.0f, 1.04f, z0 - .05f, z1 + .05f);
-        Kb(marmurBar, Wall + .62f, 2.6f, .1f, 1.04f, z0, z0 + .5f); Bb(blat, Wall + .62f, 2.6f, 1.04f, 1.1f, z0 - .05f, z0 + .55f);
-        Kb(marmurBar, 1.7f, 2.6f, .1f, 1.04f, z1 - .5f, z1); Bb(blat, 1.65f, 2.6f, 1.04f, 1.1f, z1 - .55f, z1 + .05f);     // the staff's way in: 1.6 m by the wall
+        Kb(marmurBar, Wall + .62f, 2.6f, .1f, 1.04f, z0, z0 + .5f); Bb(blatStol, Wall + .62f, 2.6f, 1.04f, 1.1f, z0 - .05f, z0 + .55f);
+        Kb(marmurBar, 1.7f, 2.6f, .1f, 1.04f, z1 - .5f, z1); Bb(blatStol, 1.65f, 2.6f, 1.04f, 1.1f, z1 - .55f, z1 + .05f);     // the staff's way in: 1.6 m by the wall
         b.Tube(zloto, P(M(3.42f), y + .2f, z0 + .1f), P(M(3.42f), y + .2f, z1 - .1f), .022f, 8);
         for (float z = z0 + .2f; z < z1; z += 1.2f) b.Tube(zloto, P(M(3.42f), y + .2f, z), P(M(3.12f), y + .2f, z), .014f, 6);
         for (float z = z0 + .4f; z < z1 - .25f; z += .6f) KrzesloBarowe(b, P(M(3.85f), y, z), prawa ? 90f : -90f);
@@ -1506,8 +1512,8 @@ public static class BraxChampionsPuls
     }
     static float h1() => H1 - Slab;
 
-    /// <summary>THE BOARD'S TOILETS (the ground floor's, X 0.4..7.5, Z 21..23 each side): a black marble vanity along the
-    /// south wall with three white vessel basins, gold taps and three mirrors (real mirrors, the region's) in warm light
+    /// <summary>THE BOARD'S TOILETS (the ground floor's, X 0.4..7.5, Z 21..23 each side): a vanity along the south wall (the
+    /// arena's accepted set: smoked teak cabinet, black stone top) with the region's three vessel basins, gold taps and three mirrors (real mirrors, the region's) in warm light
     /// frames; three cubicles along the north wall with dark doors and violet light lines between them; walls in large
     /// dark stone tiles, a violet cove line round the ceiling, a palm at the end; the door from the passage opens by
     /// itself when one walks up (the region's interior door).</summary>
@@ -1520,24 +1526,31 @@ public static class BraxChampionsPuls
         // the walls' tiles (on the room's inner faces) and the cove
         Bm(kafel, xa, xb, 0f, hh, zs, zs + .01f); Bm(kafel, xa, xb, 0f, hh, zn - .01f, zn); Bm(kafel, Wall, Wall + .01f, 0f, hh, zs, zn);
         foreach (float zz in new[] { zs + .01f, zn - .03f }) Bm(ledFiolet, xa, xb, hh - .12f, hh - .09f, zz, zz + .02f);
-        // the vanity: 4.5 units of black marble, 0.85 m, drawers' joints, three basins, taps, mirrors in warm frames
-        Bm(marmurWc, xa, xb, 0f, .006f, zs + .01f, zn - .01f);                              // the floor: grey polished marble
-        float v0 = 1.0f, v1 = 5.4f;
-        Bm(czarnyMarmur, v0, v1, .1f, .82f, zs + .01f, zs + .38f, true); Bm(czarnyMarmur, v0 - .05f, v1 + .05f, .82f, .86f, zs + .01f, zs + .41f);
-        for (float xx = v0 + .55f; xx < v1 - .3f; xx += .55f) Bm(czern, xx - .005f, xx + .005f, .12f, .8f, zs + .38f, zs + .385f);
+        // the vanity (owner 1.12 21:42 "umywalki to kpina ... wiszą w powietrzu ... brać zrobione dobre, zaakceptowane"): the
+        // arena changing rooms' accepted set - a smoked teak cabinet 0.60 m deep on a black plinth set back 6 cm, its doors'
+        // joints and gold pulls, a black marble top 4 cm at 0.86 m (1 cm proud at the front), and on it the region's one
+        // washbasin (BraxUmywalka, owner 12.11 15:58): the G1 vessel bowl 42 cm standing ON the top, a tall gold tap from
+        // the top behind it, a soap dispenser - the same call as A1's and the hotel's
+        Bm(marmurWc, xa, xb, 0f, .006f, zs + .01f, zn - .01f);                              // the floor: dark polished marble
+        float v0 = 1.0f, v1 = 5.4f, gl = .60f / Skala;                                     // 4.4 units = 6.6 m; 0.60 m deep
+        Bm(czern, v0 + .02f, v1 - .02f, .006f, .1f, zs + .01f, zs + .01f + gl - .06f / Skala, true);   // the plinth, set back
+        Bm(szafkaWc, v0, v1, .1f, .82f, zs + .01f, zs + .01f + gl - .02f / Skala, true);              // the cabinet
+        Bm(blatStol, v0 - .01f, v1 + .01f, .82f, .86f, zs + .01f, zs + .01f + gl);   // the top: the tables' black marble (the cartago read grey, in tiles)
+        float drz = (v1 - v0) / 8f, fz = zs + .01f + gl - .02f / Skala;                     // eight doors 0.83 m
+        for (int d = 1; d < 8; d++) Bm(czern, v0 + d * drz - .003f, v0 + d * drz + .003f, .12f, .80f, fz, fz + .004f);
+        Bm(czern, v0, v1, .795f, .80f, fz, fz + .004f);                                     // the doors' top joint under the stone
+        for (int d = 0; d < 8; d++)
+        {
+            float xp = v0 + (d + (d % 2 == 0 ? .85f : .15f)) * drz;                        // the pulls meet at each pair's middle
+            b.Tube(zloto, P(M(xp), .52f, fz + .03f / Skala), P(M(xp), .72f, fz + .03f / Skala), .008f, 8);
+            foreach (float yy in new[] { .53f, .71f }) b.Tube(zloto, P(M(xp), yy, fz), P(M(xp), yy, fz + .03f / Skala), .005f, 6);
+        }
         for (int i = 0; i < 3; i++)
         {
             float xc = Mathf.Lerp(v0, v1, (i + .5f) / 3f);
-            // (21:35 "żadnych klocków": it was five white slabs) a round porcelain vessel basin 0.42 m across, 0.14 m high, turned:
-            // its foot, the belly, a rolled rim 12 mm, the bowl inside down to a gold drain
-            Vector3 c = P(M(xc), .86f, zs + .2f);
-            b.Lathe(BraxKatalog.Porcelain, c, new[] { new Vector2(0f, 0f), new Vector2(.12f, 0f), new Vector2(.15f, .012f), new Vector2(.195f, .07f), new Vector2(.21f, .125f),
-                                                     new Vector2(.212f, .136f), new Vector2(.205f, .142f), new Vector2(.196f, .136f), new Vector2(.18f, .09f),
-                                                     new Vector2(.13f, .04f), new Vector2(.06f, .025f), new Vector2(0f, .022f) }, 24, Quaternion.identity, false, false);
-            b.Cylinder(zloto, c + Vector3.up * .023f, .022f, .003f, 12, Quaternion.identity, true);
-            // the gold tap: a column and a spout over the basin
-            var t0 = P(M(xc), .86f, zs + .04f);
-            b.Tube(zloto, t0, t0 + Vector3.up * .3f, .015f, 8); b.Tube(zloto, t0 + Vector3.up * .3f, t0 + Vector3.up * .3f + Vector3.forward * .14f, .012f, 8);
+            // the bowl's centre 34 cm off the wall (A1: wall + .34), the tap 27 cm behind it - 7 cm off the wall
+            BraxUmywalka.Postaw(b.Quad, (mm, pa, pb, rr) => b.Tube(mm, pa, pb, rr, 12), BraxKatalog.Porcelain, zloto,
+                P(M(xc), .86f, zs + .01f + .34f / Skala), Vector3.back, .27f);
             // the mirror 0.9 x 1.3 m in a warm light frame (the board: tall, nearly touching)
             var mc = P(M(xc), 1.75f, zs + .012f);
             float mw = .9f / Skala;
@@ -1701,7 +1714,7 @@ public static class BraxChampionsPuls
         // cabinet; a marble counter with a brass foot rail, the region's stools; gold for the VIP level
         float zb = PD - Wall, xa = Wall + .2f, xb = VoidX0 - .4f; const float top = 4.2f;
         B(b, czern, xa, xb, y, y + top + .1f, zb - .06f, zb);
-        KB(b, marmurBar, xa, xb, y, y + .9f, zb - .62f, zb - .06f); B(b, blat, xa, xb, y + .9f, y + .95f, zb - .66f, zb - .06f);
+        KB(b, marmurBar, xa, xb, y, y + .9f, zb - .62f, zb - .06f); B(b, blatStol, xa, xb, y + .9f, y + .95f, zb - .66f, zb - .06f);
         // (17:58) his picture of light waves behind the bottles (the viewer looks towards +z: his right is +x)
         float zq = zb - .064f;
         if (!TloPolek(b, P(xb - .1f, y + top, zq), P(xb - .1f, y + 1.05f, zq), P(xa + .1f, y + 1.05f, zq), P(xa + .1f, y + top, zq), 0f))
@@ -1715,7 +1728,7 @@ public static class BraxChampionsPuls
         }
         B(b, vip ? zloto : ledCieply, xa, xb, y + top, y + top + .04f, zb - .1f, zb - .06f);
         for (float x = Wall + .7f; x < VoidX0 - 1.4f; x += .9f / Skala) KrzesloBarowe(b, P(x, y, zb - 3.8f), 180f);
-        KB(b, marmurBar, Wall + .2f, VoidX0 - 1.2f, y + .1f, y + 1.04f, zb - 3.1f, zb - 2.6f); B(b, blat, Wall + .15f, VoidX0 - 1.15f, y + 1.04f, y + 1.1f, zb - 3.35f, zb - 2.5f);
+        KB(b, marmurBar, Wall + .2f, VoidX0 - 1.2f, y + .1f, y + 1.04f, zb - 3.1f, zb - 2.6f); B(b, blatStol, Wall + .15f, VoidX0 - 1.15f, y + 1.04f, y + 1.1f, zb - 3.35f, zb - 2.5f);
         B(b, vip ? zloto : ledFiolet, Wall + .2f, VoidX0 - 1.2f, y + .04f, y + .09f, zb - 3.12f, zb - 3.1f);
         b.Tube(zloto, P(Wall + .3f, y + .2f, zb - 3.42f), P(VoidX0 - 1.3f, y + .2f, zb - 3.42f), .022f, 8);
         for (float x = Wall + .4f; x < VoidX0 - 1.3f; x += 1.2f) b.Tube(zloto, P(x, y + .2f, zb - 3.42f), P(x, y + .2f, zb - 3.12f), .014f, 6);

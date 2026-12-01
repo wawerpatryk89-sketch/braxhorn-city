@@ -77,7 +77,7 @@ class Puls(unittest.TestCase):
         for mid in ("puls_posadzka", "puls_parkiet"):
             m = re.search(r'Fotoskan\("' + mid + r'", "floor_tiles_06", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanFloorTiles06\)', SRC)
             self.assertIsNotNone(m, mid); self.assertGreaterEqual(min(float(g) for g in m.groups()), .10, mid)
-        for mid in ("puls_czolo_kamien", "puls_marmur_bar", "puls_blat"):
+        for mid in ("puls_czolo_kamien", "puls_blat"):
             self.assertRegex(SRC, r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\([0-9.f, ]+\), MeanCartago03\)', mid)
         self.assertIn('sciana = BraxChampionsFoundation.SourceMaterial("puls_sciana", "concrete_wall_008",', SRC)
         tools = ROOT / "unity-tools/mistrzowie"
@@ -190,7 +190,7 @@ class Puls(unittest.TestCase):
     def test_no_grey_anywhere_20_03(self):
         # owner 1.12 20:03 "masz zakaz używania szarego koloru. Gdziekolwiek, globalnie ... a la marmur czarny": the
         # blacks are black marble (not a metal the sky turns grey), the tops, the bar, the panels near-black
-        for nazwa in ("puls_czern", "puls_blat", "puls_marmur_bar", "puls_marmur_wc", "puls_czolo_kamien"):
+        for nazwa in ("puls_czern", "puls_blat", "puls_marmur_wc", "puls_czolo_kamien"):
             m = re.search(r'Fotoskan\("' + nazwa + r'", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\)', SRC)
             self.assertTrue(m, nazwa)
             self.assertLess(max(float(v) for v in m.groups()), .14, nazwa)
@@ -347,6 +347,22 @@ class Puls(unittest.TestCase):
         wc = SRC[SRC.index("static void Toalety("):SRC.index("static void Galeria(")]
         for t in ("BraxKatalog.Porcelain", "BraxChampionsMirror.Wall(", "BraxChampionsInteriorDoor.Single(", "Doniczka(b,"):
             self.assertIn(t, wc)
+        # (21:42 "umywalki to kpina ... wiszą w powietrzu ... brać zrobione dobre, zaakceptowane") the region's one basin
+        # (BraxUmywalka) standing ON the vanity's top at 0.86 m, on the arena's accepted cabinet (teak), its top the black marble
+        self.assertIn("BraxUmywalka.Postaw(b.Quad, (mm, pa, pb, rr) => b.Tube(mm, pa, pb, rr, 12), BraxKatalog.Porcelain, zloto,\n                P(M(xc), .86f, zs + .01f + .34f / Skala), Vector3.back, .27f);", wc)
+        self.assertIn("Bm(blatStol, v0 - .01f, v1 + .01f, .82f, .86f,", wc); self.assertIn("Bm(szafkaWc, v0, v1, .1f, .82f,", wc)
+        self.assertNotIn("b.Lathe(BraxKatalog.Porcelain", wc)
+        self.assertIn('szafkaWc = BraxChampionsFoundation.SourceMaterial("puls_wc_szafka", "teak_veneer", 1.2f, new Color(.40f, .27f, .18f));', SRC)
+        self.assertIn('BraxUmywalka.cs', (ROOT / "unity-tools/mistrzowie/puls_preview/puls_preview.csproj").read_text(encoding="utf-8"))
+        # (21:45 "czarny marmur z białymi żyłkami, tylko stoliki. W barze też ma być, DJ ma być co innego") the bars' fronts
+        # and tops are the tables' Nero Marquina; the DJ desk stays its own black and white
+        self.assertIn('marmurBar = BraxChampionsFoundation.SourceMaterialMaps("puls_nero_bar", "nero_marquina", "marble_rock_02", 1.2f, Color.white);', SRC)
+        self.assertNotIn("Klub(marmurBar", SRC)
+        bar = SRC[SRC.index("static void Bar("):SRC.index("static void Bar(") + 4000]
+        self.assertNotIn("Bb(blat,", bar); self.assertEqual(bar.count("Bb(blatStol,"), 4)
+        self.assertIn("B(b, blatStol, xa, xb, y + .9f, y + .95f, zb - .66f, zb - .06f);", SRC)
+        dj = SRC[SRC.index("srodek = Obraz(\"konsola_srodek\")") - 3000:SRC.index("srodek = Obraz(\"konsola_srodek\")")]
+        self.assertNotIn("marmurBar", dj); self.assertNotIn("blatStol", dj)
         sz = SRC[SRC.index("static void Szatnia("):SRC.index("static void Toalety(")]
         for t in ('"SZATNIA"', "BraxKatalog.Garment(ctx,", "Plaszczy = n;"):
             self.assertIn(t, sz)
