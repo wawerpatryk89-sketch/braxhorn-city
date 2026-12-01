@@ -821,21 +821,27 @@ public static class BraxChampionsPuls
     // the gallery's bar across its back (X 0.4..8, against the back wall): shelves on the back wall, the counter before them
     static void BarTyl(BraxChampionsMeshBatch b, float y, bool vip)
     {
-        float zb = PD - Wall;
-        B(b, czern, Wall + .2f, VoidX0 - .4f, y, y + 3.2f, zb - .06f, zb);
-        KB(b, blat, Wall + .2f, VoidX0 - .4f, y, y + .95f, zb - .62f, zb - .06f);
-        if (Regaly(P(Wall + .3f, y + .95f, zb - .09f), P(VoidX0 - .5f, y + .95f, zb - .09f), Vector3.back, 2.15f) == 0)
-            for (int i = 0; i < 3; i++)
-            {
-                float ys = y + 1.35f + i * .5f;
-                B(b, czern, Wall + .3f, VoidX0 - .5f, ys, ys + .03f, zb - .36f, zb - .06f);
-                B(b, ledCieply, Wall + .3f, VoidX0 - .5f, ys - .03f, ys, zb - .1f, zb - .07f);
-                if (i == 1) for (int k = 0; k < 3; k++) Butelka(P(Mathf.Lerp(Wall + .3f, VoidX0 - .5f, .25f + k * .25f), ys + .03f, zb - .21f), k + (vip ? 1 : 3));
-            }
+        // (owner 1.12 17:10 "bar ... jak na wiejską, taki mały": the galleries' bars in the long bar's manner) the back wall
+        // is a wall of bottles its whole width (10.5 m): four lit shelves on the amber backlit panel over a marble base
+        // cabinet; a marble counter with a brass foot rail, the region's stools; gold for the VIP level
+        float zb = PD - Wall, xa = Wall + .2f, xb = VoidX0 - .4f; const float top = 4.2f;
+        B(b, czern, xa, xb, y, y + top + .1f, zb - .06f, zb);
+        KB(b, marmurBar, xa, xb, y, y + .9f, zb - .62f, zb - .06f); B(b, blat, xa, xb, y + .9f, y + .95f, zb - .66f, zb - .06f);
+        B(b, polkaTlo, xa + .1f, xb - .1f, y + 1.05f, y + top, zb - .075f, zb - .06f);
+        for (int i = 0; i < 4; i++)
+        {
+            float ys = y + 1.27f + i * .72f;
+            B(b, czern, xa + .1f, xb - .1f, ys, ys + .03f, zb - .3f, zb - .075f);
+            B(b, ledCieply, xa + .1f, xb - .1f, ys - .015f, ys, zb - .3f, zb - .28f);
+            for (float x = xa + .2f; x < xb - .15f; x += .15f) Flaszka(b, P(x, ys + .03f, zb - .19f), Flaszek);
+        }
+        B(b, vip ? zloto : ledCieply, xa, xb, y + top, y + top + .04f, zb - .1f, zb - .06f);
         for (float x = Wall + .7f; x < VoidX0 - 1.4f; x += .9f / Skala) { R.HokerSkorzany(korzen, b, "PULS | bar galerii: hoker", P(x, y, zb - 3.8f), 0f); Hokerow++; }
         KB(b, marmurBar, Wall + .2f, VoidX0 - 1.2f, y + .1f, y + 1.04f, zb - 3.1f, zb - 2.6f); B(b, blat, Wall + .15f, VoidX0 - 1.15f, y + 1.04f, y + 1.1f, zb - 3.35f, zb - 2.5f);
         B(b, vip ? zloto : ledFiolet, Wall + .2f, VoidX0 - 1.2f, y + .04f, y + .09f, zb - 3.12f, zb - 3.1f);
-        BraxChampionsLetters3D.Text(b, vip ? zloto : ledBialy, czern, vip ? "BAR VIP" : "BAR", P((Wall + VoidX0) * .5f, y + 3.3f, zb - .08f), 180f, .3f, .03f, .14f, 0f);
+        b.Tube(zloto, P(Wall + .3f, y + .2f, zb - 3.42f), P(VoidX0 - 1.3f, y + .2f, zb - 3.42f), .022f, 8);
+        for (float x = Wall + .4f; x < VoidX0 - 1.3f; x += 1.2f) b.Tube(zloto, P(x, y + .2f, zb - 3.42f), P(x, y + .2f, zb - 3.12f), .014f, 6);
+        BraxChampionsLetters3D.Text(b, vip ? zloto : ledBialy, czern, vip ? "BAR VIP" : "BAR", P((Wall + VoidX0) * .5f, y + top + .2f, zb - .08f), 180f, .3f, .03f, .14f, 0f);
     }
 
     // ================================================================ the DJ stage (plan 01, the board)
