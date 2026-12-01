@@ -10,6 +10,7 @@ from pack_materials import pack, linear_mean
 from pipeline import check_launcher
 import trawa_bermuda
 import morze_plaza
+import nero_marquina
 ROOT=Path(__file__).resolve().parents[2]
 DEST=ROOT/'unity-city/Assets/Source/Mistrzowie/Textures'
 LOCK=json.loads(Path(__file__).with_name('verified_textures.json').read_text())
@@ -53,6 +54,9 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  'large_sandstone_blocks_01','stone_wall_05',
                  # PULS 1.12 19:40 (owner, of five indoor floors in the hall: "chyba trójka"): dark marble chequer
                  'floor_tiles_06',
+                 # PULS 1.12 21:03 (owner: "na stolikach czarny marmur ... z białymi dodatkami"): Marble Rock 02, the scan the
+                 # tables' black marble with white veins is made from (nero_marquina.py)
+                 'marble_rock_02',
                  # 23.11 21:24-21:59 owner (the hill villa: "kompletnie przebudowę ... okna ... elewacja do zmiany, w środku tak
                  # samo", "nowoczesna jak wyspa"; his Poly Haven library: "ile jest zajebistych tekstur, na mury, na kostki, na
                  # podłogi"): the hill villa's own finish from his list - drystone, flagstones, herringbone, the garden path,
@@ -248,6 +252,7 @@ def main():
   report.append(dict(file=f,sha256=hashlib.sha256((DEST/f).read_bytes()).hexdigest(),source=piasek['source']))
  report.append(dict(file=trawa_bermuda.SLUG+'_karta.png',sha256=hashlib.sha256((DEST/(trawa_bermuda.SLUG+'_karta.png')).read_bytes()).hexdigest(),
                     source='composed from Poly Haven '+trawa_bermuda.SLUG+' 4K Diffuse + Alpha',plants=card['plants']))
+ report.append(nero_marquina.main(DEST))   # PULS 1.12 21:03: the tables' black marble with white veins
  (DEST.parent/'source-materials.json').write_text(json.dumps(report,indent=2))
  print('BRAX_MISTRZOWIE_PBR_OK maps='+str(len(report))+' original=4K')
 

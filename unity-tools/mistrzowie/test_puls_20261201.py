@@ -94,7 +94,8 @@ class Puls(unittest.TestCase):
             self.assertIn(t, wyk)
         self.assertIn("Wykonczenie(b);", SRC)
         self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_polki_butelki_windupbird")', SRC)
-        self.assertEqual(SRC.count("KrzesloBarowe(b, P("), 2); self.assertNotIn("R.HokerSkorzany", SRC)
+        self.assertEqual(SRC.count("KrzesloBarowe(b, P("), 3); self.assertNotIn("R.HokerSkorzany", SRC)   # (the third: the drink rail of the 20:30 proposal, off)
+        self.assertIn("public const bool DrugiRzadGalerii = false;", SRC)
         # still not in the city until the owner says so
         self.assertIn("public const bool WSwiecie = false;", SRC)
 
@@ -128,11 +129,16 @@ class Puls(unittest.TestCase):
         for t in ("const float SD = .90f, G = .40f, Wolne = .35f;", "float W2 = tw * .5f + G + SD, D2 = (SD + G + td + Wolne) * .5f;",
                   "Stolik(b, c + rot * new Vector3(0f, 0f, zs0 + G + td * .5f), rot, tw, td, vip, vip ? 4 : 2);"):
             self.assertIn(t, loza)
-        self.assertIn("public const float LozaVipW = 3.90f, LozaVipD = 2.55f, LozaSalaW = 3.50f, LozaSalaD = 2.55f;", SRC)
-        self.assertAlmostEqual(1.30 + 2 * .40 + 2 * .90, 3.90); self.assertAlmostEqual(.90 + 2 * .40 + 2 * .90, 3.50)
-        self.assertAlmostEqual(.90 + .40 + .90 + .35, 2.55)
+        # (20:58 his table no. 1, Poly Haven's gothic coffee table 1.443 m square x 0.559, made here at 0.42 m: x 0.751)
+        self.assertIn("public const float StolA = 1.084f, LozaVipW = StolA + 2.60f, LozaVipD = StolA + 1.65f,", SRC)
+        self.assertAlmostEqual(1.443 * .42 / .559, 1.084, places=2)
+        self.assertAlmostEqual(1.084 + 2 * .40 + 2 * .90, 3.684); self.assertAlmostEqual(.90 + .40 + 1.084 + .35, 2.734)
         self.assertIn("foreach (float zl in new[] { 10f, 14f, 18f })", SRC)
-        self.assertIn("Loza(b, M(xl), y, z + s * dz, prawa ? -90f : 90f, p == 2, 1.30f, .90f);", SRC)
+        self.assertIn("Loza(b, M(xl), y, z + s * dz, prawa ? -90f : 90f, p == 2, StolA, StolA);", SRC)
+        stol = SRC[SRC.index("static void Stolik("):SRC.index("static void Doniczka(")]
+        for t in ("float s = a / 1.443f;", "Slupek(b, orzech, os, rot,", "b.Lathe(orzech, Lk(t, y - .122f, d0), kropla, 6, q, false, false);", "b.Box(blatStol,"):
+            self.assertIn(t, stol)
+        self.assertIn('blatStol = BraxChampionsFoundation.SourceMaterialMaps("puls_nero", "nero_marquina", "marble_rock_02", .9f, Color.white);', SRC)
         self.assertNotIn("R.Sofa", SRC)
         chair = SRC[SRC.index("static void KrzesloBarowe("):SRC.index("static void Flaszka(")]
         self.assertIn("b.Lathe(welur, L(0f, hs, 0f), prof, 18, r, false, false);", chair); self.assertIn("const float hs = .70f;", chair)
@@ -164,6 +170,22 @@ class Puls(unittest.TestCase):
         self.assertIn("Zewnatrz2(b);", SRC); self.assertIn("Elewacje(b);", SRC)
         self.assertIn("miejsca.Add(new Vector3(X1 - 3.9f, Y + .31f, z));", SRC)
         self.assertIn("'painted_metal_shutter'", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
+
+    def test_black_marble_with_white_veins_21_03(self):
+        # owner 1.12 21:03 "na tych stolikach czarny marmur ... z białymi dodatkami": Poly Haven has no such slab; it is made
+        # from its Marble Rock 02 scan inverted (nero_marquina.py) at asset preparation, the scan pinned in the preflight
+        import sys
+        sys.path.insert(0, str(ROOT / "unity-tools/mistrzowie"))
+        import nero_marquina
+        from PIL import Image
+        prep = (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8")
+        self.assertIn("'marble_rock_02',", prep); self.assertIn("report.append(nero_marquina.main(DEST))", prep)
+        fx = json.loads((ROOT / "unity-tools/mistrzowie/pbr-provider-preflight.json").read_text(encoding="utf-8"))
+        self.assertIn("marble_rock_02", fx)
+        # a white rock with a dark crack becomes a black stone with a white vein
+        im = Image.new("RGB", (8, 8), (230, 228, 225)); im.putpixel((3, 3), (20, 20, 20))
+        out = nero_marquina.make(im)
+        self.assertEqual(out.getpixel((0, 0)), nero_marquina.BLACK); self.assertGreater(min(out.getpixel((3, 3))), 150)
 
     def test_no_grey_anywhere_20_03(self):
         # owner 1.12 20:03 "masz zakaz używania szarego koloru. Gdziekolwiek, globalnie ... a la marmur czarny": the
@@ -284,7 +306,10 @@ class Puls(unittest.TestCase):
         # since 18:20 his board decides: the walls matt charcoal, the floor dark stone tiles, the forecourt black marble
         self.assertIn("BraxChampionsInteriorLight.Apply(sciana, .75f); sciana.SetFloat(\"_SunIntensity\", 0f);", SRC)
         self.assertNotRegex(SRC, r"Klub\(sciana,")
-        self.assertNotIn("dark_paneled_wood", SRC); self.assertNotIn("smoked_walnut_veneer", SRC)
+        self.assertNotIn("dark_paneled_wood", SRC)
+        # the walls are never wood again: the walnut is the tables' (20:53), its one material, on no wall
+        self.assertEqual(SRC.count("smoked_walnut_veneer"), 1); self.assertIn('orzech = BraxChampionsFoundation.SourceMaterial("puls_orzech", "smoked_walnut_veneer",', SRC)
+        self.assertNotRegex(SRC, r"Mur\(b, orzech|KB\(b, orzech|B\(b, orzech")
         m = re.search(r'plac = BraxChampionsFoundation\.Fotoskan\("puls_plac", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanCartago03\)', SRC)
         self.assertIsNotNone(m); self.assertLessEqual(max(float(g) for g in m.groups()), .1)
         teren = SRC[SRC.index("static void Teren("):SRC.index("// the red carpet from the sidewalk")]

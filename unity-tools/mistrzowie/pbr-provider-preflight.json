@@ -9278,5 +9278,83 @@
         }
       }
     }
+  },
+  "marble_rock_02": {
+    "Diffuse": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_rock_02/marble_rock_02_diff_4k.jpg",
+          "size": 10444627,
+          "md5": "424b10259229de9997888e2cef510f46"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/marble_rock_02/marble_rock_02_diff_4k.png",
+          "size": 85929480,
+          "md5": "9d29ceb63ebbbac06509bc6c12507cf2"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/marble_rock_02/marble_rock_02_diff_4k.exr",
+          "size": 15625344,
+          "md5": "0dbbfc656f075b90e48c18bc10cd4312"
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_rock_02/marble_rock_02_nor_gl_4k.jpg",
+          "size": 12341911,
+          "md5": "909dc673da609566742b86969ab24817"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/marble_rock_02/marble_rock_02_nor_gl_4k.png",
+          "size": 86366444,
+          "md5": "b34ef9076b4354d6b27f4e304ab6b64e"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/marble_rock_02/marble_rock_02_nor_gl_4k.exr",
+          "size": 27637764,
+          "md5": "8ff4bb406fed96830afa84cf5bfc4db3"
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_rock_02/marble_rock_02_rough_4k.jpg",
+          "size": 4701455,
+          "md5": "539fab3654dd487f5fd612a3d63415a0"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/marble_rock_02/marble_rock_02_rough_4k.png",
+          "size": 25996995,
+          "md5": "ab4cb4a88c49196d68c3fcffd24b8ed3"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/marble_rock_02/marble_rock_02_rough_4k.exr",
+          "size": 3781162,
+          "md5": "ed8c1bab402353d339f7366b071b902a"
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_rock_02/marble_rock_02_arm_4k.jpg",
+          "size": 5864580,
+          "md5": "d78f4a21c85a61b78befc896decbc652"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/marble_rock_02/marble_rock_02_arm_4k.png",
+          "size": 41209051,
+          "md5": "00fabd29a72db26a7cad972de05714b9"
+        },
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/marble_rock_02/marble_rock_02_arm_4k.exr",
+          "size": 8320375,
+          "md5": "651d803e5e55bbb991302a31c5627911"
+        }
+      }
+    }
   }
 }

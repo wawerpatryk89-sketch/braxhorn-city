@@ -566,6 +566,15 @@ public static class BraxChampionsFoundation
         var m=MaterialFor(id,new MapSet{color=FileIn(tex,slug+"_diff_4k.jpg"),normal=FileIn(tex,slug+"_nor_gl_4k.exr"),arm=FileIn(tex,slug+"_arm_4k.png"),tile=metres});
         m.SetColor("_Color",tint);EditorUtility.SetDirty(m);return m;
     }
+    /// <summary>(owner 1.12 21:03, PULS: "czarny marmur ... z białymi dodatkami") a material whose colour map is a prepared
+    /// derivative of a Poly Haven scan (nero_marquina.py: Textures/colorSlug_diff_4k.jpg) and whose normal and ARM maps are
+    /// that scan's (surfaceSlug).</summary>
+    public static Material SourceMaterialMaps(string id,string colorSlug,string surfaceSlug,float metres,Color tint)
+    {
+        string tex=Source+"/Textures";
+        var m=MaterialFor(id,new MapSet{color=FileIn(tex,colorSlug+"_diff_4k.jpg"),normal=FileIn(tex,surfaceSlug+"_nor_gl_4k.exr"),arm=FileIn(tex,surfaceSlug+"_arm_4k.png"),tile=metres});
+        m.SetColor("_Color",tint);EditorUtility.SetDirty(m);return m;
+    }
     public static Material LibraryMetal(string id,Color tint)
     {
         // 16.11 (the aquapark's inox gates came out brass-yellow in the preview): the Metal048A colour map is brass (mean sRGB

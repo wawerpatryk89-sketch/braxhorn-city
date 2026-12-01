@@ -12,6 +12,7 @@ public static partial class BraxChampionsFoundation
 {
     public const string InteriorPaintSlug = "beige_wall_001";
     public static Color PaintTint(Color t) => new Color(t.r * 1.100f, t.g * 1.239f, t.b * 1.442f, t.a);
+    public static Material SourceMaterialMaps(string id, string colorSlug, string surfaceSlug, float metres, Color tint) => SourceMaterial(id, colorSlug, metres, tint);
     public static Material SourceMaterial(string id, string slug, float metres, Color tint) => new Material { name = id + "|" + slug + "|" + metres.ToString(System.Globalization.CultureInfo.InvariantCulture), color = tint, textured = true };
     // the real BraxChampionsFoundation.Fotoskan / Library* (16.11 every surface Poly Haven): the same slugs and colour gains
     static float Lin(float c) => c <= .04045f ? c / 12.92f : (float)Math.Pow((c + .055f) / 1.055f, 2.4);

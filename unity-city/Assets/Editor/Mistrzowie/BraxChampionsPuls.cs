@@ -66,6 +66,9 @@ public static class BraxChampionsPuls
     /// built (they hid the room in every picture); the hall's light show comes back as R1's moving lights (BraxNovaEfekty),
     /// which run only with the player near.</summary>
     public const bool SnopyWlaczone = false;
+    /// <summary>(owner 1.12 20:34 "drugi rząd lóż ... musisz mi to pokazać") the galleries' second row of booths and the drink
+    /// rail at the balustrade - shown to him as a proposal, in the game only on his word.</summary>
+    public const bool DrugiRzadGalerii = false;
     public const float X0 = 683f, X1 = 783f, Z0 = 87f, Z1 = 165f, Y = .16f;
     public const float RoadZEdge = 80f;                                               // road Z70's north kerb (the sidewalk z 80..87)
     public const float AisleX0 = 764f, AisleX1 = 770f;                                // the car park's 6 m aisle = the street mouth
@@ -90,7 +93,7 @@ public static class BraxChampionsPuls
     static Material[] snop, plama, poswiata;
     static Material czoloK, marmurBar, plamaCiepla, plamaFiolet, drewno, polkaTlo, obudowa, guma, stozek, kopulka;
     static Material[] szklo;
-    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC;
+    static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol;
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
     // wood panels and light marble floor, the black marble of the vanities and counters in warm light, the toilets' grey
     // marble floor and violet cubicle doors
@@ -247,6 +250,11 @@ public static class BraxChampionsPuls
         // the toilets' walls: large dark stone tiles (the board)
         kafel = BraxChampionsFoundation.Fotoskan("puls_wc_kafel", "granite_tile", 3.2f, new Color(.17f, .15f, .13f), BraxChampionsFoundation.MeanGraniteTile);   // (the board: warm brown-grey)
         ziemia = BraxChampionsFoundation.SourceMaterial("puls_ziemia", "brown_mud_leaves_01", .6f, new Color(.45f, .38f, .32f));   // soil with leaves in the planters
+        orzech = BraxChampionsFoundation.SourceMaterial("puls_orzech", "smoked_walnut_veneer", .9f, new Color(.22f, .145f, .105f));   // (20:53) the tables' turned walnut legs and aprons
+        // (21:03 "na stolikach czarny marmur ... z białymi dodatkami"; 21:04 "jaki ten blat jest?" - it read as violet plastic)
+        // black marble with white veins: Poly Haven's Marble Rock 02 inverted (nero_marquina.py), polished - its normal flattened
+        blatStol = BraxChampionsFoundation.SourceMaterialMaps("puls_nero", "nero_marquina", "marble_rock_02", .9f, Color.white);
+        blatStol.SetFloat("_BumpScale", .1f); blatStol.SetFloat("_Roughness", .35f); EditorUtility.SetDirty(blatStol);
         panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_drewno", "lacquered_cherry_wood", 1.2f, new Color(.30f, .19f, .12f), MeanWisnia);   // (19:35 "na ścianach nie ma tekstur": at .13 the grain was lost)
         marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "marble_01", 2.4f, new Color(.76f, .74f, .71f), BraxChampionsFoundation.MeanMarble01);   // (the board: light polished marble, quiet veins)
         marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "grey_cartago_03", 2.4f, new Color(.09f, .085f, .095f), MeanCartago03);   // (20:03: black marble, no grey)   // (the board: dark grey polished marble)
@@ -256,6 +264,7 @@ public static class BraxChampionsPuls
         // the VIP wall's slats and lattice ground: wood lit warm from behind (the board: golden-brown, glowing)
         drewnoLed = BraxChampionsHarbour.Surface("puls_drewno_led", new Color(.42f, .24f, .11f), .45f, 0f, new Color(.42f, .22f, .08f));
         BraxChampionsInteriorLight.Apply(kafel, .8f); kafel.SetFloat("_SunIntensity", 0f);
+        foreach (var m in new[] { orzech, ziemia, blatStol }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }   // (20:53) the tables' walnut, the planters' soil; (21:06) the tables' marble in warm light, not the club's violet (its white veins read violet)
         BraxKatalog.Materials();
     }
 
@@ -921,7 +930,7 @@ public static class BraxChampionsPuls
             // at X 5.2 (1.6 m off the bar's stools), open to the floor; 1.67 m between them for a palm. (They were L booths
             // 3.75 x 3.45 m at 3.9 m centres: the sofas ran on into one long bench, 0.8-1 m of floor round a small table.)
             foreach (float zl in new[] { 10f, 14f, 18f })
-                Loza(b, M(5.2f + LozaSalaD * .5f / Skala), 0f, zl, prawa ? -90f : 90f, false, .90f, .90f, true);
+                Loza(b, M(5.2f + LozaSalaD * .5f / Skala), 0f, zl, prawa ? -90f : 90f, false, StolA, StolA, true);
             // the toilets' enclosure (a door from the passage along the floor) and the wall behind the exit's passage
             Mur(b, sciana, true, 21f, .15f, Mathf.Min(M(Wall), M(7.5f)), Mathf.Max(M(Wall), M(7.5f)), 0f, h);
             Mur(b, sciana, true, 23f, .15f, Mathf.Min(M(Wall), M(7.5f)), Mathf.Max(M(Wall), M(7.5f)), 0f, h);
@@ -1141,43 +1150,106 @@ public static class BraxChampionsPuls
         W.Siedzisko(L(0f, .45f, .1f) * K, rot * Vector3.forward, "PULS | sofa"); Sof++;
     }
 
-    /// <summary>THE BOARD'S LOW TABLE, made as a piece of furniture (owner 20:04 "żadnych klocków"): a black plinth set in
-    /// 8 cm on a warm line (the board's table floats on a glow), a body of black lacquer with eased edges, a warm line under
-    /// the top's lip, a top of 45 mm black marble overhanging 2.5 cm with eased edges; the VIP's with a gold band round the
-    /// top and gold corner trims (the board). 0.42 m high (a seat at 0.45: the table a hand lower). On it a gold ice bucket
-    /// with the champagne, the bottles, two candles in glass.</summary>
-    static void Stolik(BraxChampionsMeshBatch b, Vector3 o, Quaternion rot, float tw, float td, bool vip, int butelek)
+    /// <summary>A square post tapering from half-width w0 at y0 to w1 at y1 (a leg), its four faces mapped so the wood's grain
+    /// runs UP the post as in a real leg (the planar mapping laid it across), the top closed. o = its axis on the floor.</summary>
+    static void Slupek(BraxChampionsMeshBatch b, Material m, Vector3 o, Quaternion rot, float y0, float y1, float w0, float w1)
     {
-        Vector3 L(float x, float y, float z) => o + rot * new Vector3(x, y, z);
-        const float H = .42f, tt = .045f, y0 = .07f;
-        b.Box(czern, L(0f, .035f, 0f), new Vector3(tw - .16f, .07f, td - .16f), rot, false);          // the plinth, set in 8 cm
-        b.Box(ledCieply, L(0f, .058f, 0f), new Vector3(tw - .155f, .01f, td - .155f), rot, false);      // the warm line round the plinth
-        float hbody = H - tt - y0;
-        b.RoundedBox(czern, L(0f, y0 + hbody * .5f, 0f), new Vector3(tw - .05f, hbody, td - .05f), .012f, rot, 2);
-        b.Box(ledCieply, L(0f, H - tt - .005f, 0f), new Vector3(tw - .035f, .008f, td - .035f), rot, false);
-        b.RoundedBox(blat, L(0f, H - tt * .5f, 0f), new Vector3(tw, tt, td), .008f, rot, 2);
-        if (vip)
+        float sl = (o.x * 1.7f + o.z * 2.3f) % 1f;                                 // each post its own piece of the grain
+        for (int k = 0; k < 4; k++)
         {
-            foreach (float s in new[] { -1f, 1f })
+            var q = rot * Quaternion.Euler(0f, 90f * k, 0f);
+            Vector3 V(float x, float y, float z) => o + q * new Vector3(x, y, z);
+            b.QuadUV(m, V(w0, y0, w0), V(w0, y0, -w0), V(w1, y1, -w1), V(w1, y1, w1),
+                     new Vector2(y0, sl + w0), new Vector2(y0, sl - w0), new Vector2(y1, sl - w1), new Vector2(y1, sl + w1));
+        }
+        b.Quad(m, o + rot * new Vector3(-w1, y1, -w1), o + rot * new Vector3(-w1, y1, w1), o + rot * new Vector3(w1, y1, w1), o + rot * new Vector3(w1, y1, -w1));
+    }
+
+    /// <summary>THE BOOTH'S TABLE, his no. 1 (owner 1.12 20:58 "ten najbardziej pasuje mi", "chłopaki takie rzeczy sami robią"):
+    /// Poly Haven's gothic coffee table made here by hand, measured on it - 1.443 x 1.443 x 0.559 m, brought to the booth's
+    /// 0.42 m (a hand under the seat) by x 0.751, so 1.084 m square. Dark walnut (Poly Haven's smoked walnut veneer): a
+    /// top of a moulded frame 8.5 cm round a panel of lacquered cherry 1.4 cm lower, a stepped moulding under it; four square
+    /// legs 0.11 m inset 4.5 cm - an upper block, a moulded capital at 0.27-0.30, the leg tapering to 8.5 cm at the floor;
+    /// on each side a moulded arch springing from the capitals to just under the top, seven turned drops hanging from it, a
+    /// roundel with a trefoil in each corner over the arch. o = the middle of its footprint, a = its side (m).</summary>
+    static void Stolik(BraxChampionsMeshBatch b, Vector3 o, Quaternion rot, float a, float nieuzywane, bool vip, int butelek)
+    {
+        float s = a / 1.443f;                                                      // (1.084 m: x 0.751)
+        Vector3 L(float x, float y, float z) => o + rot * new Vector3(x * s, y * s, z * s);
+        const float A = 1.443f * .5f, H = .559f, ram = .085f, nog = .115f, wc = .045f;
+        float xn = A - wc - nog * .5f;                                             // a leg's axis from the middle
+        // the top: the moulded frame, the panel 1.4 cm lower, the stepped moulding under the frame
+        foreach (float z in new[] { -1f, 1f })
+        {
+            b.RoundedBox(orzech, L(0f, H - .0375f, z * (A - ram * .5f)), new Vector3(2f * A, .075f, ram) * s, .012f * s, rot, 2);
+            b.RoundedBox(orzech, L(z * (A - ram * .5f), H - .0375f, 0f), new Vector3(ram, .075f, 2f * A - 2f * ram) * s, .012f * s, rot, 2);
+        }
+        b.Box(blatStol, L(0f, H - .014f - .03f, 0f), new Vector3(2f * A - 2f * ram + .01f, .06f, 2f * A - 2f * ram + .01f) * s, rot, false);
+        b.RoundedBox(orzech, L(0f, H - .075f - .008f, 0f), new Vector3(2f * A - .04f, .016f, 2f * A - .04f) * s, .006f * s, rot, 1);
+        // the legs: an upper block, a moulded capital, a tapering square shaft
+        foreach (float sx in new[] { -1f, 1f })
+            foreach (float sz in new[] { -1f, 1f })
             {
-                b.Box(zloto, L(0f, H - tt * .5f, s * (td * .5f + .004f)), new Vector3(tw + .016f, tt * .6f, .008f), rot);
-                b.Box(zloto, L(s * (tw * .5f + .004f), H - tt * .5f, 0f), new Vector3(.008f, tt * .6f, td + .016f), rot);
-                foreach (float s2 in new[] { -1f, 1f })
-                    b.Box(zloto, L(s * (tw * .5f - .03f), y0 + hbody * .5f, s2 * (td * .5f - .03f)), new Vector3(.018f, hbody, .018f), rot);
+                var os = L(sx * xn, 0f, sz * xn);
+                Slupek(b, orzech, os, rot, .30f * s, .47f * s, nog * .5f * s, nog * .5f * s);
+                b.RoundedBox(orzech, L(sx * xn, .285f, sz * xn), new Vector3(.14f, .03f, .14f) * s, .008f * s, rot, 2);
+                Slupek(b, orzech, os, rot, .012f * s, .27f * s, .0425f * s, .06f * s);
+                b.RoundedBox(orzech, L(sx * xn, .006f, sz * xn), new Vector3(.092f, .012f, .092f) * s, .004f * s, rot, 1);
+            }
+        // each side: the arch from capital to capital, its drops, a roundel with a trefoil in each corner
+        float c = xn - nog * .5f, ya = .30f, yk = .455f, h = yk - ya, R = (c * c + h * h) / (2f * h), yc = yk - R;
+        float Yl(float t) => yc + Mathf.Sqrt(Mathf.Max(0f, R * R - t * t));
+        var kropla = new[] { new Vector2(0f, 0f), new Vector2(.007f, .012f), new Vector2(.015f, .03f), new Vector2(.01f, .05f), new Vector2(.018f, .066f),
+                             new Vector2(.011f, .082f), new Vector2(.007f, .097f), new Vector2(.011f, .11f), new Vector2(.008f, .122f) };
+        for (int k = 0; k < 4; k++)
+        {
+            var q = rot * Quaternion.Euler(0f, 90f * k, 0f);
+            Vector3 Lk(float t, float y, float d) => o + q * new Vector3(t * s, y * s, d * s);
+            float d0 = A - .075f;                                                  // the arch's plane, near the legs' outer faces
+            const int n = 12;
+            for (int i = 0; i < n; i++)
+            {
+                float t0 = -c + 2f * c * i / n, t1 = -c + 2f * c * (i + 1) / n;
+                b.Tube(orzech, Lk(t0, Yl(t0), d0), Lk(t1, Yl(t1), d0), .021f * s, 6);
+            }
+            for (int i = 0; i < 7; i++)
+            {
+                float t = -c + 2f * c * (i + .5f) / 7f, y = Yl(t) - .015f;
+                b.Lathe(orzech, Lk(t, y - .122f, d0), kropla, 6, q, false, false);
+            }
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                float tc = sg * (c - .07f), yc2 = .41f; const int m = 10;
+                for (int i = 0; i < m; i++)
+                {
+                    float a0 = i * Mathf.PI * 2f / m, a1 = (i + 1) * Mathf.PI * 2f / m;
+                    b.Tube(orzech, Lk(tc + Mathf.Cos(a0) * .045f, yc2 + Mathf.Sin(a0) * .045f, d0), Lk(tc + Mathf.Cos(a1) * .045f, yc2 + Mathf.Sin(a1) * .045f, d0), .008f * s, 4);
+                }
+                for (int l = 0; l < 3; l++)
+                {
+                    float al = Mathf.PI * .5f + l * Mathf.PI * 2f / 3f, lx = tc + Mathf.Cos(al) * .02f, ly = yc2 + Mathf.Sin(al) * .02f;
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a0 = i * Mathf.PI / 3f, a1 = (i + 1) * Mathf.PI / 3f;
+                        b.Tube(orzech, Lk(lx + Mathf.Cos(a0) * .016f, ly + Mathf.Sin(a0) * .016f, d0), Lk(lx + Mathf.Cos(a1) * .016f, ly + Mathf.Sin(a1) * .016f, d0), .005f * s, 4);
+                    }
+                }
             }
         }
-        W.Kolizja(L(0f, H * .5f, 0f) * K, new Vector3(tw, H, td) * K, rot);
-        // the gold ice bucket with the champagne (a turned bucket, open at its top)
-        var kub = L(tw * .28f, H, -td * .12f);
+        W.Kolizja(L(0f, H * .5f, 0f) * K, new Vector3(2f * A, H, 2f * A) * K * s, rot);
+        // on the top: the gold ice bucket with the champagne, the bottles, candles in glass
+        float Ht = H * s, hw = A * s;
+        Vector3 Lt(float x, float z) => o + rot * new Vector3(x, Ht - .014f * s, z);
+        var kub = Lt(hw * .45f, -hw * .25f);
         b.Lathe(zloto, kub, new[] { new Vector2(0f, 0f), new Vector2(.075f, 0f), new Vector2(.08f, .006f), new Vector2(.098f, .2f), new Vector2(.104f, .206f),
                                     new Vector2(.096f, .212f), new Vector2(.09f, .2f), new Vector2(.073f, .012f), new Vector2(0f, .012f) }, 16, rot, false, false);
         Flaszka(b, kub + Vector3.up * .012f, 2);
-        foreach (float sx in new[] { -.3f, -.12f })
+        foreach (float sx in new[] { -.55f, -.2f })
         {
-            b.Cylinder(szkloDrzwi, L(sx * tw, H, td * .18f), .035f, .08f, 10, rot, false);
-            b.Cylinder(ledCieply, L(sx * tw, H + .002f, td * .18f), .016f, .045f, 8, rot, true);
+            b.Cylinder(szkloDrzwi, Lt(sx * hw, hw * .3f), .035f, .08f, 10, rot, false);
+            b.Cylinder(ledCieply, Lt(sx * hw, hw * .3f) + Vector3.up * .002f, .016f, .045f, 8, rot, true);
         }
-        for (int i = 0; i < butelek; i++) Flaszka(b, L(-tw * .1f + (i - (butelek - 1) * .5f) * .13f, H, -td * .2f), Flaszek + i);
+        for (int i = 0; i < butelek; i++) Flaszka(b, Lt(-hw * .15f + (i - (butelek - 1) * .5f) * .13f, -hw * .3f), Flaszek + i);
     }
 
     /// <summary>A palm in the board's tall black planter (owner 20:04 "żadnych klocków"): a tapered planter turned round,
@@ -1219,7 +1291,7 @@ public static class BraxChampionsPuls
         Loz++;
     }
     /// <summary>The booths' measures (metres): the VIP's and the hall's footprint, width along the wall x depth.</summary>
-    public const float LozaVipW = 3.90f, LozaVipD = 2.55f, LozaSalaW = 3.50f, LozaSalaD = 2.55f;
+    public const float StolA = 1.084f, LozaVipW = StolA + 2.60f, LozaVipD = StolA + 1.65f, LozaSalaW = LozaVipW, LozaSalaD = LozaVipD;   // (20:58 his table no. 1: 1.084 m square)
 
     // ================================================================ the board's rooms: the corridor, the cloakroom, the toilets
     /// <summary>THE BOARD'S ENTRANCE CORRIDOR (owner 18:20 "1 do 1"): from the glass doors to the hall a corridor 13.5 m wide
@@ -1434,11 +1506,33 @@ public static class BraxChampionsPuls
                 float z = 8.4f + i * 5.5f + 2.4f, dz = (LozaVipW + .18f) * .5f / Skala;
                 foreach (float s in new[] { -1f, 1f })
                 {
-                    Loza(b, M(xl), y, z + s * dz, prawa ? -90f : 90f, p == 2, 1.30f, .90f);
+                    Loza(b, M(xl), y, z + s * dz, prawa ? -90f : 90f, p == 2, StolA, StolA);
                     if (p == 2) ScianaVip(b, prawa, y, z + s * dz, LozaVipW);
                 }
                 Ekran(z);
                 if (i > 0) Ekran(z - 2.75f);
+            }
+            // (owner 20:34 "drugi rząd lóż ... musisz mi to pokazać"; the 20:30 proposal, measured across the gallery's 11.40 m:
+            // the wall's booths 0.09 + 2.55, an aisle 2.40, a second row of the same booths open to the dance floor 2.55, an
+            // aisle 2.40, at the balustrade a black marble drink rail 0.35 m at 1.08 m on gold posts with bar chairs every
+            // 0.65 m facing the floor, 1.40 m in all = 11.39 m)
+            if (DrugiRzadGalerii)
+            {
+                float xr = xs + 2.22f / Skala;                                      // (the aisles (11.40 - 0.09 - 2 x 2.734 - 1.40) / 2 = 2.22 m)
+                for (int i = 0; i < 3; i++)
+                {
+                    float z = 8.4f + i * 5.5f + 2.4f, dz = (LozaVipW + .18f) * .5f / Skala;
+                    foreach (float s in new[] { -1f, 1f }) Loza(b, M(xr + LozaVipD * .5f / Skala), y, z + s * dz, prawa ? -90f : 90f, p == 2, StolA, StolA, true);
+                }
+                {
+                    float xb1 = VoidX0 - .04f, xb0 = xb1 - .35f / Skala, za = 8.2f, zb = StageZ0 - .2f;
+                    var ga = P(M((xb0 + xb1) * .5f), y + 1.055f, (za + zb) * .5f);
+                    b.RoundedBox(blat, ga, new Vector3(.35f, .05f, (zb - za) * Skala), .012f, Quaternion.identity, 2);
+                    B(b, ledCieply, Mathf.Min(M(xb0 + .02f), M(xb1)), Mathf.Max(M(xb0 + .02f), M(xb1)), y + 1.022f, y + 1.03f, za + .02f, zb - .02f);
+                    for (float zz = za + .1f; zz < zb; zz += 1.0f) b.Tube(zloto, P(M((xb0 + xb1) * .5f), y, zz), P(M((xb0 + xb1) * .5f), y + 1.03f, zz), .018f, 8);
+                    W.Kolizja(ga * K, new Vector3(.35f, .05f, (zb - za) * Skala) * K, Quaternion.identity);
+                    for (float zz = za + .35f / Skala; zz < zb - .2f / Skala; zz += .65f / Skala) KrzesloBarowe(b, P(M(xb0 - .32f / Skala), y, zz), prawa ? -90f : 90f);
+                }
             }
             // the back of the gallery (Z 25..31.6): the bar on the left, the toilets on the right (a wall, a door, the sign)
             if (!prawa) BarTyl(b, y, p == 2);
