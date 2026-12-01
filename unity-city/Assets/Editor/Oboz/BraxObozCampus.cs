@@ -11,6 +11,8 @@ public static partial class BraxObozEnvironment
 {
     static Material campusAsphalt, campusPaving, campusSteel, campusRubber, campusMark;
     const float RoofPurlinOffset=.3025f, RoofPurlinHeight=.22f;
+    // Tylna ściana szczytowa domku (z = +4): mural od rogu do rogu i w szczyt, pod samą blachę.
+    internal const float CabinMuralGableZ=4.05f,CabinRoofWidth=7.1f,CabinRoofEave=2.85f,CabinRoofRise=1.15f;
     static void CampusMaterials()
     {
         campusAsphalt = BraxObozMaterials.PublicPbr("clean_asphalt", 2.1f);
@@ -949,7 +951,11 @@ public static partial class BraxObozEnvironment
             " exactTrackBoundary=true approachRise=.074 approachRun=1 pendingUnityVisual=true");
     }
 
-    static void MetalRoof(Transform parent,float width,float depth,float eave,float rise)
+    // muralGableZ (1.12, właściciel: murale „na całe ściany”): ściana szczytowa z muralem na całą ścianę i w szczyt.
+    // Za nią (z > muralGableZ) nie ma wiązara, a płatwie kończą się na ścianie — nic nie przecina obrazu.
+    // Okap szczytowy niosą blacha i wiatrownica.
+    static void MetalRoof(Transform parent,float width,float depth,float eave,float rise,
+        float muralGableZ=float.PositiveInfinity)
     {
         var t=Group("Blacha na rąbek — dach, konstrukcja, odwodnienie",parent,Vector3.zero);
         float half=width*.5f, slope=Mathf.Sqrt(half*half+rise*rise);
@@ -976,12 +982,14 @@ public static partial class BraxObozEnvironment
         }
         Box(t,"Obróbka kalenicy",new Vector3(0,eave+rise+.03f,0),new Vector3(.18f,.08f,depth+.08f),metal,false);
         // Repeated timber trusses and longitudinal purlins visible from below.
+        float purlinEnd=Mathf.Min(depth*.5f,muralGableZ);
         foreach(float side in new[]{-1f,1f})
-            Box(t,"Płatew",new Vector3(side*half*.5f,eave+rise*.5f-RoofPurlinOffset,0),
-                new Vector3(.16f,RoofPurlinHeight,depth),wood,false);
+            Box(t,"Płatew",new Vector3(side*half*.5f,eave+rise*.5f-RoofPurlinOffset,(purlinEnd-depth*.5f)*.5f),
+                new Vector3(.16f,RoofPurlinHeight,purlinEnd+depth*.5f),wood,false);
         int bays=Mathf.CeilToInt(depth/3);
         for(int i=0;i<=bays;i++) {
             float z=-depth*.5f+.25f+(depth-.5f)*i/bays;
+            if(z>muralGableZ)continue;
             Box(t,"Pas dolny wiązara",new Vector3(0,eave-.18f,z),new Vector3(width,.24f,.14f),wood,false);
             foreach(float side in new[]{-1f,1f}) {
                 // Its upper surface meets the sheet underside; the old
@@ -996,7 +1004,7 @@ public static partial class BraxObozEnvironment
     static void CabinFinish(Transform cabin)
     {
         var trim=Group("Wykończenie domku",cabin,Vector3.zero);
-        MetalRoof(trim,7.1f,9.1f,2.85f,1.15f);
+        MetalRoof(trim,7.1f,9.1f,2.85f,1.15f,CabinMuralGableZ);
         var foundation=Box(trim,"Cokół fundamentowy",new Vector3(0,.075f,0),
             new Vector3(6.3f,.15f,8.3f),gravel,false);
         var terrain=root.GetComponentsInChildren<BraxObozStructureGround>(true)

@@ -25,15 +25,42 @@ def montaz(wzor):
 
 
 class MuraleNaCaleSciany(unittest.TestCase):
-    def test_domek_caly_obraz_pod_wiazarem(self):
-        h = stala("MuralCabinHeight"); _, y, z, szer = montaz(r"OriginalMural\(cabin,key,file,")
-        w = min(szer, h * PROPORCJA)
-        okap = float(re.search(r"MetalRoof\(trim,7\.1f,9\.1f,([\d.]+)f", CAMPUS).group(1))
-        spod_pasa = okap - .18 - .12                       # „Pas dolny wiązara”: środek okap − 0,18, wysokość 0,24
-        self.assertLessEqual(y + h / 2, spod_pasa - .02, "górna krawędź muralu musi być pod pasem wiązara")
-        self.assertGreaterEqual(y - h / 2, .15 - 1e-6, "mural nie schodzi na cokół")
-        self.assertLessEqual(w, 6.0, "mural między deskami narożnymi")
-        self.assertGreaterEqual(h, 2.3, "mural na całą wysokość ściany z bali pod wiązarem")
+    def test_domek_mural_od_rogu_do_rogu_i_w_szczyt(self):
+        # właściciel 1.12, 23:43–23:45: zmniejszony mural na domku „na pewno nie ma akceptacji” — ma być na całą ścianę
+        w = stala("MuralCabinWidth"); spod = stala("MuralCabinBottom"); h = w / PROPORCJA
+        self.assertGreaterEqual(w, 6.0, "od deski narożnej do deski narożnej")
+        self.assertLessEqual(w / 2, 3.13 - .17 / 2 + 1e-6, "mural nie wchodzi na deski narożne")
+        self.assertAlmostEqual(spod, .15, msg="od cokołu")
+        self.assertGreater(spod + h, 3.4, "obraz sięga w szczyt, ponad oczep 2,85 m")
+        self.assertIn("if(cabinWall)width=MuralCabinWidth;", ENV)
+        self.assertIn("at.y=MuralCabinBottom+height*.5f;", ENV)
+        self.assertNotIn("MuralCabinHeight", ENV)
+
+    def test_domek_obrys_pod_dachem_bez_rozciagania(self):
+        okap = float(re.search(r"CabinRoofEave=([\d.]+)f", CAMPUS).group(1)); wznios = float(re.search(r"CabinRoofRise=([\d.]+)f", CAMPUS).group(1))
+        pol = float(re.search(r"CabinRoofWidth=([\d.]+)f", CAMPUS).group(1)) / 2; luz = stala("MuralRoofClearance")
+        self.assertIn("MetalRoof(trim,7.1f,9.1f,2.85f,1.15f,CabinMuralGableZ);", CAMPUS)
+        self.assertEqual((okap, wznios, pol * 2), (2.85, 1.15, 7.1), "stałe obrysu = dach domku")
+        # obrys liczony jak CabinMuralOutline: każdy wierzchołek pod blachą, w prostokącie obrazu; UV = położenie (bez rozciągania)
+        w = stala("MuralCabinWidth"); spod = stala("MuralCabinBottom"); h = w / PROPORCJA; gora = spod + h
+        dach = lambda x: okap + wznios * (1 - abs(x) / pol) - luz
+        plaski = (1 - (gora + luz - okap) / wznios) * pol
+        self.assertGreater(plaski, 1.0, "środek górnej krawędzi obrazu (rogi byka, korona) cały pod kalenicą")
+        for x in (-w / 2, -plaski, plaski, w / 2):
+            self.assertLessEqual(min(gora, dach(x)), dach(x) + 1e-6)
+        self.assertGreater(dach(w / 2), 2.9, "przy rogu mural sięga ponad oczep")
+        self.assertIn("mesh.uv=vertices.Select(v=>new Vector2(v.x+.5f,v.y+.5f)).ToArray();", ENV)
+        self.assertIn("quad.transform.localScale=new Vector3(width*K,height*K,1f);", ENV)
+
+    def test_nic_nie_przecina_muralu_domku(self):
+        # wiązar szczytowy (pas dolny 2,55–2,79 m, słupek) i płatwie przechodziły przed ścianą z muralem
+        z = float(re.search(r"CabinMuralGableZ=([\d.]+)f", CAMPUS).group(1))
+        self.assertLess(z, 4.14, "konstrukcja dachu kończy się przed płaszczyzną muralu")
+        self.assertIn("if(z>muralGableZ)continue;", CAMPUS)
+        self.assertIn("float purlinEnd=Mathf.Min(depth*.5f,muralGableZ);", CAMPUS)
+        ostatni = -9.1 / 2 + .25 + (9.1 - .5) * 4 / 4
+        self.assertGreater(ostatni, z, "wiązar szczytowy nad muralem jest pomijany")
+        self.assertLess(-9.1 / 2 + .25 + (9.1 - .5) * 3 / 4, z, "pozostałe wiązary zostają")
 
     def test_pawilon_sciana_w_rozmiarze_muralu(self):
         h = stala("MuralPavilionHeight")
@@ -66,10 +93,10 @@ class MuraleNaCaleSciany(unittest.TestCase):
 
     def test_podglad_liczy_tymi_samymi_liczbami(self):
         import murale_podglad as P
-        self.assertEqual(P.NOWE["domek"][1], stala("MuralCabinHeight"))
+        self.assertEqual((2 * P.DOMEK_X, P.DOMEK_SPOD), (stala("MuralCabinWidth"), stala("MuralCabinBottom")))
+        self.assertAlmostEqual(P.dach_domku(2.0), 2.85 + 1.15 * (1 - 2.0 / 3.55))
         self.assertEqual(P.NOWE["pawilon_fz"][1], stala("MuralPavilionHeight"))
         self.assertEqual(P.NOWE["silownia"][1], stala("MuralGymHeight"))
-        self.assertEqual(P.NOWE["domek"][2], montaz(r"OriginalMural\(cabin,key,file,")[1])
         self.assertEqual(P.NOWE["pawilon_fz"][2], montaz(r'OriginalMural\(pavilion,"FIGHT_ZONE"')[1])
         self.assertEqual(P.NOWE["pawilon_woj"][0], montaz(r'OriginalMural\(pavilion,"WOJOWNIKOW"')[3])
         self.assertEqual(P.NOWE["silownia"][:3], (8.25, stala("MuralGymHeight"), montaz(r'OriginalMural\(gym,"TRAINING_CAMP"')[1]))

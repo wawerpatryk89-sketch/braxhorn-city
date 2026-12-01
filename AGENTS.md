@@ -1,3 +1,5 @@
+**ZASADA GLOBALNA (właściciel 1.12.2026, dla KAŻDEGO wykonawcy i KAŻDEJ postaci w grze): BLOKADA CIAŁA — postacie nie przenikają. Ręka / noga dochodzi do ciała albo sprzętu i dalej nie przechodzi; jeden wspólny mechanizm dla wszystkich postaci; odbiór na pełnych siatkach, klatka po klatce. Pełny zapis: [docs/zasady/ZASADA_BEZ_PRZENIKANIA_POSTACI_20261201.md](docs/zasady/ZASADA_BEZ_PRZENIKANIA_POSTACI_20261201.md) oraz komentarz w issue #13.**
+
 **ZASADA 1 (9.11.2026, dla KAŻDEGO wykonawcy i KAŻDEJ gałęzi): [ZASADA-1-BUDOWA-I-WAGA.md](ZASADA-1-BUDOWA-I-WAGA.md) — limity wagi APK, tekstury 1K na Androidzie, bez LZ4/Addressables, jak stawiać modele, zero pomocników, build tylko na słowo właściciela. Czytasz ją PRZED tym plikiem. Sprzeczne notatki innych wykonawców nie obowiązują.**
 
 # BRAXHORN CITY — JEDYNA GLOBALNA INSTRUKCJA (7.11.2026)

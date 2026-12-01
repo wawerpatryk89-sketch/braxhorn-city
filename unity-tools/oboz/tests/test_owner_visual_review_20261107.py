@@ -31,7 +31,7 @@ class OwnerVisualReview20261107(unittest.TestCase):
             "DROGA_MISTRZA_DOMEK_3","FIGHT_ZONE_DOMEK_4"
         ):
             self.assertIn(key,E)
-        self.assertIn("Quaternion.identity,5.85f,false",E)
+        self.assertIn("Quaternion.identity,MuralCabinWidth,false",E)  # 1.12: od rogu do rogu (6,08 m) i w szczyt
         self.assertIn('parent.name.StartsWith("Domek ",StringComparison.Ordinal)',E)
 
     def test_every_cabin_gets_visible_external_door_trim(self):

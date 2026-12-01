@@ -222,7 +222,62 @@ public static partial class BraxObozEnvironment
 
     // 4 oryginalne murale: źródłowy JPEG pozostaje nietknięty, bez przycinania.
     // Obraz na Quad ma dokładnie naturalną proporcję z JPEG, w tym liternictwo.
-    internal const float MuralCabinHeight=2.36f,MuralPavilionHeight=5.4f,MuralGymHeight=4.64f;
+    internal const float MuralCabinWidth=6.08f,MuralCabinBottom=.15f,MuralRoofClearance=.04f,
+        MuralPavilionHeight=5.4f,MuralGymHeight=4.64f;
+
+    // Obrys muralu na ścianie szczytowej domku w układzie jednostkowym (x, y od −0,5 do 0,5; u = x + 0,5, v = y + 0,5):
+    // prostokąt obrazu ucięty linią spodu blachy y = okap + wznios · (1 − |x| / połowa dachu) − luz. Obrys wypukły.
+    internal static List<Vector2> CabinMuralOutline(float width,float height,float bottom)
+    {
+        Func<float,float> Roof=x=>CabinRoofEave+CabinRoofRise*(1f-Mathf.Abs(x)/(CabinRoofWidth*.5f))-MuralRoofClearance;
+        float top=bottom+height,half=width*.5f;
+        // |x|, przy którym linia dachu schodzi poniżej górnej krawędzi obrazu
+        float flat=Mathf.Clamp((1f-(top+MuralRoofClearance-CabinRoofEave)/CabinRoofRise)*CabinRoofWidth*.5f,0f,half);
+        var world=new List<Vector2>{new Vector2(-half,bottom),new Vector2(-half,Mathf.Min(top,Roof(half)))};
+        if(flat<half-1e-4f){world.Add(new Vector2(-flat,Mathf.Min(top,Roof(flat))));world.Add(new Vector2(flat,Mathf.Min(top,Roof(flat))));}
+        world.Add(new Vector2(half,Mathf.Min(top,Roof(half))));world.Add(new Vector2(half,bottom));
+        return world.Select(p=>new Vector2(p.x/width,(p.y-bottom)/height-.5f)).ToList();
+    }
+
+    // Siatka muralu domku: jak Quad Unity (lico w −Z, u rośnie z +x), ale w obrysie ściany szczytowej. UV = położenie
+    // w prostokącie obrazu, więc obraz nie jest rozciągany ani przesuwany — rogów nad dachem po prostu nie ma.
+    static Mesh CabinMuralMesh(string key,List<Vector2> outline)
+    {
+        var mesh=new Mesh{name="Mural domku w obrysie szczytu — "+key};
+        var vertices=new List<Vector3>{new Vector3(0,-.25f,0)};
+        vertices.AddRange(outline.Select(p=>new Vector3(p.x,p.y,0)));
+        var triangles=new List<int>();
+        for(int i=1;i<=outline.Count;i++){triangles.Add(0);triangles.Add(i);triangles.Add(i%outline.Count+1);}
+        mesh.vertices=vertices.ToArray();
+        mesh.uv=vertices.Select(v=>new Vector2(v.x+.5f,v.y+.5f)).ToArray();
+        mesh.normals=vertices.Select(v=>Vector3.back).ToArray();
+        mesh.triangles=triangles.ToArray();mesh.RecalculateTangents();mesh.RecalculateBounds();
+        return SaveMesh(mesh);
+    }
+
+    // Obrzeże z desek za muralem domku: zamyka szczelinę między płaszczyzną obrazu a balami i deskami szczytu,
+    // żeby z boku było widać grubość deski, a nie wiszącą kartkę. Układ tablicy (lico muralu w +Z), metry × K.
+    static void CabinMuralEdge(Transform board,string key,List<Vector2> outline,float width,float height,float depth)
+    {
+        var mesh=new Mesh{name="Obrzeże desek pod mural — "+key};
+        var vertices=new List<Vector3>();var triangles=new List<int>();
+        for(int i=0;i<outline.Count;i++)
+        {
+            // obrys jest w układzie Quada (obróconego o 180° wokół Y), w układzie tablicy x ma przeciwny znak
+            Vector2 a=outline[i],b=outline[(i+1)%outline.Count];
+            var front0=new Vector3(-a.x*width,a.y*height,0)*K;var front1=new Vector3(-b.x*width,b.y*height,0)*K;
+            var back0=front0+Vector3.back*(depth*K);var back1=front1+Vector3.back*(depth*K);
+            int n=vertices.Count;vertices.AddRange(new[]{front0,front1,back1,back0});
+            triangles.AddRange(new[]{n,n+1,n+2,n,n+2,n+3,n,n+2,n+1,n,n+3,n+2}); // dwustronnie: widoczne z każdej strony
+        }
+        mesh.vertices=vertices.ToArray();
+        mesh.uv=vertices.Select(v=>new Vector2(v.x+v.y,v.z)/K).ToArray();
+        mesh.triangles=triangles.ToArray();mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
+        var edge=new GameObject("Deski pod mural — obrzeże "+key);edge.transform.SetParent(board,false);
+        edge.AddComponent<MeshFilter>().sharedMesh=SaveMesh(mesh);
+        edge.AddComponent<MeshRenderer>().sharedMaterial=wood;
+    }
+
     static void OriginalMural(Transform parent,string key,string filename,Vector3 at,
         Quaternion facing,float width,bool woodenBacking)
     {
@@ -262,12 +317,13 @@ public static partial class BraxObozEnvironment
         bool cabinWall=parent.name.StartsWith("Domek ",StringComparison.Ordinal);
         // 1.12 (właściciel: „na całe ściany, żeby były”): ściana z desek pod mural ma rozmiar muralu, więc obraz
         // zakrywa ją całą. Pawilon 9,6 × 5,4 m (było 6,76 × 3,8 i 4,6 × 2,59), siłownia 8,25 × 4,64 m (było 6,76 × 3,8).
-        // Domek: 4,2 × 2,36 m — górna krawędź 2,51 m, POD pasem dolnym wiązara (2,55–2,79 m, 16 cm przed ścianą),
-        // który przy 2,72 m zasłaniał rogi byka i koronę. Proporcja JPEG bez zmian, bez przycinania.
+        // Domek: od rogu do rogu (między deskami narożnymi, 6,08 m) i w szczyt pod samą blachę — obraz w proporcji
+        // JPEG, bez rozciągania; nad linią dachu ściany nie ma, więc górne rogi obrazu kończą się na dachu.
         bool gymWall=parent.name.Contains("SIŁOWNIA");
-        float maxHeight=cabinWall?MuralCabinHeight:(woodenBacking?(gymWall?MuralGymHeight:MuralPavilionHeight):2.35f);
-        width=Mathf.Min(width,maxHeight*aspect);
+        float maxHeight=woodenBacking?(gymWall?MuralGymHeight:MuralPavilionHeight):2.35f;
+        if(cabinWall)width=MuralCabinWidth; else width=Mathf.Min(width,maxHeight*aspect);
         float height=width/aspect;
+        if(cabinWall)at.y=MuralCabinBottom+height*.5f;
         var board=Group("Oryginalny mural BRAXHORN — "+key,parent,P(at.x,at.y,at.z));
         board.localRotation=facing;
         if(woodenBacking)
@@ -312,6 +368,12 @@ public static partial class BraxObozEnvironment
         var quad=GameObject.CreatePrimitive(PrimitiveType.Quad);
         quad.name="JPEG 1:1 — "+key;
         quad.transform.SetParent(board,false);
+        if(cabinWall)
+        {
+            var outline=CabinMuralOutline(width,height,MuralCabinBottom);
+            quad.GetComponent<MeshFilter>().sharedMesh=CabinMuralMesh(key,outline);
+            CabinMuralEdge(board,key,outline,width,height,.09f);
+        }
         // Unity's primitive Quad faces local -Z. Turn its visible face toward
         // the board's outward +Z; this also keeps the lettering readable.
         quad.transform.localRotation=Quaternion.Euler(0,180,0);
@@ -360,7 +422,7 @@ public static partial class BraxObozEnvironment
         {
             if(!cabin){BraxBuildQuality.Warn("OBÓZ MURAL "+key+" — brak domku");return;}
             Optional("mural "+key+" na całej ścianie "+cabin.name,()=>OriginalMural(cabin,key,file,
-                new Vector3(0,1.33f,4.14f),Quaternion.identity,5.85f,false));
+                new Vector3(0,MuralCabinBottom+MuralCabinWidth*.5f*9f/16f,4.14f),Quaternion.identity,MuralCabinWidth,false));
         }
         // WŁAŚCICIEL 7.11: KAŻDY z 4 domków ma duży mural właściciela na całej
         // dostępnej ścianie. Oryginalne JPEG-i i proporcje obrazu pozostają bez zmian.
