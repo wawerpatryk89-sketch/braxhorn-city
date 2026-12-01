@@ -37,6 +37,11 @@ public sealed class BraxObozTarcze : MonoBehaviour
     Vector3 domL, domP; Quaternion obrotL, obrotP;
     Vector3 korzen, przod, prawo;                  // ramka Braxa na macie: przód = do Nyxy
     float dNyxy, zNyxy;                            // pozycja Nyxy w ramce Braxa (metry Areny)
+    // Przejście między ułożeniami ma KONIEC w czasie (nie dogania celu w nieskończoność): tarcza stoi na miejscu,
+    // zanim pięść / stopa do niej dojdzie.
+    float przejscieOd, przejscieTrwa = .25f, dStart, zStart, przysiadStart;
+    float ugL, ugP;                                // ugięcie tarczy pod ciosem (metry Areny) — tarcza ustępuje razem z ręką
+    bool dalejPoCiosie;
     readonly Cios[] wolane = new Cios[2];
     readonly bool[] dobrze = new bool[2];
     int pokazuje = -1; float gardaOd;              // który cios z wołania Nyxa wystawia (−1 = garda)
@@ -50,7 +55,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     float przysiad;
     AudioSource dzwiek; AudioClip pac;
 
-    sealed class Stan { public Vector3 nadgarstek, lokiec, U, N; public bool jest; }
+    sealed class Stan { public Vector3 nadgarstek, lokiec, U, N, nadgarstek0, lokiec0, U0, N0; public Reka cel; public bool jest; }
 
     void Awake()
     {
@@ -81,7 +86,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
         przod = punktNyxy - punktBraxa; przod.y = 0f;
         if (przod.sqrMagnitude < 1e-4f) return;
         przod.Normalize(); prawo = Vector3.Cross(Vector3.up, przod);
-        dNyxy = BraxObozTarczeDane.DGardy; zNyxy = BraxObozTarczeDane.ZNyxy;
+        dNyxy = dStart = BraxObozTarczeDane.DGardy; zNyxy = zStart = BraxObozTarczeDane.ZNyxy; przysiadStart = 0f;
+        przejscieOd = Time.time; ugL = ugP = 0f;
         // Nyxa stoi barkami bardziej równolegle do Braxa niż w postawie bokserskiej (kierunek z danych, ramka Braxa)
         var patrzy = prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z;
         obrotNyxy = Quaternion.LookRotation(patrzy.normalized, Vector3.up);
@@ -131,7 +137,15 @@ public sealed class BraxObozTarcze : MonoBehaviour
     {
         if (!Trwa) return;
         wolane[0] = Wybierz(a, 0); wolane[1] = Wybierz(b, 1); dobrze[0] = dobrze[1] = false;
-        pokazuje = 0;                                                    // Nyxa zna wołanie — od razu tarcza pod pierwszy cios
+        Pokaz(0, .25f);                                                  // Nyxa zna wołanie — od razu tarcza pod pierwszy cios
+    }
+
+    /// <summary>Zmiana ułożenia Nyxy (−1 = garda): przejście trwa „trwa” sekund i wtedy się kończy.</summary>
+    void Pokaz(int ktory, float trwa)
+    {
+        pokazuje = ktory; przejscieOd = Time.time; przejscieTrwa = Mathf.Max(.06f, trwa);
+        dStart = dNyxy; zStart = zNyxy; przysiadStart = przysiad;
+        stanL.cel = stanP.cel = null;                                    // ręce zapamiętają bieżące ułożenie jako początek
     }
 
     void Cios_(int krok, int wybor, bool ok)
@@ -139,7 +153,10 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (!Trwa) return;
         dobrze[krok] = ok;
         if (wybor < 0) { Dalej(krok); return; }                          // za wolno — Nyxa przechodzi do kolejnego
-        var c = ok ? wolane[krok] : Wybierz(wybor, krok);
+        // BLOKADA CIAŁA: Brax bije tylko cios, pod który Nyxa wystawiła tarczę. Zły przycisk = brak ciosu („ŹLE”),
+        // bo inny cios szedłby obok tarczy — w Nyxę albo przez nią.
+        if (!ok) { Dalej(krok); return; }
+        var c = wolane[krok];
         if (c == null) return;
         if (biezacy == null) Zacznij(c, krok);
         else { kolejny = c; krokKolejny = krok; }
@@ -148,28 +165,30 @@ public sealed class BraxObozTarcze : MonoBehaviour
     void Zacznij(Cios c, int krok)
     {
         if (!brax.ZagrajTeraz(c.akcja)) { Dalej(krok); return; }
-        biezacy = c; krokBiezacy = krok; trafil = false;
+        biezacy = c; krokBiezacy = krok; trafil = false; dalejPoCiosie = false;
+        brax.GranicaPozy = c.czasKonca;                                  // pięść / stopa nie wyjdzie za tarczę, choćby klatka obrazu przeskoczyła
     }
 
     void Dalej(int krok)
     {
-        if (krok == 0 && pokazuje == 0) pokazuje = 1;
-        else if (krok == 1 && pokazuje == 1) { pokazuje = -1; gardaOd = Time.time; }
+        // Drugie ułożenie musi stać, zanim drugi cios dojdzie: przejście kończy się w połowie czasu do jego trafienia.
+        if (krok == 0 && pokazuje == 0) Pokaz(1, wolane[1] != null ? Mathf.Clamp(.5f * wolane[1].klatka / 60f, .08f, .25f) : .25f);
+        else if (krok == 1 && pokazuje == 1) { Pokaz(-1, .3f); gardaOd = Time.time; }
     }
 
     void Update()
     {
         if (!Trwa || biezacy == null) return;
-        if (brax.Akcja != biezacy.akcja) { var k = krokBiezacy; biezacy = null; if (!trafil) Dalej(k); NastepnyCios(); return; }
+        if (brax.Akcja != biezacy.akcja) { var k = krokBiezacy; biezacy = null; if (!dalejPoCiosie) Dalej(k); NastepnyCios(); return; }
         if (!trafil && brax.Klatka >= biezacy.klatka)
         {
             trafil = true;
             if (dobrze[krokBiezacy] && pokazuje == krokBiezacy) Trafienie(biezacy);
-            Dalej(krokBiezacy);
         }
         if (brax.Klatka >= biezacy.klatkaKonca)
         {
-            biezacy = null;
+            // Tarcza zostaje pod pięścią / stopą do końca ciosu; dopiero teraz Nyxa przechodzi do następnego ułożenia.
+            var k = krokBiezacy; biezacy = null; dalejPoCiosie = true; Dalej(k);
             if (kolejny == null) brax.DoGardy();
             NastepnyCios();
         }
@@ -208,17 +227,26 @@ public sealed class BraxObozTarcze : MonoBehaviour
     {
         if (!Trwa) return;
         if (!nyxa || !nyxa.NaLapach) { Koniec(-1f); return; }
-        float dt = Time.deltaTime, a = 1f - Mathf.Exp(-dt * 12f);
+        float dt = Time.deltaTime, f = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.time - przejscieOd) / przejscieTrwa));
         var c = pokazuje >= 0 ? wolane[pokazuje] : null;
-        // krok bliżej przy haku (d 0,98 m zamiast 1,12 m), potem z powrotem
-        dNyxy = Mathf.Lerp(dNyxy, c != null ? c.d : BraxObozTarczeDane.DGardy, 1f - Mathf.Exp(-dt * 8f));
+        // krok bliżej / dalej i w bok pod cios (hak: bokiem do pięści, kopnięcie niskie: z boku toru nogi), potem z powrotem
+        dNyxy = Mathf.Lerp(dStart, c != null ? c.d : BraxObozTarczeDane.DGardy, f);
+        zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);
         nyxa.UstawNaMacie(PozycjaNyxy(), obrotNyxy);
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
         // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie
-        przysiad = Mathf.Lerp(przysiad, c != null ? c.przysiad : 0f, 1f - Mathf.Exp(-dt * 8f));
+        przysiad = Mathf.Lerp(przysiadStart, c != null ? c.przysiad : 0f, f);
         if (przysiad > .002f) Przysiad(przysiad * K);
-        Trzymaj(rekaL, dlonL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, odskokL, a);
-        Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, odskokP, a);
+        // BLOKADA CIAŁA: po trafieniu tarcza z ręką ustępuje dokładnie o tyle, ile pięść / stopa idzie dalej
+        // (tabela z siatki Braxa, klatka po klatce); wraca wolniej, niż Brax cofa kończynę.
+        float ug = 0f;
+        if (biezacy != null && trafil && c == biezacy && biezacy.ugiecie != null && biezacy.ugiecie.Length > 0)
+            ug = biezacy.ugiecie[Mathf.Clamp(brax.Klatka - biezacy.klatka, 0, biezacy.ugiecie.Length - 1)];
+        bool lewaCel = c != null && c.lewa.rola != "garda", prawaCel = c != null && c.prawa.rola != "garda";
+        ugL = lewaCel ? Mathf.Max(ug, Mathf.MoveTowards(ugL, 0f, dt * .6f)) : Mathf.MoveTowards(ugL, 0f, dt * .6f);
+        ugP = prawaCel ? Mathf.Max(ug, Mathf.MoveTowards(ugP, 0f, dt * .6f)) : Mathf.MoveTowards(ugP, 0f, dt * .6f);
+        Trzymaj(rekaL, dlonL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, ugL + .025f * odskokL, f);
+        Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, ugP + .025f * odskokP, f);
     }
 
     void Przysiad(float h)
@@ -235,24 +263,27 @@ public sealed class BraxObozTarcze : MonoBehaviour
     Vector3 Swiat(Vector3 r) { var t = nyxa.transform; return t.position + (t.right * r.x + Vector3.up * r.y + t.forward * r.z) * K; }
     Vector3 Kier(Vector3 r) { var t = nyxa.transform; return (t.right * r.x + Vector3.up * r.y + t.forward * r.z).normalized; }
 
-    void Trzymaj(Transform[] k, Quaternion ukladDloni, Stan s, Reka cel, Transform tarcza, float odskok, float a)
+    /// <param name="cofniecie">O ile (metry Areny) tarcza z całą ręką jest cofnięta od ciosu wzdłuż swojej normalnej.</param>
+    /// <param name="f">Faza przejścia 0…1 do ułożenia „cel”.</param>
+    void Trzymaj(Transform[] k, Quaternion ukladDloni, Stan s, Reka cel, Transform tarcza, float cofniecie, float f)
     {
         if (k == null || cel == null || !tarcza) return;
         var w = Swiat(cel.nadgarstek); var l = Swiat(cel.lokiec); var u = Kier(cel.U); var n = Kier(cel.N);
         if (!s.jest) { s.nadgarstek = w; s.lokiec = l; s.U = u; s.N = n; s.jest = true; }
-        else
-        {
-            s.nadgarstek = Vector3.Lerp(s.nadgarstek, w, a); s.lokiec = Vector3.Lerp(s.lokiec, l, a);
-            s.U = Vector3.Slerp(s.U, u, a); s.N = Vector3.Slerp(s.N, n, a);
-        }
-        IKZawias(k[0], k[1], k[2], s.nadgarstek, s.lokiec);
+        if (s.cel != cel) { s.cel = cel; s.nadgarstek0 = s.nadgarstek; s.lokiec0 = s.lokiec; s.U0 = s.U; s.N0 = s.N; }
+        // początek przejścia jest zapamiętany w świecie, cel liczony co klatkę z bieżącej pozycji Nyxy
+        s.nadgarstek = Vector3.Lerp(s.nadgarstek0, w, f); s.lokiec = Vector3.Lerp(s.lokiec0, l, f);
+        s.U = Vector3.Slerp(s.U0, u, f); s.N = Vector3.Slerp(s.N0, n, f);
+        // ustępowanie pod ciosem: cała ręka z tarczą wzdłuż −N (nie sama tarcza w przedramię)
+        var cofka = -s.N.normalized * (cofniecie * K);
+        IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);
         // tarcza na grzbiecie przedramienia: +y wzdłuż przedramienia, +z (przód) jak w ułożeniu, uchwyt w dłoni
         var przedramie = k[2].position - k[1].position;
         var U = przedramie.sqrMagnitude > 1e-8f ? przedramie.normalized : s.U;
         var N = s.N - U * Vector3.Dot(s.N, U); N = N.sqrMagnitude > 1e-6f ? N.normalized : nyxa.transform.forward;
         // dłoń na uchwycie: palce wzdłuż przedramienia, środek dłoni do Nyxy (grzbiet dłoni do tarczy)
         k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);
-        tarcza.SetPositionAndRotation(k[2].position + (U * BraxObozTarczeDane.Chwyt - N * .04f * odskok) * K, Quaternion.LookRotation(N, U));
+        tarcza.SetPositionAndRotation(k[2].position + U * (BraxObozTarczeDane.Chwyt * K), Quaternion.LookRotation(N, U));
     }
 
     /// <summary>IK ręki z zawiasem łokcia (jak arena_rig.ik_zawias w generatorze): ramię celuje w łokieć i skręca się

@@ -105,10 +105,57 @@ class DaneUlozenia(unittest.TestCase):
     def test_cs_z_garda_i_przysiadem(self):
         self.assertIn("public static readonly Reka GardaLewa", self.cs)
         self.assertIn("public static readonly Reka GardaPrawa", self.cs)
-        self.assertIn("public float d, z, przysiad;", self.cs)
+        self.assertIn("public float d, z, przysiad, czasKonca; public float[] ugiecie;", self.cs)
         self.assertIn("DGardy = 1.450f", self.cs)
         self.assertIn("public static readonly Vector3 PrzodNyxy", self.cs)
         self.assertIn("// WYGENEROWANE przez unity-tools/oboz/tarcze/tarcze_dane.py", self.cs)
+
+
+class BlokadaCiala(unittest.TestCase):
+    """Zasada globalna właściciela (1.12, 23:02 i 23:45): pięść / stopa dochodzi do tarczy i dalej nie przechodzi."""
+    @classmethod
+    def setUpClass(cls):
+        cls.d = json.loads(czytaj(TARCZE / "tarcze_liczby.json")); cls.cs = czytaj(OBOZ / "BraxObozTarczeDane.cs")
+        cls.t = czytaj(OBOZ / "BraxObozTarcze.cs"); cls.z = czytaj(OBOZ / "BraxObozZawodnik.cs")
+
+    def test_dane_z_pomiaru_na_siatkach_bez_przenikania(self):
+        for c in self.d["ciosy"]:
+            b = c["bez_przenikania"]; k = c["cios"]
+            self.assertLess(b["w_poduszce_przed_trafieniem_cm"], .5, k)        # nic Braxa w tarczy przed trafieniem
+            self.assertLess(c["szczelina_w_klatce_trafienia_cm"], 1.5, k)      # tarcza dotyka pięści / stopy
+            self.assertLess(b["konczyna_w_ciele_nyxy_cm"], .5, k)
+            self.assertLess(b["cialo_nyxy_w_tarczy_cm"], .5, k)
+            self.assertLess(b["tarcza_w_tarczy_cm"], .5, k)
+            self.assertLessEqual(max(c["ugiecie"]), self.d["maks_ugiecia"] + .004, k)   # tarcza ustępuje najwyżej tyle
+            self.assertLessEqual(max(c["ugiecie"]) * 100, c["wolne_za_tarcza_cm"] + .5, k)   # i nie wchodzi przy tym w Nyxę
+            self.assertEqual(len(c["ugiecie"]), c["klatka_konca"] - c["klatka"] + 1, k)  # tabela klatka po klatce
+            self.assertGreaterEqual(c["klatka_konca"], c["klatka"], k)
+
+    def test_cios_konczy_sie_na_tarczy(self):
+        # hak i kopnięcie wysokie szły przez tarczę (hak 30 cm) — teraz kończą się w klatce styku
+        kon = {c["cios"]: (c["klatka"], c["klatka_konca"]) for c in self.d["ciosy"]}
+        self.assertEqual(kon["RD_hak"][0], kon["RD_hak"][1])
+        self.assertLessEqual(kon["NG"][1] - kon["NG"][0], 2)
+        self.assertIn("czasKonca = ", self.cs); self.assertIn("ugiecie = new float[] {", self.cs)
+        self.assertIn("public double GranicaPozy = -1;", self.z)
+        self.assertIn("Math.Min(zegar.PoseSeconds, GranicaPozy)", self.z)
+        self.assertIn("GranicaPozy = -1;\n        zegar.Start(a, a.StartFrame);", self.z)       # każda nowa akcja bez granicy
+        self.assertIn("brax.GranicaPozy = c.czasKonca;", self.t)
+
+    def test_gra_trzyma_blokade(self):
+        for s in ("if (!ok) { Dalej(krok); return; }",                       # zły przycisk = brak ciosu obok tarczy
+                  "biezacy.ugiecie[Mathf.Clamp(brax.Klatka - biezacy.klatka, 0, biezacy.ugiecie.Length - 1)]",
+                  "IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);",   # ustępuje cała ręka z tarczą
+                  "Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.time - przejscieOd) / przejscieTrwa))",   # przejście ma koniec
+                  "zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);",
+                  "var k = krokBiezacy; biezacy = null; dalejPoCiosie = true; Dalej(k);"):   # tarcza zostaje do końca ciosu
+            self.assertIn(s, self.t)
+        self.assertNotIn("N * .04f * odskok", self.t)                        # sama tarcza nie jest już wpychana w przedramię
+
+    def test_narzedzie_kontroli_liczy_jak_gra(self):
+        n = czytaj(TARCZE / "bez_przenikania.py")
+        for s in ("tarcza_w_tarczy", "w_ciele(V, VN)", "if f >= fr else 0.", "szczelina do 15 mm"):
+            self.assertIn(s, n)
 
 
 class Gra(unittest.TestCase):

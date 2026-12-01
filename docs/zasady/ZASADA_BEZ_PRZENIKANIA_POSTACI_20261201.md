@@ -38,23 +38,29 @@ Dotyczy wszystkich rejonów (OBÓZ, MIASTO R1, OSIEDLE, MIASTO MISTRZÓW, Arena)
 - Próg: nic nie wchodzi głębiej niż 5 mm (poza sprzętem miękkim, który ustępuje).
 - W raporcie liczby z kontroli, nie „wygląda dobrze”. Czego nie da się sprawdzić bez telefonu (ruch w grze) — napisać.
 
-## Stan na 1.12.2026
+## Stan na 2.12.2026
 
 | miejsce | stan |
 |---|---|
 | Globalny mechanizm w Unity (strefy + korekta IK dla każdej postaci) | **nie istnieje** — do zrobienia jako jeden wspólny system |
-| OBÓZ — trening na tarczach (Nyxa trzyma, Brax bije), commit f35d3293 | **nie spełnia**, pomiar niżej |
+| OBÓZ — trening na tarczach (Nyxa trzyma, Brax bije) | ułożenia i dane **spełniają** zasadę w pomiarze na siatkach (niżej); ruch w grze do sprawdzenia na telefonie |
 | OBÓZ — narzędzie kontroli | `unity-tools/oboz/tarcze/bez_przenikania.py` (pełne siatki, klatka po klatce) |
+| OBÓZ — pozostałe ćwiczenia i sparingi | niesprawdzone |
 
-Pomiar treningu na tarczach (`python3 bez_przenikania.py <SourceData Areny>`), w centymetrach:
+Pomiar treningu na tarczach (`python3 bez_przenikania.py <SourceData Areny>`), w centymetrach — wszystko 0,0 poza szczeliną:
 
-| cios | Brax w poduszce tarczy przed trafieniem / po | kończyna Braxa w ciele Nyxy | ciało Nyxy w jej tarczy |
-|---|---|---|---|
-| lewy prosty | 3,0 / 3,0 | 0 | 0 |
-| prawy prosty | 3,6 / 3,7 | 0 | 0 |
-| hak na korpus | 4,9 / 2,6 | 0 | 9,9 |
-| kopnięcie wysokie | 11,0 / 10,9 (stopa przechodzi przez całą poduszkę) | 2,5 | 11,0 |
-| kopnięcie niskie | 10,9 / 11,0 (stopa przechodzi przez całą poduszkę) | 0 | 0 |
+| cios | Brax w tarczy przed trafieniem | szczelina przy trafieniu | Brax w tarczy po trafieniu | Brax w Nyxie | Nyxa w tarczy | tarcza w tarczy |
+|---|---|---|---|---|---|---|
+| lewy prosty | 0,0 | 0,4 | 0,0 (tarcza ustępuje 1,5) | 0,0 | 0,0 | 0,0 |
+| prawy prosty | 0,0 | 0,4 | 0,0 | 0,0 | 0,0 | 0,0 |
+| hak na korpus | 0,0 | 0,0 | 0,0 (cios kończy się na tarczy) | 0,0 | 0,0 | 0,0 |
+| kopnięcie wysokie | 0,0 | 0,5 | 0,0 (cios kończy się na tarczy) | 0,0 | 0,0 | 0,0 |
+| kopnięcie niskie | 0,0 | 0,4 | 0,0 | 0,0 | 0,0 | 0,0 |
 
-Przyczyna: tarcza była ustawiana pod punkt kości (knykieć, środek stopy) + 3 cm, a nie pod powierzchnię pięści / buta;
-tarcze i ręce Nyxy sprawdzane tylko względem osi jej tułowia i głowy, bez ud, rogów i włosów.
+Jak to zrobione (wzór dla innych scen):
+- tarcza ustawiana pod **powierzchnię** pięści / buta z siatki postaci, nie pod punkt kości; dosuwana, aż w klatkach dojścia nic w nią nie wchodzi i dotyka kończyny;
+- po trafieniu tarcza ustępuje razem z ręką o tabelę z siatki (klatka po klatce), najwyżej tyle, ile jest wolnego miejsca przed ciałem trzymającego; głębiej cios się kończy — poza bijącego ma twardą granicę (`BraxObozZawodnik.GranicaPozy`);
+- zły przycisk = brak ciosu (cios obok tarczy szedłby w trzymającego);
+- trzymający staje tak (odległość, krok w bok, przysiad), żeby tarcza nie wchodziła w jego ciało ani w drugą tarczę.
+
+Pomiar sprzed poprawki (commit f35d3293): stopa przechodziła przez całą poduszkę (11 cm), pięść 3–5 cm, tarcza w ciele Nyxy do 11 cm.

@@ -3,9 +3,12 @@
 
 „Jeżeli dojdzie ręka … to nie wejdzie w ciało, tylko dojdzie do niej i dalej nie przejdzie.”
 Sprawdza zapisane ułożenie (tarcze_liczby.json) na PEŁNYCH SIATKACH postaci z eksportu Areny, klatka po klatce:
-  • ciało Braxa w poduszce którejkolwiek tarczy — przed trafieniem i po nim,
-  • kończyna uderzająca Braxa w ciele Nyxy,
-  • ciało Nyxy (bez dłoni i przedramion, które trzymają tarcze) w poduszkach jej tarcz.
+  • ciało Braxa w poduszce którejkolwiek tarczy — przed trafieniem i po nim (po trafieniu tarcza ustępuje o tabelę
+    „ugiecie”, tak jak w grze; cios kończy się w klatce „koniec”),
+  • czy tarcza w klatce trafienia DOTYKA pięści / stopy (szczelina do 15 mm),
+  • całe ciało Braxa w ciele Nyxy (z rękami i tarczami w ułożeniu z danych),
+  • ciało Nyxy (bez dłoni i przedramion, które trzymają tarcze) w poduszkach jej tarcz,
+  • dwie tarcze Nyxy w sobie nawzajem.
 Niczego nie zmienia. Użycie: python3 bez_przenikania.py <SourceData Areny>   (kod wyjścia 1, gdy coś przenika > PROG)
 """
 import json
@@ -32,6 +35,13 @@ def w_ciele(V, VN):
     return float(max(0., (-np.einsum('ij,ij->i', V[ok] - VN[i[ok], :3], VN[i[ok], 3:6])).max()))
 
 
+def odstep(V, M):
+    """Szczelina [m] między przodem poduszki a najbliższym punktem V nad poduszką (None = nic nad poduszką)."""
+    L = (V - M[:3, 3]) @ M[:3, :3]; px, y0, y1, z0, z1 = PODUSZKA
+    nad = (np.abs(L[:, 0]) < px) & (L[:, 1] > y0) & (L[:, 1] < y1) & (L[:, 2] >= z1) & (L[:, 2] < z1 + .5)
+    return float((L[nad, 2] - z1).min()) if nad.any() else None
+
+
 def main():
     sys.argv = [sys.argv[0]] + sys.argv[1:2]
     import tarcze_dane as T
@@ -41,30 +51,45 @@ def main():
     bez_rak = np.ones(len(dN), bool)
     for s in ('Left', 'Right'): bez_rak &= ~(np.char.startswith(dN, 'mixamorig' + s + 'Hand') | (dN == 'mixamorig' + s + 'ForeArm'))
     zle = 0
-    print('%-9s %-13s | Brax w poduszce: przed trafieniem / po | kończyna w ciele Nyxy | ciało Nyxy w tarczy   [cm]' % ('cios', 'akcja'))
+    print('%-9s %-13s | w tarczy przed trafieniem | szczelina przy trafieniu | w tarczy po (tarcza ustępuje) | ustąpienie | Brax w Nyxie | Nyxa w tarczy | tarcza w tarczy   [cm]'
+          % ('cios', 'akcja'))
     for r in L['ciosy']:
         c, akcja, fr, koniec = r['cios'], r['akcja'], r['klatka'], L['koniec'][r['cios']]
-        ust = T.Ust(r['D']); lok = N.lokal(*T.BAZA_NYXY)
+        ust = T.Ust(r['D'], r.get('z')); lok = N.lokal(*T.BAZA_NYXY)
         if T.CIOSY[c].get('przysiad'): N.przysiad(lok, T.CIOSY[c]['przysiad'], np.array([1., 0, 0]))
-        Ms = []
+        Ms = []; celowe = []
         for reka, t in r['tarcze'].items():
             W, E, U, Nn = (np.array(t[k]) for k in ('nadgarstek', 'lokiec', 'U', 'N'))
-            N.ik_zawias(lok, reka, ust.do(W), ust.do(E)); Ms.append(T.macierz_tarczy(W, U, Nn))
+            N.ik_zawias(lok, reka, ust.do(W), ust.do(E)); Ms.append(T.macierz_tarczy(W, U, Nn)); celowe.append(t['rola'] != 'garda')
         VN = N.skin(N.swiat(lok)); VN[:, :3] = VN[:, :3] @ ust.R.T + ust.p; VN[:, 3:6] = VN[:, 3:6] @ ust.R.T
         strona = 'Left' if r['kosc'].startswith('Left') else 'Right'
         if 'Hand' in r['kosc']: maska = np.char.startswith(dB, 'mixamorig' + strona + 'Hand') | (dB == 'mixamorig' + strona + 'ForeArm')
         else: maska = np.isin(dB, ['mixamorig' + strona + k for k in ('Foot', 'ToeBase', 'Toe_End', 'Leg')])
-        przed = po = cialo = 0.
+        ug = r.get('ugiecie', [0.])
+        def tarcze_w(f):                                   # tarcze w klatce f: celowe cofnięte o ugięcie z tabeli (jak w grze)
+            u = ug[min(max(f - fr, 0), len(ug) - 1)] if f >= fr else 0.
+            wyn = []
+            for M, cel in zip(Ms, celowe):
+                M2 = M.copy()
+                if cel: M2[:3, 3] = M[:3, 3] - M[:3, 2] * u
+                wyn.append(M2)
+            return wyn
+        przed = po = cialo = sama = 0.; szcz = None
         for f in range(max(0, fr - 10), koniec + 1):
-            V = B.skin(B.swiat(B.lokal(akcja, f)))[:, :3]
-            g = max(w_poduszce(V, M) for M in Ms)
-            if f <= fr: przed = max(przed, g)
+            V = B.skin(B.swiat(B.lokal(akcja, f)))[:, :3]; Mf = tarcze_w(f)
+            g = max(w_poduszce(V, M) for M in Mf)
+            if f < fr: przed = max(przed, g)
             else: po = max(po, g)
-            cialo = max(cialo, w_ciele(V[maska], VN))
-        sama = max(w_poduszce(VN[bez_rak, :3], M) for M in Ms)
-        wynik = (przed, po, cialo, sama); zle += sum(x > PROG for x in wynik)
-        print('%-9s %-13s | %19.1f / %-4.1f | %21.1f | %19.1f' % ((c, akcja) + tuple(x * 100 for x in wynik)))
-    print('PRZENIKANIE: %d pomiarów ponad %.0f mm' % (zle, PROG * 1000) if zle else 'BEZ PRZENIKANIA: wszystko w normie')
+            if f == fr:
+                o = [x for x in (odstep(V[maska], M) for M, cel in zip(Mf, celowe) if cel) if x is not None]
+                szcz = min(o) if o else None
+            cialo = max(cialo, w_ciele(V, VN))                 # CAŁY Brax (nie tylko kończyna bijąca) kontra ciało Nyxy
+            sama = max(sama, max(w_poduszce(VN[bez_rak, :3], M) for M in Mf))
+        dwie = T.tarcza_w_tarczy(Ms[0], Ms[1])
+        wynik = (przed, po, cialo, sama, dwie); zle += sum(x > PROG for x in wynik) + (szcz is None or szcz > .015)
+        print('%-9s %-13s | %24.1f | %24s | %29.1f | %10.1f | %12.1f | %13.1f | %15.1f' % (
+            c, akcja, przed * 100, '-' if szcz is None else '%.1f' % (szcz * 100), po * 100, max(ug) * 100, cialo * 100, sama * 100, dwie * 100))
+    print('PRZENIKANIE: %d pomiarów poza normą (próg %.0f mm, szczelina do 15 mm)' % (zle, PROG * 1000) if zle else 'BEZ PRZENIKANIA: wszystko w normie (próg %.0f mm, tarcza dotyka pięści / stopy)' % (PROG * 1000))
     return 1 if zle else 0
 
 

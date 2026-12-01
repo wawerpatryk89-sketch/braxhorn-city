@@ -140,6 +140,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // TRENING NA TARCZACH (BraxObozTarcze, 1.12 noc): cios z wołania trenera startuje od razu (także w trakcie
     // poprzedniego, gdy ten minął już klatkę powrotu), klatka zegara Areny mówi, kiedy pięść / stopa jest w tarczy.
     public int Klatka => zegar.Action != null ? zegar.Frame : -1;
+    /// <summary>Sekunda klipu, za którą poza bieżącego ciosu już nie wychodzi (−1 = bez granicy). Zerowana przy każdej nowej akcji.</summary>
+    public double GranicaPozy = -1;
     public bool ZagrajTeraz(string id)
     {
         if (!Gotowy || WRingu || NaLinie || !Has(id)) return false;
@@ -175,7 +177,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     void Zacznij(string id, bool locked)
     {
         var a = Konfiguracja[id];
-        akcja = id; zablokowany = locked; grupy.Clear();
+        akcja = id; zablokowany = locked; grupy.Clear(); GranicaPozy = -1;
         zegar.Start(a, a.StartFrame);
         if (locked) walkaDo = Time.time + 6f;
     }
@@ -247,7 +249,10 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     {
         czas += dt;
         var c = zegar.Action; if (c == null || !poza) return;
-        poza.Sample(c.Id, zegar.PoseSeconds, czas, (float)c.TransitionMs / 1000f);
+        // BLOKADA CIAŁA: gdy cios ma granicę (pięść / stopa doszła do tarczy), poza nie idzie dalej niż ta sekunda klipu,
+        // choćby zegar przeskoczył ją między klatkami obrazu.
+        double sekunda = GranicaPozy >= 0 ? Math.Min(zegar.PoseSeconds, GranicaPozy) : zegar.PoseSeconds;
+        poza.Sample(c.Id, sekunda, czas, (float)c.TransitionMs / 1000f);
         var t = poza.transform;
         t.localPosition = ObozArenaWidok.Przesuniecie(c, zegar.Frame, 1);
         t.localRotation = Quaternion.Euler(0f, ObozArenaWidok.ObrotY(c, 1), 0f);
