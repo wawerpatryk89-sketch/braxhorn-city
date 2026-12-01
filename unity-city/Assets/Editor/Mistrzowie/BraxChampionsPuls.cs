@@ -82,7 +82,7 @@ public static class BraxChampionsPuls
         kamien = BraxChampionsFoundation.Fotoskan("puls_kamien", "granite_tile", 1.2f, new Color(.13f, .13f, .14f), BraxChampionsFoundation.MeanGraniteTile);
         cegla = BraxChampionsFoundation.SourceMaterial("puls_cegla", "whitewashed_brick", 1.6f, new Color(.20f, .19f, .20f));          // graphite clinker
         pilaster = BraxChampionsFoundation.Fotoskan("puls_pilaster", "granite_tile_04", 2f, new Color(.66f, .65f, .64f), BraxChampionsFoundation.MeanGraniteTile04);
-        beton = BraxChampionsFoundation.SourceMaterial("puls_beton", "concrete_wall_008", 2.4f, new Color(.55f, .55f, .57f));
+        beton = BraxChampionsFoundation.SourceMaterial("puls_beton", "concrete_wall_008", 2.4f, new Color(.17f, .17f, .19f));        // dark panels (the board; the light tint read grey-brown)
         dach = BraxChampionsFoundation.SourceMaterial("puls_dach", "concrete_floor_02", 2f, new Color(.5f, .5f, .52f));
         czern = BraxChampionsFoundation.LibraryMetal("puls_czern", new Color(.05f, .05f, .055f));                                     // black metal (doors, frames, trusses)
         stal = BraxChampionsFoundation.LibraryMetal("puls_stal", new Color(.70f, .72f, .75f));
@@ -412,6 +412,27 @@ public static class BraxChampionsPuls
             Kinkiet(b, px + 1.5f, 3.2f, -d - .35f, 0f);
         }
         foreach (float rx in new[] { 1f, 34f }) Fasety(b, rx, rx + 5f, 1.4f, H - 1.6f, -d);
+        // (owner 04:51 "to nie jest premium": the front read as a black wall with two panels) the board's rhythm - a light
+        // stone pier with its wall light at BOTH sides of each violet recess (the wings' outer corners too), a warm line of
+        // light under every pier's head, the centre block's corners as full-height stone piers standing proud of it
+        foreach (float px in new[] { 0f, 39f })
+        {
+            B(b, pilaster, px, px + 1f, 0f, H - .6f, -d - .35f, -d);
+            Kinkiet(b, px + .5f, 3.2f, -d - .35f, 0f);
+        }
+        foreach (var (px, sz) in new[] { (0f, 1f), (6f, 3f), (31f, 3f), (39f, 1f) })
+        {
+            B(b, pilaster, px - .04f, px + sz + .04f, H - .6f, H - .3f, -d - .43f, -d);                // the pier's head
+            B(b, ledCieply, px + .05f, px + sz - .05f, H - .66f, H - .6f, -d - .40f, -d - .36f);       // light under it, down the stone
+        }
+        foreach (float px in new[] { 9f, 30f })
+        {
+            B(b, pilaster, px, px + 1f, 0f, H + 1f, -d - .85f, -d - .5f);
+            B(b, ledCieply, px + .42f, px + .58f, 1.2f, H - .2f, -d - .87f, -d - .85f);                // a warm slot up each corner pier
+        }
+        // the portal: a lit stone frame round the doors under the canopy (the board's bright entrance)
+        foreach (float px in new[] { DoorX0 - 1.2f, DoorX1 + .6f }) B(b, pilaster, px, px + .6f, 0f, DoorH + .5f, -d - .75f, -d - .5f);
+        B(b, ledBialy, DoorX0 - .1f, DoorX1 + .1f, DoorH + .05f, DoorH + .13f, -d - .56f, -d - .5f);
         // the canopy over the entrance (X 13..27, 4 m out): a black slab, a violet LED edge, warm lines in its soffit
         B(b, czern, 13f, 27f, DoorH + .5f, DoorH + 1.1f, -4.6f, -d - .5f);
         Led(b, ledFiolet, 13f, DoorH + .8f, -4.62f, 27f, DoorH + .8f, -4.62f); Led(b, ledFiolet, 12.98f, DoorH + .8f, -4.6f, 12.98f, DoorH + .8f, -d - .5f); Led(b, ledFiolet, 27.02f, DoorH + .8f, -4.6f, 27.02f, DoorH + .8f, -d - .5f);
