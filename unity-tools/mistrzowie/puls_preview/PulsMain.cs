@@ -13,3 +13,13 @@ public static class PulsMain
                           " bays=" + BraxChampionsPuls.Miejsc + " balustradeBays=" + BraxChampionsPuls.Przesel + " lights=" + BraxChampionsPuls.Lampy);
     }
 }
+
+// The light show (R1's BraxNovaEfekty on PULS's truss) is built from Unity meshes, shaders and a runtime component: it is not
+// drawn by the preview, which only checks that the generator calls it.
+public static class BraxChampionsPulsEfekty
+{
+    public static int Wywolan;
+    public static void Zbuduj(UnityEngine.Transform root, UnityEngine.Vector3 kula, float srednica, UnityEngine.Bounds sala, UnityEngine.Vector3[] lasery, UnityEngine.Vector3[] glowice,
+                              UnityEngine.Vector3 cel, UnityEngine.Material czarny, UnityEngine.Light[] swiatla, float K)
+    { Wywolan++; System.Console.WriteLine("PULS_EFEKTY (stub) lasery=" + lasery.Length + " glowice=" + glowice.Length + " swiatla=" + swiatla.Length + " kula=" + srednica); }
+}

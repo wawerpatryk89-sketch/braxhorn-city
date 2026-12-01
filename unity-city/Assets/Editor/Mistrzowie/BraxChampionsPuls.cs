@@ -932,6 +932,7 @@ public static class BraxChampionsPuls
             Glosnik(b, P(gx, yg - 1.25f, StageZ0 + .3f), 180f, 2.2f);
             b.Tube(czern, P(gx, yg - .62f, StageZ0 + .3f), P(gx, yg - .15f, StageZ0 + .3f), .03f, 6);
         }
+        b.Tube(czern, P(20f, RoofB - FFL0, 16.5f), P(20f, RoofB - FFL0 - 3.25f, 16.5f), .03f, 6);   // the mirror ball's rod (the ball: BraxChampionsPulsEfekty)
         // the trusses (steel lattice - structure, made here; the lamps that hang on them need real models): a ring 11 m
         // over the dance floor, a straight truss over the stage's front, hung from the roof
         float yr = RoofB - FFL0 - 2.6f; var c = P(20f, yr, 16.5f);
@@ -1344,6 +1345,20 @@ public static class BraxChampionsPuls
         };
         foreach (int p in new[] { 1, 2 })
             foreach (float x in new[] { 4f, 36f }) punkty.Add((P(x, Levels[p] - FFL0 + 3f, 20f), p == 1 ? fiolet : magenta, 1.0f, 14f));
-        foreach (var (p, c, moc, zasieg) in punkty) { W.Lampa("PULS | światło", p * K, moc, zasieg * Skala * K, c); Lampy++; }
+        var parkietu = new List<Light>(); int nr = 0;
+        foreach (var (p, c, moc, zasieg) in punkty)
+        {
+            var l = W.Lampa("PULS | światło", p * K, moc, zasieg * Skala * K, c); Lampy++;
+            if (nr++ < 6 && l) parkietu.Add(l);                                         // the six over the floor: their colour changes on the beat
+        }
+        // (owner 1.12 16:57: "światełka, kula, lasery ... takie same jak miasto R1. Tak samo mają mrugać") R1's light show on
+        // this hall's truss ring: the ball under its middle, four lasers and six moving heads round it - BraxChampionsPulsEfekty
+        float yr = RoofB - FFL0 - 2.6f, rr = 5.5f * Skala; var srodek = P(20f, yr, 16.5f);
+        Vector3 NaPierscieniu(float stopnie, float dy) => srodek + new Vector3(Mathf.Cos(stopnie * Mathf.Deg2Rad) * rr, dy, Mathf.Sin(stopnie * Mathf.Deg2Rad) * rr);
+        var lasery = new[] { NaPierscieniu(45f, -.25f), NaPierscieniu(135f, -.25f), NaPierscieniu(225f, -.25f), NaPierscieniu(315f, -.25f) };
+        var glowice = new[] { NaPierscieniu(0f, -.25f), NaPierscieniu(70f, -.25f), NaPierscieniu(110f, -.25f), NaPierscieniu(180f, -.25f), NaPierscieniu(250f, -.25f), NaPierscieniu(290f, -.25f) };
+        Vector3 smin = new Vector3(PX(Wall), FFL0, PZ(Wall)) * K, smax = new Vector3(PX(PW - Wall), RoofB, PZ(StageZ1)) * K; var sala = new Bounds((smin + smax) * .5f, smax - smin);
+        BraxChampionsPulsEfekty.Zbuduj(korzen, (srodek + Vector3.down * 1.5f) * K, 1.7f * K, sala, lasery.Select(v => v * K).ToArray(), glowice.Select(v => v * K).ToArray(),
+                                       P(20f, .8f, 16.5f) * K, czern, parkietu.ToArray(), K);
     }
 }

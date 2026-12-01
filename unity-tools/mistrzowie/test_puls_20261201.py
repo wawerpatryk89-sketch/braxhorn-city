@@ -205,6 +205,31 @@ class Puls(unittest.TestCase):
         self.assertIn("for (int i = 0; i < 5; i++)", bar); self.assertIn("Bb(polkaTlo,", bar); self.assertIn("b.Tube(zloto,", bar)
         self.assertNotIn("Loza(b, M(1.9f)", SRC)                                    # the wall column of booths made way
 
+    def test_the_light_show_is_r1s(self):
+        # owner 1.12 16:57: "światełka, kula, lasery na dyskotece mają być takie same jak miasto R1. Tak samo mają mrugać.
+        # Tam jest zajebiście zrobione." - R1's club NOVA rebuilt part for part and driven by the same runtime component
+        ef = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs").read_text(encoding="utf-8")
+        self.assertTrue((ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs.meta").is_file())
+        self.assertIn("efekty.gameObject.AddComponent<BraxNovaEfekty>()", ef)
+        self.assertTrue((ROOT / "unity-city/Assets/Claude/Runtime/BraxNovaEfekty.cs").is_file())
+        for shader in ("Braxhorn/NovaIskry", "Braxhorn/NovaKropki", "Braxhorn/WnetrzaPromien"):
+            self.assertIn('"' + shader + '"', ef)
+        for sh in ("NovaIskry.shader", "NovaKropki.shader", "BraxWnetrzaPromien.shader"):
+            self.assertTrue((ROOT / "unity-city/Assets/Claude/Shaders" / sh).is_file(), sh)
+        # R1's counts and names (BraxStrob finds the beams by "wachlarz" / "snop"): 56 sparks, 260 spots, fans of 7 beams
+        nova = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxMiastoNova.cs").read_text(encoding="utf-8")
+        for t in ("i < 56", "i < 260", "2.39996f", "46f, 7,"):
+            self.assertIn(t, ef); self.assertIn(t, nova)
+        for n in ('"Kula lustrzana (obrót)"', '"Wachlarz promieni lasera "', '"Snop głowicy"', '"disco_ball.glb"', '"laser_light.glb"'):
+            self.assertIn(n, ef)
+        # the generator hangs it on the truss ring: four lasers, six heads, the six lamps over the floor
+        self.assertIn("BraxChampionsPulsEfekty.Zbuduj(korzen,", SRC)
+        self.assertIn("if (nr++ < 6 && l) parkietu.Add(l);", SRC)
+        self.assertEqual(SRC[SRC.index("var lasery = new[]"):SRC.index("var glowice = new[]")].count("NaPierscieniu("), 4)
+        self.assertEqual(SRC[SRC.index("var glowice = new[]"):SRC.index("Vector3 smin")].count("NaPierscieniu("), 6)
+        # the player the component looks for is this region's player too
+        self.assertTrue(any("BraxGymPlayer" in f.read_text(encoding="utf-8", errors="ignore") for f in (ROOT / "unity-city/Assets/Mistrzowie").glob("*.cs")))
+
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge
