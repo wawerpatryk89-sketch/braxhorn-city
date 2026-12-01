@@ -174,17 +174,16 @@ class Puls(unittest.TestCase):
         self.assertAlmostEqual(2 * (5 + 4) + 22, 40)
         ele = SRC[SRC.index("static void Elewacje("):SRC.index("static void Led(")]
         for t in ("Filar(b, 0, Mathf.Min(M(-Ok - PBok), M(FL1)), Mathf.Max(M(-Ok - PBok), M(FL1)), HP, PFil, 7.5f, 2);",
-                  "Fasety(b, rb0, rb1, Wneka0, HB - 1.3f, -Ok);", "B(b, czern, 12.4f, 27.6f, yc0, yc1, c1, c0);",
+                  "Fasety(b, rb0, rb1, .12f, HB - .25f, -Ok);", "B(b, czern, 12.4f, 27.6f, yc0, yc1, c1, c0);",
                   "float sr = Ok + PSr;", "Bf(b, 0, kamien, CB0, PortalX0, 0f, HC, 0f, sr, true);",
                   "Filar(b, f, u0, u1, u0 < 0f ? HP : HA + 1.2f, PBok, 5.5f, u0 < 0f ? 2 : 1);",
                   # 19:20 "robisz jakąś analizę, obliczenia?": the side measured on the board - bays 3.25, piers 1.45, the block 7
                   "new[] { (-Ok, 2.4f), (5.65f, 7.1f), (10.35f, 11.8f), (15.05f, 16.5f) }",
                   "new[] { (2.4f, 5.65f), (7.1f, 10.35f), (11.8f, 15.05f), (16.5f, 19.75f), (26.75f, 30f) }",
-                  "if (Mathf.Approximately(u0, 16.5f)) { Zebra(b, f, u0, u1, HA); continue; }",
-                  "FasetyF(b, f, u0 + .15f, u1 - .15f, Wneka0, HA - 1.3f, Ok);",          # 19:15 "między filarami ... fioletowe"
+                  "FasetyF(b, f, u0 + .15f, u1 - .15f, .12f, HA - .25f, Ok);",            # 19:15 "między filarami ... fioletowe", 19:33 "od góry do dołu"
                   "float hb = HA + 2.4f, wb = Ok + PBlok;", "KinkietF(b, 3, x, 4.2f, Ok);", "Rabaty(b);"):
             self.assertIn(t, ele)
-        self.assertEqual(ele.count("Zebra(b, f,"), 1)                            # only the pulse's bay is dark (the board)
+        self.assertNotIn("Zebra(b, f,", ele)                                     # 19:33 "te między filarami, co są wszystkie": all violet
         self.assertAlmostEqual(2.4 + 4 * 3.25 + 3 * 1.45 + 7 + 3.25 + 2, 32, delta=.01)
         # the triangles 2 m (the board: three across a bay), the hall's pillars 1.5 m to the floor (53 px of its 835)
         self.assertEqual(SRC.count("* Skala / 2f)"), 2)

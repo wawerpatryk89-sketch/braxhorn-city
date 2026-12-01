@@ -121,7 +121,7 @@ public static class BraxChampionsPuls
         // brick cladding scan, its own colour); every line of light on the outside is gold, none white
         // (owner 1.12 17:53, of the entrance's picture: "te brązowe nie pasują, mówiłem!! Czarny marmur") THE PIERS, their heads,
         // the towers and the string courses are BLACK MARBLE - the forecourt's veined marble, near black - with the gold lines
-        pilaster = BraxChampionsFoundation.Fotoskan("puls_pilaster", "large_sandstone_blocks_01", 3.2f, new Color(1f, .95f, .83f), MeanLargeSandstone01);   // the board's light ashlar: cream (owner 19:05 "albo białe, albo kremowe ... na pewno nie szare"; 19:12 he chose this stone, no. 5 of five: "piątka mi odpowiada, ale ma być kremowe")
+        pilaster = BraxChampionsFoundation.Fotoskan("puls_pilaster", "large_sandstone_blocks_01", 3.2f, new Color(.91f, .87f, .76f), MeanLargeSandstone01);   // the board's light ashlar: cream (owner 19:05 "albo białe, albo kremowe ... na pewno nie szare"; 19:12 he chose this stone, no. 5 of five: "piątka mi odpowiada, ale ma być kremowe")
         ledZloty = BraxChampionsHarbour.Surface("puls_led_zloty", new Color(1f, .72f, .22f), .3f, 0f, new Color(1.9f, 1.25f, .38f));
         beton = BraxChampionsFoundation.SourceMaterial("puls_beton", "concrete_wall_008", 2.4f, new Color(.17f, .17f, .19f));        // dark panels (the board; the light tint read grey-brown)
         dach = BraxChampionsFoundation.SourceMaterial("puls_dach", "concrete_floor_02", 2f, new Color(.5f, .5f, .52f));
@@ -232,7 +232,7 @@ public static class BraxChampionsPuls
         BraxChampionsInteriorLight.Apply(dywanW, 1.0f); dywanW.SetFloat("_SunIntensity", 0f);
         Klub(welur, .85f);                                                              // plum stays plum in violet light (warm light browned it)
         foreach (var m in new[] { kamien, cegla, pilaster, beton, dach, plac }) BraxChampionsInteriorLight.Facade(m);
-        pilaster.SetColor("_SkyColor", new Color(.82f, .79f, .73f));                    // (19:12 "kremowe, nie szare": the shade under the blue sky read grey)
+        pilaster.SetColor("_SkyColor", new Color(.80f, .77f, .70f));                    // (19:12 "kremowe, nie szare": the shade under the blue sky read grey)
         foreach (var m in new[] { fuga, szkloDrzwi }) { m.SetFloat("_SunIntensity", .35f); EditorUtility.SetDirty(m); }
         // the galleries' glass balustrades (the board): clear glass, a faint violet in it
         szkloBal = BraxChampionsHarbour.Surface("puls_szklo_bal", new Color(.70f, .66f, .80f, .16f), .05f, 0f, new Color(.05f, .02f, .09f), true);
@@ -597,9 +597,9 @@ public static class BraxChampionsPuls
             float M(float x) => prawa ? PW - x : x;
             void Fb(Material m, float x0, float x1, float y0, float y1, float w0, float w1, bool kol = false) => Bf(b, 0, m, M(x0), M(x1), y0, y1, w0, w1, kol);
             // the bay: dark stone behind violet triangles from 4.1 m, a black plinth, a violet line under its black coping
-            Fb(kamien, RB0, RB1, 0f, HB, 0f, Ok); Fb(cegla, RB0, RB1, 0f, Cokol, Ok, Ok + .05f);
+            Fb(kamien, RB0, RB1, 0f, HB, 0f, Ok);                                         // (behind the triangles, unseen)
             float rb0 = Mathf.Min(M(RB0 + .15f), M(RB1 - .15f)), rb1 = Mathf.Max(M(RB0 + .15f), M(RB1 - .15f));
-            Fasety(b, rb0, rb1, Wneka0, HB - 1.3f, -Ok);
+            Fasety(b, rb0, rb1, .12f, HB - .25f, -Ok);                                   // (19:33 "od góry do dołu")
             Fb(ledFiolet, RB0, RB1, HB - .05f, HB - .01f, Ok, Ok + .02f); Fb(czern, RB0, RB1, HB, HB + .08f, 0f, Ok + .06f);
             // the corner tower: light ashlar, its front face 5 units (7.5 m) 1.8 m out of the wall, wrapped round the corner
             // (the side's first pier is its other face, as tall), its cap at 17.6 m, a pair of wall lights at 7.5 m
@@ -685,14 +685,12 @@ public static class BraxChampionsPuls
             // the board in pixels: a bay 130 px, a pier 35-60 px (0.45 of a bay), the exit's block 280 px (2.15 bays) - over the
             // side's 32 units: bays 3.25 (4.9 m), piers 1.45 (2.2 m) 0.6 m out, the block 7 (10.5 m)
             foreach (var (u0, u1) in new[] { (-Ok, 2.4f), (5.65f, 7.1f), (10.35f, 11.8f), (15.05f, 16.5f) }) Filar(b, f, u0, u1, u0 < 0f ? HP : HA + 1.2f, PBok, 5.5f, u0 < 0f ? 2 : 1);   // (the first: the corner tower's side face)
-            // (owner 19:15 "między filarami mają być te fioletowe") between the side's towers the front's violet bays: a black
-            // plinth, the violet triangles from 4.1 m, a violet line under a black coping at the roof's line
+            // (owner 19:15 "między filarami mają być te fioletowe"; 19:33 "od góry do dołu ... te między filarami, co są
+            // wszystkie") between all the side's towers the front's violet triangles from the ground to the violet line
+            // under the black coping at the roof's line - no stone under them
             foreach (var (u0, u1) in new[] { (2.4f, 5.65f), (7.1f, 10.35f), (11.8f, 15.05f), (16.5f, 19.75f), (26.75f, 30f) })
             {
-                // (the board's side: the bay beside the exit's block is dark and fluted, the neon pulse on it)
-                if (Mathf.Approximately(u0, 16.5f)) { Zebra(b, f, u0, u1, HA); continue; }
-                Bf(b, f, cegla, u0, u1, 0f, Cokol, Ok, Ok + .05f);
-                FasetyF(b, f, u0 + .15f, u1 - .15f, Wneka0, HA - 1.3f, Ok);
+                FasetyF(b, f, u0 + .15f, u1 - .15f, .12f, HA - .25f, Ok);                    // (19:33: all of them, the ground to the coping)
                 Bf(b, f, ledFiolet, u0, u1, HA - .12f, HA - .01f, Ok, Ok + .02f);
                 Zeber++;
             }
