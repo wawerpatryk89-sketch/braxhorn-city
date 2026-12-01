@@ -1,154 +1,159 @@
 using System;
 using System.IO;
 using System.Linq;
+using Braxhorn.Arena;
+using Braxhorn.Arena.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Scene assembly for review, independent of APK/CI. No donor model is spawned.
+// Scena obozu z obsadą. OD 1.12.2026 (właściciel 19:01–19:11: „możesz wszystkich wypierdolić, masz stawić Braxa
+// i jeszcze jednego przeciwnika, z którym będę trenował sobie i robił sparingi”; „Brax ma być ten z areny”; wybór: Nyxa):
+//  • GRACZ = BRAX z gry Arena (FighterDefinition z eksportu v271, BraxObozZawodnik + BraxGymPlayer bez klipów Animation),
+//  • NYXA z gry Arena — partnerka do treningu, sparingów i turnieju (BraxObozNyxa, BraxObozWalka),
+//  • bez Moniki i bez sześciu NPC (ich źródła zostają nietknięte w prywatnych paczkach — nic nie jest kasowane),
+//  • miejsca walki: Ring 1, Ring 2, Oktagon, Arena 2 (ring w hali) i Arena 3 (leśna); turniejowa — Arena 2,
+//  • plan obozu 7 dni z turniejem (BraxObozPlan + BraxObozPlanHud), przyciski walki Areny (BraxObozPrzyciski).
 public static class BraxObozActors
 {
     public const string ScenePath = "Assets/PlayableGenerated/Oboz/BraxhornObozReview.unity";
     const float K = 1.294f;
-    [MenuItem("BRAXHORN/Obóz/Połącz zabudowę z siedmioma postaciami (podgląd, bez APK)")]
+    // Arena 2 (ring w hali z bali) i Arena 3 (leśna) — środki z unity-tools/oboz/nowe/oboz_nowe.py (A2, A3), w metrach.
+    static readonly Vector3 Arena2 = new Vector3(44f, 0f, -74f), Arena3 = new Vector3(-54f, 0f, 5f);
+    public static string ArenaTurniejowa = "ARENA 2 · HALA";
+
+    [MenuItem("BRAXHORN/Obóz/Połącz zabudowę z Braxem i Nyxą z Areny (podgląd, bez APK)")]
     public static void Assemble()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Zakończ Play Mode");
         if (!File.Exists(BraxObozEnvironment.ScenePath)) throw new InvalidOperationException("Najpierw przygotuj zabudowę obozu");
-        var manifest = BraxObozCharacters.ReadManifest();
+        ObozArenaImport.ImportujWszystko();
+        var braxDef = ObozArenaImport.Definicja("BRAX"); var nyxaDef = ObozArenaImport.Definicja("NYXA");
+        if (!braxDef || !nyxaDef || !braxDef.prefab || !nyxaDef.prefab) throw new InvalidOperationException("Brak zaimportowanych postaci Areny (BRAX / NYXA)");
         var previous = SceneManager.GetActiveScene();
         var scene = EditorSceneManager.OpenScene(BraxObozEnvironment.ScenePath, OpenSceneMode.Additive); SceneManager.SetActiveScene(scene);
         try
         {
             var info = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BraxObozSceneInfo>(true)).Single();
-            // Early Awake marker belongs to the real camp scene, not the boot screen.
-            if (!info.GetComponent<BraxStartZnacznik>())
-                info.gameObject.AddComponent<BraxStartZnacznik>();
+            if (!info.GetComponent<BraxStartZnacznik>()) info.gameObject.AddComponent<BraxStartZnacznik>();
             if (info.player || info.npcs.Length != 0) throw new InvalidOperationException("Scena zawiera już obsadę; odtwórz bazową zabudowę, zamiast dublować postacie");
             var world = info.gameObject.AddComponent<BraxCityWorld>(); world.area = "oboz"; world.doors = info.cabinDoors;
             var progress = info.gameObject.AddComponent<BraxObozProgress>();
-            var monika = manifest.characters.Single(c => c.id == "monika");
-            var hero = Actor(monika, new Vector3(0,.06f,-18), info.transform, out var monikaBody);
-            var player = hero.AddComponent<BraxGymPlayer>(); player.visual = hero.transform.GetChild(0);
-            player.clips = player.visual.GetComponent<Animation>(); player.body = monikaBody;
+
+            // ---------------- BRAX — gracz ----------------
+            var hero = Postac("BRAX — gracz (Arena v271)", braxDef, new Vector3(0, .06f, -18), info.transform, 1.846f, out var body, out var ramkaBraxa, out var pozaBraxa);
+            var player = hero.AddComponent<BraxGymPlayer>();
+            var zawodnik = hero.AddComponent<BraxObozZawodnik>();
+            zawodnik.postac = braxDef; zawodnik.gracz = player; zawodnik.ramka = ramkaBraxa; zawodnik.poza = pozaBraxa;
+            player.visual = ramkaBraxa; player.clips = null; player.body = body;
             player.bags = Array.Empty<Transform>(); player.cityWorld = world; player.worldSpawn = hero.transform.position;
-            player.buildId = "OBOZ_RECOVERY_REVIEW_NOT_RELEASE"; world.player = player; info.player = player;
-            // Actor() binds the same measured sole contact for Monika and all NPCs.
-            hero.GetComponent<BraxObozIdleFootContact>().player=player;
+            player.buildId = "OBOZ_BRAX_ARENA_REVIEW_NOT_RELEASE"; world.player = player; info.player = player;
+            info.npcs = Array.Empty<BraxObozNpc>();
             BraxObozServices.BindPlayer(info);
-            foreach(var gate in info.GetComponentsInChildren<BraxObozSlidingGate>(true)) gate.player=player;
-            player.ConfigureCamera(3.5f, monikaBody.height*.62f);
-            // Owner Jump.fbx: take-off around 0.75 s, landing around 1.42 s,
-            // full recovery through 2.583 s. Keep its natural playback rate.
-            player.ConfigureAuthoredJump(1f,.75f);
+            foreach (var gate in info.GetComponentsInChildren<BraxObozSlidingGate>(true)) gate.player = player;
+            player.ConfigureCamera(3.6f, body.height * .62f);
             var camera = new GameObject("Main Camera"); camera.tag = "MainCamera";
             player.view = camera.AddComponent<Camera>(); player.view.nearClipPlane = .1f; player.view.farClipPlane = 600; player.view.fieldOfView = 58;
             camera.AddComponent<AudioListener>();
-            var ids = new[] { "vorn", "zyro", "rakk", "kade", "gorr", "mis" };
-            var places = new[] { new Vector3(27,.18f,-127), new Vector3(-12,1.04f,51), new Vector3(20,.06f,-22), new Vector3(-24,1.04f,15), new Vector3(-20,.06f,-22), new Vector3(0,.40f,-4) };
-            var npcs = new BraxObozNpc[ids.Length];
-            for (int i=0;i<ids.Length;i++)
+
+            // ---------------- miejsca walki ----------------
+            var walka = info.gameObject.AddComponent<BraxObozWalka>();
+            walka.gracz = player; walka.brax = zawodnik;
+            var miejsca = new System.Collections.Generic.List<BraxObozMiejsceWalki>();
+            foreach (var arena in info.arenas.Where(a => a))
             {
-                var spec = manifest.characters.Single(c => c.id == ids[i]);
-                var actor = Actor(spec, places[i], info.transform, out var body);
-                var npc = actor.AddComponent<BraxObozNpc>(); npc.characterId = spec.id; npc.player = player; npc.body = body;
-                npc.clips = actor.GetComponentInChildren<Animation>(); npc.glovesVerified = spec.glovesVerified; npc.hasGloves = spec.hasGloves;
-                var routeRoot = new GameObject(spec.name + " — trasa do kontroli").transform; routeRoot.SetParent(info.transform,false);
-                npc.route = new Transform[2];
-                for(int j=0;j<2;j++)
-                {
-                    var point = new GameObject("Punkt " + j).transform; point.SetParent(routeRoot,false);
-                    point.localPosition = (places[i]+new Vector3(j*.8f,0,0))*K; npc.route[j]=point;
-                }
-                npc.activities = new[] { BraxObozActivity.Rest, ids[i] == "vorn" ? BraxObozActivity.Rest : BraxObozActivity.Training };
-                npcs[i]=npc;
+                arena.player = player; arena.progress = progress; arena.opponent = null; arena.trainingRoutine = null;
+                string nazwa = arena.label == "OKTAGON" ? "OKTAGON" : arena.label.ToUpperInvariant();
+                miejsca.Add(Miejsce(info.transform, nazwa, arena.transform.position, arena.transform.eulerAngles.y, arena.halfSize.x * .9f, arena.halfSize, false, walka, player));
             }
-            info.npcs=npcs;
-            // Brak opcjonalnego stanowiska/worka nie może skasować sceny
-            // z działającym graczem. Raportujemy całe źródło błędu.
-            var oldNodes=new System.Collections.Generic.HashSet<int>(
-                info.GetComponentsInChildren<Transform>(true)
-                    .Select(t=>t.gameObject.GetInstanceID()));
-            try { BraxObozTrainingSetup.Configure(info); }
-            catch(Exception ex)
-            {
-                var created=info.GetComponentsInChildren<Transform>(true)
-                    .Where(t=>t!=info.transform && !oldNodes.Contains(t.gameObject.GetInstanceID()) &&
-                        t.parent && oldNodes.Contains(t.parent.gameObject.GetInstanceID()))
-                    .ToArray();
-                foreach(var node in created)if(node)UnityEngine.Object.DestroyImmediate(node.gameObject);
-                foreach(var npc in npcs)
-                {
-                    if(!npc)continue;
-                    var agent=npc.GetComponent<UnityEngine.AI.NavMeshAgent>();
-                    if(agent)UnityEngine.Object.DestroyImmediate(agent);
-                    npc.routine=null;npc.navigation=null;
-                }
-                var routine=info.GetComponent<BraxObozTrainingRoutine>();
-                if(routine)UnityEngine.Object.DestroyImmediate(routine);
-                BraxBuildQuality.Warn("OBOZ_ROUTINE_SKIPPED — "+
-                    "brak zastępczego sprzętu lub fikcyjnej trasy: "+ex);
-            }
-            // Ślady tylko w mokrej ziemi: wspólny limit 40, czas życia 20s.
-            info.gameObject.AddComponent<BraxObozFootprintTrail>().Configure(player,npcs);
-            foreach (var station in info.GetComponentsInChildren<BraxObozTrainingStation>(true))
-                station.player=player; // szesc plenerowych + trzy pod dachem
-            foreach(var arena in info.arenas)
-            {
-                arena.player=player; arena.progress=progress;
-                string id=arena.label=="Ring 1"?"kade":arena.label=="Ring 2"?"zyro":"mis";
-                arena.opponent=npcs.Single(n=>n.characterId==id);
-            }
+            if (info.transform.Find("OBÓZ NOWE · arena2") != null || ExistsNamed(info.transform, "arena2"))
+                miejsca.Add(Miejsce(info.transform, "ARENA 2 · HALA", Arena2 * K, 0f, 3.05f * K * .95f, new Vector2(3.05f, 3.05f) * K, ArenaTurniejowa == "ARENA 2 · HALA", walka, player));
+            else BraxBuildQuality.Warn("OBOZ_ARENA2_BRAK — brak części arena2 w scenie, turniej przeniesiony do pierwszego ringu");
+            if (info.transform.Find("OBÓZ NOWE · arena3") != null || ExistsNamed(info.transform, "arena3"))
+                miejsca.Add(Miejsce(info.transform, "ARENA 3 · LEŚNA", Arena3 * K, 0f, 5.2f * K * .85f, new Vector2(5.2f, 5.2f) * K, ArenaTurniejowa == "ARENA 3 · LEŚNA", walka, player));
+            if (miejsca.Count == 0) throw new InvalidOperationException("Brak ringu / areny na walkę z Nyxą");
+            var turniej = miejsca.FirstOrDefault(m => m.turniejowa);
+            if (!turniej) { turniej = miejsca[0]; turniej.turniejowa = true; }
+
+            // ---------------- NYXA — przy arenie turniejowej, od strony wejścia ----------------
+            var przyArenie = turniej.transform.position + turniej.transform.forward * (turniej.obszar.y + 1.3f * K);
+            przyArenie.y = 0f;   // promień do podłoża startuje 3,2 m nad gruntem — pod okapem hali, nie nad dachem
+            var nyxaGo = Postac("NYXA — partnerka (Arena v271)", nyxaDef, przyArenie / K, info.transform, 1.78f, out var nyxaBody, out var ramkaNyxy, out var pozaNyxy);
+            UnityEngine.Object.DestroyImmediate(nyxaBody);
+            var kapsula = nyxaGo.AddComponent<CapsuleCollider>(); kapsula.height = 1.78f * K; kapsula.radius = .3f * K; kapsula.center = Vector3.up * kapsula.height * .5f;
+            nyxaGo.transform.rotation = Quaternion.LookRotation(-turniej.transform.forward);
+            var nyxa = nyxaGo.AddComponent<BraxObozNyxa>();
+            nyxa.postac = nyxaDef; nyxa.poza = pozaNyxy; nyxa.ramka = ramkaNyxy; nyxa.gracz = player; nyxa.walka = walka; nyxa.dom = turniej;
+            walka.nyxa = nyxa;
+
+            // ---------------- HUD: przyciski walki Areny, plan obozu ----------------
+            var hud = new GameObject("OBÓZ · HUD walki i planu").transform; hud.SetParent(info.transform, false);
+            var planHud = hud.gameObject.AddComponent<BraxObozPlanHud>(); planHud.zawodnik = zawodnik; planHud.walka = walka;
+            var przyciski = hud.gameObject.AddComponent<BraxObozPrzyciski>();
+            przyciski.zawodnik = zawodnik; przyciski.walka = walka; przyciski.gracz = player; przyciski.plan = planHud;
+
+            info.gameObject.AddComponent<BraxObozFootprintTrail>().Configure(player, Array.Empty<BraxObozNpc>());
+            foreach (var station in info.GetComponentsInChildren<BraxObozTrainingStation>(true)) station.player = player;
             world.points = new[] {
                 Point("octagon","OKTAGON",0,-5), Point("rings","RINGI",0,15),
                 Point("cabins","DOMKI",-51,-27), Point("bags","WORKI",-23,-40),
                 Point("gym","BRAXHORN GYM",-40,34), Point("wc","ŁAŹNIA I WC",-66,-52),
-                Point("oval","BIEŻNIA PĘTLA",0,-22), Point("sprint","BIEŻNIA 100 M",68,-24)
+                Point("oval","BIEŻNIA PĘTLA",0,-22), Point("sprint","BIEŻNIA 100 M",68,-24),
+                Point("arena2","ARENA 2 · HALA",44,-66), Point("arena3","ARENA 3 · LEŚNA",-54,-3)
             };
             BraxObozLocomotionCalibration.ConfigureAll(info);
-            info.ownerAppearanceApproved=false; info.mobileRuntimeVerified=false;
+            info.ownerAppearanceApproved = false; info.mobileRuntimeVerified = false;
             BraxObozMaterials.WriteTextureAudit(info.transform);
-            if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Nie zapisano podglądu obozu");
-            var report=BraxObozValidation.Check(info);
-            File.WriteAllText(BraxObozCharacters.Generated+"/review-assembly.json",JsonUtility.ToJson(report,true));
-            Debug.Log("BRAXHORN_OBOZ zapisano podgląd 1 gracz + 6 NPC, bez dawców animacji. Odchylenia źródeł i brakujące elementy pozostają niezatwierdzone.");
+            if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Nie zapisano podglądu obozu");
+            var report = BraxObozValidation.Check(info);
+            Directory.CreateDirectory(BraxObozCharacters.Generated);
+            File.WriteAllText(BraxObozCharacters.Generated + "/review-assembly.json", JsonUtility.ToJson(report, true));
+            Debug.Log("BRAXHORN_OBOZ zapisano scenę: BRAX (gracz) + NYXA z Areny, " + miejsca.Count + " miejsc walki, turniej: " + turniej.nazwa + ". Telefon i wygląd NIEZWERYFIKOWANE.");
         }
-        finally { EditorSceneManager.CloseScene(scene,true); if(previous.IsValid())SceneManager.SetActiveScene(previous); }
+        finally { EditorSceneManager.CloseScene(scene, true); if (previous.IsValid()) SceneManager.SetActiveScene(previous); }
         AssetDatabase.SaveAssets();
     }
-    static BraxCityPoint Point(string id,string label,float x,float z)=>new BraxCityPoint{id=id,label=label,position=new Vector3(x,.06f,z)*K};
-    static GameObject Actor(BraxObozCharacters.CharacterSpec spec,Vector3 position,Transform parent,out CharacterController body)
+
+    static bool ExistsNamed(Transform root, string czesc) => root.GetComponentsInChildren<Transform>(true).Any(t => t.name == "OBÓZ NOWE · " + czesc);
+
+    static BraxCityPoint Point(string id, string label, float x, float z) => new BraxCityPoint { id = id, label = label, position = new Vector3(x, .06f, z) * K };
+
+    // Postać Areny: korzeń (warstwa 8) → „Ramka Areny” (lokalne +X postaci = przód korzenia, skala K) → prefab Areny.
+    static GameObject Postac(string nazwa, FighterDefinition def, Vector3 metry, Transform parent, float wzrost, out CharacterController body, out Transform ramka, out FighterPosePlayer poza)
     {
-        var root=new GameObject(spec.name); root.transform.SetParent(parent,false);root.layer=8;
-        var visual=BraxObozCharacters.CreateCached(spec,K,sourceReviewOnly:true);visual.transform.SetParent(root.transform,false);
-        var renderers=visual.GetComponentsInChildren<SkinnedMeshRenderer>();
-        Bounds bounds=renderers[0].bounds;foreach(var r in renderers.Skip(1))bounds.Encapsulate(r.bounds);
-        // Match the same measured/preview height used by CreateCached.
-        // Animated renderer envelopes are not a physical capsule dimension.
-        float height=spec.realHeight>0?spec.realHeight*K:
-            spec.previewHeight>0?spec.previewHeight*K:bounds.size.y;
-        if(height<.8f*K||height>3*K)BraxBuildQuality.Issue(new InvalidOperationException(spec.name+": nieprawidłowa kapsuła"));
-        body=root.AddComponent<CharacterController>();body.height=height;body.radius=.27f*K;
-        body.center=Vector3.up*height*.5f;body.stepOffset=.25f*K;body.skinWidth=.035f;body.slopeLimit=48f;
-        var contact=root.AddComponent<BraxObozIdleFootContact>();
-        contact.Configure(body,visual.transform,visual.GetComponent<Animation>());
-        root.transform.position=position*K;
-        // Ustaw stopy na rzeczywistej nawierzchni: podlodze hali,
-        // ringu, macie lub gruncie. Nie przesuwaj calego skinned mesh
-        // w kazdym Update; CharacterController ma pojedyncza wladze fizyki.
+        var root = new GameObject(nazwa); root.transform.SetParent(parent, false); root.layer = 8;
+        ramka = new GameObject("Ramka Areny").transform; ramka.SetParent(root.transform, false);
+        ramka.localRotation = Quaternion.Euler(0f, -90f, 0f); ramka.localScale = Vector3.one * K;
+        var rig = (GameObject)PrefabUtility.InstantiatePrefab(def.prefab, ramka);
+        rig.transform.localPosition = Vector3.zero; rig.transform.localRotation = Quaternion.identity; rig.transform.localScale = Vector3.one;
+        poza = rig.GetComponent<FighterPosePlayer>();
+        if (!poza) throw new InvalidOperationException(nazwa + ": prefab Areny bez FighterPosePlayer");
+        foreach (var r in rig.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
+        float height = wzrost * K;
+        body = root.AddComponent<CharacterController>(); body.height = height; body.radius = .3f * K;
+        body.center = Vector3.up * height * .5f; body.stepOffset = .25f * K; body.skinWidth = .035f; body.slopeLimit = 48f;
+        root.transform.position = metry * K;
         Physics.SyncTransforms();
-        var origin = root.transform.position + Vector3.up * (3.2f*K);
-        if (Physics.Raycast(origin, Vector3.down, out RaycastHit ground, 7f*K, ~(1<<8), QueryTriggerInteraction.Ignore))
-        {
-            var at = root.transform.position;
-            // Old 2.5 cm gap produced a visibly floating idle silhouette.
-            // Keep only 4 mm of capsule floor clearance; the visual-foot
-            // component corrects small animated mesh offsets separately.
-            root.transform.position = new Vector3(at.x, ground.point.y + .004f*K, at.z);
-            contact.PlaceSolesOnSurface(ground.point.y);
-        }
-        else Debug.LogWarning("BRAXHORN_OBOZ_SPAWN bez podloza: " + spec.name);
+        var origin = root.transform.position + Vector3.up * (3.2f * K);
+        if (Physics.Raycast(origin, Vector3.down, out RaycastHit ground, 7f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+            root.transform.position = new Vector3(root.transform.position.x, ground.point.y + .004f * K, root.transform.position.z);
+        else Debug.LogWarning("BRAXHORN_OBOZ_SPAWN bez podłoża: " + nazwa);
         return root;
+    }
+
+    // Miejsce walki na środku maty / podłoża (promień z góry, poniżej dachu hali), lokalne +X = linia walki.
+    static BraxObozMiejsceWalki Miejsce(Transform parent, string nazwa, Vector3 srodek, float yaw, float polowa, Vector2 obszar, bool turniejowa, BraxObozWalka walka, BraxGymPlayer gracz)
+    {
+        var go = new GameObject("Miejsce walki · " + nazwa); go.transform.SetParent(parent, false);
+        float y = srodek.y;
+        Physics.SyncTransforms();
+        if (Physics.Raycast(new Vector3(srodek.x, srodek.y + 3.0f * K, srodek.z), Vector3.down, out RaycastHit hit, 6f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) y = hit.point.y;
+        else BraxBuildQuality.Warn("OBOZ_MIEJSCE_WALKI bez podłoża: " + nazwa);
+        go.transform.position = new Vector3(srodek.x, y, srodek.z);
+        go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        var m = go.AddComponent<BraxObozMiejsceWalki>();
+        m.nazwa = nazwa; m.polowa = polowa; m.obszar = obszar; m.turniejowa = turniejowa; m.walka = walka; m.gracz = gracz;
+        return m;
     }
 }

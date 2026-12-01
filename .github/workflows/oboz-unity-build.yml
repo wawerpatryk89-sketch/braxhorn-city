@@ -38,6 +38,8 @@ on:
 
 permissions:
   contents: write
+  # 1.12: Brax i Nyxa z Areny — pobranie artefaktu eksportu Areny (arena_fighters.py), tylko odczyt.
+  actions: read
 
 concurrency:
   group: oboz-android-review
@@ -84,6 +86,9 @@ jobs:
       - name: Sprawdź prywatną paczkę oryginalnej siłowni 3D i opon PRZED Unity
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_extra_assets.py preflight
+      - name: Sprawdź paczkę Braxa i Nyxy z Areny PRZED Unity
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/arena_fighters.py preflight
       - name: C# syntax and local scopes before Unity (CS0136 regression)
         run: |
           python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
@@ -215,6 +220,11 @@ jobs:
       - name: Przywróć prywatną siłownię 3D z atlasem 2K i opony właściciela
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_extra_assets.py restore
+      - name: Brax i Nyxa z Areny (v271) — tylko te dwie postacie, sumy SHA-256, zaszyfrowana kopia w draft
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/arena_fighters.py restore
       - name: Zabudowa obozu z desek i rzeczywistych wymiarów — bez atrap wyposażenia
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: |
@@ -720,6 +730,7 @@ jobs:
           python3 unity-tools/oboz/owner_release_assets.py restore
           python3 unity-tools/oboz/owner_blender_export.py
           python3 unity-tools/oboz/owner_extra_assets.py restore
+          python3 unity-tools/oboz/arena_fighters.py restore
           if ! blender --background --factory-startup --python tools/build_oboz_service_models.py -- --output unity-city/Assets/PlayableGenerated/Oboz/ServiceModels; then
             echo '::warning::OBÓZ: modele zabudowy nie zostały wygenerowane; brakujące obiekty trafią do raportu sceny'
           fi

@@ -87,12 +87,12 @@ public sealed class BraxMinigra : MonoBehaviour
 
     float Wskaznik => Mathf.PingPong(faza, 1f);
 
-    // Przycisk w stylu HUD-u gry (BraxGui): pigułka + napis, dotyk przez niewidzialny GUI.Button.
+    // Przycisk w stylu HUD-u gry (BraxGui): pigułka + napis; mysz i dotyk przez BraxDotyk.Klik.
     static bool Przycisk(Rect r, string napis, Color kolor, float s, float rozmiar = .042f)
     {
         BraxGui.Pigulka(r, kolor);
         BraxGui.Napis(r, napis, BraxGui.Styl(Mathf.RoundToInt(s * rozmiar), true, TextAnchor.MiddleCenter), BraxGui.Biel);
-        return GUI.Button(r, GUIContent.none, GUIStyle.none);
+        return BraxDotyk.Klik(r);   // 1.12: palcem też (samo GUI.Button nie działało na telefonie)
     }
 
     void OnGUI()

@@ -80,6 +80,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
         float a=BraxStatystyki.Dodaj(plan.stat,plan.punkty*wynik);
         float b=BraxStatystyki.Dodaj(plan.drugi,plan.punkty*.5f*wynik);
+        if(plan.stat==BraxStatystyki.Stat.Sila)BraxObozPlan.Stanowisko(wynik);   // plan dnia: SIŁA · 2 stanowiska
         string ocena=wynik>=.85f?"ŚWIETNIE":wynik>=.5f?"DOBRZE":"SŁABO";
         BraxSport.Pokaz(ocena+" · +"+a.ToString("0.0")+" "+BraxStatystyki.Nazwy[(int)plan.stat]+" · +"+b.ToString("0.0")+" "+BraxStatystyki.Nazwy[(int)plan.drugi],4);
     }

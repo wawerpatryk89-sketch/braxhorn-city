@@ -45,7 +45,7 @@ class OwnerCampCompletionContract(unittest.TestCase):
         self.assertIn("kosz=\" + bins", validation)
         self.assertIn("gym_environment FBX", validation)
         self.assertIn("tractor_tire GLB", validation)
-        checks = validation.split("var sourceIssues = new List<string>();", 1)[1].split("var manifest =", 1)[0]
+        checks = validation.split("var sourceIssues = new List<string>();", 1)[1].split("errors.AddRange(sourceIssues);", 1)[0]
         self.assertIn("sourceIssues.Add(", checks)
         self.assertNotIn("structuralErrors =", checks)
         self.assertNotIn("throw new", checks)

@@ -24,6 +24,23 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // Chwila trafienia CIOSU / KOPU (ta sama co trening na workach siłowni): pozycja gracza, kierunek, true = kopnięcie.
     // Słuchają worki, liny ringu i piłki osiedla (BraxWorek, BraxLina, BraxPilka) — bez zależności gracza od nich.
     public static event Action<Vector3,Vector3,bool> OnCios;
+    // OBÓZ (właściciel 1.12, 19:11: „Brax ma być ten z areny, z tym stylem walki”): chwila trafienia z klatki ciosu Areny
+    // zgłaszana przez zewnętrznego wykonawcę ruchów — ci sami słuchacze (worki, liny, piłki) co przy klipach Punch/Kick.
+    public static void ZglosCios(Vector3 skad,Vector3 kierunek,bool kop)=>OnCios?.Invoke(skad,kierunek,kop);
+    // OBÓZ: zewnętrzny wykonawca ruchów (Brax z Areny: FighterPosePlayer i akcje Areny) zamiast klipów Animation.
+    // Gdy null (miasto, osiedle, siłownia) — BraxGymPlayer działa dokładnie jak wcześniej.
+    public interface IRuchy
+    {
+        bool Przejete { get; }              // walka w ringu: gracz stoi, postać i kamera należą do walki
+        bool Zajete { get; }                // trwa cios / unik / odskok — bez chodzenia i obrotu
+        float Chod { get; }                 // prędkość pełnego chodu (jednostki świata / s)
+        float Bieg { get; }                 // prędkość pełnego biegu
+        void Ruch(float predkosc,bool naZiemi,float dt);   // co klatkę: lokomocja i zegar akcji
+        Vector3 ZabierzPrzesuniecie();      // ruch zapisany w akcji (wypad, odskok) od ostatniego odczytu, w świecie
+        bool Polecenie(string key);         // punch / kick / jump z dotyku i strony WWW
+        bool Reakcja(string name);
+    }
+    [NonSerialized] public IRuchy ruchy;
     private Vector2 move;
     private float yaw, pitch = 19f, distance = 5.8f, vertical, speed;
     [SerializeField] private float defaultCameraDistance=5.8f, cameraTargetHeight=1.65f;
@@ -90,12 +107,15 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private void Start()
     {
         distance=defaultCameraDistance;
-        if (!visual || !clips || !view || !body) throw new InvalidOperationException("Missing original player or controls");
+        if (!visual || (!clips && ruchy==null) || !view || !body) throw new InvalidOperationException("Missing original player or controls");
         Application.targetFrameRate = 60;
         QualitySettings.vSyncCount = 0;
-        clips.playAutomatically = false;
-        clips.cullingType = AnimationCullingType.AlwaysAnimate;
-        clips.Play("Idle");
+        if (clips)
+        {
+            clips.playAutomatically = false;
+            clips.cullingType = AnimationCullingType.AlwaysAnimate;
+            clips.Play("Idle");
+        }
         bagSwing = new Vector2[bags.Length]; bagVelocity = new Vector2[bags.Length];
         bagRestRotation = new Quaternion[bags.Length];
         for(int i=0;i<bags.Length;i++)bagRestRotation[i]=bags[i].localRotation;
@@ -139,7 +159,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public void Command(string key)
     {
         if(!ready)return;
-        if(key=="pause"){paused=!paused;move=Vector2.zero;foreach(AnimationState st in clips)st.speed=paused?0:1;Report();return;}
+        if(key=="pause"){paused=!paused;move=Vector2.zero;if(clips)foreach(AnimationState st in clips)st.speed=paused?0:1;Report();return;}
         if(key=="reset")
         {
             if(autoGracza)autoGracza.PrzedTeleportem();
@@ -148,7 +168,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             body.enabled=false;transform.position=cityWorld?worldSpawn:Spawn;transform.rotation=Quaternion.Euler(0,180,0);body.enabled=true;
             vertical=0;speed=0;move=Vector2.zero;actionEnd=0;regionReactionLeft=0;hitPending=false;hitAt=0;
             yaw=0;pitch=19;distance=defaultCameraDistance;cameraTarget=transform.position+Vector3.up*cameraTargetHeight;
-            action="Idle";clips.Play("Idle");UpdateCamera(1f);Report();return;
+            action="Idle";if(clips)clips.Play("Idle");UpdateCamera(1f);Report();return;
         }
         if(key=="run"){runEnabled=!runEnabled;Report();return;}
         if(key=="sound"){soundEnabled=!soundEnabled;return;}
@@ -159,6 +179,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             if(door && Vector3.Distance(transform.position,new Vector3(6,transform.position.y,11.4f))<2.6f){doorOpen=!doorOpen;Report();}
             return;
         }
+        if(ruchy!=null){if(!vessel&&!seat&&!autoGracza&&!ruchy.Przejete)ruchy.Polecenie(key);return;}
         if(Time.time<actionEnd||regionReactionLeft>0||vessel||seat||autoGracza)return;
         if(key=="punch")StartAction("Punch",1.25f,.43f);
         else if(key=="kick")StartAction("Kick",1.2f,.60f);
@@ -179,6 +200,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // fight a second controller or leave a pending punch/jump behind it.
     public bool PlayReaction(string name)
     {
+        if(ruchy!=null)return ready&&!paused&&!seat&&!vessel&&!autoGracza&&ruchy.Reakcja(name);
         if(!ready||paused||!clips||clips[name]==null||seat||vessel||autoGracza)return false;
         hitPending=false;jumpPending=false;hitAt=0;move=Vector2.zero;speed=0;
         action=name;var state=clips[name];state.wrapMode=WrapMode.Once;state.speed=1;
@@ -197,21 +219,26 @@ public sealed class BraxGymPlayer : MonoBehaviour
             action="Idle";actionEnd=0;
             return;
         }
+        // OBÓZ: walka w ringu przejęła postać i kamerę — gracz stoi w miejscu, nic go nie przesuwa.
+        if(ruchy!=null&&ruchy.Przejete){speed=0;vertical=0;move=Vector2.zero;hitPending=false;return;}
         if(seat)
         {
             if(move.magnitude>.6f){seat.Leave();}
-            else{speed=0;vertical=0;if(action!="Idle"){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}return;}
+            else{speed=0;vertical=0;if(ruchy!=null)ruchy.Ruch(0,true,dt);else if(action!="Idle"){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}return;}
         }
         if(vessel)
         {
             vessel.Drive(move,dt);speed=0;vertical=0;
-            if(action!="Idle"){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}
+            if(ruchy!=null)ruchy.Ruch(0,true,dt);
+            else if(action!="Idle"){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}
             return;
         }
-        bool acting=Time.time<actionEnd;
-        bool jumping=acting&&action=="Jump";   // w skoku: pęd zostaje, sterowanie lekkie
+        bool acting=ruchy!=null?ruchy.Zajete:Time.time<actionEnd;
+        bool jumping=ruchy==null&&acting&&action=="Jump";   // w skoku: pęd zostaje, sterowanie lekkie
         float mag=move.magnitude;   // 1.11: chód przy lekkim wychyleniu (0.9–2.1 m/s), płynnie w bieg przy mocnym (do 5.2 m/s), bez przycisku BIEG
         float naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(.9f,2.1f,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(2.1f,5.2f,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):2.1f);
+        // OBÓZ: Brax z Areny — chód i bieg w tempie jego klipów (ADVENTURE_WALK / ENTRY_RUN), żeby stopy nie ślizgały się.
+        if(ruchy!=null)naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(ruchy.Chod*.5f,ruchy.Chod,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(ruchy.Chod,ruchy.Bieg,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):ruchy.Chod);
         float target=jumping?speed:!acting?naJoy:0;
         speed=Mathf.MoveTowards(speed,target,dt*15f);
         Vector3 right=Vector3.ProjectOnPlane(view.transform.right,Vector3.up).normalized;
@@ -234,11 +261,13 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(body.isGrounded&&vertical<0)vertical=-2f;vertical-=18f*dt;
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
         Vector3 step=(moveDir*speed+Vector3.up*vertical)*dt;
+        if(ruchy!=null)step+=ruchy.ZabierzPrzesuniecie();   // wypad w ciosie, odskok — z danych akcji Areny
         int n=Mathf.Max(1,Mathf.CeilToInt(step.magnitude/.16f));for(int i=0;i<n;i++)body.Move(step/n);
         if(transform.position.y<(cityWorld?-20f:-3f))Command("reset");
         if(!cityWorld&&transform.position.z>20.2f){body.enabled=false;var q=transform.position;q.z=20.2f;transform.position=q;body.enabled=true;}
         if(hitPending&&Time.time>=hitAt){hitPending=false;HitBag();OnCios?.Invoke(transform.position,transform.forward,action=="Kick");}
-        if(!acting)
+        if(ruchy!=null)ruchy.Ruch(speed,body.isGrounded,dt);
+        else if(!acting)
         {
             string next=speed>3f?"Run":speed>.12f?"Walk":Time.time<combatUntil && clips["CombatIdle"]!=null && !BraxSport.Aktywne?"CombatIdle":"Idle";
             if(action!=next){action=next;clips[next].wrapMode=WrapMode.Loop;clips[next].speed=1;clips.CrossFade(next,.16f,PlayMode.StopAll);}
@@ -283,9 +312,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     private void LateUpdate()
     {
-        JumpHips();
+        if(ruchy==null)JumpHips();   // biodra Braxa z Areny prowadzi wyłącznie FighterPosePlayer
         if(!ready)return;
-        UpdateCamera(Mathf.Min(Time.deltaTime,.1f));
+        if(ruchy==null||!ruchy.Przejete)UpdateCamera(Mathf.Min(Time.deltaTime,.1f));
         if(reviewEnabled||Time.unscaledTime>=stateAt){stateAt=Time.unscaledTime+.16f;Report();}
     }
     private bool hiddenClose;
@@ -402,7 +431,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(autoGracza)autoGracza.PrzedTeleportem();
         var a=text.Split(',');if(a.Length!=6)return;var v=new float[6];
         for(int i=0;i<6;i++)if(!float.TryParse(a[i],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out v[i])||float.IsNaN(v[i])||float.IsInfinity(v[i]))return;
-        move=Vector2.zero;speed=0;vertical=0;actionEnd=0;regionReactionLeft=0;hitPending=false;action="Idle";clips.Play("Idle");
+        move=Vector2.zero;speed=0;vertical=0;actionEnd=0;regionReactionLeft=0;hitPending=false;action="Idle";if(clips)clips.Play("Idle");
         body.enabled=false;transform.position=new Vector3(v[0],v[1],v[2]);body.enabled=true;
         yaw=v[3];pitch=Mathf.Clamp(v[4],-32f,70f);distance=Mathf.Clamp(v[5],.8f,12f);
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight;UpdateCamera(1f);Report();
@@ -411,7 +440,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(autoGracza)autoGracza.PrzedTeleportem();
         move=Vector2.zero;speed=0;vertical=0;actionEnd=0;regionReactionLeft=0;hitPending=false;action="Idle";
-        body.enabled=false;transform.position=position;body.enabled=true;clips.Play("Idle");
+        body.enabled=false;transform.position=position;body.enabled=true;if(clips)clips.Play("Idle");
         cameraTarget=position+Vector3.up*cameraTargetHeight;UpdateCamera(1f);Report();
     }
     // Przyjazd z drugiego rejonu (tunel): pozycja + kierunek kamery (0 = kamera na +z, patrzy na −z).

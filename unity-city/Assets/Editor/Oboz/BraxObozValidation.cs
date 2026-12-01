@@ -24,13 +24,23 @@ public static class BraxObozValidation
         if (!scene) errors.Add("Nie ma kompletnej sceny obozu");
         else
         {
-            if (!scene.player || scene.player.name.IndexOf("Monika", StringComparison.OrdinalIgnoreCase) < 0) errors.Add("Graczem musi być Monika");
-            var expected = new[] { "vorn", "zyro", "rakk", "kade", "gorr", "mis" };
-            if (scene.npcs.Length != 6 || scene.npcs.Any(n => !n) ||
-                !scene.npcs.Where(n => n).Select(n => n.characterId).OrderBy(x => x).SequenceEqual(expected.OrderBy(x => x))) errors.Add("Obsada musi zawierać sześciu różnych uzgodnionych NPC");
+            // 1.12 (właściciel): gracz = BRAX z Areny, partnerka = NYXA z Areny, bez Moniki i bez NPC.
+            var zawodnik = scene.player ? scene.player.GetComponent<BraxObozZawodnik>() : null;
+            if (!zawodnik || !zawodnik.postac || zawodnik.postac.id != "BRAX" || !zawodnik.poza || !zawodnik.ramka)
+                errors.Add("Graczem musi być Brax z Areny (BraxObozZawodnik + postać BRAX)");
+            else if (zawodnik.postac.actions == null || zawodnik.postac.actions.Length < 190) errors.Add("Brax z Areny: niepełny zestaw akcji");
+            var nyxy = scene.GetComponentsInChildren<BraxObozNyxa>(true);
+            if (nyxy.Length != 1 || !nyxy[0].postac || nyxy[0].postac.id != "NYXA" || !nyxy[0].dom || !nyxy[0].walka)
+                errors.Add("Wymagana jedna Nyxa z Areny z miejscem walki");
+            var walki = scene.GetComponentsInChildren<BraxObozWalka>(true);
+            if (walki.Length != 1 || !walki[0].brax || !walki[0].nyxa || !walki[0].gracz) errors.Add("Brak walki Areny (BraxObozWalka)");
+            var miejsca = scene.GetComponentsInChildren<BraxObozMiejsceWalki>(true);
+            if (miejsca.Length < 3 || miejsca.Count(m => m.turniejowa) != 1) errors.Add("Wymagane miejsca walki z jedną areną turniejową");
+            if (scene.GetComponentsInChildren<BraxObozPrzyciski>(true).Length != 1 || scene.GetComponentsInChildren<BraxObozPlanHud>(true).Length != 1)
+                errors.Add("Brak przycisków walki Areny albo planu obozu");
             var actual = UnityEngine.Object.FindObjectsByType<BraxObozNpc>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(n => n.gameObject.scene == scene.gameObject.scene).ToArray();
-            if (actual.Length != 6) errors.Add("W scenie jest inna liczba NPC niż sześć");
+            if (actual.Length != 0 || scene.npcs.Length != 0) errors.Add("W obozie nie może być starych NPC (decyzja właściciela 1.12)");
             if (scene.bags.Length != 14 || scene.bags.Any(b => !b) || scene.bags.Distinct().Count() != 14) errors.Add("Wymagane 14 różnych worków (10 pod dachem + 4 w pawilonie)");
             if (scene.coveredBags.Length != 14 || scene.coveredBags.Any(b => !b) || scene.coveredBags.Distinct().Count() != 14) errors.Add("Wymagane 14 różnych worków pod zadaszeniem");
             foreach (var b in scene.coveredBags) if (b && !scene.bags.Any(x => x && x.transform == b)) errors.Add("Zadaszony worek nie należy do grupy worków obozu");
@@ -71,24 +81,6 @@ public static class BraxObozValidation
             var gates=scene.GetComponentsInChildren<BraxObozSlidingGate>(true);
             if(gates.Length!=2||gates.Any(g=>!g.leaf||!g.player))errors.Add("Brama i furtka muszą mieć skrzydło oraz gracza");
             if(scene.GetComponentsInChildren<Transform>(true).Any(t=>t.name.Contains("Gym_Mesh_")||t.name.Contains("źródłowa salka")))errors.Add("Stara siłownia nadal jest w obozie");
-            foreach (var n in scene.npcs.Where(n => n))
-            {
-                if (!n.body || !n.clips || !n.player) errors.Add(n.characterId + ": brak sterowania/animacji");
-                if (n.route.Length == 0 || n.route.Any(p => !p)) errors.Add(n.characterId + ": brak kompletnej trasy");
-                if (!n.glovesVerified) errors.Add(n.characterId + ": niepotwierdzone rękawice");
-                foreach (var activity in n.activities) if (!n.Allows(activity)) errors.Add(n.characterId + ": niedozwolone zajęcie " + activity);
-            }
-            var routine=scene.GetComponent<BraxObozTrainingRoutine>();
-            if(!routine||!routine.navigationData||routine.participants.Length!=6||routine.places.Length!=6||routine.trainingBags.Length!=2||
-                routine.sparringPlaces.Length!=6||routine.sparringArenas.Length!=3||routine.sparringPlaces.Any(p=>!p)||
-                routine.sparringArenas.Any(a=>!a||a.trainingRoutine!=routine))
-                errors.Add("Brak pełnego planu ruchu, worków i sparingu NPC");
-            else if(routine.participants.Distinct().Count()!=6||routine.participants.Any(n=>!n||n.routine!=routine||!n.navigation)||routine.places.Any(p=>!p))
-                errors.Add("Nieprawidłowe powiązania planu NPC");
-            if(!routine||!routine.audio||routine.audio.lines.Length!=47||routine.audio.lines.Any(l=>!l.clip))
-                errors.Add("Niepełne nagrania polskich rozmów obozu");
-            if(scene.npcs.Any(n=>n&&!n.GetComponent<BraxObozContactAudio>()))
-                errors.Add("Brak dźwięku kontaktu w sparingu");
         }
         var structuralErrors = errors.ToArray();
         var sourceIssues = new List<string>();
@@ -131,17 +123,11 @@ public static class BraxObozValidation
                 if(!originalParts.Contains(part))sourceIssues.Add("Siłownia: brak oryginalnej części gym_environment FBX / "+part);
             if (tyres != 2) sourceIssues.Add("Trening opon: wymagane dwa oryginalne tractor_tire GLB, znaleziono " + tyres);
         }
-        var manifest = BraxObozCharacters.ReadManifest();
-        foreach (var c in manifest.characters)
-        {
-            if (!File.Exists(c.modelPath)) { errors.Add(c.name + ": brak oryginalnego FBX"); structuralErrors = structuralErrors.Concat(new[] { c.name + ": brak oryginalnego FBX" }).ToArray(); }
-            if (c.realHeight <= 0) sourceIssues.Add(c.name + ": nie odzyskano potwierdzonego wzrostu; podgląd używa wartości roboczej");
-            if (c.sourceIssues != null && c.sourceIssues.Length > 0 && !c.qualityExceptionApproved) sourceIssues.Add(c.name + ": niezatwierdzone odchylenia źródła");
-        }
+        // Postacie obozu pochodzą z eksportu Areny (Brax, Nyxa) — stary manifest siedmiu postaci FBX nie dotyczy sceny.
         errors.AddRange(sourceIssues);
         return new Report { passed = errors.Count == 0, errors = errors.ToArray(), unityRuntimeVerified = false,
             structuralPassed = structuralErrors.Length == 0, structuralErrors = structuralErrors, sourceIssues = sourceIssues.ToArray(),
-            manualChecks = new[] { "65 kości, T-pose, brak rozciągania", "Stopy i przejścia animacji", "Przejście przez każde wejście", "Trasy i pauza NPC", "Ringi, sparing, trafienia i zasięg", "Polskie głosy 3D i ich warianty", "Logotypy i dłonie GORR", "APK na Motoroli, podpis, aktualizacja i zachowanie zapisu", "Wygląd zaakceptowany przez właściciela" } };
+            manualChecks = new[] { "Brax z Areny: chód, bieg, wszystkie ciosy, trafienia w worki", "Nyxa: trening (7 trybów), sparing, turniej", "Plan dnia: bieg, worki, technika, siła, sparing, sen", "Kamera z boku w ringu / hali / arenie leśnej", "Przyciski walki palcem (wielodotyk)", "Przejście przez każde wejście", "APK na Motoroli, podpis, aktualizacja i zachowanie zapisu", "Wygląd zaakceptowany przez właściciela" } };
     }
     [MenuItem("BRAXHORN/Obóz/Sprawdź przygotowanie sceny (bez APK)")]
     public static void Run()

@@ -159,7 +159,8 @@ public static class BraxObozLocomotionCalibration
             }
             catch(Exception ex){BraxBuildQuality.Warn("OBOZ_STRIDE_CALIBRATION — "+actor.name+": "+ex);}
         }
-        if(info.player)ConfigureActor(info.player.gameObject,info.player.body,info.player.clips,null);
+        // 1.12: Brax z Areny nie ma klipów Animation — tempo kroku liczy BraxObozZawodnik z próbek korzenia Areny.
+        if(info.player&&info.player.clips)ConfigureActor(info.player.gameObject,info.player.body,info.player.clips,null);
         foreach(var npc in info.npcs??Array.Empty<BraxObozNpc>())
             if(npc)ConfigureActor(npc.gameObject,npc.body,npc.clips,npc);
         string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../audit"));

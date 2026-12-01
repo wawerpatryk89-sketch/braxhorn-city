@@ -39,7 +39,7 @@ class FootprintsContract(unittest.TestCase):
         self.assertIn("actors[i].position",reset)
         self.assertIn("GetComponent<CharacterController>()",reset)
         self.assertIn("GetComponent<BraxObozIdleFootContact>()",reset)
-        self.assertIn("AddComponent<BraxObozFootprintTrail>().Configure(player,npcs)",A)
+        self.assertIn("AddComponent<BraxObozFootprintTrail>().Configure(player, Array.Empty<BraxObozNpc>())",A)
 
     def test_soil_mask_and_nearest_nonalloc_contact(self):
         surface=method(T,"IsSoftSurface")

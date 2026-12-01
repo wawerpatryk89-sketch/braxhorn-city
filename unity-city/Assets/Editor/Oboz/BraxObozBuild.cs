@@ -68,10 +68,13 @@ public static class BraxObozBuild
             SaveUntitledBatchScenes();
             Configure(version, password);
             var started = DateTime.UtcNow;
+            // 1.12: przywrócona scena z poprzedniego APK jest użyta TYLKO, gdy wejścia generatora (C#, edytor obozu,
+            // prywatne źródła, pakiety) są te same co przy jej zapisie (TryReuse). Inaczej nowy kod — np. Brax i Nyxa
+            // z Areny zamiast Moniki — nie trafiłby do APK, bo zbudowałaby się stara scena.
             receipt.generatedSceneReused = ownerReusePreparedScene &&
-                File.Exists(StartScene) && File.Exists(BraxObozActors.ScenePath);
+                File.Exists(StartScene) && File.Exists(BraxObozActors.ScenePath) && TryReuse();
             if (receipt.generatedSceneReused)
-                Debug.Log("BRAXHORN_OBOZ_SCENA reuse=owner-authorized prepared-world");
+                Debug.Log("BRAXHORN_OBOZ_SCENA reuse=owner-authorized prepared-world inputs=same");
             else
             {
                 receipt.generatedSceneReused = TryReuse();

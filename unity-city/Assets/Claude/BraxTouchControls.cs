@@ -25,6 +25,11 @@ public sealed class BraxTouchControls : MonoBehaviour
 {
     static BraxTouchControls inst;
     public static bool Qa { get; private set; }
+    // OBÓZ (1.12): Brax z Areny ma własne przyciski walki (BraxObozPrzyciski). Gdy WlasneCiosy — stare CIOS / KOP / SKOK
+    // są ukryte; BezJoysticka (walka w ringu: ◀ ▶ jak w Arenie) — bez joysticka, kamery palcem i pigułki AKCJI;
+    // PunktZajety — dotyk zaczęty na przycisku obozu nie rusza joysticka ani kamery. Inne rejony tego nie ustawiają.
+    public static bool WlasneCiosy, BezJoysticka;
+    public static System.Func<Vector2, bool> PunktZajety;
     static string podglad = "";
 
     BraxGymPlayer player;
@@ -162,7 +167,7 @@ public sealed class BraxTouchControls : MonoBehaviour
     }
 
     bool OnFoot => player && !player.vessel && !player.seat && !player.autoGracza;
-    bool AkcjaWidoczna => kontekstEkran.Length > 0;
+    bool AkcjaWidoczna => kontekstEkran.Length > 0 && !BezJoysticka;
     static bool W(Vector2 p, Vector2 c, float r) => (p - c).sqrMagnitude <= r * r;
     bool WAkcji(Vector2 p) { var g = new Vector2(p.x, Screen.height - p.y); var r = akcjaG; r.xMin -= gap * .4f; r.yMin -= gap * .4f; r.xMax += gap * .4f; r.yMax += gap * .4f; return r.Contains(g); }
 
@@ -199,8 +204,10 @@ public sealed class BraxTouchControls : MonoBehaviour
             if (t.phase == TouchPhase.Began)
             {
                 if (W(p, cMenu, rMenu * 1.6f)) { blysk[PMenu] = Time.unscaledTime + .15f; Pauza(true); return; }
+                if (PunktZajety != null && PunktZajety(p)) continue;
+                if (BezJoysticka) continue;
                 if (AkcjaWidoczna && WAkcji(p)) { palec[PAkcja] = t.fingerId; Polecenie("action", PAkcja); continue; }
-                if (OnFoot)
+                if (OnFoot && !WlasneCiosy)
                 {
                     int b = Przycisk(p);
                     if (b >= 0) { palec[b] = t.fingerId; Polecenie(b == PCios ? "punch" : b == PKop ? "kick" : "jump", b); continue; }
@@ -370,6 +377,7 @@ public sealed class BraxTouchControls : MonoBehaviour
     {
         // MENU (prawy górny róg)
         BraxGui.PrzyciskKolowy(G(cMenu), rMenu, BraxIkony.Menu, Wcis(PMenu), BraxGui.Akcent, .92f);
+        if (BezJoysticka) return;   // walka w ringu: własny HUD obozu (BraxObozWalka); MENU zostaje
         // joystick
         bool akt = joyId >= 0;
         Vector2 jc = akt ? joyOrigin : joyRest;
@@ -382,7 +390,7 @@ public sealed class BraxTouchControls : MonoBehaviour
         BraxGui.Kolo(G(knob), R * .42f, BraxIkony.PierscienCienki, new Color(1f, 1f, 1f, .85f * a));
         if (player.vessel) Pasek(BraxTeksty.T("hud.lodz"), Screen.height - jc.y - R * 1.75f, .9f, jc.x);
         // przyciski walki
-        if (OnFoot)
+        if (OnFoot && !WlasneCiosy)
         {
             BraxGui.PrzyciskKolowy(G(cCios), rC, BraxIkony.Piesc, Wcis(PCios), BraxGui.Trafienie);
             BraxGui.PrzyciskKolowy(G(cKop), rS, BraxIkony.But, Wcis(PKop), BraxGui.Trafienie);

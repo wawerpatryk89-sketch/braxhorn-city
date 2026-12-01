@@ -13,8 +13,9 @@ class SceneTruthfulInventory(unittest.TestCase):
         self.assertIn('completeCamp',E)
         self.assertNotIn(r'\"cabins\":4,\"bags\":48',E)
     def test_optional_training_does_not_kill_main_scene(self):
-        self.assertIn('try { BraxObozTrainingSetup.Configure(info); }',A)
-        self.assertIn('catch(Exception ex)',A)
-        self.assertIn('BraxBuildQuality.Warn("OBOZ_ROUTINE_SKIPPED',A)
-        self.assertIn('NavMeshAgent',A)
-        self.assertIn('EditorSceneManager.SaveScene(scene,ScenePath)',A)
+        # 1.12 (właściciel): bez NPC — scena ma gracza Braxa i Nyxę z Areny, bez planu ruchu NPC.
+        self.assertNotIn('BraxObozTrainingSetup.Configure(info)',A)
+        self.assertIn('ObozArenaImport.ImportujWszystko()',A)
+        self.assertIn('info.npcs = Array.Empty<BraxObozNpc>()',A)
+        self.assertIn('BraxBuildQuality.Warn("OBOZ_ARENA2_BRAK',A)
+        self.assertIn('EditorSceneManager.SaveScene(scene, ScenePath)',A)
