@@ -923,3 +923,14 @@ def test_nr16_piony_balkonow_01_12():
     assert any(m == "beton_balkon" for (g, m) in S.dane()) and any(m == "balustrada_blacha_ciemna" for (g, m) in S.dane())
     h = [x for x in d["budynki"] if x["osm"] == "w217962112"][0]
     assert not any(m == "beton_balkon" for (g, m) in ogolny.zbuduj(h["poly"], O.spec(h), "th").dane())
+
+
+def test_pas_poludniowy_zielen_miasta_zdjeta_01_12():
+    """1.12 (build 46568984407: w pasie osiedla 728 obiektów miasta — kępy trawy, krzewy, kwiaty, drzewa
+    BraxRegionVegetation): egzemplarze „Zieleń: …” (i ich kolizje) ze środkiem w pasie zdejmowane przed osiedlem; reszta
+    tylko liczona w logu wg rodzaju."""
+    by = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+    blok = by.split("static int PasPoludniowy(Transform cityRoot)")[1].split("\n    }\n")[0]
+    assert 'StartsWith("Zieleń:", StringComparison.Ordinal)' in blok and "DestroyImmediate(go)" in blok
+    assert blok.index("BraxNabrzeze.Wytnij(") < blok.index("DestroyImmediate(go)") < blok.index("BRAXHORN_BYDGOSZCZ_PAS_PLD")
+    assert "zieleni miasta zdjęto" in blok and "rodzaje" in blok

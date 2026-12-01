@@ -232,16 +232,43 @@ public static class BraxBydgoszcz
             var b = new Bounds(new Vector3(r.center.x, 25f, r.center.y), new Vector3(r.width, 70f, r.height));
             BraxNabrzeze.Wytnij(b, "osiedle pas płd. " + (++k));
         }
+        // 1.12 (build 46568984407, log PAS_PLD: w pasie 728 obiektów miasta — kępy trawy, krzewy, kwiaty, drzewa z
+        // BraxRegionVegetation, stawiane przed osiedlem): zieleń miasta w pasie stała na ulicach, parkingach i budynkach osiedla
+        // Pestalozziego — zdjęta (właściciel 30.11, 21:03: „jeżeli coś jest dalej tam w bok, to trzeba to usunąć”). Egzemplarz =
+        // obiekt „Zieleń: …” (z LOD-ami w środku) i jego kolizja „Zieleń: … kolizja”; o tym, czy jest w pasie, decyduje środek.
+        var zielen = new List<GameObject>();
+        foreach (var tr in cityRoot.GetComponentsInChildren<Transform>(true))
+        {
+            if (!tr || !tr.name.StartsWith("Zieleń:", StringComparison.Ordinal)) continue;
+            if (tr.parent && tr.parent.name.StartsWith("Zieleń:", StringComparison.Ordinal)) continue;   // tylko korzeń egzemplarza
+            Vector3 c = tr.position;
+            var rs = tr.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length > 0) { var bb = rs[0].bounds; foreach (var q in rs) bb.Encapsulate(q.bounds); c = bb.center; }
+            else { var col = tr.GetComponent<Collider>(); if (col) c = col.bounds.center; }
+            foreach (var r in PasPoludniowyGra)
+                if (r.Contains(new Vector2(c.x, c.z))) { zielen.Add(tr.gameObject); break; }
+        }
+        foreach (var go in zielen) if (go) UnityEngine.Object.DestroyImmediate(go);
         var lista = new List<string>();
+        var rodzaje = new Dictionary<string, int>();
         foreach (var rr in cityRoot.GetComponentsInChildren<Renderer>(true))
         {
             if (!rr || !rr.enabled) continue;
             var c = rr.bounds.center;
             foreach (var r in PasPoludniowyGra)
-                if (r.Contains(new Vector2(c.x, c.z)) && c.y > -5f) { lista.Add(rr.transform.parent ? rr.transform.parent.name + "/" + rr.name : rr.name); break; }
+                if (r.Contains(new Vector2(c.x, c.z)) && c.y > -5f)
+                {
+                    string rodz = rr.transform.parent ? rr.transform.parent.name : rr.name;
+                    lista.Add(rodz + "/" + rr.name);
+                    rodzaje[rodz] = (rodzaje.TryGetValue(rodz, out int n0) ? n0 : 0) + 1;
+                    break;
+                }
         }
-        Debug.Log("BRAXHORN_BYDGOSZCZ_PAS_PLD wycięto źródło w " + PasPoludniowyGra.Length + " prostokątach; obiekty miasta w pasie przed osiedlem: " + lista.Count +
-                  (lista.Count > 0 ? " — " + string.Join("; ", lista.GetRange(0, Mathf.Min(40, lista.Count))) : ""));
+        var top = new List<string>();
+        foreach (var kv in rodzaje) top.Add(kv.Value + "× " + kv.Key);
+        top.Sort((x, y) => int.Parse(y.Substring(0, y.IndexOf('×'))).CompareTo(int.Parse(x.Substring(0, x.IndexOf('×')))));
+        Debug.Log("BRAXHORN_BYDGOSZCZ_PAS_PLD wycięto źródło w " + PasPoludniowyGra.Length + " prostokątach; zieleni miasta zdjęto: " + zielen.Count +
+                  "; zostało obiektów miasta w pasie: " + lista.Count + (top.Count > 0 ? " — rodzaje: " + string.Join("; ", top.GetRange(0, Mathf.Min(30, top.Count))) : ""));
         return lista.Count;
     }
 
