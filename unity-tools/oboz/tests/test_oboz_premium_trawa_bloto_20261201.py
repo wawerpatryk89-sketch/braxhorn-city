@@ -99,6 +99,7 @@ class TrawaIBloto(unittest.TestCase):
         for s in ("max(46.2 - px, 0, px - 56.8)", "math.hypot(px + 54, pz - 5)", "math.hypot(px - 44, pz + 57.5)", "(4.5 if px < 52 else 2.2)"):
             self.assertIn(s, pt, "podgląd liczy błoto tak samo jak gra")
 
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "podgląd wymaga numpy (szybkie CI go nie ma)")
     def test_podglad_terenu(self):
         m = podglad_teren()
         self.assertGreater(m.maska(45.6, -12)[2], .5, "błoto przy tablicach placu")
@@ -114,3 +115,25 @@ class TrawaIBloto(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Kompresja(unittest.TestCase):
+    """Właściciel 1.12, 16:49: „wszystko kompresowane, wszystko, bez tracenia na jakości” + ZASADA-1 C."""
+
+    def test_apk_bez_lz4(self):
+        b = zrodlo(EDITOR / "BraxObozBuild.cs")
+        self.assertIn("options = BuildOptions.None", b)
+        self.assertNotIn("CompressWithLz4", b)
+        self.assertNotIn("CompressWithLz4HC", b)
+        self.assertIn("MobileTextureSubtarget.ASTC", b)
+
+    def test_tekstury_nowych_czesci_astc_z_mipmapami(self):
+        m = zrodlo(EDITOR / "BraxObozMaterials.cs")
+        f = m[m.index("public static bool ConfigurePublicMap"):m.index("public static Material OwnerTrackPbr")]
+        self.assertIn("TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.ASTC_6x6", f)
+        self.assertIn("importer.mipmapEnabled=true", f)
+        self.assertIn("ConfigureStreaming(", f)
+        n = zrodlo(EDITOR / "BraxObozNowe.cs")
+        self.assertIn("BraxObozMaterials.ConfigurePublicMap(imp, rola)", n)
+        self.assertIn("android.format = TextureImporterFormat.ASTC_4x4", n, "maska siatki klatki też skompresowana")
+        self.assertIn("imp.isReadable = false", n)

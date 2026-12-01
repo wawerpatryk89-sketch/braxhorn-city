@@ -133,7 +133,7 @@ public static class BraxObozNowe
                 if (!BezKolizji.Contains(mat)) go.AddComponent<MeshCollider>().sharedMesh = mesh;
                 bool przezroczysty = mat == "siatka_klatki" || mat == "szyba";      // siatka i szyba niczego nie zasłaniają
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic |
-                    (przezroczysty ? 0 : StaticEditorFlags.OccluderStatic));
+                    (przezroczysty ? (StaticEditorFlags)0 : StaticEditorFlags.OccluderStatic));
             }
             Debug.Log("BRAXHORN_OBOZ_NOWE czesc=" + nazwa + " siatki=" + n + " trojkaty=" + tri);
         }
@@ -186,7 +186,17 @@ public static class BraxObozNowe
             string src = Plik(Gen + d.alfa), cel = Wyjscie + "/" + d.alfa;
             if (src != null && !File.Exists(cel)) { File.Copy(src, cel); AssetDatabase.ImportAsset(cel, ImportAssetOptions.ForceSynchronousImport); }
             var imp = AssetImporter.GetAtPath(cel) as TextureImporter;
-            if (imp) { imp.alphaIsTransparency = true; imp.mipmapEnabled = true; imp.mipMapsPreserveCoverage = true; imp.alphaTestReferenceValue = .4f; imp.wrapMode = TextureWrapMode.Repeat; imp.SaveAndReimport(); }
+            if (imp)
+            {
+                // maska drutu: ASTC 4×4 (cienkie druty i alfa bez rozmycia), mipmapy z zachowaniem pokrycia, bez kopii do odczytu
+                imp.alphaIsTransparency = true; imp.mipmapEnabled = true; imp.mipMapsPreserveCoverage = true; imp.alphaTestReferenceValue = .4f;
+                imp.wrapMode = TextureWrapMode.Repeat; imp.isReadable = false; imp.textureCompression = TextureImporterCompression.CompressedHQ;
+                var android = imp.GetPlatformTextureSettings("Android");
+                android.name = "Android"; android.overridden = true; android.maxTextureSize = 2048;
+                android.format = TextureImporterFormat.ASTC_4x4; android.compressionQuality = 90;
+                imp.SetPlatformTextureSettings(android);
+                imp.SaveAndReimport();
+            }
             m.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(cel);
             m.color = new Color(d.kol[0] / 255f, d.kol[1] / 255f, d.kol[2] / 255f, 1f);
             m.SetFloat("_Mode", 2); m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);

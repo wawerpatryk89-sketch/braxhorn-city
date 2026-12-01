@@ -98,9 +98,12 @@ public static class BraxObozBuild
                 return;
             }
             // Explicit scene list; build never falls back to a city or estate scene.
+            // ZASADA-1 C + właściciel 1.12, 16:49: „wszystko kompresowane, wszystko, bez tracenia na jakości”.
+            // BuildOptions.None: dane sceny pakowane bezstratnie przez ZIP samego APK (Miasto R1: 743 MB z None,
+            // 1349 MB z LZ4HC — LZ4 dodatkowo nie daje się już skompresować). Tekstury dalej ASTC, mipmapy i streaming.
             started = DateTime.UtcNow;
             var built = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-                scenes = Scenes, target = BuildTarget.Android, locationPathName = apk, options = BuildOptions.CompressWithLz4 });
+                scenes = Scenes, target = BuildTarget.Android, locationPathName = apk, options = BuildOptions.None });
             receipt.buildSeconds = (DateTime.UtcNow - started).TotalSeconds;
             if (built.summary.result != BuildResult.Succeeded || !File.Exists(apk))
                 throw new InvalidOperationException("Build obozu nieudany: " + built.summary.result);

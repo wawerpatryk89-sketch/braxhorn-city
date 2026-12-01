@@ -4,6 +4,7 @@ Pilnują zachowania: generator daje te same pliki co w repo, części mieszczą 
 teksturę Poly Haven (właściciel 23:31), gra wczytuje części z flagami, które czekają na zgodę właściciela.
 """
 import gzip
+import importlib.util
 import json
 import math
 import struct
@@ -41,6 +42,7 @@ def czytaj_byd2(plik):
 
 
 class ObozNowe(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "generator wymaga numpy (szybkie CI go nie ma); lokalnie test działa")
     def test_pliki_w_repo_rowne_generatorowi(self):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable, str(NOWE / "oboz_nowe.py"), tmp, "gra", str(GEN / "srednie.json")],
