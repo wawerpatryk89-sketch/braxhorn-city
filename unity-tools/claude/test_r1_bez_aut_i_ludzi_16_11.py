@@ -80,8 +80,12 @@ class WejscieSupermarketuGranica(unittest.TestCase):
     def test_store_lot_is_playable(self):
         self.assertIn("DzialkaSupermarketu = Rect.MinMaxRect(-152f, 126f, -100f, 162f)", GRANICE)
         self.assertNotIn("Rect.MinMaxRect(-262f, 126f, -40f, Z1)", GRANICE)
-        # 23.11: od z 162 działka to wjazd 1 na osiedle (grywalny) — wycięcia lasu tylko po bokach działki, do dawnej krawędzi miasta
-        self.assertIn("Rect.MinMaxRect(-262f, 126f, -152f, Z1Miasta), Rect.MinMaxRect(-100f, 126f, -40f, Z1Miasta)", GRANICE)
+        # 1.12 (właściciel 30.11, 23:26–23:28: „połączyć to miasto… nie jedną drogę, a dwie”, zakończenie z lasem): pas po
+        # bokach działki (z 126…180) to teraz grywalny pas osiedla Pestalozziego — dawne wycięcia lasu zdjęte; na zachód
+        # od x −262 osiedle schodzi do z 156 (krawędź nowych dzielnic), dalej wycięcie zostaje
+        self.assertNotIn("Rect.MinMaxRect(-262f, 126f, -152f, Z1Miasta)", GRANICE)
+        self.assertNotIn("Rect.MinMaxRect(-100f, 126f, -40f, Z1Miasta)", GRANICE)
+        self.assertIn("Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta)", GRANICE)
 
     def test_corridor_cleared_of_any_collider_and_probed_finely(self):
         self.assertIn("static void KorytarzWejscia(", SM)
