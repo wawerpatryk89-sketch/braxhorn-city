@@ -101,6 +101,24 @@ class Puls(unittest.TestCase):
         # lamp bodies on the trusses still wait for a real model: none is faked here
         self.assertNotIn("moving head", snop.lower())
 
+    def test_real_sofas_and_the_djs_real_gear(self):
+        # owner 1.12 16:27: "gdzie zajebiste stanowisko DJ, gdzie VIP room, gdzie strefa sof" - the booths' seating was
+        # velvet-coloured blocks: it is the region's real tufted leather sofa now (Poly Haven sofa_02), an L on the ground
+        # floor, a U on the galleries, a bottle on the VIP's tables; no block seating is left
+        loza = SRC[SRC.index("static void Loza("):SRC.index("Loz++;")]
+        self.assertIn('R.Postaw(korzen, R.Sofa, "PULS loża | sofa pikowana"', loza)
+        self.assertIn("if (vip) Butelka(", loza)
+        self.assertNotIn("Lb(welur", loza)
+        self.assertIn("prawa ? -90f : 90f, true, p == 2);", SRC)
+        # the DJ's console carries the game's own real club models (the NOVA club's, credited), never blocks; a missing
+        # model is a build warning
+        nova = SRC[SRC.index("static void Nova("):SRC.index("static void Butelka(")]
+        self.assertIn('AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Source/Claude/Nova/" + plik)', nova)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PULS_NOVA_BRAK: "', nova)
+        self.assertIn('Nova("dj_mixer.glb"', SRC); self.assertIn('Nova("laser_light.glb"', SRC)
+        for f in ("dj_mixer.glb", "laser_light.glb", "CREDITS.md"):
+            self.assertTrue((ROOT / "unity-city/Assets/Source/Claude/Nova" / f).is_file(), f)
+
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge

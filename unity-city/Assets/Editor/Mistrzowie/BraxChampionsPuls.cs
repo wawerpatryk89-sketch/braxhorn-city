@@ -70,7 +70,7 @@ public static class BraxChampionsPuls
     public static readonly int[] Risers = { 30, 28 };                                 // S1 / S2, per storey (plan 04)
     public const float Tread = .30f / Skala, FlightW = 1.5f, StairZ = 1.9f, WellX0 = 2.2f, WellX1 = 5.3f, WellZ1 = 6.9f;
 
-    public static int Trojkaty, Kolizje, Lampy, Miejsc, Loz, Przesel, Lamel, Hokerow, RegalyWlasciciela, Butelek, Roslin, Palm, Flag, Snopow;
+    public static int Trojkaty, Kolizje, Lampy, Miejsc, Loz, Przesel, Lamel, Hokerow, RegalyWlasciciela, Butelek, Roslin, Palm, Flag, Snopow, Sof, Nowa;
     static Material kamien, cegla, pilaster, beton, czern, stal, zloto, posadzka, parkiet, sciana, sufit, welur, dywan, blat, ledFiolet, ledMagenta,
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW;
     static Material[] snop, plama, poswiata;
@@ -188,7 +188,7 @@ public static class BraxChampionsPuls
     {
         Materialy();
         Directory.CreateDirectory(Folder);
-        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = 0;
+        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -211,7 +211,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -639,9 +639,9 @@ public static class BraxChampionsPuls
         for (float z = z0 + .35f; z < z1 - .25f; z += .85f / Skala) { R.HokerSkorzany(korzen, b, "PULS | bar: hoker", P(M(3.8f), y, z), prawa ? 90f : -90f); Hokerow++; }
     }
 
-    /// <summary>A booth (LOŻA): a U of fixed plum velvet seating (a tufted back) round a low black table with a lit foot. Centre
+    /// <summary>A booth (LOŻA): real tufted leather sofas in an L or a U round a low marble table with a lit foot. Centre
     /// (x, z) in PLAN metres at floor y, w x d overall, the open side towards yaw (90: +X, -90: -X, 0: +Z, 180: -Z).</summary>
-    static void Loza(BraxChampionsMeshBatch b, float x, float y, float z, float w, float d, float yaw)
+    static void Loza(BraxChampionsMeshBatch b, float x, float y, float z, float w, float d, float yaw, bool u = false, bool vip = false)
     {
         var rot = Quaternion.Euler(0f, yaw, 0f); var c = P(x, y, z); w *= Skala; d *= Skala;   // (04:51: the booths grow with the building)
         // local frame: the open side at +z, the back at -z; w across x, d along z
@@ -652,15 +652,23 @@ public static class BraxChampionsPuls
             if (kol) W.Kolizja(p * K, s * K, rot);
         }
         float hw = w * .5f, hd = d * .5f;
-        // the plinth, the seat cushions, the backs (back and two arms)
-        Lb(czern, -hw, hw, 0f, .12f, -hd, -hd + .7f); Lb(czern, -hw, -hw + .7f, 0f, .12f, -hd + .7f, hd); Lb(czern, hw - .7f, hw, 0f, .12f, -hd + .7f, hd);
-        Lb(welur, -hw, hw, .12f, .46f, -hd + .14f, -hd + .72f, .05f, true); Lb(welur, -hw + .14f, -hw + .72f, .12f, .46f, -hd + .72f, hd, .05f, true); Lb(welur, hw - .72f, hw - .14f, .12f, .46f, -hd + .72f, hd, .05f, true);
-        Lb(welur, -hw, hw, .12f, .98f, -hd, -hd + .18f, .05f, true); Lb(welur, -hw, -hw + .18f, .12f, .98f, -hd + .18f, hd, .05f, true); Lb(welur, hw - .18f, hw, .12f, .98f, -hd + .18f, hd, .05f, true);
-        // the tufting: vertical channels in the back (the board's quilted velvet)
-        for (float u = -hw + .35f; u < hw - .3f; u += .34f) Lb(czern, u - .008f, u + .008f, .5f, .96f, -hd + .178f, -hd + .186f);
-        Lb(ledFiolet, -hw, hw, .02f, .05f, -hd + .7f, -hd + .715f);                      // a violet line under the seat's front
-        // the table: a black stone top on a lit foot
-        Lb(czern, -.32f, .32f, .04f, .36f, hd - 1.02f, hd - .48f); Lb(ledMagenta, -.34f, .34f, 0f, .04f, hd - 1.04f, hd - .46f); Lb(blat, -.45f, .45f, .36f, .42f, hd - 1.15f, hd - .35f, 0f, true);
+        // (owner 1.12 16:27 "gdzie strefa sof": the seating was velvet-coloured blocks) REAL SOFAS: the region's tufted black
+        // leather sofa (Poly Haven sofa_02 at 2.2 m, as in the salon's lounge) - one or two along the back, one at each
+        // side on the galleries (a U), one side on the ground floor (an L, the free side for coming in); behind them marble
+        // screens 1.25 m with a black cap and a violet line at their foot
+        const float SL = 2.2f, SD = 1.0f, G = .12f;
+        Lb(sciana, -hw, hw, 0f, 1.25f, -hd, -hd + G, 0f, true); Lb(sciana, -hw, -hw + G, 0f, 1.25f, -hd + G, hd - .6f, 0f, true); Lb(sciana, hw - G, hw, 0f, 1.25f, -hd + G, hd - .6f, 0f, true);
+        Lb(czern, -hw - .02f, hw + .02f, 1.25f, 1.29f, -hd - .02f, -hd + G + .02f); Lb(czern, -hw - .02f, -hw + G + .02f, 1.25f, 1.29f, -hd + G + .02f, hd - .58f); Lb(czern, hw - G - .02f, hw + .02f, 1.25f, 1.29f, -hd + G + .02f, hd - .58f);
+        Lb(ledFiolet, -hw + G, hw - G, .02f, .05f, -hd + G, -hd + G + .015f);
+        void Sofa(float lx, float lz, float lyaw) { if (R.Postaw(korzen, R.Sofa, "PULS loża | sofa pikowana", c + rot * new Vector3(lx, 0f, lz), yaw + lyaw, true, 1.22f)) Sof++; }
+        int nb = Mathf.Max(1, Mathf.FloorToInt((w - 2f * G) / (SL + .06f)));
+        for (int i = 0; i < nb; i++) Sofa((i - (nb - 1) * .5f) * (SL + .06f), -hd + G + SD * .5f, 0f);
+        float zs = -hd + G + SD + .1f + SL * .5f;
+        Sofa(-hw + G + SD * .5f, zs, 90f); if (u) Sofa(hw - G - SD * .5f, zs, -90f);
+        // the table: a marble top on a black foot with a lit line, before the back sofa (a bottle on the VIP's)
+        float tx = u ? 0f : .35f, zt = -hd + G + SD + .85f;
+        Lb(czern, tx - .32f, tx + .32f, .04f, .36f, zt - .27f, zt + .27f); Lb(ledMagenta, tx - .34f, tx + .34f, 0f, .04f, zt - .29f, zt + .29f); Lb(blat, tx - .45f, tx + .45f, .36f, .42f, zt - .4f, zt + .4f, 0f, true);
+        if (vip) Butelka(c + rot * new Vector3(tx, .42f, zt), 3);
         Loz++;
     }
 
@@ -678,7 +686,7 @@ public static class BraxChampionsPuls
             for (int i = 0; i < 3; i++)
             {
                 float z = 8.4f + i * 5.5f + 2.4f;
-                Loza(b, M(3f), y, z, 4.4f, 3.6f, prawa ? -90f : 90f);
+                Loza(b, M(3f), y, z, 4.4f, 3.6f, prawa ? -90f : 90f, true, p == 2);
                 if (i > 0) KB(b, sciana, Mathf.Min(M(.6f), M(5.4f)), Mathf.Max(M(.6f), M(5.4f)), y, y + 1.5f, z - 2.75f - .06f, z - 2.75f + .06f);
                 if (p == 2)
                 {
@@ -743,6 +751,18 @@ public static class BraxChampionsPuls
         // the DJ's booth: a black counter 4.4 m with vertical violet fins on its front (the board)
         KB(b, czern, 17.8f, 22.2f, StageH, StageH + 1.05f, StageZ0 + .9f, StageZ0 + 1.7f); B(b, blat, 17.7f, 22.3f, StageH + 1.05f, StageH + 1.1f, StageZ0 + .8f, StageZ0 + 1.8f);
         for (float x = 17.95f; x < 22.1f; x += .22f) B(b, ledFiolet, x, x + .05f, StageH + .08f, StageH + .98f, StageZ0 + .88f, StageZ0 + .9f);
+        // (owner 1.12 16:27 "gdzie zajebiste stanowisko DJ") the console grows to three parts: a lower marble wing either
+        // side of the counter with the same lit fins, a magenta line under all three, a black screen wall behind the DJ with
+        // two violet uprights; ON it the game's own real club models (the NOVA club's, CC BY - credits in
+        // Assets/Source/Claude/Nova/CREDITS.md): the DJ mixer in the middle, a laser at each end of the counter
+        foreach (var (xa, xb) in new[] { (16.1f, 17.7f), (22.3f, 23.9f) })
+        {
+            KB(b, czern, xa, xb, StageH, StageH + .8f, StageZ0 + 1.0f, StageZ0 + 1.7f); B(b, blat, xa - .05f, xb + .05f, StageH + .8f, StageH + .85f, StageZ0 + .92f, StageZ0 + 1.78f);
+            for (float x = xa + .12f; x < xb - .1f; x += .22f) B(b, ledFiolet, x, x + .05f, StageH + .08f, StageH + .74f, StageZ0 + .98f, StageZ0 + 1.0f);
+        }
+        B(b, ledMagenta, 16.1f, 23.9f, StageH + .005f, StageH + .03f, StageZ0 + .84f, StageZ0 + .88f);
+        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + 1.1f, StageZ0 + 1.3f), 180f, 1.05f);
+        foreach (float lx in new[] { 18.05f, 21.95f }) Nova("laser_light.glb", "PULS scena | laser (klub NOVA)", P(lx, StageH + 1.1f, StageZ0 + 1.3f), 180f, .34f);
         // the trusses (steel lattice - structure, made here; the lamps that hang on them need real models): a ring 11 m
         // over the dance floor, a straight truss over the stage's front, hung from the roof
         float yr = RoofB - FFL0 - 2.6f; var c = P(20f, yr, 16.5f);
@@ -881,6 +901,20 @@ public static class BraxChampionsPuls
             float t = (i + .5f) / 6f, x = Mathf.Lerp(StageX0 + 1.2f, StageX1 - 1.2f, t);
             Snop(b, (i + 1) % 3, P(x, yr - .2f, StageZ0 + .3f), P(Mathf.Lerp(9.5f, 30.5f, t), yf, 21.5f - Mathf.Abs(t - .5f) * 5f), 2.1f);
         }
+    }
+
+    /// <summary>A real model of the game's NOVA club (Assets/Source/Claude/Nova, CC BY 4.0, credited there) set on p (nominal
+    /// metres), scaled to `szer` wide; without it a build warning, nothing faked in its place.</summary>
+    static void Nova(string plik, string nazwa, Vector3 p, float yaw, float szer)
+    {
+        var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Source/Claude/Nova/" + plik);
+        if (!src) { BraxBuildQuality.Warn("DO POPRAWKI PULS_NOVA_BRAK: " + plik); return; }
+        var o = BraxChampionsModel.Postaw(korzen, src, nazwa, p * K, yaw, 1f, true, false); if (!o) return;
+        var b0 = BraxMiastoAssety.Granice(o); float wr = Mathf.Max(b0.size.x, b0.size.z);
+        if (wr > 1e-4f) o.transform.localScale *= szer * K / wr;
+        var b1 = BraxMiastoAssety.Granice(o); var t = p * K;
+        o.transform.position += new Vector3(t.x - b1.center.x, t.y - b1.min.y, t.z - b1.center.z);
+        Nowa++;
     }
 
     static void Butelka(Vector3 p, int i)
