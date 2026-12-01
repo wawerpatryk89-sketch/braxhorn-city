@@ -265,5 +265,9 @@ PULS_SITE=(683.0,87.0,100.0,78.0)
 PULS_DRIVE_STRIPS=[(757.0,80.0,6.0,7.0)]
 _m,_c=_mouth('PULS',757.0,763.0,80.0,1)
 PULS_DRIVE_MOUTHS=[_m];PULS_MOUTH_CORNERS=_c
-DRIVE_MOUTHS=DRIVE_MOUTHS+PULS_DRIVE_MOUTHS
-MOUTH_CUTS=MOUTH_CUTS+[PULS_SITE]+PULS_DRIVE_STRIPS+PULS_MOUTH_CORNERS
+# (the site is cut out of the foundation and its mouth opened only once the discotheque is in the world -
+# BraxChampionsPuls.WSwiecie; until then the land stays the city's lawn)
+PULS_W_SWIECIE=False
+if PULS_W_SWIECIE:
+ DRIVE_MOUTHS=DRIVE_MOUTHS+PULS_DRIVE_MOUTHS
+ MOUTH_CUTS=MOUTH_CUTS+[PULS_SITE]+PULS_DRIVE_STRIPS+PULS_MOUTH_CORNERS

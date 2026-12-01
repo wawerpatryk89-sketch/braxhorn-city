@@ -79,7 +79,9 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
         if (Time.time >= nextGround)
         {
             nextGround = Time.time + .15f;
-            onSand = cc.isGrounded && Ground(transform.position + Vector3.up * .5f, 1.2f, out var hit) && IsSand(hit.collider);
+            // (build 66, 1.12: CS0165 - 'hit' was read below although the && before it can skip the ray: assigned first)
+            RaycastHit hit = default;
+            onSand = cc.isGrounded && Ground(transform.position + Vector3.up * .5f, 1.2f, out hit) && IsSand(hit.collider);
             sinkTo = !onSand ? 0f : Mokry(hit) ? SinkMokry : Sink;
         }
         // the feet sink in (eased), deeper in loose dry sand than in the wet, packed sand; back out on any other ground

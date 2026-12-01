@@ -44,6 +44,9 @@ public static class BraxChampionsPuls
     const string Out = "Assets/PlayableGenerated/Mistrzowie";
     static string Folder => Out + "/Meshes/Puls";
     public const string Nazwa = "PULS";
+    /// <summary>In the city only once it is finished (step 1 is a shell: the owner's rule "od razu na gotowo"). Goes with
+    /// layout.PULS_W_SWIECIE (the site's reservation) - test_puls_20261201.py keeps the two together.</summary>
+    public const bool WSwiecie = false;
 
     // ---- the site (nominal metres, world); the ground at the city's sidewalk level
     public const float X0 = 683f, X1 = 783f, Z0 = 87f, Z1 = 165f, Y = .16f;

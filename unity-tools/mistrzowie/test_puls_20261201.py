@@ -63,7 +63,12 @@ class Puls(unittest.TestCase):
         x, z, w, d = L.PULS_SITE
         self.assertEqual((stala("X0"), stala("X1"), stala("Z0"), stala("Z1")), (x, x + w, z, z + d))
         self.assertEqual(L.PULS_DRIVE_STRIPS, [(stala("AisleX0"), stala("RoadZEdge"), stala("AisleX1") - stala("AisleX0"), 7.0)])
-        self.assertIn(L.PULS_SITE, L.MOUTH_CUTS); self.assertIn(L.PULS_DRIVE_MOUTHS[0], L.DRIVE_MOUTHS)
+        # in the world only once finished: the generator's switch and the layout's go together (a reserved site with no
+        # building would be a hole in the city's lawn, a building on an unreserved site would stand in the grass)
+        w_swiecie = 'public const bool WSwiecie = true;' in SRC
+        self.assertIn('public const bool WSwiecie = ' + ('true' if w_swiecie else 'false') + ';', SRC)
+        self.assertEqual(L.PULS_W_SWIECIE, w_swiecie)
+        self.assertEqual(L.PULS_SITE in L.MOUTH_CUTS, w_swiecie); self.assertEqual(L.PULS_DRIVE_MOUTHS[0] in L.DRIVE_MOUTHS, w_swiecie)
         # the building inside its site, the forecourt before the front, nothing on a road's sidewalk, clear of the neighbours
         bx, bz = stala("BX0"), stala("BZ0")
         self.assertTrue(x < bx and bx + 40 < x + w and z + 10 <= bz and bz + 32 < z + d)
@@ -74,7 +79,7 @@ class Puls(unittest.TestCase):
             poza = b["x"] + b["w"] / 2 <= x or b["x"] - b["w"] / 2 >= x + w or b["z"] + b["d"] / 2 <= z or b["z"] - b["d"] / 2 >= z + d
             self.assertTrue(poza, b["id"])
         builds = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertEqual(builds.count("BraxChampionsPuls.Zbuduj(null)"), 1)
+        self.assertEqual(builds.count("if(BraxChampionsPuls.WSwiecie)BraxChampionsFoundation.Optional(\"dyskoteka PULS (Z70 / X800)\",()=>BraxChampionsPuls.Zbuduj(null));"), 1)
         self.assertTrue((ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPuls.cs.meta").exists())
 
     def test_nothing_faked_and_every_surface_a_scan(self):

@@ -146,7 +146,8 @@ public static class BraxChampionsBuildings
         BraxChampionsFoundation.Optional("salon BRAXHORN AUTO PREMIUM (piętrowy, X1130 / Z330)",()=>BraxChampionsSalonAuto.Zbuduj(null));
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
-        BraxChampionsFoundation.Optional("dyskoteka PULS (Z70 / X800)",()=>BraxChampionsPuls.Zbuduj(null));
+        // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)
+        if(BraxChampionsPuls.WSwiecie)BraxChampionsFoundation.Optional("dyskoteka PULS (Z70 / X800)",()=>BraxChampionsPuls.Zbuduj(null));
         // 9.11 owner: "Ten basen usuń całkowicie" - P1 removed from the game.
         // 9.11 owner: apartment buildings on the rental plots, one at a time,
         // each finished A-Z inside and out (empty, no furniture).
