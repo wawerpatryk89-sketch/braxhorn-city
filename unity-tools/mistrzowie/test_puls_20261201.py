@@ -78,6 +78,9 @@ class Puls(unittest.TestCase):
         for mid in ("puls_posadzka", "puls_parkiet"):
             self.assertIn('SourceMaterialMaps("' + mid + '", "nero_marquina", "marble_rock_02", 1.6f, Color.white)', SRC)
             self.assertNotRegex(SRC, r'Fotoskan\("' + mid + r'", "floor_tiles_06"')
+        # 2.12 00:07 the cash desk's own light: a linear LED pendant (not the bar's domes) and two downlights, real lights
+        self.assertIn('W.Lampa("PULS | kasa (lampa nad ladą)"', SRC); self.assertIn('W.Lampa("PULS | kasa (oczka)"', SRC)
+        self.assertIn("new Vector3(1.80f, .06f, .075f)", SRC)
         # 23:55 the corridor's walls: no. 4 of four, black (the doors' black stone), not the cherry panels
         # 23:59 "ta ściana nie ma żadnej tekstury": the WC's black marble tint (.09), its veins visible
         self.assertIn('panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_czarny", "grey_cartago_03", 1.2f, new Color(.09f, .085f, .095f), MeanCartago03);', SRC)

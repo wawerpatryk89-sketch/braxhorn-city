@@ -992,6 +992,30 @@ public static class BraxChampionsPuls
             b.RoundedBox(ekran, tp + Vector3.up * .23f + scr * new Vector3(0f, 0f, .0135f), new Vector3(.235f, .155f, .002f), .002f, scr, 1);
         }
         // (owner 22:42 "napis kasa, wypierdolić. Kasa, lampy, wypierdolić. Takie same są jak tam") no sign and no pendants at the desk
+        // (2.12 00:07 "daj światło, ale jakieś normalne, nie takie same jak na barze ... lampę") the desk's own light, not the bar's
+        // glass domes: a linear LED pendant as over a reception desk - a black aluminium profile 1.80 m x 75 x 60 mm (the desk
+        // 2.70 m long) with a warm opal diffuser under it, its underside 2.25 m over the floor (1.15 m over the 1.10 m top: a
+        // standing cashier's head clears it, the till's screen is lit without glare), hung on two steel cables 1.40 m apart
+        // from round ceiling cups; over the guests' side two recessed downlights (black rims) so the room is no black hole
+        {
+            float lx = 25.7f, lz = 1.58f, ly = 2.25f;
+            b.RoundedBox(kopulka, P(lx, ly + .03f, lz), new Vector3(1.80f, .06f, .075f), .008f, Quaternion.identity, 2);
+            b.RoundedBox(ledCieply, P(lx, ly + .0015f, lz), new Vector3(1.76f, .004f, .055f), .0015f, Quaternion.identity, 1);
+            foreach (float dx in new[] { -.70f, .70f })
+            {
+                float cx = lx + dx / Skala;
+                b.Tube(kopulka, P(cx, ly + .06f, lz), P(cx, h - .03f, lz), .003f, 6);
+                b.Cylinder(kopulka, P(cx, h - .03f, lz), .045f, .03f, 16, Quaternion.identity, false, true);
+            }
+            W.Lampa("PULS | kasa (lampa nad ladą)", P(lx, ly - .15f, lz + .25f / Skala) * K, 1.1f, 6f * K, new Color(1f, .87f, .70f)); Lampy++;
+            foreach (float dx in new[] { -.55f, .55f })
+            {
+                var dp = P(lx + dx / Skala, h - .012f, 3.3f);
+                b.Cylinder(kopulka, dp, .075f, .012f, 20, Quaternion.identity, false, true);
+                b.Cylinder(ledCieply, dp + Vector3.down * .002f, .055f, .004f, 20, Quaternion.identity, false, true);
+            }
+            W.Lampa("PULS | kasa (oczka)", P(lx, h - .7f, 3.3f) * K, .8f, 7f * K, new Color(1f, .87f, .70f)); Lampy++;
+        }
         // the red carpet runs on through the hall to the dance floor's edge
         // (21:20 "czy ten dywan jest dywanem?" - a flat red board 12 mm) a runner: its pile 2 cm with eased edges, its long
         // edges bound in a deeper red 4 cm wide, running under the hall's doors to the floor's edge
