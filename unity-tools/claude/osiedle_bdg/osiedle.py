@@ -140,8 +140,8 @@ SPEC_OSM = {
     "w218251434": dict(kond=3, h_kond=3.0, tynk="kamienica_oliwka", dach="koperta", dach_mat="dachowka_grafit", spadek=32, zr="ZDJ p38, p39: narożnik, 3 kond., oliwkowo-kremowy"),
     "w218251434_przyb": dict(kond=2, h_kond=3.0, tynk="cegla_rozowa", dach="koperta", dach_mat="dachowka_grafit", spadek=18, zr="ZDJ p38, p39: przybudówka z różowej cegły, 2 kond."),
     # nr 16 (p25–p28): nowy blok 5 kond., pola beżowe i szare, płaski dach
-    "w404584802": dict(kond=5, h_kond=3.0, tynk="nowy_bez", pola_kolorow=("nowy_bez", "nowy_bez", "nowy_szary"), okna=(2.7, 1.5, 1.5, .9),
-                       zr="ZDJ p25–p28: Pestalozziego 16, 5 kond., beż i szare pola"),
+    "w404584802": dict(kond=6, h_kond=2.95, tynk="nowy_bez", pola_kolorow=("nowy_bez", "nowy_bez", "nowy_szary"), okna=(2.7, 1.5, 1.5, .9),
+                       zr="ZDJ p25–p28: Pestalozziego 16, 6 kond. (parter z bramą + 5 pięter z balkonami), beż i szare pola"),
 }
 
 
@@ -486,6 +486,9 @@ def pas_pld_wyposazenie(d):
     t = (B_ - A) / np.linalg.norm(B_ - A); n = np.array([-t[1], t[0]]); n = n if n[1] > 0 else -n
     c = (A + B_) / 2 + n * 1.45                                               # wiata przed płotem, drzwi od parkingu
     W_.PRZED.append(("wiata_smietnikowa_hale", lambda S, c=c, t=t, n=n: W_.wiata_smietnikowa(S, W_.X3(c[0], .12, c[1]), W_.X3(t[0], 0, t[1]), W_.X3(n[0], 0, n[1]))))
+    # p43–p45: niebieskie znaki „P” na słupkach przy parkingu za halami (przed płotem, tarcza do ulicy)
+    for (x_, z_) in ((-75.6, -257.3), (45.0, zl(45.0) + .7)):
+        W_.PRZED.append(("znak_p_zamenhofa", lambda S, x_=x_, z_=z_: W_.znak_p_slup(S, W_.X3(x_, .1, z_), W_.X3(.21, 0, .98))))
     # p38, p39: przed narożnikiem płot z ciemnozielonych paneli przy chodniku (za nim żywopłot), lustro drogowe na rogu
     W_.PRZED.append(("plot_narozny_pest", lambda S: W_.plot_zielony(S, [(-176.8, -243.6), (-182.6, -268.6)], "plot_rama_ciemnoziel", "plot_prety_ciemnoziel", 1.3)))
     W_.PRZED.append(("zywoplot_narozny_pest", lambda S: W_.zywoplot(S, [(-177.9, -244.2), (-183.4, -267.4)], __import__("random").Random(91))))
@@ -830,7 +833,7 @@ def przed_klatkami(d, nr, k, ox, oz, L, W, X, kl_x=None):
 # klatek od strony wejść, napis = napis na szczycie (strona świata), mural = szczyt z muralem; pas = (A, B, szerokość) —
 # blok 8 ma obrys w kształcie „I” (głębsze końce od podwórza), model to pas wzdłuż ulicy od linii A–B na wschód
 PEST4 = {
-    "w165806077": dict(nr="8", kol=7, klatki=4, klatka="klatka_pest", napis=("napis_pest8", "S"), szczyt_bal="S", ogrodki=True,
+    "w165806077": dict(nr="8", kol=7, klatki=4, klatka="klatka_pest", napis=("napis_pest8", "S"), szczyt_bal="S", ogrodki=True, front_bal=1,
                        pas=((-140.53, -183.67), (-156.94, -245.59), 11.6), front=(-1.0, .26),
                        zr="ZDJ p01, p34, p35, p37: 4 kond., jasnoszary, 4 pomarańczowe pasy klatek od Pestalozziego, napis na szczycie płd."),
     "w165806065": dict(nr="8a", kol=7, klatki=3, klatka="klatka_pest", zr="ZDJ p12–p15: 4 kond., jasnoszary, pomarańczowe klatki"),
@@ -861,12 +864,14 @@ def blok_pest(d, b, sp, dst):
     szb = strona(sp["szczyt_bal"]) if "szczyt_bal" in sp else None
     # p37: napis przy narożniku od ulicy, pion balkonów (brązowe płyty) przy narożniku od podwórza
     blok4.NAPIS_PRZY_FRONCIE = True; blok4.SZCZYT_BAL_TYLKO_PION = True; blok4.SZCZYT_BAL_TYP = "blacha_braz"
+    blok4.FRONT_BAL = sp.get("front_bal", 0)              # p35: piony małych balkonów od ulicy (blok 8)
     kl_c = [L * (2 * i + 1) / (2 * sp["klatki"]) for i in range(sp["klatki"])]
     try:
         S, okien = blok4.zbuduj(L, W, sp["nr"], sp["kol"], klatki=sp["klatki"], seed=sum(map(ord, sp["nr"])), napis_szczyt=napis,
                                 napis_strona=nstr, szczyt_bal=szb, bal_rog="tyl", kl_c=kl_c)
     finally:
         blok4.MURAL_SZCZYT = None; blok4.NAPIS_PRZY_FRONCIE = False; blok4.SZCZYT_BAL_TYLKO_PION = False; blok4.SZCZYT_BAL_TYP = "blacha_biala"
+        blok4.FRONT_BAL = 0
     if sp.get("ogrodki"):
         # p01, p34, p37: przed blokiem od ulicy ogródki — niski murek z cegły przy chodniku, za nim strzyżony żywopłot;
         # przejścia do klatek wolne (2,4 m)

@@ -626,6 +626,16 @@ def brama_przesuwna(S, A, B, H=1.6):
     S.box(g, "tablica_czerwona", a + t * (L * .55) + UP * (H - .45) - n * .07, t, UP, n, .4, .25, .01)
 
 
+def znak_p_slup(S, o, kier, H=2.3, a=.6):
+    """1.12 (p43–p45): niebieski znak „P” (znak_p.png) na ocynkowanym słupku, tarcza zwrócona w stronę kier, tył blaszany."""
+    g = "wyposazenie"; k = nrm(kier); pr = nrm(np.cross(UP, -k))
+    S.rura(g, "slup_ocynk", o, o + UP * (H + a), .03, seg=8, kapsle=True)
+    c = o + UP * (H + a / 2) + k * .05
+    q = [c - pr * a / 2 - UP * a / 2, c + pr * a / 2 - UP * a / 2, c + pr * a / 2 + UP * a / 2, c - pr * a / 2 + UP * a / 2]
+    S.quad(g, "znak_p", *q, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=pr, kier=k)
+    S.box(g, "slup_ocynk", c - pr * a / 2 - UP * a / 2 - k * .03, pr, UP, k, a, a, .025)
+
+
 def lustro_drogowe(S, o, kier, H=2.6, R=.30):
     """1.12 (p38, p39): lustro drogowe na rogu Pestalozziego i Zamenhofa — ocynkowany słup, okrągłe wypukłe lustro w czerwonej
     obręczy, zwrócone w stronę kier (wyjazd)."""

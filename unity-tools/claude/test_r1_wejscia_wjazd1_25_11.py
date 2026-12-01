@@ -846,7 +846,7 @@ def test_wille_narożnik_i_16_pestalozziego_01_12():
     sp = lambda osm: O.spec({"osm": osm})
     assert sp("w218251434")["kond"] == 3 and sp("w218251434")["dach"] == "koperta"
     assert all(sp(o)["kond"] == 2 for o in ("w218251433", "w218251423", "w218251410", "w218251443", "w218251441"))
-    assert sp("w404584802")["kond"] == 5 and "nowy_szary" in sp("w404584802")["pola_kolorow"]
+    assert sp("w404584802")["kond"] == 6 and "nowy_szary" in sp("w404584802")["pola_kolorow"]   # p28: parter + 5 pięter
 
 
 def test_garaze_16_i_7_graffiti_wks_01_12():
@@ -893,3 +893,21 @@ def test_narożnik_przybudowka_dach_nad_obrysem_01_12():
         S = ogolny.zbuduj(b["poly"], O.spec(b), osm)
         v = np.array([q for (g, m), c in S.dane().items() if m == "dachowka_grafit" for q in c["v"]]).reshape(-1, 3)
         assert len(v) and b["poly"].buffer(.6).contains(MultiPoint([(x, z) for x, _, z in v]).convex_hull), osm
+
+
+def test_pestalozziego_balkony_od_ulicy_16_szesc_kond_znaki_p_01_12():
+    """1.12 (właściciel 04:55: „dokończ osiedle, popatrz co trzeba popoprawiać według zdjęć”): p35 — blok 8 ma od ulicy piony
+    małych balkonów (co drugi odcinek między klatkami, od 1. piętra); p28 — nr 16 ma 6 kondygnacji; p43–p45 — znaki „P”
+    przy parkingu za halami."""
+    import blok4, osiedle as O
+    blok4.FRONT_BAL = 1
+    try:
+        S, _ = blok4.zbuduj(64.06, 11.6, "8", 7, klatki=4, seed=56, kl_c=[64.06 * (2 * i + 1) / 8 for i in range(4)])
+    finally:
+        blok4.FRONT_BAL = 0
+    assert any(g == "front" and m == "beton_balkon" for (g, m) in S.dane())
+    S0, _ = blok4.zbuduj(42.0, 12.0, "x", 8, klatki=3, seed=1, kl_c=[7.0, 21.0, 35.0])
+    assert not any(g == "front" and m == "beton_balkon" for (g, m) in S0.dane())       # inne bloki bez zmian
+    assert O.PEST4["w165806077"]["front_bal"] == 1 and O.spec({"osm": "w404584802"})["kond"] == 6
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert '"znak_p_zamenhofa"' in src

@@ -59,7 +59,7 @@
    "W": 11.6,
    "kat": 104.57,
    "klatki": 4,
-   "okien": 232,
+   "okien": 244,
    "front": "ZDJĘCIE: klatki od ulicy",
    "zr": "ZDJ p01, p34, p35, p37: 4 kond., jasnoszary, 4 pomarańczowe pasy klatek od Pestalozziego, napis na szczycie płd.",
    "napis": [
@@ -67,7 +67,7 @@
     "E"
    ],
    "mural": null,
-   "trojkatow": 18992
+   "trojkatow": 20732
   },
   "40": {
    "L": 49.66,
@@ -548,9 +548,9 @@
   },
   "o77": {
    "nazwa": "Jana Pestalozziego 16",
-   "kond": 5,
-   "zrodlo": "ZDJ p25–p28: Pestalozziego 16, 5 kond., beż i szare pola",
-   "trojkatow": 18314
+   "kond": 6,
+   "zrodlo": "ZDJ p25–p28: Pestalozziego 16, 6 kond. (parter z bramą + 5 pięter z balkonami), beż i szare pola",
+   "trojkatow": 21882
   },
   "o82": {
    "nazwa": "",
@@ -806,6 +806,7 @@
   "murek_barierka_34": 1,
   "plot_czarny_hale": 2,
   "wiata_smietnikowa_hale": 1,
+  "znak_p_zamenhofa": 2,
   "plot_narozny_pest": 1,
   "zywoplot_narozny_pest": 1,
   "lustro_drogowe_pest": 1,
@@ -816,5 +817,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1119931
+ "trojkatow": 1125299
 }

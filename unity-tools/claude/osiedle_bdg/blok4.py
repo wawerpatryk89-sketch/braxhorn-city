@@ -39,6 +39,8 @@ SZCZYT_BAL_TYP = "blacha_biala"  # typ balustrady balkonów w szczycie (38: o20 
 PASY_KOND = None           # 30.11 (o134, blok 36): (wysokość pasa, materiał) — poziome pasy na froncie na wysokości stropów
 SZCZYT_BEZ_PASA = False    # 30.11 (o133, blok 34): szczyt biały do cokołu, bez dolnego pasu — ustawia osiedle.py na czas budowy
 NAPIS_PRZY_FRONCIE = False # 1.12 (p37, Pestalozziego 8): napis szczytu w połowie przy narożniku ze ścianą wejść (też w szczycie E)
+FRONT_BAL = 0              # 1.12 (p35, Pestalozziego 8): balkony od strony wejść — ziarno losowania (0 = brak); co drugie okno pokoju
+                           # dalej od klatki, od 1. piętra w górę, drzwi + okno jak od podwórza
 MURAL_SZCZYT = None        # 1.12 (Wyszyńskiego 5): (strona, materiał) — ślepy szczyt z muralem malowanym na tynku, od pasa dołu pod attykę
 
 
@@ -110,7 +112,7 @@ def front(L, kl_c, nr_kol, waskie=False):
     S = B.S
     o = np.array([0., 0, 0]); t = np.array([1., 0, 0])
     kl = [(c - KL_W / 2, c + KL_W / 2) for c in kl_c]
-    okna = []
+    okna = []; bal_f = []
     if waskie:
         for k in range(N_KOND):
             fl = POZIOM0 + k * KOND
@@ -124,6 +126,11 @@ def front(L, kl_c, nr_kol, waskie=False):
                 for (d0, w) in ((.55, .6), (1.35, .6), (2.7, 1.3), (4.6, 1.3)):
                     u0 = kraw - d0 - w if strona < 0 else kraw + d0
                     if 0.6 < u0 and u0 + w < L - .6:
+                        if FRONT_BAL and d0 == 4.6 and k >= 1 and (kl.index((a, b)) + (strona > 0) + FRONT_BAL) % 2 == 0:   # pion balkonów, co drugi
+                            okna.append((u0 - .15, u0 + .65, fl + .05, fl + PARAPET + OKNO_H, "drzwi", k))
+                            okna.append((u0 + .8, u0 + w + .15, fl + PARAPET, fl + PARAPET + OKNO_H, "okno", k))
+                            bal_f.append((u0 - .3, u0 + w + .3, fl))
+                            continue
                         okna.append((u0, u0 + w, fl + PARAPET + (.45 if w < 1 else 0), fl + PARAPET + OKNO_H, "okno" if w > 1 else "klatka", k))
     okna = sorted(set(okna))
     H = ATTYKA
@@ -144,6 +151,10 @@ def front(L, kl_c, nr_kol, waskie=False):
         pola = nowe
     sciana_pola("front", o, t, L, H, okna, pola, uv1=(L, H))
     for c in kl_c: klatka4("front", o, t, c)
+    if bal_f:
+        import random
+        R = random.Random(FRONT_BAL); n = nrm(np.cross(UP, t))
+        for (a, b, fl) in bal_f: B.balkon("front", o, t, n, a, b, fl, R.choice(B.BALUSTRADY))
     return okna
 
 
