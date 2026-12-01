@@ -4,8 +4,7 @@ Właściciel 1.12, 00:28: „trawa musi być długa, rosnąć trawa, błoto musi
 pokazywały gładki piasek, a gra ma ściółkę, błoto przy stanowiskach, żwir przy ścieżkach i murawę Grass Medium. Ten
 skrypt liczy to samo co gra:
   - maska podłoża (r = żwir, g = trawnik, b = błoto) jak BraxObozEnvironment.Terrain(), z błotem przy nowych częściach;
-  - kępy trawy jak BraxObozVegetation: punkty z VegetationLayout.json + dopełnienie AddLawnGrass (ten sam skrót liczbowy)
-    + wyspa ronda; tylko pas przy płocie (dzika trawa z 39c69f3a cofnięta 1.12 na uwagę właściciela).
+  - kępy trawy: od 1.12 (20:13) gra nie ma żadnych kęp — trawnik przy płocie to zielona tekstura podłoża.
 Szum Perlina jest tu własny (Unity ma swój), więc plamy błota leżą podobnie, nie identycznie.
 
 Użycie: python3 podglad_teren.py <katalog_wyjścia>   → teren_mieszany.glb, trawa_punkty.json
@@ -167,48 +166,9 @@ def u32(v):
 
 
 def kepy():
-    lay = json.loads((EDITOR / "VegetationLayout.json").read_text("utf8"))
-    pts = []
-    for p in lay["grass"]:
-        x, z = p["x"], p["z"]
-        if abs(x) > 138 or abs(z) > 138 or not inside_plot(x, z, 11) or reserved_lawn(x, z, .8):
-            continue
-        b = bare(x, z)
-        if b and not wild(x, z):
-            continue
-        if any(max(px - x, 0, x - (px + w)) ** 2 + max(py - z, 0, z - (py + h)) ** 2 < 2.25 for px, py, w, h in SCIEZKI):
-            continue
-        pts.append([x, z, p["yaw"], p["scale"] * (DZIKA_SKALA if b else 1)])
-    sp = .9; occ = {(math.floor(x / sp), math.floor(z / sp)) for x, z, _, _ in pts}
-    for iz in range(math.floor((CZ - RZ) / sp) - 2, math.ceil((CZ + RZ) / sp) + 3):
-        for ix in range(math.floor(-RX / sp) - 2, math.ceil(RX / sp) + 3):
-            if (ix, iz) in occ:
-                continue
-            h = u32(u32((ix + 1000) * 73856093) ^ u32((iz + 1000) * 19349663) ^ 20261104)
-            h ^= h >> 13; h = u32(h * 1274126177); h ^= h >> 16
-            if (h & 255) < 38:
-                continue
-            x = (ix + .15 + ((h >> 8) & 255) / 255 * .7) * sp; z = (iz + .15 + ((h >> 16) & 255) / 255 * .7) * sp
-            if not inside_plot(x, z, 11) or reserved_lawn(x, z, .8):
-                continue
-            b = bare(x, z)
-            if b and not wild(x, z):
-                continue
-            if dist_paths(x, z) < 2:
-                continue
-            pts.append([x, z, (h & 65535) * 360 / 65535, (.72 + ((h >> 24) & 255) / 255 * .34) * (DZIKA_SKALA if b else 1)])
-            if b:                                                       # dzika trawa gęstsza (jak AddLawnGrass)
-                x2 = x + (.45 if ((h >> 4) & 1) == 0 else -.45); z2 = z + (.45 if ((h >> 5) & 1) == 0 else -.45)
-                if wild(x2, z2) and not reserved_lawn(x2, z2, .8):
-                    pts.append([x2, z2, ((h >> 7) & 65535) * 360 / 65535, (.80 + ((h >> 18) & 63) / 63 * .30) * DZIKA_SKALA])
-    for ix in range(-8, 9):
-        for iz in range(-8, 9):
-            x, lz = ix * .7, iz * .7
-            if x * x + lz * lz > 5.55 ** 2 or x * x + lz * lz < 2.8 ** 2 or (abs(x) < 1.85 and abs(lz) < 2.88):
-                continue
-            h = u32(u32((ix + 100) * 73856093) ^ u32((iz + 200) * 19349663))
-            pts.append([x + .08 * math.sin(ix * 1.7), -94 + lz + .08 * math.cos(iz * 1.7), h % 360, .72 + (h % 27) * .011])
-    return [[round(a, 3), round(b, 3), round(c, 1), round(d, 3), 1 + (i & 1)] for i, (a, b, c, d) in enumerate(pts)]
+    """Właściciel 1.12, 20:13: „te kępy trawy … wypierdol, ich nie chcę” — gra nie stawia żadnych kęp Grass Medium
+    (BraxObozVegetation: rozsiane_kępy=0 kępy_ronda=0). Trawnik to tekstura podłoża (kanał g maski), więc pusto."""
+    return []
 
 
 def main():
@@ -216,7 +176,7 @@ def main():
     teren_glb(out / "teren_mieszany.glb")
     k = kepy()
     (out / "trawa_punkty.json").write_text(json.dumps({"kepy": k}))
-    print("teren_mieszany.glb, kępy:", len(k), "dzikie:", sum(1 for p in k if wild(p[0], p[1]) and bare(p[0], p[1])))
+    print("teren_mieszany.glb, kępy:", len(k))
 
 
 if __name__ == "__main__":

@@ -31,9 +31,9 @@ public static class BraxObozNowe
     const string Gen = "unity-tools/oboz/nowe/gen/";
     const string Tekstury = "Assets/Source/Public/Oboz/nowe/";
     const string Wyjscie = "Assets/PlayableGenerated/Oboz/Environment/Nowe";
-    static readonly HashSet<string> BezKolizji = new HashSet<string> { "flaga_bordo", "szyba", "koc_wojskowy" };
+    static readonly HashSet<string> BezKolizji = new HashSet<string> { "flaga_bordo", "szyba", "koc_wojskowy", "lampa_klosz", "dywan_bordo" };
 
-    [Serializable] public class Mat { public string tex; public float m; public float[] kol; public float[] tint; public float szorst; public float metal; public string alfa; public float przezr; }
+    [Serializable] public class Mat { public string tex; public float m; public float[] kol; public float[] tint; public float szorst; public float metal; public string alfa; public float przezr; public float emisja; }
 
     static readonly Dictionary<string, Material> materialy = new Dictionary<string, Material>();
 
@@ -216,11 +216,18 @@ public static class BraxObozNowe
         else
         {
             m.color = new Color(d.kol[0] / 255f, d.kol[1] / 255f, d.kol[2] / 255f, d.przezr > 0 ? d.przezr : 1f);
+
             if (d.przezr > 0)
             {
                 m.SetFloat("_Mode", 3); m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
                 m.SetInt("_ZWrite", 0); m.EnableKeyword("_ALPHAPREMULTIPLY_ON"); m.renderQueue = 3000; m.SetOverrideTag("RenderType", "Transparent");
             }
+        }
+        if (d.emisja > 0)
+        {
+            // 1.12 klosze lamp nad ringiem: świecą same (bez światła czasu rzeczywistego — zero kosztu na telefonie)
+            m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.SetColor("_EmissionColor", new Color(d.kol[0] / 255f, d.kol[1] / 255f, d.kol[2] / 255f) * d.emisja);
         }
         string sciezka = Wyjscie + "/" + nazwa + ".mat";
         if (AssetDatabase.LoadAssetAtPath<Material>(sciezka)) AssetDatabase.DeleteAsset(sciezka);
@@ -230,7 +237,12 @@ public static class BraxObozNowe
     }
 
     [Serializable] class Model { public string plik; public string pakiet; public string cel; public float[] pos; public float yaw; public float skala; public string opis; public string czesc; }
-    [Serializable] class Akcja { public string id; public float[] pos; public string napis; public string opis; public string czesc; }
+    [Serializable] class Akcja
+    {
+        public string id; public float[] pos; public string napis; public string opis; public string czesc;
+        // 1.12 napisy turnieju (hala ringu): sam napis, bez stanowiska; yaw/pochyl = obrót Unity, szer × wys w metrach
+        public bool tylko; public float yaw, pochyl, szer, wys; public float[] kolor;
+    }
     [Serializable] class Punkty { public Model[] modele; public Akcja[] akcje; }
 
     static Punkty WczytajPunkty()
@@ -278,20 +290,73 @@ public static class BraxObozNowe
             var p = new Vector3(a.pos[0], a.pos[1], a.pos[2]) * K;
             if (string.IsNullOrEmpty(a.napis)) continue;
             var parent = root.Find("OBÓZ NOWE · " + a.czesc) ?? root;
+            if (a.tylko) { SamNapis(parent, a, p, font); continue; }
             var go = new GameObject("Napis · " + a.napis);
             go.transform.SetParent(parent, false);
-            go.transform.position = p + new Vector3(-.035f * K, 0, 0);
+            // 1.12: pos = środek PRZEDNIEJ ściany deski (deska stoi przed słupami). Napis 8 mm przed deską,
+            // shader napisów obozu ma przesunięcie głębi — bez migotania i bez słupów w literach.
+            go.transform.position = p + new Vector3(-.008f * K, 0, 0);
             go.transform.rotation = Quaternion.Euler(0, 90, 0);            // tablica od zachodu, patrzy na obóz (−x)
             var tm = go.AddComponent<TextMesh>();
-            tm.font = font; tm.text = a.napis.Replace(" Z ", "\nZ ").Replace(" I ", "\nI "); tm.anchor = TextAnchor.MiddleCenter;
+            tm.font = font; tm.text = Wiersze(a.napis, 12); tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center; tm.fontSize = 64; tm.characterSize = .26f * K * 10 / 64; tm.color = new Color(.92f, .88f, .74f);
+            Dopasuj(tm, 1.74f * K, .74f * K);
             go.GetComponent<MeshRenderer>().sharedMaterial = BraxObozMaterials.SignText(font);
+            go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.AddComponent<BraxCitySignText>();
             var st = new GameObject("Stanowisko · " + a.napis);
             st.transform.SetParent(parent, false);
-            st.transform.position = p + new Vector3(5.6f * K, -1.75f * K, 0);
+            st.transform.position = p + new Vector3(5.74f * K, -1.75f * K, 0);   // środek maty (deska 14 cm przed osią słupów)
             var s = st.AddComponent<BraxObozTrainingStation>();
             s.label = a.napis; s.footprint = new Vector2(10f, 8f) * K; s.placZadan = true;
         }
+    }
+
+    /// <summary>Sam napis (tablice turnieju, podium, logo na płótnie): TextMesh na powierzchni, 8 mm w stronę widza.</summary>
+    static void SamNapis(Transform parent, Akcja a, Vector3 p, Font font)
+    {
+        var go = new GameObject("Napis · " + a.napis.Replace("|", " "));
+        go.transform.SetParent(parent, false);
+        go.transform.rotation = Quaternion.Euler(a.pochyl, a.yaw, 0);
+        go.transform.position = p + go.transform.rotation * Vector3.back * (.008f * K);
+        var tm = go.AddComponent<TextMesh>();
+        tm.font = font; tm.text = a.napis.Replace("|", "\n"); tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
+        tm.fontSize = 64; tm.characterSize = Mathf.Max(.05f, a.wys) * K * 10 / 64;
+        tm.color = a.kolor != null && a.kolor.Length >= 3 ? new Color(a.kolor[0], a.kolor[1], a.kolor[2]) : new Color(.93f, .89f, .76f);
+        Dopasuj(tm, Mathf.Max(.1f, a.szer) * K, Mathf.Max(.05f, a.wys) * K);
+        var r = go.GetComponent<MeshRenderer>();
+        r.sharedMaterial = BraxObozMaterials.SignText(font);
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        go.AddComponent<BraxCitySignText>();
+    }
+
+    /// <summary>Podział napisu na wiersze po słowach (najwyżej <paramref name="max"/> znaków w wierszu).</summary>
+    static string Wiersze(string napis, int max)
+    {
+        var wiersze = new List<string>(); string w = "";
+        foreach (var slowo in napis.Split(' '))
+        {
+            if (w.Length > 0 && w.Length + 1 + slowo.Length > max) { wiersze.Add(w); w = slowo; }
+            else w = w.Length > 0 ? w + " " + slowo : slowo;
+        }
+        if (w.Length > 0) wiersze.Add(w);
+        return string.Join("\n", wiersze);
+    }
+
+    /// <summary>Zmniejsza napis tak, by najszerszy wiersz i wszystkie wiersze zmieściły się na desce (pomiar glifów).</summary>
+    static void Dopasuj(TextMesh tm, float szerokosc, float wysokosc)
+    {
+        tm.font.RequestCharactersInTexture(tm.text, tm.fontSize, tm.fontStyle);
+        float najszerszy = 0; var wiersze = tm.text.Split('\n');
+        foreach (var wiersz in wiersze)
+        {
+            float w = 0;
+            foreach (char ch in wiersz) if (tm.font.GetCharacterInfo(ch, out var glif, tm.fontSize, tm.fontStyle)) w += glif.advance;
+            najszerszy = Mathf.Max(najszerszy, w);
+        }
+        float linia = tm.fontSize * 1.15f * tm.lineSpacing;
+        float naSzer = najszerszy > 0 ? szerokosc * 10f / najszerszy : tm.characterSize;
+        float naWys = wysokosc * 10f / Mathf.Max(1f, linia * wiersze.Length);
+        tm.characterSize = Mathf.Min(tm.characterSize, naSzer, naWys);
     }
 }

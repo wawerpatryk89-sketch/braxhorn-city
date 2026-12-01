@@ -56,6 +56,9 @@ public static class BraxObozActors
             var camera = new GameObject("Main Camera"); camera.tag = "MainCamera";
             player.view = camera.AddComponent<Camera>(); player.view.nearClipPlane = .1f; player.view.farClipPlane = 600; player.view.fieldOfView = 58;
             camera.AddComponent<AudioListener>();
+            // 01.12: obraz obozu po BraxGrafika — bliska płaszczyzna 0,3 m na otwartym (mniej migotania), wagi kości
+            // bez limitu dla Braxa i Nyxy, miękkie cienie w ŚREDNIEJ (BraxObozGrafika).
+            camera.AddComponent<BraxObozGrafika>();
 
             // ---------------- miejsca walki ----------------
             var walka = info.gameObject.AddComponent<BraxObozWalka>();

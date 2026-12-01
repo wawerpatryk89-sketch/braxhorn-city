@@ -345,7 +345,98 @@ def arena2(s):
         bx_dol(s, g + "/sedziowie", "belka", c + np.array([e, .15, -5.2]), (.06, .72, .6))
     for e in (-1.0, 0, 1.0):
         krzeslo(s, g + "/sedziowie", c + np.array([e, .15, -5.95]), 0)
+    turniej_hala(s, g + "/turniej", c + UP * .15)
     PUNKTY["akcje"].append({"id": "arena2_walka", "pos": (c + np.array([0, 1.2, 0])).tolist(), "opis": "ARENA 2 — RING: walka"})
+
+
+def napis(id_, pos, tekst, yaw, szer, wys, kolor=(.93, .89, .76), pochyl=0.0):
+    """Sam napis (bez stanowiska treningu): tablice turnieju, numery podium, logo na płótnie. W grze TextMesh
+    (BraxObozNowe.Napisy, gałąź „tylko”), w podglądzie płaszczyzna z tekstem. yaw/pochyl = obrót Unity (stopnie);
+    pos = środek powierzchni, na której leży napis; „|” = nowy wiersz."""
+    PUNKTY["akcje"].append({"id": id_, "pos": [round(float(v), 4) for v in pos], "napis": tekst, "tylko": True,
+                            "yaw": yaw, "pochyl": pochyl, "szer": szer, "wys": wys, "kolor": list(kolor)})
+
+
+def turniej_hala(s, g, c):
+    """1.12 (właściciel 19:31: „tę arenę trzeba zrobić ładniejszą … pod obóz, w stylu, bo tam będziemy robić turnieje”):
+    hala ringu jako miejsce turnieju kończącego obóz — rama świateł nad ringiem, baner turnieju na ścianie południowej
+    z podium 1–2–3 i pucharem, banery na ścianach bocznych, chodnik od wrót do ringu, drabinka turnieju przy wejściu,
+    logo BRAXHORN na płótnie. c = poziom posadzki hali (y 0,15)."""
+    c = np.asarray(c, float); hx, hz = 12.0, 14.0; f = 3.05 + .6; y_pas = 4.4      # pas dolny kratownic nad posadzką
+    # --- rama świateł nad ringiem: stalowa rama 8,4 × 9,34 m zawieszona pod kratownicami z = ±4,67 ---
+    yr = 3.75; zx, zz = 4.2, 4.667
+    for e in (-1, 1):
+        bx(s, g + "/swiatla", "stal_czarna", c + np.array([0, yr, e * zz]), (2 * zx + .1, .1, .1))
+        bx(s, g + "/swiatla", "stal_czarna", c + np.array([e * zx, yr, 0]), (.09, .09, 2 * zz))
+        for ex in (-1, 1):
+            walec(s, g + "/swiatla", "stal_ocynk", c + np.array([ex * zx, yr + .05, e * zz]), c + np.array([ex * zx, y_pas, e * zz]), .012, 6, kapsle=False)
+    lampy = [(x, e * zz) for e in (-1, 1) for x in (-2.8, 0.0, 2.8)] + [(e * zx, z) for e in (-1, 1) for z in (-1.6, 1.6)]
+    for x, z in lampy:
+        p = c + np.array([x, yr - .2, z])
+        bx(s, g + "/swiatla", "stal_czarna", p, (.46, .26, .36))
+        bx(s, g + "/swiatla", "lampa_klosz", p - UP * .135, (.38, .02, .28))
+        for e in np.linspace(-.18, .18, 5):
+            bx(s, g + "/swiatla", "stal_czarna", p + np.array([e, .15, 0]), (.012, .05, .32))
+    # --- baner turnieju na ścianie południowej + podium 1–2–3 pod nim ---
+    zb = -hz + .15
+    bx(s, g + "/baner", "flaga_bordo", c + np.array([0, 3.15, zb]), (8.0, 1.5, .02))
+    for y in (2.38, 3.92):
+        walec(s, g + "/baner", "belka", c + np.array([-4.1, y, zb + .02]), c + np.array([4.1, y, zb + .02]), .04, 8)
+    napis("turniej/baner", c + np.array([0, 3.15, zb + .011]), "TURNIEJ OBOZU|BRAXHORN", 180, 7.4, 1.25)
+    zp = -12.2
+    for x, h, nr in ((0.0, .62, "1"), (1.3, .44, "2"), (-1.3, .30, "3")):     # widz od wrót: 2 po lewej, 3 po prawej
+        p = c + np.array([x, 0, zp])
+        bx_dol(s, g + "/podium", "deski_podest", p, (1.24, h, 1.0))
+        bx_dol(s, g + "/podium", "dywan_bordo", p + UP * h, (1.24, .02, 1.0))
+        napis("turniej/podium" + nr, p + np.array([0, h * .5, .5]), nr, 180, .5, min(.42, h * .8))
+    # --- z zewnątrz: szyld nad wrotami i dwa maszty z flagami przy wejściu (hala widoczna z obozu jako arena turnieju) ---
+    bx(s, g + "/wejscie", "flaga_bordo", c + np.array([0, 4.95, hz + .26]), (5.0, 1.0, .02))
+    for y in (4.43, 5.47):
+        walec(s, g + "/wejscie", "belka", c + np.array([-2.6, y, hz + .29]), c + np.array([2.6, y, hz + .29]), .035, 8)
+    napis("turniej/wejscie", c + np.array([0, 4.95, hz + .271]), "HALA TURNIEJOWA", 180, 4.6, .62)
+    for e in (-1, 1):
+        p = c + np.array([e * 6.4, -.15, hz + 1.4])            # poza odsuniętymi skrzydłami wrót, flagi na zewnątrz
+        bx_dol(s, g + "/wejscie", "kamien", p, (.6, .3, .6))
+        bal(s, g + "/wejscie", p + UP * .3, p + UP * 6.2, .09, 10)
+        bal(s, g + "/wejscie", p + UP * 6.0 + np.array([e * .05, 0, 0]), p + UP * 6.0 + np.array([e * 1.1, 0, 0]), .04, 8)
+        bx(s, g + "/wejscie", "flaga_bordo", p + UP * 4.85 + np.array([e * .6, 0, 0]), (1.0, 2.3, .02))
+    # --- banery na ścianach bocznych nad trybunami (bordo i krem na zmianę) ---
+    for e in (-1, 1):
+        for k, z in enumerate((-11.67, -7.0, -2.33, 2.33, 7.0, 11.67)):
+            m = "flaga_bordo" if (k + (e > 0)) % 2 == 0 else "plotno_ringu"
+            p = c + np.array([e * (hx - .1), 3.3, z])
+            bx(s, g + "/banery", m, p, (.02, 1.9, .95))
+            walec(s, g + "/banery", "belka", p + np.array([-e * .02, .98, -.55]), p + np.array([-e * .02, .98, .55]), .025, 6)
+    # --- chodnik od wrót do ringu ---
+    bx_dol(s, g + "/chodnik", "dywan_bordo", c + np.array([0, 0, (hz - .1 + f + .4) / 2]), (1.6, .012, hz - .1 - f - .4))
+    for e in (-1, 1):
+        bx_dol(s, g + "/chodnik", "mosiadz", c + np.array([e * .81, 0, (hz - .1 + f + .4) / 2]), (.03, .016, hz - .1 - f - .4))
+    # --- drabinka turnieju przy wejściu (od zachodu, przodem do hali) ---
+    t = c + np.array([-6.4, 0, hz - .9])
+    for e in (-1.4, 1.4):
+        bal(s, g + "/drabinka", t + np.array([e, 0, .08]), t + np.array([e, 2.75, .08]), .07, 10)
+    front = t + np.array([0, 1.75, -.07])
+    bx(s, g + "/drabinka", "deski_skrzynia", front + np.array([0, 0, .035]), (3.1, 1.9, .07))
+    bx(s, g + "/drabinka", "blacha_dach", t + np.array([0, 2.8, .0]), (3.4, .03, .5))
+    L = lambda u0, v0, u1, v1: bx(s, g + "/drabinka", "skora_biala", front + np.array([(u0 + u1) / 2, (v0 + v1) / 2, -.006]),
+                                  (abs(u1 - u0) + .025, abs(v1 - v0) + .025, .012))
+    for sg in (-1, 1):                                       # dwie połówki drabinki: ćwierćfinały → półfinały → finał
+        for v in (.5, .22, -.22, -.5):
+            L(sg * 1.38, v, sg * .98, v)
+        for vs in (.36, -.36):
+            L(sg * .98, vs + .14, sg * .98, vs - .14); L(sg * .98, vs, sg * .62, vs)
+        L(sg * .62, .36, sg * .62, -.36); L(sg * .62, 0, sg * .3, 0)
+    L(-.3, .12, .3, .12); L(-.3, -.12, .3, -.12); L(-.3, .12, -.3, -.12); L(.3, .12, .3, -.12)
+    napis("turniej/drabinka", front + np.array([0, .8, 0]), "DRABINKA TURNIEJU", 0, 2.6, .22)
+    napis("turniej/final", front + np.array([0, 0, 0]), "FINAŁ", 0, .5, .14)
+    # --- puchar na stole sędziów ---
+    pu = c + np.array([1.1, .72 + .05, -5.2])
+    obrotowa(s, g + "/puchar", "mosiadz", pu, [(0, 0), (.08, 0), (.08, .035), (.03, .06), (.022, .15), (.05, .18), (.085, .26),
+                                                 (.095, .33), (.088, .335), (0, .335)], 18)
+    for e in (-1, 1):
+        torus(s, g + "/puchar", "mosiadz", pu + np.array([e * .1, .27, 0]), .035, .008, 12, 6, os_=np.array([0, 0, 1.]))
+    # --- logo na płótnie ringu (czytelne od wrót) ---
+    napis("turniej/logo", c + np.array([0, 1.0, 0]), "BRAXHORN", 180, 3.6, .7, (.46, .12, .12), 90)
 
 
 def krzeslo(s, g, p, yaw):
@@ -441,13 +532,16 @@ def stanowisko(s, g, z, nazwa, opis, szer=10.0, gl=8.0, mata="guma"):
     for e in (-1, 1):
         bal(s, g + "/obrzeze", c + np.array([-szer / 2 + .12, .1, e * (gl / 2 - .12)]), c + np.array([szer / 2 - .12, .1, e * (gl / 2 - .12)]), .1, 10)
         bal(s, g + "/obrzeze", c + np.array([e * (szer / 2 - .12), .1, -gl / 2 + .12]), c + np.array([e * (szer / 2 - .12), .1, gl / 2 - .12]), .1, 10)
-    # tablica od strony obozu (zachód): dwa słupy, deska z daszkiem
+    # tablica od strony obozu (zachód): dwa słupy, deska z daszkiem.
+    # 1.12 (filmy właściciela: „WAI ADŁO UNI ÓW”): słupy przecinały napis — deska stoi PRZED słupami (od obozu),
+    # szersza i wyższa, napis w grze leży na jej przedniej ścianie (pos akcji = środek przedniej ściany).
     t = c + np.array([-szer / 2 - .6, 0, 0])
     for e in (-.7, .7):
         bal(s, g + "/tablica", t + np.array([0, 0, e]), t + np.array([0, 2.3, e]), .07, 10)
-    bx(s, g + "/tablica", "deski_skrzynia", t + UP * 1.75, (.06, .7, 1.6))
-    bx(s, g + "/tablica", "blacha_dach", t + UP * 2.25 + np.array([.1, 0, 0]), (.4, .03, 1.8))
-    PUNKTY["akcje"].append({"id": g, "pos": (t + UP * 1.75).tolist(), "napis": nazwa, "opis": opis})
+    przod = t + np.array([-.07 - .07, 0, 0])                   # przednia ściana deski: 7 cm przed osią słupów
+    bx(s, g + "/tablica", "deski_skrzynia", przod + np.array([.035, 1.75, 0]), (.07, .86, 1.96))
+    bx(s, g + "/tablica", "blacha_dach", t + UP * 2.25 + np.array([-.06, 0, 0]), (.5, .03, 2.1))
+    PUNKTY["akcje"].append({"id": g, "pos": (przod + UP * 1.75).tolist(), "napis": nazwa, "opis": opis})
     return c
 
 

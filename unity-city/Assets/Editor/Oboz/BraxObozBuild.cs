@@ -180,6 +180,10 @@ public static class BraxObozBuild
             QualitySettings.shadows = ShadowQuality.All;
             QualitySettings.shadowDistance = 30f;
             QualitySettings.shadowResolution = ShadowResolution.Medium;
+            // 01.12 (właściciel: „wszystko migota”): cienkie pręty płotu, linie bieżni i liny migotały przy ruchu
+            // kamery (schodki krawędzi). MSAA 2× ustawione w buildzie obozu (nie w trakcie gry — BraxGrafika nie
+            // zmienia go na telefonie); na GPU kafelkowych telefonów to tani koszt.
+            QualitySettings.antiAliasing = 2;
         }
         QualitySettings.SetQualityLevel(previousQuality, false);
         AssetDatabase.SaveAssets();
@@ -263,7 +267,11 @@ public static class BraxObozBuild
             .Select(p => p.Replace('\\', '/')).Where(p => !p.StartsWith("Assets/PlayableGenerated/", StringComparison.Ordinal) &&
                 (p.StartsWith("Assets/Source/Prywatne/Oboz/", StringComparison.Ordinal) || p.StartsWith("Assets/Source/Public/Oboz/", StringComparison.Ordinal) || p.StartsWith("Assets/Editor/Oboz/", StringComparison.Ordinal) ||
                  new[] { ".cs", ".shader", ".cginc", ".hlsl", ".asmdef", ".asmref", ".rsp" }.Contains(Path.GetExtension(p))))
-            .Concat(new[] { "Packages/manifest.json", "Packages/packages-lock.json" }).OrderBy(p => p, StringComparer.Ordinal);
+            .Concat(new[] { "Packages/manifest.json", "Packages/packages-lock.json" })
+            // 01.12: siatki nowych części (areny, plac zadań, napisy) leżą poza Assets — zmiana .bin/.json też unieważnia scenę
+            .Concat(new[] { "../unity-tools/oboz/nowe/gen", "unity-tools/oboz/nowe/gen" }.Where(Directory.Exists).Take(1)
+                .SelectMany(d => Directory.GetFiles(d, "*", SearchOption.AllDirectories)).Select(p => p.Replace('\\', '/')))
+            .OrderBy(p => p, StringComparer.Ordinal);
         foreach (string p in paths) data.Append('|').Append(p).Append('=').Append(Hash(p));
         return Hash128.Compute(data.ToString()).ToString();
     }

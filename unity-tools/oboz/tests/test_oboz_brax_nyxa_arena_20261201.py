@@ -139,15 +139,17 @@ class CampPlan(unittest.TestCase):
 
 
 class TouchWorksOnPhone(unittest.TestCase):
-    def test_no_mouse_only_buttons_in_camp_ui(self):
+    def test_one_tap_one_click_in_camp_ui(self):
+        # 01.12: filmy z APK 5e822b1 — samo GUI.Button reaguje na palec; druga ścieżka z Input.GetTouch dawała
+        # podwójne naciśnięcie. Wszystkie przyciski obozu idą przez BraxDotyk.Klik = jedno GUI.Button.
         for name in ("BraxMinigra.cs", "BraxStatystykiHud.cs", "BraxObozWalka.cs", "BraxObozPlanHud.cs"):
             src = load(OBOZ / name)
             with self.subTest(name=name):
                 self.assertNotIn("GUI.Button(", src)
                 self.assertIn("BraxDotyk.Klik(", src)
         d = load(OBOZ / "BraxDotyk.cs")
-        self.assertIn("TouchPhase.Began", d)
-        self.assertIn("zajete.Contains(t.fingerId)", d)
+        self.assertIn("public static bool Klik(Rect r) => GUI.Button(r, GUIContent.none, GUIStyle.none);", d)
+        self.assertNotIn("Input.GetTouch", d)
 
 
 class DeliveryAndBuild(unittest.TestCase):

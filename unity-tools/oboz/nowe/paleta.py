@@ -52,6 +52,9 @@ P = {
     "materac": pt("rough_linen", .6, [150, 146, 120], 1.0),
     "brezent": pt("rough_linen", 1.0, [92, 96, 64], 1.0),
     "flaga_bordo": pt("rough_linen", 1.0, [122, 30, 30], 1.0),
+    "dywan_bordo": pt("rough_linen", .6, [98, 22, 26], 1.0),
+    # klosz lampy nad ringiem (mleczny dyfuzor): świeci sam — emisja = mnożnik barwy (gra: _EmissionColor)
+    "lampa_klosz": pt("rough_linen", .3, [250, 242, 222], .4, emisja=2.0),
     "guma": pt("rubber_tiles", 1.0, [36, 36, 38], .9),
     # 1.12 sprzęt premium i rekwizyty (te same tekstury Poly Haven, inne barwy)
     "opona": pt("rubber_tiles", .35, [28, 28, 30], .85),
@@ -73,6 +76,7 @@ P = {
     "teren": pt("forest_ground_04", 4.0, [92, 86, 64]),
     # bez tekstury z natury rzeczy
     "szyba": {"tex": None, "kol": [180, 200, 210], "szorst": .05, "metal": .1, "przezr": .25},
+
 }
 
 

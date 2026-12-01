@@ -81,7 +81,8 @@ class TrawaIBloto(unittest.TestCase):
         self.assertNotIn("wildGrass", plan)
         veg = zrodlo(EDITOR / "BraxObozVegetation.cs")
         self.assertNotIn("WildGrass", veg); self.assertNotIn("DzikaSkala", veg)
-        self.assertIn("FightCampBareGround(x,z))continue;", veg)
+        self.assertNotIn("AddLawnGrass(grass)", veg, "właściciel 01.12 20:13: rozsiane kępy wyrzucone")
+        self.assertIn("rozsiane_kępy=0 kępy_ronda=0", veg)
         self.assertNotIn("WildGrass", zrodlo(EDITOR / "BraxObozCampusLayout.cs"))
 
     def test_bloto_przy_nowych_czesciach(self):
@@ -98,11 +99,7 @@ class TrawaIBloto(unittest.TestCase):
         self.assertGreater(m.maska(45.6, -12)[2], .5, "błoto przy tablicach placu")
         self.assertGreater(m.maska(-54 + 15.5, 5)[2], .5, "błoto wokół areny leśnej")
         self.assertLess(m.maska(64, -12)[2], .3, "za rekwizytami nie ma błota, rośnie trawa")
-        k = m.kepy()
-        self.assertFalse(any(m.bare(p[0], p[1]) and math.hypot(p[0], p[1] + 94) > 6 for p in k),
-                         "trawa tylko przy płocie (i na wyspie ronda z bykiem), nie w środku")
-        self.assertFalse(any(math.hypot(p[0] - 30, p[1] + 30) < 4 for p in k), "środek obozu bez trawy (6.11)")
-        self.assertFalse(any(math.hypot(p[0] + 42, p[1] + 12) < 5 for p in k), "przed domkiem 3 bez kęp (zdjęcie 1.12)")
+        self.assertEqual(m.kepy(), [], "właściciel 1.12 20:13: żadnych kęp trawy — podgląd jak gra")
 
 
 if __name__ == "__main__":

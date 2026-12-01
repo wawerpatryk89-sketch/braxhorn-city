@@ -32,11 +32,14 @@ const TC={}; function tex(slug,rep,kind){const k=slug+'_'+kind; if(!TC[k]){const
 const AVG=await (await fetch('tex/srednie.json')).json(), PAL=await (await fetch('out/paleta.json')).json(), M={}
 for(const [k,v] of Object.entries(PAL)){
   const t=lin(v.kol)
-  if(!v.tex){M[k]=new THREE.MeshStandardMaterial({roughness:v.szorst,metalness:v.metal||0,transparent:!!v.przezr,opacity:v.przezr?v.przezr:1,depthWrite:!v.przezr}); M[k].color.setRGB(...t,THREE.LinearSRGBColorSpace); continue}
+  if(!v.tex){M[k]=new THREE.MeshStandardMaterial({roughness:v.szorst,metalness:v.metal||0,transparent:!!v.przezr,opacity:v.przezr?v.przezr:1,depthWrite:!v.przezr}); M[k].color.setRGB(...t,THREE.LinearSRGBColorSpace)
+    if(v.emisja){M[k].emissive.setRGB(...t,THREE.LinearSRGBColorSpace); M[k].emissiveIntensity=v.emisja}   // jak _EmissionColor w grze
+    continue}
   const a=AVG[v.tex].map(x=>Math.pow(x,1))
   const m=new THREE.MeshStandardMaterial({map:tex(v.tex,v.m,'diff'),normalMap:tex(v.tex,v.m,'nor'),roughnessMap:tex(v.tex,v.m,'rough'),roughness:Math.max(.3,v.szorst),metalness:v.metal||0})
   m.color.setRGB(Math.min(4,t[0]/a[0]),Math.min(4,t[1]/a[1]),Math.min(4,t[2]/a[2]),THREE.LinearSRGBColorSpace)
   if(v.alfa){const am=ld('out/'+v.alfa); am.wrapS=am.wrapT=THREE.RepeatWrapping; am.repeat.set(1/v.m,1/v.m); m.alphaMap=null; m.map=am; m.map.colorSpace=THREE.SRGBColorSpace; m.transparent=true; m.depthWrite=false; m.side=THREE.DoubleSide; m.normalMap=null; m.color.setRGB(...t,THREE.LinearSRGBColorSpace)}
+  if(v.emisja){m.emissive.setRGB(...t,THREE.LinearSRGBColorSpace); m.emissiveIntensity=v.emisja}   // jak _EmissionColor w grze
   M[k]=m
 }
 const g=await new GLTFLoader().loadAsync('out/'+Q.get('plik'))
@@ -88,6 +91,24 @@ for(const p of PT.modele){ try{ const m=(await new GLTFLoader().loadAsync('lib/'
   m.rotation.y=-(p.yaw||0)*Math.PI/180; m.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(m)
   m.position.set(p.pos[0]-(bb.min.x+bb.max.x)/2, p.pos[1]-bb.min.y, -p.pos[2]-(bb.min.z+bb.max.z)/2)
   m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}}); sc.add(m); console.log('MODEL',p.plik,bb.getSize(new THREE.Vector3()).toArray().map(v=>v.toFixed(2)).join('x')) }catch(e){console.log('BRAK modelu',p.plik)} }
+// napisy jak w grze (BraxObozNowe.Napisy: TextMesh, LegacyRuntime/Arial): tablice stanowisk (yaw 90, wiersze po słowach
+// ≤ 12 znaków) i same napisy turnieju („tylko”: yaw/pochyl Unity, „|” = nowy wiersz), dopasowane do szer × wys
+for(const a of (PT.akcje||[])){ if(!a.napis) continue
+  const tylko=!!a.tylko, W_=tylko?a.szer:1.74, H_=tylko?a.wys:.74, yaw=tylko?a.yaw:90, pitch=tylko?(a.pochyl||0):0
+  let lin=a.napis.split('|'); if(!tylko){lin=[]; let w=''; for(const sl of a.napis.split(' ')){ if(w&&w.length+1+sl.length>12){lin.push(w);w=sl}else w=w?w+' '+sl:sl } if(w)lin.push(w)}
+  const cv=document.createElement('canvas'), px=128, ctx=cv.getContext('2d'); ctx.font=`${px}px Arial`
+  const szer=Math.max(...lin.map(l=>ctx.measureText(l).width)), lh=px*1.15
+  cv.width=Math.ceil(szer+px*.2); cv.height=Math.ceil(lh*lin.length); const c2=cv.getContext('2d'); c2.font=`${px}px Arial`
+  const kol=(a.kolor||[.92,.88,.74]).map(v=>Math.round(v*255)); c2.fillStyle=`rgb(${kol})`; c2.textAlign='center'; c2.textBaseline='middle'
+  lin.forEach((l,i)=>c2.fillText(l,cv.width/2,lh*(i+.5)))
+  const wysWiersza=Math.min(tylko?H_:.26, W_/(szer/px), H_/(1.15*lin.length))   // jak Dopasuj(): szerokość i wysokość
+  const w=cv.width/px*wysWiersza, h=cv.height/px*wysWiersza
+  const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=8
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-8,toneMapped:false}))
+  // Unity: przód TextMesh = −Z lokalnie; podgląd ma z odbite (−z), więc obrót Y i X zmieniają znak
+  const e=new THREE.Euler(-pitch*Math.PI/180,-yaw*Math.PI/180,0,'YXZ'); pl.rotation.copy(e)
+  const przod=new THREE.Vector3(0,0,1).applyEuler(e)
+  pl.position.set(a.pos[0],a.pos[1],-a.pos[2]).addScaledVector(przod,.008); sc.add(pl) }
 // wnętrze: lampa sufitowa i światło z okien (w grze: oprawa ForceVertex + słońce przez okna)
 if(Q.get('lampy')){ for(const s of Q.get('lampy').split(';')){ const [x,y,z,moc,zasieg]=s.split(',').map(Number); const L=new THREE.PointLight(0xffd9a8,moc||8,zasieg||8,1.6); L.position.set(x,y,-z); sc.add(L) } }
 const ORTO=+(Q.get('orto')||0)

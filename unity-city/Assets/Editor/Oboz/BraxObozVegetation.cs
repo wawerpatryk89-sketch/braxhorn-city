@@ -70,28 +70,14 @@ public static class BraxObozVegetation
             int fenceTrees=AddFenceWoodland(forest,prototypes);
             placedTrees+=fenceTrees;
             placedTrees+=BraxObozAuthorizedTrees.Plant(forest,prototypes,namedTrees);
-            var pathRects=BraxObozEnvironment.PathRectangles();
-            bool OnWalkway(Item p)
-            {
-                foreach(var path in pathRects)
-                {
-                    float dx=Mathf.Max(path.xMin-p.x,0,p.x-path.xMax);
-                    float dz=Mathf.Max(path.yMin-p.z,0,p.z-path.yMax);
-                    if(dx*dx+dz*dz<2.25f)return true;
-                }
-                return false;
-            }
-            var grass=layout.grass.Where(p=>Mathf.Abs(p.x)<=138f&&Mathf.Abs(p.z)<=138f&&
-                BraxObozCampusLayout.InsidePlot(p.x,p.z,11f)&&
-                !BraxObozCampusLayout.ReservedLawn(p.x,p.z,.8f)&&
-                !FightCampBareGround(p.x,p.z)&&!OnWalkway(p)).ToList();
-            int originalGrass=grass.Count;
-            AddLawnGrass(grass);
-            AddRondoGrass(grass);
-            Grass(parent,grass.ToArray());
+            // 01.12 (właściciel 20:13, filmy z APK 5e822b1): „te kępy trawy… wypierdol, ich nie chcę”.
+            // Kępy Grass Medium WYŁĄCZONE w całym obozie (także na wyspie ronda). Pomiar z CI:
+            // jedna kępa wariantu 01 = 92 951 wierzchołków, rysowana instancjami do 25 m od kamery —
+            // tysiące kęp naraz to miliony wierzchołków na klatkę (główna przyczyna zamulania przy płocie)
+            // i doskakiwanie kęp przy ruchu kamery. Trawnik zostaje jako tekstura: zielony kanał podłoża
+            // przy płocie (Terrain, lawn) i PBR Grass001 na wyspie ronda.
             Debug.Log("BRAXHORN_OBOZ las: drzewa="+placedTrees+" pas_zewnetrzny="+fenceTrees+
-                " oryginalna_trawa=Grass_Medium_01_02_2K kępy="+grass.Count+
-                " nowe_kepy_trawnika="+(grass.Count-originalGrass)+"; test telefonu nadal wymagany");
+                " rozsiane_kępy=0 kępy_ronda=0 trawa=tekstura_podłoża");
         }
         finally
         {
@@ -261,218 +247,10 @@ public static class BraxObozVegetation
         if(!result)throw new InvalidOperationException("Nie zaimportowano maski liści: "+path);
         return result;
     }
-    // Nie sadzimy kęp na polanie walk, błotnistych stanowiskach ani w ciągu ruchu.
-    static bool FightCampBareGround(float x,float z)
-    {
-        foreach(var center in new[]{new Vector2(-23,15),new Vector2(23,15),
-            new Vector2(0,-5),new Vector2(-23,-40),new Vector2(23,-40),
-            new Vector2(-40,34)})
-            if(Vector2.Distance(new Vector2(x,z),center)<17f)return true;
-        return BraxObozCampusLayout.FenceDistance(x,z)>22f;
-    }
-    static void AddLawnGrass(List<Item> points)
-    {
-        // Reuse the original blade model and Claude's local instancing on lawns
-        // that the old forest-cluster layout left empty. Fixed cells preserve
-        // deterministic scenes without touching Unity's global Random state.
-        // Spójna 3D murawa na całym mniejszym obozie, bez pustej wschodniej połowy.
-        // Kamera rysuje tylko pobliskie instancje (BraxClaudeTrawa), bez kopii GLB.
-        const float spacing=.90f;
-        var occupied=new HashSet<long>();
-        long Cell(int x,int z)=>((long)x<<32)^(uint)z;
-        foreach(var p in points)occupied.Add(Cell(Mathf.FloorToInt(p.x/spacing),Mathf.FloorToInt(p.z/spacing)));
-        var paths=BraxObozEnvironment.PathRectangles();
-        int xMin=Mathf.FloorToInt(-BraxObozCampusLayout.PlotRadiusX/spacing)-2;
-        int xMax=Mathf.CeilToInt(BraxObozCampusLayout.PlotRadiusX/spacing)+2;
-        int zMin=Mathf.FloorToInt(
-            (BraxObozCampusLayout.PlotCenterZ-BraxObozCampusLayout.PlotRadiusZ)/spacing)-2;
-        int zMax=Mathf.CeilToInt(
-            (BraxObozCampusLayout.PlotCenterZ+BraxObozCampusLayout.PlotRadiusZ)/spacing)+2;
-        for(int iz=zMin;iz<=zMax;iz++)for(int ix=xMin;ix<=xMax;ix++)
-        {
-            if(occupied.Contains(Cell(ix,iz)))continue;
-            uint h=unchecked((uint)(ix+1000)*73856093u^(uint)(iz+1000)*19349663u^20261104u);
-            h^=h>>13;h=unchecked(h*1274126177u);h^=h>>16;
-            if((h&255u)<38u)continue;
-            float x=(ix+.15f+((h>>8)&255u)/255f*.7f)*spacing;
-            float z=(iz+.15f+((h>>16)&255u)/255f*.7f)*spacing;
-            if(!BraxObozCampusLayout.InsidePlot(x,z,11f) ||
-                BraxObozCampusLayout.ReservedLawn(x,z,.8f) ||
-                FightCampBareGround(x,z))continue;
-            bool pathShoulder=false;
-            foreach(var path in paths)
-            {
-                float dx=Mathf.Max(path.xMin-x,0,x-path.xMax),dz=Mathf.Max(path.yMin-z,0,z-path.yMax);
-                if(dx*dx+dz*dz<4){pathShoulder=true;break;}
-            }
-            if(pathShoulder)continue;
-            points.Add(new Item{x=x,z=z,yaw=(h&65535u)*360f/65535f,scale=.72f+((h>>24)&255u)/255f*.34f});
-        }
-    }
-    static void AddRondoGrass(List<Item> points)
-    {
-        // 3D grass matching the owner's GREEN central roundabout island.
-        // Avoid the real bull pedestal; never place leaves on road asphalt.
-        const float spacing=.70f;
-        for(int ix=-8;ix<=8;ix++)
-        for(int iz=-8;iz<=8;iz++)
-        {
-            float x=ix*spacing;
-            float localZ=iz*spacing;
-            float r2=x*x+localZ*localZ;
-            if(r2>5.55f*5.55f || r2<2.8f*2.8f)continue;
-            // The real bull's rectangular pedestal is 3.4 x 5.4.
-            if(Mathf.Abs(x)<1.85f&&Mathf.Abs(localZ)<2.88f)continue;
-            uint h=unchecked((uint)(ix+100)*73856093u^(uint)(iz+200)*19349663u);
-            points.Add(new Item {
-                x=x+.08f*Mathf.Sin(ix*1.7f),
-                z=-94f+localZ+.08f*Mathf.Cos(iz*1.7f),
-                yaw=(h%360u),
-                scale=.72f+(h%27u)*.011f
-            });
-        }
-    }
-
     static T Save<T>(T obj,string path) where T:Object
     {
         var old=AssetDatabase.LoadAssetAtPath<T>(path);
         if(old){EditorUtility.CopySerialized(obj,old);Object.DestroyImmediate(obj);return old;}
         AssetDatabase.CreateAsset(obj,path);return obj;
     }
-    [Serializable] sealed class GrassGroundReport
-    {
-        public string title="OBÓZ TRENINGOWY — rzeczywiste podłoże Grass Medium";
-        public int requested,placed,missingSupport;
-        public float rayStartMetres=.31f,maximumSurfaceMetres=.30f,minimumNormalY=.65f,clearanceMetres=.005f;
-        public bool runtimeRaycasts=false,sourceGeometryChanged=false,apkBuilt=false;
-        public Vector3[] missingExamples;
-    }
-    static (Item point,float y)[] MeasureGrassGround(Transform parent,Item[] points)
-    {
-        // One editor pass. Low floors, ground and the actual raised island may
-        // support grass; equipment and roofs are outside this short ray band.
-        Physics.SyncTransforms();
-        float baseY=parent.position.y;
-        var supports=parent.GetComponentsInChildren<Collider>(true).Where(c=>c&&c.enabled&&
-            c.gameObject.activeInHierarchy&&!c.isTrigger&&c.bounds.max.y<=baseY+.30f*K).ToArray();
-        var placed=new List<(Item point,float y)>();var missing=new List<Vector3>();int missingCount=0;
-        foreach(var point in points)
-        {
-            var position=parent.TransformPoint(new Vector3(point.x,0,point.z)*K);
-            var from=new Vector3(position.x,baseY+.31f*K,position.z);
-            var ray=new Ray(from,Vector3.down);float highest=float.NegativeInfinity;
-            foreach(var support in supports)
-            {
-                var bounds=support.bounds;
-                if(position.x<bounds.min.x||position.x>bounds.max.x||position.z<bounds.min.z||position.z>bounds.max.z)continue;
-                if(support.Raycast(ray,out var hit,.62f*K)&&hit.normal.y>.65f&&
-                    hit.point.y<=baseY+.30f*K&&hit.point.y>highest)highest=hit.point.y;
-            }
-            if(float.IsNegativeInfinity(highest))
-            {
-                missingCount++;if(missing.Count<24)missing.Add(position);continue;
-            }
-            placed.Add((point,highest+.005f*K));
-        }
-        var report=new GrassGroundReport{requested=points.Length,placed=placed.Count,
-            missingSupport=missingCount,missingExamples=missing.ToArray()};
-        string directory=Path.GetFullPath(Path.Combine(Application.dataPath,"../../build/CampLifeReview"));
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(Path.Combine(directory,"grass-grounding.json"),JsonUtility.ToJson(report,true));
-        if(missingCount>0)BraxBuildQuality.Warn("OBÓZ TRENINGOWY — pominięto "+missingCount+
-            " kęp Grass Medium bez niskiej rzeczywistej podpory; szczegóły grass-grounding.json");
-        Debug.Log("BRAXHORN_OBOZ_GRASS_GROUND measured="+placed.Count+" missing="+missingCount+" runtime_raycast=false");
-        return placed.ToArray();
-    }
-    static void Grass(Transform parent,Item[] points)
-    {
-        // Mandatory original owner geometry. No Bermuda seedlings, no impostor
-        // grass and no replacement blades procedurally generated from quads.
-        // The two decompressed .blend originals are exported to PRIVATE GLBs
-        // before the Unity scene is generated. Shared meshes + DrawMeshInstanced
-        // keep the mobile rendering cost independent of prefab duplication.
-        const string privateRoot="Assets/Source/Prywatne/Oboz/OwnerAssets/";
-        if(points==null || points.Length<100)
-            throw new InvalidOperationException("Za mało prawdziwej trawy na terenie obozu");
-        var grounded=MeasureGrassGround(parent,points);
-        var holder=new GameObject("Oryginalna murawa 3D — Grass Medium 01 + 02");
-        holder.transform.SetParent(parent,false);
-        for(int variant=1;variant<=2;variant++)
-        {
-            string id="grass_medium_0"+variant+"_2k";
-            string path=privateRoot+id+"/"+id+".glb";
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if(!prefab)throw new InvalidOperationException(
-                "Brak oryginalnej wyeksportowanej siatki Grass Medium: "+path+
-                ". Nie uruchamiaj APK z dawnymi kępkami Bermuda.");
-            var original=Object.Instantiate(prefab);
-            original.name="Weryfikacja oryginału "+id;
-            try
-            {
-                var filters=original.GetComponentsInChildren<MeshFilter>(true)
-                    .Where(f=>f.sharedMesh!=null&&f.GetComponent<MeshRenderer>()!=null).ToArray();
-                if(filters.Length==0)
-                    throw new InvalidOperationException("Oryginalna Grass Medium nie ma siatek GLB: "+id);
-                var renderers=filters.Select(f=>f.GetComponent<MeshRenderer>()).ToArray();
-                var bounds=renderers[0].bounds;
-                foreach(var r in renderers.Skip(1))bounds.Encapsulate(r.bounds);
-                if(bounds.size.y<.001f || bounds.size.y>50f)
-                    throw new InvalidOperationException("Grass Medium: nieprawidłowa wysokość obrysu "+id);
-                var combine=new List<CombineInstance>();
-                // Imported Sketchfab/Blender pivots may be far from geometry.
-                // Centre XY footprint and ground Y without altering any
-                // ORIGINAL vertex inside the private GLB source.
-                var bottom=Matrix4x4.Translate(
-                    new Vector3(-bounds.center.x,-bounds.min.y,-bounds.center.z));
-                foreach(var filter in filters)
-                {
-                    for(int sub=0;sub<filter.sharedMesh.subMeshCount;sub++)
-                        combine.Add(new CombineInstance {
-                            mesh=filter.sharedMesh,
-                            subMeshIndex=sub,
-                            transform=bottom*original.transform.worldToLocalMatrix*
-                                filter.transform.localToWorldMatrix
-                        });
-                }
-                var mesh=new Mesh {
-                    name="ORYGINALNY Grass Medium "+variant+" — bez zmniejszania geometrii",
-                    indexFormat=IndexFormat.UInt32
-                };
-                mesh.CombineMeshes(combine.ToArray(),true,true);
-                mesh.RecalculateBounds();
-                if(mesh.vertexCount==0 || mesh.bounds.size.y<.001f)
-                    throw new InvalidOperationException("Nie można zbudować wspólnej siatki Grass Medium "+id);
-                // Split deterministic grass placements into original 01 and 02.
-                var selected=grounded.Where((p,i)=>(i&1)==(variant-1)).ToArray();
-                var data=ScriptableObject.CreateInstance<BraxClaudeTrawaDane>();
-                float targetHeight=.33f*K;
-                data.wysokosc=targetHeight/mesh.bounds.size.y;
-                data.granicaLaki=.17f*K;
-                data.kepy=selected.Select(p=>{
-                    var world=parent.TransformPoint(new Vector3(p.point.x,0,p.point.z)*K);
-                    return new Vector4(world.x,world.z,p.point.yaw,p.point.scale);
-                }).ToArray();
-                data.y=selected.Select(p=>p.y).ToArray();
-                var node=new GameObject("Grass Medium "+variant+" — tylko oryginalny GLB");
-                node.transform.SetParent(holder.transform,false);
-                var grass=node.AddComponent<BraxClaudeTrawa>();
-                grass.dane=Save(data,Output+id+"-GrassData.asset");
-                grass.siatka=Save(mesh,Output+id+"-GrassMesh.asset");
-                grass.material=BraxObozMaterials.OwnerGrassMediumPbr(variant);
-                grass.kawalek=9f*K;
-                // Culling distance is a camera budget in world metres, not a
-                // model dimension. Both variants fade to ground texture by 25 m.
-                grass.zasiegMurawy=25f;
-                grass.zasiegLaki=25f;
-                grass.zwolnijPo=45f*K;
-                Debug.Log("BRAXHORN_OBOZ_OWNER_GRASS_MESH variant="+variant+
-                    " source="+id+" vertices="+grass.siatka.vertexCount+
-                    " instances="+selected.Length+" sourceTextures=2048x2048"+
-                    " ownerGeometryDecimation=false phoneFPSUnverified=true");
-            }
-            finally { Object.DestroyImmediate(original); }
-        }
-    }
-
 }
-

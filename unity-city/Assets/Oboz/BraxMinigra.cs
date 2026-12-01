@@ -92,7 +92,7 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         BraxGui.Pigulka(r, kolor);
         BraxGui.Napis(r, napis, BraxGui.Styl(Mathf.RoundToInt(s * rozmiar), true, TextAnchor.MiddleCenter), BraxGui.Biel);
-        return BraxDotyk.Klik(r);   // 1.12: palcem też (samo GUI.Button nie działało na telefonie)
+        return BraxDotyk.Klik(r);   // jedno stuknięcie = jedno naciśnięcie (IMGUI dostaje dotyk na Androidzie)
     }
 
     void OnGUI()

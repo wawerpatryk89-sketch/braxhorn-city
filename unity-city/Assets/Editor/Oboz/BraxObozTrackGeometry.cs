@@ -10,7 +10,10 @@ public static partial class BraxObozEnvironment
     internal const int TrackSegments=128;
     internal const float TrackSurfaceY=.09f; // same as the retained approach road
     internal const float TrackWearThickness=.01f;
-    internal const float TrackPaintOffset=.001f;
+    // 01.12 (właściciel: „wszystko migota”): farba 1 mm nad tartanem migotała z dystansu
+    // (z-fighting w 24-bitowym buforze głębi telefonu). Linie mają 5 mm nad tartanem.
+    internal const float TrackPaintOffset=.005f;
+    internal const float SprintPaintY=TrackSurfaceY+.003f,SprintPaintThickness=.004f;
     internal const float WalkwaySurfaceY=.016f;
     internal const float TrackApproachRun=1f;
     internal const float TrackFineGrid=.25f;
@@ -278,16 +281,16 @@ public static partial class BraxObozEnvironment
         for(int i=0;i<=4;i++)
         {
             float x=-width*.5f+sprintLane*i+(i==0?lineWidth*.5f:i==4?-lineWidth*.5f:0);
-            Box(straight,"Linia oddzielająca tor "+i,new Vector3(x,TrackSurfaceY+.0015f,0),
-                new Vector3(lineWidth,.001f,length),white,false);
+            Box(straight,"Linia oddzielająca tor "+i,new Vector3(x,SprintPaintY,0),
+                new Vector3(lineWidth,SprintPaintThickness,length),white,false);
         }
         foreach(float end in new[]{-1f,1f})
             Box(straight,end<0?"START 100 m":"META 100 m",
-                new Vector3(0,TrackSurfaceY+.0015f,end*(half-lineDepth*.5f)),
-                new Vector3(width,.001f,lineDepth),white,false);
+                new Vector3(0,SprintPaintY,end*(half-lineDepth*.5f)),
+                new Vector3(width,SprintPaintThickness,lineDepth),white,false);
         for(int metres=10;metres<100;metres+=10)
             Box(straight,"Znacznik "+metres+" m",new Vector3(width*.5f-.20f,
-                TrackSurfaceY+.0015f,-half+metres),new Vector3(.23f,.001f,.08f),white,false);
+                SprintPaintY,-half+metres),new Vector3(.23f,SprintPaintThickness,.08f),white,false);
         var straightRecord=BraxObozPlacementRecord.For(straight);
         straightRecord.SetMembers(straight.GetComponentsInChildren<Renderer>(true));
         straightRecord.support=BraxObozPlacementRecord.SupportKind.Ground;

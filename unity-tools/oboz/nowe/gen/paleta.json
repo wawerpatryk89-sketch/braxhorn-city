@@ -442,6 +442,37 @@
 0.146
 ]
 },
+"dywan_bordo": {
+"tex": "rough_linen",
+"m": 0.6,
+"kol": [
+98,
+22,
+26
+],
+"szorst": 1.0,
+"tint": [
+0.6748,
+0.1286,
+0.1266
+]
+},
+"lampa_klosz": {
+"tex": "rough_linen",
+"m": 0.3,
+"kol": [
+250,
+242,
+222
+],
+"szorst": 0.4,
+"emisja": 2.0,
+"tint": [
+1.7214,
+1.4144,
+1.0807
+]
+},
 "guma": {
 "tex": "rubber_tiles",
 "m": 1.0,

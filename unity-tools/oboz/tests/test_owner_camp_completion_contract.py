@@ -79,11 +79,12 @@ class OwnerCampCompletionContract(unittest.TestCase):
         self.assertIn('"Plate_Regular.001_"',self.services)
 
     def test_real_grass_01_02_and_green_roundabout(self):
+        # Właściciel 01.12 20:13: kępy trawy wyrzucone w całości (Grass Medium 01 = 92 951
+        # wierzchołków na kępę — zamulanie). Zielona wyspa ronda zostaje jako PBR Grass001.
         self.assertNotIn('Model(Source+"grass_bermuda_01_seedling_d__unity.glb"',self.vegetation)
-        self.assertIn('id="grass_medium_0"+variant+"_2k"',self.vegetation)
-        self.assertIn('OwnerGrassMediumPbr(variant)',self.vegetation)
-        self.assertIn('AddRondoGrass(grass);',self.vegetation)
-        self.assertIn('OwnerGrassMediumPbr(int variant)',self.materials)
+        self.assertNotIn('OwnerGrassMediumPbr(variant)',self.vegetation)
+        self.assertNotIn('AddRondoGrass(grass);',self.vegetation)
+        self.assertIn('rozsiane_kępy=0 kępy_ronda=0',self.vegetation)
         self.assertIn('BraxObozMaterials.PublicPbr("Grass001",1.4f)',self.campus)
         self.assertIn('Disc(t,"Zielona wyspa centralna',self.campus)
 

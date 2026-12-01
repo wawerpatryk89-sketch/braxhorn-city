@@ -52,10 +52,19 @@ Format BYD2 i `kit.py` — te same co w MIEŚCIE R1 (`unity-tools/claude/osiedle
   opona traktorowa; za placem od wschodu 9 grup: opony, skrzynie wojskowe, beczki, mur z worków.
 - Arena leśna stoi na błocie (Poly Haven `mud_forest`). Teren gry (`BraxObozEnvironment.Terrain`): błoto wokół płyt
   placu, wokół areny leśnej i przed wrotami hali ringu.
-- Trawa: obóz ma murawę Grass Medium właściciela (OwnerAssets, kępy do 33 cm) w pasie przy płocie; środek obozu jest
-  ubitą ziemią i błotem (6.11). Nowe strefy `wildGrass` (CampusLayout.json): za rekwizytami placu, wokół areny leśnej,
-  pod ścianami hali — dzika trawa ×1,55 dłuższa i dwa razy gęstsza (`DzikaSkala`).
+- Trawa (1.12, 20:13 — właściciel: „kępy trawy… wypierdol”): **żadnych kęp Grass Medium** w obozie (kępa wariantu 01
+  miała 92 951 wierzchołków — główny koszt klatki przy płocie). Trawnik przy płocie = zielona tekstura podłoża,
+  wyspa ronda = PBR Grass001.
 - Podgląd: `podglad_teren.py` liczy maskę terenu i kępy tymi samymi liczbami co gra (szum Perlina przybliżony).
+
+## Hala turniejowa (arena 2, 1.12 wieczór)
+
+Właściciel 19:31: „tę arenę trzeba zrobić ładniejszą … pod obóz, bo tam będziemy robić turnieje”. `turniej_hala()`:
+rama świateł nad ringiem (10 lamp, klosze świecące emisją — bez świateł czasu rzeczywistego), baner „TURNIEJ OBOZU
+BRAXHORN” na ścianie południowej, podium 1–2–3, puchar na stole sędziów, banery na ścianach bocznych, chodnik od wrót
+do ringu, drabinka turnieju przy wejściu, logo BRAXHORN na płótnie, z zewnątrz szyld „HALA TURNIEJOWA” i dwa maszty
+z flagami. Napisy: akcje `tylko` w `punkty_gra.json` → `BraxObozNowe.SamNapis` (TextMesh, shader `Braxhorn/ObozNapis`
+z przesunięciem głębi). Tablice stanowisk stoją przed słupami (słupy nie przecinają liter), napis dopasowany do deski.
 
 ## Co obóz daje (1.12)
 

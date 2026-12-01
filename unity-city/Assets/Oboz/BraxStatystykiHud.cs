@@ -28,7 +28,7 @@ public sealed class BraxStatystykiHud : MonoBehaviour
         var b = new Rect(sa.x + s * .03f, sa.y + s * .03f, s * .3f, s * .075f);
         BraxGui.Pigulka(b, otwarty ? BraxGui.Panel : BraxGui.SzkloMocne);
         BraxGui.Napis(b, otwarty ? "ZAMKNIJ" : "ZAWODNIK", BraxGui.Styl(Mathf.RoundToInt(s * .032f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
-        if (BraxDotyk.Klik(b)) otwarty = !otwarty;   // 1.12: działa palcem (wcześniej tylko myszą)
+        if (BraxDotyk.Klik(b)) otwarty = !otwarty;
         Obszar = b; ObszarPanelu = new Rect(-1000, -1000, 0, 0);
         Pasek(new Rect(b.x + b.height * .4f, b.yMax + s * .01f, b.width - b.height * .8f, s * .014f),
               BraxStatystyki.Energia / BraxStatystyki.EnergiaMax, new Color(.95f, .8f, .22f));

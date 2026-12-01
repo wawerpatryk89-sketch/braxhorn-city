@@ -291,7 +291,8 @@ public static class BraxObozMaterials
     }
     public static Material SignText(Font font)
     {
-        var shader=Shader.Find("Braxhorn/CitySignText");
+        // 01.12: własny shader napisów obozu (przesunięcie głębi, mgła) — litery nie migoczą z deską.
+        var shader=Shader.Find("Braxhorn/ObozNapis");if(!shader)shader=Shader.Find("Braxhorn/CitySignText");
         if(!shader)throw new InvalidOperationException("Brak shadera tablic obozu");
         return Save(new Material(shader){name="Obóz / napisy",mainTexture=font.material.mainTexture},"campus-napisy");
     }

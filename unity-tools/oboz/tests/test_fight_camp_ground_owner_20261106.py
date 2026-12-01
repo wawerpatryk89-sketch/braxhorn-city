@@ -21,11 +21,12 @@ class FightCampGroundTest(unittest.TestCase):
         self.assertIn("mud,1f",self.env)
 
     def test_no_grass_on_walking_working_ground(self):
-        self.assertIn("FightCampBareGround(p.x,p.z)",self.grass)
-        self.assertIn("FightCampBareGround(x,z)",self.grass)
-        self.assertIn("BraxObozCampusLayout.FenceDistance(x,z)>22f",self.grass)
-        self.assertIn("grass.zasiegMurawy=25f;",self.grass)
-        self.assertIn("grass.zasiegLaki=25f;",self.grass)
+        # Właściciel 01.12 20:13: rozsiane kępy wyrzucone w całości — zostaje
+        # tylko zwarta wyspa ronda; przy płocie trawnik jest teksturą podłoża.
+        self.assertNotIn("AddLawnGrass(grass)",self.grass)
+        self.assertNotIn("layout.grass.Where",self.grass)
+        self.assertNotIn("AddRondoGrass(grass);",self.grass)
+        self.assertIn("rozsiane_kępy=0",self.grass)
         shader=(ROOT/"unity-city/Assets/Oboz/ObozGrassMedium.shader").read_text("utf-8")
         self.assertIn("IN.worldPos.xz-_WorldSpaceCameraPos.xz",shader)
         self.assertIn("_FadeEnd",shader)

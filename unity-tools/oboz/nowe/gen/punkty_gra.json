@@ -447,6 +447,166 @@
    "czesc": "arena1"
   },
   {
+   "id": "turniej/baner",
+   "pos": [
+    44.0,
+    3.3,
+    -87.839
+   ],
+   "napis": "TURNIEJ OBOZU|BRAXHORN",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 0.0,
+   "szer": 7.4,
+   "wys": 1.25,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/podium1",
+   "pos": [
+    44.0,
+    0.46,
+    -85.7
+   ],
+   "napis": "1",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 0.0,
+   "szer": 0.5,
+   "wys": 0.42,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/podium2",
+   "pos": [
+    45.3,
+    0.37,
+    -85.7
+   ],
+   "napis": "2",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 0.0,
+   "szer": 0.5,
+   "wys": 0.35200000000000004,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/podium3",
+   "pos": [
+    42.7,
+    0.3,
+    -85.7
+   ],
+   "napis": "3",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 0.0,
+   "szer": 0.5,
+   "wys": 0.24,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/wejscie",
+   "pos": [
+    44.0,
+    5.1,
+    -59.729
+   ],
+   "napis": "HALA TURNIEJOWA",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 0.0,
+   "szer": 4.6,
+   "wys": 0.62,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/drabinka",
+   "pos": [
+    37.6,
+    2.7,
+    -60.97
+   ],
+   "napis": "DRABINKA TURNIEJU",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 2.6,
+   "wys": 0.22,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/final",
+   "pos": [
+    37.6,
+    1.9,
+    -60.97
+   ],
+   "napis": "FINAŁ",
+   "tylko": true,
+   "yaw": 0,
+   "pochyl": 0.0,
+   "szer": 0.5,
+   "wys": 0.14,
+   "kolor": [
+    0.93,
+    0.89,
+    0.76
+   ],
+   "czesc": "arena2"
+  },
+  {
+   "id": "turniej/logo",
+   "pos": [
+    44.0,
+    1.15,
+    -74.0
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 180,
+   "pochyl": 90,
+   "szer": 3.6,
+   "wys": 0.7,
+   "kolor": [
+    0.46,
+    0.12,
+    0.12
+   ],
+   "czesc": "arena2"
+  },
+  {
    "id": "arena2_walka",
    "pos": [
     44.0,
@@ -469,7 +629,7 @@
   {
    "id": "zadania/skoki",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     24.0
    ],
@@ -480,7 +640,7 @@
   {
    "id": "zadania/drabinka",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     15.0
    ],
@@ -491,7 +651,7 @@
   {
    "id": "zadania/skakanka",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     6.0
    ],
@@ -502,7 +662,7 @@
   {
    "id": "zadania/wahadlo",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     -3.0
    ],
@@ -513,7 +673,7 @@
   {
    "id": "zadania/gruszki",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     -12.0
    ],
@@ -524,7 +684,7 @@
   {
    "id": "zadania/tarcze",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     -21.0
    ],
@@ -535,7 +695,7 @@
   {
    "id": "zadania/lina",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     -30.0
    ],
@@ -546,7 +706,7 @@
   {
    "id": "zadania/bale",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     -39.0
    ],
@@ -557,7 +717,7 @@
   {
    "id": "zadania/przeciaganie",
    "pos": [
-    46.4,
+    46.26,
     1.75,
     -48.0
    ],

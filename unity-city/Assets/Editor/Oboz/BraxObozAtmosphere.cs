@@ -19,6 +19,8 @@ public static class BraxObozAtmosphere
         sun.useColorTemperature=true;sun.colorTemperature=4800f;
         sun.color=Color.white;sun.intensity=.93f;
         sun.renderMode=LightRenderMode.ForcePixel;sun.shadows=LightShadows.Soft;
+        // 01.12 (migotanie): niskie słońce dawało pasy „shadow acne” na terenie i płytach przy ruchu kamery.
+        sun.shadowBias=.08f;sun.shadowNormalBias=.6f;
         RenderSettings.sun=sun;
         RenderSettings.ambientMode=AmbientMode.Skybox;
         RenderSettings.ambientIntensity=.8f;
