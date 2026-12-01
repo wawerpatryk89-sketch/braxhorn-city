@@ -239,7 +239,7 @@ public static class BraxChampionsPuls
         szkloBal.SetFloat("_SunIntensity", 0f); EditorUtility.SetDirty(szkloBal);
         // the toilets' walls: large dark stone tiles (the board)
         kafel = BraxChampionsFoundation.Fotoskan("puls_wc_kafel", "granite_tile", 3.2f, new Color(.17f, .15f, .13f), BraxChampionsFoundation.MeanGraniteTile);   // (the board: warm brown-grey)
-        panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_drewno", "lacquered_cherry_wood", 1.2f, new Color(.13f, .08f, .055f), MeanWisnia);
+        panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_drewno", "lacquered_cherry_wood", 1.2f, new Color(.30f, .19f, .12f), MeanWisnia);   // (19:35 "na ścianach nie ma tekstur": at .13 the grain was lost)
         marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "marble_01", 2.4f, new Color(.76f, .74f, .71f), BraxChampionsFoundation.MeanMarble01);   // (the board: light polished marble, quiet veins)
         marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "marble_01", 2.4f, new Color(.29f, .28f, .30f), BraxChampionsFoundation.MeanMarble01);   // (the board: dark grey polished marble)
         czarnyMarmur = BraxChampionsFoundation.Fotoskan("puls_czarny_marmur", "grey_cartago_03", 2.4f, new Color(.08f, .075f, .08f), MeanCartago03);
@@ -1260,8 +1260,21 @@ public static class BraxChampionsPuls
         b.Tube(ledBialy, H(-hs, -.3f), H(hs, -.3f), .02f, 6); b.Tube(ledBialy, H(-hs, -.3f), H(0f, .05f), .02f, 6); b.Tube(ledBialy, H(hs, -.3f), H(0f, .05f), .02f, 6);
         b.Tube(ledBialy, H(0f, .05f), H(0f, .16f), .02f, 6);
         for (int i = 0; i < 8; i++) { float a0 = i * Mathf.PI / 5f, a1 = (i + 1) * Mathf.PI / 5f; b.Tube(ledBialy, H(.05f * Mathf.Sin(a0) / Skala, .21f + .05f * Mathf.Cos(a0)), H(.05f * Mathf.Sin(a1) / Skala, .21f + .05f * Mathf.Cos(a1)), .02f, 6); }
-        foreach (float zl in new[] { 1.25f, 5.75f }) B(b, ledCieply, x + .22f, x + .27f, .8f, 2.6f, zl - .04f, zl + .04f);
-        B(b, ledFiolet, x + .22f, x + .25f, 2.5f, 2.55f, 1.4f, 5.6f);                    // (the board: violet along the window's head)
+        // (owner 19:35 "obok szatni są filary ... a ty powiesiłeś lampki") the board measured (counter 1.1 m = 310 px): a dark
+        // wood pillar each side of the window, 0.4 m wide and 0.25 m out of the wall, floor to ceiling, and on each a light
+        // tube 0.11 x 1.4 m from the counter's height, in a black frame
+        foreach (float zp in new[] { 1.6f - .27f, 5.4f })
+        {
+            KB(b, panelKor, x + .2f, x + .37f, 0f, h1(), zp, zp + .27f);
+            float zc = zp + .135f;
+            B(b, czern, x + .37f, x + .39f, 1.05f, 2.55f, zc - .055f, zc + .055f);
+            B(b, ledCieply, x + .39f, x + .405f, 1.1f, 2.5f, zc - .037f, zc + .037f);
+        }
+        // the window's head: a header 0.3 m out, its underside lit warm wood with spots, a violet line along its top edge
+        B(b, czern, x + .2f, x + .4f, 2.5f, 2.72f, 1.6f, 5.4f);
+        B(b, drewnoLed, x + .2f, x + .4f, 2.494f, 2.5f, 1.6f, 5.4f);
+        for (float zs = 1.95f; zs < 5.2f; zs += .55f) b.Cylinder(ledCieply, P(x + .3f, 2.488f, zs), .035f, .006f, 10);
+        B(b, ledFiolet, x + .4f, x + .415f, 2.66f, 2.72f, 1.6f, 5.4f);                 // (the board: violet along the window's head)
         B(b, zloto, x - .02f, x + .02f, 1.1f, 2.55f, 3.47f, 3.53f);                      // the gold mullion between its two windows
         // the coats on two gold rails, warm spots over them
         var ctx = new BraxKatalog.Ctx { m = b, root = korzen, cols = korzen, unit = K, water = null, inst = korzen, seat = (p, f, l) => { } };

@@ -156,7 +156,7 @@ class Puls(unittest.TestCase):
         # 19:12, of five stones shown on the building: "piątka mi odpowiada, ale ma być kremowe" - and cream, not grey (19:05)
         m = re.search(r'pilaster = BraxChampionsFoundation\.Fotoskan\("puls_pilaster", "large_sandstone_blocks_01", 3\.2f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanLargeSandstone01\)', SRC)
         self.assertIsNotNone(m); r_, g_, b_ = (float(x) for x in m.groups())
-        self.assertTrue(r_ >= .95 and r_ > g_ > b_ >= .75, (r_, g_, b_))                 # light and warm, never grey
+        self.assertTrue(r_ >= .85 and r_ > g_ > b_ >= .7 and r_ - b_ >= .1, (r_, g_, b_))   # light and warm, never grey (19:27: not glaring)
         self.assertIn('pilaster.SetColor("_SkyColor",', SRC)
         self.assertIn('cegla = BraxChampionsFoundation.Fotoskan("puls_cegla", "grey_cartago_03",', SRC)
         for slug in ("stone_wall_05", "large_sandstone_blocks_01"):
