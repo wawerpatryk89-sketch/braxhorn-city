@@ -70,9 +70,10 @@ public static class BraxChampionsPuls
     public static readonly int[] Risers = { 30, 28 };                                 // S1 / S2, per storey (plan 04)
     public const float Tread = .30f / Skala, FlightW = 1.5f, StairZ = 1.9f, WellX0 = 2.2f, WellX1 = 5.3f, WellZ1 = 6.9f;
 
-    public static int Trojkaty, Kolizje, Lampy, Miejsc, Loz, Przesel, Lamel, Hokerow, RegalyWlasciciela, Butelek, Roslin, Palm, Flag;
+    public static int Trojkaty, Kolizje, Lampy, Miejsc, Loz, Przesel, Lamel, Hokerow, RegalyWlasciciela, Butelek, Roslin, Palm, Flag, Snopow;
     static Material kamien, cegla, pilaster, beton, czern, stal, zloto, posadzka, parkiet, sciana, sufit, welur, dywan, blat, ledFiolet, ledMagenta,
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW;
+    static Material[] snop, plama, poswiata;
     static Transform korzen;
 
     static void Materialy()
@@ -106,6 +107,19 @@ public static class BraxChampionsPuls
         // slatted walls behind the booths glow warm between black slats
         czolo = BraxChampionsHarbour.Surface("puls_czolo", new Color(.20f, .11f, .30f), .5f, 0f, new Color(.13f, .04f, .22f));
         lamelaTlo = BraxChampionsHarbour.Surface("puls_lamela_tlo", new Color(.30f, .17f, .08f), .6f, 0f, new Color(.70f, .38f, .15f));
+        // (owner 1.12 16:06, his board again: "tak, żeby wyglądała jak na tym obrazku") THE BEAMS that make its hall: light
+        // itself, drawn as see-through cones of its colour (violet, magenta, blue - the board's three) and the pool each
+        // throws on the floor; they take neither the sun nor the room's light, only their own
+        var barwy = new[] { new Color(.62f, .20f, 1f), new Color(1f, .16f, .80f), new Color(.20f, .45f, 1f) };
+        snop = new Material[3]; plama = new Material[3]; poswiata = new Material[3];
+        for (int i = 0; i < 3; i++)
+        {
+            var k = barwy[i];
+            snop[i] = BraxChampionsHarbour.Surface("puls_snop_" + i, new Color(k.r, k.g, k.b, .10f), .9f, 0f, k * .85f, true);
+            plama[i] = BraxChampionsHarbour.Surface("puls_plama_" + i, new Color(k.r, k.g, k.b, .42f), .2f, 0f, k * 1.1f, true);
+            poswiata[i] = BraxChampionsHarbour.Surface("puls_poswiata_" + i, new Color(k.r, k.g, k.b, .16f), .2f, 0f, k * .9f, true);
+            foreach (var m in new[] { snop[i], plama[i], poswiata[i] }) { m.SetFloat("_SunIntensity", 0f); m.SetFloat("_AmbientIntensity", 0f); EditorUtility.SetDirty(m); }
+        }
         ekran = BraxChampionsHarbour.Surface("puls_ekran", new Color(.06f, .02f, .10f), .25f, 0f, new Color(.10f, .03f, .18f));        // the stage's LED wall, dark violet
         asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
         if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("puls_asfalt", "clean_asphalt", 3f, Color.white);
@@ -165,7 +179,7 @@ public static class BraxChampionsPuls
     {
         Materialy();
         Directory.CreateDirectory(Folder);
-        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = 0;
+        Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
         int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
@@ -179,6 +193,7 @@ public static class BraxChampionsPuls
         for (int p = 1; p <= 2; p++) Galeria(b, p);
         Scena(b);
         Wykonczenie(b);
+        Snopy(b);
         Zielen(g, b);
         Swiatla();
         b.Build(g, "PULS | bryła i wnętrze", Folder, true, K);
@@ -187,7 +202,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " palms=" + Palm + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -410,7 +425,7 @@ public static class BraxChampionsPuls
         foreach (float px in new[] { 6f, 31f })
         {
             B(b, pilaster, px, px + 3f, 0f, H - .6f, -d - .35f, -d);
-            Kinkiet(b, px + 1.5f, 3.2f, -d - .35f, 0f);
+            Kinkiet(b, px + .8f, 3.2f, -d - .35f, 0f); Kinkiet(b, px + 2.2f, 3.2f, -d - .35f, 0f);     // (16:06, the board: a pair on each pier)
         }
         foreach (float rx in new[] { 1f, 34f }) Fasety(b, rx, rx + 5f, 1.4f, H - 1.6f, -d);
         // (owner 04:51 "to nie jest premium": the front read as a black wall with two panels) the board's rhythm - a light
@@ -437,7 +452,10 @@ public static class BraxChampionsPuls
         // the canopy over the entrance (X 13..27, 4 m out): a black slab, a violet LED edge, warm lines in its soffit
         B(b, czern, 13f, 27f, DoorH + .5f, DoorH + 1.1f, -4.6f, -d - .5f);
         Led(b, ledFiolet, 13f, DoorH + .8f, -4.62f, 27f, DoorH + .8f, -4.62f); Led(b, ledFiolet, 12.98f, DoorH + .8f, -4.6f, 12.98f, DoorH + .8f, -d - .5f); Led(b, ledFiolet, 27.02f, DoorH + .8f, -4.6f, 27.02f, DoorH + .8f, -d - .5f);
-        for (float x = 14.5f; x <= 25.6f; x += 2.2f) B(b, ledCieply, x, x + 1.2f, DoorH + .48f, DoorH + .5f, -3.6f, -3.3f);
+        // (16:06, the board) the soffit's lit coffers: two rows of warm panels in black frames
+        foreach (float z in new[] { -3.9f, -2.3f })
+            for (float x = 13.9f; x <= 25.2f; x += 2.25f) B(b, ledCieply, x, x + 1.5f, DoorH + .48f, DoorH + .5f, z, z + .9f);
+        Led(b, ledFiolet, 13f, DoorH + 1.02f, -4.62f, 27f, DoorH + 1.02f, -4.62f);
         foreach (float sx in new[] { 13.3f, 26.5f }) B(b, czern, sx, sx + .2f, 0f, DoorH + .5f, -4.4f, -4.2f);   // its two posts
         W.KolizjaMM(PX(13.3f) * K, PX(13.5f) * K, FFL0 * K, (FFL0 + DoorH) * K, PZ(-4.4f) * K, PZ(-4.2f) * K);
         W.KolizjaMM(PX(26.5f) * K, PX(26.7f) * K, FFL0 * K, (FFL0 + DoorH) * K, PZ(-4.4f) * K, PZ(-4.2f) * K);
@@ -815,6 +833,44 @@ public static class BraxChampionsPuls
             BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
             BraxChampionsPalmTrunk.OnSpot(o, world);
             Palm++;
+        }
+    }
+
+    /// <summary>One beam: a see-through cone from the truss (radius 0.11 m) to its pool on the floor (radius r), 20 sides,
+    /// and the pool itself 14 mm over the floor's finish (never in its plane).</summary>
+    static void Snop(BraxChampionsMeshBatch b, int barwa, Vector3 skad, Vector3 dokad, float r)
+    {
+        const int n = 20; var d = (dokad - skad).normalized; var u = Vector3.Cross(d, Vector3.right).normalized; var v = Vector3.Cross(d, u);
+        for (int i = 0; i < n; i++)
+        {
+            float a0 = i * Mathf.PI * 2f / n, a1 = (i + 1) * Mathf.PI * 2f / n;
+            Vector3 k0 = u * Mathf.Cos(a0) + v * Mathf.Sin(a0), k1 = u * Mathf.Cos(a1) + v * Mathf.Sin(a1);
+            // the cone's foot on the floor's plane, so its rim is the pool's rim
+            Vector3 f0 = dokad + new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * r, f1 = dokad + new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * r;
+            b.Quad(snop[barwa], skad + k0 * .11f, skad + k1 * .11f, f1, f0);
+            // the pool: a soft glow to the cone's rim, its bright heart 6 mm higher (no two faces in one plane)
+            b.Triangle(poswiata[barwa], dokad, f1, f0);
+            var up = Vector3.up * .006f; b.Triangle(plama[barwa], dokad + up, Vector3.Lerp(dokad, f1, .5f) + up, Vector3.Lerp(dokad, f0, .5f) + up);
+        }
+        Snopow++;
+    }
+
+    static void Snopy(BraxChampionsMeshBatch b)
+    {
+        float yr = RoofB - FFL0 - 2.6f, yf = .014f; var c = P(20f, yr - .2f, 16.5f);
+        // eight from the ring, crossing over the floor's middle (the board), and one straight down its centre
+        for (int i = 0; i < 8; i++)
+        {
+            float a = (i + .5f) * Mathf.PI / 4f, at = a + Mathf.PI * (i % 2 == 0 ? .78f : 1.22f), rt = (i % 2 == 0 ? 5.5f : 9.5f);
+            var skad = c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 5.5f * Skala;
+            var dokad = new Vector3(c.x + Mathf.Cos(at) * rt, FFL0 + yf, c.z + Mathf.Sin(at) * rt * .8f);
+            Snop(b, i % 3, skad, dokad, 2.4f);
+        }
+        // six from the stage's truss, fanned out over the floor before the stage
+        for (int i = 0; i < 6; i++)
+        {
+            float t = (i + .5f) / 6f, x = Mathf.Lerp(StageX0 + 1.2f, StageX1 - 1.2f, t);
+            Snop(b, (i + 1) % 3, P(x, yr - .2f, StageZ0 + .3f), P(Mathf.Lerp(9.5f, 30.5f, t), yf, 21.5f - Mathf.Abs(t - .5f) * 5f), 2.1f);
         }
     }
 

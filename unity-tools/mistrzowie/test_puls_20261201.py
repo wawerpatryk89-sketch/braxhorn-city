@@ -78,6 +78,19 @@ class Puls(unittest.TestCase):
         # still not in the city: lamps, loudspeakers and the DJ's players wait for real models (nothing faked from blocks)
         self.assertIn("public const bool WSwiecie = false;", SRC)
 
+    def test_the_boards_beams_of_light(self):
+        # owner 1.12 16:06, his board sent again: "Widzisz to, jak na tym obrazku ta impreza wygląda? Tak, żeby wyglądała
+        # jak na tym obrazku" - the board's hall is made by its beams: see-through cones of light and their pools on the
+        # floor, in the board's three colours, lit by nothing but themselves, never in the floor's plane
+        self.assertIn("Snopy(b);", SRC)
+        snop = SRC[SRC.index("static void Snop("):SRC.index("static void Snopy(")]
+        for t in ("b.Quad(snop[barwa],", "b.Triangle(poswiata[barwa],", "b.Triangle(plama[barwa], dokad + up,"):
+            self.assertIn(t, snop)
+        self.assertIn('foreach (var m in new[] { snop[i], plama[i], poswiata[i] }) { m.SetFloat("_SunIntensity", 0f); m.SetFloat("_AmbientIntensity", 0f);', SRC)
+        self.assertIn("float yr = RoofB - FFL0 - 2.6f, yf = .014f;", SRC)             # the pools 14 mm over the finish
+        # lamp bodies on the trusses still wait for a real model: none is faked here
+        self.assertNotIn("moving head", snop.lower())
+
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge
