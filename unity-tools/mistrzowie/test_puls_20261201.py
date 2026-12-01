@@ -50,6 +50,28 @@ class Puls(unittest.TestCase):
         # three boxes a side on each gallery, six booths a side on the ground: 2 x (2 x 3 + 6) = 24
         self.assertIn("for (int p = 1; p <= 2; p++) Galeria(b, p);", SRC)
 
+    def test_step_2_the_halls_own_light_and_finish(self):
+        # owner 1.12 04:26, of the first pictures: "To na pewno nie wygląda tak, jak ma wyglądać" - the hall read grey
+        # (white room light, the shadowless city sun on the floors through the roof, a tile grid on the walls)
+        klub = SRC[SRC.index("static void Klub("):SRC.index("// ---- plan coordinates -> the world")]
+        for t in ('"_SkyColor", KlubNiebo', '"_GroundColor", KlubZiemia', 'm.SetFloat("_SunIntensity", 0f);'):
+            self.assertIn(t, klub)
+        for m in ("parkiet", "posadzka", "sciana", "sufit", "blat", "welur"):
+            self.assertRegex(SRC, r"Klub\(" + m + r", [0-9.]+f\)")
+        self.assertNotIn("concrete_tile_facade", SRC)                              # the walls: smooth black panels
+        # two floors never in one plane: the slab under the building 20 mm under the finish, which covers the whole footprint
+        self.assertIn("KW(b, granit, wx0, wx1, Y - .3f, FFL0 - .02f, wz0, wz1);", SRC)
+        self.assertIn("B(b, posadzka, 0f, PW, -.02f, 0f, 0f, PD);", SRC)
+        # the board's hall: lit gallery fronts, slatted walls, the owner's back-bar units (his library) and the region's stool
+        wyk = SRC[SRC.index("static void Wykonczenie("):SRC.index("// a box truss 0.3 m")]
+        for t in ("B(b, czolo,", "Bm(lamelaTlo,", "Lamel++"):
+            self.assertIn(t, wyk)
+        self.assertIn("Wykonczenie(b);", SRC)
+        self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_polki_butelki_windupbird")', SRC)
+        self.assertEqual(SRC.count("R.HokerSkorzany(korzen, b,"), 2)
+        # still not in the city: lamps, loudspeakers and the DJ's players wait for real models (nothing faked from blocks)
+        self.assertIn("public const bool WSwiecie = false;", SRC)
+
     def test_balustrades_in_bays_with_posts(self):
         # owner 30.11 (the global rule): "nie rób takiej jednej całej rampy, rób takie przedziałki"; plans 02 / 03: 1.20 m,
         # solid below, metal above, a violet line on the gallery's edge

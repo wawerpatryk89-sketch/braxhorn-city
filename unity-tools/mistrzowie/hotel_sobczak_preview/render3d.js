@@ -59,15 +59,17 @@ const S2L=c=>new THREE.Color().setRGB(c[0],c[1],c[2],THREE.SRGBColorSpace);
 function cityAmbient(mat,a){
   a=a||[.60,.68,.78,.42,.40,.36,.65];
   const uSky={value:S2L(a.slice(0,3))},uGround={value:S2L(a.slice(3,6))},uAmb={value:a[6]};
+  const uSun={value:a.length>7?a[7]/2.4:1};   // the material's own _SunIntensity (a club's hall: 0 - no sun indoors; it takes the lamps with it here)
   mat.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{uSky,uGround,uAmb});
+    Object.assign(sh.uniforms,{uSky,uGround,uAmb,uSun});
     const NL=String.fromCharCode(10);
     const inject=['#include <lights_fragment_begin>',
       '{ vec3 wn=inverseTransformDirection(normal,viewMatrix); irradiance+=mix(uGround,uSky,wn.y*.5+.5)*uAmb*PI; }',
       '#if defined( RE_IndirectSpecular )',
       '{ vec3 wr=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix); radiance+=mix(uGround,uSky,wr.y*.5+.5)*.4*(1.-.65*material.roughness); }',
       '#endif'].join(NL);
-    sh.fragmentShader='uniform vec3 uSky;uniform vec3 uGround;uniform float uAmb;'+NL+sh.fragmentShader.replace('#include <lights_fragment_begin>',inject);
+    sh.fragmentShader='uniform vec3 uSky;uniform vec3 uGround;uniform float uAmb;uniform float uSun;'+NL+sh.fragmentShader.replace('#include <lights_fragment_begin>',inject)
+      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>'+NL+'reflectedLight.directDiffuse*=uSun;reflectedLight.directSpecular*=uSun;');
   };
   mat.customProgramCacheKey=()=>a.join(',');
 }
