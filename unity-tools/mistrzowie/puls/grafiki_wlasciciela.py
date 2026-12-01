@@ -31,7 +31,10 @@ PACK = "braxhorn-mistrzowie-puls-grafiki-20261201"
 #   tlo_polek_bar     17:58  violet and magenta light waves on black, 2172 x 724 (3 : 1): "na barze ... za butelkami, za
 #                            półkami ma być ten obraz, z prawej i z lewej strony" (instead of the amber panel: "twoje drewno
 #                            jest zjebane") - the backdrop of every wall of bottles
-NAMES = ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar")
+#   konsola_srodek    19:53  a pink glowing tablet on neon waves, 1254 x 1254 (1 : 1): "stanowisko DJ-a, tamto zdjęcie usuń,
+#                            wrzuć te, tak żeby było na całości" - the DJ desk's whole middle panel (mural_konsola_dj is
+#                            no longer on the desk; it stays in the pack)
+NAMES = ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar", "konsola_srodek")
 
 
 def spakuj(d):

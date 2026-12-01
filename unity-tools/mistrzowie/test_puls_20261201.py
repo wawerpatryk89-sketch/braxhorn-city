@@ -204,16 +204,19 @@ class Puls(unittest.TestCase):
         # butelkami, za półkami ... z prawej i z lewej strony". The repository is public: they live only in the encrypted pack.
         pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-puls-grafiki-20261201"
         man = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(man["files"]), ["grafiki/mural_bar.png", "grafiki/mural_front.png", "grafiki/mural_konsola_dj.png",
-                                                 "grafiki/mural_scena.png", "grafiki/tlo_polek_bar.png", "grafiki/wzor_wejscie.png"])
+        self.assertEqual(sorted(man["files"]), ["grafiki/konsola_srodek.png", "grafiki/mural_bar.png", "grafiki/mural_front.png",
+                                                 "grafiki/mural_konsola_dj.png", "grafiki/mural_scena.png", "grafiki/tlo_polek_bar.png",
+                                                 "grafiki/wzor_wejscie.png"])
         for part in man["parts"]:
             self.assertEqual((pack / part["name"]).stat().st_size, part["bytes"])
         self.assertFalse(any(ROOT.glob("unity-city/Assets/Source/Mistrzowie/PulsWlasciciel/**/*.png")))
         inst = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
         self.assertIn('("braxhorn-mistrzowie-puls-grafiki-20261201", "PulsWlasciciel",', inst)
-        self.assertIn('"tlo_polek_bar"', (ROOT / "unity-tools/mistrzowie/puls/grafiki_wlasciciela.py").read_text(encoding="utf-8"))
-        for n in ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar"):
+        for n in ('"tlo_polek_bar"', '"konsola_srodek"'):
+            self.assertIn(n, (ROOT / "unity-tools/mistrzowie/puls/grafiki_wlasciciela.py").read_text(encoding="utf-8"))
+        for n in ("konsola_srodek", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar"):
             self.assertIn('Obraz("' + n + '")', SRC)
+        self.assertNotIn('Obraz("mural_konsola_dj")', SRC)                           # 19:53 "tamto zdjęcie usuń" (it stays in the pack)
         # the entrance's mural is the centre block's whole face from the plinth to the coping, never stretched (the middle
         # of his 16 : 9 cut to the block), the portal cut out of it
         self.assertIn("float fx0 = CB0, fx1 = CB1, fy0 = 1.0f, fy1 = HC - .5f, fz = zs - .015f;", SRC)
@@ -289,10 +292,16 @@ class Puls(unittest.TestCase):
         self.assertIn("public const float KonX0 = 16f, KonX1 = 24f, KonH = 2.8f, KonSchod = 2.25f;", SRC)
         self.assertAlmostEqual((24 - 16) * 1.5 / (24 * 1.0), 210 / 310 * .75, delta=.05)        # the desk ~ half the stage
         self.assertAlmostEqual(2.8 / 1.2, 57 / 25, delta=.1)                                  # its face 2.3 stage lips (the board)
-        kon = SRC[SRC.index("float kz = StageZ0 + .05f, kx0 = KonX0"):SRC.index("Naglosnienie(b);")]
-        for t in ("KB(b, czern, kx0, kx1, StageH, StageH + kh, kz, kz + kd);", "for (int i = 0; i < 16; i++)", "float sl = 4.4f / Skala",
-                  "mh = (ux1 - ux0) * Skala / 3f", 'Nova("dj_mixer.glb"', "KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);"):
+        kon = SRC[SRC.index("float kz = StageZ0 + .05f, kh = KonH;"):SRC.index("Naglosnienie(b);")]
+        # 19:53 "lekko zaokrąglone ... taki okrąg zrobiony": the face an arc (the 12 m chord bowed 0.8 m), his square picture
+        # konsola_srodek over the face's whole height in its middle, never stretched
+        for t in ("strzalka = .8f, glab = .8f", "R = (cieciwa * cieciwa * .25f + strzalka * strzalka) / (2f * strzalka)", "const int seg = 24;",
+                  "for (int i = 0; i < 16; i++)", "float bok = kh - .2f, fc = bok * .5f / R", 'Obraz("konsola_srodek")',
+                  'Nova("dj_mixer.glb"', "KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);"):
             self.assertIn(t, kon)
+        import math
+        R = (12 ** 2 / 4 + .8 ** 2) / (2 * .8)
+        self.assertAlmostEqual(R - math.sqrt(R * R - 36), .8, delta=1e-6)               # the arc's ends 0.8 m behind its middle
         for t in ("Lw = 3f", "kat = 28f", "pod = 1.6f", "laser_light", "drewno"):
             self.assertNotIn(t, kon)
         self.assertIn("foreach (float sx in new[] { KonX0 - .3f - KonSchod, KonX1 + .3f })", SRC)

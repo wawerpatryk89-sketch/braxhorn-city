@@ -1520,39 +1520,73 @@ public static class BraxChampionsPuls
         }
         // THE DJ'S STATION, 1 : 1 WITH THE BOARD (owner 19:40: "stanowisko DJ-a ... to nie jest to samo ... tam są schodki,
         // podesty ... ma być 1 do 1. Inaczej nie puszczę"). Measured on the board's hall (its stage with the steps 310 px,
-        // the desk 210 x 57 px, the stage's lip 25 px): a straight black desk over half the stage - 12 m x 2.8 m on its
-        // front; its face white LED slats on the left and right 4.4 m (16 each, 14 cm), the middle 3.2 m dark with his
-        // mural "PULS" (3 : 1); a black top 6 cm with a white edge, the NOVA mixer on it; the DJ on a riser 1.5 m behind
-        // it (his chest at the top, as on the board) with stairs at both its ends; the steps 3.4 m beside it.
-        float kz = StageZ0 + .05f, kx0 = KonX0, kx1 = KonX1, kh = KonH; const float kd = .6f, top = .06f;
-        KB(b, czern, kx0, kx1, StageH, StageH + kh, kz, kz + kd);
-        B(b, czern, kx0 - .02f, kx1 + .02f, StageH + kh, StageH + kh + top, kz - .04f, kz + kd + .02f);
-        B(b, ledBialy, kx0 - .02f, kx1 + .02f, StageH + kh + .015f, StageH + kh + top - .015f, kz - .046f, kz - .04f);   // the top's white edge
-        B(b, ledMagenta, kx0, kx1, StageH + .01f, StageH + .04f, kz - .03f, kz - .005f);                              // the foot's magenta line
-        float sl = 4.4f / Skala, ys0 = StageH + .2f, ys1 = StageH + kh - .18f;
-        foreach (bool prawa in new[] { false, true })
+        // the desk 210 x 57 px, the stage's lip 25 px): a black desk over half the stage, 12 m x 2.8 m on its front.
+        // (19:53 "ono jest lekko zaokrąglone, nie jest proste ... taki okrąg zrobiony") its front is an arc: the 12 m chord
+        // bowed 0.8 m towards the floor (radius 22.9 m), 0.8 m deep, made of 24 segments - its face, its top 6 cm with a
+        // white edge, a magenta line at its foot. On its face white LED slats either side (16 each, 14 cm), and in its middle
+        // (19:53 "tamto zdjęcie usuń, wrzuć te, tak żeby było na całości") HIS PICTURE konsola_srodek 2.6 x 2.6 m over the
+        // whole height of the face, following the arc in 12 strips, never stretched (1 : 1). The NOVA mixer on its top, the
+        // DJ on a riser 1.5 m behind it (his chest at the top, as on the board), the steps 3.4 m beside it.
+        float kz = StageZ0 + .05f, kh = KonH; const float top = .06f, cieciwa = (KonX1 - KonX0) * Skala, strzalka = .8f, glab = .8f;
+        float R = (cieciwa * cieciwa * .25f + strzalka * strzalka) / (2f * strzalka), th = (float)Math.Asin(cieciwa * .5f / R);
+        var Ck = P(20f, 0f, kz) + Vector3.forward * R;                                    // the arc's centre, behind the desk
+        Vector3 Luk(float t, float r, float y) => new Vector3(Ck.x + r * Mathf.Sin(t), FFL0 + y, Ck.z - r * Mathf.Cos(t));
+        float y0 = StageH, y1 = StageH + kh, rw = R - glab;
+        // the front face, the slab's lip and top, the back, both ends; a collider each segment
+        void Pas(Material m, float r, float ya, float yb, float t0, float t1) => b.Quad(m, Luk(t0, r, ya), Luk(t0, r, yb), Luk(t1, r, yb), Luk(t1, r, ya));
+        const int seg = 24;
+        for (int i = 0; i < seg; i++)
         {
-            float a0 = prawa ? kx1 - sl : kx0, a1 = prawa ? kx1 : kx0 + sl, krok = (a1 - a0 - .2f) / 15f;
-            for (int i = 0; i < 16; i++)                                                 // 16 white slats 14 cm, as dense as on the board (a slat half its pitch)
+            float t0 = -th + i * 2f * th / seg, t1 = t0 + 2f * th / seg, tm = (t0 + t1) * .5f;
+            Pas(czern, R, y0, y1, t0, t1);                                                     // the face
+            b.Quad(czern, Luk(t1, rw, y0), Luk(t1, rw, y1), Luk(t0, rw, y1), Luk(t0, rw, y0));  // the back
+            Pas(czern, R + .04f, y1, y1 + top, t0, t1);                                        // the top's lip
+            b.Quad(czern, Luk(t0, R + .04f, y1 + top), Luk(t0, rw - .02f, y1 + top), Luk(t1, rw - .02f, y1 + top), Luk(t1, R + .04f, y1 + top));   // its top
+            b.Quad(czern, Luk(t1, R + .04f, y1), Luk(t1, R, y1), Luk(t0, R, y1), Luk(t0, R + .04f, y1));                                          // its overhang's underside
+            Pas(ledBialy, R + .046f, y1 + .015f, y1 + top - .015f, t0, t1);                    // the top's white edge
+            Pas(ledMagenta, R + .01f, y0 + .01f, y0 + .04f, t0, t1);                           // the foot's magenta line
+            var sr = Luk(tm, R - glab * .5f, y0 + kh * .5f); var roz = new Vector3(2f * R * Mathf.Sin((t1 - t0) * .5f), kh, glab);
+            W.Kolizja(sr * K, roz * K, Quaternion.Euler(0f, -tm * Mathf.Rad2Deg, 0f));
+        }
+        foreach (float tk in new[] { -th, th })                                                // the ends
+        {
+            if (tk < 0f) b.Quad(czern, Luk(tk, rw, y0), Luk(tk, rw, y1 + top), Luk(tk, R + .04f, y1 + top), Luk(tk, R + .04f, y0));
+            else b.Quad(czern, Luk(tk, R + .04f, y0), Luk(tk, R + .04f, y1 + top), Luk(tk, rw, y1 + top), Luk(tk, rw, y0));
+        }
+        // his picture in the middle: a square as tall as the face (less 10 cm a side), in a thin white frame
+        float bok = kh - .2f, fc = bok * .5f / R, py0 = y0 + .1f, py1 = py0 + bok;
+        var srodek = Obraz("konsola_srodek");
+        if (srodek)
+        {
+            const int pasy = 12;
+            for (int j = 0; j < pasy; j++)
             {
-                float xs = a0 + .1f + i * krok;
-                B(b, ledBialy, xs - .047f, xs + .047f, ys0, ys1, kz - .02f, kz);
+                float ta = -fc + j * 2f * fc / pasy, tb = ta + 2f * fc / pasy, ua = (float)j / pasy, ub = (float)(j + 1) / pasy;
+                b.QuadUV(srodek, Luk(tb, R + .012f, py1), Luk(tb, R + .012f, py0), Luk(ta, R + .012f, py0), Luk(ta, R + .012f, py1),
+                         new Vector2(ub, 1f), new Vector2(ub, 0f), new Vector2(ua, 0f), new Vector2(ua, 1f));
             }
         }
-        var mural = Obraz("mural_konsola_dj");
-        float ux0 = kx0 + sl + .08f, ux1 = kx1 - sl - .08f, mh = (ux1 - ux0) * Skala / 3f, uyc = StageH + kh * .55f;
-        float uy0 = uyc - mh * .5f, uy1 = uyc + mh * .5f, uz = kz - .012f;
-        if (mural)
+        else BraxBuildQuality.Warn("DO POPRAWKI PULS_KONSOLA_SRODEK: " + GrafikiFolder + "konsola_srodek.png");
+        float fr = .03f / R;
+        Pas(ledBialy, R + .016f, py0 - .03f, py0, -fc - fr, fc + fr); Pas(ledBialy, R + .016f, py1, py1 + .03f, -fc - fr, fc + fr);
+        Pas(ledBialy, R + .016f, py0, py1, -fc - fr, -fc); Pas(ledBialy, R + .016f, py0, py1, fc, fc + fr);
+        // the white slats either side of it (the board: a slat half its pitch)
+        float ys0 = y0 + .2f, ys1 = y1 - .18f, sw = .14f / R;
+        foreach (float sg in new[] { -1f, 1f })
         {
-            b.QuadUV(mural, P(ux1, uy1, uz), P(ux1, uy0, uz), P(ux0, uy0, uz), P(ux0, uy1, uz), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
-            B(b, ledBialy, ux0 - .02f, ux1 + .02f, uy0 - .04f, uy0, uz - .015f, uz); B(b, ledBialy, ux0 - .02f, ux1 + .02f, uy1, uy1 + .04f, uz - .015f, uz);
+            float ta = fc + .12f / R, tb = th - .1f / R, krok = (tb - ta - sw) / 15f;
+            for (int i = 0; i < 16; i++)                                                 // 16 white slats 14 cm a side
+            {
+                float t0 = ta + i * krok, t1 = t0 + sw;
+                if (sg < 0f) { float u = -t1; t1 = -t0; t0 = u; }
+                Pas(ledBialy, R + .012f, ys0, ys1, t0, t1);
+            }
         }
-        else BraxBuildQuality.Warn("DO POPRAWKI PULS_MURAL_KONSOLA: " + GrafikiFolder + "mural_konsola_dj.png");
         W.Lampa("PULS | konsola DJ", P(20f, StageH + 1.5f, kz - 1.4f) * K, 1.0f, 9f * K, new Color(1f, .82f, .58f)); Lampy++;
-        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + kh + top, kz + .3f), 180f, 1.7f);
-        // the DJ's riser 1.5 m behind the desk, black with a magenta line on its lip, and its stairs at both ends (9 risers
-        // of 16.7 cm, 28 cm treads), hidden behind the desk
-        const float pod = 1.5f; float rz0 = kz + kd, rz1 = kz + kd + 1.2f;
+        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + kh + top, kz + glab * .5f / Skala), 180f, 1.7f);
+        // the DJ's riser 1.5 m behind the desk (clear of its arc), black with a magenta line on its lip, and its stairs at
+        // both ends (9 risers of 16.7 cm, 28 cm treads), hidden behind the desk
+        const float pod = 1.5f; float kx0 = KonX0, kx1 = KonX1, rz0 = kz + (R - Mathf.Sqrt(R * R - 4.5f * 4.5f) + glab + .05f) / Skala, rz1 = rz0 + 1.2f;
         KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);
         B(b, ledMagenta, kx0 + 1f, kx1 - 1f, StageH + pod - .03f, StageH + pod - .01f, rz1, rz1 + .012f);
         foreach (bool prawa in new[] { false, true })
