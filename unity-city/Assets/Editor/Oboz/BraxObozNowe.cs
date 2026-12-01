@@ -25,7 +25,9 @@ public static class BraxObozNowe
 {
     public static readonly bool Arena1ZamiastOktagonu = false;
     public static readonly bool DomkiWojskowe = false;
-    public static readonly string[] CzesciDomyslne = { "byk", "arena2", "arena3", "zadania" };
+    // 1.12 wieczór: „szyldy” — tablice premium dawnej części obozu (wjazd PRZYJAZDY, 100 M, 7 stanowisk) zamiast
+    // drewnianych tablic BraxObozCampus.Sign() (właściciel: „ten znak … nie możesz zrobić bardziej premium?”).
+    public static readonly string[] CzesciDomyslne = { "byk", "arena2", "arena3", "zadania", "szyldy" };
 
     const float K = BraxObozBagAssembly.K;
     const string Gen = "unity-tools/oboz/nowe/gen/";
@@ -58,6 +60,7 @@ public static class BraxObozNowe
         try { Modele(root, czesci); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: modele biblioteki — " + e); }
         try { Napisy(root, czesci); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: napisy stanowisk — " + e); }
         try { Drabinka(root); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: drabinka turnieju — " + e); }
+        try { Sceny(root); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: trening na łapach / wspinaczka — " + e); }
         try { Gracz(root); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: panel zawodnika / sen w domkach — " + e); }
     }
 
@@ -131,10 +134,13 @@ public static class BraxObozNowe
                 pal.TryGetValue(mat, out var d);
                 mr.sharedMaterial = Material(mat, d);
                 if (mat == "siatka_klatki" || mat == "szyba") mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                if (!BezKolizji.Contains(mat)) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                // sprzęt ruchomy (łapy, które Nyxa bierze ze stojaka): bez kolizji i bez statycznego łączenia siatek
+                bool ruchomy = grupa.StartsWith("sprzet_", StringComparison.Ordinal);
+                if (!BezKolizji.Contains(mat) && !ruchomy) go.AddComponent<MeshCollider>().sharedMesh = mesh;
                 bool przezroczysty = mat == "siatka_klatki" || mat == "szyba";      // siatka i szyba niczego nie zasłaniają
-                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic |
-                    (przezroczysty ? (StaticEditorFlags)0 : StaticEditorFlags.OccluderStatic));
+                if (!ruchomy)
+                    GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic |
+                        (przezroczysty ? (StaticEditorFlags)0 : StaticEditorFlags.OccluderStatic));
             }
             Debug.Log("BRAXHORN_OBOZ_NOWE czesc=" + nazwa + " siatki=" + n + " trojkaty=" + tri);
         }
@@ -243,8 +249,12 @@ public static class BraxObozNowe
         public string id; public float[] pos; public string napis; public string opis; public string czesc;
         // 1.12 napisy turnieju (hala ringu): sam napis, bez stanowiska; yaw/pochyl = obrót Unity, szer × wys w metrach
         public bool tylko; public float yaw, pochyl, szer, wys; public float[] kolor;
+        // 1.12 wieczór: „stanowisko” = sam znacznik treningu na środku maty (napis jest na tablicy premium),
+        // „punkt” = miejsce sceny (Nyxa / Brax przy łapach, lina: dół, „gora” = wysokość górnego końca)
+        public bool stanowisko, punkt; public float gora;
     }
-    [Serializable] class Punkty { public Model[] modele; public Akcja[] akcje; }
+    [Serializable] class Ruchomy { public string id; public string grupa; public float[] pos; public float[] przod; public float[] gora; }
+    [Serializable] class Punkty { public Model[] modele; public Akcja[] akcje; public Ruchomy[] ruchome; }
 
     static Punkty WczytajPunkty()
     {
@@ -291,7 +301,17 @@ public static class BraxObozNowe
             var p = new Vector3(a.pos[0], a.pos[1], a.pos[2]) * K;
             if (string.IsNullOrEmpty(a.napis)) continue;
             var parent = root.Find("OBÓZ NOWE · " + a.czesc) ?? root;
+            if (a.punkt) continue;
             if (a.tylko) { SamNapis(parent, a, p, font); continue; }
+            if (a.stanowisko)
+            {
+                var sm = new GameObject("Stanowisko · " + a.napis);
+                sm.transform.SetParent(parent, false);
+                sm.transform.position = new Vector3(p.x, 0f, p.z);
+                var sx = sm.AddComponent<BraxObozTrainingStation>();
+                sx.label = a.napis; sx.footprint = new Vector2(10f, 8f) * K; sx.placZadan = true;
+                continue;
+            }
             var go = new GameObject("Napis · " + a.napis);
             go.transform.SetParent(parent, false);
             // 1.12: pos = środek PRZEDNIEJ ściany deski (deska stoi przed słupami). Napis 8 mm przed deską,
@@ -311,6 +331,53 @@ public static class BraxObozNowe
             var s = st.AddComponent<BraxObozTrainingStation>();
             s.label = a.napis; s.footprint = new Vector2(10f, 8f) * K; s.placZadan = true;
         }
+    }
+
+    /// <summary>Sprzęt ruchomy (łapy, tarcze tajskie) dostaje własny punkt chwytu (+z = strona do uderzeń); stanowiska tarcz i liny dostają
+    /// komponenty scen (BraxObozTarcze, BraxObozLina). Brax, Nyxę i gracza podpina BraxObozActors.</summary>
+    static void Sceny(Transform root)
+    {
+        var pkt = WczytajPunkty();
+        var plac = root.Find("OBÓZ NOWE · zadania"); if (!plac) return;
+        var uchwyty = new Dictionary<string, Transform>();
+        foreach (var r in pkt.ruchome ?? new Ruchomy[0])
+        {
+            var piv = new GameObject("Sprzęt · " + r.id).transform; piv.SetParent(plac, false);
+            piv.position = new Vector3(r.pos[0], r.pos[1], r.pos[2]) * K;
+            piv.rotation = Quaternion.LookRotation(new Vector3(r.przod[0], r.przod[1], r.przod[2]), new Vector3(r.gora[0], r.gora[1], r.gora[2]));
+            foreach (var t in plac.Cast<Transform>().Where(t => t.name.StartsWith(r.grupa + "#", StringComparison.Ordinal)).ToList())
+                t.SetParent(piv, true);
+            if (piv.childCount == 0) BraxBuildQuality.Warn("OBÓZ NOWE: sprzęt " + r.id + " bez siatek");
+            uchwyty[r.id] = piv;
+        }
+        // 1.12 noc: trening na TARCZACH TAJSKICH (Nyxa trzyma, Brax bije dwa ciosy z wołania) — tarcze ze stojaka
+        // w jej rękach; łapy bokserskie zostają na stojaku.
+        if (uchwyty.TryGetValue("tarcza_l", out var tl) && uchwyty.TryGetValue("tarcza_p", out var tp))
+        {
+            var t = new GameObject("Trening na tarczach — Nyxa trzyma tarcze tajskie").AddComponent<BraxObozTarcze>();
+            t.transform.SetParent(plac, false);
+            t.tarczaL = tl; t.tarczaP = tp;
+            if (uchwyty.TryGetValue("lapa_l", out var l)) t.lapaL = l;
+            if (uchwyty.TryGetValue("lapa_p", out var pr)) t.lapaP = pr;
+            t.punktNyxy = Pkt(pkt, "zadania/tarcze/nyxa"); t.punktBraxa = Pkt(pkt, "zadania/tarcze/brax");
+            t.stanowisko = "TARCZE";
+        }
+        var lina = (pkt.akcje ?? new Akcja[0]).FirstOrDefault(x => x.id == "zadania/lina/lina");
+        if (lina != null)
+        {
+            var w = new GameObject("Wspinaczka po linie — ruch z kodu").AddComponent<BraxObozLina>();
+            w.transform.SetParent(plac, false);
+            w.dol = new Vector3(lina.pos[0], lina.pos[1], lina.pos[2]) * K;
+            w.gora = new Vector3(lina.pos[0], lina.gora, lina.pos[2]) * K;
+        }
+        Debug.Log("BRAXHORN_OBOZ_SCENY ruchome=" + uchwyty.Count + " tarcze=" + (uchwyty.ContainsKey("tarcza_l") && uchwyty.ContainsKey("tarcza_p")) + " lina=" + (lina != null));
+    }
+
+    static Vector3 Pkt(Punkty pkt, string id)
+    {
+        var a = (pkt.akcje ?? new Akcja[0]).FirstOrDefault(x => x.id == id);
+        if (a == null) BraxBuildQuality.Warn("OBÓZ NOWE: brak punktu sceny " + id);
+        return a == null ? Vector3.zero : new Vector3(a.pos[0], a.pos[1], a.pos[2]) * K;
     }
 
     const string PolePrefix = "Napis · turniej/drabinka/";

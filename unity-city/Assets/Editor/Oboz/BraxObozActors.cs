@@ -95,6 +95,9 @@ public static class BraxObozActors
             var nyxa = nyxaGo.AddComponent<BraxObozNyxa>();
             nyxa.postac = nyxaDef; nyxa.poza = pozaNyxy; nyxa.ramka = ramkaNyxy; nyxa.gracz = player; nyxa.walka = walka; nyxa.dom = turniej;
             walka.nyxa = nyxa;
+            // 1.12 wieczór: sceny placu zadań — Nyxa trzyma łapy Braxowi, Brax wspina się po linie (BraxObozNowe.Sceny).
+            foreach (var t in info.GetComponentsInChildren<BraxObozTarcze>(true)) { t.nyxa = nyxa; t.brax = zawodnik; t.gracz = player; }
+            foreach (var l in info.GetComponentsInChildren<BraxObozLina>(true)) { l.brax = zawodnik; l.gracz = player; }
 
             // ---------------- HUD: przyciski walki Areny, plan obozu ----------------
             var hud = new GameObject("OBÓZ · HUD walki i planu").transform; hud.SetParent(info.transform, false);

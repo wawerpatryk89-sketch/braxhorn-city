@@ -22,6 +22,11 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public float zasieg = 3.2f;
 
     public CombatConfiguration Konfiguracja { get; private set; }
+    // 1.12 wieczór: TRENING NA ŁAPACH (BraxObozTarcze) — Nyxa stoi na macie stanowiska w gardzie i trzyma łapy.
+    public bool NaLapach { get; private set; }
+    public Transform DlonL { get; private set; }
+    public Transform DlonP { get; private set; }
+    Vector3 domPozycja; Quaternion domObrot; string jednorazowa; bool rucham;
     public bool Gotowa => Konfiguracja != null && poza;
     public bool Przejeta { get; private set; }
 
@@ -55,6 +60,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         }
         if (!Gotowa || Przejeta || (gracz && gracz.Paused)) { Widoczna(true); return; }
         float dt = Mathf.Min(Time.deltaTime, .1f);
+        if (NaLapach) { PozaNaLapach(dt); return; }
         bool blisko = false;
         if (gracz)
         {
@@ -75,6 +81,61 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         poza.transform.localPosition = ObozArenaWidok.Przesuniecie(c, zegar.Frame, 1);
         poza.transform.localRotation = Quaternion.identity;
         poza.transform.localScale = Vector3.one * (float)c.Scale;
+    }
+
+    // ---------------- trening na łapach ----------------
+    /// <summary>Nyxa przechodzi na matę stanowiska (pozycja, przodem do Braxa) i staje w gardzie z łapami.</summary>
+    public bool Lapy(Vector3 pozycja, Vector3 doBraxa)
+    {
+        if (!Gotowa || Przejeta || NaLapach) return false;
+        domPozycja = transform.position; domObrot = transform.rotation;
+        transform.position = pozycja; doBraxa.y = 0f;
+        if (doBraxa.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(doBraxa);
+        if (!DlonL) DlonL = Znajdz("mixamorigLeftHand"); if (!DlonP) DlonP = Znajdz("mixamorigRightHand");
+        NaLapach = true; Widoczna(true); akcja = null; jednorazowa = null;
+        return true;
+    }
+
+    /// <summary>Koniec treningu: Nyxa wraca na swoje miejsce przy ringu.</summary>
+    public void KoniecLap()
+    {
+        if (!NaLapach) return;
+        NaLapach = false; transform.position = domPozycja; transform.rotation = domObrot; akcja = null; jednorazowa = null;
+    }
+
+    /// <summary>Jednorazowy ruch Areny (np. zamach łapą przy „DÓŁ”), potem z powrotem garda.</summary>
+    public void Zagraj(string id) { if (NaLapach && Konfiguracja != null && Konfiguracja.Has(id)) jednorazowa = id; }
+
+    void PozaNaLapach(float dt)
+    {
+        string cel = jednorazowa ?? (Konfiguracja.Has("IDLE") ? "IDLE" : "PREFIGHT_IDLE");
+        if (akcja != cel) { akcja = cel; var a = Konfiguracja[cel]; zegar.Start(a, a.StartFrame); rucham = jednorazowa != null; }
+        zegar.Advance(dt * 1000.0, f => rucham ? CombatRules.ActionTempo(Konfiguracja.Character, zegar.Action, f) : CombatRules.ActionSpeed, f => true, !rucham);
+        if (rucham && zegar.Finished) { jednorazowa = null; rucham = false; }
+        czas += dt;
+        var c = zegar.Action;
+        poza.Sample(c.Id, zegar.PoseSeconds, czas, (float)c.TransitionMs / 1000f);
+        poza.transform.localPosition = Vector3.zero;          // na macie bez przesuwania (łapy stoją w miejscu)
+        poza.transform.localRotation = Quaternion.identity;
+        poza.transform.localScale = Vector3.one * (float)c.Scale;
+    }
+
+    /// <summary>Tarcze (1.12 noc): pozycja Nyxy na macie prowadzona przez scenę treningu (krok bliżej przy haku).</summary>
+    public void UstawNaMacie(Vector3 pozycja, Quaternion obrot) { if (NaLapach) { transform.position = pozycja; transform.rotation = obrot; } }
+
+    readonly System.Collections.Generic.Dictionary<string, Transform> kosci = new System.Collections.Generic.Dictionary<string, Transform>();
+    /// <summary>Kość szkieletu Areny po nazwie (np. „mixamorigLeftForeArm”) — do IK rąk z tarczami.</summary>
+    public Transform Kosc(string nazwa)
+    {
+        if (!kosci.TryGetValue(nazwa, out var t) || !t) kosci[nazwa] = t = Znajdz(nazwa);
+        return t;
+    }
+
+    Transform Znajdz(string nazwa)
+    {
+        if (!poza) return null;
+        foreach (var t in poza.GetComponentsInChildren<Transform>(true)) if (t.name == nazwa) return t;
+        return null;
     }
 
     void Widoczna(bool v)
@@ -101,7 +162,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
 
     public string Kontekst(Vector3 p)
     {
-        if (!Gotowa || Przejeta || !walka || walka.Aktywna || !gracz || !gracz.ready || gracz.Paused || BraxMinigra.Trwa) return "";
+        if (!Gotowa || Przejeta || NaLapach || !walka || walka.Aktywna || !gracz || !gracz.ready || gracz.Paused || BraxMinigra.Trwa) return "";
         var d = p - transform.position; d.y = 0f;
         if (d.sqrMagnitude > zasieg * zasieg) return "";
         return walka.Napis(dom);

@@ -45,7 +45,8 @@ def zaplanuj(nazwa):
 class StatystykiObozu(unittest.TestCase):
     def test_stanowiska_placu_zadan_maja_wlasciwa_minigre_i_statystyke(self):
         akcje = json.loads(czytaj(ROOT / "unity-tools/oboz/nowe/gen/punkty_gra.json"))["akcje"]
-        napisy = [a["napis"] for a in akcje if a["czesc"] == "zadania"]
+        # stanowiska = akcje „stanowisko” (napis na tablicy premium to osobna akcja „tylko”)
+        napisy = [a["napis"] for a in akcje if a["czesc"] == "zadania" and a.get("stanowisko")]
         self.assertEqual(len(napisy), 9)
         # F = refleks, R = rytm, S = siła (minigra); si/ko/te/od = siła, kondycja, technika, odporność
         oczekiwane = {

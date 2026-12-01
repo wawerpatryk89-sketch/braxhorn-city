@@ -15,11 +15,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kit import Siatka, UP, zapisz_bin, zapisz_glb, trojkaty, scal_wg_budynku  # noqa: E402
+from kit import Siatka, UP, nrm, zapisz_bin, zapisz_glb, trojkaty, scal_wg_budynku  # noqa: E402
 from geo import bx, bx_dol, walec, stozek, wielokat, graniastoslup, poduszka, bal, obrot, osie, obrotowa, szwy, torus, linka  # noqa: E402
 import paleta  # noqa: E402
 
-PUNKTY = {"modele": [], "akcje": []}
+PUNKTY = {"modele": [], "akcje": [], "ruchome": []}
 
 
 # paczka biblioteki -> katalog w Assets/Source/Prywatne/Miasto (pole "target" w manifeście paczki na gałęzi R1)
@@ -442,12 +442,11 @@ def turniej_hala(s, g, c):
     for e in (-1, 1):
         bx_dol(s, g + "/chodnik", "mosiadz", c + np.array([e * .815, 0, (hz - .1 + z0) / 2]), (.03, .016, hz - .1 - z0 - .01))
     # --- drabinka turnieju przy wejściu (od zachodu, przodem do hali): tablica, którą WYPEŁNIA GRA ---
-    t = c + np.array([-6.4, 0, hz - .9])
-    for e in (-1.4, 1.4):
-        bal(s, g + "/drabinka", t + np.array([e, 0, .08]), t + np.array([e, 2.75, .08]), .07, 10)
-    front = t + np.array([0, 1.75, -.07])
-    bx(s, g + "/drabinka", "deski_skrzynia", front + np.array([0, 0, .035]), (3.1, 1.9, .07))
-    bx(s, g + "/drabinka", "blacha_dach", t + np.array([0, 2.8, .0]), (3.4, .03, .5))
+    # 1.12 wieczór (właściciel: „ta tablica chujowa”): tablica premium — stal, orzech, pas bordo, złote litery,
+    # dwie latarnie nad płytą; na posadzce hali stalowe stopy zamiast kamieni.
+    t = c + np.array([-6.4, 0, hz - .95])
+    front, _, _ = szyld_premium(s, g + "/drabinka", t, np.array([0, 0, -1.]), 3.1, 1.9, .8, None, "DRABINKA TURNIEJU",
+                                kamien=False, lampy=True, daszek=False, id_="turniej/drabinka")
     drabinka(s, g + "/drabinka", front)
     # --- puchar na stole sędziów ---
     pu = c + np.array([1.1, .72 + .05, -5.2])
@@ -464,7 +463,7 @@ NAZWY_RUND = {1: ["FINAŁ"], 2: ["PÓŁFINAŁ", "FINAŁ"], 3: ["ĆWIERĆFINAŁ",
               4: ["1/8 FINAŁU", "ĆWIERĆFINAŁ", "PÓŁFINAŁ", "FINAŁ"]}
 
 
-def uklad_drabinki(n, szer=2.7, wys=1.1, gora=.42):
+def uklad_drabinki(n, szer=2.7, wys=1.0, gora=.34):
     """Układ drabinki pucharowej dla n zawodników (wspólny dla gry i podglądu): kolumny rund od lewej, w ostatniej
     zwycięzca. Zwraca listę pól (runda, nr, u, v, w, h) i liczbę rund. u, v = środek pola na desce (m)."""
     P = 1
@@ -512,10 +511,9 @@ def drabinka(s, g, front):
                 L(xm, v, xm, v2); L(xm, (v + v2) / 2, un - wn / 2, (v + v2) / 2)
     for r in range(R + 1):
         u = po[(r, 0)][0]
-        napis("turniej/drabinka/naglowek%d" % r, front + np.array([u, .56, 0]), (NAZWY_RUND[R] + ["ZWYCIĘZCA"])[r], 0,
-              po[(r, 0)][2], .1, (.85, .80, .62))
-    napis("turniej/drabinka", front + np.array([0, .82, 0]), "DRABINKA TURNIEJU", 0, 2.6, .2)
-    napis("turniej/drabinka/status", front + np.array([0, -.81, 0]), "TURNIEJ W 7. DNIU OBOZU", 0, 2.6, .11, (.85, .80, .62))
+        napis("turniej/drabinka/naglowek%d" % r, front + np.array([u, .45, 0]), (NAZWY_RUND[R] + ["ZWYCIĘZCA"])[r], 0,
+              po[(r, 0)][2], .1, ZLOTO)
+    napis("turniej/drabinka/status", front + np.array([0, -.8, 0]), "TURNIEJ W 7. DNIU OBOZU", 0, 2.6, .11, ZLOTO)
 
 
 def krzeslo(s, g, p, yaw):
@@ -605,6 +603,83 @@ PLAC_X = 52.0
 
 
 TABLICA_Y = 2.85                                               # środek deski tablicy stanowiska (m nad gruntem)
+ZLOTO = (.93, .78, .42)                                        # litery tablic premium (złote na orzechu)
+KREM = (.95, .91, .80)
+
+
+def wiersze(t, mx=12):
+    """Ten sam podział co BraxObozNowe.Wiersze i podgląd: ≤ mx znaków — jeden wiersz, inaczej dwa wiersze o możliwie
+    równej długości, a gdy nadal > 16 znaków — trzy."""
+    if len(t) <= mx:
+        return [t]
+    w = t.split(" "); L = lambda a, b: " ".join(w[a:b])
+    b2, d2 = None, 1e9
+    for i in range(1, len(w)):
+        d = max(len(L(0, i)), len(L(i, len(w))))
+        if d < d2:
+            d2, b2 = d, [L(0, i), L(i, len(w))]
+    if b2 and d2 <= 16:
+        return b2
+    b3, d3 = b2 or [t], 1e9
+    for i in range(1, len(w)):
+        for j in range(i + 1, len(w)):
+            d = max(len(L(0, i)), len(L(i, j)), len(L(j, len(w))))
+            if d < d3:
+                d3, b3 = d, [L(0, i), L(i, j), L(j, len(w))]
+    return b3
+
+
+def szyld_premium(s, g, c, d, szer, wys, y_dol, tekst, naglowek="BRAXHORN", kamien=True, lampy=False, daszek=True,
+                  id_=None, wys_tekstu=None):
+    """Tablica premium obozu (1.12 wieczór, właściciel: „szyld … zrobić bardziej premium”, „tablica chujowa”):
+    stalowe słupy na kamiennych cokołach (albo na stalowych stopach w hali), płyta z ciemnego orzecha w stalowej ramie,
+    pas bordo z nagłówkiem, złote litery, daszek z blachy, opcjonalnie dwie latarnie nad płytą.
+    c = punkt na gruncie pod środkiem tablicy, d = kierunek do widza (poziomy), y_dol = spód płyty nad gruntem.
+    Zwraca (środek przedniej ściany płyty, wektor wzdłuż płyty r, yaw napisu Unity) — do napisów i elementów płyty."""
+    c = np.asarray(c, float); d = np.asarray(d, float); d = d / np.linalg.norm(d)
+    f = -d; r = np.cross(UP, f); r = r / np.linalg.norm(r)
+    yaw_b = math.degrees(math.atan2(r[2], r[0]))                     # osie(yaw): ex = r
+    yaw_t = math.degrees(math.atan2(-d[0], -d[2])) % 360              # Unity: obrót·(0,0,−1) = d
+    gora = y_dol + wys; sl = szer / 2 + .09
+    for e in (-1, 1):
+        q = c + r * e * sl
+        if kamien:
+            bx_dol(s, g, "kamien", q, (.46, .9, .46), yaw_b)
+            bx_dol(s, g, "kamien_plyta", q + UP * .9, (.54, .07, .54), yaw_b)
+            y0 = .97
+        else:
+            bx_dol(s, g, "stal_czarna", q, (.42, .025, .32), yaw_b)              # stopa na posadzce
+            y0 = .025
+        bx_dol(s, g, "stal_czarna", q + UP * y0, (.13, gora + .32 - y0, .13), yaw_b)
+        bx_dol(s, g, "stal_czarna", q + UP * (gora + .32), (.17, .03, .17), yaw_b)   # czapka słupa
+    srodek = c + UP * (y_dol + wys / 2)
+    bx(s, g, "drewno_orzech", srodek, (szer, wys, .08), yaw_b)                       # płyta (przód: d·.04)
+    for y in (y_dol - .035, gora + .035):                                             # rama: listwy góra i dół
+        bx(s, g, "stal_czarna", c + UP * y, (szer + .05, .07, .11), yaw_b)
+    for e in (-1, 1):
+        bx(s, g, "stal_czarna", c + r * e * (szer / 2 + .0225) + UP * (y_dol + wys / 2), (.045, wys, .11), yaw_b)
+    przod = srodek + d * .04
+    h_pas = min(.34, wys * .3) if naglowek else 0
+    if naglowek:                                                                       # pas bordo z nagłówkiem
+        p_pas = c + UP * (gora - .05 - h_pas / 2) + d * .046
+        bx(s, g, "blacha_bordo", p_pas, (szer - .16, h_pas, .012), yaw_b)
+        napis((id_ or g) + "/naglowek", p_pas + d * .006, naglowek, yaw_t, szer * .6, h_pas * .62, KREM)
+    if tekst:
+        v_dol = y_dol + .08; v_gora = gora - .05 - h_pas - .06
+        napis(id_ or g, c + UP * ((v_dol + v_gora) / 2) + d * .04, tekst, yaw_t, szer - .3,
+              wys_tekstu or (v_gora - v_dol) * .9, ZLOTO)
+    if daszek:                                                                         # wsporniki na czapkach słupów
+        for e in (-1, 1):
+            bx(s, g, "stal_czarna", c + r * e * sl + UP * (gora + .375) + d * .12, (.05, .05, .44), yaw_b)
+        bx(s, g, "blacha_dach", c + UP * (gora + .415) + d * .14, (szer + .5, .035, .56), yaw_b)
+    if lampy:                                                                          # latarnie na wysięgnikach z ramy
+        for e in (-.3, .3):
+            a = c + r * e * szer + UP * (gora + .07) + d * .05
+            b = a + d * .5 + UP * .25
+            walec(s, g, "stal_czarna", a, b, .018, 8)
+            bx(s, g, "stal_czarna", b + UP * -.035, (.26, .07, .16), yaw_b)
+            bx(s, g, "lampa_klosz", b + UP * -.076, (.22, .012, .12), yaw_b)
+    return przod, r, yaw_t
 
 
 def stanowisko(s, g, z, nazwa, opis, szer=10.0, gl=8.0, mata="guma"):
@@ -614,17 +689,13 @@ def stanowisko(s, g, z, nazwa, opis, szer=10.0, gl=8.0, mata="guma"):
     for e in (-1, 1):
         bal(s, g + "/obrzeze", c + np.array([-szer / 2 + .12, .1, e * (gl / 2 - .12)]), c + np.array([szer / 2 - .12, .1, e * (gl / 2 - .12)]), .1, 10)
         bal(s, g + "/obrzeze", c + np.array([e * (szer / 2 - .12), .1, -gl / 2 + .12]), c + np.array([e * (szer / 2 - .12), .1, gl / 2 - .12]), .094, 10)
-    # tablica od strony obozu (zachód): dwa słupy, deska z daszkiem.
-    # 1.12 (filmy właściciela: „WAI ADŁO UNI ÓW”): słupy przecinały napis — deska stoi PRZED słupami (od obozu),
-    # szersza i wyższa, napis w grze leży na jej przedniej ścianie (pos akcji = środek przedniej ściany).
-    # 1.12 wieczór (właściciel: szyldy „za niskie”): spód deski 2,42 m nad gruntem — nad głową Braxa (1,85 m).
-    t = c + np.array([-szer / 2 - .6, 0, 0])
-    for e in (-.7, .7):
-        bal(s, g + "/tablica", t + np.array([0, 0, e]), t + np.array([0, TABLICA_Y + .55, e]), .07, 10)
-    przod = t + np.array([-.07 - .07, 0, 0])                   # przednia ściana deski: 7 cm przed osią słupów
-    bx(s, g + "/tablica", "deski_skrzynia", przod + np.array([.035, TABLICA_Y, 0]), (.07, .86, 1.96))
-    bx(s, g + "/tablica", "blacha_dach", t + UP * (TABLICA_Y + .5) + np.array([-.06, 0, 0]), (.5, .03, 2.1))
-    PUNKTY["akcje"].append({"id": g, "pos": (przod + UP * TABLICA_Y).tolist(), "napis": nazwa, "opis": opis})
+    # Tablica od strony obozu (zachód) — premium (1.12 wieczór): stalowe słupy na kamiennych cokołach, płyta z orzecha,
+    # pas bordo „ZADANIE n”, złote litery, daszek. Spód płyty 2,4 m (nad głową Braxa 1,85 m). Napis w grze = akcja
+    # „tylko” na przedniej ścianie płyty; stanowisko treningu = osobna akcja „stanowisko” na środku maty.
+    nr = [k for k, *_ in ZADANIA].index(g.split("/")[-1]) + 1 if g.split("/")[-1] in [k for k, *_ in ZADANIA] else 0
+    szyld_premium(s, g + "/tablica", c + np.array([-szer / 2 - .75, 0, 0]), np.array([-1., 0, 0]), 2.3, 1.05, 2.4,
+                  "|".join(wiersze(nazwa, 12)), "ZADANIE %d" % nr if nr else "BRAXHORN", id_=g + "/tablica")
+    PUNKTY["akcje"].append({"id": g, "pos": c.tolist(), "napis": nazwa, "opis": opis, "stanowisko": True})
     return c
 
 
@@ -842,18 +913,195 @@ def gruszki(s, g, c):
     rekwizyty(s, g, c, "recznik_bordo")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# SPRZĘT DO TARCZ (1.12 wieczór, właściciel: „tam gdzie tarcze muszą być tarcze … z prawdziwego materiału, ze skóry,
+# jakieś gąbki … żeby mieli czym ćwiczyć, żeby to było funkcjonalne, można było to złapać”). Paczek sklepu z łapami
+# w buildzie obozu nie ma, więc sprzęt jest z kodu: łapy bokserskie (skóra czarno-złota na piance), tarcze tajskie
+# (czerwona skóra, czarny tył z uchwytami), tarcza do kopnięć, rękawice. Każdy element budowany w układzie własnym:
+# początek = chwyt (dłoń), +z = strona do uderzeń, +y = palce / góra; potem obracany na hak stojaka.
+# Łapy są RUCHOME (grupy „sprzet_…”): w grze Nyxa bierze je ze stojaka i trzyma Braxowi (BraxObozTarcze).
+# ---------------------------------------------------------------------------------------------------------------------
+Zz = np.array([0, 0, 1.])
+
+
+def wstaw(s, zrodlo, R, T):
+    """Kopiuje siatki z pomocniczej Siatki do s, obracając (R 3×3) i przesuwając (T): pozycje, normalne, styczne."""
+    R = np.asarray(R, float); T = np.asarray(T, float)
+    for (g, m), c in zrodlo.dane().items():
+        d = s._c(g, m); b = len(d["v"])
+        d["v"] += [tuple(R @ np.array(v) + T) for v in c["v"]]
+        d["n"] += [tuple(R @ np.array(n)) for n in c["n"]]
+        d["t"] += [tuple(R @ np.array(t[:3])) + (t[3],) for t in c["t"]]
+        d["uv"] += list(c["uv"]); d["uv1"] += list(c["uv1"])
+        d["i"] += [b + i for i in c["i"]]
+
+
+def baza_obrotu(przod, gora):
+    """R: kolumny = osie lokalne (x, y, z) w świecie; z = przod, y = gora (ortogonalizowana)."""
+    z = nrm(przod); y = nrm(np.asarray(gora, float) - z * np.dot(gora, z)); x = np.cross(y, z)
+    return np.column_stack([x, y, z])
+
+
+def lapa(g, strona=1):
+    """Łapa bokserska: owalna poduszka na piance (czarna skóra), złote koło celu, kieszeń na dłoń i mankiet."""
+    t = Siatka()
+    prof = [(0, -.035), (.10, -.035), (.12, -.015), (.126, .01), (.12, .036), (.1, .056), (.06, .066), (0, .069)]
+    obrotowa(t, g, "skora_czarna", np.zeros(3), prof, 22, os_=Zz)
+    for (gg, m), c in t.dane().items():                                         # owal: 0,85 szerokości
+        c["v"][:] = [(v[0] * .85, v[1] * 1.05, v[2]) for v in c["v"]]
+    walec(t, g, "skora_zlota", np.array([0, .01, .0655]), np.array([0, .01, .0715]), .052, 20)        # cel
+    walec(t, g, "skora_czarna", np.array([0, .01, .0715]), np.array([0, .01, .0725]), .02, 14)        # środek celu
+    bx(t, g, "skora_czarna", np.array([0, -.005, -.06]), (.15, .14, .05))                             # kieszeń na dłoń
+    bx(t, g, "skora_zlota", np.array([0, .06, -.087]), (.15, .025, .006))                             # lamówka kieszeni
+    walec(t, g, "skora_czarna", np.array([0, -.08, -.05]), np.array([0, -.16, -.05]), .045, 14)       # mankiet
+    walec(t, g, "skora_zlota", np.array([0, -.155, -.05]), np.array([0, -.165, -.05]), .047, 14, kapsle=False)
+    return t
+
+
+RX90 = np.column_stack([[1., 0, 0], [0, 0, 1.], [0, -1., 0]])          # obrót o +90° wokół x: grubość poduszki (+y) → +z
+
+
+def _obrys_zaokraglony(w, l, r, n_luk=8):
+    """Obrys prostokąta w × l z zaokrąglonymi narożnikami (promień r), w kółko przeciwnie do zegara, środek (0, 0)."""
+    pkt = []
+    for cx, cy, a0 in ((w / 2 - r, l / 2 - r, 0), (-w / 2 + r, l / 2 - r, 90), (-w / 2 + r, -l / 2 + r, 180), (w / 2 - r, -l / 2 + r, 270)):
+        for k in range(n_luk + 1):
+            a = math.radians(a0 + 90 * k / n_luk)
+            pkt.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pkt
+
+
+def poduszka_tajska(t, g, m_przod, m_tyl, c, w=.21, l=.40, h_tyl=.03, h=.11, r=.06, pierscienie=9):
+    """Poduszka tarczy tajskiej: płaski tył (czarna skóra) i wypukły przód z grubej pianki obszyty skórą — przekrój
+    jak u prawdziwej tarczy (płasko na środku, mocno zaokrąglone brzegi). c = środek tyłu, grubość wzdłuż +z.
+    Normalne gładkie z siatki parametrycznej, UV w metrach (rzut na płaszczyznę tarczy)."""
+    c = np.asarray(c, float); ob = _obrys_zaokraglony(w, l, r); n = len(ob)
+    Z = np.array([0, 0, 1.])
+    def wys(lam):                                     # profil przodu: brzeg na h_tyl, środek na h
+        return h_tyl + (h - h_tyl) * (1 - min(1.0, lam) ** 4) ** .4
+    # przód: pierścienie od brzegu (lam = 1) do środka (lam = 0)
+    lams = [1 - (k / pierscienie) ** 1.6 for k in range(pierscienie + 1)]
+    P = [[c + np.array([x * lam, y * lam, wys(lam)]) for (x, y) in ob] for lam in lams]
+    N = []
+    for i, lam in enumerate(lams):
+        rz = []
+        for j in range(n):
+            a = P[i][(j + 1) % n] - P[i][j - 1]                                  # wzdłuż pierścienia
+            b = (P[min(i + 1, pierscienie)][j] - P[max(i - 1, 0)][j]) if lam > 0 else np.array([-ob[j][0], -ob[j][1], 0.])
+            v = np.cross(a, b); v = v if v[2] >= 0 else -v
+            rz.append(nrm(v) if np.linalg.norm(v) > 1e-9 else Z)            # środek (pierścień w punkt): normalna przodu
+        N.append(rz)
+    pts, ns, ts, uv, idx = [], [], [], [], []
+    for i in range(pierscienie + 1):
+        for j in range(n):
+            pts.append(P[i][j]); ns.append(N[i][j]); ts.append((1., 0, 0)); uv.append((P[i][j][0] - c[0], P[i][j][1] - c[1]))
+    for i in range(pierscienie):
+        for j in range(n):
+            a, b = i * n + j, i * n + (j + 1) % n
+            a2, b2 = (i + 1) * n + j, (i + 1) * n + (j + 1) % n
+            idx += [a, b, b2, a, b2, a2]
+    t.tri_list(g, m_przod, pts, ns, ts, uv, None, idx)
+    # bok tyłu (pas czarnej skóry od 0 do h_tyl) i płaski tył
+    pts, ns, ts, uv, idx = [], [], [], [], []
+    obwod = 0.
+    for j in range(n + 1):
+        x, y = ob[j % n]; nx, ny = x - math.copysign(min(abs(x), w / 2 - r), x), y - math.copysign(min(abs(y), l / 2 - r), y)
+        nn = nrm(np.array([nx, ny, 0.]) + np.array([x, y, 0.]) * 1e-3)
+        if j: obwod += math.dist(ob[j % n], ob[j - 1])
+        pts += [c + np.array([x, y, 0.]), c + np.array([x, y, h_tyl])]; ns += [nn, nn]; ts += [(0, 0, 1.)] * 2; uv += [(obwod, 0), (obwod, h_tyl)]
+    for j in range(n):
+        idx += [2 * j, 2 * j + 2, 2 * j + 3, 2 * j, 2 * j + 3, 2 * j + 1]
+    t.tri_list(g, m_tyl, pts, ns, ts, uv, None, idx)
+    pts = [c] + [c + np.array([x, y, 0.]) for (x, y) in ob]
+    idx = []
+    for j in range(n):
+        idx += [0, 1 + (j + 1) % n, 1 + j]
+    t.tri_list(g, m_tyl, pts, -Z, (1., 0, 0), [(p[0] - c[0], p[1] - c[1]) for p in pts], None, idx)
+
+
+def tarcza_tajska(g, kol="skora_czerwona"):
+    """Tarcza tajska 40 × 21 × 11 cm: wypukła poduszka z grubej pianki obszyta skórą (kolor), czarny płaski tył,
+    dwa paski na przedramię i uchwyt przy górnym końcu (jak w prawdziwych tarczach: przedramię pod paskami, dłoń
+    zaciśnięta na uchwycie). Początek = środek uchwytu (punkt chwytu dłoni), +y = od łokcia do dłoni (wzdłuż
+    przedramienia), +z = strona do uderzeń. Tył poduszki 3,5 cm przed uchwytem, przód 14,5 cm; środek poduszki
+    11 cm pod uchwytem (y = −0,11)."""
+    t = Siatka()
+    poduszka_tajska(t, g, kol, "skora_czarna", np.array([0, -.11, .035]))
+    for y in (-.23, -.08):                                                       # paski na przedramię (rzep)
+        bx(t, g, "skora_czarna", np.array([0, y, .028]), (.18, .045, .012))
+    walec(t, g, "stal_czarna", np.array([-.06, 0, 0]), np.array([.06, 0, 0]), .012, 10)             # uchwyt
+    for e in (-.06, .06):
+        walec(t, g, "stal_czarna", np.array([e, 0, 0]), np.array([e, 0, .034]), .008, 8)
+    return t
+
+
+def tarcza_kopniecia(g):
+    """Tarcza do kopnięć 60 × 36 × 14 cm: czarna skóra, bordowy panel z przodu, dwa uchwyty z tyłu."""
+    t = Siatka()
+    tt = Siatka(); poduszka(tt, g, "skora_czarna", np.zeros(3), (.36, .14, .60), 0, .035)
+    wstaw(t, tt, RX90, np.zeros(3))
+    bx(t, g, "skora_bordo", np.array([0, 0, .1425]), (.26, .44, .006))
+    for y in (-.12, .12):
+        walec(t, g, "skora_czarna", np.array([-.1, y, -.03]), np.array([.1, y, -.03]), .016, 8)
+        for e in (-.1, .1):
+            walec(t, g, "skora_czarna", np.array([e, y, -.03]), np.array([e, y, -.001]), .014, 8)
+    return t
+
+
+def rekawica(g, kol="skora_czerwona"):
+    """Rękawica bokserska: pięść (spłaszczona elipsoida), kciuk, mankiet; początek = mankiet, +y = palce."""
+    t = Siatka()
+    obrotowa(t, g, kol, np.array([0, .02, 0]), _elipsa(.062, .095, 10), 16)
+    for (gg, m), c in t.dane().items():
+        c["v"][:] = [(v[0] * .9, v[1] + .04, v[2] * 1.08) for v in c["v"]]
+    obrotowa(t, g, kol, np.array([.055, .07, .02]), _elipsa(.022, .04, 6), 10)
+    walec(t, g, kol, np.array([0, -.06, 0]), np.array([0, .03, 0]), .05, 14)
+    walec(t, g, "skora_biala", np.array([0, -.062, 0]), np.array([0, -.045, 0]), .056, 14, kapsle=False)
+    return t
+
+
 def tarcze(s, g, c):
-    # podest z desek do pracy z trenerem + stojak na tarcze i łapy (modele z biblioteki)
+    """Stanowisko TARCZE I ŁAPY: podest z matą trenera, stalowy stojak na sprzęt z hakami (łapy, tarcze tajskie,
+    tarcza do kopnięć, rękawice). Łapy wiszą najniżej — Nyxa zdejmuje je na trening z Braxem."""
     bx_dol(s, g, "deski_podest", c + np.array([-.8, .07, 0]), (5.0, .12, 5.0))
     bx_dol(s, g, "mata_bordo", c + np.array([-.8, .19, 0]), (4.7, .03, 4.7))       # mata trenera (nie biała)
-    p = c + np.array([3.4, .07, 0])
-    for e in (-1.1, 1.1):
-        bal(s, g, p + np.array([0, 0, e]), p + np.array([0, 1.7, e]), .07, 10)
-    for y in (.6, 1.2):
-        bx(s, g, "deski_skrzynia", p + UP * y, (.4, .04, 2.4))
-    for i, (pl, pk) in enumerate((("lapa_bokserska_czarno_zlota_1.glb", "braxhorn-sklep-boks-01"), ("lapa_bokserska_czarno_zlota_2.glb", "braxhorn-sklep-boks-01"),
-                                  ("tarcza_thai_czarno_zlota_1.glb", "braxhorn-sklep-boks-01"), ("tarcza_thai_czerwona_1.glb", "braxhorn-sklep-boks-02"))):
-        model(pl, pk, p + np.array([0, .64 if i < 2 else 1.24, -.6 + 1.2 * (i % 2)]), 90, 1, "tarcze i łapy na stojaku")
+    p = c + np.array([3.35, .07, 0])                                              # stojak: oś wzdłuż z, przodem na zachód
+    W = np.array([-1., 0, 0])
+    for e in (-1.25, 1.25):
+        bx_dol(s, g, "stal_czarna", p + np.array([0, 0, e]), (.5, .03, .08))                 # stopa
+        bx_dol(s, g, "stal_czarna", p + np.array([0, .03, e]), (.06, 1.92, .06))            # słup
+    for y in (.95, 1.55):
+        bx(s, g, "stal_czarna", p + np.array([0, y, 0]), (.05, .05, 2.62))                  # belka z hakami
+    bx(s, g, "deski_podest", p + np.array([-.05, .45, 0]), (.4, .04, 2.5))                  # półka na rękawice
+    haki = {}
+    for y in (.95, 1.55):
+        for z in (-.9, -.3, .3, .9):
+            h = p + np.array([-.025, y, z])
+            walec(s, g, "stal_ocynk", h, h + np.array([-.12, .03, 0]), .008, 6)               # hak
+            haki[(y, z)] = h + np.array([-.12, .0, 0])
+    # łapy (ruchome) na dolnej belce, strona do uderzeń na zachód (do maty), palce do góry
+    for i, (z, id_) in enumerate(((-.3, "lapa_l"), (.3, "lapa_p"))):
+        uchwyt = haki[(.95, z)] + np.array([-.04, -.14, 0])
+        R = baza_obrotu(W, UP)
+        wstaw(s, lapa("sprzet_" + id_ + "/lapa"), R, uchwyt)
+        PUNKTY["ruchome"].append({"id": id_, "grupa": "sprzet_" + id_, "pos": [round(float(v), 4) for v in uchwyt],
+                                  "przod": [float(v) for v in W], "gora": [0., 1., 0.]})
+    # tarcze tajskie (ruchome, 1.12 noc — właściciel 21:36: jedna osoba trzyma tarcze, druga bije dwa ciosy rękami
+    # albo nogami, w górną albo dolną tarczę) wiszą uchwytem na skrajnych hakach; punkt = uchwyt, +z = strona do uderzeń
+    for z, id_ in ((-.9, "tarcza_p"), (.9, "tarcza_l")):
+        uchwyt = haki[(.95, z)] + np.array([.02, .045, 0])                     # uchwyt leży na końcu haka
+        wstaw(s, tarcza_tajska("sprzet_" + id_ + "/tarcza", "skora_czerwona"), baza_obrotu(W, UP), uchwyt)
+        PUNKTY["ruchome"].append({"id": id_, "grupa": "sprzet_" + id_, "pos": [round(float(v), 4) for v in uchwyt],
+                                  "przod": [float(v) for v in W], "gora": [0., 1., 0.]})
+    wstaw(s, tarcza_kopniecia(g + "/tarcze"), baza_obrotu(W, UP), haki[(1.55, -.3)] + np.array([-.05, -.36, -.3]))
+    for z, kol in ((.3, "skora_czerwona"), (.9, "skora_niebieska")):              # rękawice na górnych hakach
+        wstaw(s, rekawica(g + "/rekawice", kol), baza_obrotu(W, np.array([0, -1., 0])), haki[(1.55, z)] + np.array([-.05, -.05, 0]))
+    for z in (-.7, -.45):                                                         # para rękawic na półce
+        wstaw(s, rekawica(g + "/rekawice", "skora_czarna"), baza_obrotu(UP, np.array([-1., 0, 0])), p + np.array([-.08, .53, z]))
+    # miejsca treningu z łapami: Nyxa na wschodniej części maty przodem na zachód, Brax naprzeciw
+    m = c + np.array([-.8, .22, 0])
+    PUNKTY["akcje"].append({"id": "zadania/tarcze/nyxa", "pos": [round(float(v), 4) for v in m + np.array([.7, 0, 0])], "punkt": True})
+    PUNKTY["akcje"].append({"id": "zadania/tarcze/brax", "pos": [round(float(v), 4) for v in m + np.array([-.7, 0, 0])], "punkt": True})
     rekwizyty(s, g, c, "recznik_bordo")
 
 
@@ -867,6 +1115,9 @@ def wspinaczka(s, g, c):
     for x in (-.8, .8):
         walec(s, g, "materac", c + np.array([x, 5.4, 0]), c + np.array([x, .3, 0]), .025, 8)
         bx(s, g, "skora_czerwona", c + np.array([x, 5.25, 0]), (.08, .05, .08))
+    # lina do wspinaczki w grze (BraxObozLina): zachodnia lina, dół 0,3 m, góra 5,4 m
+    PUNKTY["akcje"].append({"id": "zadania/lina/lina", "pos": [round(float(v), 4) for v in c + np.array([-.8, .3, 0])],
+                            "punkt": True, "gora": 5.4})
     rekwizyty(s, g, c)
 
 
@@ -1231,6 +1482,32 @@ def kontekst(s):
     bx_dol(s, "_kontekst/teren", "teren", np.array([0., -.2, -20.]), (260, .2, 280))
 
 
+# Tablice premium dawnej części obozu (1.12 wieczór): zamiast drewnianych tablic z BraxObozCampus.Sign().
+# Stanowiska = te same co Station(...) w BraxObozTrainingStations.cs (test pilnuje zgodności liczb): tablica na północnej
+# krawędzi maty, przodem na południe. Napis bez dopisków technicznych („ORYGINALNY MODEL 3D” nie trafia na tablicę).
+SZYLDY_STANOWISK = [
+    ("Rozgrzewka i mobilność", -12, 30, 14, 8, "ROZGRZEWKA I MOBILNOŚĆ"),
+    ("Drążki", 35, 34, 12, 10, "DRĄŻKI"),
+    ("Poręcze", 35, 19, 12, 10, "PORĘCZE"),
+    ("Stopnie treningowe", 35, 4, 12, 10, "STOPNIE TRENINGOWE"),
+    ("Pchanie sań — dwa tory", 35, -18, 12, 26, "PCHANIE SAŃ"),
+    ("Opony do przewracania — ORYGINALNY MODEL 3D", 35, -45, 12, 10, "OPONY DO PRZEWRACANIA"),
+    ("Liny treningowe", 12, 28, 12, 10, "LINY TRENINGOWE"),
+]
+
+
+def szyldy(s):
+    """Część gry „szyldy”: wjazd (PRZYJAZDY przy przystanku, z latarniami), bieżnia 100 M i 7 stanowisk dawnej części."""
+    S = np.array([0, 0, -1.])
+    szyld_premium(s, "szyldy/przyjazdy", np.array([26., 0, -84.]), S, 4.6, 1.2, 2.45, "PRZYJAZDY", "BRAXHORN",
+                  lampy=True, id_="szyldy/przyjazdy")
+    szyld_premium(s, "szyldy/bieznia100", np.array([61., 0, -70.]), S, 3.0, .95, 2.4, "100 M", "BIEŻNIA",
+                  id_="szyldy/bieznia100")
+    for i, (_, x, z, w, d, tekst) in enumerate(SZYLDY_STANOWISK):
+        szyld_premium(s, "szyldy/stanowisko%d" % i, np.array([x, 0, z + d / 2 + .1]), S, 4.2, 1.05, 2.4,
+                      "|".join(wiersze(tekst, 12)), "BRAXHORN", id_="szyldy/stanowisko%d" % i)
+
+
 def szyld_podglad(s, label, p, szer):
     """TYLKO PODGLĄD: wierna kopia BraxObozCampus.Sign() (gra buduje tablicę w C#): 4 deski 0,16 m na 0,12 m grubości,
     dwa słupy z bali r 0,12 m od gruntu do 0,26 m nad środkiem deski, napis od południa. p = środek deski (m)."""
@@ -1251,6 +1528,7 @@ CZESCI = {
     "zadania": plac_zadan,
     "domek": lambda s: domek_wnetrze(s, "domek1", np.array([0., 0., 0.]), 0),
     "kontekst": kontekst,
+    "szyldy": szyldy,
     # tylko podgląd: tablica przystanku z gry (BraxObozCampus: Sign(t,"BRAXHORN · PRZYJAZDY",(26, SignCentreY, -84), 5))
     "szyld_przystanek": lambda s: szyld_podglad(s, "BRAXHORN · PRZYJAZDY", (26, 2.75, -84), 5),
     "szyld_przystanek_stary": lambda s: szyld_podglad(s, "BRAXHORN · PRZYJAZDY", (26, 2.1, -84), 5),
@@ -1275,7 +1553,7 @@ def maska_siatki(out):
 # obecne wyposażenie (łóżka IKEA, szafki, aneks z jego modeli) czy dokładamy tylko drobiazgi.
 DOMKI = [("Domek 1", -60, -18, -90), ("Domek 2", -60, -36, -90), ("Domek 3", -42, -18, 90), ("Domek 4", -42, -36, 90)]
 CZESCI_GRY = {
-    "byk": byk_plot, "arena1": arena1, "arena2": arena2, "arena3": arena3, "zadania": plac_zadan,
+    "byk": byk_plot, "arena1": arena1, "arena2": arena2, "arena3": arena3, "zadania": plac_zadan, "szyldy": szyldy,
     "domki": lambda s: [domek_wnetrze(s, "domek%d" % (i + 1), np.array([x, 0., z]), -y, pokaz_skorupe=False)
                         for i, (_, x, z, y) in enumerate(DOMKI)],
 }
@@ -1302,9 +1580,9 @@ def gra(out, sr_plik):
     global PUNKTY
     (out / "czesci").mkdir(parents=True, exist_ok=True)
     pal = paleta_gry(sr_plik)
-    wszystkie = {"modele": [], "akcje": []}
+    wszystkie = {"modele": [], "akcje": [], "ruchome": []}
     for nazwa, fn in CZESCI_GRY.items():
-        PUNKTY = {"modele": [], "akcje": []}
+        PUNKTY = {"modele": [], "akcje": [], "ruchome": []}
         s = Siatka(); fn(s)
         uzyte = sorted({m for (g, m) in s.dane()})
         zapisz_bin(scal_wg_budynku(s), {m: pal[m] for m in uzyte}, out / "czesci" / (nazwa + ".bin"), [0.0, 0.0],

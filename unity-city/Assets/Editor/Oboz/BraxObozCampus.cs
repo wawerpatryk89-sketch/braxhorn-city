@@ -152,8 +152,8 @@ public static partial class BraxObozEnvironment
             BraxObozStructureAuthoring.Capture(t,t.GetComponentsInChildren<MeshFilter>(),
                 t.GetComponentsInChildren<Collider>());
             build(t);
-            float signWidth=Mathf.Min(width-1,8);
-            Sign(t,label,new Vector3(0,SignCentreY,depth*.5f),signWidth);
+            // 1.12 wieczór: tablica stanowiska = tablica premium z części „szyldy” (oboz_nowe.py: SZYLDY_STANOWISK,
+            // ta sama pozycja: północna krawędź maty, przodem na południe). Tu bez drewnianej tablicy.
             // This marker records geometry only. Exercise animations are not implemented.
             var station=t.gameObject.AddComponent<BraxObozTrainingStation>();station.label=label;
             station.footprint=new Vector2(width,depth)*K;
@@ -259,7 +259,7 @@ public static partial class BraxObozEnvironment
         // rendered as unbroken cubes through the red running surface.
         // Owner's 6 November follow-up: remove the unnecessary road stripes
         // beside the entrance. Track lane markings remain part of the track.
-        Sign(t,"BRAXHORN · PRZYJAZDY",new Vector3(26,SignCentreY,-84),5);
+        // 1.12 wieczór: tablica PRZYJAZDY = tablica premium z latarniami (część „szyldy”, oboz_nowe.py), w tym samym miejscu.
         foreach(float z in new[]{-110f,-100f,-90f,-80f})Lamp(t,new Vector3(28,0,z));
         // Footpath protection, leaving boarding openings at both coach doors.
         foreach(float z in new[]{-99f,-93f,-86f})

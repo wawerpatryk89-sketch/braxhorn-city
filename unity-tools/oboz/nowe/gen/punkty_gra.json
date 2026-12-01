@@ -99,62 +99,6 @@
    "czesc": "zadania"
   },
   {
-   "plik": "lapa_bokserska_czarno_zlota_1.glb",
-   "pakiet": "braxhorn-sklep-boks-01",
-   "cel": "silownia_boks_01",
-   "pos": [
-    55.4,
-    0.71,
-    -21.6
-   ],
-   "yaw": 90,
-   "skala": 1,
-   "opis": "tarcze i łapy na stojaku",
-   "czesc": "zadania"
-  },
-  {
-   "plik": "lapa_bokserska_czarno_zlota_2.glb",
-   "pakiet": "braxhorn-sklep-boks-01",
-   "cel": "silownia_boks_01",
-   "pos": [
-    55.4,
-    0.71,
-    -20.4
-   ],
-   "yaw": 90,
-   "skala": 1,
-   "opis": "tarcze i łapy na stojaku",
-   "czesc": "zadania"
-  },
-  {
-   "plik": "tarcza_thai_czarno_zlota_1.glb",
-   "pakiet": "braxhorn-sklep-boks-01",
-   "cel": "silownia_boks_01",
-   "pos": [
-    55.4,
-    1.31,
-    -21.6
-   ],
-   "yaw": 90,
-   "skala": 1,
-   "opis": "tarcze i łapy na stojaku",
-   "czesc": "zadania"
-  },
-  {
-   "plik": "tarcza_thai_czerwona_1.glb",
-   "pakiet": "braxhorn-sklep-boks-02",
-   "cel": "silownia_boks_02",
-   "pos": [
-    55.4,
-    1.31,
-    -20.4
-   ],
-   "yaw": 90,
-   "skala": 1,
-   "opis": "tarcze i łapy na stojaku",
-   "czesc": "zadania"
-  },
-  {
    "plik": "rekawice_bokserskie_braxhorn_czarno_zlote.glb",
    "pakiet": "braxhorn-sklep-walka-01",
    "cel": "sklep_walka_01",
@@ -647,11 +591,31 @@
    "czesc": "arena2"
   },
   {
+   "id": "turniej/drabinka/naglowek",
+   "pos": [
+    37.6,
+    2.63,
+    -61.002
+   ],
+   "napis": "DRABINKA TURNIEJU",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 1.8599999999999999,
+   "wys": 0.21080000000000002,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "arena2"
+  },
+  {
    "id": "turniej/drabinka/r0m0",
    "pos": [
     36.817,
-    2.045,
-    -60.97
+    1.99,
+    -60.99
    ],
    "napis": "BRAX",
    "tylko": true,
@@ -670,8 +634,8 @@
    "id": "turniej/drabinka/r0m1",
    "pos": [
     36.817,
-    1.495,
-    -60.97
+    1.49,
+    -60.99
    ],
    "napis": "NYXA",
    "tylko": true,
@@ -690,8 +654,8 @@
    "id": "turniej/drabinka/r1m0",
    "pos": [
     38.167,
-    1.77,
-    -60.97
+    1.74,
+    -60.99
    ],
    "napis": "?",
    "tylko": true,
@@ -710,8 +674,8 @@
    "id": "turniej/drabinka/naglowek0",
    "pos": [
     36.817,
-    2.46,
-    -60.97
+    2.35,
+    -60.99
    ],
    "napis": "FINAŁ",
    "tylko": true,
@@ -720,9 +684,9 @@
    "szer": 0.999,
    "wys": 0.1,
    "kolor": [
-    0.85,
-    0.8,
-    0.62
+    0.93,
+    0.78,
+    0.42
    ],
    "czesc": "arena2"
   },
@@ -730,8 +694,8 @@
    "id": "turniej/drabinka/naglowek1",
    "pos": [
     38.167,
-    2.46,
-    -60.97
+    2.35,
+    -60.99
    ],
    "napis": "ZWYCIĘZCA",
    "tylko": true,
@@ -740,29 +704,9 @@
    "szer": 0.999,
    "wys": 0.1,
    "kolor": [
-    0.85,
-    0.8,
-    0.62
-   ],
-   "czesc": "arena2"
-  },
-  {
-   "id": "turniej/drabinka",
-   "pos": [
-    37.6,
-    2.72,
-    -60.97
-   ],
-   "napis": "DRABINKA TURNIEJU",
-   "tylko": true,
-   "yaw": 0,
-   "pochyl": 0.0,
-   "szer": 2.6,
-   "wys": 0.2,
-   "kolor": [
     0.93,
-    0.89,
-    0.76
+    0.78,
+    0.42
    ],
    "czesc": "arena2"
   },
@@ -770,8 +714,8 @@
    "id": "turniej/drabinka/status",
    "pos": [
     37.6,
-    1.09,
-    -60.97
+    1.1,
+    -60.99
    ],
    "napis": "TURNIEJ W 7. DNIU OBOZU",
    "tylko": true,
@@ -780,9 +724,9 @@
    "szer": 2.6,
    "wys": 0.11,
    "kolor": [
-    0.85,
-    0.8,
-    0.62
+    0.93,
+    0.78,
+    0.42
    ],
    "czesc": "arena2"
   },
@@ -807,102 +751,944 @@
    "czesc": "arena3"
   },
   {
+   "id": "zadania/skoki/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    24.0
+   ],
+   "napis": "ZADANIE 1",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/skoki/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    24.0
+   ],
+   "napis": "SKOKI NA|SKRZYNIE",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "zadania"
+  },
+  {
    "id": "zadania/skoki",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     24.0
    ],
    "napis": "SKOKI NA SKRZYNIE",
    "opis": "dynamika nóg: kopnięcia, wyskok — Kondycja",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/drabinka/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    15.0
+   ],
+   "napis": "ZADANIE 2",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/drabinka/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    15.0
+   ],
+   "napis": "DRABINKA|I PŁOTKI",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/drabinka",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     15.0
    ],
    "napis": "DRABINKA I PŁOTKI",
    "opis": "praca nóg, szybkość — Kondycja",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/skakanka/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    6.0
+   ],
+   "napis": "ZADANIE 3",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/skakanka/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    6.0
+   ],
+   "napis": "SKAKANKA",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/skakanka",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     6.0
    ],
    "napis": "SKAKANKA",
    "opis": "rytm i wytrzymałość — Kondycja",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/wahadlo/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    -3.0
+   ],
+   "napis": "ZADANIE 4",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/wahadlo/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    -3.0
+   ],
+   "napis": "WAHADŁO|UNIKÓW",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/wahadlo",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     -3.0
    ],
    "napis": "WAHADŁO UNIKÓW",
    "opis": "uniki pod ciosem — Technika",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/gruszki/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    -12.0
+   ],
+   "napis": "ZADANIE 5",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/gruszki/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    -12.0
+   ],
+   "napis": "GRUSZKI",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/gruszki",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     -12.0
    ],
    "napis": "GRUSZKI",
    "opis": "szybkość rąk i refleks — Technika",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    -21.0
+   ],
+   "napis": "ZADANIE 6",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    -21.0
+   ],
+   "napis": "TARCZE I ŁAPY|Z TRENEREM",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/tarcze",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     -21.0
    ],
    "napis": "TARCZE I ŁAPY Z TRENEREM",
    "opis": "kombinacje na łapach i tarczach thai — Technika",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/nyxa",
+   "pos": [
+    51.9,
+    0.22,
+    -21.0
+   ],
+   "punkt": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/brax",
+   "pos": [
+    50.5,
+    0.22,
+    -21.0
+   ],
+   "punkt": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/lina/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    -30.0
+   ],
+   "napis": "ZADANIE 7",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/lina/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    -30.0
+   ],
+   "napis": "WSPINACZKA|PO LINIE",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/lina",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     -30.0
    ],
    "napis": "WSPINACZKA PO LINIE",
    "opis": "siła chwytu i ramion — Siła",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/lina/lina",
+   "pos": [
+    51.2,
+    0.3,
+    -30.0
+   ],
+   "punkt": true,
+   "gora": 5.4,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/bale/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    -39.0
+   ],
+   "napis": "ZADANIE 8",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/bale/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    -39.0
+   ],
+   "napis": "NOSZENIE|BALI I WORKÓW",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/bale",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     -39.0
    ],
    "napis": "NOSZENIE BALI I WORKÓW",
    "opis": "siła całego ciała — Siła",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/przeciaganie/tablica/naglowek",
+   "pos": [
+    46.198,
+    3.2425,
+    -48.0
+   ],
+   "napis": "ZADANIE 9",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.38,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/przeciaganie/tablica",
+   "pos": [
+    46.21,
+    2.7525,
+    -48.0
+   ],
+   "napis": "PRZECIĄGANIE|LINY",
+   "tylko": true,
+   "yaw": 90.0,
+   "pochyl": 0.0,
+   "szer": 1.9999999999999998,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
    "czesc": "zadania"
   },
   {
    "id": "zadania/przeciaganie",
    "pos": [
-    46.26,
-    2.85,
+    52.0,
+    0.0,
     -48.0
    ],
    "napis": "PRZECIĄGANIE LINY",
    "opis": "zawody z zawodnikiem — Siła",
+   "stanowisko": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "szyldy/przyjazdy/naglowek",
+   "pos": [
+    26.0,
+    3.43,
+    -84.052
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.76,
+   "wys": 0.21080000000000002,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/przyjazdy",
+   "pos": [
+    26.0,
+    2.865,
+    -84.04
+   ],
+   "napis": "PRZYJAZDY",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 4.3,
+   "wys": 0.6030000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/bieznia100/naglowek",
+   "pos": [
+    61.0,
+    3.1575,
+    -70.052
+   ],
+   "napis": "BIEŻNIA",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 1.7999999999999998,
+   "wys": 0.1767,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/bieznia100",
+   "pos": [
+    61.0,
+    2.7175,
+    -70.04
+   ],
+   "napis": "100 M",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.7,
+   "wys": 0.4274999999999997,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko0/naglowek",
+   "pos": [
+    -12.0,
+    3.2425,
+    34.048
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.52,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko0",
+   "pos": [
+    -12.0,
+    2.7525,
+    34.06
+   ],
+   "napis": "ROZGRZEWKA|I MOBILNOŚĆ",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 3.9000000000000004,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko1/naglowek",
+   "pos": [
+    35.0,
+    3.2425,
+    39.048
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.52,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko1",
+   "pos": [
+    35.0,
+    2.7525,
+    39.06
+   ],
+   "napis": "DRĄŻKI",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 3.9000000000000004,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko2/naglowek",
+   "pos": [
+    35.0,
+    3.2425,
+    24.048
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.52,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko2",
+   "pos": [
+    35.0,
+    2.7525,
+    24.06
+   ],
+   "napis": "PORĘCZE",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 3.9000000000000004,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko3/naglowek",
+   "pos": [
+    35.0,
+    3.2425,
+    9.048
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.52,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko3",
+   "pos": [
+    35.0,
+    2.7525,
+    9.06
+   ],
+   "napis": "STOPNIE|TRENINGOWE",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 3.9000000000000004,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko4/naglowek",
+   "pos": [
+    35.0,
+    3.2425,
+    -4.952
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.52,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko4",
+   "pos": [
+    35.0,
+    2.7525,
+    -4.94
+   ],
+   "napis": "PCHANIE SAŃ",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 3.9000000000000004,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko5/naglowek",
+   "pos": [
+    35.0,
+    3.2425,
+    -39.952
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.52,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko5",
+   "pos": [
+    35.0,
+    2.7525,
+    -39.94
+   ],
+   "napis": "OPONY DO|PRZEWRACANIA",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 3.9000000000000004,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko6/naglowek",
+   "pos": [
+    12.0,
+    3.2425,
+    33.048
+   ],
+   "napis": "BRAXHORN",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 2.52,
+   "wys": 0.1953,
+   "kolor": [
+    0.95,
+    0.91,
+    0.8
+   ],
+   "czesc": "szyldy"
+  },
+  {
+   "id": "szyldy/stanowisko6",
+   "pos": [
+    12.0,
+    2.7525,
+    33.06
+   ],
+   "napis": "LINY|TRENINGOWE",
+   "tylko": true,
+   "yaw": 0.0,
+   "pochyl": 0.0,
+   "szer": 3.9000000000000004,
+   "wys": 0.4905000000000003,
+   "kolor": [
+    0.93,
+    0.78,
+    0.42
+   ],
+   "czesc": "szyldy"
+  }
+ ],
+ "ruchome": [
+  {
+   "id": "lapa_l",
+   "grupa": "sprzet_lapa_l",
+   "pos": [
+    55.165,
+    0.88,
+    -21.3
+   ],
+   "przod": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "lapa_p",
+   "grupa": "sprzet_lapa_p",
+   "pos": [
+    55.165,
+    0.88,
+    -20.7
+   ],
+   "przod": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "tarcza_p",
+   "grupa": "sprzet_tarcza_p",
+   "pos": [
+    55.225,
+    1.065,
+    -21.9
+   ],
+   "przod": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "tarcza_l",
+   "grupa": "sprzet_tarcza_l",
+   "pos": [
+    55.225,
+    1.065,
+    -20.1
+   ],
+   "przod": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
    "czesc": "zadania"
   }
  ]

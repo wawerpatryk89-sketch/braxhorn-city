@@ -93,7 +93,7 @@ def napisy_na_powierzchni(tr, akcje):
     """Napis „tylko” leży ≤ 2 cm od trójkąta zwróconego do widza (kierunek z yaw/pochyl jak w Unity)."""
     zle = []
     for a in akcje:
-        if not a.get("napis"):
+        if not a.get("napis") or a.get("stanowisko") or a.get("punkt"):
             continue
         yaw = math.radians(a.get("yaw", 90) if a.get("tylko") else 90); pit = math.radians(a.get("pochyl", 0) or 0)
         # Unity: przód TextMesh = obrót * (0, 0, −1); Euler(pochyl, yaw, 0) = Ry(yaw)·Rx(pochyl)
@@ -121,7 +121,7 @@ def audyt(czesci=None):
     for nazwa, fn in on.CZESCI_GRY.items():
         if czesci and nazwa not in czesci:
             continue
-        on.PUNKTY = {"modele": [], "akcje": []}
+        on.PUNKTY = {"modele": [], "akcje": [], "ruchome": []}
         s = Siatka(); fn(s)
         tr = trojkaty(s)
         wynik[nazwa] = {"migotanie": migotanie(tr), "napisy_bez_powierzchni": napisy_na_powierzchni(tr, on.PUNKTY["akcje"]),

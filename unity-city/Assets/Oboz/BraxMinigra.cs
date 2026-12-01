@@ -6,21 +6,41 @@ using UnityEngine;
 /// Trzy rodzaje, każdy 20–40 s, sterowanie dużymi przyciskami (palec na telefonie, mysz na komputerze):
 ///  • RYTM — wskaźnik chodzi po pasku, „TERAZ” w zielonym polu (worek, skakanka, liny, skoki, drabinka, drążki);
 ///  • SIŁA — jak najwięcej uderzeń w przycisk w 6 s (opony, sanie, bale, lina, przeciąganie);
-///  • REFLEKS — trener pokazuje LEWO / PRAWO / DÓŁ / CIOS, trzeba trafić, zanim czas minie (tarcze, gruszki, wahadło).
+///  • REFLEKS — trener pokazuje LEWO / PRAWO / DÓŁ / CIOS, trzeba trafić, zanim czas minie (gruszki, wahadło);
+///  • TARCZE — trener woła dwa ciosy (RĘKA / NOGA, GÓRA / DÓŁ), trzeba je wybić po kolei (tarcze tajskie z Nyxą,
+///    właściciel 1.12, 21:36: „jeden trzyma tarczę … drugiemu dobierasz dwa ciosy … albo nogi, albo górna tarcza,
+///    albo dolna tarcza”). 6 kombinacji = 12 ciosów.
 /// Wynik 0–1 trafia do zwrotki, stanowisko zamienia go na statystyki (BraxStatystyki).
 /// </summary>
 public sealed class BraxMinigra : MonoBehaviour
 {
-    public enum Rodzaj { Rytm, Sila, Refleks }
+    public enum Rodzaj { Rytm, Sila, Refleks, Tarcze }
 
     static BraxMinigra instancja;
     public static bool Trwa => instancja && instancja.aktywna;
+    public static string Tytul => instancja ? instancja.tytul ?? "" : "";
+    // 1.12 wieczór: sceny treningu (BraxObozTarcze — Nyxa trzyma łapy, BraxObozLina — wspinaczka) słuchają minigry
+    // i pokazują ruch postaci; w trybie Kompakt panel jest u góry, przyciski na dole — środek ekranu widać.
+    public static event Action<Rodzaj, string> Rozpoczeta;
+    public static event Action<int> Wolanie;                 // REFLEKS: nowe polecenie trenera (0 LEWO, 1 PRAWO, 2 DÓŁ, 3 CIOS)
+    public static event Action<int, int, bool> Odpowiedz;    // REFLEKS: polecenie, wybór gracza (−1 = za wolno), trafienie
+    public static event Action<float> Postep;                // SIŁA / RYTM: postęp 0–1 po każdym naciśnięciu
+    public static event Action<float> Zakonczona;            // wynik 0–1; −1 = przerwana
+    public static event Action<int, int> Kombinacja;         // TARCZE: trener woła dwa ciosy (typ 0–3: RĘKA GÓRA, RĘKA DÓŁ, NOGA GÓRA, NOGA DÓŁ)
+    public static event Action<int, int, bool> Cios;         // TARCZE: krok (0/1), wybór gracza (typ, −1 = za wolno), zgodny z wołaniem
+    public static bool Kompakt;
 
     Rodzaj rodzaj; string tytul; Action<float> koniec; bool aktywna;
     int proby, trafione, cel; float poczatek, okno, faza, strefa = .22f, nastepny;
     int polecenie = -1; string komunikat = ""; float komunikatDo;
     static readonly string[] Polecenia = { "< LEWO", "PRAWO >", "DÓŁ", "CIOS" };
     static readonly System.Random los = new System.Random();
+    // TARCZE: nazwy wołane przez trenera i przyciski 2×2 (kolumny RĘKA / NOGA, wiersze GÓRA / DÓŁ)
+    public static readonly string[] Wolania = { "PROSTY", "HAK NA KORPUS", "KOPNIĘCIE GÓRA", "KOPNIĘCIE DÓŁ" };
+    static readonly string[] Przyciski = { "RĘKA GÓRA", "RĘKA DÓŁ", "NOGA GÓRA", "NOGA DÓŁ" };
+    static readonly int[][] Kombinacje = { new[] { 0, 0 }, new[] { 0, 2 }, new[] { 0, 3 }, new[] { 1, 2 }, new[] { 3, 0 },
+                                           new[] { 0, 1 }, new[] { 1, 0 }, new[] { 3, 2 }, new[] { 2, 0 } };
+    readonly int[] kombo = new int[2]; int krok = -1;
 
     public static void Rozpocznij(Rodzaj rodzaj, string tytul, Action<float> koniec)
     {
@@ -34,15 +54,16 @@ public sealed class BraxMinigra : MonoBehaviour
 
     public static void Przerwij()
     {
-        if (instancja && instancja.aktywna) { instancja.aktywna = false; instancja.koniec = null; BraxSport.Pokaz("TRENING PRZERWANY", 2f); }
+        if (instancja && instancja.aktywna) { instancja.aktywna = false; instancja.koniec = null; BraxSport.Pokaz("TRENING PRZERWANY", 2f); Zakonczona?.Invoke(-1f); }
     }
 
     void Start2(Rodzaj r, string t, Action<float> k)
     {
         rodzaj = r; tytul = t; koniec = k; aktywna = true;
         proby = trafione = 0; faza = 0; strefa = .22f; poczatek = Time.unscaledTime; polecenie = -1; komunikat = "";
-        cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
-        okno = 1.3f; nastepny = Time.unscaledTime + .8f;
+        cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks || r == Rodzaj.Tarcze ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
+        okno = r == Rodzaj.Tarcze ? 2.6f : 1.3f; nastepny = Time.unscaledTime + (r == Rodzaj.Tarcze ? 1.6f : .8f); krok = -1;
+        Rozpoczeta?.Invoke(r, t);
     }
 
     void Zakoncz()
@@ -51,6 +72,7 @@ public sealed class BraxMinigra : MonoBehaviour
         float wynik = rodzaj == Rodzaj.Sila ? Mathf.Clamp01(trafione / (float)cel) : Mathf.Clamp01(trafione / (float)Mathf.Max(1, cel));
         var k = koniec; koniec = null;
         k?.Invoke(wynik);
+        Zakonczona?.Invoke(wynik);
     }
 
     void Update()
@@ -66,9 +88,19 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             if (t - poczatek >= 6f) Zakoncz();
         }
+        else if (rodzaj == Rodzaj.Tarcze)
+        {
+            if (krok < 0 && proby < cel && t >= nastepny)
+            {
+                var k = Kombinacje[los.Next(Kombinacje.Length)]; kombo[0] = k[0]; kombo[1] = k[1];
+                krok = 0; nastepny = t + okno; Kombinacja?.Invoke(kombo[0], kombo[1]);
+            }
+            else if (krok >= 0 && t >= nastepny) OcenCios(-1);
+            if (proby >= cel && krok < 0 && t >= nastepny) Zakoncz();
+        }
         else
         {
-            if (polecenie < 0 && t >= nastepny) { polecenie = los.Next(4); nastepny = t + okno; }
+            if (polecenie < 0 && t >= nastepny) { polecenie = los.Next(4); nastepny = t + okno; Wolanie?.Invoke(polecenie); }
             else if (polecenie >= 0 && t >= nastepny) { Ocen(-1); }
             if (proby >= cel) Zakoncz();
         }
@@ -78,9 +110,22 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         proby++;
         bool ok = wybor == polecenie;
+        Odpowiedz?.Invoke(polecenie, wybor, ok);
         if (ok) { trafione++; okno = Mathf.Max(.6f, okno - .06f); }
         Pokaz(ok ? "DOBRZE!" : wybor < 0 ? "ZA WOLNO" : "ŹLE");
         polecenie = -1; nastepny = Time.unscaledTime + .45f;
+    }
+
+    // TARCZE: jeden przycisk = jeden cios kombinacji; po drugim ciosie przerwa na wybicie i powrót tarcz do gardy.
+    void OcenCios(int wybor)
+    {
+        proby++;
+        bool ok = wybor == kombo[krok];
+        Cios?.Invoke(krok, wybor, ok);
+        if (ok) trafione++;
+        Pokaz(ok ? "DOBRZE!" : wybor < 0 ? "ZA WOLNO" : "ŹLE");
+        if (krok == 0) { krok = 1; nastepny = Time.unscaledTime + okno; }
+        else { krok = -1; nastepny = Time.unscaledTime + 2.2f; if (ok) okno = Mathf.Max(1.5f, okno - .1f); }
     }
 
     void Pokaz(string s) { komunikat = s; komunikatDo = Time.unscaledTime + .6f; }
@@ -99,7 +144,8 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         if (!aktywna) return;
         float s = Mathf.Min(Screen.width, Screen.height);
-        var panel = new Rect(Screen.width * .5f - s * .46f, Screen.height * .5f - s * .34f, s * .92f, s * .6f);
+        var panel = Kompakt ? new Rect(Screen.width * .5f - s * .46f, s * .02f, s * .92f, s * .34f)
+                            : new Rect(Screen.width * .5f - s * .46f, Screen.height * .5f - s * .34f, s * .92f, s * .6f);
         var duzy = BraxGui.Styl(Mathf.RoundToInt(s * .05f), true, TextAnchor.MiddleCenter);
         // tytuł zmniejsza się, aż zmieści się obok PRZERWIJ (długie nazwy stanowisk, np. „TARCZE I ŁAPY Z TRENEREM”)
         var tytulSt = duzy; float tytulW = panel.width - s * .52f;
@@ -115,7 +161,7 @@ public sealed class BraxMinigra : MonoBehaviour
             BraxGui.Napis(new Rect(panel.x, panel.y + s * .14f, panel.width, s * .07f), komunikat, duzy,
                 komunikat == "DOBRZE!" ? BraxGui.Akcent : BraxGui.Trafienie);
 
-        float by = panel.y + panel.height - s * .2f;
+        float by = Kompakt ? Screen.height - s * .19f : panel.y + panel.height - s * .2f;
         if (rodzaj == Rodzaj.Rytm)
         {
             var pas = new Rect(panel.x + s * .06f, panel.y + s * .23f, panel.width - s * .12f, s * .07f);
@@ -129,6 +175,7 @@ public sealed class BraxMinigra : MonoBehaviour
                 bool ok = Mathf.Abs(Wskaznik - .5f) <= strefa * .5f;
                 if (ok) { trafione++; strefa = Mathf.Max(.1f, strefa - .012f); }
                 Pokaz(ok ? "DOBRZE!" : "PUDŁO");
+                if (ok) Postep?.Invoke(Mathf.Clamp01(trafione / (float)Mathf.Max(1, cel)));
             }
         }
         else if (rodzaj == Rodzaj.Sila)
@@ -136,7 +183,29 @@ public sealed class BraxMinigra : MonoBehaviour
             var pas = new Rect(panel.x + s * .06f, panel.y + s * .23f, panel.width - s * .12f, s * .05f);
             BraxGui.Pigulka(pas, BraxGui.Ciemny);
             if (trafione > 0) BraxGui.Pigulka(new Rect(pas.x, pas.y, Mathf.Max(pas.height, pas.width * Mathf.Clamp01(trafione / (float)cel)), pas.height), new Color(.85f, .25f, .2f, .95f));
-            if (Przycisk(new Rect(panel.x + panel.width * .2f, by, panel.width * .6f, s * .15f), "SZYBKO!", new Color(.55f, .14f, .1f, .92f), s)) trafione++;
+            if (Przycisk(new Rect(panel.x + panel.width * .2f, by, panel.width * .6f, s * .15f), "SZYBKO!", new Color(.55f, .14f, .1f, .92f), s))
+            { trafione++; Postep?.Invoke(Mathf.Clamp01(trafione / (float)cel)); }
+        }
+        else if (rodzaj == Rodzaj.Tarcze)
+        {
+            if (krok >= 0)
+            {
+                // wołanie trenera, bieżący cios jasny, wybity przygaszony
+                string w0 = Wolania[kombo[0]], w1 = Wolania[kombo[1]];
+                var sr = BraxGui.Styl(Mathf.RoundToInt(s * .042f), true, TextAnchor.MiddleCenter);
+                BraxGui.Napis(new Rect(panel.x, panel.y + s * .2f, panel.width, s * .06f), "TRENER:", maly, BraxGui.Szary);
+                BraxGui.Napis(new Rect(panel.x, panel.y + s * .25f, panel.width * .5f - s * .03f, s * .07f), w0, sr, krok == 0 ? BraxGui.Biel : BraxGui.Szary);
+                BraxGui.Napis(new Rect(panel.x + panel.width * .5f - s * .03f, panel.y + s * .25f, s * .06f, s * .07f), "+", sr, BraxGui.Szary);
+                BraxGui.Napis(new Rect(panel.x + panel.width * .5f + s * .03f, panel.y + s * .25f, panel.width * .5f - s * .03f, s * .07f), w1, sr, krok == 1 ? BraxGui.Biel : BraxGui.Szary);
+            }
+            float w = (panel.width - s * .1f) / 2f, h = s * .1f;
+            float y0 = Kompakt ? Screen.height - s * .25f : panel.y + panel.height - s * .25f;
+            for (int i = 0; i < 4; i++)
+            {
+                // kolumny: RĘKA (0 GÓRA, 1 DÓŁ) | NOGA (2 GÓRA, 3 DÓŁ); wiersze: GÓRA, DÓŁ
+                var r = new Rect(panel.x + s * .05f + (i / 2) * w, y0 + (i % 2) * (h + s * .015f), w - s * .02f, h);
+                if (Przycisk(r, Przyciski[i], i < 2 ? BraxGui.SzkloMocne : new Color(.35f, .12f, .1f, .88f), s, .034f) && krok >= 0) OcenCios(i);
+            }
         }
         else
         {

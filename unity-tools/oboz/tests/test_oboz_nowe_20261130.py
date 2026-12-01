@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[3]
 NOWE = ROOT / "unity-tools/oboz/nowe"
 GEN = NOWE / "gen"
 EDITOR = ROOT / "unity-city/Assets/Editor/Oboz"
-CZESCI = ("byk", "arena1", "arena2", "arena3", "zadania", "domki")
-BUDZET = {"byk": 8000, "arena1": 15000, "arena2": 14000, "arena3": 10000, "zadania": 40000, "domki": 32000}
+CZESCI = ("byk", "arena1", "arena2", "arena3", "zadania", "domki", "szyldy")
+BUDZET = {"byk": 8000, "arena1": 15000, "arena2": 14000, "arena3": 10000, "zadania": 46000, "domki": 32000, "szyldy": 8000}
 
 
 def czytaj_byd2(plik):

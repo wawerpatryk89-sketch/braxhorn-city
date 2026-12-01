@@ -24,7 +24,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         // siłowe najpierw: „PRZECIĄGANIE LINY” to siła, nie liny do falowania
         if (n.Contains("OPON") || n.Contains("SAŃ") || n.Contains("SANIE") || n.Contains("BALI") || n.Contains("PRZECIĄGANIE"))
             return new Plan { rodzaj = S, stat = si, drugi = od, punkty = 7 };
-        if (n.Contains("TARCZE") || n.Contains("ŁAPY")) return new Plan { rodzaj = F, stat = te, drugi = ko, punkty = 7 };
+        // TARCZE (1.12 noc): dwa ciosy z wołania trenera w tarcze tajskie trzymane przez Nyxę (BraxObozTarcze)
+        if (n.Contains("TARCZE") || n.Contains("ŁAPY")) return new Plan { rodzaj = BraxMinigra.Rodzaj.Tarcze, stat = te, drugi = ko, punkty = 7 };
         if (n.Contains("GRUSZK")) return new Plan { rodzaj = F, stat = te, drugi = ko, punkty = 6 };
         if (n.Contains("WAHADŁO") || n.Contains("UNIK")) return new Plan { rodzaj = F, stat = te, drugi = od, punkty = 6 };
         if (n.Contains("SKOK") || n.Contains("STOPNIE")) return new Plan { rodzaj = R, stat = ko, drugi = si, punkty = 6 };

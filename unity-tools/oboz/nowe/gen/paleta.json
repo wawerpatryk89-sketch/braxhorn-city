@@ -337,6 +337,21 @@
 1.1811
 ]
 },
+"skora_zlota": {
+"tex": "leather_white",
+"m": 0.6,
+"kol": [
+192,
+156,
+70
+],
+"szorst": 0.45,
+"tint": [
+1.2834,
+1.0655,
+0.5479
+]
+},
 "plotno_ringu": {
 "tex": "rough_linen",
 "m": 0.8,
@@ -350,6 +365,37 @@
 1.4185,
 1.1689,
 0.9055
+]
+},
+"drewno_orzech": {
+"tex": "wood_table",
+"m": 1.0,
+"kol": [
+70,
+43,
+30
+],
+"szorst": 0.55,
+"tint": [
+0.6939,
+0.6595,
+0.7329
+]
+},
+"blacha_bordo": {
+"tex": "metal_plate_02",
+"m": 1.0,
+"kol": [
+104,
+24,
+28
+],
+"szorst": 0.45,
+"metal": 0.35,
+"tint": [
+1.2307,
+0.3285,
+0.4511
 ]
 },
 "plotno_ringu_granat": {

@@ -43,7 +43,11 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     Vector3 przesuniecie;
     float naturalnyChod = 1.37f, naturalnyBieg = 4.6f, naturalnyBojowy = 1.28f;
 
-    public bool Przejete => WRingu;
+    // 1.12 wieczór: WSPINACZKA PO LINIE (BraxObozLina) przejmuje postać jak ring — pozycję i pozę prowadzi lina.
+    public bool NaLinie { get; set; }
+    // TRENING NA TARCZACH (BraxObozTarcze): ciosy bez przesuwania postaci (stoi naprzeciw Nyxy na macie).
+    public bool BezPrzesuniecia { get; set; }
+    public bool Przejete => WRingu || NaLinie;
     public bool Zajete => zablokowany || Garda;
     public float Chod => naturalnyChod * K;
     // Bieg obozu: do 4,2 m/s (klip biegu w tempie ~0,9 — bez ślizgania stóp).
@@ -126,6 +130,38 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         return true;
     }
 
+    /// <summary>Ruch Areny po nazwie (trening na łapach: LIGHT_PUNCH, HEAVY_PUNCH, LEAN, DOUBLE_PUNCH…).</summary>
+    public bool Zagraj(string id)
+    {
+        if (!Gotowy || WRingu || NaLinie || !Has(id) || zablokowany) return false;
+        Zacznij(id, true); return true;
+    }
+
+    // TRENING NA TARCZACH (BraxObozTarcze, 1.12 noc): cios z wołania trenera startuje od razu (także w trakcie
+    // poprzedniego, gdy ten minął już klatkę powrotu), klatka zegara Areny mówi, kiedy pięść / stopa jest w tarczy.
+    public int Klatka => zegar.Action != null ? zegar.Frame : -1;
+    public bool ZagrajTeraz(string id)
+    {
+        if (!Gotowy || WRingu || NaLinie || !Has(id)) return false;
+        bufor = null; Zacznij(id, true); return true;
+    }
+    /// <summary>Koniec ciosu przed końcem klipu (powrót do gardy z przejściem Areny).</summary>
+    public void DoGardy()
+    {
+        if (!Gotowy || WRingu || NaLinie) return;
+        bufor = null; zablokowany = false; walkaDo = Time.time + 6f; akcja = null; WybierzLokomocje();
+    }
+
+    /// <summary>Poza z klipu Areny w podanej sekundzie — gdy postać prowadzi lina (NaLinie), bez zegara obozu.</summary>
+    public void PozaRecznie(string id, double sekundy)
+    {
+        if (!Gotowy || !Has(id)) return;
+        czas += Time.deltaTime;
+        poza.Sample(id, sekundy, czas, .15f);
+        poza.transform.localPosition = Vector3.zero; poza.transform.localRotation = Quaternion.identity;
+        poza.transform.localScale = Vector3.one * (float)Konfiguracja[id].Scale;
+    }
+
     public bool Reakcja(string name)
     {
         if (!Gotowy || WRingu) return false;
@@ -166,7 +202,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if (zablokowany && zegar.Action == a)
         {
             double m = ObozArenaWidok.RuchAutorski(a, przed, zegar.PoseSeconds);
-            if (m != 0 && gracz) przesuniecie += gracz.transform.forward * (float)(m * K);
+            if (m != 0 && gracz && !BezPrzesuniecia) przesuniecie += gracz.transform.forward * (float)(m * K);
         }
         if (zablokowany && zegar.Finished) Koniec();
         Pokaz(dt);
@@ -230,7 +266,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // Klawiatura w edytorze / przeglądarce — te same klawisze co Arena (J K U I L O P, Ctrl = garda, S = dół).
     void LateUpdate()
     {
-        if (!Gotowy || WRingu || !Application.isEditor && Application.isMobilePlatform) return;
+        if (!Gotowy || WRingu || NaLinie || !Application.isEditor && Application.isMobilePlatform) return;
         Garda = Input.GetKey(KeyCode.LeftControl) || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Garda);
         Dol = Input.GetKey(KeyCode.S) && Garda || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Dol);
         if (Input.GetKeyDown(KeyCode.J)) Przycisk(FightButton.Punch);

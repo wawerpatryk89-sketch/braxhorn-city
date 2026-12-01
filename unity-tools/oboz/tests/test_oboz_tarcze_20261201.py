@@ -1,0 +1,126 @@
+"""OBÓZ — trening na tarczach tajskich (właściciel 1.12, 21:22 i 21:36): jedna osoba trzyma tarcze, druga bije dwa
+ciosy z wołania — rękami albo nogami, w górną albo dolną tarczę. Testy statyczne: model tarczy, ruchome tarcze na
+stojaku, dane ułożenia rąk z eksportu Areny, minigra i scena."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[3]
+NOWE = ROOT / "unity-tools/oboz/nowe"
+TARCZE = ROOT / "unity-tools/oboz/tarcze"
+OBOZ = ROOT / "unity-city/Assets/Oboz"
+EDITOR = ROOT / "unity-city/Assets/Editor/Oboz"
+sys.path.insert(0, str(NOWE))
+
+
+def czytaj(p):
+    return Path(p).read_text(encoding="utf-8")
+
+
+class ModelTarczy(unittest.TestCase):
+    def test_uchwyt_w_poczatku_przod_14_5_cm_poduszka_wypukla(self):
+        sys.argv = ["x"]
+        import oboz_nowe as o
+        from kit import Siatka
+        s = Siatka(); o.wstaw(s, o.tarcza_tajska("t", "skora_czerwona"), np.eye(3), np.zeros(3))
+        d = {m: np.array(c["v"]) for (g, m), c in s.dane().items()}
+        przod = d["skora_czerwona"]
+        self.assertAlmostEqual(przod[:, 2].max(), .145, places=3)            # przód = 14,5 cm przed uchwytem
+        self.assertAlmostEqual((przod[:, 1].max() + przod[:, 1].min()) / 2, -.11, places=3)   # środek 11 cm pod uchwytem
+        self.assertAlmostEqual(przod[:, 1].max() - przod[:, 1].min(), .40, places=3)
+        self.assertAlmostEqual(przod[:, 0].max() - przod[:, 0].min(), .21, places=3)
+        stal = d["stal_czarna"]                                                 # uchwyt w początku układu
+        self.assertLess(np.abs(stal.mean(0)[:2]).max(), .02)
+        for (g, m), c in s.dane().items():
+            self.assertFalse(np.isnan(np.array(c["n"])).any(), m)
+
+    def test_tarcze_ruchome_na_hakach_stojaka(self):
+        p = json.loads(czytaj(NOWE / "gen/punkty_gra.json"))
+        ruch = {r["id"]: r for r in p["ruchome"]}
+        for k in ("tarcza_l", "tarcza_p", "lapa_l", "lapa_p"):
+            self.assertIn(k, ruch)
+        self.assertEqual(ruch["tarcza_l"]["przod"], [-1.0, 0.0, 0.0])
+        g = czytaj(NOWE / "oboz_nowe.py")
+        self.assertIn('wstaw(s, tarcza_tajska("sprzet_" + id_ + "/tarcza", "skora_czerwona"), baza_obrotu(W, UP), uchwyt)', g)
+
+
+class DaneUlozenia(unittest.TestCase):
+    """tarcze_liczby.json = wynik tarcze_dane.py z eksportu Areny (szkielety BRAX i NYXA, klatki trafień)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = json.loads(czytaj(TARCZE / "tarcze_liczby.json"))
+        cls.cs = czytaj(OBOZ / "BraxObozTarczeDane.cs")
+
+    def test_piec_ciosow_cztery_przyciski(self):
+        ciosy = {c["cios"]: c for c in self.d["ciosy"]}
+        self.assertEqual(set(ciosy), {"RG_lewy", "RG_prawy", "RD_hak", "NG", "ND"})
+        self.assertEqual(self.d["typ"], {"RG_lewy": 0, "RG_prawy": 0, "RD_hak": 1, "NG": 2, "ND": 3})
+        akcje = {"RG_lewy": "LIGHT_PUNCH", "RG_prawy": "DOUBLE_PUNCH", "RD_hak": "COMBO", "NG": "HEAVY_KICK", "ND": "LIGHT_KICK"}
+        for k, a in akcje.items():
+            self.assertEqual(ciosy[k]["akcja"], a)
+            self.assertIn('id = "%s"' % k, self.cs)
+            self.assertIn('akcja = "%s", kosc = "%s", klatka = %d, klatkaKonca = %d' % (a, ciosy[k]["kosc"], ciosy[k]["klatka"], self.d["koniec"][k]), self.cs)
+
+    def test_przod_tarczy_w_punkcie_trafienia(self):
+        for c in self.d["ciosy"]:
+            for reka, t in c["tarcze"].items():
+                self.assertLess(t["blad_dloni_cm"], 1.5, (c["cios"], reka))
+                if t["rola"] == "cel":
+                    self.assertLess(abs(t["odleglosc_od_przodu_cm"]), 1.5, c["cios"])        # pięść / stopa na skórze
+                    self.assertLess(t["kontakt_od_srodka_poduszki_cm"], 18.0, c["cios"])    # w obrębie poduszki 40 cm
+
+    def test_gorne_i_dolne_tarcze(self):
+        ciosy = {c["cios"]: c for c in self.d["ciosy"]}
+        for k in ("RG_lewy", "RG_prawy", "NG"):
+            self.assertGreater(ciosy[k]["kontakt"][1], 1.2, k)                    # górna tarcza: twarz / głowa
+        for k in ("RD_hak", "ND"):
+            self.assertLess(ciosy[k]["kontakt"][1], .8, k)                         # dolna: brzuch / udo
+        # tarcza nie w twarzy Nyxy: przód co najmniej 30 cm przed jej osią przy ciosach w górę
+        for k in ("RG_lewy", "RG_prawy", "NG"):
+            self.assertGreater(ciosy[k]["D"] - ciosy[k]["kontakt"][0], .3, k)
+
+    def test_cs_z_garda_i_przysiadem(self):
+        self.assertIn("public static readonly Reka GardaLewa", self.cs)
+        self.assertIn("public static readonly Reka GardaPrawa", self.cs)
+        self.assertIn("public float d, z, przysiad;", self.cs)
+        self.assertIn("DGardy = 1.220f", self.cs)
+        self.assertIn("// WYGENEROWANE przez unity-tools/oboz/tarcze/tarcze_dane.py", self.cs)
+
+
+class Gra(unittest.TestCase):
+    def test_minigra_tarcze(self):
+        m = czytaj(OBOZ / "BraxMinigra.cs")
+        self.assertIn("public enum Rodzaj { Rytm, Sila, Refleks, Tarcze }", m)
+        self.assertIn("public static event Action<int, int> Kombinacja;", m)
+        self.assertIn("public static event Action<int, int, bool> Cios;", m)
+        self.assertIn('static readonly string[] Przyciski = { "RĘKA GÓRA", "RĘKA DÓŁ", "NOGA GÓRA", "NOGA DÓŁ" };', m)
+        self.assertIn('Wolania = { "PROSTY", "HAK NA KORPUS", "KOPNIĘCIE GÓRA", "KOPNIĘCIE DÓŁ" }', m)
+        s = czytaj(OBOZ / "BraxObozTrainingStation.cs")
+        self.assertIn('if (n.Contains("TARCZE") || n.Contains("ŁAPY")) return new Plan { rodzaj = BraxMinigra.Rodzaj.Tarcze', s)
+
+    def test_scena_tarcz(self):
+        t = czytaj(OBOZ / "BraxObozTarcze.cs")
+        for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.Cios += Cios_", "brax.ZagrajTeraz(c.akcja)",
+                  "brax.Klatka >= biezacy.klatka", "brax.Klatka >= biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
+                  "BraxObozTarczeDane.Chwyt", "void Przysiad(float h)", "[DefaultExecutionOrder(200)]"):
+            self.assertIn(s, t)
+        z = czytaj(OBOZ / "BraxObozZawodnik.cs")
+        self.assertIn("public int Klatka =>", z); self.assertIn("public bool ZagrajTeraz(string id)", z); self.assertIn("public void DoGardy()", z)
+        n = czytaj(OBOZ / "BraxObozNyxa.cs")
+        self.assertIn("public void UstawNaMacie(Vector3 pozycja, Quaternion obrot)", n); self.assertIn("public Transform Kosc(string nazwa)", n)
+        e = czytaj(EDITOR / "BraxObozNowe.cs")
+        self.assertIn('uchwyty.TryGetValue("tarcza_l", out var tl) && uchwyty.TryGetValue("tarcza_p", out var tp)', e)
+
+    def test_meta_nowych_skryptow(self):
+        for f in ("BraxObozTarcze.cs", "BraxObozTarczeDane.cs", "BraxObozLina.cs"):
+            m = OBOZ / (f + ".meta")
+            self.assertTrue(m.is_file(), f)
+            self.assertIn("MonoImporter:", czytaj(m))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -30,11 +30,17 @@ class Migotanie(unittest.TestCase):
         self.assertIn('Shader.Find("Braxhorn/ObozNapis")', czytaj(EDITOR / "BraxObozMaterials.cs"))
 
     def test_tablica_przed_slupami_i_napis_na_desce(self):
+        # 1.12 wieczór: tablice stanowisk są premium (szyld_premium) — płyta 8 cm w ramie MIĘDZY słupami
+        # (słupy na ±(szer/2 + 9 cm), więc nie wchodzą w litery), napis = osobna akcja „tylko” na przedniej ścianie
+        # płyty (d·0,04 = połowa grubości), stanowisko treningu = akcja „stanowisko” na środku maty.
         g = czytaj(NOWE / "oboz_nowe.py")
-        self.assertIn("przod = t + np.array([-.07 - .07, 0, 0])", g)
+        self.assertIn("gora = y_dol + wys; sl = szer / 2 + .09", g)
+        self.assertIn('bx(s, g, "drewno_orzech", srodek, (szer, wys, .08), yaw_b)', g)
+        self.assertIn("napis(id_ or g, c + UP * ((v_dol + v_gora) / 2) + d * .04, tekst", g)
+        self.assertIn('"stanowisko": True', g)
         n = czytaj(EDITOR / "BraxObozNowe.cs")
-        self.assertIn("Dopasuj(tm, 1.74f * K, .74f * K);", n)
-        self.assertIn("new Vector3(p.x + 5.74f * K, 0f, p.z)", n)
+        self.assertIn("if (a.tylko) { SamNapis(parent, a, p, font); continue; }", n)
+        self.assertIn("sx.label = a.napis; sx.footprint = new Vector2(10f, 8f) * K; sx.placZadan = true;", n)
 
     def test_grafika_obozu_po_braxgrafika(self):
         g = czytaj(OBOZ / "BraxObozGrafika.cs")
@@ -58,7 +64,7 @@ class HalaTurniejowa(unittest.TestCase):
         self.assertIn('turniej_hala(s, g + "/turniej", c + UP * .15)', g)
         akcje = json.loads(czytaj(NOWE / "gen/punkty_gra.json"))["akcje"]
         napisy = {a["id"]: a for a in akcje if a.get("tylko")}
-        for k in ("turniej/baner", "turniej/podium1", "turniej/podium2", "turniej/podium3", "turniej/drabinka",
+        for k in ("turniej/baner", "turniej/podium1", "turniej/podium2", "turniej/podium3", "turniej/drabinka/naglowek",
                   "ring/logo", "turniej/wejscie", "turniej/drabinka/r0m0", "turniej/drabinka/r1m0", "turniej/drabinka/status"):
             self.assertIn(k, napisy)
             self.assertEqual(napisy[k]["czesc"], "arena2")
@@ -113,11 +119,14 @@ class PoprawkiWlasciciela2051(unittest.TestCase):
         self.assertIn('var go = new GameObject("Napis · " + a.id);', n)
 
     def test_szyldy_nad_glowa(self):
+        # 21:22: tablice premium (część „szyldy”) zamiast drewnianych z BraxObozCampus.Sign()
         c = czytaj(EDITOR / "BraxObozCampus.cs")
-        self.assertIn("internal const float SignCentreY=2.75f;", c)
-        self.assertIn('Sign(t,"BRAXHORN · PRZYJAZDY",new Vector3(26,SignCentreY,-84),5);', c)
-        self.assertIn("Sign(t,label,new Vector3(0,SignCentreY,depth*.5f),signWidth);", c)
-        self.assertIn("TABLICA_Y = 2.85", czytaj(NOWE / "oboz_nowe.py"))
+        self.assertNotIn('Sign(t,"BRAXHORN · PRZYJAZDY"', c)
+        self.assertNotIn("Sign(t,label,new Vector3(0,SignCentreY,depth*.5f),signWidth);", c)
+        self.assertNotIn('Sign(root,"BRAXHORN · 100 M"', czytaj(EDITOR / "BraxObozTrackGeometry.cs"))
+        g = czytaj(NOWE / "oboz_nowe.py")
+        self.assertIn('szyld_premium(s, "szyldy/przyjazdy", np.array([26., 0, -84.]), S, 4.6, 1.2, 2.45, "PRZYJAZDY"', g)
+        self.assertIn('"szyldy"', czytaj(EDITOR / "BraxObozNowe.cs"))
 
     @unittest.skipUnless(importlib.util.find_spec("numpy") and importlib.util.find_spec("shapely"),
                          "audyt wymaga numpy i shapely")

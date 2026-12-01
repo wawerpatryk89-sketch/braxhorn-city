@@ -1,0 +1,278 @@
+using UnityEngine;
+using Cios = BraxObozTarczeDane.Cios;
+using Reka = BraxObozTarczeDane.Reka;
+
+/// <summary>
+/// OBÓZ — TRENING NA TARCZACH TAJSKICH (właściciel 1.12, 21:22: „tarcze … ze skóry, gąbki … żeby było funkcjonalne,
+/// można było to złapać”; 21:36: „jeden trzyma tarczę i potem jest akcja i drugiemu dobierasz dwa ciosy, czy tam rękami
+/// i nogami … albo nogi, albo górna tarcza, albo dolna tarcza … musi wszystko dobrze być skonstruowane”).
+/// Stanowisko „TARCZE I ŁAPY Z TRENEREM” na placu zadań, minigra BraxMinigra.Rodzaj.Tarcze:
+///  • start: Nyxa zdejmuje ze stojaka dwie tarcze tajskie (ruchome grupy z generatora: uchwyt = punkt chwytu dłoni,
+///    +y wzdłuż przedramienia, +z = przód) i staje naprzeciw Braxa; Brax staje na macie przodem do niej;
+///  • trener woła dwa ciosy (PROSTY / HAK NA KORPUS / KOPNIĘCIE GÓRA / KOPNIĘCIE DÓŁ) — Nyxa od razu wystawia tarczę
+///    pod pierwszy, po nim pod drugi, potem wraca do gardy (tarcze przed twarzą);
+///  • gracz wybija ciosy przyciskami RĘKA/NOGA × GÓRA/DÓŁ; Brax robi ruch Areny (lewy prosty, prawy prosty, hak na
+///    korpus, kopnięcie wysokie, kopnięcie niskie) — zawsze ten, który gracz wybrał (zły = bije w powietrze);
+///  • w klatce trafienia Areny tarcza dostaje odskok i „pac” skóry, jeśli cios był ten wołany;
+///  • ułożenie rąk Nyxy (nadgarstek, łokieć, przód tarczy) policzone z kości Braxa w klatce trafienia i z zasięgu jej
+///    ramion (BraxObozTarczeDane, wygenerowane z eksportu Areny) — tu tylko IK dwóch kości i tarcza na przedramieniu;
+///  • koniec minigry: tarcze wracają na haki, Nyxa na swoje miejsce przy ringu, panel minigry na środek.
+/// </summary>
+[DefaultExecutionOrder(200)]
+public sealed class BraxObozTarcze : MonoBehaviour
+{
+    const float K = BraxObozZawodnik.K;
+    public BraxObozNyxa nyxa;
+    public BraxObozZawodnik brax;
+    public BraxGymPlayer gracz;
+    public Transform tarczaL, tarczaP;             // tarcze tajskie ze stojaka (w lewej / prawej ręce Nyxy)
+    public Transform lapaL, lapaP;                 // łapy bokserskie (zostają na stojaku — trening z trenerem)
+    public Vector3 punktNyxy, punktBraxa;          // miejsca na macie (świat)
+    public string stanowisko = "TARCZE";
+    public bool Trwa { get; private set; }
+
+    Vector3 domL, domP; Quaternion obrotL, obrotP;
+    Vector3 korzen, przod, prawo;                  // ramka Braxa na macie: przód = do Nyxy
+    float dNyxy, zNyxy;                            // pozycja Nyxy w ramce Braxa (metry Areny)
+    readonly Cios[] wolane = new Cios[2];
+    readonly bool[] dobrze = new bool[2];
+    int pokazuje = -1; float gardaOd;              // który cios z wołania Nyxa wystawia (−1 = garda)
+    Cios biezacy, kolejny; int krokBiezacy, krokKolejny; bool trafil;
+    float odskokL, odskokP;
+    readonly Stan stanL = new Stan(), stanP = new Stan();
+    Transform[] rekaL, rekaP;                       // ramię, przedramię, dłoń, środkowy palec
+    Transform[] nogaL, nogaP; Transform biodra;     // udo, podudzie, stopa — przysiad przy niskich tarczach
+    float przysiad;
+    AudioSource dzwiek; AudioClip pac;
+
+    sealed class Stan { public Vector3 nadgarstek, lokiec, U, N; public bool jest; }
+
+    void Awake()
+    {
+        if (tarczaL) { domL = tarczaL.position; obrotL = tarczaL.rotation; }
+        if (tarczaP) { domP = tarczaP.position; obrotP = tarczaP.rotation; }
+        dzwiek = gameObject.AddComponent<AudioSource>(); dzwiek.playOnAwake = false; dzwiek.spatialBlend = .6f; dzwiek.volume = .8f;
+        dzwiek.minDistance = 3f; dzwiek.maxDistance = 25f; dzwiek.rolloffMode = AudioRolloffMode.Linear;
+        pac = Klip();
+    }
+
+    void OnEnable()
+    {
+        BraxMinigra.Rozpoczeta += Start_; BraxMinigra.Kombinacja += Kombinacja; BraxMinigra.Cios += Cios_; BraxMinigra.Zakonczona += Koniec;
+    }
+
+    void OnDisable()
+    {
+        BraxMinigra.Rozpoczeta -= Start_; BraxMinigra.Kombinacja -= Kombinacja; BraxMinigra.Cios -= Cios_; BraxMinigra.Zakonczona -= Koniec;
+        Koniec(-1f);
+    }
+
+    // ---------------- przebieg ----------------
+    void Start_(BraxMinigra.Rodzaj rodzaj, string tytul)
+    {
+        if (Trwa || rodzaj != BraxMinigra.Rodzaj.Tarcze || tytul == null || !tytul.Contains(stanowisko)) return;
+        if (!nyxa || !brax || !gracz || !tarczaL || !tarczaP) return;
+        korzen = Podloga(punktBraxa);
+        przod = punktNyxy - punktBraxa; przod.y = 0f;
+        if (przod.sqrMagnitude < 1e-4f) return;
+        przod.Normalize(); prawo = Vector3.Cross(Vector3.up, przod);
+        dNyxy = BraxObozTarczeDane.DGardy; zNyxy = BraxObozTarczeDane.ZNyxy;
+        if (!nyxa.Lapy(PozycjaNyxy(), -przod)) return;                  // Nyxa zajęta (walka) — minigra bez sceny
+        rekaL = Reka_("Left"); rekaP = Reka_("Right");
+        if (rekaL == null || rekaP == null) { nyxa.KoniecLap(); return; }
+        nogaL = Noga("Left"); nogaP = Noga("Right"); biodra = nyxa.Kosc("mixamorigHips"); przysiad = 0f;
+        Trwa = true; BraxMinigra.Kompakt = true; brax.BezPrzesuniecia = true;
+        // TravelTo(…, yaw): gracz patrzy w stronę yaw+180 — tu przodem do Nyxy.
+        gracz.TravelTo(korzen + Vector3.up * .02f, Quaternion.LookRotation(-przod).eulerAngles.y);
+        pokazuje = -1; biezacy = kolejny = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false;
+    }
+
+    Transform[] Reka_(string s)
+    {
+        var t = new[] { nyxa.Kosc("mixamorig" + s + "Arm"), nyxa.Kosc("mixamorig" + s + "ForeArm"), nyxa.Kosc("mixamorig" + s + "Hand"), nyxa.Kosc("mixamorig" + s + "HandMiddle1") };
+        return t[0] && t[1] && t[2] ? t : null;
+    }
+
+    Transform[] Noga(string s)
+    {
+        var t = new[] { nyxa.Kosc("mixamorig" + s + "UpLeg"), nyxa.Kosc("mixamorig" + s + "Leg"), nyxa.Kosc("mixamorig" + s + "Foot") };
+        return t[0] && t[1] && t[2] ? t : null;
+    }
+
+    /// <summary>Typ z przycisku (0 RĘKA GÓRA, 1 RĘKA DÓŁ, 2 NOGA GÓRA, 3 NOGA DÓŁ) → cios Braxa; dwa proste = lewy, prawy.</summary>
+    static Cios Wybierz(int typ, int krok)
+    {
+        if (typ == 0) return Szukaj(krok == 0 ? "RG_lewy" : "RG_prawy");
+        foreach (var c in BraxObozTarczeDane.Ciosy) if (c.typ == typ) return c;
+        return null;
+    }
+
+    static Cios Szukaj(string id) { foreach (var c in BraxObozTarczeDane.Ciosy) if (c.id == id) return c; return null; }
+
+    void Kombinacja(int a, int b)
+    {
+        if (!Trwa) return;
+        wolane[0] = Wybierz(a, 0); wolane[1] = Wybierz(b, 1); dobrze[0] = dobrze[1] = false;
+        pokazuje = 0;                                                    // Nyxa zna wołanie — od razu tarcza pod pierwszy cios
+    }
+
+    void Cios_(int krok, int wybor, bool ok)
+    {
+        if (!Trwa) return;
+        dobrze[krok] = ok;
+        if (wybor < 0) { Dalej(krok); return; }                          // za wolno — Nyxa przechodzi do kolejnego
+        var c = ok ? wolane[krok] : Wybierz(wybor, krok);
+        if (c == null) return;
+        if (biezacy == null) Zacznij(c, krok);
+        else { kolejny = c; krokKolejny = krok; }
+    }
+
+    void Zacznij(Cios c, int krok)
+    {
+        if (!brax.ZagrajTeraz(c.akcja)) { Dalej(krok); return; }
+        biezacy = c; krokBiezacy = krok; trafil = false;
+    }
+
+    void Dalej(int krok)
+    {
+        if (krok == 0 && pokazuje == 0) pokazuje = 1;
+        else if (krok == 1 && pokazuje == 1) { pokazuje = -1; gardaOd = Time.time; }
+    }
+
+    void Update()
+    {
+        if (!Trwa || biezacy == null) return;
+        if (brax.Akcja != biezacy.akcja) { var k = krokBiezacy; biezacy = null; if (!trafil) Dalej(k); NastepnyCios(); return; }
+        if (!trafil && brax.Klatka >= biezacy.klatka)
+        {
+            trafil = true;
+            if (dobrze[krokBiezacy] && pokazuje == krokBiezacy) Trafienie(biezacy);
+            Dalej(krokBiezacy);
+        }
+        if (brax.Klatka >= biezacy.klatkaKonca)
+        {
+            biezacy = null;
+            if (kolejny == null) brax.DoGardy();
+            NastepnyCios();
+        }
+    }
+
+    void NastepnyCios()
+    {
+        if (kolejny == null) return;
+        var c = kolejny; kolejny = null; Zacznij(c, krokKolejny);
+    }
+
+    void Trafienie(Cios c)
+    {
+        // tarcza „cel” odskakuje (przy kopnięciu górnym obie — trzymane razem)
+        bool lewaCel = c.lewa.rola == "cel" || c.lewa.rola == "para", prawaCel = c.prawa.rola == "cel" || c.prawa.rola == "para";
+        float sila = c.typ >= 2 ? 1.6f : 1f;
+        if (lewaCel) odskokL = sila; if (prawaCel) odskokP = sila;
+        if (dzwiek && pac) { dzwiek.pitch = c.typ >= 2 ? .85f : 1f + Random.Range(-.05f, .05f); dzwiek.PlayOneShot(pac, c.typ >= 2 ? 1f : .85f); }
+    }
+
+    void Koniec(float wynik)
+    {
+        if (!Trwa) return;
+        Trwa = false; BraxMinigra.Kompakt = false;
+        biezacy = kolejny = null; pokazuje = -1;
+        if (brax) { brax.BezPrzesuniecia = false; brax.DoGardy(); }
+        if (nyxa) nyxa.KoniecLap();
+        if (tarczaL) { tarczaL.position = domL; tarczaL.rotation = obrotL; }
+        if (tarczaP) { tarczaP.position = domP; tarczaP.rotation = obrotP; }
+    }
+
+    // ---------------- ręce Nyxy i tarcze (po pozie Areny Nyxy) ----------------
+    Vector3 PozycjaNyxy() => Podloga(korzen + (prawo * zNyxy + przod * dNyxy) * K);
+
+    void LateUpdate()
+    {
+        if (!Trwa) return;
+        if (!nyxa || !nyxa.NaLapach) { Koniec(-1f); return; }
+        float dt = Time.deltaTime, a = 1f - Mathf.Exp(-dt * 12f);
+        var c = pokazuje >= 0 ? wolane[pokazuje] : null;
+        // krok bliżej przy haku (d 0,98 m zamiast 1,12 m), potem z powrotem
+        dNyxy = Mathf.Lerp(dNyxy, c != null ? c.d : BraxObozTarczeDane.DGardy, 1f - Mathf.Exp(-dt * 8f));
+        nyxa.UstawNaMacie(PozycjaNyxy(), Quaternion.LookRotation(-przod));
+        odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
+        // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie
+        przysiad = Mathf.Lerp(przysiad, c != null ? c.przysiad : 0f, 1f - Mathf.Exp(-dt * 8f));
+        if (przysiad > .002f) Przysiad(przysiad * K);
+        Trzymaj(rekaL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, odskokL, a);
+        Trzymaj(rekaP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, odskokP, a);
+    }
+
+    void Przysiad(float h)
+    {
+        if (!biodra || nogaL == null || nogaP == null) return;
+        Vector3 sL = nogaL[2].position, sP = nogaP[2].position; Quaternion rL = nogaL[2].rotation, rP = nogaP[2].rotation;
+        biodra.position -= Vector3.up * h;
+        var przodN = nyxa.transform.forward;
+        IK(nogaL[0], nogaL[1], nogaL[2], sL, nogaL[1].position + przodN * .5f * K); nogaL[2].rotation = rL;
+        IK(nogaP[0], nogaP[1], nogaP[2], sP, nogaP[1].position + przodN * .5f * K); nogaP[2].rotation = rP;
+    }
+
+    // Ramka Nyxy: (prawo, góra, przód) jej korzenia; metry Areny × K.
+    Vector3 Swiat(Vector3 r) { var t = nyxa.transform; return t.position + (t.right * r.x + Vector3.up * r.y + t.forward * r.z) * K; }
+    Vector3 Kier(Vector3 r) { var t = nyxa.transform; return (t.right * r.x + Vector3.up * r.y + t.forward * r.z).normalized; }
+
+    void Trzymaj(Transform[] k, Stan s, Reka cel, Transform tarcza, float odskok, float a)
+    {
+        if (k == null || cel == null || !tarcza) return;
+        var w = Swiat(cel.nadgarstek); var l = Swiat(cel.lokiec); var u = Kier(cel.U); var n = Kier(cel.N);
+        if (!s.jest) { s.nadgarstek = w; s.lokiec = l; s.U = u; s.N = n; s.jest = true; }
+        else
+        {
+            s.nadgarstek = Vector3.Lerp(s.nadgarstek, w, a); s.lokiec = Vector3.Lerp(s.lokiec, l, a);
+            s.U = Vector3.Slerp(s.U, u, a); s.N = Vector3.Slerp(s.N, n, a);
+        }
+        // łokieć jako biegun: odsunięty od środka barku–nadgarstka (jak w generatorze), IK dwóch kości
+        var bark = k[0].position;
+        IK(k[0], k[1], k[2], s.nadgarstek, s.lokiec + (s.lokiec - (bark + s.nadgarstek) * .5f) * .5f);
+        // dłoń wzdłuż przedramienia (palce na uchwycie tarczy)
+        var przedramie = k[2].position - k[1].position;
+        if (k[3] && przedramie.sqrMagnitude > 1e-8f)
+            k[2].rotation = Quaternion.FromToRotation(k[3].position - k[2].position, przedramie) * k[2].rotation;
+        // tarcza na przedramieniu: +y wzdłuż przedramienia, +z (przód) jak w ułożeniu, uchwyt w dłoni
+        var U = przedramie.sqrMagnitude > 1e-8f ? przedramie.normalized : s.U;
+        var N = s.N - U * Vector3.Dot(s.N, U); N = N.sqrMagnitude > 1e-6f ? N.normalized : nyxa.transform.forward;
+        tarcza.SetPositionAndRotation(k[2].position + (U * BraxObozTarczeDane.Chwyt - N * .04f * odskok) * K, Quaternion.LookRotation(N, U));
+    }
+
+    /// <summary>Dwukostkowe IK bez znajomości osi kości (jak BraxObozLina): ramię celuje w łokieć, przedramię w cel.</summary>
+    static void IK(Transform a, Transform b, Transform c, Vector3 cel, Vector3 biegun)
+    {
+        float la = Vector3.Distance(a.position, b.position), lb = Vector3.Distance(b.position, c.position);
+        var doCelu = cel - a.position; float d = Mathf.Clamp(doCelu.magnitude, Mathf.Abs(la - lb) + 1e-3f, la + lb - 1e-3f);
+        var kier = doCelu.normalized;
+        var bok = (biegun - a.position) - kier * Vector3.Dot(biegun - a.position, kier);
+        if (bok.sqrMagnitude < 1e-6f) bok = Vector3.Cross(kier, Vector3.right);
+        bok.Normalize();
+        float cosA = Mathf.Clamp((la * la + d * d - lb * lb) / (2f * la * d), -1f, 1f);
+        var lokiec = a.position + kier * (cosA * la) + bok * (Mathf.Sqrt(1f - cosA * cosA) * la);
+        a.rotation = Quaternion.FromToRotation(b.position - a.position, lokiec - a.position) * a.rotation;
+        b.rotation = Quaternion.FromToRotation(c.position - b.position, a.position + kier * d - b.position) * b.rotation;
+    }
+
+    // „Pac” w skórzaną tarczę na piance: krótki jasny szum (skóra) + niski ton (pianka), bez plików.
+    static AudioClip Klip()
+    {
+        const int rate = 22050; var d = new float[rate / 5]; var r = new System.Random(36); float lp = 0f;
+        for (int i = 0; i < d.Length; i++)
+        {
+            float t = (float)i / rate;
+            lp += (((float)r.NextDouble() * 2f - 1f) - lp) * .45f;
+            float skora = lp * Mathf.Exp(-t * 90f) * 2.2f;
+            float pianka = Mathf.Sin(2f * Mathf.PI * (115f - 160f * t) * t) * Mathf.Exp(-t * 30f);
+            d[i] = Mathf.Clamp((skora + pianka) * .75f, -1f, 1f);
+        }
+        var c = AudioClip.Create("Tarcza: uderzenie w skórę", d.Length, 1, rate, false); c.SetData(d, 0); return c;
+    }
+
+    static Vector3 Podloga(Vector3 p)
+    {
+        if (Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var hit, 3f, ~(1 << 8), QueryTriggerInteraction.Ignore)) return hit.point;
+        return p;
+    }
+}

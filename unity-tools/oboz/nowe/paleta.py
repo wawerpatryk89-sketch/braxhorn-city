@@ -45,7 +45,10 @@ P = {
     "skora_niebieska": pt("leather_white", .6, [30, 56, 128], .5),
     "skora_biala": pt("leather_white", .6, [226, 222, 212], .5),
     "skora_bordo": pt("leather_red_02", .6, [110, 28, 32], .5),
+    "skora_zlota": pt("leather_white", .6, [192, 156, 70], .45),           # łapy czarno-złote (lamówki, cel)
     "plotno_ringu": pt("rough_linen", .8, [206, 200, 186], .9),
+    "drewno_orzech": pt("wood_table", 1.0, [70, 43, 30], .55),            # tablice premium: ciemny orzech
+    "blacha_bordo": pt("metal_plate_02", 1.0, [104, 24, 28], .45, .35),    # tablice premium: pas bordo (malowana blacha)
     "plotno_ringu_granat": pt("rough_linen", .8, [36, 54, 94], .9),       # płótno ringu hali (1.12: „nie białe”)
     "mata_bordo": pt("rough_linen", .6, [94, 28, 30], .95),               # maty treningowe (tarcze, asekuracja), matowe
     "mata_klatki": pt("fabric_leather_01", .8, [26, 26, 28], .7),

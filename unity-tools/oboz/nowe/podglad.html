@@ -99,7 +99,7 @@ function WIERSZE(t,max){ if(t.length<=max) return [t]; const s=t.split(' '), L=(
   if(b2&&d2<=16) return b2; let b3=b2||[t],d3=1e9
   for(let i=1;i<s.length;i++) for(let j=i+1;j<s.length;j++){const d=Math.max(L(0,i).length,L(i,j).length,L(j,s.length).length); if(d<d3){d3=d;b3=[L(0,i),L(i,j),L(j,s.length)]}}
   return b3 }
-for(const a of (PT.akcje||[])){ if(!a.napis) continue
+for(const a of (PT.akcje||[])){ if(!a.napis||a.stanowisko||a.punkt) continue
   const tylko=!!a.tylko, W_=tylko?a.szer:1.74, H_=tylko?a.wys:.74, yaw=tylko?a.yaw:90, pitch=tylko?(a.pochyl||0):0
   let lin=a.napis.split('|'); if(!tylko) lin=WIERSZE(a.napis,12)
   const cv=document.createElement('canvas'), px=128, ctx=cv.getContext('2d'); ctx.font=`${px}px Arial`

@@ -117,11 +117,17 @@ class ArenaConstructionDimensions(unittest.TestCase):
             self.assertEqual((sprint['x'],sprint['z']),(68,-24))
             self.assertGreaterEqual(sprint['depth'],102)
             self.assertGreaterEqual(sprint['width'],7)
-        # The sign's two .12 m log feet also remain clear of both surfaces.
-        self.assertIn('new Vector3(61,SignCentreY,-70)',TRACK)
-        for post_x in (61-6*.42,61+6*.42):
-            self.assertLess(post_x+.12,65)
-            self.assertLess(((post_x+.12)/81.2)**2+((-70+.08-.12+22)/94.2)**2,1)
+        # 1.12 wieczór: tablica 100 M jest teraz premium z generatora (część „szyldy”), nie z C#.
+        # Środek (61,−70), płyta 3,0 m, słupy na x = 61 ± 1,59 na kamiennych cokołach 0,46 m —
+        # cokoły nadal poza bieżnią prostą (x ≥ 65) i poza owalem.
+        self.assertNotIn('new Vector3(61,SignCentreY,-70)',TRACK)
+        NOWE=(Path(__file__).resolve().parents[1]/'nowe'/'oboz_nowe.py').read_text(encoding='utf-8')
+        self.assertIn('"szyldy/bieznia100", np.array([61., 0, -70.]), S, 3.0,',NOWE)
+        for post_x in (61-1.59,61+1.59):
+            for dx in (-.23,.23):
+                for dz in (-.23,.23):
+                    self.assertLess(post_x+dx,65)
+                    self.assertLess(((post_x+dx)/81.2)**2+((-70+dz+22)/94.2)**2,1)
 
     def test_manual_placement_records_snapshot_their_actual_members(self):
         self.assertIn('record.SetMembers(go.GetComponents<Renderer>())',ARENA)
