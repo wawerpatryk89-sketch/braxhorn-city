@@ -1,0 +1,23 @@
+{
+  "source": "owner 1.12.2026 03:56: his plan of the PULS discotheque (PULS_plan_budowy_Unity.pdf, 4 pages: ground floor 40 x 32 m, floor +1, floor +2 VIP, front elevation and cross-section) and his board of nine pictures of it (front at night, DJ stage, VIP, bar, entrance corridor, main hall, side elevation, parking, toilets, cloakroom) - \"plan budowy dyskoteki masz. Jak puścisz build, to dyskotekę rób\". Reference for BraxChampionsPuls; zrodlo/ stays in the pack (not staged). The plan's numbers are written out in docs/zlecenia/MISTRZOWIE_PULS_PLAN_20261201.md",
+  "target": "reference only (not staged by install_owner_media.py)",
+  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+  "tarSha256": "6253ad8c29482574f75180e5f9ea38c22ff326723e8188142cb7b62dc876161c",
+  "cmsSha256": "49da14170524228bc9ed4ace55ba26ee86abb520587c579919a534d69690fadd",
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "bytes": 2888256,
+      "sha256": "49da14170524228bc9ed4ace55ba26ee86abb520587c579919a534d69690fadd"
+    }
+  ],
+  "files": [
+    "puls/zrodlo/PULS_plan_budowy_Unity.pdf",
+    "puls/zrodlo/PULS_plansza_wlasciciel.png"
+  ],
+  "sourceSha256": {
+    "zrodlo/PULS_plan_budowy_Unity.pdf": "9eccd30cb7792551740532aef1fcb89fc87c1c57dbd4a52c289e9c89aa4cc5ab",
+    "zrodlo/PULS_plansza_wlasciciel.png": "ebd022a2f9e04f32bb2bfc8a76f73218daee490b54367bad6a18febfcc9c07c5"
+  },
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
