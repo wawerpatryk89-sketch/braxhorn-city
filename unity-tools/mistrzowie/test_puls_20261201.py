@@ -183,9 +183,11 @@ class Puls(unittest.TestCase):
         for n in ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front"):
             self.assertIn('Obraz("' + n + '")', SRC)
         # a mural is a wall, not a poster: the stage's is 14 plan units (21 m) wide from the stage's floor up
-        self.assertIn("float mx0 = 12.3f, mx1 = 26.3f, my0 = StageH + .3f, my1 = StageH + 12.1f", SRC)
+        self.assertIn("float mx0 = StageX0, mx1 = StageX1, my0 = StageH + .2f, my1 = StageH + .2f + (StageX1 - StageX0) * Skala * 9f / 16f", SRC)
+        # 17:10 "konsoli DJ nie widzę": the console is a tower 9 m wide and 3.05 m high, the DJ 2 m over the stage
+        self.assertIn("float kz = StageZ0 + .9f, kx0 = 17f, kx1 = 23f, kh = 3.05f, pod = 2f;", SRC)
         self.assertIn('SourceMaterial("puls_drewno", "smoked_walnut_veneer"', SRC)
-        self.assertIn("KB(b, drewno, 17.6f, 22.4f, StageH, StageH + 2.05f, kz, kz + .85f);", SRC)
+        self.assertIn("KB(b, drewno, kx0, kx1, StageH, StageH + kh, kz, kz + .9f);", SRC)
         glo = SRC[SRC.index("static void Glosnik("):SRC.index("public const string GrafikiFolder")]
         for t in ("new Vector3(.34f, .54f, .30f) * s", "b.Cylinder(membrana,", "Glosnikow++"):
             self.assertIn(t, glo)                                                 # the game's own speaker design, at club size

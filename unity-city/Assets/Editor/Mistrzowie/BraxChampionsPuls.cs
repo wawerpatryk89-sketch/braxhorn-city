@@ -861,8 +861,16 @@ public static class BraxChampionsPuls
         var tlo = Obraz("mural_scena");
         if (tlo)
         {
-            float mx0 = 12.3f, mx1 = 26.3f, my0 = StageH + .3f, my1 = StageH + 12.1f, mz = StageZ1 - .02f;
-            b.QuadUV(tlo, P(mx1, my1, mz), P(mx1, my0, mz), P(mx0, my0, mz), P(mx0, my1, mz), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
+            // (17:10 "murale byle jak zrobione": it hung on the wall with bare margins) it IS the wall now, edge to edge:
+            // 24 x 13.5 m, the backstage doorway cut out of its foot (three faces, one picture)
+            float mx0 = StageX0, mx1 = StageX1, my0 = StageH + .2f, my1 = StageH + .2f + (StageX1 - StageX0) * Skala * 9f / 16f, mz = StageZ1 - .02f;
+            float dx0 = StageX1 - 1.6f, dx1 = StageX1 - .4f, dy = StageH + 2.2f;
+            void Q(float xa, float xb, float ya, float yb)
+            {
+                Vector2 U(float x, float yy) => new Vector2((x - mx0) / (mx1 - mx0), (yy - my0) / (my1 - my0));
+                b.QuadUV(tlo, P(xb, yb, mz), P(xb, ya, mz), P(xa, ya, mz), P(xa, yb, mz), U(xb, yb), U(xb, ya), U(xa, ya), U(xa, yb));
+            }
+            Q(mx0, dx0, my0, my1); Q(dx1, mx1, my0, my1); Q(dx0, dx1, dy, my1);
             Led(b, ledMagenta, mx0, my0, mz - .02f, mx1, my0, mz - .02f); Led(b, ledMagenta, mx0, my1, mz - .02f, mx1, my1, mz - .02f);
             Led(b, ledMagenta, mx0, my0, mz - .02f, mx0, my1, mz - .02f); Led(b, ledMagenta, mx1, my0, mz - .02f, mx1, my1, mz - .02f);
         }
@@ -886,23 +894,30 @@ public static class BraxChampionsPuls
         // 7.2 x 2.05 m on the stage's front with HIS MURAL "PULS" 6 x 2 m (3 : 1, his picture 1:1) lit on its face, walnut
         // either side of it and on its top, the DJ's riser 1 m behind it with steps at both ends; on the top the game's
         // real gear (the NOVA club's mixer and two lasers); a warm line under the top's lip, a magenta one at the foot
-        float kz = StageZ0 + .9f;
-        KB(b, drewno, 17.6f, 22.4f, StageH, StageH + 2.05f, kz, kz + .85f); B(b, drewno, 17.5f, 22.5f, StageH + 2.05f, StageH + 2.11f, kz - .1f, kz + .95f);
+        // (17:10 "konsoli DJ nie widzę": at 7 m it was lost in a hall 36 m wide) THE CONSOLE IS A TOWER NOW: 9 m wide and
+        // 3.05 m high on the stage's front, his mural 8.4 x 2.8 m in a gold frame on its face, the DJ 2 m over the stage
+        // behind it, ten steps up at either end
+        float kz = StageZ0 + .9f, kx0 = 17f, kx1 = 23f, kh = 3.05f, pod = 2f;
+        KB(b, drewno, kx0, kx1, StageH, StageH + kh, kz, kz + .9f); B(b, drewno, kx0 - .1f, kx1 + .1f, StageH + kh, StageH + kh + .07f, kz - .12f, kz + 1f);
         var mural = Obraz("mural_konsola_dj");
+        float ux0 = kx0 + .2f, ux1 = kx1 - .2f, uy0 = StageH + .12f, uy1 = StageH + 2.92f, uz = kz - .012f;
         if (mural)
-            b.QuadUV(mural, P(22f, StageH + 2.03f, kz - .012f), P(22f, StageH + .03f, kz - .012f), P(18f, StageH + .03f, kz - .012f), P(18f, StageH + 2.03f, kz - .012f),
-                     new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
+        {
+            b.QuadUV(mural, P(ux1, uy1, uz), P(ux1, uy0, uz), P(ux0, uy0, uz), P(ux0, uy1, uz), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1f));
+            B(b, zloto, ux0 - .035f, ux1 + .035f, uy0 - .05f, uy0, uz - .02f, uz); B(b, zloto, ux0 - .035f, ux1 + .035f, uy1, uy1 + .05f, uz - .02f, uz);
+            B(b, zloto, ux0 - .035f, ux0, uy0, uy1, uz - .02f, uz); B(b, zloto, ux1, ux1 + .035f, uy0, uy1, uz - .02f, uz);
+        }
         else BraxBuildQuality.Warn("DO POPRAWKI PULS_MURAL_KONSOLA: " + GrafikiFolder + "mural_konsola_dj.png");
-        B(b, ledCieply, 17.6f, 22.4f, StageH + 2.02f, StageH + 2.05f, kz - .09f, kz - .06f); B(b, ledMagenta, 17.5f, 22.5f, StageH + .005f, StageH + .03f, kz - .05f, kz - .01f);
-        KB(b, drewno, 17.6f, 22.4f, StageH, StageH + 1f, kz + .85f, kz + 2.3f);                                  // the riser
+        B(b, ledCieply, kx0, kx1, StageH + kh - .03f, StageH + kh, kz - .11f, kz - .08f); B(b, ledMagenta, kx0 - .1f, kx1 + .1f, StageH + .005f, StageH + .03f, kz - .05f, kz - .01f);
+        KB(b, drewno, kx0, kx1, StageH, StageH + pod, kz + .9f, kz + 2.5f);                                      // the DJ's floor
         foreach (bool prawa in new[] { false, true })
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < 9; k++)
             {
-                float xa = prawa ? 22.4f + k * .2f : 17.6f - (k + 1) * .2f;
-                KB(b, drewno, xa, xa + .2f, StageH, StageH + 1f - (k + 1) * .2f, kz + .95f, kz + 2.2f);
+                float xa = prawa ? kx1 + k * .2f : kx0 - (k + 1) * .2f;
+                KB(b, drewno, xa, xa + .2f, StageH, StageH + pod - (k + 1) * .2f, kz + 1f, kz + 2.4f);
             }
-        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + 2.11f, kz + .42f), 180f, 1.05f);
-        foreach (float lx in new[] { 18.1f, 21.9f }) Nova("laser_light.glb", "PULS scena | laser (klub NOVA)", P(lx, StageH + 2.11f, kz + .42f), 180f, .34f);
+        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + kh + .07f, kz + .45f), 180f, 1.05f);
+        foreach (float lx in new[] { kx0 + .5f, kx1 - .5f }) Nova("laser_light.glb", "PULS scena | laser (klub NOVA)", P(lx, StageH + kh + .07f, kz + .45f), 180f, .34f);
         // THE LOUDSPEAKERS (16:57 "głośniki muszą być"; the game's own speaker - the osiedle's and R1's black cabinet with
         // a grille, two cones and a logo strip, BraxClaudeGlosniki - at a club's size): a stack of three each side of the
         // stage's front, two flown from the stage's truss each side
@@ -1294,8 +1309,7 @@ public static class BraxChampionsPuls
         // bars either side of the screen, over the backstage door's height
         foreach (var (xa, xb, za, zb) in new[] { (8.3f, 31.7f, 8.3f, 8.36f), (8.3f, 31.7f, 24.64f, 24.7f), (8.3f, 8.36f, 8.36f, 24.64f), (31.64f, 31.7f, 8.36f, 24.64f) })
             B(b, ledFiolet, xa, xb, .006f, .014f, za, zb);
-        foreach (float x in new[] { 27.05f, 27.35f, 27.65f })                             // (the left ones made way for his mural)
-            B(b, ledFiolet, x, x + .1f, StageH + 2.6f, StageH + 8.6f, StageZ1 - .03f, StageZ1);
+        // (the LED bars beside the screen made way for his mural, which is the whole wall)
         // plants in their pots (Poly Haven; the model is heavy, so only the two at the hall's opening - a light version first)
         foreach (float x in new[] { 13.55f, 26.45f })
             if (R.Postaw(korzen, R.RoslinaNiska, "PULS | roślina przy wejściu na salę", P(x, 0f, 7.6f), x * 31f, true)) Roslin++;
