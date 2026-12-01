@@ -337,7 +337,13 @@ class Puls(unittest.TestCase):
         # (21:31 "drzwi wszystkie otwierane prawidłowo") every door OPENS: the staff's, the galleries' toilets', the backstage's,
         # the entrance's three glass pairs, the side exits', the deliveries' - the city's door (BraxCityDoor) on hinges; the
         # cubicles and the ground toilets the region's interior door; the hall's the automatic sliding one
-        self.assertEqual(SRC.count('Drzwi(b, '), 6)
+        self.assertEqual(SRC.count('Drzwi(b, '), 7)   # (+22:36 the cashier's door behind the cash desk)
+        self.assertIn('Drzwi(b, false, 26.8f, .2f, .52f, 1.14f, .02f, 2.1f, -1, "PERSONEL", true, false, true, czern);', SRC)
+        self.assertIn('Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f), (.52f, 1.14f, 2.15f));', SRC)
+        # (22:36 "ten napis kasa ... widzisz sam") the sign on a carrier with LED lines, as the cloakroom's; (22:36 "szatnie też
+        # w innym kolorze") the cloakroom's wood a material of its own, for his choice
+        self.assertIn('BraxChampionsLetters3D.Text(b, ledBialy, czern, "KASA", P(25.7f, 3.21f, Wall + .085f)', SRC)
+        self.assertIn('szatniaMat = BraxChampionsFoundation.Fotoskan("puls_szatnia_drewno",', SRC)
         drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
         for t in ("AddComponent<BraxCityDoor>()", "drzwi.leaves = zawiasy; drzwi.sides = strony;", "AddComponent<BoxCollider>()", "SetStaticEditorFlags"):
             self.assertIn(t, drz)

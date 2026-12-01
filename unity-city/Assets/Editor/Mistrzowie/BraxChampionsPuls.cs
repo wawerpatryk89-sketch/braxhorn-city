@@ -97,7 +97,7 @@ public static class BraxChampionsPuls
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
     // wood panels and light marble floor, the black marble of the vanities and counters in warm light, the toilets' grey
     // marble floor and violet cubicle doors
-    static Material panelKor, marmurKor, marmurWc, drzwiWc, drewnoLed;
+    static Material panelKor, marmurKor, marmurWc, drzwiWc, drewnoLed, szatniaMat;
     public static int Plaszczy;
     static Material ledZloty;
     public static int Latarni, Glosnikow, Slupkow, Flaszek, Drzwi_, Kinkietow, Zeber;
@@ -262,7 +262,10 @@ public static class BraxChampionsPuls
         panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_drewno", "lacquered_cherry_wood", 1.2f, new Color(.30f, .19f, .12f), MeanWisnia);   // (19:35 "na ścianach nie ma tekstur": at .13 the grain was lost)
         marmurKor = BraxChampionsFoundation.Fotoskan("puls_marmur_jasny", "marble_01", 2.4f, new Color(.76f, .74f, .71f), BraxChampionsFoundation.MeanMarble01);   // (the board: light polished marble, quiet veins)
         marmurWc = BraxChampionsFoundation.Fotoskan("puls_marmur_wc", "grey_cartago_03", 2.4f, new Color(.09f, .085f, .095f), MeanCartago03);   // (20:03: black marble, no grey)   // (the board: dark grey polished marble)
-        foreach (var m in new[] { panelKor, marmurKor, marmurWc }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }
+        // (owner 1.12 22:36 "szatnie też w innym kolorze ... te drewno takie ... tragedia") the cloakroom's flutes and pillars in a
+        // material of their own (his choice from a numbered sheet; till then the corridor's cherry)
+        szatniaMat = BraxChampionsFoundation.Fotoskan("puls_szatnia_drewno", "lacquered_cherry_wood", 1.2f, new Color(.30f, .19f, .12f), MeanWisnia);
+        foreach (var m in new[] { panelKor, marmurKor, marmurWc, szatniaMat }) { BraxChampionsInteriorLight.Apply(m, .95f); m.SetFloat("_SunIntensity", 0f); }
         drzwiWc = BraxChampionsHarbour.Surface("puls_drzwi_wc", new Color(.13f, .05f, .17f), .35f, 0f, new Color(.03f, .005f, .05f));
         // the VIP wall's slats and lattice ground: wood lit warm from behind (the board: golden-brown, glowing)
         drewnoLed = BraxChampionsHarbour.Surface("puls_drewno_led", new Color(.42f, .24f, .11f), .45f, 0f, new Color(.42f, .22f, .08f));
@@ -940,7 +943,10 @@ public static class BraxChampionsPuls
         Mur(b, sciana, false, 13f, .2f, Wall, 7f, 0f, h, (1.6f, 5.4f, 2.5f));
         Szatnia(b);                                                                  // (18:20) the board's cloakroom
         Korytarz(b);                                                                 // (18:20) the board's entrance corridor
-        Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f));
+        Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f), (.52f, 1.14f, 2.15f));
+        // (owner 22:36 "czy jest tam w ogóle wejście jakiekolwiek na kasę, albo od tyłu jakieś drzwiczki") the cashier's way in: a
+        // staff door 0.93 m behind the desk, from the guards' room (OCHRONA), black, opening as the club's doors do
+        Drzwi(b, false, 26.8f, .2f, .52f, 1.14f, .02f, 2.1f, -1, "PERSONEL", true, false, true, czern);
         Mur(b, sciana, true, 7f, .2f, 7.2f, 32.8f, 0f, h, (DrzwiSaliX0, DrzwiSaliX1, DrzwiSaliH));   // (21:20) the hall shut off: only its doors
         // the cash desk in the hall (HOL / KASA) - (22:26, his picture: it was a violet box, a block) built as the bar is: a
         // black plinth set back 5 cm, the body in the bar's black marble with white veins, a 6 cm top of it 1.10 m high with a
@@ -960,7 +966,14 @@ public static class BraxChampionsPuls
             b.RoundedBox(czern, tp + Vector3.up * .23f, new Vector3(.26f, .18f, .025f), .008f, scr, 2);
             b.RoundedBox(ekran, tp + Vector3.up * .23f + scr * new Vector3(0f, 0f, .0135f), new Vector3(.235f, .155f, .002f), .002f, scr, 1);
         }
-        BraxChampionsLetters3D.Text(b, ledBialy, czern, "KASA", P(25.4f, 2.6f, Wall + .02f), 0f, .34f, .04f, .14f, 0f);
+        // (22:36 "ten napis kasa ... widzisz sam jak to wygląda") the sign as the cloakroom's: a black panel 2.25 x 0.8 m (3.0-3.8 m) over the
+        // desk with dark slats, KASA in white light on it, a violet line along its top and its foot; two of the bar's pendants
+        // over the desk, 0.80 m over its top
+        B(b, czern, 24.95f, 26.45f, 3.0f, 3.8f, Wall, Wall + .06f);                       // (over the pendants' tops at 2.85 m)
+        for (float xs = 25.0f; xs < 26.4f; xs += .1f) B(b, sciana, xs, xs + .05f, 3.05f, 3.75f, Wall + .06f, Wall + .08f);
+        B(b, ledFiolet, 24.95f, 26.45f, 3.0f, 3.03f, Wall + .06f, Wall + .09f); B(b, ledFiolet, 24.95f, 26.45f, 3.77f, 3.8f, Wall + .06f, Wall + .09f);
+        BraxChampionsLetters3D.Text(b, ledBialy, czern, "KASA", P(25.7f, 3.21f, Wall + .085f), 0f, .36f, .04f, .14f, 0f);
+        foreach (float lx in new[] { 25.3f, 26.1f }) Lampa(b, P(lx, 1.90f, 1.6f), h);
         // the red carpet runs on through the hall to the dance floor's edge
         // (21:20 "czy ten dywan jest dywanem?" - a flat red board 12 mm) a runner: its pile 2 cm with eased edges, its long
         // edges bound in a deeper red 4 cm wide, running under the hall's doors to the floor's edge
@@ -1563,7 +1576,7 @@ public static class BraxChampionsPuls
     {
         const float x = 13.2f;
         KB(b, czern, x, x + .2f, 0f, 1.05f, 1.6f, 5.4f); B(b, blatStol, x - .15f, x + .32f, 1.05f, 1.1f, 1.55f, 5.45f);   // (22:26 it read grey: the bar's black marble)
-        for (float z = 1.68f; z < 5.36f; z += .09f) B(b, panelKor, x + .2f, x + .235f, .06f, 1.0f, z, z + .05f);   // (the board: dark wood flutes)
+        for (float z = 1.68f; z < 5.36f; z += .09f) B(b, szatniaMat, x + .2f, x + .235f, .06f, 1.0f, z, z + .05f);   // (the board: dark wood flutes)
         B(b, ledCieply, x + .2f, x + .3f, 1.0f, 1.03f, 1.62f, 5.38f);
         // the slatted panel over the opening, the sign and the hanger
         B(b, czern, x - .1f, x + .22f, 2.55f, h1(), 1.4f, 5.6f);
@@ -1579,7 +1592,7 @@ public static class BraxChampionsPuls
         // tube 0.11 x 1.4 m from the counter's height, in a black frame
         foreach (float zp in new[] { 1.6f - .27f, 5.4f })
         {
-            KB(b, panelKor, x + .2f, x + .37f, 0f, h1(), zp, zp + .27f);
+            KB(b, szatniaMat, x + .2f, x + .37f, 0f, h1(), zp, zp + .27f);
             float zc = zp + .135f;
             B(b, czern, x + .37f, x + .39f, 1.05f, 2.55f, zc - .055f, zc + .055f);
             B(b, ledCieply, x + .39f, x + .405f, 1.1f, 2.5f, zc - .037f, zc + .037f);
