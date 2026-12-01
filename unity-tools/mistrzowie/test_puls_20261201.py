@@ -102,6 +102,18 @@ class Puls(unittest.TestCase):
         self.assertIn('W.Siedzisko((p + Vector3.up * .78f) * K, do_, "PULS | hoker");', SRC)
         rek = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsRekwizyt.cs").read_text(encoding="utf-8")
         self.assertIn("float yaw = 0f, float h = .78f, Material stal = null)", rek); self.assertIn("var st = stal ? stal : hokerStal;", rek)
+        # (22:08 "alkohol, butelki to są moje oryginalne ... które mam w innych dyskotekach?" - they were turned in code) his
+        # library's whisky and wine (Helyeouka) on every bar's shelves and the tables, a whole bar at once within a budget
+        self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_butelki_helyeouka")', SRC)
+        self.assertIn("const int Budzet = 300000;", SRC)
+        self.assertEqual(SRC.count("StawButelki(runy, .33f);"), 1); self.assertEqual(SRC.count("StawButelki(runyG, .33f);"), 1)
+        self.assertNotIn("ButelkiWlasciciela(P(", SRC)
+        # (22:03 "te lampy nad barem ... bardziej realistyczne?") his bar lamp (Mark Peters, the E1 and sky casino's), else Poly
+        # Haven's pendant; 0.80 m over the counter's top (they hung 1.45 m over it)
+        self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_lampa_markpeters")', SRC)
+        self.assertIn('R.Postaw(korzen, R.LampaWiszaca, "PULS bar | lampa wisząca (Poly Haven)", p, 0f)', SRC)
+        self.assertIn("Lampa(b, P(M(2.95f), y + 1.90f, z), y + H1 - Slab);", SRC); self.assertIn("Lampa(b, P(x, y + 1.90f, zb - 2.85f),", SRC)
+        self.assertNotIn("y + 2.55f, z), y + H1 - Slab", SRC)
         self.assertIn("public const bool DrugiRzadGalerii = false;", SRC)
         # still not in the city until the owner says so
         self.assertIn("public const bool WSwiecie = false;", SRC)
@@ -363,7 +375,7 @@ class Puls(unittest.TestCase):
         # and tops are the tables' Nero Marquina; the DJ desk stays its own black and white
         self.assertIn('marmurBar = BraxChampionsFoundation.SourceMaterialMaps("puls_nero_bar", "nero_marquina", "marble_rock_02", 1.2f, Color.white);', SRC)
         self.assertNotIn("Klub(marmurBar", SRC)
-        bar = SRC[SRC.index("static void Bar("):SRC.index("static void Bar(") + 4000]
+        bar = SRC[SRC.index("static void Bar("):SRC.index("static bool TloPolek(")]
         self.assertNotIn("Bb(blat,", bar); self.assertEqual(bar.count("Bb(blatStol,"), 4)
         self.assertIn("B(b, blatStol, xa, xb, y + .9f, y + .95f, zb - .66f, zb - .06f);", SRC)
         dj = SRC[SRC.index("srodek = Obraz(\"konsola_srodek\")") - 3000:SRC.index("srodek = Obraz(\"konsola_srodek\")")]

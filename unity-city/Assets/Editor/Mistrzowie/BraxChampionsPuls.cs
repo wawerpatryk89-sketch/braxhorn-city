@@ -318,6 +318,7 @@ public static class BraxChampionsPuls
         Materialy();
         Directory.CreateDirectory(Folder);
         obrazy.Clear();
+        ZestawowButelek = TrojkatyButelek = LampyWlasciciela = 0; butelkiTri = -1; butelkiSrc = null;
         Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = Glosnikow = Slupkow = Flaszek = Drzwi_ = Kinkietow = Zeber = Plaszczy = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
@@ -341,7 +342,7 @@ public static class BraxChampionsPuls
         W.Zapisz("mistrzowie_puls");
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
-                  " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " bottles=" + Butelek +
+                  " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " ownerBackBars=" + RegalyWlasciciela + " ownerBottleSets=" + ZestawowButelek + " (" + TrojkatyButelek + " tris) ownerBarLamps=" + LampyWlasciciela + " bottles=" + Butelek +
                   " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " ropePosts=" + Slupkow + " barBottles=" + Flaszek + " doors=" + Drzwi_ + " hallWallLights=" + Kinkietow + " flags=" + Flag + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
@@ -1006,6 +1007,7 @@ public static class BraxChampionsPuls
         Bb(ledCieply, Wall + .06f, Wall + .1f, top, top + .04f, z0, z1);
         var mural = Obraz("mural_bar");
         var odcinki = new List<(float a, float c)>();
+        var runy = new List<(Vector3 a, Vector3 e, Action kod)>();   // (22:08) his bottles, the whole bar at once
         if (mural)
         {
             float xm = M(Wall + .08f), zr = prawa ? zc - mw : zc + mw, zl = prawa ? zc + mw : zc - mw;
@@ -1013,7 +1015,8 @@ public static class BraxChampionsPuls
             // its gold frame (50 mm, 25 mm proud) and the row of bottles along its foot
             Bb(zloto, Wall + .08f, Wall + .1f, cab, cab + .05f, zc - mw - .035f, zc + mw + .035f); Bb(zloto, Wall + .08f, Wall + .1f, top - .05f, top, zc - mw - .035f, zc + mw + .035f);
             Bb(zloto, Wall + .08f, Wall + .1f, cab, top, zc - mw - .035f, zc - mw); Bb(zloto, Wall + .08f, Wall + .1f, cab, top, zc + mw, zc + mw + .035f);
-            for (float z = zc - mw + .12f; z < zc + mw - .08f; z += .15f) Flaszka(b, P(M(Wall + .32f), y + cab, z), Flaszek);
+            runy.Add((P(M(Wall + .32f), y + cab, zc - mw + .06f), P(M(Wall + .32f), y + cab, zc + mw - .04f),
+                () => { for (float z = zc - mw + .12f; z < zc + mw - .08f; z += .15f) Flaszka(b, P(M(Wall + .32f), y + cab, z), Flaszek); }));
             odcinki.Add((z0 + .15f, zc - mw - .2f)); odcinki.Add((zc + mw + .2f, z1 - .15f));
         }
         else odcinki.Add((z0 + .15f, z1 - .15f));
@@ -1032,9 +1035,11 @@ public static class BraxChampionsPuls
                 float ys = cab + .32f + i * .72f;
                 Bb(czern, Wall + .075f, Wall + .3f, ys, ys + .03f, za, zb);
                 Bb(ledCieply, Wall + .28f, Wall + .3f, ys - .015f, ys, za, zb);
-                for (float z = za + .09f; z < zb - .06f; z += .15f) Flaszka(b, P(M(Wall + .19f), y + ys + .03f, z), Flaszek);
+                runy.Add((P(M(Wall + .19f), y + ys + .03f, za + .03f), P(M(Wall + .19f), y + ys + .03f, zb - .03f),
+                    () => { for (float z = za + .09f; z < zb - .06f; z += .15f) Flaszka(b, P(M(Wall + .19f), y + ys + .03f, z), Flaszek); }));
             }
         }
+        StawButelki(runy, .33f);
         // the counter
         Kb(marmurBar, 2.6f, 3.1f, .1f, 1.04f, z0, z1); Bb(blatStol, 2.5f, 3.35f, 1.04f, 1.1f, z0 - .05f, z1 + .05f);
         Bb(ledFiolet, 3.1f, 3.12f, .04f, .09f, z0, z1); Bb(ledFiolet, 3.33f, 3.35f, 1.0f, 1.04f, z0 - .05f, z1 + .05f);
@@ -1043,7 +1048,7 @@ public static class BraxChampionsPuls
         b.Tube(zloto, P(M(3.42f), y + .2f, z0 + .1f), P(M(3.42f), y + .2f, z1 - .1f), .022f, 8);
         for (float z = z0 + .2f; z < z1; z += 1.2f) b.Tube(zloto, P(M(3.42f), y + .2f, z), P(M(3.12f), y + .2f, z), .014f, 6);
         for (float z = z0 + .4f; z < z1 - .25f; z += .6f) Hoker(b, P(M(3.85f), y, z), prawa ? Vector3.right : Vector3.left);
-        for (float z = z0 + .7f; z < z1 - .5f; z += 1.1f) Lampa(b, P(M(2.95f), y + 2.55f, z), y + H1 - Slab);
+        for (float z = z0 + .7f; z < z1 - .5f; z += 1.1f) Lampa(b, P(M(2.95f), y + 1.90f, z), y + H1 - Slab);
     }
 
     /// <summary>(owner 1.12 17:58, his picture of violet and magenta light waves on black, 3 : 1: "na barze, jak masz ten
@@ -1063,14 +1068,47 @@ public static class BraxChampionsPuls
         return true;
     }
 
-    /// <summary>The board's pendant over a bar: a brass cylinder 0.2 x 0.4 m, its open foot glowing warm, on a black cable
-    /// to the ceiling at `sufit` (y over the ground floor).</summary>
+    /// <summary>A PENDANT OVER A BAR (owner 1.12 22:03 "te lampy nad barem nie mogą być jakieś ładniejsze, takie bardziej
+    /// realistyczne?"): his library's bar lamp (osiedle_wnetrza: Mark Peters' "Bar Ceiling Light", CC BY) - the one over the E1
+    /// bar and the sky casino's bar, fitted 0.50 m tall as there; without the pack Poly Haven's Modern Ceiling Lamp 01 (the hotel
+    /// restaurant's, a glass dome 0.43 m); the brass cylinder of the board only when neither is here. p = its lowest point:
+    /// measured, 0.80 m over the counter's top (the rule 0.75-0.90 m; they hung 1.45 m over it); a black cable to `sufit`.</summary>
     static void Lampa(BraxChampionsMeshBatch b, Vector3 p, float sufit)
     {
-        b.Cylinder(zloto, p, .14f, .55f, 16, Quaternion.identity, true, false);
-        b.Cylinder(ledCieply, p + Vector3.down * .004f, .125f, .006f, 16, Quaternion.identity, false, true);
-        b.Tube(czern, p + Vector3.up * .55f, new Vector3(p.x, FFL0 + sufit, p.z), .006f, 4);
+        float top = float.NaN;
+        if (BraxMiastoAssety.Jest(R.Biblioteka))
+        {
+            var src = BraxMiastoAssety.Model(R.Biblioteka, "bar_lampa_markpeters");
+            if (src)
+                try
+                {
+                    var o = (GameObject)UnityEngine.Object.Instantiate(src, korzen, false);
+                    o.name = "PULS bar | lampa wisząca | bar_lampa_markpeters (biblioteka właściciela, CC BY)";
+                    o.transform.position = Vector3.zero; o.transform.rotation = korzen.rotation * src.transform.localRotation;
+                    o.transform.localScale = src.transform.localScale;
+                    var bb = BraxMiastoAssety.Granice(o);
+                    if (bb.size.y > 1e-4f) { o.transform.localScale *= .50f * K / bb.size.y; bb = BraxMiastoAssety.Granice(o); }
+                    var t = korzen.TransformPoint(p * K);
+                    o.transform.position += new Vector3(t.x - bb.center.x, t.y - bb.min.y, t.z - bb.center.z);
+                    BraxMiastoAssety.Przygotuj(o, true, true);
+                    top = korzen.InverseTransformPoint(BraxMiastoAssety.Granice(o).max).y / K; LampyWlasciciela++;
+                }
+                catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_LAMPA_BAR: " + ex.Message); }
+        }
+        if (float.IsNaN(top) && R.Postaw(korzen, R.LampaWiszaca, "PULS bar | lampa wisząca (Poly Haven)", p, 0f))
+        {
+            top = p.y + .95f;
+            b.Cylinder(ledCieply, p + Vector3.up * .02f, .19f, .004f, 24, Quaternion.identity, true, true);   // the lit bulb's glow in the dome's mouth
+        }
+        if (float.IsNaN(top))
+        {
+            b.Cylinder(zloto, p, .14f, .55f, 16, Quaternion.identity, true, false);
+            b.Cylinder(ledCieply, p + Vector3.down * .004f, .125f, .006f, 16, Quaternion.identity, false, true);
+            top = p.y + .55f;
+        }
+        if (FFL0 + sufit > top + .05f) b.Tube(czern, new Vector3(p.x, top, p.z), new Vector3(p.x, FFL0 + sufit, p.z), .006f, 4);
     }
+    public static int LampyWlasciciela;
 
     /// <summary>A BAR STOOL (owner 1.12 22:04 of the board's velvet bar chair: "te twoje wypierdol ... nie widać, żeby była
     /// tam tekstura ... tam to chociaż wiemy, że są dobre"; "czarne by lepiej pasowały"): the region's leather stool, the one
@@ -1086,6 +1124,78 @@ public static class BraxChampionsPuls
         W.Siedzisko((p + Vector3.up * .78f) * K, do_, "PULS | hoker");
         Hokerow++;
     }
+
+    /// <summary>HIS BOTTLES (owner 1.12 22:08 "alkohol, butelki to są moje oryginalne, prawdziwe produkty, tak? Które mam w innych
+    /// dyskotekach" - they were not: turned in code) - his library's whisky and wine (osiedle_wnetrza: Helyeouka's "Whiskey and
+    /// Wine Low-Poly Bottles", CC BY), the set the E1 bar stands, fitted to `wys` metres tall and stood side by side along each
+    /// run a..e (nominal metres, the bottles' feet), its long side along the run. A WHOLE BAR decides at once (StawButelki), so
+    /// no wall mixes his bottles with turned ones: his, when the pack is here and the bar's sets fit the club's budget of
+    /// 300 000 triangles for his bottles (a set's own count read from its meshes); else every run's turned bottles.</summary>
+    static void StawButelki(List<(Vector3 a, Vector3 e, Action kod)> runy, float wys)
+    {
+        const int Budzet = 300000;
+        bool jego = ZmierzButelki();
+        int potrzeba = 0;
+        if (jego) foreach (var r in runy) potrzeba += IleZestawow(r.a, r.e, wys);
+        if (jego && potrzeba > 0 && TrojkatyButelek + potrzeba * butelkiTri <= Budzet)
+        {
+            foreach (var r in runy) if (ButelkiWlasciciela(r.a, r.e, wys) == 0) r.kod();
+            return;
+        }
+        if (jego && potrzeba > 0) BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI_BUDZET: a bar's " + potrzeba + " sets x " + butelkiTri + " tris over the budget - turned bottles there");
+        foreach (var r in runy) r.kod();
+    }
+    static GameObject butelkiSrc; static Bounds butelkiB0; static int butelkiTri = -1;
+    static bool ZmierzButelki()
+    {
+        if (butelkiTri == 0) return false;
+        if (butelkiTri > 0) return butelkiSrc;
+        butelkiTri = 0;
+        if (!BraxMiastoAssety.Jest(R.Biblioteka)) return false;
+        butelkiSrc = BraxMiastoAssety.Model(R.Biblioteka, "bar_butelki_helyeouka"); if (!butelkiSrc) return false;
+        try
+        {
+            var tmp = (GameObject)UnityEngine.Object.Instantiate(butelkiSrc); tmp.transform.position = Vector3.zero; tmp.transform.rotation = butelkiSrc.transform.localRotation;
+            butelkiB0 = BraxMiastoAssety.Granice(tmp); int tri = 0;
+            foreach (var mf in tmp.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh) tri += mf.sharedMesh.triangles.Length / 3;
+            UnityEngine.Object.DestroyImmediate(tmp);
+            if (butelkiB0.size.y < 1e-4f || tri == 0) return false;
+            butelkiTri = tri; return true;
+        }
+        catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI: " + ex.Message); return false; }
+    }
+    static float DlugoscZestawu(float wys) => Mathf.Max(butelkiB0.size.x, butelkiB0.size.z) * wys / butelkiB0.size.y;   // nominal metres
+    static int IleZestawow(Vector3 a, Vector3 e, float wys)
+    {
+        var d = e - a; d.y = 0f; float L = d.magnitude, szer = DlugoscZestawu(wys);
+        return L < .05f ? 0 : Mathf.FloorToInt((L + .03f) / (szer + .03f));
+    }
+    static int ButelkiWlasciciela(Vector3 a, Vector3 e, float wys)
+    {
+        if (!ZmierzButelki()) return 0;
+        try
+        {
+            int n = IleZestawow(a, e, wys); if (n < 1) return 0;
+            var d = e - a; d.y = 0f; d.Normalize();
+            float s = wys * K / butelkiB0.size.y;
+            bool longX = butelkiB0.size.x >= butelkiB0.size.z;
+            float yaw = longX ? Mathf.Atan2(-d.z, d.x) * Mathf.Rad2Deg : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            for (int i = 0; i < n; i++)
+            {
+                var o = (GameObject)UnityEngine.Object.Instantiate(butelkiSrc, korzen, false);
+                o.name = "PULS | whisky i wino " + (ZestawowButelek + 1) + " | bar_butelki_helyeouka (biblioteka właściciela, CC BY)";
+                o.transform.position = Vector3.zero; o.transform.rotation = korzen.rotation * Quaternion.Euler(0f, yaw, 0f) * butelkiSrc.transform.localRotation;
+                o.transform.localScale = butelkiSrc.transform.localScale * s;
+                var bb = BraxMiastoAssety.Granice(o); var t = korzen.TransformPoint(Vector3.Lerp(a, e, (i + .5f) / n) * K);
+                o.transform.position += new Vector3(t.x - bb.center.x, t.y - bb.min.y, t.z - bb.center.z);
+                BraxMiastoAssety.Przygotuj(o, true, true);
+                ZestawowButelek++; TrojkatyButelek += butelkiTri;
+            }
+            return n;
+        }
+        catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI: " + ex.Message); return 0; }
+    }
+    public static int ZestawowButelek, TrojkatyButelek;
 
     /// <summary>A bottle on the bar's shelves, turned from its profile (body, shoulder, neck, cap - eight sides): five
     /// shapes and five glasses in turn, lit from the panel behind. Made in code so that hundreds can stand (the scanned
@@ -1260,7 +1370,10 @@ public static class BraxChampionsPuls
             b.Cylinder(szkloDrzwi, Lt(sx * hw, hw * .3f), .035f, .08f, 10, rot, false);
             b.Cylinder(ledCieply, Lt(sx * hw, hw * .3f) + Vector3.up * .002f, .016f, .045f, 8, rot, true);
         }
-        for (int i = 0; i < butelek; i++) Flaszka(b, Lt(-hw * .15f + (i - (butelek - 1) * .5f) * .13f, -hw * .3f), Flaszek + i);
+        // (22:08) his whisky and wine on the table (one set where it fits), else the turned bottles
+        if (butelek > 0)
+            StawButelki(new List<(Vector3 a, Vector3 e, Action kod)> { (Lt(-hw * .15f - butelek * .13f * .5f, -hw * .3f), Lt(-hw * .15f + butelek * .13f * .5f, -hw * .3f),
+                () => { for (int i = 0; i < butelek; i++) Flaszka(b, Lt(-hw * .15f + (i - (butelek - 1) * .5f) * .13f, -hw * .3f), Flaszek + i); }) }, .30f);
     }
 
     /// <summary>A palm in the board's tall black planter (owner 20:04 "żadnych klocków"): a tapered planter turned round,
@@ -1688,20 +1801,23 @@ public static class BraxChampionsPuls
         float zq = zb - .064f;
         if (!TloPolek(b, P(xb - .1f, y + top, zq), P(xb - .1f, y + 1.05f, zq), P(xa + .1f, y + 1.05f, zq), P(xa + .1f, y + top, zq), 0f))
             B(b, polkaTlo, xa + .1f, xb - .1f, y + 1.05f, y + top, zb - .075f, zb - .06f);
+        var runyG = new List<(Vector3 a, Vector3 e, Action kod)>();   // (22:08) his bottles, the whole bar at once
         for (int i = 0; i < 4; i++)
         {
             float ys = y + 1.27f + i * .72f;
             B(b, czern, xa + .1f, xb - .1f, ys, ys + .03f, zb - .3f, zb - .075f);
             B(b, ledCieply, xa + .1f, xb - .1f, ys - .015f, ys, zb - .3f, zb - .28f);
-            for (float x = xa + .2f; x < xb - .15f; x += .15f) Flaszka(b, P(x, ys + .03f, zb - .19f), Flaszek);
+            runyG.Add((P(xa + .14f, ys + .03f, zb - .19f), P(xb - .12f, ys + .03f, zb - .19f),
+                () => { for (float x = xa + .2f; x < xb - .15f; x += .15f) Flaszka(b, P(x, ys + .03f, zb - .19f), Flaszek); }));
         }
+        StawButelki(runyG, .33f);
         B(b, vip ? zloto : ledCieply, xa, xb, y + top, y + top + .04f, zb - .1f, zb - .06f);
         for (float x = Wall + .7f; x < VoidX0 - 1.4f; x += .9f / Skala) Hoker(b, P(x, y, zb - 3.8f), Vector3.forward);
         KB(b, marmurBar, Wall + .2f, VoidX0 - 1.2f, y + .1f, y + 1.04f, zb - 3.1f, zb - 2.6f); B(b, blatStol, Wall + .15f, VoidX0 - 1.15f, y + 1.04f, y + 1.1f, zb - 3.35f, zb - 2.5f);
         B(b, vip ? zloto : ledFiolet, Wall + .2f, VoidX0 - 1.2f, y + .04f, y + .09f, zb - 3.12f, zb - 3.1f);
         b.Tube(zloto, P(Wall + .3f, y + .2f, zb - 3.42f), P(VoidX0 - 1.3f, y + .2f, zb - 3.42f), .022f, 8);
         for (float x = Wall + .4f; x < VoidX0 - 1.3f; x += 1.2f) b.Tube(zloto, P(x, y + .2f, zb - 3.42f), P(x, y + .2f, zb - 3.12f), .014f, 6);
-        for (float x = Wall + .9f; x < VoidX0 - 1.6f; x += 1.1f) Lampa(b, P(x, y + 2.55f, zb - 2.85f), Levels[2] - FFL0 > y + 1f && y < 6f ? Levels[2] - FFL0 - Slab : RoofB - FFL0);
+        for (float x = Wall + .9f; x < VoidX0 - 1.6f; x += 1.1f) Lampa(b, P(x, y + 1.90f, zb - 2.85f), Levels[2] - FFL0 > y + 1f && y < 6f ? Levels[2] - FFL0 - Slab : RoofB - FFL0);
         BraxChampionsLetters3D.Text(b, vip ? zloto : ledBialy, czern, vip ? "BAR VIP" : "BAR", P((Wall + VoidX0) * .5f, y + top + .2f, zb - .08f), 180f, .3f, .03f, .14f, 0f);
     }
 
