@@ -726,6 +726,19 @@ jobs:
               + '\nTest wizualny i sterowanie na urządzeniu: jeszcze niepotwierdzone.\n')
           PYNOTES
           gh release create "$tag" mistrzowie-apk/*.apk mistrzowie-apk/manifest.json --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --title "Miasto Mistrzów — APK ${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}" --notes-file mistrzowie-apk/release-notes.txt
+      # Run 65 (28.11.2026, commit 1d8aefe): Unity built the APK (3.36 GB) and the artifact was uploaded, but the
+      # runner's disk was full afterwards (146G, 822M free): the delivery check could not download the artifact
+      # back ("no space left on device") and the import memory could not be saved - the run ended red with a good
+      # APK. The Gradle / Bee packaging output is finished with once the APK is staged and uploaded (every run
+      # already deletes it at its start, see "Drop stale Android Bee output"), so it is freed here.
+      - name: Free the finished Android packaging output before the delivery check (disk full in run 65)
+        if: always() && !cancelled() && steps.apk_stage.outcome == 'success'
+        continue-on-error: true
+        run: |
+          df -h /
+          test -s mistrzowie-apk/manifest.json
+          rm -rf unity-city/Library/Bee/Android unity-city/Temp
+          df -h /
       - name: Confirm at least one real APK delivery before optional reports
         id: apk_delivery
         if: always() && !cancelled() && steps.apk_stage.outcome == 'success'
