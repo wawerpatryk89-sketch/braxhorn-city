@@ -541,7 +541,7 @@ public static class BraxObozSceneAudit
             .Where(b=>b&&b.isActiveAndEnabled).ToArray();
         var findings=new List<string>();var results=new List<BagItem>();
         var sharedMeshes=new HashSet<Mesh>();var sharedMaterials=new HashSet<Material>();
-        if(bags.Length!=48)findings.Add("BAG_COUNT_MISMATCH: "+bags.Length+"/48");
+        if(bags.Length!=14)findings.Add("BAG_COUNT_MISMATCH: "+bags.Length+"/14");
         foreach(var bag in bags)
         {
             var item=new BagItem{path=PathOf(bag.transform),status="brak pomiaru oryginalnej geometrii"};

@@ -5,7 +5,7 @@ pokazywały gładki piasek, a gra ma ściółkę, błoto przy stanowiskach, żwi
 skrypt liczy to samo co gra:
   - maska podłoża (r = żwir, g = trawnik, b = błoto) jak BraxObozEnvironment.Terrain(), z błotem przy nowych częściach;
   - kępy trawy jak BraxObozVegetation: punkty z VegetationLayout.json + dopełnienie AddLawnGrass (ten sam skrót liczbowy)
-    + wyspa ronda; strefy WildGrass z CampusLayout.json z dłuższą trawą (DzikaSkala).
+    + wyspa ronda; tylko pas przy płocie (dzika trawa z 39c69f3a cofnięta 1.12 na uwagę właściciela).
 Szum Perlina jest tu własny (Unity ma swój), więc plamy błota leżą podobnie, nie identycznie.
 
 Użycie: python3 podglad_teren.py <katalog_wyjścia>   → teren_mieszany.glb, trawa_punkty.json

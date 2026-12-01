@@ -25,7 +25,7 @@ public static class BraxObozCampusLayout
         return Mathf.Abs(Mathf.Sqrt(a*a+b*b)-1f)*Mathf.Min(PlotRadiusX,PlotRadiusZ);
     }
     [Serializable] public sealed class Zone { public string id; public float x,z,width,depth; }
-    [Serializable] public sealed class Plan { public int schema; public Zone[] clearances,lawnClearances,wildGrass; }
+    [Serializable] public sealed class Plan { public int schema; public Zone[] clearances,lawnClearances; }
     static Plan plan;
     public static void Reload()
     {
@@ -45,18 +45,6 @@ public static class BraxObozCampusLayout
         if(Reserved(x,z,margin))return true;
         foreach(var r in plan.lawnClearances)
             if(Mathf.Abs(x-r.x)<=r.width*.5f+margin&&Mathf.Abs(z-r.z)<=r.depth*.5f+margin)return true;
-        return false;
-    }
-    // 1.12 (właściciel: „trawa musi być długa, rosnąć trawa, błoto musi być”): środek obozu zostaje ubitą ziemią
-    // i błotem (6.11), ale przy nowych częściach — za rekwizytami placu zadań, wokół areny leśnej, pod ścianami hali
-    // ringu — rośnie dzika trawa, tam gdzie nikt nie chodzi. Strefy wildGrass znoszą tylko zakaz „gołej ziemi”;
-    // obrysy zabudowy (lawnClearances), bieżnia i ścieżki dalej blokują trawę.
-    public static bool WildGrass(float x,float z)
-    {
-        if(plan==null)Reload();
-        if(plan.wildGrass==null)return false;
-        foreach(var r in plan.wildGrass)
-            if(r!=null&&Mathf.Abs(x-r.x)<=r.width*.5f&&Mathf.Abs(z-r.z)<=r.depth*.5f)return true;
         return false;
     }
     public static bool Reserved(float x,float z,float margin)

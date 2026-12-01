@@ -74,22 +74,15 @@ class SprzetPremium(unittest.TestCase):
 
 
 class TrawaIBloto(unittest.TestCase):
-    def test_strefy_dzikiej_trawy(self):
+    def test_bez_dzikiej_trawy_w_srodku(self):
+        # Właściciel 1.12, 18:54 (zdjęcie przy domku 3): „jakieś kępy trawy … rośnie byle gdzie” — dzika trawa 39c69f3a
+        # cofnięta; trawa tylko przy płocie (decyzja 1.12, 16:49), środek ubita ziemia i błoto.
         plan = json.loads((EDITOR / "CampusLayout.json").read_text("utf8"))
-        ids = {z["id"] for z in plan["wildGrass"]}
-        self.assertEqual(ids, {"plac-zadan-wschod-za-rekwizytami", "arena3-lesna-okolica", "arena2-hala-pod-scianami"})
-        for z in plan["wildGrass"]:
-            for sx in (-1, 1):
-                for sz in (-1, 1):
-                    x, zz = z["x"] + sx * z["width"] / 2, z["z"] + sz * z["depth"] / 2
-                    self.assertLess((x / 90) ** 2 + ((zz + 22) / 103) ** 2, 1, z["id"] + " w ogrodzeniu")
-        lay = zrodlo(EDITOR / "BraxObozCampusLayout.cs")
-        self.assertIn("public static bool WildGrass(float x,float z)", lay)
+        self.assertNotIn("wildGrass", plan)
         veg = zrodlo(EDITOR / "BraxObozVegetation.cs")
-        self.assertIn("(!FightCampBareGround(p.x,p.z)||BraxObozCampusLayout.WildGrass(p.x,p.z))", veg)
-        self.assertIn("(FightCampBareGround(x,z)&&!BraxObozCampusLayout.WildGrass(x,z))", veg)
-        self.assertIn("public const float DzikaSkala=1.55f;", veg)
-        self.assertIn("dzika trawa gęstsza", veg)
+        self.assertNotIn("WildGrass", veg); self.assertNotIn("DzikaSkala", veg)
+        self.assertIn("FightCampBareGround(x,z))continue;", veg)
+        self.assertNotIn("WildGrass", zrodlo(EDITOR / "BraxObozCampusLayout.cs"))
 
     def test_bloto_przy_nowych_czesciach(self):
         env = zrodlo(EDITOR / "BraxObozEnvironment.cs")
@@ -106,11 +99,10 @@ class TrawaIBloto(unittest.TestCase):
         self.assertGreater(m.maska(-54 + 15.5, 5)[2], .5, "błoto wokół areny leśnej")
         self.assertLess(m.maska(64, -12)[2], .3, "za rekwizytami nie ma błota, rośnie trawa")
         k = m.kepy()
-        dzikie = [p for p in k if m.wild(p[0], p[1]) and m.bare(p[0], p[1])]
-        self.assertGreater(len(dzikie), 500)
-        self.assertTrue(all(p[3] >= .72 * m.DZIKA_SKALA - 1e-6 for p in dzikie), "dzika trawa dłuższa")
+        self.assertFalse(any(m.bare(p[0], p[1]) and math.hypot(p[0], p[1] + 94) > 6 for p in k),
+                         "trawa tylko przy płocie (i na wyspie ronda z bykiem), nie w środku")
         self.assertFalse(any(math.hypot(p[0] - 30, p[1] + 30) < 4 for p in k), "środek obozu bez trawy (6.11)")
-        self.assertEqual(m.DZIKA_SKALA, 1.55)
+        self.assertFalse(any(math.hypot(p[0] + 42, p[1] + 12) < 5 for p in k), "przed domkiem 3 bez kęp (zdjęcie 1.12)")
 
 
 if __name__ == "__main__":

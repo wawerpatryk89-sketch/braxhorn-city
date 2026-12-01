@@ -9,19 +9,17 @@ CAMP=(ROOT/"unity-city/Assets/Editor/Oboz/BraxObozCampus.cs").read_text("utf-8")
 VAL=(ROOT/"unity-city/Assets/Editor/Oboz/BraxObozValidation.cs").read_text("utf-8")
 
 class CanopyCount(unittest.TestCase):
-    def test_48_bags_24_under_actual_roofs(self):
+    def test_bags_for_10_fighters_all_under_actual_roofs(self):
+        # Właściciel 1.12, 18:54: obóz na 10 zawodników — 10 worków pod dachem + 4 w pawilonie, bez otwartego rzędu.
         covered=re.search(r"Bags\(-23,\s*-40,\s*true,\s*(\d+)\)",ENV)
-        open_air=re.search(r"Bags\(23,\s*-40,\s*false,\s*(\d+)\)",ENV)
         self.assertIsNotNone(covered)
-        self.assertIsNotNone(open_air)
+        self.assertIsNone(re.search(r"Bags\(23,\s*-40,\s*false",ENV))
         main_covered=2*int(covered.group(1))
-        main_open=2*int(open_air.group(1))
         pavilion=re.search(r"Bags\(12,51,false,(\d+)\);",CAMP)
         self.assertIsNotNone(pavilion)
         pavilion_covered=2*int(pavilion.group(1))
         self.assertIn("foreach(var bag in bags.Skip(first)) covered.Add(bag.transform);",CAMP)
-        self.assertEqual(main_covered+pavilion_covered,24)
-        self.assertEqual(main_open,24)
-        self.assertEqual(main_covered+pavilion_covered+main_open,48)
-        self.assertIn("scene.coveredBags.Length != 24",VAL)
-        self.assertIn("scene.bags.Length != 48",VAL)
+        self.assertEqual(main_covered,10)
+        self.assertEqual(main_covered+pavilion_covered,14)
+        self.assertIn("scene.coveredBags.Length != 14",VAL)
+        self.assertIn("scene.bags.Length != 14",VAL)

@@ -11,7 +11,7 @@ class AuditMaterialsAndBags(unittest.TestCase):
         self.assertIn("AssetDatabase.GetAssetPath(material.GetTexture(key))",S)
     def test_48_bags_1_2m_body_and_0_6m_bottom_over_real_floor(self):
         self.assertIn("ReviewRealBagClearance(scene,out var bagMeasurements)",S)
-        self.assertIn("bags.Length!=48",S)
+        self.assertIn("bags.Length!=14",S)
         self.assertIn("TryMeasureBodyBounds(out var body)",S)
         self.assertIn("Mathf.Abs(item.bodyMetres-1.2f)>.03f",S)
         self.assertIn("Mathf.Abs(item.clearanceMetres-.6f)>.03f",S)

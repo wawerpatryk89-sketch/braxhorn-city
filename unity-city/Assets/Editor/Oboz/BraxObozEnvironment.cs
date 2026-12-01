@@ -134,10 +134,10 @@ public static partial class BraxObozEnvironment
             // interior, doors and collision source with camp training facilities.
             Optional("pawilon z Ringiem 2",()=>{ TrainingCampus(); });
             Optional("siłownia pod dachem",()=>{ CoveredStrengthGym(); });
-            // 48: dwadzieścia zadaszonych przy belkach, cztery w pawilonie
-            // i dwadzieścia cztery otwarte — tylko prawdziwe modele.
-            Optional("20 worków zadaszonych",()=>{ Bags(-23, -40, true,10); });
-            Optional("24 worki otwarte",()=>{ Bags(23, -40, false,12); });
+            // Właściciel 1.12, 18:54: „worków najebane … na 10 zawodników, po co to … obóz na 10 zawodników plus
+            // personel”. Dziesięć worków pod dachem (jeden na zawodnika) + cztery w pawilonie przy Ringu 2.
+            // Otwarty rząd 24 worków usunięty (wcześniej 48 razem).
+            Optional("10 worków zadaszonych",()=>{ Bags(-23, -40, true,5); });
             Optional("budynki usługowe",()=>{ ServiceBuildings(); });
             Optional("ciągłe dojścia do wejść",()=>{ EntranceApproaches(); });
             Optional("ognisko",()=>{ CampfireFromOriginalRocks(); });

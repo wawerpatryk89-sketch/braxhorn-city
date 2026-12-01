@@ -88,8 +88,8 @@ class OwnerCampCompletionContract(unittest.TestCase):
         self.assertIn('Disc(t,"Zielona wyspa centralna',self.campus)
 
     def test_training_24_original_bags_and_2_tracks(self):
-        self.assertIn('Bags(-23, -40, true,10)',self.environment)
-        self.assertIn('Bags(23, -40, false,12)',self.environment)
+        self.assertIn('Bags(-23, -40, true,5)',self.environment)      # właściciel 1.12: 10 worków na 10 zawodników
+        self.assertNotIn('Bags(23, -40, false',self.environment)
         self.assertIn('Bags(12,51,false,2)',self.campus)
         self.assertIn('BraxObozBagAssembly.Prepare(OwnerBagPrototype(0))',self.environment)
         self.assertIn('BraxObozBagAssembly.Create(',self.environment)

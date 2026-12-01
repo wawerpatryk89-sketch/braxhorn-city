@@ -294,28 +294,5 @@
     "gateWidth": 8.4,
     "roadWidth": 7
   },
-  "runtimeVehicleTested": false,
-  "wildGrass": [
-    {
-      "id": "plac-zadan-wschod-za-rekwizytami",
-      "x": 63.4,
-      "z": -12,
-      "width": 9.2,
-      "depth": 84
-    },
-    {
-      "id": "arena3-lesna-okolica",
-      "x": -54,
-      "z": 5,
-      "width": 40,
-      "depth": 40
-    },
-    {
-      "id": "arena2-hala-pod-scianami",
-      "x": 44,
-      "z": -75,
-      "width": 31,
-      "depth": 32
-    }
-  ]
+  "runtimeVehicleTested": false
 }

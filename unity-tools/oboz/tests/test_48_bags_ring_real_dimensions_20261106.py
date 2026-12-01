@@ -7,12 +7,13 @@ ENV=(ROOT/"unity-city/Assets/Editor/Oboz/BraxObozEnvironment.cs").read_text("utf
 VALIDATION=(ROOT/"unity-city/Assets/Editor/Oboz/BraxObozValidation.cs").read_text("utf-8")
 
 class ArenaRequirements(unittest.TestCase):
-    def test_48_owner_bags_and_24_covered(self):
-        self.assertIn("Bags(-23, -40, true,10)",ENV)
-        self.assertIn("Bags(23, -40, false,12)",ENV)
+    def test_owner_bags_for_10_fighters(self):
+        # Właściciel 1.12, 18:54: „worków najebane … na 10 zawodników, po co to” → 10 pod dachem + 4 w pawilonie.
+        self.assertIn("Bags(-23, -40, true,5)",ENV)
+        self.assertNotIn("Bags(23, -40, false",ENV)
         self.assertIn("Bags(12,51,false,2)",(ROOT/"unity-city/Assets/Editor/Oboz/BraxObozCampus.cs").read_text("utf-8"))
-        self.assertIn("scene.bags.Length != 48",VALIDATION)
-        self.assertIn("scene.coveredBags.Length != 24",VALIDATION)
+        self.assertIn("scene.bags.Length != 14",VALIDATION)
+        self.assertIn("scene.coveredBags.Length != 14",VALIDATION)
         self.assertIn("halfBeam=(columns-1)*1.1f+1.8f",ENV)
 
     def test_ring_six_metres_rope_and_one_metre_stage(self):
