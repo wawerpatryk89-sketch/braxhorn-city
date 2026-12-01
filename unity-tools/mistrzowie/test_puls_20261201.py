@@ -80,7 +80,12 @@ class Puls(unittest.TestCase):
             self.assertNotRegex(SRC, r'Fotoskan\("' + mid + r'", "floor_tiles_06"')
         # 2.12 00:07 the cash desk's own light: a linear LED pendant (not the bar's domes) and two downlights, real lights
         self.assertIn('W.Lampa("PULS | kasa (lampa nad ladą)"', SRC); self.assertIn('W.Lampa("PULS | kasa (oczka)"', SRC)
-        self.assertIn("new Vector3(1.80f, .06f, .075f)", SRC)
+        self.assertIn("new Vector3(.075f, .06f, 1.80f)", SRC)
+        # 00:10 "kasa jest tak schowana ... nic nie jest wykończone": the counter in the corridor wall's opening, flush with it
+        # (a ticket window as the cloakroom opposite), the cashier's room clad as the corridor, its cabinets and downlights
+        self.assertIn("const float cx0 = PortalX1, cx1 = PortalX1 + .5f, cz0 = 2.05f, cz1 = 4.55f;", SRC)
+        self.assertNotIn("KB(b, marmurBar, 24.8f, 26.6f", SRC)
+        self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 4)
         # 23:55 the corridor's walls: no. 4 of four, black (the doors' black stone), not the cherry panels
         # 23:59 "ta ściana nie ma żadnej tekstury": the WC's black marble tint (.09), its veins visible
         self.assertIn('panelKor = BraxChampionsFoundation.Fotoskan("puls_panel_czarny", "grey_cartago_03", 1.2f, new Color(.09f, .085f, .095f), MeanCartago03);', SRC)
@@ -348,7 +353,8 @@ class Puls(unittest.TestCase):
         # (21:31 "drzwi wszystkie otwierane prawidłowo") every door OPENS: the staff's, the galleries' toilets', the backstage's,
         # the entrance's three glass pairs, the side exits', the deliveries' - the city's door (BraxCityDoor) on hinges; the
         # cubicles and the ground toilets the region's interior door; the hall's the automatic sliding one
-        self.assertEqual(SRC.count('Drzwi(b, '), 7)   # (+22:36 the cashier's door behind the cash desk)
+        self.assertEqual(SRC.count('Drzwi(b, '), 8)   # (+22:36 the cashier's door behind the cash desk; +2.12 00:10 the guards' door behind the cashier)
+        self.assertIn('Drzwi(b, false, 26.8f, .2f, 3f, 4.2f, .02f, 2.25f, -1, null, true, false, false, czern);', SRC)
         self.assertIn('Drzwi(b, false, 26.8f, .2f, .52f, 1.14f, .02f, 2.1f, -1, "PERSONEL", true, false, true, czern);', SRC)
         self.assertIn('Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f), (.52f, 1.14f, 2.15f));', SRC)
         # (22:42 "napis szatnia, wypierdolić ... napis kasa, wypierdolić. Kasa, lampy, wypierdolić"; "szatnia 2") no signs, no

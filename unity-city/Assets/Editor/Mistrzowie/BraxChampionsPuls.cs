@@ -415,6 +415,31 @@ public static class BraxChampionsPuls
     }
 
     // ================================================================ the shell: walls, slabs, roof
+    /// <summary>(2.12 00:10 "tam nic nie jest wykończone") a wall's face clad in the corridor's black stone panels: 0.4 m wide, black
+    /// joints of 12 mm, 3 cm proud, floor to ceiling; over an opening (u0, u1, head) only above its head. Along X: the face is
+    /// the plane z = plane, the panels stand on its side `s` (+1 / -1); along Z the same with x. PLAN units, y metres.</summary>
+    static void Okladzina(BraxChampionsMeshBatch b, bool wzdluzX, float plane, float s, float a, float e, float y1, params (float u0, float u1, float h)[] otwory)
+    {
+        float w0 = Mathf.Min(plane, plane + s * .03f), w1 = Mathf.Max(plane, plane + s * .03f);
+        void Pas(float u0, float u1, float ya, float yb)
+        {
+            if (u1 - u0 < .005f || yb - ya < .01f) return;
+            if (wzdluzX) B(b, panelKor, u0, u1, ya, yb, w0, w1); else B(b, panelKor, w0, w1, ya, yb, u0, u1);
+        }
+        for (float u = a + .02f; u < e - .02f; u += .4f / Skala)
+        {
+            float u1 = Mathf.Min(u + .4f / Skala - .008f, e - .02f);
+            var cuts = new List<float> { u, u1 };
+            foreach (var o in otwory) { if (o.u0 > u && o.u0 < u1) cuts.Add(o.u0); if (o.u1 > u && o.u1 < u1) cuts.Add(o.u1); }
+            cuts.Sort();
+            for (int i = 0; i + 1 < cuts.Count; i++)
+            {
+                float p = cuts[i], q = cuts[i + 1], mid = (p + q) * .5f, y0 = 0f;
+                foreach (var o in otwory) if (mid > o.u0 && mid < o.u1) y0 = o.h;
+                Pas(p, q, y0, y1 - .02f);
+            }
+        }
+    }
     // a wall along X (plane z = c .. c + t) or along Z (plane x = c .. c + t) from a to e, y0..y1, with openings (u0, u1, head)
     static void Mur(BraxChampionsMeshBatch b, Material m, bool wzdluzX, float c, float t, float a, float e, float y0, float y1, params (float u0, float u1, float h)[] otwory)
     {
@@ -973,49 +998,73 @@ public static class BraxChampionsPuls
         // staff door 0.93 m behind the desk, from the guards' room (OCHRONA), black, opening as the club's doors do
         Drzwi(b, false, 26.8f, .2f, .52f, 1.14f, .02f, 2.1f, -1, "PERSONEL", true, false, true, czern);
         Mur(b, sciana, true, 7f, .2f, 7.2f, 32.8f, 0f, h, (DrzwiSaliX0, DrzwiSaliX1, DrzwiSaliH));   // (21:20) the hall shut off: only its doors
-        // the cash desk in the hall (HOL / KASA) - (22:26, his picture: it was a violet box, a block) built as the bar is: a
-        // black plinth set back 5 cm, the body in the bar's black marble with white veins, a 6 cm top of it 1.10 m high with a
-        // 7.5 cm overhang to the guests, a violet line under the overhang, a gold kick strip; a payment terminal on the top.
-        // Measured: a standing counter 1.05-1.10 m, 0.60-0.80 m deep (here 0.81 m with the top), 2.70 m long for two tills
-        KB(b, czern, 24.85f, 26.55f, 0f, .1f, 1.25f, 1.94f - .05f / Skala);
-        KB(b, marmurBar, 24.8f, 26.6f, .1f, 1.04f, 1.2f, 1.94f);
-        B(b, blatStol, 24.77f, 26.63f, 1.04f, 1.1f, 1.17f, 1.94f + .075f / Skala);
-        B(b, ledFiolet, 24.8f, 26.6f, 1.02f, 1.035f, 1.94f + .045f / Skala, 1.94f + .06f / Skala);
-        B(b, zloto, 24.8f, 26.6f, .1f, .13f, 1.94f, 1.94f + .004f);
-        foreach (float tx in new[] { 25.3f, 26.1f })
+        // THE CASH DESK (HOL / KASA). (22:26 his picture: a violet box) it was built as the bar is; (2.12 00:10 "kasa jest tak
+        // schowana ... i tam nic nie jest wykończone") it stood across the back room's street end, out of sight of the corridor,
+        // in a bare room. Now it is a TICKET WINDOW IN THE CORRIDOR, as at a club's door and as the cloakroom opposite: the
+        // counter fills the corridor wall's opening (Z 2.0..4.6, 3.9 m) flush with the panelled wall, the guests pay standing
+        // in the corridor between the rope line and the wall (3.8 m), the cashier stands behind it in the room, which is
+        // shut to the guests and reached by the staff door (PERSONEL) and the guards' door (OCHRONA). Measured: a standing
+        // counter 1.05-1.10 m, 0.75 m deep with a 7.5 cm overhang to the guests; the bar's black marble with white veins, a
+        // black plinth set back, a violet line under the overhang, a gold kick strip; two tills facing the cashier.
         {
-            var tp = P(tx, 1.1f, 1.62f);                                                   // a till's terminal: a foot, a stem, a tilted screen
-            b.Cylinder(czern, tp, .07f, .012f, 20, Quaternion.identity, true);
-            b.Tube(czern, tp + Vector3.up * .012f, tp + Vector3.up * .16f, .014f, 8);
-            var scr = Quaternion.Euler(-20f, 180f, 0f);
-            b.RoundedBox(czern, tp + Vector3.up * .23f, new Vector3(.26f, .18f, .025f), .008f, scr, 2);
-            b.RoundedBox(ekran, tp + Vector3.up * .23f + scr * new Vector3(0f, 0f, .0135f), new Vector3(.235f, .155f, .002f), .002f, scr, 1);
+            const float cx0 = PortalX1, cx1 = PortalX1 + .5f, cz0 = 2.05f, cz1 = 4.55f;
+            KB(b, czern, cx0 + .05f, cx1 - .02f, 0f, .1f, cz0, cz1);
+            KB(b, marmurBar, cx0, cx1, .1f, 1.04f, cz0, cz1);
+            B(b, blatStol, cx0 - .05f, cx1 + .03f, 1.04f, 1.1f, cz0, cz1);
+            B(b, ledFiolet, cx0 - .045f, cx0 - .035f, 1.02f, 1.035f, cz0 + .02f, cz1 - .02f);
+            B(b, zloto, cx0 - .004f, cx0, .1f, .13f, cz0, cz1);
+            foreach (float tz in new[] { 2.85f, 3.75f })
+            {
+                var tp = P(cx0 + .3f, 1.1f, tz);                                               // a till: a foot, a stem, a tilted screen
+                b.Cylinder(czern, tp, .07f, .012f, 20, Quaternion.identity, true);
+                b.Tube(czern, tp + Vector3.up * .012f, tp + Vector3.up * .16f, .014f, 8);
+                var scr = Quaternion.Euler(-20f, 90f, 0f);
+                b.RoundedBox(czern, tp + Vector3.up * .23f, new Vector3(.26f, .18f, .025f), .008f, scr, 2);
+                b.RoundedBox(ekran, tp + Vector3.up * .23f + scr * new Vector3(0f, 0f, .0135f), new Vector3(.235f, .155f, .002f), .002f, scr, 1);
+            }
+            // the window's head lit for the guests: three warm spots in its black reveal (the cloakroom's head has its spots)
+            foreach (float zs in new[] { 2.6f, 3.3f, 4.0f }) b.Cylinder(ledCieply, P(PortalX1 + .075f, 2.944f, zs), .03f, .006f, 10, Quaternion.identity, false, true);
+            // (owner 22:42 "napis kasa, wypierdolić. Kasa, lampy, wypierdolić. Takie same są jak tam") no sign and none of the bar's
+            // pendants; (00:07 "daj światło, ale jakieś normalne, nie takie same jak na barze ... lampę") a linear LED pendant as
+            // over a reception desk, along the counter over the cashier's side: a black aluminium profile 1.80 m x 75 x 60 mm, a
+            // warm opal diffuser under it, its underside 2.25 m over the floor, on two steel cables from round ceiling cups
+            float lx = cx0 + .32f, lz = 3.3f, ly = 2.25f;
+            b.RoundedBox(kopulka, P(lx, ly + .03f, lz), new Vector3(.075f, .06f, 1.80f), .008f, Quaternion.identity, 2);
+            b.RoundedBox(ledCieply, P(lx, ly + .0015f, lz), new Vector3(.055f, .004f, 1.76f), .0015f, Quaternion.identity, 1);
+            foreach (float dz in new[] { -.70f, .70f })
+            {
+                float zz = lz + dz / Skala;
+                b.Tube(kopulka, P(lx, ly + .06f, zz), P(lx, h - .03f, zz), .003f, 6);
+                b.Cylinder(kopulka, P(lx, h - .03f, zz), .045f, .03f, 16, Quaternion.identity, false, true);
+            }
+            W.Lampa("PULS | kasa (lampa nad ladą)", P(lx, ly - .15f, lz) * K, 1.1f, 6f * K, new Color(1f, .87f, .70f)); Lampy++;
         }
-        // (owner 22:42 "napis kasa, wypierdolić. Kasa, lampy, wypierdolić. Takie same są jak tam") no sign and no pendants at the desk
-        // (2.12 00:07 "daj światło, ale jakieś normalne, nie takie same jak na barze ... lampę") the desk's own light, not the bar's
-        // glass domes: a linear LED pendant as over a reception desk - a black aluminium profile 1.80 m x 75 x 60 mm (the desk
-        // 2.70 m long) with a warm opal diffuser under it, its underside 2.25 m over the floor (1.15 m over the 1.10 m top: a
-        // standing cashier's head clears it, the till's screen is lit without glare), hung on two steel cables 1.40 m apart
-        // from round ceiling cups; over the guests' side two recessed downlights (black rims) so the room is no black hole
+        // THE CASHIER'S ROOM FINISHED (00:10): its four walls clad as the corridor (the black stone panels 0.4 m wide with black
+        // joints, floor to ceiling round the openings), a violet line round the ceiling, recessed downlights, low black metal cabinets
+        // with the bar's marble top and gold pulls along the back wall either side of the guards' door, and the guards' doorway
+        // given a pair of black leaves (it stood open behind the cashier)
+        Okladzina(b, false, PortalX1 + .15f, 1f, Wall, 7f, h, (2.0f, 4.6f, 3.0f));
+        Okladzina(b, false, 26.8f, -1f, Wall, 7f, h, (.52f, 1.14f, 2.15f), (3f, 4.2f, 2.3f));
+        Okladzina(b, true, Wall, 1f, PortalX1 + .15f, 26.8f, h);
+        Okladzina(b, true, 7f, -1f, PortalX1 + .15f, 26.8f, h);
+        Drzwi(b, false, 26.8f, .2f, 3f, 4.2f, .02f, 2.25f, -1, null, true, false, false, czern);
+        foreach (var (za, ze) in new[] { (1.3f, 2.85f), (4.35f, 6.75f) })
         {
-            float lx = 25.7f, lz = 1.58f, ly = 2.25f;
-            b.RoundedBox(kopulka, P(lx, ly + .03f, lz), new Vector3(1.80f, .06f, .075f), .008f, Quaternion.identity, 2);
-            b.RoundedBox(ledCieply, P(lx, ly + .0015f, lz), new Vector3(1.76f, .004f, .055f), .0015f, Quaternion.identity, 1);
-            foreach (float dx in new[] { -.70f, .70f })
-            {
-                float cx = lx + dx / Skala;
-                b.Tube(kopulka, P(cx, ly + .06f, lz), P(cx, h - .03f, lz), .003f, 6);
-                b.Cylinder(kopulka, P(cx, h - .03f, lz), .045f, .03f, 16, Quaternion.identity, false, true);
-            }
-            W.Lampa("PULS | kasa (lampa nad ladą)", P(lx, ly - .15f, lz + .25f / Skala) * K, 1.1f, 6f * K, new Color(1f, .87f, .70f)); Lampy++;
-            foreach (float dx in new[] { -.55f, .55f })
-            {
-                var dp = P(lx + dx / Skala, h - .012f, 3.3f);
-                b.Cylinder(kopulka, dp, .075f, .012f, 20, Quaternion.identity, false, true);
-                b.Cylinder(ledCieply, dp + Vector3.down * .002f, .055f, .004f, 20, Quaternion.identity, false, true);
-            }
-            W.Lampa("PULS | kasa (oczka)", P(lx, h - .7f, 3.3f) * K, .8f, 7f * K, new Color(1f, .87f, .70f)); Lampy++;
+            KB(b, czern, 26.52f, 26.74f, 0f, .08f, za + .02f, ze - .02f);
+            KB(b, kopulka, 26.5f, 26.77f, .08f, .86f, za, ze);   // black metal fronts (22:36 the cloakroom's wood colour was 'tragedia')
+            B(b, blatStol, 26.47f, 26.77f, .86f, .9f, za - .02f, ze + .02f);
+            for (float zd = za + .5f / Skala; zd < ze - .1f; zd += .5f / Skala) B(b, czern, 26.495f, 26.5f, .1f, .84f, zd - .002f, zd + .002f);
+            for (float zd = za + .25f / Skala; zd < ze; zd += .5f / Skala) b.Tube(zloto, P(26.485f, .55f, zd), P(26.485f, .75f, zd), .007f, 6);
         }
+        foreach (var (xa, xb2, za, ze) in new[] { (PortalX1 + .15f, 26.8f, Wall, Wall + .01f), (PortalX1 + .15f, 26.8f, 6.99f, 7f), (PortalX1 + .15f, PortalX1 + .16f, Wall, 7f), (26.79f, 26.8f, Wall, 7f) })
+            B(b, ledFiolet, xa, xb2, h - .06f, h - .04f, za, ze);
+        foreach (float zd in new[] { 1.4f, 3.3f, 5.6f })
+        {
+            var dp = P(26.0f, h - .012f, zd);
+            b.Cylinder(kopulka, dp, .075f, .012f, 20, Quaternion.identity, false, true);
+            b.Cylinder(ledCieply, dp + Vector3.down * .002f, .055f, .004f, 20, Quaternion.identity, false, true);
+        }
+        W.Lampa("PULS | kasa (oczka)", P(26.0f, h - .7f, 4.2f) * K, .8f, 7f * K, new Color(1f, .87f, .70f)); Lampy++;
         // the red carpet runs on through the hall to the dance floor's edge
         // (21:20 "czy ten dywan jest dywanem?" - a flat red board 12 mm) a runner: its pile 2 cm with eased edges, its long
         // edges bound in a deeper red 4 cm wide, running under the hall's doors to the floor's edge
