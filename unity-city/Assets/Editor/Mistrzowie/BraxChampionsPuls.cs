@@ -473,12 +473,14 @@ public static class BraxChampionsPuls
         B(b, posadzka, 0f, PW, -.02f, 0f, 0f, PD);
         B(b, parkiet, VoidX0, VoidX1, 0f, .006f, VoidZ0, StageZ0);
         // (owner 2.12 00:28 "podłoga jest świecąca, mruga ... kwadraciki ... zmieniają kolory") R1's LED DANCE FLOOR, NOVA's own
-        // (BraxChampionsPulsEfekty.ParkietLed: shader Braxhorn/NovaParkiet on R1's beat): 12 x 9.9 m of 1 m tiles before the DJ
-        // (X 16..24, Z 17.8..24.4: between the board's pulse line in the floor, Z 13.7..17.4, and the floor's violet edge
-        // before the stage; R1's is 9.5 x 9 m in a hall half this one), flush on the black marble, a gold frame 6 cm wide and
-        // 2 cm high (R1's is steel - no grey here)
+        // (BraxChampionsPulsEfekty.ParkietLed: shader Braxhorn/NovaParkiet on R1's beat) of 1 m tiles before the DJ; (00:40 "ten
+        // kwadrat zrobić dużo większy", 00:41 "ta impreza jest większa niż tamta, dużo") 30 x 9.2 m: X 10..30 (the stage is
+        // 24 m, X 12..28; the subs' blocks at X 10.6 / 29.4 stand at Z 24..25, behind it), Z 17.8..23.9 (between the board's
+        // pulse line in the floor, Z 13.7..17.4, and the stage's steps at Z 24) - 275 m2, R1's NOVA has 85 m2 in a hall of
+        // 370 m2, this hall's floor is 860 m2. Flush on the black marble, a gold frame 6 cm wide and 2 cm high (R1's is
+        // steel - no grey here)
         {
-            const float lx0 = 16f, lx1 = 24f, lz0 = 17.8f, lz1 = 24.4f, ly = .0068f;
+            const float lx0 = 10f, lx1 = 30f, lz0 = 17.8f, lz1 = 23.9f, ly = .0068f;
             var sr = P(20f, 0f, (lz0 + lz1) * .5f) * K;
             var led = BraxChampionsPulsEfekty.ParkietLed(korzen ? korzen.TransformPoint(sr) : sr, 1f * K);
             if (led) b.QuadUV(led, P(lx0, ly, lz0), P(lx0, ly, lz1), P(lx1, ly, lz1), P(lx1, ly, lz0), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));   // facing up
