@@ -847,3 +847,18 @@ def test_wille_narożnik_i_16_pestalozziego_01_12():
     assert sp("w218251434")["kond"] == 3 and sp("w218251434")["dach"] == "koperta"
     assert all(sp(o)["kond"] == 2 for o in ("w218251433", "w218251423", "w218251410", "w218251443", "w218251441"))
     assert sp("w404584802")["kond"] == 5 and "nowy_szary" in sp("w404584802")["pola_kolorow"]
+
+
+def test_garaze_16_i_7_graffiti_wks_01_12():
+    """1.12 (p07–p09, p51, p54, p55): rząd garaży z zielonymi bramami u stóp bloku 16 (brak w OSM), garaże przy
+    wieżowcu 7 białe z brązowymi bramami, graffiti „WKS” (same litery, bez herbu) na ścianie wieżowca nad garażami."""
+    import osiedle as O
+    d = O.wczytaj()
+    g16 = [b for b in d["budynki"] if b["osm"] == "zdj_garaze_16"]
+    assert g16 and g16[0]["rodzaj"] == "garages" and g16[0]["front"][1] < 0 and abs(g16[0]["poly"].area - 42.4 * 6.0) < 5
+    assert not any(b["poly"].intersects(g16[0]["poly"]) for b in d["budynki"] if b["osm"] != "zdj_garaze_16" and b.get("rodzaj") != "garages")
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
+    assert '"brama_uchylna_ziel"' in src and '("graffiti_wks_7", graffiti)' in src
+    assert (ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz/graffiti_wks.png").exists()
+    tk = (ROOT / "unity-tools/claude/osiedle_bdg/tekstury_32a.py").read_text(encoding="utf-8")
+    assert "def graffiti_wks" in tk and "bez herbu" in tk

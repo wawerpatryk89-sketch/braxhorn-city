@@ -261,6 +261,12 @@
    "W": 6.65,
    "kat": -92.85,
    "trojkatow": 566
+  },
+  "garaze_134": {
+   "L": 42.34,
+   "W": 6.0,
+   "kat": 14.05,
+   "trojkatow": 412
   }
  },
  "inne": {
@@ -755,8 +761,8 @@
  "teren": {
   "jezdnie": 44869,
   "parkingi": 24278,
-  "chodniki": 52208,
-  "trawa": 173107,
+  "chodniki": 52020,
+  "trawa": 172130,
   "boiska": 4254,
   "place_zabaw": 2272,
   "krawezniki": 2965,
@@ -772,7 +778,7 @@
   "szlabany": 7,
   "kontenery": 3,
   "paczkomaty": 7,
-  "ploty": 67,
+  "ploty": 68,
   "zywoploty_na_plot": 20,
   "slupki": 3,
   "ploty_szpital": 15,
@@ -794,11 +800,12 @@
   "murek_barierka_34": 1,
   "plot_czarny_hale": 2,
   "wiata_smietnikowa_hale": 1,
+  "graffiti_wks_7": 1,
   "slupki_czarne_24": 1,
   "sygnalizator_pieszy_24": 1,
   "latarnia_24": 1,
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1116879
+ "trojkatow": 1117186
 }

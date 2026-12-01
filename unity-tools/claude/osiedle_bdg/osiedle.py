@@ -442,6 +442,13 @@ def poludnie(d):
                            "nawierzchnia": "asphalt", "szer": 6.0, "linia": [(xe - 3.0, zs), (xe + 8.0, zs + .5), (PLAZA_PARKING.bounds[0] + 1.0, zs + 1.0)]})
         d["tereny"].append({"rodzaj": "parking", "osm": "parking_plaza", "nawierzchnia": "asphalt", "zamkniety": True,
                             "linia": [tuple(q) for q in PLAZA_PARKING.exterior.coords]})
+    # 1.12 (p07–p09, Street View 09.2025): rząd garaży z zielonymi bramami u stóp bloku Pestalozziego 16 od płd. (podwórze
+    # od bloku 8) — w OSM go nie ma; 42 m wzdłuż płd. ściany 16, głębokość 6 m, bramy na południe
+    A_, B_ = np.array([-136.29, -158.29]), np.array([-95.22, -168.57])
+    t_ = (B_ - A_) / np.linalg.norm(B_ - A_); n_ = np.array([-t_[1], t_[0]]); n_ = n_ if n_[1] < 0 else -n_
+    pg = Polygon([tuple(A_ + n_ * .3), tuple(B_ + n_ * .3), tuple(B_ + n_ * 6.3), tuple(A_ + n_ * 6.3)])
+    d["budynki"].append({"osm": "zdj_garaze_16", "rodzaj": "garages", "nr": None, "ulica": None, "poly": pg, "pole_m2": round(pg.area),
+                         "front": (float(n_[0]), float(n_[1])), "obrys": [list(q) for q in pg.exterior.coords]})
     # droga 2 z miasta: ul. C0 nowych dzielnic (x −300 j.) na północ do Zamenhofa
     xc = (-300.0 + 145.9) / 1.294; zt = None
     for u in d["ulice"]:
@@ -466,6 +473,18 @@ def pas_pld_wyposazenie(d):
     t = (B_ - A) / np.linalg.norm(B_ - A); n = np.array([-t[1], t[0]]); n = n if n[1] > 0 else -n
     c = (A + B_) / 2 + n * 1.45                                               # wiata przed płotem, drzwi od parkingu
     W_.PRZED.append(("wiata_smietnikowa_hale", lambda S, c=c, t=t, n=n: W_.wiata_smietnikowa(S, W_.X3(c[0], .12, c[1]), W_.X3(t[0], 0, t[1]), W_.X3(n[0], 0, n[1]))))
+    # p51, p54, p55: graffiti „WKS” na płd. ścianie wieżowca Wyszyńskiego 7 nad garażami (litery na tynku, 2 cm przed licem)
+    A, B_ = np.array([102.66, -204.19]), np.array([110.39, -200.71])
+    t = (B_ - A) / np.linalg.norm(B_ - A); n = np.array([-t[1], t[0]]); n = n if n @ (A - np.array([101.0, -183.0])) > 0 else -n
+    n3 = W_.X3(n[0], 0, n[1]); prawo = np.cross(UP, -n3)                # w prawo dla patrzącego na ścianę
+    def graffiti(S, A=A, n3=n3, prawo=prawo):
+        L_ = float(np.linalg.norm(B_ - A)); a0 = W_.X3(A[0], 0, A[1]) + n3 * .02
+        a0 = a0 if prawo @ (W_.X3(B_[0], 0, B_[1]) - W_.X3(A[0], 0, A[1])) > 0 else W_.X3(B_[0], 0, B_[1]) + n3 * .02
+        a = a0 + prawo * .6 + UP * 2.7; b = a + prawo * (L_ - 1.2); q = [a, b, b + UP * 2.65, a + UP * 2.65]   # ~7,3 × 2,65 m (p55)
+        uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+        idx = [0, 1, 2, 0, 2, 3] if np.dot(np.cross(q[1] - q[0], q[3] - q[0]), n3) > 0 else [0, 2, 1, 0, 3, 2]
+        S.tri_list("wyposazenie", "graffiti_wks", q, nrm(n3), nrm(prawo), uv, uv, idx)
+    W_.PRZED.append(("graffiti_wks_7", graffiti))
 
 
 def wczytaj():
@@ -951,11 +970,18 @@ def male(d, dst):
         if w_lesie(b["poly"].centroid) or not teren.OKNO.contains(b["poly"].centroid): continue
         c, a, L, W = prostokat(b["poly"])
         if rodzaj == "garages":
-            f = front_garazy(d, c, a, L, W); k, ox, oz, X = ustaw(c, a, L, W, f)
+            f = np.array(b["front"]) if b.get("front") else front_garazy(d, c, a, L, W); k, ox, oz, X = ustaw(c, a, L, W, f)
             # 30.11 (o16, o18, o20, o22): garaże między blokami 38 i 40 — boki i tył szare, front biały, bramy brązowe i czerwone
             szare = b["poly"].centroid.distance(Point(145.0, 41.0)) < 8
-            S = maly.garaze(L, W, seed=i, kolor="garaz_szary" if szare else ("garaz_a" if i % 2 else "garaz_b"), kolor_front="pilaster" if szare else None,
-                            typy_bram=("brama_drewno_braz", "brama_drewno_braz", "brama_drewno_czerw") if szare else None); nazwa = "garaze_%d" % i
+            if b["osm"] == "zdj_garaze_16":          # 1.12 (p07–p09): białe pilastry, szare ściany, zielone bramy z blachy
+                S = maly.garaze(L, W, seed=i, kolor="garaz_szary", kolor_front="pilaster", typy_bram=("brama_uchylna_ziel",))
+                PRZEDPOLA.append((swiat(k, ox, oz, 0, 0), swiat(k, ox, oz, L, 0), kier(k, 0, -1), 9.0, "kostka"))
+            elif b["osm"] == "w426763156":           # 1.12 (p54, p55): przy wieżowcu 7 — białe, bramy brązowe i rdzawe
+                S = maly.garaze(L, W, seed=i, kolor="pilaster", kolor_front="pilaster", typy_bram=("brama_drewno_braz", "brama_uchylna", "brama_drewno_czerw"))
+            else:
+                S = maly.garaze(L, W, seed=i, kolor="garaz_szary" if szare else ("garaz_a" if i % 2 else "garaz_b"), kolor_front="pilaster" if szare else None,
+                                typy_bram=("brama_drewno_braz", "brama_drewno_braz", "brama_drewno_czerw") if szare else None)
+            nazwa = "garaze_%d" % i
         elif nr == "34b":
             n = np.array([-a[1], a[0]]); f = n if n @ PN > 0 else -n       # front na północ (uliczka), mural na zachód
             k, ox, oz, X = ustaw(c, a, L, W, f); S = maly.bar_mleczny(L, W); nazwa = "bar_34b"

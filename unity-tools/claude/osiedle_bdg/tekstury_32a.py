@@ -143,6 +143,24 @@ def napis_pest8(out, W_m=5.2, H_m=2.1, px_m=200):
     img.save(out)
 
 
+def graffiti_wks(out, W=1560, H=576):
+    """Graffiti kibiców na ścianie wieżowca Wyszyńskiego 7 nad garażami (p51, p54, p55): litery „WKS” — białe wypełnienie,
+    czarny obrys, niebieskie cieniowanie i plama tła. Same litery (napis), bez herbu klubu."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    R = random.Random(7)
+    for _ in range(26):                                                            # niebieska plama tła (spray)
+        x, y, r = R.uniform(.08, .92) * W, R.uniform(.3, .75) * H, R.uniform(.08, .16) * H
+        d.ellipse([x - r * 2.2, y - r, x + r * 2.2, y + r], fill=(118, 176, 214, 255))
+    f = ImageFont.truetype(FONT_B, int(H * .82))
+    wa = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dw = ImageDraw.Draw(wa)
+    dw.text((int(W * .06) + 18, -int(H * .06) + 18), "WKS", font=f, fill=(40, 70, 140, 255), stroke_width=26, stroke_fill=(40, 70, 140, 255))
+    dw.text((int(W * .06), -int(H * .06)), "WKS", font=f, fill=(244, 244, 240, 255), stroke_width=20, stroke_fill=(20, 20, 24, 255))
+    wa = wa.transform((W, H), Image.AFFINE, (1, .18, -60, 0, 1, 0), resample=Image.BICUBIC)
+    img.alpha_composite(wa)
+    a = np.asarray(img).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0).astype(np.uint8)
+    Image.fromarray(a, "RGBA").save(out)
+
+
 def mural_wysz5(out, W=1024, H=1080, seed=5):
     """Mural na płn. szczycie Wyszyńskiego 5 (właściciel 30.11, 21:01: mural w tym miejscu, na całą ścianę). Własny projekt
     (ryba z kolorowych łusek, fale, słońce, łódka, mewy) — nie kopia muralu ze zdjęcia (cudze dzieło); farba na tynku:
@@ -836,4 +854,5 @@ if __name__ == "__main__":
         napis_blok(out / ("napis_blok_%s.png" % nr), nr)
     napis_pest8(out / "napis_pest8.png")
     mural_wysz5(out / "mural_wysz5.png")
+    graffiti_wks(out / "graffiti_wks.png")
     print("ok")
