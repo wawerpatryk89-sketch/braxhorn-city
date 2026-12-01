@@ -4,7 +4,7 @@ name: ARENA (osobna gra) - podglad interfejsu Unity 1:1 (zrzuty, bez APK)
 # Ten workflow NIE buduje APK. Buduje szybkiego gracza Linux z interfejsem przeniesionym
 # 1:1 z oryginalnej gry v271 i zapisuje zrzuty ekranów do porównania z oryginałem.
 # Kod miasta nie jest używany ani zmieniany. Licencja Unity z sekretów tego repo.
-# Przebieg 2: zrzut ekranu przez ReadPixels, wybór zawodnika 1:1.
+# Przebieg 3: biblioteki X11 dla gracza Linux.
 
 on:
   workflow_dispatch:
@@ -136,11 +136,12 @@ jobs:
       - name: Uruchom gracza i zrob zrzuty (telefon poziomo 2745x1236)
         run: |
           sudo chown -R "$(id -u):$(id -g)" arena/build
-          sudo apt-get update >/dev/null && sudo apt-get install -y xvfb libgl1-mesa-dri libglu1-mesa >/dev/null
+          sudo apt-get update >/dev/null && sudo apt-get install -y xvfb libgl1-mesa-dri libglu1-mesa libx11-dev libxext-dev libxcursor-dev libxi-dev libxrandr-dev libxinerama-dev libxss-dev libxkbcommon-dev >/dev/null
           mkdir -p preview
           cd arena/build/LinuxPreview && chmod +x arena-ui-preview.x86_64
           timeout 300 xvfb-run -a -s "-screen 0 2800x1300x24" ./arena-ui-preview.x86_64 -force-glcore -screen-fullscreen 0 -screen-width 2745 -screen-height 1236 -logFile "$GITHUB_WORKSPACE/preview/player.log" -arena-ui-preview "$GITHUB_WORKSPACE/preview" || true
-          grep -a "ARENA_UI_PREVIEW\|Exception\|error" "$GITHUB_WORKSPACE/preview/player.log" | head -60 || true
+          grep -a "ARENA_UI_PREVIEW\|Exception\|error\|failed" "$GITHUB_WORKSPACE/preview/player.log" | head -80 || true
+          tail -n 25 "$GITHUB_WORKSPACE/preview/player.log" || true
           ls -la "$GITHUB_WORKSPACE/preview"
       - uses: actions/upload-artifact@v4
         if: always()
