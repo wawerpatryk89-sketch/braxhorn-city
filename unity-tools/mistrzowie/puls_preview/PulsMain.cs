@@ -10,7 +10,8 @@ public static class PulsMain
         BraxChampionsPuls.Zbuduj(root);
         MeshDump.Write("puls_geometry.json", root, BraxClaudeOsiedle.K);
         Console.WriteLine("DUMP puls triangles=" + BraxChampionsPuls.Trojkaty + " colliders=" + BraxChampionsPuls.Kolizje + " boxes=" + BraxChampionsPuls.Loz +
-                          " bays=" + BraxChampionsPuls.Miejsc + " balustradeBays=" + BraxChampionsPuls.Przesel + " lights=" + BraxChampionsPuls.Lampy);
+                          " bays=" + BraxChampionsPuls.Miejsc + " balustradeBays=" + BraxChampionsPuls.Przesel + " lights=" + BraxChampionsPuls.Lampy +
+                          " cabinets=" + BraxChampionsPuls.Kolumn + " movingCones=" + BraxChampionsPuls.Membran);
     }
 }
 
@@ -23,3 +24,10 @@ public static class BraxChampionsPulsEfekty
                               UnityEngine.Vector3 cel, UnityEngine.Material czarny, UnityEngine.Light[] swiatla, float K)
     { Wywolan++; System.Console.WriteLine("PULS_EFEKTY (stub) lasery=" + lasery.Length + " glowice=" + glowice.Length + " swiatla=" + swiatla.Length + " kula=" + srednica); }
 }
+
+// The hall's music and the cones that move with it are runtime components (BraxClaudeMuzyka, BraxChampionsMembrany): the
+// preview only records what the generator gives them; the cones themselves are drawn at rest.
+public class BraxClaudeMuzyka : UnityEngine.MonoBehaviour
+{ public AudioClip utwor; public UnityEngine.Bounds wnetrze; public UnityEngine.Vector3[] glosniki = new UnityEngine.Vector3[0]; public float glosnosc = .5f, wygaszenie = 4f, szybkosc = .6f, zasiegZewn = 22f; }
+public sealed class BraxChampionsMembrany : UnityEngine.MonoBehaviour
+{ public UnityEngine.Behaviour muzyka; public UnityEngine.Transform[] membrany = new UnityEngine.Transform[0]; public float[] skok = new float[0]; public int[] pasmo = new int[0]; public float zasieg = 70f; }

@@ -28,7 +28,10 @@ PACK = "braxhorn-mistrzowie-puls-grafiki-20261201"
 #   mural_front       17:03  "PULS CLUB" - the woman with the headphones, the dancer, the ball, 1672 x 941 (16 : 9):
 #                            "tak zrób wejście do klubu, a resztę jak w projekcie": the centre block's whole front
 #   wzor_wejscie      17:03  his reference picture of that entrance (kept with the pictures; the generator does not use it)
-NAMES = ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front")
+#   tlo_polek_bar     17:58  violet and magenta light waves on black, 2172 x 724 (3 : 1): "na barze ... za butelkami, za
+#                            półkami ma być ten obraz, z prawej i z lewej strony" (instead of the amber panel: "twoje drewno
+#                            jest zjebane") - the backdrop of every wall of bottles
+NAMES = ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar")
 
 
 def spakuj(d):
