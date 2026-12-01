@@ -366,6 +366,7 @@ class Puls(unittest.TestCase):
         self.assertIn("b.RoundedBox(obudowa, L(0f, H * .5f - t * .5f, -D * .5f), Rm(W, t, D), .012f * s, q, 2);", kol)
         self.assertNotIn("b.RoundedBox(orzech", kol); self.assertIn("// the corner protectors", kol)
         self.assertIn("Otwor(G18, cu, cv, .26f, .6f, 0);", SRC); self.assertIn("BraxChampionsInteriorLight.Apply(stozek, .95f);", SRC)
+        self.assertIn('stozek = BraxChampionsFoundation.Fotoskan("puls_membrana", "rough_linen", .22f, new Color(.80f, .79f, .76f), MeanLen);', SRC)   # (23:14 "białe")
         drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
         for t in ("AddComponent<BraxCityDoor>()", "drzwi.leaves = zawiasy; drzwi.sides = strony;", "AddComponent<BoxCollider>()", "SetStaticEditorFlags"):
             self.assertIn(t, drz)

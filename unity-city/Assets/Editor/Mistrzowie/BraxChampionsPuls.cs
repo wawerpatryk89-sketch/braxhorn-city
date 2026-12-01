@@ -205,7 +205,7 @@ public static class BraxChampionsPuls
         // rubber, the cones woven fibre (the linen scan near black), the dust caps aluminium, the baskets black steel
         obudowa = BraxChampionsFoundation.Fotoskan("puls_kolumna", "rubberized_track", .5f, new Color(.05f, .05f, .055f), BraxChampionsFoundation.MeanRubberTrack);
         guma = BraxChampionsFoundation.Fotoskan("puls_kolumna_guma", "rubberized_track", .2f, new Color(.032f, .032f, .035f), BraxChampionsFoundation.MeanRubberTrack);
-        stozek = BraxChampionsFoundation.Fotoskan("puls_membrana", "rough_linen", .22f, new Color(.06f, .06f, .066f), MeanLen);
+        stozek = BraxChampionsFoundation.Fotoskan("puls_membrana", "rough_linen", .22f, new Color(.80f, .79f, .76f), MeanLen);   // (23:14 his choice no. 1 of three: white cones on the black - the woven fibre scan)
         kopulka = BraxChampionsFoundation.LibraryMetal("puls_kopulka", new Color(.05f, .045f, .06f));                                 // (20:03: black, not grey)
         foreach (var m in new[] { obudowa, guma }) Klub(m, .8f);
         // (23:07 "te bębny w innym kolorze niż głośniki") the cones in the warm light, so their own colour reads (not washed violet)
