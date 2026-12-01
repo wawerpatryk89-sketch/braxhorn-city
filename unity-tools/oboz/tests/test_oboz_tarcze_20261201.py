@@ -1,12 +1,16 @@
 """OBÓZ — trening na tarczach tajskich (właściciel 1.12, 21:22 i 21:36): jedna osoba trzyma tarcze, druga bije dwa
 ciosy z wołania — rękami albo nogami, w górną albo dolną tarczę. Testy statyczne: model tarczy, ruchome tarcze na
 stojaku, dane ułożenia rąk z eksportu Areny, minigra i scena."""
+import importlib.util
 import json
 import sys
 import unittest
 from pathlib import Path
 
-import numpy as np
+MA_NUMPY = bool(importlib.util.find_spec("numpy"))
+if MA_NUMPY:
+    import numpy as np
+BEZ_NUMPY = "wymaga numpy (szybkie CI go nie ma); lokalnie test działa"
 
 ROOT = Path(__file__).resolve().parents[3]
 NOWE = ROOT / "unity-tools/oboz/nowe"
@@ -21,6 +25,7 @@ def czytaj(p):
 
 
 class ModelTarczy(unittest.TestCase):
+    @unittest.skipUnless(MA_NUMPY, BEZ_NUMPY)
     def test_uchwyt_w_poczatku_przod_14_5_cm_poduszka_wypukla(self):
         sys.argv = ["x"]
         import oboz_nowe as o

@@ -2,6 +2,7 @@
 
 Test statyczny: liczy z kodu gry, czy obraz mieści się na ścianie i pod konstrukcją dachu. Nie uruchamia Unity.
 """
+import importlib.util
 from pathlib import Path
 import re
 import sys
@@ -91,6 +92,7 @@ class MuraleNaCaleSciany(unittest.TestCase):
         # źródła właściciela mają 1536 px; po K = 1,294 największy mural (9,6 m) to ≥ 100 px na metr świata
         self.assertGreaterEqual(1536 / (9.6 * 1.294), 100)
 
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "podgląd wymaga numpy (szybkie CI go nie ma); lokalnie test działa")
     def test_podglad_liczy_tymi_samymi_liczbami(self):
         import murale_podglad as P
         self.assertEqual((2 * P.DOMEK_X, P.DOMEK_SPOD), (stala("MuralCabinWidth"), stala("MuralCabinBottom")))
