@@ -1,6 +1,6 @@
 """One frame of R1's LED dance floor (shader Braxhorn/NovaParkiet) as a picture for the PULS preview.
 
-The preview cannot run the shader, so this draws what it computes for one beat: 30 x 9 tiles of 1 m (PULS's floor, 30 x 9.2 m),
+The preview cannot run the shader, so this draws what it computes for one beat: 18 x 18 tiles of 1 m (PULS's floor, an 18 m square),
 dark joints, each tile lit by the programme of that beat (0: a diagonal wave, 1: random tiles flashing, 2: rings from
 the middle), the same formulas as Assets/Claude/Shaders/NovaParkiet.shader.
 
@@ -11,7 +11,7 @@ import sys
 
 from PIL import Image
 
-NX, NZ, PX = 30, 9, 60   # tiles across (X, 30 m) and along (Z, 9.2 m), pixels per tile
+NX, NZ, PX = 18, 18, 60   # tiles across (X, 18 m) and along (Z, 18 m), pixels per tile
 MOC = 1.25               # _Moc as NOVA's and PULS's floor
 BAZA = (.025, .012, .035)   # _Baza: the dark glass under a tile (PULS: violet-black, no grey)
 

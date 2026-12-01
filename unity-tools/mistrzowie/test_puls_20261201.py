@@ -87,12 +87,13 @@ class Puls(unittest.TestCase):
         self.assertNotIn("KB(b, marmurBar, 24.8f, 26.6f", SRC)
         self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 4)
         # 00:28 "podłoga jest świecąca, mruga ... kwadraciki": R1's LED floor (shader Braxhorn/NovaParkiet, _Moc 1.25 as NOVA)
-        # before the DJ (past the board's pulse line), 30 x 9.2 m of 1 m tiles, a gold frame; driven by the same BraxNovaEfekty globals as the lights
+        # before the DJ, an 18 x 18 m square of 1 m tiles, a gold frame; driven by the same BraxNovaEfekty globals as the lights
         ef = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs").read_text(encoding="utf-8")
         self.assertIn('Mat("Braxhorn/NovaParkiet", "parkiet_led"', ef); self.assertIn('m.SetFloat("_Moc", 1.25f)', ef)
         self.assertIn('m.SetColor("_Baza", new Color(.025f, .012f, .035f));', ef)   # no grey glass between the lit tiles
         self.assertIn("ef = efekty.gameObject.AddComponent<BraxNovaEfekty>();", ef)
-        self.assertIn("const float lx0 = 10f, lx1 = 30f, lz0 = 17.8f, lz1 = 23.9f, ly = .0068f;", SRC)   # 00:40 "dużo większy": 30 x 9.2 m
+        self.assertIn("const float lx0 = 14f, lx1 = 26f, lz0 = 11.9f, lz1 = 23.9f, ly = .0068f;", SRC)   # 00:46 "większe nie znaczy szersze": an 18 m square
+        self.assertIn("9.6f + h0 * 1.2f", SRC)   # the board's pulse line before it
         self.assertIn("BraxChampionsPulsEfekty.ParkietLed(", SRC)
         nova = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxMiastoNova.cs").read_text(encoding="utf-8")
         self.assertIn('m.SetFloat("_Moc", 1.25f)', nova)

@@ -474,13 +474,13 @@ public static class BraxChampionsPuls
         B(b, parkiet, VoidX0, VoidX1, 0f, .006f, VoidZ0, StageZ0);
         // (owner 2.12 00:28 "podłoga jest świecąca, mruga ... kwadraciki ... zmieniają kolory") R1's LED DANCE FLOOR, NOVA's own
         // (BraxChampionsPulsEfekty.ParkietLed: shader Braxhorn/NovaParkiet on R1's beat) of 1 m tiles before the DJ; (00:40 "ten
-        // kwadrat zrobić dużo większy", 00:41 "ta impreza jest większa niż tamta, dużo") 30 x 9.2 m: X 10..30 (the stage is
-        // 24 m, X 12..28; the subs' blocks at X 10.6 / 29.4 stand at Z 24..25, behind it), Z 17.8..23.9 (between the board's
-        // pulse line in the floor, Z 13.7..17.4, and the stage's steps at Z 24) - 275 m2, R1's NOVA has 85 m2 in a hall of
-        // 370 m2, this hall's floor is 860 m2. Flush on the black marble, a gold frame 6 cm wide and 2 cm high (R1's is
-        // steel - no grey here)
+        // kwadrat zrobić dużo większy", 00:41 "ta impreza jest większa niż tamta, dużo", 00:46 "większe nie znaczy szersze")
+        // A SQUARE 18 x 18 m: X 14..26, Z 11.9..23.9 (to the stage's steps at Z 24), under the mirror ball (Z 16.5) - 324 m2,
+        // R1's NOVA has 9.5 x 9 m (85 m2) in a hall of 370 m2, this hall's floor is 860 m2. The board's pulse line in the
+        // floor moved before it (see the hall's floor). Flush on the black marble, a gold frame 6 cm wide and 2 cm high
+        // (R1's is steel - no grey here)
         {
-            const float lx0 = 10f, lx1 = 30f, lz0 = 17.8f, lz1 = 23.9f, ly = .0068f;
+            const float lx0 = 14f, lx1 = 26f, lz0 = 11.9f, lz1 = 23.9f, ly = .0068f;
             var sr = P(20f, 0f, (lz0 + lz1) * .5f) * K;
             var led = BraxChampionsPulsEfekty.ParkietLed(korzen ? korzen.TransformPoint(sr) : sr, 1f * K);
             if (led) b.QuadUV(led, P(lx0, ly, lz0), P(lx0, ly, lz1), P(lx1, ly, lz1), P(lx1, ly, lz0), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));   // facing up
@@ -2197,11 +2197,13 @@ public static class BraxChampionsPuls
             float a0 = i * Mathf.PI * 2f / 48f, a1 = (i + 1) * Mathf.PI * 2f / 48f;
             b.Tube(ledCieply, c + new Vector3(Mathf.Cos(a0) * 5.1f * Skala, -.2f, Mathf.Sin(a0) * 5.1f * Skala), c + new Vector3(Mathf.Cos(a1) * 5.1f * Skala, -.2f, Mathf.Sin(a1) * 5.1f * Skala), .04f, 6);   // (the board: a warm ring)
         }
-        // the pulse line in the dance floor (the board): a magenta trace across it, flush
+        // the pulse line in the dance floor (the board): a magenta trace across it, flush; (2.12 00:46, the LED floor made an
+        // 18 m square over its place, Z 13.7..17.4) it runs before the LED floor, by the hall's doors: its base at Z 9.6, its
+        // peaks half as high (Z 8.94..10.8, clear of the floor's violet edge at 8.36 and the LED's frame at 11.86)
         for (int i = 0; i + 1 < PulsKsztalt.Length; i++)
         {
             var (t0, h0) = PulsKsztalt[i]; var (t1, h1) = PulsKsztalt[i + 1];
-            Vector3 a = P(Mathf.Lerp(12f, 28f, t0), .012f, 15f + h0 * 2.4f), e = P(Mathf.Lerp(12f, 28f, t1), .012f, 15f + h1 * 2.4f);
+            Vector3 a = P(Mathf.Lerp(12f, 28f, t0), .012f, 9.6f + h0 * 1.2f), e = P(Mathf.Lerp(12f, 28f, t1), .012f, 9.6f + h1 * 1.2f);
             var dir = (e - a).normalized; var n = new Vector3(-dir.z, 0f, dir.x) * .05f; var nh = n * 4f; var dn = Vector3.down * .004f;
             b.Quad(ledBialy, a - n, a + n, e + n, e - n); b.Quad(ledBialy, e - n, e + n, a + n, a - n);           // (the board: a white core
             b.Quad(ledFiolet, a - nh + dn, a + nh + dn, e + nh + dn, e - nh + dn); b.Quad(ledFiolet, e - nh + dn, e + nh + dn, a + nh + dn, a - nh + dn);   //  in a violet glow)
