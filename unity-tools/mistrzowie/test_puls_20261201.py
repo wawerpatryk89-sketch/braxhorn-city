@@ -60,17 +60,23 @@ class Puls(unittest.TestCase):
         # owner 1.12 04:26, of the first pictures: "To na pewno nie wygląda tak, jak ma wyglądać" - the hall read grey
         # (white room light, the shadowless city sun on the floors through the roof, a tile grid on the walls)
         klub = SRC[SRC.index("static void Klub("):SRC.index("// ---- plan coordinates -> the world")]
-        for t in ('"_SkyColor", KlubNiebo', '"_GroundColor", KlubZiemia', 'm.SetFloat("_SunIntensity", 0f);'):
+        for t in ('"_SkyColor", niebo', '"_GroundColor", KlubZiemia', 'm.SetFloat("_SunIntensity", 0f);', "=> Klub(m, moc, KlubNiebo);"):
             self.assertIn(t, klub)
-        for m in ("parkiet", "posadzka", "sufit", "blat", "welur"):
-            self.assertRegex(SRC, r"Klub\(" + m + r", [0-9.]+f\)")
+        # (18:57, the hall beside the board: "nic nie jest podobne" - its floor read violet) the floors take grey light with a
+        # violet cast, the rest of the hall the club's violet
+        self.assertIn("Klub(parkiet, 1.15f, KlubPodlogaNiebo); Klub(posadzka, 1.0f, KlubPodlogaNiebo);", SRC)
+        for m in ("parkiet", "posadzka", "sufit", "blat", "welur", "czoloK"):
+            self.assertRegex(SRC, r"Klub\(" + m + r", [0-9.]+f(, KlubPodlogaNiebo)?\)")
         self.assertNotIn("concrete_tile_facade", SRC)                              # no tile grid on the walls
-        # owner 16:19 "tam są tekstury? Marmury itd.": the hall's stone is a veined marble that shows (Poly Haven
-        # grey_cartago_03, registered for the build) - floors, the galleries' fronts, the bars' fronts and tops (the walls
-        # are wood since 17:31: test_the_material_plan_doors_and_console)
-        for mid in ("puls_posadzka", "puls_parkiet", "puls_czolo_kamien", "puls_marmur_bar", "puls_blat"):
-            m = re.search(r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanCartago03\)', SRC)
+        # (owner 18:20, his board "1 do 1"; 17:31 "podłoga mogła być w innym kolorze niż ściany") the floors are the board's
+        # dark polished stone tiles (Poly Haven granite_tile), the galleries' and bars' fronts and the tops a veined marble
+        # (grey_cartago_03); the walls matt charcoal - the floor's tiles and the walls never one surface
+        for mid in ("puls_posadzka", "puls_parkiet"):
+            m = re.search(r'Fotoskan\("' + mid + r'", "granite_tile", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), BraxChampionsFoundation\.MeanGraniteTile\)', SRC)
             self.assertIsNotNone(m, mid); self.assertGreaterEqual(min(float(g) for g in m.groups()), .10, mid)
+        for mid in ("puls_czolo_kamien", "puls_marmur_bar", "puls_blat"):
+            self.assertRegex(SRC, r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\([0-9.f, ]+\), MeanCartago03\)', mid)
+        self.assertIn('sciana = BraxChampionsFoundation.SourceMaterial("puls_sciana", "concrete_wall_008",', SRC)
         tools = ROOT / "unity-tools/mistrzowie"
         self.assertIn("'grey_cartago_03',", (tools / "prepare_assets.py").read_text(encoding="utf-8"))
         fx = json.loads((tools / "pbr-provider-preflight.json").read_text(encoding="utf-8"))["grey_cartago_03"]
@@ -79,14 +85,14 @@ class Puls(unittest.TestCase):
         # two floors never in one plane: the slab under the building 20 mm under the finish, which covers the whole footprint
         self.assertIn("KW(b, granit, wx0, wx1, Y - .3f, FFL0 - .02f, wz0, wz1);", SRC)
         self.assertIn("B(b, posadzka, 0f, PW, -.02f, 0f, 0f, PD);", SRC)
-        # the board's hall: lit gallery fronts, slatted walls, the owner's back-bar units (his library) and the region's stool
+        # the board's hall: lit gallery fronts, slatted walls, the owner's back-bar units (his library) and the board's bar chair
         wyk = SRC[SRC.index("static void Wykonczenie("):SRC.index("// a box truss 0.3 m")]
         for t in ("B(b, czoloK,", "Bm(lamelaTlo,", "Lamel++"):
             self.assertIn(t, wyk)
         self.assertIn("Wykonczenie(b);", SRC)
         self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_polki_butelki_windupbird")', SRC)
-        self.assertEqual(SRC.count("R.HokerSkorzany(korzen, b,"), 2)
-        # still not in the city: lamps, loudspeakers and the DJ's players wait for real models (nothing faked from blocks)
+        self.assertEqual(SRC.count("KrzesloBarowe(b, P("), 2); self.assertNotIn("R.HokerSkorzany", SRC)
+        # still not in the city until the owner says so
         self.assertIn("public const bool WSwiecie = false;", SRC)
 
     def test_the_boards_beams_of_light(self):
@@ -103,17 +109,19 @@ class Puls(unittest.TestCase):
         self.assertNotIn("moving head", snop.lower())
 
     def test_real_sofas_and_the_djs_real_gear(self):
-        # owner 1.12 16:27: "gdzie zajebiste stanowisko DJ, gdzie VIP room, gdzie strefa sof" - the booths' seating was
-        # velvet-coloured blocks: it is the region's real tufted leather sofa now (Poly Haven sofa_02), an L on the ground
-        # floor, a U on the galleries, a bottle on the VIP's tables; no block seating is left
+        # owner 18:21 "każda sofa, wszystko ma być tak samo ... sam robić, obijać ... poobijać materiałami": the board's
+        # sofas are made here and upholstered in the plum velvet scan - the ground floor's L booths, the galleries' U, the
+        # VIP's tufted in alcoves - a bevelled cushion per seat, arms, a black plinth; a table with bottles on the VIP's
+        sofa = SRC[SRC.index("static void SofaWelur("):SRC.index("static void Stolik(")]
+        for t in ("welur", "pikowana"):
+            self.assertIn(t, sofa)
         loza = SRC[SRC.index("static void Loza("):SRC.index("Loz++;")]
-        self.assertIn('R.Postaw(korzen, R.Sofa, "PULS loża | sofa pikowana"', loza)
-        self.assertIn("if (vip) Butelka(", loza)
-        self.assertNotIn("Lb(welur", loza)
+        self.assertIn("SofaWelur(b, c + rot * new Vector3((x0s + x1s) * .5f, 0f, -hd + SD * .5f), rot, x1s - x0s, vip, !u, !u);", loza)
+        self.assertIn("Stolik(b, c + rot * new Vector3(tx, 0f, tz), rot, vip ? 1.1f : .9f, vip, vip ? 4 : 2);", loza)
+        self.assertNotIn("R.Sofa", SRC)
         self.assertIn("prawa ? -90f : 90f, true, p == 2);", SRC)
-        # the DJ's console carries the game's own real club models (the NOVA club's, credited), never blocks; a missing
-        # model is a build warning
-        nova = SRC[SRC.index("static void Nova("):SRC.index("static void Butelka(")]
+        # the DJ's console carries the game's own real club models (the NOVA club's, credited); a missing model is a warning
+        nova = SRC[SRC.index("static void Nova("):SRC.index("static void Zewnatrz2(")]
         self.assertIn('AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Source/Claude/Nova/" + plik)', nova)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PULS_NOVA_BRAK: "', nova)
         self.assertIn('Nova("dj_mixer.glb"', SRC); self.assertIn('Nova("laser_light.glb"', SRC)
@@ -121,122 +129,171 @@ class Puls(unittest.TestCase):
             self.assertTrue((ROOT / "unity-city/Assets/Source/Claude/Nova" / f).is_file(), f)
 
     def test_vip_stage_and_outside_of_16_27(self):
-        # owner 1.12 16:27 "gdzie VIP room ... gdzie zdjęcia z zewnątrz": the VIP level's boxes are alcoves (partitions
-        # 2.3 m, gold caps) under a gold-framed VIP plate; the stage's LED wall has its equaliser; outside the sides carry
-        # the neon pulse, the rear its roller shutters, DOSTAWY and wall lights, the car park a planted bed with palms
-        self.assertIn("float hs = vip ? 2.3f : 1.25f; var czapa = vip ? zloto : czern;", SRC)
-        self.assertIn('"VIP", P(M(.525f), y + 2.32f, z), prawa ? -90f : 90f, .55f', SRC)
-        self.assertIn("for (int i = 0; i < 48; i++)", SRC[SRC.index("static void Scena("):SRC.index("static void Krata(")] if "static void Krata(" in SRC else SRC)
-        zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("static void Butelka(")]
-        for t in ("b.Tube(ledMagenta, P(x, H - 5.5f + h0 * 2.4f", "B(b, roleta,", '"DOSTAWY"', "KW(b, kraweznik, bx0, bx1, Y, Y + .3f, bz0, bz1);"):
+        # owner 1.12 16:27 "gdzie VIP room", then 18:20 his board 1:1: the VIP level's boxes are alcoves (partitions 2.3 m,
+        # gold caps, warm uprights); on the wall behind them the board's three panels - gold slats, the pulse in violet neon,
+        # a gold lattice - under a gold-framed VIP sign with a crown; the rear has roller shutters, the car park its bed
+        loza = SRC[SRC.index("static void Loza("):SRC.index("Loz++;")]
+        self.assertIn("Lb(sciana, x0, x0 + G, 0f, 2.3f, -hd, hd - .6f, true); Lb(zloto, x0 - .02f, x0 + G + .02f, 2.3f, 2.34f,", loza)
+        vip = SRC[SRC.index("static void ScianaVip("):SRC.index("static void BarTyl(")]
+        for t in ("Wb(panelKor, .006f, .05f, y0, y1, zz,", "b.Tube(ledFiolet,", '"VIP"', "float s0 = a, s1 = a + 1.6f, p1 = a + 2.8f, l1 = a + 3.6f, zc = a + 4.0f;"):
+            self.assertIn(t, vip)
+        self.assertIn("ScianaVip(b", SRC)
+        zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("public const float SkalaGlownej")]
+        for t in ("B(b, roleta,", "KW(b, kraweznik, bx0, bx1, Y, Y + .3f, bz0, bz1);", "Latarni++"):
             self.assertIn(t, zew)
-        self.assertIn("Zewnatrz2(b);", SRC)
+        self.assertIn("Zewnatrz2(b);", SRC); self.assertIn("Elewacje(b);", SRC)
         self.assertIn("miejsca.Add(new Vector3(X1 - 3.9f, Y + .31f, z));", SRC)
         self.assertIn("'painted_metal_shutter'", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
 
     def test_the_outside_is_masonry_not_grey_strips(self):
-        # owner 1.12 16:48, of the six pictures: "stanowczo nie. Z zewnątrz, co to jest? Nie ma tam wykończenia, jakieś
-        # szare słupy" - the body is dark coursed stone, the piers cream ashlar (real masonry scans), with a coping, two
-        # string courses and base blocks; no grey tile strips, no near-black tiles
-        self.assertIn('SourceMaterial("puls_kamien", "rustic_stone_wall"', SRC)
-        self.assertIn('SourceMaterial("puls_cegla", "rustic_stone_wall"', SRC)
-        # 17:12 "te słupy szare ... żadnego szarego wykończenia, zajebista cegła ... listwy białe złote mogą być": the piers
-        # are brick, the outside's lines of light gold - no white or warm-white line is left in the elevations' code
-        self.assertIn('SourceMaterial("puls_pilaster", "exterior_wall_cladding_02"', SRC)
-        for a, e in (("static void Elewacje(", "static void Led("), ("static void Kinkiet(", "static void KinkietBok("), ("static void Zewnatrz2(", "static void Butelka(")):
-            blok = SRC[SRC.index(a):SRC.index(e, SRC.index(a) + 10)]
-            self.assertNotIn("ledBialy", blok, a); self.assertNotIn("ledCieply", blok, a); self.assertIn("ledZloty", blok, a)
-        self.assertNotIn('"puls_pilaster", "granite_tile_04"', SRC)
-        zew = SRC[SRC.index("static void Zewnatrz2("):SRC.index("static void Butelka(")]
-        self.assertIn("foreach (float yg in new[] { DoorH + 2.1f, H - 1.25f })", zew)      # the string courses
-        self.assertIn("B(b, czern, -o, PW + o, H - .04f, H + .2f, -o, -d);", zew)           # the coping
-        tools = (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8")
-        for slug in ("'rustic_stone_wall'", "'exterior_wall_cladding_02'"):
-            self.assertIn(slug, tools)
-        self.assertIn("foreach (float dx in new[] { -24f, 24f })", SRC)                    # the flags clear of the sign
-        # 16:54 "nadal nic nie ma. Działaj": the roof line steps as on the board (a set-back attic over the centre, its
-        # corner piers as towers, a set-back band on the wings), light lies on the paving, the car park has its lamps
-        for t in ("B(b, kamien, 10.2f, 29.8f, H + 1.2f, H + 3.2f, -d - .1f, 1.6f);", "B(b, pilaster, px, px + 1f, H + 1f, H + 4.2f,",
-                  "Plama(plamaCiepla,", "Plama(plamaFiolet,", "Latarni++"):
-            self.assertIn(t, zew)
+        # owner 18:20, his board: "1 do 1 to ma wyglądać z zewnątrz ... Każdy filar ... przeliczenia robić. Grubości,
+        # szerokości ma być idealnie"; asked, "jak na planszy": the body the board's dark ashlar (stone_wall_05), the piers the
+        # board's light ashlar (sandstone_blocks_08), the plinths black marble; no grey strips, no tile cladding
+        tools = ROOT / "unity-tools/mistrzowie"
+        fx = json.loads((tools / "pbr-provider-preflight.json").read_text(encoding="utf-8"))
+        prep = (tools / "prepare_assets.py").read_text(encoding="utf-8")
+        self.assertIn('kamien = BraxChampionsFoundation.Fotoskan("puls_kamien", "stone_wall_05",', SRC)
+        # 19:12, of five stones shown on the building: "piątka mi odpowiada, ale ma być kremowe" - and cream, not grey (19:05)
+        m = re.search(r'pilaster = BraxChampionsFoundation\.Fotoskan\("puls_pilaster", "large_sandstone_blocks_01", 3\.2f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanLargeSandstone01\)', SRC)
+        self.assertIsNotNone(m); r_, g_, b_ = (float(x) for x in m.groups())
+        self.assertTrue(r_ >= .95 and r_ > g_ > b_ >= .75, (r_, g_, b_))                 # light and warm, never grey
+        self.assertIn('pilaster.SetColor("_SkyColor",', SRC)
+        self.assertIn('cegla = BraxChampionsFoundation.Fotoskan("puls_cegla", "grey_cartago_03",', SRC)
+        for slug in ("stone_wall_05", "large_sandstone_blocks_01"):
+            self.assertIn("'" + slug + "'", prep)
+            self.assertTrue(fx[slug]["Diffuse"]["4k"]["jpg"]["url"].startswith("https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/" + slug + "/"), slug)
+        for brak in ('"exterior_wall_cladding_02"', '"rustic_stone_wall"', '"granite_tile_04", 3'):
+            self.assertNotIn(brak, SRC[SRC.index("static void Materialy()"):SRC.index("static void Klub(")])
+        # 18:56 "ten budynek nie jest kwadratowy", 19:12 "ten filar ... jest narożny": the front measured again on the board -
+        # a corner tower each end (5 units, wrapped round the corner), a violet bay (4), the centre block (22), towers and
+        # block standing out of the wall line (1.8 / 2.4 m), each with its own height
+        for t in ("HA = 16.0f, HB = 16.8f, HP = 17.6f, HC = 19.8f, Cokol = 1.2f, Wneka0 = 4.1f, Portal = 4.8f",
+                  "FL0 = 0f, FL1 = 5f, RB0 = 5f, RB1 = 9f, CB0 = 9f, CB1 = 31f", "PSr = 1.6f, PFil = 1.2f, PBok = .4f, PBlok = 1.0f",
+                  "PortalX0 = 15.5f, PortalX1 = 24.5f", "DoorH = 4.4f"):
+            self.assertIn(t, SRC)
+        self.assertAlmostEqual(2 * (5 + 4) + 22, 40)
+        ele = SRC[SRC.index("static void Elewacje("):SRC.index("static void Led(")]
+        for t in ("Filar(b, 0, Mathf.Min(M(-Ok - PBok), M(FL1)), Mathf.Max(M(-Ok - PBok), M(FL1)), HP, PFil, 7.5f, 2);",
+                  "Fasety(b, rb0, rb1, Wneka0, HB - 1.3f, -Ok);", "B(b, czern, 12.4f, 27.6f, yc0, yc1, c1, c0);",
+                  "float sr = Ok + PSr;", "Bf(b, 0, kamien, CB0, PortalX0, 0f, HC, 0f, sr, true);",
+                  "Filar(b, f, u0, u1, u0 < 0f ? HP : HA + 1.2f, PBok, 5.5f, u0 < 0f ? 2 : 1);",
+                  # 19:20 "robisz jakąś analizę, obliczenia?": the side measured on the board - bays 3.25, piers 1.45, the block 7
+                  "new[] { (-Ok, 2.4f), (5.65f, 7.1f), (10.35f, 11.8f), (15.05f, 16.5f) }",
+                  "new[] { (2.4f, 5.65f), (7.1f, 10.35f), (11.8f, 15.05f), (16.5f, 19.75f), (26.75f, 30f) }",
+                  "if (Mathf.Approximately(u0, 16.5f)) { Zebra(b, f, u0, u1, HA); continue; }",
+                  "FasetyF(b, f, u0 + .15f, u1 - .15f, Wneka0, HA - 1.3f, Ok);",          # 19:15 "między filarami ... fioletowe"
+                  "float hb = HA + 2.4f, wb = Ok + PBlok;", "KinkietF(b, 3, x, 4.2f, Ok);", "Rabaty(b);"):
+            self.assertIn(t, ele)
+        self.assertEqual(ele.count("Zebra(b, f,"), 1)                            # only the pulse's bay is dark (the board)
+        self.assertAlmostEqual(2.4 + 4 * 3.25 + 3 * 1.45 + 7 + 3.25 + 2, 32, delta=.01)
+        # the triangles 2 m (the board: three across a bay), the hall's pillars 1.5 m to the floor (53 px of its 835)
+        self.assertEqual(SRC.count("* Skala / 2f)"), 2)
+        self.assertIn("KB(b, sciana, x0, x0 + .5f, 0f, RoofB - FFL0, z - .5f, z + .5f);", SRC)
+        self.assertEqual(ele.count("b.Quad(ledCieply,"), 2)                     # the canopy's five warm panels, both faces
+        # the vestibule behind the portal's glass: the hall's stone 8 mm over the forecourt, never in its plane
+        self.assertIn("B(b, posadzka, PortalX0, PortalX1, .002f, .008f, -sr, 0f);", ele)
+        self.assertIn("Mur(b, sciana, true, 0f, Wall, 0f, PW, 0f, H, (PortalX0, PortalX1, Portal));", SRC)
+        fil = SRC[SRC.index("static void Filar("):SRC.index("static void KinkietF(")]
+        self.assertIn("pilaster", fil)
 
     def test_the_owners_murals_console_and_speakers(self):
-        # owner 1.12 16:56-17:00: three pictures of his own - "PULS" on the DJ console's front ("ładną, drewnianą ... po
-        # bokach drewno, u góry zajebisty sprzęt ... głośniki muszą być"), the DJ and her dancers "za DJ-em. Mural, nie
-        # plakat", the stone head "na ścianę za barem ... i na to półki poukładasz". The repository is public: they live
-        # only in the encrypted pack, never in the clear.
+        # owner 1.12 16:56-17:00 his pictures: "PULS" on the DJ console's front, the DJ and her dancers on the stage's wall
+        # ("Mural, nie plakat"), the stone head on the bar's back wall, "PULS CLUB" on the entrance; 17:58 his waves "za
+        # butelkami, za półkami ... z prawej i z lewej strony". The repository is public: they live only in the encrypted pack.
         pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-puls-grafiki-20261201"
         man = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(man["files"]), ["grafiki/mural_bar.png", "grafiki/mural_front.png", "grafiki/mural_konsola_dj.png",
-                                                 "grafiki/mural_scena.png", "grafiki/wzor_wejscie.png"])
+                                                 "grafiki/mural_scena.png", "grafiki/tlo_polek_bar.png", "grafiki/wzor_wejscie.png"])
         for part in man["parts"]:
             self.assertEqual((pack / part["name"]).stat().st_size, part["bytes"])
         self.assertFalse(any(ROOT.glob("unity-city/Assets/Source/Mistrzowie/PulsWlasciciel/**/*.png")))
         inst = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
         self.assertIn('("braxhorn-mistrzowie-puls-grafiki-20261201", "PulsWlasciciel",', inst)
-        # 17:03, his picture of the entrance and its mural "PULS CLUB": "tak zrób wejście do klubu, a resztę jak w projekcie
-        # - elewacja, słupy itd." - the mural is the centre block's whole front between its corner piers (30 x 16.9 m,
-        # 16 : 9), the doors cut out of its foot; the wings keep the project's piers and recesses
-        self.assertIn("float fx0 = 10f, fx1 = 30f, fy0 = .1f, fy1 = H + 1f, fz = zs - .015f;", SRC)
-        self.assertIn("Q(fx0, DoorX0, fy0, fy1); Q(DoorX1, fx1, fy0, fy1); Q(DoorX0, DoorX1, DoorH, fy1);", SRC)
-        self.assertAlmostEqual((30 - 10) * 1.5 / (16 + 1 - .1), 16 / 9, delta=.01)
-        self.assertIn("Slupkow++", SRC); self.assertIn('"PULS | palma w donicy przy wejściu"', SRC)
-        for n in ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front"):
+        self.assertIn('"tlo_polek_bar"', (ROOT / "unity-tools/mistrzowie/puls/grafiki_wlasciciela.py").read_text(encoding="utf-8"))
+        for n in ("mural_konsola_dj", "mural_scena", "mural_bar", "mural_front", "tlo_polek_bar"):
             self.assertIn('Obraz("' + n + '")', SRC)
+        # the entrance's mural is the centre block's whole face from the plinth to the coping, never stretched (the middle
+        # of his 16 : 9 cut to the block), the portal cut out of it
+        self.assertIn("float fx0 = CB0, fx1 = CB1, fy0 = 1.0f, fy1 = HC - .5f, fz = zs - .015f;", SRC)
+        self.assertIn("Q(fx0, PortalX0, fy0, fy1); Q(PortalX1, fx1, fy0, fy1); Q(PortalX0, PortalX1, Portal, fy1);", SRC)
+        A = (29.15 - 10.85) * 1.5 / (19.8 - .5 - 1.0)
+        self.assertLess(A, 16 / 9)                                                # so it is cut, not stretched
+        # the waves behind the bottles: never stretched either - a wall narrower than 3 : 1 shows his picture's side part
+        tlo = SRC[SRC.index("static bool TloPolek("):SRC.index("static void Lampa(")]
+        self.assertIn("public const float TloProporcja = 2172f / 724f;", SRC)
+        self.assertIn("if (A < TloProporcja) { float f = A / TloProporcja;", tlo)
+        self.assertGreaterEqual(SRC.count("TloPolek(b, P("), 2)                  # the long bars and the galleries' bars
+        self.assertIn("Slupkow++", SRC)
         # a mural is a wall, not a poster: the stage's is 14 plan units (21 m) wide from the stage's floor up
         self.assertIn("float mx0 = StageX0, mx1 = StageX1, my0 = StageH + .2f, my1 = StageH + .2f + (StageX1 - StageX0) * Skala * 9f / 16f", SRC)
-        # (the console itself: test_the_material_plan_doors_and_console)
-        glo = SRC[SRC.index("static void Glosnik("):SRC.index("public const string GrafikiFolder")]
-        for t in ("new Vector3(.34f, .54f, .30f) * s", "b.Cylinder(membrana,", "Glosnikow++"):
-            self.assertIn(t, glo)                                                 # the game's own speaker design, at club size
-        self.assertGreaterEqual(SRC.count("Glosnik(b, P("), 2)
+        # 17:52 "te dwa małe głośniki wypierdalasz, robisz wiszące dwa duże wyżej z bębnami widocznymi i pracującymi jak
+        # muzyka gra i tak samo te stojące i głośniki rozmieszczone porządnie na tyłach też": the console's small speakers
+        # are gone; two big mains flown from the stage's truss, a block of four subs each side of the stage, a stack on each
+        # back corner, fills under the galleries - real drivers (flange, bolts, rubber surround, cone) whose cones move
+        # with the music (BraxChampionsMembrany reads the club's own music's spectrum)
+        self.assertNotIn("static void Glosnik(", SRC)
+        nag = SRC[SRC.index("static void Naglosnienie("):SRC.index("static void Stos(")]
+        for t in ("Kolumna(b, Glowna,", "Kolumna(b, Sub,", "Stos(b,", "Wypelnienie(VoidX0 - .45f, z,", "AddComponent<BraxClaudeMuzyka>()",
+                  "AddComponent<BraxChampionsMembrany>()", "mem.membrany = membrany.ToArray();"):
+            self.assertIn(t, nag)
+        self.assertIn("public const float SkalaGlownej = 1.8f, SkalaStosu = 1.5f, SkalaWypelnien = 1.25f;", SRC)
+        self.assertIn('MuzykaPlik = "Assets/Claude/Audio/industrial_pulse_petla.ogg"', SRC)
+        self.assertTrue((ROOT / "unity-city/Assets/Claude/Audio/industrial_pulse_petla.ogg").is_file())
+        rt = (ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsMembrany.cs").read_text(encoding="utf-8")
+        self.assertTrue((ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsMembrany.cs.meta").is_file())
+        for t in ("GetSpectrumData(", "FFTWindow.BlackmanHarris"):
+            self.assertIn(t, rt)
 
     def test_the_material_plan_doors_and_console(self):
-        # owner 1.12 17:30-17:31, of the pictures: "akurat ta kostka tu nie pasuje, może czarny marmur?"; "ta konsola ...
-        # słabo wygląda"; "wejście do kibli takie otwierane ... za dużo tych kibli, wszędzie kible widzę"; "podłoga mogła
-        # być chyba w innym kolorze niż ściany ... nie masz planu, nie badasz tekstur, które by pasowały"
-        tools = ROOT / "unity-tools/mistrzowie"
-        fx = json.loads((tools / "pbr-provider-preflight.json").read_text(encoding="utf-8"))
-        prep = (tools / "prepare_assets.py").read_text(encoding="utf-8")
-        # the walls and the console / doors are the two finishing woods of HIS Poly Haven list, both in the build's assets
-        self.assertIn('Fotoskan("puls_sciana", "dark_paneled_wood", 4.2f,', SRC)
-        self.assertIn('Fotoskan("puls_drewno", "lacquered_cherry_wood", 1.0f,', SRC)
-        for slug in ("dark_paneled_wood", "lacquered_cherry_wood"):
-            self.assertIn(slug, fx); self.assertIn("'" + slug + "'", prep)
-        self.assertNotIn("smoked_walnut_veneer", SRC)
-        # the floor is violet stone, the walls warm wood: the walls take the warm interior light, not the club's violet
-        self.assertIn("BraxChampionsInteriorLight.Apply(sciana, 1.0f); sciana.SetFloat(\"_SunIntensity\", 0f);", SRC)
+        # owner 1.12 17:31 "wejście do kibli takie otwierane ... za dużo tych kibli"; 18:13-18:18 the walls are not his
+        # choice to change ("kto kazał ci zmieniać ściany ... gdzie ja mówiłem, że mają być ściany z czarnego marmuru?") -
+        # since 18:20 his board decides: the walls matt charcoal, the floor dark stone tiles, the forecourt black marble
+        self.assertIn("BraxChampionsInteriorLight.Apply(sciana, .75f); sciana.SetFloat(\"_SunIntensity\", 0f);", SRC)
         self.assertNotRegex(SRC, r"Klub\(sciana,")
-        # the forecourt and the walks are black marble (the veined marble near black), the slab under the building is not seen
+        self.assertNotIn("dark_paneled_wood", SRC); self.assertNotIn("smoked_walnut_veneer", SRC)
         m = re.search(r'plac = BraxChampionsFoundation\.Fotoskan\("puls_plac", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanCartago03\)', SRC)
-        self.assertIsNotNone(m); self.assertLessEqual(max(float(g) for g in m.groups()), .13)
+        self.assertIsNotNone(m); self.assertLessEqual(max(float(g) for g in m.groups()), .1)
         teren = SRC[SRC.index("static void Teren("):SRC.index("// the red carpet from the sidewalk")]
         self.assertEqual(teren.count("KW(b, plac,"), 3); self.assertEqual(teren.count("KW(b, granit,"), 1)
-        # no doorway of the hall stands open and none carries lit letters: four toilets' doors, two staff doors, the
-        # backstage's - shut leaves with a small plate
-        self.assertEqual(SRC.count('Drzwi(b, '), 4)                                # the ground's toilets and staff doors (both sides), a gallery's toilets (two levels), the backstage: 7 doors
+        # no doorway stands open and none carries lit letters: the ground toilets' doors open on approach (the game's
+        # interior door), the staff doors, the galleries' toilets and the backstage are shut leaves with a small plate
+        self.assertEqual(SRC.count('Drzwi(b, '), 3)
         self.assertNotRegex(SRC, r'Text\(b, [A-Za-z0-9 ?:=]+, czern, (p == 2 \? "WC VIP" : )?"WC"')
         drzwi = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
-        for t in ("Bx(drewno,", "true);", "Bx(zloto,", ".09f, .008f,", "Drzwi_++"):
+        for t in ("Bx(drewno,", "Bx(zloto,", "Drzwi_++"):
             self.assertIn(t, drzwi)
-        # the piers' wall lights are gold fittings with amber light, not white strips
+        # the board's toilets: a black marble vanity with white vessel basins and gold taps, mirrors with warm frames,
+        # cubicles, a palm; the board's cloakroom (coats on gold rails) and entrance corridor (red carpet, gold rope posts,
+        # his dancers' light boxes when he sends them) - the red carpet runs from the doors to the dance floor
+        self.assertIn("B(b, dywanW, 18.5f, 21.5f, 0f, .012f, Wall, 7.9f);", SRC)
+        wc = SRC[SRC.index("static void Toalety("):SRC.index("static void Galeria(")]
+        for t in ("BraxKatalog.Porcelain", "BraxChampionsMirror.Wall(", "BraxChampionsInteriorDoor.Single(", "Doniczka(b,"):
+            self.assertIn(t, wc)
+        sz = SRC[SRC.index("static void Szatnia("):SRC.index("static void Toalety(")]
+        for t in ('"SZATNIA"', "BraxKatalog.Garment(ctx,", "Plaszczy = n;"):
+            self.assertIn(t, sz)
+        kor = SRC[SRC.index("static void Korytarz("):SRC.index("static void Szatnia(")]
+        for t in ('Obraz("tancerz_" + nr++)', "b.Tube(dywan,", "Doniczka(b,"):
+            self.assertIn(t, kor)
+        for t in ("Szatnia(b);", "Korytarz(b);", "Toalety(b, prawa);"):
+            self.assertEqual(SRC.count(t), 1, t)
         self.assertEqual(SRC.count("KinkietSali(b, prawa,"), 2)
-        self.assertNotIn("B(b, ledCieply, xf, xf + .03f,", SRC)
         m = re.search(r'ledCieply = BraxChampionsHarbour\.Surface\("puls_led_cieply", new Color\(1f, ([0-9.]+)f, ([0-9.]+)f\)', SRC)
         self.assertLess(float(m.group(2)), .6)                                    # amber, not white
-        # the console: a body with his mural 3 : 1, two wings turned to the floor with bars of light, gear that shows
+        # the console (asked, "czarna jak na planszy"): a black body with a white edge, his mural 3 : 1 in a white frame in
+        # its middle, two black wings turned to the floor with 15 white LED slats each, the gear on top, black stairs
         self.assertIn("float kz = StageZ0 + 1.2f, kx0 = 17.4f, kx1 = 22.6f, kh = 2.6f, pod = 1.6f;", SRC)
         self.assertIn("float ux0 = 20f - 2.4f, ux1 = 20f + 2.4f, uy0 = StageH + .1f, uy1 = StageH + 2.5f", SRC)
         self.assertAlmostEqual((2.4 * 2 * 1.5) / (2.5 - .1), 3.0, delta=.01)
         self.assertIn("const float Lw = 3f, Tw = .7f, zak = .45f, kat = 28f;", SRC)
         import math
-        # a wing with its top's overhang stays on the stage (its front edge at plan Z 25)
-        self.assertLess((3 * math.sin(math.radians(28)) + .16) / 1.5, 1.2)
-        # the stairs (8 treads of 28 cm) end behind the wings
-        self.assertLess(8 * .28, 3 * math.cos(math.radians(28)))
-        kon = SRC[SRC.index("float kz = StageZ0 + 1.2f"):SRC.index("// THE LOUDSPEAKERS")]
-        for t in ('Nova("dj_mixer.glb"', 'Nova("laser_light.glb"', "Glosnik(b, P(", "W.Kolizja(", "hw = kh - .1f"):
+        self.assertLess((3 * math.sin(math.radians(28)) + .16) / 1.5, 1.2)       # a wing stays on the stage
+        self.assertLess(8 * .28, 3 * math.cos(math.radians(28)))                  # the stairs end behind the wings
+        kon = SRC[SRC.index("float kz = StageZ0 + 1.2f"):SRC.index("Naglosnienie(b);")]
+        for t in ("KB(b, czern, kx0, kx1, StageH, StageH + kh, kz, kz + kd);", "for (int i = 0; i < 15; i++)", 'Nova("dj_mixer.glb"',
+                  'Nova("laser_light.glb"', "W.Kolizja(", "hw = kh - .1f"):
             self.assertIn(t, kon)
+        self.assertNotIn("drewno", kon)
 
     def test_the_long_bar_and_no_static_beams(self):
         # owner 1.12 17:10: "weź te światła powyłączaj, bo nie mogę ocenić lokalu ... jak na dużą imprezę bar jest do dupy,
@@ -271,7 +328,7 @@ class Puls(unittest.TestCase):
         self.assertIn("BraxChampionsPulsEfekty.Zbuduj(korzen,", SRC)
         self.assertIn("if (nr++ < 6 && l) parkietu.Add(l);", SRC)
         self.assertEqual(SRC[SRC.index("var lasery = new[]"):SRC.index("var glowice = new[]")].count("NaPierscieniu("), 4)
-        self.assertEqual(SRC[SRC.index("var glowice = new[]"):SRC.index("Vector3 smin")].count("NaPierscieniu("), 6)
+        self.assertEqual(SRC[SRC.index("var glowice = new[]"):SRC.index("Vector3 smin", SRC.index("var glowice = new[]"))].count("NaPierscieniu("), 6)
         # the player the component looks for is this region's player too
         self.assertTrue(any("BraxGymPlayer" in f.read_text(encoding="utf-8", errors="ignore") for f in (ROOT / "unity-city/Assets/Mistrzowie").glob("*.cs")))
 
@@ -310,8 +367,9 @@ class Puls(unittest.TestCase):
     def test_nothing_faked_and_every_surface_a_scan(self):
         # the owner's rules: no props made of blocks (the lamps, loudspeakers, players wait for real models), every surface
         # textured, the lines of his board are LED light, black is black
-        for brak in ("moving heads", "loudspeakers", "basins and toilets"):
-            self.assertIn(brak, SRC[:SRC.index("public static class")])
+        naglowek = SRC[:SRC.index("public static class")]
+        for brak in ("moving heads", "basins and toilets", "tancerz_1..4"):
+            self.assertIn(brak, naglowek[naglowek.index("NOT made"):])
         mat = SRC[SRC.index("static void Materialy()"):SRC.index("// ---- plan coordinates")]
         self.assertGreaterEqual(mat.count("Fotoskan(") + mat.count("SourceMaterial(") + mat.count("LibraryMetal("), 18)
         for led in ("puls_led_fiolet", "puls_led_magenta", "puls_led_bialy"):

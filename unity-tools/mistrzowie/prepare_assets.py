@@ -47,9 +47,10 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','concrete_pavement_
                  'square_tiles_03','rock_tile_floor','rough_linen',
                  # PULS 1.12 (owner 16:19 "tam są tekstury? Marmury itd."): Poly Haven's dark veined marble slabs.
                  'grey_cartago_03',
-                 # PULS 1.12 18:20 (owner: his board "1 do 1"): the light ashlar of the board's piers and the dark coursed
-                 # stone of its body (Rock Wall 16 is on his own list)
-                 'sandstone_blocks_08','rock_wall_16',
+                 # PULS 1.12 19:12 (owner, of five stones shown on the building: "piątka mi odpowiada, ale ma być kremowe"):
+                 # the board's light piers; the board's dark ashlar of the body (regular dark blocks; never the grey Rock Wall
+                 # 16 the villa's owner turned down)
+                 'large_sandstone_blocks_01','stone_wall_05',
                  # 23.11 21:24-21:59 owner (the hill villa: "kompletnie przebudowę ... okna ... elewacja do zmiany, w środku tak
                  # samo", "nowoczesna jak wyspa"; his Poly Haven library: "ile jest zajebistych tekstur, na mury, na kostki, na
                  # podłogi"): the hill villa's own finish from his list - drystone, flagstones, herringbone, the garden path,
