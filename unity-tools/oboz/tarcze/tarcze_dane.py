@@ -134,6 +134,40 @@ def tarcza_w_tarczy(M1, M2):
     return max(w(M1, M2), w(M2, M1))
 
 
+# WGNIECENIE PODUSZKI (właściciel 2.12, 00:56: „delikatnie, żeby coś było widać”): pod ciosem skóra ugina się, a tarcza
+# o tyle samo wychodzi pięści / stopie naprzeciw — kończyna siedzi w dołku, nie wisi nad nim i w nic nie wchodzi.
+# Dołek ma płaskie dno (promień r0) i łagodny brzeg (SIGMA); głębokość jest liczona z siatki Braxa tak, żeby brzeg dołka
+# nie wszedł w kończynę w żadnej klatce, dopóki wgniecenie trwa. Te same liczby w BraxObozWgniecenieTarczy.cs.
+WGN_SIGMA = .04; WGN_NARASTANIE = .035; WGN_POWROT = .22; WGN_CEL = {0: .025, 1: .025, 2: .030, 3: .030}
+
+
+def faza_wgniecenia(t):
+    if t < 0 or t > WGN_NARASTANIE + WGN_POWROT: return 0.
+    if t < WGN_NARASTANIE: x = t / WGN_NARASTANIE; return x * x * (3 - 2 * x)
+    return float(np.exp(-(t - WGN_NARASTANIE) / (WGN_POWROT * .35)))
+
+
+def profil_wgniecenia(L, sx, sy, r0):
+    r = np.hypot(L[:, 0] - sx, L[:, 1] - sy)
+    return np.exp(-np.maximum(0., r - r0) ** 2 / (2 * WGN_SIGMA ** 2))
+
+
+def zapas_wgniecenia(akcja, fr, koniec, M, tabela, sx, sy, r0):
+    """Największa głębokość dołka [m], przy której wysunięta tarcza nie wchodzi brzegiem dołka w Braxa (klatki styku…końca)."""
+    px, y0, y1, z0, z1 = PODUSZKA; s_max = 9.
+    for f in range(fr, min(koniec, fr + 16) + 1):
+        a = faza_wgniecenia((f - fr) / 60.)
+        if a <= 1e-3 and f > fr: continue
+        a = max(a, 1.) if f == fr else a                   # w klatce styku licz jak przy pełnym dołku (szczyt wypada między klatkami)
+        M2 = M.copy(); M2[:3, 3] = M[:3, 3] - M[:3, 2] * tabela[min(f - fr, len(tabela) - 1)]
+        L = (siatka_braxa(akcja, f) - M2[:3, 3]) @ M2[:3, :3]
+        nad = (np.abs(L[:, 0]) < px) & (L[:, 1] > y0) & (L[:, 1] < y1) & (L[:, 2] > z1 - .02) & (L[:, 2] < z1 + .08)
+        if not nad.any(): continue
+        p = profil_wgniecenia(L[nad], sx, sy, r0); rosnie = p < .995
+        if rosnie.any(): s_max = min(s_max, float((np.maximum(0., L[nad][rosnie, 2] - z1) / (a * (1 - p[rosnie]))).min()))
+    return s_max
+
+
 def odstep_min(V, Ms):
     o = [x for x in (odstep(V, M) for M in Ms) if x is not None]
     return min(o) if o else None
@@ -403,6 +437,24 @@ def scena(nazwa, c):
         fr += i; tabela = tabela[i:]
         kosc, P, v, swB = kontakt(B, akcja, fr)
         raport['klatka'] = fr; raport['czas_trafienia'] = round(float(B.akcja(akcja)[1][fr]), 3)
+    # wgniecenie poduszki: tarcza, której kończyna dotyka; środek = środek plamy styku; najmniejsze dno, które daje cel
+    Vk = siatka_braxa(akcja, fr)[maska]; ktora_t = 0; plama = None
+    for i_, M in enumerate(celowe):
+        Lk = (Vk - cofnieta(M, tabela[0])[:3, 3]) @ M[:3, :3]; px_, y0_, y1_, z0_, z1_ = PODUSZKA
+        blisko = (np.abs(Lk[:, 0]) < px_) & (Lk[:, 1] > y0_) & (Lk[:, 1] < y1_) & (Lk[:, 2] > z1_ - .01) & (Lk[:, 2] < z1_ + .012)
+        if blisko.any() and (plama is None or blisko.sum() > len(plama)): plama = Lk[blisko]; ktora_t = i_
+    wgn = {'reka': None, 'srodek': [0., 0.], 'r0': 0., 'glebokosc': 0.}
+    if plama is not None:
+        sx_, sy_ = float(np.clip(plama[:, 0].mean(), -.085, .085)), float(np.clip(plama[:, 1].mean(), -.29, .07)); cel_gl = WGN_CEL[TYP[nazwa]]
+        naj_w = None
+        for r0_ in (.04, .055, .07, .085, .10):
+            zap = zapas_wgniecenia(akcja, fr, koniec, celowe[ktora_t], tabela, sx_, sy_, r0_)
+            if naj_w is None or zap > naj_w[0]: naj_w = (zap, r0_)
+            if zap * .9 >= cel_gl: break
+        gl_ = min(cel_gl, naj_w[0] * .9)
+        reka_w = [k for k, t_ in raport['tarcze'].items() if t_['rola'] != 'garda'][ktora_t] if c['druga'] == 'para' else cel
+        if gl_ >= .004: wgn = {'reka': reka_w, 'srodek': [round(sx_, 4), round(sy_, 4)], 'r0': naj_w[1], 'glebokosc': round(gl_, 4)}
+    raport['wgniecenie'] = wgn
     raport['szczelina_w_klatce_trafienia_cm'] = round((odstep_min(siatka_braxa(akcja, fr)[maska], [cofnieta(M, tabela[0]) for M in celowe]) or 0.) * 100, 1)
     # podgląd i kontrola: Nyxa w klatce trafienia — ręce z tarczami cofnięte o ugięcie z tej klatki (tak jak w grze)
     if tabela[0] > 0:
@@ -469,12 +521,15 @@ def zapisz_cs(wyniki, g, ustg, sciezka):
          '// Kontakt = przód pięści / goleni w klatce trafienia. przysiad = o ile Nyxa obniża biodra (stopy w miejscu).',
          'using UnityEngine;', '', 'public static class BraxObozTarczeDane', '{',
          '    public sealed class Reka { public string rola; public Vector3 nadgarstek, lokiec, U, N; }',
-         '    public sealed class Cios { public string id, napis, akcja, kosc; public int typ, klatka, klatkaKonca; public float d, z, przysiad, czasKonca; public float[] ugiecie; public Vector3 kontakt; public Reka lewa, prawa; }',
+         '    public sealed class Cios { public string id, napis, akcja, kosc; public int typ, klatka, klatkaKonca; public float d, z, przysiad, czasKonca; public float[] ugiecie; public bool wgnLewa; public Vector4 wgn; public Vector3 kontakt; public Reka lewa, prawa; }',
          '    public const float PrzodTarczy = %.3ff, SrodekPoduszki = %.3ff, Chwyt = %.3ff, ZNyxy = %.3ff, DGardy = %.3ff;' % (PRZOD_TARCZY, SRODEK_Y, CHWYT, Z_NYXY, ustg.D),
          '    // BLOKADA CIAŁA (zasada globalna 1.12): przód tarczy jest styczny do pięści / stopy w klatce trafienia; potem',
          '    // tarcza z ręką ustępuje o ugiecie[klatka − klatka trafienia] (metry Areny, z siatki Braxa), najwyżej MaksUgiecia;',
          '    // głębiej cios się kończy: po klatkaKonca poza Braxa nie idzie dalej (czasKonca = sekunda klipu).',
          '    public const float MaksUgiecia = %.3ff;' % MAKS_UGIECIA,
+         '    // Wgniecenie poduszki pod ciosem: wgn = (x, y środka w układzie uchwytu tarczy, promień płaskiego dna, głębokość) w metrach',
+         '    // Areny; wgnLewa = tarcza w lewej ręce Nyxy. Głębokość policzona z siatki Braxa — brzeg dołka nie wchodzi w kończynę.',
+         '    public const float WgnSigma = %.3ff, WgnNarastanie = %.3ff, WgnPowrot = %.3ff;' % (WGN_SIGMA, WGN_NARASTANIE, WGN_POWROT),
          '    public static readonly Vector3 PrzodNyxy = %s;' % v3(ramka_braxa(ustg.przod)),
          '    public static readonly Reka GardaLewa = %s;' % reka_cs(g['Left'], ustg),
          '    public static readonly Reka GardaPrawa = %s;' % reka_cs(g['Right'], ustg),
@@ -485,6 +540,8 @@ def zapisz_cs(wyniki, g, ustg, sciezka):
                  % (k, NAPIS[k], TYP[k], r['akcja'], r['kosc'], r['klatka'], r['klatka_konca'], r['D'], r['z'], CIOSY[k].get('przysiad', 0.),
                     v3(ramka_braxa(r['kontakt_pelny']))))
         w.append('            czasKonca = %.4ff, ugiecie = new float[] { %s },' % (r['czas_konca'], ', '.join('%.4ff' % u for u in r['ugiecie'])))
+        g_ = r['wgniecenie']
+        w.append('            wgnLewa = %s, wgn = new Vector4(%.4ff, %.4ff, %.4ff, %.4ff),' % ('true' if g_['reka'] == 'Left' else 'false', g_['srodek'][0], g_['srodek'][1], g_['r0'], g_['glebokosc']))
         w.append('            lewa = %s,' % reka_cs(r['tarcze']['Left'], ust))
         w.append('            prawa = %s },' % reka_cs(r['tarcze']['Right'], ust))
     w += ['    };', '}', '']

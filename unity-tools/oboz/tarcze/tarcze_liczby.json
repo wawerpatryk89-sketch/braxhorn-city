@@ -96,6 +96,15 @@
     -6
    ],
    "wolne_za_tarcza_cm": 4,
+   "wgniecenie": {
+    "reka": "Left",
+    "srodek": [
+     -0.0115,
+     -0.1293
+    ],
+    "r0": 0.1,
+    "glebokosc": 0.0148
+   },
    "szczelina_w_klatce_trafienia_cm": 0.4,
    "ugiecie": [
     0.0,
@@ -222,6 +231,15 @@
     -6
    ],
    "wolne_za_tarcza_cm": 3,
+   "wgniecenie": {
+    "reka": "Left",
+    "srodek": [
+     -0.0606,
+     -0.0895
+    ],
+    "r0": 0.04,
+    "glebokosc": 0.025
+   },
    "szczelina_w_klatce_trafienia_cm": 0.4,
    "ugiecie": [
     0.0,
@@ -359,6 +377,15 @@
     -6
    ],
    "wolne_za_tarcza_cm": 0,
+   "wgniecenie": {
+    "reka": "Right",
+    "srodek": [
+     -0.0031,
+     -0.0672
+    ],
+    "r0": 0.04,
+    "glebokosc": 0.025
+   },
    "szczelina_w_klatce_trafienia_cm": 0.0,
    "ugiecie": [
     0.0
@@ -474,6 +501,15 @@
     }
    },
    "wolne_za_tarcza_cm": 2,
+   "wgniecenie": {
+    "reka": "Left",
+    "srodek": [
+     -0.079,
+     -0.1582
+    ],
+    "r0": 0.04,
+    "glebokosc": 0.03
+   },
    "szczelina_w_klatce_trafienia_cm": 0.5,
    "ugiecie": [
     0.0
@@ -594,6 +630,15 @@
     -6
    ],
    "wolne_za_tarcza_cm": 3,
+   "wgniecenie": {
+    "reka": "Left",
+    "srodek": [
+     -0.085,
+     -0.0809
+    ],
+    "r0": 0.04,
+    "glebokosc": 0.03
+   },
    "szczelina_w_klatce_trafienia_cm": 0.4,
    "ugiecie": [
     0.0,

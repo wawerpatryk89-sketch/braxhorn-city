@@ -51,7 +51,7 @@ def main():
     bez_rak = np.ones(len(dN), bool)
     for s in ('Left', 'Right'): bez_rak &= ~(np.char.startswith(dN, 'mixamorig' + s + 'Hand') | (dN == 'mixamorig' + s + 'ForeArm'))
     zle = 0
-    print('%-9s %-13s | w tarczy przed trafieniem | szczelina przy trafieniu | w tarczy po (tarcza ustępuje) | ustąpienie | Brax w Nyxie | Nyxa w tarczy | tarcza w tarczy   [cm]'
+    print('%-9s %-13s | w tarczy przed trafieniem | szczelina przy trafieniu | w tarczy po (tarcza ustępuje) | ustąpienie | Brax w Nyxie | Nyxa w tarczy | tarcza w tarczy | brzeg dołka w Braxie (dołek)   [cm]'
           % ('cios', 'akcja'))
     for r in L['ciosy']:
         c, akcja, fr, koniec = r['cios'], r['akcja'], r['klatka'], L['koniec'][r['cios']]
@@ -86,9 +86,23 @@ def main():
             cialo = max(cialo, w_ciele(V, VN))                 # CAŁY Brax (nie tylko kończyna bijąca) kontra ciało Nyxy
             sama = max(sama, max(w_poduszce(VN[bez_rak, :3], M) for M in Mf))
         dwie = T.tarcza_w_tarczy(Ms[0], Ms[1])
-        wynik = (przed, po, cialo, sama, dwie); zle += sum(x > PROG for x in wynik) + (szcz is None or szcz > .015)
-        print('%-9s %-13s | %24.1f | %24s | %29.1f | %10.1f | %12.1f | %13.1f | %15.1f' % (
-            c, akcja, przed * 100, '-' if szcz is None else '%.1f' % (szcz * 100), po * 100, max(ug) * 100, cialo * 100, sama * 100, dwie * 100))
+        # wgniecenie poduszki: tarcza wysunięta o głębokość dołka × faza; czy brzeg dołka wchodzi w Braxa (klatki styku…końca)
+        g_ = r.get('wgniecenie') or {}; dolek = 0.
+        if g_.get('glebokosc', 0) > 0:
+            Mw = Ms[list(r['tarcze']).index(g_['reka'])]; px, y0, y1, z0, z1 = PODUSZKA
+            for f in range(fr, min(koniec, fr + 16) + 1):
+                a = max(T.faza_wgniecenia((f - fr) / 60.), 1. if f == fr else 0.)
+                if a <= 0: continue
+                M2 = Mw.copy(); M2[:3, 3] = Mw[:3, 3] - Mw[:3, 2] * (ug[min(f - fr, len(ug) - 1)] - a * g_['glebokosc'])
+                Lw = (B.skin(B.swiat(B.lokal(akcja, f)))[:, :3] - M2[:3, 3]) @ M2[:3, :3]
+                nad = (np.abs(Lw[:, 0]) < px) & (Lw[:, 1] > y0) & (Lw[:, 1] < y1) & (Lw[:, 2] > z1 - .1) & (Lw[:, 2] < z1 + .05)
+                if not nad.any(): continue
+                rr = np.maximum(0., np.hypot(Lw[nad, 0] - g_['srodek'][0], Lw[nad, 1] - g_['srodek'][1]) - g_['r0'])
+                powierzchnia = z1 - a * g_['glebokosc'] * np.exp(-rr ** 2 / (2 * T.WGN_SIGMA ** 2))      # lico poduszki z dołkiem
+                dolek = max(dolek, float((powierzchnia - Lw[nad, 2]).max()))
+        wynik = (przed, po, cialo, sama, dwie, dolek); zle += sum(x > PROG for x in wynik) + (szcz is None or szcz > .015)
+        print('%-9s %-13s | %24.1f | %24s | %29.1f | %10.1f | %12.1f | %13.1f | %15.1f | %10.1f (%.1f)' % (
+            c, akcja, przed * 100, '-' if szcz is None else '%.1f' % (szcz * 100), po * 100, max(ug) * 100, cialo * 100, sama * 100, dwie * 100, max(0., dolek) * 100, g_.get('glebokosc', 0) * 100))
     print('PRZENIKANIE: %d pomiarów poza normą (próg %.0f mm, szczelina do 15 mm)' % (zle, PROG * 1000) if zle else 'BEZ PRZENIKANIA: wszystko w normie (próg %.0f mm, tarcza dotyka pięści / stopy)' % (PROG * 1000))
     return 1 if zle else 0
 

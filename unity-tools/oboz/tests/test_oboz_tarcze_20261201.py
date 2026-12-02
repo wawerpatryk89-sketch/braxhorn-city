@@ -152,6 +152,26 @@ class BlokadaCiala(unittest.TestCase):
             self.assertIn(s, self.t)
         self.assertNotIn("N * .04f * odskok", self.t)                        # sama tarcza nie jest już wpychana w przedramię
 
+    def test_wgniecenie_poduszki_pod_ciosem(self):
+        # właściciel 2.12, 00:56: „delikatnie, żeby coś było widać” — dołek 1,5–3 cm w piance 11 cm, policzony z siatki
+        for c in self.d["ciosy"]:
+            g = c["wgniecenie"]; k = c["cios"]
+            self.assertIn(g["reka"], ("Left", "Right"), k)
+            self.assertGreaterEqual(g["glebokosc"], .01, k); self.assertLessEqual(g["glebokosc"], .031, k)
+            self.assertLessEqual(abs(g["srodek"][0]), .086, k); self.assertTrue(-.30 < g["srodek"][1] < .08, k)   # w obrębie poduszki
+            self.assertNotEqual(c["tarcze"][g["reka"]]["rola"], "garda", k)        # ugina się tarcza, w którą idzie cios
+        w = czytaj(OBOZ / "BraxObozWgniecenieTarczy.cs")
+        for s in ("public float Wysuniecie { get; private set; }", "Mathf.Max(0f, (u.z - TylPoduszki) * .8f)",
+                  "siatka = Instantiate(filtr.sharedMesh);", "if (!m || !m.isReadable) continue;",
+                  "BraxObozTarczeDane.WgnNarastanie"):
+            self.assertIn(s, w)
+        self.assertTrue((OBOZ / "BraxObozWgniecenieTarczy.cs.meta").exists())
+        for s in ("wgniecenie.Uderz(new Vector2(-c.wgn.x, c.wgn.y), c.wgn.z, BraxObozTarczeDane.WgnSigma, c.wgn.w);",
+                  "ugL + .025f * odskokL * (1f - faza) - wysL"):
+            self.assertIn(s, self.t)
+        self.assertIn("public bool wgnLewa; public Vector4 wgn;", self.cs)
+        n = czytaj(TARCZE / "bez_przenikania.py"); self.assertIn("brzeg dołka w Braxie", n)
+
     def test_narzedzie_kontroli_liczy_jak_gra(self):
         n = czytaj(TARCZE / "bez_przenikania.py")
         for s in ("tarcza_w_tarczy", "w_ciele(V, VN)", "if f >= fr else 0.", "szczelina do 15 mm"):

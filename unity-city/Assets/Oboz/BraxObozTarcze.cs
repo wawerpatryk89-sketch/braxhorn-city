@@ -42,6 +42,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     float przejscieOd, przejscieTrwa = .25f, dStart, zStart, przysiadStart;
     float ugL, ugP;                                // ugięcie tarczy pod ciosem (metry Areny) — tarcza ustępuje razem z ręką
     bool dalejPoCiosie;
+    BraxObozWgniecenieTarczy wgniecenie; bool wgniecenieLewa;   // dołek w poduszce pod ostatnim ciosem
     readonly Cios[] wolane = new Cios[2];
     readonly bool[] dobrze = new bool[2];
     int pokazuje = -1; float gardaOd;              // który cios z wołania Nyxa wystawia (−1 = garda)
@@ -206,6 +207,14 @@ public sealed class BraxObozTarcze : MonoBehaviour
         bool lewaCel = c.lewa.rola == "cel" || c.lewa.rola == "para", prawaCel = c.prawa.rola == "cel" || c.prawa.rola == "para";
         float sila = c.typ >= 2 ? 1.6f : 1f;
         if (lewaCel) odskokL = sila; if (prawaCel) odskokP = sila;
+        // skóra poduszki ugina się pod pięścią / stopą i odbija; tarcza o tyle samo wychodzi ciosowi naprzeciw (LateUpdate)
+        if (c.wgn.w > 0f)
+        {
+            wgniecenie = BraxObozWgniecenieTarczy.Dla(c.wgnLewa ? tarczaL : tarczaP); wgniecenieLewa = c.wgnLewa;
+            // Dane są w osiach generatora (x = U × N w układzie prawoskrętnym); ramki (prawo, góra, przód) w Unity są
+            // lewoskrętne, więc „w prawo” uchwytu tarczy ma tu przeciwny znak.
+            if (wgniecenie) wgniecenie.Uderz(new Vector2(-c.wgn.x, c.wgn.y), c.wgn.z, BraxObozTarczeDane.WgnSigma, c.wgn.w);
+        }
         if (dzwiek && pac) { dzwiek.pitch = c.typ >= 2 ? .85f : 1f + Random.Range(-.05f, .05f); dzwiek.PlayOneShot(pac, c.typ >= 2 ? 1f : .85f); }
     }
 
@@ -245,8 +254,12 @@ public sealed class BraxObozTarcze : MonoBehaviour
         bool lewaCel = c != null && c.lewa.rola != "garda", prawaCel = c != null && c.prawa.rola != "garda";
         ugL = lewaCel ? Mathf.Max(ug, Mathf.MoveTowards(ugL, 0f, dt * .6f)) : Mathf.MoveTowards(ugL, 0f, dt * .6f);
         ugP = prawaCel ? Mathf.Max(ug, Mathf.MoveTowards(ugP, 0f, dt * .6f)) : Mathf.MoveTowards(ugP, 0f, dt * .6f);
-        Trzymaj(rekaL, dlonL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, ugL + .025f * odskokL, f);
-        Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, ugP + .025f * odskokP, f);
+        // Dołek w poduszce: tarcza wychodzi ciosowi naprzeciw o głębokość dołka (pięść / stopa siedzi w dołku), a odskok
+        // ręki przychodzi dopiero, gdy skóra odbija.
+        float wys = wgniecenie ? wgniecenie.Wysuniecie : 0f, faza = wgniecenie ? wgniecenie.Faza : 0f;
+        float wysL = wgniecenieLewa ? wys : 0f, wysP = wgniecenieLewa ? 0f : wys;
+        Trzymaj(rekaL, dlonL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, ugL + .025f * odskokL * (1f - faza) - wysL, f);
+        Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, ugP + .025f * odskokP * (1f - faza) - wysP, f);
     }
 
     void Przysiad(float h)
