@@ -14,7 +14,7 @@ gdy plik `BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip` będzie w szkicu wydania `postacie
   - trener V4: instalator i `BraxObozTrenerBudowa`;
   - charakter trenera, sędzia, Nyxa na polecenia: `BraxObozTrener`, `BraxObozNyxa`, `BraxObozWalka.Startuje`;
   - kwestie: `BraxObozKwestie`, 124;
-  - głosy: `BraxObozGlosy`, `BraxObozGlosyBudowa`, nagrania w `Assets/Oboz/Glosy` po wyborze właściciela.
+  - głosy: `BraxObozGlosy`, `BraxObozGlosyBudowa`, nagrania w `Assets/Oboz/Glosy` (commit `83f36ec`: 124 kwestie, propozycja trener 1 / Brax 2 / Nyxa 1; do wymiany po wyborze właściciela).
 
 ## 2. Sprawdzone bez Unity
 - Testy źródeł obozu: wszystkie OK (`python3 -m unittest discover -s unity-tools/oboz/tests`).
@@ -25,7 +25,8 @@ gdy plik `BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip` będzie w szkicu wydania `postacie
 ## 3. Kompresja i import
 - **Trener:** tekstury 2048 z GLB jako PNG; reguła `characters/` w `BraxObozImport`: Android 2048 ASTC 4×4, mipmapy, streaming, bez Read/Write. Kolor sRGB, szorstkość i metal liniowo.
 - **Mimika:** atlas kolorów 171×1 px (RGBA32, ok. 0,7 KB). Siatka to kopia siatki postaci + ok. 8,7 tys. wierzchołków dodatków + 2 kształty.
-- **Głosy:** Vorbis mono 24 kHz, jakość 0,55, CompressedInMemory, ok. 10–15 KB/s. 124 kwestie to ok. 3–4 MB.
+- **Głosy:** Vorbis mono 24 kHz, jakość 0,55, CompressedInMemory, ok. 10–15 KB/s. 124 kwestie = 123 pliki (jedna kwestia powtarza się u Nyxy), 3,4 MB. Whisper (small, pl): średnia zgodność z napisem 0,94; 12 słabych ujęć nagranych ponownie. Test `test_nagrania_wszystkich_kwestii` pilnuje pokrycia, `.meta` i długości (bez doklejonego bełkotu).
+- **Uwaga:** build obozu nadal przywraca stare nagrania Pipera dla postaci tła (`restore_dialogue.py`, kwestie sparing/worek/odpoczynek). To ten sam silnik co na osiedlu — decyzja właściciela, czy zostają.
 - Brax i Nyxa: tekstury Areny bez zmian (import Areny 1:1).
 
 ## 4. Migotanie
