@@ -148,6 +148,23 @@ public static class BraxObozActors
         poza = rig.GetComponent<FighterPosePlayer>();
         if (!poza) throw new InvalidOperationException(nazwa + ": prefab Areny bez FighterPosePlayer");
         foreach (var r in rig.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
+        // STANDARD WYGLĄDU POSTACI (ZASADY 6.1: połysk 0, metal 0, faktura ×1,3): shader Areny jest kopią 1:1 i czyta połysk
+        // z mapy, więc w scenie obozu materiały Braxa i Nyxy dostają shader obozu z tymi samymi teksturami.
+        var standard = Shader.Find("Braxhorn/Oboz Postac Areny"); int bezStandardu = 0;
+        foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (!mats[i]) continue;
+                if (standard && mats[i].shader && mats[i].shader.name == "Braxhorn/Source PBR")
+                    mats[i] = new Material(mats[i]) { shader = standard, name = mats[i].name + " — standard gry (bez połysku)" };
+                else if (!mats[i].shader || mats[i].shader.name != "Braxhorn/Oboz Postac Areny") bezStandardu++;
+            }
+            r.sharedMaterials = mats;
+        }
+        if (!standard) BraxBuildQuality.Warn("OBOZ_POSTAC_STANDARD brak shadera „Braxhorn/Oboz Postac Areny” — " + nazwa + " z połyskiem z mapy");
+        Debug.Log("BRAX_POSTAC obóz: " + nazwa + " — materiałów BEZ standardu: " + bezStandardu);
         float height = wzrost * K;
         body = root.AddComponent<CharacterController>(); body.height = height; body.radius = .3f * K;
         body.center = Vector3.up * height * .5f; body.stepOffset = .25f * K; body.skinWidth = .035f; body.slopeLimit = 48f;

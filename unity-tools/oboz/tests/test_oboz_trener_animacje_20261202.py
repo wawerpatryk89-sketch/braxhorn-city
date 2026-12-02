@@ -259,7 +259,12 @@ class StandardWygladuPostaci(unittest.TestCase):
     błyszczenia”): połysk 0,00, metaliczność 0, faktura ×1,3 — ustawienie „6 bez odblasku” z pokoju prób."""
 
     def test_brax_i_nyxa_w_obozie(self):
-        s = (U / "Oboz/Arena/Shaders/SourcePBR.shader").read_text("utf-8")
+        # shader Areny jest kopią 1:1 (pilnuje go suma SHA-256) — standard siedzi w shaderze obozu, podmienianym w scenie
+        s = (U / "Oboz/ObozPostacAreny.shader").read_text("utf-8")
+        self.assertIn('Shader "Braxhorn/Oboz Postac Areny"', s)
+        ak = (U / "Editor/Oboz/BraxObozActors.cs").read_text("utf-8")
+        self.assertIn('mats[i] = new Material(mats[i]) { shader = standard,', ak)
+        self.assertIn('"BRAX_POSTAC obóz: " + nazwa + " — materiałów BEZ standardu: " + bezStandardu', ak)
         for deklaracja in ('_Gladkosc ("Polysk (standard gry: 0)", Range(0,1)) = 0', '_MetalMnoznik ("Metalicznosc (standard gry: 0)", Range(0,1)) = 0',
                            '_SilaNormalnych ("Faktura, mapa normalnych (standard gry: 1.3)", Range(0,2)) = 1.3'):
             self.assertIn(deklaracja, s)
