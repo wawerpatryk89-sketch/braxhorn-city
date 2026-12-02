@@ -20,6 +20,7 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Przebieg 11: finisher mocniej - zatrzymanie klatki, najazd kamery na lezacego, wiekszy wstrzas i kurz (wlasciciel 18:31).
 # Przebieg 12: finisher wyraznie (blysk, najazd x1,55, fala kurzu, zatrzymanie 0,25 s), glosy tylko w combo.
 # Przebieg 13: najazd kamery przy pierwszym ciosie combo, slad na podlodze, dzwieki do filmow (preview/dzwieki.csv + preview/audio).
+# Przebieg 14: zwykla walka jak w oryginale (iskry, material areny przy upadku, pyl spod stop) + proba strojow Braxa.
 
 on:
   workflow_dispatch:
