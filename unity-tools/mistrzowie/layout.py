@@ -267,7 +267,7 @@ _m,_c=_mouth('PULS',764.0,770.0,80.0,1)   # (owner 1.12 04:51 'za mały ten budy
 PULS_DRIVE_MOUTHS=[_m];PULS_MOUTH_CORNERS=_c
 # (the site is cut out of the foundation and its mouth opened only once the discotheque is in the world -
 # BraxChampionsPuls.WSwiecie; until then the land stays the city's lawn)
-PULS_W_SWIECIE=False
+PULS_W_SWIECIE=True    # (owner 2.12 03:24 "dyskotekę do końca ... dopiero potem możesz bolid puścić", 04:47 "puszczaj": in the world)
 if PULS_W_SWIECIE:
  DRIVE_MOUTHS=DRIVE_MOUTHS+PULS_DRIVE_MOUTHS
  MOUTH_CUTS=MOUTH_CUTS+[PULS_SITE]+PULS_DRIVE_STRIPS+PULS_MOUTH_CORNERS

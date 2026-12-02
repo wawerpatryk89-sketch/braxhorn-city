@@ -54,7 +54,7 @@ public static class BraxChampionsPuls
     public const string Nazwa = "PULS";
     /// <summary>In the city only once it is finished (step 1 is a shell: the owner's rule "od razu na gotowo"). Goes with
     /// layout.PULS_W_SWIECIE (the site's reservation) - test_puls_20261201.py keeps the two together.</summary>
-    public const bool WSwiecie = false;
+    public const bool WSwiecie = true;   // (owner 2.12 03:24 "dyskotekę do końca ... dopiero potem możesz bolid puścić"; 04:47 "puszczaj bullet")
 
     // ---- the site (nominal metres, world); the ground at the city's sidewalk level
     /// <summary>OWNER 1.12.2026 04:51, of step 1 / 2: "Za mały ten budynek, to nie jest premium" - his plan's unit (it said

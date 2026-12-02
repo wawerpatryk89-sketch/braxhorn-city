@@ -217,8 +217,8 @@ class Puls(unittest.TestCase):
         self.assertIn("Lampa(b, P(M(2.95f), y + 1.90f, z), y + H1 - Slab);", SRC); self.assertIn("Lampa(b, P(x, y + 1.90f, zb - 2.85f),", SRC)
         self.assertNotIn("y + 2.55f, z), y + H1 - Slab", SRC)
         self.assertIn("public const bool DrugiRzadGalerii = false;", SRC)
-        # still not in the city until the owner says so
-        self.assertIn("public const bool WSwiecie = false;", SRC)
+        # in the city once finished (owner 2.12 03:24: the discotheque to the end, then the build; 04:47 "puszczaj bullet")
+        self.assertIn("public const bool WSwiecie = true;", SRC)
 
     def test_the_boards_beams_of_light(self):
         # owner 1.12 16:06, his board sent again: "Widzisz to, jak na tym obrazku ta impreza wygląda? Tak, żeby wyglądała

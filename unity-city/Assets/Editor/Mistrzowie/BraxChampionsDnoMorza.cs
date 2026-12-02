@@ -210,7 +210,7 @@ public static class BraxChampionsDnoMorza
     public static GameObject Postaw(Transform rodzic, string nazwa, Dno dno, float sea, Material piasek, string plik)
     {
         var g = new GameObject(nazwa); g.transform.SetParent(rodzic, false);
-        if (dno.t.Count > 0)
+        if (dno.t.Count > 0 && piasek)                                                // (no sand material: no pink bed, the zones still)
         {
             var mesh = new Mesh { name = nazwa, indexFormat = dno.v.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(dno.v); mesh.SetTriangles(dno.t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
@@ -324,11 +324,14 @@ public static class BraxChampionsDnoMorza
             var bc = g.gameObject.AddComponent<BoxCollider>(); bc.center = new Vector3((x0 + x1) * .5f, DalekoY - .5f, (z0 + z1) * .5f); bc.size = new Vector3(x1 - x0, 1f, z1 - z0);
             pudla.Add(new Pudlo { x0 = x0, x1 = x1, z0 = z0, z1 = z1, y0 = DalekoY - 1f, y1 = sea + NadWoda });
         }
-        var mesh = new Mesh { name = "dno dalekiego morza" }; mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
-        Zapisz(mesh, "dno_dalekiego_morza");
-        var o = new GameObject("dno dalekiego morza"); o.transform.SetParent(g, false);
-        o.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = piasek; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+        if (piasek)
+        {
+            var mesh = new Mesh { name = "dno dalekiego morza" }; mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            Zapisz(mesh, "dno_dalekiego_morza");
+            var o = new GameObject("dno dalekiego morza"); o.transform.SetParent(g, false);
+            o.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = piasek; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+        }
         Strefy(g, pudla, sea);
         Daleko = q.Count;
         Debug.Log("MISTRZOWIE_DNO_MORZA dalekie pieces=" + q.Count + " floorY=" + DalekoY + " zones=" + pudla.Count);
