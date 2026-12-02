@@ -26,6 +26,8 @@ public sealed class BraxObozWalka : MonoBehaviour
     public BraxObozNyxa nyxa;
 
     public static bool Trwa { get; private set; }
+    /// <summary>Koniec walki z wynikiem: rodzaj, zwycięzca (0 = Brax, 1 = Nyxa, −1 = remis). Słucha tego trener obozu.</summary>
+    public static event System.Action<Rodzaj, int> Koniec;
     public bool Aktywna => mecz != null;
     public bool WynikNaEkranie => wynik.Length > 0;
     public bool MaChwyty { get; private set; }
@@ -303,6 +305,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         }
         else if (rodzaj == Rodzaj.Turniej) tekst += "\n" + BraxObozPlan.Turniej(wygrana && !remis);
         wynik = tekst;
+        if (Koniec != null) Koniec(rodzaj, remis ? -1 : wygrana ? 0 : 1);
         Debug.Log("BRAXHORN_OBOZ_WALKA koniec " + rodzaj + " · " + tekst.Replace('\n', ' '));
     }
 

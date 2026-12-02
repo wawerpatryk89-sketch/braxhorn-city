@@ -126,5 +126,103 @@ class NakladanieMixamo(unittest.TestCase):
         self.assertIn("Nie był jeszcze\n  uruchomiony dla trenera", r)
 
 
+
+U = R / "unity-city/Assets"
+
+
+class TrenerWObozie(unittest.TestCase):
+    """Kod trenera w Unity (właściciel 2.12, 01:08 i 01:43). Kompilację i ruch pokaże dopiero build."""
+
+    def setUp(self):
+        self.t = (U / "Oboz/BraxObozTrener.cs").read_text("utf-8")
+        self.b = (U / "Editor/Oboz/BraxObozTrenerBudowa.cs").read_text("utf-8")
+        self.c = (U / "Editor/Oboz/BraxObozCharacters.cs").read_text("utf-8")
+
+    def test_trzy_polecenia_sprawdzane_z_prawdziwych_zdarzen(self):
+        t = self.t
+        self.assertIn('public enum Zadanie { Worki, Tarcze, Sparing }', t)
+        for zdarzenie in ("BraxWorek.TrafionyPrzezGracza += Worek", "BraxMinigra.Rozpoczeta += MinigraStart", "BraxMinigra.Cios += Cios",
+                          "BraxMinigra.Zakonczona += MinigraKoniec", "BraxObozWalka.Koniec += WalkaKoniec"):
+            self.assertIn(zdarzenie, t)
+            self.assertIn(zdarzenie.replace("+=", "-="), t, "każde zdarzenie musi być odpięte w OnDisable")
+        for slowa in ("BRAX, NYXA — NA WORKI!", "BRAX, NYXA — NA TARCZE!", "BRAX, NYXA — DO RINGU! SPARING", "NIE TO ĆWICZENIE, BRAX!",
+                      "RUSZ SIĘ, BRAX!", "TRENER: OCENA "):
+            self.assertIn(slowa, t)
+        w = (U / "Oboz/BraxObozWalka.cs").read_text("utf-8")
+        self.assertIn("public static event System.Action<Rodzaj, int> Koniec;", w)
+        self.assertIn("if (Koniec != null) Koniec(rodzaj, remis ? -1 : wygrana ? 0 : 1);", w)
+
+    def test_ocena_1_do_6(self):
+        t = self.t
+        self.assertIn("int o = 6 - Mathf.Max(0, bledy) - Mathf.Max(0, ponaglenia);", t)
+        self.assertIn("return Mathf.Clamp(o, 1, 6);", t)
+        self.assertIn("powtorka = o <= 2; if (!powtorka) kolejne++;", t)      # ocena 1–2 = to samo jeszcze raz
+
+        def ocena(z, bledy, pon, czas=0, cel=1, kto=0):                        # ten sam rachunek co w C#
+            o = 6 - max(0, bledy) - max(0, pon)
+            if z == "worki": o -= (czas > 90) + (czas > 150)
+            elif z == "tarcze": o -= (cel < .75) + (cel < .5)
+            elif kto == 1: o -= 1
+            return min(6, max(1, o))
+        self.assertEqual(ocena("worki", 0, 0, 60), 6)
+        self.assertEqual(ocena("worki", 1, 1, 160), 2)
+        self.assertEqual(ocena("tarcze", 0, 0, cel=.6), 5)
+        self.assertEqual(ocena("tarcze", 0, 0, cel=.4), 4)
+        self.assertEqual(ocena("sparing", 0, 0, kto=1), 5)
+        self.assertEqual(ocena("sparing", 4, 4), 1)
+        self.assertIn("WorkiSzybko = 90f, WorkiWolno = 150f", t)
+        self.assertIn("if (celnosc < .75f) o--; if (celnosc < .5f) o--;", t)
+
+    def test_trener_nie_chodzi_i_nie_jest_starym_npc(self):
+        self.assertNotIn("BraxObozNpc", self.t.replace("///", ""))
+        self.assertNotIn(".Move(", self.t)
+        self.assertNotIn("transform.position =", self.t)
+        self.assertIn("root.AddComponent<CapsuleCollider>()", self.b)             # gracz nie przejdzie przez trenera
+        self.assertIn("Physics.CheckCapsule(", self.b)                            # trener nie staje w przedmiocie
+
+    def test_trener_jest_dodatkiem_i_nie_zatrzyma_buildu(self):
+        a = (U / "Editor/Oboz/BraxObozActors.cs").read_text("utf-8")
+        self.assertIn('try { BraxObozTrenerBudowa.Postaw(info, player, walka, K); }\n            catch (Exception e) { BraxBuildQuality.Warn("OBOZ_TRENER_POMINIETY " + e.Message); }', a)
+        self.assertIn("OBOZ_TRENER_BRAK", self.b)
+        self.assertIn('case "trener":', (U / "Editor/Oboz/BraxObozPbrPack.cs").read_text("utf-8"))
+        self.assertIn('requiredClips ?? new[] { "Idle", "CombatIdle", "Walk", "Run", "Punch", "Kick", "Jump", "GettingUp", "HeadHit" }', self.c)
+        self.assertIn('BraxObozCharacters.CreateCached(spec, k, false, new[] { "Idle" })', self.b)
+        y = (R / ".github/workflows/oboz-unity-build.yml").read_text("utf-8")
+        self.assertEqual(y.count("python3 unity-tools/oboz/owner_trainer_assets.py restore"), 2)
+        for skrypt in ("Oboz/BraxObozTrener.cs", "Editor/Oboz/BraxObozTrenerBudowa.cs"):
+            self.assertTrue((U / (skrypt + ".meta")).exists(), skrypt)
+
+    def test_klipy_i_rozstaw_ramion_zgodne_z_pomiarem(self):
+        import re
+        klipy = re.search(r'Klipy = \{ ([^}]*) \}', self.b).group(1).replace('"', "").split(", ")
+        pliki = re.findall(r'"([A-Za-z0-9]+_[0-9a-f]{12})"', re.search(r'Pliki = \{([^}]*)\}', self.b, re.S).group(1))
+        rozstaw = [float(x.rstrip("f")) for x in re.search(r'RozstawRamion = \{ ([^}]*) \}', self.b).group(1).split(", ")]
+        self.assertEqual(klipy, ["Idle", "Talk", "Talk2", "Point", "Point2", "Shout", "Wave", "Wave2"])
+        self.assertEqual(len(klipy), len(pliki)); self.assertEqual(len(klipy), len(rozstaw))
+        pom = json.loads((A / "trener_test_rozstaw_20261202.json").read_text("utf-8"))
+        for n, p, r in zip(klipy, pliki, rozstaw):
+            self.assertTrue(p.startswith(n + "_"), (n, p))
+            self.assertIn("TrainerCamp_" + p, T.KLIPY)
+            v = pom["TrainerCamp_" + p]
+            self.assertEqual(v["rozstawRamionSt"], r, n)
+            self.assertEqual(v["rekaWCieleCm"], [0, 0], n)                          # zasada bez przenikania — pomiar wzorca
+            self.assertLessEqual(v["dlugoscKosciMm"], .01, n)
+
+    def test_rozstaw_ramion_ten_sam_wzor_w_narzedziu_i_w_unity(self):
+        h = (A / "naloz_mixamo.html").read_text("utf-8")
+        self.assertIn("gora.clone().negate().cross(bok)", h)
+        self.assertIn("Vector3 dol = -(d * Vector3.up), bok = d * r.bokLewy;", self.c)
+        self.assertIn("Quaternion.AngleAxis(stopnie, Vector3.Cross(dol, bok).normalized) * r.lewe.rotation", self.c)
+        self.assertIn("Quaternion.AngleAxis(stopnie, Vector3.Cross(dol, -bok).normalized) * r.prawe.rotation", self.c)
+        self.assertIn("if (rozstaw != null) RozstawRamion(rozstaw, spec.armSpace);", self.c)
+
+    def test_audyt_sceny_liczy_siedem_murali(self):
+        s = (U / "Editor/Oboz/BraxObozSceneAudit.cs").read_text("utf-8")
+        self.assertIn("internal const int ExpectedMurals=7;", s)
+        e = (U / "Editor/Oboz/BraxObozEnvironment.cs").read_text("utf-8")
+        import re
+        self.assertEqual(len(re.findall(r"CabinMural\(cabin[1-4],", e)) + e.count("OriginalMural(pavilion,") + e.count("OriginalMural(gym,"), 7)
+
+
 if __name__ == "__main__":
     unittest.main()

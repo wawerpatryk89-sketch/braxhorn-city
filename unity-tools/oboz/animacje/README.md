@@ -44,6 +44,14 @@ niezależny wzorzec pozy. Przeglądarka: zmienna `BRAX_CHROMIUM` albo domyślna 
 - **ręka w ciele ponad próg w 24 z 27 klipów** (do 6 cm: Idle, Talk3, Clap, SeatedTalk, Sitting; 0,9–4,5 cm w pozostałych;
   czyste: Wave, SquatDemo, Walk). Trener jest szerszy niż szkielet, na którym nagrano ruch, więc opuszczone ręce
   wchodzą w uda i biodra. **Do zrobienia:** odsunięcie ramienia w narzędziu, potem ten sam ruch w grze.
+- **Rozstaw ramion (`"rozstaw"`, jak „Arm Space” w Mixamo) — to idzie do gry w pierwszym teście.** Stałe odwiedzenie
+  obu ramion w barku; oś: (dół klatki) × (bok klatki po stronie ręki) — ten sam wzór w
+  `BraxObozCharacters.RozstawRamion`. Przy 12° ręka w ciele = 0,0 cm w: Talk, Talk2, Point, Point2, Shout, Wave, Wave2
+  (oraz Walk, Run, TrainingJog, JumpingJacks, SquatDemo, SeatedIdle); Idle potrzebuje 16°. Te 8 klipów stojących ma
+  trener w obozie (`trener_test_rozstaw_20261202.json`, plansza `trener_do_testu.jpg`). Rozstaw NIE wystarcza dla:
+  Clap, Disappointed, Drink, FirmInstruction 1–2, WarmUp, Talk3 (16°), RiseFromSeat, Sitting, SeatedTalk.
+  **Uwaga:** w grze ruch nakłada Humanoid Unity, nie to narzędzie — poza może się różnić o drobne kąty, więc 0,0 cm
+  jest pomiarem wzorca, a nie gry; do sprawdzenia w buildzie.
 - **`ODSUN()` — odsunięcie rąk od ciała, W TOKU, próg 0,5 cm NIE jest jeszcze spełniony.** Obrót ramienia w barku
   (każdy krok sprawdzany na siatce, wygładzony w czasie) na trzech klipach próbnych: Talk3 5,9 → 1,1 cm (obrót do
   17,4°), Talk 3,7 → 2,8 cm, Point 3,0 → 2,8 cm. Sam bark nie wystarcza — potrzebny jeszcze łokieć i obejrzenie

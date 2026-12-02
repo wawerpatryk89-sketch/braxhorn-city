@@ -75,7 +75,7 @@ public static class BraxObozSceneAudit
         public int renderers,unclassified,levitating,embedded,missingGroundRay,expectedMounted;
         public int rawLevitatingRenderers,rawEmbeddedRenderers,rawMissingGroundRenderers;
         public int verifiedConstructionRenderers,unverifiedRenderers,placementHeightWarnings;
-        public int expectedMurals=4,presentMurals,muralWarnings,scaleWarnings,overlapCandidates;
+        public int expectedMurals=ExpectedMurals,presentMurals,muralWarnings,scaleWarnings,overlapCandidates;
         public int checkedBags,bagWarnings;
         public int checkedGroundObjects,checkedWallObjects,unmeasuredObjects,wallWarnings;
         public int checkedCharacters,characterWarnings;
@@ -476,13 +476,17 @@ public static class BraxObozSceneAudit
         return results.ToArray();
     }
 
+    // 2.12.2026: murali z plików właściciela jest SIEDEM — 4 na domkach (cała ściana szczytowa), 2 na pawilonie
+    // (FIGHT ZONE, OBÓZ WOJOWNIKÓW) i 1 na siłowni (TRAINING CAMP). Audyt liczył 4 od czasu, gdy były tylko domki,
+    // i przy pełnej scenie zgłaszał fałszywą niezgodność.
+    internal const int ExpectedMurals=7;
     static string[] ReviewOriginalMurals(Renderer[] renderers)
     {
         var results=new List<string>();
         var murals=renderers.Where(x=>x.name.StartsWith("JPEG 1:1 — ",StringComparison.Ordinal))
             .ToArray();
-        if(murals.Length!=4)
-            results.Add("Niezgodna liczba oryginalnych murali: "+murals.Length+"; wymagane 4");
+        if(murals.Length!=ExpectedMurals)
+            results.Add("Niezgodna liczba oryginalnych murali: "+murals.Length+"; wymagane "+ExpectedMurals);
         foreach(var r in murals)
         {
             string key=r.name;
@@ -773,7 +777,7 @@ public static class BraxObozSceneAudit
                 "; wzorzec="+report.bull.expectedWorldSize.ToString("F6"));
             md.AppendLine("Wszystkie kontakty potwierdzone: "+report.allPlacementsVerified+
                 " — zero błędów nie oznacza odbioru elementów niezmierzonych.");
-            md.AppendLine("Murale: "+report.presentMurals+"/4; zastrzeżenia: "+report.muralWarnings);
+            md.AppendLine("Murale: "+report.presentMurals+"/"+ExpectedMurals+"; zastrzeżenia: "+report.muralWarnings);
             md.AppendLine("Grunt i dojścia: "+report.ground.approaches.Count(x=>x.continuous)+
                 "/"+report.ground.approaches.Length+" ciągłych podejść w raycast; maty z miejscem na 3 cm="+
                 report.ground.mats.Count(x=>x.roomForFullDepression)+"/"+report.ground.mats.Length+
@@ -803,7 +807,7 @@ public static class BraxObozSceneAudit
             File.WriteAllText(System.IO.Path.Combine(folder,"oboz-scena.md"),md.ToString());
             Debug.LogWarning("BRAXHORN_OBOZ_SCENE_AUDIT renderers="+report.renderers+
                 " float="+report.levitating+" embedded="+report.embedded+
-                " murals="+report.presentMurals+"/4 scale="+report.scaleWarnings+
+                " murals="+report.presentMurals+"/"+ExpectedMurals+" scale="+report.scaleWarnings+
                 " overlaps="+report.overlapCandidates+
                 " bagWarnings="+report.bagWarnings+
                 " withoutGround="+report.missingGroundRay+

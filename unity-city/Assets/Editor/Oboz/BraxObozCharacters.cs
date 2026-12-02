@@ -15,7 +15,11 @@ public static partial class BraxObozCharacters
 {
     public const string ManifestPath = "Assets/Editor/Oboz/CharacterManifest.json";
     public const string Generated = "Assets/PlayableGenerated/Oboz";
-    [Serializable] public sealed class ClipSpec { public string name, path, donor; public bool loop, inPlace, directCalibrated; }
+    [Serializable] public sealed class ClipSpec { public string name, path, donor; public bool loop, inPlace, directCalibrated;
+        // Rozstaw ramion w stopniach (0 = bez zmian): stałe odwiedzenie obu ramion w barku po nałożeniu ruchu, żeby ręce
+        // szerokiej postaci nie wchodziły w tułów i uda (zasada bez przenikania). Wartości z pomiarów na siatce:
+        // unity-tools/oboz/animacje/naloz_mixamo (ten sam wzór osi obrotu).
+        public float armSpace; }
     [Serializable] public sealed class CharacterSpec
     {
         public string id, name, role, modelPath, colorPath, normalPath, roughnessPath, metallicPath;
@@ -54,7 +58,7 @@ public static partial class BraxObozCharacters
         AssetDatabase.SaveAssets();
     }
 
-    public static GameObject CreateCached(CharacterSpec spec, float scale, bool sourceReviewOnly = false)
+    public static GameObject CreateCached(CharacterSpec spec, float scale, bool sourceReviewOnly = false, string[] requiredClips = null)
     {
         var dependencies = new[] { spec.modelPath, spec.colorPath, spec.normalPath, spec.roughnessPath, spec.metallicPath,
             "Assets/Editor/Oboz/BraxObozCharacters.cs", "Assets/Editor/Oboz/BraxObozImport.cs",
@@ -63,7 +67,8 @@ public static partial class BraxObozCharacters
                     BraxObozPbrPack.CharacterPath(spec.id) }.Where(File.Exists))
             .Concat(spec.clips.Any(c=>c.directCalibrated)?new[]{"Assets/Editor/Oboz/BraxObozMonikaMotion.cs"}:Array.Empty<string>())
             .Concat((spec.clips ?? Array.Empty<ClipSpec>()).Select(c => c.path)).Distinct().OrderBy(p => p);
-        string input = Application.unityVersion + "|" + scale.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + sourceReviewOnly + "|" + JsonUtility.ToJson(spec);
+        string input = Application.unityVersion + "|" + scale.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + sourceReviewOnly + "|" + JsonUtility.ToJson(spec)
+            + (requiredClips == null ? "" : "|wymagane=" + string.Join(",", requiredClips));
         foreach (string path in dependencies)
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) throw new InvalidOperationException("Brak zależności postaci: " + path);
@@ -76,7 +81,7 @@ public static partial class BraxObozCharacters
         {
             Debug.Log("BRAXHORN_OBOZ pamięć postaci=" + spec.id + " trafienie"); return Object.Instantiate(cached);
         }
-        var result = Create(spec, scale, sourceReviewOnly);
+        var result = Create(spec, scale, sourceReviewOnly, requiredClips);
         try
         {
             if (!PrefabUtility.SaveAsPrefabAsset(result, prefabPath)) throw new IOException("Nie zapisano prefabu " + spec.name);
@@ -86,7 +91,9 @@ public static partial class BraxObozCharacters
         catch { Object.DestroyImmediate(result); throw; }
     }
 
-    public static GameObject Create(CharacterSpec spec, float scale, bool sourceReviewOnly = false)
+    // requiredClips: lista klipów obowiązkowych; null = komplet zawodnika obozu (dotychczasowe zachowanie). Trener
+    // (2.12.2026) nie walczy — podaje własną listę.
+    public static GameObject Create(CharacterSpec spec, float scale, bool sourceReviewOnly = false, string[] requiredClips = null)
     {
         if (spec.sourceIssues != null && spec.sourceIssues.Length != 0 && !spec.qualityExceptionApproved)
         {
@@ -100,7 +107,7 @@ public static partial class BraxObozCharacters
             throw new InvalidOperationException(spec.name + ": brak prawidłowego modelu/awatara Humanoid");
         if (spec.clips == null || spec.clips.Select(c => c.name).Distinct().Count() != spec.clips.Length)
             throw new InvalidOperationException(spec.name + ": brak lub powtórzone nazwy klipów");
-        foreach (string required in new[] { "Idle", "CombatIdle", "Walk", "Run", "Punch", "Kick", "Jump", "GettingUp", "HeadHit" })
+        foreach (string required in requiredClips ?? new[] { "Idle", "CombatIdle", "Walk", "Run", "Punch", "Kick", "Jump", "GettingUp", "HeadHit" })
             if (!spec.clips.Any(c => c.name == required)) throw new InvalidOperationException(spec.name + ": brak " + required);
         string folder = Generated + "/" + spec.id;
         Directory.CreateDirectory(folder); AssetDatabase.Refresh();
@@ -278,11 +285,14 @@ public static partial class BraxObozCharacters
             int count = Mathf.CeilToInt(sourceClip.length * 30) + 1;
             var rotations = rest.Select(_ => new Quaternion[count]).ToArray();
             var positions = new Vector3[count]; var times = new float[count];
+            var rozstaw = spec.armSpace > 0f ? PrzygotujRozstaw(rest) : null;
+            if (spec.armSpace > 0f && rozstaw == null) BraxBuildQuality.Warn("OBOZ_ROZSTAW_RAMION bez kości Spine2/LeftArm/RightArm: " + spec.path);
             for (int i = 0; i < count; i++)
             {
                 float t = Mathf.Min(i / 30f, sourceClip.length); times[i] = t;
                 Sample(t); pose.bodyPosition -= drift * (t / sourceClip.length);
                 Restore(rest); writer.SetHumanPose(ref pose);
+                if (rozstaw != null) RozstawRamion(rozstaw, spec.armSpace);
                 positions[i] = hips.localPosition;
                 for (int j = 0; j < rest.Length; j++)
                 {
@@ -309,6 +319,28 @@ public static partial class BraxObozCharacters
         var curve = new AnimationCurve(times.Select((t,i) => new Keyframe(t, values[i])).ToArray());
         for (int i = 0; i < curve.length; i++) { AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.Linear); AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.Linear); }
         return curve;
+    }
+    // ROZSTAW RAMION (trener, 2.12.2026). Oś obrotu bez założeń o stronie i układzie współrzędnych:
+    // (dół klatki) × (bok klatki po stronie ręki); „bok” = pozioma linia między barkami w pozie spoczynkowej, obrócona
+    // razem z klatką piersiową (kość Spine2). Obrót o dodatni kąt wokół a × b przenosi a w stronę b, więc opuszczona ręka
+    // odsuwa się od tułowia. Długości kości się nie zmieniają — zmieniany jest tylko obrót kości ramienia.
+    internal sealed class Rozstaw { public Transform klatka, lewe, prawe; public Quaternion klatka0; public Vector3 bokLewy; }
+    static Transform Kosc(Rest[] rest, string nazwa) { return rest.Select(x => x.t).FirstOrDefault(t => BoneName(t.name) == nazwa); }
+    static Rozstaw PrzygotujRozstaw(Rest[] rest)
+    {
+        Restore(rest);
+        var r = new Rozstaw { klatka = Kosc(rest, "Spine2"), lewe = Kosc(rest, "LeftArm"), prawe = Kosc(rest, "RightArm") };
+        if (!r.klatka || !r.lewe || !r.prawe) return null;
+        Vector3 bok = r.lewe.position - r.prawe.position; bok.y = 0f;
+        if (bok.sqrMagnitude < 1e-8f) return null;
+        r.klatka0 = r.klatka.rotation; r.bokLewy = bok.normalized; return r;
+    }
+    internal static void RozstawRamion(Rozstaw r, float stopnie)
+    {
+        Quaternion d = r.klatka.rotation * Quaternion.Inverse(r.klatka0);
+        Vector3 dol = -(d * Vector3.up), bok = d * r.bokLewy;
+        r.lewe.rotation = Quaternion.AngleAxis(stopnie, Vector3.Cross(dol, bok).normalized) * r.lewe.rotation;
+        r.prawe.rotation = Quaternion.AngleAxis(stopnie, Vector3.Cross(dol, -bok).normalized) * r.prawe.rotation;
     }
     static void Validate(GameObject hero, Transform hips, Rest[] rest, AnimationClip clip)
     {

@@ -220,6 +220,9 @@ jobs:
       - name: Przywróć prywatną siłownię 3D z atlasem 2K i opony właściciela
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_extra_assets.py restore
+      - name: Trener obozu — model i animacje właściciela ze szkicu wydania (brak paczki = obóz bez trenera, bez zatrzymania)
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/owner_trainer_assets.py restore
       - name: Brax i Nyxa z Areny (v271) — tylko te dwie postacie, sumy SHA-256, zaszyfrowana kopia w draft
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         env:
@@ -730,6 +733,7 @@ jobs:
           python3 unity-tools/oboz/owner_release_assets.py restore
           python3 unity-tools/oboz/owner_blender_export.py
           python3 unity-tools/oboz/owner_extra_assets.py restore
+          python3 unity-tools/oboz/owner_trainer_assets.py restore   # trener: brak paczki = obóz bez trenera
           python3 unity-tools/oboz/arena_fighters.py restore
           if ! blender --background --factory-startup --python tools/build_oboz_service_models.py -- --output unity-city/Assets/PlayableGenerated/Oboz/ServiceModels; then
             echo '::warning::OBÓZ: modele zabudowy nie zostały wygenerowane; brakujące obiekty trafią do raportu sceny'

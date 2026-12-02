@@ -15,6 +15,8 @@ using UnityEngine.SceneManagement;
 //  • bez Moniki i bez sześciu NPC (ich źródła zostają nietknięte w prywatnych paczkach — nic nie jest kasowane),
 //  • miejsca walki: Ring 1, Ring 2, Oktagon, Arena 2 (ring w hali) i Arena 3 (leśna); turniejowa — Arena 2,
 //  • plan obozu 7 dni z turniejem (BraxObozPlan + BraxObozPlanHud), przyciski walki Areny (BraxObozPrzyciski).
+// OD 2.12.2026 (właściciel 01:08, 01:43): TRENER z paczki właściciela — wydaje polecenia (worki / tarcze / sparing),
+//  sprawdza, poprawia i ocenia (BraxObozTrener, BraxObozTrenerBudowa). Nie jest „starym NPC” (BraxObozNpc).
 public static class BraxObozActors
 {
     public const string ScenePath = "Assets/PlayableGenerated/Oboz/BraxhornObozReview.unity";
@@ -104,6 +106,10 @@ public static class BraxObozActors
             var planHud = hud.gameObject.AddComponent<BraxObozPlanHud>(); planHud.zawodnik = zawodnik; planHud.walka = walka;
             var przyciski = hud.gameObject.AddComponent<BraxObozPrzyciski>();
             przyciski.zawodnik = zawodnik; przyciski.walka = walka; przyciski.gracz = player; przyciski.plan = planHud;
+
+            // ---------------- TRENER (właściciel 2.12.2026) — dodatek: brak paczki albo błąd budowy nie zatrzymuje obozu ----------------
+            try { BraxObozTrenerBudowa.Postaw(info, player, walka, K); }
+            catch (Exception e) { BraxBuildQuality.Warn("OBOZ_TRENER_POMINIETY " + e.Message); }
 
             info.gameObject.AddComponent<BraxObozFootprintTrail>().Configure(player, Array.Empty<BraxObozNpc>());
             foreach (var station in info.GetComponentsInChildren<BraxObozTrainingStation>(true)) station.player = player;
