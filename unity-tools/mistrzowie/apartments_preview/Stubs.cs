@@ -172,7 +172,7 @@ namespace UnityEngine
         // painted textures (E1 balls, screens): the pixels are kept and written as a PNG when the generator saves the asset
         public Color32[] pixels; public TextureWrapMode wrapMode; public FilterMode filterMode;
         public Texture2D() { } public Texture2D(int w, int h, TextureFormat f, bool mips) { width = w; height = h; }
-        public void SetPixels32(Color32[] px) { pixels = px; } public void Apply(bool mips = true) { } public void Apply(bool mips, bool readOnly) { }
+        public void SetPixels32(Color32[] px) { pixels = px; } public void SetPixels(Color[] px) { pixels = System.Array.ConvertAll(px, c => (Color32)c); } public void Apply(bool mips = true) { } public void Apply(bool mips, bool readOnly) { }
         // a painted picture written to a file (the casino's reel atlas, pay tables): real PNG bytes, so the preview draws it
         public byte[] EncodeToPNG() { if (pixels == null || pixels.Length != width * height) return new byte[0]; var ms = new System.IO.MemoryStream(); PreviewPng.Write(ms, width, height, pixels); return ms.ToArray(); }
         public Color32[] GetPixels32() => pixels ?? new Color32[width * height];
@@ -389,7 +389,7 @@ namespace UnityEditor
                 PreviewPng.Write(png, t.width, t.height, t.pixels); t.name = png; t.real = true;
             }
         } public static void Refresh(ImportAssetOptions o = ImportAssetOptions.Default) { } public static bool IsValidFolder(string p) => true; public static string CreateFolder(string parent, string name) => parent + "/" + name; public static Object[] LoadAllAssetsAtPath(string p) => new Object[0];
-        public static void SaveAssets() { } public static void ImportAsset(string p, ImportAssetOptions o) { } }
+        public static void SaveAssets() { } public static void ImportAsset(string p, ImportAssetOptions o = ImportAssetOptions.Default) { } }
     public class AssetImporter : Object { public static AssetImporter GetAtPath(string p) => new TextureImporter { name = p }; public void SaveAndReimport() { } }
     public enum TextureImporterFormat { Automatic, ASTC_4x4, ASTC_6x6, ASTC_8x8 }
     public sealed class TextureImporterPlatformSettings { public bool overridden; public int maxTextureSize, compressionQuality; public TextureImporterFormat format; }

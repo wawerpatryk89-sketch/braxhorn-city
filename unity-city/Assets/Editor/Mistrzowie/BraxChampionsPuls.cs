@@ -2646,10 +2646,10 @@ public static class BraxChampionsPuls
     ///   - FILLS at the back (four under the link over the entrance) and the sides (two under each gallery), the same top
     ///     in a steel yoke on a pipe from the soffit, tilted 10 degrees, aimed at the floor;
     /// every driver: a black steel basket flange with six bolts, a rubber surround, a woven fibre cone and an aluminium
-    /// dust cap. The cones are objects of their own that MOVE WITH THE MUSIC (BraxChampionsMembrany reads the hall's music,
-    /// Industrial Pulse - the osiedle's and R1's club track - from BraxClaudeMuzyka): bass drivers on the kick, the tops'
-    /// on the mids.</summary>
-    const int Glowna = 0, Sub = 1, Gora = 2;
+    /// dust cap. The cones are objects of their own that MOVE WITH THE MUSIC (BraxChampionsMembrany reads the hall's music
+    /// from BraxClaudeMuzyka - (2.12 04:04) the set from R1's Stary Rynek balcony, without its pack Industrial Pulse): bass
+    /// drivers on the kick, the tops' on the mids (owner 04:23 "żeby te membrany chodziły ... jak bas leci").</summary>
+    const int Glowna = 0, Sub = 1, Gora = 2, SubPion = 3;   // (2.12 04:06) SubPion: the same 2 x 21" sub STANDING - 0.74 wide, 1.30 tall
     struct Przetwornik { public string id; public float otwor, kosz, rant, glebokosc, cewka, kopulka; public int boki; }
     static readonly Przetwornik G21 = new Przetwornik { id = "21 cali", otwor = .255f, kosz = .292f, rant = .224f, glebokosc = .19f, cewka = .076f, kopulka = .056f, boki = 24 };
     static readonly Przetwornik G18 = new Przetwornik { id = "18 cali", otwor = .215f, kosz = .25f, rant = .188f, glebokosc = .16f, cewka = .066f, kopulka = .048f, boki = 24 };
@@ -2664,6 +2664,7 @@ public static class BraxChampionsPuls
     /// wide), the stacks x 1.5, the fills x 1.25 (3-4.6 m over the floor).</summary>
     public const float SkalaGlownej = 1.8f, SkalaStosu = 1.5f, SkalaWypelnien = 1.25f;
     public const string MuzykaPlik = "Assets/Claude/Audio/industrial_pulse_petla.ogg";
+    static GameObject muzykaSali; static float[] mapaSetu;   // (2.12 04:04) the hall's music and its beat map, for the light show
 
     static void Naglosnienie(BraxChampionsMeshBatch b)
     {
@@ -2679,12 +2680,15 @@ public static class BraxChampionsPuls
                 var wierzch = new Vector3(PX(prawa ? 26.8f : 13.2f), linaDo - 3.2f, PZ(StageZ0 + .3f));      // (the board: hung lower, over the subs)
                 Kolumna(b, Glowna, wierzch - q * new Vector3(0f, (H * .5f + .07f) * s, -D * .5f * s), yaw, pochyl, s, linaDo);
             }
-            // (the board) beside the stage's stairs, on the floor: a block of four subs, two by two, against the stage's front
+            // (the board) beside the stage's stairs, on the floor: a block of four subs, two by two, against the stage's front.
+            // (owner 2.12 04:06, of this block: "te głośniki, co leżą na ziemi. One nie powinny stać? ... te wielkie") the four
+            // subs STAND: each turned upright (0.74 x 1.30 m at s = 1, its two drivers one over the other), two columns of two
+            // - the block 2.2 m wide and 3.9 m tall instead of 4.0 x 2.2 m lying, its front against the stage as before
             {
                 const float s = SkalaStosu; var stopa = new Vector3(PX(prawa ? 29.4f : 10.6f), FFL0, PZ(StageZ0 - 1f));   // (the board: at the stage's outer corners, clear of its steps)
-                foreach (float dx in new[] { -.66f, .66f })
-                    for (int k = 0; k < 2; k++) Kolumna(b, Sub, stopa + new Vector3(dx * s, (.015f + .37f + k * .74f) * s, 0f), 180f, 0f, s);
-                W.Kolizja((stopa + new Vector3(0f, .76f * s, .5f * s)) * K, new Vector3(2.64f * s, 1.52f * s, 1f * s) * K, Quaternion.identity);
+                foreach (float dx in new[] { -.375f, .375f })
+                    for (int k = 0; k < 2; k++) Kolumna(b, SubPion, stopa + new Vector3(dx * s, (.015f + .65f + k * 1.3f) * s, 0f), 180f, 0f, s);
+                W.Kolizja((stopa + new Vector3(0f, 1.315f * s, .5f * s)) * K, new Vector3(1.5f * s, 2.63f * s, 1f * s) * K, Quaternion.identity);
             }
             // the back (17:52 "na tyłach też"): a stack on each back corner of the dance floor, aimed at its middle
             {
@@ -2707,12 +2711,18 @@ public static class BraxChampionsPuls
             Wypelnienie(VoidX1 + .45f, z, P(20f, 0f, (z + 16.5f) * .5f));
         }
         // THE MUSIC and the cones that move with it: one source for the whole building (BraxClaudeMuzyka: full inside,
-        // muffled through the walls outside, louder near a speaker), one component reading it for every cone
-        var g = new GameObject("PULS | muzyka (Industrial Pulse) i membrany głośników").transform;
+        // muffled through the walls outside, louder near a speaker), one component reading it for every cone. (owner 2.12
+        // 04:04 "W miasto R1 na Starym Rynku na balkonie jest set. Puść go w tej dyskotece") the SET from R1's balcony - the
+        // owner's pack, staged in CI (BraxChampionsPulsEfekty.SetZBalkonu: streamed, Vorbis 0.3, its beat map drives the
+        // lights); without the pack (no KLUCZ) the hall's old loop
+        mapaSetu = null;
+        var klip = BraxChampionsPulsEfekty.SetZBalkonu(out mapaSetu);
+        var g = new GameObject("PULS | muzyka (" + (klip ? "set z balkonu Starego Rynku R1" : "Industrial Pulse") + ") i membrany głośników").transform;
         g.SetParent(korzen, false); g.position = P(20f, 3f, 16.5f) * K;
-        AudioClip klip = null;
-        if (File.Exists(MuzykaPlik)) { BraxClaudeOsiedle.StreamAudio(MuzykaPlik); klip = AssetDatabase.LoadAssetAtPath<AudioClip>(MuzykaPlik); }
-        if (!klip) BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA: " + MuzykaPlik);
+        muzykaSali = g.gameObject;
+        if (!klip && File.Exists(MuzykaPlik)) { BraxClaudeOsiedle.StreamAudio(MuzykaPlik); klip = AssetDatabase.LoadAssetAtPath<AudioClip>(MuzykaPlik); }
+        if (!klip) BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA: " + BraxChampionsPulsEfekty.SetDj + " / " + MuzykaPlik);
+        else if (!BraxChampionsPulsEfekty.ZSetu) BraxBuildQuality.Warn("DO POPRAWKI PULS_SET: brak paczki seta z balkonu (" + BraxChampionsPulsEfekty.SetDj + ") - gra Industrial Pulse");
         var mz = g.gameObject.AddComponent<BraxClaudeMuzyka>();
         mz.utwor = klip; mz.glosnosc = .55f; mz.wygaszenie = 3f;
         Vector3 smin = new Vector3(PX(Wall), FFL0, PZ(Wall)) * K, smax = new Vector3(PX(PW - Wall), RoofB, PZ(PD - Wall)) * K;
@@ -2977,7 +2987,8 @@ public static class BraxChampionsPuls
 
     static void Kolumna(BraxChampionsMeshBatch b, int typ, Vector3 o, float yaw, float pochyl, float s, float sufit = float.NaN)
     {
-        float W = typ == Glowna ? 1.2f : typ == Sub ? 1.3f : .72f, H = typ == Glowna ? 2f : typ == Sub ? .74f : 1.22f, D = typ == Glowna ? .9f : typ == Sub ? 1f : .62f;
+        float W = typ == Glowna ? 1.2f : typ == Sub ? 1.3f : typ == SubPion ? .74f : .72f, H = typ == Glowna ? 2f : typ == Sub ? .74f : typ == SubPion ? 1.3f : 1.22f,
+              D = typ == Glowna ? .9f : typ == Sub || typ == SubPion ? 1f : .62f;
         const float t = .035f, zb = .022f;                                              // the shell's walls, the baffle set back
         var q = Quaternion.Euler(pochyl, yaw, 0f); Vector3 n = q * Vector3.forward, ux = q * Vector3.right, vy = q * Vector3.up;
         Vector3 L(float u, float v, float z) => o + q * new Vector3(u * s, v * s, z * s);
@@ -3081,6 +3092,17 @@ public static class BraxChampionsPuls
             // nor tip
             if (!float.IsNaN(sufit)) ZawieszenieSztywne(b, picki[0], picki[1], L(0f, H * .5f + .05f, D * .5f), sufit);
         }
+        else if (typ == SubPion)
+        {
+            // (2.12 04:06 "te wielkie ... One nie powinny stać?") the sub standing: its two 21" drivers one over the other,
+            // the steel corners, four rubber feet under its narrow bottom
+            foreach (float cv in new[] { -.305f, .305f }) Otwor(G21, 0f, cv, .30f, .65f, 0);
+            Prost(-iu, iu, -iv, -.605f); Prost(-iu, iu, -.005f, .005f); Prost(-iu, iu, .605f, iv); Prost(-iu, -.3f, -.605f, .605f); Prost(.3f, iu, -.605f, .605f);
+            foreach (float su in new[] { -1f, 1f })
+                foreach (float sv in new[] { -1f, 1f }) b.RoundedBox(stal, L(su * (W * .5f - .028f), sv * (H * .5f - .028f), -.028f), Vector3.one * .07f * s, .022f * s, q, 1);
+            foreach (float su in new[] { -1f, 1f })
+                foreach (float zf in new[] { -.14f, -D + .14f }) b.Cylinder(guma, L(su * (W * .5f - .12f), -H * .5f - .015f, zf), .035f * s, .015f * s, 10, q, true, true);
+        }
         else if (typ == Sub)
         {
             foreach (float cu in new[] { -.305f, .305f }) Otwor(G21, cu, 0f, .30f, .65f, 0);
@@ -3118,7 +3140,7 @@ public static class BraxChampionsPuls
             foreach (float su in new[] { -1f, 1f })
             {
                 // the handles: a steel bar on two stand-offs on each side
-                float xh = su * (W * .5f + .032f), vh = typ == Sub ? .05f : .25f;
+                float xh = su * (W * .5f + .032f), vh = typ == Sub ? .05f : typ == SubPion ? .36f : .25f;
                 if (typ == Gora && !float.IsNaN(sufit)) vh = .32f;                        // clear of the yoke's pivot
                 b.Tube(stal, L(xh, vh, -D * .32f), L(xh, vh, -D * .68f), .013f * s, 8);
                 foreach (float zf in new[] { -D * .32f, -D * .68f }) b.Tube(stal, L(su * W * .5f, vh, zf), L(xh, vh, zf), .009f * s, 6);
@@ -3315,8 +3337,12 @@ public static class BraxChampionsPuls
         Vector3 NaPierscieniu(float stopnie, float dy) => srodek + new Vector3(Mathf.Cos(stopnie * Mathf.Deg2Rad) * rr, dy, Mathf.Sin(stopnie * Mathf.Deg2Rad) * rr);
         var lasery = new[] { NaPierscieniu(45f, -.25f), NaPierscieniu(135f, -.25f), NaPierscieniu(225f, -.25f), NaPierscieniu(315f, -.25f) };
         var glowice = new[] { NaPierscieniu(0f, -.25f), NaPierscieniu(70f, -.25f), NaPierscieniu(110f, -.25f), NaPierscieniu(180f, -.25f), NaPierscieniu(250f, -.25f), NaPierscieniu(290f, -.25f) };
+        // (2.12 04:04 "Dokładnie to samo 1:1 z miasta R1") R1's blinkers: sixteen PAR LED cans hung under the ring between the
+        // lasers and the heads (R1's truss carries 14 on a smaller ring), and two white strobes on the stage's truss over the DJ
+        var pary = new[] { 15f, 30f, 57.5f, 82f, 98f, 122.5f, 150f, 165f, 195f, 210f, 237.5f, 262f, 278f, 302.5f, 330f, 345f }.Select(a => NaPierscieniu(a, -.47f)).ToArray();
+        var stroby = new[] { P(17.5f, yr - .47f, StageZ0 + .3f), P(22.5f, yr - .47f, StageZ0 + .3f) };
         Vector3 smin = new Vector3(PX(Wall), FFL0, PZ(Wall)) * K, smax = new Vector3(PX(PW - Wall), RoofB, PZ(StageZ1)) * K; var sala = new Bounds((smin + smax) * .5f, smax - smin);
         BraxChampionsPulsEfekty.Zbuduj(korzen, (srodek + Vector3.down * 1.5f) * K, 1.7f * K, sala, lasery.Select(v => v * K).ToArray(), glowice.Select(v => v * K).ToArray(),
-                                       P(20f, .8f, 16.5f) * K, czern, parkietu.ToArray(), K);
+                                       pary.Select(v => v * K).ToArray(), stroby.Select(v => v * K).ToArray(), P(20f, .8f, 16.5f) * K, czern, parkietu.ToArray(), muzykaSali, mapaSetu, K);
     }
 }

@@ -162,7 +162,7 @@ class Puls(unittest.TestCase):
         ef = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs").read_text(encoding="utf-8")
         self.assertIn('Mat("Braxhorn/PulsParkiet", "parkiet_led"', ef); self.assertIn('m.SetFloat("_Moc", 1.25f)', ef)
         self.assertIn('m.SetColor("_Baza", new Color(.025f, .012f, .035f));', ef)   # no grey glass between the lit tiles
-        self.assertIn("ef = efekty.gameObject.AddComponent<BraxNovaEfekty>();", ef)
+        self.assertIn("var ef = efekty.gameObject.AddComponent<BraxChampionsPulsSwiatla>();", ef)   # (2.12 04:04) R1's newest, PULS's copy
         self.assertIn("const float lx0 = 14f, lx1 = 26f, lz0 = 11.9f, lz1 = 23.9f, ly = .0068f;", SRC)   # 00:46 "większe nie znaczy szersze": an 18 m square
         self.assertIn("9.6f + h0 * 1.2f", SRC)   # the board's pulse line before it
         self.assertIn("BraxChampionsPulsEfekty.ParkietLed(", SRC)
@@ -416,7 +416,7 @@ class Puls(unittest.TestCase):
         # with the music (BraxChampionsMembrany reads the club's own music's spectrum)
         self.assertNotIn("static void Glosnik(", SRC)
         nag = SRC[SRC.index("static void Naglosnienie("):SRC.index("static void Stos(")]
-        for t in ("Kolumna(b, Glowna,", "Kolumna(b, Sub,", "Stos(b,", "Wypelnienie(VoidX0 - .45f, z,", "AddComponent<BraxClaudeMuzyka>()",
+        for t in ("Kolumna(b, Glowna,", "Kolumna(b, SubPion,", "Stos(b,", "Wypelnienie(VoidX0 - .45f, z,", "AddComponent<BraxClaudeMuzyka>()",
                   "AddComponent<BraxChampionsMembrany>()", "mem.membrany = membrany.ToArray();"):
             self.assertIn(t, nag)
         self.assertIn("public const float SkalaGlownej = 1.8f, SkalaStosu = 1.5f, SkalaWypelnien = 1.25f;", SRC)
@@ -573,8 +573,8 @@ class Puls(unittest.TestCase):
         # Tam jest zajebiście zrobione." - R1's club NOVA rebuilt part for part and driven by the same runtime component
         ef = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs").read_text(encoding="utf-8")
         self.assertTrue((ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs.meta").is_file())
-        self.assertIn("efekty.gameObject.AddComponent<BraxNovaEfekty>()", ef)
-        self.assertTrue((ROOT / "unity-city/Assets/Claude/Runtime/BraxNovaEfekty.cs").is_file())
+        self.assertIn("efekty.gameObject.AddComponent<BraxChampionsPulsSwiatla>()", ef)      # (2.12 04:04) R1's newest, copied
+        self.assertTrue((ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsPulsSwiatla.cs").is_file())
         for shader in ("Braxhorn/NovaIskry", "Braxhorn/NovaKropki", "Braxhorn/WnetrzaPromien"):
             self.assertIn('"' + shader + '"', ef)
         for sh in ("NovaIskry.shader", "NovaKropki.shader", "BraxWnetrzaPromien.shader"):
@@ -583,13 +583,13 @@ class Puls(unittest.TestCase):
         nova = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxMiastoNova.cs").read_text(encoding="utf-8")
         for t in ("i < 56", "i < 260", "2.39996f", "46f, 7,"):
             self.assertIn(t, ef); self.assertIn(t, nova)
-        for n in ('"Kula lustrzana (obrót)"', '"Wachlarz promieni lasera "', '"Snop głowicy"', '"disco_ball.glb"', '"laser_light.glb"'):
+        for n in ('"Kula lustrzana (obrót)"', '"Wachlarz promieni lasera "', '"Snop głowicy"', '"Kula lustrzana - lusterka (świecą)"', '"laser_light.glb"'):
             self.assertIn(n, ef)
         # the generator hangs it on the truss ring: four lasers, six heads, the six lamps over the floor
         self.assertIn("BraxChampionsPulsEfekty.Zbuduj(korzen,", SRC)
         self.assertIn("if (nr++ < 6 && l) parkietu.Add(l);", SRC)
         self.assertEqual(SRC[SRC.index("var lasery = new[]"):SRC.index("var glowice = new[]")].count("NaPierscieniu("), 4)
-        self.assertEqual(SRC[SRC.index("var glowice = new[]"):SRC.index("Vector3 smin", SRC.index("var glowice = new[]"))].count("NaPierscieniu("), 6)
+        self.assertEqual(SRC[SRC.index("var glowice = new[]"):SRC.index("// (2.12 04:04", SRC.index("var glowice = new[]"))].count("NaPierscieniu("), 6)
         # the player the component looks for is this region's player too
         self.assertTrue(any("BraxGymPlayer" in f.read_text(encoding="utf-8", errors="ignore") for f in (ROOT / "unity-city/Assets/Mistrzowie").glob("*.cs")))
 

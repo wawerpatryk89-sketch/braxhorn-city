@@ -8,11 +8,29 @@ public static class PulsMain
     {
         var root = new GameObject("preview puls").transform;
         BraxChampionsPuls.Zbuduj(root);
+        Efekty(root);
         MeshDump.Write("puls_geometry.json", root, BraxClaudeOsiedle.K);
         Console.WriteLine("DUMP puls triangles=" + BraxChampionsPuls.Trojkaty + " colliders=" + BraxChampionsPuls.Kolizje + " boxes=" + BraxChampionsPuls.Loz +
                           " bays=" + BraxChampionsPuls.Miejsc + " balustradeBays=" + BraxChampionsPuls.Przesel + " lights=" + BraxChampionsPuls.Lampy +
                           " cabinets=" + BraxChampionsPuls.Kolumn + " movingCones=" + BraxChampionsPuls.Membran);
         if (Environment.GetEnvironmentVariable("PULS_POMIAR") == "1") Pomiar();
+    }
+
+    // (2.12 04:04) the light show is the real BraxChampionsPulsEfekty: its ball, cans, fixtures and heads are drawn as they
+    // are; what runs on Unity shaders cannot be drawn here: R1's LED floor gets one frame of its programme (a picture made
+    // by podglad_parkiet_led.py, PREVIEW_PICTURES/parkiet_led_podglad.png, unlit, as it glows), the additive beams, sparks
+    // and spots (Braxhorn/WnetrzaPromien, NovaIskry, NovaKropki - in the game the lasers are dark but for short flashes)
+    // are left out of the picture
+    static void Efekty(Transform root)
+    {
+        int ukryte = 0;
+        foreach (var r in root.gameObject.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            var m = r.sharedMaterial; if (m == null || m.name == null || !m.name.StartsWith("PULS efekty: ")) continue;
+            if (m.name == "PULS efekty: parkiet_led") { m.textured = true; m.picture = "parkiet_led_podglad.png"; m.color = new Color(0f, 0f, 0f); m.emission = new Color(1f, 1f, 1f); }
+            else { r.enabled = false; ukryte++; }
+        }
+        Console.WriteLine("PULS_EFEKTY (podgląd) promieni/iskier/plamek nierysowanych=" + ukryte);
     }
 
     // (2.12 the triangle budget) one piece of each of the club's repeated things, its triangles per material
@@ -51,22 +69,6 @@ public static class PulsMain
             ("pokoje", "PokojeObslugi", new object[0]), ("bryla", "Bryla", new object[0]) })
             try { Jeden(co, met, arg); } catch (Exception ex) { Console.WriteLine("POMIAR " + co + " ERR " + (ex.InnerException ?? ex).Message); }
     }
-}
-
-// The light show (R1's BraxNovaEfekty on PULS's truss) is built from Unity meshes, shaders and a runtime component: it is not
-// drawn by the preview, which only checks that the generator calls it.
-public static class BraxChampionsPulsEfekty
-{
-    public static int Wywolan;
-    public static void Zbuduj(UnityEngine.Transform root, UnityEngine.Vector3 kula, float srednica, UnityEngine.Bounds sala, UnityEngine.Vector3[] lasery, UnityEngine.Vector3[] glowice,
-                              UnityEngine.Vector3 cel, UnityEngine.Material czarny, UnityEngine.Light[] swiatla, float K)
-    { Wywolan++; System.Console.WriteLine("PULS_EFEKTY (stub) lasery=" + lasery.Length + " glowice=" + glowice.Length + " swiatla=" + swiatla.Length + " kula=" + srednica); }
-    // R1's LED floor is a shader (Braxhorn/NovaParkiet) the preview cannot run: it draws one frame of its programme from a
-    // picture made by podglad_parkiet_led.py (PREVIEW_PICTURES/parkiet_led_podglad.png), unlit (black colour, the picture
-    // as its own light), as the floor glows in the game
-    public static int ParkietLedow;
-    public static UnityEngine.Material ParkietLed(UnityEngine.Vector3 srodek, float plytka)
-    { ParkietLedow++; return new UnityEngine.Material { name = "PULS efekty: parkiet_led", textured = true, picture = "parkiet_led_podglad.png", color = new UnityEngine.Color(0f, 0f, 0f), emission = new UnityEngine.Color(1f, 1f, 1f) }; }
 }
 
 // The hall's music and the cones that move with it are runtime components (BraxClaudeMuzyka, BraxChampionsMembrany): the
