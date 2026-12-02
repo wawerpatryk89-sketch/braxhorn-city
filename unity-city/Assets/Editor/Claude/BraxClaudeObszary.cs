@@ -50,6 +50,18 @@ public static class BraxClaudeObszary
             if (obszar.Contains(b.min) && obszar.Contains(b.max) && !MaZostajace(t) && !(t.GetComponent<Light>() && t.GetComponent<Light>().type == LightType.Directional))
             { res.Add(t); return; }
             if (!b.Intersects(obszar)) return;
+            // 3.12 (MIASTO R1, audyt przed buildem): grupy Bydgoszczy (budynek / partia materiału z BraxBydgoszcz) leżące na linii
+            // kwadratu nie mieściły się w żadnym kwadracie i zostawały w scenie startowej — 1,0 z 1,7 mln trójkątów Rynku (tak samo
+            // padał build 13: za ciężka scena startowa). Grupa bez skryptów, nie większa niż 1,5 kwadratu, idzie w całości do
+            // kwadratu, w którym leży jej środek (każdy środek w dokładnie jednym kwadracie). Teren, latarnie i inne grupy
+            // rozciągnięte na cały Rynek zostają jak dotąd.
+            if (t.parent && t.parent.name.StartsWith("BYDGOSZCZ ", StringComparison.Ordinal) && !MaZostajace(t)
+                && b.size.x <= 225f && b.size.z <= 225f && !t.GetComponentInChildren<MonoBehaviour>(true))
+            {
+                var s = b.center;
+                if (s.x >= obszar.min.x && s.x < obszar.max.x && s.z >= obszar.min.z && s.z < obszar.max.z) res.Add(t);
+                return;
+            }
             // Build 8: 64 drzewa (Verdant, LOD) na granicy osiedla — pień przeniesiony do obszaru, korona została
             // (LODGroup traci odwołanie między scenami → korona wisi w powietrzu, dopóki obszar się nie wczyta).
             // Obiekt z LODGroup jest niepodzielny: cały w obszarze albo cały zostaje.
