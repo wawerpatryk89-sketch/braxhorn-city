@@ -1,0 +1,39 @@
+{
+ "source": "Właściciel 02.12.2026: źródła stajni PRL do sprawdzenia przez innego wykonawcę (20:51 'Jak muszę jeszcze raz wysyłać wykonawcy swoje modele?'): jego modele Tripo w częściach (maluch 18:55, Polonez MO, furgon MO na Polonezie, Nysa MO 19:13) i pobrane przez niego skany Muzeum Inżynierii i Techniki w Krakowie oraz Polonez Caro Plus KrStolorza; opis w oryginal/ZRODLA.md",
+ "content": "oryginal/ (tylko źródła; bez 'target' - instalator sklepu i CI tej paczki nie stawiają)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (ten sam certyfikat co braxhorn-sklep-klasyki-01; klucz recipient.pem.enc chroniony przez KLUCZ) -> split 90 MB",
+ "tarSha256": "201b21197fe15cec1850352373102f711e8e743507f04f71a8c4fde3184f9e4b",
+ "cmsSha256": "9ca31819b39516391b6e09991d3d1c9bb5f0e9d362a0de5d61c6e94fd48c166d",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 94371840,
+   "sha256": "be1c1e81c559a7eee60677ae77a82dffdd90a8defcdb849eb1c9fb32d845abaa"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 94371840,
+   "sha256": "a006ba8bca095cc3991237603dc738d88da7eaa9fb7b2e34273394638487bb83"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 94371840,
+   "sha256": "80a9da9a161bc3c04562b2e82639f8a086447041cf6ceb22f84258dfde2ece7e"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 94371840,
+   "sha256": "586d431aa166d1b33bf45fb27dd7a9e599fcdcf5304242ec340908837d94803b"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 94371840,
+   "sha256": "df2efcb5faeb0209b454f9b21f7ab2e06ff293c9cac163e6be33de22c9d30fd0"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 14008901,
+   "sha256": "c60a51b5034d89374ee45a61c926a4b57af9f5c042c6e6451ac4f59008eea882"
+  }
+ ]
+}
