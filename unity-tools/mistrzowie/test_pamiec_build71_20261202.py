@@ -26,7 +26,11 @@ class Pamiec(unittest.TestCase):
         self.assertIn('BraxChampionsZasoby.Zwolnij("po budynkach, przed hotelem T03",true);', b[i:j])
         k = b.index("var d=BraxChampionsInfrastructure.Generate();")
         self.assertIn('BraxChampionsZasoby.Zwolnij("po infrastrukturze",true);', b[k:i])
-        self.assertEqual(b.count("Zwolnij("), 2)
+        # the full release (assets too) only there; elsewhere in the build (2.12: the ends and starts of the Unity processes)
+        # the managed heap only
+        full = [l for l in b.splitlines() if "Zwolnij(" in l and ",true)" in l]
+        self.assertEqual(len(full), 2)
+        self.assertTrue(all(",false)" in l for l in b.splitlines() if "Zwolnij(" in l and l not in full))
         # inside the buildings only the managed heap (a running generator's locals may hold in-memory objects)
         f = (ED / "BraxChampionsFoundation.cs").read_text(encoding="utf-8")
         o = f[f.index("public static void Optional(string what,Action build)"):f.index("[MenuItem(\"BRAXHORN CITY/Miasto Mistrzow/1 - Verify foundation inputs\")]")]

@@ -487,6 +487,9 @@ public static class BraxChampionsTorKladow
 
     // ---------------------------------------------------------------- the build
     public static int Trojkaty, Przeszkod, Kolizje, Klady;
+    /// <summary>2.12: Zbuduj added its press to BraxChampionsHorizon.Docisk (a function, not saved with the scene -
+    /// BraxChampionsBuild's part 2 composes the same press again in its own Unity process).</summary>
+    public static bool DociskUstawiony;
     public static float Dlugosc() => Linia().dlugosc;
     /// <summary>The whole site under parent (or the scene's root); after the villas, before the far land (it joins the press).</summary>
     public static Transform Zbuduj(Transform parent)
@@ -524,6 +527,7 @@ public static class BraxChampionsTorKladow
         // the far land goes under the site too (with the villas' press)
         var poprzedni = BraxChampionsHorizon.Docisk;
         BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
+        DociskUstawiony = true;                                      // (2.12) for the build's part 2 in its own process
         Przeszkod = Przeszkody.Length;
         Debug.Log("MISTRZOWIE_TOR_KLADOW length=" + o.dlugosc.ToString("F0") + "m width=" + Szer + "m obstacles=" + Przeszkod + " quads=" + Klady +
                   " triangles=" + Trojkaty + " colliders=" + Kolizje + " paddockY=" + PaddockY.ToString("F2") + " timer=" + (czas ? czas.punkty.Length : 0) +

@@ -572,6 +572,7 @@ jobs:
       # gets the step's deadline: when the world is done and less than RESZTA_MIN is left, stage 1 ends cleanly (no APK),
       # the steps below save the world and the import memory, and the next run of the same commit builds only the APK.
       - name: Termin kroku Unity i reguła etapów (etap 1 kończy się czysto po zbudowaniu świata)
+        id: termin
         env:
           LIMIT_ZADANIA_MIN: 355
           LIMIT_KROKU_MIN: 285
@@ -582,17 +583,56 @@ jobs:
           a=$(( teraz + (LIMIT_KROKU_MIN - 3) * 60 ))
           b=$(( ${START_ZADANIA:-$teraz} + (LIMIT_ZADANIA_MIN - ZAPISY_MIN) * 60 ))
           termin=$(( a < b ? a : b ))
-          printf 'termin=%s\nreszta_min=%s\n' "$termin" "$RESZTA_MIN" > unity-city/mistrzowie-ci.txt
+          # (2.12) Unity runs in up to three processes in a row (import, part 1, part 2) and together never past the one step's
+          # old limit: each of their steps stops at koniec = the termin + 3 min (as before 285 min = 282 + 3)
+          printf 'termin=%s\nreszta_min=%s\nkoniec=%s\n' "$termin" "$RESZTA_MIN" "$(( termin + 180 ))" > unity-city/mistrzowie-ci.txt
           echo "BRAX_ETAP termin Unity $(date -u -d "@$termin" +%H:%M:%SZ) (za $(( (termin - teraz) / 60 )) min); APK potrzebuje $RESZTA_MIN min po zbudowaniu świata, inaczej etap 1 kończy się zapisem świata"
           # what Unity changes from here on is the world (world_store.sh save): the files before, and the moment
           (cd unity-city && find Assets ProjectSettings -type f | LC_ALL=C sort) > "$RUNNER_TEMP/mistrzowie-przed.txt"
           touch "$RUNNER_TEMP/mistrzowie-start.marker"
           wc -l < "$RUNNER_TEMP/mistrzowie-przed.txt"
+          m=$(( (termin + 180 - $(date +%s) + 59) / 60 )); echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"
+      # 2.12 (builds 71 and 72 lost the runner mid-generation, the machine swapping): the import alone left Unity at 8.7 GB
+      # before the first generated object (#72 BRAX_RES: 2.7 GB at 10:17:34, 8.6 GB at 10:21:34 - the import's last minutes,
+      # glTFast's 1251 models; #70 the same, 1.9 -> 8.7 GB) and only the end of the process gives it back (GC and
+      # UnloadUnusedAssets gave 0 MB, e37bce5). Unity 1 of 3: the project's import and the .glb check, then the process ends.
+      # Not fatal: without it the next step imports as before.
+      - name: Unity 6 - import projektu (osobny proces, jego pamięć oddana przed generowaniem)
+        id: unity_import
+        continue-on-error: true
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.TylkoImport
+          versioning: None
+          allowDirtyBuild: true
+          # the same switch as the build's own process: every texture imported once, already ASTC
+          customParameters: -setDefaultPlatformTextureFormat astc
+          dockerMemoryLimit: 22g
+      - name: Zatrzymaj kontener po przerwanym imporcie
+        if: ${{ always() && steps.unity_import.outcome == 'failure' }}
+        run: |
+          ids=$(docker ps -q || true)
+          if [ -n "$ids" ]; then echo "BRAX_KONTENER stop: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAX_KONTENER none running"; fi
+      - name: Czas Unity na część 1 (do końca kroków Unity)
+        id: czas_1
+        run: |
+          koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
+          echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 1: $m min do końca kroków Unity"
       - name: Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania
         id: unity_build
-        # Own limit below the job's 355 (as Miasto R1): a run that does not finish ends here after 285 min and the ~55 min
-        # left save the world and the import memory - the job's own limit would skip every saving step.
-        timeout-minutes: 285
+        # Own limit below the job's 355 (as Miasto R1): a run that does not finish ends here and the ~55 min left save the
+        # world and the import memory - the job's own limit would skip every saving step. (2.12) The limit is what is left to
+        # koniec (mistrzowie-ci.txt): the three Unity processes together stop where the one step's 285 min did.
+        timeout-minutes: ${{ fromJSON(steps.czas_1.outputs.min) }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -612,13 +652,44 @@ jobs:
           # every source texture was imported a second time - 1 121 Source/Prywatne/Miasto, 253 Source/Mistrzowie/Textures,
           # 96 PolyHaven and the rest, 07:40-09:10, 1.5 h. Unity's own switch sets ASTC before the first import, so each
           # texture is imported once, already in the format the APK uses (the build still sets the same ASTC).
-          customParameters: -setDefaultPlatformTextureFormat astc
+          # (2.12) -braxCzesc 1: a full generation ends after the hotel T03, saved (BraxChampionsBuild.ZapiszCzesc1); a restored
+          # world (stage 2) or the scene check run whole as before
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
           # #57 (24.11) killed (exit 137) at 13.7 GB of Unity with 14 GB of swap still free: game-ci gives the container
           # --memory = 95 % of RAM and Docker the same again of swap, not the 24 GiB swap file. Miasto R1 (12.11, the same
           # exit 137): 22g -> the container may use RAM + the host's swap.
           dockerMemoryLimit: 22g
+      # Unity 3 of 3: part 1 saved the city through T03 and its process ended; a fresh process opens it and does the rest as
+      # before - Brax and the cars, the grass, the texture compression, the areas, the world saved, then the APK or the end
+      # of stage 1 (BraxChampionsEtapy). Only after part 1 of this commit (its file), so stage 2 and the scene check skip it.
+      - name: Czas Unity na część 2
+        id: czas_2
+        if: ${{ success() && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        run: |
+          koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
+          echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2: $m min do końca kroków Unity"
+      - name: Unity 6 - część 2 z 2 (osobny proces) - Brax, trawa, kompresja, obszary, zapis świata, APK
+        id: unity_build_2
+        if: ${{ success() && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        timeout-minutes: ${{ fromJSON(steps.czas_2.outputs.min) }}
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: ${{ inputs.etap == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (inputs.kontrola_tras == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2
+          dockerMemoryLimit: 22g
       - name: Zatrzymaj kontener Unity po przerwanym kroku (żeby nie pisał do Library i świata w czasie zapisu)
-        if: ${{ always() && steps.unity_build.outcome != 'success' }}
+        if: ${{ always() && (steps.unity_build.outcome != 'success' || (steps.unity_build_2.outcome != 'success' && steps.unity_build_2.outcome != 'skipped')) }}
         run: |
           ids=$(docker ps -q || true)
           # gently first (SIGTERM, 45 s to close the import database), only then docker kill

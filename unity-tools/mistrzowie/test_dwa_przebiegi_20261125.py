@@ -184,11 +184,13 @@ class Workflow(unittest.TestCase):
 
     def test_unity_step_limits(self):
         u = self.step("Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania")
-        self.assertIn("timeout-minutes: 285", u)
+        # 2.12: up to three Unity processes in a row - each step's limit is what is left to koniec = the termin + 3 min,
+        # where the one step's 285 min ended before (test_unity_trzy_procesy_20261202)
+        self.assertIn("timeout-minutes: ${{ fromJSON(steps.czas_1.outputs.min) }}", u)
         self.assertIn("dockerMemoryLimit: 22g", u)
         self.assertIn("timeout-minutes: 355", WF)
         t = self.step("Termin kroku Unity i reguła etapów")
-        for s in ("LIMIT_KROKU_MIN: 285", "LIMIT_ZADANIA_MIN: 355", "> unity-city/mistrzowie-ci.txt",
+        for s in ("LIMIT_KROKU_MIN: 285", "LIMIT_ZADANIA_MIN: 355", "> unity-city/mistrzowie-ci.txt", "koniec=%s", '"$(( termin + 180 ))"',
                   'touch "$RUNNER_TEMP/mistrzowie-start.marker"', "LC_ALL=C sort"):
             self.assertIn(s, t)
         self.assertLess(t.index("mistrzowie-przed.txt"), t.index("mistrzowie-start.marker"))

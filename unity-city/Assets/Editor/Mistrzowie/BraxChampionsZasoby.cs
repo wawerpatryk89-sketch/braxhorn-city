@@ -60,7 +60,12 @@ static class BraxChampionsZasoby
                 }
             long disk = new DriveInfo(Path.GetFullPath(".")).AvailableFreeSpace / 1073741824L;
             long rss = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576L;
-            Debug.Log("BRAX_RES " + DateTime.UtcNow.ToString("HH:mm:ss") + " mem_avail=" + mem + " swap_free=" + swap + " disk_free=" + disk + "G unity_rss=" + rss + "M");
+            // 2.12: Unity's own pages in swap (#72 ended with 11 GB resident and the swap 23 GB fuller - this says how much is Unity's)
+            string uswap = "?";
+            if (File.Exists("/proc/self/status"))
+                foreach (var l in File.ReadAllLines("/proc/self/status"))
+                    if (l.StartsWith("VmSwap:")) { uswap = l.Substring(7).Trim(); break; }
+            Debug.Log("BRAX_RES " + DateTime.UtcNow.ToString("HH:mm:ss") + " mem_avail=" + mem + " swap_free=" + swap + " disk_free=" + disk + "G unity_rss=" + rss + "M unity_swap=" + uswap);
         }
         catch (Exception e) { Debug.Log("BRAX_RES n/a: " + e.Message); }
     }

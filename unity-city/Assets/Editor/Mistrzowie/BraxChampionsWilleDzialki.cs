@@ -223,6 +223,9 @@ public static class BraxChampionsWilleDzialki
 
     // ---------------------------------------------------------------- the build
     public static int Zbudowane, Kolizje, Ogrodzenie;
+    /// <summary>2.12: Zbuduj set BraxChampionsHorizon.Docisk (a function, not saved with the scene - BraxChampionsBuild's part 2
+    /// sets the same press again in its own Unity process).</summary>
+    public static bool DociskUstawiony;
     static Material trawa, piasek, asfalt, granit, chodnik, krawez, drewno, kamien, slupek;
     static void Materialy()
     {
@@ -251,6 +254,7 @@ public static class BraxChampionsWilleDzialki
         Zbudowane = Kolizje = Ogrodzenie = 0;
         foreach (var d in Dzialki) Jedna(root, d);
         BraxChampionsHorizon.Docisk = Docisk;                                         // the far land goes under the land patches
+        DociskUstawiony = true;                                                       // (2.12) for the build's part 2 in its own process
         Debug.Log("MISTRZOWIE_WILLE_DZIALKI sites=" + Zbudowane + " colliders=" + Kolizje + " fence_m=" + Ogrodzenie + " far_land_pressed=true");
     }
     /// <summary>One site: its ground, road, walls, fence or jetty, and its villa (the preview builds them one by one).</summary>

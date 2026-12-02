@@ -59,24 +59,107 @@ public static class BraxChampionsBuild
         if(report.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Visual review player build failed");
     }
 
+    // ---- 2.12.2026, builds 71 and 72 (the runner lost in the hotel T03 / in the Explorer's grass, the machine swapping): the
+    // generation in separate Unity processes. The memory log (BRAX_RES) shows the project's import alone leaving Unity at 8.7 GB
+    // before the first generated object - #72: 2.7 GB at 10:17:34, 8.6 GB at 10:21:34, the import's last minutes (glTFast's
+    // 1251 models); #70: 1.9 GB at 00:08:25, 8.7 GB at 00:12:25 - and GC / UnloadUnusedAssets giving nothing back (e37bce5:
+    // 0 MB). A process gives everything back when it ends, so the workflow runs Unity three times in the same job - only when
+    // it passes -braxCzesc; every other caller (another workflow, the editor) builds in one process exactly as before:
+    //   1. TylkoImport: the project's import and the .glb check (BraxChampionsGlbOsobno), nothing else;
+    //   2. -braxCzesc 1: the city through the hotel T03, saved - the point where the build already reopened the scene from disk;
+    //   3. -braxCzesc 2: that saved scene opened in a fresh process, then the rest as before (Explorer, compression, areas, the
+    //      world saved, the APK or the end of stage 1).
+    public const string ImportGotowy="mistrzowie-import-gotowy.txt";
+    public const string Czesc1Plik="mistrzowie-czesc-1.json";
+    [Serializable] sealed class Czesc1
+    {
+        public string commit,raport;
+        // the far land's press (BraxChampionsHorizon.Docisk, a function: not in the scene) set in part 1 by the villas' land
+        // and by the quad track - the horizon itself is made in part 2 (BraxChampionsExplorer)
+        public bool dociskWille,dociskTor;
+    }
+    // The manual Actions launcher can live on main; record the checked-out game.
+    static string Commit()=>File.Exists("mistrzowie.source-commit")
+        ?File.ReadAllText("mistrzowie.source-commit").Trim():Environment.GetEnvironmentVariable("GITHUB_SHA")??"local";
+    static bool ImportZrobiony(string commit)=>File.Exists(ImportGotowy)&&File.ReadAllText(ImportGotowy).Trim()==commit;
+
+    /// <summary>Unity process 1 of 3: Unity has imported the whole project before this runs; the .glb check (a model imported
+    /// before its own images is imported once more) is done here too - the generation's process then imports nothing.</summary>
+    public static void TylkoImport()
+    {
+        BraxChampionsGlbOsobno.Sprawdz();
+        AssetDatabase.SaveAssets();
+        File.WriteAllText(ImportGotowy,Commit()+"\n");
+        BraxChampionsZasoby.Zwolnij("import gotowy (proces 1 z 3 kończy się)",false);
+        Debug.Log("BRAX_CZESC import gotowy commit="+Commit()+": generowanie w następnym procesie Unity, bez pamięci importu");
+    }
+
+    /// <summary>-braxCzesc 1|2 on Unity's command line (the workflow's customParameters); 0 = the whole build in one process.</summary>
+    static int Czesc()
+    {
+        var a=Environment.GetCommandLineArgs();
+        for(int i=0;i+1<a.Length;i++)
+            if(a[i]=="-braxCzesc"&&int.TryParse(a[i+1],out int n)&&(n==1||n==2))return n;
+        return 0;
+    }
+
+    /// <summary>End of part 1: the scene is saved; the report so far and the far land's press go to the next process.</summary>
+    static void ZapiszCzesc1(Report report)
+    {
+        report.status="STAGE_1_PART_1_OF_2_CITY_THROUGH_T03_SAVED_PART_2_IN_THE_NEXT_UNITY_PROCESS";
+        report.checks.Add("Part 1 of 2 (own Unity process): the city through the hotel T03 generated and saved; part 2 opens it in a fresh process");
+        AssetDatabase.SaveAssets();
+        var c=new Czesc1{commit=report.sourceCommit,raport=JsonUtility.ToJson(report),
+            dociskWille=BraxChampionsWilleDzialki.DociskUstawiony,dociskTor=BraxChampionsTorKladow.DociskUstawiony};
+        // BraxBuildQuality writes its whole list per process: part 1's list kept beside part 2's
+        string q=Path.GetFullPath(Path.Combine(Application.dataPath,"../../build/QualityReview/quality-review.json"));
+        if(File.Exists(q))File.Copy(q,Path.Combine(Path.GetDirectoryName(q),"quality-review-czesc-1.json"),true);
+        File.WriteAllText(Czesc1Plik,JsonUtility.ToJson(c,true));
+        BraxChampionsZasoby.Zwolnij("część 1 zapisana (proces 2 z 3 kończy się)",false);
+        Debug.Log("BRAX_CZESC 1 z 2 gotowa commit="+c.commit+" docisk wille="+c.dociskWille+" tor="+c.dociskTor+": dalej osobny proces Unity");
+    }
+
+    /// <summary>Part 2: the far land's press exactly as part 1 composed it (BraxChampionsWilleDzialki.Zbuduj sets it, then
+    /// BraxChampionsTorKladow.Zbuduj adds its own under the minimum).</summary>
+    static void DociskZCzesci1(Czesc1 c)
+    {
+        Func<float,float,float> d=null;
+        if(c.dociskWille)d=BraxChampionsWilleDzialki.Docisk;
+        if(c.dociskTor){var p=d;d=(x,z)=>Mathf.Min(p!=null?p(x,z):float.PositiveInfinity,BraxChampionsTorKladow.Docisk(x,z));}
+        BraxChampionsHorizon.Docisk=d;
+        Debug.Log("BRAX_CZESC 2 z 2 docisk dalekiego lądu: wille="+c.dociskWille+" tor="+c.dociskTor);
+    }
+
     static void BuildInternal(bool apk,bool validationOnly=false,bool skipWalkChecks=false)
     {
+        // (2.12) the APK build's generation in two Unity processes when the workflow asks; the scene validation never
+        int czesc=apk&&!validationOnly?Czesc():0;
         string reports=Path.GetFullPath("../mistrzowie-evidence");Directory.CreateDirectory(reports);gateFails.Clear();
         // Fresh per-run log of EVERY nonblocking scene-material, collision
-        // mesh and missing-component problem; never stop after the first.
-        File.WriteAllText(Path.Combine(reports,"scene-asset-quality.txt"),
-            "BRAX MISTRZOWIE SCENE ASSET QUALITY (advisory only)"+Environment.NewLine);
-        // The manual Actions launcher can live on main; record the checked-out game.
-        var report=new Report{walkChecksSkipped=skipWalkChecks,unity=Application.unityVersion,sourceCommit=File.Exists("mistrzowie.source-commit")
-            ?File.ReadAllText("mistrzowie.source-commit").Trim():Environment.GetEnvironmentVariable("GITHUB_SHA")??"local"};
+        // mesh and missing-component problem; never stop after the first. (Part 2 goes on under part 1's.)
+        string jakosc=Path.Combine(reports,"scene-asset-quality.txt");
+        if(czesc==2)File.AppendAllText(jakosc,"--- PART 2 OF 2 (own Unity process) ---"+Environment.NewLine);
+        else File.WriteAllText(jakosc,"BRAX MISTRZOWIE SCENE ASSET QUALITY (advisory only)"+Environment.NewLine);
+        var report=new Report{walkChecksSkipped=skipWalkChecks,unity=Application.unityVersion,sourceCommit=Commit()};
+        Czesc1 czesc1=null;
         try
         {
-            if(skipWalkChecks)
+            if(czesc!=0)BraxChampionsZasoby.Zwolnij("start części "+czesc+" z 2 (osobny proces Unity)",false);
+            if(czesc==2)
+            {
+                czesc1=File.Exists(Czesc1Plik)?JsonUtility.FromJson<Czesc1>(File.ReadAllText(Czesc1Plik)):null;
+                if(czesc1==null||czesc1.commit!=report.sourceCommit||string.IsNullOrEmpty(czesc1.raport))
+                    throw new InvalidOperationException("BRAX_CZESC 2: no saved part 1 of this commit ("+Czesc1Plik+")");
+                JsonUtility.FromJsonOverwrite(czesc1.raport,report);
+                report.status="STARTED_PART_2_OF_2";
+            }
+            if(skipWalkChecks&&czesc!=2)
                 report.checks.Add("OWNER_REQUESTED_DIAGNOSTIC: metro and exterior walking checks SKIPPED; physical colliders unchanged; traversability NOT VALIDATED");
-            report.sourceImportErrors=RecordSourceImportDiagnostics(reports);
+            if(czesc!=2)report.sourceImportErrors=RecordSourceImportDiagnostics(reports);
             // 25.11 (as Miasto R1): the .glb images are project textures, compressed at import; a model imported before its
-            // images is imported once more here, before anything uses it
-            BraxChampionsGlbOsobno.Sprawdz();
+            // images is imported once more here, before anything uses it (2.12: in the import's own process when it ran)
+            if(czesc==2||ImportZrobiony(report.sourceCommit))Debug.Log("BRAX_GLB_OSOBNO sprawdzone we wcześniejszym procesie Unity tego buildu");
+            else BraxChampionsGlbOsobno.Sprawdz();
             // 25.11 stage 2 of 2 (as Miasto R1): the world of this very commit was generated and saved by the previous run
             // (BraxChampionsEtapy) and restored before Unity started - no generation, the APK only
             if(apk&&!validationOnly&&BraxChampionsEtapy.SwiatPrzywrocony(report.sourceCommit))
@@ -96,6 +179,16 @@ public static class BraxChampionsBuild
                 report.checks.Add("ARM64 exploration APK compiled; repository signing certificate verification is still required in CI");
                 return;
             }
+            Scene scene;
+            if(czesc==2)
+            {
+                // part 1 (the previous Unity process) generated and saved the city through T03; the same reopening as below
+                PlayerSettings.colorSpace=ColorSpace.Linear;
+                DociskZCzesci1(czesc1);
+                report.checks.Add("Part 2 of 2 (own Unity process): the city through the hotel T03 opened from part 1's saved scene");
+            }
+            else
+            {
             // Fail fast on 21 original casino maps before generating the world.
             BraxChampionsCasinoPbr2K.VerifyOriginalSourceMaps();
             BraxChampionsHotelSobczakMaterials.VerifySources();
@@ -107,7 +200,7 @@ public static class BraxChampionsBuild
             PlayerSettings.colorSpace=ColorSpace.Linear;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             BraxChampionsFoundation.Generate();
-            var scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
+            scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
             var d=BraxChampionsInfrastructure.Generate();report.counts=d.counts;
             BraxChampionsZasoby.Zwolnij("po infrastrukturze",true);                                   // (2.12, build 71)
             Physics.SyncTransforms();
@@ -132,6 +225,9 @@ public static class BraxChampionsBuild
                     "The owner-supplied premium VIP 2K GLB must be imported before final arena acceptance: "+BraxChampionsVIPSeats.SourcePath));
             if(!skipWalkChecks)CheckExteriorAccess();CheckAssets(scene);AssetDatabase.SaveAssets();
             if(!EditorSceneManager.SaveScene(scene))throw new IOException("Scene save failed");
+            // (2.12) the city through T03 is on disk: with -braxCzesc 1 this Unity process ends here, the next one reopens it
+            if(czesc==1){ZapiszCzesc1(report);return;}
+            }
             // Reopen the actual serialized scene; live editor objects are not proof of saved references.
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
