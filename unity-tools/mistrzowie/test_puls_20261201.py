@@ -252,7 +252,8 @@ class Puls(unittest.TestCase):
             self.assertLess(max(float(v) for v in m.groups()), .14, nazwa)
         m = re.search(r'beton = BraxChampionsFoundation\.SourceMaterial\("puls_beton", "concrete_wall_008", 2\.4f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\)', SRC)
         self.assertLess(max(float(v) for v in m.groups()), .1)
-        self.assertIn("stal = czern;", SRC); self.assertIn("kraweznik = cegla;", SRC)
+        self.assertIn("stal = kopulka;", SRC); self.assertIn("kraweznik = cegla;", SRC)   # (2.12 01:42 the steel Poly Haven's painted metal plate, black)
+        self.assertIn('kopulka = BraxChampionsFoundation.Fotoskan("puls_metal_czarny", "blue_metal_plate",', SRC); self.assertNotIn('LibraryMetal("puls_kopulka"', SRC)
         self.assertNotIn('LibraryMetal("puls_czern"', SRC); self.assertNotIn('LibraryMetal("puls_stal"', SRC)
 
     def test_the_outside_is_masonry_not_grey_strips(self):

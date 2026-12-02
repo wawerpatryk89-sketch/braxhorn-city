@@ -106,6 +106,7 @@ public static class BraxChampionsPuls
     // the mean colours of the two woods of the owner's list (their 1K colour maps, sRGB)
     static readonly Vector3 MeanFloorTiles06 = new Vector3(121, 111, 107), MeanStoneWall05 = new Vector3(78, 70, 58), MeanLargeSandstone01 = new Vector3(146, 133, 104);
     static readonly Vector3 MeanWisnia = new Vector3(47, 28, 15), MeanLen = new Vector3(145, 171, 205);
+    static readonly Vector3 MeanBlueMetal = new Vector3(41f, 62.3f, 76.4f);                   // (Poly Haven blue_metal_plate's 1K colour map, sRGB, measured 2.12)
     static Transform korzen;
 
     static void Materialy()
@@ -210,7 +211,12 @@ public static class BraxChampionsPuls
         obudowa = BraxChampionsFoundation.Fotoskan("puls_kolumna", "rubberized_track", .5f, new Color(.05f, .05f, .055f), BraxChampionsFoundation.MeanRubberTrack);
         guma = BraxChampionsFoundation.Fotoskan("puls_kolumna_guma", "rubberized_track", .2f, new Color(.032f, .032f, .035f), BraxChampionsFoundation.MeanRubberTrack);
         stozek = BraxChampionsFoundation.Fotoskan("puls_membrana", "rough_linen", .22f, new Color(.80f, .79f, .76f), MeanLen);   // (23:14 his choice no. 1 of three: white cones on the black - the woven fibre scan)
-        kopulka = BraxChampionsFoundation.LibraryMetal("puls_kopulka", new Color(.05f, .045f, .06f));                                 // (20:03: black, not grey)
+        // (2.12 01:42 "z czego zrobiłeś te głośniki? Co za teksturę użyłeś?") the black metal was the region's library metal, an
+        // ambientCG map (Metal048A) - his rule is Poly Haven only - and the "steel" was the black marble scan, stone on steel.
+        // THE BLACK METAL AND THE STEEL ARE NOW POLY HAVEN'S Blue Metal Plate (painted steel with fine scratches and scuffs)
+        // painted black: the speakers' corners, handles and dust caps, the rigging, the trusses, the DJ's gear
+        kopulka = BraxChampionsFoundation.Fotoskan("puls_metal_czarny", "blue_metal_plate", .6f, new Color(.06f, .056f, .064f), MeanBlueMetal);
+        stal = kopulka;
         foreach (var m in new[] { obudowa, guma }) Klub(m, .8f);
         // (23:07 "te bębny w innym kolorze niż głośniki") the cones in the warm light, so their own colour reads (not washed violet)
         BraxChampionsInteriorLight.Apply(stozek, .95f); stozek.SetFloat("_SunIntensity", 0f);
@@ -2265,7 +2271,7 @@ public static class BraxChampionsPuls
         foreach (float x in new[] { StageX0 + .5f, StageX0 + 2f, StageX1 - 2f, StageX1 - .5f }) Slup(P(x, yr + .15f, StageZ0 + .3f), P(x, RoofB - FFL0, StageZ0 + .3f));
         void Slup(Vector3 a, Vector3 e)
         {
-            b.Box(czern, (a + e) * .5f, new Vector3(.12f, e.y - a.y, .12f), Quaternion.identity);
+            b.Box(stal, (a + e) * .5f, new Vector3(.12f, e.y - a.y, .12f), Quaternion.identity);
             b.Box(kopulka, e + Vector3.down * .01f, new Vector3(.4f, .02f, .4f), Quaternion.identity);
             b.Box(kopulka, a + Vector3.up * .01f, new Vector3(.3f, .02f, .3f), Quaternion.identity);
         }
@@ -2662,7 +2668,7 @@ public static class BraxChampionsPuls
         void Belka(Vector3 a, Vector3 e, float bok)                                      // a square steel member from a to e
         {
             var d = e - a; float l = d.magnitude; if (l < 1e-3f) return;
-            b.Box(czern, (a + e) * .5f, new Vector3(bok, bok, l), Quaternion.LookRotation(d / l, Mathf.Abs(d.y / l) > .95f ? Vector3.forward : Vector3.up));
+            b.Box(stal, (a + e) * .5f, new Vector3(bok, bok, l), Quaternion.LookRotation(d / l, Mathf.Abs(d.y / l) > .95f ? Vector3.forward : Vector3.up));
         }
         Vector3 Gora(Vector3 pk) => new Vector3(pk.x, yB, pk.z);
         foreach (var pk in new[] { pickL, pickP })
@@ -2984,10 +2990,10 @@ public static class BraxChampionsPuls
         {
             Vector3 a = pt(i), e = pt(i + 1);
             var dir = (e - a).normalized; var bok = Vector3.Cross(Vector3.up, dir).normalized * s; var up = Vector3.up * s;
-            foreach (var o in new[] { bok + up, bok - up, -bok + up, -bok - up }) b.Tube(czern, a + o, e + o, .022f, 4);
-            b.Tube(czern, a + bok + up, e + bok - up, .012f, 3); b.Tube(czern, a - bok + up, e - bok - up, .012f, 3);
-            b.Tube(czern, a + bok + up, e - bok + up, .012f, 3); b.Tube(czern, a + bok - up, a - bok - up, .012f, 3);
-            b.Tube(czern, a + bok + up, a + bok - up, .012f, 3); b.Tube(czern, a - bok + up, a - bok - up, .012f, 3); b.Tube(czern, a + bok + up, a - bok + up, .012f, 3);
+            foreach (var o in new[] { bok + up, bok - up, -bok + up, -bok - up }) b.Tube(stal, a + o, e + o, .022f, 4);
+            b.Tube(stal, a + bok + up, e + bok - up, .012f, 3); b.Tube(stal, a - bok + up, e - bok - up, .012f, 3);
+            b.Tube(stal, a + bok + up, e - bok + up, .012f, 3); b.Tube(stal, a + bok - up, a - bok - up, .012f, 3);
+            b.Tube(stal, a + bok + up, a + bok - up, .012f, 3); b.Tube(stal, a - bok + up, a - bok - up, .012f, 3); b.Tube(stal, a + bok + up, a - bok + up, .012f, 3);
         }
     }
 
