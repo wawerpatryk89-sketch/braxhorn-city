@@ -31,8 +31,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "unity-city/Assets/Source/Prywatne/Oboz"
-RELEASE_ID = 435486352
-TAG = "oboz-owner-remodel-20261105"
+# Paczka może leżeć w bibliotece postaci (tam, gdzie Brax i Nyxa) albo w szkicu zasobów obozu — sprawdzane oba,
+# zawsze tylko prywatne szkice i zawsze ten sam plik (rozmiar + SHA-256).
+WYDANIA = ((443180649, "postacie-globalne-20261112"), (435486352, "oboz-owner-remodel-20261105"))
+RELEASE_ID, TAG = WYDANIA[1]
 NAME = "BRAXHORN_CAMP_TRENER_MODEL_ANIMACJE_ODCHUDZONY.zip"
 BYTES = 41154829
 SHA256 = "a14d7ff058aa82d726d03bc3247388e0e1d6c76c19ccb33cabfec310de26501b"
@@ -129,12 +131,16 @@ def zainstaluj(paczka: Path, cel: Path = TARGET) -> dict:
     return raport
 
 
-def zasob(repo: str) -> dict | None:
-    proc = subprocess.run(["gh", "api", f"repos/{repo}/releases/{RELEASE_ID}"], capture_output=True, text=True, check=True)
-    wydanie = json.loads(proc.stdout)
-    if not wydanie.get("draft"):
-        raise ValueError("Wydanie z zasobami właściciela nie jest już prywatnym szkicem — nie pobieram")
-    return next((a for a in wydanie.get("assets", []) if a.get("name") == NAME), None)
+def zasob(repo: str) -> tuple[dict, str] | None:
+    for ident, tag in WYDANIA:
+        proc = subprocess.run(["gh", "api", f"repos/{repo}/releases/{ident}"], capture_output=True, text=True, check=True)
+        wydanie = json.loads(proc.stdout)
+        if not wydanie.get("draft") or wydanie.get("tag_name") != tag:
+            raise ValueError("Wydanie " + tag + " nie jest prywatnym szkicem — nie pobieram")
+        a = next((a for a in wydanie.get("assets", []) if a.get("name") == NAME and a.get("size") == BYTES), None)
+        if a:
+            return a, tag
+    return None
 
 
 def main() -> int:
@@ -149,15 +155,16 @@ def main() -> int:
             zainstaluj(Path(a.zip), a.target)
             return 0
         z = zasob(a.repo)
-        if z is None or z.get("size") != BYTES:
-            print("::warning::BRAXHORN_OBOZ_TRENER_BRAK paczki " + NAME + " w szkicu wydania " + TAG +
+        if z is None:
+            print("::warning::BRAXHORN_OBOZ_TRENER_BRAK paczki " + NAME + " w szkicach " + ", ".join(t for _, t in WYDANIA) +
                   " — obóz powstanie bez trenera")
             return 0
+        z, tag = z
         if a.command == "preflight":
             print("BRAXHORN_OBOZ_TRENER_PREFLIGHT=PASS private_draft=True")
             return 0
         with tempfile.TemporaryDirectory(prefix="brx-trener-") as tmp:
-            subprocess.run(["gh", "release", "download", TAG, "--repo", a.repo, "--pattern", NAME, "--dir", tmp], check=True)
+            subprocess.run(["gh", "release", "download", tag, "--repo", a.repo, "--pattern", NAME, "--dir", tmp], check=True)
             zainstaluj(Path(tmp) / NAME, a.target)
         return 0
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError, json.JSONDecodeError) as e:
