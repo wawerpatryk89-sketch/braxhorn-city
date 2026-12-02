@@ -118,6 +118,18 @@ class Puls(unittest.TestCase):
             self.assertNotIn(t, zm)
         ms = SRC[SRC.index("static void MarmurSciana("):SRC.index("// ================================================================ the galleries")]
         self.assertIn("Bw(marmurBar, u0, u1, m0, m1, 0f, .012f);", ms); self.assertIn("Bw(zloto,", ms)
+        # 03:12 "Ty to nazywasz schodami?" / 03:14 "zrób porządne schody": the risers stood a step too low (floating slats); now
+        # solid marble flights (closed risers, gold nosing, step light), stringers to a smooth underside, glass balustrade with a
+        # gold rail on the open side, a gold wall rail, the stairwells clad in the corridor's panels, a lamp over each landing
+        sch = SRC[SRC.index("static void Schody("):SRC.index("static void OkladzinaY(")]
+        for t in ("Bieg(b, prawa, 3.8f, 5.3f, StairZ, zA1, y0, pol, rise, false, y0);", "Bieg(b, prawa, 2.2f, 3.7f, zA1, StairZ, yL, Risers[p] - pol, rise, true, y0);",
+                  "OkladzinaY(b, true, 7f, -1f, xa, xe, y0, y1, (d0, d1, 2.3f));", 'W.Lampa("PULS | schody "', "W.Rampa("):
+            self.assertIn(t, sch)
+        for t in ("Bx(czern, 3.82f, 5.28f, yt - rise", "b.Tube(stal, P(M(5.26f)", "Bx(czern, 3.7f, 3.8f"):
+            self.assertNotIn(t, sch)
+        bg = SRC[SRC.index("static void Bieg("):SRC.index("// a wall along X (plane z = c .. c + t)")]
+        for t in ("Bx(posadzka, xa + .004f, xb - .004f, yt - rise, yt, z0, z1);", "Bx(zloto,", "Bx(ledCieply,", "Q2(marmurBar,", "Q2(szkloBal,", "Nos(z) + .95f"):
+            self.assertIn(t, bg)
         # 02:30 the plates (PERSONEL, the balconies' WC) on the approach side, the frame's side - not inside the room
         self.assertIn("float zOut = (wzdluzX ? 1f : -1f) * strona;", drz); self.assertIn("float mid = c + t * .5f, wf = strona > 0 ? c + t : c", drz)
         # 01:53 the backstage finished: rubber floor at the stage's level, a ceiling, panels, a lounge, a make-up counter with a

@@ -450,6 +450,74 @@ public static class BraxChampionsPuls
             }
         }
     }
+    /// <summary>Okladzina on any storey: the panels from yb (metres over FFL0) to y1, an opening's head counted from yb.</summary>
+    static void OkladzinaY(BraxChampionsMeshBatch b, bool wzdluzX, float plane, float s, float a, float e, float yb, float y1, params (float u0, float u1, float h)[] otwory)
+    {
+        float w0 = Mathf.Min(plane, plane + s * .03f), w1 = Mathf.Max(plane, plane + s * .03f);
+        for (float u = a + .02f; u < e - .02f; u += .4f / Skala)
+        {
+            float u1 = Mathf.Min(u + .4f / Skala - .008f, e - .02f);
+            var cuts = new List<float> { u, u1 };
+            foreach (var o in otwory) { if (o.u0 > u && o.u0 < u1) cuts.Add(o.u0); if (o.u1 > u && o.u1 < u1) cuts.Add(o.u1); }
+            cuts.Sort();
+            for (int i = 0; i + 1 < cuts.Count; i++)
+            {
+                float pa = cuts[i], qa = cuts[i + 1], mid = (pa + qa) * .5f, ya = yb;
+                foreach (var o in otwory) if (mid > o.u0 && mid < o.u1) ya = yb + o.h;
+                if (qa - pa < .005f || y1 - .02f - ya < .01f) continue;
+                if (wzdluzX) B(b, panelKor, pa, qa, ya, y1 - .02f, w0, w1); else B(b, panelKor, w0, w1, ya, y1 - .02f, pa, qa);
+            }
+        }
+    }
+
+    /// <summary>A FLIGHT OF STAIRS as built (owner 2.12 03:12-03:14 "Ty to nazywasz schodami? ... zrób porządne schody"):
+    /// PLAN X xa..xb, from zs (its foot, at ys) to ze, n steps of `rise` (18-19 cm) on treads of 30 cm, 2.25 m wide. Every
+    /// step a solid block of the floor's black marble (closed riser, tread), a gold nosing strip on its edge, a warm step
+    /// light at its riser's foot; both sides a stringer in the bar's marble from the steps down to a smooth sloped underside
+    /// 22 cm under them (no stepped slats from below); on the open side (`otwartaLewa`: X xa, else X xb) a glass balustrade
+    /// side-mounted on the stringer, gold posts every 1.2 m, a gold rail 0.95 m over the nosings, a violet line along the
+    /// stringer's foot; on the other side a gold wall rail 0.9 m on brackets. yf = the storey's floor (the underside stops
+    /// there).</summary>
+    static void Bieg(BraxChampionsMeshBatch b, bool prawa, float xa, float xb, float zs, float ze, float ys, int n, float rise, bool otwartaLewa, float yf)
+    {
+        float M(float x) => prawa ? PW - x : x;
+        void Bx(Material m, float x0, float x1, float y0, float y1, float z0, float z1) => B(b, m, Mathf.Min(M(x0), M(x1)), Mathf.Max(M(x0), M(x1)), y0, y1, Mathf.Min(z0, z1), Mathf.Max(z0, z1));
+        void Q2(Material m, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3) { b.Quad(m, p0, p1, p2, p3); b.Quad(m, p3, p2, p1, p0); }
+        float dir = Mathf.Sign(ze - zs), L = Mathf.Abs(ze - zs), H = n * rise;
+        float Pod(float z) => Mathf.Max(yf, ys + Mathf.Abs(z - zs) / L * H - .22f);              // the underside
+        float Nos(float z) => ys + rise + (Mathf.Abs(z - zs) - Tread) / Tread * rise;            // the line over the nosings
+        for (int i = 0; i < n; i++)
+        {
+            float z0 = zs + dir * i * Tread, z1 = zs + dir * (i + 1) * Tread, yt = ys + (i + 1) * rise;
+            Bx(posadzka, xa + .004f, xb - .004f, yt - rise, yt, z0, z1);                         // the step
+            Bx(zloto, xa + .02f, xb - .02f, yt - .02f, yt + .003f, z0 - dir * .004f, z0 + dir * .02f);   // the gold nosing
+            Bx(ledCieply, xa + .05f, xb - .05f, yt - rise + .01f, yt - rise + .022f, z0 - dir * .005f, z0);   // the step light
+            foreach (float x in new[] { xa, xb })                                                  // the stringers
+                Q2(marmurBar, P(M(x), Pod(z0), z0), P(M(x), Pod(z1), z1), P(M(x), yt, z1), P(M(x), yt, z0));
+        }
+        Q2(marmurBar, P(M(xa), Pod(zs), zs), P(M(xb), Pod(zs), zs), P(M(xb), Pod(ze), ze), P(M(xa), Pod(ze), ze));   // the underside
+        // the open side: glass side-mounted on the stringer, gold posts and rail; the violet line along the stringer's foot
+        float xo = otwartaLewa ? xa - .015f : xb + .015f, xw = otwartaLewa ? xb + .035f : xa - .035f;
+        float za = zs + dir * Tread * .5f, zb = ze - dir * Tread * .5f;
+        int np = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(zb - za) * Skala / 1.2f));
+        for (int k = 0; k <= np; k++)
+        {
+            float z = Mathf.Lerp(za, zb, (float)k / np);
+            b.Tube(zloto, P(M(xo), Nos(z) - rise - .05f, z), P(M(xo), Nos(z) + .95f, z), .02f, 8);
+            if (k < np)
+            {
+                float zn = Mathf.Lerp(za, zb, (k + 1f) / np), g = dir * .03f;
+                Q2(szkloBal, P(M(xo), Nos(z + g) - rise - .02f, z + g), P(M(xo), Nos(zn - g) - rise - .02f, zn - g), P(M(xo), Nos(zn - g) + .9f, zn - g), P(M(xo), Nos(z + g) + .9f, z + g));
+            }
+        }
+        b.Tube(zloto, P(M(xo), Nos(za) + .95f, za), P(M(xo), Nos(zb) + .95f, zb), .025f, 10);
+        b.Tube(ledFiolet, P(M(otwartaLewa ? xa - .004f : xb + .004f), Pod(za) + .04f, za), P(M(otwartaLewa ? xa - .004f : xb + .004f), Pod(zb) + .04f, zb), .01f, 6);
+        // the wall rail on the middle wall, on three brackets
+        b.Tube(zloto, P(M(xw), Nos(za) + .9f, za), P(M(xw), Nos(zb) + .9f, zb), .022f, 10);
+        float xs = otwartaLewa ? xb + .004f : xa - .004f;
+        for (int k = 0; k < 3; k++) { float z = Mathf.Lerp(za, zb, (k + .5f) / 3f); b.Tube(zloto, P(M(xs), Nos(z) + .86f, z), P(M(xw), Nos(z) + .88f, z), .008f, 6); }
+    }
+
     // a wall along X (plane z = c .. c + t) or along Z (plane x = c .. c + t) from a to e, y0..y1, with openings (u0, u1, head)
     static void Mur(BraxChampionsMeshBatch b, Material m, bool wzdluzX, float c, float t, float a, float e, float y0, float y1, params (float u0, float u1, float h)[] otwory)
     {
@@ -546,31 +614,40 @@ public static class BraxChampionsPuls
             float d0 = Mathf.Min(M(5.5f), M(6.7f)), d1 = Mathf.Max(M(5.5f), M(6.7f));
             Mur(b, sciana, true, 7f, .2f, Mathf.Min(M(Wall), M(7.2f)), Mathf.Max(M(Wall), M(7.2f)), y0, y1, (d0, d1, 2.3f));
         }
+        // (2.12 03:12 owner: "Ty to nazywasz schodami?" - the risers stood a step too low, under the treads: floating slats
+        // with gaps, a stepped underside, a bare steel tube for a rail, a black room without a light) the stairwell's walls in
+        // the corridor's black stone panels, storey by storey, and a lamp over each landing
+        for (int p = 0; p < 3; p++)
+        {
+            float y0 = Levels[p] - FFL0, y1 = p < 2 ? Levels[p + 1] - FFL0 - Slab : H;
+            float sx = prawa ? -1f : 1f, d0 = Mathf.Min(M(5.5f), M(6.7f)), d1 = Mathf.Max(M(5.5f), M(6.7f));
+            float xa = Mathf.Min(M(Wall), M(7f)), xe = Mathf.Max(M(Wall), M(7f));
+            OkladzinaY(b, false, M(Wall), sx, Wall, 7f, y0, y1);                                           // the outer side wall
+            OkladzinaY(b, true, Wall, 1f, xa, xe, y0, y1);                                                 // the front wall
+            OkladzinaY(b, false, M(7f), -sx, Wall, 7f, y0, y1, (3f, 4.6f, 2.3f));         // to the cloakroom / guards
+            OkladzinaY(b, true, 7f, -1f, xa, xe, y0, y1, (d0, d1, 2.3f));                                  // to the hall
+        }
         for (int p = 0; p < 2; p++)
         {
             float y0 = Levels[p] - FFL0, rise = (Levels[p + 1] - Levels[p]) / Risers[p]; int pol = Risers[p] / 2;
             float zA1 = StairZ + pol * Tread, yL = y0 + pol * rise;
-            // flight A (up, +Z) and flight B (up, -Z): stone treads on black risers
-            for (int i = 0; i < pol; i++)
-            {
-                float z0 = StairZ + i * Tread, yt = y0 + (i + 1) * rise;
-                Bx(posadzka, 3.8f, 5.3f, yt - .04f, yt, z0, z0 + Tread + .02f); Bx(czern, 3.82f, 5.28f, yt - rise, yt - .04f, z0 + Tread - .02f, z0 + Tread);
-                float zb = zA1 - i * Tread, yb = yL + (i + 1) * rise;
-                Bx(posadzka, 2.2f, 3.7f, yb - .04f, yb, zb - Tread - .02f, zb); Bx(czern, 2.22f, 3.68f, yb - rise, yb - .04f, zb - Tread, zb - Tread + .02f);
-            }
-            // the landing (to the room's back wall), its slab
-            Bx(posadzka, 2.2f, 5.3f, yL - .04f, yL, zA1, WellZ1); Bx(sufit, 2.2f, 5.3f, yL - .2f, yL - .04f, zA1, WellZ1);
+            // flight A (up, +Z, X 3.8..5.3, open on its X 5.3 side) and flight B (up, -Z, X 2.2..3.7, open on its X 2.2
+            // side): solid black marble flights - closed risers, a gold nosing and a warm step light on every step, a
+            // smooth underside, a glass balustrade with a gold rail on the open side, a gold wall rail on the middle wall
+            Bieg(b, prawa, 3.8f, 5.3f, StairZ, zA1, y0, pol, rise, false, y0);
+            Bieg(b, prawa, 2.2f, 3.7f, zA1, StairZ, yL, Risers[p] - pol, rise, true, y0);
+            // the landing (to the room's back wall), its slab in the same marble
+            Bx(posadzka, 2.2f, 5.3f, yL - .04f, yL, zA1, WellZ1); Bx(marmurBar, 2.2f, 5.3f, yL - .2f, yL - .04f, zA1, WellZ1);
+            Bx(zloto, 2.2f, 5.3f, yL - .012f, yL + .003f, zA1 - .004f, zA1 + .02f);                         // its gold nosing
             W.KolizjaMM(Mathf.Min(PX(M(2.2f)), PX(M(5.3f))) * K, Mathf.Max(PX(M(2.2f)), PX(M(5.3f))) * K, (FFL0 + yL - .2f) * K, (FFL0 + yL) * K, PZ(zA1) * K, PZ(WellZ1) * K);
             // the walking slopes
             W.Rampa(P(M(4.55f), yL, zA1) * K, P(M(4.55f), y0, StairZ) * K, FlightW * Skala * K);
             W.Rampa(P(M(2.95f), y0 + Risers[p] * rise, StairZ) * K, P(M(2.95f), yL, zA1) * K, FlightW * Skala * K);
-            // the middle wall between the flights (black, to the handrail's height over the upper flight) and the red-less
-            // rail: black posts, a steel handrail either side
-            Bx(czern, 3.7f, 3.8f, y0, yL + pol * rise + 1.0f, StairZ, zA1);
-            b.Tube(stal, P(M(5.26f), y0 + 1.0f, StairZ), P(M(5.26f), yL + 1.0f, zA1), .022f, 8);
-            b.Tube(stal, P(M(2.24f), yL + 1.0f, zA1), P(M(2.24f), yL + pol * rise + 1.0f, StairZ), .022f, 8);
-            // a violet LED line under each flight's outer edge
-            b.Tube(ledFiolet, P(M(5.32f), y0 + .06f, StairZ), P(M(5.32f), yL + .06f, zA1), .012f, 6);
+            // the middle wall between the flights in the same marble under a gold cap
+            float yw = yL + pol * rise + 1.0f;
+            Bx(marmurBar, 3.7f, 3.8f, y0, yw, StairZ, zA1); Bx(zloto, 3.69f, 3.81f, yw, yw + .02f, StairZ, zA1);
+            // a lamp over the landing
+            W.Lampa("PULS | schody " + (prawa ? "S2" : "S1") + " (półpiętro " + (p + 1) + ")", P(M(3.75f), yL + 2.2f, 5.9f) * K, 1.0f, 8f * K, new Color(1f, .9f, .78f)); Lampy++;
             // the well's balustrade on the storey above (round the opening, but where the flight arrives)
             float yu = Levels[p + 1] - FFL0;
             Balustrada(b, M(WellX1), WellZ1, M(WellX1), StairZ, yu);
