@@ -6,6 +6,7 @@ name: ARENA (osobna gra) - podglad WALKI Unity (zrzuty, bez APK)
 # Postacie, media i skorka sa brane z gotowych artefaktow przebiegu APK (bez ponownego eksportu).
 # Kod miasta nie jest uzywany ani zmieniany. Licencja Unity z sekretow tego repo.
 # Przebieg 1: wyglad zawodnikow (blade postacie), przeglad ciosow i combo.
+# Przebieg 2: areny jako nieruchome tlo (przebieg 1: VideoPlayer nie odtwarza H.264 na Linuksie, zadna walka sie nie wczytala).
 
 on:
   workflow_dispatch:
@@ -72,6 +73,22 @@ jobs:
           cp -r ui-skin/fonts/. arena/unity-arena/Assets/Arena/Resources/UiSkinFonts/
           rsync -a --exclude fonts --exclude skin-commit.txt --exclude arena-commit.txt ui-skin/ arena/unity-arena/Assets/StreamingAssets/UiSkin/
           du -sh arena/unity-arena/Assets
+      - name: Areny jako nieruchome tlo (gracz Linux nie odtwarza H.264)
+        run: |
+          sudo apt-get update >/dev/null && sudo apt-get install -y ffmpeg >/dev/null
+          python3 - <<'PY'
+          import json,os,subprocess
+          cat='arena/unity-arena/Assets/Arena/Resources/ArenaMediaCatalog.json'
+          media='arena/unity-arena/Assets/StreamingAssets/ArenaMedia'
+          data=json.load(open(cat,encoding='utf8'))
+          for a in data['arenas']:
+              if not a.get('video'):continue
+              still=os.path.splitext(a['video'])[0]+'-preview-still.png'
+              subprocess.run(['ffmpeg','-v','error','-y','-ss','0.5','-i',os.path.join(media,a['video']),'-frames:v','1',os.path.join(media,still)],check=True)
+              a['poster']=still;a['video']=''
+              print('nieruchome tlo',a['id'],still)
+          json.dump(data,open(cat,'w',encoding='utf8'),ensure_ascii=False)
+          PY
       - name: Zwolnij miejsce na dysku
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true

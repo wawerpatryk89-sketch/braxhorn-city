@@ -8,6 +8,7 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Szybki wariant: tylko zawodnicy z FIGHTERS, tekstury zmniejszone do 2048 (krotszy import).
 # Sluzy do pracy nad propozycja efektu SUPER COMBO (klatki fx-*.png do filmu). Efekt jest w grze wylaczony do akceptacji wlasciciela.
 # Przebieg 1: pierwsza wersja efektu.
+# Przebieg 2: areny jako nieruchome tlo (przebieg 1: VideoPlayer nie odtwarza H.264 na Linuksie).
 
 on:
   workflow_dispatch:
@@ -94,6 +95,22 @@ jobs:
                           im.thumbnail((2048,2048),Image.LANCZOS); im.save(p); print('2048',p)
           PY
           du -sh arena/unity-arena/Assets
+      - name: Areny jako nieruchome tlo (gracz Linux nie odtwarza H.264)
+        run: |
+          sudo apt-get update >/dev/null && sudo apt-get install -y ffmpeg >/dev/null
+          python3 - <<'PY'
+          import json,os,subprocess
+          cat='arena/unity-arena/Assets/Arena/Resources/ArenaMediaCatalog.json'
+          media='arena/unity-arena/Assets/StreamingAssets/ArenaMedia'
+          data=json.load(open(cat,encoding='utf8'))
+          for a in data['arenas']:
+              if not a.get('video'):continue
+              still=os.path.splitext(a['video'])[0]+'-preview-still.png'
+              subprocess.run(['ffmpeg','-v','error','-y','-ss','0.5','-i',os.path.join(media,a['video']),'-frames:v','1',os.path.join(media,still)],check=True)
+              a['poster']=still;a['video']=''
+              print('nieruchome tlo',a['id'],still)
+          json.dump(data,open(cat,'w',encoding='utf8'),ensure_ascii=False)
+          PY
       - name: Zwolnij miejsce na dysku
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
