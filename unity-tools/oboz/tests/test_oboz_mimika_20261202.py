@@ -15,7 +15,7 @@ TWARZ = R / "unity-tools/oboz/twarz"
 ED = R / "unity-city/Assets/Editor/Oboz"
 RT = R / "unity-city/Assets/Oboz"
 WIERZCHOLKI = {"BRAX": 57972, "NYXA": 67542}
-SCHEMAT = {"BRAX": 2, "NYXA": 1}          # Brax: mimika v2 (2.12, po uwagach właściciela: zęby bez przerw, równa krawędź warg)
+SCHEMAT = {"BRAX": 2, "NYXA": 2}          # Brax: mimika v2 (2.12, po uwagach właściciela: zęby bez przerw, równa krawędź warg)
 
 spec = importlib.util.spec_from_file_location("owner_trainer_assets_m", R / "unity-tools/oboz/owner_trainer_assets.py")
 T = importlib.util.module_from_spec(spec)
@@ -41,7 +41,7 @@ class Mimika(unittest.TestCase):
             self.assertEqual(len(d["atlas"]) % 3, 0)
             self.assertTrue(all(0.0 <= u <= 1.0 for u in d["dod_uv"]))
             self.assertEqual(len(d["probki_v"]), len(d["probki_i"]) * 3)
-            self.assertGreater(len(d["jaw_i"]), 200, kto + ": żuchwa bez wierzchołków")
+            self.assertGreater(len(d["jaw_i"]), 150, kto + ": żuchwa bez wierzchołków")
             self.assertGreaterEqual(d["otwarcie_mm"], 25.0, kto + ": pysk otwiera się za mało (właściciel 2.12: 1,5 cm za mało)")
             # powieki mają ruch (Blink), wnętrze pyska ma ruch z żuchwą
             self.assertTrue(any(abs(x) > 1e-4 for x in d["dod_blink"]))

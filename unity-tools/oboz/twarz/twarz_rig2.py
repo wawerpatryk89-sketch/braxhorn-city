@@ -434,7 +434,7 @@ class Twarz2:
         dz = []
         for gora in (True, False):
             u = z['gora' if gora else 'dol']
-            rz = [x for x in self._nasady if x[0] == gora]
+            rz = [x for x in self._nasady if x[0] == gora and float(self.kacik(x[1][2])) >= z.get('dziaslo_min_c', 0.0)]
             if not rz:
                 continue
             rz.sort(key=lambda x: x[1][2])

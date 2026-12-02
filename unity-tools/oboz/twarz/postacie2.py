@@ -46,6 +46,26 @@ BRAX = dict(
 )
 
 
+# Nyxa: ten sam pysk co v1 (szew 1,4665, zawias, 15°, powieki v1), poprawki jak u Braxa: zęby w rzędzie po łuku bez
+# przerw (mniejsze), krawędź warg po linii, wnętrze omija zęby, czarne źrenice.
+NYXA = dict(
+    usta=dict(y0=1.4665, k=0.0, kacik_z=0.033, kacik_pas=0.016, x_przod=0.232, os_x=0.232, zawias=(0.175, 1.492), kat=15.0,
+              pas=0.009, zuchwa_x=(0.168, 0.205), podbrodek_y=(1.40, 1.43), gardlo=(0.222, 1.4725, 1.4585), warga_gl=0.0035,
+              kolor_jamy=(78, 22, 26), kolor_podniebienia=(118, 44, 52), kolor_jezyka=(150, 62, 70),
+              jezyk=dict(dl=0.024, szer=0.022, wys=0.0045),
+              zeby=dict(zapas=0.0012, dziaslo_min_c=0.35, kolor=(230, 222, 200), kolor_nasady=(192, 170, 132), kolor_dziasla=(122, 54, 62),
+                        gora=dict(glebokosc=0.004, dziaslo_dy=0.0040, dziaslo_r=0.0015,
+                                  rzad=dict(szer_mm=0.0043, zakres=0.97, wys=0.0064, gleb=0.0029, szer=0.985, srodkowe=0.06, kacik_min=0.7)),
+                        dol=dict(glebokosc=0.0052, dziaslo_dy=-0.0038, dziaslo_r=0.0014,
+                                 rzad=dict(szer_mm=0.0041, zakres=0.95, wys=0.0052, gleb=0.0029, szer=0.985, srodkowe=0.04, kacik_min=0.7)))),
+    oczy_auto=dict(y=(1.54, 1.62), x0=0.17, prog=85, zapas_dl=0.004, zapas_wys=0.0035,
+                   inne=dict(odstep=0.0016, nad_k=1.3, rozciag=0.9)),
+    powieki_v1=True,
+    zrenice=dict(r=0.0029, owal=1.0, odstep=0.00045, kolor=(10, 9, 9), blysk_r=0.22, kolor_blysku=(225, 240, 225)),
+    srodek_twarzy=(0.245, 1.525, 0.0),
+)
+
+
 def zbuduj(kto, par):
     p = T.postac(kto); tex = T.tekstura(kto)
     P, N, UV, sw = T.bind_pozycje(p)
