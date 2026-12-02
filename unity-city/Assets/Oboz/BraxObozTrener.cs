@@ -19,6 +19,16 @@ using UnityEngine;
 ///
 /// Animacje: 8 klipów z paczki właściciela (Idle, Talk, Talk2, Point, Point2, Shout, Wave, Wave2), nałożone potokiem
 /// obozu z rozstawem ramion — w pomiarze na siatce ręce nie wchodzą w ciało (unity-tools/oboz/animacje/).
+///
+/// 2.12.2026, 04:14–04:48 (właściciel): „trener jako sędzia na sparingu”, „trenerowi masz charakter dać trenera, ma wołać
+/// zawodników, my musimy przybiegać, wykonywać polecenia, tam gdzie mówi mamy iść”:
+///  5. CHARAKTER: twardy, ale sprawiedliwy — woła na zbiórkę, dopinguje w trakcie (co 5 trafień na workach, czyste ciosy na
+///     tarczach), wytyka błędy, chwali krótko; kwestie losowane z kilku wariantów, żeby nie powtarzał się co chwilę.
+///  6. ZAWODNICY: Nyxa przybiega na zbiórkę i biegnie tam, gdzie trener każe (worki — trening w cieniu obok, tarcze — mata,
+///     sparing — ring); Brax i Nyxa odpowiadają (napis pod trenerem + ruch ust z mimiki na geometrii).
+///  7. SĘDZIA: na starcie każdej walki z Nyxą trener staje w ringu za linią walki (lokalne +Z ringu, poza zasięgiem ciosów),
+///     patrzy na parę, daje „BOKS!”, podpowiada w trakcie, na końcu ogłasza zwycięzcę; potem wraca na swoje miejsce, gdy
+///     gracz nie patrzy. Nie chodzi (brak sprawdzonych klipów chodu) — przestawia się tylko poza kadrem albo na starcie walki.
 /// NIEZWERYFIKOWANE: wygląd i ruch w Unity i na telefonie — ten kod nie był jeszcze uruchomiony w grze.
 /// </summary>
 public sealed class BraxObozTrener : MonoBehaviour
@@ -37,6 +47,9 @@ public sealed class BraxObozTrener : MonoBehaviour
     public Transform[] ringi = new Transform[0];
     public Vector3 punktTarcz;
     public bool saTarcze;
+    public Vector3 punktNyxy;               // mata tarcz: miejsce Nyxy (BraxObozTarcze.punktNyxy)
+    public BraxObozNyxa nyxa;               // biegnie tam, gdzie trener każe
+    public BraxObozTwarzRuch twarz;         // usta i mruganie trenera (kształty od GPT)
     public float zasiegRozmowy = 9f * K;
 
     public Stan StanTeraz { get; private set; }
@@ -49,23 +62,39 @@ public sealed class BraxObozTrener : MonoBehaviour
     bool skonczone, wskazal, pauza, powtorka;
     string mowa = "", grany = "";
     float mowaDo;
+    // odpowiedzi zawodników (drugi wiersz pod trenerem) i ruch ust
+    struct Kwestia { public float kiedy, sekundy; public string tekst; public BraxObozTwarzRuch twarz; }
+    readonly System.Collections.Generic.List<Kwestia> kwestie = new System.Collections.Generic.List<Kwestia>();
+    string odpowiedz = ""; float odpowiedzDo;
+    BraxObozTwarzRuch twarzBraxa, twarzNyxy;
+    // sędzia
+    bool sedzia, wrocDoDomu; BraxObozMiejsceWalki ringSedziego; float sedziaNastepne;
+    Vector3 domTrenera, nyxaStart; Quaternion domObrot; BraxObozMiejsceWalki domTurniejowy;
+    int doping;
+    readonly System.Random los = new System.Random();
 
     void OnEnable()
     {
         BraxWorek.TrafionyPrzezGracza += Worek;
         BraxMinigra.Rozpoczeta += MinigraStart; BraxMinigra.Cios += Cios; BraxMinigra.Zakonczona += MinigraKoniec;
         BraxObozWalka.Koniec += WalkaKoniec;
+        BraxObozWalka.Startuje += WalkaStart;
     }
     void OnDisable()
     {
         BraxWorek.TrafionyPrzezGracza -= Worek;
         BraxMinigra.Rozpoczeta -= MinigraStart; BraxMinigra.Cios -= Cios; BraxMinigra.Zakonczona -= MinigraKoniec;
         BraxObozWalka.Koniec -= WalkaKoniec;
+        BraxObozWalka.Startuje -= WalkaStart;
     }
     void Start()
     {
         if (!klipy || !gracz) { Debug.LogError("BRAXHORN_OBOZ_TRENER niepełne podłączenie", this); enabled = false; return; }
         StanTeraz = Stan.Czeka; Graj("Idle", true);
+        domTrenera = transform.position; domObrot = transform.rotation;
+        if (!twarz) twarz = GetComponentInChildren<BraxObozTwarzRuch>(true);
+        twarzBraxa = BraxObozTwarzRuch.Znajdz("BRAX"); twarzNyxy = BraxObozTwarzRuch.Znajdz("NYXA");
+        if (nyxa) { nyxaStart = nyxa.transform.position; domTurniejowy = nyxa.dom; }
         Debug.Log("BRAXHORN_OBOZ_TRENER gotowy: worków " + worki.Length + ", tarcze " + saTarcze + ", ringów " + ringi.Length);
     }
 
@@ -77,6 +106,8 @@ public sealed class BraxObozTrener : MonoBehaviour
         if (ZadanieTeraz != Zadanie.Worki) { Blad("NIE WORKI, BRAX! MIAŁO BYĆ: " + Nazwy[(int)ZadanieTeraz]); return; }
         if (BraxMinigra.Trwa) return;
         trafienia++; if (kop) kopniecia++;
+        if (trafienia % 5 == 0 && trafienia < CelTrafien && Time.time >= mowaDo)
+            Powiedz("TRENER: " + Los("DOBRZE! JESZCZE " + (CelTrafien - trafienia) + "!", "MOCNIEJ, Z BIODRA!", "NIE ZWALNIAJ, BRAX!", "TAK! RĘCE WRACAJĄ DO GARDY!"), 2.4f, "Talk2");
         if (trafienia >= CelTrafien && kopniecia < CelKopniec && Time.time - ostatnieUpomnienie > 6f)
         { ostatnieUpomnienie = Time.time; Powiedz("TRENER: DOŁÓŻ KOPNIĘCIA — " + kopniecia + "/" + CelKopniec, 3.5f, "Talk2"); }
         if (trafienia >= CelTrafien && kopniecia >= CelKopniec) skonczone = true;
@@ -92,6 +123,11 @@ public sealed class BraxObozTrener : MonoBehaviour
     {
         if (StanTeraz != Stan.Pilnuje || ZadanieTeraz != Zadanie.Tarcze) return;
         ostatniRuch = Time.time; ciosy++; if (zgodny) dobreCiosy++;
+        if (Time.time >= mowaDo && Time.time - ostatnieUpomnienie > 4f)
+        {
+            if (!zgodny) { ostatnieUpomnienie = Time.time; Powiedz("TRENER: " + Los("SŁUCHAJ, CO WOŁAM!", "NIE TO! SKUP SIĘ!", "WOŁAM JEDNO, BIJESZ DRUGIE!"), 2.2f, "Shout"); }
+            else if (++doping % 4 == 0) Powiedz("TRENER: " + Los("TAK! CZYSTO!", "TO JEST CIOS!", "DOBRZE, DALEJ!"), 2f, "Talk");
+        }
     }
     void MinigraKoniec(float wynik)
     {
@@ -103,6 +139,12 @@ public sealed class BraxObozTrener : MonoBehaviour
     }
     void WalkaKoniec(BraxObozWalka.Rodzaj rodzaj, int kto)
     {
+        if (sedzia)
+        {
+            Powiedz("SĘDZIA: KONIEC! " + (kto == 0 ? "WYGRYWA BRAX!" : kto == 1 ? "WYGRYWA NYXA!" : "REMIS!"), 4.5f, "Point");
+            if (kto == 0) Odpowiedz(1.6f, "NYXA: " + Los("NASTĘPNYM RAZEM CIĘ MAM.", "DOBRA WALKA, BRAX."), twarzNyxy, 1.6f);
+            else if (kto == 1) Odpowiedz(1.6f, "NYXA: " + Los("I CO, BRAX?", "GARDA, BRAX. GARDA."), twarzNyxy, 1.4f);
+        }
         if (StanTeraz != Stan.Pilnuje) return;
         ostatniRuch = Time.time;
         if (ZadanieTeraz != Zadanie.Sparing) { Blad("NIE RING, BRAX! MIAŁO BYĆ: " + Nazwy[(int)ZadanieTeraz]); return; }
@@ -124,6 +166,17 @@ public sealed class BraxObozTrener : MonoBehaviour
         if (pauza != gracz.Paused) { pauza = gracz.Paused; foreach (AnimationState s in klipy) s.speed = pauza ? 0f : 1f; }
         if (pauza) return;
         float dt = Mathf.Min(Time.deltaTime, .05f);
+        Kwestie();
+        if (sedzia)
+        {
+            if (walka && walka.Aktywna) { Sedziuj(dt); return; }
+            sedzia = false; wrocDoDomu = true;
+        }
+        if (wrocDoDomu && !Widac() && (gracz.transform.position - transform.position).magnitude > 6f * K)
+        {
+            wrocDoDomu = false;
+            transform.position = domTrenera; transform.rotation = domObrot;          // poza kadrem, bez przechodzenia przez przedmioty
+        }
         bool zajety = BraxMinigra.Trwa || BraxObozWalka.Trwa || walka && walka.Aktywna;
         if (grany != "Idle" && Time.time >= klipDo) Graj("Idle", true);
         Vector3 doGracza = gracz.transform.position - transform.position; doGracza.y = 0f;
@@ -141,7 +194,11 @@ public sealed class BraxObozTrener : MonoBehaviour
                 }
                 if (doGracza.magnitude <= zasiegRozmowy) Polecenie();
                 else if (Time.time - ostatnieWolanie > 25f && doGracza.magnitude < 60f * K)
-                { ostatnieWolanie = Time.time; Powiedz("TRENER WOŁA: BRAX, DO MNIE — DOSTANIESZ ZADANIE", 4f, "Wave"); }
+                {
+                    ostatnieWolanie = Time.time;
+                    Powiedz("TRENER WOŁA: " + Los("BRAX, NYXA — DO MNIE! JUŻ!", "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!", "BRAX! NYXA! DO MNIE, NIE MAM CAŁEGO DNIA!") + " DOSTANIECIE ZADANIE", 4f, "Wave");
+                    if (nyxa && nyxa.Idz(transform.position + transform.right * (1.7f * K), transform.position)) Odpowiedz(1.8f, "NYXA: " + Los("JUŻ IDĘ!", "BIEGNĘ, TRENERZE!"), twarzNyxy, 1.2f);
+                }
                 break;
 
             case Stan.Mowi:
@@ -184,7 +241,10 @@ public sealed class BraxObozTrener : MonoBehaviour
             : "BRAX, NYXA — DO RINGU! SPARING";
         if (powtorka) tekst = "JESZCZE RAZ. " + tekst;
         Powiedz("TRENER: " + tekst + dopisek, 6f, kolejne % 2 == 0 ? "Talk" : "Talk2");
-        StanTeraz = Stan.Mowi; stanDo = Time.time + 4.6f;
+        StanTeraz = Stan.Mowi; stanDo = Time.time + 4.6f; doping = 0;
+        Odpowiedz(2.6f, "NYXA: " + Los("TAK JEST, TRENERZE!", "ROBI SIĘ!", "JUŻ BIEGNĘ!"), twarzNyxy, 1.4f);
+        Odpowiedz(4.3f, "BRAX: " + Los("JASNE, TRENERZE!", "ZROZUMIAŁEM!", "LECIMY!"), twarzBraxa, 1.3f);
+        WyslijNyxe(z);
         Debug.Log("BRAXHORN_OBOZ_TRENER polecenie nr " + Polecen + ": " + Nazwy[(int)z] + (powtorka ? " (powtórka)" : ""));
     }
 
@@ -212,6 +272,8 @@ public sealed class BraxObozTrener : MonoBehaviour
         string uwagi = (bledy > 0 ? " · ZŁE STANOWISKO ×" + bledy : "") + (ponaglenia > 0 ? " · PONAGLANY ×" + ponaglenia : "");
         Powiedz("TRENER: OCENA " + o + "/6 · " + Nazwy[(int)ZadanieTeraz] + ": " + co + uwagi + " · " + Slowo(o), 7f, o >= 5 ? "Wave2" : o >= 3 ? "Talk2" : "Shout");
         OstatniaOcena = o; powtorka = o <= 2; if (!powtorka) kolejne++;
+        if (o >= 5) Odpowiedz(3.2f, "NYXA: " + Los("DOBRA ROBOTA, BRAX.", "NIEŹLE, MISTRZU."), twarzNyxy, 1.4f);
+        else if (o <= 2) Odpowiedz(3.2f, "BRAX: " + Los("DOBRA, JESZCZE RAZ.", "POPRAWIĘ TO."), twarzBraxa, 1.3f);
         StanTeraz = Stan.Ocenia; ocenaOd = -1f; skonczone = false;
         Debug.Log("BRAXHORN_OBOZ_TRENER ocena " + o + "/6 · " + Nazwy[(int)ZadanieTeraz] + " · " + co + uwagi);
     }
@@ -232,6 +294,125 @@ public sealed class BraxObozTrener : MonoBehaviour
         return naj;
     }
 
+    // ---------------- zawodnicy: Nyxa na stanowisko, odpowiedzi ----------------
+    void WyslijNyxe(Zadanie z)
+    {
+        if (!nyxa) return;
+        if (domTurniejowy) nyxa.dom = domTurniejowy;
+        if (z == Zadanie.Tarcze && saTarcze) { nyxa.Idz(punktNyxy, punktTarcz); return; }
+        if (z == Zadanie.Sparing)
+        {
+            var ring = NajblizszyRing();
+            if (ring)
+            {
+                nyxa.dom = ring;                                                       // AKCJA przy niej = walka w tym ringu
+                nyxa.Idz(ring.transform.position + ring.transform.right * (ring.polowa * .45f), ring.transform.position);
+                return;
+            }
+        }
+        if (CelPrzyWorku(out var cel, out var worek)) nyxa.Idz(cel, worek, true);   // trening w cieniu obok worków
+    }
+
+    BraxObozMiejsceWalki NajblizszyRing()
+    {
+        Vector3 skad = gracz ? gracz.transform.position : transform.position;
+        BraxObozMiejsceWalki naj = null; float d = float.MaxValue;
+        foreach (var t in ringi)
+        {
+            var m = t ? t.GetComponent<BraxObozMiejsceWalki>() : null;
+            if (!m) continue;
+            float x = (t.position - skad).sqrMagnitude; if (x < d) { d = x; naj = m; }
+        }
+        return naj;
+    }
+
+    /// Wolne miejsce 1,9 m od drugiego najbliższego worka (pierwszy jest dla Braxa) — Nyxa bije w powietrze, nie w worek.
+    bool CelPrzyWorku(out Vector3 cel, out Vector3 worek)
+    {
+        cel = worek = Vector3.zero;
+        Vector3 skad = gracz ? gracz.transform.position : transform.position;
+        Transform w1 = null, w2 = null; float d1 = float.MaxValue, d2 = float.MaxValue;
+        foreach (var t in worki)
+        {
+            if (!t) continue;
+            float x = (t.position - skad).sqrMagnitude;
+            if (x < d1) { w2 = w1; d2 = d1; w1 = t; d1 = x; } else if (x < d2) { w2 = t; d2 = x; }
+        }
+        var w = w2 ? w2 : w1;
+        if (!w) return false;
+        worek = w.position;
+        for (int i = 0; i < 8; i++)
+        {
+            var kier = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward;
+            var p = w.position + kier * (1.9f * K);
+            if (Physics.Raycast(p + Vector3.up * (1.5f * K), Vector3.down, out RaycastHit g, 3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) p.y = g.point.y;
+            if (Physics.CheckCapsule(p + Vector3.up * (.45f * K), p + Vector3.up * (1.5f * K), .3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) continue;
+            if (gracz && (gracz.transform.position - p).sqrMagnitude < (1.4f * K) * (1.4f * K)) continue;
+            cel = p; return true;
+        }
+        return false;
+    }
+
+    void Odpowiedz(float za, string tekst, BraxObozTwarzRuch kto, float sekundy)
+    {
+        kwestie.Add(new Kwestia { kiedy = Time.time + za, tekst = tekst, twarz = kto, sekundy = sekundy });
+    }
+
+    void Kwestie()
+    {
+        for (int i = kwestie.Count - 1; i >= 0; i--)
+        {
+            if (Time.time < kwestie[i].kiedy) continue;
+            var k = kwestie[i]; kwestie.RemoveAt(i);
+            odpowiedz = k.tekst; odpowiedzDo = Time.time + k.sekundy + 1.2f;
+            if (k.twarz) k.twarz.Mow(k.sekundy);
+        }
+    }
+
+    string Los(params string[] warianty) { return warianty[los.Next(warianty.Length)]; }
+
+    // ---------------- sędzia ----------------
+    void WalkaStart(BraxObozMiejsceWalki m, BraxObozWalka.Rodzaj r)
+    {
+        if (!m || !gracz) return;
+        sedzia = true; wrocDoDomu = false; ringSedziego = m;
+        transform.position = MiejsceSedziego(m);
+        var naPare = m.transform.position - transform.position; naPare.y = 0f;
+        if (naPare.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(naPare);
+        Powiedz("SĘDZIA: " + (r == BraxObozWalka.Rodzaj.Turniej ? "FINAŁ TURNIEJU! " : r == BraxObozWalka.Rodzaj.Sparing ? "SPARING! " : "TRENING! ") +
+                Los("RĘKAWICE DO GÓRY… BOKS!", "GOTOWI? BOKS!", "CZYSTA WALKA. BOKS!"), 3f, "Shout");
+        sedziaNastepne = Time.time + 8f;
+        Debug.Log("BRAXHORN_OBOZ_TRENER sędzia: " + m.nazwa + " · " + r);
+    }
+
+    /// Za linią walki (lokalne +Z ringu: kamera walki patrzy z −Z), 1,35 m od osi — poza zasięgiem ciosów i kopnięć.
+    static Vector3 MiejsceSedziego(BraxObozMiejsceWalki m)
+    {
+        float z = Mathf.Min(1.35f * K, m.obszar.y * .55f);
+        var p = m.transform.position + m.transform.forward * z;
+        if (Physics.Raycast(p + Vector3.up * (2.2f * K), Vector3.down, out RaycastHit g, 4f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+            p.y = g.point.y + .004f * K;
+        return p;
+    }
+
+    void Sedziuj(float dt)
+    {
+        if (grany != "Idle" && Time.time >= klipDo) Graj("Idle", true);
+        Obroc(walka.SrodekPary, dt);
+        if (Time.time < sedziaNastepne || Time.time < mowaDo) return;
+        Powiedz("SĘDZIA: " + Los("PRACA NÓG!", "GARDA WYŻEJ, BRAX!", "NYXA, NIE CZEKAJ!", "BIJ SERIAMI!", "CZYSTO, BEZ TRZYMANIA!", "ODDECH! RĘCE DO GÓRY!"),
+                2.6f, los.Next(2) == 0 ? "Point" : "Talk2");
+        sedziaNastepne = Time.time + 7f + (float)los.NextDouble() * 4f;
+    }
+
+    bool Widac()
+    {
+        var kam = gracz && gracz.view ? gracz.view : Camera.main;
+        if (!kam) return false;
+        var v = kam.WorldToViewportPoint(transform.position + Vector3.up * (1f * K));
+        return v.z > 0f && v.x > -.05f && v.x < 1.05f && v.y > -.05f && v.y < 1.05f && v.z < 45f * K;
+    }
+
     void Obroc(Vector3 cel, float dt)
     {
         Vector3 d = cel - transform.position; d.y = 0f;
@@ -240,6 +421,7 @@ public sealed class BraxObozTrener : MonoBehaviour
     void Powiedz(string tekst, float sekundy, string klip)
     {
         mowa = tekst; mowaDo = Time.time + sekundy;
+        if (twarz) twarz.Mow(Mathf.Min(sekundy * .7f, 3.4f));
         if (!string.IsNullOrEmpty(klip)) Graj(klip, false);
     }
     void Graj(string klip, bool petla)
@@ -265,16 +447,31 @@ public sealed class BraxObozTrener : MonoBehaviour
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint || !gracz || !gracz.ready || BraxEkranStartowy.Czeka) return;
-        if (BraxMinigra.Trwa || walka && walka.Aktywna) return;
-        string tekst = Time.time < mowaDo ? mowa : Status();
-        if (string.IsNullOrEmpty(tekst)) return;
+        bool wWalce = walka && walka.Aktywna;
+        if (BraxMinigra.Trwa && !(Time.time < odpowiedzDo)) return;
+        if (wWalce && !(sedzia && Time.time < mowaDo)) return;
+        string tekst = Time.time < mowaDo ? mowa : BraxMinigra.Trwa ? "" : Status();
+        bool jestOdp = Time.time < odpowiedzDo && !wWalce;
+        if (string.IsNullOrEmpty(tekst) && !jestOdp) return;
         GUI.depth = 6;
         var sa = BraxGui.BezpiecznyProstokat();
         float s = Mathf.Min(Screen.width, Screen.height), szer = Mathf.Min(sa.width - s * .08f, s * 1.5f);
         var styl = BraxGui.Styl(Mathf.RoundToInt(s * .03f), true, TextAnchor.MiddleCenter, true);
         float wys = Mathf.Max(s * .07f, BraxGui.Wysokosc(tekst, styl, szer - s * .05f) + s * .028f);
-        var r = new Rect(sa.x + (sa.width - szer) * .5f, sa.y + s * .118f, szer, wys);
-        BraxGui.Zaokraglony(r, s * .02f, Time.time < mowaDo ? BraxGui.Panel : BraxGui.SzkloMocne);
-        BraxGui.Napis(new Rect(r.x + s * .025f, r.y, r.width - s * .05f, r.height), tekst, styl, Time.time < mowaDo ? BraxGui.Akcent : BraxGui.Biel);
+        var r = new Rect(sa.x + (sa.width - szer) * .5f, sa.y + s * (wWalce ? .2f : .118f), szer, wys);
+        if (!string.IsNullOrEmpty(tekst))
+        {
+            BraxGui.Zaokraglony(r, s * .02f, Time.time < mowaDo ? BraxGui.Panel : BraxGui.SzkloMocne);
+            BraxGui.Napis(new Rect(r.x + s * .025f, r.y, r.width - s * .05f, r.height), tekst, styl, Time.time < mowaDo ? BraxGui.Akcent : BraxGui.Biel);
+        }
+        else r.height = 0f;
+        if (jestOdp)
+        {
+            var stylO = BraxGui.Styl(Mathf.RoundToInt(s * .026f), true, TextAnchor.MiddleCenter, true);
+            float wO = Mathf.Max(s * .055f, BraxGui.Wysokosc(odpowiedz, stylO, szer * .8f - s * .05f) + s * .02f);
+            var ro = new Rect(r.x + szer * .1f, r.y + r.height + s * .012f, szer * .8f, wO);
+            BraxGui.Zaokraglony(ro, s * .018f, BraxGui.SzkloMocne);
+            BraxGui.Napis(new Rect(ro.x + s * .02f, ro.y, ro.width - s * .04f, ro.height), odpowiedz, stylO, BraxGui.Biel);
+        }
     }
 }

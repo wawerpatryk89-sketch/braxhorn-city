@@ -28,6 +28,18 @@ public sealed class BraxObozWalka : MonoBehaviour
     public static bool Trwa { get; private set; }
     /// <summary>Koniec walki z wynikiem: rodzaj, zwycięzca (0 = Brax, 1 = Nyxa, −1 = remis). Słucha tego trener obozu.</summary>
     public static event System.Action<Rodzaj, int> Koniec;
+    /// <summary>Start walki (miejsce, rodzaj) — trener wchodzi do ringu jako sędzia (właściciel 2.12.2026).</summary>
+    public static event System.Action<BraxObozMiejsceWalki, Rodzaj> Startuje;
+    public BraxObozMiejsceWalki MiejsceTeraz => mecz != null ? miejsce : null;
+    /// <summary>Środek między zawodnikami (świat) — sędzia patrzy na parę.</summary>
+    public Vector3 SrodekPary
+    {
+        get
+        {
+            if (aktor[0] && aktor[1]) return (aktor[0].position + aktor[1].position) * .5f;
+            return miejsce ? miejsce.transform.position : transform.position;
+        }
+    }
     public bool Aktywna => mecz != null;
     public bool WynikNaEkranie => wynik.Length > 0;
     public bool MaChwyty { get; private set; }
@@ -111,6 +123,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         Trwa = true; kamGotowa = false; wynik = "";
         NowyMecz();
         Debug.Log("BRAXHORN_OBOZ_WALKA start " + r + " · " + m.nazwa + " · szerokość " + mecz.Width.ToString("0") + " px");
+        Startuje?.Invoke(m, r);
         return true;
     }
 

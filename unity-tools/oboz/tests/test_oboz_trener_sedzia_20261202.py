@@ -1,0 +1,66 @@
+"""OBÓZ — trener z charakterem, sędzia sparingu, Nyxa na polecenia (właściciel 2.12.2026, 04:14–04:48). Testy statyczne.
+
+Pilnują zachowania: trener woła zawodników i wysyła Nyxę na stanowisko polecenia, zawodnicy odpowiadają z ruchem ust,
+trener sędziuje każdą walkę (start, podpowiedzi, werdykt) z miejsca poza linią ciosów, Nyxa biegnie ruchem z Areny
+i nie przechodzi przez przeszkody (obejście albo pojawienie się poza kadrem), przy workach bije w powietrze z dala od worka.
+"""
+import re
+import unittest
+from pathlib import Path
+
+R = Path(__file__).resolve().parents[3]
+U = R / "unity-city/Assets"
+
+
+class TrenerSedzia(unittest.TestCase):
+    def setUp(self):
+        self.t = (U / "Oboz/BraxObozTrener.cs").read_text("utf-8")
+        self.n = (U / "Oboz/BraxObozNyxa.cs").read_text("utf-8")
+        self.w = (U / "Oboz/BraxObozWalka.cs").read_text("utf-8")
+        self.b = (U / "Editor/Oboz/BraxObozTrenerBudowa.cs").read_text("utf-8")
+
+    def test_sedzia_na_kazdej_walce(self):
+        self.assertIn("public static event System.Action<BraxObozMiejsceWalki, Rodzaj> Startuje;", self.w)
+        self.assertIn("Startuje?.Invoke(m, r);", self.w)
+        self.assertIn("BraxObozWalka.Startuje += WalkaStart;", self.t)
+        self.assertIn("BraxObozWalka.Startuje -= WalkaStart;", self.t)
+        for s in ("SĘDZIA: ", "BOKS!", "WYGRYWA BRAX!", "WYGRYWA NYXA!", "REMIS!", "Obroc(walka.SrodekPary, dt);"):
+            self.assertIn(s, self.t)
+        # miejsce sędziego: za linią walki (+Z ringu, kamera walki patrzy z −Z), w ringu, nie dalej niż 55 % połowy ringu
+        self.assertIn("float z = Mathf.Min(1.35f * K, m.obszar.y * .55f);", self.t)
+        self.assertIn("m.transform.position + m.transform.forward * z", self.t)
+        # napis sędziego widoczny w walce (niżej niż pasek walki)
+        self.assertIn("if (wWalce && !(sedzia && Time.time < mowaDo)) return;", self.t)
+
+    def test_charakter_i_zbiorka(self):
+        for s in ("BRAX, NYXA — DO MNIE! JUŻ!", "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!", "NIE ZWALNIAJ, BRAX!", "SŁUCHAJ, CO WOŁAM!",
+                  "TAK! CZYSTO!", "string Los(params string[] warianty)"):
+            self.assertIn(s, self.t)
+        self.assertIn("if (twarz) twarz.Mow(", self.t)                         # trener rusza ustami, gdy mówi
+
+    def test_zawodnicy_odpowiadaja_z_ruchem_ust(self):
+        self.assertIn('twarzBraxa = BraxObozTwarzRuch.Znajdz("BRAX"); twarzNyxy = BraxObozTwarzRuch.Znajdz("NYXA");', self.t)
+        self.assertIn("if (k.twarz) k.twarz.Mow(k.sekundy);", self.t)
+        self.assertGreaterEqual(self.t.count("Odpowiedz("), 6)
+        for s in ('"NYXA: "', '"BRAX: "'):
+            self.assertIn(s, self.t)
+
+    def test_nyxa_biegnie_tam_gdzie_kaze_trener(self):
+        self.assertIn("public bool Idz(Vector3 cel, Vector3 patrz, bool potemCien = false)", self.n)
+        self.assertIn('Konfiguracja.Has("RUN") ? "RUN"', self.n)                    # ruch z Areny, nie z biblioteki
+        self.assertIn("Physics.SphereCast(", self.n)                               # przeszkoda = obejście, nie przenikanie
+        self.assertIn("if (!Widac() && (dl > 7f * K || zablokowana > .4f", self.n)
+        self.assertIn("nyxa.Idz(punktNyxy, punktTarcz);", self.t)
+        self.assertIn("nyxa.dom = ring;", self.t)
+        self.assertIn("nyxa.Idz(cel, worek, true);", self.t)
+        # przy workach: 1,9 m od worka, wolne miejsce (bez dotyku worka)
+        self.assertIn("var p = w.position + kier * (1.9f * K);", self.t)
+        self.assertIn("Physics.CheckCapsule(p + Vector3.up * (.45f * K)", self.t)
+        self.assertIn("trener.nyxa = info.GetComponentsInChildren<BraxObozNyxa>(true)", self.b)
+        self.assertIn("trener.punktNyxy = tarcze.punktNyxy;", self.b)
+        # walka przejmuje Nyxę — bieg się kończy
+        self.assertRegex(self.n, r"Przejeta = true; wDrodze = false; cien = false;")
+
+
+if __name__ == "__main__":
+    unittest.main()

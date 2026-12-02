@@ -27,6 +27,12 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public Transform DlonL { get; private set; }
     public Transform DlonP { get; private set; }
     Vector3 domPozycja; Quaternion domObrot; string jednorazowa; bool rucham;
+    // 2.12.2026 (właściciel: „trener ma wołać zawodników, my musimy przybiegać, wykonywać polecenia, tam gdzie mówi mamy
+    // iść”): Nyxa biegnie tam, gdzie trener każe (do niego, na worki, na matę tarcz, do ringu). Bieg = ruch RUN z Areny;
+    // przeszkoda albo daleka droga poza kadrem = Nyxa pojawia się na miejscu, gdy gracz na nią nie patrzy.
+    Vector3 celDrogi, celPatrz; bool wDrodze, cien; float drogaOd, zablokowana, cienCo;
+    public bool WDrodze => wDrodze;
+    public bool NaMiejscu { get; private set; }
     public bool Gotowa => Konfiguracja != null && poza;
     public bool Przejeta { get; private set; }
 
@@ -61,6 +67,8 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         if (!Gotowa || Przejeta || (gracz && gracz.Paused)) { Widoczna(true); return; }
         float dt = Mathf.Min(Time.deltaTime, .1f);
         if (NaLapach) { PozaNaLapach(dt); return; }
+        if (wDrodze) { Droga(dt); return; }
+        if (cien) { Cien(dt); return; }
         bool blisko = false;
         if (gracz)
         {
@@ -83,11 +91,100 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         poza.transform.localScale = Vector3.one * (float)c.Scale;
     }
 
+    // ---------------- polecenia trenera: bieg na miejsce, trening w cieniu ----------------
+    /// <summary>Nyxa biegnie na wskazane miejsce i staje przodem do punktu `patrz`. Po dojściu: cien = trening w cieniu.</summary>
+    public bool Idz(Vector3 cel, Vector3 patrz, bool potemCien = false)
+    {
+        if (!Gotowa || Przejeta || NaLapach) return false;
+        celDrogi = cel; celPatrz = patrz; wDrodze = true; cien = potemCien; NaMiejscu = false;
+        drogaOd = Time.time; zablokowana = 0f; akcja = null; jednorazowa = null; Widoczna(true);
+        return true;
+    }
+
+    public void Stoj() { wDrodze = false; cien = false; akcja = null; jednorazowa = null; }
+
+    void Droga(float dt)
+    {
+        Vector3 d = celDrogi - transform.position; d.y = 0f;
+        float dl = d.magnitude;
+        if (dl < .35f * K) { Dojdz(); return; }
+        // daleko albo zablokowana, a gracz nie patrzy — pojawia się na miejscu (bez przenikania przez ściany)
+        if (!Widac() && (dl > 7f * K || zablokowana > .4f || Time.time - drogaOd > 20f)) { Dojdz(); return; }
+        Vector3 kier = d / dl;
+        float v = (dl > 1.6f * K ? 3.0f : 1.4f) * K;
+        float krok = Mathf.Min(dl, v * dt);
+        var start = transform.position + Vector3.up * (.9f * K);
+        if (Physics.SphereCast(start, .26f * K, kier, out RaycastHit h, krok + .25f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+        {
+            zablokowana += dt;
+            // spróbuj obejść bokiem
+            var bok = Quaternion.Euler(0f, zablokowana % 1.2f < .6f ? 50f : -50f, 0f) * kier;
+            if (!Physics.SphereCast(start, .26f * K, bok, out h, krok + .25f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+            { transform.position += bok * krok; kier = bok; }
+        }
+        else { zablokowana = Mathf.Max(0f, zablokowana - dt); transform.position += kier * krok; }
+        transform.position = NaGruncie(transform.position);
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(kier), 1f - Mathf.Exp(-dt * 10f));
+        string cel = v > 2f * K && Konfiguracja.Has("RUN") ? "RUN" : Konfiguracja.Has("WALK_FORWARD") ? "WALK_FORWARD" : "IDLE";
+        Graj(cel, dt, false);
+    }
+
+    void Dojdz()
+    {
+        wDrodze = false; NaMiejscu = true; akcja = null;
+        transform.position = NaGruncie(celDrogi);
+        var p = celPatrz - transform.position; p.y = 0f;
+        if (p.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(p);
+        cienCo = Time.time + 1.2f;
+    }
+
+    /// Trening w cieniu przy workach: garda z Areny i co chwilę cios/kopnięcie w powietrze, z dala od worka (bez dotyku).
+    void Cien(float dt)
+    {
+        if (jednorazowa == null && Time.time >= cienCo)
+        {
+            string[] ciosy = { "LIGHT_PUNCH", "DOUBLE_PUNCH", "LIGHT_KICK", "HOOK", "LIGHT_PUNCH", "TEEP" };
+            var c = ciosy[UnityEngine.Random.Range(0, ciosy.Length)];
+            if (Konfiguracja.Has(c)) jednorazowa = c;
+            cienCo = Time.time + UnityEngine.Random.Range(1.6f, 3.2f);
+        }
+        Graj(jednorazowa ?? (Konfiguracja.Has("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE"), dt, jednorazowa != null);
+    }
+
+    void Graj(string cel, float dt, bool cios)
+    {
+        if (akcja != cel) { akcja = cel; var a = Konfiguracja[cel]; zegar.Start(a, a.StartFrame); rucham = cios; }
+        zegar.Advance(dt * 1000.0, f => rucham ? CombatRules.ActionTempo(Konfiguracja.Character, zegar.Action, f) : CombatRules.ActionSpeed, f => true, !rucham);
+        if (rucham && zegar.Finished) { jednorazowa = null; rucham = false; akcja = null; }
+        czas += dt;
+        var c = zegar.Action;
+        poza.Sample(c.Id, zegar.PoseSeconds, czas, (float)c.TransitionMs / 1000f);
+        poza.transform.localPosition = Vector3.zero;          // w miejscu: ruch prowadzi obóz, nie przesunięcie z Areny
+        poza.transform.localRotation = Quaternion.identity;
+        poza.transform.localScale = Vector3.one * (float)c.Scale;
+    }
+
+    static Vector3 NaGruncie(Vector3 p)
+    {
+        if (Physics.Raycast(p + Vector3.up * (1.2f * K), Vector3.down, out RaycastHit g, 3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+            p.y = g.point.y + .004f * K;
+        return p;
+    }
+
+    bool Widac()
+    {
+        var kam = Camera.main;
+        if (!kam) return false;
+        var v = kam.WorldToViewportPoint(transform.position + Vector3.up * (1f * K));
+        return v.z > 0f && v.x > -.05f && v.x < 1.05f && v.y > -.05f && v.y < 1.05f && v.z < 45f * K;
+    }
+
     // ---------------- trening na łapach ----------------
     /// <summary>Nyxa przechodzi na matę stanowiska (pozycja, przodem do Braxa) i staje w gardzie z łapami.</summary>
     public bool Lapy(Vector3 pozycja, Vector3 doBraxa)
     {
         if (!Gotowa || Przejeta || NaLapach) return false;
+        wDrodze = false; cien = false;
         domPozycja = transform.position; domObrot = transform.rotation;
         transform.position = pozycja; doBraxa.y = 0f;
         if (doBraxa.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(doBraxa);
@@ -149,7 +246,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     // Walka przejmuje szkielet (dziecko aktora meczu) i oddaje go po wyjściu.
     public void Przejmij(Transform aktor)
     {
-        Przejeta = true;
+        Przejeta = true; wDrodze = false; cien = false;
         poza.transform.SetParent(aktor, false);
         poza.transform.localPosition = Vector3.zero; poza.transform.localRotation = Quaternion.identity; poza.transform.localScale = Vector3.one;
     }

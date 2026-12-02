@@ -147,7 +147,9 @@ public static class BraxObozTrenerBudowa
             trener.worki = info.bags.Where(b => b).Select(b => b.transform).ToArray();
             trener.ringi = info.GetComponentsInChildren<BraxObozMiejsceWalki>(true).Where(m => m).Select(m => m.transform).ToArray();
             var tarcze = info.GetComponentsInChildren<BraxObozTarcze>(true).FirstOrDefault(t => t);
-            trener.saTarcze = tarcze; if (tarcze) trener.punktTarcz = tarcze.punktBraxa;
+            trener.saTarcze = tarcze; if (tarcze) { trener.punktTarcz = tarcze.punktBraxa; trener.punktNyxy = tarcze.punktNyxy; }
+            trener.nyxa = info.GetComponentsInChildren<BraxObozNyxa>(true).FirstOrDefault(n => n);     // biega na polecenia trenera
+            trener.twarz = postac.GetComponentInChildren<BraxObozTwarzRuch>(true);
             if (!trener.klipy || trener.klipy.GetClip("Idle") == null) throw new InvalidOperationException("postać trenera bez klipu Idle");
             int klipow = Klipy.Count(n => trener.klipy.GetClip(n) != null);
             Debug.Log("BRAXHORN_OBOZ_TRENER postawiony: " + wariant + ", klipów " + klipow + "/" + Klipy.Length + ", miejsce " +

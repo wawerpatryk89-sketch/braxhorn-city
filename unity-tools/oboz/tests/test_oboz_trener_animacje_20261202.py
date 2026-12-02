@@ -176,7 +176,11 @@ class TrenerWObozie(unittest.TestCase):
     def test_trener_nie_chodzi_i_nie_jest_starym_npc(self):
         self.assertNotIn("BraxObozNpc", self.t.replace("///", ""))
         self.assertNotIn(".Move(", self.t)
-        self.assertNotIn("transform.position =", self.t)
+        # 2.12.2026, 04:14 (właściciel: „trener jako sędzia na sparingu”): trener przestawia się TYLKO do ringu na start walki
+        # i z powrotem na swoje miejsce poza kadrem — nie chodzi przez przedmioty.
+        import re
+        przestawienia = re.findall(r"transform\.position = ([A-Za-z]+)", self.t)
+        self.assertEqual(sorted(przestawienia), ["MiejsceSedziego", "domTrenera"])
         self.assertIn("root.AddComponent<CapsuleCollider>()", self.b)             # gracz nie przejdzie przez trenera
         self.assertIn("Physics.CheckCapsule(", self.b)                            # trener nie staje w przedmiocie
 
