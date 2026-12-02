@@ -67,6 +67,8 @@ public sealed class BraxObozTrener : MonoBehaviour
     readonly System.Collections.Generic.List<Kwestia> kwestie = new System.Collections.Generic.List<Kwestia>();
     string odpowiedz = ""; float odpowiedzDo;
     BraxObozTwarzRuch twarzBraxa, twarzNyxy;
+    // głosy (BraxObozGlosy): nagranie ostatnio wylosowanej kwestii, źródła dźwięku na postaciach
+    string ostatniaKwestia; AudioSource glosTrenera, glosBraxa, glosNyxy;
     // sędzia
     bool sedzia, wrocDoDomu; BraxObozMiejsceWalki ringSedziego; float sedziaNastepne;
     Vector3 domTrenera, nyxaStart; Quaternion domObrot; BraxObozMiejsceWalki domTurniejowy;
@@ -94,6 +96,9 @@ public sealed class BraxObozTrener : MonoBehaviour
         domTrenera = transform.position; domObrot = transform.rotation;
         if (!twarz) twarz = GetComponentInChildren<BraxObozTwarzRuch>(true);
         twarzBraxa = BraxObozTwarzRuch.Znajdz("BRAX"); twarzNyxy = BraxObozTwarzRuch.Znajdz("NYXA");
+        glosTrenera = BraxObozGlosy.Zrodlo(gameObject, 45f * K); if (twarz) twarz.glos = glosTrenera;
+        if (gracz) { glosBraxa = BraxObozGlosy.Zrodlo(gracz.gameObject, 30f * K); if (twarzBraxa) twarzBraxa.glos = glosBraxa; }
+        if (nyxa) { glosNyxy = BraxObozGlosy.Zrodlo(nyxa.gameObject, 30f * K); if (twarzNyxy) twarzNyxy.glos = glosNyxy; }
         if (nyxa) { nyxaStart = nyxa.transform.position; domTurniejowy = nyxa.dom; }
         Debug.Log("BRAXHORN_OBOZ_TRENER gotowy: worków " + worki.Length + ", tarcze " + saTarcze + ", ringów " + ringi.Length);
     }
@@ -141,7 +146,8 @@ public sealed class BraxObozTrener : MonoBehaviour
     {
         if (sedzia)
         {
-            Powiedz("SĘDZIA: KONIEC! " + (kto == 0 ? "WYGRYWA BRAX!" : kto == 1 ? "WYGRYWA NYXA!" : "REMIS!"), 4.5f, "Point");
+            ostatniaKwestia = BraxObozKwestie.SedziaKoniec[kto == 0 ? 0 : kto == 1 ? 1 : 2];
+            Powiedz("SĘDZIA: " + ostatniaKwestia, 4.5f, "Point");
             if (kto == 0) { Odpowiedz(1.6f, "NYXA: " + Los(BraxObozKwestie.NyxaPrzegrala), twarzNyxy, 1.6f); Odpowiedz(3.4f, "BRAX: " + Los(BraxObozKwestie.BraxWygral), twarzBraxa, 1.4f); }
             else if (kto == 1) { Odpowiedz(1.6f, "NYXA: " + Los(BraxObozKwestie.NyxaWygrala), twarzNyxy, 1.4f); Odpowiedz(3.4f, "BRAX: " + Los(BraxObozKwestie.BraxPrzegral), twarzBraxa, 1.4f); }
         }
@@ -372,11 +378,15 @@ public sealed class BraxObozTrener : MonoBehaviour
             if (Time.time < kwestie[i].kiedy) continue;
             var k = kwestie[i]; kwestie.RemoveAt(i);
             odpowiedz = k.tekst; odpowiedzDo = Time.time + k.sekundy + 1.2f;
-            if (k.twarz) k.twarz.Mow(k.sekundy);
+            int dwukropek = k.tekst.IndexOf(": ", System.StringComparison.Ordinal);
+            string kto = dwukropek > 0 ? k.tekst.Substring(0, dwukropek) : "";
+            float nagranie = BraxObozGlosy.Mow(kto, dwukropek > 0 ? k.tekst.Substring(dwukropek + 2) : k.tekst, kto == "NYXA" ? glosNyxy : glosBraxa);
+            if (nagranie > 0f) odpowiedzDo = Mathf.Max(odpowiedzDo, Time.time + nagranie + .8f);
+            if (k.twarz) k.twarz.Mow(nagranie > 0f ? nagranie : k.sekundy);
         }
     }
 
-    string Los(params string[] warianty) { return warianty.Length == 0 ? "" : warianty[los.Next(warianty.Length)]; }
+    string Los(params string[] warianty) { return ostatniaKwestia = warianty.Length == 0 ? "" : warianty[los.Next(warianty.Length)]; }
 
     // ---------------- sędzia ----------------
     void WalkaStart(BraxObozMiejsceWalki m, BraxObozWalka.Rodzaj r)
@@ -428,7 +438,9 @@ public sealed class BraxObozTrener : MonoBehaviour
     void Powiedz(string tekst, float sekundy, string klip)
     {
         mowa = tekst; mowaDo = Time.time + sekundy;
-        if (twarz) twarz.Mow(Mathf.Min(sekundy * .7f, 3.4f));
+        float nagranie = ostatniaKwestia != null && tekst.Contains(ostatniaKwestia) ? BraxObozGlosy.Mow("TRENER", ostatniaKwestia, glosTrenera) : 0f;
+        ostatniaKwestia = null;
+        if (twarz) twarz.Mow(nagranie > 0f ? nagranie : Mathf.Min(sekundy * .7f, 3.4f));
         if (!string.IsNullOrEmpty(klip)) Graj(klip, false);
     }
     void Graj(string klip, bool petla)

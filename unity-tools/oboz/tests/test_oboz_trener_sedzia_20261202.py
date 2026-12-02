@@ -48,7 +48,20 @@ class TrenerSedzia(unittest.TestCase):
 
     def test_zawodnicy_odpowiadaja_z_ruchem_ust(self):
         self.assertIn('twarzBraxa = BraxObozTwarzRuch.Znajdz("BRAX"); twarzNyxy = BraxObozTwarzRuch.Znajdz("NYXA");', self.t)
-        self.assertIn("if (k.twarz) k.twarz.Mow(k.sekundy);", self.t)
+        self.assertIn("if (k.twarz) k.twarz.Mow(nagranie > 0f ? nagranie : k.sekundy);", self.t)
+
+    def test_glosy_nagrania_kwestii(self):
+        g = (U / "Oboz/BraxObozGlosy.cs").read_text("utf-8")
+        b = (U / "Editor/Oboz/BraxObozGlosyBudowa.cs").read_text("utf-8")
+        a = (U / "Editor/Oboz/BraxObozActors.cs").read_text("utf-8")
+        self.assertIn("public static float Mow(string kto, string tekst, AudioSource zrodlo)", g)
+        self.assertIn('BraxObozGlosy.Mow("TRENER", ostatniaKwestia, glosTrenera)', self.t)
+        self.assertIn("twarz.glos = glosTrenera", self.t)                    # usta trenera za głośnością nagrania
+        self.assertIn('foreach (var kto in new[] { "TRENER", "BRAX", "NYXA" })', b)
+        self.assertNotIn("throw ", b, "brak nagrań nie może zatrzymać buildu")
+        self.assertIn("BraxObozGlosyBudowa.Podepnij(info.gameObject);", a)
+        for p in ("Oboz/BraxObozGlosy.cs", "Editor/Oboz/BraxObozGlosyBudowa.cs", "Oboz/BraxObozKwestie.cs"):
+            self.assertTrue((U / (p + ".meta")).is_file(), p)
         self.assertGreaterEqual(self.t.count("Odpowiedz("), 6)
         for s in ('"NYXA: "', '"BRAX: "'):
             self.assertIn(s, self.t)

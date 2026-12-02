@@ -38,6 +38,7 @@ public static class BraxObozKwestie
     // sędzia
     public static readonly string[] SedziaStart = {
         "DOTKNIJCIE RĘKAWIC… BOKS!",  "RĘKAWICE DO GÓRY… BOKS!", "GOTOWI? BOKS!", "CZYSTA WALKA. BOKS!", "ŻADNYCH BRUDNYCH ZAGRAŃ. BOKS!" };
+    public static readonly string[] SedziaKoniec = { "KONIEC! WYGRYWA BRAX!", "KONIEC! WYGRYWA NYXA!", "KONIEC! REMIS!" };
     public static readonly string[] SedziaWTrakcie = {
         "PRACA NÓG!", "GARDA WYŻEJ, BRAX!", "NYXA, NIE CZEKAJ!", "BIJ SERIAMI!", "CZYSTO, BEZ TRZYMANIA!", "ODDECH! RĘCE DO GÓRY!",
         "BRAX, SKRACAJ DYSTANS!", "NYXA, KONTRUJ!", "NIE CHOWAJ SIĘ, PRACUJ!", "STOP… BOKS!" };

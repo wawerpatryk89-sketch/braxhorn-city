@@ -110,6 +110,7 @@ public static class BraxObozActors
             // ---------------- TRENER (właściciel 2.12.2026) — dodatek: brak paczki albo błąd budowy nie zatrzymuje obozu ----------------
             try { BraxObozTrenerBudowa.Postaw(info, player, walka, K); }
             catch (Exception e) { BraxBuildQuality.Warn("OBOZ_TRENER_POMINIETY " + e.Message); }
+            BraxObozGlosyBudowa.Podepnij(info.gameObject);   // głosy kwestii (2.12.2026) — brak nagrań = napisy i ruch ust
 
             info.gameObject.AddComponent<BraxObozFootprintTrail>().Configure(player, Array.Empty<BraxObozNpc>());
             foreach (var station in info.GetComponentsInChildren<BraxObozTrainingStation>(true)) station.player = player;
