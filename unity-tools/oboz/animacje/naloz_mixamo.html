@@ -10,7 +10,11 @@
 //   3. biodra: wysokość z klipu × (biodra nad palcami stopy modelu / to samo w klipie, oba w pozie T) + wysokość stawu
 //      palców modelu nad podeszwą buta (z siatki); podłoże klipu = najniższy staw palców stopy w całym klipie; na koniec
 //      stała poprawka wysokości na klip: najniższy punkt SIATKI w całym klipie leży dokładnie na podłożu (0 mm),
-//   4. pozycje i skale pozostałych kości NIE są ruszane — długości kości modelu zostają co do setnej milimetra.
+//   4. pozycje i skale pozostałych kości NIE są ruszane — długości kości modelu zostają co do setnej milimetra,
+//   5. ODSUN(): blokada ciała dla rąk — w każdej klatce (30/s) ramię jest obracane w barku o najmniejszy kąt, przy którym
+//      dłoń i przedramię nie wchodzą w tułów, głowę ani nogi (obrót wokół osi r × n: r = bark→najgłębszy punkt,
+//      n = normalna skóry ciała w tym miejscu); poprawka zapisana w układzie klatki piersiowej, poszerzona w czasie
+//      (±0,13 s) i wygładzona (σ = 0,1 s), potem druga runda na resztki. Długości kości dalej bez zmian.
 // SPRAWDZ(): długości kości, zgodność kierunków kończyn z klipem, stopy względem podłoża, DŁONIE I PRZEDRAMIONA W CIELE
 // (docs/zasady/ZASADA_BEZ_PRZENIKANIA_POSTACI_20261201.md) — na skórowanej siatce, klatka po klatce.
 import * as THREE from 'three'
@@ -71,10 +75,12 @@ async function klip(sciezka){ if(klipy[sciezka]) return klipy[sciezka]
   let dol=1e9; const M=Math.min(N,60); for(let i=0;i<=M;i++){ ustaw(k,clip.duration*i/M); dol=Math.min(dol,najnizszyPunkt()) }
   k.korekta=-dol; return k }
 function najnizszyPunkt(){ let d=1e9; for(const g of grupy){ const {P}=skora(g,true); for(let i=1;i<P.length;i+=3) if(P[i]<d) d=P[i] } return d }
-function ustaw(k,t){ k.mixer.setTime(Math.min(k.clip.duration-.001,t)); k.a.updateMatrixWorld(true)
+function ustaw(k,t,bezOdsuniecia){ k.mixer.setTime(Math.min(k.clip.duration-.001,t)); k.a.updateMatrixWorld(true)
   const f=biodraC/k.ng, h=wp(k.m.Hips), ps=new THREE.Vector3(0,(h.y-k.ziemia)*f+palceNadPodeszwa+k.korekta,0)
   C.m.Hips.position.copy(C.m.Hips.parent.worldToLocal(ps)); C.m.Hips.updateMatrixWorld(true)
   for(const n of kolej){ if(k.m[n]) ustawSwiat(C.m[n], wq(k.m[n]).multiply(k.T[n].clone().invert()).multiply(C.T[n])) }
+  if(k.odsun&&!bezOdsuniecia){ const x=Math.min(k.odsun.F,Math.max(0,t*30)), i=Math.min(k.odsun.F-1,Math.floor(x)), u=x-i
+    for(const b of [1,2]){ const c=k.odsun.c[b]; zastosuj(b,[0,1,2].map(j=>c[i*3+j]*(1-u)+c[Math.min(k.odsun.F,i+1)*3+j]*u)) } }
   os.updateMatrixWorld(true); return {f,h} }
 window.POZA=async(sciezka,ulamek,oko,cel,szkielet,sek)=>{ const k=await klip(sciezka), {f,h}=ustaw(k,sek!=null?sek:ulamek*k.clip.duration)
   if(szkielet){ const P=[]
@@ -113,5 +119,58 @@ window.SPRAWDZ=async(sciezka,probek)=>{ const k=await klip(sciezka), D=k.clip.du
   return {s:+D.toFixed(2),sciezek:k.clip.tracks.length,kosciKlipu:Object.keys(k.m).length,wspolne:k.wspolne,spoczynekOdT:+k.odT.toFixed(1),
     dlugoscKosciMm:+(dl*1000).toFixed(3),kierunekKonczynSt:+kr.toFixed(3),korektaWysokosciCm:+(k.korekta*100).toFixed(1),podeszwaNadPodlozemCm:[+(stMin*100).toFixed(1),+(stMax*100).toFixed(1)],
     biodraM:[+bMin.toFixed(2),+bMax.toFixed(2)],drogaM:+droga.toFixed(2),rekaWCieleCm:[+(cL*100).toFixed(1),+(cP*100).toFixed(1)],najgorszaS:+tC.toFixed(2),probek:N+1} }
+// ---------------- ODSUNIĘCIE RĄK OD CIAŁA (blokada ciała) ----------------
+const S0=siatki[0], g0=grupy[0], ix0=S0.geometry.index, nT=(ix0?ix0.count:g0.n)/3, wi=t=>ix0?ix0.getX(t):t
+const iR=[null,[],[]], iC=[], tC=[], doSkory=new Set()
+for(let i=0;i<g0.n;i++){ const t=g0.typ[i]; if(t===3)iC.push(i); else if(t)iR[t].push(i) }
+for(let t=0;t<nT;t++){ const a=wi(t*3),b=wi(t*3+1),c=wi(t*3+2); if(g0.typ[a]===3||g0.typ[b]===3||g0.typ[c]===3){ tC.push(a,b,c); doSkory.add(a).add(b).add(c) } }
+const iS=[...doSkory], Pw=new Float32Array(g0.n*3), Nw=new Float32Array(g0.n*3), _v=V(), RK=.03
+function skin(lista){ for(const i of lista){ S0.getVertexPosition(i,_v); _v.applyMatrix4(S0.matrixWorld); Pw[i*3]=_v.x; Pw[i*3+1]=_v.y; Pw[i*3+2]=_v.z } }
+let gmin=[0,0,0], gn=[1,1,1], gstart=null; const gitems=new Int32Array(iC.length)
+const kom=i=>Math.floor((Pw[i*3]-gmin[0])/RK)+gn[0]*(Math.floor((Pw[i*3+1]-gmin[1])/RK)+gn[1]*Math.floor((Pw[i*3+2]-gmin[2])/RK))
+function cialo(){ skin(iS); Nw.fill(0)
+  for(let t=0;t<tC.length;t+=3){ const a=tC[t]*3,b=tC[t+1]*3,c=tC[t+2]*3, ex=Pw[b]-Pw[a],ey=Pw[b+1]-Pw[a+1],ez=Pw[b+2]-Pw[a+2], dx=Pw[c]-Pw[a],dy=Pw[c+1]-Pw[a+1],dz=Pw[c+2]-Pw[a+2]
+    const nx=ey*dz-ez*dy, ny=ez*dx-ex*dz, nz=ex*dy-ey*dx; for(const q of [a,b,c]){ Nw[q]+=nx; Nw[q+1]+=ny; Nw[q+2]+=nz } }
+  const a=[1e9,1e9,1e9], b=[-1e9,-1e9,-1e9]; for(const i of iC) for(let c=0;c<3;c++){ const v=Pw[i*3+c]; if(v<a[c])a[c]=v; if(v>b[c])b[c]=v }
+  gmin=a; gn=[0,1,2].map(c=>Math.floor((b[c]-a[c])/RK)+1); const nc=gn[0]*gn[1]*gn[2]; gstart=new Int32Array(nc+1)
+  for(const i of iC) gstart[kom(i)+1]++; for(let c=0;c<nc;c++) gstart[c+1]+=gstart[c]; const poz=gstart.slice(0,nc); for(const i of iC) gitems[poz[kom(i)]++]=i }
+function najglebiej(b){ let gl=0, bi=-1, bj=-1
+  for(const i of iR[b]){ const x=Pw[i*3],y=Pw[i*3+1],z=Pw[i*3+2], cx=Math.floor((x-gmin[0])/RK), cy=Math.floor((y-gmin[1])/RK), cz=Math.floor((z-gmin[2])/RK); let best=.0036, j0=-1
+    for(let c=Math.max(0,cz-2);c<=Math.min(gn[2]-1,cz+2);c++) for(let d=Math.max(0,cy-2);d<=Math.min(gn[1]-1,cy+2);d++) for(let a=Math.max(0,cx-2);a<=Math.min(gn[0]-1,cx+2);a++){
+      const q=a+gn[0]*(d+gn[1]*c); for(let e=gstart[q];e<gstart[q+1];e++){ const j=gitems[e], dx=x-Pw[j*3],dy=y-Pw[j*3+1],dz=z-Pw[j*3+2], dd=dx*dx+dy*dy+dz*dz; if(dd<best){best=dd;j0=j} } }
+    if(j0<0) continue; const nl=Math.hypot(Nw[j0*3],Nw[j0*3+1],Nw[j0*3+2])||1, g=-((x-Pw[j0*3])*Nw[j0*3]+(y-Pw[j0*3+1])*Nw[j0*3+1]+(z-Pw[j0*3+2])*Nw[j0*3+2])/nl
+    if(g>gl){ gl=g; bi=i; bj=j0 } }
+  if(bi<0) return {gl:0}; const nl=Math.hypot(Nw[bj*3],Nw[bj*3+1],Nw[bj*3+2])||1
+  return {gl, p:new THREE.Vector3(Pw[bi*3],Pw[bi*3+1],Pw[bi*3+2]), n:new THREE.Vector3(Nw[bj*3]/nl,Nw[bj*3+1]/nl,Nw[bj*3+2]/nl)} }
+const ramie=b=>C.m[(b===1?'Left':'Right')+'Arm']
+const naWektor=q=>{ if(q.w<0) q.set(-q.x,-q.y,-q.z,-q.w); const s=Math.hypot(q.x,q.y,q.z); if(s<1e-9) return [0,0,0]; const a=2*Math.atan2(s,q.w)/s; return [q.x*a,q.y*a,q.z*a] }
+const zWektora=c=>{ const a=Math.hypot(c[0],c[1],c[2]); return a<1e-9?K4():K4().setFromAxisAngle(new THREE.Vector3(c[0]/a,c[1]/a,c[2]/a),a) }
+function zastosuj(b,c){ if(Math.hypot(c[0],c[1],c[2])<1e-7) return; const S=wq(C.m.Spine2), r=ramie(b); ustawSwiat(r, S.clone().multiply(zWektora(c)).multiply(S.clone().invert()).multiply(wq(r))) }
+// najmniejszy obrót ramienia w barku, po którym ręka nie wchodzi w ciało; zwraca poprawkę w układzie klatki piersiowej
+// każdy krok jest sprawdzany: jeśli po obrocie ręka siedzi głębiej niż przed nim, krok jest cofany i skracany o połowę
+function rozwiaz(b){ const r=ramie(b), q0=wq(r); skin(iR[b]); let d=najglebiej(b), krok=1; rozwiaz.reszta=d.gl
+  for(let it=0;it<24&&d.gl>.002&&krok>.06;it++){
+    const rr=d.p.clone().sub(wp(r)), os_=rr.clone().cross(d.n); if(os_.lengthSq()<1e-10) break
+    const przed=r.quaternion.clone()
+    ustawSwiat(r, K4().setFromAxisAngle(os_.normalize(),krok*Math.min((d.gl+.004)/rr.length(),4/ST)).multiply(wq(r)))
+    skin(iR[b]); const n=najglebiej(b)
+    if(n.gl<d.gl-1e-5) d=n; else { r.quaternion.copy(przed); r.updateMatrixWorld(true); krok*=.5 } }
+  skin(iR[b]); rozwiaz.reszta=najglebiej(b).gl
+  const S=wq(C.m.Spine2); return naWektor(S.clone().invert().multiply(wq(r).multiply(q0.invert())).multiply(S)) }
+function wygladz(c,F,okno,sigma){ const w=new Float32Array(c.length), o=new Float32Array(c.length), dl=i=>Math.hypot(c[i*3],c[i*3+1],c[i*3+2])
+  for(let i=0;i<=F;i++){ let m=i; for(let j=Math.max(0,i-okno);j<=Math.min(F,i+okno);j++) if(dl(j)>dl(m)) m=j; for(let q=0;q<3;q++) w[i*3+q]=c[m*3+q] }
+  const R=Math.ceil(sigma*3); for(let i=0;i<=F;i++){ let s=0; for(let j=-R;j<=R;j++){ const k=Math.min(F,Math.max(0,i+j)), g=Math.exp(-j*j/(2*sigma*sigma)); s+=g; for(let q=0;q<3;q++) o[i*3+q]+=w[k*3+q]*g } for(let q=0;q<3;q++) o[i*3+q]/=s }
+  return o }
+window.ODSUN=async sciezka=>{ const k=await klip(sciezka), F=Math.max(1,Math.round(k.clip.duration*30)), t0=performance.now(); k.odsun=null
+  let c=[null,new Float32Array((F+1)*3),new Float32Array((F+1)*3)], przed=0, surowo=0
+  for(let i=0;i<=F;i++){ ustaw(k,i/30,true); cialo(); for(const b of [1,2]){ skin(iR[b]); przed=Math.max(przed,najglebiej(b).gl); c[b].set(rozwiaz(b),i*3); surowo=Math.max(surowo,rozwiaz.reszta) } }
+  for(const b of [1,2]) c[b]=wygladz(c[b],F,4,3)
+  // druga runda: resztki po wygładzeniu
+  k.odsun={F,c}; const e=[null,new Float32Array((F+1)*3),new Float32Array((F+1)*3)]
+  for(let i=0;i<=F;i++){ ustaw(k,i/30); cialo(); for(const b of [1,2]){ const S=wq(C.m.Spine2), x=zWektora(rozwiaz(b)).multiply(zWektora([c[b][i*3],c[b][i*3+1],c[b][i*3+2]])); e[b].set(naWektor(x),i*3) } }
+  for(const b of [1,2]) c[b]=wygladz(e[b],F,2,1.5)
+  k.odsun={F,c}; let po=0, kat=0
+  for(let i=0;i<=F;i++){ ustaw(k,i/30); cialo(); for(const b of [1,2]){ skin(iR[b]); po=Math.max(po,najglebiej(b).gl); kat=Math.max(kat,Math.hypot(c[b][i*3],c[b][i*3+1],c[b][i*3+2])*ST) } }
+  return {klatek:F+1,przedCm:+(przed*100).toFixed(1),bezWygladzaniaCm:+(surowo*100).toFixed(2),poCm:+(po*100).toFixed(2),najwiekszyObrotSt:+kat.toFixed(1),sekund:+((performance.now()-t0)/1000).toFixed(1)} }
 window.GOTOWE=true
 </script></body></html>

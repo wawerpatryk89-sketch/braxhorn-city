@@ -44,6 +44,10 @@ niezależny wzorzec pozy. Przeglądarka: zmienna `BRAX_CHROMIUM` albo domyślna 
 - **ręka w ciele ponad próg w 24 z 27 klipów** (do 6 cm: Idle, Talk3, Clap, SeatedTalk, Sitting; 0,9–4,5 cm w pozostałych;
   czyste: Wave, SquatDemo, Walk). Trener jest szerszy niż szkielet, na którym nagrano ruch, więc opuszczone ręce
   wchodzą w uda i biodra. **Do zrobienia:** odsunięcie ramienia w narzędziu, potem ten sam ruch w grze.
+- **`ODSUN()` — odsunięcie rąk od ciała, W TOKU, próg 0,5 cm NIE jest jeszcze spełniony.** Obrót ramienia w barku
+  (każdy krok sprawdzany na siatce, wygładzony w czasie) na trzech klipach próbnych: Talk3 5,9 → 1,1 cm (obrót do
+  17,4°), Talk 3,7 → 2,8 cm, Point 3,0 → 2,8 cm. Sam bark nie wystarcza — potrzebny jeszcze łokieć i obejrzenie
+  resztek z bliska. Do tego czasu `"odsun"` w zadaniach jest tylko do prób; plansze i raport są BEZ odsunięcia.
 - `Clap` zaczyna i kończy w siadzie; `SitDown`, `SeatedIdle`, `SeatedTalk`, `RiseFromSeat`, `Sitting_V6_zrodlo`
   wymagają siedziska; `Walk`, `Run`, `TrainingJog`, `Jump` niosą przesunięcie bioder (1,4–3,3 m) — w grze ruch w miejscu.
 - W grze ruch nakłada istniejący potok obozu (`BraxObozCharacters`: Humanoid → klipy Legacy). **Nie był jeszcze

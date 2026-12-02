@@ -102,6 +102,15 @@ class NakladanieMixamo(unittest.TestCase):
         for s in ("dlugoscKosciMm", "kierunekKonczynSt", "podeszwaNadPodlozemCm", "rekaWCieleCm", "getVertexPosition", "ZASADA_BEZ_PRZENIKANIA_POSTACI_20261201"):
             self.assertIn(s, self.h)
 
+    def test_odsuniecie_rak_sprawdza_kazdy_krok_i_nie_udaje_gotowego(self):
+        h = self.h
+        self.assertIn("rr.clone().cross(d.n)", h)                       # obrót wokół r × n
+        self.assertIn("if(n.gl<d.gl-1e-5) d=n; else { r.quaternion.copy(przed)", h)   # krok pogarszający jest cofany
+        self.assertIn("bezWygladzaniaCm", h)
+        self.assertIn("poCm", h)
+        r = (A / "README.md").read_text("utf-8")
+        self.assertIn("W TOKU, próg 0,5 cm NIE jest jeszcze spełniony", r)
+
     def test_raport_trenera_z_2_grudnia(self):
         p = json.loads((A / "trener_pomiary_20261202.json").read_text("utf-8"))
         self.assertEqual(set(p), set(T.KLIPY))

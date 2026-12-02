@@ -1,6 +1,7 @@
 // OBÓZ — nakładanie animacji Mixamo na model ze szkieletem Mixamo: zdjęcia i pomiary (opis w naloz_mixamo.html, README.md).
 //   node naloz_mixamo.js <model.fbx> <zadania.json> <szer> <wys> [wzrost_m]
-// zadania: {"zdjecia":[[plik_jpg, klip.fbx, ułamek 0–1, [oko], [cel], x_szkieletu_klipu | 0], …], "pomiary":[klip.fbx, …], "raport":"plik.json"}
+// zadania: {"zdjecia":[[plik_jpg, klip.fbx, ułamek 0–1, [oko], [cel], x_szkieletu_klipu | 0], …], "odsun":[klip.fbx, …], "pomiary":[klip.fbx, …], "raport":"plik.json"}
+// "odsun": klipy, którym przed zdjęciami i pomiarami liczone jest odsunięcie rąk od ciała (blokada ciała)
 // Uruchamiać w katalogu z node_modules (three ≥ 0.169, playwright); pliki modelu i klipów czytane z dysku, nic nie idzie do sieci.
 const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path');
 (async()=>{ const [model,plik,w,h,wzrost]=process.argv.slice(2); const z=JSON.parse(fs.readFileSync(plik,'utf8'));
@@ -15,7 +16,9 @@ await p.route('http://naloz.local/**',async r=>{ const u=new URL(r.request().url
   r.fulfill({status:200,contentType:f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':'application/octet-stream',body:fs.readFileSync(f)})});
 await p.goto('http://naloz.local/naloz_mixamo.html?model='+encodeURIComponent(path.resolve(model))+'&w='+w+'&h='+h+(wzrost?'&wzrost='+wzrost:''));
 await p.waitForFunction('window.GOTOWE===true',null,{timeout:1800000});
+const odsun={}; for(const klip of z.odsun||[]){ odsun[path.basename(klip,'.fbx')]=await p.evaluate(a=>window.ODSUN(a),path.resolve(klip)); console.log('ODSUN',path.basename(klip,'.fbx'),JSON.stringify(odsun[path.basename(klip,'.fbx')])) }
 for(const [out,klip,u,oko,cel,sz,sek] of z.zdjecia||[]){ await p.evaluate(a=>window.POZA(...a),[path.resolve(klip),u,oko,cel,sz,sek==null?null:sek]); await p.screenshot({path:out,type:'jpeg',quality:88}); console.log('OK',out) }
 const raport={}; for(const klip of z.pomiary||[]){ raport[path.basename(klip,'.fbx')]=await p.evaluate(a=>window.SPRAWDZ(a),path.resolve(klip)); console.log('POMIAR',path.basename(klip,'.fbx'),JSON.stringify(raport[path.basename(klip,'.fbx')])) }
+for(const n in odsun) if(raport[n]) raport[n].odsuniecie=odsun[n];
 if(z.raport) fs.writeFileSync(z.raport,JSON.stringify(raport,null,1));
 await b.close(); process.exit(bledy?1:0) })();
