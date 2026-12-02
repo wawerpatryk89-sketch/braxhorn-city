@@ -19,6 +19,7 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Przebieg 10: to samo, nagranie dluzsze - do konca rzutu i 2 s po nim.
 # Przebieg 11: finisher mocniej - zatrzymanie klatki, najazd kamery na lezacego, wiekszy wstrzas i kurz (wlasciciel 18:31).
 # Przebieg 12: finisher wyraznie (blysk, najazd x1,55, fala kurzu, zatrzymanie 0,25 s), glosy tylko w combo.
+# Przebieg 13: najazd kamery przy pierwszym ciosie combo, slad na podlodze, dzwieki do filmow (preview/dzwieki.csv + preview/audio).
 
 on:
   workflow_dispatch:
@@ -150,6 +151,23 @@ jobs:
           tail -n 25 "$GITHUB_WORKSPACE/preview/player.log" || true
           ls -la "$GITHUB_WORKSPACE/preview" | head -40
           cat "$GITHUB_WORKSPACE/preview/raport.csv" || true
+      - name: Dzwieki do filmow (pliki uzyte w nagraniu)
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os,shutil
+          media='arena/unity-arena/Assets/StreamingAssets/ArenaMedia'
+          p='preview/dzwieki.csv'
+          n=0
+          if os.path.exists(p):
+              for line in open(p,encoding='utf8'):
+                  parts=line.strip().split(';')
+                  if len(parts)>=4 and parts[3]:
+                      src=os.path.join(media,parts[3]);dst=os.path.join('preview','audio',parts[3])
+                      if os.path.exists(src) and not os.path.exists(dst):
+                          os.makedirs(os.path.dirname(dst),exist_ok=True);shutil.copy(src,dst);n+=1
+          print('skopiowane dzwieki',n)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
