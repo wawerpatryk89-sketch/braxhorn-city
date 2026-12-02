@@ -22,7 +22,7 @@ from kit import UP, nrm
 
 OSM = "w134510002"                       # budynek wskazany przez właściciela (podgląd 02, piksel ok. 1200 × 400)
 UTWOR, BPM, FAZA = "industrial_pulse_petla.ogg", 138.0, .18      # tempo i pierwsze uderzenie zmierzone z pliku (obwiednia)
-P0, HK, KOND = 4.6, 3.8, 4               # parter 4,6 m, piętra 3,8 m (zdjęcie: wysoki parter z łukiem lokalu)
+P0, HK, KOND = 5.5, 3.9, 4               # 1.12 (IMG_2639–2640, pierzeja_wsch B5): parter z łukiem 5,5 m, I piętro 3,9 m → balkon na 9,4 m
 PIETRO = 2                               # balkon na II piętrze (zdjęcie: nad oknami I piętra, pod oknami III)
 
 

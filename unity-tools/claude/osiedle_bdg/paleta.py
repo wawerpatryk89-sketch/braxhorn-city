@@ -212,7 +212,7 @@ SREDNIE = {"hexagonal_concrete_paving": [.672, .614, .53], "hessian_230": [.566,
            "castle_wall_varriation": [.535, .499, .417], "rustic_stone_wall": [.466, .401, .300], "stone_wall_04": [.436, .403, .371],
            "rock_wall_13": [.298, .259, .223], "tynk_kamienica": [.744, .744, .744], "tynk_plamy": [.744, .744, .744], "tynk_stary": [.714, .714, .714], "clay_roof_tiles_03": [.555, .334, .215],
            "ceramic_roof_01": [.557, .462, .322], "roof_tiles": [.675, .556, .430], "grey_roof_01": [.341, .336, .322],
-           "stone_tiles_03": [.478, .427, .317], "brick_pavement_02": [.312, .286, .255], "pavement_02": [.588, .502, .414],
+           "stone_tiles_03": [.478, .427, .317], "granite_tile_03": [.39, .353, .319], "brick_pavement_02": [.312, .286, .255], "pavement_02": [.588, .502, .414],
            "dark_paneled_wood": [.163, .084, .069], "lacquered_cherry_wood": [.184, .110, .059]}
 
 
@@ -373,14 +373,141 @@ P["k_piaskowy"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [178, 166, 142], "szors
 P["kb_piaskowy"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [158, 146, 122], "szorst": .9}       # ciosy podcieni Focha 2
 P["miedz_braz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [104, 80, 62], "szorst": .55}
 P["szyld_klub"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [24, 22, 26], "szorst": .6, "nakl": "szyld_klub.png"}
+P["most_kostka"] = {"tex": "stone_tiles_03", "m": .95, "kol": [138, 134, 128], "szorst": 1.0}                   # jezdnia mostu: drobna kostka granitowa
+P["zeliwo_most"] = {"tex": "lakier_blacha", "m": 2.0, "kol": [44, 50, 48], "szorst": .55, "metal": .45}             # Most Staromiejski: żeliwo
+P["most_kamien"] = {"tex": "granite_tile", "m": 1.6, "kol": [206, 200, 188], "szorst": .7}                       # cokoły, krawężnik balustrady
+P["most_odwodnienie"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [104, 66, 46], "szorst": .75, "metal": .3}      # odwodnienie liniowe (rdza)
+P["mo_tablica_brazowa"] = {"tex": "lakier_blacha", "m": 2.0, "kol": [70, 52, 36], "szorst": .45, "metal": .5}      # tablica na cokole
 P["balustrada_most"] = {"tex": None, "kol": [30, 32, 32], "szorst": .5, "metal": .5, "alfa": "balustrada_most.png"}
 P["beton_most"] = {"tex": "brushed_concrete_04", "m": 2.0, "kol": [184, 182, 176], "szorst": .9}       # belka mostu (m28)
 P["beton_opera"] = {"tex": "white_stucco_02", "m": 3.0, "kol": [212, 211, 205], "szorst": .85}     # Opera Nova: jasnoszary beton kręgów, żebra, wieża (m44–m45)
 P["alu_fasada"] = {"tex": "lakier_blacha", "m": 2.0, "kol": [176, 178, 180], "szorst": .4, "metal": .5}      # IV krąg Opery: aluminiowe elementy fasady
 P["witraz"] = {"tex": None, "kol": [46, 52, 58], "szorst": .15, "metal": .3}                         # szkło okien kościoła (ciemne, odbija niebo)
-P["kadlub"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [36, 34, 34], "szorst": .6}                 # barka: kadłub stalowy
+P["kadlub"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [18, 18, 20], "szorst": .88}                 # barka: kadłub stalowy
 P["kadlub_pas"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 32, 28], "szorst": .6}
 P["kabina_biala"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 224, 216], "szorst": .6}
+# 2.12 (IMG_2949, 2953–2957, 3110–3117): barka Lemara z napisem BYDGOSZCZ przy nabrzeżu Spichlernej
+# 2.12 (IMG_2957–3043): pierzeja Starego Portu (stary_port.py)
+P["sp_krem3"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [236, 222, 184], "szorst": .85}          # Stary Port 3: krem
+P["sp_parter3"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [226, 208, 166], "szorst": .85}        # boniowany parter
+P["sp_krem7"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [240, 232, 206], "szorst": .85}          # Stary Port 7: jasny krem
+P["sp_parter7"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [228, 216, 186], "szorst": .85}
+P["sp_apart"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [228, 230, 230], "szorst": .85}          # Pocztowa 1: biało-szara
+P["sp_apart_parter"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [214, 216, 216], "szorst": .85}
+P["sp_gzyms"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [246, 242, 232], "szorst": .8}           # gzymsy, opaski
+P["sp_kwiaty"] = {"tex": "hessian_230", "m": .5, "kol": [222, 168, 186], "szorst": .9}              # łuk z kwiatów restauracji
+P["sp_cegla_poczta"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [188, 92, 64], "szorst": .85}
+P["sp_glazura"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [66, 76, 70], "szorst": .45}            # Poczta: zielonoszara glazura pasów
+P["sp_dach_ciemny"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [92, 54, 44], "szorst": .8}  # daszki lukarn, hełm wieżyczki      # Poczta: czerwona cegła
+P["sp_cegla_ciemna"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [66, 44, 40], "szorst": .85}        # wzory z zendrówki
+P["sp_granit"] = {"tex": "granite_tile_03", "m": 1.0, "kol": [150, 146, 140], "szorst": .8}         # cokół Poczty
+P["sp_dach_poczta"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [196, 98, 66], "szorst": .8}
+P["sp_dach_kamienica"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [160, 92, 70], "szorst": .8}
+P["sp_zegar"] = {"tex": None, "kol": [236, 232, 220], "szorst": .5}
+P["sp_cegla_spichrz"] = {"tex": "red_brick", "m": 1.4, "kol": [170, 88, 66], "szorst": .95}         # spichrz 13: cegła w murze pruskim
+P["sp_okiennica"] = {"tex": "lacquered_cherry_wood", "m": 1.0, "kol": [30, 28, 28], "szorst": .7}
+P["sp_dach"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [176, 88, 60], "szorst": .8}
+P["sp_scoria"] = {"tex": "stacked_brick_wall", "m": 1.2, "kol": [96, 94, 92], "szorst": .9}         # Stary Port 15: ciemnoszara cegła
+P["sp_scoria_jasna"] = {"tex": "stacked_brick_wall", "m": 1.2, "kol": [134, 132, 128], "szorst": .9}
+P["sp_czarne_szklo"] = {"tex": None, "kol": [26, 30, 34], "szorst": .06, "metal": .55}
+P["sp_szary17"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [214, 216, 210], "szorst": .85}
+P["sp_ziel19"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [200, 210, 180], "szorst": .85}
+P["sp_cegla19"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [206, 118, 98], "szorst": .9}        # Stary Port 19: różowawa cegła (IMG_2998)
+P["sp_cegla19_ciemna"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [176, 90, 74], "szorst": .9}
+P["sp_grafit"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [88, 90, 94], "szorst": .5}
+P["sp_cegla_hotel"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [190, 84, 52], "szorst": .85}
+P["sp_szklo_hotel"] = {"tex": None, "kol": [44, 86, 150], "szorst": .05, "metal": .6}
+# 2.12 (IMG_2990–3005): Most Bernardyński (most_bernardynski.py)
+P["mb_ziel"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 70, 56], "szorst": .5}            # ciemnozielona balustrada
+P["mb_torowisko"] = {"tex": "granite_tile_03", "m": 1.0, "kol": [128, 126, 122], "szorst": .85}
+P["mb_beton_jasny"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [196, 196, 192], "szorst": .9}
+P["mb_przyczolek"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [232, 232, 228], "szorst": .9}  # biała ściana pod mostem
+P["mb_graffiti_czerw"] = {"tex": None, "kol": [204, 30, 36], "szorst": .7}
+P["mb_graffiti_czarne"] = {"tex": None, "kol": [24, 24, 26], "szorst": .7}
+# 2.12 (IMG_2962–2999): lewy brzeg od Rybiego Rynku do Mostu Bernardyńskiego (grodzka_brzeg.py)
+SREDNIE.update({"sandstone_blocks_08": [.647, .574, .456], "roof_slates_02": [.565, .525, .46], "concrete_wall_008": [.552, .523, .437],
+                "brown_mud_leaves_01": [.395, .329, .201], "leafy_grass": [.592, .515, .35], "hinoki_planks": [.599, .465, .322]})       # pomiar plików 2K (jak wyżej)
+P["gb_lloyd_cegla"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [206, 112, 82], "szorst": .85}        # Pałacyk Lloyda: czerwona cegła
+P["gb_cegla_murek"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [176, 84, 62], "szorst": .9}         # murek rabaty przy schodach
+P["gb_piaskowiec"] = {"tex": "sandstone_blocks_08", "m": 1.6, "kol": [226, 206, 168], "szorst": .85}  # opaski, boniowanie, fryz
+P["gb_lupek"] = {"tex": "roof_slates_02", "m": 2.0, "kol": [78, 82, 88], "szorst": .7}               # dach i hełm Pałacyku
+P["gb_szklo"] = {"tex": None, "kol": [176, 196, 206], "szorst": .06, "metal": .35}                     # Nowe Spichrze: szkło
+P["gb_szklo_zadaszenie"] = {"tex": None, "kol": [170, 196, 204], "szorst": .05, "metal": .3, "przezr": .45}
+P["gb_alu"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [156, 160, 164], "szorst": .35, "metal": .55} # siatka fasady, obróbki łuku, balustrada pomostu
+P["gb_terakota"] = {"tex": "long_white_tiles", "m": 2.4, "kol": [232, 128, 80], "szorst": .8}         # płyty terakoty skrzydła wschodniego
+P["gb_zaluzje"] = {"tex": "painted_metal_shutter", "m": 1.0, "kol": [150, 154, 158], "szorst": .6}    # cokół z żaluzji, klatka schodowa
+P["gb_kamien"] = {"tex": "granite_tile_03", "m": 1.0, "kol": [128, 128, 126], "szorst": .8}
+P["gb_stopnie"] = {"tex": "granite_tile_03", "m": 1.0, "kol": [134, 132, 128], "szorst": .85}        # schody z pomostu
+P["gb_nosek"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [52, 54, 56], "szorst": .7}               # ciemne paski krawędzi stopni
+P["gb_porecz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 154, 158], "szorst": .35, "metal": .6}
+P["gb_porecz_czerw"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [176, 36, 32], "szorst": .45}      # pochwyt schodów na parking (IMG_2978)
+P["gb_beton"] = {"tex": "concrete_wall_008", "m": 2.0, "kol": [176, 174, 168], "szorst": .9}         # mur oporowy parkingu
+P["gb_deski"] = {"tex": "hinoki_planks", "m": 1.4, "kol": [160, 156, 148], "szorst": .85}    # pomost z szarych desek
+P["gb_deski_podest"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [150, 116, 84], "szorst": .85}
+P["gb_rabata"] = {"tex": "brown_mud_leaves_01", "m": 2.0, "kol": [92, 84, 60], "szorst": 1.0}
+P["gb_jalowiec"] = {"tex": "leafy_grass", "m": 2.0, "kol": [46, 74, 44], "szorst": 1.0}             # skarpa z jałowcami
+P["gb_zwir"] = {"tex": "gravel_floor_02", "m": 2.0, "kol": [200, 192, 176], "szorst": .95}          # ścieżki parku (IMG_2990)
+P["gb_pzu"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [228, 230, 214], "szorst": .85}           # PZU: bladozielony tynk
+P["gb_cokol_pzu"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [150, 152, 146], "szorst": .9}
+P["gb_opaska_biala"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [244, 244, 238], "szorst": .8}
+P["gb_g25"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [232, 218, 182], "szorst": .85}           # Grodzka 25: kremowy tynk
+P["gb_dachowka"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [184, 86, 58], "szorst": .8}
+P["gb_krata"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 40, 38], "szorst": .6}              # kraty okien parteru od schodów
+P["gb_cegla_gmach"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [190, 96, 66], "szorst": .85}      # Grodzka 18–20: czerwona cegła
+SREDNIE.update({"plaster_grey_04": [.58, .561, .504], "metal_plate": [.241, .196, .11], "rough_linen": [.569, .671, .806],
+                "white_plaster_02": [.556, .531, .48]})                                               # 2.12 wieczór: pomiar plików
+P["gb_teatr"] = {"tex": "plaster_grey_04", "m": 1.2, "kol": [98, 100, 106], "szorst": .85}            # teatr: ciemnoszary tynk (IMG_2962b)
+P["gb_teatr_ciemny"] = {"tex": "plaster_grey_04", "m": 1.2, "kol": [72, 74, 80], "szorst": .85}       # wysunięta część okienna, pas pod attyką
+P["gb_mleczne"] = {"tex": "white_plaster_02", "m": 1.0, "kol": [222, 224, 226], "szorst": .2, "metal": .1}   # mleczne panele nad oknami
+P["gb_roleta"] = {"tex": "rough_linen", "m": 1.0, "kol": [214, 98, 50], "szorst": .9}                 # pomarańczowe rolety w oknach
+P["gb_mozaika_rama"] = {"tex": "metal_plate", "m": 2.0, "kol": [44, 46, 50], "szorst": .5, "metal": .4}
+P["gb_teatr_bialy"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [238, 238, 234], "szorst": .85}     # stara sala teatru (IMG_3239)
+P["gb_teatr_opaska"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [222, 222, 216], "szorst": .8}     # opaski, gzymsy
+P["gb_teatr_cokol"] = {"tex": "granite_tile_03", "m": 1.0, "kol": [178, 178, 174], "szorst": .8}      # cokół z jasnych płyt
+P["gb_dom_cokol"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [242, 242, 238], "szorst": .85}       # Grodzka 16: biały cokół
+P["gb_drzwi"] = {"tex": "dark_wood", "m": 1.0, "kol": [74, 42, 32], "szorst": .6}                     # drzwi z ciemnego drewna
+P["gb_sowa_cegla"] = {"tex": "brick_wall_02", "m": 1.2, "kol": [212, 192, 158], "szorst": .85}        # Rezydencja: jasna cegła
+P["gb_sowa_parter"] = {"tex": "metal_plate", "m": 2.0, "kol": [74, 76, 80], "szorst": .5, "metal": .3} # parter w ciemnych płytach
+P["gb_sowa_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 46, 50], "szorst": .45, "metal": .3}
+P["rr_zaulek"] = {"tex": "red_brick_pavers", "m": 1.4, "kol": [176, 98, 80], "szorst": 1.0}        # zaułek przy Pałacyku (IMG_3250)
+P["rr_parking"] = {"tex": "concrete_pavers", "m": 1.6, "kol": [168, 166, 160], "szorst": 1.0}       # parking Rybiego Rynku z kostki (2023)
+P["rr_latarnia_szara"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [132, 136, 140], "szorst": .45, "metal": .5}   # latarnie Grodzkiej (IMG_3245)
+P["rr_slup_czerwony"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [190, 44, 38], "szorst": .55, "metal": .1}     # słup ogłoszeniowy (IMG_3245)
+P["rr_cokol_ciemny"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [48, 48, 50], "szorst": .5, "metal": .3}
+P["rr_ekran"] = {"tex": None, "kol": [30, 44, 60], "szorst": .1, "metal": .2}
+P["rr_plot_antracyt"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [62, 66, 70], "szorst": .45, "metal": .5}   # płot panelowy (IMG_3229)
+# 2.12 22:00 Kubryk (Podwale 3, IMG_3219–3222): ciemnografitowy tynk pawilonu, biała plandeka namiotu zimowego, folia ścian
+P["kub_sciana"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [66, 68, 72], "szorst": 1.0}
+P["kub_namiot"] = {"tex": "plotno_parasol", "m": 1.2, "kol": [240, 240, 236], "szorst": .9}
+P["kub_folia"] = {"tex": None, "kol": [190, 196, 198], "szorst": .1, "metal": .0, "przezr": .25}
+P["kub_rama_bial"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [232, 232, 228], "szorst": .5}
+P["p5_tynk"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [226, 208, 172], "szorst": 1.0}          # Podwale 5: beżowy tynk (IMG_3218)
+P["kr_plakaty"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [230, 230, 226], "szorst": .5, "nakl": "kr_plakaty.png"}     # gablota klubu (IMG_3238)
+P["kub_potykacz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [230, 230, 226], "szorst": .5, "nakl": "kub_potykacz.png"}  # potykacz pubu (IMG_3221)
+P["rr_beton_krawez"] = {"tex": "concrete_wall_008", "m": 2.0, "kol": [170, 168, 162], "szorst": .9}
+P["pd_cegla"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [126, 70, 56], "szorst": .9}             # Podwale 1–2, Kręta 3: czerwona cegła (IMG_3233)
+P["pd_cegla_ciemna"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [98, 54, 44], "szorst": .9}
+SREDNIE.update({"painted_plaster_wall": [.67, .638, .626]})
+P["pd_zielona"] = {"tex": "painted_plaster_wall", "m": 1.4, "kol": [78, 138, 80], "szorst": .9}   # 19:20: zielony tynk, nie cegła            # Podwale 2: cegła malowana na zielono (IMG_3240)
+P["pd_rama_drewno"] = {"tex": "dark_wood", "m": 1.0, "kol": [96, 62, 40], "szorst": .6}
+P["pd_okiennica"] = {"tex": "weathered_brown_planks", "m": 1.0, "kol": [150, 118, 84], "szorst": .9}
+P["pd_skrzynka"] = {"tex": "weathered_brown_planks", "m": 1.0, "kol": [120, 86, 58], "szorst": .9}
+P["pd_zielen"] = {"tex": "leafy_grass", "m": 1.0, "kol": [60, 100, 50], "szorst": 1.0}
+P["pd_drzwi_kute"] = {"tex": "dark_wood", "m": 1.0, "kol": [58, 40, 30], "szorst": .6}
+P["gb_teatr_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 150, 148], "szorst": .45}
+P["gb_mur_bialy"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [236, 234, 226], "szorst": .85}    # pola muru pruskiego skrzydła teatru
+P["gb_mozaika_b"] = {"tex": "metal_plate", "m": 2.0, "kol": [228, 230, 232], "szorst": .25, "metal": .6}   # mozaika: srebro, biel, szarość, grafit (IMG_2962b)
+P["gb_mozaika_n"] = {"tex": "metal_plate", "m": 2.0, "kol": [34, 36, 40], "szorst": .25, "metal": .6}   # mozaika: srebro, biel, szarość, grafit (IMG_2962b)
+P["gb_mozaika_s"] = {"tex": "metal_plate", "m": 2.0, "kol": [168, 172, 178], "szorst": .25, "metal": .6}   # mozaika: srebro, biel, szarość, grafit (IMG_2962b)
+P["gb_mozaika_z"] = {"tex": "metal_plate", "m": 2.0, "kol": [120, 124, 130], "szorst": .25, "metal": .6}   # mozaika: srebro, biel, szarość, grafit (IMG_2962b)
+P["barka_braz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [104, 60, 52], "szorst": .6}      # burta Lemary (bordo-brąz)
+P["barka_ziel"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [82, 150, 128], "szorst": .55}    # pokład i pas burty (morska zieleń)
+P["barka_luk"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [148, 132, 126], "szorst": .6}     # pokrywy ładowni
+P["barka_litery"] = {"tex": "hessian_230", "m": .6, "kol": [222, 172, 84], "szorst": .4, "metal": .45}   # złote litery BYDGOSZCZ (IMG_3113–3115)
+P["barka_beczka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [28, 64, 150], "szorst": .45}   # niebieskie beczki
+P["barka_flaga_b"] = {"tex": None, "kol": [236, 236, 236], "szorst": .8}
+P["barka_flaga_c"] = {"tex": None, "kol": [214, 22, 52], "szorst": .8}
+P["barka_flaga_ue"] = {"tex": None, "kol": [20, 52, 150], "szorst": .8}
 # 24.11, 01:15 („spichrze chujowo”): stary tynk z zaciekami (plaster_grey_04, fetch_region.lakier_blacha → tynk_stary)
 # 24.11, 12:40 pomiar IMG_2010 (pochmurno): tynk spichrzy ten sam odcień (R/B ≈ 1,38): parter ceglanego 179/158/133,
 # szczyt holenderskiego góra 164/142/118, dół 144/125/104 (ok. 12% ciemniej, nie brąz)
@@ -546,6 +673,202 @@ P["gd_napis_tyl"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [228, 224, 214], "szo
 P["gd_napis_aneks"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [228, 224, 214], "szorst": 1.0, "nakl": "gd_napis_aneks.png"}
 P["gd_grafik"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [16, 16, 18], "szorst": .6, "nakl": "gd_grafik.png"}
 P["gd_lada"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [38, 38, 42], "szorst": .9, "nakl": "gd_lada.png"}
+
+# 1.12 (właściciel 16:53, IMG_2631–2640, Street View 06.2025): Stary Rynek — pierzeja wschodnia 1:1 (rynek_bdg/pierzeja_wsch.py).
+# Barwy: mediany pól ściany ze zdjęć po odjęciu zamglenia (≈ 20/25/32) i wyrównaniu do bieli gzymsu B1; szyldy z nazwami
+# zmienionymi (17:19: „te nazwy firm trochę pozmieniaj, żeby problemu nie było”).
+for _k, _c in (("pw_zolty", [206, 184, 122]), ("pw_niebieski", [176, 192, 210]), ("pw_bez", [228, 206, 176]), ("pw_ochra", [208, 164, 96]),
+               ("pw_krem", [228, 218, 194]), ("pw_krem7", [236, 222, 186]), ("pw_bialy", [240, 236, 226]), ("pw_gzyms", [224, 220, 208]),
+               ("pw_opaska_ziel", [168, 172, 118]), ("pw_plycina_ziel", [190, 200, 150]), ("pw_opaska_nieb", [128, 144, 166]),
+               ("pw_plycina_nieb", [150, 168, 196]), ("pw_opaska_ochra", [200, 154, 82]), ("pw_kamien", [196, 190, 176]),
+               ("pw_fartuch", [150, 84, 62]), ("pw_komin", [168, 150, 132])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}
+P["pw_granat"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [32, 44, 68], "szorst": .5}            # lokal B6 (IMG_2638)
+P["pw_rama_braz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [96, 60, 40], "szorst": .55}        # łuk B5, witryna B4
+P["pw_ziel_ciemna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [52, 72, 56], "szorst": .5}       # parapety B6
+P["pw_wspornik"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [70, 56, 46], "szorst": .6}          # wsporniki gzymsu B6
+P["pw_tabliczka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [40, 80, 168], "szorst": .4}        # niebieska tabliczka B7
+P["pw_lukarna"] = {"tex": "grey_roof_01", "m": 3.0, "kol": [64, 64, 70], "szorst": .8}            # okładzina lukarn B1–B4
+P["pw_dachowka"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [182, 106, 82], "szorst": .8}
+P["pw_mural"] = dict(P["pw_zolty"], nakl="mural_rzeka.png", prywatny=True)   # 2.12 19:25: mural właściciela na szczycie B1 od Podwala (IMG_3228)
+P["pw_tyl_taupe"] = {"tex": "plaster_grey_04", "m": 1.4, "kol": [140, 126, 108], "szorst": .9}       # tyły B1–B4 od Podwala (IMG_3228–3229)
+P["pw_dachowka_braz"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [142, 104, 90], "szorst": .8}   # górna połać mansardy B7
+P["pw_cynk"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [150, 156, 162], "szorst": .45, "metal": .6}  # pasy na murach ogniowych
+P["pw_szyld_b1"] = {"tex": "tynk_plamy", "m": 2.0, "kol": P["pw_zolty"]["kol"], "szorst": 1.0, "nakl": "pw_szyld_b1.png"}
+P["pw_szyld_b3"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [226, 222, 212], "szorst": 1.0, "nakl": "pw_szyld_b3.png"}
+P["pw_szyld_b4"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [92, 58, 38], "szorst": .6, "nakl": "pw_szyld_b4.png"}
+P["pw_szyld_b6"] = {"tex": "lakier_blacha", "m": 2.5, "kol": P["pw_granat"]["kol"], "szorst": .5, "nakl": "pw_szyld_b6.png"}
+P["pw_szyld_b7"] = {"tex": "tynk_plamy", "m": 2.0, "kol": P["pw_bialy"]["kol"], "szorst": 1.0, "nakl": "pw_szyld_b7.png"}
+# przed pierzeją (18:17 właściciel: „zrób przed tym jeszcze popraw”): chodnik z płyt, pas kostki, donice, rośliny-karty
+P["pw_chodnik"] = {"tex": "concrete_pavers", "m": 1.0, "kol": [172, 170, 164], "szorst": 1.0}
+P["pw_kostka_pas"] = {"tex": "stone_tiles_03", "m": 1.2, "kol": [118, 114, 108], "szorst": 1.0}
+P["pw_corten"] = {"tex": "lakier_blacha", "m": 1.5, "kol": [132, 70, 44], "szorst": .85}
+P["pw_donica_ciemna"] = {"tex": "lakier_blacha", "m": 1.5, "kol": [52, 46, 42], "szorst": .7}
+for _k in ("pw_kwiaty", "pw_bambus", "pw_trawa_ozd", "pw_drzewko"):
+    P[_k] = {"tex": None, "kol": [255, 255, 255], "szorst": .85, "alfa": _k + ".png"}
+P["pw_szczyt_graffiti"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [222, 214, 198], "szorst": 1.0, "nakl": "pw_szczyt_graffiti.png"}
+
+# 1.12 (właściciel 18:26, IMG_2661–2674): pierzeja południowa Starego Rynku i narożnik Jana Kazimierza × Zaułek
+# (rynek_bdg/pierzeja_pld.py); nazwy lokali zmienione
+for _k, _c in (("pl_bib", [222, 196, 136]), ("pl_bib_cokol", [214, 198, 162]), ("pl_zolta2", [226, 204, 140]), ("pl_krem_sf", [226, 216, 192]),
+               ("pl_krem_sf2", [212, 202, 180]), ("pl_rozowa", [232, 206, 200]), ("pl_roz_parter", [228, 210, 198]), ("pl_nieb", [184, 196, 206]),
+               ("pl_nieb_ciemna", [146, 158, 168]), ("pl_bialy_got", [228, 226, 218]), ("pl_krem7", [236, 226, 200]), ("pl_zaulek", [230, 206, 142])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}
+P["pl_kamien"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [184, 178, 166], "szorst": .9}                # schody biblioteki, podest
+P["pl_granit"] = {"tex": "granite_tile", "m": 2.3, "kol": [56, 64, 62], "szorst": .45}                    # parter L5 (ciemny kamień)
+P["pl_granit_jasny"] = {"tex": "granite_tile", "m": 2.3, "kol": [150, 148, 146], "szorst": .6}           # cokół i stopnie Z1
+P["pl_czerwien"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [178, 40, 36], "szorst": .5}                # lokal L2
+P["pl_rama_czerw"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 36, 32], "szorst": .5}              # ramy okien L2
+P["pl_dachowka_sf"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [134, 72, 60], "szorst": .8}          # mansarda L3
+P["pl_wrota"] = {"tex": "weathered_brown_planks", "m": 1.0, "kol": [214, 196, 152], "szorst": .8}         # wrota i drzwi Z1
+P["pl_wrota_cien"] = {"tex": "weathered_brown_planks", "m": 1.0, "kol": [168, 148, 108], "szorst": .85}   # zagłębienia płycin wrót Z1
+P["pl_szyld_bib"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [222, 196, 136], "szorst": 1.0, "nakl": "pl_szyld_bib.png"}
+P["pl_szyld_sfinks"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [96, 60, 40], "szorst": .6, "nakl": "pl_szyld_sfinks.png"}
+P["pl_szyld_burito"] = {"tex": "granite_tile", "m": 2.3, "kol": [56, 64, 62], "szorst": .45, "nakl": "pl_szyld_burito.png"}
+P["pl_szyld_szpak"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [228, 226, 218], "szorst": 1.0, "nakl": "pl_szyld_szpak.png"}
+
+# 1.12 (właściciel 19:59, IMG_2714–2734): zachodnia strona Rynku — Urząd Miasta z parkiem i ulica Niedźwiedzia
+# (rynek_bdg/pierzeja_zach.py); nazwy lokali zmienione
+for _k, _c in (("pz_krem", [232, 222, 196]), ("pz_krem_bon", [222, 211, 186]), ("pz_zolty_s2", [236, 214, 136]), ("pz_bialy_n3", [238, 232, 220]),
+               ("pz_mieta_n5", [222, 232, 220]), ("pz_bez_n7", [224, 212, 196]), ("pz_n9", [230, 210, 164]), ("pz_skrzydlo", [232, 224, 204])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}
+P["pz_cokol"] = {"tex": "granite_tile", "m": 2.3, "kol": [146, 142, 136], "szorst": .8}
+P["pz_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [92, 50, 38], "szorst": .55}                 # ramy okien urzędu i Pozytywki
+P["pz_rama_ziel"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [74, 108, 72], "szorst": .55}           # ramy okien nr 5
+P["pz_dach"] = {"tex": "grey_roof_01", "m": 8.0, "kol": [92, 84, 80], "szorst": .8}                   # dachy urzędu (ciemnobrązowoszare)
+P["pz_dachowka"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [168, 86, 64], "szorst": .8}         # Pozytywka, nr 9
+P["pz_skrzynka"] = {"tex": "lakier_blacha", "m": 1.5, "kol": [66, 48, 40], "szorst": .7}             # skrzynki na kwiaty pod oknami
+P["pz_granit"] = {"tex": "granite_tile", "m": 1.2, "kol": [132, 130, 128], "szorst": .8}             # murki parku, krawędzie
+P["pz_plyty"] = {"tex": "granite_tile", "m": 1.0, "kol": [156, 156, 154], "szorst": .9}               # alejki parku
+P["pz_kostka"] = {"tex": "stone_tiles_03", "m": 1.0, "kol": [168, 164, 156], "szorst": 1.0}             # podjazd urzędu (jasna kostka)
+P["pz_plyta_czerw"] = {"tex": "granite_tile", "m": 1.0, "kol": [146, 80, 72], "szorst": .6}           # tablica w alejce
+P["pz_deska"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [150, 100, 62], "szorst": .8}    # siedziska ławek, donice
+P["pz_bluszcz_grunt"] = {"tex": None, "kol": [255, 255, 255], "szorst": .9, "alfa": "pz_bluszcz_grunt.png"}   # nieprzezroczysta; gra: ścieżka alfa (tekstura własna)
+P["pz_krem_fuga"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [168, 158, 136], "szorst": 1.0}            # spoiny boniowania urzędu (głębokie bruzdy)
+# 1.12 (właściciel 20:43, IMG_2743–2752): nawierzchnia Starego Rynku jak w rzeczywistości (rynek_bdg/plac_rynku.py)
+P["rynek_bruk"] = {"tex": "brick_pavement_02", "m": 1.1, "kol": [150, 138, 126], "szorst": 1.0}       # jezdnia dookoła płyty: kostka rzędowa granitowa
+P["rynek_pas_jasny"] = {"tex": "granite_tile_03", "m": 2.4, "kol": [204, 198, 188], "szorst": .85}     # pas długich jasnych płyt przy jezdni
+P["rynek_braz"] = {"tex": "granite_tile_04", "m": 4.5, "kol": [168, 138, 124], "szorst": .8}          # zarys dawnego ratusza (brązowe płyty)
+P["rynek_kostka_jasna"] = {"tex": "brick_pavement_02", "m": .7, "kol": [184, 174, 156], "szorst": 1.0}    # pas drobnej jasnej kostki przy krawężniku
+P["rynek_metal"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [140, 142, 140], "szorst": .35}          # tablica w pasie, punkty
+P["pz_pomnik_granit"] = {"tex": "granite_tile", "m": 1.5, "kol": [54, 54, 56], "szorst": .25}         # cokół pomnika: ciemny polerowany granit
+P["pz_pomnik_napis"] = {"tex": "granite_tile", "m": 1.5, "kol": [54, 54, 56], "szorst": .25, "nakl": "pz_pomnik_napis.png"}
+P["pz_plyty_ciemne"] = {"tex": "granite_tile", "m": 1.0, "kol": [96, 96, 98], "szorst": .7}            # posadzka wokół pomnika (IMG_2770)
+# 1.12 (właściciel 21:17–21:20, IMG_2771–2791): pierzeja północna Rynku (Stary Rynek 1–7 do Mostowej) i Farna 2–8
+# (rynek_bdg/pierzeja_pn.py); nazwy lokali zmienione na ogólne
+for _k, _c in (("pn_sr1", [228, 224, 178]), ("pn_sr1_orn", [242, 238, 214]), ("pn_sr3", [236, 214, 160]), ("pn_sr3_parter", [226, 208, 188]),
+               ("pn_sr5", [238, 218, 218]), ("pn_sr5_pas", [218, 168, 172]), ("pn_sr5_parter", [198, 180, 160]), ("pn_sr7", [240, 240, 236]),
+               ("pn_f2", [214, 152, 142]), ("pn_f2_parter", [232, 222, 200]), ("pn_f4", [212, 206, 168]), ("pn_f6", [234, 222, 176]),
+               ("pn_f8", [232, 214, 200]), ("pn_oficyna", [222, 214, 196])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}
+P["pn_rama_ziel"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 196, 140], "szorst": .5}          # apteka: jasnozielone ramy
+P["pn_rama_ciemna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [40, 42, 44], "szorst": .5}           # witryny PIZZA / RETRO BAR
+P["pn_witryna_braz"] = {"tex": "weathered_brown_planks", "m": 1.0, "kol": [104, 66, 44], "szorst": .7} # arkady antykwariatu, drzwi
+for _k, _b in (("pn_szyld_antykw", "pn_sr3_parter"), ("pn_szyld_antyki", "pn_f4")):
+    P[_k] = dict(P[_b], nakl=_k + ".png")
+P["pn_szyld_apteka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 98, 56], "szorst": .5, "nakl": "pn_szyld_apteka.png"}
+P["pn_szyld_retro"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 44, 46], "szorst": .5, "nakl": "pn_szyld_retro.png"}
+P["pn_szyld_pizza"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 44, 46], "szorst": .5, "nakl": "pn_szyld_pizza.png"}
+P["pn_szyld_kaw"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [120, 70, 44], "szorst": .5, "nakl": "pn_szyld_kaw.png"}
+P["pn_zegar"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 44, 46], "szorst": .5, "nakl": "pz_zegar.png"}  # „Czas bydgoski” — tarcza
+
+P["mo_drewno_czerw"] = {"tex": "lacquered_cherry_wood", "m": 1.0, "kol": [104, 40, 28], "szorst": .4}       # budka z lodami
+P["mo_wafel"] = {"tex": "weathered_brown_planks", "m": .3, "kol": [204, 154, 88], "szorst": .8, "nakl": "mo_wafel.png"}   # rożek: kratka wafla
+P["mo_lodziarnia_kafle"] = {"tex": "grey_tiles", "m": 1.2, "kol": [238, 232, 218], "szorst": .35}        # wnętrze lodziarni
+P["mo_lodziarnia_sufit"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [246, 244, 238], "szorst": 1.0}
+P["mo_lampa"] = {"tex": None, "kol": [255, 248, 230], "szorst": .4, "emisja": 2.0}
+P["mo_szyba_lodziarnia"] = {"tex": None, "kol": [190, 205, 210], "szorst": .04, "metal": .1, "przezr": .18}   # szyby okienka i lady
+P["mo_chlodziarka"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 228, 230], "szorst": .3}
+for _k in ("mo_lody_karta1", "mo_lody_karta2"):                                             # karty smaków na okiennicach
+    P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [40, 16, 12], "szorst": .45, "nakl": _k + ".png"}
+P["mo_witryna_slodycze"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [250, 236, 240], "szorst": .4, "nakl": "mo_witryna_slodycze.png"}
+P["mo_lody_menu"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [30, 30, 32], "szorst": .5, "nakl": "mo_lody_menu.png"}
+for _k, _c in (("mo_lody_sm", [248, 242, 222]), ("mo_lody_cz", [104, 62, 40]), ("mo_lody_tr", [238, 128, 150]), ("mo_lody_pi", [170, 206, 120]),
+               ("mo_lody_ma", [250, 186, 70]), ("mo_lody_ja", [128, 72, 150]),
+               ("mo_lody_cy", [246, 236, 150]), ("mo_lody_ml", [214, 70, 104]), ("mo_lody_ka", [196, 140, 82]), ("mo_lody_st", [244, 240, 232])):
+    P[_k] = {"tex": "tynk_plamy", "m": .4, "kol": _c, "szorst": .55}
+P["mo_wafel_brzeg"] = {"tex": "weathered_brown_planks", "m": .3, "kol": [186, 132, 70], "szorst": .8}           # brzeg rożka
+P["mo_drewno_ciemne"] = {"tex": "lacquered_cherry_wood", "m": 1.0, "kol": [70, 28, 22], "szorst": .45}       # portal lodziarni: cokół, ramki
+P["mo_czarny_lak"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [24, 22, 22], "szorst": .3}                  # owalna tablica „Lody”
+P["mo_lody_obraz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [214, 170, 112], "szorst": .5, "nakl": "mo_lody_obraz.png"}
+P["mo_lody_foto"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [238, 176, 196], "szorst": .35, "nakl": "mo_lody_foto.png"}
+P["mo_lody_plakaty"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 40, 36], "szorst": .5, "nakl": "mo_lody_plakaty.png"}
+P["mo_przejazd"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [150, 60, 52], "szorst": 1.0}                    # przejazd za bramą (czerwone wnętrze)
+P["mo_cegla_nowa"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [146, 70, 52], "szorst": .85}              # Jatki 6: czerwona cegła licowa
+P["mo_cegla_wieza"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [255, 150, 96], "szorst": .85}             # wieża Jatki 6: cegła w skali
+P["mo_cegla_m2"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [128, 66, 56], "szorst": .85}                # 2 Kręta: ciemnoczerwona cegła licowa (IMG_3238)
+# 2.12 19:56: figury muzyków na Kręta 3 / Podwale 1 (pliki właściciela, prywatne, do zaszyfrowanej paczki)
+P["ej_perkusista"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "ej_perkusista.png", "prywatny": True}
+P["ej_sax_kaszkiet"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "ej_sax_kaszkiet.png", "prywatny": True}
+P["ej_wokalista"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "ej_wokalista.png", "prywatny": True}
+P["ej_gitarzysta"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "ej_gitarzysta.png", "prywatny": True}
+P["ej_sax_stojacy"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "ej_sax_stojacy.png", "prywatny": True}
+P["ej_kontrabasista"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "ej_kontrabasista.png", "prywatny": True}
+P["ej_sopranista"] = {"tex": None, "kol": [255, 255, 255], "szorst": .8, "alfa": "ej_sopranista.png", "prywatny": True}
+P["mo_brama_miedz"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [196, 112, 70], "szorst": .5, "metal": .4}   # brama garażu z blachy perforowanej (IMG_3238)
+P["mo_cegla_otwor"] = {"tex": None, "kol": [34, 22, 18], "szorst": 1.0}                                         # otwory ażuru (ciemne wnęki)
+P["mo_cegla_azur"] = {"tex": "stacked_brick_wall", "m": 1.0, "kol": [172, 84, 54], "szorst": .85, "nakl": "mo_cegla_azur.png"}   # ażurowa cegła wieży
+# 1.12 (właściciel 22:28 „w 3D te szyldy”): litery przestrzenne i tablice (rynek_bdg/szyldy3d.py)
+for _k, _c in (("mo_litery_biale", [244, 244, 240]), ("mo_litery_pomar", [236, 112, 40]), ("mo_litery_niebieskie", [36, 74, 170]),
+               ("mo_litery_ciemne", [70, 54, 44]), ("mo_litery_zolte", [242, 198, 58]), ("mo_litery_zlote", [212, 174, 88]),
+               ("mo_litery_kremowe", [240, 232, 212]), ("mo_tablica_szara", [212, 212, 208]), ("mo_tablica_pomar", [226, 98, 56]),
+               ("mo_litery_grafit", [86, 88, 92]), ("mo_litery_rozowe", [214, 70, 110]), ("mo_litery_miedz", [176, 104, 62]),
+               ("mo_litery_czerwone", [192, 48, 44]), ("mo_tablica_kremowa", [236, 224, 214]), ("pw_szyld_tlo_braz", [92, 58, 38]),
+               ("pw_szyld_tlo_granat", [40, 48, 72]), ("pl_szyld_tlo", [96, 60, 40]),
+               ("mo_litery_morskie", [34, 150, 150]), ("mo_litery_zloto_ciemne", [176, 122, 26]), ("mo_zloto", [196, 158, 70]),
+               ("mo_donica_biala", [236, 236, 232]), ("mo_lody_krem", [246, 240, 226])):
+    P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": _c, "szorst": .45}
+# 1.12 (właściciel 22:00, IMG_2798–2825): blok z marketem na rogu Rynku i Mostowej, ul. Mostowa po obu stronach
+# (rynek_bdg/mostowa.py); nazwy firm zmienione
+for _k, _c in (("mo_tynk_b", [236, 233, 224]), ("mo_zielona", [198, 202, 180]), ("mo_zielona_orn", [228, 226, 206]), ("mo_ochra", [232, 206, 156]),
+               ("mo_ochra_orn", [212, 168, 116]), ("mo_bialy_parter", [238, 236, 230]), ("mo_roz", [234, 194, 180]), ("mo_roz_orn", [238, 226, 208]),
+               ("mo_rest", [234, 226, 206]), ("mo_rest_orn", [244, 238, 224]), ("mo_rest_parter", [204, 196, 182]), ("mo_krem", [232, 218, 184]),
+               ("mo_czerw", [168, 92, 74]), ("mo_lody", [238, 238, 234]), ("mo_krem_bal", [230, 220, 194])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}
+# 2.12 Plac Teatralny i Focha (plac_teatralny.py, IMG_2885–2897)
+for _k, _c in (("pt_savoy", [236, 232, 222]), ("pt_savoy_orn", [244, 242, 236]), ("pt_nieb", [196, 208, 210]), ("pt_nieb_jasny", [224, 230, 230]),
+               ("pt_nieb_ciemny", [150, 172, 178]), ("pt_nieb_parter", [120, 156, 166]), ("pt_roz", [236, 190, 182]), ("pt_roz_orn", [244, 238, 232]),
+               ("pt_roz_parter", [222, 176, 168]), ("f2_tynk", [182, 172, 154]), ("f2_orn", [200, 192, 174]), ("f4_bialy", [238, 236, 230]),
+               ("f4_orn", [246, 244, 240]), ("f4_parter", [226, 222, 214]), ("f6_krem", [238, 230, 210]), ("f6_parter", [228, 222, 206]),
+               ("f8_piask", [224, 198, 142]), ("f8_orn", [236, 222, 186]), ("f10_szary", [204, 196, 180]), ("f10_orn", [222, 216, 202])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}
+P["f2_tynk"]["tex"] = "tynk_stary"
+P["pt_kamien"] = {"tex": "granite_tile_03", "m": 2.2, "kol": [178, 172, 158], "szorst": .85}        # okładzina parteru Savoy
+P["f2_kamien"] = {"tex": "castle_wall_varriation", "m": 2.6, "kol": [158, 150, 134], "szorst": .9}         # arkady Focha 2
+P["pt_kolumna"] = {"tex": "white_stucco_02", "m": 1.0, "kol": [242, 240, 234], "szorst": .8}
+P["pt_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [86, 54, 36], "szorst": .55}
+P["pt_rama_jasna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .5}
+P["f6_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [104, 30, 30], "szorst": .5}
+P["f2_miedz"] = {"tex": "blacha_rabek", "m": 1.0, "kol": [92, 150, 128], "szorst": .55}
+P["pt_litery_savoy"] = {"tex": None, "kol": [238, 230, 214], "szorst": .5}
+for _k, _c in (("pt_czerwony", [204, 40, 46]), ("pt_grafit", [64, 64, 68]), ("pt_nieb_szyld", [30, 86, 164])):
+    P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": _c, "szorst": .45}
+P["mo_kamien"] = {"tex": "granite_tile_03", "m": 1.8, "kol": [214, 200, 176], "szorst": .8}          # okładzina z jasnego piaskowca (blok z marketem)
+P["mo_miedz"] = {"tex": "blacha_rabek", "m": 1.0, "kol": [92, 156, 136], "szorst": .55}               # zielona miedź cofniętych pięter
+P["mo_rama_grafit"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [58, 60, 62], "szorst": .5}            # ramy okien i ścian kurtynowych
+P["mo_fascia"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [46, 48, 50], "szorst": .5}                 # ciemne pasy szyldów
+P["mo_roleta"] = {"tex": "painted_metal_shutter", "m": 1.0, "kol": [118, 80, 56], "szorst": .6}       # roleta okna sklepu w wieżyczce
+P["mo_corten"] = {"tex": "lakier_blacha", "m": 1.5, "kol": [134, 70, 42], "szorst": .85}               # donice z cortenu na Rynku
+for _k, _b in (("mo_szyld_market", "mo_fascia"), ("mo_szyld_moda", "mo_fascia"), ("mo_szyld_bank", "mo_fascia"), ("mo_szyld_piekno", "mo_fascia"), ("mo_szyld_sushi", "mo_fascia"), ("mo_szyld_parking", "mo_fascia"),
+               ("mo_szyld_gier", "mo_fascia"), ("mo_szyld_kwiaty", "mo_fascia"), ("mo_szyld_biura", "mo_fascia"), ("mo_szyld_delik", "mo_fascia"), ("mo_szyld_gsm", "mo_zielona"),
+               ("mo_szyld_pijalnia", "mo_zielona"), ("mo_szyld_zabawki", "mo_roz"), ("mo_szyld_rest", "mo_rest_parter"), ("mo_szyld_lody", None),
+               ("mo_lody_plakat", None)):
+    _baza = dict(P[_b]) if _b else {"tex": "lakier_blacha", "m": 2.5, "kol": [96, 52, 38], "szorst": .5}
+    if _k == "mo_lody_plakat": _baza["kol"] = [236, 222, 186]
+    _baza["nakl"] = _k + ".png"; P[_k] = _baza
+P["pz_deska_lawka"] = {"tex": "weathered_brown_planks", "m": 1.0, "kol": [168, 112, 68], "szorst": .7} # ławki przy murku parku
+for _k in ("sliwa", "swierk", "cis", "tuja", "rodo", "jalowiec", "zurawki", "pelargonie"):      # karty roślin parku: pz_ros_* bez kolizji (BraxBydgoszcz.Kolizja)
+    P["pz_ros_" + _k] = {"tex": None, "kol": [255, 255, 255], "szorst": .9, "alfa": "pz_" + _k + ".png"}
+P["pz_kora"] = {"tex": "weathered_brown_planks", "m": .6, "kol": [86, 68, 56], "szorst": .95}                # pnie drzew parku (kolizja)
+P["pz_zegar"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [232, 222, 196], "szorst": 1.0, "nakl": "pz_zegar.png"}
+P["pz_flaga_miasto"] = {"tex": None, "kol": [245, 245, 245], "szorst": .9, "nakl": "pz_flaga_miasto.png"}
+P["pz_flaga_pl"] = {"tex": None, "kol": [245, 245, 245], "szorst": .9, "nakl": "pz_flaga_pl.png"}
+P["pz_flaga_ue"] = {"tex": None, "kol": [0, 51, 153], "szorst": .9, "nakl": "pz_flaga_ue.png"}
+for _k, _b in (("pz_szyld_info", "pz_zolty_s2"), ("pz_szyld_kat", "pz_bialy_n3"), ("pz_szyld_kat2", "pz_bialy_n3"), ("pz_szyld_kat3", "pz_mieta_n5"),
+               ("pz_szyld_flara", "pz_mieta_n5"), ("pz_szyld_opt", "pz_bez_n7")):
+    P[_k] = dict(P[_b], nakl=_k + ".png")
+P["pz_szyld_fryz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [22, 22, 26], "szorst": .5, "nakl": "pz_szyld_fryz.png"}
+P["pz_szyld_biuro"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [70, 44, 32], "szorst": .5, "nakl": "pz_szyld_biuro.png"}
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

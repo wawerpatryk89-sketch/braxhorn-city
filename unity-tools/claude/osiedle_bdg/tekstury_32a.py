@@ -430,6 +430,32 @@ def plakaty(out):
         img.save(out / ("plakat_%d.png" % (k + 1)))
 
 
+
+def plakaty_klub(out):
+    """2.12 23:10: gablota z plakatami koncertów na fazie Kręta 3 od M2 (IMG_3238) i potykacz pubu przy furtce ogródka
+    (IMG_3221–3222) — ogólne plakaty bez prawdziwych nazw (wcześniej omyłkowo plakaty klubu kickboxingu z Skłodowskiej)."""
+    W, H = 1024, 640
+    img = Image.new("RGBA", (W, H), (30, 30, 32, 255)); d = ImageDraw.Draw(img)
+    for k, (tlo, a, b, c, kol) in enumerate((((236, 232, 220), "JAZZ", "CZWARTEK", "20:00", (24, 24, 26)),
+                                             ((24, 24, 28), "LIVE", "BLUES NIGHT", "PIĄTEK", (236, 196, 60)),
+                                             ((176, 36, 34), "KONCERT", "SOBOTA", "WSTĘP WOLNY", (250, 246, 236)))):
+        x0 = 24 + k * 330; d.rectangle((x0, 28, x0 + 306, H - 28), fill=tlo + (255,))
+        for txt, y, sz in ((a, 70, 96), (b, 300, 54), (c, 420, 44)):
+            f = ImageFont.truetype(FONT_B, sz)
+            while d.textlength(txt, font=f) > 270: f = ImageFont.truetype(FONT_B, f.size - 2)
+            d.text((x0 + 153 - d.textlength(txt, font=f) / 2, y), txt, font=f, fill=kol + (255,))
+        d.line((x0 + 40, 250, x0 + 266, 250), fill=kol + (255,), width=6)
+    img.save(out / "kr_plakaty.png")
+    W, H = 512, 768
+    img = Image.new("RGBA", (W, H), (22, 22, 24, 255)); d = ImageDraw.Draw(img)
+    d.rectangle((14, 14, W - 14, H - 14), outline=(150, 60, 40, 255), width=14)
+    for txt, y, sz, kol in (("SPORT", 80, 110, (250, 246, 236)), ("NA ŻYWO", 230, 80, (236, 196, 60)),
+                            ("PIZZA", 420, 96, (250, 246, 236)), ("PIWO", 560, 96, (236, 196, 60))):
+        f = ImageFont.truetype(FONT_B, sz)
+        while d.textlength(txt, font=f) > W - 80: f = ImageFont.truetype(FONT_B, f.size - 4)
+        d.text(((W - d.textlength(txt, font=f)) / 2, y), txt, font=f, fill=kol + (255,))
+    img.save(out / "kub_potykacz.png")
+
 def numer_i_znak(out):
     """Numer budynku „26” przy wejściu marketu (m21: biała tabliczka, granatowe cyfry) i znak D-18 „parking” (biała litera P)."""
     for plik, txt, tlo, kol in (("numer_26.png", "26", (244, 244, 240), (20, 40, 110)), ("znak_p.png", "P", (0, 88, 168), (255, 255, 255))):
@@ -805,6 +831,438 @@ def sklodowskiej_16_24(out):
     img.save(out / "r14_warzywa.png")
 
 
+def pierzeja_wsch(out):
+    """Stary Rynek, pierzeja wschodnia (1.12, IMG_2631–2640): szyldy jak na zdjęciach, nazwy zmienione na prośbę właściciela
+    (17:19) — BURGERBUS, ALTOR BANK, ZAFIR KEBAB, KAWA & BAR, CHUPINOS; graffiti na szczycie B6 (niebieski spray, bez napisu)."""
+    def napis(plik, W_m, H_m, txt, kol, wys=.78, obrys=None, px_m=220, tlo=None, szer=.94):
+        W, H = int(W_m * px_m), int(H_m * px_m)
+        img = Image.new("RGBA", (W, H), tlo or (0, 0, 0, 0))
+        f = ImageFont.truetype(FONT_B, int(H * wys * 1.2))
+        lay = Image.new("RGBA", (int(ImageDraw.Draw(img).textlength(txt, font=f)) + 40, int(H * 1.6)), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).text((20, 0), txt, font=f, fill=kol, stroke_width=int(H * .04) if obrys else 0, stroke_fill=obrys)
+        lay = lay.crop(lay.getbbox()); sk = min(W * szer / lay.width, H * wys / lay.height)
+        lay = lay.resize((max(1, int(lay.width * sk)), max(1, int(lay.height * sk))))
+        img.alpha_composite(lay, ((W - lay.width) // 2, (H - lay.height) // 2))
+        img.save(out / plik)
+    napis("pw_szyld_b1.png", 2.5, .46, "BURGERBUS", (246, 244, 236, 255), wys=.82)
+    napis("pw_szyld_b3.png", 2.3, .36, "ALTOR BANK", (96, 96, 100, 255), wys=.8)
+    napis("pw_szyld_b4.png", 5.0, .5, "ZAFIR KEBAB", (222, 176, 76, 255), wys=.78, obrys=(120, 80, 30, 255))
+    napis("pw_szyld_b6.png", 4.4, .55, "KAWA & BAR", (186, 168, 120, 255), wys=.6)
+    napis("pw_szyld_b7.png", 4.7, .55, "Chupinos", (214, 70, 110, 255), wys=.85, obrys=(150, 30, 70, 255), szer=.7)
+    W, H = 1160, 1120; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img); R = random.Random(12)
+    for _ in range(7):                                                   # niebieskie pociągnięcia sprayu w górnej części szczytu
+        x0, y0 = R.uniform(.25, .6) * W, R.uniform(.12, .5) * H
+        pts = [(x0 + R.uniform(-90, 90) + i * R.uniform(18, 40), y0 + math.sin(i * .9 + R.random()) * 70 + i * R.uniform(-8, 22)) for i in range(9)]
+        d.line(pts, fill=(84, 150, 206, 235), width=int(R.uniform(26, 44)), joint="curve")
+    for _ in range(40):
+        x, y, r = R.uniform(.3, .7) * W, R.uniform(.15, .55) * H, R.uniform(4, 12)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(110, 170, 220, 200))
+    img.save(out / "pw_szczyt_graffiti.png")
+
+
+def pierzeja_rosliny(out):
+    """Karty roślin do ogródków przed pierzeją wschodnią (IMG_2634–2638): petunie/pelargonie w donicach (różowe, malinowe,
+    czerwone na zieleni liści ze skanu galazki.png), bambus w czarnych donicach, trawy ozdobne i drzewko w kwiatach w donicach
+    z cortenu. Alfa — wycinanie."""
+    import numpy as np
+    src = Path(__file__).resolve().parents[3] / "unity-city/Assets/Source/Claude/Osiedle/models/drzewo_klaster/galazki.png"
+    atl = Image.open(src).convert("RGBA")
+    def liscie(W, H, zielen, gestosc, R, ksztalt=None, skala=(.08, .16)):
+        a = np.asarray(atl, float) / 255; lin = a[..., :3] ** 2.2; lum = lin @ np.array([.2126, .7152, .0722])
+        L = np.array(zielen) ** 2.2
+        o = np.clip(.85 * L[None, None, :] * (lum / .014248)[..., None] + .15 * lin, 0, 1) ** (1 / 2.2)
+        kol = Image.fromarray((np.dstack([o, a[..., 3:]]) * 255).astype(np.uint8), "RGBA")
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for _ in range(gestosc):
+            x, y = R.uniform(0, 1), R.uniform(0, 1)
+            if ksztalt and not ksztalt(x, y): continue
+            sk = R.uniform(*skala); w = max(8, int(W * sk)); h = max(8, int(w * kol.height / kol.width))
+            k = kol.resize((w, h)).rotate(R.uniform(0, 360), expand=True)
+            img.alpha_composite(k, (int(x * W - k.width / 2), int(y * H - k.height / 2)))
+        return img
+    R = random.Random(31)
+    # kwiaty w donicy: kopiec liści + kwiatki (5 płatków) w trzech barwach
+    W, H = 1024, 512
+    img = liscie(W, H, (.22, .42, .14), 260, R, lambda x, y: y > .25 + .55 * abs(x - .5) ** 2 * 2)
+    d = ImageDraw.Draw(img)
+    for _ in range(420):
+        x, y = R.uniform(.03, .97) * W, R.uniform(.2, .9) * H
+        if y < (.22 + .55 * abs(x / W - .5) ** 2 * 2) * H: continue
+        kol = R.choice([(226, 70, 150), (240, 110, 180), (200, 30, 90), (214, 40, 60), (250, 150, 200)])
+        r = R.uniform(9, 15)
+        for k in range(5):
+            a_ = k * 2 * math.pi / 5 + R.random()
+            d.ellipse([x + math.cos(a_) * r * .7 - r * .55, y + math.sin(a_) * r * .7 - r * .55, x + math.cos(a_) * r * .7 + r * .55, y + math.sin(a_) * r * .7 + r * .55], fill=kol + (255,))
+        d.ellipse([x - r * .25, y - r * .25, x + r * .25, y + r * .25], fill=(250, 230, 120, 255))
+    img.save(out / "pw_kwiaty.png")
+    # bambus: łodygi i wąskie liście
+    W, H = 512, 1024; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    for _ in range(26):
+        x0 = R.uniform(.15, .85) * W; x1 = x0 + R.uniform(-60, 60); y1 = R.uniform(.02, .2) * H
+        d.line([(x0, H), (x1, y1)], fill=(118, 140, 70, 255), width=int(R.uniform(5, 9)))
+        for k in range(14):
+            f = R.uniform(.05, .95); px, py = x0 + (x1 - x0) * f, H + (y1 - H) * f
+            a_ = R.uniform(-2.6, -.5) if R.random() < .5 else R.uniform(-2.6, -.5) + math.pi * 0 - 0
+            sgn = R.choice((-1, 1)); Lk = R.uniform(40, 80)
+            ex, ey = px + sgn * Lk * math.cos(.5), py - Lk * math.sin(.5) * R.uniform(.2, 1)
+            kol = (int(R.uniform(70, 110)), int(R.uniform(120, 160)), int(R.uniform(40, 70)), 255)
+            d.polygon([(px, py), ((px + ex) / 2 + sgn * 2, (py + ey) / 2 - 7), (ex, ey), ((px + ex) / 2, (py + ey) / 2 + 6)], fill=kol)
+    img.save(out / "pw_bambus.png")
+    # trawa ozdobna (rozplenica): łukowate źdźbła i puchate kłosy
+    W, H = 1024, 1024; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    for _ in range(520):
+        x0 = R.gauss(.5, .1) * W; ang = R.gauss(0, .55); Lk = R.uniform(.45, .9) * H; pts = []
+        for k in range(12):
+            f = k / 11; pts.append((x0 + math.sin(ang) * Lk * f + math.sin(ang) * Lk * .35 * f * f, H - Lk * f + Lk * .25 * f * f * abs(math.sin(ang))))
+        kol = (int(R.uniform(120, 180)), int(R.uniform(140, 175)), int(R.uniform(70, 100)), 255)
+        d.line(pts, fill=kol, width=int(R.uniform(3, 6)))
+        if R.random() < .3:
+            ex, ey = pts[-1]; d.ellipse([ex - 14, ey - 30, ex + 14, ey + 10], fill=(214, 200, 160, 235))
+    img.save(out / "pw_trawa_ozd.png")
+    # drzewko w kwiatach (biało-zielone) na pniu
+    W, H = 768, 1024
+    img = liscie(W, H, (.36, .46, .30), 520, R, lambda x, y: (x - .5) ** 2 / .16 + (y - .36) ** 2 / .1 < 1, skala=(.07, .13))
+    d = ImageDraw.Draw(img)
+    d.polygon([(W * .47, H), (W * .53, H), (W * .515, H * .5), (W * .485, H * .5)], fill=(92, 74, 60, 255))
+    for _ in range(900):
+        x, y = R.uniform(.12, .88), R.uniform(.08, .66)
+        if (x - .5) ** 2 / .15 + (y - .36) ** 2 / .09 > 1: continue
+        r = R.uniform(3, 7); d.ellipse([x * W - r, y * H - r, x * W + r, y * H + r], fill=(244, 244, 236, 255))
+    img.save(out / "pw_drzewko.png")
+
+
+def pierzeja_pld(out):
+    """Szyldy pierzei południowej (1.12): napis biblioteki, FARAON (zmieniona nazwa restauracji — nie nazwa sieci ani spółki), BURITO, BISTRO."""
+    def napis(plik, W_m, H_m, txt, kol, wys=.75, px_m=220, obrys=None, szer=.94):
+        W, H = int(W_m * px_m), int(H_m * px_m); img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        f = ImageFont.truetype(FONT_B, int(H * wys * 1.2))
+        lay = Image.new("RGBA", (int(ImageDraw.Draw(img).textlength(txt, font=f)) + 40, int(H * 1.6)), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).text((20, 0), txt, font=f, fill=kol, stroke_width=int(H * .04) if obrys else 0, stroke_fill=obrys)
+        lay = lay.crop(lay.getbbox()); sk = min(W * szer / lay.width, H * wys / lay.height)
+        lay = lay.resize((max(1, int(lay.width * sk)), max(1, int(lay.height * sk))))
+        img.alpha_composite(lay, ((W - lay.width) // 2, (H - lay.height) // 2)); img.save(out / plik)
+    napis("pl_szyld_bib.png", 2.0, .42, "BIBLIOTEKA", (70, 64, 56, 255), wys=.7)
+    napis("pl_szyld_sfinks.png", 4.0, .56, "FARAON", (232, 176, 60, 255), wys=.8, obrys=(120, 70, 20, 255), szer=.6)
+    napis("pl_szyld_burito.png", 3.6, .65, "BURITO", (240, 236, 226, 255), wys=.7, szer=.7)
+    napis("pl_szyld_szpak.png", 4.9, .5, "BISTRO", (90, 90, 96, 255), wys=.7, szer=.5)
+
+
+def pierzeja_zach(out):
+    """Zachodnia strona Rynku (1.12, IMG_2714–2734): karty roślin parku przed Urzędem Miasta (śliwa o purpurowych liściach,
+    świerk kłujący, cis, tuje kolumnowe, różanecznik, jałowiec, żurawki), bluszcz na ziemi, tarcza zegara, flagi
+    i szyldy przy Niedźwiedziej (nazwy lokali zmienione: POZYTYWKA zamiast nazwy restauracji, FLARA zamiast agencji)."""
+    import numpy as np
+    src = Path(__file__).resolve().parents[3] / "unity-city/Assets/Source/Claude/Osiedle/models/drzewo_klaster/galazki.png"
+    atl = Image.open(src).convert("RGBA")
+    a0 = np.asarray(atl, float) / 255; lin0 = a0[..., :3] ** 2.2; lum0 = lin0 @ np.array([.2126, .7152, .0722])
+    def barwa(kol):
+        L = np.array(kol) ** 2.2
+        o = np.clip(.85 * L[None, None, :] * (lum0 / .014248)[..., None] + .15 * lin0, 0, 1) ** (1 / 2.2)
+        return Image.fromarray((np.dstack([o, a0[..., 3:]]) * 255).astype(np.uint8), "RGBA")
+    def liscie(img, kol, gestosc, R, ksztalt, skala=(.06, .12), odcien=.15):
+        W, H = img.size; warianty = [barwa([c * (1 + R.uniform(-odcien, odcien)) for c in kol]) for _ in range(4)]
+        for _ in range(gestosc):
+            x, y = R.uniform(0, 1), R.uniform(0, 1)
+            if not ksztalt(x, y): continue
+            k = R.choice(warianty); sk = R.uniform(*skala); w = max(8, int(W * sk)); h = max(8, int(w * k.height / k.width))
+            k = k.resize((w, h)).rotate(R.uniform(0, 360), expand=True)
+            img.alpha_composite(k, (int(x * W - k.width / 2), int(y * H - k.height / 2)))
+        return img
+    def pien(img, x0, x1, y0, y1, kol=(78, 60, 50, 255), galezie=0, R=None):
+        W, H = img.size; d = ImageDraw.Draw(img)
+        d.polygon([(W * (x0 - .025), H * y1), (W * (x0 + .025), H * y1), (W * (x1 + .012), H * y0), (W * (x1 - .012), H * y0)], fill=kol)
+        for _ in range(galezie):
+            f = R.uniform(.2, .8); px, py = W * (x0 + (x1 - x0) * f), H * (y1 + (y0 - y1) * f)
+            d.line([(px, py), (px + R.uniform(-.25, .25) * W, py - R.uniform(.05, .2) * H)], fill=kol, width=int(W * .012))
+    def igly(img, kol, R, ksztalt, n=9000, dl=(10, 26)):
+        W, H = img.size; d = ImageDraw.Draw(img)
+        for _ in range(n):
+            x, y = R.uniform(0, 1), R.uniform(0, 1)
+            if not ksztalt(x, y): continue
+            c = tuple(int(max(0, min(255, v * R.uniform(.7, 1.15)))) for v in kol) + (255,)
+            a_ = R.uniform(.2, .9) * (1 if R.random() < .5 else -1) + math.pi / 2; L = R.uniform(*dl)
+            d.line([(x * W, y * H), (x * W + math.cos(a_) * L, y * H + math.sin(a_) * L * .6)], fill=c, width=3)
+    R = random.Random(47)
+    # śliwa wiśniowa o purpurowych liściach (IMG_2729, 2734): korona kulista, pień krótki
+    img = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0)); pien(img, .5, .5, .45, 1.0, galezie=9, R=R)
+    kepy = [(R.uniform(.22, .78), R.uniform(.18, .62), R.uniform(.09, .16)) for _ in range(16)]       # kępy liści z prześwitami
+    liscie(img, (.56, .24, .28), 1100, R, lambda x, y: any((x - cx) ** 2 + (y - cy) ** 2 < r * r for cx, cy, r in kepy), skala=(.05, .1), odcien=.25)
+    img.save(out / "pz_sliwa.png")
+    # świerk kłujący srebrny (IMG_2731, 2734): stożek z warstwami gałęzi, igły niebieskozielone
+    img = Image.new("RGBA", (768, 1024), (0, 0, 0, 0)); pien(img, .5, .5, .85, 1.0, kol=(70, 56, 46, 255))
+    stozek = lambda x, y: y > .02 and y < .92 and abs(x - .5) < .47 * (y - .02) / .9 * (.82 + .18 * math.sin(y * 40) ** 2)
+    igly(img, (112, 150, 160), R, stozek, n=26000)
+    igly(img, (76, 108, 112), R, lambda x, y: stozek(x, y) and abs(x - .5) < .3 * (y - .02) / .9, n=6000)
+    img.save(out / "pz_swierk.png")
+    # cis (IMG_2723–2724): szeroki, wielopniowy, ciemnozielony, czerwonobrązowe pnie
+    img = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+    for k in range(5): pien(img, .5 + (k - 2) * .03, .5 + (k - 2) * .16, .35, 1.0, kol=(110, 62, 46, 255))
+    korona_cis = lambda x, y: (x - .5) ** 2 / .23 + (y - .38) ** 2 / .12 < 1 and not ((x - .5) ** 2 / .05 + (y - .8) ** 2 / .03 < 1)
+    igly(img, (46, 80, 40), R, korona_cis, n=26000, dl=(8, 18))                       # cień wewnątrz korony
+    igly(img, (74, 116, 56), R, lambda x, y: korona_cis(x, y) and (x - .5) ** 2 / .23 + (y - .3) ** 2 / .1 < 1, n=14000, dl=(8, 16))   # oświetlona góra
+    igly(img, (104, 146, 70), R, lambda x, y: korona_cis(x, y) and y < .3, n=4000, dl=(6, 12))                                         # młode przyrosty
+    img.save(out / "pz_cis.png")
+    # tuja kolumnowa (IMG_2730: trzy przed skrzydłem północnym)
+    img = Image.new("RGBA", (384, 1024), (0, 0, 0, 0))
+    liscie(img, (.17, .30, .10), 900, R, lambda x, y: (x - .5) ** 2 / .2 + (y - .5) ** 2 / .23 < 1 and y > .03, skala=(.12, .22))
+    img.save(out / "pz_tuja.png")
+    # różanecznik (IMG_2720): duży, gęsty, błyszczące ciemne liście
+    img = Image.new("RGBA", (1024, 768), (0, 0, 0, 0))
+    liscie(img, (.14, .25, .09), 1400, R, lambda x, y: (x - .5) ** 2 / .24 + (y - .56) ** 2 / .2 < 1, skala=(.07, .13))
+    img.save(out / "pz_rodo.png")
+    # jałowiec płożący (IMG_2730–2733): niski, szeroki, niebieskozielony
+    img = Image.new("RGBA", (1024, 384), (0, 0, 0, 0))
+    igly(img, (88, 122, 104), R, lambda x, y: (x - .5) ** 2 / .24 + (y - .9) ** 2 / .7 < 1, n=16000, dl=(10, 22))
+    img.save(out / "pz_jalowiec.png")
+    # żurawki i begonie w rabatach (IMG_2734: purpurowe kępy)
+    img = Image.new("RGBA", (1024, 512), (0, 0, 0, 0))
+    liscie(img, (.40, .10, .18), 520, R, lambda x, y: y > .22 + .6 * abs(x - .5) ** 2 * 2.4, skala=(.06, .11))
+    img.save(out / "pz_zurawki.png")
+    # pelargonie w skrzynkach pod oknami urzędu (IMG_2730: czerwone)
+    img = Image.new("RGBA", (1024, 384), (0, 0, 0, 0))
+    liscie(img, (.20, .38, .12), 360, R, lambda x, y: y > .3 + .3 * abs(x - .5) ** 2, skala=(.06, .1))
+    d = ImageDraw.Draw(img)
+    for _ in range(260):
+        x, y = R.uniform(.03, .97) * 1024, R.uniform(.05, .6) * 384
+        r = R.uniform(10, 18); kol = R.choice([(214, 30, 36), (230, 46, 50), (196, 20, 30)])
+        for k in range(6):
+            a_ = k * math.pi / 3 + R.random(); d.ellipse([x + math.cos(a_) * r * .6 - r * .5, y + math.sin(a_) * r * .6 - r * .5, x + math.cos(a_) * r * .6 + r * .5, y + math.sin(a_) * r * .6 + r * .5], fill=kol + (255,))
+    img.save(out / "pz_pelargonie.png")
+    # bluszcz na ziemi pod cisem i przy płocie (IMG_2724, 2720): pełna tekstura (bez alfy)
+    img = Image.new("RGBA", (512, 512), (34, 46, 26, 255))
+    liscie(img, (.16, .30, .11), 1600, R, lambda x, y: True, skala=(.08, .14))
+    img.save(out / "pz_bluszcz_grunt.png")
+    # tarcza zegara (IMG_2730): biała, czarne cyfry rzymskie i wskazówki
+    S_ = 512; img = Image.new("RGBA", (S_, S_), (0, 0, 0, 0)); d = ImageDraw.Draw(img); c = S_ / 2
+    d.ellipse([4, 4, S_ - 4, S_ - 4], fill=(40, 38, 36, 255)); d.ellipse([22, 22, S_ - 22, S_ - 22], fill=(244, 242, 236, 255))
+    f = ImageFont.truetype(FONT_B, 44)
+    for k, t in enumerate(["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"]):
+        a_ = k * math.pi / 6; x, y = c + math.sin(a_) * 192, c - math.cos(a_) * 192
+        d.text((x, y), t, font=f, fill=(30, 28, 26, 255), anchor="mm")
+    d.line([(c, c), (c + 70, c + 95)], fill=(20, 20, 20, 255), width=12); d.line([(c, c), (c - 20, c - 150)], fill=(20, 20, 20, 255), width=8)
+    d.ellipse([c - 12, c - 12, c + 12, c + 12], fill=(20, 20, 20, 255)); img.save(out / "pz_zegar.png")
+    # flagi: miasto (biało-czerwono-niebieska), Polska, Unia
+    for plik, pasy in (("pz_flaga_miasto.png", [(245, 245, 245), (200, 30, 40), (40, 80, 160)]), ("pz_flaga_pl.png", [(245, 245, 245), (210, 20, 50)])):
+        img = Image.new("RGBA", (480, 300)); d = ImageDraw.Draw(img); h = 300 / len(pasy)
+        for i, kk in enumerate(pasy): d.rectangle([0, i * h, 480, (i + 1) * h], fill=kk + (255,))
+        img.save(out / plik)
+    img = Image.new("RGBA", (480, 320), (0, 51, 153, 255)); d = ImageDraw.Draw(img)
+    for k in range(12):
+        a_ = k * math.pi / 6; x, y = 240 + math.sin(a_) * 100, 160 - math.cos(a_) * 100
+        d.polygon([(x + 16 * math.sin(j * 4 * math.pi / 5), y - 16 * math.cos(j * 4 * math.pi / 5)) for j in range(5)], fill=(255, 204, 0, 255))
+    img.save(out / "pz_flaga_ue.png")
+    # szyldy przy Niedźwiedziej
+    def napis(plik, W_m, H_m, txt, kol, wys=.75, px_m=220, obrys=None, szer=.94, font=FONT_B, tlo=None):
+        W, H = int(W_m * px_m), int(H_m * px_m); img = Image.new("RGBA", (W, H), tlo or (0, 0, 0, 0))
+        f = ImageFont.truetype(font, int(H * wys * 1.2))
+        lay = Image.new("RGBA", (int(ImageDraw.Draw(img).textlength(txt, font=f)) + 40, int(H * 1.6)), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).text((20, 0), txt, font=f, fill=kol, stroke_width=int(H * .04) if obrys else 0, stroke_fill=obrys)
+        lay = lay.crop(lay.getbbox()); sk = min(W * szer / lay.width, H * wys / lay.height)
+        lay = lay.resize((max(1, int(lay.width * sk)), max(1, int(lay.height * sk))))
+        img.alpha_composite(lay, ((W - lay.width) // 2, (H - lay.height) // 2)); img.save(out / plik)
+    SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+    napis("pz_szyld_info.png", 4.6, .4, "INFORMACJA TURYSTYCZNA", (70, 58, 40, 255), wys=.62, font=SERIF)
+    napis("pz_szyld_kat.png", 3.6, .62, "POZYTYWKA", (176, 104, 62, 255), wys=.8, font=SERIF)
+    napis("pz_szyld_kat2.png", 6.2, .34, "RESTAURACJA   KAWIARNIA   APARTAMENTY", (168, 98, 60, 255), wys=.7, font=SERIF)
+    napis("pz_szyld_kat3.png", 3.4, .6, "W POZYTYWCE", (172, 70, 70, 255), wys=.55, font=SERIF, tlo=(236, 224, 214, 255))
+    napis("pz_szyld_flara.png", 1.7, .5, "flara", (206, 40, 36, 255), wys=.75)
+    napis("pz_szyld_opt.png", 5.6, .6, "Zakład Optyczny", (222, 170, 40, 255), wys=.8, font=SERIF, obrys=(150, 100, 20, 255))
+    napis("pz_szyld_fryz.png", 2.2, .5, "FRYZJER", (236, 236, 236, 255), wys=.5, tlo=(22, 22, 26, 255))
+    napis("pz_szyld_biuro.png", 3.4, .55, "BIURO PODRÓŻY", (236, 226, 200, 255), wys=.55, tlo=(70, 44, 32, 255))
+
+
+def pomnik_napis(out):
+    """Cokół pomnika Walki i Męczeństwa (właściciel 21:15, IMG_2768, 2770): front z ciemnego polerowanego granitu z 4 płyt,
+    wykuty jasny napis „W HOŁDZIE OFIAROM FASZYZMU 1939-1945” (antykwa, wersaliki ze światłem), pole 4,40 × 1,35 m."""
+    import numpy as np
+    W_m, H_m, px = 4.37, 1.328, 500; W, H = int(W_m * px), int(H_m * px)     # front cokołu nad cokolikiem (plac_rynku.COKOL)
+    R = np.random.default_rng(1969)
+    g = 46 + R.normal(0, 5, (H, W)) + np.where(R.random((H, W)) < .02, R.uniform(10, 40, (H, W)), 0)
+    for k, d in enumerate((0, 6, -3, 4)):                                   # płyty o lekko różnym odcieniu (IMG_2768)
+        g[:, k * W // 4:(k + 1) * W // 4] += d
+    g += np.linspace(6, -4, H)[:, None]                                     # połysk: jaśniej u góry
+    img = Image.fromarray(np.clip(np.dstack([g, g, g * 1.03]), 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    d = ImageDraw.Draw(img)
+    for k in (1, 2, 3): d.line([(k * W // 4, 0), (k * W // 4, H)], fill=(24, 24, 26, 255), width=3)
+    txt = "W HOŁDZIE OFIAROM FASZYZMU 1939-1945"
+    def szer(t, sp): return sum(d.textlength(c, font=f) for c in t) + sp * (len(t) - 1)
+    rozm = int(.165 * px * 1.38)
+    while True:                                                             # wersaliki ok. 0,12 m, odstępy jak na zdjęciu
+        f = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf", rozm)
+        if szer(txt, rozm * .12) <= W * .86: break
+        rozm -= 2
+    sp = rozm * .12
+    while szer(txt, sp) < W * .86: sp += 1
+    x = (W - szer(txt, sp)) / 2; y = H - .22 * px
+    for c in txt:                                                           # wykucie: cień u góry, światło u dołu, lico jasne
+        d.text((x, y + 2), c, font=f, fill=(20, 20, 22, 255), anchor="ls")
+        d.text((x, y - 2), c, font=f, fill=(235, 235, 230, 255), anchor="ls")
+        d.text((x, y), c, font=f, fill=(198, 198, 192, 255), anchor="ls")
+        x += d.textlength(c, font=f) + sp
+    img.convert("RGB").save(out / "pz_pomnik_napis.png")
+
+
+def pierzeja_pn(out):
+    """Szyldy pierzei północnej i Farnej (1.12, IMG_2771–2791): ogólne nazwy zamiast nazw lokali (RETRO BAR zamiast nazwy
+    pubu, KAWIARNIA zamiast nazwy kawiarni)."""
+    SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+    def napis(plik, W_m, H_m, txt, kol, wys=.7, px_m=200, font=FONT_B, tlo=None, szer=.92, odstep=0.0):
+        W, H = int(W_m * px_m), int(H_m * px_m); img = Image.new("RGBA", (W, H), tlo or (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+        rozm = int(H * wys * 1.25)
+        while True:
+            f = ImageFont.truetype(font, rozm); sp = rozm * odstep
+            w_ = sum(d.textlength(c, font=f) for c in txt) + sp * (len(txt) - 1)
+            if w_ <= W * szer or rozm < 8: break
+            rozm -= 2
+        x = (W - w_) / 2
+        for c in txt: d.text((x, H / 2), c, font=f, fill=kol, anchor="lm"); x += d.textlength(c, font=f) + sp
+        img.save(out / plik)
+    napis("pn_szyld_apteka.png", 3.4, .55, "APTEKA", (255, 255, 255, 255), wys=.7, odstep=.08)
+    napis("pn_szyld_antykw.png", 6.6, .5, "ANTYKWARIAT", (70, 44, 34, 255), wys=.75, font=SERIF, odstep=.18)
+    napis("pn_szyld_antyki.png", 4.2, .75, "ANTYKI", (246, 244, 236, 255), wys=.9, odstep=.12, szer=.96)   # duże litery nad witryną (IMG_2775)
+    napis("pn_szyld_pizza.png", 1.6, .6, "PIZZA", (230, 226, 214, 255), wys=.6, font=SERIF)
+    napis("pn_szyld_retro.png", 1.8, .55, "RETRO BAR", (230, 226, 214, 255), wys=.55)
+    napis("pn_szyld_kaw.png", 1.6, .4, "KAWIARNIA", (240, 232, 214, 255), wys=.6)
+
+
+def mostowa(out):
+    """Szyldy bloku z marketem i ul. Mostowej (1.12, IMG_2798–2825): ogólne nazwy zamiast nazw firm."""
+    SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+    def napis(plik, W_m, H_m, txt, kol, wys=.7, px_m=200, font=FONT_B, szer=.9, odstep=0.0, tlo=None, kolory=None):
+        W, H = int(W_m * px_m), int(H_m * px_m); img = Image.new("RGBA", (W, H), tlo or (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+        rozm = int(H * wys * 1.25)
+        while True:
+            f = ImageFont.truetype(font, rozm); sp = rozm * odstep
+            w_ = sum(d.textlength(c, font=f) for c in txt) + sp * (len(txt) - 1)
+            if w_ <= W * szer or rozm < 8: break
+            rozm -= 2
+        x = (W - w_) / 2
+        for i, c in enumerate(txt):
+            d.text((x, H / 2), c, font=f, fill=(kolory[i % len(kolory)] if kolory else kol), anchor="lm"); x += d.textlength(c, font=f) + sp
+        img.save(out / plik)
+    BIALY = (240, 240, 236, 255)
+    napis("mo_szyld_market.png", 5.2, .7, "Biedronka", BIALY, wys=.62, odstep=.02)   # 22:27 właściciel: nazwa sklepu zostaje
+    napis("mo_szyld_moda.png", 5.2, .7, "MODA", BIALY, wys=.5, font=SERIF, odstep=.1)
+    napis("mo_szyld_bank.png", 4.0, 1.0, "BANK", (238, 112, 40, 255), wys=.55, font=SERIF, odstep=.08)
+    napis("mo_szyld_piekno.png", 7.6, .9, "SALON PIĘKNA", BIALY, wys=.5, odstep=.05)
+    napis("mo_szyld_gier.png", 3.7, .95, "SALON GIER", BIALY, wys=.4, odstep=.03)
+    napis("mo_szyld_kwiaty.png", 4.0, 1.2, "KWIACIARNIA", BIALY, wys=.35, font=SERIF, odstep=.04)
+    napis("mo_szyld_biura.png", 4.6, .8, "BIURA", BIALY, wys=.55, odstep=.2)
+    napis("mo_szyld_delik.png", 1.9, .6, "DELIKATESY", BIALY, wys=.5)
+    napis("mo_szyld_gsm.png", 3.5, .6, "GSM SERWIS", (40, 70, 170, 255), wys=.75, odstep=.03)
+    napis("mo_szyld_pijalnia.png", 6.4, .65, "PIJALNIA CZEKOLADY", (60, 44, 36, 255), wys=.6, font=SERIF, odstep=.03, tlo=(226, 226, 222, 255))
+    napis("mo_szyld_zabawki.png", 5.0, .55, "SKLEP Z ZABAWKAMI", (240, 200, 60, 255), wys=.7, odstep=.04)
+    napis("mo_szyld_rest.png", 8.8, .6, "RESTAURACJA", (92, 72, 56, 255), wys=.75, font=SERIF, odstep=.18)
+    napis("mo_szyld_lody.png", 3.6, .6, "LODY", (232, 196, 96, 255), wys=.8, font=SERIF, odstep=.15)
+    # ażurowa cegła wieży Jatek 6 (IMG_2800): co któraś cegła wyjęta — ciemne otwory w pionowych pasmach i skupiskach
+    import random as _r
+    R_ = _r.Random(66); W, H = 256, 2048; img = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    bw, bh = 32, 9
+    for j in range(H // bh):
+        off = (bw // 2) * (j % 2)
+        for i in range(-1, W // bw + 1):
+            x = i * bw + off; pas = .5 + .45 * math.sin(x * .045 + j * .05) * math.sin(j * .021)
+            if R_.random() < .18 + .35 * max(0.0, pas):
+                d.rectangle([x + 3, j * bh + 2, x + bw - 4, j * bh + bh - 2], fill=(28, 14, 10, 235))
+    img.save(out / "mo_cegla_azur.png")
+    # portal lodziarni (IMG_2810): obraz z deserami lodowymi, plakat ze zdjęciami, plakaty w przejeździe, wafel rożka
+    R_ = _r.Random(7)
+    def kulka(d, cx, cy, r, kol):
+        """Gałka lodów z cieniowaniem: ciemny brzeg, jasny refleks z lewej u góry, falbanka u dołu."""
+        for k in range(14, 0, -1):
+            f = k / 14; c_ = tuple(int(min(255, v * (.62 + .5 * (1 - f)))) for v in kol)
+            ox, oy = -r * .28 * (1 - f), -r * .32 * (1 - f)
+            d.ellipse([cx + ox - r * f, cy + oy - r * f, cx + ox + r * f, cy + oy + r * f], fill=c_)
+        for k in range(9):
+            a_ = math.pi * (.08 + .84 * k / 8); x_ = cx + math.cos(a_) * r * .95; y_ = cy + math.sin(a_) * r * .62
+            d.ellipse([x_ - r * .2, y_ - r * .16, x_ + r * .2, y_ + r * .16], fill=tuple(int(v * .78) for v in kol))
+        d.ellipse([cx - r * .45, cy - r * .55, cx - r * .15, cy - r * .32], fill=tuple(min(255, int(v * 1.25) + 30) for v in kol))
+    KOL = [(236, 120, 150), (250, 214, 120), (120, 72, 46), (150, 214, 140), (246, 240, 226), (210, 60, 70), (250, 170, 80), (170, 120, 210)]
+    def puchar(d, cx, base, s_, kol):
+        """Puchar deserowy: nóżka, szklana czasza z warstwami, 3 gałki, bita śmietana, wiśnia, wafelek."""
+        d.rectangle([cx - 5 * s_, base - 30 * s_, cx + 5 * s_, base], fill=(200, 206, 212)); d.ellipse([cx - 24 * s_, base - 6 * s_, cx + 24 * s_, base + 4 * s_], fill=(214, 220, 226))
+        d.polygon([(cx - 42 * s_, base - 110 * s_), (cx + 42 * s_, base - 110 * s_), (cx + 10 * s_, base - 30 * s_), (cx - 10 * s_, base - 30 * s_)], fill=(222, 230, 236))
+        for i, kk in enumerate(kol):
+            y0 = base - 108 * s_ + i * 26 * s_; d.polygon([(cx - (40 - i * 9) * s_, y0), (cx + (40 - i * 9) * s_, y0), (cx + (31 - i * 9) * s_, y0 + 24 * s_), (cx - (31 - i * 9) * s_, y0 + 24 * s_)], fill=kk)
+        d.line([(cx - 30 * s_, base - 104 * s_), (cx - 14 * s_, base - 40 * s_)], fill=(250, 252, 255), width=max(2, int(3 * s_)))
+        for dx, dy, kk in ((-22, -122, kol[0]), (22, -122, kol[1]), (0, -146, kol[2])): kulka(d, cx + dx * s_, base + dy * s_, 26 * s_, kk)
+        for k in range(4): d.ellipse([cx - (20 - k * 4) * s_, base - (176 + k * 12) * s_, cx + (20 - k * 4) * s_, base - (158 + k * 12) * s_], fill=(252, 250, 244), outline=(226, 222, 214))
+        d.ellipse([cx - 9 * s_, base - 222 * s_, cx + 9 * s_, base - 204 * s_], fill=(196, 20, 36)); d.line([(cx, base - 220 * s_), (cx + 10 * s_, base - 240 * s_)], fill=(70, 110, 40), width=max(2, int(2 * s_)))
+        d.polygon([(cx + 26 * s_, base - 200 * s_), (cx + 40 * s_, base - 206 * s_), (cx + 22 * s_, base - 140 * s_), (cx + 10 * s_, base - 136 * s_)], fill=(206, 156, 86))
+    # obraz (0,96 × 0,65 m): ciepłe tło, trzy puchary na blacie
+    img = Image.new("RGB", (640, 432), (214, 170, 112)); d = ImageDraw.Draw(img)
+    for y in range(432): d.line([(0, y), (640, y)], fill=(int(226 - y * .12), int(186 - y * .14), int(124 - y * .12)))
+    d.rectangle([0, 330, 640, 432], fill=(132, 84, 52)); d.line([(0, 330), (640, 330)], fill=(168, 116, 72), width=6)
+    for cx, kk in ((140, [KOL[0], KOL[1], KOL[2]]), (320, [KOL[3], KOL[4], KOL[5]]), (500, [KOL[6], KOL[7], KOL[1]])): puchar(d, cx, 340, 1.25, kk)
+    img = img.filter(ImageFilter.GaussianBlur(.8)); img.save(out / "mo_lody_obraz.png")
+    # plakat ze zdjęciami (0,96 × 0,62 m): różowe tło, dwa zdjęcia miseczek z gałkami
+    img = Image.new("RGB", (640, 412), (238, 176, 196)); d = ImageDraw.Draw(img)
+    for i, (x0, kk) in enumerate(((28, [KOL[0], KOL[4], KOL[2]]), (332, [KOL[1], KOL[3], KOL[5]]))):
+        d.rectangle([x0, 34, x0 + 280, 378], fill=(250, 246, 240)); d.rectangle([x0 + 10, 44, x0 + 270, 368], fill=(196, 222, 236))
+        d.rectangle([x0 + 10, 270, x0 + 270, 368], fill=(232, 220, 204))
+        d.ellipse([x0 + 40, 250, x0 + 240, 300], fill=(244, 244, 246)); d.pieslice([x0 + 40, 200, x0 + 240, 330], 0, 180, fill=(236, 238, 242))
+        for dx, dy, k_ in ((-45, -10, 0), (45, -10, 1), (0, -55, 2)): kulka(d, x0 + 140 + dx, 230 + dy, 46, kk[k_])
+        d.polygon([(x0 + 190, 140), (x0 + 206, 132), (x0 + 176, 222), (x0 + 164, 222)], fill=(206, 156, 86))
+    img = img.filter(ImageFilter.GaussianBlur(.7)); img.save(out / "mo_lody_foto.png")
+    # plakaty w przejeździe (2 × 1,5 m): kolorowe tablice z deserami
+    img = Image.new("RGB", (512, 384), (150, 40, 36)); d = ImageDraw.Draw(img)
+    for i, (x0, y0, kol_) in enumerate(((20, 30, (246, 214, 90)), (190, 20, (90, 170, 220)), (350, 40, (236, 120, 150)))):
+        d.rectangle([x0, y0, x0 + 140, y0 + 300], fill=kol_)
+        for k in range(3): kulka(d, x0 + 70, y0 + 70 + k * 80, 30, KOL[(i * 3 + k) % len(KOL)])
+    img.save(out / "mo_lody_plakaty.png")
+    # cennik lodziarni (1,36 × 0,72 m): czarna tablica, białe litery, 10 smaków jak w witrynie
+    img = Image.new("RGBA", (760, 400), (28, 28, 30, 255)); d = ImageDraw.Draw(img)
+    fT = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf", 50)
+    fS = ImageFont.truetype(FONT_B, 28)
+    d.text((380, 38), "Lody rzemieślnicze", font=fT, fill=(236, 200, 110, 255), anchor="mm")
+    smaki = [("śmietankowe", "7 zł"), ("jagodowe", "7 zł"), ("czekoladowe", "7 zł"), ("cytrynowe", "7 zł"), ("truskawkowe", "7 zł"),
+             ("malinowe", "7 zł"), ("pistacjowe", "8 zł"), ("słony karmel", "8 zł"), ("mango", "7 zł"), ("stracciatella", "7 zł")]
+    for i, (n_, c_) in enumerate(smaki):
+        x0 = 40 + (i % 2) * 365; y0 = 84 + (i // 2) * 47
+        d.text((x0, y0), n_, font=fS, fill=(245, 245, 240, 255)); d.text((x0 + 315, y0), c_, font=fS, fill=(245, 245, 240, 255), anchor="ra")
+    d.line([(40, 330), (720, 330)], fill=(236, 200, 110, 255), width=3)
+    d.text((380, 365), "gałka od 7 zł  ·  wafel +1 zł  ·  kubek +1 zł", font=fS, fill=(236, 200, 110, 255), anchor="mm")
+    img.save(out / "mo_lody_menu.png")
+    # karty smaków na okiennicach od środka (0,48 × 0,67 m): mahoń, złoty tytuł, 5 smaków z cenami
+    fT2 = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf", 52)
+    fS2 = ImageFont.truetype(FONT_B, 27)
+    for nr, (tyt, lista, stopka) in enumerate((("Lody", smaki[0::2], "gałka · wafel +1 zł"), ("rzemieślnicze", smaki[1::2], "kubek +1 zł"))):
+        img = Image.new("RGBA", (360, 500), (40, 16, 12, 255)); d = ImageDraw.Draw(img)
+        d.rectangle([10, 10, 349, 489], outline=(214, 172, 92, 255), width=3)
+        d.text((180, 62), tyt, font=fT2 if nr == 0 else ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf", 40),
+               fill=(236, 200, 110, 255), anchor="mm")
+        d.line([(40, 108), (320, 108)], fill=(214, 172, 92, 255), width=2)
+        for k, (n_, c_) in enumerate(lista):
+            y0 = 140 + k * 60
+            d.text((30, y0), n_, font=fS2, fill=(248, 244, 236, 255)); d.text((330, y0), c_, font=fS2, fill=(236, 200, 110, 255), anchor="ra")
+        d.text((180, 458), stopka, font=fS2, fill=(236, 200, 110, 255), anchor="mm")
+        img.save(out / ("mo_lody_karta%d.png" % (nr + 1)))
+    # wystawa sklepu ze słodyczami (IMG_2864: kolorowe półki, słoje, lizaki, wielka żółta maskotka)
+    img = Image.new("RGBA", (768, 512), (252, 232, 240, 255)); d = ImageDraw.Draw(img); R2 = _r.Random(11)
+    KS = [(236, 80, 140), (250, 190, 40), (90, 200, 220), (140, 210, 90), (170, 110, 220), (250, 120, 60)]
+    for y in (150, 290, 430):
+        d.rectangle([0, y, 768, y + 14], fill=(255, 255, 255, 255))
+        for x in range(20, 748, 46):
+            k = KS[R2.randrange(len(KS))]; h = R2.randint(60, 110)
+            d.rounded_rectangle([x, y - h, x + 36, y], 8, fill=(230, 240, 245, 255), outline=(200, 210, 215, 255), width=2)
+            for j in range(5):
+                xa = x + 4 + R2.randint(0, 14); d.ellipse([xa, y - h + 10 + j * h // 6, xa + 13, y - h + 22 + j * h // 6], fill=k)
+    for x in range(40, 760, 150):                                     # lizaki
+        k = KS[R2.randrange(len(KS))]; d.line([(x, 120), (x, 40)], fill=(255, 255, 255, 255), width=5)
+        for r in range(34, 0, -8): d.ellipse([x - r, 40 - r, x + r, 40 + r], fill=KS[(KS.index(k) + r // 8) % len(KS)])
+    d.ellipse([480, 200, 700, 500], fill=(250, 214, 40, 255)); d.ellipse([530, 120, 650, 260], fill=(250, 214, 40, 255))   # maskotka
+    for ex in (565, 615): d.ellipse([ex - 14, 170, ex + 14, 200], fill=(255, 255, 255, 255)); d.ellipse([ex - 6, 178, ex + 6, 194], fill=(30, 30, 30, 255))
+    d.arc([560, 200, 620, 240], 10, 170, fill=(120, 40, 20, 255), width=5)
+    img.save(out / "mo_witryna_slodycze.png")
+    # wafel rożka: kratka ukośna (naklejka na UV1 obwód × długość)
+    img = Image.new("RGBA", (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    for k in range(-12, 13):
+        x = k * 512 / 12
+        d.line([(x, 0), (x + 512, 512)], fill=(120, 74, 34, 235), width=7); d.line([(x, 512), (x + 512, 0)], fill=(120, 74, 34, 235), width=7)
+        d.line([(x + 4, 0), (x + 516, 512)], fill=(236, 190, 120, 160), width=2)
+    img.save(out / "mo_wafel.png")
+
+
 def wypiecz(src, dst_gra, dst_prywatne):
     """Do gry: naklejka nałożona na barwę ściany (paleta) — jedna tekstura na UV2. Mural (plik właściciela) do katalogu
     prywatnego (paczka szyfrowana), reszta (nasze napisy i graffiti) do Assets/Source/Claude/Bydgoszcz."""
@@ -819,7 +1277,9 @@ def wypiecz(src, dst_gra, dst_prywatne):
         (dst_prywatne if nazwa == "mural_zawisza" else dst_gra).joinpath(nazwa + ".png").parent.mkdir(parents=True, exist_ok=True)
         tlo.convert("RGB").save((dst_prywatne if nazwa == "mural_zawisza" else dst_gra) / (nazwa + ".png"))
     for f in ("balustrada_prety.png", "plot_prety.png", "zywoplot_lisc.png", "zywoplot_brzeg.png", "zywoplot_galazki.png", "balustrada_kuta.png", "balustrada_most.png",
-              "r14_krata.png", "r14_furtka.png", "r14_graffiti.png"):
+              "r14_krata.png", "r14_furtka.png", "r14_graffiti.png", "pw_kwiaty.png", "pw_bambus.png", "pw_trawa_ozd.png", "pw_drzewko.png",
+              "pz_sliwa.png", "pz_swierk.png", "pz_cis.png", "pz_pelargonie.png", "pz_tuja.png", "pz_rodo.png", "pz_jalowiec.png", "pz_zurawki.png",
+              "pz_zegar.png", "pz_flaga_miasto.png", "pz_flaga_pl.png", "pz_flaga_ue.png", "pz_bluszcz_grunt.png"):
         Image.open(src / f).save(dst_gra / f)
 
 
@@ -844,6 +1304,7 @@ if __name__ == "__main__":
     banery(out)
     banery_front(out)
     plakaty(out)
+    plakaty_klub(out)
     numer_i_znak(out)
     przeszklenie_market(out)
     budki_fronty(out)
@@ -856,4 +1317,11 @@ if __name__ == "__main__":
     napis_pest8(out / "napis_pest8.png")
     mural_wysz5(out / "mural_wysz5.png", W=1104, H=1024)     # pole szczytu 10,36 × 9,60 m
     graffiti_wks(out / "graffiti_wks.png")
+    pierzeja_wsch(out)
+    pierzeja_rosliny(out)
+    pierzeja_pld(out)
+    pierzeja_zach(out)
+    pomnik_napis(out)
+    pierzeja_pn(out)
+    mostowa(out)
     print("ok")

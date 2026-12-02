@@ -1,0 +1,35 @@
+{
+ "source": "Właściciel 2.12.2026 16:59–19:56: mural (bez tła) na ścianie za Starym Rynkiem 15 od Podwala i 7 postaci muzyków z fasady klubu jazzowego przy Kręta 3 (IMG_3226–3235) — powiesić 1:1 jak na zdjęciach",
+ "target": "bydgoszcz_podwale",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_podwale (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "41b29d9d4af55311aa36d80dfbd2ef7a17015511b7b6dec4ec125039dc16d070",
+ "cmsSha256": "36a011871898fe7ff4ff874fa644586a44c2556d5fb664c7b693c5e8c33e1916",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 17777221,
+   "sha256": "36a011871898fe7ff4ff874fa644586a44c2556d5fb664c7b693c5e8c33e1916"
+  }
+ ],
+ "files": {
+  "bydgoszcz_podwale/ej_gitarzysta.png": "bf8d5f8747f794a938a51817bfdcf829459d6a94091e2194e74584ec8da69537",
+  "bydgoszcz_podwale/ej_kontrabasista.png": "3b6cebe3ee79789959c31db90956aa72acb5ac7e0045eee7ef4d498f545eb716",
+  "bydgoszcz_podwale/ej_perkusista.png": "f4a982fcb253a36fb401fbc154f45adc5789b3f4a9f23d58d19abb2241dc1060",
+  "bydgoszcz_podwale/ej_sax_kaszkiet.png": "90780c7f799e49facaf4be0f4101405abe680beea7f9af770d6451d56b025a70",
+  "bydgoszcz_podwale/ej_sax_stojacy.png": "050ec7dcad93986a300bc61a4450fa33c26988dc02deede5fbc32292a208c88b",
+  "bydgoszcz_podwale/ej_sopranista.png": "f5323b58c00068941cf655541d14cebd0aee70fb1d1311eaa252d2c217c97c8e",
+  "bydgoszcz_podwale/ej_wokalista.png": "776531ea652b0ae4a8079f302d54ba2e161ef1dcb402f577ffaf33e6c851a8cd",
+  "bydgoszcz_podwale/pw_mural.png": "617938ed90fc8998e7fcef4b5df1f737d0d8921180c3398a90dc453c4191cdea",
+  "oryginal/1_perkusista.png": "00a3a5b52d524568647ce245f8aef9bae5bbf4d6db37c2f7699ad54c7772ff61",
+  "oryginal/2_saksofonista_w_kaszkiecie.png": "1760d284bbe927e7ad97e646f52b420eac6e74efc43cee91bcf482612844b132",
+  "oryginal/3_wokalista.png": "dada1632b7aad9992bce3f24a84725a0233e43aae6f0929c71920ec8303f3bf3",
+  "oryginal/4_gitarzysta.png": "da906fe87ab99d2106bfe864c0d7fc676a6a6f554ca1e250608bafa2f5d4b4d2",
+  "oryginal/5_saksofonista_stojacy.png": "456e071b26a9d2ee213f09ca1e7d3887f28504b967af3a5a3c60dff03a4ac971",
+  "oryginal/6_kontrabasista.png": "515a387feed47599cea772108378aae440906cb007c463129420de96ae4a4788",
+  "oryginal/7_sopranista.png": "196ffc34cb9ae2de7effadb9a61a62dfdcbaf7a00912ed03e1bfc0e68cf34d66",
+  "oryginal/mural_rzeka_mozliwosci.png": "6c69f09be6777b0df270aa55ee3e98b33a25b7ec97a6ea41435ebcb5ec702319",
+  "oryginal/spec.json": "3a75c11265ae7588a9d48dec659887465de4bc353ce526db15822354603c905b"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

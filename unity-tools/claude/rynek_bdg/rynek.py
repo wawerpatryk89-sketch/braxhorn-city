@@ -27,6 +27,7 @@ from kit import Siatka, UP, nrm, zapisz_bin, zapisz_glb, trojkaty, scal_wg_mater
 import ogolny  # noqa: E402
 import balkon_dj  # noqa: E402
 import paleta  # noqa: E402
+import teren_wys as TW  # noqa: E402
 
 R = json.loads((TU / "dane" / "rynek_rzut.json").read_text())
 K = R["K"]; O = np.array(R["gra_a"])
@@ -35,7 +36,12 @@ K = R["K"]; O = np.array(R["gra_a"])
 # osiedla, osiedle_bdg/teren.OKNO), x −420 m = granica miasta X0 −872 j. (BraxMiastoGranice).
 SZEW_Z = 897.0                                    # jednostki gry: osiedle kończy się na z 508,8 + 300 m × K
 Y_SZEW = (SZEW_Z - O[1]) / K                      # ok. −376,6 m
-OKNO = box(-420, Y_SZEW, 160, 160)
+OKNO_RYNKU = box(-420, Y_SZEW, 160, 160)
+# 2.12 (właściciel 02:20: „aż do drugiego mostu… za mostem zakończ to ładnie”): pas wzdłuż Brdy na wschód — Stary Port 13–21,
+# Bernardyńska 15, Most Bernardyński z przejściem pod mostem; dalej Brda za granicą gry do morza (brda_do_morza).
+# Ten sam podział w grze: BraxMiastoGranice.Wyciecia (prostokąty w jednostkach gry).
+PAS_WSCH = [box(160, -300, 310, -140), box(225, -360, 310, -300)]
+OKNO = unary_union([OKNO_RYNKU] + PAS_WSCH)
 Y_LACZNIK = -344.0                                # oś ulicy łączącej wzdłuż szwu (północ budynków osiedla wystających za szew)
 SKRZYZOWANIE = (-30.0, -15.0)          # Focha × Gdańska × Jagiellońska (zdjęcia IMG_1983–1992): pasy, tory, słupki z łańcuchami
 CEGLY = ["c_czerwona", "c_sredniowieczna", "c_ceglasta", "c_mieszana", "c_stara", "c_bielona"]
@@ -49,6 +55,7 @@ KOLORY = ["k_zolty", "k_krem", "k_szaroniebieski", "k_rozowy", "k_bialy", "k_och
 KOLORY_RYNEK = ["k_zolty", "k_zolty", "k_jasnozolty", "k_jasnozolty", "k_ochra", "k_krem", "k_kremowy2", "k_bialy", "k_bialy",
                 "k_szaroniebieski", "k_szaroniebieski", "k_niebieskoszary", "k_rozowy"]
 RYNEK_PIERZEJE = [None]                    # obszar placu Rynku (ustawiany w main) — budynki do 3 m od niego to pierzeje
+PLAC_BEZ_LATARNI = [None]                  # 1.12, 18:17 właściciel: „te wszystkie latarnie na tym całym placu masz usunąć” — plac + 14 m
 
 
 def wczytaj():
@@ -87,17 +94,39 @@ def osiedle_przy_szwie():
 
 
 def lacznik(d, konce):
-    """Ulica wzdłuż szwu z osiedlem (bez nazwy, asfalt, chodniki — jak reszta ulic) od zachodniej do wschodniej krawędzi
-    okna: łączy ucięte na szwie ulice Starego Miasta (Jezuicka, Długa, Batorego, Magdzińskiego, Przy Zamczysku…)
-    i łącznikami (droga dojazdowa 5 m) końce dróg osiedla. Wpisy jak z OSM — teren, chodniki i latarnie robi reszta kodu."""
-    d["ulice"].append({"osm": "lacznik", "klasa": "residential", "nazwa": None, "most": None, "warstwa": None, "nawierzchnia": "asphalt",
-                       "pasy": None, "jednokier": None, "obszar": None, "tory": None, "linia": [[-420.0, Y_LACZNIK], [160.0, Y_LACZNIK]]})
+    """Połączenie z osiedlem na szwie. 2.12 21:43 (właściciel: „ma zrobić tak, żeby było dobrze”): bez sztucznej prostej
+    ulicy wzdłuż szwu (z = −344) — wycinała ponad 40 prawdziwych budynków (hala targowa Podwale 7, Teofila Magdzińskiego
+    2–18, Długa 16–41, Batorego 3, kościół i klasztor przy placu Kościeleckich, hotel Grodzka 36). Ruch idzie prawdziwymi
+    ulicami OSM; każdy koniec drogi osiedla na szwie dostaje krótki łącznik (droga dojazdowa) do najbliższej prawdziwej
+    ulicy, o ile nie przecina budynku stawianego w mieście (wtedy następna najbliższa ulica)."""
+    from shapely.ops import nearest_points
+    from shapely.geometry import Point
+    stawiane = [Polygon(b["obrys"]).buffer(0) for b in d["budynki"] if len(b["obrys"]) > 2 and OKNO.contains(Polygon(b["obrys"]).buffer(0).centroid)]
+    realne = [LineString(u["linia"]) for u in d["ulice"] if len(u["linia"]) > 1 and u.get("nazwa")
+              and u["klasa"] in ("residential", "living_street", "service", "tertiary", "unclassified", "pedestrian", "secondary", "primary")]
+    realne += [LineString(u["linia"]) for u in d["ulice"] if len(u["linia"]) > 1 and u["klasa"] == "service"]
+    LACZNIKI.clear()
     for k, x in enumerate(konce):
-        d["ulice"].append({"osm": "lacznik_%d" % k, "klasa": "service", "nazwa": None, "most": None, "warstwa": None, "nawierzchnia": "asphalt",
-                           "pasy": None, "jednokier": None, "obszar": None, "tory": None, "linia": [[x, Y_SZEW - 1.0], [x, Y_LACZNIK]]})
+        p = Point(x, Y_SZEW - 1.0)
+        for L in sorted(realne, key=p.distance):
+            q = nearest_points(p, L)[1]
+            if p.distance(q) > 70.0: break
+            seg = LineString([(p.x, p.y), (q.x, q.y)]) if p.distance(q) > .3 else None
+            if seg is not None and any(B.intersects(seg.buffer(2.5)) for B in stawiane): continue
+            if seg is not None:
+                d["ulice"].append({"osm": "lacznik_%d" % k, "klasa": "service", "nazwa": None, "most": None, "warstwa": None,
+                                   "nawierzchnia": "asphalt", "pasy": None, "jednokier": None, "obszar": None, "tory": None,
+                                   "linia": [[p.x, p.y], [round(q.x, 2), round(q.y, 2)]]})
+                LACZNIKI.append(seg)
+            break
+        else:
+            print("SZEW: koniec drogi osiedla x=%.1f bez łącznika (brak ulicy bez kolizji)" % x)
 
 
-def woda(d):
+LACZNIKI = []
+
+
+def woda(d, okno=None):
     """Brda i Młynówka: pełne multipoligony wody z API OSM (dane/woda_rel_*.xml — relacje z mapy wycinka miały ucięte drogi
     na krawędzi), pierścienie sklejone z dróg członkowskich (outer minus inner), przycięte do okna."""
     import xml.etree.ElementTree as ET
@@ -113,7 +142,7 @@ def woda(d):
                 linie = [LineString(ways[m.get("ref")]) for m in rel.iter("member") if m.get("type") == "way" and m.get("role") == rola and len(ways.get(m.get("ref"), [])) > 1]
                 if linie: lista.extend(polygonize(unary_union(linie)))
     W = unary_union(zew).difference(unary_union(wew)) if zew else Polygon()
-    return W.intersection(OKNO)
+    return W.intersection(OKNO if okno is None else okno)
 
 
 def przestrzen_publiczna(d, W):
@@ -221,10 +250,22 @@ def spec(b, R_):
                 parter_mat=("kb" + tynk[1:]) if rodzaj == "tynk" and R_.random() < .7 else (R_.choice(("s_piaskowiec", "s_szary", "s_zamkowy")) if rodzaj == "cegla" and R_.random() < .5 else None),
                 lukarny=R_.random() < .75, kominy=True,
                 szczyt_mat=tynk if rodzaj != "tynk" else R_.choice(("c_stara", "c_sredniowieczna", "c_czerwona", "c_mieszana", tynk)))
+    if b.get("osm") == "w891521266":                                 # 2.12 19:25 Podwale 8 (IMG_3229, 3227): kremowa, 4 kond., bez ozdób
+        sp_.update(kond=4, tynk="k_kremowy2", parter_mat=None, ozdoby=None, witryny=False, lukarny=False, dach_mat="dachowka")
+        return sp_
+    if b.get("osm") == "w139614953":                                 # 2.12 21:10 podwórze za Kręta 3 (satelita 3304–3306: płaski dach);
+        # na IMG_3232–3234 i 3239 nic nie wystaje ponad okap skrzydła — był 4-kond. z dachem dwuspadowym i kominami (widoczny)
+        sp_.update(kond=3, h_kond=3.3, parter=3.6, tynk="c_czerwona", parter_mat=None, dach="plaski", attyka=.3, witryny=False,
+                   ozdoby=None, lukarny=False, kominy=False)
+        return sp_
+    if b.get("osm") in ("w888739773", "w891521267"):                  # garaże przy Podwale 8 (IMG_3229): parterowe, płaski dach
+        sp_.update(kond=1, h_kond=3.0, parter=3.0, tynk="k_kremowy2", parter_mat=None, dach="plaski", attyka=.25, witryny=False,
+                   ozdoby=None, lukarny=False, kominy=False, gzymsy=False)
+        return sp_
     if pastel and not ("urząd miasta" in nz or "opera" in nz or "lloyd" in nz or "spichlerz" in nz):
         sp_["tynk"] = pastel[0]; sp_["parter_mat"] = ("kb" + pastel[0][1:]) if pastel[1] else None
         if sp_["szczyt_mat"] == tynk: sp_["szczyt_mat"] = pastel[0]
-    if b.get("osm") == balkon_dj.OSM and RYNEK_PIERZEJE[0] is not None:
+    if b.get("osm") == balkon_dj.OSM and RYNEK_PIERZEJE[0] is not None and not b.get("oficyna"):
         # 24.11, 14:09 (zdjęcie z nagrania z Rynku): kamienica z balkonem DJ — 4 kondygnacje, 3 osie od Rynku, ochra nad
         # kremowym parterem, naczółki; drzwi balkonowe na II piętrze w środkowej osi (balkon_dj.py)
         sc = balkon_dj.sciana_od_rynku(balkon_dj.obrys(P), RYNEK_PIERZEJE[0])
@@ -238,7 +279,10 @@ def spec(b, R_):
 def teren(d, bud, W):
     """Płyta Rynku (place/pedestrian area), ulice (bufory wg klasy), chodniki, trawniki, woda Brdy z nabrzeżami."""
     S = Siatka()
-    szer = {"primary": 14, "secondary": 12, "tertiary": 10, "residential": 7, "service": 5, "unclassified": 6, "living_street": 6,
+    # 1.12 (właściciel 20:39): „te uliczki robisz takie same, szerokie jak normalnie w rzeczywistości, żeby nie były za szerokie”
+    # — jezdnia ulic Starówki (living_street: Farna, Jezuicka, Zaułek, Długa…) 4,5 m jak na zdjęciach (IMG_2752, 2723),
+    # resztę do lic budynków (obrysy OSM) wypełniają chodniki; nic nie poszerzamy
+    szer = {"primary": 14, "secondary": 12, "tertiary": 10, "residential": 7, "service": 5, "unclassified": 6, "living_street": 4.5,
             "pedestrian": 6, "footway": 2.5, "path": 2.0, "cycleway": 2.0, "steps": 2.0}
     jezd, piesze, place, mosty = [], [], [], []
     for u in d["ulice"]:
@@ -246,7 +290,10 @@ def teren(d, bud, W):
         ln = LineString(u["linia"])
         if u.get("obszar") and u["linia"][0] == u["linia"][-1] and len(u["linia"]) > 3:
             place.append(Polygon(u["linia"]).buffer(0)); continue
-        g = ln.buffer(szer[u["klasa"]] / 2, cap_style=2, join_style=1)
+        g = ln.buffer(u.get("szer_m", szer[u["klasa"]]) / 2, cap_style=2, join_style=1)      # szer_m: szerokość ze zdjęć (Podwale 5,5)
+        if MOST_B[0] is not None and u["osm"] in MOST_B[0]["ids"]: continue          # 2.12: most_bernardynski.py
+        if u.get("most") and POLE[0] is not None and ln.length < 8.0 and float(POLE[0](ln.centroid.x, ln.centroid.y)[0]) < -.5:
+            TRAPY.append(list(ln.coords)); continue                       # 2.12: trap na barkę (nie most na +0,17 — „szary mur”)
         if u.get("most") in ("yes", "movable", "viaduct"): mosty.append((ln, szer[u["klasa"]], u)); continue
         (piesze if u["klasa"] in ("pedestrian", "footway", "path", "cycleway", "steps") else jezd).append(g)
     for t in d["tereny"]:
@@ -261,14 +308,41 @@ def teren(d, bud, W):
     skrawki = [q for q in getattr(TRAWA, "geoms", [TRAWA]) if q.geom_type == "Polygon" and (q.area < 150 or q.area / max(q.length, 1e-6) < 2.0)]
     if skrawki:
         S_ = unary_union(skrawki); TRAWA = TRAWA.difference(S_); CHOD = CHOD.union(S_)
+    # 2.12 wieczór (właściciel 18:05–18:07: „drogi, chodniki… nic się nie łączy… zdjęcie z góry masz”): Rybi Rynek, Grodzka
+    # i początek Podwala — jezdnie, parkingi i chodniki obrysowane z satelity (rybi_rynek_2023.uklad), bez nawierzchni generatora
+    import rybi_rynek_2023 as RR23
+    Z_ = RR23.zona().intersection(OKNO); U_ = None
+    if not Z_.is_empty:
+        U_ = RR23.uklad(W, bud)
+        JEZ = JEZ.difference(Z_).union(U_["jezdnie"].intersection(Z_)).difference(W).difference(bud)
+        PLAC = PLAC.difference(Z_)
+        TRAWA = TRAWA.difference(Z_).union(U_["trawa"].intersection(Z_))
+        CHOD = CHOD.difference(Z_).union(Z_.difference(JEZ).difference(W).difference(bud).difference(NABRZEZE).difference(U_["trawa"]))
 
     def plaski(mat, g, y):
         for q in getattr(g, "geoms", [g]):
             if q.is_empty or q.geom_type != "Polygon" or q.area < .05: continue
-            for tri in shapely.constrained_delaunay_triangles(q).geoms:
-                c = [np.array([x, y, z]) for x, z in list(tri.exterior.coords)[:3]]
-                if np.cross(c[1] - c[0], c[2] - c[0])[1] < 0: c[1], c[2] = c[2], c[1]
-                S.tri_list("teren", mat, c, (0., 1., 0.), (1., 0., 0.), [(p[0], p[2]) for p in c], None, [0, 1, 2])
+            if ZASIEG[0] is not None and q.intersects(ZASIEG[0]) and mat != "woda_brda":
+                q = q.segmentize(1.5)                                       # 2.12: pole wysokości (teren_wys) przesuwa wierzchołki
+            czesci = [q]
+            if GESTO[0] is not None and mat != "woda_brda" and q.intersects(GESTO[0]):
+                # 2.12 (lewy brzeg do Mostu Bernardyńskiego): wewnątrz dużych trawników i placów punkty co 2,5 m (pole
+                # wysokości: skarpy, schody, park), krawędź terenu wzdłuż muru oporowego parkingu (CIECIA)
+                if CIECIA: q = q.difference(unary_union(CIECIA).buffer(.03))
+                bx0, bz0, bx1, bz1 = q.bounds; czesci = []
+                for gx in np.arange(math.floor(bx0 / 2.5) * 2.5, bx1, 2.5):
+                    for gz in np.arange(math.floor(bz0 / 2.5) * 2.5, bz1, 2.5):
+                        kom = box(gx, gz, gx + 2.5, gz + 2.5)
+                        if not GESTO[0].intersects(kom): continue
+                        cz = q.intersection(kom.intersection(GESTO[0]))
+                        czesci += [p_ for p_ in getattr(cz, "geoms", [cz]) if p_.geom_type == "Polygon" and p_.area > 1e-4]
+                rest = q.difference(GESTO[0])
+                czesci += [p_ for p_ in getattr(rest, "geoms", [rest]) if p_.geom_type == "Polygon" and p_.area > 1e-4]
+            for q in czesci:
+                for tri in shapely.constrained_delaunay_triangles(q).geoms:
+                    c = [np.array([x, y, z]) for x, z in list(tri.exterior.coords)[:3]]
+                    if np.cross(c[1] - c[0], c[2] - c[0])[1] < 0: c[1], c[2] = c[2], c[1]
+                    S.tri_list("teren", mat, c, (0., 1., 0.), (1., 0., 0.), [(p[0], p[2]) for p in c], None, [0, 1, 2])
     # krawężnik granitowy 15 cm między jezdnią (0) a chodnikiem/płytą (+0,12), wierzch +0,14, czoła do jezdni
     KRAW = JEZ.buffer(.15, join_style=2).difference(JEZ).intersection(unary_union([CHOD, PLAC]))
     CHOD = CHOD.difference(KRAW); PLAC = PLAC.difference(KRAW)
@@ -286,9 +360,13 @@ def teren(d, bud, W):
     PAS = PLAC.intersection(unary_union(pasy)) if pasy else Polygon(); PLAC = PLAC.difference(PAS)
     GLOWNE = unary_union([LineString(u["linia"]).buffer(szer[u["klasa"]] / 2 + .3, cap_style=2, join_style=1) for u in d["ulice"]
                           if len(u["linia"]) > 1 and u["klasa"] in ("primary", "secondary", "tertiary")])
-    BRUK = unary_union([LineString(u["linia"]).buffer(szer[u["klasa"]] / 2, cap_style=1, join_style=1) for u in d["ulice"]
+    BRUK = unary_union([LineString(u["linia"]).buffer(u.get("szer_m", szer[u["klasa"]]) / 2, cap_style=1, join_style=1) for u in d["ulice"]
                         if len(u["linia"]) > 1 and u["klasa"] in ("residential", "living_street", "unclassified", "pedestrian") and not u.get("obszar")
-                        and (u.get("nazwa") or "")]).intersection(JEZ).difference(GLOWNE)     # bez bruku na głównych (22:44)
+                        and (u.get("nazwa") or "") and not u.get("asfalt_2023")]).intersection(JEZ).difference(GLOWNE)     # bez bruku na głównych (22:44); Grodzka 2023: asfalt
+    PARK_K = Polygon()
+    if U_ is not None:                                              # 2.12: w strefie Rybiego Rynku bruk tylko na Podwalu, parking z kostki
+        PARK_K = U_["parking_kostka"].intersection(JEZ)
+        BRUK = BRUK.difference(Z_).union(U_["bruk"].intersection(JEZ).intersection(Z_)).difference(PARK_K)
     ZEB = []
     J = Point(*SKRZYZOWANIE)
     for u in d["ulice"]:
@@ -304,6 +382,8 @@ def teren(d, bud, W):
                 for k in range(-12, 13):                           # pasy 0,5 m co 1,0 m w poprzek jezdni, długość 4 m
                     c = p + nn * k * 1.0
                     ZEB.append(Polygon([tuple(c - nn * .25 - tt * 2), tuple(c + nn * .25 - tt * 2), tuple(c + nn * .25 + tt * 2), tuple(c - nn * .25 + tt * 2)]))
+    if U_ is not None:                                              # 2.12: parking Rybiego Rynku (2023), linie miejsc postojowych
+        ZEB.append(RR23.znaki(W).intersection(JEZ))
     ZEBRA = unary_union(ZEB).intersection(JEZ) if ZEB else Polygon()
     JEZ_PELNA = JEZ                                   # cała jezdnia (z zebrami i przejazdami) — do czół krawężnika
     JEZ = JEZ.difference(ZEBRA)
@@ -314,19 +394,48 @@ def teren(d, bud, W):
         if any(u["klasa"] == "cycleway" for u in d["ulice"]) else Polygon()
     ROW_J = ROW.intersection(JEZ_PELNA); ROW_C = ROW.intersection(CHOD)
     ZEBRA = ZEBRA.difference(ROW); JEZ = JEZ.difference(ROW_J); CHOD = CHOD.difference(ROW_C); BRUK = BRUK.difference(ROW_J)
+    # 1.12 (20:39): uliczki piesze Starówki (Niedźwiedzia, Stefana Batorego, Jana Kazimierza…, OSM sett): środkiem jezdnia
+    # z kostki rzędowej, przy budynkach chodnik z płyt 1,8 m, przy zieleni 2,2 m (IMG_2719, 2726, 2715); szerokość = między licami
+    ULICZKI = unary_union([LineString(u["linia"]).buffer(6.0, cap_style=2, join_style=1) for u in d["ulice"]
+                           if len(u["linia"]) > 1 and u["klasa"] == "pedestrian" and u.get("nazwa") not in (None, "Stary Rynek", "Mostowa")
+                           and not u.get("obszar") and u.get("nawierzchnia") in ("sett", None)])
+    BRUK_P = ULICZKI.difference(Z_).intersection(CHOD).difference(bud.buffer(1.8, join_style=2)).difference(TRAWA.buffer(2.2, join_style=2)).buffer(-.3).buffer(.3)
+    BRUK_P = BRUK_P.intersection(CHOD); CHOD = CHOD.difference(BRUK_P)
+    for q_ in d.get("bez_trawy", []):                               # 1.12: przed pierzeją południową płyty placu, nie trawnik (IMG_2667–2668)
+        z_ = TRAWA.intersection(q_); TRAWA = TRAWA.difference(q_); PLAC = PLAC.union(z_)
+    for mat_, q_ in d.get("nawierzchnie", []):                     # 1.12: przed pierzeją wschodnią (pierzeja_wsch.przed_pierzeja)
+        q_ = q_.intersection(OKNO).difference(bud)
+        try: q_ = q_.difference(KRAW)                               # 2.12: bez nakładania na krawężnik
+        except Exception:
+            try: q_ = q_.buffer(0).difference(KRAW.buffer(.003, join_style=2))
+            except Exception: q_ = unary_union([p_.difference(KRAW_P) for p_ in getattr(q_, "geoms", [q_]) for KRAW_P in [KRAW.buffer(.01, join_style=2).simplify(.005)]])
+        PLAC = PLAC.difference(q_); CHOD = CHOD.difference(q_); PAS = PAS.difference(q_); TRAWA = TRAWA.difference(q_); BRUK_P = BRUK_P.difference(q_)
+        NABRZEZE = NABRZEZE.difference(q_)                          # 2.12: pomost nad Brdą do samej krawędzi (bez dwóch płaszczyzn)
+        plaski(mat_, q_.simplify(.02), .12)
+    plaski("rynek_bruk", BRUK_P.simplify(.05), .12)
+    STAR = Point(-180.4, -262.6).buffer(85.0)                       # Starówka wokół Rynku: chodniki z szarych płyt granitowych (IMG_2750–2752)
+    plaski("pz_plyty", CHOD.intersection(STAR).simplify(.05), .12); CHOD_RYS = CHOD.difference(STAR)
     plaski("droga_rowerowa", ROW_J.simplify(.05), 0.0)
     plaski("droga_rowerowa", ROW_C.simplify(.05), .12)
     plaski("linia_biala", ZEBRA.simplify(.01), 0.0)
-    plaski("asfalt", JEZ.difference(BRUK).simplify(.05), 0.0)
-    plaski("bruk", BRUK.simplify(.05), 0.0)
+    STAR_J = Point(-180.4, -262.6).buffer(85.0)                      # 1.12 (20:43, IMG_2752): jezdnie Starówki z kostki rzędowej jak wokół Rynku
+    plaski("asfalt", JEZ.difference(BRUK).difference(STAR_J).difference(PARK_K).simplify(.05), 0.0)
+    plaski("rr_parking", PARK_K.intersection(JEZ).simplify(.05), 0.0)
+    plaski("bruk", BRUK.difference(STAR_J).simplify(.05), 0.0)
+    plaski("rynek_bruk", JEZ.intersection(STAR_J).simplify(.05), 0.0)
     plaski("rynek_plyty", PLAC.simplify(.05), .12)
     plaski("rynek_pas", PAS.simplify(.05), .12)
-    plaski("kostka", CHOD.simplify(.05), .12)
+    plaski("kostka", CHOD_RYS.simplify(.05), .12)
     plaski("krawoznik", KRAW.simplify(.02), .14)
     plaski("nabrzeze", NABRZEZE.simplify(.05), .12)
     plaski("trawa", TRAWA.simplify(.1), .11)
     TRAWNIK[0] = TRAWA
-    plaski("woda_brda", W.simplify(.1), POZIOM_WODY)
+    Wd_ = WODA[0]
+    if Wd_ is not None:                                            # 2.12: górna woda nad Jazem Farnym, dolna od jazu na wschód
+        if not Wd_.G.is_empty: plaski("woda_brda", W.intersection(Wd_.G).simplify(.1), TW.POZIOM_GORNY)
+        plaski("woda_brda", W.difference(Wd_.G).simplify(.1), TW.POZIOM_DOLNY)
+    else:
+        plaski("woda_brda", W.simplify(.1), POZIOM_WODY)
     for q in getattr(KRAW.simplify(.02), "geoms", [KRAW]):                 # czoła krawężnika (0 → +0,14)
         if q.is_empty or q.geom_type != "Polygon": continue
         for ring in [q.exterior] + list(q.interiors):
@@ -341,8 +450,12 @@ def teren(d, bud, W):
     # mur nabrzeża: od wody (−1,6) do bulwaru (+0,15), granitowy, po obwodzie wody (bez odcinków na krawędzi okna).
     # 24.11, 11:24 (właściciel, zdjęcie z Mostowej: „zabarykadowana droga?”): pod mostami i przy ich przyczółkach bez
     # granitowej krawędzi, balustrady i pochwytu — inaczej przegradzały jezdnię mostu w poprzek (a pochwyt z kolizją w grze)
-    POD_MOSTEM = unary_union([ln.buffer(w / 2 + 1.0 + 1.2, cap_style=2, join_style=2) for (ln, w, u) in mosty]) if mosty else Polygon()
-    for q in getattr(W, "geoms", [W]):
+    # 2.12: końce dróg mostu leżą dokładnie na przyczółku — płaski koniec bufora zostawiał balustradę nabrzeża W POPRZEK
+    # wjazdu na Most Staromiejski („barierki na moście”); zaokrąglone końce + domknięcie szczelin między drogami mostu
+    POD_MOSTEM = (unary_union([ln.buffer(w / 2 + 1.0 + 1.2, cap_style=1, join_style=2) for (ln, w, u) in mosty])
+                  .buffer(.6, join_style=2).buffer(-.6, join_style=2)) if mosty else Polygon()
+    # 2.12: brzegi zagęszczone co 1,5 m (pole wysokości przesuwa wierzchołki — długi odcinek muru nie może być jedną płytą)
+    for q in getattr(W.segmentize(1.5), "geoms", [W.segmentize(1.5)]):
         if q.is_empty: continue
         for ring in [q.exterior] + list(q.interiors):
             pts = list(ring.coords)
@@ -351,15 +464,25 @@ def teren(d, bud, W):
                 if L < .05 or not OKNO.buffer(-.5).contains(Point((x0 + x1) / 2, (z0 + z1) / 2)): continue
                 t = (b_ - a) / L; n = nrm(np.cross(UP, t)); m = (a + b_) / 2 + n * .3
                 if not W.contains(Point(m[0], m[2])): n = -n                       # ściana patrzy na wodę
-                S.quad("teren", "mur_nabrzeza", a + UP * (POZIOM_WODY - .1), b_ + UP * (POZIOM_WODY - .1), b_ + UP * .12, a + UP * .12, kier=n)
+                yw = Wd_.p1((x0 + x1) / 2, (z0 + z1) / 2) if Wd_ is not None else POZIOM_WODY
+                S.quad("teren", "mur_nabrzeza", a + UP * (yw - .1), b_ + UP * (yw - .1), b_ + UP * .12, a + UP * .12, kier=n)
                 reszta = LineString([(x0, z0), (x1, z1)]).difference(POD_MOSTEM)       # odcinki poza mostami
                 for cz in getattr(reszta, "geoms", [reszta]):
                     if cz.is_empty or cz.geom_type != "LineString" or cz.length < .3: continue
                     (u0, w0), (u1, w1) = cz.coords[0], cz.coords[-1]
                     a = np.array([u0, 0., w0]); Lc = float(math.hypot(u1 - u0, w1 - w0))
+                    sr_ = Point((u0 + u1) / 2, (w0 + w1) / 2)
+                    if any(q_.contains(sr_) for q_ in BEZ_KRAWEDZI): continue           # 2.12: schody Spichlernej (spichlerna.py)
+                    if MOST_B[0] is not None and POLE[0] is not None and MOST_B[0]["P"].buffer(.5).contains(sr_) \
+                            and float(POLE[0](sr_.x, sr_.y)[0]) > .5: continue          # 2.12: nasyp pod Mostem Bernardyńskim
                     # krawędź z granitu 25 cm + żeliwna balustrada (zdjęcia m14, m34–m36), słupki co ok. 2,4 m
                     S.box("teren", "mur_nabrzeza", a + UP * .12 - t * .01, t, UP, -n, Lc + .02, .25, .4)
                     e = a - n * .2 + UP * .37
+                    if any(q_.contains(sr_) for q_ in BEZ_BALUSTRADY): continue         # 2.12: nabrzeże dolne przy barce
+                    if SPICHLERNA_BAL.contains(Point((u0 + u1) / 2, (w0 + w1) / 2)):   # 2.12 (IMG_2872–2873): biała balustrada z tralek
+                        import pierzeja_pld as _PLD
+                        _PLD.tralki_pas(S, "teren", e - UP * .0 + n * .02, t, -n, Lc, h=1.0, mat="most_kamien", krok=.22, gr=.28)
+                        continue
                     S.quad("teren", "balustrada_kuta", e, e + t * Lc, e + t * Lc + UP * 1.0, e + UP * 1.0, uv_o=e, kier=n)
                     # pochwyt (24.11, gra: kolizja wzdłuż nabrzeża — postać nie wpada do Brdy między słupkami)
                     S.box("teren", "latarnia_czarna", e + UP * 1.0 - n * .03 - t * .01, t, UP, n, Lc + .02, .05, .06)
@@ -368,6 +491,16 @@ def teren(d, bud, W):
     return S, {"jezdnie": round(JEZ.area), "rynek": round(PLAC.area), "chodniki": round(CHOD.area), "trawa": round(TRAWA.area), "woda": round(W.area)}, mosty, (PLAC.union(PAS), CHOD, NABRZEZE)
 
 
+SPICHLERNA_BAL = Polygon()    # 2.12 (IMG_2943–2962): taras z tralkami i schody buduje spichlerna.py, nabrzeże dolne bez balustrady
+BEZ_KRAWEDZI = []             # odcinki muru nabrzeża bez granitowej krawędzi i balustrady generatora (spichlerna.py)
+BEZ_BALUSTRADY = []           # odcinki z krawędzią, bez balustrady (nabrzeże przy barce Lemara)
+WODA = [None]                 # teren_wys.Woda: poziom wody w punkcie (górna nad Jazem Farnym, dolna dalej)
+TRAPY = []                    # 2.12: krótkie kładki OSM na obniżonym nabrzeżu (trap na barkę Lemara) — barka_lemara.trap
+POLE = [None]                 # 2.12: pole wysokości (teren_wys.Pole) — dla teren() przy moście
+MOST_B = [None]               # 2.12: Most Bernardyński (most_bernardynski.dane) — budowany osobno, wysoko nad promenadą
+ZASIEG = [None]               # obszar pola wysokości (teren_wys.Pole.zasieg): tam nawierzchnie zagęszczone co 1,5 m
+GESTO = [None]                # 2.12: lewy brzeg do Mostu Bernardyńskiego — nawierzchnie dzielone siatką 2,5 m (grodzka_brzeg)
+CIECIA = []                   # 2.12: linie krawędzi terenu (mur oporowy parkingu przy Nowych Spichrzach)
 POZIOM_WODY = -2.4                    # lustro Brdy 2,5 m pod bulwarem (zdjęcia m15–m16, m28: wysokie nabrzeża, prześwit pod mostem)
 TRAWNIK = [None]                      # pole trawy z teren() — maska kęp trawy 3D w grze
 
@@ -386,12 +519,15 @@ def zapisz_maske_trawy(trawa, drzewa, plik, y=.11, krok=.32):
         if g.is_empty or g.geom_type != "Polygon": continue
         dr.polygon([px(x, z) for x, z in g.exterior.coords], fill=1)
         for r in g.interiors: dr.polygon([px(x, z) for x, z in r.coords], fill=0)
-    for (x, z, _) in drzewa:
+    for (x, z, *_) in drzewa:
         cx, cz = px(x, z); rr = .8 * K / krok; dr.ellipse((cx - rr, cz - rr, cx + rr, cz + rr), fill=0)
     bity = np.packbits(np.asarray(img, dtype=np.uint8), axis=1, bitorder="little")
     with gzip.open(plik, "wb") as f:
         f.write(b"BTM1" + struct.pack("<4f2i", gx0, gz0, krok, y * K, bity.shape[1] * 8, H)); f.write(bity.tobytes())
     return W_, H
+
+
+MOST_BAL = [0, 0.0]          # Most Staromiejski: przęseł balustrady, długość (log)
 
 
 def mosty_scal(S, mosty, W, d=None):
@@ -400,7 +536,10 @@ def mosty_scal(S, mosty, W, d=None):
     granitowej, chodniki z płyt; czoło: jasna żelbetowa belka z łagodnym łukiem spodu (1,3 m przy przyczółkach, 0,8 m
     w środku, m28); żeliwna balustrada ze wzorem trójkątów i kół (m37–m38), słupki co 2 m; latarnie na obu końcach i w środku."""
     if not mosty: return 0
-    POM = unary_union([ln.buffer(w / 2 + 1.0, cap_style=2, join_style=2) for (ln, w, u) in mosty]).intersection(OKNO)
+    # 2.12 (właściciel: „na moście jakieś barierki… wypierdalaj to”): chodnik wschodni Mostu Staromiejskiego to w OSM osobna
+    # droga 15 cm od jezdni — powstawały dwa pomosty z balustradami POŚRODKU mostu. Szczeliny < 1,2 m domykane: jeden pomost.
+    POM = unary_union([ln.buffer(w / 2 + 1.0, cap_style=2, join_style=2) for (ln, w, u) in mosty])
+    POM = POM.buffer(.6, join_style=2).buffer(-.6, join_style=2).intersection(OKNO)
     n_ = 0
     for q in getattr(POM, "geoms", [POM]):
         if q.geom_type != "Polygon" or q.area < 5: continue
@@ -416,7 +555,11 @@ def mosty_scal(S, mosty, W, d=None):
         # dwoma pasami ciemniejszego granitu 0,3 m (bez kostki i bez bruku); pozostałe mosty bez zmian
         if mostowa and not JEZ_M.is_empty:
             PAS_M = JEZ_M.boundary.buffer(.15, cap_style=2).intersection(q)
-            czesci = ((JEZ_M.difference(PAS_M), "rynek_plyty"), (PAS_M, "rynek_pas"), (q.difference(JEZ_M).difference(PAS_M), "rynek_plyty"))
+            # 2.12 (IMG_2869–2871, 2880): jezdnia z kostki granitowej, krawężniki z jasnego granitu, przy nich od chodnika
+            # odwodnienie liniowe (rdzawa kratka 0,16 m), chodniki z dużych płyt
+            ODW_M = JEZ_M.buffer(.31, cap_style=2, join_style=2).difference(JEZ_M.buffer(.15, cap_style=2, join_style=2)).intersection(q)
+            czesci = ((JEZ_M.difference(PAS_M), "most_kostka"), (PAS_M, "rynek_pas"), (ODW_M.difference(PAS_M), "most_odwodnienie"),
+                      (q.difference(JEZ_M).difference(PAS_M).difference(ODW_M), "rynek_plyty"))
         else:
             czesci = ((JEZ_M, "bruk"), (q.difference(JEZ_M) if not JEZ_M.is_empty else q, "kostka"))
         for (cz, mat) in czesci:
@@ -431,7 +574,7 @@ def mosty_scal(S, mosty, W, d=None):
             if np.cross(c[1] - c[0], c[2] - c[0])[1] > 0: c[1], c[2] = c[2], c[1]
             S.tri_list("mosty", "beton_most", c, (0., -1., 0.), (1., 0., 0.), [(p_[0], p_[2]) for p_ in c], None, [0, 1, 2])
         pts = list(shapely.geometry.polygon.orient(q, 1.0).exterior.coords)
-        Wb = W.buffer(.5); lat_ = []
+        Wb = W.buffer(.5); lat_ = []; odc_ = []
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
             a_ = np.array([x0, 0., z0]); b_ = np.array([x1, 0., z1]); L = float(np.linalg.norm(b_ - a_))
             if L < .05: continue
@@ -443,11 +586,18 @@ def mosty_scal(S, mosty, W, d=None):
                 S.quad("mosty", "beton_most", p0 + UP * spod(p0[0], p0[2]), p1 + UP * spod(p1[0], p1[2]), p1 + UP * .17, p0 + UP * .17, kier=n)
             if not Wb.contains(Point((x0 + x1) / 2, (z0 + z1) / 2)): continue  # balustrada tylko nad wodą
             if not W.contains(Point(*((a_ + b_) / 2 + n * .8)[[0, 2]])): continue  # i tylko na bokach (za krawędzią woda), nie w poprzek wjazdu
+            if mostowa:                                                     # Most Staromiejski: balustrada żeliwna 3D (2.12)
+                odc_.append((a_, b_, n)); continue
             e = a_ - n * .12 + UP * .17
             S.quad("mosty", "balustrada_most", e, e + t * L, e + t * L + UP * 1.0, e + UP * 1.0, uv_o=e, kier=n)
             S.box("mosty", "latarnia_czarna", e + UP * 1.0 - n * .05, t, UP, n, L, .06, .1)
             for k in np.arange(0, L, 2.0): S.box("mosty", "latarnia_czarna", e + t * k - t * .05 - n * .05, t, UP, n, .1, 1.06, .1)
             if L > 6: lat_ += [(a_ - n * .5, math.atan2(t[2], t[0])), ((a_ + b_) / 2 - n * .5, math.atan2(t[2], t[0]))]
+        if odc_:
+            import most_balustrada as MB
+            MOST_BAL[:] = list(MB.balustrady_mostu(S, "mosty_balustrada", odc_, .17))
+            print("MOST_STAROMIEJSKI balustrada: przęseł %d, długość %.1f m" % tuple(MOST_BAL),
+                  [((round(a_[0], 1), round(a_[2], 1)), (round(b_[0], 1), round(b_[2], 1))) for a_, b_, _ in odc_])
         zaj = []
         for (p_, ob) in lat_:                                                 # latarnie na moście (końce i środek)
             if any(np.hypot(p_[0] - z_[0], p_[2] - z_[2]) < 10 for z_ in zaj): continue
@@ -457,8 +607,13 @@ def mosty_scal(S, mosty, W, d=None):
     return n_
 
 
-def lina_linoskoczka(S, d, W):
-    """Lina nad Brdą w punkcie OSM „Przechodzący przez rzekę”, równoległa do osi mostu Mostowa, 7,5 m nad bulwarem."""
+H_LINY = 2.8     # 2.12 (właściciel 01:56: „figurka nad Brdą wisi w grze za wysoko — obniżyć”): było 7,6 m nad bulwarem (10 m nad wodą);
+                 # 2.12 noc: dolna Brda 4,4 m pod bulwarem — lina 7,2 m nad wodą, ~2,6 m nad jezdnią mostu (IMG_2953–2954)
+
+
+def lina_linoskoczka(S, d, W, H=None):
+    """Lina nad Brdą w punkcie OSM „Przechodzący przez rzekę”, równoległa do osi mostu Mostowa, H_LINY nad bulwarem
+    (7,4 m nad lustrem wody); w grze stopy figury stawiane na linie (BraxBydgoszcz: najniższy punkt modelu = lina)."""
     pk = [p for p in d["punkty"] if (p["tagi"].get("name") or "").startswith("Przechodzący")]
     most = [u for u in d["ulice"] if (u.get("nazwa") or "") == "Mostowa" and u.get("most")]
     if not pk or not most: return None
@@ -467,12 +622,13 @@ def lina_linoskoczka(S, d, W):
     if cz.is_empty: return None
     seg = max(getattr(cz, "geoms", [cz]), key=lambda g_: g_.distance(Point(*c)) * -1)
     (x0, z0), (x1, z1) = seg.coords[0], seg.coords[-1]
-    a = np.array([x0, 0., z0]) - np.array([kier[0], 0, kier[1]]) * 1.5; b = np.array([x1, 0., z1]) + np.array([kier[0], 0, kier[1]]) * 1.5
-    for p_ in (a, b):
-        S.rura("lina", "latarnia_czarna", p_ + UP * .12, p_ + UP * 8.2, .11, seg=8)
-    S.rura("lina", "szyna", a + UP * 7.6, b + UP * 7.6, .015, seg=4)
+    a = np.array([x0, 0., z0]) - np.array([kier[0], 0, kier[1]]) * .8; b = np.array([x1, 0., z1]) + np.array([kier[0], 0, kier[1]]) * .8   # 2.12: maszty tuż za balustradą
+    for p_ in (a, b):                                                     # 2.12: maszt od gruntu (taras / nabrzeże niżej)
+        hg = float(H(p_[0], p_[2])[0]) if H is not None else 0.0
+        S.rura("lina", "latarnia_czarna", p_ + UP * (.12 + hg), p_ + UP * (H_LINY + .6), .11, seg=8)
+    S.rura("lina", "szyna", a + UP * H_LINY, b + UP * H_LINY, .015, seg=4)
     mid = (a + b) / 2
-    return [round(mid[0], 2), 7.6, round(mid[2], 2)], [round(float(kier[0]), 3), round(float(kier[1]), 3)]
+    return [round(mid[0], 2), H_LINY, round(mid[2], 2)], [round(float(kier[0]), 3), round(float(kier[1]), 3)]
 
 
 def latarnia(S, x, z, y=.12, obrot=0.0):
@@ -583,6 +739,47 @@ def kioski_ruchu(S, d, PLAC, CHOD, zakaz0):
     return len(KIOSKI_POZ)
 
 
+def uporzadkuj_latarnie(lat, CHOD, PLAC, NABRZ, W, bud):
+    """2.12 (właściciel 01:26: „lampy, wszystkie lampy, gdzie są na środkach — zrobić z tym porządek”): każda latarnia
+    na chodniku, placu albo bulwarze przesunięta do najbliższej krawędzi, która nie jest ścianą budynku — 0,55 m od
+    krawężnika jezdni, 0,45 m od trawnika, 1,2 m od wody (przy balustradzie); ramię równolegle do krawędzi. Gdy w promieniu
+    9 m jest tylko ściana (wąski zaułek) — latarnia usunięta. Zwraca (latarnie, raport)."""
+    CH = unary_union([CHOD, PLAC, NABRZ]).buffer(0)
+    TR = TRAWNIK[0] if TRAWNIK[0] is not None else Polygon()
+    Wb = W if W is not None else Polygon(); Bb = bud if bud is not None else Polygon()
+    Bd = CH.boundary
+    out, rap = [], {"bez_zmian": 0, "przesuniete": 0, "usuniete": 0}
+    for q, ob in lat:
+        P = Point(q[0], q[2])
+        if not CH.buffer(.05).contains(P):
+            if TR.contains(P) or Wb.contains(P) or Bb.contains(P): out.append((q, ob)); rap["bez_zmian"] += 1; continue
+            from shapely.ops import nearest_points                   # na jezdni / parkingu: na najbliższy chodnik
+            c = nearest_points(CH, P)[0]; dv = np.array([c.x - P.x, c.y - P.y]); dl = float(np.linalg.norm(dv))
+            if dl > 12.0 or dl < 1e-3: rap["usuniete"] += 1; continue
+            dv /= dl; tgt = Point(c.x + dv[0] * .55, c.y + dv[1] * .55)
+            if not CH.contains(tgt) or Bb.distance(tgt) < 1.2: rap["usuniete"] += 1; continue
+            out.append((np.array([tgt.x, q[1], tgt.y]), math.atan2(-dv[0], dv[1]))); rap["przesuniete"] += 1; continue
+        loc = Bd.intersection(P.buffer(9.0))
+        best = None
+        for g_ in getattr(loc, "geoms", [loc]):
+            if g_.is_empty or g_.geom_type != "LineString": continue
+            for s_ in np.arange(0, g_.length + .01, .5):
+                c = g_.interpolate(s_); dv = np.array([c.x - P.x, c.y - P.y]); dl = float(np.linalg.norm(dv))
+                if dl < .05: continue
+                dv /= dl; o_ = Point(c.x + dv[0] * .6, c.y + dv[1] * .6)
+                typ = "woda" if Wb.contains(o_) else "bud" if Bb.contains(o_) else "trawa" if TR.contains(o_) else "jezdnia"
+                if typ == "bud": continue
+                off = {"woda": 1.2, "trawa": .45, "jezdnia": .55}[typ]
+                tgt = Point(c.x - dv[0] * off, c.y - dv[1] * off)
+                if not CH.contains(tgt) or Bb.distance(tgt) < 1.2: continue
+                if best is None or dl < best[0]: best = (dl, tgt, dv)
+        if best is None: rap["usuniete"] += 1; continue
+        dl, tgt, dv = best
+        if P.distance(tgt) < .35: out.append((q, ob)); rap["bez_zmian"] += 1; continue
+        out.append((np.array([tgt.x, q[1], tgt.y]), math.atan2(dv[0], -dv[1]))); rap["przesuniete"] += 1
+    return out, rap
+
+
 def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
     """Latarnie (Rynek, ulice, nabrzeża), ławki (OSM amenity=bench), ogródki kawiarni na płycie Rynku przed kamienicami,
     drzewa z OSM (natural=tree) do listy punktów (w grze BraxBydgoszcz: te same drzewa co osiedle)."""
@@ -665,14 +862,28 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
                     a0 = prev + UP * .72; a1 = q + UP * .72; m_ = (a0 + a1) / 2 - UP * .12
                     S.rura("slupki", "latarnia_czarna", a0, m_, .012, seg=3); S.rura("slupki", "latarnia_czarna", m_, a1, .012, seg=3)
                 prev = q; nsl += 1; slup.append((q[0], q[2]))
+    lat, rap_lat = uporzadkuj_latarnie(lat, CHOD, PLAC, NABRZ, W, bud_all if bud_all is not None else unary_union([b["poly"] for b in bud_lista]))
+    print("LATARNIE porządek:", rap_lat)
     zaj = []
+    MOSTY_POM = unary_union([LineString(u["linia"]).buffer(5.0, cap_style=1) for u in d["ulice"]
+                             if u.get("most") in ("yes", "movable", "viaduct") and len(u["linia"]) > 1] or [Polygon()])
+    import rybi_rynek_2023 as RR23                                 # 2.12: w strefie Rybiego Rynku latarnie ze zdjęć 2023
+    Z_rr = RR23.zona()
+    lat = [(q, ob) for (q, ob) in lat if not Z_rr.contains(Point(q[0], q[2]))]
+    if OKNO.intersects(Z_rr):
+        lat = [(np.array([x, 0., z]), 0.4) for x, z in RR23.stylowe()] + lat
+        for q_ in RR23.wyposazenie(S, CHOD.union(PLAC)): zaj.append(np.array([q_[0], 0., q_[1]]))
     for (q, ob) in lat:                                            # bez dwóch latarni bliżej niż 8 m
+        if MOSTY_POM.contains(Point(q[0], q[2])): continue        # 2.12: na moście tylko latarnie mostu (most_balustrada)
+        if PLAC_BEZ_LATARNI[0] is not None and PLAC_BEZ_LATARNI[0].contains(Point(q[0], q[2])): continue   # 1.12, 18:17: bez latarń na Rynku
+        if d.get("strefa_pierzei") is not None and d["strefa_pierzei"].contains(Point(q[0], q[2])): continue
         if any(np.hypot(q[0] - z_[0], q[2] - z_[2]) < 8 for z_ in zaj): continue
         zaj.append(q); latarnia(S, q[0], q[2], .12, ob)
     lawki = 0
     for pk in d["punkty"]:
         tg = pk["tagi"]
-        if tg.get("amenity") == "bench" and OKNO.contains(Point(*pk["xz"])):
+        if tg.get("amenity") == "bench" and OKNO.contains(Point(*pk["xz"])) and not (d.get("strefa_pierzei") is not None and d["strefa_pierzei"].contains(Point(*pk["xz"]))) \
+                and not (d.get("strefa_parku") is not None and d["strefa_parku"].contains(Point(*pk["xz"]))):      # park urzędu: ławki na murkach (pierzeja_zach)
             lawka(S, pk["xz"][0], pk["xz"][1], float(tg.get("direction", "0") or 0) * math.pi / 180 if str(tg.get("direction", "0")).replace(".", "").isdigit() else 0.0); lawki += 1
             lawy.append(tuple(pk["xz"]))
     # ogrodzenia z OSM (24.11 01:14 „każdy mur ma mieć teksturę, cegłę”): mury ze starej cegły z filarami i czapą,
@@ -683,10 +894,21 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
     for t_ in d["tereny"]:
         if not t_["rodzaj"].startswith("ogrodzenie:") or len(t_["linia"]) < 2: continue
         L_ = LineString(t_["linia"]).intersection(OKNO).difference(budy).difference(W)
+        if d.get("strefa_parku") is not None: L_ = L_.difference(d["strefa_parku"].buffer(3.0))        # park urzędu: własny płotek i brama
         for g_ in ([L_] if L_.geom_type == "LineString" else [q for q in getattr(L_, "geoms", []) if q.geom_type == "LineString"]):
             if g_.length < .5: continue
             pts = list(g_.coords); rodz = t_["rodzaj"].split(":")[1]
-            if rodz == "wall":
+            if rodz == "wall" and g_.intersection(W.buffer(4.5)).length > .6 * g_.length:
+                # 2.12, 04:51 (właściciel: „szary mur… nie wiem co to jest”): mur OSM wzdłuż wody (Rybi Rynek) to niski
+                # granitowy parapet nabrzeża (IMG_2981–2983, 3016), nie 2-metrowy mur z cegły zasłaniający rzekę
+                for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+                    a = np.array([x0, .12, z0]); b_ = np.array([x1, .12, z1]); Ls = float(np.linalg.norm(b_ - a))
+                    if Ls < .1: continue
+                    tt = (b_ - a) / Ls; nn = nrm(np.cross(UP, tt))
+                    S.box("mury", "mur_nabrzeza", a - nn * .25 - tt * .02, tt, UP, nn, Ls + .04, .62, .5)
+                    S.box("mury", "pz_granit", a - nn * .3 - tt * .04 + UP * .62, tt, UP, nn, Ls + .08, .1, .6)
+                nmur += 1
+            elif rodz == "wall":
                 wyposazenie.mur(S, pts, R_.choice((1.8, 2.0, 2.2)), R_.choice(("c_stara", "c_sredniowieczna", "c_czerwona", "c_mieszana")), .12, g="mury"); nmur += 1
             elif rodz == "fence":
                 for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
@@ -702,7 +924,7 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
     drzewa = []
     for pk in d["punkty"]:
         tg = pk["tagi"]
-        if tg.get("natural") == "tree" and OKNO.contains(Point(*pk["xz"])):
+        if tg.get("natural") == "tree" and OKNO.contains(Point(*pk["xz"])) and not (d.get("strefa_parku") is not None and d["strefa_parku"].contains(Point(*pk["xz"]))):
             x, z = pk["xz"]; blisko_wody = W.distance(Point(x, z)) < 12
             if PLAC.contains(Point(x, z)) or CHOD.contains(Point(x, z)):         # drzewo w płycie: granitowe obrzeże i kora
                 o_ = np.array([x - .9, .12, z - .9]); X, Z = np.array([1., 0, 0]), np.array([0, 0, 1.])
@@ -711,7 +933,7 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
                 S.quad("detale", "zwir", o_ + X * .14 + Z * .14 + UP * .02, o_ + X * 1.66 + Z * .14 + UP * .02, o_ + X * 1.66 + Z * 1.66 + UP * .02, o_ + X * .14 + Z * 1.66 + UP * .02, kier=UP)
             drzewa.append([round(x, 2), round(z, 2), "duze" if blisko_wody or "Salix" in (tg.get("genus", "") + tg.get("species", "")) else "srednie"])
     przeszk = [Point(q[0], q[2]).buffer(.8) for q in zaj] + [Point(*q).buffer(1.4) for q in masty + slup] + [Point(*q).buffer(1.0) for q in lawy] + \
-              [Point(x, z).buffer(1.6) for x, z, _ in drzewa] + [q.buffer(1.5) for q in ogr]
+              [Point(x, z).buffer(1.6) for x, z, _ in drzewa] + [q.buffer(1.5) for q in ogr] + ([d["strefa_pierzei"]] if d.get("strefa_pierzei") is not None else [])
     nk = kioski_ruchu(S, d, PLAC, CHOD, unary_union(przeszk + ([bud_all] if bud_all is not None else [b["poly"] for b in bud_lista])))
     return S, {"latarnie": len(zaj), "lawki": lawki, "drzewa": len(drzewa), "slupki": nsl, "mury": nmur, "ploty": nplot, "zywoploty": nzyw, "kioski": nk}, {"drzewa": drzewa, "latarnie": [[round(q[0], 2), round(q[2], 2), "stylowa"] for q in zaj]}
 
@@ -719,15 +941,23 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
 def main(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     d = wczytaj(); R_ = random.Random(11)
+    import rybi_rynek_2023 as RR23; RR23.popraw(d)                  # 2.12 17:30: Rybi Rynek i Grodzka w stanie z 2023
     OBCE, konce = osiedle_przy_szwie()
     lacznik(d, konce)
     W = woda(d)
+    import most_bernardynski as MB_; MOST_B[0] = MB_.dane(d) if OKNO.intersects(box(220, -350, 290, -250)) else None
+    WODA[0] = TW.Woda(W); HF = TW.Pole(TW.maska_brzegu(d), TW.maska_portu(d), W, MOST_B[0])      # 2.12: dwa poziomy Brdy, rzeźba lewego brzegu
+    ZASIEG[0] = HF.zasieg(); POLE[0] = HF
     D = Siatka(); opis = {}
-    ulica_szwu = LineString([(-420, Y_LACZNIK), (160, Y_LACZNIK)]).buffer(3.5 + 2.6 + .5, cap_style=2)
-    zajete = unary_union(OBCE + [ulica_szwu] + [LineString(u["linia"]).buffer(3.1, cap_style=2) for u in d["ulice"] if str(u["osm"]).startswith("lacznik_")])
+    zajete = unary_union(OBCE + [L.buffer(3.1, cap_style=2) for L in LACZNIKI])          # 2.12: bez ulicy wzdłuż szwu
     budynki = [b for b in d["budynki"] if not b["poly"].is_empty and b["poly"].area > 25 and OKNO.contains(b["poly"].centroid) and not b.get("czesc")
                and not b["poly"].intersects(zajete)]
     import zabytki
+    # 2.12 (właściciel 01:56: „na wodzie są domy… usuń”): budynki OSM leżące na Brdzie (houseboat jako kamienice z generatora)
+    # usunięte; zostaje tylko barka-muzeum Lemara (zabytki.py buduje ją jako statek)
+    na_wodzie = [b for b in budynki if b["osm"] not in zabytki.WLASNE and b["poly"].intersection(W).area > .3 * b["poly"].area]
+    if na_wodzie: print("BRDA usunięte z wody:", [(b["osm"], b.get("rodzaj"), round(b["poly"].area)) for b in na_wodzie])
+    budynki = [b for b in budynki if b not in na_wodzie]
     wlasne = {b["osm"]: b["poly"] for b in budynki if b["osm"] in zabytki.WLASNE}
     # Opera Nova (24.11): płyty dookoła kręgów (m44) i schody-widownia nad Brdą (obszar OSM „theatre” przy Operze)
     d["fartuchy"] = [wlasne[k].buffer(12.0 if k == zabytki.OSM_OPERA else 7.0, join_style=1) for k in (zabytki.OSM_OPERA, zabytki.OSM_OPERA_IV) if k in wlasne]
@@ -747,11 +977,176 @@ def main(out):
             A = Polygon(t["linia"]).buffer(0)
             if A.distance(wlasne[zabytki.OSM_OPERA]) < 50: wlasne["pomost_opery"] = A
     budynki = [b for b in budynki if b["osm"] not in zabytki.WLASNE]
+    # 1.12 (właściciel 16:53, IMG_2631–2640): pierzeja wschodnia nr 15–27 budowana 1:1 (pierzeja_wsch.py); z obrysów OSM
+    # zostają generatorowi tylko tylne części działek (oficyny w podwórzu, 3 kondygnacje)
+    import pierzeja_wsch as PW
+    PW_BRYLY = {}
+    pw_polys = {b["osm"]: b["poly"] for b in budynki if b["osm"] in PW.WSZYSTKIE}
+    if len(pw_polys) == len(PW.WSZYSTKIE):
+        Spw = Siatka(); PW_BRYLY, opis_pw, Upw, Gpw = PW.zbuduj(Spw, pw_polys)
+        zaj = unary_union(list(PW_BRYLY.values())).buffer(.05, join_style=2)
+        nowe = []
+        for b in budynki:
+            if b["osm"] not in PW.WSZYSTKIE: nowe.append(b); continue
+            for q in PW._czesci(b["poly"].difference(zaj)):
+                if q.area < 8.0: continue
+                nb = dict(b); nb.update(poly=q, nazwa="oficyna", pietra="3", oficyna=True); nowe.append(nb)
+        budynki = nowe
+        for (g, m), c in Spw.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_, v_ in opis_pw.items(): opis[k_] = {"nazwa": "Stary Rynek — pierzeja wschodnia " + k_[-2:].upper(), "kond": 0, "zrodlo": "1:1 wg IMG_2631–2640 (1.12)", **v_}
+        # 18:17 (właściciel): przed pierzeją jak na zdjęciach — chodnik z płyt, ogródki, donice, pas kostki
+        So = Siatka(); d["nawierzchnie"], d["strefa_pierzei"] = PW.przed_pierzeja(So, Upw, Gpw, random.Random(18))
+        for (g, m), c in So.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+    # 1.12 (właściciel 18:26, IMG_2661–2674): pierzeja południowa nr 14–24 i narożnik Jana Kazimierza × Zaułek (pierzeja_pld.py)
+    import pierzeja_pld as PL
+    PL_BRYLY = {}; PL_STREFA = []
+    pl_polys = {b["osm"]: b["poly"] for b in budynki if b["osm"] in PL.WSZYSTKIE}
+    zb = next((b for b in d["budynki"] if b["osm"] == PL.OSM["zaulek"]), None)        # narożnik przy Zaułku: tylko część
+    if zb is not None and OKNO.contains(zb["poly"].centroid):                           # na północ od ulicy wzdłuż szwu
+        cz = PL._czesci(zb["poly"].difference(zajete.buffer(.6)))
+        if cz: pl_polys[PL.OSM["zaulek"]] = max(cz, key=lambda q: q.area)
+        bb = next((b for b in d["budynki"] if b["osm"] == PL.OSM["brama"]), None)               # wąska brama przy bibliotece (ok. 17 m², < 25)
+        if cz and bb is not None and not bb["poly"].intersects(zajete): pl_polys[PL.OSM["brama"]] = bb["poly"]
+    if all(PL.OSM[k] in pl_polys for k in PL.FRONT):
+        Spl = Siatka(); PL_BRYLY, Upl, _ = PL.zbuduj(Spl, pl_polys)
+        PL_STREFA = [Upl.prostokat(-3, Upl.L + 3, -16, .5)]                                 # przed pierzeją: bez latarń (jak cały plac)
+        d["bez_trawy"] = [Upl.prostokat(-1, Upl.L + 1, -16, .5)]
+        zaj = unary_union(list(PL_BRYLY.values())).buffer(.05, join_style=2)
+        nowe = []
+        for b in budynki:
+            if b["osm"] not in PL.WSZYSTKIE: nowe.append(b); continue
+            for q in PL._czesci(b["poly"].difference(zaj)):
+                if q.area < 8.0: continue
+                nb = dict(b); nb.update(poly=q, nazwa="oficyna", pietra="3", oficyna=True); nowe.append(nb)
+        budynki = nowe
+        for (g, m), c in Spl.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_ in PL_BRYLY: opis["pierzeja_" + k_.lower()] = {"nazwa": "Stary Rynek — pierzeja południowa " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2661–2674 (1.12)"}
+    # 1.12 (właściciel 19:59, IMG_2714–2734): strona zachodnia — Urząd Miasta z parkiem i ulica Niedźwiedzia (pierzeja_zach.py)
+    import pierzeja_zach as PZ
+    PZ_BRYLY = {}
+    pz_polys = {b["osm"]: b["poly"] for b in d["budynki"] if b["osm"] in PZ.WSZYSTKIE and OKNO.contains(b["poly"].centroid)}
+    if all(PZ.OSM[k] in pz_polys for k in PZ.RZAD + ("ratusz",)):
+        ter_ = {k: Polygon(t["linia"]).buffer(0) for t in d["tereny"] for k, o in PZ.TERENY.items() if t.get("osm") == o and len(t["linia"]) > 3}
+        obs_ = {k: Polygon(u["linia"]).buffer(0) for u in d["ulice"] for k, o in PZ.OBSZARY.items() if u["osm"] == o and len(u["linia"]) > 3}
+        al_ = next((LineString(u["linia"]) for u in d["ulice"] if u["osm"] == PZ.ALEJKA), None)
+        pod_ = [LineString(u["linia"]) for u in d["ulice"] if u["osm"] in PZ.PODJAZDY and len(u["linia"]) > 1]
+        law_ = [tuple(p["xz"]) for p in d["punkty"] if p["tagi"].get("amenity") == "bench" and Point(*p["xz"]).distance(unary_union(list(ter_.values()) or [Point(0, 0)])) < 6.0]
+        Spz = Siatka(); PZ_BRYLY, PARK = PZ.zbuduj(Spz, pz_polys, ter_, obs_, al_, random.Random(23), pod_, law_)
+        zaj = unary_union(list(PZ_BRYLY.values())).buffer(.05, join_style=2)
+        nowe = []
+        for b in budynki:
+            if b["osm"] not in PZ.WSZYSTKIE:
+                if b["poly"].intersection(zaj).area > .5 * b["poly"].area: continue      # małe części urzędu (OSM) w nowych bryłach
+                nowe.append(b); continue
+            for q in PL._czesci(b["poly"].difference(zaj)):
+                if q.area < 30.0: continue
+                nb = dict(b); nb.update(poly=q, nazwa="oficyna", pietra="3", oficyna=True); nowe.append(nb)
+        budynki = nowe
+        for b in budynki:
+            if b["osm"] in PZ.NISKIE: b["pietra"] = "2"
+        for (g, m), c in Spz.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_ in PZ_BRYLY: opis["zachod_" + k_.lower()] = {"nazwa": "Stary Rynek — strona zachodnia " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2714–2734 (1.12)"}
+        d["nawierzchnie"] = list(d.get("nawierzchnie", [])) + PARK["nawierzchnie"]
+        if PARK["strefa"] is not None:
+            d["strefa_parku"] = PARK["strefa"]; PL_STREFA.append(PARK["strefa"])
+    # 1.12 (właściciel 21:17–21:20, IMG_2771–2791): pierzeja północna Stary Rynek 1–7 do Mostowej i Farna 2–8 (pierzeja_pn.py)
+    import pierzeja_pn as PN
+    PN_BRYLY = {}; PN_STREFA = [None]
+    pn_polys = {b["osm"]: b["poly"] for b in budynki if b["osm"] in PN.WSZYSTKIE and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)}
+    if len(pn_polys) == len(PN.WSZYSTKIE):
+        inne_ = [b["poly"] for b in budynki if b["osm"] not in PN.WSZYSTKIE and b["poly"].distance(unary_union(list(pn_polys.values()))) < 1.0]
+        Spn = Siatka(); PN_BRYLY = PN.zbuduj(Spn, pn_polys, inne_)
+        budynki = [b for b in budynki if b["osm"] not in PN.WSZYSTKIE]
+        for (g, m), c in Spn.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_ in PN_BRYLY: opis["polnoc_" + k_.lower()] = {"nazwa": "Stary Rynek — pierzeja północna " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2771–2791 (1.12)"}
+        PN_STREFA[0] = PN.strefa(); PL_STREFA.append(PN_STREFA[0])
+    # 1.12 (właściciel 22:00, IMG_2798–2825): blok z marketem na rogu Rynku i Mostowej (relacja OSM — dotąd puste miejsce)
+    # i ul. Mostowa po obu stronach do Grodzkiej (mostowa.py)
+    import mostowa as MO
+    MO_BRYLY = {}; MO_DRZEWA = []
+    mo_polys = {b["osm"]: b["poly"] for b in budynki if b["osm"] in MO.WSZYSTKIE and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)}
+    m2_ = MO.m2_obrys(d["tereny"])
+    if m2_ is not None and OKNO.contains(m2_.centroid) and len(mo_polys) == len(MO.WSZYSTKIE):
+        zaj_mo = unary_union(list(mo_polys.values()) + [m2_])
+        inne_ = [b["poly"] for b in budynki if b["osm"] not in MO.WSZYSTKIE and b["poly"].distance(zaj_mo) < 1.0]
+        Smo = Siatka(); MO_BRYLY, MO_DRZEWA, MO_RESZTA = MO.zbuduj(Smo, mo_polys, m2_, inne_)
+        wsch_rek = next((b for b in budynki if b["osm"] == MO.OSM["wsch"]), None)
+        budynki = [b for b in budynki if b["osm"] not in MO.WSZYSTKIE and b["poly"].intersection(m2_).area < .5 * max(b["poly"].area, 1e-6)]
+        for q in MO_RESZTA:                                                   # dalsza część kwartału przy Grodzkiej: jak dotąd
+            nb = dict(wsch_rek); nb.update(poly=q); budynki.append(nb)
+        for (g, m), c in Smo.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_ in MO_BRYLY: opis["mostowa_" + k_.lower()] = {"nazwa": "Stary Rynek / Mostowa — " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2798–2825 (1.12)"}
+        PL_STREFA.append(MO.strefa())
+    # 2.12 (właściciel 00:37–00:38, IMG_2885–2897): Plac Teatralny (Savoy, nr 4, Stary Port 1) i Focha 2–10 (plac_teatralny.py)
+    import plac_teatralny as PT
+    PT_BRYLY = {}
+    pt_polys = {b["osm"]: b["poly"] for b in budynki if b["osm"] in PT.WSZYSTKIE and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)}
+    if pt_polys:
+        zaj_pt = unary_union(list(pt_polys.values()))
+        inne_ = [b["poly"] for b in budynki if b["osm"] not in PT.WSZYSTKIE and b["poly"].distance(zaj_pt) < 1.0]
+        Spt = Siatka(); PT_BRYLY = PT.zbuduj(Spt, pt_polys, inne_)
+        budynki = [b for b in budynki if b["osm"] not in pt_polys]
+        for (g, m), c in Spt.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_ in PT_BRYLY: opis["teatralny_" + k_.lower()] = {"nazwa": "Plac Teatralny / Focha — " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2885–2897 (2.12)"}
+        PL_STREFA.append(PT.strefa())
+    # 2.12 (właściciel 02:17–04:17, IMG_2957–3043): pierzeja Starego Portu do Mostu Bernardyńskiego 1:1 (stary_port.py)
+    import stary_port as SPO
+    SPO_BRYLY = {}
+    spo_polys = {b["osm"]: b["poly"] for b in budynki if b["osm"] in SPO.WSZYSTKIE and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)}
+    if spo_polys:
+        zaj_spo = unary_union(list(spo_polys.values()))
+        inne_ = [b["poly"] for b in budynki if b["osm"] not in SPO.WSZYSTKIE and b["poly"].distance(zaj_spo) < 15.0] + list(PT_BRYLY.values())
+        Sspo = Siatka(); SPO_BRYLY = SPO.zbuduj(Sspo, spo_polys, HF, inne_)
+        budynki = [b for b in budynki if b["osm"] not in spo_polys]
+        for (g, m), c in Sspo.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_ in SPO_BRYLY: opis["stary_port_" + k_.lower()] = {"nazwa": "Stary Port — " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2957–3043 (2.12)"}
+        print("STARY_PORT bez zdjęć (generator, lista do właściciela):", SPO.BRAK_ZDJEC)
+    # 2.12 (właściciel 14:06: „Od mostu do mostu obie strony!”, IMG_2962–2999): lewy brzeg od Rybiego Rynku do Mostu
+    # Bernardyńskiego 1:1 — Pałacyk Lloyda, Nowe Spichrze, schody, pomost, PZU, Grodzka 25, park (grodzka_brzeg.py)
+    import grodzka_brzeg as GB
+    GB_BRYLY = {}
+    gb_polys = {b["osm"]: b["poly"] for b in budynki if b["osm"] in GB.WSZYSTKIE and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)}
+    if gb_polys:
+        Sgb = Siatka(); GB_BRYLY = GB.zbuduj(Sgb, gb_polys, HF, W)
+        budynki = [b for b in budynki if b["osm"] not in gb_polys]
+        for (g, m), c in Sgb.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        for k_ in GB_BRYLY: opis["grodzka_brzeg_" + k_.lower()] = {"nazwa": "Grodzka / brzeg Brdy — " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2962–2999 (2.12)"}
+        PL_STREFA.append(GB.strefa_schodow())
+        GESTO[0] = GB.strefa_gesta().intersection(HF.maska); CIECIA[:] = GB.ciecia()
+        print("GRODZKA_BRZEG bez pełnych zdjęć:", GB.BRAK_ZDJEC)
     PUBL0 = przestrzen_publiczna(d, W)
     budynki = dzialki(budynki, PUBL0, R_)
     # pierzeje Rynku: obszary pieszych w promieniu 75 m od środka obszaru „Stary Rynek” (plac składa się z kilku obszarów)
     rynek_ = [Polygon(u["linia"]).buffer(0) for u in d["ulice"] if u.get("obszar") and u.get("nazwa") == "Stary Rynek" and len(u["linia"]) > 3]
     if rynek_:
+        PLAC_BEZ_LATARNI[0] = unary_union([unary_union(rynek_).buffer(14.0)] + PL_STREFA)
         c_r = unary_union(rynek_).centroid
         RYNEK_PIERZEJE[0] = unary_union([Polygon(u["linia"]).buffer(0) for u in d["ulice"] if u.get("obszar") and len(u["linia"]) > 3
                                          and u["klasa"] == "pedestrian" and Polygon(u["linia"]).buffer(0).centroid.distance(c_r) < 75])
@@ -770,29 +1165,83 @@ def main(out):
             for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
             dd["i"] += [b0 + q for q in c["i"]]
         opis["k%d" % i] = {"nazwa": b.get("nazwa") or ("%s %s" % (b.get("ulica") or "", b.get("nr") or "")).strip(), "kond": sp["kond"], "zrodlo": sp["zr"]}
-    Z = zabytki.zbuduj(wlasne, PUBL0, POZIOM_WODY)                                  # skrzyżowanie Focha × Gdańska × Jagiellońska, kościół
+    Z = zabytki.zbuduj(wlasne, PUBL0, TW.POZIOM_DOLNY)                                  # skrzyżowanie Focha × Gdańska × Jagiellońska, kościół
     for (g, m), c in Z.dane().items():
         dd = D._c(g, m); b0 = len(dd["v"])
         for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
         dd["i"] += [b0 + q for q in c["i"]]
     # balkon z DJ-em (24.11, właściciel 14:09): płyta, balustrada, baner, konsoleta, kolumny, światła + wpis muzyki
     muzyka = []
-    kub = next((b for b in budynki if b.get("osm") == balkon_dj.OSM), None)
+    kub = PW_BRYLY.get("B5") or next((b["poly"] for b in budynki if b.get("osm") == balkon_dj.OSM and not b.get("oficyna")), None)
     if kub is not None and RYNEK_PIERZEJE[0] is not None:
-        Sb = Siatka(); wpis, _ = balkon_dj.zbuduj(Sb, balkon_dj.obrys(kub["poly"]), RYNEK_PIERZEJE[0]); muzyka.append(wpis)
+        Sb = Siatka(); wpis, _ = balkon_dj.zbuduj(Sb, balkon_dj.obrys(kub), RYNEK_PIERZEJE[0]); muzyka.append(wpis)
         for (g, m), c in Sb.dane().items():
             dd = D._c(g, m); b0 = len(dd["v"])
             for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
             dd["i"] += [b0 + q for q in c["i"]]
-    bud = unary_union([b["poly"] for b in budynki] + [q for k, q in wlasne.items() if k not in (zabytki.OSM_BARKA, zabytki.OSM_AMFITEATR, "pomost_opery")] + [Q.buffer(.3) for Q in OBCE])
+    bud = unary_union([b["poly"] for b in budynki] + list(PW_BRYLY.values()) + list(PL_BRYLY.values()) + list(PZ_BRYLY.values()) + list(PN_BRYLY.values()) + list(MO_BRYLY.values()) + list(PT_BRYLY.values()) + list(SPO_BRYLY.values()) + list(GB_BRYLY.values()) + [q for k, q in wlasne.items() if k not in (zabytki.OSM_BARKA, zabytki.OSM_AMFITEATR, "pomost_opery")] + [Q.buffer(.3) for Q in OBCE])
+    def _dolacz(Sx):
+        for (g, m), c in Sx.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+    if "SP1" in PT_BRYLY:  # 2.12 (IMG_2886): ulica Stary Port przed kamienicą Rosenthala
+        Ssp = Siatka(); d["nawierzchnie"] = list(d.get("nawierzchnie", [])) + PT.stary_port(Ssp, PT_BRYLY["SP1"], W); _dolacz(Ssp)
+    amf_ = [Polygon(t["linia"]).buffer(0) for t in d["tereny"] if t["rodzaj"] == "theatre" and len(t["linia"]) > 3 and OKNO.contains(Point(*t["linia"][0]))
+            and Point(*t["linia"][0]).distance(Point(-105.0, -145.0)) < 20]
+    if amf_:                                                       # 2.12 (IMG_2870–2873): trybuny-schody przy Spichlernej
+        sch_ = [u["linia"] for u in d["ulice"] if u["klasa"] == "steps" and len(u["linia"]) > 1 and LineString(u["linia"]).intersects(amf_[0])]
+        Str = Siatka(); PT.trybuny(Str, amf_[0], sch_); _dolacz(Str)
+        bud = bud.union(amf_[0].buffer(-.05))
+    import spichlerna as SPI                                      # 2.12 (IMG_2943–2962): schody z mostu, taras, nabrzeże dolne
+    if OKNO.contains(Point(*TW.P_sp(12.0, 2.0))):
+        BEZ_KRAWEDZI[:] = [SPI.bez_krawedzi()]; BEZ_BALUSTRADY[:] = [SPI.bez_balustrady()]
+        Ssp_ = Siatka(); SPI.zbuduj(Ssp_, W); _dolacz(Ssp_)
+        bud = bud.union(SPI.obrys()).union(TW.poly_sp([(SPI.U_SCH0, -1.5), (SPI.U_Z1, -1.5), (SPI.U_Z1, 1.0), (SPI.U_SCH0, 1.0)]))
+    if GB_BRYLY:                                                   # 2.12: pomost (własna balustrada stalowa) i park bez balustrady
+        BEZ_BALUSTRADY.append(GB.bez_balustrady())
+        bud = bud.union(GB.obrys_schodow())                        # pod stopniami bez płyt terenu
+        for u_ in d["ulice"]:                                      # zaułek przy Pałacyku: kostka granitowa jak na IMG_2967–2968
+            if u_["osm"] == "w422809640" and not u_.get("nazwa"): u_["nazwa"] = "Rybi Rynek (zaułek)"
+        d["nawierzchnie"] = list(d.get("nawierzchnie", [])) + GB.nawierzchnie(d, W, gb_polys.get(GB.OSM["lloyd"]))
+        import rybi_rynek_2023 as RR23; d["nawierzchnie"] += RR23.nawierzchnie(W, d["nawierzchnie"])     # 2.12: chodnik z asfaltu przed teatrem, zaułek
+    if MOST_B[0] is not None:                                      # 2.12 (IMG_2990–2999, 3003–3005): Most Bernardyński
+        Smb_ = Siatka(); MB_.zbuduj(Smb_, MOST_B[0], W, HF); _dolacz(Smb_)
+    if TRAPY:
+        import barka_lemara as BL_
+        St_ = Siatka()
+        for ln_ in TRAPY: BL_.trap(St_, "barka", ln_, HF, TW.POZIOM_DOLNY)
+        _dolacz(St_)
+    Sj_ = Siatka(); TW.jaz(Sj_, WODA[0])
+    if OKNO.bounds[2] >= TW.X_KONIEC_PASU - .5:                       # 2.12: Brda za granicą do morza (obraz, bez kolizji w grze)
+        luka_ = woda(d, box(TW.X_KONIEC_PASU - 60.0, Y_SZEW, TW.X_KONIEC_PASU + 2.0, -280.0)).difference(OKNO)   # klin koryta pod pasem
+        pola_bm = TW.brda_do_morza(Sj_, O, K, Y_SZEW + 12.0, luka_)
+    _dolacz(Sj_)
+    import plac_rynku as PR                                       # 1.12 (20:43, IMG_2743–2752): nawierzchnia Rynku 1:1
+    nw_, det_rynku = PR.nawierzchnie(d, unary_union([q for _, q in d.get("nawierzchnie", [])] + [bud]), d.get("bez_trawy", []))
+    d["nawierzchnie"] = list(d.get("nawierzchnie", [])) + nw_
     T, pola, mosty, (PLAC_, CHOD_, NABRZ_) = teren(d, bud, W)
-    Dt, pola_d, punkty = detale(d, budynki, PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud)
-    if muzyka: punkty["muzyka"] = muzyka      # [plik, x0, z0, x1, z1, wys, głośność, głośnik1 xyz, głośnik2 xyz, materiał świateł, bpm, faza]
+    PR.detale(T, det_rynku); POMNIK_ = PR.pomnik(T)
+    if PN_STREFA[0] is None:                                       # pierzeja północna nie zbudowana 1:1: ogródki i latarnie jak dotąd
+        pn_ = [q for m_, q in nw_ if m_ == "pz_plyty" and q.intersects(unary_union([Polygon(u["linia"]).buffer(0) for u in d["ulice"] if u["osm"] == "w923208224"] or [Point(0, 0)]))]
+        if pn_: PLAC_ = PLAC_.union(unary_union(pn_))
+    else:                                                          # 1.12, 21:17: krzesła i parasole przy budynkach — na końcu, 1:1
+        PLAC_ = PLAC_.difference(PN_STREFA[0])
+    if MO_BRYLY: PLAC_ = PLAC_.difference(MO.strefa())                # przed blokiem z marketem: ławki i donice 1:1 (mostowa.py)
+    if GB_BRYLY:                                                   # 2.12: pomost, schody i placyk przy Nowych Spichrzach bez ogródków i donic
+        PLAC_ = PLAC_.difference(GB.strefa_bez_detali()); CHOD_ = CHOD_.difference(GB.strefa_bez_detali())
+    import rybi_rynek_2023 as RR23_
+    Dt, pola_d, punkty = detale(d, budynki + [{"poly": q, "osm": "pierzeja_" + k, "nazwa": "pierzeja"} for k, q in sorted(PW_BRYLY.items())] + [{"poly": q, "osm": "pierzeja_" + k} for k, q in sorted(PL_BRYLY.items()) if k != "Z1"] + [{"poly": q, "osm": "zachod_" + k} for k, q in sorted(PZ_BRYLY.items())] + [{"poly": q, "osm": "polnoc_" + k} for k, q in sorted(PN_BRYLY.items())] + [{"poly": q, "osm": "mostowa_" + k} for k, q in sorted(MO_BRYLY.items())] + [{"poly": q, "osm": "teatralny_" + k} for k, q in sorted(PT_BRYLY.items())] + [{"poly": q, "osm": "stary_port_" + k} for k, q in sorted(SPO_BRYLY.items())] + [{"poly": q, "osm": "grodzka_brzeg_" + k} for k, q in sorted(GB_BRYLY.items())], PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud)
+    if muzyka: punkty["muzyka"] = muzyka
+    punkty["drzewa"] = list(punkty.get("drzewa", [])) + MO_DRZEWA
+    # 2.12 (IMG_2866, 2872–2873): cis przy trybunach Spichlernej i płacząca wierzba na skarpie przy moście od Placu Teatralnego
+    punkty["drzewa"] += (RR23_.drzewa() if OKNO.contains(Point(*RR23_.DRZEWO)) else [])
+    punkty["drzewa"] += [[-97.4, -137.6, "iglaste"], [-116.8, -77.2, "duze"]] + (SPI.drzewa() if BEZ_KRAWEDZI else []) + (GB.drzewa(HF, OKNO, W) if GB_BRYLY else [])        # drzewo w kracie przed blokiem z marketem      # [plik, x0, z0, x1, z1, wys, głośność, głośnik1 xyz, głośnik2 xyz, materiał świateł, bpm, faza]
     # drzewa na skarpie między Operą a Brdą (m44–m45: kilkanaście drzew na trawniku przed kręgami)
     if zabytki.OSM_OPERA in wlasne and TRAWNIK[0] is not None:
         op = wlasne[zabytki.OSM_OPERA]; Rd = random.Random(44)
         pas = TRAWNIK[0].intersection(op.buffer(40).difference(op.buffer(13))).intersection(box(op.bounds[0] - 10, -80, op.bounds[2] + 5, op.centroid.y))
-        stare = [Point(x, z) for x, z, _ in punkty["drzewa"]]
+        stare = [Point(p_[0], p_[1]) for p_ in punkty["drzewa"]]
         for x in np.arange(pas.bounds[0], pas.bounds[2], 7.5):
             for z in np.arange(pas.bounds[1], pas.bounds[3], 7.5):
                 q = Point(x + Rd.uniform(-2, 2), z + Rd.uniform(-2, 2))
@@ -804,13 +1253,15 @@ def main(out):
         for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
         dd["i"] += [b0 + q for q in c["i"]]
     pola["mosty_zespoly"] = mosty_scal(T, mosty, W)
-    lina = lina_linoskoczka(T, d, W)
+    lina = lina_linoskoczka(T, d, W, HF)
     if lina:
         punkty["linoskoczek"] = [lina[0]]; punkty["linoskoczek_kier"] = lina[1]
         # figura w grze (paczka szyfrowana braxhorn-sklep-bydgoszcz-linoskoczek-01): [paczka, plik, x, z, kier_x, kier_z, y];
         # kier prostopadły do liny (drąg w poprzek), przód modelu (+z) wzdłuż liny — BraxBydgoszcz.ModeleWlasciciela
         (lx, ly, lz), (kx, kz) = lina[0], lina[1]
         punkty["modele"] = [["bydgoszcz_linoskoczek", "linoskoczek", lx, lz, round(kz, 4), round(-kx, 4), ly]]
+    import plac_rynku as PR_
+    punkty.setdefault("modele", []).extend([list(f) for f in PR_.FIGURY if OKNO.contains(Point(f[2], f[3]))])
     # bariery (gra): Brda ucięta krawędzią okna = granicą miasta — tam nie ma muru nabrzeża; niewidzialna ściana od lustra
     # wody − 1 m do +3 m wzdłuż odcinka [x0, z0, x1, z1, y0, y1] (metry), żeby z tafli nie wyjść pod płotem granicy
     bar = []
@@ -820,15 +1271,28 @@ def main(out):
         pts = list(q.exterior.coords)
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
             if math.hypot(x1 - x0, z1 - z0) > .2 and brzeg_okna.distance(Point((x0 + x1) / 2, (z0 + z1) / 2)) < .3:
-                bar.append([round(x0, 2), round(z0, 2), round(x1, 2), round(z1, 2), POZIOM_WODY - 1.0, 3.0])
+                bar.append([round(x0, 2), round(z0, 2), round(x1, 2), round(z1, 2), WODA[0].p1((x0 + x1) / 2, (z0 + z1) / 2) - 1.0, 3.0])
     punkty["bariery"] = bar
+    import pierzeja_pn as _PN0
+    if _PN0.SWIATLA: punkty["swiatla"] = list(_PN0.SWIATLA)                      # pracownia lodziarni SR7 (BraxBydgoszcz.Swiatla)
+    # 2.12: drzewa na obniżonym terenie (taras, nabrzeże, Grodzka) — czwarte pole: wysokość podstawy (BraxBydgoszcz.Drzewa)
+    if punkty.get("drzewa"):
+        dx = np.array([p_[0] for p_ in punkty["drzewa"]]); dz = np.array([p_[1] for p_ in punkty["drzewa"]]); dh = HF(dx, dz)
+        punkty["drzewa"] = [list(p_[:4]) if len(p_) > 3 else list(p_[:3]) + ([round(.08 + float(h_), 2)] if abs(h_) > .01 else [])
+                            for p_, h_ in zip(punkty["drzewa"], dh)]
     if "modele" in punkty: punkty["modele"] = punkty.pop("modele")              # modele na końcu (wczytywacz C# czyta do „]]”)
     (out / "rynek_punkty.json").write_text(json.dumps(punkty, ensure_ascii=False), encoding="utf-8")
-    if TRAWNIK[0] is not None: zapisz_maske_trawy(TRAWNIK[0], punkty.get("drzewa", []), out / "rynek_trawa_maska.bin")
+    import pierzeja_pn as _PN                                                         # punkty akcji (KUP LODY, sprzedawca)
+    (out / "rynek_akcje.json").write_text(json.dumps({"akcje": _PN.AKCJE}, ensure_ascii=False, indent=1), encoding="utf-8")
+    if TRAWNIK[0] is not None:                                   # trawa 3D w grze stoi na +0,11 — bez obniżonego brzegu
+        zapisz_maske_trawy(TRAWNIK[0].difference(HF.zasieg()), punkty.get("drzewa", []), out / "rynek_trawa_maska.bin")
     for (g, m), c in T.dane().items():
         dd = D._c(g, m); b0 = len(dd["v"])
         for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
         dd["i"] += [b0 + q for q in c["i"]]
+    # 2.12: rzeźba lewego brzegu (teren_wys) — nawierzchnie i drobne po wierzchołku, budynki w całości z cokołem
+    sztywne = TW.przesun(D, HF, WODA[0], cokol_mat_grup={"spichrz7": "k_szarobez", "spichrz9": "k_szarobez"}, most=MOST_B[0])
+    pola["teren_wys"] = {"budynki_przesuniete": {k: round(v, 2) for k, v in sorted(sztywne.items())}, "woda_gorna": TW.POZIOM_GORNY, "woda_dolna": TW.POZIOM_DOLNY}
     zapisz_glb(scal_wg_materialu(D), out / "rynek.glb")
     G = scal_wg_budynku(D)
     uzyte = sorted({m for _, m in G.dane()})

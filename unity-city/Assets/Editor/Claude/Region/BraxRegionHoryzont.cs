@@ -575,6 +575,15 @@ public static class BraxRegionHoryzont
             float hfw = BraxRegionFawela.WysSwiat(pfw.x, pfw.y);   // 11.11: fawela odsunięta — przed nią pas dworca i lasu (świat)
             h = Mathf.Lerp(hfw - .05f, Mathf.Max(h, hfw + dfw * .25f), S01(0f, 140f, dfw));
         }
+        // 2.12 (MIASTO R1): koryto Brdy za granicą od końca pasu przy Moście Bernardyńskim do morza — dno pod wodą, łąka
+        // przy wodzie, dalej łagodnie w zwykły teren (woda: rynek_bdg/teren_wys.brda_do_morza)
+        float dr = BraxMiastoGranice.OdlegloscBrdy(x, z);
+        if (dr < BraxMiastoGranice.BrdaPolSzer + 90f)
+        {
+            float pk = BraxMiastoGranice.BrdaPolSzer;
+            float brzegRz = Mathf.Lerp(-9f, .4f, S01(pk - 6f, pk + 4f, dr));
+            h = Mathf.Lerp(brzegRz, Mathf.Max(h, .4f), S01(pk + 4f, pk + 90f, dr));
+        }
         // brzeg morza: skalisty, schodzi pod wodę (woda miasta y −1.7)
         float brzeg = -3.4f + 3.4f * S01(-14f, 10f, lad);   // na linii brzegu ok. −1.3 m (woda −1.7 zaczyna się tuż dalej)
         h = brzeg + h * S01(8f, 110f, lad);
@@ -742,6 +751,7 @@ public static class BraxRegionHoryzont
                 if (BraxMiastoGranice.Grywalny(x, z)) continue;
                 float d = Odl(x, z); if (d < 26f || d > Zasieg - 30f) continue;
                 if (BraxMiastoGranice.Brzeg(z) - x < 20f) continue;
+                if (BraxMiastoGranice.OdlegloscBrdy(x, z) < BraxMiastoGranice.BrdaPolSzer + 12f) continue;   // 2.12: koryto Brdy
                 if (DoWzgorzaTylow(x, z) < 6f) continue;
                 if (z > BraxMiastoGranice.Z1 - 10f && Mathf.Abs(x - WiaduktOs(Mathf.Min(z, WiaduktPortalZ)).x) < 16f && z < WiaduktPortalZ + 10f) continue;   // pod wiaduktem
                 float h = Wys(x, z);
@@ -780,6 +790,7 @@ public static class BraxRegionHoryzont
                 if (BraxMiastoGranice.Grywalny(x, z)) continue;
                 float d = Odl(x, z); if (d < 7f || d > 26f) continue;
                 if (BraxMiastoGranice.Brzeg(z) - x < 14f || DoWzgorzaTylow(x, z) < 10f) continue;
+                if (BraxMiastoGranice.OdlegloscBrdy(x, z) < BraxMiastoGranice.BrdaPolSzer + 12f) continue;   // 2.12: koryto Brdy
                 if (Mathf.Abs(x - BraxMiastoGranice.WiaduktX) < 14f) continue;
                 if (drzewa.Any(t => (t.x - x) * (t.x - x) + (t.z - z) * (t.z - z) < 7.5f * 7.5f)) continue;
                 if (Mathf.PerlinNoise(x / 37f + 5f, z / 37f + 1f) < .38f) continue;   // przerwy (widok na las dalej)
@@ -903,6 +914,8 @@ public static class BraxRegionHoryzont
                 var dir = (b - a) / L; var mid = (a + b) * .5f;
                 // linia granicy 0.3 m na zewnątrz krawędzi (płot nie wchodzi w chodnik)
                 var o = mid + n * .3f;
+                // 2.12: nad korytem Brdy za pasem przy Moście Bernardyńskim bez płotu (niewidzialne bariery: rynek_punkty.json)
+                if (BraxMiastoGranice.OdlegloscBrdy(o.x + n.x * 2f, o.y + n.y * 2f) < BraxMiastoGranice.BrdaPolSzer) continue;
                 bool lesny = n.y > .5f || BraxMiastoGranice.Wyciecia.Any(w => w.Contains(mid + n * 3f));   // północ i wycięcia: płot lasu
                 var rot = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y), Vector3.up);
                 float y0 = Mathf.Max(0f, Wys(o.x + n.x * 1.5f, o.y + n.y * 1.5f));

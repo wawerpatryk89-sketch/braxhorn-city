@@ -36,7 +36,8 @@ OSM_SPICHRZ_CEGLA = "w681311761"       # spichlerz ceglany ze schodkowym szczyte
 OSM_OPERA = "w46236313"                # Opera Nova (Focha 5): trzy kręgi z pionowymi żebrami, wieża sceniczna (m44–m45)
 OSM_OPERA_IV = "w1370661565"           # IV krąg Opery Nova: oddanie XII 2026, szklana fasada (kujawsko-pomorskie.pl, 24.11)
 OSM_AMFITEATR = "teatr_letni"          # schody-widownia Opery nad Brdą: obszar OSM „theatre” (x −342…−315, y −45…−30)
-WLASNE = (OSM_SAVOY, OSM_ZWEININGER, OSM_KOSCIOL, OSM_BARKA, OSM_SPICHRZ_LUK, OSM_SPICHRZ_CEGLA, OSM_OPERA, OSM_OPERA_IV)
+# 2.12: Jagiellońska 2 (Savoy) przeniesiona do plac_teatralny.py — tu na łuku zostawała ślepa ściana bez okien (IMG_2892)
+WLASNE = (OSM_ZWEININGER, OSM_KOSCIOL, OSM_BARKA, OSM_SPICHRZ_LUK, OSM_SPICHRZ_CEGLA, OSM_OPERA, OSM_OPERA_IV)
 
 
 # ---------------------------------------------------------------- narzędzia: ściana z dowolnymi otworami
@@ -378,49 +379,9 @@ def kosciol(S, g, P):
 
 
 def barka(S, g, P, woda_y):
-    """Barka na Brdzie (OSM houseboat, zdjęcia m21–m25): stalowy kadłub (czarny z czerwonym pasem) 1,3 m nad wodą,
-    pokład z desek, nadbudówka z oknami na 60% długości, sterówka, reling. Nie budynek."""
-    R = P.minimum_rotated_rectangle; r = list(R.exterior.coords)[:4]
-    e1 = np.subtract(r[1], r[0]); e2 = np.subtract(r[2], r[1])
-    if np.linalg.norm(e1) < np.linalg.norm(e2): r = r[1:] + r[:1]; e1, e2 = e2, e1
-    L, Wd = float(np.linalg.norm(e1)), float(np.linalg.norm(e2)); ax = np.array([e1[0], 0, e1[1]]) / L; bx = np.array([e2[0], 0, e2[1]]) / Wd
-    o = np.array([r[0][0], 0, r[0][1]])
-    y0, y1 = woda_y - .6, woda_y + 1.3
-    # kadłub: obrys z zaokrąglonym dziobem (dziób = 3 m), ściany pionowe
-    pts = []
-    for k in range(9):                                                # dziób (półokrąg spłaszczony)
-        a = math.pi / 2 - k / 8 * math.pi
-        pts.append((L - 3.0 + 3.0 * math.cos(a), Wd / 2 + Wd / 2 * math.sin(a)))
-    pts = [(.0, .0)] + pts[::-1] + [(.0, Wd)]
-    pts = [(0.0, 0.0), (L - 3.0, 0.0)] + [(L - 3.0 + 3.0 * math.cos(a), Wd / 2 + Wd / 2 * math.sin(a)) for a in np.linspace(-math.pi / 2, math.pi / 2, 9)][1:-1] + [(L - 3.0, Wd), (0.0, Wd)]
-    Q = lambda u, v, y: o + ax * u + bx * v + UP * y
-    for (u0, v0), (u1, v1) in zip(pts, pts[1:] + pts[:1]):
-        a3, b3 = Q(u0, v0, 0), Q(u1, v1, 0); t3 = b3 - a3
-        if np.linalg.norm(t3) < 1e-4: continue
-        n3 = nrm(np.cross(UP, t3)); c3 = (a3 + b3) / 2
-        if Polygon(pts).contains(Point(*((np.array([np.dot(c3 + n3 * .2 - o, ax), np.dot(c3 + n3 * .2 - o, bx)])))) ): n3 = -n3
-        S.quad(g, "kadlub", a3 + UP * y0, b3 + UP * y0, b3 + UP * (y1 - .35), a3 + UP * (y1 - .35), kier=n3)
-        S.quad(g, "kadlub_pas", a3 + UP * (y1 - .35), b3 + UP * (y1 - .35), b3 + UP * y1, a3 + UP * y1, kier=n3)
-    poly = Polygon([tuple(np.array([u, v])) for u, v in pts])
-    for tri in shapely.constrained_delaunay_triangles(poly).geoms:     # pokład
-        c = [Q(u, v, y1) for u, v in list(tri.exterior.coords)[:3]]
-        if np.cross(c[1] - c[0], c[2] - c[0])[1] < 0: c[1], c[2] = c[2], c[1]
-        S.tri_list(g, "deska", c, (0., 1., 0.), tuple(ax), [(float(np.dot(p_ - o, ax)), float(np.dot(p_ - o, bx))) for p_ in c], None, [0, 1, 2])
-    # nadbudówka (salon) i sterówka
-    u0, u1 = L * .12, L * .72; v0, v1 = .6, Wd - .6; h = 2.3
-    for (pa, pb, kk) in ((Q(u0, v0, y1), Q(u1, v0, y1), -bx), (Q(u1, v1, y1), Q(u0, v1, y1), bx), (Q(u1, v0, y1), Q(u1, v1, y1), ax), (Q(u0, v1, y1), Q(u0, v0, y1), -ax)):
-        Ls = float(np.linalg.norm(pb - pa)); ts = (pb - pa) / Ls
-        m = max(1, int(Ls // 1.6)); otw = [box((k + .5) * Ls / m - .5, .8, (k + .5) * Ls / m + .5, 1.8) for k in range(m)] if Ls > 2 else []
-        fasada(S, g, "kabina_biala", pa, ts, kk, Ls, h, otw, gl=.08, mat_osc="kabina_biala")
-        for q in otw: szyba(S, g, pa, ts, kk, q, .06, 0, mat="witraz")
-    S.box(g, "kadlub", Q(u0 - .1, v0 - .1, y1 + h), ax, UP, bx, u1 - u0 + .2, .12, v1 - v0 + .2)
-    s0 = L * .74
-    S.box(g, "kabina_biala", Q(s0, Wd / 2 - 1.2, y1), ax, UP, bx, 2.2, 2.6, 2.4)
-    S.box(g, "kadlub", Q(s0 - .1, Wd / 2 - 1.3, y1 + 2.6), ax, UP, bx, 2.4, .12, 2.6)
-    for (pa, pb) in ((Q(.2, .15, y1), Q(L - 3.2, .15, y1)), (Q(L - 3.2, Wd - .15, y1), Q(.2, Wd - .15, y1))):
-        tt = nrm(pb - pa); Lr = float(np.linalg.norm(pb - pa))
-        S.box(g, "latarnia_czarna", pa + UP * .9, tt, UP, nrm(np.cross(UP, tt)), Lr, .04, .04)
-        for k in np.arange(0, Lr, 1.5): S.rura(g, "latarnia_czarna", pa + tt * k, pa + tt * k + UP * .9, .02, seg=4)
+    """Barka Lemara i holownik „Bydgoszcz” (OSM houseboat w375204687) — barka_lemara.py (2.12, IMG_2949, 2953–2957)."""
+    import barka_lemara
+    return barka_lemara.zbuduj(S, g, P, woda_y)
 
 
 def _prostokat(P):

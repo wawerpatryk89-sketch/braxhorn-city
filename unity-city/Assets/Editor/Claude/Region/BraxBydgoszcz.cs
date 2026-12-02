@@ -25,7 +25,7 @@ using UnityEngine.Rendering;
 ///
 /// 24.11 (właściciel: „najpierw Stary Rynek”, potem jeden build): STARY RYNEK, Mostowa, Focha, spichrze i Brda — drugi plik
 /// BYD2 z unity-tools/claude/rynek_bdg/rynek.py (gen/rynek.bin, punkty, maska trawy), ten sam wczytywacz i paleta. Punkt
-/// zerowy Rynku (−328,5; 1384,3): okno x −872…−121,5 (granica miasta X0), z 897…1591 — od szwu z osiedlem (ulica wzdłuż
+/// zerowy Rynku (−328,5; 1481,35 — 2.12: o 75 m dalej od szpitala, pas na całą Długą): okno x −872…−121,5 (granica miasta X0), z 897…1688 — od szwu z osiedlem (ulica wzdłuż
 /// szwu i łączniki do dróg osiedla są w siatce Rynku) do nowej północnej granicy (BraxMiastoGranice.Z1). Figura linoskoczka
 /// nad Brdą z paczki szyfrowanej braxhorn-sklep-bydgoszcz-linoskoczek-01 (model właściciela, 15 tys. trójkątów).
 /// </summary>
@@ -39,7 +39,7 @@ public static class BraxBydgoszcz
     public static readonly Vector3 SklepFront = new Vector3(-401.50f, .12f * 1.294f + .03f, 507.70f);
     public const float SklepYaw = 165.1f;
     public static readonly Vector2 PunktZerowy = new Vector2(-145.9f, 508.8f);
-    public static readonly Vector2 PunktZerowyRynku = new Vector2(-328.5f, 1384.3f);   // rynek_bdg/dane/rynek_rzut.json: gra_a
+    public static readonly Vector2 PunktZerowyRynku = new Vector2(-328.5f, 1481.35f);   // rynek_bdg/dane/rynek_rzut.json: gra_a
     const string Plik = "unity-tools/claude/osiedle_bdg/gen/osiedle.bin";
     const string PlikRynku = "unity-tools/claude/rynek_bdg/gen/rynek.bin";
     const string WodaPortu = "Assets/PlayableGenerated/CityRebuildWater/HarbourWater.mat";
@@ -53,6 +53,10 @@ public static class BraxBydgoszcz
     // 1.12 01:26: mural z niskiego bloku Wyszyńskiego 5 (plik właściciela, zdjęcia p53, p55) — paczka
     // braxhorn-sklep-bydgoszcz-mural-wysz5-01; bez klucza mural z kodu (Naklejki/napis_mural_wysz5.png)
     const string PrywatneMuralWysz5 = "Assets/Source/Prywatne/Miasto/bydgoszcz_mural_wysz5/";
+    // 2.12 (MIASTO R1, właściciel 16:59–19:56): mural za Starym Rynkiem 15 od Podwala (pw_mural) i 7 postaci muzyków z fasady
+    // klubu przy Kręta 3 (ej_*) — pliki właściciela, paczka szyfrowana braxhorn-sklep-bydgoszcz-podwale-01; bez klucza: ściana
+    // w barwie tynku, a postaci pominięte (nie białe płyty)
+    const string PrywatnePodwale = "Assets/Source/Prywatne/Miasto/bydgoszcz_podwale/";
     const string Pokoje = "Assets/Source/Claude/Osiedle/detail/pokoje.png";
     static float K => BraxClaudeOsiedle.K;
     static string Out => BraxRegion.Out + "/Bydgoszcz";
@@ -141,6 +145,7 @@ public static class BraxBydgoszcz
             // 25.11 (właściciel 20:09–20:11): szyldy z jego plików (sklep w 38B, market) — paczka szyfrowana
             // braxhorn-sklep-bydgoszcz-szyldy-01 -> PrywatneSzyldy; bez klucza: płyta w barwie z palety (poniżej)
             string plik = (nazwa == "mural_zawisza" ? Prywatne : nazwa == "gd_mural" ? PrywatneGoldenDragon : nazwa == "napis_mural_wysz5" ? PrywatneMuralWysz5
+                           : nazwa == "pw_mural" ? PrywatnePodwale
                            : System.Array.IndexOf(SzyldyWlasciciela, nazwa) >= 0 ? PrywatneSzyldy : Naklejki) + nazwa + ".png";
             var t = Obraz(plik);
             if (!t && (nazwa == "gd_mural" || nazwa == "napis_mural_wysz5")) t = Obraz(Naklejki + nazwa + ".png");
@@ -164,7 +169,13 @@ public static class BraxBydgoszcz
         }
         if (!string.IsNullOrEmpty(d.alfa))
         {
-            var t = Obraz(Naklejki + d.alfa);
+            bool prywatnaPostac = nazwa.StartsWith("ej_");
+            var t = Obraz((prywatnaPostac ? PrywatnePodwale : Naklejki) + d.alfa);
+            if (!t && prywatnaPostac)
+            {
+                BraxRegion.Note("Bydgoszcz: brak postaci " + PrywatnePodwale + d.alfa + " (paczka braxhorn-sklep-bydgoszcz-podwale-01) — pominięta");
+                return null;
+            }
             if (t)
             {
                 var m = BraxCityMaterials.Textured(n, t, null, null, 1f / K);
@@ -187,7 +198,8 @@ public static class BraxBydgoszcz
     static bool Kolizja(string mat) =>
         !(mat.StartsWith("okno") || mat.StartsWith("balustrada") || mat == "pcv" || mat == "opaska" || mat == "parapet" || mat == "stal" ||
           mat == "stal_balustrada" || mat == "rura_gaz" || mat == "linia_biala" || mat == "lampa" || mat == "tabliczka" || mat == "domofon" ||
-          mat == "kratka" || mat == "obrobka" || mat == "szyba_drzwi" || mat == "szyba_piwnica" || mat.StartsWith("dj_") || mat == "kp_alu");      // kiosk Ruchu: daszek, zastrzały, półki — bez kolizji (bryła ma)
+          mat == "kratka" || mat == "obrobka" || mat == "szyba_drzwi" || mat == "szyba_piwnica" || mat.StartsWith("dj_") || mat == "kp_alu" ||   // kiosk Ruchu: daszek, zastrzały, półki — bez kolizji (bryła ma)
+          mat.StartsWith("ej_") || mat == "kub_folia" || mat.StartsWith("pz_ros_") || mat == "pw_kwiaty" || mat == "pw_bambus" || mat == "pw_trawa_ozd" || mat == "pw_drzewko");   // 1.12: karty roślin Rynku (pnie i donice mają kolizję)
 
     /// <summary>Folder zasobów z rodzicami (AssetDatabase.CreateFolder + dysk). Build 45304516914 (24.11): CreateAsset w nieistniejącym
     /// ClaudeRegion/Bydgoszcz rzucił wyjątek na pierwszej siatce — osiedle i Stary Rynek nie weszły do świata.</summary>
@@ -493,6 +505,12 @@ public static class BraxBydgoszcz
             float yaw = Mathf.Atan2(-kz, kx) * Mathf.Rad2Deg;
             var o = BraxMiastoAssety.Postaw(root, m, "Bydgoszcz: model właściciela · " + plik, swiat(x, y, z), yaw, 1f, true, true);
             if (!o) continue;
+            if (y > 0f)                       // 2.12 (właściciel 01:56: „wisi za wysoko”): stopy figury na linie, bez względu na punkt zerowy modelu
+            {
+                var bb = BraxRegion.Bounds(o); float dy = swiat(x, y, z).y - bb.min.y;
+                if (bb.size.y > .1f) o.transform.position += Vector3.up * dy;
+                Debug.Log("BRAXHORN_LINOSKOCZEK " + plik + " wys=" + bb.size.y.ToString("F2") + " przesuniecie=" + dy.ToString("F2") + " lina=" + y.ToString("F2"));
+            }
             // kolizja: prostopadłościan z granic siatek w układzie modelu (nie z AABB świata — model jest obrócony)
             bool jest = false; var lb = new Bounds();
             foreach (var mf in o.GetComponentsInChildren<MeshFilter>())
@@ -715,13 +733,16 @@ public static class BraxBydgoszcz
             if (!float.TryParse(pola[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x)) continue;
             if (!float.TryParse(pola[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z)) continue;
             string typ = pola[2].Trim().Trim(']', '"', ' ', '}');
+            // 2.12 (rynek_bdg/teren_wys.py): czwarte pole — wysokość podstawy w metrach (taras, nabrzeże dolne, Grodzka)
+            float y0 = .08f;
+            if (pola.Length > 3 && float.TryParse(pola[3].Trim().Trim(']', '}', ' '), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float yy)) y0 = yy;
             // 23.11 wieczorem (właściciel: „zwróć uwagę na drzewa”): młode = las_drzewko (tree_small_02 na telefon), liściaste =
             // pień drzewo_verdant + korona z kart-gałązek drzewo_klaster (bez płaskich trójkątnych liści), iglaste = las_sosna_a
             string id = typ == "iglaste" ? "las_sosna_a" : typ == "mlode" ? "las_drzewko" : "drzewo_verdant";
             float h = typ == "duze" ? 13f : typ == "srednie" ? 9f : typ == "mlode" ? 5.5f : 14f;
             var src = BraxRegion.Model(id);
             if (!src) continue;
-            var pos = swiat(x, .08f, z);
+            var pos = swiat(x, y0, z);
             var o = BraxRegion.Put(root, src, "Bydgoszcz: " + id, pos, (licz * 137.5f) % 360f, 1f, false);
             if (!o) continue;
             if (id == "drzewo_verdant") Korona(o, licz & 1); else BraxRegion.TreeLods(o);

@@ -220,11 +220,27 @@ def test_stary_rynek_podpiety_do_gry():
     assert abs(liczba("RynekX1") - (gx + 160 * K)) < .1
     assert abs(liczba("Z1") - (gz + 160 * K)) < .1                        # północ okna = nowa granica
     assert abs(liczba("Z1Osiedla") - (508.8 + 300 * K)) < .1               # szew = północ okna osiedla
-    assert "Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, Z1)" in gr and "Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla)" in gr
+    assert "Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla)" in gr
+    # 2.12 (właściciel 02:20: „aż do drugiego mostu”): pas wzdłuż Brdy do Mostu Bernardyńskiego — te same prostokąty
+    # w generatorze (rynek.PAS_WSCH) i w granicach gry (wycięcia dookoła pasu), Brda za granicą do morza
+    for nazwa, wart in (("PasWschX1", gx + 310 * K), ("PasWschXSchodek", gx + 225 * K), ("PasWschZ0", gz - 360 * K),
+                        ("PasWschZSchodek", gz - 300 * K), ("PasWschZ1", gz - 140 * K)):
+        assert abs(liczba(nazwa) - wart) < .1, nazwa
+    for r_ in ("Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, PasWschZ0)", "Rect.MinMaxRect(RynekX1, PasWschZ0, PasWschXSchodek, PasWschZSchodek)",
+               "Rect.MinMaxRect(PasWschX1, PasWschZ0, OsiedleX1, PasWschZ1)", "Rect.MinMaxRect(RynekX1, PasWschZ1, OsiedleX1, Z1)"):
+        assert r_ in gr, r_
+    src = (R / "unity-tools/claude/rynek_bdg/rynek.py").read_text(encoding="utf-8")
+    assert "PAS_WSCH = [box(160, -300, 310, -140), box(225, -360, 310, -300)]" in src
+    tw = (R / "unity-tools/claude/rynek_bdg/teren_wys.py").read_text(encoding="utf-8")
+    os_m = [tuple(map(float, p_)) for p_ in re.findall(r"\((-?[\d.]+), (-?[\d.]+)\)", tw.split("BRDA_DO_MORZA = [")[1].split("]")[0])]
+    os_g = [tuple(map(float, p_)) for p_ in re.findall(r"new Vector2\((-?[\d.]+)f, (-?[\d.]+)f\)", gr.split("BrdaDoMorza =")[1].split("};")[0])]
+    assert len(os_m) == len(os_g) >= 10
+    for (xm, zm), (xg, zg) in zip(os_m, os_g):
+        assert abs(gx + xm * K - xg) < .2 and abs(gz + zm * K - zg) < .2
     pk = json.loads((R / "unity-tools/claude/rynek_bdg/gen/rynek_punkty.json").read_text(encoding="utf-8"))
     assert list(pk)[-1] == "modele"                                       # wczytywacz czyta listę modeli do „]]”
     fig = [m for m in pk["modele"] if m[0] == "bydgoszcz_linoskoczek"]
-    assert len(fig) == 1 and 5 < fig[0][6] < 12                            # na linie, kilka metrów nad wodą
+    assert len(fig) == 1 and 2 <= fig[0][6] < 12                           # na linie, ~7 m nad dolną Brdą (2.12: 2,8 m nad bulwarem)
     kx, kz = pk["linoskoczek_kier"]; assert abs(fig[0][4] * kx + fig[0][5] * kz) < 1e-3   # drąg w poprzek liny
     pak = R / "unity-city/Prywatne/braxhorn-sklep-bydgoszcz-linoskoczek-01"
     man = json.loads((pak / "manifest.json").read_text(encoding="utf-8"))

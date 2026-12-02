@@ -3,10 +3,10 @@
  "lon_a": 18.002974621276596,
  "gra_a": [
   -328.5,
-  1384.3
+  1481.35
  ],
  "K": 1.294,
  "MLAT": 111320.0,
  "MLON": 66800.98470835455,
- "opis": "kotwica = środek kościoła Wniebowzięcia NMP (Gdańska 2, OSM w89654070); gra = kotwica + (lon−lon_a)·MLON·K, (lat−lat_a)·MLAT·K; 24.11 (właściciel: najpierw podpiąć Stary Rynek): x tak, by okno Rynku (−420…160 m) leżało w granicy miasta x −872…−121,5 (mapa nie rośnie na zachód); z bez zmian — okno od szwu z osiedlem (z 897 j.) do z 1591 j."
+ "opis": "kotwica = środek kościoła Wniebowzięcia NMP (Gdańska 2, OSM w89654070); gra = kotwica + (lon−lon_a)·MLON·K, (lat−lat_a)·MLAT·K; 24.11 (właściciel: najpierw podpiąć Stary Rynek): x tak, by okno Rynku (−420…160 m) leżało w granicy miasta x −872…−121,5 (mapa nie rośnie na zachód); z bez zmian — okno od szwu z osiedlem (z 897 j.) do z 1591 j. 2.12 23:00 (właściciel: „do szpitala jest granica… zaakceptowana… jeżeli trzeba, to trzeba to rozsunąć”): Rynek z Brdą przesunięty o 75 m (97,05 j.) na północ — okno sięga od szwu (z 897 j.) dalej na południe, mieszczą się cała Długa, Pod Blankami i koniec Jana Kazimierza; osiedle i szpital bez zmian."
 }

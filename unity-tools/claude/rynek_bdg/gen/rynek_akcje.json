@@ -1,0 +1,25 @@
+{
+ "akcje": [
+  {
+   "id": "lody_kup",
+   "etykieta": "KUP LODY",
+   "odpowiedz": "Sprzedawca: Dzień dobry! Gałka 7 zł, pistacjowe i słony karmel 8 zł, wafel +1 zł, kubek +1 zł. Mamy śmietankowe, czekoladowe, truskawkowe, pistacjowe, mango, jagodowe, cytrynowe, malinowe, słony karmel i stracciatellę. Co podać?",
+   "x": -147.83,
+   "y": 0.0,
+   "z": -202.66,
+   "promien": 1.6,
+   "mowca": "lody_sprzedawca"
+  },
+  {
+   "id": "lody_sprzedawca",
+   "etykieta": "MIEJSCE SPRZEDAWCY",
+   "odpowiedz": "Za witryną lodziarni na Starym Rynku 7 — tu stoi sprzedawca.",
+   "x": -149.87,
+   "y": 0.0,
+   "z": -202.09,
+   "promien": 0.7,
+   "kier_x": 0.9633,
+   "kier_z": -0.2683
+  }
+ ]
+}

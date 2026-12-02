@@ -14,7 +14,7 @@ public static class BraxMiastoGranice
     public const float X0 = -872f;   // zachód (nowe dzielnice ze Sketchfaba, 2.11): za placem ATLANTY na zamknięciu Alei Centralnej — wcześniej −264 (ETAP 2), −162
     public const float X1 = 170f;    // wschód: za cyplem plaży (do 150) i mariną (do 166); dalej otwarte morze (wyspa = obszar nabrzeża)
     public const float Z0 = -85.45f; // południe: tył muru portalu tunelu na końcu Alei Południowej (lico portalu z = −84)
-    public const float Z1 = 1591.3f; // północ (24.11, MIASTO R1): za Starym Rynkiem (okno Rynku do z 1591,3); wcześniej 900 — za osiedlem, 180 — za lasem za plażą
+    public const float Z1 = 1688.39f; // północ (24.11, MIASTO R1; 2.12 +97,05 j. — Rynek odsunięty od szpitala o 75 m): za Starym Rynkiem (okno Rynku do z 1591,3); wcześniej 900 — za osiedlem, 180 — za lasem za plażą
     public const float Z1Miasta = 180f;  // dawna północna krawędź miasta: od niej na północ osiedle (BraxBydgoszcz, x OsiedleX0…OsiedleX1)
     // 30.11 (właściciel, o153: obszar 1:1 do ul. Kurpińskiego): zachód okna osiedla −430 m → −145,9 − 430 × 1,294 = −702,3 (było −320 m, −560)
     public const float OsiedleX0 = -702.3f, OsiedleX1 = 150f;   // osiedle bydgoskie: zachód (okno −430 m) i brzeg morza (x 150)
@@ -22,6 +22,31 @@ public static class BraxMiastoGranice
     // Stary Rynek, Mostowa, Focha, Brda (24.11, BraxBydgoszcz: rynek_bdg) — od szwu z osiedlem do Z1, od X0 do RynekX1
     // (okno −420…160 m × K od punktu zerowego x −328,5); na wschód od niego, na północ od osiedla — teren za granicą.
     public const float RynekX1 = -121.5f;
+    // 2.12 (MIASTO R1, właściciel 02:20: „aż do drugiego mostu… za mostem zakończ to ładnie, woda ma wpływać do morza”):
+    // pas wzdłuż Brdy na wschód od okna Rynku — Stary Port 13–21, Bernardyńska 15, Most Bernardyński z przejściem pod mostem
+    // (rynek_bdg/rynek.py: PAS_WSCH = x 160…310 m, z −300…−140 m oraz x 225…310 m, z −360…−300 m od kotwicy × K)
+    public const float PasWschX1 = 72.64f, PasWschXSchodek = -37.35f, PasWschZ0 = 1015.51f, PasWschZSchodek = 1093.15f, PasWschZ1 = 1300.19f;
+    // Brda za granicą: oś koryta od końca pasu do morza (rynek_bdg/teren_wys.py: BRDA_DO_MORZA × K), pół szerokości koryta
+    public static readonly Vector2[] BrdaDoMorza =
+    {
+        new Vector2(59.7f, 1031.0f), new Vector2(105.0f, 1034.9f), new Vector2(156.8f, 1041.4f), new Vector2(215.0f, 1053.0f), new Vector2(286.1f, 1067.3f),
+        new Vector2(380.7f, 1083.7f), new Vector2(439.6f, 1092.6f), new Vector2(495.6f, 1086.4f), new Vector2(535.4f, 1078.0f), new Vector2(577.3f, 1064.7f),
+        new Vector2(654.9f, 1041.4f), new Vector2(758.5f, 1025.9f)
+    };
+    public const float BrdaPolSzer = 33.6f;
+
+    /// <summary>Odległość (j. gry) od osi Brdy za granicą (BrdaDoMorza); duża, gdy daleko.</summary>
+    public static float OdlegloscBrdy(float x, float z)
+    {
+        float best = 1e9f; var p = new Vector2(x, z);
+        for (int i = 0; i + 1 < BrdaDoMorza.Length; i++)
+        {
+            Vector2 a = BrdaDoMorza[i], b = BrdaDoMorza[i + 1], ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
+            best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
+        }
+        return best;
+    }
 
     // ---- wycięcia: części prostokąta, które NIE są grywalne (teren i las wchodzą do środka, granica idzie dookoła) ----
     // Las na północny zachód (za pętlą Alei Północnej, z ≥ 126) i wzgórze za placem wieżowców (na płd. od z −68, na wschód od x −61.4).
@@ -47,7 +72,11 @@ public static class BraxMiastoGranice
         // (x −152…−100) od z 162 to wjazd 1 na osiedle (siatka osiedla); na zachód od osiedla i na wschód od brzegu — teren za granicą
         // 30.11: pasy lasu x −262…−152 i −100…−40 (z 126…180) i część x OsiedlePoludnieX0…−262 (z 156…180) są osiedlem
         Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta), Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla), Rect.MinMaxRect(OsiedleX1, Z1Miasta, X1, Z1),
-        Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, Z1),
+        // 2.12: na wschód od Rynku teren za granicą poza pasem wzdłuż Brdy (PasWsch…)
+        Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, PasWschZ0),
+        Rect.MinMaxRect(RynekX1, PasWschZ0, PasWschXSchodek, PasWschZSchodek),
+        Rect.MinMaxRect(PasWschX1, PasWschZ0, OsiedleX1, PasWschZ1),
+        Rect.MinMaxRect(RynekX1, PasWschZ1, OsiedleX1, Z1),
         Rect.MinMaxRect(FawelaX1, Z0, 84f, -68f)
     };
 

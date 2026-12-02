@@ -11,18 +11,31 @@ from pathlib import Path
 DANE = Path(__file__).resolve().parent / "dane"
 
 
-def przelicz():
+def _konwertuj(pliki):
     R = json.loads((DANE / "rynek_rzut.json").read_text())
     la, lo, MLAT, MLON = R["lat_a"], R["lon_a"], R["MLAT"], R["MLON"]
-    root = ET.fromstring((DANE / "rynek_osm_map.xml").read_bytes())
+    # 2.12 (właściciel 02:20: „aż do drugiego mostu”): drugi wycinek na wschód — Stary Port 13–21, Most Bernardyński
+    # (dane/rynek_osm_wsch.xml, api.openstreetmap.org bbox 18.0040–18.0140 × 53.1195–53.1255, pobrane 2.12.2026);
+    # obiekty z pierwszego wycinka mają pierwszeństwo, nowe dopisywane na końcu (kolejność starych bez zmian)
+    korzenie = [ET.fromstring((DANE / f).read_bytes()) for f in pliki if (DANE / f).exists()]
     nodes, ntag = {}, {}
-    for e in root.iter("node"):
-        nodes[e.get("id")] = (round((float(e.get("lon")) - lo) * MLON, 2), round((float(e.get("lat")) - la) * MLAT, 2))
-        t = {g.get("k"): g.get("v") for g in e.iter("tag")}
-        if t: ntag[e.get("id")] = t
+    for root in korzenie:
+        for e in root.iter("node"):
+            if e.get("id") in nodes: continue
+            nodes[e.get("id")] = (round((float(e.get("lon")) - lo) * MLON, 2), round((float(e.get("lat")) - la) * MLAT, 2))
+            t = {g.get("k"): g.get("v") for g in e.iter("tag")}
+            if t: ntag[e.get("id")] = t
     ways = {}
-    for w in root.iter("way"):
-        ways[w.get("id")] = ([n.get("ref") for n in w.iter("nd")], {g.get("k"): g.get("v") for g in w.iter("tag")})
+    for root in korzenie:
+        for w in root.iter("way"):
+            if w.get("id") in ways: continue
+            ways[w.get("id")] = ([n.get("ref") for n in w.iter("nd")], {g.get("k"): g.get("v") for g in w.iter("tag")})
+    widziane = set()
+    root = ET.Element("osm")
+    for r_ in korzenie:
+        for rel in r_.iter("relation"):
+            if rel.get("id") in widziane: continue
+            widziane.add(rel.get("id")); root.append(rel)
     bud, ulice, tereny, punkty = [], [], [], []
     for i, (refs, t) in ways.items():
         p = [nodes[r] for r in refs if r in nodes]
@@ -62,6 +75,19 @@ def przelicz():
             punkty.append({"id": i, "tagi": t, "xz": nodes[i]})
     out = {"zrodlo": "OpenStreetMap (ODbL) — © autorzy OpenStreetMap; api.openstreetmap.org, pobrane 23.11.2026",
            "jednostka": "metr; x = wschód, z = północ; (0,0) = kotwica z rynek_rzut.json", "budynki": bud, "ulice": ulice, "tereny": tereny, "punkty": punkty}
+    return out
+
+
+def przelicz():
+    """Pierwszy wycinek bez zmian (ta sama kolejność obiektów co 23.11), obiekty drugiego wycinka dopisane na końcu list."""
+    out = _konwertuj(["rynek_osm_map.xml"])
+    if (DANE / "rynek_osm_wsch.xml").exists():
+        oba = _konwertuj(["rynek_osm_map.xml", "rynek_osm_wsch.xml"])
+        for k in ("budynki", "ulice", "tereny", "punkty"):
+            klucz = "id" if k == "punkty" else "osm"
+            byly = {e[klucz] for e in out[k]}
+            out[k] = out[k] + [e for e in oba[k] if e[klucz] not in byly]
+        out["zrodlo"] += "; wycinek wschodni (Stary Port 13–21, Most Bernardyński) pobrany 2.12.2026"
     (DANE / "rynek_osm.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
 
