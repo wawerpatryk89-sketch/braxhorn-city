@@ -1,0 +1,301 @@
+{
+ "kto": "TRENER",
+ "pozycje": [
+  {
+   "tekst": "BRAX, NYXA — DO MNIE! JUŻ!",
+   "plik": "TRENER/3f27a2602fb8.ogg"
+  },
+  {
+   "tekst": "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!",
+   "plik": "TRENER/2051149f3404.ogg"
+  },
+  {
+   "tekst": "BRAX! NYXA! DO MNIE, NIE MAM CAŁEGO DNIA!",
+   "plik": "TRENER/d7af96c6a905.ogg"
+  },
+  {
+   "tekst": "HEJ, MISTRZOWIE! DO MNIE, ROBOTA CZEKA!",
+   "plik": "TRENER/cf4cf10be29d.ogg"
+  },
+  {
+   "tekst": "BRAX, NYXA — RUCHY! ZBIÓRKA PRZY MNIE!",
+   "plik": "TRENER/54ccb551e92b.ogg"
+  },
+  {
+   "tekst": "DOŚĆ ODPOCZYNKU. DO MNIE, OBOJE!",
+   "plik": "TRENER/84f3f1dac0a0.ogg"
+  },
+  {
+   "tekst": "WORKI! TEMPO, BRAX — 20 TRAFIEŃ, 4 KOPNIĘCIA, BEZ ODPOCZYWANIA",
+   "plik": "TRENER/aaeb0e4499d0.ogg"
+  },
+  {
+   "tekst": "BRAX, NYXA — NA WORKI! 20 TRAFIEŃ, W TYM 4 KOPNIĘCIA",
+   "plik": "TRENER/4491812e224e.ogg"
+  },
+  {
+   "tekst": "NA WORKI! SERIE, NIE POJEDYNCZE CIOSY. 20 TRAFIEŃ, 4 KOPNIĘCIA",
+   "plik": "TRENER/25cf37eaf1c8.ogg"
+  },
+  {
+   "tekst": "WORKI! BIJESZ Z BIODRA, BRAX. 20 TRAFIEŃ, CZTERY Z NOGI",
+   "plik": "TRENER/7e315a9f2942.ogg"
+  },
+  {
+   "tekst": "TARCZE! KAŻDY CIOS NA ZAWOŁANIE. BEZ ZGADYWANIA",
+   "plik": "TRENER/31d452c3db1e.ogg"
+  },
+  {
+   "tekst": "BRAX, NYXA — NA TARCZE! NYXA TRZYMA, BRAX BIJE TO, CO WOŁAM",
+   "plik": "TRENER/16159fa771f6.ogg"
+  },
+  {
+   "tekst": "TARCZE! SŁUCHASZ I BIJESZ DOKŁADNIE TO, CO WOŁAM",
+   "plik": "TRENER/131ce1deedef.ogg"
+  },
+  {
+   "tekst": "NA TARCZE! NYXA, TRZYMAJ TWARDO. BRAX — CZYSTO I SZYBKO",
+   "plik": "TRENER/38b5995c7f92.ogg"
+  },
+  {
+   "tekst": "RING! LEKKI SPARING, ALE NIKT NIE ODPUSZCZA",
+   "plik": "TRENER/8491a1819264.ogg"
+  },
+  {
+   "tekst": "BRAX, NYXA — DO RINGU! SPARING",
+   "plik": "TRENER/7bb58d768b94.ogg"
+  },
+  {
+   "tekst": "DO RINGU! SPARING, ALE Z GŁOWĄ — GARDA CAŁY CZAS",
+   "plik": "TRENER/90282de9b9eb.ogg"
+  },
+  {
+   "tekst": "SPARING! BRAX, NYXA — RĘKAWICE I DO RINGU",
+   "plik": "TRENER/7eebc2f1bb98.ogg"
+  },
+  {
+   "tekst": "MOCNIEJ, Z BIODRA!",
+   "plik": "TRENER/fd3e5c3d8b80.ogg"
+  },
+  {
+   "tekst": "TAK! RĘCE WRACAJĄ DO GARDY!",
+   "plik": "TRENER/bc7adfc6b3da.ogg"
+  },
+  {
+   "tekst": "ODDYCHAJ PRZY CIOSIE!",
+   "plik": "TRENER/c47cc457899e.ogg"
+  },
+  {
+   "tekst": "SERIA! RAZ-DWA-HAK!",
+   "plik": "TRENER/c9a4a2b38b61.ogg"
+  },
+  {
+   "tekst": "NOGI PRACUJĄ, NIE STÓJ JAK SŁUP!",
+   "plik": "TRENER/5dee94571edd.ogg"
+  },
+  {
+   "tekst": "DOBRZE, TERAZ KOPNIĘCIE!",
+   "plik": "TRENER/da36a8c07505.ogg"
+  },
+  {
+   "tekst": "TAK! CZYSTO!",
+   "plik": "TRENER/253913e95d9b.ogg"
+  },
+  {
+   "tekst": "TO JEST CIOS!",
+   "plik": "TRENER/92034cb76c0c.ogg"
+  },
+  {
+   "tekst": "DOBRZE, DALEJ!",
+   "plik": "TRENER/134a63633f30.ogg"
+  },
+  {
+   "tekst": "SZYBKO I CELNIE — O TO CHODZI!",
+   "plik": "TRENER/6784385c0a65.ogg"
+  },
+  {
+   "tekst": "ŁADNIE. JESZCZE!",
+   "plik": "TRENER/d28268dd60b4.ogg"
+  },
+  {
+   "tekst": "SŁUCHAJ, CO WOŁAM!",
+   "plik": "TRENER/250ffd8fffa5.ogg"
+  },
+  {
+   "tekst": "NIE TO! SKUP SIĘ!",
+   "plik": "TRENER/73bd85208bf1.ogg"
+  },
+  {
+   "tekst": "GŁOWA, BRAX! NAJPIERW SŁUCHASZ!",
+   "plik": "TRENER/355951cf7f1c.ogg"
+  },
+  {
+   "tekst": "RUSZ SIĘ, BRAX!",
+   "plik": "TRENER/55565db32a46.ogg"
+  },
+  {
+   "tekst": "ZEGAR LECI, BRAX!",
+   "plik": "TRENER/63dd8018c5bb.ogg"
+  },
+  {
+   "tekst": "NIE ŚPIMY! RUCHY!",
+   "plik": "TRENER/94433f3ef9e0.ogg"
+  },
+  {
+   "tekst": "O TO CHODZIŁO. ZAPAMIĘTAJ TO UCZUCIE.",
+   "plik": "TRENER/4720c0016ede.ogg"
+  },
+  {
+   "tekst": "WZOROWO. TAK SIĘ TRENUJE.",
+   "plik": "TRENER/d9feb0adeafe.ogg"
+  },
+  {
+   "tekst": "WIDZĘ POSTĘP. JESTEM ZADOWOLONY.",
+   "plik": "TRENER/a9c2458b66a7.ogg"
+  },
+  {
+   "tekst": "JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.",
+   "plik": "TRENER/d527dda9c8cb.ogg"
+  },
+  {
+   "tekst": "MOŻE BYĆ. ALE STAĆ CIĘ NA WIĘCEJ.",
+   "plik": "TRENER/37de07f58469.ogg"
+  },
+  {
+   "tekst": "PRZECIĘTNIE. JUTRO OCZEKUJĘ WIĘCEJ.",
+   "plik": "TRENER/1326fc772eca.ogg"
+  },
+  {
+   "tekst": "BYŁO OK. TYLKO OK.",
+   "plik": "TRENER/c4a563bb5771.ogg"
+  },
+  {
+   "tekst": "TAK TO MOŻESZ ROBIĆ NA PODWÓRKU. JESZCZE RAZ.",
+   "plik": "TRENER/720af567a0f1.ogg"
+  },
+  {
+   "tekst": "ŹLE. JESZCZE RAZ TO SAMO.",
+   "plik": "TRENER/892e4ff66a33.ogg"
+  },
+  {
+   "tekst": "TO BYŁO SŁABE. POWTÓRKA.",
+   "plik": "TRENER/ecf0116b1940.ogg"
+  },
+  {
+   "tekst": "NIE. TAK NIE WYGRASZ. JESZCZE RAZ.",
+   "plik": "TRENER/564f8cd98899.ogg"
+  },
+  {
+   "tekst": "DOTKNIJCIE RĘKAWIC… BOKS!",
+   "plik": "TRENER/017b2404a724.ogg"
+  },
+  {
+   "tekst": "RĘKAWICE DO GÓRY… BOKS!",
+   "plik": "TRENER/ab0bce88706f.ogg"
+  },
+  {
+   "tekst": "GOTOWI? BOKS!",
+   "plik": "TRENER/1a2eb3919b3f.ogg"
+  },
+  {
+   "tekst": "CZYSTA WALKA. BOKS!",
+   "plik": "TRENER/6e3baab1d4d6.ogg"
+  },
+  {
+   "tekst": "KONIEC! WYGRYWA BRAX!",
+   "plik": "TRENER/893840174466.ogg"
+  },
+  {
+   "tekst": "KONIEC! WYGRYWA NYXA!",
+   "plik": "TRENER/c244c3590054.ogg"
+  },
+  {
+   "tekst": "KONIEC! REMIS!",
+   "plik": "TRENER/af97da6b4066.ogg"
+  },
+  {
+   "tekst": "PRACA NÓG!",
+   "plik": "TRENER/d727d019c586.ogg"
+  },
+  {
+   "tekst": "NYXA, NIE CZEKAJ!",
+   "plik": "TRENER/e6b67711c4bf.ogg"
+  },
+  {
+   "tekst": "CZYSTO, BEZ TRZYMANIA!",
+   "plik": "TRENER/1e48371fb4f4.ogg"
+  },
+  {
+   "tekst": "ODDECH! RĘCE DO GÓRY!",
+   "plik": "TRENER/af61ba4866a4.ogg"
+  },
+  {
+   "tekst": "BRAX, SKRACAJ DYSTANS!",
+   "plik": "TRENER/8cf7d8c6b38b.ogg"
+  },
+  {
+   "tekst": "NYXA, KONTRUJ!",
+   "plik": "TRENER/4c684330d5d3.ogg"
+  },
+  {
+   "tekst": "NIE CHOWAJ SIĘ, PRACUJ!",
+   "plik": "TRENER/ac31d0f73fa4.ogg"
+  },
+  {
+   "tekst": "STOP… BOKS!",
+   "plik": "TRENER/86840e72d55a.ogg"
+  },
+  {
+   "tekst": "DZIŚ TURNIEJ, BRAX. IDŹ NA ARENĘ — FINAŁ Z NYXĄ",
+   "plik": "TRENER/8b998a4df9ac.ogg"
+  },
+  {
+   "tekst": "TO JEST TEN DZIEŃ. ARENA, FINAŁ Z NYXĄ. POKAŻ, CO WYTRENOWAŁEŚ",
+   "plik": "TRENER/da644e2a1262.ogg"
+  },
+  {
+   "tekst": "FINAŁ, BRAX. ARENA CZEKA. GŁOWA ZIMNA, RĘCE WYSOKO",
+   "plik": "TRENER/00009293714b.ogg"
+  },
+  {
+   "tekst": "NA DZIŚ DOŚĆ. BEZ ENERGII NIE MA SPARINGU — ŚPIJ W DOMKU",
+   "plik": "TRENER/8e9962704a0f.ogg"
+  },
+  {
+   "tekst": "LEDWO STOISZ. IDŹ SPAĆ, JUTRO DALEJ",
+   "plik": "TRENER/bd98c2b65dc8.ogg"
+  },
+  {
+   "tekst": "ODPOCZYNEK TO TEŻ TRENING. DO DOMKU, SPAĆ",
+   "plik": "TRENER/28c4c85cc3b7.ogg"
+  },
+  {
+   "tekst": "NIE ZWALNIAJ, BRAX!",
+   "plik": "TRENER/265a9b009188.ogg"
+  },
+  {
+   "tekst": "WOŁAM JEDNO, BIJESZ DRUGIE!",
+   "plik": "TRENER/b143d89c8d0f.ogg"
+  },
+  {
+   "tekst": "CO TAK STOISZ? DO ROBOTY!",
+   "plik": "TRENER/4b6e4bba43ee.ogg"
+  },
+  {
+   "tekst": "DOBRA ROBOTA. TAK TRZYMAJ.",
+   "plik": "TRENER/4b1a7e077a71.ogg"
+  },
+  {
+   "tekst": "ŻADNYCH BRUDNYCH ZAGRAŃ. BOKS!",
+   "plik": "TRENER/c6db8aebeae4.ogg"
+  },
+  {
+   "tekst": "GARDA WYŻEJ, BRAX!",
+   "plik": "TRENER/5a7849077ddb.ogg"
+  },
+  {
+   "tekst": "BIJ SERIAMI!",
+   "plik": "TRENER/1d9977620b66.ogg"
+  }
+ ]
+}

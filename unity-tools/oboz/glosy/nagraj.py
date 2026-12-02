@@ -39,13 +39,15 @@ def kwestie():
 # teksty, na których model się wykłada — inne brzmienie do syntezy (napis w grze bez zmian)
 # Krótkie okrzyki trenera, na których Chatterbox się zapętla (token_repetition) — do syntezy
 # dostaje lekko wydłużone zdanie o tym samym sensie; napis w grze zostaje bez zmian.
-ZAMIANY = {'NIE ZWALNIAJ, BRAX!': 'Nie zwalniaj, Brax! Dalej!',
+ZAMIANY = {'NIE ZWALNIAJ, BRAX!': 'Nie zwalniaj, Brax! Dawaj dalej!',
            'WOŁAM JEDNO, BIJESZ DRUGIE!': 'Wołam jedno, a ty bijesz drugie!',
            'CO TAK STOISZ? DO ROBOTY!': 'Co tak stoisz? Do roboty, już!',
            'DOBRA ROBOTA. TAK TRZYMAJ.': 'Dobra robota, Brax. Tak trzymaj.',
            'ŻADNYCH BRUDNYCH ZAGRAŃ. BOKS!': 'Żadnych brudnych zagrań. Czysty boks!',
            'GARDA WYŻEJ, BRAX!': 'Garda wyżej, Brax! Wyżej!',
-           'BIJ SERIAMI!': 'Bij seriami! Raz, dwa, trzy!'}
+           'BIJ SERIAMI!': 'Dawaj, bij seriami!',
+           'BYŁO OK. TYLKO OK.': 'Było okej. Tylko okej.',
+           'RUSZ SIĘ, BRAX!': 'No rusz się, Brax!'}
 
 
 def do_mowy(t):
@@ -59,6 +61,11 @@ def do_mowy(t):
     for imie in ('brax', 'nyxa', 'nyxą', 'nyxy', 'nyxo'):
         s = re.sub(r'\b' + imie + r'\b', imie.capitalize(), s)
     return s.strip()
+
+
+def za_dlugo(tekst):
+    """Górna granica długości nagrania (s): ok. 0,2 s na znak napisu + oddech; dłuższe = doklejony bełkot (np. 30 s na 24 znaki)."""
+    return 1.8 + 0.2 * len(do_mowy(tekst))
 
 
 def skrot(kto, tekst):
@@ -125,6 +132,10 @@ def main():
                     torch.manual_seed(int(skrot(kto, tekst)[:6], 16) + proba * 7919)
                     w = m.generate(do_mowy(tekst), language_id='pl', audio_prompt_path=g['wzorzec'],
                                    exaggeration=g.get('emocje', .6), cfg_weight=g.get('cfg', .5))
+                    if w.shape[-1] / m.sr > za_dlugo(tekst):   # model „dogadał” bełkot po kwestii — inne ziarno
+                        print('ZA DLUGO', kto, tekst, round(w.shape[-1] / m.sr, 1), flush=True)
+                        w = None
+                        continue
                     break
                 except Exception as e:  # noqa: BLE001
                     print('PONOW', kto, tekst, type(e).__name__, flush=True)

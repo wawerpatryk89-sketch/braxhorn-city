@@ -66,6 +66,32 @@ class TrenerSedzia(unittest.TestCase):
         for s in ('"NYXA: "', '"BRAX: "'):
             self.assertIn(s, self.t)
 
+    def test_nagrania_wszystkich_kwestii(self):
+        """Każda kwestia z BraxObozKwestie ma nagranie (.ogg + .meta) w spisie postaci, bez doklejonego bełkotu (za długie)."""
+        import json, struct, sys
+        sys.path.insert(0, str(R / "unity-tools/oboz/glosy"))
+        import nagraj as N
+        G = U / "Oboz/Glosy"
+        if not (G / "TRENER/spis.json").is_file():
+            self.skipTest("nagrania jeszcze niewgrane")
+        self.assertTrue((U / "Oboz/Glosy.meta").is_file())
+        spisy = {}
+        for kto in ("TRENER", "BRAX", "NYXA"):
+            self.assertTrue((G / kto / "spis.json.meta").is_file(), kto)
+            spisy[kto] = {p["tekst"]: p["plik"] for p in json.loads((G / kto / "spis.json").read_text("utf-8"))["pozycje"]}
+        for kto, nazwa, tekst in N.kwestie():
+            plik = spisy[kto].get(tekst)
+            self.assertIsNotNone(plik, f"{kto} {nazwa}: {tekst}")
+            o = G / plik
+            self.assertTrue(o.is_file() and (G / (plik + ".meta")).is_file(), plik)
+            b = o.read_bytes()
+            self.assertEqual(b[:4], b"OggS", plik)
+            # ostatnia strona Ogg: pozycja granulowa = liczba próbek; 24 kHz mono
+            i = b.rfind(b"OggS")
+            sekundy = struct.unpack("<q", b[i + 6:i + 14])[0] / 24000
+            self.assertLess(sekundy, N.za_dlugo(tekst), f"{kto}: {tekst} trwa {sekundy:.1f} s")
+            self.assertGreater(sekundy, .3, f"{kto}: {tekst}")
+
     def test_nyxa_biegnie_tam_gdzie_kaze_trener(self):
         self.assertIn("public bool Idz(Vector3 cel, Vector3 patrz, bool potemCien = false)", self.n)
         self.assertIn('Konfiguracja.Has("RUN") ? "RUN"', self.n)                    # ruch z Areny, nie z biblioteki
