@@ -24,6 +24,8 @@ Each Tripo export is ONE fused mesh in its own units, with one 2048 atlas. Per v
     tread, each wheel with its pivot at its hub (the centre of its own faces' box, so it spins without wobble); a car's
     front wheels also steer; a truck's rear twin tyres are one wheel; a motorcycle has two in its middle plane;
   - fills the atlas' gutters from the nearest painted texel (no seam of the old paint shows);
+  - straightens the body's sheet metal and gives its paint one polished coat (blacha.py: Tripo's dents and creases out,
+    smooth shading, the paint faces on a clean block of the atlas each);
   - writes the parts (real metres, glTF axes, each relative to its pivot) with two far LODs (MeshLab's quadric collapse
     with the texture), the maps, and katalog.json (pivots in UNITY axes: x negated, as glTFast imports);
   - packs it (--pack) as an encrypted owner pack like every other: the repository is public.
@@ -57,6 +59,7 @@ import przygotuj_klady as KL                                     # noqa: E402  (
 import tekstura as T                                             # noqa: E402
 import przepisy                                                  # noqa: E402  (the per-vehicle texture recipes)
 import kola as KO                                                # noqa: E402  (the new wheels)
+import blacha as BL                                              # noqa: E402  (the sheet metal straightened, the paint polished)
 
 TARGET = "pojazdy_klasyki_01"
 ROOT = Path(__file__).resolve().parents[3]
@@ -161,6 +164,13 @@ ZNACZKI = {
     "trabant_s": dict(id="77939a01", szer=.072, wys=.072, gleb=.008, farba="chrom"),
     "polski_fiat": dict(id="91d4daa7", szer=.110, wys=.050, gleb=.005, farba="jak_jest"),
     "fso_polonez": dict(id="b3f304c1", szer=.260, wys=.047, gleb=.006, farba="jak_jest"),
+}
+# the bodies straightened and repainted (blacha.py), each checked on its own picture first (owner 02.12.2026: "Nic za
+# ślepo"; the method crumpled the Milicja's clean body and cut its letters, so only the vehicles listed here): the panel
+# fitting's region angle, the height of a two-tone body's line (the white roof's); wnetrze: the inside seen through the
+# glass toned down to a dark cabin (Tripo's blotchy light seats, dashboard and pillars behind a clear windscreen)
+BLACHA = {
+    "nysa_bus": dict(panele_kat=35.0, panele_sas=40.0, panele_przod=True, podzial=2.04, wnetrze=True, przod=dict(z0=1.35, ymax=1.36)),
 }
 # the far versions: the body at 30 % / 12 % of its triangles, a wheel at 35 % / 15 % (the glass is a few panes: none)
 LODY = {"korpus": (.30, .12), "kolo": (.35, .15)}
@@ -556,7 +566,7 @@ def z_widoku(widok, u, v, dep):
     raise ValueError(widok)
 
 
-def szyba_otwarta(mod, widok, box, krok=.01, wglab=.015, zakladka=2, prog=.05, min_pole=.012, rama=False):
+def szyba_otwarta(mod, widok, box, krok=.01, wglab=.015, zakladka=2, prog=.05, min_pole=.012, rama=False, gladka=True):
     """a pane in an open window: the frame's surface fitted round the opening (a quadric in u, v through the box's rim,
     the deep points rejected), the opening = what lies over 5 cm deeper than it or nothing at all; the pane follows the
     fitted surface 1.5 cm inside and reaches 2 cm under the frame. Returns (positions, normals, triangles) or None."""
@@ -606,6 +616,17 @@ def szyba_otwarta(mod, widok, box, krok=.01, wglab=.015, zakladka=2, prog=.05, m
     keep = np.isin(lab, [i + 1 for i in range(n) if pole[i] >= min_pole])
     if not keep.any(): return None
     keep = ndimage.binary_fill_holes(keep)
+    # the outline smoothed (owner 02.12.2026: the panes' saw-toothed edges and a shard standing out past a pillar): what is
+    # narrower than 10 cm off it cut, a notch narrower than 10 cm filled, a piece under a quarter of the largest dropped
+    if gladka:
+        dysk = np.hypot(*np.mgrid[-5:6, -5:6]) <= 5
+        keep = ndimage.binary_opening(keep, structure=dysk)
+        keep = ndimage.binary_fill_holes(ndimage.binary_closing(np.pad(keep, 6), structure=dysk)[6:-6, 6:-6])
+        lab2, n2 = ndimage.label(keep)
+        if n2:
+            pole2 = ndimage.sum(np.ones_like(D), lab2, range(1, n2 + 1))
+            keep = np.isin(lab2, [i + 1 for i in range(n2) if pole2[i] >= .25 * pole2.max()])
+        if not keep.any(): return None
     keep = ndimage.binary_dilation(keep, iterations=zakladka)
     # the pane's surface: a membrane stretched over the frame round the opening (each cell the mean of its neighbours,
     # the frame's own depth at the edge) - it meets the windscreen's foot at the scuttle, the side glass at the sill,
@@ -1000,6 +1021,11 @@ def dopelnij_szwy(mod, U, I, log):
 
 def zapisz_model(r, out):
     name, m, mod = r["name"], r["m"], r["mod"]
+    # the body's sheet metal straightened and its paint one polished coat (owner 02.12.2026 16:46) - the vehicles in BLACHA
+    if name in BLACHA:
+        r["P"], r["N"], r["U"], r["I"] = BL.odnow(r["P"], r["N"], r["U"], r["I"], r["part"], mod, r["info"].get("farby", []), r["log"],
+                                                  szyby=r.get("panes", []) + r.get("ciemne", []),
+                                                  **BLACHA[name])
     tex = out / "_tekstury"; tex.mkdir(parents=True, exist_ok=True)
     base = "klasyk_%s" % name
     mod.obraz().save(tex / (base + "_kolor.jpg"), quality=92)
