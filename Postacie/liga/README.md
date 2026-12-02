@@ -39,15 +39,12 @@ Z Braxhorn Arena: Krov, Miś, Danny, Azrak (oraz Brax — grywalny).
 | Liga 16cbcd75 (próba) | 29 (dane/źródła) | BRAK | BRAK | [zawodniczka-16cbcd75-20261202](zawodniczka-16cbcd75-20261202/) |
 | Dobermanka | 29 (dane NPZ) | tak | tak | [zawodniczka-3a1093f8-20261127](zawodniczka-3a1093f8-20261127/) |
 | f55f1fe4 | 31 (dane NPZ) | BRAK | BRAK | [zawodniczka-f55f1fe4-20261127](zawodniczka-f55f1fe4-20261127/) |
+| Rottweiler | 45 (na modelu) | tak | tak | [rottweiler-9383cfac-20261202](rottweiler-9383cfac-20261202/) |
+| Pantera | 45 (na modelu) | tak | tak | [pantera-81cbf27e-20261202](pantera-81cbf27e-20261202/) |
 
 Z Braxhorn Arena: Vexa, Nina (oraz Nyxa — grywalna).
 
-### Płeć / liga do potwierdzenia przez właściciela
-
-| Zawodnik | Animacje | Rozmowa | Mimika | Karta |
-|---|---|---|---|---|
-| Rottweiler | 45 (na modelu) | tak | tak | [rottweiler-9383cfac-20261202](rottweiler-9383cfac-20261202/) |
-| Pantera | 45 (na modelu) | tak | tak | [pantera-81cbf27e-20261202](pantera-81cbf27e-20261202/) |
+Rottweiler i Pantera: liga ustalona 2.12.2026 po obejrzeniu modeli z paczek (oba kobiece). Właściciel: Rottweiler jest też w wersji męskiej — tej paczki jeszcze nie ma.
 
 ### Razem
 
