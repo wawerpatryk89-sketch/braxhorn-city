@@ -29,7 +29,7 @@ class NapisBunkra(unittest.TestCase):
         # the cut's clear width less 0.5 m each side; the text is shrunk to it (maxWidth), never wider than the walls
         self.assertIn("public const float NapisSzer = 2f * WykopPol - 1f;", BU)
         portal = BU[BU.index("static void Wykop()"):BU.index("static void Quad(")]
-        call = portal[portal.index('"BUNKIER KLASYKI"'):]
+        call = portal[portal.index('"STAJNIA PRL"'):]
         call = call[:call.index(";")]
         self.assertIn("NapisSzer", call)
         self.assertNotIn("Tunel + 2f", call)                        # it ran 8 m wide over a 6 m cut
@@ -38,7 +38,7 @@ class NapisBunkra(unittest.TestCase):
     def test_name_on_its_band(self):
         portal = BU[BU.index("static void Wykop()"):BU.index("static void Quad(")]
         self.assertIn("W.MM(fascia,", portal)                       # the graphite band from wall to wall
-        self.assertIn("T.zloto, T.czern, \"BUNKIER KLASYKI\"", portal)   # brass letters, black returns
+        self.assertIn("T.zloto, T.czern, \"STAJNIA PRL\"", portal)   # brass letters, black returns
 
 
 class DrogaDoBunkra(unittest.TestCase):

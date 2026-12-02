@@ -210,7 +210,9 @@ class Unity(unittest.TestCase):
     def test_wszystkie_klasyki_w_bunkrze(self):
         import przygotuj_klasyki as PK
         rzedy = re.findall(r'"([a-z0-9_]+)"', self.bu[self.bu.index("Poludnie ="):self.bu.index("public static readonly List<Vector3> Miejsca")])
-        self.assertEqual(sorted(rzedy), sorted(PK.MODELE))
+        # every classic of the pack but the BOSNA BAR van (owner 2.12 04:47 "Bosna wypierdala stamtąd, bo Bosna tam nie miała być")
+        self.assertEqual(sorted(rzedy), sorted(m for m in PK.MODELE if m != "bosna"))
+        self.assertNotIn("bosna", rzedy)
 
     def test_droga_nie_przecina_toru(self):
         """the forest road's knots keep 10 m from the woods' trail (its corners) and inside the west fence (x -504)"""

@@ -189,7 +189,7 @@ public static class BraxChampionsBunkier
         stal = BraxChampionsFoundation.LibraryMetal("bunkier_stal", new Color(.16f, .16f, .17f));
         linie = BraxChampionsHarbour.Surface("bunkier_linie", new Color(.95f, .76f, .10f), .55f, 0f);
         foreach (var m in new[] { posadzka, glazura, cegla, sufit, linie, stal }) BraxChampionsInteriorLight.Apply(m, .9f);
-        var grupa = new GameObject("TOR DO KŁADÓW | BUNKIER KLASYKÓW (pod górką, wjazd od lasu)").transform; grupa.SetParent(g, false);
+        var grupa = new GameObject("TOR DO KŁADÓW | STAJNIA PRL - bunkier klasyków (pod górką, wjazd od lasu)").transform; grupa.SetParent(g, false);
         Droga(grupa);
         bool wn = W.Wnetrze; W.Wnetrze = false;
         Wykop();
@@ -200,7 +200,7 @@ public static class BraxChampionsBunkier
         W.Wnetrze = true; W.Otoczenie = 1f;
         BraxChampionsBunkierWnetrze.Zbuduj(grupa);
         W.Wnetrze = wn;
-        BraxChampionsLetters3D.Build(napisy, grupa, "BUNKIER KLASYKÓW", K);
+        BraxChampionsLetters3D.Build(napisy, grupa, "STAJNIA PRL", K);
         if (!malowanie.Empty) malowanie.Build(grupa, "BUNKIER | wjazd (linie na asfalcie, latarnie)", T.Folder, true, K);
         float nad = float.PositiveInfinity;
         for (float x = HallX0; x <= HallX1; x += 2f) for (float z = HallZ0; z <= HallZ1; z += 2f) nad = Mathf.Min(nad, T.Grunt(x, z, out _, false));
@@ -444,7 +444,8 @@ public static class BraxChampionsBunkier
         float fy0 = Podloga + TunelH, fy1 = fy0 + 1.25f;
         W.MM(fascia, (px - .55f) * K, (px - .4f) * K, fy0 * K, fy1 * K, (OsZ - WykopPol + .01f) * K, (OsZ + WykopPol - .01f) * K);
         W.MM(stal, (px - .57f) * K, (px - .4f) * K, (fy1 - .01f) * K, (fy1 + .05f) * K, (OsZ - WykopPol + .01f) * K, (OsZ + WykopPol - .01f) * K);   // its steel capping
-        BraxChampionsLetters3D.Text(napisy, T.zloto, T.czern, "BUNKIER KLASYKI", new Vector3(px - .55f, fy0 + .4f, OsZ),
+        // (owner 2.12 03:23 "Tam trzeba stajnia nazwać. Stajnia PRL. Ma się nazywać ten bunkier z samochodami")
+        BraxChampionsLetters3D.Text(napisy, T.zloto, T.czern, "STAJNIA PRL", new Vector3(px - .55f, fy0 + .4f, OsZ),
                                     BraxChampionsLetters3D.YawFacing(Vector3.left), .46f, .06f, .12f, NapisSzer);
     }
 
@@ -530,13 +531,15 @@ public static class BraxChampionsBunkier
         foreach (float z in new[] { OsZ - 6f, OsZ + 6f })
             W.OBox(linie, S((HallX0 + CarX1) * .5f, f + .01f, z), new Vector3((CarX1 - HallX0 - 2f) * K, .02f * K, .12f * K), Quaternion.identity, false, true);
         // the name on the east wall, facing the tunnel - between the workshop and the office
-        BraxChampionsLetters3D.Text(napisy, linie, T.czern, "KLASYKI BRAXHORN", new Vector3(HallX1, f + HallH - 1.9f, OsZ),
+        BraxChampionsLetters3D.Text(napisy, linie, T.czern, "STAJNIA PRL", new Vector3(HallX1, f + HallH - 1.9f, OsZ),
                                     BraxChampionsLetters3D.YawFacing(Vector3.left), .55f, .07f, .12f, 6.5f);
     }
 
     // the classics: two rows facing the aisle (z 812 +- 6), their fronts on the aisle's lines; the trucks first, the motorcycles last
     // (owner 25.11 02:15-02:46: his second and third sets join them - the vans, the Warszawa, the Trabants, the tuned 126p)
-    static readonly string[] Poludnie = { "star_zielony", "star_pomaranczowy", "nysa_milicja", "milicja", "polonez_milicja", "bosna", "nysa_bus", "zuk_bus",
+    // (owner 2.12 03:23 "ten Bosna ma zniknąć", 04:47 "Bosna wypierdala stamtąd, bo Bosna tam nie miała być": the BOSNA BAR van
+    // - a today's van among the PRL classics - is gone from the hall)
+    static readonly string[] Poludnie = { "star_zielony", "star_pomaranczowy", "nysa_milicja", "milicja", "polonez_milicja", "nysa_bus", "zuk_bus",
                                           "warszawa_m20", "syrena", "syrena_niebieska", "trabant", "maluch", "fiat125p_granat" };
     static readonly string[] Polnoc = { "fiat125p", "fiat125p_tuning", "fiat125p_tuning_granat", "polonez", "polonez_caro_zielony", "polonez_tuning", "polonez_tuning_bordo",
                                         "trabant_tuning_braz", "trabant_tuning_czarny", "maluch_tuning_czerwony", "maluch_tuning_kremowy", "maluch_tuning_szary",
