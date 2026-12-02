@@ -1,0 +1,497 @@
+{
+  "id": "liga_bokser_f3f17f96",
+  "nazwa_robocza": "Bokser BRAXHORN",
+  "role": [
+    "liga"
+  ],
+  "status": "model_roboczy_mimika_do_akceptacji_integracja_oczekuje",
+  "model_zrodlowy": {
+    "nazwa": "tripo_convert_f3f17f96-d59b-4dad-8aad-e6b4937884c6.fbx",
+    "sha256": "1d7e0c2592b3a00da0fde6a3941fd52a9762070934be2519b46a962b8352cdef",
+    "szkielet": "Mixamo",
+    "pozycja": "T-pose"
+  },
+  "model_roboczy": {
+    "nazwa": "Bokser_BRAXHORN_Roboczy.blend",
+    "sha256": "03b45a0b057cf8ea2283b1c245f7c2ece7d2567562f710c8d5b0d6f8f9f8d2ad",
+    "binaria_na_githubie": false
+  },
+  "liczba_klipow_ciala": 57,
+  "ataki_podstawowe": 6,
+  "super_combo": {
+    "status": "zaakceptowane",
+    "liczba_uderzen": 7,
+    "klatki": 127,
+    "fps": 30,
+    "sha256_filmu": "58b77ec8b8d4d5f36717028223b8070af7fbdd411f06f73628507597299ede8e"
+  },
+  "mimika": {
+    "status": "poprawka_do_akceptacji",
+    "kanały": [
+      "BraxJaw",
+      "BraxRound",
+      "BraxSmile",
+      "BraxFurrow",
+      "BraxStartle"
+    ],
+    "wersja_podglądu": "łagodnie zwiększone otwarcie ust i widoczność górnych zębów w atlasie",
+    "sha256_filmu": "09d9e654f96d1e1085be061674b04d01e4818f9473d08e2d87f5011ca7864473"
+  },
+  "testy": {
+    "Unity": "oczekuje",
+    "pelne_uzebienie_3d": "oczekuje",
+    "lip_sync_docelowy": "oczekuje"
+  },
+  "mapowanie_klipow": [
+    {
+      "klip": "ATTACK_01",
+      "źródło": "Lead Jab (2).fbx",
+      "klatki": 41,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "ATTACK_02",
+      "źródło": "Cross Punch.fbx",
+      "klatki": 61,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "ATTACK_03",
+      "źródło": "Hook (6).fbx",
+      "klatki": 57,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "ATTACK_04",
+      "źródło": "Knee Kick Lead.fbx",
+      "klatki": 71,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "ATTACK_05",
+      "źródło": "Side Kick.fbx",
+      "klatki": 61,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "ATTACK_06",
+      "źródło": "Roundhouse Kick (2).fbx",
+      "klatki": 65,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "COMBO",
+      "źródło": "Combo Punch.fbx",
+      "klatki": 89,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "BLOCK_HIGH",
+      "źródło": "Center Block (3).fbx",
+      "klatki": 54,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "BLOCK_BODY",
+      "źródło": "Right Block.fbx",
+      "klatki": 52,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "EVADE",
+      "źródło": "Dodging.fbx",
+      "klatki": 68,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "WALK_FORWARD",
+      "źródło": "Short Step Forward.fbx",
+      "klatki": 31,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "WALK_BACK",
+      "źródło": "Step Backward.fbx",
+      "klatki": 28,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "HIT_HEAD",
+      "źródło": "Head Hit (3).fbx",
+      "klatki": 38,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "HIT_BODY",
+      "źródło": "Big Stomach Hit.fbx",
+      "klatki": 43,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "HIT_HEAD_HEAVY",
+      "źródło": "Receive Uppercut To The Face.fbx",
+      "klatki": 38,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "HIT_BODY_SIDE",
+      "źródło": "Big Side Hit.fbx",
+      "klatki": 45,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "VICTORY",
+      "źródło": "Victory.fbx",
+      "klatki": 136,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "DEFEAT",
+      "źródło": "Defeat (1).fbx",
+      "klatki": 143,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "WARMUP",
+      "źródło": "Warming Up.fbx",
+      "klatki": 189,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_WALK",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 36,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_RUN",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 33,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_SPRINT",
+      "źródło": "Fast Run.fbx",
+      "klatki": 17,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_JUMP",
+      "źródło": "Jump (1).fbx",
+      "klatki": 24,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_TURN",
+      "źródło": "Left Pivot (1).fbx",
+      "klatki": 39,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CAR_ENTER",
+      "źródło": "Entering Car (3).fbx",
+      "klatki": 165,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CAR_DRIVE",
+      "źródło": "Driving (3).fbx",
+      "klatki": 151,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CAR_EXIT",
+      "źródło": "Exiting Car (3).fbx",
+      "klatki": 175,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_IDLE",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 245,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_SIT_DOWN",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 167,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_SIT_IDLE",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 157,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "CITY_STAND_UP",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 277,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "DRINK_BOTTLE",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 333,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "TALK",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 186,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "GESTURE_POINT",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 70,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "GESTURE_WAVE",
+      "źródło": "cutman_c7343987.fbx",
+      "klatki": 120,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "FIGHT_IDLE",
+      "źródło": "Boxing (2).fbx",
+      "klatki": 53,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "RECOIL",
+      "źródło": "Shoved_Reaction_With_Spin_4746f49.fbx",
+      "klatki": 137,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "HIT_HEAD_RIGHT",
+      "źródło": "Hit_On_Side_Of_Head_e1d9c74.fbx",
+      "klatki": 100,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "HIT_BODY_HEAVY",
+      "źródło": "Rib_Hit_b872477.fbx",
+      "klatki": 31,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "FALL",
+      "źródło": "Dying (1).fbx",
+      "klatki": 72,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "GETUP",
+      "źródło": "GetUp_WipeBloodfromMouth_HUMANIK_769_6dbee78.fbx",
+      "klatki": 195,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "KO",
+      "źródło": [
+        "Flying Back Death.fbx"
+      ],
+      "klatki": 91,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "KO_HOLD",
+      "źródło": [
+        "Flying Back Death.fbx"
+      ],
+      "klatki": 17,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "DOWN",
+      "źródło": "Dying (1).fbx",
+      "klatki": 35,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "GESTURE_JOY",
+      "źródło": "Emote_Celebrate_HUMANIK_769_145e54e.fbx",
+      "klatki": 97,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "APPROACH",
+      "źródło": "Short Step Forward.fbx",
+      "klatki": 31,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "ENTRANCE",
+      "źródło": "Quick Formal Bow.fbx",
+      "klatki": 83,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "PUSH",
+      "źródło": "Push.fbx",
+      "klatki": 52,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "THROW_ATTACKER",
+      "źródło": "Shoulder Throw, Aggressor.fbx",
+      "klatki": 81,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "THROW_VICTIM",
+      "źródło": "Shoulder Throw, Victim.fbx",
+      "klatki": 81,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "LAUNCH",
+      "źródło": "Flying Back Death.fbx",
+      "klatki": 22,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "AIRBORNE",
+      "źródło": "Flying Back Death.fbx",
+      "klatki": 16,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "LAND",
+      "źródło": "Flying Back Death.fbx",
+      "klatki": 17,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "GESTURE_ANGER",
+      "źródło": "Taunt_Gesture_6af4444.fbx",
+      "klatki": 60,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "SUPER_COMBO",
+      "klatki": 127,
+      "fps": 30,
+      "status": "zaakceptowane",
+      "uderzenia": [
+        {
+          "klatka": 8,
+          "źródło": "Lead Jab (2).fbx",
+          "uderzenie": "Prosty przednią ręką",
+          "klatka_w_przeniesionym_klipie": 12
+        },
+        {
+          "klatka": 31,
+          "źródło": "Side Kick.fbx",
+          "uderzenie": "Kopnięcie boczne",
+          "klatka_w_przeniesionym_klipie": 26
+        },
+        {
+          "klatka": 56,
+          "źródło": "Body Jab Cross.fbx",
+          "uderzenie": "Lewy na korpus",
+          "klatka_w_przeniesionym_klipie": 12
+        },
+        {
+          "klatka": 63,
+          "źródło": "Body Jab Cross.fbx",
+          "uderzenie": "Prawy na korpus",
+          "klatka_w_przeniesionym_klipie": 19
+        },
+        {
+          "klatka": 75,
+          "źródło": "Pontera.fbx",
+          "uderzenie": "Kopnięcie w przód",
+          "klatka_w_przeniesionym_klipie": 20
+        },
+        {
+          "klatka": 93,
+          "źródło": "Punching (1).fbx",
+          "uderzenie": "Cios ręką",
+          "klatka_w_przeniesionym_klipie": 19
+        },
+        {
+          "klatka": 112,
+          "źródło": "Roundhouse Kick (2).fbx",
+          "uderzenie": "Kopnięcie okrężne",
+          "klatka_w_przeniesionym_klipie": 34
+        }
+      ]
+    },
+    {
+      "klip": "GESTURE_NOD",
+      "źródło": [
+        "HeadTilts_mixamo_1171365.fbx"
+      ],
+      "klatki": 61,
+      "fps": 30,
+      "status": "przegląd"
+    },
+    {
+      "klip": "GESTURE_SHAKE_HEAD",
+      "źródło": [
+        "HeadTilts_mixamo_1171365.fbx"
+      ],
+      "klatki": 61,
+      "fps": 30,
+      "status": "przegląd"
+    }
+  ]
+}
