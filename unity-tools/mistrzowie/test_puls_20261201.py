@@ -86,6 +86,12 @@ class Puls(unittest.TestCase):
         self.assertIn("const float cx0 = PortalX1, cx1 = PortalX1 + .5f, cz0 = 2.05f, cz1 = 4.55f;", SRC)
         self.assertNotIn("KB(b, marmurBar, 24.8f, 26.6f", SRC)
         self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 4)
+        # 01:53 the backstage finished: rubber floor at the stage's level, a ceiling, panels, a lounge, a make-up counter with a
+        # bulb mirror, a fridge, road cases, downlights
+        self.assertIn("Zaplecze(b);", SRC)
+        zap = SRC[SRC.index("static void Zaplecze("):SRC.index("static void ZawieszenieSztywne(")]
+        for t in ("B(b, obudowa, x0, x1, y, y + .006f, z0, z1);", "FotelKlubowy(b,", "Stolik(b,", "Hoker(b,", 'BraxChampionsMirror.Wall("PULS | zaplecze: lustro z żarówkami"', "Okladzina(b, true, z1, -1f, x0, x1, ys);"):
+            self.assertIn(t, zap)
         # 01:22-01:27 "duże głośniki na lince? Przecież by latały" - fixed: square steel drops, an X brace, a raking strut, from
         # a truss on rigid columns from the roof; no cables, no chains
         self.assertIn("static void ZawieszenieSztywne(", SRC); self.assertNotIn("WciagnikLancuchowy", SRC)

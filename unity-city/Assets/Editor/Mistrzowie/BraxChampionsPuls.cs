@@ -2060,6 +2060,7 @@ public static class BraxChampionsPuls
         // sign PULS and its pulse line
         Mur(b, sciana, true, StageZ1, .2f, StageX0, StageX1, 0f, RoofB - FFL0, (StageX1 - 1.6f, StageX1 - .4f, StageH + 2.2f));
         Drzwi(b, true, StageZ1, .2f, StageX1 - 1.6f, StageX1 - .4f, StageH, 2.2f, -1, null, false);
+        Zaplecze(b);                                                                    // (2.12 01:53) the backstage behind it, finished
         // (owner 1.12 16:59, his second picture - the DJ and her dancers, 16 : 9: "to możesz powiesić za DJ-em. Mural zrobić,
         // ale mural, nie plakat") HIS MURAL IS THE STAGE'S WALL: 21 x 11.8 m, from the stage's floor up, lit like an LED wall,
         // a magenta line round it. Without his pack the wall keeps the LED screen with the sign and the equaliser.
@@ -2656,6 +2657,72 @@ public static class BraxChampionsPuls
         var sc = zawias + qe * new Vector3(0f, .105f, 0f);
         b.RoundedBox(czern, sc, new Vector3(.32f, .21f, .008f), .004f, qe, 1);
         b.RoundedBox(ekranDj, sc + qe * new Vector3(0f, 0f, .0045f), new Vector3(.30f, .19f, .001f), .001f, qe, 1);
+    }
+
+    /// <summary>THE BACKSTAGE (2.12 01:53, the owner: "zrób to, co masz zrobić" - it was an empty slot 24 x 3.6 m behind the stage's
+    /// wall, its floor at the hall's level 1.2 m under its door, open to the roof). Now the DJs' and dancers' green room at the
+    /// stage's level: a floor of black rubber on the stage's body, which runs on under it at 1.2 m (the door opens onto it), a ceiling at 3.0 m, its walls in
+    /// the corridor's black stone panels with a violet line under the ceiling; a lounge of two of the balconies' leather
+    /// club armchairs at one of the club's tables; a make-up counter 4.2 m with the bar's marble top, a mirror 2.6 x 1.0 m
+    /// framed by 18 warm bulbs, two of the region's leather stools; a drinks fridge with a lit glass door; three black road
+    /// cases with gold corners by the door; warm downlights. X 12..28 (the stage's walls), Z 29.2..31.6.</summary>
+    static void Zaplecze(BraxChampionsMeshBatch b)
+    {
+        const float x0 = 12f, x1 = 28f, z0 = 29.2f, z1 = 31.6f, hs = 3.0f; float y = StageH, ys = StageH + hs;
+        B(b, obudowa, x0, x1, y, y + .006f, z0, z1);                                                 // the floor: black rubber over the stage's body, which runs on under it
+        B(b, sufit, x0, x1, ys, ys + .08f, z0, z1);
+        Okladzina(b, true, z1, -1f, x0, x1, ys);
+        Okladzina(b, true, z0, 1f, x0, x1, ys, (StageX1 - 1.6f, StageX1 - .4f, StageH + 2.2f));
+        Okladzina(b, false, x0, 1f, z0, z1, ys); Okladzina(b, false, x1, -1f, z0, z1, ys);
+        foreach (var (xa, xb2, za, zb) in new[] { (x0, x1, z1 - .03f, z1 - .02f), (x0, x1, z0 + .02f, z0 + .03f), (x0 + .02f, x0 + .03f, z0, z1), (x1 - .03f, x1 - .02f, z0, z1) })
+            B(b, ledFiolet, xa, xb2, ys - .07f, ys - .05f, za, zb);
+        // the lounge: a table, an armchair either side
+        float od = (StolA * .5f + .35f + .45f) / Skala;
+        Stolik(b, P(14.9f, y, 30.35f), Quaternion.identity, StolA, StolA, false, 2);
+        FotelKlubowy(b, P(14.9f - od, y, 30.35f), Quaternion.Euler(0f, 90f, 0f));
+        FotelKlubowy(b, P(14.9f + od, y, 30.35f), Quaternion.Euler(0f, -90f, 0f));
+        // the make-up counter along the back wall, its mirror in a frame of bulbs, two stools
+        {
+            const float ka = 18.2f, kb = 22.4f, kz = z1 - .34f, kh = .78f;
+            KB(b, czern, ka, kb, y, y + kh, kz, z1 - .02f);
+            B(b, blatStol, ka - .02f, kb + .02f, y + kh, y + kh + .04f, kz - .03f, z1 - .02f);
+            B(b, ledCieply, ka, kb, y + kh - .03f, y + kh - .01f, kz - .032f, kz - .028f);
+            float mx = (ka + kb) * .5f, mw = 2.6f, mh = 1.0f, my = y + kh + .25f + mh * .5f;
+            if (W.Grupa) BraxChampionsMirror.Wall("PULS | zaplecze: lustro z żarówkami", P(mx, my, z1 - .03f) * K, Vector3.back, mw * K, mh * K, czern);
+            B(b, czern, mx - (mw * .5f + .12f) / Skala, mx + (mw * .5f + .12f) / Skala, my - mh * .5f - .12f, my + mh * .5f + .12f, z1 - .025f, z1 - .015f);   // the frame board
+            for (int i = 0; i < 8; i++)                                                                   // the bulbs: 8 along the top, 5 a side
+                b.RoundedBox(ledCieply, P(mx + (-mw * .5f + .15f + i * (mw - .3f) / 7f) / Skala, my + mh * .5f + .06f, z1 - .06f), Vector3.one * .07f, .035f, Quaternion.identity, 3);
+            foreach (float sg in new[] { -1f, 1f })
+                for (int i = 0; i < 5; i++) b.RoundedBox(ledCieply, P(mx + sg * (mw * .5f + .06f) / Skala, my - mh * .5f + .1f + i * (mh - .2f) / 4f, z1 - .06f), Vector3.one * .07f, .035f, Quaternion.identity, 3);
+            foreach (float hx in new[] { 19.4f, 21.2f }) Hoker(b, P(hx, y, 30.7f), Vector3.forward);
+        }
+        // the drinks fridge: a black body, a lit glass door, three shelves of bottles
+        {
+            const float fa = 22.9f, fb = 23.5f, fz0 = z1 - .45f, fh = 1.85f;
+            KB(b, czern, fa, fb, y, y + fh, fz0, z1 - .02f);
+            B(b, ledCieply, fa + .02f, fb - .02f, y + .1f, y + fh - .1f, fz0 - .004f, fz0 - .002f);
+            B(b, szkloDrzwi, fa + .01f, fb - .01f, y + .06f, y + fh - .06f, fz0 - .02f, fz0 - .01f);
+            for (int r = 0; r < 3; r++)
+                for (int i = 0; i < 6; i++)
+                {
+                    var bp = P(fa + .05f + i * .085f, y + .35f + r * .45f, fz0 + .08f);
+                    b.Cylinder(szklo[(i + r) % szklo.Length], bp, .035f, .22f, 10); b.Cylinder(szklo[(i + r) % szklo.Length], bp + Vector3.up * .22f, .013f, .08f, 8);
+                }
+        }
+        // three road cases by the door: black, black metal edges, gold corners
+        foreach (var (cx, cy, cw, ch, cd) in new[] { (24.4f, 0f, 1.2f, .7f, .6f), (24.4f, .7f, 1.0f, .55f, .55f), (25.4f, 0f, .8f, .9f, .6f) })
+        {
+            var c = P(cx, y + cy + ch * .5f, z1 - .03f - cd * .5f / Skala);
+            b.RoundedBox(obudowa, c, new Vector3(cw, ch, cd), .02f, Quaternion.identity, 1);
+            foreach (float sx in new[] { -1f, 1f })
+                foreach (float sy in new[] { -1f, 1f })
+                    foreach (float sz in new[] { -1f, 1f }) b.RoundedBox(zloto, c + new Vector3(sx * (cw * .5f - .03f), sy * (ch * .5f - .03f), sz * (cd * .5f - .03f)), Vector3.one * .07f, .015f, Quaternion.identity, 1);
+            b.Box(kopulka, c + Vector3.up * (ch * .5f - .06f) + Vector3.back * (cd * .5f + .002f), new Vector3(cw - .1f, .02f, .004f), Quaternion.identity);
+            W.Kolizja(c * K, new Vector3(cw, ch, cd) * K, Quaternion.identity);
+        }
+        // warm downlights and two lamps
+        for (float xl = 13f; xl < 27.5f; xl += 2f) { var dp = P(xl, ys - .012f, 30.4f); b.Cylinder(kopulka, dp, .075f, .012f, 20, Quaternion.identity, false, true); b.Cylinder(ledCieply, dp + Vector3.down * .002f, .055f, .004f, 20, Quaternion.identity, false, true); }
+        foreach (float xl in new[] { 15f, 21f, 26f }) { W.Lampa("PULS | zaplecze", P(xl, ys - .5f, 30.4f) * K, .9f, 6f * K, new Color(1f, .86f, .68f)); Lampy++; }
     }
 
     /// <summary>A flown speaker held rigid (2.12 01:27, owner: no cables, no chains - "by latały"): the stage truss's chord at
