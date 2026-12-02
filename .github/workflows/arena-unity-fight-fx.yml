@@ -9,6 +9,7 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Sluzy do pracy nad propozycja efektu SUPER COMBO (klatki fx-*.png do filmu). Efekt jest w grze wylaczony do akceptacji wlasciciela.
 # Przebieg 1: pierwsza wersja efektu.
 # Przebieg 2: areny jako nieruchome tlo (przebieg 1: VideoPlayer nie odtwarza H.264 na Linuksie).
+# Przebieg 3: walka nie pauzuje bez fokusu okna (przebieg 2: walki wczytane, zaden cios nie ruszyl).
 
 on:
   workflow_dispatch:

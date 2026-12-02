@@ -7,6 +7,7 @@ name: ARENA (osobna gra) - podglad WALKI Unity (zrzuty, bez APK)
 # Kod miasta nie jest uzywany ani zmieniany. Licencja Unity z sekretow tego repo.
 # Przebieg 1: wyglad zawodnikow (blade postacie), przeglad ciosow i combo.
 # Przebieg 2: areny jako nieruchome tlo (przebieg 1: VideoPlayer nie odtwarza H.264 na Linuksie, zadna walka sie nie wczytala).
+# Przebieg 3: walka nie pauzuje bez fokusu okna (przebieg 2 szybkiego podgladu: zaden cios nie ruszyl).
 
 on:
   workflow_dispatch:
