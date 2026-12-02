@@ -36,8 +36,22 @@ def kwestie():
     return wyn
 
 
+# teksty, na których model się wykłada — inne brzmienie do syntezy (napis w grze bez zmian)
+# Krótkie okrzyki trenera, na których Chatterbox się zapętla (token_repetition) — do syntezy
+# dostaje lekko wydłużone zdanie o tym samym sensie; napis w grze zostaje bez zmian.
+ZAMIANY = {'NIE ZWALNIAJ, BRAX!': 'Nie zwalniaj, Brax! Dalej!',
+           'WOŁAM JEDNO, BIJESZ DRUGIE!': 'Wołam jedno, a ty bijesz drugie!',
+           'CO TAK STOISZ? DO ROBOTY!': 'Co tak stoisz? Do roboty, już!',
+           'DOBRA ROBOTA. TAK TRZYMAJ.': 'Dobra robota, Brax. Tak trzymaj.',
+           'ŻADNYCH BRUDNYCH ZAGRAŃ. BOKS!': 'Żadnych brudnych zagrań. Czysty boks!',
+           'GARDA WYŻEJ, BRAX!': 'Garda wyżej, Brax! Wyżej!',
+           'BIJ SERIAMI!': 'Bij seriami! Raz, dwa, trzy!'}
+
+
 def do_mowy(t):
     """Napis (wielkie litery, „·”, liczby) → zdanie do syntezy: zwykła pisownia, liczby słownie, imiona wielką literą."""
+    if t in ZAMIANY:
+        return ZAMIANY[t]
     s = re.sub(r'\s*[·—]\s*', ', ', t).replace('…', '...')
     s = re.sub(r'\b(\d+)\b', lambda m: LICZBY.get(m.group(1), m.group(1)), s)
     s = s.lower()

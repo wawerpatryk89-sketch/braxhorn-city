@@ -44,7 +44,8 @@ def przeksztalc(M, X):
 klatki = []
 import tempfile
 KLATKI = tempfile.mkdtemp(prefix='twarz-film-')
-ujecia = [('blisko', 0.0, 5.2), ('daleko', 5.2, 9.0)]
+ujecia = [('blisko', 0.0, float(os.environ.get('FILM_BLISKO', '5.2'))), ('daleko', float(os.environ.get('FILM_BLISKO', '5.2')), float(os.environ.get('FILM_KONIEC', '9.0')))]
+ujecia = [u for u in ujecia if u[2] > u[1]]
 nr = 0
 glowa0 = p.pozycja(sw0, 'Head')
 SRODEK_TWARZY = np.array(par.get('srodek_twarzy', (0.12, 1.60, 0.0)))

@@ -61,6 +61,15 @@ public static class BraxObozTrenerBudowa
         };
     }
 
+    // Nazwa kształtu po imporcie FBX bywa poprzedzona nazwą siatki („Trainer_V4.MouthOpen_V4”) — szukamy po końcówce.
+    static int Ksztalt(Mesh m, string nazwa)
+    {
+        int i = m.GetBlendShapeIndex(nazwa);
+        if (i >= 0) return i;
+        for (int k = 0; k < m.blendShapeCount; k++) if (m.GetBlendShapeName(k).EndsWith(nazwa, StringComparison.Ordinal)) return k;
+        return -1;
+    }
+
     /// Mimika trenera z paczki V4: części wnętrza ust dostają własne kolory (CreateCached daje całej postaci materiał skóry),
     /// a skrypt ruchu twarzy — kształty MouthOpen_V4 (mówienie) i Blink_V4 (mruganie). Paczka bez mimiki = bez zmian.
     static void ZalozMimike(GameObject postac)
@@ -69,7 +78,7 @@ public static class BraxObozTrenerBudowa
         {
             var m = smr.sharedMesh;
             if (!m) continue;
-            int usta = m.GetBlendShapeIndex("MouthOpen_V4"), mrug = m.GetBlendShapeIndex("Blink_V4");
+            int usta = Ksztalt(m, "MouthOpen_V4"), mrug = Ksztalt(m, "Blink_V4");
             if (usta < 0 && mrug < 0) continue;
             var mats = smr.sharedMaterials;
             if (m.subMeshCount > 1 && mats.Length > 0 && mats[0])

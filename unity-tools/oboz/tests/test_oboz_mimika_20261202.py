@@ -71,7 +71,7 @@ class Mimika(unittest.TestCase):
         b = (ED / "BraxObozTrenerBudowa.cs").read_text("utf-8")
         self.assertIn('ModelMimika = Root + "characters/trener/' + T.MODEL_V4 + '"', b)
         self.assertIn("File.Exists(ModelMimika) ? ModelMimika : ModelBezMimiki", b)
-        for s in ('GetBlendShapeIndex("MouthOpen_V4")', 'GetBlendShapeIndex("Blink_V4")', "ZalozMimike(postac);"):
+        for s in ('Ksztalt(m, "MouthOpen_V4")', 'Ksztalt(m, "Blink_V4")', "EndsWith(nazwa, StringComparison.Ordinal)", "ZalozMimike(postac);"):
             self.assertIn(s, b)
         o = (R / "unity-tools/oboz/owner_trainer_assets.py").read_text("utf-8")
         self.assertLess(o.find("(NAME_V4, BYTES_V4), (NAME, BYTES)"), len(o))
