@@ -11,6 +11,7 @@ from pipeline import check_launcher
 import trawa_bermuda
 import morze_plaza
 import nero_marquina
+import zloto_polerowane
 ROOT=Path(__file__).resolve().parents[2]
 DEST=ROOT/'unity-city/Assets/Source/Mistrzowie/Textures'
 LOCK=json.loads(Path(__file__).with_name('verified_textures.json').read_text())
@@ -255,6 +256,7 @@ def main():
  report.append(dict(file=trawa_bermuda.SLUG+'_karta.png',sha256=hashlib.sha256((DEST/(trawa_bermuda.SLUG+'_karta.png')).read_bytes()).hexdigest(),
                     source='composed from Poly Haven '+trawa_bermuda.SLUG+' 4K Diffuse + Alpha',plants=card['plants']))
  report.append(nero_marquina.main(DEST))   # PULS 1.12 21:03: the tables' black marble with white veins
+ report.extend(zloto_polerowane.main(DEST))   # PULS 2.12 03:22: polished gold from Poly Haven blue_metal_plate
  (DEST.parent/'source-materials.json').write_text(json.dumps(report,indent=2))
  print('BRAX_MISTRZOWIE_PBR_OK maps='+str(len(report))+' original=4K')
 

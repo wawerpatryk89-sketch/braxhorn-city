@@ -138,7 +138,9 @@ public static class BraxChampionsPuls
         dach = BraxChampionsFoundation.SourceMaterial("puls_dach", "concrete_floor_02", 2f, new Color(.07f, .065f, .075f));
         czern = BraxChampionsFoundation.Fotoskan("puls_czern", "grey_cartago_03", 2.4f, new Color(.04f, .037f, .045f), MeanCartago03);   // black marble (doors, frames, trusses, the DJ desk)
         stal = czern;                                                                                                                  // (20:03: no grey steel - the masts, rails, speaker hardware black)
-        zloto = BraxChampionsFoundation.LibraryMetal("puls_zloto", new Color(.83f, .66f, .28f));                                      // the board's gold accents (VIP)
+        // the board's gold accents (2.12 03:22 owner: "tekstura z Poly Haven ... błyszczące się złoto prawdziwe, nie szare matowe"):
+        // polished gold from Poly Haven Blue Metal Plate (zloto_polerowane.py), not ambientCG Metal048A tinted ochre
+        zloto = BraxChampionsFoundation.ZlotoPolerowane("puls_zloto");
         // inside (plan 01 "ciemny gres / beton", "czarne panele", "okładzina akustyczna", "śliwkowy welur")
         // (owner 1.12 16:19, of the hall's picture: "patrz jak to wygląda, tam są tekstury? Marmury itd." - the scans were
         // there but tinted so dark, and the walls so smooth, that every face read as flat colour) THE STONE MUST SHOW: the
@@ -249,7 +251,7 @@ public static class BraxChampionsPuls
         plac = BraxChampionsFoundation.Fotoskan("puls_plac", "grey_cartago_03", 4.8f, new Color(.08f, .076f, .088f), MeanCartago03);   // (17:53: at .105 it read dark grey in daylight)
         farba = BraxChampionsHarbour.Nakladka(BraxChampionsHarbour.Surface("puls_farba", new Color(.95f, .95f, .93f), .6f, 0f));
         // a club is dim, but nothing in it is black for want of light: the interior light on everything inside
-        foreach (var m in new[] { dywan, czern, stal, zloto })
+        foreach (var m in new[] { dywan, czern, stal })                                  // (the gold keeps its own reflection: ZlotoPolerowane)
             BraxChampionsInteriorLight.Apply(m, BraxChampionsInteriorLight.Walls);
         // (owner 1.12 04:26 "to na pewno nie wygląda tak, jak ma wyglądać": the hall read grey) THE CLUB'S OWN LIGHT: his
         // board's hall is lit by violet LED from above and its magenta bounce off the floor, not by a white room's light -

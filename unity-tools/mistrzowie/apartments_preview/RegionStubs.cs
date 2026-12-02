@@ -59,6 +59,12 @@ public static partial class BraxChampionsFoundation
         return new Material { name = id + "|" + asset + "|" + metres.ToString(System.Globalization.CultureInfo.InvariantCulture), color = tint, textured = true };
     }
     public static Material LibraryLeather(string id, Color tint) => new Material { name = id + "|leather_white|0.3", color = new Color(tint.r * .12f, tint.g * .12f, tint.b * .13f, tint.a), textured = true };
+    public static Material ZlotoPolerowane(string id)
+    {   // the real BraxChampionsFoundation.ZlotoPolerowane's settings
+        var m = new Material { name = id + "|zloto_polerowane|0.6", color = new Color(1f, 1f, 1f), textured = true };
+        m.SetFloat("_Metallic", 1f); m.SetFloat("_Roughness", 1f); m.SetFloat("_ReflectionStrength", 1f);
+        m.SetColor("_SkyColor", new Color(1f, .94f, .82f)); m.SetColor("_GroundColor", new Color(.26f, .19f, .12f)); m.SetFloat("_AmbientIntensity", .9f); return m;
+    }
     public static Material LibraryMetal(string id, Color tint)
     {
         float spread = Math.Max(tint.r, Math.Max(tint.g, tint.b)) - Math.Min(tint.r, Math.Min(tint.g, tint.b));

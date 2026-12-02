@@ -117,7 +117,8 @@ public static class MeshDump
         sb.Write("],\"colours\":{");
         sb.Write(string.Join(",", mats.Select(kv => "\"" + kv.Key + "\":[" + F(kv.Value.color.r) + "," + F(kv.Value.color.g) + "," + F(kv.Value.color.b) + "," + F(kv.Value.color.a) + "]")));
         sb.Write("},\"ambient\":{");
-        sb.Write(string.Join(",", mats.Select(kv => "\"" + kv.Key + "\":[" + string.Join(",", new[] { kv.Value.sky.r, kv.Value.sky.g, kv.Value.sky.b, kv.Value.ground.r, kv.Value.ground.g, kv.Value.ground.b, kv.Value.ambient }.Concat(kv.Value.floats.TryGetValue("_SunIntensity", out var sunI) ? new[] { sunI } : new float[0]).Select(F)) + "]")));
+        sb.Write(string.Join(",", mats.Select(kv => "\"" + kv.Key + "\":[" + string.Join(",", new[] { kv.Value.sky.r, kv.Value.sky.g, kv.Value.sky.b, kv.Value.ground.r, kv.Value.ground.g, kv.Value.ground.b, kv.Value.ambient }.Concat(kv.Value.floats.TryGetValue("_SunIntensity", out var sunI) ? new[] { sunI } : kv.Value.floats.ContainsKey("_ReflectionStrength") ? new[] { 2.4f } : new float[0])
+            .Concat(kv.Value.floats.TryGetValue("_ReflectionStrength", out var refl) ? new[] { refl } : new float[0]).Select(F)) + "]")));   // (2.12 the gold's own reflection strength)
         sb.Write("},\"pbr\":{");
         sb.Write(string.Join(",", mats.Select(kv => "\"" + kv.Key + "\":{\"metallic\":" + F(kv.Value.metallic) + ",\"roughness\":" + F(kv.Value.roughness) + ",\"emission\":[" +
             F(kv.Value.emission.r) + "," + F(kv.Value.emission.g) + "," + F(kv.Value.emission.b) + "]" + (kv.Value.picture != null ? ",\"picture\":\"" + kv.Value.picture + "\"" : "") +

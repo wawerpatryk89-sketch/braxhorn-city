@@ -575,6 +575,19 @@ public static class BraxChampionsFoundation
         var m=MaterialFor(id,new MapSet{color=FileIn(tex,colorSlug+"_diff_4k.jpg"),normal=FileIn(tex,surfaceSlug+"_nor_gl_4k.exr"),arm=FileIn(tex,surfaceSlug+"_arm_4k.png"),tile=metres});
         m.SetColor("_Color",tint);EditorUtility.SetDirty(m);return m;
     }
+    /// <summary>POLISHED GOLD (PULS 2.12 03:22, owner: "tekstura z Poly Haven ... błyszczące się złoto prawdziwe, nie jakieś tam
+    /// szare matowe"): the maps derived from Poly Haven Blue Metal Plate by zloto_polerowane.py (its seam-free panel; the gold
+    /// of polished gold moved +-6 % by the scan, roughness .09-.30 from the scan's scratches, metallic 1, the scratches as a
+    /// faint normal). The shader's broad reflection is all a metal shows: full strength, a warm bright "sky" over a dark warm
+    /// "ground", so a rail reads as polished gold - light on its top, dark under it - and the lamps' highlights run on it.</summary>
+    public static Material ZlotoPolerowane(string id)
+    {
+        string tex=Source+"/Textures";
+        var m=MaterialFor(id,new MapSet{color=FileIn(tex,"zloto_polerowane_diff_4k.jpg"),normal=FileIn(tex,"zloto_polerowane_nor_4k.png"),arm=FileIn(tex,"zloto_polerowane_arm_4k.png"),tile=.6f});
+        m.SetColor("_Color",Color.white);m.SetFloat("_Roughness",1f);m.SetFloat("_Metallic",1f);m.SetFloat("_BumpScale",.35f);
+        m.SetFloat("_ReflectionStrength",1f);m.SetColor("_SkyColor",new Color(1f,.94f,.82f));m.SetColor("_GroundColor",new Color(.26f,.19f,.12f));
+        m.SetFloat("_AmbientIntensity",.9f);EditorUtility.SetDirty(m);return m;
+    }
     public static Material LibraryMetal(string id,Color tint)
     {
         // 16.11 (the aquapark's inox gates came out brass-yellow in the preview): the Metal048A colour map is brass (mean sRGB
