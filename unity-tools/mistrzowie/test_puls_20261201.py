@@ -121,7 +121,7 @@ class Puls(unittest.TestCase):
         # 03:12 "Ty to nazywasz schodami?" / 03:14 "zrób porządne schody": the risers stood a step too low (floating slats); now
         # solid marble flights (closed risers, gold nosing, step light), stringers to a smooth underside, glass balustrade with a
         # gold rail on the open side, a gold wall rail, the stairwells clad in the corridor's panels, a lamp over each landing
-        sch = SRC[SRC.index("static void Schody("):SRC.index("static void OkladzinaY(")]
+        sch = SRC[SRC.index("static void Schody("):SRC.index("/// <summary>The balustrade of plans 02 / 03")]
         for t in ("Bieg(b, prawa, 3.8f, 5.3f, StairZ, zA1, y0, pol, rise, false, y0);", "Bieg(b, prawa, 2.2f, 3.7f, zA1, StairZ, yL, Risers[p] - pol, rise, true, y0);",
                   "OkladzinaY(b, true, 7f, -1f, xa, xe, y0, y1, (d0, d1, 2.3f));", 'W.Lampa("PULS | schody "', "W.Rampa("):
             self.assertIn(t, sch)
