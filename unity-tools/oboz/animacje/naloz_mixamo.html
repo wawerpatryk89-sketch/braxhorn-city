@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#22242a}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+// OBÓZ — NAKŁADANIE ANIMACJI MIXAMO NA MODEL ZE SZKIELETEM MIXAMO (właściciel 2.12.2026, 01:19).
+// Klip i model mają te same NAZWY kości (mixamorig:*), ale nie te same OSIE: model z Tripo bywa Z-w-górę, kości mają
+// inny obrót własny i inną pozę spoczynkową niż szkielet klipu. Surowe kopiowanie obrotów skręca tułów i rozciąga
+// kończyny (błąd z planszy 2.12, 01:15). Tu ruch jest PRZENOSZONY:
+//   1. oba szkielety dostają wyprostowaną pozę T (ręce ±X, nogi −Y — jak „Enforce T-Pose” Humanoida w Unity),
+//   2. obrót kości liczy się W ŚWIECIE względem tej pozy:  Q_model(t) = Q_klip(t) · T_klip⁻¹ · T_model,
+//   3. biodra: wysokość z klipu × (biodra nad palcami stopy modelu / to samo w klipie, oba w pozie T) + wysokość stawu
+//      palców modelu nad podeszwą buta (z siatki); podłoże klipu = najniższy staw palców stopy w całym klipie; na koniec
+//      stała poprawka wysokości na klip: najniższy punkt SIATKI w całym klipie leży dokładnie na podłożu (0 mm),
+//   4. pozycje i skale pozostałych kości NIE są ruszane — długości kości modelu zostają co do setnej milimetra.
+// SPRAWDZ(): długości kości, zgodność kierunków kończyn z klipem, stopy względem podłoża, DŁONIE I PRZEDRAMIONA W CIELE
+// (docs/zasady/ZASADA_BEZ_PRZENIKANIA_POSTACI_20261201.md) — na skórowanej siatce, klatka po klatce.
+import * as THREE from 'three'
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js'
+const Q=new URLSearchParams(location.search), W=+(Q.get('w')||700), H=+(Q.get('h')||800), WZROST=+(Q.get('wzrost')||1.80)
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setPixelRatio(1); r.setSize(W,H)
+r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping; r.shadowMap.enabled=true; document.body.appendChild(r.domElement)
+const sc=new THREE.Scene(); sc.background=new THREE.Color(0x2a2d34)
+sc.add(new THREE.HemisphereLight(0xffffff,0x555555,1.6)); const sun=new THREE.DirectionalLight(0xfff0dc,2.6); sun.position.set(2,4,3); sun.castShadow=true
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5}); sc.add(sun)
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x8a8478,roughness:1})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl)
+const L=new FBXLoader(), V=()=>new THREE.Vector3(), K4=()=>new THREE.Quaternion(), ST=180/Math.PI
+const nm=o=>o.name.replace(/^mixamorig\d*:?/,'')
+const mapa=g=>{const m={}; g.traverse(o=>{if(/^mixamorig/.test(o.name)&&!m[nm(o)])m[nm(o)]=o}); return m}
+const wp=o=>o.getWorldPosition(V()), wq=o=>o.getWorldQuaternion(K4())
+const ustawSwiat=(o,q)=>{ o.quaternion.copy(wq(o.parent).invert().multiply(q)); o.updateMatrixWorld(true) }
+const PROSTE=[]; for(const [s,x] of [['Left',1],['Right',-1]]){ PROSTE.push([s+'Arm',s+'ForeArm',[x,0,0]],[s+'ForeArm',s+'Hand',[x,0,0]],[s+'Hand',s+'HandMiddle1',[x,0,0]],[s+'UpLeg',s+'Leg',[0,-1,0]],[s+'Leg',s+'Foot',[0,-1,0]]) }
+const kier=(m,a,b)=>wp(m[b]).sub(wp(m[a])).normalize()
+function pozaT(g){ g.updateMatrixWorld(true); const m=mapa(g); let odT=0
+  for(const [a,b,d] of PROSTE){ if(!m[a]||!m[b]) continue; const k=kier(m,a,b), c=new THREE.Vector3(...d); odT=Math.max(odT,k.angleTo(c)*ST)
+    ustawSwiat(m[a], K4().setFromUnitVectors(k,c).multiply(wq(m[a]))) }
+  const T={}; for(const n in m) T[n]=wq(m[n]); return {m,T,odT} }
+const biodraNadPalcami=m=>wp(m.Hips).y-Math.min(wp(m.LeftToeBase).y,wp(m.RightToeBase).y)
+const spocz=m=>{const s={}; for(const n in m) s[n]=[m[n].position.clone(),m[n].quaternion.clone(),m[n].scale.clone()]; return s}
+const wroc=(m,s)=>{for(const n in m){m[n].position.copy(s[n][0]); m[n].quaternion.copy(s[n][1]); m[n].scale.copy(s[n][2])}}
+const STOPY=['LeftToeBase','RightToeBase','LeftToe_End','RightToe_End'], najnizej=m=>Math.min(...STOPY.filter(n=>m[n]).map(n=>wp(m[n]).y))
+
+const model=await L.loadAsync('/dane/'+encodeURIComponent(Q.get('model')))
+const siatki=[]; model.traverse(o=>{ if(o.isMesh){o.castShadow=true; o.frustumCulled=false; if(o.isSkinnedMesh)siatki.push(o); if(o.material&&o.material.map)o.material.map.colorSpace=THREE.SRGBColorSpace} })
+const os=new THREE.Group(); os.add(model); sc.add(os); os.updateMatrixWorld(true)
+{ const m=mapa(model); os.quaternion.setFromUnitVectors(wp(m.Head).sub(wp(m.Hips)).normalize(),new THREE.Vector3(0,1,0)); os.updateMatrixWorld(true)
+  const p=kier(m,'LeftFoot','LeftToeBase'); if(p.z<0){ os.quaternion.premultiply(K4().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI)); os.updateMatrixWorld(true) } }
+const C=pozaT(model)
+const wzPliku=wp(C.m.HeadTop_End).y-najnizej(C.m); os.scale.setScalar(WZROST/wzPliku); os.updateMatrixWorld(true)
+const dlugosc0={}; for(const n in C.m){ const p=C.m[n].parent; if(p&&/^mixamorig/.test(p.name)) dlugosc0[n]=wp(C.m[n]).distanceTo(wp(p)) }
+const biodraC=biodraNadPalcami(C.m)   // metry, model w pozie T po przeskalowaniu do wzrostu
+const kolej=[]; C.m.Hips.traverse(o=>{ if(/^mixamorig/.test(o.name)) kolej.push(nm(o)) })
+// grupy wierzchołków siatki wg dominującej kości: ręka (dłoń + przedramię) lewa / prawa i ciało (tułów, głowa, uda)
+const REKA=/^(Left|Right)(ForeArm|Hand)/, CIALO=/^(Hips|Spine|Neck|Head|LeftUpLeg|RightUpLeg|LeftLeg|RightLeg)/
+const grupy=siatki.map(s=>{ const g=s.geometry, si=g.attributes.skinIndex, sw=g.attributes.skinWeight, n=g.attributes.position.count, typ=new Int8Array(n)
+  for(let i=0;i<n;i++){ let b=0,w=-1; for(let j=0;j<4;j++){ const x=sw.getComponent(i,j); if(x>w){w=x;b=si.getComponent(i,j)} }
+    const k=nm(s.skeleton.bones[b]); typ[i]=REKA.test(k)?(k.startsWith('Left')?1:2):CIALO.test(k)?3:0 }
+  return {s,typ,n} })
+let podeszwa=1e9; for(const g of grupy){ const {P}=skora(g); for(let i=1;i<P.length;i+=3) podeszwa=Math.min(podeszwa,P[i]) }
+const palceNadPodeszwa=Math.min(wp(C.m.LeftToeBase).y,wp(C.m.RightToeBase).y)-podeszwa
+os.position.y=-podeszwa; os.updateMatrixWorld(true)
+console.log('MODEL poza T: staw palców',(palceNadPodeszwa*100).toFixed(1),'cm nad podeszwą, biodra',biodraC.toFixed(3),'m nad palcami, ręce w ciele',wCiele().map(v=>(v*100).toFixed(1)).join(' / '),'cm')
+console.log('MODEL kości',Object.keys(C.m).length,'wzrost w pliku',wzPliku.toFixed(3),'→',WZROST,'m; poza spoczynkowa od T',C.odT.toFixed(1),'°; siatek ze skórą',siatki.length,'wierzchołków',grupy.reduce((a,g)=>a+g.n,0))
+const kreski=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffd24a})); kreski.frustumCulled=false; sc.add(kreski)
+const cam=new THREE.PerspectiveCamera(+(Q.get('fov')||30),W/H,.05,100)
+const klipy={}
+async function klip(sciezka){ if(klipy[sciezka]) return klipy[sciezka]
+  const a=await L.loadAsync('/dane/'+encodeURIComponent(sciezka)); a.updateMatrixWorld(true); const m=mapa(a), s0=spocz(m)
+  const S=pozaT(a), ng=biodraNadPalcami(S.m); wroc(m,s0); const clip=a.animations[0], mixer=new THREE.AnimationMixer(a); mixer.clipAction(clip).play()
+  let ziemia=1e9; const N=Math.min(240,Math.max(8,Math.round(clip.duration*30)))
+  for(let i=0;i<=N;i++){ mixer.setTime(Math.min(clip.duration-.001,clip.duration*i/N)); a.updateMatrixWorld(true); ziemia=Math.min(ziemia,najnizej(m)) }
+  const k=klipy[sciezka]={a,m,T:S.T,odT:S.odT,ng,ziemia,clip,mixer,N,korekta:0,wspolne:kolej.filter(n=>m[n]).length}
+  let dol=1e9; const M=Math.min(N,60); for(let i=0;i<=M;i++){ ustaw(k,clip.duration*i/M); dol=Math.min(dol,najnizszyPunkt()) }
+  k.korekta=-dol; return k }
+function najnizszyPunkt(){ let d=1e9; for(const g of grupy){ const {P}=skora(g,true); for(let i=1;i<P.length;i+=3) if(P[i]<d) d=P[i] } return d }
+function ustaw(k,t){ k.mixer.setTime(Math.min(k.clip.duration-.001,t)); k.a.updateMatrixWorld(true)
+  const f=biodraC/k.ng, h=wp(k.m.Hips), ps=new THREE.Vector3(0,(h.y-k.ziemia)*f+palceNadPodeszwa+k.korekta,0)
+  C.m.Hips.position.copy(C.m.Hips.parent.worldToLocal(ps)); C.m.Hips.updateMatrixWorld(true)
+  for(const n of kolej){ if(k.m[n]) ustawSwiat(C.m[n], wq(k.m[n]).multiply(k.T[n].clone().invert()).multiply(C.T[n])) }
+  os.updateMatrixWorld(true); return {f,h} }
+window.POZA=async(sciezka,ulamek,oko,cel,szkielet,sek)=>{ const k=await klip(sciezka), {f,h}=ustaw(k,sek!=null?sek:ulamek*k.clip.duration)
+  if(szkielet){ const P=[]
+    for(const n in k.m){ const o=k.m[n], p=o.parent; if(!p||!/^mixamorig/.test(p.name)||nm(p)==='Reference') continue
+      for(const q of [wp(p),wp(o)]) P.push((q.x-h.x)*f+szkielet,(q.y-k.ziemia)*f,(q.z-h.z)*f) }
+    kreski.geometry.dispose(); kreski.geometry=new THREE.BufferGeometry(); kreski.geometry.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); kreski.visible=true } else kreski.visible=false
+  cam.position.set(...oko); cam.lookAt(...cel); r.render(sc,cam); return {s:+k.clip.duration.toFixed(2)} }
+// skórowana siatka w świecie: pozycje i normalne wierzchołków (z trójkątów)
+function skora(g,bezNormalnych){ const s=g.s, n=g.n, P=new Float32Array(n*3), Nn=new Float32Array(n*3), v=V()
+  for(let i=0;i<n;i++){ s.getVertexPosition(i,v); v.applyMatrix4(s.matrixWorld); P[i*3]=v.x; P[i*3+1]=v.y; P[i*3+2]=v.z }
+  if(bezNormalnych) return {P,Nn}
+  const ix=s.geometry.index, T=ix?ix.count:n, a=V(),b=V(),c=V(),e=V(),d=V()
+  for(let t=0;t<T;t+=3){ const i0=ix?ix.getX(t):t, i1=ix?ix.getX(t+1):t+1, i2=ix?ix.getX(t+2):t+2
+    a.fromArray(P,i0*3); b.fromArray(P,i1*3); c.fromArray(P,i2*3); e.subVectors(b,a); d.subVectors(c,a); e.cross(d)
+    for(const i of [i0,i1,i2]){ Nn[i*3]+=e.x; Nn[i*3+1]+=e.y; Nn[i*3+2]+=e.z } }
+  return {P,Nn} }
+// głębokość ręki w ciele: najbliższy wierzchołek ciała (siatka 3 cm), głębokość = −(p − v)·n, liczona tylko do 6 cm od skóry
+function wCiele(){ let naj=[0,0]
+  for(const g of grupy){ const {P,Nn}=skora(g), kom=new Map(), R=.03, kl=(x,y,z)=>Math.floor(x/R)+','+Math.floor(y/R)+','+Math.floor(z/R)
+    for(let i=0;i<g.n;i++) if(g.typ[i]===3){ const k=kl(P[i*3],P[i*3+1],P[i*3+2]); (kom.get(k)||kom.set(k,[]).get(k)).push(i) }
+    for(let i=0;i<g.n;i++){ const ty=g.typ[i]; if(ty!==1&&ty!==2) continue; const x=P[i*3],y=P[i*3+1],z=P[i*3+2]; let best=1e9,bi=-1
+      const cx=Math.floor(x/R),cy=Math.floor(y/R),cz=Math.floor(z/R)
+      for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++){ const l=kom.get((cx+a)+','+(cy+b)+','+(cz+c)); if(!l) continue
+        for(const j of l){ const dx=x-P[j*3],dy=y-P[j*3+1],dz=z-P[j*3+2],d=dx*dx+dy*dy+dz*dz; if(d<best){best=d;bi=j} } }
+      if(bi<0||best>.06*.06) continue; const nl=Math.hypot(Nn[bi*3],Nn[bi*3+1],Nn[bi*3+2])||1
+      const gl=-((x-P[bi*3])*Nn[bi*3]+(y-P[bi*3+1])*Nn[bi*3+1]+(z-P[bi*3+2])*Nn[bi*3+2])/nl; if(gl>naj[ty-1]) naj[ty-1]=gl } }
+  return naj }
+window.SPRAWDZ=async(sciezka,probek)=>{ const k=await klip(sciezka), D=k.clip.duration, N=probek||Math.min(k.N,60)
+  let dl=0, kr=0, stMin=1e9, stMax=-1e9, bMin=1e9, bMax=-1e9, droga=0, h0=null, cL=0, cP=0, tC=0
+  for(let i=0;i<=N;i++){ const t=D*i/N, {h}=ustaw(k,t)
+    for(const n in dlugosc0) dl=Math.max(dl,Math.abs(wp(C.m[n]).distanceTo(wp(C.m[n].parent))-dlugosc0[n]))
+    for(const [a,b] of PROSTE) if(k.m[a]&&k.m[b]) kr=Math.max(kr,kier(C.m,a,b).angleTo(kier(k.m,a,b))*ST)
+    const st=najnizszyPunkt(), by=wp(C.m.Hips).y; stMin=Math.min(stMin,st); stMax=Math.max(stMax,st); bMin=Math.min(bMin,by); bMax=Math.max(bMax,by)
+    if(!h0) h0=h.clone(); droga=Math.max(droga,Math.hypot(h.x-h0.x,h.z-h0.z)*biodraC/k.ng)
+    const [l,p]=wCiele(); if(Math.max(l,p)>Math.max(cL,cP)) tC=t; cL=Math.max(cL,l); cP=Math.max(cP,p) }
+  return {s:+D.toFixed(2),sciezek:k.clip.tracks.length,kosciKlipu:Object.keys(k.m).length,wspolne:k.wspolne,spoczynekOdT:+k.odT.toFixed(1),
+    dlugoscKosciMm:+(dl*1000).toFixed(3),kierunekKonczynSt:+kr.toFixed(3),korektaWysokosciCm:+(k.korekta*100).toFixed(1),podeszwaNadPodlozemCm:[+(stMin*100).toFixed(1),+(stMax*100).toFixed(1)],
+    biodraM:[+bMin.toFixed(2),+bMax.toFixed(2)],drogaM:+droga.toFixed(2),rekaWCieleCm:[+(cL*100).toFixed(1),+(cP*100).toFixed(1)],najgorszaS:+tC.toFixed(2),probek:N+1} }
+window.GOTOWE=true
+</script></body></html>

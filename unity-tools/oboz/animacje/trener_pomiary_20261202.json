@@ -1,0 +1,677 @@
+{
+ "Sitting_V6_zrodlo": {
+  "s": 3.98,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": 0,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0
+  ],
+  "biodraM": [
+   0.62,
+   0.63
+  ],
+  "drogaM": 0,
+  "rekaWCieleCm": [
+   5.6,
+   5.9
+  ],
+  "najgorszaS": 3.85,
+  "probek": 61
+ },
+ "TrainerCamp_Clap_a61428be620b": {
+  "s": 4.17,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 9.1,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.8,
+  "podeszwaNadPodlozemCm": [
+   0,
+   1.3
+  ],
+  "biodraM": [
+   0.61,
+   1.01
+  ],
+  "drogaM": 0.41,
+  "rekaWCieleCm": [
+   5.9,
+   5.9
+  ],
+  "najgorszaS": 0.49,
+  "probek": 61
+ },
+ "TrainerCamp_Disappointed_009fd7f5b9aa": {
+  "s": 4.18,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0.001,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.2,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.4
+  ],
+  "biodraM": [
+   1.01,
+   1.02
+  ],
+  "drogaM": 0.08,
+  "rekaWCieleCm": [
+   3,
+   2.4
+  ],
+  "najgorszaS": 0.28,
+  "probek": 61
+ },
+ "TrainerCamp_Drink_ec9365dab674": {
+  "s": 8.87,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.4,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.1
+  ],
+  "biodraM": [
+   1,
+   1.01
+  ],
+  "drogaM": 0.02,
+  "rekaWCieleCm": [
+   2.8,
+   2.7
+  ],
+  "najgorszaS": 8.42,
+  "probek": 61
+ },
+ "TrainerCamp_FirmInstruction2_83b02642f8f9": {
+  "s": 20.78,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0.001,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": 0.1,
+  "podeszwaNadPodlozemCm": [
+   0,
+   1.2
+  ],
+  "biodraM": [
+   1.01,
+   1.03
+  ],
+  "drogaM": 0.24,
+  "rekaWCieleCm": [
+   3.1,
+   4.2
+  ],
+  "najgorszaS": 15.93,
+  "probek": 61
+ },
+ "TrainerCamp_FirmInstruction_bb614693c3c3": {
+  "s": 20.78,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.4,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.8
+  ],
+  "biodraM": [
+   0.97,
+   1.03
+  ],
+  "drogaM": 0.15,
+  "rekaWCieleCm": [
+   2.1,
+   3.4
+  ],
+  "najgorszaS": 14.2,
+  "probek": 61
+ },
+ "TrainerCamp_Idle_fb2ab37c561a": {
+  "s": 65.25,
+  "sciezek": 198,
+  "kosciKlipu": 68,
+  "wspolne": 65,
+  "spoczynekOdT": 3.9,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0.074,
+  "korektaWysokosciCm": 5.6,
+  "podeszwaNadPodlozemCm": [
+   0,
+   1.8
+  ],
+  "biodraM": [
+   1,
+   1.03
+  ],
+  "drogaM": 0.47,
+  "rekaWCieleCm": [
+   5.9,
+   5.8
+  ],
+  "najgorszaS": 9.79,
+  "probek": 61
+ },
+ "TrainerCamp_Jump_42b4a316a6c1": {
+  "s": 0.93,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -1.6,
+  "podeszwaNadPodlozemCm": [
+   0,
+   94.2
+  ],
+  "biodraM": [
+   0.81,
+   1.48
+  ],
+  "drogaM": 2.56,
+  "rekaWCieleCm": [
+   1,
+   2.5
+  ],
+  "najgorszaS": 0.03,
+  "probek": 29
+ },
+ "TrainerCamp_JumpingJacks_8a14789ff442": {
+  "s": 1.07,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -1.9,
+  "podeszwaNadPodlozemCm": [
+   0,
+   14.4
+  ],
+  "biodraM": [
+   0.86,
+   1.18
+  ],
+  "drogaM": 0.08,
+  "rekaWCieleCm": [
+   4.3,
+   3.2
+  ],
+  "najgorszaS": 0.5,
+  "probek": 33
+ },
+ "TrainerCamp_Point2_4b4287b76924": {
+  "s": 2.75,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.4,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.1
+  ],
+  "biodraM": [
+   1.02,
+   1.02
+  ],
+  "drogaM": 0.03,
+  "rekaWCieleCm": [
+   0.7,
+   1.2
+  ],
+  "najgorszaS": 2.48,
+  "probek": 61
+ },
+ "TrainerCamp_Point_3ff1aa0620cf": {
+  "s": 1.83,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": 0.7,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.6
+  ],
+  "biodraM": [
+   0.9,
+   1.02
+  ],
+  "drogaM": 0.06,
+  "rekaWCieleCm": [
+   1.6,
+   3
+  ],
+  "najgorszaS": 1.33,
+  "probek": 56
+ },
+ "TrainerCamp_PunchDemo_a5007f3098fb": {
+  "s": 1.5,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.6,
+  "podeszwaNadPodlozemCm": [
+   0,
+   5.3
+  ],
+  "biodraM": [
+   0.77,
+   0.93
+  ],
+  "drogaM": 0.67,
+  "rekaWCieleCm": [
+   0,
+   0.9
+  ],
+  "najgorszaS": 0.2,
+  "probek": 46
+ },
+ "TrainerCamp_RiseFromSeat_1d337c91ba86": {
+  "s": 2.25,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": 3.5,
+  "podeszwaNadPodlozemCm": [
+   0,
+   3.7
+  ],
+  "biodraM": [
+   0.61,
+   1.07
+  ],
+  "drogaM": 0.49,
+  "rekaWCieleCm": [
+   4.5,
+   3.6
+  ],
+  "najgorszaS": 1.01,
+  "probek": 61
+ },
+ "TrainerCamp_Run_0901cda64b78": {
+  "s": 0.72,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -2.1,
+  "podeszwaNadPodlozemCm": [
+   0,
+   13
+  ],
+  "biodraM": [
+   0.87,
+   0.93
+  ],
+  "drogaM": 3.3,
+  "rekaWCieleCm": [
+   0,
+   1.9
+  ],
+  "najgorszaS": 0.65,
+  "probek": 22
+ },
+ "TrainerCamp_SeatedIdle_ca846248da90": {
+  "s": 4.17,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.6,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0
+  ],
+  "biodraM": [
+   0.66,
+   0.67
+  ],
+  "drogaM": 0,
+  "rekaWCieleCm": [
+   0,
+   1.2
+  ],
+  "najgorszaS": 0.76,
+  "probek": 61
+ },
+ "TrainerCamp_SeatedTalk_42c097301779": {
+  "s": 44.05,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 9.1,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -1.1,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.4
+  ],
+  "biodraM": [
+   0.57,
+   0.58
+  ],
+  "drogaM": 0.01,
+  "rekaWCieleCm": [
+   6,
+   5.9
+  ],
+  "najgorszaS": 4.4,
+  "probek": 61
+ },
+ "TrainerCamp_Shout_d22b71e5cfb9": {
+  "s": 7.83,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.4,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.3
+  ],
+  "biodraM": [
+   0.95,
+   1.01
+  ],
+  "drogaM": 0.09,
+  "rekaWCieleCm": [
+   1.4,
+   2.7
+  ],
+  "najgorszaS": 7.57,
+  "probek": 61
+ },
+ "TrainerCamp_SitDown_24082b3ca220": {
+  "s": 4.43,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0.001,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": 0.1,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.7
+  ],
+  "biodraM": [
+   0.63,
+   1.03
+  ],
+  "drogaM": 0.49,
+  "rekaWCieleCm": [
+   2.4,
+   2.8
+  ],
+  "najgorszaS": 3.4,
+  "probek": 61
+ },
+ "TrainerCamp_SquatDemo_aa45ae073f17": {
+  "s": 2.27,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.3,
+  "podeszwaNadPodlozemCm": [
+   0,
+   1
+  ],
+  "biodraM": [
+   0.41,
+   1.03
+  ],
+  "drogaM": 0.14,
+  "rekaWCieleCm": [
+   0,
+   0
+  ],
+  "najgorszaS": 0,
+  "probek": 61
+ },
+ "TrainerCamp_Talk2_a89bfa49f93e": {
+  "s": 10.27,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0.001,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.2,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.2
+  ],
+  "biodraM": [
+   1,
+   1.01
+  ],
+  "drogaM": 0.07,
+  "rekaWCieleCm": [
+   2.1,
+   2.3
+  ],
+  "najgorszaS": 7.7,
+  "probek": 61
+ },
+ "TrainerCamp_Talk3_55c7299857c8": {
+  "s": 5.15,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.8,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.1
+  ],
+  "biodraM": [
+   1,
+   1
+  ],
+  "drogaM": 0.01,
+  "rekaWCieleCm": [
+   5.9,
+   1.7
+  ],
+  "najgorszaS": 2.66,
+  "probek": 61
+ },
+ "TrainerCamp_Talk_1253544b1844": {
+  "s": 3.93,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.3,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.2
+  ],
+  "biodraM": [
+   1.01,
+   1.02
+  ],
+  "drogaM": 0.08,
+  "rekaWCieleCm": [
+   3.4,
+   3.6
+  ],
+  "najgorszaS": 0.26,
+  "probek": 61
+ },
+ "TrainerCamp_TrainingJog_c7fb699a6539": {
+  "s": 0.55,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0.001,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -2.1,
+  "podeszwaNadPodlozemCm": [
+   0,
+   7.5
+  ],
+  "biodraM": [
+   0.9,
+   0.96
+  ],
+  "drogaM": 2.7,
+  "rekaWCieleCm": [
+   1.4,
+   1.1
+  ],
+  "najgorszaS": 0.49,
+  "probek": 18
+ },
+ "TrainerCamp_Walk_a87c79f90322": {
+  "s": 1.43,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -3.1,
+  "podeszwaNadPodlozemCm": [
+   0,
+   2.1
+  ],
+  "biodraM": [
+   0.98,
+   1.02
+  ],
+  "drogaM": 1.39,
+  "rekaWCieleCm": [
+   0,
+   0.2
+  ],
+  "najgorszaS": 1.3,
+  "probek": 44
+ },
+ "TrainerCamp_WarmUp_8d6235835f2d": {
+  "s": 6.28,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0.001,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": 0.9,
+  "podeszwaNadPodlozemCm": [
+   0,
+   7.8
+  ],
+  "biodraM": [
+   0.8,
+   1.16
+  ],
+  "drogaM": 0.28,
+  "rekaWCieleCm": [
+   1.9,
+   3.9
+  ],
+  "najgorszaS": 5.13,
+  "probek": 61
+ },
+ "TrainerCamp_Wave2_95561882e402": {
+  "s": 3.17,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.4,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.8
+  ],
+  "biodraM": [
+   1.02,
+   1.05
+  ],
+  "drogaM": 0.07,
+  "rekaWCieleCm": [
+   1.8,
+   2.8
+  ],
+  "najgorszaS": 2.85,
+  "probek": 61
+ },
+ "TrainerCamp_Wave_a461701d1ac0": {
+  "s": 0.53,
+  "sciezek": 53,
+  "kosciKlipu": 65,
+  "wspolne": 65,
+  "spoczynekOdT": 5.3,
+  "dlugoscKosciMm": 0,
+  "kierunekKonczynSt": 0,
+  "korektaWysokosciCm": -0.3,
+  "podeszwaNadPodlozemCm": [
+   0,
+   0.1
+  ],
+  "biodraM": [
+   1.03,
+   1.04
+  ],
+  "drogaM": 0.01,
+  "rekaWCieleCm": [
+   0,
+   0
+  ],
+  "najgorszaS": 0,
+  "probek": 17
+ }
+}
