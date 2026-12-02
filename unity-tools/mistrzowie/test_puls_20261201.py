@@ -116,6 +116,9 @@ class Puls(unittest.TestCase):
             self.assertIn(t, zm)
         for t in ("BraxChampionsMirror", "W.Lampa(", "InteriorDoor", "Drzwi("):
             self.assertNotIn(t, zm)
+        # 03:22 the black block either side of the stage (photo 41) and the stage's side walls in the same marble
+        self.assertIn("MarmurSciana(b, true, StageZ0, -1f, Mathf.Min(M(VoidX0), M(StageX0)), Mathf.Max(M(VoidX0), M(StageX0)), 0f, H1, out _, out _);", SRC)
+        self.assertIn("MarmurSciana(b, false, prawa ? StageX1 : StageX0, prawa ? -1f : 1f, StageZ0, StageZ1, StageH, H1 - StageH, out _, out _);", SRC)
         ms = SRC[SRC.index("static void MarmurSciana("):SRC.index("// ================================================================ the galleries")]
         self.assertIn("Bw(marmurBar, u0, u1, m0, m1, 0f, .012f);", ms); self.assertIn("Bw(zloto,", ms)
         # 03:12 "Ty to nazywasz schodami?" / 03:14 "zrób porządne schody": the risers stood a step too low (floating slats); now

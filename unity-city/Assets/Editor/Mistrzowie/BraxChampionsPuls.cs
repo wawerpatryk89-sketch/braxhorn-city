@@ -1214,6 +1214,11 @@ public static class BraxChampionsPuls
             Mur(b, sciana, true, StageZ0, .2f, Mathf.Min(M(Wall), M(StageX0)), Mathf.Max(M(Wall), M(StageX0)), 0f, h, (Mathf.Min(M(5f), M(6.2f)), Mathf.Max(M(5f), M(6.2f)), 2.2f));   // (21:35 off the subs' stack, which stood before it: from the exit's passage)
             Drzwi(b, true, StageZ0, .2f, Mathf.Min(M(5f), M(6.2f)), Mathf.Max(M(5f), M(6.2f)), 0f, 2.2f, -1, "PERSONEL", true, false, false, null, false);   // (2.12 02:24 shut for good)
             Mur(b, sciana, false, prawa ? StageX1 : StageX0 - .2f, .2f, StageZ0, PD - Wall, 0f, H1);
+            // (2.12 03:22 "zrób to wszystko": the black block either side of the stage, photo 41) the back rooms' wall under the
+            // void (X 8..12 / 28..32, to the top of their ceiling) and the stage's side walls over its floor faced in the bar's
+            // black marble on gold joints, as the walled-up back of the balcony over them - no bare black wall to the hall
+            MarmurSciana(b, true, StageZ0, -1f, Mathf.Min(M(VoidX0), M(StageX0)), Mathf.Max(M(VoidX0), M(StageX0)), 0f, H1, out _, out _);
+            MarmurSciana(b, false, prawa ? StageX1 : StageX0, prawa ? -1f : 1f, StageZ0, StageZ1, StageH, H1 - StageH, out _, out _);
         }
     }
 
