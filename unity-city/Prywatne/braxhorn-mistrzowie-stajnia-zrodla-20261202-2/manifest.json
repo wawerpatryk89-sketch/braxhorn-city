@@ -1,0 +1,19 @@
+{
+ "source": "Właściciel 02.12.2026 21:20: Fiat 125p zrobiony przez GPT, 'który do stajni pójdzie' (Fiat_125p_Braxhorn_City.zip), zapisany bez zmian, żeby nie musiał go wysyłać drugi raz; opis w oryginal/ZRODLA-2.md",
+ "content": "oryginal/ (tylko źródło; bez 'target' - instalator sklepu i CI tej paczki nie stawiają)",
+ "format": "tar.gz -> openssl cms -encrypt -aes256 (DER) to recipient.crt (ten sam certyfikat co braxhorn-sklep-klasyki-01; klucz recipient.pem.enc chroniony przez KLUCZ) -> split 90 MB",
+ "tarSha256": "8f6932cf7815bf4a1ad744cf40088d3d0b06ed4601ba5696bd929c2eb9f61bd6",
+ "cmsSha256": "c845ffd5078728bae1784e0f7cd632800db88fdd96842da0a613c909730476af",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 23518469,
+   "sha256": "c845ffd5078728bae1784e0f7cd632800db88fdd96842da0a613c909730476af"
+  }
+ ],
+ "files": {
+  "oryginal/ZRODLA-2.md": "410f2f92f08cb7439c960b3399c13f59e31c973530fd3512520a8f850ab276ec",
+  "oryginal/gpt_wlasciciel/fiat_125p_gpt.glb": "57f3f306e2e694bb569dcee38a1a0df38d0a78c481deff2ba5307ee2631dafa7"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

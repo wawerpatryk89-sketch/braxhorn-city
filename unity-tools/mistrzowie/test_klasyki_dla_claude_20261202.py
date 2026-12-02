@@ -37,7 +37,10 @@ class RoundTrip(unittest.TestCase):
             sys.path.insert(0, str(SKRYPT.parent)); spec.loader.exec_module(W)
             zrodla = tmp / "zrodla"; (zrodla / "oryginal/sketchfab_muzeum").mkdir(parents=True)
             (zrodla / "oryginal/sketchfab_muzeum/fiat_125p.glb").write_bytes(b"glTF" + os.urandom(9000))
-            kopie = {"braxhorn-sklep-klasyki-01": pack, "braxhorn-mistrzowie-stajnia-zrodla-20261202": zrodla}
+            zrodla2 = tmp / "zrodla2"; (zrodla2 / "oryginal/gpt_wlasciciel").mkdir(parents=True)
+            (zrodla2 / "oryginal/gpt_wlasciciel/fiat_125p_gpt.glb").write_bytes(b"glTF" + os.urandom(7000))
+            kopie = {"braxhorn-sklep-klasyki-01": pack, "braxhorn-mistrzowie-stajnia-zrodla-20261202": zrodla,
+                     "braxhorn-mistrzowie-stajnia-zrodla-20261202-2": zrodla2}
             wzor = {n: {str(f.relative_to(d)): f.read_bytes() for f in d.rglob("*") if f.is_file()} for n, d in kopie.items()}
             W.PUB = pub; W.M.open_pack = lambda name, t: kopie.get(name)
             self.assertEqual(W.PACKS, tuple(kopie))
@@ -88,6 +91,21 @@ class SourceOnlyPack(unittest.TestCase):
         m = json.loads((ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/manifest.json").read_text())
         self.assertNotIn("files", m); self.assertNotIn("target", m); self.assertEqual(len(m["tarSha256"]), 64)
 
+    def test_his_gpt_fiat_kept_as_it_came(self):
+        """2.12 21:20: the Fiat 125p he sent (made by GPT) is in the repository, encrypted like every pack of his - a source,
+        not a game pack (no target: the shop's installer and CI never stage it)"""
+        import hashlib, json
+        d = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202-2"
+        m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+        self.assertNotIn("target", m); self.assertIn("oryginal/gpt_wlasciciel/fiat_125p_gpt.glb", m["files"])
+        self.assertEqual(sorted(p.name for p in d.iterdir()), ["manifest.json"] + [p["name"] for p in m["parts"]] + ["recipient.crt", "recipient.pem.enc"])
+        for part in m["parts"]:
+            b = (d / part["name"]).read_bytes()
+            self.assertEqual(len(b), part["bytes"]); self.assertEqual(hashlib.sha256(b).hexdigest(), part["sha256"])
+            self.assertNotIn(b"glTF", b[:4096]); self.assertNotIn(b"fiat_125p", b)          # nothing readable
+        k = ROOT / "unity-city/Prywatne/braxhorn-sklep-klasyki-01"
+        for f in ("recipient.crt", "recipient.pem.enc"): self.assertEqual((d / f).read_bytes(), (k / f).read_bytes())
+
 
 class Workflow(unittest.TestCase):
     def test_the_choice_and_the_isolation(self):
@@ -100,6 +118,7 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("unity-builder", j)
         self.assertNotIn("BuildPlayer", j)
         for t in ("unity-city/Prywatne/braxhorn-sklep-klasyki-01/", "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/",
+                  "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202-2/",
                   "unity-tools/mistrzowie/install_owner_media.py",
                   "unity-tools/mistrzowie/klasyki/wyjmij_dla_claude.py", "unity-tools/mistrzowie/klasyki/odbiorca_claude_pub.pem",
                   "KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}", "retention-days: 3", "persist-credentials: false"):

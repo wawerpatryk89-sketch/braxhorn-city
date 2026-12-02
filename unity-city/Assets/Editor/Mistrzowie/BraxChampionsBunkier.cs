@@ -539,11 +539,19 @@ public static class BraxChampionsBunkier
     // (owner 25.11 02:15-02:46: his second and third sets join them - the vans, the Warszawa, the Trabants, the tuned 126p)
     // (owner 2.12 03:23 "ten Bosna ma zniknąć", 04:47 "Bosna wypierdala stamtąd, bo Bosna tam nie miała być": the BOSNA BAR van
     // - a today's van among the PRL classics - is gone from the hall)
-    static readonly string[] Poludnie = { "star_zielony", "star_pomaranczowy", "nysa_milicja", "milicja", "polonez_milicja", "nysa_bus", "zuk_bus",
-                                          "warszawa_m20", "syrena", "syrena_niebieska", "trabant", "maluch", "fiat125p_granat" };
-    static readonly string[] Polnoc = { "fiat125p", "fiat125p_tuning", "fiat125p_tuning_granat", "polonez", "polonez_caro_zielony", "polonez_tuning", "polonez_tuning_bordo",
-                                        "trabant_tuning_braz", "trabant_tuning_czarny", "maluch_tuning_czerwony", "maluch_tuning_kremowy", "maluch_tuning_szary",
-                                        "junak", "jawa", "wsk", "romet", "komar", "osa" };
+    // (owner 2.12 21:09 "wypierdalasz wszystkie brzydkie samochody, z czarnymi szybami, wszystkie wypierdalasz. Wszystkie policyjne
+    // do wywalenia idą na pewno. Tylko wchodzą z muzeum, motory i te, które są najładniejsze z moich": out of the hall - the three
+    // MILICJA cars; every car with the dark painted glass (125p x3, Warszawa M20, both tuned Trabants, both dark Polonez, the
+    // three tuned 126p); and the cars the audit's photos show worn, streaked or dented (126p, the yellow Syrena, the red Polonez,
+    // the green 125p, the grey Polonez, the Nysa 522). Their models stay in the pack - only these two lists place a vehicle.
+    // Left: his two Star trucks and the Żuk (2.12 "zostają"), the blue Syrena and the Trabant 601 (clear of the three reasons -
+    // his word decides), all his motorcycles. The museum's cars and his new ones take the free bays when their packs are in.)
+    public static readonly string[] Usuniete = { "nysa_milicja", "milicja", "polonez_milicja",
+                                                 "fiat125p", "fiat125p_granat", "fiat125p_tuning_granat", "warszawa_m20", "trabant_tuning_braz", "trabant_tuning_czarny",
+                                                 "polonez_caro_zielony", "polonez_tuning_bordo", "maluch_tuning_czerwony", "maluch_tuning_kremowy", "maluch_tuning_szary",
+                                                 "maluch", "syrena", "polonez", "fiat125p_tuning", "polonez_tuning", "nysa_bus" };
+    static readonly string[] Poludnie = { "star_zielony", "star_pomaranczowy", "zuk_bus", "syrena_niebieska", "trabant" };
+    static readonly string[] Polnoc = { "junak", "jawa", "wsk", "romet", "komar", "osa" };
     public static readonly List<Vector3> Miejsca = new List<Vector3>();
     public static readonly Dictionary<string, Vector3> Gdzie = new Dictionary<string, Vector3>();
     static void Klasyki(Transform g)

@@ -1076,6 +1076,7 @@ jobs:
           sparse-checkout: |
             unity-city/Prywatne/braxhorn-sklep-klasyki-01/
             unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/
+            unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202-2/
             unity-tools/mistrzowie/install_owner_media.py
             unity-tools/mistrzowie/klasyki/wyjmij_dla_claude.py
             unity-tools/mistrzowie/klasyki/odbiorca_claude_pub.pem

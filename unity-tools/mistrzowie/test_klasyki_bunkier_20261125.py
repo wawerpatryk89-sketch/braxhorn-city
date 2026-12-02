@@ -209,10 +209,20 @@ class Unity(unittest.TestCase):
 
     def test_wszystkie_klasyki_w_bunkrze(self):
         import przygotuj_klasyki as PK
-        rzedy = re.findall(r'"([a-z0-9_]+)"', self.bu[self.bu.index("Poludnie ="):self.bu.index("public static readonly List<Vector3> Miejsca")])
-        # every classic of the pack but the BOSNA BAR van (owner 2.12 04:47 "Bosna wypierdala stamtąd, bo Bosna tam nie miała być")
-        self.assertEqual(sorted(rzedy), sorted(m for m in PK.MODELE if m != "bosna"))
+        rzedy = re.findall(r'"([a-z0-9_]+)"', self.bu[self.bu.index("static readonly string[] Poludnie ="):self.bu.index("public static readonly List<Vector3> Miejsca")])
+        usuniete = re.findall(r'"([a-z0-9_]+)"', self.bu[self.bu.index("Usuniete ="):self.bu.index("static readonly string[] Poludnie =")])
+        # owner 2.12 21:09: the ugly cars, the dark-glass cars and every MILICJA car out of the hall; left: the Stars, the Żuk,
+        # the blue Syrena, the Trabant 601 and his six motorcycles. Every model of the pack is either placed or listed as
+        # removed - never both, never forgotten (and the BOSNA BAR van stays out: owner 2.12 04:47).
+        self.assertEqual(len(rzedy), len(set(rzedy))); self.assertEqual(len(usuniete), len(set(usuniete)))
+        self.assertFalse(set(rzedy) & set(usuniete))
+        self.assertEqual(sorted(rzedy + usuniete), sorted(m for m in PK.MODELE if m != "bosna"))
         self.assertNotIn("bosna", rzedy)
+        self.assertEqual(sorted(rzedy), sorted(["star_zielony", "star_pomaranczowy", "zuk_bus", "syrena_niebieska", "trabant", "junak", "jawa", "wsk", "romet", "komar", "osa"]))
+        for m in rzedy: self.assertNotIn("milicja", m)
+        # the removed dark-glass cars: every car whose recipe keeps the painted dark panes, but the Star 200 (it stays)
+        for m in ("fiat125p", "warszawa_m20", "trabant_tuning_braz", "trabant_tuning_czarny", "polonez_caro_zielony", "maluch_tuning_szary"):
+            self.assertIn(m, usuniete)
 
     def test_droga_nie_przecina_toru(self):
         """the forest road's knots keep 10 m from the woods' trail (its corners) and inside the west fence (x -504)"""

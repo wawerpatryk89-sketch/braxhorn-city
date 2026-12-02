@@ -28,7 +28,9 @@ PACK = "braxhorn-sklep-klasyki-01"
 # 2.12.2026 21:02 (owner: "Wrzucasz samochody z muzeum, wszystkie najlepsze modele podmieniasz w stajni PRL"): the sources of
 # the Stajnia PRL (his Tripo cars in parts, the museum's scans, the Polonez Caro) go out the same way, each pack in its folder.
 ZRODLA = "braxhorn-mistrzowie-stajnia-zrodla-20261202"
-PACKS = (PACK, ZRODLA)
+# ...-2: the Fiat 125p he sent on 2.12 at 21:20 ("już zrobił GPT, który do stajni pójdzie"), kept as it came
+ZRODLA_2 = "braxhorn-mistrzowie-stajnia-zrodla-20261202-2"
+PACKS = (PACK, ZRODLA, ZRODLA_2)
 PUB = HERE / "odbiorca_claude_pub.pem"
 
 
