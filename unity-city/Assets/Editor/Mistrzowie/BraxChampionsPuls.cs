@@ -818,8 +818,9 @@ public static class BraxChampionsPuls
         Rabaty(b);
         // the doors through the walls themselves: the side exits' leaves (shut: emergency doors), the store's delivery door
         // (21:31) they open as well: black leaves swinging on their jambs (the city's doors), shut behind the player
+        // (2.12 02:24 the store is shut and empty: its deliveries' door stays shut for good)
         foreach (bool prawa in new[] { false, true }) Drzwi(b, false, prawa ? PW - Wall - .02f : .31f, .1f, 23.2f, 24.8f, .02f, 2.34f, prawa ? -1 : 1, null, false, false, false, czern);
-        Drzwi(b, true, PD - .24f, .1f, 3f, 5.4f, .02f, 2.54f, -1, null, false, false, false, czern);
+        Drzwi(b, true, PD - .24f, .1f, 3f, 5.4f, .02f, 2.54f, -1, null, false, false, false, czern, false);
     }
 
     /// <summary>The board's beds at the front's foot: either wing from its corner tower to the centre block, 1.8 m deep before
@@ -928,8 +929,10 @@ public static class BraxChampionsPuls
     /// him after 3 s (with the city's door sound). Lacquered cherry leaves (his list: "drzwi") with a gold meeting stile,
     /// gold pull handles and kick plates on both faces (or, `szklo`, black frames round violet glass - the entrance); what
     /// it leads to said by a small black plate with gold letters 9 cm on the left leaf's outer face. The wall as in Mur
-    /// (along X: its z = c..c+t, the opening u0..u1; PLAN metres), `strona` +1 / -1: the room is on the wall's c+t / c side.</summary>
-    static void Drzwi(BraxChampionsMeshBatch b, bool wzdluzX, float c, float t, float u0, float u1, float y, float h, int strona, string napis, bool rama = true, bool szklo = false, bool jedno = false, Material skrz = null)
+    /// (along X: its z = c..c+t, the opening u0..u1; PLAN metres), `strona` +1 / -1: the room is on the wall's c+t / c side.
+    /// `otwierane` false (2.12 02:24 owner: "zamykaj te zaplecze i magazyn, wyjebać go"): the same leaves, shut for good -
+    /// no BraxCityDoor, static, their colliders block; the room behind them is not built.</summary>
+    static void Drzwi(BraxChampionsMeshBatch b, bool wzdluzX, float c, float t, float u0, float u1, float y, float h, int strona, string napis, bool rama = true, bool szklo = false, bool jedno = false, Material skrz = null, bool otwierane = true)
     {
         skrz = skrz ? skrz : drewno;
         float mid = c + t * .5f, wf = strona > 0 ? c + t : c, uc = (u0 + u1) * .5f;
@@ -945,8 +948,10 @@ public static class BraxChampionsPuls
         }
         // the leaves: a root in the wall's middle, its x along the opening, its z the wall's normal (as BraxChampionsInteriorDoor)
         var rot = wzdluzX ? Quaternion.identity : Quaternion.Euler(0f, -90f, 0f);
-        float zOut = (wzdluzX ? -1f : 1f) * strona;                                      // the leaves' local z towards the approach side
-        var root = new GameObject("PULS | drzwi " + (string.IsNullOrEmpty(napis) ? "zaplecza" : napis) + " (otwierane przy podejściu)").transform;
+        // the leaves' local z towards the approach side - the frame's side (2.12 02:30: it was the other way, every plate -
+        // PERSONEL, the balconies' WC - faced into the room behind its door; the root's yaw -90 turns local +z to world -x)
+        float zOut = (wzdluzX ? 1f : -1f) * strona;
+        var root = new GameObject("PULS | drzwi " + (string.IsNullOrEmpty(napis) ? "zaplecza" : napis) + (otwierane ? " (otwierane przy podejściu)" : " (zamknięte na stałe)")).transform;
         root.SetParent(korzen, false); root.position = (wzdluzX ? P(uc, y, mid) : P(mid, y, uc)) * K; root.rotation = rot;
         float W = (u1 - u0) * Skala, lw = jedno ? W - .012f : W * .5f - .006f, gr = szklo ? .06f : .05f;
         int n = jedno ? 1 : 2;
@@ -987,10 +992,11 @@ public static class BraxChampionsPuls
                 BraxChampionsLetters3D.Text(mb, zloto, czern, napis, V(pc, 1.605f, zp + zOut * .002f), zOut > 0 ? 0f : 180f, .09f, .008f, .14f, pw * 2f - .06f);
             }
             var g = mb.Build(zw, "drzwi " + (napis ?? "zaplecza") + " " + Drzwi_ + (i == 0 ? "L" : "P"), Folder, false, K);
-            foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true)) GameObjectUtility.SetStaticEditorFlags(mf.gameObject, (StaticEditorFlags)0);   // it moves
+            if (otwierane) foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true)) GameObjectUtility.SetStaticEditorFlags(mf.gameObject, (StaticEditorFlags)0);   // it moves
             var col = zw.gameObject.AddComponent<BoxCollider>(); col.center = new Vector3(cx, h * .5f, 0f) * K; col.size = new Vector3(lw, h, gr) * K;
             zawiasy[i] = zw; strony[i] = s;
         }
+        if (!otwierane) { Drzwi_++; return; }                                           // shut for good: nothing to open
         var drzwi = root.gameObject.AddComponent<BraxCityDoor>();
         drzwi.id = "puls_drzwi_" + Drzwi_; drzwi.label = "PULS | " + (string.IsNullOrEmpty(napis) ? "drzwi zaplecza" : napis); drzwi.leaves = zawiasy; drzwi.sides = strony;
         Drzwi_++;
@@ -1127,7 +1133,7 @@ public static class BraxChampionsPuls
             Toalety(b, prawa);                                                      // (18:20) the board's toilets, their door opens on approach
             // the back rooms' wall along Z = 25 (store / plant | bar's back room), a staff door each; the stage's side walls
             Mur(b, sciana, true, StageZ0, .2f, Mathf.Min(M(Wall), M(StageX0)), Mathf.Max(M(Wall), M(StageX0)), 0f, h, (Mathf.Min(M(5f), M(6.2f)), Mathf.Max(M(5f), M(6.2f)), 2.2f));   // (21:35 off the subs' stack, which stood before it: from the exit's passage)
-            Drzwi(b, true, StageZ0, .2f, Mathf.Min(M(5f), M(6.2f)), Mathf.Max(M(5f), M(6.2f)), 0f, 2.2f, -1, "PERSONEL");
+            Drzwi(b, true, StageZ0, .2f, Mathf.Min(M(5f), M(6.2f)), Mathf.Max(M(5f), M(6.2f)), 0f, 2.2f, -1, "PERSONEL", true, false, false, null, false);   // (2.12 02:24 shut for good)
             Mur(b, sciana, false, prawa ? StageX1 : StageX0 - .2f, .2f, StageZ0, PD - Wall, 0f, H1);
         }
     }
@@ -2665,11 +2671,8 @@ public static class BraxChampionsPuls
     //  - OCHRONA (X 27..32.8, Z 0.4..7; doors to the cash desk, to S2): the walls in the corridor's black stone panels, a CCTV
     //    desk 5.4 m along the front wall with eight wall screens over it and two monitors on it, two office chairs, six black
     //    lockers with gold pulls along the back wall;
-    //  - the STORE (X 0.4..11.8, Z 25.2..31.6; the deliveries' door at the back, PERSONEL to the bar): black steel shelving
-    //    along both side walls loaded with crates of bottles, kegs and a pallet of crates by the deliveries' way, kept clear;
-    //  - the BAR'S BACK ROOM (X 28.2..39.6, the same): three drinks fridges with lit glass doors, shelving, the manager's desk
-    //    with a laptop and an office chair.
-    // Warm LED lines and downlights in all three, the stores' white tube lights.
+    //  - (2.12 02:24 owner: "zamykaj te zaplecze i magazyn, wyjebać go") the STORE (X 0.4..11.8, Z 25.2..31.6) and the BAR'S
+    //    BACK ROOM (X 28.2..39.6) are shut: their doors don't open and nothing is built behind them.
     static void PokojeObslugi(BraxChampionsMeshBatch b)
     {
         float h = H1 - Slab;
@@ -2708,50 +2711,9 @@ public static class BraxChampionsPuls
             }
             Oczka(b, x0, x1, z0, z1, h, 2f, 2f); W.Lampa("PULS | ochrona", P(30f, h - .6f, 3.7f) * K, 1.0f, 8f * K, new Color(1f, .9f, .78f)); Lampy++;
         }
-        // ---- the STORE and the BAR'S BACK ROOM (mirrored about X 20)
-        foreach (bool prawa in new[] { false, true })
-        {
-            float M(float x) => prawa ? PW - x : x;
-            float xa = Mathf.Min(M(Wall), M(StageX0 - .2f)), xb = Mathf.Max(M(Wall), M(StageX0 - .2f)), za = StageZ0 + .2f, zb = PD - Wall;
-            LiniaSufitu(b, xa, xb, za, zb, h);
-            for (float zl = za + 1.2f; zl < zb - .6f; zl += 2f) B(b, ledBialy, M(3f) - .6f, M(3f) + .6f, h - .04f, h - .02f, zl - .05f, zl + .05f);   // tube lights
-            for (float zl = za + 1.2f; zl < zb - .6f; zl += 2f) B(b, ledBialy, M(9f) - .6f, M(9f) + .6f, h - .04f, h - .02f, zl - .05f, zl + .05f);
-            W.Lampa(prawa ? "PULS | zaplecze baru" : "PULS | magazyn", P(M(6f), h - .6f, 28.4f) * K, 1.1f, 10f * K, new Color(1f, .95f, .88f)); Lampy++;
-            if (!prawa)
-            {
-                // the store: shelving along both side walls, kegs and a pallet of crates; the way from the deliveries' door
-                // (X 3..5.4) to PERSONEL (X 5..6.2) kept clear
-                for (float z = 25.6f; z < 29.9f; z += 1.75f) Regal(b, Wall + .03f, Wall + .03f + .6f / Skala, z, z + 1.6f, 2.2f);
-                for (float z = 25.6f; z < 29.9f; z += 1.75f) Regal(b, 11.8f - .03f - .6f / Skala, 11.8f - .03f, z, z + 1.6f, 2.2f);
-                for (int i = 0; i < 6; i++) Beczka(b, P(8.2f + (i % 3) * .42f / Skala, 0f, 26.0f + (i / 3) * .42f / Skala));
-                B(b, drewno, 8.0f, 8.0f + 1.2f / Skala, 0f, .14f, 29.4f, 29.4f + .8f / Skala);                           // the pallet
-                for (int r = 0; r < 3; r++)
-                    for (int i = 0; i < 6; i++) Skrzynka(b, P(8.0f + .2f / Skala + (i % 3) * .4f / Skala, .14f + r * .3f, 29.4f + .2f / Skala + (i / 3) * .4f / Skala));
-            }
-            else
-            {
-                // the bar's back room: three fridges against the stage's side wall, shelving along the back, the manager's desk
-                for (int i = 0; i < 3; i++)
-                {
-                    float fz = 26.0f + i * .7f / Skala;
-                    float fa = 28.2f, fb = fa + .65f / Skala;
-                    KB(b, czern, fa, fb, 0f, 1.95f, fz, fz + .65f / Skala - .01f);
-                    B(b, ledCieply, fb + .002f, fb + .004f, .1f, 1.85f, fz + .02f, fz + .63f / Skala);
-                    B(b, szkloDrzwi, fb + .01f, fb + .02f, .06f, 1.89f, fz + .01f, fz + .64f / Skala);
-                    for (int r = 0; r < 4; r++)
-                        for (int k = 0; k < 4; k++)
-                        {
-                            var bp = P(fb - .1f / Skala, .3f + r * .42f, fz + .08f / Skala + k * .13f / Skala);
-                            b.Cylinder(szklo[(k + r + i) % szklo.Length], bp, .035f, .22f, 10); b.Cylinder(szklo[(k + r + i) % szklo.Length], bp + Vector3.up * .22f, .013f, .08f, 8);
-                        }
-                }
-                for (float x = 29.8f; x < 36.5f; x += 1.75f) Regal(b, x, x + 1.6f, zb - .03f - .6f / Skala, zb - .03f, 2.2f);
-                const float ba = 37.3f, bb = 39.4f, bz = 29.2f;
-                KB(b, czern, ba, bb, 0f, .72f, bz, bz + .75f / Skala); B(b, blatStol, ba - .02f, bb + .02f, .72f, .76f, bz - .02f, bz + .75f / Skala + .02f);
-                BraxKatalog.Laptop(ctx, P(38.3f, .76f, bz + .3f / Skala), Vector3.back, 1);
-                FotelBiurowy(b, P(38.3f, 0f, bz - .5f / Skala), 0f);
-            }
-        }
+        // ---- the STORE and the BAR'S BACK ROOM: (2.12 02:24 owner "zamykaj te zaplecze i magazyn, wyjebać go") not built -
+        // their PERSONEL doors and the store's deliveries' door are shut for good, nothing behind them (about 150k triangles
+        // and two lights saved)
     }
     static void LiniaSufitu(BraxChampionsMeshBatch b, float x0, float x1, float z0, float z1, float h)
     {
@@ -2767,43 +2729,6 @@ public static class BraxChampionsPuls
                 b.Cylinder(kopulka, dp, .075f, .012f, 20, Quaternion.identity, false, true);
                 b.Cylinder(ledCieply, dp + Vector3.down * .002f, .055f, .004f, 20, Quaternion.identity, false, true);
             }
-    }
-    /// <summary>A black steel shelving unit (PLAN x0..x1, z0..z1, h metres): four uprights 40 mm, four shelves, each shelf
-    /// carrying crates of bottles every 0.45 m, the bottom one on the floor.</summary>
-    static void Regal(BraxChampionsMeshBatch b, float x0, float x1, float z0, float z1, float hh)
-    {
-        foreach (float x in new[] { x0 + .02f, x1 - .02f })
-            foreach (float z in new[] { z0 + .02f, z1 - .02f }) b.Box(kopulka, P(x, hh * .5f, z), new Vector3(.04f, hh, .04f), Quaternion.identity);
-        bool wzdluzZ = (z1 - z0) > (x1 - x0);
-        for (int i = 0; i < 4; i++)
-        {
-            float y = .12f + i * .62f;
-            B(b, kopulka, x0, x1, y - .02f, y, z0, z1);
-            float L = (wzdluzZ ? z1 - z0 : x1 - x0) * Skala;
-            for (float u = .25f; u < L - .2f; u += .45f)
-                if (((int)(u * 7f) + i) % 3 != 0)
-                    Skrzynka(b, wzdluzZ ? P((x0 + x1) * .5f, y, z0 + u / Skala) : P(x0 + u / Skala, y, (z0 + z1) * .5f));
-        }
-        W.Kolizja(P((x0 + x1) * .5f, hh * .5f, (z0 + z1) * .5f) * K, new Vector3((x1 - x0) * Skala, hh, (z1 - z0) * Skala) * K, Quaternion.identity);
-    }
-    /// <summary>A crate of 12 bottles: a black plastic crate 0.40 x 0.28 x 0.30 m, the bottles' necks and caps showing.</summary>
-    static void Skrzynka(BraxChampionsMeshBatch b, Vector3 p)
-    {
-        b.RoundedBox(obudowa, p + Vector3.up * .14f, new Vector3(.38f, .28f, .28f), .015f, Quaternion.identity, 1);
-        for (int i = 0; i < 4; i++)
-            for (int k = 0; k < 3; k++)
-            {
-                var np = p + new Vector3(-.13f + i * .087f, .28f, -.085f + k * .085f);
-                b.Cylinder(szklo[(i + k) % szklo.Length], np, .013f, .07f, 8); b.Cylinder(zloto, np + Vector3.up * .07f, .015f, .01f, 8);
-            }
-    }
-    /// <summary>A 50 l keg in black: a drum 0.40 m across and 0.60 m tall, two rolling rings, the coupler on its top.</summary>
-    static void Beczka(BraxChampionsMeshBatch b, Vector3 p)
-    {
-        b.Cylinder(kopulka, p, .2f, .6f, 20);
-        foreach (float y in new[] { .12f, .48f }) b.Cylinder(kopulka, p + Vector3.up * y, .208f, .03f, 20);
-        b.Cylinder(czern, p + Vector3.up * .6f, .04f, .05f, 10);
-        W.Kolizja((p + Vector3.up * .3f) * K, new Vector3(.4f, .6f, .4f) * K, Quaternion.identity);
     }
     /// <summary>An office chair: a five-star base on castors, a gas column, a leather seat and back (the club's leather),
     /// black arms. p on the floor, yaw the way it faces.</summary>

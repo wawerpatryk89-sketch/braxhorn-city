@@ -90,8 +90,21 @@ class Puls(unittest.TestCase):
         # back room's fridges, shelving and desk
         self.assertIn("PokojeObslugi(b);", SRC)
         ob = SRC[SRC.index("static void PokojeObslugi("):SRC.index("static void LiniaSufitu(")]
-        for t in ("BraxKatalog.Monitor(ctx,", "FotelBiurowy(b,", "Regal(b,", "Beczka(b,", "Skrzynka(b,", "BraxKatalog.Laptop(ctx,"):
+        for t in ("BraxKatalog.Monitor(ctx,", "FotelBiurowy(b,"):
             self.assertIn(t, ob)
+        # 02:24 "zamykaj te zaplecze i magazyn, wyjebać go": the store and the bar's back room not built, their PERSONEL doors
+        # and the store's deliveries' door shut for good (no BraxCityDoor), the shelving / kegs / crates helpers gone
+        for t in ("Regal(b,", "Beczka(b,", "Skrzynka(b,", "BraxKatalog.Laptop(ctx,", '"PULS | magazyn"', '"PULS | zaplecze baru"'):
+            self.assertNotIn(t, ob)
+        for t in ("static void Regal(", "static void Skrzynka(", "static void Beczka("):
+            self.assertNotIn(t, SRC)
+        self.assertIn('Drzwi(b, true, StageZ0, .2f, Mathf.Min(M(5f), M(6.2f)), Mathf.Max(M(5f), M(6.2f)), 0f, 2.2f, -1, "PERSONEL", true, false, false, null, false);', SRC)
+        self.assertIn("Drzwi(b, true, PD - .24f, .1f, 3f, 5.4f, .02f, 2.54f, -1, null, false, false, false, czern, false);", SRC)
+        drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
+        self.assertIn("Material skrz = null, bool otwierane = true)", drz)
+        self.assertLess(drz.index("if (!otwierane) { Drzwi_++; return; }"), drz.index("AddComponent<BraxCityDoor>()"))
+        # 02:30 the plates (PERSONEL, the balconies' WC) on the approach side, the frame's side - not inside the room
+        self.assertIn("float zOut = (wzdluzX ? 1f : -1f) * strona;", drz); self.assertIn("float mid = c + t * .5f, wf = strona > 0 ? c + t : c", drz)
         # 01:53 the backstage finished: rubber floor at the stage's level, a ceiling, panels, a lounge, a make-up counter with a
         # bulb mirror, a fridge, road cases, downlights
         self.assertIn("Zaplecze(b);", SRC)
