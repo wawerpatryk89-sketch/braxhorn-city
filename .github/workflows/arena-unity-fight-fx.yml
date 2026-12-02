@@ -21,6 +21,8 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Przebieg 12: finisher wyraznie (blysk, najazd x1,55, fala kurzu, zatrzymanie 0,25 s), glosy tylko w combo.
 # Przebieg 13: najazd kamery przy pierwszym ciosie combo, slad na podlodze, dzwieki do filmow (preview/dzwieki.csv + preview/audio).
 # Przebieg 14: zwykla walka jak w oryginale (iskry, material areny przy upadku, pyl spod stop) + proba strojow Braxa.
+# Przebieg 15-18 (reczne uruchomienia): glosy, maska strojow.
+# Przebieg 19: stroje w pelnej jakosci - tekstury zawodnikow NIE zmniejszane (jak w APK, 4096), zdjecia strojow z bliska 1500x2000.
 
 on:
   workflow_dispatch:
@@ -103,8 +105,8 @@ jobs:
               for f in files:
                   if f.lower().endswith('.png'):
                       p=os.path.join(base,f); im=Image.open(p)
-                      if max(im.size)>2048:
-                          im.thumbnail((2048,2048),Image.LANCZOS); im.save(p); print('2048',p)
+                      if max(im.size)>4096:  # przebieg 19: pelna jakosc jak w APK (wczesniej 2048)
+                          im.thumbnail((4096,4096),Image.LANCZOS); im.save(p); print('4096',p)
           PY
           du -sh arena/unity-arena/Assets
       - name: Areny jako nieruchome tlo (gracz Linux nie odtwarza H.264)
