@@ -85,7 +85,7 @@ class Puls(unittest.TestCase):
         # (a ticket window as the cloakroom opposite), the cashier's room clad as the corridor, its cabinets and downlights
         self.assertIn("const float cx0 = PortalX1, cx1 = PortalX1 + .5f, cz0 = 2.05f, cz1 = 4.55f;", SRC)
         self.assertNotIn("KB(b, marmurBar, 24.8f, 26.6f", SRC)
-        self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 4)
+        self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 8)   # the cashier's room 4, the backstage 4 (2.12 01:53)
         # 01:53 the backstage finished: rubber floor at the stage's level, a ceiling, panels, a lounge, a make-up counter with a
         # bulb mirror, a fridge, road cases, downlights
         self.assertIn("Zaplecze(b);", SRC)
