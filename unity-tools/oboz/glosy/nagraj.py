@@ -105,9 +105,18 @@ def main():
             if k != kto or tekst in jest:
                 continue
             plik = skrot(kto, tekst) + '.ogg'
-            torch.manual_seed(int(skrot(kto, tekst)[:6], 16))
-            w = m.generate(do_mowy(tekst), language_id='pl', audio_prompt_path=g['wzorzec'],
-                           exaggeration=g.get('emocje', .6), cfg_weight=g.get('cfg', .5))
+            w = None
+            for proba in range(4):                    # model czasem wpada w błąd tokenów — inne ziarno i jeszcze raz
+                try:
+                    torch.manual_seed(int(skrot(kto, tekst)[:6], 16) + proba * 7919)
+                    w = m.generate(do_mowy(tekst), language_id='pl', audio_prompt_path=g['wzorzec'],
+                                   exaggeration=g.get('emocje', .6), cfg_weight=g.get('cfg', .5))
+                    break
+                except Exception as e:  # noqa: BLE001
+                    print('PONOW', kto, tekst, type(e).__name__, flush=True)
+            if w is None:
+                print('POMINIETA', kto, tekst, flush=True)
+                continue
             with tempfile.TemporaryDirectory() as t:
                 wav = os.path.join(t, 'a.wav')
                 sf.write(wav, w.squeeze().cpu().numpy().astype(np.float32), m.sr)
