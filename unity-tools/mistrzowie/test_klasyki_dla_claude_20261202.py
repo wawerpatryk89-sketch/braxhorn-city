@@ -39,8 +39,10 @@ class RoundTrip(unittest.TestCase):
             (zrodla / "oryginal/sketchfab_muzeum/fiat_125p.glb").write_bytes(b"glTF" + os.urandom(9000))
             zrodla2 = tmp / "zrodla2"; (zrodla2 / "oryginal/gpt_wlasciciel").mkdir(parents=True)
             (zrodla2 / "oryginal/gpt_wlasciciel/fiat_125p_gpt.glb").write_bytes(b"glTF" + os.urandom(7000))
+            zrodla3 = tmp / "zrodla3"; (zrodla3 / "oryginal/gpt_wlasciciel").mkdir(parents=True)
+            (zrodla3 / "oryginal/gpt_wlasciciel/nysa_milicja_gpt.glb").write_bytes(b"glTF" + os.urandom(6000))
             kopie = {"braxhorn-sklep-klasyki-01": pack, "braxhorn-mistrzowie-stajnia-zrodla-20261202": zrodla,
-                     "braxhorn-mistrzowie-stajnia-zrodla-20261202-2": zrodla2}
+                     "braxhorn-mistrzowie-stajnia-zrodla-20261202-2": zrodla2, "braxhorn-mistrzowie-stajnia-zrodla-20261202-3": zrodla3}
             wzor = {n: {str(f.relative_to(d)): f.read_bytes() for f in d.rglob("*") if f.is_file()} for n, d in kopie.items()}
             W.PUB = pub; W.M.open_pack = lambda name, t: kopie.get(name); W.LISTA = tmp / "bez-listy.txt"
             self.assertEqual(W.PACKS, tuple(kopie))
@@ -113,16 +115,22 @@ class SourceOnlyPack(unittest.TestCase):
         """2.12 21:20: the Fiat 125p he sent (made by GPT) is in the repository, encrypted like every pack of his - a source,
         not a game pack (no target: the shop's installer and CI never stage it)"""
         import hashlib, json
-        d = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202-2"
-        m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
-        self.assertNotIn("target", m); self.assertIn("oryginal/gpt_wlasciciel/fiat_125p_gpt.glb", m["files"])
-        self.assertEqual(sorted(p.name for p in d.iterdir()), ["manifest.json"] + [p["name"] for p in m["parts"]] + ["recipient.crt", "recipient.pem.enc"])
-        for part in m["parts"]:
-            b = (d / part["name"]).read_bytes()
-            self.assertEqual(len(b), part["bytes"]); self.assertEqual(hashlib.sha256(b).hexdigest(), part["sha256"])
-            self.assertNotIn(b"glTF", b[:4096]); self.assertNotIn(b"fiat_125p", b)          # nothing readable
         k = ROOT / "unity-city/Prywatne/braxhorn-sklep-klasyki-01"
-        for f in ("recipient.crt", "recipient.pem.enc"): self.assertEqual((d / f).read_bytes(), (k / f).read_bytes())
+        for pack, pliki in (("braxhorn-mistrzowie-stajnia-zrodla-20261202-2", ("oryginal/gpt_wlasciciel/fiat_125p_gpt.glb",)),
+                            # 22:05: the Nysa MILICJA and the two 126p, and the Poly Haven textures their interiors were dressed with
+                            ("braxhorn-mistrzowie-stajnia-zrodla-20261202-3", ("oryginal/gpt_wlasciciel/nysa_milicja_gpt.glb", "oryginal/gpt_wlasciciel/maluch_126p_classic_gpt.glb",
+                                                                               "oryginal/gpt_wlasciciel/maluch_126p_tuning_gpt.glb", "oryginal/polyhaven_1k/leather_white_diff_1k.jpg"))):
+            d = ROOT / "unity-city/Prywatne" / pack
+            m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+            self.assertNotIn("target", m)
+            for f in pliki: self.assertIn(f, m["files"])
+            self.assertEqual(sorted(p.name for p in d.iterdir()), ["manifest.json"] + [p["name"] for p in m["parts"]] + ["recipient.crt", "recipient.pem.enc"])
+            for part in m["parts"]:
+                b = (d / part["name"]).read_bytes()
+                self.assertEqual(len(b), part["bytes"]); self.assertEqual(hashlib.sha256(b).hexdigest(), part["sha256"])
+                self.assertLessEqual(len(b), 100 * 1024 * 1024)                                # GitHub's limit of one file
+                self.assertNotIn(b"glTF", b[:4096]); self.assertNotIn(b"gpt_wlasciciel", b)     # nothing readable
+            for f in ("recipient.crt", "recipient.pem.enc"): self.assertEqual((d / f).read_bytes(), (k / f).read_bytes())
 
 
 class Workflow(unittest.TestCase):

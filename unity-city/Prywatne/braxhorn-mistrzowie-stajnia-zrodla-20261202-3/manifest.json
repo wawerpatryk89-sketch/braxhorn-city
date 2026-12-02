@@ -1,0 +1,30 @@
+{
+ "source": "Właściciel 02.12.2026 22:05: Nysa MILICJA i dwa Maluchy 126p zrobione przez GPT ('kolejne samochody, które są zaakceptowane'), zapisane bez zmian, oraz tekstury Poly Haven (CC0) użyte do wykończenia wnętrz na jego polecenie; opis w oryginal/ZRODLA-3.md",
+ "content": "oryginal/ (tylko źródła; bez 'target' - instalator sklepu i CI tej paczki nie stawiają)",
+ "format": "tar.gz -> openssl cms -encrypt -aes256 (DER) to recipient.crt (ten sam certyfikat co braxhorn-sklep-klasyki-01; klucz recipient.pem.enc chroniony przez KLUCZ) -> split 90 MB",
+ "tarSha256": "b5eaaa29e2910c7690881fca593388c70b69b3b41c16ea816190405a8beeff13",
+ "cmsSha256": "24178c253be3cba4228b1b2c5cc1d12629d055997e5ef8cf795aeb492613514e",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 76808629,
+   "sha256": "24178c253be3cba4228b1b2c5cc1d12629d055997e5ef8cf795aeb492613514e"
+  }
+ ],
+ "files": {
+  "oryginal/ZRODLA-3.md": "832b3e3d77f4a62404631effc73767cd17e320a7ea80549293366ca891d5098d",
+  "oryginal/gpt_wlasciciel/maluch_126p_classic_gpt.glb": "3ce3abe9921f3e12f46017a1b568c9b8ab420cac8e2d7ec6f4136e6f2819baa1",
+  "oryginal/gpt_wlasciciel/maluch_126p_tuning_gpt.glb": "35cc8cccfb18085548497f3a3ba55434af16f8e256676c82f4c4104791863a1c",
+  "oryginal/gpt_wlasciciel/nysa_milicja_gpt.glb": "1d1c9be793769f5b48f91802de9f582da922616137790fcf2a39499d1791cde8",
+  "oryginal/polyhaven_1k/leather_white_arm_1k.jpg": "e5fdcd8010a5a881229ec06fbc116974bdedd36464d20c6bef20ad4d42259542",
+  "oryginal/polyhaven_1k/leather_white_diff_1k.jpg": "4d916dfe89c9d2b88bf52e0c70c6a9798a5c29c8c2fcb6ba1ab7b7ded9ef3ed5",
+  "oryginal/polyhaven_1k/leather_white_nor_gl_1k.jpg": "51bdac4b76da70dc54c288cffea4ecaf837ebb6ed9264664bf5c9a1fc79aa074",
+  "oryginal/polyhaven_1k/polar_fleece_arm_1k.jpg": "7630d5941d9e5774ca4a5161e655492e091f6ca79da982961c090ead80968620",
+  "oryginal/polyhaven_1k/polar_fleece_diff_1k.jpg": "d3053dad0f9ea77c347a92ddd675d5d138bcace6f57e49beb4aedbd972381ea9",
+  "oryginal/polyhaven_1k/polar_fleece_nor_gl_1k.jpg": "2c698788b2586445419a5473404abfac2c8778001b7164e399e6ab17772f5558",
+  "oryginal/polyhaven_1k/poly_wool_herringbone_arm_1k.jpg": "f565985fe68d42b6638080c52628f13312b178001d758ef89fe76adb773fb227",
+  "oryginal/polyhaven_1k/poly_wool_herringbone_diff_1k.jpg": "fd889a46f617efd331e522e36b8ad2548e16e1cb018c001872f17537d7666af5",
+  "oryginal/polyhaven_1k/poly_wool_herringbone_nor_gl_1k.jpg": "314ac7c1b7c101a48106e05199bfdb24e33671e58a6ccb334249b441d8e8ac98"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

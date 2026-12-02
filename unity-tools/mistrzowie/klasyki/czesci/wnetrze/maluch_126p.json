@@ -1,0 +1,37 @@
+{
+ "dlugosc": 3.05,
+ "materialy": {
+  "Vinyl_custom": {
+   "tekstura": "leather_white",
+   "kafel": 0.3
+  },
+  "Door_trim": {
+   "tekstura": "leather_white",
+   "kafel": 0.3
+  },
+  "Dashboard_grained": {
+   "tekstura": "leather_white",
+   "kafel": 0.15
+  },
+  "Woven_fabric_custom": {
+   "tekstura": "poly_wool_herringbone",
+   "kafel": 0.27
+  },
+  "Carpet": {
+   "tekstura": "polar_fleece",
+   "kafel": 0.25
+  }
+ },
+ "wezly": {
+  "Steering_wheel": {
+   "material": "Kierownica | skóra (Poly Haven leather_white)",
+   "tekstura": "leather_white",
+   "kafel": 0.1,
+   "kolor": [
+    0.022,
+    0.02,
+    0.018
+   ]
+  }
+ }
+}
