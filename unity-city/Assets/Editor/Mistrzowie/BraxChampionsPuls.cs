@@ -1470,9 +1470,9 @@ public static class BraxChampionsPuls
             foreach (float sz in new[] { -1f, 1f })
             {
                 var f = L(sx * (hw - .07f), 0f, sz * (hd - .07f));
-                b.Cylinder(zloto, f, .024f, .012f, 12, rot, true);
+                b.Cylinder(zloto, f, .024f, .012f, 8, rot, true);
                 b.Lathe(orzech, f + Vector3.up * .012f, new[] { new Vector2(.022f, 0f), new Vector2(.026f, .025f), new Vector2(.031f, .05f), new Vector2(.034f, .066f),
-                                                               new Vector2(.034f, y0 - .012f), new Vector2(0f, y0 - .012f) }, 12, rot, false, false);
+                                                               new Vector2(.034f, y0 - .012f), new Vector2(0f, y0 - .012f) }, 8, rot, false, false);
             }
         // the body: the base under the seat, the back's shell, the arms - each a soft leather cushion with rounded edges
         Cu(-hw, hw, y0, .30f, -hd, hd, .03f, .006f, 1, 1);
@@ -1482,14 +1482,14 @@ public static class BraxChampionsPuls
         Cu(-hw + ar + .005f, hw - ar - .005f, .30f, .46f, -hd + bt + .005f, hd - .01f, .05f, .02f, 2, 1, false);   // the seat cushion
         // the rolled tops: along the back and down both arms, a ball at each back corner
         float zr = -hd + bt * .5f, xa = hw - ar * .5f, yr = Ht - rr;
-        b.Tube(skora, L(-xa, yr, zr), L(xa, yr, zr), rr, 12);
+        b.Tube(skora, L(-xa, yr, zr), L(xa, yr, zr), rr, 10);
         foreach (float sx in new[] { -1f, 1f })
         {
-            b.Tube(skora, L(sx * xa, yr, zr), L(sx * xa, yr, hd - .03f), rr, 12);
-            b.Lathe(skora, L(sx * xa, yr - rr, zr), new[] { new Vector2(0f, 0f), new Vector2(rr * .7f, rr * .29f), new Vector2(rr, rr), new Vector2(rr * .7f, rr * 1.71f), new Vector2(0f, 2f * rr) }, 12, rot, false, false);
+            b.Tube(skora, L(sx * xa, yr, zr), L(sx * xa, yr, hd - .03f), rr, 10);
+            b.Lathe(skora, L(sx * xa, yr - rr, zr), new[] { new Vector2(0f, 0f), new Vector2(rr * .7f, rr * .29f), new Vector2(rr, rr), new Vector2(rr * .7f, rr * 1.71f), new Vector2(0f, 2f * rr) }, 10, rot, false, false);
             // the arm's front: a round scroll with a button at its heart
             var sc = L(sx * xa, .52f, hd - .02f);
-            b.Cylinder(skora, sc, .1f, .02f, 20, rot * Quaternion.Euler(90f, 0f, 0f), true, true);
+            b.Cylinder(skora, sc, .1f, .02f, 14, rot * Quaternion.Euler(90f, 0f, 0f), true, true);
             b.Cylinder(skora, sc + rot * Vector3.forward * .02f, .014f, .008f, 8, rot * Quaternion.Euler(90f, 0f, 0f), true);
         }
         // the deep buttoning: a diamond quilt over a face from `a` along ua (w) and up (ya..ya+h), swelling off it towards n
@@ -1510,17 +1510,17 @@ public static class BraxChampionsPuls
                     float x = cw * (i + .5f * j), yy = ch * .5f * j;
                     if (x < .05f || x > w - .05f || yy > h - .03f) continue;
                     var q = a + ua * x + Vector3.up * (ya + yy) + n * (G(x, yy) - .004f);
-                    b.Cylinder(skora, L(q.x, q.y, q.z), .011f, .01f, 6, rot * Quaternion.LookRotation(n) * Quaternion.Euler(90f, 0f, 0f), true);
+                    b.Cylinder(skora, L(q.x, q.y, q.z), .011f, .01f, 4, rot * Quaternion.LookRotation(n) * Quaternion.Euler(90f, 0f, 0f), true);
                 }
         }
         float hp = yr - .46f;                                                       // the quilted height: the seat's top to the roll
         Pik(new Vector3(-hw + ar, 0f, -hd + bt), Vector3.right, Vector3.forward, Sz - 2f * ar, .46f, hp);
         Pik(new Vector3(-hw + ar, 0f, hd - .04f), Vector3.back, Vector3.right, Gl - bt - .04f, .46f, hp);
         Pik(new Vector3(hw - ar, 0f, -hd + bt), Vector3.forward, Vector3.left, Gl - bt - .04f, .46f, hp);
-        // brass nailheads along the foot of the front and the sides
-        for (float x = -hw + .03f; x <= hw - .03f; x += .045f) b.Cylinder(zloto, L(x, .14f, hd + .001f), .0075f, .004f, 5, rot * Quaternion.Euler(90f, 0f, 0f), true);
+        // brass nailheads along the foot of the front and the sides (2.12 the phone's budget: every 6 cm, 4 sides - 50 chairs)
+        for (float x = -hw + .03f; x <= hw - .03f; x += .06f) b.Cylinder(zloto, L(x, .14f, hd + .001f), .0075f, .004f, 4, rot * Quaternion.Euler(90f, 0f, 0f), true);
         foreach (float sx in new[] { -1f, 1f })
-            for (float z = -hd + .03f; z <= hd - .03f; z += .045f) b.Cylinder(zloto, L(sx * (hw + .001f), .14f, z), .0075f, .004f, 5, rot * Quaternion.Euler(0f, 0f, -90f * sx), true);
+            for (float z = -hd + .03f; z <= hd - .03f; z += .06f) b.Cylinder(zloto, L(sx * (hw + .001f), .14f, z), .0075f, .004f, 4, rot * Quaternion.Euler(0f, 0f, -90f * sx), true);
         W.Kolizja(L(0f, .37f, 0f) * K, new Vector3(Sz, .74f, Gl) * K, rot);
         W.Siedzisko(L(0f, .46f, .08f) * K, rot * Vector3.forward, "PULS | fotel"); Fotele++;
     }
@@ -1611,6 +1611,8 @@ public static class BraxChampionsPuls
     /// roundel with a trefoil in each corner over the arch. o = the middle of its footprint, a = its side (m).</summary>
     static void Stolik(BraxChampionsMeshBatch b, Vector3 o, Quaternion rot, float a, float nieuzywane, bool vip, int butelek)
     {
+        // (2.12 03:22 the phone's budget: ~47 tables were 393k triangles, now ~240k) the carving's 1-2 cm members with fewer
+        // sides - the arch 4, its drops 4, the roundels and trefoils 3, the frame and capitals one bevel: the same shapes
         float s = a / 1.443f;                                                      // (1.084 m: x 0.751)
         Vector3 L(float x, float y, float z) => o + rot * new Vector3(x * s, y * s, z * s);
         const float A = 1.443f * .5f, H = .559f, ram = .085f, nog = .115f, wc = .045f;
@@ -1618,8 +1620,8 @@ public static class BraxChampionsPuls
         // the top: the moulded frame, the panel 1.4 cm lower, the stepped moulding under the frame
         foreach (float z in new[] { -1f, 1f })
         {
-            b.RoundedBox(orzech, L(0f, H - .0375f, z * (A - ram * .5f)), new Vector3(2f * A, .075f, ram) * s, .012f * s, rot, 2);
-            b.RoundedBox(orzech, L(z * (A - ram * .5f), H - .0375f, 0f), new Vector3(ram, .075f, 2f * A - 2f * ram) * s, .012f * s, rot, 2);
+            b.RoundedBox(orzech, L(0f, H - .0375f, z * (A - ram * .5f)), new Vector3(2f * A, .075f, ram) * s, .012f * s, rot, 1);
+            b.RoundedBox(orzech, L(z * (A - ram * .5f), H - .0375f, 0f), new Vector3(ram, .075f, 2f * A - 2f * ram) * s, .012f * s, rot, 1);
         }
         b.Box(blatStol, L(0f, H - .014f - .03f, 0f), new Vector3(2f * A - 2f * ram + .01f, .06f, 2f * A - 2f * ram + .01f) * s, rot, false);
         b.RoundedBox(orzech, L(0f, H - .075f - .008f, 0f), new Vector3(2f * A - .04f, .016f, 2f * A - .04f) * s, .006f * s, rot, 1);
@@ -1629,7 +1631,7 @@ public static class BraxChampionsPuls
             {
                 var os = L(sx * xn, 0f, sz * xn);
                 Slupek(b, orzech, os, rot, .30f * s, .47f * s, nog * .5f * s, nog * .5f * s);
-                b.RoundedBox(orzech, L(sx * xn, .285f, sz * xn), new Vector3(.14f, .03f, .14f) * s, .008f * s, rot, 2);
+                b.RoundedBox(orzech, L(sx * xn, .285f, sz * xn), new Vector3(.14f, .03f, .14f) * s, .008f * s, rot, 1);
                 Slupek(b, orzech, os, rot, .012f * s, .27f * s, .0425f * s, .06f * s);
                 b.RoundedBox(orzech, L(sx * xn, .006f, sz * xn), new Vector3(.092f, .012f, .092f) * s, .004f * s, rot, 1);
             }
@@ -1643,32 +1645,32 @@ public static class BraxChampionsPuls
             var q = rot * Quaternion.Euler(0f, 90f * k, 0f);
             Vector3 Lk(float t, float y, float d) => o + q * new Vector3(t * s, y * s, d * s);
             float d0 = A - .075f;                                                  // the arch's plane, near the legs' outer faces
-            const int n = 12;
+            const int n = 10;
             for (int i = 0; i < n; i++)
             {
                 float t0 = -c + 2f * c * i / n, t1 = -c + 2f * c * (i + 1) / n;
-                b.Tube(orzech, Lk(t0, Yl(t0), d0), Lk(t1, Yl(t1), d0), .021f * s, 6);
+                b.Tube(orzech, Lk(t0, Yl(t0), d0), Lk(t1, Yl(t1), d0), .021f * s, 4);
             }
             for (int i = 0; i < 7; i++)
             {
                 float t = -c + 2f * c * (i + .5f) / 7f, y = Yl(t) - .015f;
-                b.Lathe(orzech, Lk(t, y - .122f, d0), kropla, 6, q, false, false);
+                b.Lathe(orzech, Lk(t, y - .122f, d0), kropla, 4, q, false, false);
             }
             foreach (float sg in new[] { -1f, 1f })
             {
-                float tc = sg * (c - .07f), yc2 = .41f; const int m = 10;
+                float tc = sg * (c - .07f), yc2 = .41f; const int m = 8;
                 for (int i = 0; i < m; i++)
                 {
                     float a0 = i * Mathf.PI * 2f / m, a1 = (i + 1) * Mathf.PI * 2f / m;
-                    b.Tube(orzech, Lk(tc + Mathf.Cos(a0) * .045f, yc2 + Mathf.Sin(a0) * .045f, d0), Lk(tc + Mathf.Cos(a1) * .045f, yc2 + Mathf.Sin(a1) * .045f, d0), .008f * s, 4);
+                    b.Tube(orzech, Lk(tc + Mathf.Cos(a0) * .045f, yc2 + Mathf.Sin(a0) * .045f, d0), Lk(tc + Mathf.Cos(a1) * .045f, yc2 + Mathf.Sin(a1) * .045f, d0), .008f * s, 3);
                 }
                 for (int l = 0; l < 3; l++)
                 {
                     float al = Mathf.PI * .5f + l * Mathf.PI * 2f / 3f, lx = tc + Mathf.Cos(al) * .02f, ly = yc2 + Mathf.Sin(al) * .02f;
-                    for (int i = 0; i < 6; i++)
+                    for (int i = 0; i < 5; i++)
                     {
-                        float a0 = i * Mathf.PI / 3f, a1 = (i + 1) * Mathf.PI / 3f;
-                        b.Tube(orzech, Lk(lx + Mathf.Cos(a0) * .016f, ly + Mathf.Sin(a0) * .016f, d0), Lk(lx + Mathf.Cos(a1) * .016f, ly + Mathf.Sin(a1) * .016f, d0), .005f * s, 4);
+                        float a0 = i * Mathf.PI * .4f, a1 = (i + 1) * Mathf.PI * .4f;
+                        b.Tube(orzech, Lk(lx + Mathf.Cos(a0) * .016f, ly + Mathf.Sin(a0) * .016f, d0), Lk(lx + Mathf.Cos(a1) * .016f, ly + Mathf.Sin(a1) * .016f, d0), .005f * s, 3);
                     }
                 }
             }
@@ -2908,9 +2910,9 @@ public static class BraxChampionsPuls
             if (W.Grupa) BraxChampionsMirror.Wall("PULS | zaplecze: lustro z żarówkami", P(mx, my, z1 - .03f) * K, Vector3.back, mw * K, mh * K, czern);
             B(b, czern, mx - (mw * .5f + .12f) / Skala, mx + (mw * .5f + .12f) / Skala, my - mh * .5f - .12f, my + mh * .5f + .12f, z1 - .025f, z1 - .015f);   // the frame board
             for (int i = 0; i < 8; i++)                                                                   // the bulbs: 8 along the top, 5 a side
-                b.RoundedBox(ledCieply, P(mx + (-mw * .5f + .15f + i * (mw - .3f) / 7f) / Skala, my + mh * .5f + .06f, z1 - .06f), Vector3.one * .07f, .035f, Quaternion.identity, 3);
+                b.RoundedBox(ledCieply, P(mx + (-mw * .5f + .15f + i * (mw - .3f) / 7f) / Skala, my + mh * .5f + .06f, z1 - .06f), Vector3.one * .07f, .035f, Quaternion.identity, 2);
             foreach (float sg in new[] { -1f, 1f })
-                for (int i = 0; i < 5; i++) b.RoundedBox(ledCieply, P(mx + sg * (mw * .5f + .06f) / Skala, my - mh * .5f + .1f + i * (mh - .2f) / 4f, z1 - .06f), Vector3.one * .07f, .035f, Quaternion.identity, 3);
+                for (int i = 0; i < 5; i++) b.RoundedBox(ledCieply, P(mx + sg * (mw * .5f + .06f) / Skala, my - mh * .5f + .1f + i * (mh - .2f) / 4f, z1 - .06f), Vector3.one * .07f, .035f, Quaternion.identity, 2);
             foreach (float hx in new[] { 19.4f, 21.2f }) Hoker(b, P(hx, y, 30.7f), Vector3.forward);
         }
         // the drinks fridge: a black body, a lit glass door, three shelves of bottles
@@ -3004,7 +3006,7 @@ public static class BraxChampionsPuls
             for (int i = 0; i < 6; i++)
             {
                 float a = (i + .5f) * Mathf.PI / 3f;
-                b.Cylinder(stal, c + (ux * Mathf.Cos(a) + vy * Mathf.Sin(a)) * rb + n * f, .0075f * s, .005f * s, 6, rN, true);
+                b.Cylinder(stal, c + (ux * Mathf.Cos(a) + vy * Mathf.Sin(a)) * rb + n * f, .0075f * s, .005f * s, 4, rN, true);   // (2.12 the budget: 4 sides, 15 mm bolts)
             }
             float zo = p.otwor - .002f * s, sr = (zo + p.rant) * .5f, rr = (zo - p.rant) * .5f; var zaw = new Vector2[7];
             for (int i = 0; i < 7; i++) { float a = i * Mathf.PI / 6f; zaw[i] = new Vector2(sr + rr * Mathf.Cos(a), rr * .85f * Mathf.Sin(a)); }
@@ -3039,7 +3041,7 @@ public static class BraxChampionsPuls
         foreach (float su in new[] { -1f, 1f })
             foreach (float sv in new[] { -1f, 1f })
                 foreach (float zc in new[] { -.03f, -D + .03f })
-                    b.RoundedBox(kopulka, L(su * (W * .5f - .025f), sv * (H * .5f - .025f), zc), Rm(.07f, .07f, .07f), .018f * s, q, 2);   // the corner protectors
+                    b.RoundedBox(kopulka, L(su * (W * .5f - .025f), sv * (H * .5f - .025f), zc), Rm(.07f, .07f, .07f), .018f * s, q, 1);   // the corner protectors
         if (typ != Glowna)
             foreach (float su in new[] { -1f, 1f })
             {
@@ -3084,7 +3086,7 @@ public static class BraxChampionsPuls
             foreach (float cu in new[] { -.305f, .305f }) Otwor(G21, cu, 0f, .30f, .65f, 0);
             Prost(-iu, -.605f, -.3f, .3f); Prost(-.005f, .005f, -.3f, .3f); Prost(.605f, iu, -.3f, .3f); Prost(-iu, iu, -iv, -.3f); Prost(-iu, iu, .3f, iv);
             foreach (float su in new[] { -1f, 1f })
-                foreach (float sv in new[] { -1f, 1f }) b.RoundedBox(stal, L(su * (W * .5f - .028f), sv * (H * .5f - .028f), -.028f), Vector3.one * .07f * s, .022f * s, q, 2);
+                foreach (float sv in new[] { -1f, 1f }) b.RoundedBox(stal, L(su * (W * .5f - .028f), sv * (H * .5f - .028f), -.028f), Vector3.one * .07f * s, .022f * s, q, 1);
             foreach (float su in new[] { -1f, 1f })
                 foreach (float zf in new[] { -.14f, -D + .14f }) b.Cylinder(guma, L(su * (W * .5f - .14f), -H * .5f - .015f, zf), .035f * s, .015f * s, 10, q, true, true);
         }

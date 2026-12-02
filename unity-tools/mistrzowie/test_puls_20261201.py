@@ -253,7 +253,7 @@ class Puls(unittest.TestCase):
         self.assertIn("foreach (float zl in new[] { 10f, 14f, 18f })", SRC)
         self.assertIn("Loza(b, M(xl), y, z + s * dz, prawa ? -90f : 90f, p == 2, StolA, StolA);", SRC)
         stol = SRC[SRC.index("static void Stolik("):SRC.index("static void Doniczka(")]
-        for t in ("float s = a / 1.443f;", "Slupek(b, orzech, os, rot,", "b.Lathe(orzech, Lk(t, y - .122f, d0), kropla, 6, q, false, false);", "b.Box(blatStol,"):
+        for t in ("float s = a / 1.443f;", "Slupek(b, orzech, os, rot,", "b.Lathe(orzech, Lk(t, y - .122f, d0), kropla, 4, q, false, false);", "b.Box(blatStol,"):
             self.assertIn(t, stol)
         self.assertIn('blatStol = BraxChampionsFoundation.SourceMaterialMaps("puls_nero", "nero_marquina", "marble_rock_02", .9f, Color.white);', SRC)
         self.assertNotIn("R.Sofa", SRC)
@@ -461,7 +461,7 @@ class Puls(unittest.TestCase):
         self.assertNotIn("R.Fotel", SRC)
         self.assertEqual(gal.count("FotelKlubowy(b, P(M("), 3)
         fk = SRC[SRC.index("static void FotelKlubowy("):SRC.index("static void SofaWelur(")]
-        for t in ("const float Sz = .96f, Gl = .90f", "Pik(", "b.Tube(skora, L(-xa, yr, zr), L(xa, yr, zr), rr, 12);", 'W.Siedzisko(L(0f, .46f, .08f) * K, rot * Vector3.forward, "PULS | fotel"); Fotele++;'):
+        for t in ("const float Sz = .96f, Gl = .90f", "Pik(", "b.Tube(skora, L(-xa, yr, zr), L(xa, yr, zr), rr, 10);", 'W.Siedzisko(L(0f, .46f, .08f) * K, rot * Vector3.forward, "PULS | fotel"); Fotele++;'):
             self.assertIn(t, fk)
         self.assertIn('skora = BraxChampionsFoundation.LibraryLeather("puls_skora_czarna", Color.white);', SRC)
         # (23:07 his pictures of club PA, "te okrągłe widać, te bębny w innym kolorze ... żeby one drżały") black PA cabinets
