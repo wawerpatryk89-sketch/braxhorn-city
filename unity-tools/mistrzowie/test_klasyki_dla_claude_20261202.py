@@ -1,0 +1,94 @@
+"""MIASTO MISTRZÓW - 2.12.2026 (owner 16:44 "Tak, puszczaj"): etap=klasyki opens the owner's classics pack in Actions and
+hands it to the executor encrypted for him alone (klasyki/wyjmij_dla_claude.py). Checked here: the round trip (a stand-in
+pack encrypted, then opened with the matching private key byte for byte), nothing readable in the output, and the
+workflow job isolated - no Unity, no APK, no other job running with it."""
+import importlib.util
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+WF = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text(encoding="utf-8")
+SKRYPT = ROOT / "unity-tools/mistrzowie/klasyki/wyjmij_dla_claude.py"
+
+
+def job(name):
+    i = WF.index("\n  " + name + ":\n")
+    j = re.search(r"\n  [a-z][a-z0-9_-]*:\n", WF[i + 1:])
+    return WF[i:i + 1 + j.start()] if j else WF[i:]
+
+
+class RoundTrip(unittest.TestCase):
+    def test_encrypted_for_the_key_and_back(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            priv, pub = tmp / "priv.pem", tmp / "pub.pem"
+            subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", str(priv)], check=True, capture_output=True)
+            subprocess.run(["openssl", "pkey", "-in", str(priv), "-pubout", "-out", str(pub)], check=True, capture_output=True)
+            pack = tmp / "pack"; (pack / "oryginal").mkdir(parents=True); (pack / "pojazdy_klasyki_01").mkdir()
+            (pack / "oryginal/nysa_bus_tripo.glb").write_bytes(os.urandom(70000))
+            (pack / "pojazdy_klasyki_01/klasyk_nysa_bus_korpus.glb").write_bytes(b"glTF" + os.urandom(5000))
+            spec = importlib.util.spec_from_file_location("wyjmij", SKRYPT); W = importlib.util.module_from_spec(spec)
+            sys.path.insert(0, str(SKRYPT.parent)); spec.loader.exec_module(W)
+            W.PUB = pub; W.M.open_pack = lambda name, t: pack if name == "braxhorn-sklep-klasyki-01" else None
+            out = tmp / "out"; os.environ["KLUCZ"] = "test"; argv = sys.argv
+            try:
+                sys.argv = ["x", str(out)]; self.assertEqual(W.main(), 0)
+            finally:
+                sys.argv = argv; os.environ.pop("KLUCZ", None)
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["klasyki.tar.enc", "klucz.enc", "sha256.txt"])
+            blob = (out / "klasyki.tar.enc").read_bytes()
+            self.assertTrue(blob.startswith(b"Salted__"))
+            self.assertNotIn(b"nysa_bus_tripo", blob)                       # no readable name, no readable byte
+            k = tmp / "k"
+            subprocess.run(["openssl", "pkeyutl", "-decrypt", "-inkey", str(priv), "-pkeyopt", "rsa_padding_mode:oaep",
+                            "-pkeyopt", "rsa_oaep_md:sha256", "-in", str(out / "klucz.enc"), "-out", str(k)], check=True, capture_output=True)
+            back = tmp / "back"; back.mkdir()
+            dec = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-md", "sha256", "-pass",
+                                  "file:" + str(k), "-in", str(out / "klasyki.tar.enc")], check=True, capture_output=True).stdout
+            subprocess.run(["tar", "-x", "-C", str(back)], input=dec, check=True)
+            for f in ("oryginal/nysa_bus_tripo.glb", "pojazdy_klasyki_01/klasyk_nysa_bus_korpus.glb"):
+                self.assertEqual((back / f).read_bytes(), (pack / f).read_bytes())
+            # a key that is not the executor's opens nothing
+            other = tmp / "other.pem"
+            subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", str(other)], check=True, capture_output=True)
+            r = subprocess.run(["openssl", "pkeyutl", "-decrypt", "-inkey", str(other), "-pkeyopt", "rsa_padding_mode:oaep",
+                                "-pkeyopt", "rsa_oaep_md:sha256", "-in", str(out / "klucz.enc")], capture_output=True)
+            self.assertNotEqual(r.returncode, 0)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_public_key_only(self):
+        pub = (ROOT / "unity-tools/mistrzowie/klasyki/odbiorca_claude_pub.pem").read_text()
+        self.assertTrue(pub.startswith("-----BEGIN PUBLIC KEY-----"))
+        for p in (ROOT / "unity-tools/mistrzowie/klasyki").iterdir():
+            self.assertNotIn("PRIVATE KEY", p.read_text(errors="ignore") if p.is_file() and p.suffix in (".pem", ".key", ".txt") else "")
+
+
+class Workflow(unittest.TestCase):
+    def test_the_choice_and_the_isolation(self):
+        self.assertIn("options: [apk, sceny, aktualizacja, biblioteka, klasyki]", WF)
+        self.assertIn("inputs.etap != 'biblioteka' && inputs.etap != 'klasyki'", job("exploration-apk"))
+        self.assertIn("inputs.etap == 'aktualizacja'", job("champions-content-update"))
+        self.assertIn("inputs.recovery_run != ''", job("recover-existing-apk"))
+        j = job("classics-for-executor")
+        self.assertIn("if: ${{ inputs.etap == 'klasyki' && inputs.recovery_run == '' }}", j)
+        self.assertNotIn("unity-builder", j)
+        self.assertNotIn("BuildPlayer", j)
+        for t in ("unity-city/Prywatne/braxhorn-sklep-klasyki-01/", "unity-tools/mistrzowie/install_owner_media.py",
+                  "unity-tools/mistrzowie/klasyki/wyjmij_dla_claude.py", "unity-tools/mistrzowie/klasyki/odbiorca_claude_pub.pem",
+                  "KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}", "retention-days: 3", "persist-credentials: false"):
+            self.assertIn(t, j)
+        # only the encrypted files go up
+        self.assertIn("klasyki-dla-claude/klasyki.tar.enc", j)
+        self.assertIn("klasyki-dla-claude/klucz.enc", j)
+        self.assertIn("(inputs.etap == 'biblioteka' || inputs.etap == 'klasyki') && format('-{0}', inputs.etap) || ''", WF)
+
+
+if __name__ == "__main__":
+    unittest.main()
