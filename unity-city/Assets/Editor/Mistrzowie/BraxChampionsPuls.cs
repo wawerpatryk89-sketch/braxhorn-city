@@ -2257,9 +2257,18 @@ public static class BraxChampionsPuls
         for (int i = 0; i < 4; i++)
         {
             float a = i * Mathf.PI * .5f + Mathf.PI * .25f; var p = c + new Vector3(Mathf.Cos(a) * 5.5f * Skala, 0f, Mathf.Sin(a) * 5.5f * Skala);
-            b.Tube(czern, p + Vector3.up * .3f, new Vector3(p.x, RoofB, p.z), .02f, 6);
+            Slup(p + Vector3.up * .15f, new Vector3(p.x, RoofB, p.z));
         }
-        foreach (float x in new[] { StageX0 + 2f, StageX1 - 2f }) b.Tube(czern, P(x, yr + .3f, StageZ0 + .3f), P(x, RoofB - FFL0, StageZ0 + .3f), .02f, 6);
+        // (2.12 01:27 "na sztywnym, przymocowane do sufitu") the trusses carry the flown speakers, so they stand on rigid black
+        // square columns 120 x 120 mm from the roof's slab (a plate 400 x 400 mm at each end), not on rods; the stage truss on
+        // four, two of them over the speakers
+        foreach (float x in new[] { StageX0 + .5f, StageX0 + 2f, StageX1 - 2f, StageX1 - .5f }) Slup(P(x, yr + .15f, StageZ0 + .3f), P(x, RoofB - FFL0, StageZ0 + .3f));
+        void Slup(Vector3 a, Vector3 e)
+        {
+            b.Box(czern, (a + e) * .5f, new Vector3(.12f, e.y - a.y, .12f), Quaternion.identity);
+            b.Box(kopulka, e + Vector3.down * .01f, new Vector3(.4f, .02f, .4f), Quaternion.identity);
+            b.Box(kopulka, a + Vector3.up * .01f, new Vector3(.3f, .02f, .3f), Quaternion.identity);
+        }
         // a violet ring of light inside the truss ring (the board's lit circle over the floor)
         for (int i = 0; i < 48; i++)
         {
@@ -2643,33 +2652,35 @@ public static class BraxChampionsPuls
         b.RoundedBox(ekranDj, sc + qe * new Vector3(0f, 0f, .0045f), new Vector3(.30f, .19f, .001f), .001f, qe, 1);
     }
 
-    /// <summary>A chain hoist flying a speaker from the truss (2.12 01:22): the hook and a shackle on the truss's bottom chord at
-    /// `sufit`, the motor (0.30 x 0.46 x 0.32 m, black) under it with its chain bag, the load chain of black steel links
-    /// (90 x 40 mm, each turned 90 degrees to the last) down to a shackle at `pick`, a steel safety 4 mm beside it.</summary>
-    static void WciagnikLancuchowy(BraxChampionsMeshBatch b, Vector3 pick, float sufit, float yaw)
+    /// <summary>A flown speaker held rigid (2.12 01:27, owner: no cables, no chains - "by latały"): the stage truss's chord at
+    /// height `sufit` over the stage's front (Z = StageZ0 + 0.3), a clamp beam 100 x 100 mm from it to each pick, a drop tube
+    /// 100 x 100 mm down to the pick with plates top and bottom, an X of steel flats 60 x 10 mm between the two drops, and a
+    /// raking strut 80 x 80 mm from the cabinet's top front edge (`przod`) back up to the chord. All black (no grey).</summary>
+    static void ZawieszenieSztywne(BraxChampionsMeshBatch b, Vector3 pickL, Vector3 pickP, Vector3 przod, float sufit)
     {
-        var q = Quaternion.Euler(0f, yaw, 0f); var bok = q * Vector3.right; var tyl = q * Vector3.back;
-        var hak = new Vector3(pick.x, sufit, pick.z);
-        b.Tube(czern, hak + Vector3.down * .02f - bok * .05f, hak + Vector3.down * .02f + bok * .05f, .012f, 8);          // the shackle's pin on the chord
-        foreach (float sx in new[] { -1f, 1f }) b.Tube(czern, hak + bok * sx * .05f + Vector3.down * .02f, hak + bok * sx * .02f + Vector3.down * .10f, .01f, 6);
-        b.Tube(czern, hak + Vector3.down * .10f, hak + Vector3.down * .16f, .014f, 6);                                    // the hook
-        var silnik = hak + Vector3.down * (.16f + .23f);
-        b.RoundedBox(obudowa, silnik, new Vector3(.30f, .46f, .32f), .04f, q, 2);                                         // the motor
-        b.Cylinder(kopulka, silnik + bok * .15f, .08f, .04f, 16, q * Quaternion.Euler(0f, 0f, -90f), true);              // its brake cover
-        b.Cylinder(guma, silnik + tyl * .24f + Vector3.down * .12f, .11f, .30f, 14, q, true, true);                      // the chain bag
-        float yGora = silnik.y - .23f, yDol = pick.y + .06f;
-        if (yGora - yDol > .1f)
+        float zK = P(0f, 0f, StageZ0 + .3f).z, yB = sufit - .05f;                       // the truss's middle line, the clamp beams' axis
+        void Belka(Vector3 a, Vector3 e, float bok)                                      // a square steel member from a to e
         {
-            int n = Mathf.FloorToInt((yGora - yDol) / .07f);
-            for (int k = 0; k < n; k++)
-            {
-                var c = new Vector3(pick.x, yGora - .045f - k * .07f, pick.z);
-                b.RoundedBox(czern, c, new Vector3(.04f, .09f, .012f), .006f, q * Quaternion.Euler(0f, k % 2 == 0 ? 0f : 90f, 0f), 1);
-            }
-            b.Tube(czern, new Vector3(pick.x, yGora, pick.z) + bok * .06f, new Vector3(pick.x, yDol, pick.z) + bok * .06f, .004f, 4);   // the safety
+            var d = e - a; float l = d.magnitude; if (l < 1e-3f) return;
+            b.Box(czern, (a + e) * .5f, new Vector3(bok, bok, l), Quaternion.LookRotation(d / l, Mathf.Abs(d.y / l) > .95f ? Vector3.forward : Vector3.up));
         }
-        foreach (float sx in new[] { -1f, 1f }) b.Tube(czern, pick + bok * sx * .03f + Vector3.up * .06f, pick + bok * sx * .03f, .009f, 6);   // the shackle on the frame
-        b.Tube(czern, pick + Vector3.up * .06f - bok * .03f, pick + Vector3.up * .06f + bok * .03f, .009f, 6);
+        Vector3 Gora(Vector3 pk) => new Vector3(pk.x, yB, pk.z);
+        foreach (var pk in new[] { pickL, pickP })
+        {
+            Belka(new Vector3(pk.x, yB, zK - .2f), new Vector3(pk.x, yB, pk.z + (pk.z > zK ? .08f : -.08f)), .1f);   // the clamp beam
+            b.Box(kopulka, new Vector3(pk.x, sufit + .01f, zK), new Vector3(.18f, .02f, .36f), Quaternion.identity);   // its clamp on the chord
+            Belka(Gora(pk) + Vector3.down * .05f, pk + Vector3.up * .02f, .1f);                                   // the drop
+            b.Box(kopulka, pk + Vector3.up * .01f, new Vector3(.2f, .02f, .2f), Quaternion.identity);               // its foot plate on the frame
+        }
+        float yA = yB - .15f, yE = Mathf.Max(pickL.y, pickP.y) + .2f;                    // the X between the drops
+        if (yA - yE > .3f)
+        {
+            Belka(new Vector3(pickL.x, yA, pickL.z), new Vector3(pickP.x, yE, pickP.z), .03f);
+            Belka(new Vector3(pickP.x, yA, pickP.z), new Vector3(pickL.x, yE, pickL.z), .03f);
+        }
+        var szczyt = new Vector3(przod.x, yB, zK + (przod.z > zK ? .15f : -.15f));
+        Belka(przod + Vector3.up * .02f, szczyt, .08f);                                  // the raking strut
+        b.Box(kopulka, przod + Vector3.up * .01f, new Vector3(.18f, .02f, .18f), Quaternion.identity);
     }
 
     static void Kolumna(BraxChampionsMeshBatch b, int typ, Vector3 o, float yaw, float pochyl, float s, float sufit = float.NaN)
@@ -2760,19 +2771,23 @@ public static class BraxChampionsPuls
             // (the board's flown speakers glow violet along their edges)
             b.Box(ledFiolet, L(0f, H * .5f + .004f, .004f), Rm(W + .01f, .016f, .016f), q); b.Box(ledFiolet, L(0f, -H * .5f - .004f, .004f), Rm(W + .01f, .016f, .016f), q);
             b.Box(ledFiolet, L(-W * .5f - .004f, 0f, .004f), Rm(.016f, H, .016f), q); b.Box(ledFiolet, L(W * .5f + .004f, 0f, .004f), Rm(.016f, H, .016f), q);
-            // the fly frame on top, the side rigging plates, two cables to the truss
+            // the fly frame on top, the side rigging plates
             b.Box(czern, L(0f, H * .5f + .025f, -D * .5f), Rm(W + .06f, .05f, .1f), q);
+            var picki = new List<Vector3>();
             foreach (float su in new[] { -1f, 1f })
             {
                 foreach (float zr in new[] { -.2f, -.8f }) b.Box(stal, L(su * (W * .5f + .004f), H * .5f - .14f, D * zr), Rm(.008f, .2f, .1f), q);
                 var pick = L(su * .42f, H * .5f + .07f, -D * .5f);
                 b.Tube(stal, pick + Vector3.down * .04f * s, pick + Vector3.up * .04f * s, .012f * s, 6);
-                // (2.12 01:22 "na czym te głośniki wysokie wiszą? Chyba na lince, zwykłej") they hung on two plain cables from the
-                // truss. A club's PA is flown as a touring rig is: under the truss's bottom chord a chain hoist at each pick
-                // (a 0.30 x 0.46 x 0.32 m motor on its hook, its chain bag beside it), its load chain down to a shackle on the
-                // fly frame, and a thin steel safety beside the chain
-                if (!float.IsNaN(sufit)) WciagnikLancuchowy(b, pick + Vector3.up * .04f * s, sufit, yaw);
+                picki.Add(pick + Vector3.up * .04f * s);
             }
+            // (2.12 01:22-01:27 "na czym te głośniki wysokie wiszą? Chyba na lince ... duże głośniki na lince? Przecież by latały,
+            // jakby muzyka leciała ... na sztywnym, przymocowane do sufitu") a 2 x 3.6 m cabinet on a cable or a chain swings with
+            // its own bass. It is FIXED: from the truss's bottom chord (itself on rigid columns from the roof) a black square
+            // steel tube 100 x 100 mm down to each pick on a clamp beam across the chord, the two tubes braced by an X of steel
+            // flats, and a raking strut 80 x 80 mm from the cabinet's top front edge back up to the chord - it can neither swing
+            // nor tip
+            if (!float.IsNaN(sufit)) ZawieszenieSztywne(b, picki[0], picki[1], L(0f, H * .5f + .05f, D * .5f), sufit);
         }
         else if (typ == Sub)
         {
