@@ -43,3 +43,11 @@
 - Sypki, suchy piasek: stopy zapadają się 5 cm; mokry, ubity piasek przy wodzie: 2 cm (granicę zna materiał plaży ChampionsPiasek: `_Poziom`, `_Mokro`).
 - Ślady na mokrym piasku fala zmywa szybciej: znikają po 25 s (na suchym po ok. 1 min, jak dotąd).
 - Dno śladu to ten sam piasek plaży, ubity: ciemniejszy i trochę gładszy (`_Ubity`), nie jaśniejsza ani płaska łata.
+
+## 2.12.2026 03:22 — sprawdzenie na wszystkich plażach (właściciel: „na tej prywatnej plaży i na końcu, i na dużej plaży”)
+
+- Plaża miejska (fundament `sand_dry` / `sand_wet` → ChampionsPiasek), piasek przy willach i prywatna plaża willi nad morzem
+  (`WILLA n | grunt: piasek | kolizja`), piaskownica na placu zabaw — wszystkie rozpoznawane po nazwie („sand” / „piasek”).
+- Poprawione, żeby nie mogło nie zadziałać: gracz pojawiający się po wczytaniu sceny jest czekany (raz na ~sekundę),
+  stopy są szukane ponownie po zmianie modelu postaci, spoczynek stopy uczony także w marszu (wcześniej tylko w miejscu —
+  gracz idący od pierwszej klatki mógł nie zostawić żadnego śladu).

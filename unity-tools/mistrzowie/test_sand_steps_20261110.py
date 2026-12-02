@@ -16,8 +16,20 @@ class SandSteps(unittest.TestCase):
     def test_attached_to_the_player_without_touching_it(self):
         self.assertIn("[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]", self.s)
         self.assertIn("Object.FindAnyObjectByType<BraxGymPlayer>()", self.s)
-        self.assertIn("if (visual == transform) visual = null;", self.s)        # never the body with the controller
+        self.assertIn("if (v == transform) v = null;", self.s)                  # never the body with the controller
         self.assertTrue((SRC.parent / (SRC.name + ".meta")).exists())
+
+    def test_never_misses_the_player_or_his_feet(self):
+        # 2.12 03:22 (owner: every beach - the private one, the one at the end, the big one): the player spawned after the
+        # scene is waited for, the feet found again when the model changes, the foot's rest learnt while walking too
+        self.assertIn("Application.onBeforeRender += Czekaj;", self.s); self.assertIn("Application.onBeforeRender -= Czekaj;", self.s)
+        self.assertIn("if (!lewa || !prawa || (player && player.visual != visual && player.visual != transform)) Model();", self.s)
+        self.assertIn("spocznik = Mathf.Min(spocznik + Time.deltaTime * .03f, h);", self.s)
+        # every beach of the region is sand by its name: the city beach's material, the villas' (and the private beach's) ground
+        found = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsFoundation.cs").read_text(encoding="utf-8")
+        self.assertIn('materials["sand_dry"]=BraxChampionsPlaza.Piasek(materials["sand_dry"],seaLevel);', found)
+        dz = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsWilleDzialki.cs").read_text(encoding="utf-8")
+        self.assertIn('(ts, piasek, "piasek")', dz); self.assertIn('" | grunt: " + nazwa + " | kolizja"', dz)
 
     def test_sink_and_a_minute_of_prints(self):
         # 30.11: deeper in loose dry sand, less in the wet packed sand, the waves wash the wet prints away sooner

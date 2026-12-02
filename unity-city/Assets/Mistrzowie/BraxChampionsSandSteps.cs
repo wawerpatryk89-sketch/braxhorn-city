@@ -16,6 +16,12 @@ using UnityEngine.SceneManagement;
 // packed sand the waves reach (2 cm; the beach's ChampionsPiasek knows where: _Poziom, _Mokro); the waves wash the wet
 // sand's prints away sooner (25 s); the print's sole is the beach's own sand packed down (ChampionsPiasek _Ubity: darker,
 // a little smoother), as on a real beach, not a lighter or flat patch.
+// 2.12 03:22 (owner: "na tych plażach, na tej prywatnej plaży i na końcu, i na dużej plaży ... piasek delikatnie zapadać pod
+// nogami ... I odciski") checked on every beach of the region - the city beach (the foundation's sand_dry / sand_wet, now
+// ChampionsPiasek), the villas' sand and the seafront villa's private beach ("WILLA n | grunt: piasek"), the playground's
+// sandpit - and made sure it cannot miss: it waits for the player if he comes after the scene (a spawn, a character
+// choice), finds the feet again when the character's model changes, and learns the foot's rest height while walking
+// (it was learnt only standing: a player walking from the first frame could leave no print at all).
 [DisallowMultipleComponent]
 public sealed class BraxChampionsSandSteps : MonoBehaviour
 {
@@ -36,24 +42,43 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Init() { Dopnij(); SceneManager.sceneLoaded += (s, m) => { prints.Clear(); next = 0; holder = null; Dopnij(); }; }
+    static int czekanie;
     static void Dopnij()
     {
         var p = Object.FindAnyObjectByType<BraxGymPlayer>();
-        if (p && !p.GetComponent<BraxChampionsSandSteps>()) p.gameObject.AddComponent<BraxChampionsSandSteps>();
+        if (p) { if (!p.GetComponent<BraxChampionsSandSteps>()) p.gameObject.AddComponent<BraxChampionsSandSteps>(); return; }
+        // the player is not there yet (spawned later): look again about once a second until he is
+        if (czekanie++ == 0) Application.onBeforeRender += Czekaj;
+    }
+    static void Czekaj()
+    {
+        if (Time.frameCount % 60 != 0) return;
+        var p = Object.FindAnyObjectByType<BraxGymPlayer>();
+        if (!p) return;
+        Application.onBeforeRender -= Czekaj; czekanie = 0;
+        if (!p.GetComponent<BraxChampionsSandSteps>()) p.gameObject.AddComponent<BraxChampionsSandSteps>();
     }
 
+    BraxGymPlayer player; float nextFeet;
     void Start()
     {
         cc = GetComponent<CharacterController>();
-        var player = GetComponent<BraxGymPlayer>();
-        visual = player ? player.visual : null;
-        if (visual == transform) visual = null;                      // never move the body that carries the controller
-        if (visual) visualBase = visual.localPosition;
+        player = GetComponent<BraxGymPlayer>();
+        Model();
+    }
+    // the visual (sunk) and the feet (the prints): again whenever the character's model is changed or its feet are gone
+    void Model()
+    {
+        var v = player ? player.visual : null;
+        if (v == transform) v = null;                                 // never move the body that carries the controller
+        if (v != visual) { if (visual) visual.localPosition = visualBase; visual = v; sunk = 0f; if (visual) visualBase = visual.localPosition; }
+        lewa = prawa = null;
         foreach (var t in GetComponentsInChildren<Transform>(true))
         {
             if (!lewa && t.name.EndsWith("LeftFoot")) lewa = t;
             if (!prawa && t.name.EndsWith("RightFoot")) prawa = t;
         }
+        spocznikL = spocznikP = float.NaN;
     }
 
     public static bool IsSand(Collider c)
@@ -76,6 +101,11 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
     void LateUpdate()
     {
         if (!cc || !cc.enabled) return;
+        if (Time.time >= nextFeet)
+        {
+            nextFeet = Time.time + 1f;
+            if (!lewa || !prawa || (player && player.visual != visual && player.visual != transform)) Model();
+        }
         if (Time.time >= nextGround)
         {
             nextGround = Time.time + .15f;
@@ -111,6 +141,8 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
         if (!s) return;
         float h = s.position.y - transform.position.y;
         if (float.IsNaN(spocznik) || (!ruch && cc.isGrounded)) { spocznik = float.IsNaN(spocznik) ? h : Mathf.Lerp(spocznik, h, .1f); gora = false; return; }
+        // walking: the foot's rest is its lowest point (a step's sole), creeping up 3 cm a second so a wrong start corrects
+        spocznik = Mathf.Min(spocznik + Time.deltaTime * .03f, h);
         if (h > spocznik + .07f) gora = true;
         else if (gora && h < spocznik + .03f)
         {
