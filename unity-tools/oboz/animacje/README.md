@@ -60,6 +60,9 @@ niezależny wzorzec pozy. Przeglądarka: zmienna `BRAX_CHROMIUM` albo domyślna 
   stole”). Tak jest w pliku animacji, nie w narzędziu: dłonie 31–33 cm w bok od bioder, 74 cm nad podłożem, 25 cm
   w przód (uda mają wierzch na ok. 60 cm) — poza z fotela z podłokietnikami. Bez podparcia nie używać; do siedzenia
   bez mebla pod ręce są `Sitting_V6_zrodlo` i `SeatedTalk` (dłonie na udach — po poprawce blokady ciała).
+- **Gwizdek, smycz i czapka są wtopione w ciało**: `WYSPY()` pokazuje jeden kawałek geometrii (55 728 wierzchołków, cała
+  postać). Gwizdka z piersi nie da się podnieść do ust bez osobnego gwizdka; decyzja właściciela (2.12, 02:04), czy
+  wolno przerobić kopię modelu. Kości twarzy i blend shape'ów model nie ma (z głowy: Head, HeadTop_End, Neck).
 - `Clap` zaczyna i kończy w siadzie; `SitDown`, `SeatedIdle`, `SeatedTalk`, `RiseFromSeat`, `Sitting_V6_zrodlo`
   wymagają siedziska; `Walk`, `Run`, `TrainingJog`, `Jump` niosą przesunięcie bioder (1,4–3,3 m) — w grze ruch w miejscu.
 - W grze ruch nakłada istniejący potok obozu (`BraxObozCharacters`: Humanoid → klipy Legacy). **Nie był jeszcze

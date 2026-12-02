@@ -3,6 +3,7 @@
 // zadania: {"zdjecia":[[plik_jpg, klip.fbx, ułamek 0–1, [oko], [cel], x_szkieletu_klipu | 0], …], "odsun":[klip.fbx, …], "pomiary":[klip.fbx, …], "raport":"plik.json"}
 // "punkty": [[klip.fbx, sekunda, [kości]], …] — położenie kości modelu (m): w bok od bioder, nad podłożem, w przód od bioder
 // "rozstaw": stały rozstaw ramion w stopniach dla zdjęć i pomiarów; "rozstawy": {"klipy":[…],"katy":[0,4,8,…]} — tabela wejścia ręki w ciało
+// "wyspy": najmniejsza liczba wierzchołków — osobne kawałki siatki modelu w pozie T (obrys w metrach, główna kość)
 // "odsun": klipy, którym przed zdjęciami i pomiarami liczone jest odsunięcie rąk od ciała (blokada ciała)
 // Uruchamiać w katalogu z node_modules (three ≥ 0.169, playwright); pliki modelu i klipów czytane z dysku, nic nie idzie do sieci.
 const {chromium}=require('playwright'); const fs=require('fs'); const path=require('path');
@@ -25,5 +26,6 @@ for(const [out,klip,u,oko,cel,sz,sek] of z.zdjecia||[]){ await p.evaluate(a=>win
 const raport={}; for(const klip of z.pomiary||[]){ raport[path.basename(klip,'.fbx')]=await p.evaluate(a=>window.SPRAWDZ(a),path.resolve(klip)); console.log('POMIAR',path.basename(klip,'.fbx'),JSON.stringify(raport[path.basename(klip,'.fbx')])) }
 for(const n in odsun) if(raport[n]) raport[n].odsuniecie=odsun[n];
 for(const [klip,sek,kosci] of z.punkty||[]) console.log('PUNKTY',path.basename(klip,'.fbx'),sek,JSON.stringify(await p.evaluate(a=>window.PUNKTY(...a),[path.resolve(klip),sek,kosci])));
+if(z.wyspy) for(const w of await p.evaluate(a=>window.WYSPY(a),z.wyspy)) console.log('WYSPA',JSON.stringify(w));
 if(z.raport) fs.writeFileSync(z.raport,JSON.stringify(raport,null,1));
 await b.close(); process.exit(bledy?1:0) })();
