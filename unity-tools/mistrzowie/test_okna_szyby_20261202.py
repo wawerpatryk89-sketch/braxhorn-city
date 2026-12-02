@@ -102,8 +102,10 @@ class Wnetrze(unittest.TestCase):
 
 class Gra(unittest.TestCase):
     def test_glass_see_through_and_the_cut_on(self):
-        cs = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsKlasyki.cs").read_text(encoding="utf-8")
-        self.assertIn('Surface("klasyki_szyba", new Color(.10f, .13f, .14f, .47f), .04f, .05f, null, true)', cs)
+        # the see-through glass in Unity waits as a patch (klasyki/czesci/szyba_jasna_unity.patch): only with a new pack of
+        # cars that have their cabins (the old pack's cars have none)
+        patch = (KL / "czesci" / "szyba_jasna_unity.patch").read_text(encoding="utf-8")
+        self.assertIn('Surface("klasyki_szyba", new Color(.10f, .13f, .14f, .47f), .04f, .05f, null, true)', patch)
         src = (KL / "przygotuj_klasyki.py").read_text(encoding="utf-8")
         self.assertIn("OK.wymien(", src); self.assertIn("SZ.wnetrze(", src)
         self.assertIn('r["part"][r["part"] == -1] = -9', src)                       # Tripo's painted glass gone
