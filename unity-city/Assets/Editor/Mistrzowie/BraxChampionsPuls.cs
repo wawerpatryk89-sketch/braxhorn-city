@@ -1019,6 +1019,7 @@ public static class BraxChampionsPuls
         Mur(b, sciana, false, 13f, .2f, Wall, 7f, 0f, h, (1.6f, 5.4f, 2.5f));
         Szatnia(b);                                                                  // (18:20) the board's cloakroom
         Korytarz(b);                                                                 // (18:20) the board's entrance corridor
+        PokojeObslugi(b);                                                            // (2.12 02:05) the guards', the store, the bar's back room - finished
         Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f), (.52f, 1.14f, 2.15f));
         // (owner 22:36 "czy jest tam w ogóle wejście jakiekolwiek na kasę, albo od tyłu jakieś drzwiczki") the cashier's way in: a
         // staff door 0.93 m behind the desk, from the guards' room (OCHRONA), black, opening as the club's doors do
@@ -2657,6 +2658,169 @@ public static class BraxChampionsPuls
         var sc = zawias + qe * new Vector3(0f, .105f, 0f);
         b.RoundedBox(czern, sc, new Vector3(.32f, .21f, .008f), .004f, qe, 1);
         b.RoundedBox(ekranDj, sc + qe * new Vector3(0f, 0f, .0045f), new Vector3(.30f, .19f, .001f), .001f, qe, 1);
+    }
+
+    // ================================================================ THE STAFF'S ROOMS (2.12 02:05, owner: "zrób to, co masz zrobić")
+    // they were empty boxes behind their doors. Finished as a club's are, with the club's own pieces, made from code:
+    //  - OCHRONA (X 27..32.8, Z 0.4..7; doors to the cash desk, to S2): the walls in the corridor's black stone panels, a CCTV
+    //    desk 5.4 m along the front wall with eight wall screens over it and two monitors on it, two office chairs, six black
+    //    lockers with gold pulls along the back wall;
+    //  - the STORE (X 0.4..11.8, Z 25.2..31.6; the deliveries' door at the back, PERSONEL to the bar): black steel shelving
+    //    along both side walls loaded with crates of bottles, kegs and a pallet of crates by the deliveries' way, kept clear;
+    //  - the BAR'S BACK ROOM (X 28.2..39.6, the same): three drinks fridges with lit glass doors, shelving, the manager's desk
+    //    with a laptop and an office chair.
+    // Warm LED lines and downlights in all three, the stores' white tube lights.
+    static void PokojeObslugi(BraxChampionsMeshBatch b)
+    {
+        float h = H1 - Slab;
+        var ctx = new BraxKatalog.Ctx { m = b, root = korzen, cols = korzen, unit = K, water = null, inst = korzen, seat = (pp, f, l) => { } };
+        // ---- OCHRONA
+        {
+            const float x0 = 27f, x1 = 32.8f, z0 = Wall, z1 = 7f;
+            Okladzina(b, false, x0, 1f, z0, z1, h, (.52f, 1.14f, 2.15f), (3f, 4.2f, 2.3f));
+            Okladzina(b, false, x1, -1f, z0, z1, h, (3f, 4.6f, 2.3f));
+            Okladzina(b, true, z0, 1f, x0, x1, h); Okladzina(b, true, z1, -1f, x0, x1, h);
+            LiniaSufitu(b, x0, x1, z0, z1, h);
+            // the CCTV desk along the front wall, the screens on the wall over it
+            const float da = 28.1f, db = 31.9f, dz = z0 + .06f + .8f / Skala;
+            KB(b, czern, da, db, 0f, .72f, z0 + .06f, dz); B(b, blatStol, da - .02f, db + .02f, .72f, .76f, z0 + .06f, dz + .03f);
+            for (int r = 0; r < 2; r++)
+                for (int i = 0; i < 4; i++)
+                {
+                    var sc = P(da + .35f + i * (db - da - .7f) / 3f, 1.45f + r * .58f, z0 + .1f);
+                    b.RoundedBox(kopulka, sc, new Vector3(.74f, .45f, .05f), .01f, Quaternion.identity, 1);
+                    b.RoundedBox(ekranDj, sc + Vector3.forward * .027f, new Vector3(.70f, .40f, .004f), .002f, Quaternion.identity, 1);
+                    b.Box(kopulka, sc + Vector3.forward * .03f, new Vector3(.70f, .008f, .003f), Quaternion.identity); b.Box(kopulka, sc + Vector3.forward * .03f, new Vector3(.008f, .40f, .003f), Quaternion.identity);   // four cameras a screen
+                }
+            foreach (float mx in new[] { 29.1f, 30.9f })
+            {
+                BraxKatalog.Monitor(ctx, P(mx, .76f, z0 + .06f + .35f / Skala), Vector3.forward, (int)(mx * 3f) % 4, 27f);
+                BraxKatalog.KeyboardMouse(ctx, P(mx, .76f, dz - .18f / Skala), Vector3.forward);
+                FotelBiurowy(b, P(mx, 0f, dz + .55f / Skala), 180f);
+            }
+            // six lockers along the back wall
+            for (int i = 0; i < 6; i++)
+            {
+                float la = 28.2f + i * .5f / Skala, lb = la + .5f / Skala - .006f;
+                KB(b, kopulka, la, lb, 0f, 1.9f, z1 - .5f / Skala, z1 - .01f);
+                B(b, czern, la + .02f, lb - .02f, 1.6f, 1.62f, z1 - .5f / Skala - .004f, z1 - .5f / Skala);        // the vent slot
+                b.Tube(zloto, P(lb - .05f, .95f, z1 - .5f / Skala - .02f), P(lb - .05f, 1.15f, z1 - .5f / Skala - .02f), .008f, 6);
+            }
+            Oczka(b, x0, x1, z0, z1, h, 2f, 2f); W.Lampa("PULS | ochrona", P(30f, h - .6f, 3.7f) * K, 1.0f, 8f * K, new Color(1f, .9f, .78f)); Lampy++;
+        }
+        // ---- the STORE and the BAR'S BACK ROOM (mirrored about X 20)
+        foreach (bool prawa in new[] { false, true })
+        {
+            float M(float x) => prawa ? PW - x : x;
+            float xa = Mathf.Min(M(Wall), M(StageX0 - .2f)), xb = Mathf.Max(M(Wall), M(StageX0 - .2f)), za = StageZ0 + .2f, zb = PD - Wall;
+            LiniaSufitu(b, xa, xb, za, zb, h);
+            for (float zl = za + 1.2f; zl < zb - .6f; zl += 2f) B(b, ledBialy, M(3f) - .6f, M(3f) + .6f, h - .04f, h - .02f, zl - .05f, zl + .05f);   // tube lights
+            for (float zl = za + 1.2f; zl < zb - .6f; zl += 2f) B(b, ledBialy, M(9f) - .6f, M(9f) + .6f, h - .04f, h - .02f, zl - .05f, zl + .05f);
+            W.Lampa(prawa ? "PULS | zaplecze baru" : "PULS | magazyn", P(M(6f), h - .6f, 28.4f) * K, 1.1f, 10f * K, new Color(1f, .95f, .88f)); Lampy++;
+            if (!prawa)
+            {
+                // the store: shelving along both side walls, kegs and a pallet of crates; the way from the deliveries' door
+                // (X 3..5.4) to PERSONEL (X 5..6.2) kept clear
+                for (float z = 25.6f; z < 29.9f; z += 1.75f) Regal(b, Wall + .03f, Wall + .03f + .6f / Skala, z, z + 1.6f, 2.2f);
+                for (float z = 25.6f; z < 29.9f; z += 1.75f) Regal(b, 11.8f - .03f - .6f / Skala, 11.8f - .03f, z, z + 1.6f, 2.2f);
+                for (int i = 0; i < 6; i++) Beczka(b, P(8.2f + (i % 3) * .42f / Skala, 0f, 26.0f + (i / 3) * .42f / Skala));
+                B(b, drewno, 8.0f, 8.0f + 1.2f / Skala, 0f, .14f, 29.4f, 29.4f + .8f / Skala);                           // the pallet
+                for (int r = 0; r < 3; r++)
+                    for (int i = 0; i < 6; i++) Skrzynka(b, P(8.0f + .2f / Skala + (i % 3) * .4f / Skala, .14f + r * .3f, 29.4f + .2f / Skala + (i / 3) * .4f / Skala));
+            }
+            else
+            {
+                // the bar's back room: three fridges against the stage's side wall, shelving along the back, the manager's desk
+                for (int i = 0; i < 3; i++)
+                {
+                    float fz = 26.0f + i * .7f / Skala;
+                    float fa = 28.2f, fb = fa + .65f / Skala;
+                    KB(b, czern, fa, fb, 0f, 1.95f, fz, fz + .65f / Skala - .01f);
+                    B(b, ledCieply, fb + .002f, fb + .004f, .1f, 1.85f, fz + .02f, fz + .63f / Skala);
+                    B(b, szkloDrzwi, fb + .01f, fb + .02f, .06f, 1.89f, fz + .01f, fz + .64f / Skala);
+                    for (int r = 0; r < 4; r++)
+                        for (int k = 0; k < 4; k++)
+                        {
+                            var bp = P(fb - .1f / Skala, .3f + r * .42f, fz + .08f / Skala + k * .13f / Skala);
+                            b.Cylinder(szklo[(k + r + i) % szklo.Length], bp, .035f, .22f, 10); b.Cylinder(szklo[(k + r + i) % szklo.Length], bp + Vector3.up * .22f, .013f, .08f, 8);
+                        }
+                }
+                for (float x = 29.8f; x < 36.5f; x += 1.75f) Regal(b, x, x + 1.6f, zb - .03f - .6f / Skala, zb - .03f, 2.2f);
+                const float ba = 37.3f, bb = 39.4f, bz = 29.2f;
+                KB(b, czern, ba, bb, 0f, .72f, bz, bz + .75f / Skala); B(b, blatStol, ba - .02f, bb + .02f, .72f, .76f, bz - .02f, bz + .75f / Skala + .02f);
+                BraxKatalog.Laptop(ctx, P(38.3f, .76f, bz + .3f / Skala), Vector3.back, 1);
+                FotelBiurowy(b, P(38.3f, 0f, bz - .5f / Skala), 0f);
+            }
+        }
+    }
+    static void LiniaSufitu(BraxChampionsMeshBatch b, float x0, float x1, float z0, float z1, float h)
+    {
+        foreach (var (xa, xb2, za, zb) in new[] { (x0, x1, z1 - .03f, z1 - .02f), (x0, x1, z0 + .02f, z0 + .03f), (x0 + .02f, x0 + .03f, z0, z1), (x1 - .03f, x1 - .02f, z0, z1) })
+            B(b, ledFiolet, xa, xb2, h - .07f, h - .05f, za, zb);
+    }
+    static void Oczka(BraxChampionsMeshBatch b, float x0, float x1, float z0, float z1, float h, float dx, float dz)
+    {
+        for (float x = x0 + dx * .5f; x < x1; x += dx)
+            for (float z = z0 + dz * .5f; z < z1; z += dz)
+            {
+                var dp = P(x, h - .012f, z);
+                b.Cylinder(kopulka, dp, .075f, .012f, 20, Quaternion.identity, false, true);
+                b.Cylinder(ledCieply, dp + Vector3.down * .002f, .055f, .004f, 20, Quaternion.identity, false, true);
+            }
+    }
+    /// <summary>A black steel shelving unit (PLAN x0..x1, z0..z1, h metres): four uprights 40 mm, four shelves, each shelf
+    /// carrying crates of bottles every 0.45 m, the bottom one on the floor.</summary>
+    static void Regal(BraxChampionsMeshBatch b, float x0, float x1, float z0, float z1, float hh)
+    {
+        foreach (float x in new[] { x0 + .02f, x1 - .02f })
+            foreach (float z in new[] { z0 + .02f, z1 - .02f }) b.Box(kopulka, P(x, hh * .5f, z), new Vector3(.04f, hh, .04f), Quaternion.identity);
+        bool wzdluzZ = (z1 - z0) > (x1 - x0);
+        for (int i = 0; i < 4; i++)
+        {
+            float y = .12f + i * .62f;
+            B(b, kopulka, x0, x1, y - .02f, y, z0, z1);
+            float L = (wzdluzZ ? z1 - z0 : x1 - x0) * Skala;
+            for (float u = .25f; u < L - .2f; u += .45f)
+                if (((int)(u * 7f) + i) % 3 != 0)
+                    Skrzynka(b, wzdluzZ ? P((x0 + x1) * .5f, y, z0 + u / Skala) : P(x0 + u / Skala, y, (z0 + z1) * .5f));
+        }
+        W.Kolizja(P((x0 + x1) * .5f, hh * .5f, (z0 + z1) * .5f) * K, new Vector3((x1 - x0) * Skala, hh, (z1 - z0) * Skala) * K, Quaternion.identity);
+    }
+    /// <summary>A crate of 12 bottles: a black plastic crate 0.40 x 0.28 x 0.30 m, the bottles' necks and caps showing.</summary>
+    static void Skrzynka(BraxChampionsMeshBatch b, Vector3 p)
+    {
+        b.RoundedBox(obudowa, p + Vector3.up * .14f, new Vector3(.38f, .28f, .28f), .015f, Quaternion.identity, 1);
+        for (int i = 0; i < 4; i++)
+            for (int k = 0; k < 3; k++)
+            {
+                var np = p + new Vector3(-.13f + i * .087f, .28f, -.085f + k * .085f);
+                b.Cylinder(szklo[(i + k) % szklo.Length], np, .013f, .07f, 8); b.Cylinder(zloto, np + Vector3.up * .07f, .015f, .01f, 8);
+            }
+    }
+    /// <summary>A 50 l keg in black: a drum 0.40 m across and 0.60 m tall, two rolling rings, the coupler on its top.</summary>
+    static void Beczka(BraxChampionsMeshBatch b, Vector3 p)
+    {
+        b.Cylinder(kopulka, p, .2f, .6f, 20);
+        foreach (float y in new[] { .12f, .48f }) b.Cylinder(kopulka, p + Vector3.up * y, .208f, .03f, 20);
+        b.Cylinder(czern, p + Vector3.up * .6f, .04f, .05f, 10);
+        W.Kolizja((p + Vector3.up * .3f) * K, new Vector3(.4f, .6f, .4f) * K, Quaternion.identity);
+    }
+    /// <summary>An office chair: a five-star base on castors, a gas column, a leather seat and back (the club's leather),
+    /// black arms. p on the floor, yaw the way it faces.</summary>
+    static void FotelBiurowy(BraxChampionsMeshBatch b, Vector3 p, float yaw)
+    {
+        var q = Quaternion.Euler(0f, yaw, 0f); Vector3 L(float x, float y, float z) => p + q * new Vector3(x, y, z);
+        for (int i = 0; i < 5; i++)
+        {
+            float a = i * Mathf.PI * .4f; var e = L(Mathf.Cos(a) * .32f, .07f, Mathf.Sin(a) * .32f);
+            b.Tube(kopulka, L(0f, .09f, 0f), e, .018f, 6); b.Cylinder(obudowa, e + Vector3.down * .07f, .03f, .05f, 10);
+        }
+        b.Cylinder(kopulka, L(0f, .09f, 0f), .028f, .36f, 12);
+        b.Cushion(skora, L(0f, .48f, 0f), new Vector3(.5f, .09f, .48f), .03f, .02f, q, 3, 2, false, true);
+        b.Cushion(skora, L(0f, .82f, -.25f), new Vector3(.48f, .58f, .08f), .03f, .02f, q * Quaternion.Euler(-8f, 0f, 0f), 3, 2, false, true);
+        b.Tube(kopulka, L(0f, .5f, -.2f), L(0f, .6f, -.26f), .02f, 6);
+        foreach (float sx in new[] { -1f, 1f }) { b.Tube(kopulka, L(sx * .27f, .5f, -.1f), L(sx * .27f, .68f, .02f), .015f, 6); b.RoundedBox(obudowa, L(sx * .27f, .69f, .02f), new Vector3(.06f, .03f, .24f), .012f, q, 1); }
+        W.Kolizja(L(0f, .5f, 0f) * K, new Vector3(.6f, 1f, .6f) * K, q);
     }
 
     /// <summary>THE BACKSTAGE (2.12 01:53, the owner: "zrób to, co masz zrobić" - it was an empty slot 24 x 3.6 m behind the stage's
