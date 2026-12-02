@@ -235,11 +235,22 @@ class GwizdekTrenera(unittest.TestCase):
         self.assertNotIn("CanvasTexture", g)                    # ani jego tekstury
         self.assertIn("glowa.y+.005&&P[i*3+1]<glowa.y+.07", g)  # usta szukane pod daszkiem czapki
         self.assertIn("for(let j=1;j<=3;j++){ const a=kn(pal+j); if(a) ustawSwiat(a, K4().setFromAxisAngle(os_,", g)   # jedna oś zgięcia na palec
-        self.assertIn("LOKIEC=+(Q.get('lokiec')||1.4), LOKIEC_P=+(Q.get('lokiecp')||.5)", g)   # łokieć na zewnątrz: ręka w ciele 0,1 cm
         self.assertIn("window.GWIZD_POMIAR", g)
         r = (A / "README.md").read_text("utf-8")
-        self.assertIn("ręka w ciele 0,1 cm, ustnik 3 mm od", r)
         self.assertIn("w grze jeszcze nie ma", r)
+
+    def test_ruch_reki_jak_czlowiek_nie_robot(self):
+        # właściciel 2.12, 02:33: „ręka mu jak robot idzie”; 02:35: „bark ucieka”
+        g = (A / "trener_gwizdek.js").read_text("utf-8")
+        self.assertIn("const b0=E0.clone().sub(S).normalize()", g)                 # start: łokieć tam, gdzie był w klipie
+        self.assertIn("if(u<.12) return -.035*Math.sin(Math.PI*u/.12)", g)         # zamach
+        self.assertIn("wr=wPoz(x-.07)", g)                                         # dłoń obraca się po ramieniu
+        self.assertIn("K4().setFromAxisAngle(u,sila*Math.atan2(fp.clone().cross(gp).dot(u),fp.dot(gp)))", g)   # łokieć = zawias
+        self.assertIn("obroc(BARK,pK,-9*wc-2.5*wd)", g)                            # bark idzie w górę z ręką
+        self.assertIn("const kolys=x=>", g)                                        # kołysanie po opuszczeniu
+        self.assertIn("K.najglebiej(2)", g)                                        # blokada ciała w każdej klatce ruchu
+        r = (A / "README.md").read_text("utf-8")
+        self.assertIn("ręka w ciele do 0,9 cm (próg 0,5 — jeszcze\n  nie spełniony", r)    # uczciwy stan pomiaru
 
 
 if __name__ == "__main__":

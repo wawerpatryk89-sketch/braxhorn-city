@@ -206,6 +206,6 @@ window.WYSPY=(minWierzcholkow)=>{ const g=grupy[0], s=g.s, n=g.n, P0=s.geometry.
   return [...W.values()].filter(o=>o.n>=(minWierzcholkow||30)).sort((x,y)=>y.n-x.n).map(o=>({wierzcholkow:o.n,obrys:[...o.a,...o.b].map(v=>+v.toFixed(3)),kosc:Object.entries(o.k).sort((x,y)=>y[1]-x[1])[0][0]})) }
 // DODATEK: moduł dla konkretnej postaci (np. trener_gwizdek.js) — dostaje scenę, model w pozie T i pomocnicze funkcje.
 if(Q.get('dodatek')){ const d=await import('/'+Q.get('dodatek'))
-  await d.default({THREE,Q,sc,os,model,C,siatki,grupy,kolej,wp,wq,ustawSwiat,skora,klip,ustaw,cam,r,ST,nm,wCiele,rozstawUstaw:st=>{ROZSTAW=st},poPozie:f=>{PO_POZIE=f}}) }
+  await d.default({THREE,Q,sc,os,model,C,siatki,grupy,kolej,wp,wq,ustawSwiat,skora,klip,ustaw,cam,r,ST,nm,wCiele,cialo,skin,najglebiej,iR,rozstawUstaw:st=>{ROZSTAW=st},poPozie:f=>{PO_POZIE=f}}) }
 window.GOTOWE=true
 </script></body></html>

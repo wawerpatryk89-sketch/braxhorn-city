@@ -33,8 +33,9 @@ export default async function(K){ const {THREE,Q,C,sc,os,wp,wq,ustawSwiat,skora,
   dodaj(new THREE.TorusGeometry(.0085,.0016,8,20),metalM,0,-.016,-.012,0,0).rotation.y=Math.PI/2 // uchwyt na palec
   sc.add(gw)
   // położenie gwizdka w dłoni: między kciukiem a palcem wskazującym, ustnik w stronę „od wnętrza dłoni ku górze kciuka”
+  // gwizdek siedzi 2,8 cm za kostką palca wskazującego po stronie kciuka: ustnik wystaje z pięści, pięść nie dochodzi do brody
   const kciukStrona=i1.clone().sub(p1).normalize()                                                // od małego palca do wskazującego
-  const srodek=i1.clone().add(kciukStrona.clone().multiplyScalar(.016)).add(wn.clone().multiplyScalar(.016)), srodekL=H.worldToLocal(srodek.clone()), srodR=doLok(srodek.clone().sub(nad))
+  const srodek=i1.clone().add(kciukStrona.clone().multiplyScalar(.028)).add(wn.clone().multiplyScalar(.016)), srodekL=H.worldToLocal(srodek.clone()), srodR=doLok(srodek.clone().sub(nad))
   const osGw=kciukStrona.clone().multiplyScalar(.95).add(m1.clone().sub(nad).normalize().multiplyScalar(.2)).normalize()   // ustnik wystaje po stronie kciuka
   const mGw=new THREE.Matrix4().lookAt(V(),osGw.clone().negate(),wn.clone().negate()), qGwL=qH0.clone().invert().multiply(K4().setFromRotationMatrix(mGw))
   const ustnikL=V(0,.0055,.028)                                                                    // koniec ustnika w układzie gwizdka
@@ -47,33 +48,67 @@ export default async function(K){ const {THREE,Q,C,sc,os,wp,wq,ustawSwiat,skora,
     for(const pal in ZGIECIA){ const a1=kn(pal+'1'), a2=kn(pal+'2'); if(!a1||!a2) continue
       const d=wp(a2).sub(wp(a1)).normalize(), cel=pal==='Thumb'?wsk.clone().sub(wp(a1)).normalize():wnS, os_=d.clone().cross(cel); if(os_.lengthSq()<1e-8) continue; os_.normalize()
       for(let j=1;j<=3;j++){ const a=kn(pal+j); if(a) ustawSwiat(a, K4().setFromAxisAngle(os_,ZGIECIA[pal][j-1]*Math.PI/180).multiply(wq(a))) } } }
-  // --- ręka do ust
-  const A=C.m.RightArm, F=C.m.RightForeArm, plynnie=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
-  const NACHYL=+(Q.get('nachyl')||0), LOKIEC=+(Q.get('lokiec')||1.4), LOKIEC_P=+(Q.get('lokiecp')||.5), ODSTEP=+(Q.get('odstep')||.003), CZAS={w:.55,trzyma:1.25,z:.6}; let START=Q.get('gwizd')!=null?+Q.get('gwizd'):null
-  const waga=t=>{ if(START==null) return 0; const x=t-START; return x<0?0:x<CZAS.w?plynnie(x/CZAS.w):x<CZAS.w+CZAS.trzyma?1:plynnie(1-(x-CZAS.w-CZAS.trzyma)/CZAS.z) }
-  function doUst(w){ if(w<=0) return
-    const Dh=wq(C.m.Head).multiply(TH.clone().invert()), przod=V(0,0,1).applyQuaternion(Dh), gora=V(0,1,0).applyQuaternion(Dh), lewo=V(1,0,0).applyQuaternion(Dh)
-    const usta=C.m.Head.localToWorld(ustaL.clone()).add(przod.clone().multiplyScalar(ODSTEP))
-    // docelowy obrót dłoni: wnętrze dłoni do twarzy, palce w górę i do środka; ustnik (strona kciuka) celuje w usta
+  // --- ręka do ust — RUCH CZŁOWIEKA, NIE ROBOTA (właściciel 2.12, 02:33: „ręka mu jak robot idzie”):
+  //   • start bez skoku: łokieć zaczyna dokładnie tam, gdzie był w klipie, i dopiero przechodzi na zewnątrz,
+  //   • zamach: 60 ms lekkiego cofnięcia przed podniesieniem; podniesienie szybkie na początku i wolne przy ustach,
+  //   • kolejność stawów: bark i łokieć prowadzą, dłoń obraca się 70 ms później,
+  //   • ciało pomaga: bark idzie w górę, klatka lekko skręca i pochyla się do ręki, głowa pochyla się do gwizdka,
+  //   • wdech tuż przed gwizdem (klatka w górę), w czasie gwizdu klatka powoli opada,
+  //   • opuszczenie: ręka puszcza wolno, przyspiesza jak pod własnym ciężarem i kołysze się przy udzie, zanim stanie.
+  const A=C.m.RightArm, F=C.m.RightForeArm, BARK=C.m.RightShoulder, KL=C.m.Spine2, GL=C.m.Head, SZ=C.m.Neck
+  const NACHYL=+(Q.get('nachyl')||0), LOKIEC=+(Q.get('lokiec')||1.4), LOKIEC_P=+(Q.get('lokiecp')||.5), ODSTEP=+(Q.get('odstep')||.003), GLOWA=Q.get('glowa')!=null?+Q.get('glowa'):1, KLATKA=Q.get('klatka')!=null?+Q.get('klatka'):1
+  const CZAS={w:.52,trzyma:1.30,z:.80,kolysanie:.9}; let START=Q.get('gwizd')!=null?+Q.get('gwizd'):null
+  const gl=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+  // waga położenia ręki 0–1 w sekundzie x od startu
+  const wPoz=x=>{ if(x<=0) return 0; if(x<CZAS.w){ const u=x/CZAS.w; if(u<.12) return -.035*Math.sin(Math.PI*u/.12); return 1-Math.pow(1-(u-.12)/.88,2.6) }
+    if(x<CZAS.w+CZAS.trzyma) return 1; const u=(x-CZAS.w-CZAS.trzyma)/CZAS.z; if(u>=1) return 0; return 1-gl(Math.pow(u,1.6)) }
+  const kolys=x=>{ const t=x-(CZAS.w+CZAS.trzyma+CZAS.z*.85); return t<=0||t>CZAS.kolysanie?0:.028*Math.exp(-4.2*t)*Math.sin(2*Math.PI*1.7*t) }
+  const wdech=x=>{ const a=x-(CZAS.w-.22); if(a<=0) return 0; if(a<.22) return gl(a/.22); const b=(x-CZAS.w)/CZAS.trzyma; return b>=1?gl(1-(x-CZAS.w-CZAS.trzyma)/.3)*.0:1-.85*gl(Math.min(1,b)) }
+  const obroc=(b,os_,st)=>{ if(Math.abs(st)>1e-4) ustawSwiat(b, K4().setFromAxisAngle(os_,st*Math.PI/180).multiply(wq(b))) }
+  const aktywny=t=>START!=null&&t>START&&t<START+CZAS.w+CZAS.trzyma+CZAS.z+CZAS.kolysanie
+  function doUst(t){ if(!aktywny(t)) return
+    const x=t-START, w=wPoz(x), wr=wPoz(x-.07), wc=gl(Math.max(0,Math.min(1,wPoz(x-.03)))), wd=wdech(x)
+    const Dk=wq(KL).multiply(C.T.Spine2.clone().invert()), gK=V(0,1,0).applyQuaternion(Dk), pK=V(0,0,1).applyQuaternion(Dk), lK=V(1,0,0).applyQuaternion(Dk)
+    // ciało: klatka skręca do prawej ręki i lekko się pochyla, wdech unosi ją; bark w górę; głowa do gwizdka
+    obroc(KL,gK,-4*KLATKA*wc); obroc(KL,lK,(2.2*wc-2.4*wd)*KLATKA)
+    obroc(BARK,pK,-9*wc-2.5*wd)
+    obroc(SZ,lK,3*GLOWA*wc); obroc(GL,lK,6.5*GLOWA*wc); obroc(GL,gK,-3*GLOWA*wc)
+    const Dh=wq(GL).multiply(TH.clone().invert()), przod=V(0,0,1).applyQuaternion(Dh), gora=V(0,1,0).applyQuaternion(Dh), lewo=V(1,0,0).applyQuaternion(Dh)
+    const usta=GL.localToWorld(ustaL.clone()).add(przod.clone().multiplyScalar(ODSTEP))
     const qH=wq(H), osTeraz=V(0,0,1).applyQuaternion(qH.clone().multiply(qGwL))
-    // ustnik w usta lekko od dołu (NACHYL stopni), żeby pięść została przed brodą i pod ustami, a nie w brodzie
     const nach=NACHYL*Math.PI/180, osChce=przod.clone().multiplyScalar(-Math.cos(nach)).add(gora.clone().multiplyScalar(Math.sin(nach))).normalize()
     let qCel=K4().setFromUnitVectors(osTeraz,osChce).multiply(qH)
     const wnTeraz=wnL.clone().applyQuaternion(qCel), wnChce=gora.clone().multiplyScalar(-.35).add(lewo.clone().multiplyScalar(.9)).normalize()
     const rzut=v=>v.clone().sub(osChce.clone().multiplyScalar(v.dot(osChce))).normalize(), a1=rzut(wnTeraz), a2=rzut(wnChce)
-    qCel=K4().setFromAxisAngle(osChce,Math.atan2(a1.clone().cross(a2).dot(osChce),a1.dot(a2))).multiply(qCel)   // skręt wokół osi ustnika
+    qCel=K4().setFromAxisAngle(osChce,Math.atan2(a1.clone().cross(a2).dot(osChce),a1.dot(a2))).multiply(qCel)
     const ustnikS=ustnikL.clone().applyQuaternion(qCel.clone().multiply(qGwL)), srodS=srodR.clone().applyQuaternion(qCel)
-    // ręka idzie łukiem przed klatką (nie po tułowiu): cel nadgarstka i obrót dłoni przechodzą płynnie od pozy klipu do ust
-    const W00=wp(H), nadCel=W00.clone().lerp(usta.clone().sub(ustnikS).sub(srodS),w).add(przod.clone().multiplyScalar(.13*Math.sin(Math.PI*w))).add(lewo.clone().multiplyScalar(-.05*Math.sin(Math.PI*w)))
-    qCel=qH.clone().slerp(qCel,w)
-    // IK: bark S, łokieć w dół i na zewnątrz
-    const S=wp(A), E0=wp(F), W0=wp(H), L1=S.distanceTo(E0), L2=E0.distanceTo(W0); let d=nadCel.clone().sub(S); const D=Math.min(d.length(),(L1+L2)*.995); d.normalize()
-    const a=(L1*L1-L2*L2+D*D)/(2*D), h=Math.sqrt(Math.max(0,L1*L1-a*a)), biegun=gora.clone().multiplyScalar(-.8).add(lewo.clone().multiplyScalar(-LOKIEC)).add(przod.clone().multiplyScalar(LOKIEC_P))
-    const pb=biegun.sub(d.clone().multiplyScalar(biegun.dot(d))).normalize(), E=S.clone().add(d.clone().multiplyScalar(a)).add(pb.multiplyScalar(h)), Wt=S.clone().add(d.clone().multiplyScalar(D))
-    ustawSwiat(A, K4().setFromUnitVectors(E0.clone().sub(S).normalize(),E.clone().sub(S).normalize()).multiply(wq(A)))
-    const E1=wp(F), W1=wp(H); ustawSwiat(F, K4().setFromUnitVectors(W1.sub(E1).normalize(),Wt.clone().sub(E1).normalize()).multiply(wq(F)))
-    ustawSwiat(H,qCel) }
-  K.poPozie((k,t)=>{ doUst(waga(t)); zacisnij(); os.updateMatrixWorld(true)
+    const S=wp(A), E0=wp(F), W0=wp(H), L1=S.distanceTo(E0), L2=E0.distanceTo(W0), luk=Math.sin(Math.PI*Math.max(0,Math.min(1,w)))
+    // tor nadgarstka: od pozy klipu do ust łukiem przed klatką; po opuszczeniu kołysanie przód–tył
+    const nadCel=W0.clone().lerp(usta.clone().sub(ustnikS).sub(srodS),w).add(pK.clone().multiplyScalar(.12*luk+kolys(x))).add(lK.clone().multiplyScalar(-.045*luk))
+    // biegun łokcia: na starcie kierunek z klipu, przy ustach — w dół i na zewnątrz
+    const b0=E0.clone().sub(S).normalize(), b1=gora.clone().multiplyScalar(-.8).add(lewo.clone().multiplyScalar(-LOKIEC)).add(przod.clone().multiplyScalar(LOKIEC_P)).normalize()
+    const biegun0=b0.lerp(b1,gl(Math.max(0,Math.min(1,w*1.25)))), qA0=A.quaternion.clone(), qF0=F.quaternion.clone(), qHc=qH.clone().slerp(qCel,Math.max(0,Math.min(1,wr)))
+    const rozwiaz=cel=>{ A.quaternion.copy(qA0); F.quaternion.copy(qF0); A.updateMatrixWorld(true)
+      let d=cel.clone().sub(S); const D=Math.min(d.length(),(L1+L2)*.995); d.normalize()
+      const a=(L1*L1-L2*L2+D*D)/(2*D), h=Math.sqrt(Math.max(0,L1*L1-a*a)), pb=biegun0.clone().sub(d.clone().multiplyScalar(biegun0.dot(d))).normalize()
+      const E=S.clone().add(d.clone().multiplyScalar(a)).add(pb.multiplyScalar(h)), Wt=S.clone().add(d.clone().multiplyScalar(D))
+      ustawSwiat(A, K4().setFromUnitVectors(E0.clone().sub(S).normalize(),E.clone().sub(S).normalize()).multiply(wq(A)))
+      // łokieć jest zawiasem: przedramię trafia w cel przez OBRÓT RAMIENIA WOKÓŁ WŁASNEJ OSI (rotacja kości ramiennej)
+      // i samo zgięcie, a nie przez skręcanie w łokciu — inaczej bark i biceps „uciekają”
+      const u=wp(F).sub(wp(A)).normalize(), f=wp(H).sub(wp(F)), gg=Wt.clone().sub(wp(F)), fp=f.clone().sub(u.clone().multiplyScalar(f.dot(u))), gp=gg.clone().sub(u.clone().multiplyScalar(gg.dot(u)))
+      if(fp.length()>1e-4&&gp.length()>1e-4){ const sila=Math.min(1,Math.min(fp.length(),gp.length())/(.3*L2)); ustawSwiat(A, K4().setFromAxisAngle(u,sila*Math.atan2(fp.clone().cross(gp).dot(u),fp.dot(gp))).multiply(wq(A))) }
+      const E1=wp(F), W1=wp(H); ustawSwiat(F, K4().setFromUnitVectors(W1.sub(E1).normalize(),Wt.clone().sub(E1).normalize()).multiply(wq(F)))
+      ustawSwiat(H,qHc) }
+    rozwiaz(nadCel)
+    // BLOKADA CIAŁA w ruchu: jeśli dłoń albo przedramię wchodzi w tułów lub głowę, ręka jest ustawiana od nowa:
+    if(K.cialo&&w>.02){ os.updateMatrixWorld(true); K.cialo(); const cel=nadCel.clone()
+      // najpierw łokieć na zewnątrz i w górę (ustnik zostaje na wargach), dopiero potem odsunięcie nadgarstka
+      for(let it=0;it<9;it++){ K.skin(K.iR[2]); const g=K.najglebiej(2); if(!(g.gl>.0008)) break
+        if(it<4) biegun0.add(lewo.clone().multiplyScalar(-.3)).add(gora.clone().multiplyScalar(.12)).normalize(); else cel.add(g.n.clone().multiplyScalar(g.gl+.003))
+        rozwiaz(cel); os.updateMatrixWorld(true) } } }
+
+  const waga=t=>START==null?0:wPoz(t-START)
+  K.poPozie((k,t)=>{ doUst(t); zacisnij(); os.updateMatrixWorld(true)
     gw.position.copy(H.localToWorld(srodekL.clone())); gw.quaternion.copy(wq(H).multiply(qGwL)); gw.updateMatrixWorld(true)
     if(znacznik) znacznik.position.copy(C.m.Head.localToWorld(ustaL.clone())) })
   window.GWIZD_START=t=>{ START=t; return CZAS }

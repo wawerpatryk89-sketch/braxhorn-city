@@ -67,9 +67,16 @@ niezależny wzorzec pozy. Przeglądarka: zmienna `BRAX_CHROMIUM` albo domyślna 
   jeden chujowy”; próba usunięcia gwizdka z piersi na kopii modelu dała łatkę ze szczelinami i została porzucona, kod
   jest w historii: commit `adf64f86`). `trener_gwizdek.js` (moduł postaci, `"dodatek"`): gwizdek z kodu przypięty do
   prawej dłoni, palce zaciśnięte, ręka do ust przez IK bark–łokieć–nadgarstek łukiem przed klatką, usta znalezione na
-  siatce pod daszkiem czapki. Pomiar na klipie Idle (30 próbek/s, cały ruch): ręka w ciele 0,1 cm, ustnik 3 mm od
-  warg. Film `trener_gwizdek.mp4` wysłany właścicielowi. **To wzorzec z narzędzia — w grze jeszcze nie ma.** Twarz się
-  nie rusza (mimika osobno), dźwięk w filmie jest syntezą (ton 2,95 kHz z trelem 36 Hz).
+  siatce pod daszkiem czapki. **To wzorzec z narzędzia — w grze jeszcze nie ma.** Twarz się nie rusza (mimika
+  osobno), dźwięk w filmie jest syntezą (ton 2,95 kHz z trelem 36 Hz).
+  Wersja 1 (ruch po prostej, 02:30): ręka w ciele 0,1 cm, ustnik 3 mm od warg — właściciel 02:33: „ręka mu jak robot
+  idzie”, 02:35: „bark ucieka”. Wersja 2 (02:55) — zasady naturalnego ruchu: start bez skoku (łokieć zaczyna tam,
+  gdzie był w klipie), zamach, szybki start i wolne dojście do ust, dłoń obraca się 70 ms po ramieniu, łokieć jako
+  zawias (cel osiągany obrotem ramienia wokół własnej osi, nie skręcaniem w łokciu), bark w górę, klatka i głowa
+  pomagają, wdech przed gwizdem, opadanie pod ciężarem z kołysaniem, a w każdej klatce blokada ciała (najpierw
+  łokieć na zewnątrz, potem odsunięcie nadgarstka). Pomiar wersji 2: **ręka w ciele do 0,9 cm (próg 0,5 — jeszcze
+  nie spełniony, najgorzej w 0,5 s ruchu)**, ustnik 5,2 mm od warg. Film `trener_gwizdek_v2.mp4` wysłany.
+  Te zasady mają stać się ogólnym narzędziem do dorabiania gestów, których nie ma w paczkach (właściciel 02:35).
 - `Clap` zaczyna i kończy w siadzie; `SitDown`, `SeatedIdle`, `SeatedTalk`, `RiseFromSeat`, `Sitting_V6_zrodlo`
   wymagają siedziska; `Walk`, `Run`, `TrainingJog`, `Jump` niosą przesunięcie bioder (1,4–3,3 m) — w grze ruch w miejscu.
 - W grze ruch nakłada istniejący potok obozu (`BraxObozCharacters`: Humanoid → klipy Legacy). **Nie był jeszcze
