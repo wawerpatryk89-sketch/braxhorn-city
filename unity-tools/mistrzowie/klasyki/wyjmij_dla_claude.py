@@ -25,6 +25,10 @@ sys.path.insert(0, str(HERE.parent))
 import install_owner_media as M  # noqa: E402
 
 PACK = "braxhorn-sklep-klasyki-01"
+# 2.12.2026 21:02 (owner: "Wrzucasz samochody z muzeum, wszystkie najlepsze modele podmieniasz w stajni PRL"): the sources of
+# the Stajnia PRL (his Tripo cars in parts, the museum's scans, the Polonez Caro) go out the same way, each pack in its folder.
+ZRODLA = "braxhorn-mistrzowie-stajnia-zrodla-20261202"
+PACKS = (PACK, ZRODLA)
 PUB = HERE / "odbiorca_claude_pub.pem"
 
 
@@ -41,11 +45,14 @@ def main():
     if not os.environ.get("KLUCZ", "").strip():
         print("BRAX_KLASYKI_DLA_CLAUDE no KLUCZ"); return 1
     with tempfile.TemporaryDirectory() as tmp:
-        src = M.open_pack(PACK, tmp)
-        if src is None:
-            print("BRAX_KLASYKI_DLA_CLAUDE the pack did not open"); return 1
-        files = sorted(p for p in src.rglob("*") if p.is_file())
-        print("BRAX_KLASYKI_DLA_CLAUDE opened files=%d originals=%d" % (len(files), sum(1 for p in files if p.parts[-2] == "oryginal")))
+        src = Path(tmp) / "paczki"; src.mkdir()
+        for name in PACKS:
+            one = M.open_pack(name, tmp)
+            if one is None:
+                print("BRAX_KLASYKI_DLA_CLAUDE the pack did not open: " + name); return 1
+            one.rename(src / name)
+            files = sorted(p for p in (src / name).rglob("*") if p.is_file())
+            print("BRAX_KLASYKI_DLA_CLAUDE opened %s files=%d originals=%d bytes=%d" % (name, len(files), sum(1 for p in files if "oryginal" in p.parts), sum(p.stat().st_size for p in files)))
         key = Path(tmp) / "k"
         key.write_bytes(os.urandom(32).hex().encode())
         try:

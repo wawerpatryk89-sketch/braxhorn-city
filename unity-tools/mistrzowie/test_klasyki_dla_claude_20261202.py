@@ -35,7 +35,12 @@ class RoundTrip(unittest.TestCase):
             (pack / "pojazdy_klasyki_01/klasyk_nysa_bus_korpus.glb").write_bytes(b"glTF" + os.urandom(5000))
             spec = importlib.util.spec_from_file_location("wyjmij", SKRYPT); W = importlib.util.module_from_spec(spec)
             sys.path.insert(0, str(SKRYPT.parent)); spec.loader.exec_module(W)
-            W.PUB = pub; W.M.open_pack = lambda name, t: pack if name == "braxhorn-sklep-klasyki-01" else None
+            zrodla = tmp / "zrodla"; (zrodla / "oryginal/sketchfab_muzeum").mkdir(parents=True)
+            (zrodla / "oryginal/sketchfab_muzeum/fiat_125p.glb").write_bytes(b"glTF" + os.urandom(9000))
+            kopie = {"braxhorn-sklep-klasyki-01": pack, "braxhorn-mistrzowie-stajnia-zrodla-20261202": zrodla}
+            wzor = {n: {str(f.relative_to(d)): f.read_bytes() for f in d.rglob("*") if f.is_file()} for n, d in kopie.items()}
+            W.PUB = pub; W.M.open_pack = lambda name, t: kopie.get(name)
+            self.assertEqual(W.PACKS, tuple(kopie))
             out = tmp / "out"; os.environ["KLUCZ"] = "test"; argv = sys.argv
             try:
                 sys.argv = ["x", str(out)]; self.assertEqual(W.main(), 0)
@@ -52,8 +57,10 @@ class RoundTrip(unittest.TestCase):
             dec = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-md", "sha256", "-pass",
                                   "file:" + str(k), "-in", str(out / "klasyki.tar.enc")], check=True, capture_output=True).stdout
             subprocess.run(["tar", "-x", "-C", str(back)], input=dec, check=True)
-            for f in ("oryginal/nysa_bus_tripo.glb", "pojazdy_klasyki_01/klasyk_nysa_bus_korpus.glb"):
-                self.assertEqual((back / f).read_bytes(), (pack / f).read_bytes())
+            for n, pliki in wzor.items():                                   # both packs, each in its own folder, byte for byte
+                self.assertEqual(len(pliki), 2 if n.endswith("klasyki-01") else 1)
+                for f, dane in pliki.items():
+                    self.assertEqual((back / n / f).read_bytes(), dane)
             # a key that is not the executor's opens nothing
             other = tmp / "other.pem"
             subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", str(other)], check=True, capture_output=True)
@@ -70,6 +77,18 @@ class RoundTrip(unittest.TestCase):
             self.assertNotIn("PRIVATE KEY", p.read_text(errors="ignore") if p.is_file() and p.suffix in (".pem", ".key", ".txt") else "")
 
 
+class SourceOnlyPack(unittest.TestCase):
+    def test_a_manifest_without_files_opens_and_is_checked_whole(self):
+        src = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
+        body = src[src.index("def open_pack("):src.index("def main(")]
+        self.assertNotIn('manifest["files"]', body)                         # KeyError on the sources pack (2.12)
+        self.assertIn('manifest.get("files", {})', body)
+        self.assertIn('sha256(tar) != manifest["tarSha256"]', body)
+        import json
+        m = json.loads((ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/manifest.json").read_text())
+        self.assertNotIn("files", m); self.assertNotIn("target", m); self.assertEqual(len(m["tarSha256"]), 64)
+
+
 class Workflow(unittest.TestCase):
     def test_the_choice_and_the_isolation(self):
         self.assertIn("options: [apk, sceny, aktualizacja, biblioteka, klasyki]", WF)
@@ -80,7 +99,8 @@ class Workflow(unittest.TestCase):
         self.assertIn("if: ${{ inputs.etap == 'klasyki' && inputs.recovery_run == '' }}", j)
         self.assertNotIn("unity-builder", j)
         self.assertNotIn("BuildPlayer", j)
-        for t in ("unity-city/Prywatne/braxhorn-sklep-klasyki-01/", "unity-tools/mistrzowie/install_owner_media.py",
+        for t in ("unity-city/Prywatne/braxhorn-sklep-klasyki-01/", "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/",
+                  "unity-tools/mistrzowie/install_owner_media.py",
                   "unity-tools/mistrzowie/klasyki/wyjmij_dla_claude.py", "unity-tools/mistrzowie/klasyki/odbiorca_claude_pub.pem",
                   "KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}", "retention-days: 3", "persist-credentials: false"):
             self.assertIn(t, j)

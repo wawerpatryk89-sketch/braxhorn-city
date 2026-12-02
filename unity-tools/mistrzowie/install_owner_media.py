@@ -152,11 +152,16 @@ def open_pack(name, tmp):
     if r.returncode != 0:
         print("BRAX_OWNER_MEDIA_DECRYPT_FAILED " + name + ": " + r.stderr.decode(errors="replace")[:200])
         return None
+    # 2.12.2026: a source-only pack (braxhorn-mistrzowie-stajnia-zrodla-20261202) carries no per-file list - its manifest
+    # was written without "files" and this function raised KeyError on it. Such a pack is checked as a whole (tarSha256).
+    if "files" not in manifest and manifest.get("tarSha256") and sha256(tar) != manifest["tarSha256"]:
+        print("BRAX_OWNER_MEDIA_TAR_BAD " + name)
+        return None
     out = Path(tmp) / name
     with tarfile.open(tar) as t:
         t.extractall(out, filter="data")
     tar.unlink()
-    for rel, digest in manifest["files"].items():
+    for rel, digest in manifest.get("files", {}).items():
         f = out / rel
         if not f.exists() or sha256(f) != digest:
             print("BRAX_OWNER_MEDIA_FILE_BAD " + name + "/" + rel)
