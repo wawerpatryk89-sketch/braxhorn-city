@@ -12,6 +12,7 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Przebieg 3: walka nie pauzuje bez fokusu okna (przebieg 2: walki wczytane, zaden cios nie ruszyl).
 # Przebieg 4: efekt w wersji 2 (bez powidokow, male bledy, wstrzas i fala przy finisherze), film w tempie 30 kl./s.
 # Przebieg 5: wersja 2 + zatrzymanie klatki przy kazdym trafieniu (prosba wlasciciela 04:18).
+# Przebieg 6: + smuga mgly za ciosem (prosba wlasciciela 04:21).
 
 on:
   workflow_dispatch:
