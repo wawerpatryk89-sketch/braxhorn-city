@@ -80,3 +80,9 @@ Film obejrzany klatka po klatce (8 kl./s w 5,5–9,4 s, 4 kl./s całość). APK 
 
 Testy: `test_oboz_ruch_kamera_20261202.py` (9 testów, w tym symulacja opartego kciuka, powrotu kamery i kątów TravelTo) + cały zestaw obozu: 426 OK.
 Nie zmienione (bez zlecenia): wygląd postaci, mimika, gesty, kolory sceny (film z aparatu nie pozwala ocenić barw ekranu).
+
+## 9. Padnięcia buildów 2.12 noc i naprawy (przed buildem c5789046 → następny)
+- **46970381017** (bb0e0a8): HTTP 403 z download.blender.org przy pliku sum Blendera 4.5.15, przed Unity. Naprawa (c5789046): oficjalne lustra Blendera, `--retry-all-errors`, ta sama przypięta suma SHA256.
+- **46972607157** (c5789046): kod C# skompilowany (Assembly-CSharp OK), scena, trójka i 124 głosy w scenie; padł Gradle — Maven Central „429 Too Many Requests” przy pobieraniu wtyczki Androida 8.7.2. Naprawa: `Editor/Oboz/BraxObozGradleLustro.cs` — lustro Maven Central od Google jako pierwsze repozytorium w settings.gradle, tylko w APK `com.braxhorn.oboz`. Przebieg zatrzymany po 75 min wiszącego zapisu kopii cache (poprzednio 7 min), żeby odczytać błąd.
+- **Błąd z logów obu buildów (także 62dcf1f, który dostał właściciel):** `Shader error in 'Braxhorn/ObozSurface': maximum ps_5_0 sampler register index (16) exceeded (on gles3)` — wariant mieszania podłoża (trawnik, żwir, błoto) miał 14 tekstur + 3 wbudowane. Telefon rysował wtedy podłoże zapasowym „Standard”: bez trawnika i żwiru, błyszczące, wyblakłe (zgodne z filmem). Naprawa: bez próbkowania AO trawnika i żwiru → 12 tekstur + 3 = 15.
+- Testy: `test_oboz_build_infra_20261202.py` (3) + zestaw obozu: 430 OK.

@@ -35,9 +35,14 @@ Shader "Braxhorn/ObozSurface"
   sampler2D _MainTex,_BumpMap,_RoughnessTex,_MetallicTex,_OcclusionTex,_PackedRA;
   float _PackedORM,_RoughnessFactor,_MetallicFactor;
   #if defined(OBOZ_GROUND_BLEND)
-  sampler2D _GroundColor,_GroundNormal,_GroundRoughness,_GroundAO;
+  // 2.12.2026 noc: wariant mieszania podłoża miał 14 tekstur + 3 wbudowane (cień, sondy odbić) = 17 samplerów —
+  // ponad limit 16 na GLES3 („maximum ps_5_0 sampler register index (16) exceeded”, w buildach 46926118316
+  // i 46972607157). Telefon dostawał wtedy zapasowy „Standard” z samym kolorem podstawy: bez trawnika, żwiru
+  // i błota, błyszczący i wyblakły. AO trawnika i żwiru (_LawnAO, _GroundAO) zostają w materiale, ale shader
+  // ich nie próbkuje — zacienienie daje kanał AO podłoża (rough.r). 12 tekstur + 3 wbudowane = 15.
+  sampler2D _GroundColor,_GroundNormal,_GroundRoughness;
   float _GroundUVScale;
-  sampler2D _LawnColor,_LawnNormal,_LawnRoughness,_LawnAO;
+  sampler2D _LawnColor,_LawnNormal,_LawnRoughness;
   float _LawnUVScale;
   sampler2D _MudColor,_MudNormal,_MudRoughness;
   float _MudUVScale;
@@ -65,13 +70,11 @@ Shader "Braxhorn/ObozSurface"
    o.Albedo=lerp(o.Albedo,tex2D(_LawnColor,lawnUV).rgb,lawn);
    o.Normal=normalize(lerp(o.Normal,UnpackNormal(tex2D(_LawnNormal,lawnUV)),lawn));
    o.Smoothness=lerp(o.Smoothness,1-tex2D(_LawnRoughness,lawnUV).r,lawn);
-   o.Occlusion=lerp(o.Occlusion,tex2D(_LawnAO,lawnUV).r,lawn);
    float blend=saturate(IN.color.r);
    float2 gravelUV=IN.uv_MainTex*_GroundUVScale;
    o.Albedo=lerp(o.Albedo,tex2D(_GroundColor,gravelUV).rgb,blend);
    o.Normal=normalize(lerp(o.Normal,UnpackNormal(tex2D(_GroundNormal,gravelUV)),blend));
    o.Smoothness=lerp(o.Smoothness,1-tex2D(_GroundRoughness,gravelUV).r,blend);
-   o.Occlusion=lerp(o.Occlusion,tex2D(_GroundAO,gravelUV).r,blend);
    // Niebieska maska: ubity ziemny obóz, polana walk i rzeczywiste
    // mokre błoto przy workach; czerwony tartan ma osobną geometrię.
    float mud=saturate(IN.color.b);
