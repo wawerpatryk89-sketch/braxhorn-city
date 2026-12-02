@@ -172,5 +172,8 @@ window.ODSUN=async sciezka=>{ const k=await klip(sciezka), F=Math.max(1,Math.rou
   k.odsun={F,c}; let po=0, kat=0
   for(let i=0;i<=F;i++){ ustaw(k,i/30); cialo(); for(const b of [1,2]){ skin(iR[b]); po=Math.max(po,najglebiej(b).gl); kat=Math.max(kat,Math.hypot(c[b][i*3],c[b][i*3+1],c[b][i*3+2])*ST) } }
   return {klatek:F+1,przedCm:+(przed*100).toFixed(1),bezWygladzaniaCm:+(surowo*100).toFixed(2),poCm:+(po*100).toFixed(2),najwiekszyObrotSt:+kat.toFixed(1),sekund:+((performance.now()-t0)/1000).toFixed(1)} }
+// położenie kości modelu w zadanej sekundzie klipu: [w bok od bioder (+ = lewa strona postaci), nad podłożem, w przód od bioder] w metrach
+window.PUNKTY=async(sciezka,sek,kosci)=>{ const k=await klip(sciezka); ustaw(k,sek); const h=wp(C.m.Hips), o={}
+  for(const n of kosci){ const q=wp(C.m[n]); o[n]=[+(q.x-h.x).toFixed(3),+q.y.toFixed(3),+(q.z-h.z).toFixed(3)] } return o }
 window.GOTOWE=true
 </script></body></html>

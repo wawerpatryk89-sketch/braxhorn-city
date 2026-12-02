@@ -48,6 +48,10 @@ niezależny wzorzec pozy. Przeglądarka: zmienna `BRAX_CHROMIUM` albo domyślna 
   (każdy krok sprawdzany na siatce, wygładzony w czasie) na trzech klipach próbnych: Talk3 5,9 → 1,1 cm (obrót do
   17,4°), Talk 3,7 → 2,8 cm, Point 3,0 → 2,8 cm. Sam bark nie wystarcza — potrzebny jeszcze łokieć i obejrzenie
   resztek z bliska. Do tego czasu `"odsun"` w zadaniach jest tylko do prób; plansze i raport są BEZ odsunięcia.
+- **`SeatedIdle` — tylko z podparciem rąk** (właściciel 2.12, 01:40: „zjebane siedzenie (…) chyba żeby te ręce były na
+  stole”). Tak jest w pliku animacji, nie w narzędziu: dłonie 31–33 cm w bok od bioder, 74 cm nad podłożem, 25 cm
+  w przód (uda mają wierzch na ok. 60 cm) — poza z fotela z podłokietnikami. Bez podparcia nie używać; do siedzenia
+  bez mebla pod ręce są `Sitting_V6_zrodlo` i `SeatedTalk` (dłonie na udach — po poprawce blokady ciała).
 - `Clap` zaczyna i kończy w siadzie; `SitDown`, `SeatedIdle`, `SeatedTalk`, `RiseFromSeat`, `Sitting_V6_zrodlo`
   wymagają siedziska; `Walk`, `Run`, `TrainingJog`, `Jump` niosą przesunięcie bioder (1,4–3,3 m) — w grze ruch w miejscu.
 - W grze ruch nakłada istniejący potok obozu (`BraxObozCharacters`: Humanoid → klipy Legacy). **Nie był jeszcze
