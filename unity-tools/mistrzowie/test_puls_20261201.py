@@ -86,6 +86,10 @@ class Puls(unittest.TestCase):
         self.assertIn("const float cx0 = PortalX1, cx1 = PortalX1 + .5f, cz0 = 2.05f, cz1 = 4.55f;", SRC)
         self.assertNotIn("KB(b, marmurBar, 24.8f, 26.6f", SRC)
         self.assertIn("static void Okladzina(", SRC); self.assertEqual(SRC.count("Okladzina(b, "), 4)
+        # 01:22 "na czym te głośniki wysokie wiszą? Chyba na lince" - flown on chain hoists (motor, chain, shackles, safety)
+        self.assertIn("static void WciagnikLancuchowy(", SRC)
+        self.assertIn("if (!float.IsNaN(sufit)) WciagnikLancuchowy(b, pick + Vector3.up * .04f * s, sufit, yaw);", SRC)
+        self.assertNotIn("if (!float.IsNaN(sufit)) b.Tube(czern, pick, new Vector3(pick.x, sufit, pick.z), .009f * s, 6);", SRC)
         # 00:28 "podłoga jest świecąca, mruga ... kwadraciki": R1's LED floor (shader Braxhorn/NovaParkiet, _Moc 1.25 as NOVA)
         # before the DJ, an 18 x 18 m square of 1 m tiles, a gold frame; driven by the same BraxNovaEfekty globals as the lights
         ef = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs").read_text(encoding="utf-8")

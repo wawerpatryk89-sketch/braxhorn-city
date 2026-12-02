@@ -2643,6 +2643,35 @@ public static class BraxChampionsPuls
         b.RoundedBox(ekranDj, sc + qe * new Vector3(0f, 0f, .0045f), new Vector3(.30f, .19f, .001f), .001f, qe, 1);
     }
 
+    /// <summary>A chain hoist flying a speaker from the truss (2.12 01:22): the hook and a shackle on the truss's bottom chord at
+    /// `sufit`, the motor (0.30 x 0.46 x 0.32 m, black) under it with its chain bag, the load chain of black steel links
+    /// (90 x 40 mm, each turned 90 degrees to the last) down to a shackle at `pick`, a steel safety 4 mm beside it.</summary>
+    static void WciagnikLancuchowy(BraxChampionsMeshBatch b, Vector3 pick, float sufit, float yaw)
+    {
+        var q = Quaternion.Euler(0f, yaw, 0f); var bok = q * Vector3.right; var tyl = q * Vector3.back;
+        var hak = new Vector3(pick.x, sufit, pick.z);
+        b.Tube(czern, hak + Vector3.down * .02f - bok * .05f, hak + Vector3.down * .02f + bok * .05f, .012f, 8);          // the shackle's pin on the chord
+        foreach (float sx in new[] { -1f, 1f }) b.Tube(czern, hak + bok * sx * .05f + Vector3.down * .02f, hak + bok * sx * .02f + Vector3.down * .10f, .01f, 6);
+        b.Tube(czern, hak + Vector3.down * .10f, hak + Vector3.down * .16f, .014f, 6);                                    // the hook
+        var silnik = hak + Vector3.down * (.16f + .23f);
+        b.RoundedBox(obudowa, silnik, new Vector3(.30f, .46f, .32f), .04f, q, 2);                                         // the motor
+        b.Cylinder(kopulka, silnik + bok * .15f, .08f, .04f, 16, q * Quaternion.Euler(0f, 0f, -90f), true);              // its brake cover
+        b.Cylinder(guma, silnik + tyl * .24f + Vector3.down * .12f, .11f, .30f, 14, q, true, true);                      // the chain bag
+        float yGora = silnik.y - .23f, yDol = pick.y + .06f;
+        if (yGora - yDol > .1f)
+        {
+            int n = Mathf.FloorToInt((yGora - yDol) / .07f);
+            for (int k = 0; k < n; k++)
+            {
+                var c = new Vector3(pick.x, yGora - .045f - k * .07f, pick.z);
+                b.RoundedBox(czern, c, new Vector3(.04f, .09f, .012f), .006f, q * Quaternion.Euler(0f, k % 2 == 0 ? 0f : 90f, 0f), 1);
+            }
+            b.Tube(czern, new Vector3(pick.x, yGora, pick.z) + bok * .06f, new Vector3(pick.x, yDol, pick.z) + bok * .06f, .004f, 4);   // the safety
+        }
+        foreach (float sx in new[] { -1f, 1f }) b.Tube(czern, pick + bok * sx * .03f + Vector3.up * .06f, pick + bok * sx * .03f, .009f, 6);   // the shackle on the frame
+        b.Tube(czern, pick + Vector3.up * .06f - bok * .03f, pick + Vector3.up * .06f + bok * .03f, .009f, 6);
+    }
+
     static void Kolumna(BraxChampionsMeshBatch b, int typ, Vector3 o, float yaw, float pochyl, float s, float sufit = float.NaN)
     {
         float W = typ == Glowna ? 1.2f : typ == Sub ? 1.3f : .72f, H = typ == Glowna ? 2f : typ == Sub ? .74f : 1.22f, D = typ == Glowna ? .9f : typ == Sub ? 1f : .62f;
@@ -2738,7 +2767,11 @@ public static class BraxChampionsPuls
                 foreach (float zr in new[] { -.2f, -.8f }) b.Box(stal, L(su * (W * .5f + .004f), H * .5f - .14f, D * zr), Rm(.008f, .2f, .1f), q);
                 var pick = L(su * .42f, H * .5f + .07f, -D * .5f);
                 b.Tube(stal, pick + Vector3.down * .04f * s, pick + Vector3.up * .04f * s, .012f * s, 6);
-                if (!float.IsNaN(sufit)) b.Tube(czern, pick, new Vector3(pick.x, sufit, pick.z), .009f * s, 6);
+                // (2.12 01:22 "na czym te głośniki wysokie wiszą? Chyba na lince, zwykłej") they hung on two plain cables from the
+                // truss. A club's PA is flown as a touring rig is: under the truss's bottom chord a chain hoist at each pick
+                // (a 0.30 x 0.46 x 0.32 m motor on its hook, its chain bag beside it), its load chain down to a shackle on the
+                // fly frame, and a thin steel safety beside the chain
+                if (!float.IsNaN(sufit)) WciagnikLancuchowy(b, pick + Vector3.up * .04f * s, sufit, yaw);
             }
         }
         else if (typ == Sub)
