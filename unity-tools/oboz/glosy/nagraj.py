@@ -47,7 +47,9 @@ ZAMIANY = {'NIE ZWALNIAJ, BRAX!': 'Nie zwalniaj, Brax! Dawaj dalej!',
            'GARDA WYŻEJ, BRAX!': 'Garda wyżej, Brax! Wyżej!',
            'BIJ SERIAMI!': 'Dawaj, bij seriami!',
            'BYŁO OK. TYLKO OK.': 'Było okej. Tylko okej.',
-           'RUSZ SIĘ, BRAX!': 'No rusz się, Brax!'}
+           'RUSZ SIĘ, BRAX!': 'No rusz się, Brax!',
+           'SERIA! RAZ-DWA-HAK!': 'Seria! Raz, dwa, hak!',
+           'TO BYŁO SŁABE. POWTÓRKA.': 'To było słabe. Jeszcze raz, powtórka.'}
 
 
 def do_mowy(t):

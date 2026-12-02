@@ -1,0 +1,29 @@
+{
+ "TRENER": {
+  "wzorzec": "wzorce/TRENER_pl_bas.flac",
+  "emocje": 0.62,
+  "cfg": 0.5,
+  "polton": -1,
+  "filtry": [
+   "bass=g=2:f=100"
+  ],
+  "tempo": 1.1
+ },
+ "BRAX": {
+  "wzorzec": "wzorce/BRAX_B_pl_mcspeech.flac",
+  "emocje": 0.6,
+  "cfg": 0.5,
+  "polton": -3,
+  "filtry": [
+   "bass=g=2:f=110"
+  ],
+  "tempo": 1.1
+ },
+ "NYXA": {
+  "wzorzec": "wzorce/NYXA_pl_gosia.flac",
+  "emocje": 0.5,
+  "cfg": 0.5,
+  "polton": 0,
+  "tempo": 1.1
+ }
+}

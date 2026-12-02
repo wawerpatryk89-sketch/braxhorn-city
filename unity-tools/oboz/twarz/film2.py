@@ -69,7 +69,7 @@ def obwiednia(wav, n_klatek, sila):
     return wyn
 
 
-def scena(kto, out, kwestie, zakres, sila):
+def scena(kto, out, kwestie, zakres, sila, wav=None, krotki=False):
     import bpy
     par, tex_path, skora, wargi, dod, c = dane(kto)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -151,13 +151,17 @@ def scena(kto, out, kwestie, zakres, sila):
     sr = 24000
     plan = [('przod', [.62, .02, 0], 4.2, kwestie[0]), ('34', [.45, .06, .42], 4.2, kwestie[1]),
             ('bok', [.08, .03, .62], 3.6, kwestie[2] if len(kwestie) > 2 else None), ('zblizenie', [.5, .1, .12], 3.6, None)]
+    if krotki:                            # próbka głosu: przód i 3/4, trzy kwestie
+        plan = [('przod', [.62, .02, 0], 4.0, kwestie[0]), ('34', [.45, .06, .42], 3.4, kwestie[1]),
+                ('przod', [.62, .02, 0], 4.6, kwestie[2] if len(kwestie) > 2 else None)]
+    pliki = dict(zip(kwestie, wav)) if wav else {}
     audio = np.zeros(int(sum(p[2] for p in plan) * sr) + sr)
     klatki = []                           # (ujęcie, oko, jaw, blink)
     t0 = 0.0
     for nazwa, oko, dl, tekst in plan:
         n = int(dl * FPS)
         if tekst:
-            a, s_ = sf.read(os.path.join(glosy, spis[tekst]))
+            a, s_ = sf.read(pliki[tekst] if tekst in pliki else os.path.join(glosy, spis[tekst]))
             a = a if a.ndim == 1 else a.mean(1)
             i0 = int((t0 + .45) * sr)
             audio[i0:i0 + len(a)] += a[:len(audio) - i0]
@@ -176,7 +180,7 @@ def scena(kto, out, kwestie, zakres, sila):
             else:
                 jaw.append(env[i])
         blink = np.zeros(len(klatki))
-        for t_b in (2.6, 6.9, 10.2):
+        for t_b in ((2.6, 6.9, 10.2) if not krotki else (2.4, 6.2, 9.6)):
             for i in range(len(klatki)):
                 dt = i / FPS - t_b
                 if 0 <= dt < .08:
@@ -231,7 +235,9 @@ if __name__ == '__main__':
     ap.add_argument('--kwestie', default='')
     ap.add_argument('--klatki', default='')
     ap.add_argument('--sila', type=float, default=1.0)
+    ap.add_argument('--wav', default='', help='pliki nagrań kwestii (|), zamiast nagrań z Assets/Oboz/Glosy')
+    ap.add_argument('--krotki', action='store_true')
     a = ap.parse_args()
     kw = [k for k in a.kwestie.split('|') if k] or ['GOTOWA NA LEKCJĘ, NYXA?', 'MÓWIŁEM, ŻE TO MÓJ DZIEŃ.', 'JASNE, TRENERZE!']
     zk = tuple(int(x) for x in a.klatki.split('-')) if a.klatki else None
-    scena(a.kto, a.out, kw, zk, a.sila)
+    scena(a.kto, a.out, kw, zk, a.sila, [w for w in a.wav.split('|') if w] or None, a.krotki)
