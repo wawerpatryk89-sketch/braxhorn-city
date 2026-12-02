@@ -63,9 +63,13 @@ niezależny wzorzec pozy. Przeglądarka: zmienna `BRAX_CHROMIUM` albo domyślna 
 - **Gwizdek, smycz i czapka są wtopione w ciało**: `WYSPY()` pokazuje jeden kawałek geometrii (55 728 wierzchołków, cała
   postać). Gwizdka z piersi nie da się podnieść do ust bez osobnego gwizdka; decyzja właściciela (2.12, 02:04), czy
   wolno przerobić kopię modelu. Kości twarzy i blend shape'ów model nie ma (z głowy: Head, HeadTop_End, Neck).
-- **Gwizdek do ust (decyzja właściciela 2.12, 02:06: przeróbka KOPII modelu) — W TOKU:** `trener_gwizdek.js`
-  (moduł postaci, parametr `"dodatek"`). Miejsce gwizdka wskazuje mapa metaliczności właściciela; gwizdek znika
-  z piersi, ale zostaje widoczna łatka ze szczelinami i połowa smyczy — wynik nie jest jeszcze do akceptacji.
+- **Gwizdek do ust — DRUGI gwizdek w dłoni** (właściciel 2.12, 02:21: „tamten zostaw i zrób drugi… lepiej 2 gwizdki niż
+  jeden chujowy”; próba usunięcia gwizdka z piersi na kopii modelu dała łatkę ze szczelinami i została porzucona, kod
+  jest w historii: commit `adf64f86`). `trener_gwizdek.js` (moduł postaci, `"dodatek"`): gwizdek z kodu przypięty do
+  prawej dłoni, palce zaciśnięte, ręka do ust przez IK bark–łokieć–nadgarstek łukiem przed klatką, usta znalezione na
+  siatce pod daszkiem czapki. Pomiar na klipie Idle (30 próbek/s, cały ruch): ręka w ciele 0,1 cm, ustnik 3 mm od
+  warg. Film `trener_gwizdek.mp4` wysłany właścicielowi. **To wzorzec z narzędzia — w grze jeszcze nie ma.** Twarz się
+  nie rusza (mimika osobno), dźwięk w filmie jest syntezą (ton 2,95 kHz z trelem 36 Hz).
 - `Clap` zaczyna i kończy w siadzie; `SitDown`, `SeatedIdle`, `SeatedTalk`, `RiseFromSeat`, `Sitting_V6_zrodlo`
   wymagają siedziska; `Walk`, `Run`, `TrainingJog`, `Jump` niosą przesunięcie bioder (1,4–3,3 m) — w grze ruch w miejscu.
 - W grze ruch nakłada istniejący potok obozu (`BraxObozCharacters`: Humanoid → klipy Legacy). **Nie był jeszcze

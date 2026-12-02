@@ -1,101 +1,82 @@
-// OBÓZ — TRENER: GWIZDEK (właściciel 2.12.2026, 02:04–02:06: „żeby brał do buzi… realistyczne… żeby gwizdał”; wariant 1:
-// przeróbka KOPII modelu — oryginalny plik zostaje nietknięty).
-// Gwizdek i smycz są w modelu wtopione w ciało (jedna siatka), więc na KOPII siatki i tekstury:
-//   1. miejsce gwizdka wskazuje mapa metaliczności właściciela (metal na piersi; parametr metal=<png>),
-//   2. gwizdek = trójkąty w skrzynce wokół tego miejsca, które wystają ponad płaszczyznę koszulki dopasowaną z otoczenia,
-//   3. te trójkąty są kładzione na płaszczyznę koszulki (siatka zostaje szczelna) i dostają jednolity kolor koszulki
-//      z otoczenia (mała łatka w nieużywanym już miejscu tekstury gwizdka),
-//   4. na kopii tekstury zamalowywane są ciemne ślady: przednia część smyczy (dwie proste od kółka do boków szyi) i cień
-//      zapieczony wokół gwizdka — wypełnienie warstwami od brzegów do środka kolorem otoczenia,
-//   5. window.GWIZDEK podaje kółko i końce smyczy (metry, poza T) dla osobnego gwizdka — następny krok.
-// tryb=maski: nic nie usuwa, pokazuje gwizdek na czerwono, a ślady do zamalowania na niebiesko.
-// STAN 2.12.2026, 02:40 — W TOKU, WYNIK NIE JEST DO AKCEPTACJI: gwizdek znika z piersi, ale (a) do gwizdka wpada też
-// kilkadziesiąt trójkątów koszulki wokół (płaszczyzna źle przybliża mostek), (b) po położeniu trójkątów zostają
-// szczeliny, bo sąsiednie wierzchołki o tym samym położeniu nie są przesuwane razem, (c) łatka ma jednolity kolor
-// i odcina się od cieniowanej koszulki, (d) z dwóch gałęzi smyczy znajdowana jest jedna. Do zrobienia: wybór przez
-// rozrost od najbardziej wystających trójkątów, przesuwanie grup wierzchołków o wspólnym położeniu, dopasowanie
-// obu gałęzi smyczy; potem osobny gwizdek ze smyczą, ruch ręki do ust, dźwięk i film.
-export default async function(K){ const {THREE,Q,C,siatki,os,skora,grupy}=K, s=siatki[0], g=s.geometry, n=g.attributes.position.count
-  const tryb=Q.get('tryb')||'usun', V=()=>new THREE.Vector3(), PROG=+(Q.get('prog')||.16), WYST=+(Q.get('wyst')||.0025), CIEMNE=+(Q.get('ciemne')||.10)
-  os.updateMatrixWorld(true); const {P}=skora(grupy[0],true)                         // poza T, świat, metry
-  const kl=K.wp(C.m.Spine2), sz=K.wp(C.m.Neck)
-  const mat=Array.isArray(s.material)?s.material[0]:s.material, stara=mat.map, W=stara.image.width, H=stara.image.height
-  const plotno=img=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(img,0,0,W,H); return [c,x] }
-  const [pl,cx]=plotno(stara.image), obraz=cx.getImageData(0,0,W,H), px=obraz.data
-  const mpx=plotno(await new THREE.ImageLoader().loadAsync('/dane/'+encodeURIComponent(Q.get('metal'))))[1].getImageData(0,0,W,H).data
-  const uv=g.attributes.uv, U=i=>[uv.getX(i)*W,(stara.flipY?1-uv.getY(i):uv.getY(i))*H]
-  const pik=(x,y)=>Math.min(H-1,Math.max(0,Math.floor(y)))*W+Math.min(W-1,Math.max(0,Math.floor(x)))
-  const metal=i=>{ const [x,y]=U(i); return mpx[pik(x,y)*4]/255 }
-  const jasnosc=p=>(.2126*px[p*4]+.7152*px[p*4+1]+.0722*px[p*4+2])/255
-  const ix=g.index, T=(ix?ix.count:n)/3, wi=t=>ix?ix.getX(t):t, tr=t=>[wi(t*3),wi(t*3+1),wi(t*3+2)]
-  const sr=(t,c)=>{ const i=tr(t); return (P[i[0]*3+c]+P[i[1]*3+c]+P[i[2]*3+c])/3 }
-  const przod=t=>sr(t,2)>kl.z+.04&&Math.abs(sr(t,0))<.14&&sr(t,1)>kl.y-.10&&sr(t,1)<sz.y-.04
-  // --- 1. miejsce gwizdka: metal na piersi; skrzynka = obrys metalu poszerzony w dół (korpus gwizdka) i na boki
-  const a=[1e9,1e9], b=[-1e9,-1e9]; let ileMetalu=0
-  for(let t=0;t<T;t++){ if(!przod(t)) continue; for(const i of tr(t)) if(metal(i)>PROG){ ileMetalu++; a[0]=Math.min(a[0],P[i*3]); a[1]=Math.min(a[1],P[i*3+1]); b[0]=Math.max(b[0],P[i*3]); b[1]=Math.max(b[1],P[i*3+1]) } }
-  const S={x0:a[0]-.02,x1:b[0]+.02,y0:a[1]-.05,y1:b[1]+.004}, wS=t=>{ const x=sr(t,0),y=sr(t,1); return x>S.x0&&x<S.x1&&y>S.y0&&y<S.y1 }
-  // --- 2. płaszczyzna koszulki z otoczenia skrzynki (0,5–3,5 cm na zewnątrz), dopasowanie odporne
-  const sx=(S.x0+S.x1)/2, sy=(S.y0+S.y1)/2, otocz=[]
-  for(let t=0;t<T;t++){ if(!przod(t)||wS(t)) continue; const x=sr(t,0),y=sr(t,1), d=Math.hypot(Math.max(S.x0-x,x-S.x1,0),Math.max(S.y0-y,y-S.y1,0)); if(d>.005&&d<.035) otocz.push(t) }
-  let w3=[0,0,0], wag=new Float64Array(otocz.length).fill(1)
-  for(let it=0;it<6;it++){ const M=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]
-    otocz.forEach((t,k)=>{ const bb=[1,sr(t,0)-sx,sr(t,1)-sy], zz=sr(t,2); for(let r=0;r<3;r++){ for(let c=0;c<3;c++) M[r][c]+=wag[k]*bb[r]*bb[c]; M[r][3]+=wag[k]*bb[r]*zz } })
-    for(let c=0;c<3;c++){ let m=c; for(let r=c+1;r<3;r++) if(Math.abs(M[r][c])>Math.abs(M[m][c])) m=r; [M[c],M[m]]=[M[m],M[c]]; for(let r=0;r<3;r++) if(r!==c){ const q=M[r][c]/M[c][c]; for(let k=c;k<4;k++) M[r][k]-=q*M[c][k] } }
-    w3=[0,1,2].map(c=>M[c][3]/M[c][c]); otocz.forEach((t,k)=>{ wag[k]=Math.abs(sr(t,2)-(w3[0]+w3[1]*(sr(t,0)-sx)+w3[2]*(sr(t,1)-sy)))>.004?.05:1 }) }
-  const zK=(x,y)=>w3[0]+w3[1]*(x-sx)+w3[2]*(y-sy)
-  // --- 3. gwizdek: trójkąty w skrzynce z wierzchołkiem wystającym ponad koszulkę
-  const gwT=[], jestGw=new Uint8Array(n); let wyst=0; const o3=[1e9,1e9,1e9,-1e9,-1e9,-1e9]
-  for(let t=0;t<T;t++){ if(!przod(t)||!wS(t)) continue; const i=tr(t), m=Math.max(...i.map(q=>P[q*3+2]-zK(P[q*3],P[q*3+1]))); if(m<WYST) continue
-    gwT.push(t); wyst=Math.max(wyst,m); for(const q of i){ jestGw[q]=1; for(let c=0;c<3;c++){ o3[c]=Math.min(o3[c],P[q*3+c]); o3[c+3]=Math.max(o3[c+3],P[q*3+c]) } } }
-  const kolko=[(o3[0]+o3[3])/2,o3[4]]
-  console.log('MODEL gwizdek: metalowych wierzchołków',ileMetalu,'skrzynka',[S.x0,S.y0,S.x1,S.y1].map(v=>v.toFixed(3)).join(' '),'trójkątów gwizdka',gwT.length,'obrys',o3.map(v=>v.toFixed(3)).join(' '),'wystaje',(wyst*100).toFixed(1),'cm; otoczenie',otocz.length,'trójkątów')
-  // --- 4. ślady do zamalowania: ciemne piksele smyczy (dwie proste) i cienia przy gwizdku, na karcie koszulki / szyi
-  const maska=new Uint8Array(W*H), kand=[]; let pikSm=0, pikCien=0
-  const raster=(i,f)=>{ const [x0,y0]=U(i[0]),[x1,y1]=U(i[1]),[x2,y2]=U(i[2]), d=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2); if(Math.abs(d)<1e-9) return
-    for(let y=Math.max(0,Math.floor(Math.min(y0,y1,y2)));y<=Math.min(H-1,Math.ceil(Math.max(y0,y1,y2)));y++) for(let x=Math.max(0,Math.floor(Math.min(x0,x1,x2)));x<=Math.min(W-1,Math.ceil(Math.max(x0,x1,x2)));x++){
-      const l0=((y1-y2)*(x+.5-x2)+(x2-x1)*(y+.5-y2))/d, l1=((y2-y0)*(x+.5-x2)+(x0-x2)*(y+.5-y2))/d, l2=1-l0-l1; if(l0<-.02||l1<-.02||l2<-.02) continue
-      f(y*W+x, l0*P[i[0]*3]+l1*P[i[1]*3]+l2*P[i[2]*3], l0*P[i[0]*3+1]+l1*P[i[1]*3+1]+l2*P[i[2]*3+1], l0*P[i[0]*3+2]+l1*P[i[1]*3+2]+l2*P[i[2]*3+2]) } }
-  const gwSet=new Set(gwT)
-  for(let t=0;t<T;t++){ if(gwSet.has(t)) continue; const x=sr(t,0),y=sr(t,1),z=sr(t,2); if(z<kl.z+.02||Math.abs(x)>.14||y<o3[1]-.04||y>sz.y+.03) continue
-    raster(tr(t),(p,X,Y,Z)=>{ if(!maska[p]&&jasnosc(p)<CIEMNE){ maska[p]=3; kand.push(p,X,Y,Z) } }) }
-  const galezie=[]
-  for(const strona of [-1,1]){ const pts=[]; for(let k=0;k<kand.length;k+=4){ const X=kand[k+1],Y=kand[k+2]; if(Y>kolko[1]+.01&&(X-kolko[0])*strona>.004) pts.push(k) }
-    let m=strona*.45, q=kolko[0]-m*kolko[1]
-    for(let it=0;it<6;it++){ let sY=0,sX=0,sYY=0,sXY=0,N=0; for(const k of pts){ const X=kand[k+1],Y=kand[k+2]; if(Math.abs(X-(m*Y+q))>(it?.007:.02)) continue; N++; sY+=Y; sX+=X; sYY+=Y*Y; sXY+=X*Y }
-      if(N<20) break; m=(N*sXY-sX*sY)/(N*sYY-sY*sY); q=(sX-m*sY)/N }
-    let gora=kolko[1], zG=0, nG=0, ile=0; for(const k of pts){ const X=kand[k+1],Y=kand[k+2]; if(Math.abs(X-(m*Y+q))<=.007&&Y>gora) gora=Y }
-    for(const k of pts){ const X=kand[k+1],Y=kand[k+2]; if(Math.abs(X-(m*Y+q))<=.007){ maska[kand[k]]=2; pikSm++; ile++; if(Y>gora-.012){ zG+=kand[k+3]; nG++ } } }
-    galezie.push({m:+m.toFixed(4),q:+q.toFixed(4),gora:+gora.toFixed(4),x:+(m*gora+q).toFixed(4),z:+(nG?zG/nG:0).toFixed(4),pikseli:ile}) }
-  for(let k=0;k<kand.length;k+=4){ const X=kand[k+1],Y=kand[k+2]; if(maska[kand[k]]===3&&X>o3[0]-.025&&X<o3[3]+.025&&Y>o3[1]-.035&&Y<o3[4]+.02){ maska[kand[k]]=2; pikCien++ } }
-  for(let p=0;p<W*H;p++) if(maska[p]===3) maska[p]=0
-  console.log('MODEL smycz: kółko',kolko.map(v=>v.toFixed(3)).join(','),'gałęzie',JSON.stringify(galezie),'| cień przy gwizdku',pikCien,'pikseli')
-  if(tryb==='maski'){ for(let p=0;p<W*H;p++) if(maska[p]===2){px[p*4]=0;px[p*4+1]=80;px[p*4+2]=255}
-    for(const t of gwT) raster(tr(t),p=>{ px[p*4]=255; px[p*4+1]=0; px[p*4+2]=0 }) }
-  else {
-    let m2=maska.slice(); const R=+(Q.get('poszerz')||5)
-    for(let it=0;it<R;it++){ const m3=m2.slice(); for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const p=y*W+x; if(!m2[p]&&(m2[p-1]||m2[p+1]||m2[p-W]||m2[p+W])) m3[p]=9 } m2=m3 }
-    let zostalo=0; for(let p=0;p<W*H;p++) if(m2[p]) zostalo++
-    const wszystkich=zostalo
-    for(let it=0;it<600&&zostalo>0;it++){ const nowe=[]
-      for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const p=y*W+x; if(!m2[p]) continue; let r=0,gg=0,bb=0,k=0
-        for(const q of [p-1,p+1,p-W,p+W,p-W-1,p-W+1,p+W-1,p+W+1]) if(!m2[q]){ r+=px[q*4]; gg+=px[q*4+1]; bb+=px[q*4+2]; k++ }
-        if(k>=2) nowe.push(p,r/k,gg/k,bb/k) }
-      for(let k=0;k<nowe.length;k+=4){ const p=nowe[k]; px[p*4]=nowe[k+1]; px[p*4+1]=nowe[k+2]; px[p*4+2]=nowe[k+3]; m2[p]=0; zostalo-- } if(!nowe.length) break }
-    // kolor koszulki: mediana z otoczenia (już po zamalowaniu śladów); łatka 24×24 px w środku dawnej tekstury gwizdka
-    const kan=[[],[],[]]; for(const t of otocz){ const i=tr(t), u=[0,1].map(c=>(U(i[0])[c]+U(i[1])[c]+U(i[2])[c])/3), p=pik(u[0],u[1]); for(let c=0;c<3;c++) kan[c].push(px[p*4+c]) }
-    const kolor=kan.map(k=>k.sort((x,y)=>x-y)[k.length>>1])
-    let lu=0,lv=0,ln=0; for(const t of gwT) for(const i of tr(t)){ lu+=uv.getX(i); lv+=uv.getY(i); ln++ }
-    lu/=ln; lv/=ln; const lx=Math.floor(lu*W), ly=Math.floor((stara.flipY?1-lv:lv)*H)
-    for(let y=ly-12;y<ly+12;y++) for(let x=lx-12;x<lx+12;x++){ const p=pik(x,y); px[p*4]=kolor[0]; px[p*4+1]=kolor[1]; px[p*4+2]=kolor[2] }
-    const poz=g.attributes.position.clone(), nor=g.attributes.normal?g.attributes.normal.clone():null, uv2=uv.clone(), v0=V(), e=[V(),V(),V()], M3=new THREE.Matrix3()
-    let i_=0; const sk=x=>s.applyBoneTransform(i_,x).applyMatrix4(s.matrixWorld)
-    for(let i=0;i<n;i++){ if(!jestGw[i]) continue; i_=i; const d=new THREE.Vector3(0,0,zK(P[i*3],P[i*3+1])-P[i*3+2])
-      v0.fromBufferAttribute(g.attributes.position,i); const o=sk(v0.clone()); for(let c=0;c<3;c++){ const q=v0.clone(); q.setComponent(c,q.getComponent(c)+1); e[c].copy(sk(q)).sub(o) }
-      M3.set(e[0].x,e[1].x,e[2].x, e[0].y,e[1].y,e[2].y, e[0].z,e[1].z,e[2].z).invert(); d.applyMatrix3(M3); poz.setXYZ(i,v0.x+d.x,v0.y+d.y,v0.z+d.z); uv2.setXY(i,lu,lv)
-      if(nor){ const nn=new THREE.Vector3(-w3[1],-w3[2],1).normalize().applyMatrix3(M3).normalize(); nor.setXYZ(i,nn.x,nn.y,nn.z) } }
-    g.setAttribute('position',poz); g.setAttribute('uv',uv2); if(nor) g.setAttribute('normal',nor)
-    console.log('MODEL zamalowane',wszystkich-zostalo,'z',wszystkich,'pikseli; położono',gwT.length,'trójkątów gwizdka; kolor koszulki',kolor.join(',')) }
-  cx.putImageData(obraz,0,0)
-  const nowa=new THREE.CanvasTexture(pl); nowa.flipY=stara.flipY; nowa.colorSpace=stara.colorSpace; nowa.wrapS=stara.wrapS; nowa.wrapT=stara.wrapT; nowa.anisotropy=8
-  for(const m of (Array.isArray(s.material)?s.material:[s.material])){ m.map=nowa; m.needsUpdate=true }
-  window.GWIZDEK={kolko,galezie,obrys:o3.map(v=>+v.toFixed(4)),wystawanieCm:+(wyst*100).toFixed(1),trojkatow:gwT.length,pikseliSmyczy:pikSm,pikseliCienia:pikCien} }
+// OBÓZ — TRENER: GWIZDEK DO UST (właściciel 2.12.2026, 02:04: „żeby brał do buzi… realistyczne… żeby gwizdał”;
+// 02:21: „gwizdek zostaw u niego… stwórz inny gwizdek, niech ma 2 gwizdki… lepiej 2 gwizdki niż jeden chujowy”).
+// Model trenera NIE jest zmieniany — gwizdek na piersi zostaje. Trener trzyma DRUGI gwizdek w prawej dłoni:
+//   • gwizdek = osobna bryła z kodu (korpus z komorą, ustnik, szczelina, uchwyt na palec), przypięta do kości dłoni,
+//   • palce prawej dłoni zaciśnięte na gwizdku (obrót każdego członu w stronę wnętrza dłoni),
+//   • gwizd: ręka idzie do ust (dwuczłonowe IK bark–łokieć–nadgarstek w świecie), ustnik staje na wargach, ręka wraca;
+//     usta = punkt na twarzy 4,7 cm pod czubkiem nosa, znaleziony na siatce i przypięty do kości głowy,
+//   • GWIZD_POMIAR(): ręka w ciele (tułów, głowa) w czasie całego ruchu — zasada bez przenikania.
+// Parametry adresu: gwizd=<sekunda startu ruchu w klipie>, znacznik=1 (kulka w punkcie ust, do kontroli).
+export default async function(K){ const {THREE,Q,C,sc,os,wp,wq,ustawSwiat,skora,grupy,siatki,nm}=K, V=(x,y,z)=>new THREE.Vector3(x||0,y||0,z||0), K4=()=>new THREE.Quaternion()
+  os.updateMatrixWorld(true); const s=siatki[0], g=s.geometry, n=g.attributes.position.count, {P}=skora(grupy[0],true)      // poza T
+  // --- usta: wierzchołki głowy przy osi twarzy; czubek nosa = najdalej z przodu w pasie 0,5–7 cm nad stawem głowy
+  //     (wyżej najdalej z przodu jest daszek czapki), usta 4,7 cm niżej
+  const si=g.attributes.skinIndex, sw=g.attributes.skinWeight, glowa=wp(C.m.Head), wGlowie=[]
+  for(let i=0;i<n;i++){ let b=0,w=-1; for(let j=0;j<4;j++){ const x=sw.getComponent(i,j); if(x>w){w=x;b=si.getComponent(i,j)} } if(/^(Head|Neck)/.test(nm(s.skeleton.bones[b]))) wGlowie.push(i) }
+  let nos=-1; for(const i of wGlowie) if(Math.abs(P[i*3]-glowa.x)<.03&&P[i*3+1]>glowa.y+.005&&P[i*3+1]<glowa.y+.07&&(nos<0||P[i*3+2]>P[nos*3+2])) nos=i   // pod daszkiem czapki
+  const yU=P[nos*3+1]-.047; let zU=-1e9; for(const i of wGlowie) if(Math.abs(P[i*3]-P[nos*3])<.012&&Math.abs(P[i*3+1]-yU)<.006) zU=Math.max(zU,P[i*3+2])
+  const ustaT=V(P[nos*3],yU,zU), ustaL=C.m.Head.worldToLocal(ustaT.clone()), TH=C.T.Head.clone()
+  console.log('MODEL usta (poza T): nos',[P[nos*3],P[nos*3+1],P[nos*3+2]].map(v=>v.toFixed(3)).join(','),'usta',ustaT.toArray().map(v=>v.toFixed(3)).join(','))
+  // --- dłoń: układ dłoni w pozie T (prawa ręka wzdłuż −X, wnętrze dłoni w dół)
+  const H=C.m.RightHand, kn=x=>C.m['RightHand'+x], nad=wp(H), i1=wp(kn('Index1')), p1=wp(kn('Pinky1')), m1=wp(kn('Middle1')), k1=wp(kn('Thumb1'))
+  let wn=i1.clone().sub(nad).cross(p1.clone().sub(nad)).normalize(); if(wn.y>0) wn.negate()                       // wnętrze dłoni
+  const qH0=wq(H), doLok=q=>q.clone().applyQuaternion(qH0.clone().invert())
+  const wnL=doLok(wn), palceL=doLok(m1.clone().sub(nad).normalize())
+  // --- gwizdek z kodu (metry): korpus z komorą, ustnik, szczelina, uchwyt na palec
+  const metalM=new THREE.MeshStandardMaterial({color:0xd4d7db,metalness:.35,roughness:.32}), ciemny=new THREE.MeshStandardMaterial({color:0x111214,roughness:.6})
+  const gw=new THREE.Group(); const dodaj=(geo,m,x,y,z,rx,rz)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); if(rx) o.rotation.x=rx; if(rz) o.rotation.z=rz; o.castShadow=true; gw.add(o); return o }
+  // oś +Z gwizdka = ustnik (do ust); komora z tyłu
+  dodaj(new THREE.CylinderGeometry(.0105,.0105,.019,20),metalM,0,0,-.012,0,Math.PI/2)          // komora (walec w poprzek)
+  dodaj(new THREE.BoxGeometry(.019,.0125,.026),metalM,0,.004,.004)                               // kanał
+  dodaj(new THREE.BoxGeometry(.017,.0075,.012),metalM,0,.0055,.022)                              // ustnik
+  dodaj(new THREE.BoxGeometry(.012,.0006,.006),ciemny,0,.0105,-.004)                             // szczelina
+  dodaj(new THREE.TorusGeometry(.0085,.0016,8,20),metalM,0,-.016,-.012,0,0).rotation.y=Math.PI/2 // uchwyt na palec
+  sc.add(gw)
+  // położenie gwizdka w dłoni: między kciukiem a palcem wskazującym, ustnik w stronę „od wnętrza dłoni ku górze kciuka”
+  const kciukStrona=i1.clone().sub(p1).normalize()                                                // od małego palca do wskazującego
+  const srodek=i1.clone().add(kciukStrona.clone().multiplyScalar(.016)).add(wn.clone().multiplyScalar(.016)), srodekL=H.worldToLocal(srodek.clone()), srodR=doLok(srodek.clone().sub(nad))
+  const osGw=kciukStrona.clone().multiplyScalar(.95).add(m1.clone().sub(nad).normalize().multiplyScalar(.2)).normalize()   // ustnik wystaje po stronie kciuka
+  const mGw=new THREE.Matrix4().lookAt(V(),osGw.clone().negate(),wn.clone().negate()), qGwL=qH0.clone().invert().multiply(K4().setFromRotationMatrix(mGw))
+  const ustnikL=V(0,.0055,.028)                                                                    // koniec ustnika w układzie gwizdka
+  const znacznik=Q.get('znacznik')?new THREE.Mesh(new THREE.SphereGeometry(.006),new THREE.MeshBasicMaterial({color:0xff2020})):null; if(znacznik) sc.add(znacznik)
+  // --- palce: człony zaciśnięte w stronę wnętrza dłoni
+  // (oś zgięcia palca liczona RAZ, z pierwszego członu: kierunek palca × wnętrze dłoni — ta sama dla trzech członów;
+  //  liczona osobno dla każdego członu odwracała się, gdy palec minął kierunek wnętrza dłoni, i palec się prostował)
+  const ZGIECIA={Index:[42,68,48],Middle:[52,78,52],Ring:[58,80,54],Pinky:[62,80,54],Thumb:[16,26,18]}
+  function zacisnij(){ const wnS=wnL.clone().applyQuaternion(wq(H)), wsk=wp(kn('Index1'))
+    for(const pal in ZGIECIA){ const a1=kn(pal+'1'), a2=kn(pal+'2'); if(!a1||!a2) continue
+      const d=wp(a2).sub(wp(a1)).normalize(), cel=pal==='Thumb'?wsk.clone().sub(wp(a1)).normalize():wnS, os_=d.clone().cross(cel); if(os_.lengthSq()<1e-8) continue; os_.normalize()
+      for(let j=1;j<=3;j++){ const a=kn(pal+j); if(a) ustawSwiat(a, K4().setFromAxisAngle(os_,ZGIECIA[pal][j-1]*Math.PI/180).multiply(wq(a))) } } }
+  // --- ręka do ust
+  const A=C.m.RightArm, F=C.m.RightForeArm, plynnie=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+  const NACHYL=+(Q.get('nachyl')||0), LOKIEC=+(Q.get('lokiec')||1.4), LOKIEC_P=+(Q.get('lokiecp')||.5), ODSTEP=+(Q.get('odstep')||.003), CZAS={w:.55,trzyma:1.25,z:.6}; let START=Q.get('gwizd')!=null?+Q.get('gwizd'):null
+  const waga=t=>{ if(START==null) return 0; const x=t-START; return x<0?0:x<CZAS.w?plynnie(x/CZAS.w):x<CZAS.w+CZAS.trzyma?1:plynnie(1-(x-CZAS.w-CZAS.trzyma)/CZAS.z) }
+  function doUst(w){ if(w<=0) return
+    const Dh=wq(C.m.Head).multiply(TH.clone().invert()), przod=V(0,0,1).applyQuaternion(Dh), gora=V(0,1,0).applyQuaternion(Dh), lewo=V(1,0,0).applyQuaternion(Dh)
+    const usta=C.m.Head.localToWorld(ustaL.clone()).add(przod.clone().multiplyScalar(ODSTEP))
+    // docelowy obrót dłoni: wnętrze dłoni do twarzy, palce w górę i do środka; ustnik (strona kciuka) celuje w usta
+    const qH=wq(H), osTeraz=V(0,0,1).applyQuaternion(qH.clone().multiply(qGwL))
+    // ustnik w usta lekko od dołu (NACHYL stopni), żeby pięść została przed brodą i pod ustami, a nie w brodzie
+    const nach=NACHYL*Math.PI/180, osChce=przod.clone().multiplyScalar(-Math.cos(nach)).add(gora.clone().multiplyScalar(Math.sin(nach))).normalize()
+    let qCel=K4().setFromUnitVectors(osTeraz,osChce).multiply(qH)
+    const wnTeraz=wnL.clone().applyQuaternion(qCel), wnChce=gora.clone().multiplyScalar(-.35).add(lewo.clone().multiplyScalar(.9)).normalize()
+    const rzut=v=>v.clone().sub(osChce.clone().multiplyScalar(v.dot(osChce))).normalize(), a1=rzut(wnTeraz), a2=rzut(wnChce)
+    qCel=K4().setFromAxisAngle(osChce,Math.atan2(a1.clone().cross(a2).dot(osChce),a1.dot(a2))).multiply(qCel)   // skręt wokół osi ustnika
+    const ustnikS=ustnikL.clone().applyQuaternion(qCel.clone().multiply(qGwL)), srodS=srodR.clone().applyQuaternion(qCel)
+    // ręka idzie łukiem przed klatką (nie po tułowiu): cel nadgarstka i obrót dłoni przechodzą płynnie od pozy klipu do ust
+    const W00=wp(H), nadCel=W00.clone().lerp(usta.clone().sub(ustnikS).sub(srodS),w).add(przod.clone().multiplyScalar(.13*Math.sin(Math.PI*w))).add(lewo.clone().multiplyScalar(-.05*Math.sin(Math.PI*w)))
+    qCel=qH.clone().slerp(qCel,w)
+    // IK: bark S, łokieć w dół i na zewnątrz
+    const S=wp(A), E0=wp(F), W0=wp(H), L1=S.distanceTo(E0), L2=E0.distanceTo(W0); let d=nadCel.clone().sub(S); const D=Math.min(d.length(),(L1+L2)*.995); d.normalize()
+    const a=(L1*L1-L2*L2+D*D)/(2*D), h=Math.sqrt(Math.max(0,L1*L1-a*a)), biegun=gora.clone().multiplyScalar(-.8).add(lewo.clone().multiplyScalar(-LOKIEC)).add(przod.clone().multiplyScalar(LOKIEC_P))
+    const pb=biegun.sub(d.clone().multiplyScalar(biegun.dot(d))).normalize(), E=S.clone().add(d.clone().multiplyScalar(a)).add(pb.multiplyScalar(h)), Wt=S.clone().add(d.clone().multiplyScalar(D))
+    ustawSwiat(A, K4().setFromUnitVectors(E0.clone().sub(S).normalize(),E.clone().sub(S).normalize()).multiply(wq(A)))
+    const E1=wp(F), W1=wp(H); ustawSwiat(F, K4().setFromUnitVectors(W1.sub(E1).normalize(),Wt.clone().sub(E1).normalize()).multiply(wq(F)))
+    ustawSwiat(H,qCel) }
+  K.poPozie((k,t)=>{ doUst(waga(t)); zacisnij(); os.updateMatrixWorld(true)
+    gw.position.copy(H.localToWorld(srodekL.clone())); gw.quaternion.copy(wq(H).multiply(qGwL)); gw.updateMatrixWorld(true)
+    if(znacznik) znacznik.position.copy(C.m.Head.localToWorld(ustaL.clone())) })
+  window.GWIZD_START=t=>{ START=t; return CZAS }
+  window.GWIZD_POMIAR=async(sciezka,od,doo,krok)=>{ const k=await K.klip(sciezka); let L=0,Pp=0,tn=0,odl=1e9; for(let t=od;t<=doo+1e-6;t+=krok){ K.ustaw(k,t); const [l,p]=K.wCiele(); if(p>Pp) tn=t; L=Math.max(L,l); Pp=Math.max(Pp,p)
+      if(waga(t)>=1){ const u=C.m.Head.localToWorld(ustaL.clone()), tip=gw.localToWorld(ustnikL.clone()); odl=Math.min(odl,u.distanceTo(tip)) } }
+    return {lewaCm:+(L*100).toFixed(1),prawaCm:+(Pp*100).toFixed(1),najgorszaS:+tn.toFixed(2),ustnikOdUstMm:+(odl*1000).toFixed(1)} } }

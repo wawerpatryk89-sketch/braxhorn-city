@@ -69,7 +69,7 @@ const klipy={}
 // ROZSTAW RAMION (jak „Arm Space” w Mixamo): stały kąt odwiedzenia obu ramion w barku, w stopniach. Oś obrotu liczona
 // bez założeń o układzie współrzędnych: (−góra klatki) × (bok klatki po stronie ręki), góra i bok z bieżącego obrotu
 // kości Spine2 względem pozy T. Ten sam wzór jest w Unity (BraxObozCharacters.RozstawRamion).
-let ROZSTAW=+(Q.get('rozstaw')||0)
+let ROZSTAW=+(Q.get('rozstaw')||0), PO_POZIE=null   // PO_POZIE: dodatek postaci dokłada swój ruch po nałożeniu klipu (np. gwizdek do ust)
 function rozstaw(st){ const D=wq(C.m.Spine2).multiply(C.T.Spine2.clone().invert()), gora=new THREE.Vector3(0,1,0).applyQuaternion(D)
   for(const [n,x] of [['LeftArm',1],['RightArm',-1]]){ const bok=new THREE.Vector3(x,0,0).applyQuaternion(D), osr=gora.clone().negate().cross(bok).normalize()
     ustawSwiat(C.m[n], K4().setFromAxisAngle(osr,st/ST).multiply(wq(C.m[n]))) } }
@@ -87,6 +87,7 @@ function ustaw(k,t,bezOdsuniecia){ k.mixer.setTime(Math.min(k.clip.duration-.001
   C.m.Hips.position.copy(C.m.Hips.parent.worldToLocal(ps)); C.m.Hips.updateMatrixWorld(true)
   for(const n of kolej){ if(k.m[n]) ustawSwiat(C.m[n], wq(k.m[n]).multiply(k.T[n].clone().invert()).multiply(C.T[n])) }
   if(ROZSTAW) rozstaw(ROZSTAW)
+  if(PO_POZIE) PO_POZIE(k,t)
   if(k.odsun&&!bezOdsuniecia){ const x=Math.min(k.odsun.F,Math.max(0,t*30)), i=Math.min(k.odsun.F-1,Math.floor(x)), u=x-i
     for(const b of [1,2]){ const c=k.odsun.c[b]; zastosuj(b,[0,1,2].map(j=>c[i*3+j]*(1-u)+c[Math.min(k.odsun.F,i+1)*3+j]*u)) } }
   os.updateMatrixWorld(true); return {f,h} }
@@ -205,6 +206,6 @@ window.WYSPY=(minWierzcholkow)=>{ const g=grupy[0], s=g.s, n=g.n, P0=s.geometry.
   return [...W.values()].filter(o=>o.n>=(minWierzcholkow||30)).sort((x,y)=>y.n-x.n).map(o=>({wierzcholkow:o.n,obrys:[...o.a,...o.b].map(v=>+v.toFixed(3)),kosc:Object.entries(o.k).sort((x,y)=>y[1]-x[1])[0][0]})) }
 // DODATEK: moduł dla konkretnej postaci (np. trener_gwizdek.js) — dostaje scenę, model w pozie T i pomocnicze funkcje.
 if(Q.get('dodatek')){ const d=await import('/'+Q.get('dodatek'))
-  await d.default({THREE,Q,sc,os,model,C,siatki,grupy,kolej,wp,wq,ustawSwiat,skora,klip,ustaw,cam,r,ST,rozstawUstaw:st=>{ROZSTAW=st}}) }
+  await d.default({THREE,Q,sc,os,model,C,siatki,grupy,kolej,wp,wq,ustawSwiat,skora,klip,ustaw,cam,r,ST,nm,wCiele,rozstawUstaw:st=>{ROZSTAW=st},poPozie:f=>{PO_POZIE=f}}) }
 window.GOTOWE=true
 </script></body></html>

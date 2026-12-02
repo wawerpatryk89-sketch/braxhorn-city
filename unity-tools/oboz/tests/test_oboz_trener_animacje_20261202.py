@@ -224,5 +224,23 @@ class TrenerWObozie(unittest.TestCase):
         self.assertEqual(len(re.findall(r"CabinMural\(cabin[1-4],", e)) + e.count("OriginalMural(pavilion,") + e.count("OriginalMural(gym,"), 7)
 
 
+
+class GwizdekTrenera(unittest.TestCase):
+    """Właściciel 2.12, 02:21: drugi gwizdek w dłoni, gwizdek na piersi i model bez zmian."""
+
+    def test_drugi_gwizdek_bez_zmiany_modelu(self):
+        g = (A / "trener_gwizdek.js").read_text("utf-8")
+        self.assertIn("Model trenera NIE jest zmieniany", g)
+        self.assertNotIn("g.setAttribute('position'", g)        # żadnej przeróbki siatki trenera
+        self.assertNotIn("CanvasTexture", g)                    # ani jego tekstury
+        self.assertIn("glowa.y+.005&&P[i*3+1]<glowa.y+.07", g)  # usta szukane pod daszkiem czapki
+        self.assertIn("for(let j=1;j<=3;j++){ const a=kn(pal+j); if(a) ustawSwiat(a, K4().setFromAxisAngle(os_,", g)   # jedna oś zgięcia na palec
+        self.assertIn("LOKIEC=+(Q.get('lokiec')||1.4), LOKIEC_P=+(Q.get('lokiecp')||.5)", g)   # łokieć na zewnątrz: ręka w ciele 0,1 cm
+        self.assertIn("window.GWIZD_POMIAR", g)
+        r = (A / "README.md").read_text("utf-8")
+        self.assertIn("ręka w ciele 0,1 cm, ustnik 3 mm od", r)
+        self.assertIn("w grze jeszcze nie ma", r)
+
+
 if __name__ == "__main__":
     unittest.main()
