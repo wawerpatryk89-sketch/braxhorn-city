@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""OBÓZ — trener (właściciel 2.12.2026, 01:08): model i animacje z PRYWATNEGO szkicu wydania, nigdy z publicznego gita.
+"""OBÓZ — trener (właściciel 2.12.2026, 01:08): model i animacje z PRYWATNEGO szkicu wydania.
+WYJĄTEK (właściciel 2.12.2026, ok. 17:25, wybór „Tak, wrzuć publicznie”): sesja wykonawcy nie może wgrać pliku do
+szkicu (bramka GitHuba przepuszcza tylko JSON: 415 / 403), więc paczka V4 z mimiką leży też w repozytorium
+(unity-tools/oboz/trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip, publicznie — za zgodą właściciela). Kolejność: szkic
+wydania, potem kopia w repozytorium; zawsze ten sam plik (rozmiar + SHA-256).
 
 Paczka właściciela BRAXHORN_CAMP_TRENER_MODEL_ANIMACJE_ODCHUDZONY.zip:
   Model/tripo_convert_….fbx      Tripo, szkielet Mixamo (65 kości), 18 576 trójkątów, tekstury PBR WBUDOWANE w FBX
@@ -35,6 +39,7 @@ TARGET = ROOT / "unity-city/Assets/Source/Prywatne/Oboz"
 # zawsze tylko prywatne szkice i zawsze ten sam plik (rozmiar + SHA-256).
 WYDANIA = ((443180649, "postacie-globalne-20261112"), (435486352, "oboz-owner-remodel-20261105"))
 RELEASE_ID, TAG = WYDANIA[1]
+KOPIA_V4 = ROOT / "unity-tools/oboz/trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip"   # zgoda właściciela 2.12, ok. 17:25
 NAME = "BRAXHORN_CAMP_TRENER_MODEL_ANIMACJE_ODCHUDZONY.zip"
 BYTES = 41154829
 SHA256 = "a14d7ff058aa82d726d03bc3247388e0e1d6c76c19ccb33cabfec310de26501b"
@@ -204,6 +209,15 @@ def main() -> int:
             (zainstaluj_v4 if plik.name == NAME_V4 else zainstaluj)(plik, a.target)
             return 0
         z = zasob(a.repo)
+        if z is None and KOPIA_V4.is_file():
+            if KOPIA_V4.stat().st_size != BYTES_V4 or hashlib.sha256(KOPIA_V4.read_bytes()).hexdigest() != SHA256_V4:
+                raise ValueError("kopia paczki trenera w repozytorium ma inny rozmiar lub SHA-256")
+            if a.command == "preflight":
+                print("BRAXHORN_OBOZ_TRENER_PREFLIGHT=PASS zrodlo=repozytorium paczka=" + NAME_V4)
+                return 0
+            print("BRAXHORN_OBOZ_TRENER zrodlo=repozytorium (zgoda właściciela 2.12) paczka=" + NAME_V4)
+            zainstaluj_v4(KOPIA_V4, a.target)
+            return 0
         if z is None:
             print("::warning::BRAXHORN_OBOZ_TRENER_BRAK paczki " + NAME_V4 + " ani " + NAME + " w szkicach " + ", ".join(t for _, t in WYDANIA) +
                   " — obóz powstanie bez trenera")
