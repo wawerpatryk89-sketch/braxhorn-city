@@ -100,7 +100,59 @@ public sealed class BraxObozTrener : MonoBehaviour
         if (gracz) { glosBraxa = BraxObozGlosy.Zrodlo(gracz.gameObject, 30f * K); if (twarzBraxa) twarzBraxa.glos = glosBraxa; }
         if (nyxa) { glosNyxy = BraxObozGlosy.Zrodlo(nyxa.gameObject, 30f * K); if (twarzNyxy) twarzNyxy.glos = glosNyxy; }
         if (nyxa) { nyxaStart = nyxa.transform.position; domTurniejowy = nyxa.dom; }
+        brax = gracz ? gracz.GetComponent<BraxObozZawodnik>() : null;
+        Zbiorka();
         Debug.Log("BRAXHORN_OBOZ_TRENER gotowy: worków " + worki.Length + ", tarcze " + saTarcze + ", ringów " + ringi.Length);
+    }
+
+    // ---------------- ZBIÓRKA NA STARCIE (2.12 noc, film właściciela IMG_3339: „Gdzie jest Nyxa?”) ----------------
+    // Było: Nyxa stała przy hali turniejowej ~100 m od Braxa, a trener wydawał polecenie, zanim jej dane Areny się
+    // wczytały (Idz → false) — Nyxa nigdy nie przybiegała. Teraz od pierwszej klatki: Nyxa stoi obok trenera, Brax
+    // stoi przodem do nich, kamera za jego plecami (oboje w kadrze), a trener czeka, aż zawodnicy są gotowi.
+    BraxObozZawodnik brax;
+    bool zawodnicyByli;
+    public static readonly float[] BokiZbiorki = { 1.7f, -1.7f, 2.4f, -2.4f, 3.1f, -3.1f };
+
+    void Zbiorka()
+    {
+        if (!gracz) return;
+        bool obok = nyxa && MiejsceObok(out var p) && nyxa.Postaw(p, gracz.transform.position);
+        Debug.Log("BRAXHORN_OBOZ_TRENER zbiórka: Nyxa " + (!nyxa ? "brak" : obok ? (nyxa.transform.position - transform.position).magnitude.ToString("0.0") + " j. od trenera" : "BEZ WOLNEGO MIEJSCA OBOK TRENERA"));
+    }
+
+    /// Gdy zasłona wczytywania znika: Brax przodem do trenera i Nyxy, kamera za jego plecami (oboje w kadrze).
+    void BraxPrzodemDoZbiorki()
+    {
+        var doTrenera = transform.position - gracz.transform.position; doTrenera.y = 0f;
+        if (doTrenera.sqrMagnitude < .25f || doTrenera.magnitude > zasiegRozmowy * 2f) return;   // Brax gdzie indziej (ring, lina…)
+        gracz.TravelTo(gracz.transform.position, Mathf.Atan2(-doTrenera.x, -doTrenera.z) * Mathf.Rad2Deg);   // kamera za plecami Braxa
+        Debug.Log("BRAXHORN_OBOZ_TRENER zbiórka: Brax " + doTrenera.magnitude.ToString("0.0") + " j. od trenera, przodem do niego, kamera za plecami");
+    }
+
+    /// Wolne miejsce obok trenera (prawy bok, potem lewy, dalej), na gruncie, bez kolizji z bryłami.
+    bool MiejsceObok(out Vector3 miejsce)
+    {
+        miejsce = Vector3.zero;
+        foreach (var bok in BokiZbiorki)
+        {
+            var p = transform.position + transform.right * (bok * K);
+            p.y = transform.position.y + 1.2f * K;
+            if (!Physics.Raycast(p, Vector3.down, out RaycastHit g, 3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) continue;
+            p.y = g.point.y;
+            if (Physics.CheckCapsule(p + Vector3.up * (.45f * K), p + Vector3.up * (1.5f * K), .3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) continue;
+            miejsce = p; return true;
+        }
+        return false;
+    }
+
+    /// Trener mówi i wydaje polecenia dopiero, gdy Brax (i Nyxa, najwyżej 40 s) mają wczytane dane Areny.
+    bool ZawodnicyGotowi()
+    {
+        if (BraxObozPrzyciski.Wczytuje) return false;
+        if (brax && !brax.Gotowy) return false;
+        if (nyxa && !nyxa.Gotowa && Time.timeSinceLevelLoad < BraxObozPrzyciski.NyxaMaksCzekania) return false;
+        if (!zawodnicyByli) { zawodnicyByli = true; stanDo = Mathf.Max(stanDo, Time.time + 1.5f); BraxPrzodemDoZbiorki(); }   // chwila na rozejrzenie się
+        return true;
     }
 
     // ---------------- zdarzenia z gry ----------------
@@ -168,7 +220,7 @@ public sealed class BraxObozTrener : MonoBehaviour
     // ---------------- pętla ----------------
     void Update()
     {
-        if (!gracz || !gracz.ready || BraxEkranStartowy.Czeka) return;
+        if (!gracz || !gracz.ready || BraxEkranStartowy.Czeka || !ZawodnicyGotowi()) return;
         if (pauza != gracz.Paused) { pauza = gracz.Paused; foreach (AnimationState s in klipy) s.speed = pauza ? 0f : 1f; }
         if (pauza) return;
         float dt = Mathf.Min(Time.deltaTime, .05f);
@@ -465,7 +517,7 @@ public sealed class BraxObozTrener : MonoBehaviour
     }
     void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint || !gracz || !gracz.ready || BraxEkranStartowy.Czeka) return;
+        if (Event.current.type != EventType.Repaint || !gracz || !gracz.ready || BraxEkranStartowy.Czeka || !zawodnicyByli) return;
         bool wWalce = walka && walka.Aktywna;
         if (BraxMinigra.Trwa && !(Time.time < odpowiedzDo)) return;
         if (wWalce && !(sedzia && Time.time < mowaDo)) return;

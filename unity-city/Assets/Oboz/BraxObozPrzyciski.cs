@@ -41,7 +41,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     // Dotyk na przyciskach walki, na panelu planu / zawodnika albo w czasie minigry nie rusza joysticka ani kamery.
     bool Zajety(Vector2 p)
     {
-        if (BraxMinigra.Trwa) return true;
+        if (BraxMinigra.Trwa || Zaslona) return true;
         if (plan && plan.Zajmuje(p)) return true;
         if (!(walka && walka.Aktywna) && (BraxDotyk.W(p, BraxStatystykiHud.Obszar) || BraxDotyk.W(p, BraxStatystykiHud.ObszarPanelu))) return true;
         if (walka && walka.Aktywna && walka.Zajmuje(p)) return true;
@@ -50,6 +50,38 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
 
     bool PieszoBezPojazdu => gracz && gracz.ready && !gracz.Paused && !gracz.vessel && !gracz.seat && !gracz.autoGracza;
 
+    // ---------------- ZASŁONA WCZYTYWANIA (2.12 noc, film IMG_3339) ----------------
+    // Dane Areny Braxa i Nyxy czytają się na telefonie kilka sekund po starcie sceny. Do tego czasu gracz nie widzi
+    // sztywnych postaci w pozie spoczynkowej ani nie steruje — ekran mówi, co się dzieje. Nyxa ma 40 s, potem gra rusza
+    // bez niej (błąd w dzienniku), a błąd danych Braxa jest pokazany na zasłonie zamiast zawieszenia gry.
+    public const float NyxaMaksCzekania = 40f;
+    BraxObozNyxa nyxa; bool nyxaSzukana;
+    public static bool Wczytuje => inst && inst.Zaslona;
+    bool Zaslona
+    {
+        get
+        {
+            if (!zawodnik || BraxEkranStartowy.Czeka) return false;
+            if (!zawodnik.Gotowy) return true;
+            if (!nyxaSzukana) { nyxaSzukana = true; nyxa = FindAnyObjectByType<BraxObozNyxa>(); }
+            return nyxa && !nyxa.Gotowa && Time.timeSinceLevelLoad < NyxaMaksCzekania;
+        }
+    }
+    void RysujZaslone()
+    {
+        GUI.depth = -5;   // nad HUD (0…6), pod menu pauzy (−10) i ekranem startowym (−50)
+        float W = Screen.width, H = Screen.height, sk = Mathf.Min(W, H);
+        var c0 = GUI.color; GUI.color = new Color(.02f, .03f, .02f, 1f);
+        GUI.DrawTexture(new Rect(0f, 0f, W, H), Texture2D.whiteTexture); GUI.color = c0;
+        string blad = zawodnik ? zawodnik.Blad : "";
+        string tytul = string.IsNullOrEmpty(blad) ? "WCZYTUJĘ ZAWODNIKÓW" : "BŁĄD DANYCH BRAXA";
+        int kropki = 1 + (int)(Time.unscaledTime * 2.5f) % 3;
+        string opis = !string.IsNullOrEmpty(blad) ? blad
+            : (zawodnik && zawodnik.Gotowy ? "BRAX GOTOWY · NYXA" : "BRAX · NYXA") + new string('.', kropki);
+        BraxGui.Napis(new Rect(0f, H * .40f, W, sk * .08f), tytul, BraxGui.Styl(Mathf.RoundToInt(sk * .052f), true, TextAnchor.MiddleCenter), BraxGui.Akcent);
+        BraxGui.Napis(new Rect(W * .1f, H * .40f + sk * .09f, W * .8f, sk * .07f), opis, BraxGui.Styl(Mathf.RoundToInt(sk * .03f), true, TextAnchor.MiddleCenter, true), BraxGui.Biel);
+    }
+
     void Update()
     {
         ring = walka && walka.Aktywna;
@@ -57,7 +89,9 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         bool teraz = (ring && gracz && !gracz.Paused && !walka.WynikNaEkranie) || wolny;
         if (BraxEkranStartowy.Czeka || BraxMinigra.Trwa) teraz = false;
         if (teraz != aktywne) { aktywne = teraz; if (!teraz) Puszczone(); }
-        BraxTouchControls.WlasneCiosy = aktywne || ring;
+        // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
+        // Obóz ma tylko własne przyciski walki — stare nigdy.
+        BraxTouchControls.WlasneCiosy = true;
         BraxTouchControls.BezJoysticka = ring;
         if (!aktywne) return;
         Uklad();
@@ -157,7 +191,9 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
 
     void OnGUI()
     {
-        if (!aktywne || Event.current.type != EventType.Repaint) return;
+        if (Event.current.type != EventType.Repaint) return;
+        if (Zaslona) { RysujZaslone(); return; }
+        if (!aktywne) return;
         GUI.depth = 1;
         for (int b = 0; b < Ile; b++)
         {

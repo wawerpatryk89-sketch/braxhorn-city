@@ -48,7 +48,9 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // TRENING NA TARCZACH (BraxObozTarcze): ciosy bez przesuwania postaci (stoi naprzeciw Nyxy na macie).
     public bool BezPrzesuniecia { get; set; }
     public bool Przejete => WRingu || NaLinie;
-    public bool Zajete => zablokowany || Garda;
+    // 2.12 noc (film właściciela IMG_3339, 5–8 s): telefon czyta dane Areny ~8 s po starcie — do tej pory Brax nie ma pozy
+    // ani chodu, więc NIE MOŻE się ruszać (inaczej sunie po ziemi sztywny, bokiem). Niegotowy = zajęty: bez ruchu i obrotu.
+    public bool Zajete => !Gotowy || zablokowany || Garda;
     public float Chod => naturalnyChod * K;
     // Bieg obozu: do 4,2 m/s (klip biegu w tempie ~0,9 — bez ślizgania stóp).
     public float Bieg => Mathf.Min(4.2f, naturalnyBieg) * K;

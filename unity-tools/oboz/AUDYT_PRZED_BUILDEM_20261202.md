@@ -64,3 +64,19 @@ instalator bierze ją, gdy nie ma jej w szkicu (sprawdzone: `preflight` PASS, `r
 1. Kompilacja (pkt 2).
 2. Trener z FBX z Blendera: awatar Humanoid z nazw `mixamorig:` (65 kości). Kolejność podsiatek z FBX daje kolory wnętrza ust; przy innej kolejności kolory dobierane są po liczbie trójkątów.
 3. Bieg Nyxy po linii prostej, bez NavMesh: przy przeszkodzie omija bokiem, a gdy gracz nie patrzy — pojawia się na miejscu.
+
+## 8. Audyt filmu właściciela IMG_3339 (2.12, 21:37) — kamera, chód, Nyxa — naprawy BEZ buildu
+Film obejrzany klatka po klatce (8 kl./s w 5,5–9,4 s, 4 kl./s całość). APK 62dcf1f, telefon motorola moto g86 5G.
+
+| Co widać na filmie | Przyczyna w kodzie | Naprawa |
+|---|---|---|
+| 5–8 s: joystick wychylony, Brax stoi sztywno, bokiem, i sunie po ziemi („spoczynek się przesuwał”) | dane Areny Braxa (4,4 MB) czytają się w tle ~8 s; do tego czasu `Ruch()` nie rusza pozy, ale `BraxGymPlayer` już przesuwał postać | `Zajete => !Gotowy \|\| …` — niegotowy Brax stoi; **zasłona „WCZYTUJĘ ZAWODNIKÓW”** do gotowości Braxa i Nyxy (Nyxa maks. 40 s), błąd danych pokazany na zasłonie |
+| 8–9 s: w prawym rogu stare przyciski miasta (pięść, but, skok) | `WlasneCiosy` tylko przy aktywnych przyciskach obozu | w obozie `WlasneCiosy = true` zawsze |
+| 10–12 s i 17–19 s: Brax biegnie bokiem przez ekran po 2–3 s, kamera nie wchodzi za plecy („gra 2D”) | powrót za plecy wyłączał przełącznik z menu albo kciuk oparty o prawą połowę ekranu (dotyk „Stationary” i drgania 1–2 px odświeżały „ręczne rozglądanie” co klatkę, a joystick liczył kierunek od kamery stojącej z boku) | w obozie kamera **zawsze** za plecami (`AutoKamera`); za rozglądanie liczy się tylko przeciągnięcie ≥ 1,2° w ~0,3 s. Miasto i osiedle bez zmian (`ruchy == null`) |
+| cały film: brak Nyxy | Nyxa stała przy hali turniejowej ~100 m od startu; trener wydał polecenie, zanim jej dane się wczytały (`Idz` → false), więc nie pobiegła | **zbiórka**: Nyxa od startu obok trenera (wolne miejsce sprawdzone promieniem i kapsułą); trener czeka na gotowość zawodników; po zasłonie Brax przodem do trenera i Nyxy, kamera za plecami |
+| (kod) bieg Nyxy | 3 m/s z klipem w tempie 1,1 (klip ma 6,2 m/s) — stopy młóciły w miejscu; chód krokiem bokserskim | bieg 4 m/s, tempo = prędkość / naturalna prędkość klipu (0,64); chód ADVENTURE_WALK; znika w drodze tylko poza kadrem i > 30 m od Braxa |
+| 0–8 s: „POPRZEDNI START SIĘ NIE UDAŁ” nad grą | start doszedł do „OK”, potem system dopisał „MAŁO PAMIĘCI”; liczył się tylko ostatni wiersz | w APK obozu start udany, gdy którykolwiek wiersz ma „OK” |
+| podpowiedź „lewy kciuk: ruch…” na pigułce „PLAN · DZIEŃ” | podpowiedź u góry na środku | w obozie podpowiedź i licznik na dole, między joystickiem a przyciskami |
+
+Testy: `test_oboz_ruch_kamera_20261202.py` (9 testów, w tym symulacja opartego kciuka, powrotu kamery i kątów TravelTo) + cały zestaw obozu: 426 OK.
+Nie zmienione (bez zlecenia): wygląd postaci, mimika, gesty, kolory sceny (film z aparatu nie pozwala ocenić barw ekranu).

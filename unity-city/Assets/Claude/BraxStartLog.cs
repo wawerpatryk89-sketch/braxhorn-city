@@ -101,7 +101,13 @@ public sealed class BraxStartLog : MonoBehaviour
             if (File.Exists(sciezka))
             {
                 var all = File.ReadAllLines(sciezka);
-                if (all.Length > 0 && !all[all.Length - 1].Contains(" OK") && !all[all.Length - 1].Contains(" obszar wczytany"))
+                // OBÓZ (2.12 noc, film IMG_3339): start doszedł do „OK”, a 5 minut później system dopisał „MAŁO PAMIĘCI” —
+                // przy następnym uruchomieniu przez 25 s wisiał nad grą fałszywy alarm „POPRZEDNI START SIĘ NIE UDAŁ”.
+                // W APK obozu start jest udany, gdy którykolwiek wiersz ma „OK”. Miasto i osiedle bez zmian.
+                bool oboz = Application.identifier == "com.braxhorn.oboz";
+                bool udany = all.Length > 0 && (all[all.Length - 1].Contains(" OK") || all[all.Length - 1].Contains(" obszar wczytany") ||
+                                                 oboz && System.Array.Exists(all, w => w.Contains(" OK ·") || w.EndsWith(" OK")));
+                if (all.Length > 0 && !udany)
                 {
                     int od = Mathf.Max(0, all.Length - 7);
                     poprzedni = "POPRZEDNI START SIĘ NIE UDAŁ. OSTATNIE ETAPY:\n" + string.Join("\n", all, od, all.Length - od);

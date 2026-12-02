@@ -400,8 +400,11 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (AkcjaWidoczna) Akcja();
         else akcjaG = new Rect(-1000, -1000, 0, 0);
         // podpowiedź na start, licznik
-        float y = ukSafe.y + m * .5f;
-        if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += s * .055f; }
+        // OBÓZ (2.12 noc, film IMG_3339): u góry leżą pigułki ZAWODNIK i PLAN — podpowiedź na nie nachodziła. W obozie
+        // (WlasneCiosy) podpowiedź i licznik są na dole, między joystickiem a przyciskami walki. Miasto i osiedle bez zmian.
+        bool dol = WlasneCiosy;
+        float y = dol ? ukSafe.yMax - m * .5f - s * .046f : ukSafe.y + m * .5f, krok = dol ? -s * .055f : s * .055f;
+        if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += krok; }
         float pa = Mathf.Clamp01(podpowiedzDo - Time.unscaledTime);
         if (pa > 0f) Pasek(BraxTeksty.T("hud.podpowiedz"), y, pa);
     }

@@ -103,15 +103,49 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
 
     public void Stoj() { wDrodze = false; cien = false; akcja = null; jednorazowa = null; }
 
+    /// <summary>Ustawienie na miejscu bez biegu (zbiórka przy trenerze na starcie obozu), przodem do punktu `patrz`.</summary>
+    public bool Postaw(Vector3 miejsce, Vector3 patrz)
+    {
+        if (Przejeta || NaLapach) return false;
+        wDrodze = false; cien = false; NaMiejscu = true; akcja = null; jednorazowa = null;
+        transform.position = NaGruncie(miejsce);
+        var p = patrz - transform.position; p.y = 0f;
+        if (p.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(p);
+        return true;
+    }
+
+    // 2.12 noc (film IMG_3339): bieg 3 m/s z klipem w tempie 1.1 (klip „Bieg” Nyxy ma 6,2 m/s) = stopy młóciły w miejscu.
+    // Teraz tempo klipu = prędkość / naturalna prędkość klipu (próbki korzenia z Areny), jak u Braxa — stopy bez ślizgania.
+    // Bieg 4 m/s (Brax biega do 4,2 m/s — nadąża za nią), chód krokiem przygodowym (ADVENTURE_WALK), nie bokserskim.
+    public const float BiegMs = 4.0f, ChodMs = 1.35f;
+    // Znika w drodze (pojawia się na miejscu) tylko poza kadrem i daleko od Braxa — przy Braxie zawsze biegnie widocznie.
+    public const float ZnikaDalejNiz = 30f;
+    float naturalnyBieg = -1f, naturalnyChod = -1f;
+
+    void Naturalne()
+    {
+        if (naturalnyBieg > 0f) return;
+        naturalnyBieg = Konfiguracja.Has("ENTRY_RUN") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ENTRY_RUN"], 4.6f) : 4.6f;
+        naturalnyChod = Konfiguracja.Has("ADVENTURE_WALK") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ADVENTURE_WALK"], 1.35f) : 1.35f;
+    }
+
+    bool DalekoOdBraxa(float metry)
+    {
+        if (!gracz) return true;
+        var d = gracz.transform.position - transform.position; d.y = 0f;
+        return d.sqrMagnitude > metry * K * metry * K;
+    }
+
     void Droga(float dt)
     {
+        Naturalne();
         Vector3 d = celDrogi - transform.position; d.y = 0f;
         float dl = d.magnitude;
         if (dl < .35f * K) { Dojdz(); return; }
-        // daleko albo zablokowana, a gracz nie patrzy — pojawia się na miejscu (bez przenikania przez ściany)
-        if (!Widac() && (dl > 7f * K || zablokowana > .4f || Time.time - drogaOd > 20f)) { Dojdz(); return; }
+        // zablokowana albo daleko od Braxa, a gracz nie patrzy — pojawia się na miejscu (bez przenikania przez ściany)
+        if (!Widac() && (zablokowana > .4f || Time.time - drogaOd > 25f || dl > 7f * K && DalekoOdBraxa(ZnikaDalejNiz))) { Dojdz(); return; }
         Vector3 kier = d / dl;
-        float v = (dl > 1.6f * K ? 3.0f : 1.4f) * K;
+        float vm = dl > 1.6f * K ? BiegMs : ChodMs, v = vm * K;
         float krok = Mathf.Min(dl, v * dt);
         var start = transform.position + Vector3.up * (.9f * K);
         if (Physics.SphereCast(start, .26f * K, kier, out RaycastHit h, krok + .25f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
@@ -125,8 +159,11 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         else { zablokowana = Mathf.Max(0f, zablokowana - dt); transform.position += kier * krok; }
         transform.position = NaGruncie(transform.position);
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(kier), 1f - Mathf.Exp(-dt * 10f));
-        string cel = v > 2f * K && Konfiguracja.Has("RUN") ? "RUN" : Konfiguracja.Has("WALK_FORWARD") ? "WALK_FORWARD" : "IDLE";
-        Graj(cel, dt, false);
+        bool bieg = vm > 2f;
+        string cel = bieg ? (Konfiguracja.Has("ENTRY_RUN") ? "ENTRY_RUN" : Konfiguracja.Has("RUN") ? "RUN" : "IDLE")
+            : Konfiguracja.Has("ADVENTURE_WALK") ? "ADVENTURE_WALK" : Konfiguracja.Has("WALK_FORWARD") ? "WALK_FORWARD" : "IDLE";
+        float tempo = cel == "ENTRY_RUN" || cel == "RUN" ? vm / naturalnyBieg : cel == "ADVENTURE_WALK" ? vm / naturalnyChod : (float)CombatRules.ActionSpeed;
+        Graj(cel, dt, false, Mathf.Clamp(tempo, .5f, 1.6f));
     }
 
     void Dojdz()
@@ -151,10 +188,11 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         Graj(jednorazowa ?? (Konfiguracja.Has("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE"), dt, jednorazowa != null);
     }
 
-    void Graj(string cel, float dt, bool cios)
+    void Graj(string cel, float dt, bool cios, float tempo = -1f)
     {
         if (akcja != cel) { akcja = cel; var a = Konfiguracja[cel]; zegar.Start(a, a.StartFrame); rucham = cios; }
-        zegar.Advance(dt * 1000.0, f => rucham ? CombatRules.ActionTempo(Konfiguracja.Character, zegar.Action, f) : CombatRules.ActionSpeed, f => true, !rucham);
+        double t = tempo > 0f ? tempo : CombatRules.ActionSpeed;
+        zegar.Advance(dt * 1000.0, f => rucham ? CombatRules.ActionTempo(Konfiguracja.Character, zegar.Action, f) : t, f => true, !rucham);
         if (rucham && zegar.Finished) { jednorazowa = null; rucham = false; akcja = null; }
         czas += dt;
         var c = zegar.Action;
