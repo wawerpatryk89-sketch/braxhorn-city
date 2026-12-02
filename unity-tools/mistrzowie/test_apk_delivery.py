@@ -32,17 +32,22 @@ class ApkDeliveryTests(unittest.TestCase):
         for p in (patch.object(delivery, "ROOT", self.root), patch.object(delivery, "OUT", self.output), patch.dict(os.environ, env)):
             p.start(); self.addCleanup(p.stop)
         self.remote_name, self.remote_data = self.name, self.data
-        download = patch.object(delivery.subprocess, "run", side_effect=self.download)
+        # (2.12) the delivery now downloads the run's artifact with `gh run download --name` (apk_delivery.verify_artifact_contents),
+        # not the artifact's ZIP through `gh api .../zip`: the fake does what gh does - the APK put into --dir
+        download = patch.object(delivery.subprocess, "check_output", side_effect=self.download)
         download.start(); self.addCleanup(download.stop)
 
-    def download(self, args, stdout, check):
-        self.assertTrue(check)
-        self.assertEqual(args, ["gh", "api", "repos/owner/repo/actions/artifacts/123/zip"])
-        with zipfile.ZipFile(stdout, "w") as archive:
-            archive.writestr(self.remote_name, self.remote_data)
+    def download(self, args, text=True):
+        args = list(args)
+        self.assertEqual(args[:4], ["gh", "run", "download", "85"])
+        self.assertEqual(args[args.index("--repo") + 1], "owner/repo")
+        self.assertEqual(args[args.index("--name") + 1], "braxhorn-mistrzowie-apk")
+        target = Path(args[args.index("--dir") + 1]); target.mkdir(parents=True, exist_ok=True)
+        (target / self.remote_name).write_bytes(self.remote_data)
+        return ""
 
     def artifact(self):
-        return dict(id=123, expired=False, size_in_bytes=len(self.data)+100,
+        return dict(id=123, name="braxhorn-mistrzowie-apk", expired=False, size_in_bytes=len(self.data)+100,
                     workflow_run={"head_sha": self.manifest["commit"], "id": 85})
 
     def release(self):

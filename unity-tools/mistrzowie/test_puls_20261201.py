@@ -116,6 +116,10 @@ class Puls(unittest.TestCase):
             self.assertIn(t, zm)
         for t in ("BraxChampionsMirror", "W.Lampa(", "InteriorDoor", "Drzwi("):
             self.assertNotIn(t, zm)
+        # 03:24 "kompresja wszystkiego": his pictures ASTC 4x4 at 2048 on the phone (as the region's murals), no CPU copy
+        ob = SRC[SRC.index("static Material Obraz("):SRC.index("static void Butelka(")]
+        for t in ("android.format = TextureImporterFormat.ASTC_4x4;", "android.maxTextureSize = 2048;", "ti.isReadable = false;", "ti.SetPlatformTextureSettings(android);"):
+            self.assertIn(t, ob)
         # 03:22 the black block either side of the stage (photo 41) and the stage's side walls in the same marble
         self.assertIn("MarmurSciana(b, true, StageZ0, -1f, Mathf.Min(M(VoidX0), M(StageX0)), Mathf.Max(M(VoidX0), M(StageX0)), 0f, H1, out _, out _);", SRC)
         self.assertIn("MarmurSciana(b, false, prawa ? StageX1 : StageX0, prawa ? -1f : 1f, StageZ0, StageZ1, StageH, H1 - StageH, out _, out _);", SRC)

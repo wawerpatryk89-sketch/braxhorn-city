@@ -3185,6 +3185,12 @@ public static class BraxChampionsPuls
             if (ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; dirty = true; }
             if (ti.anisoLevel < 8) { ti.anisoLevel = 8; dirty = true; }
             if (ti.npotScale != TextureImporterNPOTScale.None) { ti.npotScale = TextureImporterNPOTScale.None; dirty = true; }
+            // (2.12 03:24 owner: "kompresja wszystkiego") his pictures compressed on the phone as the region's other murals
+            // (BraxChampionsArenaMuralTextureImport): ASTC 4x4 at 2048 at most, no CPU copy
+            if (ti.isReadable) { ti.isReadable = false; dirty = true; }
+            var android = ti.GetPlatformTextureSettings("Android");
+            if (!android.overridden || android.format != TextureImporterFormat.ASTC_4x4 || android.maxTextureSize != 2048)
+            { android.overridden = true; android.maxTextureSize = 2048; android.format = TextureImporterFormat.ASTC_4x4; android.compressionQuality = 100; ti.SetPlatformTextureSettings(android); dirty = true; }
             if (dirty) ti.SaveAndReimport();
         }
         var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
