@@ -1868,6 +1868,89 @@ public static class BraxChampionsPuls
         BraxChampionsInteriorDoor.Single("puls_wc_" + (prawa ? "p" : "l"), "PULS | WC", false, PX(px) * K, PZ(21.5f) * K, PZ(22.5f) * K, FFL0 * K, 2.2f * K, sciana, zloto);
     }
 
+    /// <summary>THE BALCONIES' TOILETS (2.12 02:37, owner chose A - "nie czarną ścianę ... to jest bez tekstu, bez niczego"):
+    /// the room behind the WC door at the back of the right balcony (X 32.15..39.6, Z 25.15..31.6, levels 1 and 2) stood
+    /// empty and open to the hall over a balustrade. Shut by a wall on the void's edge, in line with the piers; its face to
+    /// the hall in the bar's black marble with white veins (Poly Haven's Nero Marquina): slabs 1.2 x 2.3 m on gold joints, a
+    /// gold base and cap, a violet line at its foot, a warm cove at its top, two of the hall's pier lights. Inside, the ground
+    /// toilets' accepted set: their dark marble floor, walls in dark stone tiles, the violet cove line, two vanities (the
+    /// arena's teak cabinet, the black marble top, the region's basin, mirrors in warm light frames) on the back wall and the
+    /// wall to the hall, five cubicles along the outer wall, their doors opening on approach, a palm, downlights.</summary>
+    static void ToaletyBalkon(BraxChampionsMeshBatch b, int p, float y, float h)
+    {
+        const float xw = VoidX1, z0 = StageZ0, za = StageZ0 + .15f, zb = PD - Wall, xb = PW - Wall, xa = VoidX1 + .15f;
+        // ---- the wall to the hall
+        KB(b, sciana, xw, xa, y, y + h, z0, zb);
+        int n = Mathf.Max(1, Mathf.RoundToInt((zb - z0) * Skala / 1.2f)); float sw = (zb - z0) / n;
+        float m0 = y + .12f, m1 = y + h - .08f, mj = (m0 + m1) * .5f;
+        B(b, czern, xw - .03f, xw, y, y + .1f, z0, zb);                                          // the skirting
+        B(b, zloto, xw - .032f, xw, y + .1f, y + .12f, z0, zb);                                  // the gold base
+        B(b, ledFiolet, xw - .045f, xw - .03f, y + .012f, y + .03f, z0, zb);                     // the violet line at its foot
+        B(b, marmurBar, xw - .012f, xw, m0, m1, z0, zb);                                        // the slabs
+        for (int i = 1; i < n; i++) B(b, zloto, xw - .016f, xw - .012f, m0, m1, z0 + i * sw - .006f / Skala, z0 + i * sw + .006f / Skala);
+        B(b, zloto, xw - .016f, xw - .012f, mj - .006f, mj + .006f, z0, zb);
+        B(b, zloto, xw - .032f, xw, m1, m1 + .02f, z0, zb);                                      // the gold cap
+        B(b, ledCieply, xw - .03f, xw - .01f, m1 + .02f, y + h - .02f, z0, zb);                  // the warm cove over it
+        foreach (int i in new[] { 2, n - 3 }) KinkietSali(b, true, y + 2.75f, z0 + (i + .5f) * sw);
+        // ---- the room
+        float d0 = VoidX1 + 2.6f, d1 = VoidX1 + 3.6f;                                           // its door (Galeria)
+        B(b, marmurWc, xa, xb, y, y + .006f, za, zb);
+        B(b, kafel, xa, xa + .01f, y, y + h, za, zb); B(b, kafel, xb - .01f, xb, y, y + h, za, zb); B(b, kafel, xa, xb, y, y + h, zb - .01f, zb);
+        B(b, kafel, xa, d0 - .04f, y, y + h, za, za + .01f); B(b, kafel, d1 + .04f, xb, y, y + h, za, za + .01f); B(b, kafel, d0 - .04f, d1 + .04f, y + 2.26f, y + h, za, za + .01f);
+        LiniaSufitu(b, xa, xb, za, zb, y + h);
+        string lustro = "PULS | WC balkon " + p + ": lustro";
+        Umywalnia(b, true, zb - .01f, -1f, 32.8f, 37.2f, y, 3, lustro);                       // on the back wall
+        Umywalnia(b, false, xa + .01f, 1f, 26.3f, 30.7f, y, 3, lustro);                       // on the wall to the hall
+        // five cubicles along the outer wall: dark partitions, a violet line on each one's front, doors opening on approach
+        const float c0 = 25.7f, cw = 1.0f; float cx = xb - .01f - .87f;
+        for (int i = 0; i <= 5; i++) { float zz = c0 + i * cw; KB(b, czern, cx, xb - .01f, y + .1f, y + 2.2f, zz - .02f, zz + .02f); B(b, ledFiolet, cx - .015f, cx, y + .1f, y + 2.2f, zz - .01f, zz + .01f); }
+        for (int i = 0; i < 5; i++)
+        {
+            float zz = c0 + i * cw;
+            BraxChampionsInteriorDoor.Single("puls_wc_b" + p + "_kabina_" + i, "PULS | WC kabina", false, PX(cx - .01f) * K, PZ(zz + .03f) * K, PZ(zz + cw - .03f) * K, (Levels[p] + .12f) * K, 2.03f * K, drzwiWc, zloto);
+        }
+        Doniczka(b, P(xa + .45f, y, za + .5f), 1.6f);
+        Oczka(b, xa, xb, za, zb, y + h, 2f, 2f);
+        W.Lampa("PULS | WC balkon " + p, P(35.4f, y + h - .6f, 28.4f) * K, 1.0f, 9f * K, new Color(1f, .9f, .78f)); Lampy++;
+    }
+    /// <summary>The ground toilets' vanity (the accepted set) against any wall: the wall's face `sc` (PLAN), the room on its
+    /// `kier` side, running along X (`wzdluzX`) or Z from u0 to u1, its floor at y: the black plinth set back, the teak
+    /// cabinet with eight doors and gold pulls, the black marble top at 0.86 m, `n` of the region's basins on it, a mirror
+    /// over each in a warm light frame.</summary>
+    static void Umywalnia(BraxChampionsMeshBatch b, bool wzdluzX, float sc, float kier, float u0, float u1, float y, int n, string nazwa)
+    {
+        // a box: u along the wall, d off the wall into the room (PLAN), ya..yb metres over this floor
+        void Bw(Material m, float ua, float ub, float ya, float yb, float da, float db, bool kol = false)
+        {
+            float w0 = Mathf.Min(sc + kier * da, sc + kier * db), w1 = Mathf.Max(sc + kier * da, sc + kier * db);
+            if (wzdluzX) { if (kol) KB(b, m, ua, ub, y + ya, y + yb, w0, w1); else B(b, m, ua, ub, y + ya, y + yb, w0, w1); }
+            else { if (kol) KB(b, m, w0, w1, y + ya, y + yb, ua, ub); else B(b, m, w0, w1, y + ya, y + yb, ua, ub); }
+        }
+        Vector3 Pw(float u, float yy, float d) => wzdluzX ? P(u, y + yy, sc + kier * d) : P(sc + kier * d, y + yy, u);
+        var nrm = wzdluzX ? new Vector3(0f, 0f, kier) : new Vector3(kier, 0f, 0f);
+        float gl = .60f / Skala, fd = gl - .02f / Skala, drz = (u1 - u0) / 8f;
+        Bw(czern, u0 + .02f, u1 - .02f, .006f, .1f, 0f, gl - .06f / Skala, true);              // the plinth, set back
+        Bw(szafkaWc, u0, u1, .1f, .82f, 0f, fd, true);                                       // the cabinet
+        Bw(blatStol, u0 - .01f, u1 + .01f, .82f, .86f, 0f, gl);                              // the top
+        for (int d = 1; d < 8; d++) Bw(czern, u0 + d * drz - .003f, u0 + d * drz + .003f, .12f, .80f, fd, fd + .004f);
+        Bw(czern, u0, u1, .795f, .80f, fd, fd + .004f);
+        for (int d = 0; d < 8; d++)
+        {
+            float up = u0 + (d + (d % 2 == 0 ? .85f : .15f)) * drz;
+            b.Tube(zloto, Pw(up, .52f, fd + .03f / Skala), Pw(up, .72f, fd + .03f / Skala), .008f, 8);
+            foreach (float yy in new[] { .53f, .71f }) b.Tube(zloto, Pw(up, yy, fd), Pw(up, yy, fd + .03f / Skala), .005f, 6);
+        }
+        float mw = .9f / Skala;
+        for (int i = 0; i < n; i++)
+        {
+            float uc = Mathf.Lerp(u0, u1, (i + .5f) / n);
+            BraxUmywalka.Postaw(b.Quad, (mm, pa, pb, rr) => b.Tube(mm, pa, pb, rr, 12), BraxKatalog.Porcelain, zloto, Pw(uc, .86f, .34f / Skala), -nrm, .27f);
+            if (W.Grupa) BraxChampionsMirror.Wall(nazwa, Pw(uc, 1.75f, .002f) * K, nrm, .9f * K, 1.3f * K, zloto);
+            Bw(ledCieply, uc - mw * .5f - .03f, uc + mw * .5f + .03f, 2.4f, 2.44f, 0f, .02f); Bw(ledCieply, uc - mw * .5f - .03f, uc + mw * .5f + .03f, 1.06f, 1.1f, 0f, .02f);
+            Bw(ledCieply, uc - mw * .5f - .03f, uc - mw * .5f, 1.1f, 2.4f, 0f, .02f); Bw(ledCieply, uc + mw * .5f, uc + mw * .5f + .03f, 1.1f, 2.4f, 0f, .02f);
+        }
+    }
+
     // ================================================================ the galleries (plans 02 / 03)
     static void Galeria(BraxChampionsMeshBatch b, int p)
     {
@@ -1950,9 +2033,11 @@ public static class BraxChampionsPuls
             {
                 Mur(b, sciana, true, StageZ0, .15f, VoidX1, PW - Wall, y, y + h, (VoidX1 + 2.6f, VoidX1 + 3.6f, 2.2f));
                 Drzwi(b, true, StageZ0, .15f, VoidX1 + 2.6f, VoidX1 + 3.6f, y, 2.2f, -1, p == 2 ? "WC VIP" : "WC");
+                ToaletyBalkon(b, p, y, h);                                                      // (2.12 02:37) the room behind the door
             }
-            // the gallery's end at the back wall is shut towards the void by the balustrade
-            Balustrada(b, prawa ? VoidX1 : VoidX0, StageZ0, prawa ? VoidX1 : VoidX0, PD - Wall, y);
+            // the gallery's end at the back wall is shut towards the void by the balustrade - the bar's side; the toilets' side
+            // by their wall (2.12 02:37: the room behind the WC door was open to the hall over it)
+            if (!prawa) Balustrada(b, VoidX0, StageZ0, VoidX0, PD - Wall, y);
         }
     }
 

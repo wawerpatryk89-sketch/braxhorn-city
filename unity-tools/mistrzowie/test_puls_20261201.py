@@ -103,6 +103,19 @@ class Puls(unittest.TestCase):
         drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
         self.assertIn("Material skrz = null, bool otwierane = true)", drz)
         self.assertLess(drz.index("if (!otwierane) { Drzwi_++; return; }"), drz.index("AddComponent<BraxCityDoor>()"))
+        # 02:37 (A, "nie czarną ścianę ... bez tekstu, bez niczego") the balconies' toilets: the room behind the WC door shut to
+        # the hall by a wall faced in the bar's Nero Marquina on gold joints with the hall's pier lights (no balustrade there);
+        # inside the ground toilets' accepted set - two vanities with the region's basin and mirrors, five cubicles
+        self.assertIn("ToaletyBalkon(b, p, y, h);", SRC); self.assertIn("if (!prawa) Balustrada(b, VoidX0, StageZ0, VoidX0, PD - Wall, y);", SRC)
+        self.assertNotIn("Balustrada(b, prawa ? VoidX1 : VoidX0, StageZ0", SRC)
+        tb = SRC[SRC.index("static void ToaletyBalkon("):SRC.index("static void Umywalnia(")]
+        for t in ("B(b, marmurBar, xw - .012f, xw, m0, m1, z0, zb);", "KinkietSali(b, true,", "B(b, kafel,", "B(b, marmurWc,", "Umywalnia(b, true,", "Umywalnia(b, false,",
+                  "BraxChampionsInteriorDoor.Single(", "drzwiWc, zloto", "Doniczka(b,", "Oczka(b,", 'W.Lampa("PULS | WC balkon "'):
+            self.assertIn(t, tb)
+        self.assertNotIn("B(b, czern, xw - .012f", tb)
+        um = SRC[SRC.index("static void Umywalnia("):SRC.index("// ================================================================ the galleries")]
+        for t in ("BraxUmywalka.Postaw(", "BraxKatalog.Porcelain", "BraxChampionsMirror.Wall(", "Bw(szafkaWc,", "Bw(blatStol,"):
+            self.assertIn(t, um)
         # 02:30 the plates (PERSONEL, the balconies' WC) on the approach side, the frame's side - not inside the room
         self.assertIn("float zOut = (wzdluzX ? 1f : -1f) * strona;", drz); self.assertIn("float mid = c + t * .5f, wf = strona > 0 ? c + t : c", drz)
         # 01:53 the backstage finished: rubber floor at the stage's level, a ceiling, panels, a lounge, a make-up counter with a
