@@ -1077,6 +1077,9 @@ jobs:
             unity-city/Prywatne/braxhorn-sklep-klasyki-01/
             unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/
             unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202-2/
+            unity-city/Prywatne/braxhorn-sklep-salon-auta-01/
+            unity-city/Prywatne/braxhorn-sklep-salon-auta-02/
+            unity-tools/mistrzowie/klasyki/paczki_dla_wykonawcy.txt
             unity-tools/mistrzowie/install_owner_media.py
             unity-tools/mistrzowie/klasyki/wyjmij_dla_claude.py
             unity-tools/mistrzowie/klasyki/odbiorca_claude_pub.pem

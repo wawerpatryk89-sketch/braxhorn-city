@@ -31,6 +31,18 @@ ZRODLA = "braxhorn-mistrzowie-stajnia-zrodla-20261202"
 # ...-2: the Fiat 125p he sent on 2.12 at 21:20 ("już zrobił GPT, który do stajni pójdzie"), kept as it came
 ZRODLA_2 = "braxhorn-mistrzowie-stajnia-zrodla-20261202-2"
 PACKS = (PACK, ZRODLA, ZRODLA_2)
+# 2.12 21:53 (owner: "audyt [aut], które mi zrobił w salonie samochodowym naszym ... czy one są do poprawy albo do wymiany"): the
+# packs one run hands over are named in paczki_dla_wykonawcy.txt (one per line, # = comment); without the file - PACKS.
+LISTA = HERE / "paczki_dla_wykonawcy.txt"
+
+
+def wybrane():
+    if not LISTA.exists():
+        return PACKS
+    n = tuple(l.strip() for l in LISTA.read_text(encoding="utf-8").splitlines() if l.strip() and not l.strip().startswith("#"))
+    if any("/" in x or ".." in x or not x.startswith("braxhorn-") for x in n):
+        raise SystemExit("BRAX_KLASYKI_DLA_CLAUDE bad pack name in " + LISTA.name)
+    return n or PACKS
 PUB = HERE / "odbiorca_claude_pub.pem"
 
 
@@ -48,7 +60,7 @@ def main():
         print("BRAX_KLASYKI_DLA_CLAUDE no KLUCZ"); return 1
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "paczki"; src.mkdir()
-        for name in PACKS:
+        for name in wybrane():
             one = M.open_pack(name, tmp)
             if one is None:
                 print("BRAX_KLASYKI_DLA_CLAUDE the pack did not open: " + name); return 1

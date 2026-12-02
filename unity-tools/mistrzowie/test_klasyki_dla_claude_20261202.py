@@ -42,7 +42,7 @@ class RoundTrip(unittest.TestCase):
             kopie = {"braxhorn-sklep-klasyki-01": pack, "braxhorn-mistrzowie-stajnia-zrodla-20261202": zrodla,
                      "braxhorn-mistrzowie-stajnia-zrodla-20261202-2": zrodla2}
             wzor = {n: {str(f.relative_to(d)): f.read_bytes() for f in d.rglob("*") if f.is_file()} for n, d in kopie.items()}
-            W.PUB = pub; W.M.open_pack = lambda name, t: kopie.get(name)
+            W.PUB = pub; W.M.open_pack = lambda name, t: kopie.get(name); W.LISTA = tmp / "bez-listy.txt"
             self.assertEqual(W.PACKS, tuple(kopie))
             out = tmp / "out"; os.environ["KLUCZ"] = "test"; argv = sys.argv
             try:
@@ -78,6 +78,24 @@ class RoundTrip(unittest.TestCase):
         self.assertTrue(pub.startswith("-----BEGIN PUBLIC KEY-----"))
         for p in (ROOT / "unity-tools/mistrzowie/klasyki").iterdir():
             self.assertNotIn("PRIVATE KEY", p.read_text(errors="ignore") if p.is_file() and p.suffix in (".pem", ".key", ".txt") else "")
+
+
+class Lista(unittest.TestCase):
+    def test_the_list_file_names_real_packs_only(self):
+        spec = importlib.util.spec_from_file_location("wyjmij_l", SKRYPT); W = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, str(SKRYPT.parent)); spec.loader.exec_module(W)
+        n = W.wybrane(); self.assertTrue(n)
+        j = job("classics-for-executor")
+        for name in n:
+            self.assertTrue((ROOT / "unity-city/Prywatne" / name / "manifest.json").exists(), name)
+            self.assertIn("unity-city/Prywatne/" + name + "/", j)                     # the job checks the pack out
+        self.assertIn("unity-tools/mistrzowie/klasyki/paczki_dla_wykonawcy.txt", j)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            W.LISTA = tmp / "l.txt"; self.assertEqual(W.wybrane(), W.PACKS)            # no file: the default packs
+            W.LISTA.write_text("../x\n"); self.assertRaises(SystemExit, W.wybrane)     # never a path
+        finally:
+            shutil.rmtree(tmp)
 
 
 class SourceOnlyPack(unittest.TestCase):
