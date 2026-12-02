@@ -1,0 +1,57 @@
+{
+ "_opis": "Punkty oczu i ust do mimiki (osiedle_twarz.FACES), skala 256, rzut twarzy z twarz_postaci.py. Oczy: (x, y, pół-szerokość, pół-wysokość, nachylenie od wewnątrz do zewnątrz); usta: (x, linia warg, pół-szerokość, opadanie kącików, otwarcie, zęby ze skanu 0/1). Odczytane z rzutu siatek Areny 2.12.2026 (oczy — świecące źrenice na teksturze, usta — ciemna linia warg pod nosem); punkty z pokoju prób (18.11) były dla modeli z biblioteki i na siatkach Areny trafiały obok oczu i (u Nyxy) w nos. Otwarcie ust 16 / 14 (zamiast 8 / 7 z pokoju): pysk minotaura jest dużo większy niż usta człowieka, przy 8 ruch ust był niewidoczny (film 2.12, 03:35). STAN 2.12, 03:52: przy 16 / 14 właściciel ocenił, że usta się nie otwierają (ok. 1,5 cm) — trzeba dużo więcej; 40 / 36 nie było sprawdzone.",
+ "brax": {
+  "przesuniecie": 0.14,
+  "oczy": [
+   [
+    76.5,
+    125,
+    10,
+    6,
+    2.5
+   ],
+   [
+    168,
+    124.5,
+    10,
+    6,
+    -2.5
+   ]
+  ],
+  "usta": [
+   125,
+   214,
+   28,
+   2,
+   16,
+   0
+  ]
+ },
+ "nyxa": {
+  "przesuniecie": 0.3,
+  "oczy": [
+   [
+    85.5,
+    125,
+    11,
+    5.5,
+    2.5
+   ],
+   [
+    158,
+    125,
+    11,
+    5.5,
+    -2.5
+   ]
+  ],
+  "usta": [
+   125,
+   209,
+   22.5,
+   1,
+   14,
+   0
+  ]
+ }
+}

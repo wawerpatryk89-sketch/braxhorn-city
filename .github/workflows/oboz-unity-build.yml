@@ -228,6 +228,10 @@ jobs:
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: python3 unity-tools/oboz/arena_fighters.py restore
+      - name: Mimika twarzy Braxa i Nyxy (wspólny potok osiedle_twarz.py z main) — brak = postacie bez mimiki, bez zatrzymania
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        continue-on-error: true
+        run: bash unity-tools/oboz/twarz/zrob_twarze.sh
       - name: Zabudowa obozu z desek i rzeczywistych wymiarów — bez atrap wyposażenia
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: |
@@ -735,6 +739,7 @@ jobs:
           python3 unity-tools/oboz/owner_extra_assets.py restore
           python3 unity-tools/oboz/owner_trainer_assets.py restore   # trener: brak paczki = obóz bez trenera
           python3 unity-tools/oboz/arena_fighters.py restore
+          bash unity-tools/oboz/twarz/zrob_twarze.sh || echo "::warning::BRAXHORN_OBOZ_TWARZ pominięta — postacie bez mimiki"
           if ! blender --background --factory-startup --python tools/build_oboz_service_models.py -- --output unity-city/Assets/PlayableGenerated/Oboz/ServiceModels; then
             echo '::warning::OBÓZ: modele zabudowy nie zostały wygenerowane; brakujące obiekty trafią do raportu sceny'
           fi

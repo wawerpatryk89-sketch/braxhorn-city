@@ -165,6 +165,10 @@ public static class BraxObozActors
         }
         if (!standard) BraxBuildQuality.Warn("OBOZ_POSTAC_STANDARD brak shadera „Braxhorn/Oboz Postac Areny” — " + nazwa + " z połyskiem z mapy");
         Debug.Log("BRAX_POSTAC obóz: " + nazwa + " — materiałów BEZ standardu: " + bezStandardu);
+        // MIMIKA TWARZY (właściciel 2.12.2026): kopia siatki z UV2 i kształtami ust, wspólny shader obsady i BraxMimikaOsiedla.
+        // Dodatek — brak danych albo błąd zostawia postać jak wyżej (standard bez połysku, bez mimiki).
+        try { BraxObozTwarz.Zaloz(rig, def.id, nazwa); }
+        catch (Exception e) { BraxBuildQuality.Warn("OBOZ_TWARZ_POMINIETA " + nazwa + ": " + e.Message); }
         float height = wzrost * K;
         body = root.AddComponent<CharacterController>(); body.height = height; body.radius = .3f * K;
         body.center = Vector3.up * height * .5f; body.stepOffset = .25f * K; body.skinWidth = .035f; body.slopeLimit = 48f;
