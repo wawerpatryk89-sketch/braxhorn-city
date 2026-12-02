@@ -148,9 +148,15 @@ class Puls(unittest.TestCase):
         self.assertNotIn("b.Tube(czern, pick, new Vector3(pick.x, sufit, pick.z)", SRC)
         self.assertNotIn("b.Tube(czern, p + Vector3.up * .3f, new Vector3(p.x, RoofB, p.z), .02f, 6);", SRC)
         # 00:28 "podłoga jest świecąca, mruga ... kwadraciki": R1's LED floor (shader Braxhorn/NovaParkiet, _Moc 1.25 as NOVA)
+        # (03:22, his 00:50 "kręgi od środka chyba lepsze") PULS's own copy with the rings only; R1's NovaParkiet untouched
+        pp = (ROOT / "unity-city/Assets/Mistrzowie/BraxPulsParkiet.shader").read_text(encoding="utf-8")
+        self.assertIn('Shader "Braxhorn/PulsParkiet"', pp); self.assertNotIn("tryb", pp); self.assertIn("cos(d * 1.6 - beat * 3.14159)", pp)
+        self.assertTrue((ROOT / "unity-city/Assets/Mistrzowie/BraxPulsParkiet.shader.meta").exists())
+        nova = (ROOT / "unity-city/Assets/Claude/Shaders/NovaParkiet.shader").read_text(encoding="utf-8")
+        self.assertIn("int tryb = (int)fmod(prog, 3.0);", nova)
         # before the DJ, an 18 x 18 m square of 1 m tiles, a gold frame; driven by the same BraxNovaEfekty globals as the lights
         ef = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPulsEfekty.cs").read_text(encoding="utf-8")
-        self.assertIn('Mat("Braxhorn/NovaParkiet", "parkiet_led"', ef); self.assertIn('m.SetFloat("_Moc", 1.25f)', ef)
+        self.assertIn('Mat("Braxhorn/PulsParkiet", "parkiet_led"', ef); self.assertIn('m.SetFloat("_Moc", 1.25f)', ef)
         self.assertIn('m.SetColor("_Baza", new Color(.025f, .012f, .035f));', ef)   # no grey glass between the lit tiles
         self.assertIn("ef = efekty.gameObject.AddComponent<BraxNovaEfekty>();", ef)
         self.assertIn("const float lx0 = 14f, lx1 = 26f, lz0 = 11.9f, lz1 = 23.9f, ly = .0068f;", SRC)   # 00:46 "większe nie znaczy szersze": an 18 m square

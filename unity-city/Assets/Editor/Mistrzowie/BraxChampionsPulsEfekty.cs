@@ -127,7 +127,9 @@ public static class BraxChampionsPulsEfekty
     public static Material ParkietLed(Vector3 srodek, float plytka)
     {
         ParkietLedow++;
-        return Mat("Braxhorn/NovaParkiet", "parkiet_led", m => { m.SetFloat("_Plytka", plytka); m.SetVector("_Srodek", new Vector4(srodek.x, srodek.z, 0f, 0f)); m.SetFloat("_Pion", 0f); m.SetFloat("_Moc", 1.25f);
+        // (2.12 03:22, the owner's 00:50 "kręgi od środka chyba lepsze") PULS's own copy of the shader with the rings only
+        // (Braxhorn/PulsParkiet, Assets/Mistrzowie); R1's NovaParkiet keeps its three programmes untouched
+        return Mat("Braxhorn/PulsParkiet", "parkiet_led", m => { m.SetFloat("_Plytka", plytka); m.SetVector("_Srodek", new Vector4(srodek.x, srodek.z, 0f, 0f)); m.SetFloat("_Pion", 0f); m.SetFloat("_Moc", 1.25f);
                                                               m.SetColor("_Baza", new Color(.025f, .012f, .035f)); });   // (zero grey: R1's dark glass .03/.03/.04 read grey, here violet-black)
     }
     public static int ParkietLedow;
