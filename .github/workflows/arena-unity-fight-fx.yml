@@ -18,6 +18,7 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Przebieg 9: finisher - mocny wstrzas ziemi, chwilowe przyciemnienie areny, wiekszy kurz (prosba wlasciciela 17:10).
 # Przebieg 10: to samo, nagranie dluzsze - do konca rzutu i 2 s po nim.
 # Przebieg 11: finisher mocniej - zatrzymanie klatki, najazd kamery na lezacego, wiekszy wstrzas i kurz (wlasciciel 18:31).
+# Przebieg 12: finisher wyraznie (blysk, najazd x1,55, fala kurzu, zatrzymanie 0,25 s), glosy tylko w combo.
 
 on:
   workflow_dispatch:
