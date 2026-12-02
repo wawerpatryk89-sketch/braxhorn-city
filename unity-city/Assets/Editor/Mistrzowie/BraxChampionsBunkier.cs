@@ -551,14 +551,24 @@ public static class BraxChampionsBunkier
                                                  "fiat125p", "fiat125p_granat", "fiat125p_tuning_granat", "warszawa_m20", "trabant_tuning_braz", "trabant_tuning_czarny",
                                                  "polonez_caro_zielony", "polonez_tuning_bordo", "maluch_tuning_czerwony", "maluch_tuning_kremowy", "maluch_tuning_szary",
                                                  "maluch", "syrena", "polonez", "fiat125p_tuning", "polonez_tuning", "nysa_bus", "trabant" };
-    static readonly string[] Poludnie = { "star_zielony", "star_pomaranczowy", "zuk_bus", "syrena_niebieska" };
-    static readonly string[] Polnoc = { "junak", "jawa", "wsk", "romet", "komar", "osa" };
+    // (owner 2.12 22:05-22:50 "kolejne samochody, które są zaakceptowane", "Nowe do stajni", 22:44 "te auta mają wejść tak, jak
+    // teraz wyglądają": his cars made with GPT - the names ending _gpt, the pack pojazdy_stajnia_01, BraxChampionsStajniaAuta -
+    // stand in the free bays: the Nysa MILICJA, the Fiat 125p, the Polonez Caro and the Syrena 105 with the trucks, both 126p
+    // and both Trabants (23:13 the classic one) opposite, before the motorcycles.)
+    static readonly string[] Poludnie = { "star_zielony", "star_pomaranczowy", "zuk_bus", "nysa_milicja_gpt", "fiat_125p_gpt", "polonez_caro_tuning_gpt",
+                                          "syrena_105_gpt", "syrena_niebieska" };
+    static readonly string[] Polnoc = { "maluch_classic_gpt", "maluch_tuning_gpt", "trabant_601_classic_gpt", "trabant_601_tuning_gpt",
+                                        "junak", "jawa", "wsk", "romet", "komar", "osa" };
+    // a vehicle of the rows: his GPT car (its own pack) or a classic of the classics' pack
+    static bool Jego(string model) => BraxChampionsStajniaAuta.Ma(model);
+    static Vector2 WymiarPojazdu(string model) => Jego(model) ? BraxChampionsStajniaAuta.Wymiar(model) : BraxChampionsKlasyki.Wymiar(model);
+    static bool Motor(string model) => !Jego(model) && BraxChampionsKlasyki.Typ(model) == "motor";
     public static readonly List<Vector3> Miejsca = new List<Vector3>();
     public static readonly Dictionary<string, Vector3> Gdzie = new Dictionary<string, Vector3>();
     static void Klasyki(Transform g)
     {
         Klasykow = 0; Miejsca.Clear(); Gdzie.Clear();
-        if (!BraxChampionsKlasyki.Jest) { Debug.Log("BRAXHORN_MIASTO_ASSETY bunkier: brak paczki " + BraxChampionsKlasyki.Paczka + " - hala bez klasyków"); return; }
+        if (!BraxChampionsKlasyki.Jest && !BraxChampionsStajniaAuta.Jest) { Debug.Log("BRAXHORN_MIASTO_ASSETY bunkier: brak paczek " + BraxChampionsKlasyki.Paczka + " i " + BraxChampionsStajniaAuta.Paczka + " - hala bez pojazdów"); return; }
         foreach (var (rzad, polnoc) in new[] { (Poludnie, false), (Polnoc, true) })
         {
             // the bays spread evenly along the row (a collection's hall: room round each), each its vehicle's width + 1.5 m
@@ -567,12 +577,12 @@ public static class BraxChampionsBunkier
             float dl = CarX1 - HallX0 - 4f, sumW = 0f, sumG = 0f;
             foreach (var model in rzad)
             {
-                var wym = BraxChampionsKlasyki.Wymiar(model); if (wym.x <= 0f) continue;
-                lista.Add((model, wym, wym.y)); sumW += wym.y; sumG += BraxChampionsKlasyki.Typ(model) == "motor" ? 1.0f : 1.5f;
+                var wym = WymiarPojazdu(model); if (wym.x <= 0f) continue;
+                lista.Add((model, wym, wym.y)); sumW += wym.y; sumG += Motor(model) ? 1.0f : 1.5f;
             }
             float k = sumG > 0f ? Mathf.Clamp((dl - sumW) / sumG, .6f, 1f) : 1f;
             for (int i = 0; i < lista.Count; i++)
-                lista[i] = (lista[i].model, lista[i].wym, lista[i].wym.y + (BraxChampionsKlasyki.Typ(lista[i].model) == "motor" ? 1.0f : 1.5f) * k);
+                lista[i] = (lista[i].model, lista[i].wym, lista[i].wym.y + (Motor(lista[i].model) ? 1.0f : 1.5f) * k);
             float suma = 0f; foreach (var q in lista) suma += q.szer;
             float luz = lista.Count > 0 ? Mathf.Max(0f, (dl - suma) / lista.Count) : 0f, x = HallX0 + 2f;
             if (suma > dl) BraxBuildQuality.Warn("DO POPRAWKI BUNKIER: the row is " + suma.ToString("F1") + " m wide");
@@ -582,7 +592,14 @@ public static class BraxChampionsBunkier
                 float cx = x + szer * .5f; x += szer;
                 // the front on the aisle's line: the south row faces north (+z), the north row south
                 float cz = polnoc ? OsZ + 6f + wym.x * .5f : OsZ - 6f - wym.x * .5f;
-                var o = BraxChampionsKlasyki.Postaw(g, model, new Vector3(cx, Podloga, cz), polnoc ? 180f : 0f);
+                GameObject o = null;
+                if (Jego(model))
+                {
+                    // his car: a fault of one car (a file missing in the pack) leaves its bay empty, the hall is built on
+                    try { o = BraxChampionsStajniaAuta.Postaw(g, model, new Vector3(cx, Podloga, cz), polnoc ? 180f : 0f); }
+                    catch (System.Exception e) { BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_AUTO " + model + ": " + e.Message); }
+                }
+                else o = BraxChampionsKlasyki.Postaw(g, model, new Vector3(cx, Podloga, cz), polnoc ? 180f : 0f);
                 if (o) { Klasykow++; Miejsca.Add(new Vector3(cx, Podloga, cz)); Gdzie[model] = new Vector3(cx, Podloga, cz); }
                 // the bay's lines either side (2 cm proud, no bottom)
                 foreach (float bx in new[] { cx - szer * .5f, cx + szer * .5f })

@@ -1,0 +1,72 @@
+{
+ "cel": "pojazdy_stajnia_01",
+ "auta": [
+  {
+   "plik": "nysa_milicja_gpt",
+   "nazwa": "NYSA 522 MILICJA",
+   "wzor": "ZSD Nysa 522 (4500 mm)",
+   "vmax": 100,
+   "prawdziweSzerokosc": 1.93,
+   "prawdziweWysokosc": 2.02
+  },
+  {
+   "plik": "fiat_125p_gpt",
+   "nazwa": "FIAT 125p",
+   "wzor": "Polski Fiat 125p (4226 mm)",
+   "vmax": 150,
+   "prawdziweSzerokosc": 1.625,
+   "prawdziweWysokosc": 1.44
+  },
+  {
+   "plik": "polonez_caro_tuning_gpt",
+   "nazwa": "POLONEZ CARO TUNING",
+   "wzor": "FSO Polonez Caro (4318 mm)",
+   "vmax": 180,
+   "prawdziweSzerokosc": 1.65,
+   "prawdziweWysokosc": 1.42
+  },
+  {
+   "plik": "syrena_105_gpt",
+   "nazwa": "SYRENA 105",
+   "wzor": "FSM Syrena 105 (4040 mm)",
+   "vmax": 120,
+   "prawdziweSzerokosc": 1.56,
+   "prawdziweWysokosc": 1.515
+  },
+  {
+   "plik": "maluch_classic_gpt",
+   "nazwa": "FIAT 126p",
+   "wzor": "Polski Fiat 126p (3054 mm)",
+   "vmax": 105,
+   "silnikTyl": true,
+   "prawdziweSzerokosc": 1.377,
+   "prawdziweWysokosc": 1.335
+  },
+  {
+   "plik": "maluch_tuning_gpt",
+   "nazwa": "FIAT 126p TUNING",
+   "wzor": "Polski Fiat 126p (3054 mm)",
+   "vmax": 150,
+   "silnikTyl": true,
+   "prawdziweSzerokosc": 1.377,
+   "prawdziweWysokosc": 1.335
+  },
+  {
+   "plik": "trabant_601_classic_gpt",
+   "nazwa": "TRABANT 601",
+   "wzor": "Trabant 601 (3555 mm)",
+   "vmax": 100,
+   "prawdziweSzerokosc": 1.504,
+   "prawdziweWysokosc": 1.437
+  },
+  {
+   "plik": "trabant_601_tuning_gpt",
+   "nazwa": "TRABANT 601 TUNING",
+   "wzor": "Trabant 601 (3555 mm)",
+   "vmax": 150,
+   "prawdziweSzerokosc": 1.504,
+   "prawdziweWysokosc": 1.437
+  }
+ ],
+ "skala": "Jego auta są przy prawdziwej długości wyższe i szersze niż wzór (kształt od GPT). Kształtu nie zmieniamy: gra stawia auto w skali (szer_modelu/szer_wzoru * dach_modelu/dach_wzoru)^(-1/3), w granicach 0.85-1.0 - objętość jak prawdziwe auto, postać obok ma dach na właściwej wysokości. Dach i szerokość mierzone z blachy bez koguta, anteny i lusterek (katalog_stajni.dach)."
+}

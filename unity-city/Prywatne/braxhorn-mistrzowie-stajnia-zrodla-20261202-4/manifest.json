@@ -1,0 +1,22 @@
+{
+ "source": "Właściciel 02.12.2026 22:42-23:13: Syrena 105, Polonez Caro Tuning, Trabant 601 Tuning i Trabant 601 Classic zrobione z GPT ('Nowe do stajni'), zapisane bez zmian; opis w oryginal/ZRODLA-4.md",
+ "content": "oryginal/ (tylko źródła; bez 'target' - instalator sklepu i CI tej paczki nie stawiają)",
+ "format": "tar.gz -> openssl cms -encrypt -aes256 (DER) to recipient.crt (ten sam certyfikat co braxhorn-sklep-klasyki-01; klucz recipient.pem.enc chroniony przez KLUCZ) -> split 90 MB",
+ "tarSha256": "03c9ea28e4c708db9d1174cd0ffc34337933169d551ab0f5bfed5627377ca695",
+ "cmsSha256": "d359e5990745b76a0bd44231983da345a00b30b2aa05bb05975752b1258741d7",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 90507013,
+   "sha256": "d359e5990745b76a0bd44231983da345a00b30b2aa05bb05975752b1258741d7"
+  }
+ ],
+ "files": {
+  "oryginal/ZRODLA-4.md": "66bd2e4509562457d383106aa1fa4d33604ab9b5e9782afdb3beb6fcbe9635bf",
+  "oryginal/gpt_wlasciciel/polonez_caro_tuning_gpt.glb": "894d2756e581cf29646dbba2f301f002407487233878274e5b02740b5247b453",
+  "oryginal/gpt_wlasciciel/syrena_105_gpt.glb": "cb8b9599502bc34e107eb3e765d0c73e98a097d5c50885b068340d7f38a85fc8",
+  "oryginal/gpt_wlasciciel/trabant_601_classic_gpt.glb": "2fddc6c96563ddfeedb57bd6556176a75f12eb3adb237babcebf11859fc1ae1f",
+  "oryginal/gpt_wlasciciel/trabant_601_tuning_gpt.glb": "20c8ab119fc12a095357056ca29d77f0af24027ada94d353e6f2f912e4c43622"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

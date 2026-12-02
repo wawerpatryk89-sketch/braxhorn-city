@@ -1,19 +1,26 @@
 {
- "source": "Właściciel 30.11.2026 17:37: \"w tym salonie mają być wszystkie Braxhorn, nasze samochody, które mamy stworzone\"; 17:50 \"nasze samochody to nie są te karetki … Tylko te sportowe\" - osiem aut sportowych z wydania \"Postacie\" (Osiedle_14_pojazdow_z_tablicami.zip): BX 10007-10014, przód +z, prawdziwe metry, opony na y = 0, bez świecenia, LOD0 + LOD1, tekstury wspólne w _tekstury/<auto>/",
+ "source": "Właściciel 30.11.2026 17:37: \"w tym salonie mają być wszystkie Braxhorn, nasze samochody, które mamy stworzone\"; 17:50 \"nasze samochody to nie są te karetki … Tylko te sportowe\" - osiem aut sportowych z wydania \"Postacie\" (Osiedle_14_pojazdow_z_tablicami.zip): BX 10007-10014, przód +z, prawdziwe metry, opony na y = 0, bez świecenia, LOD0 + LOD1, tekstury wspólne w _tekstury/<auto>/ | POPRAWKA 20261202: Shooting Brake BX10012 - właściciel 22:55 'nie możesz sam tego jakoś poprawić tak delikatnie? Żeby nie popsuć?': górna poduszka deski rozdzielczej wystawała przez maskę przed szybą (jasna plama); 61 wierzchołków tej jednej części (LOD1: 5) dosunięte za szybę narzędziem salon/cofnij_za_szybe.py, reszta pliku bajt w bajt.",
  "target": "pojazdy_salon_01",
  "staging": "unity-city/Assets/Source/Prywatne/Miasto/pojazdy_salon_01 (BraxMiastoAssety.Model; BraxChampionsSalonAuto)",
  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
- "tarSha256": "21563b42524c9b2def94918f4fc1ac611ddd8c05ea8ebfd6ada22abc870fa05b",
- "cmsSha256": "432377cd69074b6a8c4355491fdb1a55e9774dc49c040486671a24180c5eee71",
+ "tarSha256": "166d5c700af5f7286cf0feefa0bcc9adcb2ee1574e6708be1ad46f1586c79c12",
+ "cmsSha256": "ca96b462708cda9660c08707d69c1bb00d3a7f6f8e0465ea59e83f6d8be071ae",
  "parts": [
   {
    "name": "part-000.cms",
-   "bytes": 85176901,
-   "sha256": "432377cd69074b6a8c4355491fdb1a55e9774dc49c040486671a24180c5eee71"
+   "bytes": 94371840,
+   "sha256": "b5f6ac60e87193096de2dab15d1087638b877e08be92fc64c1afa7e53ea00a53"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 2591301,
+   "sha256": "5ed706228b18751133b05a3b006b106f4ca8243854ff0642136a3b9ae1dbf9c5"
   }
  ],
  "files": {
-  "oryginal/zrodlo.txt": "4d61e7cd5e700a1b7827c881b3299375dceb5a52c028929f8b3cf41476433f76",
+  "oryginal/przed_poprawka_20261202/shooting_bx10012.glb": "3f5ca27725dd6ff6782e12c6252830902ad6fe46cb29477d8e11153804c12b07",
+  "oryginal/przed_poprawka_20261202/shooting_bx10012_lod1.glb": "2fd9befee08c2efaba1096cd979100f14700cced7aaf3ddcab38256edfda554e",
+  "oryginal/zrodlo.txt": "37a3fc1994afb3be22d7883fdee3b005072243538a12c5ca49a085193af9629f",
   "pojazdy_salon_01/_tekstury/coupe_bx10013/coupe_bx10013_3cd3f34386.jpg": "e3140d6279a00cdfc3208a7a37fa1ce8aa23f468bae5283b29ec51c910274dee",
   "pojazdy_salon_01/_tekstury/coupe_bx10013/coupe_bx10013_3d3e2c0c46__lin.jpg": "d5e54d5928e77d50ff4f0d24944a8d47f560eac9ca9de5a553d4726f3cba1d84",
   "pojazdy_salon_01/_tekstury/coupe_bx10013/coupe_bx10013_5f9e146f18__lin.jpg": "ff6b977ddeb583845e0599b92476f000a7c47770e6ac963cb30359447dd09338",
@@ -114,8 +121,8 @@
   "pojazdy_salon_01/roadster_bx10009_lod1.glb": "ebe1b779e9315cfe373d221f51a5f0c3ab28380115b22b5f6d10ec42e7ec3fea",
   "pojazdy_salon_01/s2_spider_bx10008.glb": "f2aee61b9adfc45a731d18bb8e84f926a981f8c13dada01550946ce048e625a8",
   "pojazdy_salon_01/s2_spider_bx10008_lod1.glb": "f2444495aca87a38e2363ec1a277e7363965de90bf5e25549f38018920789574",
-  "pojazdy_salon_01/shooting_bx10012.glb": "3f5ca27725dd6ff6782e12c6252830902ad6fe46cb29477d8e11153804c12b07",
-  "pojazdy_salon_01/shooting_bx10012_lod1.glb": "2fd9befee08c2efaba1096cd979100f14700cced7aaf3ddcab38256edfda554e"
+  "pojazdy_salon_01/shooting_bx10012.glb": "98bb896e97e118e5e92c47f544a33a525880d4f49969f2d20fcaf6bfb752f7bc",
+  "pojazdy_salon_01/shooting_bx10012_lod1.glb": "27b8c15a57bab5baa7d7e8918a90c06ca2c2d272c508568cc3810268aaf06a65"
  },
  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
 }

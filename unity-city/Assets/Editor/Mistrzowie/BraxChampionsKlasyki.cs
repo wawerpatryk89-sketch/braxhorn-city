@@ -217,7 +217,12 @@ public static class BraxChampionsKlasyki
     static Mesh Siatka(string plik)
     {
         if (siatki.TryGetValue(plik, out var s) && s) return s;
-        var g = BraxMiastoAssety.Model(Paczka, plik);
+        // (owner 2.12.2026 22:43 "każdy samochód ma mieć koła z bieżnikiem ... żeby opony były oponami", 22:46 "Koła możesz zrobić
+        // ty sam": the Stars' wheels were smooth discs with a painted tread) a part of the same name in the stable's pack
+        // replaces the classics' pack's one - the Stars' wheels with their tread, disc and nuts as geometry
+        // (klasyki/czesci/kola_starow.py: the same hub, the same size, the same wheels' atlas)
+        var g = File.Exists(BraxMiastoAssety.Baza + BraxChampionsStajniaAuta.Paczka + "/" + plik + ".glb") ? BraxMiastoAssety.Model(BraxChampionsStajniaAuta.Paczka, plik) : null;
+        if (!g) g = BraxMiastoAssety.Model(Paczka, plik);
         var mf = g ? g.GetComponentInChildren<MeshFilter>(true) : null;
         if (!mf || !mf.sharedMesh) throw new InvalidOperationException("classic's part missing: " + plik);
         s = mf.sharedMesh;

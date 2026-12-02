@@ -32,7 +32,9 @@ ZRODLA = "braxhorn-mistrzowie-stajnia-zrodla-20261202"
 ZRODLA_2 = "braxhorn-mistrzowie-stajnia-zrodla-20261202-2"
 # ...-3: the Nysa MILICJA and the two 126p he sent at 22:05 (GPT's, accepted) and the Poly Haven textures of their interiors
 ZRODLA_3 = "braxhorn-mistrzowie-stajnia-zrodla-20261202-3"
-PACKS = (PACK, ZRODLA, ZRODLA_2, ZRODLA_3)
+# ...-4: the Syrena 105, the Polonez Caro Tuning and the two Trabant 601 he sent at 22:42-23:13 (GPT's, "Nowe do stajni")
+ZRODLA_4 = "braxhorn-mistrzowie-stajnia-zrodla-20261202-4"
+PACKS = (PACK, ZRODLA, ZRODLA_2, ZRODLA_3, ZRODLA_4)
 # 2.12 21:53 (owner: "audyt [aut], które mi zrobił w salonie samochodowym naszym ... czy one są do poprawy albo do wymiany"): the
 # packs one run hands over are named in paczki_dla_wykonawcy.txt (one per line, # = comment); without the file - PACKS.
 LISTA = HERE / "paczki_dla_wykonawcy.txt"

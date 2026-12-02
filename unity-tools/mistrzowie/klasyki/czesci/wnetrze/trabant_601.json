@@ -1,0 +1,18 @@
+{
+ "dlugosc": 3.555,
+ "materialy": {
+  "Sport_seat_charcoal": {
+   "tekstura": "leather_white",
+   "kafel": 0.3
+  },
+  "Interior_black": {
+   "tekstura": "leather_white",
+   "kafel": 0.15
+  },
+  "Steering_leather_placeholder": {
+   "tekstura": "leather_white",
+   "kafel": 0.1
+  }
+ },
+ "wezly": {}
+}

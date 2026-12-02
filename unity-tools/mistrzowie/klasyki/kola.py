@@ -125,8 +125,70 @@ class _Siatka:
         return P, N, U, I
 
 
+GUMA = (.75, .05)            # plain rubber: a point of the sidewall's patch (rough, no gloss), clear of its bead ring
+KLOCEK = (.01, .055)         # the tread's rubber between the painted grooves (the blocks here are geometry, not paint)
+
+
+def _klocek(S, x0, x1, a0, a1, r0, r1, uv, n=3):
+    """a tread block standing on the carcass: across x0..x1, round a0..a1, from r0 up to r1 - its top (curved with the
+    tyre) and its four walls"""
+    ang = np.linspace(a0, a1, n + 1); P, N, U, I = [], [], [], []
+    b = sum(len(p) for p in S.P)
+    def pkt(x, r, a): return (x, r * np.cos(a), r * np.sin(a))
+    for j, a in enumerate(ang):                                   # the top
+        for x in (x0, x1): P.append(pkt(x, r1, a)); N.append((0, np.cos(a), np.sin(a))); U.append(uv)
+    for j in range(n):
+        q = b + 2 * j; I += [(q, q + 2, q + 3), (q, q + 3, q + 1)]
+    for x, nx in ((x0, -1.0), (x1, 1.0)):                         # the walls across the tyre's width
+        q = b + len(P)
+        for a in ang:
+            P.append(pkt(x, r1, a)); N.append((nx, 0, 0)); U.append(uv); P.append(pkt(x, r0, a)); N.append((nx, 0, 0)); U.append(uv)
+        for j in range(n): I += [(q + 2 * j, q + 2 * j + 1, q + 2 * j + 3), (q + 2 * j, q + 2 * j + 3, q + 2 * j + 2)]
+    for a, sg in ((a0, -1.0), (a1, 1.0)):                         # the leading and the trailing wall
+        q = b + len(P); nn = (0, -np.sin(a) * sg, np.cos(a) * sg)
+        for x, r in ((x0, r1), (x1, r1), (x1, r0), (x0, r0)): P.append(pkt(x, r, a)); N.append(nn); U.append(uv)
+        I += [(q, q + 1, q + 2), (q, q + 2, q + 3)]
+    S._dodaj(P, N, U, I)
+
+
+def _kolo_ciezarowe(R, szer, cale, kolor, n=48):
+    """a truck's wheel with its detail as geometry (owner 2.12.2026 22:43 "każdy samochód ma mieć koła z bieżnikiem ... żeby opony
+    były oponami", 22:46 "Koła możesz zrobić ty sam"; the Stars' wheels were smooth discs with the tread only painted): a tyre
+    with a centre rib and four rows of staggered blocks 14 mm proud of the carcass, and a pressed steel disc - the rim's lip,
+    eight hand holes between its webs (the brake drum dark behind them), the raised hub with its ring of eight nuts, the
+    axle's cap."""
+    S = _Siatka(); Rr = cale * .0254 / 2 + .012; w = szer; h = R - Rr; gl = .014; Rk = R - gl
+    # the tyre: bead, sidewall, shoulder up to the carcass under the tread, and down the other side
+    lewy = [(-w * .42, Rr), (-w * .48, Rr + h * .22), (-w * .505, Rr + h * .55), (-w * .48, Rr + h * .84), (-w * .44, Rk - h * .03), (-w * .41, Rk)]
+    S.obrot(lewy, "bok", n); S.obrot([(x, r) for x, r in [(-w * .41, Rk), (w * .41, Rk)]], GUMA, n); S.obrot([(-x, r) for x, r in lewy[::-1]], "bok", n)
+    # the tread: a centre rib all the way round, two rows of blocks either side of it, the shoulders' rows half a pitch on
+    S.obrot([(-w * .075, Rk), (-w * .07, R), (w * .07, R), (w * .075, Rk)], KLOCEK, n)
+    ile = 30; krok = 2 * np.pi / ile
+    for k in range(ile):
+        a = k * krok
+        for sg in (-1.0, 1.0):
+            x0, x1 = sorted((sg * w * .115, sg * w * .245)); _klocek(S, x0, x1, a + krok * (.06 if sg > 0 else .56), a + krok * (.66 if sg > 0 else 1.16), Rk, R, KLOCEK)
+            x0, x1 = sorted((sg * w * .285, sg * w * .405)); _klocek(S, x0, x1, a + krok * (.50 if sg > 0 else .0), a + krok * (1.12 if sg > 0 else .62), Rk, R - .003, KLOCEK)
+    # inside the tyre: the rim's barrel and the brake drum behind the disc
+    S.obrot([(w * .40, Rr * .99), (-w * .40, Rr * .99)], _plat("stal"), n)
+    S.obrot([(w * .02, Rr * .74), (w * .02, Rr * .18), (-w * .30, Rr * .18)], _plat("czarny"), n)
+    c = _plat(kolor); st = _plat("stal")
+    # the disc: the lip, the outer ring, eight webs with the hand holes between them, the inner ring, the hub
+    S.obrot([(w * .43, Rr * 1.025), (w * .40, Rr * .965), (w * .30, Rr * .93), (w * .16, Rr * .84), (w * .12, Rr * .74)], c, n)
+    for k in range(8):
+        a = k * 2 * np.pi / 8
+        S.pryzma([(Rr * .50, a - .21), (Rr * .745, a - .15), (Rr * .745, a + .15), (Rr * .50, a + .21)], w * .06, w * .118, c)
+    S.obrot([(w * .118, Rr * .505), (w * .13, Rr * .46), (w * .19, Rr * .42), (w * .20, Rr * .22)], c, n)
+    S.obrot([(w * .20, Rr * .22), (w * .26, Rr * .19), (w * .30, Rr * .10), (w * .31, 0.0)], c, n)        # the axle's cap
+    for k in range(8):                                               # the wheel nuts on the hub's ring
+        a = (k + .5) * 2 * np.pi / 8; d = .012; rr = Rr * .32
+        S.pryzma([(rr - d, a - d / rr), (rr + d, a - d / rr * .8), (rr + d, a + d / rr * .8), (rr - d, a + d / rr)], w * .19, w * .235, st)
+    return S.wynik()
+
+
 def kolo(R, szer, cale, styl, kolor="srebrny", n=48):
     """one wheel: tyre outer radius R, its width szer, the rim's diameter in inches; its outer face toward +x"""
+    if styl == "ciezarowa3d": return _kolo_ciezarowe(R, szer, cale, kolor, n)
     S = _Siatka(); Rr = cale * .0254 / 2 + .012; w = szer; h = R - Rr
     # the tyre: bead, sidewall, rounded shoulder, the tread across, and back down the outer side
     prof = [(-w * .42, Rr), (-w * .48, Rr + h * .22), (-w * .505, Rr + h * .55), (-w * .48, Rr + h * .84), (-w * .43, R - h * .04),

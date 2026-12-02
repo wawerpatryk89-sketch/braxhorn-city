@@ -209,21 +209,35 @@ class Unity(unittest.TestCase):
 
     def test_wszystkie_klasyki_w_bunkrze(self):
         import przygotuj_klasyki as PK
-        rzedy = re.findall(r'"([a-z0-9_]+)"', self.bu[self.bu.index("static readonly string[] Poludnie ="):self.bu.index("public static readonly List<Vector3> Miejsca")])
+        import json
+        wszystkie = re.findall(r'"([a-z0-9_]+)"', self.bu[self.bu.index("static readonly string[] Poludnie ="):self.bu.index("// a vehicle of the rows")])
         usuniete = re.findall(r'"([a-z0-9_]+)"', self.bu[self.bu.index("Usuniete ="):self.bu.index("static readonly string[] Poludnie =")])
-        # owner 2.12 21:09: the ugly cars, the dark-glass cars and every MILICJA car out of the hall; left: the Stars, the Żuk,
-        # the blue Syrena and his six motorcycles (21:50: every Trabant out too). Every model of the pack is either placed or listed as
-        # removed - never both, never forgotten (and the BOSNA BAR van stays out: owner 2.12 04:47).
-        self.assertEqual(len(rzedy), len(set(rzedy))); self.assertEqual(len(usuniete), len(set(usuniete)))
+        jego = [m for m in wszystkie if m.endswith("_gpt")]; rzedy = [m for m in wszystkie if not m.endswith("_gpt")]
+        # owner 2.12 21:09: the ugly cars, the dark-glass cars and every old MILICJA car out of the hall; left of the classics'
+        # pack: the Stars, the Żuk, the blue Syrena and his six motorcycles (21:50: every Trabant out too). Every model of
+        # that pack is either placed or listed as removed - never both, never forgotten (the BOSNA BAR van stays out: 04:47).
+        self.assertEqual(len(wszystkie), len(set(wszystkie))); self.assertEqual(len(usuniete), len(set(usuniete)))
         self.assertFalse(set(rzedy) & set(usuniete))
         self.assertEqual(sorted(rzedy + usuniete), sorted(m for m in PK.MODELE if m != "bosna"))
         self.assertNotIn("bosna", rzedy)
         self.assertEqual(sorted(rzedy), sorted(["star_zielony", "star_pomaranczowy", "zuk_bus", "syrena_niebieska", "junak", "jawa", "wsk", "romet", "komar", "osa"]))
-        for m in rzedy: self.assertNotIn("trabant", m)                     # owner 2.12 21:50 "Trabanty do wywalenia"
         for m in rzedy: self.assertNotIn("milicja", m)
+        for m in rzedy: self.assertNotIn("trabant", m)                     # owner 2.12 21:50 "Trabanty do wywalenia"
         # the removed dark-glass cars: every car whose recipe keeps the painted dark panes, but the Star 200 (it stays)
         for m in ("fiat125p", "warszawa_m20", "trabant_tuning_braz", "trabant_tuning_czarny", "polonez_caro_zielony", "maluch_tuning_szary"):
             self.assertIn(m, usuniete)
+        # 22:05-22:50: his cars made with GPT (accepted) in the free bays - exactly the cars of the list their pack is built from
+        lista = json.loads((ROOT / "unity-tools/mistrzowie/klasyki/gpt/stajnia_auta.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(jego), sorted(a["plik"] for a in lista["auta"]))
+        self.assertEqual(len(jego), 8)
+        # the Stars' wheels (22:46 "Koła możesz zrobić ty sam"): a part of the same name in the stable's pack wins
+        kl = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsKlasyki.cs").read_text(encoding="utf-8")
+        self.assertIn('File.Exists(BraxMiastoAssety.Baza + BraxChampionsStajniaAuta.Paczka + "/" + plik + ".glb")', kl)
+        self.assertIn("if (!g) g = BraxMiastoAssety.Model(Paczka, plik);", kl)
+        # a GPT car is placed by its own class, inside a guard (one car's fault leaves one bay empty); the classics as before
+        self.assertIn("try { o = BraxChampionsStajniaAuta.Postaw(g, model,", self.bu)
+        self.assertIn("else o = BraxChampionsKlasyki.Postaw(g, model,", self.bu)
+        self.assertIn("!BraxChampionsKlasyki.Jest && !BraxChampionsStajniaAuta.Jest", self.bu)
 
     def test_droga_nie_przecina_toru(self):
         """the forest road's knots keep 10 m from the woods' trail (its corners) and inside the west fence (x -504)"""

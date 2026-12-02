@@ -41,8 +41,11 @@ class RoundTrip(unittest.TestCase):
             (zrodla2 / "oryginal/gpt_wlasciciel/fiat_125p_gpt.glb").write_bytes(b"glTF" + os.urandom(7000))
             zrodla3 = tmp / "zrodla3"; (zrodla3 / "oryginal/gpt_wlasciciel").mkdir(parents=True)
             (zrodla3 / "oryginal/gpt_wlasciciel/nysa_milicja_gpt.glb").write_bytes(b"glTF" + os.urandom(6000))
+            zrodla4 = tmp / "zrodla4"; (zrodla4 / "oryginal/gpt_wlasciciel").mkdir(parents=True)
+            (zrodla4 / "oryginal/gpt_wlasciciel/syrena_105_gpt.glb").write_bytes(b"glTF" + os.urandom(5000))
             kopie = {"braxhorn-sklep-klasyki-01": pack, "braxhorn-mistrzowie-stajnia-zrodla-20261202": zrodla,
-                     "braxhorn-mistrzowie-stajnia-zrodla-20261202-2": zrodla2, "braxhorn-mistrzowie-stajnia-zrodla-20261202-3": zrodla3}
+                     "braxhorn-mistrzowie-stajnia-zrodla-20261202-2": zrodla2, "braxhorn-mistrzowie-stajnia-zrodla-20261202-3": zrodla3,
+                     "braxhorn-mistrzowie-stajnia-zrodla-20261202-4": zrodla4}
             wzor = {n: {str(f.relative_to(d)): f.read_bytes() for f in d.rglob("*") if f.is_file()} for n, d in kopie.items()}
             W.PUB = pub; W.M.open_pack = lambda name, t: kopie.get(name); W.LISTA = tmp / "bez-listy.txt"
             self.assertEqual(W.PACKS, tuple(kopie))
@@ -119,7 +122,11 @@ class SourceOnlyPack(unittest.TestCase):
         for pack, pliki in (("braxhorn-mistrzowie-stajnia-zrodla-20261202-2", ("oryginal/gpt_wlasciciel/fiat_125p_gpt.glb",)),
                             # 22:05: the Nysa MILICJA and the two 126p, and the Poly Haven textures their interiors were dressed with
                             ("braxhorn-mistrzowie-stajnia-zrodla-20261202-3", ("oryginal/gpt_wlasciciel/nysa_milicja_gpt.glb", "oryginal/gpt_wlasciciel/maluch_126p_classic_gpt.glb",
-                                                                               "oryginal/gpt_wlasciciel/maluch_126p_tuning_gpt.glb", "oryginal/polyhaven_1k/leather_white_diff_1k.jpg"))):
+                                                                               "oryginal/gpt_wlasciciel/maluch_126p_tuning_gpt.glb", "oryginal/polyhaven_1k/leather_white_diff_1k.jpg")),
+                            # 22:42-23:13: the Syrena 105, the Polonez Caro Tuning and both Trabant 601 ("Nowe do stajni")
+                            ("braxhorn-mistrzowie-stajnia-zrodla-20261202-4", ("oryginal/gpt_wlasciciel/syrena_105_gpt.glb", "oryginal/gpt_wlasciciel/polonez_caro_tuning_gpt.glb",
+                                                                               "oryginal/gpt_wlasciciel/trabant_601_tuning_gpt.glb", "oryginal/gpt_wlasciciel/trabant_601_classic_gpt.glb",
+                                                                               "oryginal/ZRODLA-4.md"))):
             d = ROOT / "unity-city/Prywatne" / pack
             m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
             self.assertNotIn("target", m)
@@ -145,6 +152,7 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("BuildPlayer", j)
         for t in ("unity-city/Prywatne/braxhorn-sklep-klasyki-01/", "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/",
                   "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202-2/",
+                  "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202-4/",
                   "unity-tools/mistrzowie/install_owner_media.py",
                   "unity-tools/mistrzowie/klasyki/wyjmij_dla_claude.py", "unity-tools/mistrzowie/klasyki/odbiorca_claude_pub.pem",
                   "KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}", "retention-days: 3", "persist-credentials: false"):
