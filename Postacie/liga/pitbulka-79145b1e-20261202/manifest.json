@@ -111,7 +111,7 @@
       "uploaded": false
     }
   ],
-  "package_note": "Lwica: 42 animacji ciala i 3 mimiki w GLB, 65 kosci, tekstury osadzone. Oryginalny FBX i tekstury w Original. Nie testowano Unity. Nie jest to gotowy prefab; chwyty parowane, fizyczny odrzut i QA pozostaja do wykonania. Nie wszystkie animacje sa identyczne z poprzednim renderem; eksport przeliczony. Szczegoly w manifest.json.",
+  "package_note": "Prototyp z tej samej serii co Lwica, Pantera i Rottweiler: 42 animacje ciała i 3 mimiki w GLB, 65 kości. Oryginalny FBX i tekstury w Original. Nie testowano w Unity; nie jest to gotowy prefab.",
   "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
   "appearance": "samica, pręgowany brązowy pitbull/amstaff, czarny top, czerwone spodenki, boso",
   "league_basis": "Model obejrzany 2.12.2026 (render z przodu): kobieca sylwetka. Osobna postać, nie wariant Pitbulla 756bbabc — wcześniej błędnie dopisana do jego karty."
