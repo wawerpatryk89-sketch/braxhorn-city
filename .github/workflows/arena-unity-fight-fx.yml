@@ -14,6 +14,7 @@ name: ARENA (osobna gra) - szybki podglad efektu SUPER COMBO (2 zawodnikow, bez 
 # Przebieg 5: wersja 2 + zatrzymanie klatki przy kazdym trafieniu (prosba wlasciciela 04:18).
 # Przebieg 6: + smuga mgly za ciosem (prosba wlasciciela 04:21).
 # Przebieg 7: mgla lzejsza, blysk finishera mniejszy, odpychanie 0,08.
+# Przebieg 8: combo przeniesione 1:1 z oryginalu v271 (wstrzas sceny, rozmycie areny, cien konczyny, odpychanie i podrzut), wlasne dodatki usuniete.
 
 on:
   workflow_dispatch:
