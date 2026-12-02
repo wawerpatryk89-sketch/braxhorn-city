@@ -138,7 +138,7 @@ class Puls(unittest.TestCase):
         # (22:04 "te twoje wypierdol ... nie widać, żeby była tam tekstura ... czarne by lepiej pasowały") the board's velvet
         # bar chair is gone: the region's leather stool (his library's, as at the E1 bar and the showroom), its frame black
         self.assertNotIn("KrzesloBarowe", SRC)
-        self.assertEqual(SRC.count("Hoker(b, P("), 3)   # (the third: the drink rail of the 20:30 proposal, off)
+        self.assertEqual(SRC.count("Hoker(b, P("), 4)   # (the third: the drink rail of the 20:30 proposal, off; the fourth: the backstage's make-up counter, 2.12)
         self.assertIn('R.HokerSkorzany(korzen, b, "PULS | hoker", p, Quaternion.LookRotation(do_).eulerAngles.y, .78f, kopulka);', SRC)
         self.assertIn('W.Siedzisko((p + Vector3.up * .78f) * K, do_, "PULS | hoker");', SRC)
         rek = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsRekwizyt.cs").read_text(encoding="utf-8")
