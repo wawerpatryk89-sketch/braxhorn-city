@@ -14,7 +14,7 @@ U = R / "unity-city/Assets"
 
 class TrenerSedzia(unittest.TestCase):
     def setUp(self):
-        self.t = (U / "Oboz/BraxObozTrener.cs").read_text("utf-8")
+        self.t = (U / "Oboz/BraxObozTrener.cs").read_text("utf-8") + (U / "Oboz/BraxObozKwestie.cs").read_text("utf-8")
         self.n = (U / "Oboz/BraxObozNyxa.cs").read_text("utf-8")
         self.w = (U / "Oboz/BraxObozWalka.cs").read_text("utf-8")
         self.b = (U / "Editor/Oboz/BraxObozTrenerBudowa.cs").read_text("utf-8")
@@ -36,6 +36,14 @@ class TrenerSedzia(unittest.TestCase):
         for s in ("BRAX, NYXA — DO MNIE! JUŻ!", "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!", "NIE ZWALNIAJ, BRAX!", "SŁUCHAJ, CO WOŁAM!",
                   "TAK! CZYSTO!", "string Los(params string[] warianty)"):
             self.assertIn(s, self.t)
+        # właściciel 04:56: „teksty … nie za mało” — każda sytuacja ma kilka wariantów
+        import re
+        k = (U / "Oboz/BraxObozKwestie.cs").read_text("utf-8")
+        tablice = re.findall(r"public static readonly string\[\] (\w+) = \{([^}]*)\};", k)
+        self.assertGreaterEqual(len(tablice), 25)
+        for nazwa, tresc in tablice:
+            self.assertGreaterEqual(tresc.count('"') // 2, 3, nazwa + ": za mało wariantów")
+        self.assertGreaterEqual(sum(t.count('"') // 2 for _, t in tablice), 110)
         self.assertIn("if (twarz) twarz.Mow(", self.t)                         # trener rusza ustami, gdy mówi
 
     def test_zawodnicy_odpowiadaja_z_ruchem_ust(self):

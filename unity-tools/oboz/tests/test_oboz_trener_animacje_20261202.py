@@ -134,7 +134,7 @@ class TrenerWObozie(unittest.TestCase):
     """Kod trenera w Unity (właściciel 2.12, 01:08 i 01:43). Kompilację i ruch pokaże dopiero build."""
 
     def setUp(self):
-        self.t = (U / "Oboz/BraxObozTrener.cs").read_text("utf-8")
+        self.t = (U / "Oboz/BraxObozTrener.cs").read_text("utf-8") + (U / "Oboz/BraxObozKwestie.cs").read_text("utf-8")
         self.b = (U / "Editor/Oboz/BraxObozTrenerBudowa.cs").read_text("utf-8")
         self.c = (U / "Editor/Oboz/BraxObozCharacters.cs").read_text("utf-8")
 
