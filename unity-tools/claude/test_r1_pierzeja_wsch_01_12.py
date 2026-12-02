@@ -2,6 +2,7 @@
 balkon. Od tego zacznij poprawki”; 17:19: nazwy firm zmienione). Pilnujemy: szerokości z OSM, siedem kamienic z własnymi
 bryłami, oficyny w podwórzach zostają generatorowi, balkon DJ na II piętrze B5, materiały w palecie, szyldy bez prawdziwych
 nazw lokali, naklejki do gry wypalone."""
+import importlib.util
 import json
 import re
 import sys
@@ -33,6 +34,9 @@ class PierzejaWschodnia(unittest.TestCase):
         ks = list(G); self.assertEqual(ks, ["B1", "B2", "B3", "B4", "B5", "B6", "B7"])
         for a, b in zip(ks, ks[1:]): self.assertAlmostEqual(G[a][1], G[b][0], places=6)
 
+    # 3.12: generator liter szyldów (szyldy3d.glify) używa matplotlib, którego nie ma w CI (requirements walidacji) —
+    # w CI ten test się pomija; gen jest w repo, reszta testów pierzei sprawdza wynik bez generowania.
+    @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "brak matplotlib (szyldy3d.glify) — generator pierzei tylko lokalnie")
     def test_bryly_i_materialy(self):
         import paleta
         from kit import Siatka
