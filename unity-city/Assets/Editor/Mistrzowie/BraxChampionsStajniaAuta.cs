@@ -29,7 +29,7 @@ public static class BraxChampionsStajniaAuta
         public string[] kola, kolaPrzod;
         public float[] drzwiOs;
         public bool silnikTyl, kierowcaLewy;
-        public int trojkaty, trojkatyLod1;
+        public int trojkaty, trojkatyLod1, trojkatyLod2;
     }
     [Serializable] sealed class Katalog { public string cel; public Auto[] auta; }
 
@@ -120,24 +120,38 @@ public static class BraxChampionsStajniaAuta
         Physics.SyncTransforms();
         bounds = BraxChampionsCarBuilder.BoundsLocal(root.transform);
 
-        // the far LOD (the same maps): the full car near, the light one further off, then nothing
-        string lodPath = BraxMiastoAssety.Baza + Paczka + "/" + plik + "_lod1.glb";
-        if (File.Exists(lodPath)) Wspolne(lodPath);
-        var lodSrc = File.Exists(lodPath) ? BraxMiastoAssety.Model(Paczka, plik + "_lod1") : null;   // (its images are the car's own: imported above)
-        if (lodSrc)
+        // the far LODs (the same maps; owner 2.12 23:47 "żeby chodziło na telefonie płynnie"): the full car within ~6 m, the
+        // light one (~28 k triangles) beyond, then nothing. A third level (_lod2) is used when the pack has one: at 8-9 k
+        // triangles these many-part cars lost their glass, doors and wheels (photos 2.12), so none is packed now.
+        var poziomy = new List<LOD> { new LOD(.2f, copy.GetComponentsInChildren<Renderer>(true)) };
+        foreach (var (koncowka, prog) in new[] { ("_lod1", .07f), ("_lod2", .015f) })
         {
+            string lodPath = BraxMiastoAssety.Baza + Paczka + "/" + plik + koncowka + ".glb";
+            if (!File.Exists(lodPath))
+            {
+                if (koncowka == "_lod1") BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_AUTO_LOD1 " + a.nazwa + ": " + lodPath + " missing - the car has no far LOD");
+                continue;
+            }
+            Wspolne(lodPath);
+            var lodSrc = BraxMiastoAssety.Model(Paczka, plik + koncowka);       // (its images are the car's own: imported above)
+            if (!lodSrc) continue;
             var lod = UnityEngine.Object.Instantiate(lodSrc, root.transform, false);
-            lod.name = "LOD1 " + plik;
+            lod.name = koncowka.Substring(1).ToUpperInvariant() + " " + plik;
             lod.transform.localPosition = copy.transform.localPosition; lod.transform.localRotation = copy.transform.localRotation;
             lod.transform.localScale = copy.transform.localScale;
             foreach (var an in lod.GetComponentsInChildren<Animation>(true)) UnityEngine.Object.DestroyImmediate(an);
             foreach (var an in lod.GetComponentsInChildren<Animator>(true)) UnityEngine.Object.DestroyImmediate(an);
             BraxChampionsCarBuilder.ApplyCarPbr(lod); Swiatlo(lod);
+            poziomy.Add(new LOD(prog, lod.GetComponentsInChildren<Renderer>(true)));
+        }
+        if (poziomy.Count > 1)
+        {
+            // the last level ends where the car is no longer drawn (1.5 % of the screen's height), whichever levels came
+            var ostatni = poziomy[poziomy.Count - 1]; poziomy[poziomy.Count - 1] = new LOD(.015f, ostatni.renderers);
             var grupa = root.AddComponent<LODGroup>();
-            grupa.SetLODs(new[] { new LOD(.2f, copy.GetComponentsInChildren<Renderer>(true)), new LOD(.015f, lod.GetComponentsInChildren<Renderer>(true)) });
+            grupa.SetLODs(poziomy.ToArray());
             grupa.RecalculateBounds();
         }
-        else BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_AUTO_LOD1 " + a.nazwa + ": " + lodPath + " missing - the car has no far LOD");
 
         foreach (var c in root.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
         var box = root.AddComponent<BoxCollider>(); box.center = bounds.center; box.size = bounds.size;

@@ -155,7 +155,7 @@ def main(d, lista):
              "wysokosc": round(m["wysokosc"] * s, 3), "dach": round(g["dach"] * s, 3), "skala": round(s, 4), "rozstawOsi": round(rozstaw, 3),
              "vmax": a["vmax"], "silnikTyl": bool(a.get("silnikTyl")), "kola": [x["wezel"] for x in g["kola"]], "kolaPrzod": [x["wezel"] for x in przod],
              "srednicaKola": round(float(np.mean([x["srednica"] for x in g["kola"]])), 3), "kierowcaLewy": g["kierowcaLewy"], "drzwi": g["drzwi"], "drzwiOs": g["drzwiOs"],
-             "trojkaty": g["trojkaty"], "trojkatyLod1": m.get("trojkatyLod1", 0)}
+             "trojkaty": g["trojkaty"], "trojkatyLod1": m.get("trojkatyLod1", 0), "trojkatyLod2": m.get("trojkatyLod2", 0)}
         auta.append(w); kat["auta"][k] = {"nazwa": a["nazwa"], "zrodlo": m.get("zrodlo"), "dlugosc": w["dlugosc"], "skala": w["skala"], "trojkaty": g["trojkaty"], "trojkatyLod1": m.get("trojkatyLod1", 0), "animacje": g["animacje"]}
         print("KATALOG_STAJNI %-26s %s skala %.3f: dł. %.2f m, dach %.2f m, rozstaw osi %.2f m, koło %.2f m, trójkąty %d / %d, drzwi kierowcy %s oś %s" % (k, a["nazwa"], s, w["dlugosc"], w["dach"], rozstaw, w["srednicaKola"], g["trojkaty"], w["trojkatyLod1"], g["drzwi"] or "-", g["drzwiOs"]))
     (d / "auta.json").write_text(json.dumps({"cel": L["cel"], "auta": auta}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

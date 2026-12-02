@@ -214,6 +214,32 @@ class Paczka(unittest.TestCase):
             self.assertEqual([i["uri"] for i in js["images"]], ["_tekstury/_wspolne/wspolne_1111111111__lin.jpg", "_tekstury/%s/%s" % (k, wlasny)])
             self.assertEqual(sorted(p.name for p in (T / k).iterdir()), [wlasny])
 
+    def test_gloss_maps_go_1k_colour_and_normal_stay(self):
+        from PIL import Image
+        SP = modul(GPT / "spakuj_stajnie.py", "spakuj_stajnie")
+        tmp = Path(tempfile.mkdtemp()); d = tmp / "p"; (d / "_tekstury/a_gpt").mkdir(parents=True)
+        for n in ("kolor.jpg", "normal__lin.jpg", "orm__lin.jpg", "maly_orm__lin.jpg"):
+            Image.new("RGB", (512, 512) if n.startswith("maly") else (2048, 2048), (120, 130, 140)).save(d / "_tekstury/a_gpt" / n, quality=80)
+        j = {"asset": {"version": "2.0"}, "buffers": [{"byteLength": 4}],
+             "images": [{"uri": "_tekstury/a_gpt/" + n} for n in ("kolor.jpg", "normal__lin.jpg", "orm__lin.jpg", "maly_orm__lin.jpg")],
+             "textures": [{"source": 0}, {"source": 1}, {"source": 2}, {"source": 3}],
+             "materials": [{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 2}}, "normalTexture": {"index": 1},
+                            "occlusionTexture": {"index": 2}},
+                           {"pbrMetallicRoughness": {"metallicRoughnessTexture": {"index": 3}}}]}
+        SP.PS.zapisz(d / "a_gpt.glb", j, b"\0\0\0\0")
+        self.assertEqual(SP.polysk_1k(d), 1)
+        rozm = {n: Image.open(d / "_tekstury/a_gpt" / n).size for n in ("kolor.jpg", "normal__lin.jpg", "orm__lin.jpg", "maly_orm__lin.jpg")}
+        self.assertEqual(rozm, {"kolor.jpg": (2048, 2048), "normal__lin.jpg": (2048, 2048), "orm__lin.jpg": (1024, 1024), "maly_orm__lin.jpg": (512, 512)})
+
+    def test_the_far_versions_are_light(self):
+        """LOD1 about 28 k triangles (the rule: about 30 k far), welded before it is simplified, the wheels with a floor; the
+        near car is the one he accepted and is only read"""
+        src = (GPT / "lody_auta.py").read_text(encoding="utf-8")
+        self.assertIn('opt("--lod1", 28000), opt("--lod2", 0)', src)
+        self.assertIn("if cel <= 0: continue", src)
+        self.assertIn("bmesh.ops.remove_doubles", src); self.assertIn('("lod1", CEL1, 1500, False)', src)
+        self.assertEqual(src.count("zapisz(KAT / "), 1); self.assertIn('zapisz(KAT / ("%s_%s.glb" % (KEY, nazwa)))', src)
+
     def test_the_game_pack_in_the_repository(self):
         d = PRYW / "braxhorn-sklep-stajnia-auta-01"
         if not d.exists(): self.skipTest("the stable's game pack is not built yet")
@@ -222,6 +248,7 @@ class Paczka(unittest.TestCase):
         L = json.loads((GPT / "stajnia_auta.json").read_text(encoding="utf-8"))
         for a in L["auta"]:
             for s in (".glb", "_lod1.glb"): self.assertIn("pojazdy_stajnia_01/" + a["plik"] + s, m["files"])
+            self.assertNotIn("pojazdy_stajnia_01/" + a["plik"] + "_lod2.glb", m["files"])      # 8-9 k broke the cars: not packed
         for f in ("pojazdy_stajnia_01/auta.json", "pojazdy_stajnia_01/katalog.json", "pojazdy_stajnia_01/kola_starow.json"): self.assertIn(f, m["files"])
         kola = [f for f in m["files"] if "/klasyk_star_" in f and f.endswith(".glb")]
         self.assertEqual(len(kola), 8)
@@ -293,7 +320,7 @@ class Gra(unittest.TestCase):
         k = self.kod
         self.assertIn('"/_tekstury/_wspolne"', k)
         self.assertLess(k.index("Wspolne(path);"), k.index("var source = BraxMiastoAssety.Model(Paczka, plik);"))
-        self.assertLess(k.index("if (File.Exists(lodPath)) Wspolne(lodPath);"), k.index('BraxMiastoAssety.Model(Paczka, plik + "_lod1")'))
+        self.assertLess(k.index("Wspolne(lodPath);"), k.index("BraxMiastoAssety.Model(Paczka, plik + koncowka)"))
         imp = (ROOT / "unity-city/Assets/Editor/Claude/BraxMiastoAssetyTekstury.cs").read_text(encoding="utf-8")
         self.assertIn('assetPath.Contains("/_tekstury/")', imp)             # the importer's rules cover _tekstury/_wspolne too
 
@@ -306,7 +333,11 @@ class Gra(unittest.TestCase):
         self.assertIn("car.doorHinge = zawias && os ? zawias : null;", k)    # no hinge or no axis of his: no pretend door
         self.assertIn("float strona = a.kierowcaLewy ? -1f : 1f;", k)        # glTFast negates x
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_AUTO_KOLA "', k)
-        self.assertIn("new LOD(.2f,", k); self.assertIn("new LOD(.015f,", k)
+        # 23:47 "żeby chodziło na telefonie płynnie": the full car near, ~28 k beyond ~6 m, then nothing (a third level only
+        # when the pack has one)
+        self.assertIn("new LOD(.2f, copy.GetComponentsInChildren<Renderer>(true))", k)
+        self.assertIn('new[] { ("_lod1", .07f), ("_lod2", .015f) }', k)
+        self.assertIn("new LOD(.015f, ostatni.renderers)", k)               # whichever levels came, the last ends at 1.5 %
         for pole in ("dach", "skala", "rozstawOsi", "srednicaKola"): self.assertRegex(k, r"public float [^;]*\b" + pole + r"\b")
 
     def test_the_class_has_its_meta_and_starts_no_build(self):
