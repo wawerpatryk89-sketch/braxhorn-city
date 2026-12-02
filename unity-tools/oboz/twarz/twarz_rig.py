@@ -27,12 +27,13 @@ class Twarz:
         q = par['usta']
         self.H = np.array(q['zawias'])                      # zawias żuchwy (x, y), oś = z
         self.kat = np.radians(q['kat'])                      # pełne otwarcie
-        ys = q['y_szwu']
+        kr = q.get('krzywizna', 0.0)
+        self.ys = lambda zz: q['y_szwu'] + kr * np.asarray(zz) ** 2
         T = P.reshape(-1, 3, 3)
         cen = T.mean(1)
-        dolny = np.repeat(cen[:, 1] < ys, 3)                 # trójkąt pod linią warg → strona żuchwy
+        dolny = np.repeat(cen[:, 1] < self.ys(cen[:, 2]), 3)   # trójkąt pod linią warg → strona żuchwy
         x, y, z = P[:, 0], P[:, 1], P[:, 2]
-        d = ys - y                                           # >0 pod szwem
+        d = self.ys(z) - y                                   # >0 pod szwem
         c = smooth(q['kacik_x'][0], q['kacik_x'][1], x) * (1 - smooth(q['szer'] - .006, q['szer'] + .004, np.abs(z)))
         ramp = smooth(-q['pas'], q['pas'], d)
         opad = smooth(q['zuchwa_x'][0], q['zuchwa_x'][1], x) * smooth(q['podbrodek_y'][0], q['podbrodek_y'][1], y) \
@@ -49,7 +50,6 @@ class Twarz:
 
     # ---------- wnętrze pyska ----------
     def _wnetrze(self, q):
-        ys = q['y_szwu']
         szew = np.array(q['szew'])                           # punkty (x, z) linii warg od kącika do kącika (przód pyska)
         n = len(szew)
         tyl = np.array(q['gardlo'])                          # (x_tyl, y_podniebienia, y_dna)
@@ -58,6 +58,7 @@ class Twarz:
         S = 9
         for j in range(n):
             sx, sz = szew[j]
+            ys = float(self.ys(sz))
             # wcięcie 2 mm do środka pyska (w stronę osi)
             ins = np.array([q['os_x'] - sx, 0, -sz]); ins /= max(np.linalg.norm(ins), 1e-9)
             p0 = np.array([sx, ys + .0005, sz]) + ins * .002
@@ -110,6 +111,7 @@ class Twarz:
             for k in range(ile):
                 s = (k + .5) / ile * dl[-1]
                 xz = np.array([np.interp(s, dl, pts[:, 0]), np.interp(s, dl, pts[:, 1])])
+                ys = float(self.ys(xz[1]))
                 ins = np.array([q['os_x'] - xz[0], 0, -xz[1]]); ins /= np.linalg.norm(ins)
                 bok = np.cross(ins, [0, 1, 0]); bok /= np.linalg.norm(bok)
                 szer = dl[-1] / ile * .34; gl = .004; wys = q['zab_wys'] * (1 if gora else 1.15)
@@ -132,8 +134,9 @@ class Twarz:
             c = smooth(q['kacik_x'][0], q['kacik_x'][1], np.array([sx])) * (1 - smooth(q['szer'] - .006, q['szer'] + .004, np.abs(np.array([sz]))))
             Wj += [0.0 if gora else float(c[0])] * 8
             tri += [(o + a, o + b, o + c_) for a, b, c_ in F]
-        V = np.array(V); Wj = np.array(Wj)
-        self.zeby = dict(V=V, tri=np.array(tri), kol=np.array(q['kolor_zebow'], float), d=self.zuchwa(V, Wj))
+        V = np.array(V, float).reshape(-1, 3); Wj = np.array(Wj, float)
+        tri = np.array(tri, int).reshape(-1, 3)
+        self.zeby = dict(V=V, tri=tri, kol=np.array(q['kolor_zebow'], float), d=self.zuchwa(V, Wj) if len(V) else V.copy())
 
     def _w_srodku(self, base, na_zewnatrz, zakres_y, glebokosc, zapas):
         """Przesuwa punkt bazowy zęba do środka tak, by na całej jego wysokości przód był `zapas` za skórą."""
