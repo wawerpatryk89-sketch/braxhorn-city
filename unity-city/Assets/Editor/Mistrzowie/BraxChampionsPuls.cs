@@ -163,7 +163,11 @@ public static class BraxChampionsPuls
         // for: gone) THE WALLS AND PIERS INSIDE ARE BLACK MARBLE, as the outside (17:53 "czarny marmur"), in the warm light
         // of the gold wall lights - black with grey veins - while the floor stays the violet-lit marble: walls and floor
         // differ in colour, not in stone
-        sciana = BraxChampionsFoundation.SourceMaterial("puls_sciana", "concrete_wall_008", 2.4f, new Color(.075f, .07f, .08f));   // matt charcoal (the board's dark walls and piers)
+        // the board's dark walls and piers (2.12 03:22 the review, "goła czarna ściana" banned 02:37): not the charcoal concrete at
+        // .075 that read as bare black, but the floor's and the bar's black marble with white veins (Nero Marquina from Poly
+        // Haven Marble Rock 02), its veins a little softer on the walls
+        sciana = BraxChampionsFoundation.SourceMaterialMaps("puls_sciana", "nero_marquina", "marble_rock_02", 2.4f, new Color(.78f, .78f, .8f));
+        sciana.SetFloat("_BumpScale", .1f); sciana.SetFloat("_Roughness", .38f);
         sufit = BraxChampionsFoundation.SourceMaterial("puls_sufit", "concrete_wall_008", 2.4f, new Color(.09f, .085f, .10f));
         welur = BraxChampionsFoundation.Fotoskan("puls_welur", "velour_velvet", .5f, new Color(.26f, .05f, .19f), BraxChampionsFoundation.MeanVelvet);    // plum velvet, deep (04:26: it read pink)
         welurC = BraxChampionsFoundation.Fotoskan("puls_welur_c", "velour_velvet", .5f, new Color(.15f, .025f, .11f), BraxChampionsFoundation.MeanVelvet);   // (20:20) the sofas' frames and arms a shade deeper than their cushions (the board)
@@ -248,7 +252,10 @@ public static class BraxChampionsPuls
         granit = BraxChampionsFoundation.Fotoskan("puls_granit", "granite_tile_04", 2f, new Color(.08f, .075f, .085f), BraxChampionsFoundation.MeanGraniteTile04);   // (21:35 grey is banned)
         // (owner 1.12 17:30, of the entrance's picture: "akurat ta kostka tu nie pasuje, może czarny marmur?") THE FORECOURT
         // AND THE WALKS ARE BLACK MARBLE: the hall's veined marble in large slabs, tinted near black, in daylight
-        plac = BraxChampionsFoundation.Fotoskan("puls_plac", "grey_cartago_03", 4.8f, new Color(.08f, .076f, .088f), MeanCartago03);   // (17:53: at .105 it read dark grey in daylight)
+        // (2.12 03:22 the review: the Grey Cartago at .08 still read dark grey-brown in daylight) the hall's own floor outside:
+        // Nero Marquina in large slabs, honed for the street (rougher than inside)
+        plac = BraxChampionsFoundation.SourceMaterialMaps("puls_plac", "nero_marquina", "marble_rock_02", 4.8f, Color.white);
+        plac.SetFloat("_BumpScale", .15f); plac.SetFloat("_Roughness", .55f);
         farba = BraxChampionsHarbour.Nakladka(BraxChampionsHarbour.Surface("puls_farba", new Color(.95f, .95f, .93f), .6f, 0f));
         // a club is dim, but nothing in it is black for want of light: the interior light on everything inside
         foreach (var m in new[] { dywan, czern, stal })                                  // (the gold keeps its own reflection: ZlotoPolerowane)

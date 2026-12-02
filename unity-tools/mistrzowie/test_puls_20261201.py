@@ -175,7 +175,9 @@ class Puls(unittest.TestCase):
         self.assertIn('foreach (var pod in new[] { posadzka, parkiet }) { pod.SetFloat("_BumpScale", .1f); pod.SetFloat("_Roughness", .40f);', SRC)
         for mid in ("puls_czolo_kamien", "puls_blat"):
             self.assertRegex(SRC, r'Fotoskan\("' + mid + r'", "grey_cartago_03", [0-9.]+f, new Color\([0-9.f, ]+\), MeanCartago03\)', mid)
-        self.assertIn('sciana = BraxChampionsFoundation.SourceMaterial("puls_sciana", "concrete_wall_008",', SRC)
+        # (2.12 03:22 the review, bare black walls banned 02:37) the hall's walls and piers in the floor's Nero Marquina
+        self.assertIn('sciana = BraxChampionsFoundation.SourceMaterialMaps("puls_sciana", "nero_marquina", "marble_rock_02", 2.4f, new Color(.78f, .78f, .8f));', SRC)
+        self.assertNotIn('"puls_sciana", "concrete_wall_008"', SRC)
         tools = ROOT / "unity-tools/mistrzowie"
         self.assertIn("'grey_cartago_03',", (tools / "prepare_assets.py").read_text(encoding="utf-8"))
         fx = json.loads((tools / "pbr-provider-preflight.json").read_text(encoding="utf-8"))["grey_cartago_03"]
@@ -431,8 +433,8 @@ class Puls(unittest.TestCase):
         # the walls are never wood again: the walnut is the tables' (20:53), its one material, on no wall
         self.assertEqual(SRC.count("smoked_walnut_veneer"), 1); self.assertIn('orzech = BraxChampionsFoundation.SourceMaterial("puls_orzech", "smoked_walnut_veneer",', SRC)
         self.assertNotRegex(SRC, r"Mur\(b, orzech|KB\(b, orzech|B\(b, orzech")
-        m = re.search(r'plac = BraxChampionsFoundation\.Fotoskan\("puls_plac", "grey_cartago_03", [0-9.]+f, new Color\(([0-9.]+)f, ([0-9.]+)f, ([0-9.]+)f\), MeanCartago03\)', SRC)
-        self.assertIsNotNone(m); self.assertLessEqual(max(float(g) for g in m.groups()), .1)
+        # (2.12 03:22 the review) the forecourt in the hall's Nero Marquina (the Grey Cartago at .08 read dark grey-brown)
+        self.assertIn('plac = BraxChampionsFoundation.SourceMaterialMaps("puls_plac", "nero_marquina", "marble_rock_02", 4.8f, Color.white);', SRC)
         teren = SRC[SRC.index("static void Teren("):SRC.index("// the red carpet from the sidewalk")]
         self.assertEqual(teren.count("KW(b, plac,"), 3); self.assertEqual(teren.count("KW(b, granit,"), 1)
         # no doorway stands open and none carries lit letters: the ground toilets' doors open on approach (the game's
