@@ -1,0 +1,75 @@
+{
+  "id": "zawodniczka-v2",
+  "display_name": null,
+  "working_name": "Zawodniczka V2",
+  "category": "liga",
+  "league": "damska",
+  "date": "2026-12-02",
+  "owner_visual_acceptance": false,
+  "acceptance_note": "Właściciel 2.12.2026: „Posprawdzasz ich… Dopiero ich zaakceptujemy” — akceptacja po filmikach z Unity.",
+  "storage_status": "PENDING_BINARY_UPLOAD",
+  "unity_ready": false,
+  "unity_tested": false,
+  "style": "kopnięcia capoeira / kickboxing",
+  "checked_20261202": {
+    "bones": [
+      65
+    ],
+    "texture_max_px": 2048,
+    "clips_on_model": 4,
+    "source_clips_not_on_model": 41,
+    "npz_motion_data": 0,
+    "talk": true,
+    "talk_body_gestures": false,
+    "facial_targets": [
+      "Blink",
+      "FightExpression",
+      "JawOpen"
+    ],
+    "facial_clips": [
+      "FaceBlink_V2",
+      "FaceFight_V2",
+      "Talk_Face_V2"
+    ],
+    "has": {
+      "attack_hand": false,
+      "attack_leg": false,
+      "block": false,
+      "dodge": false,
+      "hit_reaction": false,
+      "knockout": false,
+      "get_up": false,
+      "victory": false,
+      "super_combo": true,
+      "throws": false,
+      "sit": false,
+      "walk": false,
+      "run": false
+    }
+  },
+  "model_files": [
+    {
+      "file": "Zawodniczka_V2.fbx",
+      "mb": 23.6,
+      "bones": 65,
+      "clips": 4
+    }
+  ],
+  "clips": [
+    "FaceBlink_V2",
+    "FaceFight_V2",
+    "SuperCombo_V2",
+    "Talk_Face_V2"
+  ],
+  "archives": [
+    {
+      "name": "Zawodniczka_V2_bez_filmow.zip",
+      "bytes": 55177827,
+      "sha256": "07720e2ac5cfc8232c5feecf9eacffd1169843b9a3380b3a9490e0158316dd62",
+      "role": "V2 testowa",
+      "uploaded": false
+    }
+  ],
+  "package_note": null,
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+}

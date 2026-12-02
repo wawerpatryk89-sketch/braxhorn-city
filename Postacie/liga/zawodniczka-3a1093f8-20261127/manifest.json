@@ -85,5 +85,27 @@
     "sha256": "b2fe7c46c2c872181ba0dcf2177791f96e625d8e6a6b811a340f94c9b593babd",
     "uploaded": false
   },
-  "notes": "Akceptacja wizualna właściciela po poprawce uzębienia V5. Pliki binarne pozostają poza GitHubem. NPZ, nie gotowe Unity AnimationClips. Nie uruchamiać APK bez zgody."
+  "notes": "Akceptacja wizualna właściciela po poprawce uzębienia V5. Pliki binarne pozostają poza GitHubem. NPZ, nie gotowe Unity AnimationClips. Nie uruchamiać APK bez zgody.",
+  "league": "damska",
+  "received_20261202": [
+    {
+      "name": "BRAXHORN_CITY_LIGA_3a1093f8_zaakceptowana_V5.zip",
+      "bytes": 45612382,
+      "sha256": "b2fe7c46c2c872181ba0dcf2177791f96e625d8e6a6b811a340f94c9b593babd",
+      "uploaded": false
+    },
+    {
+      "name": "LIGA_V6_62_KLIPY_TESTOWE.zip",
+      "bytes": 27420436,
+      "sha256": "bad95796c6a2e42d8ed0ad72162e5190dbb99ec3d550847c67d3232b7b9bb42b",
+      "role": "klipy testowe V6 (chwyt, klincz, parter), nie zaakceptowane",
+      "uploaded": false
+    }
+  ],
+  "checked_20261202": {
+    "npz_motion_data": 29,
+    "talk": true,
+    "facial_data_in_package": true,
+    "unity_tested": false
+  }
 }

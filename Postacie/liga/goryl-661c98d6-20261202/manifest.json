@@ -1,0 +1,116 @@
+{
+  "id": "661c98d6",
+  "display_name": null,
+  "working_name": "Goryl",
+  "category": "liga",
+  "league": "meska",
+  "date": "2026-12-02",
+  "owner_visual_acceptance": false,
+  "acceptance_note": "Właściciel 2.12.2026: „Posprawdzasz ich… Dopiero ich zaakceptujemy” — akceptacja po filmikach z Unity.",
+  "storage_status": "PENDING_BINARY_UPLOAD",
+  "unity_ready": false,
+  "unity_tested": false,
+  "style": "siła: uderzenia, głowa, łokieć, rzuty",
+  "checked_20261202": {
+    "bones": [
+      65
+    ],
+    "texture_max_px": 2048,
+    "clips_on_model": 45,
+    "source_clips_not_on_model": 0,
+    "npz_motion_data": 0,
+    "talk": true,
+    "talk_body_gestures": false,
+    "facial_targets": [
+      "Blink",
+      "FightExpression",
+      "JawOpen"
+    ],
+    "facial_clips": [
+      "FaceBlink",
+      "FaceFight",
+      "Talk_Face"
+    ],
+    "has": {
+      "attack_hand": true,
+      "attack_leg": true,
+      "block": true,
+      "dodge": true,
+      "hit_reaction": true,
+      "knockout": true,
+      "get_up": true,
+      "victory": true,
+      "super_combo": true,
+      "throws": true,
+      "sit": false,
+      "walk": true,
+      "run": true
+    }
+  },
+  "model_files": [
+    {
+      "file": "tripo_convert_661c98d6-f946-48a5-8223-9cb91f75c704.fbx",
+      "mb": 24.5,
+      "bones": 65,
+      "clips": 45
+    }
+  ],
+  "clips": [
+    "Attack_01_QuickJab",
+    "Attack_02_DoublePunch",
+    "Attack_03_Headbutt",
+    "Attack_04_Elbow",
+    "Attack_05_LeadKnee",
+    "Attack_06_FlyingKick",
+    "Block_Body",
+    "Block_Center",
+    "Block_Left",
+    "Block_Right",
+    "Combo",
+    "Defeat",
+    "Dodge",
+    "Duck",
+    "Evade_Back",
+    "Extra_Hammer",
+    "Extra_LegSweep",
+    "Extra_SideKick",
+    "Extra_SurpriseUppercut",
+    "FaceBlink",
+    "FaceFight",
+    "Fall",
+    "GetUp",
+    "Guard",
+    "Hit_Body",
+    "Hit_Head_Heavy",
+    "Hit_Head_Light",
+    "Hit_Side",
+    "Idle",
+    "Jump",
+    "KO",
+    "Launch_Reaction",
+    "Move_Forward",
+    "Move_Pivot",
+    "Move_Side",
+    "Push_Reaction",
+    "Run",
+    "SuperCombo",
+    "Talk_Face",
+    "Taunt",
+    "Throw_Attacker",
+    "Throw_Victim",
+    "Victory",
+    "Walk",
+    "Warmup"
+  ],
+  "archives": [
+    {
+      "name": "Goryl_Liga_V3_Mimika_TEST.zip",
+      "bytes": 31782406,
+      "sha256": "a39459d4461da129b149bf0d7845afdc466e05c30e461aedc303daf54b7774d9",
+      "role": "V3 mimika TEST",
+      "uploaded": false
+    }
+  ],
+  "package_note": null,
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+}

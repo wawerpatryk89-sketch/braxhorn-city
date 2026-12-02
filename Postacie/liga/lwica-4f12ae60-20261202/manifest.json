@@ -1,0 +1,128 @@
+{
+  "id": "4f12ae60",
+  "display_name": null,
+  "working_name": "Lwica",
+  "category": "liga",
+  "league": "damska",
+  "date": "2026-12-02",
+  "owner_visual_acceptance": false,
+  "acceptance_note": "Właściciel 2.12.2026: „Posprawdzasz ich… Dopiero ich zaakceptujemy” — akceptacja po filmikach z Unity.",
+  "storage_status": "PENDING_BINARY_UPLOAD",
+  "unity_ready": false,
+  "unity_tested": false,
+  "style": "boks, kopnięcia, kolano",
+  "checked_20261202": {
+    "bones": [
+      65,
+      66
+    ],
+    "texture_max_px": 2048,
+    "clips_on_model": 45,
+    "source_clips_not_on_model": 39,
+    "npz_motion_data": 0,
+    "talk": true,
+    "talk_body_gestures": true,
+    "facial_targets": [
+      "Blink",
+      "JawOpen"
+    ],
+    "facial_clips": [
+      "45_Mruganie",
+      "46_Pysk_zeby",
+      "47_Rozmowa_mimika"
+    ],
+    "has": {
+      "attack_hand": true,
+      "attack_leg": true,
+      "block": true,
+      "dodge": true,
+      "hit_reaction": true,
+      "knockout": true,
+      "get_up": true,
+      "victory": true,
+      "super_combo": true,
+      "throws": false,
+      "sit": true,
+      "walk": true,
+      "run": true
+    }
+  },
+  "model_files": [
+    {
+      "file": "Lwica_Animowany.glb",
+      "mb": 23.5,
+      "bones": 65,
+      "clips": 45
+    },
+    {
+      "file": "tripo_convert_4f12ae60-e165-46fd-954a-ea194155225e.fbx",
+      "mb": 15.5,
+      "bones": 65,
+      "clips": 0
+    },
+    {
+      "file": "Standing Clap (1).fbx",
+      "mb": 38.2,
+      "bones": 66,
+      "clips": 0
+    }
+  ],
+  "clips": [
+    "01_Idle",
+    "02_Walk",
+    "03_Run",
+    "04_Jump",
+    "05_SitDown",
+    "06_SeatedIdle",
+    "07_StandUp",
+    "08_Talk",
+    "09_Wave",
+    "10_Point",
+    "11_Jab",
+    "12_Cross",
+    "13_Hook",
+    "14_SideKick",
+    "15_RoundhouseKick",
+    "16_Knee",
+    "17_CombatIdle",
+    "18_Dodge",
+    "19_Block",
+    "20_BlockAlt",
+    "21_StepBack",
+    "22_SideStep",
+    "23_HitHead",
+    "24_HitBody",
+    "25_HitHeavy",
+    "26_Fall",
+    "27_GetUp",
+    "28_Victory",
+    "29_Taunt",
+    "30_LegSweep",
+    "31_Gym1",
+    "32_Gym2",
+    "33_Gym3",
+    "34_Combo",
+    "35_SignatureKick",
+    "36_KickAlt",
+    "37_FootworkAlt",
+    "38_HitHeadAlt",
+    "39_WarmUp",
+    "40_SUPER_COMBO",
+    "41_HeavyHitRecoil_source",
+    "42_ComboFinisherRecoil_source",
+    "45_Mruganie",
+    "46_Pysk_zeby",
+    "47_Rozmowa_mimika"
+  ],
+  "archives": [
+    {
+      "name": "Lwica_BRAXHORN_model_animacje_mimika.zip",
+      "bytes": 94163824,
+      "sha256": "95c1b7e05cba2936c4237c5222938c67ec8fabd656524f0330be0b9f5898a18c",
+      "role": "prototyp GLB",
+      "uploaded": false
+    }
+  ],
+  "package_note": "Lwica: 42 animacji ciala i 3 mimiki w GLB, 65 kosci, tekstury osadzone. Oryginalny FBX i tekstury w Original. Nie testowano Unity. Nie jest to gotowy prefab; chwyty parowane, fizyczny odrzut i QA pozostaja do wykonania. Nie wszystkie animacje sa identyczne z poprzednim renderem; eksport przeliczony. Szczegoly w manifest.json.",
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+}

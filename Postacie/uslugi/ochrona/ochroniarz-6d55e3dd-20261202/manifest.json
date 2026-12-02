@@ -1,0 +1,43 @@
+{
+  "id": "6d55e3dd",
+  "working_name": "Ochroniarz",
+  "category": "uslugi/ochrona",
+  "category_note": "Kategoria do potwierdzenia przez właściciela (ochrona czy liga). Paczka nie zawiera animacji walki.",
+  "date": "2026-12-02",
+  "owner_visual_acceptance": false,
+  "storage_status": "PENDING_BINARY_UPLOAD",
+  "unity_ready": false,
+  "unity_tested": false,
+  "checked_20261202": {
+    "body_clips": 16,
+    "talk_with_facial_curves": true,
+    "facial_targets": [
+      "Blink",
+      "JawOpen",
+      "Stern"
+    ],
+    "bones": 65,
+    "texture_max_px": 2064
+  },
+  "model_files": [
+    {
+      "file": "Ochroniarz_BRAXHORN.glb",
+      "mb": 14.8,
+      "bones": 65
+    },
+    {
+      "file": "tripo_convert_6d55e3dd-ae0a-4c6d-9c65-f7abb02d6003.fbx",
+      "mb": 11.0,
+      "bones": 65
+    }
+  ],
+  "archives": [
+    {
+      "name": "BRAXHORN_Ochroniarz_pakiet.zip",
+      "bytes": 49445745,
+      "sha256": "d71da058358162ddb3f8c4c7fd02a73af5a5d2b3d95e039eca7891af5a3913b7",
+      "uploaded": false
+    }
+  ],
+  "package_note": "BRAXHORN CITY — OCHRONIARZ — PAKIET ZAAKCEPTOWANYCH DANYCH 16 animacji ciała + mimika V12 (3 kanały: Blink, JawOpen, Stern). GLB zawiera model V12 z 65 kośćmi, skórą, teksturami PBR, 16 animacjami ciała i osobnym klipem mimiki (17 klipów). Rozmowa zawiera również zaakceptowane krzywe mimiki. GLB to dodatkowy eksport z rzeczywistych danych NPZ, a nie oryginalny FBX. Jednostki GLB: metr, przeliczenie 0.01; wysokość siatki ok. 0.93 m zgodnie z przyjętym przeliczeniem źródła — docelową skalę humanoida należy sprawdzić w Unity. Oryginalny FBX jest zachowany bez zmian wraz z czterema teksturami, nie zawiera jednak nowych animacji ani mimiki. Dane NPZ i filmy są zachowane w zatwierdzonych wersjach."
+}

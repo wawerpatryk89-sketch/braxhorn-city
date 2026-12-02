@@ -1,0 +1,114 @@
+{
+  "id": "bulldog-liga",
+  "display_name": null,
+  "working_name": "Bulldog",
+  "category": "liga",
+  "league": "meska",
+  "date": "2026-12-02",
+  "owner_visual_acceptance": false,
+  "acceptance_note": "Właściciel 2.12.2026: „Posprawdzasz ich… Dopiero ich zaakceptujemy” — akceptacja po filmikach z Unity.",
+  "storage_status": "PENDING_BINARY_UPLOAD",
+  "unity_ready": false,
+  "unity_tested": false,
+  "style": "boks, łokieć, kopnięcia",
+  "checked_20261202": {
+    "bones": [
+      65
+    ],
+    "texture_max_px": 2048,
+    "clips_on_model": 40,
+    "source_clips_not_on_model": 0,
+    "npz_motion_data": 0,
+    "talk": true,
+    "talk_body_gestures": true,
+    "facial_targets": [
+      "Blink_L",
+      "Blink_R",
+      "Brow_Angry",
+      "Jaw_Open"
+    ],
+    "facial_clips": [],
+    "has": {
+      "attack_hand": true,
+      "attack_leg": true,
+      "block": true,
+      "dodge": true,
+      "hit_reaction": true,
+      "knockout": true,
+      "get_up": true,
+      "victory": true,
+      "super_combo": true,
+      "throws": false,
+      "sit": true,
+      "walk": true,
+      "run": true
+    }
+  },
+  "model_files": [
+    {
+      "file": "Bulldog_LIGA.glb",
+      "mb": 25.7,
+      "bones": 65,
+      "clips": 40
+    },
+    {
+      "file": "Bulldog_LIGA_40_klipow.fbx",
+      "mb": 28.6,
+      "bones": 65,
+      "clips": 40
+    }
+  ],
+  "clips": [
+    "01_Jab",
+    "02_Sierpowy",
+    "03_Cios z rotacja",
+    "04_Lokiec",
+    "05_SIDE_KICK_ZAMIAST_KOLANA",
+    "06_Kopniecie MMA",
+    "07_COMBO - dwa proste",
+    "08_SUPER COMBO V6 - Bulldog Rampage",
+    "09_GARDA",
+    "10_BLOK CENTRALNY",
+    "11_BLOK LEWY",
+    "12_BLOK PRAWY",
+    "13_UNIK",
+    "14_ODSKOK",
+    "15_ZEJSCIE W BOK",
+    "16_LEKKIE TRAFIENIE GLOWY",
+    "17_MOCNE TRAFIENIE Z BOKU",
+    "18_TRAFIENIE KORPUSU",
+    "19_REAKCJA NA PODBRODKOWY",
+    "20_POWALENIE NA PLECY I BOK",
+    "21_WSTAWANIE PO POWALENIU",
+    "22_SPOCZYNEK",
+    "23_CHOD",
+    "24_BIEG",
+    "25_SKOK",
+    "26_SIADANIE",
+    "27_SIEDZENIE",
+    "28_WSTAWANIE",
+    "29_ROZMOWA I GESTY",
+    "30_ROZGLADANIE",
+    "31_ZWYCIESTWO",
+    "32_PORAZKA",
+    "33_CROSS_PUNCH",
+    "39_POWALENIE_NOKAUT",
+    "43_KROK_BOJOWY_DO_PRZODU",
+    "44_KROK_BOJOWY_W_TYL",
+    "45_ZEJSCIE_W_BOK_LEWE",
+    "46_SREDNIE_TRAFienie_GLOWY",
+    "47_MOCNE_TRAFienie_KORPUSU",
+    "50_WEJSCIE_DO_WALKI"
+  ],
+  "archives": [
+    {
+      "name": "BRAXHORN_Bulldog_LIGA_BEZ_FILMOW.zip",
+      "bytes": 48581849,
+      "sha256": "6e9893376a72863f660159e17b2da0258f5494c1d93d3a441fc67d3313dded44",
+      "role": "LIGA, zapis prac (NIE FINAL)",
+      "uploaded": false
+    }
+  ],
+  "package_note": "BRAXHORN BULLDOG – LIGA, ZAPIS PRAC (NIE FINAL) GLB: 40 klipów ciała + animowane mruganie, szczęka, brwi; geometria wnętrza pyska i 16 zębów. Oryginalna sylwetka i tekstury zachowane, lokalnie zmieniona geometria pyska. FBX: 40 stosów animacji ciała, bez morph targets twarzy. MP4: 40 oddzielnych animacji i zbliżenie mimiki. QA.json: zakres i ograniczenia testów. Chwyty parowe nieukończone; nie zostały włączone. Brak walidacji Unity. Nie jest to zatwierdzony model końcowy.",
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+}

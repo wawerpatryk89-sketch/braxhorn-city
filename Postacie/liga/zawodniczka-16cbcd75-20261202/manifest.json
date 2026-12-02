@@ -1,0 +1,99 @@
+{
+  "id": "16cbcd75",
+  "display_name": null,
+  "working_name": "Liga 16cbcd75 (próba)",
+  "category": "liga",
+  "league": "damska",
+  "date": "2026-12-02",
+  "owner_visual_acceptance": false,
+  "acceptance_note": "Właściciel 2.12.2026: „Posprawdzasz ich… Dopiero ich zaakceptujemy” — akceptacja po filmikach z Unity.",
+  "storage_status": "PENDING_BINARY_UPLOAD",
+  "unity_ready": false,
+  "unity_tested": false,
+  "style": "boks, kopnięcia, kolano",
+  "checked_20261202": {
+    "bones": [
+      65
+    ],
+    "texture_max_px": 2048,
+    "clips_on_model": 0,
+    "source_clips_not_on_model": 0,
+    "npz_motion_data": 29,
+    "talk": false,
+    "talk_body_gestures": false,
+    "facial_targets": [],
+    "facial_clips": [],
+    "has": {
+      "attack_hand": true,
+      "attack_leg": true,
+      "block": true,
+      "dodge": false,
+      "hit_reaction": true,
+      "knockout": true,
+      "get_up": true,
+      "victory": false,
+      "super_combo": true,
+      "throws": false,
+      "sit": false,
+      "walk": true,
+      "run": true
+    }
+  },
+  "model_files": [
+    {
+      "file": "tripo_convert_16cbcd75-457d-4551-8ef0-229c1b1a052b.fbx",
+      "mb": 13.6,
+      "bones": 65,
+      "clips": 0
+    }
+  ],
+  "clips": [
+    "Big Side Hit",
+    "Block",
+    "Body Jab Cross",
+    "Boxing (4)",
+    "Center Block (2)",
+    "Chod_Kobiecy",
+    "Defeat (1)",
+    "Defeated",
+    "FightingIdle",
+    "Flying Kick",
+    "Flying Kick",
+    "Hook (3)",
+    "Illegal Knee",
+    "Jab Cross (1)",
+    "Jump (2)",
+    "Jump (2)",
+    "Kicking (5)",
+    "Lead Jab (2)",
+    "Left Pivot (1)",
+    "Leg Sweep (1)",
+    "Medium Left Side Step",
+    "Medium Run",
+    "Mma Kick (1)",
+    "Quick Formal Bow",
+    "Receiving An Uppercut",
+    "Regular_Medium",
+    "Rise_04_Smooth",
+    "SUPER_COMBO",
+    "Short Step Forward"
+  ],
+  "archives": [
+    {
+      "name": "Liga_16cbcd75_proba.zip",
+      "bytes": 41298791,
+      "sha256": "95413b80ceb5c2d1bf4be882ff1e6b22df6eb006a900793cf4c138287b8f9e90",
+      "role": "próba, dane NPZ",
+      "uploaded": false
+    },
+    {
+      "name": "LIGA_V6_62_KLIPY_TESTOWE.zip",
+      "bytes": 27420436,
+      "sha256": "bad95796c6a2e42d8ed0ad72162e5190dbb99ec3d550847c67d3232b7b9bb42b",
+      "role": "LIGA V6: klipy testowe wspólne dla 16cbcd75 / 3a1093f8 / f55f1fe4",
+      "uploaded": false
+    }
+  ],
+  "package_note": null,
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+}

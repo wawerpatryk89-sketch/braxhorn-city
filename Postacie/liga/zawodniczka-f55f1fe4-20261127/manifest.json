@@ -86,5 +86,27 @@
       "uploaded": false
     }
   ],
-  "notes": "Akceptacja wizualna właściciela 2026-11-27. Nie traktować wpisu jako dostępnego pakietu gry: brak binariów w GitHub, eksportu animacji Unity, testu chwytów parowanych i testu kontaktu supercombo. Zachować oryginalną geometrię i tekstury. Nie uruchamiać APK bez zgody."
+  "notes": "Akceptacja wizualna właściciela 2026-11-27. Nie traktować wpisu jako dostępnego pakietu gry: brak binariów w GitHub, eksportu animacji Unity, testu chwytów parowanych i testu kontaktu supercombo. Zachować oryginalną geometrię i tekstury. Nie uruchamiać APK bez zgody.",
+  "league": "damska",
+  "received_20261202": [
+    {
+      "name": "BRAXHORN_CITY_LIGA_f55f1fe4_zaakceptowana.zip",
+      "bytes": 39890022,
+      "sha256": "1f40969d3ab6da180a34a406b0937f94a3cc0570a12e4b8a77320165ebfcb60a",
+      "uploaded": false
+    },
+    {
+      "name": "LIGA_V6_62_KLIPY_TESTOWE.zip",
+      "bytes": 27420436,
+      "sha256": "bad95796c6a2e42d8ed0ad72162e5190dbb99ec3d550847c67d3232b7b9bb42b",
+      "role": "klipy testowe V6 (chwyt, klincz, parter), nie zaakceptowane",
+      "uploaded": false
+    }
+  ],
+  "checked_20261202": {
+    "npz_motion_data": 31,
+    "talk": false,
+    "facial_data_in_package": false,
+    "unity_tested": false
+  }
 }

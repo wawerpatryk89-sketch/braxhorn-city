@@ -1,0 +1,115 @@
+{
+  "id": "3021a61f",
+  "display_name": null,
+  "working_name": "Wilczyca",
+  "category": "liga",
+  "league": "damska",
+  "date": "2026-12-02",
+  "owner_visual_acceptance": false,
+  "acceptance_note": "Właściciel 2.12.2026: „Posprawdzasz ich… Dopiero ich zaakceptujemy” — akceptacja po filmikach z Unity.",
+  "storage_status": "PENDING_BINARY_UPLOAD",
+  "unity_ready": false,
+  "unity_tested": false,
+  "style": "10 technik: ciosy, kopnięcia, podcięcie, kolano, rzuty",
+  "checked_20261202": {
+    "bones": [
+      65
+    ],
+    "texture_max_px": 2048,
+    "clips_on_model": 45,
+    "source_clips_not_on_model": 0,
+    "npz_motion_data": 0,
+    "talk": true,
+    "talk_body_gestures": true,
+    "facial_targets": [
+      "Blink",
+      "JawOpen",
+      "Snarl"
+    ],
+    "facial_clips": [
+      "Mimika_walki",
+      "Mruganie"
+    ],
+    "has": {
+      "attack_hand": true,
+      "attack_leg": true,
+      "block": true,
+      "dodge": true,
+      "hit_reaction": true,
+      "knockout": true,
+      "get_up": true,
+      "victory": true,
+      "super_combo": true,
+      "throws": true,
+      "sit": false,
+      "walk": true,
+      "run": true
+    }
+  },
+  "model_files": [
+    {
+      "file": "tripo_convert_3021a61f-34c6-4737-9b8d-ef214c0521a9.fbx",
+      "mb": 23.5,
+      "bones": 65,
+      "clips": 45
+    }
+  ],
+  "clips": [
+    "01_Cios_z_krokiem",
+    "02_Cios_na_korpus_z_rotacja",
+    "03_Sierpowy_z_odejsciem",
+    "04_Cios_zamachowy",
+    "05_Technika_kata",
+    "06_Kopniecie_okrezne",
+    "07_Kopniecie_frontowe",
+    "08_Kopniecie_z_obrotem",
+    "09_Podciecie",
+    "10_Kolano",
+    "Bieg",
+    "Blok_centralny",
+    "Blok_korpusu",
+    "Blok_lewy",
+    "Blok_prawy",
+    "COMBO",
+    "Chod_kobiecy",
+    "Cios_bok",
+    "Cios_korpus",
+    "Garda",
+    "Idle",
+    "Krok_bok",
+    "Krok_przod",
+    "Lekki_cios_glowa",
+    "Mimika_walki",
+    "Mruganie",
+    "Nokaut",
+    "Nurkowanie",
+    "Obrot",
+    "Odrzut",
+    "Odskok",
+    "Porazka",
+    "Rozgrzewka",
+    "Rozmowa",
+    "Rzut_atakujaca",
+    "Rzut_ofiara",
+    "SUPER_COMBO",
+    "Silny_cios_glowa",
+    "Skok",
+    "Uklon",
+    "Unik",
+    "Upadek",
+    "Wstawanie",
+    "Wyrzucenie",
+    "Zwyciestwo"
+  ],
+  "archives": [
+    {
+      "name": "BRAXHORN_Wilczyca_V7_FINAL.zip",
+      "bytes": 29246864,
+      "sha256": "cfa6aa6f22640396d2cb92e6565daaf26b5d78fc6bb59b837548d101c65167f2",
+      "role": "V7 FINAL",
+      "uploaded": false
+    }
+  ],
+  "package_note": null,
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+}
