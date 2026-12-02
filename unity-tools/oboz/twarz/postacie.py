@@ -41,6 +41,8 @@ def waga_kosci(p, nazwa):
     return (wag * np.isin(kosci, cel)).sum(1)
 
 
+# Brax w grze: mimika v2 (postacie2.BRAX, eksport2.py → twarz_BRAX.json schemat 2). Poniżej v1 — do porównań i dla
+# narzędzi v1 (powieki Braxa w v2 liczone tym samym kodem z tymi samymi parametrami oczu).
 BRAX = dict(
     usta=dict(y_szwu=1.551, os_x=0.115, zawias=(0.035, 1.585), kat=15.0, kacik_x=(0.118, 0.134), szer=0.046,
               pas=0.012, zuchwa_x=(0.03, 0.085), podbrodek_y=(1.47, 1.505),
@@ -208,6 +210,34 @@ def oczy_reczne(P, N, o):
     return wyn
 
 
+def srodek_teczowki(P, UV, tex, o):
+    """Środek źrenicy: środek ciężkości świecących zielonych tekseli w elipsie oka (waga = nadwyżka zieleni × jasność)."""
+    Tt = P.reshape(-1, 3, 3); U = UV.reshape(-1, 3, 2)
+    C = np.array(o['srodek']); n = np.array(o['normalna'], float); n /= np.linalg.norm(n)
+    e1 = np.array(o['wzdluz'], float); e1 -= n * (e1 @ n); e1 /= np.linalg.norm(e1)
+    e2 = np.cross(n, e1)
+    blisko = np.linalg.norm(Tt.mean(1) - C, axis=1) < max(o['pol_dl'], o['pol_wys']) * 1.6
+    Tt, U = Tt[blisko], U[blisko]
+    g = np.linspace(0, 1, 15)
+    X, W = [], []
+    for a in g:
+        for b in g:
+            if a + b > 1:
+                continue
+            c = 1 - a - b
+            x = Tt[:, 0] * c + Tt[:, 1] * a + Tt[:, 2] * b
+            uv = U[:, 0] * c + U[:, 1] * a + U[:, 2] * b
+            px = tex[((1 - uv[:, 1]) % 1 * tex.shape[0]).astype(int), (uv[:, 0] % 1 * tex.shape[1]).astype(int)].astype(float)
+            d = x - C
+            el = ((d @ e1) / o['pol_dl']) ** 2 + ((d @ e2) / o['pol_wys']) ** 2 < 1
+            w = np.clip(px[:, 1] - np.maximum(px[:, 0], px[:, 2]) - 30, 0, None) * px[:, 1] * el
+            X.append(x); W.append(w)
+    X = np.concatenate(X); W = np.concatenate(W)
+    if W.sum() <= 0:
+        return C.tolist()
+    return (X * W[:, None]).sum(0) / W.sum()
+
+
 def zbuduj(kto, par):
     p = T.postac(kto); tex = T.tekstura(kto)
     P, N, UV, sw = T.bind_pozycje(p)
@@ -217,6 +247,9 @@ def zbuduj(kto, par):
         a = par['oczy_auto']
         par['oczy'] = oczy_z_tekstury(P, N, UV, tex, a['y'][0], a['y'][1], a['x0'], a['prog'], a['zapas_dl'], a['zapas_wys'], a['inne'],
                                       a.get('kolor', 'zielone'), a.get('z_min', 0.0), a.get('z_max', 1.0))
+    if par.get('zrenice'):
+        for o in par['oczy']:
+            o['srodek_zrenicy'] = srodek_teczowki(P, UV, tex, o)
     q = par['usta']
     q['szew'] = szew_punkty(P, UV, tex, q['y_szwu'], q['os_x'], q['katy'], q.get('krzywizna', 0.0)).tolist()
     wg = waga_kosci(p, ['Head', 'HeadTop_End'])

@@ -15,6 +15,7 @@ TWARZ = R / "unity-tools/oboz/twarz"
 ED = R / "unity-city/Assets/Editor/Oboz"
 RT = R / "unity-city/Assets/Oboz"
 WIERZCHOLKI = {"BRAX": 57972, "NYXA": 67542}
+SCHEMAT = {"BRAX": 2, "NYXA": 1}          # Brax: mimika v2 (2.12, po uwagach właściciela: zęby bez przerw, równa krawędź warg)
 
 spec = importlib.util.spec_from_file_location("owner_trainer_assets_m", R / "unity-tools/oboz/owner_trainer_assets.py")
 T = importlib.util.module_from_spec(spec)
@@ -26,7 +27,7 @@ class Mimika(unittest.TestCase):
     def test_dane_twarzy_spojne(self):
         for kto, n in WIERZCHOLKI.items():
             d = json.loads((TWARZ / ("twarz_" + kto + ".json")).read_text("utf-8"))
-            self.assertEqual((d["schema"], d["kto"], d["wierzcholki"]), (1, kto, n))
+            self.assertEqual((d["schema"], d["kto"], d["wierzcholki"]), (SCHEMAT[kto], kto, n))
             self.assertIn("model.bytes sha256", d["zrodlo"])
             m = len(d["dod_kosc"])
             self.assertGreater(m, 1000, kto + ": brak wnętrza pyska / zębów / powiek")
@@ -45,6 +46,29 @@ class Mimika(unittest.TestCase):
             # powieki mają ruch (Blink), wnętrze pyska ma ruch z żuchwą
             self.assertTrue(any(abs(x) > 1e-4 for x in d["dod_blink"]))
             self.assertTrue(any(abs(x) > 1e-4 for x in d["dod_jaw"]))
+
+    def test_brax_v2_linia_warg_i_zeby(self):
+        """Schemat 2: trójkąty skóry na linii warg zastąpione podzielonymi (równa krawędź), nowa skóra ma UV tekstury,
+        wagi z wierzchołków siatki i ruch z żuchwą; zęby w rzędzie po łuku; dodatki w rozsądnym budżecie wierzchołków."""
+        d = json.loads((TWARZ / "twarz_BRAX.json").read_text("utf-8"))
+        n = d["wierzcholki"]; ms = len(d["skora_kosc"])
+        self.assertGreater(len(d["skora_usun"]), 10)
+        self.assertEqual(len(set(d["skora_usun"])), len(d["skora_usun"]))
+        self.assertTrue(all(0 <= t * 3 + 2 < n for t in d["skora_usun"]))
+        for k, w in (("skora_v", 3), ("skora_n", 3), ("skora_uv", 2), ("skora_jaw", 3), ("skora_blink", 3)):
+            self.assertEqual(len(d[k]), ms * w, k)
+        self.assertTrue(all(0 <= k < n for k in d["skora_kosc"]))
+        self.assertEqual(len(d["skora_tri"]) % 3, 0)
+        self.assertTrue(all(0 <= i < ms for i in d["skora_tri"]))
+        self.assertGreaterEqual(len(d["skora_tri"]) // 3, len(d["skora_usun"]) * 3, "każdy usunięty trójkąt → 3 podzielone")
+        self.assertTrue(any(abs(x) > 1e-3 for x in d["skora_jaw"]), "dolna warga rusza się z żuchwą")
+        self.assertLess(len(d["dod_kosc"]), 25000, "budżet wierzchołków dodatków (postać gracza na telefonie)")
+        m = (ED / "BraxObozMimika.cs").read_text("utf-8")
+        for s in ("d.schema != 1 && d.schema != 2", "skora_usun", "usun.Contains(t)", "n + ms + d.dod_tri[i]", "d.skora_kosc[i]",
+                  "d.skora_usun ??= new int[0]", "ruch.silaMowy = .6f;"):
+            self.assertIn(s, m)
+        g = (TWARZ / "twarz_rig2.py").read_text("utf-8")
+        self.assertIn("rząd stykających się zębów wzdłuż całego łuku", g)
 
     def test_import_zaklada_mimike_po_standardzie(self):
         a = (ED / "BraxObozActors.cs").read_text("utf-8")

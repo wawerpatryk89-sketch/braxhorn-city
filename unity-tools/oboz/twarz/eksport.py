@@ -7,7 +7,8 @@ do gry w układzie siatki Unity (ObozArenaImport: x, y, −z; ta sama kolejnoś�
   Blink    — powieki,
   dodatki  — wnętrze pyska, zęby górne/dolne, powieki: osobna podsiatka z kolorami z małego atlasu; wagi skóry
              kopiowane z najbliższego wierzchołka twarzy (porusza się razem z głową tak samo jak skóra obok).
-Wynik: twarz_BRAX.json, twarz_NYXA.json (w gicie; bez modelu — tylko przesunięcia i małe bryły dodatków).
+Wynik: twarz_NYXA.json (w gicie; bez modelu — tylko przesunięcia i małe bryły dodatków). Brax od 2.12 (popołudnie):
+eksport2.py, schemat 2 (podział trójkątów na linii warg, zęby po łuku, źrenice).
 
   BRAX_ARENA_SOURCE=<…/SourceData> python3 eksport.py            # oba
   python3 eksport.py --sprawdz                                    # czy pliki w repo = wynik generatora
@@ -138,7 +139,7 @@ def zapisz(kto, wynik):
 
 
 if __name__ == '__main__':
-    kto_lista = [a for a in sys.argv[1:] if not a.startswith('--')] or ['BRAX', 'NYXA']
+    kto_lista = [a for a in sys.argv[1:] if not a.startswith('--')] or ['NYXA']     # Brax: eksport2.py (schemat 2)
     for kto in kto_lista:
         w = eksport(kto)
         if '--sprawdz' in sys.argv:

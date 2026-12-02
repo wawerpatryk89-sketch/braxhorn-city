@@ -47,6 +47,7 @@ class Twarz:
         self.zuchwa = lambda p, ww: ((p - H3) @ R.T + H3 - p) * ww[:, None]
         self._wnetrze(q)
         self._powieki(par['oczy'])
+        self.zrenice = self._zrenice(par['oczy'], par['zrenice']) if par.get('zrenice') else []
 
     # ---------- wnętrze pyska ----------
     def _wnetrze(self, q):
@@ -137,6 +138,91 @@ class Twarz:
         V = np.array(V, float).reshape(-1, 3); Wj = np.array(Wj, float)
         tri = np.array(tri, int).reshape(-1, 3)
         self.zeby = dict(V=V, tri=tri, kol=np.array(q['kolor_zebow'], float), d=self.zuchwa(V, Wj) if len(V) else V.copy())
+        self.dziasla = []
+        if q.get('bryly'):
+            self._zeby_bryly(q)
+
+    def _zeby_bryly(self, q):
+        """Zęby jako zaokrąglone bryły stykające się bokami (bez przerw jak w płocie), z dziąsłem wzdłuż nasad
+        (właściciel 2.12, 14:23: „zęby u Braxa mają przerwy, dziwne”). Kolor per wierzchołek: nasada ciemniejsza, krawędź jasna."""
+        from twarz_rig2 import siatka_pasa
+        b = q['bryly']
+        szew = np.array(q['szew']); n = len(szew)
+        k0, k1 = int(n * b.get('od', .28)), int(n * b.get('do', .72))
+        pts = szew[k0:k1 + 1]
+        dl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        Vs, Ts, Ks, Ws = [], [], [], []
+        dz = []
+        for gora in (True, False):
+            ile = q['zeby'][0 if gora else 1]
+            if not ile:
+                continue
+            krok = dl[-1] / ile
+            wys = b['wys_gora' if gora else 'wys_dol']
+            for k in range(ile):
+                sp = (k + .5) * krok
+                xz = np.array([np.interp(sp, dl, pts[:, 0]), np.interp(sp, dl, pts[:, 1])])
+                ys = float(self.ys(xz[1]))
+                ins = np.array([q['os_x'] - xz[0], 0, -xz[1]]); ins /= np.linalg.norm(ins)
+                st = np.array([np.interp(sp + 1e-3, dl, pts[:, 0]) - np.interp(sp - 1e-3, dl, pts[:, 0]), 0,
+                               np.interp(sp + 1e-3, dl, pts[:, 1]) - np.interp(sp - 1e-3, dl, pts[:, 1])])
+                st /= np.linalg.norm(st)
+                ins = ins - st * (ins @ st); ins /= np.linalg.norm(ins)
+                srodkowy = 1 + b.get('srodkowe', .08) * np.exp(-((k + .5 - ile / 2) / 1.1) ** 2)
+                szer = krok * b.get('szer', .98) * srodkowy
+                gleb = b.get('gleb', .0034)
+                dol = np.array([0, -1., 0]) if gora else np.array([0, 1., 0])
+                nasada = ys + (b['nasada_gora'] if gora else -b['nasada_dol'])
+                baza = np.array([xz[0], nasada, xz[1]]) + ins * b['cofniecie_gora' if gora else 'cofniecie_dol']
+                baza = self._w_srodku(baza, -ins, (min(nasada, nasada + dol[1] * wys), max(nasada, nasada + dol[1] * wys)),
+                                      gleb, .003)
+                nu, nv = 14, 9
+                V, K = [], []
+                for j in range(nv):
+                    t = j / (nv - 1)
+                    r1 = .5 * (1 - .12 * t ** 4)                 # szerokość prawie stała, zaokrąglone rogi przy krawędzi
+                    r2 = .5 * (1 - .7 * t ** 1.6)                # grubość maleje ku krawędzi tnącej
+                    c0 = baza + dol * wys * t - ins * .0006 * t   # lekkie pochylenie krawędzi na zewnątrz
+                    for i in range(nu):
+                        a = 2 * np.pi * i / nu
+                        ca, sa = np.cos(a), np.sin(a)
+                        # przekrój: zaokrąglony prostokąt (superelipsa) — boki stykają się z sąsiadami
+                        sx = np.sign(ca) * abs(ca) ** .45; sy = np.sign(sa) * abs(sa) ** .8
+                        V.append(c0 + st * sx * szer * r1 + ins * sy * gleb * r2)
+                        K.append(np.array(b['kolor_nasady'], float) * (1 - smooth(.05, .55, t)) +
+                                 np.array(q['kolor_zebow'], float) * smooth(.05, .55, t))
+                V.append(baza + dol * wys * 1.01 - ins * .0006); K.append(np.array(q['kolor_zebow'], float))
+                V = np.array(V); K = np.array(K)
+                tri = list(siatka_pasa(V[:-1], nu, nv, zamknij=True))
+                o = nu * (nv - 1)
+                tri += [(o + i, len(V) - 1, o + (i + 1) % nu) for i in range(nu)]
+                cc = smooth(q['kacik_x'][0], q['kacik_x'][1], np.array([xz[0]])) * (1 - smooth(q['szer'] - .006, q['szer'] + .004, np.abs(np.array([xz[1]]))))
+                off = sum(len(x) for x in Vs)
+                Vs.append(V); Ts.append(np.array(tri) + off); Ks.append(K); Ws.append(np.full(len(V), 0.0 if gora else float(cc[0])))
+                dz.append((gora, baza, st, ins, szer, float(cc[0])))
+        V = np.concatenate(Vs); W = np.concatenate(Ws)
+        self.zeby = dict(V=V, tri=np.concatenate(Ts), kol=np.concatenate(Ks), d=self.zuchwa(V, W), gladkie=True)
+        # dziąsło: półwałek wzdłuż nasad każdego rzędu (zakrywa nasady, bez szpar między zębem a wargą)
+        for gora in (True, False):
+            rz = [d for d in dz if d[0] == gora]
+            if not rz:
+                continue
+            nu = 9
+            Vd, Kd, Wd = [], [], []
+            pkt = []
+            for (_, baza, st, ins, szer, cc) in rz:
+                for f in (-.5, 0, .5):
+                    pkt.append((baza + st * szer * f, st, ins, cc))
+            for (pp, st, ins, cc) in pkt:
+                up = np.array([0, 1., 0]) if gora else np.array([0, -1., 0])
+                for i in range(nu):
+                    a = np.pi * i / (nu - 1)
+                    Vd.append(pp + ins * np.cos(a) * q['bryly']['dziaslo_r'] * 1.3 + up * (np.sin(a) * q['bryly']['dziaslo_r'] - .0004)
+                              - ins * .0008)
+                    Kd.append(np.array(q['bryly']['kolor_dziasla'], float) * (.8 + .2 * np.sin(a)))
+                    Wd.append(0.0 if gora else cc)
+            Vd = np.array(Vd)
+            self.dziasla.append(dict(V=Vd, tri=siatka_pasa(Vd, nu, len(pkt)), kol=np.array(Kd), d=self.zuchwa(Vd, np.array(Wd))))
 
     def _w_srodku(self, base, na_zewnatrz, zakres_y, glebokosc, zapas):
         """Przesuwa punkt bazowy zęba do środka tak, by na całej jego wysokości przód był `zapas` za skórą."""
@@ -233,6 +319,43 @@ class Twarz:
                         kol.append(uu)
             self.powieki.append(dict(V=V0, d=V1 - V0, UV=np.array(UVs), tri=np.array(tri), ciemn=ciemn, uv_skory=np.array(kol)))
 
+    # ---------- źrenice (właściciel 2.12, 14:10: „Braxowi czarne źrenice”) ----------
+    def _zrenice(self, oczy, z):
+        """Czarna źrenica na środku świecącej tęczówki (środek ciężkości jasnych tekseli oka), dopasowana do powierzchni,
+        pod powieką (odstęp mniejszy niż powieki), z małym odblaskiem. Promień = udział połowy wysokości tęczówki."""
+        T = self.P.reshape(-1, 3, 3); U = self.UV.reshape(-1, 3, 2)
+        wyn = []
+        for o in oczy:
+            C = np.array(o['srodek'], float); n = np.array(o['normalna'], float); n /= np.linalg.norm(n)
+            e1 = np.array(o['wzdluz'], float); e1 -= n * (e1 @ n); e1 /= np.linalg.norm(e1)
+            e2 = np.cross(n, e1)
+            if e2[1] < 0:
+                e2 = -e2
+            Cs = np.array(o.get('srodek_zrenicy', C), float)
+            Cs = Cs - n * ((Cs - C) @ n)                  # w płaszczyźnie oka (rzut na skórę niżej)
+            r = z['r']
+            NR, NS = 3, 20
+            for typ, rr, odst, srodek, kol in (('zrenica', r, z['odstep'], Cs, z['kolor']),
+                                                ('blysk', r * z['blysk_r'], z['odstep'] + .00015,
+                                                 Cs + (e2 * .38 - e1 * .32) * r, z['kolor_blysku'])):
+                V = [srodek]
+                for j in range(1, NR + 1):
+                    for i in range(NS):
+                        a = 2 * np.pi * i / NS
+                        V.append(srodek + (e1 * np.cos(a) * z.get('owal', 1.0) + e2 * np.sin(a)) * rr * j / NR)
+                W = []
+                for v in V:
+                    h, _ = rzut(T, U, v + n * .03, -n, .03)
+                    W.append((h if h is not None else v) + n * odst)
+                tri = [(0, 1 + i, 1 + (i + 1) % NS) for i in range(NS)]
+                for j in range(NR - 1):
+                    for i in range(NS):
+                        a_ = 1 + j * NS + i; b_ = 1 + j * NS + (i + 1) % NS
+                        c_ = a_ + NS; d_ = b_ + NS
+                        tri += [(a_, c_, b_), (b_, c_, d_)]
+                wyn.append(dict(V=np.array(W), tri=np.array(tri), kol=np.array(kol, float), typ=typ))
+        return wyn
+
     # ---------- stan ----------
     def stan(self, jaw, blink):
         """Warstwy do renderu: (P trójkąty, UV, tekstura|kolor, mnożnik) dla danego stanu."""
@@ -242,6 +365,8 @@ class Twarz:
         out['jama'] = (J['V'] + J['d'] * jaw)[J['tri']].reshape(-1, 3)
         out['jama_kol'] = J['kol'][J['tri']].reshape(-1, 3)
         out['zeby'] = (Z['V'] + Z['d'] * jaw)[Z['tri']].reshape(-1, 3)
+        out['dziasla'] = [((D['V'] + D['d'] * jaw)[D['tri']].reshape(-1, 3), D['kol'][D['tri']].reshape(-1, 3)) for D in self.dziasla]
+        out['zrenice'] = [(Z['V'][Z['tri']].reshape(-1, 3), Z['kol']) for Z in self.zrenice]
         out['powieki'] = []
         for pw in self.powieki:
             V = pw['V'] + pw['d'] * blink
