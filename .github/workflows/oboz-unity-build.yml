@@ -184,10 +184,21 @@ jobs:
           VERSION=4.5.15
           ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
           BASE="https://download.blender.org/release/Blender4.5"
+          # 2.12.2026 noc: download.blender.org zwrócił runnerowi HTTP 403 (build 46970381017 padł przed Unity).
+          # Oficjalne lustra Blendera jako zapas; plik sum i archiwum i tak muszą zgadzać się z przypiętym SHA256 niżej,
+          # więc lustro nie może podmienić zawartości. 403/5xx ponawiane z przerwą, potem następne lustro.
+          MIRRORS="$BASE https://mirrors.dotsrc.org/blender/blender-release/Blender4.5 https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5 https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5"
+          pobierz() {
+            for b in $MIRRORS; do
+              if curl --fail --location --silent --show-error --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
+                --max-time "$2" --output "$1" "$b/$1"; then echo "BRAXHORN_OBOZ_BLENDER_ZRODLO $1 <- $b"; return 0; fi
+              echo "::warning::Blender: $1 niedostępny z $b — następne lustro"
+            done
+            return 1
+          }
           mkdir -p "$RUNNER_TEMP/oboz-blender"
           cd "$RUNNER_TEMP/oboz-blender"
-          curl --fail --location --silent --show-error --retry 3 --connect-timeout 30 \
-            --max-time 120 --output "blender-${VERSION}.sha256" "$BASE/blender-${VERSION}.sha256"
+          pobierz "blender-${VERSION}.sha256" 120
           python3 - <<'PY_SHA'
           from pathlib import Path
           import re
@@ -204,8 +215,7 @@ jobs:
           Path("blender-linux.sha256").write_text(matches[0]+"  "+filename+"\n")
           print("BRAXHORN_OBOZ_OFFICIAL_BLENDER_HASH_METADATA=PASS")
           PY_SHA
-          curl --fail --location --silent --show-error --retry 3 --connect-timeout 30 \
-            --max-time 1200 --output "$ARCHIVE" "$BASE/$ARCHIVE"
+          pobierz "$ARCHIVE" 1200
           sha256sum --check blender-linux.sha256
           tar -xJf "$ARCHIVE"
           test -x "$PWD/blender-${VERSION}-linux-x64/blender"
@@ -698,10 +708,21 @@ jobs:
           VERSION=4.5.15
           ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
           BASE="https://download.blender.org/release/Blender4.5"
+          # 2.12.2026 noc: download.blender.org zwrócił runnerowi HTTP 403 (build 46970381017 padł przed Unity).
+          # Oficjalne lustra Blendera jako zapas; plik sum i archiwum i tak muszą zgadzać się z przypiętym SHA256 niżej,
+          # więc lustro nie może podmienić zawartości. 403/5xx ponawiane z przerwą, potem następne lustro.
+          MIRRORS="$BASE https://mirrors.dotsrc.org/blender/blender-release/Blender4.5 https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5 https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5"
+          pobierz() {
+            for b in $MIRRORS; do
+              if curl --fail --location --silent --show-error --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
+                --max-time "$2" --output "$1" "$b/$1"; then echo "BRAXHORN_OBOZ_BLENDER_ZRODLO $1 <- $b"; return 0; fi
+              echo "::warning::Blender: $1 niedostępny z $b — następne lustro"
+            done
+            return 1
+          }
           mkdir -p "$RUNNER_TEMP/oboz-blender"
           cd "$RUNNER_TEMP/oboz-blender"
-          curl --fail --location --silent --show-error --retry 3 --connect-timeout 30 \
-            --max-time 120 --output "blender-${VERSION}.sha256" "$BASE/blender-${VERSION}.sha256"
+          pobierz "blender-${VERSION}.sha256" 120
           python3 - <<'PY_SHA'
           from pathlib import Path
           import re
@@ -718,8 +739,7 @@ jobs:
           Path("blender-linux.sha256").write_text(matches[0]+"  "+filename+"\n")
           print("BRAXHORN_OBOZ_OFFICIAL_BLENDER_HASH_METADATA=PASS")
           PY_SHA
-          curl --fail --location --silent --show-error --retry 3 --connect-timeout 30 \
-            --max-time 1200 --output "$ARCHIVE" "$BASE/$ARCHIVE"
+          pobierz "$ARCHIVE" 1200
           sha256sum --check blender-linux.sha256
           tar -xJf "$ARCHIVE"
           test -x "$PWD/blender-${VERSION}-linux-x64/blender"

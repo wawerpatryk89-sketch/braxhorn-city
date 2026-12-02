@@ -21,6 +21,15 @@ class Blender44OwnerAssetGuard(unittest.TestCase):
         self.assertIn('>> "$GITHUB_PATH"',WF)
         self.assertNotIn("install --no-install-recommends -y blender zstd",WF)
 
+    def test_mirrors_fallback_still_pinned(self):
+        # 2.12 noc: download.blender.org → HTTP 403 dla runnera (build 46970381017). Zapasowe lustra, ta sama przypięta suma.
+        self.assertEqual(WF.count('pobierz "blender-${VERSION}.sha256" 120'),2)
+        self.assertEqual(WF.count('pobierz "$ARCHIVE" 1200'),2)
+        self.assertIn("--retry-all-errors",WF)
+        self.assertIn("https://mirrors.dotsrc.org/blender/blender-release/Blender4.5",WF)
+        self.assertNotIn('"$BASE/$ARCHIVE"',WF)
+        self.assertLess(WF.index('pobierz "$ARCHIVE" 1200'),WF.index("sha256sum --check blender-linux.sha256"))
+
     def test_original_file_header_checked_before_export(self):
         self.assertIn('with source.open("rb") as stream:header=stream.read(12)',EXPORT)
         self.assertIn('source_version=int(header[9:12])',EXPORT)
