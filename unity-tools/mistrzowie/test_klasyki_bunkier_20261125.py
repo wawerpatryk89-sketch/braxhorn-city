@@ -39,7 +39,7 @@ class Narzedzie(unittest.TestCase):
             self.assertIn(m["typ"], ("auto", "ciezarowka", "motor"))
             self.assertIn(m["os"], ("x", "z"))
             # real lengths: a moped 1.7 m to a Star truck 6.5 m
-            self.assertTrue(1.7 <= m["dl"] <= 6.6, name)
+            self.assertTrue((1.2 if m["typ"] == "motor" else 1.7) <= m["dl"] <= 6.6, name)   # (the Motorynka 1.34 m, owner 02.12.2026)
             if m["typ"] != "motor": self.assertIn(name, self.P.REFLEKTORY, name)   # its headlamps for the night
             if m["typ"] != "motor": self.assertIn(m["szyby"], ("malowane", "otwarte"), name)
 

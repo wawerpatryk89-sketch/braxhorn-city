@@ -1,0 +1,91 @@
+{
+"prog": 34,
+"polysk": 0.32,
+"malowanie": {
+"kolor": [
+28,
+78,
+160
+],
+"pas": {
+"y": [
+0.8,
+0.93
+],
+"kolor": [
+238,
+240,
+242
+],
+"z": [
+-1.95,
+1.85
+],
+"nx": 0.5
+},
+"napis": {
+"tekst": "MILICJA",
+"kolor": [
+28,
+78,
+160
+],
+"z": [
+0.12,
+0.78
+],
+"y": [
+0.815,
+0.915
+]
+}
+},
+"wnetrze_z": {
+"plik": "maluch_in/maluch.glb",
+"dl": 3.054,
+"czesci": {
+"13": "wnetrze",
+"1": "fotele",
+"14": "fotele",
+"19": "plastik",
+"20": "plastik",
+"21": "wnetrze",
+"8": "wnetrze",
+"31": "wnetrze"
+},
+"box": [
+[
+-0.66,
+0.28,
+-0.95
+],
+[
+0.66,
+1.22,
+0.8
+]
+],
+"y_max": 0.98
+},
+"kogut": {
+"plik": "milicja_in/car.glb",
+"dl": 4.272,
+"czesc": 23
+},
+"znaczki": [],
+"tablice": [
+{
+"tekst": "MO 4512",
+"widok": "F",
+"u": 0.0,
+"v": 0.47
+},
+{
+"tekst": "MO 4512",
+"widok": "T",
+"u": 0.0,
+"v": 0.7
+}
+],
+"kolo_r": 0.315
+}

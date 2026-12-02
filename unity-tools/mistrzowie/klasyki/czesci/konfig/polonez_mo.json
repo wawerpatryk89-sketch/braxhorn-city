@@ -1,0 +1,166 @@
+{
+"dl": 4.272,
+"R": 0.29,
+"wb": 2.509,
+"korpus": 1,
+"kola_z_modelu": true,
+"felga_r": 0.177,
+"kolpak_r": 0.07,
+"scal_lakier": true,
+"wypal": {
+"lakier": 80000,
+"0": 16000,
+"8": 14000
+},
+"uszczelka": 0.0,
+"malowanie": {
+"kolor": [
+28,
+78,
+160
+],
+"pas": {
+"y": [
+0.83,
+0.97
+],
+"kolor": [
+238,
+240,
+242
+],
+"z": [
+-2.05,
+1.85
+],
+"nx": 0.5
+},
+"napis": {
+"tekst": "MILICJA",
+"kolor": [
+28,
+78,
+160
+],
+"z": [
+-0.02,
+0.62
+],
+"y": [
+0.85,
+0.95
+]
+},
+"dol": {
+"y": 0.3,
+"kolor": [
+28,
+28,
+30
+]
+}
+},
+"role": {
+"0": "plastik",
+"1": "lakier",
+"2": "lakier_szyba",
+"3": "lakier",
+"4": "przod_lampy",
+"5": "kolo",
+"6": "kolo",
+"7": "kolo",
+"9": "kolo",
+"8": "plastik",
+"10": "guma",
+"11": "szyba_z_uszczelka",
+"12": "lakier",
+"13": "lakier",
+"14": "plastik",
+"15": "plastik",
+"16": "guma",
+"17": "guma",
+"18": "stop",
+"19": "lakier",
+"20": "szyba_z_uszczelka",
+"21": "szyba_z_uszczelka",
+"22": "guma",
+"23": "kogut",
+"24": "szyba_z_uszczelka",
+"25": "szyba_z_uszczelka",
+"26": "guma",
+"27": "guma",
+"28": "guma",
+"29": "plastik",
+"30": "plastik",
+"31": "plastik",
+"32": "szyba_z_uszczelka",
+"33": "szyba_z_uszczelka",
+"34": "plastik",
+"35": "guma",
+"36": "plastik",
+"37": "guma",
+"38": "stop",
+"39": "guma",
+"40": "plastik",
+"41": "kierunek",
+"42": "plastik",
+"43": "plastik",
+"44": "kierunek",
+"45": "plastik",
+"46": "plastik",
+"47": "plastik",
+"48": "guma",
+"49": "kierunek"
+},
+"wnetrze_z": {
+"plik": "maluch_in/maluch.glb",
+"dl": 3.054,
+"czesci": {
+"13": "wnetrze",
+"1": "fotele",
+"14": "fotele",
+"19": "plastik",
+"20": "plastik",
+"21": "wnetrze",
+"8": "wnetrze",
+"31": "wnetrze"
+},
+"box": [
+[
+-0.7,
+0.3,
+-1.05
+],
+[
+0.7,
+1.25,
+0.78
+]
+],
+"y_max": 1.04
+},
+"budzet": {},
+"nowe_szyby": true,
+"znaczki": [
+{
+"znak": "fso",
+"widok": "F",
+"u": 0.0,
+"v": 0.72
+}
+],
+"tablice": [
+{
+"tekst": "MO 1261",
+"widok": "F",
+"u": 0.0,
+"v": 0.5
+},
+{
+"tekst": "MO 1261",
+"widok": "T",
+"u": 0.0,
+"v": 0.755
+}
+]
+}

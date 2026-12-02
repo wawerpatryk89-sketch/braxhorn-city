@@ -1,0 +1,152 @@
+{
+"dl": 4.57,
+"R": 0.36,
+"wb": 2.7,
+"korpus": 0,
+"kola_z_modelu": true,
+"felga_r": 0.2,
+"kolpak_r": 0.085,
+"wypal": {
+"lakier": 90000,
+"6": 12000,
+"13": 12000
+},
+"uszczelka": 0.025,
+"malowanie": {
+"kolor": [
+28,
+78,
+160
+],
+"pas": {
+"y": [
+1.22,
+1.4
+],
+"kolor": [
+238,
+240,
+242
+],
+"z": [
+-2.06,
+2.25
+],
+"nx": 0.5
+},
+"dol": {
+"y": 0.3,
+"kolor": [
+28,
+28,
+30
+],
+"chlapacz_x": 0.7,
+"chlapacz_z": 2.1
+},
+"napis": {
+"tekst": "MILICJA",
+"kolor": [
+28,
+78,
+160
+],
+"z": [
+-1.0,
+0.4
+],
+"y": [
+1.245,
+1.375
+]
+}
+},
+"wnetrze_z": {
+"plik": "maluch_in/maluch.glb",
+"dl": 3.054,
+"czesci": {
+"13": "wnetrze",
+"1": "fotele",
+"14": "fotele",
+"19": "plastik",
+"20": "plastik",
+"21": "wnetrze",
+"8": "wnetrze",
+"31": "wnetrze"
+},
+"box": [
+[
+-0.8,
+0.55,
+0.25
+],
+[
+0.8,
+1.7,
+1.55
+]
+],
+"y_max": 1.45
+},
+"role": {
+"0": "lakier",
+"1": "szyba_z_uszczelka",
+"2": "kolo",
+"3": "kolo",
+"4": "kolo",
+"5": "kolo",
+"6": "chrom",
+"7": "szyba",
+"8": "kogut",
+"9": "szyba_z_uszczelka",
+"10": "lakier",
+"11": "chrom",
+"12": "plastik",
+"13": "chrom",
+"14": "szyba_z_uszczelka",
+"15": "szyba_z_uszczelka",
+"16": "szyba_z_uszczelka",
+"17": "szyba_z_uszczelka",
+"18": "szyba_z_uszczelka",
+"19": "szyba_z_uszczelka",
+"20": "szyba_z_uszczelka",
+"21": "szyba",
+"22": "plastik",
+"23": "chrom",
+"24": "chrom",
+"25": "plastik",
+"26": "plastik",
+"27": "plastik",
+"28": "plastik",
+"29": "plastik",
+"30": "chrom",
+"31": "chrom",
+"32": "plastik",
+"33": "plastik",
+"34": "reflektor",
+"35": "stop",
+"36": "reflektor",
+"37": "stop",
+"38": "plastik",
+"39": "plastik",
+"40": "plastik",
+"41": "plastik"
+},
+"scal_lakier": true,
+"znaczki": [],
+"tablice": [
+{
+"tekst": "MO 2047",
+"widok": "F",
+"u": 0.0,
+"v": 0.47
+},
+{
+"tekst": "MO 2047",
+"widok": "T",
+"u": 0.0,
+"v": 0.52
+}
+],
+"nowe_szyby": true
+}

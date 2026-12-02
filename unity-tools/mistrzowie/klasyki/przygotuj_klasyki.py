@@ -60,6 +60,8 @@ import tekstura as T                                             # noqa: E402
 import przepisy                                                  # noqa: E402  (the per-vehicle texture recipes)
 import kola as KO                                                # noqa: E402  (the new wheels)
 import blacha as BL                                              # noqa: E402  (the sheet metal straightened, the paint polished)
+import okna as OK                                                # noqa: E402  (the painted windows cut out, new glass in)
+import szyby as SZ                                               # noqa: E402  (the inside dark, plain seats in an empty shell)
 
 TARGET = "pojazdy_klasyki_01"
 ROOT = Path(__file__).resolve().parents[3]
@@ -75,6 +77,8 @@ MODELE = {
                    wzor="FSO Syrena 105 (4030 x 1500 mm, rozstaw osi 2300 mm; 5.60-15)", szyby="otwarte"),
     "bosna": dict(id="419d345c", nazwa="BOSNA BAR", os="x", dl=5.413, typ="auto", wb=3.45, R=.341,
                   wzor="dostawczy furgon L2H2 (5413 x 2050 mm, rozstaw osi 3450 mm; 215/70 R15)", szyby="malowane"),
+    # (02.12.2026: a museum scan can stand here - id="muz125p", szyby="alfa", its source composed by czesci/muzeum_glb.py;
+    # left on Tripo's until the owner's list of the PRL stable is approved and the scan's GLB is in the pack)
     "fiat125p": dict(id="dc963363", nazwa="FIAT 125p", os="z", dl=4.23, typ="auto", wb=2.505, R=.30,
                      wzor="Polski Fiat 125p (4230 x 1630 mm, rozstaw osi 2505 mm; 175 R13)", szyby="otwarte"),
     "polonez": dict(id="4e4a64e9", nazwa="POLONEZ CARO", os="z", dl=4.369, typ="auto", wb=2.509, R=.29, uprosc=90000,
@@ -96,8 +100,10 @@ MODELE = {
                   wzor="Romet Komar (1800 mm, rozstaw osi 1175 mm; 2.25-19)", szyby=None),
     "jawa": dict(id="9eab6f88", nazwa="JAWA", os="x", dl=2.101, typ="motor", wb=1.369, R=.31,
                  wzor="Jawa 350 (2101 mm, rozstaw osi 1369 mm; 3.25-18)", szyby=None),
-    "romet": dict(id="f48f7800", nazwa="ROMET", os="x", dl=1.78, typ="motor", wb=None, R=.267,
-                  wzor="Romet motorower (1780 mm)", szyby=None),
+    # (owner 02.12.2026 18:45 "motorynka jest ogólnie mała ... trzeba ją zmniejszyć": the Romet Pony 50 motorynka is
+    # 1340 mm long, 685 mm wide, 1050 mm high - not the 1780 mm it stood at)
+    "romet": dict(id="f48f7800", nazwa="MOTORYNKA", os="x", dl=1.34, typ="motor", wb=None, R=.25,
+                  wzor="Romet Pony 50 motorynka (1340 x 685 x 1050 mm)", szyby=None),
     "junak": dict(id="f120e989", nazwa="JUNAK M10", os="x", dl=2.172, typ="motor", wb=1.417, R=.33,
                   wzor="Junak M10 (2172 mm, rozstaw osi 1417 mm; 3.25-19)", szyby=None),
     # the owner's second set (25.11 02:15, his pictures of each as it should look: the paint, the wheels, the stance)
@@ -172,6 +178,13 @@ ZNACZKI = {
 BLACHA = {
     "nysa_bus": dict(panele_kat=35.0, panele_sas=40.0, panele_przod=True, podzial=2.04, wnetrze=True, przod=dict(z0=1.35, ymax=1.36)),
 }
+# the driver's door cut out to open (owner 02.12.2026 16:15 "dzwi mają otwierać", 16:46 "Drzwi muszą się otwierać"): its
+# outline in the left view (u = -z, v = y; read off the body's side with a 10 cm grid), hinged at its front edge on the
+# outer skin - the game swings it 65 degrees out when the driver gets in (BraxChampionsCar.doorHinge)
+# (off until the game builds the hinge from the catalogue: a cut door the game does not know would leave a hole)
+DRZWI = {
+    # "nysa_bus": dict(obrys=[(-1.07, 2.02), (-0.33, 2.02), (-0.33, 0.58), (-1.00, 0.58), (-1.03, 1.0), (-1.07, 1.45)]),
+}
 # the far versions: the body at 30 % / 12 % of its triangles, a wheel at 35 % / 15 % (the glass is a few panes: none)
 LODY = {"korpus": (.30, .12), "kolo": (.35, .15)}
 
@@ -224,7 +237,9 @@ def wczytaj(path, m):
 
     def obraz(ref):
         return Image.open(io.BytesIO(image(g["textures"][ref["index"]]["source"]))) if ref else None
-    base = obraz(mat["pbrMetallicRoughness"]["baseColorTexture"]).convert("RGB")
+    base = obraz(mat["pbrMetallicRoughness"]["baseColorTexture"])
+    A = np.asarray(base.getchannel("A"), np.float64) / 255 if m.get("szyby") == "alfa" and "A" in base.getbands() else None
+    base = base.convert("RGB")
     normal = obraz(mat.get("normalTexture")); mr = obraz(mat["pbrMetallicRoughness"].get("metallicRoughnessTexture"))
     if normal is None: normal = Image.new("RGB", base.size, (128, 128, 255))
     if mr is None: mr = Image.new("RGB", base.size, (255, 140, 0))             # no map: half rough, no metal
@@ -240,7 +255,12 @@ def wczytaj(path, m):
         P, N, U, I = P2, N2, U2, I2.astype(np.int64)
     for _ in range(m.get("zagesc", 0)):                                          # a low-poly source: its faces quartered
         P, N, U, I = zagesc(P, N, U, I)
-    return dict(P=P, N=N, U=U, I=I, skala=s, base=base, normal=normal.convert("RGB"), mr=mr.convert("RGB"))
+    alfa = None
+    if A is not None:                                                            # a baked scan: its glass by the alpha
+        H_, W_ = A.shape; w = np.array([[4, 1, 1], [1, 4, 1], [1, 1, 4], [1, 1, 1]], np.float64); w /= w.sum(1, keepdims=True)
+        uv = np.einsum("kj,fjc->fkc", w, U[I])                                   # four points inside each face
+        alfa = A[np.clip((uv[..., 1] * H_).astype(int), 0, H_ - 1), np.clip((uv[..., 0] * W_).astype(int), 0, W_ - 1)].mean(1)
+    return dict(P=P, N=N, U=U, I=I, skala=s, base=base, normal=normal.convert("RGB"), mr=mr.convert("RGB"), alfa=alfa)
 
 
 def zagesc(P, N, U, I):
@@ -513,6 +533,10 @@ def szyby_malowane(mod, okna, farby, cien=.10, krok=.01, przyciemniane=True, pro
                 hh, ww = mp.shape[:2]; yy = np.clip(Y * hh // mod.h, 0, hh - 1); xx = np.clip(X * ww // mod.w, 0, ww - 1)
                 mp[yy, xx] = (128, 128, 255) if k == "normal" else mrk
         mod.log.append("szyba %s %s: %d texels" % (widok, box, int((szk | usz).sum())))
+        # (the window as measured: its outline and its surface - okna.py cuts it out and puts new glass in)
+        if np.isfinite(kp[0]) and kadluby:
+            if not hasattr(mod, "okna_geom"): mod.okna_geom = []
+            mod.okna_geom.append(dict(widok=widok, box=box, kadluby=[np.asarray(h, float) for h in kadluby], kp=kp.copy()))
     return sel
 
 
@@ -718,7 +742,8 @@ def przygotuj_model(name, m, src, out, podglad=None):
     mod = T.Model(P, I, U, d["base"], d["normal"], d["mr"])
     try: mod.kola = kola_wstepnie(P, m)                         # where the wheels stand (a recipe keeps its paint off them)
     except SystemExit: mod.kola = []
-    przepis = przepisy.PRZEPISY.get(name); mod.nazwa = name
+    skan = m.get("szyby") == "alfa"                              # a museum scan: no Tripo recipe, badges or lamp boxes
+    przepis = None if skan else przepisy.PRZEPISY.get(name); mod.nazwa = name
     img0 = mod.img.copy(); mr0 = mod.mapy["mr"].copy() if "mr" in mod.mapy else None
     info = przepis(mod) if przepis else {}
     info = info or {}
@@ -741,8 +766,29 @@ def przygotuj_model(name, m, src, out, podglad=None):
             if r is None: log.append("szyba %s %s: no opening found" % (widok, box)); continue
             (ciemne if ciemna else panes).append(r)
             log.append("szyba %s %s: %.2f m2, %d tris%s" % (widok, box, r[3], len(r[2]), ", przyciemniana" if ciemna else ""))
+    if d.get("alfa") is not None:
+        # a museum scan (owner 02.12.2026 18:42 "te z muzeum możemy wstawić"): its glass baked into the alpha - those
+        # faces out of the body, the same faces kept as one clear pane
+        sz = d["alfa"] < .5
+        if sz.any():
+            from scipy.sparse.csgraph import connected_components
+            f_all = np.nonzero(sz)[0]
+            ncomp, lab = connected_components(sasiedztwo(P, I[f_all]), directed=False)
+            sz = np.zeros(len(I), bool)
+            for k in range(ncomp):                                   # each window its own pane (the cabin reads them)
+                f = f_all[lab == k]
+                e1, e2 = P[I[f, 1]] - P[I[f, 0]], P[I[f, 2]] - P[I[f, 0]]
+                if np.linalg.norm(np.cross(e1, e2), axis=1).sum() / 2 < .03: continue   # a speck: stays in the body
+                sz[f] = True; used = np.unique(I[f]); rm = -np.ones(len(P), np.int64); rm[used] = np.arange(len(used))
+                e1, e2 = P[I[f, 1]] - P[I[f, 0]], P[I[f, 2]] - P[I[f, 0]]
+                fn = np.cross(e1, e2); pole = float(np.linalg.norm(fn, axis=1).sum() / 2)
+                nn = fn.sum(0); nn /= np.linalg.norm(nn) + 1e-12
+                nv = np.repeat(nn[None], len(used), 0)                   # one normal a pane (a scan's glass is lumpy)
+                panes.append((P[used].copy(), N[used].copy() if pole < .02 else nv, rm[I[f]], pole))
+            szklo |= sz
+            log.append("szyby ze skanu (alfa): %d faces, %d szyb, %.2f m2" % (int(sz.sum()), len(panes), sum(p[3] for p in panes)))
     znaczki = []
-    for zn, widok, uc, vc in przepisy.ZNACZKI_NA_AUTACH.get(name, []):
+    for zn, widok, uc, vc in ([] if skan else przepisy.ZNACZKI_NA_AUTACH.get(name, [])):
         z = osadz_znaczek(mod, zn, widok, uc, vc)
         if z: znaczki.append(z); log.append("znaczek %s %s (%.2f, %.2f): wystaje %.1f mm" % (zn, widok, uc, vc, ZNACZKI[zn]["gleb"] * 1000))
     tablice = []
@@ -750,7 +796,7 @@ def przygotuj_model(name, m, src, out, podglad=None):
         z = osadz_tablice(mod, widok, uc, vc, w, h)
         if z: z.update(tekst=tekst, rodzaj=rodzaj, w=w, h=h); tablice.append(z)
         else: log.append("UWAGA tablica %s %s: brak powierzchni" % (tekst, widok))
-    for lam in przepisy.REFLEKTORY.get(name, []): mod.reflektor("F", *lam)
+    for lam in ([] if skan else przepisy.REFLEKTORY.get(name, [])): mod.reflektor("F", *lam)
     mapa_swiatel(mod, m, log, info.get("farby", ()))
     # the body on its own centre line (a Tripo model can stand off it; the recipes read the views as they are): moved
     cx = (P[:, 0].max() + P[:, 0].min()) / 2
@@ -800,6 +846,7 @@ def przygotuj_model(name, m, src, out, podglad=None):
         if k["bok"] == 0: nazwy.append("kolo_przod" if k["pol"] > 0 else "kolo_tyl")
         else: nazwy.append("kolo_%s_%s" % ("przod" if k["pol"] > 0 else "tyl", "lewe" if k["bok"] > 0 else "prawe"))
     return dict(name=name, m=m, P=P, N=N, U=U, I=I, mod=mod, part=part, kola=kola, nazwy=nazwy, panes=panes, ciemne=ciemne, info=info, log=log, skala=d["skala"],
+                cx=float(cx) if abs(cx) > .005 else 0.0,
                 znaczki=znaczki, nowe_kola=nowe_kola, tablice=tablice)
 
 
@@ -1019,8 +1066,45 @@ def dopelnij_szwy(mod, U, I, log):
         if nazwa == "kolor": log.append("szwy: %d texels poza ścianami dopełnione" % int(pusto.sum()))
 
 
+def w_wielokacie(u, v, poly):
+    """points (u, v) inside the polygon (even-odd rule)"""
+    poly = np.asarray(poly, float); w = np.zeros(len(u), bool); n = len(poly)
+    for i in range(n):
+        (u1, v1), (u2, v2) = poly[i], poly[(i + 1) % n]
+        cross = ((v1 > v) != (v2 > v)) & (u < (u2 - u1) * (v - v1) / np.where(v2 != v1, v2 - v1, 1e-12) + u1)
+        w ^= cross
+    return w
+
+
+def wytnij_drzwi(P, I, part, cfg, log):
+    """the driver's (left, +x) door: the body's faces whose centre lies in its outline in the left view and within 12 cm
+    of the side's outer skin there (its inner layer and its window with it; the seats behind stay); the hinge at its
+    front edge on the skin, halfway up"""
+    c = P[I].mean(1); poly = np.asarray(cfg["obrys"], float)
+    w = (part == 0) & (c[:, 0] > 0) & w_wielokacie(-c[:, 2], c[:, 1], poly)
+    if w.sum() < 20:
+        log.append("UWAGA drzwi: w obrysie tylko %d ścian - nie wycięte" % int(w.sum())); return np.zeros(len(I), bool), None
+    # (the skin: the most common outermost depth - a mirror standing off the door is no measure of it)
+    xs = float(np.percentile(c[w, 0], 70)); w &= c[:, 0] > xs - cfg.get("grubosc", .12)
+    zawias = np.array([xs, (poly[:, 1].min() + poly[:, 1].max()) / 2, -poly[:, 0].min()])
+    log.append("drzwi kierowcy: %d ścian, zawias (%.2f, %.2f, %.2f) m" % (int(w.sum()), *zawias))
+    return w, zawias
+
+
 def zapisz_model(r, out):
     name, m, mod = r["name"], r["m"], r["mod"]
+    # all the glass clear (owner 02.12.2026 16:46 "Szyby mają być przezroczyste, wszystkie", 18:03 "wycinasz szyby
+    # całkowicie ... i wstawiasz szybę z uszczelką"): the painted windows cut out, new panes in, the tinted ones clear;
+    # behind them the cabin dark, plain seats in an empty shell
+    if m["typ"] != "motor" and (getattr(mod, "okna_geom", None) or r.get("ciemne") or (r["part"] == -1).any()):
+        nowe = []
+        if getattr(mod, "okna_geom", None):
+            r["P"], r["N"], r["U"], r["I"], r["part"], nowe = OK.wymien(r["P"], r["N"], r["U"], r["I"], r["part"], mod.okna_geom, r.get("cx", 0.0),
+                                                                        T.WIDOKI, z_widoku, r["log"])
+        r["part"] = r["part"].copy(); r["part"][r["part"] == -1] = -9          # Tripo's painted glass: gone
+        r["panes"] = list(r.get("panes", [])) + list(r.get("ciemne", [])) + nowe; r["ciemne"] = []
+        r["P"], r["N"], r["U"], r["I"], r["part"] = SZ.wnetrze(r["P"], r["N"], r["U"], r["I"], r["part"], mod, r["log"], r["panes"],
+                                                                 kabina=m.get("szyby") == "alfa")
     # the body's sheet metal straightened and its paint one polished coat (owner 02.12.2026 16:46) - the vehicles in BLACHA
     if name in BLACHA:
         r["P"], r["N"], r["U"], r["I"] = BL.odnow(r["P"], r["N"], r["U"], r["I"], r["part"], mod, r["info"].get("farby", []), r["log"],
@@ -1049,7 +1133,10 @@ def zapisz_model(r, out):
                 e["lody"].append({"plik": "%s_lod%d" % (plik, k), "trojkaty": int(len(f3))})
         if extra: e.update(extra)
         czesci.append(e); return e
-    czesc("korpus", I[part == 0], np.zeros(3), "korpus")
+    drzwi, zawias = wytnij_drzwi(P, I, part, DRZWI[name], r["log"]) if name in DRZWI else (np.zeros(len(I), bool), None)
+    czesc("korpus", I[(part == 0) & ~drzwi], np.zeros(3), "korpus")
+    if zawias is not None:
+        czesc("drzwi", I[(part == 0) & drzwi], zawias, "korpus")
     for i, (k, nazwa) in enumerate(zip(r["kola"], r["nazwy"])):
         czesc(nazwa, I[part == i + 1], np.array([k["hx"], k["hy"], k["hz"]]), "kolo",
               dict({"promien": round(float(k["R"]), 4), "szerokosc": round(float(k["szer"]), 4)},

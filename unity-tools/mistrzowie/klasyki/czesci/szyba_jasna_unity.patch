@@ -1,0 +1,19 @@
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsKlasyki.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsKlasyki.cs
+index fa93259..6e0ffe8 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsKlasyki.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsKlasyki.cs
+@@ -207,10 +207,11 @@ public static class BraxChampionsKlasyki
+     }
+ 
+     static Material szybaCiemna, szybaJasna;
+-    // the painted windows (no inside behind them): dark tinted glass, glossy, opaque; the new panes in open windows: the
+-    // period's faintly green glass, see-through
++    // all the glass clear (owner 02.12.2026 16:46 "Szyby mają być przezroczyste, wszystkie"; 18:03 the painted windows cut
++    // out, new panes in - klasyki/okna.py): the period's car glass, see-through and lightly tinted (the cabin behind it dark
++    // and readable, not the milky veil the light 26 % glass laid over it), glossy. (SzybaCiemna stays for an old pack.)
+     static Material SzybaCiemna => szybaCiemna ? szybaCiemna : szybaCiemna = BraxChampionsHarbour.Surface("klasyki_szyba_przyciemniana", new Color(.10f, .125f, .15f), .05f, 0f);
+-    static Material SzybaJasna => szybaJasna ? szybaJasna : szybaJasna = BraxChampionsHarbour.Surface("klasyki_szyba", new Color(.50f, .60f, .58f, .26f), .04f, .05f, null, true);
++    static Material SzybaJasna => szybaJasna ? szybaJasna : szybaJasna = BraxChampionsHarbour.Surface("klasyki_szyba", new Color(.10f, .13f, .14f, .47f), .04f, .05f, null, true);
+ 
+     // a part's mesh from the pack's .glb (glTFast), with tangents (the normal map needs them; a copy if the import has none)
+     static readonly Dictionary<string, Mesh> siatki = new Dictionary<string, Mesh>();
