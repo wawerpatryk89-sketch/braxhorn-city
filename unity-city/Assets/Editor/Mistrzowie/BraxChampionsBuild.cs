@@ -109,11 +109,15 @@ public static class BraxChampionsBuild
             BraxChampionsFoundation.Generate();
             var scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
             var d=BraxChampionsInfrastructure.Generate();report.counts=d.counts;
+            BraxChampionsZasoby.Zwolnij("po infrastrukturze",true);                                   // (2.12, build 71)
             Physics.SyncTransforms();
             CheckStations(BraxChampionsInfrastructure.Stations,report);
             report.foundationPassedBeforeBuildings=CheckAssets(scene)>=0;
             report.checks.Add("Foundation and metro structure checked; walking validation status is recorded separately");
             report.buildingExteriors=BraxChampionsBuildings.Generate();
+            // (2.12, build 71: the machine hung of memory in T03, right after the buildings) the buildings' leftovers given back
+            // before the hotel - every generator has returned, the scene and the static caches keep what is still used
+            BraxChampionsZasoby.Zwolnij("po budynkach, przed hotelem T03",true);
             // T03 stays isolated from Arena/Casino/P1 building-count contracts.
             // It is mandatory for this Hotel Sobczak branch and must fail loudly.
             BraxChampionsHotelSobczakT03.Generate();

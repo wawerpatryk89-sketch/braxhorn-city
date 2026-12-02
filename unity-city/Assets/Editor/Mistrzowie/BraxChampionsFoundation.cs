@@ -201,7 +201,8 @@ public static class BraxChampionsFoundation
         var before=new HashSet<int>();
         foreach(var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None))
             before.Add(t.gameObject.GetInstanceID());
-        try{build();}
+        var czas=System.Diagnostics.Stopwatch.StartNew();
+        try{build();if(czas.Elapsed.TotalSeconds>30)BraxChampionsZasoby.Zwolnij(what,false);}   // (2.12, build 71) a heavy step's garbage given back
         catch(Exception e)
         {
             int removed=0;

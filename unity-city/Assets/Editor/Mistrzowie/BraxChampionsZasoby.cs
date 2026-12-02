@@ -24,6 +24,29 @@ static class BraxChampionsZasoby
         catch (Exception e) { Debug.Log("BRAX_RES off: " + e.Message); }
     }
 
+    /// <summary>2.12.2026, build 71 (run 46806194023): the runner lost communication at 08:24 after the log stopped at 07:32:22
+    /// in the hotel T03's generation - the machine was swapping 10 GB (BRAX_RES 07:32:10: 2.7 GB of RAM and 5.9 GB of swap
+    /// left, Unity 12.4 GB) and hung; build 69 had passed the same place with even less (0.6 GB + 4.8 GB). The world is at
+    /// the edge of the runner's 15 GB: memory is given back between the generation's steps.
+    ///   pelne = false: the managed heap only (GC) - safe anywhere, the generators' leftover lists and arrays reused by the
+    ///     next step instead of growing the process;
+    ///   pelne = true: also the assets no longer referenced by the scene or by static fields (UnloadUnusedAssetsImmediate)
+    ///     after AssetDatabase.SaveAssets - only where no generator is running (its locals could hold in-memory objects).
+    /// One line "BRAX_RES zwolnij ..." with Unity's resident memory before and after.</summary>
+    public static void Zwolnij(string etap, bool pelne)
+    {
+        try
+        {
+            long przed = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576L;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            if (pelne) { AssetDatabase.SaveAssets(); EditorUtility.UnloadUnusedAssetsImmediate(); }
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            long po = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576L;
+            Debug.Log("BRAX_RES zwolnij " + etap + (pelne ? " (zasoby + GC)" : " (GC)") + " unity_rss=" + przed + "M -> " + po + "M w " + sw.Elapsed.TotalSeconds.ToString("F1") + " s");
+        }
+        catch (Exception e) { Debug.Log("BRAX_RES zwolnij " + etap + " n/a: " + e.Message); }
+    }
+
     static void Log()
     {
         try
