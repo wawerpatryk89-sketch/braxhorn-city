@@ -103,19 +103,21 @@ class Puls(unittest.TestCase):
         drz = SRC[SRC.index("static void Drzwi("):SRC.index("static void KinkietSali(")]
         self.assertIn("Material skrz = null, bool otwierane = true)", drz)
         self.assertLess(drz.index("if (!otwierane) { Drzwi_++; return; }"), drz.index("AddComponent<BraxCityDoor>()"))
-        # 02:37 (A, "nie czarną ścianę ... bez tekstu, bez niczego") the balconies' toilets: the room behind the WC door shut to
-        # the hall by a wall faced in the bar's Nero Marquina on gold joints with the hall's pier lights (no balustrade there);
-        # inside the ground toilets' accepted set - two vanities with the region's basin and mirrors, five cubicles
-        self.assertIn("ToaletyBalkon(b, p, y, h);", SRC); self.assertIn("if (!prawa) Balustrada(b, VoidX0, StageZ0, VoidX0, PD - Wall, y);", SRC)
+        # 02:37 "nie czarną ścianę ... bez tekstu, bez niczego"; 03:07 "wypierdol całą łazienkę ... zamuruj je w pizdu, nie ma być
+        # żadnej łazienki u góry": the back of the right balcony walled up - no door, nothing inside, no mirrors; the wall on
+        # the void's edge (not the balustrade) and the wall at Z 25 both faced in Nero Marquina on gold joints
+        self.assertIn("Zamurowanie(b, y, h);", SRC); self.assertIn("Mur(b, sciana, true, StageZ0, .15f, VoidX1, PW - Wall, y, y + h);", SRC)
+        self.assertIn("if (!prawa) Balustrada(b, VoidX0, StageZ0, VoidX0, PD - Wall, y);", SRC)
         self.assertNotIn("Balustrada(b, prawa ? VoidX1 : VoidX0, StageZ0", SRC)
-        tb = SRC[SRC.index("static void ToaletyBalkon("):SRC.index("static void Umywalnia(")]
-        for t in ("B(b, marmurBar, xw - .012f, xw, m0, m1, z0, zb);", "KinkietSali(b, true,", "B(b, kafel,", "B(b, marmurWc,", "Umywalnia(b, true,", "Umywalnia(b, false,",
-                  "BraxChampionsInteriorDoor.Single(", "drzwiWc, zloto", "Doniczka(b,", "Oczka(b,", 'W.Lampa("PULS | WC balkon "'):
-            self.assertIn(t, tb)
-        self.assertNotIn("B(b, czern, xw - .012f", tb)
-        um = SRC[SRC.index("static void Umywalnia("):SRC.index("// ================================================================ the galleries")]
-        for t in ("BraxUmywalka.Postaw(", "BraxKatalog.Porcelain", "BraxChampionsMirror.Wall(", "Bw(szafkaWc,", "Bw(blatStol,"):
-            self.assertIn(t, um)
+        for t in ("ToaletyBalkon(", "Umywalnia(", '"WC VIP"', 'PULS | WC balkon'):
+            self.assertNotIn(t, SRC)
+        zm = SRC[SRC.index("static void Zamurowanie("):SRC.index("static void MarmurSciana(")]
+        for t in ("MarmurSciana(b, false, VoidX1, -1f,", "MarmurSciana(b, true, StageZ0, -1f,", "KinkietSali(b, true,"):
+            self.assertIn(t, zm)
+        for t in ("BraxChampionsMirror", "W.Lampa(", "InteriorDoor", "Drzwi("):
+            self.assertNotIn(t, zm)
+        ms = SRC[SRC.index("static void MarmurSciana("):SRC.index("// ================================================================ the galleries")]
+        self.assertIn("Bw(marmurBar, u0, u1, m0, m1, 0f, .012f);", ms); self.assertIn("Bw(zloto,", ms)
         # 02:30 the plates (PERSONEL, the balconies' WC) on the approach side, the frame's side - not inside the room
         self.assertIn("float zOut = (wzdluzX ? 1f : -1f) * strona;", drz); self.assertIn("float mid = c + t * .5f, wf = strona > 0 ? c + t : c", drz)
         # 01:53 the backstage finished: rubber floor at the stage's level, a ceiling, panels, a lounge, a make-up counter with a
@@ -417,7 +419,7 @@ class Puls(unittest.TestCase):
         # (21:31 "drzwi wszystkie otwierane prawidłowo") every door OPENS: the staff's, the galleries' toilets', the backstage's,
         # the entrance's three glass pairs, the side exits', the deliveries' - the city's door (BraxCityDoor) on hinges; the
         # cubicles and the ground toilets the region's interior door; the hall's the automatic sliding one
-        self.assertEqual(SRC.count('Drzwi(b, '), 8)   # (+22:36 the cashier's door behind the cash desk; +2.12 00:10 the guards' door behind the cashier)
+        self.assertEqual(SRC.count('Drzwi(b, '), 7)   # (+22:36 the cashier's door behind the cash desk; +2.12 00:10 the guards' door behind the cashier; -2.12 03:07 the balconies' WC walled up)
         self.assertIn('Drzwi(b, false, 26.8f, .2f, 3f, 4.2f, .02f, 2.25f, -1, null, true, false, false, czern);', SRC)
         self.assertIn('Drzwi(b, false, 26.8f, .2f, .52f, 1.14f, .02f, 2.1f, -1, "PERSONEL", true, false, true, czern);', SRC)
         self.assertIn('Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f), (.52f, 1.14f, 2.15f));', SRC)
