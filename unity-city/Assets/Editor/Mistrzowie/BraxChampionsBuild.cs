@@ -255,6 +255,14 @@ public static class BraxChampionsBuild
                 if (!material) throw new IOException("Unreadable generated material: " + asset);
                 foreach (var slot in material.GetTexturePropertyNames())
                 {
+                    // 2.12 (APK 70, run 46751787924, stage 2 failed after 2 h: "Missing restored material or slot:
+                    // prom_playground_sandpit_sand _ARM sand_dry_arm.png") GetTexturePropertyNames also lists the texture
+                    // slots a material kept from its former shader. The beach sand (sand_dry) is turned to the sand shader
+                    // Braxhorn/ChampionsPiasek, and the playground's sandpit is a copy of it (same Poly Haven map,
+                    // MaterialFor's shared set): both keep a stale _ARM their shader has not. Stage 1 recorded it, stage 2
+                    // checks with HasProperty - and stopped the APK. Only the slots the shader really has are recorded,
+                    // the same test as stage 2's.
+                    if (!material.HasProperty(slot)) continue;
                     var texture = material.GetTexture(slot);
                     if (!texture) continue;
                     string map = AssetDatabase.GetAssetPath(texture);
