@@ -92,7 +92,9 @@ def main():
     for kto in ('TRENER', 'BRAX', 'NYXA'):
         if a.tylko and kto != a.tylko or kto not in wybor:
             continue
-        g = wybor[kto]
+        g = dict(wybor[kto])
+        if not os.path.isabs(g['wzorzec']):
+            g['wzorzec'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), g['wzorzec'])
         kat = os.path.join(CEL, kto)
         if not os.path.isdir(kat):
             os.makedirs(kat); meta_folder(kat)

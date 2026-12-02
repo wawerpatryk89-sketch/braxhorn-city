@@ -1,0 +1,11 @@
+{
+ "_opis": "Kandydaci głosów (próbki wysłane właścicielowi 2.12.2026 ok. 06:50). Wzorzec barwy: syntetyczny głos z Parler-TTS (opis słowny, Apache 2.0) — żaden prawdziwy głos nie jest klonowany. Po wyborze: skopiuj wpis do wybor.json pod kluczem TRENER / BRAX / NYXA i uruchom nagraj.py.",
+ "TRENER_1_twardy": {"wzorzec": "wzorce/TRENER_A_twardy.flac", "emocje": 0.6, "cfg": 0.5, "polton": 0},
+ "TRENER_2_energiczny": {"wzorzec": "wzorce/TRENER_B_energiczny.flac", "emocje": 0.75, "cfg": 0.45, "polton": 0},
+ "TRENER_3_spokojny": {"wzorzec": "wzorce/TRENER_C_spokojny.flac", "emocje": 0.45, "cfg": 0.55, "polton": 0},
+ "BRAX_1_potezny": {"wzorzec": "wzorce/BRAX_A_potezny.flac", "emocje": 0.6, "cfg": 0.5, "polton": -2, "filtry": ["bass=g=3:f=110"]},
+ "BRAX_2_potezny_nizej": {"wzorzec": "wzorce/BRAX_A_potezny.flac", "emocje": 0.6, "cfg": 0.5, "polton": -4, "filtry": ["bass=g=3:f=110"]},
+ "NYXA_1_pewna": {"wzorzec": "wzorce/NYXA_A_pewna.flac", "emocje": 0.55, "cfg": 0.5, "polton": 0},
+ "NYXA_2_zadziorna": {"wzorzec": "wzorce/NYXA_B_zadziorna.flac", "emocje": 0.75, "cfg": 0.45, "polton": 0},
+ "NYXA_3_chlodna": {"wzorzec": "wzorce/NYXA_C_chlodna.flac", "emocje": 0.45, "cfg": 0.55, "polton": 0}
+}
