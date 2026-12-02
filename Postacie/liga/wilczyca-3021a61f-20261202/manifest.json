@@ -111,5 +111,7 @@
     }
   ],
   "package_note": null,
-  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
+  "appearance": "samica, szara wilczyca, czarno-fioletowy strój",
+  "same_character_as": "surowy model tripo 7e913a1d — ta sama postać"
 }

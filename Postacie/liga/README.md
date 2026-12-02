@@ -35,20 +35,25 @@ Z Braxhorn Arena: Krov, Miś, Danny, Azrak (oraz Brax — grywalny).
 |---|---|---|---|---|
 | Wilczyca | 45 (na modelu) | tak | tak | [wilczyca-3021a61f-20261202](wilczyca-3021a61f-20261202/) |
 | Lwica | 45 (na modelu) | tak | tak | [lwica-4f12ae60-20261202](lwica-4f12ae60-20261202/) |
-| Zawodniczka V2 | 4 (dane/źródła) | tak | tak | [zawodniczka-v2-20261202](zawodniczka-v2-20261202/) |
+| Gepardzica (Zawodniczka V2) | 4 (dane/źródła) | tak | tak | [zawodniczka-v2-20261202](zawodniczka-v2-20261202/) |
 | Liga 16cbcd75 (próba) | 29 (dane/źródła) | BRAK | BRAK | [zawodniczka-16cbcd75-20261202](zawodniczka-16cbcd75-20261202/) |
 | Dobermanka | 29 (dane NPZ) | tak | tak | [zawodniczka-3a1093f8-20261127](zawodniczka-3a1093f8-20261127/) |
 | f55f1fe4 | 31 (dane NPZ) | BRAK | BRAK | [zawodniczka-f55f1fe4-20261127](zawodniczka-f55f1fe4-20261127/) |
 | Rottweiler | 45 (na modelu) | tak | tak | [rottweiler-9383cfac-20261202](rottweiler-9383cfac-20261202/) |
 | Pantera | 45 (na modelu) | tak | tak | [pantera-81cbf27e-20261202](pantera-81cbf27e-20261202/) |
+| Pitbulka | 45 (na modelu, GLB) | tak | tak | [pitbulka-79145b1e-20261202](pitbulka-79145b1e-20261202/) |
 
 Z Braxhorn Arena: Vexa, Nina (oraz Nyxa — grywalna).
 
-Rottweiler i Pantera: liga ustalona 2.12.2026 po obejrzeniu modeli z paczek (oba kobiece). Właściciel: Rottweiler jest też w wersji męskiej — tej paczki jeszcze nie ma.
+Rottweiler i Pantera: liga ustalona 2.12.2026 po obejrzeniu modeli z paczek (oba kobiece), właściciel potwierdził. Rottweiler „on” to ochroniarz banku (`ochroniarz_banku_5cc1e1e1`, NPC w obsadzie globalnej).
+
+Pitbulka (79145b1e) to osobna zawodniczka — do 2.12 była błędnie dopisana do karty Pitbulla jako „starszy prototyp”.
+
+Każda karta ma pole `appearance` (wygląd z obejrzanego modelu) i, gdzie dotyczy, `same_character_as` (ten sam zawodnik w surowych modelach Tripo / starej szóstce obozu).
 
 ### Razem
 
-12 nowych zawodników + 8 z Braxhorn Arena = 20 (18 rywali oraz Brax i Nyxa jako gracze). Do City fizycznie przeniesieni są dotąd tylko Brax i Nyxa (obóz); pozostała szóstka z Areny czeka na import.
+13 nowych zawodników (4 męska, 9 damska) + 8 z Braxhorn Arena = 21 (19 rywali oraz Brax i Nyxa jako gracze). Do City fizycznie przeniesieni są dotąd tylko Brax i Nyxa (obóz); pozostała szóstka z Areny czeka na import.
 
 ### Do zrobienia
 
@@ -56,7 +61,7 @@ Rottweiler i Pantera: liga ustalona 2.12.2026 po obejrzeniu modeli z paczek (oba
 - Brax i Nyxa jako gracze: pływanie, auto, siadanie i pozostałe zwykłe czynności.
 - Rozmowa i mimika: `zawodniczka-f55f1fe4`, `zawodniczka-16cbcd75`.
 - Zawodniczka V2: na modelu są tylko 4 klipy, 41 ruchów leży jako osobne pliki źródłowe.
-- Pantera, Lwica, Rottweiler, mimika Bulldoga: dane w GLB — do przeniesienia do formatu importowanego przez Unity.
+- Pantera, Lwica, Rottweiler, Pitbulka, mimika Bulldoga: dane w GLB — do przeniesienia do formatu importowanego przez Unity.
 - Odrzucone / poza ligą: stary „Bulldog pakiet częściowy” (właściciel 2.12: „Bulldog jest zły, mam innego”) — nie zapisany. Ochroniarz bez animacji walki — karta w `Postacie/uslugi/ochrona/`, kategoria do potwierdzenia.
 - Nie dotarły jeszcze z folderu właściciela „Nowe postacie” (17 plików): `BRAXHORN_CAMP_TR…NY.zip` (41,2 MB) i `LIGA_V7_BARKI_TEST.zip` (1,8 MB).
 

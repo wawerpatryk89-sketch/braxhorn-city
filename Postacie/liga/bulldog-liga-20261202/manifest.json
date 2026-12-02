@@ -110,5 +110,7 @@
     }
   ],
   "package_note": "BRAXHORN BULLDOG – LIGA, ZAPIS PRAC (NIE FINAL) GLB: 40 klipów ciała + animowane mruganie, szczęka, brwi; geometria wnętrza pyska i 16 zębów. Oryginalna sylwetka i tekstury zachowane, lokalnie zmieniona geometria pyska. FBX: 40 stosów animacji ciała, bez morph targets twarzy. MP4: 40 oddzielnych animacji i zbliżenie mimiki. QA.json: zakres i ograniczenia testów. Chwyty parowe nieukończone; nie zostały włączone. Brak walidacji Unity. Nie jest to zatwierdzony model końcowy.",
-  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
+  "appearance": "buldog, bordowe spodenki",
+  "same_character_as": "surowy model obozu Buldog.zip (9862d6a6) — ta sama postać"
 }

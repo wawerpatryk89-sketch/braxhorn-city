@@ -112,5 +112,7 @@
     }
   ],
   "package_note": null,
-  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
+  "appearance": "goryl, niebiesko-białe spodenki i buty",
+  "same_character_as": "surowy model obozu gorilla.3d.model.zip (de4bf3e9) — ta sama postać"
 }

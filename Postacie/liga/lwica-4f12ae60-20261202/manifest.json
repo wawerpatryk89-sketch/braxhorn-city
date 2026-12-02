@@ -124,5 +124,6 @@
     }
   ],
   "package_note": "Lwica: 42 animacji ciala i 3 mimiki w GLB, 65 kosci, tekstury osadzone. Oryginalny FBX i tekstury w Original. Nie testowano Unity. Nie jest to gotowy prefab; chwyty parowane, fizyczny odrzut i QA pozostaja do wykonania. Nie wszystkie animacje sa identyczne z poprzednim renderem; eksport przeliczony. Szczegoly w manifest.json.",
-  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
+  "appearance": "samica, lwica, żółty top i spodenki, białe buty"
 }

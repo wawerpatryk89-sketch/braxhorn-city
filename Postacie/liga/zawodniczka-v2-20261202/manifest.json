@@ -1,7 +1,7 @@
 {
   "id": "zawodniczka-v2",
   "display_name": null,
-  "working_name": "Zawodniczka V2",
+  "working_name": "Gepardzica (Zawodniczka V2)",
   "category": "liga",
   "league": "damska",
   "date": "2026-12-02",
@@ -71,5 +71,7 @@
     }
   ],
   "package_note": null,
-  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
+  "appearance": "samica, gepardzica/puma, bordowy strój, ogon",
+  "same_character_as": "surowy model tripo ec9d8456 (anthropomorphic cheetah) — ta sama postać"
 }

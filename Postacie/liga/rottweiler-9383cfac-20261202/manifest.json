@@ -125,6 +125,7 @@
   ],
   "package_note": "Rottweiler: 42 animacji ciala i 3 mimiki w GLB, 65 kosci, tekstury osadzone. Oryginalny FBX i tekstury w Original. Nie testowano Unity. Nie jest to gotowy prefab; chwyty parowane, fizyczny odrzut i QA pozostaja do wykonania. Nie wszystkie animacje sa identyczne z poprzednim renderem; eksport przeliczony. Szczegoly w manifest.json.",
   "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
-  "league_basis": "Model z paczki obejrzany 2.12.2026 (render z przodu i z boku): kobieca sylwetka, krótki wiązany top, szorty — to „ona”. Właściciel: Rottweiler istnieje jako on i ona; wersji męskiej w przysłanych paczkach nie ma.",
-  "league_confirmed_by_owner": "2026-12-02 („To są akurat obydwie one”)"
+  "league_basis": "Model z paczki obejrzany 2.12.2026 (render z przodu i z boku): kobieca sylwetka, krótki wiązany top, szorty — to „ona”. Właściciel: Rottweiler istnieje jako on i ona; „on” to ochroniarz banku ochroniarz_banku_5cc1e1e1 (NPC, BRAXHORN_Obsada_globalna_cz3.zip).",
+  "league_confirmed_by_owner": "2026-12-02 („To są akurat obydwie one”)",
+  "appearance": "samica, rottweiler, szary wiązany top BRAXHORN MMA, czarne spodenki, nakolanniki"
 }

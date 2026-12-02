@@ -126,15 +126,10 @@
       "sha256": "445b89694c367391cff06d7308227f970cbf2724e65d482b163f9ff2a504ffac",
       "role": "V17 (bieżąca)",
       "uploaded": false
-    },
-    {
-      "name": "Pitbull_BRAXHORN_model_animacje_mimika.zip",
-      "bytes": 96057323,
-      "sha256": "fdbdb8292f7504c93a276cb5a87e677a9b5d9f217b13803a7930304d5d738f49",
-      "role": "starszy prototyp GLB z 28.11, inny eksport modelu 79145b1e",
-      "uploaded": false
     }
   ],
   "package_note": null,
-  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody."
+  "notes": "Wpis z kontroli plików (struktura, szkielet, tekstury, lista animacji, rozmowa, mimika). Ruch nie był oglądany w Unity. Binaria nie są w GitHub: z sesji Claude nie da się wgrać dużych plików do szkicu „Postacie” — do wgrania przez właściciela lub narzędzie z dostępem. Nie uruchamiać APK bez zgody.",
+  "appearance": "samiec, szary pitbull, czarno-czerwone spodenki, czerwone rękawice i buty",
+  "same_character_as": "surowy model obozu pitbul.zip (db87aab0) — ta sama postać, nowa paczka"
 }
