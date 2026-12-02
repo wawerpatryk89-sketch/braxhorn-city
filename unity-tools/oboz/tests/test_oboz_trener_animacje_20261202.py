@@ -253,5 +253,36 @@ class GwizdekTrenera(unittest.TestCase):
         self.assertIn("ręka w ciele do 0,9 cm (próg 0,5 — jeszcze\n  nie spełniony", r)    # uczciwy stan pomiaru
 
 
+
+class StandardWygladuPostaci(unittest.TestCase):
+    """ZASADY 6.1 (właściciel 18.11: „żadnych błysków świecących”; 2.12.2026, 02:46: „co dotyczy każdej postaci… zero
+    błyszczenia”): połysk 0,00, metaliczność 0, faktura ×1,3 — ustawienie „6 bez odblasku” z pokoju prób."""
+
+    def test_brax_i_nyxa_w_obozie(self):
+        s = (U / "Oboz/Arena/Shaders/SourcePBR.shader").read_text("utf-8")
+        for deklaracja in ('_Gladkosc ("Polysk (standard gry: 0)", Range(0,1)) = 0', '_MetalMnoznik ("Metalicznosc (standard gry: 0)", Range(0,1)) = 0',
+                           '_SilaNormalnych ("Faktura, mapa normalnych (standard gry: 1.3)", Range(0,2)) = 1.3'):
+            self.assertIn(deklaracja, s)
+        # ZASADY 6.2: pokrętła muszą być UŻYTE w liczeniu światła, nie tylko zadeklarowane
+        self.assertIn("o.Metallic = packed.r * _MetalMnoznik;", s)
+        self.assertIn("o.Smoothness = packed.a * _Gladkosc;", s)
+        self.assertIn("n.xy *= _SilaNormalnych;", s)
+        self.assertNotIn("o.Smoothness = packed.a;", s)
+
+    def test_trener(self):
+        c = (U / "Editor/Oboz/BraxObozCharacters.cs").read_text("utf-8")
+        i = c.index('else if (c.id == "trener")')
+        blok = c[i:i + 700]
+        for ustawienie in ('mat.SetFloat("_MetallicScale", 0f);', 'mat.SetFloat("_RoughnessFloor", 1f);', 'mat.SetFloat("_BumpScale", 1.3f);'):
+            self.assertIn(ustawienie, blok)
+        sh = (U / "Oboz/ObozCharacter.shader").read_text("utf-8")
+        self.assertEqual(sh.count("max(.96,_RoughnessFloor)"), 2)       # podłoga szorstkości 1 daje gładkość dokładnie 0
+        self.assertNotIn("_RoughnessFloor,.96)", sh)
+
+    def test_podglad_z_narzedzia_tez_bez_polysku(self):
+        h = (A / "naloz_mixamo.html").read_text("utf-8")
+        self.assertIn("if(m.specular) m.specular.set(0,0,0); if('shininess' in m) m.shininess=0;", h)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -22,8 +22,10 @@ import {FBXLoader} from 'three/addons/loaders/FBXLoader.js'
 const Q=new URLSearchParams(location.search), W=+(Q.get('w')||700), H=+(Q.get('h')||800), WZROST=+(Q.get('wzrost')||1.80)
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setPixelRatio(1); r.setSize(W,H)
 r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping; r.shadowMap.enabled=true; document.body.appendChild(r.domElement)
-const sc=new THREE.Scene(); sc.background=new THREE.Color(0x2a2d34)
-sc.add(new THREE.HemisphereLight(0xffffff,0x555555,1.6)); const sun=new THREE.DirectionalLight(0xfff0dc,2.6); sun.position.set(2,4,3); sun.castShadow=true
+// tlo=<kolor hex>, jasno=<mnożnik światła> — jasne tło i mocniejsze światło do filmów oglądanych na telefonie
+const JASNO=+(Q.get('jasno')||1)
+const sc=new THREE.Scene(); sc.background=new THREE.Color(Q.get('tlo')?parseInt(Q.get('tlo'),16):0x2a2d34)
+sc.add(new THREE.HemisphereLight(0xffffff,0x555555,1.6*JASNO)); const sun=new THREE.DirectionalLight(0xfff0dc,2.6*JASNO); sun.position.set(2,4,3); sun.castShadow=true
 sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5}); sc.add(sun)
 const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x8a8478,roughness:1})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl)
 const L=new FBXLoader(), V=()=>new THREE.Vector3(), K4=()=>new THREE.Quaternion(), ST=180/Math.PI
@@ -43,7 +45,9 @@ const wroc=(m,s)=>{for(const n in m){m[n].position.copy(s[n][0]); m[n].quaternio
 const STOPY=['LeftToeBase','RightToeBase','LeftToe_End','RightToe_End'], najnizej=m=>Math.min(...STOPY.filter(n=>m[n]).map(n=>wp(m[n]).y))
 
 const model=await L.loadAsync('/dane/'+encodeURIComponent(Q.get('model')))
-const siatki=[]; model.traverse(o=>{ if(o.isMesh){o.castShadow=true; o.frustumCulled=false; if(o.isSkinnedMesh)siatki.push(o); if(o.material&&o.material.map)o.material.map.colorSpace=THREE.SRGBColorSpace} })
+const siatki=[]; model.traverse(o=>{ if(o.isMesh){o.castShadow=true; o.frustumCulled=false; if(o.isSkinnedMesh)siatki.push(o); if(o.material&&o.material.map)o.material.map.colorSpace=THREE.SRGBColorSpace
+  // STANDARD GRY DLA KAŻDEJ POSTACI (ZASADY 6.1, właściciel 18.11 i 2.12.2026, 02:46): zero połysku, zero metalu, faktura ×1,3
+  for(const m of (Array.isArray(o.material)?o.material:[o.material])){ if(!m) continue; if(m.specular) m.specular.set(0,0,0); if('shininess' in m) m.shininess=0; if('metalness' in m) m.metalness=0; if('roughness' in m) m.roughness=1; if(m.normalScale) m.normalScale.set(1.3,1.3); m.needsUpdate=true } } })
 const os=new THREE.Group(); os.add(model); sc.add(os); os.updateMatrixWorld(true)
 { const m=mapa(model); os.quaternion.setFromUnitVectors(wp(m.Head).sub(wp(m.Hips)).normalize(),new THREE.Vector3(0,1,0)); os.updateMatrixWorld(true)
   const p=kier(m,'LeftFoot','LeftToeBase'); if(p.z<0){ os.quaternion.premultiply(K4().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI)); os.updateMatrixWorld(true) } }

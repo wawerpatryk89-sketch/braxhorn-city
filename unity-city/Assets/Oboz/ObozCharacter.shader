@@ -36,10 +36,10 @@ Shader "Braxhorn/ObozCharacter"
    // Identical UVs and original per-channel scalar factors are retained.
    float2 mr = tex2D(_PackedMR,IN.uv_MainTex).rg;
    o.Metallic=saturate(mr.r*_MetallicScale);
-   o.Smoothness=1-clamp(mr.g,_RoughnessFloor,.96);
+   o.Smoothness=1-clamp(mr.g,_RoughnessFloor,max(.96,_RoughnessFloor));
    #else
    o.Metallic=saturate(tex2D(_MetallicTex,IN.uv_MainTex).r*_MetallicScale);
-   o.Smoothness=1-clamp(tex2D(_RoughnessTex,IN.uv_MainTex).r,_RoughnessFloor,.96);
+   o.Smoothness=1-clamp(tex2D(_RoughnessTex,IN.uv_MainTex).r,_RoughnessFloor,max(.96,_RoughnessFloor));
    #endif
    o.Metallic*=1-hand;o.Smoothness=lerp(o.Smoothness,.22,hand);
    o.Occlusion=1;o.Emission=0;o.Alpha=1;

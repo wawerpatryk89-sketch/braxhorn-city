@@ -215,6 +215,14 @@ public static partial class BraxObozCharacters
             mat.SetFloat("_RoughnessFloor", .67f);
             mat.SetFloat("_BumpScale", .78f);
         }
+        else if (c.id == "trener")
+        {
+            // STANDARD GRY DLA KAŻDEJ POSTACI (właściciel 18.11, ZASADY 6.1 „6 bez odblasku”; 2.12.2026, 02:46: „zero
+            // błyszczenia”): połysk 0,00 (podłoga szorstkości 1 → gładkość 0), metaliczność 0, faktura ×1,3.
+            mat.SetFloat("_MetallicScale", 0f);
+            mat.SetFloat("_RoughnessFloor", 1f);
+            mat.SetFloat("_BumpScale", 1.3f);
+        }
         var props = new[] { "_MainTex", "_BumpMap", "_RoughnessTex", "_MetallicTex" };
         var paths = new[] { c.colorPath, c.normalPath, c.roughnessPath, c.metallicPath };
         // Keep all original source maps. Only the reviewed pilot Monika uses

@@ -36,6 +36,16 @@ node unity-tools/oboz/animacje/naloz_mixamo.js <model.fbx> <zadania.json> <szer>
 "pomiary":[klip.fbx, …], "raport":"plik.json"}`. `x_szkieletu` ≠ 0 rysuje obok surowy szkielet klipu (żółte kreski) —
 niezależny wzorzec pozy. Przeglądarka: zmienna `BRAX_CHROMIUM` albo domyślna Playwrighta. Pliki czytane tylko z dysku.
 
+## Obraz z narzędzia to NIE obraz z gry
+
+Właściciel 2.12.2026, 02:45: „czy to będzie tak samo jak w tym twoim wyrenderowanym na pewno?” — **nie ma takiej
+gwarancji.** Narzędzie rysuje przeglądarką (three.js), własnym światłem; gra rysuje Unity, a ruch nakłada Humanoid.
+Narzędzie służy do układania ruchu i pomiarów (długości kości, wejście w ciało). Wygląd i ruch do akceptacji
+właściciel ogląda w **pokoju prób** — osobnym, lekkim buildzie do testów postaci (właściciel 16.11; workflow
+`postacie-proba.yml` na gałęzi Areny; tryb filmu z prawdziwego silnika albo lekki APK). Trenera, Braxa i Nyxy z obozu
+w pokoju prób jeszcze nie ma. Podgląd trzyma standard wyglądu postaci (ZASADY 6.1: połysk 0, metal 0, faktura ×1,3;
+parametry `tlo`, `jasno`, `fov` do filmów na telefon).
+
 ## Trener — stan na 2.12.2026 (`trener_pomiary_20261202.json`)
 
 27 klipów z paczki `BRAXHORN_CAMP_TRENER_MODEL_ANIMACJE_ODCHUDZONY.zip`, model 65 kości, 18 576 trójkątów, wzrost 1,80 m:
