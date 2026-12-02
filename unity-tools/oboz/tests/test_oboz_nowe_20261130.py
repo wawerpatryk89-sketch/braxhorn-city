@@ -41,15 +41,44 @@ def czytaj_byd2(plik):
     return hdr, siatki
 
 
+def rowne_byd2(a, b, tol=1e-6):
+    """Te same nagłówki, nazwy, liczby wierzchołków i indeksy; wierzchołki równe z tolerancją."""
+    import numpy as np
+    def siatki(plik):
+        with gzip.open(plik, "rb") as f:
+            d = f.read()
+        n = struct.unpack_from("<i", d, 4)[0]
+        hdr = d[8:8 + n]
+        o = 8 + n; ile = struct.unpack_from("<i", d, o)[0]; o += 4
+        out = []
+        for _ in range(ile):
+            nazwy = []
+            for _ in range(2):
+                k = struct.unpack_from("<i", d, o)[0]; o += 4; nazwy.append(d[o:o + k]); o += k
+            nv, ni = struct.unpack_from("<ii", d, o); o += 8
+            V = np.frombuffer(d, np.float32, nv * 14, o); o += nv * 14 * 4
+            I = d[o:o + ni * 4]; o += ni * 4
+            out.append((nazwy, V, I))
+        return hdr, out
+    ha, A = siatki(a); hb, B = siatki(b)
+    if ha != hb or len(A) != len(B):
+        return False
+    for (na, Va, Ia), (nb, Vb, Ib) in zip(A, B):
+        if na != nb or Ia != Ib or Va.shape != Vb.shape or not np.allclose(Va, Vb, atol=tol, rtol=0):
+            return False
+    return True
+
+
 class ObozNowe(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy"), "generator wymaga numpy (szybkie CI go nie ma); lokalnie test działa")
     def test_pliki_w_repo_rowne_generatorowi(self):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run([sys.executable, str(NOWE / "oboz_nowe.py"), tmp, "gra", str(GEN / "srednie.json")],
                            check=True, capture_output=True)
+            # porównanie liczb, nie bajtów: numpy różnych wersji zapisuje inaczej wartości rzędu 1e-18 (2.12.2026)
             for c in CZESCI:
-                self.assertEqual((Path(tmp) / "czesci" / (c + ".bin")).read_bytes(), (GEN / "czesci" / (c + ".bin")).read_bytes(),
-                                 "gen/czesci/%s.bin nieaktualny — uruchom oboz_nowe.py gen gra gen/srednie.json" % c)
+                self.assertTrue(rowne_byd2(Path(tmp) / "czesci" / (c + ".bin"), GEN / "czesci" / (c + ".bin")),
+                                "gen/czesci/%s.bin nieaktualny — uruchom oboz_nowe.py gen gra gen/srednie.json" % c)
             for f in ("paleta.json", "punkty_gra.json"):
                 self.assertEqual(json.loads((Path(tmp) / f).read_text()), json.loads((GEN / f).read_text()), f)
 

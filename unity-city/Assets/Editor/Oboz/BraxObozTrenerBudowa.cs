@@ -14,7 +14,15 @@ using Object = UnityEngine.Object;
 public static class BraxObozTrenerBudowa
 {
     const string Root = "Assets/Source/Prywatne/Oboz/";
-    public const string Model = Root + "characters/trener/tripo_convert_282e043e-6e24-4ac7-87ba-7ccd4fa0f7e1.fbx";
+    public const string ModelBezMimiki = Root + "characters/trener/tripo_convert_282e043e-6e24-4ac7-87ba-7ccd4fa0f7e1.fbx";
+    // Paczka V4 (2.12.2026): ten sam trener z mimiką od GPT — kształty MouthOpen_V4 i Blink_V4, 7 części wnętrza ust.
+    public const string ModelMimika = Root + "characters/trener/trener_mimika_v4.fbx";
+    public static string Model { get { return File.Exists(ModelMimika) ? ModelMimika : ModelBezMimiki; } }
+    // Kolory części wnętrza ust z GLB od GPT (baseColorFactor, liniowe), w kolejności materiałów: jama, dziąsło, zęby ×4, warga wewn.
+    static readonly Color[] WnetrzeUst = {
+        new Color(.0152f, .0048f, .0065f), new Color(.0976f, .0242f, .0262f), new Color(.6445f, .5520f, .4020f), new Color(.6105f, .5149f, .3763f),
+        new Color(.5647f, .4678f, .3372f), new Color(.5029f, .3968f, .2961f), new Color(.1500f, .0307f, .0343f) };
+    static readonly int[] WnetrzeTrojkaty = { 80, 80, 640, 1280, 1280, 3200, 80 };
     const string Tekstury = Root + "characters/trener/tekstury/trainer_character_3d_model_";
     const string Animacje = Root + "animations/trener/TrainerCamp_";
     public const float Wzrost = 1.80f;
@@ -51,6 +59,44 @@ public static class BraxObozTrenerBudowa
             roughnessPath = Tekstury + "roughness.png", metallicPath = Tekstury + "metallic.png",
             realHeight = Wzrost, hasGloves = false, glovesVerified = true, sourceIssues = new string[0], clips = klipy.ToArray()
         };
+    }
+
+    /// Mimika trenera z paczki V4: części wnętrza ust dostają własne kolory (CreateCached daje całej postaci materiał skóry),
+    /// a skrypt ruchu twarzy — kształty MouthOpen_V4 (mówienie) i Blink_V4 (mruganie). Paczka bez mimiki = bez zmian.
+    static void ZalozMimike(GameObject postac)
+    {
+        foreach (var smr in postac.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            var m = smr.sharedMesh;
+            if (!m) continue;
+            int usta = m.GetBlendShapeIndex("MouthOpen_V4"), mrug = m.GetBlendShapeIndex("Blink_V4");
+            if (usta < 0 && mrug < 0) continue;
+            var mats = smr.sharedMaterials;
+            if (m.subMeshCount > 1 && mats.Length > 0 && mats[0])
+            {
+                var shader = mats[0].shader;
+                var nowe = new Material[m.subMeshCount];
+                nowe[0] = mats[0];
+                for (int s = 1; s < m.subMeshCount; s++)
+                {
+                    int tri = (int)(m.GetIndexCount(s) / 3);
+                    int k = s - 1 < WnetrzeUst.Length && WnetrzeTrojkaty[s - 1] == tri ? s - 1 : tri >= 600 ? 2 : 0;
+                    var mat = new Material(Shader.Find("Braxhorn/Oboz Postac Areny") ?? shader) { name = "Trener — wnętrze ust " + s + " (standard gry)" };
+                    mat.SetColor("_Color", WnetrzeUst[k].gamma);
+                    if (mat.HasProperty("_Gladkosc")) mat.SetFloat("_Gladkosc", 0f);
+                    if (mat.HasProperty("_MetalMnoznik")) mat.SetFloat("_MetalMnoznik", 0f);
+                    if (mat.HasProperty("_SilaNormalnych")) mat.SetFloat("_SilaNormalnych", 0f);
+                    nowe[s] = mat;
+                }
+                smr.sharedMaterials = nowe;
+            }
+            var ruch = smr.gameObject.GetComponent<BraxObozTwarzRuch>();
+            if (!ruch) ruch = smr.gameObject.AddComponent<BraxObozTwarzRuch>();
+            ruch.skora = smr; ruch.kto = "TRENER"; ruch.usta = usta; ruch.mruganie = mrug; ruch.silaMowy = .85f;
+            Debug.Log("BRAXHORN_OBOZ_TRENER mimika: MouthOpen_V4=" + usta + " Blink_V4=" + mrug + ", podsiatek " + m.subMeshCount);
+            return;
+        }
+        BraxBuildQuality.Warn("OBOZ_TRENER bez mimiki — model bez kształtów MouthOpen_V4/Blink_V4 (paczka bez mimiki)");
     }
 
     /// <summary>Stawia trenera w scenie i podłącza go do gracza, worków, tarcz i ringów. Zwraca null, gdy trenera nie ma.</summary>
@@ -95,6 +141,7 @@ public static class BraxObozTrenerBudowa
             postac.transform.SetParent(root.transform, false);   // lokalna skala i podniesienie stóp z BraxObozCharacters zostają
             var kapsula = root.AddComponent<CapsuleCollider>(); kapsula.height = wys; kapsula.radius = promien; kapsula.center = Vector3.up * wys * .5f;
 
+            ZalozMimike(postac);
             var trener = root.AddComponent<BraxObozTrener>();
             trener.klipy = postac.GetComponent<Animation>(); trener.gracz = gracz; trener.walka = walka;
             trener.worki = info.bags.Where(b => b).Select(b => b.transform).ToArray();

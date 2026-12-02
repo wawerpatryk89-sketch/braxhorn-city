@@ -60,9 +60,53 @@ TEKSTURY = {
 }
 PNG = b"\x89PNG\r\n\x1a\n"
 
+# PACZKA V4 — trener z mimiką od GPT (właściciel 2.12.2026, 03:58: „Tu jest mimika trenera, którą stworzył ChatGPT”).
+# Model GLB (BRAXHORN_CAMP_Trener_Mimika_V4.glb) przeniesiony 1:1 do FBX w Blenderze 5.3 (Claude, 2.12.2026): ta sama siatka,
+# szkielet Mixamo 65 kości (nazwy mixamorig:…), kształty MouthOpen_V4 i Blink_V4, 8 materiałów (skóra + 7 części wnętrza ust);
+# tekstury z GLB jako osobne PNG (szorstkość = kanał G, metal = kanał B mapy metallicRoughness), 27 klipów jak w paczce właściciela.
+# Pierwszeństwo przed paczką bez mimiki, gdy leży w którymś szkicu.
+NAME_V4 = "BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip"
+BYTES_V4 = 25231629
+SHA256_V4 = "85a399f9edbec96f03d86973035314522337673b7670259a29133d17dd6bbc87"
+MODEL_V4 = "trener_mimika_v4.fbx"
+
 
 def spis() -> set[str]:
     return {"Model/" + MODEL} | {"Animacje/" + k + ".fbx" for k in KLIPY}
+
+
+def spis_v4() -> set[str]:
+    return ({"Model/" + MODEL_V4} | {"Model/tekstury/" + t for t in TEKSTURY} |
+            {"Animacje/" + k + ".fbx" for k in KLIPY})
+
+
+def zainstaluj_v4(paczka: Path, cel: Path = TARGET) -> dict:
+    if not paczka.is_file() or paczka.stat().st_size != BYTES_V4 or sha_pliku(paczka) != SHA256_V4:
+        raise ValueError("Paczka trenera V4: inny rozmiar albo SHA-256 niż przygotowana 2.12.2026")
+    with zipfile.ZipFile(paczka) as z:
+        nazwy = z.namelist()
+        if len(nazwy) != len(set(nazwy)) or set(nazwy) != spis_v4():
+            raise ValueError("Paczka trenera V4: spis plików inny niż uzgodniony")
+        if z.testzip() is not None:
+            raise ValueError("Paczka trenera V4: błąd CRC")
+        pliki: dict[str, bytes] = {"characters/trener/" + MODEL_V4: z.read("Model/" + MODEL_V4)}
+        for t, (w, h) in TEKSTURY.items():
+            b = z.read("Model/tekstury/" + t)
+            if b[:8] != PNG or struct.unpack(">II", b[16:24]) != (w, h):
+                raise ValueError(t + ": nie PNG " + str((w, h)))
+            pliki["characters/trener/tekstury/" + t] = b
+        for k in KLIPY:
+            pliki["animations/trener/" + k + ".fbx"] = z.read("Animacje/" + k + ".fbx")
+    for kat in ("characters/trener", "characters/trener/tekstury", "animations/trener"):
+        (cel / kat).mkdir(parents=True, exist_ok=True)
+        meta(cel / kat, kat, katalog=True)
+    for wzgl, bajty in pliki.items():
+        (cel / wzgl).write_bytes(bajty)
+        meta(cel / wzgl, wzgl)
+    raport = {"paczka": NAME_V4, "sha256": SHA256_V4, "pliki": len(pliki), "klipy": len(KLIPY), "mimika": ["MouthOpen_V4", "Blink_V4"],
+              "bajty": sum(len(b) for b in pliki.values())}
+    print("BRAXHORN_OBOZ_TRENER_ZAINSTALOWANY " + json.dumps(raport, ensure_ascii=False))
+    return raport
 
 
 def sha_pliku(path: Path) -> str:
@@ -131,15 +175,19 @@ def zainstaluj(paczka: Path, cel: Path = TARGET) -> dict:
     return raport
 
 
-def zasob(repo: str) -> tuple[dict, str] | None:
+def zasob(repo: str) -> tuple[dict, str, str] | None:
+    wydania = {}
     for ident, tag in WYDANIA:
         proc = subprocess.run(["gh", "api", f"repos/{repo}/releases/{ident}"], capture_output=True, text=True, check=True)
         wydanie = json.loads(proc.stdout)
         if not wydanie.get("draft") or wydanie.get("tag_name") != tag:
             raise ValueError("Wydanie " + tag + " nie jest prywatnym szkicem — nie pobieram")
-        a = next((a for a in wydanie.get("assets", []) if a.get("name") == NAME and a.get("size") == BYTES), None)
-        if a:
-            return a, tag
+        wydania[tag] = wydanie
+    for nazwa, rozmiar in ((NAME_V4, BYTES_V4), (NAME, BYTES)):
+        for _, tag in WYDANIA:
+            a = next((a for a in wydania[tag].get("assets", []) if a.get("name") == nazwa and a.get("size") == rozmiar), None)
+            if a:
+                return a, tag, nazwa
     return None
 
 
@@ -152,20 +200,21 @@ def main() -> int:
     a = ap.parse_args()
     try:
         if a.command == "lokalnie":
-            zainstaluj(Path(a.zip), a.target)
+            plik = Path(a.zip)
+            (zainstaluj_v4 if plik.name == NAME_V4 else zainstaluj)(plik, a.target)
             return 0
         z = zasob(a.repo)
         if z is None:
-            print("::warning::BRAXHORN_OBOZ_TRENER_BRAK paczki " + NAME + " w szkicach " + ", ".join(t for _, t in WYDANIA) +
+            print("::warning::BRAXHORN_OBOZ_TRENER_BRAK paczki " + NAME_V4 + " ani " + NAME + " w szkicach " + ", ".join(t for _, t in WYDANIA) +
                   " — obóz powstanie bez trenera")
             return 0
-        z, tag = z
+        z, tag, nazwa = z
         if a.command == "preflight":
-            print("BRAXHORN_OBOZ_TRENER_PREFLIGHT=PASS private_draft=True")
+            print("BRAXHORN_OBOZ_TRENER_PREFLIGHT=PASS private_draft=True paczka=" + nazwa)
             return 0
         with tempfile.TemporaryDirectory(prefix="brx-trener-") as tmp:
-            subprocess.run(["gh", "release", "download", tag, "--repo", a.repo, "--pattern", NAME, "--dir", tmp], check=True)
-            zainstaluj(Path(tmp) / NAME, a.target)
+            subprocess.run(["gh", "release", "download", tag, "--repo", a.repo, "--pattern", nazwa, "--dir", tmp], check=True)
+            (zainstaluj_v4 if nazwa == NAME_V4 else zainstaluj)(Path(tmp) / nazwa, a.target)
         return 0
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError, json.JSONDecodeError) as e:
         # trener jest dodatkiem: błąd paczki nie może zatrzymać buildu obozu

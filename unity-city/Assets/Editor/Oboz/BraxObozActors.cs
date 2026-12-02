@@ -165,6 +165,8 @@ public static class BraxObozActors
         }
         if (!standard) BraxBuildQuality.Warn("OBOZ_POSTAC_STANDARD brak shadera „Braxhorn/Oboz Postac Areny” — " + nazwa + " z połyskiem z mapy");
         Debug.Log("BRAX_POSTAC obóz: " + nazwa + " — materiałów BEZ standardu: " + bezStandardu);
+        // MIMIKA NA GEOMETRII (2.12.2026): usta z zębami i wnętrzem pyska, powieki — dane z unity-tools/oboz/twarz (eksport.py)
+        BraxObozMimika.Zaloz(rig, def.id, nazwa);
         float height = wzrost * K;
         body = root.AddComponent<CharacterController>(); body.height = height; body.radius = .3f * K;
         body.center = Vector3.up * height * .5f; body.stepOffset = .25f * K; body.skinWidth = .035f; body.slopeLimit = 48f;
