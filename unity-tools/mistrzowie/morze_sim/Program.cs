@@ -9,6 +9,11 @@
 // shared by two triangles, its outer edge the patch's four sides corner to corner - the far sea meets it there - and its
 // inner edge only round dry land).
 //   dotnet run -- --wyspa grunt.f32 out_field.f32 out_water.json
+// The sea's bed (2.12, owner: "jest tafla ... A pod spodem nie ma nic?"): the real BraxChampionsDnoMorza on the real beach - the
+// bed over the sea's cells, the harbour dredged, the quay walls taken down to it, the swimming zones; checks: every
+// triangle faces up, the bed under the field's bed and never under the safety net, no zone over wading water, the beach's
+// wet sand meets the bed, the quay walls reach it. Writes the meshes for the picture (dno_render.js).
+//   dotnet run -- --dno Foundation.json out.json
 using System;
 using System.IO;
 using System.Linq;
@@ -21,6 +26,7 @@ static class Program
     static int Main(string[] args)
     {
         if (args.Length > 0 && args[0] == "--wyspa") return Wyspa(args);
+        if (args.Length > 0 && args[0] == "--dno") return Dno(args);
         var doc = JsonDocument.Parse(File.ReadAllText(args[0])).RootElement;
         float sea = float.NaN;
         foreach (var m in doc.GetProperty("meshes").EnumerateArray())
@@ -172,6 +178,88 @@ static class Program
         if (args.Length > 3)
             File.WriteAllText(args[3], "{\"p\":[" + string.Join(",", v.Select(q => $"{q.x:R},{q.y:R},{q.z:R}")) + "],\"t\":[" + string.Join(",", t) + "]}");
         Console.WriteLine(fails == 0 ? "WYSPA_SIM OK" : "WYSPA_SIM FAILED " + fails);
+        return fails == 0 ? 0 : 1;
+    }
+
+    static int Dno(string[] args)
+    {
+        var doc = JsonDocument.Parse(File.ReadAllText(args[1])).RootElement;
+        float sea = float.NaN; float sx0 = float.MaxValue, sz0 = float.MaxValue, sx1 = float.MinValue, sz1 = float.MinValue;
+        var siatki = new System.Collections.Generic.List<(string role, float[] p, int[] t)>();
+        foreach (var m in doc.GetProperty("meshes").EnumerateArray())
+        {
+            string role = m.GetProperty("role").GetString();
+            if (role != "sea" && role != "sand_dry" && role != "sand_wet" && role != "quay_wall" && !role.StartsWith("quay")) continue;
+            var p = m.GetProperty("positions").EnumerateArray().Select(e => e.GetSingle()).ToArray();
+            var t = m.GetProperty("triangles").EnumerateArray().Select(e => e.GetInt32()).ToArray();
+            siatki.Add((role, p, t));
+            if (role == "sea")
+            {
+                if (float.IsNaN(sea)) sea = p[1];
+                for (int i = 0; i < p.Length; i += 3) { sx0 = Math.Min(sx0, p[i]); sx1 = Math.Max(sx1, p[i]); sz0 = Math.Min(sz0, p[i + 2]); sz1 = Math.Max(sz1, p[i + 2]); }
+            }
+        }
+        var b = new BraxChampionsMorzeBrzeg(sx0 - 8f, sz0 - 8f, sx1 + 8f, sz1 + 40f, 1024, 512, sea);
+        foreach (var (role, p, t) in siatki)
+        {
+            if (role != "sand_dry" && role != "sand_wet") continue;
+            Vector3 V(int i) => new Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+            for (int i = 0; i + 2 < t.Length; i += 3) b.Piasek(V(t[i]), V(t[i + 1]), V(t[i + 2]));
+        }
+        b.Licz();
+        float hx = float.MaxValue;
+        foreach (var (role, p, t) in siatki) if (role == "quay_wall") for (int i = 0; i < p.Length; i += 3) hx = Math.Min(hx, p[i]);
+        var korekta = BraxChampionsDnoMorza.Pogleb(hx, sea);
+        var maska = BraxChampionsDnoMorza.Maska(b, siatki.Where(s => s.role == "sea" || s.role == "sand_wet").Select(s => (s.p, s.t)));
+        var dno = BraxChampionsDnoMorza.Siatka(b, BraxChampionsDnoMorza.WodaMaski(b, maska), korekta);
+        var fv = new System.Collections.Generic.List<Vector3>(); var ft = new System.Collections.Generic.List<int>();
+        foreach (var (role, p, t) in siatki) if (role == "quay_wall") BraxChampionsDnoMorza.Fartuch(p, t, (x, z) => BraxChampionsDnoMorza.DnoW(b, x, z, korekta), fv, ft);
+        Console.WriteLine($"DNO_SIM sea={sea} cells={dno.komorek} triangles={dno.t.Count / 3} vertices={dno.v.Count} bed={dno.min:F2}..{dno.max:F2} harbourFrom={hx:F0} zones={dno.strefy.Count} skirts={ft.Count / 6}");
+        int fails = 0;
+        if (dno.komorek < 1000) fails += Fail("too few sea cells " + dno.komorek);
+        for (int i = 0; i + 2 < dno.t.Count; i += 3)
+        {
+            var n = Vector3.Cross(dno.v[dno.t[i + 1]] - dno.v[dno.t[i]], dno.v[dno.t[i + 2]] - dno.v[dno.t[i]]);
+            if (n.y <= 0f) { fails += Fail("a bed triangle faces down at " + dno.v[dno.t[i]].x + "," + dno.v[dno.t[i]].z); break; }
+        }
+        if (dno.min < BraxChampionsDnoMorza.Najnizej - 1e-3f) fails += Fail("the bed under the safety net: " + dno.min);
+        foreach (var z in dno.strefy)
+        {
+            if (z.y1 > sea + BraxChampionsDnoMorza.NadWoda + 1e-3f || z.x1 <= z.x0 || z.z1 <= z.z0) { fails += Fail("a bad zone"); break; }
+        }
+        // no zone over wading water: at each zone's corners (inset) the bed is deeper than Brodzenie
+        int plytkie = 0;
+        foreach (var z in dno.strefy)
+            foreach (var (x, zz) in new[] { (z.x0 + 1f, z.z0 + 1f), (z.x1 - 1f, z.z1 - 1f), ((z.x0 + z.x1) * .5f, (z.z0 + z.z1) * .5f) })
+                if (BraxChampionsDnoMorza.DnoW(b, x, zz, korekta) + BraxChampionsDnoMorza.Pod > sea - BraxChampionsDnoMorza.Brodzenie + .3f) plytkie++;
+        if (plytkie > 0) fails += Fail(plytkie + " zone points over wading water");
+        // across the beach at x = 420: the wet sand's lowest edge and the bed under it
+        {
+            float minWet = float.MaxValue, zWet = 0f;
+            foreach (var (role, p, t) in siatki) if (role == "sand_wet") for (int i = 0; i < p.Length; i += 3) if (Math.Abs(p[i] - 420f) < 6f && p[i + 1] < minWet) { minWet = p[i + 1]; zWet = p[i + 2]; }
+            float bed = BraxChampionsDnoMorza.DnoW(b, 420f, zWet, korekta);
+            Console.WriteLine($"DNO_SIM at x=420 the wet sand ends at y={minWet:F2} (z={zWet:F1}), the bed under it y={bed:F2}; 30 units out {BraxChampionsDnoMorza.DnoW(b, 420f, zWet - 30f, korekta):F2}, 100 out {BraxChampionsDnoMorza.DnoW(b, 420f, zWet - 100f, korekta):F2}");
+            if (bed > minWet - .05f || bed < minWet - .6f) fails += Fail("the bed does not meet the wet sand: " + bed + " vs " + minWet);
+        }
+        if (ft.Count == 0) fails += Fail("no quay skirts");
+        float skirtLow = fv.Count > 0 ? fv.Min(v => v.y) : 0f;
+        Console.WriteLine($"DNO_SIM quay skirts {ft.Count / 6}, down to y={skirtLow:F2}");
+        if (args.Length > 2)
+        {
+            var sb = new System.Text.StringBuilder(); var ci = System.Globalization.CultureInfo.InvariantCulture;
+            void Siatka(string nazwa, System.Collections.Generic.IList<float> v, System.Collections.Generic.IList<int> t)
+            {
+                sb.Append("{\"name\":\"" + nazwa + "\",\"v\":[" + string.Join(",", v.Select(x => x.ToString("0.###", ci))) + "],\"t\":[" + string.Join(",", t) + "]},");
+            }
+            sb.Append("{\"sea\":" + sea.ToString(ci) + ",\"meshes\":[");
+            Siatka("dno", dno.v.SelectMany(v => new[] { v.x, v.y, v.z }).ToList(), dno.t);
+            Siatka("fartuch", fv.SelectMany(v => new[] { v.x, v.y, v.z }).ToList(), ft);
+            foreach (var (role, p, t) in siatki) if (role != "sea") Siatka(role, p, t);
+            foreach (var (role, p, t) in siatki) if (role == "sea") Siatka("sea", p, t);
+            sb.Length--; sb.Append("],\"zones\":[" + string.Join(",", dno.strefy.Select(z => "[" + string.Join(",", new[] { z.x0, z.y0, z.z0, z.x1, z.y1, z.z1 }.Select(x => x.ToString("0.##", ci))) + "]")) + "]}");
+            File.WriteAllText(args[2], sb.ToString());
+        }
+        Console.WriteLine(fails == 0 ? "DNO_SIM OK" : "DNO_SIM FAILED " + fails);
         return fails == 0 ? 0 : 1;
     }
 }

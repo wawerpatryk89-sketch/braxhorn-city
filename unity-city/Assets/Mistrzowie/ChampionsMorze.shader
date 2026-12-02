@@ -57,7 +57,7 @@ Shader "Braxhorn/ChampionsMorze"
         {
             Tags { "LightMode"="ForwardBase" }
             ZWrite On
-            Cull Back
+            Cull Off      // (2.12) seen from below too: the sheet's underside (VFACE in frag)
             CGPROGRAM
             #pragma target 3.0
             #pragma vertex vert
@@ -149,13 +149,29 @@ Shader "Braxhorn/ChampionsMorze"
                 return lerp(grad, probe, ok);
             }
 
-            half4 frag(v2f i) : SV_Target
+            half4 frag(v2f i, float facing : VFACE) : SV_Target
             {
                 // full precision for world positions, time and derivatives on GLES3
                 float2 w = i.world.xz;
                 float3 eye = _WorldSpaceCameraPos.xyz - i.world;
                 float dist = max(length(eye), .001);
                 float3 V = eye / dist;
+                // (owner 2.12 04:05 "jest tafla, taka kurwa pasek ... A pod spodem nie ma nic?") the sheet seen FROM BELOW
+                // (a swimmer's or a diver's camera under the water, BraxChampionsDnoMorza): the sky only in the bright window
+                // straight up (Snell's window, 48.6 degrees round the vertical, its rim trembling with the ripples), past it
+                // the surface mirrors the deep water - never the empty sky through the sea
+                if (facing < 0)
+                {
+                    float cz = saturate(-V.y);
+                    float rip = tex2D(_Szum, w / 9 + _Time.y * float2(.013, .008)).g;
+                    float okno = smoothstep(.62, .70, cz + (rip - .5) * .06);
+                    float3 amb0 = ShadeSH9(float4(0, 1, 0, 1)), sun0 = _LightColor0.rgb * saturate(normalize(_WorldSpaceLightPos0.xyz).y);
+                    float3 spod = _Gleboka.rgb * (sun0 + amb0) * .55;
+                    float3 okienko = Niebo(float3(-V.x * .35, 1, -V.z * .35), 2) * float3(.75, .92, .98);
+                    half4 u = half4(lerp(spod, okienko, okno), 1);
+                    UNITY_APPLY_FOG(i.fogCoord, u);
+                    return u;
+                }
                 float2 f = Pole(w, 0);
                 float d = f.x;
                 float depth = max(i.world.y - f.y, 0);

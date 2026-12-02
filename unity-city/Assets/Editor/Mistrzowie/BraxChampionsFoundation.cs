@@ -330,6 +330,9 @@ public static class BraxChampionsFoundation
                 }
             }
             Debug.Log("A1_PLAZA shallows="+BraxChampionsPlaza.Plycizny+" foamStripsReplaced="+foamStrips+" sand=ChampionsPiasek sea=ChampionsMorze");
+            // (owner 2.12 04:05 "jest tafla, taka kurwa pasek ... A pod spodem nie ma nic?") the sea's bed, the quay walls to it
+            // and swimming in the sea (BraxChampionsDnoMorza)
+            Optional("dno morza i pływanie (miasto)",()=>BraxChampionsDnoMorza.Miasto(root,BraxChampionsPlaza.PoleMiasta,d.meshes,seaLevel,materials["sand_dry"],materials.TryGetValue("quay_wall",out var qw)?qw:null));
             BraxChampionsGrass.AddClumps(root,materials["grass"]);
             var vegetation=new GameObject("Zielen - ziemia i trawniki poza chodnikami").transform;vegetation.SetParent(root,false);
             BraxChampionsPalmTrunk.Reset();

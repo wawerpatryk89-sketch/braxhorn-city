@@ -335,6 +335,8 @@ public static class BraxChampionsHorizon
             mesh.RecalculateNormals(); var bounds = mesh.bounds; bounds.Expand(new Vector3(0, 1, 0)); mesh.bounds = bounds;
             AssetDatabase.CreateAsset(mesh, Out + "/Meshes/champions_horizon_sea.asset");
             Renderer(root.transform, "far sea to the horizon", mesh, sea); parts++;
+            // (2.12) under it a floor and the water to swim in (BraxChampionsDnoMorza)
+            BraxChampionsFoundation.Optional("dno dalekiego morza i pływanie", () => BraxChampionsDnoMorza.Dalekie(root.transform, q, SeaLevel * k));
             Debug.Log("CHAMPIONS_HORIZON_SEA pieces=" + q.Count + (otwor is Vector4 h ? " island hole=(" + h.x + "," + h.y + ")-(" + h.z + "," + h.w + ")" : "") +
                       (wschod is Vector4 hw ? " seafront hole=(" + hw.x + "," + hw.y + ")-(" + hw.z + "," + hw.w + ")" : ""));
         }

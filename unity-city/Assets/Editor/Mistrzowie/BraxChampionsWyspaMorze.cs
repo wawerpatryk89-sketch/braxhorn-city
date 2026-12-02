@@ -72,5 +72,7 @@ public static class BraxChampionsWyspaMorze
                   " landTexels=" + pole.komorekLadu + " triangles=" + Trojkaty + " dryCells=" + dry + " (owner 23.11: the island alone in the open sea, real waves to its beach)");
         if (pole.Odcinki == 0) BraxBuildQuality.Warn("DO POPRAWKI WYSPA_MORZE_NO_WATERLINE the island's ground never crosses the sea level");
         BraxChampionsPlaza.SzumMorza(g, pole, 1f, null, "WILLA 2 | szum morza, fale i mewy");                       // 24.11 the beach's sounds
+        // (2.12) the bed under the island's water and swimming round it (BraxChampionsDnoMorza)
+        BraxChampionsFoundation.Optional("dno morza wyspy", () => BraxChampionsDnoMorza.Willa(g, "WILLA 2 | dno morza i pływanie", pole, sea * K, "dno_morza_wyspa"));
     }
 }

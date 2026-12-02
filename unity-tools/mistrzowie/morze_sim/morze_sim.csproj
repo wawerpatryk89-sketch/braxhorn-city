@@ -13,5 +13,6 @@
     <Compile Include="Program.cs" />
     <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsMorzeBrzeg.cs" />
     <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsWyspaWoda.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsDnoMorza.cs" />
   </ItemGroup>
 </Project>

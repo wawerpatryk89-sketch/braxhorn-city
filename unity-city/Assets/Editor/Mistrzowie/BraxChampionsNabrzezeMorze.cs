@@ -77,5 +77,7 @@ public static class BraxChampionsNabrzezeMorze
         if (pole.Odcinki == 0) BraxBuildQuality.Warn("DO POPRAWKI NABRZEZE_MORZE_NO_WATERLINE the seafront's ground never crosses the sea level");
         // 24.11 the beach's sounds; the surf softer in the window's side fade, as the shader's _Boki
         BraxChampionsPlaza.SzumMorza(g, pole, 0f, w => Mathf.SmoothStep(0f, 1f, Mathf.Min(w.x - d.x0 * K, d.x1 * K - w.x) / (Boki * K)), "WILLA 3 | szum morza, fale i mewy");
+        // (2.12) the bed under the private beach's water and swimming there (BraxChampionsDnoMorza)
+        BraxChampionsFoundation.Optional("dno morza przy prywatnej plaży", () => BraxChampionsDnoMorza.Willa(g, "WILLA 3 | dno morza i pływanie", pole, sea * K, "dno_morza_nabrzeze"));
     }
 }
