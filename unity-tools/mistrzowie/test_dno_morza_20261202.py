@@ -79,6 +79,26 @@ class DnoMorza(unittest.TestCase):
         for t in ("float okno = smoothstep(.62, .70, cz", "_Gleboka.rgb", "Niebo(", "UNITY_APPLY_FOG(i.fogCoord, u);", "return u;"):
             self.assertIn(t, spod)
 
+    def test_under_the_sea_the_water_is_all_round(self):
+        # 04:47 "woda ma być wodą, kurwa, a nie tylko naniesiona na górę. Jak zanurkujesz, ma być woda"
+        pw = (ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsPodWoda.cs").read_text(encoding="utf-8")
+        for t in ('pod = true; morze = z.basinId == "morze"; break;', "Morze(pod && morze, cam);",
+                  "RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = morzeKolor; RenderSettings.fogDensity = morzeGestosc;",
+                  "cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = morzeKolor;",
+                  "RenderSettings.fog = fogByl; RenderSettings.fogColor = fogKolor; RenderSettings.fogDensity = fogGest; RenderSettings.fogMode = fogTryb;",
+                  "tloKam.clearFlags = clearByl; tloKam.backgroundColor = tloByl;", "c.a *= .5f;"):
+            self.assertIn(t, pw)
+        self.assertIn("Morze(false, null);", pw)                                   # out of the water (or switched off): as it was
+        self.assertIn('s.basinId = "morze";', DNO)
+        self.assertIn("var pw = g.AddComponent<BraxChampionsPodWoda>(); pw.ekran = Zaslona();", DNO)   # the sea has it without the aquapark
+        # the fog is the region's own mode (its shader variants are built): the horizon's fog is ExponentialSquared too
+        self.assertIn("FogMode.ExponentialSquared", (ED / "BraxChampionsHorizon.cs").read_text(encoding="utf-8"))
+        # the sand under the water: red lost with depth, the caustics on it; above the water unchanged
+        pia = (ROOT / "unity-city/Assets/Mistrzowie/ChampionsPiasek.shader").read_text(encoding="utf-8")
+        pod = pia[pia.index("float gl = max(-h, 0);"):]
+        for t in ("if (gl > 0)", "exp(-gl * float3(.30, .085, .055))", "min(c1, c2)", "o.Emission = o.Albedo * caus * 1.3 * podW;"):
+            self.assertIn(t, pod)
+
 
 if __name__ == "__main__":
     unittest.main()

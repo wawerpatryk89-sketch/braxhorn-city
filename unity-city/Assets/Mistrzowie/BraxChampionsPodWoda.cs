@@ -9,9 +9,16 @@ using UnityEngine;
 //   swimming code, animations and touch controls are not changed.
 // - when the camera itself is under a pool's surface, a blue veil (Braxhorn/ChampionsPodWodaEkran) covers the screen and
 //   joins the water body drawn by Braxhorn/ChampionsPoolVolume: under the water everything is water.
+// - (owner 2.12 04:47 "woda ma być wodą, kurwa, a nie tylko naniesiona na górę. Jak zanurkujesz, ma być woda") under the
+//   SEA's surface (a zone of BraxChampionsDnoMorza, basinId "morze") the water is all round the camera: the scene's fog
+//   becomes the water (its colour, thick: the bed, the quay walls, the hulls, everything fades into the water with its
+//   distance - 20-30 m of sight, as in a clear sea), the camera's background too (no sky past the far clip), the veil
+//   lighter (the fog gives the depth, the veil the light from above); everything put back as it was out of the water.
 public sealed class BraxChampionsPodWoda : MonoBehaviour
 {
     public Material ekran;
+    public Color morzeKolor = new Color(.05f, .27f, .33f);
+    public float morzeGestosc = .045f;
     // the dive (world units the surface is lowered by): the floor stops the body long before
     public static float Glebokosc { get; private set; }
     public static bool Pod { get; private set; }
@@ -21,9 +28,11 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
 
     static BraxChampionsPodWoda jedyny;
     GameObject zaslona; Camera dlaKamery; bool trzyma; GUIStyle st; float stRozmiar;
+    MeshRenderer zaslonaR; Material ekranMorza;
+    bool wMorzu, fogByl; Color fogKolor, tloByl; float fogGest; FogMode fogTryb; CameraClearFlags clearByl; Camera tloKam;
 
     void OnEnable() { if (!jedyny) jedyny = this; }
-    void OnDisable() { if (jedyny == this) { jedyny = null; Glebokosc = 0f; Pod = false; } if (zaslona) zaslona.SetActive(false); }
+    void OnDisable() { if (jedyny == this) { jedyny = null; Glebokosc = 0f; Pod = false; Morze(false, null); } if (zaslona) zaslona.SetActive(false); }
 
     bool Plywa => Time.time < PlywaDo;
 
@@ -63,7 +72,7 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
     {
         if (jedyny != this) return;
         var cam = Camera.main;
-        bool pod = false;
+        bool pod = false, morze = false;
         if (cam)
         {
             var p = cam.transform.position;
@@ -73,16 +82,50 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
                 var b = z.Obszar;
                 if (p.y >= z.waterSurface.position.y - .02f || p.y < b.min.y - 1f) continue;
                 if (p.x < b.min.x - .5f || p.x > b.max.x + .5f || p.z < b.min.z - .5f || p.z > b.max.z + .5f) continue;
-                pod = true; break;
+                pod = true; morze = z.basinId == "morze"; break;
             }
         }
         Pod = pod;
-        if (pod && ekran)
+        Morze(pod && morze, cam);
+        var veil = pod && morze ? EkranMorza() : ekran;
+        if (pod && veil)
         {
             if (!zaslona || dlaKamery != cam) Zaslona(cam);
+            if (zaslonaR && zaslonaR.sharedMaterial != veil) zaslonaR.sharedMaterial = veil;
             if (!zaslona.activeSelf) zaslona.SetActive(true);
         }
         else if (zaslona && zaslona.activeSelf) zaslona.SetActive(false);
+    }
+
+    // the sea's veil: the pool's, half as dense (the fog does the depth)
+    Material EkranMorza()
+    {
+        if (ekranMorza || !ekran) return ekranMorza ? ekranMorza : ekran;
+        ekranMorza = new Material(ekran) { name = ekran.name + " (morze)" };
+        foreach (var n in new[] { "_Top", "_Bottom" })
+            if (ekranMorza.HasProperty(n)) { var c = ekranMorza.GetColor(n); c.a *= .5f; ekranMorza.SetColor(n, c); }
+        return ekranMorza;
+    }
+
+    // under the sea: the fog is the water, the background the water's colour; out of it all as it was
+    void Morze(bool w, Camera cam)
+    {
+        if (w == wMorzu) return;
+        wMorzu = w;
+        if (w)
+        {
+            fogByl = RenderSettings.fog; fogKolor = RenderSettings.fogColor; fogGest = RenderSettings.fogDensity; fogTryb = RenderSettings.fogMode;
+            // ExponentialSquared: the region's own fog mode (its shader variants are in the build)
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = morzeKolor; RenderSettings.fogDensity = morzeGestosc;
+            tloKam = cam;
+            if (cam) { clearByl = cam.clearFlags; tloByl = cam.backgroundColor; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = morzeKolor; }
+        }
+        else
+        {
+            RenderSettings.fog = fogByl; RenderSettings.fogColor = fogKolor; RenderSettings.fogDensity = fogGest; RenderSettings.fogMode = fogTryb;
+            if (tloKam) { tloKam.clearFlags = clearByl; tloKam.backgroundColor = tloByl; }
+            tloKam = null;
+        }
     }
 
     // a quad drawn straight in clip space by its shader: whole screen whatever the camera's field of view
@@ -98,7 +141,7 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
         mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
         mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 100000f);
         zaslona.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var r = zaslona.AddComponent<MeshRenderer>();
+        var r = zaslona.AddComponent<MeshRenderer>(); zaslonaR = r;
         r.sharedMaterial = ekran;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
         zaslona.SetActive(false);

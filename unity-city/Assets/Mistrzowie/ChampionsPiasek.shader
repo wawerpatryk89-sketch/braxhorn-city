@@ -9,6 +9,10 @@
 // - jasny, kremowy piasek plaży (średnia suchego 216,205,186 sRGB).
 // 30.11 (właściciel: "piasek ma się zapadać pod nogami"): kopia materiału na dno odcisku buta (BraxChampionsSandSteps) ma
 // _Ubity: ubity piasek jest ciemniejszy i trochę gładszy niż sypki wokół; domyślnie (1, 0) bez zmiany.
+// 2.12 (właściciel 04:47: "woda ma być wodą ... Jak zanurkujesz, ma być woda"): piasek POD WODĄ (dno morza,
+// BraxChampionsDnoMorza, i mokry piasek pod lustrem) widziany przez nurka: światło przez wodę traci czerwień i zieleń z
+// głębokością (dno coraz bardziej niebieskozielone i ciemniejsze), a po dnie tańczą jasne siatki światła (kaustyki, ten sam
+// szum co w morzu). Nad wodą bez zmian.
 Shader "Braxhorn/ChampionsPiasek"
 {
     Properties
@@ -66,6 +70,18 @@ Shader "Braxhorn/ChampionsPiasek"
             o.Normal = normalize(lerp(float3(0, 0, 1), nn, .8));
             o.Metallic = 0;
             o.Albedo *= _Ubity.x;
+            // under the sea's surface: the light through the water (red lost first) and the caustics dancing on the bed
+            float gl = max(-h, 0);
+            if (gl > 0)
+            {
+                float podW = saturate(gl / .08);
+                float3 T = exp(-gl * float3(.30, .085, .055));
+                float c1 = tex2D(_Szum, w / 3.1 + _Time.y * float2(.021, .013)).r;
+                float c2 = tex2D(_Szum, w / 3.7 - _Time.y * float2(.017, -.019)).r;
+                float caus = smoothstep(.45, .8, min(c1, c2)) * exp(-gl * .12);
+                o.Albedo = lerp(o.Albedo, o.Albedo * T, podW);
+                o.Emission = o.Albedo * caus * 1.3 * podW;
+            }
             o.Smoothness = saturate(lerp(.08, .62, wk) + _Ubity.y);
             o.Occlusion = 1;
             o.Alpha = 1;

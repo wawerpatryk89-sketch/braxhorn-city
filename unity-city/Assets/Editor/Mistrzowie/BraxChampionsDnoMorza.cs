@@ -23,7 +23,11 @@ using UnityEngine.Rendering;
 //     NURKUJ dive and the blue veil when the camera is under the surface, BraxChampionsPodWoda) over every cell where the
 //     water is deeper than 0.8 (shallower the player wades on the bed), and over the far sea;
 //   - the sheet seen FROM BELOW (ChampionsMorze, VFACE): the bright window of the sky straight up, the deep water's colour
-//     at a slant - no more empty sky through the sea.
+//     at a slant - no more empty sky through the sea;
+//   - (04:47 "woda ma być wodą, kurwa, a nie tylko naniesiona na górę. Jak zanurkujesz, ma być woda") UNDER the sea the
+//     water is all round the camera (BraxChampionsPodWoda): the scene's fog becomes the water - everything fades into its
+//     colour with distance, 20-30 m of sight - the background the water's colour, the veil lighter; the sand under the
+//     water (ChampionsPiasek) loses its red with depth and the caustics dance on it.
 // The geometry is plain arithmetic (no Unity objects): unity-tools/mistrzowie/morze_sim builds it from the real Foundation.
 public static class BraxChampionsDnoMorza
 {
@@ -238,6 +242,18 @@ public static class BraxChampionsDnoMorza
         }
     }
 
+    /// <summary>The veil under the water (Braxhorn/ChampionsPodWodaEkran), as the aquapark's.</summary>
+    public static Material Zaslona()
+    {
+        var sh = Shader.Find("Braxhorn/ChampionsPodWodaEkran");
+        if (!sh) { BraxBuildQuality.Warn("DO POPRAWKI DNO_MORZA_ZASLONA Braxhorn/ChampionsPodWodaEkran"); return null; }
+        var w = new Material(sh) { name = "Morze: zasłona pod wodą" }; w.renderQueue = 4000;
+        string path = Out + "/Materials/morze_pod_woda_zaslona.mat";
+        var old = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (old) { EditorUtility.CopySerialized(w, old); UnityEngine.Object.DestroyImmediate(w); return old; }
+        AssetDatabase.CreateAsset(w, path); return w;
+    }
+
     public static Material Piasek()
     {
         var m = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/sand_dry.mat");
@@ -261,6 +277,10 @@ public static class BraxChampionsDnoMorza
         var korekta = hx < float.MaxValue ? Pogleb(hx, sea) : null;
         var dno = Siatka(pole, WodaMaski(pole, Maska(pole, wodne)), korekta);
         var g = Postaw(root, "MORZE | dno i pływanie (właściciel 2.12: pod taflą ma być woda i dno)", dno, sea, piasek, "dno_morza_miasto");
+        // (04:47 "Jak zanurkujesz, ma być woda") the dive and the water round the camera under the sea: the region's
+        // BraxChampionsPodWoda (NURKUJ, the veil, under the sea the fog as the water) - its own here too, so the sea has it
+        // whether the aquapark is built or not (one acts: the first enabled)
+        var pw = g.AddComponent<BraxChampionsPodWoda>(); pw.ekran = Zaslona();
         // the quay walls to the bed
         var v = new List<Vector3>(); var t = new List<int>();
         foreach (var m in mury) Fartuch(m.positions, m.triangles, (x, z) => DnoW(pole, x, z, korekta), v, t);
