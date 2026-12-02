@@ -194,7 +194,11 @@ class Puls(unittest.TestCase):
         nova = SRC[SRC.index("static void Nova("):SRC.index("static void Zewnatrz2(")]
         self.assertIn('AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Source/Claude/Nova/" + plik)', nova)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PULS_NOVA_BRAK: "', nova)
-        self.assertIn('Nova("dj_mixer.glb"', SRC); self.assertNotIn('Nova("laser_light.glb"', SRC)     # (the board: no lasers on the desk; R1's on the truss)
+        # (2.12 01:07 "nie ma nic, żeby konsoleta stała, cały sprzęt DJ-a") NOVA's flat two-box mixer gave way to the DJ's own
+        # set made from code: four CDJ-class players, a four-channel mixer, a laptop, two booth monitors
+        self.assertNotIn('Nova("dj_mixer.glb"', SRC); self.assertNotIn('Nova("laser_light.glb"', SRC)     # (the board: no lasers on the desk; R1's on the truss)
+        for f in ("static void OdtwarzaczDJ(", "static void MikserDJ(", "static void LaptopDJ("):
+            self.assertIn(f, SRC)
         for f in ("dj_mixer.glb", "laser_light.glb", "CREDITS.md"):
             self.assertTrue((ROOT / "unity-city/Assets/Source/Claude/Nova" / f).is_file(), f)
 
@@ -452,8 +456,8 @@ class Puls(unittest.TestCase):
         self.assertLess(float(m.group(2)), .6)                                    # amber, not white
         # the DJ's station 1 : 1 with the board (19:40 "ma być 1 do 1. Inaczej nie puszczę"), measured on the board's hall
         # (the stage with its steps 310 px, the desk 210 x 57 px, the stage's lip 25 px): a straight black desk 12 x 2.8 m
-        # on the stage's front - 20 white slats in a framed panel on each side, his mural 3 : 1 in the middle; the NOVA mixer on its
-        # top, the DJ on a 1.5 m riser behind it, steps 3.4 m beside it
+        # on the stage's front - 20 white slats in a framed panel on each side, his mural 3 : 1 in the middle; the DJ's set on its
+        # top, the DJ on a 1.75 m riser behind it, steps 3.4 m beside it
         self.assertIn("public const float KonX0 = 16f, KonX1 = 24f, KonH = 2.8f, KonSchod = 2.25f;", SRC)
         self.assertAlmostEqual((24 - 16) * 1.5 / (24 * 1.0), 210 / 310 * .75, delta=.05)        # the desk ~ half the stage
         self.assertAlmostEqual(2.8 / 1.2, 57 / 25, delta=.1)                                  # its face 2.3 stage lips (the board)
@@ -462,9 +466,15 @@ class Puls(unittest.TestCase):
         # konsola_srodek over the face's whole height in its middle, never stretched
         for t in ("strzalka = .8f, glab = .8f", "R = (cieciwa * cieciwa * .25f + strzalka * strzalka) / (2f * strzalka)", "const int seg = 24;",
                   "for (int i = 0; i < 20; i++)", "float bok = kh - .2f, fc = bok * .5f / R", 'Obraz("konsola_srodek")',
-                  "KB(b, czern, xa, xa + .08f, StageH, StageH + kh + top, zc0, zc1);",          # 20:00 the ends closed back past the riser
-                  'Nova("dj_mixer.glb"', "KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);"):
+                  # (2.12 01:07 "tam nie ma jak wejść") the cheeks that shut the DJ in are gone; the riser 1.75 m (the top 1.11 m
+                  # over his feet) follows the desk's arc, a flight of 10 x 17.5 cm each side, gold rails; the set on the top
+                  "const float pod = 1.75f, rzB = 27.6f, st = .175f, tr = .28f / Skala, sz0 = 26.55f, sz1 = 27.25f;",
+                  "KB(b, obudowa, xa, xb, StageH, StageH + pod, za, rzB);", "for (int k = 0; k < 10; k++)",
+                  "foreach (float dx in gracze) { var (pp, qq) = Na(dx, .30f); OdtwarzaczDJ(b, pp, qq); }",
+                  "MikserDJ(b, pp, qq);", "LaptopDJ(b, pp, qq);", "Kolumna(b, Gora, pp + Vector3.up * (.02f + 1.22f * sm * .5f), qq.eulerAngles.y, -8f, sm);"):
             self.assertIn(t, kon)
+        self.assertNotIn("KB(b, czern, xa, xa + .08f, StageH, StageH + kh + top, zc0, zc1);", kon)
+        self.assertAlmostEqual(1.2 + 2.8 + .06 - (1.2 + 1.75), 1.11, delta=.005)          # the work top over the DJ's feet
         import math
         R = (12 ** 2 / 4 + .8 ** 2) / (2 * .8)
         self.assertAlmostEqual(R - math.sqrt(R * R - 36), .8, delta=1e-6)               # the arc's ends 0.8 m behind its middle

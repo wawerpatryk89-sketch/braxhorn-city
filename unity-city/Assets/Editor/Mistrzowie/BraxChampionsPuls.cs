@@ -92,6 +92,7 @@ public static class BraxChampionsPuls
                     ledBialy, ledCieply, panelFiolet, ekran, asfalt, chodnik, kraweznik, trawa, granit, farba, dach, czolo, lamelaTlo, dywanW, roleta, plac;
     static Material[] snop, plama, poswiata;
     static Material czoloK, marmurBar, plamaCiepla, plamaFiolet, drewno, polkaTlo, obudowa, guma, stozek, kopulka;
+    static Material ekranDj, ledZielony, ledPomarancz;                                   // (2.12 01:07) the DJ's set: its screens, play and cue
     static Material[] szklo;
     static Material fuga, szkloDrzwi, szkloBal, kafel, ziemia, welurC, orzech, blatStol, dywanObszycie, szafkaWc, skora;
     // (owner 18:55-18:58, the board side by side: "nic nie jest podobne") the board's rooms' own finishes: the corridor's dark
@@ -225,6 +226,9 @@ public static class BraxChampionsPuls
         }
         polkaTlo.SetFloat("_SunIntensity", 0f);
         ekran = BraxChampionsHarbour.Surface("puls_ekran", new Color(.06f, .02f, .10f), .25f, 0f, new Color(.10f, .03f, .18f));        // the stage's LED wall, dark violet
+        ekranDj = BraxChampionsHarbour.Surface("puls_ekran_dj", new Color(.05f, .09f, .16f), .2f, 0f, new Color(.20f, .45f, .85f));      // the players' and the laptop's screens
+        ledZielony = BraxChampionsHarbour.Surface("puls_led_zielony", new Color(.2f, 1f, .4f), .3f, 0f, new Color(.25f, 1.1f, .4f));      // PLAY, the meters
+        ledPomarancz = BraxChampionsHarbour.Surface("puls_led_pomarancz", new Color(1f, .6f, .15f), .3f, 0f, new Color(1.2f, .55f, .1f)); // CUE, the meters' peak
         asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
         if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("puls_asfalt", "clean_asphalt", 3f, Color.white);
         chodnik = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/paving.mat");
@@ -2107,7 +2111,7 @@ public static class BraxChampionsPuls
             Pas(czern, R, y0, y1, t0, t1);                                                     // the face
             b.Quad(czern, Luk(t1, rw, y0), Luk(t1, rw, y1), Luk(t0, rw, y1), Luk(t0, rw, y0));  // the back
             Pas(czern, R + .04f, y1, y1 + top, t0, t1);                                        // the top's lip
-            b.Quad(czern, Luk(t0, R + .04f, y1 + top), Luk(t0, rw - .02f, y1 + top), Luk(t1, rw - .02f, y1 + top), Luk(t1, R + .04f, y1 + top));   // its top
+            b.Quad(obudowa, Luk(t0, R + .04f, y1 + top), Luk(t0, rw - .02f, y1 + top), Luk(t1, rw - .02f, y1 + top), Luk(t1, R + .04f, y1 + top));   // its top: (2.12 01:07) the DJ's work surface, a black rubber mat as on a club's booth (the stone read grey under the gear's light)
             b.Quad(czern, Luk(t1, R + .04f, y1), Luk(t1, R, y1), Luk(t0, R, y1), Luk(t0, R + .04f, y1));                                          // its overhang's underside
             Pas(ledBialy, R + .046f, y1 + .015f, y1 + top - .015f, t0, t1);                    // the top's white edge
             Pas(ledMagenta, R + .01f, y0 + .01f, y0 + .04f, t0, t1);                           // the foot's magenta line
@@ -2119,14 +2123,15 @@ public static class BraxChampionsPuls
             if (tk < 0f) b.Quad(czern, Luk(tk, rw, y0), Luk(tk, rw, y1 + top), Luk(tk, R + .04f, y1 + top), Luk(tk, R + .04f, y0));
             else b.Quad(czern, Luk(tk, R + .04f, y0), Luk(tk, R + .04f, y1 + top), Luk(tk, rw, y1 + top), Luk(tk, rw, y0));
         }
-        // (20:00) the desk's ends wrap back: a black cheek 12 cm at each end from the arc's back to behind the riser, as tall
-        // as the desk, a white edge on its top - the riser and its stairs are never seen from the floor
-        foreach (float sg in new[] { -1f, 1f })
+        // (20:00) the desk's ends were wrapped back by black cheeks 2.6 m tall to behind the riser - (2.12 01:07 "tam nie ma jak
+        // wejść, kurwa, człowiek") they shut the DJ in: gone. The ends are finished instead: a white frame round each end face
+        // and a magenta line at its foot, as the front
+        foreach (float tk in new[] { -th, th })
         {
-            var e0 = Luk(sg * th, rw, 0f); float xc = (e0.x - BX0) / Skala, zc0 = (e0.z - BZ0) / Skala, zc1 = StageZ1 - .3f;
-            float xa = sg < 0f ? xc : xc - .08f;
-            KB(b, czern, xa, xa + .08f, StageH, StageH + kh + top, zc0, zc1);
-            B(b, ledBialy, xa - .005f, xa + .085f, StageH + kh + top, StageH + kh + top + .012f, zc0, zc1);
+            Vector3 ea(float r, float y) => Luk(tk, r, y);
+            float rr = R + .04f, ri = rw;
+            b.Tube(ledBialy, ea(rr - .03f, y0 + .06f), ea(rr - .03f, y1 + top - .03f), .012f, 6); b.Tube(ledBialy, ea(ri + .03f, y0 + .06f), ea(ri + .03f, y1 + top - .03f), .012f, 6);
+            b.Tube(ledBialy, ea(rr - .03f, y1 + top - .03f), ea(ri + .03f, y1 + top - .03f), .012f, 6); b.Tube(ledMagenta, ea(rr - .03f, y0 + .03f), ea(ri + .03f, y0 + .03f), .015f, 6);
         }
         // his picture in the middle: a square as tall as the face (less 10 cm a side), in a thin white frame
         float bok = kh - .2f, fc = bok * .5f / R, py0 = y0 + .1f, py1 = py0 + bok;
@@ -2164,16 +2169,80 @@ public static class BraxChampionsPuls
             }
         }
         W.Lampa("PULS | konsola DJ", P(20f, StageH + 1.5f, kz - 1.4f) * K, 1.0f, 9f * K, new Color(1f, .82f, .58f)); Lampy++;
-        Nova("dj_mixer.glb", "PULS scena | mikser DJ (klub NOVA)", P(20f, StageH + kh + top, kz + glab * .5f / Skala), 180f, 1.7f);
-        // the DJ's riser 1.5 m behind the desk (clear of its arc), black with a magenta line on its lip, and its stairs
-        // behind it towards the stage's wall (9 risers of 16.7 cm, 28 cm treads), hidden behind the desk and its cheeks
-        const float pod = 1.5f; float kx0 = KonX0, kx1 = KonX1, rz0 = kz + (R - Mathf.Sqrt(R * R - 4.5f * 4.5f) + glab + .05f) / Skala, rz1 = rz0 + 1.2f;
-        KB(b, czern, kx0 + 1f, kx1 - 1f, StageH, StageH + pod, rz0, rz1);
-        B(b, ledMagenta, kx0 + 1f, kx1 - 1f, StageH + pod - .03f, StageH + pod - .01f, rz1, rz1 + .012f);
-        for (int k = 0; k < 9; k++)                                                          // (20:00) behind it, inside the cheeks
+        // (2.12 01:07 "nie ma miejsca na konsolę ... nie ma nic, żeby konsoleta stała, cały sprzęt DJ-a ... tam nie ma jak
+        // wejść") THE DJ'S BOOTH MADE WORKABLE, measured as a club's: the desk's top (0.80 m deep, 2.86 m over the stage) is the
+        // work surface, so the DJ's floor is 1.75 m over the stage - the top at 1.11 m over his feet (a booth's 0.95-1.10 m), the
+        // whole of him from the waist up seen from the hall. The riser follows the desk's arc (strips of 0.75 m, its front 1 cm
+        // off the desk's back), 9 m wide (X 17..23) and 2.6-3.0 m deep to Z 27.6, black rubber (the PA's coat), a magenta
+        // line round its edge, a gold rail 1.0 m round its back and sides; up to it from the stage's floor a flight each side
+        // (10 risers of 17.5 cm, treads 28 cm, 1.05 m wide, magenta noses, a gold hand rail), clear of the desk's ends. The NOVA
+        // mixer (a flat 2-box model) is replaced by the set below.
+        const float pod = 1.75f, rzB = 27.6f, st = .175f, tr = .28f / Skala, sz0 = 26.55f, sz1 = 27.25f;
+        float ZTylu(float xp) { var wx = P(xp, 0f, 0f).x; float t = (float)Math.Asin(Mathf.Clamp((wx - Ck.x) / rw, -1f, 1f)); return (Ck.z - rw * Mathf.Cos(t) - BZ0) / Skala; }
+        for (int i = 0; i < 12; i++)
         {
-            const float bieg = .28f / Skala; float za = rz1 + k * bieg;
-            KB(b, czern, 19.2f, 20.8f, StageH, StageH + pod * (9 - k) / 10f, za, za + bieg);
+            float xa = 17f + i * .5f, xb = xa + .5f, za = Mathf.Max(ZTylu(xa), ZTylu(xb)) + .01f / Skala;
+            KB(b, obudowa, xa, xb, StageH, StageH + pod, za, rzB);
+        }
+        B(b, ledMagenta, 17f, 23f, StageH + pod - .03f, StageH + pod - .01f, rzB, rzB + .01f);
+        foreach (float xs in new[] { 17f, 23f }) B(b, ledMagenta, xs < 20f ? xs - .01f : xs, xs < 20f ? xs : xs + .01f, StageH + pod - .03f, StageH + pod - .01f, ZTylu(xs), rzB);
+        foreach (float sg in new[] { -1f, 1f })
+        {
+            float xe = sg < 0f ? 17f : 23f;                                                   // the riser's edge the flight meets
+            for (int k = 0; k < 10; k++)
+            {
+                float xo = xe + sg * (10 - k) * tr, xi = xe + sg * (9 - k) * tr;             // step k from the bottom
+                KB(b, obudowa, Mathf.Min(xo, xi), Mathf.Max(xo, xi), StageH, StageH + (k + 1) * st, sz0, sz1);
+                Led(b, ledMagenta, xo - sg * .004f, (k + 1) * st - .015f + StageH, sz0, xo - sg * .004f, (k + 1) * st - .015f + StageH, sz1);
+            }
+            // the hand rail on the flight's back side, from its foot to the riser, 0.9 m over the noses
+            float xb0 = xe + sg * 10 * tr;
+            b.Tube(zloto, P(xb0, StageH + st + .9f, sz1 - .03f), P(xe, StageH + pod + .9f, sz1 - .03f), .02f, 8);
+            foreach (var (xx, yy) in new[] { (xb0, StageH + st), (xe, StageH + pod) }) b.Tube(zloto, P(xx, yy, sz1 - .03f), P(xx, yy + .9f, sz1 - .03f), .018f, 8);
+        }
+        // the gold rail round the riser's back and sides (1.0 m), open where the flights come up
+        {
+            float ry = StageH + pod, rh = 1.0f; Vector3 Pt(float x, float z, float y) => P(x, y, z);
+            void Odcinek(Vector3 a2, Vector3 e2)
+            {
+                b.Tube(zloto, a2 + Vector3.up * rh, e2 + Vector3.up * rh, .02f, 8);
+                int n = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a2, e2) / 1.4f));
+                for (int k = 0; k <= n; k++) { var pp = Vector3.Lerp(a2, e2, (float)k / n); b.Tube(zloto, pp, pp + Vector3.up * rh, .016f, 8); }
+                b.Tube(zloto, a2 + Vector3.up * rh * .5f, e2 + Vector3.up * rh * .5f, .01f, 6);
+                var c2 = (a2 + e2) * .5f + Vector3.up * rh * .5f; var dl = e2 - a2;
+                W.Kolizja(c2 * K, new Vector3(Mathf.Abs(dl.x) + .05f, rh, Mathf.Abs(dl.z) + .05f) * K, Quaternion.identity);
+            }
+            Odcinek(Pt(17.03f, ZTylu(17f) + .03f, ry), Pt(17.03f, sz0, ry));
+            Odcinek(Pt(17.03f, sz1, ry), Pt(17.03f, rzB - .02f, ry));
+            Odcinek(Pt(17.03f, rzB - .02f, ry), Pt(22.97f, rzB - .02f, ry));
+            Odcinek(Pt(22.97f, rzB - .02f, ry), Pt(22.97f, sz1, ry));
+            Odcinek(Pt(22.97f, sz0, ry), Pt(22.97f, ZTylu(23f) + .03f, ry));
+        }
+        // the desk's back to the DJ: a warm light strip under its top's edge
+        for (int i = 0; i < seg; i++)
+        {
+            float t0 = -th + i * 2f * th / seg, t1 = t0 + 2f * th / seg;
+            b.Quad(ledCieply, Luk(t1, rw - .003f, y1 - .04f), Luk(t1, rw - .003f, y1 - .015f), Luk(t0, rw - .003f, y1 - .015f), Luk(t0, rw - .003f, y1 - .04f));
+        }
+        // THE DJ'S SET on the desk's top, made from code as the region's stools are, measured on the club standard (a Pioneer
+        // CDJ-3000 329 x 453 x 118 mm, jog wheel 206 mm, a 9" screen; a DJM-A9 mixer 396 x 463 x 108 mm): four players either
+        // side of a four-channel mixer, 30 cm from the DJ's edge, a laptop on its stand right of them, two booth monitors at
+        // the set's ends turned to his head; each part square to the arc where it stands
+        {
+            float yTop = y1 + top;
+            (Vector3 p, Quaternion q) Na(float dx, float d)
+            { float r = rw + d, t = (float)Math.Asin(Mathf.Clamp(dx / r, -1f, 1f)); return (Luk(t, r, yTop), Quaternion.Euler(0f, -t * Mathf.Rad2Deg, 0f)); }
+            float[] gracze = { -.885f, -.545f, .545f, .885f };
+            foreach (float dx in gracze) { var (pp, qq) = Na(dx, .30f); OdtwarzaczDJ(b, pp, qq); }
+            { var (pp, qq) = Na(0f, .30f); MikserDJ(b, pp, qq); }
+            { var (pp, qq) = Na(1.34f, .33f); LaptopDJ(b, pp, qq); }
+            foreach (float dx in new[] { -1.62f, 1.62f })
+            {
+                var (pp, qq) = Na(dx, .48f); const float sm = .42f;
+                b.RoundedBox(czern, pp + Vector3.up * .01f, new Vector3(.32f, .02f, .28f), .005f, qq, 1);          // a pad under it
+                Kolumna(b, Gora, pp + Vector3.up * (.02f + 1.22f * sm * .5f), qq.eulerAngles.y, -8f, sm);
+            }
+            W.Lampa("PULS | konsola DJ (nad sprzętem)", Na(0f, -.4f).p * K + Vector3.up * 1.6f * K, .4f, 3.5f * K, new Color(1f, .9f, .78f)); Lampy++;   // soft, from over the DJ: the gear lit, the black top not washed grey
         }
         // THE SOUND SYSTEM (owner 17:52): Naglosnienie - two big mains flown from the stage's truss, a stack of two subs and a
         // top each side of the stage's front, fills under the galleries at the back and the sides; the drivers' cones move
@@ -2514,6 +2583,66 @@ public static class BraxChampionsPuls
     /// <summary>A cabinet (see Naglosnienie): o = the middle of its front (nominal world), turned by yaw, tilted down by
     /// pochyl, every size times s (the hall is built at 1.5 x: its PA is too); `sufit` (world y): a main's cables go up to
     /// it, a hung top's yoke and pipe. The layout numbers below are the cabinet's own metres at s = 1.</summary>
+    // ---- THE DJ'S SET (2.12 01:07), local frame: the origin on the desk's top under the unit's middle, +z to the DJ
+    /// <summary>A CDJ-3000-class player, 329 x 453 x 118 mm: a black metal body with a matt top, a 9" screen tilted at its far
+    /// end, the 206 mm jog wheel in a white light ring with its centre display, PLAY (green) and CUE (orange) by the DJ, the
+    /// tempo fader on the right, eight hot cue pads in a row.</summary>
+    static void OdtwarzaczDJ(BraxChampionsMeshBatch b, Vector3 o, Quaternion q)
+    {
+        const float W = .329f, H = .118f, D = .453f;
+        Vector3 L(float x, float y, float z) => o + q * new Vector3(x, y, z);
+        b.RoundedBox(kopulka, L(0f, H * .5f, 0f), new Vector3(W, H, D), .012f, q, 2);
+        b.RoundedBox(obudowa, L(0f, H + .001f, 0f), new Vector3(W - .02f, .002f, D - .02f), .001f, q, 1);
+        var qs = q * Quaternion.Euler(-12f, 0f, 0f);
+        b.RoundedBox(czern, L(0f, H + .012f, -.14f), new Vector3(.225f, .018f, .15f), .004f, qs, 1);
+        b.RoundedBox(ekranDj, L(0f, H + .022f, -.14f), new Vector3(.20f, .002f, .125f), .001f, qs, 1);
+        var j = L(0f, H, .065f);
+        b.Cylinder(ledBialy, j, .106f, .006f, 32, q, true);
+        b.Cylinder(obudowa, j + q * Vector3.up * .006f, .100f, .014f, 32, q, true);
+        b.Cylinder(kopulka, j + q * Vector3.up * .020f, .045f, .002f, 24, q, true);
+        b.Cylinder(ekranDj, j + q * Vector3.up * .022f, .032f, .002f, 24, q, true);
+        b.Cylinder(ledZielony, L(-.125f, H, .195f), .02f, .008f, 16, q, true);
+        b.Cylinder(ledPomarancz, L(-.125f, H, .148f), .02f, .008f, 16, q, true);
+        b.RoundedBox(czern, L(.138f, H + .001f, .07f), new Vector3(.012f, .004f, .16f), .001f, q, 1);
+        b.RoundedBox(kopulka, L(.138f, H + .01f, .09f), new Vector3(.03f, .014f, .02f), .003f, q, 1);
+        var pady = new[] { ledMagenta, ledFiolet, ledBialy, ledZielony, ledPomarancz, ledMagenta, ledFiolet, ledBialy };
+        for (int i = 0; i < 8; i++) b.RoundedBox(pady[i], L(-.119f + i * .034f, H + .003f, -.045f), new Vector3(.026f, .005f, .02f), .002f, q, 1);
+    }
+    /// <summary>A DJM-A9-class four-channel mixer, 396 x 463 x 108 mm: four strips of five knobs, a level meter of ten lights
+    /// beside each, the channel faders, the crossfader by the DJ, its small screen at the far end.</summary>
+    static void MikserDJ(BraxChampionsMeshBatch b, Vector3 o, Quaternion q)
+    {
+        const float W = .396f, H = .108f, D = .463f;
+        Vector3 L(float x, float y, float z) => o + q * new Vector3(x, y, z);
+        b.RoundedBox(kopulka, L(0f, H * .5f, 0f), new Vector3(W, H, D), .012f, q, 2);
+        b.RoundedBox(obudowa, L(0f, H + .001f, 0f), new Vector3(W - .02f, .002f, D - .02f), .001f, q, 1);
+        b.RoundedBox(ekranDj, L(0f, H + .003f, -.19f), new Vector3(.08f, .002f, .045f), .001f, q, 1);
+        foreach (float x in new[] { -.135f, -.045f, .045f, .135f })
+        {
+            for (int k = 0; k < 5; k++) { b.Cylinder(czern, L(x, H, -.15f + k * .045f), .012f, .018f, 12, q, true); b.Cylinder(ledBialy, L(x, H + .018f, -.15f + k * .045f), .003f, .002f, 6, q, true); }
+            b.RoundedBox(czern, L(x, H + .001f, .14f), new Vector3(.008f, .003f, .09f), .001f, q, 1);
+            b.RoundedBox(kopulka, L(x, H + .011f, .15f), new Vector3(.022f, .016f, .014f), .003f, q, 1);
+            for (int k = 0; k < 10; k++) b.RoundedBox(k < 7 ? ledZielony : k < 9 ? ledPomarancz : ledMagenta, L(x + .026f, H + .002f, .17f - k * .012f), new Vector3(.007f, .003f, .008f), .001f, q, 1);
+        }
+        b.RoundedBox(czern, L(0f, H + .001f, .205f), new Vector3(.10f, .003f, .008f), .001f, q, 1);
+        b.RoundedBox(kopulka, L(.02f, H + .011f, .205f), new Vector3(.016f, .016f, .024f), .003f, q, 1);
+    }
+    /// <summary>A laptop on a stand: a black post and tilted plate, the laptop 32 x 22 cm, its lit screen leaning back to the DJ.</summary>
+    static void LaptopDJ(BraxChampionsMeshBatch b, Vector3 o, Quaternion q)
+    {
+        Vector3 L(float x, float y, float z) => o + q * new Vector3(x, y, z);
+        b.RoundedBox(kopulka, L(0f, .004f, 0f), new Vector3(.16f, .008f, .14f), .003f, q, 1);
+        b.RoundedBox(kopulka, L(0f, .085f, -.02f), new Vector3(.025f, .16f, .025f), .004f, q, 1);
+        var qp = q * Quaternion.Euler(12f, 0f, 0f);
+        b.RoundedBox(kopulka, L(0f, .17f, 0f), new Vector3(.26f, .008f, .2f), .003f, qp, 1);
+        b.RoundedBox(czern, L(0f, .185f, 0f), new Vector3(.32f, .015f, .22f), .005f, qp, 1);
+        var zawias = L(0f, .185f, 0f) + qp * new Vector3(0f, .007f, -.11f);
+        var qe = q * Quaternion.Euler(-15f, 0f, 0f);
+        var sc = zawias + qe * new Vector3(0f, .105f, 0f);
+        b.RoundedBox(czern, sc, new Vector3(.32f, .21f, .008f), .004f, qe, 1);
+        b.RoundedBox(ekranDj, sc + qe * new Vector3(0f, 0f, .0045f), new Vector3(.30f, .19f, .001f), .001f, qe, 1);
+    }
+
     static void Kolumna(BraxChampionsMeshBatch b, int typ, Vector3 o, float yaw, float pochyl, float s, float sufit = float.NaN)
     {
         float W = typ == Glowna ? 1.2f : typ == Sub ? 1.3f : .72f, H = typ == Glowna ? 2f : typ == Sub ? .74f : 1.22f, D = typ == Glowna ? .9f : typ == Sub ? 1f : .62f;
