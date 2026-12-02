@@ -4,7 +4,7 @@
   "role": [
     "liga"
   ],
-  "status": "model_roboczy_mimika_do_akceptacji_integracja_oczekuje",
+  "status": "model_roboczy_podglad_mimiki_zaakceptowany_integracja_oczekuje",
   "model_zrodlowy": {
     "nazwa": "tripo_convert_f3f17f96-d59b-4dad-8aad-e6b4937884c6.fbx",
     "sha256": "1d7e0c2592b3a00da0fde6a3941fd52a9762070934be2519b46a962b8352cdef",
@@ -14,7 +14,13 @@
   "model_roboczy": {
     "nazwa": "Bokser_BRAXHORN_Roboczy.blend",
     "sha256": "03b45a0b057cf8ea2283b1c245f7c2ece7d2567562f710c8d5b0d6f8f9f8d2ad",
-    "binaria_na_githubie": false
+    "binaria_na_githubie": true,
+    "paczka": {
+      "nazwa": "Bokser_BRAXHORN_model_animacje_mimika.zip",
+      "miejsce": "Szkic wydania Postacie",
+      "url": "https://github.com/wawerpatryk89-sketch/braxhorn-city/releases/download/untagged-8570dc14ae852bdfee55/Bokser_BRAXHORN_model_animacje_mimika.zip",
+      "sha256": "5c18b6f6373b00fc4e71297f4e517ea852ce9b66118155a5b8ed5914274c4b24"
+    }
   },
   "liczba_klipow_ciala": 57,
   "ataki_podstawowe": 6,
@@ -26,7 +32,7 @@
     "sha256_filmu": "58b77ec8b8d4d5f36717028223b8070af7fbdd411f06f73628507597299ede8e"
   },
   "mimika": {
-    "status": "poprawka_do_akceptacji",
+    "status": "podglad_zaakceptowany",
     "kanały": [
       "BraxJaw",
       "BraxRound",
@@ -35,7 +41,8 @@
       "BraxStartle"
     ],
     "wersja_podglądu": "łagodnie zwiększone otwarcie ust i widoczność górnych zębów w atlasie",
-    "sha256_filmu": "09d9e654f96d1e1085be061674b04d01e4818f9473d08e2d87f5011ca7864473"
+    "sha256_filmu": "09d9e654f96d1e1085be061674b04d01e4818f9473d08e2d87f5011ca7864473",
+    "animacja_twarzy_w_modelu": "zapisane kanały mimiki, ruch ust dostępny w filmie podglądowym"
   },
   "testy": {
     "Unity": "oczekuje",
