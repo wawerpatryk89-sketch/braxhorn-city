@@ -125,7 +125,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
         return t[0] && t[1] && t[2] ? t : null;
     }
 
-    static readonly string[] IdCiosow = { "RG_lewy", "RG_prawy", "RD_lewy", "RD_prawy", "ND_lewy", "ND_prawy" };
+    static readonly string[] IdCiosow = { "RG_lewy", "RG_prawy", "RD_hak", "RD_podbrodkowy", "NG", "ND" };
+    static readonly string[] AkcjeCiosow = { "LIGHT_PUNCH", "DOUBLE_PUNCH", "HOOK", "UPPERCUT", "HEAVY_KICK", "LIGHT_KICK" };
+    static readonly string[] KosciCiosow = { "LeftHand", "RightHand", "LeftHand", "LeftHand", "RightFoot", "RightFoot" };
     static Cios Wybierz(int typ)
     {
         if (typ < 0 || typ >= IdCiosow.Length) return null;
@@ -138,10 +140,10 @@ public sealed class BraxObozTarcze : MonoBehaviour
         for (int i = 0; i < IdCiosow.Length; i++)
         {
             var c = Wybierz(i);
-            bool lewy = i % 2 == 0;
-            string kosc = (lewy ? "Left" : "Right") + (i < 4 ? "Hand" : "Foot");
+            string kosc = KosciCiosow[i];
+            bool lewy = kosc.StartsWith("Left", System.StringComparison.Ordinal);
             // Brax left => Nyxa right, Brax right => Nyxa left.
-            if (c == null || c.typ != i || c.kosc != kosc || !brax.Konfiguracja.Has(c.akcja) ||
+            if (c == null || c.typ != i || c.kosc != kosc || c.akcja != AkcjeCiosow[i] || !brax.Konfiguracja.Has(c.akcja) ||
                 c.lewa == null || c.prawa == null ||
                 c.lewa.rola != (lewy ? "garda" : "cel") ||
                 c.prawa.rola != (lewy ? "cel" : "garda")) return false;
