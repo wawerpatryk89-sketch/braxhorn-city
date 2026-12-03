@@ -512,19 +512,19 @@ jobs:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
         run: bash unity-tools/mistrzowie/library_store.sh restore unity-city "${{ steps.preflight.outputs.unity }}"
-      - name: Remove restored archive and report remaining space
+      - name: Release obsolete temporary input archives and report remaining space
         run: |
-          rm -f "$RUNNER_TEMP/champions-library.tar.zst.enc"
+          # All approved originals have already been verified and staged into Assets.
+          # Delete only the temporary ZIP copies, not the sources or their .meta files.
+          rm -f "$RUNNER_TEMP/champions-library.tar.zst.enc" \
+            "$RUNNER_TEMP/BRAXHORN_MISTRZOWIE_A1_T11_ORIGINALY_DO_BUILD.zip" \
+            "$RUNNER_TEMP/ARENA_A1_DO_GITHUB_POBIERZ_PONOWNIE.zip" \
+            "$RUNNER_TEMP/ARENA_A1_KASYNO_T11_ORYGINALY_Z_GABLOTA.zip" \
+            "$RUNNER_TEMP/BRAXHORN_BRAX_3_ANIMACJE_MIXAMO_ORYGINALY.zip"
           df -h /
-          # #46 (17.11): the restored Library (~22 GB) did not spare Unity its reimport (19 617 imports in 87 min, 1 275
-          # textures) and with it the disk ran out mid-import; #43's clean import used 54 GB. The GUID sidecars are in
-          # Assets already (library_cache.sh), so below 85 GB free the restored Library goes: a clean import as #43.
-          avail=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
-          if [ "$avail" -lt 85 ] && [ -d unity-city/Library ]; then
-            rm -rf unity-city/Library
-            echo "BRAX_LIBRARY_DROPPED free=${avail}G < 85G: clean import"
-            df -h /
-          fi
+          du -sh unity-city/Library unity-city/Assets 2>/dev/null || true
+          # #80 restored Library successfully, then this step deleted it at 45 GB free.
+          # Decide the disk policy only AFTER checking whether the saved world exists.
       - name: Drop stale Android Bee output and recheck single picker provider
         if: ${{ inputs.etap != 'sceny' }}
         run: |
@@ -577,6 +577,34 @@ jobs:
         run: |
           echo "::error::Saved #79 world not restored; refusing to regenerate the city."
           exit 1
+      - name: Preserve restored-world Library and verify disk before Unity
+        env:
+          WORLD_RESTORED: ${{ steps.world_restore.outputs.restored }}
+        run: |
+          set -euo pipefail
+          avail=$(df --output=avail -B1 / | tail -1 | tr -d ' ')
+          gib=$((1024*1024*1024))
+          if [ "${WORLD_RESTORED:-}" = true ]; then
+            # Stage 2 must not silently discard the imported database or start from zero.
+            if [ ! -s unity-city/Library/SourceAssetDB ] || [ ! -s unity-city/Library/ArtifactDB ] || [ ! -d unity-city/Library/Artifacts ]; then
+              echo "::error::BRAX_STAGE2_CACHE_INVALID - saved world exists but Unity import database is missing; refusing a blind full import"
+              exit 1
+            fi
+            # #80 had 22 GB remaining at timeout after a clean import, bundles and partial BuildPlayer.
+            # This is a conservative preflight floor, NOT a guarantee of final packaging space.
+            if [ "$avail" -lt "$((25*gib))" ]; then
+              df -h /
+              echo "::error::BRAX_STAGE2_DISK_LOW - less than 25 GiB free after world and Library restore; preserve cache and use a runner with more disk"
+              exit 1
+            fi
+            echo "BRAX_STAGE2_LIBRARY_KEPT free_bytes=$avail"
+            du -sh unity-city/Library unity-city/Assets
+          elif [ "$avail" -lt "$((85*gib))" ] && [ -d unity-city/Library ]; then
+            # Existing full-world generation policy; never applies to stage 2.
+            rm -rf unity-city/Library
+            echo "BRAX_LIBRARY_DROPPED_FULL_GENERATION free_bytes=$avail"
+          fi
+          df -h /
       # 25.11 (as Miasto R1, owner 17:22 "Go"): #52, the last APK, needed 4 h 46 min of Unity (import 43 min, generation
       # 1 h 50 min, the APK 2 h 07 min) - the whole job's limit, so every slower runner was cut with nothing saved. Unity now
       # gets the step's deadline: when the world is done and less than RESZTA_MIN is left, stage 1 ends cleanly (no APK),
