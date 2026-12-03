@@ -252,6 +252,14 @@ def ocen(lok, reka, W, E, Nn, ust):
                               w_ciele_cm=wnik * 100, blad_cm=blad * 100, wyprost=wyprost)
 
 
+def kara_naturalnosci(info):
+    # Prefer valid anatomy over proximity to the initial guard target.
+    # Keep the original acceptance limits; do not hide invalid geometry.
+    a=abs(info['skret_ramienia']); w=abs(info['skret_nadgarstka'])
+    return 100 * (max(0.,a-54)/55 + max(0.,w-124)/125
+                  + max(0.,info['blad_cm']-1.4)/1.5 + max(0.,info['w_ciele_cm']-3.9)/4
+                  + max(0.,.51-info['wyprost']) + max(0.,info['wyprost']-.97))
+
 def trzymaj(lok, reka, Pc, Nc, Uc, ust, zakres=180, ile=350, odchyl=(0,)):
     """Ułożenie tarczy w ręce Nyxy: obrót tarczy wokół normalnej ±zakres, pochylenie ±20°, odchylenie przodu w bok
     (odchyl, stopnie — tarcza może patrzeć lekko skosem), punkt uderzenia w obrębie poduszki (wzdłuż ±10 cm,
@@ -280,7 +288,8 @@ def trzymaj(lok, reka, Pc, Nc, Uc, ust, zakres=180, ile=350, odchyl=(0,)):
     najl = None
     for koszt0, _, W, E, Nb in kand[:ile]:
         koszt, proba, info = ocen(lok, reka, W, E, Nb, ust)
-        if najl is None or koszt0 + koszt < najl[0]: najl = (koszt0 + koszt, proba, W, E, Nb, info)
+        ocena=koszt0+koszt+kara_naturalnosci(info)
+        if najl is None or ocena < najl[0]: najl = (ocena, proba, W, E, Nb, info)
     koszt, proba, W, E, Nn, info = najl
     sw = N.swiat(proba)
     En = ust.ze(N.pozycja(sw, reka + 'ForeArm')); Wn = ust.ze(N.pozycja(sw, reka + 'Hand'))
@@ -397,16 +406,16 @@ def scena(nazwa, c):
         # ciosie, ani ciało Nyxy.
         caly_cios = [siatka_braxa(akcja, f) for f in range(max(0, fr - 10), KONIEC[nazwa] + 1)]
         bok = ust.prawo * (1. if druga == 'Right' else -1.); maska_n = bez_rak_nyxy(); naj2 = None
-        for dy in (0., -.08, -.16, -.24, -.32, .08):
+        for dy in (0., -.08, -.16, -.24, -.32, .08, -.40, .16):
             for dx in (0., .06, .12, .18, .24, .32):
-                for dp in (0., -.06):
+                for dp in (0., -.06, -.12, -.18):
                     w2 = trzymaj(lokN, druga, Pc + bok * dx + UP * dy + ust.przod * dp, Nc, Uc, ust, ile=140, odchyl=(-40, -20, 0, 20, 40))
                     M2 = macierz_tarczy(w2[2], w2[4], w2[5])
                     zle = max(w_poduszce(V, M2) for V in caly_cios) + w_poduszce(siatka_nyxy(w2[1], ust)[maska_n, :3], M2) + tarcza_w_tarczy(tarcze[0], M2)
                     # czyste ułożenia: wygrywa najbardziej naturalna ręka najbliżej gardy; gdy czystego nie ma — najmniej przenikające
-                    ocena = (0. if zle < .002 else 10. + zle * 100) + w2[0] * .25 + dx + abs(dy) + abs(dp)
+                    ocena = (0. if zle < .002 else 100. + zle * 1000) + w2[0] * .25 + kara_naturalnosci(w2[6]) + dx + abs(dy) + abs(dp)
                     if naj2 is None or ocena < naj2[0]: naj2 = (ocena, w2, zle, (dx, dy, dp))
-            if naj2[2] < .002 and dy == 0.: break            # garda bez zmian wysokości wystarcza — nie szukaj dalej
+            if naj2[2] < .002 and kara_naturalnosci(naj2[1][6]) == 0: break # only stop on collision-free, anatomically valid guard
         _, w2, _, przes = naj2
         raport['garda_przesunieta_cm'] = [round(x * 100) for x in przes]
     koszt2, lokN, Wn, En, U, Nn, info = w2
