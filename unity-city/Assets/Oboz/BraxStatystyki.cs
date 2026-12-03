@@ -28,6 +28,8 @@ public static class BraxStatystyki
         public int sparingiWygrane;
         public int drazekPoziomZaliczony, drazekRekord, drazekDzienNagrody;
         public float drazekRekordCzas;
+        public int drazekDzienWyniku,drazekDzisPowt;
+        public float drazekDzisCzas;
         public long zapisanoTicks;
     }
 
@@ -96,6 +98,8 @@ public static class BraxStatystyki
     }
     public static int CelDrazka=>CeleDrazka[PoziomDrazka];
     public static int RekordDrazka=>D.drazekRekord;
+    public static string RekordDrazkaOpis=>D.drazekRekord>0?D.drazekRekord+" powt. · "+D.drazekRekordCzas.ToString("0.0")+" s":"brak";
+    public static string DrazekDzis=>D.drazekDzienWyniku==DzienDrazka&&D.drazekDzisPowt>0?D.drazekDzisPowt+" powt. · "+D.drazekDzisCzas.ToString("0.0")+" s":"cel "+CelDrazka+" powt.";
     public static string ZapiszDrazek(int powt,float czas,int poziom,bool ukonczono)
     {
         poziom=Mathf.Clamp(poziom,0,CeleDrazka.Length-1);
@@ -103,6 +107,8 @@ public static class BraxStatystyki
         bool rekord=powt>D.drazekRekord||(powt>0&&powt==D.drazekRekord&&czas>0f&&
             (D.drazekRekordCzas<=0f||czas<D.drazekRekordCzas));
         if(rekord){D.drazekRekord=powt;D.drazekRekordCzas=czas;}
+        if(D.drazekDzienWyniku!=DzienDrazka){D.drazekDzienWyniku=DzienDrazka;D.drazekDzisPowt=0;D.drazekDzisCzas=0f;}
+        if(powt>D.drazekDzisPowt||(powt>0&&powt==D.drazekDzisPowt&&czas>0f&&czas<D.drazekDzisCzas)){D.drazekDzisPowt=powt;D.drazekDzisCzas=czas;}
         string wynik=powt+" POWT. · "+czas.ToString("0.0")+" s";
         if(ukonczono&&powt==CeleDrazka[poziom]&&poziom==D.drazekPoziomZaliczony&&D.drazekDzienNagrody!=DzienDrazka)
         {

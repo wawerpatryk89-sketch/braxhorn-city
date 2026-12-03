@@ -28,7 +28,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
     /// <summary>Dotyk na pigułce / panelu planu (ekran, y w górę) — nie rusza joysticka ani kamery.</summary>
     public bool Zajmuje(Vector2 ekran) => isActiveAndEnabled && Widoczny && (BraxDotyk.W(ekran, pigulka) || otwarty && BraxDotyk.W(ekran, panel));
 
-    bool Widoczny => !BraxMinigra.Trwa && !(walka && walka.Aktywna) && !BraxEkranStartowy.Czeka;
+    bool Widoczny => !BraxMinigra.Trwa && !BraxObozCwiczenie.Trwa && !(walka && walka.Aktywna) && !BraxEkranStartowy.Czeka;
 
     void OnGUI()
     {
@@ -47,7 +47,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         if (BraxDotyk.Klik(pigulka)) otwarty = !otwarty;
         if (!otwarty) { panel = new Rect(-1000, -1000, 0, 0); return; }
 
-        panel = new Rect(pigulka.x, pigulka.yMax + s * .03f, s * .86f, s * .66f);
+        panel = new Rect(pigulka.x, pigulka.yMax + s * .03f, s * .86f, s * .73f);
         if (Event.current.type != EventType.Repaint) return;
         BraxGui.Zaokraglony(panel, s * .03f, BraxGui.Panel);
         var st = BraxGui.Styl(Mathf.RoundToInt(s * .03f), true, TextAnchor.MiddleLeft);
@@ -83,6 +83,8 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         y += s * .045f;
         BraxGui.Napis(new Rect(x, y, w, s * .045f), "MEDALE: ZŁOTO " + BraxObozPlan.Zlote + " · SREBRO " + BraxObozPlan.Srebrne + " · PUNKTY UMIEJĘTNOŚCI " + BraxObozPlan.PunktyUmiejetnosci, maly, BraxGui.Szary);
         y += s * .045f;
-        BraxGui.Napis(new Rect(x, y, w, s * .045f), "Bieżnia · worki · tarcze · ring z Nyxą · sen w domku kończy dzień", maly, BraxGui.Szary);
+        BraxGui.Napis(new Rect(x, y, w, s * .045f), "DRĄŻEK · "+BraxStatystyki.DrazekDzis+" · POZIOM "+(BraxStatystyki.PoziomDrazka+1), maly, BraxGui.Szary);
+        y += s * .045f;
+        BraxGui.Napis(new Rect(x,y,w,s*.045f),"REKORD BRAXA · "+BraxStatystyki.RekordDrazkaOpis,maly,BraxGui.Szary);
     }
 }

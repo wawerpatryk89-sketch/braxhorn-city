@@ -40,6 +40,10 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     float szczytDrazka, celCzasDrazka, tempoDrazka, czasTestuDrazka, podlozeDrazka;
     bool opuszczaDrazek, zaliczylGoreDrazka, ruszylDrazek, skaczeDoDrazka;
     float skokDrazkaCzas, skokDrazkaTrwa;
+    float rytmDrazka, karaDrazka, blokadaRytmuDrazka;
+    float WskaznikDrazka => Mathf.PingPong(rytmDrazka,1f);
+    float OknoDrazka => Mathf.Lerp(.24f,.36f,BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila)/100f);
+    bool CzekaDrazek => !skaczeDoDrazka && Mathf.Abs(celCzasDrazka-czas)<.0001f;
     Vector3 startSkokuDrazka;
     Transform glowa, szyja, ramieL, ramieP, lokiecL, lokiecP;
     Transform[] kosciSkoku;
@@ -94,7 +98,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (Trwa || !klip || !gracz || !gracz.ready || gracz.Paused || gracz.seat || gracz.vessel || gracz.autoGracza
             || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa
             || (p - podejscie).sqrMagnitude > 2f * 2f) return "";
-        return Lina ? "CHWYĆ LINĘ" : Skakanka ? "WEŹ SKAKANKĘ" : "CHWYĆ DRĄŻEK";
+        return Lina ? "CHWYĆ LINĘ" : Skakanka ? "WEŹ SKAKANKĘ" : "PODSKOCZ I CHWYĆ DRĄŻEK";
     }
 
     public bool Wykonaj(Vector3 p)
@@ -112,7 +116,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         {
             poziomDrazka=BraxStatystyki.PoziomDrazka;celDrazka=BraxStatystyki.CelDrazka;
             opuszczaDrazek=zaliczylGoreDrazka=ruszylDrazek=skaczeDoDrazka=false;
-            celCzasDrazka=czasTestuDrazka=0f;tempoDrazka=TempoDrazkaMin;
+            celCzasDrazka=czasTestuDrazka=rytmDrazka=karaDrazka=blokadaRytmuDrazka=0f;tempoDrazka=TempoDrazkaMin;
             podlozeDrazka=podejscie.y;czasBezChwytu=0f;
             kosciSkoku=brax.poza.GetComponentsInChildren<Transform>(true);
             startKosciSkoku=new Vector3[kosciSkoku.Length];startObrotySkoku=new Quaternion[kosciSkoku.Length];
@@ -418,9 +422,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         if(!Drazek||aktywne!=this||skaczeDoDrazka||!gracz||gracz.Paused||wGore==opuszczaDrazek)return false;
         float start=opuszczaDrazek?szczytDrazka:0f, end=opuszczaDrazek?klip.length:szczytDrazka;
-        if(celCzasDrazka>=end-.0001f)return false;
-        celCzasDrazka=Mathf.Min(end,celCzasDrazka+(end-start)/3f);
-        ruszylDrazek=true;return true;
+        if(celCzasDrazka>=end-.0001f || !CzekaDrazek || blokadaRytmuDrazka>0f)return false;
+        if(Mathf.Abs(WskaznikDrazka-.5f)>OknoDrazka*.5f)
+        {
+            karaDrazka+=1f;blokadaRytmuDrazka=.35f;
+            BraxSport.Pokaz("ZŁY RYTM · +1 s",1f);return false;
+        }
+        celCzasDrazka=end;rytmDrazka=0f;return true;
     }
 
     void AktualizujDrazek(float dt)
@@ -433,16 +441,20 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             PrzesunGracza(pozycjaCwiczenia);Probkuj(0f);
             skaczeDoDrazka=false;
             if(!DlonNaDrazku(lewa.position)||!DlonNaDrazku(prawa.position))
-            {Zwolnij();BraxSport.Pokaz("NIE ZŁAPANO DRĄŻKA",2f);}
+            {Zwolnij();BraxSport.Pokaz("NIE ZŁAPANO DRĄŻKA",2f);return;}
+            // Start the clock on a successful two-handed catch, not the first tap.
+            ruszylDrazek=true;rytmDrazka=0f;
             return;
         }
         if(ruszylDrazek)czasTestuDrazka+=dt;
+        blokadaRytmuDrazka=Mathf.Max(0f,blokadaRytmuDrazka-dt);
+        if(CzekaDrazek)rytmDrazka+=dt*(.9f+poziomDrazka*.07f);
         float start=opuszczaDrazek?szczytDrazka:0f,end=opuszczaDrazek?klip.length:szczytDrazka;
         float kolejka=Mathf.Clamp01((celCzasDrazka-czas)/Mathf.Max(.001f,end-start));
         tempoDrazka=Mathf.MoveTowards(tempoDrazka,Mathf.Lerp(TempoDrazkaMin,TempoDrazkaMax,kolejka),dt*8f);
         czas=Mathf.MoveTowards(czas,celCzasDrazka,tempoDrazka*dt);Probkuj(czas);
         float tolerancja=.08f*BraxObozZawodnik.K;
-        bool chwyt=Vector3.Distance(lewa.position,chwytL)<=tolerancja&&Vector3.Distance(prawa.position,chwytP)<=tolerancja;
+        bool chwyt=Vector3.Distance(lewa.position,chwytL)<=tolerancja&&Vector3.Distance(prawa.position,chwytP)<=tolerancja&&DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position);
         czasBezChwytu=chwyt?0f:czasBezChwytu+dt;
         if(czasBezChwytu>.12f||NizszaStopa()<podlozeDrazka)
         {ZakonczDrazek(false);BraxSport.Pokaz("UTRATA CHWYTU",3f);return;}
@@ -450,13 +462,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(!opuszczaDrazek)
         {
             zaliczylGoreDrazka=chwyt&&BrodaDrazka()>=punkt.y;
-            opuszczaDrazek=true;celCzasDrazka=szczytDrazka;tempoDrazka=TempoDrazkaMin;return;
+            opuszczaDrazek=true;celCzasDrazka=szczytDrazka;tempoDrazka=TempoDrazkaMin;rytmDrazka=0f;return;
         }
         if(!zaliczylGoreDrazka||!chwyt||!WyprostDrazka())
         {ZakonczDrazek(false);BraxSport.Pokaz("NIEPEŁNE POWTÓRZENIE",2f);return;}
         powtorzenia++;
         if(powtorzenia>=celDrazka){ZakonczDrazek(true);return;}
-        czas=celCzasDrazka=0f;tempoDrazka=TempoDrazkaMin;opuszczaDrazek=zaliczylGoreDrazka=false;Probkuj(0f);
+        czas=celCzasDrazka=rytmDrazka=0f;tempoDrazka=TempoDrazkaMin;opuszczaDrazek=zaliczylGoreDrazka=false;Probkuj(0f);
     }
 
     void ZakonczDrazek(bool ukonczono)
@@ -464,7 +476,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(ruszylDrazek)
         {
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
-            string wynik=BraxStatystyki.ZapiszDrazek(powtorzenia,czasTestuDrazka,poziomDrazka,ukonczono);
+            string wynik=BraxStatystyki.ZapiszDrazek(powtorzenia,czasTestuDrazka+karaDrazka,poziomDrazka,ukonczono);
             Debug.Log("BRAXHORN_OBOZ_DRAZEK "+wynik);
             BraxSport.Pokaz(wynik,5f);
         }
@@ -610,17 +622,25 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(Drazek)
         {
             status.width=s*.95f;
-            BraxGui.Napis(status,"POZIOM "+(poziomDrazka+1)+" · "+powtorzenia+"/"+celDrazka+" · "+czasTestuDrazka.ToString("0.0")+" s",
+            BraxGui.Napis(status,"POZIOM "+(poziomDrazka+1)+" · "+powtorzenia+"/"+celDrazka+" · "+(czasTestuDrazka+karaDrazka).ToString("0.0")+" s",
                 BraxGui.Styl(Mathf.RoundToInt(s*.035f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(skaczeDoDrazka)return;
             BraxGui.Napis(new Rect(status.x,status.yMax,status.width,s*.06f),"REKORD "+BraxStatystyki.RekordDrazka,
                 BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(Przycisk(new Rect(safe.xMax-s*.3f,safe.yMin+s*.03f,s*.27f,s*.08f),"ZEJDŹ",s))
             {ZakonczDrazek(false);return;}
+            var pas=new Rect(safe.xMin+s*.05f,safe.yMax-s*.29f,safe.width-s*.1f,s*.055f);
+            BraxGui.Pigulka(pas,BraxGui.Ciemny);
+            if(CzekaDrazek)
+            {
+                float ok=pas.width*OknoDrazka;
+                BraxGui.Prostokat(new Rect(pas.center.x-ok*.5f,pas.y,ok,pas.height),new Color(.2f,.75f,.3f,.95f));
+                BraxGui.Prostokat(new Rect(pas.x+pas.width*WskaznikDrazka-s*.006f,pas.y-s*.006f,s*.012f,pas.height+s*.012f),BraxGui.Biel);
+            }
             bool enabled=GUI.enabled;
-            GUI.enabled=enabled&&!opuszczaDrazek;
+            GUI.enabled=enabled&&!opuszczaDrazek&&CzekaDrazek&&blokadaRytmuDrazka<=0f;
             bool gora=Przycisk(new Rect(safe.xMin+s*.04f,safe.yMax-s*.18f,s*.38f,s*.13f),"PODCIĄGNIJ ↑",s);
-            GUI.enabled=enabled&&opuszczaDrazek;
+            GUI.enabled=enabled&&opuszczaDrazek&&CzekaDrazek&&blokadaRytmuDrazka<=0f;
             bool dol=Przycisk(new Rect(safe.xMax-s*.42f,safe.yMax-s*.18f,s*.38f,s*.13f),"OPUŚĆ ↓",s);
             GUI.enabled=enabled;
             if(gora)NacisnijDrazek(true);

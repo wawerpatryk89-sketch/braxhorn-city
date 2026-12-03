@@ -20,6 +20,13 @@ class PullUp(unittest.TestCase):
         self.assertIn("OPUŚĆ ↓",s)
         self.assertIn("zaliczylGoreDrazka=chwyt&&BrodaDrazka()>=punkt.y",s)
         self.assertIn("!WyprostDrazka()",s)
+    def test_timer_and_rhythm(self):
+        s=(R/"Oboz/BraxObozCwiczenie.cs").read_text("utf8")
+        self.assertIn("ruszylDrazek=true;rytmDrazka=0f;",s)
+        self.assertIn("karaDrazka+=1f",s)
+        self.assertIn("czasTestuDrazka+karaDrazka",s)
+        self.assertIn("DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position)",s)
+        self.assertIn("BraxStatystyki.RekordDrazkaOpis",(R/"Oboz/BraxObozPlanHud.cs").read_text("utf8"))
     def test_persistent_progress(self):
         s=(R/"Oboz/BraxStatystyki.cs").read_text("utf8")
         self.assertIn("CeleDrazka={5,8,12,16,20,25}",s)
