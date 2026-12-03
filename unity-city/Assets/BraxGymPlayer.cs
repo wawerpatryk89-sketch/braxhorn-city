@@ -339,6 +339,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(ruchy==null)JumpHips();   // biodra Braxa z Areny prowadzi wyłącznie FighterPosePlayer
         if(!ready)return;
+        // The camp pause is not Time.timeScale: do not reset or move its camera while paused.
+        if(ruchy!=null && paused)return;
         if (ruchy!=null && pierwszaKlatkaKameryObozu && !ruchy.Przejete && !kameraTarcz)
         {
             PrzywrocKamereObozu();
