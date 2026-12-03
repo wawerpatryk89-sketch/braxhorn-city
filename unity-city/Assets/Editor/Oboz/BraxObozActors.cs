@@ -106,7 +106,7 @@ public static class BraxObozActors
             var hud = new GameObject("OBÓZ · HUD walki i planu").transform; hud.SetParent(info.transform, false);
             var planHud = hud.gameObject.AddComponent<BraxObozPlanHud>(); planHud.zawodnik = zawodnik; planHud.walka = walka;
             var przyciski = hud.gameObject.AddComponent<BraxObozPrzyciski>();
-            przyciski.zawodnik = zawodnik; przyciski.walka = walka; przyciski.gracz = player; przyciski.plan = planHud;
+            przyciski.zawodnik = zawodnik; przyciski.walka = walka; przyciski.gracz = player; przyciski.plan = planHud; przyciski.worki = info.bags;
 
             // ---------------- TRENER (właściciel 2.12.2026) — dodatek: brak paczki albo błąd budowy nie zatrzymuje obozu ----------------
             try { BraxObozTrenerBudowa.Postaw(info, player, walka, K); }

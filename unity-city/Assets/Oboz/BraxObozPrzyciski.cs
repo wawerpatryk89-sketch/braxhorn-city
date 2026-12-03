@@ -16,6 +16,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     public BraxObozWalka walka;
     public BraxGymPlayer gracz;
     public BraxObozPlanHud plan;
+    public BraxWorek[] worki = System.Array.Empty<BraxWorek>();
 
     readonly Vector2[] srodek = new Vector2[Ile];      // ekran, y w górę
     readonly float[] promien = new float[Ile];
@@ -25,7 +26,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     int ukW, ukH, ukWersja = -1; Rect ukSafe; bool ukRing;
     float s;
     bool aktywne, ring;
-    bool ukUnik;
+    bool ukUnik, ukComboWorki;
 
     public static bool Trzymany(int b) => inst && b >= 0 && b < Ile && inst.palec[b] >= 0;
     public static bool Aktywne => inst && inst.aktywne;
@@ -154,14 +155,28 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         return best;
     }
 
+    bool PrzyWorku()
+    {
+        var p = zawodnik.transform.position;
+        foreach (var worek in worki)
+        {
+            if (!worek || !worek.isActiveAndEnabled) continue;
+            Vector3 odstep = worek.transform.position - p;
+            if (odstep.y >= worek.gora - 2f && odstep.y <= worek.dol + .5f &&
+                odstep.x * odstep.x + odstep.z * odstep.z <= 2.5f * 2.5f) return true;
+        }
+        return false;
+    }
+
     void Uklad()
     {
         var saG = BraxGui.BezpiecznyProstokat();
         int w = Screen.width, h = Screen.height, ver = BraxUstawienia.Wersja;
         bool chwyty = ring && walka.MaChwyty;
         bool unik = !ring && zawodnik && BraxObozWahadlo.Blisko(zawodnik.transform.position);
-        if (w == ukW && h == ukH && ver == ukWersja && saG == ukSafe && ring == ukRing && widoczny[Chwyt] == chwyty && unik == ukUnik) return;
-        ukW = w; ukH = h; ukWersja = ver; ukSafe = saG; ukRing = ring; ukUnik = unik;
+        bool comboWorki = !ring && zawodnik && zawodnik.Gotowy && zawodnik.Konfiguracja.Has("COMBO") && PrzyWorku();
+        if (w == ukW && h == ukH && ver == ukWersja && saG == ukSafe && ring == ukRing && widoczny[Chwyt] == chwyty && unik == ukUnik && comboWorki == ukComboWorki) return;
+        ukW = w; ukH = h; ukWersja = ver; ukSafe = saG; ukRing = ring; ukUnik = unik; ukComboWorki = comboWorki;
         var sa = new Rect(saG.x, h - saG.yMax, saG.width, saG.height);
         s = Mathf.Min(w, h);
         float k = BraxUstawienia.SkalaPrzyciskow, m = s * .045f, g = s * .018f * k, r = s * .062f * k, rm = r * .78f;
@@ -187,13 +202,15 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         widoczny[Odskok] = false;
         if (!ring)
         {
-            widoczny[P2] = widoczny[Combo] = widoczny[Energia] = false;
+            widoczny[P2] = widoczny[Energia] = false;
+            widoczny[Combo] = comboWorki;
             widoczny[Unik] = unik;
             Ustaw(Unik, srodek[P2] + new Vector2(0f, r + g + rm), rm);
             var cios = srodek[K2] + new Vector2(0f, 2f * r + g);
             Ustaw(P1, cios, r);
             Ustaw(Dol, srodek[K1] + new Vector2(0f, r + g + rm), rm);
             Ustaw(Garda, srodek[K1] - new Vector2(r + g + rm, 0f), rm);
+            Ustaw(Combo, srodek[Garda] + new Vector2(0f, 2f * rm + g), rm);
         }
         if (ring && !walka.MaEnergie) widoczny[Energia] = false;
         if (ring && !walka.MaCombo) widoczny[Combo] = false;
