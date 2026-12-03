@@ -579,6 +579,11 @@ jobs:
             echo 'restored=true' >> "$GITHUB_OUTPUT"
           fi
           df -h /
+      - name: Reject failed world restore instead of using a partially overlaid project
+        if: ${{ steps.world_restore.outcome == 'failure' }}
+        run: |
+          echo '::error::BRAX_WORLD_RESTORE_FAILED - restore did not complete; do not start Unity on a partially restored world.'
+          exit 1
       - name: Require exact saved world for the #79 retry (no city regeneration)
         if: ${{ inputs.etap == 'apk' && steps.source.outputs.sha == 'b5cba542ba325f4888335fbe044e9bc3a8675663' && steps.world_restore.outputs.restored != 'true' }}
         run: |
@@ -753,13 +758,13 @@ jobs:
       # of stage 1 (BraxChampionsEtapy). Only after part 1 of this commit (its file), so stage 2 and the scene check skip it.
       - name: Czas Unity na część 2
         id: czas_2
-        if: ${{ success() && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         run: |
           koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2: $m min do końca kroków Unity"
       - name: Unity 6 - część 2 z 2 (osobny proces) - Brax, trawa, kompresja, obszary, zapis świata, APK
         id: unity_build_2
-        if: ${{ success() && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         timeout-minutes: ${{ fromJSON(steps.czas_2.outputs.min) }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
@@ -913,7 +918,8 @@ jobs:
       # which switches the project to Linux and would re-import for the wrong target.
       - name: Save Champions import memory (durable encrypted release storage, before the photos)
         id: library_store
-        if: always() && !cancelled() && (steps.unity_build.outcome == 'success' || steps.unity_build.outcome == 'failure')
+        # The shared production cache must never be overwritten by a scene-only or partially generated test run.
+        if: always() && !cancelled() && inputs.etap == 'apk' && (steps.unity_build.outcome == 'success' || steps.unity_build.outcome == 'failure') && hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != ''
         continue-on-error: true
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1401,13 +1407,6 @@ jobs:
           test "$(find unity-city/BraxContentBuild -maxdepth 1 -name 'mistrzowie-*.braxupdate.zip' -type f | wc -l)" -eq 1
           python3 unity-tools/updates/content_snapshot.py publish-update --base "$BASE_ID"
           echo '### Miasto Mistrzów — gotowa prywatna paczka .braxupdate.zip (bez budowania APK)' >> "$GITHUB_STEP_SUMMARY"
-      - name: Save Champions import memory after content build (durable encrypted release storage)
+      - name: Report production cache isolation after content update
         if: ${{ always() && !cancelled() && (steps.content_build.outcome == 'success' || steps.content_build.outcome == 'failure') }}
-        continue-on-error: true
-        env:
-          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test -d unity-city/Library
-          sudo chown -R "$(id -u):$(id -g)" unity-city/Library
-          bash unity-tools/mistrzowie/library_store.sh save unity-city 6000.0.85f2
+        run: echo 'BRAX_PRODUCTION_LIBRARY_UNCHANGED - content-only update cannot replace APK import cache'
