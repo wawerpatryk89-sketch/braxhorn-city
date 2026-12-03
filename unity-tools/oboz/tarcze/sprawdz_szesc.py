@@ -3,17 +3,28 @@
 import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
-IDS = ("RG_lewy","RG_prawy","RD_lewy","RD_prawy","ND_lewy","ND_prawy")
+# Explicit selection from the measured, original BRAX v271 clips.
+SPEC = (
+    ("RG_lewy", "LIGHT_PUNCH", "LeftHand", "LEWY PROSTY", 27, 33),
+    ("RG_prawy", "DOUBLE_PUNCH", "RightHand", "PRAWY PROSTY", 13, 30),
+    ("RD_hak", "HOOK", "LeftHand", "LEWY HAK", 61, 66),
+    ("RD_podbrodkowy", "UPPERCUT", "LeftHand", "LEWY PODBRÓDKOWY", 41, 53),
+    ("NG", "HEAVY_KICK", "RightFoot", "PRAWY HIGH KICK", 39, 47),
+    ("ND", "LIGHT_KICK", "RightFoot", "PRAWY LOW KICK", 36, 42),
+)
+IDS = tuple(s[0] for s in SPEC)
 def validate(doc):
     assert doc.get("schema_version") == 2, "Brak nowej kalibracji sześciu ciosów"
     assert tuple(x["cios"] for x in doc["ciosy"]) == IDS, "Niekompletny zestaw"
     assert doc["typ"] == {k:i for i,k in enumerate(IDS)}
     for i,c in enumerate(doc["ciosy"]):
-        side = "Left" if i%2==0 else "Right"
-        other = "Right" if i%2==0 else "Left"
-        assert c["kosc"] == side+("Hand" if i<4 else "Foot"), c["cios"]
+        key, action, bone, label, _, _ = SPEC[i]
+        side = "Left" if bone.startswith("Left") else "Right"
+        other = "Right" if side == "Left" else "Left"
+        assert c["akcja"] == action and c["kosc"] == bone and c["opis"] == label, key
         assert c["tarcze"][other]["rola"] == "cel" and c["tarcze"][side]["rola"] == "garda", c["cios"]
-        assert (c["kontakt"][1] >= 1.05 if i<2 else .65 <= c["kontakt"][1] <= 1.10 if i<4 else c["kontakt"][1] < .72), c["cios"]+" wysokość"
+        height = c["kontakt"][1]
+        assert (height >= 1.05 if i in (0,1,4) else .50 <= height <= 1.10 if i in (2,3) else height < .75), key+" wysokość"
         b=c["bez_przenikania"]
         for k in ("w_poduszce_przed_trafieniem_cm","konczyna_w_ciele_nyxy_cm","cialo_nyxy_w_tarczy_cm","tarcza_w_tarczy_cm"):
             assert b[k]<.5, (c["cios"],k,b[k])
@@ -27,7 +38,7 @@ if __name__=="__main__":
     d=json.loads((folder/"tarcze_liczby.json").read_text(encoding="utf-8"))
     validate(d)
     s=(ROOT/"unity-city/Assets/Oboz/BraxObozTarczeDane.cs").read_text(encoding="utf-8")
-    for c in d["ciosy"]:
-        assert ('id = "'+c["cios"]+'"') in s, c["cios"]
-        assert ('akcja = "'+c["akcja"]+'", kosc = "'+c["kosc"]+'"') in s, c["cios"]
+    for i,c in enumerate(d["ciosy"]):
+        prefix = f'id = "{c["cios"]}", napis = "{c["opis"]}", typ = {i}, akcja = "{c["akcja"]}", kosc = "{c["kosc"]}"'
+        assert prefix in s, c["cios"]
     print("PASS: 6 rzeczywistych kalibracji tarcz; Unity/telefon nadal wymagają odbioru.")
