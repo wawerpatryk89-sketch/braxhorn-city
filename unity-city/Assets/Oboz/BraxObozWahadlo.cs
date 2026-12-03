@@ -22,6 +22,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     public static bool Trwa => aktywnaSeria;
     public static BraxObozWahadlo Wybrana => aktywnaSeria;
     string klipCiosu;
+    int indeksKlipu;
+    static readonly string[] KlipyRozbujania={"DOUBLE_PUNCH","JAB","STRAIGHT_PUNCH","LIGHT_PUNCH","HEAVY_PUNCH"};
     Transform piesc;
     Vector3 poprzedniaPiesc, poprzedniSrodekCiosu, kierunekStanowiska;
     bool czekaNaKontakt, pierwszeRozbujanie, unikNacisniety, bladRozbujania;
@@ -69,7 +71,13 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         Physics.SyncTransforms();
         gracz.TravelTo(miejsce,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
         brax.BezPrzesuniecia=true;brax.DoGardy();
-        if(!KalibrujStanowisko(miejsce))
+        bool skalibrowana=KalibrujStanowisko(miejsce);
+        while(!skalibrowana && ZnajdzRuchy(indeksKlipu+1))
+        {
+            gracz.TravelTo(miejsce,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
+            skalibrowana=KalibrujStanowisko(miejsce);
+        }
+        if(!skalibrowana)
         {
             brax.BezPrzesuniecia=false;brax.WrocDoSwobodnegoRuchu();gracz.TravelTo(p);
             BraxSport.Pokaz("GRUSZKA · BŁĄD KALIBRACJI ZASIĘGU",3f);return true;
@@ -105,7 +113,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         return luka<=.12f*K && potrzebny>0f && potrzebny<42f;
     }
 
-    bool ZnajdzRuchy()
+    bool ZnajdzRuchy(int od=0)
     {
         if(!brax.Konfiguracja.Has("LEAN"))return false;
         foreach(var kosc in brax.poza.GetComponentsInChildren<Transform>(true))
@@ -115,8 +123,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             if(kosc.name=="mixamorigRightHand")prawa=kosc;
         }
         if(!glowa||!lewa||!prawa)return false;
-        foreach(string id in new[]{"LIGHT_PUNCH","JAB","STRAIGHT_PUNCH","HEAVY_PUNCH"})
+        for(int i=od;i<KlipyRozbujania.Length;i++)
         {
+            string id=KlipyRozbujania[i];
             if(!brax.Konfiguracja.Has(id))continue;
             var a=brax.Konfiguracja[id];
             if(!a.Attack||a.Hits.Count==0)continue;
@@ -125,7 +134,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             bool jedna=true;
             foreach(var hit in a.Hits.Values)if(hit.Bone!=bone||hit.Group!=a.Hits[a.FirstHit].Group)jedna=false;
             if(!jedna)continue;
-            klipCiosu=id;poczatekTrafienia=a.FirstHit;koniecTrafienia=a.LastHit;
+            indeksKlipu=i;klipCiosu=id;poczatekTrafienia=a.FirstHit;koniecTrafienia=a.LastHit;
             piesc=bone=="LeftHand"?lewa:prawa;
             foreach(var kosc in brax.poza.GetComponentsInChildren<Transform>(true))
                 if(kosc.name=="mixamorig"+bone+"Middle1") {piesc=kosc;break;}
@@ -232,7 +241,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         korzenSerii = gracz.transform.position;
         // The actual standing head region, sampled from the character/controller.
         glowaNeutralna = glowa.position + Vector3.up * (.06f*BraxObozZawodnik.K);
-        czekaNaKontakt=pierwszeRozbujanie=unikNacisniety=bladRozbujania=false;czasSerii=0f;
+        czekaNaKontakt=pierwszeRozbujanie=unikNacisniety=bladRozbujania=dotyka=false;czasSerii=0f;
     }
 
     void ZakonczSerie()
