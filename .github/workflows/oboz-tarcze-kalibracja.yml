@@ -30,7 +30,7 @@ jobs:
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: python3 unity-tools/oboz/arena_fighters.py restore
-      - name: Pomiary sześciu wybranych oryginalnych klipów Braxa
+      - name: Pomiary sześciu klipów z kontrolą anatomii Nyxy
         run: |
           python3 -m venv "$RUNNER_TEMP/tarcze-venv"
           "$RUNNER_TEMP/tarcze-venv/bin/pip" install numpy==2.2.6 scipy==1.15.3
