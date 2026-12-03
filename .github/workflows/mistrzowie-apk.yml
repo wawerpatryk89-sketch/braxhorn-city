@@ -505,13 +505,6 @@ jobs:
       # (four regions); this Library is 6.2 GB and the PBR maps 5.6 GB, so it was evicted before every next build and since
       # build 38 every build imported from zero (~1 h 40 min). It now lives as encrypted parts of the release
       # mistrzowie-library-cache (library_store.sh): verified, profile-checked, a miss is a clean import as before.
-      - name: Restore Champions import memory (durable encrypted release storage)
-        id: library
-        continue-on-error: true
-        env:
-          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
-          GH_TOKEN: ${{ github.token }}
-        run: bash unity-tools/mistrzowie/library_store.sh restore unity-city "${{ steps.preflight.outputs.unity }}"
       - name: Release obsolete temporary input archives and report remaining space
         run: |
           # All approved originals have already been verified and staged into Assets.
@@ -525,14 +518,10 @@ jobs:
           du -sh unity-city/Library unity-city/Assets 2>/dev/null || true
           # #80 restored Library successfully, then this step deleted it at 45 GB free.
           # Decide the disk policy only AFTER checking whether the saved world exists.
-      - name: Drop stale Android Bee output and recheck single picker provider
+      - name: Check single Android picker provider before world restore
         if: ${{ inputs.etap != 'sceny' }}
         run: |
-          # The previous failed APK cache can contain Gradle/Bee output that
-          # compiled BraxContentPicker from the old Java-under-Assets layout.
-          # Keep the expensive Unity import cache, but force Android packaging
-          # to regenerate from the single JAR provider.
-          rm -rf unity-city/Library/Bee/Android
+          # Initial check before restoring the saved world; repeated after the overlay.
           python3 unity-tools/mistrzowie/check_content_picker_single_copy.py --require-jar
       # Two original GLBs request 3-4 UV channels that glTFast cannot
       # reproduce. Neither is instantiated by the Champions scene. Keep
@@ -577,14 +566,41 @@ jobs:
         run: |
           echo "::error::Saved #79 world not restored; refusing to regenerate the city."
           exit 1
+      - name: Restore Champions import memory (durable encrypted release storage)
+        id: library
+        continue-on-error: true
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash unity-tools/mistrzowie/library_store.sh restore unity-city "${{ steps.preflight.outputs.unity }}"
       - name: Preserve restored-world Library and verify disk before Unity
         env:
           WORLD_RESTORED: ${{ steps.world_restore.outputs.restored }}
         run: |
           set -euo pipefail
+          # Library is restored AFTER the world overlay, so archives are never decoded simultaneously.
+          # Recheck the Android picker after overlay; preserve the imported asset database.
+          if [ '${{ inputs.etap }}' != 'sceny' ]; then
+            rm -rf unity-city/Library/Bee/Android
+            python3 unity-tools/mistrzowie/check_content_picker_single_copy.py --require-jar
+          fi
           avail=$(df --output=avail -B1 / | tail -1 | tr -d ' ')
           gib=$((1024*1024*1024))
           if [ "${WORLD_RESTORED:-}" = true ]; then
+            # Cache metadata from a failed APK can mention Addressables/bundles absent in the saved world.
+            # Remove only orphan sidecars in these generated directories, not owner source files.
+            python3 - <<'PYORPHAN'
+          from pathlib import Path
+          project = Path('unity-city')
+          removed = 0
+          for folder in ('Assets/AddressableAssetsData', 'Assets/StreamingAssets/BraxContent'):
+              root = project / folder
+              for meta in root.rglob('*.meta'):
+                  if not meta.with_suffix('').exists():
+                      meta.unlink()
+                      removed += 1
+          print(f'BRAX_STAGE2_ORPHAN_GENERATED_META removed={removed}')
+          PYORPHAN
             # Stage 2 must not silently discard the imported database or start from zero.
             if [ ! -s unity-city/Library/SourceAssetDB ] || [ ! -s unity-city/Library/ArtifactDB ] || [ ! -d unity-city/Library/Artifacts ]; then
               echo "::error::BRAX_STAGE2_CACHE_INVALID - saved world exists but Unity import database is missing; refusing a blind full import"
