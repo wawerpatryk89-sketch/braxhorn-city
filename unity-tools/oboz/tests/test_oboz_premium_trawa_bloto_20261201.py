@@ -50,7 +50,15 @@ class SprzetPremium(unittest.TestCase):
 
     def test_gruszki_do_unikow_przy_stanowisku(self):
         w = funkcja(self.src, "wahadlo_unikow")
-        self.assertIn("gruszka_unikow(s, g, c[0], c[2] + z", w, "gruszki w stanowisku, nie w (0, 0)")
+        self.assertIn("gruszka_unikow(s, grupa, c[0], c[2] + z", w)
+        punkty = json.loads(zrodlo(NOWE / "gen/punkty_gra.json"))
+        gruszki = [p for p in punkty["ruchome"] if p["id"].startswith("wahadlo_")]
+        self.assertEqual(len(gruszki), 3)
+        self.assertEqual(len({p["grupa"] for p in gruszki}), 3)
+        stanowisko = next(p for p in punkty["akcje"] if p["id"] == "zadania/wahadlo")
+        x, _, z = stanowisko["pos"]
+        self.assertEqual({(p["pos"][0], round(p["pos"][2] - z, 2)) for p in gruszki},
+                         {(x, -1.6), (x, 0), (x, 1.6)})
         self.assertIn('linka(s, g, "lina", c + np.array', w)
         self.assertNotIn("stozek(", w)
 
