@@ -11,10 +11,10 @@ class RingCamera(unittest.TestCase):
         self.assertNotIn("collider.enabled = false",s)
     def test_fighter_safe_near(self):
         s=(ROOT/"Oboz/BraxObozWalka.cs").read_text()
-        self.assertIn("minDepth-.32f*scale",s)
-        self.assertIn("Vector3.Dot(b.center-cam.transform.position,f)-extent",s)
+        self.assertIn("minDepth-.45f*scale",s)
+        self.assertIn("Vector3.Dot(bone.position-cam.transform.position,cam.transform.forward)",s)
         for depth in (1.2,2.5,4.5):
-            self.assertLess(max(.15,depth-.32*1.294),depth)
+            self.assertLess(max(.15,depth-.45*1.294),depth)
     def test_vertical_horizontal_framing(self):
         s=(ROOT/"Oboz/BraxObozWalka.cs").read_text()
         self.assertIn("Mathf.Max(pole*.5f/tanH,height*.5f/tanV)",s)

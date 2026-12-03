@@ -63,7 +63,7 @@ public sealed class BraxObozWalka : MonoBehaviour
     float poprzedniaNear;
     bool helperBylWlaczony;
     readonly Transform[] glowy = new Transform[2];
-    readonly Renderer[][] rendereryWalki = new Renderer[2][];
+    readonly Transform[][] kosciWalki = new Transform[2][];
     AudioSource dzwiek; AudioClip uderzenie, blok;
     // prostokąty górnego paska (IMGUI)
     Rect rWyjdz, rTryb, rCios, rZmien, rDalej, rKoniec;
@@ -343,9 +343,15 @@ public sealed class BraxObozWalka : MonoBehaviour
         if (helperKamery) helperKamery.enabled = false;
         for (int i=0;i<2;i++)
         {
-            rendereryWalki[i] = poza[i].GetComponentsInChildren<Renderer>(true);
+            // Arena renderers deliberately have huge culling bounds. Use the
+            // actual articulated skeleton, including hands/feet, instead.
+            var bones=new System.Collections.Generic.List<Transform>();
             foreach (var bone in poza[i].GetComponentsInChildren<Transform>(true))
-                if (bone.name == "mixamorigHead") { glowy[i]=bone; break; }
+            {
+                if(bone.name.StartsWith("mixamorig",StringComparison.Ordinal)) bones.Add(bone);
+                if(bone.name=="mixamorigHead") glowy[i]=bone;
+            }
+            kosciWalki[i]=bones.ToArray();
         }
     }
 
@@ -354,27 +360,25 @@ public sealed class BraxObozWalka : MonoBehaviour
         if (kameraWalki) kameraWalki.nearClipPlane = poprzedniaNear;
         if (helperKamery) helperKamery.enabled = helperBylWlaczony;
         kameraWalki=null; helperKamery=null;
-        for (int i=0;i<2;i++) { rendereryWalki[i]=null; glowy[i]=null; }
+        for (int i=0;i<2;i++) { kosciWalki[i]=null; glowy[i]=null; }
     }
 
     // Camera-only clipping: keep a safe distance before the closest fighter
     // (including outstretched limbs). The foreground ropes/mesh never collide
     // with, or change, the actual arena or the character controllers.
     internal static float BezpiecznaNear(float minDepth,float scale,float fallback)
-        => Mathf.Max(fallback,minDepth-.32f*scale);
+        => Mathf.Max(fallback,minDepth-.45f*scale);
 
     float NajblizszyZawodnik(Camera cam)
     {
         float depth=float.PositiveInfinity;
         for(int i=0;i<2;i++)
         {
-            if(rendereryWalki[i]==null) continue;
-            foreach(var r in rendereryWalki[i])
+            if(kosciWalki[i]==null || kosciWalki[i].Length==0) return float.PositiveInfinity;
+            foreach(var bone in kosciWalki[i])
             {
-                if(!r || !r.enabled || !r.gameObject.activeInHierarchy) continue;
-                var b=r.bounds; var f=cam.transform.forward;
-                float extent=Mathf.Abs(f.x)*b.extents.x+Mathf.Abs(f.y)*b.extents.y+Mathf.Abs(f.z)*b.extents.z;
-                depth=Mathf.Min(depth,Vector3.Dot(b.center-cam.transform.position,f)-extent);
+                if(!bone) continue;
+                depth=Mathf.Min(depth,Vector3.Dot(bone.position-cam.transform.position,cam.transform.forward));
             }
         }
         return depth;
