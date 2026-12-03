@@ -152,6 +152,15 @@ namespace Braxhorn.Arena.Domain
         internal double NextRandom()
         { var v = random(); if (!Finite(v) || v < 0 || v >= 1) throw new InvalidOperationException("Random must return [0,1)."); return v; }
         public MatchFighter Fighter(int side) => side == 0 ? Player : side == 1 ? Opponent : throw new ArgumentOutOfRangeException(nameof(side));
+        // World-space ring boundary adapter used only by the camp host.
+        // Keep MatchFighter.X's setter internal to the simulation assembly.
+        public double CorrectCampBoundary(int side, double x)
+        {
+            var f=Fighter(side);
+            if(!Finite(x))return f.X;
+            f.X=Clamp(x,0,Width);
+            return f.X;
+        }
         public void UseCpu(int side, CpuLevel level = CpuLevel.Normal, TrainingBehavior behavior = TrainingBehavior.Spar, string drillAttack = "LIGHT_PUNCH")
         { Fighter(side); cpu[side] = new CpuOpponent(this, side, level, behavior,drillAttack); }
         internal MatchFighter Other(MatchFighter f) => f == Player ? Opponent : Player;

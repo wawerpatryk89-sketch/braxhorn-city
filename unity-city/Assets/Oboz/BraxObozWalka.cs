@@ -309,9 +309,9 @@ public sealed class BraxObozWalka : MonoBehaviour
             float dx=Mathf.Max(0f,-graniceLin[0]-min)-Mathf.Max(0f,max-graniceLin[1]);
             if(Mathf.Abs(dx)<.0001f)continue;
             var f=mecz.Fighter(i);
-            double corrected=Math.Max(0,Math.Min(mecz.Width,f.X+dx/swiat));
-            float delta=(float)((corrected-f.X)*swiat);
-            f.X=corrected;
+            double old=f.X;
+            double corrected=mecz.CorrectCampBoundary(i,old+dx/swiat);
+            float delta=(float)((corrected-old)*swiat);
             aktor[i].localPosition+=Vector3.right*delta;
         }
     }
