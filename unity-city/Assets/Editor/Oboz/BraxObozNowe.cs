@@ -121,6 +121,17 @@ public static class BraxObozNowe
                 }
                 var idx = new int[ni];
                 for (int k = 0; k < ni; k++) idx[k] = (int)r.ReadUInt32();
+                // The old BYD2 includes a separate horizontal slip-line under all
+                // three hanging bags. Remove its triangles AND unused vertices before
+                // constructing either the renderer or the MeshCollider.
+                if (nazwa == "zadania" && grupa.StartsWith("zadania#", StringComparison.Ordinal) &&
+                    (mat == "lina" || mat == "skora_czerwona"))
+                {
+                    int removed = UsunLinePodGruszkami(ref v, ref no, ref ta, ref uv, ref uv1, ref idx);
+                    if (removed > 0) Debug.Log("BRAXHORN_OBOZ usunieto fizycznie line pod gruszkami: " + mat + " trojkaty=" + removed);
+                    nv = v.Length; ni = idx.Length;
+                    if (ni == 0) continue;
+                }
                 tri += ni / 3;
                 var mesh = new Mesh { name = "Obóz nowe · " + grupa + " · " + mat };
                 if (nv > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -144,6 +155,46 @@ public static class BraxObozNowe
             }
             Debug.Log("BRAXHORN_OBOZ_NOWE czesc=" + nazwa + " siatki=" + n + " trojkaty=" + tri);
         }
+    }
+
+    // Generator #56: x=52, centre z=-3, horizontal rope y=1.45,
+    // sag=.06, ends z=-5.86/-.14; red sleeves radius .015.
+    // Only static training-yard meshes and the two specific materials reach here.
+    static bool PunktDolnejLiny(Vector3 v)
+    {
+        v /= K;
+        return Mathf.Abs(v.x - 52f) <= .026f && v.y >= 1.36f && v.y <= 1.48f &&
+               v.z >= -5.89f && v.z <= -.11f;
+    }
+
+    static int UsunLinePodGruszkami(ref Vector3[] v, ref Vector3[] no, ref Vector4[] ta,
+                                  ref Vector2[] uv, ref Vector2[] uv1, ref int[] idx)
+    {
+        var kept = new List<int>(idx.Length);
+        int removed = 0;
+        for (int i = 0; i + 2 < idx.Length; i += 3)
+        {
+            int a = idx[i], b = idx[i+1], c = idx[i+2];
+            if (PunktDolnejLiny(v[a]) && PunktDolnejLiny(v[b]) && PunktDolnejLiny(v[c]))
+            { removed++; continue; }
+            kept.Add(a); kept.Add(b); kept.Add(c);
+        }
+        if (removed == 0) return 0;
+        var map = new Dictionary<int,int>();
+        var vv = new List<Vector3>(); var nn = new List<Vector3>(); var tt = new List<Vector4>();
+        var uu = new List<Vector2>(); var u1 = new List<Vector2>();
+        for (int i = 0; i < kept.Count; i++)
+        {
+            int old = kept[i];
+            if (!map.TryGetValue(old, out int next))
+            {
+                next = vv.Count; map.Add(old,next);
+                vv.Add(v[old]); nn.Add(no[old]); tt.Add(ta[old]); uu.Add(uv[old]); u1.Add(uv1[old]);
+            }
+            kept[i] = next;
+        }
+        v=vv.ToArray(); no=nn.ToArray(); ta=tt.ToArray(); uv=uu.ToArray(); uv1=u1.ToArray(); idx=kept.ToArray();
+        return removed;
     }
 
     /// <summary>Paleta z nagłówka BYD2 ({"materialy": {nazwa: {...}}, ...}). JsonUtility nie czyta słowników, więc

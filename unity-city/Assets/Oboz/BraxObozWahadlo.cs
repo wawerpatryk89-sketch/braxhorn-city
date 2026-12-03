@@ -14,6 +14,13 @@ public sealed class BraxObozWahadlo : MonoBehaviour
     public float gumaGoraDlugosc, gumaDolDlugosc;
     Vector3 punktSpoczynku, predkoscGumy;
     int trafienia;
+    const int CelUnikow = 12;
+    static BraxObozWahadlo aktywnaSeria;
+    int uniki, bledy, seria, najlepsza, rozbujania;
+    bool przejscie, trafionyWPrzejsciu, skonczone;
+    Vector3 korzenSerii, glowaNeutralna, poprzedniSrodek, poprzedniaGlowa;
+    bool poprzedniaProba;
+    float ostatniImpuls;
     Transform glowa, lewa, prawa;
     Quaternion spoczynek;
     bool dotyka, cios;
@@ -53,7 +60,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour
             var p = player.transform.position;
             var delta = bag.punktSpoczynku - p; delta.y = 0f;
             if (delta.sqrMagnitude > 2.6f * 2.6f || delta.sqrMagnitude < .01f)
-            { bag.aktywnaKamera = false; continue; }
+            { bag.ZakonczSerie(); continue; }
             target = (p + bag.punktSpoczynku - Vector3.up * bag.dlugosc) * .5f + Vector3.up * .55f;
             side = Quaternion.AngleAxis(40f, Vector3.up) * -delta.normalized;
             return true;
@@ -62,6 +69,83 @@ public sealed class BraxObozWahadlo : MonoBehaviour
     }
 
     bool aktywnaKamera;
+    void ZacznijSerie()
+    {
+        if (aktywnaSeria && aktywnaSeria != this) aktywnaSeria.ZakonczSerie();
+        aktywnaSeria = this;
+        uniki = bledy = seria = najlepsza = rozbujania = 0;
+        przejscie = trafionyWPrzejsciu = skonczone = poprzedniaProba = false;
+        korzenSerii = gracz.transform.position;
+        // The actual standing head region, sampled from the character/controller.
+        glowaNeutralna = korzenSerii + Vector3.up * (gracz.body.height * .88f);
+    }
+
+    void ZakonczSerie()
+    {
+        aktywnaKamera = false; przejscie = poprzedniaProba = false;
+        if (aktywnaSeria == this) aktywnaSeria = null;
+    }
+
+    // Swept distance in world coordinates; does not award points for button taps.
+    static float OdlegloscOdcinka(Vector3 a, Vector3 b, Vector3 p)
+    {
+        var ab = b-a;
+        float t = ab.sqrMagnitude < 1e-8f ? 0f : Mathf.Clamp01(Vector3.Dot(p-a,ab)/ab.sqrMagnitude);
+        return Vector3.Distance(a+ab*t,p);
+    }
+
+    void RozliczUnik(Vector3 srodek, Vector3 glowaSrodek, float zasieg)
+    {
+        if (aktywnaSeria != this || skonczone) return;
+        var odstep = gracz.transform.position-korzenSerii; odstep.y=0f;
+        // Stay in the drill, rather than earning dodges by walking away.
+        if (odstep.sqrMagnitude > .8f*.8f) { ZakonczSerie(); return; }
+        if (!poprzedniaProba)
+        {
+            poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek; poprzedniaProba=true; return;
+        }
+        float neutralna = OdlegloscOdcinka(poprzedniSrodek,srodek,glowaNeutralna);
+        float rzeczywista = OdlegloscOdcinka(poprzedniSrodek-poprzedniaGlowa,srodek-glowaSrodek,Vector3.zero);
+        poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek;
+        bool ruch = Mathf.Abs(predkosc)>4f;
+        // One threat window per actual passage, with hysteresis at the boundary.
+        if (!przejscie && ruch && neutralna <= zasieg)
+        { przejscie=true; trafionyWPrzejsciu=false; }
+        if (przejscie)
+        {
+            if (rzeczywista <= zasieg) trafionyWPrzejsciu=true;
+            if (Vector3.Distance(srodek,glowaNeutralna)>zasieg+.10f || !ruch)
+            {
+                przejscie=false;
+                if (trafionyWPrzejsciu) { bledy++; seria=0; }
+                else if (ruch)
+                {
+                    uniki++; seria++; najlepsza=Mathf.Max(najlepsza,seria);
+                    BraxSport.Pokaz("UNIK "+uniki+"/"+CelUnikow+" · SERIA "+seria,1.2f);
+                }
+                if (uniki >= CelUnikow)
+                {
+                    skonczone=true;
+                    BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
+                    BraxStatystyki.Dodaj(BraxStatystyki.Stat.Technika,6f);
+                    BraxStatystyki.Dodaj(BraxStatystyki.Stat.Odpornosc,3f);
+                    BraxSport.Pokaz("TRENING UKOŃCZONY · UNIKI "+uniki+" · BŁĘDY "+bledy,4f);
+                    ZakonczSerie();
+                }
+            }
+        }
+    }
+
+    void OnGUI()
+    {
+        if (aktywnaSeria != this || !gracz || gracz.Paused || skonczone) return;
+        var r = BraxGui.BezpiecznyProstokat();
+        float h = Mathf.Min(Screen.height,Screen.width);
+        BraxGui.Napis(new Rect(r.xMin+h*.03f,r.yMin+h*.15f,r.width*.65f,h*.07f),
+            "UNIKI "+uniki+"/"+CelUnikow+" · BŁĘDY "+bledy+" · SERIA "+seria+" · ROZBUJANIA "+rozbujania,
+            BraxGui.Styl(Mathf.RoundToInt(h*.032f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
+    }
+
     void OnEnable()
     {
         spoczynek = transform.localRotation;
@@ -74,6 +158,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour
     {
         BraxGymPlayer.OnCios -= Cios;
         Gruszki.Remove(this);
+        ZakonczSerie();
         transform.localRotation = spoczynek;
         dotyka = cios = aktywnaKamera = false;
         kat = predkosc = 0f;
@@ -87,8 +172,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!gracz || gracz.Paused || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa)
-        { aktywnaKamera = false; return; }
+        if (!gracz || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa)
+        { ZakonczSerie(); return; }
+        if (gracz.Paused) return;
 
         if (!glowa)
         {
@@ -110,6 +196,17 @@ public sealed class BraxObozWahadlo : MonoBehaviour
                 Mathf.Min((lewa.position - srodek).sqrMagnitude, (prawa.position - srodek).sqrMagnitude)
                 <= zasiegDloni * zasiegDloni)
             {
+                if (tryb == Tryb.Uniki)
+                {
+                    if (aktywnaSeria != this)
+                    {
+                        if (!BraxStatystyki.MaEnergie()) { BraxSport.Pokaz("ZA MAŁO ENERGII",2f); return; }
+                        ZacznijSerie();
+                    }
+                    rozbujania++; ostatniImpuls=Time.time;
+                    // Do not count the outgoing punch as an incoming dodge.
+                    przejscie = poprzedniaProba = false;
+                }
                 aktywnaKamera = true;
                 if (tryb == Tryb.Refleks)
                     predkoscGumy = Vector3.ClampMagnitude(predkoscGumy + kierunekCiosu * 3.2f, 4.5f);
@@ -155,10 +252,12 @@ public sealed class BraxObozWahadlo : MonoBehaviour
         bool kontakt = Mathf.Abs(predkosc) > 4f && (srodek - glowaSrodek).sqrMagnitude <= zasieg * zasieg;
         if (kontakt && !dotyka)
         {
+            if (aktywnaSeria == this && przejscie) trafionyWPrzejsciu = true;
             brax.Reakcja("HeadHit");
             BraxSport.Pokaz("TRAFIENIE GRUSZKĄ", 1f);
         }
         dotyka = kontakt;
+        if (Time.time - ostatniImpuls > .35f) RozliczUnik(srodek,glowaSrodek,zasieg);
     }
 
     void UstawGumy()
