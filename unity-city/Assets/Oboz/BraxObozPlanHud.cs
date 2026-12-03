@@ -83,6 +83,6 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         y += s * .045f;
         BraxGui.Napis(new Rect(x, y, w, s * .045f), "MEDALE: ZŁOTO " + BraxObozPlan.Zlote + " · SREBRO " + BraxObozPlan.Srebrne + " · PUNKTY UMIEJĘTNOŚCI " + BraxObozPlan.PunktyUmiejetnosci, maly, BraxGui.Szary);
         y += s * .045f;
-        BraxGui.Napis(new Rect(x, y, w, s * .045f), "Bieżnia · worki · ring z Nyxą · stanowiska siłowe · sen w domku kończy dzień", maly, BraxGui.Szary);
+        BraxGui.Napis(new Rect(x, y, w, s * .045f), "Bieżnia · worki · tarcze · ring z Nyxą · sen w domku kończy dzień", maly, BraxGui.Szary);
     }
 }

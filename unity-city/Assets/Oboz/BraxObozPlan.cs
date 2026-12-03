@@ -84,7 +84,7 @@ public static class BraxObozPlan
     }
 
     /// <summary>Zadania dzisiejszego dnia (bez snu); w dniu turnieju — żadnych, tylko turniej.</summary>
-    public static bool Dzisiaj(Zadanie z) => !DzienTurniejowy && (z != Zadanie.Sparing || DzienSparingu) && z != Zadanie.Sen;
+    public static bool Dzisiaj(Zadanie z) => !DzienTurniejowy && z != Zadanie.Sila && (z != Zadanie.Sparing || DzienSparingu) && z != Zadanie.Sen;
 
     public static string Postep(Zadanie z)
     {
