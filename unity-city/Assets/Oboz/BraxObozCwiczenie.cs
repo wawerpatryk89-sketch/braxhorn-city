@@ -56,6 +56,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     float OknoDrazka => Mathf.Lerp(.24f,.36f,BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila)/100f);
     bool CzekaDrazek => !skaczeDoDrazka && Mathf.Abs(celCzasDrazka-czas)<.0001f;
     Vector3 startSkokuDrazka;
+    float odstepPodeszwyDrazka;
     Transform glowa, szyja, ramieL, ramieP, lokiecL, lokiecP;
     Transform[] kosciSkoku;
     Vector3[] startKosciSkoku;
@@ -165,7 +166,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             {Zwolnij();BraxSport.Pokaz("BŁĄD CHWYTU LUB ZAKRESU DRĄŻKA",3f);return true;}
             // Stand directly beneath the real crossbar. Start on the floor,
             // not at the hanging root position. Blend existing pose into reach.
-            startSkokuDrazka=pozycjaCwiczenia-Vector3.up*(NizszaStopa()-podlozeDrazka);
+            startSkokuDrazka=pozycjaCwiczenia-Vector3.up*(NizszaStopa()-odstepPodeszwyDrazka-podlozeDrazka);
             float h=pozycjaCwiczenia.y-startSkokuDrazka.y;
             skokDrazkaTrwa=Mathf.Clamp(Mathf.Sqrt(2f*Mathf.Max(.01f,h)/9.81f),.25f,.65f);
             skokDrazkaCzas=0f;skaczeDoDrazka=true;
@@ -391,16 +392,21 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     bool SprawdzWysokiDrazek()
     {
         float K=BraxObozZawodnik.K;
-        if(!DlonNaDrazku(chwytL)||!DlonNaDrazku(chwytP)||!WyprostDrazka()||NizszaStopa()<podlozeDrazka+.025f*K)return false;
+        odstepPodeszwyDrazka=Mathf.Max(0f,NizszaStopa()-DolSiatkiSkakanki());
+        if(!DlonNaDrazku(chwytL)||!DlonNaDrazku(chwytP)||!WyprostDrazka()||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka+.025f*K)return false;
         float max=float.NegativeInfinity;
-        for(int k=1;k<60;k++)
+        bool bezpieczny=true;
+        for(int k=1;k<=60;k++)
         {
             float f=klip.length*k/60f;Probkuj(f);float y=BrodaDrazka();
             if(y>max){max=y;szczytDrazka=f;}
+            if(Vector3.Distance(lewa.position,chwytL)>.08f*K || Vector3.Distance(prawa.position,chwytP)>.08f*K ||
+               !DlonNaDrazku(lewa.position)||!DlonNaDrazku(prawa.position)||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka) bezpieczny=false;
         }
+        bezpieczny &= WyprostDrazka();
         Probkuj(0f);
         Debug.Log("BRAXHORN_OBOZ_DRAZEK chinProxyAbove="+((max-punkt.y)/K)+" top="+szczytDrazka);
-        return max>=punkt.y && szczytDrazka>klip.length*.25f && szczytDrazka<klip.length*.75f;
+        return bezpieczny && max>=punkt.y && szczytDrazka>klip.length*.25f && szczytDrazka<klip.length*.75f;
     }
 
     void PozaSkokuDrazka(float t)
@@ -419,7 +425,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         float lot=1f-(1f-t)*(1f-t);
         Vector3 p=Vector3.Lerp(startSkokuDrazka,pozycjaCwiczenia,lot);
         // Keep lowest foot out of the floor during the pose transition.
-        p.y+=Mathf.Max(0f,podlozeDrazka-(NizszaStopa()+p.y-gracz.transform.position.y));
+        p.y+=Mathf.Max(0f,podlozeDrazka-(NizszaStopa()-odstepPodeszwyDrazka+p.y-gracz.transform.position.y));
         PrzesunGracza(p);
     }
 
@@ -461,7 +467,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         float tolerancja=.08f*BraxObozZawodnik.K;
         bool chwyt=Vector3.Distance(lewa.position,chwytL)<=tolerancja&&Vector3.Distance(prawa.position,chwytP)<=tolerancja&&DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position);
         czasBezChwytu=chwyt?0f:czasBezChwytu+dt;
-        if(czasBezChwytu>.12f||NizszaStopa()<podlozeDrazka)
+        if(czasBezChwytu>.12f||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka)
         {ZakonczDrazek(false);BraxSport.Pokaz("UTRATA CHWYTU",3f);return;}
         if(czas<end-.0001f)return;
         if(!opuszczaDrazek)
@@ -507,6 +513,18 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             if (Skakanka || Drazek) cel = pozycjaCwiczenia; // stable full-body view, including the jump to the bar
             Vector3 target=cel+Vector3.up*(1.05f*BraxObozZawodnik.K);
             Vector3 offset=cel+przesuniecieKamery-target;
+            if(Drazek)
+            {
+                // Frame the mat, standing jump and entire high bar in one fixed shot.
+                float top=punkt.y+.65f*BraxObozZawodnik.K;
+                float height=top-podlozeDrazka;
+                target.y=(top+podlozeDrazka)*.5f;
+                var cam=gracz.view;
+                float tanV=Mathf.Max(.1f,Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad));
+                float need=Mathf.Max(height*.65f/tanV,polowaDrazka*1.25f/(tanV*Mathf.Max(.5f,cam.aspect)));
+                Vector3 side=Vector3.ProjectOnPlane(przesuniecieKamery,Vector3.up).normalized;
+                offset=(side+Vector3.up*.12f).normalized*Mathf.Max(need,3.8f*BraxObozZawodnik.K);
+            }
             if(Physics.SphereCast(target,.16f,offset.normalized,out var hit,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
                 offset=offset.normalized*Mathf.Max(.6f,hit.distance-.12f);
             kam.position=target+offset;
