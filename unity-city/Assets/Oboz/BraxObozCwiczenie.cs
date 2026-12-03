@@ -584,8 +584,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         Vector3 center=biodra.position+przodSkakanki*.09f*K-Vector3.up*.035f*K;
         float szer=Mathf.Abs(Vector3.Dot(ramieP.position-ramieL.position,bokSkakanki))*.5f+.16f*K;
         Vector3 circle=(przodSkakanki*Mathf.Sin(theta)-Vector3.up*Mathf.Cos(theta))*.035f*K;
-        foreach(bool left in new[]{true,false})
+        for(int i=0;i<2;i++)
         {
+            bool left=i==0;
             float side=left?-1f:1f;
             var upper=left?ramieL:ramieP;var lower=left?lokiecL:lokiecP;
             var hand=left?lewa:prawa;var finger=left?palecDloniL:palecDloniP;
@@ -658,16 +659,50 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         return false;
     }
 
+    bool LinkaDotykaButa(Transform stopa,Transform toe,float soleOffset)
+    {
+        float K=BraxObozZawodnik.K;
+        float sole=stopa.position.y+soleOffset;
+        Vector3 center=(stopa.position+toe.position)*.5f;
+        for(int i=1;i<punktySkakanki.Length;i++)
+        {
+            Vector3 a=punktySkakanki[i-1],b=punktySkakanki[i];
+            Vector3 d=Vector3.ProjectOnPlane(b-a,Vector3.up);
+            float f=Mathf.Clamp01(Vector3.Dot(Vector3.ProjectOnPlane(center-a,Vector3.up),d)/Mathf.Max(.000001f,d.sqrMagnitude));
+            Vector3 p=Vector3.Lerp(a,b,f);
+            if(Vector3.ProjectOnPlane(center-p,Vector3.up).magnitude<=.10f*K &&
+               p.y>=sole-.008f*K && p.y<=sole+.11f*K)return true;
+        }
+        return false;
+    }
+
+    // Conservative skeletal clearance gate. Full mesh clearance still requires
+    // the rendered character review; do not award a jump through the torso.
+    bool LinkaPrzezTulow()
+    {
+        float K=BraxObozZawodnik.K;
+        Vector3 a=biodra.position,b=glowa.position;
+        Vector3 d=b-a;
+        for(int i=6;i<punktySkakanki.Length-6;i++)
+        {
+            Vector3 p=punktySkakanki[i];
+            float f=Mathf.Clamp01(Vector3.Dot(p-a,d)/Mathf.Max(.000001f,d.sqrMagnitude));
+            float r=(f>.8f?.13f:.17f)*K;
+            if(Vector3.Distance(p,a+d*f)<r)return true;
+        }
+        return false;
+    }
+
     public bool SkoczNaSkakance()
     {
         if(aktywne!=this||!Skakanka||!gracz||gracz.Paused||skokSkakanki||zaczepienieSkakanki)return false;
         skokSkakanki=true;czasSkokuSkakanki=0f;return true;
     }
-    void ZaczepSkakanke()
+    void ZaczepSkakanke(float ostatniaBezpiecznaFaza)
     {
         pomylkiSkakanki++;najlepszaSeriaSkakanki=Mathf.Max(najlepszaSeriaSkakanki,powtorzenia);
         powtorzenia=0;zaczepienieSkakanki=true;pauzaSkakanki=PauzaPoZaczepieniu;
-        obrotSkakanki=.94f;przeszlaPodObiema=false;
+        obrotSkakanki=Mathf.Clamp(ostatniaBezpiecznaFaza,.84f,.99f);przeszlaPodObiema=false;
         BraxSport.Pokaz("SKAKANKA ZACZEPIŁA O STOPY · OD NOWA",1.5f);
         Debug.Log("BRAXHORN_OBOZ_SKAKANKA zaczepienie="+pomylkiSkakanki+" najlepsza_seria="+najlepszaSeriaSkakanki);
     }
@@ -687,15 +722,23 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             {zaczepienieSkakanki=false;obrotSkakanki=0f;} // reset behind the heels
             UstawReceSkakanki(obrotSkakanki);RysujLinke();return;
         }
+        float ostatniaBezpiecznaFaza=obrotSkakanki;
         obrotSkakanki+=dt/ObrotSkakankiSek;
         UstawReceSkakanki(obrotSkakanki);RysujLinke();
+        if(LinkaPrzezTulow())
+        {
+            Debug.LogError("BRAXHORN_OBOZ_SKAKANKA wykryto kolizje linki z obrysem tulowia, faza="+obrotSkakanki);
+            Zwolnij();BraxSport.Pokaz("SKAKANKA · BŁĄD TORU LINKI",3f);return;
+        }
         // A swept, fixed-step observation of the SAME rope below BOTH soles.
         // A button press alone, or contact with just one foot, never scores.
         if(obrotSkakanki>=.84f && obrotSkakanki<=1.01f && skokSkakanki &&
            LinkaPodStopa(stopaL,palecL,podeszwaL) && LinkaPodStopa(stopaP,palecP,podeszwaP))
             przeszlaPodObiema=true;
+        if(obrotSkakanki>=.84f && (LinkaDotykaButa(stopaL,palecL,podeszwaL)||LinkaDotykaButa(stopaP,palecP,podeszwaP)))
+        {ZaczepSkakanke(ostatniaBezpiecznaFaza);Probkuj(skokSkakanki?czasSkokuSkakanki:0f);UstawReceSkakanki(obrotSkakanki);RysujLinke();return;}
         if(obrotSkakanki<1f)return;
-        if(!przeszlaPodObiema){ZaczepSkakanke();UstawReceSkakanki(obrotSkakanki);RysujLinke();return;}
+        if(!przeszlaPodObiema){ZaczepSkakanke(.94f);Probkuj(skokSkakanki?czasSkokuSkakanki:0f);UstawReceSkakanki(obrotSkakanki);RysujLinke();return;}
         powtorzenia++;najlepszaSeriaSkakanki=Mathf.Max(najlepszaSeriaSkakanki,powtorzenia);
         obrotSkakanki-=1f;przeszlaPodObiema=false;
         if(powtorzenia>=Cel)

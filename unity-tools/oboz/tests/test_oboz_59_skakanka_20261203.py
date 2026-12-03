@@ -29,6 +29,9 @@ class Skakanka(unittest.TestCase):
         self.assertIn("zaczepienieSkakanki=false;obrotSkakanki=0f",S)
         self.assertIn("if(sole-warstwaPodloza<.045f*K)return false",S)
         self.assertIn("UstawRamieSkakanki",S)
+        self.assertIn("LinkaDotykaButa(stopaL,palecL,podeszwaL)",S)
+        self.assertIn("ZaczepSkakanke(ostatniaBezpiecznaFaza)",S)
+        self.assertIn("if(LinkaPrzezTulow())",S)
         self.assertIn("dlugoscSkakanki=DlugoscKrzywejSkakanki",S)
     def test_timing_model(self):
         # The 18 samples/30 fps original jump clip has its apex ~.267 s.
