@@ -451,6 +451,21 @@ public static class BraxObozNowe
                 gruszka.gumaDolDlugosc = dlugosci[id + "_dol"];
             }
             foreach (var collider in piv.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+            if(wahadlo)
+            {
+                // Original KROPLA_UNIK profile: radius .106*.78 m,
+                // height .30*.82 m. Capsule travels with the original pivot.
+                var capsule=piv.gameObject.AddComponent<CapsuleCollider>();
+                capsule.direction=1;capsule.isTrigger=false;
+                capsule.radius=.106f*.78f*K;capsule.height=.30f*.82f*K;
+                capsule.center=Vector3.down*(gruszka.dlugosc-.027f*K);
+                capsule.enabled=true;
+                var rb=piv.gameObject.AddComponent<Rigidbody>();
+                rb.isKinematic=true;rb.useGravity=false;
+                gruszka.kolizjaGruszki=capsule;
+                gruszka.numerStanowiska=int.Parse(id.Substring("wahadlo_".Length));
+                Debug.Log("BRAXHORN_OBOZ_GRUSZKA fizyczny collider "+id+" radius="+capsule.radius+" height="+capsule.height);
+            }
         }
         // 1.12 noc: trening na TARCZACH TAJSKICH (Nyxa trzyma, Brax bije dwa ciosy z wołania) — tarcze ze stojaka
         // w jej rękach; łapy bokserskie zostają na stojaku.

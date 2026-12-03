@@ -56,7 +56,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public string Kontekst(Vector3 p)
     {
         if (!player || !player.ready || player.Paused || BraxObozArena.AnyActive || !Nearby(p))return "";
-        if (exercising || BraxMinigra.Trwa) return "";
+        if (exercising || BraxMinigra.Trwa || BraxObozWahadlo.Trwa || BraxObozCwiczenie.Trwa) return "";
         // Stanowisko jest dostępne, gdy ćwiczenie odbywa się w świecie gry.
         if (Zaplanuj(label).rodzaj != BraxMinigra.Rodzaj.Tarcze) return "";
         return "TRENUJ · "+Krotko(label);           // energia widoczna stale pod pigułką ZAWODNIK

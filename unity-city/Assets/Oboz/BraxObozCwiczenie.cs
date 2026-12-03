@@ -107,7 +107,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         if(Drazek && (!wysokiDrazek || wysokiDrazek.name!="pull_up_rack" || polowaDrazka<=0f)) return "";
         if (Trwa || !klip || !gracz || !gracz.ready || gracz.Paused || gracz.seat || gracz.vessel || gracz.autoGracza
-            || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa
+            || !brax || !brax.Gotowy || brax.Przejete || brax.BezPrzesuniecia || BraxMinigra.Trwa || BraxObozWahadlo.Trwa
             || (p - podejscie).sqrMagnitude > 2f * 2f) return "";
         return Lina ? "CHWYĆ LINĘ" : Skakanka ? "START SKAKANKA" : "PODSKOCZ I CHWYĆ DRĄŻEK";
     }
