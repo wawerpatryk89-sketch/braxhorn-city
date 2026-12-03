@@ -46,33 +46,14 @@ class RuchKamera(unittest.TestCase):
         self.assertIn("GUI.depth = -5;", self.p)                                    # nad HUD, pod menu pauzy (−10)
         self.assertIn("BraxTouchControls.WlasneCiosy = true;", self.p)              # nigdy stare przyciski miasta w obozie
 
-    def test_kamera_za_plecami_w_obozie(self):
-        self.assertIn("private bool AutoKamera=>AutoCamera||ruchy!=null;", self.g)
-        self.assertIn("if(AutoKamera&&joy)", self.g)
-        self.assertIn("if(!AutoKamera||reviewEnabled||paused||seat)return;", self.g)
-        self.assertNotIn("if(AutoCamera&&joy)", self.g)
-        # miasto i osiedle (ruchy == null) — każdy dotyk po prawej to rozglądanie, jak dotąd
-        self.assertIn("if(ruchy==null){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;return;}", self.g)
-        self.assertIn("if(lookAcc>=RozgladanieMin && Mathf.Abs(dYaw)+Mathf.Abs(dPitch)>.1f)", self.g)
-        self.assertIn("{lastLook=now;yaw+=dYaw;pitch=", self.g)
-
-    def test_oparty_kciuk_nie_blokuje_kamery(self):
-        """Symulacja LookDelta w obozie: drgania 1 px (0,1°) przez 5 s nie liczą się jako rozglądanie, przeciągnięcie tak."""
-        prog = float(self.g.split("RozgladanieMin=")[1].split("f")[0])
-        k = .121 * 1080 / 1220                                                     # °/px przy czułości 1, moto g86 (1220 px)
-
-        def rozgladanie(delty, dt=1 / 60):
-            acc, t, ost, last = 0.0, 0.0, 0.0, None
-            for d in delty:
-                t += dt
-                acc = acc * math.exp(-(t - ost) / .3) + abs(d); ost = t
-                if acc >= prog and abs(d) > .1:
-                    last = t
-            return last
-
-        self.assertIsNone(rozgladanie([0.0] * 300))                                # kciuk stoi
-        self.assertIsNone(rozgladanie([k * (1 if i % 7 == 0 else 0) for i in range(300)]))   # drgania 1 px co kilka klatek
-        self.assertIsNotNone(rozgladanie([k * 6] * 20))                           # prawdziwe przeciągnięcie 6 px/klatkę
+    def test_miejska_kamera_w_obozie(self):
+        # Source contract only: the same switch, free look and orbit as both cities.
+        self.assertIn("if(AutoCamera&&joy)", self.g)
+        self.assertIn("if(!AutoCamera||reviewEnabled||paused||seat)return;", self.g)
+        self.assertIn("yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;", self.g)
+        self.assertIn("distance=BraxKameraStandard.Pieszo", self.g)
+        self.assertNotIn("if(ruchy!=null&&joyHeld)", self.g)
+        self.assertIn("cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));",self.g)
 
     def test_powrot_za_plecy_szybki(self):
         """KrokZaPlecy (tau 0,32 s, maks. 220°/s): kamera z boku (90°) jest za plecami (< 5°) w niecałą sekundę biegu."""

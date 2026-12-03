@@ -155,24 +155,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public void LookDelta(float dYaw,float dPitch)
     {
         if(paused || (ruchy!=null && (kameraTarcz || ruchy.Przejete || kameraGruszki)))return;
-        if(ruchy==null){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;return;}
-        // OBÓZ (2.12 noc, film IMG_3339: Brax biegł bokiem przez ekran po 2–3 s, kamera nie wchodziła za plecy): kciuk
-        // oparty o prawą połowę ekranu (bez przesuwania, drgania 1–2 px) odświeżał „ręczne rozglądanie” co klatkę —
-        // kamera nigdy nie wracała za plecy, a kierunek joysticka liczył się od kamery stojącej z boku (jak w grze 2D).
-        // Teraz za rozglądanie liczy się tylko prawdziwe przeciągnięcie: ≥ 1,2° w ciągu ~0,3 s.
-        float now=Time.unscaledTime;
-        lookAcc=lookAcc*Mathf.Exp(-(now-lookAccT)/.3f)+Mathf.Abs(dYaw)+Mathf.Abs(dPitch);lookAccT=now;
-        // Stationary touches must not renew the manual camera lease.
-        if(lookAcc>=RozgladanieMin && Mathf.Abs(dYaw)+Mathf.Abs(dPitch)>.1f)
-        {lastLook=now;yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);}
+        // Identical free-look input to Miasto R1 and Miasto Mistrzow.
+        yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;
     }
-    public const float RozgladanieMin=1.2f;
-    private float lookAcc,lookAccT;
-    // Kamera wraca za plecy sama (MENU może kiedyś wyłączyć); do odczytu w dzienniku UI.
     public static bool AutoCamera=true;
-    // OBÓZ (właściciel 2.12 noc: „to jest gra 3D, to nie jest gra 2D”): w obozie kamera zawsze za plecami Braxa —
-    // niezależnie od przełącznika z menu, który mógł zostać wyłączony w telefonie. Miasto i osiedle bez zmian.
-    private bool AutoKamera=>AutoCamera||ruchy!=null;
     public const float AutoCameraDelay=1.5f;
     public void Command(string key)
     {
@@ -272,7 +258,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         bool joy=mag>=.12f;
         if(joy&&(!joyHeld||Time.unscaledTime-lastLook<.15f)){joyRefYaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg;if(!joyHeld)joyStart=Time.unscaledTime;}
         joyHeld=joy;
-        if(AutoKamera&&joy){var q=Quaternion.Euler(0,joyRefYaw,0);right=q*Vector3.right;forward=q*Vector3.forward;}
+        if(AutoCamera&&joy){var q=Quaternion.Euler(0,joyRefYaw,0);right=q*Vector3.right;forward=q*Vector3.forward;}
         Vector3 direction=right*move.x+forward*move.y;
         if(direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-dt*12f));
         if(jumpPending)
@@ -414,7 +400,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(snap||!camPrevOk||dt<1e-4f){camPrevPos=pos;camPrevOk=true;camSpeed=0;return;}
         Vector3 dv=pos-camPrevPos;dv.y=0;camPrevPos=pos;
         float v=dv.magnitude/dt;if(v<25f)camSpeed=Mathf.Lerp(camSpeed,v,1-Mathf.Exp(-dt*6f));   // teleport (> 25 m/s) pomijany
-        if(!AutoKamera||reviewEnabled||paused||seat)return;
+        if(!AutoCamera||reviewEnabled||paused||seat)return;
         float since=Time.unscaledTime-lastLook;
         bool water=vessel||autoGracza;
         if(!water)
@@ -522,7 +508,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
         yaw=transform.eulerAngles.y+180f;pitch=19f;distance=BraxKameraStandard.Pieszo;
         cameraTargetHeight=1.65f;cameraTarget=transform.position+Vector3.up*cameraTargetHeight;
-        camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false;
+        camNear=-1f;camPrevOk=false;lastLook=-99f;joyHeld=false;
         UpdateCamera(1f);
     }
     Vector3 celKameryTarcz;

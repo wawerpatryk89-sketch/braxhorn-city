@@ -102,6 +102,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
             if(!brax.ProbkaGruszki(c.akcja,c.klatka) || !PunktCiosu(c,out var p))
             {brax.WrocDoSwobodnegoRuchu();return;}
             kontaktRuntime[c.id]=gracz.transform.InverseTransformPoint(p)/K;
+            Debug.Log("BRAXHORN_OBOZ_TARCZE runtime_sample "+c.id+" point="+kontaktRuntime[c.id]);
         }
         brax.WrocDoSwobodnegoRuchu();
         kotwicaNyxy = PozycjaNyxy();
@@ -321,13 +322,13 @@ public sealed class BraxObozTarcze : MonoBehaviour
         zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);
         // The real player is the coordinate origin. Apply the calibrated
         // lateral and forward offsets once, never infer Brax's facing from Nyxa.
-        korzen = Podloga(gracz.transform.position);
+        korzen = gracz.transform.position;
         przod = Vector3.ProjectOnPlane(gracz.transform.forward,Vector3.up).normalized;
         prawo = Vector3.Cross(Vector3.up,przod);
         obrotNyxy = Quaternion.LookRotation(prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z);
         Vector3 celKroku = PozycjaNyxy();
         Vector3 krok = Vector3.MoveTowards(kotwicaNyxy,celKroku,5.5f*K*dt);
-        nyxa.KroczyZTarczami = (krok-celKroku).sqrMagnitude > .0001f;
+        nyxa.KroczyZTarczami = (krok-kotwicaNyxy).sqrMagnitude > .000001f || (krok-celKroku).sqrMagnitude > .0001f;
         kotwicaNyxy = Podloga(krok);
         nyxa.UstawNaMacie(kotwicaNyxy, obrotNyxy);
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);

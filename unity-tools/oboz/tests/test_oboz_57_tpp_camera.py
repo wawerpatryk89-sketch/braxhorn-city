@@ -14,11 +14,11 @@ class Camera57(unittest.TestCase):
         self.assertIn("yaw=KrokZaPlecy(yaw,Mathf.Atan2(-fw.x,-fw.z)*Mathf.Rad2Deg,dt)",s)
         self.assertIn("distance=BraxKameraStandard.Pieszo",s)
         self.assertNotIn("if(ruchy!=null&&joyHeld)",s)
-        self.assertIn("camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false",s)
+        self.assertIn("camNear=-1f;camPrevOk=false;lastLook=-99f;joyHeld=false",s)
         self.assertIn("else if(kameraGruszki)",s)
         self.assertNotIn("moveDir=przod*Mathf.Max",s)
-    def test_no_stationary_touch_lease(self):
-        self.assertIn("Mathf.Abs(dYaw)+Mathf.Abs(dPitch)>.1f",src("BraxGymPlayer.cs"))
+    def test_city_free_look_and_station_touch_release(self):
+        self.assertIn("yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;",src("BraxGymPlayer.cs"))
         self.assertIn("if (BezJoysticka) { if (joyId >= 0) Stop(); joyId = lookId = -1; }",src("Claude/BraxTouchControls.cs"))
     def test_ring_owns_near_plane(self):
         self.assertIn("if (helper && !helper.enabled) return;",src("Oboz/BraxObozGrafika.cs"))

@@ -50,7 +50,6 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     int Cel => Lina ? SerieLiny : Skakanka ? 12 : celDrazka;
     int celDrazka, poziomDrazka;
     float szczytDrazka, celCzasDrazka, tempoDrazka, czasTestuDrazka, podlozeDrazka;
-    bool czekaNaSkok;
     bool opuszczaDrazek, zaliczylGoreDrazka, ruszylDrazek, skaczeDoDrazka;
     float skokDrazkaCzas, skokDrazkaTrwa;
     float rytmDrazka, karaDrazka, blokadaRytmuDrazka;
@@ -172,7 +171,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             startSkokuDrazka=pozycjaCwiczenia-Vector3.up*(NizszaStopa()-odstepPodeszwyDrazka-podlozeDrazka);
             float h=pozycjaCwiczenia.y-startSkokuDrazka.y;
             skokDrazkaTrwa=Mathf.Clamp(Mathf.Sqrt(2f*Mathf.Max(.01f,h)/9.81f),.25f,.65f);
-            skokDrazkaCzas=0f;skaczeDoDrazka=true;czekaNaSkok=false;
+            skokDrazkaCzas=0f;skaczeDoDrazka=true;
             PrzesunGracza(startSkokuDrazka);
             PozaSkokuDrazka(0f);
         }
@@ -487,11 +486,12 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         // Keep lowest foot out of the floor during the pose transition.
         p.y+=Mathf.Max(0f,podlozeDrazka-(NizszaStopa()-odstepPodeszwyDrazka+p.y-gracz.transform.position.y));
         PrzesunGracza(p);
+        if(t>=.999f)UtrzymajChwytDrazka();
     }
 
     public bool NacisnijDrazek(bool wGore)
     {
-        if(!Drazek||aktywne!=this||czekaNaSkok||skaczeDoDrazka||!gracz||gracz.Paused||wGore==opuszczaDrazek)return false;
+        if(!Drazek||aktywne!=this||skaczeDoDrazka||!gracz||gracz.Paused||wGore==opuszczaDrazek)return false;
         float start=opuszczaDrazek?szczytDrazka:0f, end=opuszczaDrazek?klip.length:szczytDrazka;
         if(celCzasDrazka>=end-.0001f || !CzekaDrazek || blokadaRytmuDrazka>0f)return false;
         if(Mathf.Abs(WskaznikDrazka-.5f)>OknoDrazka*.5f)
@@ -504,7 +504,6 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     void AktualizujDrazek(float dt)
     {
-        if(czekaNaSkok)return;
         if(skaczeDoDrazka)
         {
             skokDrazkaCzas=Mathf.Min(skokDrazkaTrwa,skokDrazkaCzas+dt);
@@ -920,14 +919,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             status.width=s*.95f;
             BraxGui.Napis(status,"POZIOM "+(poziomDrazka+1)+" · "+powtorzenia+"/"+celDrazka+" · "+(czasTestuDrazka+karaDrazka).ToString("0.0")+" s",
                 BraxGui.Styl(Mathf.RoundToInt(s*.035f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
-            if(czekaNaSkok)
+            if(skaczeDoDrazka)
             {
-                if(Przycisk(new Rect(safe.xMax-s*.54f,safe.yMax-s*.19f,s*.50f,s*.14f),"SKOCZ DO DRĄŻKA",s))
-                {czekaNaSkok=false;skaczeDoDrazka=true;}
-                if(Przycisk(new Rect(safe.xMax-s*.3f,safe.yMin+s*.03f,s*.27f,s*.08f),"ODEJDŹ",s))Zwolnij();
+                if(Przycisk(new Rect(safe.xMax-s*.3f,safe.yMin+s*.03f,s*.27f,s*.08f),"PRZERWIJ",s))Zwolnij();
                 return;
             }
-            if(skaczeDoDrazka)return;
             BraxGui.Napis(new Rect(status.x,status.yMax,status.width,s*.06f),"REKORD "+BraxStatystyki.RekordDrazka,
                 BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(Przycisk(new Rect(safe.xMax-s*.3f,safe.yMin+s*.03f,s*.27f,s*.08f),"ZEJDŹ",s))
