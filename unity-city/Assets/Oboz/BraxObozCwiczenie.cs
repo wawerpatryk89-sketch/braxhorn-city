@@ -36,7 +36,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     int fazyLiny, zleconeFazyLiny;
     float zegarLiny, startSeriiLiny, tempoLiny, hipStartLiny, wysZjazduLiny, blendZjazduLiny;
     readonly float[] czasySeriiLiny = new float[SerieLiny];
-    bool czasLinyRuszył, anulujLine;
+    bool czasLinyRuszył, anulujLine, bladLiny;
+    int pomylkiLiny;
+    float predkoscUpadkuLiny;
     Transform[] kosciZjazdu;
     Vector3[] pozycjeZjazdu;
     Quaternion[] obrotyZjazdu;
@@ -48,11 +50,20 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         zleconeFazyLiny - fazyLiny < MaksKolejkaLiny;
 
     // One accepted input = one half of the existing two-hand animation.
-    // Wrong/repeated hands cannot advance the climber. No unbounded click queue.
+    // A wrong hand resets the current ascent, preserving the running timer.
     public bool PrzechwytLiny(bool lewaReka)
     {
-        if (!MozePrzechwycic || !gracz || gracz.Paused || lewaReka != NastepnaLewa) return false;
+        if (!MozePrzechwycic || !gracz || gracz.Paused) return false;
         czasLinyRuszył = true;
+        if (lewaReka != NastepnaLewa)
+        {
+            bladLiny = true;
+            pomylkiLiny++;
+            predkoscUpadkuLiny = 0f;
+            BraxSport.Pokaz("POMYŁKA · POWTÓRZ SERIĘ", 2f);
+            RozpocznijZjazdLiny(false);
+            return false;
+        }
         zleconeFazyLiny++;
         return true;
     }
@@ -87,7 +98,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         brax.NaLinie = true;
         czas = 0f; powtorzenia = cykleLiny = 0; wykonuje = zjazd = prosbaZejscia = false;
         fazyLiny = zleconeFazyLiny = 0; zegarLiny = startSeriiLiny = 0f; tempoLiny = TempoLinyMin;
-        czasLinyRuszył = anulujLine = false;
+        czasLinyRuszył = anulujLine = bladLiny = false;
+        pomylkiLiny = 0; predkoscUpadkuLiny = 0f;
         System.Array.Clear(czasySeriiLiny, 0, czasySeriiLiny.Length);
         // Align the sampled pose to the apparatus, then keep the anchor fixed.
         gracz.TravelTo(podejscie, transform.eulerAngles.y + 180f);
@@ -205,7 +217,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     void ZjazdLiny(float dt)
     {
-        wysZjazduLiny = Mathf.MoveTowards(wysZjazduLiny, 0f, 1.4f * BraxObozZawodnik.K * dt);
+        if (bladLiny)
+        {
+            // Fast, accelerating descent on a wrong hand; no teleport through the mat.
+            predkoscUpadkuLiny = Mathf.Min(6f, predkoscUpadkuLiny + 9.81f * dt);
+            wysZjazduLiny = Mathf.MoveTowards(wysZjazduLiny, 0f, predkoscUpadkuLiny * BraxObozZawodnik.K * dt);
+        }
+        else wysZjazduLiny = Mathf.MoveTowards(wysZjazduLiny, 0f, 1.4f * BraxObozZawodnik.K * dt);
         blendZjazduLiny = Mathf.MoveTowards(blendZjazduLiny, 1f, dt / .18f);
         Probkuj(0f);
         float blend = Mathf.SmoothStep(0f, 1f, blendZjazduLiny);
@@ -224,6 +242,15 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         PrzesunGracza(pozycjaCwiczenia); Probkuj(0f);
         zjazd = false;
         if (anulujLine) { Zwolnij(); return; }
+        if (bladLiny)
+        {
+            // No credit for a failed ascent. Previous successful series and
+            // elapsed time remain, including the fall and retry.
+            bladLiny = false;
+            fazyLiny = zleconeFazyLiny = cykleLiny = 0;
+            czas = 0f; tempoLiny = TempoLinyMin; czasBezChwytu = 0f;
+            return;
+        }
         czasySeriiLiny[powtorzenia] = zegarLiny - startSeriiLiny;
         powtorzenia++;
         if (powtorzenia >= SerieLiny)
@@ -231,7 +258,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             BraxStatystyki.Dodaj(BraxStatystyki.Stat.Sila, 5f);
             string wynik = "LINA 3/3 · " + zegarLiny.ToString("0.00") + " s";
-            Debug.Log("BRAXHORN_OBOZ_LINA " + wynik + " serie=" +
+            Debug.Log("BRAXHORN_OBOZ_LINA " + wynik + " pomylki=" + pomylkiLiny + " serie=" +
                 czasySeriiLiny[0].ToString("0.00") + "," + czasySeriiLiny[1].ToString("0.00") + "," + czasySeriiLiny[2].ToString("0.00"));
             BraxSport.Pokaz(wynik, 6f);
             Zwolnij(); return;
@@ -409,7 +436,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (Lina)
         {
             status.width = s * .85f;
-            string stan = zjazd ? "ZJAZD" : NastepnaLewa ? "LEWA" : "PRAWA";
+            string stan = zjazd ? (bladLiny ? "POMYŁKA · SPADASZ" : "ZJAZD") : !MozePrzechwycic ? "KOLEJKA PEŁNA" : NastepnaLewa ? "LEWA" : "PRAWA";
             BraxGui.Napis(status, "SERIA " + Mathf.Min(powtorzenia + 1, SerieLiny) + "/3 · " + zegarLiny.ToString("0.0") + " s · " + stan,
                 BraxGui.Styl(Mathf.RoundToInt(s * .035f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
             if (Przycisk(new Rect(safe.xMax - s * .3f, safe.yMin + s * .03f, s * .27f, s * .08f), "PRZERWIJ", s))
@@ -418,12 +445,12 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 else RozpocznijZjazdLiny(true);
                 return;
             }
-            // Separate large touch targets; only the next alternating hand can
-            // be accepted. Buttons stay visible during the automatic slide.
+            // Both hands must be clickable during the ascent, so a wrong hand
+            // is a real gameplay mistake. Both are locked during descent/full queue.
             bool enabled = GUI.enabled;
-            GUI.enabled = enabled && MozePrzechwycic && NastepnaLewa;
+            GUI.enabled = enabled && MozePrzechwycic;
             if (Przycisk(new Rect(safe.xMin + s * .04f, safe.yMax - s * .18f, s * .34f, s * .13f), "LEWA ↑", s)) PrzechwytLiny(true);
-            GUI.enabled = enabled && MozePrzechwycic && !NastepnaLewa;
+            GUI.enabled = enabled && MozePrzechwycic;
             if (Przycisk(new Rect(safe.xMax - s * .38f, safe.yMax - s * .18f, s * .34f, s * .13f), "PRAWA ↑", s)) PrzechwytLiny(false);
             GUI.enabled = enabled;
             return;

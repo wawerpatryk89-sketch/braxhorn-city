@@ -30,6 +30,7 @@ public static class BraxObozNowe
     public static readonly string[] CzesciDomyslne = { "byk", "arena2", "arena3", "zadania", "szyldy" };
 
     const float K = BraxObozBagAssembly.K;
+    const float PodwyzszenieLiny = 2.7f; // original attachment 5.4 m -> 8.1 m
     const string Gen = "unity-tools/oboz/nowe/gen/";
     const string Tekstury = "Assets/Source/Public/Oboz/nowe/";
     const string Wyjscie = "Assets/PlayableGenerated/Oboz/Environment/Nowe";
@@ -132,6 +133,14 @@ public static class BraxObozNowe
                     nv = v.Length; ni = idx.Length;
                     if (ni == 0) continue;
                 }
+                // The committed BYD2 is a combined yard mesh. Raise only the
+                // original two-rope stand at (52,-30), BEFORE mesh and collision
+                // creation. The lower ends, cross sections and all other stations stay.
+                if (nazwa == "zadania" && grupa.StartsWith("zadania#", StringComparison.Ordinal))
+                {
+                    int moved = PodniesStojakLiny(v, mat);
+                    if (moved > 0) Debug.Log("BRAXHORN_OBOZ_LINA stojak +2.7m " + mat + " vertices=" + moved);
+                }
                 tri += ni / 3;
                 var mesh = new Mesh { name = "Obóz nowe · " + grupa + " · " + mat };
                 if (nv > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -155,6 +164,23 @@ public static class BraxObozNowe
             }
             Debug.Log("BRAXHORN_OBOZ_NOWE czesc=" + nazwa + " siatki=" + n + " trojkaty=" + tri);
         }
+    }
+
+    // Original upper pole/brace/beam endpoints, both rope tops and red markers.
+    // Translation (not a global scale) preserves radii, brace angles and mat.
+    internal static int PodniesStojakLiny(Vector3[] v, string mat)
+    {
+        if (mat != "bal_kora" && mat != "bal_ciety" && mat != "materac" && mat != "skora_czerwona") return 0;
+        int moved = 0;
+        for (int i = 0; i < v.Length; i++)
+        {
+            Vector3 p = v[i] / K;
+            if (p.x < 49.55f || p.x > 54.45f || Mathf.Abs(p.z + 30f) > .18f ||
+                p.y < 4.20f || p.y > 5.68f) continue;
+            v[i].y += PodwyzszenieLiny * K;
+            moved++;
+        }
+        return moved;
     }
 
     // Generator #56: x=52, centre z=-3, horizontal rope y=1.45,
@@ -444,7 +470,7 @@ public static class BraxObozNowe
             var w = new GameObject("Wspinaczka po linie — ruch z kodu").AddComponent<BraxObozLina>();
             w.transform.SetParent(plac, false);
             w.dol = new Vector3(lina.pos[0], lina.pos[1], lina.pos[2]) * K;
-            w.gora = new Vector3(lina.pos[0], lina.gora, lina.pos[2]) * K;
+            w.gora = new Vector3(lina.pos[0], lina.gora + PodwyzszenieLiny, lina.pos[2]) * K;
         }
         Debug.Log("BRAXHORN_OBOZ_SCENY ruchome=" + uchwyty.Count + " tarcze=" + (uchwyty.ContainsKey("tarcza_l") && uchwyty.ContainsKey("tarcza_p")) + " lina=" + (lina != null));
     }

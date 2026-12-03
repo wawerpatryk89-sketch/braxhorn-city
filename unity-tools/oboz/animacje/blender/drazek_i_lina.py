@@ -118,14 +118,16 @@ def pull_up(rig, t, shoulders):
 
 
 def rope_climb(rig, t, shoulders):
-    step = rig.reach * .18
-    advance = step * (smooth((t - .18) / .28) + smooth((t - .68) / .28))
+    # Each wrist travels 2*step = 78% of the shorter full arm length.
+    # Reach first, then pull the hips up; the supporting hand stays planted.
+    step = rig.reach * .39
+    advance = step * (smooth((t - .12) / .36) + smooth((t - .62) / .36))
     rig.shift(rig.up * advance)
     center = (shoulders["Left"] + shoulders["Right"]) / 2
-    center += rig.forward * (.46 * rig.reach) + rig.up * (.10 * rig.reach)
+    center += rig.forward * (.30 * rig.reach) + rig.up * (.08 * rig.reach)
     errors = []
     for side, sign, begin in (("Left", 1, 0), ("Right", -1, .5)):
-        hand_progress = smooth((t - begin) / .19)
+        hand_progress = smooth((t - begin) / .24)
         grip = center + rig.side * (sign * rig.unit * .027)
         grip += rig.up * ((1 - sign) * step * .5 + 2 * step * hand_progress)
         grip -= rig.forward * (rig.unit * .07 * math.sin(math.pi * hand_progress))
@@ -144,13 +146,29 @@ def bake(rig, name, pose, frames):
     rig.reset()
     shoulders = {side: rig.point(side + "Arm") for side in ("Left", "Right")}
     error = 0
+    hand_heights = {"Left": [], "Right": []}
+    arm_lengths = {side: sum((rig.point(side + a) - rig.point(side + b)).length
+                             for a, b in (("Arm", "ForeArm"), ("ForeArm", "Hand")))
+                   for side in hand_heights}
     for frame in range(frames + 1):
         rig.reset()
         error = max(error, pose(rig, frame / frames, shoulders))
+        if pose is rope_climb:
+            for side in hand_heights:
+                hand_heights[side].append(rig.point(side + "Hand").dot(rig.up))
         rig.keys(frame)
     if error > .005 * rig.unit:
         raise ValueError(f"{name}: wrist target exceeds reach by {error * 1000:.2f} mm")
-    return {"action": name, "frames": frames + 1, "wrist_error_mm": round(error * 1000, 3)}
+    report = {"action": name, "frames": frames + 1, "wrist_error_mm": round(error * 1000, 3)}
+    if pose is rope_climb:
+        half = frames // 2
+        for side, start, end in (("Left", 0, half), ("Right", half, frames)):
+            travel = max(hand_heights[side][start:end + 1]) - hand_heights[side][start]
+            ratio = travel / arm_lengths[side]
+            if ratio < .75:
+                raise ValueError(f"{name}: {side} hand vertical reach {ratio:.1%}, required >=75%")
+            report[side.lower() + "_reach_ratio"] = round(ratio, 4)
+    return report
 
 
 def main():

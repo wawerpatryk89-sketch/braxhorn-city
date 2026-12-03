@@ -23,6 +23,32 @@ class RopeHands(unittest.TestCase):
         self.assertIn("zegarLiny += dt",S)
         self.assertIn("Quaternion.Slerp(obrotyZjazdu",slide)
         self.assertNotIn('"WSPINAJ SIĘ"', S)
+    def test_wrong_hand_retries_current_series(self):
+        press=S.split("public bool PrzechwytLiny",1)[1].split("void OnEnable",1)[0]
+        self.assertIn("bladLiny = true",press)
+        self.assertIn("RozpocznijZjazdLiny(false)",press)
+        slide=S.split("void ZjazdLiny(float dt)",1)[1].split("void AktualizujLine",1)[0]
+        retry=slide.split("if (anulujLine) { Zwolnij(); return; }",1)[1].split("czasySeriiLiny",1)[0]
+        self.assertIn("if (bladLiny)",retry)
+        self.assertIn("fazyLiny = zleconeFazyLiny = cykleLiny = 0",retry)
+        self.assertNotIn("powtorzenia++",retry)
+        self.assertNotIn("zegarLiny =",retry)
+        self.assertNotIn("startSeriiLiny =",retry)
+        self.assertIn("return;",retry)
+        self.assertNotIn("&& MozePrzechwycic && NastepnaLewa",S)
+        self.assertNotIn("&& MozePrzechwycic && !NastepnaLewa",S)
+    def test_taller_stand_and_reach_contract(self):
+        g=(ROOT/"unity-city/Assets/Editor/Oboz/BraxObozNowe.cs").read_text("utf-8")
+        self.assertIn("const float PodwyzszenieLiny = 2.7f",g)
+        self.assertIn("lina.gora + PodwyzszenieLiny",g)
+        self.assertIn("Mathf.Abs(p.z + 30f) > .18f",g)
+        self.assertIn("v[i].y += PodwyzszenieLiny * K",g)
+        self.assertLess(g.index("int moved = PodniesStojakLiny(v, mat)"),g.index("mesh.vertices = v"))
+        self.assertAlmostEqual(5.4+2.7,8.1)
+        b=(ROOT/"unity-tools/oboz/animacje/blender/drazek_i_lina.py").read_text("utf-8")
+        self.assertIn("step = rig.reach * .39",b)
+        self.assertIn("if ratio < .75:",b)
+        self.assertIn('("Left", 0, half), ("Right", half, frames)',b)
     def test_speed_model(self):
         # Same queue bound and rate interpolation as the controller.
         def climb(interval):
