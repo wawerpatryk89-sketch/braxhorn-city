@@ -536,8 +536,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         camNear=-1f;camPrevOk=false;joyHeld=false;
         distance=defaultCameraDistance+1.2f;
         celKameryTarcz=przod*.9f;
-        // Over-the-shoulder training view, not a side-on fighting camera.
-        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+28f;
+        // Fixed perspective three-quarter view for both full bodies and the pads.
+        view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
+        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+45f;
         pitch=12f;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
         UpdateCamera(1f);
