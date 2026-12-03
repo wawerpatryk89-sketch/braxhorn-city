@@ -185,7 +185,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
             body.enabled=false;transform.position=cityWorld?worldSpawn:Spawn;transform.rotation=Quaternion.Euler(0,180,0);body.enabled=true;
             vertical=0;speed=0;move=Vector2.zero;actionEnd=0;regionReactionLeft=0;hitPending=false;hitAt=0;
             yaw=0;pitch=19;distance=defaultCameraDistance;cameraTarget=transform.position+Vector3.up*cameraTargetHeight;
-            action="Idle";if(clips)clips.Play("Idle");UpdateCamera(1f);Report();return;
+            action="Idle";if(clips)clips.Play("Idle");
+            if(ruchy!=null && !ruchy.Przejete){kameraTarcz=false;kameraGruszki=false;PrzywrocKamereObozu();}
+            else UpdateCamera(1f);
+            Report();return;
         }
         if(key=="run"){runEnabled=!runEnabled;Report();return;}
         if(key=="sound"){soundEnabled=!soundEnabled;return;}
@@ -258,6 +261,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(ruchy!=null)naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(ruchy.Chod*.5f,ruchy.Chod,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(ruchy.Chod,ruchy.Bieg,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):ruchy.Chod);
         float target=jumping?speed:!acting?naJoy:0;
         speed=Mathf.MoveTowards(speed,target,dt*15f);
+        // Camp: a locked training/combat pose must not drift with residual joystick speed.
+        if(ruchy!=null && acting) speed=0f;
         Vector3 right=Vector3.ProjectOnPlane(view.transform.right,Vector3.up).normalized;
         Vector3 forward=Vector3.ProjectOnPlane(view.transform.forward,Vector3.up).normalized;
         // E22 (build 45): kamera za plecami — kierunek z joysticka liczony od kamery z CHWILI wciśnięcia (gdy kamera obraca się
@@ -277,6 +282,13 @@ public sealed class BraxGymPlayer : MonoBehaviour
         }
         if(body.isGrounded&&vertical<0)vertical=-2f;vertical-=18f*dt;
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
+        // Camp locomotion is genuinely 3D: turn the capsule first, then walk along its facing.
+        // Never translate sideways while the character is still turning toward the joystick.
+        if(ruchy!=null && !acting && direction.sqrMagnitude>.01f)
+        {
+            moveDir=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
+            speed*=Mathf.Clamp01(Vector3.Dot(moveDir,direction.normalized));
+        }
         // Same camera-relative world movement as Miasto Mistrzow. The visible rig
         // is aligned to the capsule by the camp pose player, not by steering sideways.
         Vector3 startRuchu=transform.position;
@@ -510,6 +522,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // Restore all orbit state, not just yaw, after a training camera.
     void PrzywrocKamereObozu()
     {
+        // A ring/exercise must never leave an orthographic projection or custom view matrix behind.
+        view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
         yaw=transform.eulerAngles.y+180f;pitch=19f;distance=defaultCameraDistance;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight;
         camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false;
