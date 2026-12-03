@@ -17,7 +17,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     static BraxObozCwiczenie aktywne;
     Transform lewa, prawa, stopaL, stopaP, biodra;
     Vector3 chwytL, chwytP;
-    float fazaPrzejscia, czasZjazdu;
+    float fazaPrzejscia;
     bool prosbaZejscia;
     int cykleLiny;
     Vector3 pozycjaPowrotu, pozycjaCwiczenia, przesuniecieKamery, kierunek;
@@ -162,13 +162,12 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (gracz.Paused) return;
         if (zjazd)
         {
-            czasZjazdu = Mathf.Max(0f, czasZjazdu - Time.deltaTime);
-            Probkuj(czasZjazdu);
-            if (czasZjazdu <= 0f)
-            {
-                if (cykleLiny == 0) { Zwolnij(); return; }
-                RozpocznijCyklZjazdu();
-            }
+            // Owner approved a controlled slide down, not reversed climbing.
+            Vector3 p = gracz.transform.position;
+            p.y = Mathf.MoveTowards(p.y, pozycjaCwiczenia.y, 1.4f * BraxObozZawodnik.K * Time.deltaTime);
+            PrzesunGracza(p);
+            Probkuj(0f);
+            if (p.y <= pozycjaCwiczenia.y + .001f) { Zwolnij(); return; }
         }
         else if (wykonuje)
         {
@@ -265,14 +264,6 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                Vector3.ProjectOnPlane(stopa.position - p, Vector3.up).magnitude <= .14f * K;
     }
 
-    void RozpocznijCyklZjazdu()
-    {
-        cykleLiny--;
-        PrzesunGracza(pozycjaCwiczenia + Vector3.up * (cykleLiny * wzrostCyklu));
-        czasZjazdu = klip.length;
-        Probkuj(czasZjazdu);
-    }
-
     void Zakoncz(bool ukonczono)
     {
         if (ukonczono)
@@ -284,7 +275,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (Lina && cykleLiny > 0)
         {
             zjazd = true; wykonuje = false;
-            RozpocznijCyklZjazdu();
+            Probkuj(0f);
         }
         else Zwolnij();
     }
