@@ -337,7 +337,20 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(ruchy==null)JumpHips();   // biodra Braxa z Areny prowadzi wyłącznie FighterPosePlayer
         if(!ready)return;
-        if(ruchy==null||!ruchy.Przejete)UpdateCamera(Mathf.Min(Time.deltaTime,.1f));
+        if(ruchy==null||!ruchy.Przejete)
+        {
+            float dt = Mathf.Min(Time.deltaTime,.1f);
+            if(ruchy!=null && !kameraTarcz && !paused && BraxObozWahadlo.KameraCwiczenia(this,out var cel,out var bok))
+            {
+                // A bag-specific view, with collision handling and no change to city camera.
+                Vector3 offset = (bok * 3.6f + Vector3.up * .8f) * BraxObozZawodnik.K;
+                if(Physics.SphereCast(cel,.18f,offset.normalized,out var obstacle,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
+                    offset = offset.normalized * Mathf.Max(.5f,obstacle.distance-.15f);
+                view.transform.position=Vector3.Lerp(view.transform.position,cel+offset,1-Mathf.Exp(-dt*10f));
+                view.transform.LookAt(cel);
+            }
+            else UpdateCamera(dt);
+        }
         if(reviewEnabled||Time.unscaledTime>=stateAt){stateAt=Time.unscaledTime+.16f;Report();}
     }
     private bool hiddenClose;

@@ -41,6 +41,27 @@ public sealed class BraxObozWahadlo : MonoBehaviour
         return false;
     }
 
+    // Only activate the dedicated camera during a deliberate bag interaction,
+    // never merely because the player walks past the station.
+    public static bool KameraCwiczenia(BraxGymPlayer player, out Vector3 target, out Vector3 side)
+    {
+        target = side = Vector3.zero;
+        if (!player || player.ruchy == null || player.ruchy.Przejete || BraxMinigra.Trwa) return false;
+        foreach (var bag in Gruszki)
+        {
+            if (!bag || bag.gracz != player || !bag.aktywnaKamera) continue;
+            var p = player.transform.position;
+            var delta = bag.punktSpoczynku - p; delta.y = 0f;
+            if (delta.sqrMagnitude > 2.6f * 2.6f || delta.sqrMagnitude < .01f)
+            { bag.aktywnaKamera = false; continue; }
+            target = (p + bag.punktSpoczynku - Vector3.up * bag.dlugosc) * .5f + Vector3.up * .55f;
+            side = Quaternion.AngleAxis(40f, Vector3.up) * -delta.normalized;
+            return true;
+        }
+        return false;
+    }
+
+    bool aktywnaKamera;
     void OnEnable()
     {
         spoczynek = transform.localRotation;
@@ -54,7 +75,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour
         BraxGymPlayer.OnCios -= Cios;
         Gruszki.Remove(this);
         transform.localRotation = spoczynek;
-        dotyka = cios = false;
+        dotyka = cios = aktywnaKamera = false;
         kat = predkosc = 0f;
         predkoscGumy = Vector3.zero;
         if (tryb == Tryb.Refleks)
@@ -66,7 +87,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!gracz || gracz.Paused || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa) return;
+        if (!gracz || gracz.Paused || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa)
+        { aktywnaKamera = false; return; }
 
         if (!glowa)
         {
@@ -88,6 +110,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour
                 Mathf.Min((lewa.position - srodek).sqrMagnitude, (prawa.position - srodek).sqrMagnitude)
                 <= zasiegDloni * zasiegDloni)
             {
+                aktywnaKamera = true;
                 if (tryb == Tryb.Refleks)
                     predkoscGumy = Vector3.ClampMagnitude(predkoscGumy + kierunekCiosu * 3.2f, 4.5f);
                 else
@@ -120,6 +143,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour
             predkosc *= -.76f;
         }
         if (Mathf.Abs(kat) < .1f && Mathf.Abs(predkosc) < .25f) kat = predkosc = 0f;
+        if (tryb == Tryb.Uniki && aktywnaKamera && Mathf.Abs(kat) < 4f && Mathf.Abs(predkosc) < 12f)
+            BraxSport.Pokaz("UDERZ GRUSZKĘ, ABY JĄ ROZBUJAĆ", .2f);
         Quaternion baza = transform.parent ? transform.parent.rotation * spoczynek : spoczynek;
         transform.rotation = kat == 0f ? baza : Quaternion.AngleAxis(kat, os) * baza;
 

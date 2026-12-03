@@ -222,7 +222,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     void WybierzLokomocje()
     {
-        bool bojowy = Time.time < walkaDo;
+        bool bojowy = BezPrzesuniecia || Time.time < walkaDo;
         string cel;
         if (Garda) cel = Dol && Has("BLOCK_LOW") ? "BLOCK_LOW" : Has("BLOCK") ? "BLOCK" : "IDLE";
         else if (Predkosc < .05f) cel = bojowy || !Has("PREFIGHT_IDLE") ? "IDLE" : "PREFIGHT_IDLE";

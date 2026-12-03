@@ -166,7 +166,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         else if (krok == 1 && pokazuje == 1) Pokaz(-1, .3f);
     }
 
-    void Update()
+    void RozliczCiosPoUstawieniuTarcz()
     {
         if (!Trwa || biezacy == null) return;
         bool trwaAkcja = brax.Akcja == biezacy.akcja;
@@ -266,6 +266,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         float wysL = wgniecenieLewa ? wys : 0f, wysP = wgniecenieLewa ? 0f : wys;
         Trzymaj(rekaL, dlonL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, ugL + .025f * odskokL * (1f - faza) - wysL, f);
         Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, ugP + .025f * odskokP * (1f - faza) - wysP, f);
+        RozliczCiosPoUstawieniuTarcz();
     }
 
     void Przysiad(float h)
