@@ -11,7 +11,7 @@ class Camera57(unittest.TestCase):
         self.assertNotIn("stopy[i]-stopy[i+1]",s)
     def test_free_camera_and_station_return(self):
         s=src("BraxGymPlayer.cs")
-        self.assertIn("yaw=KrokZaPlecy(yaw,transform.eulerAngles.y+180f,dt)",s)
+        self.assertIn("yaw=transform.eulerAngles.y+180f;",s.split("if(ruchy!=null&&joyHeld)",1)[1].split("return;",1)[0])
         self.assertIn("camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false",s)
         self.assertIn("else if(kameraGruszki)",s)
         self.assertNotIn("moveDir=przod*Mathf.Max",s)
