@@ -27,6 +27,13 @@ class PullUp(unittest.TestCase):
         self.assertIn("czasTestuDrazka+karaDrazka",s)
         self.assertIn("DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position)",s)
         self.assertIn("BraxStatystyki.RekordDrazkaOpis",(R/"Oboz/BraxObozPlanHud.cs").read_text("utf8"))
+    def test_full_cycle_and_floor_framing(self):
+        s=(R/"Oboz/BraxObozCwiczenie.cs").read_text("utf8")
+        for token in ("odstepPodeszwyDrazka=Mathf.Max(0f,NizszaStopa()-DolSiatkiSkakanki())",
+                      "for(int k=1;k<=60;k++)", "bezpieczny &= WyprostDrazka()",
+                      "return bezpieczny && max>=punkt.y",
+                      "target.y=(top+podlozeDrazka)*.5f"):
+            self.assertIn(token,s)
     def test_persistent_progress(self):
         s=(R/"Oboz/BraxStatystyki.cs").read_text("utf8")
         self.assertIn("CeleDrazka={5,8,12,16,20,25}",s)
