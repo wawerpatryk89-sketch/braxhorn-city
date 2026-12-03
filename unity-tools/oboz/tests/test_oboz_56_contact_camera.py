@@ -1,0 +1,28 @@
+"""Source regression for the #56 camera and contact defects; not a Unity device test."""
+import unittest
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3] / "unity-city/Assets"
+def src(p): return (ROOT / p).read_text(encoding="utf-8")
+class Camp56(unittest.TestCase):
+    def test_pad_contact_not_frame_alone(self):
+        s=src("Oboz/BraxObozTarcze.cs")
+        self.assertIn("brax.Klatka >= biezacy.klatka && KontaktZTarcza(biezacy)",s)
+        self.assertIn("Vector3.Dot(v, tarcza.forward)",s)
+        self.assertIn("if (!kosc) return false;",s)
+    def test_independent_exercise_shot(self):
+        s=src("Oboz/BraxObozCwiczenie.cs")
+        self.assertNotIn("orientacjaKamery = gracz.view.transform.rotation;",s)
+        self.assertIn("Quaternion.LookRotation(Vector3.up * (1.05f * K)",s)
+        self.assertIn("brax.WrocDoSwobodnegoRuchu()",s)
+    def test_no_horizontal_arena_pivot_on_locomotion(self):
+        self.assertIn("if (Lokomocja(c.Id)) offset.x = 0f;",src("Oboz/BraxObozZawodnik.cs"))
+    def test_pad_side_camera_and_bag_hit(self):
+        self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+90f",src("BraxGymPlayer.cs"))
+        self.assertIn('brax.Reakcja("HeadHit")',src("Oboz/BraxObozWahadlo.cs"))
+    def test_repetition_requires_rope_or_grip(self):
+        s=src("Oboz/BraxObozCwiczenie.cs")
+        self.assertIn("(!Skakanka || (podLewa && podPrawa)) && (!Lina || !utrataChwytu)",s)
+        self.assertIn("podLewa |= PodStopa",s)
+        self.assertIn("czasBezChwytu > .12f",s)
+        self.assertIn("kierunek * zasiegLinki",s)
+if __name__ == "__main__": unittest.main()

@@ -170,7 +170,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     {
         if (!Trwa || biezacy == null) return;
         bool trwaAkcja = brax.Akcja == biezacy.akcja;
-        if (trwaAkcja && !trafil && brax.Klatka >= biezacy.klatka)
+        if (trwaAkcja && !trafil && brax.Klatka >= biezacy.klatka && KontaktZTarcza(biezacy))
         {
             trafil = true;
             Trafienie(biezacy);
@@ -180,6 +180,30 @@ public sealed class BraxObozTarcze : MonoBehaviour
         Dalej(krokBiezacy);
         brax.DoGardy();
         BraxMinigra.RozliczTarcze(this, trafil);
+    }
+
+    // Runtime proximity gate; the authored frame alone is not proof of contact.
+    // Compare the striking bone to the actual pad face, in world metres.
+    bool KontaktZTarcza(Cios c)
+    {
+        Transform kosc = null;
+        foreach (var t in brax.poza.GetComponentsInChildren<Transform>(true))
+            if (t.name == c.kosc || t.name == "mixamorig" + c.kosc) { kosc = t; break; }
+        if (!kosc) return false;
+        return (c.lewa.rola != "garda" && KontaktZTarcza(kosc, tarczaL)) ||
+               (c.prawa.rola != "garda" && KontaktZTarcza(kosc, tarczaP));
+    }
+
+    static bool KontaktZTarcza(Transform kosc, Transform tarcza)
+    {
+        if (!tarcza) return false;
+        var v = kosc.position - tarcza.position;
+        float x = Vector3.Dot(v, tarcza.right) / K;
+        float y = Vector3.Dot(v, tarcza.up) / K;
+        float z = Vector3.Dot(v, tarcza.forward) / K;
+        // Bone centre is behind the skin of the fist/foot; use a conservative tolerance.
+        return Mathf.Abs(x) <= .17f && Mathf.Abs(y + BraxObozTarczeDane.SrodekPoduszki) <= .26f &&
+               Mathf.Abs(z - BraxObozTarczeDane.PrzodTarczy) <= .13f;
     }
 
     void Trafienie(Cios c)
@@ -205,7 +229,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         Trwa = false;
         if (gracz) gracz.WylaczKamereTarcz();
         biezacy = null; pokazuje = -1;
-        if (brax) { brax.BezPrzesuniecia = false; brax.DoGardy(); }
+        if (brax) { brax.BezPrzesuniecia = false; brax.WrocDoSwobodnegoRuchu(); }
         if (nyxa) nyxa.KoniecLap();
         if (tarczaL) { tarczaL.position = domL; tarczaL.rotation = obrotL; }
         if (tarczaP) { tarczaP.position = domP; tarczaP.rotation = obrotP; }
@@ -227,7 +251,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
         // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie
         przysiad = Mathf.Lerp(przysiadStart, c != null ? c.przysiad : 0f, f);
-        if (przysiad > .002f) Przysiad(przysiad * K);
+        if (przysiad > .002f) Przysiad(Mathf.Min(przysiad, .22f) * K);
         // BLOKADA CIAŁA: po trafieniu tarcza z ręką ustępuje dokładnie o tyle, ile pięść / stopa idzie dalej
         // (tabela z siatki Braxa, klatka po klatce); wraca wolniej, niż Brax cofa kończynę.
         float ug = 0f;
@@ -271,13 +295,21 @@ public sealed class BraxObozTarcze : MonoBehaviour
         s.U = Vector3.Slerp(s.U0, u, f); s.N = Vector3.Slerp(s.N0, n, f);
         // ustępowanie pod ciosem: cała ręka z tarczą wzdłuż −N (nie sama tarcza w przedramię)
         var cofka = -s.N.normalized * (cofniecie * K);
+        var ramieBazowe = k[0].localRotation;
+        var przedramieBazowe = k[1].localRotation;
+        var dlonBazowa = k[2].localRotation;
         IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);
+        // Bound corrections relative to the sampled pose, not accumulated world rotations.
+        // Limits are conservative initial QA values; final anatomy needs rig review.
+        k[0].localRotation = Quaternion.RotateTowards(ramieBazowe, k[0].localRotation, 55f);
+        k[1].localRotation = Quaternion.RotateTowards(przedramieBazowe, k[1].localRotation, 75f);
         // tarcza na grzbiecie przedramienia: +y wzdłuż przedramienia, +z (przód) jak w ułożeniu, uchwyt w dłoni
         var przedramie = k[2].position - k[1].position;
         var U = przedramie.sqrMagnitude > 1e-8f ? przedramie.normalized : s.U;
         var N = s.N - U * Vector3.Dot(s.N, U); N = N.sqrMagnitude > 1e-6f ? N.normalized : nyxa.transform.forward;
         // dłoń na uchwycie: palce wzdłuż przedramienia, środek dłoni do Nyxy (grzbiet dłoni do tarczy)
         k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);
+        k[2].localRotation = Quaternion.RotateTowards(dlonBazowa, k[2].localRotation, 45f);
         tarcza.SetPositionAndRotation(k[2].position + U * (BraxObozTarczeDane.Chwyt * K), Quaternion.LookRotation(N, U));
     }
 

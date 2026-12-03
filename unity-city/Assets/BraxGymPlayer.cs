@@ -150,9 +150,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // Obrót kamery palcem bez napisów (sterowanie dotykowe APK, build 14): stopnie w poziomie i w pionie, bez alokacji.
     public void LookDelta(float dYaw,float dPitch)
     {
-        if(paused)return;
-        yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);
-        if(ruchy==null){lastLook=Time.unscaledTime;return;}
+        if(paused || (ruchy!=null && (kameraTarcz || ruchy.Przejete)))return;
+        if(ruchy==null){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;return;}
         // OBÓZ (2.12 noc, film IMG_3339: Brax biegł bokiem przez ekran po 2–3 s, kamera nie wchodziła za plecy): kciuk
         // oparty o prawą połowę ekranu (bez przesuwania, drgania 1–2 px) odświeżał „ręczne rozglądanie” co klatkę —
         // kamera nigdy nie wracała za plecy, a kierunek joysticka liczył się od kamery stojącej z boku (jak w grze 2D).
@@ -160,6 +159,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float now=Time.unscaledTime;
         lookAcc=lookAcc*Mathf.Exp(-(now-lookAccT)/.3f)+Mathf.Abs(dYaw)+Mathf.Abs(dPitch);lookAccT=now;
         if(lookAcc>=RozgladanieMin)lastLook=now;
+        if(lookAcc>=RozgladanieMin){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);}
     }
     public const float RozgladanieMin=1.2f;
     private float lookAcc,lookAccT;
@@ -485,7 +485,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         kameraTarcz=true;
         celKameryTarcz=przod*.9f;
-        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+55f;
+        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+90f;
+        pitch=12f;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
         UpdateCamera(1f);
     }
@@ -493,6 +494,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(!kameraTarcz)return;
         kameraTarcz=false;
+        pitch=19f;lookAcc=0f;joyHeld=false;
         yaw=Quaternion.LookRotation(-transform.forward).eulerAngles.y;
         UpdateCamera(1f);
     }

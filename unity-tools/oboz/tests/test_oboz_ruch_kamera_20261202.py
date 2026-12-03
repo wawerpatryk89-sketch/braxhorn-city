@@ -52,7 +52,8 @@ class RuchKamera(unittest.TestCase):
         self.assertIn("if(!AutoKamera||reviewEnabled||paused||seat)return;", self.g)
         self.assertNotIn("if(AutoCamera&&joy)", self.g)
         # miasto i osiedle (ruchy == null) — każdy dotyk po prawej to rozglądanie, jak dotąd
-        self.assertIn("if(ruchy==null){lastLook=Time.unscaledTime;return;}", self.g)
+        self.assertIn("if(ruchy==null){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;return;}", self.g)
+        self.assertIn("if(lookAcc>=RozgladanieMin){yaw+=dYaw;pitch=", self.g)
         self.assertIn("if(lookAcc>=RozgladanieMin)lastLook=now;", self.g)
 
     def test_oparty_kciuk_nie_blokuje_kamery(self):

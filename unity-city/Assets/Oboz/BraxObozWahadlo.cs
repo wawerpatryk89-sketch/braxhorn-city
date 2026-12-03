@@ -128,7 +128,11 @@ public sealed class BraxObozWahadlo : MonoBehaviour
         Vector3 glowaSrodek = glowa.position + Vector3.up * (.08f * BraxObozZawodnik.K);
         float zasieg = .23f * BraxObozZawodnik.K;
         bool kontakt = Mathf.Abs(predkosc) > 4f && (srodek - glowaSrodek).sqrMagnitude <= zasieg * zasieg;
-        if (kontakt && !dotyka) BraxSport.Pokaz("TRAFIENIE GRUSZKĄ", 1f);
+        if (kontakt && !dotyka)
+        {
+            brax.Reakcja("HeadHit");
+            BraxSport.Pokaz("TRAFIENIE GRUSZKĄ", 1f);
+        }
         dotyka = kontakt;
     }
 

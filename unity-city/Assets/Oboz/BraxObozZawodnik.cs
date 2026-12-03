@@ -157,6 +157,14 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     }
 
     /// <summary>Poza z klipu Areny w podanej sekundzie — gdy postać prowadzi lina (NaLinie), bez zegara obozu.</summary>
+    public void WrocDoSwobodnegoRuchu()
+    {
+        if (!Gotowy || WRingu || NaLinie) return;
+        bufor = null; zablokowany = false; Garda = Dol = false;
+        przesuniecie = Vector3.zero; walkaDo = 0f; Predkosc = 0f;
+        akcja = null; WybierzLokomocje(); Pokaz(0f);
+    }
+
     public void PozaRecznie(string id, double sekundy)
     {
         if (!Gotowy || !Has(id)) return;
@@ -256,7 +264,11 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         double sekunda = GranicaPozy >= 0 ? Math.Min(zegar.PoseSeconds, GranicaPozy) : zegar.PoseSeconds;
         poza.Sample(c.Id, sekunda, czas, (float)c.TransitionMs / 1000f);
         var t = poza.transform;
-        t.localPosition = ObozArenaWidok.Przesuniecie(c, zegar.Frame, 1);
+        // Free-world motion belongs to the controller. Arena's screen-space pivot
+        // must not move the visible runner ahead/sideways independently of the capsule.
+        var offset = ObozArenaWidok.Przesuniecie(c, zegar.Frame, 1);
+        if (Lokomocja(c.Id)) offset.x = 0f;
+        t.localPosition = offset;
         t.localRotation = Quaternion.Euler(0f, ObozArenaWidok.ObrotY(c, 1), 0f);
         t.localScale = Vector3.one * (float)c.Scale;
     }
@@ -267,7 +279,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         WRingu = false; bufor = null; zablokowany = false; Garda = Dol = false; przesuniecie = Vector3.zero;
         if (!Gotowy) return;
         if (poza.transform.parent != ramka) { poza.transform.SetParent(ramka, false); }
-        walkaDo = Time.time + 6f; akcja = null; WybierzLokomocje(); Pokaz(0f);
+        WrocDoSwobodnegoRuchu();
     }
 
     // Klawiatura w edytorze / przeglądarce — te same klawisze co Arena (J K U I L O P, Ctrl = garda, S = dół).
