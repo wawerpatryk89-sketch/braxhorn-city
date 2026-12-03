@@ -42,6 +42,10 @@ public sealed class BraxObozGrafika : MonoBehaviour
     {
         var kamera = Camera.main;
         if (!kamera || kamera.targetTexture != null) return;
+        // The ring disables this helper when it owns the camera near plane.
+        // Never overwrite its fighter-safe clipping later in the same frame.
+        var helper = kamera.GetComponent<BraxClaudeKamera>();
+        if (helper && !helper.enabled) return;
         // Tylko nieruchome przeszkody sceny (ściany, słupy); wyzwalacze się nie liczą.
         int n = Physics.OverlapSphereNonAlloc(kamera.transform.position, promienPrzeszkody, trafione, ~0, QueryTriggerInteraction.Ignore);
         bool przyScianie = false;

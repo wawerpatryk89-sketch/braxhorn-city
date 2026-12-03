@@ -143,14 +143,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     public void LookInput(string values)
     {
-        if(paused)return;var p=values.Split(',');
+        if(paused || (ruchy!=null && (kameraTarcz || ruchy.Przejete || kameraGruszki)))return;var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dx) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dy))
         {yaw-=dx*.22f;pitch=Mathf.Clamp(pitch+dy*.16f,-32f,70f);lastLook=Time.unscaledTime;}   // 1.11: kamera wyżej w górę (patrzenie na budynki, niebo) i bardziej z góry
     }
     // Obrót kamery palcem bez napisów (sterowanie dotykowe APK, build 14): stopnie w poziomie i w pionie, bez alokacji.
     public void LookDelta(float dYaw,float dPitch)
     {
-        if(paused || (ruchy!=null && (kameraTarcz || ruchy.Przejete)))return;
+        if(paused || (ruchy!=null && (kameraTarcz || ruchy.Przejete || kameraGruszki)))return;
         if(ruchy==null){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;return;}
         // OBÓZ (2.12 noc, film IMG_3339: Brax biegł bokiem przez ekran po 2–3 s, kamera nie wchodziła za plecy): kciuk
         // oparty o prawą połowę ekranu (bez przesuwania, drgania 1–2 px) odświeżał „ręczne rozglądanie” co klatkę —
@@ -158,8 +158,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // Teraz za rozglądanie liczy się tylko prawdziwe przeciągnięcie: ≥ 1,2° w ciągu ~0,3 s.
         float now=Time.unscaledTime;
         lookAcc=lookAcc*Mathf.Exp(-(now-lookAccT)/.3f)+Mathf.Abs(dYaw)+Mathf.Abs(dPitch);lookAccT=now;
-        if(lookAcc>=RozgladanieMin)lastLook=now;
-        if(lookAcc>=RozgladanieMin){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);}
+        // Stationary touches must not renew the manual camera lease.
+        if(lookAcc>=RozgladanieMin && Mathf.Abs(dYaw)+Mathf.Abs(dPitch)>.1f)
+        {lastLook=now;yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);}
     }
     public const float RozgladanieMin=1.2f;
     private float lookAcc,lookAccT;
@@ -273,11 +274,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         }
         if(body.isGrounded&&vertical<0)vertical=-2f;vertical-=18f*dt;
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
-        if(ruchy!=null && !acting && joy)
-        {
-            Vector3 przod=transform.forward;
-            moveDir=przod*Mathf.Max(0f,Vector3.Dot(przod,moveDir));
-        }
+        // Same camera-relative world movement as Miasto Mistrzow. The visible rig
+        // is aligned to the capsule by the camp pose player, not by steering sideways.
         Vector3 startRuchu=transform.position;
         Vector3 step=(moveDir*speed+Vector3.up*vertical)*dt;
         if(ruchy!=null)step+=ruchy.ZabierzPrzesuniecie();   // wypad w ciosie, odskok — z danych akcji Areny
@@ -343,12 +341,18 @@ public sealed class BraxGymPlayer : MonoBehaviour
             float dt = Mathf.Min(Time.deltaTime,.1f);
             if(!kameraTarcz && !paused && BraxObozWahadlo.KameraCwiczenia(this,out var cel,out var bok))
             {
+                kameraGruszki=true;
                 // A bag-specific view, with collision handling and no change to city camera.
                 Vector3 offset = (bok * 3.6f + Vector3.up * .8f) * BraxObozZawodnik.K;
                 if(Physics.SphereCast(cel,.18f,offset.normalized,out var obstacle,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
                     offset = offset.normalized * Mathf.Max(.5f,obstacle.distance-.15f);
                 view.transform.position=Vector3.Lerp(view.transform.position,cel+offset,1-Mathf.Exp(-dt*10f));
                 view.transform.LookAt(cel);
+            }
+            else if(kameraGruszki)
+            {
+                kameraGruszki=false;
+                PrzywrocKamereObozu();
             }
             else UpdateCamera(dt);
         }
@@ -397,7 +401,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
                 // Przy chodzie i biegu obrót gracza jest już wygładzony. Kamera używa tej samej osi.
                 if(since>=.15f || joyStart>lastLook)
                 {
-                    yaw=transform.eulerAngles.y+180f;
+                    // Miasto Mistrzow uses the same damped behind-the-player orbit.
+                    yaw=KrokZaPlecy(yaw,transform.eulerAngles.y+180f,dt);
                     pitch=Mathf.Lerp(pitch,Mathf.Clamp(pitch,8f,32f),1-Mathf.Exp(-dt*1.5f));
                 }
                 return;
@@ -489,11 +494,22 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(autoGracza)autoGracza.PrzedTeleportem();
         move=Vector2.zero;speed=0;vertical=0;actionEnd=0;regionReactionLeft=0;hitPending=false;action="Idle";
         body.enabled=false;transform.position=position;body.enabled=true;if(clips)clips.Play("Idle");
-        cameraTarget=position+Vector3.up*cameraTargetHeight;UpdateCamera(1f);Report();
+        if(ruchy!=null && !ruchy.Przejete && !kameraTarcz)
+        {kameraGruszki=false;PrzywrocKamereObozu();}
+        else {cameraTarget=position+Vector3.up*cameraTargetHeight;UpdateCamera(1f);}
+        Report();
     }
     // Przyjazd z drugiego rejonu (tunel): pozycja + kierunek kamery (0 = kamera na +z, patrzy na −z).
     public void TravelTo(Vector3 position,float cameraYaw){yaw=cameraYaw;pitch=19f;transform.rotation=Quaternion.Euler(0,cameraYaw+180f,0);TravelTo(position);}
-    bool kameraTarcz;
+    bool kameraTarcz,kameraGruszki;
+    // Restore all orbit state, not just yaw, after a training camera.
+    void PrzywrocKamereObozu()
+    {
+        yaw=transform.eulerAngles.y+180f;pitch=19f;distance=defaultCameraDistance;
+        cameraTarget=transform.position+Vector3.up*cameraTargetHeight;
+        camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false;
+        UpdateCamera(1f);
+    }
     Vector3 celKameryTarcz;
     public void UstawKamereTarcz(Vector3 przod)
     {
@@ -508,9 +524,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(!kameraTarcz)return;
         kameraTarcz=false;
-        pitch=19f;lookAcc=0f;joyHeld=false;
-        yaw=Quaternion.LookRotation(-transform.forward).eulerAngles.y;
-        UpdateCamera(1f);
+        kameraGruszki=false;
+        PrzywrocKamereObozu();
     }
     public void TravelPoint(string id){if(cityWorld&&!paused)cityWorld.GoTo(id);}
     // QA (tylko ?qa=1): przejście do drugiego rejonu bez chodzenia tunelem — zdjęcia osiedla z playera miasta.

@@ -1,0 +1,23 @@
+"""Camp #57 camera source contracts. Not evidence of a rendered Unity frame."""
+import unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[3]/"unity-city/Assets"
+def src(p): return (ROOT/p).read_text(encoding="utf-8")
+class Camera57(unittest.TestCase):
+    def test_rig_alignment_uses_anatomy_not_stance_velocity(self):
+        s=src("Oboz/BraxObozZawodnik.cs")
+        for token in ("mixamorigLeftArm","mixamorigRightArm","Vector3.Cross(prawo.normalized,Vector3.up)","Vector3.SignedAngle(suma,Vector3.right,Vector3.up)"):
+            self.assertIn(token,s)
+        self.assertNotIn("stopy[i]-stopy[i+1]",s)
+    def test_free_camera_and_station_return(self):
+        s=src("BraxGymPlayer.cs")
+        self.assertIn("yaw=KrokZaPlecy(yaw,transform.eulerAngles.y+180f,dt)",s)
+        self.assertIn("camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false",s)
+        self.assertIn("else if(kameraGruszki)",s)
+        self.assertNotIn("moveDir=przod*Mathf.Max",s)
+    def test_no_stationary_touch_lease(self):
+        self.assertIn("Mathf.Abs(dYaw)+Mathf.Abs(dPitch)>.1f",src("BraxGymPlayer.cs"))
+        self.assertIn("if (BezJoysticka) { if (joyId >= 0) Stop(); joyId = lookId = -1; }",src("Claude/BraxTouchControls.cs"))
+    def test_ring_owns_near_plane(self):
+        self.assertIn("if (helper && !helper.enabled) return;",src("Oboz/BraxObozGrafika.cs"))
+if __name__=="__main__": unittest.main()

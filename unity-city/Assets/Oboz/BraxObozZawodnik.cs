@@ -82,7 +82,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         Debug.Log("BRAXHORN_OBOZ_BRAX gotowy: " + Konfiguracja.Actions.Count + " akcji Areny, chód " + naturalnyChod.ToString("0.00") + " m/s, bieg " + naturalnyBieg.ToString("0.00") + " m/s");
     }
 
-    // Sample only existing approved clips on the actual rig, before handing
+    // Sample only existing Arena clips on the actual rig, before handing
     // control to the player. Determine the direction from the stance foot's
     // backward displacement; leave combat poses and original clips untouched.
     void ZmierzKierunkiLokomocji()
@@ -90,11 +90,17 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         Transform l=null,p=null;
         foreach(var t in poza.GetComponentsInChildren<Transform>(true))
         {
-            if(t.name=="mixamorigLeftFoot") l=t;
-            if(t.name=="mixamorigRightFoot") p=t;
+            if(t.name=="mixamorigLeftArm") l=t;
+            if(t.name=="mixamorigRightArm") p=t;
         }
-        if(!l||!p||!ramka) return;
-        foreach(string id in new[]{"ADVENTURE_WALK","ENTRY_RUN","RUN","WALK_FORWARD"})
+        if(!l||!p||!ramka)
+        {
+            Debug.LogError("BRAXHORN_OBOZ_KIERUNEK brak kosci barkow");
+            return;
+        }
+        // A stance foot can move diagonally/backwards even while the chest
+        // faces the travel direction. Use anatomical shoulders instead.
+        foreach(string id in new[]{"ADVENTURE_WALK","ENTRY_RUN","RUN","WALK_FORWARD","APPROACH","PREFIGHT_IDLE"})
         {
             if(!Has(id)) continue;
             var klip=postac.FindAction(id);
@@ -103,36 +109,25 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             poza.transform.localPosition=Vector3.zero;
             poza.transform.localScale=Vector3.one*(float)Konfiguracja[id].Scale;
             const int n=32;
-            var lewa=new Vector3[n+1];var prawa=new Vector3[n+1];
-            for(int i=0;i<=n;i++)
+            Vector3 suma=Vector3.zero;
+            int liczba=0;
+            for(int i=0;i<n;i++)
             {
                 poza.Sample(id,klip.duration*i/n,0,0);
-                lewa[i]=ramka.InverseTransformPoint(l.position);
-                prawa[i]=ramka.InverseTransformPoint(p.position);
+                Vector3 prawo=ramka.InverseTransformPoint(p.position)-ramka.InverseTransformPoint(l.position);
+                prawo.y=0;
+                if(prawo.sqrMagnitude<.0025f) continue;
+                suma+=Vector3.Cross(prawo.normalized,Vector3.up);
+                liczba++;
             }
-            Vector3 suma=Vector3.zero;float dystans=0f;
-            int liczba=0;
-            foreach(var stopy in new[]{lewa,prawa})
-            {
-                float min=float.PositiveInfinity;
-                foreach(var v in stopy) min=Mathf.Min(min,v.y);
-                for(int i=0;i<n;i++)
-                {
-                    if(Mathf.Max(stopy[i].y,stopy[i+1].y)>min+.065f)continue;
-                    var v=stopy[i]-stopy[i+1];v.y=0;
-                    if(v.magnitude<.003f)continue;
-                    suma+=v;dystans+=v.magnitude;liczba++;
-                }
-            }
-            if(liczba>=4 && dystans>.04f && suma.magnitude/dystans>.70f)
+            if(liczba>=8 && suma.magnitude/liczba>.70f)
             {
                 float yaw=Vector3.SignedAngle(suma,Vector3.right,Vector3.up);
                 obrotLokomocji[id]=yaw;
-                Debug.Log("BRAXHORN_OBOZ_KIERUNEK "+id+" yaw="+yaw.ToString("0.0")+" measured=true");
+                Debug.Log("BRAXHORN_OBOZ_KIERUNEK "+id+" yaw="+yaw.ToString("0.0")+" measured=true shoulders");
             }
-            else Debug.LogWarning("BRAXHORN_OBOZ_KIERUNEK "+id+" wymaga kontroli klipu; measured=false");
+            else Debug.LogError("BRAXHORN_OBOZ_KIERUNEK "+id+" measured=false shoulders");
         }
-        // Sampling the previous clip must not be blended into initial idle.
         poza.Initialize(postac);
     }
 
@@ -326,7 +321,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if (Lokomocja(c.Id)) offset.x = 0f;
         t.localPosition = offset;
         float yaw=ObozArenaWidok.ObrotY(c,1);
-        if(Lokomocja(c.Id) && obrotLokomocji.TryGetValue(c.Id,out var korekta)) yaw=korekta;
+        if((Lokomocja(c.Id) || c.Id=="PREFIGHT_IDLE") && obrotLokomocji.TryGetValue(c.Id,out var korekta)) yaw=korekta;
         t.localRotation = Quaternion.Euler(0f,yaw,0f);
         t.localScale = Vector3.one * (float)c.Scale;
     }

@@ -192,6 +192,8 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (Qa) return;
         if (Input.GetKeyDown(KeyCode.Escape)) { if (!paused) Pauza(true); else if (menu.Wstecz()) Pauza(false); return; }
         if (paused) { joyId = lookId = -1; return; }
+        // Release fingers acquired in TPP when a station or ring takes ownership.
+        if (BezJoysticka) { if (joyId >= 0) Stop(); joyId = lookId = -1; }
         if (trybZdjec)
         {
             for (int i = 0; i < Input.touchCount; i++)
