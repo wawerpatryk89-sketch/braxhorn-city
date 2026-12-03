@@ -35,7 +35,7 @@ public sealed class BraxMinigra : MonoBehaviour
     int polecenie = -1; string komunikat = ""; float komunikatDo;
     static readonly string[] Polecenia = { "< LEWO", "PRAWO >", "DÓŁ", "CIOS" };
     static readonly System.Random los = new System.Random();
-    // Three heights, two anatomical sides: 0/1 straight, 2/3 hook, 4/5 low kick.
+    // Original BRAX clips: straight punches, hook/uppercut, high/low kick.
     // Shuffle all six twice so every session tests all six strikes.
     readonly int[] kolejnoscTarcz = new int[12];
     void LosujTarcze()
@@ -48,7 +48,7 @@ public sealed class BraxMinigra : MonoBehaviour
         }
     }
     static readonly string[,] NazwyCiosow = {
-        { "LEWY PROSTY", "PRAWY PROSTY" }, { "LEWY HAK", "PRAWY HAK" }, { "LEWY LOW KICK", "PRAWY LOW KICK" }
+        { "LEWY PROSTY", "PRAWY PROSTY" }, { "LEWY HAK", "LEWY PODBRÓDKOWY" }, { "PRAWY HIGH KICK", "PRAWY LOW KICK" }
     };
     readonly int[] kombo = new int[2]; int krok = -1;
     BraxObozTarcze tarcze;
@@ -177,7 +177,7 @@ public sealed class BraxMinigra : MonoBehaviour
         int kategoria = kombo[krok] / 2;
         bool dostepne = !czekaNaCios && tarcze.GotowaDoCiosu(krok);
         bool poprzednie = GUI.enabled; GUI.enabled = poprzednie && dostepne;
-        // Exactly two equally styled buttons; neither gives away the correct side.
+        // Exactly two equally styled choices; neither gives away the correct strike.
         bool l = Przycisk(new Rect(safe.xMin + s * .04f, safe.yMax - s * .16f, s * .39f, s * .12f),
             NazwyCiosow[kategoria, 0], BraxGui.AkcentCiemny, s, .032f);
         bool p = Przycisk(new Rect(safe.xMax - s * .43f, safe.yMax - s * .16f, s * .39f, s * .12f),
