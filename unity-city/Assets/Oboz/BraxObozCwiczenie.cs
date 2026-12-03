@@ -183,7 +183,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             Probkuj(0f);
             if (Mathf.Abs(ruchChwytu - wzrostCyklu) > .08f * BraxObozZawodnik.K) wzrostCyklu = 0f;
             hipStartLiny = biodra.position.y;
-            if (wzrostCyklu <= .01f || NajwyzszaDlon() + .05f * BraxObozZawodnik.K >= limitLiny)
+            if (wzrostCyklu <= .01f || NajwyzszaDlon() + .05f * BraxObozZawodnik.K >= limitLiny || !SprawdzCyklLiny())
             {
                 Zwolnij();
                 BraxSport.Pokaz("NIE MOŻNA USTAWIĆ CHWYTU LINY", 2f);
@@ -325,6 +325,31 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         czasBezChwytu = 0f;
     }
 
+    bool ChwytLiny(Transform dlon)
+    {
+        float K=BraxObozZawodnik.K;
+        return Vector3.ProjectOnPlane(dlon.position-punkt,Vector3.up).magnitude<=.14f*K &&
+               dlon.position.y>=punkt.y && dlon.position.y<=limitLiny;
+    }
+
+    bool SprawdzCyklLiny()
+    {
+        // Check the real clip before taking input: at least one supporting
+        // hand must stay at the rope, including the half-cycle boundary.
+        float brak=0f, najdluzsza=0f;
+        const int samples=120;
+        float step=klip.length/samples;
+        for(int i=0;i<=samples;i++)
+        {
+            Probkuj(step*i);
+            if(ChwytLiny(lewa)||ChwytLiny(prawa)) brak=0f;
+            else { brak+=step/TempoLinyMin; najdluzsza=Mathf.Max(najdluzsza,brak); }
+        }
+        Probkuj(0f);
+        Debug.Log("BRAXHORN_OBOZ_LINA preflight max_bez_chwytu_s="+najdluzsza+" cykl_m="+wzrostCyklu/BraxObozZawodnik.K);
+        return najdluzsza<=.12f && (ChwytLiny(lewa)||ChwytLiny(prawa));
+    }
+
     void AktualizujLine(float dt)
     {
         if (czasLinyRuszył && !anulujLine) zegarLiny += dt;
@@ -352,11 +377,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             czas = lo; Probkuj(czas);
             RozpocznijZjazdLiny(false); return;
         }
-        float K = BraxObozZawodnik.K;
-        float odL = Vector3.ProjectOnPlane(lewa.position - punkt, Vector3.up).magnitude;
-        float odP = Vector3.ProjectOnPlane(prawa.position - punkt, Vector3.up).magnitude;
-        bool chwyt = (odL <= .14f * K && lewa.position.y >= punkt.y && lewa.position.y <= limitLiny) ||
-                     (odP <= .14f * K && prawa.position.y >= punkt.y && prawa.position.y <= limitLiny);
+        bool chwyt = ChwytLiny(lewa) || ChwytLiny(prawa);
         czasBezChwytu = chwyt ? 0f : czasBezChwytu + dt;
         if (czasBezChwytu > .12f)
         {
