@@ -157,7 +157,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     public bool Przycisk(FightButton b)
     {
-        if (!Gotowy || WRingu || (gracz && gracz.Paused)) return false;
+        if (!Gotowy || WRingu || BezPrzesuniecia || (gracz && gracz.Paused)) return false;
         // Arena: COMBO z trzymaną GARDĄ u Braxa = ENERGY_SPECIAL.
         if (b == FightButton.Combo && Garda && Has("ENERGY_SPECIAL")) b = FightButton.Energy;
         string id = null;
@@ -291,7 +291,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if (a.Attack && a.Hits.TryGetValue(frame, out var hit) && grupy.Add(hit.Group))
         {
             Ciosy++;
-            if (gracz) BraxGymPlayer.ZglosCios(gracz.transform.position, gracz.transform.forward, ObozArenaWidok.Kopniecie(hit));
+            if (gracz && !BezPrzesuniecia) BraxGymPlayer.ZglosCios(gracz.transform.position, gracz.transform.forward, ObozArenaWidok.Kopniecie(hit));
         }
         return true;
     }
@@ -338,7 +338,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // Klawiatura w edytorze / przeglądarce — te same klawisze co Arena (J K U I L O P, Ctrl = garda, S = dół).
     void LateUpdate()
     {
-        if (!Gotowy || WRingu || NaLinie || !Application.isEditor && Application.isMobilePlatform) return;
+        if (!Gotowy || WRingu || NaLinie || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;
         Garda = Input.GetKey(KeyCode.LeftControl) || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Garda);
         Dol = Input.GetKey(KeyCode.S) && Garda || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Dol);
         if (Input.GetKeyDown(KeyCode.J)) Przycisk(FightButton.Punch);

@@ -186,6 +186,7 @@ class Gra(unittest.TestCase):
         self.assertIn("public static event Action<int, int, bool> Cios;", m)
         self.assertIn('if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }', m)
         self.assertIn('czekaNaCios = tarcze.Uderz(krok);', m)
+        self.assertIn('void WybierzCios(int wybor)', m)
         self.assertNotIn("RĘKA GÓRA", m)
         s = czytaj(OBOZ / "BraxObozTrainingStation.cs")
         self.assertIn('if (n.Contains("TARCZE") || n.Contains("ŁAPY")) return new Plan { rodzaj = BraxMinigra.Rodzaj.Tarcze', s)

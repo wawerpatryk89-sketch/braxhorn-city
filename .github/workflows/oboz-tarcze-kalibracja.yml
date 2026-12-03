@@ -1,0 +1,46 @@
+name: Obóz - kalibracja 6 ciosów na tarczach (bez APK)
+on:
+  push:
+    branches: [codex/oboz-przebudowa-pbr-20261105]
+    paths: [.github/workflows/oboz-tarcze-kalibracja.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: oboz-tarcze-kalibracja
+  cancel-in-progress: false
+jobs:
+  kalibracja:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            unity-tools/oboz/arena_fighters.py
+            unity-tools/oboz/tarcze/
+            unity-city/Assets/Oboz/BraxObozTarczeDane.cs
+      - name: Pobierz tylko zweryfikowane modele i animacje Braxa i Nyxy
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/arena_fighters.py restore
+      - name: NumPy i pomiary sześciu oryginalnych klipów
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tarcze-venv"
+          "$RUNNER_TEMP/tarcze-venv/bin/pip" install numpy==2.2.6
+          mkdir -p tarcze-kalibracja
+          set -o pipefail
+          "$RUNNER_TEMP/tarcze-venv/bin/python" unity-tools/oboz/tarcze/kalibracja_szesc.py 2>&1 | tee tarcze-kalibracja/raport.txt
+      - name: Dane i wyniki do odbioru - bez modeli i bez APK
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tarcze-kalibracja-6
+          path: tarcze-kalibracja/
+          if-no-files-found: warn

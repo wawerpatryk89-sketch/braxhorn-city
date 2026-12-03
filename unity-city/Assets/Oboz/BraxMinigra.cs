@@ -35,11 +35,26 @@ public sealed class BraxMinigra : MonoBehaviour
     int polecenie = -1; string komunikat = ""; float komunikatDo;
     static readonly string[] Polecenia = { "< LEWO", "PRAWO >", "DÓŁ", "CIOS" };
     static readonly System.Random los = new System.Random();
-    static readonly int[][] Kombinacje = { new[] { 0, 0 }, new[] { 0, 2 }, new[] { 0, 3 }, new[] { 1, 2 }, new[] { 3, 0 },
-                                           new[] { 0, 1 }, new[] { 1, 0 }, new[] { 3, 2 }, new[] { 2, 0 } };
+    // Three heights, two anatomical sides: 0/1 straight, 2/3 hook, 4/5 low kick.
+    // Shuffle all six twice so every session tests all six strikes.
+    readonly int[] kolejnoscTarcz = new int[12];
+    void LosujTarcze()
+    {
+        for (int i = 0; i < kolejnoscTarcz.Length; i++) kolejnoscTarcz[i] = i % 6;
+        for (int i = kolejnoscTarcz.Length - 1; i > 0; i--)
+        {
+            int j = los.Next(i + 1);
+            int a = kolejnoscTarcz[i]; kolejnoscTarcz[i] = kolejnoscTarcz[j]; kolejnoscTarcz[j] = a;
+        }
+    }
+    static readonly string[,] NazwyCiosow = {
+        { "LEWY PROSTY", "PRAWY PROSTY" }, { "LEWY HAK", "PRAWY HAK" }, { "LEWY LOW KICK", "PRAWY LOW KICK" }
+    };
     readonly int[] kombo = new int[2]; int krok = -1;
     BraxObozTarcze tarcze;
     bool czekaNaCios;
+    int wybranyCios = -1;
+    public static bool TarczeTrwaja => Trwa && instancja.rodzaj == Rodzaj.Tarcze;
 
     public static void PodepnijTarcze(BraxObozTarcze scena)
     {
@@ -74,7 +89,8 @@ public sealed class BraxMinigra : MonoBehaviour
         proby = trafione = 0; faza = 0; strefa = .22f; poczatek = Time.unscaledTime; polecenie = -1; komunikat = "";
         cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks || r == Rodzaj.Tarcze ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
         okno = 1.3f; nastepny = Time.unscaledTime + (r == Rodzaj.Tarcze ? 1.6f : .8f); krok = -1;
-        tarcze = null; czekaNaCios = false;
+        tarcze = null; czekaNaCios = false; wybranyCios = -1;
+        if (r == Rodzaj.Tarcze) LosujTarcze();
         Rozpoczeta?.Invoke(r, t);
         if (r == Rodzaj.Tarcze && !tarcze)
         {
@@ -110,7 +126,7 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             if (krok < 0 && proby < cel && t >= nastepny)
             {
-                var k = Kombinacje[los.Next(Kombinacje.Length)]; kombo[0] = k[0]; kombo[1] = k[1];
+                kombo[0] = kolejnoscTarcz[proby]; kombo[1] = kolejnoscTarcz[proby + 1];
                 krok = 0; Kombinacja?.Invoke(kombo[0], kombo[1]);
             }
 
@@ -139,7 +155,9 @@ public sealed class BraxMinigra : MonoBehaviour
         czekaNaCios = false;
         proby++;
         if (trafienie) trafione++;
-        Cios?.Invoke(krok, kombo[krok], trafienie);
+        Pokaz(trafienie ? "DOBRZE!" : "PUDŁO");
+        Cios?.Invoke(krok, wybranyCios, trafienie);
+        wybranyCios = -1;
         if (krok == 0) krok = 1;
         else { krok = -1; nastepny = Time.unscaledTime + .6f; }
     }
@@ -151,10 +169,36 @@ public sealed class BraxMinigra : MonoBehaviour
         BraxGui.Napis(licznik, trafione + " / " + cel, BraxGui.Styl(Mathf.RoundToInt(s * .036f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
         if (Przycisk(new Rect(safe.xMax - s * .28f, safe.yMin + s * .03f, s * .25f, s * .08f),
                      "ZAKOŃCZ", BraxGui.Ciemny, s, .032f)) { Przerwij(); return; }
+        if (Time.unscaledTime < komunikatDo)
+            BraxGui.Napis(new Rect(safe.xMin + s * .38f, safe.yMin + s * .03f, s * .44f, s * .07f),
+                komunikat, BraxGui.Styl(Mathf.RoundToInt(s * .033f), true, TextAnchor.MiddleLeft),
+                komunikat == "DOBRZE!" ? BraxGui.Akcent : BraxGui.Trafienie);
+        if (krok < 0 || !tarcze) return;
+        int kategoria = kombo[krok] / 2;
+        bool dostepne = !czekaNaCios && tarcze.GotowaDoCiosu(krok);
+        bool poprzednie = GUI.enabled; GUI.enabled = poprzednie && dostepne;
+        // Exactly two equally styled buttons; neither gives away the correct side.
+        bool l = Przycisk(new Rect(safe.xMin + s * .04f, safe.yMax - s * .16f, s * .39f, s * .12f),
+            NazwyCiosow[kategoria, 0], BraxGui.AkcentCiemny, s, .032f);
+        bool p = Przycisk(new Rect(safe.xMax - s * .43f, safe.yMax - s * .16f, s * .39f, s * .12f),
+            NazwyCiosow[kategoria, 1], BraxGui.AkcentCiemny, s, .032f);
+        GUI.enabled = poprzednie;
+        if (dostepne && (l || p)) WybierzCios(kategoria * 2 + (l ? 0 : 1));
+    }
+
+    void WybierzCios(int wybor)
+    {
         if (krok < 0 || czekaNaCios || !tarcze || !tarcze.GotowaDoCiosu(krok)) return;
-        if (Przycisk(new Rect(safe.xMax - s * .34f, safe.yMax - s * .16f, s * .31f, s * .12f),
-                     "UDERZ", BraxGui.AkcentCiemny, s))
-            czekaNaCios = tarcze.Uderz(krok);
+        wybranyCios = wybor;
+        if (wybor != kombo[krok])
+        {
+            // Wrong hand: miss, no unsafe strike into Nyxa's unprotected body.
+            tarcze.Pomylka(krok);
+            OcenCios(false);
+            return;
+        }
+        czekaNaCios = tarcze.Uderz(krok);
+        if (!czekaNaCios) wybranyCios = -1;
     }
 
     void Pokaz(string s) { komunikat = s; komunikatDo = Time.unscaledTime + .6f; }

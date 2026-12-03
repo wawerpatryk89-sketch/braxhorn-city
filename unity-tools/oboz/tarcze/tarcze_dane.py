@@ -345,7 +345,7 @@ def scena(nazwa, c):
         b = N.lokal(*BAZA_NYXY)
         if c.get('przysiad'): N.przysiad(b, c['przysiad'], np.array([1., 0, 0]))
         return b
-    zety = c.get('z', (Z_NYXY,)); rece = ('Left', 'Right')
+    zety = c.get('z', (Z_NYXY,)); rece = (c['reka_tarcz'],) if c.get('reka_tarcz') else ('Left', 'Right')
     for przebieg in range(2):
         najl = None
         # Odległość Nyxy, jej krok w bok i ręka pod cios: wybór po naturalności ręki z tarczą „cel” (przy parze tarcz —

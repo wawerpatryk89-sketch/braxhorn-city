@@ -249,7 +249,9 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         if (rucham && zegar.Finished) { jednorazowa = null; rucham = false; }
         czas += dt;
         var c = zegar.Action;
-        poza.Sample(c.Id, zegar.PoseSeconds, czas, (float)c.TransitionMs / 1000f);
+        // The calibration uses Nyxa's exact IDLE frame 0. Reapply that base before IK,
+        // rather than moving the shoulders under stationary targets every frame.
+        poza.Sample(c.Id, rucham ? zegar.PoseSeconds : 0d, czas, rucham ? (float)c.TransitionMs / 1000f : 0f);
         poza.transform.localPosition = Vector3.zero;          // na macie bez przesuwania (łapy stoją w miejscu)
         poza.transform.localRotation = Quaternion.identity;
         poza.transform.localScale = Vector3.one * (float)c.Scale;
