@@ -1,0 +1,37 @@
+name: Obóz - regresja kodu (bez APK i Unity)
+on:
+  push:
+    branches: [codex/oboz-przebudowa-pbr-20261105]
+    paths: [.github/workflows/oboz-regresja-kodu.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            unity-city/Assets/
+            unity-city/Packages/
+            unity-city/ProjectSettings/
+            unity-tools/
+            tools/
+            .github/workflows/
+      - name: C# parser i testy regresji (bez kompilacji Unity)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/regresja"
+          "$RUNNER_TEMP/regresja/bin/pip" install -r unity-tools/validation/requirements.txt
+          "$RUNNER_TEMP/regresja/bin/python" -m unittest discover -s unity-tools/validation -p 'test_*.py' -v
+          "$RUNNER_TEMP/regresja/bin/python" unity-tools/validation/check_csharp_scopes.py unity-city/Assets
+      - name: Wszystkie testy obozu
+        if: always()
+        run: |
+          python3 -m unittest discover -s unity-tools/oboz/tests -p 'test_*.py' -v
+      - name: Bramka sześciu tarcz — jawnie zgłoś niekompletne dane
+        if: always()
+        run: python3 unity-tools/oboz/tarcze/sprawdz_szesc.py
