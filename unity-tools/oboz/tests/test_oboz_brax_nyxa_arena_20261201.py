@@ -57,7 +57,10 @@ class PlayerIsArenaBrax(unittest.TestCase):
         self.assertIn("(!clips && ruchy==null)", g)
         self.assertIn("public static void ZglosCios(Vector3 skad,Vector3 kierunek,bool kop)=>OnCios?.Invoke(skad,kierunek,kop);", g)
         self.assertIn("ruchy.Ruch(!acting && dt>0f?przebyty/dt:0f,body.isGrounded,dt);", g)
-        self.assertIn("if(ruchy==null||!ruchy.Przejete)UpdateCamera", g)
+        # Same legacy city path; only a loaded camp player can select a bag camera.
+        self.assertIn("if(ruchy==null)UpdateCamera(Mathf.Min(Time.deltaTime,.1f));", g)
+        self.assertIn("else if(!ruchy.Przejete)", g)
+        self.assertIn("else UpdateCamera(dt);", g)
         self.assertIn("step+=ruchy.ZabierzPrzesuniecie()", g)
         # Teleporty, reset i start przy braku klipów (Brax z Areny) nie dotykają Animation.
         self.assertEqual(g.count('if(clips)clips.Play("Idle");'), 3)

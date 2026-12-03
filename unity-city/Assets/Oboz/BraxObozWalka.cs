@@ -58,6 +58,12 @@ public sealed class BraxObozWalka : MonoBehaviour
     string status = "", wynik = "";
     float statusDo;
     Vector3 kamPoz, kamCel; bool kamGotowa;
+    Camera kameraWalki;
+    BraxClaudeKamera helperKamery;
+    float poprzedniaNear;
+    bool helperBylWlaczony;
+    readonly Transform[] glowy = new Transform[2];
+    readonly Renderer[][] rendereryWalki = new Renderer[2][];
     AudioSource dzwiek; AudioClip uderzenie, blok;
     // prostokąty górnego paska (IMGUI)
     Rect rWyjdz, rTryb, rCios, rZmien, rDalej, rKoniec;
@@ -121,6 +127,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         gracz.TravelTo(m.transform.position + Vector3.up * .05f, m.transform.eulerAngles.y);
         if (r != Rodzaj.Turniej) BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
         Trwa = true; kamGotowa = false; wynik = "";
+        PrzejmijKamereWalki();
         NowyMecz();
         Debug.Log("BRAXHORN_OBOZ_WALKA start " + r + " · " + m.nazwa + " · szerokość " + mecz.Width.ToString("0") + " px");
         Startuje?.Invoke(m, r);
@@ -148,6 +155,7 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     public void Zakoncz()
     {
+        OddajKamereWalki();
         if (!Aktywna) return;
         mecz = null; Trwa = false; wynik = "";
         if (brax) { brax.poza.transform.SetParent(brax.ramka, false); brax.PoWalce(); }
@@ -325,25 +333,77 @@ public sealed class BraxObozWalka : MonoBehaviour
     void Status(string s, float sekundy) { status = s; statusDo = Time.unscaledTime + sekundy; }
 
     // ---------------- kamera ringu ----------------
+    void PrzejmijKamereWalki()
+    {
+        kameraWalki = gracz.view;
+        if (!kameraWalki) return;
+        poprzedniaNear = kameraWalki.nearClipPlane;
+        helperKamery = kameraWalki.GetComponent<BraxClaudeKamera>();
+        helperBylWlaczony = helperKamery && helperKamery.enabled;
+        if (helperKamery) helperKamery.enabled = false;
+        for (int i=0;i<2;i++)
+        {
+            rendereryWalki[i] = poza[i].GetComponentsInChildren<Renderer>(true);
+            foreach (var bone in poza[i].GetComponentsInChildren<Transform>(true))
+                if (bone.name == "mixamorigHead") { glowy[i]=bone; break; }
+        }
+    }
+
+    void OddajKamereWalki()
+    {
+        if (kameraWalki) kameraWalki.nearClipPlane = poprzedniaNear;
+        if (helperKamery) helperKamery.enabled = helperBylWlaczony;
+        kameraWalki=null; helperKamery=null;
+        for (int i=0;i<2;i++) { rendereryWalki[i]=null; glowy[i]=null; }
+    }
+
+    // Camera-only clipping: keep a safe distance before the closest fighter
+    // (including outstretched limbs). The foreground ropes/mesh never collide
+    // with, or change, the actual arena or the character controllers.
+    internal static float BezpiecznaNear(float minDepth,float scale,float fallback)
+        => Mathf.Max(fallback,minDepth-.32f*scale);
+
+    float NajblizszyZawodnik(Camera cam)
+    {
+        float depth=float.PositiveInfinity;
+        for(int i=0;i<2;i++)
+        {
+            if(rendereryWalki[i]==null) continue;
+            foreach(var r in rendereryWalki[i])
+            {
+                if(!r || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                var b=r.bounds; var f=cam.transform.forward;
+                float extent=Mathf.Abs(f.x)*b.extents.x+Mathf.Abs(f.y)*b.extents.y+Mathf.Abs(f.z)*b.extents.z;
+                depth=Mathf.Min(depth,Vector3.Dot(b.center-cam.transform.position,f)-extent);
+            }
+        }
+        return depth;
+    }
+
     void LateUpdate()
     {
         if (!Aktywna || !gracz || !gracz.view || !aktor[0] || !aktor[1]) return;
         var cam = gracz.view; float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         Vector3 a = aktor[0].position, b = aktor[1].position, srodek = (a + b) * .5f;
         float odstep = Vector3.Distance(new Vector3(a.x, 0f, a.z), new Vector3(b.x, 0f, b.z));
-        float pole = odstep + 2.6f * K;
-        float poziomy = 2f * Mathf.Atan(Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad) * Mathf.Max(.5f, cam.aspect));
-        float d = Mathf.Clamp(pole * .5f / Mathf.Tan(poziomy * .5f), 3.4f * K, 9f * K);
-        var cel = new Vector3(srodek.x, ramka.position.y + 1.05f * K, srodek.z);
-        Vector3 bok = Quaternion.AngleAxis(30f, Vector3.up) * -ramka.forward;
-        // Ściany hali / drzewa dalej niż liny ringu przybliżają kamerę; liny i słupki ringu nie (kamera ma widzieć walkę).
-        if (Physics.SphereCast(cel, .25f, bok, out var hit, d, ~(1 << 8), QueryTriggerInteraction.Ignore) && hit.distance > miejsce.polowa * 1.15f)
-            d = Mathf.Max(miejsce.polowa * 1.15f, hit.distance - .3f);
-        var poz = cel + bok * d + Vector3.up * (.9f * K);
+        // Frame both full bodies with a primarily side-on fighting camera.
+        float top = ramka.position.y + 1.95f*K;
+        for (int i=0;i<2;i++) if(glowy[i]) top=Mathf.Max(top,glowy[i].position.y+.30f*K);
+        float height=Mathf.Max(2.25f*K,top-ramka.position.y+.30f*K);
+        float pole=odstep+1.6f*K;
+        float tanV=Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad);
+        float tanH=tanV*Mathf.Max(.5f,cam.aspect);
+        float d=Mathf.Clamp(Mathf.Max(pole*.5f/tanH,height*.5f/tanV)*1.12f,2.45f*K,9f*K);
+        var cel=new Vector3(srodek.x,ramka.position.y+height*.48f,srodek.z);
+        Vector3 bok=Quaternion.AngleAxis(8f,Vector3.up)*-ramka.forward;
+        var poz=cel+bok*d+Vector3.up*(.50f*K);
         if (!kamGotowa) { kamPoz = poz; kamCel = cel; kamGotowa = true; }
         float k = 1f - Mathf.Exp(-dt * 6f);
         kamPoz = Vector3.Lerp(kamPoz, poz, k); kamCel = Vector3.Lerp(kamCel, cel, k);
         cam.transform.position = kamPoz; cam.transform.LookAt(kamCel);
+        float depth=NajblizszyZawodnik(cam);
+        if (!float.IsInfinity(depth) && !float.IsNaN(depth))
+            cam.nearClipPlane=BezpiecznaNear(depth,K,Mathf.Max(.15f,poprzedniaNear));
     }
 
     // ---------------- HUD walki ----------------
