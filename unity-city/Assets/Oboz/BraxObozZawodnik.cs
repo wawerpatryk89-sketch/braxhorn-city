@@ -225,6 +225,19 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         poza.transform.localScale = Vector3.one * (float)Konfiguracja[id].Scale;
     }
 
+    // Sample the actual Arena clip with its original pivot and scale.
+    public bool ProbkaGruszki(string id,int frame)
+    {
+        if(!Gotowy || !Has(id))return false;
+        var c=Konfiguracja[id];
+        frame=Mathf.Clamp(frame,0,c.Durations.Length-1);
+        poza.Sample(id,c.Starts[frame]/1000.0,czas,0f);
+        poza.transform.localPosition=ObozArenaWidok.Przesuniecie(c,frame,1);
+        poza.transform.localRotation=Quaternion.Euler(0f,ObozArenaWidok.ObrotY(c,1),0f);
+        poza.transform.localScale=Vector3.one*(float)c.Scale;
+        return true;
+    }
+
     public bool Reakcja(string name)
     {
         if (!Gotowy || WRingu) return false;
