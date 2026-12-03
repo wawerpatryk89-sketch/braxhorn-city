@@ -61,7 +61,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         // All three are arranged along Z. Approach from either X side,
         // so swinging bags do not enter adjacent stations.
         kierunekStanowiska=p.x<=punktSpoczynku.x?Vector3.right:Vector3.left;
-        Vector3 miejsce=punktSpoczynku-kierunekStanowiska*(.55f*BraxObozZawodnik.K);
+        kat=predkosc=0f;transform.localRotation=spoczynek;Physics.SyncTransforms();
+        Vector3 miejsce=SrodekGruszki()-kierunekStanowiska*(.55f*BraxObozZawodnik.K);
         Vector3 ray=miejsce+Vector3.up*.15f;
         if(!Physics.Raycast(ray,Vector3.down,out var floor,5f,~(1<<8),QueryTriggerInteraction.Ignore))return false;
         miejsce.y=floor.point.y+.025f;
@@ -91,26 +92,50 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         float K=BraxObozZawodnik.K;
         Vector3 cel=SrodekGruszki();
         if(!brax.ProbkaGruszki(klipCiosu,poczatekTrafienia))return false;
-        Vector3 diff=Vector3.ProjectOnPlane(cel-piesc.position,Vector3.up);
+        // Measure the existing clip and real capsule in world coordinates.
+        // Find a ground position that allows both a real punch and an incoming
+        // swing through the neutral head region, rather than assuming a reach.
+        Vector3 root=gracz.transform.position;
         Vector3 bok=Vector3.Cross(Vector3.up,kierunekStanowiska);
-        float odleglosc=Mathf.Clamp(.55f*K-Vector3.Dot(diff,kierunekStanowiska),.34f*K,.85f*K);
-        Vector3 nowa=miejsce+kierunekStanowiska*(.55f*K-odleglosc)+bok*Mathf.Clamp(Vector3.Dot(diff,bok),-.12f*K,.12f*K);
-        gracz.TravelTo(nowa,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
-        brax.ProbkaGruszki(klipCiosu,poczatekTrafienia);
-        float luka=Vector3.Distance(kolizjaGruszki.ClosestPoint(piesc.position),piesc.position);
+        var samples=new List<Vector3>();
+        for(int frame=poczatekTrafienia;frame<=koniecTrafienia;frame++)
+            if(brax.ProbkaGruszki(klipCiosu,frame))samples.Add(piesc.position-root);
         brax.DoGardy();brax.ProbkaGruszki("IDLE",0);
-        Vector3 neutralna=glowa.position+Vector3.up*.06f*K;
-        float potrzebny=-1f;
-        Vector3 v=cel-transform.position;
-        for(int i=1;i<=48;i++)
+        Vector3 headOffset=glowa.position+Vector3.up*.06f*K-root;
+        Vector3 best= root;float score=float.PositiveInfinity,bestAngle=0f,bestGap=0f;
+        for(int d=0;d<=24;d++)
+        for(int z=-8;z<=8;z++)
         {
-            Vector3 punkt=transform.position+Quaternion.AngleAxis(-i,os)*v;
-            if(Vector3.Distance(punkt,neutralna)<=.19f*K)
-            {potrzebny=i;break;}
+            float reach=(.25f+d*.04f)*K;
+            Vector3 q=cel-kierunekStanowiska*reach+bok*(z*.035f*K);
+            q.y=miejsce.y;
+            float gap=float.PositiveInfinity;
+            foreach(var hand in samples)gap=Mathf.Min(gap,OdlegloscOdGruszki(q+hand));
+            if(gap>.065f*K)continue;
+            Vector3 head=q+headOffset;
+            float angle=-1f;
+            for(int k=1;k<=46;k++)
+            {
+                // Rotate the head into the stationary collider's frame;
+                // this tests the actual capsule surface along the swing.
+                Vector3 test=transform.position+Quaternion.AngleAxis(k,os)*(head-transform.position);
+                if(OdlegloscOdGruszki(test)<=.105f*K){angle=k;break;}
+            }
+            if(angle<0f)continue;
+            float cost=gap/K*4f+Mathf.Abs(reach/K-.55f)+Mathf.Abs(z)*.015f+Mathf.Abs(angle-24f)*.012f;
+            if(cost>=score)continue;
+            score=cost;best=q;bestAngle=angle;bestGap=gap;
         }
-        minimumStanowiska=Mathf.Clamp(Mathf.Max(MinimumRozbujania,(potrzebny+2f)/KatDocelowy),MinimumRozbujania,.88f);
-        Debug.Log("BRAXHORN_OBOZ_GRUSZKA kalibracja "+numerStanowiska+" luka_piesci_m="+luka/K+" kat_glowy="+potrzebny+" prog="+minimumStanowiska);
-        return luka<=.12f*K && potrzebny>0f && potrzebny<42f;
+        if(float.IsPositiveInfinity(score))
+        {
+            Debug.LogWarning("BRAXHORN_OBOZ_GRUSZKA brak fizycznego kontaktu "+numerStanowiska+" clip="+klipCiosu);
+            return false;
+        }
+        gracz.TravelTo(best,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
+        brax.DoGardy();brax.ProbkaGruszki("IDLE",0);
+        minimumStanowiska=Mathf.Clamp((bestAngle+1f)/KatDocelowy,.12f,.96f);
+        Debug.Log("BRAXHORN_OBOZ_GRUSZKA kalibracja "+numerStanowiska+" luka_piesci_m="+bestGap/K+" kat_glowy="+bestAngle+" prog="+minimumStanowiska);
+        return true;
     }
 
     bool ZnajdzRuchy(int od=0)
@@ -142,8 +167,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         }
         return false;
     }
-    bool GotowyDoAkcji=>aktywnaSeria==this && !czekaNaKontakt && !brax.Akcja.Equals("LEAN") &&
-        !brax.Akcja.Equals(klipCiosu) && !brax.Akcja.StartsWith("HIT_");
+    bool GotowyDoAkcji=>aktywnaSeria==this && !czekaNaKontakt && !brax.CiosWToku;
     public bool Uderz()
     {
         if(!GotowyDoAkcji||!brax.ZagrajTeraz(klipCiosu))return false;
@@ -155,7 +179,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         if(!GotowyDoAkcji || !pierwszeRozbujanie || !brax.ZagrajTeraz("LEAN"))return false;
         unikNacisniety=true;return true;
     }
-    Vector3 SrodekGruszki()=>kolizjaGruszki?transform.TransformPoint(kolizjaGruszki.center):transform.position-transform.up*dlugosc;
+    Vector3 SrodekGruszki()=>kolizjaGruszki?kolizjaGruszki.transform.TransformPoint(kolizjaGruszki.center):transform.position-transform.up*dlugosc;
+    float OdlegloscOdGruszki(Vector3 p)=>Vector3.Distance(kolizjaGruszki.ClosestPoint(p),p);
     void RozliczUderzenie()
     {
         if(!czekaNaKontakt)return;
@@ -164,13 +189,14 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         // Swept relative fist/bag trajectory across a rendered frame. The
         // authored hit window is necessary but never enough to grant impulse.
         bool klatka=brax.Akcja==klipCiosu && brax.Klatka>=poczatekTrafienia-1 && brax.Klatka<=koniecTrafienia+2;
-        bool kontakt=Vector3.Distance(kolizjaGruszki.ClosestPoint(f),f)<=.07f*K ||
-            OdlegloscOdcinka(poprzedniaPiesc-poprzedniSrodekCiosu,f-s,Vector3.zero)<=.14f*K;
+        bool kontakt=OdlegloscOdGruszki(f)<=.07f*K;
+        Vector3 previous=poprzedniaPiesc+(s-poprzedniSrodekCiosu);
+        for(int i=1;!kontakt&&i<=8;i++)kontakt=OdlegloscOdGruszki(Vector3.Lerp(previous,f,i/8f))<=.065f*K;
         poprzedniaPiesc=f;poprzedniSrodekCiosu=s;
         if(klatka&&kontakt)
         {
             float omega=Mathf.Sqrt(9.81f/Mathf.Max(.1f,dlugosc));
-            predkosc=Mathf.Clamp(Mathf.Max(0f,predkosc)+KatDocelowy*omega,0f,KatDocelowy*omega);
+            predkosc=Mathf.Max(predkosc,KatDocelowy*omega);
             rozbujania++;pierwszeRozbujanie=true;bladRozbujania=false;ostatniImpuls=Time.time;
             przejscie=poprzedniaProba=false;czekaNaKontakt=false;
             BraxSport.Pokaz("TRAFIENIE · ROZBUJANA",1f);return;
@@ -192,9 +218,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
 
     void Cios(Vector3 skad, Vector3 kierunek, bool kop)
     {
-        if (tryb==Tryb.Uniki || Trwa || kop || !gracz || !brax || brax.Przejete || BraxMinigra.Trwa) return;
+        if (Trwa || kop || !gracz || !brax || brax.Przejete || BraxMinigra.Trwa) return;
         if ((skad - gracz.transform.position).sqrMagnitude > .01f ||
-            (skad - transform.position + Vector3.up * dlugosc).sqrMagnitude > 3f * 3f) return;
+            (skad - SrodekGruszki()).sqrMagnitude > 3f * 3f) return;
         cios = true;
         kierunekCiosu = Vector3.ProjectOnPlane(kierunek, Vector3.up).normalized;
     }
@@ -275,7 +301,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         float neutralna = OdlegloscOdcinka(poprzedniSrodek,srodek,glowaNeutralna);
         float rzeczywista = OdlegloscOdcinka(poprzedniSrodek-poprzedniaGlowa,srodek-glowaSrodek,Vector3.zero);
         poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek;
-        bool ruch = Rozbujanie>=ProgRozbujania && Mathf.Abs(predkosc)>4f;
+        bool ruch = Mathf.Abs(predkosc)>4f;
         // One threat window per actual passage, with hysteresis at the boundary.
         if (!przejscie && ruch && neutralna <= zasieg)
         { przejscie=true; trafionyWPrzejsciu=false; }
@@ -470,18 +496,36 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         if(Mathf.Abs(kat)<.08f&&Mathf.Abs(predkosc)<.25f)kat=predkosc=0f;
         Quaternion baza=transform.parent?transform.parent.rotation*spoczynek:spoczynek;
         transform.rotation=kat==0f?baza:Quaternion.AngleAxis(kat,os)*baza;
-        if(aktywnaSeria!=this)return;
         Physics.SyncTransforms();
+        if(aktywnaSeria!=this)
+        {
+            // Normal punches must also move each real bag outside the drill.
+            // OnCios is an authored strike event; require actual hand contact.
+            if(cios && kolizjaGruszki)
+            {
+                cios=false;
+                bool hit=false;
+                foreach(var bone in brax.poza.GetComponentsInChildren<Transform>(true))
+                    if((bone.name=="mixamorigLeftHandMiddle1"||bone.name=="mixamorigRightHandMiddle1"||
+                        bone.name=="mixamorigLeftHand"||bone.name=="mixamorigRightHand")&&
+                        OdlegloscOdGruszki(bone.position)<=.07f*BraxObozZawodnik.K){hit=true;break;}
+                if(hit&&kierunekCiosu.sqrMagnitude>.5f)
+                {
+                    Vector3 newAxis=Vector3.Cross(kierunekCiosu,Vector3.up);
+                    float omega=Mathf.Sqrt(9.81f/Mathf.Max(.1f,dlugosc));
+                    if(Mathf.Abs(kat)<.1f&&Mathf.Abs(predkosc)<.25f)os=newAxis;
+                    float sign=Vector3.Dot(newAxis,os)>=0f?1f:-1f;
+                    predkosc=Mathf.Clamp(predkosc+sign*KatDocelowy*omega,-KatDocelowy*omega,KatDocelowy*omega);
+                    BraxSport.Pokaz("GRUSZKA · TRAFIENIA "+ ++trafienia,1f);
+                }
+            }
+            return;
+        }
         czasSerii+=Time.deltaTime;
         RozliczUderzenie();
-        if(pierwszeRozbujanie && !bladRozbujania && Rozbujanie<ProgRozbujania)
-        {
-            // Losing momentum breaks this series; a new real strike is needed.
-            bladRozbujania=true;bledy++;uniki=seria=0;przejscie=poprzedniaProba=false;
-            BraxSport.Pokaz("ZA WOLNO · ROZBUJAJ OD NOWA",2f);
-        }
+        // Momentum may decay naturally. A new real hit restores it; do not erase earned dodges.
         Vector3 srodek=SrodekGruszki(),glowaSrodek=glowa.position+Vector3.up*(.06f*BraxObozZawodnik.K);
-        float zasieg=.19f*BraxObozZawodnik.K;
+        float zasieg=Mathf.Max(kolizjaGruszki.bounds.extents.x,kolizjaGruszki.bounds.extents.z)+.105f*BraxObozZawodnik.K;
         bool kontakt=pierwszeRozbujanie && Mathf.Abs(predkosc)>4f &&
             (Vector3.Distance(kolizjaGruszki.ClosestPoint(glowaSrodek),glowaSrodek)<=.105f*BraxObozZawodnik.K ||
              (poprzedniaProba && OdlegloscOdcinka(poprzedniSrodek-poprzedniaGlowa,srodek-glowaSrodek,Vector3.zero)<=zasieg));

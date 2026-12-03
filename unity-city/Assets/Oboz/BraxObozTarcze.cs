@@ -228,7 +228,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
             trafil = true;
             Trafienie(biezacy);
         }
-        if (trwaAkcja && brax.Klatka < biezacy.klatkaKonca) return;
+        if (trwaAkcja && brax.Klatka < biezacy.klatkaKonca) return; // movement remains free; only actual contact scores
         biezacy = null;
         Dalej(krokBiezacy);
         brax.DoGardy();
