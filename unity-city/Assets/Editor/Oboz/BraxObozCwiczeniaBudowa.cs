@@ -17,8 +17,9 @@ public static class BraxObozCwiczeniaBudowa
         var lina = info.GetComponentInChildren<BraxObozLina>(true);
         var skakanka = info.GetComponentsInChildren<BraxObozTrainingStation>(true)
             .FirstOrDefault(st => st.label == "SKAKANKA");
-        var drazek = info.GetComponentsInChildren<MeshCollider>(true)
-            .FirstOrDefault(c => c.name == "horizontal_bar_1");
+        var stojaki = info.GetComponentsInChildren<MeshCollider>(true)
+            .Where(c => c.name == "pull_up_rack" && c.GetComponentInParent<BraxObozEquipmentGeometry>() != null).ToArray();
+        var drazek = stojaki.Length == 1 ? stojaki[0] : null;
 
         if (lina)
         {
@@ -28,20 +29,15 @@ public static class BraxObozCwiczeniaBudowa
         }
         else BraxBuildQuality.Warn("OBÓZ: brak punktu liny.");
 
-        if (drazek)
+        // Only the original 2.5 m rack. Measure its actual upper crossbar.
+        if (drazek && ZmierzDrazek(drazek, out var chwyt, out var przod, out var polowa))
         {
-            var b = drazek.bounds;
-            var przod = b.size.x >= b.size.z ? Vector3.forward : Vector3.right;
-            var ray = new Ray(new Vector3(b.center.x, b.max.y + K, b.center.z), Vector3.down);
-            if (drazek.Raycast(ray, out var hit, b.size.y + K))
-            {
-                var chwyt = hit.point - Vector3.up * (.035f * K);
-                Dodaj(info, brax, gracz, BraxObozCwiczenie.Rodzaj.Drazek, "OBOZ_DRAZEK",
-                    chwyt, PoziomMaty(b.center - przod * (.6f * K)), przod);
-            }
-            else BraxBuildQuality.Warn("OBÓZ: środek drążka nie trafia w poprzeczkę.");
+            var c = Dodaj(info, brax, gracz, BraxObozCwiczenie.Rodzaj.Drazek, "OBOZ_DRAZEK",
+                chwyt, PoziomMaty(chwyt - przod * (.65f * K)), przod);
+            if (c) { c.wysokiDrazek = drazek; c.polowaDrazka = polowa; }
+            Debug.Log("BRAXHORN_OBOZ_DRAZEK pull_up_rack grip=" + chwyt + " span=" + (2f*polowa/K));
         }
-        else BraxBuildQuality.Warn("OBÓZ: brak oryginalnego drążka horizontal_bar_1.");
+        else BraxBuildQuality.Warn("OBÓZ: brak wysokiej poprzeczki pull_up_rack; bez zastępowania niskim drążkiem.");
 
         if (skakanka)
         {
@@ -62,6 +58,45 @@ public static class BraxObozCwiczeniaBudowa
         }
         else BraxBuildQuality.Warn("OBÓZ: brak stanowiska skakanki.");
         Debug.Log("BRAXHORN_OBOZ_CWICZENIA aktywne=" + info.GetComponentsInChildren<BraxObozCwiczenie>(true).Length + "/3");
+    }
+
+    static bool ZmierzDrazek(MeshCollider c, out Vector3 chwyt, out Vector3 przod, out float polowa)
+    {
+        chwyt=Vector3.zero; przod=Vector3.forward; polowa=0f;
+        Bounds b=c.bounds;
+        if(b.size.y/K<2.35f) return false;
+        const int n=72;
+        for(int a=0;a<2;a++)
+        {
+            Vector3 os=a==0?Vector3.right:Vector3.forward;
+            Vector3 bok=a==0?Vector3.forward:Vector3.right;
+            float h=a==0?b.extents.x:b.extents.z, w=a==0?b.extents.z:b.extents.x;
+            float krok=2f*h/n;
+            for(int k=0;k<=n;k++)
+            {
+                int start=-1; float sum=0f;
+                for(int f=0;f<=n+1;f++)
+                {
+                    Vector3 q=b.center+bok*Mathf.Lerp(-w,w,k/(float)n)+os*(-h+f*krok);
+                    q.y=b.max.y+.15f*K;
+                    RaycastHit hit=default;
+                    if(f<=n && c.Raycast(new Ray(q,Vector3.down),out hit,.28f*K) && hit.point.y>=b.max.y-.075f*K)
+                    { if(start<0)start=f; sum+=hit.point.y; continue; }
+                    if(start<0)continue;
+                    float span=(f-1-start)*krok;
+                    if(span>=.55f*K && span*.5f>polowa)
+                    {
+                        polowa=span*.5f;
+                        chwyt=b.center+bok*Mathf.Lerp(-w,w,k/(float)n)+os*(-h+(start+f-1)*.5f*krok);
+                        chwyt.y=sum/(f-start)-.035f*K;
+                        przod=bok;
+                        if(Vector3.Dot(przod,chwyt-b.center)>0f)przod=-przod;
+                    }
+                    start=-1;sum=0f;
+                }
+            }
+        }
+        return polowa>0f;
     }
 
     static Vector3 PoziomMaty(Vector3 p)

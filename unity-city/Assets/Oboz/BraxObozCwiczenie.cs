@@ -11,6 +11,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     public AnimationClip klip;
     public Vector3 punkt, podejscie;
     public float limitLiny;
+    public MeshCollider wysokiDrazek;
+    public float polowaDrazka;
     public LineRenderer skakanka;
 
     public static bool Trwa => aktywne;
@@ -32,7 +34,18 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     bool Skakanka => rodzaj == Rodzaj.Skakanka;
     const int SerieLiny = 3, MaksKolejkaLiny = 3;
     const float TempoLinyMin = 1.8f, TempoLinyMax = 4f;
-    int Cel => Lina ? SerieLiny : Skakanka ? 12 : 5;
+    bool Drazek => rodzaj == Rodzaj.Drazek;
+    int Cel => Lina ? SerieLiny : Skakanka ? 12 : celDrazka;
+    int celDrazka, poziomDrazka;
+    float szczytDrazka, celCzasDrazka, tempoDrazka, czasTestuDrazka, podlozeDrazka;
+    bool opuszczaDrazek, zaliczylGoreDrazka, ruszylDrazek, skaczeDoDrazka;
+    float skokDrazkaCzas, skokDrazkaTrwa;
+    Vector3 startSkokuDrazka;
+    Transform glowa, szyja, ramieL, ramieP, lokiecL, lokiecP;
+    Transform[] kosciSkoku;
+    Vector3[] startKosciSkoku;
+    Quaternion[] startObrotySkoku;
+    const float TempoDrazkaMin=.85f, TempoDrazkaMax=2.6f;
     int fazyLiny, zleconeFazyLiny;
     float zegarLiny, startSeriiLiny, tempoLiny, hipStartLiny, wysZjazduLiny, blendZjazduLiny;
     readonly float[] czasySeriiLiny = new float[SerieLiny];
@@ -77,6 +90,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     public string Kontekst(Vector3 p)
     {
+        if(Drazek && (!wysokiDrazek || wysokiDrazek.name!="pull_up_rack" || polowaDrazka<=0f)) return "";
         if (Trwa || !klip || !gracz || !gracz.ready || gracz.Paused || gracz.seat || gracz.vessel || gracz.autoGracza
             || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa
             || (p - podejscie).sqrMagnitude > 2f * 2f) return "";
@@ -94,6 +108,17 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         pozycjaPowrotu = gracz.transform.position;
         yawPowrotu = gracz.transform.eulerAngles.y + 180f;
         kierunek = transform.forward;
+        if(Drazek)
+        {
+            poziomDrazka=BraxStatystyki.PoziomDrazka;celDrazka=BraxStatystyki.CelDrazka;
+            opuszczaDrazek=zaliczylGoreDrazka=ruszylDrazek=skaczeDoDrazka=false;
+            celCzasDrazka=czasTestuDrazka=0f;tempoDrazka=TempoDrazkaMin;
+            podlozeDrazka=podejscie.y;czasBezChwytu=0f;
+            kosciSkoku=brax.poza.GetComponentsInChildren<Transform>(true);
+            startKosciSkoku=new Vector3[kosciSkoku.Length];startObrotySkoku=new Quaternion[kosciSkoku.Length];
+            for(int k=0;k<kosciSkoku.Length;k++)
+            {startKosciSkoku[k]=kosciSkoku[k].localPosition;startObrotySkoku[k]=kosciSkoku[k].localRotation;}
+        }
         aktywne = this;
         brax.NaLinie = true;
         czas = 0f; powtorzenia = cykleLiny = 0; wykonuje = zjazd = prosbaZejscia = false;
@@ -118,6 +143,19 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         pozycjaCwiczenia = podejscie + przesun;
         PrzesunGracza(pozycjaCwiczenia);
         chwytL = lewa.position; chwytP = prawa.position;
+        if(Drazek)
+        {
+            if(!SprawdzWysokiDrazek())
+            {Zwolnij();BraxSport.Pokaz("BŁĄD CHWYTU LUB ZAKRESU DRĄŻKA",3f);return true;}
+            // Stand directly beneath the real crossbar. Start on the floor,
+            // not at the hanging root position. Blend existing pose into reach.
+            startSkokuDrazka=pozycjaCwiczenia-Vector3.up*(NizszaStopa()-podlozeDrazka);
+            float h=pozycjaCwiczenia.y-startSkokuDrazka.y;
+            skokDrazkaTrwa=Mathf.Clamp(Mathf.Sqrt(2f*Mathf.Max(.01f,h)/9.81f),.25f,.65f);
+            skokDrazkaCzas=0f;skaczeDoDrazka=true;
+            PrzesunGracza(startSkokuDrazka);
+            PozaSkokuDrazka(0f);
+        }
         if (Lina)
         {
             float y = SrodekDloni().y, yBioder = biodra.position.y;
@@ -178,9 +216,16 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 case "mixamorigLeftFoot": stopaL = t; break;
                 case "mixamorigRightFoot": stopaP = t; break;
                 case "mixamorigHips": biodra = t; break;
+                case "mixamorigHead": glowa=t; break;
+                case "mixamorigNeck": szyja=t; break;
+                case "mixamorigLeftArm": ramieL=t; break;
+                case "mixamorigRightArm": ramieP=t; break;
+                case "mixamorigLeftForeArm": lokiecL=t; break;
+                case "mixamorigRightForeArm": lokiecP=t; break;
             }
         }
-        return lewa && prawa && biodra && (!Skakanka || (stopaL && stopaP && skakanka));
+        return lewa && prawa && biodra && (!Skakanka || (stopaL && stopaP && skakanka)) &&
+            (!Drazek || (stopaL && stopaP && glowa && szyja && ramieL && ramieP && lokiecL && lokiecP));
     }
 
     Vector3 SrodekDloni() => (lewa.position + prawa.position) * .5f;
@@ -320,12 +365,119 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         }
     }
 
+    bool DlonNaDrazku(Vector3 p)
+    {
+        float K=BraxObozZawodnik.K;
+        Vector3 axis=Vector3.Cross(Vector3.up,kierunek).normalized;
+        return wysokiDrazek && Mathf.Abs(Vector3.Dot(p-punkt,axis))<=polowaDrazka-.025f*K &&
+            wysokiDrazek.Raycast(new Ray(p+Vector3.up*.16f*K,Vector3.down),out var hit,.27f*K) &&
+            Mathf.Abs(hit.point.y-punkt.y)<=.1f*K;
+    }
+
+    // Head/neck is a skeletal proxy for chin height; not a mesh measurement.
+    float BrodaDrazka()=>Vector3.Lerp(szyja.position,glowa.position,.6f).y;
+    bool WyprostDrazka()=>Vector3.Angle(ramieL.position-lokiecL.position,lewa.position-lokiecL.position)>=150f &&
+        Vector3.Angle(ramieP.position-lokiecP.position,prawa.position-lokiecP.position)>=150f;
+
+    bool SprawdzWysokiDrazek()
+    {
+        float K=BraxObozZawodnik.K;
+        if(!DlonNaDrazku(chwytL)||!DlonNaDrazku(chwytP)||!WyprostDrazka()||NizszaStopa()<podlozeDrazka+.025f*K)return false;
+        float max=float.NegativeInfinity;
+        for(int k=1;k<60;k++)
+        {
+            float f=klip.length*k/60f;Probkuj(f);float y=BrodaDrazka();
+            if(y>max){max=y;szczytDrazka=f;}
+        }
+        Probkuj(0f);
+        Debug.Log("BRAXHORN_OBOZ_DRAZEK chinProxyAbove="+((max-punkt.y)/K)+" top="+szczytDrazka);
+        return max>=punkt.y && szczytDrazka>klip.length*.25f && szczytDrazka<klip.length*.75f;
+    }
+
+    void PozaSkokuDrazka(float t)
+    {
+        // Blend from original standing pose to the existing overhead hang.
+        // Arms reach before the root finishes its ascending jump.
+        Probkuj(0f);
+        float f=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/.8f));
+        for(int k=0;k<kosciSkoku.Length;k++)
+        {
+            Transform kosc=kosciSkoku[k];
+            if(kosc==brax.poza.transform)continue;
+            kosc.localPosition=Vector3.Lerp(startKosciSkoku[k],kosc.localPosition,f);
+            kosc.localRotation=Quaternion.Slerp(startObrotySkoku[k],kosc.localRotation,f);
+        }
+        float lot=1f-(1f-t)*(1f-t);
+        Vector3 p=Vector3.Lerp(startSkokuDrazka,pozycjaCwiczenia,lot);
+        // Keep lowest foot out of the floor during the pose transition.
+        p.y+=Mathf.Max(0f,podlozeDrazka-(NizszaStopa()+p.y-gracz.transform.position.y));
+        PrzesunGracza(p);
+    }
+
+    public bool NacisnijDrazek(bool wGore)
+    {
+        if(!Drazek||aktywne!=this||skaczeDoDrazka||!gracz||gracz.Paused||wGore==opuszczaDrazek)return false;
+        float start=opuszczaDrazek?szczytDrazka:0f, end=opuszczaDrazek?klip.length:szczytDrazka;
+        if(celCzasDrazka>=end-.0001f)return false;
+        celCzasDrazka=Mathf.Min(end,celCzasDrazka+(end-start)/3f);
+        ruszylDrazek=true;return true;
+    }
+
+    void AktualizujDrazek(float dt)
+    {
+        if(skaczeDoDrazka)
+        {
+            skokDrazkaCzas=Mathf.Min(skokDrazkaTrwa,skokDrazkaCzas+dt);
+            PozaSkokuDrazka(skokDrazkaCzas/skokDrazkaTrwa);
+            if(skokDrazkaCzas<skokDrazkaTrwa)return;
+            PrzesunGracza(pozycjaCwiczenia);Probkuj(0f);
+            skaczeDoDrazka=false;
+            if(!DlonNaDrazku(lewa.position)||!DlonNaDrazku(prawa.position))
+            {Zwolnij();BraxSport.Pokaz("NIE ZŁAPANO DRĄŻKA",2f);}
+            return;
+        }
+        if(ruszylDrazek)czasTestuDrazka+=dt;
+        float start=opuszczaDrazek?szczytDrazka:0f,end=opuszczaDrazek?klip.length:szczytDrazka;
+        float kolejka=Mathf.Clamp01((celCzasDrazka-czas)/Mathf.Max(.001f,end-start));
+        tempoDrazka=Mathf.MoveTowards(tempoDrazka,Mathf.Lerp(TempoDrazkaMin,TempoDrazkaMax,kolejka),dt*8f);
+        czas=Mathf.MoveTowards(czas,celCzasDrazka,tempoDrazka*dt);Probkuj(czas);
+        float tolerancja=.08f*BraxObozZawodnik.K;
+        bool chwyt=Vector3.Distance(lewa.position,chwytL)<=tolerancja&&Vector3.Distance(prawa.position,chwytP)<=tolerancja;
+        czasBezChwytu=chwyt?0f:czasBezChwytu+dt;
+        if(czasBezChwytu>.12f||NizszaStopa()<podlozeDrazka)
+        {ZakonczDrazek(false);BraxSport.Pokaz("UTRATA CHWYTU",3f);return;}
+        if(czas<end-.0001f)return;
+        if(!opuszczaDrazek)
+        {
+            zaliczylGoreDrazka=chwyt&&BrodaDrazka()>=punkt.y;
+            opuszczaDrazek=true;celCzasDrazka=szczytDrazka;tempoDrazka=TempoDrazkaMin;return;
+        }
+        if(!zaliczylGoreDrazka||!chwyt||!WyprostDrazka())
+        {ZakonczDrazek(false);BraxSport.Pokaz("NIEPEŁNE POWTÓRZENIE",2f);return;}
+        powtorzenia++;
+        if(powtorzenia>=celDrazka){ZakonczDrazek(true);return;}
+        czas=celCzasDrazka=0f;tempoDrazka=TempoDrazkaMin;opuszczaDrazek=zaliczylGoreDrazka=false;Probkuj(0f);
+    }
+
+    void ZakonczDrazek(bool ukonczono)
+    {
+        if(ruszylDrazek)
+        {
+            BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
+            string wynik=BraxStatystyki.ZapiszDrazek(powtorzenia,czasTestuDrazka,poziomDrazka,ukonczono);
+            Debug.Log("BRAXHORN_OBOZ_DRAZEK "+wynik);
+            BraxSport.Pokaz(wynik,5f);
+        }
+        Zwolnij();
+    }
+
     void LateUpdate()
     {
         if (aktywne != this) return;
         if (!gracz || !brax || !klip) { Zwolnij(); return; }
         if (gracz.Paused) return;
         if (Lina) AktualizujLine(Time.deltaTime);
+        else if (Drazek) AktualizujDrazek(Time.deltaTime);
         else if (wykonuje)
         {
             float przed = czas;
@@ -455,11 +607,31 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             GUI.enabled = enabled;
             return;
         }
+        if(Drazek)
+        {
+            status.width=s*.95f;
+            BraxGui.Napis(status,"POZIOM "+(poziomDrazka+1)+" · "+powtorzenia+"/"+celDrazka+" · "+czasTestuDrazka.ToString("0.0")+" s",
+                BraxGui.Styl(Mathf.RoundToInt(s*.035f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
+            if(skaczeDoDrazka)return;
+            BraxGui.Napis(new Rect(status.x,status.yMax,status.width,s*.06f),"REKORD "+BraxStatystyki.RekordDrazka,
+                BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
+            if(Przycisk(new Rect(safe.xMax-s*.3f,safe.yMin+s*.03f,s*.27f,s*.08f),"ZEJDŹ",s))
+            {ZakonczDrazek(false);return;}
+            bool enabled=GUI.enabled;
+            GUI.enabled=enabled&&!opuszczaDrazek;
+            bool gora=Przycisk(new Rect(safe.xMin+s*.04f,safe.yMax-s*.18f,s*.38f,s*.13f),"PODCIĄGNIJ ↑",s);
+            GUI.enabled=enabled&&opuszczaDrazek;
+            bool dol=Przycisk(new Rect(safe.xMax-s*.42f,safe.yMax-s*.18f,s*.38f,s*.13f),"OPUŚĆ ↓",s);
+            GUI.enabled=enabled;
+            if(gora)NacisnijDrazek(true);
+            if(dol)NacisnijDrazek(false);
+            return;
+        }
         BraxGui.Napis(status, powtorzenia + " / " + Cel, BraxGui.Styl(Mathf.RoundToInt(s * .04f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
         if (Przycisk(new Rect(safe.xMax - s * .3f, safe.yMin + s * .03f, s * .27f, s * .08f), "ZEJDŹ", s))
         { if (wykonuje) prosbaZejscia = true; else Zakoncz(false); return; }
         if (wykonuje) return;
-        string napis = Skakanka ? "SKOCZ" : "PODCIĄGNIJ";
+        string napis = "SKOCZ";
         if (Przycisk(new Rect(safe.xMax - s * .4f, safe.yMax - s * .17f, s * .37f, s * .12f), napis, s))
         {
             podLewa = podPrawa = utrataChwytu = false;

@@ -26,6 +26,8 @@ public static class BraxStatystyki
         public float energia = EnergiaMax;
         public List<string> ciosy = new List<string>();
         public int sparingiWygrane;
+        public int drazekPoziomZaliczony, drazekRekord, drazekDzienNagrody;
+        public float drazekRekordCzas;
         public long zapisanoTicks;
     }
 
@@ -79,6 +81,38 @@ public static class BraxStatystyki
     public static float Energia { get { Odnow(); return D.energia; } }
     public static IReadOnlyList<string> Ciosy => D.ciosy;
     public static int SparingiWygrane => D.sparingiWygrane;
+    static readonly int[] CeleDrazka={5,8,12,16,20,25};
+    static readonly float[] ProgiSilyDrazka={0f,14f,22f,32f,45f,60f};
+    static int DzienDrazka=>(BraxObozPlan.Oboz-1)*BraxObozPlan.DniObozu+BraxObozPlan.Dzien;
+    public static int PoziomDrazka
+    {
+        get
+        {
+            int p=Mathf.Clamp(D.drazekPoziomZaliczony,0,CeleDrazka.Length-1);
+            if(D.drazekDzienNagrody==DzienDrazka && D.drazekPoziomZaliczony<CeleDrazka.Length && p>0)p--;
+            while(p>0&&Wartosc(Stat.Sila)<ProgiSilyDrazka[p])p--;
+            return p;
+        }
+    }
+    public static int CelDrazka=>CeleDrazka[PoziomDrazka];
+    public static int RekordDrazka=>D.drazekRekord;
+    public static string ZapiszDrazek(int powt,float czas,int poziom,bool ukonczono)
+    {
+        poziom=Mathf.Clamp(poziom,0,CeleDrazka.Length-1);
+        powt=Mathf.Clamp(powt,0,CeleDrazka[poziom]);
+        bool rekord=powt>D.drazekRekord||(powt>0&&powt==D.drazekRekord&&czas>0f&&
+            (D.drazekRekordCzas<=0f||czas<D.drazekRekordCzas));
+        if(rekord){D.drazekRekord=powt;D.drazekRekordCzas=czas;}
+        string wynik=powt+" POWT. · "+czas.ToString("0.0")+" s";
+        if(ukonczono&&powt==CeleDrazka[poziom]&&poziom==D.drazekPoziomZaliczony&&D.drazekDzienNagrody!=DzienDrazka)
+        {
+            D.drazekPoziomZaliczony++;D.drazekDzienNagrody=DzienDrazka;
+            float sila=Dodaj(Stat.Sila,5f);BraxObozPlan.Stanowisko(1f);
+            wynik+=" · +"+sila.ToString("0.0")+" SIŁA";
+        }
+        if(rekord)wynik+=" · REKORD";
+        Zapisz();Zmiana?.Invoke();return wynik;
+    }
     public static bool EgzaminOtwarty
     {
         get { for (int i = 0; i < 4; i++) if (D.stat[i] < ProgEgzaminu) return false; return true; }
