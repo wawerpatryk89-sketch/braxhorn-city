@@ -7,7 +7,7 @@ class PadsSix(unittest.TestCase):
     def test_two_buttons_and_all_six(self):
         s=(A/"BraxMinigra.cs").read_text()
         t=(A/"BraxObozTarcze.cs").read_text()
-        for x in ("LEWY PROSTY","PRAWY PROSTY","LEWY HAK","PRAWY HAK","LEWY LOW KICK","PRAWY LOW KICK"):
+        for x in ("LEWY PROSTY","PRAWY PROSTY","LEWY HAK","LEWY PODBRÓDKOWY","PRAWY HIGH KICK","PRAWY LOW KICK"):
             self.assertIn(x,s)
         self.assertNotIn('"UDERZ"',s)
         self.assertIn("kolejnoscTarcz[i] = i % 6",s)
@@ -19,8 +19,8 @@ class PadsSix(unittest.TestCase):
     def test_calibration_no_fake_clips(self):
         d=(R/"unity-tools/oboz/tarcze/kalibracja_szesc.py").read_text()
         self.assertIn('hits[0][1].get("bone")!=bone',d)
-        self.assertIn('if len(chosen)!=6:',d)
-        self.assertIn('reka_tarcz="Right" if i%2==0 else "Left"',d)
+        self.assertIn('for i,(key,name,bone,label,frame,end) in enumerate(SPEC)',d)
+        self.assertIn('reka_tarcz="Right" if side=="Left" else "Left"',d)
         self.assertIn("validate(doc)",d)
         self.assertIn("sprawdz_szesc.py",(R/".github/workflows/oboz-unity-build.yml").read_text())
 if __name__=="__main__": unittest.main()
