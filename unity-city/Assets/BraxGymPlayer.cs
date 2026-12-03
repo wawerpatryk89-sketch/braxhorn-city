@@ -347,10 +347,16 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(float.IsNaN(hipsRestY))return;
         var p=visual.InverseTransformPoint(hips.position);if(p.y>hipsRestY){p.y=hipsRestY;hips.position=visual.TransformPoint(p);}
     }
+    bool pierwszaKlatkaKameryObozu = true;
     private void LateUpdate()
     {
         if(ruchy==null)JumpHips();   // biodra Braxa z Areny prowadzi wyłącznie FighterPosePlayer
         if(!ready)return;
+        if (ruchy!=null && pierwszaKlatkaKameryObozu && !ruchy.Przejete && !kameraTarcz)
+        {
+            PrzywrocKamereObozu();
+            pierwszaKlatkaKameryObozu=false;
+        }
         if(ruchy==null)UpdateCamera(Mathf.Min(Time.deltaTime,.1f));
         else if(!ruchy.Przejete)
         {

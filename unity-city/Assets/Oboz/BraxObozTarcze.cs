@@ -295,6 +295,16 @@ public sealed class BraxObozTarcze : MonoBehaviour
         dNyxy = Mathf.Lerp(dStart, c != null ? c.d : BraxObozTarczeDane.DGardy, f);
         zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);
         Vector3 doStacji = Vector3.ProjectOnPlane(kotwicaNyxy - gracz.transform.position, Vector3.up);
+        Vector3 kierunekGracza = Vector3.ProjectOnPlane(gracz.transform.forward, Vector3.up).normalized;
+        Vector3 promien = doStacji.sqrMagnitude > .0001f ? doStacji.normalized : kierunekGracza;
+        float kat = Vector3.SignedAngle(promien, kierunekGracza, Vector3.up);
+        promien = Quaternion.AngleAxis(Mathf.Clamp(kat,-160f*dt,160f*dt),Vector3.up)*promien;
+        Vector3 celKroku = gracz.transform.position + promien * (BraxObozTarczeDane.DGardy*K);
+        celKroku.y = kotwicaNyxy.y;
+        Vector3 krok = Vector3.MoveTowards(kotwicaNyxy,celKroku,5.5f*K*dt);
+        nyxa.KroczyZTarczami = (krok-kotwicaNyxy).sqrMagnitude > .000001f;
+        kotwicaNyxy = Podloga(krok);
+        doStacji = Vector3.ProjectOnPlane(kotwicaNyxy-gracz.transform.position,Vector3.up);
         if (doStacji.sqrMagnitude > .0001f)
         {
             przod = doStacji.normalized;

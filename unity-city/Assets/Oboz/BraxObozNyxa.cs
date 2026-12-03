@@ -235,15 +235,16 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public void KoniecLap()
     {
         if (!NaLapach) return;
-        NaLapach = false; transform.position = domPozycja; transform.rotation = domObrot; akcja = null; jednorazowa = null;
+        KroczyZTarczami = false; NaLapach = false; transform.position = domPozycja; transform.rotation = domObrot; akcja = null; jednorazowa = null;
     }
 
     /// <summary>Jednorazowy ruch Areny (np. zamach łapą przy „DÓŁ”), potem z powrotem garda.</summary>
     public void Zagraj(string id) { if (NaLapach && Konfiguracja != null && Konfiguracja.Has(id)) jednorazowa = id; }
 
+    public bool KroczyZTarczami { get; set; }
     void PozaNaLapach(float dt)
     {
-        string cel = jednorazowa ?? (Konfiguracja.Has("IDLE") ? "IDLE" : "PREFIGHT_IDLE");
+        string cel = jednorazowa ?? (KroczyZTarczami && Konfiguracja.Has("ADVENTURE_WALK") ? "ADVENTURE_WALK" : Konfiguracja.Has("IDLE") ? "IDLE" : "PREFIGHT_IDLE");
         if (akcja != cel) { akcja = cel; var a = Konfiguracja[cel]; zegar.Start(a, a.StartFrame); rucham = jednorazowa != null; }
         zegar.Advance(dt * 1000.0, f => rucham ? CombatRules.ActionTempo(Konfiguracja.Character, zegar.Action, f) : CombatRules.ActionSpeed, f => true, !rucham);
         if (rucham && zegar.Finished) { jednorazowa = null; rucham = false; }
@@ -251,7 +252,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         var c = zegar.Action;
         // The calibration uses Nyxa's exact IDLE frame 0. Reapply that base before IK,
         // rather than moving the shoulders under stationary targets every frame.
-        poza.Sample(c.Id, rucham ? zegar.PoseSeconds : 0d, czas, rucham ? (float)c.TransitionMs / 1000f : 0f);
+        poza.Sample(c.Id, rucham || cel == "ADVENTURE_WALK" ? zegar.PoseSeconds : 0d, czas, rucham ? (float)c.TransitionMs / 1000f : 0f);
         poza.transform.localPosition = Vector3.zero;          // na macie bez przesuwania (łapy stoją w miejscu)
         poza.transform.localRotation = Quaternion.identity;
         poza.transform.localScale = Vector3.one * (float)c.Scale;
