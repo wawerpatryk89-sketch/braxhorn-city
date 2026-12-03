@@ -883,9 +883,14 @@ def wahadlo_unikow(s, g, c):
         bal(s, g, c + np.array([0, .3, e]), c + np.array([0, 3.1, e]), .14, 12)
     bal(s, g, c + np.array([0, 3.0, -3.3]), c + np.array([0, 3.0, 3.3]), .13, 12)
     # trzy skórzane gruszki do uników na linach, każda na innej wysokości (głowa niżej / wyżej)
-    for z, y, m, ms in ((-1.6, 1.78, "skora_czerwona", "skora_biala"), (0, 1.66, "skora_czarna", "skora_czerwona"),
-                        (1.6, 1.72, "skora_biala", "skora_czarna")):
-        gruszka_unikow(s, g, c[0], c[2] + z, 2.87, y, m, ms)
+    for i, (z, y, m, ms) in enumerate(((-1.6, 1.78, "skora_czerwona", "skora_biala"), (0, 1.66, "skora_czarna", "skora_czerwona"),
+                        (1.6, 1.72, "skora_biala", "skora_czarna"))):
+        ident = f"wahadlo_{i}"
+        grupa = "sprzet_" + ident
+        gruszka_unikow(s, grupa, c[0], c[2] + z, 2.87, y, m, ms)
+        PUNKTY["ruchome"].append({"id": ident, "grupa": grupa, "pos": [float(c[0]), 2.87, float(c[2] + z)],
+                                  "przod": [0., 0., 1.], "gora": [0., 1., 0.],
+                                  "dlugosc": 2.87 - y + .15})
     # lina do uników pod ciosem: przeciągnięta między słupami na wysokości barków, z taśmami co 60 cm
     linka(s, g, "lina", c + np.array([0, 1.45, -2.86]), c + np.array([0, 1.45, 2.86]), .011, .06, 10, 6)
     for z in np.arange(-2.4, 2.41, .6):

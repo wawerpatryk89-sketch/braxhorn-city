@@ -25,6 +25,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     int ukW, ukH, ukWersja = -1; Rect ukSafe; bool ukRing;
     float s;
     bool aktywne, ring;
+    bool ukUnik;
 
     public static bool Trzymany(int b) => inst && b >= 0 && b < Ile && inst.palec[b] >= 0;
     public static bool Aktywne => inst && inst.aktywne;
@@ -158,8 +159,9 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         var saG = BraxGui.BezpiecznyProstokat();
         int w = Screen.width, h = Screen.height, ver = BraxUstawienia.Wersja;
         bool chwyty = ring && walka.MaChwyty;
-        if (w == ukW && h == ukH && ver == ukWersja && saG == ukSafe && ring == ukRing && widoczny[Chwyt] == chwyty) return;
-        ukW = w; ukH = h; ukWersja = ver; ukSafe = saG; ukRing = ring;
+        bool unik = !ring && zawodnik && BraxObozWahadlo.Blisko(zawodnik.transform.position);
+        if (w == ukW && h == ukH && ver == ukWersja && saG == ukSafe && ring == ukRing && widoczny[Chwyt] == chwyty && unik == ukUnik) return;
+        ukW = w; ukH = h; ukWersja = ver; ukSafe = saG; ukRing = ring; ukUnik = unik;
         var sa = new Rect(saG.x, h - saG.yMax, saG.width, saG.height);
         s = Mathf.Min(w, h);
         float k = BraxUstawienia.SkalaPrzyciskow, m = s * .045f, g = s * .018f * k, r = s * .062f * k, rm = r * .78f;
@@ -185,7 +187,9 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         widoczny[Odskok] = false;
         if (!ring)
         {
-            widoczny[P2] = widoczny[Combo] = widoczny[Energia] = widoczny[Unik] = false;
+            widoczny[P2] = widoczny[Combo] = widoczny[Energia] = false;
+            widoczny[Unik] = unik;
+            Ustaw(Unik, srodek[P2] + new Vector2(0f, r + g + rm), rm);
             var cios = srodek[K2] + new Vector2(0f, 2f * r + g);
             Ustaw(P1, cios, r);
             Ustaw(Dol, srodek[K1] + new Vector2(0f, r + g + rm), rm);

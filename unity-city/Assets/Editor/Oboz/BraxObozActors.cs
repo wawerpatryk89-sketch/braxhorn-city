@@ -99,6 +99,7 @@ public static class BraxObozActors
             walka.nyxa = nyxa;
             // 1.12 wieczór: sceny placu zadań — Nyxa trzyma łapy Braxowi, Brax wspina się po linie (BraxObozNowe.Sceny).
             foreach (var t in info.GetComponentsInChildren<BraxObozTarcze>(true)) { t.nyxa = nyxa; t.brax = zawodnik; t.gracz = player; }
+            foreach (var g in info.GetComponentsInChildren<BraxObozWahadlo>(true)) { g.brax = zawodnik; g.gracz = player; }
             foreach (var l in info.GetComponentsInChildren<BraxObozLina>(true)) { l.brax = zawodnik; l.gracz = player; }
 
             // ---------------- HUD: przyciski walki Areny, plan obozu ----------------

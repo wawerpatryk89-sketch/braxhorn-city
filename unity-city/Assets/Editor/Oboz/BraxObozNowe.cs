@@ -253,7 +253,7 @@ public static class BraxObozNowe
         // „punkt” = miejsce sceny (Nyxa / Brax przy łapach, lina: dół, „gora” = wysokość górnego końca)
         public bool stanowisko, punkt; public float gora;
     }
-    [Serializable] class Ruchomy { public string id; public string grupa; public float[] pos; public float[] przod; public float[] gora; }
+    [Serializable] class Ruchomy { public string id; public string grupa; public float dlugosc; public float[] pos; public float[] przod; public float[] gora; }
     [Serializable] class Punkty { public Model[] modele; public Akcja[] akcje; public Ruchomy[] ruchome; }
 
     static Punkty WczytajPunkty()
@@ -349,6 +349,12 @@ public static class BraxObozNowe
                 t.SetParent(piv, true);
             if (piv.childCount == 0) BraxBuildQuality.Warn("OBÓZ NOWE: sprzęt " + r.id + " bez siatek");
             uchwyty[r.id] = piv;
+            if (r.id.StartsWith("wahadlo_", StringComparison.Ordinal) && r.dlugosc > 0f && piv.childCount > 0)
+            {
+                var gruszka = piv.gameObject.AddComponent<BraxObozWahadlo>();
+                gruszka.dlugosc = r.dlugosc * K;
+                foreach (var collider in piv.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+            }
         }
         // 1.12 noc: trening na TARCZACH TAJSKICH (Nyxa trzyma, Brax bije dwa ciosy z wołania) — tarcze ze stojaka
         // w jej rękach; łapy bokserskie zostają na stojaku.
