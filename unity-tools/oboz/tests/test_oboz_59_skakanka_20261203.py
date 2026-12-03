@@ -23,7 +23,9 @@ class Skakanka(unittest.TestCase):
         self.assertIn("przodSkakanki*4.4f",S)
         self.assertIn("DolSiatkiSkakanki()",S)
     def test_real_two_foot_gate_and_miss(self):
-        self.assertIn("LinkaPodStopa(stopaL,palecL,podeszwaL) && LinkaPodStopa(stopaP,palecP,podeszwaP)",S)
+        self.assertIn("przeszlaPodObiema=przeszlaPodLewa && przeszlaPodPrawa;",S)
+        self.assertIn("przeszlaPodLewa |= LinkaPodStopa(stopaL,palecL,podeszwaL)",S)
+        self.assertIn("przeszlaPodPrawa |= LinkaPodStopa(stopaP,palecP,podeszwaP)",S)
         self.assertIn("if(!przeszlaPodObiema)",S)
         self.assertIn("powtorzenia=0;zaczepienieSkakanki=true",S)
         self.assertIn("zaczepienieSkakanki=false;obrotSkakanki=0f",S)
