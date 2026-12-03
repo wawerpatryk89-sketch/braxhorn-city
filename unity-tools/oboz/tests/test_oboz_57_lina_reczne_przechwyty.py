@@ -49,6 +49,11 @@ class RopeHands(unittest.TestCase):
         self.assertIn("step = rig.reach * .39",b)
         self.assertIn("if ratio < .75:",b)
         self.assertIn('("Left", 0, half), ("Right", half, frames)',b)
+    def test_measured_support_preflight(self):
+        self.assertIn("!SprawdzCyklLiny()", S)
+        self.assertIn("const int samples=120", S)
+        self.assertIn("najdluzsza<=.12f", S)
+        self.assertIn("bool chwyt = ChwytLiny(lewa) || ChwytLiny(prawa)", S)
     def test_speed_model(self):
         # Same queue bound and rate interpolation as the controller.
         def climb(interval):
