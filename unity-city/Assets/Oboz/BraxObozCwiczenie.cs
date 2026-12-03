@@ -504,9 +504,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             // the half-cycle rather than only the capsule's cycle boundaries.
             Vector3 cel = gracz.transform.position;
             if (Lina) cel.y = pozycjaCwiczenia.y + biodra.position.y - hipStartLiny;
-            if (Skakanka) cel = pozycjaCwiczenia; // stable front view, no camera bounce on jumps
-            kam.position = cel + przesuniecieKamery;
-            kam.rotation = orientacjaKamery;
+            if (Skakanka || Drazek) cel = pozycjaCwiczenia; // stable full-body view, including the jump to the bar
+            Vector3 target=cel+Vector3.up*(1.05f*BraxObozZawodnik.K);
+            Vector3 offset=cel+przesuniecieKamery-target;
+            if(Physics.SphereCast(target,.16f,offset.normalized,out var hit,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
+                offset=offset.normalized*Mathf.Max(.6f,hit.distance-.12f);
+            kam.position=target+offset;
+            kam.rotation=Quaternion.LookRotation(target-kam.position);
         }
     }
 

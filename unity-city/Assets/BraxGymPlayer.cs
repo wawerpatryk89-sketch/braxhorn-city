@@ -132,7 +132,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
         const int rate=22050; var samples=new float[rate/6];
         for(int i=0;i<samples.Length;i++){float t=(float)i/rate; samples[i]=Mathf.Sin(2f*Mathf.PI*(100f-180f*t)*t)*Mathf.Exp(-t*34f)*.7f;}
         impact=AudioClip.Create("Training impact",samples.Length,1,rate,false); impact.SetData(samples,0);
-        reviewEnabled=ReviewEnabled();ready=true;UpdateCamera(1f);Report();
+        reviewEnabled=ReviewEnabled();ready=true;
+        // Start directly behind the actual spawn orientation; AutoYaw deliberately skips snap frames.
+        if(ruchy!=null)PrzywrocKamereObozu();else UpdateCamera(1f);
+        Report();
     }
     public void MoveInput(string values)
     {
@@ -409,7 +412,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
             }   // E22: pieszo ZAWSZE za plecami — w ruchu yaw podąża za kierunkiem postaci (0.32 s, martwa strefa 4°); po rozejrzeniu
             // palcem powrót po 1.5 s bez ruchu kamery albo od razu, gdy postać rusza (joystick wciśnięty po rozejrzeniu)
             if(since<AutoCameraDelay&&!(joyHeld&&joyStart>lastLook))return;
-            if(camSpeed<.35f)return;                                              // przy staniu kamera się nie kręci
+            // In camp, after manual orbit expires, finish the return even if Brax has stopped.
+            // Otherwise a short walk can leave the camera stranded at a side angle.
+            if(camSpeed<.35f && ruchy==null)return;
             Vector3 fw=transform.forward;fw.y=0;if(fw.sqrMagnitude<.01f)return;
             yaw=KrokZaPlecy(yaw,Mathf.Atan2(-fw.x,-fw.z)*Mathf.Rad2Deg,dt);
             pitch=Mathf.Lerp(pitch,Mathf.Clamp(pitch,8f,32f),1-Mathf.Exp(-dt*1.5f));
@@ -514,6 +519,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public void UstawKamereTarcz(Vector3 przod)
     {
         kameraTarcz=true;
+        camNear=-1f;camPrevOk=false;joyHeld=false;
+        distance=defaultCameraDistance+1.2f;
         celKameryTarcz=przod*.9f;
         // Over-the-shoulder training view, not a side-on fighting camera.
         yaw=Quaternion.LookRotation(-przod).eulerAngles.y+28f;

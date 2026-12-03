@@ -64,6 +64,8 @@ public sealed class BraxObozWalka : MonoBehaviour
     bool helperBylWlaczony;
     readonly Transform[] glowy = new Transform[2];
     readonly Transform[][] kosciWalki = new Transform[2][];
+    BraxLina[] linyWalki=Array.Empty<BraxLina>();
+    float[] graniceLin=new float[2];
     AudioSource dzwiek; AudioClip uderzenie, blok;
     // prostokąty górnego paska (IMGUI)
     Rect rWyjdz, rTryb, rCios, rZmien, rDalej, rKoniec;
@@ -107,7 +109,7 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     public bool Rozpocznij(BraxObozMiejsceWalki m, Rodzaj r)
     {
-        if (Aktywna || !m || !gracz || !brax || !nyxa) return false;
+        if (Aktywna || !m || !gracz || !brax || !nyxa || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) return false;
         if (!brax.Gotowy || !nyxa.Gotowa) { BraxSport.Pokaz("BRAX I NYXA JESZCZE SIĘ WCZYTUJĄ", 2.5f); return true; }
         if (r != Rodzaj.Turniej && !BraxStatystyki.MaEnergie())
         { BraxSport.Pokaz("ZA MAŁO ENERGII NA " + (r == Rodzaj.Sparing ? "SPARING" : "TRENING") + " · ŚPIJ W DOMKU", 3f); return true; }
@@ -129,6 +131,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         Trwa = true; kamGotowa = false; wynik = "";
         PrzejmijKamereWalki();
         NowyMecz();
+        Pokaz(); // first visible frame already has both fighters in their correct places
         Debug.Log("BRAXHORN_OBOZ_WALKA start " + r + " · " + m.nazwa + " · szerokość " + mecz.Width.ToString("0") + " px");
         Startuje?.Invoke(m, r);
         return true;
@@ -284,6 +287,33 @@ public sealed class BraxObozWalka : MonoBehaviour
                 var gap = Math.Abs(self.X - other.X) / mecz.Scale / self.Action.Scale * 3.25 / 640;
                 poza[i].ApplyClinchContact(self.Action, other.Action, gap, self.Clock.PoseSeconds);
             }
+        OgraniczDoRingu(swiat);
+        foreach(var lina in linyWalki)if(lina)lina.NaciskZawodnikow(kosciWalki);
+    }
+
+    void OgraniczDoRingu(double swiat)
+    {
+        if(linyWalki.Length==0)return;
+        // ArenaMatch bypasses CharacterController. Enforce the real inner rope
+        // boundary against the animated torso as well as the logical arena limits.
+        for(int i=0;i<2;i++)
+        {
+            float min=float.PositiveInfinity,max=float.NegativeInfinity;
+            foreach(var bone in kosciWalki[i])
+            {
+                if(!bone || !(bone.name.Contains("Hips")||bone.name.Contains("Spine")||bone.name.Contains("Head")))continue;
+                float x=ramka.InverseTransformPoint(bone.position).x;
+                min=Mathf.Min(min,x-.16f);max=Mathf.Max(max,x+.16f);
+            }
+            if(float.IsInfinity(min))continue;
+            float dx=Mathf.Max(0f,-graniceLin[0]-min)-Mathf.Max(0f,max-graniceLin[1]);
+            if(Mathf.Abs(dx)<.0001f)continue;
+            var f=mecz.Fighter(i);
+            double corrected=Math.Max(0,Math.Min(mecz.Width,f.X+dx/swiat));
+            float delta=(float)((corrected-f.X)*swiat);
+            f.X=corrected;
+            aktor[i].localPosition+=Vector3.right*delta;
+        }
     }
 
     void Zdarzenia()
@@ -341,6 +371,24 @@ public sealed class BraxObozWalka : MonoBehaviour
         helperKamery = kameraWalki.GetComponent<BraxClaudeKamera>();
         helperBylWlaczony = helperKamery && helperKamery.enabled;
         if (helperKamery) helperKamery.enabled = false;
+        // Locate only the physical rope sides of this ring, not those of another arena.
+        var strony=new System.Collections.Generic.List<BraxLina>();
+        foreach(var lina in FindObjectsByType<BraxLina>(FindObjectsSortMode.None))
+        {
+            if(!lina.oboz)continue;
+            Vector3 mid=(lina.a+lina.b)*.5f;mid.y=miejsce.transform.position.y;
+            if(Vector3.Distance(mid,miejsce.transform.position)>5.2f*K)continue;
+            strony.Add(lina);lina.PrzejmijNaciskWalki(true);
+        }
+        linyWalki=strony.ToArray();
+        graniceLin[0]=graniceLin[1]=miejsce.polowa/K;
+        foreach(var lina in linyWalki)
+        {
+            float znak=Vector3.Dot(lina.naZewnatrz,ramka.right);
+            if(Mathf.Abs(znak)<.8f)continue;
+            float x=Mathf.Abs(ramka.InverseTransformPoint((lina.a+lina.b)*.5f).x);
+            graniceLin[znak<0?0:1]=x+(lina.maksUgiecie-lina.promien)/K;
+        }
         for (int i=0;i<2;i++)
         {
             // Arena renderers deliberately have huge culling bounds. Use the
@@ -357,6 +405,8 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     void OddajKamereWalki()
     {
+        foreach(var lina in linyWalki)if(lina)lina.PrzejmijNaciskWalki(false);
+        linyWalki=Array.Empty<BraxLina>();
         if (kameraWalki) kameraWalki.nearClipPlane = poprzedniaNear;
         if (helperKamery) helperKamery.enabled = helperBylWlaczony;
         kameraWalki=null; helperKamery=null;

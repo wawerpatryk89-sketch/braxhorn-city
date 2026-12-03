@@ -25,7 +25,7 @@ public sealed class BraxObozMiejsceWalki : MonoBehaviour, IBraxInterakcja
 
     public string Kontekst(Vector3 p)
     {
-        if (!walka || !gracz || !gracz.ready || gracz.Paused || walka.Aktywna || BraxMinigra.Trwa || !Wewnatrz(p)) return "";
+        if (!walka || !gracz || !gracz.ready || gracz.Paused || walka.Aktywna || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || !Wewnatrz(p)) return "";
         return walka.Napis(this);
     }
 

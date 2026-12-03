@@ -17,6 +17,45 @@ public sealed class BraxLina : MonoBehaviour
     public Vector3 naZewnatrz = Vector3.forward;   // poziomy kierunek „za ring”
     public float maksUgiecie = .2f;
     public int odcinki = 18, boki = 10;
+    // Enabled only by the camp ring builder. Other city rings are unchanged.
+    public bool oboz;
+    bool prowadziWalka;
+    float[] naciskWalki;
+    public void PrzejmijNaciskWalki(bool wlacz)
+    {
+        if(!oboz)return;
+        prowadziWalka=wlacz;
+        if(u!=null){if(naciskWalki==null || naciskWalki.Length!=u.Length)naciskWalki=new float[u.Length];System.Array.Clear(naciskWalki,0,naciskWalki.Length);}
+    }
+    public void NaciskZawodnikow(Transform[][] kosci)
+    {
+        if(!oboz || !prowadziWalka || u==null)return;
+        if(naciskWalki==null || naciskWalki.Length!=u.Length)naciskWalki=new float[u.Length];
+        System.Array.Clear(naciskWalki,0,naciskWalki.Length);
+        float naj=0f;
+        foreach(var zestaw in kosci)
+        {
+            if(zestaw==null)continue;
+            foreach(var kosc in zestaw)
+            {
+                if(!kosc || !Wzgledem(kosc.position,out float t,out float q) || t<=.02f || t>=.98f)continue;
+                string nazwa=kosc.name;
+                // Torso/head/upper legs load the elastic ropes; a finger alone does not push the whole fighter.
+                float r=(nazwa.Contains("Spine")||nazwa.Contains("Hips"))?.18f*BraxObozWalka.K:
+                    (nazwa.Contains("Head")||nazwa.Contains("UpLeg")||nazwa.Contains("Shoulder"))?.11f*BraxObozWalka.K:0f;
+                if(r<=0f || q < -maksUgiecie-r)continue;
+                float wej=Mathf.Clamp(r+promien-q,0f,maksUgiecie);
+                for(int i=0;i<u.Length;i++)
+                {
+                    float w=Mathf.Clamp01(1f-Mathf.Abs(kosc.position.y-wysokosci[i])/(.32f*BraxObozWalka.K));
+                    float nacisk=wej*w;
+                    if(nacisk>naciskWalki[i])naciskWalki[i]=nacisk;
+                    if(nacisk>naj){naj=nacisk;t0=Mathf.Clamp(t,.08f,.92f);}
+                }
+            }
+        }
+        if(naj>0f)pracuje=true;
+    }
 
     float[] u, pr;                       // ugięcie i prędkość każdej liny (m, m/s)
     float t0 = .5f;                      // miejsce ostatniego nacisku (0..1 wzdłuż boku)
@@ -113,7 +152,12 @@ public sealed class BraxLina : MonoBehaviour
         ZnajdzGracza();
         float dt = Mathf.Min(Time.deltaTime, .033f);
         bool kontakt = false; float[] cel = null; float t = .5f, q = 99f;
-        bool obok = gracz != null && Wzgledem(gracz.position, out t, out q);
+        bool obok = !prowadziWalka && gracz != null && Wzgledem(gracz.position, out t, out q);
+        if(prowadziWalka && naciskWalki!=null)
+        {
+            cel=naciskWalki;
+            for(int i=0;i<cel.Length;i++)if(cel[i]>.0001f){kontakt=true;break;}
+        }
         if (obok && q > -.5f && q < 2.5f)
         {
             pracuje = true;
@@ -140,14 +184,26 @@ public sealed class BraxLina : MonoBehaviour
             float acc;
             if (kontakt && cel[i] > u[i]) { acc = (cel[i] - u[i]) * 2500f - pr[i] * 60f; }   // ciało pcha linę: lina „przykleja się” do ciała
             else acc = -k * u[i] - c * pr[i];
-            pr[i] += acc * dt; u[i] += pr[i] * dt;
-            u[i] = Mathf.Clamp(u[i], -maksUgiecie * .6f, maksUgiecie);
+            if(oboz)
+            {
+                // The contact spring is stiff: substeps avoid unstable oscillation on phones.
+                int steps=Mathf.Max(1,Mathf.CeilToInt(dt/.004f));float step=dt/steps;
+                for(int j=0;j<steps;j++)
+                {
+                    acc=kontakt && cel[i]>u[i]?(cel[i]-u[i])*2500f-pr[i]*60f:-k*u[i]-c*pr[i];
+                    pr[i]+=acc*step;u[i]+=pr[i]*step;
+                    float clamped=Mathf.Clamp(u[i],-maksUgiecie*.6f,maksUgiecie);
+                    if(clamped!=u[i])pr[i]=0f;
+                    u[i]=clamped;
+                }
+            }
+            else {pr[i] += acc * dt; u[i] += pr[i] * dt;u[i] = Mathf.Clamp(u[i], -maksUgiecie * .6f, maksUgiecie);}
             ruch += Mathf.Abs(u[i]) + Mathf.Abs(pr[i]) * .05f;
         }
         if (!kontakt && ruch < 1e-4f)
         {
             for (int i = 0; i < u.Length; i++) { u[i] = 0f; pr[i] = 0f; }
-            float qq = 99f; pracuje = gracz != null && Wzgledem(gracz.position, out _, out qq) && qq < 1.2f;
+            float qq = 99f; pracuje = !prowadziWalka && gracz != null && Wzgledem(gracz.position, out _, out qq) && qq < 1.2f;
             if (!prosta) { siatka.SetVertices(baza); prosta = true; }   // lina stoi — siatka prosta, bez przeliczania co klatkę
             return;
         }

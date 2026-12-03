@@ -117,7 +117,7 @@ public static partial class BraxObozEnvironment
         {
             ArenaRopes(ring,a,b,outward,corners[new Vector2(a.x,a.z)]);
             Vector3 mid=(a+b)*.5f;
-            var collider=Group("Kolizja za linami",ring,P(mid.x,1.75f,mid.z));
+            var collider=Group("Kolizja za linami",ring,P(mid.x+outward.x*.20f,1.75f,mid.z+outward.z*.20f));
             collider.localRotation=Quaternion.LookRotation(b-a);
             collider.gameObject.AddComponent<BoxCollider>().size=new Vector3(.10f,1.45f,Vector3.Distance(a,b))*K;
         }
@@ -205,7 +205,7 @@ public static partial class BraxObozEnvironment
         line.a=ring.TransformPoint(a*K);line.a.y=0;
         line.b=ring.TransformPoint(b*K);line.b.y=0;
         line.wysokosci=new[]{1.35f,1.70f,2.05f,2.40f}.Select(y=>ring.position.y+y*K).ToArray();
-        line.promien=RingRopeRadius*K;line.naZewnatrz=outward;
+        line.promien=RingRopeRadius*K;line.naZewnatrz=ring.TransformDirection(outward);line.oboz=true;line.maksUgiecie=.20f*K;
         line.Zbuduj();var filter=go.GetComponent<MeshFilter>();
         filter.sharedMesh=SaveMesh(Object.Instantiate(filter.sharedMesh));
         var record=BraxObozPlacementRecord.For(go.transform);
