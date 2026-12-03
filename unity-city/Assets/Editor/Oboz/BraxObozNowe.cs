@@ -91,7 +91,7 @@ public static class BraxObozNowe
         if (plik == null) throw new FileNotFoundException("Brak " + Gen + "czesci/" + nazwa + ".bin");
         var t = new GameObject("OBÓZ NOWE · " + nazwa).transform;
         t.SetParent(root, false);
-        try { Wczytaj(t, plik, nazwa); }
+        try { Wczytaj(t, plik, nazwa); if(nazwa=="arena2")DodajSprezysteLinyHali(t); }
         catch { UnityEngine.Object.DestroyImmediate(t.gameObject); throw; }     // pół-zbudowana część znika w całości
         return t;
     }
@@ -141,6 +141,18 @@ public static class BraxObozNowe
                     int moved = PodniesStojakLiny(v, mat);
                     if (moved > 0) Debug.Log("BRAXHORN_OBOZ_LINA stojak +2.7m " + mat + " vertices=" + moved);
                 }
+                if(nazwa=="arena2"&&(mat=="skora_biala"||mat=="skora_czerwona"))
+                {
+                    int before=idx.Length;var keep=new List<int>(before);
+                    for(int k=0;k+2<idx.Length;k+=3)
+                    {
+                        if(TrojkatLinyHali(v[idx[k]],v[idx[k+1]],v[idx[k+2]]))continue;
+                        keep.Add(idx[k]);keep.Add(idx[k+1]);keep.Add(idx[k+2]);
+                    }
+                    idx=keep.ToArray();ni=idx.Length;
+                    if(before!=ni)Debug.Log("BRAXHORN_OBOZ_RING usuniete sztywne trojkaty "+(before-ni)/3);
+                    if(ni==0)continue;
+                }
                 tri += ni / 3;
                 var mesh = new Mesh { name = "Obóz nowe · " + grupa + " · " + mat };
                 if (nv > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
@@ -163,6 +175,53 @@ public static class BraxObozNowe
                         (przezroczysty ? (StaticEditorFlags)0 : StaticEditorFlags.OccluderStatic));
             }
             Debug.Log("BRAXHORN_OBOZ_NOWE czesc=" + nazwa + " siatki=" + n + " trojkaty=" + tri);
+        }
+    }
+
+    // Original ring generator: A2=(44,0,-74), half axis=3.10,
+    // floor=.15, deck=1.0, original rope radius=.028 metres.
+    static bool TrojkatLinyHali(Vector3 va,Vector3 vb,Vector3 vc)
+    {
+        Vector3 c=new Vector3(44f,0f,-74f);
+        Vector3 a=va/K-c,b=vb/K-c,d=vc/K-c;
+        foreach(Vector3 axis in new[]{Vector3.right,Vector3.forward})
+        foreach(float sign in new[]{-1f,1f})
+        {
+            Vector3 side=Vector3.Cross(Vector3.up,axis)*sign;
+            bool OnSide(Vector3 p)=>Mathf.Abs(Vector3.Dot(p,side)-3.10f)<.041f;
+            if(!OnSide(a)||!OnSide(b)||!OnSide(d))continue;
+            float min=Mathf.Min(Vector3.Dot(a,axis),Vector3.Dot(b,axis),Vector3.Dot(d,axis));
+            float max=Mathf.Max(Vector3.Dot(a,axis),Vector3.Dot(b,axis),Vector3.Dot(d,axis));
+            if(max-min>5.9f)
+                foreach(float y in new[]{1.60f,1.95f,2.30f,2.65f})
+                    if(Mathf.Abs(a.y-y)<.032f&&Mathf.Abs(b.y-y)<.032f&&Mathf.Abs(d.y-y)<.032f)return true;
+            if(min>=-.036f&&max<=.036f&&Mathf.Min(a.y,b.y,d.y)>=1.56f&&Mathf.Max(a.y,b.y,d.y)<=2.68f)return true;
+        }
+        return false;
+    }
+    static void DodajSprezysteLinyHali(Transform t)
+    {
+        Vector3 c=new Vector3(44f,0f,-74f)*K;
+        Material white=materialy["skora_biala"],red=materialy["skora_czerwona"];
+        foreach(Vector3 axis in new[]{Vector3.right,Vector3.forward})
+        foreach(float sign in new[]{-1f,1f})
+        {
+            Vector3 side=Vector3.Cross(Vector3.up,axis)*sign;
+            Vector3 center=c+side*(3.10f*K);
+            var go=new GameObject("ARENA 2 · sprężyste liny");go.transform.SetParent(t,false);
+            go.AddComponent<MeshRenderer>().sharedMaterials=new[]{white,red};
+            var line=go.AddComponent<BraxLina>();
+            line.a=center-axis*(3.10f*K);line.b=center+axis*(3.10f*K);
+            line.wysokosci=new[]{1.60f*K,1.95f*K,2.30f*K,2.65f*K};
+            line.naZewnatrz=side;line.promien=.028f*K;line.maksUgiecie=.20f*K;
+            line.oboz=true;line.czerwonyWierzch=true;line.srodkowyLacznik=true;line.szerokoscLacznika=.07f*K;
+            line.Zbuduj();
+            var filter=go.GetComponent<MeshFilter>();
+            filter.sharedMesh=BraxObozStableMesh.Save(filter.sharedMesh);
+            var guard=new GameObject("ARENA 2 · ogranicznik za liną");guard.transform.SetParent(t,false);
+            guard.transform.position=center+side*(.20f*K)+Vector3.up*(2.20f*K);
+            guard.transform.rotation=Quaternion.LookRotation(axis);
+            guard.AddComponent<BoxCollider>().size=new Vector3(.10f,2.1f,6.2f)*K;
         }
     }
 

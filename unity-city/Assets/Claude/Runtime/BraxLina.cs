@@ -19,6 +19,8 @@ public sealed class BraxLina : MonoBehaviour
     public int odcinki = 18, boki = 10;
     // Enabled only by the camp ring builder. Other city rings are unchanged.
     public bool oboz;
+    public bool czerwonyWierzch,srodkowyLacznik;
+    public float szerokoscLacznika=.03f;
     bool prowadziWalka;
     float[] naciskWalki;
     public void PrzejmijNaciskWalki(bool wlacz)
@@ -97,14 +99,14 @@ public sealed class BraxLina : MonoBehaviour
         }
         // linki łączące (płaskie taśmy 3 × 0.6 cm) na 1/3 i 2/3 długości, od najniższej do najwyższej liny
         if (n > 1)
-            foreach (float ts in new[] { 1f / 3f, 2f / 3f })
+            foreach (float ts in srodkowyLacznik ? new[]{.5f} : new[]{1f/3f,2f/3f})
             {
                 var c = a + os * (dl * ts);
                 for (int side = -1; side <= 1; side += 2)
                 {
                     int k0 = v.Count; var off = bok * (promien + .004f) * side;
                     foreach (var (y, lv) in new[] { (wysokosci[0] - .03f, 0f), (wysokosci[n - 1] + .03f, (float)(n - 1)) })
-                        foreach (float w in new[] { -.015f, .015f })
+                        foreach(float w in new[]{-szerokoscLacznika*.5f,szerokoscLacznika*.5f})
                         { v.Add(c + off + os * w + Vector3.up * y); nr.Add(bok * side); uv.Add(new Vector2(w, y)); t.Add(ts); l.Add(Mathf.Clamp(lv, 0, n - 1)); }
                     // 0: dół-lewo, 1: dół-prawo, 2: góra-lewo, 3: góra-prawo
                     if (side > 0) tr.AddRange(new[] { k0, k0 + 2, k0 + 1, k0 + 1, k0 + 2, k0 + 3 });
@@ -114,7 +116,14 @@ public sealed class BraxLina : MonoBehaviour
         baza = v.ToArray(); teraz = v.ToArray(); vt = t.ToArray(); vl = l.ToArray();
         siatka = new Mesh { name = "Liny ringu (bok)" };
         siatka.MarkDynamic();
-        siatka.SetVertices(v); siatka.SetNormals(nr); siatka.SetUVs(0, uv); siatka.SetTriangles(tr, 0);
+        siatka.SetVertices(v);siatka.SetNormals(nr);siatka.SetUVs(0,uv);
+        if(czerwonyWierzch&&n>1)
+        {
+            int stride=odcinki*boki*6,start=(n-1)*stride;
+            var white=tr.GetRange(0,start);white.AddRange(tr.GetRange(start+stride,tr.Count-start-stride));
+            siatka.subMeshCount=2;siatka.SetTriangles(white,0);siatka.SetTriangles(tr.GetRange(start,stride),1);
+        }
+        else siatka.SetTriangles(tr,0);
         siatka.RecalculateBounds();
         var bb = siatka.bounds; bb.Encapsulate(bb.center + naZewnatrz * (maksUgiecie + .1f)); bb.Encapsulate(bb.center - naZewnatrz * (maksUgiecie + .1f)); siatka.bounds = bb;
         GetComponent<MeshFilter>().sharedMesh = siatka;
