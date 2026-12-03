@@ -138,9 +138,10 @@ jobs:
         env:
           SOURCE_COMMIT: ${{ inputs.commit }}
           REQUESTED_STAGE: ${{ inputs.etap }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PYREF'
-          import os, re
+          import os, re, json, subprocess
           # ONE production source for a combined Arena A1 + Casino T11 APK.
           # Running this from the older Arena-only/main workflow must stop.
           combined = 'gpt/miasto-mistrzow-kasyno-t11-20261105'
@@ -156,6 +157,19 @@ jobs:
           selected = os.environ.get('SOURCE_COMMIT', '').strip()
           # One explicit recovery source: workflow-only timeout fix, exact saved world from #78/#79.
           recovery_sha = 'b5cba542ba325f4888335fbe044e9bc3a8675663'
+          # A workflow-only repair must not invalidate the saved world's key.
+          # Resolve blank input to that exact source only while the intervening
+          # commits contain no game/source changes. Never reuse it on a changed game.
+          if stage == 'apk' and not selected:
+              comparison = json.loads(subprocess.check_output([
+                  'gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] +
+                  '/compare/' + recovery_sha + '...' + sha], text=True))
+              files = comparison.get('files', [])
+              if (comparison.get('status') in ('ahead', 'identical') and
+                  comparison.get('behind_by') == 0 and len(files) < 300 and
+                  all(f['filename'] == '.github/workflows/mistrzowie-apk.yml' for f in files)):
+                  selected = recovery_sha
+                  print('BRAX_RECOVERY_SOURCE workflow-only commits: ' + recovery_sha)
           if selected == recovery_sha and stage == 'apk':
               value = recovery_sha
           else:
@@ -559,10 +573,14 @@ jobs:
         run: |
           rm -f unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-swiat-przywrocony.txt
           bash unity-tools/mistrzowie/world_store.sh restore unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
-          if [ -f unity-city/mistrzowie-swiat-przywrocony.txt ]; then echo 'restored=true' >> "$GITHUB_OUTPUT"; fi
+          if [ -f unity-city/mistrzowie-swiat-przywrocony.txt ]; then
+            test "$(cat unity-city/mistrzowie-swiat-przywrocony.txt)" = "$SOURCE_SHA"
+            test "$(cat unity-city/mistrzowie-swiat-gotowy.txt)" = "$SOURCE_SHA"
+            echo 'restored=true' >> "$GITHUB_OUTPUT"
+          fi
           df -h /
       - name: Require exact saved world for the #79 retry (no city regeneration)
-        if: ${{ inputs.etap == 'apk' && inputs.commit == 'b5cba542ba325f4888335fbe044e9bc3a8675663' && steps.world_restore.outputs.restored != 'true' }}
+        if: ${{ inputs.etap == 'apk' && steps.source.outputs.sha == 'b5cba542ba325f4888335fbe044e9bc3a8675663' && steps.world_restore.outputs.restored != 'true' }}
         run: |
           echo "::error::Saved #79 world not restored; refusing to regenerate the city."
           exit 1
@@ -576,6 +594,7 @@ jobs:
       - name: Preserve restored-world Library and verify disk before Unity
         env:
           WORLD_RESTORED: ${{ steps.world_restore.outputs.restored }}
+          LIBRARY_OUTCOME: ${{ steps.library.outcome }}
         run: |
           set -euo pipefail
           # Library is restored AFTER the world overlay, so archives are never decoded simultaneously.
@@ -599,10 +618,19 @@ jobs:
                   if not meta.with_suffix('').exists():
                       meta.unlink()
                       removed += 1
+          # The cache is advisory: it must not resurrect a sidecar deleted by the saved world.
+          for relative in (project / 'mistrzowie-swiat-usuniete.txt').read_text().splitlines():
+              path = Path(relative)
+              if (path.parts and path.parts[0] == 'Assets' and not path.is_absolute()
+                      and '..' not in path.parts and path.suffix == '.meta'):
+                  target = project / path
+                  if target.is_file():
+                      target.unlink()
+                      removed += 1
           print(f'BRAX_STAGE2_ORPHAN_GENERATED_META removed={removed}')
           PYORPHAN
             # Stage 2 must not silently discard the imported database or start from zero.
-            if [ ! -s unity-city/Library/SourceAssetDB ] || [ ! -s unity-city/Library/ArtifactDB ] || [ ! -d unity-city/Library/Artifacts ]; then
+            if [ "$LIBRARY_OUTCOME" != success ] || [ ! -s unity-city/Library/SourceAssetDB ] || [ ! -s unity-city/Library/ArtifactDB ] || [ ! -d unity-city/Library/Artifacts ]; then
               echo "::error::BRAX_STAGE2_CACHE_INVALID - saved world exists but Unity import database is missing; refusing a blind full import"
               exit 1
             fi
