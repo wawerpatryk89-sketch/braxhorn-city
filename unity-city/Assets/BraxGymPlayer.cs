@@ -417,7 +417,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
                 if(since>=.15f || joyStart>lastLook)
                 {
                     // Miasto Mistrzow uses the same damped behind-the-player orbit.
-                    yaw=KrokZaPlecy(yaw,transform.eulerAngles.y+180f,dt);
+                    yaw=transform.eulerAngles.y+180f;
                     pitch=Mathf.Lerp(pitch,Mathf.Clamp(pitch,8f,32f),1-Mathf.Exp(-dt*1.5f));
                 }
                 return;
@@ -452,7 +452,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!kameraTarcz)AutoYaw(dt,snap);
         Vector3 want=autoGracza?autoGracza.CelKamery:transform.position+Vector3.up*cameraTargetHeight;
         if(kameraTarcz)want+=celKameryTarcz;
-        cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
+        cameraTarget=ruchy!=null && !kameraTarcz ? want : Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
         float viewDistance=autoGracza?Mathf.Lerp(7f,9.5f,Mathf.Clamp01(Mathf.Abs(autoGracza.Predkosc)/12f)):distance;
         Vector3 offset=new Vector3(Mathf.Sin(ya)*Mathf.Cos(pi),Mathf.Sin(pi),Mathf.Cos(ya)*Mathf.Cos(pi))*viewDistance;

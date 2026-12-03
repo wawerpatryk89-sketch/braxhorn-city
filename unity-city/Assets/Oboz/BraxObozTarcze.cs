@@ -344,6 +344,14 @@ public sealed class BraxObozTarcze : MonoBehaviour
     {
         if (k == null || cel == null || !tarcza) return;
         var w = Swiat(cel.nadgarstek); var l = Swiat(cel.lokiec); var u = Kier(cel.U); var n = Kier(cel.N);
+        var c = pokazuje >= 0 ? wolane[pokazuje] : null;
+        if (c != null && cel.rola == "cel")
+        {
+            Vector3 kontakt = korzen + (prawo*c.kontakt.x + Vector3.up*c.kontakt.y + przod*c.kontakt.z)*K;
+            Vector3 nadgarstek = kontakt - (u*(BraxObozTarczeDane.Chwyt-BraxObozTarczeDane.SrodekPoduszki) + n*BraxObozTarczeDane.PrzodTarczy)*K;
+            l += nadgarstek-w;
+            w = nadgarstek;
+        }
         if (!s.jest) { s.nadgarstek = w; s.lokiec = l; s.U = u; s.N = n; s.jest = true; }
         if (s.cel != cel) { s.cel = cel; s.nadgarstek0 = s.nadgarstek; s.lokiec0 = s.lokiec; s.U0 = s.U; s.N0 = s.N; }
         // początek przejścia jest zapamiętany w świecie, cel liczony co klatkę z bieżącej pozycji Nyxy
@@ -357,8 +365,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
         IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);
         // Bound corrections relative to the sampled pose, not accumulated world rotations.
         // Limits are conservative initial QA values; final anatomy needs rig review.
-        k[0].localRotation = Quaternion.RotateTowards(ramieBazowe, k[0].localRotation, 55f);
-        k[1].localRotation = Quaternion.RotateTowards(przedramieBazowe, k[1].localRotation, 75f);
+        if (cel.rola != "cel") k[0].localRotation = Quaternion.RotateTowards(ramieBazowe, k[0].localRotation, 55f);
+        if (cel.rola != "cel") k[1].localRotation = Quaternion.RotateTowards(przedramieBazowe, k[1].localRotation, 75f);
         // tarcza na grzbiecie przedramienia: +y wzdłuż przedramienia, +z (przód) jak w ułożeniu, uchwyt w dłoni
         var przedramie = k[2].position - k[1].position;
         var U = przedramie.sqrMagnitude > 1e-8f ? przedramie.normalized : s.U;
