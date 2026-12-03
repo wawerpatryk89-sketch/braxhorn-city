@@ -1675,6 +1675,153 @@
    "czesc": "zadania"
   },
   {
+   "id": "refleks_0",
+   "grupa": "sprzet_refleks_0",
+   "pos": [
+    51.0,
+    1.55,
+    -14.6
+   ],
+   "dlugosc": 0.0,
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "refleks_0_gora",
+   "grupa": "sprzet_refleks_0_gora",
+   "pos": [
+    51.0,
+    2.57,
+    -14.6
+   ],
+   "dlugosc": 0.8699999999999998,
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "refleks_0_dol",
+   "grupa": "sprzet_refleks_0_dol",
+   "pos": [
+    51.0,
+    0.15500000000000003,
+    -14.6
+   ],
+   "dlugosc": 1.235,
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "refleks_1",
+   "grupa": "sprzet_refleks_1",
+   "pos": [
+    53.0,
+    1.55,
+    -14.6
+   ],
+   "dlugosc": 0.0,
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "refleks_1_gora",
+   "grupa": "sprzet_refleks_1_gora",
+   "pos": [
+    53.0,
+    2.57,
+    -14.6
+   ],
+   "dlugosc": 0.8699999999999998,
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "refleks_1_dol",
+   "grupa": "sprzet_refleks_1_dol",
+   "pos": [
+    53.0,
+    0.15500000000000003,
+    -14.6
+   ],
+   "dlugosc": 1.235,
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
+   "id": "szybkosciowa",
+   "grupa": "sprzet_szybkosciowa",
+   "pos": [
+    52.0,
+    1.865,
+    -10.25
+   ],
+   "dlugosc": 0.18,
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "czesc": "zadania"
+  },
+  {
    "id": "lapa_l",
    "grupa": "sprzet_lapa_l",
    "pos": [

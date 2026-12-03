@@ -778,27 +778,40 @@ def ucho(s, g, c, os_=np.array([1., 0, 0]), R=.016):
     torus(s, g, "stal_ocynk", c, R, .0035, 10, 5, os_)
 
 
-def gruszka_podwojna(s, g, x, z, y_belki, y, m, m_szew, y_podlogi=.07):
+def gruszka_podwojna(s, g, x, z, y_belki, y, m, m_szew, y_podlogi=.07, ident=None):
     c = np.array([x, y, z])
+    moving = g if ident is None else "sprzet_" + ident
     ucho(s, g, np.array([x, y_belki - .02, z]), R=.022)                            # śruba z uchem w belce
-    linka(s, g, "guma", [x, y_belki - .04, z], [x, y + .15, z], .006, 0, 1, 6)    # guma do sufitu
-    ucho(s, g, c + UP * .145, np.array([0, 0, 1.]))
-    skorzana(s, g, m, m_szew, c, KULA_PODWOJNA, 4)
-    bx(s, g, m_szew, c + UP * .128, (.03, .012, .03))                                # skórzane zakładki szwów na biegunach
-    bx(s, g, m_szew, c - UP * .128, (.03, .012, .03))
-    ucho(s, g, c - UP * .145, np.array([0, 0, 1.]))
+    linka(s, moving + "_gora" if ident else g, "guma", [x, y_belki - .04, z], [x, y + .15, z], .006, 0, 1, 6)    # guma do sufitu
+    ucho(s, moving, c + UP * .145, np.array([0, 0, 1.]))
+    skorzana(s, moving, m, m_szew, c, KULA_PODWOJNA, 4)
+    bx(s, moving, m_szew, c + UP * .128, (.03, .012, .03))                                # skórzane zakładki szwów na biegunach
+    bx(s, moving, m_szew, c - UP * .128, (.03, .012, .03))
+    ucho(s, moving, c - UP * .145, np.array([0, 0, 1.]))
     obrotowa(s, g, "stal_zeliwo", [x, y_podlogi, z], KOTWICA, 18)                  # kotwica w podłodze
     ucho(s, g, np.array([x, y_podlogi + .066, z]), R=.02)
-    linka(s, g, "guma", [x, y - .16, z], [x, y_podlogi + .085, z], .006, 0, 1, 6)  # guma do podłogi
+    linka(s, moving + "_dol" if ident else g, "guma", [x, y - .16, z], [x, y_podlogi + .085, z], .006, 0, 1, 6)
+    if ident:
+        punkt_ruchomy_gruszki(ident, c, 0.)
+        punkt_ruchomy_gruszki(ident + "_gora", [x, y_belki - .04, z], y_belki - .04 - y - .15)
+        punkt_ruchomy_gruszki(ident + "_dol", [x, y_podlogi + .085, z], y - .16 - y_podlogi - .085)
 
 
-def gruszka_szybka(s, g, c_deski, m="skora_brazowa", m_szew="skora_czarna"):
+def punkt_ruchomy_gruszki(ident, position, length):
+    PUNKTY["ruchome"].append({"id": ident, "grupa": "sprzet_" + ident,
+                              "pos": [float(v) for v in position], "dlugosc": length,
+                              "przod": [0., 0., 1.], "gora": [0., 1., 0.]})  # guma do podłogi
+
+
+def gruszka_szybka(s, g, c_deski, m="skora_brazowa", m_szew="skora_czarna", ident=None):
     """Deska odbiciowa (okrągła, drewno) na stalowych ramionach, obrotnik i gruszka szybkościowa ze skóry."""
     c = np.asarray(c_deski, float)
     obrotowa(s, g, "blat", c, DESKA_ODBICIOWA, 28)
     walec(s, g, "stal_ocynk", c, c - UP * .045, .012, 10)                         # obrotnik
     ucho(s, g, c - UP * .055, np.array([1., 0, 0]), R=.013)
-    skorzana(s, g, m, m_szew, c - UP * .065, KROPLA, 4)
+    skorzana(s, "sprzet_" + ident if ident else g, m, m_szew, c - UP * .065, KROPLA, 4)
+    if ident:
+        punkt_ruchomy_gruszki(ident, c - UP * .065, .18)
 
 
 def gruszka_unikow(s, g, x, z, y_belki, y_gora, m, m_szew):
@@ -904,16 +917,16 @@ def gruszki(s, g, c):
     for x in (-2.0, 2.0):
         bal(s, g, c + np.array([x, .07, -2.6]), c + np.array([x, 2.8, -2.6]), .1, 10)
     bal(s, g, c + np.array([-2.2, 2.7, -2.6]), c + np.array([2.2, 2.7, -2.6]), .09, 10)
-    for x, m, ms in ((-1.0, "skora_czerwona", "skora_biala"), (1.0, "skora_czarna", "skora_czerwona")):
-        gruszka_podwojna(s, g, c[0] + x, c[2] - 2.6, 2.61, 1.55, m, ms)
+    for i, (x, m, ms) in enumerate(((-1.0, "skora_czerwona", "skora_biala"), (1.0, "skora_czarna", "skora_czerwona"))):
+        gruszka_podwojna(s, g, c[0] + x, c[2] - 2.6, 2.61, 1.55, m, ms, ident=f"refleks_{i}")
     p = c + np.array([0, 0, 2.3])
     for x in (-.9, .9):
         bal(s, g, p + np.array([x, .07, 0]), p + np.array([x, 2.62, 0]), .09, 10)      # słup ponad belką (bez wspólnej płaszczyzny)
-    bal(s, g, p + np.array([-1.05, 2.47, 0]), p + np.array([1.05, 2.47, 0]), .085, 10)
+    bal(s, g, p + np.array([-1.05, 2.02, 0]), p + np.array([1.05, 2.02, 0]), .085, 10)
     for x in (-.22, .22):                                                     # stalowe ramiona deski
-        walec(s, g, "stal_czarna", p + np.array([x, 2.47, 0]), p + np.array([x, 2.47, -.62]), .02, 8)
-        walec(s, g, "stal_czarna", p + np.array([x, 2.47, -.55]), p + np.array([x, 2.44, -.55]), .02, 8)
-    gruszka_szybka(s, g, p + np.array([0, 2.38, -.55]))
+        walec(s, g, "stal_czarna", p + np.array([x, 2.02, 0]), p + np.array([x, 2.02, -.62]), .02, 8)
+        walec(s, g, "stal_czarna", p + np.array([x, 2.02, -.55]), p + np.array([x, 1.99, -.55]), .02, 8)
+    gruszka_szybka(s, g, p + np.array([0, 1.93, -.55]), ident="szybkosciowa")
     model("gruszka_refleks_na_stojaku.glb", "braxhorn-sklep-boks-02", c + np.array([2.8, .07, 0]), 0, 1, "gruszka refleksowa")
     rekwizyty(s, g, c, "recznik_bordo")
 

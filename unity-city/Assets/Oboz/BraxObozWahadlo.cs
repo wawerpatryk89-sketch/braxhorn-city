@@ -7,7 +7,13 @@ public sealed class BraxObozWahadlo : MonoBehaviour
     static readonly List<BraxObozWahadlo> Gruszki = new List<BraxObozWahadlo>();
     public BraxObozZawodnik brax;
     public BraxGymPlayer gracz;
+    public enum Tryb { Uniki, Szybka, Refleks }
+    public Tryb tryb;
     public float dlugosc;
+    public Transform gumaGora, gumaDol;
+    public float gumaGoraDlugosc, gumaDolDlugosc;
+    Vector3 punktSpoczynku, predkoscGumy;
+    int trafienia;
     Transform glowa, lewa, prawa;
     Quaternion spoczynek;
     bool dotyka, cios;
@@ -27,6 +33,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour
     {
         foreach (var gruszka in Gruszki)
         {
+            if (gruszka.tryb != Tryb.Uniki) continue;
             Vector3 odstep = p - gruszka.transform.position;
             odstep.y = 0f;
             if (odstep.sqrMagnitude < 2.4f * 2.4f) return true;
@@ -37,6 +44,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour
     void OnEnable()
     {
         spoczynek = transform.localRotation;
+        punktSpoczynku = transform.position;
         Gruszki.Add(this);
         BraxGymPlayer.OnCios += Cios;
     }
@@ -48,6 +56,12 @@ public sealed class BraxObozWahadlo : MonoBehaviour
         transform.localRotation = spoczynek;
         dotyka = cios = false;
         kat = predkosc = 0f;
+        predkoscGumy = Vector3.zero;
+        if (tryb == Tryb.Refleks)
+        {
+            transform.position = punktSpoczynku;
+            UstawGumy();
+        }
     }
 
     void LateUpdate()
@@ -74,24 +88,61 @@ public sealed class BraxObozWahadlo : MonoBehaviour
                 Mathf.Min((lewa.position - srodek).sqrMagnitude, (prawa.position - srodek).sqrMagnitude)
                 <= zasiegDloni * zasiegDloni)
             {
-                Vector3 nowaOs = Vector3.Cross(kierunekCiosu, Vector3.up);
-                if (Mathf.Abs(kat) < 1f && Mathf.Abs(predkosc) < 2f) os = nowaOs;
-                predkosc = Mathf.Clamp(predkosc + 145f * Vector3.Dot(nowaOs, os), -145f, 145f);
+                if (tryb == Tryb.Refleks)
+                    predkoscGumy = Vector3.ClampMagnitude(predkoscGumy + kierunekCiosu * 3.2f, 4.5f);
+                else
+                {
+                    Vector3 nowaOs = Vector3.Cross(kierunekCiosu, Vector3.up);
+                    float impuls = tryb == Tryb.Szybka ? 320f : 145f;
+                    if (Mathf.Abs(kat) < 1f && Mathf.Abs(predkosc) < 2f) os = nowaOs;
+                    predkosc = Mathf.Clamp(predkosc + impuls * Vector3.Dot(nowaOs, os), -impuls, impuls);
+                }
+                if (tryb != Tryb.Uniki)
+                    BraxSport.Pokaz("GRUSZKA · TRAFIENIA " + ++trafienia, 1.2f);
             }
         }
 
         float dt = Mathf.Min(Time.deltaTime, .035f);
+        if (tryb == Tryb.Refleks)
+        {
+            Vector3 odchylenie = transform.position - punktSpoczynku;
+            predkoscGumy -= (90f * odchylenie + 4.5f * predkoscGumy) * dt;
+            transform.position = punktSpoczynku + Vector3.ClampMagnitude(odchylenie + predkoscGumy * dt, .48f);
+            UstawGumy();
+            return;
+        }
+
         predkosc -= (9.81f / dlugosc * Mathf.Sin(kat * Mathf.Deg2Rad) * Mathf.Rad2Deg + 1.1f * predkosc) * dt;
         kat += predkosc * dt;
+        if (tryb == Tryb.Szybka && Mathf.Abs(kat) > 76f)
+        {
+            kat = Mathf.Sign(kat) * 76f;
+            predkosc *= -.76f;
+        }
         if (Mathf.Abs(kat) < .1f && Mathf.Abs(predkosc) < .25f) kat = predkosc = 0f;
         Quaternion baza = transform.parent ? transform.parent.rotation * spoczynek : spoczynek;
         transform.rotation = kat == 0f ? baza : Quaternion.AngleAxis(kat, os) * baza;
 
+        if (tryb != Tryb.Uniki) return;
         srodek = transform.position - transform.up * dlugosc;
         Vector3 glowaSrodek = glowa.position + Vector3.up * (.08f * BraxObozZawodnik.K);
         float zasieg = .23f * BraxObozZawodnik.K;
         bool kontakt = Mathf.Abs(predkosc) > 4f && (srodek - glowaSrodek).sqrMagnitude <= zasieg * zasieg;
         if (kontakt && !dotyka) BraxSport.Pokaz("TRAFIENIE GRUSZKĄ", 1f);
         dotyka = kontakt;
+    }
+
+    void UstawGumy()
+    {
+        UstawGume(gumaGora, gumaGoraDlugosc, transform.position + Vector3.up * (.15f * BraxObozZawodnik.K), -1f);
+        UstawGume(gumaDol, gumaDolDlugosc, transform.position - Vector3.up * (.16f * BraxObozZawodnik.K), 1f);
+    }
+
+    static void UstawGume(Transform guma, float dlugosc, Vector3 doPunktu, float zwrot)
+    {
+        if (!guma || dlugosc <= 0f) return;
+        Vector3 odcinek = doPunktu - guma.position;
+        guma.rotation = Quaternion.FromToRotation(Vector3.up * zwrot, odcinek);
+        guma.localScale = new Vector3(1f, odcinek.magnitude / dlugosc, 1f);
     }
 }

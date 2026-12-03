@@ -340,6 +340,7 @@ public static class BraxObozNowe
         var pkt = WczytajPunkty();
         var plac = root.Find("OBÓZ NOWE · zadania"); if (!plac) return;
         var uchwyty = new Dictionary<string, Transform>();
+        var dlugosci = new Dictionary<string, float>();
         foreach (var r in pkt.ruchome ?? new Ruchomy[0])
         {
             var piv = new GameObject("Sprzęt · " + r.id).transform; piv.SetParent(plac, false);
@@ -349,12 +350,30 @@ public static class BraxObozNowe
                 t.SetParent(piv, true);
             if (piv.childCount == 0) BraxBuildQuality.Warn("OBÓZ NOWE: sprzęt " + r.id + " bez siatek");
             uchwyty[r.id] = piv;
-            if (r.id.StartsWith("wahadlo_", StringComparison.Ordinal) && r.dlugosc > 0f && piv.childCount > 0)
+            dlugosci[r.id] = r.dlugosc * K;
+        }
+        foreach (var para in uchwyty)
+        {
+            string id = para.Key;
+            var piv = para.Value;
+            if (piv.childCount == 0) continue;
+            bool wahadlo = id.StartsWith("wahadlo_", StringComparison.Ordinal);
+            bool szybka = id == "szybkosciowa";
+            bool refleks = (id == "refleks_0" || id == "refleks_1")
+                && uchwyty.TryGetValue(id + "_gora", out _) && uchwyty.TryGetValue(id + "_dol", out _);
+            if (!wahadlo && !szybka && !refleks) continue;
+            var gruszka = piv.gameObject.AddComponent<BraxObozWahadlo>();
+            gruszka.dlugosc = dlugosci[id];
+            gruszka.tryb = refleks ? BraxObozWahadlo.Tryb.Refleks
+                : szybka ? BraxObozWahadlo.Tryb.Szybka : BraxObozWahadlo.Tryb.Uniki;
+            if (refleks)
             {
-                var gruszka = piv.gameObject.AddComponent<BraxObozWahadlo>();
-                gruszka.dlugosc = r.dlugosc * K;
-                foreach (var collider in piv.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+                gruszka.gumaGora = uchwyty[id + "_gora"];
+                gruszka.gumaDol = uchwyty[id + "_dol"];
+                gruszka.gumaGoraDlugosc = dlugosci[id + "_gora"];
+                gruszka.gumaDolDlugosc = dlugosci[id + "_dol"];
             }
+            foreach (var collider in piv.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         }
         // 1.12 noc: trening na TARCZACH TAJSKICH (Nyxa trzyma, Brax bije dwa ciosy z wołania) — tarcze ze stojaka
         // w jej rękach; łapy bokserskie zostają na stojaku.
