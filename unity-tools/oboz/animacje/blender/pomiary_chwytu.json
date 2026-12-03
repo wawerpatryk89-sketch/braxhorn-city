@@ -1,0 +1,12 @@
+[
+  {
+    "action": "OBOZ_DRAZEK_PODCIAGANIE",
+    "frames": 61,
+    "wrist_error_mm": 0.0
+  },
+  {
+    "action": "OBOZ_LINA_DWA_PRZECHWYTY",
+    "frames": 73,
+    "wrist_error_mm": 0.0
+  }
+]
