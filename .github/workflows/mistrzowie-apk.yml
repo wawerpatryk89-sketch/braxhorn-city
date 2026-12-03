@@ -102,7 +102,7 @@ jobs:
     # Both #61 attempts on Ubuntu 24.04 landed on a copy-on-write root without a separate swap disk.
     # Use another supported x64 runner image and keep the early swap-disk check.
     runs-on: ubuntu-22.04
-    timeout-minutes: 355
+    timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
     steps:
@@ -154,9 +154,14 @@ jobs:
                                '; osobna gałąź Hotel Sobczak jest dozwolona tylko dla etap=sceny.')
           sha = os.environ['GITHUB_SHA'].lower()
           selected = os.environ.get('SOURCE_COMMIT', '').strip()
-          if selected and selected not in (current,sha):
-              raise SystemExit('Tylko wspolny aktualny commit A1+T11: ' + sha)
-          value = sha
+          # One explicit recovery source: workflow-only timeout fix, exact saved world from #78/#79.
+          recovery_sha = 'b5cba542ba325f4888335fbe044e9bc3a8675663'
+          if selected == recovery_sha and stage == 'apk':
+              value = recovery_sha
+          else:
+              if selected and selected not in (current,sha):
+                  raise SystemExit('Tylko wspolny aktualny commit A1+T11: ' + sha)
+              value = sha
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('ref=' + value + '\n')
           PYREF
@@ -567,6 +572,11 @@ jobs:
           bash unity-tools/mistrzowie/world_store.sh restore unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
           if [ -f unity-city/mistrzowie-swiat-przywrocony.txt ]; then echo 'restored=true' >> "$GITHUB_OUTPUT"; fi
           df -h /
+      - name: Require exact saved world for the #79 retry (no city regeneration)
+        if: ${{ inputs.etap == 'apk' && inputs.commit == 'b5cba542ba325f4888335fbe044e9bc3a8675663' && steps.world_restore.outputs.restored != 'true' }}
+        run: |
+          echo "::error::Saved #79 world not restored; refusing to regenerate the city."
+          exit 1
       # 25.11 (as Miasto R1, owner 17:22 "Go"): #52, the last APK, needed 4 h 46 min of Unity (import 43 min, generation
       # 1 h 50 min, the APK 2 h 07 min) - the whole job's limit, so every slower runner was cut with nothing saved. Unity now
       # gets the step's deadline: when the world is done and less than RESZTA_MIN is left, stage 1 ends cleanly (no APK),
@@ -577,9 +587,15 @@ jobs:
           LIMIT_ZADANIA_MIN: 355
           LIMIT_KROKU_MIN: 285
           ZAPISY_MIN: 40
+          WORLD_RESTORED: ${{ steps.world_restore.outputs.restored }}
           RESZTA_MIN: 140
         run: |
           teraz=$(date +%s)
+          # #79: restore succeeded but redundant standalone import consumed 155 minutes.
+          # For the exact recovered world, reserve 20 minutes for delivery/cleanup.
+          if [ "${WORLD_RESTORED:-}" = true ]; then
+            LIMIT_ZADANIA_MIN=360; LIMIT_KROKU_MIN=330; ZAPISY_MIN=20
+          fi
           a=$(( teraz + (LIMIT_KROKU_MIN - 3) * 60 ))
           b=$(( ${START_ZADANIA:-$teraz} + (LIMIT_ZADANIA_MIN - ZAPISY_MIN) * 60 ))
           termin=$(( a < b ? a : b ))
@@ -599,6 +615,7 @@ jobs:
       # Not fatal: without it the next step imports as before.
       - name: Unity 6 - import projektu (osobny proces, jego pamięć oddana przed generowaniem)
         id: unity_import
+        if: ${{ steps.world_restore.outputs.restored != 'true' }}
         continue-on-error: true
         timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
