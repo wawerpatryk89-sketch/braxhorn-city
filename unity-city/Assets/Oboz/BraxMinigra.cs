@@ -31,6 +31,7 @@ public sealed class BraxMinigra : MonoBehaviour
     public static bool Kompakt;
 
     Rodzaj rodzaj; string tytul; Action<float> koniec; bool aktywna;
+    BraxGymPlayer gracz;
     int proby, trafione, cel; float poczatek, okno, faza, strefa = .22f, nastepny;
     int polecenie = -1; string komunikat = ""; float komunikatDo;
     static readonly string[] Polecenia = { "< LEWO", "PRAWO >", "DÓŁ", "CIOS" };
@@ -85,6 +86,7 @@ public sealed class BraxMinigra : MonoBehaviour
 
     void Start2(Rodzaj r, string t, Action<float> k)
     {
+        gracz = FindAnyObjectByType<BraxGymPlayer>();
         rodzaj = r; tytul = t; koniec = k; aktywna = true;
         proby = trafione = 0; faza = 0; strefa = .22f; poczatek = Time.unscaledTime; polecenie = -1; komunikat = "";
         cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks || r == Rodzaj.Tarcze ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
@@ -112,6 +114,12 @@ public sealed class BraxMinigra : MonoBehaviour
     void Update()
     {
         if (!aktywna) return;
+        if (gracz && gracz.Paused)
+        {
+            float przerwa = Time.unscaledDeltaTime;
+            poczatek += przerwa; nastepny += przerwa; komunikatDo += przerwa;
+            return;
+        }
         float t = Time.unscaledTime;
         if (rodzaj == Rodzaj.Rytm)
         {
@@ -229,7 +237,7 @@ public sealed class BraxMinigra : MonoBehaviour
 
     void OnGUI()
     {
-        if (!aktywna) return;
+        if (!aktywna || (gracz && gracz.Paused)) return;
         float s = Mathf.Min(Screen.width, Screen.height);
         if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }
         var panel = Kompakt ? new Rect(Screen.width * .5f - s * .46f, s * .02f, s * .92f, s * .34f)
