@@ -1,0 +1,43 @@
+"""Jump-rope #57: source contracts and numeric timing model, not Unity gameplay."""
+from pathlib import Path
+import unittest, math
+ROOT=Path(__file__).resolve().parents[3]
+S=(ROOT/"unity-city/Assets/Oboz/BraxObozCwiczenie.cs").read_text("utf-8")
+class Skakanka(unittest.TestCase):
+    def test_independent_spin_and_jump(self):
+        self.assertIn("obrotSkakanki+=dt/ObrotSkakankiSek",S)
+        self.assertIn("Probkuj(skokSkakanki?czasSkokuSkakanki:0f)",S)
+        self.assertIn("public bool SkoczNaSkakance()",S)
+        self.assertIn("START SKAKANKA",S)
+        self.assertIn("const float step=1f/120f",S)
+        self.assertNotIn("czas / klip.length",S)
+    def test_back_up_front_under(self):
+        def rope(t):
+            a=-.25-2*math.pi*t
+            return math.sin(a),-math.cos(a)
+        self.assertLess(rope(0)[0],0)
+        self.assertLess(rope(.25)[0],-.9)
+        self.assertGreater(rope(.5)[1],.9)
+        self.assertGreater(rope(.75)[0],.9)
+        self.assertLess(rope(.96)[1],-.9)
+        self.assertIn("przodSkakanki*4.4f",S)
+        self.assertIn("DolSiatkiSkakanki()",S)
+    def test_real_two_foot_gate_and_miss(self):
+        self.assertIn("LinkaPodStopa(stopaL,palecL,podeszwaL) && LinkaPodStopa(stopaP,palecP,podeszwaP)",S)
+        self.assertIn("if(!przeszlaPodObiema)",S)
+        self.assertIn("powtorzenia=0;zaczepienieSkakanki=true",S)
+        self.assertIn("zaczepienieSkakanki=false;obrotSkakanki=0f",S)
+        self.assertIn("if(sole-warstwaPodloza<.045f*K)return false",S)
+        self.assertIn("UstawRamieSkakanki",S)
+        self.assertIn("dlugoscSkakanki=DlugoscKrzywejSkakanki",S)
+    def test_timing_model(self):
+        # The 18 samples/30 fps original jump clip has its apex ~.267 s.
+        # At a 1.25 s spin, the crossing is near .96*1.25 s.
+        crossing=.96*1.25; duration=17/30
+        def airborne(tap):
+            f=(crossing-tap)/duration
+            return .15<f<.85
+        self.assertTrue(airborne(.95))
+        self.assertFalse(airborne(.1))
+        self.assertFalse(airborne(1.2))
+if __name__=="__main__":unittest.main()

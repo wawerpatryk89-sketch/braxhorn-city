@@ -19,7 +19,19 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     static BraxObozCwiczenie aktywne;
     Transform lewa, prawa, stopaL, stopaP, biodra;
     Vector3 chwytL, chwytP;
-    float fazaPrzejscia;
+    // Rope spin and the existing jump clip use independent clocks.
+    const float ObrotSkakankiSek=1.25f, PauzaPoZaczepieniu=.9f;
+    const int ProbkiSkakanki=49;
+    float obrotSkakanki, czasSkakanki, czasSkokuSkakanki, pauzaSkakanki, akumulatorSkakanki;
+    float dlugoscSkakanki, promienSkakanki, podeszwaL, podeszwaP;
+    bool skokSkakanki, zaczepienieSkakanki, przeszlaPodObiema;
+    int pomylkiSkakanki, najlepszaSeriaSkakanki;
+    Transform palecL,palecP,palecDloniL,palecDloniP,kolanoL,kolanoP;
+    Vector3 przodSkakanki,bokSkakanki;
+    readonly Vector3[] punktySkakanki=new Vector3[ProbkiSkakanki];
+    public float FazaSkakanki=>obrotSkakanki;
+    public int PoprawneSkoki=>powtorzenia;
+    public int PomylkiSkakanki=>pomylkiSkakanki;
     bool prosbaZejscia;
     int cykleLiny;
     Vector3 pozycjaPowrotu, pozycjaCwiczenia, przesuniecieKamery, kierunek;
@@ -27,8 +39,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     float yawPowrotu, czas, wzrostCyklu, warstwaPodloza;
     int powtorzenia;
     bool wykonuje, zjazd;
-    float zasiegLinki, stopaLStart, stopaPStart, czasBezChwytu;
-    bool podLewa, podPrawa, utrataChwytu;
+    float stopaLStart, stopaPStart, czasBezChwytu;
 
     bool Lina => rodzaj == Rodzaj.Lina;
     bool Skakanka => rodzaj == Rodzaj.Skakanka;
@@ -98,7 +109,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (Trwa || !klip || !gracz || !gracz.ready || gracz.Paused || gracz.seat || gracz.vessel || gracz.autoGracza
             || !brax || !brax.Gotowy || brax.Przejete || BraxMinigra.Trwa
             || (p - podejscie).sqrMagnitude > 2f * 2f) return "";
-        return Lina ? "CHWYĆ LINĘ" : Skakanka ? "WEŹ SKAKANKĘ" : "PODSKOCZ I CHWYĆ DRĄŻEK";
+        return Lina ? "CHWYĆ LINĘ" : Skakanka ? "START SKAKANKA" : "PODSKOCZ I CHWYĆ DRĄŻEK";
     }
 
     public bool Wykonaj(Vector3 p)
@@ -141,7 +152,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (Skakanka)
         {
             warstwaPodloza = podejscie.y;
-            przesun = Vector3.up * (warstwaPodloza + .07f * BraxObozZawodnik.K - NizszaStopa());
+            // Measure the actual bottom of the visible skinned shoes, not ankle height.
+            przesun = Vector3.up * (warstwaPodloza - DolSiatkiSkakanki());
         }
         else if (Lina) przesun.y = 0f;
         pozycjaCwiczenia = podejscie + przesun;
@@ -181,30 +193,17 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             // Each station chooses its own shot; never inherit a random walking angle.
             float K = BraxObozZawodnik.K;
             Vector3 bok = Vector3.Cross(Vector3.up, kierunek).normalized;
-            Vector3 offset = Skakanka ? kierunek * 3.5f + bok * 1.25f :
+            Vector3 offset = Skakanka ? kierunek * 4.4f :
                 Lina ? bok * 3.5f + kierunek * 1.8f : bok * 3.2f + kierunek * 1.8f;
             przesuniecieKamery = (offset + Vector3.up * 1.7f) * K;
             orientacjaKamery = Quaternion.LookRotation(Vector3.up * (1.05f * K) - przesuniecieKamery);
         }
-        if (Skakanka)
+        if(Skakanka)
         {
-            // A real rope does not lengthen and shorten with every jump.
-            stopaLStart = stopaL.position.y;
-            stopaPStart = stopaP.position.y;
-            // Align the bottom of the rope's rotation with measured airborne feet.
-            float peak = 0f; fazaPrzejscia = .5f;
-            for (int i = 1; i < 48; i++)
+            if(!PrzygotujSkakanke())
             {
-                Probkuj(klip.length * i / 48f);
-                float h = Mathf.Min(stopaL.position.y - stopaLStart, stopaP.position.y - stopaPStart);
-                if (h > peak) { peak = h; fazaPrzejscia = i / 48f; }
+                Zwolnij();BraxSport.Pokaz("SKAKANKA · BŁĄD USTAWIENIA POSTACI",3f);return true;
             }
-            Probkuj(klip.length * fazaPrzejscia);
-            zasiegLinki = Mathf.Max(.2f, SrodekDloni().y - warstwaPodloza - .02f);
-            Probkuj(0f);
-            if (peak < .045f * BraxObozZawodnik.K)
-            { Zwolnij(); BraxSport.Pokaz("KLIP SKAKANKI BEZ SKOKU", 2f); return true; }
-            skakanka.enabled = true;
         }
         return true;
     }
@@ -218,6 +217,12 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 case "mixamorigLeftHand": lewa = t; break;
                 case "mixamorigRightHand": prawa = t; break;
                 case "mixamorigLeftFoot": stopaL = t; break;
+                case "mixamorigLeftToeBase": palecL=t;break;
+                case "mixamorigRightToeBase": palecP=t;break;
+                case "mixamorigLeftHandMiddle1": palecDloniL=t;break;
+                case "mixamorigRightHandMiddle1": palecDloniP=t;break;
+                case "mixamorigLeftLeg": kolanoL=t;break;
+                case "mixamorigRightLeg": kolanoP=t;break;
                 case "mixamorigRightFoot": stopaP = t; break;
                 case "mixamorigHips": biodra = t; break;
                 case "mixamorigHead": glowa=t; break;
@@ -228,7 +233,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 case "mixamorigRightForeArm": lokiecP=t; break;
             }
         }
-        return lewa && prawa && biodra && (!Skakanka || (stopaL && stopaP && skakanka)) &&
+        return lewa && prawa && biodra && (!Skakanka || (stopaL && stopaP && palecL && palecP && palecDloniL && palecDloniP && ramieL && ramieP && lokiecL && lokiecP && glowa && kolanoL && kolanoP && skakanka)) &&
             (!Drazek || (stopaL && stopaP && glowa && szyja && ramieL && ramieP && lokiecL && lokiecP));
     }
 
@@ -490,45 +495,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (gracz.Paused) return;
         if (Lina) AktualizujLine(Time.deltaTime);
         else if (Drazek) AktualizujDrazek(Time.deltaTime);
-        else if (wykonuje)
-        {
-            float przed = czas;
-            czas = Mathf.Min(czas + Time.deltaTime, klip.length);
-            Probkuj(czas);
-            if (Skakanka && przed <= klip.length * fazaPrzejscia && czas >= klip.length * fazaPrzejscia)
-            {
-                float aktualnyCzas = czas;
-                czas = klip.length * fazaPrzejscia;
-                Probkuj(czas); RysujLinke();
-                czas = aktualnyCzas; Probkuj(czas);
-            }
-            if (Skakanka) RysujLinke();
-            if (!Skakanka)
-            {
-                float tolerancja = .08f * BraxObozZawodnik.K;
-                bool chwyt = Vector3.Distance(lewa.position, chwytL) <= tolerancja && Vector3.Distance(prawa.position, chwytP) <= tolerancja;
-                czasBezChwytu = chwyt ? 0f : czasBezChwytu + Time.deltaTime;
-                if (czasBezChwytu > .12f) utrataChwytu = true;
-            }
-            if (czas >= klip.length)
-            {
-                bool zaliczone = (!Skakanka || (podLewa && podPrawa)) && (Skakanka || !utrataChwytu);
-                if (!zaliczone)
-                {
-                    BraxSport.Pokaz(Skakanka ? "LINKA NIE PRZESZLA POD STOPAMI" : "UTRATA CHWYTU DRĄŻKA", 2f);
-                    wykonuje = false; czas = 0f;
-                    Probkuj(0f);
-                    if (!Skakanka || prosbaZejscia) { Zakoncz(false); return; }
-                    powtorzenia = 0; return;
-                }
-                powtorzenia++;
-                wykonuje = false; czas = 0f;
-                Probkuj(0f);
-                if (prosbaZejscia || powtorzenia >= Cel) Zakoncz(!prosbaZejscia);
-            }
-        }
+        else if(Skakanka) AktualizujSkakanke(Time.deltaTime);
         if (aktywne != this) return;
-        if (skakanka) RysujLinke();
         if (gracz.view)
         {
             var kam = gracz.view.transform;
@@ -536,40 +504,221 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             // the half-cycle rather than only the capsule's cycle boundaries.
             Vector3 cel = gracz.transform.position;
             if (Lina) cel.y = pozycjaCwiczenia.y + biodra.position.y - hipStartLiny;
+            if (Skakanka) cel = pozycjaCwiczenia; // stable front view, no camera bounce on jumps
             kam.position = cel + przesuniecieKamery;
             kam.rotation = orientacjaKamery;
         }
     }
 
-    void RysujLinke()
+    float DolSiatkiSkakanki()
     {
-        float faza = czas / klip.length;
-        Vector3 dlonL = lewa.position, dlonP = prawa.position;
-        Vector3 wektor = Quaternion.AngleAxis(90f + (faza - fazaPrzejscia) * 360f, gracz.transform.right) * (kierunek * zasiegLinki);
-        int liczba = skakanka.positionCount;
-        for (int i = 0; i < liczba; i++)
+        float min=float.PositiveInfinity;
+        var mesh=new Mesh();
+        foreach(var skin in brax.poza.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
-            float t = i / (float)(liczba - 1);
-            Vector3 p = Vector3.Lerp(dlonL, dlonP, t) + wektor * Mathf.Sin(t * Mathf.PI);
-            p.y = Mathf.Max(warstwaPodloza + .015f, p.y);
-            skakanka.SetPosition(i, p);
-            // Conservative runtime gate: rope must cross beneath both airborne feet.
-            if (wykonuje && Mathf.Abs(faza - fazaPrzejscia) <= .18f)
+            if(!skin.sharedMesh)continue;
+            skin.BakeMesh(mesh);
+            foreach(var v in mesh.vertices)min=Mathf.Min(min,skin.transform.TransformPoint(v).y);
+        }
+        Destroy(mesh);
+        // No artificial lift: only a conservative ankle-to-sole fallback if
+        // the renderer has no skinned mesh (reported by the preflight).
+        return float.IsPositiveInfinity(min)?NizszaStopa()-.065f*BraxObozZawodnik.K:min;
+    }
+
+    bool PrzygotujSkakanke()
+    {
+        const float K=BraxObozZawodnik.K;
+        Probkuj(0f);
+        Vector3 front=(palecL.position-stopaL.position)+(palecP.position-stopaP.position);
+        przodSkakanki=Vector3.ProjectOnPlane(front,Vector3.up).normalized;
+        if(przodSkakanki.sqrMagnitude<.9f)return false;
+        bokSkakanki=Vector3.Cross(Vector3.up,przodSkakanki).normalized;
+        stopaLStart=stopaL.position.y;stopaPStart=stopaP.position.y;
+        podeszwaL=warstwaPodloza-stopaLStart;podeszwaP=warstwaPodloza-stopaPStart;
+        float max=0f;
+        for(int i=1;i<60;i++)
+        {
+            Probkuj(klip.length*i/60f);
+            max=Mathf.Max(max,Mathf.Min(stopaL.position.y-stopaLStart,stopaP.position.y-stopaPStart));
+        }
+        Probkuj(0f);
+        if(max<.06f*K || klip.length<.2f)return false;
+        obrotSkakanki=czasSkakanki=czasSkokuSkakanki=pauzaSkakanki=akumulatorSkakanki=0f;
+        skokSkakanki=zaczepienieSkakanki=przeszlaPodObiema=false;
+        pomylkiSkakanki=najlepszaSeriaSkakanki=powtorzenia=0;
+        UstawReceSkakanki(0f);
+        // One real rope length derived from the grounded player. Its path is
+        // recomputed from the hands without stretching with jump height.
+        promienSkakanki=Mathf.Max(.45f*K,SrodekDloni().y-warstwaPodloza+.055f*K);
+        dlugoscSkakanki=DlugoscKrzywejSkakanki(promienSkakanki,0f,false);
+        skakanka.positionCount=ProbkiSkakanki;skakanka.enabled=true;
+        przesuniecieKamery=(przodSkakanki*4.4f+Vector3.up*1.45f)*K;
+        orientacjaKamery=Quaternion.LookRotation(Vector3.up*(1.05f*K)-przesuniecieKamery);
+        RysujLinke();
+        Debug.Log("BRAXHORN_OBOZ_SKAKANKA start za pietami; dlugosc_m="+(dlugoscSkakanki/K)+" skok_m="+(max/K)+" czas_klipu="+klip.length);
+        return true;
+    }
+
+    // Analytic two-bone arm correction: elbows stay outside the body,
+    // wrists stay near the hips and make small circles. No bone scaling.
+    static void UstawRamieSkakanki(Transform upper,Transform lower,Transform hand,Vector3 target,Vector3 pole)
+    {
+        Vector3 a=upper.position,b=lower.position,c=hand.position;
+        float l1=Vector3.Distance(a,b),l2=Vector3.Distance(b,c);
+        Vector3 delta=target-a;
+        if(l1<.001f||l2<.001f||delta.sqrMagnitude<.000001f)return;
+        Vector3 axis=delta.normalized;
+        float len=Mathf.Clamp(delta.magnitude,Mathf.Abs(l1-l2)+.001f,l1+l2-.001f);
+        Vector3 bend=Vector3.ProjectOnPlane(pole,axis).normalized;
+        if(bend.sqrMagnitude<.5f)bend=Vector3.Cross(axis,Vector3.up).normalized;
+        float d=(l1*l1+len*len-l2*l2)/(2f*len);
+        Vector3 joint=a+axis*d+bend*Mathf.Sqrt(Mathf.Max(0f,l1*l1-d*d));
+        upper.rotation=Quaternion.FromToRotation(lower.position-a,joint-a)*upper.rotation;
+        lower.rotation=Quaternion.FromToRotation(hand.position-lower.position,a+axis*len-lower.position)*lower.rotation;
+    }
+    void UstawReceSkakanki(float phase)
+    {
+        float K=BraxObozZawodnik.K;
+        float theta=KatSkakanki(phase);
+        Vector3 center=biodra.position+przodSkakanki*.09f*K-Vector3.up*.035f*K;
+        float szer=Mathf.Abs(Vector3.Dot(ramieP.position-ramieL.position,bokSkakanki))*.5f+.16f*K;
+        Vector3 circle=(przodSkakanki*Mathf.Sin(theta)-Vector3.up*Mathf.Cos(theta))*.035f*K;
+        foreach(bool left in new[]{true,false})
+        {
+            float side=left?-1f:1f;
+            var upper=left?ramieL:ramieP;var lower=left?lokiecL:lokiecP;
+            var hand=left?lewa:prawa;var finger=left?palecDloniL:palecDloniP;
+            Vector3 target=center+bokSkakanki*(side*szer)+circle;
+            UstawRamieSkakanki(upper,lower,hand,target,bokSkakanki*side-przodSkakanki*.35f);
+            Vector3 palm=finger.position-hand.position;
+            Vector3 grip=bokSkakanki*(side*.55f)+przodSkakanki*(.75f+.10f*Mathf.Sin(theta))-Vector3.up*(.15f+.20f*Mathf.Cos(theta));
+            if(palm.sqrMagnitude>.000001f)
             {
-                podLewa |= PodStopa(p, stopaL, stopaLStart);
-                podPrawa |= PodStopa(p, stopaP, stopaPStart);
+                Quaternion goal=Quaternion.FromToRotation(palm,grip)*hand.rotation;
+                hand.rotation=Quaternion.RotateTowards(hand.rotation,goal,65f);
             }
         }
     }
 
-    bool PodStopa(Vector3 p, Transform stopa, float startY)
+    // 0 = low behind heels; behind -> over head -> front -> under feet.
+    static float KatSkakanki(float phase)=>-.25f-2f*Mathf.PI*phase;
+    Vector3 PunktLinki(float t,float radius,float phase,bool floor)
     {
-        float K = BraxObozZawodnik.K;
-        float uniesienie = stopa.position.y - startY;
-        float podeszwa = warstwaPodloza + uniesienie;
-        return uniesienie >= .045f * K && p.y <= podeszwa + .01f * K &&
-               podeszwa - p.y <= .18f * K &&
-               Vector3.ProjectOnPlane(stopa.position - p, Vector3.up).magnitude <= .14f * K;
+        float theta=KatSkakanki(phase);
+        Vector3 radial=przodSkakanki*Mathf.Sin(theta)-Vector3.up*Mathf.Cos(theta);
+        Vector3 handL=palecDloniL.position,handP=palecDloniP.position;
+        // The rope leaves each hand outwards first; otherwise a straight
+        // semicircle can cut through shoulders and hips near its ends.
+        Vector3 p=Vector3.Lerp(handL,handP,t)+radial*(radius*Mathf.Sin(Mathf.PI*t))
+            -bokSkakanki*(.14f*BraxObozZawodnik.K*Mathf.Sin(2f*Mathf.PI*t));
+        if(floor)p.y=Mathf.Max(warstwaPodloza+.008f*BraxObozZawodnik.K,p.y);
+        return p;
+    }
+    float DlugoscKrzywejSkakanki(float radius,float phase,bool floor)
+    {
+        Vector3 last=PunktLinki(0f,radius,phase,floor);float sum=0f;
+        for(int i=1;i<ProbkiSkakanki;i++)
+        {
+            Vector3 p=PunktLinki(i/(float)(ProbkiSkakanki-1),radius,phase,floor);
+            sum+=Vector3.Distance(last,p);last=p;
+        }
+        return sum;
+    }
+    void RysujLinke()
+    {
+        // Solve for the same free-air arc length as the initial rope.
+        float lo=0f,hi=promienSkakanki*1.55f;
+        for(int i=0;i<10;i++)
+        {
+            float m=(lo+hi)*.5f;
+            if(DlugoscKrzywejSkakanki(m,obrotSkakanki,false)<dlugoscSkakanki)lo=m;else hi=m;
+        }
+        float r=(lo+hi)*.5f;
+        for(int i=0;i<ProbkiSkakanki;i++)
+            punktySkakanki[i]=PunktLinki(i/(float)(ProbkiSkakanki-1),r,obrotSkakanki,true);
+        skakanka.SetPositions(punktySkakanki);
+    }
+
+    bool LinkaPodStopa(Transform stopa,Transform toe,float soleOffset)
+    {
+        float K=BraxObozZawodnik.K;
+        float sole=stopa.position.y+soleOffset;
+        if(sole-warstwaPodloza<.045f*K)return false;
+        Vector3 center=(stopa.position+toe.position)*.5f;
+        for(int i=1;i<punktySkakanki.Length;i++)
+        {
+            Vector3 a=punktySkakanki[i-1],b=punktySkakanki[i];
+            Vector3 d=Vector3.ProjectOnPlane(b-a,Vector3.up);
+            float f=Mathf.Clamp01(Vector3.Dot(Vector3.ProjectOnPlane(center-a,Vector3.up),d)/Mathf.Max(.000001f,d.sqrMagnitude));
+            Vector3 p=Vector3.Lerp(a,b,f);
+            if(Vector3.ProjectOnPlane(center-p,Vector3.up).magnitude<=.10f*K &&
+                p.y<=sole-.008f*K && sole-p.y<=.23f*K)return true;
+        }
+        return false;
+    }
+
+    public bool SkoczNaSkakance()
+    {
+        if(aktywne!=this||!Skakanka||!gracz||gracz.Paused||skokSkakanki||zaczepienieSkakanki)return false;
+        skokSkakanki=true;czasSkokuSkakanki=0f;return true;
+    }
+    void ZaczepSkakanke()
+    {
+        pomylkiSkakanki++;najlepszaSeriaSkakanki=Mathf.Max(najlepszaSeriaSkakanki,powtorzenia);
+        powtorzenia=0;zaczepienieSkakanki=true;pauzaSkakanki=PauzaPoZaczepieniu;
+        obrotSkakanki=.94f;przeszlaPodObiema=false;
+        BraxSport.Pokaz("SKAKANKA ZACZEPIŁA O STOPY · OD NOWA",1.5f);
+        Debug.Log("BRAXHORN_OBOZ_SKAKANKA zaczepienie="+pomylkiSkakanki+" najlepsza_seria="+najlepszaSeriaSkakanki);
+    }
+    void KrokSkakanki(float dt)
+    {
+        czasSkakanki+=dt;
+        if(skokSkakanki)
+        {
+            czasSkokuSkakanki=Mathf.Min(klip.length,czasSkokuSkakanki+dt);
+            if(czasSkokuSkakanki>=klip.length){skokSkakanki=false;czasSkokuSkakanki=0f;}
+        }
+        Probkuj(skokSkakanki?czasSkokuSkakanki:0f);
+        if(zaczepienieSkakanki)
+        {
+            pauzaSkakanki-=dt;
+            if(pauzaSkakanki<=0f&&!skokSkakanki)
+            {zaczepienieSkakanki=false;obrotSkakanki=0f;} // reset behind the heels
+            UstawReceSkakanki(obrotSkakanki);RysujLinke();return;
+        }
+        obrotSkakanki+=dt/ObrotSkakankiSek;
+        UstawReceSkakanki(obrotSkakanki);RysujLinke();
+        // A swept, fixed-step observation of the SAME rope below BOTH soles.
+        // A button press alone, or contact with just one foot, never scores.
+        if(obrotSkakanki>=.84f && obrotSkakanki<=1.01f && skokSkakanki &&
+           LinkaPodStopa(stopaL,palecL,podeszwaL) && LinkaPodStopa(stopaP,palecP,podeszwaP))
+            przeszlaPodObiema=true;
+        if(obrotSkakanki<1f)return;
+        if(!przeszlaPodObiema){ZaczepSkakanke();UstawReceSkakanki(obrotSkakanki);RysujLinke();return;}
+        powtorzenia++;najlepszaSeriaSkakanki=Mathf.Max(najlepszaSeriaSkakanki,powtorzenia);
+        obrotSkakanki-=1f;przeszlaPodObiema=false;
+        if(powtorzenia>=Cel)
+        {
+            Debug.Log("BRAXHORN_OBOZ_SKAKANKA PASS "+powtorzenia+" czas="+czasSkakanki+" pomylki="+pomylkiSkakanki);
+            // Finish the current jump before returning to free movement.
+            if(!skokSkakanki)Zakoncz(true);
+        }
+    }
+    void AktualizujSkakanke(float dt)
+    {
+        if(powtorzenia>=Cel)
+        {
+            czasSkokuSkakanki=Mathf.Min(klip.length,czasSkokuSkakanki+dt);
+            Probkuj(czasSkokuSkakanki);UstawReceSkakanki(obrotSkakanki);RysujLinke();
+            if(czasSkokuSkakanki>=klip.length)Zakoncz(true);
+            return;
+        }
+        // Avoid frame-rate-dependent missed rope crossings on mobile.
+        const float step=1f/120f;
+        akumulatorSkakanki+=Mathf.Min(dt,.1f);
+        while(akumulatorSkakanki>=step && aktywne==this && powtorzenia<Cel)
+        {akumulatorSkakanki-=step;KrokSkakanki(step);}
     }
 
     void Zakoncz(bool ukonczono)
@@ -647,16 +796,18 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             if(dol)NacisnijDrazek(false);
             return;
         }
-        BraxGui.Napis(status, powtorzenia + " / " + Cel, BraxGui.Styl(Mathf.RoundToInt(s * .04f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
-        if (Przycisk(new Rect(safe.xMax - s * .3f, safe.yMin + s * .03f, s * .27f, s * .08f), "ZEJDŹ", s))
-        { if (wykonuje) prosbaZejscia = true; else Zakoncz(false); return; }
-        if (wykonuje) return;
-        string napis = "SKOCZ";
-        if (Przycisk(new Rect(safe.xMax - s * .4f, safe.yMax - s * .17f, s * .37f, s * .12f), napis, s))
+        if(Skakanka)
         {
-            podLewa = podPrawa = utrataChwytu = false;
-            czasBezChwytu = 0f;
-            wykonuje = true;
+            status.width=s*.95f;
+            BraxGui.Napis(status,"SKAKANKA · "+powtorzenia+"/"+Cel+" · "+czasSkakanki.ToString("0.0")+" s",
+                BraxGui.Styl(Mathf.RoundToInt(s*.035f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
+            BraxGui.Napis(new Rect(status.x,status.yMax,status.width,s*.055f),
+                "POMYŁKI "+pomylkiSkakanki+" · "+(zaczepienieSkakanki?"ZACZEPIENIE · WRACAM ZA PIĘTY":"SKACZ, GDY LINKA IDZIE DOŁEM"),
+                BraxGui.Styl(Mathf.RoundToInt(s*.028f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
+            if(Przycisk(new Rect(safe.xMax-s*.3f,safe.yMin+s*.03f,s*.27f,s*.08f),"ZEJDŹ",s)){Zwolnij();return;}
+            bool enabled=GUI.enabled;GUI.enabled=enabled&&!skokSkakanki&&!zaczepienieSkakanki&&powtorzenia<Cel;
+            if(Przycisk(new Rect(safe.xMax-s*.45f,safe.yMax-s*.19f,s*.41f,s*.14f),"SKOCZ",s))SkoczNaSkakance();
+            GUI.enabled=enabled;return;
         }
     }
 

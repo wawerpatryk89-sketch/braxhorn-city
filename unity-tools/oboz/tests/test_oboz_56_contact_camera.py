@@ -21,16 +21,16 @@ class Camp56(unittest.TestCase):
         self.assertIn('brax.Reakcja("HeadHit")',src("Oboz/BraxObozWahadlo.cs"))
     def test_repetition_requires_rope_or_grip(self):
         s=src("Oboz/BraxObozCwiczenie.cs")
-        self.assertIn("(!Skakanka || (podLewa && podPrawa)) && (Skakanka || !utrataChwytu)",s)
-        self.assertIn("podLewa |= PodStopa",s)
+        self.assertIn("LinkaPodStopa(stopaL,palecL,podeszwaL) && LinkaPodStopa(stopaP,palecP,podeszwaP)",s)
+        self.assertIn("if(!przeszlaPodObiema)",s)
         self.assertIn("czasBezChwytu > .12f",s)
-        self.assertIn("kierunek * zasiegLinki",s)
+        self.assertIn("DlugoscKrzywejSkakanki(m,obrotSkakanki,false)",s)
     def test_measured_jump_phase_and_descent(self):
         s=src("Oboz/BraxObozCwiczenie.cs")
-        self.assertIn("90f + (faza - fazaPrzejscia) * 360f",s)
+        self.assertIn("-.25f-2f*Mathf.PI*phase",s)
         self.assertIn("Mathf.MoveTowards(wysZjazduLiny, 0f, 1.4f",s)
         self.assertNotIn("RozpocznijCyklZjazdu",s)
-        self.assertIn("Vector3.Distance(lewa.position, chwytL)",s)
+        self.assertIn("Vector3.Distance(lewa.position,chwytL)",s)
     def test_pad_contact_after_pose_and_bag_camera(self):
         self.assertIn("RozliczCiosPoUstawieniuTarcz();",src("Oboz/BraxObozTarcze.cs"))
         self.assertIn("bag.aktywnaKamera",src("Oboz/BraxObozWahadlo.cs"))

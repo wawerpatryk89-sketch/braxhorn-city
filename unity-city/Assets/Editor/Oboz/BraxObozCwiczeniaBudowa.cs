@@ -48,7 +48,9 @@ public static class BraxObozCwiczeniaBudowa
             {
                 var linaRuchoma = c.gameObject.AddComponent<LineRenderer>();
                 linaRuchoma.useWorldSpace = true;
-                linaRuchoma.positionCount = 25;
+                linaRuchoma.positionCount = 49;
+                linaRuchoma.numCornerVertices = 3;
+                linaRuchoma.numCapVertices = 3;
                 linaRuchoma.startWidth = linaRuchoma.endWidth = .016f * K;
                 linaRuchoma.sharedMaterial = BraxObozMaterials.Plain("cwiczenie-skakanka", new Color(.55f, .04f, .06f), .22f);
                 linaRuchoma.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
