@@ -31,7 +31,7 @@ class RuchKamera(unittest.TestCase):
         self.l = czytaj("Claude/BraxStartLog.cs")
 
     def test_brax_bez_ruchu_przed_wczytaniem(self):
-        self.assertIn("public bool Zajete => !Gotowy || zablokowany || Garda;", self.z)
+        self.assertIn("public bool Zajete => !Gotowy || zablokowany || Garda || BezPrzesuniecia;", self.z)
         # BraxGymPlayer: zajęty = prędkość docelowa 0 i bez obrotu (ta sama ścieżka co cios)
         self.assertIn("bool acting=ruchy!=null?ruchy.Zajete:Time.time<actionEnd;", self.g)
         self.assertIn("float target=jumping?speed:!acting?naJoy:0;", self.g)

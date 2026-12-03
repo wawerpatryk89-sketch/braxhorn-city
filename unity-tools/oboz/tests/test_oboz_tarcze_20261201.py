@@ -143,12 +143,12 @@ class BlokadaCiala(unittest.TestCase):
         self.assertIn("brax.GranicaPozy = c.czasKonca;", self.t)
 
     def test_gra_trzyma_blokade(self):
-        for s in ("if (!ok) { Dalej(krok); return; }",                       # zły przycisk = brak ciosu obok tarczy
+        for s in ("if (!GotowaDoCiosu(krok)) return false;",
                   "biezacy.ugiecie[Mathf.Clamp(brax.Klatka - biezacy.klatka, 0, biezacy.ugiecie.Length - 1)]",
                   "IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);",   # ustępuje cała ręka z tarczą
                   "Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.time - przejscieOd) / przejscieTrwa))",   # przejście ma koniec
                   "zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);",
-                  "var k = krokBiezacy; biezacy = null; dalejPoCiosie = true; Dalej(k);"):   # tarcza zostaje do końca ciosu
+                  "if (trwaAkcja && brax.Klatka < biezacy.klatkaKonca) return;"):   # tarcza zostaje do końca ciosu
             self.assertIn(s, self.t)
         self.assertNotIn("N * .04f * odskok", self.t)                        # sama tarcza nie jest już wpychana w przedramię
 
@@ -184,15 +184,16 @@ class Gra(unittest.TestCase):
         self.assertIn("public enum Rodzaj { Rytm, Sila, Refleks, Tarcze }", m)
         self.assertIn("public static event Action<int, int> Kombinacja;", m)
         self.assertIn("public static event Action<int, int, bool> Cios;", m)
-        self.assertIn('static readonly string[] Przyciski = { "RĘKA GÓRA", "RĘKA DÓŁ", "NOGA GÓRA", "NOGA DÓŁ" };', m)
-        self.assertIn('Wolania = { "PROSTY", "HAK NA KORPUS", "KOPNIĘCIE GÓRA", "KOPNIĘCIE DÓŁ" }', m)
+        self.assertIn('if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }', m)
+        self.assertIn('czekaNaCios = tarcze.Uderz(krok);', m)
+        self.assertNotIn("RĘKA GÓRA", m)
         s = czytaj(OBOZ / "BraxObozTrainingStation.cs")
         self.assertIn('if (n.Contains("TARCZE") || n.Contains("ŁAPY")) return new Plan { rodzaj = BraxMinigra.Rodzaj.Tarcze', s)
 
     def test_scena_tarcz(self):
         t = czytaj(OBOZ / "BraxObozTarcze.cs")
-        for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.Cios += Cios_", "brax.ZagrajTeraz(c.akcja)",
-                  "brax.Klatka >= biezacy.klatka", "brax.Klatka >= biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
+        for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.RozliczTarcze(this, trafil)", "brax.ZagrajTeraz(c.akcja)",
+                  "brax.Klatka >= biezacy.klatka", "brax.Klatka < biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
                   "static void IKZawias(Transform a, Transform b, Transform c, Vector3 cel, Vector3 lokiec)",
                   "k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);",
                   "BraxObozTarczeDane.Chwyt", "void Przysiad(float h)", "[DefaultExecutionOrder(200)]"):

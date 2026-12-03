@@ -273,13 +273,23 @@ public sealed class BraxGymPlayer : MonoBehaviour
         }
         if(body.isGrounded&&vertical<0)vertical=-2f;vertical-=18f*dt;
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
+        if(ruchy!=null && !acting && joy)
+        {
+            Vector3 przod=transform.forward;
+            moveDir=przod*Mathf.Max(0f,Vector3.Dot(przod,moveDir));
+        }
+        Vector3 startRuchu=transform.position;
         Vector3 step=(moveDir*speed+Vector3.up*vertical)*dt;
         if(ruchy!=null)step+=ruchy.ZabierzPrzesuniecie();   // wypad w ciosie, odskok — z danych akcji Areny
         int n=Mathf.Max(1,Mathf.CeilToInt(step.magnitude/.16f));for(int i=0;i<n;i++)body.Move(step/n);
         if(transform.position.y<(cityWorld?-20f:-3f))Command("reset");
         if(!cityWorld&&transform.position.z>20.2f){body.enabled=false;var q=transform.position;q.z=20.2f;transform.position=q;body.enabled=true;}
         if(hitPending&&Time.time>=hitAt){hitPending=false;HitBag();OnCios?.Invoke(transform.position,transform.forward,action=="Kick");}
-        if(ruchy!=null)ruchy.Ruch(speed,body.isGrounded,dt);
+        if(ruchy!=null)
+        {
+            float przebyty=Vector3.ProjectOnPlane(transform.position-startRuchu,Vector3.up).magnitude;
+            ruchy.Ruch(!acting && dt>0f?przebyty/dt:0f,body.isGrounded,dt);
+        }
         else if(!acting)
         {
             string next=speed>3f?"Run":speed>.12f?"Walk":Time.time<combatUntil && clips["CombatIdle"]!=null && !BraxSport.Aktywne?"CombatIdle":"Idle";
@@ -367,7 +377,17 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float since=Time.unscaledTime-lastLook;
         bool water=vessel||autoGracza;
         if(!water)
-        {   // E22: pieszo ZAWSZE za plecami — w ruchu yaw podąża za kierunkiem postaci (0.32 s, martwa strefa 4°); po rozejrzeniu
+        {
+            if(ruchy!=null&&joyHeld)
+            {
+                // Przy chodzie i biegu obrót gracza jest już wygładzony. Kamera używa tej samej osi.
+                if(since>=.15f || joyStart>lastLook)
+                {
+                    yaw=transform.eulerAngles.y+180f;
+                    pitch=Mathf.Lerp(pitch,Mathf.Clamp(pitch,8f,32f),1-Mathf.Exp(-dt*1.5f));
+                }
+                return;
+            }   // E22: pieszo ZAWSZE za plecami — w ruchu yaw podąża za kierunkiem postaci (0.32 s, martwa strefa 4°); po rozejrzeniu
             // palcem powrót po 1.5 s bez ruchu kamery albo od razu, gdy postać rusza (joystick wciśnięty po rozejrzeniu)
             if(since<AutoCameraDelay&&!(joyHeld&&joyStart>lastLook))return;
             if(camSpeed<.35f)return;                                              // przy staniu kamera się nie kręci
@@ -393,8 +413,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private void UpdateCamera(float dt)
     {
         bool snap=dt>=.5f;   // Start, reset, teleport: kamera od razu na miejscu
-        AutoYaw(dt,snap);
+        if(!kameraTarcz)AutoYaw(dt,snap);
         Vector3 want=autoGracza?autoGracza.CelKamery:transform.position+Vector3.up*cameraTargetHeight;
+        if(kameraTarcz)want+=celKameryTarcz;
         cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
         float viewDistance=autoGracza?Mathf.Lerp(7f,9.5f,Mathf.Clamp01(Mathf.Abs(autoGracza.Predkosc)/12f)):distance;
@@ -458,6 +479,23 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     // Przyjazd z drugiego rejonu (tunel): pozycja + kierunek kamery (0 = kamera na +z, patrzy na −z).
     public void TravelTo(Vector3 position,float cameraYaw){yaw=cameraYaw;pitch=19f;transform.rotation=Quaternion.Euler(0,cameraYaw+180f,0);TravelTo(position);}
+    bool kameraTarcz;
+    Vector3 celKameryTarcz;
+    public void UstawKamereTarcz(Vector3 przod)
+    {
+        kameraTarcz=true;
+        celKameryTarcz=przod*.9f;
+        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+55f;
+        cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
+        UpdateCamera(1f);
+    }
+    public void WylaczKamereTarcz()
+    {
+        if(!kameraTarcz)return;
+        kameraTarcz=false;
+        yaw=Quaternion.LookRotation(-transform.forward).eulerAngles.y;
+        UpdateCamera(1f);
+    }
     public void TravelPoint(string id){if(cityWorld&&!paused)cityWorld.GoTo(id);}
     // QA (tylko ?qa=1): przejście do drugiego rejonu bez chodzenia tunelem — zdjęcia osiedla z playera miasta.
     public void ReviewScene(string targetArea){if(reviewEnabled&&cityWorld)cityWorld.ReviewScene(targetArea);}

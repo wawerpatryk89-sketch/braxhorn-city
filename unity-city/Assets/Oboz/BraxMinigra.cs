@@ -26,7 +26,7 @@ public sealed class BraxMinigra : MonoBehaviour
     public static event Action<int, int, bool> Odpowiedz;    // REFLEKS: polecenie, wybór gracza (−1 = za wolno), trafienie
     public static event Action<float> Postep;                // SIŁA / RYTM: postęp 0–1 po każdym naciśnięciu
     public static event Action<float> Zakonczona;            // wynik 0–1; −1 = przerwana
-    public static event Action<int, int> Kombinacja;         // TARCZE: trener woła dwa ciosy (typ 0–3: RĘKA GÓRA, RĘKA DÓŁ, NOGA GÓRA, NOGA DÓŁ)
+    public static event Action<int, int> Kombinacja;
     public static event Action<int, int, bool> Cios;         // TARCZE: krok (0/1), wybór gracza (typ, −1 = za wolno), zgodny z wołaniem
     public static bool Kompakt;
 
@@ -35,12 +35,23 @@ public sealed class BraxMinigra : MonoBehaviour
     int polecenie = -1; string komunikat = ""; float komunikatDo;
     static readonly string[] Polecenia = { "< LEWO", "PRAWO >", "DÓŁ", "CIOS" };
     static readonly System.Random los = new System.Random();
-    // TARCZE: nazwy wołane przez trenera i przyciski 2×2 (kolumny RĘKA / NOGA, wiersze GÓRA / DÓŁ)
-    public static readonly string[] Wolania = { "PROSTY", "HAK NA KORPUS", "KOPNIĘCIE GÓRA", "KOPNIĘCIE DÓŁ" };
-    static readonly string[] Przyciski = { "RĘKA GÓRA", "RĘKA DÓŁ", "NOGA GÓRA", "NOGA DÓŁ" };
     static readonly int[][] Kombinacje = { new[] { 0, 0 }, new[] { 0, 2 }, new[] { 0, 3 }, new[] { 1, 2 }, new[] { 3, 0 },
                                            new[] { 0, 1 }, new[] { 1, 0 }, new[] { 3, 2 }, new[] { 2, 0 } };
     readonly int[] kombo = new int[2]; int krok = -1;
+    BraxObozTarcze tarcze;
+    bool czekaNaCios;
+
+    public static void PodepnijTarcze(BraxObozTarcze scena)
+    {
+        if (instancja && instancja.aktywna && instancja.rodzaj == Rodzaj.Tarcze)
+            instancja.tarcze = scena;
+    }
+
+    public static void RozliczTarcze(BraxObozTarcze scena, bool trafienie)
+    {
+        if (!instancja || !instancja.aktywna || instancja.tarcze != scena || !instancja.czekaNaCios) return;
+        instancja.OcenCios(trafienie);
+    }
 
     public static void Rozpocznij(Rodzaj rodzaj, string tytul, Action<float> koniec)
     {
@@ -62,8 +73,15 @@ public sealed class BraxMinigra : MonoBehaviour
         rodzaj = r; tytul = t; koniec = k; aktywna = true;
         proby = trafione = 0; faza = 0; strefa = .22f; poczatek = Time.unscaledTime; polecenie = -1; komunikat = "";
         cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks || r == Rodzaj.Tarcze ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
-        okno = r == Rodzaj.Tarcze ? 2.6f : 1.3f; nastepny = Time.unscaledTime + (r == Rodzaj.Tarcze ? 1.6f : .8f); krok = -1;
+        okno = 1.3f; nastepny = Time.unscaledTime + (r == Rodzaj.Tarcze ? 1.6f : .8f); krok = -1;
+        tarcze = null; czekaNaCios = false;
         Rozpoczeta?.Invoke(r, t);
+        if (r == Rodzaj.Tarcze && !tarcze)
+        {
+            aktywna = false; koniec = null;
+            Zakonczona?.Invoke(-1f);
+            BraxSport.Pokaz("NYXA NIE JEST GOTOWA DO TARCZ", 2f);
+        }
     }
 
     void Zakoncz()
@@ -93,9 +111,9 @@ public sealed class BraxMinigra : MonoBehaviour
             if (krok < 0 && proby < cel && t >= nastepny)
             {
                 var k = Kombinacje[los.Next(Kombinacje.Length)]; kombo[0] = k[0]; kombo[1] = k[1];
-                krok = 0; nastepny = t + okno; Kombinacja?.Invoke(kombo[0], kombo[1]);
+                krok = 0; Kombinacja?.Invoke(kombo[0], kombo[1]);
             }
-            else if (krok >= 0 && t >= nastepny) OcenCios(-1);
+
             if (proby >= cel && krok < 0 && t >= nastepny) Zakoncz();
         }
         else
@@ -116,16 +134,27 @@ public sealed class BraxMinigra : MonoBehaviour
         polecenie = -1; nastepny = Time.unscaledTime + .45f;
     }
 
-    // TARCZE: jeden przycisk = jeden cios kombinacji; po drugim ciosie przerwa na wybicie i powrót tarcz do gardy.
-    void OcenCios(int wybor)
+    void OcenCios(bool trafienie)
     {
+        czekaNaCios = false;
         proby++;
-        bool ok = wybor == kombo[krok];
-        Cios?.Invoke(krok, wybor, ok);
-        if (ok) trafione++;
-        Pokaz(ok ? "DOBRZE!" : wybor < 0 ? "ZA WOLNO" : "ŹLE");
-        if (krok == 0) { krok = 1; nastepny = Time.unscaledTime + okno; }
-        else { krok = -1; nastepny = Time.unscaledTime + 2.2f; if (ok) okno = Mathf.Max(1.5f, okno - .1f); }
+        if (trafienie) trafione++;
+        Cios?.Invoke(krok, kombo[krok], trafienie);
+        if (krok == 0) krok = 1;
+        else { krok = -1; nastepny = Time.unscaledTime + .6f; }
+    }
+
+    void RysujTarcze(float s)
+    {
+        var safe = BraxGui.BezpiecznyProstokat();
+        var licznik = new Rect(safe.xMin + s * .03f, safe.yMin + s * .03f, s * .35f, s * .07f);
+        BraxGui.Napis(licznik, trafione + " / " + cel, BraxGui.Styl(Mathf.RoundToInt(s * .036f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
+        if (Przycisk(new Rect(safe.xMax - s * .28f, safe.yMin + s * .03f, s * .25f, s * .08f),
+                     "ZAKOŃCZ", BraxGui.Ciemny, s, .032f)) { Przerwij(); return; }
+        if (krok < 0 || czekaNaCios || !tarcze || !tarcze.GotowaDoCiosu(krok)) return;
+        if (Przycisk(new Rect(safe.xMax - s * .34f, safe.yMax - s * .16f, s * .31f, s * .12f),
+                     "UDERZ", BraxGui.AkcentCiemny, s))
+            czekaNaCios = tarcze.Uderz(krok);
     }
 
     void Pokaz(string s) { komunikat = s; komunikatDo = Time.unscaledTime + .6f; }
@@ -144,6 +173,7 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         if (!aktywna) return;
         float s = Mathf.Min(Screen.width, Screen.height);
+        if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }
         var panel = Kompakt ? new Rect(Screen.width * .5f - s * .46f, s * .02f, s * .92f, s * .34f)
                             : new Rect(Screen.width * .5f - s * .46f, Screen.height * .5f - s * .34f, s * .92f, s * .6f);
         var duzy = BraxGui.Styl(Mathf.RoundToInt(s * .05f), true, TextAnchor.MiddleCenter);
@@ -185,27 +215,6 @@ public sealed class BraxMinigra : MonoBehaviour
             if (trafione > 0) BraxGui.Pigulka(new Rect(pas.x, pas.y, Mathf.Max(pas.height, pas.width * Mathf.Clamp01(trafione / (float)cel)), pas.height), new Color(.85f, .25f, .2f, .95f));
             if (Przycisk(new Rect(panel.x + panel.width * .2f, by, panel.width * .6f, s * .15f), "SZYBKO!", new Color(.55f, .14f, .1f, .92f), s))
             { trafione++; Postep?.Invoke(Mathf.Clamp01(trafione / (float)cel)); }
-        }
-        else if (rodzaj == Rodzaj.Tarcze)
-        {
-            if (krok >= 0)
-            {
-                // wołanie trenera, bieżący cios jasny, wybity przygaszony
-                string w0 = Wolania[kombo[0]], w1 = Wolania[kombo[1]];
-                var sr = BraxGui.Styl(Mathf.RoundToInt(s * .042f), true, TextAnchor.MiddleCenter);
-                BraxGui.Napis(new Rect(panel.x, panel.y + s * .2f, panel.width, s * .06f), "TRENER:", maly, BraxGui.Szary);
-                BraxGui.Napis(new Rect(panel.x, panel.y + s * .25f, panel.width * .5f - s * .03f, s * .07f), w0, sr, krok == 0 ? BraxGui.Biel : BraxGui.Szary);
-                BraxGui.Napis(new Rect(panel.x + panel.width * .5f - s * .03f, panel.y + s * .25f, s * .06f, s * .07f), "+", sr, BraxGui.Szary);
-                BraxGui.Napis(new Rect(panel.x + panel.width * .5f + s * .03f, panel.y + s * .25f, panel.width * .5f - s * .03f, s * .07f), w1, sr, krok == 1 ? BraxGui.Biel : BraxGui.Szary);
-            }
-            float w = (panel.width - s * .1f) / 2f, h = s * .1f;
-            float y0 = Kompakt ? Screen.height - s * .25f : panel.y + panel.height - s * .25f;
-            for (int i = 0; i < 4; i++)
-            {
-                // kolumny: RĘKA (0 GÓRA, 1 DÓŁ) | NOGA (2 GÓRA, 3 DÓŁ); wiersze: GÓRA, DÓŁ
-                var r = new Rect(panel.x + s * .05f + (i / 2) * w, y0 + (i % 2) * (h + s * .015f), w - s * .02f, h);
-                if (Przycisk(r, Przyciski[i], i < 2 ? BraxGui.SzkloMocne : new Color(.35f, .12f, .1f, .88f), s, .034f) && krok >= 0) OcenCios(i);
-            }
         }
         else
         {

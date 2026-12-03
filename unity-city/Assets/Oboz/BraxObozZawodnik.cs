@@ -50,7 +50,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public bool Przejete => WRingu || NaLinie;
     // 2.12 noc (film właściciela IMG_3339, 5–8 s): telefon czyta dane Areny ~8 s po starcie — do tej pory Brax nie ma pozy
     // ani chodu, więc NIE MOŻE się ruszać (inaczej sunie po ziemi sztywny, bokiem). Niegotowy = zajęty: bez ruchu i obrotu.
-    public bool Zajete => !Gotowy || zablokowany || Garda;
+    public bool Zajete => !Gotowy || zablokowany || Garda || BezPrzesuniecia;
     public float Chod => naturalnyChod * K;
     // Bieg obozu: do 4,2 m/s (klip biegu w tempie ~0,9 — bez ślizgania stóp).
     public float Bieg => Mathf.Min(4.2f, naturalnyBieg) * K;
@@ -219,7 +219,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if (Garda) cel = Dol && Has("BLOCK_LOW") ? "BLOCK_LOW" : Has("BLOCK") ? "BLOCK" : "IDLE";
         else if (Predkosc < .05f) cel = bojowy || !Has("PREFIGHT_IDLE") ? "IDLE" : "PREFIGHT_IDLE";
         else if (Predkosc > 2.2f) cel = Has("ENTRY_RUN") ? "ENTRY_RUN" : "RUN";
-        else cel = bojowy || !Has("ADVENTURE_WALK") ? "WALK_FORWARD" : "ADVENTURE_WALK";
+        else cel = !Has("ADVENTURE_WALK") ? "WALK_FORWARD" : "ADVENTURE_WALK";
         // Tempo klipu z prędkości gracza — stopy w tym samym rytmie co ruch.
         float natural = cel == "ENTRY_RUN" || cel == "RUN" ? naturalnyBieg : cel == "ADVENTURE_WALK" ? naturalnyChod : naturalnyBojowy;
         tempoRuchu = Mathf.Clamp(Predkosc / Mathf.Max(.1f, natural), .55f, 1.6f);

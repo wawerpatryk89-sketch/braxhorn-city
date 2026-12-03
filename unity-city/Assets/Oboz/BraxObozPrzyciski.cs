@@ -182,7 +182,15 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         for (int b = 0; b < Ile; b++) widoczny[b] = true;
         widoczny[Lewo] = widoczny[Prawo] = widoczny[Bieg] = ring;
         widoczny[Chwyt] = chwyty;
-        widoczny[Odskok] = !ring;          // w ringu odskok = dwa razy szybko „wstecz” (jak w Arenie)
+        widoczny[Odskok] = false;
+        if (!ring)
+        {
+            widoczny[P2] = widoczny[Combo] = widoczny[Energia] = widoczny[Unik] = false;
+            var cios = srodek[K2] + new Vector2(0f, 2f * r + g);
+            Ustaw(P1, cios, r);
+            Ustaw(Dol, srodek[K1] + new Vector2(0f, r + g + rm), rm);
+            Ustaw(Garda, srodek[K1] - new Vector2(r + g + rm, 0f), rm);
+        }
         if (ring && !walka.MaEnergie) widoczny[Energia] = false;
         if (ring && !walka.MaCombo) widoczny[Combo] = false;
     }

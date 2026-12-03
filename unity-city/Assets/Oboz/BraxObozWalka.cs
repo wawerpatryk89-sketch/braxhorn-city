@@ -324,7 +324,7 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     void Status(string s, float sekundy) { status = s; statusDo = Time.unscaledTime + sekundy; }
 
-    // ---------------- kamera z boku, jak w Arenie ----------------
+    // ---------------- kamera ringu ----------------
     void LateUpdate()
     {
         if (!Aktywna || !gracz || !gracz.view || !aktor[0] || !aktor[1]) return;
@@ -335,11 +335,11 @@ public sealed class BraxObozWalka : MonoBehaviour
         float poziomy = 2f * Mathf.Atan(Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad) * Mathf.Max(.5f, cam.aspect));
         float d = Mathf.Clamp(pole * .5f / Mathf.Tan(poziomy * .5f), 3.4f * K, 9f * K);
         var cel = new Vector3(srodek.x, ramka.position.y + 1.05f * K, srodek.z);
-        Vector3 bok = -ramka.forward;
+        Vector3 bok = Quaternion.AngleAxis(30f, Vector3.up) * -ramka.forward;
         // Ściany hali / drzewa dalej niż liny ringu przybliżają kamerę; liny i słupki ringu nie (kamera ma widzieć walkę).
         if (Physics.SphereCast(cel, .25f, bok, out var hit, d, ~(1 << 8), QueryTriggerInteraction.Ignore) && hit.distance > miejsce.polowa * 1.15f)
             d = Mathf.Max(miejsce.polowa * 1.15f, hit.distance - .3f);
-        var poz = cel + bok * d + Vector3.up * (.55f * K);
+        var poz = cel + bok * d + Vector3.up * (.9f * K);
         if (!kamGotowa) { kamPoz = poz; kamCel = cel; kamGotowa = true; }
         float k = 1f - Mathf.Exp(-dt * 6f);
         kamPoz = Vector3.Lerp(kamPoz, poz, k); kamCel = Vector3.Lerp(kamCel, cel, k);
