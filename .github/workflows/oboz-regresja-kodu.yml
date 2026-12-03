@@ -16,6 +16,8 @@ jobs:
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            .gitignore
+            unity-city/.gitignore
             unity-city/Assets/
             unity-city/Packages/
             unity-city/ProjectSettings/
