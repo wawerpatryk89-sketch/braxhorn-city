@@ -19,7 +19,7 @@ class CameraRing(unittest.TestCase):
         self.assertIn("lina.PrzejmijNaciskWalki(false)",w)
         self.assertIn("OgraniczDoRingu(swiat)",w)
         self.assertIn("mecz.CorrectCampBoundary(i,old+dx/swiat)",w)
-        self.assertIn("public double CorrectCampBoundary", (R/"Oboz/Arena/Domain/ArenaMatch.cs").read_text())
+        self.assertIn("public double CorrectCampBoundary", (R/"Oboz/Arena/Domain/ArenaMatch.CampBoundary.cs").read_text())
         self.assertIn("foreach(var zestaw in kosci)",l)
         self.assertIn("!prowadziWalka && gracz",l)
         self.assertIn("dt/.004f",l)
