@@ -42,8 +42,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     [NonSerialized] public IRuchy ruchy;
     private Vector2 move;
-    private float yaw, pitch = 19f, distance = 5.8f, vertical, speed;
-    [SerializeField] private float defaultCameraDistance=5.8f, cameraTargetHeight=1.65f;
+    private float yaw, pitch = 19f, distance = BraxKameraStandard.Pieszo, vertical, speed;
+    [SerializeField] private float defaultCameraDistance=BraxKameraStandard.Pieszo, cameraTargetHeight=1.65f;
     public void ConfigureCamera(float metres,float targetHeight)
     {
         defaultCameraDistance=Mathf.Clamp(metres,1.5f,12f);
@@ -106,6 +106,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     private void Start()
     {
+        if(ruchy!=null) ConfigureCamera(BraxKameraStandard.Pieszo,1.65f);
         distance=defaultCameraDistance;
         if (!visual || (!clips && ruchy==null) || !view || !body) throw new InvalidOperationException("Missing original player or controls");
         Application.targetFrameRate = 60;
@@ -254,7 +255,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             return;
         }
         bool acting=ruchy!=null?ruchy.Zajete:Time.time<actionEnd;
-        if (ruchy!=null && BraxMinigra.TarczeTrwaja) acting=false;
+        if (ruchy is BraxObozZawodnik z && BraxMinigra.TarczeTrwaja) acting=z.CiosWToku;
         bool jumping=ruchy==null&&acting&&action=="Jump";   // w skoku: pęd zostaje, sterowanie lekkie
         float mag=move.magnitude;   // 1.11: chód przy lekkim wychyleniu (0.9–2.1 m/s), płynnie w bieg przy mocnym (do 5.2 m/s), bez przycisku BIEG
         float naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(.9f,2.1f,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(2.1f,5.2f,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):2.1f);
@@ -418,22 +419,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
         bool water=vessel||autoGracza;
         if(!water)
         {
-            if(ruchy!=null&&joyHeld)
-            {
-                // Przy chodzie i biegu obrót gracza jest już wygładzony. Kamera używa tej samej osi.
-                if(since>=.15f || joyStart>lastLook)
-                {
-                    // Miasto Mistrzow uses the same damped behind-the-player orbit.
-                    yaw=transform.eulerAngles.y+180f;
-                    pitch=Mathf.Lerp(pitch,Mathf.Clamp(pitch,8f,32f),1-Mathf.Exp(-dt*1.5f));
-                }
-                return;
-            }   // E22: pieszo ZAWSZE za plecami — w ruchu yaw podąża za kierunkiem postaci (0.32 s, martwa strefa 4°); po rozejrzeniu
-            // palcem powrót po 1.5 s bez ruchu kamery albo od razu, gdy postać rusza (joystick wciśnięty po rozejrzeniu)
             if(since<AutoCameraDelay&&!(joyHeld&&joyStart>lastLook))return;
             // In camp, after manual orbit expires, finish the return even if Brax has stopped.
             // Otherwise a short walk can leave the camera stranded at a side angle.
-            if(camSpeed<.35f && ruchy==null)return;
+            if(camSpeed<.35f)return;
             Vector3 fw=transform.forward;fw.y=0;if(fw.sqrMagnitude<.01f)return;
             yaw=KrokZaPlecy(yaw,Mathf.Atan2(-fw.x,-fw.z)*Mathf.Rad2Deg,dt);
             pitch=Mathf.Lerp(pitch,Mathf.Clamp(pitch,8f,32f),1-Mathf.Exp(-dt*1.5f));
@@ -459,9 +448,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!kameraTarcz)AutoYaw(dt,snap);
         Vector3 want=autoGracza?autoGracza.CelKamery:transform.position+Vector3.up*cameraTargetHeight;
         if(kameraTarcz)want+=celKameryTarcz;
-        cameraTarget=ruchy!=null && !kameraTarcz ? want : Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
+        cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
-        float viewDistance=autoGracza?Mathf.Lerp(7f,9.5f,Mathf.Clamp01(Mathf.Abs(autoGracza.Predkosc)/12f)):distance;
+        float viewDistance=autoGracza?BraxKameraStandard.Auto(autoGracza.Predkosc):distance;
         Vector3 offset=new Vector3(Mathf.Sin(ya)*Mathf.Cos(pi),Mathf.Sin(pi),Mathf.Cos(ya)*Mathf.Cos(pi))*viewDistance;
         Vector3 position=cameraTarget+offset;
         // Kamera (audyt filmów właściciela 1.11): nie wchodzi w ściany, szyby, korony drzew i lampy — kolidują z nią też
@@ -531,8 +520,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         // A ring/exercise must never leave an orthographic projection or custom view matrix behind.
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
-        yaw=transform.eulerAngles.y+180f;pitch=19f;distance=defaultCameraDistance;
-        cameraTarget=transform.position+Vector3.up*cameraTargetHeight;
+        yaw=transform.eulerAngles.y+180f;pitch=19f;distance=BraxKameraStandard.Pieszo;
+        cameraTargetHeight=1.65f;cameraTarget=transform.position+Vector3.up*cameraTargetHeight;
         camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false;
         UpdateCamera(1f);
     }
@@ -541,7 +530,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         kameraTarcz=true;
         camNear=-1f;camPrevOk=false;joyHeld=false;
-        distance=defaultCameraDistance+1.2f;
+        distance=Mathf.Max(5.8f,defaultCameraDistance+1.2f);
         celKameryTarcz=przod*.9f;
         // Fixed perspective three-quarter view for both full bodies and the pads.
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();

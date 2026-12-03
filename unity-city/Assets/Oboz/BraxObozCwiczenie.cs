@@ -164,14 +164,15 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         chwytL = lewa.position; chwytP = prawa.position;
         if(Drazek)
         {
-            if(!SprawdzWysokiDrazek())
-            {Zwolnij();BraxSport.Pokaz("BŁĄD CHWYTU LUB ZAKRESU DRĄŻKA",3f);return true;}
+            Physics.SyncTransforms();
+            if(!PrzygotujChwytDrazka())
+            {Zwolnij();BraxSport.Pokaz("DRĄŻEK · NIEOSIĄGALNY CHWYT",3f);return true;}
             // Stand directly beneath the real crossbar. Start on the floor,
             // not at the hanging root position. Blend existing pose into reach.
             startSkokuDrazka=pozycjaCwiczenia-Vector3.up*(NizszaStopa()-odstepPodeszwyDrazka-podlozeDrazka);
             float h=pozycjaCwiczenia.y-startSkokuDrazka.y;
             skokDrazkaTrwa=Mathf.Clamp(Mathf.Sqrt(2f*Mathf.Max(.01f,h)/9.81f),.25f,.65f);
-            skokDrazkaCzas=0f;skaczeDoDrazka=false;czekaNaSkok=true;
+            skokDrazkaCzas=0f;skaczeDoDrazka=true;czekaNaSkok=false;
             PrzesunGracza(startSkokuDrazka);
             PozaSkokuDrazka(0f);
         }
@@ -407,6 +408,42 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             Mathf.Abs(hit.point.y-punkt.y)<=.1f*K;
     }
 
+    bool PrzygotujChwytDrazka()
+    {
+        float K=BraxObozZawodnik.K;
+        Vector3 axis=Vector3.Cross(Vector3.up,kierunek).normalized;
+        if(!wysokiDrazek || polowaDrazka<.12f*K || axis.sqrMagnitude<.9f)return false;
+        Vector3 Target(Vector3 hand)
+        {
+            float x=Mathf.Clamp(Vector3.Dot(hand-punkt,axis),-polowaDrazka+.05f*K,polowaDrazka-.05f*K);
+            return punkt+axis*x;
+        }
+        chwytL=Target(lewa.position);chwytP=Target(prawa.position);
+        if(Vector3.Distance(chwytL,chwytP)<.16f*K ||
+           !DlonNaDrazku(chwytL)||!DlonNaDrazku(chwytP))return false;
+        odstepPodeszwyDrazka=Mathf.Max(0f,NizszaStopa()-DolSiatkiSkakanki());
+        return UtrzymajChwytDrazka() && NizszaStopa()-odstepPodeszwyDrazka>podlozeDrazka;
+    }
+
+    // Keep the existing authored clip and solve only the reachable wrist anchors.
+    // Never stretch bones or credit an exercise with a missing physical grip.
+    bool UtrzymajChwytDrazka()
+    {
+        float K=BraxObozZawodnik.K;
+        bool Ustaw(Transform a,Transform b,Transform h,Vector3 cel)
+        {
+            float max=Vector3.Distance(a.position,b.position)+Vector3.Distance(b.position,h.position);
+            if(Vector3.Distance(a.position,cel)>max+.005f*K)return false;
+            Quaternion q=h.rotation;
+            Vector3 pole=b.position-a.position;
+            UstawRamieSkakanki(a,b,h,cel,pole);
+            h.rotation=q;
+            return Vector3.Distance(h.position,cel)<=.015f*K;
+        }
+        return Ustaw(ramieL,lokiecL,lewa,chwytL) && Ustaw(ramieP,lokiecP,prawa,chwytP) &&
+               DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position);
+    }
+
     // Head/neck is a skeletal proxy for chin height; not a mesh measurement.
     float BrodaDrazka()=>Vector3.Lerp(szyja.position,glowa.position,.6f).y;
     bool WyprostDrazka()=>Vector3.Angle(ramieL.position-lokiecL.position,lewa.position-lokiecL.position)>=150f &&
@@ -416,18 +453,18 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         float K=BraxObozZawodnik.K;
         odstepPodeszwyDrazka=Mathf.Max(0f,NizszaStopa()-DolSiatkiSkakanki());
-        if(!DlonNaDrazku(chwytL)||!DlonNaDrazku(chwytP)||!WyprostDrazka()||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka+.025f*K)return false;
+        if(!UtrzymajChwytDrazka()||!WyprostDrazka()||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka+.025f*K)return false;
         float max=float.NegativeInfinity;
         bool bezpieczny=true;
         for(int k=1;k<=60;k++)
         {
-            float f=klip.length*k/60f;Probkuj(f);float y=BrodaDrazka();
+            float f=klip.length*k/60f;Probkuj(f);bezpieczny &= UtrzymajChwytDrazka();float y=BrodaDrazka();
             if(y>max){max=y;szczytDrazka=f;}
             if(Vector3.Distance(lewa.position,chwytL)>.08f*K || Vector3.Distance(prawa.position,chwytP)>.08f*K ||
                !DlonNaDrazku(lewa.position)||!DlonNaDrazku(prawa.position)||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka) bezpieczny=false;
         }
         bezpieczny &= WyprostDrazka();
-        Probkuj(0f);
+        Probkuj(0f);UtrzymajChwytDrazka();
         Debug.Log("BRAXHORN_OBOZ_DRAZEK chinProxyAbove="+((max-punkt.y)/K)+" top="+szczytDrazka);
         return bezpieczny && max>=punkt.y && szczytDrazka>klip.length*.25f && szczytDrazka<klip.length*.75f;
     }
@@ -475,8 +512,10 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             if(skokDrazkaCzas<skokDrazkaTrwa)return;
             PrzesunGracza(pozycjaCwiczenia);Probkuj(0f);
             skaczeDoDrazka=false;
-            if(!DlonNaDrazku(lewa.position)||!DlonNaDrazku(prawa.position))
+            if(!UtrzymajChwytDrazka())
             {Zwolnij();BraxSport.Pokaz("NIE ZŁAPANO DRĄŻKA",2f);return;}
+            if(!SprawdzWysokiDrazek())
+            {Zwolnij();BraxSport.Pokaz("DRĄŻEK · KLIP NIE SPEŁNIA ZAKRESU",3f);return;}
             // Start the clock on a successful two-handed catch, not the first tap.
             ruszylDrazek=true;rytmDrazka=0f;
             return;
@@ -489,7 +528,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         tempoDrazka=Mathf.MoveTowards(tempoDrazka,Mathf.Lerp(TempoDrazkaMin,TempoDrazkaMax,kolejka),dt*8f);
         czas=Mathf.MoveTowards(czas,celCzasDrazka,tempoDrazka*dt);Probkuj(czas);
         float tolerancja=.08f*BraxObozZawodnik.K;
-        bool chwyt=Vector3.Distance(lewa.position,chwytL)<=tolerancja&&Vector3.Distance(prawa.position,chwytP)<=tolerancja&&DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position);
+        bool chwyt=UtrzymajChwytDrazka() && Vector3.Distance(lewa.position,chwytL)<=tolerancja&&Vector3.Distance(prawa.position,chwytP)<=tolerancja&&DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position);
         czasBezChwytu=chwyt?0f:czasBezChwytu+dt;
         if(czasBezChwytu>.12f||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka)
         {ZakonczDrazek(false);BraxSport.Pokaz("UTRATA CHWYTU",3f);return;}
@@ -503,7 +542,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         {ZakonczDrazek(false);BraxSport.Pokaz("NIEPEŁNE POWTÓRZENIE",2f);return;}
         powtorzenia++;
         if(powtorzenia>=celDrazka){ZakonczDrazek(true);return;}
-        czas=celCzasDrazka=rytmDrazka=0f;tempoDrazka=TempoDrazkaMin;opuszczaDrazek=zaliczylGoreDrazka=false;Probkuj(0f);
+        czas=celCzasDrazka=rytmDrazka=0f;tempoDrazka=TempoDrazkaMin;opuszczaDrazek=zaliczylGoreDrazka=false;Probkuj(0f);UtrzymajChwytDrazka();
     }
 
     void ZakonczDrazek(bool ukonczono)

@@ -6,12 +6,14 @@ def src(p): return (ROOT/p).read_text(encoding="utf-8")
 class Camera57(unittest.TestCase):
     def test_rig_alignment_uses_anatomy_not_stance_velocity(self):
         s=src("Oboz/BraxObozZawodnik.cs")
-        for token in ("mixamorigLeftArm","mixamorigRightArm","Vector3.Cross(prawo.normalized,Vector3.up)","Vector3.SignedAngle(suma,Vector3.right,Vector3.up)"):
+        for token in ("mixamorigLeftArm","mixamorigRightArm","Vector3.Cross(prawo.normalized,Vector3.up)","Vector3.SignedAngle(suma,cel.normalized,Vector3.up)","ramka.InverseTransformDirection(gracz.transform.forward)"):
             self.assertIn(token,s)
         self.assertNotIn("stopy[i]-stopy[i+1]",s)
     def test_free_camera_and_station_return(self):
         s=src("BraxGymPlayer.cs")
-        self.assertIn("yaw=transform.eulerAngles.y+180f;",s.split("if(ruchy!=null&&joyHeld)",1)[1].split("return;",1)[0])
+        self.assertIn("yaw=KrokZaPlecy(yaw,Mathf.Atan2(-fw.x,-fw.z)*Mathf.Rad2Deg,dt)",s)
+        self.assertIn("distance=BraxKameraStandard.Pieszo",s)
+        self.assertNotIn("if(ruchy!=null&&joyHeld)",s)
         self.assertIn("camNear=-1f;camPrevOk=false;lastLook=-99f;lookAcc=0f;joyHeld=false",s)
         self.assertIn("else if(kameraGruszki)",s)
         self.assertNotIn("moveDir=przod*Mathf.Max",s)

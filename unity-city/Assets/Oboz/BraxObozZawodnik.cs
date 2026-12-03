@@ -122,7 +122,11 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             }
             if(liczba>=8 && suma.magnitude/liczba>.70f)
             {
-                float yaw=Vector3.SignedAngle(suma,Vector3.right,Vector3.up);
+                // Measure in the actual parent frame: Arena +X is intentional, but the capsule faces +Z.
+                Vector3 cel = gracz ? ramka.InverseTransformDirection(gracz.transform.forward) : Vector3.right;
+                cel.y=0f;
+                if(cel.sqrMagnitude<.01f) cel=Vector3.right;
+                float yaw=Vector3.SignedAngle(suma,cel.normalized,Vector3.up);
                 obrotLokomocji[id]=yaw;
                 Debug.Log("BRAXHORN_OBOZ_KIERUNEK "+id+" yaw="+yaw.ToString("0.0")+" measured=true shoulders");
             }
@@ -193,6 +197,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // TRENING NA TARCZACH (BraxObozTarcze, 1.12 noc): cios z wołania trenera startuje od razu (także w trakcie
     // poprzedniego, gdy ten minął już klatkę powrotu), klatka zegara Areny mówi, kiedy pięść / stopa jest w tarczy.
     public int Klatka => zegar.Action != null ? zegar.Frame : -1;
+    public bool CiosWToku => zablokowany;
     /// <summary>Sekunda klipu, za którą poza bieżącego ciosu już nie wychodzi (−1 = bez granicy). Zerowana przy każdej nowej akcji.</summary>
     public double GranicaPozy = -1;
     public bool ZagrajTeraz(string id)

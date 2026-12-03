@@ -48,6 +48,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     Quaternion dlonL, dlonP;                        // układ dłoni w kości dłoni: +z = środek dłoni, +y = palce
     Quaternion obrotNyxy;
     Vector3 kotwicaNyxy;
+    readonly System.Collections.Generic.Dictionary<string,Vector3> kontaktRuntime = new System.Collections.Generic.Dictionary<string,Vector3>();
     Transform[] nogaL, nogaP; Transform biodra;     // udo, podudzie, stopa — przysiad przy niskich tarczach
     float przysiad;
     AudioSource dzwiek; AudioClip pac;
@@ -93,12 +94,23 @@ public sealed class BraxObozTarcze : MonoBehaviour
             Debug.LogError("BRAXHORN_OBOZ_TARCZE brak skalibrowanego zestawu 6 ciosow");
             return;
         }
+        gracz.TravelTo(korzen, Quaternion.LookRotation(-przod).eulerAngles.y);
+        brax.WrocDoSwobodnegoRuchu();
+        kontaktRuntime.Clear();
+        foreach(var c in BraxObozTarczeDane.Ciosy)
+        {
+            if(!brax.ProbkaGruszki(c.akcja,c.klatka) || !PunktCiosu(c,out var p))
+            {brax.WrocDoSwobodnegoRuchu();return;}
+            kontaktRuntime[c.id]=gracz.transform.InverseTransformPoint(p)/K;
+        }
+        brax.WrocDoSwobodnegoRuchu();
         kotwicaNyxy = PozycjaNyxy();
         if (!nyxa.Lapy(kotwicaNyxy, patrzy)) return;
         rekaL = Reka_("Left", out dlonL); rekaP = Reka_("Right", out dlonP);
         if (rekaL == null || rekaP == null) { nyxa.KoniecLap(); return; }
         nogaL = Noga("Left"); nogaP = Noga("Right"); biodra = nyxa.Kosc("mixamorigHips"); przysiad = 0f;
         Trwa = true; BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = true;
+        brax.DoGardy();gracz.UstawKamereTarcz(przod);
         pokazuje = -1; biezacy = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false;
     }
 
@@ -167,7 +179,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     public bool GotowaDoCiosu(int krok) =>
         Trwa && gracz && !gracz.Paused && biezacy == null && pokazuje == krok &&
-        Time.time >= przejscieOd + przejscieTrwa && TarczaUstawiona(wolane[krok]);
+        Time.time >= przejscieOd + przejscieTrwa && !nyxa.KroczyZTarczami && TarczaUstawiona(wolane[krok]);
 
     public void Pomylka(int krok)
     {
@@ -181,7 +193,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (c == null) return false;
         var pad = c.lewa.rola == "cel" ? tarczaL : tarczaP;
         if (!pad) return false;
-        var cel = korzen + (prawo * c.kontakt.x + Vector3.up * c.kontakt.y + przod * c.kontakt.z) * K;
+        var cel = CelCiosu(c);
         var v = cel - pad.position;
         // Use calibrated strike point on actual pad face, not a virtual target.
         return Mathf.Abs(Vector3.Dot(v, pad.right) / K) <= .12f &&
@@ -224,8 +236,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     // Runtime proximity gate; the authored frame alone is not proof of contact.
     // Compare the striking bone to the actual pad face, in world metres.
-    bool KontaktZTarcza(Cios c)
+    bool PunktCiosu(Cios c,out Vector3 punkt)
     {
+        punkt=Vector3.zero;
         Transform kosc = null, druga = null;
         string nazwa = "mixamorig" + c.kosc;
         bool noga = c.kosc.EndsWith("Foot");
@@ -236,7 +249,19 @@ public sealed class BraxObozTarcze : MonoBehaviour
             if (t.name == punktKontaktu) druga = t;
         }
         if (!kosc || !druga) return false;
-        Vector3 punkt = noga ? (kosc.position + druga.position) * .5f : druga.position;
+        punkt = noga ? (kosc.position + druga.position) * .5f : druga.position;
+        return true;
+    }
+
+    Vector3 CelCiosu(Cios c)
+    {
+        if(kontaktRuntime.TryGetValue(c.id,out var p))return korzen+(prawo*p.x+Vector3.up*p.y+przod*p.z)*K;
+        return korzen+(prawo*c.kontakt.x+Vector3.up*c.kontakt.y+przod*c.kontakt.z)*K;
+    }
+
+    bool KontaktZTarcza(Cios c)
+    {
+        if(!PunktCiosu(c,out var punkt))return false;
         return c.lewa.rola == "cel" ? KontaktZTarcza(punkt, tarczaL) : KontaktZTarcza(punkt, tarczaP);
     }
 
@@ -294,25 +319,17 @@ public sealed class BraxObozTarcze : MonoBehaviour
         // krok bliżej / dalej i w bok pod cios (hak: bokiem do pięści, kopnięcie niskie: z boku toru nogi), potem z powrotem
         dNyxy = Mathf.Lerp(dStart, c != null ? c.d : BraxObozTarczeDane.DGardy, f);
         zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);
-        Vector3 doStacji = Vector3.ProjectOnPlane(kotwicaNyxy - gracz.transform.position, Vector3.up);
-        Vector3 kierunekGracza = Vector3.ProjectOnPlane(gracz.transform.forward, Vector3.up).normalized;
-        Vector3 promien = doStacji.sqrMagnitude > .0001f ? doStacji.normalized : kierunekGracza;
-        float kat = Vector3.SignedAngle(promien, kierunekGracza, Vector3.up);
-        promien = Quaternion.AngleAxis(Mathf.Clamp(kat,-160f*dt,160f*dt),Vector3.up)*promien;
-        Vector3 celKroku = gracz.transform.position + promien * (BraxObozTarczeDane.DGardy*K);
-        celKroku.y = kotwicaNyxy.y;
+        // The real player is the coordinate origin. Apply the calibrated
+        // lateral and forward offsets once, never infer Brax's facing from Nyxa.
+        korzen = Podloga(gracz.transform.position);
+        przod = Vector3.ProjectOnPlane(gracz.transform.forward,Vector3.up).normalized;
+        prawo = Vector3.Cross(Vector3.up,przod);
+        obrotNyxy = Quaternion.LookRotation(prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z);
+        Vector3 celKroku = PozycjaNyxy();
         Vector3 krok = Vector3.MoveTowards(kotwicaNyxy,celKroku,5.5f*K*dt);
-        nyxa.KroczyZTarczami = (krok-kotwicaNyxy).sqrMagnitude > .000001f;
+        nyxa.KroczyZTarczami = (krok-celKroku).sqrMagnitude > .0001f;
         kotwicaNyxy = Podloga(krok);
-        doStacji = Vector3.ProjectOnPlane(kotwicaNyxy-gracz.transform.position,Vector3.up);
-        if (doStacji.sqrMagnitude > .0001f)
-        {
-            przod = doStacji.normalized;
-            prawo = Vector3.Cross(Vector3.up, przod);
-            obrotNyxy = Quaternion.LookRotation(prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z);
-        }
-        korzen = kotwicaNyxy - (prawo * BraxObozTarczeDane.ZNyxy + przod * BraxObozTarczeDane.DGardy) * K;
-        nyxa.UstawNaMacie(PozycjaNyxy(), obrotNyxy);
+        nyxa.UstawNaMacie(kotwicaNyxy, obrotNyxy);
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
         // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie
         przysiad = Mathf.Lerp(przysiadStart, c != null ? c.przysiad : 0f, f);
@@ -333,7 +350,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, ugP + .025f * odskokP * (1f - faza) - wysP, f);
         RozliczCiosPoUstawieniuTarcz();
         if (pokazuje >= 0 && biezacy == null && Time.time > przejscieOd + przejscieTrwa + 1.5f &&
-            !TarczaUstawiona(wolane[pokazuje]))
+            !nyxa.KroczyZTarczami && !TarczaUstawiona(wolane[pokazuje]))
         {
             Debug.LogError("BRAXHORN_OBOZ_TARCZE poza nie osiagnela celu " + wolane[pokazuje]?.id);
             BraxSport.Pokaz("BŁĄD USTAWIENIA TARCZY", 3f);
@@ -364,7 +381,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         var c = pokazuje >= 0 ? wolane[pokazuje] : null;
         if (c != null && cel.rola == "cel")
         {
-            Vector3 kontakt = korzen + (prawo*c.kontakt.x + Vector3.up*c.kontakt.y + przod*c.kontakt.z)*K;
+            Vector3 kontakt = CelCiosu(c);
             Vector3 nadgarstek = kontakt - (u*(BraxObozTarczeDane.Chwyt-BraxObozTarczeDane.SrodekPoduszki) + n*BraxObozTarczeDane.PrzodTarczy)*K;
             l += nadgarstek-w;
             w = nadgarstek;
