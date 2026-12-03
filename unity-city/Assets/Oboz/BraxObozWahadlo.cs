@@ -23,7 +23,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     public static BraxObozWahadlo Wybrana => aktywnaSeria;
     string klipCiosu;
     int indeksKlipu;
-    static readonly string[] KlipyRozbujania={"DOUBLE_PUNCH","JAB","STRAIGHT_PUNCH","LIGHT_PUNCH","HEAVY_PUNCH"};
+    static readonly string[] KlipyRozbujania={"LIGHT_PUNCH","DOUBLE_PUNCH","JAB","STRAIGHT_PUNCH","HEAVY_PUNCH","HOOK","UPPERCUT"};
     Transform piesc;
     Vector3 poprzedniaPiesc, poprzedniSrodekCiosu, kierunekStanowiska;
     bool czekaNaKontakt, pierwszeRozbujanie, unikNacisniety, bladRozbujania;
@@ -63,8 +63,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         kierunekStanowiska=p.x<=punktSpoczynku.x?Vector3.right:Vector3.left;
         kat=predkosc=0f;transform.localRotation=spoczynek;Physics.SyncTransforms();
         Vector3 miejsce=SrodekGruszki()-kierunekStanowiska*(.55f*BraxObozZawodnik.K);
-        Vector3 ray=miejsce+Vector3.up*.15f;
-        if(!Physics.Raycast(ray,Vector3.down,out var floor,5f,~(1<<8),QueryTriggerInteraction.Ignore))return false;
+        Vector3 ray=new Vector3(miejsce.x,p.y+.55f*BraxObozZawodnik.K,miejsce.z);
+        if(!Physics.Raycast(ray,Vector3.down,out var floor,2f*BraxObozZawodnik.K,~(1<<8),QueryTriggerInteraction.Ignore))return false;
         miejsce.y=floor.point.y+.025f;
         // Ignore the selected hanging bag when finding the floor: ray is offset.
         kat=predkosc=0f;os=Vector3.Cross(kierunekStanowiska,Vector3.up);
@@ -77,6 +77,27 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         {
             gracz.TravelTo(miejsce,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
             skalibrowana=KalibrujStanowisko(miejsce);
+        }
+        if(!skalibrowana)
+        {
+            // The approach side can be invalid next to the frame or with a
+            // particular authored pose. Retry the opposite side, never fake contact.
+            kierunekStanowiska=-kierunekStanowiska;
+            os=Vector3.Cross(kierunekStanowiska,Vector3.up);
+            miejsce=SrodekGruszki()-kierunekStanowiska*(.55f*BraxObozZawodnik.K);
+            ray=new Vector3(miejsce.x,p.y+.55f*BraxObozZawodnik.K,miejsce.z);
+            if(Physics.Raycast(ray,Vector3.down,out floor,2f*BraxObozZawodnik.K,~(1<<8),QueryTriggerInteraction.Ignore))
+            {
+                miejsce.y=floor.point.y+.025f;
+                if(ZnajdzRuchy())
+                {
+                    do
+                    {
+                        gracz.TravelTo(miejsce,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
+                        skalibrowana=KalibrujStanowisko(miejsce);
+                    }while(!skalibrowana && ZnajdzRuchy(indeksKlipu+1));
+                }
+            }
         }
         if(!skalibrowana)
         {
@@ -109,6 +130,10 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             float reach=(.25f+d*.04f)*K;
             Vector3 q=cel-kierunekStanowiska*reach+bok*(z*.035f*K);
             q.y=miejsce.y;
+            // Keep feet on real ground and reject a root intersecting equipment.
+            if(!Physics.Raycast(q+Vector3.up*.45f*K,Vector3.down,out var hit,.9f*K,~(1<<8),QueryTriggerInteraction.Ignore))continue;
+            q.y=hit.point.y+.025f;
+            if(Physics.CheckCapsule(q+Vector3.up*.33f*K,q+Vector3.up*1.50f*K,.27f*K,~(1<<8),QueryTriggerInteraction.Ignore))continue;
             float gap=float.PositiveInfinity;
             foreach(var hand in samples)gap=Mathf.Min(gap,OdlegloscOdGruszki(q+hand));
             if(gap>.065f*K)continue;
@@ -176,11 +201,25 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     }
     public bool Unik()
     {
-        if(!GotowyDoAkcji || !pierwszeRozbujanie || !brax.ZagrajTeraz("LEAN"))return false;
+        if(aktywnaSeria!=this || czekaNaKontakt || !pierwszeRozbujanie || brax.Akcja=="LEAN" || brax.Akcja.StartsWith("HIT_") || !brax.ZagrajTeraz("LEAN"))return false;
         unikNacisniety=true;return true;
     }
     Vector3 SrodekGruszki()=>kolizjaGruszki?kolizjaGruszki.transform.TransformPoint(kolizjaGruszki.center):transform.position-transform.up*dlugosc;
     float OdlegloscOdGruszki(Vector3 p)=>Vector3.Distance(kolizjaGruszki.ClosestPoint(p),p);
+    static float DodajImpuls(float speed,float omega,float sign)
+    {
+        // Every real hit adds momentum, even when the bag is already moving.
+        // Limit speed and amplitude for the existing apparatus.
+        float target=KatDocelowy*omega;
+        return Mathf.Clamp(speed+sign*.9f*target,-1.65f*target,1.65f*target);
+    }
+    bool KontaktPrzejscia(Vector3 poprzedniLokalny,Vector3 teraz,float tolerancja)
+    {
+        Vector3 start=kolizjaGruszki.transform.TransformPoint(poprzedniLokalny);
+        for(int i=0;i<=10;i++)
+            if(OdlegloscOdGruszki(Vector3.Lerp(start,teraz,i/10f))<=tolerancja)return true;
+        return false;
+    }
     void RozliczUderzenie()
     {
         if(!czekaNaKontakt)return;
@@ -196,7 +235,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         if(klatka&&kontakt)
         {
             float omega=Mathf.Sqrt(9.81f/Mathf.Max(.1f,dlugosc));
-            predkosc=Mathf.Max(predkosc,KatDocelowy*omega);
+            predkosc=DodajImpuls(predkosc,omega,1f);
             rozbujania++;pierwszeRozbujanie=true;bladRozbujania=false;ostatniImpuls=Time.time;
             przejscie=poprzedniaProba=false;czekaNaKontakt=false;
             BraxSport.Pokaz("TRAFIENIE · ROZBUJANA",1f);return;
@@ -208,6 +247,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     int uniki, bledy, seria, najlepsza, rozbujania;
     bool przejscie, trafionyWPrzejsciu, skonczone;
     Vector3 korzenSerii, glowaNeutralna, poprzedniSrodek, poprzedniaGlowa;
+    Vector3 neutralnaLokalna, glowaLokalna;
     bool poprzedniaProba;
     float ostatniImpuls;
     Transform glowa, lewa, prawa;
@@ -296,19 +336,25 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         if (odstep.sqrMagnitude > .8f*.8f) { ZakonczSerie(); return; }
         if (!poprzedniaProba)
         {
-            poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek; poprzedniaProba=true; return;
+            poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek;
+            neutralnaLokalna=kolizjaGruszki.transform.InverseTransformPoint(glowaNeutralna);
+            glowaLokalna=kolizjaGruszki.transform.InverseTransformPoint(glowaSrodek);
+            poprzedniaProba=true; return;
         }
-        float neutralna = OdlegloscOdcinka(poprzedniSrodek,srodek,glowaNeutralna);
-        float rzeczywista = OdlegloscOdcinka(poprzedniSrodek-poprzedniaGlowa,srodek-glowaSrodek,Vector3.zero);
+        float tol=.105f*BraxObozZawodnik.K;
+        bool neutralna=KontaktPrzejscia(neutralnaLokalna,glowaNeutralna,tol);
+        bool rzeczywista=KontaktPrzejscia(glowaLokalna,glowaSrodek,tol);
+        neutralnaLokalna=kolizjaGruszki.transform.InverseTransformPoint(glowaNeutralna);
+        glowaLokalna=kolizjaGruszki.transform.InverseTransformPoint(glowaSrodek);
         poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek;
         bool ruch = Mathf.Abs(predkosc)>4f;
         // One threat window per actual passage, with hysteresis at the boundary.
-        if (!przejscie && ruch && neutralna <= zasieg)
+        if (!przejscie && ruch && neutralna)
         { przejscie=true; trafionyWPrzejsciu=false; }
         if (przejscie)
         {
-            if (rzeczywista <= zasieg) trafionyWPrzejsciu=true;
-            if (Vector3.Distance(srodek,glowaNeutralna)>zasieg+.10f || !ruch)
+            if (rzeczywista) trafionyWPrzejsciu=true;
+            if (OdlegloscOdGruszki(glowaNeutralna)>tol+.10f*BraxObozZawodnik.K || !ruch)
             {
                 przejscie=false;
                 if (trafionyWPrzejsciu) { bledy++; seria=0; }
@@ -515,7 +561,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
                     float omega=Mathf.Sqrt(9.81f/Mathf.Max(.1f,dlugosc));
                     if(Mathf.Abs(kat)<.1f&&Mathf.Abs(predkosc)<.25f)os=newAxis;
                     float sign=Vector3.Dot(newAxis,os)>=0f?1f:-1f;
-                    predkosc=Mathf.Clamp(predkosc+sign*KatDocelowy*omega,-KatDocelowy*omega,KatDocelowy*omega);
+                    predkosc=DodajImpuls(predkosc,omega,sign);
                     BraxSport.Pokaz("GRUSZKA · TRAFIENIA "+ ++trafienia,1f);
                 }
             }
@@ -527,9 +573,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         Vector3 srodek=SrodekGruszki(),glowaSrodek=glowa.position+Vector3.up*(.06f*BraxObozZawodnik.K);
         float zasieg=Mathf.Max(kolizjaGruszki.bounds.extents.x,kolizjaGruszki.bounds.extents.z)+.105f*BraxObozZawodnik.K;
         bool kontakt=pierwszeRozbujanie && Mathf.Abs(predkosc)>4f &&
-            (Vector3.Distance(kolizjaGruszki.ClosestPoint(glowaSrodek),glowaSrodek)<=.105f*BraxObozZawodnik.K ||
-             (poprzedniaProba && OdlegloscOdcinka(poprzedniSrodek-poprzedniaGlowa,srodek-glowaSrodek,Vector3.zero)<=zasieg));
-        if(kontakt && !dotyka)
+            (OdlegloscOdGruszki(glowaSrodek)<=.105f*BraxObozZawodnik.K ||
+             (poprzedniaProba && KontaktPrzejscia(glowaLokalna,glowaSrodek,.105f*BraxObozZawodnik.K)));
+        if(kontakt && !dotyka && Time.time-ostatniImpuls>.25f)
         {
             if(przejscie)trafionyWPrzejsciu=true;
             brax.Reakcja("HeadHit");unikNacisniety=false;

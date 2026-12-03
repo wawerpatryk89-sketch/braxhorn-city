@@ -337,6 +337,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         // must not move the visible runner ahead/sideways independently of the capsule.
         var offset = ObozArenaWidok.Przesuniecie(c, zegar.Frame, 1);
         if (Lokomocja(c.Id)) offset.x = 0f;
+        if (Lokomocja(c.Id)) offset.z = 0f; // the controller owns both horizontal axes
         t.localPosition = offset;
         float yaw=ObozArenaWidok.ObrotY(c,1);
         if((Lokomocja(c.Id) || c.Id=="PREFIGHT_IDLE") && obrotLokomocji.TryGetValue(c.Id,out var korekta)) yaw=korekta;

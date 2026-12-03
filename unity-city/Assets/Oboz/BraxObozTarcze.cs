@@ -51,6 +51,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     readonly System.Collections.Generic.Dictionary<string,Vector3> kontaktRuntime = new System.Collections.Generic.Dictionary<string,Vector3>();
     Transform[] nogaL, nogaP; Transform biodra;     // udo, podudzie, stopa — przysiad przy niskich tarczach
     float przysiad;
+    float nastepnyRaportTarczy;
     AudioSource dzwiek; AudioClip pac;
 
     sealed class Stan { public Vector3 nadgarstek, lokiec, U, N, nadgarstek0, lokiec0, U0, N0; public Reka cel; public bool jest; }
@@ -179,8 +180,11 @@ public sealed class BraxObozTarcze : MonoBehaviour
     }
 
     public bool GotowaDoCiosu(int krok) =>
-        Trwa && gracz && !gracz.Paused && biezacy == null && pokazuje == krok &&
-        Time.time >= przejscieOd + przejscieTrwa && !nyxa.KroczyZTarczami && Quaternion.Angle(nyxa.transform.rotation,obrotNyxy)<2f && TarczaUstawiona(wolane[krok]);
+        Trwa && gracz && !gracz.Paused && biezacy == null && pokazuje == krok && krok>=0 && krok<wolane.Length && wolane[krok]!=null;
+
+    // Informational readiness, not an input lock. Only actual contact scores.
+    public bool TarczaWZasiegu(int krok) =>
+        GotowaDoCiosu(krok) && TarczaUstawiona(wolane[krok]);
 
     public void Pomylka(int krok)
     {
@@ -341,7 +345,19 @@ public sealed class BraxObozTarcze : MonoBehaviour
             krok=korzen+dir*r;
         }
         else krok=Vector3.MoveTowards(kotwicaNyxy,celKroku,step);
+        // Sweep the existing NPC body against scenery (not Brax's layer).
+        // A blocked step leaves Nyxa in a safe position rather than teleporting.
         krok=Podloga(krok);
+        Vector3 od=kotwicaNyxy, delta=krok-od;
+        Vector3 horizontal=Vector3.ProjectOnPlane(delta,Vector3.up);
+        float radius=.29f*K;
+        if(horizontal.sqrMagnitude>.000001f)
+        {
+            Vector3 low=od+Vector3.up*(radius+.03f*K);
+            Vector3 high=od+Vector3.up*(1.78f*K-radius);
+            if(Physics.CapsuleCast(low,high,radius,horizontal.normalized,out var przeszkoda,horizontal.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
+                krok=Podloga(od+horizontal.normalized*Mathf.Max(0f,przeszkoda.distance-.025f*K));
+        }
         nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f ||
             Vector3.ProjectOnPlane(krok-celKroku,Vector3.up).sqrMagnitude > .0001f;
         kotwicaNyxy = krok;
@@ -373,9 +389,12 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (pokazuje >= 0 && biezacy == null && Time.time > przejscieOd + przejscieTrwa + 1.5f &&
             !nyxa.KroczyZTarczami && Quaternion.Angle(nyxa.transform.rotation,obrotNyxy)<2f && !TarczaUstawiona(wolane[pokazuje]))
         {
-            Debug.LogError("BRAXHORN_OBOZ_TARCZE poza nie osiagnela celu " + wolane[pokazuje]?.id);
-            BraxSport.Pokaz("BŁĄD USTAWIENIA TARCZY", 3f);
-            BraxMinigra.Przerwij();
+            if(Time.time>=nastepnyRaportTarczy)
+            {
+                nastepnyRaportTarczy=Time.time+2f;
+                Debug.LogWarning("BRAXHORN_OBOZ_TARCZE poza nie osiagnela celu " + wolane[pokazuje]?.id);
+                BraxSport.Pokaz("USTAW SIĘ NAPRZECIW TARCZY",1.2f);
+            }
         }
     }
 

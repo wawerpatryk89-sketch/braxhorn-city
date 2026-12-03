@@ -54,7 +54,7 @@ public static class BraxObozActors
             info.npcs = Array.Empty<BraxObozNpc>();
             BraxObozServices.BindPlayer(info);
             foreach (var gate in info.GetComponentsInChildren<BraxObozSlidingGate>(true)) gate.player = player;
-            player.ConfigureCamera(3.6f, body.height * .62f);
+            player.ConfigureCamera(BraxKameraStandard.Pieszo, 1.65f);
             var camera = new GameObject("Main Camera"); camera.tag = "MainCamera";
             player.view = camera.AddComponent<Camera>(); player.view.nearClipPlane = .1f; player.view.farClipPlane = 600; player.view.fieldOfView = 58;
             camera.AddComponent<AudioListener>();
