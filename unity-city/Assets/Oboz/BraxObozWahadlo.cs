@@ -133,7 +133,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             // Keep feet on real ground and reject a root intersecting equipment.
             if(!Physics.Raycast(q+Vector3.up*.45f*K,Vector3.down,out var hit,.9f*K,~(1<<8),QueryTriggerInteraction.Ignore))continue;
             q.y=hit.point.y+.025f;
-            if(Physics.CheckCapsule(q+Vector3.up*.33f*K,q+Vector3.up*1.50f*K,.27f*K,~(1<<8),QueryTriggerInteraction.Ignore))continue;
+            if(Physics.CheckCapsule(q+Vector3.up*.33f*K,q+Vector3.up*1.50f*K,.27f*K,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))continue;
             float gap=float.PositiveInfinity;
             foreach(var hand in samples)gap=Mathf.Min(gap,OdlegloscOdGruszki(q+hand));
             if(gap>.065f*K)continue;
@@ -199,9 +199,10 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         czekaNaKontakt=true;czasCiosu=Time.time;poprzedniaPiesc=piesc.position;poprzedniSrodekCiosu=SrodekGruszki();
         return true;
     }
+    bool GotowyDoUniku=>aktywnaSeria==this && !czekaNaKontakt && pierwszeRozbujanie && brax.Akcja!="LEAN" && !brax.Akcja.StartsWith("HIT_");
     public bool Unik()
     {
-        if(aktywnaSeria!=this || czekaNaKontakt || !pierwszeRozbujanie || brax.Akcja=="LEAN" || brax.Akcja.StartsWith("HIT_") || !brax.ZagrajTeraz("LEAN"))return false;
+        if(!GotowyDoUniku || !brax.ZagrajTeraz("LEAN"))return false;
         unikNacisniety=true;return true;
     }
     Vector3 SrodekGruszki()=>kolizjaGruszki?kolizjaGruszki.transform.TransformPoint(kolizjaGruszki.center):transform.position-transform.up*dlugosc;
@@ -397,7 +398,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         bool old=GUI.enabled;
         GUI.enabled=old&&GotowyDoAkcji;
         if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.36f,h*.13f),"UDERZ",h))Uderz();
-        GUI.enabled=old&&GotowyDoAkcji&&pierwszeRozbujanie&&!bladRozbujania;
+        GUI.enabled=old&&GotowyDoUniku;
         if(Przycisk(new Rect(r.xMax-h*.40f,r.yMax-h*.18f,h*.36f,h*.13f),"UNIK",h))Unik();
         GUI.enabled=old;
     }

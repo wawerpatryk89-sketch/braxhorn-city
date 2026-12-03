@@ -186,6 +186,9 @@ public sealed class BraxMinigra : MonoBehaviour
                 komunikat == "DOBRZE!" ? BraxGui.Akcent : BraxGui.Trafienie);
         if (krok < 0 || !tarcze) return;
         int kategoria = kombo[krok] / 2;
+        if(!tarcze.TarczaWZasiegu(krok) && !czekaNaCios)
+            BraxGui.Napis(new Rect(safe.xMin+s*.35f,safe.yMin+s*.11f,s*.7f,s*.06f),
+                "TARCZA POZA ZASIĘGIEM",BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Szary);
         bool dostepne = !czekaNaCios && tarcze.GotowaDoCiosu(krok);
         bool poprzednie = GUI.enabled; GUI.enabled = poprzednie && dostepne;
         // Exactly two equally styled choices; neither gives away the correct strike.

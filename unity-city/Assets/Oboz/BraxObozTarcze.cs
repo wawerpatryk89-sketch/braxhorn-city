@@ -355,7 +355,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         {
             Vector3 low=od+Vector3.up*(radius+.03f*K);
             Vector3 high=od+Vector3.up*(1.78f*K-radius);
-            if(Physics.CapsuleCast(low,high,radius,horizontal.normalized,out var przeszkoda,horizontal.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
+            if(Physics.CapsuleCast(low,high,radius,horizontal.normalized,out var przeszkoda,horizontal.magnitude,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))
                 krok=Podloga(od+horizontal.normalized*Mathf.Max(0f,przeszkoda.distance-.025f*K));
         }
         nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f ||
