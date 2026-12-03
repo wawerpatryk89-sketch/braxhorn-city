@@ -164,7 +164,7 @@ public sealed class BraxMinigra : MonoBehaviour
 
     static Rect LewyCios(Rect safe,float s) => new Rect(safe.xMax-s*.86f,safe.yMax-s*.16f,s*.39f,s*.12f);
     static Rect PrawyCios(Rect safe,float s) => new Rect(safe.xMax - s * .43f, safe.yMax - s * .16f, s * .39f, s * .12f);
-    static Rect KoniecTarcz(Rect safe,float s) => new Rect(safe.xMax - s * .28f, safe.yMin + s * .03f, s * .25f, s * .08f);
+    static Rect KoniecTarcz(Rect safe,float s) => new Rect(safe.xMax - s * .43f, safe.yMin + s * .03f, s * .25f, s * .08f);
     public static bool DotykTarcz(Vector2 p)
     {
         var safe=BraxGui.BezpiecznyProstokat();

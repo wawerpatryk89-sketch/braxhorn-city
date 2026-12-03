@@ -180,7 +180,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     public bool GotowaDoCiosu(int krok) =>
         Trwa && gracz && !gracz.Paused && biezacy == null && pokazuje == krok &&
-        Time.time >= przejscieOd + przejscieTrwa && !nyxa.KroczyZTarczami && TarczaUstawiona(wolane[krok]);
+        Time.time >= przejscieOd + przejscieTrwa && !nyxa.KroczyZTarczami && Quaternion.Angle(nyxa.transform.rotation,obrotNyxy)<2f && TarczaUstawiona(wolane[krok]);
 
     public void Pomylka(int krok)
     {
@@ -327,10 +327,30 @@ public sealed class BraxObozTarcze : MonoBehaviour
         prawo = Vector3.Cross(Vector3.up,przod);
         obrotNyxy = Quaternion.LookRotation(prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z);
         Vector3 celKroku = PozycjaNyxy();
-        Vector3 krok = Vector3.MoveTowards(kotwicaNyxy,celKroku,5.5f*K*dt);
-        nyxa.KroczyZTarczami = (krok-kotwicaNyxy).sqrMagnitude > .000001f || (krok-celKroku).sqrMagnitude > .0001f;
-        kotwicaNyxy = Podloga(krok);
-        nyxa.UstawNaMacie(kotwicaNyxy, obrotNyxy);
+        // Follow around Brax, rather than cutting through his body when he turns.
+        Vector3 radial=Vector3.ProjectOnPlane(kotwicaNyxy-korzen,Vector3.up);
+        Vector3 desired=Vector3.ProjectOnPlane(celKroku-korzen,Vector3.up);
+        float step=5.5f*K*dt;
+        Vector3 krok;
+        if(radial.sqrMagnitude>.0001f && desired.sqrMagnitude>.0001f)
+        {
+            float r=Mathf.MoveTowards(radial.magnitude,desired.magnitude,step*.5f);
+            float angle=Vector3.SignedAngle(radial,desired,Vector3.up);
+            float maxAngle=step*.5f/Mathf.Max(.3f*K,r)*Mathf.Rad2Deg;
+            Vector3 dir=Quaternion.AngleAxis(Mathf.Clamp(angle,-maxAngle,maxAngle),Vector3.up)*radial.normalized;
+            krok=korzen+dir*r;
+        }
+        else krok=Vector3.MoveTowards(kotwicaNyxy,celKroku,step);
+        krok=Podloga(krok);
+        nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f ||
+            Vector3.ProjectOnPlane(krok-celKroku,Vector3.up).sqrMagnitude > .0001f;
+        kotwicaNyxy = krok;
+        // While following, face Brax; settle into the calibrated stance on arrival.
+        Vector3 doBraxa=Vector3.ProjectOnPlane(korzen-kotwicaNyxy,Vector3.up);
+        Quaternion docelowyObrot=nyxa.KroczyZTarczami && doBraxa.sqrMagnitude>.001f
+            ? Quaternion.LookRotation(doBraxa) : obrotNyxy;
+        nyxa.UstawNaMacie(kotwicaNyxy, Quaternion.RotateTowards(nyxa.transform.rotation,docelowyObrot,720f*dt));
+        gracz.AktualizujCelKameryTarcz(kotwicaNyxy);
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
         // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie
         przysiad = Mathf.Lerp(przysiadStart, c != null ? c.przysiad : 0f, f);
@@ -351,7 +371,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, ugP + .025f * odskokP * (1f - faza) - wysP, f);
         RozliczCiosPoUstawieniuTarcz();
         if (pokazuje >= 0 && biezacy == null && Time.time > przejscieOd + przejscieTrwa + 1.5f &&
-            !nyxa.KroczyZTarczami && !TarczaUstawiona(wolane[pokazuje]))
+            !nyxa.KroczyZTarczami && Quaternion.Angle(nyxa.transform.rotation,obrotNyxy)<2f && !TarczaUstawiona(wolane[pokazuje]))
         {
             Debug.LogError("BRAXHORN_OBOZ_TARCZE poza nie osiagnela celu " + wolane[pokazuje]?.id);
             BraxSport.Pokaz("BŁĄD USTAWIENIA TARCZY", 3f);

@@ -147,14 +147,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     public void LookInput(string values)
     {
-        if(paused || (ruchy!=null && (kameraTarcz || ruchy.Przejete || kameraGruszki)))return;var p=values.Split(',');
+        if(paused || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dx) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dy))
         {yaw-=dx*.22f;pitch=Mathf.Clamp(pitch+dy*.16f,-32f,70f);lastLook=Time.unscaledTime;}   // 1.11: kamera wyżej w górę (patrzenie na budynki, niebo) i bardziej z góry
     }
     // Obrót kamery palcem bez napisów (sterowanie dotykowe APK, build 14): stopnie w poziomie i w pionie, bez alokacji.
     public void LookDelta(float dYaw,float dPitch)
     {
-        if(paused || (ruchy!=null && (kameraTarcz || ruchy.Przejete || kameraGruszki)))return;
+        if(paused || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;
         // Identical free-look input to Miasto R1 and Miasto Mistrzow.
         yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;
     }
@@ -518,12 +518,16 @@ public sealed class BraxGymPlayer : MonoBehaviour
         camNear=-1f;camPrevOk=false;joyHeld=false;
         distance=Mathf.Max(5.8f,defaultCameraDistance+1.2f);
         celKameryTarcz=przod*.9f;
-        // Fixed perspective three-quarter view for both full bodies and the pads.
+        // Initial three-quarter perspective; the player can orbit freely during pads.
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
         yaw=Quaternion.LookRotation(-przod).eulerAngles.y+45f;
         pitch=12f;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
         UpdateCamera(1f);
+    }
+    public void AktualizujCelKameryTarcz(Vector3 partner)
+    {
+        if(kameraTarcz)celKameryTarcz=Vector3.ProjectOnPlane(partner-transform.position,Vector3.up)*.5f;
     }
     public void WylaczKamereTarcz()
     {
