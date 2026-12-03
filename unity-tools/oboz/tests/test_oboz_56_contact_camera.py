@@ -21,7 +21,7 @@ class Camp56(unittest.TestCase):
         self.assertIn('brax.Reakcja("HeadHit")',src("Oboz/BraxObozWahadlo.cs"))
     def test_repetition_requires_rope_or_grip(self):
         s=src("Oboz/BraxObozCwiczenie.cs")
-        self.assertIn("LinkaPodStopa(stopaL,palecL,podeszwaL) && LinkaPodStopa(stopaP,palecP,podeszwaP)",s)
+        self.assertIn("przeszlaPodObiema=przeszlaPodLewa && przeszlaPodPrawa;",s)
         self.assertIn("if(!przeszlaPodObiema)",s)
         self.assertIn("czasBezChwytu > .12f",s)
         self.assertIn("DlugoscKrzywejSkakanki(m,obrotSkakanki,false)",s)
