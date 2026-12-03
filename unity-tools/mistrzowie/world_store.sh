@@ -68,9 +68,13 @@ case "$mode" in
       comm -13 "$before" "$work/after.txt" | awk '!/^Assets\/StreamingAssets\//' | tr '\n' '\0'
       printf 'mistrzowie-swiat-gotowy.txt\0mistrzowie-swiat-usuniete.txt\0mistrzowie-swiat-pbr.sha256\0mistrzowie-swiat-pbr-expected.txt\0'; } | sort -zu > "$work/files"
     files=$(tr -cd '\0' < "$work/files" | wc -c)
-    tar --null -T "$work/files" -cf - | zstd -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -out "$work/archive.enc"
     run="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
-    (cd "$work" && split -b "${WORLD_PART_SIZE:-1900m}" -d -a 2 archive.enc "$name-$run.part" && rm -f archive.enc)
+    # Build 77 (3.12.2026): the world was built and then lost - "split: ...part10: No space left on device". The archive
+    # (over 20 GB) was written whole and THEN cut into parts, so it needed its size twice on a disk with 43 GB free. It is
+    # now cut while it is written: one copy on the disk (pipefail: any stage failing fails the save).
+    df -h "$work" | tail -1
+    tar --null -T "$work/files" -cf - | zstd -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ |
+      (cd "$work" && split -b "${WORLD_PART_SIZE:-1900m}" -d -a 2 - "$name-$run.part")
     (cd "$work" && { echo "# key $key"; echo "# files $files"; sha256sum "$name-$run".part*; } > "$name.sha256")
     if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
       gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "Miasto Mistrzów — zapisany świat buildu (zaszyfrowany)" \
@@ -112,7 +116,8 @@ case "$mode" in
     fi
     echo "BRAX_PBR_INTEGRITY checkpoint verified"
     restored=$(cd "$work/x" && find . -type f | wc -l)
-    cp -a "$work/x/." "$project/"
+    # moved file by file (never the decoded world twice on the disk - build 77 ran out of space on the save side)
+    if command -v rsync >/dev/null 2>&1; then rsync -a --remove-source-files "$work/x/" "$project/"; else cp -a "$work/x/." "$project/"; fi
     removed=0
     while IFS= read -r f; do
       [[ -n "$f" && "$f" != *..* ]] || continue

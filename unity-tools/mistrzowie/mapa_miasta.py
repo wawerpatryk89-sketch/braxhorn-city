@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""MIASTO MISTRZÓW - mapa z góry: co jest zbudowane, a co jest wolnym placem (właściciel 3.12.2026 00:20 "Zrób mi mapę z
+góry całego miasta. Widzicie, ile jest placu wolnego, co mam zbudowane").
+
+    python3 mapa_miasta.py WYNIK.png
+
+To rysunek z liczb, z których gra buduje rejon (te same stałe co w kodzie Unity), NIE zdjęcie z gry:
+  - ulice: layout.py (X_ROADS, Z_ROADS), region: BraxChampionsHorizon (x 0..1200, z -500..1000, nabrzeże z -150),
+  - działki planu: plan_inventory.json (32 działki),
+  - zbudowane obiekty i ich tereny: stałe X0/X1/Z0/Z1 klas BraxChampions* (Aquapark, Puls, SalonAuto, D2, G1, E1, TorKladow,
+    KlubKladow, Bunkier, WilleDzialki, port_layout) - przepisane niżej z nazwą klasy przy każdym.
+Wolne = działka planu, na której gra niczego nie stawia, albo teren kwartału poza terenami zbudowanych obiektów (trawa,
+drzewa). Wypisuje powierzchnie kwartałów: zabudowane / wolne. Nie uruchamia Unity ani buildu."""
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+from shapely.geometry import box
+from shapely.ops import unary_union
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from layout import X_ROADS, Z_ROADS, METRO  # noqa: E402
+
+PLAN = {b["id"]: b for b in json.loads((HERE / "plan_inventory.json").read_text(encoding="utf-8"))["buildings"]}
+
+
+def dzialka(i):
+    b = PLAN[i]
+    return (b["x"] - b["w"] / 2, b["x"] + b["w"] / 2, b["z"] - b["d"] / 2, b["z"] + b["d"] / 2)
+
+
+# ---- zbudowane: (nazwa na mapie, budynek x0 x1 z0 z1, teren x0 x1 z0 z1 albo None, klasa w kodzie)
+ZBUDOWANE = [
+    ("A1 ARENA", dzialka("A1"), None, "BraxChampionsArena"),
+    ("T03\nSOBCZAK", dzialka("T03"), None, "BraxChampionsHotelSobczakT03"),
+    ("T04", dzialka("T04"), None, "BraxChampionsApartments"), ("T05", dzialka("T05"), None, "BraxChampionsApartments"),
+    ("T06", dzialka("T06"), None, "BraxChampionsApartments"), ("T07", dzialka("T07"), None, "BraxChampionsApartments"),
+    ("T08", dzialka("T08"), None, "BraxChampionsWiezowce"), ("T09", dzialka("T09"), None, "BraxChampionsWiezowce"),
+    ("T10", dzialka("T10"), None, "BraxChampionsWiezowce"), ("T12", dzialka("T12"), None, "BraxChampionsWiezowce"),
+    ("T13", dzialka("T13"), None, "BraxChampionsWiezowce"),
+    ("T11 KASYNO\nWAWER", dzialka("T11"), None, "BraxChampionsCasinoT11"),
+    ("G1 GALERIA\n+ KINO", dzialka("G1"), (817, 1113, 87, 313), "BraxChampionsG1 (G1Site)"),
+    ("D2 DWORZEC", (180, 290, 105, 165), (95, 375, 87, 204), "BraxChampionsD2 (Site)"),
+    ("E1 ROZRYWKA", dzialka("E1"), (466, 594, -53, 53), "BraxChampionsE1 (Site)"),
+    ("AQUAPARK", (426, 632, 87, 313), (426, 632, 87, 313), "BraxChampionsAquapark"),
+    ("PULS\ndyskoteka", (690, 750, 105, 153), (683, 783, 87, 165), "BraxChampionsPuls"),
+    ("SALON AUT", (1040, 1102, 262, 302), (1015, 1113, 255, 313), "BraxChampionsSalonAuto"),
+    ("KLUB KŁADÓW", (-76, -63, 938, 1000), (-160, -30, 926, 1008), "BraxChampionsKlubKladow / TorKladow (paddock, parking)"),
+]
+SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exteriors.py")]            # an exterior shell only
+TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las
+BUNKIER = (-445, -379, 797, 827)                                                                # BraxChampionsBunkier: hala pod ziemią
+WILLE = [("WILLA\nWZGÓRZE", (470, 830, 1000, 1400)), ("WILLA\nWYSPA", (572, 852, -780, -510)), ("WILLA\nNABRZEŻE", (1200, 1350, -215, 60))]
+WOLNE = ["A2", "H1", "H2", "H3", "H4", "G2", "DB", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19", "T20"]
+REGION = (0, 1200, -110, 1000)                                                                  # land of the street grid (the quay z -150)
+
+KOL = dict(morze="#8cc0cf", lad="#e9efe2", ulica="#8a9296", teren="#bfe3b4", budynek="#2f8f4e", skorupa="#e09b3d", wolne="#ffffff",
+           las="#9fc79a", plaza="#ecd9a8", prom="#d9cdb8", zajete="#c9c9c9")
+
+
+def main(out):
+    fig, ax = plt.subplots(figsize=(10.8, 13.2), dpi=150)
+    ax.set_facecolor("#d9d6cc")                                             # poza rejonem (ląd, horyzont)
+    def r(x0, x1, z0, z1, **kw):
+        ax.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, **kw))
+    def t(x, z, s, **kw):
+        ax.text(x, z, s, ha="center", va="center", **kw)
+    # the sea south of the quay, the land, the seafront
+    r(-560, 1380, -810, -110, fc=KOL["morze"], ec="none", zorder=0)
+    r(0, 1200, -110, 1000, fc=KOL["lad"], ec="none", zorder=1)
+    r(50, 1150, -150, -110, fc=KOL["prom"], ec="none", zorder=1); t(420, -131, "PROMENADA", fontsize=7, color="#5b4a2c", zorder=6)
+    r(50, 700, -280, -150, fc=KOL["plaza"], ec="none", zorder=1); t(375, -215, "PLAŻA", fontsize=11, color="#7a6230", zorder=6)
+    r(740, 1150, -446, -150, fc="#a9d3df", ec="#5f8f9c", lw=.8, ls="--", zorder=1); t(930, -300, "MARINA / PORT\njachty, prom,\nwycieczkowce", fontsize=8, color="#1d4b59", zorder=6)
+    # the quad track's forest, the villas' plots
+    r(*TOR, fc=KOL["las"], ec="#4d7a4a", lw=1, zorder=1)
+    t(-300, 720, "TOR KŁADÓW + LAS", fontsize=10, color="#234a22", weight="bold", zorder=6)
+    r(*BUNKIER, fc="#5a5a5a", ec="black", lw=.8, zorder=4); t(-412, 845, "STAJNIA PRL\n(bunkier pod ziemią)", fontsize=6.5, color="black", zorder=6)
+    for nazwa, (x0, x1, z0, z1) in WILLE:
+        r(x0, x1, z0, z1, fc=KOL["teren"], ec="#2f8f4e", lw=1, zorder=1); t((x0 + x1) / 2, (z0 + z1) / 2, nazwa, fontsize=8, color="#14401f", weight="bold", zorder=6)
+    # streets
+    for x in X_ROADS: r(x - 17, x + 17, -110, 1000, fc=KOL["ulica"], ec="none", zorder=2)
+    for z in Z_ROADS: r(0, 1200, z - 17, z + 17, fc=KOL["ulica"], ec="none", zorder=2)
+    # built: sites then buildings
+    tereny = []
+    for nazwa, bud, teren, _ in ZBUDOWANE:
+        if teren: r(*teren, fc=KOL["teren"], ec="#2f8f4e", lw=.6, zorder=3); tereny.append(box(teren[0], teren[2], teren[1], teren[3]))
+        tereny.append(box(bud[0], bud[2], bud[1], bud[3]))
+    for nazwa, bud, teren, _ in ZBUDOWANE:
+        r(*bud, fc=KOL["budynek"], ec="#0f4a22", lw=.8, zorder=4)
+        maly = (bud[1] - bud[0]) < 70
+        t((bud[0] + bud[1]) / 2, (bud[2] + bud[3]) / 2, nazwa, fontsize=5.6 if maly else 7, color="white", weight="bold", zorder=6)
+    for nazwa, bud, _ in SKORUPA:
+        r(*bud, fc=KOL["skorupa"], ec="#7a4a0a", lw=.8, zorder=4); t((bud[0] + bud[1]) / 2, (bud[2] + bud[3]) / 2, nazwa, fontsize=6, color="black", weight="bold", zorder=6)
+        tereny.append(box(bud[0], bud[2], bud[1], bud[3]))
+    zab = unary_union(tereny)
+    # the plan's plots nothing stands on
+    wolne_pole = 0.0; wolne = []; zajete = []
+    for i in WOLNE:
+        x0, x1, z0, z1 = dzialka(i); p = box(x0, z0, x1, z1); czesc = p.intersection(zab).area / p.area
+        if czesc > .3:
+            zajete.append(i); r(x0, x1, z0, z1, fc="none", ec="#444", lw=.8, ls=":", zorder=5)
+            t((x0 + x1) / 2, z1 + 9 if i != "T16" else z0 - 9, i + " (zajęta)", fontsize=5, color="#333", zorder=6)
+            continue
+        wolne.append(i); wolne_pole += p.area
+        r(x0, x1, z0, z1, fc=KOL["wolne"], ec="#c22", lw=1.3, ls="--", zorder=4)
+        b = PLAN[i]; maly = b["w"] < 100
+        t(b["x"], b["z"], i + "\nWOLNE" if maly else i + " — WOLNE\n" + b["name"].title(), fontsize=5.4 if maly else 7.5, color="#b01515", weight="bold", zorder=6)
+    for m in METRO:
+        ax.plot(m["x"], m["z"], "o", ms=5, mfc="#2452b3", mec="white", mew=.8, zorder=7); ax.text(m["x"] + 9, m["z"] + 9, m["id"], fontsize=5.5, color="#2452b3", weight="bold", zorder=7)
+    # the blocks between the streets: built / free
+    xs = [0] + X_ROADS + [1200]; zs = [-110] + Z_ROADS + [1000]; razem = 0.0; wolne_kw = 0.0; wiersze = []
+    for a in range(len(xs) - 1):
+        for b in range(len(zs) - 1):
+            x0 = xs[a] + (17 if a > 0 else 0); x1 = xs[a + 1] - (17 if a < len(xs) - 2 else 0)
+            z0 = zs[b] + (17 if b > 0 else 0); z1 = zs[b + 1] - (17 if b < len(zs) - 2 else 0)
+            if x1 - x0 < 5 or z1 - z0 < 5: continue
+            k = box(x0, z0, x1, z1); zaj = k.intersection(zab).area; razem += k.area; wolne_kw += k.area - zaj
+            wiersze.append((x0, x1, z0, z1, k.area, zaj))
+            if k.area > 30000:
+                ax.text(x0 + 6, z0 + 6, "wolne %d%%" % round(100 * (k.area - zaj) / k.area), fontsize=5.5, color="#555", zorder=6, style="italic")
+    ax.text(600, 1470, "MIASTO MISTRZÓW — z góry", ha="center", fontsize=17, weight="bold", color="#10202b")
+    ax.text(600, 1430, "rysunek z liczb, z których gra buduje rejon (nie zdjęcie z gry) · północ u góry · siatka co 100 m", ha="center", fontsize=7.5, color="#10202b")
+    leg = [(KOL["budynek"], "zbudowany budynek"), (KOL["teren"], "teren zbudowanego obiektu (parking, plac, ogród, basen)"), (KOL["skorupa"], "sama bryła z zewnątrz, bez środka"),
+           (KOL["wolne"], "WOLNA działka z planu (czerwona ramka)"), (KOL["lad"], "teren bez zabudowy (trawa, drzewa)"), (KOL["ulica"], "ulice"), (KOL["las"], "tor kładów i las"), ("#d9d6cc", "poza rejonem")]
+    for n, (kol, opis) in enumerate(leg):
+        r(-520, -480, 560 - n * 62, 600 - n * 62, fc=kol, ec="#c22" if "WOLNA" in opis else "#333", lw=1 if "WOLNA" in opis else .5, ls="--" if "WOLNA" in opis else "-", zorder=6)
+        ax.text(-465, 580 - n * 62, opis, fontsize=6.2, va="center", color="#10202b", zorder=6)
+    ax.text(-520, 40, "W kwartałach między ulicami:\n  razem %.1f ha\n  zabudowane (z terenami) %.1f ha\n  WOLNE %.1f ha (%d%%)\n\nWolne działki planu: %d\n  %s\n  razem %.1f ha" %
+            (razem / 1e4, (razem - wolne_kw) / 1e4, wolne_kw / 1e4, round(100 * wolne_kw / razem), len(wolne), ", ".join(wolne[:8]) + ",\n  " + ", ".join(wolne[8:]), wolne_pole / 1e4),
+            fontsize=7, va="top", color="#10202b", zorder=6, bbox=dict(fc="white", ec="#888", lw=.5, alpha=.92))
+    ax.set_xlim(-560, 1380); ax.set_ylim(-810, 1500); ax.set_aspect("equal")
+    ax.set_xticks(range(-500, 1400, 100)); ax.set_yticks(range(-800, 1500, 100)); ax.tick_params(labelsize=4.5, length=2)
+    ax.grid(True, color="white", lw=.25, alpha=.5, zorder=0)
+    fig.tight_layout(pad=.4); fig.savefig(out); plt.close(fig)
+    print("MAPA %s: kwartały %.1f ha, zabudowane %.1f ha, wolne %.1f ha (%d%%); wolne działki planu %d = %.1f ha: %s; zajęte: %s" %
+          (out, razem / 1e4, (razem - wolne_kw) / 1e4, wolne_kw / 1e4, round(100 * wolne_kw / razem), len(wolne), wolne_pole / 1e4, " ".join(wolne), " ".join(zajete)))
+    for x0, x1, z0, z1, pole, zaj in wiersze:
+        if pole > 30000: print("   kwartał x %4d..%4d z %4d..%4d: %.1f ha, wolne %d%%" % (x0, x1, z0, z1, pole / 1e4, round(100 * (pole - zaj) / pole)))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "mapa_miasta.png")

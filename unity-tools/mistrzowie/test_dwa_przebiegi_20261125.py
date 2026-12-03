@@ -365,3 +365,16 @@ class KlasykiWBunkrze(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ZapisBezDrugiejKopii(unittest.TestCase):
+    """Build 77 (3.12.2026): świat zbudowany i stracony - "split: ...part10: No space left on device". Archiwum (ponad 20 GB)
+    powstawało w całości, a dopiero potem było cięte na części: dwa razy swój rozmiar na dysku z 43 GB wolnego."""
+
+    def test_the_archive_is_cut_while_it_is_written(self):
+        self.assertNotIn("archive.enc", STORE)
+        self.assertIn('openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ |\n      (cd "$work" && split -b "${WORLD_PART_SIZE:-1900m}" -d -a 2 - "$name-$run.part")', STORE)
+        self.assertIn("set -euo pipefail", STORE)                            # a failing stage of the pipe fails the save
+
+    def test_the_restored_world_is_moved_not_copied(self):
+        self.assertIn('rsync -a --remove-source-files "$work/x/" "$project/"', STORE)
