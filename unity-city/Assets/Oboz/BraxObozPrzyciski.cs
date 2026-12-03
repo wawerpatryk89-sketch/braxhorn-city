@@ -43,7 +43,9 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     // Dotyk na przyciskach walki, na panelu planu / zawodnika albo w czasie minigry nie rusza joysticka ani kamery.
     bool Zajety(Vector2 p)
     {
-        if (BraxMinigra.Trwa || Zaslona) return true;
+        if (Zaslona) return true;
+        if (BraxMinigra.TarczeTrwaja) return BraxMinigra.DotykTarcz(p);
+        if (BraxMinigra.Trwa) return true;
         if (BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) return true;
         if (plan && plan.Zajmuje(p)) return true;
         if (!(walka && walka.Aktywna) && (BraxDotyk.W(p, BraxStatystykiHud.Obszar) || BraxDotyk.W(p, BraxStatystykiHud.ObszarPanelu))) return true;
@@ -95,7 +97,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
         // Obóz ma tylko własne przyciski walki — stare nigdy.
         BraxTouchControls.WlasneCiosy = true;
-        BraxTouchControls.BezJoysticka = ring || BraxObozCwiczenie.Trwa || BraxMinigra.TarczeTrwaja || BraxObozWahadlo.Trwa;
+        BraxTouchControls.BezJoysticka = ring || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa;
         if (!aktywne) return;
         Uklad();
         for (int i = 0; i < Input.touchCount; i++)

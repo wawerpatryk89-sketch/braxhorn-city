@@ -91,7 +91,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         if (!exercising)return;
         if (!BraxMinigra.Trwa) { exercising=false; return; }          // przerwana przyciskiem PRZERWIJ
-        if (!player || player.Paused || !Nearby(player.transform.position))
+        if (!player || player.Paused || (!BraxMinigra.TarczeTrwaja && !Nearby(player.transform.position)))
         {
             exercising=false;
             BraxMinigra.Przerwij();

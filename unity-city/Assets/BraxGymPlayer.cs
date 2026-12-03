@@ -254,6 +254,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             return;
         }
         bool acting=ruchy!=null?ruchy.Zajete:Time.time<actionEnd;
+        if (ruchy!=null && BraxMinigra.TarczeTrwaja) acting=false;
         bool jumping=ruchy==null&&acting&&action=="Jump";   // w skoku: pęd zostaje, sterowanie lekkie
         float mag=move.magnitude;   // 1.11: chód przy lekkim wychyleniu (0.9–2.1 m/s), płynnie w bieg przy mocnym (do 5.2 m/s), bez przycisku BIEG
         float naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(.9f,2.1f,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(2.1f,5.2f,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):2.1f);

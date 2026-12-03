@@ -47,6 +47,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     Transform[] rekaL, rekaP;                       // ramię, przedramię, dłoń
     Quaternion dlonL, dlonP;                        // układ dłoni w kości dłoni: +z = środek dłoni, +y = palce
     Quaternion obrotNyxy;
+    Vector3 kotwicaNyxy;
     Transform[] nogaL, nogaP; Transform biodra;     // udo, podudzie, stopa — przysiad przy niskich tarczach
     float przysiad;
     AudioSource dzwiek; AudioClip pac;
@@ -92,14 +93,12 @@ public sealed class BraxObozTarcze : MonoBehaviour
             Debug.LogError("BRAXHORN_OBOZ_TARCZE brak skalibrowanego zestawu 6 ciosow");
             return;
         }
-        if (!nyxa.Lapy(PozycjaNyxy(), patrzy)) return;
+        kotwicaNyxy = PozycjaNyxy();
+        if (!nyxa.Lapy(kotwicaNyxy, patrzy)) return;
         rekaL = Reka_("Left", out dlonL); rekaP = Reka_("Right", out dlonP);
         if (rekaL == null || rekaP == null) { nyxa.KoniecLap(); return; }
         nogaL = Noga("Left"); nogaP = Noga("Right"); biodra = nyxa.Kosc("mixamorigHips"); przysiad = 0f;
         Trwa = true; BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = true;
-        // TravelTo(…, yaw): gracz patrzy w stronę yaw+180 — tu przodem do Nyxy.
-        gracz.TravelTo(korzen + Vector3.up * .02f, Quaternion.LookRotation(-przod).eulerAngles.y);
-        gracz.UstawKamereTarcz(przod);
         pokazuje = -1; biezacy = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false;
     }
 
@@ -295,6 +294,14 @@ public sealed class BraxObozTarcze : MonoBehaviour
         // krok bliżej / dalej i w bok pod cios (hak: bokiem do pięści, kopnięcie niskie: z boku toru nogi), potem z powrotem
         dNyxy = Mathf.Lerp(dStart, c != null ? c.d : BraxObozTarczeDane.DGardy, f);
         zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);
+        Vector3 doStacji = Vector3.ProjectOnPlane(kotwicaNyxy - gracz.transform.position, Vector3.up);
+        if (doStacji.sqrMagnitude > .0001f)
+        {
+            przod = doStacji.normalized;
+            prawo = Vector3.Cross(Vector3.up, przod);
+            obrotNyxy = Quaternion.LookRotation(prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z);
+        }
+        korzen = kotwicaNyxy - (prawo * BraxObozTarczeDane.ZNyxy + przod * BraxObozTarczeDane.DGardy) * K;
         nyxa.UstawNaMacie(PozycjaNyxy(), obrotNyxy);
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
         // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie

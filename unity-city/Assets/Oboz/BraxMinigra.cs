@@ -162,12 +162,23 @@ public sealed class BraxMinigra : MonoBehaviour
         else { krok = -1; nastepny = Time.unscaledTime + .6f; }
     }
 
+    static Rect LewyCios(Rect safe,float s) => new Rect(safe.xMax-s*.86f,safe.yMax-s*.16f,s*.39f,s*.12f);
+    static Rect PrawyCios(Rect safe,float s) => new Rect(safe.xMax - s * .43f, safe.yMax - s * .16f, s * .39f, s * .12f);
+    static Rect KoniecTarcz(Rect safe,float s) => new Rect(safe.xMax - s * .28f, safe.yMin + s * .03f, s * .25f, s * .08f);
+    public static bool DotykTarcz(Vector2 p)
+    {
+        var safe=BraxGui.BezpiecznyProstokat();
+        float s=Mathf.Min(Screen.width,Screen.height);
+        return BraxDotyk.W(p,KoniecTarcz(safe,s)) || (instancja.krok>=0 &&
+            (BraxDotyk.W(p,LewyCios(safe,s)) || BraxDotyk.W(p,PrawyCios(safe,s))));
+    }
+
     void RysujTarcze(float s)
     {
         var safe = BraxGui.BezpiecznyProstokat();
         var licznik = new Rect(safe.xMin + s * .03f, safe.yMin + s * .03f, s * .35f, s * .07f);
         BraxGui.Napis(licznik, trafione + " / " + cel, BraxGui.Styl(Mathf.RoundToInt(s * .036f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
-        if (Przycisk(new Rect(safe.xMax - s * .28f, safe.yMin + s * .03f, s * .25f, s * .08f),
+        if (Przycisk(KoniecTarcz(safe,s),
                      "ZAKOŃCZ", BraxGui.Ciemny, s, .032f)) { Przerwij(); return; }
         if (Time.unscaledTime < komunikatDo)
             BraxGui.Napis(new Rect(safe.xMin + s * .38f, safe.yMin + s * .03f, s * .44f, s * .07f),
@@ -178,9 +189,9 @@ public sealed class BraxMinigra : MonoBehaviour
         bool dostepne = !czekaNaCios && tarcze.GotowaDoCiosu(krok);
         bool poprzednie = GUI.enabled; GUI.enabled = poprzednie && dostepne;
         // Exactly two equally styled choices; neither gives away the correct strike.
-        bool l = Przycisk(new Rect(safe.xMin + s * .04f, safe.yMax - s * .16f, s * .39f, s * .12f),
+        bool l = Przycisk(LewyCios(safe,s),
             NazwyCiosow[kategoria, 0], BraxGui.AkcentCiemny, s, .032f);
-        bool p = Przycisk(new Rect(safe.xMax - s * .43f, safe.yMax - s * .16f, s * .39f, s * .12f),
+        bool p = Przycisk(PrawyCios(safe,s),
             NazwyCiosow[kategoria, 1], BraxGui.AkcentCiemny, s, .032f);
         GUI.enabled = poprzednie;
         if (dostepne && (l || p)) WybierzCios(kategoria * 2 + (l ? 0 : 1));
