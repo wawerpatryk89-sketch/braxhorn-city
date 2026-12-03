@@ -53,8 +53,8 @@ class RuchKamera(unittest.TestCase):
         self.assertNotIn("if(AutoCamera&&joy)", self.g)
         # miasto i osiedle (ruchy == null) — każdy dotyk po prawej to rozglądanie, jak dotąd
         self.assertIn("if(ruchy==null){yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;return;}", self.g)
-        self.assertIn("if(lookAcc>=RozgladanieMin){yaw+=dYaw;pitch=", self.g)
-        self.assertIn("if(lookAcc>=RozgladanieMin)lastLook=now;", self.g)
+        self.assertIn("if(lookAcc>=RozgladanieMin && Mathf.Abs(dYaw)+Mathf.Abs(dPitch)>.1f)", self.g)
+        self.assertIn("{lastLook=now;yaw+=dYaw;pitch=", self.g)
 
     def test_oparty_kciuk_nie_blokuje_kamery(self):
         """Symulacja LookDelta w obozie: drgania 1 px (0,1°) przez 5 s nie liczą się jako rozglądanie, przeciągnięcie tak."""
@@ -66,7 +66,7 @@ class RuchKamera(unittest.TestCase):
             for d in delty:
                 t += dt
                 acc = acc * math.exp(-(t - ost) / .3) + abs(d); ost = t
-                if acc >= prog:
+                if acc >= prog and abs(d) > .1:
                     last = t
             return last
 

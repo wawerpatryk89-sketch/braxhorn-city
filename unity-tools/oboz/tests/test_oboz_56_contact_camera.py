@@ -28,7 +28,7 @@ class Camp56(unittest.TestCase):
     def test_measured_jump_phase_and_descent(self):
         s=src("Oboz/BraxObozCwiczenie.cs")
         self.assertIn("90f + (faza - fazaPrzejscia) * 360f",s)
-        self.assertIn("Mathf.MoveTowards(p.y, pozycjaCwiczenia.y, 1.4f",s)
+        self.assertIn("Mathf.MoveTowards(wysZjazduLiny, 0f, 1.4f",s)
         self.assertNotIn("RozpocznijCyklZjazdu",s)
         self.assertIn("Vector3.Distance(lewa.position, chwytL)",s)
     def test_pad_contact_after_pose_and_bag_camera(self):
