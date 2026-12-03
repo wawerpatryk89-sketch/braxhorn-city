@@ -17,7 +17,7 @@ class Camp56(unittest.TestCase):
     def test_no_horizontal_arena_pivot_on_locomotion(self):
         self.assertIn("if (Lokomocja(c.Id)) offset.x = 0f;",src("Oboz/BraxObozZawodnik.cs"))
     def test_pad_side_camera_and_bag_hit(self):
-        self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+90f",src("BraxGymPlayer.cs"))
+        self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+28f",src("BraxGymPlayer.cs"))
         self.assertIn('brax.Reakcja("HeadHit")',src("Oboz/BraxObozWahadlo.cs"))
     def test_repetition_requires_rope_or_grip(self):
         s=src("Oboz/BraxObozCwiczenie.cs")

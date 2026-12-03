@@ -515,7 +515,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         kameraTarcz=true;
         celKameryTarcz=przod*.9f;
-        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+90f;
+        // Over-the-shoulder training view, not a side-on fighting camera.
+        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+28f;
         pitch=12f;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
         UpdateCamera(1f);
