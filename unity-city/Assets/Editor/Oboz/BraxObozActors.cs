@@ -102,6 +102,8 @@ public static class BraxObozActors
             foreach (var g in info.GetComponentsInChildren<BraxObozWahadlo>(true)) { g.brax = zawodnik; g.gracz = player; }
             foreach (var l in info.GetComponentsInChildren<BraxObozLina>(true)) { l.brax = zawodnik; l.gracz = player; }
 
+            BraxObozCwiczeniaBudowa.Podepnij(info, zawodnik, player);
+
             // ---------------- HUD: przyciski walki Areny, plan obozu ----------------
             var hud = new GameObject("OBÓZ · HUD walki i planu").transform; hud.SetParent(info.transform, false);
             var planHud = hud.gameObject.AddComponent<BraxObozPlanHud>(); planHud.zawodnik = zawodnik; planHud.walka = walka;

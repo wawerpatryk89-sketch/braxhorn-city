@@ -35,8 +35,13 @@ class Rig:
         forward = self.point("LeftToeBase") - self.point("LeftFoot")
         self.forward = (forward - self.up * forward.dot(self.up)
                         - self.side * forward.dot(self.side)).normalized()
+        if self.forward.length < 1e-7:
+            raise ValueError("Cannot determine the rig's forward axis from its foot and toe bones")
         self.origin = (self.point("LeftFoot") + self.point("RightFoot")) / 2
         self.unit = (self.point("Head") - self.origin).dot(self.up)
+        self.reach = min(sum((self.point(side + a) - self.point(side + b)).length
+                             for a, b in (("Arm", "ForeArm"), ("ForeArm", "Hand")))
+                         for side in ("Left", "Right"))
         self.pose_bones = list(obj.pose.bones)
         for bone in self.pose_bones:
             bone.rotation_mode = "QUATERNION"
@@ -93,28 +98,31 @@ class Rig:
     def wrist(self, side, goal, pole, direction):
         error = self.limb(side + "Arm", side + "ForeArm", side + "Hand", goal, pole)
         hand = self.bones[side + "Hand"]
-        self.turn(side + "Hand", self.world.to_3x3() @ (hand.tail - hand.head), direction)
+        middle = side + "HandMiddle1"
+        palm = (self.point(middle) - self.point(side + "Hand") if middle in self.bones
+                else self.world.to_3x3() @ (hand.tail - hand.head))
+        self.turn(side + "Hand", palm, direction)
         return error
 
 
 def pull_up(rig, t, shoulders):
     travel = smooth(t / .42) * (1 - smooth((t - .56) / .44))
-    rig.shift(rig.up * (rig.unit * .225 * travel))
+    rig.shift(rig.up * (rig.reach * .6 * travel))
     errors = []
     for side, sign in (("Left", 1), ("Right", -1)):
-        grip = shoulders[side] + rig.side * (sign * rig.unit * .03)
-        grip += rig.up * (rig.unit * .315) + rig.forward * (rig.unit * .105)
+        grip = shoulders[side] + rig.side * (sign * rig.reach * .08)
+        grip += rig.up * (rig.reach * .9) + rig.forward * (rig.reach * .27)
         pole = rig.side * (.65 * sign) - rig.up + rig.forward * .3
         errors.append(rig.wrist(side, grip, pole, rig.forward - rig.up * .3))
     return max(errors)
 
 
 def rope_climb(rig, t, shoulders):
-    step = rig.unit * .075
+    step = rig.reach * .18
     advance = step * (smooth((t - .18) / .28) + smooth((t - .68) / .28))
     rig.shift(rig.up * advance)
     center = (shoulders["Left"] + shoulders["Right"]) / 2
-    center += rig.forward * (.18 * rig.unit) + rig.up * (.035 * rig.unit)
+    center += rig.forward * (.46 * rig.reach) + rig.up * (.10 * rig.reach)
     errors = []
     for side, sign, begin in (("Left", 1, 0), ("Right", -1, .5)):
         hand_progress = smooth((t - begin) / .19)

@@ -1,0 +1,118 @@
+"""Prepare Arena BAP clips from the original Brax bind matrices in Blender."""
+import gzip
+import json
+import struct
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from drazek_i_lina import FPS, Rig, bake, pull_up, rope_climb
+
+TO_BLENDER = Matrix.Rotation(1.5707963267948966, 4, "X")
+
+
+def build_rig(rows):
+    source_world = []
+    for index, row in enumerate(rows):
+        local = Matrix([row["matrix"][i::4] for i in range(4)])
+        parent = row["parent"]
+        if parent >= index:
+            raise ValueError("Arena nodes must be ordered by parent")
+        source_world.append(source_world[parent] @ local if parent >= 0 else local)
+
+    data = bpy.data.armatures.new("Brax Arena")
+    obj = bpy.data.objects.new("Brax Arena", data)
+    bpy.context.collection.objects.link(obj)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bone_indices = {}
+    for index, row in enumerate(rows):
+        name = row["name"]
+        if not name.startswith("mixamorig"):
+            continue
+        bone = data.edit_bones.new(name)
+        m = TO_BLENDER @ source_world[index]
+        origin = m.to_translation()
+        axis = m.to_quaternion() @ Vector((0, 1, 0))
+        bone.head = origin
+        bone.tail = origin + axis * .05
+        bone.align_roll(m.to_quaternion() @ Vector((0, 0, 1)))
+        parent = row["parent"]
+        if parent in bone_indices:
+            bone.parent = data.edit_bones[rows[parent]["name"]]
+        bone_indices[index] = name
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return Rig(obj), source_world, bone_indices
+
+
+def write_clip(path, rig, rows, rest, indices, name, frames):
+    out = bytearray(struct.pack("<4sii", b"BAP1", len(indices), frames + 1))
+    for i in indices:
+        encoded = rows[i]["path"].encode()
+        out += struct.pack("<i", len(encoded)) + encoded
+    out += struct.pack(f"<{frames + 1}f", *(i / FPS for i in range(frames + 1)))
+    rig.obj.animation_data.action = bpy.data.actions[name]
+    reverse = TO_BLENDER.inverted()
+    rest_inverse = {i: rig.obj.data.bones[n].matrix_local.inverted() for i, n in indices.items()}
+    for frame in range(frames + 1):
+        bpy.context.scene.frame_set(frame)
+        world = []
+        for i, row in enumerate(rows):
+            parent = row["parent"]
+            if i in indices:
+                delta = rig.obj.pose.bones[indices[i]].matrix @ rest_inverse[i]
+                pose = reverse @ delta @ TO_BLENDER @ rest[i]
+                local = world[parent].inverted() @ pose if parent >= 0 else pose
+                pos, q, scale = local.decompose()
+                out += struct.pack("<10f", *pos, q.x, q.y, q.z, q.w, *scale)
+            else:
+                pose = world[parent] @ rest[parent].inverted() @ rest[i] if parent >= 0 else rest[i]
+            world.append(pose)
+    path.write_bytes(gzip.compress(out, mtime=0))
+
+
+def bake_jump_rope(rig, name):
+    data = json.loads(Path(__file__).with_name("skakanka_ruch.json").read_text())
+    channels = {name: i for i, name in enumerate(data["bones"])}
+    basis = Matrix((rig.side, rig.up.cross(rig.side), rig.up)).transposed().to_quaternion()
+    rig.reset()
+    rest = {name: bone.matrix.copy() for name, bone in rig.bones.items() if name in channels}
+    rig.obj.animation_data_create()
+    rig.obj.animation_data.action = bpy.data.actions.new(name)
+    for frame, (height, values) in enumerate(data["samples"]):
+        rig.reset()
+        rig.shift(rig.up * (height * rig.unit))
+        for name, bone in rig.bones.items():
+            if name not in channels:
+                continue
+            delta = basis @ Quaternion(values[channels[name]]) @ basis.inverted()
+            matrix = (delta.to_matrix() @ rest[name].to_3x3()).to_4x4()
+            matrix.translation = bone.head
+            bone.matrix = matrix
+            bpy.context.view_layer.update()
+        rig.keys(frame)
+    return len(data["samples"]) - 1
+
+
+def main():
+    source, output = map(Path, sys.argv[sys.argv.index("--") + 1:])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    with gzip.open(source, "rt") as file:
+        rows = json.load(file)["nodes"]
+    rig, rest, indices = build_rig(rows)
+    bpy.context.scene.render.fps = FPS
+    output.mkdir(parents=True, exist_ok=True)
+    for name, move, frames in (("OBOZ_DRAZEK", pull_up, 60), ("OBOZ_LINA", rope_climb, 72)):
+        print(bake(rig, name, move, frames))
+        write_clip(output / (name + ".bytes"), rig, rows, rest, indices, name, frames)
+    name = "OBOZ_SKAKANKA"
+    frames = bake_jump_rope(rig, name)
+    write_clip(output / (name + ".bytes"), rig, rows, rest, indices, name, frames)
+
+
+if __name__ == "__main__":
+    main()
