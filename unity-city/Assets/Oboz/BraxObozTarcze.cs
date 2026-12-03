@@ -73,6 +73,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     void OnDisable()
     {
         BraxMinigra.Rozpoczeta -= Start_; BraxMinigra.Kombinacja -= Kombinacja; BraxMinigra.Zakonczona -= Koniec;
+        if (Trwa && BraxMinigra.TarczeTrwaja) BraxMinigra.Przerwij();
         Koniec(-1f);
     }
 
@@ -318,7 +319,13 @@ public sealed class BraxObozTarcze : MonoBehaviour
     void LateUpdate()
     {
         if (!Trwa) return;
-        if (!nyxa || !nyxa.NaLapach) { BraxMinigra.Przerwij(); return; }
+        if (!nyxa || !nyxa.NaLapach || !brax || !gracz) { BraxMinigra.Przerwij(); return; }
+        if (gracz.Paused)
+        {
+            przejscieOd += Time.deltaTime;
+            nastepnyRaportTarczy += Time.deltaTime;
+            return;
+        }
         float dt = Time.deltaTime, f = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.time - przejscieOd) / przejscieTrwa));
         var c = pokazuje >= 0 ? wolane[pokazuje] : null;
         // krok bliżej / dalej i w bok pod cios (hak: bokiem do pięści, kopnięcie niskie: z boku toru nogi), potem z powrotem
@@ -358,12 +365,13 @@ public sealed class BraxObozTarcze : MonoBehaviour
             if(Physics.CapsuleCast(low,high,radius,horizontal.normalized,out var przeszkoda,horizontal.magnitude,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))
                 krok=Podloga(od+horizontal.normalized*Mathf.Max(0f,przeszkoda.distance-.025f*K));
         }
-        nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f ||
-            Vector3.ProjectOnPlane(krok-celKroku,Vector3.up).sqrMagnitude > .0001f;
+        // A blocked destination is not locomotion. Animate footsteps only for actual displacement.
+        nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f;
+        bool nieNaCelu = Vector3.ProjectOnPlane(krok-celKroku,Vector3.up).sqrMagnitude > .0001f;
         kotwicaNyxy = krok;
         // While following, face Brax; settle into the calibrated stance on arrival.
         Vector3 doBraxa=Vector3.ProjectOnPlane(korzen-kotwicaNyxy,Vector3.up);
-        Quaternion docelowyObrot=nyxa.KroczyZTarczami && doBraxa.sqrMagnitude>.001f
+        Quaternion docelowyObrot=(nyxa.KroczyZTarczami || nieNaCelu) && doBraxa.sqrMagnitude>.001f
             ? Quaternion.LookRotation(doBraxa) : obrotNyxy;
         nyxa.UstawNaMacie(kotwicaNyxy, Quaternion.RotateTowards(nyxa.transform.rotation,docelowyObrot,720f*dt));
         gracz.AktualizujCelKameryTarcz(kotwicaNyxy);
@@ -510,7 +518,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     static Vector3 Podloga(Vector3 p)
     {
-        if (Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var hit, 3f, ~(1 << 8), QueryTriggerInteraction.Ignore)) return hit.point;
+        if (Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var hit, 3f, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore)) return hit.point;
         return p;
     }
 }
