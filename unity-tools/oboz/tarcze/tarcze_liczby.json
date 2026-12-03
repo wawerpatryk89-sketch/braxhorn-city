@@ -1,773 +1,896 @@
 {
- "ciosy": [
-  {
-   "cios": "RG_lewy",
-   "opis": "LEWY PROSTY — górna tarcza",
-   "akcja": "LIGHT_PUNCH",
-   "klatka": 27,
-   "czas_trafienia": 0.447,
-   "kosc": "LeftHand",
-   "kontakt": [
-    0.808,
-    1.25,
-    0.226
-   ],
-   "kontakt_pelny": [
-    0.8426,
-    1.2398,
-    0.1744
-   ],
-   "kierunek": [
-    0.582,
-    0.0,
-    -0.813
-   ],
-   "D": 1.383,
-   "z": -0.06,
-   "tarcze": {
+  "schema_version": 2,
+  "ciosy": [
+    {
+      "cios": "RG_lewy",
+      "opis": "LEWY PROSTY",
+      "akcja": "LIGHT_PUNCH",
+      "klatka": 26,
+      "czas_trafienia": 0.43,
+      "kosc": "LeftHand",
+      "kontakt": [
+        0.811,
+        1.249,
+        0.231
+      ],
+      "kontakt_pelny": [
+        0.8479214160971373,
+        1.240691019744237,
+        0.1704396391152136
+      ],
+      "kierunek": [
+        0.582,
+        0.0,
+        -0.813
+      ],
+      "D": 1.328,
+      "z": 0.25,
+      "tarcze": {
+        "Right": {
+          "rola": "cel",
+          "nadgarstek": [
+            0.9811065609192635,
+            1.3071970504307364,
+            0.16102342538380313
+          ],
+          "lokiec": [
+            1.046552653087792,
+            1.0939375792343093,
+            0.06705005762441446
+          ],
+          "U": [
+            -0.2703696482841591,
+            0.8810134617689303,
+            0.3882209853532211
+          ],
+          "N": [
+            -0.934862574273176,
+            -0.3366075527089202,
+            0.11281543636684764
+          ],
+          "naturalnosc": {
+            "skret_ramienia": 2.6298609990435997,
+            "skret_nadgarstka": 95.46637881975657,
+            "w_ciele_cm": 0.974009258641223,
+            "blad_cm": 1.2412670766236365e-14,
+            "wyprost": 0.7083768529323587,
+            "koszt": 1.2152294771317957
+          },
+          "kontakt_od_srodka_poduszki_cm": 1.6,
+          "odleglosc_od_przodu_cm": 0.3
+        },
+        "Left": {
+          "rola": "garda",
+          "nadgarstek": [
+            0.9483130924603114,
+            1.2940672747983641,
+            0.4256541267863936
+          ],
+          "lokiec": [
+            0.9877764536694409,
+            1.0513176459824627,
+            0.4036057535127444
+          ],
+          "U": [
+            -0.15982064418181136,
+            0.9830992815502432,
+            0.08929257700787141
+          ],
+          "N": [
+            -0.8513794601936365,
+            -0.18305557332773362,
+            0.4915726516335573
+          ],
+          "naturalnosc": {
+            "skret_ramienia": -35.940898001326765,
+            "skret_nadgarstka": -78.1641050554473,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 1.1857187100668868e-14,
+            "wyprost": 0.5410518567918563,
+            "koszt": 0.5883380692700612
+          }
+        }
+      },
+      "garda_przesunieta_cm": [
+        0,
+        0,
+        -12
+      ],
+      "wolne_za_tarcza_cm": 0,
+      "wgniecenie": {
+        "reka": "Right",
+        "srodek": [
+          0.0639,
+          -0.073
+        ],
+        "r0": 0.04,
+        "glebokosc": 0.025
+      },
+      "szczelina_w_klatce_trafienia_cm": 0.0,
+      "ugiecie": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "czas_konca": 0.5457364916801453,
+      "klatka_konca": 33,
+      "kierunek_ciosu": [
+        0.804418609208562,
+        -0.2122960582443957,
+        -0.5548342859024259
+      ],
+      "przod_konczyny": 0.06870947093140127,
+      "bez_przenikania": {
+        "przod_konczyny_cm": 6.9,
+        "cofniecie_tarczy_cm": 0.0,
+        "w_poduszce_przed_trafieniem_cm": 0.0,
+        "szczelina_przy_trafieniu_cm": 0.0,
+        "ugiecie_tarczy_po_trafieniu_cm": 0.0,
+        "bez_skrocenia_cm": 0.0,
+        "konczyna_w_ciele_nyxy_cm": 0.0,
+        "cialo_nyxy_w_tarczy_cm": 0.0,
+        "tarcza_w_tarczy_cm": 0.0
+      }
+    },
+    {
+      "cios": "RG_prawy",
+      "opis": "PRAWY PROSTY",
+      "akcja": "DOUBLE_PUNCH",
+      "klatka": 13,
+      "czas_trafienia": 0.213,
+      "kosc": "RightHand",
+      "kontakt": [
+        0.851,
+        1.298,
+        0.109
+      ],
+      "kontakt_pelny": [
+        0.9226960369070055,
+        1.2939344937822423,
+        0.10473722413046702
+      ],
+      "kierunek": [
+        0.994,
+        0.0,
+        0.111
+      ],
+      "D": 1.403,
+      "z": 0.12,
+      "tarcze": {
+        "Left": {
+          "rola": "cel",
+          "nadgarstek": [
+            1.04228436794755,
+            1.3268237355097496,
+            0.02187028948505608
+          ],
+          "lokiec": [
+            1.0782879250104624,
+            1.0923197312821158,
+            0.09029898092525347
+          ],
+          "U": [
+            -0.14580896067464505,
+            0.9497057490937776,
+            -0.2771258506982099
+          ],
+          "N": [
+            -0.8678827331966571,
+            0.0116714935868373,
+            0.49663199419343956
+          ],
+          "naturalnosc": {
+            "skret_ramienia": 8.057544161130918,
+            "skret_nadgarstka": -25.0196288843931,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 6.888752704931531e-14,
+            "wyprost": 0.6601401327300536,
+            "koszt": 0.20462708432250576
+          },
+          "kontakt_od_srodka_poduszki_cm": 0.2,
+          "odleglosc_od_przodu_cm": -0.0
+        },
+        "Right": {
+          "rola": "garda",
+          "nadgarstek": [
+            1.0398982784700197,
+            1.2899657050103666,
+            -0.16943508683449449
+          ],
+          "lokiec": [
+            1.1258215160296867,
+            1.0769919578462956,
+            -0.092929092629387
+          ],
+          "U": [
+            -0.35496444094204754,
+            0.8798330840935829,
+            -0.3160601047286322
+          ],
+          "N": [
+            -0.9140684626562412,
+            -0.3975637961398138,
+            -0.08013659324026925
+          ],
+          "naturalnosc": {
+            "skret_ramienia": 46.02608775668747,
+            "skret_nadgarstka": 91.72437547140387,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 5.551115123125783e-15,
+            "wyprost": 0.6932386187343057,
+            "koszt": 0.9025576236516231
+          }
+        }
+      },
+      "garda_przesunieta_cm": [
+        24,
+        0,
+        -12
+      ],
+      "wolne_za_tarcza_cm": 0,
+      "wgniecenie": {
+        "reka": "Left",
+        "srodek": [
+          -0.0677,
+          -0.1041
+        ],
+        "r0": 0.04,
+        "glebokosc": 0.025
+      },
+      "szczelina_w_klatce_trafienia_cm": 0.4,
+      "ugiecie": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "czas_konca": 0.4909090995788574,
+      "klatka_konca": 30,
+      "kierunek_ciosu": [
+        0.991077126554954,
+        -0.07474536873991623,
+        0.11035968046125212
+      ],
+      "przod_konczyny": 0.05521263340172816,
+      "bez_przenikania": {
+        "przod_konczyny_cm": 5.5,
+        "cofniecie_tarczy_cm": 2.0,
+        "w_poduszce_przed_trafieniem_cm": 0.0,
+        "szczelina_przy_trafieniu_cm": 0.4,
+        "ugiecie_tarczy_po_trafieniu_cm": 0.0,
+        "bez_skrocenia_cm": 0.0,
+        "konczyna_w_ciele_nyxy_cm": 0.0,
+        "cialo_nyxy_w_tarczy_cm": 0.0,
+        "tarcza_w_tarczy_cm": 0.0
+      }
+    },
+    {
+      "cios": "RD_hak",
+      "opis": "LEWY HAK",
+      "akcja": "HOOK",
+      "klatka": 61,
+      "czas_trafienia": 1.01,
+      "kosc": "LeftHand",
+      "kontakt": [
+        0.799,
+        0.806,
+        0.176
+      ],
+      "kontakt_pelny": [
+        0.8188686601427111,
+        0.8545701321071848,
+        0.2445564913815028
+      ],
+      "kierunek": [
+        0.276,
+        0.0,
+        0.961
+      ],
+      "D": 1.239,
+      "z": 0.5,
+      "tarcze": {
+        "Right": {
+          "rola": "cel",
+          "nadgarstek": [
+            0.8439083857338061,
+            0.9391205154633611,
+            0.36486544706081303
+          ],
+          "lokiec": [
+            1.068649015736831,
+            0.8902684209657988,
+            0.28937432856203005
+          ],
+          "U": [
+            -0.9284442061507486,
+            0.20181684145844062,
+            0.31186746955853656
+          ],
+          "N": [
+            -0.37128652646048554,
+            -0.530680430579014,
+            -0.7619216468045644
+          ],
+          "naturalnosc": {
+            "skret_ramienia": 0.8934934471117232,
+            "skret_nadgarstka": 47.491004771602825,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 2.7194799110210365e-14,
+            "wyprost": 0.8016240653647237,
+            "koszt": 0.42643883851487774
+          },
+          "kontakt_od_srodka_poduszki_cm": 0.4,
+          "odleglosc_od_przodu_cm": 0.1
+        },
+        "Left": {
+          "rola": "garda",
+          "nadgarstek": [
+            0.7770394456230066,
+            1.1890377633470537,
+            0.6781127922754094
+          ],
+          "lokiec": [
+            0.9327463628694209,
+            1.0152102159102576,
+            0.7587986622026819
+          ],
+          "U": [
+            -0.6305894646431943,
+            0.7039752762232081,
+            -0.3267655697093369
+          ],
+          "N": [
+            -0.6769830123532111,
+            -0.29302418403523417,
+            0.6751524483815912
+          ],
+          "naturalnosc": {
+            "skret_ramienia": -10.680611211537762,
+            "skret_nadgarstka": -85.69254425761216,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 6.99005312491287e-14,
+            "wyprost": 0.6764090499364831,
+            "koszt": 0.6098752846151351
+          }
+        }
+      },
+      "garda_przesunieta_cm": [
+        0,
+        0,
+        -6
+      ],
+      "wolne_za_tarcza_cm": 1,
+      "wgniecenie": {
+        "reka": "Right",
+        "srodek": [
+          0.0097,
+          -0.0865
+        ],
+        "r0": 0.04,
+        "glebokosc": 0.025
+      },
+      "szczelina_w_klatce_trafienia_cm": 0.5,
+      "ugiecie": [
+        0.0
+      ],
+      "czas_konca": 1.009655237197876,
+      "klatka_konca": 61,
+      "kierunek_ciosu": [
+        0.22892563397001164,
+        0.5589449271809103,
+        0.7969778055191722
+      ],
+      "przod_konczyny": 0.08658201286469401,
+      "bez_przenikania": {
+        "przod_konczyny_cm": 8.7,
+        "cofniecie_tarczy_cm": 0.0,
+        "w_poduszce_przed_trafieniem_cm": 0.0,
+        "szczelina_przy_trafieniu_cm": 0.5,
+        "ugiecie_tarczy_po_trafieniu_cm": 0.0,
+        "bez_skrocenia_cm": 12.0,
+        "konczyna_w_ciele_nyxy_cm": 0.0,
+        "cialo_nyxy_w_tarczy_cm": 0.0,
+        "tarcza_w_tarczy_cm": 0.0
+      }
+    },
+    {
+      "cios": "RD_podbrodkowy",
+      "opis": "LEWY PODBRÓDKOWY",
+      "akcja": "UPPERCUT",
+      "klatka": 41,
+      "czas_trafienia": 0.683,
+      "kosc": "LeftHand",
+      "kontakt": [
+        0.283,
+        0.739,
+        0.037
+      ],
+      "kontakt_pelny": [
+        0.3346833222062347,
+        0.766361059659558,
+        0.06392654476418358
+      ],
+      "kierunek": [
+        0.945,
+        0.0,
+        0.328
+      ],
+      "D": 0.819,
+      "z": 0.12,
+      "tarcze": {
+        "Right": {
+          "rola": "cel",
+          "nadgarstek": [
+            0.44883855435340686,
+            0.889091637408845,
+            0.09141814818689241
+          ],
+          "lokiec": [
+            0.5962934206516203,
+            0.9289167812671093,
+            -0.09637111456472797
+          ],
+          "U": [
+            -0.6091627325306818,
+            -0.16452487506966543,
+            0.7757914222128678
+          ],
+          "N": [
+            -0.6759508438412746,
+            -0.40387938406149926,
+            -0.6164186076363795
+          ],
+          "naturalnosc": {
+            "skret_ramienia": -44.58464852994357,
+            "skret_nadgarstka": 71.43698821629336,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 3.1888728582940724e-14,
+            "wyprost": 0.8781080707745637,
+            "koszt": 1.0793747789200479
+          },
+          "kontakt_od_srodka_poduszki_cm": 11.9,
+          "odleglosc_od_przodu_cm": -0.1
+        },
+        "Left": {
+          "rola": "garda",
+          "nadgarstek": [
+            0.40160316036732335,
+            1.238267675001857,
+            0.3908845664786456
+          ],
+          "lokiec": [
+            0.49240863936850426,
+            1.0121643480172968,
+            0.35085307335044336
+          ],
+          "U": [
+            -0.3677484558981085,
+            0.9156842768365974,
+            0.1621214925258053
+          ],
+          "N": [
+            -0.5493878516175913,
+            -0.35459470981743607,
+            0.7565947265640277
+          ],
+          "naturalnosc": {
+            "skret_ramienia": -43.48391701137458,
+            "skret_nadgarstka": -74.06998331517674,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 4.5102810375396984e-15,
+            "wyprost": 0.6876011098662345,
+            "koszt": 0.7736166799266273
+          }
+        }
+      },
+      "garda_przesunieta_cm": [
+        6,
+        0,
+        -6
+      ],
+      "wolne_za_tarcza_cm": 4,
+      "wgniecenie": {
+        "reka": "Right",
+        "srodek": [
+          0.0441,
+          0.0554
+        ],
+        "r0": 0.04,
+        "glebokosc": 0.025
+      },
+      "szczelina_w_klatce_trafienia_cm": 0.1,
+      "ugiecie": [
+        0.0
+      ],
+      "czas_konca": 0.6833333373069763,
+      "klatka_konca": 41,
+      "kierunek_ciosu": [
+        0.8514114203524233,
+        0.43317109964133677,
+        0.29573872206558316
+      ],
+      "przod_konczyny": 0.04286572954082028,
+      "bez_przenikania": {
+        "przod_konczyny_cm": 4.3,
+        "cofniecie_tarczy_cm": 2.2,
+        "w_poduszce_przed_trafieniem_cm": 0.0,
+        "szczelina_przy_trafieniu_cm": 0.1,
+        "ugiecie_tarczy_po_trafieniu_cm": 0.0,
+        "bez_skrocenia_cm": 7.2,
+        "konczyna_w_ciele_nyxy_cm": 0.0,
+        "cialo_nyxy_w_tarczy_cm": 0.0,
+        "tarcza_w_tarczy_cm": 0.0
+      }
+    },
+    {
+      "cios": "NG",
+      "opis": "PRAWY HIGH KICK",
+      "akcja": "HEAVY_KICK",
+      "klatka": 39,
+      "czas_trafienia": 0.65,
+      "kosc": "RightFoot",
+      "kontakt": [
+        0.847,
+        1.225,
+        0.102
+      ],
+      "kontakt_pelny": [
+        0.9386712732221886,
+        1.369511263587253,
+        0.08772642117303732
+      ],
+      "kierunek": [
+        0.989,
+        0.0,
+        -0.15
+      ],
+      "D": 1.539,
+      "z": 0.12,
+      "tarcze": {
+        "Left": {
+          "rola": "cel",
+          "nadgarstek": [
+            1.0467606909907556,
+            1.4791824044517647,
+            0.13397486577313975
+          ],
+          "lokiec": [
+            1.1694809280830503,
+            1.265903156240602,
+            0.1545315100198627
+          ],
+          "U": [
+            -0.4969983991555647,
+            0.8637486974078354,
+            -0.08325130006836699
+          ],
+          "N": [
+            -0.867533604429854,
+            -0.4924320024393017,
+            0.06997262435099176
+          ],
+          "naturalnosc": {
+            "skret_ramienia": -43.13527723873223,
+            "skret_nadgarstka": -70.23509524693557,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 4.685680459230494e-14,
+            "wyprost": 0.9285198812178871,
+            "koszt": 0.6343411435958891
+          },
+          "kontakt_od_srodka_poduszki_cm": 6.0,
+          "odleglosc_od_przodu_cm": -0.0
+        },
+        "Right": {
+          "rola": "garda",
+          "nadgarstek": [
+            1.2118405659746894,
+            1.285598732297167,
+            -0.10713832677587362
+          ],
+          "lokiec": [
+            1.27480816130399,
+            1.055804097309072,
+            -0.06443827347044598
+          ],
+          "U": [
+            -0.2601305293926928,
+            0.949323215194115,
+            -0.1764016461697148
+          ],
+          "N": [
+            -0.9487978811823662,
+            -0.2852158294169354,
+            -0.13577375045958665
+          ],
+          "naturalnosc": {
+            "skret_ramienia": 32.67952875226041,
+            "skret_nadgarstka": 83.87593386664633,
+            "w_ciele_cm": 0.8126574601518971,
+            "blad_cm": 2.7755575615628914e-14,
+            "wyprost": 0.6061386448529457,
+            "koszt": 0.9222397598703843
+          }
+        }
+      },
+      "garda_przesunieta_cm": [
+        18,
+        0,
+        -12
+      ],
+      "wolne_za_tarcza_cm": 6,
+      "wgniecenie": {
+        "reka": "Left",
+        "srodek": [
+          -0.085,
+          -0.1178
+        ],
+        "r0": 0.055,
+        "glebokosc": 0.03
+      },
+      "szczelina_w_klatce_trafienia_cm": 0.5,
+      "ugiecie": [
+        0.0,
+        0.0208,
+        0.0427,
+        0.0531
+      ],
+      "czas_konca": 0.699999988079071,
+      "klatka_konca": 42,
+      "kierunek_ciosu": [
+        0.5341308140067372,
+        0.8414823753960071,
+        -0.08131227106897003
+      ],
+      "przod_konczyny": 0.17144766736506023,
+      "bez_przenikania": {
+        "przod_konczyny_cm": 17.1,
+        "cofniecie_tarczy_cm": 0.0,
+        "w_poduszce_przed_trafieniem_cm": 0.0,
+        "szczelina_przy_trafieniu_cm": 0.5,
+        "ugiecie_tarczy_po_trafieniu_cm": 5.0,
+        "bez_skrocenia_cm": 6.5,
+        "konczyna_w_ciele_nyxy_cm": 0.0,
+        "cialo_nyxy_w_tarczy_cm": 0.0,
+        "tarcza_w_tarczy_cm": 0.0
+      }
+    },
+    {
+      "cios": "ND",
+      "opis": "PRAWY LOW KICK",
+      "akcja": "LIGHT_KICK",
+      "klatka": 36,
+      "czas_trafienia": 0.6,
+      "kosc": "RightFoot",
+      "kontakt": [
+        0.986,
+        0.641,
+        0.056
+      ],
+      "kontakt_pelny": [
+        1.1103284746397468,
+        0.5792887978795971,
+        -0.07205444368711715
+      ],
+      "kierunek": [
+        0.688,
+        0.0,
+        -0.725
+      ],
+      "D": 1.59,
+      "z": -0.2,
+      "tarcze": {
+        "Left": {
+          "rola": "cel",
+          "nadgarstek": [
+            1.2082253265895262,
+            0.6490746401577818,
+            -0.1920383700933129
+          ],
+          "lokiec": [
+            1.3838056254629556,
+            0.792205433208921,
+            -0.09377339840826435
+          ],
+          "U": [
+            -0.7110736544431678,
+            -0.5796580637534395,
+            -0.3979582730418502
+          ],
+          "N": [
+            -0.5549685636337309,
+            0.11517437065983797,
+            0.8238596711342434
+          ],
+          "naturalnosc": {
+            "skret_ramienia": 26.794578042500564,
+            "skret_nadgarstka": -6.652202174339195,
+            "w_ciele_cm": 0.0,
+            "blad_cm": 2.077037090527612e-14,
+            "wyprost": 0.9351730613266322,
+            "koszt": 0.7889411505760372
+          },
+          "kontakt_od_srodka_poduszki_cm": 11.6,
+          "odleglosc_od_przodu_cm": 0.0
+        },
+        "Right": {
+          "rola": "garda",
+          "nadgarstek": [
+            1.2584735230476896,
+            1.1418314681878308,
+            -0.3038610237560794
+          ],
+          "lokiec": [
+            1.3128852935524415,
+            0.9219351130265301,
+            -0.38917655048167454
+          ],
+          "U": [
+            -0.22478486898813665,
+            0.9084316302772188,
+            0.35245387752989815
+          ],
+          "N": [
+            -0.9633772832499117,
+            -0.261465247044799,
+            0.05949903113347145
+          ],
+          "naturalnosc": {
+            "skret_ramienia": 4.098003915524009,
+            "skret_nadgarstka": 91.23108101775387,
+            "w_ciele_cm": 1.2265338103297052,
+            "blad_cm": 1.0057327710640516e-13,
+            "wyprost": 0.6676525070158988,
+            "koszt": 1.0900800919954714
+          }
+        }
+      },
+      "garda_przesunieta_cm": [
+        6,
+        0,
+        -6
+      ],
+      "wolne_za_tarcza_cm": 3,
+      "wgniecenie": {
+        "reka": "Left",
+        "srodek": [
+          -0.085,
+          -0.0809
+        ],
+        "r0": 0.04,
+        "glebokosc": 0.03
+      },
+      "szczelina_w_klatce_trafienia_cm": 0.4,
+      "ugiecie": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "czas_konca": 0.699999988079071,
+      "klatka_konca": 42,
+      "kierunek_ciosu": [
+        0.6532393958109154,
+        -0.3153865039932987,
+        -0.688338321510197
+      ],
+      "przod_konczyny": 0.198940438859529,
+      "bez_przenikania": {
+        "przod_konczyny_cm": 19.9,
+        "cofniecie_tarczy_cm": -1.0,
+        "w_poduszce_przed_trafieniem_cm": 0.0,
+        "szczelina_przy_trafieniu_cm": 0.4,
+        "ugiecie_tarczy_po_trafieniu_cm": 0.0,
+        "bez_skrocenia_cm": 0.0,
+        "konczyna_w_ciele_nyxy_cm": 0.0,
+        "cialo_nyxy_w_tarczy_cm": 0.0,
+        "tarcza_w_tarczy_cm": 0.0
+      }
+    }
+  ],
+  "garda": {
     "Left": {
-     "rola": "cel",
-     "nadgarstek": [
-      0.9418,
-      1.2855,
-      0.0728
-     ],
-     "lokiec": [
-      1.0578,
-      1.0995,
-      0.1863
-     ],
-     "U": [
-      -0.4699,
-      0.7536,
-      -0.4597
-     ],
-     "N": [
-      -0.7954,
-      -0.1357,
-      0.5907
-     ],
-     "naturalnosc": {
-      "skret_ramienia": -8.4573,
-      "skret_nadgarstka": -84.1394,
-      "w_ciele_cm": 0.0,
-      "blad_cm": 0.0,
-      "wyprost": 0.6349,
-      "koszt": 0.3485
-     },
-     "kontakt_od_srodka_poduszki_cm": 0.1,
-     "odleglosc_od_przodu_cm": 0.0
+      "rola": "garda",
+      "nadgarstek": [
+        0.9348237211733971,
+        1.241475863175499,
+        0.3257129664612182
+      ],
+      "lokiec": [
+        1.1378059255952835,
+        1.1169072666578395,
+        0.3909184829597958
+      ],
+      "U": [
+        -0.8220472274582922,
+        0.5044839752694661,
+        -0.2640724796802041
+      ],
+      "N": [
+        -0.4811990756291001,
+        -0.3675159544574415,
+        0.7958514137908755
+      ],
+      "naturalnosc": {
+        "skret_ramienia": -2.63781018743527,
+        "skret_nadgarstka": -87.76401764428796,
+        "w_ciele_cm": 0.0,
+        "blad_cm": 2.3263411494723068e-14,
+        "wyprost": 0.786693957828815,
+        "koszt": 1.1486824165572334
+      }
     },
     "Right": {
-     "rola": "garda",
-     "nadgarstek": [
-      1.0507,
-      1.3018,
-      -0.1639
-     ],
-     "lokiec": [
-      1.1051,
-      1.0819,
-      -0.2492
-     ],
-     "U": [
-      -0.2248,
-      0.9084,
-      0.3525
-     ],
-     "N": [
-      -0.9634,
-      -0.2615,
-      0.0595
-     ],
-     "naturalnosc": {
-      "skret_ramienia": 4.098,
-      "skret_nadgarstka": 91.2311,
-      "w_ciele_cm": 1.2265,
-      "blad_cm": 0.0,
-      "wyprost": 0.6677,
-      "koszt": 1.0901
-     }
+      "rola": "garda",
+      "nadgarstek": [
+        1.1135307258974398,
+        1.248543229788079,
+        0.09600735472889459
+      ],
+      "lokiec": [
+        1.1652517820170298,
+        1.0974293051892237,
+        -0.08588080054614886
+      ],
+      "U": [
+        -0.21366904101668094,
+        0.6242789644249903,
+        0.7514128795059836
+      ],
+      "N": [
+        -0.9769027292542886,
+        -0.13856444171145738,
+        -0.16266823005342596
+      ],
+      "naturalnosc": {
+        "skret_ramienia": -20.54230951788473,
+        "skret_nadgarstka": 80.6560769482621,
+        "w_ciele_cm": 0.0,
+        "blad_cm": 2.482534153247273e-14,
+        "wyprost": 0.7174794495873531,
+        "koszt": 1.4330930424656565
+      }
     }
-   },
-   "garda_przesunieta_cm": [
-    6,
-    0,
-    -6
-   ],
-   "wolne_za_tarcza_cm": 4,
-   "wgniecenie": {
-    "reka": "Left",
-    "srodek": [
-     -0.0115,
-     -0.1293
-    ],
-    "r0": 0.1,
-    "glebokosc": 0.0148
-   },
-   "szczelina_w_klatce_trafienia_cm": 0.4,
-   "ugiecie": [
-    0.0,
-    0.0,
-    0.0,
-    0.007,
-    0.0153,
-    0.0,
-    0.0
-   ],
-   "czas_konca": 0.5457,
-   "klatka_konca": 33,
-   "kierunek_ciosu": [
-    0.5771,
-    -0.1292,
-    -0.8064
-   ],
-   "przod_konczyny": 0.0687,
-   "bez_przenikania": {
-    "przod_konczyny_cm": 6.9,
-    "cofniecie_tarczy_cm": -0.7,
-    "w_poduszce_przed_trafieniem_cm": 0.0,
-    "szczelina_przy_trafieniu_cm": 0.4,
-    "ugiecie_tarczy_po_trafieniu_cm": 1.2,
-    "bez_skrocenia_cm": 1.2,
-    "konczyna_w_ciele_nyxy_cm": 0.0,
-    "cialo_nyxy_w_tarczy_cm": 0.0,
-    "tarcza_w_tarczy_cm": 0.0
-   }
   },
-  {
-   "cios": "RG_prawy",
-   "opis": "PRAWY PROSTY — górna tarcza",
-   "akcja": "DOUBLE_PUNCH",
-   "klatka": 13,
-   "czas_trafienia": 0.213,
-   "kosc": "RightHand",
-   "kontakt": [
-    0.851,
-    1.298,
-    0.109
-   ],
-   "kontakt_pelny": [
-    0.9204,
-    1.2915,
-    0.1009
-   ],
-   "kierunek": [
-    0.994,
-    0.0,
-    0.111
-   ],
-   "D": 1.46,
-   "z": -0.06,
-   "tarcze": {
-    "Left": {
-     "rola": "cel",
-     "nadgarstek": [
-      1.0373,
-      1.3218,
-      0.0132
-     ],
-     "lokiec": [
-      1.0975,
-      1.1077,
-      0.1205
-     ],
-     "U": [
-      -0.2441,
-      0.8671,
-      -0.4343
-     ],
-     "N": [
-      -0.8674,
-      0.005,
-      0.4975
-     ],
-     "naturalnosc": {
-      "skret_ramienia": -9.6462,
-      "skret_nadgarstka": -73.2024,
-      "w_ciele_cm": 0.0,
-      "blad_cm": 0.0,
-      "wyprost": 0.6284,
-      "koszt": 0.2557
-     },
-     "kontakt_od_srodka_poduszki_cm": 0.1,
-     "odleglosc_od_przodu_cm": -0.0
-    },
-    "Right": {
-     "rola": "garda",
-     "nadgarstek": [
-      1.057,
-      1.3082,
-      -0.2468
-     ],
-     "lokiec": [
-      1.1789,
-      1.0996,
-      -0.2318
-     ],
-     "U": [
-      -0.5037,
-      0.8617,
-      -0.0619
-     ],
-     "N": [
-      -0.848,
-      -0.4794,
-      0.226
-     ],
-     "naturalnosc": {
-      "skret_ramienia": 30.3381,
-      "skret_nadgarstka": 98.6581,
-      "w_ciele_cm": 1.486,
-      "blad_cm": 0.0,
-      "wyprost": 0.7696,
-      "koszt": 1.6096
-     }
-    }
-   },
-   "garda_przesunieta_cm": [
-    18,
-    0,
-    -6
-   ],
-   "wolne_za_tarcza_cm": 3,
-   "wgniecenie": {
-    "reka": "Left",
-    "srodek": [
-     -0.0606,
-     -0.0895
-    ],
-    "r0": 0.04,
-    "glebokosc": 0.025
-   },
-   "szczelina_w_klatce_trafienia_cm": 0.4,
-   "ugiecie": [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
-   ],
-   "czas_konca": 0.4909,
-   "klatka_konca": 30,
-   "kierunek_ciosu": [
-    0.9911,
-    -0.0747,
-    0.1104
-   ],
-   "przod_konczyny": 0.0552,
-   "bez_przenikania": {
-    "przod_konczyny_cm": 5.5,
-    "cofniecie_tarczy_cm": 2.1,
-    "w_poduszce_przed_trafieniem_cm": 0.0,
-    "szczelina_przy_trafieniu_cm": 0.4,
-    "ugiecie_tarczy_po_trafieniu_cm": 0.0,
-    "bez_skrocenia_cm": 0.0,
-    "konczyna_w_ciele_nyxy_cm": 0.0,
-    "cialo_nyxy_w_tarczy_cm": 0.0,
-    "tarcza_w_tarczy_cm": 0.0
-   }
+  "D_gardy": 1.45,
+  "Z_nyxy": 0.12,
+  "psi_stopnie": 29.999999999999996,
+  "koniec": {
+    "RG_lewy": 33,
+    "RG_prawy": 30,
+    "RD_hak": 61,
+    "RD_podbrodkowy": 41,
+    "NG": 42,
+    "ND": 42
   },
-  {
-   "cios": "RD_hak",
-   "opis": "HAK NA KORPUS — dolna tarcza przed brzuchem",
-   "akcja": "COMBO",
-   "klatka": 33,
-   "czas_trafienia": 0.549,
-   "kosc": "LeftHand",
-   "kontakt": [
-    0.811,
-    0.716,
-    0.085
-   ],
-   "kontakt_pelny": [
-    0.8455,
-    0.7532,
-    0.1526
-   ],
-   "kierunek": [
-    0.448,
-    0.0,
-    0.894
-   ],
-   "D": 1.145,
-   "z": 0.38,
-   "tarcze": {
-    "Right": {
-     "rola": "cel",
-     "nadgarstek": [
-      0.8742,
-      0.8114,
-      0.2869
-     ],
-     "lokiec": [
-      1.0778,
-      0.8589,
-      0.1649
-     ],
-     "U": [
-      -0.841,
-      -0.1965,
-      0.5042
-     ],
-     "N": [
-      -0.3861,
-      -0.4348,
-      -0.8136
-     ],
-     "naturalnosc": {
-      "skret_ramienia": -17.1888,
-      "skret_nadgarstka": 35.1905,
-      "w_ciele_cm": 0.0,
-      "blad_cm": 0.0,
-      "wyprost": 0.7959,
-      "koszt": 0.3772
-     },
-     "kontakt_od_srodka_poduszki_cm": 0.3,
-     "odleglosc_od_przodu_cm": 0.1
-    },
-    "Left": {
-     "rola": "garda",
-     "nadgarstek": [
-      0.6837,
-      1.189,
-      0.5581
-     ],
-     "lokiec": [
-      0.8394,
-      1.0152,
-      0.6388
-     ],
-     "U": [
-      -0.6306,
-      0.704,
-      -0.3268
-     ],
-     "N": [
-      -0.677,
-      -0.293,
-      0.6752
-     ],
-     "naturalnosc": {
-      "skret_ramienia": -10.6806,
-      "skret_nadgarstka": -85.6925,
-      "w_ciele_cm": 0.0,
-      "blad_cm": 0.0,
-      "wyprost": 0.6764,
-      "koszt": 0.6099
-     }
-    }
-   },
-   "garda_przesunieta_cm": [
-    0,
-    0,
-    -6
-   ],
-   "wolne_za_tarcza_cm": 0,
-   "wgniecenie": {
-    "reka": "Right",
-    "srodek": [
-     -0.0031,
-     -0.0672
-    ],
-    "r0": 0.04,
-    "glebokosc": 0.025
-   },
-   "szczelina_w_klatce_trafienia_cm": 0.0,
-   "ugiecie": [
-    0.0
-   ],
-   "czas_konca": 0.5487,
-   "klatka_konca": 33,
-   "kierunek_ciosu": [
-    0.4026,
-    0.4385,
-    0.8035
-   ],
-   "przod_konczyny": 0.0846,
-   "bez_przenikania": {
-    "przod_konczyny_cm": 8.5,
-    "cofniecie_tarczy_cm": 0.0,
-    "w_poduszce_przed_trafieniem_cm": 0.0,
-    "szczelina_przy_trafieniu_cm": 0.0,
-    "ugiecie_tarczy_po_trafieniu_cm": 0.0,
-    "bez_skrocenia_cm": 14.8,
-    "konczyna_w_ciele_nyxy_cm": 0.0,
-    "cialo_nyxy_w_tarczy_cm": 0.0,
-    "tarcza_w_tarczy_cm": 0.0
-   }
-  },
-  {
-   "cios": "NG",
-   "opis": "KOPNIĘCIE GÓRA — obie tarcze przed twarzą, czołem do stopy",
-   "akcja": "HEAVY_KICK",
-   "klatka": 39,
-   "czas_trafienia": 0.65,
-   "kosc": "RightFoot",
-   "kontakt": [
-    0.847,
-    1.225,
-    0.102
-   ],
-   "kontakt_pelny": [
-    0.9444,
-    1.373,
-    0.0863
-   ],
-   "kierunek": [
-    0.989,
-    0.0,
-    -0.15
-   ],
-   "D": 1.484,
-   "z": 0.12,
-   "tarcze": {
-    "Left": {
-     "rola": "cel",
-     "nadgarstek": [
-      1.0264,
-      1.5179,
-      0.0634
-     ],
-     "lokiec": [
-      1.1478,
-      1.3116,
-      0.1238
-     ],
-     "U": [
-      -0.492,
-      0.8355,
-      -0.2448
-     ],
-     "N": [
-      -0.8629,
-      -0.5052,
-      0.0099
-     ],
-     "naturalnosc": {
-      "skret_ramienia": -43.9473,
-      "skret_nadgarstka": -68.5048,
-      "w_ciele_cm": 0.0,
-      "blad_cm": 0.0,
-      "wyprost": 0.9684,
-      "koszt": 0.8969
-     },
-     "kontakt_od_srodka_poduszki_cm": 5.1,
-     "odleglosc_od_przodu_cm": -0.1
-    },
-    "Right": {
-     "rola": "para",
-     "nadgarstek": [
-      1.0644,
-      1.3904,
-      -0.17
-     ],
-     "lokiec": [
-      1.1917,
-      1.1853,
-      -0.1511
-     ],
-     "U": [
-      -0.5258,
-      0.847,
-      -0.0781
-     ],
-     "N": [
-      -0.7881,
-      -0.5197,
-      -0.3299
-     ],
-     "naturalnosc": {
-      "skret_ramienia": 39.8692,
-      "skret_nadgarstka": 89.4319,
-      "w_ciele_cm": 0.0,
-      "blad_cm": 0.0,
-      "wyprost": 0.8803,
-      "koszt": 0.757
-     }
-    }
-   },
-   "wolne_za_tarcza_cm": 2,
-   "wgniecenie": {
-    "reka": "Left",
-    "srodek": [
-     -0.079,
-     -0.1582
-    ],
-    "r0": 0.04,
-    "glebokosc": 0.03
-   },
-   "szczelina_w_klatce_trafienia_cm": 0.5,
-   "ugiecie": [
-    0.0
-   ],
-   "czas_konca": 0.65,
-   "klatka_konca": 39,
-   "kierunek_ciosu": [
-    0.5341,
-    0.8415,
-    -0.0813
-   ],
-   "przod_konczyny": 0.1714,
-   "bez_przenikania": {
-    "przod_konczyny_cm": 17.1,
-    "cofniecie_tarczy_cm": 0.7,
-    "w_poduszce_przed_trafieniem_cm": 0.0,
-    "szczelina_przy_trafieniu_cm": 0.5,
-    "ugiecie_tarczy_po_trafieniu_cm": 0.0,
-    "bez_skrocenia_cm": 9.5,
-    "konczyna_w_ciele_nyxy_cm": 0.0,
-    "cialo_nyxy_w_tarczy_cm": 0.0,
-    "tarcza_w_tarczy_cm": 0.0
-   }
-  },
-  {
-   "cios": "ND",
-   "opis": "KOPNIĘCIE DÓŁ — tarcza przy udzie",
-   "akcja": "LIGHT_KICK",
-   "klatka": 36,
-   "czas_trafienia": 0.6,
-   "kosc": "RightFoot",
-   "kontakt": [
-    0.986,
-    0.641,
-    0.056
-   ],
-   "kontakt_pelny": [
-    1.1103,
-    0.5793,
-    -0.0721
-   ],
-   "kierunek": [
-    0.688,
-    0.0,
-    -0.725
-   ],
-   "D": 1.59,
-   "z": -0.2,
-   "tarcze": {
-    "Left": {
-     "rola": "cel",
-     "nadgarstek": [
-      1.2082,
-      0.6491,
-      -0.192
-     ],
-     "lokiec": [
-      1.3838,
-      0.7922,
-      -0.0938
-     ],
-     "U": [
-      -0.7111,
-      -0.5797,
-      -0.398
-     ],
-     "N": [
-      -0.555,
-      0.1152,
-      0.8239
-     ],
-     "naturalnosc": {
-      "skret_ramienia": 26.7946,
-      "skret_nadgarstka": -6.6522,
-      "w_ciele_cm": 0.0,
-      "blad_cm": 0.0,
-      "wyprost": 0.9352,
-      "koszt": 0.7889
-     },
-     "kontakt_od_srodka_poduszki_cm": 11.6,
-     "odleglosc_od_przodu_cm": 0.0
-    },
-    "Right": {
-     "rola": "garda",
-     "nadgarstek": [
-      1.2585,
-      1.1418,
-      -0.3039
-     ],
-     "lokiec": [
-      1.3129,
-      0.9219,
-      -0.3892
-     ],
-     "U": [
-      -0.2248,
-      0.9084,
-      0.3525
-     ],
-     "N": [
-      -0.9634,
-      -0.2615,
-      0.0595
-     ],
-     "naturalnosc": {
-      "skret_ramienia": 4.098,
-      "skret_nadgarstka": 91.2311,
-      "w_ciele_cm": 1.2265,
-      "blad_cm": 0.0,
-      "wyprost": 0.6677,
-      "koszt": 1.0901
-     }
-    }
-   },
-   "garda_przesunieta_cm": [
-    6,
-    0,
-    -6
-   ],
-   "wolne_za_tarcza_cm": 3,
-   "wgniecenie": {
-    "reka": "Left",
-    "srodek": [
-     -0.085,
-     -0.0809
-    ],
-    "r0": 0.04,
-    "glebokosc": 0.03
-   },
-   "szczelina_w_klatce_trafienia_cm": 0.4,
-   "ugiecie": [
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
-   ],
-   "czas_konca": 1.0,
-   "klatka_konca": 60,
-   "kierunek_ciosu": [
-    0.6532,
-    -0.3154,
-    -0.6883
-   ],
-   "przod_konczyny": 0.1989,
-   "bez_przenikania": {
-    "przod_konczyny_cm": 19.9,
-    "cofniecie_tarczy_cm": -1.0,
-    "w_poduszce_przed_trafieniem_cm": 0.0,
-    "szczelina_przy_trafieniu_cm": 0.4,
-    "ugiecie_tarczy_po_trafieniu_cm": 0.0,
-    "bez_skrocenia_cm": 0.0,
-    "konczyna_w_ciele_nyxy_cm": 0.0,
-    "cialo_nyxy_w_tarczy_cm": 0.0,
-    "tarcza_w_tarczy_cm": 0.0
-   }
+  "maks_ugiecia": 0.12,
+  "typ": {
+    "RG_lewy": 0,
+    "RG_prawy": 1,
+    "RD_hak": 2,
+    "RD_podbrodkowy": 3,
+    "NG": 4,
+    "ND": 5
   }
- ],
- "garda": {
-  "Left": {
-   "rola": "garda",
-   "nadgarstek": [
-    0.9348,
-    1.2415,
-    0.3257
-   ],
-   "lokiec": [
-    1.1378,
-    1.1169,
-    0.3909
-   ],
-   "U": [
-    -0.822,
-    0.5045,
-    -0.2641
-   ],
-   "N": [
-    -0.4812,
-    -0.3675,
-    0.7959
-   ],
-   "naturalnosc": {
-    "skret_ramienia": -2.6378,
-    "skret_nadgarstka": -87.764,
-    "w_ciele_cm": 0.0,
-    "blad_cm": 0.0,
-    "wyprost": 0.7867,
-    "koszt": 1.1487
-   }
-  },
-  "Right": {
-   "rola": "garda",
-   "nadgarstek": [
-    1.1135,
-    1.2485,
-    0.096
-   ],
-   "lokiec": [
-    1.1653,
-    1.0974,
-    -0.0859
-   ],
-   "U": [
-    -0.2137,
-    0.6243,
-    0.7514
-   ],
-   "N": [
-    -0.9769,
-    -0.1386,
-    -0.1627
-   ],
-   "naturalnosc": {
-    "skret_ramienia": -20.5423,
-    "skret_nadgarstka": 80.6561,
-    "w_ciele_cm": 0.0,
-    "blad_cm": 0.0,
-    "wyprost": 0.7175,
-    "koszt": 1.4331
-   }
-  }
- },
- "D_gardy": 1.45,
- "Z_nyxy": 0.12,
- "psi_stopnie": 30.0,
- "koniec": {
-  "RG_lewy": 33,
-  "RG_prawy": 30,
-  "RD_hak": 33,
-  "NG": 39,
-  "ND": 60
- },
- "maks_ugiecia": 0.12,
- "typ": {
-  "RG_lewy": 0,
-  "RG_prawy": 0,
-  "RD_hak": 1,
-  "NG": 2,
-  "ND": 3
- }
 }
