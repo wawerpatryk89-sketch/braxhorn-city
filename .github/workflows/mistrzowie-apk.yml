@@ -1,5 +1,5 @@
 name: Miasto Mistrzów — APK
-run-name: Miasto Mistrzów — ${{ (github.event_name == 'push' || startsWith(inputs.recovery_run, 'gradle:')) && 'Gradle recovery #85' || inputs.etap || 'apk' }} — ${{ github.run_number }}
+run-name: Miasto Mistrzów — ${{ (github.event_name == 'push' || startsWith(inputs.recovery_run, 'gradle:')) && 'Gradle recovery 85' || inputs.etap || 'apk' }} — ${{ github.run_number }}
 
 # Register this entry on main so GitHub displays a dedicated Run workflow form.
 # The game stays on its own branch; every run records the exact checked-out SHA.
@@ -1302,20 +1302,20 @@ jobs:
   # Independent machine; retry only failed jobs to reuse the saved export.
   package-exported-android:
     needs: exploration-apk
-    if: ${{ !cancelled() && ((inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) || (github.event_name != 'push' && needs.exploration-apk.outputs.gradle_uploaded != '')) }}
+    if: ${{ !cancelled() && ((inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) || (github.event_name != 'push' && needs.exploration-apk.outputs.gradle_uploaded != '')) }}
     runs-on: ubuntu-22.04
     timeout-minutes: 240
     env:
-      SOURCE_SHA: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
-      ANDROID_IMAGE: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) && 'unityci/editor:ubuntu-6000.0.85f2-android-3.2.2' || needs.exploration-apk.outputs.gradle_image }}
-      CHECKPOINT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) && 'mistrzowie-gradle-export-47432832509-1' || needs.exploration-apk.outputs.gradle_checkpoint }}
-      CHECKPOINT_RUN: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) && '47432832509' || github.run_id }}
-      CHECKPOINT_ARTIFACT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) && '15899078586' || needs.exploration-apk.outputs.gradle_uploaded }}
+      SOURCE_SHA: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
+      ANDROID_IMAGE: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) && 'unityci/editor:ubuntu-6000.0.85f2-android-3.2.2' || needs.exploration-apk.outputs.gradle_image }}
+      CHECKPOINT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) && 'mistrzowie-gradle-export-47432832509-1' || needs.exploration-apk.outputs.gradle_checkpoint }}
+      CHECKPOINT_RUN: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) && '47432832509' || github.run_id }}
+      CHECKPOINT_ARTIFACT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) && '15899078586' || needs.exploration-apk.outputs.gradle_uploaded }}
     steps:
       - name: Checkout signing and delivery tools at exact game source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
+          ref: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -1463,7 +1463,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mistrzowie-apk-${{ github.run_id }}-${{ github.run_attempt }}-${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
+          name: mistrzowie-apk-${{ github.run_id }}-${{ github.run_attempt }}-${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
           path: mistrzowie-apk/
           if-no-files-found: error
           compression-level: 0
@@ -1484,7 +1484,7 @@ jobs:
           export APK_RELEASE_TAG="mistrzowie-apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${SOURCE_SHA:0:7}"
           python3 unity-tools/mistrzowie/apk_delivery.py verify
       - name: Activate private Addressables baseline only after verified APK
-        if: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI: recover Gradle checkpoint 85 without Unity; discover bundled toolchain')) || needs.exploration-apk.outputs.gradle_base_ready == 'true' }}
+        if: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - correct YAML and launch')) || needs.exploration-apk.outputs.gradle_base_ready == 'true' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
