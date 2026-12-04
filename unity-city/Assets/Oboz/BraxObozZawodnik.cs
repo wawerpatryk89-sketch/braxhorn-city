@@ -52,6 +52,53 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     double rawTime;
     Vector3 rawScale = Vector3.one;
     float rawWalkSpeed = 1.37f, rawRunSpeed = 4.2f;
+    Transform[] campBones;
+    Vector3[] campFromPosition, campFromScale;
+    Quaternion[] campFromRotation;
+    float campBlendElapsed;
+    const float CampBlendSeconds = .12f;
+
+    // Camp's own clip player. No Arena pose sampler, action rules or timeline.
+    // The existing Animator graph uses manual time and is evaluated only in the
+    // legacy combat paths; free locomotion samples the original clip directly.
+    void CaptureCampPose()
+    {
+        if (campBones == null)
+        {
+            var bones = new List<Transform>(poza.GetComponentsInChildren<Transform>(true));
+            bones.Remove(poza.transform);
+            campBones = bones.ToArray();
+            campFromPosition = new Vector3[campBones.Length];
+            campFromRotation = new Quaternion[campBones.Length];
+            campFromScale = new Vector3[campBones.Length];
+        }
+        for (int i = 0; i < campBones.Length; i++)
+        {
+            campFromPosition[i] = campBones[i].localPosition;
+            campFromRotation[i] = campBones[i].localRotation;
+            campFromScale[i] = campBones[i].localScale;
+        }
+        campBlendElapsed = 0f;
+    }
+
+    void SampleCampClip(AnimationClip clip, float seconds)
+    {
+        clip.SampleAnimation(poza.gameObject, Mathf.Clamp(seconds, 0f, clip.length));
+    }
+
+    void BlendCampPose(float dt)
+    {
+        if (campBones == null || campBlendElapsed >= CampBlendSeconds) return;
+        campBlendElapsed = Mathf.Min(CampBlendSeconds, campBlendElapsed + Mathf.Max(0f, dt));
+        float w = Mathf.SmoothStep(0f, 1f, campBlendElapsed / CampBlendSeconds);
+        for (int i = 0; i < campBones.Length; i++)
+        {
+            var bone = campBones[i];
+            bone.localPosition = Vector3.Lerp(campFromPosition[i], bone.localPosition, w);
+            bone.localRotation = Quaternion.Slerp(campFromRotation[i], bone.localRotation, w);
+            bone.localScale = Vector3.Lerp(campFromScale[i], bone.localScale, w);
+        }
+    }
 
     // 1.12 wieczór: WSPINACZKA PO LINIE (BraxObozLina) przejmuje postać jak ring — pozycję i pozę prowadzi lina.
     public bool NaLinie { get; set; }
@@ -95,7 +142,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             return;
         }
         PlayRawLocomotion(0f, 0f);
-        Debug.Log("BRAXHORN_OBOZ_BRAX gotowy: " + Konfiguracja.Actions.Count + " akcji Areny, chód " + naturalnyChod.ToString("0.00") + " m/s, bieg " + naturalnyBieg.ToString("0.00") + " m/s");
+        Debug.Log("BRAXHORN_OBOZ_BRAX gotowy: " + Konfiguracja.Actions.Count + " akcji Areny, chód " + rawWalkSpeed.ToString("0.00") + " m/s, bieg " + rawRunSpeed.ToString("0.00") + " m/s");
     }
 
     // Sample only existing Arena clips on the actual rig, before handing
@@ -154,7 +201,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         poza.Initialize(postac);
     }
 
-    // Only the raw 3D clips, generic Unity Playables and the camp's physical capsule.
+    // Only original 3D clips, Unity's direct clip sampling and the camp's physical capsule.
     // The animation's root cannot change the controller's position, rotation or scale.
     bool PrepareRawLocomotion()
     {
@@ -175,15 +222,12 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         {
             var data = postac.FindAction(id);
             if (data == null || !data.clip || data.clip.length < .05f) return false;
-            // Imported clip duration and the generic sampler's stored duration must agree.
-            if (Mathf.Abs(data.duration - data.clip.length) > .035f)
-                Debug.LogWarning("BRAX_CAMP_RAW_DURATION " + id + " clip=" + data.clip.length + " stored=" + data.duration);
             const int count = 48;
             float duration = data.clip.length;
             Vector3 sum = Vector3.zero;
             for (int i = 0; i < count; i++)
             {
-                poza.Sample(id, duration * i / count, 0, 0);
+                SampleCampClip(data.clip, duration * i / count);
                 poza.transform.localPosition = Vector3.zero;
                 poza.transform.localRotation = Quaternion.identity;
                 poza.transform.localScale = rawScale;
@@ -198,7 +242,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             float lowL = float.PositiveInfinity, lowR = float.PositiveInfinity;
             for (int i = 0; i <= count; i++)
             {
-                poza.Sample(id, duration * i / count, 0, 0);
+                SampleCampClip(data.clip, duration * i / count);
                 poza.transform.localPosition = Vector3.zero;
                 poza.transform.localRotation = rawFacing[id];
                 poza.transform.localScale = rawScale;
@@ -237,7 +281,6 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
                 else Debug.LogWarning("BRAX_CAMP_RAW_STRIDE " + id + " insufficient stance samples; nominal speed, device review required");
             }
         }
-        poza.Initialize(postac);
         return true;
     }
 
@@ -251,6 +294,9 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         float rate = id == RawIdle ? 1f : Mathf.Clamp(metresPerSecond / Mathf.Max(.1f, natural), .25f, 2f);
         if (rawAction != id)
         {
+            CaptureCampPose();
+            // First pose must be visible immediately; no blend from calibration samples.
+            if (rawAction == null && czas <= 0) campBlendElapsed = CampBlendSeconds;
             double phase = rawAction == RawWalk || rawAction == RawRun
                 ? rawTime / Math.Max(.05, postac.FindAction(rawAction).clip.length) : 0;
             rawTime = id == RawIdle ? 0 : (phase % 1) * data.clip.length;
@@ -259,7 +305,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         rawTime = (rawTime + Math.Max(0f,dt) * rate) % data.clip.length;
         czas += dt;
         akcja = id;
-        poza.Sample(id, rawTime, czas, .12f);
+        SampleCampClip(data.clip, (float)rawTime);
+        BlendCampPose(dt);
         poza.transform.localPosition = Vector3.up * rawGround[id];
         poza.transform.localRotation = rawFacing[id];
         poza.transform.localScale = rawScale;

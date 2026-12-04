@@ -11,7 +11,10 @@ class RawExplorationWalk(unittest.TestCase):
         raw = source.split("void PlayRawLocomotion(",1)[1].split("bool Has(",1)[0]
         for forbidden in ("ObozArenaWidok", "CombatRules", "zegar.", "Konfiguracja[", "AnchorAt", "PivotAt"):
             self.assertNotIn(forbidden,raw)
-        self.assertIn("poza.Sample(",raw)
+        self.assertIn("SampleCampClip(data.clip",raw)
+        self.assertNotIn("poza.Sample(",raw)
+        self.assertIn("clip.SampleAnimation(poza.gameObject",source)
+        self.assertIn("BlendCampPose(dt)",raw)
         self.assertIn("data.clip.length",raw)
         self.assertIn("poza.transform.localRotation = rawFacing[id]",raw)
         self.assertIn("poza.transform.localScale = rawScale",raw)
