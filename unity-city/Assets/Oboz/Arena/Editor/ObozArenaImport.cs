@@ -49,8 +49,8 @@ namespace Braxhorn.Arena.Editor
 
         static string Odcisk(string directory)
         {
-            var sb = new StringBuilder("oboz-arena-import-v1");
-            foreach (var name in new[] { "fighter.json", "model.bytes", "config.bytes", "gait-layers.json", "material.json", "color.png", "normal.png", "metallicSmoothness.png" })
+            var sb = new StringBuilder("oboz-character-assets-only-v2");
+            foreach (var name in new[] { "fighter.json", "model.bytes", "material.json", "color.png", "normal.png", "metallicSmoothness.png" })
                 sb.Append('|').Append(name).Append('=').Append(Sha(directory + "/" + name));
             return sb.ToString();
         }
@@ -142,13 +142,6 @@ namespace Braxhorn.Arena.Editor
                 definition.npc = (bool)info["npc"];
                 definition.complete = (bool)info["complete"];
                 definition.prefab = prefab;
-                definition.configuration = AssetDatabase.LoadAssetAtPath<TextAsset>(directory + "/config.bytes");
-                var gaitInfo = info["gaitLayers"];
-                if (gaitInfo == null) throw new InvalidDataException(id + ": missing raw gait layers");
-                var gaitPath = directory + "/" + (string)gaitInfo["file"];
-                if (Sha(gaitPath) != (string)gaitInfo["sha256"]) throw new InvalidDataException(id + ": raw gait layer hash mismatch");
-                definition.gaitLayers = AssetDatabase.LoadAssetAtPath<TextAsset>(gaitPath);
-                if (!definition.configuration || !definition.gaitLayers) throw new InvalidDataException(id + ": config.bytes / gait-layers.json nie są zasobem tekstowym Unity");
                 definition.actions = entries.ToArray();
                 Upsert(definition, output + "/" + id + ".asset");
                 File.WriteAllText(stamp, odcisk);

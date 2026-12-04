@@ -1,1 +1,1 @@
-{"name":"Oboz.Arena.Editor","rootNamespace":"Braxhorn.Arena.Editor","references":["Oboz.Arena.Runtime","Oboz.Arena.Domain","Unity.Newtonsoft.Json"],"includePlatforms":["Editor"],"autoReferenced":true}
+{"name":"Oboz.Arena.Editor","rootNamespace":"Braxhorn.Arena.Editor","references":["Oboz.Arena.Runtime","Unity.Newtonsoft.Json"],"includePlatforms":["Editor"],"autoReferenced":true}

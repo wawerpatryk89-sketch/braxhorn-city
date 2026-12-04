@@ -21,8 +21,6 @@ namespace Braxhorn.Arena
         public bool npc;
         public bool complete;
         public GameObject prefab;
-        public TextAsset configuration;
-        public TextAsset gaitLayers;
         public FighterActionClip[] actions;
         Dictionary<string, FighterActionClip> index;
 

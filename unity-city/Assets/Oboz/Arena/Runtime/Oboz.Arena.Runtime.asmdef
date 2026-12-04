@@ -1,9 +1,6 @@
 {
   "name": "Oboz.Arena.Runtime",
   "rootNamespace": "Braxhorn.Arena",
-  "references": [
-    "Unity.Newtonsoft.Json",
-    "Oboz.Arena.Domain"
-  ],
+  "references": [],
   "autoReferenced": true
 }
