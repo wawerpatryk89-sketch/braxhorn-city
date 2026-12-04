@@ -44,6 +44,15 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     float naturalnyChod = 1.37f, naturalnyBieg = 4.6f, naturalnyBojowy = 1.28f;
     readonly Dictionary<string,float> obrotLokomocji = new Dictionary<string,float>();
 
+    // Free camp locomotion is independent of the Arena action clock and screen-space pose offsets.
+    const string RawIdle = "PREFIGHT_IDLE", RawWalk = "ADVENTURE_WALK", RawRun = "ENTRY_RUN";
+    readonly Dictionary<string, Quaternion> rawFacing = new Dictionary<string, Quaternion>();
+    readonly Dictionary<string, float> rawGround = new Dictionary<string, float>();
+    string rawAction;
+    double rawTime;
+    Vector3 rawScale = Vector3.one;
+    float rawWalkSpeed = 1.37f, rawRunSpeed = 4.2f;
+
     // 1.12 wieczór: WSPINACZKA PO LINIE (BraxObozLina) przejmuje postać jak ring — pozycję i pozę prowadzi lina.
     public bool NaLinie { get; set; }
     // TRENING NA TARCZACH (BraxObozTarcze): ciosy bez przesuwania postaci (stoi naprzeciw Nyxy na macie).
@@ -52,9 +61,9 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // 2.12 noc (film właściciela IMG_3339, 5–8 s): telefon czyta dane Areny ~8 s po starcie — do tej pory Brax nie ma pozy
     // ani chodu, więc NIE MOŻE się ruszać (inaczej sunie po ziemi sztywny, bokiem). Niegotowy = zajęty: bez ruchu i obrotu.
     public bool Zajete => !Gotowy || zablokowany || Garda || BezPrzesuniecia;
-    public float Chod => naturalnyChod * K;
+    public float Chod => rawWalkSpeed * K;
     // Bieg obozu: do 4,2 m/s (klip biegu w tempie ~0,9 — bez ślizgania stóp).
-    public float Bieg => Mathf.Min(4.2f, naturalnyBieg) * K;
+    public float Bieg => rawRunSpeed * K;
 
     void Awake()
     {
@@ -64,6 +73,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     void Start()
     {
         if (!postac || !postac.configuration || !poza) { Blad = "Brak postaci Braxa z Areny"; Debug.LogError("BRAXHORN_OBOZ_BRAX " + Blad); return; }
+        rawScale = poza.transform.localScale;
         poza.Initialize(postac);
         var bajty = postac.configuration.bytes; var id = postac.baseId;
         wczytywanie = Task.Run(() => CombatConfiguration.Read(id, bajty));   // jak Arena: JSON walki poza wątkiem gry
@@ -77,8 +87,14 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         naturalnyChod = Has("ADVENTURE_WALK") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ADVENTURE_WALK"], 1.37f) : 1.28f;
         naturalnyBieg = Has("ENTRY_RUN") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ENTRY_RUN"], 4.6f) : 1.62f;
         ZmierzKierunkiLokomocji();
-        Zacznij(Has("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE", false);
-        Pokaz(0f);
+        if (!PrepareRawLocomotion())
+        {
+            Blad = "Brak prawidłowych oryginalnych klipów chodu, biegu lub spoczynku";
+            Konfiguracja = null;
+            Debug.LogError("BRAXHORN_OBOZ_BRAX " + Blad);
+            return;
+        }
+        PlayRawLocomotion(0f, 0f);
         Debug.Log("BRAXHORN_OBOZ_BRAX gotowy: " + Konfiguracja.Actions.Count + " akcji Areny, chód " + naturalnyChod.ToString("0.00") + " m/s, bieg " + naturalnyBieg.ToString("0.00") + " m/s");
     }
 
@@ -136,6 +152,114 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             else Debug.LogError("BRAXHORN_OBOZ_KIERUNEK "+id+" measured=false shoulders");
         }
         poza.Initialize(postac);
+    }
+
+    // Only the raw 3D clips, generic Unity Playables and the camp's physical capsule.
+    // The animation's root cannot change the controller's position, rotation or scale.
+    bool PrepareRawLocomotion()
+    {
+        if (!gracz || !ramka || !barkLewy || !barkPrawy) return false;
+        Transform leftFoot = null, rightFoot = null;
+        foreach (var bone in poza.GetComponentsInChildren<Transform>(true))
+        {
+            if (bone.name == "mixamorigLeftFoot") leftFoot = bone;
+            if (bone.name == "mixamorigRightFoot") rightFoot = bone;
+        }
+        if (!leftFoot || !rightFoot) return false;
+        var target = ramka.InverseTransformDirection(gracz.transform.forward);
+        target.y = 0f;
+        if (target.sqrMagnitude < .01f) return false;
+        target.Normalize();
+        float idleFloor = 0f;
+        foreach (string id in new[]{RawIdle, RawWalk, RawRun})
+        {
+            var data = postac.FindAction(id);
+            if (data == null || !data.clip || data.clip.length < .05f) return false;
+            const int count = 48;
+            float duration = data.clip.length;
+            Vector3 sum = Vector3.zero;
+            for (int i = 0; i < count; i++)
+            {
+                poza.SampleRaw(id, duration * i / count, 0, 0);
+                poza.transform.localPosition = Vector3.zero;
+                poza.transform.localRotation = Quaternion.identity;
+                poza.transform.localScale = rawScale;
+                Vector3 side = ramka.InverseTransformPoint(barkPrawy.position) - ramka.InverseTransformPoint(barkLewy.position);
+                side.y = 0f;
+                if (side.sqrMagnitude > .0025f) sum += Vector3.Cross(side.normalized, Vector3.up);
+            }
+            if (sum.magnitude < count * .5f) return false;
+            rawFacing[id] = Quaternion.AngleAxis(Vector3.SignedAngle(sum, target, Vector3.up), Vector3.up);
+            var left = new Vector3[count + 1];
+            var right = new Vector3[count + 1];
+            float lowL = float.PositiveInfinity, lowR = float.PositiveInfinity;
+            for (int i = 0; i <= count; i++)
+            {
+                poza.SampleRaw(id, duration * i / count, 0, 0);
+                poza.transform.localPosition = Vector3.zero;
+                poza.transform.localRotation = rawFacing[id];
+                poza.transform.localScale = rawScale;
+                left[i] = ramka.InverseTransformPoint(leftFoot.position);
+                right[i] = ramka.InverseTransformPoint(rightFoot.position);
+                lowL = Mathf.Min(lowL, left[i].y);
+                lowR = Mathf.Min(lowR, right[i].y);
+            }
+            // Fixed per-clip floor offset relative to the original idle; never a per-frame Arena anchor.
+            float floor = Mathf.Min(lowL, lowR);
+            if (id == RawIdle) idleFloor = floor;
+            rawGround[id] = idleFloor - floor;
+            if (id != RawIdle)
+            {
+                var speeds = new List<float>();
+                int Collect(Vector3[] foot, float low)
+                {
+                    int accepted = 0;
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (Mathf.Max(foot[i].y, foot[i+1].y) > low + .05f) continue;
+                        float speed = -Vector3.Dot(foot[i+1]-foot[i], target) * count / duration;
+                        if (speed > .1f && speed < 9f) { speeds.Add(speed); accepted++; }
+                    }
+                    return accepted;
+                }
+                int l = Collect(left, lowL), r = Collect(right, lowR);
+                if (l >= 2 && r >= 2)
+                {
+                    speeds.Sort();
+                    float measured = speeds[speeds.Count / 2];
+                    if (id == RawWalk) rawWalkSpeed = Mathf.Clamp(measured, .65f, 2.2f);
+                    else rawRunSpeed = Mathf.Clamp(measured, 2.5f, 5.2f);
+                    Debug.Log("BRAX_CAMP_RAW_STRIDE " + id + " measured=" + measured);
+                }
+                else Debug.LogWarning("BRAX_CAMP_RAW_STRIDE " + id + " insufficient stance samples; nominal speed, device review required");
+            }
+        }
+        poza.Initialize(postac);
+        return true;
+    }
+
+    bool FreeLocomotion => !zablokowany && !Garda && !BezPrzesuniecia && !WRingu && !NaLinie;
+
+    void PlayRawLocomotion(float metresPerSecond, float dt)
+    {
+        string id = metresPerSecond < .05f ? RawIdle : metresPerSecond > (rawWalkSpeed + rawRunSpeed) * .5f ? RawRun : RawWalk;
+        var data = postac.FindAction(id);
+        float natural = id == RawRun ? rawRunSpeed : rawWalkSpeed;
+        float rate = id == RawIdle ? 1f : Mathf.Clamp(metresPerSecond / Mathf.Max(.1f, natural), .25f, 2f);
+        if (rawAction != id)
+        {
+            double phase = rawAction == RawWalk || rawAction == RawRun
+                ? rawTime / Math.Max(.05, postac.FindAction(rawAction).clip.length) : 0;
+            rawTime = id == RawIdle ? 0 : (phase % 1) * data.clip.length;
+            rawAction = id;
+        }
+        rawTime = (rawTime + Math.Max(0f,dt) * rate) % data.clip.length;
+        czas += dt;
+        akcja = id;
+        poza.SampleRaw(id, rawTime, czas, .12f);
+        poza.transform.localPosition = Vector3.up * rawGround[id];
+        poza.transform.localRotation = rawFacing[id];
+        poza.transform.localScale = rawScale;
     }
 
     bool Has(string id) => Konfiguracja != null && Konfiguracja.Has(id);
@@ -199,7 +323,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     // TRENING NA TARCZACH (BraxObozTarcze, 1.12 noc): cios z wołania trenera startuje od razu (także w trakcie
     // poprzedniego, gdy ten minął już klatkę powrotu), klatka zegara Areny mówi, kiedy pięść / stopa jest w tarczy.
-    public int Klatka => zegar.Action != null ? zegar.Frame : -1;
+    public int Klatka => rawAction == null && zegar.Action != null ? zegar.Frame : -1;
     public bool CiosWToku => zablokowany;
     /// <summary>Sekunda klipu, za którą poza bieżącego ciosu już nie wychodzi (−1 = bez granicy). Zerowana przy każdej nowej akcji.</summary>
     public double GranicaPozy = -1;
@@ -221,7 +345,9 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if (!Gotowy || WRingu || NaLinie) return;
         bufor = null; zablokowany = false; Garda = Dol = false;
         przesuniecie = Vector3.zero; walkaDo = 0f; Predkosc = 0f;
-        akcja = null; WybierzLokomocje(); Pokaz(0f);
+        akcja = null; rawAction = null;
+        if (FreeLocomotion) PlayRawLocomotion(0f, 0f);
+        else { WybierzLokomocje(); Pokaz(0f); }
     }
 
     public void PozaRecznie(string id, double sekundy)
@@ -259,6 +385,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     void Zacznij(string id, bool locked)
     {
         var a = Konfiguracja[id];
+        rawAction = null;
         akcja = id; zablokowany = locked; grupy.Clear(); GranicaPozy = -1;
         zegar.Start(a, a.StartFrame);
         if (locked) walkaDo = Time.time + 6f;
@@ -278,6 +405,13 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     {
         if (!Gotowy || WRingu) return;
         Predkosc = predkosc / K;   // m/s
+        if (FreeLocomotion)
+        {
+            if (naZiemi && Predkosc > (rawWalkSpeed + rawRunSpeed) * .5f) BraxObozPlan.Bieg(Predkosc * dt);
+            PlayRawLocomotion(Predkosc, dt);
+            return;
+        }
+        if (rawAction != null) { rawAction = null; akcja = null; }
         if (!zablokowany) WybierzLokomocje();
         // Plan obozu: bieg liczony z prawdziwego biegu Braxa (metry rzeczywiste, nie jednostki świata).
         if (!zablokowany && naZiemi && Predkosc > 2.2f) BraxObozPlan.Bieg(Predkosc * dt);
