@@ -22,6 +22,12 @@ class PullUp(unittest.TestCase):
         self.assertLess(s.index("PozaSkokuDrazka(skokDrazkaCzas/skokDrazkaTrwa)",start),s.index("if(!UtrzymajChwytDrazka())",start))
         self.assertNotIn("czekaNaSkok",s)
         self.assertIn("skokDrazkaCzas=0f;skaczeDoDrazka=true;",s)
+        self.assertIn("MaksWybicieDrazka=1.05f",s)
+        start=s.split("public bool Wykonaj(Vector3 p)",1)[1].split("bool ZnajdzKosci()",1)[0]
+        self.assertIn("oczekujeNaPodskokDrazka=true",start)
+        self.assertNotIn("skaczeDoDrazka=true",start)
+        self.assertIn('"PODSKOCZ",s))PodskoczDoDrazka()',s)
+        self.assertIn("!ruszylDrazek||oczekujeNaPodskokDrazka",s)
         self.assertIn("if(skaczeDoDrazka)",s)
         self.assertIn("bool probka=ProbkujDrazek(czas);",s)
         self.assertIn("DlonNaDrazku(lewa.position)",s)
