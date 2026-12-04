@@ -41,16 +41,17 @@ public sealed class BraxMinigra : MonoBehaviour
     readonly int[] kolejnoscTarcz = new int[12];
     void LosujTarcze()
     {
-        for (int i = 0; i < kolejnoscTarcz.Length; i++) kolejnoscTarcz[i] = i % 6;
-        for (int i = kolejnoscTarcz.Length - 1; i > 0; i--)
+        var available=new System.Collections.Generic.List<int>();
+        for(int i=0;i<6;i++)if(tarcze&&tarcze.DostepnyCios(i))available.Add(i);
+        if(available.Count==0)return;
+        for(int i=0;i<kolejnoscTarcz.Length;i++)kolejnoscTarcz[i]=available[i%available.Count];
+        for(int i=kolejnoscTarcz.Length-1;i>0;i--)
         {
-            int j = los.Next(i + 1);
-            int a = kolejnoscTarcz[i]; kolejnoscTarcz[i] = kolejnoscTarcz[j]; kolejnoscTarcz[j] = a;
+            int j=los.Next(i+1);int a=kolejnoscTarcz[i];kolejnoscTarcz[i]=kolejnoscTarcz[j];kolejnoscTarcz[j]=a;
         }
     }
-    // Keep actual calibrated clip labels until the requested left/right set is verified.
     static readonly string[] NazwyCiosow = {
-        "LEWY PROSTY", "PRAWY PROSTY", "LEWY HAK", "LEWY PODBRÓDKOWY", "PRAWY HIGH KICK", "PRAWY LOW KICK"
+        "LEWY PROSTY","PRAWY PROSTY","LEWY HAK","PRAWY HAK","LEWY LOW KICK","PRAWY LOW KICK"
     };
     readonly int[] kombo = new int[2]; int krok = -1;
     BraxObozTarcze tarcze;
@@ -93,8 +94,8 @@ public sealed class BraxMinigra : MonoBehaviour
         cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks || r == Rodzaj.Tarcze ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
         okno = 1.3f; nastepny = Time.unscaledTime + (r == Rodzaj.Tarcze ? 1.6f : .8f); krok = -1;
         tarcze = null; czekaNaCios = false; wybranyCios = -1;
-        if (r == Rodzaj.Tarcze) LosujTarcze();
         Rozpoczeta?.Invoke(r, t);
+        if (r == Rodzaj.Tarcze && tarcze) LosujTarcze();
         if (r == Rodzaj.Tarcze && !tarcze)
         {
             aktywna = false; koniec = null;
@@ -208,15 +209,16 @@ public sealed class BraxMinigra : MonoBehaviour
         bool dostepne = krok >= 0 && !czekaNaCios && tarcze.GotowaDoCiosu(krok);
         for (int i=0;i<NazwyCiosow.Length;i++)
         {
-            bool klik=Przycisk(PrzyciskCiosu(safe,s,i),NazwyCiosow[i],
-                dostepne ? BraxGui.AkcentCiemny : BraxGui.Ciemny,s,.027f);
-            if (klik && dostepne) { WybierzCios(i); dostepne=false; }
+            bool hasClip=tarcze.DostepnyCios(i);
+            bool klik=Przycisk(PrzyciskCiosu(safe,s,i),hasClip?NazwyCiosow[i]:NazwyCiosow[i]+" · BRAK KLIPU",
+                dostepne&&hasClip ? BraxGui.AkcentCiemny : BraxGui.Ciemny,s,.027f);
+            if (klik && dostepne && hasClip) { WybierzCios(i); dostepne=false; }
         }
     }
 
     void WybierzCios(int wybor)
     {
-        if (krok < 0 || czekaNaCios || !tarcze || !tarcze.GotowaDoCiosu(krok)) return;
+        if (krok < 0 || czekaNaCios || !tarcze || !tarcze.DostepnyCios(wybor) || !tarcze.GotowaDoCiosu(krok)) return;
         wybranyCios = wybor;
         // All six controls execute the selected calibrated strike. Nyxa presents
         // the appropriate pad first; the requested trainer strike alone scores.
