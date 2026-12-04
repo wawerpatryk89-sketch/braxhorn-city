@@ -510,19 +510,20 @@ public static class BraxObozNowe
                 gruszka.gumaDolDlugosc = dlugosci[id + "_dol"];
             }
             foreach (var collider in piv.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
-            if(wahadlo)
+            if(wahadlo || refleks)
             {
-                // Original KROPLA_UNIK profile: radius .106*.78 m,
-                // height .30*.82 m. Capsule travels with the original pivot.
+                // Each physical bag gets its own collider. Double-end
+                // profile KULA_PODWOJNA is 23 x 26 cm, centred on its pivot.
                 var capsule=piv.gameObject.AddComponent<CapsuleCollider>();
                 capsule.direction=1;capsule.isTrigger=false;
-                capsule.radius=.106f*.78f*K;capsule.height=.30f*.82f*K;
-                capsule.center=Vector3.down*(gruszka.dlugosc-.027f*K);
+                capsule.radius=refleks?.115f*K:.106f*.78f*K;
+                capsule.height=refleks?.26f*K:.30f*.82f*K;
+                capsule.center=refleks?Vector3.zero:Vector3.down*(gruszka.dlugosc-.027f*K);
                 capsule.enabled=true;
                 var rb=piv.gameObject.AddComponent<Rigidbody>();
                 rb.isKinematic=true;rb.useGravity=false;
                 gruszka.kolizjaGruszki=capsule;
-                gruszka.numerStanowiska=int.Parse(id.Substring("wahadlo_".Length));
+                gruszka.numerStanowiska=int.Parse(id.Substring((refleks?"refleks_":"wahadlo_").Length));
                 Debug.Log("BRAXHORN_OBOZ_GRUSZKA fizyczny collider "+id+" radius="+capsule.radius+" height="+capsule.height);
             }
         }

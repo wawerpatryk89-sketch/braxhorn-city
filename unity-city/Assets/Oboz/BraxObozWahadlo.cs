@@ -31,7 +31,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     int lastOutsideFrame=-1;
     string outsideAction="";
     bool outsideHit, outsideSample;
-    Vector3 previousLeft,previousRight;
+    Vector3 previousLeft,previousRight,previousLeftWorld,previousRightWorld;
+    const float SpringStiffness=90f, SpringDamping=4.5f, SpringTravel=.48f, SpringImpulse=3.2f;
     Transform knuckleLeft,knuckleRight;
     bool unikWPrzejsciu;
     int poczatekTrafienia, koniecTrafienia;
@@ -415,6 +416,22 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         return BraxDotyk.Klik(r);
     }
 
+    void Start()
+    {
+        // Also upgrade previously saved scenes which did not serialize
+        // a collider for the double-end bags. Geometry stays untouched.
+        if(tryb!=Tryb.Refleks)return;
+        if(!kolizjaGruszki)kolizjaGruszki=GetComponent<CapsuleCollider>();
+        if(!kolizjaGruszki)kolizjaGruszki=gameObject.AddComponent<CapsuleCollider>();
+        kolizjaGruszki.direction=1;kolizjaGruszki.center=Vector3.zero;
+        kolizjaGruszki.radius=.115f*BraxObozZawodnik.K;
+        kolizjaGruszki.height=.26f*BraxObozZawodnik.K;
+        kolizjaGruszki.isTrigger=false;kolizjaGruszki.enabled=true;
+        var rb=GetComponent<Rigidbody>();if(!rb)rb=gameObject.AddComponent<Rigidbody>();
+        rb.isKinematic=true;rb.useGravity=false;
+        Physics.SyncTransforms();
+    }
+
     void OnEnable()
     {
         spoczynek = transform.localRotation;
@@ -451,6 +468,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             return;
         }
         if(tryb==Tryb.Uniki){AktualizujStanowisko();return;}
+        if(tryb==Tryb.Refleks){AktualizujSprezyny();return;}
 
         if (!glowa)
         {
@@ -605,24 +623,59 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             var oldL=kolizjaGruszki.transform.TransformPoint(previousLeft);
             var oldR=kolizjaGruszki.transform.TransformPoint(previousRight);
             var center=SrodekGruszki();
-            bool hitL=Vector3.Distance(oldL,l)>.003f*K&&Vector3.Distance(l,center)<Vector3.Distance(oldL,center)&&KontaktPrzejscia(previousLeft,l,.065f*K);
-            bool hitR=Vector3.Distance(oldR,r)>.003f*K&&Vector3.Distance(r,center)<Vector3.Distance(oldR,center)&&KontaktPrzejscia(previousRight,r,.065f*K);
+            bool hitL=Vector3.Distance(previousLeftWorld,l)>.003f*K&&Vector3.Distance(l,center)<Vector3.Distance(oldL,center)&&KontaktPrzejscia(previousLeft,l,.065f*K);
+            bool hitR=Vector3.Distance(previousRightWorld,r)>.003f*K&&Vector3.Distance(r,center)<Vector3.Distance(oldR,center)&&KontaktPrzejscia(previousRight,r,.065f*K);
             if(hitL||hitR)
             {
                 Vector3 dir=Vector3.ProjectOnPlane(center-gracz.transform.position,Vector3.up).normalized;
                 if(dir.sqrMagnitude>.5f)
                 {
-                    Vector3 newAxis=Vector3.Cross(dir,Vector3.up);
-                    float omega=Mathf.Sqrt(9.81f/Mathf.Max(.1f,dlugosc));
-                    if(Mathf.Abs(kat)<.1f&&Mathf.Abs(predkosc)<.25f)os=newAxis;
-                    predkosc=DodajImpuls(predkosc,omega,Vector3.Dot(newAxis,os)>=0f?1f:-1f);
+                    if(tryb==Tryb.Refleks)
+                    {
+                        Vector3 fistVelocity=(hitL?l-previousLeftWorld:r-previousRightWorld)/Mathf.Max(.001f,Time.deltaTime);
+                        Vector3 impulse=Vector3.ProjectOnPlane(fistVelocity,Vector3.up);
+                        if(impulse.sqrMagnitude<.01f)impulse=dir;
+                        predkoscGumy=Vector3.ClampMagnitude(predkoscGumy+impulse.normalized*SpringImpulse,4.5f);
+                    }
+                    else
+                    {
+                        Vector3 newAxis=Vector3.Cross(dir,Vector3.up);
+                        float omega=Mathf.Sqrt(9.81f/Mathf.Max(.1f,dlugosc));
+                        if(Mathf.Abs(kat)<.1f&&Mathf.Abs(predkosc)<.25f)os=newAxis;
+                        predkosc=DodajImpuls(predkosc,omega,Vector3.Dot(newAxis,os)>=0f?1f:-1f);
+                    }
                     outsideHit=true;BraxSport.Pokaz("GRUSZKA · TRAFIENIA "+ ++trafienia,1f);
                 }
             }
         }
         previousLeft=kolizjaGruszki.transform.InverseTransformPoint(l);
         previousRight=kolizjaGruszki.transform.InverseTransformPoint(r);
+        previousLeftWorld=l;previousRightWorld=r;
         outsideSample=true;outsideAction=action;lastOutsideFrame=frame;
+    }
+
+    void AktualizujSprezyny()
+    {
+        // Dedicated double-end bag physics, independent state per instance.
+        // A damped restoring spring keeps the centre between its real anchors.
+        float dt=Mathf.Min(Time.deltaTime,.1f);
+        int steps=Mathf.Max(1,Mathf.CeilToInt(dt/.005f));float h=dt/steps;
+        Vector3 offset=Vector3.ProjectOnPlane(transform.position-punktSpoczynku,Vector3.up);
+        for(int i=0;i<steps;i++)
+        {
+            predkoscGumy+=(-SpringStiffness*offset-SpringDamping*predkoscGumy)*h;
+            offset+=predkoscGumy*h;
+            if(offset.magnitude>SpringTravel*BraxObozZawodnik.K)
+            {
+                Vector3 n=offset.normalized;offset=n*(SpringTravel*BraxObozZawodnik.K);
+                float outward=Vector3.Dot(predkoscGumy,n);
+                if(outward>0f)predkoscGumy-=1.4f*outward*n;
+            }
+        }
+        if(offset.sqrMagnitude<.000001f&&predkoscGumy.sqrMagnitude<.0001f){offset=Vector3.zero;predkoscGumy=Vector3.zero;}
+        transform.position=punktSpoczynku+offset;
+        UstawGumy();Physics.SyncTransforms();
+        SprawdzSwobodneUderzenie();
     }
 
     void UstawGumy()

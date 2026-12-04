@@ -201,7 +201,7 @@ class Gra(unittest.TestCase):
     def test_scena_tarcz(self):
         t = czytaj(OBOZ / "BraxObozTarcze.cs")
         for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.RozliczTarcze(this, trafil)", "brax.ZagrajTarcze(c)",
-                  "brax.Klatka >= biezacy.klatka", "brax.Klatka < biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
+                  "KontaktZTarcza(biezacy)", "brax.Klatka < biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
                   "static void IKZawias(Transform a, Transform b, Transform c, Vector3 cel, Vector3 lokiec)",
                   "k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);",
                   "BraxObozTarczeDane.Chwyt", "void Przysiad(float h)", "[DefaultExecutionOrder(200)]"):

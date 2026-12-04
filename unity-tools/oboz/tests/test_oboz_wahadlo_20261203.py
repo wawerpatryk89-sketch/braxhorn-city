@@ -21,7 +21,7 @@ class Wahadlo(unittest.TestCase):
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
         self.assertIn("inna.DystansPoziomy(p)<d-.0001f",s)
         self.assertIn("if(aktywnaSeria!=this)",s)
-        self.assertIn("if(cios)",s)
+        self.assertIn("SprawdzSwobodneUderzenie()",s)
         self.assertIn("if(!kolizjaGruszki || !kolizjaGruszki.enabled || Trwa)",s)
         self.assertIn("KontaktPrzejscia(poprzedniaPiescLokalna,f,.065f*K)",s)
         self.assertIn("poprzedniaPiescLokalna=kolizjaGruszki.transform.InverseTransformPoint(f)",s)
@@ -45,6 +45,17 @@ class Wahadlo(unittest.TestCase):
             self.assertIn(term,s)
         for term in ("ArenaMatch", "CombatRules", "ActionClock", "ObozArenaWidok"):
             self.assertNotIn(term,s)
+    def test_both_double_end_bags_have_physical_spring(self):
+        data=json.loads((ROOT/"unity-tools/oboz/nowe/gen/punkty_gra.json").read_text())
+        ids={p["id"] for p in data["ruchome"]}
+        for name in ("refleks_0","refleks_1"):
+            self.assertTrue({name,name+"_gora",name+"_dol"}<=ids)
+        b=(ROOT/"unity-city/Assets/Editor/Oboz/BraxObozNowe.cs").read_text()
+        self.assertIn("if(wahadlo || refleks)",b)
+        self.assertIn("capsule.center=refleks?Vector3.zero",b)
+        s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
+        for term in ("kolizjaGruszki.isTrigger=false;kolizjaGruszki.enabled=true", "AktualizujSprezyny()", "-SpringStiffness*offset-SpringDamping*predkoscGumy", "impulse.normalized*SpringImpulse", "UstawGumy();Physics.SyncTransforms()", "Vector3.Distance(previousLeftWorld,l)", "Vector3.Distance(previousRightWorld,r)"):
+            self.assertIn(term,s)
     def test_scoring_uses_swept_contact(self):
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
         for term in ("KontaktPrzejscia(neutralnaLokalna,glowaNeutralna,tol)","KontaktPrzejscia(glowaLokalna,glowaSrodek,tol)","trafionyWPrzejsciu=true","uniki++; seria++;","odstep.sqrMagnitude > .8f*.8f","uniki >= CelUnikow"):
