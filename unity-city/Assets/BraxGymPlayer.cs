@@ -260,7 +260,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         joyHeld=joy;
         if(AutoCamera&&joy){var q=Quaternion.Euler(0,joyRefYaw,0);right=q*Vector3.right;forward=q*Vector3.forward;}
         Vector3 direction=right*move.x+forward*move.y;
-        if(direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-dt*12f));
+        if(!kameraTarcz && direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-dt*12f));
         if(jumpPending)
         {
             bool odbicie=Time.time>=jumpDeadline;
@@ -272,7 +272,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
         // Camp locomotion is genuinely 3D: turn the capsule first, then walk along its facing.
         // Never translate sideways while the character is still turning toward the joystick.
-        if(ruchy!=null && !acting && direction.sqrMagnitude>.01f)
+        if(ruchy!=null && !kameraTarcz && !acting && direction.sqrMagnitude>.01f)
         {
             moveDir=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
             speed*=Mathf.Clamp01(Vector3.Dot(moveDir,direction.normalized));
@@ -410,7 +410,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             if(since<AutoCameraDelay&&!(joyHeld&&joyStart>lastLook))return;
             // In camp, after manual orbit expires, finish the return even if Brax has stopped.
             // Otherwise a short walk can leave the camera stranded at a side angle.
-            if(camSpeed<.35f)return;
+            if(camSpeed<.35f && ruchy==null)return;
             Vector3 fw=transform.forward;fw.y=0;if(fw.sqrMagnitude<.01f)return;
             yaw=KrokZaPlecy(yaw,Mathf.Atan2(-fw.x,-fw.z)*Mathf.Rad2Deg,dt);
             pitch=Mathf.Lerp(pitch,Mathf.Clamp(pitch,8f,32f),1-Mathf.Exp(-dt*1.5f));
@@ -520,9 +520,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         camNear=-1f;camPrevOk=false;joyHeld=false;
         distance=Mathf.Max(5.8f,defaultCameraDistance+1.2f);
         celKameryTarcz=przod*.9f;
-        // Initial three-quarter perspective; the player can orbit freely during pads.
+        // Start behind Brax; manual orbit stays available during pad training.
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
-        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+45f;
+        yaw=Quaternion.LookRotation(-przod).eulerAngles.y;
         pitch=12f;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
         UpdateCamera(1f);
