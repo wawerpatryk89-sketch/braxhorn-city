@@ -35,14 +35,21 @@ class Skakanka(unittest.TestCase):
         self.assertIn("ZaczepSkakanke(ostatniaBezpiecznaFaza)",S)
         self.assertIn("if(LinkaPrzezTulow())",S)
         self.assertIn("dlugoscSkakanki=DlugoscKrzywejSkakanki",S)
+    def test_side_by_side_and_no_floor_radius_inflation(self):
+        self.assertIn("srodek.y=Mathf.Min(stopaL.position.y,stopaP.position.y)",S)
+        self.assertIn("UstawStopeSkakanki(kolanoL,stopaL,palecL,srodek)",S)
+        self.assertIn("UstawStopeSkakanki(kolanoP,stopaP,palecP,srodek)",S)
+        self.assertIn("maxHandY-warstwaPodloza",S)
+        self.assertNotIn("DlugoscKrzywejSkakanki(m,obrotSkakanki,true)",S)
+        self.assertIn("early<=.16f",S)
     def test_timing_model(self):
         # The 18 samples/30 fps original jump clip has its apex ~.267 s.
-        # At a 1.25 s spin, the crossing is near .96*1.25 s.
-        crossing=.96*1.25; duration=17/30
+        # At a 1.45 s spin, the crossing is near .96*1.25 s.
+        crossing=.96*1.45; duration=17/30
         def airborne(tap):
             f=(crossing-tap)/duration
             return .15<f<.85
-        self.assertTrue(airborne(.95))
+        self.assertTrue(airborne(crossing-.267))
         self.assertFalse(airborne(.1))
-        self.assertFalse(airborne(1.2))
+        self.assertFalse(airborne(crossing))
 if __name__=="__main__":unittest.main()
