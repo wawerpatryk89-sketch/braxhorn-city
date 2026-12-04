@@ -165,7 +165,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
 
     bool ZnajdzRuchy(int od=0)
     {
-        if(!brax.Konfiguracja.Has("LEAN"))return false;
+        if(!brax.HasClip("LEAN"))return false;
         foreach(var kosc in brax.poza.GetComponentsInChildren<Transform>(true))
         {
             if(kosc.name=="mixamorigHead")glowa=kosc;
@@ -176,15 +176,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         for(int i=od;i<KlipyRozbujania.Length;i++)
         {
             string id=KlipyRozbujania[i];
-            if(!brax.Konfiguracja.Has(id))continue;
-            var a=brax.Konfiguracja[id];
-            if(!a.Attack||a.Hits.Count==0)continue;
-            string bone=a.Hits[a.FirstHit].Bone;
-            if(bone!="LeftHand"&&bone!="RightHand")continue;
-            bool jedna=true;
-            foreach(var hit in a.Hits.Values)if(hit.Bone!=bone||hit.Group!=a.Hits[a.FirstHit].Group)jedna=false;
-            if(!jedna)continue;
-            indeksKlipu=i;klipCiosu=id;poczatekTrafienia=a.FirstHit;koniecTrafienia=a.LastHit;
+            if(!brax.HasClip(id))continue;
+            if(!brax.ZmierzCios(id,out string bone,out int first,out int last))continue;
+            indeksKlipu=i;klipCiosu=id;poczatekTrafienia=first;koniecTrafienia=last;
             piesc=bone=="LeftHand"?lewa:prawa;
             foreach(var kosc in brax.poza.GetComponentsInChildren<Transform>(true))
                 if(kosc.name=="mixamorig"+bone+"Middle1") {piesc=kosc;break;}

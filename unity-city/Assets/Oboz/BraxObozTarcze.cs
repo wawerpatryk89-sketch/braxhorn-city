@@ -158,7 +158,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
             string kosc = KosciCiosow[i];
             bool lewy = kosc.StartsWith("Left", System.StringComparison.Ordinal);
             // Brax left => Nyxa right, Brax right => Nyxa left.
-            if (c == null || c.typ != i || c.kosc != kosc || c.akcja != AkcjeCiosow[i] || !brax.Konfiguracja.Has(c.akcja) ||
+            if (c == null || c.typ != i || c.kosc != kosc || c.akcja != AkcjeCiosow[i] || !brax.HasClip(c.akcja) ||
                 c.lewa == null || c.prawa == null ||
                 c.lewa.rola != (lewy ? "garda" : "cel") ||
                 c.prawa.rola != (lewy ? "cel" : "garda")) return false;

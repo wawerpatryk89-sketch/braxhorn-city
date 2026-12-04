@@ -127,14 +127,14 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         if (!zawodnik) return;
         switch (b)
         {
-            case P1: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.Punch); break;
-            case P2: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.Heavy); break;
-            case K1: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.Kick); break;
-            case K2: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.HeavyKick); break;
-            case Combo: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.Combo); break;
-            case Energia: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.Energy); break;
-            case Unik: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.Evade); break;
-            case Odskok: zawodnik.Przycisk(Braxhorn.Arena.Domain.FightButton.Retreat); break;
+            case P1: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Punch); break;
+            case P2: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Heavy); break;
+            case K1: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Kick); break;
+            case K2: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.HeavyKick); break;
+            case Combo: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Combo); break;
+            case Energia: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Energy); break;
+            case Unik: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Evade); break;
+            case Odskok: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Retreat); break;
         }
     }
 
@@ -177,7 +177,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         int w = Screen.width, h = Screen.height, ver = BraxUstawienia.Wersja;
         bool chwyty = ring && walka.MaChwyty;
         bool unik = !ring && zawodnik && BraxObozWahadlo.Blisko(zawodnik.transform.position);
-        bool comboWorki = !ring && zawodnik && zawodnik.Gotowy && zawodnik.Konfiguracja.Has("COMBO") && PrzyWorku();
+        bool comboWorki = !ring && zawodnik && zawodnik.Gotowy && zawodnik.HasClip("COMBO") && PrzyWorku();
         if (w == ukW && h == ukH && ver == ukWersja && saG == ukSafe && ring == ukRing && widoczny[Chwyt] == chwyty && unik == ukUnik && comboWorki == ukComboWorki) return;
         ukW = w; ukH = h; ukWersja = ver; ukSafe = saG; ukRing = ring; ukUnik = unik; ukComboWorki = comboWorki;
         var sa = new Rect(saG.x, h - saG.yMax, saG.width, saG.height);

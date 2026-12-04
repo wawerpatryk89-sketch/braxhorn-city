@@ -1,7 +1,5 @@
 using System;
-using System.Threading.Tasks;
 using Braxhorn.Arena;
-using Braxhorn.Arena.Domain;
 using UnityEngine;
 
 /// <summary>
@@ -21,7 +19,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public BraxObozMiejsceWalki dom;      // tu walczy, gdy zaczepi się ją poza ringiem
     public float zasieg = 3.2f;
 
-    public CombatConfiguration Konfiguracja { get; private set; }
+    bool HasClip(string id)=>!string.IsNullOrEmpty(id)&&postac&&postac.FindAction(id)?.clip!=null;
     // 1.12 wieczór: TRENING NA ŁAPACH (BraxObozTarcze) — Nyxa stoi na macie stanowiska w gardzie i trzyma łapy.
     public bool NaLapach { get; private set; }
     public Transform DlonL { get; private set; }
@@ -33,12 +31,10 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     Vector3 celDrogi, celPatrz; bool wDrodze, cien; float drogaOd, zablokowana, cienCo;
     public bool WDrodze => wDrodze;
     public bool NaMiejscu { get; private set; }
-    public bool Gotowa => Konfiguracja != null && poza;
+    public bool Gotowa { get; private set; }
     public bool Przejeta { get; private set; }
 
-    readonly ActionClock zegar = new ActionClock();
-    Task<CombatConfiguration> wczytywanie;
-    double czas;
+    float campTime;
     string akcja;
     string campPadPose;
     float campPadSeconds;
@@ -53,21 +49,14 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
 
     void Start()
     {
-        if (!postac || !postac.configuration || !poza) { Debug.LogError("BRAXHORN_OBOZ_NYXA brak postaci z Areny"); return; }
+        if(!postac||!poza)return;
         campRigScale=poza.transform.localScale;
-        poza.Initialize(postac);
-        var bajty = postac.configuration.bytes; var id = postac.baseId;
-        wczytywanie = Task.Run(() => CombatConfiguration.Read(id, bajty));
+        var animator=poza.GetComponent<Animator>();
+        if(animator){animator.applyRootMotion=false;animator.enabled=false;}
+        Gotowa=HasClip("IDLE")||HasClip("PREFIGHT_IDLE");
     }
-
     void Update()
     {
-        if (wczytywanie != null && wczytywanie.IsCompleted)
-        {
-            if (wczytywanie.IsFaulted) Debug.LogError("BRAXHORN_OBOZ_NYXA " + wczytywanie.Exception?.GetBaseException().Message);
-            else { Konfiguracja = wczytywanie.Result; Debug.Log("BRAXHORN_OBOZ_NYXA gotowa: " + Konfiguracja.Actions.Count + " akcji Areny"); }
-            wczytywanie = null;
-        }
         if (!Gotowa || Przejeta || (gracz && gracz.Paused)) { Widoczna(true); return; }
         float dt = Mathf.Min(Time.deltaTime, .1f);
         if (NaLapach) { PozaNaLapach(dt); return; }
@@ -84,15 +73,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
             if (blisko && d.sqrMagnitude > .04f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-dt * 4f));
         }
-        string cel = blisko || !Konfiguracja.Has("PREFIGHT_IDLE") ? "IDLE" : "PREFIGHT_IDLE";
-        if (akcja != cel) { akcja = cel; var a = Konfiguracja[cel]; zegar.Start(a, a.StartFrame); }
-        zegar.Advance(dt * 1000.0, f => CombatRules.ActionSpeed, f => true, true);
-        czas += dt;
-        var c = zegar.Action;
-        poza.Sample(c.Id, zegar.PoseSeconds, czas, (float)c.TransitionMs / 1000f);
-        poza.transform.localPosition = ObozArenaWidok.Przesuniecie(c, zegar.Frame, 1);
-        poza.transform.localRotation = Quaternion.identity;
-        poza.transform.localScale = Vector3.one * (float)c.Scale;
+        Graj(HasClip("PREFIGHT_IDLE")?"PREFIGHT_IDLE":"IDLE",dt,false);
     }
 
     // ---------------- polecenia trenera: bieg na miejsce, trening w cieniu ----------------
@@ -128,9 +109,8 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
 
     void Naturalne()
     {
-        if (naturalnyBieg > 0f) return;
-        naturalnyBieg = Konfiguracja.Has("ENTRY_RUN") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ENTRY_RUN"], 4.6f) : 4.6f;
-        naturalnyChod = Konfiguracja.Has("ADVENTURE_WALK") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ADVENTURE_WALK"], 1.35f) : 1.35f;
+        if(naturalnyBieg>0f)return;
+        naturalnyBieg=4f;naturalnyChod=1.35f;
     }
 
     bool DalekoOdBraxa(float metry)
@@ -164,9 +144,9 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         transform.position = NaGruncie(transform.position);
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(kier), 1f - Mathf.Exp(-dt * 10f));
         bool bieg = vm > 2f;
-        string cel = bieg ? (Konfiguracja.Has("ENTRY_RUN") ? "ENTRY_RUN" : Konfiguracja.Has("RUN") ? "RUN" : "IDLE")
-            : Konfiguracja.Has("ADVENTURE_WALK") ? "ADVENTURE_WALK" : Konfiguracja.Has("WALK_FORWARD") ? "WALK_FORWARD" : "IDLE";
-        float tempo = cel == "ENTRY_RUN" || cel == "RUN" ? vm / naturalnyBieg : cel == "ADVENTURE_WALK" ? vm / naturalnyChod : (float)CombatRules.ActionSpeed;
+        string cel = bieg ? (HasClip("ENTRY_RUN") ? "ENTRY_RUN" : HasClip("RUN") ? "RUN" : "IDLE")
+            : HasClip("ADVENTURE_WALK") ? "ADVENTURE_WALK" : HasClip("WALK_FORWARD") ? "WALK_FORWARD" : "IDLE";
+        float tempo = cel == "ENTRY_RUN" || cel == "RUN" ? vm / naturalnyBieg : cel == "ADVENTURE_WALK" ? vm / naturalnyChod : 1f;
         Graj(cel, dt, false, Mathf.Clamp(tempo, .5f, 1.6f));
     }
 
@@ -186,24 +166,25 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         {
             string[] ciosy = { "LIGHT_PUNCH", "DOUBLE_PUNCH", "LIGHT_KICK", "HOOK", "LIGHT_PUNCH", "TEEP" };
             var c = ciosy[UnityEngine.Random.Range(0, ciosy.Length)];
-            if (Konfiguracja.Has(c)) jednorazowa = c;
+            if (HasClip(c)) jednorazowa = c;
             cienCo = Time.time + UnityEngine.Random.Range(1.6f, 3.2f);
         }
-        Graj(jednorazowa ?? (Konfiguracja.Has("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE"), dt, jednorazowa != null);
+        Graj(jednorazowa ?? (HasClip("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE"), dt, jednorazowa != null);
     }
 
-    void Graj(string cel, float dt, bool cios, float tempo = -1f)
+    void Graj(string cel,float dt,bool cios,float tempo=-1f)
     {
-        if (akcja != cel) { akcja = cel; var a = Konfiguracja[cel]; zegar.Start(a, a.StartFrame); rucham = cios; }
-        double t = tempo > 0f ? tempo : CombatRules.ActionSpeed;
-        zegar.Advance(dt * 1000.0, f => rucham ? CombatRules.ActionTempo(Konfiguracja.Character, zegar.Action, f) : t, f => true, !rucham);
-        if (rucham && zegar.Finished) { jednorazowa = null; rucham = false; akcja = null; }
-        czas += dt;
-        var c = zegar.Action;
-        poza.Sample(c.Id, zegar.PoseSeconds, czas, (float)c.TransitionMs / 1000f);
-        poza.transform.localPosition = Vector3.zero;          // w miejscu: ruch prowadzi obóz, nie przesunięcie z Areny
-        poza.transform.localRotation = Quaternion.identity;
-        poza.transform.localScale = Vector3.one * (float)c.Scale;
+        if(!HasClip(cel))return;
+        var clip=postac.FindAction(cel).clip;
+        if(akcja!=cel){akcja=cel;campTime=0f;}
+        campTime+=Mathf.Max(0f,dt)*(tempo>0f?tempo:1f);
+        if(cios)campTime=Mathf.Min(campTime,clip.length);
+        else campTime%=Mathf.Max(.001f,clip.length);
+        clip.SampleAnimation(poza.gameObject,campTime);
+        poza.transform.localPosition=Vector3.zero;
+        poza.transform.localRotation=Quaternion.identity;
+        poza.transform.localScale=campRigScale;
+        if(cios&&campTime>=clip.length){jednorazowa=null;akcja=null;}
     }
 
     static Vector3 NaGruncie(Vector3 p)
@@ -246,7 +227,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     }
 
     /// <summary>Jednorazowy ruch Areny (np. zamach łapą przy „DÓŁ”), potem z powrotem garda.</summary>
-    public void Zagraj(string id) { if (NaLapach && Konfiguracja != null && Konfiguracja.Has(id)) jednorazowa = id; }
+    public void Zagraj(string id) { if (NaLapach && HasClip(id)) jednorazowa = id; }
 
     public bool KroczyZTarczami { get; set; }
     void PozaNaLapach(float dt)

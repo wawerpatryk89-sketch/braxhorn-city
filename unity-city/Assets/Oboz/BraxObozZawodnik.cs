@@ -1,20 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Braxhorn.Arena;
-using Braxhorn.Arena.Domain;
 using UnityEngine;
 
-// OBÓZ — GRACZ = BRAX Z GRY ARENA (właściciel 1.12, 19:01–19:11: „Brax ma być ten z areny, z tym stylem walki, plus
-// będzie miał dorabiane jeszcze animacje pod grę”; „W mieście nie patrz, bo w mieście jest stary Brax”).
-// Postać, szkielet, PBR i wszystkie akcje pochodzą z eksportu Areny (v271), a czas ciosów, klatki trafień, tempo,
-// bufor następnego ciosu i wybór ciosu z przycisku liczą te same klasy co Arena (ActionClock, CombatRules) — bez
-// przerabiania. Tu jest tylko „chodzenie po obozie”: lokomocja 3D, worki i przekazanie postaci do walki w ringu.
-//  • P1 / P2 / K1 / K2 jak w Arenie; z joystickiem do przodu: P1 = PODWÓJNY CIOS, P2 = PODBRÓDKOWY (CombatRules.ButtonMove).
-//  • COMBO (pełna seria Areny), ENERGIA (cios specjalny; w Arenie także COMBO z GARDĄ), UNIK (LEAN), ODSKOK (BACKFLIP).
-//  • GARDA (trzymana) — BLOCK, z DÓŁ — BLOCK_LOW. Cios wciśnięty w ostatnich 100 ms poprzedniego wchodzi zaraz po nim.
-//  • Trafienie = klatka trafienia z danych Areny: worek przed Braxem dostaje impuls (BraxGymPlayer.ZglosCios), statystyki
-//    liczą się jak dotąd (BraxWorek.TrafionyPrzezGracza → BraxStatystyki.Worek).
+// Camp owns all player mechanics; original character and AnimationClip assets are read-only.
 public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 {
     public const float K = 1.294f;
@@ -23,8 +12,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public Transform ramka;              // ramka Areny pod graczem: lokalne +X = przód, skala K
     public FighterPosePlayer poza;       // szkielet z prefabu Areny (dziecko ramki)
 
-    public CombatConfiguration Konfiguracja { get; private set; }
-    public bool Gotowy => Konfiguracja != null && poza;
+    public bool Gotowy { get; private set; }
+    public bool HasClip(string id) => !string.IsNullOrEmpty(id) && postac && postac.FindAction(id)?.clip != null;
     public string Blad { get; private set; } = "";
     // Walka w ringu (BraxObozWalka) przejmuje postać: zegar obozu stoi, pozę prowadzi mecz Areny.
     public bool WRingu { get; set; }
@@ -33,17 +22,12 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public string Akcja => akcja ?? "";
     public int Ciosy { get; private set; }      // trafienia z klatek ciosów (do raportu / HUD)
 
-    readonly ActionClock zegar = new ActionClock();
-    readonly HashSet<int> grupy = new HashSet<int>();
-    Task<CombatConfiguration> wczytywanie;
     string akcja, bufor;
     bool zablokowany;
-    float walkaDo, tempoRuchu = 1f;
     double czas;
-    Vector3 przesuniecie;
-    float naturalnyChod = 1.37f, naturalnyBieg = 4.6f, naturalnyBojowy = 1.28f;
-    readonly Dictionary<string,float> obrotLokomocji = new Dictionary<string,float>();
-
+    float campActionTime, campContactTime;
+    bool campContactSent;
+    public enum CampStrike { Punch, Heavy, Kick, HeavyKick, Combo, Energy, Evade, Retreat, Jump }
     // Free camp locomotion is independent of the Arena action clock and screen-space pose offsets.
     const string RawIdle = "PREFIGHT_IDLE", RawWalk = "ADVENTURE_WALK", RawRun = "ENTRY_RUN";
     readonly Dictionary<string, Quaternion> rawFacing = new Dictionary<string, Quaternion>();
@@ -121,87 +105,22 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     void Start()
     {
-        if (!postac || !postac.configuration || !poza) { Blad = "Brak postaci Braxa z Areny"; Debug.LogError("BRAXHORN_OBOZ_BRAX " + Blad); return; }
-        rawScale = poza.transform.localScale;
-        poza.Initialize(postac);
-        var bajty = postac.configuration.bytes; var id = postac.baseId;
-        wczytywanie = Task.Run(() => CombatConfiguration.Read(id, bajty));   // jak Arena: JSON walki poza wątkiem gry
+        if(!postac || !poza){Blad="Brak modelu lub oryginalnych animacji Braxa";return;}
+        rawScale=poza.transform.localScale;
+        var animator=poza.GetComponent<Animator>();
+        if(animator){animator.applyRootMotion=false;animator.enabled=false;}
+        QualitySettings.skinWeights=SkinWeights.Unlimited;
+        foreach(var bone in poza.GetComponentsInChildren<Transform>(true))
+        {
+            if(bone.name=="mixamorigLeftArm")barkLewy=bone;
+            if(bone.name=="mixamorigRightArm")barkPrawy=bone;
+        }
+        Gotowy=PrepareRawLocomotion();
+        if(!Gotowy){Blad="Brak prawidłowych klipów chodu, biegu lub spoczynku";Debug.LogError(Blad);return;}
+        PlayRawLocomotion(0f,0f);
+        Debug.Log("BRAX_CAMP_CLIPS_READY "+postac.actions.Length);
     }
-
-    void Update()
-    {
-        if (wczytywanie == null || !wczytywanie.IsCompleted) return;
-        if (wczytywanie.IsFaulted) { Blad = wczytywanie.Exception?.GetBaseException().Message ?? "konfiguracja"; Debug.LogError("BRAXHORN_OBOZ_BRAX " + Blad); wczytywanie = null; return; }
-        Konfiguracja = wczytywanie.Result; wczytywanie = null;
-        naturalnyChod = Has("ADVENTURE_WALK") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ADVENTURE_WALK"], 1.37f) : 1.28f;
-        naturalnyBieg = Has("ENTRY_RUN") ? ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ENTRY_RUN"], 4.6f) : 1.62f;
-        ZmierzKierunkiLokomocji();
-        if (!PrepareRawLocomotion())
-        {
-            Blad = "Brak prawidłowych oryginalnych klipów chodu, biegu lub spoczynku";
-            Konfiguracja = null;
-            Debug.LogError("BRAXHORN_OBOZ_BRAX " + Blad);
-            return;
-        }
-        PlayRawLocomotion(0f, 0f);
-        Debug.Log("BRAXHORN_OBOZ_BRAX gotowy: " + Konfiguracja.Actions.Count + " akcji Areny, chód " + rawWalkSpeed.ToString("0.00") + " m/s, bieg " + rawRunSpeed.ToString("0.00") + " m/s");
-    }
-
-    // Sample only existing Arena clips on the actual rig, before handing
-    // control to the player. Determine the direction from the stance foot's
-    // backward displacement; leave combat poses and original clips untouched.
-    Transform barkLewy, barkPrawy;
-
-    void ZmierzKierunkiLokomocji()
-    {
-        Transform l=null,p=null;
-        foreach(var t in poza.GetComponentsInChildren<Transform>(true))
-        {
-            if(t.name=="mixamorigLeftArm") l=t;
-            if(t.name=="mixamorigRightArm") p=t;
-        }
-        barkLewy=l; barkPrawy=p;
-        if(!l||!p||!ramka)
-        {
-            Debug.LogError("BRAXHORN_OBOZ_KIERUNEK brak kosci barkow");
-            return;
-        }
-        // A stance foot can move diagonally/backwards even while the chest
-        // faces the travel direction. Use anatomical shoulders instead.
-        foreach(string id in new[]{"ADVENTURE_WALK","ENTRY_RUN","RUN","WALK_FORWARD","APPROACH","PREFIGHT_IDLE"})
-        {
-            if(!Has(id)) continue;
-            var klip=postac.FindAction(id);
-            if(klip==null || !klip.clip || klip.duration<.05f) continue;
-            poza.transform.localRotation=Quaternion.identity;
-            poza.transform.localPosition=Vector3.zero;
-            poza.transform.localScale=Vector3.one*(float)Konfiguracja[id].Scale;
-            const int n=32;
-            Vector3 suma=Vector3.zero;
-            int liczba=0;
-            for(int i=0;i<n;i++)
-            {
-                poza.Sample(id,klip.duration*i/n,0,0);
-                Vector3 prawo=ramka.InverseTransformPoint(p.position)-ramka.InverseTransformPoint(l.position);
-                prawo.y=0;
-                if(prawo.sqrMagnitude<.0025f) continue;
-                suma+=Vector3.Cross(prawo.normalized,Vector3.up);
-                liczba++;
-            }
-            if(liczba>=8 && suma.magnitude/liczba>.70f)
-            {
-                // Measure in the actual parent frame: Arena +X is intentional, but the capsule faces +Z.
-                Vector3 cel = gracz ? ramka.InverseTransformDirection(gracz.transform.forward) : Vector3.right;
-                cel.y=0f;
-                if(cel.sqrMagnitude<.01f) cel=Vector3.right;
-                float yaw=Vector3.SignedAngle(suma,cel.normalized,Vector3.up);
-                obrotLokomocji[id]=yaw;
-                Debug.Log("BRAXHORN_OBOZ_KIERUNEK "+id+" yaw="+yaw.ToString("0.0")+" measured=true shoulders");
-            }
-            else Debug.LogError("BRAXHORN_OBOZ_KIERUNEK "+id+" measured=false shoulders");
-        }
-        poza.Initialize(postac);
-    }
+    Transform barkLewy,barkPrawy;
 
     // Only original 3D clips, Unity's direct clip sampling and the camp's physical capsule.
     // The animation's root cannot change the controller's position, rotation or scale.
@@ -286,7 +205,6 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         return true;
     }
 
-    bool FreeLocomotion => !zablokowany && !Garda && (!BezPrzesuniecia || BraxMinigra.TarczeTrwaja) && !WRingu && !NaLinie;
 
     void PlayRawLocomotion(float metresPerSecond, float dt)
     {
@@ -314,22 +232,22 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         poza.transform.localScale = rawScale;
     }
 
-    bool Has(string id) => Konfiguracja != null && Konfiguracja.Has(id);
+    bool Has(string id) => HasClip(id);
 
     // ---------------- przyciski (te same znaczenia co w Arenie) ----------------
     public bool Polecenie(string key)
     {
         switch (key)
         {
-            case "punch": return Przycisk(FightButton.Punch);
-            case "heavy": return Przycisk(FightButton.Heavy);
-            case "kick": return Przycisk(FightButton.Kick);
-            case "kick2": return Przycisk(FightButton.HeavyKick);
-            case "combo": return Przycisk(FightButton.Combo);
-            case "energy": return Przycisk(FightButton.Energy);
-            case "evade": return Przycisk(FightButton.Evade);
-            case "retreat": return Przycisk(FightButton.Retreat);
-            case "jump": return Przycisk(FightButton.Jump);   // Brax w Arenie nie ma skoku — przycisk nic nie robi
+            case "punch": return Przycisk(CampStrike.Punch);
+            case "heavy": return Przycisk(CampStrike.Heavy);
+            case "kick": return Przycisk(CampStrike.Kick);
+            case "kick2": return Przycisk(CampStrike.HeavyKick);
+            case "combo": return Przycisk(CampStrike.Combo);
+            case "energy": return Przycisk(CampStrike.Energy);
+            case "evade": return Przycisk(CampStrike.Evade);
+            case "retreat": return Przycisk(CampStrike.Retreat);
+            case "jump": return Przycisk(CampStrike.Jump);   // Brax w Arenie nie ma skoku — przycisk nic nie robi
         }
         return false;
     }
@@ -338,32 +256,31 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     bool NaPrzod => gracz && gracz.view && Predkosc > .05f;
     float Predkosc { get; set; }
 
-    public bool Przycisk(FightButton b)
+    public bool Przycisk(CampStrike b)
     {
-        if (!Gotowy || WRingu || BezPrzesuniecia || (gracz && gracz.Paused)) return false;
-        // Arena: COMBO z trzymaną GARDĄ u Braxa = ENERGY_SPECIAL.
-        if (b == FightButton.Combo && Garda && Has("ENERGY_SPECIAL")) b = FightButton.Energy;
-        string id = null;
-        if (b == FightButton.Retreat)
+        if(!Gotowy||WRingu||BezPrzesuniecia||(gracz&&gracz.Paused))return false;
+        string id=null;
+        switch(b)
         {
-            if (zablokowany) return false;
-            foreach (var r in new[] { "BACKFLIP", "BACK_ROLL", "QUICK_BACK" }) if (Has(r)) { id = r; break; }
+            case CampStrike.Punch:id="LIGHT_PUNCH";break;
+            case CampStrike.Heavy:id="HEAVY_PUNCH";break;
+            case CampStrike.Kick:id="LIGHT_KICK";break;
+            case CampStrike.HeavyKick:id="HEAVY_KICK";break;
+            case CampStrike.Combo:id="COMBO";break;
+            case CampStrike.Energy:id="ENERGY_SPECIAL";break;
+            case CampStrike.Evade:id="LEAN";break;
+            case CampStrike.Jump:id="JUMP";break;
+            case CampStrike.Retreat:
+                foreach(var candidate in new[]{"BACKFLIP","BACK_ROLL","QUICK_BACK"})if(Has(candidate)){id=candidate;break;}
+                break;
         }
-        else
+        if(!Has(id))return false;
+        if(zablokowany)
         {
-            string kind = b == FightButton.Punch ? "punch" : b == FightButton.Heavy ? "heavy" : b == FightButton.Kick ? "kick" : b == FightButton.HeavyKick ? "kick2" : null;
-            if (kind != null) id = CombatRules.ButtonMove(Konfiguracja, kind, NaPrzod, Dol, Predkosc > 2.2f);
-            else id = b == FightButton.Evade ? "LEAN" : b == FightButton.Jump ? "JUMP" : b == FightButton.Combo ? "COMBO" : b == FightButton.Energy ? "ENERGY_SPECIAL" : null;
-        }
-        if (!Has(id)) return false;
-        if (zablokowany)
-        {
-            var c = zegar.Action;
-            if (c.Attack && c.Id != "COMBO" && bufor == null && zegar.RemainingMs(Tempo) <= 100) { bufor = id; return true; }
+            if(bufor==null&&postac.FindAction(akcja).clip.length-campActionTime<=.10f){bufor=id;return true;}
             return false;
         }
-        Zacznij(id, true);
-        return true;
+        Zacznij(id,true);return true;
     }
 
     /// <summary>Ruch Areny po nazwie (trening na łapach: LIGHT_PUNCH, HEAVY_PUNCH, LEAN, DOUBLE_PUNCH…).</summary>
@@ -375,7 +292,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     // TRENING NA TARCZACH (BraxObozTarcze, 1.12 noc): cios z wołania trenera startuje od razu (także w trakcie
     // poprzedniego, gdy ten minął już klatkę powrotu), klatka zegara Areny mówi, kiedy pięść / stopa jest w tarczy.
-    public int Klatka => campPadStrike != null ? Mathf.Min(campPadStrike.klatkaKonca, Mathf.FloorToInt(campPadTime / Mathf.Max(.001f,campPadStrike.czasKonca) * campPadStrike.klatkaKonca + .001f)) : rawAction == null && zegar.Action != null ? zegar.Frame : -1;
+    public int Klatka => campPadStrike != null ? Mathf.Min(campPadStrike.klatkaKonca, Mathf.FloorToInt(campPadTime / Mathf.Max(.001f,campPadStrike.czasKonca) * campPadStrike.klatkaKonca + .001f)) : zablokowany ? Mathf.FloorToInt(campActionTime*60f+.001f) : -1;
     public bool CiosWToku => zablokowany || campPadStrike != null;
     /// <summary>Sekunda klipu, za którą poza bieżącego ciosu już nie wychodzi (−1 = bez granicy). Zerowana przy każdej nowej akcji.</summary>
     public double GranicaPozy = -1;
@@ -421,43 +338,61 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     /// <summary>Koniec ciosu przed końcem klipu (powrót do gardy z przejściem Areny).</summary>
     public void DoGardy()
     {
-        if (!Gotowy || WRingu || NaLinie) return;
-        bufor = null; zablokowany = false; campPadStrike=null;
-        if (BraxMinigra.TarczeTrwaja) { rawAction=null; PlayRawLocomotion(0f,0f); return; }
-        walkaDo = Time.time + 6f; akcja = null; WybierzLokomocje();
+        if(!Gotowy||WRingu||NaLinie)return;
+        bufor=null;zablokowany=false;campPadStrike=null;rawAction=null;
+        if(BezPrzesuniecia&&!BraxMinigra.TarczeTrwaja)PozaRecznie("IDLE",0);
+        else PlayRawLocomotion(0f,0f);
     }
-
-    /// <summary>Poza z klipu Areny w podanej sekundzie — gdy postać prowadzi lina (NaLinie), bez zegara obozu.</summary>
     public void WrocDoSwobodnegoRuchu()
     {
-        if (!Gotowy || WRingu || NaLinie) return;
-        bufor = null; zablokowany = false; campPadStrike=null; Garda = Dol = false;
-        przesuniecie = Vector3.zero; walkaDo = 0f; Predkosc = 0f;
-        akcja = null; rawAction = null;
-        if (FreeLocomotion) PlayRawLocomotion(0f, 0f);
-        else { WybierzLokomocje(); Pokaz(0f); }
+        if(!Gotowy||WRingu||NaLinie)return;
+        bufor=null;zablokowany=false;campPadStrike=null;Garda=Dol=false;
+        Predkosc=0f;akcja=null;rawAction=null;PlayRawLocomotion(0f,0f);
     }
-
-    public void PozaRecznie(string id, double sekundy)
+    public void PozaRecznie(string id,double seconds)
     {
-        if (!Gotowy || !Has(id)) return;
-        czas += Time.deltaTime;
-        poza.Sample(id, sekundy, czas, .15f);
-        poza.transform.localPosition = Vector3.zero; poza.transform.localRotation = Quaternion.identity;
-        poza.transform.localScale = Vector3.one * (float)Konfiguracja[id].Scale;
+        if(!Gotowy||!Has(id))return;
+        SampleCampClip(postac.FindAction(id).clip,(float)seconds);
+        poza.transform.localPosition=Vector3.zero;
+        poza.transform.localRotation=rawFacing[RawIdle];
+        poza.transform.localScale=rawScale;
     }
-
-    // Sample the actual Arena clip with its original pivot and scale.
     public bool ProbkaGruszki(string id,int frame)
     {
-        if(!Gotowy || !Has(id))return false;
-        var c=Konfiguracja[id];
-        frame=Mathf.Clamp(frame,0,c.Durations.Length-1);
-        poza.Sample(id,c.Starts[frame]/1000.0,czas,0f);
-        poza.transform.localPosition=ObozArenaWidok.Przesuniecie(c,frame,1);
-        poza.transform.localRotation=Quaternion.Euler(0f,ObozArenaWidok.ObrotY(c,1),0f);
-        poza.transform.localScale=Vector3.one*(float)c.Scale;
-        return true;
+        if(!Gotowy||!Has(id))return false;
+        PozaRecznie(id,frame/60.0);return true;
+    }
+    // Derive a strike window from actual hand movement in the original clip,
+    // not from screen-space hit rectangles or Arena damage rules.
+    public bool ZmierzCios(string id,out string hand,out int start,out int end)
+    {
+        hand="";start=end=0;
+        if(!Gotowy||!Has(id))return false;
+        Transform left=null,right=null;
+        foreach(var bone in poza.GetComponentsInChildren<Transform>(true))
+        {
+            if(bone.name=="mixamorigLeftHandMiddle1")left=bone;
+            if(bone.name=="mixamorigRightHandMiddle1")right=bone;
+        }
+        if(!left||!right)return false;
+        var clip=postac.FindAction(id).clip;
+        int count=Mathf.Max(2,Mathf.CeilToInt(clip.length*60f));
+        PozaRecznie(id,0);
+        Vector3 l0=ramka.InverseTransformPoint(left.position),r0=ramka.InverseTransformPoint(right.position);
+        Vector3 forward=ramka.InverseTransformDirection(gracz.transform.forward).normalized;
+        float best=0f;int peak=0;bool lewy=false;
+        for(int i=1;i<=count;i++)
+        {
+            PozaRecznie(id,i/60.0);
+            float l=Vector3.Dot(ramka.InverseTransformPoint(left.position)-l0,forward);
+            float r=Vector3.Dot(ramka.InverseTransformPoint(right.position)-r0,forward);
+            if(l>best){best=l;peak=i;lewy=true;}
+            if(r>best){best=r;peak=i;lewy=false;}
+        }
+        PozaRecznie("IDLE",0);
+        if(best<.12f)return false;
+        hand=lewy?"LeftHand":"RightHand";
+        start=Mathf.Max(1,peak-5);end=Mathf.Min(count,peak+5);return true;
     }
 
     public bool Reakcja(string name)
@@ -469,123 +404,61 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         Zacznij(id, true); return true;
     }
 
-    // ---------------- zegar akcji (jak ArenaMatch.Start / AdvancePose / FinishAction) ----------------
-    void Zacznij(string id, bool locked)
+    // Camp action timer uses seconds of the original 3D clip.
+    void Zacznij(string id,bool locked)
     {
-        var a = Konfiguracja[id];
-        rawAction = null; campPadStrike=null;
-        akcja = id; zablokowany = locked; grupy.Clear(); GranicaPozy = -1;
-        zegar.Start(a, a.StartFrame);
-        if (locked) walkaDo = Time.time + 6f;
-    }
-
-    static bool Lokomocja(string id) => id == "ADVENTURE_WALK" || id == "ENTRY_RUN" || id == "RUN" || id == "WALK_FORWARD" || id == "APPROACH";
-
-    double Tempo(int frame)
-    {
-        var a = zegar.Action;
-        if (Lokomocja(a.Id)) return tempoRuchu;
-        if (a.Id == "IDLE" || a.Id == "PREFIGHT_IDLE" || a.Id == "BLOCK" || a.Id == "BLOCK_LOW") return CombatRules.ActionSpeed;
-        return CombatRules.ActionTempo(Konfiguracja.Character, a, frame);
-    }
-
-    public void Ruch(float predkosc, bool naZiemi, float dt)
-    {
-        if (!Gotowy || WRingu) return;
-        Predkosc = predkosc / K;   // m/s
-        if (campPadStrike != null) { GrajCiosTarcz(dt); return; }
-        if (FreeLocomotion)
+        if(!Has(id))return;
+        CaptureCampPose();rawAction=null;campPadStrike=null;
+        akcja=id;zablokowany=locked;campActionTime=0f;campContactSent=false;GranicaPozy=-1;
+        campContactTime=postac.FindAction(id).clip.length*.5f;
+        if(id.Contains("PUNCH")||id=="HOOK"||id=="UPPERCUT")
         {
-            if (naZiemi && Predkosc > (rawWalkSpeed + rawRunSpeed) * .5f) BraxObozPlan.Bieg(Predkosc * dt);
-            PlayRawLocomotion(Predkosc, dt);
+            if(ZmierzCios(id,out _,out int first,out int last))campContactTime=(first+last)/120f;
+        }
+    }
+    public void Ruch(float predkosc,bool naZiemi,float dt)
+    {
+        if(!Gotowy||WRingu||NaLinie)return;
+        Predkosc=predkosc/K;
+        if(campPadStrike!=null){GrajCiosTarcz(dt);return;}
+        if(zablokowany)
+        {
+            var clip=postac.FindAction(akcja)?.clip;
+            if(!clip){zablokowany=false;return;}
+            float before=campActionTime;
+            campActionTime=Mathf.Min(clip.length,campActionTime+Mathf.Max(0f,dt));
+            PozaRecznie(akcja,GranicaPozy>=0?Math.Min(campActionTime,GranicaPozy):campActionTime);
+            BlendCampPose(dt);
+            bool kick=akcja.Contains("KICK")||akcja=="TEEP";
+            bool attack=kick||akcja.Contains("PUNCH")||akcja=="HOOK"||akcja=="UPPERCUT"||akcja=="COMBO"||akcja=="ENERGY_SPECIAL";
+            if(attack&&!campContactSent&&before<=campContactTime&&campActionTime>=campContactTime)
+            {
+                campContactSent=true;Ciosy++;
+                if(gracz&&!BezPrzesuniecia)BraxGymPlayer.ZglosCios(gracz.transform.position,gracz.transform.forward,kick);
+            }
+            if(campActionTime>=clip.length)
+            {
+                string next=bufor;bufor=null;zablokowany=false;
+                if(Has(next)){Zacznij(next,true);return;}
+                rawAction=null;
+            }
             return;
         }
-        if (rawAction != null) { rawAction = null; akcja = null; }
-        if (!zablokowany) WybierzLokomocje();
-        // Plan obozu: bieg liczony z prawdziwego biegu Braxa (metry rzeczywiste, nie jednostki świata).
-        if (!zablokowany && naZiemi && Predkosc > 2.2f) BraxObozPlan.Bieg(Predkosc * dt);
-        var a = zegar.Action; double przed = zegar.PoseSeconds;
-        zegar.Advance(Math.Max(0, dt) * 1000.0, Tempo, Odwiedz, !zablokowany);
-        if (zablokowany && zegar.Action == a)
+        if(Garda||(BezPrzesuniecia&&!BraxMinigra.TarczeTrwaja))
         {
-            double m = ObozArenaWidok.RuchAutorski(a, przed, zegar.PoseSeconds);
-            if (m != 0 && gracz && !BezPrzesuniecia) przesuniecie += gracz.transform.forward * (float)(m * K);
+            string id=Garda&&Has(Dol?"BLOCK_LOW":"BLOCK")?(Dol?"BLOCK_LOW":"BLOCK"):"IDLE";
+            if(Has(id))PozaRecznie(id,0);
+            return;
         }
-        if (zablokowany && zegar.Finished) Koniec();
-        Pokaz(dt);
+        if(naZiemi&&Predkosc>(rawWalkSpeed+rawRunSpeed)*.5f)BraxObozPlan.Bieg(Predkosc*dt);
+        PlayRawLocomotion(Predkosc, dt);
     }
-
-    void WybierzLokomocje()
-    {
-        bool bojowy = BezPrzesuniecia || Time.time < walkaDo;
-        string cel;
-        if (Garda) cel = Dol && Has("BLOCK_LOW") ? "BLOCK_LOW" : Has("BLOCK") ? "BLOCK" : "IDLE";
-        else if (Predkosc < .05f) cel = bojowy || !Has("PREFIGHT_IDLE") ? "IDLE" : "PREFIGHT_IDLE";
-        else if (Predkosc > 2.2f) cel = Has("ENTRY_RUN") ? "ENTRY_RUN" : "RUN";
-        else cel = !Has("ADVENTURE_WALK") ? "WALK_FORWARD" : "ADVENTURE_WALK";
-        // Tempo klipu z prędkości gracza — stopy w tym samym rytmie co ruch.
-        float natural = cel == "ENTRY_RUN" || cel == "RUN" ? naturalnyBieg : cel == "ADVENTURE_WALK" ? naturalnyChod : naturalnyBojowy;
-        tempoRuchu = Mathf.Clamp(Predkosc / Mathf.Max(.1f, natural), .55f, 1.6f);
-        if (akcja != cel) Zacznij(cel, false);
-    }
-
-    bool Odwiedz(int frame)
-    {
-        var a = zegar.Action;
-        if (a.Attack && a.Hits.TryGetValue(frame, out var hit) && grupy.Add(hit.Group))
-        {
-            Ciosy++;
-            if (gracz && !BezPrzesuniecia) BraxGymPlayer.ZglosCios(gracz.transform.position, gracz.transform.forward, ObozArenaWidok.Kopniecie(hit));
-        }
-        return true;
-    }
-
-    void Koniec()
-    {
-        var next = bufor; bufor = null; zablokowany = false;
-        walkaDo = Time.time + 6f;
-        if (next != null && Has(next) && next != "COMBO" && next != "ENERGY_SPECIAL") { Zacznij(next, true); return; }
-        akcja = null; WybierzLokomocje();
-    }
-
-    public Vector3 ZabierzPrzesuniecie() { var p = przesuniecie; przesuniecie = Vector3.zero; return p; }
-
-    void Pokaz(float dt)
-    {
-        czas += dt;
-        var c = zegar.Action; if (c == null || !poza) return;
-        // BLOKADA CIAŁA: gdy cios ma granicę (pięść / stopa doszła do tarczy), poza nie idzie dalej niż ta sekunda klipu,
-        // choćby zegar przeskoczył ją między klatkami obrazu.
-        double sekunda = GranicaPozy >= 0 ? Math.Min(zegar.PoseSeconds, GranicaPozy) : zegar.PoseSeconds;
-        poza.Sample(c.Id, sekunda, czas, (float)c.TransitionMs / 1000f);
-        var t = poza.transform;
-        // Free-world motion belongs to the controller. Arena's screen-space pivot
-        // must not move the visible runner ahead/sideways independently of the capsule.
-        var offset = ObozArenaWidok.Przesuniecie(c, zegar.Frame, 1);
-        if (Lokomocja(c.Id)) offset.x = 0f;
-        if (Lokomocja(c.Id)) offset.z = 0f; // the controller owns both horizontal axes
-        t.localPosition = offset;
-        float yaw=ObozArenaWidok.ObrotY(c,1);
-        if((Lokomocja(c.Id) || c.Id=="PREFIGHT_IDLE") && obrotLokomocji.TryGetValue(c.Id,out var korekta)) yaw=korekta;
-        t.localRotation = Quaternion.Euler(0f,yaw,0f);
-        t.localScale = Vector3.one * (float)c.Scale;
-        if (Lokomocja(c.Id) && (!BezPrzesuniecia || BraxMinigra.TarczeTrwaja) && !WRingu && !NaLinie && gracz && barkLewy && barkPrawy)
-        {
-            Vector3 przodModelu = Vector3.Cross(barkPrawy.position - barkLewy.position, Vector3.up);
-            if (przodModelu.sqrMagnitude > .0001f)
-            {
-                float blad = Vector3.SignedAngle(przodModelu, gracz.transform.forward, Vector3.up);
-                // Preserve the authored shoulder swing; correct a sideways or reversed rig.
-                if (Mathf.Abs(blad) > 45f)
-                    t.rotation = Quaternion.AngleAxis(blad, Vector3.up) * t.rotation;
-            }
-        }
-    }
+    public Vector3 ZabierzPrzesuniecie()=>Vector3.zero;
 
     // Walka w ringu oddaje postać — zegar obozu startuje od spokojnej postawy.
     public void PoWalce()
     {
-        WRingu = false; bufor = null; zablokowany = false; Garda = Dol = false; przesuniecie = Vector3.zero;
+        WRingu = false; bufor = null; zablokowany = false; Garda = Dol = false;
         if (!Gotowy) return;
         if (poza.transform.parent != ramka) { poza.transform.SetParent(ramka, false); }
         WrocDoSwobodnegoRuchu();
@@ -597,13 +470,13 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if (!Gotowy || WRingu || NaLinie || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;
         Garda = Input.GetKey(KeyCode.LeftControl) || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Garda);
         Dol = Input.GetKey(KeyCode.S) && Garda || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Dol);
-        if (Input.GetKeyDown(KeyCode.J)) Przycisk(FightButton.Punch);
-        if (Input.GetKeyDown(KeyCode.K)) Przycisk(FightButton.Heavy);
-        if (Input.GetKeyDown(KeyCode.U)) Przycisk(FightButton.Kick);
-        if (Input.GetKeyDown(KeyCode.I)) Przycisk(FightButton.HeavyKick);
-        if (Input.GetKeyDown(KeyCode.L)) Przycisk(FightButton.Evade);
-        if (Input.GetKeyDown(KeyCode.O)) Przycisk(FightButton.Combo);
-        if (Input.GetKeyDown(KeyCode.P)) Przycisk(FightButton.Energy);
-        if (Input.GetKeyDown(KeyCode.B)) Przycisk(FightButton.Retreat);
+        if (Input.GetKeyDown(KeyCode.J)) Przycisk(CampStrike.Punch);
+        if (Input.GetKeyDown(KeyCode.K)) Przycisk(CampStrike.Heavy);
+        if (Input.GetKeyDown(KeyCode.U)) Przycisk(CampStrike.Kick);
+        if (Input.GetKeyDown(KeyCode.I)) Przycisk(CampStrike.HeavyKick);
+        if (Input.GetKeyDown(KeyCode.L)) Przycisk(CampStrike.Evade);
+        if (Input.GetKeyDown(KeyCode.O)) Przycisk(CampStrike.Combo);
+        if (Input.GetKeyDown(KeyCode.P)) Przycisk(CampStrike.Energy);
+        if (Input.GetKeyDown(KeyCode.B)) Przycisk(CampStrike.Retreat);
     }
 }
