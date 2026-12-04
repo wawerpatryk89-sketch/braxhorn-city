@@ -40,6 +40,9 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     Task<CombatConfiguration> wczytywanie;
     double czas;
     string akcja;
+    string campPadPose;
+    float campPadSeconds;
+    Vector3 campRigScale=Vector3.one;
     Renderer[] rendery; bool widoczna = true;
     // Wydajność (właściciel 1.12: „gra muli”): siatka Areny ma ogromne granice (nie znika poza kadrem), więc daleko od
     // Braxa Nyxa nie jest rysowana ani animowana. 70 jednostek ≈ 54 m — z dalszej odległości i tak jej nie widać za halą.
@@ -51,6 +54,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     void Start()
     {
         if (!postac || !postac.configuration || !poza) { Debug.LogError("BRAXHORN_OBOZ_NYXA brak postaci z Areny"); return; }
+        campRigScale=poza.transform.localScale;
         poza.Initialize(postac);
         var bajty = postac.configuration.bytes; var id = postac.baseId;
         wczytywanie = Task.Run(() => CombatConfiguration.Read(id, bajty));
@@ -228,6 +232,8 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         if (doBraxa.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(doBraxa);
         if (!DlonL) DlonL = Znajdz("mixamorigLeftHand"); if (!DlonP) DlonP = Znajdz("mixamorigRightHand");
         NaLapach = true; Widoczna(true); akcja = null; jednorazowa = null;
+        campPadPose=null; campPadSeconds=0f;
+        PozaNaLapach(0f);
         return true;
     }
 
@@ -236,6 +242,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     {
         if (!NaLapach) return;
         KroczyZTarczami = false; NaLapach = false; transform.position = domPozycja; transform.rotation = domObrot; akcja = null; jednorazowa = null;
+        campPadPose=null; campPadSeconds=0f;
     }
 
     /// <summary>Jednorazowy ruch Areny (np. zamach łapą przy „DÓŁ”), potem z powrotem garda.</summary>
@@ -244,18 +251,25 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public bool KroczyZTarczami { get; set; }
     void PozaNaLapach(float dt)
     {
-        string cel = jednorazowa ?? (KroczyZTarczami && Konfiguracja.Has("ADVENTURE_WALK") ? "ADVENTURE_WALK" : Konfiguracja.Has("IDLE") ? "IDLE" : "PREFIGHT_IDLE");
-        if (akcja != cel) { akcja = cel; var a = Konfiguracja[cel]; zegar.Start(a, a.StartFrame); rucham = jednorazowa != null; }
-        zegar.Advance(dt * 1000.0, f => rucham ? CombatRules.ActionTempo(Konfiguracja.Character, zegar.Action, f) : CombatRules.ActionSpeed, f => true, !rucham);
-        if (rucham && zegar.Finished) { jednorazowa = null; rucham = false; }
-        czas += dt;
-        var c = zegar.Action;
-        // The calibration uses Nyxa's exact IDLE frame 0. Reapply that base before IK,
-        // rather than moving the shoulders under stationary targets every frame.
-        poza.Sample(c.Id, rucham || cel == "ADVENTURE_WALK" ? zegar.PoseSeconds : 0d, czas, rucham ? (float)c.TransitionMs / 1000f : 0f);
-        poza.transform.localPosition = Vector3.zero;          // na macie bez przesuwania (łapy stoją w miejscu)
-        poza.transform.localRotation = Quaternion.identity;
-        poza.transform.localScale = Vector3.one * (float)c.Scale;
+        // Original clips only; the Camp owns the pad stance and follow timing.
+        // Reapply a fresh base pose every frame before the pad IK, so arm
+        // corrections never accumulate from the previous frame.
+        string cel = jednorazowa ?? (KroczyZTarczami && postac.FindAction("ADVENTURE_WALK") != null
+            ? "ADVENTURE_WALK" : postac.FindAction("IDLE") != null ? "IDLE" : "PREFIGHT_IDLE");
+        var data=postac.FindAction(cel);
+        if(data==null || !data.clip || data.clip.length<=0f)return;
+        if(campPadPose!=cel){campPadPose=cel;campPadSeconds=0f;}
+        if(jednorazowa!=null)
+        {
+            campPadSeconds=Mathf.Min(data.clip.length,campPadSeconds+dt);
+            if(campPadSeconds>=data.clip.length)jednorazowa=null;
+        }
+        else if(cel=="ADVENTURE_WALK")campPadSeconds=(campPadSeconds+dt)%data.clip.length;
+        else campPadSeconds=0f;
+        data.clip.SampleAnimation(poza.gameObject,campPadSeconds);
+        poza.transform.localPosition=Vector3.zero;
+        poza.transform.localRotation=Quaternion.identity;
+        poza.transform.localScale=campRigScale;
     }
 
     /// <summary>Tarcze (1.12 noc): pozycja Nyxy na macie prowadzona przez scenę treningu (krok bliżej przy haku).</summary>

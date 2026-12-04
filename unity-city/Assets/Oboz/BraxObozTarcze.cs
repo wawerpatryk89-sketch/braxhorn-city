@@ -90,7 +90,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         dNyxy = dStart = BraxObozTarczeDane.DGardy; zNyxy = zStart = BraxObozTarczeDane.ZNyxy; przysiadStart = 0f;
         przejscieOd = Time.time; ugL = ugP = 0f;
         // Nyxa stoi barkami bardziej równolegle do Braxa niż w postawie bokserskiej (kierunek z danych, ramka Braxa)
-        var patrzy = prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z;
+        var patrzy = -przod; // Nyxa faces the actual 3D player, never the Arena screen axis.
         obrotNyxy = Quaternion.LookRotation(patrzy.normalized, Vector3.up);
         if (!PelnyZestaw())
         {
@@ -207,6 +207,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
                Mathf.Abs(Vector3.Dot(v, pad.up) / K + BraxObozTarczeDane.SrodekPoduszki) <= .21f &&
                Mathf.Abs(Vector3.Dot(v, pad.forward) / K - BraxObozTarczeDane.PrzodTarczy) <= .055f;
     }
+
+    public bool Uderz(int krok) => krok>=0 && krok<wolane.Length && wolane[krok]!=null && Uderz(krok,wolane[krok].typ);
 
     public bool Uderz(int krok, int wybor)
     {
@@ -354,7 +356,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         korzen = gracz.transform.position;
         przod = Vector3.ProjectOnPlane(gracz.transform.forward,Vector3.up).normalized;
         prawo = Vector3.Cross(Vector3.up,przod);
-        obrotNyxy = Quaternion.LookRotation(prawo * BraxObozTarczeDane.PrzodNyxy.x + przod * BraxObozTarczeDane.PrzodNyxy.z);
+        obrotNyxy = Quaternion.LookRotation(-przod);
         Vector3 celKroku = PozycjaNyxy();
         // Follow around Brax, rather than cutting through his body when he turns.
         Vector3 radial=Vector3.ProjectOnPlane(kotwicaNyxy-korzen,Vector3.up);
@@ -385,11 +387,10 @@ public sealed class BraxObozTarcze : MonoBehaviour
         }
         // A blocked destination is not locomotion. Animate footsteps only for actual displacement.
         nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f;
-        bool nieNaCelu = Vector3.ProjectOnPlane(krok-celKroku,Vector3.up).sqrMagnitude > .0001f;
         kotwicaNyxy = krok;
         // While following, face Brax; settle into the calibrated stance on arrival.
         Vector3 doBraxa=Vector3.ProjectOnPlane(korzen-kotwicaNyxy,Vector3.up);
-        Quaternion docelowyObrot=(nyxa.KroczyZTarczami || nieNaCelu) && doBraxa.sqrMagnitude>.001f
+        Quaternion docelowyObrot=doBraxa.sqrMagnitude>.001f
             ? Quaternion.LookRotation(doBraxa) : obrotNyxy;
         nyxa.UstawNaMacie(kotwicaNyxy, Quaternion.RotateTowards(nyxa.transform.rotation,docelowyObrot,720f*dt));
         gracz.AktualizujCelKameryTarcz(kotwicaNyxy);
