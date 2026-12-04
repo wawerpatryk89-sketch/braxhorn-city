@@ -62,7 +62,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // ani chodu, więc NIE MOŻE się ruszać (inaczej sunie po ziemi sztywny, bokiem). Niegotowy = zajęty: bez ruchu i obrotu.
     public bool Zajete => !Gotowy || zablokowany || Garda || BezPrzesuniecia;
     public float Chod => rawWalkSpeed * K;
-    // Bieg obozu: do 4,2 m/s (klip biegu w tempie ~0,9 — bez ślizgania stóp).
+    // Camp run speed is calibrated from the imported clip, independently of Arena metadata.
     public float Bieg => rawRunSpeed * K;
 
     void Awake()
@@ -175,12 +175,15 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         {
             var data = postac.FindAction(id);
             if (data == null || !data.clip || data.clip.length < .05f) return false;
+            // Imported clip duration and the generic sampler's stored duration must agree.
+            if (Mathf.Abs(data.duration - data.clip.length) > .035f)
+                Debug.LogWarning("BRAX_CAMP_RAW_DURATION " + id + " clip=" + data.clip.length + " stored=" + data.duration);
             const int count = 48;
             float duration = data.clip.length;
             Vector3 sum = Vector3.zero;
             for (int i = 0; i < count; i++)
             {
-                poza.SampleRaw(id, duration * i / count, 0, 0);
+                poza.Sample(id, duration * i / count, 0, 0);
                 poza.transform.localPosition = Vector3.zero;
                 poza.transform.localRotation = Quaternion.identity;
                 poza.transform.localScale = rawScale;
@@ -195,7 +198,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             float lowL = float.PositiveInfinity, lowR = float.PositiveInfinity;
             for (int i = 0; i <= count; i++)
             {
-                poza.SampleRaw(id, duration * i / count, 0, 0);
+                poza.Sample(id, duration * i / count, 0, 0);
                 poza.transform.localPosition = Vector3.zero;
                 poza.transform.localRotation = rawFacing[id];
                 poza.transform.localScale = rawScale;
@@ -256,7 +259,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         rawTime = (rawTime + Math.Max(0f,dt) * rate) % data.clip.length;
         czas += dt;
         akcja = id;
-        poza.SampleRaw(id, rawTime, czas, .12f);
+        poza.Sample(id, rawTime, czas, .12f);
         poza.transform.localPosition = Vector3.up * rawGround[id];
         poza.transform.localRotation = rawFacing[id];
         poza.transform.localScale = rawScale;

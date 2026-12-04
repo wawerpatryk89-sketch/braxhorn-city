@@ -40,13 +40,6 @@ namespace Braxhorn.Arena
         }
 
         public void Sample(string actionId, double seconds, double clock, float blendSeconds = .08f)
-            => SampleClip(actionId, seconds, clock, blendSeconds, false);
-
-        // Camp exploration: the imported AnimationClip is the only time source.
-        public void SampleRaw(string actionId, double seconds, double clock, float blendSeconds = .08f)
-            => SampleClip(actionId, seconds, clock, blendSeconds, true);
-
-        void SampleClip(string actionId, double seconds, double clock, float blendSeconds, bool rawDuration)
         {
             if (!graph.IsValid()) throw new InvalidOperationException("Initialize the pose player first.");
             var data = definition.FindAction(actionId);
@@ -65,7 +58,7 @@ namespace Braxhorn.Arena
                 transitionSeconds = Mathf.Max(0, blendSeconds);
                 action = actionId;
             }
-            current.SetTime(Math.Max(0, Math.Min(seconds, rawDuration ? data.clip.length : data.duration)));
+            current.SetTime(Math.Max(0, Math.Min(seconds, data.duration)));
             var weight = !previous.IsValid() || transitionSeconds <= 0 ? 1 : Mathf.Clamp01((float)(clock - transitionClock) / transitionSeconds);
             mixer.SetInputWeight(activeSlot, weight);
             mixer.SetInputWeight(1 - activeSlot, 1 - weight);

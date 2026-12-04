@@ -11,12 +11,11 @@ class RawExplorationWalk(unittest.TestCase):
         raw = source.split("void PlayRawLocomotion(",1)[1].split("bool Has(",1)[0]
         for forbidden in ("ObozArenaWidok", "CombatRules", "zegar.", "Konfiguracja[", "AnchorAt", "PivotAt"):
             self.assertNotIn(forbidden,raw)
-        self.assertIn("poza.SampleRaw",raw)
+        self.assertIn("poza.Sample(",raw)
         self.assertIn("data.clip.length",raw)
         self.assertIn("poza.transform.localRotation = rawFacing[id]",raw)
         self.assertIn("poza.transform.localScale = rawScale",raw)
-    def test_raw_sampler_uses_animation_clip_duration(self):
+    def test_generic_sampler_disables_root_motion(self):
         source=(ROOT / "Oboz/Arena/Runtime/FighterPosePlayer.cs").read_text(encoding="utf-8")
-        self.assertIn("rawDuration ? data.clip.length : data.duration",source)
         self.assertIn("animator.applyRootMotion = false",source)
 if __name__ == "__main__": unittest.main()
