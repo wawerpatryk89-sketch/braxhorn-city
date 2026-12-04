@@ -85,6 +85,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // Sample only existing Arena clips on the actual rig, before handing
     // control to the player. Determine the direction from the stance foot's
     // backward displacement; leave combat poses and original clips untouched.
+    Transform barkLewy, barkPrawy;
+
     void ZmierzKierunkiLokomocji()
     {
         Transform l=null,p=null;
@@ -93,6 +95,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             if(t.name=="mixamorigLeftArm") l=t;
             if(t.name=="mixamorigRightArm") p=t;
         }
+        barkLewy=l; barkPrawy=p;
         if(!l||!p||!ramka)
         {
             Debug.LogError("BRAXHORN_OBOZ_KIERUNEK brak kosci barkow");
@@ -343,6 +346,17 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if((Lokomocja(c.Id) || c.Id=="PREFIGHT_IDLE") && obrotLokomocji.TryGetValue(c.Id,out var korekta)) yaw=korekta;
         t.localRotation = Quaternion.Euler(0f,yaw,0f);
         t.localScale = Vector3.one * (float)c.Scale;
+        if (Lokomocja(c.Id) && !BezPrzesuniecia && !WRingu && !NaLinie && gracz && barkLewy && barkPrawy)
+        {
+            Vector3 przodModelu = Vector3.Cross(barkPrawy.position - barkLewy.position, Vector3.up);
+            if (przodModelu.sqrMagnitude > .0001f)
+            {
+                float blad = Vector3.SignedAngle(przodModelu, gracz.transform.forward, Vector3.up);
+                // Preserve the authored shoulder swing; correct a sideways or reversed rig.
+                if (Mathf.Abs(blad) > 45f)
+                    t.rotation = Quaternion.AngleAxis(blad, Vector3.up) * t.rotation;
+            }
+        }
     }
 
     // Walka w ringu oddaje postać — zegar obozu startuje od spokojnej postawy.
