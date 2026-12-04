@@ -17,7 +17,14 @@ class Camp56(unittest.TestCase):
     def test_no_horizontal_arena_pivot_on_locomotion(self):
         self.assertIn("if (Lokomocja(c.Id)) offset.x = 0f;",src("Oboz/BraxObozZawodnik.cs"))
     def test_pad_side_camera_and_bag_hit(self):
-        self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+45f",src("BraxGymPlayer.cs"))
+        self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+15f",src("BraxGymPlayer.cs"))
+        g=src("BraxGymPlayer.cs")
+        self.assertIn("if(!kameraTarcz)AutoYaw(dt,snap);",g)
+        self.assertNotIn("if(!kameraTarcz && direction.sqrMagnitude",g)
+        self.assertIn("if(ruchy!=null && !acting && direction.sqrMagnitude>.01f)",g)
+        self.assertIn("moveDir=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;",g)
+        self.assertIn("(!BezPrzesuniecia || BraxMinigra.TarczeTrwaja)",src("Oboz/BraxObozZawodnik.cs"))
+        self.assertIn("przod = Vector3.ProjectOnPlane(gracz.transform.forward,Vector3.up).normalized;",src("Oboz/BraxObozTarcze.cs"))
         self.assertIn('brax.Reakcja("HeadHit")',src("Oboz/BraxObozWahadlo.cs"))
     def test_repetition_requires_rope_or_grip(self):
         s=src("Oboz/BraxObozCwiczenie.cs")

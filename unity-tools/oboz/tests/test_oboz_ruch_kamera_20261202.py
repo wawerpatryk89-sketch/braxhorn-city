@@ -36,6 +36,8 @@ class RuchKamera(unittest.TestCase):
         self.assertIn("bool acting=ruchy!=null?ruchy.Zajete:Time.time<actionEnd;", self.g)
         self.assertIn("float target=jumping?speed:!acting?naJoy:0;", self.g)
         self.assertIn("if(direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation", self.g)
+        self.assertIn("if (ruchy is BraxObozZawodnik zawodnik && zawodnik.Gotowy && BraxMinigra.TarczeTrwaja) acting=false;", self.g)
+        self.assertIn("if(ruchy!=null && acting) speed=0f;", self.g)
 
     def test_zaslona_wczytywania(self):
         self.assertIn("if (!zawodnik.Gotowy) return true;", self.p)
@@ -48,7 +50,10 @@ class RuchKamera(unittest.TestCase):
 
     def test_miejska_kamera_w_obozie(self):
         # Source contract only: the same switch, free look and orbit as both cities.
-        self.assertIn("if(AutoCamera&&joy)", self.g)
+        self.assertIn("if((AutoCamera || ruchy!=null)&&joy)", self.g)
+        self.assertIn("if(ruchy!=null && Time.unscaledTime-lastLook<AutoCameraDelay)return;", self.g)
+        self.assertNotIn("joyStart>lastLook || Time.unscaledTime-lastLook>.2f", self.g)
+        self.assertIn("yaw=KrokZaPlecy(yaw,Mathf.Atan2(-fw.x,-fw.z)*Mathf.Rad2Deg,dt);", self.g)
         self.assertIn("if(!AutoCamera||reviewEnabled||paused||seat)return;", self.g)
         self.assertIn("yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;", self.g)
         self.assertIn("distance=BraxKameraStandard.Pieszo", self.g)

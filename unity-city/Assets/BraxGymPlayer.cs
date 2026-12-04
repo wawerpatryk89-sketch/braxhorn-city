@@ -242,7 +242,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             return;
         }
         bool acting=ruchy!=null?ruchy.Zajete:Time.time<actionEnd;
-        if (ruchy!=null && BraxMinigra.TarczeTrwaja) acting=false; // joystick stays live even during a strike
+        if (ruchy is BraxObozZawodnik zawodnik && zawodnik.Gotowy && BraxMinigra.TarczeTrwaja) acting=false; // joystick stays live even during a strike, never before the rig is ready
         bool jumping=ruchy==null&&acting&&action=="Jump";   // w skoku: pęd zostaje, sterowanie lekkie
         float mag=move.magnitude;   // 1.11: chód przy lekkim wychyleniu (0.9–2.1 m/s), płynnie w bieg przy mocnym (do 5.2 m/s), bez przycisku BIEG
         float naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(.9f,2.1f,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(2.1f,5.2f,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):2.1f);
@@ -261,7 +261,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         joyHeld=joy;
         if((AutoCamera || ruchy!=null)&&joy){var q=Quaternion.Euler(0,joyRefYaw,0);right=q*Vector3.right;forward=q*Vector3.forward;}
         Vector3 direction=right*move.x+forward*move.y;
-        if(!kameraTarcz && direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-dt*12f));
+        if(direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-dt*12f));
         if(jumpPending)
         {
             bool odbicie=Time.time>=jumpDeadline;
@@ -273,7 +273,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
         // Camp locomotion is genuinely 3D: turn the capsule first, then walk along its facing.
         // Never translate sideways while the character is still turning toward the joystick.
-        if(ruchy!=null && !kameraTarcz && !acting && direction.sqrMagnitude>.01f)
+        if(ruchy!=null && !acting && direction.sqrMagnitude>.01f)
         {
             moveDir=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
             speed*=Mathf.Clamp01(Vector3.Dot(moveDir,direction.normalized));
@@ -403,12 +403,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(snap||!camPrevOk||dt<1e-4f){camPrevPos=pos;camPrevOk=true;camSpeed=0;return;}
         Vector3 dv=pos-camPrevPos;dv.y=0;camPrevPos=pos;
         float v=dv.magnitude/dt;if(v<25f)camSpeed=Mathf.Lerp(camSpeed,v,1-Mathf.Exp(-dt*6f));   // teleport (> 25 m/s) pomijany
-        if(ruchy!=null && !reviewEnabled && !paused && !seat && !vessel && !autoGracza && joyHeld && (joyStart>lastLook || Time.unscaledTime-lastLook>.2f))
-        {
-            yaw=transform.eulerAngles.y+180f;
-            return;
-        }
         if(!AutoCamera||reviewEnabled||paused||seat)return;
+        // Manual orbit takes priority during camp locomotion, even with the joystick held.
+        if(ruchy!=null && Time.unscaledTime-lastLook<AutoCameraDelay)return;
         float since=Time.unscaledTime-lastLook;
         bool water=vessel||autoGracza;
         if(!water)
@@ -528,7 +525,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         celKameryTarcz=przod*.9f;
         // Start behind Brax; manual orbit stays available during pad training.
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
-        yaw=Quaternion.LookRotation(-przod).eulerAngles.y;
+        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+15f;
         pitch=12f;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
         UpdateCamera(1f);
