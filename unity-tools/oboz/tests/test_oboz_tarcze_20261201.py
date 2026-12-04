@@ -63,10 +63,17 @@ class DaneUlozenia(unittest.TestCase):
             sys.path.insert(0, str(TARCZE))
             from sprawdz_szesc import validate
             validate(cls.d)
-            raise unittest.SkipTest("Historyczna kalibracja 5 ciosów zastąpiona kontrolą sześciu")
+        cls.runtime = czytaj(OBOZ / "BraxObozTarcze.cs")
 
     def test_piec_ciosow_cztery_przyciski(self):
         ciosy = {c["cios"]: c for c in self.d["ciosy"]}
+        if self.d.get("schema_version") == 2:
+            self.assertEqual(len(ciosy), 6)
+            self.assertEqual({c["akcja"] for c in ciosy.values()}, {"LIGHT_PUNCH","DOUBLE_PUNCH","HOOK","UPPERCUT","HEAVY_KICK","LIGHT_KICK"})
+            for c in ciosy.values():
+                self.assertIn('new[]{"'+c["akcja"]+'"}', self.runtime)
+            self.assertNotIn("BraxObozTarczeDane.Ciosy", self.runtime)
+            return
         self.assertEqual(set(ciosy), {"RG_lewy", "RG_prawy", "RD_hak", "NG", "ND"})
         self.assertEqual(self.d["typ"], {"RG_lewy": 0, "RG_prawy": 0, "RD_hak": 1, "NG": 2, "ND": 3})
         akcje = {"RG_lewy": "LIGHT_PUNCH", "RG_prawy": "DOUBLE_PUNCH", "RD_hak": "COMBO", "NG": "HEAVY_KICK", "ND": "LIGHT_KICK"}
@@ -76,6 +83,12 @@ class DaneUlozenia(unittest.TestCase):
             self.assertIn('akcja = "%s", kosc = "%s", klatka = %d, klatkaKonca = %d' % (a, ciosy[k]["kosc"], ciosy[k]["klatka"], self.d["koniec"][k]), self.cs)
 
     def test_przod_tarczy_w_punkcie_trafienia(self):
+        if self.d.get("schema_version") == 2:
+            # Historic six-strike measurements are validated in setUpClass.
+            # The live solver must require relative swept contact.
+            for term in ("Vector3.Lerp(previous,local", "previous.z-local.z", "BraxObozTarczeDane.PrzodTarczy"):
+                self.assertIn(term,self.runtime)
+            return
         for c in self.d["ciosy"]:
             cel = [t for t in c["tarcze"].values() if t["rola"] == "cel"]
             self.assertEqual(len(cel), 1, c["cios"])
@@ -85,6 +98,11 @@ class DaneUlozenia(unittest.TestCase):
     def test_rece_naturalne_bez_deformacji(self):
         """Właściciel 22:35: „deformacje”, „brak ręki”. Każda ręka z tarczą (także garda): dłoń dochodzi do uchwytu,
         ręka nie wchodzi w tułów ani głowę, nie jest złożona ani przeprostowana, ramię nie jest wykręcone."""
+        if self.d.get("schema_version") == 2:
+            self.assertIn("reach*.88f",self.runtime)
+            self.assertIn("Vector3.Dot(w-shoulder,front)",self.runtime)
+            self.assertIn("IKZawias",self.runtime)
+            return
         rece = [(c["cios"], k, t) for c in self.d["ciosy"] for k, t in c["tarcze"].items()]
         rece += [("GARDA", k, t) for k, t in self.d["garda"].items()]
         self.assertEqual(len(rece), 12)
@@ -98,6 +116,11 @@ class DaneUlozenia(unittest.TestCase):
             self.assertLess(n["wyprost"], .98, (cios, reka))
 
     def test_gorne_i_dolne_tarcze(self):
+        if self.d.get("schema_version") == 2:
+            self.assertIn("i==5 && (p.y<.24f||p.y>.85f)",self.runtime)
+            self.assertIn("i==4 && p.y<1.05f",self.runtime)
+            self.assertIn("c.kontakt=hit",self.runtime)
+            return
         ciosy = {c["cios"]: c for c in self.d["ciosy"]}
         for k in ("RG_lewy", "RG_prawy", "NG"):
             self.assertGreater(ciosy[k]["kontakt"][1], 1.2, k)                    # górna tarcza: twarz / głowa
@@ -108,6 +131,11 @@ class DaneUlozenia(unittest.TestCase):
             self.assertGreater(ciosy[k]["D"] - ciosy[k]["kontakt"][0], .3, k)
 
     def test_cs_z_garda_i_przysiadem(self):
+        if self.d.get("schema_version") == 2:
+            for term in ("guardL", "guardR", "c.przysiad", "PrepareCampStrikes()"):
+                self.assertIn(term,self.runtime)
+            self.assertNotIn("BraxObozTarczeDane.GardaLewa",self.runtime)
+            return
         self.assertIn("public static readonly Reka GardaLewa", self.cs)
         self.assertIn("public static readonly Reka GardaPrawa", self.cs)
         self.assertIn("public float d, z, przysiad, czasKonca; public float[] ugiecie;", self.cs)

@@ -36,6 +36,7 @@ jobs:
           sparse-checkout: |
             .gitignore
             .github/workflows/
+            docs/zasady/
             tools/
             unity-city/Assets/
             unity-city/Packages/
@@ -45,11 +46,14 @@ jobs:
             unity-tools/updates/
             unity-tools/validation/
             unity-tools/claude/prywatne.py
-      - name: Python camp source regressions - no GLB download, no APK
+      - name: Install geometry regression dependencies
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s unity-tools/oboz/tests -p 'test_*.py' -v
-          python3 -m unittest discover -s unity-tools/oboz -p 'test_training_compile.py' -v
+          python3 -m pip install --disable-pip-version-check numpy==2.2.6 scipy==1.15.3 shapely==2.1.1 pypng==0.20220715.0
+      - name: Python camp source regressions - no skips, no APK
+        run: |
+          set -euo pipefail
+          python3 unity-tools/oboz/run_source_tests_strict.py
       - name: Validate C sharp syntax and local scopes, not Unity compile
         run: |
           set -euo pipefail
@@ -58,5 +62,5 @@ jobs:
       - name: Explain exactly what passed
         if: success()
         run: |
-          echo "OBOZ_FAST_SOURCE=PASS; Unity=NOT_RUN; APK=NOT_BUILT; Android=NOT_TESTED" >> "$GITHUB_STEP_SUMMARY"
+          echo "OBOZ_FAST_SOURCE=PASS; SKIPPED=0; Unity=NOT_RUN; APK=NOT_BUILT; Android=NOT_TESTED" >> "$GITHUB_STEP_SUMMARY"
           echo "No collider, character, texture, asset, signature or game scene was changed by this workflow." >> "$GITHUB_STEP_SUMMARY"
