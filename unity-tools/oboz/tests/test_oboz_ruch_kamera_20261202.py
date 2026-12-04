@@ -91,25 +91,13 @@ class RuchKamera(unittest.TestCase):
             self.assertAlmostEqual(przod[0], dx / n, 5); self.assertAlmostEqual(przod[1], dz / n, 5)
             self.assertAlmostEqual(kam[0], -dx / n, 5); self.assertAlmostEqual(kam[1], -dz / n, 5)
 
-    def test_bieg_nyxy_bez_slizgania(self):
+    def test_nyxa_uses_raw_camp_clips(self):
         self.assertIn("public const float BiegMs = 4.0f, ChodMs = 1.35f;", self.n)
-        self.assertIn('ObozArenaWidok.PredkoscNaturalna(Konfiguracja["ENTRY_RUN"], 4.6f)', self.n)
+        self.assertIn('HasClip("ADVENTURE_WALK") ? "ADVENTURE_WALK"', self.n)
+        self.assertIn("clip.SampleAnimation(poza.gameObject,campTime)", self.n)
         self.assertIn("vm / naturalnyBieg", self.n)
-        self.assertIn('Konfiguracja.Has("ADVENTURE_WALK") ? "ADVENTURE_WALK"', self.n)
-        self.assertIn("double t = tempo > 0f ? tempo : CombatRules.ActionSpeed;", self.n)
-        # tempo w granicach (bez obcięcia, które dałoby ślizganie), liczone z prawdziwych próbek klipów, jeśli są na dysku
-        zrodlo = Path("/home/claude/in/arena_v271/src/SourceData/NYXA/config.bytes")
-        if not zrodlo.is_file():
-            self.skipTest("brak eksportu Areny na dysku (CI) — tylko test tekstu")
-        raw = zrodlo.read_bytes()
-        try:
-            cfg = json.loads(gzip.decompress(raw))
-        except OSError:
-            cfg = json.loads(raw)
-        def nat(a):
-            s = cfg[a]["prefightRootSamples"]; return s[-1][1] / s[-1][0]
-        self.assertTrue(.5 <= 4.0 / nat("ENTRY_RUN") <= 1.6)
-        self.assertTrue(.5 <= 1.35 / nat("ADVENTURE_WALK") <= 1.6)
+        for token in ("CombatRules", "ObozArenaWidok", "ActionClock"):
+            self.assertNotIn(token,self.n)
 
     def test_napisy_bez_nakladania(self):
         self.assertIn("bool udany = all.Length > 0 && (", self.l)
