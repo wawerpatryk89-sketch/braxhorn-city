@@ -658,6 +658,61 @@ public static class BraxObozSceneAudit
         return results.ToArray();
     }
 
+    // Mandatory inventory of the actual serialized scene, not a PlayMode test.
+    // Missing functionality is not merely an appearance warning.
+    static void CheckTrainingBindings(Scene scene)
+    {
+        var roots=scene.GetRootGameObjects();
+        var errors=new List<string>();
+        var players=roots.SelectMany(r=>r.GetComponentsInChildren<BraxGymPlayer>(true)).ToArray();
+        var brax=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozZawodnik>(true)).ToArray();
+        var nyxa=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozNyxa>(true)).ToArray();
+        var pads=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozTarcze>(true)).ToArray();
+        var drills=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozCwiczenie>(true)).ToArray();
+        var bags=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozWahadlo>(true)).ToArray();
+        var treadmills=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozBieznia>(true)).ToArray();
+        var rings=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozMiejsceWalki>(true)).ToArray();
+        var cameras=roots.SelectMany(r=>r.GetComponentsInChildren<Camera>(true)).ToArray();
+        void Require(bool ok,string label){if(!ok)errors.Add(label);}
+        Require(players.Length==1 && brax.Length==1 && nyxa.Length==1 && cameras.Length==1,"one player, Brax, Nyxa and camera");
+        foreach(var b in brax)
+        {
+            Require(b.gracz && b.poza && b.postac,"Brax bindings");
+            foreach(string id in new[]{"PREFIGHT_IDLE","ADVENTURE_WALK","ENTRY_RUN","LIGHT_PUNCH","DOUBLE_PUNCH","HOOK","UPPERCUT","HEAVY_KICK","LIGHT_KICK"})
+                Require(b.HasClip(id),"Brax original clip "+id);
+        }
+        Require(pads.Length==1,"one Thai-pad station");
+        foreach(var p in pads)Require(p.brax && p.nyxa && p.gracz && p.tarczaL && p.tarczaP && p.tarczaL!=p.tarczaP,"two real pads, Brax and Nyxa");
+        foreach(var type in new[]{BraxObozCwiczenie.Rodzaj.Lina,BraxObozCwiczenie.Rodzaj.Drazek,BraxObozCwiczenie.Rodzaj.Skakanka})
+        {
+            var found=drills.Where(d=>d.rodzaj==type).ToArray();
+            Require(found.Length==1,"one exercise "+type);
+            foreach(var d in found)
+            {
+                Require(d.enabled && d.gracz && d.brax && d.klip && d.klip.length>0f,"exercise bindings "+type);
+                if(type==BraxObozCwiczenie.Rodzaj.Drazek)Require(d.wysokiDrazek && d.wysokiDrazek.enabled && d.wysokiDrazek.name=="pull_up_rack" && d.polowaDrazka>0f && d.punkt.y>d.podejscie.y,"measured high pull-up bar");
+                if(type==BraxObozCwiczenie.Rodzaj.Skakanka)Require(d.skakanka,"jump rope line");
+                if(type==BraxObozCwiczenie.Rodzaj.Lina)Require(d.limitLiny>d.punkt.y,"climbing rope top");
+            }
+        }
+        foreach(var type in new[]{BraxObozWahadlo.Tryb.Uniki,BraxObozWahadlo.Tryb.Refleks})
+        {
+            var found=bags.Where(b=>b.tryb==type).ToArray();
+            int expected=type==BraxObozWahadlo.Tryb.Uniki?3:2;
+            Require(found.Length==expected && found.Select(b=>b.numerStanowiska).Distinct().Count()==expected,"all independent bags "+type);
+            foreach(var b in found)
+            {
+                Require(b.enabled && b.gracz && b.brax && b.kolizjaGruszki && b.kolizjaGruszki.enabled && !b.kolizjaGruszki.isTrigger && b.kolizjaGruszki.radius>0f,"physical bag "+type+" "+b.numerStanowiska);
+                if(type==BraxObozWahadlo.Tryb.Refleks)Require(b.gumaGora && b.gumaDol && b.gumaGoraDlugosc>0f && b.gumaDolDlugosc>0f,"two elastic anchors "+b.numerStanowiska);
+            }
+        }
+        Require(treadmills.Length==1,"one calibrated treadmill");
+        foreach(var t in treadmills)Require(t.enabled && t.brax && t.gracz && t.monitor && t.beltLength>.7f*K && t.beltWidth>.25f*K && t.screenWidth>.12f*K && t.screenHeight>.1f*K && t.beltForward.sqrMagnitude>.9f && t.screenUp.sqrMagnitude>.9f,"measured treadmill belt and screen");
+        Require(rings.Length>=3 && rings.All(r=>r.walka && r.gracz && r.polowa>0f),"ring interaction bindings");
+        if(errors.Count>0)throw new InvalidOperationException("BRAX_CAMP_TRAINING_BINDINGS FAIL: "+string.Join("; ",errors));
+        Debug.Log("BRAX_CAMP_TRAINING_BINDINGS PASS: source clips, pads, three exercises, five bags, treadmill, ring and camera. PLAYMODE=NOT_RUN.");
+    }
+
     [MenuItem("BRAXHORN/Obóz/Pełny audyt sceny — bez APK")]
     public static void Run()
     {
@@ -670,6 +725,7 @@ public static class BraxObozSceneAudit
                 .Where(r=>r && r.enabled && r.gameObject.activeInHierarchy)
                 .ToArray();
             Physics.SyncTransforms();
+            CheckTrainingBindings(scene);
             var placementMeasurements=scene.GetRootGameObjects()
                 .SelectMany(g=>g.GetComponentsInChildren<BraxObozPlacementRecord>(true))
                 .Where(r=>r&&r.gameObject.activeInHierarchy).ToDictionary(r=>r,InspectPlacement);

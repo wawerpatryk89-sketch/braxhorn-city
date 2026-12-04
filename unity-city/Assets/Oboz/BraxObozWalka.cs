@@ -120,7 +120,7 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     public bool Rozpocznij(BraxObozMiejsceWalki m, Rodzaj r)
     {
-        if (Aktywna || !m || !gracz || !brax || !nyxa || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) return false;
+        if (Aktywna || !m || !gracz || !brax || !nyxa || brax.Przejete || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxObozBieznia.Trwa) return false;
         if (!brax.Gotowy || !nyxa.Gotowa) { BraxSport.Pokaz("BRAX I NYXA JESZCZE SIĘ WCZYTUJĄ", 2.5f); return true; }
         if (r != Rodzaj.Turniej && !BraxStatystyki.MaEnergie())
         { BraxSport.Pokaz("ZA MAŁO ENERGII NA " + (r == Rodzaj.Sparing ? "SPARING" : "TRENING") + " · ŚPIJ W DOMKU", 3f); return true; }
