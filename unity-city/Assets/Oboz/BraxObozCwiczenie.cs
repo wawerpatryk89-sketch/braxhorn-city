@@ -411,17 +411,48 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         float K=BraxObozZawodnik.K;
         Vector3 axis=Vector3.Cross(Vector3.up,kierunek).normalized;
-        if(!wysokiDrazek || polowaDrazka<.12f*K || axis.sqrMagnitude<.9f)return false;
-        Vector3 Target(Vector3 hand)
+        if(!wysokiDrazek || polowaDrazka<.12f*K || axis.sqrMagnitude<.9f)
         {
-            float x=Mathf.Clamp(Vector3.Dot(hand-punkt,axis),-polowaDrazka+.05f*K,polowaDrazka-.05f*K);
-            return punkt+axis*x;
+            Debug.LogWarning("BRAX_CAMP_PULLUP invalid measured high bar");
+            return false;
         }
-        chwytL=Target(lewa.position);chwytP=Target(prawa.position);
-        if(Vector3.Distance(chwytL,chwytP)<.16f*K ||
-           !DlonNaDrazku(chwytL)||!DlonNaDrazku(chwytP))return false;
-        odstepPodeszwyDrazka=Mathf.Max(0f,NizszaStopa()-DolSiatkiSkakanki());
-        return UtrzymajChwytDrazka() && NizszaStopa()-odstepPodeszwyDrazka>podlozeDrazka;
+
+        // Fit both hands to the real crossbar, not independently clamped
+        // wrist positions (which can collapse to the same point).
+        Vector3 original=pozycjaCwiczenia;
+        float actualHalf=Mathf.Abs(Vector3.Dot(prawa.position-lewa.position,axis))*.5f;
+        float shoulderHalf=Mathf.Abs(Vector3.Dot(ramieP.position-ramieL.position,axis))*.5f;
+        float maxHalf=polowaDrazka-.055f*K;
+        float desired=Mathf.Clamp(Mathf.Max(actualHalf,shoulderHalf),.10f*K,maxHalf);
+        bool leftNegative=Vector3.Dot(ramieP.position-ramieL.position,axis)>=0f;
+        float sign=leftNegative?1f:-1f;
+        // Test a small range of real grip widths and root offsets, closest to
+        // the original pose first. Never scale the arms or bypass the mesh.
+        for(int w=0;w<9;w++)
+        {
+            float half=Mathf.Lerp(desired,.10f*K,w/8f);
+            Vector3 left=punkt-axis*(half*sign),right=punkt+axis*(half*sign);
+            if(!DlonNaDrazku(left)||!DlonNaDrazku(right))continue;
+            for(int lift=0;lift<=6;lift++)
+            {
+                PrzesunGracza(original);
+                Probkuj(0f);
+                chwytL=left;chwytP=right;
+                Vector3 shift=(left+right)*.5f-SrodekDloni();
+                Vector3 fitted=original+shift+Vector3.up*(lift*.02f*K);
+                PrzesunGracza(fitted);
+                if(!UtrzymajChwytDrazka())continue;
+                odstepPodeszwyDrazka=Mathf.Max(0f,NizszaStopa()-DolSiatkiSkakanki());
+                if(NizszaStopa()-odstepPodeszwyDrazka<=podlozeDrazka)continue;
+                pozycjaCwiczenia=fitted;
+                Debug.Log("BRAX_CAMP_PULLUP grip fitted width="+(2f*half/K)+" rootLift="+(lift*.02f));
+                return true;
+            }
+        }
+        PrzesunGracza(original);
+        Probkuj(0f);
+        Debug.LogWarning("BRAX_CAMP_PULLUP no physically reachable two-hand grip after fit; no false repetition");
+        return false;
     }
 
     // Keep the existing authored clip and solve only the reachable wrist anchors.
@@ -504,12 +535,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         if(!Drazek||aktywne!=this||skaczeDoDrazka||!gracz||gracz.Paused||wGore==opuszczaDrazek)return false;
         float start=opuszczaDrazek?szczytDrazka:0f, end=opuszczaDrazek?klip.length:szczytDrazka;
-        if(celCzasDrazka>=end-.0001f || !CzekaDrazek || blokadaRytmuDrazka>0f)return false;
-        if(Mathf.Abs(WskaznikDrazka-.5f)>OknoDrazka*.5f)
-        {
-            karaDrazka+=1f;blokadaRytmuDrazka=.35f;
-            BraxSport.Pokaz("ZŁY RYTM · +1 s",1f);return false;
-        }
+        // Direct two-phase control: correct button starts the movement.
+        // The timer measures the exercise, not an unrelated rhythm minigame.
+        if(celCzasDrazka>=end-.0001f || !CzekaDrazek)return false;
         celCzasDrazka=end;rytmDrazka=0f;return true;
     }
 
@@ -953,18 +981,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(Przycisk(new Rect(safe.xMax-s*.3f,safe.yMin+s*.03f,s*.27f,s*.08f),"ZEJDŹ",s))
             {ZakonczDrazek(false);return;}
-            var pas=new Rect(safe.xMin+s*.05f,safe.yMax-s*.29f,safe.width-s*.1f,s*.055f);
-            BraxGui.Pigulka(pas,BraxGui.Ciemny);
-            if(CzekaDrazek)
-            {
-                float ok=pas.width*OknoDrazka;
-                BraxGui.Prostokat(new Rect(pas.center.x-ok*.5f,pas.y,ok,pas.height),new Color(.2f,.75f,.3f,.95f));
-                BraxGui.Prostokat(new Rect(pas.x+pas.width*WskaznikDrazka-s*.006f,pas.y-s*.006f,s*.012f,pas.height+s*.012f),BraxGui.Biel);
-            }
+            string fazaDrazka = !CzekaDrazek ? "RUCH W TOKU" : opuszczaDrazek ? "OPUŚĆ" : "PODCIĄGNIJ";
+            BraxGui.Napis(new Rect(safe.xMin+s*.04f,safe.yMax-s*.28f,safe.width-s*.08f,s*.06f),fazaDrazka,
+                BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
             bool enabled=GUI.enabled;
-            GUI.enabled=enabled&&!opuszczaDrazek&&CzekaDrazek&&blokadaRytmuDrazka<=0f;
+            GUI.enabled=enabled&&!opuszczaDrazek&&CzekaDrazek;
             bool gora=Przycisk(new Rect(safe.xMin+s*.04f,safe.yMax-s*.18f,s*.38f,s*.13f),"PODCIĄGNIJ ↑",s);
-            GUI.enabled=enabled&&opuszczaDrazek&&CzekaDrazek&&blokadaRytmuDrazka<=0f;
+            GUI.enabled=enabled&&opuszczaDrazek&&CzekaDrazek;
             bool dol=Przycisk(new Rect(safe.xMax-s*.42f,safe.yMax-s*.18f,s*.38f,s*.13f),"OPUŚĆ ↓",s);
             GUI.enabled=enabled;
             if(gora)NacisnijDrazek(true);

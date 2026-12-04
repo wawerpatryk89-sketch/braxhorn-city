@@ -26,7 +26,10 @@ class PullUp(unittest.TestCase):
     def test_timer_and_rhythm(self):
         s=(R/"Oboz/BraxObozCwiczenie.cs").read_text("utf8")
         self.assertIn("ruszylDrazek=true;rytmDrazka=0f;",s)
-        self.assertIn("karaDrazka+=1f",s)
+        self.assertNotIn("karaDrazka+=1f",s)
+        self.assertIn("if(celCzasDrazka>=end-.0001f || !CzekaDrazek)return false;",s)
+        self.assertIn("pozycjaCwiczenia=fitted;",s)
+        self.assertIn("if(!DlonNaDrazku(left)||!DlonNaDrazku(right))continue;",s)
         self.assertIn("czasTestuDrazka+karaDrazka",s)
         self.assertIn("DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position)",s)
         self.assertIn("BraxStatystyki.RekordDrazkaOpis",(R/"Oboz/BraxObozPlanHud.cs").read_text("utf8"))
