@@ -1,29 +1,26 @@
-"""New six-strike pad UI and strict calibration gate, source only."""
+"""Pad training source contracts: no Arena pose tables, correct labels, no fake clips."""
 from pathlib import Path
 import unittest
 R=Path(__file__).resolve().parents[3]
 A=R/"unity-city/Assets/Oboz"
 class PadsSix(unittest.TestCase):
-    def test_six_visible_buttons_and_all_six(self):
+    def test_six_slots(self):
         s=(A/"BraxMinigra.cs").read_text()
         t=(A/"BraxObozTarcze.cs").read_text()
-        for x in ("LEWY PROSTY","PRAWY PROSTY","LEWY HAK","LEWY PODBRÓDKOWY","PRAWY HIGH KICK","PRAWY LOW KICK"):
+        for x in ("LEWY PROSTY","PRAWY PROSTY","LEWY HAK","PRAWY HAK","LEWY LOW KICK","PRAWY LOW KICK"):
             self.assertIn(x,s)
-        self.assertNotIn('"UDERZ"',s)
-        self.assertIn("kolejnoscTarcz[i] = i % 6",s)
-        self.assertIn("i<NazwyCiosow.Length",s)
+        for x in ("LEWY PODBRÓDKOWY","PRAWY HIGH KICK"):
+            self.assertNotIn(x,s)
+        self.assertIn("available[i%available.Count]",s)
+        self.assertIn("tarcze.DostepnyCios(i)",s)
         self.assertIn("tarcze.Uderz(krok, wybor)",s)
         self.assertIn("instancja.wybranyCios == instancja.kombo[instancja.krok]",s)
-        self.assertIn("UruchomOczekujacyCios()",t)
         self.assertIn("brax.ZagrajTarcze(c)",t)
-        self.assertIn('c.prawa.rola != (lewy ? "cel" : "garda")',t)
         self.assertIn("TarczaUstawiona(wolane[krok])",t)
-        self.assertIn("BraxMinigra.TarczeTrwaja",(A/"BraxObozPrzyciski.cs").read_text())
-    def test_calibration_no_fake_clips(self):
-        d=(R/"unity-tools/oboz/tarcze/kalibracja_szesc.py").read_text()
-        self.assertIn('hits[0][1].get("bone")!=bone',d)
-        self.assertIn('for i,(key,name,bone,label,frame,end) in enumerate(SPEC)',d)
-        self.assertIn('reka_tarcz="Right" if side=="Left" else "Left"',d)
-        self.assertIn("validate(doc)",d)
-        self.assertIn("sprawdz_szesc.py",(R/".github/workflows/oboz-unity-build.yml").read_text())
+    def test_runtime_samples_real_clips(self):
+        t=(A/"BraxObozTarcze.cs").read_text()
+        for token in ("PrepareCampStrikes()", "brax.ProbkaTarcz(c,f)", "PunktCiosu(c,out var world)", "campStrikes[i]==null", "Vector3.Lerp(previous,local", "previous.z-local.z"):
+            self.assertIn(token,t)
+        for token in ("BraxObozTarczeDane.Ciosy", "BraxObozTarczeDane.GardaLewa", "BraxObozTarczeDane.GardaPrawa", "UPPERCUT", "HEAVY_KICK"):
+            self.assertNotIn(token,t)
 if __name__=="__main__": unittest.main()

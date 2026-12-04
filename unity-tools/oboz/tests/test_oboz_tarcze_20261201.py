@@ -150,10 +150,10 @@ class BlokadaCiala(unittest.TestCase):
 
     def test_gra_trzyma_blokade(self):
         for s in ("if (!GotowaDoCiosu(krok)) return false;",
-                  "biezacy.ugiecie[Mathf.Clamp(brax.Klatka - biezacy.klatka, 0, biezacy.ugiecie.Length - 1)]",
+                  "ugL=Mathf.MoveTowards(ugL,0f,dt*.6f)",
                   "IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);",   # ustępuje cała ręka z tarczą
                   "Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.time - przejscieOd) / przejscieTrwa))",   # przejście ma koniec
-                  "zNyxy = Mathf.Lerp(zStart, c != null ? c.z : BraxObozTarczeDane.ZNyxy, f);",
+                  "zNyxy = 0f;",
                   "if (trwaAkcja && brax.Klatka < biezacy.klatkaKonca) return;"):   # tarcza zostaje do końca ciosu
             self.assertIn(s, self.t)
         self.assertNotIn("N * .04f * odskok", self.t)                        # sama tarcza nie jest już wpychana w przedramię

@@ -6,8 +6,8 @@ def src(p): return (ROOT / p).read_text(encoding="utf-8")
 class Camp56(unittest.TestCase):
     def test_pad_contact_not_frame_alone(self):
         s=src("Oboz/BraxObozTarcze.cs")
-        self.assertIn("brax.Klatka >= biezacy.klatka && KontaktZTarcza(biezacy)",s)
-        self.assertIn("Vector3.Dot(v, tarcza.forward)",s)
+        self.assertIn("if (trwaAkcja && !trafil && KontaktZTarcza(biezacy))",s)
+        self.assertIn("Vector3.Dot(v,pad.forward)",s)
         self.assertIn("if (!kosc || !druga) return false;",s)
     def test_independent_exercise_shot(self):
         s=src("Oboz/BraxObozCwiczenie.cs")
