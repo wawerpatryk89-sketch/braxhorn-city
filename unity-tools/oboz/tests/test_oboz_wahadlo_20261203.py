@@ -17,7 +17,7 @@ class Wahadlo(unittest.TestCase):
         self.assertIn("piv.gameObject.AddComponent<CapsuleCollider>()",b)
         self.assertIn("capsule.isTrigger=false",b)
         self.assertIn("gruszka.kolizjaGruszki=capsule",b)
-        self.assertIn('id.Substring("wahadlo_".Length)',b)
+        self.assertIn('id.Substring((refleks?"refleks_":"wahadlo_").Length)',b)
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
         self.assertIn("inna.DystansPoziomy(p)<d-.0001f",s)
         self.assertIn("if(aktywnaSeria!=this)",s)
