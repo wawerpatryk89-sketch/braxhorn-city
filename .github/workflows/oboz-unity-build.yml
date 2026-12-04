@@ -233,15 +233,13 @@ jobs:
       - name: Trener obozu — model i animacje właściciela ze szkicu wydania (brak paczki = obóz bez trenera, bez zatrzymania)
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_trainer_assets.py restore
-      - name: Blokada odbiorowa - nie buduj APK z niekompletnymi tarczami
-        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
-        run: python3 unity-tools/oboz/tarcze/sprawdz_szesc.py
       - name: Brax i Nyxa z Areny (v271) — tylko te dwie postacie, sumy SHA-256, zaszyfrowana kopia w draft
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: |
           python3 unity-tools/oboz/arena_fighters.py restore
+          python3 unity-tools/oboz/tarcze/sprawdz_klipy_oboza.py
           blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses
       - name: Zabudowa obozu z desek i rzeczywistych wymiarów — bez atrap wyposażenia
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'

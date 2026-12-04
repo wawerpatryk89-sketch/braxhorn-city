@@ -42,6 +42,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     readonly Cios[] wolane = new Cios[2];
     readonly Cios[] campStrikes = new Cios[6];
     readonly Reka guardL=new Reka {rola="garda"}, guardR=new Reka {rola="garda"};
+    readonly System.Collections.Generic.Dictionary<string,Vector3> campStrikeDirection=new System.Collections.Generic.Dictionary<string,Vector3>();
     Vector3 previousStrikeLocal;
     bool previousStrikeValid;
     public bool DostepnyCios(int i)=>i>=0 && i<campStrikes.Length && campStrikes[i]!=null;
@@ -152,7 +153,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     bool PrepareCampStrikes()
     {
         System.Array.Clear(campStrikes,0,campStrikes.Length);
-        kontaktRuntime.Clear();int ready=0;
+        kontaktRuntime.Clear();campStrikeDirection.Clear();int ready=0;
         for(int i=0;i<campStrikes.Length;i++)
         {
             foreach(var id in ClipCandidates[i])
@@ -183,6 +184,11 @@ public sealed class BraxObozTarcze : MonoBehaviour
                 c.z=0f;c.przysiad=i>=4?.20f:0f;c.kontakt=hit;
                 // Keep the entire original clip, including its return phase.
                 campStrikes[i]=c;kontaktRuntime[c.id]=hit;ready++;
+                if(brax.ProbkaTarcz(c,Mathf.Max(0,peak-5))&&PunktCiosu(c,out var prior))
+                {
+                    Vector3 delta=hit-gracz.transform.InverseTransformPoint(prior)/K;
+                    if(delta.sqrMagnitude>.0001f)campStrikeDirection[c.id]=delta.normalized;
+                }
                 Debug.Log("BRAX_CAMP_PADS slot="+i+" clip="+id+" bone="+c.kosc+" contact="+hit+" peak="+peak);
                 break;
             }
@@ -485,6 +491,18 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if(active)
         {
             float height=korzen.y+c.kontakt.y*K;
+            // Relative strike side is calibrated once from the original clip.
+            // Keep the pad inside the shoulder's own side of the body.
+            float shoulderSide=Vector3.Dot(shoulder-nyxa.transform.position,side);
+            float desiredSide=Mathf.Clamp(-c.kontakt.x*K,shoulderSide-.12f*K,shoulderSide+.12f*K);
+            desiredSide=sign*Mathf.Max(.08f*K,sign*desiredSide);
+            w+=side*(desiredSide-Vector3.Dot(w-nyxa.transform.position,side));
+            if(campStrikeDirection.TryGetValue(c.id,out var incoming))
+            {
+                Vector3 normal=side*incoming.x-Vector3.up*incoming.y+front*incoming.z;
+                if(normal.sqrMagnitude>.001f)
+                    n=Vector3.RotateTowards(front,normal.normalized,55f*Mathf.Deg2Rad,0f);
+            }
             // Do not chase player X/Z: the pad is held in a fixed region in
             // front of Nyxa. The player has to approach and align the strike.
             float wristY=height-u.y*(BraxObozTarczeDane.Chwyt-BraxObozTarczeDane.SrodekPoduszki)*K;
@@ -515,6 +533,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
         var przedramie = k[2].position - k[1].position;
         var U = przedramie.sqrMagnitude > 1e-8f ? przedramie.normalized : s.U;
         var N = s.N - U * Vector3.Dot(s.N, U); N = N.sqrMagnitude > 1e-6f ? N.normalized : Vector3.ProjectOnPlane(nyxa.transform.right,U).normalized;
+        if(N.sqrMagnitude<.0001f)N=Vector3.Cross(U,Vector3.up).normalized;
+        if(N.sqrMagnitude<.0001f)return;
         if(Vector3.Dot(N,nyxa.transform.forward)<0f)N=-N;
         // dłoń na uchwycie: palce wzdłuż przedramienia, środek dłoni do Nyxy (grzbiet dłoni do tarczy)
         k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);
