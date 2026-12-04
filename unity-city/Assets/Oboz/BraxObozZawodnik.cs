@@ -90,7 +90,14 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public bool NaLinie { get; set; }
     // TRENING NA TARCZACH (BraxObozTarcze): ciosy bez przesuwania postaci (stoi naprzeciw Nyxy na macie).
     public bool BezPrzesuniecia { get; set; }
-    public bool Przejete => WRingu || NaLinie;
+    public bool NaBiezni { get; set; }
+    public bool Przejete => WRingu || NaLinie || NaBiezni;
+    public void RuchBiezni(float metresPerSecond,float dt)
+    {
+        if(!Gotowy||!NaBiezni)return;
+        Predkosc=metresPerSecond;
+        PlayRawLocomotion(metresPerSecond,dt);
+    }
     // 2.12 noc (film właściciela IMG_3339, 5–8 s): telefon czyta dane Areny ~8 s po starcie — do tej pory Brax nie ma pozy
     // ani chodu, więc NIE MOŻE się ruszać (inaczej sunie po ziemi sztywny, bokiem). Niegotowy = zajęty: bez ruchu i obrotu.
     public bool Zajete => !Gotowy || zablokowany || Garda || BezPrzesuniecia;
@@ -258,7 +265,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     public bool Przycisk(CampStrike b)
     {
-        if(!Gotowy||WRingu||BezPrzesuniecia||(gracz&&gracz.Paused))return false;
+        if(!Gotowy||WRingu||NaBiezni||BezPrzesuniecia||(gracz&&gracz.Paused))return false;
         string id=null;
         switch(b)
         {
@@ -467,7 +474,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // Klawiatura w edytorze / przeglądarce — te same klawisze co Arena (J K U I L O P, Ctrl = garda, S = dół).
     void LateUpdate()
     {
-        if (!Gotowy || WRingu || NaLinie || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;
+        if (!Gotowy || WRingu || NaLinie || NaBiezni || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;
         Garda = Input.GetKey(KeyCode.LeftControl) || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Garda);
         Dol = Input.GetKey(KeyCode.S) && Garda || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Dol);
         if (Input.GetKeyDown(KeyCode.J)) Przycisk(CampStrike.Punch);

@@ -46,7 +46,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         if (Zaslona) return true;
         if (BraxMinigra.TarczeTrwaja) return BraxMinigra.DotykTarcz(p);
         if (BraxMinigra.Trwa) return true;
-        if (BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) return true;
+        if (BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWahadlo.Trwa) return true;
         if (plan && plan.Zajmuje(p)) return true;
         if (!(walka && walka.Aktywna) && (BraxDotyk.W(p, BraxStatystykiHud.Obszar) || BraxDotyk.W(p, BraxStatystykiHud.ObszarPanelu))) return true;
         if (walka && walka.Aktywna && walka.Zajmuje(p)) return true;
@@ -92,12 +92,12 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         ring = walka && walka.Aktywna;
         bool wolny = zawodnik && zawodnik.Gotowy && !zawodnik.WRingu && PieszoBezPojazdu;
         bool teraz = (ring && gracz && !gracz.Paused && !walka.WynikNaEkranie) || wolny;
-        if (BraxEkranStartowy.Czeka || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) teraz = false;
+        if (BraxEkranStartowy.Czeka || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWahadlo.Trwa) teraz = false;
         if (teraz != aktywne) { aktywne = teraz; if (!teraz) Puszczone(); }
         // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
         // Obóz ma tylko własne przyciski walki — stare nigdy.
         BraxTouchControls.WlasneCiosy = true;
-        BraxTouchControls.BezJoysticka = ring || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa;
+        BraxTouchControls.BezJoysticka = ring || BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWahadlo.Trwa;
         if (!aktywne) return;
         Uklad();
         for (int i = 0; i < Input.touchCount; i++)

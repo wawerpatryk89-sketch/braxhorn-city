@@ -167,6 +167,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(key=="pause"){paused=!paused;move=Vector2.zero;if(clips)foreach(AnimationState st in clips)st.speed=paused?0:1;Report();return;}
         if(key=="reset")
         {
+            BraxObozBieznia.Przerwij(this);
             if(autoGracza)autoGracza.PrzedTeleportem();
             if(vessel){transform.SetParent(null,true);vessel=null;}
             if(seat){seat.Leave();}
@@ -227,6 +228,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             action="Idle";actionEnd=0;
             return;
         }
+        if(BraxObozBieznia.Steruj(this,move,dt)){speed=vertical=0f;hitPending=false;return;}
         // OBÓZ: walka w ringu przejęła postać i kamerę — gracz stoi w miejscu, nic go nie przesuwa.
         if(ruchy!=null&&ruchy.Przejete){speed=0;vertical=0;move=Vector2.zero;hitPending=false;return;}
         if(seat)
@@ -505,6 +507,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     // Przyjazd z drugiego rejonu (tunel): pozycja + kierunek kamery (0 = kamera na +z, patrzy na −z).
     public void TravelTo(Vector3 position,float cameraYaw){yaw=cameraYaw;pitch=19f;transform.rotation=Quaternion.Euler(0,cameraYaw+180f,0);TravelTo(position);}
+    public void PrzywrocPoBiezni(){move=Vector2.zero;PrzywrocKamereObozu();}
     bool kameraTarcz,kameraGruszki;
     // Restore all orbit state, not just yaw, after a training camera.
     void PrzywrocKamereObozu()
