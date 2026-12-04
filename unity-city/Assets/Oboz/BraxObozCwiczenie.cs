@@ -54,7 +54,12 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     int celDrazka, poziomDrazka;
     float szczytDrazka, celCzasDrazka, tempoDrazka, czasTestuDrazka, podlozeDrazka;
     bool opuszczaDrazek, zaliczylGoreDrazka, ruszylDrazek, skaczeDoDrazka;
-    float skokDrazkaCzas, skokDrazkaTrwa;
+    float skokDrazkaCzas, skokDrazkaTrwa, wysokoscProbyDrazka, podlogaStartSkoku;
+    bool przygotowanyChwytDrazka;
+    AnimationClip klipSkokuDrazka;
+    Vector3[] pozaLotuDrazka;
+    Quaternion[] obrotyLotuDrazka;
+    const float PrzygotowanieSkokuDrazka=.18f;
     float rytmDrazka, karaDrazka, blokadaRytmuDrazka;
     float WskaznikDrazka => Mathf.PingPong(rytmDrazka,1f);
     float OknoDrazka => Mathf.Lerp(.24f,.36f,BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila)/100f);
@@ -134,8 +139,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             opuszczaDrazek=zaliczylGoreDrazka=ruszylDrazek=skaczeDoDrazka=false;
             celCzasDrazka=czasTestuDrazka=rytmDrazka=karaDrazka=blokadaRytmuDrazka=0f;tempoDrazka=TempoDrazkaMin;
             podlozeDrazka=podejscie.y;czasBezChwytu=0f;
+            brax.WrocDoSwobodnegoRuchu();
+            klipSkokuDrazka=brax.postac.FindAction("JUMP")?.clip;
             kosciSkoku=brax.poza.GetComponentsInChildren<Transform>(true);
             startKosciSkoku=new Vector3[kosciSkoku.Length];startObrotySkoku=new Quaternion[kosciSkoku.Length];
+            pozaLotuDrazka=new Vector3[kosciSkoku.Length];obrotyLotuDrazka=new Quaternion[kosciSkoku.Length];
             for(int k=0;k<kosciSkoku.Length;k++)
             {startKosciSkoku[k]=kosciSkoku[k].localPosition;startObrotySkoku[k]=kosciSkoku[k].localRotation;}
         }
@@ -167,16 +175,28 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(Drazek)
         {
             Physics.SyncTransforms();
-            if(!PrzygotujChwytDrazka())
-            {Zwolnij();BraxSport.Pokaz("DRĄŻEK · NIEOSIĄGALNY CHWYT",3f);return true;}
-            // Stand directly beneath the real crossbar. Start on the floor,
-            // not at the hanging root position. Blend existing pose into reach.
-            startSkokuDrazka=pozycjaCwiczenia-Vector3.up*(NizszaStopa()-odstepPodeszwyDrazka-podlozeDrazka);
-            float h=pozycjaCwiczenia.y-startSkokuDrazka.y;
-            skokDrazkaTrwa=Mathf.Clamp(Mathf.Sqrt(2f*Mathf.Max(.01f,h)/9.81f),.25f,.65f);
-            skokDrazkaCzas=0f;skaczeDoDrazka=true;
+            // Calibration is a silent measurement, not permission to skip
+            // the visible attempt. If unreachable, jump and land without credit.
+            przygotowanyChwytDrazka=PrzygotujChwytDrazka();
+            Vector3 hang=pozycjaCwiczenia;
+            Vector3 beneath=new Vector3(hang.x,podlozeDrazka,hang.z);
+            if(Physics.Raycast(beneath+Vector3.up*.6f*BraxObozZawodnik.K,Vector3.down,out var floor,1.3f*BraxObozZawodnik.K,~(1<<8),QueryTriggerInteraction.Ignore))
+                podlozeDrazka=floor.point.y+.004f*BraxObozZawodnik.K;
+            beneath.y=podlozeDrazka;
+            PrzesunGracza(beneath);
+            PrzywrocPozeStartuDrazka();
+            startSkokuDrazka=beneath+Vector3.up*(podlozeDrazka-DolSiatkiSkakanki());
             PrzesunGracza(startSkokuDrazka);
+            podlogaStartSkoku=NizszaStopa()-podlozeDrazka;
+            float h=hang.y-startSkokuDrazka.y;
+            if(h<.08f*BraxObozZawodnik.K || h>.85f*BraxObozZawodnik.K)
+                przygotowanyChwytDrazka=false;
+            wysokoscProbyDrazka=przygotowanyChwytDrazka?h:.42f*BraxObozZawodnik.K;
+            skokDrazkaTrwa=PrzygotowanieSkokuDrazka+Mathf.Max(.36f,Mathf.Sqrt(2f*wysokoscProbyDrazka/9.81f));
+            if(!przygotowanyChwytDrazka)skokDrazkaTrwa=PrzygotowanieSkokuDrazka+2f*Mathf.Sqrt(2f*wysokoscProbyDrazka/9.81f);
+            skokDrazkaCzas=0f;skaczeDoDrazka=true;
             PozaSkokuDrazka(0f);
+            Debug.Log("BRAX_CAMP_PULLUP jump start height="+(wysokoscProbyDrazka/BraxObozZawodnik.K)+" gripCandidate="+przygotowanyChwytDrazka);
         }
         if (Lina)
         {
@@ -513,25 +533,54 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         return bezpieczny && max>=punkt.y && szczytDrazka>klip.length*.25f && szczytDrazka<klip.length*.75f;
     }
 
-    void PozaSkokuDrazka(float t)
+    void PrzywrocPozeStartuDrazka()
     {
-        // Blend from original standing pose to the existing overhead hang.
-        // Arms reach before the root finishes its ascending jump.
-        Probkuj(0f);
-        float f=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/.8f));
         for(int k=0;k<kosciSkoku.Length;k++)
         {
-            Transform kosc=kosciSkoku[k];
-            if(kosc==brax.poza.transform)continue;
-            kosc.localPosition=Vector3.Lerp(startKosciSkoku[k],kosc.localPosition,f);
-            kosc.localRotation=Quaternion.Slerp(startObrotySkoku[k],kosc.localRotation,f);
+            kosciSkoku[k].localPosition=startKosciSkoku[k];
+            kosciSkoku[k].localRotation=startObrotySkoku[k];
         }
-        float lot=1f-(1f-t)*(1f-t);
-        Vector3 p=Vector3.Lerp(startSkokuDrazka,pozycjaCwiczenia,lot);
-        // Keep lowest foot out of the floor during the pose transition.
-        p.y+=Mathf.Max(0f,podlozeDrazka-(NizszaStopa()-odstepPodeszwyDrazka+p.y-gracz.transform.position.y));
+    }
+
+    void PozaSkokuDrazka(float t)
+    {
+        float elapsed=t*skokDrazkaTrwa;
+        float flight=Mathf.Clamp01((elapsed-PrzygotowanieSkokuDrazka)/Mathf.Max(.001f,skokDrazkaTrwa-PrzygotowanieSkokuDrazka));
+        PrzywrocPozeStartuDrazka();
+        // Reuse the original jump when present, no invented animation asset.
+        // On a successful catch blend the original jump into the authored hang.
+        if(klipSkokuDrazka)
+        {
+            float phase=przygotowanyChwytDrazka?Mathf.Lerp(.04f,.52f,t):t;
+            klipSkokuDrazka.SampleAnimation(brax.poza.gameObject,phase*klipSkokuDrazka.length);
+        }
+        // Strip translation of the visual root: actual ascent is driven below.
+        brax.poza.transform.localPosition=startKosciSkoku[0];
+        brax.poza.transform.localRotation=startObrotySkoku[0];
+        float f=przygotowanyChwytDrazka?Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.30f,1f,flight)):0f;
+        if(f>0f)
+        {
+            for(int k=0;k<kosciSkoku.Length;k++)
+            {pozaLotuDrazka[k]=kosciSkoku[k].localPosition;obrotyLotuDrazka[k]=kosciSkoku[k].localRotation;}
+            Probkuj(0f);
+            brax.poza.transform.localPosition=Vector3.zero;
+            brax.poza.transform.localRotation=Quaternion.identity;
+            for(int k=0;k<kosciSkoku.Length;k++)
+            {
+                Transform bone=kosciSkoku[k];
+                bone.localPosition=Vector3.Lerp(pozaLotuDrazka[k],bone.localPosition,f);
+                bone.localRotation=Quaternion.Slerp(obrotyLotuDrazka[k],bone.localRotation,f);
+            }
+        }
+        // The grounded preparation remains visible for .18 s. The actual
+        // upward displacement then follows a ballistic arc, not a teleport.
+        float lot=przygotowanyChwytDrazka?1f-(1f-flight)*(1f-flight):4f*flight*(1f-flight);
+        Vector3 p=startSkokuDrazka+Vector3.up*(wysokoscProbyDrazka*lot);
+        if(przygotowanyChwytDrazka){p.x=Mathf.Lerp(startSkokuDrazka.x,pozycjaCwiczenia.x,flight);p.z=Mathf.Lerp(startSkokuDrazka.z,pozycjaCwiczenia.z,flight);}
+        // Avoid a double jump due to vertical root motion in the source clip.
+        float soles=NizszaStopa()-gracz.transform.position.y-podlogaStartSkoku;
+        p.y=Mathf.Max(p.y,podlozeDrazka-soles);
         PrzesunGracza(p);
-        if(t>=.999f)UtrzymajChwytDrazka();
     }
 
     public bool NacisnijDrazek(bool wGore)
@@ -551,8 +600,16 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             skokDrazkaCzas=Mathf.Min(skokDrazkaTrwa,skokDrazkaCzas+dt);
             PozaSkokuDrazka(skokDrazkaCzas/skokDrazkaTrwa);
             if(skokDrazkaCzas<skokDrazkaTrwa)return;
-            PrzesunGracza(pozycjaCwiczenia);Probkuj(0f);
             skaczeDoDrazka=false;
+            if(!przygotowanyChwytDrazka)
+            {
+                Debug.LogWarning("BRAX_CAMP_PULLUP jump completed without reachable grip");
+                Zwolnij();BraxSport.Pokaz("NIE ZŁAPANO DRĄŻKA",2f);return;
+            }
+            // Only here, after the visible flight, can both hands attach.
+            PrzesunGracza(pozycjaCwiczenia);Probkuj(0f);
+            brax.poza.transform.localPosition=Vector3.zero;
+            brax.poza.transform.localRotation=Quaternion.identity;
             if(!UtrzymajChwytDrazka())
             {Zwolnij();BraxSport.Pokaz("NIE ZŁAPANO DRĄŻKA",2f);return;}
             if(!SprawdzWysokiDrazek())
