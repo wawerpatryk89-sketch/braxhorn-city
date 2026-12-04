@@ -22,7 +22,7 @@ class Wahadlo(unittest.TestCase):
         self.assertIn("inna.DystansPoziomy(p)<d-.0001f",s)
         self.assertIn("if(aktywnaSeria!=this)",s)
         self.assertIn("if(cios)",s)
-        self.assertIn("if(!kolizjaGruszki || !kolizjaGruszki.enabled)return",s)
+        self.assertIn("if(!kolizjaGruszki || !kolizjaGruszki.enabled || Trwa)",s)
         self.assertIn("KontaktPrzejscia(poprzedniaPiescLokalna,f,.065f*K)",s)
         self.assertIn("poprzedniaPiescLokalna=kolizjaGruszki.transform.InverseTransformPoint(f)",s)
         self.assertIn("BraxInterakcje.Dodaj(this)",s)
@@ -33,12 +33,18 @@ class Wahadlo(unittest.TestCase):
         self.assertIn("OdlegloscOdGruszki(test)<=.105f*K",s)
         self.assertNotIn("bledy++;uniki=seria=0",s)
         self.assertIn("predkosc=DodajImpuls(predkosc,omega,1f)",s)
-        self.assertIn("ruch && unikNacisniety",s)
+        self.assertIn("ruch && unikWPrzejsciu && Rozbujanie>=ProgRozbujania",s)
         self.assertIn("klatka&&kontakt",s)
         self.assertIn("kolizjaGruszki.ClosestPoint(p)",s)
         self.assertIn("bool kontakt=OdlegloscOdGruszki(f)",s)
         self.assertIn('brax.ZagrajTeraz("LEAN")',s)
         self.assertIn("BraxObozWahadlo.Trwa",(ROOT/"unity-city/Assets/Oboz/BraxObozPrzyciski.cs").read_text())
+    def test_independent_bag_punches_and_camera(self):
+        s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
+        for term in ("SprawdzSwobodneUderzenie()", "KontaktPrzejscia(previousLeft,l", "KontaktPrzejscia(previousRight,r", "outsideHit=true", "Quaternion.AngleAxis(22f, Vector3.up)", "Rozbujanie>=ProgRozbujania"):
+            self.assertIn(term,s)
+        for term in ("ArenaMatch", "CombatRules", "ActionClock", "ObozArenaWidok"):
+            self.assertNotIn(term,s)
     def test_scoring_uses_swept_contact(self):
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
         for term in ("KontaktPrzejscia(neutralnaLokalna,glowaNeutralna,tol)","KontaktPrzejscia(glowaLokalna,glowaSrodek,tol)","trafionyWPrzejsciu=true","uniki++; seria++;","odstep.sqrMagnitude > .8f*.8f","uniki >= CelUnikow"):
