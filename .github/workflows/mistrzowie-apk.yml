@@ -160,7 +160,7 @@ jobs:
           # A workflow-only repair must not invalidate the saved world's key.
           # Resolve blank input to that exact source only while the intervening
           # commits contain no game/source changes. Never reuse it on a changed game.
-          if stage == 'apk' and not selected:
+          if stage == 'apk' and (not selected or selected == recovery_sha):
               comparison = json.loads(subprocess.check_output([
                   'gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] +
                   '/compare/' + recovery_sha + '...' + sha], text=True))
@@ -170,6 +170,8 @@ jobs:
                   all(f['filename'] == '.github/workflows/mistrzowie-apk.yml' for f in files)):
                   selected = recovery_sha
                   print('BRAX_RECOVERY_SOURCE workflow-only commits: ' + recovery_sha)
+              elif selected == recovery_sha:
+                  raise SystemExit('BRAX_RECOVERY_SOURCE_INVALID: game source has changed; refusing stale world')
           if selected == recovery_sha and stage == 'apk':
               value = recovery_sha
           else:
@@ -623,14 +625,18 @@ jobs:
           fi
           # #81 ran out of disk in Gradle; #82 failed because its kernel had no zram.
           # World/cache restore is finished and Unity has not started.
-          # Keep the primary swap active throughout, release only the reserve.
+          # Keep all 24 GiB swap if there is enough real disk headroom for Gradle.
+          # Reclaim the reserve only on constrained runners; never disable primary swap.
           if [ "$WORLD_RESTORED" = true ] && [ '${{ inputs.etap }}' = apk ] && [ -f /swapfile-mistrzowie-reserve ]; then
             swapon --show
             if ! swapon --noheadings --raw --show=NAME | grep -Fx /swapfile-mistrzowie >/dev/null; then
               echo "::error::BRAX_STAGE2_SWAP_INVALID - primary disk swap is not active"
               exit 1
             fi
-            if sudo swapoff /swapfile-mistrzowie-reserve; then
+            before=$(df --output=avail -B1 / | tail -1 | tr -d ' ')
+            if [ "$before" -ge "$((50*1024*1024*1024))" ]; then
+              echo "BRAX_STAGE2_SWAP_RETAINED 24GiB; at least 50GiB root free"
+            elif sudo swapoff /swapfile-mistrzowie-reserve; then
               sudo rm -- /swapfile-mistrzowie-reserve
               echo "BRAX_STAGE2_SWAP_RELEASED 12GiB root; primary 12GiB swap retained"
             else
@@ -747,6 +753,26 @@ jobs:
         run: |
           ids=$(docker ps -q || true)
           if [ -n "$ids" ]; then echo "BRAX_KONTENER stop: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAX_KONTENER none running"; fi
+      - name: Start resource diagnostics before Unity
+        id: resource_watch
+        if: ${{ steps.world_restore.outputs.restored == 'true' }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/brax-build-diagnostics"
+          mkdir -p "$dir"
+          nohup bash -c '
+            while true; do
+              date -u +%FT%TZ
+              grep -E "^(MemTotal|MemAvailable|SwapTotal|SwapFree):" /proc/meminfo
+              df -P -B1 / /mnt
+              ps -C Unity -C java -o pid,comm,rss,pcpu --no-headers || true
+              timeout 8s docker stats --no-stream --format "{{.Name}} {{.MemUsage}} {{.CPUPerc}}" || true
+              echo ---
+              sleep 30
+            done
+          ' > "$dir/resources.log" 2>&1 < /dev/null &
+          echo "$!" > "$dir/watch.pid"
+          echo "BRAX_RESOURCE_WATCH started (30s interval)"
       - name: Czas Unity na część 1 (do końca kroków Unity)
         id: czas_1
         run: |
@@ -819,6 +845,31 @@ jobs:
           ids=$(docker ps -q || true)
           # gently first (SIGTERM, 45 s to close the import database), only then docker kill
           if [ -n "$ids" ]; then echo "BRAX_KONTENER stop: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAX_KONTENER none running"; fi
+      - name: Finish resource diagnostics after Unity
+        if: ${{ always() && steps.resource_watch.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          dir="$RUNNER_TEMP/brax-build-diagnostics"
+          if [ -s "$dir/watch.pid" ]; then
+            kill "$(cat "$dir/watch.pid")" 2>/dev/null || true
+            rm -f "$dir/watch.pid"
+          fi
+          {
+            date -u +%FT%TZ
+            free -h
+            df -h / /mnt
+            docker ps -a --format '{{.Names}} {{.Status}}' || true
+          } >> "$dir/resources.log" 2>&1
+          tail -n 40 "$dir/resources.log"
+      - name: Upload resource diagnostics
+        if: ${{ always() && steps.resource_watch.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mistrzowie-resource-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/brax-build-diagnostics/resources.log
+          if-no-files-found: warn
+          retention-days: 7
       - name: Etap 1 z 2 - świat zbudowany i zapisywany, APK w następnym przebiegu
         id: etap
         if: always()
