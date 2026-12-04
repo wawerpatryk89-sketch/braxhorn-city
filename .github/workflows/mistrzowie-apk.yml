@@ -408,11 +408,24 @@ jobs:
           # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
           swap=/swapfile-mistrzowie
           if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
-          sudo fallocate -l 24G "$swap"
-          sudo chmod 600 "$swap"
-          sudo mkswap "$swap"
-          sudo swapon "$swap"
+          make_swap() {
+            local file="$1" size="$2" priority="$3"
+            sudo fallocate -l "$size" "$file"
+            sudo chmod 600 "$file"
+            sudo mkswap "$file"
+            sudo swapon -p "$priority" "$file"
+          }
+          # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+          # The lower-priority half can be released without disabling the main swap.
+          # No dependency on zram, extra kernel modules or a second disk.
+          if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ inputs.etap }}' = apk ]; then
+            make_swap "$swap" 12G 10
+            make_swap /swapfile-mistrzowie-reserve 12G 5
+          else
+            make_swap "$swap" 24G 10
+          fi
           echo "BRAX_SWAP $swap"
+          swapon --show
           df -h / /mnt 2>/dev/null || df -h /
           free -h
       - name: Cache original public PBR source maps
@@ -608,19 +621,23 @@ jobs:
             rm -rf unity-city/Library/Bee/Android
             python3 unity-tools/mistrzowie/check_content_picker_single_copy.py --require-jar
           fi
-          # Stage 2 on #81 exhausted the root volume while Gradle copied bundles.
-          # Recovery/import is finished here; Unity has not started yet.
-          if [ "$WORLD_RESTORED" = true ] && [ -f /swapfile-mistrzowie ] && [ '${{ inputs.etap }}' = apk ]; then
-            sudo modprobe zram
-            zdev=$(sudo zramctl --find --size 12G)
-            sudo mkswap "$zdev"
-            sudo swapon -p 5 "$zdev"
-            sudo swapoff /swapfile-mistrzowie
-            sudo truncate -s 0 /swapfile-mistrzowie
-            sudo fallocate -l 12G /swapfile-mistrzowie
-            sudo mkswap /swapfile-mistrzowie
-            sudo swapon -p 10 /swapfile-mistrzowie
+          # #81 ran out of disk in Gradle; #82 failed because its kernel had no zram.
+          # World/cache restore is finished and Unity has not started.
+          # Keep the primary swap active throughout, release only the reserve.
+          if [ "$WORLD_RESTORED" = true ] && [ '${{ inputs.etap }}' = apk ] && [ -f /swapfile-mistrzowie-reserve ]; then
             swapon --show
+            if ! swapon --noheadings --raw --show=NAME | grep -Fx /swapfile-mistrzowie >/dev/null; then
+              echo "::error::BRAX_STAGE2_SWAP_INVALID - primary disk swap is not active"
+              exit 1
+            fi
+            if sudo swapoff /swapfile-mistrzowie-reserve; then
+              sudo rm -- /swapfile-mistrzowie-reserve
+              echo "BRAX_STAGE2_SWAP_RELEASED 12GiB root; primary 12GiB swap retained"
+            else
+              echo "::warning::BRAX_STAGE2_SWAP_RESERVE_BUSY - retaining reserve; the disk guard below still applies"
+            fi
+            swapon --show
+            free -h
           fi
           avail=$(df --output=avail -B1 / | tail -1 | tr -d ' ')
           gib=$((1024*1024*1024))
