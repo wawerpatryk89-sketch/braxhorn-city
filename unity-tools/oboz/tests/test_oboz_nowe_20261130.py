@@ -73,8 +73,9 @@ class ObozNowe(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy"), "generator wymaga numpy (szybkie CI go nie ma); lokalnie test działa")
     def test_pliki_w_repo_rowne_generatorowi(self):
         with tempfile.TemporaryDirectory() as tmp:
-            subprocess.run([sys.executable, str(NOWE / "oboz_nowe.py"), tmp, "gra", str(GEN / "srednie.json")],
-                           check=True, capture_output=True)
+            result = subprocess.run([sys.executable, str(NOWE / "oboz_nowe.py"), tmp, "gra", str(GEN / "srednie.json")],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, "Generator failed:\n"+result.stdout+"\n"+result.stderr)
             # porównanie liczb, nie bajtów: numpy różnych wersji zapisuje inaczej wartości rzędu 1e-18 (2.12.2026)
             for c in CZESCI:
                 self.assertTrue(rowne_byd2(Path(tmp) / "czesci" / (c + ".bin"), GEN / "czesci" / (c + ".bin")),
