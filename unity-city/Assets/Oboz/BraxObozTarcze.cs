@@ -115,7 +115,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         nogaL = Noga("Left"); nogaP = Noga("Right"); biodra = nyxa.Kosc("mixamorigHips"); przysiad = 0f;
         Trwa = true; BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = true;
         brax.DoGardy();gracz.UstawKamereTarcz(przod);
-        pokazuje = -1; biezacy = oczekujacy = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false;
+        pokazuje = -1; biezacy = oczekujacy = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false; stanL.cel = stanP.cel = null;
     }
 
     Transform[] Reka_(string s, out Quaternion ukladDloni)
@@ -356,22 +356,20 @@ public sealed class BraxObozTarcze : MonoBehaviour
         korzen = gracz.transform.position;
         przod = Vector3.ProjectOnPlane(gracz.transform.forward,Vector3.up).normalized;
         prawo = Vector3.Cross(Vector3.up,przod);
-        obrotNyxy = Quaternion.LookRotation(-przod);
-        Vector3 celKroku = PozycjaNyxy();
-        // Follow around Brax, rather than cutting through his body when he turns.
+        // Follow in world space, not by orbiting around the player's yaw.
+        // Leave an approach zone: she must not retreat every time Brax steps closer.
         Vector3 radial=Vector3.ProjectOnPlane(kotwicaNyxy-korzen,Vector3.up);
-        Vector3 desired=Vector3.ProjectOnPlane(celKroku-korzen,Vector3.up);
-        float step=5.5f*K*dt;
-        Vector3 krok;
-        if(radial.sqrMagnitude>.0001f && desired.sqrMagnitude>.0001f)
-        {
-            float r=Mathf.MoveTowards(radial.magnitude,desired.magnitude,step*.5f);
-            float angle=Vector3.SignedAngle(radial,desired,Vector3.up);
-            float maxAngle=step*.5f/Mathf.Max(.3f*K,r)*Mathf.Rad2Deg;
-            Vector3 dir=Quaternion.AngleAxis(Mathf.Clamp(angle,-maxAngle,maxAngle),Vector3.up)*radial.normalized;
-            krok=korzen+dir*r;
-        }
-        else krok=Vector3.MoveTowards(kotwicaNyxy,celKroku,step);
+        float actual=radial.magnitude;
+        Vector3 dir=actual>.001f?radial/actual:przod;
+        float nominal=Mathf.Max(.72f,dNyxy)*K;
+        float minimum=.68f*K, maximum=nominal+.25f*K;
+        float targetDistance=actual;
+        if(actual>maximum) targetDistance=nominal;
+        else if(actual<minimum) targetDistance=minimum;
+        // Stationary partner inside the approach zone; no automatic orbit or retreat.
+        float step=2.0f*K*Mathf.Max(0f,dt);
+        Vector3 celKroku=korzen+dir*targetDistance;
+        Vector3 krok=Vector3.MoveTowards(kotwicaNyxy,new Vector3(celKroku.x,kotwicaNyxy.y,celKroku.z),step);
         // Sweep the existing NPC body against scenery (not Brax's layer).
         // A blocked step leaves Nyxa in a safe position rather than teleporting.
         krok=Podloga(krok);
@@ -388,10 +386,10 @@ public sealed class BraxObozTarcze : MonoBehaviour
         // A blocked destination is not locomotion. Animate footsteps only for actual displacement.
         nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f;
         kotwicaNyxy = krok;
-        // While following, face Brax; settle into the calibrated stance on arrival.
+        // Face the real player; rotating Brax never drags Nyxa around him.
         Vector3 doBraxa=Vector3.ProjectOnPlane(korzen-kotwicaNyxy,Vector3.up);
-        Quaternion docelowyObrot=doBraxa.sqrMagnitude>.001f
-            ? Quaternion.LookRotation(doBraxa) : obrotNyxy;
+        if(doBraxa.sqrMagnitude>.001f) obrotNyxy=Quaternion.LookRotation(doBraxa,Vector3.up);
+        Quaternion docelowyObrot=obrotNyxy;
         nyxa.UstawNaMacie(kotwicaNyxy, Quaternion.RotateTowards(nyxa.transform.rotation,docelowyObrot,720f*dt));
         gracz.AktualizujCelKameryTarcz(kotwicaNyxy);
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
@@ -451,8 +449,18 @@ public sealed class BraxObozTarcze : MonoBehaviour
         {
             Vector3 kontakt = CelCiosu(c);
             Vector3 nadgarstek = kontakt - (u*(BraxObozTarczeDane.Chwyt-BraxObozTarczeDane.SrodekPoduszki) + n*BraxObozTarczeDane.PrzodTarczy)*K;
-            l += nadgarstek-w;
-            w = nadgarstek;
+            // A distant or backwards-facing player cannot drag a wrist
+            // through Nyxa's torso. Keep the natural local stance until in reach.
+            Vector3 doNyxy=Vector3.ProjectOnPlane(nyxa.transform.position-korzen,Vector3.up);
+            float reach=Vector3.Distance(k[0].position,k[1].position)+Vector3.Distance(k[1].position,k[2].position);
+            Vector3 fromShoulder=nadgarstek-k[0].position;
+            bool inFront=doNyxy.sqrMagnitude>.001f && Vector3.Dot(przod,doNyxy.normalized)>.5f;
+            bool reachable=fromShoulder.magnitude<=reach*.97f && Vector3.Dot(fromShoulder,nyxa.transform.forward)>-.03f*K;
+            if(inFront && reachable)
+            {
+                l += nadgarstek-w;
+                w = nadgarstek;
+            }
         }
         if (!s.jest) { s.nadgarstek = w; s.lokiec = l; s.U = u; s.N = n; s.jest = true; }
         if (s.cel != cel) { s.cel = cel; s.nadgarstek0 = s.nadgarstek; s.lokiec0 = s.lokiec; s.U0 = s.U; s.N0 = s.N; }
@@ -467,8 +475,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
         IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);
         // Bound corrections relative to the sampled pose, not accumulated world rotations.
         // Limits are conservative initial QA values; final anatomy needs rig review.
-        if (cel.rola != "cel") k[0].localRotation = Quaternion.RotateTowards(ramieBazowe, k[0].localRotation, 55f);
-        if (cel.rola != "cel") k[1].localRotation = Quaternion.RotateTowards(przedramieBazowe, k[1].localRotation, 75f);
+        // Bound both arms, including the one holding the active target.
+        k[0].localRotation = Quaternion.RotateTowards(ramieBazowe, k[0].localRotation, 55f);
+        k[1].localRotation = Quaternion.RotateTowards(przedramieBazowe, k[1].localRotation, 75f);
         // tarcza na grzbiecie przedramienia: +y wzdłuż przedramienia, +z (przód) jak w ułożeniu, uchwyt w dłoni
         var przedramie = k[2].position - k[1].position;
         var U = przedramie.sqrMagnitude > 1e-8f ? przedramie.normalized : s.U;
@@ -488,7 +497,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
         float la = Vector3.Distance(A, B), lb = Vector3.Distance(B, C);
         var osStara = Vector3.Cross(B - A, C - B);
         var doCelu = cel - A; float d = Mathf.Clamp(doCelu.magnitude, Mathf.Abs(la - lb) + 1e-4f, (la + lb) * .999f);
-        var kier = doCelu.normalized;
+        var kier = doCelu.sqrMagnitude>1e-8f?doCelu.normalized:(C-A).normalized;
+        if(kier.sqrMagnitude<1e-8f || la<.001f || lb<.001f)return;
         var bok = (lokiec - A) - kier * Vector3.Dot(lokiec - A, kier);
         if (bok.sqrMagnitude < 1e-8f) bok = Vector3.Cross(kier, Vector3.right);
         bok.Normalize();
