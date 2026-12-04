@@ -608,6 +608,20 @@ jobs:
             rm -rf unity-city/Library/Bee/Android
             python3 unity-tools/mistrzowie/check_content_picker_single_copy.py --require-jar
           fi
+          # Stage 2 on #81 exhausted the root volume while Gradle copied bundles.
+          # Recovery/import is finished here; Unity has not started yet.
+          if [ "$WORLD_RESTORED" = true ] && [ -f /swapfile-mistrzowie ] && [ '${{ inputs.etap }}' = apk ]; then
+            sudo modprobe zram
+            zdev=$(sudo zramctl --find --size 12G)
+            sudo mkswap "$zdev"
+            sudo swapon -p 5 "$zdev"
+            sudo swapoff /swapfile-mistrzowie
+            sudo truncate -s 0 /swapfile-mistrzowie
+            sudo fallocate -l 12G /swapfile-mistrzowie
+            sudo mkswap /swapfile-mistrzowie
+            sudo swapon -p 10 /swapfile-mistrzowie
+            swapon --show
+          fi
           avail=$(df --output=avail -B1 / | tail -1 | tr -d ' ')
           gib=$((1024*1024*1024))
           if [ "${WORLD_RESTORED:-}" = true ]; then
@@ -641,9 +655,9 @@ jobs:
             fi
             # #80 had 22 GB remaining at timeout after a clean import, bundles and partial BuildPlayer.
             # This is a conservative preflight floor, NOT a guarantee of final packaging space.
-            if [ "$avail" -lt "$((25*gib))" ]; then
+            if [ "$avail" -lt "$((38*gib))" ]; then
               df -h /
-              echo "::error::BRAX_STAGE2_DISK_LOW - less than 25 GiB free after world and Library restore; preserve cache and use a runner with more disk"
+              echo "::error::BRAX_STAGE2_DISK_LOW - less than 38 GiB free after world and Library restore; preserve cache and use a runner with more disk"
               exit 1
             fi
             echo "BRAX_STAGE2_LIBRARY_KEPT free_bytes=$avail"
