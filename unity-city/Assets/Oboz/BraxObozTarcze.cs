@@ -41,7 +41,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
     BraxObozWgniecenieTarczy wgniecenie; bool wgniecenieLewa;   // dołek w poduszce pod ostatnim ciosem
     readonly Cios[] wolane = new Cios[2];
     int pokazuje = -1;              // który cios z wołania Nyxa wystawia (−1 = garda)
-    Cios biezacy; int krokBiezacy; bool trafil;
+    Cios biezacy, oczekujacy; int krokBiezacy; bool trafil;
+    float startCiosu;
     float odskokL, odskokP;
     readonly Stan stanL = new Stan(), stanP = new Stan();
     Transform[] rekaL, rekaP;                       // ramię, przedramię, dłoń
@@ -101,7 +102,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         kontaktRuntime.Clear();
         foreach(var c in BraxObozTarczeDane.Ciosy)
         {
-            if(!brax.ProbkaGruszki(c.akcja,c.klatka) || !PunktCiosu(c,out var p))
+            if(!brax.ProbkaTarcz(c, c.klatka) || !PunktCiosu(c,out var p))
             {brax.WrocDoSwobodnegoRuchu();return;}
             kontaktRuntime[c.id]=gracz.transform.InverseTransformPoint(p)/K;
             Debug.Log("BRAXHORN_OBOZ_TARCZE runtime_sample "+c.id+" point="+kontaktRuntime[c.id]);
@@ -114,7 +115,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         nogaL = Noga("Left"); nogaP = Noga("Right"); biodra = nyxa.Kosc("mixamorigHips"); przysiad = 0f;
         Trwa = true; BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = true;
         brax.DoGardy();gracz.UstawKamereTarcz(przod);
-        pokazuje = -1; biezacy = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false;
+        pokazuje = -1; biezacy = oczekujacy = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false;
     }
 
     Transform[] Reka_(string s, out Quaternion ukladDloni)
@@ -181,7 +182,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     }
 
     public bool GotowaDoCiosu(int krok) =>
-        Trwa && gracz && !gracz.Paused && biezacy == null && pokazuje == krok && krok>=0 && krok<wolane.Length && wolane[krok]!=null;
+        Trwa && gracz && !gracz.Paused && biezacy == null && oczekujacy == null && pokazuje == krok && krok>=0 && krok<wolane.Length && wolane[krok]!=null;
 
     // Informational readiness, not an input lock. Only actual contact scores.
     public bool TarczaWZasiegu(int krok) =>
@@ -207,14 +208,30 @@ public sealed class BraxObozTarcze : MonoBehaviour
                Mathf.Abs(Vector3.Dot(v, pad.forward) / K - BraxObozTarczeDane.PrzodTarczy) <= .055f;
     }
 
-    public bool Uderz(int krok)
+    public bool Uderz(int krok, int wybor)
     {
         if (!GotowaDoCiosu(krok)) return false;
-        var c = wolane[krok];
-        if (c == null || !brax.ZagrajTeraz(c.akcja)) return false;
-        biezacy = c; krokBiezacy = krok; trafil = false;
-        brax.GranicaPozy = c.czasKonca;
+        var c = Wybierz(wybor);
+        if (c == null) return false;
+        wolane[krok] = c;
+        Pokaz(krok,.20f);
+        oczekujacy=c; krokBiezacy=krok; trafil=false;
+        startCiosu=Time.time+.20f;
         return true;
+    }
+
+    void UruchomOczekujacyCios()
+    {
+        if (oczekujacy == null || Time.time < startCiosu) return;
+        var c=oczekujacy;
+        oczekujacy=null;
+        if (!brax.ZagrajTarcze(c))
+        {
+            Dalej(krokBiezacy);
+            BraxMinigra.RozliczTarcze(this,false);
+            return;
+        }
+        biezacy=c;
     }
 
     void Dalej(int krok)
@@ -306,7 +323,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (!Trwa) return;
         Trwa = false;
         if (gracz) gracz.WylaczKamereTarcz();
-        biezacy = null; pokazuje = -1;
+        biezacy = oczekujacy = null; pokazuje = -1;
         if (brax) { brax.BezPrzesuniecia = false; brax.WrocDoSwobodnegoRuchu(); }
         if (nyxa) nyxa.KoniecLap();
         if (tarczaL) { tarczaL.position = domL; tarczaL.rotation = obrotL; }
@@ -323,6 +340,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (gracz.Paused)
         {
             przejscieOd += Time.deltaTime;
+            startCiosu += Time.deltaTime;
             nastepnyRaportTarczy += Time.deltaTime;
             return;
         }
@@ -393,6 +411,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         float wysL = wgniecenieLewa ? wys : 0f, wysP = wgniecenieLewa ? 0f : wys;
         Trzymaj(rekaL, dlonL, stanL, c != null ? c.lewa : BraxObozTarczeDane.GardaLewa, tarczaL, ugL + .025f * odskokL * (1f - faza) - wysL, f);
         Trzymaj(rekaP, dlonP, stanP, c != null ? c.prawa : BraxObozTarczeDane.GardaPrawa, tarczaP, ugP + .025f * odskokP * (1f - faza) - wysP, f);
+        UruchomOczekujacyCios();
         RozliczCiosPoUstawieniuTarcz();
         if (pokazuje >= 0 && biezacy == null && Time.time > przejscieOd + przejscieTrwa + 1.5f &&
             !nyxa.KroczyZTarczami && Quaternion.Angle(nyxa.transform.rotation,obrotNyxy)<2f && !TarczaUstawiona(wolane[pokazuje]))

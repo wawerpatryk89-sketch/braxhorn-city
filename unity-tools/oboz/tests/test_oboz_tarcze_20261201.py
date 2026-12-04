@@ -146,7 +146,7 @@ class BlokadaCiala(unittest.TestCase):
         self.assertIn("public double GranicaPozy = -1;", self.z)
         self.assertIn("Math.Min(zegar.PoseSeconds, GranicaPozy)", self.z)
         self.assertIn("GranicaPozy = -1;\n        zegar.Start(a, a.StartFrame);", self.z)       # każda nowa akcja bez granicy
-        self.assertIn("brax.GranicaPozy = c.czasKonca;", self.t)
+        self.assertIn("campPadTime=Mathf.Min(c.czasKonca", self.z)
 
     def test_gra_trzyma_blokade(self):
         for s in ("if (!GotowaDoCiosu(krok)) return false;",
@@ -192,7 +192,7 @@ class Gra(unittest.TestCase):
         self.assertIn("public static event Action<int, int> Kombinacja;", m)
         self.assertIn("public static event Action<int, int, bool> Cios;", m)
         self.assertIn('if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }', m)
-        self.assertIn('czekaNaCios = tarcze.Uderz(krok);', m)
+        self.assertIn('czekaNaCios = tarcze.Uderz(krok, wybor);', m)
         self.assertIn('void WybierzCios(int wybor)', m)
         self.assertNotIn("RĘKA GÓRA", m)
         s = czytaj(OBOZ / "BraxObozTrainingStation.cs")
@@ -200,7 +200,7 @@ class Gra(unittest.TestCase):
 
     def test_scena_tarcz(self):
         t = czytaj(OBOZ / "BraxObozTarcze.cs")
-        for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.RozliczTarcze(this, trafil)", "brax.ZagrajTeraz(c.akcja)",
+        for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.RozliczTarcze(this, trafil)", "brax.ZagrajTarcze(c)",
                   "brax.Klatka >= biezacy.klatka", "brax.Klatka < biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
                   "static void IKZawias(Transform a, Transform b, Transform c, Vector3 cel, Vector3 lokiec)",
                   "k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);",

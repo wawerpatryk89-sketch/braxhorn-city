@@ -52,6 +52,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     double rawTime;
     Vector3 rawScale = Vector3.one;
     float rawWalkSpeed = 1.37f, rawRunSpeed = 4.2f;
+    BraxObozTarczeDane.Cios campPadStrike;
+    float campPadTime;
     Transform[] campBones;
     Vector3[] campFromPosition, campFromScale;
     Quaternion[] campFromRotation;
@@ -284,7 +286,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         return true;
     }
 
-    bool FreeLocomotion => !zablokowany && !Garda && !BezPrzesuniecia && !WRingu && !NaLinie;
+    bool FreeLocomotion => !zablokowany && !Garda && (!BezPrzesuniecia || BraxMinigra.TarczeTrwaja) && !WRingu && !NaLinie;
 
     void PlayRawLocomotion(float metresPerSecond, float dt)
     {
@@ -373,10 +375,44 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     // TRENING NA TARCZACH (BraxObozTarcze, 1.12 noc): cios z wołania trenera startuje od razu (także w trakcie
     // poprzedniego, gdy ten minął już klatkę powrotu), klatka zegara Areny mówi, kiedy pięść / stopa jest w tarczy.
-    public int Klatka => rawAction == null && zegar.Action != null ? zegar.Frame : -1;
-    public bool CiosWToku => zablokowany;
+    public int Klatka => campPadStrike != null ? Mathf.Min(campPadStrike.klatkaKonca, Mathf.FloorToInt(campPadTime / Mathf.Max(.001f,campPadStrike.czasKonca) * campPadStrike.klatkaKonca + .001f)) : rawAction == null && zegar.Action != null ? zegar.Frame : -1;
+    public bool CiosWToku => zablokowany || campPadStrike != null;
     /// <summary>Sekunda klipu, za którą poza bieżącego ciosu już nie wychodzi (−1 = bez granicy). Zerowana przy każdej nowej akcji.</summary>
     public double GranicaPozy = -1;
+    // Independent camp pad playback: original clip and camp-calibrated end time.
+    // The sample and actual strike share the same fixed 3D transform.
+    public bool ProbkaTarcz(BraxObozTarczeDane.Cios c,int frame)
+    {
+        if (!Gotowy || c == null || !rawFacing.TryGetValue(RawIdle,out var facing)) return false;
+        var clip=postac.FindAction(c.akcja);
+        if (clip==null || !clip.clip || c.klatkaKonca<=0) return false;
+        SampleCampClip(clip.clip,c.czasKonca*Mathf.Clamp01((float)frame/c.klatkaKonca));
+        poza.transform.localPosition=Vector3.zero;
+        poza.transform.localRotation=facing;
+        poza.transform.localScale=rawScale;
+        return true;
+    }
+
+    public bool ZagrajTarcze(BraxObozTarczeDane.Cios c)
+    {
+        if (!Gotowy || WRingu || NaLinie || campPadStrike!=null || c==null) return false;
+        if (!ProbkaTarcz(c,0)) return false;
+        rawAction=null; campPadStrike=c; campPadTime=0f;
+        akcja=c.akcja; zablokowany=true;
+        return true;
+    }
+
+    void GrajCiosTarcz(float dt)
+    {
+        var c=campPadStrike;
+        var clip=postac.FindAction(c.akcja);
+        campPadTime=Mathf.Min(c.czasKonca,campPadTime+Mathf.Max(0f,dt));
+        SampleCampClip(clip.clip,campPadTime);
+        poza.transform.localPosition=Vector3.zero;
+        poza.transform.localRotation=rawFacing[RawIdle];
+        poza.transform.localScale=rawScale;
+    }
+
     public bool ZagrajTeraz(string id)
     {
         if (!Gotowy || WRingu || NaLinie || !Has(id)) return false;
@@ -386,14 +422,16 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public void DoGardy()
     {
         if (!Gotowy || WRingu || NaLinie) return;
-        bufor = null; zablokowany = false; walkaDo = Time.time + 6f; akcja = null; WybierzLokomocje();
+        bufor = null; zablokowany = false; campPadStrike=null;
+        if (BraxMinigra.TarczeTrwaja) { rawAction=null; PlayRawLocomotion(0f,0f); return; }
+        walkaDo = Time.time + 6f; akcja = null; WybierzLokomocje();
     }
 
     /// <summary>Poza z klipu Areny w podanej sekundzie — gdy postać prowadzi lina (NaLinie), bez zegara obozu.</summary>
     public void WrocDoSwobodnegoRuchu()
     {
         if (!Gotowy || WRingu || NaLinie) return;
-        bufor = null; zablokowany = false; Garda = Dol = false;
+        bufor = null; zablokowany = false; campPadStrike=null; Garda = Dol = false;
         przesuniecie = Vector3.zero; walkaDo = 0f; Predkosc = 0f;
         akcja = null; rawAction = null;
         if (FreeLocomotion) PlayRawLocomotion(0f, 0f);
@@ -435,7 +473,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     void Zacznij(string id, bool locked)
     {
         var a = Konfiguracja[id];
-        rawAction = null;
+        rawAction = null; campPadStrike=null;
         akcja = id; zablokowany = locked; grupy.Clear(); GranicaPozy = -1;
         zegar.Start(a, a.StartFrame);
         if (locked) walkaDo = Time.time + 6f;
@@ -455,6 +493,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     {
         if (!Gotowy || WRingu) return;
         Predkosc = predkosc / K;   // m/s
+        if (campPadStrike != null) { GrajCiosTarcz(dt); return; }
         if (FreeLocomotion)
         {
             if (naZiemi && Predkosc > (rawWalkSpeed + rawRunSpeed) * .5f) BraxObozPlan.Bieg(Predkosc * dt);

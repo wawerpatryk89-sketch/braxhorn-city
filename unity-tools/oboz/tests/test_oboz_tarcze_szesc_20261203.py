@@ -4,15 +4,18 @@ import unittest
 R=Path(__file__).resolve().parents[3]
 A=R/"unity-city/Assets/Oboz"
 class PadsSix(unittest.TestCase):
-    def test_two_buttons_and_all_six(self):
+    def test_six_visible_buttons_and_all_six(self):
         s=(A/"BraxMinigra.cs").read_text()
         t=(A/"BraxObozTarcze.cs").read_text()
         for x in ("LEWY PROSTY","PRAWY PROSTY","LEWY HAK","LEWY PODBRÓDKOWY","PRAWY HIGH KICK","PRAWY LOW KICK"):
             self.assertIn(x,s)
         self.assertNotIn('"UDERZ"',s)
         self.assertIn("kolejnoscTarcz[i] = i % 6",s)
-        self.assertIn("if (wybor != kombo[krok])",s)
-        self.assertIn("tarcze.Pomylka(krok)",s)
+        self.assertIn("i<NazwyCiosow.Length",s)
+        self.assertIn("tarcze.Uderz(krok, wybor)",s)
+        self.assertIn("instancja.wybranyCios == instancja.kombo[instancja.krok]",s)
+        self.assertIn("UruchomOczekujacyCios()",t)
+        self.assertIn("brax.ZagrajTarcze(c)",t)
         self.assertIn('c.prawa.rola != (lewy ? "cel" : "garda")',t)
         self.assertIn("TarczaUstawiona(wolane[krok])",t)
         self.assertIn("BraxMinigra.TarczeTrwaja",(A/"BraxObozPrzyciski.cs").read_text())

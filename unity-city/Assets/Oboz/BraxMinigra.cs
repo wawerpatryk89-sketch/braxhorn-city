@@ -48,8 +48,9 @@ public sealed class BraxMinigra : MonoBehaviour
             int a = kolejnoscTarcz[i]; kolejnoscTarcz[i] = kolejnoscTarcz[j]; kolejnoscTarcz[j] = a;
         }
     }
-    static readonly string[,] NazwyCiosow = {
-        { "LEWY PROSTY", "PRAWY PROSTY" }, { "LEWY HAK", "LEWY PODBRÓDKOWY" }, { "PRAWY HIGH KICK", "PRAWY LOW KICK" }
+    // Keep actual calibrated clip labels until the requested left/right set is verified.
+    static readonly string[] NazwyCiosow = {
+        "LEWY PROSTY", "PRAWY PROSTY", "LEWY HAK", "LEWY PODBRÓDKOWY", "PRAWY HIGH KICK", "PRAWY LOW KICK"
     };
     readonly int[] kombo = new int[2]; int krok = -1;
     BraxObozTarcze tarcze;
@@ -66,7 +67,7 @@ public sealed class BraxMinigra : MonoBehaviour
     public static void RozliczTarcze(BraxObozTarcze scena, bool trafienie)
     {
         if (!instancja || !instancja.aktywna || instancja.tarcze != scena || !instancja.czekaNaCios) return;
-        instancja.OcenCios(trafienie);
+        instancja.OcenCios(trafienie && instancja.krok >= 0 && instancja.wybranyCios == instancja.kombo[instancja.krok]);
     }
 
     public static void Rozpocznij(Rodzaj rodzaj, string tytul, Action<float> koniec)
@@ -170,15 +171,20 @@ public sealed class BraxMinigra : MonoBehaviour
         else { krok = -1; nastepny = Time.unscaledTime + .6f; }
     }
 
-    static Rect LewyCios(Rect safe,float s) => new Rect(safe.xMax-s*.86f,safe.yMax-s*.16f,s*.39f,s*.12f);
-    static Rect PrawyCios(Rect safe,float s) => new Rect(safe.xMax - s * .43f, safe.yMax - s * .16f, s * .39f, s * .12f);
+    static Rect PrzyciskCiosu(Rect safe,float s,int i)
+    {
+        float w=s*.39f, h=s*.105f, gap=s*.015f;
+        return new Rect(safe.xMax-s*.04f-2*w-gap+(i%2)*(w+gap),
+            safe.yMax-s*.04f-3*h-2*gap+(i/2)*(h+gap),w,h);
+    }
     static Rect KoniecTarcz(Rect safe,float s) => new Rect(safe.xMax - s * .43f, safe.yMin + s * .03f, s * .25f, s * .08f);
     public static bool DotykTarcz(Vector2 p)
     {
         var safe=BraxGui.BezpiecznyProstokat();
         float s=Mathf.Min(Screen.width,Screen.height);
-        return BraxDotyk.W(p,KoniecTarcz(safe,s)) || (instancja.krok>=0 &&
-            (BraxDotyk.W(p,LewyCios(safe,s)) || BraxDotyk.W(p,PrawyCios(safe,s))));
+        if (BraxDotyk.W(p,KoniecTarcz(safe,s))) return true;
+        for (int i=0;i<NazwyCiosow.Length;i++) if (BraxDotyk.W(p,PrzyciskCiosu(safe,s,i))) return true;
+        return false;
     }
 
     void RysujTarcze(float s)
@@ -192,34 +198,29 @@ public sealed class BraxMinigra : MonoBehaviour
             BraxGui.Napis(new Rect(safe.xMin + s * .38f, safe.yMin + s * .03f, s * .44f, s * .07f),
                 komunikat, BraxGui.Styl(Mathf.RoundToInt(s * .033f), true, TextAnchor.MiddleLeft),
                 komunikat == "DOBRZE!" ? BraxGui.Akcent : BraxGui.Trafienie);
-        if (krok < 0 || !tarcze) return;
-        int kategoria = kombo[krok] / 2;
-        if(!tarcze.TarczaWZasiegu(krok) && !czekaNaCios)
-            BraxGui.Napis(new Rect(safe.xMin+s*.35f,safe.yMin+s*.11f,s*.7f,s*.06f),
-                "TARCZA POZA ZASIĘGIEM",BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Szary);
-        bool dostepne = !czekaNaCios && tarcze.GotowaDoCiosu(krok);
-        bool poprzednie = GUI.enabled; GUI.enabled = poprzednie && dostepne;
-        // Exactly two equally styled choices; neither gives away the correct strike.
-        bool l = Przycisk(LewyCios(safe,s),
-            NazwyCiosow[kategoria, 0], BraxGui.AkcentCiemny, s, .032f);
-        bool p = Przycisk(PrawyCios(safe,s),
-            NazwyCiosow[kategoria, 1], BraxGui.AkcentCiemny, s, .032f);
-        GUI.enabled = poprzednie;
-        if (dostepne && (l || p)) WybierzCios(kategoria * 2 + (l ? 0 : 1));
+        if (!tarcze) return;
+        if(krok>=0)
+        {
+            string polecenie = "TRENER: " + NazwyCiosow[kombo[krok]];
+            BraxGui.Napis(new Rect(safe.xMin+s*.20f,safe.yMin+s*.11f,s*.85f,s*.06f),
+                polecenie,BraxGui.Styl(Mathf.RoundToInt(s*.029f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+        }
+        bool dostepne = krok >= 0 && !czekaNaCios && tarcze.GotowaDoCiosu(krok);
+        for (int i=0;i<NazwyCiosow.Length;i++)
+        {
+            bool klik=Przycisk(PrzyciskCiosu(safe,s,i),NazwyCiosow[i],
+                dostepne ? BraxGui.AkcentCiemny : BraxGui.Ciemny,s,.027f);
+            if (klik && dostepne) { WybierzCios(i); dostepne=false; }
+        }
     }
 
     void WybierzCios(int wybor)
     {
         if (krok < 0 || czekaNaCios || !tarcze || !tarcze.GotowaDoCiosu(krok)) return;
         wybranyCios = wybor;
-        if (wybor != kombo[krok])
-        {
-            // Wrong hand: miss, no unsafe strike into Nyxa's unprotected body.
-            tarcze.Pomylka(krok);
-            OcenCios(false);
-            return;
-        }
-        czekaNaCios = tarcze.Uderz(krok);
+        // All six controls execute the selected calibrated strike. Nyxa presents
+        // the appropriate pad first; the requested trainer strike alone scores.
+        czekaNaCios = tarcze.Uderz(krok, wybor);
         if (!czekaNaCios) wybranyCios = -1;
     }
 
