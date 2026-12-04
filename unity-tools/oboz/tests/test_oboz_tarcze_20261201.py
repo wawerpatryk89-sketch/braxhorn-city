@@ -144,8 +144,8 @@ class BlokadaCiala(unittest.TestCase):
             self.assertLessEqual(kon["NG"][1] - kon["NG"][0], 2)
         self.assertIn("czasKonca = ", self.cs); self.assertIn("ugiecie = new float[] {", self.cs)
         self.assertIn("public double GranicaPozy = -1;", self.z)
-        self.assertIn("Math.Min(zegar.PoseSeconds, GranicaPozy)", self.z)
-        self.assertIn("GranicaPozy = -1;\n        zegar.Start(a, a.StartFrame);", self.z)       # każda nowa akcja bez granicy
+        self.assertIn("Math.Min(campActionTime,GranicaPozy)", self.z)
+        self.assertIn("campContactSent=false;GranicaPozy=-1;", self.z)       # każda nowa akcja bez granicy
         self.assertIn("campPadTime=Mathf.Min(c.czasKonca", self.z)
 
     def test_gra_trzyma_blokade(self):

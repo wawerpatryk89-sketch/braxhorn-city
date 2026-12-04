@@ -7,11 +7,13 @@ class RingElastic(unittest.TestCase):
         n=(R/"Editor/Oboz/BraxObozNowe.cs").read_text()
         for token in ("TrojkatLinyHali","DodajSprezysteLinyHali","line.czerwonyWierzch=true","new[]{white,red}","guard.AddComponent<BoxCollider>()","center+side*(.20f*K)"):
             self.assertIn(token,n)
-    def test_adapter_and_existing_ring_source(self):
-        a=(R/"Oboz/Arena/Domain/ArenaMatch.CampBoundary.cs").read_text()
-        self.assertIn("f.PushSpeed*=-.23",a)
-        self.assertIn("public double CorrectCampBoundary",a)
-        self.assertNotIn("CorrectCampBoundary",(R/"Oboz/Arena/Domain/ArenaMatch.cs").read_text())
+    def test_ring_owns_boundaries_in_3d(self):
+        s=(R/"Oboz/BraxObozWalka.cs").read_text()
+        self.assertIn("Physics.CapsuleCast",s)
+        self.assertIn("next.x=Mathf.Clamp",s)
+        self.assertIn("next.z=Mathf.Clamp",s)
+        self.assertIn("lina.NaciskZawodnikow(kosciWalki)",s)
+        self.assertFalse((R/"Oboz/Arena/Domain").exists())
     def test_spawn(self):
         self.assertIn("if(ruchy!=null)PrzywrocKamereObozu();else UpdateCamera(1f)",(R/"BraxGymPlayer.cs").read_text())
 if __name__=="__main__":unittest.main()

@@ -24,21 +24,26 @@ class ArenaCopyIsVerbatim(unittest.TestCase):
     def test_hashes_match_source_manifest(self):
         doc = json.loads(load(ARENA / "ZRODLO-ARENA.json"))
         self.assertEqual(doc["commitEksportu"], "bb39e2e9f7d9410e5a9ce43e1b93ad2534586f65")
-        self.assertGreaterEqual(len(doc["pliki"]), 33)
+        self.assertEqual([x["path"] for x in doc["pliki"]], ["Shaders/SourcePBR.shader"])
         for row in doc["pliki"]:
             with self.subTest(path=row["path"]):
                 data = (ARENA / row["path"]).read_bytes()
                 self.assertEqual(hashlib.sha256(data).hexdigest(), row["sha256"], "plik Areny zmieniony — miał być 1:1")
 
-    def test_assemblies_and_package(self):
-        domain = json.loads(load(ARENA / "Domain/Oboz.Arena.Domain.asmdef"))
+    def test_no_arena_combat_assembly(self):
+        self.assertFalse((ARENA / "Domain").exists())
         runtime = json.loads(load(ARENA / "Runtime/Oboz.Arena.Runtime.asmdef"))
         editor = json.loads(load(ARENA / "Editor/Oboz.Arena.Editor.asmdef"))
-        self.assertTrue(domain["noEngineReferences"])
-        self.assertIn("Oboz.Arena.Domain", runtime["references"])
+        self.assertNotIn("Oboz.Arena.Domain",runtime["references"])
+        self.assertNotIn("Oboz.Arena.Domain",editor["references"])
         self.assertEqual(editor["includePlatforms"], ["Editor"])
-        manifest = json.loads(load(CITY / "Packages/manifest.json"))
-        self.assertEqual(manifest["dependencies"].get("com.unity.nuget.newtonsoft-json"), "3.2.1")
+        marker=load(ARENA / "Runtime/FighterPosePlayer.cs")
+        self.assertIn("public sealed class FighterPosePlayer : MonoBehaviour { }",marker)
+        for token in ("PlayableGraph", "void Initialize(", "void Sample("):
+            self.assertNotIn(token,marker)
+        definition=load(ARENA / "Runtime/FighterDefinition.cs")
+        self.assertNotIn("TextAsset configuration",definition)
+        self.assertNotIn("TextAsset gaitLayers",definition)
 
     def test_every_new_asset_has_meta(self):
         for p in list(ARENA.rglob("*")) + [OBOZ / n for n in ("BraxObozZawodnik.cs", "BraxObozWalka.cs", "BraxObozNyxa.cs",
@@ -66,13 +71,12 @@ class PlayerIsArenaBrax(unittest.TestCase):
         self.assertEqual(g.count('if(clips)clips.Play("Idle");'), 3)
         self.assertIn("if (clips)\n        {\n            clips.playAutomatically = false;", g)
 
-    def test_fighter_uses_arena_rules_not_copies(self):
-        z = load(OBOZ / "BraxObozZawodnik.cs")
-        for token in ("CombatRules.ButtonMove(Konfiguracja", "CombatRules.ActionTempo(Konfiguracja.Character", "new ActionClock()",
-                      "zegar.RemainingMs(Tempo) <= 100", "BraxGymPlayer.ZglosCios(", "ObozArenaWidok.RuchAutorski(",
-                      "\"BACKFLIP\", \"BACK_ROLL\", \"QUICK_BACK\"", "Has(\"ENERGY_SPECIAL\")", "BraxObozPlan.Bieg("):
-            self.assertIn(token, z)
-        self.assertNotRegex(z, r"void Start\(string", "przeciążony Start myli Unity")
+    def test_fighter_uses_camp_rules_and_raw_assets(self):
+        z=load(OBOZ / "BraxObozZawodnik.cs")
+        for token in ("CampStrike", "campActionTime", "BraxGymPlayer.ZglosCios(", "ZmierzCios(", "BraxObozPlan.Bieg(", "clip.SampleAnimation"):
+            self.assertIn(token,z)
+        for token in ("CombatRules", "new ActionClock()", "ObozArenaWidok.", "CombatConfiguration", "poza.Initialize("):
+            self.assertNotIn(token,z)
 
     def test_scene_cast(self):
         a = load(EDITOR / "BraxObozActors.cs")

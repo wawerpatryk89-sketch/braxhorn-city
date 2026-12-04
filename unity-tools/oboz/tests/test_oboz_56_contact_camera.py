@@ -15,7 +15,9 @@ class Camp56(unittest.TestCase):
         self.assertIn("Quaternion.LookRotation(Vector3.up * (1.05f * K)",s)
         self.assertIn("brax.WrocDoSwobodnegoRuchu()",s)
     def test_no_horizontal_arena_pivot_on_locomotion(self):
-        self.assertIn("if (Lokomocja(c.Id)) offset.x = 0f;",src("Oboz/BraxObozZawodnik.cs"))
+        s=src("Oboz/BraxObozZawodnik.cs")
+        self.assertNotIn("ObozArenaWidok.Przesuniecie",s)
+        self.assertIn("poza.transform.localPosition = Vector3.up * rawGround[id]",s)
     def test_pad_side_camera_and_bag_hit(self):
         self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+15f",src("BraxGymPlayer.cs"))
         g=src("BraxGymPlayer.cs")
@@ -23,7 +25,7 @@ class Camp56(unittest.TestCase):
         self.assertNotIn("if(!kameraTarcz && direction.sqrMagnitude",g)
         self.assertIn("if(ruchy!=null && !acting && direction.sqrMagnitude>.01f)",g)
         self.assertIn("moveDir=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;",g)
-        self.assertIn("(!BezPrzesuniecia || BraxMinigra.TarczeTrwaja)",src("Oboz/BraxObozZawodnik.cs"))
+        self.assertIn("(BezPrzesuniecia&&!BraxMinigra.TarczeTrwaja)",src("Oboz/BraxObozZawodnik.cs"))
         self.assertIn("przod = Vector3.ProjectOnPlane(gracz.transform.forward,Vector3.up).normalized;",src("Oboz/BraxObozTarcze.cs"))
         self.assertIn('brax.Reakcja("HeadHit")',src("Oboz/BraxObozWahadlo.cs"))
     def test_repetition_requires_rope_or_grip(self):
