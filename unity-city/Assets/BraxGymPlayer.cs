@@ -156,6 +156,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(paused || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;
         // Identical free-look input to Miasto R1 and Miasto Mistrzow.
+        if(Mathf.Abs(dYaw)+Mathf.Abs(dPitch)<.0001f)return;
         yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;
     }
     public static bool AutoCamera=true;
@@ -258,7 +259,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         bool joy=mag>=.12f;
         if(joy&&(!joyHeld||Time.unscaledTime-lastLook<.15f)){joyRefYaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg;if(!joyHeld)joyStart=Time.unscaledTime;}
         joyHeld=joy;
-        if(AutoCamera&&joy){var q=Quaternion.Euler(0,joyRefYaw,0);right=q*Vector3.right;forward=q*Vector3.forward;}
+        if((AutoCamera || ruchy!=null)&&joy){var q=Quaternion.Euler(0,joyRefYaw,0);right=q*Vector3.right;forward=q*Vector3.forward;}
         Vector3 direction=right*move.x+forward*move.y;
         if(!kameraTarcz && direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-dt*12f));
         if(jumpPending)
@@ -402,6 +403,11 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(snap||!camPrevOk||dt<1e-4f){camPrevPos=pos;camPrevOk=true;camSpeed=0;return;}
         Vector3 dv=pos-camPrevPos;dv.y=0;camPrevPos=pos;
         float v=dv.magnitude/dt;if(v<25f)camSpeed=Mathf.Lerp(camSpeed,v,1-Mathf.Exp(-dt*6f));   // teleport (> 25 m/s) pomijany
+        if(ruchy!=null && !reviewEnabled && !paused && !seat && !vessel && !autoGracza && joyHeld && (joyStart>lastLook || Time.unscaledTime-lastLook>.2f))
+        {
+            yaw=transform.eulerAngles.y+180f;
+            return;
+        }
         if(!AutoCamera||reviewEnabled||paused||seat)return;
         float since=Time.unscaledTime-lastLook;
         bool water=vessel||autoGracza;
