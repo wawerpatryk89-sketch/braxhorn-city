@@ -97,15 +97,12 @@ class PlayerIsArenaBrax(unittest.TestCase):
 
 
 class FightWithNyxa(unittest.TestCase):
-    def test_match_is_arena_match(self):
+    def test_match_uses_camp_3d_contact(self):
         w = load(OBOZ / "BraxObozWalka.cs")
-        for token in ("new ArenaMatch(brax.Konfiguracja, nyxa.Konfiguracja", "mecz.UseCpu(1, poziom",
-                      "mecz.Presentation(i)", "ApplyMovingGait(", "ApplyClinchContact(", "mecz.ConfigureTraining(Tryby[tryb], Drill)",
-                      "kierunek.Press(d, Time.realtimeSinceStartupAsDouble * 1000.0, mecz.Player.Face)", "FightButton.Retreat",
-                      "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
-            self.assertIn(token, w)
-        modes = re.search(r"Tryby = \{([^}]*)\}", w).group(1)
-        self.assertEqual(modes.count("TrainingBehavior."), 7)
+        for token in ("Physics.CapsuleCast", "Contact(previous[k],current[k]", "clip.SampleAnimation", "Vector3.ClampMagnitude(ramka.right*x+ramka.forward*z", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
+            self.assertIn(token,w)
+        for token in ("new ArenaMatch(", "mecz.Presentation(", "ApplyMovingGait(", "ApplyClinchContact(", "ObozArenaWidok."):
+            self.assertNotIn(token,w)
 
     def test_buttons_mirror_arena(self):
         b = load(OBOZ / "BraxObozPrzyciski.cs")

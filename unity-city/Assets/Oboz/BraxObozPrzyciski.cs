@@ -8,8 +8,8 @@ using UnityEngine;
 public sealed class BraxObozPrzyciski : MonoBehaviour
 {
     public const int P1 = 0, P2 = 1, K1 = 2, K2 = 3, Combo = 4, Energia = 5, Unik = 6, Odskok = 7, Garda = 8, Dol = 9,
-        Lewo = 10, Prawo = 11, Bieg = 12, Chwyt = 13, Ile = 14;
-    static readonly string[] Napisy = { "P1", "P2", "K1", "K2", "COMBO", "ENERGIA", "UNIK", "ODSKOK", "GARDA", "DÓŁ", "◀", "▶", "BIEG", "CHWYT" };
+        Lewo = 10, Prawo = 11, Bieg = 12, Chwyt = 13, BokGora = 14, BokDol = 15, Ile = 16;
+    static readonly string[] Napisy = { "P1", "P2", "K1", "K2", "COMBO", "ENERGIA", "UNIK", "ODSKOK", "GARDA", "DÓŁ", "◀", "▶", "BIEG", "CHWYT", "▲", "▼" };
     static BraxObozPrzyciski inst;
 
     public BraxObozZawodnik zawodnik;
@@ -21,7 +21,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     readonly Vector2[] srodek = new Vector2[Ile];      // ekran, y w górę
     readonly float[] promien = new float[Ile];
     readonly bool[] widoczny = new bool[Ile];
-    readonly int[] palec = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+    readonly int[] palec = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     readonly float[] blysk = new float[Ile];
     int ukW, ukH, ukWersja = -1; Rect ukSafe; bool ukRing;
     float s;
@@ -198,9 +198,11 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         var l = new Vector2(sa.xMin + m + r, sa.yMin + m + r);
         Ustaw(Lewo, l, r);
         Ustaw(Prawo, l + new Vector2(2f * r + g, 0f), r);
-        Ustaw(Bieg, l + new Vector2(0f, 2f * r + g), rm);
+        Ustaw(Bieg, l + new Vector2(0f, 4f * r + 2f*g), rm);
+        Ustaw(BokGora,l+new Vector2(2f*r+g,2f*r+g),rm);
+        Ustaw(BokDol,l+new Vector2(0f,2f*r+g),rm);
         for (int b = 0; b < Ile; b++) widoczny[b] = true;
-        widoczny[Lewo] = widoczny[Prawo] = widoczny[Bieg] = ring;
+        widoczny[Lewo] = widoczny[Prawo] = widoczny[Bieg] = widoczny[BokGora] = widoczny[BokDol] = ring;
         widoczny[Chwyt] = chwyty;
         widoczny[Odskok] = false;
         if (!ring)
