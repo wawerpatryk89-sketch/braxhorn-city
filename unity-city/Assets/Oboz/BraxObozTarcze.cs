@@ -140,15 +140,17 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     // Only named original clips. Missing left/right variants remain unavailable,
     // never substitute an uppercut or a high kick under a false label.
+    // The six original clips already present in the BRAX v271 pad delivery.
+    // Runtime checks use the actual bones; no mirrored or invented animations.
     static readonly string[][] ClipCandidates = {
-        new[]{"LEFT_STRAIGHT","LEFT_JAB","JAB_LEFT","LIGHT_PUNCH"},
-        new[]{"RIGHT_STRAIGHT","RIGHT_CROSS","CROSS_RIGHT","DOUBLE_PUNCH","LIGHT_PUNCH"},
-        new[]{"LEFT_HOOK","HOOK_LEFT","HOOK","HEAVY_PUNCH"},
-        new[]{"RIGHT_HOOK","HOOK_RIGHT"},
-        new[]{"LEFT_LOW_KICK","LOW_KICK_LEFT","LEFT_LEG_LOW_KICK"},
-        new[]{"RIGHT_LOW_KICK","LOW_KICK_RIGHT","LIGHT_KICK","CROUCH_KICK"}
+        new[]{"LIGHT_PUNCH"},
+        new[]{"DOUBLE_PUNCH"},
+        new[]{"HOOK"},
+        new[]{"UPPERCUT"},
+        new[]{"HEAVY_KICK"},
+        new[]{"LIGHT_KICK"}
     };
-    static readonly string[] StrikeBones={"LeftHand","RightHand","LeftHand","RightHand","LeftFoot","RightFoot"};
+    static readonly string[] StrikeBones={"LeftHand","RightHand","LeftHand","LeftHand","RightFoot","RightFoot"};
     Cios Wybierz(int typ)=>DostepnyCios(typ)?campStrikes[typ]:null;
     bool PrepareCampStrikes()
     {
@@ -162,9 +164,10 @@ public sealed class BraxObozTarcze : MonoBehaviour
                 var clip=brax.postac.FindAction(id).clip;
                 if(!clip||clip.length<.12f)continue;
                 int count=Mathf.Max(2,Mathf.CeilToInt(clip.length*60f));
+                bool leftPad=StrikeBones[i].StartsWith("Right",System.StringComparison.Ordinal);
                 var c=new Cios {id="camp_"+i,typ=i,akcja=id,kosc=StrikeBones[i],klatkaKonca=count,czasKonca=clip.length,
-                    lewa=new Reka {rola=i%2==1?"cel":"garda"},prawa=new Reka {rola=i%2==0?"cel":"garda"},
-                    wgnLewa=i%2==1,wgn=new Vector4(0f,-.11f,.04f,.025f)};
+                    lewa=new Reka {rola=leftPad?"cel":"garda"},prawa=new Reka {rola=leftPad?"garda":"cel"},
+                    wgnLewa=leftPad,wgn=new Vector4(0f,-.11f,.04f,.025f)};
                 if(!brax.ProbkaTarcz(c,0)||!PunktCiosu(c,out var first))continue;
                 Vector3 p0=gracz.transform.InverseTransformPoint(first)/K;
                 float best=0f;int peak=0;Vector3 hit=Vector3.zero;
@@ -172,7 +175,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
                 {
                     if(!brax.ProbkaTarcz(c,f)||!PunktCiosu(c,out var world))continue;
                     Vector3 p=gracz.transform.InverseTransformPoint(world)/K;
-                    if(i>=4 && (p.y<.24f||p.y>.85f))continue;
+                    if(i==5 && (p.y<.24f||p.y>.85f))continue;
+                    if(i==4 && p.y<1.05f)continue;
+                    if(i<2 && p.y<1.05f)continue;
                     if(p.z<.25f)continue;
                     float travel=p.z-p0.z;
                     if(i==2||i==3)travel+=Mathf.Abs(p.x-p0.x)*.5f;
@@ -181,7 +186,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
                 if(peak==0||best<.12f)continue;
                 c.klatka=Mathf.Max(1,peak-4);
                 c.d=Mathf.Clamp(hit.z+.34f,.85f,1.42f);
-                c.z=0f;c.przysiad=i>=4?.20f:0f;c.kontakt=hit;
+                c.z=0f;c.przysiad=i==5?.20f:(i==2||i==3?.07f:0f);c.kontakt=hit;
                 // Keep the entire original clip, including its return phase.
                 campStrikes[i]=c;kontaktRuntime[c.id]=hit;ready++;
                 if(brax.ProbkaTarcz(c,Mathf.Max(0,peak-5))&&PunktCiosu(c,out var prior))

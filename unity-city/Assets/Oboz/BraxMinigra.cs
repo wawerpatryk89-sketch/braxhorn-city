@@ -51,7 +51,7 @@ public sealed class BraxMinigra : MonoBehaviour
         }
     }
     static readonly string[] NazwyCiosow = {
-        "LEWY PROSTY","PRAWY PROSTY","LEWY HAK","PRAWY HAK","LEWY LOW KICK","PRAWY LOW KICK"
+        "LEWY PROSTY","PRAWY PROSTY","LEWY HAK","LEWY PODBRÓDKOWY","PRAWY HIGH KICK","PRAWY LOW KICK"
     };
     readonly int[] kombo = new int[2]; int krok = -1;
     BraxObozTarcze tarcze;
@@ -184,7 +184,7 @@ public sealed class BraxMinigra : MonoBehaviour
         var safe=BraxGui.BezpiecznyProstokat();
         float s=Mathf.Min(Screen.width,Screen.height);
         if (BraxDotyk.W(p,KoniecTarcz(safe,s))) return true;
-        for (int i=0;i<NazwyCiosow.Length;i++) if (BraxDotyk.W(p,PrzyciskCiosu(safe,s,i))) return true;
+        for (int i=0;i<NazwyCiosow.Length;i++) if (instancja && instancja.tarcze && instancja.tarcze.DostepnyCios(i) && BraxDotyk.W(p,PrzyciskCiosu(safe,s,i))) return true;
         return false;
     }
 
@@ -209,10 +209,10 @@ public sealed class BraxMinigra : MonoBehaviour
         bool dostepne = krok >= 0 && !czekaNaCios && tarcze.GotowaDoCiosu(krok);
         for (int i=0;i<NazwyCiosow.Length;i++)
         {
-            bool hasClip=tarcze.DostepnyCios(i);
-            bool klik=Przycisk(PrzyciskCiosu(safe,s,i),hasClip?NazwyCiosow[i]:NazwyCiosow[i]+" · BRAK KLIPU",
-                dostepne&&hasClip ? BraxGui.AkcentCiemny : BraxGui.Ciemny,s,.027f);
-            if (klik && dostepne && hasClip) { WybierzCios(i); dostepne=false; }
+            if(!tarcze.DostepnyCios(i))continue;
+            bool klik=Przycisk(PrzyciskCiosu(safe,s,i),NazwyCiosow[i],
+                dostepne ? BraxGui.AkcentCiemny : BraxGui.Ciemny,s,.027f);
+            if (klik && dostepne) { WybierzCios(i); dostepne=false; }
         }
     }
 

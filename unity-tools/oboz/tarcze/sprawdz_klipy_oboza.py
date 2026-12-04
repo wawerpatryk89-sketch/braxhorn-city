@@ -14,7 +14,7 @@ def main():
     base=ROOT/"unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX"
     doc=json.loads((base/"fighter.json").read_text(encoding="utf-8"))
     ids={a["id"] for a in doc["actions"] if (base/a["file"]).is_file()}
-    labels=("lewy prosty","prawy prosty","lewy hak","prawy hak","lewy low-kick","prawy low-kick")
+    labels=("lewy prosty","prawy prosty","lewy hak","lewy podbródkowy","prawy high-kick","prawy low-kick")
     missing=[]
     for label,choices in zip(labels,slots):
         present=[x for x in choices if x in ids]
