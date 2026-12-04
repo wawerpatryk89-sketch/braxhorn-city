@@ -15,7 +15,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     Texture2D rubber;
     TextMesh speedText,timeText,distanceText,calorieText;
     Transform[] segments=new Transform[13];
-    float beltSpeed,runnerSpeed,seconds,metres,kcal,phase,position;
+    float beltSpeed,runnerSpeed,seconds,metres,kcal,phase,position,startGrace;
     Vector3 exit;
     bool running;
     const float K=BraxObozZawodnik.K;
@@ -42,7 +42,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         Quad("Ruchoma gumowa taśma",Center+Vector3.up*.003f*K,Right,Forward,beltWidth,beltLength,beltMat);
         screenMat=new Material(shader){mainTexture=monitor};
         Vector3 sr=transform.TransformDirection(screenRight).normalized,su=transform.TransformDirection(screenUp).normalized;
-        Vector3 sc=transform.TransformPoint(screenCenter),normal=Vector3.Cross(sr,su).normalized;
+        Vector3 sc=transform.TransformPoint(screenCenter),normal=-Vector3.Cross(sr,su).normalized;
         Quad("Zatwierdzona grafika monitora",sc+normal*.002f*K,sr,su,screenWidth,screenHeight,screenMat);
         speedText=Label(sc,sr,su,.70f,.47f,.17f);
         timeText=Label(sc,sr,su,.28f,.695f,.072f);
@@ -64,18 +64,21 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     {
         var o=new GameObject(name);o.transform.SetParent(transform,true);o.transform.position=c;o.transform.rotation=Quaternion.LookRotation(Vector3.Cross(right,up),up);
         var mesh=new Mesh{name=name};mesh.vertices=new[]{new Vector3(-width/2,-height/2,0),new Vector3(width/2,-height/2,0),new Vector3(width/2,height/2,0),new Vector3(-width/2,height/2,0)};
-        mesh.uv=new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up};mesh.triangles=new[]{0,1,2,0,2,3};mesh.RecalculateNormals();
+        mesh.uv=new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up};mesh.triangles=new[]{0,2,1,0,3,2};mesh.RecalculateNormals();
         o.AddComponent<MeshFilter>().sharedMesh=mesh;o.AddComponent<MeshRenderer>().sharedMaterial=mat;return o;
     }
     TextMesh Label(Vector3 c,Vector3 r,Vector3 u,float x,float y,float size)
     {
         var o=new GameObject("Żywy licznik");o.transform.SetParent(transform,true);
-        Vector3 n=Vector3.Cross(r,u).normalized;
+        Vector3 n=-Vector3.Cross(r,u).normalized;
         o.transform.position=c+r*((x-.5f)*screenWidth)+u*((y-.5f)*screenHeight)+n*.005f*K;
         // TextMesh front faces local -Z.
         o.transform.rotation=Quaternion.LookRotation(-n,u);
         var t=o.AddComponent<TextMesh>();t.anchor=TextAnchor.MiddleCenter;t.alignment=TextAlignment.Center;
-        t.fontSize=96;t.characterSize=size*screenHeight/9.6f;t.color=Color.white;
+        t.fontSize=96;t.characterSize=.1f;t.color=Color.white;t.text="00:00";
+        var renderer=o.GetComponent<MeshRenderer>();
+        float actual=Vector3.Dot(renderer.bounds.size,new Vector3(Mathf.Abs(u.x),Mathf.Abs(u.y),Mathf.Abs(u.z)));
+        if(actual>.0001f)o.transform.localScale*=size*screenHeight/actual;
         return t;
     }
     public string Kontekst(Vector3 p)
@@ -104,12 +107,16 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         if(!running)return;
         if(!Application.isMobilePlatform)joy.y=Mathf.Max(joy.y,Input.GetKey(KeyCode.W)?1f:0f);
         float input=Mathf.Clamp01(joy.y);
+        bool slowing=joy.y<-.12f;
         // The belt has a chosen pace; the joystick controls the runner.
         // Match the belt to remain near the middle, too slow slides backwards.
-        float target=input<.10f?0f:Mathf.Lerp(.6f,brax.Bieg/K,(input-.10f)/.90f);
+        float target=slowing?Mathf.Max(.6f,beltSpeed+joy.y*.7f):input<.10f?0f:Mathf.Lerp(.6f,brax.Bieg/K,(input-.10f)/.90f);
         runnerSpeed=Mathf.MoveTowards(runnerSpeed,target,3f*dt);
-        float desired=Mathf.Clamp(beltSpeed+(input>.95f&&position>.12f*K?.7f:0f)*dt,1.15f,brax.Bieg/K);
+        float adjustment=slowing?-1.2f*Mathf.Abs(joy.y):input>.12f&&target>beltSpeed+.15f&&position>.08f*K?.7f:0f;
+        float desired=Mathf.Clamp(beltSpeed+adjustment*dt,.6f,brax.Bieg/K);
         beltSpeed=Mathf.MoveTowards(beltSpeed,desired,dt);
+        startGrace=Mathf.Max(0f,startGrace-dt);
+        if(startGrace>0f&&input<.10f&&!slowing)runnerSpeed=beltSpeed;
         position+=(runnerSpeed-beltSpeed)*K*dt;
         position=Mathf.Min(position,beltLength*.26f);
         if(position< -beltLength*.36f){BraxSport.Pokaz("BIEŻNIA · NIE UTRZYMANO TEMPA",2f);Stop();return;}
@@ -140,6 +147,13 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         gracz.view.transform.position=Vector3.Lerp(gracz.view.transform.position,target+offset,1f-Mathf.Exp(-Time.deltaTime*10f));
         gracz.view.transform.LookAt(target);
     }
+    public static bool ZajmujeDotyk(Vector2 p)
+    {
+        if(!active)return false;
+        var r=BraxGui.BezpiecznyProstokat();float h=Mathf.Min(Screen.width,Screen.height);
+        return BraxDotyk.W(p,new Rect(r.xMax-h*.32f,r.yMax-h*.17f,h*.28f,h*.12f))||
+            (!active.running&&BraxDotyk.W(p,new Rect(r.xMax-h*.32f,r.yMin+h*.03f,h*.28f,h*.09f)));
+    }
     void OnGUI()
     {
         if(active!=this||gracz.Paused)return;
@@ -149,7 +163,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
             BraxGui.Styl(Mathf.RoundToInt(h*.034f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
         var button=new Rect(r.xMax-h*.32f,r.yMax-h*.17f,h*.28f,h*.12f);
         BraxGui.Pigulka(button,BraxGui.Ciemny);BraxGui.Napis(button,running?"STOP":"START",BraxGui.Styl(Mathf.RoundToInt(h*.04f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
-        if(BraxDotyk.Klik(button)){if(running)Stop();else{running=true;beltSpeed=1.15f;runnerSpeed=1.15f;}}
+        if(BraxDotyk.Klik(button)){if(running)Stop();else{running=true;beltSpeed=1.15f;runnerSpeed=1.15f;startGrace=1.25f;}}
         if(!running)
         {
             var cancel=new Rect(r.xMax-h*.32f,r.yMin+h*.03f,h*.28f,h*.09f);

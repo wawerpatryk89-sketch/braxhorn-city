@@ -14,4 +14,7 @@ class Treadmill(unittest.TestCase):
         for token in ('sourceParts.Contains("treadmill")',"mesh.triangles","MultiplyPoint3x4","panel==null","belt==null","w*.75f"):
             self.assertIn(token,b)
         self.assertIn("BraxObozBieznia.Steruj(this,move,dt)",(R/"BraxGymPlayer.cs").read_text())
+        hud=(R/"Oboz/BraxObozPrzyciski.cs").read_text()
+        self.assertIn("BezJoysticka = !BraxObozBieznia.Trwa",hud)
+        self.assertIn("return BraxObozBieznia.ZajmujeDotyk(p)",hud)
 if __name__=="__main__":unittest.main()

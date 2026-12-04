@@ -71,10 +71,10 @@ public static class BraxObozBiezniaBudowa
             if(panel==null){Debug.LogError("BRAX_CAMP_TREADMILL monitor surface not measured");continue;}
             if(Vector3.Dot(axis,panel.center-belt.center)<0f)axis=-axis;
             Vector3 front=Vector3.ProjectOnPlane(axis,Vector3.up).normalized;
-            Vector3 right=Vector3.Cross(front,Vector3.up).normalized;
+            Vector3 right=Vector3.Cross(Vector3.up,front).normalized;
             Vector3 su=Vector3.ProjectOnPlane(Vector3.up,panel.normal).normalized;
             if(su.sqrMagnitude<.5f)su=Vector3.ProjectOnPlane(front,panel.normal).normalized;
-            Vector3 sr=Vector3.Cross(su,panel.normal).normalized;
+            Vector3 sr=Vector3.Cross(panel.normal,su).normalized;
             float w=panel.vertices.Max(v=>Vector3.Dot(v,sr))-panel.vertices.Min(v=>Vector3.Dot(v,sr));
             float h=panel.vertices.Max(v=>Vector3.Dot(v,su))-panel.vertices.Min(v=>Vector3.Dot(v,su));
             // Fit 4:3 without stretching the approved decal.
