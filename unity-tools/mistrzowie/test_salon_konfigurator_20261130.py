@@ -144,8 +144,9 @@ class Gra(unittest.TestCase):
         for banned in ("new Texture2D", "SetPixels", "PrimitiveType", "new Mesh"):
             self.assertNotIn(banned, KONF)
         # not a casino game: no casino credit in its top bar; the casino's games keep theirs
-        self.assertIn("ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu));", ST)
-        self.assertIn("public void Rama(string tytul, bool zKredytem = true)", ST)
+        # (5.12: E1's paid places show the player's cash instead - IBraxStanowiskoGotowka)
+        self.assertIn("ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu) && !gotowka, gotowka);", ST)
+        self.assertIn("public void Rama(string tytul, bool zKredytem = true, bool gotowka = false)", ST)
         meta = (RT / "BraxChampionsKonfigurator.cs.meta").read_text(encoding="utf-8")
         self.assertRegex(meta, r"guid: [0-9a-f]{32}\n")
         ruch = (ED / "BraxChampionsRuchome.cs").read_text(encoding="utf-8")

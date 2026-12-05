@@ -1,0 +1,120 @@
+"""Owner 5.12: "zrób od razu portfel playera, daj dużo pieniędzy na testy i za wszystko trzeba płacić, tak samo wynajęcie
+kładów, kupno samochodów, kasyna, atrakcje w E1 też ... wynajęcie pokoju w hotelu płatne, wszystko dosłownie jak w normalnym
+życiu"; "zrób wszystko tak jak powinno być, jak to robią duże gry".
+The player's wallet (BraxPortfel) and what is already paid from it: the casino's chips (bought at the table / machine and the
+cage, cashed out at the cage), the lottery coupons and their prizes, the cinema ticket, the aquapark ticket, the quad rental,
+the billiards table by the hour, the bowling game."""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+A = ROOT / "unity-city/Assets"
+M = A / "Mistrzowie"
+
+
+def src(p):
+    return (A / p).read_text(encoding="utf-8")
+
+
+P = src("Claude/Runtime/BraxPortfel.cs")
+
+
+class Portfel(unittest.TestCase):
+    def test_lots_of_money_for_the_tests_kept_on_the_phone(self):
+        self.assertIn("public const long NaTesty = 50000000L;", P)
+        self.assertIn('const string Klucz = "braxhorn_portfel_zl"', P)
+        self.assertIn("PlayerPrefs.SetString(Klucz, NaTesty.ToString(CultureInfo.InvariantCulture));", P)   # the first start only
+        self.assertIn("public static long Stan", P)                                                       # long: over 2^31 zł
+
+    def test_never_pays_more_than_it_has(self):
+        body = P[P.index("public static bool Zaplac("):P.index("public static void Wplac(")]
+        self.assertIn("if (Stan < kwota)", body)
+        self.assertIn('Brak = "BRAK ŚRODKÓW · "', body)
+        self.assertIn("return false;", body)
+        self.assertLess(body.index("return false;"), body.index("Zapisz(Stan - kwota, -kwota, zaCo);"))
+
+    def test_statement_and_log(self):
+        self.assertIn("public const int Wpisow = 40;", P)
+        self.assertIn('Debug.Log("BRAXHORN_PORTFEL "', P)
+        self.assertIn("public static List<(string kiedy, long kwota, string opis)> Wyciag()", P)
+
+    def test_on_the_screen_beside_menu(self):
+        tc = src("Claude/BraxTouchControls.cs")
+        self.assertIn("BraxPortfelHud.Rysuj(G(cMenu), rMenu, s);", tc)
+        self.assertLess(tc.index("BraxIkony.Menu, Wcis(PMenu)"), tc.index("BraxPortfelHud.Rysuj("))
+
+    def test_amount_format(self):
+        def kwota(v):                                       # BraxPortfel.Kwota re-done
+            s = str(abs(v)); o = "−" if v < 0 else ""
+            for i, ch in enumerate(s):
+                if i > 0 and (len(s) - i) % 3 == 0:
+                    o += " "
+                o += ch
+            return o + " zł"
+        self.assertEqual(kwota(50000000), "50 000 000 zł")
+        self.assertEqual(kwota(-250), "−250 zł")
+        self.assertIn("if (i > 0 && (s.Length - i) % 3 == 0) o.Append(' ');", P)
+
+    def test_own_guid(self):
+        g = re.search(r"guid: ([0-9a-f]{32})", src("Claude/Runtime/BraxPortfel.cs.meta")).group(1)
+        g2 = re.search(r"guid: ([0-9a-f]{32})", src("Mistrzowie/BraxChampionsBilety.cs.meta")).group(1)
+        for meta in A.rglob("*.meta"):
+            if meta.name in ("BraxPortfel.cs.meta", "BraxChampionsBilety.cs.meta"):
+                continue
+            t = meta.read_text(encoding="utf-8", errors="ignore")
+            self.assertNotIn("guid: " + g, t, str(meta)); self.assertNotIn("guid: " + g2, t, str(meta))
+
+
+class Kasyno(unittest.TestCase):
+    def test_chips_are_bought_for_cash_where_he_plays(self):
+        st = src("Mistrzowie/BraxChampionsStanowisko.cs")
+        self.assertIn("public static readonly int[] Wymiany = { 1000, 10000, 100000, 1000000 };", st)
+        self.assertIn('if (BraxPortfel.Zaplac(ile, "żetony kasyna"))', st)
+        self.assertIn("BraxChampionsKasyno.Wplac(ile);", st)
+        self.assertIn('gotowka ? "GOTÓWKA" : "ŻETONY"', st)
+        self.assertIn("public void Nowa() { trzyma = false; od = Time.unscaledTime; wymiana = false; }", st)
+
+    def test_no_free_chips_but_the_welcome(self):
+        self.assertIn("public const int Start = 0;", src("Mistrzowie/BraxChampionsAutomaty.cs"))
+        self.assertIn("BraxChampionsKasyno.Wplac(Powitanie);", src("Mistrzowie/BraxChampionsKasynoObsluga.cs"))
+
+
+class Platne(unittest.TestCase):
+    def test_lottery_in_cash(self):
+        lo = src("Mistrzowie/BraxChampionsLototo.cs")
+        self.assertIn('if (!BraxPortfel.Zaplac(cena, Z.nazwa + " · kupon"))', lo)
+        self.assertIn('if (suma > 0) BraxPortfel.Wplac(suma, Z.nazwa + " · wygrana (" + best + " trafień)");', lo)
+        self.assertNotIn("BraxChampionsKasyno.", lo)
+
+    def test_cinema_ticket(self):
+        k = src("Mistrzowie/BraxChampionsKino.cs")
+        self.assertIn("public bool zaDarmo = false;", k)
+        self.assertIn("public const int CenaBiletu = 32;", k)
+        self.assertIn('if (!zaDarmo && !BraxPortfel.Zaplac(CenaBiletu, "kino · bilet · "', k)
+
+    def test_aquapark_ticket(self):
+        b = src("Mistrzowie/BraxChampionsBilety.cs")
+        self.assertIn("public const int AquaparkCena = 79; public const float AquaparkCzas = 3f * 3600f;", b)
+        for f in ("BraxChampionsZjezdzalnia.cs", "BraxChampionsLeniwaRzeka.cs"):
+            t = src("Mistrzowie/" + f)
+            self.assertIn("if (!BraxChampionsBilety.Aquapark()) return true;", t)
+            self.assertIn("BraxChampionsBilety.AquaparkOpis", t)
+
+    def test_quad_rental(self):
+        k = src("Mistrzowie/BraxChampionsKlad.cs")
+        self.assertIn("public const int CenaWynajmu = 150; public const float CzasWynajmu = 1800f;", k)
+        body = k[k.index("public bool Wykonaj(Vector3 p)"):]
+        self.assertLess(body.index("BraxPortfel.Zaplac(CenaWynajmu"), body.index("Wsiadz(g);"))
+
+    def test_e1_billiards_and_bowling(self):
+        b = src("Mistrzowie/BraxChampionsBilard.cs"); k = src("Mistrzowie/BraxChampionsKregle.cs")
+        self.assertIn("IBraxStanowiskoGotowka", b); self.assertIn("IBraxStanowiskoGotowka", k)
+        self.assertIn("public const int CenaGodziny = 40;", b)
+        self.assertIn("wynajetyDo[t] = Time.realtimeSinceStartup + 3600f;", b)
+        self.assertIn("public const int CenaGry = 25;", k)
+        self.assertIn('"NOWA GRA · " + CenaGry + " ZŁ"', k)
+
+
+if __name__ == "__main__":
+    unittest.main()

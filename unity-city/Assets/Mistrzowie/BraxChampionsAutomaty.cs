@@ -600,13 +600,15 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
     }
 }
 
-// The casino credit (until the game has its wallet): kept on the phone, never below zero; the linked progressive jackpot
-// grows by 2 % of every stake in every casino of the region and starts again from 25 000 after a win.
+// The casino's CHIPS (5.12: the game has its wallet, BraxPortfel - the chips are bought for its cash at the table / machine
+// (BraxChampionsStanowisko: tap the chips) and at the cage, and cashed out at the cage, 1 chip = 1 zł; the club desk's welcome
+// free play once): kept on the phone, never below zero; the linked progressive jackpot grows by 2 % of every stake in every
+// casino of the region and starts again from 25 000 after a win.
 public static class BraxChampionsKasyno
 {
     // the jackpot is kept in hundredths, so 2 % of a stake of 10 (0.20) is not lost
     const string KluczKredyt = "braxhorn_kasyno_kredyt", KluczJackpot = "braxhorn_kasyno_jackpot_setne";
-    public const int Start = 1000; public const long JackpotStart = 25000;
+    public const int Start = 0; public const long JackpotStart = 25000;
     public static int Kredyt
     {
         get => PlayerPrefs.GetInt(KluczKredyt, Start);

@@ -27,8 +27,17 @@ using FizLacz = UnityEngine.PhysicMaterialCombine;
 //     the aim drawn on the lane; PODKRĘĆ ◀ ▶ the hook (the ball curls in the back third of the lane, as a real hook),
 //   - hold RZUĆ: the speed rises and falls; let go = the ball rolls; the camera rides behind it to the pins, watches the
 //     pinsetter, comes back for the next ball; the scorecard in the panel and on the lane's screens; NOWA GRA at the end.
-public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxStanowisko
+public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoGotowka
 {
+    // 5.12 (owner: "za wszystko trzeba płacić ... atrakcje w E1 też ... jak w normalnym życiu"): a game (ten frames) costs 25 zł
+    // from the player's wallet (BraxPortfel), paid when it starts - as a real bowling centre's price per game
+    public const int CenaGry = 25;
+    bool Oplac(int lane)
+    {
+        if (BraxPortfel.Zaplac(CenaGry, "kręgle E1 · tor " + (lane + 1) + " · gra")) return true;
+        BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return false;
+    }
+
     // ---- configuration (BraxChampionsE1, world space; lanes run along +z)
     public Vector3[] faul = new Vector3[0];          // foul-line centre of every lane, y = lane surface
     public Vector3[] zwrotnica = new Vector3[0];     // centre of the ball-return hood of every lane (both lanes of a pair share it)
@@ -121,14 +130,14 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
     {
         if (!gotowe || faul.Length == 0 || BraxChampionsStanowisko.Aktywne || faza != Faza.Wolne) return "";
         int lane = TorPrzy(p); if (lane < 0) return "";
-        return "GRAJ · KRĘGLE · TOR " + (lane + 1) + (lane != tor || Koniec(lane) ? " · NOWA GRA" : "");
+        return "GRAJ · KRĘGLE · TOR " + (lane + 1) + (lane != tor || Koniec(lane) ? " · NOWA GRA · " + CenaGry + " ZŁ" : "");
     }
 
     public bool Wykonaj(Vector3 p)
     {
         if (faza != Faza.Wolne || BraxChampionsStanowisko.Aktywne) return false;
         int lane = TorPrzy(p); if (lane < 0) return false;
-        if (lane != tor || Koniec(lane)) NowaGra(lane);
+        if (lane != tor || Koniec(lane)) { if (!Oplac(lane)) return true; NowaGra(lane); }
         startX = 0f; kier = Vector3.forward; hak = 0; trzymaSila = false; moc = 0f;
         NaRozbieg();
         BraxChampionsStanowisko.Wejdz(this, lane);
@@ -405,7 +414,7 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
         ui.Tekst(info, stan, .022f, BraxChampionsStanowisko.Ui.Krem);
         if (koniec)
         {
-            if (ui.Przycisk(silaR, "NOWA GRA", BraxChampionsStanowisko.Ui.Zielen, BraxChampionsStanowisko.Ui.Krem, faza == Faza.Wolne || faza == Faza.Trzyma, true)) { NowaGra(lane); NaRozbieg(); }
+            if (ui.Przycisk(silaR, "NOWA GRA · " + CenaGry + " ZŁ", BraxChampionsStanowisko.Ui.Zielen, BraxChampionsStanowisko.Ui.Krem, faza == Faza.Wolne || faza == Faza.Trzyma, true) && Oplac(lane)) { NowaGra(lane); NaRozbieg(); }
             return;
         }
         // hold: the speed rises and falls; let go: the ball rolls

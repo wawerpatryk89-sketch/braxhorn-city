@@ -19,6 +19,9 @@ public interface IBraxStanowisko
 }
 /// <summary>A place that is not a casino game (the showroom's configurator): the top bar shows no casino credit.</summary>
 public interface IBraxStanowiskoBezKredytu { }
+/// <summary>A paid place that is not a casino game (E1: the bowling lane, the billiards table): the top bar shows the player's
+/// cash (BraxPortfel), not the casino's chips.</summary>
+public interface IBraxStanowiskoGotowka { }
 
 // THE PLAYER'S PLACE AT A GAME. The way the big games do it (GTA Online's casino, the casino apps):
 //  - a machine's stool and a card table's chair are seats (BraxSeat, AKCJA "USIĄDŹ · <gra>"); sitting down at one opens its
@@ -183,7 +186,8 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         if (!aktywne || !Zywa(gra)) return;
         GUI.depth = -20;
         ui.Zacznij(kam);
-        ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu));
+        bool gotowka = gra is IBraxStanowiskoGotowka;
+        ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu) && !gotowka, gotowka);
         if (ui.Przycisk(ui.wstan, "WSTAŃ", Ui.Szklo, Ui.Krem, true, false, Ui.Zloto)) { Koniec(true); if (Event.current.isMouse) Event.current.Use(); return; }
         try { gra.Panel(indeks, ui); } catch (Exception e) { Debug.LogException(e); }
         ui.Blysk();
@@ -246,7 +250,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         bool trzyma; Vector2 dotyk; float od;
         // a new game: a tap counts only when it was also pressed here (the finger that pressed USIĄDŹ / GRAJ lifts over the
         // ZAKRĘĆ button - it must not spin) and not in the first moment
-        public void Nowa() { trzyma = false; od = Time.unscaledTime; }
+        public void Nowa() { trzyma = false; od = Time.unscaledTime; wymiana = false; }
         bool Gotowy => trzyma && Time.unscaledTime - od > .35f;
 
         // the frame's rectangles (from the screen alone: the camera asks before OnGUI runs)
@@ -281,23 +285,59 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         }
 
         // the top bar: WSTAŃ (drawn by the caller as a button), the game's name, the credit
-        public void Rama(string tytul, bool zKredytem = true)
+        // 5.12 the casino's chips are bought for the player's cash (BraxPortfel) where he plays - as at a real table (the dealer
+        // changes cash for chips) and a real machine (it takes notes): a tap on the chips opens the change strip under the bar
+        public bool wymiana;
+        public static readonly int[] Wymiany = { 1000, 10000, 100000, 1000000 };
+
+        public void Rama(string tytul, bool zKredytem = true, bool gotowka = false)
         {
             // a soft dark band behind the top bar: its words read over a bright topper or the felt
             BraxGui.Prostokat(new Rect(0f, 0f, Screen.width, gora.yMax + m * .5f), new Color(0f, 0f, 0f, .30f));
-            if (!zKredytem) { RamaBezKredytu(tytul); return; }
+            if (!zKredytem && !gotowka) { RamaBezKredytu(tytul); return; }
             BraxGui.Zaokraglony(new Rect(kredyt.x, kredyt.y + s * .004f, kredyt.width, kredyt.height), kredyt.height * .5f, new Color(0, 0, 0, .25f));
             BraxGui.Pigulka(kredyt, Szklo); BraxGui.ObrysZaokraglony(kredyt, kredyt.height * .5f, new Color(Zloto.r, Zloto.g, Zloto.b, .7f));
             var mal = BraxGui.Styl(Mathf.RoundToInt(s * .022f), true, TextAnchor.MiddleLeft);
-            var duz = BraxGui.Styl(Mathf.RoundToInt(s * .040f), true, TextAnchor.MiddleRight);
-            BraxGui.Napis(new Rect(kredyt.x + kredyt.height * .5f, kredyt.y, kredyt.width * .4f, kredyt.height), "KREDYT", mal, Przygasly, false);
-            BraxGui.Napis(new Rect(kredyt.x, kredyt.y, kredyt.width - kredyt.height * .5f, kredyt.height), BraxChampionsAutomaty.Kwota(BraxChampionsKasyno.Kredyt), duz, Zloto, false);
+            var duz = BraxGui.Styl(Mathf.RoundToInt(s * (gotowka ? .032f : .040f)), true, TextAnchor.MiddleRight);
+            BraxGui.Napis(new Rect(kredyt.x + kredyt.height * .5f, kredyt.y, kredyt.width * .4f, kredyt.height), gotowka ? "GOTÓWKA" : "ŻETONY", mal, Przygasly, false);
+            BraxGui.Napis(new Rect(kredyt.x, kredyt.y, kredyt.width - kredyt.height * .5f, kredyt.height),
+                gotowka ? BraxPortfel.Kwota(BraxPortfel.Stan) : BraxChampionsAutomaty.Kwota(BraxChampionsKasyno.Kredyt), duz, Zloto, false);
+            if (!gotowka)
+            {
+                // the cash under the chips, and the change strip
+                BraxGui.Napis(new Rect(kredyt.x, kredyt.yMax, kredyt.width - kredyt.height * .5f, s * .03f), "GOTÓWKA " + BraxPortfel.Kwota(BraxPortfel.Stan) + (wymiana ? "  ▲" : "  · KUP ŻETONY ▼"),
+                    BraxGui.Styl(Mathf.RoundToInt(s * .019f), true, TextAnchor.MiddleRight), Przygasly);
+                if (Klik(new Rect(kredyt.x, kredyt.y, kredyt.width, kredyt.height + s * .03f))) wymiana = !wymiana;
+                if (wymiana) Wymiana();
+            }
             var t = new Rect(wstan.xMax + m, gora.y, kredyt.x - wstan.xMax - 2f * m, gora.height);
             BraxGui.Napis(t, tytul, BraxGui.Styl(Mathf.RoundToInt(s * .028f), true, TextAnchor.MiddleCenter), Krem);
             // the bottom panel: black glass, a gold line on its top
             BraxGui.Zaokraglony(new Rect(dol.x, dol.y + s * .006f, dol.width, dol.height), s * .03f, new Color(0, 0, 0, .30f));
             BraxGui.Zaokraglony(dol, s * .03f, Szklo);
             BraxGui.ObrysZaokraglony(dol, s * .03f, new Color(Zloto.r, Zloto.g, Zloto.b, .55f));
+        }
+
+        // the change strip: four amounts, 1 chip = 1 zł, paid from the wallet
+        void Wymiana()
+        {
+            float bh = s * .07f, bw = s * .2f, y = kredyt.yMax + s * .035f, x0 = gora.xMax - 4f * bw - 3f * m * .4f;
+            var tlo = new Rect(x0 - m * .5f, y - m * .4f, 4f * bw + 3f * m * .4f + m, bh + m * .8f + s * .03f);
+            BraxGui.Zaokraglony(tlo, s * .02f, Szklo); BraxGui.ObrysZaokraglony(tlo, s * .02f, new Color(Zloto.r, Zloto.g, Zloto.b, .45f));
+            for (int k = 0; k < Wymiany.Length; k++)
+            {
+                int ile = Wymiany[k];
+                var r = new Rect(x0 + k * (bw + m * .4f), y, bw, bh);
+                if (Przycisk(r, "+" + BraxChampionsAutomaty.Kwota(ile), Granat, Krem, BraxPortfel.Stac(ile), false, Zloto))
+                {
+                    if (BraxPortfel.Zaplac(ile, "żetony kasyna"))
+                    {
+                        BraxChampionsKasyno.Wplac(ile);
+                        BraxChampionsGry.Pokaz("+" + BraxChampionsAutomaty.Kwota(ile) + " ŻETONÓW · ZA " + BraxPortfel.Kwota(ile), 2f);
+                    }
+                }
+            }
+            Tekst(new Rect(tlo.x, y + bh + m * .1f, tlo.width, s * .03f), "KUP ŻETONY ZA GOTÓWKĘ · 1 ŻETON = 1 ZŁ · WYPŁATA W KASIE KASYNA", .017f, Przygasly);
         }
 
         // the same bar and panel without the casino's credit (the title centred on the screen)

@@ -7,7 +7,8 @@ using UnityEngine;
 //    time the welcome free play of 1 000 credits (once), later the hostess greets him with his credit;
 //  - SZATNIA (the coat check): AKCJA hands the jacket in - the attendant hangs it on a free hook and gives the numbered
 //    tag (the number stays with the player, kept on the phone); AKCJA again gives it back for the tag;
-//  - KASA (the cashier's cage): AKCJA changes 1 000 credits at the window (the casino credit until the game has its wallet).
+//  - KASA (the cashier's cage, 5.12 with the player's wallet BraxPortfel): AKCJA cashes all the chips out into cash, or - with
+//    no chips - buys 10 000 chips for 10 000 zł (more at any table / machine: tap the chips); 1 chip = 1 zł.
 // One component per casino holds its points (the generator places them: BraxChampionsKasynoSprzet).
 public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
 {
@@ -20,7 +21,7 @@ public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
     }
     public Punkt[] punkty = new Punkt[0];
     public string nazwa = "KASYNO";
-    public const int Powitanie = 1000, Wymiana = 1000;
+    public const int Powitanie = 1000, Wymiana = 10000;
     const string KluczKlub = "braxhorn_kasyno_klub", KluczNumerek = "braxhorn_kasyno_szatnia_numerek";
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
@@ -49,7 +50,10 @@ public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
         {
             case Recepcja: return Klub ? "RECEPCJA · KARTA KLUBU BRAXHORN" : "RECEPCJA · ZAŁÓŻ KARTĘ KLUBU · " + Powitanie + " NA START";
             case Szatnia: return Numerek > 0 ? "SZATNIA · ODBIERZ KURTKĘ · NUMEREK " + Numerek : "SZATNIA · ODDAJ KURTKĘ";
-            default: return "KASA · WYMIEŃ " + Wymiana + " KREDYTÓW";
+            default:
+                return BraxChampionsKasyno.Kredyt > 0
+                    ? "KASA · WYPŁAĆ ŻETONY · " + BraxChampionsAutomaty.Kwota(BraxChampionsKasyno.Kredyt) + " → " + BraxPortfel.Kwota(BraxChampionsKasyno.Kredyt)
+                    : "KASA · KUP " + BraxChampionsAutomaty.Kwota(Wymiana) + " ŻETONÓW · " + BraxPortfel.Kwota(Wymiana);
         }
     }
     public bool Wykonaj(Vector3 gracz)
@@ -62,9 +66,9 @@ public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
                 if (!Klub)
                 {
                     PlayerPrefs.SetInt(KluczKlub, 1); PlayerPrefs.Save(); BraxChampionsKasyno.Wplac(Powitanie);
-                    BraxChampionsGry.Pokaz("WITAMY W KLUBIE BRAXHORN! +" + Powitanie + " KREDYTÓW", 3.2f);
+                    BraxChampionsGry.Pokaz("WITAMY W KLUBIE BRAXHORN! +" + Powitanie + " ŻETONÓW NA START", 3.2f);
                 }
-                else BraxChampionsGry.Pokaz("WITAMY PONOWNIE W " + nazwa + " · KREDYT " + BraxChampionsKasyno.Kredyt, 2.6f);
+                else BraxChampionsGry.Pokaz("WITAMY PONOWNIE W " + nazwa + " · ŻETONY " + BraxChampionsAutomaty.Kwota(BraxChampionsKasyno.Kredyt), 2.6f);
                 break;
             case Szatnia:
                 if (Numerek > 0)
@@ -80,8 +84,21 @@ public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
                 foreach (var q in punkty) if (q != null && q.kurtka) q.kurtka.gameObject.SetActive(Numerek > 0);
                 break;
             default:
-                BraxChampionsKasyno.Wplac(Wymiana);
-                BraxChampionsGry.Pokaz("KASA · +" + Wymiana + " KREDYTÓW · KREDYT " + BraxChampionsKasyno.Kredyt, 2.6f);
+                int zetony = BraxChampionsKasyno.Kredyt;
+                if (zetony > 0)
+                {
+                    if (BraxChampionsKasyno.Wydaj(zetony))
+                    {
+                        BraxPortfel.Wplac(zetony, "wypłata żetonów · " + nazwa);
+                        BraxChampionsGry.Pokaz("KASA · WYPŁATA " + BraxPortfel.Kwota(zetony) + " · DZIĘKUJEMY", 2.6f);
+                    }
+                }
+                else if (BraxPortfel.Zaplac(Wymiana, "żetony kasyna · " + nazwa))
+                {
+                    BraxChampionsKasyno.Wplac(Wymiana);
+                    BraxChampionsGry.Pokaz("KASA · +" + BraxChampionsAutomaty.Kwota(Wymiana) + " ŻETONÓW · ŻETONY " + BraxChampionsAutomaty.Kwota(BraxChampionsKasyno.Kredyt), 2.6f);
+                }
+                else BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f);
                 break;
         }
         return true;

@@ -369,6 +369,8 @@ public sealed class BraxTouchControls : MonoBehaviour
     {
         // MENU (prawy górny róg)
         BraxGui.PrzyciskKolowy(G(cMenu), rMenu, BraxIkony.Menu, Wcis(PMenu), BraxGui.Akcent, .92f);
+        // 5.12 the player's wallet beside MENU (BraxPortfel: everything in the game is paid for)
+        BraxPortfelHud.Rysuj(G(cMenu), rMenu, s);
         // joystick
         bool akt = joyId >= 0;
         Vector2 jc = akt ? joyOrigin : joyRest;

@@ -19,7 +19,8 @@ using UnityEngine.Video;
 //   - the reception: AKCJA at the film kiosk = the next film (highlighted on the boards), AKCJA at the till = a ticket
 //     for that film's hall with a seat (on the boards: BILET · SALA 3 · RZĄD 7 · MIEJSCE 12), again = the other film;
 //     the films' posters (landscape banners) on the screens over the tills;
-//   - free shows for now (owner 11.11 19:09, zaDarmo): walking into a hall or AKCJA in it starts its film, no ticket needed;
+//   - (owner 11.11 19:09: free shows, zaDarmo) 5.12 (owner: "za wszystko trzeba płacić ... jak w normalnym życiu"): a ticket
+//     costs CenaBiletu from the player's wallet (BraxPortfel), paid at the till; without one the hall's film does not start;
 //   - walking into the hall with the ticket: the hall goes dark (3 s - its surfaces' ambient light, the region's interiors are
 //     lit by their materials, plus any lamps of the hall), the film starts on the screen (VideoPlayer into a
 //     RenderTexture, the sound in 3D from behind the screen); AKCJA in the hall = pause / resume; walking out pauses it,
@@ -47,7 +48,8 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
     public Vector3 kiosk, kasa; public float zasieg = 1.8f;
     // owner 11.11 19:09 ("żebym sobie wszedł do kina i mógł odpalić normalnie za darmo na razie te filmy"): free shows - the
     // till gives a free ticket for the chosen film, and in any hall AKCJA starts its film without one
-    public bool zaDarmo = true;
+    public bool zaDarmo = false;
+    public const int CenaBiletu = 32;
     public string folder = "Mistrzowie/Kino", plikRepertuaru = "repertuar.json";
 
     const int TW = BraxChampionsKinoEkrany.TW, TH = BraxChampionsKinoEkrany.TH, EW = BraxChampionsKinoEkrany.EW, EH = BraxChampionsKinoEkrany.EH,
@@ -297,7 +299,7 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
             if (N == 0) return "";
             int s = SalaFilmu(wybor); if (s < 0) return "";
             if (bilet == wybor) return "KINO · BILET: SALA " + (s + 1) + " · RZĄD " + biletRzad + " · M " + biletMiejsce + (Mathf.Min(N, ekrany.Length) > 1 ? " (AKCJA: INNY FILM)" : "");
-            return (zaDarmo ? "KINO · BILET GRATIS: " : "KINO · KUP BILET: ") + Krotko(Tytul(filmy[wybor]), 18) + " · SALA " + (s + 1);
+            return (zaDarmo ? "KINO · BILET GRATIS: " : "KINO · KUP BILET: ") + Krotko(Tytul(filmy[wybor]), 18) + " · SALA " + (s + 1) + (zaDarmo ? "" : " · " + CenaBiletu + " ZŁ");
         }
         int h = Sala(p);
         if (h >= 0 && h == salaGra)
@@ -324,6 +326,7 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
             if (N == 0) return false;
             if (bilet == wybor) { if (Mathf.Min(N, ekrany.Length) < 2) return false; wybor = (wybor + 1) % Mathf.Min(N, ekrany.Length); }
             int s = SalaFilmu(wybor); if (s < 0) return false;
+            if (!zaDarmo && !BraxPortfel.Zaplac(CenaBiletu, "kino · bilet · " + Krotko(Tytul(filmy[wybor]), 24))) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return true; }
             bilet = wybor; biletSala = s;
             int r = s < rzedy.Length ? Mathf.Max(1, rzedy[s]) : 10, m = s < miejsca.Length ? Mathf.Max(1, miejsca[s]) : 20;
             biletRzad = Mathf.Clamp(Mathf.RoundToInt(r * .6f) + UnityEngine.Random.Range(-1, 2), 1, r);

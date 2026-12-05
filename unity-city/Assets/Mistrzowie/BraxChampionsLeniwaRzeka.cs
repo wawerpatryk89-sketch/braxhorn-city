@@ -64,7 +64,7 @@ public sealed class BraxChampionsLeniwaRzeka : MonoBehaviour, IBraxInterakcja
     public string Kontekst(Vector3 p)
     {
         if (jedzie >= 0 || L == null) return "";
-        return Najblizsze(p) >= 0 ? "LENIWA RZEKA · WSIĄDŹ DO KOŁA" : "";
+        return Najblizsze(p) >= 0 ? "LENIWA RZEKA · WSIĄDŹ DO KOŁA" + BraxChampionsBilety.AquaparkOpis : "";
     }
 
     public bool Wykonaj(Vector3 p)
@@ -73,6 +73,7 @@ public sealed class BraxChampionsLeniwaRzeka : MonoBehaviour, IBraxInterakcja
         int i = Najblizsze(p); if (i < 0) return false;
         if (!gracz) gracz = FindAnyObjectByType<BraxGymPlayer>();
         if (!gracz || gracz.seat || gracz.vessel) return false;
+        if (!BraxChampionsBilety.Aquapark()) return true;                   // 5.12 the aquapark's ticket (BraxPortfel)
         var st = siedziska[i];
         st.gameObject.SetActive(true);
         Siedzisko(i);

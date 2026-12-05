@@ -24,8 +24,25 @@ using FizLacz = UnityEngine.PhysicMaterialCombine;
 //     ball to the first ball or cushion it meets and shows where the struck ball goes,
 //   - hold UDERZ: the power rises and falls (the cue draws back), let go = the shot,
 //   - NOWA PARTIA when all 15 are down; WSTAŃ walks on.
-public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxStanowisko
+public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoGotowka
 {
+    // 5.12 (owner: "za wszystko trzeba płacić ... atrakcje w E1 też ... jak w normalnym życiu"): a table is rented by the hour,
+    // as in a real billiards hall - 40 zł from the player's wallet (BraxPortfel) when the table is opened or a new partie racked
+    // with no time left on it; the time left in the top bar and at AKCJA
+    public const int CenaGodziny = 40;
+    float[] wynajetyDo;
+    bool Wynajety(int t) => wynajetyDo != null && t >= 0 && t < wynajetyDo.Length && Time.realtimeSinceStartup < wynajetyDo[t];
+    int Minut(int t) => Wynajety(t) ? Mathf.CeilToInt((wynajetyDo[t] - Time.realtimeSinceStartup) / 60f) : 0;
+    bool Wynajmij(int t)
+    {
+        if (Wynajety(t)) return true;
+        if (!BraxPortfel.Zaplac(CenaGodziny, "bilard E1 · stół " + (t + 1) + " · godzina")) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return false; }
+        if (wynajetyDo == null || wynajetyDo.Length != stoly.Length) wynajetyDo = new float[stoly.Length];
+        wynajetyDo[t] = Time.realtimeSinceStartup + 3600f;
+        BraxChampionsGry.Pokaz("STÓŁ " + (t + 1) + " WYNAJĘTY NA GODZINĘ · " + BraxPortfel.Kwota(CenaGodziny), 2.4f);
+        return true;
+    }
+
     public Vector3[] stoly = new Vector3[0];         // centre of each table's cloth (world), y = cloth surface
     public float polX = .757f, polZ = 1.527f;        // half sizes of the playing field (world; the long side along z)
     public float r = .037f;                          // ball radius (world)
@@ -91,12 +108,13 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
     {
         if (!gotowe || BraxChampionsStanowisko.Aktywne) return "";
         int t = Stol(p); if (t < 0) return "";
-        return "GRAJ · BILARD · STÓŁ " + (t + 1);
+        return "GRAJ · BILARD · STÓŁ " + (t + 1) + (Wynajety(t) ? " · ZOSTAŁO " + Minut(t) + " MIN" : " · " + CenaGodziny + " ZŁ / GODZ.");
     }
 
     public bool Wykonaj(Vector3 p)
     {
         int t = Stol(p); if (t < 0 || BraxChampionsStanowisko.Aktywne) return false;
+        if (!Wynajmij(t)) return true;
         Przejmij(t);
         // the first aim: from the cue ball to the rack's apex
         var d = bile[t * Bil + 1].position - Biala(t).position; d.y = 0f;
@@ -191,7 +209,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
     }
 
     // ---------------- the game at the table (BraxChampionsStanowisko) ----------------
-    public string Tytul(int t) => "E1 · BILARD · STÓŁ " + (t + 1);
+    public string Tytul(int t) => "E1 · BILARD · STÓŁ " + (t + 1) + (Wynajety(t) ? " · " + Minut(t) + " MIN" : " · CZAS MINĄŁ");
     // over the table, its long side across the screen, tilted a little toward the player's side
     public void Kadr(int t, Camera cam, out Vector3 oko, out Quaternion obrot)
     {
@@ -219,7 +237,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
         ui.Tekst(info, ruch ? "BILE W RUCHU" : wbite >= 15 ? "WSZYSTKIE WBITE · " + uderzenia + " UDERZEŃ" : "PALEC NA STOLE = CELUJ", .024f, BraxChampionsStanowisko.Ui.Krem);
         if (wbite >= 15)
         {
-            if (ui.Przycisk(silaR, "NOWA PARTIA", BraxChampionsStanowisko.Ui.Zielen, BraxChampionsStanowisko.Ui.Krem, !ruch, true)) { Rozstaw(t); var d0 = bile[t * Bil + 1].position - Biala(t).position; d0.y = 0f; if (d0.sqrMagnitude > 1e-6f) kierunek = d0.normalized; }
+            if (ui.Przycisk(silaR, Wynajety(t) ? "NOWA PARTIA" : "NOWA PARTIA · " + CenaGodziny + " ZŁ / GODZ.", BraxChampionsStanowisko.Ui.Zielen, BraxChampionsStanowisko.Ui.Krem, !ruch, true) && Wynajmij(t)) { Rozstaw(t); var d0 = bile[t * Bil + 1].position - Biala(t).position; d0.y = 0f; if (d0.sqrMagnitude > 1e-6f) kierunek = d0.normalized; }
         }
         else
         {

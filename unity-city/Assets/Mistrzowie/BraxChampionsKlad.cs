@@ -44,6 +44,11 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     public AudioClip silnikWolne, silnikJazda;   // real recordings (CC0 BigSoundBank #711 / #713, Audio/Klad)
     public BraxChampionsTorCzas tor;             // the lap timer of the track (optional)
     public bool tylkoRywal;                      // a race rival's machine (its rider sits on it), never the player's
+    // 5.12 (owner: "za wszystko trzeba płacić, tak samo wynajęcie kładów ... jak w normalnym życiu"): a quad is RENTED - 150 zł
+    // for 30 minutes from the player's wallet (BraxPortfel), paid when he gets on with no time left on it; the time left at AKCJA
+    public const int CenaWynajmu = 150; public const float CzasWynajmu = 1800f;
+    float wynajetyDo = -1f;
+    bool Wynajety => Time.realtimeSinceStartup < wynajetyDo;
 
     // ---------------------------------------------------------------- state
     public static BraxChampionsKlad Jedzie { get; private set; }      // the quad the player rides (one at a time)
@@ -128,13 +133,20 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (gracz || Jedzie || tylkoRywal) return "";
         var d = p - transform.position; d.y = 0f;
         if (d.sqrMagnitude > (2.6f * K) * (2.6f * K) || Mathf.Abs(p.y - transform.position.y) > 2.2f * K) return "";
-        return "WSIĄDŹ · " + nazwa;
+        return "WSIĄDŹ · " + nazwa + (Wynajety ? " · ZOSTAŁO " + Mathf.CeilToInt((wynajetyDo - Time.realtimeSinceStartup) / 60f) + " MIN"
+                                             : " · WYNAJEM " + CenaWynajmu + " ZŁ / " + Mathf.RoundToInt(CzasWynajmu / 60f) + " MIN");
     }
     public bool Wykonaj(Vector3 p)
     {
         if (string.IsNullOrEmpty(Kontekst(p))) return false;
         var g = BraxChampionsGry.Gracz;
         if (!g) return false;
+        if (!Wynajety)
+        {
+            if (!BraxPortfel.Zaplac(CenaWynajmu, "wynajem kłada · " + nazwa + " · 30 min")) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return true; }
+            wynajetyDo = Time.realtimeSinceStartup + CzasWynajmu;
+            BraxChampionsGry.Pokaz(nazwa + " WYNAJĘTY NA " + Mathf.RoundToInt(CzasWynajmu / 60f) + " MIN · " + BraxPortfel.Kwota(CenaWynajmu), 2.4f);
+        }
         Wsiadz(g);
         return true;
     }

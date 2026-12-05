@@ -40,7 +40,7 @@ public sealed class BraxChampionsZjezdzalnia : MonoBehaviour, IBraxInterakcja
     {
         if (jedzie || L == null) return "";
         var d = p - start; if (Mathf.Abs(d.y) > 2.6f) return "";
-        d.y = 0f; return d.magnitude < zasieg ? "ZJEDŹ · " + nazwa : "";
+        d.y = 0f; return d.magnitude < zasieg ? "ZJEDŹ · " + nazwa + BraxChampionsBilety.AquaparkOpis : "";
     }
 
     public bool Wykonaj(Vector3 p)
@@ -48,6 +48,7 @@ public sealed class BraxChampionsZjezdzalnia : MonoBehaviour, IBraxInterakcja
         if (jedzie || !siedzisko || string.IsNullOrEmpty(Kontekst(p))) return false;
         if (!gracz) gracz = FindAnyObjectByType<BraxGymPlayer>();
         if (!gracz || gracz.seat || gracz.vessel) return false;
+        if (!BraxChampionsBilety.Aquapark()) return true;                   // 5.12 the aquapark's ticket (BraxPortfel)
         siedzisko.gameObject.SetActive(true);
         Ustaw(0f);
         siedzisko.Use(gracz);

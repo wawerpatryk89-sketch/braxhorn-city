@@ -390,7 +390,10 @@ class Entrance(unittest.TestCase):
 
     def test_service_works(self):
         self.assertIn("public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja", OBS)
-        self.assertIn("public const int Powitanie = 1000, Wymiana = 1000;", OBS)
+        # 5.12 the cage works with the player's wallet (BraxPortfel): cash out all chips, or buy 10 000 chips for 10 000 zł
+        self.assertIn("public const int Powitanie = 1000, Wymiana = 10000;", OBS)
+        self.assertIn('BraxPortfel.Wplac(zetony, "wypłata żetonów · " + nazwa);', OBS)
+        self.assertIn('else if (BraxPortfel.Zaplac(Wymiana, "żetony kasyna · " + nazwa))', OBS)
         self.assertIn("if (!Klub)", OBS)                                                 # the welcome free play once
         self.assertIn('"SZATNIA · TWÓJ NUMEREK: "', OBS)
         self.assertIn("q.kurtka.gameObject.SetActive(Numerek > 0)", OBS)                  # his jacket hangs while it is there

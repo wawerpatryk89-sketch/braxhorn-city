@@ -127,7 +127,8 @@ class Paczka(unittest.TestCase):
 class Kierowanie(unittest.TestCase):
     def test_akcja_and_the_rider(self):
         self.assertIn("public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja", KLAD)
-        self.assertIn('return "WSIĄDŹ · " + nazwa;', KLAD)
+        self.assertIn('return "WSIĄDŹ · " + nazwa + (Wynajety ?', KLAD)               # 5.12 rented: 150 zł / 30 min (BraxPortfel)
+        self.assertIn('if (!BraxPortfel.Zaplac(CenaWynajmu, "wynajem kłada · " + nazwa + " · 30 min"))', KLAD)
         self.assertIn("BraxPose.Get(g).Set(BraxPose.Mode.Ride, transform);", KLAD)
         # the seat that stops the walking is never offered to anyone (inactive: not in BraxSeat.All)
         self.assertIn('var o = new GameObject("KŁAD | miejsce kierowcy"); o.SetActive(false);', KLAD)

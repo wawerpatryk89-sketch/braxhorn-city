@@ -35,8 +35,11 @@ class JakKasyno(unittest.TestCase):
         self.assertIn("ukryte[k].shadowCastingMode = ShadowCastingMode.ShadowsOnly;", ST)
 
     def test_offered_by_akcja(self):
-        self.assertIn('return "GRAJ · BILARD · STÓŁ " + (t + 1);', BIL)
-        self.assertIn('return "GRAJ · KRĘGLE · TOR " + (lane + 1) + (lane != tor || Koniec(lane) ? " · NOWA GRA" : "");', KRE)
+        # 5.12 paid as in real life (BraxPortfel): the table by the hour, the lane by the game
+        self.assertIn('return "GRAJ · BILARD · STÓŁ " + (t + 1) + (Wynajety(t) ?', BIL)
+        self.assertIn('return "GRAJ · KRĘGLE · TOR " + (lane + 1) + (lane != tor || Koniec(lane) ? " · NOWA GRA · " + CenaGry + " ZŁ" : "");', KRE)
+        self.assertIn("if (!Wynajmij(t)) return true;", BIL)
+        self.assertIn("if (lane != tor || Koniec(lane)) { if (!Oplac(lane)) return true; NowaGra(lane); }", KRE)
         # the old walking play is gone: no shot with a punch, no ball at the hip
         self.assertNotIn("BraxGymPlayer.OnCios += Cios", BIL)
         self.assertNotIn("BILARD · UDERZ (CIOS = MOCNO)", BIL)
