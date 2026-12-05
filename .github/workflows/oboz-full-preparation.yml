@@ -21,7 +21,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # GitHub draft release assets require contents: write, as in production.
+  # No publishing, APK generation or cache uploads in this workflow.
+  contents: write
   actions: read
 
 concurrency:
