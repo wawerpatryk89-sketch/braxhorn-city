@@ -700,7 +700,11 @@ public static class BraxChampionsBuild
             // surfaces that fought for depth (fixed with inlays and depth offsets), a thin white line shimmers when it is
             // narrower than a pixel and the picture has no anti-aliasing: the phone's levels had none (the graphics modes do
             // not set it on a phone). 2x MSAA on every level of this APK (the region camera allows it; cheap on a tile GPU).
-            QualitySettings.antiAliasing=2;
+            // 5.12 (owner, APK 88: "wszystkie pasy na drodze też migotają, ogólnie 3/4 rzeczy migota"; "grafika na jak najwyższym
+            // realistycznym poziomie" - one game with Miasto R1): 4x as Miasto R1 on every level (BraxR1Obraz, 18.11); on a tile
+            // GPU the samples stay on the chip. Set once before the start, never changed in play (a new screen buffer in play
+            // closed the game on some phones - BraxGrafika 31.10).
+            QualitySettings.antiAliasing=4;
         }
         QualitySettings.SetQualityLevel(previousQuality,false);
         // ZASADA-1 C (9.11): BuildOptions.None - LZ4 raised Miasto R1 from 743 to 1349 MB (the world itself is in the
