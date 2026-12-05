@@ -37,10 +37,15 @@ public sealed class BraxStartLog : MonoBehaviour
             if (File.Exists(sciezka))
             {
                 var all = File.ReadAllLines(sciezka);
-                if (all.Length > 0 && !all[all.Length - 1].Contains(" OK") && !all[all.Length - 1].Contains(" obszar wczytany"))
+                // 5.12 (właściciel: „telefon odpala normalnie, tylko wywala przy PULS i Salon”): zamknięcie W TRAKCIE GRY też jest
+                // pokazywane — ostatni wiersz inny niż OK / pauza / koniec = gra nie zamknęła się sama (wiersze „6 gra” niżej mówią gdzie)
+                string ost = all.Length > 0 ? all[all.Length - 1] : "";
+                if (all.Length > 0 && !ost.EndsWith(" OK") && !ost.Contains(" OK ·") && !ost.Contains(" PAUZA") && !ost.Contains(" KONIEC"))
                 {
                     int od = Mathf.Max(0, all.Length - 7);
-                    poprzedni = "POPRZEDNI START SIĘ NIE UDAŁ. OSTATNIE ETAPY:\n" + string.Join("\n", all, od, all.Length - od);
+                    bool wGrze = System.Array.Exists(all, w => w.Contains(" OK"));
+                    poprzedni = (wGrze ? "POPRZEDNIA GRA ZAMKNĘŁA SIĘ SAMA. OSTATNIE WPISY:\n" : "POPRZEDNI START SIĘ NIE UDAŁ. OSTATNIE ETAPY:\n") +
+                                string.Join("\n", all, od, all.Length - od);
                 }
             }
             else
@@ -93,6 +98,32 @@ public sealed class BraxStartLog : MonoBehaviour
         };
         if (poprzedni != null) pokazDo = Time.realtimeSinceStartup + 25f;
     }
+
+    // 5.12: co 3 s w grze — wpis, gdy gracz jest przy innym podpisanym miejscu albo pamięć zmieniła się o 48 MB: miejsce, x/z,
+    // pamięć (z każdym wpisem), tekstury w pamięci i ile ich chce streaming. Po zamknięciu w trakcie gry następny start pokazuje
+    // ostatnie wpisy (bez kabla i logcatu: widać, przy czym i z jaką pamięcią gra się zamknęła — PULS, Salon).
+    // Wyjście z gry do tła = PAUZA (zamknięcie aplikacji z listy ostatnich nie jest awarią).
+    static BraxGymPlayer graczLog; static float szukajGracza;
+    float nastPuls; string ostatnieMiejsce = ""; long ostatniaPamiec = -1;
+
+    void Update()
+    {
+        float t = Time.realtimeSinceStartup;
+        if (t < nastPuls) return;
+        nastPuls = t + 3f;
+        if (!Ready() || wiersze.Count > 3000) return;
+        if (!graczLog && t >= szukajGracza) { szukajGracza = t + 5f; graczLog = FindAnyObjectByType<BraxGymPlayer>(); }
+        var p = graczLog ? graczLog.transform.position : Vector3.zero;
+        string miejsce = graczLog ? BraxZgloszenie.Miejsce(graczLog, p) : "";
+        long mem = (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver()) / (1024 * 1024);
+        if (miejsce == ostatnieMiejsce && ostatniaPamiec >= 0 && System.Math.Abs(mem - ostatniaPamiec) < 48) return;
+        ostatnieMiejsce = miejsce; ostatniaPamiec = mem;
+        Etap("6 gra · " + (miejsce.Length > 0 ? miejsce : "-") + " · x " + p.x.ToString("F0") + " z " + p.z.ToString("F0") +
+             " · tekstury " + (Texture.currentTextureMemory / 1048576UL) + " MB (streaming chce " + (Texture.desiredTextureMemory / 1048576UL) + ")");
+    }
+
+    void OnApplicationPause(bool pauza) { if (Ready()) Etap(pauza ? "PAUZA (gra w tle)" : "WZNOWIENIE"); }
+    void OnApplicationQuit() { Etap("KONIEC"); }
 
     IEnumerator PoKlatce(string scena)
     {

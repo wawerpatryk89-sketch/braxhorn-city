@@ -46,6 +46,11 @@ public static class BraxChampionsExplorer
         // depth, its error grows as z^2 / near - the near plane 0.5 in the open (0.25 before, the camera's default) halves it, the
         // same as Miasto R1 since 18.11 (BraxR1Obraz); by a wall the camera still goes to 0.15 (BraxClaudeKamera)
         var kameraBlisko = camera.gameObject.AddComponent<BraxClaudeKamera>(); kameraBlisko.daleko = .5f;
+        // 5.12 the frame's colour as the owner's colour rule of 31.10 ("lekki grading: nasycenie +10…+20 %, kontrast +5…+10 %, bez
+        // tintu; jedyny post-process, bez bloomu") - the same pass and numbers as the Osiedle and Miasto R1 (BraxClaudeKolor)
+        var kolor = camera.gameObject.AddComponent<BraxClaudeKolor>();
+        kolor.shader = Shader.Find("Braxhorn/OsiedleKolor"); kolor.nasycenie = 1.15f; kolor.kontrast = 1.06f;
+        if (!kolor.shader) BraxBuildQuality.Warn("DO POPRAWKI KOLOR_KADRU brak shadera Braxhorn/OsiedleKolor - kadr bez korekty koloru");
         // owner 10.11 09:07 "stały problem": the game graphics modes cut the view at 170-540 m, buildings popped in
         camera.gameObject.AddComponent<BraxChampionsZasiegWidzenia>();
         // Brax receives the same world light as the surroundings. Camera-attached
@@ -373,6 +378,39 @@ public static class BraxChampionsExplorer
         sun.shadowStrength = .67f; sun.shadowBias = .05f; sun.shadowNormalBias = .4f; RenderSettings.sun = sun;
         QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowDistance = 60;
         QualitySettings.shadowResolution = ShadowResolution.Medium; QualitySettings.shadowCascades = 2;
+        JednoSwiatlo(sun);
+    }
+
+    // 5.12 (owner: "zrób wszystko tak jak powinno być, jak to robią duże gry", "zależy mi na jak najwyższym realizmie"): ONE light
+    // for every shader of the region. Until now the region's own surfaces (Braxhorn/ChampionsPBR: buildings, paving, cars,
+    // furniture) had a sun of their own, 2.4/pi x _SunColor (a white surface facing it 0.73) and a sky of their own (0.65 x
+    // _SkyColor: 0.27 on an up-facing white surface), while the sand, grass, sea, Brax and the people (Unity's sun) had 1.08
+    // (1.02) and an ambient of 0.34: the sand by the promenade 35 % brighter than the paving next to it at the same albedo.
+    // And the shadow strength 0.67 left a third of the sun in every shadow (lit : shade 1.8 : 1 - washed-out shadows).
+    // Now (linear luminance of a white surface): the sun 1.0 facing it, the sky 0.30 on an up-facing surface, for every shader
+    // (BraxChampionsSwiatlo scales ChampionsPBR's own constants to the same numbers); shadows 0.9 (lit : shade 2.9 : 1 on the
+    // ground, a sunny day; 1.0 = physical, 0.9 keeps the shadow edges' aliasing soft on a phone). 18 % grey in the sun = the
+    // photo's middle grey; a white wall facing the sun does not burn out. Hues of the sun and the sky unchanged.
+    public const float SloncePion = 1f, NieboGora = .30f, SilaCieni = .9f;
+    const float PbrSlonce = 2.4f, PbrNiebo = .65f;                                   // ChampionsPBR's defaults (_SunIntensity, _AmbientIntensity)
+    static readonly Color PbrBarwaSlonca = new Color(1f, .98f, .94f), PbrBarwaNieba = new Color(.60f, .68f, .78f);   // its _SunColor, _SkyColor
+    static float Lum(Color linear) => .2126f * linear.r + .7152f * linear.g + .0722f * linear.b;
+
+    static void JednoSwiatlo(Light sun)
+    {
+        sun.intensity = SloncePion / Lum(sun.color.linear);
+        sun.shadowStrength = SilaCieni;
+        // Unity's ambient (Standard and surface shaders): the trilight's sky brought to NieboGora, the horizon and the ground
+        // by the same factor (their hues and ratios kept)
+        float k = NieboGora / Lum(RenderSettings.ambientSkyColor.linear);
+        RenderSettings.ambientSkyColor = (RenderSettings.ambientSkyColor.linear * k).gamma;
+        RenderSettings.ambientEquatorColor = (RenderSettings.ambientEquatorColor.linear * k).gamma;
+        RenderSettings.ambientGroundColor = (RenderSettings.ambientGroundColor.linear * k).gamma;
+        var sw = sun.gameObject.AddComponent<BraxChampionsSwiatlo>();
+        sw.slonce = SloncePion / (PbrSlonce / Mathf.PI * Lum(PbrBarwaSlonca.linear));
+        sw.otoczenie = NieboGora / (PbrNiebo * Lum(PbrBarwaNieba.linear));
+        Debug.Log("A1_SWIATLO sun=" + sun.intensity.ToString("F3") + " shadows=" + SilaCieni.ToString("F2") + " ambientScale=" + k.ToString("F3") +
+                  " ChampionsPBR sun x" + sw.slonce.ToString("F3") + " sky x" + sw.otoczenie.ToString("F3") + " (one light for every shader, 5.12)");
     }
 
     static T[] All<T>(Scene scene) where T : Component => scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<T>(true)).ToArray();

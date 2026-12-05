@@ -97,6 +97,9 @@ Shader "Braxhorn/ChampionsPBR"
             float _OcclusionMap_texCoord, _EmissionMap_texCoord;
             half4 _Color, _SunColor, _SkyColor, _GroundColor, _EmissionColor;
             float4 _SunDirection;
+            // 5.12 one light for the whole region (BraxChampionsSwiatlo): x scales this shader's sun, y its sky and ground light so
+            // they equal the scene's real sun and ambient that light every other shader; 0 = not set (as before, x 1)
+            float4 _ChampionsSwiatlo;
             half _BumpScale, _NormalEncoding, _Roughness, _Metallic, _UseARMForAO;
             half _OcclusionStrength, _Cutoff, _AlphaClip, _Transparent, _VertexTint;
             half _SunIntensity, _AmbientIntensity, _ReflectionStrength;
@@ -266,9 +269,10 @@ Shader "Braxhorn/ChampionsPBR"
                 float shadowZ = dot(_WorldSpaceCameraPos.xyz - i.worldPos, UNITY_MATRIX_V[2].xyz);
                 sunShadow = saturate(sunShadow + UnityComputeShadowFade(UnityComputeShadowFadeDistance(i.worldPos, shadowZ)));
                 #endif
+                half2 swiatlo = _ChampionsSwiatlo.x > 0 ? (half2)_ChampionsSwiatlo.xy : half2(1,1);
                 half3 direct = (diffuse+specular) * WorkingColour(_SunColor.rgb)
-                             * (_SunIntensity * nl * saturate(i.baked.x) * sunShadow);
-                half3 sky = WorkingColour(_SkyColor.rgb), ground = WorkingColour(_GroundColor.rgb);
+                             * (_SunIntensity * swiatlo.x * nl * saturate(i.baked.x) * sunShadow);
+                half3 sky = WorkingColour(_SkyColor.rgb) * swiatlo.y, ground = WorkingColour(_GroundColor.rgb) * swiatlo.y;
                 half3 ambient = lerp(ground,sky,n.y*.5+.5) * _AmbientIntensity;
                 half3 colour = direct + albedo*(1-metallic)*ambient*ambientAO;
                 #ifdef VERTEXLIGHT_ON

@@ -65,7 +65,7 @@ public static class BraxZgloszenie
     }
 
     // najbliższe podpisane miejsce: mapa rejonu (podpisy) albo punkt podróży, do 60 m
-    static string Miejsce(BraxGymPlayer g, Vector3 p)
+    internal static string Miejsce(BraxGymPlayer g, Vector3 p)
     {
         string best = ""; float bd = 60f * 60f;
         var m = BraxMapa.Aktywna;

@@ -41,18 +41,7 @@ public sealed class BraxGrafika : MonoBehaviour
         natH = Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.height;
         // Telefon: domyślnie NISKA (audyt 31.10: 1.1 GB tekstur, część z .glb nieskompresowana — limit mip ½ przed pierwszą
         // sceną = ¼ pamięci tekstur; bez cieni w czasie rzeczywistym). ŚREDNIA / WYSOKA do wybrania w MENU i zapamiętane,
-        // ale na telefonie żaden tryb nie zdejmował limitu tekstur (Mip; do 5.12) — zapamiętany wybór nie mógł zamknąć gry na starcie.
-        // 5.12 (właściciel: „cokolwiek robisz nie może być utraty jakości materiałów”, „parametry ustawienie perfekcyjne na
-        // rysowanie, cienie, odbicia” — wzór dla całej gry): jak Miasto R1 od 9.11 (ZASADA-1 A.4) — streaming mipmap na telefonie
-        // z budżetem wg pamięci (1024 MB przy ≥ 6 GB RAM, inaczej 640 MB), redukcja najwyżej o 2 poziomy. To on pilnuje pamięci
-        // tekstur, nie połowa rozdzielczości w każdym trybie (Mip).
-        if (Application.isMobilePlatform && SystemInfo.supportsMipStreaming)
-        {
-            QualitySettings.streamingMipmapsActive = true;
-            QualitySettings.streamingMipmapsAddAllCameras = true;
-            QualitySettings.streamingMipmapsMaxLevelReduction = 2;
-            QualitySettings.streamingMipmapsMemoryBudget = SystemInfo.systemMemorySize >= 6144 ? 1024f : 640f;
-        }
+        // ale na telefonie żaden tryb nie zdejmuje limitu tekstur (Mip) — zapamiętany wybór nie może już zamknąć gry na starcie.
         // build 14 (właściciel 21:42–21:46): domyślnie wg telefonu — Edge 60 Pro / mocna grafika = WYSOKA, moto g86 = ŚREDNIA,
         // < 5 GB RAM = NISKA (BraxProfilTelefonu).
         int domyslny = BraxProfilTelefonu.Domyslny();
@@ -157,15 +146,16 @@ public sealed class BraxGrafika : MonoBehaviour
     // (właściciel 31.10, 21:33: „wypierdala z aplikacji” po APK d260250). Na telefonie MSAA zostaje takie, jak w buildzie.
     // Limit mip tekstur tylko przy zmianie wartości: każde przypisanie przeładowuje wszystkie tekstury sceny z dysku
     // (na telefonie z 4 GB to skok pamięci i zamknięcie aplikacji). Na start ustawiany przed pierwszą sceną (BeforeSceneLoad).
-    // (31.10 – 5.12) Telefon: tekstury zawsze w połowie rozdzielczości, w każdym trybie (audyt miasta 31.10: zapisany wybór ŚREDNIA dawał przy
+    // Telefon: tekstury zawsze w połowie rozdzielczości, w każdym trybie (audyt miasta 31.10: zapisany wybór ŚREDNIA dawał przy
     // kolejnym starcie pełne tekstury = znowu zamykanie gry; zmiana limitu w menu przeładowywała wszystkie tekstury naraz).
     // Limit ustawiony raz przed pierwszą sceną i nigdy nie zmieniany na telefonie. Pełne tekstury wrócą po podziale miasta na paczki.
-    // 5.12 (owner: „nie może być utraty jakości materiałów”): the forced half on the phone in EVERY mode is gone - as Miasto R1
-    // since 9.11 (owner 17:42 „ma być jak najlepsza jakość”, ZASADA-1 B.4: full resolution in Średni / Wysoki, mip 1 only in
-    // Niski). The phone's texture memory is held by the mip streaming budget (Awake). Set before the first scene, changed only
-    // when the player changes the mode in the MENU.
+    // 5.12: full textures on the phone in ŚREDNIA / WYSOKA (as Miasto R1 since 9.11, ZASADA-1 B.4) are HELD BACK: the owner
+    // 5.12 „telefon odpala normalnie, tylko wywala przy PULS i Salon” - the game already runs out at those two places with half
+    // textures, full ones are up to 4x the texture memory. First the crash (PULS and Salon read on approach, the session log
+    // BraxStartLog shows where the previous game ended and with how much memory), then full textures with a measurement.
     static void Mip(int n)
     {
+        if (Application.isMobilePlatform) n = Mathf.Max(n, 1);
         if (QualitySettings.globalTextureMipmapLimit != n) QualitySettings.globalTextureMipmapLimit = n;
     }
     static void Msaa(int n)
