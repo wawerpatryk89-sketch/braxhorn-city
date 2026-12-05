@@ -22,7 +22,7 @@ class Rywal(unittest.TestCase):
         self.assertIn('"WYGRAŁEŚ " + ty + " : " + on + "!"', K)
 
     def test_his_ball(self):
-        body = K[K.index("void RzutRywala()"):K.index("// ---------------- punktacja")]
+        body = K[K.index("void RzutRywala()"):K.index("void Status()")]
         self.assertIn("hak = pelnyStojak && poziom > 0 ? 2 : 0;", body)                 # a hook into the pocket on a full rack
         self.assertIn(": sx / ile;", body)                                               # the middle of the pins left on a spare
         self.assertIn("var celPkt = new Vector3(cx - zjazd, f.y, f.z + glowa);", body)   # aimed where the hook takes it from
