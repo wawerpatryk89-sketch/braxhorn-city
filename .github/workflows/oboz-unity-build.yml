@@ -3,7 +3,7 @@ name: Obóz — Unity 6 APK do testu
 on:
   # Owner-requested start only; final camp verification uses scene-only; normal source commits do not build an APK.
   push:
-    branches: [gpt/oboz, run/oboz-apk-20261105-0650]
+    branches: [gpt/oboz, run/oboz-apk-20261105-0650, codex/oboz-przebudowa-pbr-20261105]
     paths: [unity-tools/oboz/build-request.json, .github/workflows/oboz-unity-build.yml]
   workflow_dispatch:
     inputs:
@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   android-oboz:
-    if: github.ref == 'refs/heads/gpt/oboz' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/oboz-realny-kompaktowy-20261105') || (github.event_name == 'push' && github.ref == 'refs/heads/run/oboz-apk-20261105-0650') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105' && inputs.first_install != true && inputs.quality_review != true && (inputs.content_action == 'none' || inputs.content_action == ''))
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105' && github.event.before == 'e57cd578f6b81d2ee1607194981eb35d1c470c08' && github.event.head_commit.message == 'Owner one-time APK request 20261205-015706 after source QA 47464203981') || github.ref == 'refs/heads/gpt/oboz' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/oboz-realny-kompaktowy-20261105') || (github.event_name == 'push' && github.ref == 'refs/heads/run/oboz-apk-20261105-0650') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105' && inputs.first_install != true && inputs.quality_review != true && (inputs.content_action == 'none' || inputs.content_action == ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:

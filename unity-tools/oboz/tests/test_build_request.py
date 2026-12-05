@@ -56,6 +56,22 @@ class BuildRequestTests(unittest.TestCase):
                 with self.assertRaises(ValueError): self.run_request()
                 self.request[key] = original
 
+    def test_exact_reviewed_one_off_and_replay_rejection(self):
+        base = 'e57cd578f6b81d2ee1607194981eb35d1c470c08'
+        self.request.update(request='oboz-owner-apk-20261205-015706', sourceBaseCommit=base, firstInstall=False)
+        ctx = dict(ref='refs/heads/codex/oboz-przebudowa-pbr-20261105', before_sha=base, parent_sha=base)
+        self.assertFalse(self.run_request(**ctx))
+        for bad in (dict(before_sha='c'*40), dict(parent_sha='c'*40)):
+            with self.assertRaises(ValueError):
+                self.run_request(**dict(ctx, **bad))
+        self.previous = dict(self.request)
+        with self.assertRaises(ValueError):
+            self.run_request(**ctx)
+        self.previous = dict(request='owner-request-old')
+        self.request['request'] = 'another-request'
+        with self.assertRaises(ValueError):
+            self.run_request(**ctx)
+
     def test_manual_dispatch_keeps_explicit_first_install_input(self):
         self.previous = None
         self.assertFalse(self.run_request(event='workflow_dispatch'))
