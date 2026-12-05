@@ -51,6 +51,10 @@ public sealed class BraxObozWalka : MonoBehaviour
         public readonly bool[] Armed={true,true,true,true};
         public Vector3[] BlendPositions;
         public Quaternion[] BlendRotations;
+        public Vector3 BlendRootPosition;
+        public Quaternion BlendRootRotation;
+        public float AiGuardTime;
+        public bool AiSawAttack;
         public readonly Vector3[] Previous=new Vector3[4];
         public readonly Vector3[] Current=new Vector3[4];
         public readonly bool[] ContactNow=new bool[4];
@@ -352,6 +356,8 @@ public sealed class BraxObozWalka : MonoBehaviour
         {f.BlendPositions=new Vector3[bones.Length];f.BlendRotations=new Quaternion[bones.Length];}
         for(int k=0;k<bones.Length;k++)
         {f.BlendPositions[k]=bones[k].localPosition;f.BlendRotations[k]=bones[k].localRotation;}
+        f.BlendRootPosition=poza[i].transform.localPosition;
+        f.BlendRootRotation=poza[i].transform.localRotation;
         if(!CalibrateClip(i,id)||(attack&&!CalibrateStrike(i,id)))
         {
             // Calibration sampled the rig; restore the last valid pose.
@@ -508,8 +514,15 @@ public sealed class BraxObozWalka : MonoBehaviour
         var mode=rodzaj==Rodzaj.Trening?Tryby[tryb]:CampTraining.Spar;
         Vector3 toward=Vector3.ProjectOnPlane(aktor[0].position-aktor[1].position,Vector3.up);
         float distance=toward.magnitude/K;
-        f.AiDelay-=dt;
-        f.Guard=mode==CampTraining.Block || (mode==CampTraining.Spar && fighters[0].Attack && f.AiDelay<0f && los.NextDouble()<.12);
+        f.AiDelay-=dt;f.AiGuardTime=Mathf.Max(0f,f.AiGuardTime-dt);
+        if(mode==CampTraining.Spar&&fighters[0].Attack&&!f.AiSawAttack&&los.NextDouble()<.32)
+        {
+            f.AiGuardTime=.45f+(float)los.NextDouble()*.35f;
+            f.Low=los.NextDouble()<.28;
+        }
+        f.AiSawAttack=fighters[0].Attack;
+        f.Guard=mode==CampTraining.Block||(mode==CampTraining.Spar&&f.AiGuardTime>0f);
+        if(!f.Guard)f.Low=false;
         Vector3 d=Vector3.zero;
         if(mode!=CampTraining.Bag && mode!=CampTraining.Block && !f.Guard)
         {
@@ -551,6 +564,8 @@ public sealed class BraxObozWalka : MonoBehaviour
         if(f.BlendTime<1f&&f.BlendPositions!=null)
         {
             float w=Mathf.SmoothStep(0f,1f,f.BlendTime);
+            poza[i].transform.localPosition=Vector3.Lerp(f.BlendRootPosition,poza[i].transform.localPosition,w);
+            poza[i].transform.localRotation=Quaternion.Slerp(f.BlendRootRotation,poza[i].transform.localRotation,w);
             var bones=kosciWalki[i];
             for(int k=0;k<bones.Length;k++)
             {
@@ -729,7 +744,6 @@ public sealed class BraxObozWalka : MonoBehaviour
             return;
         }
         if(countdown>0f){countdown-=dt;Status(countdown>0f?Mathf.CeilToInt(countdown).ToString():"WALKA!",.25f);return;}
-        UpdateFightAxis(dt);
         for(int i=0;i<2;i++)if(!Busy(fighters[i]))Face(i);
         PlayerInput(dt);Ai(dt);
         for(int i=0;i<2;i++)if(!Busy(fighters[i]))Face(i);
