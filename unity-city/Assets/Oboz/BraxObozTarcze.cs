@@ -484,38 +484,50 @@ public sealed class BraxObozTarcze : MonoBehaviour
         IK(nogaP[0], nogaP[1], nogaP[2], sP, nogaP[1].position + przodN * .5f * K); nogaP[2].rotation = rP;
     }
 
-    // The existing rack is not moved. Generate one rigid training shield from
-    // the same leather materials; no new material or change to the camp scenery.
+    // Reuse the existing red model, leaving the rack originals unchanged.
     Transform UtworzTarcze()
     {
         if(!tarczaL)return null;
-        Material black=null,red=null;
+        // Reuse the owner's original red Thai-pad model, including its mesh,
+        // UVs, PBR leather and black backing. Never regenerate the cushion.
+        Material originalHandle=null;bool originalRed=false;
         foreach(var renderer in tarczaL.GetComponentsInChildren<Renderer>(true))
         foreach(var material in renderer.sharedMaterials)
         {
             if(!material)continue;
-            if(material.name.Contains("skora_czarna"))black=material;
-            if(material.name.Contains("skora_czerwona")||material.name.Contains("skora_bordo"))red=material;
+            if(material.name.Contains("skora_czerwona"))originalRed=true;
+            if(material.name.Contains("stal_czarna"))originalHandle=material;
         }
-        // Prefer the existing burgundy leather used by the yard kick shield.
-        if(transform.parent)
+        if(!originalRed||!originalHandle)
         {
-            foreach(var renderer in transform.parent.GetComponentsInChildren<Renderer>(true))
-            foreach(var material in renderer.sharedMaterials)
-                if(material&&material.name.Contains("skora_bordo"))red=material;
+            Debug.LogError("BRAX_CAMP_PADS original red pad or handle material missing");
+            return null;
         }
-        if(!black||!red)return null;
-        var root=new GameObject("NYXA · jedna tarcza treningowa").transform;
+        var root=new GameObject("NYXA · oryginalna czerwona tarcza").transform;
         root.SetParent(transform,false);
         root.localScale=Vector3.one;
-        // Rounded rectangular black leather body and contrasting front panel.
-        DodajPoduszke(root,"Czarna skóra",black,ShieldHalfWidth,ShieldHalfHeight,.005f,ShieldFace-.006f,.035f);
-        DodajPoduszke(root,"Panel skórzany",red,.132f,.225f,ShieldFace-.006f,ShieldFace,.026f);
+        // Original pad dimensions are 21 x 40 cm. Only the previously agreed
+        // width and height are adjusted for two hands; thickness is unchanged.
+        var model=Instantiate(tarczaL.gameObject,root,false).transform;
+        model.name="Oryginalny model czerwonej tarczy";
+        model.localRotation=Quaternion.identity;
+        model.localScale=new Vector3(2f*ShieldHalfWidth/.21f,2f*ShieldHalfHeight/.40f,1f);
+        model.localPosition=Vector3.up*(.11f*K*model.localScale.y);
+        foreach(var renderer in model.GetComponentsInChildren<Renderer>(true))
+        {
+            bool oldHandle=false;
+            foreach(var material in renderer.sharedMaterials)
+                if(material&&material.name.Contains("stal_czarna"))oldHandle=true;
+            // Hide only the copied single-hand metal handle. Leave rack
+            // originals, red leather, backing and all their materials intact.
+            if(oldHandle)renderer.enabled=false;
+        }
+        foreach(var col in model.GetComponentsInChildren<Collider>(true))col.enabled=false;
         for(int sign=-1;sign<=1;sign+=2)
         {
             float x=sign*GripX;
-            DodajUchwyt(root,black,new Vector3(x,-.067f,GripZ),new Vector3(x,.067f,GripZ),.014f);
-            for(int y=-1;y<=1;y+=2)DodajUchwyt(root,black,new Vector3(x,y*.067f,GripZ),new Vector3(x,y*.067f,.009f),.012f);
+            DodajUchwyt(root,originalHandle,new Vector3(x,-.067f,GripZ),new Vector3(x,.067f,GripZ),.014f);
+            for(int y=-1;y<=1;y+=2)DodajUchwyt(root,originalHandle,new Vector3(x,y*.067f,GripZ),new Vector3(x,y*.067f,.04f),.012f);
         }
         return root;
     }
@@ -529,49 +541,6 @@ public sealed class BraxObozTarcze : MonoBehaviour
         go.transform.localScale=new Vector3(radius*2f,(b-a).magnitude*.5f,radius*2f)*K;
         go.GetComponent<Renderer>().sharedMaterial=mat;
         var col=go.GetComponent<Collider>();if(col){col.enabled=false;Destroy(col);}
-    }
-
-    static void DodajPoduszke(Transform root,string label,Material mat,float w,float h,float back,float face,float radius)
-    {
-        var vertices=new System.Collections.Generic.List<Vector3>();
-        var uv=new System.Collections.Generic.List<Vector2>();
-        var tris=new System.Collections.Generic.List<int>();
-        const int steps=8;int count=4*(steps+1);
-        var outline=new System.Collections.Generic.List<Vector2>();
-        for(int q=0;q<4;q++)
-        {
-            float cx=(q==0||q==3?1:-1)*(w-radius);
-            float cy=(q==0||q==1?1:-1)*(h-radius);
-            for(int i=0;i<=steps;i++)
-            {
-                float angle=(q*90f+i*90f/steps)*Mathf.Deg2Rad;
-                outline.Add(new Vector2(cx+radius*Mathf.Cos(angle),cy+radius*Mathf.Sin(angle)));
-            }
-        }
-        // Separate cap vertices preserve flat front normals and continuous leather UVs.
-        for(int cap=0;cap<2;cap++)
-        {
-            int offset=vertices.Count;float z=cap==0?back:face;
-            vertices.Add(new Vector3(0,0,z)*K);uv.Add(new Vector2(.5f,.5f));
-            foreach(var p in outline){vertices.Add(new Vector3(p.x,p.y,z)*K);uv.Add(new Vector2(p.x/(2*w)+.5f,p.y/(2*h)+.5f));}
-            for(int i=0;i<count;i++)
-            {
-                int a=offset+1+i,b=offset+1+(i+1)%count;
-                tris.Add(offset);tris.Add(cap==0?b:a);tris.Add(cap==0?a:b);
-            }
-        }
-        for(int i=0;i<count;i++)
-        {
-            Vector2 a=outline[i],b=outline[(i+1)%count];int o=vertices.Count;
-            vertices.Add(new Vector3(a.x,a.y,back)*K);vertices.Add(new Vector3(b.x,b.y,back)*K);
-            vertices.Add(new Vector3(b.x,b.y,face)*K);vertices.Add(new Vector3(a.x,a.y,face)*K);
-            uv.Add(Vector2.zero);uv.Add(Vector2.right);uv.Add(Vector2.one);uv.Add(Vector2.up);
-            tris.Add(o);tris.Add(o+1);tris.Add(o+2);tris.Add(o);tris.Add(o+2);tris.Add(o+3);
-        }
-        var mesh=new Mesh{name=label};mesh.SetVertices(vertices);mesh.SetUVs(0,uv);mesh.SetTriangles(tris,0);
-        mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
-        var go=new GameObject(label);go.transform.SetParent(root,false);
-        go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=mat;
     }
 
     void UstawJednaTarcze(Cios c,float f)
