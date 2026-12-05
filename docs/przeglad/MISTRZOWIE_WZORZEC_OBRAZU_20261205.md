@@ -69,8 +69,32 @@ BRAK ŚRODKÓW bez zapłaty, wyciąg 40 operacji, kwota obok MENU (zmiana +/− 
 | kład | 150 zł / 30 min | `BraxChampionsKlad.cs` |
 | bilard | 40 zł / godzinę stołu | `BraxChampionsBilard.cs` |
 | kręgle | 25 zł / gra | `BraxChampionsKregle.cs` |
-| Auto BRAXHORN, helikopter BRAXHORN | własne gracza — bez opłat | |
+| auta (każde jeżdżące: Revuelto, kolekcja, klasyki, stajnia PRL) | kupno za cenę rynkową, potem własne na zawsze: Revuelto 2 900 000, 918 Spyder 6 500 000, R8 890 000, Challenger 360 000, klasyki 25 000–140 000 | `Claude/Runtime/BraxGaraz.cs`, `BraxChampionsCar.cs` |
+| przelot helikopterem BRAXHORN | 18 000 zł za lot | `BraxChampionsHelikopter.cs` |
+| hotel Sobczak | 690 zł / doba, karta do jednego pokoju, przedłużenie | `BraxChampionsHotel.cs` |
+| kino: gala na żywo | 45 zł | `BraxChampionsKino.cs` |
+| zakłady BRAXHORN BET | stawka 10–50 000 zł, podatek 12 % od stawki, 10 % od wygranej ponad 2 280 zł, max 1 000 000 zł | `BraxChampionsBukmacher.cs` |
 
-Do zrobienia: kupno aut w salonie (tylko kupione można prowadzić), pokój w hotelu (recepcja, klucz do drzwi), bukmacher
-(zakłady na gale na arenach), gale na arenach w telewizorach i w kinie o stałych godzinach, bilard 8-bil z przeciwnikiem,
-kręgle z przeciwnikami, wnętrze jachtu.
+## 5. Rozgrywki (commity 5d75a25, 1b86eed, 0a45512)
+
+- **Bilard**: 8-bil wg zasad WPA z rywalem (komputer: łatwy / średni / mistrz) albo trening; zasady na ekranie; linia celowania
+  z bilą-duchem i torem bili; podkręcenie (góra / dół / boki); prawdziwe tarcie sukna (poślizg, toczenie, cofnięcie, przebitka);
+  faule → biała w ręce rywala; prawdziwy stojak 8-bil; widok z góry bez postaci.
+- **Kręgle**: rywal na tym samym torze rzuca swoją ramkę po Twojej, wyższy wynik wygrywa; zasady na ekranie; DOUBLE, TURKEY;
+  krzywa podkręcenia rysowana na torze.
+- **Gale BRAXHORN**: piątek i niedziela 20:00, 5 walk (walka wieczoru 5 rund), ta sama karta i wyniki na każdym telefonie (jak
+  LOTOTO), transmisja w każdym włączonym telewizorze, na ekranach BET i w kinie; tryb oglądania (OGLĄDAJ TV, USIĄDŹ I OGLĄDAJ).
+- **Bukmacher BRAXHORN BET**: kursy z marżą 7 %, typ zwycięzcy i sposobu (KO/TKO, poddanie, decyzja), pojedyncze i AKO,
+  rozliczenie przy kasie po gali.
+
+## 6. Kolor kadru (commit ea6a077)
+
+Sprawdzone: przejście Osiedla i R1 (nasycenie ×1,15 dla wszystkich kolorów, kontrast ×1,06 liniowo) przepala kolory już nasycone
+i obcina 2,8 % najjaśniejszych i najciemniejszych pikseli. W Mistrzach: nasycenie jak „vibrance” (przygaszone kolory więcej,
+nasycone prawie nic, średnio +15 %), kontrast krzywą S bez obcinania, dithering przeciw pasom na niebie (`ChampionsKolor.shader`).
+Do przeniesienia do R1 i na Osiedle.
+
+## 7. Dalej
+
+Wnętrze jachtu z kodu (materiały Poly Haven), dół wieżowców, odbicia we wnętrzach (sondy), upływ czasu na budynkach,
+przyczyna zamykania gry przy PULS i Salonie (po zrzucie z dziennika gry i raporcie APK).
