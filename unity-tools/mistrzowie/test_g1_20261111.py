@@ -135,7 +135,7 @@ class G1Tests(unittest.TestCase):
             self.assertRegex(inst, '"' + f['plik'] + r'": "[0-9a-f]{64}"')
         self.assertIn('install_kino_films.py', (ROOT / '.github/workflows/mistrzowie-apk.yml').read_text())
         rt = (RT / 'BraxChampionsKino.cs').read_text()
-        self.assertIn('public bool zaDarmo = true;', rt)
+        self.assertIn('public bool zaDarmo = false;', rt)
         self.assertIn('public string baner', rt)
         k = src('BraxChampionsG1Kino.cs')
         self.assertIn('slots.Add(100+i)', k)
