@@ -1,0 +1,32 @@
+{
+ "title": "File:NausetBeach.ogg",
+ "page": "https://commons.wikimedia.org/wiki/File%3ANausetBeach.ogg",
+ "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/NausetBeach.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+ "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Groov3&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Groov3 (page does not exist)\">Groov3</a>",
+ "license": "CC BY-SA 4.0",
+ "source_sha1": "6646bedb6a143e154b62a5ed1a920315abfd6062",
+ "source_bytes": 3940688,
+ "source_duration_seconds": 343.49278911564625,
+ "unity_path": "unity-city/Assets/Source/Mistrzowie/Audio/Morze/morze_fale.ogg",
+ "sha256": "7576fb40ff6486e4d64cf49a14f0301290b5f7737225a69fca1c9e6081c620dc",
+ "duration_seconds": 120.0,
+ "uderzenia": [
+  3.5,
+  8.9,
+  16.7,
+  21.7,
+  27.7,
+  31.7,
+  38.6,
+  48.0,
+  58.4,
+  64.8,
+  69.8,
+  77.6,
+  86.5,
+  93.2,
+  98.1,
+  105.0
+ ],
+ "processing": "ffmpeg: mono, 32 kHz, Vorbis q6, max 120 s; no filters"
+}

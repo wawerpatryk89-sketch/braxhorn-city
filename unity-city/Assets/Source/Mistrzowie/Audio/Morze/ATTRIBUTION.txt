@@ -1,0 +1,11 @@
+BRAXHORN CITY — MIASTO MISTRZÓW — SZUM MORZA (prawdziwe nagranie)
+
+Source work:
+File:NausetBeach.ogg
+https://commons.wikimedia.org/wiki/File%3ANausetBeach.ogg
+Author: Groov3
+License for original and adapted recording: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+Source SHA-1 (Commons): 6646bedb6a143e154b62a5ed1a920315abfd6062
+
+BRAXHORN derivative: morze_fale.ogg (mono, 32 kHz, Vorbis q6, max 120 s, no filters)
+SHA-256: 7576fb40ff6486e4d64cf49a14f0301290b5f7737225a69fca1c9e6081c620dc

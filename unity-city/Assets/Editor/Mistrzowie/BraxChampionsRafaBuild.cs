@@ -28,7 +28,7 @@ public static class BraxChampionsRafaBuild
     public const float PlamaR = 10f, GlebMin = 4.5f, GlebMax = 12f, Odstep = 80f;
     public static int Plamy, Koralowce, Gatunki;
 
-    [Serializable] public sealed class Model { public string plik, rodzaj, przod = "+z", tytul, autor, licencja, url; public float wysokosc_m, dlugosc_m, waga = 1f; }
+    [Serializable] public sealed class Model { public string plik, rodzaj, przod = "+z", tytul, autor, licencja, url, klip; public float wysokosc_m, dlugosc_m, waga = 1f; }
     [Serializable] public sealed class Lista { public Model[] modele; }
 
     static bool Plywa(Model m) => m.rodzaj == "ryba" || m.rodzaj == "plaszczka";
@@ -114,6 +114,8 @@ public static class BraxChampionsRafaBuild
                 if (!Physics.Raycast(new Vector3(p.x, sea, p.y), Vector3.down, out var hit, 60f * K, ~0, QueryTriggerInteraction.Ignore)) continue;
                 pole.Probka(p.x, p.y, out _, out float dnoTu);
                 if (!NaDnie(hit.point.y, dnoTu)) continue;                                    // a quay, a hull, the dredged harbour: not the reef's bed
+                float glebokoscTu = (sea - hit.point.y) / K;
+                if (glebokoscTu < GlebMin || glebokoscTu > GlebMax) continue;
                 // a model by its weight
                 float los2 = R() * sumaWag; var wyb = stoi[0];
                 foreach (var x in stoi) { los2 -= Mathf.Max(.01f, x.m.waga); if (los2 <= 0f) { wyb = x; break; } }
@@ -138,7 +140,11 @@ public static class BraxChampionsRafaBuild
         var gatunki = new List<BraxChampionsRafa.Gatunek>();
         foreach (var (m, g) in plywa)
         {
-            try { var gt = Gatunek(m, g); if (gt != null) { gatunki.Add(gt); Gatunki++; } }
+            try
+            {
+                var gt = string.IsNullOrEmpty(m.klip) ? Gatunek(m, g) : OryginalnyRuch(m, g, root);
+                if (gt != null) { gatunki.Add(gt); Gatunki++; }
+            }
             catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI RAFA " + m.plik + ": " + e.Message); }
         }
         var rafa = root.gameObject.AddComponent<BraxChampionsRafa>();
@@ -150,6 +156,44 @@ public static class BraxChampionsRafaBuild
     {
         { "+z", Quaternion.identity }, { "-z", Quaternion.Euler(0, 180f, 0) }, { "+x", Quaternion.Euler(0, -90f, 0) }, { "-x", Quaternion.Euler(0, 90f, 0) },
     };
+
+    static BraxChampionsRafa.Gatunek OryginalnyRuch(Model m, GameObject prefab, Transform root)
+    {
+        string path = Folder + "/" + m.plik;
+        var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+            .Where(c => !c.name.StartsWith("__preview__") && c.length > 0f).ToArray();
+        var original = clips.FirstOrDefault(c => c.name == m.klip) ?? (clips.Length == 1 ? clips[0] : null);
+        if (!original) throw new InvalidOperationException("Brak animacji w " + path + ": " + m.klip);
+        var pivot = new GameObject(m.tytul);
+        try
+        {
+            pivot.transform.SetParent(root, false);
+            var model = UnityEngine.Object.Instantiate(prefab, pivot.transform, false);
+            model.transform.localRotation = Przody[m.przod] * model.transform.localRotation;
+            var bounds = BraxRegion.Bounds(model);
+            if (bounds.size.z < 1e-5f) throw new InvalidOperationException("Brak długości modelu " + path);
+            model.transform.localScale *= m.dlugosc_m * K / bounds.size.z;
+            model.transform.position += pivot.transform.position - BraxRegion.Bounds(model).center;
+            var animator = model.GetComponentInChildren<Animator>(true);
+            var animation = model.GetComponentInChildren<Animation>(true);
+            var animationRoot = animator ? animator.gameObject : model;
+            if (animator) UnityEngine.Object.DestroyImmediate(animator);
+            if (!animation) animation = animationRoot.AddComponent<Animation>();
+            var clip = UnityEngine.Object.Instantiate(original);
+            clip.name = "ReefSwim"; clip.legacy = true; clip.wrapMode = WrapMode.Loop;
+            string folder = Out + "/Meshes/Rafa";
+            BraxChampionsMeshBatch.Folder(folder);
+            string saved = folder + "/" + Path.GetFileNameWithoutExtension(m.plik) + "_swim.anim";
+            saved = BraxZapisAssetu.Utworz(clip, saved);
+            animation.AddClip(AssetDatabase.LoadAssetAtPath<AnimationClip>(saved), "ReefSwim");
+            animation.clip = animation.GetClip("ReefSwim"); animation.playAutomatically = true;
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+            { renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false; }
+            pivot.SetActive(false);
+            return new BraxChampionsRafa.Gatunek { nazwa = m.tytul, animowany = pivot, predkosc = .55f * K };
+        }
+        catch { UnityEngine.Object.DestroyImmediate(pivot); throw; }
+    }
 
     static Texture Kolor(Material m, out Color c)
     {

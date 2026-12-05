@@ -1,0 +1,15 @@
+BRAXHORN CITY - Miasto Mistrzów: rafa koralowa i ryby (modele 3D na wolnych licencjach)
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+"Coral" - Sandra_s - CC BY 4.0 - https://sketchfab.com/3d-models/coral-c26e47859f0945d69a4e2944ee80b995
+  plik: koral_rozgaleziony.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"coral fish" - polyplant3d - CC BY 4.0 - https://sketchfab.com/3d-models/coral-fish-ea8d002da75a4dd09658b962722279c5
+  plik: ryba_koralowa.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Tropical Fish Acanthurus Xanthopterus" - mRiot - CC BY 4.0 - https://sketchfab.com/3d-models/tropical-fish-acanthurus-xanthopterus-5d3bbc2aa3174b5b8f6753989b122d82
+  plik: pokolec.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Tropical Alien Fish (Animated)" - Jungle Jim - CC BY 4.0 - https://sketchfab.com/3d-models/tropical-alien-fish-animated-5ce80ef3f6fc4e3aa0a074cbe1a03a45
+  plik: ryba_tropikalna.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Betta Splendens" - BlueMesh - CC BY 4.0 - https://sketchfab.com/3d-models/betta-splendens-f4eeb7f50ad24873842bd954ad27d23b
+  plik: bojownik.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Animated Swimming Tropical Fish School Loop" - LasquetiSpice - CC BY 4.0 - https://sketchfab.com/3d-models/animated-swimming-tropical-fish-school-loop-62ccf83b35c744d7b5ffb7be80d4ea99
+  plik: lawica_tropikalna.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)

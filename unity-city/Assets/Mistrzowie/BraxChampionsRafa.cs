@@ -18,6 +18,7 @@ public sealed class BraxChampionsRafa : MonoBehaviour
     public sealed class Gatunek
     {
         public string nazwa;
+        public GameObject animowany;
         public Mesh siatka;                    // head +z, centred, real size (world units)
         public Material[] materialy = new Material[0];
         public bool plaszczka;
@@ -84,6 +85,26 @@ public sealed class BraxChampionsRafa : MonoBehaviour
         foreach (var s in plamy) if ((s - p).sqrMagnitude < zasieg * zasieg) { blisko = true; break; }
         Pokaz(BraxChampionsPodWoda.PodMorzem && blisko);
         ostatnioRyb = 0;
+        // A single original animated school/rig of each type follows the nearest visible patch.
+        if (plamy.Length > 0)
+        {
+            var centre = plamy[0];
+            foreach (var patch in plamy)
+                if ((patch - p).sqrMagnitude < (centre - p).sqrMagnitude) centre = patch;
+            for (int i = 0; i < gatunki.Length; i++)
+            {
+                var model = gatunki[i].animowany;
+                if (!model) continue;
+                if (model.activeSelf != widac) model.SetActive(widac);
+                if (!widac) continue;
+                float radius = 2.2f + i * .7f;
+                float angle = Time.time * gatunki[i].predkosc / radius + i * 2.4f;
+                Vector3 pos = centre + new Vector3(Mathf.Cos(angle) * radius, 1.3f + .27f * i, Mathf.Sin(angle) * radius);
+                pos.y = Mathf.Min(pos.y, powierzchnia - .8f);
+                model.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(new Vector3(-Mathf.Sin(angle), 0f, Mathf.Cos(angle))));
+                ostatnioRyb++;
+            }
+        }
         if (!widac) return;
         float t = Time.time, gora = powierzchnia - .6f;
         foreach (var l in lawice)

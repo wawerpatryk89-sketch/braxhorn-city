@@ -202,7 +202,7 @@ META_TEKSTU = ("fileFormatVersion: 2\nguid: {g}\nTextScriptImporter:\n  external
 
 def zapisz(folder, modele):
     """.meta ze stałym GUID dla każdego GLB, rafa.json i ATTRIBUTION.txt (z listy)."""
-    linie = ["BRAXHORN CITY - Miasto Mistrzów: rafa koralowa i ryby (modele 3D na wolnych licencjach)", ""]
+    linie = ["BRAXHORN CITY - Miasto Mistrzów: rafa koralowa i ryby (modele 3D na wolnych licencjach)", "CC BY 4.0: https://creativecommons.org/licenses/by/4.0/", ""]
     for m in modele:
         linie.append('"%s" - %s - %s - %s' % (m.get("tytul", ""), m.get("autor", ""), m.get("licencja", ""), m.get("url", "")))
         linie.append("  plik: %s (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)" % m.get("plik", ""))

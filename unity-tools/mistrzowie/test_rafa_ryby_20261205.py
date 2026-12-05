@@ -77,6 +77,9 @@ class Rafa(unittest.TestCase):
         # only on the sea bed's own mesh (not a quay, a hull, the dredged harbour)
         self.assertIn("static bool NaDnie(float y, float dnoPola) => Mathf.Abs(y - (dnoPola - BraxChampionsDnoMorza.Pod)) < .6f * K;", BUILD)
         self.assertIn("if (!NaDnie(hit.point.y, dnoTu)) continue;", BUILD)
+        depth = BUILD.index("float glebokoscTu = (sea - hit.point.y) / K;")
+        guard = BUILD.index("if (glebokoscTu < GlebMin || glebokoscTu > GlebMax) continue;", depth)
+        self.assertLess(guard, BUILD.index("UnityEngine.Object.Instantiate(wyb.g)"))
         self.assertIn("public const float GlebMin = 4.5f, GlebMax = 12f", BUILD.replace("PlamaR = 10f, ", ""))
         self.assertIn("r.shadowCastingMode = ShadowCastingMode.Off;", BUILD)
 
@@ -91,7 +94,8 @@ class Rafa(unittest.TestCase):
         self.assertIn("float t = saturate(.5 - z);", RYBA)
         self.assertIn("v.vertex.x += fala * _Amp * _Dl * (.12 + .88 * t * t);", RYBA)
         self.assertIn("v.vertex.y += fala * _Amp * _Szer * s * s;", RYBA)
-        self.assertNotIn("AnimationClip", BUILD + RAFA)
+        self.assertIn("OryginalnyRuch(m, g, root)", BUILD)
+        self.assertIn('animation.clip = animation.GetClip("ReefSwim")', BUILD)
 
     def test_drawn_only_under_the_sea_near_a_reef(self):
         self.assertIn("Pod = pod; PodMorzem = pod && morze;", POD)

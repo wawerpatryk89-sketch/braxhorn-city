@@ -1,0 +1,66 @@
+{
+  "modele": [
+    {
+      "plik": "koral_rozgaleziony.glb",
+      "rodzaj": "koral",
+      "tytul": "Coral",
+      "autor": "Sandra_s",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/coral-c26e47859f0945d69a4e2944ee80b995",
+      "wysokosc_m": 0.7
+    },
+    {
+      "plik": "ryba_koralowa.glb",
+      "rodzaj": "ryba",
+      "tytul": "coral fish",
+      "autor": "polyplant3d",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/coral-fish-ea8d002da75a4dd09658b962722279c5",
+      "dlugosc_m": 0.16,
+      "przod": "+x"
+    },
+    {
+      "plik": "pokolec.glb",
+      "rodzaj": "ryba",
+      "tytul": "Tropical Fish Acanthurus Xanthopterus",
+      "autor": "mRiot",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/tropical-fish-acanthurus-xanthopterus-5d3bbc2aa3174b5b8f6753989b122d82",
+      "dlugosc_m": 0.35,
+      "przod": "+x"
+    },
+    {
+      "plik": "ryba_tropikalna.glb",
+      "rodzaj": "ryba",
+      "tytul": "Tropical Alien Fish (Animated)",
+      "autor": "Jungle Jim",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/tropical-alien-fish-animated-5ce80ef3f6fc4e3aa0a074cbe1a03a45",
+      "dlugosc_m": 0.22,
+      "przod": "-z",
+      "klip": "ArmatureAction"
+    },
+    {
+      "plik": "bojownik.glb",
+      "rodzaj": "ryba",
+      "tytul": "Betta Splendens",
+      "autor": "BlueMesh",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/betta-splendens-f4eeb7f50ad24873842bd954ad27d23b",
+      "dlugosc_m": 0.1,
+      "przod": "+z",
+      "klip": "Take 01"
+    },
+    {
+      "plik": "lawica_tropikalna.glb",
+      "rodzaj": "ryba",
+      "tytul": "Animated Swimming Tropical Fish School Loop",
+      "autor": "LasquetiSpice",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/animated-swimming-tropical-fish-school-loop-62ccf83b35c744d7b5ffb7be80d4ea99",
+      "dlugosc_m": 1.8,
+      "przod": "+z",
+      "klip": "Animation"
+    }
+  ]
+}
