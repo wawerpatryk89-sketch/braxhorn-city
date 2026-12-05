@@ -171,8 +171,16 @@ public sealed class BraxContent : MonoBehaviour
     {
         Ensure();
         if (!Enabled || active == null || active.files == null || string.IsNullOrEmpty(scene)) return 0;
+        // exactly the scene's own: "_scenes_<scene>_" and then only its 32-digit hash (Mistrzowie_G1_Galeria is not ..._Wnetrze)
         string klucz = "_scenes_" + scene.ToLowerInvariant() + "_";
-        foreach (var f in active.files) if (f != null && f.name != null && f.name.ToLowerInvariant().Contains(klucz)) return f.bytes;
+        foreach (var f in active.files)
+        {
+            if (f == null || f.name == null) continue;
+            string n = f.name.ToLowerInvariant(); int i = n.LastIndexOf(klucz, StringComparison.Ordinal);
+            if (i < 0 || !n.EndsWith(".bundle", StringComparison.Ordinal)) continue;
+            string hash = n.Substring(i + klucz.Length, n.Length - i - klucz.Length - ".bundle".Length);
+            if (hash.Length == 32 && hash.All(ch => (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))) return f.bytes;
+        }
         return 0;
     }
 

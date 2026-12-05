@@ -27,7 +27,11 @@ using UnityEngine.SceneManagement;
 //     player is not in goes first and the memory is swept at once; nothing can go -> only an area the player is in or at
 //     (25 m) is read, the others keep their far copy until there is room;
 //   - Android's "low memory" signal (onTrimMemory): for 30 s the same as over the budget;
-//   - every such step in the session log (BraxStartLog "8 pamięć"), so a phone that still closes shows why.
+//   - every such step in the session log (BraxStartLog "8 pamięć"), so a phone that still closes shows why;
+//   - INTERIORS (owner 6.12: "z zewnątrz widać bryły ... jak się wchodzi do środka to ładuje się wnętrze"; "zawsze wczytuje się
+//     ten budynek tylko, do którego chcę wejść"): the gallery's, the towers' lobbies and the apartments' are areas of their
+//     own (BraxChampionsPodzial.Wnetrze) read at 30 m of their building - and only ONE at a time: the one the player walks to
+//     replaces the one he left (the one he stands in stays).
 public sealed class BraxChampionsObszary : MonoBehaviour
 {
     [Serializable]
@@ -36,6 +40,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         public string scena;
         public Bounds granice;
         public float wczytaj = 150f, zwolnij = 280f;
+        public bool wnetrze;                               // 6.12 a building's interior (BraxChampionsPodzial.Wnetrze): one at a time
         [NonSerialized] public bool wczytany, blad;
         [NonSerialized] public float odleglosc;
         [NonSerialized] public long waga;                  // its scene bundle's bytes (the content manifest; 0 = unknown)
@@ -44,7 +49,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         public float Zwolnij => Ciezki ? Mathf.Min(zwolnij, CiezkiZwolnij) : Mathf.Min(zwolnij, wczytaj + ZapasZwolnienia);
     }
     public const long CiezkiBajty = 100L * 1024 * 1024;
-    public const float CiezkiWczytaj = 70f, CiezkiZwolnij = 130f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f;
+    public const float CiezkiWczytaj = 70f, CiezkiZwolnij = 130f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f, ZmianaWnetrza = 5f;
     /// <summary>the memory budget (MB): Unity's reserved memory + the textures may take this much before areas are let go</summary>
     public static int BudzetMb { get; private set; }
     public static long PamiecMb() => (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024);
@@ -163,6 +168,18 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                     doWczytania = null;
                 }
             }
+            // ONE INTERIOR AT A TIME (owner 6.12: "zawsze wczytuje się ten budynek tylko, do którego chcę wejść"): the interior the
+            // player walks to replaces the one he left (the one he stands in stays); a switch only when the new one is clearly
+            // nearer (5 m), so two doors side by side never swap back and forth
+            if (doWczytania != null && doWczytania.wnetrze)
+                foreach (var o in obszary)
+                    if (o != null && o != doWczytania && o.wczytany && o.wnetrze && !Trzymane.Contains(o.scena))
+                    {
+                        if (o.granice.Contains(p) || o.odleglosc <= doWczytania.odleglosc + ZmianaWnetrza) { doWczytania = null; break; }
+                        pilneSprzatanie = true;
+                        BraxStartLog.Etap("8 wnętrze · " + doWczytania.scena + " zamiast " + o.scena, false);
+                        StartCoroutine(Zwolnij(o)); return;
+                    }
             // never two heavy interiors at a time unless the player stands in both: the other one goes first
             if (doWczytania != null && doWczytania.Ciezki)
                 foreach (var o in obszary)

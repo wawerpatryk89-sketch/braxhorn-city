@@ -26,11 +26,18 @@ class Waga(unittest.TestCase):
         self.assertIn('string klucz = "_scenes_" + scene.ToLowerInvariant() + "_";', CONT)
         self.assertIn("o.waga = BraxContent.SceneBytes(o.scena);", OBSZ)
         sceny = re.findall(r'Strefa\("(Mistrzowie_[A-Za-z0-9_]+)"', PODZ)
+        self.assertNotIn("Mistrzowie_G1_Galeria_Wnetrze", sceny)          # (an interior plan, its own test below)
         self.assertIn("Mistrzowie_PULS_Dyskoteka", sceny)
         pliki = json.loads(RAPORT.read_text(encoding="utf-8"))["filesBySize"]
         def waga(s):
+            # as BraxContent.SceneBytes: "_scenes_<scene>_" then only the 32-digit hash (G1_Galeria is never G1_Galeria_Wnetrze)
             k = "_scenes_" + s.lower() + "_"
-            return next((f["bytes"] for f in pliki if k in f["name"].lower()), 0)
+            for f in pliki:
+                n = f["name"].lower(); i = n.rfind(k)
+                if i >= 0 and n.endswith(".bundle") and re.fullmatch(r"[0-9a-f]{32}", n[i + len(k):-len(".bundle")]):
+                    return f["bytes"]
+            return 0
+        self.assertIn('if (hash.Length == 32 && hash.All(ch => (ch >= \'0\' && ch <= \'9\') || (ch >= \'a\' && ch <= \'f\'))) return f.bytes;', CONT)
         prog = 100 * 1024 * 1024
         self.assertIn("public const long CiezkiBajty = 100L * 1024 * 1024;", OBSZ)
         ciezkie = sorted(s for s in sceny if waga(s) >= prog)
@@ -55,9 +62,80 @@ class Waga(unittest.TestCase):
         self.assertGreaterEqual(const(salon, "X0"), gx0)  # the salon's site inside G1's block (x 817..1113)
 
 
+class Wnetrza(unittest.TestCase):
+    """6.12 (owner: "z zewnątrz widać bryły ... jak się wchodzi do środka to ładuje się wnętrze"; "żeby nie było ... w środku
+    pusto"): the gallery's interior is an area of its own, read from 30 m of its facades; the building stays."""
+    G1 = "".join((A / "Editor/Mistrzowie" / n).read_text(encoding="utf-8") for n in
+                 ("BraxChampionsG1.cs", "BraxChampionsG1Kino.cs", "BraxChampionsG1Sklepy.cs", "BraxChampionsG1Lazienki.cs"))
+
+    def test_the_interior_before_its_building(self):
+        w = 'Wnetrze("Mistrzowie_G1_Galeria_Wnetrze", "G1 | GALERIA", "G1 building | structure", new[] { "G1 building |", "G1 site |" }, 30f, 70f),'
+        self.assertIn(w, PODZ)
+        self.assertLess(PODZ.index(w), PODZ.index('Strefa("Mistrzowie_G1_Galeria", "G1 | GALERIA", 150f, 280f, 80000),'))
+        self.assertIn("var wezly = plan.wnetrze ? WezlyWnetrza(main, plan, krawedzie) : Wezly(main, plan);", PODZ)
+        # no far copy for an interior (its building stands round it), and none is demanded
+        self.assertIn("if (!plan.wnetrze)\n        {\n            try { kopia = ZDaleka(", PODZ)
+        self.assertIn("if (!kopia && plan.koniec == null && !plan.wnetrze)", PODZ)
+
+    def test_the_names_match_the_gallery(self):
+        g1 = self.G1
+        self.assertIn('var go=new GameObject("G1 | GALERIA GŁÓWNA + KINO MULTIPLEX', g1)        # the building's root
+        self.assertIn('G1Shell();Flush("G1 building | structure, slabs, facades, roof");', g1)  # its envelope
+        for zostaje in ('Flush("G1 site |', 'Flush("G1 building | the atrium', 'Flush("G1 building | 3D signs', 'Flush("G1 building | roof'):
+            self.assertIn(zostaje, g1)
+        for wnetrze in ('Flush("G1 interior | malls, shops, food court, services");', 'Flush("G1 interior | escalators, lifts, stairs");',
+                        'var kinoRoot=Group(root,"G1 | KINO MULTIPLEX', 'g1Goods=Group(root,"G1 | towar sklepów', 'g1Mirrors=Group(root,"G1 lustra'):
+            self.assertIn(wnetrze, g1)
+        for pre in ("G1 building |", "G1 site |"):
+            for wn in ("G1 interior |", "G1 | KINO MULTIPLEX", "G1 | towar sklepów", "G1 lustra |"):
+                self.assertFalse(wn.startswith(pre))
+
+    def test_parts_inside_the_envelope_references_made_whole(self):
+        s = PODZ[PODZ.index("static List<Transform> WezlyWnetrza("):]
+        s = s[:s.index("\n    }\n")]
+        # the gallery: half a metre in from its envelope; the groups' buildings: the groups half a metre wider
+        self.assertIn("var srodek = plan.grupy != null ? new Bounds(obrys.center, obrys.size + Vector3.one) : new Bounds(obrys.center, obrys.size - new Vector3(1f, 0f, 1f));", s)
+        self.assertIn("if (plan.grupy != null ? Grupa(c) : !Zostaje(c) && Wewnatrz(c)) wybrane.Add(c);", s)
+        self.assertIn("if (dz != null && !Zostaje(dz) && !Zakazany(k.d.transform) && Wewnatrz(k.d.transform) && k.d.GetComponentsInChildren<Renderer>(true).Length == 0)", s)
+        self.assertIn("else { Oddaj(wd); oddane++; }", s)
+        self.assertIn("void Oddaj(Transform x) { wybrane.Remove(x); zakaz.Add(x); }", s)   # what is given back is never taken again
+
+    def test_towers_and_apartments_by_their_interior_groups(self):
+        wie = (A / "Editor/Mistrzowie/BraxChampionsWiezowce.cs").read_text(encoding="utf-8")
+        apt = (A / "Editor/Mistrzowie/BraxChampionsApartments.cs").read_text(encoding="utf-8")
+        self.assertIn('inside=new GameObject("lobby (finished)").transform;inside.SetParent(root,false);', wie)
+        self.assertIn('inside=new GameObject("interior (finished, empty)").transform;inside.SetParent(root,false);', apt)
+        self.assertIn('static readonly string[] Lobby = { "lobby (finished)" }, Mieszkania = { "interior (finished, empty)" };', PODZ)
+        # the groups' names before the plan list (static fields are set in the order they are written)
+        self.assertLess(PODZ.index("static readonly string[] Lobby"), PODZ.index("static readonly Plan[] Plany"))
+        for t in ("T08", "T10", "T12", "T13"):
+            w = 'WnetrzeGrup("Mistrzowie_%s_Wiezowiec_Wnetrze", "%s | ", Lobby),' % (t, t)
+            self.assertIn(w, PODZ)
+            self.assertLess(PODZ.index(w), PODZ.index('Strefa("Mistrzowie_%s_Wiezowiec"' % t))
+        self.assertIn('WnetrzeGrup("Mistrzowie_T09_BraxhornTower_Wnetrze", "T09 | ", Lobby),', PODZ)
+        for t in ("T04", "T05", "T06", "T07"):
+            w = 'WnetrzeGrup("Mistrzowie_%s_Apartamenty_Wnetrze", "%s | APARTAMENTY", Mieszkania),' % (t, t)
+            self.assertIn(w, PODZ)
+            self.assertLess(PODZ.index(w), PODZ.index('Strefa("Mistrzowie_%s_Apartamenty"' % t))
+        self.assertIn("=> new Plan { scena = scena, poczatek = budynek, grupy = grupy, zostaw = new string[0], wczytaj = wczytaj, zwolnij = zwolnij, wnetrze = true };", PODZ)
+        # only invisible things are taken in across a border (a piece of the building never leaves with an interior)
+        self.assertIn("k.d.GetComponentsInChildren<Renderer>(true).Length == 0) { wybrane.Add(k.d.transform); dobrane++; }", PODZ)
+
+    def test_one_interior_at_a_time(self):
+        self.assertIn("return new BraxChampionsObszary.Obszar { scena = plan.scena, granice = gr, wczytaj = plan.wczytaj, zwolnij = plan.zwolnij, wnetrze = plan.wnetrze };", PODZ)
+        self.assertIn("public bool wnetrze;", OBSZ)
+        g = OBSZ[OBSZ.index("if (doWczytania != null && doWczytania.wnetrze)"):]
+        g = g[:g.index("// never two heavy interiors")]
+        self.assertIn("if (o != null && o != doWczytania && o.wczytany && o.wnetrze && !Trzymane.Contains(o.scena))", g)
+        self.assertIn("if (o.granice.Contains(p) || o.odleglosc <= doWczytania.odleglosc + ZmianaWnetrza) { doWczytania = null; break; }", g)
+        self.assertIn("StartCoroutine(Zwolnij(o)); return;", g)
+        self.assertIn("ZmianaWnetrza = 5f;", OBSZ)
+        self.assertIn("public float Wczytaj => Ciezki ? Mathf.Min(wczytaj, CiezkiWczytaj) : wczytaj;", OBSZ)
+
+
 class Straznik(unittest.TestCase):
     def test_heavy_ones_closer_and_never_two(self):
-        self.assertIn("public const float CiezkiWczytaj = 70f, CiezkiZwolnij = 130f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f;", OBSZ)
+        self.assertIn("public const float CiezkiWczytaj = 70f, CiezkiZwolnij = 130f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f, ZmianaWnetrza = 5f;", OBSZ)
         self.assertIn("public float Wczytaj => Ciezki ? Mathf.Min(wczytaj, CiezkiWczytaj) : wczytaj;", OBSZ)
         self.assertIn("public float Zwolnij => Ciezki ? Mathf.Min(zwolnij, CiezkiZwolnij) : Mathf.Min(zwolnij, wczytaj + ZapasZwolnienia);", OBSZ)
         self.assertIn("o.odleglosc < zasieg", OBSZ)

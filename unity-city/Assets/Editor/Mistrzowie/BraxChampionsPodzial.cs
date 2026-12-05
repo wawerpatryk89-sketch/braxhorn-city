@@ -28,20 +28,46 @@ public static class BraxChampionsPodzial
     const float MinRozmiar = 2.5f;
     const int MaxTrisLodNaObiekt = 1500;
 
-    struct Plan { public string scena, poczatek, koniec; public float wczytaj, zwolnij; public int maxTris; }
+    struct Plan { public string scena, poczatek, koniec, obrys; public float wczytaj, zwolnij; public int maxTris; public bool wnetrze; public string[] zostaw, grupy; }
     static Plan Strefa(string scena, string poczatek, float wczytaj = 150f, float zwolnij = 280f, int maxTris = 60000, string koniec = null)
         => new Plan { scena = scena, poczatek = poczatek, koniec = koniec, wczytaj = wczytaj, zwolnij = zwolnij, maxTris = maxTris };
+    // 6.12 (owner: "z zewnątrz widać bryły tych ciężkich a jak się wchodzi do środka to ładuje się wnętrze"; "żeby nie było tak
+    // że podejdę do budynku a w środku pusto"): A BUILDING'S INTERIOR AS AN AREA OF ITS OWN, as the big games stream interiors.
+    // The building (its structure, facades, glass, roof, floors, the site) stays in its area (read at 150 m, the far copy
+    // before); what stands inside its envelope - the shops and their goods, the cinema, the food court, the furniture, the
+    // lamps - is its own scene, read when the player is near the facades (wczytaj: inside 30 m the tinted shop windows are
+    // seen through, so the interior is there before they are) and let go when he is away (zwolnij). obrys: the children of
+    // the building's root whose bounds are the envelope; zostaw: the children that never leave (the building, the site).
+    // No far copy (from afar the tinted glass shows the dark); an interior that cannot leave whole (a reference across its
+    // border that cannot be closed) stays in the building as before (A1_PODZIAL_SKIPPED).
+    static Plan Wnetrze(string scena, string budynek, string obrys, string[] zostaw, float wczytaj, float zwolnij)
+        => new Plan { scena = scena, poczatek = budynek, obrys = obrys, zostaw = zostaw, wczytaj = wczytaj, zwolnij = zwolnij, wnetrze = true };
+    // ... or the building's own interior group(s) by name (the towers' "lobby (finished)", the apartments' "interior (finished,
+    // empty)": their generators build the interior apart from the exterior already)
+    static Plan WnetrzeGrup(string scena, string budynek, string[] grupy, float wczytaj = 30f, float zwolnij = 70f)
+        => new Plan { scena = scena, poczatek = budynek, grupy = grupy, zostaw = new string[0], wczytaj = wczytaj, zwolnij = zwolnij, wnetrze = true };
+    // 6.12 (owner: "Zawsze wczytuje się ten budynek tylko do którego chcę wejść, by wszystkie środki się nie wczytywały"): ONE
+    // INTERIOR AT A TIME - the streamer (BraxChampionsObszary) lets the interior the player walks away from go before the next
+    // one comes; the player standing in one keeps it.
+    static readonly string[] Lobby = { "lobby (finished)" }, Mieszkania = { "interior (finished, empty)" };
     static readonly Plan[] Plany =
     {
         Strefa("Mistrzowie_T03_HotelSobczak", "T03 | HOTEL SOBCZAK", 150f, 280f, 80000),
+        // 6.12 the gallery's interior before the gallery (it leaves the building first; the building's far copy is then the
+        // building alone): read from 30 m of its facades - not at the salon or at PULS, its neighbours
+        Wnetrze("Mistrzowie_G1_Galeria_Wnetrze", "G1 | GALERIA", "G1 building | structure", new[] { "G1 building |", "G1 site |" }, 30f, 70f),
         Strefa("Mistrzowie_G1_Galeria", "G1 | GALERIA", 150f, 280f, 80000),
         Strefa("Mistrzowie_A1_Arena", "A1 | BRAXHORN CHAMPION ARENA", 150f, 280f, 80000),
         Strefa("Mistrzowie_D2_Dworzec", "D2 | DWORZEC", 150f, 280f, 80000),
         Strefa("Mistrzowie_E1_Rozrywka", "E1 | CENTRUM ROZRYWKI"),
         Strefa("Mistrzowie_T11_Kasyno", "T11 | KASYNO WAWER"),
+        WnetrzeGrup("Mistrzowie_T04_Apartamenty_Wnetrze", "T04 | APARTAMENTY", Mieszkania),
         Strefa("Mistrzowie_T04_Apartamenty", "T04 | APARTAMENTY"),
+        WnetrzeGrup("Mistrzowie_T05_Apartamenty_Wnetrze", "T05 | APARTAMENTY", Mieszkania),
         Strefa("Mistrzowie_T05_Apartamenty", "T05 | APARTAMENTY"),
+        WnetrzeGrup("Mistrzowie_T06_Apartamenty_Wnetrze", "T06 | APARTAMENTY", Mieszkania),
         Strefa("Mistrzowie_T06_Apartamenty", "T06 | APARTAMENTY"),
+        WnetrzeGrup("Mistrzowie_T07_Apartamenty_Wnetrze", "T07 | APARTAMENTY", Mieszkania),
         Strefa("Mistrzowie_T07_Apartamenty", "T07 | APARTAMENTY"),
         Strefa("Mistrzowie_Aquapark", "AQUAPARK BRAXHORN"),
         // 5.12 (owner, APK 88: "jak dochodzę do Club Puls albo salon Braxhorn wywala mnie z gry"): the discotheque PULS
@@ -52,10 +78,16 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_PULS_Dyskoteka", "MIASTO MISTRZÓW | DYSKOTEKA ", 150f, 280f, 80000),
         Strefa("Mistrzowie_Salon_BraxhornAuto", "MIASTO MISTRZÓW | SALON ", 150f, 280f, 80000),
         // downtown towers (16.11): seen from the whole region - the far copy stays, the finished lobby loads on approach
+        // 6.12 their finished lobbies (and the SKY KASYNO up in T09) as interiors of their own, read at their doors
+        WnetrzeGrup("Mistrzowie_T08_Wiezowiec_Wnetrze", "T08 | ", Lobby),
         Strefa("Mistrzowie_T08_Wiezowiec", "T08 | ", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_T09_BraxhornTower_Wnetrze", "T09 | ", Lobby),
         Strefa("Mistrzowie_T09_BraxhornTower", "T09 | ", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_T10_Wiezowiec_Wnetrze", "T10 | ", Lobby),
         Strefa("Mistrzowie_T10_Wiezowiec", "T10 | ", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_T12_Wiezowiec_Wnetrze", "T12 | ", Lobby),
         Strefa("Mistrzowie_T12_Wiezowiec", "T12 | ", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_T13_Wiezowiec_Wnetrze", "T13 | ", Lobby),
         Strefa("Mistrzowie_T13_Wiezowiec", "T13 | ", 150f, 280f, 80000),
         Strefa("Mistrzowie_M1_Metro", "M1 | ", 120f, 250f, 30000, "| reused city metro"),
         Strefa("Mistrzowie_M2_Metro", "M2 | ", 120f, 250f, 30000, "| reused city metro"),
@@ -95,7 +127,7 @@ public static class BraxChampionsPodzial
         {
             try
             {
-                var wezly = Wezly(main, plan);
+                var wezly = plan.wnetrze ? WezlyWnetrza(main, plan, krawedzie) : Wezly(main, plan);
                 if (wezly.Count == 0) { Debug.Log("A1_PODZIAL " + plan.scena + ": not in this scene"); continue; }
                 var o = Wydziel(main, plan, wezly, krawedzie, ref daleko);
                 if (o != null) lista.Add(o); else pominiete++;
@@ -131,6 +163,74 @@ public static class BraxChampionsPodzial
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith(plan.poczatek, StringComparison.Ordinal) && t.name.EndsWith(plan.koniec, StringComparison.Ordinal) && !res.Any(x => t.IsChildOf(x))) res.Add(t);
         }
+        return res;
+    }
+
+    // 6.12 the interior's nodes (Plan.wnetrze): the children of the building's root inside its envelope (half a metre in from
+    // the facades, under its top), never the ones named in zostaw; then the saved references made whole - a part of the
+    // interior that points at a thing outside takes that thing in when it stands inside the envelope and is not a part of the
+    // building (a seat under the colliders, a lamp), else that part stays in the building; a thing outside that points at a
+    // part of the interior keeps that part in the building. What was given back is never taken again (it always ends).
+    static List<Transform> WezlyWnetrza(Scene main, Plan plan, List<(GameObject z, GameObject d, string co)> krawedzie)
+    {
+        var res = new List<Transform>();
+        var budynki = Wezly(main, new Plan { poczatek = plan.poczatek });
+        if (budynki.Count == 0) { Debug.LogWarning("A1_PODZIAL_WNETRZE " + plan.scena + ": no building '" + plan.poczatek + "'"); return res; }
+        var bud = new HashSet<Transform>(budynki);
+        bool Grupa(Transform x) { if (plan.grupy != null) foreach (var g in plan.grupy) if (x.name.StartsWith(g, StringComparison.Ordinal)) return true; return false; }
+        // the envelope: the building's own envelope children, or (by its groups) the groups themselves half a metre wider
+        Bounds obrys = default; bool jest = false;
+        foreach (var b0 in budynki)
+            foreach (Transform c in b0)
+                if (plan.grupy != null ? Grupa(c) : c.name.StartsWith(plan.obrys, StringComparison.Ordinal)) Granice(c, ref obrys, ref jest);
+        if (!jest) { Debug.LogWarning("A1_PODZIAL_WNETRZE " + plan.scena + ": no envelope '" + (plan.grupy != null ? string.Join(", ", plan.grupy) : plan.obrys) + "' under " + budynki[0].name + " - the interior stays in its building"); return res; }
+        var srodek = plan.grupy != null ? new Bounds(obrys.center, obrys.size + Vector3.one) : new Bounds(obrys.center, obrys.size - new Vector3(1f, 0f, 1f));
+        if (plan.grupy != null) obrys = srodek;
+        bool Zostaje(Transform x) { foreach (var pre in plan.zostaw) if (x.name.StartsWith(pre, StringComparison.Ordinal)) return true; return false; }
+        bool Wewnatrz(Transform x)
+        {
+            Bounds b = default; bool any = false; Granice(x, ref b, ref any);
+            foreach (var l in x.GetComponentsInChildren<Light>(true)) { if (!any) { b = new Bounds(l.transform.position, Vector3.zero); any = true; } else b.Encapsulate(l.transform.position); }
+            if (!any) b = new Bounds(x.position, Vector3.zero);
+            return b.min.x >= srodek.min.x && b.max.x <= srodek.max.x && b.min.z >= srodek.min.z && b.max.z <= srodek.max.z && b.max.y <= obrys.max.y - .3f;
+        }
+        var wybrane = new HashSet<Transform>(); var zakaz = new HashSet<Transform>();
+        foreach (var b0 in budynki)
+            foreach (Transform c in b0)
+                if (plan.grupy != null ? Grupa(c) : !Zostaje(c) && Wewnatrz(c)) wybrane.Add(c);
+        Transform Wybrany(GameObject go) { for (var x = go ? go.transform : null; x; x = x.parent) if (wybrane.Contains(x)) return x; return null; }
+        bool Zakazany(Transform x) { for (; x; x = x.parent) if (zakaz.Contains(x)) return true; return false; }
+        Transform Dziecko(Transform x) { while (x && x.parent && !bud.Contains(x.parent)) x = x.parent; return x && x.parent && bud.Contains(x.parent) ? x : null; }
+        void Oddaj(Transform x) { wybrane.Remove(x); zakaz.Add(x); }
+        int dobrane = 0, oddane = 0;
+        for (int przebieg = 0; przebieg < 64; przebieg++)
+        {
+            bool zmiana = false;
+            foreach (var k in krawedzie)
+            {
+                if (!k.z || !k.d) continue;
+                var wz = Wybrany(k.z); var wd = Wybrany(k.d);
+                if ((wz != null) == (wd != null)) continue;
+                if (wz != null)
+                {
+                    var dz = Dziecko(k.d.transform);
+                    // (only an invisible thing is taken in - a collider, a seat, a lamp, an empty: never a piece of the building's look)
+                    if (dz != null && !Zostaje(dz) && !Zakazany(k.d.transform) && Wewnatrz(k.d.transform) && k.d.GetComponentsInChildren<Renderer>(true).Length == 0) { wybrane.Add(k.d.transform); dobrane++; }
+                    else { Oddaj(wz); oddane++; }
+                }
+                else { Oddaj(wd); oddane++; }
+                zmiana = true;
+            }
+            if (!zmiana) break;
+        }
+        foreach (var x in wybrane)
+        {
+            bool podrzedny = false;
+            for (var r = x.parent; r; r = r.parent) if (wybrane.Contains(r)) { podrzedny = true; break; }
+            if (!podrzedny) res.Add(x);
+        }
+        Debug.Log("A1_PODZIAL_WNETRZE " + plan.scena + " of " + budynki[0].name + ": envelope " + obrys.min.ToString("F0") + ".." + obrys.max.ToString("F0") +
+                  " parts=" + res.Count + " (taken in by references " + dobrane + ", kept in the building " + oddane + ")");
         return res;
     }
 
@@ -203,11 +303,14 @@ public static class BraxChampionsPodzial
         }
         // 3) the far copy from the same nodes, before they leave
         GameObject kopia = null;
-        try { kopia = ZDaleka(main, plan.scena, wezly, .5f, plan.maxTris, ref daleko); }
-        catch (Exception e) { Debug.LogWarning("A1_PODZIAL far copy " + plan.scena + ": " + e.Message); }
+        if (!plan.wnetrze)
+        {
+            try { kopia = ZDaleka(main, plan.scena, wezly, .5f, plan.maxTris, ref daleko); }
+            catch (Exception e) { Debug.LogWarning("A1_PODZIAL far copy " + plan.scena + ": " + e.Message); }
+        }
         // A surface building stays in the main scene when its distant mesh could not be built.
-        // Underground stations can legitimately have no exterior mesh.
-        if (!kopia && plan.koniec == null)
+        // Underground stations can legitimately have no exterior mesh; an interior has none (its building stands round it).
+        if (!kopia && plan.koniec == null && !plan.wnetrze)
         {
             Debug.LogWarning("A1_PODZIAL_SKIPPED " + plan.scena + ": no far copy; building stays visible");
             return null;
@@ -240,7 +343,7 @@ public static class BraxChampionsPodzial
         EditorSceneManager.CloseScene(part, true); SceneManager.SetActiveScene(main);
         Debug.Log("A1_PODZIAL_AREA " + plan.scena + " objects=" + obiekty + " meshes=" + siatki + " bounds=" + gr.min.ToString("F0") + ".." + gr.max.ToString("F0") +
                   " load=" + plan.wczytaj + " release=" + plan.zwolnij + " farCopy=" + (kopia ? "yes" : "no") + " bytes=" + new FileInfo(path).Length);
-        return new BraxChampionsObszary.Obszar { scena = plan.scena, granice = gr, wczytaj = plan.wczytaj, zwolnij = plan.zwolnij };
+        return new BraxChampionsObszary.Obszar { scena = plan.scena, granice = gr, wczytaj = plan.wczytaj, zwolnij = plan.zwolnij, wnetrze = plan.wnetrze };
     }
 
     // ================================================================ the far copy
