@@ -115,7 +115,7 @@ class Siedzenie(unittest.TestCase):
         self.assertIn("StartCoroutine(ZaSterem(player));", VES)
 
     def test_off_the_boat_back_to_idle(self):
-        self.assertEqual(VES.count("ZdejmijJazde(p);"), 2)                          # Dismount and Zwolnij
+        self.assertEqual(VES.count("ZdejmijJazde(p);"), 3)                          # Dismount, Zwolnij and the yacht's Wstan
         self.assertIn("if(action!=\"Idle\"&&!clips.IsPlaying(\"Driving\"))", PLAYER)
 
     def test_the_pose_reaches_the_grips_in_kierowca(self):

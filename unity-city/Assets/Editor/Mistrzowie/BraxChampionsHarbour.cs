@@ -509,6 +509,13 @@ public static class BraxChampionsHarbour
             MotorboatHelms++;
             Debug.Log("MISTRZOWIE_MOTORÓWKA_STER "+bay.id+" hub="+piasta.ToString("F2")+" rim="+wieniec.ToString("F2")+" hips="+biodra.ToString("F2")+" (was "+new Vector3(0,.8f*K,-.08f*desiredLength*K).ToString("F2")+")");
         }
+        // 5.12 (owner: "jachty ... kolizji nie ma", "schody na górę", "kamerę jak Brax steruje"): her decks solid, stairs to the
+        // upper deck and the flybridge, the helm on the flybridge, a gangway at her berth (BraxChampionsJacht)
+        if(bay.kind=="yacht")
+        {
+            try{if(BraxChampionsJacht.Uzbroj(model,root.transform,vessel))Debug.Log("MISTRZOWIE_JACHT "+bay.id+" decks, stairs, helm, gangway (seat "+vessel.seat.ToString("F2")+")");}
+            catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI JACHT "+bay.id+": "+e);}
+        }
         return 1;
     }
 

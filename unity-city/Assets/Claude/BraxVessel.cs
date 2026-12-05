@@ -35,6 +35,18 @@ public sealed class BraxVessel : MonoBehaviour
     // car and helicopter); the root follows the clip's hips onto the seat, the pose leans him to the wheel (BraxPose.Kierowca).
     public bool hipsSeat;
     public Transform leftGrip, rightGrip;
+    // 5.12 the yacht one walks on (owner: "jachty ... jak wskakuję na dolny pokład kolizji nie ma", "drabinka albo schody na
+    // górę", "ustawić prawidłowo kamerę jak Brax steruje jachtem"): her decks are solid and joined by stairs
+    // (BraxChampionsJacht), her helm stands on the flybridge - STERUJ only there (wejscie = the helm, within 1.8 units of its
+    // height, not from the deck under it), ZEJDŹ ZE STERU stands him beside the seat (wyjscie) where he can walk her decks,
+    // the wheel (kolo) turns with the helm, the gangway at her stern (trap) is out while she lies at her berth, and she
+    // lies still (kolysanie: the share of the small boats' rocking her 40 m hull keeps).
+    public bool pokladChodzony;
+    public Vector3 wyjscie;
+    public Transform kolo;
+    public GameObject trap;
+    public float kolysanie = 1f;
+    Quaternion koloBaza; bool koloOk; float koloSter;
 
     public bool Occupied { get { return rider; } }
     public float Speed { get { return speed; } }
@@ -65,6 +77,7 @@ public sealed class BraxVessel : MonoBehaviour
         foreach (var v in All)
         {
             if (!v || v.rider) continue;
+            if (v.pokladChodzony && Mathf.Abs(v.BoardingPoint.y - p.y) > 1.8f) continue;     // the helm, not the deck under it
             var d = v.BoardingPoint - p; d.y = 0;
             if (d.magnitude < bd) { bd = d.magnitude; best = v; }
         }
@@ -80,6 +93,7 @@ public sealed class BraxVessel : MonoBehaviour
         player.body.enabled = false;
         player.transform.SetParent(transform, true);
         speed = 0; yawVel = 0; side = 0;
+        if (trap) trap.SetActive(false);                                                    // the gangway comes in
         if (sit && hipsSeat)
         {
             player.transform.localRotation = Quaternion.identity;
@@ -127,6 +141,27 @@ public sealed class BraxVessel : MonoBehaviour
                   (hips ? Vector3.Distance(hips.position, transform.TransformPoint(seat)).ToString("F3") : "brak kości") + " dłonie=" + (bool)leftGrip + "/" + (bool)rightGrip);
     }
 
+    // 5.12: the yacht's helmsman stands up beside the seat, on her flybridge (she stays where she is; at her berth the gangway
+    // goes out again)
+    void Wstan()
+    {
+        var p = rider;
+        BraxPose.Get(p).Set(BraxPose.Mode.None, null);
+        ZdejmijJazde(p);
+        p.transform.SetParent(null, true);
+        if (riderScene.IsValid() && riderScene.isLoaded && p.gameObject.scene != riderScene)
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(p.gameObject, riderScene);
+        p.transform.position = transform.TransformPoint(wyjscie) + Vector3.up * .05f;
+        p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
+        p.body.enabled = true;
+        p.vessel = null;
+        rider = null; speed = 0; side = 0;
+        home = transform.position; baseYaw = transform.eulerAngles.y;
+        if (trap) trap.SetActive((transform.position - moor).sqrMagnitude < 9f);
+        p.SnapKamera();
+        Debug.Log("BRAXHORN_LODZ zszedł ze steru: " + label + " " + name + (trap && trap.activeSelf ? " (przy kei, trap wysunięty)" : ""));
+    }
+
     // 5.12: off the seat the Driving clip gives way to Idle (BraxGymPlayer only switches Idle / Walk / Run)
     static void ZdejmijJazde(BraxGymPlayer p)
     {
@@ -138,6 +173,7 @@ public sealed class BraxVessel : MonoBehaviour
     public bool Dismount()
     {
         if (!rider) return false;
+        if (pokladChodzony) { Wstan(); return true; }
         Vector3 best = Vector3.zero; bool found = false; float bd = 99f;
         // A 2.11: szukanie wzdłuż całego kadłuba (środek, dziób, rufa) — długi jacht dobity dziobem albo burtą do pomostu
         var fw = transform.forward; fw.y = 0f; fw.Normalize();
@@ -219,6 +255,12 @@ public sealed class BraxVessel : MonoBehaviour
             if (speed > vMax) speed = Mathf.MoveTowards(speed, vMax, dt * accel * 2f);
         }
         yawVel = Mathf.Lerp(yawVel, steer, 1f - Mathf.Exp(-dt * (sit ? 4f : 1.6f)));    // jacht: bezwładny
+        if (kolo)
+        {   // 5.12: the yacht's wheel turns with the helm (full lock 110 degrees), the hands on its rim go with it
+            if (!koloOk) { koloBaza = kolo.localRotation; koloOk = true; }
+            koloSter = Mathf.MoveTowards(koloSter, Mathf.Clamp(move.x, -1f, 1f), dt * 2.5f);
+            kolo.localRotation = koloBaza * Quaternion.AngleAxis(-koloSter * 110f, Vector3.forward);
+        }
         float yaw = transform.eulerAngles.y + yawVel * dt;
         var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;
         // poślizg boczny: w zakręcie łódź „wynosi” na zewnątrz, opór boczny wygasza go
@@ -286,6 +328,7 @@ public sealed class BraxVessel : MonoBehaviour
     {
         var p = rider; rider = null; speed = 0; side = 0;
         home = transform.position; baseYaw = transform.eulerAngles.y;
+        if (trap) trap.SetActive((transform.position - moor).sqrMagnitude < 9f);
         if (!p) return;
         BraxPose.Get(p).Set(BraxPose.Mode.None, null);
         ZdejmijJazde(p);
@@ -344,8 +387,8 @@ public sealed class BraxVessel : MonoBehaviour
         if (rider) return;
         if (speed != 0) speed = 0;
         Fale(0, false);
-        var p = home; p.y = waterY + Wave(home.x, home.z, Time.time) - draft;
+        var p = home; p.y = waterY + Wave(home.x, home.z, Time.time) * kolysanie - draft;
         transform.position = p;
-        transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * .9f + home.x) * (sit ? 1.2f : .5f), baseYaw, Mathf.Sin(Time.time * 1.3f + home.z) * (sit ? 1.6f : .7f));
+        transform.rotation = Quaternion.Euler(Mathf.Sin(Time.time * .9f + home.x) * (sit ? 1.2f : .5f) * kolysanie, baseYaw, Mathf.Sin(Time.time * 1.3f + home.z) * (sit ? 1.6f : .7f) * kolysanie);
     }
 }

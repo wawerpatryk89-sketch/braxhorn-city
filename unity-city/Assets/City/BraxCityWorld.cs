@@ -44,10 +44,10 @@ public sealed class BraxCityWorld : MonoBehaviour
         {
             if(loading)return "WCZYTYWANIE DZIELNICY…";
             var p=player.transform.position;
-            if(player.vessel)return "WYSIĄDŹ · "+player.vessel.label;   // 2.11: „wsiądź” / „wysiądź” (łódź)
+            if(player.vessel)return (player.vessel.pokladChodzony?"ZEJDŹ ZE STERU · ":"WYSIĄDŹ · ")+player.vessel.label;   // 2.11: „wsiądź” / „wysiądź” (łódź); 5.12 jacht: ster
             if(player.seat)return "WSTAŃ";
             var vessel=BraxVessel.Nearest(p,3.2f);
-            if(vessel)return "WSIĄDŹ · "+vessel.label;
+            if(vessel)return (vessel.pokladChodzony?"STERUJ · ":"WSIĄDŹ · ")+vessel.label;
             var seat=BraxSeat.Nearest(p,1.6f);
             if(seat)return (seat.lie?"POŁÓŻ SIĘ · ":"USIĄDŹ · ")+seat.label;
             var ogolny=BraxInterakcje.Kontekst(p);if(!string.IsNullOrEmpty(ogolny))return ogolny;   // boiska, wyrzutnia piłek, później misje (BraxInterakcje)
