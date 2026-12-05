@@ -35,6 +35,10 @@ public sealed class BraxObozWalka : MonoBehaviour
     public bool MaChwyty { get; private set; }
     public bool MaCombo { get; private set; }
     public bool MaEnergie { get; private set; }
+    public bool MaKrokiBoczne=>Aktywna&&!string.IsNullOrEmpty(SideStep(0,-1f))&&!string.IsNullOrEmpty(SideStep(0,1f));
+    public bool MaOdskok=>Aktywna&&!string.IsNullOrEmpty(FirstClip(0,"QUICK_BACK","BACK_STEP","WALK_BACK","ADVENTURE_WALK"));
+    public Vector3 KierunekKameryWalki=>Aktywna?FightDepth:Vector3.forward;
+    public float DystansSedziego(Vector3 p)=>!Aktywna?float.PositiveInfinity:Mathf.Min(Vector3.ProjectOnPlane(p-aktor[0].position,Vector3.up).magnitude,Vector3.ProjectOnPlane(p-aktor[1].position,Vector3.up).magnitude);
 
     enum CampTraining { Move, Repeat, Counter, Grab, Bag, Block, Spar }
     sealed class RingFighter
@@ -81,12 +85,13 @@ public sealed class BraxObozWalka : MonoBehaviour
     readonly Transform[][] targetPoints={new Transform[7],new Transform[7]};
     readonly float[] neutralFootHeight=new float[2];
     readonly float[] neutralSoleOffset=new float[2];
+    readonly Vector3[] neutralCore=new Vector3[2];
     readonly string[] idleClip=new string[2];
     readonly float[] depthBounds=new float[2];
     readonly RaycastHit[] ringHits=new RaycastHit[48];
     readonly Collider[] ringOverlap=new Collider[48];
     FighterDefinition Definition(int i)=>i==0?brax.postac:nyxa.postac;
-    AnimationClip Clip(int i,string id)=>Definition(i).FindAction(id)?.clip;
+    AnimationClip Clip(int i,string id)=>!string.IsNullOrEmpty(id)&&Definition(i)?Definition(i).FindAction(id)?.clip:null;
     bool HasClip(int i,string id)=>Clip(i,id)!=null;
     string FirstClip(int i,params string[] ids)
     {
@@ -289,6 +294,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         if(float.IsInfinity(min)||float.IsNaN(min))return false;
         neutralSoleOffset[i]=Mathf.Clamp(AnkleHeight(i)-min,0f,.20f);
         poseGround[i][idleClip[i]]=-min+.005f;
+        neutralCore[i]=aktor[i].InverseTransformPoint(Bone(i,"Hips").position);
         Debug.Log("BRAX_CAMP_FIGHT anatomical calibration "+i+" sole="+neutralSoleOffset[i]);
         return true;
     }
@@ -384,6 +390,7 @@ public sealed class BraxObozWalka : MonoBehaviour
     {
         Vector3 d=Vector3.ProjectOnPlane(aktor[1].position-aktor[0].position,Vector3.up).normalized;
         if(d.sqrMagnitude<.5f)return;
+        if(fightAxis.sqrMagnitude<.5f){fightAxis=ramka.right;}
         // Keep screen left/right stable when crossing sides.
         if(Vector3.Dot(d,fightAxis)<0f)d=-d;
         fightAxis=Vector3.RotateTowards(fightAxis,d,dt*2.6f,0f).normalized;
@@ -461,7 +468,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         float z=(Held(BraxObozPrzyciski.BokGora,KeyCode.W)?1:0)-(Held(BraxObozPrzyciski.BokDol,KeyCode.X)?1:0);
         // Screen directions follow the fight plane; the real collision bounds
         // remain fixed to the ring. Side steps require real side-step clips.
-        if(Mathf.Abs(z)>.1f&&string.IsNullOrEmpty(SideStep(0,Vector3.Dot(FightDepth*z,aktor[0].right))))z=0f;
+        if(Mathf.Abs(z)>.1f&&(!MaKrokiBoczne||string.IsNullOrEmpty(SideStep(0,Vector3.Dot(FightDepth*z,aktor[0].right)))))z=0f;
         Vector3 d=Vector3.ClampMagnitude(fightAxis*x+FightDepth*z,1f);
         bool run=Held(BraxObozPrzyciski.Bieg,KeyCode.LeftShift);
         if(f.Guard)d=Vector3.zero;
@@ -530,6 +537,14 @@ public sealed class BraxObozWalka : MonoBehaviour
         var f=fighters[i];var clip=Clip(i,f.Clip);
         if(!clip||clip.length<=0f||!poseFacing[i].TryGetValue(f.Clip,out var facing))return;
         RawSample(i,clip,f.Reverse?clip.length-f.Time:f.Time,facing,poseGround[i][f.Clip]);
+        if(IsGait(f.Clip))
+        {
+            // Locomotion displacement is owned by Move(), not by a clip's
+            // animated hips/root travel. Preserve vertical bounce.
+            Vector3 hip=aktor[i].InverseTransformPoint(Bone(i,"Hips").position);
+            Vector3 offset=Vector3.ProjectOnPlane(neutralCore[i]-hip,Vector3.up);
+            poza[i].transform.localPosition+=offset;
+        }
         if(f.BlendTime<1f&&f.BlendPositions!=null)
         {
             float w=Mathf.SmoothStep(0f,1f,f.BlendTime);
@@ -629,8 +644,8 @@ public sealed class BraxObozWalka : MonoBehaviour
                 if(!touch){f.ContactNow[k]=false;continue;}
                 bool eligible=f.Armed[k]&&!f.ContactNow[k]&&advancing&&motion.magnitude>.002f*K&&
                     Vector3.Dot(aktor[i].forward,toward)>.65f&&f.Time-f.LastContact>=.10f;
-                f.ContactNow[k]=true;
                 if(!eligible||result.hit)continue;
+                f.ContactNow[k]=true;
                 f.Armed[k]=false;f.LastContact=f.Time;f.Contacts++;f.Hit=true;
                 result=new StrikeContact{hit=true,combo=combo,kick=k>=2,region=region,clip=f.Clip,
                     blocked=enemy.Guard&&(enemy.Low?region!="GŁOWA":region!="NOGI")};
@@ -680,7 +695,7 @@ public sealed class BraxObozWalka : MonoBehaviour
     void AdvancePose(int i,float dt)
     {
         var f=fighters[i];var clip=Clip(i,f.Clip);if(!clip)return;
-        if(f.Retreating)Move(i,-aktor[i].forward*(1.15f*K*dt));
+        if(f.Retreating&&f.Time<clip.length*.75f)Move(i,-aktor[i].forward*(1.15f*K*dt));
         f.Time+=dt*f.PoseRate;f.BlendTime=Mathf.Min(1f,f.BlendTime+dt/.10f);f.Energy=Mathf.Min(100f,f.Energy+dt*2f);
         if(Busy(f))f.Time=Mathf.Min(clip.length,f.Time);
         else f.Time%=Mathf.Max(.001f,clip.length);
@@ -854,7 +869,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         // Smooth zoom separately; never interpolate through the fighters when
         // the fighting axis turns. Always stay on the side of the current plane.
         float oldDistance=Vector3.ProjectOnPlane(kamPoz-kamCel,Vector3.up).magnitude;
-        float distance=Mathf.Lerp(oldDistance,d,k);
+        float distance=d>oldDistance?d:Mathf.Lerp(oldDistance,d,k);
         kamPoz=kamCel+bok*distance+Vector3.up*(.24f*K);
         cam.transform.position = kamPoz; cam.transform.LookAt(kamCel);
         float depth=NajblizszyZawodnik(cam);
