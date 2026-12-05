@@ -165,7 +165,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(!BraxMinigra.TrasaTrwa || paused || !body || !body.enabled || !body.isGrounded || vertical>0f)return;
         vertical=Mathf.Sqrt(2f*18f*1.05f*BraxObozZawodnik.K);
-        ruchy?.Polecenie("jump");
+        if(!BraxObozRuchStanowiska.SkokNaTrasie(this,vertical)) ruchy?.Polecenie("jump");
     }
     public void Command(string key)
     {

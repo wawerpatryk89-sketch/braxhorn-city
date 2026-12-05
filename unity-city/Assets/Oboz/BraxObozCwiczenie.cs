@@ -55,6 +55,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     bool Skakanka => rodzaj == Rodzaj.Skakanka;
     const int SerieLiny = 3, MaksKolejkaLiny = 3;
     const float TempoLinyMin = 1.8f, TempoLinyMax = 4f;
+    const float PredkoscZjazduLiny = 6f, MaksCzasZjazduLiny = 1.15f, PrzejsciePozyZjazdu = .18f;
     bool Drazek => rodzaj == Rodzaj.Drazek;
     int Cel => Lina ? SerieLiny : celDrazka;
     int celDrazka, poziomDrazka;
@@ -85,8 +86,14 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     float zegarLiny, startSeriiLiny, tempoLiny, hipStartLiny, wysZjazduLiny, blendZjazduLiny;
     readonly float[] czasySeriiLiny = new float[SerieLiny];
     bool czasLinyRuszył, anulujLine, bladLiny;
+    enum WejscieLiny { Marsz, Chwyt, Gotowy }
+    WejscieLiny wejscieLiny;
+    Vector3 startChwytuLiny;
+    float czasChwytuLiny, czasBlokadyPodejscia;
+    const float CzasChwytuLiny = .32f;
     int pomylkiLiny;
     float predkoscUpadkuLiny;
+    float startowaWysZjazdu, czasZjazdu, dlugoscZjazdu;
     Transform[] kosciZjazdu;
     Vector3[] pozycjeZjazdu;
     Quaternion[] obrotyZjazdu;
@@ -94,7 +101,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     public int SerieLinyGotowe => powtorzenia;
     public bool ZjezdzaPoLinie => Lina && zjazd;
     public bool NastepnaLewa => zleconeFazyLiny % 2 == 0;
-    public bool MozePrzechwycic => Lina && aktywne == this && !zjazd && !anulujLine &&
+    public bool MozePrzechwycic => Lina && aktywne == this && wejscieLiny == WejscieLiny.Gotowy && !zjazd && !anulujLine &&
         zleconeFazyLiny - fazyLiny < MaksKolejkaLiny;
 
     // One accepted input = one half of the existing two-hand animation.
@@ -166,6 +173,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         czasLinyRuszył = anulujLine = bladLiny = false;
         pomylkiLiny = 0; predkoscUpadkuLiny = 0f;
         System.Array.Clear(czasySeriiLiny, 0, czasySeriiLiny.Length);
+        if (Lina)
+        {
+            wejscieLiny = WejscieLiny.Marsz;
+            czasBlokadyPodejscia = czasChwytuLiny = 0f;
+            UstawUjecieCwiczenia();
+            return true;
+        }
         // Align the sampled pose to the apparatus, then keep the anchor fixed.
         gracz.TravelTo(podejscie, transform.eulerAngles.y + 180f);
         brax.poza.transform.localPosition = Vector3.zero;
@@ -192,7 +206,6 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             // Measure the actual bottom of the visible skinned shoes, not ankle height.
             przesun = Vector3.up * (warstwaPodloza - DolSiatkiSkakanki());
         }
-        else if (Lina) przesun.y = 0f;
         pozycjaCwiczenia = podejscie + przesun;
         PrzesunGracza(pozycjaCwiczenia);
         chwytL = Drazek?PunktDloniDrazka(lewa):lewa.position; chwytP = Drazek?PunktDloniDrazka(prawa):prawa.position;
@@ -224,22 +237,20 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             PrzesunGracza(startSkokuDrazka);
             Debug.Log("BRAX_CAMP_PULLUP waiting for jump; required metres="+(h/BraxObozZawodnik.K)+" gripCandidate="+przygotowanyChwytDrazka);
         }
-        if (Lina)
+        UstawUjecieCwiczenia();
+        if(Skakanka)
         {
-            float y = SrodekDloni().y, yBioder = biodra.position.y;
-            Probkuj(klip.length);
-            float ruchChwytu = SrodekDloni().y - y;
-            wzrostCyklu = biodra.position.y - yBioder;
-            Probkuj(0f);
-            if (Mathf.Abs(ruchChwytu - wzrostCyklu) > .08f * BraxObozZawodnik.K) wzrostCyklu = 0f;
-            hipStartLiny = biodra.position.y;
-            if (wzrostCyklu <= .01f || NajwyzszaDlon() + .05f * BraxObozZawodnik.K >= limitLiny || !SprawdzCyklLiny())
+            wynikSkakankiZapisany=false;koniecSkakankiOczekuje=false;punktySeriiSkakanki=0;powtorzenia=najlepszaSeriaSkakanki=pomylkiSkakanki=0;
+            if(!PrzygotujSkakanke())
             {
-                Zwolnij();
-                BraxSport.Pokaz("NIE MOŻNA USTAWIĆ CHWYTU LINY", 2f);
-                return true;
+                Zwolnij();BraxSport.Pokaz("SKAKANKA · BŁĄD USTAWIENIA POSTACI",3f);return true;
             }
         }
+        return true;
+    }
+
+    void UstawUjecieCwiczenia()
+    {
         if (gracz.view)
         {
             dystansUjecia=0f;
@@ -251,15 +262,6 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             przesuniecieKamery = (offset + Vector3.up * 1.7f) * K;
             orientacjaKamery = Quaternion.LookRotation(Vector3.up * (1.05f * K) - przesuniecieKamery);
         }
-        if(Skakanka)
-        {
-            wynikSkakankiZapisany=false;koniecSkakankiOczekuje=false;punktySeriiSkakanki=0;powtorzenia=najlepszaSeriaSkakanki=pomylkiSkakanki=0;
-            if(!PrzygotujSkakanke())
-            {
-                Zwolnij();BraxSport.Pokaz("SKAKANKA · BŁĄD USTAWIENIA POSTACI",3f);return true;
-            }
-        }
-        return true;
     }
 
     bool ZnajdzKosci()
@@ -287,7 +289,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 case "mixamorigRightForeArm": lokiecP=t; break;
             }
         }
-        return lewa && prawa && biodra && (!Skakanka || (stopaL && stopaP && palecL && palecP && palecDloniL && palecDloniP && ramieL && ramieP && lokiecL && lokiecP && glowa && kolanoL && kolanoP && skakanka)) &&
+        return lewa && prawa && biodra && (!Lina || (stopaL && stopaP)) && (!Skakanka || (stopaL && stopaP && palecL && palecP && palecDloniL && palecDloniP && ramieL && ramieP && lokiecL && lokiecP && glowa && kolanoL && kolanoP && skakanka)) &&
             (!Drazek || (stopaL && stopaP && glowa && szyja && ramieL && ramieP && lokiecL && lokiecP && palecDloniL && palecDloniP));
     }
 
@@ -337,15 +339,99 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         zjazd = true; wykonuje = false;
         zleconeFazyLiny = fazyLiny;
         wysZjazduLiny = Mathf.Max(0f, biodra.position.y - hipStartLiny);
+        startowaWysZjazdu = wysZjazduLiny;
+        dlugoscZjazdu = Mathf.Clamp(startowaWysZjazdu / (PredkoscZjazduLiny * BraxObozZawodnik.K),
+            PrzejsciePozyZjazdu, MaksCzasZjazduLiny);
+        czasZjazdu = 0f;
         blendZjazduLiny = 0f;
-        kosciZjazdu = brax.poza.GetComponentsInChildren<Transform>(true);
-        pozycjeZjazdu = new Vector3[kosciZjazdu.Length];
-        obrotyZjazdu = new Quaternion[kosciZjazdu.Length];
+        ZapamietajPozeLiny();
+    }
+
+    void ZapamietajPozeLiny()
+    {
+        if (kosciZjazdu == null || kosciZjazdu[0] != brax.poza.transform)
+        {
+            kosciZjazdu = brax.poza.GetComponentsInChildren<Transform>(true);
+            pozycjeZjazdu = new Vector3[kosciZjazdu.Length];
+            obrotyZjazdu = new Quaternion[kosciZjazdu.Length];
+        }
         for (int i = 0; i < kosciZjazdu.Length; i++)
         {
             pozycjeZjazdu[i] = kosciZjazdu[i].localPosition;
             obrotyZjazdu[i] = kosciZjazdu[i].localRotation;
         }
+    }
+
+    void PozaChwytuLiny(float blend)
+    {
+        brax.poza.transform.localPosition = Vector3.zero;
+        brax.poza.transform.localRotation = Quaternion.identity;
+        Probkuj(0f);
+        for (int i = 0; i < kosciZjazdu.Length; i++)
+        {
+            var kosc = kosciZjazdu[i];
+            kosc.localPosition = Vector3.Lerp(pozycjeZjazdu[i], kosc.localPosition, blend);
+            kosc.localRotation = Quaternion.Slerp(obrotyZjazdu[i], kosc.localRotation, blend);
+        }
+    }
+
+    void PodejdzDoLiny(float dt)
+    {
+        var root = gracz.transform;
+        var celObrotu = transform.rotation;
+        Vector3 droga = Vector3.ProjectOnPlane(podejscie - root.position, Vector3.up);
+        bool idzie = droga.magnitude > .035f * BraxObozZawodnik.K;
+        if (idzie) celObrotu = Quaternion.LookRotation(droga);
+        root.rotation = Quaternion.RotateTowards(root.rotation, celObrotu, 460f * dt);
+        if (idzie)
+        {
+            float krok = Mathf.Min(brax.Chod * dt, droga.magnitude);
+            Vector3 przed = root.position;
+            gracz.body.Move(droga.normalized * krok + Vector3.down * (2f * dt));
+            float postep = droga.magnitude - Vector3.ProjectOnPlane(podejscie - root.position, Vector3.up).magnitude;
+            float dystans = Vector3.ProjectOnPlane(root.position - przed, Vector3.up).magnitude;
+            brax.KrokDoLiny(dystans / Mathf.Max(dt, .0001f), dt);
+            czasBlokadyPodejscia = postep < .1f * krok ? czasBlokadyPodejscia + dt : 0f;
+            if (czasBlokadyPodejscia > .65f)
+            {
+                BraxSport.Pokaz("PODEJDŹ OD STRONY MATY", 2f);
+                Zwolnij();
+            }
+            return;
+        }
+        brax.KrokDoLiny(0f, dt);
+        if (Quaternion.Angle(root.rotation, celObrotu) > .5f) return;
+        startChwytuLiny = root.position;
+        ZapamietajPozeLiny();
+        PozaChwytuLiny(1f);
+        Vector3 korekta = punkt - SrodekDloni();
+        korekta.y = podejscie.y - DolSiatkiSkakanki();
+        pozycjaCwiczenia = startChwytuLiny + korekta;
+        PozaChwytuLiny(0f);
+        wejscieLiny = WejscieLiny.Chwyt;
+    }
+
+    void ChwycLineZMaty(float dt)
+    {
+        czasChwytuLiny = Mathf.Min(CzasChwytuLiny, czasChwytuLiny + dt);
+        float blend = Mathf.SmoothStep(0f, 1f, czasChwytuLiny / CzasChwytuLiny);
+        PrzesunGracza(Vector3.Lerp(startChwytuLiny, pozycjaCwiczenia, blend));
+        PozaChwytuLiny(blend);
+        if (czasChwytuLiny < CzasChwytuLiny) return;
+        hipStartLiny = biodra.position.y;
+        float chwytStart = SrodekDloni().y;
+        Probkuj(klip.length);
+        wzrostCyklu = biodra.position.y - hipStartLiny;
+        float ruchDloni = SrodekDloni().y - chwytStart;
+        Probkuj(0f);
+        if (wzrostCyklu <= .01f || Mathf.Abs(ruchDloni - wzrostCyklu) > .08f * BraxObozZawodnik.K ||
+            NajwyzszaDlon() + .05f * BraxObozZawodnik.K >= limitLiny || !SprawdzCyklLiny())
+        {
+            BraxSport.Pokaz("NIE MOŻNA USTAWIĆ CHWYTU LINY", 2f);
+            Zwolnij();
+            return;
+        }
+        wejscieLiny = WejscieLiny.Gotowy;
     }
 
     void ZjazdLiny(float dt)
@@ -356,16 +442,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             predkoscUpadkuLiny = Mathf.Min(6f, predkoscUpadkuLiny + 9.81f * dt);
             wysZjazduLiny = Mathf.MoveTowards(wysZjazduLiny, 0f, predkoscUpadkuLiny * BraxObozZawodnik.K * dt);
         }
-        else wysZjazduLiny = Mathf.MoveTowards(wysZjazduLiny, 0f, 1.4f * BraxObozZawodnik.K * dt);
-        blendZjazduLiny = Mathf.MoveTowards(blendZjazduLiny, 1f, dt / .18f);
-        Probkuj(0f);
-        float blend = Mathf.SmoothStep(0f, 1f, blendZjazduLiny);
-        for (int i = 0; i < kosciZjazdu.Length; i++)
+        else
         {
-            var kosc = kosciZjazdu[i];
-            kosc.localPosition = Vector3.Lerp(pozycjeZjazdu[i], kosc.localPosition, blend);
-            kosc.localRotation = Quaternion.Slerp(obrotyZjazdu[i], kosc.localRotation, blend);
+            czasZjazdu = Mathf.Min(czasZjazdu + dt, dlugoscZjazdu);
+            wysZjazduLiny = Mathf.SmoothStep(startowaWysZjazdu, 0f, czasZjazdu / dlugoscZjazdu);
         }
+        blendZjazduLiny = Mathf.MoveTowards(blendZjazduLiny, 1f, dt / PrzejsciePozyZjazdu);
+        PozaChwytuLiny(Mathf.SmoothStep(0f, 1f, blendZjazduLiny));
         // Hips remain continuous across the transition to the sliding pose.
         var p = gracz.transform.position;
         p.y += hipStartLiny + wysZjazduLiny - biodra.position.y;
@@ -429,6 +512,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     void AktualizujLine(float dt)
     {
+        if (wejscieLiny == WejscieLiny.Marsz) { PodejdzDoLiny(dt); return; }
+        if (wejscieLiny == WejscieLiny.Chwyt) { ChwycLineZMaty(dt); return; }
         if (czasLinyRuszył && !anulujLine) zegarLiny += dt;
         if (zjazd) { ZjazdLiny(dt); return; }
         if (fazyLiny >= zleconeFazyLiny) return;
@@ -745,7 +830,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             // Follow the actual visible hips, including vertical motion inside
             // the half-cycle rather than only the capsule's cycle boundaries.
             Vector3 cel = gracz.transform.position;
-            if (Lina) cel.y = pozycjaCwiczenia.y + biodra.position.y - hipStartLiny;
+            if (Lina && wejscieLiny == WejscieLiny.Gotowy) cel.y = pozycjaCwiczenia.y + biodra.position.y - hipStartLiny;
             if (Skakanka || Drazek) cel = pozycjaCwiczenia; // stable full-body view, including the jump to the bar
             Vector3 target=cel+Vector3.up*(1.05f*BraxObozZawodnik.K);
             Vector3 offset=cel+przesuniecieKamery-target;
@@ -1157,6 +1242,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     void Zwolnij()
     {
+        if (Lina && gracz)
+        {
+            pozycjaPowrotu = wejscieLiny == WejscieLiny.Marsz ? gracz.transform.position : podejscie;
+            yawPowrotu = gracz.transform.eulerAngles.y + 180f;
+        }
         aktywne = null;
         oczekujeNaPodskokDrazka=skaczeDoDrazka=false;
         if (skakanka) skakanka.enabled = false;
@@ -1173,12 +1263,14 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (Lina)
         {
             status.width = s * .85f;
-            string stan = zjazd ? (bladLiny ? "POMYŁKA · SPADASZ" : "ZJAZD") : !MozePrzechwycic ? "KOLEJKA PEŁNA" : NastepnaLewa ? "LEWA" : "PRAWA";
+            string stan = wejscieLiny == WejscieLiny.Marsz ? "PODEJŚCIE" :
+                wejscieLiny == WejscieLiny.Chwyt ? "CHWYT Z MATY" : zjazd ? (bladLiny ? "POMYŁKA · SPADASZ" : "ZJAZD") : !MozePrzechwycic ? "KOLEJKA PEŁNA" : NastepnaLewa ? "LEWA" : "PRAWA";
             BraxGui.Napis(status, "SERIA " + Mathf.Min(powtorzenia + 1, SerieLiny) + "/3 · " + zegarLiny.ToString("0.0") + " s · " + stan,
                 BraxGui.Styl(Mathf.RoundToInt(s * .035f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
             if (Przycisk(new Rect(safe.xMax - s * .3f, safe.yMin + s * .03f, s * .27f, s * .08f), "PRZERWIJ", s))
             {
-                if (zjazd) anulujLine = true;
+                if (wejscieLiny != WejscieLiny.Gotowy) Zwolnij();
+                else if (zjazd) anulujLine = true;
                 else RozpocznijZjazdLiny(true);
                 return;
             }

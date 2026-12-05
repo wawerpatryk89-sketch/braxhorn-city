@@ -92,7 +92,12 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // TRENING NA TARCZACH (BraxObozTarcze): ciosy bez przesuwania postaci (stoi naprzeciw Nyxy na macie).
     public bool BezPrzesuniecia { get; set; }
     public bool NaBiezni { get; set; }
-    public bool Przejete => WRingu || NaLinie || NaBiezni;
+    public bool NaStanowisku { get; set; }
+    public bool Przejete => WRingu || NaLinie || NaBiezni || NaStanowisku;
+    public void KrokDoLiny(float predkoscSwiata, float dt)
+    {
+        if (Gotowy && NaLinie) PlayRawLocomotion(predkoscSwiata / K, dt);
+    }
     public void RuchBiezni(float metresPerSecond,float dt)
     {
         if(!Gotowy||!NaBiezni)return;
@@ -487,6 +492,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // Klawiatura w edytorze / przeglądarce — te same klawisze co Arena (J K U I L O P, Ctrl = garda, S = dół).
     void LateUpdate()
     {
+        if (NaStanowisku) return;
         if (!Gotowy || WRingu || NaLinie || NaBiezni || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;
         Garda = Input.GetKey(KeyCode.LeftControl) || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Garda);
         Dol = Input.GetKey(KeyCode.S) && Garda || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Dol);

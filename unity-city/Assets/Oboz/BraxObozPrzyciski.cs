@@ -23,6 +23,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     readonly bool[] widoczny = new bool[Ile];
     readonly int[] palec = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     readonly float[] blysk = new float[Ile];
+    int palecKierunku = -1;
     int ukW, ukH, ukWersja = -1; Rect ukSafe; bool ukRing;
     float s;
     bool aktywne, ring;
@@ -99,7 +100,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
         // Obóz ma tylko własne przyciski walki — stare nigdy.
         BraxTouchControls.WlasneCiosy = true;
-        BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && (ring || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
+        BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && (ring || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
         if (!aktywne) return;
         Uklad();
         for (int i = 0; i < Input.touchCount; i++)
@@ -108,14 +109,24 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
             if (t.phase == TouchPhase.Began)
             {
                 int b = Trafia(t.position);
-                if (b < 0) continue;
+                if (b < 0 || palec[b]>=0) continue;
+                if(ring && Kierunek(b) && palecKierunku<0)palecKierunku=t.fingerId;
                 palec[b] = t.fingerId; blysk[b] = Time.unscaledTime + .16f;
                 Nacisniety(b);
             }
+            else if(t.phase == TouchPhase.Moved && ring && t.fingerId==palecKierunku)
+            {
+                int next=Trafia(t.position);
+                for(int b=0;b<Ile;b++)if(Kierunek(b) && palec[b]==t.fingerId && b!=next)palec[b]=-1;
+                if(Kierunek(next) && palec[next]<0)palec[next]=t.fingerId;
+            }
             else if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+            {
+                if(t.fingerId==palecKierunku)palecKierunku=-1;
                 for (int b = 0; b < Ile; b++) if (palec[b] == t.fingerId) { palec[b] = -1; Puszczony(b); }
+            }
         }
-        if (Input.touchCount == 0) for (int b = 0; b < Ile; b++) if (palec[b] >= 0) { palec[b] = -1; Puszczony(b); }
+        if (Input.touchCount == 0) Puszczone();
         if (!ring && zawodnik)
         {
             // W edytorze klawiatura dokłada swoje (BraxObozZawodnik.LateUpdate); na telefonie tylko dotyk.
@@ -142,8 +153,11 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
 
     void Puszczony(int b) { if (ring && walka) walka.Puszczony(b); }
 
+    static bool Kierunek(int b) => b==Lewo || b==Prawo || b==BokGora || b==BokDol;
+
     void Puszczone()
     {
+        palecKierunku=-1;
         for (int b = 0; b < Ile; b++) if (palec[b] >= 0) { palec[b] = -1; Puszczony(b); }
         if (zawodnik && Application.isMobilePlatform) { zawodnik.Garda = false; zawodnik.Dol = false; }
     }
@@ -187,6 +201,11 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         var sa = new Rect(saG.x, h - saG.yMax, saG.width, saG.height);
         s = Mathf.Min(w, h);
         float k = BraxUstawienia.SkalaPrzyciskow, m = s * .045f, g = s * .018f * k, r = s * .062f * k, rm = r * .78f;
+        if(ring)
+        {
+            float fit=Mathf.Min(1f,(sa.width-2*m)/(12.8f*r+6f*g),(sa.height*.52f)/(7.2f*r+3f*g));
+            r*=fit;rm=r*.78f;g*=fit;
+        }
         var a = new Vector2(sa.xMax - m - r, sa.yMin + m + r);
         Ustaw(K2, a, r);
         Ustaw(K1, a + new Vector2(-(2f * r + g), 0f), r);
@@ -200,11 +219,13 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         Ustaw(Dol, srodek[Garda] + new Vector2(0f, 2f * rm + g), rm);
         Ustaw(Chwyt, srodek[Garda] + new Vector2(-(2f * rm + g), 0f), rm);
         var l = new Vector2(sa.xMin + m + r, sa.yMin + m + r);
-        Ustaw(Lewo, l, r);
-        Ustaw(Prawo, l + new Vector2(2f * r + g, 0f), r);
-        Ustaw(Bieg, l + new Vector2(0f, 4f * r + 2f*g), rm);
-        Ustaw(BokGora,l+new Vector2(2f*r+g,2f*r+g),rm);
-        Ustaw(BokDol,l+new Vector2(0f,2f*r+g),rm);
+        float step=1.48f*r+g;
+        Vector2 centrum=l+new Vector2(step,step);
+        Ustaw(Lewo,centrum+Vector2.left*step,r);
+        Ustaw(Prawo,centrum+Vector2.right*step,r);
+        Ustaw(BokGora,centrum+Vector2.up*step,rm);
+        Ustaw(BokDol,centrum+Vector2.down*step,rm);
+        Ustaw(Bieg,l+Vector2.up*(3.25f*step),rm);
         for (int b = 0; b < Ile; b++) widoczny[b] = true;
         widoczny[Lewo] = widoczny[Prawo] = widoczny[Bieg] = ring;
         widoczny[BokGora]=widoczny[BokDol]=krokiBoczne;
@@ -240,9 +261,22 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
             bool wc = palec[b] >= 0 || Time.unscaledTime < blysk[b];
             bool cios = b <= Energia || b == Chwyt;
             var c = new Vector2(srodek[b].x, Screen.height - srodek[b].y);
-            BraxGui.PrzyciskKolowy(c, promien[b], null, wc, cios ? BraxGui.Trafienie : BraxGui.Akcent, .95f);
-            var st = BraxGui.Styl(Mathf.RoundToInt(promien[b] * (Napisy[b].Length > 4 ? .34f : .5f)), true, TextAnchor.MiddleCenter);
-            BraxGui.Napis(new Rect(c.x - promien[b], c.y - promien[b], promien[b] * 2f, promien[b] * 2f), Napisy[b], st, BraxGui.Biel);
+            Color akcent = cios ? BraxGui.Trafienie : BraxGui.Akcent;
+            bool reka = b == P1 || b == P2, noga = b == K1 || b == K2;
+            float r = promien[b];
+            BraxGui.PrzyciskKolowy(c, r, null, wc, akcent, .95f);
+            if (reka || noga)
+            {
+                BraxGui.Kolo(c + Vector2.up * (.24f*r), .46f*r, reka ? BraxIkony.Piesc : BraxIkony.But, wc ? akcent : BraxGui.Biel);
+                string sila = b == P1 || b == K1 ? "LEKKI" : "MOCNY";
+                BraxGui.Napis(new Rect(c.x-r,c.y+.17f*r,2f*r,.55f*r),sila,
+                    BraxGui.Styl(Mathf.RoundToInt(r*.36f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+            }
+            else
+            {
+                var st = BraxGui.Styl(Mathf.RoundToInt(r * (Napisy[b].Length > 4 ? .33f : .52f)), true, TextAnchor.MiddleCenter);
+                BraxGui.Napis(new Rect(c.x-r,c.y-r,2f*r,2f*r),Napisy[b],st,BraxGui.Biel);
+            }
         }
     }
 }

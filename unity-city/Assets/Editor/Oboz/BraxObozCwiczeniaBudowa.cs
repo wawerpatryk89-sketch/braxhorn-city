@@ -14,6 +14,7 @@ public static class BraxObozCwiczeniaBudowa
     public static void Podepnij(BraxObozSceneInfo info, BraxObozZawodnik brax, BraxGymPlayer gracz)
     {
         Physics.SyncTransforms();
+        PodepnijSerie(info,brax,gracz);
         var lina = info.GetComponentInChildren<BraxObozLina>(true);
         var skakanka = info.GetComponentsInChildren<BraxObozTrainingStation>(true)
             .FirstOrDefault(st => st.label == "SKAKANKA");
@@ -110,15 +111,8 @@ public static class BraxObozCwiczeniaBudowa
         return p;
     }
 
-    static BraxObozCwiczenie Dodaj(BraxObozSceneInfo info, BraxObozZawodnik brax, BraxGymPlayer gracz,
-        BraxObozCwiczenie.Rodzaj rodzaj, string id, Vector3 punkt, Vector3 podejscie, Vector3 kierunek)
+    static AnimationClip ImportujKlip(string input,string id)
     {
-        string input = Input + id + ".bytes";
-        if (!File.Exists(input))
-        {
-            BraxBuildQuality.Warn("OBÓZ: brak pliku animacji " + id);
-            return null;
-        }
         Directory.CreateDirectory(Output);
         string path = Output + id + ".anim";
         var clip = ObozArenaImport.ImportAnimation(input, id);
@@ -131,6 +125,99 @@ public static class BraxObozCwiczeniaBudowa
         }
         else { AssetDatabase.CreateAsset(clip, path); zapisany = clip; }
 
+        return zapisany;
+    }
+
+    static void PodepnijSerie(BraxObozSceneInfo info,BraxObozZawodnik brax,BraxGymPlayer gracz)
+    {
+        var ruch=gracz.gameObject.AddComponent<BraxObozRuchStanowiska>();
+        ruch.gracz=gracz;ruch.brax=brax;
+        var klipy=new System.Collections.Generic.Dictionary<string,AnimationClip>();
+        foreach(var st in info.GetComponentsInChildren<BraxObozTrainingStation>(true))
+        {
+            string ruchId=BraxObozTrainingStation.Program(st.label).ruch;
+            if(string.IsNullOrEmpty(ruchId))continue;
+            string id="OBOZ_"+ruchId;
+            if(!klipy.TryGetValue(id,out var clip))
+            {
+                string path=Input+id+".bytes";
+                if(!File.Exists(path))throw new FileNotFoundException("Brak animacji stanowiska "+st.label,path);
+                clip=ImportujKlip(path,id);klipy.Add(id,clip);
+            }
+            st.wykonawca=ruch;st.ruchStanowiska=clip;
+            UstawSprzet(st,ruchId);
+        }
+    }
+
+    static void UstawSprzet(BraxObozTrainingStation st,string id)
+    {
+        if(id=="SKOK_TOR")return;
+        var geometry=st.GetComponentInParent<BraxObozEquipmentGeometry>();
+        if(!geometry)
+            geometry=st.GetComponentsInChildren<BraxObozEquipmentGeometry>(true)
+                .OrderBy(g=>Vector3.Distance(st.transform.position,g.transform.position)).FirstOrDefault();
+        st.kierunekSprzetu=st.transform.forward;
+        st.punktSprzetu=PoziomMaty(st.transform.position);
+        st.maPunktSprzetu=true;
+        if(id=="OPONA")
+        {
+            var tire=st.GetComponentsInChildren<BraxObozPlacementRecord>(true)
+                .FirstOrDefault(p=>p.name.EndsWith("tractor_tire.glb",StringComparison.Ordinal) && p.members.Length>0);
+            if(tire)
+            {
+                st.opona=tire.transform;
+                st.obrysOpony=BraxObozPlacement.Bounds(tire.members);
+                Vector3 edge=st.obrysOpony.center-st.kierunekSprzetu*(st.obrysOpony.extents.z+.22f*K);
+                st.punktSprzetu=PoziomMaty(edge);
+            }
+            return;
+        }
+        if(!geometry || !geometry.TryMeasureBounds(out var bounds))return;
+        var meshes=geometry.geometry;
+        Vector3 along=bounds.size.x>bounds.size.z?Vector3.right:Vector3.forward;
+        Vector3 centre=bounds.center;
+        if(id=="WYCISKANIE")
+        {
+            var bar=meshes.FirstOrDefault(m=>m.name=="barbell_bar");
+            var bench=meshes.FirstOrDefault(m=>m.name=="weight_bench");
+            if(!bar || !bench)return;
+            var barBounds=bar.GetComponent<Renderer>().bounds;
+            var benchBounds=bench.GetComponent<Renderer>().bounds;
+            along=Vector3.ProjectOnPlane(benchBounds.center-barBounds.center,Vector3.up).normalized;
+            centre=barBounds.center+along*(.42f*K);
+            centre.y=benchBounds.min.y+.43f*K;
+            st.ciezary=new[]{bar.transform}.Concat(meshes.Where(m=>m.name.StartsWith("weight_plate_",StringComparison.Ordinal)).Select(m=>m.transform)).ToArray();
+        }
+        else if(id=="ROWER" || id=="BRZUSZKI")
+        {
+            var points=meshes.SelectMany(m=>m.sharedMesh.vertices.Select(v=>m.transform.TransformPoint(v))).ToArray();
+            Vector3 high=Vector3.zero;int n=0;
+            foreach(var v in points)if(v.y>bounds.max.y-.045f*K){high+=v;n++;}
+            if(n>0 && Vector3.Dot(high/n-centre,along)<0f)along=-along;
+            if(id=="ROWER") {centre-=along*Mathf.Max(bounds.size.x,bounds.size.z)*.25f;centre.y=bounds.min.y+.79f*K;}
+            else {centre+=along*Mathf.Max(bounds.size.x,bounds.size.z)*.15f;centre.y=bounds.min.y+.45f*K;}
+        }
+        else if(id=="PORECZE")centre.y=bounds.max.y;
+        else if(id=="HANTLE" || id=="KETTLEBELL")
+        {
+            st.ciezary=new[]{meshes[0].transform};
+            centre=PoziomMaty(centre-st.transform.forward*.45f*K);
+        }
+        else if(id=="STOPIEN") centre=PoziomMaty(centre-along*.35f*K);
+        else centre=PoziomMaty(centre);
+        st.punktSprzetu=centre;st.kierunekSprzetu=along;
+    }
+
+    static BraxObozCwiczenie Dodaj(BraxObozSceneInfo info, BraxObozZawodnik brax, BraxGymPlayer gracz,
+        BraxObozCwiczenie.Rodzaj rodzaj, string id, Vector3 punkt, Vector3 podejscie, Vector3 kierunek)
+    {
+        string input = Input + id + ".bytes";
+        if (!File.Exists(input))
+        {
+            BraxBuildQuality.Warn("OBÓZ: brak pliku animacji " + id);
+            return null;
+        }
+        var zapisany = ImportujKlip(input,id);
         var go = new GameObject(id);
         go.transform.SetParent(info.transform, false);
         go.transform.SetPositionAndRotation(podejscie, Quaternion.LookRotation(kierunek));

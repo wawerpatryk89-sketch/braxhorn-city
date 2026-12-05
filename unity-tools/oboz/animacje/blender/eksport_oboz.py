@@ -127,6 +127,15 @@ def main():
     name = "OBOZ_SKAKANKA"
     frames = bake_jump_rope(rig, name)
     write_clip(output / (name + ".bytes"), rig, rows, rest, indices, name, frames)
+    from serie_obozu import CYCLES, bake_stations
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from use_verified_pullup import validate
+    bake_stations(rig, rows, rest, indices, output, write_clip)
+    for exercise in CYCLES:
+        bones, count, duration = validate(output / ("OBOZ_" + exercise + ".bytes"))
+        if bones != len(indices) or count != 25 or abs(duration - 24 / FPS) > .0001:
+            raise ValueError(f"{exercise}: invalid animation export {bones=} {count=} {duration=}")
+    print(f"CAMP_EXERCISE_FILES verified={len(CYCLES)} bones={len(indices)} frames=25")
 
 
 if __name__ == "__main__":

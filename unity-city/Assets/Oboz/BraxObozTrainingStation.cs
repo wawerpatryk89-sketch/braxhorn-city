@@ -11,6 +11,13 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public float sessionSeconds = 10f;
     public int completedSets;
     public bool placZadan;          // stanowisko z placu zadań 30.11 (BraxObozNowe), nie z pierwotnych dziewięciu
+    public AnimationClip ruchStanowiska;
+    public BraxObozRuchStanowiska wykonawca;
+    public Vector3 punktSprzetu, kierunekSprzetu;
+    public Transform[] ciezary;
+    public Transform opona;
+    public Bounds obrysOpony;
+    public bool maPunktSprzetu;
     bool exercising;
 
     struct Plan { public BraxMinigra.Rodzaj rodzaj; public BraxStatystyki.Stat stat, drugi; public float punkty; }
@@ -46,31 +53,31 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
 
     public struct Seria
     {
-        public string pierwszy, drugi;
+        public string pierwszy, drugi, ruch;
         public float praca, powrot;
         public int cykle;
-        public Seria(string a,string b,float t,float u,int n)
-        {pierwszy=a;drugi=b;praca=t;powrot=u;cykle=n;}
+        public Seria(string a,string b,float t,float u,int n,string nazwaRuchu)
+        {pierwszy=a;drugi=b;praca=t;powrot=u;cykle=n;ruch=nazwaRuchu;}
     }
 
     public static Seria Program(string nazwa)
     {
         string n=(nazwa??"").ToUpperInvariant();
-        if(n.Contains("OPON")) return new Seria("PODWAŻ","PRZETOCZ",1.3f,.65f,6);
-        if(n.Contains("SAŃ")) return new Seria("LEWA NOGA","PRAWA NOGA",.7f,.7f,12);
-        if(n.Contains("BALI")) return new Seria("PODNIEŚ","ODŁÓŻ",1.25f,1.8f,6);
-        if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","PRZECHWYĆ",.85f,.55f,10);
-        if(n.Contains("PORĘCZ")) return new Seria("OPUŚĆ","WYPCHNIJ",1.25f,.9f,8);
-        if(n.Contains("LINY TRENINGOWE")) return new Seria("LEWA FALA","PRAWA FALA",.54f,.54f,14);
-        if(n.Contains("SKOKI")) return new Seria("WYBICIE","LĄDOWANIE",.85f,.65f,8);
-        if(n.Contains("DRABINKA")) return new Seria("LEWA STOPA","PRAWA STOPA",.52f,.52f,15);
-        if(n.Contains("STOPNIE")) return new Seria("WEJDŹ","ZEJDŹ",.8f,.75f,10);
-        if(n.Contains("ROZGRZEWKA")) return new Seria("ROZCIĄGNIJ","ROZLUŹNIJ",1.6f,1f,6);
-        if(n.Contains("ROWER")) return new Seria("LEWY PEDAŁ","PRAWY PEDAŁ",.55f,.55f,18);
-        if(n.Contains("WYCISKANIE")) return new Seria("OPUŚĆ SZTANGĘ","WYCIŚNIJ",1.4f,.9f,8);
-        if(n.Contains("BRZUSZKI")) return new Seria("UNIEŚ TUŁÓW","OPUŚĆ",.85f,1.15f,10);
-        if(n.Contains("HANTLE")) return new Seria("UGNIJ","WYPROSTUJ",.9f,1.2f,10);
-        if(n.Contains("KETTLEBELL")) return new Seria("WYMACH","POWRÓT",.7f,.8f,12);
+        if(n.Contains("OPON")) return new Seria("PODWAŻ","PRZETOCZ",1.3f,.65f,6,"OPONA");
+        if(n.Contains("SAŃ")) return new Seria("LEWA NOGA","PRAWA NOGA",.7f,.7f,12,"SANIE");
+        if(n.Contains("BALI")) return new Seria("PODNIEŚ","ODŁÓŻ",1.25f,1.8f,6,"BALE");
+        if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","PRZECHWYĆ",.85f,.55f,10,"PRZECIAGANIE");
+        if(n.Contains("PORĘCZ")) return new Seria("OPUŚĆ","WYPCHNIJ",1.25f,.9f,8,"PORECZE");
+        if(n.Contains("LINY TRENINGOWE")) return new Seria("LEWA FALA","PRAWA FALA",.54f,.54f,14,"FALE");
+        if(n.Contains("SKOKI")) return new Seria("WYBICIE","LĄDOWANIE",.85f,.65f,8,"SKOK_TOR");
+        if(n.Contains("DRABINKA")) return new Seria("LEWA STOPA","PRAWA STOPA",.52f,.52f,15,"SKOK_TOR");
+        if(n.Contains("STOPNIE")) return new Seria("WEJDŹ","ZEJDŹ",.8f,.75f,10,"STOPIEN");
+        if(n.Contains("ROZGRZEWKA")) return new Seria("ROZCIĄGNIJ","ROZLUŹNIJ",1.6f,1f,6,"ROZGRZEWKA");
+        if(n.Contains("ROWER")) return new Seria("LEWY PEDAŁ","PRAWY PEDAŁ",.55f,.55f,18,"ROWER");
+        if(n.Contains("WYCISKANIE")) return new Seria("OPUŚĆ SZTANGĘ","WYCIŚNIJ",1.4f,.9f,8,"WYCISKANIE");
+        if(n.Contains("BRZUSZKI")) return new Seria("UNIEŚ TUŁÓW","OPUŚĆ",.85f,1.15f,10,"BRZUSZKI");
+        if(n.Contains("HANTLE")) return new Seria("UGNIJ","WYPROSTUJ",.9f,1.2f,10,"HANTLE");
+        if(n.Contains("KETTLEBELL")) return new Seria("WYMACH","POWRÓT",.7f,.8f,12,"KETTLEBELL");
         return default;
     }
     static readonly Vector3[] Skrzynie={new Vector3(1,.532f,-2.2f),new Vector3(1,.682f,0),new Vector3(1,.832f,2.2f),new Vector3(-.6f,.07f,0)};
@@ -78,8 +85,23 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     Seria program;
     void Awake(){program=Program(label);}
 
-    void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); if (exercising) BraxMinigra.Przerwij(); exercising = false; }
+    void OnEnable()
+    {
+        BraxInterakcje.Dodaj(this);
+        BraxMinigra.Zakonczona+=PoZakonczeniu;
+    }
+    void PoZakonczeniu(float wynik)
+    {
+        if(!exercising)return;
+        if(wykonawca)wykonawca.Zakoncz(this);
+        exercising=false;
+    }
+    void OnDisable()
+    {
+        BraxInterakcje.Usun(this);
+        if(exercising){BraxMinigra.Przerwij();PoZakonczeniu(-1f);}
+        BraxMinigra.Zakonczona-=PoZakonczeniu;
+    }
     bool Nearby(Vector3 p)
     {
         Vector3 d=p-transform.position;
@@ -104,10 +126,12 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             return true;
         }
         var plan=Zaplanuj(label);
+        if(program.cykle>0 && (!wykonawca || !ruchStanowiska || !wykonawca.Rozpocznij(this,program.ruch)))
+        {
+            BraxSport.Pokaz("BRAK RUCHU · "+Krotko(label),2f);
+            return true;
+        }
         exercising=true;
-        // Animacja treningowa tylko, jeśli istnieje kompatybilny klip — brak klipu nie wykrzywia szkieletu.
-        if (player.clips && player.clips["Training"]!=null)
-            player.clips.CrossFade("Training",.18f,PlayMode.StopAll);
         if(label.StartsWith("SKOKI NA SKRZYNIE")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Skrzynie,true,wynik=>Wynik(plan,wynik));
         else if(label.StartsWith("DRABINKA I PŁOTKI")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Plotki,false,wynik=>Wynik(plan,wynik));
         else if(program.cykle>0) BraxMinigra.RozpocznijSerie(program,Krotko(label),wynik=>Wynik(plan,wynik));
@@ -116,6 +140,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     }
     void Wynik(Plan plan,float wynik)
     {
+        if(wykonawca) wykonawca.Zakoncz(this);
         exercising=false;completedSets++;
         BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
         float a=BraxStatystyki.Dodaj(plan.stat,plan.punkty*wynik);
@@ -127,11 +152,10 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     void Update()
     {
         if (!exercising)return;
-        if (!BraxMinigra.Trwa) { exercising=false; return; }          // przerwana przyciskiem PRZERWIJ
+        if (!BraxMinigra.Trwa) { if(wykonawca) wykonawca.Zakoncz(this); exercising=false; return; }          // przerwana przyciskiem PRZERWIJ
         if (player && player.Paused) return;
-        if (!player || (!BraxMinigra.TarczeTrwaja && !BraxMinigra.TrasaTrwa && !Nearby(player.transform.position)))
+        if (!player || (!BraxMinigra.TarczeTrwaja && !BraxMinigra.TrasaTrwa && !BraxMinigra.SeriaTrwa && !Nearby(player.transform.position)))
         {
-            exercising=false;
             BraxMinigra.Przerwij();
         }
     }

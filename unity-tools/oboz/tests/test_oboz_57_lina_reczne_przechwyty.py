@@ -1,4 +1,5 @@
 """Rope #57: static contracts and independent numeric timing model, not Unity render."""
+import re
 import unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
@@ -21,7 +22,8 @@ class RopeHands(unittest.TestCase):
         self.assertIn("if (powtorzenia >= SerieLiny)",slide)
         self.assertIn("fazyLiny = zleconeFazyLiny = cykleLiny = 0",slide)
         self.assertIn("zegarLiny += dt",S)
-        self.assertIn("Quaternion.Slerp(obrotyZjazdu",slide)
+        self.assertIn("PozaChwytuLiny(Mathf.SmoothStep",slide)
+        self.assertIn("Quaternion.Slerp(obrotyZjazdu", S)
         self.assertNotIn('"WSPINAJ SIĘ"', S)
     def test_wrong_hand_retries_current_series(self):
         press=S.split("public bool PrzechwytLiny",1)[1].split("void OnEnable",1)[0]
@@ -35,6 +37,37 @@ class RopeHands(unittest.TestCase):
         self.assertNotIn("zegarLiny =",retry)
         self.assertNotIn("startSeriiLiny =",retry)
         self.assertIn("return;",retry)
+
+    def test_automatic_slide_duration_and_landing(self):
+        begin = S.split("void RozpocznijZjazdLiny(bool anuluj)", 1)[1].split("void ZjazdLiny", 1)[0]
+        slide = S.split("void ZjazdLiny(float dt)", 1)[1].split("bool ChwytLiny", 1)[0]
+        self.assertIn("startowaWysZjazdu = wysZjazduLiny", begin)
+        self.assertIn("startowaWysZjazdu / (PredkoscZjazduLiny * BraxObozZawodnik.K)", begin)
+        self.assertIn("PrzejsciePozyZjazdu, MaksCzasZjazduLiny", begin)
+        self.assertIn("czasZjazdu = 0f", begin)
+        self.assertIn("Mathf.Min(czasZjazdu + dt, dlugoscZjazdu)", slide)
+        self.assertIn("Mathf.SmoothStep(startowaWysZjazdu, 0f, czasZjazdu / dlugoscZjazdu)", slide)
+        self.assertIn("if (gracz.Paused) return;\n        if (Lina) AktualizujLine(Time.deltaTime);", S)
+        def constant(name):
+            return float(re.search(r"\b" + name + r" = ([.\d]+)f", S).group(1))
+
+        speed = constant("PredkoscZjazduLiny")
+        limit = constant("MaksCzasZjazduLiny")
+        transition = constant("PrzejsciePozyZjazdu")
+        for height in (.08, 3., 6., 8.1):
+            duration = max(transition, min(limit, height / speed))
+            for fps in (15, 30, 60, 120):
+                with self.subTest(height=height, fps=fps):
+                    elapsed, remaining, frames = 0., height, 0
+                    while elapsed < duration:
+                        elapsed = min(elapsed + 1 / fps, duration)
+                        t = elapsed / duration
+                        next_height = height * (1 - t * t * (3 - 2 * t))
+                        self.assertTrue(0 <= next_height <= remaining)
+                        remaining = next_height
+                        frames += 1
+                    self.assertEqual(remaining, 0.)
+                    self.assertLessEqual(frames, round(1.15 * fps + 1))
         self.assertNotIn("&& MozePrzechwycic && NastepnaLewa",S)
         self.assertNotIn("&& MozePrzechwycic && !NastepnaLewa",S)
     def test_taller_stand_and_reach_contract(self):

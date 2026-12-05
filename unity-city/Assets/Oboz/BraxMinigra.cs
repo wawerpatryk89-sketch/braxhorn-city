@@ -84,12 +84,17 @@ public sealed class BraxMinigra : MonoBehaviour
     Transform stacjaTrasy;
     Vector3[] trasa;
     float czasTrasy,limitTrasy;
-    bool skokiNaSkrzynie;
+    bool skokiNaSkrzynie, przeskoczonyPlotek;
+    Vector3 poprzedniKrok;
+    Vector3 PozycjaNaTorze => Quaternion.Inverse(stacjaTrasy.rotation) *
+        (gracz.transform.position-stacjaTrasy.position)/BraxObozZawodnik.K;
     public static void RozpocznijTrase(Transform stacja,string nazwa,Vector3[] punkty,bool skrzynie,Action<float> zakoncz)
     {
         Rozpocznij(Rodzaj.Trasa,nazwa,zakoncz);
         instancja.stacjaTrasy=stacja;instancja.trasa=punkty;instancja.cel=punkty.Length*2;
         instancja.czasTrasy=0f;instancja.limitTrasy=skrzynie?60f:45f;instancja.skokiNaSkrzynie=skrzynie;
+        instancja.przeskoczonyPlotek=false;
+        if(instancja.gracz)instancja.poprzedniKrok=instancja.PozycjaNaTorze;
     }
     Vector3 CelTrasy => stacjaTrasy.position+stacjaTrasy.rotation*(trasa[proby%trasa.Length]*BraxObozZawodnik.K);
     void KrokTrasy()
@@ -97,10 +102,31 @@ public sealed class BraxMinigra : MonoBehaviour
         if(!gracz || !stacjaTrasy){Przerwij();return;}
         czasTrasy+=Time.deltaTime;
         if(czasTrasy>=limitTrasy){Zakoncz();return;}
+        if(Input.GetKeyDown(KeyCode.Space))gracz.SkoczNaTorze();
+        Vector3 krok=PozycjaNaTorze;
+        int punkt=proby%trasa.Length;
+        if(!skokiNaSkrzynie && punkt>=5)
+        {
+            // Generator drabinka_i_plotki places five bars along X. Return along
+            // this lane in descending X and test the capsule sole at the bar.
+            int numer=trasa.Length-1-punkt;
+            float x=-3.6f+1.8f*numer;
+            if(poprzedniKrok.x>=x && krok.x<x)
+            {
+                float t=Mathf.InverseLerp(poprzedniKrok.x,krok.x,x);
+                Vector3 przeciecie=Vector3.Lerp(poprzedniKrok,krok,t);
+                float szczyt=.075f+.3f+.05f*(numer%3)+.02f;
+                przeskoczonyPlotek=!gracz.body.isGrounded && przeciecie.y>=szczyt &&
+                    Mathf.Abs(przeciecie.z-2.4f)<=.45f;
+            }
+        }
+        poprzedniKrok=krok;
+        if(!skokiNaSkrzynie && punkt>=5 && !przeskoczonyPlotek)return;
         Vector3 d=gracz.transform.position-CelTrasy;
         float promien=skokiNaSkrzynie?.36f:.55f;
         if(d.x*d.x+d.z*d.z>Mathf.Pow(promien*BraxObozZawodnik.K,2f))return;
         if(skokiNaSkrzynie && (!gracz.body.isGrounded || Mathf.Abs(d.y)>.15f*BraxObozZawodnik.K))return;
+        przeskoczonyPlotek=false;
         proby++;trafione++;
         if(proby==cel)Zakoncz();
     }
@@ -134,7 +160,12 @@ public sealed class BraxMinigra : MonoBehaviour
         if(Przycisk(PrzerwijTraseRect(),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
     }
     BraxObozTrainingStation.Seria seria;
-    float czasFazy;
+    float czasFazy, czekanieNaRuch;
+    bool fazaRuszyla, czystaFaza;
+    public static bool SeriaTrwa => Trwa && instancja.rodzaj == Rodzaj.Seria;
+    public static int PelneCykleSerii => SeriaTrwa ? instancja.proby/2 : 0;
+    public static float FazaRuchuSerii => !SeriaTrwa ? 0f :
+        ((instancja.drugaFaza ? 1f : 0f) + Mathf.Clamp01(instancja.czasFazy/instancja.DlugoscFazy))*.5f;
     bool drugaFaza => (proby & 1)!=0;
     float DlugoscFazy => drugaFaza ? seria.powrot : seria.praca;
     const float OknoSerii=.22f;
@@ -142,11 +173,12 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         Rozpocznij(Rodzaj.Seria,nazwa,zakoncz);
         instancja.seria=program;instancja.cel=program.cykle*2;instancja.czasFazy=0f;
+        instancja.czekanieNaRuch=0f;instancja.fazaRuszyla=false;instancja.czystaFaza=true;
     }
     void OcenFaze(bool trafienie)
     {
         if(trafienie)trafione++;
-        proby++;czasFazy=0f;
+        proby++;czasFazy=czekanieNaRuch=0f;fazaRuszyla=false;czystaFaza=true;
         Pokaz(trafienie?"DOBRZE!":"STRATA TEMPA");
         if(proby>=cel)Zakoncz();
     }
@@ -159,18 +191,21 @@ public sealed class BraxMinigra : MonoBehaviour
         var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
         BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),tytul+" · "+(1+proby/2)+"/"+seria.cykle,styl,BraxGui.Biel);
         var bar=new Rect(top.x+s*.06f,top.y+s*.085f,top.width-s*.12f,s*.038f);
-        float koniec=DlugoscFazy+OknoSerii;
-        float start=Mathf.Clamp01((DlugoscFazy-OknoSerii)/koniec);
+        float postep=Mathf.Clamp01(czasFazy/DlugoscFazy);
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
-        BraxGui.Prostokat(new Rect(bar.x+bar.width*start,bar.y,bar.width*(1-start),bar.height),Color.green);
-        BraxGui.Prostokat(new Rect(bar.x+bar.width*Mathf.Clamp01(czasFazy/koniec)-2f,bar.y,4f,bar.height),Color.white);
-        BraxGui.Napis(new Rect(top.x,top.y+s*.13f,top.width,s*.055f),czasFazy<.25f&&proby>0?komunikat:"WCIŚNIJ W ZIELONYM POLU",styl,BraxGui.Biel);
+        BraxGui.Prostokat(new Rect(bar.x,bar.y,bar.width*postep,bar.height),BraxGui.Akcent);
+        string wskazowka = fazaRuszyla ? "W RUCHU" : (drugaFaza ? seria.drugi : seria.pierwszy);
+        BraxGui.Napis(new Rect(top.x,top.y+s*.13f,top.width,s*.055f),wskazowka,styl,BraxGui.Biel);
         for(int i=0;i<2;i++)
         {
             bool druga=i==1;
             var pole=new Rect(druga?safe.xMax-s*.39f:safe.xMin+s*.03f,safe.yMax-s*.18f,s*.36f,s*.14f);
             if(Przycisk(pole,druga?seria.drugi:seria.pierwszy,druga==drugaFaza?BraxGui.AkcentCiemny:BraxGui.Ciemny,s))
-            {OcenFaze(druga==drugaFaza && Mathf.Abs(czasFazy-DlugoscFazy)<=OknoSerii);return;}
+            {
+                if(fazaRuszyla)return;
+                if(druga!=drugaFaza){czystaFaza=false;Pokaz("ZMIEŃ RUCH");return;}
+                fazaRuszyla=true;return;
+            }
         }
         if(Przycisk(new Rect(safe.xMax-s*.27f,safe.yMin+s*.02f,s*.25f,s*.08f),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
     }
@@ -220,8 +255,12 @@ public sealed class BraxMinigra : MonoBehaviour
         if(rodzaj==Rodzaj.Trasa){KrokTrasy();return;}
         if(rodzaj==Rodzaj.Seria)
         {
-            czasFazy+=Time.unscaledDeltaTime;
-            if(czasFazy>DlugoscFazy+OknoSerii)OcenFaze(false);
+            if(fazaRuszyla)
+            {
+                czasFazy=Mathf.Min(DlugoscFazy,czasFazy+Time.deltaTime);
+                if(czasFazy>=DlugoscFazy)OcenFaze(czystaFaza && (proby==0 || czekanieNaRuch<=DlugoscFazy+OknoSerii));
+            }
+            else czekanieNaRuch+=Time.deltaTime;
         }
         else if (rodzaj == Rodzaj.Rytm)
         {
