@@ -31,7 +31,7 @@ public static class BraxChampionsExplorer
         var body = player.AddComponent<CharacterController>();
         body.height = 2.25f; body.radius = .35f; body.center = new Vector3(0, 1.125f, 0);
         body.stepOffset = .36f; body.slopeLimit = 48; body.skinWidth = .035f;
-        var hero = Gracz(player.transform, body);
+        var hero = BraxChampionsBrax.Create(player.transform, body);
         var animation = hero.GetComponentInChildren<Animation>(true);
         if (!animation) throw new InvalidOperationException(Bohater + " has no original animations.");
         var camera = new GameObject("Brax exploration camera").AddComponent<Camera>();
@@ -59,6 +59,7 @@ public static class BraxChampionsExplorer
         // Brax receives the same world light as the surroundings. Camera-attached
         // portrait lights stacked three extra directional lights on his skin only.
         var runtime = player.AddComponent<BraxGymPlayer>();
+        runtime.waterMotion = player.AddComponent<BraxChampionsWater>();
         runtime.visual = hero.transform; runtime.clips = animation; runtime.body = body; runtime.view = camera;
         runtime.bags = Array.Empty<Transform>(); runtime.buildId = buildId;
         runtime.walkOnly = false; runtime.playFullActionClips = true; runtime.hideWhenCameraClose = false;
@@ -434,32 +435,27 @@ public static class BraxChampionsExplorer
             BraxBuildQuality.Issue(new InvalidOperationException("Brax spawn/approach is obstructed: "+feet));
     }
 
-    // Owner 17.11 00:20 ("Wstaw mi Patryka zamiast brax"): the player of the region is Patryk - the estate's model and moves
-    // (private: decrypted only in CI by restore_player.py, BraxChampionsPatryk moves the clips onto his bones, his car moves
-    // too). If he cannot be built the APK still comes out with Brax and the build says why (DO POPRAWKI MISTRZOWIE_GRACZ):
-    // the owner asked for a build by the morning.
-    public static string Bohater = "Brax";
-    static GameObject Gracz(Transform player, CharacterController body)
-    {
-        try { var h = BraxChampionsPatryk.PatrykBohater(player, body); Bohater = "Patryk"; Debug.Log("MISTRZOWIE_GRACZ Patryk"); return h; }
-        catch (Exception e)
-        {
-            BraxBuildQuality.Warn("DO POPRAWKI MISTRZOWIE_GRACZ Patryk nie wszedł, gramy Braxem: " + (e.InnerException ?? e).Message);
-            body.height = 2.25f; body.radius = .35f; body.center = new Vector3(0, 1.125f, 0); body.stepOffset = .36f;
-            Bohater = "Brax"; return BraxChampionsBrax.Create(player, body);
-        }
-    }
+    public const string Bohater = "Brax";
 
     public static int Validate(Scene scene)
     {
+        var loaded = All<BraxGymPlayer>(scene);
+        if (loaded.Length != 1 || !loaded[0].visual || loaded[0].visual.name != Bohater ||
+            !loaded[0].waterMotion || !loaded[0].clips)
+            throw new InvalidOperationException("Saved scene missing original Brax or water controls");
+        foreach (string name in BraxChampionsWater.Clips)
+        {
+            var waterClip = loaded[0].clips.GetClip(name);
+            if (!waterClip || !waterClip.legacy || waterClip.length <= 0f)
+                throw new InvalidOperationException("Saved Brax missing water clip: " + name);
+        }
         try
         {
         var players=All<BraxGymPlayer>(scene); if(players.Length!=1) throw new InvalidOperationException("Exactly one Brax required.");
         var p=players[0];
-        bool patryk=p.visual&&p.visual.name=="Patryk";
-        if(!p.visual||(p.visual.name!="Brax"&&!patryk)||!p.body||!p.clips||!p.view||!p.cityWorld||p.cityWorld.player!=p||p.cityWorld.area!="mistrzowie")
+        if(!p.visual||p.visual.name!=Bohater||!p.body||!p.clips||!p.view||!p.cityWorld||p.cityWorld.player!=p||p.cityWorld.area!="mistrzowie")
             throw new InvalidOperationException("Incomplete Brax/world/camera references.");
-        if((p.transform.lossyScale-Vector3.one).sqrMagnitude>.000001f||(!patryk&&Mathf.Abs(p.body.height-2.25f)>.001f))
+        if((p.transform.lossyScale-Vector3.one).sqrMagnitude>.000001f||Mathf.Abs(p.body.height-2.25f)>.001f)
             throw new InvalidOperationException("Brax has been scaled twice or capsule differs from estate.");
         if(p.walkOnly||!p.playFullActionClips||p.initialCameraYaw!=180f||p.bags==null)
             throw new InvalidOperationException("Missing estate locomotion configuration.");
@@ -475,7 +471,7 @@ public static class BraxChampionsExplorer
             if(string.IsNullOrEmpty(AssetDatabase.GetAssetPath(r.sharedMesh)))throw new InvalidOperationException("Unsaved Brax mesh.");
             foreach(var m in r.sharedMaterials)
             {
-                if(!m||!m.shader||m.shader.name!=(patryk?"Braxhorn/ChampionsPatryk":"Braxhorn/HeroPremium")||ShaderUtil.ShaderHasError(m.shader))throw new InvalidOperationException("Missing Brax shader.");
+                if(!m||!m.shader||m.shader.name!="Braxhorn/HeroPremium"||ShaderUtil.ShaderHasError(m.shader))throw new InvalidOperationException("Missing Brax shader.");
                 foreach(var property in new[]{"_MainTex","_BumpMap","_Orm"})
                 {
                     var texture=m.GetTexture(property);

@@ -47,7 +47,7 @@ public sealed class BraxCityWorld : MonoBehaviour
             if(player.vessel)return (player.vessel.pokladChodzony?"ZEJDŹ ZE STERU · ":"WYSIĄDŹ · ")+player.vessel.label;   // 2.11: „wsiądź” / „wysiądź” (łódź); 5.12 jacht: ster
             if(player.seat)return "WSTAŃ";
             var vessel=BraxVessel.Nearest(p,3.2f);
-            if(vessel)return (vessel.pokladChodzony?"STERUJ · ":"WSIĄDŹ · ")+vessel.label;
+            if(vessel && !(player.waterMotion && player.Swimming && vessel.waterBoard))return (vessel.pokladChodzony?"STERUJ · ":"WSIĄDŹ · ")+vessel.label;
             var seat=BraxSeat.Nearest(p,1.6f);
             if(seat)return (seat.lie?"POŁÓŻ SIĘ · ":"USIĄDŹ · ")+seat.label;
             var ogolny=BraxInterakcje.Kontekst(p);if(!string.IsNullOrEmpty(ogolny))return ogolny;   // boiska, wyrzutnia piłek, później misje (BraxInterakcje)
@@ -104,7 +104,7 @@ public sealed class BraxCityWorld : MonoBehaviour
         if(player.vessel){player.vessel.Dismount();return true;}
         if(player.seat){player.seat.Leave();return true;}
         var vessel=BraxVessel.Nearest(p,3.2f);
-        if(vessel){vessel.Board(player);return true;}
+        if(vessel && !(player.waterMotion && player.Swimming && vessel.waterBoard)){vessel.Board(player);return true;}
         var seat2=BraxSeat.Nearest(p,1.6f);
         if(seat2){seat2.Use(player);return true;}
         if(BraxInterakcje.Wykonaj(p))return true;

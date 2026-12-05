@@ -241,7 +241,7 @@ public static class BraxChampionsBuild
             if(validationOnly)Gate(report,()=>VerifyArenaCasinoAssembly(scene,report,"foundation-serialized"));
             report.checks.Add("Serialized scene reopened; consult quality-review.json for inspection warnings");
             BraxChampionsExplorer.Generate(report.sourceCommit);
-            report.playerCharacter=BraxChampionsExplorer.Bohater;          // owner 17.11: Patryk (Brax only if his import failed)
+            report.playerCharacter=BraxChampionsExplorer.Bohater;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             scene=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
             Physics.SyncTransforms();

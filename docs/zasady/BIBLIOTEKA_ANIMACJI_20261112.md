@@ -15,6 +15,7 @@ Wszystkie źródła animacji gry w jednym miejscu. **Przed ściąganiem czegokol
 | Biblioteka A/T: wydanie DRAFT `global-animation-library-at-20261107` (gałąź `codex/global-animation-library-20261107`, `asset-library/animations/catalog.json`) | A 118 + T 119 | walka (komplet), golf (12), Treading Water, Swimming To Edge, Shaking Hands, Driving/Entering/Exiting Car, piłka, Speedbag, Victory/Defeat |
 | Patryk, 22 animacje: gałąź `claude/osiedle-42-poprawka`, `unity-tools/claude/patryk-owner-22-manifest.json`, `unity-city/Prywatne/import-patryk-animations-20261106` | 22 | Swimming, Treading Water, Drinking, Typing, Sitting, Male/Female Sitting Pose, Angry Gesture, piłka, bramkarz, auto |
 | `unity-city/Assets/Source/Mistrzowie/Brax/CarAnimations` | 3 | Entering Car, Driving, Exiting Car |
+| `unity-city/Prywatne/braxhorn-mistrzowie-plywanie-20261205/` | 7 FBX, 6 ruchów | Oryginały właściciela z plywanie.zip i krzywe na szkielet Braxa. Swimming, Treading Water, Swimming To Edge, Climbing Ladder (dwa eksporty tego samego ruchu), Climbing, Run To Dive. |
 
 Zasady:
 - Pliki „z postacią” (Mixamo z własnym buldogiem) zapisujemy bez wbudowanych tekstur (`unity-tools/mistrzowie/fbx_bez_tekstur.py`): ruch, szkielet i siatka zostają.

@@ -27,13 +27,16 @@ def save_glb(path,obj,buf):
     buf+=b'\x00'*((-len(buf))%4)
     path.write_bytes(struct.pack('<III',0x46546c67,2,28+len(j)+len(buf))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(buf),0x004E4942)+buf)
 
-def prepare(root=ROOT, out=OUT):
+def prepare(root=ROOT, out=OUT, water_tracks=None):
     raw = gzip.decompress((root/'public/assets/chars/brax.glb.gz').read_bytes())
     hero, hb = read_glb(raw)
     names = [a.get('name') for a in hero.get('animations', [])]
     missing = [n for n in REQUIRED if n not in names]
     if missing: raise ValueError('Original city Brax animations missing: '+', '.join(missing))
     hero['animations'] = [a for a in hero['animations'] if a.get('name') in REQUIRED]
+    if water_tracks is not None:
+        from plywanie_brax import attach
+        attach(hero, hb, water_tracks, hashlib.sha256(raw).hexdigest())
     hero['images']=[];hero['textures']=[]
     hero['samplers']=[{'magFilter':9729,'minFilter':9987,'wrapS':10497,'wrapT':10497}]
     maps={}
@@ -63,8 +66,11 @@ def prepare(root=ROOT, out=OUT):
     out.mkdir(parents=True,exist_ok=True)
     save_glb(out/'BraxOriginal.glb',hero,hb)
     corrected.save(out/'BraxAlbedo.png');maps['normal'].save(out/'BraxNormal.png');maps['orm'].save(out/'BraxOrm.png')
-    report={'character':'Brax','source':'public/assets/chars/brax.glb.gz','sha256':hashlib.sha256(raw).hexdigest(),'clips':REQUIRED,'modelScale':0.024,'retargeted':False,'unityVerified':False}
+    report={'character':'Brax','source':'public/assets/chars/brax.glb.gz','sha256':hashlib.sha256(raw).hexdigest(),'clips':[a['name'] for a in hero['animations']] if water_tracks is not None else REQUIRED,'modelScale':0.024,'retargeted':False,'unityVerified':False}
     (out/'source-integrity.json').write_text(json.dumps(report,indent=2)+'\n')
     return report
 
-if __name__ == '__main__': print(json.dumps(prepare()))
+if __name__ == '__main__':
+    from plywanie_brax import restore
+    tracks = restore(ROOT)
+    print(json.dumps(prepare(water_tracks=tracks)))

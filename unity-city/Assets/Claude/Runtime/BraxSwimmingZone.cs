@@ -35,6 +35,12 @@ public class BraxSwimmingZone : MonoBehaviour
         if (!p) return;
         // Never steal control from a boarded boat/car or a seated character.
         if (p.vessel || p.seat) return;
+        if (p.waterMotion && (p.waterMotion.Busy || (p.body.enabled && p.body.isGrounded &&
+            p.transform.position.y >= waterSurface.position.y + .08f)))
+        {
+            p.ExitSwimmingZone(GetInstanceID());
+            return;
+        }
         p.EnterSwimmingZone(GetInstanceID(), waterSurface.position.y);
     }
 }

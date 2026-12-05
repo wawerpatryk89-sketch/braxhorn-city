@@ -1,0 +1,72 @@
+{
+  "model": "public/assets/chars/brax.glb.gz",
+  "sha256UncompressedModel": "65863a6992e46f4245ff6ce55303ca90b36fcece4117e5cca533e8d87d655bf9",
+  "source": "plywanie.zip",
+  "sha256Source": "44684f034f52a39ac182333b1845c65210b82549a77efadd4648a29f3f931d26",
+  "sha256Tracks": "2706141eb3688b91d9224daf4e41e57ee25d89e20d96caf8f6c54ee68dc9c3f7",
+  "method": "Local FK comparison at each original 60-Hz source frame. All 52 skinned joints are compared relative to the hips, with travel driven by the controller. Distances are in Unity world units at scale 0.024.",
+  "unityPlayMode": false,
+  "androidDevice": false,
+  "clips": [
+    {
+      "name": "WaterSwim",
+      "frames": 272,
+      "joints": 52,
+      "maxJointErrorWorld": 0.004673387286320158,
+      "handLevelDifferenceEnd": 0.019873183391087252,
+      "handDepthDifferenceEnd": 0.0362472090861848,
+      "handSpanEnd": 0.5594421455060451,
+      "seconds": 4.516667
+    },
+    {
+      "name": "WaterTread",
+      "frames": 181,
+      "joints": 52,
+      "maxJointErrorWorld": 0.006265169367326641,
+      "handLevelDifferenceEnd": 0.022459879404489926,
+      "handDepthDifferenceEnd": 0.1625568365853804,
+      "handSpanEnd": 1.0512500998320808,
+      "seconds": 3.0
+    },
+    {
+      "name": "WaterEdge",
+      "frames": 301,
+      "joints": 52,
+      "maxJointErrorWorld": 0.0041281661408135335,
+      "handLevelDifferenceEnd": 0.017206072984227716,
+      "handDepthDifferenceEnd": 0.004306880099116569,
+      "handSpanEnd": 0.6503249669751349,
+      "seconds": 5.0
+    },
+    {
+      "name": "WaterLadder",
+      "frames": 47,
+      "joints": 52,
+      "maxJointErrorWorld": 0.004218103688222303,
+      "handLevelDifferenceEnd": 0.2849946972020256,
+      "handDepthDifferenceEnd": 0.02185809123917869,
+      "handSpanEnd": 0.4025920151758926,
+      "seconds": 0.766667
+    },
+    {
+      "name": "WaterPull",
+      "frames": 231,
+      "joints": 52,
+      "maxJointErrorWorld": 0.005944425185780615,
+      "handLevelDifferenceEnd": 0.034564367443583564,
+      "handDepthDifferenceEnd": 0.0450474633436944,
+      "handSpanEnd": 0.5136339101825219,
+      "seconds": 3.833333
+    },
+    {
+      "name": "WaterDive",
+      "frames": 72,
+      "joints": 52,
+      "maxJointErrorWorld": 0.003655179559159351,
+      "handLevelDifferenceEnd": 0.0524253331754622,
+      "handDepthDifferenceEnd": 0.018070994956819162,
+      "handSpanEnd": 0.4661941411723632,
+      "seconds": 1.183333
+    }
+  ]
+}

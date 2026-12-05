@@ -60,13 +60,14 @@ public static class BraxChampionsBrax
         var imported = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().ToArray();
         var mapping = new Dictionary<string, string> { {"Idle","Idle"}, {"Walk","Walking"},
             {"Run","Running"}, {"Punch","Jab Cross (1)"}, {"Kick","Mma Kick (1)"}, {"Jump","Jump"} };
+        foreach (string name in BraxChampionsWater.Clips) mapping.Add(name, name);
         foreach (var pair in mapping)
         {
             var source = imported.FirstOrDefault(c => c.name == pair.Value)
                 ?? imported.FirstOrDefault(c => Clean(c.name) == Clean(pair.Value));
             if (!source) throw new IOException("City Brax source animation not imported: " + pair.Value);
             var clip = Object.Instantiate(source); clip.name = pair.Key; clip.legacy = true;
-            clip.wrapMode = pair.Key == "Idle" || pair.Key == "Walk" || pair.Key == "Run" ? WrapMode.Loop : WrapMode.Once;
+            clip.wrapMode = pair.Key == "Idle" || pair.Key == "Walk" || pair.Key == "Run" || BraxChampionsWater.Loop(pair.Key) ? WrapMode.Loop : WrapMode.Once;
             BraxZapisAssetu.Utworz(clip, Generated + "/" + pair.Key + ".anim");
             animation.AddClip(clip, pair.Key);
         }

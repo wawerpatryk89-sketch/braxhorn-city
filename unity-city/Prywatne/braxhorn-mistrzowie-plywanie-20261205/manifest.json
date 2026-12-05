@@ -1,0 +1,23 @@
+{
+  "source": "plywanie.zip od właściciela, 5.12.2026",
+  "tarSha256": "f4aee2d265907065b10ed7790dc8cf61c4a5f65910030b6e20020a3558dbaa7c",
+  "cmsSha256": "0ebac57e692187a3b57357ab7045303a4d809bdf2c99db58828adfbffc41fe3d",
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "bytes": 1594272,
+      "sha256": "0ebac57e692187a3b57357ab7045303a4d809bdf2c99db58828adfbffc41fe3d"
+    }
+  ],
+  "files": {
+    "Climbing Ladder (1).fbx": "28ab7cf0912c208d565021a170bcdc9a374b2c1dc35302a170c404782b78b29d",
+    "Climbing Ladder.fbx": "949ff2e3078eef1eb13e6287489b98f53759b68e39c88eba1504b41717f409f0",
+    "Climbing.fbx": "af5bb83807aa93adb9f2dca64f4751328dfcce38340adfb9c3e38ba354b2b9d0",
+    "Run To Dive.fbx": "1030113726f83455bad17488430d7cb6a06b6665a41960d65c0bcbefcd5413f8",
+    "Swimming To Edge.fbx": "d6c710cc7dbf6dd39e9a6a8a6f271587d42f543a3ca51284ec3914b49786cf44",
+    "Swimming.fbx": "de6aa8b49751f5e5b32ddc543617fd3ad1fa56b0d6a4eaddeea4874c7673e1dc",
+    "Treading Water.fbx": "e57ee3d2cf05f361196b9502cbbbfa48db908b6588cee8839c297217e7dbb148",
+    "BraxWater.tracks": "2706141eb3688b91d9224daf4e41e57ee25d89e20d96caf8f6c54ee68dc9c3f7"
+  },
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

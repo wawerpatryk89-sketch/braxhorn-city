@@ -32,13 +32,9 @@ class Paczka(unittest.TestCase):
         gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("unity-city/Assets/Source/Mistrzowie/Player/\n", gi)
 
-    def test_ci_step_is_fatal_and_has_a_token(self):
-        i = WF.index("- name: Geometry and source preparation")
-        krok = WF[i:WF.index("- name:", i + 10)]
-        self.assertIn("GH_TOKEN: ${{ github.token }}", krok)
-        linia = [l for l in krok.splitlines() if "restore_patryk_globalny.py" in l and not l.strip().startswith("#")]
-        self.assertEqual(len(linia), 1)
-        self.assertNotIn("||", linia[0])
+    def test_champions_build_uses_brax(self):
+        self.assertNotIn("python3 unity-tools/mistrzowie/restore_patryk_globalny.py", WF)
+        self.assertIn("python3 unity-tools/mistrzowie/prepare_brax.py", WF)
 
 
 class Unity(unittest.TestCase):

@@ -42,6 +42,8 @@ public sealed class BraxVessel : MonoBehaviour
     // the wheel (kolo) turns with the helm, the gangway at her stern (trap) is out while she lies at her berth, and she
     // lies still (kolysanie: the share of the small boats' rocking her 40 m hull keeps).
     public bool pokladChodzony;
+    public bool waterBoard, waterLadder;
+    public Vector3 waterLip;
     public Vector3 wyjscie;
     public Transform kolo;
     public GameObject trap;
@@ -194,6 +196,7 @@ public sealed class BraxVessel : MonoBehaviour
                 if (score < bd) { bd = score; best = hit.point; found = true; }
             }
         }
+        if (!found && waterBoard) { Wstan(); return true; }
         if (!found) return false;
         var p = rider;
         BraxPose.Get(p).Set(BraxPose.Mode.None, null);

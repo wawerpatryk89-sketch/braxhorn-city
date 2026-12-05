@@ -435,6 +435,17 @@ public static class BraxChampionsJacht
         }
         Schody(m, kol, "JACHT | schody pokład górny - flybridge", -SchodyBX, SchodyBX, Gorny, Fly, SchodyBZ0, SchodyBBieg, SchodyBStopnie);
         Studnia(m, kol, "JACHT | studnia schodów flybridge", -OtworBX, OtworBX, OtworBZ0, SchodyBGora, FlySpod, Fly);
+        // The gangway occupies the centre. A separate swim ladder sits on the port side.
+        const float ladderX = -1.15f, ladderZ = -20.10f;
+        foreach (float dx in new[] { -.22f, .22f })
+            m.Tube(stal, new Vector3(ladderX + dx, -.82f, ladderZ), new Vector3(ladderX + dx, Platforma + .14f, ladderZ), .024f);
+        for (int rung = 0; rung < 6; rung++)
+        {
+            float y = Platforma - rung * BraxChampionsWater.RungPitch / K;
+            m.Tube(stal, new Vector3(ladderX - .22f, y, ladderZ), new Vector3(ladderX + .22f, y, ladderZ), .023f);
+        }
+        vessel.waterBoard = vessel.waterLadder = true;
+        vessel.waterLip = new Vector3(ladderX, Platforma, ladderZ) * K;
         Konsola(m, kol);
         Fotel(m, kol);
         m.Build(root, "JACHT | schody, relingi studni, stanowisko sternika", Out + "/Meshes/Harbour", false);

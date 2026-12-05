@@ -18,10 +18,10 @@ sys.path.insert(0, str(TOOLS))
 
 
 class Patryk(unittest.TestCase):
-    def test_player_is_patryk_with_a_said_fallback(self):
-        self.assertIn("var hero = Gracz(player.transform, body);", EXPLORER)
-        self.assertIn("var h = BraxChampionsPatryk.PatrykBohater(player, body); Bohater = \"Patryk\";", EXPLORER)
-        self.assertIn("BraxBuildQuality.Warn(\"DO POPRAWKI MISTRZOWIE_GRACZ Patryk nie wszedł, gramy Braxem: \"", EXPLORER)
+    def test_region_uses_original_brax(self):
+        self.assertIn("var hero = BraxChampionsBrax.Create(player.transform, body);", EXPLORER)
+        self.assertNotIn("PatrykBohater(", EXPLORER)
+        self.assertIn('p.visual.name!=Bohater', EXPLORER)
         self.assertIn("report.playerCharacter=BraxChampionsExplorer.Bohater;", (ED / "BraxChampionsBuild.cs").read_text(encoding="utf-8"))
 
     def test_his_car_moves(self):
@@ -29,14 +29,9 @@ class Patryk(unittest.TestCase):
             self.assertRegex(PATRYK, r'PK\("' + clip + r'", (true|false), true, "' + re.escape(src) + r'"\)')
         self.assertIn('PK("EnteringCar", false, true, "patryk_owner/Entering Car.fbx", "car/Entering Car.fbx")', PATRYK)
 
-    def test_restored_in_ci_only(self):
-        i = WF.index("python3 unity-tools/mistrzowie/restore_private.py")
-        j = WF.index("python3 unity-tools/mistrzowie/restore_player.py || echo")
-        self.assertLess(i, j)
-        for pack in ("patryk.tar.gz.enc", "ruchy_brax.tar.gz.enc", "ruchy_wlasciciela.tar.gz.enc", "import-patryk-20261103/",
-                     "import-patryk-animations-20261104/"):
-            self.assertIn("unity-city/Prywatne/" + pack, WF)
-        self.assertIn("unity-city/Assets/Source/Mistrzowie/Player/", (ROOT / ".gitignore").read_text(encoding="utf-8"))
+    def test_region_stages_the_playable_brax(self):
+        self.assertIn("python3 unity-tools/mistrzowie/prepare_brax.py", WF)
+        self.assertNotIn("python3 unity-tools/mistrzowie/restore_player.py", WF)
 
     def test_car_moves_copied_for_humanoid_import(self):
         import restore_player

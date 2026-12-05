@@ -27,6 +27,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // can live in any city/estate/island/pool scene. No animation edits.
     private int swimmingZoneId;
     private float swimmingSurfaceY;
+    public BraxChampionsWater waterMotion;
     public bool Swimming => swimmingZoneId!=0 && !vessel && !seat;
     public void EnterSwimmingZone(int zoneId,float surfaceY)
     {
@@ -148,6 +149,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             if(championsCar) championsCar.EmergencyExit();
             if(vessel){transform.SetParent(null,true);vessel=null;}
             if(seat){seat.Leave();}
+            if(waterMotion)waterMotion.Cancel();
             ClearSwimming();
             body.enabled=false;transform.position=cityWorld?worldSpawn:Spawn;transform.rotation=Quaternion.Euler(0,initialCameraYaw+180f,0);body.enabled=true;
             vertical=0;speed=0;move=Vector2.zero;actionEnd=0;hitPending=false;hitAt=0;
@@ -157,6 +159,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(key=="run"){if(!walkOnly)runEnabled=!runEnabled;Report();return;}
         if(key=="sound"){soundEnabled=!soundEnabled;return;}
         if(paused)return;
+        if(waterMotion && waterMotion.TryAction(key))return;
+        if(waterMotion && Swimming && (key=="punch" || key=="kick" || key=="jump"))return;
         if(key=="action")
         {
             if(cityWorld&&cityWorld.Interact())return;
@@ -167,6 +171,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(key=="punch")StartAction("Punch",1.25f,.43f);
         else if(key=="kick")StartAction("Kick",1.2f,.60f);
         else if(key=="jump" && body.isGrounded && !jumpPending){StartAction("Jump",1.35f,-1);jumpPending=true;jumpDeadline=Time.time+.30f;hipsPrevY=float.NaN;}
+    }
+    public void FinishWaterAction(bool intoWater)
+    {
+        speed=0; vertical=0; actionEnd=0; jumpPending=false; hitPending=false;
+        if(!intoWater)ClearSwimming();
+        action=intoWater?"WaterSwim":"Idle";
+        clips[action].speed=1f; clips[action].wrapMode=WrapMode.Loop;
+        clips.CrossFade(action,.18f,PlayMode.StopAll);
     }
     private void StartAction(string name,float rate,float contact)
     {
@@ -182,6 +194,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!ready||paused||(cityWorld&&cityWorld.loading))return;
         float dt=Mathf.Min(Time.deltaTime,.12f);
         simulationTime+=dt;
+        if(waterMotion && waterMotion.Busy){waterMotion.Step(dt);return;}
         if(seat)
         {
             if(move.magnitude>.6f){seat.Leave();}
@@ -244,13 +257,15 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // for 60 units (a floor with no collider over a hole) he is back on his last firm ground after about 4 m, not at -20
         if(cityWorld&&cityWorld.area=="mistrzowie"&&!body.isGrounded&&!championsCar&&!vessel&&!seat&&!Swimming&&vertical<-14f&&!Physics.Raycast(transform.position,Vector3.down,60f,~(1<<8),QueryTriggerInteraction.Ignore))pustka=true;
         bool poza=cityWorld&&cityWorld.area!="mistrzowie"&&BraxAkwen.Prad(transform.position)>=1.6f;
-        if(cityWorld&&bezpJest&&(pustka||poza||transform.position.y<-20f)){Debug.Log("BRAXHORN_SIATKA_BEZP powrót z "+transform.position.ToString("F1")+" ("+(pustka?"spadek w pustkę":poza?"poza akwenem":"poniżej świata")+") na "+bezpieczna.ToString("F1"));TravelTo(bezpieczna+Vector3.up*.1f);}
-        else if(transform.position.y<(cityWorld?-20f:-3f))Command("reset");
+        if(cityWorld&&bezpJest&&(pustka||poza||(transform.position.y<-20f&&!(waterMotion&&Swimming)))){Debug.Log("BRAXHORN_SIATKA_BEZP powrót z "+transform.position.ToString("F1")+" ("+(pustka?"spadek w pustkę":poza?"poza akwenem":"poniżej świata")+") na "+bezpieczna.ToString("F1"));TravelTo(bezpieczna+Vector3.up*.1f);}
+        else if(!(waterMotion&&Swimming)&&transform.position.y<(cityWorld?-20f:-3f))Command("reset");
         if(!cityWorld&&transform.position.z>20.2f){body.enabled=false;var q=transform.position;q.z=20.2f;transform.position=q;body.enabled=true;}
         if(hitPending&&Time.time>=hitAt){hitPending=false;HitBag();OnCios?.Invoke(transform.position,transform.forward,action=="Kick");}
         if(!acting)
         {
-            string next=speed>3f?"Run":speed>.12f?"Walk":Time.time<combatUntil && clips["CombatIdle"]!=null && !BraxSport.Aktywne?"CombatIdle":"Idle";
+            string next=swimNow && waterMotion
+                ? (mag >= .12f || BraxChampionsPodWoda.Glebokosc > 0f ? "WaterSwim" : "WaterTread")
+                : speed>3f?"Run":speed>.12f?"Walk":Time.time<combatUntil && clips["CombatIdle"]!=null && !BraxSport.Aktywne?"CombatIdle":"Idle";
             if(action!=next){action=next;clips[next].wrapMode=WrapMode.Loop;clips[next].speed=1;clips.CrossFade(next,.16f,PlayMode.StopAll);}
             if(next=="Walk")clips[next].speed=Mathf.Max(.55f,speed/2f);
             if(next=="Run")clips[next].speed=Mathf.Max(.65f,speed/5f);
@@ -427,6 +442,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(championsCar)championsCar.EmergencyExit();
         move=Vector2.zero;speed=0;vertical=0;actionEnd=0;hitPending=false;action="Idle";
+        if(waterMotion)waterMotion.Cancel();
         ClearSwimming(); // travelling between districts cannot retain an old water zone
         body.enabled=false;transform.position=position;body.enabled=true;clips.Play("Idle");
         cameraTarget=position+Vector3.up*1.65f;UpdateCamera(1f);Report();
@@ -449,6 +465,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         get
         {
+            if(waterMotion && waterMotion.Busy)return "";
+            string waterPrompt=waterMotion ? waterMotion.Prompt() : null;
+            if(waterPrompt!=null)return waterPrompt;
             string context=door&&Vector3.Distance(transform.position,new Vector3(6,transform.position.y,11.4f))<2.6f?(doorOpen?"ZAMKNIJ DRZWI":"OTWÓRZ DRZWI"):transform.position.z>18?"ULICA — KOLEJNY ETAP":"";
             if(cityWorld){if(!string.IsNullOrEmpty(cityWorld.Context))context=cityWorld.Context;else if(context=="ULICA — KOLEJNY ETAP")context="";}
             if(championsCar)context=championsCar.Kontekst(transform.position);

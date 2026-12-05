@@ -494,6 +494,21 @@ public static class BraxChampionsHarbour
         Vector3 boarding=new Vector3(bay.accessX*K,pierY*K+.03f,bay.accessZ*K);
         vessel.wejscie=root.transform.InverseTransformPoint(boarding);
         vessel.moor=centre;vessel.moorYaw=bay.yaw;
+        if(bay.kind=="motorboat")
+        {
+            var hullBody = root.AddComponent<Rigidbody>();
+            hullBody.isKinematic = true; hullBody.useGravity = false;
+            // Use the original wooden step and deck as the walking surface.
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
+            {
+                string n = filter.name.ToLowerInvariant();
+                if (!filter.sharedMesh || !(n.Contains("marchepied") || n.StartsWith("pont") || n.Contains("coque__bois"))) continue;
+                if (!filter.GetComponent<MeshCollider>()) filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+            }
+            vessel.waterBoard = true;
+            vessel.waterLip = new Vector3(0f,.235f,-4.12f) * K;
+            vessel.wyjscie = new Vector3(.9f,.80f,.0f) * K;
+        }
         if(ster)
         {
             vessel.seat=biodra;vessel.hipsSeat=true;
