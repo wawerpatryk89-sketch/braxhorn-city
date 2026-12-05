@@ -177,9 +177,11 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         var saG = BraxGui.BezpiecznyProstokat();
         int w = Screen.width, h = Screen.height, ver = BraxUstawienia.Wersja;
         bool chwyty = ring && walka.MaChwyty;
+        bool krokiBoczne=ring&&walka.MaKrokiBoczne;
+        bool odskok=ring&&walka.MaOdskok;
         bool unik = !ring && zawodnik && BraxObozWahadlo.Blisko(zawodnik.transform.position);
         bool comboWorki = !ring && zawodnik && zawodnik.Gotowy && zawodnik.HasClip("COMBO") && PrzyWorku();
-        if (w == ukW && h == ukH && ver == ukWersja && saG == ukSafe && ring == ukRing && widoczny[Chwyt] == chwyty && unik == ukUnik && comboWorki == ukComboWorki) return;
+        if (w == ukW && h == ukH && ver == ukWersja && saG == ukSafe && ring == ukRing && widoczny[Chwyt] == chwyty && widoczny[BokGora]==krokiBoczne && widoczny[Odskok]==odskok && unik == ukUnik && comboWorki == ukComboWorki) return;
         ukW = w; ukH = h; ukWersja = ver; ukSafe = saG; ukRing = ring; ukUnik = unik; ukComboWorki = comboWorki;
         var sa = new Rect(saG.x, h - saG.yMax, saG.width, saG.height);
         s = Mathf.Min(w, h);
@@ -203,9 +205,10 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         Ustaw(BokGora,l+new Vector2(2f*r+g,2f*r+g),rm);
         Ustaw(BokDol,l+new Vector2(0f,2f*r+g),rm);
         for (int b = 0; b < Ile; b++) widoczny[b] = true;
-        widoczny[Lewo] = widoczny[Prawo] = widoczny[Bieg] = widoczny[BokGora] = widoczny[BokDol] = ring;
+        widoczny[Lewo] = widoczny[Prawo] = widoczny[Bieg] = ring;
+        widoczny[BokGora]=widoczny[BokDol]=krokiBoczne;
         widoczny[Chwyt] = chwyty;
-        widoczny[Odskok] = false;
+        widoczny[Odskok] = odskok;
         if (!ring)
         {
             widoczny[P2] = widoczny[Energia] = false;
