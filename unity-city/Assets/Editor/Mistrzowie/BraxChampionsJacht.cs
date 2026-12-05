@@ -25,7 +25,10 @@ using UnityEngine.Rendering;
 //  - the helm on the flybridge's front behind its screen: a white console with a graphite dash and two screens, a steel
 //    and leather wheel on its column that turns with the helm, the hands on its rim at 10 and 2; a helm chair (white
 //    leather, steel pedestal and footrest) - Brax's hips on its cushion, in his own Driving clip (BraxVessel.ZaSterem);
-//  - a teak gangway from her swim platform to the main pontoon 1 m behind her stern (out at her berth, in under way).
+//  - a teak gangway from her swim platform to the main pontoon 1 m behind her stern (out at her berth, in under way);
+//  - (owner 5.12 "Jacht zrób nam wzór z kodu ... wykończyć z Poly Haven") the main deck salon's panes - painted grey in the
+//    atlas - cut out of its walls along the atlas' own rectangles and glazed, the starboard aft pane the doorway of a sliding
+//    door; the salon behind the glass furnished by BraxChampionsJachtWnetrze.
 // All in the boat's frame (x across, symmetric; z from her middle, bow +z; y over her waterline), metres x K.
 public static class BraxChampionsJacht
 {
@@ -49,32 +52,57 @@ public static class BraxChampionsJacht
     // the gangway: from her swim platform's aft edge 1.7 m aft (the main pontoon lies 1 m behind her stern)
     public const float TrapZ0 = -20.05f, TrapZ1 = -21.75f, TrapPol = .40f;
     public static int Uzbrojone;
-    static Mesh ciety, cietyZ;
+    static Mesh ciety, cietyZ, szyby;
     static Material teak, biel, stal, grafit, skora, ekran;
 
     struct Wz { public Vector3 p, n, j; public Vector2 uv; public Vector4 t; }
     static Wz Lerp(Wz a, Wz b, float s) => new Wz { p = Vector3.Lerp(a.p, b.p, s), n = Vector3.Lerp(a.n, b.n, s), j = Vector3.Lerp(a.j, b.j, s), uv = Vector2.Lerp(a.uv, b.uv, s), t = Vector4.Lerp(a.t, b.t, s) };
 
     // a convex polygon cut to where f >= 0 (Sutherland-Hodgman)
-    static List<Wz> Tnij(List<Wz> poly, Func<Vector3, float> f)
+    static List<Wz> Tnij(List<Wz> poly, Func<Wz, float> f)
     {
         var o = new List<Wz>();
         for (int i = 0; i < poly.Count; i++)
         {
             Wz a = poly[i], b = poly[(i + 1) % poly.Count];
-            float fa = f(a.j), fb = f(b.j);
+            float fa = f(a), fb = f(b);
             if (fa >= 0f) o.Add(a);
             if ((fa >= 0f) != (fb >= 0f)) o.Add(Lerp(a, b, fa / (fa - fb)));
         }
         return o;
     }
 
-    // a cut: the slab's faces (all three corners in [y0, y1]) inside the rectangle go, the ones over its edge are clipped
-    sealed class Otwor { public float x0, x1, z0, z1, y0, y1; }
+    // a cut through the shell: the faces it takes (bierze, by their corners in the boat's frame) are clipped against a
+    // rectangle a0..a1 x b0..b1 in a 2D frame of the cut's own (wsp: the deck's x/z, a wall's x/y, or the shell's texture u/v
+    // - a window pane is a rectangle of its atlas): what is outside stays, what is inside is gone (a stair well, a doorway)
+    // or becomes the salon's glass (szyba)
+    sealed class Ciecie { public Func<Wz, Wz, Wz, bool> bierze; public Func<Wz, Vector2> wsp; public float a0, a1, b0, b1; public bool szyba; }
 
-    static Mesh Ciety(Mesh src, Matrix4x4 doJ, List<Otwor> otwory, out int usuniete, out int przyciete)
+    static Ciecie Strop(float x0, float x1, float z0, float z1, float y0, float y1) => new Ciecie
     {
-        usuniete = przyciete = 0;
+        bierze = (a, b, c) => a.j.y >= y0 && a.j.y <= y1 && b.j.y >= y0 && b.j.y <= y1 && c.j.y >= y0 && c.j.y <= y1,
+        wsp = w => new Vector2(w.j.x, w.j.z), a0 = x0, a1 = x1, b0 = z0, b1 = z1,
+    };
+
+    // what of the polygon lies outside the cut's rectangle (four convex parts: before, after, and between them below and
+    // above) and what inside it
+    static void Podziel(List<Wz> pg, Ciecie q, List<List<Wz>> zewnatrz, List<List<Wz>> wewnatrz)
+    {
+        float lo = float.MaxValue, hi = float.MinValue, dol = float.MaxValue, gora = float.MinValue;
+        foreach (var w in pg) { var c = q.wsp(w); lo = Mathf.Min(lo, c.x); hi = Mathf.Max(hi, c.x); dol = Mathf.Min(dol, c.y); gora = Mathf.Max(gora, c.y); }
+        if (hi <= q.a0 || lo >= q.a1 || gora <= q.b0 || dol >= q.b1) { zewnatrz.Add(pg); return; }
+        float A(Wz w) => q.wsp(w).x;
+        float B(Wz w) => q.wsp(w).y;
+        var pas = Tnij(Tnij(pg, w => A(w) - q.a0), w => q.a1 - A(w));
+        foreach (var cz in new[] { Tnij(pg, w => q.a0 - A(w)), Tnij(pg, w => A(w) - q.a1), Tnij(pas, w => q.b0 - B(w)), Tnij(pas, w => B(w) - q.b1) })
+            if (cz.Count >= 3) zewnatrz.Add(cz);
+        var srodek = Tnij(Tnij(pas, w => B(w) - q.b0), w => q.b1 - B(w));
+        if (srodek.Count >= 3) wewnatrz.Add(srodek);
+    }
+
+    static Mesh Ciety(Mesh src, Matrix4x4 doJ, List<Ciecie> ciecia, out Mesh szklo, out int usuniete, out int przyciete)
+    {
+        usuniete = przyciete = 0; szklo = null;
         var v = src.vertices; var n = src.normals; var uv = src.uv; var tg = src.tangents;
         if (v.Length == 0) return null;
         bool hn = n.Length == v.Length, huv = uv.Length == v.Length, ht = tg.Length == v.Length;
@@ -82,6 +110,7 @@ public static class BraxChampionsJacht
         var pos = new List<Vector3>(v.Length); var nrm = new List<Vector3>(v.Length); var uvs = new List<Vector2>(v.Length); var tan = new List<Vector4>(v.Length);
         for (int i = 0; i < v.Length; i++) { var w = W(i); pos.Add(w.p); nrm.Add(w.n); uvs.Add(w.uv); tan.Add(w.t); }
         int Dodaj(Wz w) { pos.Add(w.p); nrm.Add(w.n.sqrMagnitude > 1e-8f ? w.n.normalized : Vector3.up); uvs.Add(w.uv); tan.Add(w.t); return pos.Count - 1; }
+        var wyciete = new List<List<Wz>>();
         var sub = new List<int>[src.subMeshCount];
         for (int s = 0; s < src.subMeshCount; s++)
         {
@@ -94,41 +123,87 @@ public static class BraxChampionsJacht
                 float ax = Mathf.Abs(cen.x);
                 if (ax > StudniaX0 - .03f && ax < StudniaX1 + .03f && cen.z > KlinZ0 && cen.z < KlinZ1 && cen.y > Glowny + .02f && cen.y < GornySpod - .02f &&
                     fn.sqrMagnitude > 1e-12f && Mathf.Abs(fn.normalized.x) < .7f) { usuniete++; continue; }
-                Otwor hit = null;
-                foreach (var q in otwory)
+                var kawalki = new List<List<Wz>> { new List<Wz> { a, b, c } };
+                bool zmienione = false;
+                foreach (var q in ciecia)
                 {
-                    if (a.j.y < q.y0 || a.j.y > q.y1 || b.j.y < q.y0 || b.j.y > q.y1 || c.j.y < q.y0 || c.j.y > q.y1) continue;
-                    float mx0 = Mathf.Min(a.j.x, Mathf.Min(b.j.x, c.j.x)), mx1 = Mathf.Max(a.j.x, Mathf.Max(b.j.x, c.j.x));
-                    float mz0 = Mathf.Min(a.j.z, Mathf.Min(b.j.z, c.j.z)), mz1 = Mathf.Max(a.j.z, Mathf.Max(b.j.z, c.j.z));
-                    if (mx1 <= q.x0 || mx0 >= q.x1 || mz1 <= q.z0 || mz0 >= q.z1) continue;
-                    hit = q; break;
+                    if (!q.bierze(a, b, c)) continue;
+                    var zew = new List<List<Wz>>(); var wew = new List<List<Wz>>();
+                    foreach (var pg in kawalki) Podziel(pg, q, zew, wew);
+                    if (wew.Count == 0) continue;                       // the face does not reach into this rectangle
+                    zmienione = true; kawalki = zew;
+                    if (q.szyba) wyciete.AddRange(wew);
                 }
-                if (hit == null) { o.Add(t[k]); o.Add(t[k + 1]); o.Add(t[k + 2]); continue; }
+                if (!zmienione) { o.Add(t[k]); o.Add(t[k + 1]); o.Add(t[k + 2]); continue; }
                 przyciete++;
-                var tri = new List<Wz> { a, b, c }; var q2 = hit;
-                // what is outside the rectangle: four convex parts (left, right, and between them in front and behind)
-                var czesci = new[]
+                foreach (var pg in kawalki)
                 {
-                    Tnij(tri, j => q2.x0 - j.x),
-                    Tnij(tri, j => j.x - q2.x1),
-                    Tnij(Tnij(Tnij(tri, j => j.x - q2.x0), j => q2.x1 - j.x), j => q2.z0 - j.z),
-                    Tnij(Tnij(Tnij(tri, j => j.x - q2.x0), j => q2.x1 - j.x), j => j.z - q2.z1),
-                };
-                foreach (var pg in czesci)
-                {
-                    if (pg.Count < 3) continue;
                     int i0 = Dodaj(pg[0]);
                     for (int i = 1; i + 1 < pg.Count; i++) { o.Add(i0); o.Add(Dodaj(pg[i])); o.Add(Dodaj(pg[i + 1])); }
                 }
             }
             sub[s] = o;
         }
-        var m = new Mesh { name = src.name + " | pokłady: studnie schodów", indexFormat = IndexFormat.UInt32 };
+        var m = new Mesh { name = src.name + " | pokłady: studnie schodów, szyby i drzwi salonu", indexFormat = IndexFormat.UInt32 };
         m.SetVertices(pos); if (hn) m.SetNormals(nrm); if (huv) m.SetUVs(0, uvs); if (ht) m.SetTangents(tan);
         m.subMeshCount = src.subMeshCount;
         for (int s = 0; s < sub.Length; s++) m.SetTriangles(sub[s], s);
         m.RecalculateBounds();
+        // the panes cut out: the same faces, as glass (their places and normals; the glass takes no texture)
+        if (wyciete.Count > 0)
+        {
+            var gp = new List<Vector3>(); var gn = new List<Vector3>(); var gu = new List<Vector2>(); var gt = new List<int>();
+            foreach (var pg in wyciete)
+            {
+                int i0 = gp.Count;
+                foreach (var w in pg) { gp.Add(w.p); gn.Add(w.n.sqrMagnitude > 1e-8f ? w.n.normalized : Vector3.forward); gu.Add(new Vector2(w.j.z + w.j.x, w.j.y)); }
+                for (int i = 1; i + 1 < pg.Count; i++) { gt.Add(i0); gt.Add(i0 + i); gt.Add(i0 + i + 1); }
+            }
+            szklo = new Mesh { name = src.name + " | szyby salonu" };
+            szklo.SetVertices(gp); szklo.SetNormals(gn); szklo.SetUVs(0, gu); szklo.SetTriangles(gt, 0);
+            szklo.RecalculateBounds();
+        }
         return m;
+    }
+
+    // ---------------------------------------------------------------- the main deck's salon: its glass and its door
+    // The salon's walls are the shell's own faces: their panes are painted in its atlas (flat grey, frame darker). Each pane
+    // is a rectangle of the atlas (glTF uv, v from the image's top; measured on yacht.glb, test_jacht_salon_20261205): the
+    // walls' faces are cut along it, so the frame and the wall stay exactly as painted and the pane becomes real glass.
+    // Five panes a side, the lobby's glass side door a side, the aft wall's two panes - its port one glass, the starboard
+    // one the salon's sliding door (its opening cut down to the deck: the door leaf carries the sill).
+    static readonly float[,] SzybyBok = { { .72314f, .76318f, .44775f, .47412f }, { .76660f, .80713f, .44775f, .47412f }, { .81055f, .85449f, .44775f, .47412f },
+                                          { .85840f, .90381f, .44189f, .47412f }, { .90820f, .93994f, .44775f, .47412f }, { .21973f, .26074f, .49609f, .53027f } };
+    static readonly float[] SzybaRufa = { .37402f, .42334f, .32764f, .37305f };
+    // a corner of the aft wall known in both frames: J (0, 2.227, -12.252), glTF uv (.3704, .3757) - which way the import
+    // turned v is read off it
+    static readonly Vector3 RufaRogJ = new Vector3(0f, 2.227f, -12.252f); const float RufaRogV = .3757f;
+    public const float DrzwiX0 = .117f, DrzwiX1 = 2.099f, DrzwiGora = 4.515f, DrzwiProg = 2.362f;   // the starboard pane's image
+    static bool ScianaBoku(Vector3 c) { float ax = Mathf.Abs(c.x); return ax >= 2.30f && ax <= 3.20f && c.y >= 2.10f && c.y <= 4.70f && c.z >= -12.80f && c.z <= 1.10f; }
+    static bool ScianaRufy(Vector3 c) => Mathf.Abs(c.x) < 2.40f && c.y >= 2.10f && c.y <= 4.70f && c.z >= -12.35f && c.z <= -11.95f;
+
+    static List<Ciecie> CieciaSalonu(Mesh src, Matrix4x4 doJ)
+    {
+        var o = new List<Ciecie>();
+        var v = src.vertices; var uv = src.uv;
+        if (uv.Length != v.Length) { BraxBuildQuality.Warn("DO POPRAWKI JACHT_SALON: the shell has no UVs - the salon's panes stay painted"); return o; }
+        int naj = -1; float d = float.MaxValue;
+        for (int i = 0; i < v.Length; i++) { float e = (doJ.MultiplyPoint3x4(v[i]) - RufaRogJ).sqrMagnitude; if (e < d) { d = e; naj = i; } }
+        bool proste = naj >= 0 && Mathf.Abs(uv[naj].y - RufaRogV) < .01f, odwrocone = naj >= 0 && Mathf.Abs(uv[naj].y - (1f - RufaRogV)) < .01f;
+        if (d > .02f * .02f || proste == odwrocone)
+        {
+            BraxBuildQuality.Warn("DO POPRAWKI JACHT_SALON: the aft wall's corner is not where yacht.glb has it (" + Mathf.Sqrt(d).ToString("F3") + " m, v " +
+                                  (naj >= 0 ? uv[naj].y.ToString("F4") : "-") + ") - the salon's panes stay painted");
+            return o;
+        }
+        Vector2 Atlas(Wz w) => new Vector2(w.uv.x, odwrocone ? 1f - w.uv.y : w.uv.y);
+        Vector3 Srodek(Wz a, Wz b, Wz c) => (a.j + b.j + c.j) / 3f;
+        for (int i = 0; i < SzybyBok.GetLength(0); i++)
+            o.Add(new Ciecie { bierze = (a, b, c) => ScianaBoku(Srodek(a, b, c)), wsp = Atlas, a0 = SzybyBok[i, 0], a1 = SzybyBok[i, 1], b0 = SzybyBok[i, 2], b1 = SzybyBok[i, 3], szyba = true });
+        o.Add(new Ciecie { bierze = (a, b, c) => ScianaRufy(Srodek(a, b, c)) && Srodek(a, b, c).x < 0f, wsp = Atlas, a0 = SzybaRufa[0], a1 = SzybaRufa[1], b0 = SzybaRufa[2], b1 = SzybaRufa[3], szyba = true });
+        o.Add(new Ciecie { bierze = (a, b, c) => ScianaRufy(Srodek(a, b, c)) && Srodek(a, b, c).x > 0f, wsp = w => new Vector2(w.j.x, w.j.y), a0 = DrzwiX0, a1 = DrzwiX1, b0 = Glowny - .10f, b1 = DrzwiGora });
+        Debug.Log("MISTRZOWIE_JACHT_SALON uv " + (odwrocone ? "flipped (glTFast)" : "as glTF") + " - " + o.Count + " cuts");
+        return o;
     }
 
     static void Materialy()
@@ -314,26 +389,41 @@ public static class BraxChampionsJacht
             mf.gameObject.AddComponent<MeshCollider>().sharedMesh = src;
             return false;
         }
-        // the shell with its stair wells (once: the 15 yachts share it)
+        // the shell with its stair wells, the salon's glass and its doorway (once: the 15 yachts share it)
         if (!ciety || cietyZ != src)
         {
-            var otwory = new List<Otwor>
+            var ciecia = new List<Ciecie>
             {
-                new Otwor { x0 = -StudniaX1, x1 = -StudniaX0, z0 = OtworAZ0, z1 = SchodyAGora, y0 = GornySpod - .05f, y1 = Gorny + .04f },
-                new Otwor { x0 = StudniaX0, x1 = StudniaX1, z0 = OtworAZ0, z1 = SchodyAGora, y0 = GornySpod - .05f, y1 = Gorny + .04f },
-                new Otwor { x0 = -OtworBX, x1 = OtworBX, z0 = OtworBZ0, z1 = SchodyBGora, y0 = FlySpod - .05f, y1 = Fly + .03f },
+                Strop(-StudniaX1, -StudniaX0, OtworAZ0, SchodyAGora, GornySpod - .05f, Gorny + .04f),
+                Strop(StudniaX0, StudniaX1, OtworAZ0, SchodyAGora, GornySpod - .05f, Gorny + .04f),
+                Strop(-OtworBX, OtworBX, OtworBZ0, SchodyBGora, FlySpod - .05f, Fly + .03f),
             };
-            ciety = Ciety(src, doJ, otwory, out int usuniete, out int przyciete);
+            ciecia.AddRange(CieciaSalonu(src, doJ));
+            ciety = Ciety(src, doJ, ciecia, out szyby, out int usuniete, out int przyciete);
             if (!ciety) { BraxBuildQuality.Warn("DO POPRAWKI JACHT: the shell's mesh is unreadable - colliders only"); mf.gameObject.AddComponent<MeshCollider>().sharedMesh = src; return false; }
             BraxChampionsMeshBatch.Folder(Out + "/Meshes/Harbour");
             string path = Out + "/Meshes/Harbour/jacht_poklady.asset";
             AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(ciety, path);
+            path = Out + "/Meshes/Harbour/jacht_szyby_salonu.asset";
+            AssetDatabase.DeleteAsset(path); if (szyby) AssetDatabase.CreateAsset(szyby, path);
             cietyZ = src;
-            Debug.Log("MISTRZOWIE_JACHT_KADLUB " + src.name + " triangles " + src.triangles.Length / 3 + " -> " + ciety.triangles.Length / 3 + " wedgesOut=" + usuniete + " clipped=" + przyciete);
+            Debug.Log("MISTRZOWIE_JACHT_KADLUB " + src.name + " triangles " + src.triangles.Length / 3 + " -> " + ciety.triangles.Length / 3 + " wedgesOut=" + usuniete + " clipped=" + przyciete +
+                      " salonGlassTriangles=" + (szyby ? szyby.triangles.Length / 3 : 0));
         }
         mf.sharedMesh = ciety;
         mf.gameObject.AddComponent<MeshCollider>().sharedMesh = ciety;
         Materialy();
+        // the salon's panes: real glass where the atlas painted them (the shell's frame round them), solid to walk against
+        bool salon = szyby;
+        if (salon)
+        {
+            var g = new GameObject("SALON JACHTU | szyby (szkło w miejscu malowanych szyb modelu)");
+            g.transform.SetParent(mf.transform, false);
+            g.AddComponent<MeshFilter>().sharedMesh = szyby;
+            var gr = g.AddComponent<MeshRenderer>(); gr.sharedMaterial = BraxChampionsJachtWnetrze.Szyba();
+            gr.shadowCastingMode = ShadowCastingMode.Off; gr.receiveShadows = false;
+            g.AddComponent<MeshCollider>().sharedMesh = szyby;
+        }
         // the stairs, the wells' trims and railings, the helm, the gangway
         var kol = new GameObject("JACHT | kolizje schodów, relingów i steru").transform; kol.SetParent(root, false);
         var m = new BraxChampionsMeshBatch();
@@ -357,6 +447,14 @@ public static class BraxChampionsJacht
         vessel.wejscie = new Vector3(0, Fly, FotelZ - .70f) * K;
         vessel.wyjscie = new Vector3(.80f, Fly + .02f, FotelZ) * K;
         vessel.kolo = koloT; vessel.leftGrip = lewa; vessel.rightGrip = prawa; vessel.trap = trap; vessel.kolysanie = .12f;
+        // the main deck's salon behind its glass: floor, walls, ceiling, the furniture, the sliding door (only with its glass:
+        // a door into an unfurnished shell is not built)
+        if (salon)
+        {
+            BraxChampionsFoundation.Optional("jacht: salon " + root.name, () => BraxChampionsJachtWnetrze.Salon(root));
+            // a salon that could not be built still gets its door in the doorway, shut (no walking into an empty hull)
+            if (!root.Find(BraxChampionsJachtWnetrze.Nazwa)) BraxChampionsJachtWnetrze.Drzwi(root, false);
+        }
         Uzbrojone++;
         return true;
     }

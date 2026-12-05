@@ -131,8 +131,11 @@ class Schody(unittest.TestCase):
         self.assertLessEqual(c("SchodyBX"), c("OtworBX") - .04)
 
     def test_wells_cut_exactly_and_railed(self):
-        self.assertIn("Tnij(tri, j => q2.x0 - j.x)", JACHT)                                   # the faces over the edge clipped
-        self.assertIn("Tnij(Tnij(Tnij(tri, j => j.x - q2.x0), j => q2.x1 - j.x), j => j.z - q2.z1)", JACHT)
+        # the faces over the edge clipped (the deck's x/z for a well; the salon's walls by their own atlas: test_jacht_salon)
+        self.assertIn("var pas = Tnij(Tnij(pg, w => A(w) - q.a0), w => q.a1 - A(w));", JACHT)
+        self.assertIn("foreach (var cz in new[] { Tnij(pg, w => q.a0 - A(w)), Tnij(pg, w => A(w) - q.a1), Tnij(pas, w => q.b0 - B(w)), Tnij(pas, w => B(w) - q.b1) })", JACHT)
+        self.assertIn("wsp = w => new Vector2(w.j.x, w.j.z), a0 = x0, a1 = x1, b0 = z0, b1 = z1,", JACHT)
+        self.assertEqual(JACHT.count("Strop("), 4)
         self.assertIn("if (fa >= 0f) o.Add(a);", JACHT)
         self.assertEqual(JACHT.count("Studnia(m, kol,"), 2)
         self.assertIn('Kolizja(kol, nazwa + " | reling (kolizja)", c, new Vector3(.06f, 1f, dd.magnitude)', JACHT)

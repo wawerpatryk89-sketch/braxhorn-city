@@ -37,6 +37,11 @@ public static class BraxChampionsRuchome
         foreach (var c in All<BraxChampionsLeniwaRzeka>(scene)) A(c.kola);
         foreach (var c in All<BraxChampionsD2Pociag>(scene)) D(c.transform);
         foreach (var c in All<BraxChampionsCar>(scene)) D(c.transform);
+        // 5.12 the boats: a yacht carries her stairs, helm, wheel, gangway and salon (built by the mesh batch) while she sails
+        // and rocks at her berth; the sliding doors' leaves (the yacht's salon, the region's interiors)
+        foreach (var c in All<BraxVessel>(scene)) D(c.transform);
+        foreach (var c in All<BraxDrzwiPrzesuwne>(scene)) A(c.skrzydla);
+        foreach (var c in All<BraxDrzwiAutomatyczne>(scene)) { D(c.skrzydloL); D(c.skrzydloP); }
         foreach (var c in All<BraxChampionsRuletka>(scene)) if (c.stoly != null) foreach (var t in c.stoly) if (t != null) { D(t.rotor); D(t.kulka); }
         // the showroom's configurator: the car it repaints and the screen's cut-out whose picture it swaps
         foreach (var c in All<BraxChampionsKonfigurator>(scene)) { D(c.samochod); if (c.podglad) D(c.podglad.transform); }
@@ -59,6 +64,6 @@ public static class BraxChampionsRuchome
             }
         Czesci = cele.Count; Odblokowane = n;
         Debug.Log("CHAMPIONS_RUCHOME moving parts=" + cele.Count + " staticFlagsCleared=" + n +
-                  " (money wheel, clapper, dice, wardrobe and garage doors, sliding doors, spit, reels, rotors: never static-batched)");
+                  " (money wheel, clapper, dice, wardrobe and garage doors, sliding doors, spit, reels, rotors, boats: never static-batched)");
     }
 }
