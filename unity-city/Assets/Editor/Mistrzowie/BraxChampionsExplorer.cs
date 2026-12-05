@@ -47,10 +47,13 @@ public static class BraxChampionsExplorer
         // same as Miasto R1 since 18.11 (BraxR1Obraz); by a wall the camera still goes to 0.15 (BraxClaudeKamera)
         var kameraBlisko = camera.gameObject.AddComponent<BraxClaudeKamera>(); kameraBlisko.daleko = .5f;
         // 5.12 the frame's colour as the owner's colour rule of 31.10 ("lekki grading: nasycenie +10…+20 %, kontrast +5…+10 %, bez
-        // tintu; jedyny post-process, bez bloomu") - the same pass and numbers as the Osiedle and Miasto R1 (BraxClaudeKolor)
+        // tintu; jedyny post-process, bez bloomu"), the numbers of the Osiedle and Miasto R1 (BraxClaudeKolor 1.15 / 1.06) done
+        // the way big games grade (owner 5.12 "jeżeli może być lepiej, to zrób wszystko jak w dużych grach"): vibrance instead of
+        // a flat saturation, an S-curve that clips nothing, dithering against banding (Braxhorn/ChampionsKolor)
         var kolor = camera.gameObject.AddComponent<BraxClaudeKolor>();
-        kolor.shader = Shader.Find("Braxhorn/OsiedleKolor"); kolor.nasycenie = 1.15f; kolor.kontrast = 1.06f;
-        if (!kolor.shader) BraxBuildQuality.Warn("DO POPRAWKI KOLOR_KADRU brak shadera Braxhorn/OsiedleKolor - kadr bez korekty koloru");
+        kolor.shader = Shader.Find("Braxhorn/ChampionsKolor"); kolor.nasycenie = 1.15f; kolor.kontrast = 1.06f;
+        if (!kolor.shader) { kolor.shader = Shader.Find("Braxhorn/OsiedleKolor"); BraxBuildQuality.Warn("DO POPRAWKI KOLOR_KADRU brak shadera Braxhorn/ChampionsKolor - przejście Osiedla"); }
+        if (!kolor.shader) BraxBuildQuality.Warn("DO POPRAWKI KOLOR_KADRU brak shaderów koloru - kadr bez korekty koloru");
         // owner 10.11 09:07 "stały problem": the game graphics modes cut the view at 170-540 m, buildings popped in
         camera.gameObject.AddComponent<BraxChampionsZasiegWidzenia>();
         // Brax receives the same world light as the surroundings. Camera-attached

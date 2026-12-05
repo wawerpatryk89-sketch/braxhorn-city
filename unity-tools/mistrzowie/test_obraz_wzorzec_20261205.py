@@ -102,10 +102,24 @@ class JednoSwiatlo(unittest.TestCase):
         self.assertIn("Shader.SetGlobalVector(Id, new Vector4(slonce, otoczenie, 0f, 0f));", SW)
         self.assertIn("void OnDisable() { Shader.SetGlobalVector(Id, Vector4.zero); }", SW)
 
-    def test_colour_pass_as_osiedle_and_r1(self):
-        self.assertIn('kolor.shader = Shader.Find("Braxhorn/OsiedleKolor"); kolor.nasycenie = 1.15f; kolor.kontrast = 1.06f;', EXP)
-        self.assertTrue((A / "Claude/Shaders/OsiedleKolor.shader").exists())
+    def test_colour_pass_as_big_games(self):
+        self.assertIn('kolor.shader = Shader.Find("Braxhorn/ChampionsKolor"); kolor.nasycenie = 1.15f; kolor.kontrast = 1.06f;', EXP)
+        self.assertIn('kolor.shader = Shader.Find("Braxhorn/OsiedleKolor");', EXP)                       # fallback
         self.assertTrue((A / "Claude/Runtime/BraxClaudeKolor.cs").exists())
+        sh = (A / "Mistrzowie/ChampionsKolor.shader").read_text(encoding="utf-8")
+        self.assertIn('Shader "Braxhorn/ChampionsKolor"', sh)
+        self.assertIn("_Nasycenie", sh); self.assertIn("_Kontrast", sh)      # the same properties BraxClaudeKolor sets
+
+    def test_grading_clips_nothing_and_keeps_saturated_colours(self):
+        # the shader's maths re-done: the S-curve keeps 0 and 1, mid slope = _Kontrast; vibrance under +25 %, near 0 when saturated
+        k = 1.06; a = min(max((k - 1) * 2, 0), 1)
+        s = lambda g: g + (g * g * (3 - 2 * g) - g) * a
+        self.assertEqual(s(0.0), 0.0); self.assertEqual(s(1.0), 1.0)
+        self.assertAlmostEqual((s(.501) - s(.499)) / .002, 1.06, places=3)
+        self.assertTrue(all(0 <= s(x / 100) <= 1 for x in range(101)))
+        vib = lambda nas: 1 + (1.15 - 1) * 1.6 * (1 - nas)
+        self.assertAlmostEqual(vib(0), 1.24); self.assertLess(vib(.9), 1.03)
+        self.assertTrue(1.10 <= vib(.4) <= 1.20)
 
     def test_own_guid(self):
         g = re.search(r"guid: ([0-9a-f]{32})", (A / "Mistrzowie/BraxChampionsSwiatlo.cs.meta").read_text(encoding="utf-8")).group(1)

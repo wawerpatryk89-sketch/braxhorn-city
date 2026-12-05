@@ -116,5 +116,36 @@ class Platne(unittest.TestCase):
         self.assertIn('"NOWA GRA · " + CenaGry + " ZŁ"', k)
 
 
+
+class AutaIHelikopter(unittest.TestCase):
+    """Owner 5.12: "Auto Braxhorn i helikopter przelot też płatne i to sporo"."""
+
+    def test_cars_are_bought_before_driving(self):
+        car = src("Mistrzowie/BraxChampionsCar.cs")
+        self.assertIn('"KUP · " + BraxGaraz.Model(gameObject.name) + " · " + BraxPortfel.Kwota(BraxGaraz.Cena(gameObject.name))', car)
+        body = car[car.index("public bool Wykonaj(Vector3 position)"):]
+        self.assertLess(body.index("if (!BraxGaraz.Ma(gameObject.name))"), body.index("StartCoroutine(Board(player));"))
+
+    def test_model_names_and_market_prices(self):
+        g = src("Claude/Runtime/BraxGaraz.cs")
+        for k, c in (("REVUELTO", "2900000L"), ("918", "6500000L"), ("R8", "890000L"), ("CHALLENGER", "360000L"), ("POLONEZ", "45000L")):
+            self.assertIn('("' + k + '", ' + c + ')', g)
+        self.assertIn('if (n.StartsWith("A1 | ORIGINAL estate sports car", StringComparison.Ordinal)) return "LAMBORGHINI REVUELTO";', g)
+        for prefix in ('"A1 | KOLEKCJA | "', '"KLASYK | "', '"STAJNIA PRL | "'):
+            self.assertIn(prefix, g)
+        # the generators' root names these prefixes are read from
+        self.assertIn('Prefix = "A1 | KOLEKCJA | "', src("Editor/Mistrzowie/BraxChampionsKolekcjaAut.cs"))
+        self.assertIn('new GameObject("KLASYK | " + m.nazwa', src("Editor/Mistrzowie/BraxChampionsKlasyki.cs"))
+        self.assertIn('new GameObject("STAJNIA PRL | " + a.nazwa', src("Editor/Mistrzowie/BraxChampionsStajniaAuta.cs"))
+        self.assertIn('RootName = "A1 | ORIGINAL estate sports car for Brax', src("Editor/Mistrzowie/BraxChampionsCarBuilder.cs"))
+        self.assertIn('if (!BraxPortfel.Zaplac(c, "zakup auta · " + m)) return false;', g)
+
+    def test_helicopter_flight_paid(self):
+        h = src("Mistrzowie/BraxChampionsHelikopter.cs")
+        self.assertIn("public const int CenaPrzelotu = 18000;", h)
+        body = h[h.index("public bool Wykonaj(Vector3 position)"):]
+        self.assertLess(body.index("BraxPortfel.Zaplac(CenaPrzelotu"), body.index("StartCoroutine(Wsiadz(p));"))
+
+
 if __name__ == "__main__":
     unittest.main()

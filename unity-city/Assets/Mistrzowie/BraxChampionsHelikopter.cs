@@ -22,6 +22,9 @@ public sealed class BraxChampionsHelikopter : MonoBehaviour, IBraxInterakcja
     public BraxChampionsCar kamera;              // the player's vehicle hook (proxy mode): joystick + follow camera
     public string nazwa = "HELIKOPTER BRAXHORN";
     public float interactionRadius = 3.2f;       // metres (x the world scale)
+    // 5.12 (owner: "helikopter przelot też płatne i to sporo"): every flight is paid when the pilot climbs in - 18 000 zł from the
+    // player's wallet (BraxPortfel), the charter price of a twin-engine EC135 with its fuel, landing fees and insurance
+    public const int CenaPrzelotu = 18000;
     public float worldScale = 1f;
     public float rotorRadius = 5.1f, skidHalfLength = 1.6f;   // metres (the hull's colliders are the generator's, under kamera)
 
@@ -57,7 +60,7 @@ public sealed class BraxChampionsHelikopter : MonoBehaviour, IBraxInterakcja
     {
         if (pilot) return transition ? "WSIADANIE / WYSIADANIE" : InAir || lot.SpeedKph > 3f ? "WYLĄDUJ, ABY WYSIĄŚĆ" : "WYSIĄDŹ · " + nazwa;
         if (transition) return "";
-        float r = interactionRadius * worldScale; return (position - Drzwi).sqrMagnitude <= r * r ? "WSIĄDŹ · " + nazwa : "";
+        float r = interactionRadius * worldScale; return (position - Drzwi).sqrMagnitude <= r * r ? "WSIĄDŹ · " + nazwa + " · PRZELOT " + BraxPortfel.Kwota(CenaPrzelotu) : "";
     }
     public bool Wykonaj(Vector3 position)
     {
@@ -69,6 +72,8 @@ public sealed class BraxChampionsHelikopter : MonoBehaviour, IBraxInterakcja
         float rr = interactionRadius * worldScale; if (transition || (position - Drzwi).sqrMagnitude > rr * rr) return false;
         var p = BraxChampionsGry.Gracz;
         if (!p || !p.body || p.seat || p.vessel || p.championsCar || !kamera) return false;
+        if (!BraxPortfel.Zaplac(CenaPrzelotu, "przelot · " + nazwa)) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return true; }
+        BraxChampionsGry.Pokaz("PRZELOT OPŁACONY · " + BraxPortfel.Kwota(CenaPrzelotu), 2.4f);
         StartCoroutine(Wsiadz(p));
         return true;
     }
