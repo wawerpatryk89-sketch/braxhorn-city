@@ -129,7 +129,10 @@ class Morze(unittest.TestCase):
         self.assertIn("return smoothstep(9, 60, min(r.x, r.y));", MORZE)                         # the beach's field: 8 units past its sea
         self.assertIn("* smoothstep(15, 60, d) * Rant(w.xz);", MORZE)
         self.assertIn("float Faza(float2 w) { return Wzdluz(w.x) + _WzdluzZ * Wzdluz(w.y * 1.13 + 77); }", MORZE)
-        self.assertIn("float p = frac(d / _Fala.x + _Time.y / _Fala.y + Faza(w.xz));", MORZE)
+        runup = MORZE.split("float Wbieg(float d, float2 w)", 1)[1].split("}", 1)[0]
+        self.assertIn("float p = frac(d / _Fala.x + _Time.y / _Fala.y + Faza(w));", runup)
+        self.assertIn("float run = Wbieg(d, w.xz);", MORZE)
+        self.assertIn("float runPx = Wbieg(d, w);", MORZE)
         self.assertIn("float ph0 = d / _Fala.x + _Time.y / _Fala.y + Faza(w) + wig;", MORZE)
         self.assertIn('_WzdluzZ ("Fale różne wzdłuż z (wyspa: brzeg z każdej strony)", Float) = 0', MORZE)
         self.assertIn("var pole = new BraxChampionsMorzeBrzeg(sx0 - 8f, sz0 - 8f, sx1 + 8f, sz1 + 40f, PoleW, PoleH, sea);", PLAZA)

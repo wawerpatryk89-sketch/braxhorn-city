@@ -124,9 +124,14 @@ class Budynek(unittest.TestCase):
         # wheels, the screens' drawn picture, the car lifts, the red tool cabinets, the tyre stacks, the roof's air handlers
         # are out; the bar's bottles are real models (Poly Haven wine_bottles_01)
         prep = (ROOT / "unity-tools/mistrzowie/prepare_premium_models.py").read_text(encoding="utf-8")
-        for gone in ("static void Kolo(", "ObrazKonfiguratora", "Material[] szkla", "podnosnikNiebieski", "salon_auto_butelka",
+        for gone in ("static void Kolo(", "Material[] szkla", "podnosnikNiebieski", "salon_auto_butelka",
                      "salon_auto_guma", "salon_auto_zaluzja"):
             self.assertNotIn(gone, SRC)
+        # Both screens use the owner's imported artwork. Drawing the picture from scratch would violate the brief.
+        self.assertIn('var obraz = ObrazWlasciciela("konfigurator");', SRC)
+        self.assertEqual(SRC.count("= ObrazKonfiguratora(b, obraz, podglady[0],"), 2)
+        self.assertIn("b.QuadUV(obraz,", SRC)
+        self.assertNotIn("new Texture2D(", SRC)
         self.assertIn('Model(R.Butelka(rzad + gr * 2 + k), "salon VIP: butelka",', SRC)
         self.assertIn("'wine_bottles_01': {", prep)
         self.assertIn('SETS = ("rock_moss_set_02", "fern_02", "wine_bottles_01")', prep)
