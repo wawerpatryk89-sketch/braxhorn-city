@@ -1,0 +1,473 @@
+{
+  "workflowRun": "https://github.com/wawerpatryk89-sketch/braxhorn-city/actions/runs/47531541024",
+  "unityJobId": 145709625376,
+  "packagingJobId": 145786377789,
+  "validationArtifactId": 15947931338,
+  "validationArtifactSha256": "76e149b8a78493d48f83994d994f6f2543fef3613ccee1818359703d12e17035",
+  "sourceCommit": "759c70692209d055cfedebc9de930bcdf1e18d61",
+  "apkBytes": 4131018557,
+  "apkSha256": "946f059ce94af082a28f2958c6a4bf57b9f5d43bbde05e4fb305abe5a2527109",
+  "artifactZipBytes": 4131019495,
+  "contentManifest": "unity-city/BraxContentBuild/base/manifest.json",
+  "baseId": "mistrzowie-3bf222d491024da7ba49a3fcdc1e03b7",
+  "contentFiles": 91,
+  "contentBytes": 3750810040,
+  "note": "Rozmiary plików pochodzą z manifestu zawartości. Rozmiar APK pochodzi z kroku podpisywania. Raport Unity dla Resources nie obejmuje zawartości pakietów. Te dane nie mierzą pamięci telefonu ani nie określają przyczyny zamknięcia gry.",
+  "filesBySize": [
+    {
+      "name": "mistrzowie-shared-source-prywatne-miasto_assets_all_9436732164680f5179334712d8a29319.bundle",
+      "sha256": "43102cc07f01ffbf46fe81211baa64210ff055e05a25a87620227def0d5fc24d",
+      "bytes": 777405975
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-textures_assets_all_e8e403930fec82741ad8f8d9e6fc9162.bundle",
+      "sha256": "a69c8a46dcf243016ee56fbc7c924e7f76febc0da1c386adcbff77e6e13c25a4",
+      "bytes": 651196849
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-meshes_assets_all_51e103cf26d6855da629835ba9c36ac5.bundle",
+      "sha256": "7f593f9685dc99c77722c7f1ff46a2657d8fa29a190d98edded0fd62ef7ac94c",
+      "bytes": 467906900
+    },
+    {
+      "name": "mistrzowie-mistrzowie_g1_galeria_scenes_mistrzowie_g1_galeria_eb82b5a21b2f3d66c5d3c7f593a6d347.bundle",
+      "sha256": "5cc950ab86c77dbeb7f14a08d51f3e515fbd620a0f007c345633fc39dcf6bd4a",
+      "bytes": 275558329
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-cityrebuild-textures_assets_all_3c3839c2f507811d938044c180c61d97.bundle",
+      "sha256": "070df3e050035e3c62392f6897e924460982a0deff6bcd08b58bb6aa3a582c17",
+      "bytes": 227804850
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-casinot11_assets_all_5e59cb1c6ed805214d428e233643fe3f.bundle",
+      "sha256": "3b8da189daa9ada99ba0931471828b161a1e5211a2400c1ca7068a1cab4f8b6a",
+      "bytes": 133107916
+    },
+    {
+      "name": "mistrzowie-mistrzowie_aquapark_scenes_mistrzowie_aquapark_bdf542332e1bb72e3409cd2ac8e12980.bundle",
+      "sha256": "a9121edbe5f3ccac34e2890d67be1513a7c41b512786bd56843597f9fa7b3cfe",
+      "bytes": 126771516
+    },
+    {
+      "name": "mistrzowie-mistrzowie_explore_scenes_mistrzowie_explore_c418d0941d1b9d5c04f26331c8b18d47.bundle",
+      "sha256": "ee910858e4c2393a152e59c803fdf0981f28a024b9bf1d32d7df67911ddb9740",
+      "bytes": 89074782
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-clauderegion-wnetrza_assets_all_77754aa3778a9b502b86d7c3eb92c455.bundle",
+      "sha256": "6243bbbcaf939881cf95d622d803d785aa2cac02f52622cf0322ccd8e8681836",
+      "bytes": 81758190
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-polyhaven_assets_all_2539b60860fa1811d969e78ab0d59aa1.bundle",
+      "sha256": "db942ca3a47e3436cb0cc1c60ed604cba670ec0a7d5db64c85a90c1b96502db7",
+      "bytes": 63763124
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-arenamuralshd_assets_all_7d1e6dd8a3069f6e0ec8052c94938e5b.bundle",
+      "sha256": "839d5d6e09554ea6ee3667e4a7286533d5c632ada21cbc5c9d9b79d34c101263",
+      "bytes": 61799176
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-buildings_assets_all_93cb41f13a9e61087c90703a90d49c33.bundle",
+      "sha256": "470d1f3d8905688fdcb1f41461c0e7a33766626b8f5f0fe04da95feff6276710",
+      "bytes": 61139970
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-hotelsobczak_assets_all_d9a3ac3a19b0de4f7c025ca521ad2d81.bundle",
+      "sha256": "d0b46770926f2326145f74676e2ae4f7f316994787439cfebf448d78bc1142ae",
+      "bytes": 59861156
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-kasyno_assets_all_9ca6629391ad953f9bb5c5f97152459f.bundle",
+      "sha256": "1f8e4311a8d32d4852b2c0b8c8b93e4891bb6b381b820dee0d83085fbd90a38d",
+      "bytes": 53472387
+    },
+    {
+      "name": "mistrzowie-mistrzowie_e1_rozrywka_scenes_mistrzowie_e1_rozrywka_20a5e8b27c92fbe91f28a33a34d551d4.bundle",
+      "sha256": "7ad4488d5a30c7982cb1aea015bd475b18294e62f429a5f96460a30c24522d49",
+      "bytes": 52554225
+    },
+    {
+      "name": "mistrzowie-shared-source-harborbeach-models_assets_all_1e57445248638585a55e83a6865c0412.bundle",
+      "sha256": "ffb17c77b26b947109d619dae2262c757c73c6572c4f0ad79a0d3c95c4ba9030",
+      "bytes": 48477721
+    },
+    {
+      "name": "mistrzowie-mistrzowie_puls_dyskoteka_scenes_mistrzowie_puls_dyskoteka_4c0a1adab1395cca352735e9f5892938.bundle",
+      "sha256": "6f100a17f3196cdc52c4528291270920c79717c6b175dcf5621176621fa102d7",
+      "bytes": 40954753
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-pulswlasciciel_assets_all_50615e51946eef2b4bf8e5b2d099b516.bundle",
+      "sha256": "3cbbe92b7868525ad88ae6a75852c22976664685dfed13e18550ec5ee0f1592d",
+      "bytes": 40100658
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-arenalobby_assets_all_881f8d2ba6544eaebaa4fd2236349a05.bundle",
+      "sha256": "4dfb69d47ab0d37c8b4a74f3caaeca8855015c64ac7cd1cdb0cc42aaa5cf2668",
+      "bytes": 32123161
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-obszary_assets_all_7aa1bf75d1f4cd40f8f1ec09fba259f1.bundle",
+      "sha256": "00380ed459395235eb6f24650a3e0003253597c2a2b43c9bb2c05169b7d906be",
+      "bytes": 29360617
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-infrastructuremeshes_assets_all_3de5f6aa3cc31a4c7072b183c535b1f7.bundle",
+      "sha256": "f3a1067f51ece9a4c4161c59abd93becd59667b1c710bea11e1d898a58bd0a06",
+      "bytes": 28469951
+    },
+    {
+      "name": "mistrzowie-mistrzowie_d2_dworzec_scenes_mistrzowie_d2_dworzec_f98b5718ad9618fdc101a94d5cde181c.bundle",
+      "sha256": "94c3e09c079964193714c815c838281d760609b454afde050ee43d3ca024b59d",
+      "bytes": 27697445
+    },
+    {
+      "name": "mistrzowie-shared-mistrzowie-textures-e1_assets_all_f5ca88a908d30c13167ecb01d7e17c44.bundle",
+      "sha256": "79d3cb77fbb0c121eb112a48308d2017b8b2686a208dee57f1ede55749199547",
+      "bytes": 22043609
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-salonwlasciciel_assets_all_95e41a63ef316c001dd1ef7549a2d0af.bundle",
+      "sha256": "6fdc1ab7ed44559a7d95ed5a57dafac8ed7265f1778690a90b30ad505494cbcc",
+      "bytes": 21347353
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t11_kasyno_scenes_mistrzowie_t11_kasyno_758099eff6d93d40c4b6801188c7e2ca.bundle",
+      "sha256": "a2b6fc7ea28b87747e586d2d90307838564a10d94d139b3b476402a58ee318f6",
+      "bytes": 20989141
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-g1wlasciciel_assets_all_72e125901ee61ff66ff60e7c1354f353.bundle",
+      "sha256": "03fabb2c1207334af26e705b1d467b409edf57cec0e6ffd480981b2eb7f1f292",
+      "bytes": 20846304
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-premium_assets_all_be2c7419fd1616d8ede95d589dc55f31.bundle",
+      "sha256": "48f8600e74f88809f27717d8e012cbc7d7c933c2c54d26c25bc0cd41e545ab16",
+      "bytes": 20195148
+    },
+    {
+      "name": "mistrzowie-mistrzowie_salon_braxhornauto_scenes_mistrzowie_salon_braxhornauto_da9626dea1cc426ca791ee12a29ebbcd.bundle",
+      "sha256": "92ce0873338b75f8d5899b77fb0500e5a47639f97b6169e4ae20198dd270fdb8",
+      "bytes": 16392512
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-wille_assets_all_37ce9ba13d1eac4636e31832423fd4b9.bundle",
+      "sha256": "17548a4949ca595aae09486a3a313177975fcee17175f8e47fc4523b1e8c6542",
+      "bytes": 15137701
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-trophies_assets_all_137be88ab0dc5ca762dbe622148bb94e.bundle",
+      "sha256": "9c6f58559d4bef9c264f02b6be9905be89c4c84a5fc01f4b4d1ee53c7ba74301",
+      "bytes": 14129339
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t09_braxhorntower_scenes_mistrzowie_t09_braxhorntower_d28af33a970bf06a3c44126a92bd58cc.bundle",
+      "sha256": "19ea389465c93849db31831b9b351ad25702860d91705cd0a2eccd180e82a0ba",
+      "bytes": 14033234
+    },
+    {
+      "name": "mistrzowie-shared-source-claude-metro_assets_all_2b4b19bbe5848d3fae9348867c1fb7bb.bundle",
+      "sha256": "b23e365572d798a0cfb5436130bf66b69e8e8ef4642ebd3365bfa5bd6a873fc7",
+      "bytes": 13341317
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-vehicles_assets_all_41a24a7952af6fdb27df5d93e370ecf3.bundle",
+      "sha256": "bf448ba9bb4ed92a5e37adf74bdd1fa9b2307043f8e9ba1c175ea0e76a090dc0",
+      "bytes": 12237978
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-brax_assets_all_96ec9ff4311de759e6fc9b036e84410d.bundle",
+      "sha256": "9edfb0be189ede281f0797222a523f1545f82971752bb5f4e6b496264c4b63ab",
+      "bytes": 11891978
+    },
+    {
+      "name": "mistrzowie-shared-source-claude-library_assets_all_21252a578edcd68ca5bdbcc23d90fb3b.bundle",
+      "sha256": "6bc422bd47defbe75685dbd4d3816135cc026986d5327c61ed882412ba1a38a3",
+      "bytes": 11277266
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-arenaportraits_assets_all_05f007f617828ecbf7ed7e7d1cbb9b2b.bundle",
+      "sha256": "a167c7165bf0655229500638b4a7a568c81934f910fa6a21e097d9b611cb8896",
+      "bytes": 10991357
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-helikopter_assets_all_3230dba8af1b9dd67fd536d204d79a4a.bundle",
+      "sha256": "d28d89e6b072a36516e5650083e448a57e0311c1a6a11fd285d4558ab1a0935d",
+      "bytes": 9341122
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-vip_assets_all_b51649ff384756186a97474dbe29260f.bundle",
+      "sha256": "70eec552933325301f290a3ccc9f7206781ce2ca93965833865c837dad571abe",
+      "bytes": 8045367
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-textures_assets_all_38b1dc1e281c85187a6aab1682f118dc.bundle",
+      "sha256": "40ab3f2c8b85442bb47b1407c8fbb0907937955296f9afc1c546a664f87692f4",
+      "bytes": 6917250
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-hotelsobczakt03_assets_all_c61381e0ea4cb819fbfa4b61c03bd306.bundle",
+      "sha256": "7fc01dabd8ec137bc8c3f81747d8cbf284605720b266102334660fa9a5a2fca1",
+      "bytes": 6892452
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-katalog_assets_all_bd9e3fa782dfefb5d00e8414ac697cd4.bundle",
+      "sha256": "e7f652b53139698bf73bec2fe380170e7556127168b93db2e089cc4da0027311",
+      "bytes": 6225597
+    },
+    {
+      "name": "mistrzowie-mistrzowie_m1_metro_scenes_mistrzowie_m1_metro_9e091c5b875b1d5dba9a215432adaaee.bundle",
+      "sha256": "a3eb74683616c190669da935be2986ef6a6fb3d862dc616554e70a2116b89e5e",
+      "bytes": 4781210
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-sky_assets_all_63dc860b986e8210b808574bee56c726.bundle",
+      "sha256": "cd0585d829556b6f690aabc06362d52d35a8a0378951a6b76591107369cbda3e",
+      "bytes": 4718145
+    },
+    {
+      "name": "catalog_mistrzowie-3bf222d491024da7ba49a3fcdc1e03b7.bin",
+      "sha256": "d46042ed17ff2634ceb3fd8bab460dab713d4fb24e412743da8d5ed7553382e8",
+      "bytes": 4534290
+    },
+    {
+      "name": "mistrzowie-shared-cityrebuild-brand_assets_all_858bd34e95b324d6e3618c5c15305c71.bundle",
+      "sha256": "7adfacfbc7bad54e89c63e370916b48cdadf2ee4e66495408efdc257453e1242",
+      "bytes": 3468650
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t03_hotelsobczak_scenes_mistrzowie_t03_hotelsobczak_31e412939b222e444e3632e9dd0bbaa2.bundle",
+      "sha256": "0c93df7ce9a959631211e370e5e485e06787775728c0b1adab4558c2501e3e2c",
+      "bytes": 2999012
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t06_apartamenty_scenes_mistrzowie_t06_apartamenty_0229b397227eabb41f89631bfee43274.bundle",
+      "sha256": "e20ec9c18bc8d0ad3fe9b23a37d6b61b48782159d2f4b417c98d9f493cf42f02",
+      "bytes": 2876341
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-postacie_assets_all_a4027c6121226b959bac2e8829a184f7.bundle",
+      "sha256": "b01643988c1a5ce263f1e8533e4b36fac0e49ad8bd4adcfb24f1d83549ce3a77",
+      "bytes": 2697725
+    },
+    {
+      "name": "mistrzowie-mistrzowie_a1_arena_scenes_mistrzowie_a1_arena_d56177eb5bce98bc88f5bf1743a70f26.bundle",
+      "sha256": "3a24f577d018e42ed816818f8321b4179e82a8a19aff708ca263b917111798ca",
+      "bytes": 2449901
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t05_apartamenty_scenes_mistrzowie_t05_apartamenty_a6a15e17b8cd7af4682bddd758d87ccb.bundle",
+      "sha256": "95251b290e72f9143af43768a835da93edc0cbba69928bbb350dbb096028f1db",
+      "bytes": 2352461
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t08_wiezowiec_scenes_mistrzowie_t08_wiezowiec_82fb3a8a5206665ff47bc2357b7ec737.bundle",
+      "sha256": "0cf44121963718ee90ca897198632fb7c9129450f9013e7de60088078dd34e32",
+      "bytes": 2325565
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t04_apartamenty_scenes_mistrzowie_t04_apartamenty_b9071fbfe2fc950315a082fca08a7975.bundle",
+      "sha256": "5281976dd2b6f7849126a01064195db3cbd8017b087ae1eeee953164dc173e1c",
+      "bytes": 2278712
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t07_apartamenty_scenes_mistrzowie_t07_apartamenty_625ec9a0783c50d8b3dbbc2299efe1f4.bundle",
+      "sha256": "42f0b464b19cd215821bc38a5f159114198cdde269666bd63ecdbadc0b454c9d",
+      "bytes": 2257400
+    },
+    {
+      "name": "mistrzowie-shared-source-harborbeach-liveries_assets_all_67696cdef0a222b1c94a5c925bf889af.bundle",
+      "sha256": "afffadfd9a8a8ed4a2033591be180eb3cae9703ef401153e9135bb1783917b9f",
+      "bytes": 2120929
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-las_assets_all_0fb982229568640f5344bdbcd77fac31.bundle",
+      "sha256": "57f968a5e939621432e6302fbc85b22482243e78af3f06c651c0ec0b0c402ff0",
+      "bytes": 1805852
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-arenagraphics_assets_all_637b772c2d078d048657be6d18f018d4.bundle",
+      "sha256": "d2ef3ac2e1868893a4d88fe8f47ad2c146a278819bebc7ca461626152a01c028",
+      "bytes": 1760012
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie_assets_all_0609b4a8349b81be3a845b95e8752af5.bundle",
+      "sha256": "51109df0c7a93b5aabadaaeadb9c1fc759b6c242e6166b1cb82604b07845f578",
+      "bytes": 1649852
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t13_wiezowiec_scenes_mistrzowie_t13_wiezowiec_6035999a1a3aab088d682b3d1e9b6047.bundle",
+      "sha256": "cc733cbcecfcebc54c6074a6e5a5d71410899201038a5288e0fb9675bc0d19be",
+      "bytes": 1623980
+    },
+    {
+      "name": "mistrzowie-shared-source-cityrebuild-landscape_assets_all_2eb5a92f2ece97df3d2ae0f3b97e8198.bundle",
+      "sha256": "a6e15a7e1f23a31a21529921caee38e3cc3d36bd9dc491b7300d2fa16ed642e0",
+      "bytes": 1512295
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-g1ekrany_assets_all_3eb10f9d40e1d752bef5bfb0e72e9ee8.bundle",
+      "sha256": "66611d6bb84a7f536cce89aff395bb61b3134a139c4fa63232b6ca8ad810e042",
+      "bytes": 1469363
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t12_wiezowiec_scenes_mistrzowie_t12_wiezowiec_9aa12aa6336039776ac5fcd74667cf72.bundle",
+      "sha256": "58f8781f0eafdadef56581c31cb707524896618cc0d5addde528e529dfddbd1c",
+      "bytes": 1262976
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-arenasigns_assets_all_6985337cdf06f39902926eb2071189a7.bundle",
+      "sha256": "6c8eebfb041d43efbdd61804d11cd4ba0d4eed92c8637cec1028fef3e0ddae13",
+      "bytes": 1209598
+    },
+    {
+      "name": "mistrzowie-mistrzowie_t10_wiezowiec_scenes_mistrzowie_t10_wiezowiec_056b7075d4e361d20967bcc5435b2bdb.bundle",
+      "sha256": "48850ffaba3a2c6e5bb5da4d614abd7b92ab7c636c5ea26fb80b49509ba0e5a2",
+      "bytes": 920551
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-arenaflags_assets_all_101cf009e67125efcf54769d0a762120.bundle",
+      "sha256": "2ca6d5042e108c887a2f7e0e9723ece58f558370a4e26c52c7c8c3cc68c59020",
+      "bytes": 720803
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-promenadefood_assets_all_ad345ac4288f88de3fba2d714651b907.bundle",
+      "sha256": "75ee42915719387e6eaacaadbee386b67a0b5589f1998c42b88d58f67f510229",
+      "bytes": 594712
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie_assets_all_38c310c0d8f22b8c32239f7eed90aa72.bundle",
+      "sha256": "029a3a7127e1789e3bb578d44d30714d3379470fd6ca817e44a3893f21e47474",
+      "bytes": 588357
+    },
+    {
+      "name": "mistrzowie-shared-source-claude-nova_assets_all_d2164de3aefe9d79bb07b17d019bae68.bundle",
+      "sha256": "0891d3abd99d7793d437c5c593e0f5790c1493e564202644fdeda0387ae1e4be",
+      "bytes": 532463
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-brax_assets_all_c3fe9d50fe75acf367caf669bf01e234.bundle",
+      "sha256": "dbf0d90c607487180e46c8f345e6f43785f87708b2550032309b5ea73666286f",
+      "bytes": 340814
+    },
+    {
+      "name": "mistrzowie-shared-mistrzowie_assets_all_59076b0782462b57206b22a273940d63.bundle",
+      "sha256": "366fbc6535c167b1ffcfb493c8f75ac893de7e8970136288d41b66e93647d033",
+      "bytes": 272774
+    },
+    {
+      "name": "a8a2c090c2a6c162e08aeee39d151154_unitybuiltinassets_2c8bcd30bb31cccaf48221fabab16f01.bundle",
+      "sha256": "6627da00ba96e0e2f1f1f9639efaef22978494ac914796a06a79564a0aab2baa",
+      "bytes": 268901
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-arenatrophies_assets_all_f9102c098095895dd031e2f068ebdc0d.bundle",
+      "sha256": "9d7f35897c12c5bc466cd931733e3c0351e4b283db63e8dad357dc31b6ca5e04",
+      "bytes": 255770
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-clauderegion-miastoa_assets_all_d169fa93bdfbcb243b1017e590874a79.bundle",
+      "sha256": "574ccd165c0936184060527c8c56678f7de72b3b588bdaea0ae3ee511c8a8a0b",
+      "bytes": 226811
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-plakaty_assets_all_1d4acf34c4ac0dc73c4dd32657718a23.bundle",
+      "sha256": "4113c821f931a92febd6acad72114cbb084c100edb5dbc6dbbb338a8228bce7b",
+      "bytes": 188354
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-cityrebuild-materials_assets_all_95b87abbb6bc9c2124bcf73da3140c92.bundle",
+      "sha256": "1befb305678be9ffc91f8aa486037141225da178e76b7d3a184ac18f01444e2f",
+      "bytes": 183111
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-materials_assets_all_f2747c555b251fe7f9c63e77ec943afc.bundle",
+      "sha256": "400fae2b385aef575f0103d68b29f6833bd0e656468eaad2298d8594a9ca2666",
+      "bytes": 162781
+    },
+    {
+      "name": "mistrzowie-shared-source-mistrzowie-audio_assets_all_68c27cbad44c39033e51963e2d8dedf4.bundle",
+      "sha256": "b63a03c040212dfd9996b5cc1f6c5994a8bd5e07072d93669234db76197692a4",
+      "bytes": 123548
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-pulsefekty_assets_all_d3fa0b923fdeb5a004a39bbfa4d0813f.bundle",
+      "sha256": "ce2b0ff6589ba4c71ec5fbe9e9c91395f5136c5d03689b7ae25368a4b98939a9",
+      "bytes": 84590
+    },
+    {
+      "name": "mistrzowie-mistrzowie_m5_metro_scenes_mistrzowie_m5_metro_d23aee179bc836f58eddb6ac9e51a594.bundle",
+      "sha256": "e24e9a36b50a27ea81e41db7528b18dd41f3e6777cf9858e530bf4b940ebf06d",
+      "bytes": 77267
+    },
+    {
+      "name": "mistrzowie-mistrzowie_m4_metro_scenes_mistrzowie_m4_metro_1d242bc18892546a945836b58142c06f.bundle",
+      "sha256": "c7baa84ba00dc880aef0bb94c0da8a3582b89cd936ca90a45b12b263f34bccb9",
+      "bytes": 77262
+    },
+    {
+      "name": "mistrzowie-mistrzowie_m2_metro_scenes_mistrzowie_m2_metro_9edb194df090c179af2fb04fedb91d56.bundle",
+      "sha256": "9a8b9f8a95844d306c46e1498703df223d22491f3fb944ceff6ea37b3fc55539",
+      "bytes": 77211
+    },
+    {
+      "name": "mistrzowie-mistrzowie_m3_metro_scenes_mistrzowie_m3_metro_f462318e261d6d4ed516dbe21da7ed15.bundle",
+      "sha256": "f5de9c4b789d871766d3bfb621285b353bac776dfea34b2612acdbea07ad1dda",
+      "bytes": 76905
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-clauderegion-materials_assets_all_b9b9c5ceeaa26eb7f8b496bdfcf40830.bundle",
+      "sha256": "4d438891b750b232203ebe8e23fd26e262d38c491a3d58b551ef40b47d46c7ba",
+      "bytes": 75419
+    },
+    {
+      "name": "mistrzowie-shared-root_assets_all_1b64ecbb3fc996b59c023b66673886f7.bundle",
+      "sha256": "25b21bcb8707a14d3a86db52e0a735246ed10c998da7191aaa87f3940f2f8f38",
+      "bytes": 58713
+    },
+    {
+      "name": "mistrzowie-shared-cityrebuild-shaders_assets_all_8aadd161875f2325e71286403af0e05e.bundle",
+      "sha256": "c9c3c24f9af2decd098186229d94c602594bf32ce4623f8759efb63778d61d7e",
+      "bytes": 25623
+    },
+    {
+      "name": "mistrzowie-shared-claude-shaders_assets_all_9a29045191d9b34143a2f3a52e5bdea5.bundle",
+      "sha256": "1652b892f87e995b6e466ac4cfba11fc19a7339e5001f6e27a25810d26e4c6ed",
+      "bytes": 21689
+    },
+    {
+      "name": "mistrzowie-shared-kickboxing_assets_all_3fcf90c6b1157c6e1140ed086deb27d7.bundle",
+      "sha256": "dbead70260c32c88e2f60d7964a7b674bffbbbe304c4b0a29e64b5a768e26afd",
+      "bytes": 18123
+    },
+    {
+      "name": "mistrzowie-shared-cityrebuild-systems_assets_all_9b07a5b4372071aa98b31a6c0efd1eab.bundle",
+      "sha256": "398beb4364259af57698be8a558c9fce2d13cfcd11fed192e2d0db6070aae5e2",
+      "bytes": 17370
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-arena_assets_all_d0d2a5f020e4dc1faab315eb677604a3.bundle",
+      "sha256": "11ea10c0edfc2e9617b80c30c36b4c5d474392c0a0cc941af632eaf2c1aa2d34",
+      "bytes": 15380
+    },
+    {
+      "name": "mistrzowie-shared-playablegenerated-mistrzowie-mirrors_assets_all_4da04a11af766e11fcf82134c88bc301.bundle",
+      "sha256": "699b18fff09fcdc5cce51d36d3ac8c3fe80a6de52434a9dcd8b5788543b139e5",
+      "bytes": 9701
+    },
+    {
+      "name": "a8a2c090c2a6c162e08aeee39d151154_monoscripts_146191b54220c24051a3ffa80eabe763.bundle",
+      "sha256": "2700c009beab78f9b21ea1baedbad4c2e3a2dfffa5b4fffed1ea410a284fdf0f",
+      "bytes": 5060
+    },
+    {
+      "name": "catalog_mistrzowie-3bf222d491024da7ba49a3fcdc1e03b7.hash",
+      "sha256": "76d8d8bace446e6e2284d1b423a6bed759bfad284f9018cf4371d0594c995a40",
+      "bytes": 32
+    }
+  ]
+}
