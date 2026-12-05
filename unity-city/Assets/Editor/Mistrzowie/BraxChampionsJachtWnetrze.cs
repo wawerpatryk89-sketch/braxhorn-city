@@ -23,8 +23,8 @@ using R = BraxChampionsRekwizyt;
 //  - every seat a BraxSeat, every piece and wall solid, the ceiling solid for the camera; five warm lamps;
 //  - the aft sliding door (glass in a white frame, steel handles): it opens as the player walks up (BraxDrzwiPrzesuwne).
 // The walls and the ceiling cast the sun's shadow (the sun comes in through the glass only), the furniture does not. Built
-// once (the first yacht) and copied to the others (shared meshes); BraxChampionsJachtSalon keeps the furniture and the
-// lamps only on the yachts near the camera.
+// once (the first yacht) and copied to the others (shared meshes); BraxChampionsJachtSalon keeps the furniture only on the
+// yachts near the camera, BraxChampionsWydajnosc the lamps (as every lamp of the region).
 public static class BraxChampionsJachtWnetrze
 {
     const string Out = "Assets/PlayableGenerated/Mistrzowie";
@@ -326,7 +326,7 @@ public static class BraxChampionsJachtWnetrze
         w.Build(rzeczy, "SALON JACHTU | meble z kodu", Folder, false);
         foreach (var r in sciany.GetComponentsInChildren<Renderer>(true)) r.receiveShadows = true;
         var salon = g.gameObject.AddComponent<BraxChampionsJachtSalon>();
-        salon.rzeczy = rzeczy.GetComponentsInChildren<Renderer>(true); salon.lampy = lampy.ToArray(); salon.zasieg = 55f * K;
+        salon.rzeczy = rzeczy.GetComponentsInChildren<Renderer>(true); salon.zasieg = 55f * K;   // the lamps: BraxChampionsWydajnosc
         foreach (var r in salon.rzeczy) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = true; }
         Drzwi(root, true);
         wzor = g; Zbudowane++;

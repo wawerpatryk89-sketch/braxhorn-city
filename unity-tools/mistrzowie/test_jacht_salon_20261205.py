@@ -239,7 +239,8 @@ class Salon(unittest.TestCase):
     def test_on_the_phone(self):
         # the walls always (seen from the quay), the furniture and lamps only near the camera
         self.assertIn("foreach (var r in rzeczy) if (r) r.enabled = blisko;", KOMP)
-        self.assertIn("salon.rzeczy = rzeczy.GetComponentsInChildren<Renderer>(true); salon.lampy = lampy.ToArray(); salon.zasieg = 55f * K;", SALON)
+        self.assertIn("salon.rzeczy = rzeczy.GetComponentsInChildren<Renderer>(true); salon.zasieg = 55f * K;", SALON)
+        self.assertNotIn(".enabled", KOMP.replace("r.enabled = blisko", ""))   # the lamps are BraxChampionsWydajnosc's (no fight)
         # built once, copied to the other yachts (shared meshes)
         self.assertIn("var kopia = UnityEngine.Object.Instantiate(wzor.gameObject, root, false).transform;", SALON)
         # a moving yacht carries every part (never static-batched)
