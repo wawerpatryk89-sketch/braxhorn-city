@@ -165,6 +165,16 @@ public sealed class BraxContent : MonoBehaviour
     }
 
     public static bool Available(string name) => Enabled ? !failed && active.scenes.Contains(name) : Application.CanStreamedLevelBeLoaded(name);
+    /// <summary>6.12 the bytes of the scene's own bundle (Addressables names it "..._scenes_&lt;scene in lower case&gt;_&lt;hash&gt;.bundle"):
+    /// what the area streamer weighs an area by (BraxChampionsObszary); 0 when unknown (no content manifest)</summary>
+    public static long SceneBytes(string scene)
+    {
+        Ensure();
+        if (!Enabled || active == null || active.files == null || string.IsNullOrEmpty(scene)) return 0;
+        string klucz = "_scenes_" + scene.ToLowerInvariant() + "_";
+        foreach (var f in active.files) if (f != null && f.name != null && f.name.ToLowerInvariant().Contains(klucz)) return f.bytes;
+        return 0;
+    }
 
     public sealed class SceneLoad
     {

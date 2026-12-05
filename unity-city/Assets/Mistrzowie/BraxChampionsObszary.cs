@@ -16,6 +16,18 @@ using UnityEngine.SceneManagement;
 //   - a player inside an area that is not read yet stands still until it is (no falling through a floor that is coming);
 //   - a scene that fails to load is tried no more: the far copy stays, the player is never left frozen;
 //   - scenes are loaded through BraxContent (the APK's content bundles; plain SceneManager in a player without them).
+// 6.12 THE MEMORY GUARD (owner, APK 88 and APK 90: "jak dochodzę do Club Puls albo salon Braxhorn wywala mnie z gry").
+// PULS stands between the AQUAPARK (its scene bundle 127 MB) and the block of the GALERIA G1 (275 MB, the region's heaviest
+// interior), the salon inside G1's block (its area's bounds take the whole block): walking up to either read both of the
+// heaviest interiors on top of everything still held from the last 280 m - nothing else in the region does that, and
+// Android closes a game that holds more than it lets it (no error: the game just disappears). As the big games stream:
+//   - an area is let go 60 m past where it is read (was 130 m more), the heavy ones (a scene bundle over 100 MB) are read
+//     from 70 m and let go at 130 m, and never two heavy ones at a time unless the player stands in both;
+//   - a budget from the phone's RAM (40 %, 1.2-3.6 GB, Unity's memory + the textures): over it, the farthest area the
+//     player is not in goes first and the memory is swept at once; nothing can go -> only an area the player is in or at
+//     (25 m) is read, the others keep their far copy until there is room;
+//   - Android's "low memory" signal (onTrimMemory): for 30 s the same as over the budget;
+//   - every such step in the session log (BraxStartLog "8 pamięć"), so a phone that still closes shows why.
 public sealed class BraxChampionsObszary : MonoBehaviour
 {
     [Serializable]
@@ -26,7 +38,16 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         public float wczytaj = 150f, zwolnij = 280f;
         [NonSerialized] public bool wczytany, blad;
         [NonSerialized] public float odleglosc;
+        [NonSerialized] public long waga;                  // its scene bundle's bytes (the content manifest; 0 = unknown)
+        public bool Ciezki => waga >= CiezkiBajty;
+        public float Wczytaj => Ciezki ? Mathf.Min(wczytaj, CiezkiWczytaj) : wczytaj;
+        public float Zwolnij => Ciezki ? Mathf.Min(zwolnij, CiezkiZwolnij) : Mathf.Min(zwolnij, wczytaj + ZapasZwolnienia);
     }
+    public const long CiezkiBajty = 100L * 1024 * 1024;
+    public const float CiezkiWczytaj = 70f, CiezkiZwolnij = 130f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f;
+    /// <summary>the memory budget (MB): Unity's reserved memory + the textures may take this much before areas are let go</summary>
+    public static int BudzetMb { get; private set; }
+    public static long PamiecMb() => (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024);
 
     public Obszar[] obszary = Array.Empty<Obszar>();
     /// <summary>areas being read or let go right now (0 = the streamer is idle)</summary>
@@ -49,17 +70,25 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     const float Wyprzedzenie = 2.5f, MaxWyprzedzenie = 160f, CoIleSprzatanie = 15f, StartPromien = 40f;
     BraxGymPlayer gracz; Vector3 poprzednia, predkosc; bool maPoprzednia;
     bool zajety, zamrozony, start = true, sprzatac;
-    int startRazem, startGotowe; float nastepne, ostatnieSprzatanie = -100f, szukaj;
+    int startRazem, startGotowe; float nastepne, ostatnieSprzatanie = -100f, szukaj, niskaDo = -100f, czekaLog = -100f;
+    bool pilneSprzatanie;
     GUIStyle styl;
+    void OnEnable() { Application.lowMemory += NiskaPamiec; }
+    void OnDisable() { Application.lowMemory -= NiskaPamiec; }
+    void NiskaPamiec() { niskaDo = Time.unscaledTime + NiskaPamiecSekund; pilneSprzatanie = true; Debug.LogWarning("A1_OBSZARY low memory (Android): areas let go for " + NiskaPamiecSekund + " s"); }
 
     void Awake() { Gotowe = false; Laduje = 0; Wczytane = 0; Bledy = 0; Spokoj = false; Razem = obszary.Length; }
 
     void Start()
     {
         foreach (var o in obszary)
-            if (o != null && !string.IsNullOrEmpty(o.scena)) o.wczytany = SceneManager.GetSceneByName(o.scena).isLoaded;
+            if (o != null && !string.IsNullOrEmpty(o.scena)) { o.wczytany = SceneManager.GetSceneByName(o.scena).isLoaded; o.waga = BraxContent.SceneBytes(o.scena); }
+        BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * 2 / 5, 1200, 3600);
         Application.backgroundLoadingPriority = ThreadPriority.High;      // the start: as fast as the phone reads
-        Debug.Log("A1_OBSZARY areas=" + obszary.Length);
+        var ciezkie = new System.Collections.Generic.List<string>();
+        foreach (var o in obszary) if (o != null && o.Ciezki) ciezkie.Add(o.scena + " " + (o.waga / 1048576) + " MB");
+        Debug.Log("A1_OBSZARY areas=" + obszary.Length + " budget=" + BudzetMb + " MB (RAM " + SystemInfo.systemMemorySize + " MB) heavy=" + string.Join(", ", ciezkie));
+        BraxStartLog.Etap("8 pamięć · budżet obszarów " + BudzetMb + " MB · ciężkie: " + (ciezkie.Count > 0 ? string.Join(", ", ciezkie) : "brak danych"), false);
     }
 
     bool Dostepny(Obszar o)
@@ -105,9 +134,44 @@ public sealed class BraxChampionsObszary : MonoBehaviour
             float d2 = Mathf.Min(o.granice.SqrDistance(p), o.granice.SqrDistance(p + naprzod));
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(cam.transform.position));
             o.odleglosc = Wszystko ? 0f : Mathf.Sqrt(d2);
-            float zasieg = start ? Mathf.Min(o.wczytaj, StartPromien) : o.wczytaj;
+            float zasieg = start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
             if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && (doWczytania == null || o.odleglosc < doWczytania.odleglosc)) doWczytania = o;
-            if (o.wczytany && o.odleglosc > o.zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
+            if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
+        }
+        // the memory guard (the class' note): first make room, never read past the budget what the player is not at
+        if (!Wszystko)
+        {
+            long mem = PamiecMb(); bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
+            if (pelno)
+            {
+                // the last area let go is swept out before the memory is read again (one area at a time, never all of them)
+                if (pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }
+                Obszar zbedny = null;
+                foreach (var o in obszary)
+                    if (o != null && o.wczytany && !o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena) &&
+                        (zbedny == null || o.odleglosc > zbedny.odleglosc)) zbedny = o;
+                if (zbedny != null)
+                {
+                    pilneSprzatanie = true;
+                    Debug.LogWarning("A1_OBSZARY memory " + mem + "/" + BudzetMb + " MB: letting go " + zbedny.scena + " d=" + zbedny.odleglosc.ToString("F0"));
+                    BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · zwalniam " + zbedny.scena + " (" + zbedny.odleglosc.ToString("F0") + " m)", false);
+                    StartCoroutine(Zwolnij(zbedny)); return;
+                }
+                if (doWczytania != null && !doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze)
+                {
+                    if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · czeka " + doWczytania.scena + " (" + doWczytania.odleglosc.ToString("F0") + " m, kopia z daleka)", false); }
+                    doWczytania = null;
+                }
+            }
+            // never two heavy interiors at a time unless the player stands in both: the other one goes first
+            if (doWczytania != null && doWczytania.Ciezki)
+                foreach (var o in obszary)
+                    if (o != null && o != doWczytania && o.wczytany && o.Ciezki && !o.granice.Contains(p) && !Trzymane.Contains(o.scena))
+                    {
+                        pilneSprzatanie = true;
+                        BraxStartLog.Etap("8 pamięć · " + doWczytania.scena + " zamiast " + o.scena + " (dwa najcięższe wnętrza naraz)", false);
+                        StartCoroutine(Zwolnij(o)); return;
+                    }
         }
         Spokoj = doWczytania == null;
         if (start)
@@ -121,6 +185,8 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                 return;
             }
         }
+        // (a sweep owed after a memory step comes before the next area is read: the freed memory is really free)
+        if (pilneSprzatanie && !start) { StartCoroutine(Sprzataj()); return; }
         if (doWczytania != null) { StartCoroutine(Wczytaj(doWczytania)); return; }
         if (doZwolnienia != null) { StartCoroutine(Zwolnij(doZwolnienia)); return; }
         if (sprzatac && Time.unscaledTime - ostatnieSprzatanie > CoIleSprzatanie) StartCoroutine(Sprzataj());
@@ -173,7 +239,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     // meshes and textures of the scenes let go leave the memory (not after every scene: the sweep itself costs a moment)
     IEnumerator Sprzataj()
     {
-        zajety = true; sprzatac = false; ostatnieSprzatanie = Time.unscaledTime;
+        zajety = true; sprzatac = false; pilneSprzatanie = false; ostatnieSprzatanie = Time.unscaledTime;
         float t0 = Time.realtimeSinceStartup;
         try { yield return Resources.UnloadUnusedAssets(); }
         finally { zajety = false; }
