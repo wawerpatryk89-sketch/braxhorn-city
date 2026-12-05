@@ -119,7 +119,7 @@ class Grafika(unittest.TestCase):
         self.assertIn("QualitySettings.shadowDistance = 80f; QualitySettings.shadowCascades = 2;", s)
         self.assertIn("QualitySettings.lodBias = 1.25f;", s)
         self.assertIn("SkinWeights.FourBones", s)
-        self.assertIn("QualitySettings.shadowDistance = 120f; QualitySettings.shadowCascades = 4;", g)
+        self.assertIn("QualitySettings.shadowDistance = 150f; QualitySettings.shadowCascades = 4;", g)   # 5.12 ZASADA-1 D, as R1
 
 
 if __name__ == "__main__":

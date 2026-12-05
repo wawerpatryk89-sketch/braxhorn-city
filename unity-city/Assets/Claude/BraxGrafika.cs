@@ -41,10 +41,20 @@ public sealed class BraxGrafika : MonoBehaviour
         natH = Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.height;
         // Telefon: domyślnie NISKA (audyt 31.10: 1.1 GB tekstur, część z .glb nieskompresowana — limit mip ½ przed pierwszą
         // sceną = ¼ pamięci tekstur; bez cieni w czasie rzeczywistym). ŚREDNIA / WYSOKA do wybrania w MENU i zapamiętane,
-        // ale na telefonie żaden tryb nie zdejmuje limitu tekstur (Mip) — zapamiętany wybór nie może już zamknąć gry na starcie.
+        // ale na telefonie żaden tryb nie zdejmował limitu tekstur (Mip; do 5.12) — zapamiętany wybór nie mógł zamknąć gry na starcie.
+        // 5.12 (właściciel: „cokolwiek robisz nie może być utraty jakości materiałów”, „parametry ustawienie perfekcyjne na
+        // rysowanie, cienie, odbicia” — wzór dla całej gry): jak Miasto R1 od 9.11 (ZASADA-1 A.4) — streaming mipmap na telefonie
+        // z budżetem wg pamięci (1024 MB przy ≥ 6 GB RAM, inaczej 640 MB), redukcja najwyżej o 2 poziomy. To on pilnuje pamięci
+        // tekstur, nie połowa rozdzielczości w każdym trybie (Mip).
+        if (Application.isMobilePlatform && SystemInfo.supportsMipStreaming)
+        {
+            QualitySettings.streamingMipmapsActive = true;
+            QualitySettings.streamingMipmapsAddAllCameras = true;
+            QualitySettings.streamingMipmapsMaxLevelReduction = 2;
+            QualitySettings.streamingMipmapsMemoryBudget = SystemInfo.systemMemorySize >= 6144 ? 1024f : 640f;
+        }
         // build 14 (właściciel 21:42–21:46): domyślnie wg telefonu — Edge 60 Pro / mocna grafika = WYSOKA, moto g86 = ŚREDNIA,
-        // < 5 GB RAM = NISKA (BraxProfilTelefonu). Tekstury na telefonie i tak zawsze z limitem mip (Mip), więc wyższy tryb
-        // nie zwiększa pamięci tekstur przy starcie.
+        // < 5 GB RAM = NISKA (BraxProfilTelefonu).
         int domyslny = BraxProfilTelefonu.Domyslny();
         int t = -1;
         try { t = PlayerPrefs.GetInt(Klucz, -1); } catch { }
@@ -84,9 +94,12 @@ public sealed class BraxGrafika : MonoBehaviour
         switch (Aktualny)
         {
             case Tryb.Niska:
-                QualitySettings.shadows = ShadowQuality.Disable; QualitySettings.shadowDistance = 0f;
-                Msaa(0); QualitySettings.lodBias = .45f; Mip(1);
-                QualitySettings.pixelLightCount = 3; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
+                // as Miasto R1: owner 25.11 „Niska bez cieni”; lodBias 0.7 (ZASADA-1 A.8 - with 0.45 the details vanished a few
+                // metres away), anisotropy on (the ground not smeared at a grazing angle); half textures only here
+                QualitySettings.shadows = ShadowQuality.Disable; QualitySettings.shadowResolution = ShadowResolution.Low;
+                QualitySettings.shadowDistance = 0f; QualitySettings.shadowCascades = 1; QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                Msaa(0); QualitySettings.lodBias = .7f; Mip(1);
+                QualitySettings.pixelLightCount = 3; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
                 QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.TwoBones;
                 Rozdzielczosc(tel ? .65f : .8f); Klatki(30); Zasieg(220f); Trawa(12f, 18f);
                 break;
@@ -109,9 +122,10 @@ public sealed class BraxGrafika : MonoBehaviour
                     // LOD ×1.5, dalszy zasięg, bez odbić w czasie rzeczywistym (Dimensity 8350 szybko się grzeje — test Beebom 32 %
                     // stabilności); przy spadku klatek BraxTouchControls sam schodzi z 60 do 45 / 30 kl./s.
                     QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
-                    // 5.12 (owner: "jak najbardziej realistyczne", as R1): 4 cascades to 120 m, the detail to twice the authored distance,
-                    // anisotropic forced; realtime reflections stay off (the phone's heat - the frame cap still steps 60 -> 45 -> 30)
-                    QualitySettings.shadowDistance = 120f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                    // 5.12 (owner: "jak najbardziej realistyczne", as R1): 4 cascades to 150 m (ZASADA-1 D: Wysoki 150 m, R1 since 9.11),
+                    // the detail to twice the authored distance, anisotropic forced; realtime reflections stay off (the phone's heat -
+                    // the frame cap still steps 60 -> 45 -> 30)
+                    QualitySettings.shadowDistance = 150f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
                     QualitySettings.lodBias = 2.0f; Mip(0);
                     QualitySettings.pixelLightCount = 5; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                     QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.FourBones;
@@ -119,7 +133,7 @@ public sealed class BraxGrafika : MonoBehaviour
                     break;
                 }
                 QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
-                QualitySettings.shadowDistance = 120f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                QualitySettings.shadowDistance = 150f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
                 Msaa(4); QualitySettings.lodBias = 2.2f; Mip(0);
                 QualitySettings.pixelLightCount = 6; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                 QualitySettings.realtimeReflectionProbes = true; QualitySettings.softParticles = true; QualitySettings.skinWeights = SkinWeights.FourBones;
@@ -143,12 +157,15 @@ public sealed class BraxGrafika : MonoBehaviour
     // (właściciel 31.10, 21:33: „wypierdala z aplikacji” po APK d260250). Na telefonie MSAA zostaje takie, jak w buildzie.
     // Limit mip tekstur tylko przy zmianie wartości: każde przypisanie przeładowuje wszystkie tekstury sceny z dysku
     // (na telefonie z 4 GB to skok pamięci i zamknięcie aplikacji). Na start ustawiany przed pierwszą sceną (BeforeSceneLoad).
-    // Telefon: tekstury zawsze w połowie rozdzielczości, w każdym trybie (audyt miasta 31.10: zapisany wybór ŚREDNIA dawał przy
+    // (31.10 – 5.12) Telefon: tekstury zawsze w połowie rozdzielczości, w każdym trybie (audyt miasta 31.10: zapisany wybór ŚREDNIA dawał przy
     // kolejnym starcie pełne tekstury = znowu zamykanie gry; zmiana limitu w menu przeładowywała wszystkie tekstury naraz).
     // Limit ustawiony raz przed pierwszą sceną i nigdy nie zmieniany na telefonie. Pełne tekstury wrócą po podziale miasta na paczki.
+    // 5.12 (owner: „nie może być utraty jakości materiałów”): the forced half on the phone in EVERY mode is gone - as Miasto R1
+    // since 9.11 (owner 17:42 „ma być jak najlepsza jakość”, ZASADA-1 B.4: full resolution in Średni / Wysoki, mip 1 only in
+    // Niski). The phone's texture memory is held by the mip streaming budget (Awake). Set before the first scene, changed only
+    // when the player changes the mode in the MENU.
     static void Mip(int n)
     {
-        if (Application.isMobilePlatform) n = Mathf.Max(n, 1);
         if (QualitySettings.globalTextureMipmapLimit != n) QualitySettings.globalTextureMipmapLimit = n;
     }
     static void Msaa(int n)
