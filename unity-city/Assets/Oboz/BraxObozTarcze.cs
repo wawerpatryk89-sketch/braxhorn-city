@@ -397,8 +397,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
         korzen = gracz.transform.position;
         przod = Vector3.ProjectOnPlane(gracz.transform.forward,Vector3.up).normalized;
         prawo = Vector3.Cross(Vector3.up,przod);
-        // Follow in world space, not by orbiting around the player's yaw.
-        // Leave an approach zone: she must not retreat every time Brax steps closer.
+        // Follow Brax in world space and recover a frontal pad position when he turns.
+        // Keep the approach zone: a step forward alone must not make Nyxa retreat.
         Vector3 radial=Vector3.ProjectOnPlane(kotwicaNyxy-korzen,Vector3.up);
         float actual=radial.magnitude;
         Vector3 dir=actual>.001f?radial/actual:przod;
@@ -407,7 +407,11 @@ public sealed class BraxObozTarcze : MonoBehaviour
         float targetDistance=actual;
         if(actual>maximum) targetDistance=nominal;
         else if(actual<minimum) targetDistance=minimum;
-        // Stationary partner inside the approach zone; no automatic orbit or retreat.
+        // Turn around Brax along a bounded arc, never take a shortcut through him.
+        // Inside the approach zone no radial retreat is needed; only alignment changes.
+        float angle=Vector3.SignedAngle(dir,przod,Vector3.up);
+        float turn=Mathf.Clamp(angle,-120f*Mathf.Max(0f,dt),120f*Mathf.Max(0f,dt));
+        if(Mathf.Abs(angle)>5f)dir=Quaternion.AngleAxis(turn,Vector3.up)*dir;
         float step=2.0f*K*Mathf.Max(0f,dt);
         Vector3 celKroku=korzen+dir*targetDistance;
         Vector3 krok=Vector3.MoveTowards(kotwicaNyxy,new Vector3(celKroku.x,kotwicaNyxy.y,celKroku.z),step);
@@ -427,7 +431,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         // A blocked destination is not locomotion. Animate footsteps only for actual displacement.
         nyxa.KroczyZTarczami = Vector3.ProjectOnPlane(krok-kotwicaNyxy,Vector3.up).sqrMagnitude > .000001f;
         kotwicaNyxy = krok;
-        // Face the real player; rotating Brax never drags Nyxa around him.
+        // Face the real player after the collision-limited following step.
         Vector3 doBraxa=Vector3.ProjectOnPlane(korzen-kotwicaNyxy,Vector3.up);
         if(doBraxa.sqrMagnitude>.001f) obrotNyxy=Quaternion.LookRotation(doBraxa,Vector3.up);
         Quaternion docelowyObrot=obrotNyxy;
