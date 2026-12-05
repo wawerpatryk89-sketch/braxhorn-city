@@ -22,15 +22,23 @@ using UnityEngine.SceneManagement;
 // sandpit - and made sure it cannot miss: it waits for the player if he comes after the scene (a spawn, a character
 // choice), finds the feet again when the character's model changes, and learns the foot's rest height while walking
 // (it was learnt only standing: a player walking from the first frame could leave no print at all).
+// 5.12 (owner after APK 88: "piasek na plaży ma się lekko zapadać pod nogami i ślady mają być" - not seen on the phone): the
+// prints read from the camera now - a deeper print (the sole 24 mm under the ridge's crest, was 14), a sole of clearly
+// darker, packed sand (x.66, was x.80: it was lost among the photo's own trodden prints) - and the feet sink a
+// little deeper (7 cm in dry sand, 3 cm in the wet); an additive area loaded beside the city (PULS, Salon, BraxObszary)
+// no longer drops the prints already on the sand (they stayed forever, never settling); the log says what is under the
+// player on the beach (MISTRZOWIE_PIASEK), so a beach that is not taken for sand shows in the phone's log.
 [DisallowMultipleComponent]
 public sealed class BraxChampionsSandSteps : MonoBehaviour
 {
-    public const float Sink = .05f, SinkMokry = .02f, Life = 60f, LifeMokry = 25f, Settle = 10f;
+    public const float Sink = .07f, SinkMokry = .03f, Life = 60f, LifeMokry = 25f, Settle = 10f;
+    const float Wys = .040f;                                            // the print's full height: crest .030 over the foot -.010
     public const int MaxPrints = 160;
     Transform lewa, prawa, visual; CharacterController cc;
     Vector3 visualBase; float sunk;
     float spocznikL = float.NaN, spocznikP = float.NaN; bool gorL, gorP;
     float nextGround; bool onSand; float sinkTo;
+    static int logow;
 
     struct Print { public Transform t; public float born, life; public Vector3 at; public Vector3 up; }
     static readonly List<Print> prints = new List<Print>();
@@ -41,7 +49,8 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
     float nextFade;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Init() { Dopnij(); SceneManager.sceneLoaded += (s, m) => { prints.Clear(); next = 0; holder = null; Dopnij(); }; }
+    // (the prints die with their holder's scene: Leave starts a new ring when the holder is gone - an additive area never clears it)
+    static void Init() { Dopnij(); SceneManager.sceneLoaded += (s, m) => Dopnij(); }
     static int czekanie;
     static void Dopnij()
     {
@@ -111,8 +120,18 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
             nextGround = Time.time + .15f;
             // (build 66, 1.12: CS0165 - 'hit' was read below although the && before it can skip the ray: assigned first)
             RaycastHit hit = default;
-            onSand = cc.isGrounded && Ground(transform.position + Vector3.up * .5f, 1.2f, out hit) && IsSand(hit.collider);
+            bool grunt = cc.isGrounded && Ground(transform.position + Vector3.up * .5f, 1.2f, out hit);
+            bool bylo = onSand;
+            onSand = grunt && IsSand(hit.collider);
             sinkTo = !onSand ? 0f : Mokry(hit) ? SinkMokry : Sink;
+            if (onSand != bylo && logow < 40)
+            {
+                logow++;
+                var r = hit.collider ? hit.collider.GetComponent<Renderer>() : null;
+                Debug.Log("MISTRZOWIE_PIASEK " + (onSand ? "na piasku" : "zszedł z piasku") + " grunt=" + (grunt && hit.collider ? hit.collider.name : "-") +
+                          " material=" + (r && r.sharedMaterial ? r.sharedMaterial.name : "-") + " mokry=" + (onSand && Mokry(hit)) +
+                          " stopy=" + (lewa ? lewa.name : "brak") + "/" + (prawa ? prawa.name : "brak") + " odciskow=" + prints.Count + " w=" + transform.position.ToString("F1"));
+            }
         }
         // the feet sink in (eased), deeper in loose dry sand than in the wet, packed sand; back out on any other ground
         sunk = Mathf.MoveTowards(sunk, sinkTo, Time.deltaTime * .25f);
@@ -156,13 +175,13 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
     {
         var sand = hit.collider.GetComponent<Renderer>() ? hit.collider.GetComponent<Renderer>().sharedMaterial : null;
         if (!sand) return;
-        if (!holder) holder = new GameObject("BRAXHORN | ślady na piasku").transform;
+        if (!holder) { prints.Clear(); next = 0; holder = new GameObject("BRAXHORN | ślady na piasku").transform; }
         if (!mesh) mesh = Build();
         if (!mats.TryGetValue(sand, out var m))
         {
             var sole = new Material(sand) { name = sand.name + " | ubity, ciemniejszy (ślad)" };
-            if (sole.HasProperty("_Ubity")) sole.SetVector("_Ubity", new Vector4(.80f, .06f, 0f, 0f));          // the beach's sand, packed
-            else if (sole.HasProperty("_Color")) sole.SetColor("_Color", sole.GetColor("_Color") * new Color(.76f, .74f, .72f, 1f));
+            if (sole.HasProperty("_Ubity")) sole.SetVector("_Ubity", new Vector4(.66f, .10f, 0f, 0f));          // the beach's sand, packed
+            else if (sole.HasProperty("_Color")) sole.SetColor("_Color", sole.GetColor("_Color") * new Color(.66f, .64f, .62f, 1f));
             m = new[] { sole, sand };
             mats[sand] = m;
         }
@@ -202,16 +221,16 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
             if (age >= p.life) { p.t.gameObject.SetActive(false); continue; }
             if (age > p.life - Settle)
             {
-                // settles back into the sand (washed away on the wet sand): down by its full height (3.4 cm in model metres)
+                // settles back into the sand (washed away on the wet sand): down by its full height (4 cm in model metres)
                 // over the last 10 s
                 float t = (age - (p.life - Settle)) / Settle;
-                p.t.position = p.at - p.up * (.034f * t * p.t.lossyScale.y);
+                p.t.position = p.at - p.up * (Wys * t * p.t.lossyScale.y);
             }
         }
     }
 
     // Footprint in model metres: x across (right foot; mirrored for the left), z along (toes +z), y up. Outline of a
-    // 27 x 10 cm shoe sole. Submesh 0: the sole (compressed sand, +10 mm), submesh 1: the ridge (crest +24 mm, outer
+    // 27 x 10 cm shoe sole. Submesh 0: the sole (compressed sand, +6 mm), submesh 1: the ridge (crest +30 mm, outer
     // foot 10 mm under the surface).
     static Mesh Build()
     {
@@ -228,13 +247,13 @@ public sealed class BraxChampionsSandSteps : MonoBehaviour
         Vector3 At(Vector2 q, float s, float y) => new Vector3(q.x * s, y, q.y * s);
         var v = new List<Vector3>(); var uv = new List<Vector2>(); var sole = new List<int>(); var rim = new List<int>();
         int Add(Vector3 p) { v.Add(p); uv.Add(new Vector2(p.x, p.z) * 4f); return v.Count - 1; }
-        int c = Add(new Vector3(.003f, .010f, 0f));
+        int c = Add(new Vector3(.003f, .006f, 0f));
         var inner = new int[n]; var crest = new int[n]; var foot = new int[n];
         for (int i = 0; i < n; i++)
         {
-            inner[i] = Add(At(outline[i], 1.00f, .010f));
-            crest[i] = Add(At(outline[i], 1.45f, .024f));
-            foot[i] = Add(At(outline[i], 2.05f, -.010f));
+            inner[i] = Add(At(outline[i], 1.00f, .006f));
+            crest[i] = Add(At(outline[i], 1.40f, .030f));
+            foot[i] = Add(At(outline[i], 2.10f, -.010f));
         }
         for (int i = 0; i < n; i++)
         {
