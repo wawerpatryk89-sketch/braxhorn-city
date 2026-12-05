@@ -49,6 +49,9 @@ public static class BraxZgloszenie
             opis.AppendLine("build: " + (g ? g.buildId : "") + " · wersja " + Application.version);
             opis.AppendLine("telefon: " + SystemInfo.deviceModel + " · " + SystemInfo.graphicsDeviceName + " · " + SystemInfo.graphicsDeviceType + " · RAM " + SystemInfo.systemMemorySize + " MB");
             opis.AppendLine("grafika: " + BraxGrafika.Nazwy[(int)BraxGrafika.Aktualny] + " · ekran " + w + "×" + h + " · kl./s " + Application.targetFrameRate);
+            // 5.12 (właściciel: „musi być minimum 30 klatek”): płynność zmierzona w grze — ostatnie 3 s tu i najsłabsze miejsca tej gry
+            opis.AppendLine("płynność teraz: " + (BraxStartLog.KlatkiTeraz.Length > 0 ? BraxStartLog.KlatkiTeraz : "brak pomiaru"));
+            opis.AppendLine("najsłabsze miejsca tej gry: " + BraxStartLog.Najslabsze(8));
             opis.AppendLine("pamięć: " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20) + " MB używane, " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB zarezerwowane");
             File.WriteAllText(Path.Combine(Folder, nazwa + ".txt"), opis.ToString());
             Debug.Log("BRAXHORN_UI zgłoszenie zapisane: " + Path.Combine(Folder, nazwa + ".jpg"));

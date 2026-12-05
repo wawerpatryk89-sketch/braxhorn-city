@@ -101,6 +101,7 @@ public static class BraxPortfel
 public static class BraxPortfelHud
 {
     static readonly Color Zielony = new Color(.45f, 1f, .45f), Czerwony = new Color(1f, .42f, .36f);
+    static long stanTekstu = long.MinValue; static string tekstStanu = "";     // the amount's text made when it changes, not every frame
 
     /// <param name="menu">the MENU button's centre (GUI coordinates, y down)</param>
     public static void Rysuj(Vector2 menu, float rMenu, float s)
@@ -108,7 +109,8 @@ public static class BraxPortfelHud
         if (Event.current.type != EventType.Repaint) return;
         float h = s * .056f, t = Time.unscaledTime;
         var st = BraxGui.Styl(Mathf.RoundToInt(h * .46f), true, TextAnchor.MiddleRight);
-        string tekst = BraxPortfel.Kwota(BraxPortfel.Stan);
+        if (BraxPortfel.Stan != stanTekstu) { stanTekstu = BraxPortfel.Stan; tekstStanu = BraxPortfel.Kwota(stanTekstu); }
+        string tekst = tekstStanu;
         float w = BraxGui.Szerokosc(tekst, st) + h * .9f;
         var r = new Rect(menu.x - rMenu - s * .02f - w, menu.y - h * .5f, w, h);
         BraxGui.Pigulka(r, new Color(0f, 0f, 0f, .45f));

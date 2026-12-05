@@ -100,7 +100,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     AudioSource engineIdleSource, engineRevSource;
     // 5.12 (owner: "A auta klasyki mają być na wynajem"): a classic of the STAJNIA PRL is rented at the car (BraxGaraz); its
     // bay in the stable is where it goes back when the rent is over
-    bool klasyk, ostrzezony; string idWynajmu, modelWynajmu; Vector3 dom; Quaternion domObrot; float nastepnyWynajem;
+    bool klasyk, ostrzezony; string idWynajmu, modelWynajmu, panelWynajmu; int panelMinut; Vector3 dom; Quaternion domObrot; float nastepnyWynajem;
 
     void Awake()
     {
@@ -328,7 +328,13 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
                 BraxChampionsGry.Pokaz("WYNAJEM · ZOSTAŁO 5 MIN · KOLEJNA GODZINA " + BraxGaraz.Stawka(gameObject.name) + " ZŁ", 4f);
             }
             if (min > 5.0) ostrzezony = false;
-            if (!transition) BraxChampionsGry.Ustaw("STAJNIA PRL · WYNAJEM · " + model + (min > 0.0 ? " · ZOSTAŁO " + (int)Math.Ceiling(min) + " MIN" : " · CZAS MINĄŁ"));
+            int zostalo = min > 0.0 ? (int)Math.Ceiling(min) : 0;
+            if (panelWynajmu == null || zostalo != panelMinut)    // the panel's text made once a minute (no garbage every frame)
+            {
+                panelMinut = zostalo;
+                panelWynajmu = "STAJNIA PRL · WYNAJEM · " + model + (zostalo > 0 ? " · ZOSTAŁO " + zostalo + " MIN" : " · CZAS MINĄŁ");
+            }
+            if (!transition) BraxChampionsGry.Ustaw(panelWynajmu);
             return;
         }
         nastepnyWynajem = Time.unscaledTime + 2f;

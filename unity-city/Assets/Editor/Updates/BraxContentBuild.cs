@@ -120,6 +120,7 @@ public static class BraxContentBuild
         // A patch edits saved scenes/assets. It never invokes the world generator.
         BraxContentEdits.ApplyFile("content-patch.json", scenePaths.Select(p => p[0]).ToArray(), Base + "/applied-patch.json");
         AssetDatabase.SaveAssets();
+        PlayerSettings.bakeCollisionMeshes = true;   // 5.12 as the baseline: collision data cooked at build, not on the phone
         var settings = AddressableAssetSettingsDefaultObject.Settings;
         if (settings == null) throw new InvalidOperationException("Przywróć ustawienia Addressables ze snapshotu bazy.");
         if (Directory.Exists(Output)) Directory.Delete(Output, true);

@@ -69,7 +69,10 @@ public sealed class BraxStartLog : MonoBehaviour
 
     static bool Ready() => SceneManager.GetActiveScene().name != StartScene && SceneManager.GetActiveScene().name != "";
 
-    public static void Etap(string etap)
+    // naDysk: fsync (start stages: a crash of the phone itself must not lose them); the entries written WHILE PLAYING only go
+    // to the system (a fsync on the phone's flash can take tens of ms - itself a stutter); a crash of the game keeps them
+    public static void Etap(string etap) => Etap(etap, true);
+    public static void Etap(string etap, bool naDysk)
     {
         try
         {
@@ -82,7 +85,7 @@ public sealed class BraxStartLog : MonoBehaviour
             if (sciezka != null)
                 using (var f = new FileStream(sciezka, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
                 using (var sw = new StreamWriter(f))
-                { sw.WriteLine(w); sw.Flush(); f.Flush(true); }
+                { sw.WriteLine(w); sw.Flush(); f.Flush(naDysk); }
             PlayerPrefs.SetString(KEtap, etap);
             PlayerPrefs.SetInt(KPamiec, maxMb);
         }
@@ -106,24 +109,81 @@ public sealed class BraxStartLog : MonoBehaviour
     static BraxGymPlayer graczLog; static float szukajGracza;
     float nastPuls; string ostatnieMiejsce = ""; long ostatniaPamiec = -1;
 
+    // 5.12 PŁYNNOŚĆ (właściciel: „sprawdź płynność gry ... musi być minimum 30 klatek”): czas każdej klatki jest liczony; w każdym
+    // oknie 3 s średnia kl./s, najdłuższa klatka i przycięcia (klatki ponad 50 ms — widoczne szarpnięcie). Okno poniżej 27 kl./s
+    // albo z przycięciem jest zapisane zawsze, także w tym samym miejscu („7 KLATKI”), z informacją, czy w tym czasie
+    // doczytywał się obszar; każdy wpis „6 gra” też je niesie. Dla każdego miejsca suma z całej gry: najsłabsze miejsca są
+    // w ZGŁOŚ i przed PAUZA / KONIEC („PŁYNNOŚĆ”) — lista miejsc do naprawy z pomiaru na telefonie, nie z domysłów.
+    public const float MinKlatek = 27f, Przyciecie = .05f;
+    sealed class Plynnosc { public int klatki, przyciecia, okna, slabe; public float czas, najdluzsza; }
+    static readonly System.Collections.Generic.Dictionary<string, Plynnosc> plynnosc = new System.Collections.Generic.Dictionary<string, Plynnosc>();
+    int klN, klPrzyc; float klT, klMax; bool klObszar;
+    public static string KlatkiTeraz { get; private set; } = "";
+
     void Update()
     {
+        float dt = Time.unscaledDeltaTime;
+        if (dt > 0f && dt < 5f)
+        {
+            klN++; klT += dt; if (dt > klMax) klMax = dt; if (dt > Przyciecie) klPrzyc++;
+            if (BraxChampionsObszary.Laduje > 0 || BraxObszary.Laduje > 0) klObszar = true;
+        }
         float t = Time.realtimeSinceStartup;
         if (t < nastPuls) return;
         nastPuls = t + 3f;
+        float fps = klT > 0f ? klN / klT : 0f, maxMs = klMax * 1000f; int przyc = klPrzyc, n = klN; bool obszar = klObszar;
+        float czas = klT;
+        klN = 0; klT = 0f; klMax = 0f; klPrzyc = 0; klObszar = false;
         if (!Ready() || wiersze.Count > 3000) return;
         if (!graczLog && t >= szukajGracza) { szukajGracza = t + 5f; graczLog = FindAnyObjectByType<BraxGymPlayer>(); }
         var p = graczLog ? graczLog.transform.position : Vector3.zero;
         string miejsce = graczLog ? BraxZgloszenie.Miejsce(graczLog, p) : "";
         long mem = (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver()) / (1024 * 1024);
-        if (miejsce == ostatnieMiejsce && ostatniaPamiec >= 0 && System.Math.Abs(mem - ostatniaPamiec) < 48) return;
+        bool okno = n > 10, slabo = false; string kl = "";
+        if (okno)
+        {
+            slabo = fps < MinKlatek || przyc > 0;
+            kl = " · " + Mathf.RoundToInt(fps) + " kl./s, najdłuższa klatka " + Mathf.RoundToInt(maxMs) + " ms, przycięć " + przyc + (obszar ? " (doczytywanie obszaru)" : "");
+            KlatkiTeraz = (miejsce.Length > 0 ? miejsce : "-") + kl;
+            string k = miejsce.Length > 0 ? miejsce : "x " + Mathf.RoundToInt(p.x / 50f) * 50 + " z " + Mathf.RoundToInt(p.z / 50f) * 50;
+            if (!plynnosc.TryGetValue(k, out var s)) { s = new Plynnosc(); plynnosc[k] = s; }
+            s.klatki += n; s.czas += czas; s.przyciecia += przyc; s.okna++; if (slabo) s.slabe++; if (maxMs > s.najdluzsza) s.najdluzsza = maxMs;
+        }
+        if (!slabo && miejsce == ostatnieMiejsce && ostatniaPamiec >= 0 && System.Math.Abs(mem - ostatniaPamiec) < 48) return;
         ostatnieMiejsce = miejsce; ostatniaPamiec = mem;
-        Etap("6 gra · " + (miejsce.Length > 0 ? miejsce : "-") + " · x " + p.x.ToString("F0") + " z " + p.z.ToString("F0") +
-             " · tekstury " + (Texture.currentTextureMemory / 1048576UL) + " MB (streaming chce " + (Texture.desiredTextureMemory / 1048576UL) + ")");
+        Etap((slabo ? "7 KLATKI · " : "6 gra · ") + (miejsce.Length > 0 ? miejsce : "-") + " · x " + p.x.ToString("F0") + " z " + p.z.ToString("F0") + kl +
+             " · tekstury " + (Texture.currentTextureMemory / 1048576UL) + " MB (streaming chce " + (Texture.desiredTextureMemory / 1048576UL) + ")", false);
     }
 
-    void OnApplicationPause(bool pauza) { if (Ready()) Etap(pauza ? "PAUZA (gra w tle)" : "WZNOWIENIE"); }
-    void OnApplicationQuit() { Etap("KONIEC"); }
+    /// <summary>The places of this game with the lowest frame rate (or the most stutters): "PULS 22 kl./s (przycięcia 14,
+    /// najdłuższa 340 ms, słabe okna 9/20); ...".</summary>
+    public static string Najslabsze(int ile)
+    {
+        var lista = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, Plynnosc>>(plynnosc);
+        lista.Sort((a, b) => (a.Value.czas > 0f ? a.Value.klatki / a.Value.czas : 0f).CompareTo(b.Value.czas > 0f ? b.Value.klatki / b.Value.czas : 0f));
+        var sb = new System.Text.StringBuilder();
+        int k = 0;
+        foreach (var kv in lista)
+        {
+            if (k++ >= ile) break;
+            var s = kv.Value;
+            sb.Append(kv.Key).Append(' ').Append(Mathf.RoundToInt(s.czas > 0f ? s.klatki / s.czas : 0f)).Append(" kl./s (przycięcia ").Append(s.przyciecia)
+              .Append(", najdłuższa ").Append(Mathf.RoundToInt(s.najdluzsza)).Append(" ms, słabe okna ").Append(s.slabe).Append('/').Append(s.okna).Append("); ");
+        }
+        return sb.Length > 0 ? sb.ToString() : "brak pomiaru";
+    }
+
+    void OnApplicationPause(bool pauza)
+    {
+        if (!Ready()) return;
+        if (pauza && plynnosc.Count > 0) Etap("PŁYNNOŚĆ · najsłabsze miejsca: " + Najslabsze(6));
+        Etap(pauza ? "PAUZA (gra w tle)" : "WZNOWIENIE");
+    }
+    void OnApplicationQuit()
+    {
+        if (plynnosc.Count > 0) Etap("PŁYNNOŚĆ · najsłabsze miejsca: " + Najslabsze(6));
+        Etap("KONIEC");
+    }
 
     IEnumerator PoKlatce(string scena)
     {

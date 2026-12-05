@@ -96,7 +96,26 @@ i obcina 2,8 % najjaśniejszych i najciemniejszych pikseli. W Mistrzach: nasycen
 nasycone prawie nic, średnio +15 %), kontrast krzywą S bez obcinania, dithering przeciw pasom na niebie (`ChampionsKolor.shader`).
 Do przeniesienia do R1 i na Osiedle.
 
-## 7. Dalej
+## 7. Płynność — pomiar na telefonie (właściciel 5.12: „musi być minimum 30 klatek”)
 
-Wnętrze jachtu z kodu (materiały Poly Haven), dół wieżowców, odbicia we wnętrzach (sondy), upływ czasu na budynkach,
-przyczyna zamykania gry przy PULS i Salonie (po zrzucie z dziennika gry i raporcie APK).
+Cel: 30 kl./s w NISKA i ŚREDNIA, 60 w WYSOKA (z obniżeniem do 45/30, gdy telefon się grzeje — `BraxTouchControls.StrazKlatek`).
+Bez pomiaru z telefonu nie wiadomo, gdzie gra się tnie, więc gra mierzy to sama (`Claude/BraxStartLog.cs`):
+
+- czas każdej klatki; co 3 s średnia kl./s, najdłuższa klatka i przycięcia (klatki ponad 50 ms — widoczne szarpnięcie);
+- okno poniżej 27 kl./s albo z przycięciem → wpis „7 KLATKI · miejsce · x z · … (doczytywanie obszaru)” w dzienniku gry;
+- obok: „8 obszar wczytany / zwolniony · scena · czas” i „8 sprzątanie pamięci · ms” — widać, czy szarpnięcie to doczytanie
+  budynku albo sprzątanie pamięci;
+- dla każdego miejsca suma z całej gry: najsłabsze miejsca przed PAUZA/KONIEC („PŁYNNOŚĆ · …”) i w każdym ZGŁOŚ (plik .txt
+  w `Android/data/com.braxhorn.mistrzowie/files/zgloszenia/`); dziennik: `files/braxhorn_start.txt`.
+
+Naprawione od razu: wpisy dziennika w czasie gry robiły fsync (zapis na flash potrafi trwać dziesiątki ms — samo w sobie
+szarpnięcie przy każdej zmianie miejsca) — teraz tylko etapy startu; dane kolizji siatek liczone przy buildzie
+(`PlayerSettings.bakeCollisionMeshes`, jak w R1), nie na telefonie w klatce, w której wchodzi obszar — do potwierdzenia w logu
+buildu i na telefonie; napisy portfela i wynajmu tworzone przy zmianie, nie co klatkę. Miasto R1 to osobna gałąź i osobny rejon:
+ten sam pomiar można tam przenieść po słowie właściciela.
+
+## 8. Dalej
+
+Dół wieżowców, odbicia we wnętrzach (sondy), upływ czasu na budynkach, przegląd automatów i LOTOTO, przyczyna zamykania gry
+przy PULS i Salonie (po zrzucie z dziennika gry i raporcie APK), miejsca poniżej 30 kl./s z dziennika gry (po pierwszej grze
+na nowym APK). Zrobione 5.12: wnętrze jachtu (salon z kodu, szyby, drzwi przesuwne), klasyki stajni PRL na wynajem.

@@ -130,6 +130,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     IEnumerator Wczytaj(Obszar o)
     {
         zajety = true; Laduje++;
+        float t0 = Time.realtimeSinceStartup;
         try
         {
             BraxContent.SceneLoad op = null;
@@ -142,7 +143,12 @@ public sealed class BraxChampionsObszary : MonoBehaviour
             while (!op.Failed && !SceneManager.GetSceneByName(o.scena).isLoaded && Time.realtimeSinceStartup < limit) yield return null;
             o.wczytany = SceneManager.GetSceneByName(o.scena).isLoaded;
             if (!o.wczytany) { o.blad = true; Bledy++; op.ReleaseFailure(); Debug.LogError("A1_OBSZAR_LOAD_FAILED " + o.scena + ": not loaded"); }
-            else { Wczytane++; if (start) startGotowe++; Debug.Log("A1_OBSZAR in " + o.scena + " d=" + o.odleglosc.ToString("F0")); }
+            else
+            {
+                Wczytane++; if (start) startGotowe++; Debug.Log("A1_OBSZAR in " + o.scena + " d=" + o.odleglosc.ToString("F0"));
+                // 5.12 the session log: an area read beside the frame-rate entries (BraxStartLog "7 KLATKI") shows what a stutter was
+                if (!start) BraxStartLog.Etap("8 obszar wczytany · " + o.scena + " · " + (Time.realtimeSinceStartup - t0).ToString("F1") + " s", false);
+            }
         }
         finally { Laduje = Mathf.Max(0, Laduje - 1); zajety = false; }
     }
@@ -158,7 +164,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
             if (gracz && gracz.gameObject.scene == sc && !gracz.transform.parent) SceneManager.MoveGameObjectToScene(gracz.gameObject, gameObject.scene);
             yield return BraxContent.Unload(sc);
             o.wczytany = SceneManager.GetSceneByName(o.scena).isLoaded;
-            if (!o.wczytany) { Wczytane = Mathf.Max(0, Wczytane - 1); sprzatac = true; Debug.Log("A1_OBSZAR out " + o.scena + " d=" + o.odleglosc.ToString("F0")); }
+            if (!o.wczytany) { Wczytane = Mathf.Max(0, Wczytane - 1); sprzatac = true; Debug.Log("A1_OBSZAR out " + o.scena + " d=" + o.odleglosc.ToString("F0")); BraxStartLog.Etap("8 obszar zwolniony · " + o.scena, false); }
             else { o.zwolnij = float.MaxValue; Debug.LogError("A1_OBSZAR_UNLOAD_FAILED " + o.scena); }   // stays in, not tried again
         }
         finally { Laduje = Mathf.Max(0, Laduje - 1); zajety = false; }
@@ -168,8 +174,10 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     IEnumerator Sprzataj()
     {
         zajety = true; sprzatac = false; ostatnieSprzatanie = Time.unscaledTime;
+        float t0 = Time.realtimeSinceStartup;
         try { yield return Resources.UnloadUnusedAssets(); }
         finally { zajety = false; }
+        BraxStartLog.Etap("8 sprzątanie pamięci po obszarach · " + Mathf.RoundToInt((Time.realtimeSinceStartup - t0) * 1000f) + " ms", false);
     }
 
     void OnGUI()

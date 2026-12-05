@@ -657,6 +657,11 @@ public static class BraxChampionsBuild
         // -setDefaultPlatformTextureFormat astc, so this is already ASTC and no texture is imported twice (#48 lost 1.5 h).
         Debug.Log("BRAX_ANDROID_TEXTURE_SUBTARGET before="+EditorUserBuildSettings.androidBuildSubtarget);
         EditorUserBuildSettings.androidBuildSubtarget=MobileTextureSubtarget.ASTC;
+        // 5.12 (owner: "sprawdź płynność gry ... musi być minimum 30 klatek"): the mesh colliders' physics data cooked when the
+        // APK is built, not on the phone in the frame an area's scene comes in (every building read on approach cooked its
+        // floors, walls and the yachts' hulls then: a stutter), as Miasto R1 does (BraxClaudeSiatki). Whether the content
+        // bundles (Addressables) carry it is to be read in the build's log and on the phone (BraxStartLog "8 obszar" entries).
+        PlayerSettings.bakeCollisionMeshes=true;
 
         // Reuse the game's lightweight loader, then only the Champions exploration
         // scene. Its existing BraxTouchControls bootstrap supplies Android input.
