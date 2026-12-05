@@ -1,0 +1,96 @@
+name: Obóz — eksport animacji drążka bez APK
+
+on:
+  push:
+    branches: [codex/oboz-przebudowa-pbr-20261105]
+    paths: [.github/workflows/oboz-drazek-export-only.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: oboz-drazek-export-only
+  cancel-in-progress: false
+
+jobs:
+  export-pull-up:
+    if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: unity-tools/oboz
+          persist-credentials: false
+      - name: Przywróć wyłącznie oryginalną paczkę postaci i zweryfikuj SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          test -n "$KLUCZ"
+          python3 - <<'PY'
+          import sys, os, tempfile, shutil
+          from pathlib import Path
+          sys.path.insert(0, "unity-tools/oboz")
+          import arena_fighters as af
+          with tempfile.TemporaryDirectory() as work:
+              tmp = Path(work)
+              stage = tmp / "source"
+              if not af.from_release(os.environ["GITHUB_REPOSITORY"], tmp, stage):
+                  if stage.exists():
+                      shutil.rmtree(stage)
+                  af.from_artifact(os.environ["GITHUB_REPOSITORY"], tmp, stage)
+              af.verify(stage)
+              dst = Path(os.environ["RUNNER_TEMP"]) / "BRAX-model.bytes"
+              shutil.copyfile(stage / "BRAX/model.bytes", dst)
+              assert af.sha(dst) == af.PINNED["BRAX/model.bytes"]
+          PY
+      - name: Blender z repozytorium Ubuntu — wyłącznie szkielet z macierzy, bez plików Grass
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version | head -n 2
+      - name: Eksport nowego pełnego cyklu drążka na prawdziwym szkielecie Braxa
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pullup-private" "$RUNNER_TEMP/pullup-delivery"
+          blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- "$RUNNER_TEMP/BRAX-model.bytes" "$RUNNER_TEMP/pullup-private" --pull-up-only
+          test -s "$RUNNER_TEMP/pullup-private/OBOZ_DRAZEK.bytes"
+          test -s "$RUNNER_TEMP/pullup-private/pullup-report.json"
+          python3 - <<'PY'
+          import gzip, struct, os, json, hashlib
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "pullup-private"
+          clip = root / "OBOZ_DRAZEK.bytes"
+          report = json.loads((root / "pullup-report.json").read_text())
+          with gzip.open(clip, "rb") as f:
+              magic, bones, frames = struct.unpack("<4sii", f.read(12))
+          assert magic == b"BAP1" and bones > 20 and frames == 61
+          assert report["clip_sha256"] == hashlib.sha256(clip.read_bytes()).hexdigest()
+          assert report["hang_elbow_deg"] >= 150
+          assert report["chin_above_wrist_mm"] > 0
+          report["commit"] = os.environ["GITHUB_SHA"]
+          report["bone_count"] = bones
+          report["frame_count"] = frames
+          report["unity_playmode"] = "NOT_RUN"
+          (Path(os.environ["RUNNER_TEMP"]) / "pullup-delivery/pullup-report.json").write_text(json.dumps(report, indent=2))
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Zabezpiecz wyłącznie wyeksportowany klip (repo publiczne)
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          test -n "$KLUCZ"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -pass env:KLUCZ -in "$RUNNER_TEMP/pullup-private/OBOZ_DRAZEK.bytes" -out "$RUNNER_TEMP/pullup-delivery/OBOZ_DRAZEK.bytes.enc"
+      - name: Artefakt animacji i raportu bez Unity oraz APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oboz-drazek-animacja-${{ github.sha }}
+          path: ${{ runner.temp }}/pullup-delivery/
+          if-no-files-found: error
+          retention-days: 7
