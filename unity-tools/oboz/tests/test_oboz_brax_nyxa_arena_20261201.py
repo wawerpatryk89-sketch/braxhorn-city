@@ -103,10 +103,16 @@ class PlayerIsArenaBrax(unittest.TestCase):
 class FightWithNyxa(unittest.TestCase):
     def test_match_uses_camp_3d_contact(self):
         w = load(OBOZ / "BraxObozWalka.cs")
-        for token in ("Physics.CapsuleCast", "Contact(previous[k],current[k]", "clip.SampleAnimation", "Vector3.ClampMagnitude(ramka.right*x+ramka.forward*z", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
+        for token in ("Physics.CapsuleCast", "Contact(f.Previous[k],f.Current[k]", "clip.SampleAnimation", "Vector3.ClampMagnitude(fightAxis*x+FightDepth*z", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
             self.assertIn(token,w)
         for token in ("new ArenaMatch(", "mecz.Presentation(", "ApplyMovingGait(", "ApplyClinchContact(", "ObozArenaWidok."):
             self.assertNotIn(token,w)
+
+    def test_anatomical_contact_and_swept_bodies(self):
+        w=load(OBOZ/"BraxObozWalka.cs")
+        for token in ("PrepareFighter(0)", "PrepareFighter(1)", "Vector3.SignedAngle(sum,Vector3.forward,Vector3.up)", "CalibrateStrike(i,id)", "profile.Active(k,f.Time)", "f.Armed[k]", "SeparateTorso();", "StrikeContact a=DetectContact(0),b=DetectContact(1)", "Physics.CapsuleCastNonAlloc", "Physics.OverlapCapsuleNonAlloc", "MaKrokiBoczne", "float disc=bb*bb-4f*aa*cc"):
+            self.assertIn(token,w)
+        self.assertNotIn("poza[i].transform.localRotation=Quaternion.Euler(0f,-90f,0f)",w)
 
     def test_buttons_mirror_arena(self):
         b = load(OBOZ / "BraxObozPrzyciski.cs")
