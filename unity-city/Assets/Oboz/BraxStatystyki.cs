@@ -27,6 +27,7 @@ public static class BraxStatystyki
         public List<string> ciosy = new List<string>();
         public int sparingiWygrane;
         public int drazekPoziomZaliczony, drazekRekord, drazekDzienNagrody;
+        public int skakankaRekord, skakankaNajlepszyWynik;
         public float drazekRekordCzas;
         public int drazekDzienWyniku,drazekDzisPowt;
         public float drazekDzisCzas;
@@ -118,6 +119,16 @@ public static class BraxStatystyki
         }
         if(rekord)wynik+=" · REKORD";
         Zapisz();Zmiana?.Invoke();return wynik;
+    }
+    public static int RekordSkakanki=>D.skakankaRekord;
+    public static string ZapiszSkakanke(int punkty,int seria)
+    {
+        punkty=Mathf.Max(0,punkty);seria=Mathf.Clamp(seria,0,punkty);
+        bool rekord=seria>D.skakankaRekord;
+        D.skakankaRekord=Mathf.Max(D.skakankaRekord,seria);
+        D.skakankaNajlepszyWynik=Mathf.Max(D.skakankaNajlepszyWynik,punkty);
+        Zapisz();Zmiana?.Invoke();
+        return "SKAKANKA · PUNKTY "+punkty+" · NAJLEPSZA SERIA "+seria+(rekord?" · REKORD":"");
     }
     public static bool EgzaminOtwarty
     {
