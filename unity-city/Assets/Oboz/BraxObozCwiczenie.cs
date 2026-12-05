@@ -67,7 +67,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     float OknoDrazka => Mathf.Lerp(.24f,.36f,BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila)/100f);
     bool CzekaDrazek => ruszylDrazek && !oczekujeNaPodskokDrazka && !skaczeDoDrazka && Mathf.Abs(celCzasDrazka-czas)<.0001f;
     Vector3 startSkokuDrazka;
-    float odstepPodeszwyDrazka;
+    float odstepPodeszwyDrazka, wysokoscGoryDrazka;
+    Quaternion orientacjaPozyDrazka=Quaternion.identity;
+    Vector3 skalaPozyDrazka=Vector3.one;
     Transform glowa, szyja, ramieL, ramieP, lokiecL, lokiecP;
     Transform[] kosciSkoku;
     Vector3[] startKosciSkoku;
@@ -119,7 +121,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         if(Drazek && (!wysokiDrazek || wysokiDrazek.name!="pull_up_rack" || polowaDrazka<=0f)) return "";
         if (Trwa || !klip || !gracz || !gracz.ready || gracz.Paused || gracz.seat || gracz.vessel || gracz.autoGracza
-            || !brax || !brax.Gotowy || brax.Przejete || brax.BezPrzesuniecia || BraxMinigra.Trwa || BraxObozWahadlo.Trwa
+            || !brax || !brax.Gotowy || brax.Przejete || brax.BezPrzesuniecia || BraxMinigra.Trwa || BraxObozWahadlo.Trwa || BraxObozBieznia.Trwa || BraxObozWalka.Trwa
             || (p - podejscie).sqrMagnitude > 2f * 2f) return "";
         return Lina ? "CHWYĆ LINĘ" : Skakanka ? "START SKAKANKA" : "TRENUJ · DRĄŻEK";
     }
@@ -142,6 +144,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             oczekujeNaPodskokDrazka=true;
             celCzasDrazka=czasTestuDrazka=rytmDrazka=karaDrazka=blokadaRytmuDrazka=0f;tempoDrazka=TempoDrazkaMin;
             podlozeDrazka=podejscie.y;czasBezChwytu=0f;
+            orientacjaPozyDrazka=Quaternion.identity;skalaPozyDrazka=Vector3.one;
             brax.WrocDoSwobodnegoRuchu();
             klipSkokuDrazka=brax.postac.FindAction("JUMP")?.clip;
             kosciSkoku=brax.poza.GetComponentsInChildren<Transform>(true);
@@ -163,7 +166,19 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         brax.poza.transform.localRotation = Quaternion.identity;
         brax.poza.transform.localScale = Vector3.one;
         Probkuj(0f);
-        var chwyt = SrodekDloni();
+        if(Drazek)
+        {
+            Vector3 side=Vector3.ProjectOnPlane(ramieP.position-ramieL.position,Vector3.up);
+            Vector3 front=Vector3.Cross(side,Vector3.up);
+            var parent=brax.poza.transform.parent;
+            if(front.sqrMagnitude<.0001f||!parent){Zwolnij();return false;}
+            Vector3 axis=parent.InverseTransformDirection(Vector3.up);
+            float yaw=Vector3.SignedAngle(front,kierunek,Vector3.up);
+            orientacjaPozyDrazka=Quaternion.AngleAxis(yaw,axis)*brax.poza.transform.localRotation;
+            skalaPozyDrazka=brax.poza.transform.localScale;
+            Probkuj(0f);
+        }
+        var chwyt = Drazek?SrodekChwytuDrazka():SrodekDloni();
         var przesun = punkt - chwyt;
         if (Skakanka)
         {
@@ -174,13 +189,14 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         else if (Lina) przesun.y = 0f;
         pozycjaCwiczenia = podejscie + przesun;
         PrzesunGracza(pozycjaCwiczenia);
-        chwytL = lewa.position; chwytP = prawa.position;
+        chwytL = Drazek?PunktDloniDrazka(lewa):lewa.position; chwytP = Drazek?PunktDloniDrazka(prawa):prawa.position;
         if(Drazek)
         {
             Physics.SyncTransforms();
             // Calibration is a silent measurement, not permission to skip
             // the visible attempt. If unreachable, jump and land without credit.
             przygotowanyChwytDrazka=PrzygotujChwytDrazka();
+            if(przygotowanyChwytDrazka)przygotowanyChwytDrazka=SprawdzWysokiDrazek();
             Vector3 hang=pozycjaCwiczenia;
             Vector3 beneath=new Vector3(hang.x,podlozeDrazka,hang.z);
             if(Physics.Raycast(beneath+Vector3.up*.6f*BraxObozZawodnik.K,Vector3.down,out var floor,1.3f*BraxObozZawodnik.K,~(1<<8),QueryTriggerInteraction.Ignore))
@@ -264,20 +280,44 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             }
         }
         return lewa && prawa && biodra && (!Skakanka || (stopaL && stopaP && palecL && palecP && palecDloniL && palecDloniP && ramieL && ramieP && lokiecL && lokiecP && glowa && kolanoL && kolanoP && skakanka)) &&
-            (!Drazek || (stopaL && stopaP && glowa && szyja && ramieL && ramieP && lokiecL && lokiecP));
+            (!Drazek || (stopaL && stopaP && glowa && szyja && ramieL && ramieP && lokiecL && lokiecP && palecDloniL && palecDloniP));
     }
 
     Vector3 SrodekDloni() => (lewa.position + prawa.position) * .5f;
     float NajwyzszaDlon() => Mathf.Max(lewa.position.y, prawa.position.y);
     float NizszaStopa() => Mathf.Min(stopaL.position.y, stopaP.position.y);
 
-    void Probkuj(float sekunda) => klip.SampleAnimation(brax.poza.gameObject, sekunda);
+    void Probkuj(float sekunda)
+    {
+        klip.SampleAnimation(brax.poza.gameObject,sekunda);
+        if(Drazek)
+        {
+            brax.poza.transform.localPosition=Vector3.zero;
+            brax.poza.transform.localRotation=orientacjaPozyDrazka;
+            brax.poza.transform.localScale=skalaPozyDrazka;
+        }
+    }
+
+    Vector3 PunktDloniDrazka(Transform hand)
+    {
+        var middle=hand==lewa?palecDloniL:palecDloniP;
+        return Vector3.Lerp(hand.position,middle.position,.65f);
+    }
+    Vector3 SrodekChwytuDrazka()=>(PunktDloniDrazka(lewa)+PunktDloniDrazka(prawa))*.5f;
+    bool PowierzchniaDrazka(Vector3 p,out Vector3 grip)
+    {
+        float K=BraxObozZawodnik.K;grip=p;
+        if(!wysokiDrazek.Raycast(new Ray(p+Vector3.up*.16f*K,Vector3.down),out var hit,.30f*K))return false;
+        if(Mathf.Abs(hit.point.y-punkt.y)>.10f*K)return false;
+        grip=hit.point+Vector3.up*.008f*K;
+        return true;
+    }
 
     void PrzesunGracza(Vector3 p)
     {
         gracz.body.enabled = false;
         gracz.transform.position = p;
-        gracz.body.enabled = true;
+        gracz.body.enabled = !Drazek;
     }
 
     // Keep the accepted sliding pose, transitioning into it without replaying
@@ -430,8 +470,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         float K=BraxObozZawodnik.K;
         Vector3 axis=Vector3.Cross(Vector3.up,kierunek).normalized;
         return wysokiDrazek && Mathf.Abs(Vector3.Dot(p-punkt,axis))<=polowaDrazka-.025f*K &&
-            wysokiDrazek.Raycast(new Ray(p+Vector3.up*.16f*K,Vector3.down),out var hit,.27f*K) &&
-            Mathf.Abs(hit.point.y-punkt.y)<=.1f*K;
+            PowierzchniaDrazka(p,out var grip)&&Vector3.Distance(p,grip)<=.025f*K;
     }
 
     bool PrzygotujChwytDrazka()
@@ -447,7 +486,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         // Fit both hands to the real crossbar, not independently clamped
         // wrist positions (which can collapse to the same point).
         Vector3 original=pozycjaCwiczenia;
-        float actualHalf=Mathf.Abs(Vector3.Dot(prawa.position-lewa.position,axis))*.5f;
+        float actualHalf=Mathf.Abs(Vector3.Dot(PunktDloniDrazka(prawa)-PunktDloniDrazka(lewa),axis))*.5f;
         float shoulderHalf=Mathf.Abs(Vector3.Dot(ramieP.position-ramieL.position,axis))*.5f;
         float maxHalf=polowaDrazka-.055f*K;
         float desired=Mathf.Clamp(Mathf.Max(actualHalf,shoulderHalf),.10f*K,maxHalf);
@@ -459,13 +498,14 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         {
             float half=Mathf.Lerp(desired,.10f*K,w/8f);
             Vector3 left=punkt-axis*(half*sign),right=punkt+axis*(half*sign);
-            if(!DlonNaDrazku(left)||!DlonNaDrazku(right))continue;
+            if(!PowierzchniaDrazka(left,out left)||!PowierzchniaDrazka(right,out right))continue;
+            wysokoscGoryDrazka=Mathf.Max(left.y,right.y)-.008f*K;
             for(int lift=0;lift<=6;lift++)
             {
                 PrzesunGracza(original);
                 Probkuj(0f);
                 chwytL=left;chwytP=right;
-                Vector3 shift=(left+right)*.5f-SrodekDloni();
+                Vector3 shift=(left+right)*.5f-SrodekChwytuDrazka();
                 Vector3 fitted=original+shift+Vector3.up*(lift*.02f*K);
                 PrzesunGracza(fitted);
                 if(!UtrzymajChwytDrazka())continue;
@@ -490,15 +530,16 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         bool Ustaw(Transform a,Transform b,Transform h,Vector3 cel)
         {
             float max=Vector3.Distance(a.position,b.position)+Vector3.Distance(b.position,h.position);
-            if(Vector3.Distance(a.position,cel)>max+.005f*K)return false;
             Quaternion q=h.rotation;
+            Vector3 wrist=cel-(PunktDloniDrazka(h)-h.position);
+            if(Vector3.Distance(a.position,wrist)>max+.005f*K)return false;
             Vector3 pole=b.position-a.position;
-            UstawRamieSkakanki(a,b,h,cel,pole);
+            UstawRamieSkakanki(a,b,h,wrist,pole);
             h.rotation=q;
-            return Vector3.Distance(h.position,cel)<=.015f*K;
+            return Vector3.Distance(PunktDloniDrazka(h),cel)<=.015f*K;
         }
         return Ustaw(ramieL,lokiecL,lewa,chwytL) && Ustaw(ramieP,lokiecP,prawa,chwytP) &&
-               DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position);
+               DlonNaDrazku(PunktDloniDrazka(lewa))&&DlonNaDrazku(PunktDloniDrazka(prawa));
     }
 
     // Sample the authored clip, then compensate bounded wrist-root drift before IK.
@@ -506,7 +547,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         PrzesunGracza(pozycjaCwiczenia);
         Probkuj(sekunda);
-        Vector3 delta=(chwytL-lewa.position+chwytP-prawa.position)*.5f;
+        Vector3 delta=(chwytL-PunktDloniDrazka(lewa)+chwytP-PunktDloniDrazka(prawa))*.5f;
         if(delta.magnitude>.35f*BraxObozZawodnik.K)return false;
         PrzesunGracza(pozycjaCwiczenia+delta);
         return UtrzymajChwytDrazka();
@@ -528,13 +569,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         {
             float f=klip.length*k/60f;bezpieczny &= ProbkujDrazek(f);float y=BrodaDrazka();
             if(y>max){max=y;szczytDrazka=f;}
-            if(Vector3.Distance(lewa.position,chwytL)>.08f*K || Vector3.Distance(prawa.position,chwytP)>.08f*K ||
-               !DlonNaDrazku(lewa.position)||!DlonNaDrazku(prawa.position)||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka) bezpieczny=false;
+            if(Vector3.Distance(PunktDloniDrazka(lewa),chwytL)>.08f*K || Vector3.Distance(PunktDloniDrazka(prawa),chwytP)>.08f*K ||
+               !DlonNaDrazku(PunktDloniDrazka(lewa))||!DlonNaDrazku(PunktDloniDrazka(prawa))||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka) bezpieczny=false;
         }
         bezpieczny &= WyprostDrazka();
         bezpieczny &= ProbkujDrazek(0f);
         Debug.Log("BRAXHORN_OBOZ_DRAZEK chinProxyAbove="+((max-punkt.y)/K)+" top="+szczytDrazka);
-        return bezpieczny && max>=punkt.y && szczytDrazka>klip.length*.25f && szczytDrazka<klip.length*.75f;
+        return bezpieczny && max>=wysokoscGoryDrazka+.015f*K && szczytDrazka>klip.length*.25f && szczytDrazka<klip.length*.75f;
     }
 
     void PrzywrocPozeStartuDrazka()
@@ -556,7 +597,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(klipSkokuDrazka)
         {
             float phase=przygotowanyChwytDrazka?Mathf.Lerp(.04f,.52f,t):t;
-            klipSkokuDrazka.SampleAnimation(brax.poza.gameObject,phase*klipSkokuDrazka.length);
+            brax.PozaRecznie("JUMP",phase*klipSkokuDrazka.length);
         }
         // Strip translation of the visual root: actual ascent is driven below.
         brax.poza.transform.localPosition=startKosciSkoku[0];
@@ -568,7 +609,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             {pozaLotuDrazka[k]=kosciSkoku[k].localPosition;obrotyLotuDrazka[k]=kosciSkoku[k].localRotation;}
             Probkuj(0f);
             brax.poza.transform.localPosition=Vector3.zero;
-            brax.poza.transform.localRotation=Quaternion.identity;
+            brax.poza.transform.localRotation=orientacjaPozyDrazka;
             for(int k=0;k<kosciSkoku.Length;k++)
             {
                 Transform bone=kosciSkoku[k];
@@ -629,11 +670,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             // Only here, after the visible flight, can both hands attach.
             PrzesunGracza(pozycjaCwiczenia);Probkuj(0f);
             brax.poza.transform.localPosition=Vector3.zero;
-            brax.poza.transform.localRotation=Quaternion.identity;
+            brax.poza.transform.localRotation=orientacjaPozyDrazka;
             if(!UtrzymajChwytDrazka())
             {Zwolnij();BraxSport.Pokaz("NIE ZŁAPANO DRĄŻKA",2f);return;}
-            if(!SprawdzWysokiDrazek())
-            {Zwolnij();BraxSport.Pokaz("DRĄŻEK · KLIP NIE SPEŁNIA ZAKRESU",3f);return;}
+            if(!ProbkujDrazek(0f)||!WyprostDrazka())
+            {Zwolnij();BraxSport.Pokaz("DRĄŻEK · NIEPEŁNY ZWIS",3f);return;}
             // Start the clock on a successful two-handed catch, not the first tap.
             ruszylDrazek=true;rytmDrazka=0f;
             return;
@@ -646,15 +687,15 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         tempoDrazka=Mathf.MoveTowards(tempoDrazka,Mathf.Lerp(TempoDrazkaMin,TempoDrazkaMax,kolejka),dt*8f);
         czas=Mathf.MoveTowards(czas,celCzasDrazka,tempoDrazka*dt);
         bool probka=ProbkujDrazek(czas);
-        float tolerancja=.08f*BraxObozZawodnik.K;
-        bool chwyt=probka && UtrzymajChwytDrazka() && Vector3.Distance(lewa.position,chwytL)<=tolerancja&&Vector3.Distance(prawa.position,chwytP)<=tolerancja&&DlonNaDrazku(lewa.position)&&DlonNaDrazku(prawa.position);
+        float tolerancja=.025f*BraxObozZawodnik.K;
+        bool chwyt=probka && UtrzymajChwytDrazka() && Vector3.Distance(PunktDloniDrazka(lewa),chwytL)<=tolerancja&&Vector3.Distance(PunktDloniDrazka(prawa),chwytP)<=tolerancja&&DlonNaDrazku(PunktDloniDrazka(lewa))&&DlonNaDrazku(PunktDloniDrazka(prawa));
         czasBezChwytu=chwyt?0f:czasBezChwytu+dt;
         if(czasBezChwytu>.12f||NizszaStopa()-odstepPodeszwyDrazka<podlozeDrazka)
         {ZakonczDrazek(false);BraxSport.Pokaz("UTRATA CHWYTU",3f);return;}
         if(czas<end-.0001f)return;
         if(!opuszczaDrazek)
         {
-            zaliczylGoreDrazka=chwyt&&BrodaDrazka()>=punkt.y;
+            zaliczylGoreDrazka=chwyt&&BrodaDrazka()>=wysokoscGoryDrazka+.015f*BraxObozZawodnik.K;
             opuszczaDrazek=true;celCzasDrazka=szczytDrazka;tempoDrazka=TempoDrazkaMin;rytmDrazka=0f;return;
         }
         if(!zaliczylGoreDrazka||!chwyt||!WyprostDrazka())
@@ -1121,6 +1162,6 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         BraxGui.Pigulka(obszar, BraxGui.Ciemny);
         BraxGui.Napis(obszar, napis, BraxGui.Styl(Mathf.RoundToInt(s * .04f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
-        return BraxDotyk.Klik(obszar);
+        return GUI.enabled&&BraxDotyk.Klik(obszar);
     }
 }
