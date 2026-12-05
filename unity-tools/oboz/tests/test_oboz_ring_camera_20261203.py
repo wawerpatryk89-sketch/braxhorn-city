@@ -18,5 +18,15 @@ class RingCamera(unittest.TestCase):
     def test_vertical_horizontal_framing(self):
         s=(ROOT/"Oboz/BraxObozWalka.cs").read_text()
         self.assertIn("Mathf.Max(pole*.5f/tanH,height*.5f/tanV)",s)
-        self.assertIn("Quaternion.AngleAxis(8f,Vector3.up)",s)
+        self.assertIn("Vector3 bok=-FightDepth;",s)
+        self.assertIn("Vector3.Cross(fightAxis,Vector3.up).normalized",s)
+        self.assertIn("halfWidth=Mathf.Max(halfWidth",s)
+        self.assertNotIn("Quaternion.AngleAxis(8f,Vector3.up)",s)
+    def test_numeric_side_plane(self):
+        for deg in range(0,360,5):
+            a=math.radians(deg)
+            axis=(math.cos(a),math.sin(a))
+            depth=(-axis[1],axis[0])
+            self.assertAlmostEqual(axis[0]*depth[0]+axis[1]*depth[1],0)
+            self.assertAlmostEqual(math.hypot(*depth),1)
 if __name__=="__main__": unittest.main()
