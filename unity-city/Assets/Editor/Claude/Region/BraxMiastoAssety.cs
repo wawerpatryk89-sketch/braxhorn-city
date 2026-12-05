@@ -51,8 +51,31 @@ public static class BraxMiastoAssety
             Log("ponowny import (tekstury po modelu): " + p + " → " + (Teksturowany(p) ? "z teksturami" : "NADAL bez tekstur — DO POPRAWKI"));
         }
         if (!g) { if (brakZgloszony.Add(p)) Log("import nieudany: " + p + " — DO POPRAWKI"); return null; }
+        if (paczka == "miasto_palmy") PokrycieLisci(p);
         cache[p] = g;
         return g;
+    }
+
+    // 5.12 Miasto Mistrzów (owner after APK 88: "te palmy to łyso wyglądają, co są na mieście", "szczególnie z daleka"): the fronds
+    // are cut out of their colour maps by alpha, and plain mipmaps average the alpha away - with distance the fronds thinned to
+    // nothing and the palms stood bare. Each frond map keeps the fronds' coverage in every mipmap at its material's own cut-off
+    // (as the region's grass cards and forest leaves do); the map itself, its size and its compression are unchanged.
+    public static int LiscieZPokryciem;
+    static void PokrycieLisci(string glb)
+    {
+        foreach (var m in AssetDatabase.LoadAllAssetsAtPath(glb).OfType<Material>())
+        {
+            int tryb = BraxCityMaterials.AlphaMode(m);
+            if (tryb == 0 || !m.HasProperty("baseColorTexture")) continue;                      // opaque: nothing is cut out
+            var tex = m.GetTexture("baseColorTexture"); string path = tex ? AssetDatabase.GetAssetPath(tex) : null;
+            if (string.IsNullOrEmpty(path) || !(AssetImporter.GetAtPath(path) is TextureImporter imp)) continue;   // embedded in the GLB
+            float prog = tryb == 1 ? Mathf.Clamp(BraxCityMaterials.Value(m, "alphaCutoff", .5f), .05f, .95f) : .5f;
+            if (imp.mipmapEnabled && imp.mipMapsPreserveCoverage && Mathf.Abs(imp.alphaTestReferenceValue - prog) < .001f) continue;
+            imp.mipmapEnabled = true; imp.mipMapsPreserveCoverage = true; imp.alphaTestReferenceValue = prog;
+            imp.SaveAndReimport();
+            LiscieZPokryciem++;
+            Log("palmy: " + System.IO.Path.GetFileName(path) + " (" + m.name + ", " + (tryb == 1 ? "wycięcie" : "przezroczystość") + ") — mipmapy zachowują pokrycie liści, próg " + prog.ToString("F2"));
+        }
     }
 
     static GameObject Wczytaj(string p) => AssetDatabase.LoadAssetAtPath<GameObject>(p) ?? AssetDatabase.LoadAllAssetsAtPath(p).OfType<GameObject>().FirstOrDefault();
