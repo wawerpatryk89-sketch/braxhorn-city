@@ -1,10 +1,10 @@
 {
   "firstInstall": false,
   "privateInputsSha256": "57ccbb5fb17b248ff39a91abd549e5474796da3f102a86c08ae4f30f0f3a62f8",
-  "request": "oboz-owner-apk-20261205-015706",
-  "sourceBaseCommit": "e57cd578f6b81d2ee1607194981eb35d1c470c08",
-  "validationRun": 47464203981,
-  "validatedSourceCommit": "e57cd578f6b81d2ee1607194981eb35d1c470c08",
+  "request": "oboz-owner-apk-20261205-024332",
+  "sourceBaseCommit": "2e18551b54855d860b8876a89f16b1a8af6c0e11",
+  "validationRun": 47468455909,
+  "validatedSourceCommit": "2e18551b54855d860b8876a89f16b1a8af6c0e11",
   "phoneTested": false,
   "validationRequired": "source QA passed; test APK explicitly requested; Unity Play Mode not run",
   "ownerRequested": true

@@ -14,8 +14,8 @@ def validate(request, previous, *, event, ref, before_sha, parent_sha, private_s
                             'refs/heads/codex/oboz-przebudowa-pbr-20261105')
     # Legacy one-off launch; the December 5 reviewed source has a separate exact parent and request gate.
     reviewed_one_off = (event == 'push' and ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
-                        and before_sha == parent_sha == 'e57cd578f6b81d2ee1607194981eb35d1c470c08'
-                        and request.get('request') == 'oboz-owner-apk-20261205-015706'
+                        and before_sha == parent_sha == '2e18551b54855d860b8876a89f16b1a8af6c0e11'
+                        and request.get('request') == 'oboz-owner-apk-20261205-024332'
                         and request.get('firstInstall') is False)
     one_off_push = ref == 'refs/heads/run/oboz-apk-20261105-0650' and event == 'push'
     if event not in ('push', 'workflow_dispatch') or not (original or review_branch and event == 'workflow_dispatch' or one_off_push or reviewed_one_off):

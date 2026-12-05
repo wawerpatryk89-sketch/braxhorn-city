@@ -57,8 +57,8 @@ class BuildRequestTests(unittest.TestCase):
                 self.request[key] = original
 
     def test_exact_reviewed_one_off_and_replay_rejection(self):
-        base = 'e57cd578f6b81d2ee1607194981eb35d1c470c08'
-        self.request.update(request='oboz-owner-apk-20261205-015706', sourceBaseCommit=base, firstInstall=False)
+        base = '2e18551b54855d860b8876a89f16b1a8af6c0e11'
+        self.request.update(request='oboz-owner-apk-20261205-024332', sourceBaseCommit=base, firstInstall=False)
         ctx = dict(ref='refs/heads/codex/oboz-przebudowa-pbr-20261105', before_sha=base, parent_sha=base)
         self.assertFalse(self.run_request(**ctx))
         for bad in (dict(before_sha='c'*40), dict(parent_sha='c'*40)):

@@ -177,8 +177,8 @@ class DeliveryAndBuild(unittest.TestCase):
         self.assertEqual(w.count("python3 unity-tools/oboz/arena_fighters.py restore"), 2)
         self.assertIn("python3 unity-tools/oboz/arena_fighters.py preflight", w)
         self.assertIn("branches: [gpt/oboz, run/oboz-apk-20261105-0650, codex/oboz-przebudowa-pbr-20261105]", w)
-        self.assertIn("github.event.before == 'e57cd578f6b81d2ee1607194981eb35d1c470c08'",w)
-        self.assertIn("github.event.head_commit.message == 'Owner one-time APK request 20261205-015706 after source QA 47464203981'",w)
+        self.assertIn("github.event.before == '2e18551b54855d860b8876a89f16b1a8af6c0e11'",w)
+        self.assertIn("github.event.head_commit.message == 'Owner one-time APK request 20261205-024332 after source QA 47468455909'",w)
 
     def test_prepared_scene_reuse_requires_same_inputs(self):
         b = load(EDITOR / "BraxObozBuild.cs")
