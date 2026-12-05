@@ -19,7 +19,9 @@ using U = BraxChampionsStanowisko.Ui;
 // configurator (one copy each, hidden but the chosen); the paint, the rims and the size carry over. TABLICA (17:51 "tablica
 // rejestracyjna z nickiem gracza"): the player types his nick (the phone's keyboard; on a desktop the keys), it goes on the
 // car's plates (BraxTablica) and is kept for his car. ZACISKI (17:44 "tarcze hamulcowe, kolory"): the brake calipers' colour.
-// OPCJE do nothing yet.
+// OPCJE do nothing yet. KUP (5.12, as the big games: configure, then buy what was configured): under ZOBACZ AUTO the model's
+// salon price; a second touch within 4 s buys it from the wallet as the screen shows it - paint, rims, size, calipers, the
+// nick's plates - and that car waits on the salon's car park (BraxChampionsSalonSprzedaz.KupZKonfiguratora).
 public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu
 {
     public const string Zapis = "brax_salon_konfigurator_lakier", ZapisFelg = "brax_salon_konfigurator_felgi", ZapisRozm = "brax_salon_konfigurator_rozmiar",
@@ -77,6 +79,8 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     public int rozmiar = 2;
 
     public int wybrany;
+    public BraxChampionsSalonSprzedaz sprzedaz;                 // 5.12 the salon's sale: KUP buys the configured car
+    float potwierdzDo = -1f; bool szukano;
     bool naAuto; MaterialPropertyBlock blok; Color[] wlasny;
     static readonly int Kolor = Shader.PropertyToID("_Color");
 
@@ -353,7 +357,27 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         var trR = new Rect(nazR.xMax + p, y + h * .1f, tryby.Count > 1 ? r.width * .1f : 0f, h * .8f);
         int nast = tryby[(tryby.IndexOf(tryb) + 1) % tryby.Count];
         if (tryby.Count > 1 && ui.Przycisk(trR, TrNazwy[nast], new Color(.16f, .16f, .18f), U.Krem, true, false)) tryb = nast;
-        var autoR = new Rect(r.xMax - p - r.width * .17f, y, r.width * .17f, h);
+        // ZOBACZ AUTO over KUP (the configured car's price)
+        string plik = modele != null && model >= 0 && model < modele.Length && modele[model] != null ? modele[model].plik : null;
+        if (!sprzedaz && !szukano) { szukano = true; sprzedaz = FindAnyObjectByType<BraxChampionsSalonSprzedaz>(); }
+        long cena = sprzedaz && !string.IsNullOrEmpty(plik) ? sprzedaz.Cena(plik) : -1;
+        float ah = cena >= 0 ? (h - p * .5f) * .5f : h;
+        var autoR = new Rect(r.xMax - p - r.width * .17f, y, r.width * .17f, ah);
+        if (cena >= 0)
+        {
+            var kupR = new Rect(autoR.x, autoR.yMax + p * .5f, autoR.width, ah);
+            bool twoje = sprzedaz.Ma(plik), potwierdz = Time.unscaledTime < potwierdzDo;
+            string napis = twoje ? "TWOJE · PARKING SALONU" : potwierdz ? "POTWIERDŹ · " + BraxPortfel.Kwota(cena) : "KUP · " + BraxPortfel.Kwota(cena);
+            if (ui.Przycisk(kupR, napis, potwierdz ? U.Czerwien : new Color(.10f, .42f, .20f), U.Krem, !twoje, false, U.Zloto))
+            {
+                if (!potwierdz) potwierdzDo = Time.unscaledTime + 4f;
+                else
+                {
+                    potwierdzDo = -1f;
+                    sprzedaz.KupZKonfiguratora(plik, wybrany, felga, rozmiar, zacisk);
+                }
+            }
+        }
         float sx = (tryby.Count > 1 ? trR.xMax : nazR.xMax) + p;
         var srR = new Rect(sx, y, autoR.x - sx - p, h);
         if (tryb == TrModel)
@@ -445,5 +469,5 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
             if (k == felga && k > 0) ui.Obrys(a, b, c, d, Color.white, Mathf.Max(2f, ui.s * .005f));
         }
     }
-    public void Wstal(int i) { naAuto = false; edycja = false; klawiatura = null; }
+    public void Wstal(int i) { naAuto = false; edycja = false; klawiatura = null; potwierdzDo = -1f; }
 }

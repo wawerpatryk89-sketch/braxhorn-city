@@ -1807,6 +1807,8 @@ public static class BraxChampionsSalonAuto
             s.odbior[i] = bay;
         }
         s.skala = K;
+        // 5.12 KUP at the configurator: the configured car is bought there and delivered as configured
+        if (konfigurator) { s.konfigurator = konfigurator; konfigurator.sprzedaz = s; }
         s.silnikBieg = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineIdleAudio);
         s.silnikNiskie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineRevAudio);
         s.silnikWysokie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineHighAudio);
