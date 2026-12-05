@@ -1,0 +1,442 @@
+name: Obóz — pełny preflight produkcyjny bez Unity i APK
+run-name: Obóz — przygotowanie wszystkich zasobów — ${{ github.sha }}
+
+on:
+  push:
+    branches: [codex/oboz-przebudowa-pbr-20261105]
+    paths:
+      - .github/workflows/oboz-full-preparation.yml
+      - unity-city/Assets/Oboz/**
+      - unity-city/Assets/Editor/Oboz/**
+      - unity-city/Assets/BraxGymPlayer.cs
+      - unity-city/Packages/**
+      - unity-city/ProjectSettings/**
+      - unity-tools/oboz/**
+      - unity-tools/updates/**
+      - tools/**
+      - '!unity-tools/oboz/build-request.json'
+      - '!unity-tools/oboz/build_request.py'
+      - '!unity-tools/oboz/tests/test_build_request.py'
+      - '!unity-tools/oboz/tests/test_oboz_brax_nyxa_arena_20261201.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: oboz-full-preparation
+  cancel-in-progress: false
+
+jobs:
+  full-preparation:
+    if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .gitignore
+            .github/workflows/
+            docs/zasady/
+            tools/
+            unity-tools/claude/prywatne.py
+            unity-city/Assets/
+            unity-city/Packages/
+            unity-city/ProjectSettings/
+            unity-city/apk-warianty.txt
+            unity-tools/updates/
+            unity-tools/validation/
+            unity-tools/oboz/
+      - name: Validate prepared input contract without requesting APK
+        id: request
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, hashlib, os
+          from pathlib import Path
+          request=json.loads(Path("unity-tools/oboz/build-request.json").read_text())
+          manifest=hashlib.sha256(Path("unity-tools/oboz/private-inputs.json").read_bytes()).hexdigest()
+          assert request["privateInputsSha256"]==manifest
+          assert request["ownerRequested"] is True and request["firstInstall"] is False
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("first_install=false\n")
+          print("OBOZ_INPUT_CONTRACT=PASS; no APK request created")
+          PY
+      - name: Reject drift from production preparation commands
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          prod=Path(".github/workflows/oboz-unity-build.yml").read_text()
+          pre=Path(".github/workflows/oboz-full-preparation.yml").read_text()
+          start="      # Fails before downloading Unity cache"
+          stop="      - name: Rzeczywista scena, trasy i rotacja NPC bez APK"
+          expected=prod[prod.index(start):prod.index(stop)]
+          actual=pre[pre.index(start):pre.index("      - name: Stały podpis APK")]
+          assert expected==actual, "Production preparation changed: synchronize preflight before APK"
+          start="      - name: Stały podpis APK"
+          stop="      - name: Generowanie sceny i kompilacja tylko obozu"
+          expected=prod[prod.index(start):prod.index(stop)]
+          actual=pre[pre.index(start):pre.index("      - name: Check signing container and prepared animation files")]
+          assert expected==actual, "Production signing preparation changed"
+          print("OBOZ_PRODUCTION_PREPARATION_PARITY=PASS")
+          PY
+      # Fails before downloading Unity cache or importing models when owner
+      # has not uploaded both original sources into the private DRAFT release.
+      - name: Sprawdź prywatną dostawę modeli i byka przed Unity
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/owner_release_assets.py preflight
+      - name: Sprawdź prywatną paczkę oryginalnej siłowni 3D i opon PRZED Unity
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/owner_extra_assets.py preflight
+      - name: Sprawdź paczkę Braxa i Nyxy z Areny PRZED Unity
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/arena_fighters.py preflight
+      - name: C# syntax and local scopes before Unity (CS0136 regression)
+        run: |
+          python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
+          python3 -m pip install --disable-pip-version-check numpy==2.2.6 scipy==1.15.3 shapely==2.1.1 pypng==0.20220715.0 Pillow==11.2.1
+          python3 -m unittest discover -s unity-tools/validation -p 'test_*.py' -v
+          python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
+          python3 unity-tools/oboz/run_source_tests_strict.py
+      - name: Sprawdź narzędzia Androida przed kompilacją
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -d "$SDK/build-tools"
+          AAPT=$(find "$SDK/build-tools" -type f -name aapt | sort -V | tail -1)
+          SIGNER=$(find "$SDK/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -n "$AAPT" && test -x "$AAPT"
+          test -n "$SIGNER" && test -x "$SIGNER"
+          "$AAPT" version
+          "$SIGNER" version
+          printf 'AAPT=%s\nSIGNER=%s\n' "$AAPT" "$SIGNER" >> "$GITHUB_ENV"
+      - name: Sprawdzenie dostawy i sekretów przed importem Unity
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
+          LIC: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          test -n "$KS" || { echo 'Brak stałego klucza podpisu APK'; exit 1; }
+          test -n "$LIC" || { echo 'Brak licencji Unity'; exit 1; }
+          python3 unity-tools/oboz/assets.py preflight
+      - name: Poprzednia tożsamość APK i rosnący versionCode
+        env:
+          FIRST_INSTALL: ${{ steps.request.outputs.first_install }}
+        run: |
+          set -euo pipefail
+          # Delivery uses the already existing draft. Fail before Unity if it is unavailable.
+          DRAFT=$(gh release view oboz-review-latest --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')
+          test "$DRAFT" = true || { echo 'Wydanie obozu musi pozostać draftem'; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' > "$RUNNER_TEMP/release-tags.txt"
+          if grep -Fxq 'oboz-review-latest' "$RUNNER_TEMP/release-tags.txt"; then
+            gh release download oboz-review-latest --repo "$GITHUB_REPOSITORY" --pattern release-identity.json --dir "$RUNNER_TEMP/previous"
+            python3 unity-tools/oboz/release_identity.py prepare --previous "$RUNNER_TEMP/previous/release-identity.json" --output unity-city/braxhorn.versioncode
+          elif [ "$FIRST_INSTALL" = true ]; then
+            python3 unity-tools/oboz/release_identity.py prepare --allow-first-install --output unity-city/braxhorn.versioncode
+          else
+            echo 'Brak poprzedniego APK obozu. Pierwsza instalacja wymaga jawnego first_install.'
+            exit 1
+          fi
+      - name: Zweryfikuj poprzednie APK obozu bez sztywnego przypisania do #18
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        env:
+          PREVIOUS: ${{ runner.temp }}/previous/release-identity.json
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          old=Path(os.environ["PREVIOUS"])
+          if not old.is_file(): raise ValueError("Brak istniejącej tożsamości APK obozu — stop przed Unity")
+          info=json.loads(old.read_text())
+          if info.get("applicationId")!="com.braxhorn.oboz":
+              raise ValueError("Niepoprawny identyfikator poprzedniego obozu")
+          code=info.get("versionCode")
+          if type(code) is not int or code<216024998:
+              raise ValueError("Poprzedni APK obozu starszy niż zaakceptowana baza #18")
+          certificate=info.get("signingCertificateSha256","")
+          if not re.fullmatch(r"[0-9a-fA-F]{64}",certificate):
+              raise ValueError("Brak niezmiennego certyfikatu podpisu bazowego APK")
+          commit=info.get("sourceCommit","")
+          if not re.fullmatch(r"[0-9a-fA-F]{40}",commit):
+              raise ValueError("Nieprawidłowy SHA źródła poprzedniego APK")
+          run=info.get("sourceRun")
+          if type(run) is not int or run<=0:
+              raise ValueError("Brak numeru oryginalnego runu poprzedniego APK")
+          next_version=int(Path("unity-city/braxhorn.versioncode").read_text().strip())
+          if next_version<=code:
+              raise ValueError("Nowa wersja APK nie zwiększa versionCode")
+          print("BRAXHORN_OBOZ_COMPATIBLE_BASE=PASS previousVersion="+str(code)+
+                " newVersion="+str(next_version)+" source="+commit+
+                " signedIdentity=present; APK signing match checked after compilation")
+          PY
+      - name: Odszyfrowanie wyłącznie zasobów obozu i kontrola SHA-256
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/assets.py restore
+      - name: Oryginalny Blender 4.5 LTS z oficjalnym SHA256 — wymagany przez Grass Medium 4.4
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: |
+          set -euo pipefail
+          # Ubuntu 24.04 apt blender = 4.0.2. Owner Grass Medium originals have
+          # BLENDER-v404 headers, i.e. Blender 4.4. Never open their real mesh
+          # with an older forward-incompatible Blender and silently drop data.
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y zstd xz-utils libgl1 libxi6 libxrender1
+          VERSION=4.5.15
+          ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
+          BASE="https://download.blender.org/release/Blender4.5"
+          # 2.12.2026 noc: download.blender.org zwrócił runnerowi HTTP 403 (build 46970381017 padł przed Unity).
+          # Oficjalne lustra Blendera jako zapas; plik sum i archiwum i tak muszą zgadzać się z przypiętym SHA256 niżej,
+          # więc lustro nie może podmienić zawartości. 403/5xx ponawiane z przerwą, potem następne lustro.
+          MIRRORS="$BASE https://mirrors.dotsrc.org/blender/blender-release/Blender4.5 https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5 https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5"
+          pobierz() {
+            for b in $MIRRORS; do
+              if curl --fail --location --silent --show-error --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
+                --max-time "$2" --output "$1" "$b/$1"; then echo "BRAXHORN_OBOZ_BLENDER_ZRODLO $1 <- $b"; return 0; fi
+              echo "::warning::Blender: $1 niedostępny z $b — następne lustro"
+            done
+            return 1
+          }
+          mkdir -p "$RUNNER_TEMP/oboz-blender"
+          cd "$RUNNER_TEMP/oboz-blender"
+          pobierz "blender-${VERSION}.sha256" 120
+          python3 - <<'PY_SHA'
+          from pathlib import Path
+          import re
+          filename="blender-4.5.15-linux-x64.tar.xz"
+          records=Path("blender-4.5.15.sha256").read_text().splitlines()
+          matches=[]
+          for line in records:
+              fields=line.split()
+              if len(fields)>=2 and fields[-1].lstrip("*").split("/")[-1]==filename and re.fullmatch("[0-9a-fA-F]{64}",fields[0]):
+                  matches.append(fields[0].lower())
+          if len(matches)!=1:raise ValueError("Brak dokładnie jednej oficjalnej sumy SHA256 archiwum "+filename)
+          if matches[0].lower()!="0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e":
+              raise ValueError("Oficjalny Blender 4.5.15 SHA256 niezgodny ze sprawdzoną wersją; stop przed Unity")
+          Path("blender-linux.sha256").write_text(matches[0]+"  "+filename+"\n")
+          print("BRAXHORN_OBOZ_OFFICIAL_BLENDER_HASH_METADATA=PASS")
+          PY_SHA
+          pobierz "$ARCHIVE" 1200
+          sha256sum --check blender-linux.sha256
+          tar -xJf "$ARCHIVE"
+          test -x "$PWD/blender-${VERSION}-linux-x64/blender"
+          "$PWD/blender-${VERSION}-linux-x64/blender" --version | head -2
+          echo "$PWD/blender-${VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Zweryfikowany import nowej prywatnej paczki 30 modeli i byka
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/owner_release_assets.py restore
+      - name: Eksport oryginalnych siatek Grass Medium 01/02 i szafki 4K — BEZ decymacji
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/owner_blender_export.py
+      - name: Przywróć prywatną siłownię 3D z atlasem 2K i opony właściciela
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/owner_extra_assets.py restore
+      - name: Trener obozu — model i animacje właściciela ze szkicu wydania (brak paczki = obóz bez trenera, bez zatrzymania)
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/owner_trainer_assets.py restore
+      - name: Brax i Nyxa z Areny (v271) — tylko te dwie postacie, sumy SHA-256, zaszyfrowana kopia w draft
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          python3 unity-tools/oboz/arena_fighters.py restore
+          python3 unity-tools/oboz/tarcze/sprawdz_klipy_oboza.py
+          blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses
+          python3 unity-tools/oboz/animacje/use_verified_pullup.py
+      - name: Zabudowa obozu z desek i rzeczywistych wymiarów — bez atrap wyposażenia
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: |
+          if ! blender --background --factory-startup --python tools/build_oboz_service_models.py -- --output unity-city/Assets/PlayableGenerated/Oboz/ServiceModels; then
+            echo '::warning::OBÓZ: modele zabudowy nie zostały wygenerowane; brakujące obiekty trafią do raportu sceny'
+          fi
+      - name: Zweryfikowane materiały Poly Haven dla obozu
+        run: python3 unity-tools/oboz/public_materials.py
+      - name: Ciemna elewacja i białe kafelki murowanej łaźni — oryginalne Poly Haven 2K
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/facility_public_materials.py
+      - name: OBÓZ nowe części 30.11 — tekstury Poly Haven z palety (areny, zadania, płot byka)
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: python3 unity-tools/oboz/nowe/pobierz_do_unity.py
+      - name: Kontrola prawdziwych modeli GLB, FBX i PBR przed Unity — bez APK
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: |
+          set -euo pipefail
+          python3 unity-tools/oboz/owner_geometry_preflight.py
+      - name: Wskazane sosny i małe drzewa — autorskie LOD, bez LOD0 i APK
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 unity-tools/oboz/prepare_authorized_forest.py --invalidate-only
+          ASSET_PYTHON="$(dirname "$(command -v blender)")/4.5/python/bin/python3.11"
+          "$ASSET_PYTHON" -m ensurepip --upgrade
+          # Exact existing tools/requirements-assets.txt versions; Blender
+          # already supplies bpy. Source .blend files remain outside Assets.
+          "$ASSET_PYTHON" -m pip install --disable-pip-version-check --no-deps \
+            numpy==1.26.4 Pillow==13.0.0 pypng==0.20220715.0
+          "$ASSET_PYTHON" unity-tools/oboz/prepare_authorized_forest.py \
+            --blender "$(command -v blender)" \
+            --work "$RUNNER_TEMP/oboz-authorized-forest" \
+            --reports build/CampLifeReview
+      - name: Spakuj PBR postaci (Monika 4K, pozostali 2K) — oryginały bez zmian
+        if: github.ref != 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        # Packing is an optimization, not a compilation dependency. If this
+        # step fails, the Unity authoring shader keeps original source maps.
+        continue-on-error: true
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow==12.0.0
+          python3 -m unittest discover -s unity-tools/oboz -p 'test_pbr_pack.py' -v
+          python3 unity-tools/oboz/pbr_pack.py
+      # APK #18 restored the signed Idle/Walk/Run casual clips and owner's
+      # Walk/Run/Jump; APK #19 skipped this step only on the rebuild branch.
+      # CharacterManifest still references the original casual .anim files.
+      # Restore verified originals on EVERY camp branch, never disable checking.
+      - name: Przywroc animacje casual i Moniki (wymagane dla wszystkich 7 postaci)
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/motion_candidates.py
+      - name: Sprawdz wszystkie klipy postaci PRZED uruchomieniem Unity
+        run: |
+          python3 - <<'PY_CLIPS'
+          import json
+          from pathlib import Path
+          root=Path('unity-city')
+          manifest=json.loads((root/'Assets/Editor/Oboz/CharacterManifest.json').read_text(encoding='utf-8'))
+          missing=[]
+          count=0
+          for person in manifest['characters']:
+              for clip in person.get('clips',[]):
+                  rel=clip.get('path','')
+                  p=root/rel if rel else root
+                  count+=1
+                  if not rel or not p.is_file() or p.stat().st_size==0:
+                      missing.append(person['id']+':'+clip.get('name','?')+' -> '+rel)
+          if missing:
+              for item in missing:
+                  print('::error::BRAXHORN_OBOZ_MISSING_ANIMATION '+item)
+              raise SystemExit(1)
+          print('BRAXHORN_OBOZ_ANIMATIONS_PREFLIGHT PASS characters='+str(len(manifest['characters']))+' clips='+str(count))
+          PY_CLIPS
+      - name: Oryginalny autobus osiedla — kopia do zatoki obozu
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/shared_bus.py
+      - name: Te same zweryfikowane nagrania Pipera — bez ponownej generacji
+        run: python3 unity-tools/oboz/restore_dialogue.py
+      - name: Profil pamięci obozu
+        id: profile
+        run: python3 unity-tools/updates/unity_cache.py profile --zone oboz
+      - name: Przywróć zaszyfrowaną Library obozu
+        id: cache
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ${{ runner.temp }}/oboz-library.tar.zst.enc
+            ${{ runner.temp }}/oboz-library.tar.zst.enc.json
+          key: ${{ steps.profile.outputs.prefix }}${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.profile.outputs.prefix }}
+      - name: Trwała kopia Library przy braku wpisu w cache
+        if: ${{ steps.cache.outputs.cache-matched-key == '' }}
+        continue-on-error: true
+        run: python3 unity-tools/updates/durable_cache.py download --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"
+      - name: Zgodna zaszyfrowana pamięć zakończonej próby obozu
+        if: ${{ steps.cache.outputs.cache-matched-key == '' }}
+        continue-on-error: true
+        run: |
+          python3 - <<'PY_TEST_CACHE'
+          import os,sys
+          from pathlib import Path
+          sys.path.insert(0,'unity-tools/updates')
+          from unity_cache import profile
+          from durable_cache import download,release_tag
+          archive=Path(os.environ['RUNNER_TEMP'])/'oboz-library.tar.zst.enc'
+          if not archive.exists():
+              expected=profile(Path('unity-city'),'oboz','6000.0.58f2')
+              tag=release_tag(expected,'refs/heads/codex/oboz-npc-life-20261104')
+              download(os.environ['GITHUB_REPOSITORY'],tag,archive,expected)
+          PY_TEST_CACHE
+      - name: Sprawdź i odszyfruj cache
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          if [ -f "$RUNNER_TEMP/oboz-library.tar.zst.enc" ]; then
+            if ! python3 unity-tools/updates/unity_cache.py restore --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"; then
+              echo '::warning::Cache obozu odrzucony; nastąpi pełny import.'
+            fi
+          else
+            echo 'BRAXHORN_PAMIEC_LIBRARY oboz=nie — pierwsze uruchomienie lub brak kopii'
+          fi
+      - name: Przywróć trwałe sceny i GUID poprzedniego obozu
+        continue-on-error: true
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, 'unity-tools/oboz')
+          from assets import digest
+          previous=Path(os.environ['RUNNER_TEMP'])/'previous/release-identity.json'
+          if not previous.exists():
+              print('BRAXHORN_OBOZ_SCENA brak poprzedniego eksportu')
+              sys.exit(0)
+          data=json.loads(previous.read_text())
+          if not data.get('worldSha256'):
+              print('BRAXHORN_OBOZ_SCENA brak wcześniejszej kopii scen')
+              sys.exit(0)
+          tag=data['releaseTag']
+          if tag!='oboz-review-latest' and not re.fullmatch(r'oboz-review-[0-9]+',tag): raise ValueError('Invalid prior release tag')
+          folder=Path(os.environ['RUNNER_TEMP'])/'previous'
+          asset=data.get('worldAssetName','oboz-world.tar.gz.enc')
+          if not re.fullmatch(r'oboz-world(?:-[0-9]+-[0-9a-f]{7})?\.tar\.gz\.enc',asset): raise ValueError('Invalid world asset')
+          subprocess.run(['gh','release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],'--pattern',asset,'--dir',str(folder)],check=True)
+          path=folder/asset
+          if digest(path)!=data['worldSha256']: raise ValueError('World checksum mismatch')
+          subprocess.run(['python3','unity-tools/oboz/world.py','restore','--archive',str(path)],check=True)
+          PY
+      - name: Stały podpis APK — bez wariantu debug
+        env:
+          KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
+          KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          umask 077
+          printf '%s' "$KS" | base64 -d > unity-city/braxhorn.keystore
+          printf '%s' "$KP" > unity-city/braxhorn.keystore.pass
+      - name: Obóz — szybka kontrola przygotowanej sceny
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: |
+          if [ -s unity-city/Assets/PlayableGenerated/Oboz/BraxhornObozReview.unity ]; then
+            echo "OBOZ_PREPARED_SCENE=REUSE"
+          else
+            echo "OBOZ_PREPARED_SCENE=MISSING — build wygeneruje scenę raz i od razu zbuduje APK"
+          fi
+      - name: Check signing container and prepared animation files
+        env:
+          KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          test -s unity-city/braxhorn.keystore
+          keytool -list -keystore unity-city/braxhorn.keystore -storepass:env KP > /dev/null
+          python3 - <<'PY'
+          import hashlib, sys
+          from pathlib import Path
+          sys.path.insert(0, "unity-tools/oboz/animacje")
+          from use_verified_pullup import validate
+          base=Path("unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses")
+          for name in ("OBOZ_DRAZEK","OBOZ_LINA","OBOZ_SKAKANKA"):
+              file=base/(name+".bytes")
+              print(name, validate(file), hashlib.sha256(file.read_bytes()).hexdigest())
+          PY
+          echo "OBOZ_PRODUCTION_PREPARATION=PASS; UNITY_NOT_RUN; APK_NOT_BUILT; OPTIONAL_FALLBACKS_CHECK_JOB_LOG" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f unity-city/braxhorn.keystore unity-city/braxhorn.keystore.pass
