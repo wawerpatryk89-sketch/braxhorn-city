@@ -4,7 +4,7 @@ from pathlib import Path
 
 import bpy
 from mathutils import Quaternion
-from chwyt_sprzetu import exercise_grip, aim_handle, check_loaded_grip
+from chwyt_sprzetu import exercise_grip, aim_handle, check_loaded_grip, palm
 
 # Absolute sagittal angles in the character's anatomical frame. Zero on a
 # limb is straight down. Positive angles point towards the toes.
@@ -27,7 +27,7 @@ CYCLES = {
     "ROZGRZEWKA": (pose(4, 10, -6, -8, 8), pose(2, 19, -10, 128, 150)),
     "ROWER": (pose(67, (78, 35), (-36, -18), 50, 79), pose(67, (35, 78), (-18, -36), 50, 79)),
     "WYCISKANIE": (pose(-86, 85, 0, 173, 176), pose(-86, 85, 0, 106, 170)),
-    "BRZUSZKI": (pose(-63, 72, -15, 98, 147), pose(-10, 72, -15, 92, 141)),
+    "BRZUSZKI": (pose(-112, 72, -15, 98, 147), pose(-12, 72, -15, 92, 141)),
     "HANTLE": (pose(7, (18, 12), (-10,-7), (0, 7), (20, 15)), pose(2, (12, 10), (-5,-5), (-8, 19), (27, 147))),
     "KETTLEBELL": (pose(48, 62, -24, (5,-12), (43,-4)), pose(1, 10, -5, (-18,83), (9,89))),
 }
@@ -86,6 +86,24 @@ def station_pose(rig, exercise, phase, rest):
             pedal += (front*math.sin(a)+up*math.cos(a))*.217
             rig.limb(hand+"UpLeg", hand+"Leg", hand+"Foot", pedal, front)
             rig.turn(hand+"Foot", rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
+    elif exercise == "BRZUSZKI":
+        # The original decline bench drops 25 degrees toward the head. Set the
+        # pelvis at its high end and hook both feet under the lower roller.
+        hips=rig.point("Hips")
+        rig.shift(up*(rest["Hips"]-hips).dot(up))
+        hips=rig.point("Hips")
+        chest=rig.point("Spine2")
+        torso=(rig.point("Neck")-hips).normalized()
+        outward=side.cross(torso).normalized()
+        if outward.dot(front)*torso.dot(up)<0:
+            outward=-outward
+        for hand,sign in (("Left",1),("Right",-1)):
+            ankle=hips+side*(sign*.105)+front*.312-up*.211
+            rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",ankle,up+front*.3)
+            rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),front+up*.32)
+            wrist=chest-side*(sign*.054)+outward*.148+torso*(.065 if hand=="Left" else .015)
+            rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",wrist,-torso+side*sign*.82)
+            palm(rig,hand,torso*sign,-side*sign+torso*.28)
     elif exercise == "PORECZE":
         palms = (rig.point("LeftHand") + rig.point("RightHand")) * .5
         rig.shift(up * (rest["Hips"].dot(up) + .09*rig.unit - palms.dot(up) - .095))
