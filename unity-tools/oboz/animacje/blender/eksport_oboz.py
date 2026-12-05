@@ -94,6 +94,9 @@ def bake_jump_rope(rig, name):
             matrix.translation = bone.head
             bone.matrix = matrix
             bpy.context.view_layer.update()
+        from chwyt_sprzetu import cylinder
+        for hand,sign in (("Left",1),("Right",-1)):
+            cylinder(rig,hand,rig.side*sign,rig.forward-rig.up*.24,.012)
         rig.keys(frame)
     return len(data["samples"]) - 1
 

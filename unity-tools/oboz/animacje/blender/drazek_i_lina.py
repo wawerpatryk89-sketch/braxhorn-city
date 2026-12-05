@@ -9,7 +9,9 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Quaternion
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from chwyt_sprzetu import cylinder, aim_handle
 
 
 FPS = 30
@@ -139,22 +141,7 @@ def pull_up(rig, t, shoulders):
     for side, sign in (("Left", 1), ("Right", -1)):
         pole = rig.side * (.55 * sign) - rig.up + rig.forward * .35
         errors.append(rig.wrist(side, grips[side], pole, rig.forward + rig.up * .15))
-        # Close the supplied finger chains around the bar rather than leaving
-        # the bind-pose fingers extended. Preserve the lateral spacing and
-        # lengths of the existing bones. This is specific to the pull-up.
-        for finger in ("Index", "Middle", "Ring", "Pinky"):
-            for segment, direction in (
-                (1, rig.forward * .80 - rig.up * .60),
-                (2, -rig.up * .85 - rig.forward * .35),
-                (3, -rig.forward * .85 - rig.up * .20),
-            ):
-                name = f"{side}Hand{finger}{segment}"
-                following = f"{side}Hand{finger}{segment + 1}"
-                if name not in rig.bones or following not in rig.bones:
-                    continue
-                current = rig.point(following) - rig.point(name)
-                lateral = rig.side * current.normalized().dot(rig.side)
-                rig.turn(name, current, direction + lateral)
+        cylinder(rig,side,-rig.side*sign,rig.forward+rig.up*.15,.024)
 
     return max(errors)
 
@@ -173,7 +160,21 @@ def rope_climb(rig, t, shoulders):
         grip = center + rig.side * (sign * rig.unit * .027)
         grip += rig.up * ((1 - sign) * step * .5 + 2 * step * hand_progress)
         grip -= rig.forward * (rig.unit * .07 * math.sin(math.pi * hand_progress))
-        errors.append(rig.wrist(side, grip, rig.side * sign - rig.up * .8, rig.forward))
+        # The supporting hand encircles the 50 mm rope. The opposite hand
+        # opens only between releasing its old grip and reaching the new one.
+        goal=grip-rig.side*(sign*rig.unit*.027)+rig.forward*.055
+        goal+=rig.up*.004
+        axis=rig.up*sign
+        long=rig.forward
+        errors.append(aim_handle(rig,side,goal,axis,long,.025,rig.side*sign-rig.up*.8))
+        cylinder(rig,side,axis,long,.025)
+        opening=.84*math.sin(math.pi*hand_progress)
+        if opening>.001:
+            for digit in ("Thumb","Index","Middle","Ring","Pinky"):
+                for segment in (1,2,3):
+                    bone=rig.bones[side+"Hand"+digit+str(segment)]
+                    bone.rotation_quaternion=bone.rotation_quaternion.slerp(Quaternion(),opening)
+            bpy.context.view_layer.update()
         foot = rig.origin + rig.forward * (.16 * rig.unit) + rig.side * (sign * rig.unit * .047)
         foot += rig.up * (.22 * rig.unit + advance + (sign + 1) * .035 * rig.unit)
         rig.limb(side + "UpLeg", side + "Leg", side + "Foot", foot, rig.forward + rig.side * (.4 * sign))

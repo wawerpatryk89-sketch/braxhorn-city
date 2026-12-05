@@ -197,7 +197,7 @@ public static class BraxObozCwiczeniaBudowa
             var benchBounds=bench.GetComponent<Renderer>().bounds;
             along=Vector3.ProjectOnPlane(benchBounds.center-barBounds.center,Vector3.up).normalized;
             centre=barBounds.center+along*(.42f*K);
-            centre.y=benchBounds.min.y+.43f*K;
+            centre.y=benchBounds.min.y+.481f*K;
             st.ciezary=new[]{bar.transform}.Concat(meshes.Where(m=>m.name.StartsWith("weight_plate_",StringComparison.Ordinal)).Select(m=>m.transform)).ToArray();
         }
         else if(id=="ROWER" || id=="BRZUSZKI")
@@ -206,18 +206,50 @@ public static class BraxObozCwiczeniaBudowa
             Vector3 high=Vector3.zero;int n=0;
             foreach(var v in points)if(v.y>bounds.max.y-.045f*K){high+=v;n++;}
             if(n>0 && Vector3.Dot(high/n-centre,along)<0f)along=-along;
-            if(id=="ROWER") {centre-=along*Mathf.Max(bounds.size.x,bounds.size.z)*.25f;centre.y=bounds.min.y+.79f*K;}
+            if(id=="ROWER")
+            {
+                PrzygotujPedaly(st,meshes[0],bounds,along);
+                centre-=along*.480f*K;centre.y=bounds.min.y+.808f*K;
+            }
             else {centre+=along*Mathf.Max(bounds.size.x,bounds.size.z)*.15f;centre.y=bounds.min.y+.45f*K;}
         }
-        else if(id=="PORECZE")centre.y=bounds.max.y;
+        else if(id=="PORECZE")centre.y=bounds.max.y-.040f*K;
         else if(id=="HANTLE" || id=="KETTLEBELL")
         {
             st.ciezary=new[]{meshes[0].transform};
             centre=PoziomMaty(centre-st.transform.forward*.45f*K);
         }
-        else if(id=="STOPIEN") centre=PoziomMaty(centre-along*.35f*K);
+        else if(id=="STOPIEN"){along=Vector3.Cross(Vector3.up,along);centre=PoziomMaty(centre-along*.34f*K);}
         else centre=PoziomMaty(centre);
         st.punktSprzetu=centre;st.kierunekSprzetu=along;
+    }
+
+    static void PrzygotujPedaly(BraxObozTrainingStation st,MeshFilter f,Bounds b,Vector3 przod)
+    {
+        var src=f.sharedMesh;
+        var vertices=src.vertices;
+        var group=new byte[vertices.Length];
+        Vector3 os=Vector3.Cross(Vector3.up,przod);
+        Vector3 pivot=b.center-przod*.061f*K;pivot.y=b.min.y+.253f*K;
+        Vector3 upper=Vector3.zero;int n=0;
+        for(int i=0;i<vertices.Length;i++)
+        {
+            Vector3 p=f.transform.TransformPoint(vertices[i]);
+            Vector3 delta=(p-pivot)/K;
+            float bok=Mathf.Abs(Vector3.Dot(delta,os));
+            if(Mathf.Abs(Vector3.Dot(delta,przod))>.072f || bok<.09f || Mathf.Abs(delta.y)>.25f)continue;
+            group[i]=1;
+            if(bok>.291f && Mathf.Abs(delta.y)>.18f)
+            {
+                group[i]=(byte)(delta.y>0f?2:3);
+                if(group[i]==2){upper+=p;n++;}
+            }
+        }
+        if(n==0){BraxBuildQuality.Warn("OBÓZ: brak geometrii górnego pedału");return;}
+        var copy=new Mesh {name="Rower — oryginalne korby i pedały",vertices=vertices,normals=src.normals,
+            tangents=src.tangents,uv=src.uv,triangles=src.triangles};
+        st.zrodloPedalow=BraxObozStableMesh.Save(copy);st.rower=f;st.czesciPedalow=group;
+        st.korbaRoweru=pivot;st.gornyPedal=upper/n;
     }
 
     static BraxObozCwiczenie Dodaj(BraxObozSceneInfo info, BraxObozZawodnik brax, BraxGymPlayer gracz,

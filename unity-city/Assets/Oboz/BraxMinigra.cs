@@ -170,7 +170,7 @@ public sealed class BraxMinigra : MonoBehaviour
     public static float FazaRuchuSerii => !SeriaTrwa ? 0f :
         (instancja.indeksFazy+Mathf.Clamp01(instancja.czasFazy/instancja.DlugoscFazy))/instancja.liczbaFaz;
     bool drugaFaza => indeksFazy==1;
-    float DlugoscFazy => transport && indeksFazy==1 ? 2.4f : indeksFazy==0 ? seria.praca : seria.powrot;
+    float DlugoscFazy => transport && indeksFazy==1 ? 1.75f : indeksFazy==0 ? seria.praca : seria.powrot;
     string NazwaFazy => indeksFazy==0 ? seria.pierwszy : transport && indeksFazy==1 ? "PRZENIEŚ" : seria.drugi;
     const float OknoSerii=.22f;
     public static void RozpocznijSerie(BraxObozTrainingStation.Seria program,string nazwa,Action<float> zakoncz)

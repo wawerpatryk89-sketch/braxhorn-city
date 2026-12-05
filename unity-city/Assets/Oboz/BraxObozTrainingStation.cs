@@ -15,6 +15,10 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public BraxObozRuchStanowiska wykonawca;
     public Vector3 punktSprzetu, kierunekSprzetu;
     public Transform[] ciezary;
+    public MeshFilter rower;
+    public Mesh zrodloPedalow;
+    public byte[] czesciPedalow;
+    public Vector3 korbaRoweru,gornyPedal;
     public Transform opona, bal, worek, linaDoPrzeciagania;
     public Bounds obrysOpony;
     public bool maPunktSprzetu;
@@ -63,21 +67,21 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public static Seria Program(string nazwa)
     {
         string n=(nazwa??"").ToUpperInvariant();
-        if(n.Contains("OPON")) return new Seria("PODWAŻ","PRZETOCZ",1.3f,.65f,6,"OPONA");
-        if(n.Contains("SAŃ")) return new Seria("LEWA NOGA","PRAWA NOGA",.7f,.7f,12,"SANIE");
-        if(n.Contains("BALI")) return new Seria("PODNIEŚ","ODŁÓŻ",1.25f,1.8f,6,"BALE");
-        if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","PRZECHWYĆ",.85f,.55f,10,"PRZECIAGANIE");
-        if(n.Contains("PORĘCZ")) return new Seria("OPUŚĆ","WYPCHNIJ",1.25f,.9f,8,"PORECZE");
-        if(n.Contains("LINY TRENINGOWE")) return new Seria("LEWA FALA","PRAWA FALA",.54f,.54f,14,"FALE");
+        if(n.Contains("OPON")) return new Seria("PODWAŻ","PRZETOCZ",1.0f,.52f,6,"OPONA");
+        if(n.Contains("SAŃ")) return new Seria("LEWA NOGA","PRAWA NOGA",.42f,.42f,12,"SANIE");
+        if(n.Contains("BALI")) return new Seria("PODNIEŚ","ODŁÓŻ",.8f,.9f,6,"BALE");
+        if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","PRZECHWYĆ",.62f,.42f,10,"PRZECIAGANIE");
+        if(n.Contains("PORĘCZ")) return new Seria("OPUŚĆ","WYPCHNIJ",.78f,.52f,8,"PORECZE");
+        if(n.Contains("LINY TRENINGOWE")) return new Seria("LEWA FALA","PRAWA FALA",.32f,.32f,14,"FALE");
         if(n.Contains("SKOKI")) return new Seria("WYBICIE","LĄDOWANIE",.85f,.65f,8,"SKOK_TOR");
         if(n.Contains("DRABINKA")) return new Seria("LEWA STOPA","PRAWA STOPA",.52f,.52f,15,"SKOK_TOR");
-        if(n.Contains("STOPNIE")) return new Seria("WEJDŹ","ZEJDŹ",.8f,.75f,10,"STOPIEN");
-        if(n.Contains("ROZGRZEWKA")) return new Seria("ROZCIĄGNIJ","ROZLUŹNIJ",1.6f,1f,6,"ROZGRZEWKA");
-        if(n.Contains("ROWER")) return new Seria("LEWY PEDAŁ","PRAWY PEDAŁ",.55f,.55f,18,"ROWER");
-        if(n.Contains("WYCISKANIE")) return new Seria("OPUŚĆ SZTANGĘ","WYCIŚNIJ",1.4f,.9f,8,"WYCISKANIE");
-        if(n.Contains("BRZUSZKI")) return new Seria("UNIEŚ TUŁÓW","OPUŚĆ",.85f,1.15f,10,"BRZUSZKI");
-        if(n.Contains("HANTLE")) return new Seria("UGNIJ","WYPROSTUJ",.9f,1.2f,10,"HANTLE");
-        if(n.Contains("KETTLEBELL")) return new Seria("WYMACH","POWRÓT",.7f,.8f,12,"KETTLEBELL");
+        if(n.Contains("STOPNIE")) return new Seria("WEJDŹ","ZEJDŹ",.55f,.48f,10,"STOPIEN");
+        if(n.Contains("ROZGRZEWKA")) return new Seria("ROZCIĄGNIJ","ROZLUŹNIJ",1.05f,.75f,6,"ROZGRZEWKA");
+        if(n.Contains("ROWER")) return new Seria("LEWY PEDAŁ","PRAWY PEDAŁ",.36f,.36f,18,"ROWER");
+        if(n.Contains("WYCISKANIE")) return new Seria("OPUŚĆ SZTANGĘ","WYCIŚNIJ",.75f,.50f,8,"WYCISKANIE");
+        if(n.Contains("BRZUSZKI")) return new Seria("UNIEŚ TUŁÓW","OPUŚĆ",.57f,.72f,10,"BRZUSZKI");
+        if(n.Contains("HANTLE")) return new Seria("UGNIJ","WYPROSTUJ",.50f,.68f,10,"HANTLE");
+        if(n.Contains("KETTLEBELL")) return new Seria("WYMACH","POWRÓT",.46f,.53f,12,"KETTLEBELL");
         return default;
     }
     static readonly Vector3[] Skrzynie={new Vector3(1,.532f,-2.2f),new Vector3(1,.682f,0),new Vector3(1,.832f,2.2f),new Vector3(-.6f,.07f,0)};

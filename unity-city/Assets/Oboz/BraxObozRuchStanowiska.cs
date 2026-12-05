@@ -11,6 +11,40 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     Vector3 powrot, polozeniePozy, poczatekCiezaru;
     Quaternion orientacja, obrotPowrotu;
     Vector3[] pozycjeCiezarow;
+    Quaternion[] obrotyCiezarow;
+    Vector3 osSprzetu;
+    Transform przedramieL,przedramieP;
+    Dlon chwytL,chwytP;
+
+    public struct Dlon
+    {
+        public Transform nadgarstek, srodkowy, wskazujacy, maly, kciuk;
+        public bool Gotowa => nadgarstek && srodkowy && wskazujacy && maly && kciuk;
+        public Vector3 Os => (wskazujacy.position-maly.position).normalized;
+
+        public static Dlon Znajdz(Transform[] kosci,string nazwa)
+        {
+            Dlon d=default;
+            foreach(var k in kosci)
+            {
+                if(k.name==nazwa)d.nadgarstek=k;
+                else if(k.name==nazwa+"Middle1")d.srodkowy=k;
+                else if(k.name==nazwa+"Index1")d.wskazujacy=k;
+                else if(k.name==nazwa+"Pinky1")d.maly=k;
+                else if(k.name==nazwa+"Thumb1")d.kciuk=k;
+            }
+            return d;
+        }
+
+        public Vector3 Srodek(float promien)
+        {
+            Vector3 os=Os;
+            Vector3 wzdluz=Vector3.ProjectOnPlane(srodkowy.position-nadgarstek.position,os).normalized;
+            Vector3 wnetrze=Vector3.Cross(os,wzdluz);
+            if(Vector3.Dot(wnetrze,kciuk.position-nadgarstek.position)<0f)wnetrze=-wnetrze;
+            return srodkowy.position+wnetrze*((promien+.018f)*K)-wzdluz*(.005f*K);
+        }
+    }
     bool tor, poprzedniKontroler, wLocie, ruszylSkok;
     float czasLotu, dlugoscLotu;
     Transform ladunek;
@@ -19,27 +53,40 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     const float DystansPrzenoszenia=1.8f*K;
     Vector3 pozycjaOpony;
     Quaternion obrotOpony;
+    Mesh rowerOryginal,rowerRuch;
+    Vector3[] startPedalow,wierzcholkiPedalow,startNormalnych,normalnePedalow;
+    float fazaPoczatkowaPedalow;
     string ruch;
     Vector3 kotwica, offsetKamery;
     const float K = BraxObozZawodnik.K;
 
     bool ZnajdzSzkielet()
     {
-        if (biodra && lewa && prawa && stopaL && stopaP && barkL && barkP) return true;
+        if (biodra && chwytL.Gotowa && chwytP.Gotowa && przedramieL && przedramieP && stopaL && stopaP && barkL && barkP) return true;
         foreach (var t in brax.poza.GetComponentsInChildren<Transform>(true))
         {
             switch(t.name)
             {
                 case "mixamorigHips": biodra=t; break;
-                case "mixamorigLeftHand": lewa=t; break;
-                case "mixamorigRightHand": prawa=t; break;
+                case "mixamorigLeftHand": lewa=chwytL.nadgarstek=t; break;
+                case "mixamorigLeftForeArm": przedramieL=t; break;
+                case "mixamorigLeftHandMiddle1": chwytL.srodkowy=t; break;
+                case "mixamorigLeftHandIndex1": chwytL.wskazujacy=t; break;
+                case "mixamorigLeftHandPinky1": chwytL.maly=t; break;
+                case "mixamorigLeftHandThumb1": chwytL.kciuk=t; break;
+                case "mixamorigRightHand": prawa=chwytP.nadgarstek=t; break;
+                case "mixamorigRightForeArm": przedramieP=t; break;
+                case "mixamorigRightHandMiddle1": chwytP.srodkowy=t; break;
+                case "mixamorigRightHandIndex1": chwytP.wskazujacy=t; break;
+                case "mixamorigRightHandPinky1": chwytP.maly=t; break;
+                case "mixamorigRightHandThumb1": chwytP.kciuk=t; break;
                 case "mixamorigLeftFoot": stopaL=t; break;
                 case "mixamorigRightFoot": stopaP=t; break;
                 case "mixamorigLeftArm": barkL=t; break;
                 case "mixamorigRightArm": barkP=t; break;
             }
         }
-        return biodra && lewa && prawa && stopaL && stopaP && barkL && barkP;
+        return biodra && chwytL.Gotowa && chwytP.Gotowa && przedramieL && przedramieP && stopaL && stopaP && barkL && barkP;
     }
 
     public bool Rozpocznij(BraxObozTrainingStation obiekt,string nazwa)
@@ -91,7 +138,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         Probkuj(0f);
         Vector3 podpory;
         if(ruch=="ROWER" || ruch=="WYCISKANIE" || ruch=="BRZUSZKI") podpory=biodra.position-Vector3.up*(.08f*K);
-        else if(ruch=="PORECZE") podpory=(lewa.position+prawa.position)*.5f;
+        else if(ruch=="PORECZE") podpory=(chwytL.Srodek(.040f)+chwytP.Srodek(.040f))*.5f;
         else podpory=(stopaL.position+stopaP.position)*.5f;
         if(ruch!="ROWER" && ruch!="WYCISKANIE" && ruch!="BRZUSZKI" && ruch!="PORECZE")
             podpory.y=Mathf.Min(stopaL.position.y,stopaP.position.y)-.065f*K;
@@ -104,12 +151,29 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         }
         var ciezary=stacja.ciezary;
         pozycjeCiezarow=new Vector3[ciezary==null ? 0 : ciezary.Length];
-        for(int i=0;i<pozycjeCiezarow.Length;i++)pozycjeCiezarow[i]=ciezary[i].position;
+        obrotyCiezarow=new Quaternion[pozycjeCiezarow.Length];
+        for(int i=0;i<pozycjeCiezarow.Length;i++)
+        {
+            pozycjeCiezarow[i]=ciezary[i].position;
+            obrotyCiezarow[i]=ciezary[i].rotation;
+        }
         if(pozycjeCiezarow.Length>0)
         {
             var renderer=ciezary[0].GetComponentInChildren<Renderer>();
             poczatekCiezaru=renderer ? renderer.bounds.center : ciezary[0].position;
-            if(ruch=="KETTLEBELL" && renderer)poczatekCiezaru.y=renderer.bounds.max.y-.025f*K;
+            osSprzetu=renderer && renderer.bounds.size.x>renderer.bounds.size.z ? Vector3.right : Vector3.forward;
+            if(ruch=="KETTLEBELL" && renderer)poczatekCiezaru.y=renderer.bounds.max.y-.0125f*K;
+            Vector3 osDloni=ruch=="WYCISKANIE" ? chwytL.Srodek(.0192f)-chwytP.Srodek(.0192f) : chwytP.Os;
+            if(Vector3.Dot(osDloni,osSprzetu)<0f)osSprzetu=-osSprzetu;
+        }
+        if(ruch=="ROWER" && stacja.rower && stacja.zrodloPedalow)
+        {
+            rowerOryginal=stacja.rower.sharedMesh;
+            rowerRuch=Instantiate(stacja.zrodloPedalow);rowerRuch.MarkDynamic();
+            startPedalow=rowerRuch.vertices;wierzcholkiPedalow=(Vector3[])startPedalow.Clone();
+            startNormalnych=rowerRuch.normals;normalnePedalow=(Vector3[])startNormalnych.Clone();
+            fazaPoczatkowaPedalow=Vector3.Dot(Vector3.ProjectOnPlane(stacja.gornyPedal-stacja.korbaRoweru,Vector3.up),stopaL.position-stopaP.position)>=0f?0f:180f;
+            stacja.rower.sharedMesh=rowerRuch;
         }
         offsetKamery=(Vector3.Cross(Vector3.up,przod.normalized)*2.65f + przod.normalized*2.7f + Vector3.up*1.6f)*K;
         return true;
@@ -182,7 +246,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         {
             // The opposite end stays planted. Both original mesh sections,
             // including the red centre mark, share this grip transform.
-            Vector3 chwyt=(lewa.position+prawa.position)*.5f-kierunekLadunku*(.14f*K);
+            Vector3 srodek=(chwytL.Srodek(.030f)+chwytP.Srodek(.030f))*.5f;
+            Vector3 chwyt=srodek-(koniecLiny-srodek).normalized*(.18f*K);
             Vector3 doKonca=koniecLiny-chwyt;
             Vector3 skala=skalaLadunku;
             skala.x*=doKonca.magnitude/(8.4f*K);
@@ -199,9 +264,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             Vector3 srodek=b.center+Vector3.up*(wysokosc-b.extents.y);
             stacja.opona.SetPositionAndRotation(srodek+obrot*(pozycjaOpony-b.center),obrot*obrotOpony);
         }
-        Vector3 uchwyt=ruch=="HANTLE" ? prawa.position : (lewa.position+prawa.position)*.5f;
-        for(int i=0;i<pozycjeCiezarow.Length;i++)
-            stacja.ciezary[i].position=pozycjeCiezarow[i]+uchwyt-poczatekCiezaru;
+        if(rowerRuch)ObrocPedaly(faza);
+        if(pozycjeCiezarow.Length>0)UstawCiezarWChwycie();
         if(!gracz.view)return;
         Vector3 target=gracz.transform.position+Vector3.up*.90f*K;
         Vector3 arm=offsetKamery;
@@ -212,6 +276,48 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         cameraTransform.LookAt(target);
     }
 
+    void ObrocPedaly(float faza)
+    {
+        Transform mesh=stacja.rower.transform;
+        var pivot=mesh.InverseTransformPoint(stacja.korbaRoweru);
+        var os=mesh.InverseTransformDirection(Vector3.Cross(Vector3.up,stacja.kierunekSprzetu));
+        var rot=Quaternion.AngleAxis(fazaPoczatkowaPedalow+faza*360f,os);
+        var ramie=mesh.InverseTransformVector(Vector3.up*(.231f*K));
+        var przesuniecie=rot*ramie-ramie;
+        for(int i=0;i<startPedalow.Length;i++)
+        {
+            byte grupa=stacja.czesciPedalow[i];
+            if(grupa==1){wierzcholkiPedalow[i]=pivot+rot*(startPedalow[i]-pivot);normalnePedalow[i]=rot*startNormalnych[i];}
+            if(grupa==2 || grupa==3)wierzcholkiPedalow[i]=startPedalow[i]+(grupa==2 ? przesuniecie : -przesuniecie);
+        }
+        rowerRuch.vertices=wierzcholkiPedalow;rowerRuch.normals=normalnePedalow;
+    }
+
+    void UstawCiezarWChwycie()
+    {
+        Vector3 uchwyt, os;
+        if(ruch=="WYCISKANIE")
+        {
+            var l=chwytL.Srodek(.0192f);
+            var p=chwytP.Srodek(.0192f);
+            uchwyt=(l+p)*.5f;
+            os=(l-p).normalized;
+        }
+        else
+        {
+            uchwyt=chwytP.Srodek(ruch=="HANTLE" ? .021f : .013f);
+            os=chwytP.Os;
+        }
+        Quaternion obrot=Quaternion.FromToRotation(osSprzetu,os);
+        if(ruch=="KETTLEBELL")
+        {
+            var wahadlo=Vector3.Slerp(Vector3.down,(prawa.position-przedramieP.position).normalized,.72f);
+            obrot=Quaternion.LookRotation(os,-wahadlo)*Quaternion.Inverse(Quaternion.LookRotation(osSprzetu,Vector3.up));
+        }
+        for(int i=0;i<pozycjeCiezarow.Length;i++)
+            stacja.ciezary[i].SetPositionAndRotation(uchwyt+obrot*(pozycjeCiezarow[i]-poczatekCiezaru),obrot*obrotyCiezarow[i]);
+    }
+
     void OnDisable(){if(stacja){BraxMinigra.Przerwij();Zakoncz(stacja);}}
 
     public void Zakoncz(BraxObozTrainingStation obiekt)
@@ -220,7 +326,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         if(!tor)
         {
             for(int i=0;pozycjeCiezarow!=null && i<pozycjeCiezarow.Length;i++)
-                if(stacja.ciezary[i])stacja.ciezary[i].position=pozycjeCiezarow[i];
+                if(stacja.ciezary[i])stacja.ciezary[i].SetPositionAndRotation(pozycjeCiezarow[i],obrotyCiezarow[i]);
             if(stacja.opona)stacja.opona.SetPositionAndRotation(pozycjaOpony,obrotOpony);
             if(ladunek)
             {
@@ -233,6 +339,11 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             {
                 gracz.TravelTo(powrot,obrotPowrotu.eulerAngles.y+180f);
                 gracz.body.enabled=poprzedniKontroler;
+            }
+            if(rowerRuch)
+            {
+                if(stacja.rower)stacja.rower.sharedMesh=rowerOryginal;
+                Destroy(rowerRuch);rowerRuch=null;
             }
             pozycjeCiezarow=null;
         }

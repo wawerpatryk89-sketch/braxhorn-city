@@ -54,6 +54,8 @@ def main():
         n = verify(source, base)
     except (ValueError, OSError, KeyError) as e:
         raise SystemExit("BŁĄD: " + str(e))
+    from runpy import run_path
+    run_path(str(ROOT / "unity-tools/oboz/animacje/sprawdz_ruchy_postaci.py"), run_name="__main__")
     print(f"BRAX_CAMP_PADS_CLIP_PREFLIGHT=PASS slots={n}; Unity contact and gameplay NOT_TESTED")
 
 

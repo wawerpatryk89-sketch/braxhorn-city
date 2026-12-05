@@ -264,9 +264,16 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         }
     }
 
+    BraxObozRuchStanowiska.Dlon dlonL,dlonP;
+    Vector3 uchwytLinkiL,uchwytLinkiP;
+
     bool ZnajdzKosci()
     {
-        foreach (var t in brax.poza.GetComponentsInChildren<Transform>(true))
+        var kosci=brax.poza.GetComponentsInChildren<Transform>(true);
+        dlonL=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigLeftHand");
+        dlonP=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigRightHand");
+        if(!dlonL.Gotowa || !dlonP.Gotowa)return false;
+        foreach (var t in kosci)
         {
             switch (t.name)
             {
@@ -293,8 +300,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             (!Drazek || (stopaL && stopaP && glowa && szyja && ramieL && ramieP && lokiecL && lokiecP && palecDloniL && palecDloniP));
     }
 
-    Vector3 SrodekDloni() => (lewa.position + prawa.position) * .5f;
-    float NajwyzszaDlon() => Mathf.Max(lewa.position.y, prawa.position.y);
+    Vector3 SrodekDloni() => Lina ? (dlonL.Srodek(.025f)+dlonP.Srodek(.025f))*.5f : (lewa.position+prawa.position)*.5f;
+    float NajwyzszaDlon() => Mathf.Max(dlonL.Srodek(.025f).y,dlonP.Srodek(.025f).y);
     float NizszaStopa() => Mathf.Min(stopaL.position.y, stopaP.position.y);
 
     void Probkuj(float sekunda)
@@ -311,8 +318,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     Vector3 PunktDloniDrazka(Transform hand)
     {
-        var middle=hand==lewa?palecDloniL:palecDloniP;
-        return Vector3.Lerp(hand.position,middle.position,.65f);
+        return (hand==lewa?dlonL:dlonP).Srodek(.024f);
     }
     Vector3 SrodekChwytuDrazka()=>(PunktDloniDrazka(lewa)+PunktDloniDrazka(prawa))*.5f;
     bool PowierzchniaDrazka(Vector3 p,out Vector3 grip)
@@ -320,7 +326,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         float K=BraxObozZawodnik.K;grip=p;
         if(!wysokiDrazek.Raycast(new Ray(p+Vector3.up*.16f*K,Vector3.down),out var hit,.30f*K))return false;
         if(Mathf.Abs(hit.point.y-punkt.y)>.10f*K)return false;
-        grip=hit.point+Vector3.up*.008f*K;
+        grip=hit.point-Vector3.up*.024f*K;
         return true;
     }
 
@@ -488,8 +494,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     bool ChwytLiny(Transform dlon)
     {
         float K=BraxObozZawodnik.K;
-        return Vector3.ProjectOnPlane(dlon.position-punkt,Vector3.up).magnitude<=.14f*K &&
-               dlon.position.y>=punkt.y && dlon.position.y<=limitLiny;
+        Vector3 chwyt=(dlon==lewa?dlonL:dlonP).Srodek(.025f);
+        return Vector3.ProjectOnPlane(chwyt-punkt,Vector3.up).magnitude<=.055f*K &&
+               chwyt.y>=punkt.y && chwyt.y<=limitLiny;
     }
 
     bool SprawdzCyklLiny()
@@ -593,7 +600,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             float half=Mathf.Lerp(desired,.10f*K,w/8f);
             Vector3 left=punkt-axis*(half*sign),right=punkt+axis*(half*sign);
             if(!PowierzchniaDrazka(left,out left)||!PowierzchniaDrazka(right,out right))continue;
-            wysokoscGoryDrazka=Mathf.Max(left.y,right.y)-.008f*K;
+            wysokoscGoryDrazka=Mathf.Max(left.y,right.y)+.024f*K;
             for(int lift=0;lift<=6;lift++)
             {
                 PrzesunGracza(original);
@@ -989,6 +996,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 hand.rotation=Quaternion.RotateTowards(hand.rotation,goal,65f);
             }
         }
+        uchwytLinkiL=dlonL.Srodek(.012f);
+        uchwytLinkiP=dlonP.Srodek(.012f);
     }
 
     // 0 = low behind heels; behind -> over head -> front -> under feet.
@@ -997,7 +1006,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         float theta=KatSkakanki(phase);
         Vector3 radial=przodSkakanki*Mathf.Sin(theta)-Vector3.up*Mathf.Cos(theta);
-        Vector3 handL=palecDloniL.position,handP=palecDloniP.position;
+        Vector3 handL=uchwytLinkiL,handP=uchwytLinkiP;
         // The rope leaves each hand outwards first; otherwise a straight
         // semicircle can cut through shoulders and hips near its ends.
         float shape=1f-Mathf.Pow(Mathf.Abs(2f*t-1f),3f);

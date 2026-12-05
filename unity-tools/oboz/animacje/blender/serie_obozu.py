@@ -3,6 +3,8 @@ import math
 from pathlib import Path
 
 import bpy
+from mathutils import Quaternion
+from chwyt_sprzetu import exercise_grip, aim_handle, check_loaded_grip
 
 # Absolute sagittal angles in the character's anatomical frame. Zero on a
 # limb is straight down. Positive angles point towards the toes.
@@ -23,11 +25,11 @@ CYCLES = {
     "FALE": (pose(25, 44, -30, (58, 8), (92, 54)), pose(25, 44, -30, (8, 58), (54, 92))),
     "STOPIEN": (pose(8, (68, 8), (-9, -5), (0, 22), (54, 73)), pose(5, (9, 35), (-4, -45), (24, 0), (71, 45))),
     "ROZGRZEWKA": (pose(4, 10, -6, -8, 8), pose(2, 19, -10, 128, 150)),
-    "ROWER": (pose(30, (78, 35), (-36, -18), 50, 79), pose(30, (35, 78), (-18, -36), 50, 79)),
+    "ROWER": (pose(67, (78, 35), (-36, -18), 50, 79), pose(67, (35, 78), (-18, -36), 50, 79)),
     "WYCISKANIE": (pose(-86, 85, 0, 173, 176), pose(-86, 85, 0, 106, 170)),
     "BRZUSZKI": (pose(-63, 72, -15, 98, 147), pose(-10, 72, -15, 92, 141)),
-    "HANTLE": (pose(0, 8, -5, 6, 12), pose(2, 9, -6, (6, 13), (12, 135))),
-    "KETTLEBELL": (pose(54, 62, -24, -12, -4), pose(-4, 6, -3, 83, 89)),
+    "HANTLE": (pose(7, (18, 12), (-10,-7), (0, 7), (20, 15)), pose(2, (12, 10), (-5,-5), (-8, 19), (27, 147))),
+    "KETTLEBELL": (pose(48, 62, -24, (5,-12), (43,-4)), pose(1, 10, -5, (-18,83), (9,89))),
 }
 
 
@@ -77,38 +79,76 @@ def station_pose(rig, exercise, phase, rest):
     if exercise == "ROWER":
         # Complete pedal circles in opposite phases with the pelvis on the seat.
         rig.shift(up * ((rest["Hips"]-rest["LeftFoot"]).dot(up) * -.23))
-        middle = rig.point("Hips") + front * (.15*rig.unit) - up*(.38*rig.unit)
+        middle = rig.point("Hips") + front*.34 - up*.565
         for hand, sign in (("Left", 1), ("Right", -1)):
             a = 2*math.pi*phase + (0 if sign==1 else math.pi)
-            pedal = middle + side * (sign*.08*rig.unit)
-            pedal += (front*math.sin(a)+up*math.cos(a))*(.095*rig.unit)
+            pedal = middle + side * (sign*.345)
+            pedal += (front*math.sin(a)+up*math.cos(a))*.217
             rig.limb(hand+"UpLeg", hand+"Leg", hand+"Foot", pedal, front)
             rig.turn(hand+"Foot", rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
     elif exercise == "PORECZE":
         palms = (rig.point("LeftHand") + rig.point("RightHand")) * .5
-        rig.shift(up * (rest["Hips"].dot(up) + .09*rig.unit - palms.dot(up)))
+        rig.shift(up * (rest["Hips"].dot(up) + .09*rig.unit - palms.dot(up) - .095))
         for hand, sign in (("Left",1),("Right",-1)):
-            grip = rig.origin + side*(sign*.18*rig.unit) + front*(.015*rig.unit)
+            grip = rig.origin + side*(sign*.5) + front*(.015*rig.unit)
             grip += up*((rest["Hips"]-rig.origin).dot(up)+.09*rig.unit)
-            rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",grip,-front + side*(sign*.45))
+            aim_handle(rig,hand,grip,front*sign,-up+front*.28,.040,-front+side*(sign*.45))
+    elif exercise=="STOPIEN":
+        # Lead foot plants first, then the trailing foot. Reverse on descent.
+        u=phase if phase<.5 else 1.-phase
+        def ease(x):
+            x=min(1.,max(0.,x))
+            return x*x*(3.-2.*x)
+        body=ease((u-.065)/.39)
+        rig.shift(front*(.32*body)+up*(.2*body-.045))
+        for hand,delay in (("Left",0.),("Right",.235)):
+            t=min(1.,max(0.,(u-delay)/.235))
+            foot=rest[hand+"Foot"]+front*(.32*ease((t-.18)/.8))
+            foot+=up*(.20*ease(t/.72)+.10*math.sin(math.pi*t))
+            rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",foot,front)
+            rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
     else:
         ground = min(rest[s+"Foot"].dot(up) for s in ("Left","Right"))
-        rise = .13*rig.unit if exercise == "STOPIEN" else 0
-        if rise:
-            rise *= (1-math.cos(2*math.pi*phase))*.5
-        rig.shift(up*(ground + rise - foot_level()))
+        rig.shift(up*(ground-foot_level()))
+    if exercise=="HANTLE":
+        # Transfer load toward the working arm. Keep both feet planted and
+        # counterbalance with the thorax and the free shoulder.
+        pulse=(1-math.cos(2*math.pi*phase))*.5
+        rig.shift(side*(-.018*rig.unit*pulse))
+        for name,angle in (("Spine",3.),("Spine1",2.),("Spine2",2.)):
+            if name in rig.bones:
+                b=rig.bones[name]
+                m=rig.world@b.matrix
+                q=Quaternion(up, math.radians(angle)*pulse)@Quaternion(front, math.radians(1.3)*pulse)
+                changed=q.to_matrix().to_4x4()@m
+                changed.translation=m.translation
+                b.matrix=rig.inverse@changed
+                bpy.context.view_layer.update()
+        for hand,sign in (("Left",1),("Right",-1)):
+            goal=rest[hand+"Foot"]+side*(sign*.025*rig.unit)+front*(sign*.044*rig.unit)
+            rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",goal,front)
+            rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
+    if exercise=="KETTLEBELL":
+        for hand, sign in (("Left",1),("Right",-1)):
+            target=rig.origin+side*(sign*.18)+front*.07
+            target+=up*(rest[hand+"Foot"]-rig.origin).dot(up)
+            rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",target,front)
+            rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
     # Fixed grip on handlebars and sled. Stay within reach on the measured rig.
     if exercise == "PRZECIAGANIE":
         center = (rig.point("LeftHand") + rig.point("RightHand"))*.5
         for hand, sign in (("Left",1),("Right",-1)):
-            grip = center + (front*.088 + side*.016)*sign*rig.unit
-            rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",grip,-up+side*(sign*.5))
+            grip = center + front*(sign*.08*rig.unit)
+            aim_handle(rig,hand,grip,front*sign,up+side*sign*.35,.030,-up+side*(sign*.5))
     if exercise in ("ROWER","SANIE"):
         for hand,sign in (("Left",1),("Right",-1)):
-            grip = rig.origin + rig.side*(sign*.15*rig.unit)
-            grip += front*((.41 if exercise=="ROWER" else .55)*rig.unit)
-            grip += up*((.64 if exercise=="ROWER" else .70)*rig.unit)
-            rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",grip,-up+side*(sign*.5))
+            if exercise=="ROWER":
+                grip=rig.point("Hips")+front*.951+up*.116+side*(sign*.35)
+                aim_handle(rig,hand,grip,side*sign,front-up*.25,.021,-up+side*(sign*.45))
+            else:
+                grip=rig.origin+side*(sign*.24)+front*.84+up*1.07
+                aim_handle(rig,hand,grip,up*sign,front,.022,-up+side*(sign*.5))
+    exercise_grip(rig,exercise,phase)
 
 
 def bake_stations(rig, rows, matrices, indices, output, write_clip):
@@ -121,14 +161,32 @@ def bake_stations(rig, rows, matrices, indices, output, write_clip):
         rest = {n:rig.point(n).copy() for n in rig.bones}
         rig.obj.animation_data.action = bpy.data.actions.new(name)
         samples = []
+        grip_arcs = []
+        shaft_heights = []
         for f in range(frames+1):
             rig.reset()
             station_pose(rig,exercise,f/frames,rest)
             samples.append([rig.point(n).copy() for n in ("LeftHand","RightHand","LeftFoot","RightFoot","Hips","Head")])
+            if exercise in ("HANTLE","WYCISKANIE"):
+                radius = .0192 if exercise=="WYCISKANIE" else .021
+                right, arc = check_loaded_grip(rig,"Right",radius)
+                grip_arcs.append(arc)
+                if exercise=="WYCISKANIE":
+                    left, arc = check_loaded_grip(rig,"Left",radius)
+                    grip_arcs.append(arc)
+                    if abs((left-right).length-.386*rig.unit)>.003 or abs((left-right).dot(rig.up))>.003:
+                        raise ValueError(f"{name}: hands are off the bar at frame {f}")
+                    shaft_heights.append(((left+right)*.5).dot(rig.up))
             rig.keys(f)
         motion = max((a-b).length for sample in samples for a,b in zip(sample,samples[0]))/rig.unit
         closure = max((a-b).length for a,b in zip(samples[-1],samples[0]))/rig.unit
         if not math.isfinite(motion) or motion < .025 or closure > .012:
             raise ValueError(f"{name}: motion={motion} closure={closure}")
+        if grip_arcs:
+            print(f"CAMP_GRIP {name} minimum_finger_wrap_degrees={min(grip_arcs):.1f}")
+        if shaft_heights and max(shaft_heights)-min(shaft_heights)<.24*rig.unit:
+            raise ValueError(f"{name}: incomplete bar travel")
+        if exercise=="HANTLE" and max((sample[5]-samples[0][5]).length for sample in samples)<.025*rig.unit:
+            raise ValueError(f"{name}: torso stayed rigid during the curl")
         write_clip(Path(output)/(name+".bytes"),rig,rows,matrices,indices,name,frames)
         print(f"CAMP_EXERCISE {name} frames={frames+1} motion={motion:.3f} closure={closure:.4f}")

@@ -64,7 +64,7 @@ class PullUp(unittest.TestCase):
         for token in ("SrodekChwytuDrazka()", "orientacjaPozyDrazka", "PowierzchniaDrazka", "gracz.body.enabled = !Drazek", "GUI.enabled&&BraxDotyk.Klik(obszar)", "if(!SprawdzWysokiDrazek())continue;"):
             self.assertIn(token,s)
         generator=(Path(__file__).resolve().parents[3]/"unity-tools/oboz/animacje/blender/drazek_i_lina.py").read_text("utf8")
-        for token in ("rise = center.dot(rig.up) + vertical - chin.dot(rig.up)", "pullup_chin_clearance", "math.radians(150)", "chin_above_wrist_mm", "hang_elbow_deg", 'for finger in ("Index", "Middle", "Ring", "Pinky")'):
+        for token in ("rise = center.dot(rig.up) + vertical - chin.dot(rig.up)", "pullup_chin_clearance", "math.radians(150)", "chin_above_wrist_mm", "hang_elbow_deg", """cylinder(rig,side,-rig.side*sign"""):
             self.assertIn(token,generator)
         self.assertNotIn("rig.reach * .6 * travel",generator)
 if __name__=="__main__": unittest.main()
