@@ -39,6 +39,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     string campPadPose;
     float campPadSeconds;
     Vector3 campRigScale=Vector3.one;
+    readonly System.Collections.Generic.Dictionary<string,Quaternion> campPadFacing=new System.Collections.Generic.Dictionary<string,Quaternion>();
     Renderer[] rendery; bool widoczna = true;
     // Wydajność (właściciel 1.12: „gra muli”): siatka Areny ma ogromne granice (nie znika poza kadrem), więc daleko od
     // Braxa Nyxa nie jest rysowana ani animowana. 70 jednostek ≈ 54 m — z dalszej odległości i tak jej nie widać za halą.
@@ -236,7 +237,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         // Reapply a fresh base pose every frame before the pad IK, so arm
         // corrections never accumulate from the previous frame.
         string cel = jednorazowa ?? (KroczyZTarczami && postac.FindAction("ADVENTURE_WALK") != null
-            ? "ADVENTURE_WALK" : postac.FindAction("IDLE") != null ? "IDLE" : "PREFIGHT_IDLE");
+            ? "ADVENTURE_WALK" : HasClip("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE");
         var data=postac.FindAction(cel);
         if(data==null || !data.clip || data.clip.length<=0f)return;
         if(campPadPose!=cel){campPadPose=cel;campPadSeconds=0f;}
@@ -251,7 +252,28 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         poza.transform.localPosition=Vector3.zero;
         poza.transform.localRotation=Quaternion.identity;
         poza.transform.localScale=campRigScale;
+        // Align the actual imported skeleton, not only its GameObject.
+        if(!campPadFacing.TryGetValue(cel,out var facing))
+        {
+            var left=Kosc("mixamorigLeftArm");var right=Kosc("mixamorigRightArm");
+            var parent=poza.transform.parent;
+            if(left&&right&&parent)
+            {
+                Vector3 side=parent.InverseTransformDirection(right.position-left.position);side.y=0f;
+                Vector3 forward=parent.InverseTransformDirection(transform.forward);forward.y=0f;
+                if(side.sqrMagnitude>.0001f&&forward.sqrMagnitude>.0001f)
+                {
+                    facing=Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.Cross(side,Vector3.up),forward,Vector3.up),Vector3.up);
+                    campPadFacing[cel]=facing;
+                }
+                else facing=Quaternion.identity;
+            }
+            else facing=Quaternion.identity;
+        }
+        poza.transform.localRotation=facing;
     }
+
+    public void OdswiezPozeTarcz(){if(NaLapach)PozaNaLapach(0f);}
 
     /// <summary>Tarcze (1.12 noc): pozycja Nyxy na macie prowadzona przez scenę treningu (krok bliżej przy haku).</summary>
     public void UstawNaMacie(Vector3 pozycja, Quaternion obrot) { if (NaLapach) { transform.position = pozycja; transform.rotation = obrot; } }
