@@ -71,6 +71,10 @@ public static class BraxChampionsNabrzezeMorze
         r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off;
         r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
         GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.OccludeeStatic);
+        // 5.12 (owner: "fale są w kwadraty, jak te fale na plażę wlatują"): the 2 m water cut off pixel by pixel where the sand
+        // stands higher than the wave, and the fine water of the run-up over its sand (BraxChampionsPlaza.WodaWbiegania)
+        mat.EnableKeyword("_PLYCIZNA"); mat.SetFloat("_Krata", 0f); EditorUtility.SetDirty(mat);
+        BraxChampionsPlaza.WodaWbiegania(g, pole, mat, "WILLA 3 | płycizna: wbieganie fal", "morze_nabrzeze_plycizna");
         Trojkaty = t.Count / 3;
         Debug.Log("MISTRZOWIE_NABRZEZE_MORZE field=" + BraxChampionsWyspaMorze.PoleN + "x" + BraxChampionsWyspaMorze.PoleN + " window=(" + d.x0 + "," + d.z0 + ")-(" + d.x1 + "," + Gora +
                   ") waterline=" + pole.Odcinki + " landTexels=" + pole.komorekLadu + " triangles=" + Trojkaty + " dryCells=" + dry + " (owner 24.11: the private beach's real waves)");

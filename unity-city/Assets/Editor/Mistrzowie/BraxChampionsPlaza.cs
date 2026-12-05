@@ -12,7 +12,8 @@ using UnityEngine;
 //   - the sea (ChampionsMorze): its shore field (BraxChampionsMorzeBrzeg, an RGHalf texture), waves to the shore, surf,
 //     run-up with a foam lip, clear turquoise shallows over the sand, blue farther out;
 //   - the shallows over the wet sand (płycizna): the sea's meshes stop at the sand's outer edge, so the run-up had no water
-//     to climb with - a copy of each wet-sand mesh at the sea level, with the sea's material, is the water it climbs with;
+//     to climb with - (5.12) a fine grid at the sea level over every place the run-up reaches (WodaWbiegania), drawn with
+//     a copy of the sea's material that cuts the water off where the sand stands higher than the wave, pixel by pixel;
 //   - the old static foam strip goes (the sea draws its own foam, moving with the waves).
 public static class BraxChampionsPlaza
 {
@@ -170,17 +171,47 @@ public static class BraxChampionsPlaza
         return c;
     }
 
-    // the water the run-up climbs with: the wet sand's mesh at the sea level (the sea's own meshes stop at the sand's edge)
-    public static Mesh Plycizna(Mesh piasek, float sea)
+    // 5.12 (owner after APK 88: "woda, fale są w kwadraty, jak te fale na plażę wlatują"): the water the run-up climbs with.
+    // It was a copy of the wet sand's mesh at the sea level - corners every 3 units, so the 2-unit front of each run-up was
+    // drawn in squares and triangles, and it ended 2.6 units over the waterline while the run-up climbs 7.6 (the water
+    // stopped on a straight line). Now: a 0.7-unit grid over the whole reach of the run-up (BraxChampionsMorzeBrzeg.Plycizna:
+    // 6 units out under the sea's own edge, in to where the sand stands Wbieganie + 4 cm over the sea), in pieces of 160
+    // units along the shore, drawn with a copy of the sea's material (ChampionsMorze _PLYCIZNA): its corners at the highest
+    // water within one cell, the water cut off pixel by pixel where the sand stands higher than the wave, so the run-up's
+    // edge and its foam lip follow the wave, not the triangles.
+    public const float KrokWbiegania = .7f, ZakladkaWbiegania = 6f;
+    public static int TrojkatyWbiegania;
+    public static void WodaWbiegania(Transform parent, BraxChampionsMorzeBrzeg pole, Material morze, string nazwa, string plik)
     {
-        var v = piasek.vertices;
-        for (int i = 0; i < v.Length; i++) v[i].y = sea;
-        var mesh = new Mesh { name = piasek.name + " plycizna", indexFormat = piasek.indexFormat };
-        mesh.vertices = v; mesh.triangles = piasek.triangles;
-        mesh.RecalculateNormals(); mesh.RecalculateBounds();
-        var b = mesh.bounds; b.Expand(new Vector3(0f, 1f, 0f)); mesh.bounds = b;
-        Plycizny++;
-        return mesh;
+        if (pole == null || !morze) return;
+        var mat = new Material(morze) { name = morze.name + " | płycizna: wbieganie fal" };
+        mat.EnableKeyword("_PLYCIZNA"); mat.SetFloat("_Krata", KrokWbiegania);
+        string matPath = Output + "/Materials/" + plik + ".mat";
+        Directory.CreateDirectory(Output + "/Materials"); Directory.CreateDirectory(Output + "/Meshes");
+        AssetDatabase.DeleteAsset(matPath); AssetDatabase.CreateAsset(mat, matPath);
+        var root = new GameObject(nazwa).transform; root.SetParent(parent, false);
+        int kawalki = 0;
+        for (float xa = pole.x0; xa < pole.x1; xa += 160f)
+        {
+            var v = new List<Vector3>(); var t = new List<int>();
+            if (pole.Plycizna(KrokWbiegania, 30f, Wbieganie + .04f, ZakladkaWbiegania, xa, xa + 160f, v, t) == 0) continue;
+            var mesh = new Mesh { name = plik + " " + kawalki, indexFormat = v.Count > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            var n = new Vector3[v.Count]; for (int i = 0; i < n.Length; i++) n[i] = Vector3.up; mesh.normals = n;
+            mesh.RecalculateBounds(); var b = mesh.bounds; b.Expand(new Vector3(0f, 1f, 0f)); mesh.bounds = b;   // lifted by the run-up
+            string path = Output + "/Meshes/" + plik + "_" + kawalki + ".asset";
+            AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(mesh, path);
+            var o = new GameObject(nazwa + " " + kawalki); o.transform.SetParent(root, false);
+            o.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            GameObjectUtility.SetStaticEditorFlags(o, StaticEditorFlags.OccludeeStatic);
+            kawalki++; TrojkatyWbiegania += t.Count / 3;
+        }
+        Plycizny += kawalki;
+        Debug.Log("A1_PLAZA_WBIEGANIE " + nazwa + " pieces=" + kawalki + " triangles=" + TrojkatyWbiegania + " grid=" + KrokWbiegania + " overlap=" + ZakladkaWbiegania +
+                  " (owner 5.12: the run-up's water followed the triangles - squares)");
+        if (kawalki == 0) BraxBuildQuality.Warn("DO POPRAWKI A1_PLAZA_WBIEGANIE " + nazwa + ": no place the run-up reaches - the waves stop at the sea's edge");
     }
 }
 

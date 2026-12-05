@@ -321,15 +321,10 @@ public static class BraxChampionsFoundation
                 else {r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;}
                 GameObjectUtility.SetStaticEditorFlags(o,StaticEditorFlags.OccludeeStatic);
                 report.meshes++;report.triangles+=tri.Length/3;
-                if(m.role=="sand_wet")
-                {
-                    // the water the run-up climbs with over this wet sand (the sea's meshes stop at the sand's edge)
-                    var shallow=Save(BraxChampionsPlaza.Plycizna(mesh,seaLevel),Output+"/Meshes/"+m.id+"_plycizna.asset");
-                    var so=new GameObject(m.id+" plycizna");so.transform.SetParent(root,false);so.AddComponent<MeshFilter>().sharedMesh=shallow;
-                    var sr=so.AddComponent<MeshRenderer>();sr.sharedMaterial=materials["sea"];sr.shadowCastingMode=ShadowCastingMode.Off;sr.receiveShadows=false;
-                    GameObjectUtility.SetStaticEditorFlags(so,StaticEditorFlags.OccludeeStatic);
-                }
             }
+            // the water the run-up climbs with (the sea's meshes stop at the sand's edge): 5.12 a fine grid over the run-up's
+            // whole reach, the water cut off where the sand stands higher than the wave (BraxChampionsPlaza.WodaWbiegania)
+            BraxChampionsPlaza.WodaWbiegania(root,BraxChampionsPlaza.PoleMiasta,materials["sea"],"PLAŻA | płycizna: wbieganie fal","morze_plycizna");
             Debug.Log("A1_PLAZA shallows="+BraxChampionsPlaza.Plycizny+" foamStripsReplaced="+foamStrips+" sand=ChampionsPiasek sea=ChampionsMorze");
             // (owner 2.12 04:05 "jest tafla, taka kurwa pasek ... A pod spodem nie ma nic?") the sea's bed, the quay walls to it
             // and swimming in the sea (BraxChampionsDnoMorza)

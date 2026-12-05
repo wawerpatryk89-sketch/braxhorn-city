@@ -99,10 +99,11 @@ class Morze(unittest.TestCase):
         self.assertIn("var tex = new Texture2D(pole.w, pole.h, TextureFormat.RGHalf, false, true)", PLAZA)
         self.assertIn("wrapMode = TextureWrapMode.Clamp", PLAZA)
         self.assertIn('materials["sea"]=BraxChampionsPlaza.Morze(d.meshes,seaLevel);', FUND)
-        self.assertIn("var shallow=Save(BraxChampionsPlaza.Plycizna(mesh,seaLevel)", FUND)     # the water the run-up climbs with
-        self.assertIn("sr.sharedMaterial=materials[\"sea\"];sr.shadowCastingMode=ShadowCastingMode.Off;", FUND)
+        # the water the run-up climbs with (5.12: a fine grid over its whole reach, WodaWbiegania below)
+        self.assertIn('BraxChampionsPlaza.WodaWbiegania(root,BraxChampionsPlaza.PoleMiasta,materials["sea"],"PLAŻA | płycizna: wbieganie fal","morze_plycizna");', FUND)
+        self.assertIn("r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;", PLAZA)
         self.assertIn('if(m.role=="foam"){foamStrips++;continue;}', FUND)                       # the static strip is replaced
-        self.assertIn("for (int i = 0; i < v.Length; i++) v[i].y = sea;", PLAZA)
+        self.assertIn("v.Add(new Vector3(x0 + (c0 + c) * krok, sea, z0 + r * krok));", BRZEG)   # at the sea level
 
     def test_wave_numbers_agree(self):
         f = re.search(r'_Fala \("[^"]*", Vector\) = \(([\d.]+),([\d.]+),([\d.]+),([\d.]+)\)', MORZE).groups()
@@ -113,11 +114,12 @@ class Morze(unittest.TestCase):
 
     def test_runs_up_and_drains(self):
         self.assertIn("float run = smoothstep(0, .10, p) * (1 - smoothstep(.10, .80, p));", MORZE)
-        self.assertIn("w.y += _Fala.z * env * run + swell;", MORZE)
-        self.assertIn("float front = (1 - smoothstep(0, lipW, depth)) * smoothstep(.15, .5, i.run)", MORZE)
+        self.assertIn("w.y += _Fala.z * run + swell;", MORZE)
+        self.assertIn("return run * (1 - smoothstep(0, _Fala.w, d)) * Boki(w);", MORZE)
+        self.assertIn("float front = (1 - smoothstep(0, lipW, depth)) * smoothstep(.15, .5, runPx)", MORZE)
 
     def test_clear_water_shows_the_sand(self):
-        self.assertIn("float depth = max(i.world.y - f.y, 0);", MORZE)                          # the bed from the field
+        self.assertIn("float depth = max(lvl - f.y, 0);", MORZE)                                # the bed from the field
         self.assertIn("float3 water = lerp(bed * T, sc, murk);", MORZE)
         self.assertIn("float3 T = exp(-depth * _Pochlanianie.rgb);", MORZE)
 
@@ -151,6 +153,48 @@ class Morze(unittest.TestCase):
         self.assertIn("new BraxChampionsMorzeBrzeg(sx0 - 8f, sz0 - 8f, sx1 + 8f, sz1 + 40f, 1024, 512, sea)", (TOOLS / "morze_sim/Program.cs").read_text(encoding="utf-8"))
         self.assertIn("new BraxChampionsMorzeBrzeg(sx0 - 8f, sz0 - 8f, sx1 + 8f, sz1 + 40f, PoleW, PoleH, sea)", PLAZA)
         self.assertIn("public const int PoleW = 1024, PoleH = 512;", PLAZA)
+
+    def test_run_up_follows_the_wave_not_the_triangles_20261205(self):
+        # 5.12 (owner after APK 88: "woda, fale są w kwadraty, jak te fale na plażę wlatują")
+        self.assertIn("float lvl = _Poziom + _Fala.z * runPx;", MORZE)                        # the level worked out per pixel
+        self.assertIn("float runPx = Wbieg(d, w);", MORZE)
+        self.assertNotIn("i.run", MORZE)
+        self.assertIn("#pragma shader_feature_local _PLYCIZNA", MORZE)
+        self.assertIn("clip(lvl - f.y);", MORZE)
+        self.assertLess(MORZE.index("clip(lvl - f.y);"), MORZE.index("float depth = max(lvl - f.y, 0);"))
+        self.assertIn("run = max(run, max(Wbieg(d - _Krata, w.xz), Wbieg(d + _Krata, w.xz)));", MORZE)   # corners never under the wave
+        self.assertIn('mat.EnableKeyword("_PLYCIZNA"); mat.SetFloat("_Krata", KrokWbiegania);', PLAZA)
+        self.assertNotIn("public static Mesh Plycizna(Mesh piasek, float sea)", PLAZA)          # not the wet sand's coarse mesh
+        self.assertNotIn("Plycizna(mesh,seaLevel)", FUND)
+        self.assertIn("w.y += _Krata > 0 ? .015 : 0;", MORZE)                                    # the islands' water meets the far sea flush
+        for f in ("BraxChampionsWyspaMorze.cs", "BraxChampionsNabrzezeMorze.cs"):
+            src = (ED / f).read_text(encoding="utf-8")
+            self.assertIn('mat.EnableKeyword("_PLYCIZNA"); mat.SetFloat("_Krata", 0f); EditorUtility.SetDirty(mat);', src)
+            self.assertIn("BraxChampionsPlaza.WodaWbiegania(g, pole, mat,", src)
+
+    def test_run_up_water_reaches_the_sea_edge_and_the_top_20261205(self):
+        # the city beach as legacy_foundation lays it (port_layout.shoreline / beach_height): the sea's meshes start at the
+        # sand's outer edge, the waterline lies ~3 units in from it, the run-up climbs to the sand at the sea + Wbieganie
+        import math
+        src = (TOOLS / "port_layout.py").read_text(encoding="utf-8")
+        ns = {"math": math}
+        exec(re.search(r"def smoothstep.*?(?=\ndef shoreline)", src, re.S).group(0), ns)
+        exec(re.search(r"def shoreline.*?(?=\ndef pier)", src, re.S).group(0), ns)
+        ns["SHORE_BACK"] = float(re.search(r"SHORE_BACK=(-?[\d.]+)", src).group(1))
+        sea = float(re.search(r"SEA_LEVEL=(-?[\d.]+)", src).group(1))
+        k = 1.2944
+        krok, zakl = const(PLAZA, "KrokWbiegania"), const(PLAZA, "ZakladkaWbiegania")
+        run_up = const(PLAZA, "Wbieganie")
+        self.assertIn("pole.Plycizna(KrokWbiegania, 30f, Wbieganie + .04f, ZakladkaWbiegania, xa, xa + 160f, v, t)", PLAZA)
+        for x in (120.0, 300.0, 420.0, 650.0):
+            s = ns["shoreline"](x); back = ns["SHORE_BACK"]
+            zs = [back - (back - s) * i / 4000 for i in range(4001)]
+            wl = next(a for a, b in zip(zs, zs[1:]) if (ns["beach_height"](x, a) - sea) * (ns["beach_height"](x, b) - sea) <= 0)
+            top = next(z for z in zs if ns["beach_height"](x, z) < sea + (run_up + .04) / k)
+            edge_d = (wl - s) * k                                                     # the sea mesh's edge, out from the waterline
+            self.assertLess(edge_d + 1.5, zakl, x)                                    # under the sea's own edge: no gap at the seam
+            self.assertGreater((top - wl) * k, 6.0, x)                                # the run-up's reach (the old water: 2.6 units)
+            self.assertLess(krok, 2.0 / 2, x)                                         # two corners or more across the 2-unit front
 
     def test_new_files_have_their_own_guids(self):
         seen = set()

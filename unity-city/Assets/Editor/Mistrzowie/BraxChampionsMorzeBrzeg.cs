@@ -104,6 +104,57 @@ public sealed class BraxChampionsMorzeBrzeg
         return wynik;
     }
 
+    /// <summary>5.12: the field as the sea shader reads it - bilinear between the texel centres, clamped at the rim.</summary>
+    public void Probka(float x, float z, out float dd, out float bed)
+    {
+        float fx = (x - x0) / cw - .5f, fz = (z - z0) / ch - .5f;
+        int ix = (int)Math.Floor(fx), iz = (int)Math.Floor(fz); float tx = fx - ix, tz = fz - iz;
+        int ixa = Math.Max(0, Math.Min(w - 1, ix)), ixb = Math.Max(0, Math.Min(w - 1, ix + 1));
+        int iza = Math.Max(0, Math.Min(h - 1, iz)), izb = Math.Max(0, Math.Min(h - 1, iz + 1));
+        int a = iza * w + ixa, b = iza * w + ixb, c = izb * w + ixa, e = izb * w + ixb;
+        dd = (d[a] * (1 - tx) + d[b] * tx) * (1 - tz) + (d[c] * (1 - tx) + d[e] * tx) * tz;
+        bed = (dno[a] * (1 - tx) + dno[b] * tx) * (1 - tz) + (dno[c] * (1 - tx) + dno[e] * tx) * tz;
+    }
+
+    /// <summary>5.12 (owner after APK 88: "woda, fale są w kwadraty, jak te fale na plażę wlatują"): the water the run-up
+    /// climbs with, a fine grid at the sea level (krok units) over every corner the run-up can reach - from zakladka units out
+    /// over the sea (under the sea's own edge, no gap at the seam) to where the sand stands nadMorzem over the sea, at most
+    /// zasieg units inland. The old shallows were the wet sand's own mesh: corners every 3 units (the run-up's front is 2
+    /// units wide - drawn as squares and triangles) and its top edge 2.6 units over the waterline (the run-up climbs 7.6:
+    /// the water stopped on a straight line). Columns [xa, xb) of one grid: pieces share their edges' vertices. Returns cells.</summary>
+    public int Plycizna(float krok, float zasieg, float nadMorzem, float zakladka, float xa, float xb, List<Vector3> v, List<int> t)
+    {
+        int c0 = Math.Max(0, (int)Math.Floor((xa - x0) / krok));
+        int c1 = Math.Min((int)Math.Floor((x1 - x0) / krok), (int)Math.Ceiling((xb - x0) / krok));
+        int rows = (int)Math.Floor((z1 - z0) / krok);
+        if (c1 <= c0 || rows < 1) return 0;
+        int nc = c1 - c0 + 1, nr = rows + 1;
+        var mokry = new bool[nc * nr]; var idx = new int[nc * nr];
+        for (int r = 0; r < nr; r++)
+            for (int c = 0; c < nc; c++)
+            {
+                Probka(x0 + (c0 + c) * krok, z0 + r * krok, out float dd, out float bed);
+                mokry[r * nc + c] = dd <= zakladka && dd >= -zasieg && (dd >= 0f || bed < sea + nadMorzem);
+                idx[r * nc + c] = -1;
+            }
+        int Wierzcholek(int c, int r)
+        {
+            int i = r * nc + c;
+            if (idx[i] < 0) { idx[i] = v.Count; v.Add(new Vector3(x0 + (c0 + c) * krok, sea, z0 + r * krok)); }
+            return idx[i];
+        }
+        int cells = 0;
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c + 1 < nc; c++)
+            {
+                if (!(mokry[r * nc + c] || mokry[r * nc + c + 1] || mokry[(r + 1) * nc + c] || mokry[(r + 1) * nc + c + 1])) continue;
+                int a = Wierzcholek(c, r), b = Wierzcholek(c + 1, r), e = Wierzcholek(c + 1, r + 1), f = Wierzcholek(c, r + 1);
+                t.Add(a); t.Add(f); t.Add(e); t.Add(a); t.Add(e); t.Add(b);        // facing up, as the foundation's sea quads
+                cells++;
+            }
+        return cells;
+    }
+
     public void Licz()
     {
         int n = odcinki.Count;

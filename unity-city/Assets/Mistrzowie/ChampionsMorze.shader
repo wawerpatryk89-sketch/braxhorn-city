@@ -21,6 +21,11 @@
 // (koniec regularnej kratki błysków, jak w basenach), a z odległością morze staje się matowe tak jak prawdziwe: fale
 // drobniejsze od piksela znikają, więc ich szorstkość przechodzi w rozmyte odbicie nieba i szeroką, srebrną drogę słońca
 // (zamiast płaskiego lustra z jedną kropką słońca).
+// 5.12 (właściciel po APK 88: "woda, fale są w kwadraty, jak te fale na plażę wlatują"): poziom wody przy brzegu (wbieganie)
+// liczony dla każdego piksela, nie z rogów trójkątów (czoło fali ma 2 j., rogi siatki były co 3 j. - kwadraty i trójkąty);
+// płycizna (_PLYCIZNA, BraxChampionsPlaza.WodaWbiegania: gęsta siatka nad całym zasięgiem wbiegania) stoi rogami na
+// najwyższej wodzie w swojej kratce i odcina wodę piksel po pikselu tam, gdzie piasek jest wyżej niż fala - brzeg wody
+// i warga piany idą za falą.
 Shader "Braxhorn/ChampionsMorze"
 {
     Properties
@@ -42,6 +47,7 @@ Shader "Braxhorn/ChampionsMorze"
         _Przyboj ("Przybój: od, do (j. od brzegu)", Vector) = (52,36,0,0)
         _WzdluzZ ("Fale różne wzdłuż z (wyspa: brzeg z każdej strony)", Float) = 0
         _Boki ("Przybój gaśnie przy bokach x pola (j.; 0 = bez)", Float) = 0
+        _Krata ("Płycizna: krok jej siatki (j.; 0 = morze)", Float) = 0
         _SkyHorizon ("Niebo przy horyzoncie bez sondy", Color) = (0.62,0.70,0.78,1)
         _SkyZenith ("Niebo w zenicie bez sondy", Color) = (0.36,0.52,0.72,1)
         _SkyPanorama ("Niebo: panorama regionu (szer.-dł., HDR, jak skybox)", 2D) = "black" {}
@@ -63,12 +69,13 @@ Shader "Braxhorn/ChampionsMorze"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
+            #pragma shader_feature_local _PLYCIZNA
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
 
             sampler2D _Brzeg, _Szum, _Dno;
             float4 _BrzegRect, _DnoTint, _Plytka, _Srednia, _Gleboka, _Pochlanianie, _Fala, _Przyboj;
-            float _Poziom, _DnoKafel, _Metnosc, _Odbicie, _WzdluzZ, _Boki;
+            float _Poziom, _DnoKafel, _Metnosc, _Odbicie, _WzdluzZ, _Boki, _Krata;
             half4 _SkyHorizon, _SkyZenith;
             sampler2D _SkyPanorama; float _SkyRotation, _SkyExposure, _HasSky;
 
@@ -109,22 +116,32 @@ Shader "Braxhorn/ChampionsMorze"
                 float u = (w.x - _BrzegRect.x) * _BrzegRect.z;
                 return _Boki > 0 ? smoothstep(0, _Boki, min(u, 1 - u) / _BrzegRect.z) : 1;
             }
+            // the run-up at a point (0..1 of _Fala.z over the sea): the water at the shore rises fast after a wave comes in
+            // and drains slowly; full over the sand (the sand's height stops it), fading out to the open sea
+            float Wbieg(float d, float2 w)
+            {
+                float p = frac(d / _Fala.x + _Time.y / _Fala.y + Faza(w));
+                float run = smoothstep(0, .10, p) * (1 - smoothstep(.10, .80, p));
+                return run * (1 - smoothstep(0, _Fala.w, d)) * Boki(w);
+            }
 
             v2f vert(appdata v)
             {
                 v2f o;
                 float3 w = mul(unity_ObjectToWorld, v.vertex).xyz;
                 float d = Pole(w.xz, 0).x;
-                float p = frac(d / _Fala.x + _Time.y / _Fala.y + Faza(w.xz));
-                // the run-up: the water at the shore rises fast after a wave comes in and drains slowly
-                float run = smoothstep(0, .10, p) * (1 - smoothstep(.10, .80, p));
-                float env = 1 - smoothstep(0, _Fala.w, d);
-                env *= Boki(w.xz);
+                float run = Wbieg(d, w.xz);
+                #ifdef _PLYCIZNA
+                // the shallows' corners at the highest water within one cell of them (the pixels cut the water off below),
+                // 1.5 cm over it (the islands' own 2 m water, _Krata 0, only cut: its rim meets the far sea edge to edge)
+                run = max(run, max(Wbieg(d - _Krata, w.xz), Wbieg(d + _Krata, w.xz)));
+                w.y += _Krata > 0 ? .015 : 0;
+                #endif
                 float swell = (sin(dot(w.xz, float2(.034, .021)) - _Time.y * .65) * .06
                              + sin(dot(w.xz, float2(-.013, .041)) - _Time.y * .92) * .04) * smoothstep(15, 60, d) * Rant(w.xz);
-                w.y += _Fala.z * env * run + swell;
+                w.y += _Fala.z * run + swell;
                 o.world = w;
-                o.run = run * env;
+                o.run = run;
                 o.pos = mul(UNITY_MATRIX_VP, float4(w, 1));
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
@@ -174,7 +191,13 @@ Shader "Braxhorn/ChampionsMorze"
                 }
                 float2 f = Pole(w, 0);
                 float d = f.x;
-                float depth = max(i.world.y - f.y, 0);
+                // the water's level at this pixel (the run-up worked out here, not between the mesh's corners)
+                float runPx = Wbieg(d, w);
+                float lvl = _Poziom + _Fala.z * runPx;
+                #ifdef _PLYCIZNA
+                clip(lvl - f.y);                       // the sand stands higher than the wave here: the sand
+                #endif
+                float depth = max(lvl - f.y, 0);
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 float3 sun = _LightColor0.rgb, amb = ShadeSH9(float4(0, 1, 0, 1));
                 float ndl = saturate(L.y);
@@ -243,9 +266,9 @@ Shader "Braxhorn/ChampionsMorze"
                 float foam = zone * max(power, near * .85) * (crest * (.70 + .30 * blob) + wash * .95);
                 float edge = (1 - smoothstep(0, .03, depth)) * smoothstep(-.001, .004, depth);
                 float edgeLace = edge * smoothstep(.15, .6, lace + blob * .5);
-                float thin = (1 - smoothstep(0, .07, depth)) * i.run;
+                float thin = (1 - smoothstep(0, .07, depth)) * runPx;
                 float lipW = .010 + .022 * n51.g;
-                float front = (1 - smoothstep(0, lipW, depth)) * smoothstep(.15, .5, i.run) * smoothstep(.05, .45, lace * .7 + blob * .6);
+                float front = (1 - smoothstep(0, lipW, depth)) * smoothstep(.15, .5, runPx) * smoothstep(.05, .45, lace * .7 + blob * .6);
                 foam = saturate(foam + edgeLace + thin * smoothstep(.15, .6, lace * .8 + blob * .5) * .85 + front * .9) * (1 - smoothstep(120, 260, dist));
                 float3 foamC = float3(.96, .97, .95) * (sun * (.6 + .4 * ndl) + amb * .8);
                 col = lerp(col, foamC, foam);

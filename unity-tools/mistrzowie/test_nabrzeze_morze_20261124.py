@@ -105,7 +105,7 @@ class Morze(unittest.TestCase):
     def test_the_surf_fades_at_the_window_s_sides(self):
         self.assertIn('_Boki ("Przybój gaśnie przy bokach x pola (j.; 0 = bez)", Float) = 0', MORZE)
         self.assertIn("return _Boki > 0 ? smoothstep(0, _Boki, min(u, 1 - u) / _BrzegRect.z) : 1;", MORZE)
-        self.assertIn("float env = 1 - smoothstep(0, _Fala.w, d);\n                env *= Boki(w.xz);", MORZE)
+        self.assertIn("return run * (1 - smoothstep(0, _Fala.w, d)) * Boki(w);", MORZE)            # the run-up (5.12: per pixel too)
         self.assertIn("float boki = Boki(w); surf *= boki;", MORZE)
         self.assertIn("zone *= boki;", MORZE)
         self.assertIn('mat.SetFloat("_Boki", Boki * K); EditorUtility.SetDirty(mat);', NAB)

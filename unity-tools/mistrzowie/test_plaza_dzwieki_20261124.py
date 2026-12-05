@@ -46,7 +46,7 @@ class Dzwieki(unittest.TestCase):
 
     def test_each_wave_in_time_with_the_picture(self):
         # the shader's phase: frac(d / length + _Time.y / period + Faza(w)); at the waterline d = 0
-        self.assertIn("float p = frac(d / _Fala.x + _Time.y / _Fala.y + Faza(w.xz));", MORZE)
+        self.assertIn("float p = frac(d / _Fala.x + _Time.y / _Fala.y + Faza(w));", MORZE)         # (5.12: in Wbieg, per pixel too)
         self.assertIn("float Wzdluz(float x) { return sin(x * .0131) * .35 + sin(x * .0047 + 1.7) * .55; }", MORZE)
         self.assertIn("static float Wzdluz(float x) => Mathf.Sin(x * .0131f) * .35f + Mathf.Sin(x * .0047f + 1.7f) * .55f;", GRA)
         self.assertIn("float Faza(float2 w) { return Wzdluz(w.x) + _WzdluzZ * Wzdluz(w.y * 1.13 + 77); }", MORZE)
