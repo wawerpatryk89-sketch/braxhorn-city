@@ -11,6 +11,13 @@ using UnityEngine;
 //    before their own arrival; the field's side fade (_Boki, the seafront) softens them as it softens the surf;
 //  - gulls now and then (6-22 s) over the water near you, from 10-28 units up;
 //  - nothing beyond zasieg (the sources stop); the clips are made once, on a worker thread (BraxChampionsMorzeDzwiek).
+// 5.12 (owner: "Odgłos fal w morzu ... jest zły", "Prawdziwe nagranie fal zrób"): a REAL recording of waves on a beach
+// (Wikimedia Commons, a free licence: Audio/Morze/ATTRIBUTION.txt; fetched by unity-tools/mistrzowie/morze_nagranie.py)
+// when the build has it (nagranie) - the surf's roar is the recording itself, looped without a click (two sources
+// crossfading over 4 s at its end), and each wave heard in time with the picture is one of the recording's own crashes
+// (its loudest moments, found by morze_nagranie.py in its loudness and baked here by the build: uderzeniaNagrania), played
+// from 0.9 s before the crash and faded out after 5.5 s. Without the recording the sounds made in the game, as before.
+// The gulls stay.
 public sealed class BraxChampionsSzumMorza : MonoBehaviour
 {
     public Vector3[] brzeg = new Vector3[0];         // the waterline (world), every ~8 units
@@ -19,13 +26,18 @@ public sealed class BraxChampionsSzumMorza : MonoBehaviour
     public float dlugosc = 20f, okres = 7f;           // the sea's _Fala.x, _Fala.y
     public float zasieg = 170f;                       // heard from up to (units)
     public float glosnosc = .85f;
+    public AudioClip nagranie;                        // 5.12: the real recording (null: the sounds made in the game)
+    public float[] uderzeniaNagrania = new float[0];  // its crashes (s from its start)
 
     static Task<float[][]> praca;
     static AudioClip szumKlip, falaKlip; static AudioClip[] mewyKlipy;
 
-    AudioSource tlo, mewa; AudioSource[] fale; int kolejna;
+    AudioSource tlo, tlo2, mewa; AudioSource[] fale; int kolejna;
+    float[] faleOd, faleDo, faleGlos;
     readonly float[] ostatnia = { -1f, -1f, -1f }; readonly float[] grala = { -99f, -99f, -99f };
     int naj = -1; float szukaj, mewaZa = 8f; bool gra; Vector3 tloPoz; Transform kamera; float kameraSzukaj;
+    float przejscie = -1f; bool drugie;                // the recording's loop: crossfading from one source to the other
+    const float Przenikanie = 4f, PrzedUderzeniem = .9f, DlugoscFali = 5.5f;
 
     void Start()
     {
@@ -33,6 +45,8 @@ public sealed class BraxChampionsSzumMorza : MonoBehaviour
         if (praca == null && szumKlip == null)
             praca = Task.Run(() => new[] { BraxChampionsMorzeDzwiek.Szum(), BraxChampionsMorzeDzwiek.Fala(),
                 BraxChampionsMorzeDzwiek.Mewa(0), BraxChampionsMorzeDzwiek.Mewa(1), BraxChampionsMorzeDzwiek.Mewa(2), BraxChampionsMorzeDzwiek.Mewa(3) });
+        if (nagranie) Debug.Log("MISTRZOWIE_SZUM_MORZA " + name + ": recording " + nagranie.name + " " + nagranie.length.ToString("F0") + " s, crashes " +
+                                (uderzeniaNagrania == null ? 0 : uderzeniaNagrania.Length) + " (owner 5.12: a real recording of the waves)");
     }
 
     static bool Gotowe()
@@ -60,6 +74,14 @@ public sealed class BraxChampionsSzumMorza : MonoBehaviour
     static float Wzdluz(float x) => Mathf.Sin(x * .0131f) * .35f + Mathf.Sin(x * .0047f + 1.7f) * .55f;
     float Faza(Vector3 w) => Wzdluz(w.x) + wzdluzZ * Wzdluz(w.z * 1.13f + 77f);
 
+    bool Prawdziwe => nagranie && uderzeniaNagrania != null && uderzeniaNagrania.Length > 0;
+
+    void Stop()
+    {
+        if (!gra) return;
+        tlo.Stop(); tlo2.Stop(); mewa.Stop(); foreach (var f in fale) f.Stop(); gra = false; przejscie = -1f;
+    }
+
     void Update()
     {
         if (!kamera && Time.unscaledTime >= kameraSzukaj) { kameraSzukaj = Time.unscaledTime + 1f; var c = Camera.main; if (c) kamera = c.transform; }
@@ -78,29 +100,49 @@ public sealed class BraxChampionsSzumMorza : MonoBehaviour
         float od = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(l.x, l.z));
         if (od > zasieg + 20f || !Gotowe())
         {
-            if (gra) { tlo.Stop(); mewa.Stop(); foreach (var f in fale) f.Stop(); gra = false; }
+            Stop();
             return;
         }
+        bool prawdziwe = Prawdziwe;
+        AudioClip szum = prawdziwe ? nagranie : szumKlip;
         if (!tlo)
         {
-            tlo = Zrodlo("szum morza", 18f, zasieg, 140f); tlo.clip = szumKlip; tlo.loop = true; tlo.priority = 64;
+            tlo = Zrodlo("szum morza", 18f, zasieg, 140f); tlo.priority = 64;
+            tlo2 = Zrodlo("szum morza (przenikanie)", 18f, zasieg, 140f); tlo2.priority = 64;
             fale = new AudioSource[4]; for (int k = 0; k < fale.Length; k++) fale[k] = Zrodlo("fala " + k, 12f, zasieg, 90f);
+            faleOd = new float[fale.Length]; faleDo = new float[fale.Length]; faleGlos = new float[fale.Length];
             mewa = Zrodlo("mewy", 15f, zasieg * 1.2f, 30f);
             tloPoz = p;
         }
-        if (!gra)
+        if (!gra || tlo.clip != szum)
         {
-            tlo.transform.position = tloPoz = p;
-            tlo.time = Random.Range(0f, szumKlip.length * .9f); tlo.Play(); gra = true;
+            Stop();
+            tlo.clip = szum; tlo2.clip = szum; tlo.loop = !prawdziwe; tlo2.loop = false; drugie = false;
+            tlo.transform.position = tlo2.transform.position = tloPoz = p;
+            tlo.time = Random.Range(0f, szum.length * (prawdziwe ? .6f : .9f)); tlo.Play(); gra = true;
         }
         // the roar glides along the shore (no jump when the nearest point changes)
         tloPoz = Vector3.MoveTowards(tloPoz, p, 40f * Time.deltaTime);
-        tlo.transform.position = tloPoz;
+        tlo.transform.position = tlo2.transform.position = tloPoz;
         float daleko = 1f - Mathf.SmoothStep(0f, 1f, (od - (zasieg - 30f)) / 50f);                  // no step where it stops
-        tlo.volume = glosnosc * .5f * daleko * (sila.Length == brzeg.Length ? Mathf.Lerp(.5f, 1f, sila[naj]) : 1f);
+        float glosTla = glosnosc * (prawdziwe ? .42f : .5f) * daleko * (sila.Length == brzeg.Length ? Mathf.Lerp(.5f, 1f, sila[naj]) : 1f);
+        if (!prawdziwe) { tlo.volume = glosTla; tlo2.volume = 0f; }
+        else
+        {
+            // the recording looped without a click: near its end the other source starts it again, the two crossfade
+            var a = drugie ? tlo2 : tlo; var b = drugie ? tlo : tlo2;
+            if (przejscie < 0f && a.isPlaying && a.time > szum.length - Przenikanie) { b.time = 0f; b.Play(); przejscie = 0f; }
+            if (przejscie >= 0f)
+            {
+                przejscie += Time.deltaTime; float u = Mathf.Clamp01(przejscie / Przenikanie);
+                a.volume = glosTla * Mathf.Sqrt(1f - u); b.volume = glosTla * Mathf.Sqrt(u);
+                if (u >= 1f) { a.Stop(); drugie = !drugie; przejscie = -1f; }
+            }
+            else { a.volume = glosTla; b.volume = 0f; if (!a.isPlaying) { a.time = 0f; a.Play(); } }
+        }
 
         // the waves reaching the shore, in time with the sea's picture
-        float t = Time.timeSinceLevelLoad, prog = 1f - BraxChampionsMorzeDzwiek.Uderzenie / okres;
+        float t = Time.timeSinceLevelLoad, prog = 1f - (prawdziwe ? PrzedUderzeniem : BraxChampionsMorzeDzwiek.Uderzenie) / okres;
         for (int k = 0; k < 3; k++)
         {
             int i = k == 0 ? naj : k == 1 ? naj - 4 : naj + 4;
@@ -114,10 +156,30 @@ public sealed class BraxChampionsSzumMorza : MonoBehaviour
             grala[k] = t;
             float s = sila.Length == brzeg.Length ? sila[i] : 1f;
             if (s < .05f) continue;
-            var src = fale[kolejna]; kolejna = (kolejna + 1) % fale.Length;
-            src.transform.position = q; src.clip = falaKlip; src.pitch = Random.Range(.94f, 1.06f);
-            src.volume = glosnosc * s * daleko * (k == 0 ? .9f : .45f);
+            int z = kolejna; var src = fale[z]; kolejna = (kolejna + 1) % fale.Length;
+            src.transform.position = q;
+            faleGlos[z] = glosnosc * s * daleko * (k == 0 ? .9f : .45f);
+            if (prawdziwe)
+            {
+                src.clip = nagranie; src.pitch = Random.Range(.97f, 1.03f);
+                src.time = Mathf.Max(0f, uderzeniaNagrania[Random.Range(0, uderzeniaNagrania.Length)] - PrzedUderzeniem);
+                faleOd[z] = Time.unscaledTime; faleDo[z] = Time.unscaledTime + DlugoscFali;
+                src.volume = 0f;
+            }
+            else
+            {
+                src.clip = falaKlip; src.pitch = Random.Range(.94f, 1.06f); src.volume = faleGlos[z];
+                faleOd[z] = faleDo[z] = -1f;
+            }
             src.Play();
+        }
+        // a crash cut from the recording: a short fade in, faded out over its last 0.8 s, then stopped (no click)
+        for (int k = 0; k < fale.Length; k++)
+        {
+            if (faleDo[k] < 0f || !fale[k].isPlaying) continue;
+            float u = Time.unscaledTime;
+            if (u >= faleDo[k]) { fale[k].Stop(); faleDo[k] = -1f; continue; }
+            fale[k].volume = faleGlos[k] * Mathf.Clamp01((u - faleOd[k]) / .06f) * Mathf.Clamp01((faleDo[k] - u) / .8f);
         }
 
         // gulls now and then, over the water near you
@@ -140,6 +202,6 @@ public sealed class BraxChampionsSzumMorza : MonoBehaviour
 
     void OnDisable()
     {
-        if (gra) { tlo.Stop(); mewa.Stop(); foreach (var f in fale) f.Stop(); gra = false; }
+        if (gra && tlo) Stop();
     }
 }

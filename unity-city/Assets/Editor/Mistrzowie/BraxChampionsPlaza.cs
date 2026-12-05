@@ -19,6 +19,8 @@ public static class BraxChampionsPlaza
 {
     const string Output = "Assets/PlayableGenerated/Mistrzowie";
     public const string SzumPath = "Assets/Source/Mistrzowie/Textures/morze_szum.png";
+    public const string NagranieFal = "Assets/Source/Mistrzowie/Audio/Morze/morze_fale.ogg", NagranieJson = "Assets/Source/Mistrzowie/Audio/Morze/morze_fale.json";
+    [Serializable] sealed class ZrodloNagrania { public string title, license; public float[] uderzenia; }
     public const string PiasekDiff = "Assets/Source/Mistrzowie/Textures/plaza_piasek_diff_4k.jpg", PiasekNor = "Assets/Source/Mistrzowie/Textures/plaza_piasek_nor_4k.jpg";
     const string PiasekJson = "Assets/Source/Mistrzowie/plaza-piasek.json";
     // the linear means (the track-free sand as measured by morze_plaza.py on 23.11, Damp Beach Sand on its 2k map; the sand's
@@ -167,7 +169,19 @@ public static class BraxChampionsPlaza
         c.sila = new float[c.brzeg.Length];
         for (int i = 0; i < c.brzeg.Length; i++) c.sila[i] = sila == null ? 1f : Mathf.Clamp01(sila(c.brzeg[i]));
         c.wzdluzZ = wzdluzZ; c.dlugosc = Dlugosc; c.okres = Okres;
-        Debug.Log("MISTRZOWIE_SZUM_MORZA " + nazwa + " points=" + c.brzeg.Length + " waterline=" + pole.Odcinki + " (owner 24.11: the beach's sounds, the waves in time with the picture)");
+        // 5.12 (owner: "Prawdziwe nagranie fal zrób"): the real recording of the waves when it is in the project
+        // (unity-tools/mistrzowie/morze_nagranie.py, a free licence: Audio/Morze/ATTRIBUTION.txt); otherwise the sounds made in the game
+        c.nagranie = File.Exists(NagranieFal) ? AssetDatabase.LoadAssetAtPath<AudioClip>(NagranieFal) : null;
+        if (c.nagranie)
+        {
+            // its crashes (s), found by the script in its loudness (morze_fale.json "uderzenia"); none: the sounds made in the game
+            try { var z = JsonUtility.FromJson<ZrodloNagrania>(File.ReadAllText(NagranieJson)); c.uderzeniaNagrania = z != null && z.uderzenia != null ? z.uderzenia : new float[0]; }
+            catch (Exception e) { c.uderzeniaNagrania = new float[0]; BraxBuildQuality.Warn("DO POPRAWKI SZUM_MORZA_NAGRANIE " + NagranieJson + ": " + e.Message); }
+            if (c.uderzeniaNagrania.Length == 0) { BraxBuildQuality.Warn("DO POPRAWKI SZUM_MORZA_NAGRANIE no crashes in " + NagranieJson + " - the sounds made in the game stay"); c.nagranie = null; }
+        }
+        Debug.Log("MISTRZOWIE_SZUM_MORZA " + nazwa + " points=" + c.brzeg.Length + " waterline=" + pole.Odcinki + " recording=" + (c.nagranie ? NagranieFal : "none (made in the game)") +
+                  " (owner 24.11: the beach's sounds, the waves in time with the picture)");
+        if (!c.nagranie) BraxBuildQuality.Warn("DO POPRAWKI SZUM_MORZA_NAGRANIE " + NagranieFal + " missing - the waves keep the sounds made in the game (morze_nagranie.py)");
         return c;
     }
 
@@ -233,6 +247,25 @@ public sealed class BraxChampionsPlazaPiasekImport : AssetPostprocessor
         var a = t.GetPlatformTextureSettings("Android");
         a.name = "Android"; a.overridden = true; a.maxTextureSize = 2048; a.format = TextureImporterFormat.ASTC_6x6; a.compressionQuality = 100;
         t.SetPlatformTextureSettings(a);
+    }
+}
+
+// 5.12 the real recording of the waves (BraxChampionsSzumMorza): Vorbis, compressed in memory (about 1 MB for its 2 minutes,
+// not 8 MB decompressed), its own rate, loaded with the scene; its crashes come from morze_fale.json
+public sealed class BraxChampionsMorzeNagranieImport : AssetPostprocessor
+{
+    void OnPreprocessAudio()
+    {
+        if (assetPath != BraxChampionsPlaza.NagranieFal) return;
+        var importer = assetImporter as AudioImporter;
+        if (importer == null) return;
+        importer.forceToMono = true; importer.loadInBackground = false;
+        var s = importer.defaultSampleSettings;
+        s.preloadAudioData = true; s.loadType = AudioClipLoadType.CompressedInMemory;
+        s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = .7f;
+        s.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
+        importer.defaultSampleSettings = s;
+        importer.SetOverrideSampleSettings("Android", s);
     }
 }
 

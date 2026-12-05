@@ -51,7 +51,7 @@ class Dzwieki(unittest.TestCase):
         self.assertIn("static float Wzdluz(float x) => Mathf.Sin(x * .0131f) * .35f + Mathf.Sin(x * .0047f + 1.7f) * .55f;", GRA)
         self.assertIn("float Faza(float2 w) { return Wzdluz(w.x) + _WzdluzZ * Wzdluz(w.y * 1.13 + 77); }", MORZE)
         self.assertIn("float Faza(Vector3 w) => Wzdluz(w.x) + wzdluzZ * Wzdluz(w.z * 1.13f + 77f);", GRA)
-        self.assertIn("float t = Time.timeSinceLevelLoad, prog = 1f - BraxChampionsMorzeDzwiek.Uderzenie / okres;", GRA)   # _Time.y
+        self.assertIn("float t = Time.timeSinceLevelLoad, prog = 1f - (prawdziwe ? PrzedUderzeniem : BraxChampionsMorzeDzwiek.Uderzenie) / okres;", GRA)   # _Time.y
         self.assertIn("float ph = t / okres + Faza(q), f = ph - Mathf.Floor(ph);", GRA)
         # the run-up rises from p = 0: the clip's water arrives Uderzenie s after it starts
         self.assertIn("float run = smoothstep(0, .10, p) * (1 - smoothstep(.10, .80, p));", MORZE)
@@ -77,6 +77,59 @@ class Dzwieki(unittest.TestCase):
         self.assertIn("tloPoz = Vector3.MoveTowards(tloPoz, p, 40f * Time.deltaTime);", GRA)
         for f in ("BraxChampionsMorzeDzwiek.cs.meta", "BraxChampionsSzumMorza.cs.meta"):
             self.assertRegex((RT / f).read_text(encoding="utf-8"), r"guid: [0-9a-f]{32}")
+
+
+
+class PrawdziweNagranie(unittest.TestCase):
+    """5.12 (owner: "Odgłos fal w morzu ... jest zły", "Prawdziwe nagranie fal zrób"): a real, licensed recording."""
+
+    def setUp(self):
+        self.skr = (TOOLS / "morze_nagranie.py").read_text(encoding="utf-8")
+
+    def test_licensed_and_checked_source(self):
+        for lic in ('"cc0"', '"public domain"', '"cc by 3.0"', '"cc by 4.0"', '"cc by-sa 4.0"'):
+            self.assertIn(lic, self.skr)
+        self.assertIn('"nc" in lic.split() or "-nd" in lic', self.skr)            # no NonCommercial, no NoDerivatives
+        self.assertIn('if hashlib.sha1(data).hexdigest() != k["sha1"]:', self.skr)  # the bytes Commons itself reports
+        self.assertIn('(DEST / "ATTRIBUTION.txt").write_text(', self.skr)
+        self.assertIn('"-t", "120", "-ac", "1", "-ar", "32000"', self.skr)
+        self.assertIn('"morze_fale.ogg": "cd9653eba22d4a3f9ad18655a1168c25"', self.skr)   # its fixed GUID
+
+    def test_crash_finder_finds_the_waves(self):
+        import importlib, shutil, math, random, struct, sys, wave, tempfile, os
+        sys.path.insert(0, str(TOOLS))
+        m = importlib.import_module("morze_nagranie")
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg")
+        d = tempfile.mkdtemp(); p = os.path.join(d, "t.wav"); sr = 8000; rnd = random.Random(3)
+        w = wave.open(p, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); fr = bytearray()
+        for i in range(sr * 40):
+            t = i / sr; env = .15 + sum(math.exp(-((t - c) / .6) ** 2) for c in range(3, 40, 7))
+            fr += struct.pack("<h", int(max(-1, min(1, (rnd.random() * 2 - 1) * env * .5)) * 32000))
+        w.writeframes(bytes(fr)); w.close()
+        u, dl = m.uderzenia_fal(p)
+        self.assertEqual(len(u), 5)                                                # 3, 10, 17, 24, 31 (38 too near the end)
+        for a, b in zip(u, (3, 10, 17, 24, 31)):
+            self.assertAlmostEqual(a, b, delta=.3)
+        shutil.rmtree(d)
+
+    def test_built_into_the_seas_sounds(self):
+        self.assertIn('public const string NagranieFal = "Assets/Source/Mistrzowie/Audio/Morze/morze_fale.ogg"', PLAZA)
+        self.assertIn("c.nagranie = File.Exists(NagranieFal) ? AssetDatabase.LoadAssetAtPath<AudioClip>(NagranieFal) : null;", PLAZA)
+        self.assertIn("c.uderzeniaNagrania = z != null && z.uderzenia != null ? z.uderzenia : new float[0];", PLAZA)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI SZUM_MORZA_NAGRANIE "', PLAZA)    # missing: a warning, the made sounds stay
+        self.assertIn("s.loadType = AudioClipLoadType.CompressedInMemory;", PLAZA)
+        self.assertIn('importer.SetOverrideSampleSettings("Android", s);', PLAZA)
+
+    def test_looped_without_a_click_and_crashes_in_time(self):
+        self.assertIn("bool Prawdziwe => nagranie && uderzeniaNagrania != null && uderzeniaNagrania.Length > 0;", GRA)
+        self.assertIn("if (przejscie < 0f && a.isPlaying && a.time > szum.length - Przenikanie) { b.time = 0f; b.Play(); przejscie = 0f; }", GRA)
+        self.assertIn("a.volume = glosTla * Mathf.Sqrt(1f - u); b.volume = glosTla * Mathf.Sqrt(u);", GRA)   # equal power
+        self.assertIn("src.time = Mathf.Max(0f, uderzeniaNagrania[Random.Range(0, uderzeniaNagrania.Length)] - PrzedUderzeniem);", GRA)
+        self.assertIn("fale[k].volume = faleGlos[k] * Mathf.Clamp01((u - faleOd[k]) / .06f) * Mathf.Clamp01((faleDo[k] - u) / .8f);", GRA)
+        skr = (TOOLS / "morze_nagranie.py").read_text(encoding="utf-8")
+        self.assertIn("PRZED, PO = .9, 5.5", skr)
+        self.assertIn("const float Przenikanie = 4f, PrzedUderzeniem = .9f, DlugoscFali = 5.5f;", GRA)
 
 
 if __name__ == "__main__":
