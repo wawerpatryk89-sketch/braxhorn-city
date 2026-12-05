@@ -41,13 +41,15 @@ public sealed class BraxObozWalka : MonoBehaviour
     {
         public float Hp=100f, Energy=100f, Time, AiDelay;
         public string Clip="";
-        public bool Attack, Guard, Low, Evade, Hit, Reaction, Reverse;
+        public bool Attack, Guard, Low, Evade, Hit, Reaction, Reverse, Retreating;
         public float PoseRate=1f, BlendTime=1f, LastContact=-10f;
         public int Contacts;
         public readonly bool[] Armed={true,true,true,true};
         public Vector3[] BlendPositions;
         public Quaternion[] BlendRotations;
-        public Vector3 PreviousHand, PreviousOtherHand, PreviousFoot, PreviousOtherFoot;
+        public readonly Vector3[] Previous=new Vector3[4];
+        public readonly Vector3[] Current=new Vector3[4];
+        public readonly bool[] ContactNow=new bool[4];
         public bool PreviousValid;
     }
     readonly RingFighter[] fighters={new RingFighter(),new RingFighter()};
@@ -60,6 +62,23 @@ public sealed class BraxObozWalka : MonoBehaviour
     const float BodyRadius=.30f, BodyGap=.66f, WalkRate=1.30f, RunRate=2.65f;
     readonly Dictionary<string,Quaternion>[] poseFacing={new Dictionary<string,Quaternion>(),new Dictionary<string,Quaternion>()};
     readonly Dictionary<string,float>[] poseGround={new Dictionary<string,float>(),new Dictionary<string,float>()};
+    sealed class StrikeProfile
+    {
+        public bool[,] active;
+        public float[] reach;
+        public int frames;
+        public float length;
+        public bool Active(int limb,float t)
+        {
+            int k=Mathf.Clamp(Mathf.RoundToInt(t/Mathf.Max(.001f,length)*frames),0,frames);
+            return active[limb,k];
+        }
+    }
+    readonly Dictionary<string,StrikeProfile>[] strikes={new Dictionary<string,StrikeProfile>(),new Dictionary<string,StrikeProfile>()};
+    static readonly string[] strikeBones={"LeftHandMiddle1","RightHandMiddle1","LeftToeBase","RightToeBase"};
+    static readonly string[] targetBones={"Head","Spine2","Hips","LeftUpLeg","RightUpLeg","LeftLeg","RightLeg"};
+    readonly Transform[][] strikePoints={new Transform[4],new Transform[4]};
+    readonly Transform[][] targetPoints={new Transform[7],new Transform[7]};
     readonly float[] neutralFootHeight=new float[2];
     readonly float[] neutralSoleOffset=new float[2];
     readonly string[] idleClip=new string[2];
@@ -250,7 +269,11 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     bool PrepareFighter(int i)
     {
-        poseFacing[i].Clear();poseGround[i].Clear();
+        poseFacing[i].Clear();poseGround[i].Clear();strikes[i].Clear();
+        for(int k=0;k<strikeBones.Length;k++)strikePoints[i][k]=Bone(i,strikeBones[k]);
+        for(int k=0;k<targetBones.Length;k++)targetPoints[i][k]=Bone(i,targetBones[k]);
+        foreach(var point in strikePoints[i])if(!point)return false;
+        foreach(var point in targetPoints[i])if(!point)return false;
         idleClip[i]=FirstClip(i,"PREFIGHT_IDLE","IDLE");
         if(string.IsNullOrEmpty(idleClip[i])||!Bone(i,"LeftArm")||!Bone(i,"RightArm")||!Bone(i,"LeftFoot")||!Bone(i,"RightFoot"))return false;
         // Measure the actual mesh sole offset in the original idle, once per fight.
@@ -320,14 +343,14 @@ public sealed class BraxObozWalka : MonoBehaviour
         {f.BlendPositions=new Vector3[bones.Length];f.BlendRotations=new Quaternion[bones.Length];}
         for(int k=0;k<bones.Length;k++)
         {f.BlendPositions[k]=bones[k].localPosition;f.BlendRotations[k]=bones[k].localRotation;}
-        if(!CalibrateClip(i,id))
+        if(!CalibrateClip(i,id)||(attack&&!CalibrateStrike(i,id)))
         {
             // Calibration sampled the rig; restore the last valid pose.
             Sample(i);Debug.LogWarning("BRAX_CAMP_FIGHT invalid clip alignment "+i+" "+id);return;
         }
         f.Clip=id;f.Time=0f;f.Attack=attack;f.Hit=false;f.PreviousValid=false;
-        f.Reaction=false;f.Reverse=false;f.PoseRate=1f;f.BlendTime=0f;f.Contacts=0;f.LastContact=-10f;
-        for(int k=0;k<4;k++)f.Armed[k]=true;
+        f.Reaction=false;f.Reverse=false;f.Retreating=false;f.PoseRate=1f;f.BlendTime=0f;f.Contacts=0;f.LastContact=-10f;
+        for(int k=0;k<4;k++){f.Armed[k]=true;f.ContactNow[k]=false;}
         Sample(i);
     }
     void Attack(int i,string id)
@@ -350,7 +373,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         string id=FirstClip(i,"QUICK_BACK","BACK_STEP","WALK_BACK","ADVENTURE_WALK");
         if(string.IsNullOrEmpty(id))return;
         SetPose(i,id,false);f.Evade=f.Clip==id;f.Reverse=id=="ADVENTURE_WALK";
-        if(f.Evade)Move(i,-aktor[i].forward*.45f*K);
+        f.Retreating=f.Evade;
     }
     void Face(int i)
     {
@@ -480,8 +503,8 @@ public sealed class BraxObozWalka : MonoBehaviour
         Vector3 d=Vector3.zero;
         if(mode!=CampTraining.Bag && mode!=CampTraining.Block && !f.Guard)
         {
-            if(distance>1.18f)d=toward.normalized;
-            else if(distance<.88f)d=-toward.normalized;
+            if(distance>1.03f)d=toward.normalized;
+            else if(distance<.78f)d=-toward.normalized;
             if(mode==CampTraining.Move)
             {
                 Vector3 side=Vector3.Cross(Vector3.up,toward.normalized);
@@ -493,11 +516,12 @@ public sealed class BraxObozWalka : MonoBehaviour
         Move(1,Vector3.ClampMagnitude(d,1f)*1.25f*K*dt);
         Locomotion(1,aktor[1].position-before,false,dt);
         distance=Vector3.Distance(aktor[0].position,aktor[1].position)/K;
-        if(distance<1.38f && f.AiDelay<=0f && !f.Guard && mode!=CampTraining.Move && mode!=CampTraining.Bag && mode!=CampTraining.Grab &&
+        if(distance<1.12f && f.AiDelay<=0f && !f.Guard && mode!=CampTraining.Move && mode!=CampTraining.Bag && mode!=CampTraining.Grab &&
            (mode!=CampTraining.Counter||fighters[0].Attack))
         {
-            string id=mode==CampTraining.Repeat?Drill:Drille[los.Next(Drille.Length)];
-            Attack(1,id);
+            var options=Array.FindAll(Drille,id=>HasClip(1,id));
+            string id=mode==CampTraining.Repeat?Drill:options.Length>0?options[los.Next(options.Length)]:"";
+            if(!string.IsNullOrEmpty(id))Attack(1,id);
             f.AiDelay=rodzaj==Rodzaj.Turniej?.7f:1.25f;
         }
     }
@@ -523,59 +547,140 @@ public sealed class BraxObozWalka : MonoBehaviour
         foreach(var bone in kosciWalki[i])if(bone && bone.name=="mixamorig"+suffix)return bone;
         return null;
     }
-    bool Contact(Vector3 a,Vector3 b,int other,out string region)
+    bool CalibrateStrike(int i,string id)
     {
-        region="";
-        foreach(var name in new[]{"Head","Spine2","Hips","LeftLeg","RightLeg"})
+        if(strikes[i].ContainsKey(id))return true;
+        var clip=Clip(i,id);
+        if(!clip||!poseFacing[i].TryGetValue(id,out var facing))return false;
+        int n=Mathf.Clamp(Mathf.CeilToInt(clip.length*60f),12,720);
+        var p=new StrikeProfile{active=new bool[4,n+1],reach=new float[4],frames=n,length=clip.length};
+        var positions=new Vector3[4,n+1];
+        for(int f=0;f<=n;f++)
         {
-            var target=Bone(other,name);if(!target)continue;
-            Vector3 ab=b-a;
-            float u=Mathf.Clamp01(Vector3.Dot(target.position-a,ab)/Mathf.Max(1e-8f,ab.sqrMagnitude));
-            float radius=(name=="Head"?.16f:name.EndsWith("Leg")?.14f:.23f)*K;
-            if(Vector3.Distance(a+ab*u,target.position)<=radius+.065f*K)
-            {region=name=="Head"?"GŁOWA":name.EndsWith("Leg")?"NOGI":"KORPUS";return true;}
+            RawSample(i,clip,clip.length*f/n,facing,poseGround[i][id]);
+            for(int k=0;k<4;k++)positions[k,f]=aktor[i].InverseTransformPoint(strikePoints[i][k].position);
         }
-        return false;
-    }
-    void ResolveContact(int i)
-    {
-        var f=fighters[i];var enemy=fighters[1-i];
-        if(!f.Attack||f.Hit)return;
-        var clip=Clip(i,f.Clip);if(!clip)return;
-        var names=new[]{"LeftHandMiddle1","RightHandMiddle1","LeftToeBase","RightToeBase"};
-        var previous=new[]{f.PreviousHand,f.PreviousOtherHand,f.PreviousFoot,f.PreviousOtherFoot};
-        var current=new Vector3[4];bool touched=false;string region="";
-        bool kick=f.Clip.Contains("KICK")||f.Clip=="TEEP";
-        bool combo=f.Clip=="COMBO"||f.Clip=="ENERGY_SPECIAL";
+        bool kick=id.Contains("KICK")||id=="TEEP",combo=id=="COMBO"||id=="ENERGY_SPECIAL";
+        bool any=false;
         for(int k=0;k<4;k++)
         {
-            var bone=Bone(i,names[k]);if(!bone)continue;current[k]=bone.position;
-            if(!f.PreviousValid || (!combo && (k>=2)!=kick))continue;
-            // Only a moving limb during the active part of an original clip.
-            if(f.Time<clip.length*.10f||f.Time>clip.length*.92f||Vector3.Distance(previous[k],current[k])<.006f*K)continue;
-            if(Contact(previous[k],current[k],1-i,out region)){touched=true;break;}
+            if(!combo&&(k>=2)!=kick)continue;
+            float baseline=positions[k,0].z,max=baseline;
+            for(int f=1;f<=n;f++)max=Mathf.Max(max,positions[k,f].z);
+            float extension=max-baseline;
+            if(extension<.075f)continue;
+            p.reach[k]=max;
+            for(int f=1;f<n;f++)
+            {
+                Vector3 v=positions[k,f+1]-positions[k,f-1];
+                float z=positions[k,f].z;
+                // Detect the real advancing swing rather than a fixed clip
+                // percentage. Retraction and guard motion cannot score.
+                bool advancing=v.z>=-.003f&&(v.magnitude>.002f||z>max-.025f);
+                p.active[k,f]=advancing&&z>=baseline+Mathf.Max(.045f,extension*.32f)&&z>.12f;
+                any|=p.active[k,f];
+            }
         }
-        f.PreviousHand=current[0];f.PreviousOtherHand=current[1];f.PreviousFoot=current[2];f.PreviousOtherFoot=current[3];f.PreviousValid=true;
-        if(!touched)return;
-        f.Hit=true;
-        bool blocked=enemy.Guard && (enemy.Low?region!="GŁOWA":region!="NOGI");
-        if(blocked)
+        if(!any)return false;
+        strikes[i][id]=p;return true;
+    }
+
+    bool Contact(Vector3 a,Vector3 b,int other,out string region)
+    {
+        region="";float best=float.PositiveInfinity;
+        for(int k=0;k<targetPoints[other].Length;k++)
+        {
+            var target=targetPoints[other][k];if(!target)continue;
+            Vector3 ab=b-a;
+            float u=Mathf.Clamp01(Vector3.Dot(target.position-a,ab)/Mathf.Max(1e-8f,ab.sqrMagnitude));
+            float radius=(k==0?.15f:k>=3?.13f:.21f)*K;
+            float distance=Vector3.Distance(a+ab*u,target.position);
+            if(distance>radius+.055f*K||distance>=best)continue;
+            best=distance;region=k==0?"GŁOWA":k>=3?"NOGI":"KORPUS";
+        }
+        return region.Length>0;
+    }
+    struct StrikeContact
+    {
+        public bool hit,blocked,combo,kick;
+        public string region,clip;
+    }
+    StrikeContact DetectContact(int i)
+    {
+        var f=fighters[i];var enemy=fighters[1-i];
+        if(!f.Attack||enemy.Hp<=0f||!strikes[i].TryGetValue(f.Clip,out var profile))return default;
+        bool combo=f.Clip=="COMBO"||f.Clip=="ENERGY_SPECIAL";
+        if(f.Hit&&!combo)return default;
+        for(int k=0;k<4;k++)f.Current[k]=strikePoints[i][k].position;
+        StrikeContact result=default;
+        if(f.PreviousValid&&f.BlendTime>=.75f)
+        {
+            Vector3 toward=Vector3.ProjectOnPlane(aktor[1-i].position-aktor[i].position,Vector3.up).normalized;
+            for(int k=0;k<4;k++)
+            {
+                Vector3 motion=f.Current[k]-f.Previous[k];
+                bool advancing=Vector3.Dot(motion,toward)>=-.001f*K;
+                bool touch=Contact(f.Previous[k],f.Current[k],1-i,out string region);
+                if(!profile.Active(k,f.Time))
+                {
+                    if(!touch)f.Armed[k]=true;
+                    f.ContactNow[k]=false;continue;
+                }
+                if(!touch){f.ContactNow[k]=false;continue;}
+                bool eligible=f.Armed[k]&&!f.ContactNow[k]&&advancing&&motion.magnitude>.002f*K&&
+                    Vector3.Dot(aktor[i].forward,toward)>.65f&&f.Time-f.LastContact>=.10f;
+                f.ContactNow[k]=true;
+                if(!eligible||result.hit)continue;
+                f.Armed[k]=false;f.LastContact=f.Time;f.Contacts++;f.Hit=true;
+                result=new StrikeContact{hit=true,combo=combo,kick=k>=2,region=region,clip=f.Clip,
+                    blocked=enemy.Guard&&(enemy.Low?region!="GŁOWA":region!="NOGI")};
+            }
+        }
+        for(int k=0;k<4;k++)f.Previous[k]=f.Current[k];
+        f.PreviousValid=true;return result;
+    }
+    void ApplyContact(int i,StrikeContact contact)
+    {
+        if(!contact.hit)return;
+        var enemy=fighters[1-i];
+        if(contact.blocked)
         {
             dzwiek.PlayOneShot(blok,.6f);Status("BLOK",.8f);
             if(i==1&&rodzaj==Rodzaj.Trening)BraxObozPlan.Nyxa(false,true);
             return;
         }
-        float damage=combo?16f:kick?10f:f.Clip=="HEAVY_PUNCH"?11f:6f;
+        string region=contact.region;
+        float damage=contact.combo?7f:contact.kick?10f:contact.clip=="HEAVY_PUNCH"?11f:6f;
         enemy.Hp=Mathf.Max(rodzaj==Rodzaj.Trening?1f:0f,enemy.Hp-damage);
-        enemy.Evade=false;enemy.Guard=false;enemy.Attack=false;
+        enemy.Evade=false;enemy.Guard=false;enemy.Attack=false;enemy.Retreating=false;
         string reaction=enemy.Hp<=0f?FirstClip(1-i,"FALL","KO","HIT_HEAVY","HIT_R1_HEAD"):region=="GŁOWA"?FirstClip(1-i,"HIT_R1_HEAD","HIT_HEAD","HIT_HEAVY","HIT_BODY"):FirstClip(1-i,"HIT_R1_BODY","HIT_BODY","HIT_HEAVY","HIT_R1_HEAD");
         if(!string.IsNullOrEmpty(reaction)){SetPose(1-i,reaction,false);enemy.Reaction=enemy.Clip==reaction;}
         dzwiek.PlayOneShot(uderzenie,.75f);Status((i==0?"TRAFIENIE":"NYXA TRAFIA")+" · "+region,1f);
         if(i==0&&rodzaj==Rodzaj.Trening)BraxObozPlan.Nyxa(true,false);
     }
+    void SeparateTorso()
+    {
+        // Root circles prevent tunnelling; also check actual animated pelvis
+        // and chest so large authored lunges do not interpenetrate bodies.
+        Vector3 line=Vector3.ProjectOnPlane(aktor[1].position-aktor[0].position,Vector3.up).normalized;
+        if(line.sqrMagnitude<.5f)return;
+        float deficit=0f;
+        for(int k=1;k<=2;k++)
+        {
+            Vector3 d=Vector3.ProjectOnPlane(targetPoints[1][k].position-targetPoints[0][k].position,Vector3.up);
+            deficit=Mathf.Max(deficit,.39f*K-Vector3.Dot(d,line));
+        }
+        if(deficit<=.005f*K)return;
+        // Correct through the same physical move sweeps, not a teleport.
+        Vector3 p=aktor[0].position;
+        Move(0,-line*deficit*.5f);
+        float moved=Vector3.Dot(p-aktor[0].position,line);
+        Move(1,line*Mathf.Max(0f,deficit-moved));
+    }
     void AdvancePose(int i,float dt)
     {
         var f=fighters[i];var clip=Clip(i,f.Clip);if(!clip)return;
+        if(f.Retreating)Move(i,-aktor[i].forward*(1.15f*K*dt));
         f.Time+=dt*f.PoseRate;f.BlendTime=Mathf.Min(1f,f.BlendTime+dt/.10f);f.Energy=Mathf.Min(100f,f.Energy+dt*2f);
         if(Busy(f))f.Time=Mathf.Min(clip.length,f.Time);
         else f.Time%=Mathf.Max(.001f,clip.length);
@@ -612,7 +717,11 @@ public sealed class BraxObozWalka : MonoBehaviour
         for(int i=0;i<2;i++)if(!Busy(fighters[i]))Face(i);
         UpdateFightAxis(dt);
         for(int i=0;i<2;i++)AdvancePose(i,dt);
-        ResolveContact(0);ResolveContact(1);
+        SeparateTorso();
+        // Both sweeps are collected from the same simulation instant. A
+        // simultaneous counter is not lost because Brax is processed first.
+        StrikeContact a=DetectContact(0),b=DetectContact(1);
+        ApplyContact(0,a);ApplyContact(1,b);
         for(int i=0;i<2;i++)FinishPose(i);
         foreach(var lina in linyWalki)if(lina)lina.NaciskZawodnikow(kosciWalki);
         if(rodzaj!=Rodzaj.Trening)
