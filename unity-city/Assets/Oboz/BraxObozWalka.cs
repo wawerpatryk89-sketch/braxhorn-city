@@ -91,7 +91,10 @@ public sealed class BraxObozWalka : MonoBehaviour
     readonly RaycastHit[] ringHits=new RaycastHit[48];
     readonly Collider[] ringOverlap=new Collider[48];
     FighterDefinition Definition(int i)=>i==0?brax.postac:nyxa.postac;
-    AnimationClip Clip(int i,string id)=>!string.IsNullOrEmpty(id)&&Definition(i)?Definition(i).FindAction(id)?.clip:null;
+    AnimationClip Clip(int i,string id)
+    {
+        var def=Definition(i);return def&&!string.IsNullOrEmpty(id)?def.FindAction(id)?.clip:null;
+    }
     bool HasClip(int i,string id)=>Clip(i,id)!=null;
     string FirstClip(int i,params string[] ids)
     {
@@ -159,7 +162,7 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     public bool Rozpocznij(BraxObozMiejsceWalki m, Rodzaj r)
     {
-        if (Aktywna || !m || !gracz || !brax || !nyxa || brax.Przejete || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxObozBieznia.Trwa) return false;
+        if (Aktywna || !m || !gracz || !gracz.view || !brax || !nyxa || brax.Przejete || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxObozBieznia.Trwa) return false;
         if (!brax.Gotowy || !nyxa.Gotowa) { BraxSport.Pokaz("BRAX I NYXA JESZCZE SIĘ WCZYTUJĄ", 2.5f); return true; }
         if (r != Rodzaj.Turniej && !BraxStatystyki.MaEnergie())
         { BraxSport.Pokaz("ZA MAŁO ENERGII NA " + (r == Rodzaj.Sparing ? "SPARING" : "TRENING") + " · ŚPIJ W DOMKU", 3f); return true; }
@@ -846,7 +849,7 @@ public sealed class BraxObozWalka : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!Aktywna || !gracz || !gracz.view || !aktor[0] || !aktor[1]) return;
+        if (!Aktywna || !gracz || !gracz.view || !aktor[0] || !aktor[1] || gracz.Paused) return;
         var cam = gracz.view; float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         Vector3 a = aktor[0].position, b = aktor[1].position, srodek = (a + b) * .5f;
         float odstep = Vector3.Distance(new Vector3(a.x, 0f, a.z), new Vector3(b.x, 0f, b.z));
@@ -855,9 +858,18 @@ public sealed class BraxObozWalka : MonoBehaviour
         for (int i=0;i<2;i++) if(glowy[i]) top=Mathf.Max(top,glowy[i].position.y+.30f*K);
         float height=Mathf.Max(2.25f*K,top-ramka.position.y+.30f*K);
         float pole=odstep+1.6f*K;
+        // Account for actual outstretched limbs, never inflated renderer bounds.
+        float halfWidth=0f,maxDepth=0f;
+        for(int i=0;i<2;i++)if(kosciWalki[i]!=null)foreach(var bone in kosciWalki[i])
+        {
+            if(!bone)continue;Vector3 v=bone.position-srodek;
+            halfWidth=Mathf.Max(halfWidth,Mathf.Abs(Vector3.Dot(v,fightAxis)));
+            maxDepth=Mathf.Max(maxDepth,Mathf.Abs(Vector3.Dot(v,FightDepth)));
+        }
+        pole=Mathf.Max(pole,2f*(halfWidth+.35f*K));
         float tanV=Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad);
         float tanH=tanV*Mathf.Max(.5f,cam.aspect);
-        float d=Mathf.Clamp(Mathf.Max(pole*.5f/tanH,height*.5f/tanV)*1.12f,2.45f*K,9f*K);
+        float d=Mathf.Clamp(Mathf.Max(pole*.5f/tanH,height*.5f/tanV)*1.12f+maxDepth,2.45f*K,9f*K);
         var cel=new Vector3(srodek.x,ramka.position.y+height*.48f,srodek.z);
         // Tekken-style side-on camera: perpendicular to the actual fighting
         // axis, not a diagonal free-roam camera. Slight elevation only.
