@@ -139,6 +139,23 @@ def pull_up(rig, t, shoulders):
     for side, sign in (("Left", 1), ("Right", -1)):
         pole = rig.side * (.55 * sign) - rig.up + rig.forward * .35
         errors.append(rig.wrist(side, grips[side], pole, rig.forward + rig.up * .15))
+        # Close the supplied finger chains around the bar rather than leaving
+        # the bind-pose fingers extended. Preserve the lateral spacing and
+        # lengths of the existing bones. This is specific to the pull-up.
+        for finger in ("Index", "Middle", "Ring", "Pinky"):
+            for segment, direction in (
+                (1, rig.forward * .80 - rig.up * .60),
+                (2, -rig.up * .85 - rig.forward * .35),
+                (3, -rig.forward * .85 - rig.up * .20),
+            ):
+                name = f"{side}Hand{finger}{segment}"
+                following = f"{side}Hand{finger}{segment + 1}"
+                if name not in rig.bones or following not in rig.bones:
+                    continue
+                current = rig.point(following) - rig.point(name)
+                lateral = rig.side * current.normalized().dot(rig.side)
+                rig.turn(name, current, direction + lateral)
+
     return max(errors)
 
 
