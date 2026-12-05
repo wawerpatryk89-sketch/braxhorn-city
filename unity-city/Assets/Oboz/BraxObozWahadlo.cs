@@ -35,6 +35,10 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     const float SpringStiffness=90f, SpringDamping=4.5f, SpringTravel=.48f, SpringImpulse=3.2f;
     Transform knuckleLeft,knuckleRight;
     bool unikWPrzejsciu;
+    int oczekiwanyUnik=-1, wybranyUnik;
+    bool falaGotowa, probaFali;
+    struct OdcinekUniku { public int start,end; public Vector3 peak; public bool valid; }
+    OdcinekUniku unikLewy,unikPrawy;
     int poczatekTrafienia, koniecTrafienia;
     public float Rozbujanie
     {
@@ -121,6 +125,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     {
         float K=BraxObozZawodnik.K;
         Vector3 cel=SrodekGruszki();
+        if(tryb==Tryb.Uniki&&!ZmierzDwaUniki())return false;
         if(!brax.ProbkaGruszki(klipCiosu,poczatekTrafienia))return false;
         // Measure the existing clip and real capsule in world coordinates.
         // Find a ground position that allows both a real punch and an incoming
@@ -172,6 +177,48 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         return true;
     }
 
+    // Extract the genuine left/right head excursions, without mirrored poses.
+    bool ZmierzDwaUniki()
+    {
+        unikLewy=default;unikPrawy=default;
+        if(!glowa||!brax.HasClip("LEAN")||!brax.ProbkaGruszki("IDLE",0))return false;
+        float K=BraxObozZawodnik.K;
+        Vector3 root=gracz.transform.position;
+        Quaternion inv=Quaternion.Inverse(gracz.transform.rotation);
+        Vector3 baseHead=inv*(glowa.position+Vector3.up*.06f*K-root);
+        int count=Mathf.FloorToInt(brax.postac.FindAction("LEAN").clip.length*60f);
+        if(count<12)return false;
+        var heads=new Vector3[count+1];
+        for(int i=0;i<=count;i++)
+        {
+            if(!brax.ProbkaGruszki("LEAN",i))return false;
+            heads[i]=inv*(glowa.position+Vector3.up*.06f*K-root);
+        }
+        unikLewy=ZnajdzOdcinek(heads,baseHead,-1,K);
+        unikPrawy=ZnajdzOdcinek(heads,baseHead,1,K);
+        brax.ProbkaGruszki("IDLE",0);
+        bool separate=unikLewy.end<=unikPrawy.start||unikPrawy.end<=unikLewy.start;
+        bool ok=unikLewy.valid&&unikPrawy.valid&&separate;
+        Debug.Log("BRAX_CAMP_DODGE_CLIPS left="+unikLewy.start+".."+unikLewy.end+" right="+unikPrawy.start+".."+unikPrawy.end+" valid="+ok);
+        return ok;
+    }
+
+    static OdcinekUniku ZnajdzOdcinek(Vector3[] heads,Vector3 neutral,int side,float K)
+    {
+        int peak=0;float best=0f;
+        for(int i=0;i<heads.Length;i++)
+        {
+            float x=side*(heads[i].x-neutral.x);
+            if(x>best){best=x;peak=i;}
+        }
+        if(best<.12f*K)return default;
+        int first=peak,last=peak;float threshold=.045f*K;
+        while(first>0&&side*(heads[first].x-neutral.x)>threshold)first--;
+        while(last<heads.Length-1&&side*(heads[last].x-neutral.x)>threshold)last++;
+        bool neutralEnds=Mathf.Abs(heads[first].x-neutral.x)<=.08f*K&&Mathf.Abs(heads[last].x-neutral.x)<=.08f*K;
+        return new OdcinekUniku{start=first,end=last,peak=heads[peak],valid=neutralEnds&&last-first>=12};
+    }
+
     bool ZnajdzRuchy(int od=0)
     {
         if(tryb==Tryb.Uniki && !brax.HasClip("LEAN"))return false;
@@ -203,12 +250,19 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         poprzedniaPiescLokalna=kolizjaGruszki.transform.InverseTransformPoint(piesc.position);
         return true;
     }
-    bool GotowyDoUniku=>tryb==Tryb.Uniki && aktywnaSeria==this && !czekaNaKontakt && pierwszeRozbujanie && Rozbujanie>=ProgRozbujania && !brax.CiosWToku;
-    public bool Unik()
+    bool GotowyDoUniku=>tryb==Tryb.Uniki&&aktywnaSeria==this&&!czekaNaKontakt&&pierwszeRozbujanie&&
+        Rozbujanie>=ProgRozbujania&&!brax.CiosWToku&&falaGotowa&&!probaFali&&predkosc< -4f;
+    public bool Unik(int side)
     {
-        if(!GotowyDoUniku || !brax.ZagrajTeraz("LEAN"))return false;
-        unikNacisniety=true;if(przejscie)unikWPrzejsciu=true;return true;
+        if(!GotowyDoUniku||(side!=-1&&side!=1))return false;
+        var segment=side<0?unikLewy:unikPrawy;
+        if(!segment.valid||!brax.ZagrajUnikGruszki(segment.start,segment.end))return false;
+        probaFali=true;wybranyUnik=side;unikNacisniety=true;
+        if(przejscie)unikWPrzejsciu=side==oczekiwanyUnik;
+        if(side!=oczekiwanyUnik)BraxSport.Pokaz("ZŁA STRONA · "+(oczekiwanyUnik<0?"LEWY":"PRAWY"),1.2f);
+        return true;
     }
+    public bool Unik()=>false; // No automatic choice of side.
     Vector3 SrodekGruszki()=>kolizjaGruszki?kolizjaGruszki.transform.TransformPoint(kolizjaGruszki.center):transform.position-transform.up*dlugosc;
     float OdlegloscOdGruszki(Vector3 p)=>Vector3.Distance(kolizjaGruszki.ClosestPoint(p),p);
     static float DodajImpuls(float speed,float omega,float sign)
@@ -252,7 +306,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             predkosc=DodajImpuls(predkosc,omega,1f);
             if(!pierwszeRozbujanie)predkosc=Mathf.Max(predkosc,omega*Mathf.Sqrt(2f*(1f-Mathf.Cos(KatDocelowy*Mathf.Deg2Rad)))*Mathf.Rad2Deg);
             rozbujania++;pierwszeRozbujanie=true;bladRozbujania=false;ostatniImpuls=Time.time;
-            przejscie=poprzedniaProba=false;czekaNaKontakt=false;
+            przejscie=poprzedniaProba=falaGotowa=probaFali=false;czekaNaKontakt=false;
             BraxSport.Pokaz("TRAFIENIE · ROZBUJANA",1f);return;
         }
         if(brax.Akcja!=klipCiosu||!brax.CiosWToku||Time.time-czasCiosu>Mathf.Max(2f,brax.postac.FindAction(klipCiosu).clip.length+.2f))
@@ -326,6 +380,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         // The actual standing head region, sampled from the character/controller.
         glowaNeutralna = glowa.position + Vector3.up * (.06f*BraxObozZawodnik.K);
         czekaNaKontakt=pierwszeRozbujanie=unikNacisniety=bladRozbujania=dotyka=false;czasSerii=0f;
+        oczekiwanyUnik=-1;wybranyUnik=0;falaGotowa=probaFali=false;
     }
 
     void ZakonczSerie()
@@ -366,22 +421,28 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         glowaLokalna=kolizjaGruszki.transform.InverseTransformPoint(glowaSrodek);
         poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek;
         bool ruch = Mathf.Abs(predkosc)>4f;
-        // One threat window per actual passage, with hysteresis at the boundary.
-        if (!przejscie && ruch && neutralna)
-        { przejscie=true; trafionyWPrzejsciu=false; unikWPrzejsciu=unikNacisniety&&brax.Akcja=="LEAN"&&brax.CiosWToku; }
+        // Arm a single incoming return, never the outgoing punch or button taps.
+        if(kat>=0f&&predkosc< -4f&&!falaGotowa&&!przejscie)
+        {falaGotowa=true;probaFali=false;wybranyUnik=0;unikNacisniety=false;}
+        if(!przejscie&&falaGotowa&&predkosc< -4f&&neutralna)
+        {
+            przejscie=true;trafionyWPrzejsciu=false;
+            unikWPrzejsciu=unikNacisniety&&wybranyUnik==oczekiwanyUnik&&brax.Akcja=="LEAN"&&brax.CiosWToku;
+        }
         if (przejscie)
         {
             if (rzeczywista) trafionyWPrzejsciu=true;
-            if (OdlegloscOdGruszki(glowaNeutralna)>tol+.10f*BraxObozZawodnik.K || !ruch)
+            if (OdlegloscOdGruszki(glowaNeutralna)>tol+.10f*BraxObozZawodnik.K || (!ruch&&kat>=0f))
             {
                 przejscie=false;
-                if (trafionyWPrzejsciu) { bledy++; seria=0; }
-                else if (ruch && unikWPrzejsciu && Rozbujanie>=ProgRozbujania)
+                if (trafionyWPrzejsciu || !unikWPrzejsciu || Rozbujanie<ProgRozbujania) { bledy++; seria=0; }
+                else if (unikWPrzejsciu && Rozbujanie>=ProgRozbujania)
                 {
                     uniki++; seria++; najlepsza=Mathf.Max(najlepsza,seria);
                     BraxSport.Pokaz("UNIK "+uniki+"/"+CelUnikow+" · SERIA "+seria,1.2f);
                 }
-                unikNacisniety=false;unikWPrzejsciu=false;
+                oczekiwanyUnik=-oczekiwanyUnik;falaGotowa=probaFali=false;
+                unikNacisniety=false;unikWPrzejsciu=false;wybranyUnik=0;
                 if (uniki >= CelUnikow)
                 {
                     skonczone=true;
@@ -419,14 +480,15 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             Rozbujanie<ProgRozbujania?new Color(.72f,.15f,.12f):new Color(.25f,.75f,.35f));
         BraxGui.Prostokat(new Rect(pasek.x+pasek.width*ProgRozbujania-h*.004f,pasek.y-h*.012f,h*.008f,pasek.height+h*.024f),new Color(1f,.18f,.15f));
         BraxGui.Napis(new Rect(pasek.x,pasek.yMax,h*.95f,h*.055f),
-            !pierwszeRozbujanie?"UDERZ, ABY ROZBUJAĆ":Rozbujanie<Mathf.Min(1f,ProgRozbujania+.16f)?"ROZBUJAJ PRZED CZERWONĄ LINIĄ":"UTRZYMUJ RUCH · "+czasSerii.ToString("0.0")+" s",
+            !pierwszeRozbujanie?"UDERZ, ABY ROZBUJAĆ":Rozbujanie<ProgRozbujania?"ROZBUJAJ POWYŻEJ CZERWONEJ LINII":"NASTĘPNY UNIK: "+(oczekiwanyUnik<0?"LEWY":"PRAWY")+" · "+czasSerii.ToString("0.0")+" s",
             BraxGui.Styl(Mathf.RoundToInt(h*.026f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
         if(Przycisk(new Rect(r.xMax-h*.27f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
         bool old=GUI.enabled;
         GUI.enabled=old&&GotowyDoAkcji;
-        if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.36f,h*.13f),"UDERZ",h))Uderz();
+        if(Przycisk(new Rect(r.center.x-h*.16f,r.yMax-h*.18f,h*.32f,h*.13f),"UDERZ",h))Uderz();
         GUI.enabled=old&&GotowyDoUniku;
-        if(Przycisk(new Rect(r.xMax-h*.40f,r.yMax-h*.18f,h*.36f,h*.13f),"UNIK",h))Unik();
+        if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.32f,h*.13f),"UNIK L",h))Unik(-1);
+        if(Przycisk(new Rect(r.xMax-h*.36f,r.yMax-h*.18f,h*.32f,h*.13f),"UNIK P",h))Unik(1);
         GUI.enabled=old;
     }
     static bool Przycisk(Rect r,string napis,float h)
