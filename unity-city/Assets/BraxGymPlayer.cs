@@ -390,10 +390,11 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     readonly RaycastHit[] cameraHits=new RaycastHit[32];
     readonly Collider[] cameraOverlaps=new Collider[32];
-    bool CameraObstacle(Collider c) => c && !(autoGracza && c.transform.IsChildOf(autoGracza.transform));
+    bool CameraObstacle(Collider c) => c && !(autoGracza && c.transform.IsChildOf(autoGracza.transform)) &&
+        !(ruchy!=null && (c==body || c.transform.IsChildOf(transform) || (visual && c.transform.IsChildOf(visual))));
     bool CameraBlocked(Vector3 position,int mask)
     {
-        if(!autoGracza)return Physics.CheckSphere(position,.22f,mask,QueryTriggerInteraction.Ignore);
+        if(!autoGracza && ruchy==null)return Physics.CheckSphere(position,.22f,mask,QueryTriggerInteraction.Ignore);
         int n=Physics.OverlapSphereNonAlloc(position,.22f,cameraOverlaps,mask,QueryTriggerInteraction.Ignore);
         if(n==cameraOverlaps.Length)return true;
         for(int i=0;i<n;i++)if(CameraObstacle(cameraOverlaps[i]))return true;
@@ -453,7 +454,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // ściana boczna jest tuż przy kamerze (SphereCast nie widzi przeszkody, w której startuje — wąskie przejścia).
         const int mask=~(1<<8);Vector3 dir=offset.normalized;
         float near=viewDistance;
-        if(autoGracza)
+        if(autoGracza || ruchy!=null)
         {
             int n=Physics.SphereCastNonAlloc(cameraTarget,.26f,dir,cameraHits,viewDistance,mask,QueryTriggerInteraction.Ignore);
             if(n==cameraHits.Length)near=.35f;
@@ -462,7 +463,15 @@ public sealed class BraxGymPlayer : MonoBehaviour
         else if(Physics.SphereCast(cameraTarget,.26f,dir,out RaycastHit hit,viewDistance,mask,QueryTriggerInteraction.Ignore))near=Mathf.Max(.35f,hit.distance-.12f);
         position=cameraTarget+dir*near;
         // build 45: cienka ściana, w której kula startuje (drzwi, ościeżnica) — promień od celu do kamery też ją widzi
-        if(Physics.Linecast(cameraTarget,position,out RaycastHit line,mask,QueryTriggerInteraction.Ignore)&&CameraObstacle(line.collider)){near=Mathf.Min(near,Mathf.Max(.35f,line.distance-.2f));position=cameraTarget+dir*near;}
+        if(ruchy!=null)
+        {
+            // Ignore every collider owned by Brax, not only the first ray hit.
+            int n=Physics.RaycastNonAlloc(cameraTarget,dir,cameraHits,near,mask,QueryTriggerInteraction.Ignore);
+            if(n==cameraHits.Length)near=.35f;
+            for(int i=0;i<n;i++)if(CameraObstacle(cameraHits[i].collider))near=Mathf.Min(near,Mathf.Max(.35f,cameraHits[i].distance-.2f));
+            position=cameraTarget+dir*near;
+        }
+        else if(Physics.Linecast(cameraTarget,position,out RaycastHit line,mask,QueryTriggerInteraction.Ignore)&&CameraObstacle(line.collider)){near=Mathf.Min(near,Mathf.Max(.35f,line.distance-.2f));position=cameraTarget+dir*near;}
         for(int k=0;k<4&&near>.36f&&CameraBlocked(position,mask);k++){near=Mathf.Max(.35f,near*.72f);position=cameraTarget+dir*near;}
         // przeszkoda znika (minięty pień, róg) — kamera odjeżdża płynnie (3.5 m/s), a nie skokiem; do przeszkody — od razu
         if(snap||camNear<0f||near<camNear)camNear=near;else{camNear=Mathf.MoveTowards(camNear,near,dt*3.5f);near=camNear;position=cameraTarget+dir*near;}
