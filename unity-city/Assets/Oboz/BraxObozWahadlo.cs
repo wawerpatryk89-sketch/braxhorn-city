@@ -274,7 +274,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         }
         return false;
     }
-    bool GotowyDoAkcji=>aktywnaSeria==this && !czekaNaKontakt && !brax.CiosWToku;
+    bool GotowyDoAkcji=>aktywnaSeria==this && !czekaNaKontakt && !brax.CiosWToku && !przejscie;
     public bool Uderz()
     {
         if(!GotowyDoAkcji||!brax.ZagrajTeraz(klipCiosu))return false;
@@ -454,6 +454,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         poprzedniSrodek=srodek; poprzedniaGlowa=glowaSrodek;
         bool ruch = Mathf.Abs(predkosc)>4f;
         // Arm a single incoming return, never the outgoing punch or button taps.
+        // A weak return that never reached the head must not leave the next turn locked.
+        if(kat>=0f&&predkosc>4f&&!przejscie&&falaGotowa)
+        {falaGotowa=false;probaFali=false;wybranyUnik=0;unikNacisniety=false;}
         if(kat>=0f&&predkosc< -4f&&!falaGotowa&&!przejscie)
         {falaGotowa=true;probaFali=false;wybranyUnik=0;unikNacisniety=false;}
         if(!przejscie&&falaGotowa&&predkosc< -4f&&neutralna)
