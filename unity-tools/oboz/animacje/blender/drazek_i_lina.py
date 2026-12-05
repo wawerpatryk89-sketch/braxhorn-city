@@ -106,14 +106,39 @@ class Rig:
 
 
 def pull_up(rig, t, shoulders):
-    travel = smooth(t / .42) * (1 - smooth((t - .56) / .44))
-    rig.shift(rig.up * (rig.reach * .6 * travel))
+    """Fixed two-hand grip, full hang -> chin over bar -> full hang.
+
+    The actual bind skeleton determines the rise, not a percentage of an
+    assumed arm length. All bone lengths stay unchanged.
+    """
+    center = (shoulders["Left"] + shoulders["Right"]) / 2
+    grips = {}
+    # Use the same height on both sides, with the wrists just below the palms.
+    lateral = rig.reach * .055
+    forward = rig.reach * .19
+    vertical = min(
+        shoulders[side].dot(rig.up) - center.dot(rig.up)
+        + math.sqrt(max(0, (.991 * sum(
+            (rig.point(side + a) - rig.point(side + b)).length
+            for a, b in (("Arm", "ForeArm"), ("ForeArm", "Hand"))
+        )) ** 2 - lateral ** 2 - forward ** 2))
+        for side in ("Left", "Right")
+    )
+    for side, sign in (("Left", 1), ("Right", -1)):
+        grip = shoulders[side] + rig.side * (sign * lateral) + rig.forward * forward
+        grip += rig.up * (center.dot(rig.up) + vertical - grip.dot(rig.up))
+        grips[side] = grip
+    chin = rig.point("Neck").lerp(rig.point("Head"), .6)
+    # Reserve clearance above the physical bar (palm above wrist).
+    rise = center.dot(rig.up) + vertical - chin.dot(rig.up) + .065 * rig.unit
+    if rise <= 0 or rise > rig.reach * 1.15:
+        raise ValueError(f"Pull-up: implausible measured rise {rise}")
+    travel = smooth(t / .46) * (1 - smooth((t - .54) / .46))
+    rig.shift(rig.up * (rise * travel))
     errors = []
     for side, sign in (("Left", 1), ("Right", -1)):
-        grip = shoulders[side] + rig.side * (sign * rig.reach * .08)
-        grip += rig.up * (rig.reach * .9) + rig.forward * (rig.reach * .27)
-        pole = rig.side * (.65 * sign) - rig.up + rig.forward * .3
-        errors.append(rig.wrist(side, grip, pole, rig.forward - rig.up * .3))
+        pole = rig.side * (.55 * sign) - rig.up + rig.forward * .35
+        errors.append(rig.wrist(side, grips[side], pole, rig.forward + rig.up * .15))
     return max(errors)
 
 
@@ -147,12 +172,23 @@ def bake(rig, name, pose, frames):
     shoulders = {side: rig.point(side + "Arm") for side in ("Left", "Right")}
     error = 0
     hand_heights = {"Left": [], "Right": []}
+    pullup_chin_clearance = []
+    pullup_elbows = []
     arm_lengths = {side: sum((rig.point(side + a) - rig.point(side + b)).length
                              for a, b in (("Arm", "ForeArm"), ("ForeArm", "Hand")))
                    for side in hand_heights}
     for frame in range(frames + 1):
         rig.reset()
         error = max(error, pose(rig, frame / frames, shoulders))
+        if pose is pull_up:
+            chin = rig.point("Neck").lerp(rig.point("Head"), .6)
+            wrists = (rig.point("LeftHand") + rig.point("RightHand")) / 2
+            pullup_chin_clearance.append((chin - wrists).dot(rig.up))
+            pullup_elbows.append(min(
+                (rig.point(side + "Arm") - rig.point(side + "ForeArm")).angle(
+                    rig.point(side + "Hand") - rig.point(side + "ForeArm"))
+                for side in ("Left", "Right")
+            ))
         if pose is rope_climb:
             for side in hand_heights:
                 hand_heights[side].append(rig.point(side + "Hand").dot(rig.up))
@@ -160,6 +196,13 @@ def bake(rig, name, pose, frames):
     if error > .005 * rig.unit:
         raise ValueError(f"{name}: wrist target exceeds reach by {error * 1000:.2f} mm")
     report = {"action": name, "frames": frames + 1, "wrist_error_mm": round(error * 1000, 3)}
+    if pose is pull_up:
+        if min(pullup_elbows[0], pullup_elbows[-1]) < math.radians(150):
+            raise ValueError("Pull-up: incomplete elbow extension at hang")
+        if max(pullup_chin_clearance) < .05 * rig.unit:
+            raise ValueError("Pull-up: chin does not clear grip at top")
+        report["chin_above_wrist_mm"] = round(max(pullup_chin_clearance) * 1000, 3)
+        report["hang_elbow_deg"] = round(math.degrees(min(pullup_elbows[0], pullup_elbows[-1])), 2)
     if pose is rope_climb:
         half = frames // 2
         for side, start, end in (("Left", 0, half), ("Right", half, frames)):
