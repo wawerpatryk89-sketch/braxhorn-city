@@ -1,5 +1,5 @@
 """Source contract: three overhead slip bags, removal before mesh/collider, physical scoring."""
-import unittest, json
+import unittest, json, math, re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 class Wahadlo(unittest.TestCase):
@@ -26,18 +26,20 @@ class Wahadlo(unittest.TestCase):
         self.assertIn("KontaktPrzejscia(poprzedniaPiescLokalna,f,.065f*K)",s)
         self.assertIn("poprzedniaPiescLokalna=kolizjaGruszki.transform.InverseTransformPoint(f)",s)
         self.assertIn("BraxInterakcje.Dodaj(this)",s)
-        self.assertIn("predkosc*predkosc/(omega*omega)",s)
+        self.assertIn("Mathf.Pow(predkosc*Mathf.Deg2Rad/omega,2f)",s)
         self.assertIn("Rozbujanie<ProgRozbujania",s)
         self.assertIn("KalibrujStanowisko(miejsce)",s)
         self.assertIn("if(gap>.065f*K)continue",s)
-        self.assertIn("OdlegloscOdGruszki(test)<=.105f*K",s)
+        self.assertIn("OdlegloscOdGruszki(test)>.105f*K",s)
+        self.assertIn("if(angle<0f||!obieStronyBezpieczne)continue",s)
+        self.assertIn("if(ZablokowaneMiejsce(q))continue",s)
         self.assertNotIn("bledy++;uniki=seria=0",s)
         self.assertIn("predkosc=DodajImpuls(predkosc,omega,1f)",s)
-        self.assertIn("ruch && unikWPrzejsciu && Rozbujanie>=ProgRozbujania",s)
+        self.assertIn("unikWPrzejsciu && Rozbujanie>=ProgRozbujania",s)
         self.assertIn("klatka&&kontakt",s)
         self.assertIn("kolizjaGruszki.ClosestPoint(p)",s)
         self.assertIn("bool kontakt=OdlegloscOdGruszki(f)",s)
-        self.assertIn('brax.ZagrajTeraz("LEAN")',s)
+        self.assertIn("brax.ZagrajUnikGruszki(segment.start,segment.end)",s)
         self.assertIn("BraxObozWahadlo.Trwa",(ROOT/"unity-city/Assets/Oboz/BraxObozPrzyciski.cs").read_text())
     def test_independent_bag_punches_and_camera(self):
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
@@ -60,4 +62,31 @@ class Wahadlo(unittest.TestCase):
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
         for term in ("KontaktPrzejscia(neutralnaLokalna,glowaNeutralna,tol)","KontaktPrzejscia(glowaLokalna,glowaSrodek,tol)","trafionyWPrzejsciu=true","uniki++; seria++;","odstep.sqrMagnitude > .8f*.8f","uniki >= CelUnikow"):
             self.assertIn(term,s)
+    def test_explicit_alternating_original_dodge_segments(self):
+        s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
+        actor=(ROOT/"unity-city/Assets/Oboz/BraxObozZawodnik.cs").read_text()
+        for term in ("ZnajdzOdcinek(heads,baseHead,-1,K)", "ZnajdzOdcinek(heads,baseHead,1,K)", "unikLewy.valid&&unikPrawy.valid&&separate", "Unik(-1)", "Unik(1)", "wybranyUnik==oczekiwanyUnik", "oczekiwanyUnik=-oczekiwanyUnik", "falaGotowa&&!probaFali", "GUI.enabled&&BraxDotyk.Klik(r)"):
+            self.assertIn(term,s)
+        self.assertIn("campActionTime=start;campBagSegmentEnd=",actor)
+        self.assertIn("campActionTime>=end",actor)
+        self.assertNotIn('brax.ZagrajTeraz("LEAN")',s)
+    def test_numerical_pendulum_first_hit_all_three_lengths(self):
+        # Numerical reproduction of the scalar C# integrator, NOT Unity PlayMode.
+        s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
+        vals={key:float(re.search(key+r"=([.0-9]+)f",s).group(1)) for key in ("KatDocelowy","MaksKat","Tlumienie")}
+        data=json.loads((ROOT/"unity-tools/oboz/nowe/gen/punkty_gra.json").read_text())
+        for bag in [p for p in data["ruchome"] if p["id"].startswith("wahadlo_")]:
+            length=bag["dlugosc"]*1.294
+            omega=math.sqrt(9.81/length)
+            speed=omega*math.sqrt(2*(1-math.cos(math.radians(vals["KatDocelowy"]))))*180/math.pi
+            angle=0.;peak=0.;return_peak=0.
+            for _ in range(1500):
+                speed-= (9.81/length*math.sin(math.radians(angle))*180/math.pi+vals["Tlumienie"]*speed)*.004
+                angle+=speed*.004
+                if abs(angle)>vals["MaksKat"]:
+                    angle=math.copysign(vals["MaksKat"],angle);speed*=-.65
+                peak=max(peak,angle);return_peak=min(return_peak,angle)
+            self.assertGreater(peak,55,bag["id"])
+            self.assertLessEqual(peak,vals["MaksKat"],bag["id"])
+            self.assertLess(return_peak,-45,bag["id"])
 if __name__=="__main__": unittest.main()
