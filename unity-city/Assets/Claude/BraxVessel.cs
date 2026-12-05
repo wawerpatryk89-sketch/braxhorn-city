@@ -28,6 +28,13 @@ public sealed class BraxVessel : MonoBehaviour
     public float moorYaw;
     public Vector3 wejscie;               // miejsce wejścia (lokalnie): przy burcie od pomostu albo za rufą; zero = środek
     public Renderer[] fale = new Renderer[0];   // fala dziobowa i ślad za rufą (siatki z pianą)
+    // 5.12 Miasto Mistrzów (owner after APK 88: "motorówki animacja zła jest, nie siedzi za sterem" - he sat on the rear sun pad,
+    // in the middle of the boat): the motorboat's seat is where the driver's HIPS go, on the cushion of the real driver's seat
+    // behind the real wheel (BraxChampionsHarbour measures both in the owner's Riva GLB), and the hands hold the wheel's rim
+    // at 10 and 2 (leftGrip / rightGrip). He sits in his own Driving clip (the owner's Mixamo Driving.fbx, as in the region's
+    // car and helicopter); the root follows the clip's hips onto the seat, the pose leans him to the wheel (BraxPose.Kierowca).
+    public bool hipsSeat;
+    public Transform leftGrip, rightGrip;
 
     public bool Occupied { get { return rider; } }
     public float Speed { get { return speed; } }
@@ -72,11 +79,59 @@ public sealed class BraxVessel : MonoBehaviour
         player.vessel = this;
         player.body.enabled = false;
         player.transform.SetParent(transform, true);
-        player.transform.localPosition = sit ? seat - Vector3.up * sitLower : seat;
-        player.transform.localRotation = Quaternion.identity;
         speed = 0; yawVel = 0; side = 0;
-        if (sit) BraxPose.Get(player).Set(label == "MOTORÓWKA" ? BraxPose.Mode.Ster : BraxPose.Mode.Ride, transform);   // skuter okrakiem, motorówka w fotelu
+        if (sit && hipsSeat)
+        {
+            player.transform.localRotation = Quaternion.identity;
+            StartCoroutine(ZaSterem(player));
+        }
+        else
+        {
+            player.transform.localPosition = sit ? seat - Vector3.up * sitLower : seat;
+            player.transform.localRotation = Quaternion.identity;
+            if (sit) BraxPose.Get(player).Set(label == "MOTORÓWKA" ? BraxPose.Mode.Ster : BraxPose.Mode.Ride, transform);   // skuter okrakiem, motorówka w fotelu
+        }
         Debug.Log("BRAXHORN_LODZ wsiadł: " + label + " " + name);
+    }
+
+    static Transform Biodra(BraxGymPlayer p)
+    {
+        if (!p || !p.visual) return null;
+        foreach (var t in p.visual.GetComponentsInChildren<Transform>(true))
+        {
+            string n = t.name; int i = n.LastIndexOf(':'); if (i >= 0) n = n.Substring(i + 1);
+            if (n == "Hips") return t;
+        }
+        return null;
+    }
+
+    // 5.12: into the driver's seat - the Driving clip, the hands on the rim, the root following the clip's hips onto the seat
+    System.Collections.IEnumerator ZaSterem(BraxGymPlayer p)
+    {
+        var hips = Biodra(p);
+        bool driving = p.clips && p.clips.GetClip("Driving");
+        if (driving) { var st = p.clips["Driving"]; st.wrapMode = WrapMode.Loop; st.speed = 1f; p.clips.CrossFade("Driving", .2f, PlayMode.StopAll); }
+        var pose = BraxPose.Get(p);
+        pose.Set(driving ? BraxPose.Mode.Kierowca : BraxPose.Mode.Ster, transform);
+        pose.klip = driving; pose.SetGrips(leftGrip, rightGrip);
+        // no frame standing in the boat: the standing hips go to the seat at once, then the clip's hips are followed onto it
+        float stoi = hips ? Mathf.Clamp(hips.position.y - p.transform.position.y, .3f, 2.5f) : sitLower;
+        p.transform.position = transform.TransformPoint(seat) - Vector3.up * stoi;
+        for (float t = 0f; t < .45f; t += Time.deltaTime)
+        {
+            yield return null;
+            if (rider != p) yield break;
+            if (hips) p.transform.position += transform.TransformPoint(seat) - hips.position;
+        }
+        Debug.Log("BRAXHORN_LODZ_ZA_STEREM " + label + " klip=" + (driving ? "Driving" : "BRAK (poza z kodu)") + " biodra-fotel=" +
+                  (hips ? Vector3.Distance(hips.position, transform.TransformPoint(seat)).ToString("F3") : "brak kości") + " dłonie=" + (bool)leftGrip + "/" + (bool)rightGrip);
+    }
+
+    // 5.12: off the seat the Driving clip gives way to Idle (BraxGymPlayer only switches Idle / Walk / Run)
+    static void ZdejmijJazde(BraxGymPlayer p)
+    {
+        if (!p || !p.clips || p.clips["Idle"] == null || !p.clips.IsPlaying("Driving")) return;
+        p.clips["Idle"].speed = 1f; p.clips["Idle"].wrapMode = WrapMode.Loop; p.clips.CrossFade("Idle", .2f, PlayMode.StopAll);
     }
 
     /// <summary>Zejście: na najbliższy twardy grunt nad wodą w promieniu 4,5 m (pomost, piasek). Zwraca false, gdy za daleko od brzegu.</summary>
@@ -106,6 +161,7 @@ public sealed class BraxVessel : MonoBehaviour
         if (!found) return false;
         var p = rider;
         BraxPose.Get(p).Set(BraxPose.Mode.None, null);
+        ZdejmijJazde(p);
         p.transform.SetParent(null, true);
         if (riderScene.IsValid() && riderScene.isLoaded && p.gameObject.scene != riderScene)
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(p.gameObject, riderScene);
@@ -232,6 +288,7 @@ public sealed class BraxVessel : MonoBehaviour
         home = transform.position; baseYaw = transform.eulerAngles.y;
         if (!p) return;
         BraxPose.Get(p).Set(BraxPose.Mode.None, null);
+        ZdejmijJazde(p);
         if (p.transform.parent == transform) p.transform.SetParent(null, true);
         if (riderScene.IsValid() && riderScene.isLoaded && p.gameObject.scene != riderScene)
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(p.gameObject, riderScene);

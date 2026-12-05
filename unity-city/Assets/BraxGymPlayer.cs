@@ -190,7 +190,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(vessel)
         {
             vessel.Drive(move,dt);speed=0;vertical=0;
-            if(action!="Idle"){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}
+            // 5.12: in the motorboat's driver's seat his Driving clip plays (BraxVessel.ZaSterem) - not replaced by Idle
+            if(action!="Idle"&&!clips.IsPlaying("Driving")){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}
             return;
         }
         // The existing joystick and follow camera now control the ORIGINAL estate car.

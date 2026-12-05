@@ -183,7 +183,7 @@ public static class BraxChampionsHarbour
     public static readonly string[] YachtLiveries={"","navy","black","emerald","sapphire"};
     public static readonly string[] YachtNames={"BRAXHORN ONE","AURELIA","MISTRAL","ZEPHYR","ALTAIR","CORALIE","ESTRELLA",
         "AQUAMARINE","ORION","LUNA","SOLEIL","VALKYRIA","SERENITY","NOVA STAR","ATLANTICA"};
-    public static int LiveriesApplied,YachtNamesBuilt;
+    public static int LiveriesApplied,YachtNamesBuilt,MotorboatHelms;
     static readonly Dictionary<string,Material> liveryMaterials=new Dictionary<string,Material>();
     static Material Livery(Material city,string id)
     {
@@ -429,6 +429,43 @@ public static class BraxChampionsHarbour
         model.transform.position+=centre-new Vector3(bounds.center.x,bounds.min.y+submerged,bounds.center.z);
         int yachtIndex=bay.kind=="yacht"&&int.TryParse(bay.id.Substring(1),out int nr)?nr-1:-1;
         if(yachtIndex>=0)YachtName(root.transform,BraxRegion.Bounds(model),yachtIndex);
+        // 5.12 (owner after APK 88: "motorówki animacja zła jest, nie siedzi za sterem" - the seat was the hull's centre line,
+        // 0.68 m aft of midships: the rear sun pad): the Riva's real helm, measured in the owner's GLB before the boat is turned
+        // to its berth - the wheel's hub (Cylinder_3), its rim (Subdivision_Surface_4 Mat.4) and the driver's seat behind it
+        // (assise_4, on the wheel's side; its cushion's top found by a ray on the seat's own meshes)
+        bool ster=false;Vector3 piasta=Vector3.zero,biodra=Vector3.zero;float wieniec=0f;
+        if(bay.kind=="motorboat")
+        {
+            var hub=model.GetComponentsInChildren<Transform>(true).FirstOrDefault(x=>x.name=="Cylinder_3");
+            var rim=model.GetComponentsInChildren<Renderer>(true).FirstOrDefault(x=>x.name.StartsWith("Subdivision_Surface_4",StringComparison.Ordinal)&&x.name.Contains("Mat.4"));
+            var fotel=model.GetComponentsInChildren<Transform>(true).FirstOrDefault(x=>x.name=="assise_4");
+            if(hub&&rim&&fotel)
+            {
+                piasta=root.transform.InverseTransformPoint(BraxRegion.Bounds(hub.gameObject).center);
+                // the rim's radius: the middle distance of its vertices from the hub (the box of a turned mesh is too big)
+                var rmf=rim.GetComponent<MeshFilter>();var hubW=BraxRegion.Bounds(hub.gameObject).center;var odl=new List<float>();
+                try{if(rmf&&rmf.sharedMesh)foreach(var v in rmf.sharedMesh.vertices)odl.Add(Vector3.Distance(rim.transform.TransformPoint(v),hubW));}catch(Exception){odl.Clear();}
+                odl.Sort();
+                wieniec=odl.Count>8?odl[odl.Count/2]:rim.bounds.size.y*.45f;
+                var fb=BraxRegion.Bounds(fotel.gameObject);
+                Vector3 f0=root.transform.InverseTransformPoint(fb.min),f1=root.transform.InverseTransformPoint(fb.max);
+                float bx=Mathf.Clamp(piasta.x,Mathf.Min(f0.x,f1.x)+.15f*K,Mathf.Max(f0.x,f1.x)-.15f*K);
+                float bz=Mathf.Clamp(piasta.z-.55f*K,Mathf.Min(f0.z,f1.z)+.15f*K,Mathf.Max(f0.z,f1.z)-.10f*K);   // hips 0.55 m behind the wheel
+                var tmp=new List<MeshCollider>();
+                foreach(var mf in fotel.GetComponentsInChildren<MeshFilter>(true)){if(!mf.sharedMesh)continue;var mc=mf.gameObject.AddComponent<MeshCollider>();mc.sharedMesh=mf.sharedMesh;tmp.Add(mc);}
+                Physics.SyncTransforms();
+                var w=root.transform.TransformPoint(new Vector3(bx,0f,bz));
+                float poduszka=float.NaN;
+                foreach(var h in Physics.RaycastAll(new Vector3(w.x,fb.max.y+1f,w.z),Vector3.down,fb.size.y+2f,~0,QueryTriggerInteraction.Collide))
+                    if(tmp.Contains(h.collider as MeshCollider)&&h.normal.y>.5f){float y=root.transform.InverseTransformPoint(h.point).y;if(float.IsNaN(poduszka)||y>poduszka)poduszka=y;}
+                foreach(var mc in tmp)UnityEngine.Object.DestroyImmediate(mc);
+                Physics.SyncTransforms();
+                if(float.IsNaN(poduszka)){poduszka=f0.y+(f1.y-f0.y)*.3f;BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": no cushion under the hips - seat height from the seat's frame");}
+                biodra=new Vector3(bx,poduszka+.11f*K,bz);                        // the hip joints 11 cm over the cushion
+                ster=true;
+            }
+            else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": no wheel / seat in the Riva GLB (hub="+(bool)hub+" rim="+(bool)rim+" seat="+(bool)fotel+") - the old seat stays");
+        }
         root.transform.rotation=Quaternion.Euler(0,bay.yaw,0);
 
         string livery=yachtIndex>=0?YachtLiveries[yachtIndex%YachtLiveries.Length]:"";
@@ -457,6 +494,21 @@ public static class BraxChampionsHarbour
         Vector3 boarding=new Vector3(bay.accessX*K,pierY*K+.03f,bay.accessZ*K);
         vessel.wejscie=root.transform.InverseTransformPoint(boarding);
         vessel.moor=centre;vessel.moorYaw=bay.yaw;
+        if(ster)
+        {
+            vessel.seat=biodra;vessel.hipsSeat=true;
+            // the hands on the rim at 10 and 2, the wrists 7 cm toward the driver (the palm closes round the rim)
+            Transform Chwyt(string nazwa,float s)
+            {
+                var g=new GameObject(nazwa).transform;g.SetParent(root.transform,false);
+                g.localPosition=piasta+new Vector3(s*wieniec*.866f,wieniec*.5f,-.07f*K);
+                return g;
+            }
+            vessel.leftGrip=Chwyt("MOTORÓWKA: lewa dłoń na kole sterowym",-1f);
+            vessel.rightGrip=Chwyt("MOTORÓWKA: prawa dłoń na kole sterowym",1f);
+            MotorboatHelms++;
+            Debug.Log("MISTRZOWIE_MOTORÓWKA_STER "+bay.id+" hub="+piasta.ToString("F2")+" rim="+wieniec.ToString("F2")+" hips="+biodra.ToString("F2")+" (was "+new Vector3(0,.8f*K,-.08f*desiredLength*K).ToString("F2")+")");
+        }
         return 1;
     }
 
