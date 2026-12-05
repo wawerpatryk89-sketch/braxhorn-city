@@ -21,7 +21,6 @@ public sealed class BraxObozTarcze : MonoBehaviour
     public string stanowisko = "TARCZE";
     public bool Trwa { get; private set; }
 
-    Vector3 domL, domP; Quaternion obrotL, obrotP;
     Vector3 korzen, przod, prawo;                  // ramka Braxa na macie: przód = do Nyxy
     float dNyxy, zNyxy;                            // pozycja Nyxy w ramce Braxa (metry Areny)
     // Przejście między ułożeniami ma KONIEC w czasie (nie dogania celu w nieskończoność): tarcza stoi na miejscu,
@@ -54,8 +53,6 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     void Awake()
     {
-        if (tarczaL) { domL = tarczaL.position; obrotL = tarczaL.rotation; }
-        if (tarczaP) { domP = tarczaP.position; obrotP = tarczaP.rotation; }
         dzwiek = gameObject.AddComponent<AudioSource>(); dzwiek.playOnAwake = false; dzwiek.spatialBlend = .6f; dzwiek.volume = .8f;
         dzwiek.minDistance = 3f; dzwiek.maxDistance = 25f; dzwiek.rolloffMode = AudioRolloffMode.Linear;
         pac = Klip();
@@ -231,7 +228,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         dNyxy=dStart=(campStrikes[0].d+campStrikes[1].d)*.5f;
         kotwicaNyxy=PozycjaNyxy();nyxa.UstawNaMacie(kotwicaNyxy,obrotNyxy);nyxa.OdswiezPozeTarcz();
         UstawJednaTarcze(null,1f);
-        return all;
+        return all&&gripOK;
     }
 
     void Kombinacja(int a, int b)
@@ -457,6 +454,12 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (przysiad > .002f) Przysiad(Mathf.Min(przysiad, .37f) * K);
         recoil=Mathf.MoveTowards(recoil,0f,dt*.35f);
         UstawJednaTarcze(c,f);
+        if(!gripOK)
+        {
+            // Do not display a floating shield or score a hit with an invalid grip.
+            Debug.LogError("BRAX_CAMP_PADS shared shield grip lost");
+            BraxMinigra.Przerwij();BraxSport.Pokaz("TARCZA · UTRACONY CHWYT",2f);return;
+        }
         UruchomOczekujacyCios();
         RozliczCiosPoUstawieniuTarcz();
         if (pokazuje >= 0 && biezacy == null && Time.time > przejscieOd + przejscieTrwa + 1.5f &&
@@ -493,6 +496,13 @@ public sealed class BraxObozTarcze : MonoBehaviour
             if(!material)continue;
             if(material.name.Contains("skora_czarna"))black=material;
             if(material.name.Contains("skora_czerwona")||material.name.Contains("skora_bordo"))red=material;
+        }
+        // Prefer the existing burgundy leather used by the yard kick shield.
+        if(transform.parent)
+        {
+            foreach(var renderer in transform.parent.GetComponentsInChildren<Renderer>(true))
+            foreach(var material in renderer.sharedMaterials)
+                if(material&&material.name.Contains("skora_bordo"))red=material;
         }
         if(!black||!red)return null;
         var root=new GameObject("NYXA · jedna tarcza treningowa").transform;
