@@ -27,8 +27,17 @@ using UnityEngine.Video;
 //     coming back resumes it; at the end the lights come up and the screen says KONIEC SEANSU;
 //   - no films yet (or a file missing): the screens and boards say WKRÓTCE / BRAK PLIKU - nothing breaks.
 // One VideoPlayer for the whole cinema (only the hall with the player plays); nothing runs further than 150 m away.
-public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
+public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu
 {
+    // 5.12 (owner: "gale ... w każdym telewizorze mają być oglądane i w kinie o odpowiednich godzinach", "ustawienie postaci
+    // przed telewizorem i w kinie tak, by można było ładnie oglądać"): the BRAXHORN gala live on the screen of the last hall
+    // while it is on the air (BraxChampionsGalaTransmisja), a ticket for it at the till (CenaGali, BraxPortfel); in a hall
+    // with its show on, AKCJA = USIĄDŹ I OGLĄDAJ: the camera from a seat in the middle of the hall at the screen (the casino's
+    // seat way, BraxChampionsStanowisko), PAUZA / WZNÓW and POMIŃ REKLAMY in the panel, WSTAŃ back to walking
+    public const int CenaGali = 45;
+    bool biletGala, galaNaEkranie;
+    int SalaGali => ekrany.Length - 1;
+    static bool GalaNaAntenie => BraxChampionsGalaTransmisja.NaAntenie && BraxChampionsGalaTransmisja.Trwa <= 1;
     [Serializable] public sealed class Film { public string tytul = ""; public string plik = ""; public string url = ""; public string plakat = ""; public string baner = ""; public int minuty; public string wiek = ""; public string opis = ""; }
     // reklamy: the owner's short clips (MP4 in the same folder) played as the pre-show before every film, like a real cinema
     // (owner 12.11 02:49 "możesz dać przed kinem jako reklama"; inside the hall only - the 11.11 rule: no films on streets)
@@ -296,15 +305,18 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
         }
         if (Przy(p, kasa))
         {
+            if (GalaNaAntenie && SalaGali >= 0 && !biletGala) return "KINO · GALA BRAXHORN NA ŻYWO · SALA " + (SalaGali + 1) + " · " + CenaGali + " ZŁ";
             if (N == 0) return "";
             int s = SalaFilmu(wybor); if (s < 0) return "";
             if (bilet == wybor) return "KINO · BILET: SALA " + (s + 1) + " · RZĄD " + biletRzad + " · M " + biletMiejsce + (Mathf.Min(N, ekrany.Length) > 1 ? " (AKCJA: INNY FILM)" : "");
             return (zaDarmo ? "KINO · BILET GRATIS: " : "KINO · KUP BILET: ") + Krotko(Tytul(filmy[wybor]), 18) + " · SALA " + (s + 1) + (zaDarmo ? "" : " · " + CenaBiletu + " ZŁ");
         }
         int h = Sala(p);
+        if (h >= 0 && h == SalaGali && h != salaGra && galaNaEkranie) return "KINO · USIĄDŹ I OGLĄDAJ GALĘ";
+        if (h >= 0 && h == SalaGali && h != salaGra && GalaNaAntenie && !biletGala) return "KINO · GALA NA ŻYWO · BILETY W KASIE";
         if (h >= 0 && h == salaGra)
         {
-            if (stan == Stan.Gra) return Reklama ? "KINO · POMIŃ REKLAMY" : "KINO · PAUZA";
+            if (stan == Stan.Gra) return "KINO · USIĄDŹ I OGLĄDAJ";
             if (stan == Stan.Pauza) return "KINO · WZNÓW SEANS";
         }
         if (h >= 0 && N > 0 && zaDarmo && FilmSali(h) >= 0 && !(h == salaGra && (stan == Stan.Gra || stan == Stan.Pauza || stan == Stan.Laduje)))
@@ -323,6 +335,11 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
         }
         if (Przy(p, kasa))
         {
+            if (GalaNaAntenie && SalaGali >= 0 && !biletGala)
+            {
+                if (!BraxPortfel.Zaplac(CenaGali, "kino · gala BRAXHORN na żywo")) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return true; }
+                biletGala = true; BraxChampionsGry.Pokaz("BILET NA GALĘ · SALA " + (SalaGali + 1) + " · " + BraxPortfel.Kwota(CenaGali), 3f); return true;
+            }
             if (N == 0) return false;
             if (bilet == wybor) { if (Mathf.Min(N, ekrany.Length) < 2) return false; wybor = (wybor + 1) % Mathf.Min(N, ekrany.Length); }
             int s = SalaFilmu(wybor); if (s < 0) return false;
@@ -335,10 +352,10 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
             Maluj(); return true;
         }
         int h = Sala(p);
-        if (h >= 0 && h == salaGra && vp && Reklama && (stan == Stan.Gra || stan == Stan.Pauza)) { krok = kolejka.Count - 2; Dalej(); return true; }
+        if (h >= 0 && h == SalaGali && h != salaGra && galaNaEkranie) { BraxChampionsStanowisko.Wejdz(this, h); return true; }
         if (h >= 0 && h == salaGra && vp)
         {
-            if (stan == Stan.Gra) { vp.Pause(); stan = Stan.Pauza; Maluj(); return true; }
+            if (stan == Stan.Gra) { BraxChampionsStanowisko.Wejdz(this, h); return true; }
             if (stan == Stan.Pauza) { vp.Play(); stan = Stan.Gra; Maluj(); return true; }
         }
         if (h >= 0 && N > 0 && zaDarmo && FilmSali(h) >= 0 && !(h == salaGra && stan == Stan.Laduje)) { Rozpocznij(h); return true; }
@@ -359,6 +376,19 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
             Fotele(blisko ? pos : new Vector3(1e6f, 0f, 1e6f));
         }
         if (!blisko) return;
+        // the gala on the screen of its hall (with a ticket, while no film plays there)
+        if (!GalaNaAntenie) biletGala = false;
+        int hg = SalaGali;
+        if (hg >= 0 && hg < ekr.Length && ekr[hg] != null)
+        {
+            bool naEkran = GalaNaAntenie && biletGala && BraxWideo.Transmisja && salaGra != hg;
+            if (naEkran != galaNaEkranie)
+            {
+                var t = naEkran ? BraxWideo.Transmisja : ekr[hg].tex;
+                ekr[hg].mat.SetTexture("_MainTex", t); ekr[hg].mat.SetTexture("_EmissionMap", t);
+                galaNaEkranie = naEkran;
+            }
+        }
         // the house lights: down while the film runs in that hall, up otherwise (3 s)
         // owner 21:47 "jak się film odpala, to wszystkie światła gasną ... tylko film widać": the house lights and the lit
         // fittings fade out over 3 s (the exit signs stay), back up at the end, half up on a pause
@@ -480,4 +510,42 @@ public sealed class BraxChampionsKino : MonoBehaviour, IBraxInterakcja
     }
 
     void OnDestroy() { if (rt) rt.Release(); }
+
+    // ---------------- USIĄDŹ I OGLĄDAJ (BraxChampionsStanowisko) ----------------
+    public string Tytul(int h) => "KINO · SALA " + (h + 1) + (h == SalaGali && galaNaEkranie && salaGra != h ? " · GALA BRAXHORN NA ŻYWO"
+        : h == salaGra && N > 0 && FilmSali(h) >= 0 ? " · " + Krotko(Tytul(filmy[FilmSali(h)]), 28) : "");
+
+    // from a seat in the middle of the hall, 62 % of its depth from the screen, the eyes a little under the screen's middle
+    public void Kadr(int h, Camera kam, out Vector3 oko, out Quaternion obrot)
+    {
+        if (h < 0 || h >= ekrany.Length || !ekrany[h]) { oko = kam ? kam.transform.position : transform.position; obrot = kam ? kam.transform.rotation : Quaternion.identity; return; }
+        var b = ekrany[h].bounds; var c = b.center;
+        bool znane = h < salaMin.Length && h < salaMax.Length;
+        var srodekSali = znane ? (salaMin[h] + salaMax[h]) * .5f : c + ekrany[h].transform.forward * 8f;
+        var n = srodekSali - c; n.y = 0f; n = n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward;
+        float glab = znane ? Mathf.Abs(Vector3.Dot(salaMax[h] - salaMin[h], new Vector3(Mathf.Abs(n.x), 0f, Mathf.Abs(n.z)))) : 12f;
+        oko = c + n * glab * .62f + Vector3.down * b.size.y * .18f;
+        obrot = Quaternion.LookRotation(c - oko, Vector3.up);
+    }
+
+    public void Panel(int h, BraxChampionsStanowisko.Ui ui)
+    {
+        var dol = ui.dol; float p = ui.m, hh = dol.height - 2f * p, y = dol.y + p;
+        bool film = h == salaGra && vp && (stan == Stan.Gra || stan == Stan.Pauza);
+        if (film)
+        {
+            var info = new Rect(dol.x + p, y, dol.width * .48f, hh);
+            var b1 = new Rect(info.xMax + p, y, dol.width * .22f, hh);
+            var b2 = new Rect(b1.xMax + p, y, dol.xMax - p - b1.xMax - p, hh);
+            ui.Pole(info, Reklama ? "REKLAMY PRZED SEANSEM" : "SEANS", N > 0 && FilmSali(h) >= 0 ? Krotko(Tytul(filmy[FilmSali(h)]), 30) : "", BraxChampionsStanowisko.Ui.Krem);
+            if (ui.Przycisk(b1, stan == Stan.Gra ? "PAUZA" : "WZNÓW", BraxChampionsStanowisko.Ui.Szary, BraxChampionsStanowisko.Ui.Krem))
+            { if (stan == Stan.Gra) { vp.Pause(); stan = Stan.Pauza; } else { vp.Play(); stan = Stan.Gra; } Maluj(); }
+            if (ui.Przycisk(b2, "POMIŃ REKLAMY", BraxChampionsStanowisko.Ui.Szary, BraxChampionsStanowisko.Ui.Krem, Reklama)) { krok = kolejka.Count - 2; Dalej(); }
+            return;
+        }
+        if (h == SalaGali && galaNaEkranie) { ui.Pole(new Rect(dol.x + p, y, dol.width - 2f * p, hh), "NA ŻYWO", "GALA BRAXHORN", BraxChampionsStanowisko.Ui.Zloto); return; }
+        BraxChampionsStanowisko.Wstan();
+    }
+
+    public void Wstal(int h) { }
 }

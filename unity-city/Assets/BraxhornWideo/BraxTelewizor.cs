@@ -27,6 +27,12 @@ public static class BraxWideo
     // owner 16.11 13:48: "Wszystkie 9:16 w pizdu" - no portrait film anywhere, the music video too (the 12.11 12:25 exception
     // for the G1 totems is over; the totems are gone). The list stays empty: nothing 9:16 is staged into the build.
     public static readonly string[] Pion = { };
+    // 5.12 a live broadcast (Miasto Mistrzów: the BRAXHORN gala, BraxChampionsGalaTransmisja): while it is set, every TV that is
+    // on shows it instead of a film (the films wait); null = none. Ogladaj: the region's "watch" mode (sit and look at the
+    // screen), offered by AKCJA at a TV that is on; null = the old cycle (next film, off).
+    public static Texture Transmisja;
+    public static string TransmisjaTytul = "";
+    public static System.Action<BraxTelewizor> Ogladaj;
     public static string Sciezka(bool pion, string plik) =>
         Application.streamingAssetsPath.TrimEnd('/') + "/BraxhornWideo/" + (pion ? "pion/" : "tv/") + plik;
     /// <summary>the film's name for the AKCJA button: "tv_02_alpy.mp4" -> "ALPY"</summary>
@@ -58,6 +64,11 @@ public sealed class BraxTelewizor : MonoBehaviour, IBraxInterakcja
     public Vector3 srodekLokalny, przodLokalny = Vector3.forward;   // in this object's space
 
     Renderer r; int nr; Slot slot; Vector3 srodek, przod;
+    public Vector3 Srodek => srodek;
+    public Vector3 Przod => przod != Vector3.zero ? przod : (Camera.main ? -Camera.main.transform.forward : Vector3.forward);
+    public Renderer Ekran => r;
+    public string CoLeci => BraxWideo.Transmisja ? BraxWideo.TransmisjaTytul : Ile(pion) > 0 ? BraxWideo.Tytul(Lista[Biezacy(Ile(pion))]) : "";
+    static Texture transmisjaByla; static Material transmisjaMat;
     static readonly List<BraxTelewizor> wszystkie = new List<BraxTelewizor>();
     static Vector3 gracz; static float graczCzas = -99f;
     static readonly RaycastHit[] trafienia = new RaycastHit[16];
@@ -103,6 +114,7 @@ public sealed class BraxTelewizor : MonoBehaviour, IBraxInterakcja
         if ((g - srodek).sqrMagnitude > zasiegPrzycisku * zasiegPrzycisku) return "";
         if (!Widac(g + Vector3.up * 1.3f)) return "";
         if (!wlaczony) return "WŁĄCZ TV";
+        if (BraxWideo.Ogladaj != null) return "OGLĄDAJ TV" + (CoLeci.Length > 0 ? " · " + CoLeci : "");
         int n = Ile(pion), cur = Biezacy(n);
         if (n > 1 && cur < n - 1) return "NASTĘPNY FILM · " + BraxWideo.Tytul(Lista[cur + 1]) + " (" + (cur + 2) + "/" + n + ")";
         return "WYŁĄCZ TV";
@@ -112,15 +124,32 @@ public sealed class BraxTelewizor : MonoBehaviour, IBraxInterakcja
     {
         int n = Ile(pion), cur = Biezacy(n);
         if (!wlaczony) { wlaczony = true; nr = 0; nastepny = 0f; Pokaz(); return true; }
+        if (BraxWideo.Ogladaj != null) { BraxWideo.Ogladaj(this); return true; }
         if (n > 1 && cur < n - 1) { nr = cur + 1; if (slot != null) Graj(); return true; }
         wlaczony = false; Zwolnij(); Pokaz(); return true;
     }
 
+    /// <summary>The watch mode's buttons: the next film (round the list), off.</summary>
+    public void Nastepny() { int n = Ile(pion); if (n <= 0 || BraxWideo.Transmisja) return; nr = Biezacy(n) + 1; if (slot != null) Graj(); }
+    public void Wylacz() { wlaczony = false; Zwolnij(); Pokaz(); }
+
     void Pokaz()
     {
         if (!r) return;
+        if (wlaczony && BraxWideo.Transmisja)
+        {
+            if (!transmisjaMat || transmisjaByla != BraxWideo.Transmisja)
+            {
+                transmisjaByla = BraxWideo.Transmisja;
+                if (!transmisjaMat) transmisjaMat = new Material(obraz ? obraz : r.sharedMaterial) { name = "BraxTelewizor transmisja" };
+                transmisjaMat.SetTexture("_MainTex", transmisjaByla); transmisjaMat.SetTextureScale("_MainTex", Vector2.one); transmisjaMat.SetTextureOffset("_MainTex", Vector2.zero);
+                if (transmisjaMat.HasProperty("_EmissionMap")) transmisjaMat.SetTexture("_EmissionMap", transmisjaByla);
+            }
+            r.sharedMaterial = transmisjaMat; return;
+        }
         r.sharedMaterial = !wlaczony ? (wylaczony ? wylaczony : obraz) : slot != null && slot.gotowy ? slot.mat : obraz;
     }
+    static bool transmisjaNaEkranach;
     void Zwolnij()
     {
         if (slot == null) return;
@@ -133,6 +162,14 @@ public sealed class BraxTelewizor : MonoBehaviour, IBraxInterakcja
         if (Time.unscaledTime < nastepny) return;
         nastepny = Time.unscaledTime + .5f;
         var cam = Camera.main; if (!cam) return;
+        // a live broadcast: every TV that is on shows it, the films stop (and come back after it)
+        bool naAntenie = BraxWideo.Transmisja;
+        if (naAntenie != transmisjaNaEkranach)
+        {
+            transmisjaNaEkranach = naAntenie;
+            foreach (var t in wszystkie) if (t) { t.Zwolnij(); t.Pokaz(); }
+        }
+        if (naAntenie) return;
         var p = cam.transform.position;
         bool zGracza = Time.unscaledTime - graczCzas < 2f; var oko = gracz + Vector3.up * 1.3f;
         if (sloty == null) Utworz();

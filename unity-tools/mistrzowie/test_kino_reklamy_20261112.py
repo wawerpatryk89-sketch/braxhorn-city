@@ -38,7 +38,8 @@ class KinoReklamy(unittest.TestCase):
         self.assertIn('kolejka.Add(adres)', s)                                # the film after the ads
         self.assertIn('void Dalej()', s)
         self.assertIn('if (Reklama) { Dalej(); return; }', s)                # end of an ad -> next item
-        self.assertIn('"KINO · POMIŃ REKLAMY"', s)
+        # 5.12: in the hall AKCJA = USIĄDŹ I OGLĄDAJ (the watch mode); the ads are skipped from its panel
+        self.assertIn('if (ui.Przycisk(b2, "POMIŃ REKLAMY", BraxChampionsStanowisko.Ui.Szary, BraxChampionsStanowisko.Ui.Krem, Reklama)) { krok = kolejka.Count - 2; Dalej(); }', s)
 
     def test_no_raw_clips_in_git(self):
         tracked = subprocess.run(['git', 'ls-files', '*.mp4'], cwd=ROOT, capture_output=True, text=True).stdout.split()

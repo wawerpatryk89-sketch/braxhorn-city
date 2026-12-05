@@ -1563,6 +1563,17 @@ public static class BraxChampionsWiezowce
         W.Grupa=inside;W.Wnetrze=true;
         lototo=BraxChampionsKasynoSprzet.Lototo(inside,kat,new Vector3(-17.4f,y0,-9.2f),90f,new Vector3(split-2.37f,y0,-4.2f),90f,
             new Vector3(-11.4f,y0,-3.6f),270f,new Vector3(-11.2f,y0,-8.4f),180f,betEkrany);
+        // 5.12 (owner: "bukmacherkę dokończ", "gale ... w każdym telewizorze"): the betting counter's three tills take bets on the
+        // BRAXHORN galas (BraxChampionsBukmacher: the customer stands before each till), and the premises' screens show the gala
+        // live (BraxChampionsGalaTransmisja) - the draws of LOTOTO stay on them the rest of the time
+        var buk=new GameObject("BRAXHORN BET | bukmacher: zakłady na gale BRAXHORN").transform;buk.SetParent(inside,false);
+        var kasy=new List<Transform>();
+        for(int i=0;i<3;i++)
+        {
+            var k=new GameObject("BET kasa "+(i+1)+" | miejsce klienta").transform;k.SetParent(buk,false);
+            k.position=new Vector3(split-2.65f,y0,2.5f+i*2.6f);k.rotation=Quaternion.LookRotation(Vector3.right,Vector3.up);kasy.Add(k);
+        }
+        var bukmacher=buk.gameObject.AddComponent<BraxChampionsBukmacher>();bukmacher.kasy=kasy.ToArray();bukmacher.ekrany=betEkrany.ToArray();
     }
     // a BRAXHORN BET screen: the catalogue TV on the wall, its picture the black glass of a TV that is off and NO film player
     // (owner 11.11 21:48: films only in flats, hotels, apartments - never in street premises)
