@@ -125,7 +125,40 @@ class AutaIHelikopter(unittest.TestCase):
         car = src("Mistrzowie/BraxChampionsCar.cs")
         self.assertIn('return "WSIĄDŹ · " + BraxGaraz.Model(gameObject.name);', car)
         self.assertNotIn("BraxGaraz.Kup(", car)
-        self.assertNotIn("BraxPortfel", car)
+        # only the classics pay (below): the payment sits behind the classic's flag
+        self.assertEqual(car.count("BraxGaraz.Wynajmij("), 2)
+        self.assertIn("if (klasyk && !BraxGaraz.Wynajety(idWynajmu))", car)
+
+    def test_classics_are_rented(self):
+        """Owner 5.12: "A auta klasyki mają być na wynajem"."""
+        g = src("Claude/Runtime/BraxGaraz.cs"); car = src("Mistrzowie/BraxChampionsCar.cs")
+        self.assertIn('obiekt.StartsWith("KLASYK | ", StringComparison.Ordinal) || obiekt.StartsWith("STAJNIA PRL | ", StringComparison.Ordinal)', g)
+        self.assertIn("public const int MinutWynajmu = 60;", g)
+        self.assertIn('if (!BraxPortfel.Zaplac(zl, "wynajem klasyka · " + m + " · " + MinutWynajmu + " min")) return false;', g)
+        # the rate: every classic of the stable has its own (the catalogues' names), tuning and milicja cost more
+        stawki = dict((k, int(v)) for k, v in re.findall(r'\("([A-ZŻ0-9]+)", (\d+)\)', g[g.index("Stawki ="):]))
+        nazwy = ["WARSZAWA MILICJA", "FIAT 126P", "SYRENA 105", "BOSNA BAR", "FIAT 125P", "POLONEZ CARO", "FIAT 125P TUNING", "POLONEZ TUNING",
+                 "POLONEZ MILICJA", "NYSA MILICJA", "STAR 200", "STAR 28", "WARSZAWA M20", "NYSA 522", "ŻUK A07", "TRABANT 601",
+                 "TRABANT TUNING", "POLONEZ CARO PLUS", "FIAT 126P TUNING", "NYSA 522 MILICJA", "POLONEZ CARO TUNING", "TRABANT 601 TUNING"]
+        for n in nazwy:
+            self.assertTrue(any(k in n for k in stawki), n)
+            zl = next(v for k, v in stawki.items() if k in n) + (60 if "TUNING" in n else 0) + (40 if "MILICJA" in n else 0)
+            self.assertTrue(100 <= zl <= 350, (n, zl))
+        # at the car: WYNAJMIJ with the rate, paid before he gets in; rented: WSIĄDŹ with the minutes left
+        self.assertIn(': "WYNAJMIJ · " + BraxGaraz.Model(gameObject.name) + " · " + BraxGaraz.Stawka(gameObject.name) + " ZŁ / GODZ.";', car)
+        body = car[car.index("public bool Wykonaj(Vector3 position)"):]
+        self.assertLess(body.index("BraxGaraz.Wynajmij(idWynajmu, gameObject.name)"), body.index("StartCoroutine(Board(player));"))
+        self.assertLess(body.index('player.clips.GetClip(name)'), body.index("BraxGaraz.Wynajmij(idWynajmu, gameObject.name)"))
+        # the id is the car and its bay (three FIAT 126p TUNING in the stable are three cars)
+        self.assertIn('idWynajmu = gameObject.name + " @ " + Mathf.RoundToInt(dom.x) + "," + Mathf.RoundToInt(dom.z);', car)
+        # over at the wheel: the next started hour; over and left: back to its bay when the player is 60 m away
+        w = car[car.index("void Wynajem()"):]
+        w = w[:w.index("\n    }\n") + 6]
+        self.assertIn("if (BraxGaraz.Wynajmij(idWynajmu, gameObject.name))", w)
+        self.assertIn("float daleko = 60f * Mathf.Max(.01f, worldScale);", w)
+        self.assertIn("transform.SetPositionAndRotation(dom, domObrot);", w)
+        self.assertLess(w.index("if (min > 0.0 || (transform.position - dom).sqrMagnitude < .25f) return;"), w.index("transform.SetPositionAndRotation(dom, domObrot);"))
+        self.assertIn("if (klasyk) Wynajem();", car)
 
     def test_salon_cars_for_sale_and_delivered_to_its_car_park(self):
         sal = src("Editor/Mistrzowie/BraxChampionsSalonAuto.cs")

@@ -98,6 +98,9 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     bool transition;
     Quaternion doorRest;
     AudioSource engineIdleSource, engineRevSource;
+    // 5.12 (owner: "A auta klasyki mają być na wynajem"): a classic of the STAJNIA PRL is rented at the car (BraxGaraz); its
+    // bay in the stable is where it goes back when the rent is over
+    bool klasyk, ostrzezony; string idWynajmu, modelWynajmu; Vector3 dom; Quaternion domObrot; float nastepnyWynajem;
 
     void Awake()
     {
@@ -113,6 +116,10 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         // Preserve the authored wheel/body clearance: the vehicle root is not necessarily at tyre level.
         groundPivotOffset = transform.position.y - bodyCollider.bounds.min.y;
         if (doorHinge) doorRest = doorHinge.localRotation;
+        klasyk = BraxGaraz.Klasyk(gameObject.name);
+        dom = transform.position; domObrot = transform.rotation;
+        idWynajmu = gameObject.name + " @ " + Mathf.RoundToInt(dom.x) + "," + Mathf.RoundToInt(dom.z);
+        modelWynajmu = BraxGaraz.Model(gameObject.name);
         SetupEngineAudio();
     }
 
@@ -141,7 +148,11 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         if (transition || !doorApproach) return "";
         if ((position - doorApproach.position).sqrMagnitude > interactionRadius * interactionRadius) return "";
         // 5.12 the car's own model on the button (the arena's cars are the owner's for driving; the salon's are bought there:
-        // BraxChampionsSalonSprzedaz)
+        // BraxChampionsSalonSprzedaz; the classics of the STAJNIA PRL are rented for an hour)
+        if (klasyk)
+            return BraxGaraz.Wynajety(idWynajmu)
+                ? "WSIĄDŹ · " + BraxGaraz.Model(gameObject.name) + " · WYNAJEM · ZOSTAŁO " + (int)Math.Ceiling(BraxGaraz.Zostalo(idWynajmu)) + " MIN"
+                : "WYNAJMIJ · " + BraxGaraz.Model(gameObject.name) + " · " + BraxGaraz.Stawka(gameObject.name) + " ZŁ / GODZ.";
         return "WSIĄDŹ · " + BraxGaraz.Model(gameObject.name);
     }
 
@@ -170,6 +181,11 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
                 Debug.LogWarning("A1_CAR_MIXAMO_REQUIRED: missing owner Brax clip " + name);
                 return false;
             }
+        if (klasyk && !BraxGaraz.Wynajety(idWynajmu))
+        {
+            if (!BraxGaraz.Wynajmij(idWynajmu, gameObject.name)) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return true; }
+            BraxChampionsGry.Pokaz(BraxGaraz.Model(gameObject.name) + " WYNAJĘTY NA GODZINĘ · " + BraxPortfel.Kwota(BraxGaraz.Stawka(gameObject.name)), 3f);
+        }
         StartCoroutine(Board(player));
         return true;
     }
@@ -283,9 +299,46 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     {
         if (Proxy) return;
         UpdateEngineAudio();
+        if (klasyk) Wynajem();
 #if UNITY_EDITOR || UNITY_STANDALONE
         if (driver && !transition && Input.GetKey(KeyCode.Space)) handbrakeUntil = Mathf.Max(handbrakeUntil, Time.time + .12f);
 #endif
+    }
+
+    // the classic's rent: its time on the top panel while he drives it, a warning five minutes before the end; an hour over at
+    // the wheel pays the next started hour by itself (the rental's rule) - short of money: the car stays his till he gets
+    // out. Over and left: back to its bay in the stable once the player is 60 m from it and from the bay (not before his eyes).
+    void Wynajem()
+    {
+        if (!driver && (transition || Time.unscaledTime < nastepnyWynajem)) return;
+        double min = BraxGaraz.Zostalo(idWynajmu);
+        string model = modelWynajmu;
+        if (driver)
+        {
+            if (min <= 0.0 && Time.unscaledTime >= nastepnyWynajem)
+            {
+                nastepnyWynajem = Time.unscaledTime + 30f;
+                if (BraxGaraz.Wynajmij(idWynajmu, gameObject.name)) BraxChampionsGry.Pokaz("WYNAJEM PRZEDŁUŻONY O GODZINĘ · " + model + " · " + BraxPortfel.Kwota(BraxGaraz.Stawka(gameObject.name)), 4f);
+                else BraxChampionsGry.Pokaz("WYNAJEM MINĄŁ · " + BraxPortfel.Brak + " · ODSTAW AUTO", 4f);
+                min = BraxGaraz.Zostalo(idWynajmu);
+            }
+            else if (min > 0.0 && min <= 5.0 && !ostrzezony)
+            {
+                ostrzezony = true;
+                BraxChampionsGry.Pokaz("WYNAJEM · ZOSTAŁO 5 MIN · KOLEJNA GODZINA " + BraxGaraz.Stawka(gameObject.name) + " ZŁ", 4f);
+            }
+            if (min > 5.0) ostrzezony = false;
+            if (!transition) BraxChampionsGry.Ustaw("STAJNIA PRL · WYNAJEM · " + model + (min > 0.0 ? " · ZOSTAŁO " + (int)Math.Ceiling(min) + " MIN" : " · CZAS MINĄŁ"));
+            return;
+        }
+        nastepnyWynajem = Time.unscaledTime + 2f;
+        if (min > 0.0 || (transform.position - dom).sqrMagnitude < .25f) return;
+        var g = BraxChampionsGry.Gracz;
+        float daleko = 60f * Mathf.Max(.01f, worldScale);
+        if (g && ((g.transform.position - transform.position).sqrMagnitude < daleko * daleko || (g.transform.position - dom).sqrMagnitude < daleko * daleko)) return;
+        transform.SetPositionAndRotation(dom, domObrot);
+        physicsBody.position = dom; physicsBody.rotation = domObrot;
+        Debug.Log("BRAXHORN_WYNAJEM " + model + " wrócił na swoje miejsce w stajni PRL");
     }
 
     static float TransitionSeconds(AnimationClip clip)
