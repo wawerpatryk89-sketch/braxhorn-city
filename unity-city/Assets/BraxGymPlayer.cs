@@ -239,6 +239,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // SIATKA BEZPIECZEŃSTWA (pkt 15c): ostatnia bezpieczna pozycja co 1 s; spadek w pustkę / poza świat → powrót tam
         if(cityWorld&&Time.time>=bezpNast){bezpNast=Time.time+1f;var bp=transform.position;if(body.isGrounded&&!seat&&bp.y>-19f&&(cityWorld.area=="mistrzowie"||BraxAkwen.Prad(bp)<1f)){bezpieczna=bp;bezpJest=true;}}
         bool pustka=cityWorld&&cityWorld.area!="mistrzowie"&&!body.isGrounded&&vertical<-9f&&transform.position.y<BraxAkwen.WodaY-5f&&!Physics.Raycast(transform.position,Vector3.down,6f,~(1<<8),QueryTriggerInteraction.Ignore);
+        // 5.12 Miasto Mistrzów (owner after APK 88: "jak wchodzę do środka spadam w dół"): falling with nothing at all under him
+        // for 60 units (a floor with no collider over a hole) he is back on his last firm ground after about 4 m, not at -20
+        if(cityWorld&&cityWorld.area=="mistrzowie"&&!body.isGrounded&&!championsCar&&!vessel&&!seat&&!Swimming&&vertical<-14f&&!Physics.Raycast(transform.position,Vector3.down,60f,~(1<<8),QueryTriggerInteraction.Ignore))pustka=true;
         bool poza=cityWorld&&cityWorld.area!="mistrzowie"&&BraxAkwen.Prad(transform.position)>=1.6f;
         if(cityWorld&&bezpJest&&(pustka||poza||transform.position.y<-20f)){Debug.Log("BRAXHORN_SIATKA_BEZP powrót z "+transform.position.ToString("F1")+" ("+(pustka?"spadek w pustkę":poza?"poza akwenem":"poniżej świata")+") na "+bezpieczna.ToString("F1"));TravelTo(bezpieczna+Vector3.up*.1f);}
         else if(transform.position.y<(cityWorld?-20f:-3f))Command("reset");

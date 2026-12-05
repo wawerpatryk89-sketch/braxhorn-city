@@ -92,6 +92,7 @@ public static class BraxChampionsExplorer
         SeatsOnTheirSurfaces(scene);
         BraxChampionsRuchome.Odblokuj(scene);                // 23.11: moving parts never static-batched (the money wheel stood still)
         DoorwaysClear(scene);
+        FloorsSolid(scene);
         SunShadows(scene);
         SmallThingsLayers(scene);
         // 23.11 (owner "trawa ... nie płaska", "długa", "to jest dobra trawa"): every lawn grows 3D Bermuda grass near the camera
@@ -173,6 +174,91 @@ public static class BraxChampionsExplorer
             }
         }
         Debug.Log("A1_DOORWAYS tested=" + tested + " of " + doors.Count + " blockedSides=" + blocked);
+    }
+
+    // 5.12 (owner after APK 88: "budki na plaży jak wchodzę do środka spadam w dół ... wszystko trzeba sprawdzić"): the
+    // promenade's shops had a drawn floor over the foundation's hole and no collider under it (BraxChampionsPromenade has it
+    // now). The same mistake is looked for in the whole finished scene: a flat, opaque floor the player can step onto from
+    // the walkable ground beside it (from at most a step under it to 60 cm over it), with no collider at its surface, gets a
+    // mesh collider of its own; floors reached only over such a floor are found in the next round (up to 8). Each one is an
+    // A1_FLOOR_MADE_SOLID line in the build log - a list to check. Water, glass and cut-outs, vehicles, moving bodies and LOD
+    // copies are never touched; a ceiling, a roof, a table or a bench is no floor (nothing walkable beside it within a step).
+    static readonly System.Text.RegularExpressions.Regex Woda = new System.Text.RegularExpressions.Regex(
+        @"morze|woda|wody|water|pool|basen|fontann|fountain|jacuzzi|ocean|lustr|mirror|plycizn",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    static void FloorsSolid(Scene scene)
+    {
+        Physics.SyncTransforms();
+        var cand = new List<(MeshRenderer r, MeshCollider c, Vector3[] s)>();
+        var temp = new HashSet<Collider>();
+        int flat = 0;
+        foreach (var r in All<MeshRenderer>(scene))
+        {
+            if (!r.enabled || !r.gameObject.activeInHierarchy || r.GetComponent<Collider>()) continue;
+            if (r.GetComponentInParent<Rigidbody>() || r.GetComponentInParent<LODGroup>() || r.GetComponentInParent<BraxChampionsCar>() || r.GetComponentInParent<BraxVessel>()) continue;
+            var b = r.bounds;
+            if (b.size.y > .35f * K || Mathf.Min(b.size.x, b.size.z) < .9f * K) continue;
+            var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || mf.sharedMesh.vertexCount < 3) continue;
+            if (Woda.IsMatch(r.name) || (r.transform.parent && Woda.IsMatch(r.transform.parent.name))) continue;
+            bool skip = false;
+            foreach (var m in r.sharedMaterials)
+                if (!m || m.renderQueue >= 2450 || Woda.IsMatch(m.name) || (m.shader && Woda.IsMatch(m.shader.name))) { skip = true; break; }
+            if (skip) continue;
+            flat++;
+            var mc = r.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh;
+            temp.Add(mc); cand.Add((r, mc, null));
+        }
+        Physics.SyncTransforms();
+        // the floor's own surface: up to 9 points of its top face
+        for (int i = 0; i < cand.Count; i++)
+        {
+            var (r, mc, _) = cand[i]; var b = r.bounds; var pts = new List<Vector3>();
+            for (int ix = 0; ix < 3; ix++) for (int iz = 0; iz < 3; iz++)
+            {
+                var o = new Vector3(Mathf.Lerp(b.min.x, b.max.x, .15f + .35f * ix), b.max.y + .5f * K, Mathf.Lerp(b.min.z, b.max.z, .15f + .35f * iz));
+                if (mc.Raycast(new Ray(o, Vector3.down), out var h, b.size.y + 1f * K) && h.normal.y > .9f) pts.Add(h.point);
+            }
+            cand[i] = (r, mc, pts.ToArray());
+        }
+        // a real collider's top (not one of the floors on trial) from up over the point to down under it
+        bool Solid(Vector3 at, float up, float down, float minNormal)
+        {
+            foreach (var hit in Physics.RaycastAll(at + Vector3.up * up, Vector3.down, up + down, GroundMask, QueryTriggerInteraction.Ignore))
+                if (!temp.Contains(hit.collider) && hit.normal.y > minNormal) return true;
+            return false;
+        }
+        int solid = 0, made = 0, rounds = 0; var left = new List<int>();
+        for (int i = 0; i < cand.Count; i++)
+        {
+            var s = cand[i].s;
+            if (s.Length == 0) continue;
+            bool all = true; foreach (var p in s) if (!Solid(p, .25f * K, .30f * K, .5f)) { all = false; break; }
+            if (all) solid++; else left.Add(i);
+        }
+        var keep = new HashSet<int>();
+        for (bool more = true; more && rounds < 8; rounds++)
+        {
+            more = false;
+            foreach (int i in left)
+            {
+                if (keep.Contains(i)) continue;
+                var b = cand[i].r.bounds; float top = cand[i].s[0].y; foreach (var p in cand[i].s) top = Mathf.Max(top, p.y);
+                float o = .45f * K; bool reach = false;
+                foreach (var (dx, dz) in new[] { (-1f, 0f), (1f, 0f), (0f, -1f), (0f, 1f), (-1f, -1f), (1f, -1f), (-1f, 1f), (1f, 1f) })
+                {
+                    var q = new Vector3(dx < 0 ? b.min.x - o : dx > 0 ? b.max.x + o : b.center.x, top, dz < 0 ? b.min.z - o : dz > 0 ? b.max.z + o : b.center.z);
+                    if (Solid(q, .60f, .40f, .7f)) { reach = true; break; }
+                }
+                if (!reach) continue;
+                keep.Add(i); temp.Remove(cand[i].c); more = true; made++;
+                if (made <= 200)
+                    Debug.Log("A1_FLOOR_MADE_SOLID '" + cand[i].r.name + "' under '" + (cand[i].r.transform.parent ? cand[i].r.transform.parent.name : "-") +
+                              "' at " + b.center.ToString("F1") + " size=" + b.size.ToString("F1") + " round=" + (rounds + 1));
+            }
+        }
+        foreach (var c in temp) if (c) UnityEngine.Object.DestroyImmediate(c);
+        Physics.SyncTransforms();
+        Debug.Log("A1_FLOORS flatOpaqueWithoutCollider=" + flat + " standingOnACollider=" + solid + " madeSolid=" + made + " rounds=" + rounds);
     }
 
     // Owner 12.11 12:22-13:37: "na średnim nie ma cieni ... w mieście R1 cienie, drzewa, wszystko", "ma być tak jak w R1 ...

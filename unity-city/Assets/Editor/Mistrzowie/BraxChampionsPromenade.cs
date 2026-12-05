@@ -139,6 +139,10 @@ public static class BraxChampionsPromenade
         m.BoxMinMax(Plinth,-hw-.04f,-hw,0f,y0+.05f,-hd-.04f,hd);
         m.BoxMinMax(Plinth,hw,hw+.04f,0f,y0+.05f,-hd-.04f,hd);
         m.BoxMinMax(Floor,-hw+t,hw-t,y0,y0+.012f,-hd+.05f,hd-t);
+        // 5.12 (owner after APK 88: "budki na plaży jak wchodzę do środka spadam w dół"): the foundation has no ground under a
+        // shop (legacy_foundation PAVILION_FOOTPRINTS), and the floor above was drawn only - the shop's floor is solid now, the
+        // whole footprint from 30 cm under the paving up to the floor's top (a step of 17 cm, under the player's step height)
+        BraxChampionsMeshBatch.Collider(col,p.id+" podłoga",new Vector3(0,(y0+.012f-.30f)*.5f,0),new Vector3(w,y0+.012f+.30f,d));
         // side and back walls: travertine
         var body=Body(p.style);
         m.BoxMinMax(body,-hw,-hw+t,y0,h-.20f,-hd,hd);
