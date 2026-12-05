@@ -454,10 +454,10 @@ public sealed class BraxObozTrener : MonoBehaviour
         Debug.Log("BRAXHORN_OBOZ_TRENER sędzia: " + m.nazwa + " · " + r);
     }
 
-    /// Za linią walki (lokalne +Z ringu: kamera walki patrzy z −Z), 1,35 m od osi — poza zasięgiem ciosów i kopnięć.
+    /// Behind the fight plane, near the rear edge rather than within punch range.
     static Vector3 MiejsceSedziego(BraxObozMiejsceWalki m)
     {
-        float z = Mathf.Min(1.35f * K, m.obszar.y * .55f);
+        float z = Mathf.Max(.65f*K,Mathf.Min(2.45f*K,Mathf.Min(m.polowa,m.obszar.y)-.45f*K));
         var p = m.transform.position + m.transform.forward * z;
         if (Physics.Raycast(p + Vector3.up * (2.2f * K), Vector3.down, out RaycastHit g, 4f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
             p.y = g.point.y + .004f * K;
@@ -467,6 +467,21 @@ public sealed class BraxObozTrener : MonoBehaviour
     void Sedziuj(float dt)
     {
         if (grany != "Idle" && Time.time >= klipDo) Graj("Idle", true);
+        // If a real sidestep takes the pair near the judge, move along the rear
+        // edge only when the original trainer walking clip is available.
+        if(ringSedziego&&walka.DystansSedziego(transform.position)<1.55f*K&&klipy&&klipy["Walk"]!=null)
+        {
+            var m=ringSedziego;var origin=MiejsceSedziego(m);
+            float limit=Mathf.Max(.2f*K,Mathf.Min(m.obszar.x,m.polowa)-.55f*K);
+            Vector3 a=origin-m.transform.right*limit,b=origin+m.transform.right*limit;
+            Vector3 target=walka.DystansSedziego(a)>walka.DystansSedziego(b)?a:b;
+            if(walka.DystansSedziego(target)>walka.DystansSedziego(transform.position)+.15f*K)
+            {
+                Obroc(target,dt);if(grany!="Walk")Graj("Walk",true);
+                transform.position=Vector3.MoveTowards(transform.position,target,1.05f*K*dt);return;
+            }
+        }
+        if(grany=="Walk")Graj("Idle",true);
         Obroc(walka.SrodekPary, dt);
         if (Time.time < sedziaNastepne || Time.time < mowaDo) return;
         Powiedz("SĘDZIA: " + Los(BraxObozKwestie.SedziaWTrakcie),
