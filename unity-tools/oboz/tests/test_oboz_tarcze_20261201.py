@@ -70,8 +70,11 @@ class DaneUlozenia(unittest.TestCase):
         if self.d.get("schema_version") == 2:
             self.assertEqual(len(ciosy), 6)
             self.assertEqual({c["akcja"] for c in ciosy.values()}, {"LIGHT_PUNCH","DOUBLE_PUNCH","HOOK","UPPERCUT","HEAVY_KICK","LIGHT_KICK"})
-            for c in ciosy.values():
-                self.assertIn('new[]{"'+c["akcja"]+'"}', self.runtime)
+            # Historical Arena data stays unchanged; Camp now uses four slots.
+            for action in ("LIGHT_PUNCH","DOUBLE_PUNCH","HEAVY_KICK","LIGHT_KICK"):
+                self.assertIn('new[]{"'+action+'"}', self.runtime)
+            for action in ("HOOK","UPPERCUT"):
+                self.assertNotIn('new[]{"'+action+'"}', self.runtime)
             self.assertNotIn("BraxObozTarczeDane.Ciosy", self.runtime)
             return
         self.assertEqual(set(ciosy), {"RG_lewy", "RG_prawy", "RD_hak", "NG", "ND"})
@@ -117,8 +120,8 @@ class DaneUlozenia(unittest.TestCase):
 
     def test_gorne_i_dolne_tarcze(self):
         if self.d.get("schema_version") == 2:
-            self.assertIn("i==5 && (p.y<.24f||p.y>.85f)",self.runtime)
-            self.assertIn("i==4 && p.y<1.05f",self.runtime)
+            self.assertIn("i==3 && (p.y<.24f||p.y>.85f)",self.runtime)
+            self.assertIn("i==2 && p.y<1.05f",self.runtime)
             self.assertIn("c.kontakt=hit",self.runtime)
             return
         ciosy = {c["cios"]: c for c in self.d["ciosy"]}
