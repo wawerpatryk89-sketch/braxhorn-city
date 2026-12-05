@@ -1,0 +1,110 @@
+name: Obóz — rzeczywisty preflight animacji bez APK
+
+on:
+  push:
+    branches: [codex/oboz-przebudowa-pbr-20261105]
+    paths:
+      - .github/workflows/oboz-animacje-real-preflight.yml
+      - unity-tools/oboz/tarcze/sprawdz_klipy_oboza.py
+      - unity-tools/oboz/animacje/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: oboz-animacje-real-preflight
+  cancel-in-progress: false
+
+jobs:
+  original-rig-exports:
+    if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            unity-tools/oboz/
+            unity-city/Assets/Oboz/BraxObozTarcze.cs
+      - name: Production clip gate — regression including absent and empty clips
+        run: python3 -m unittest discover -s unity-tools/oboz/tests -p 'test_live_pad_clip_preflight.py' -v
+      - name: Oryginalny Blender 4.5 LTS z oficjalnym SHA256 — wymagany przez Grass Medium 4.4
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: |
+          set -euo pipefail
+          # Ubuntu 24.04 apt blender = 4.0.2. Owner Grass Medium originals have
+          # BLENDER-v404 headers, i.e. Blender 4.4. Never open their real mesh
+          # with an older forward-incompatible Blender and silently drop data.
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y zstd xz-utils libgl1 libxi6 libxrender1
+          VERSION=4.5.15
+          ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
+          BASE="https://download.blender.org/release/Blender4.5"
+          # 2.12.2026 noc: download.blender.org zwrócił runnerowi HTTP 403 (build 46970381017 padł przed Unity).
+          # Oficjalne lustra Blendera jako zapas; plik sum i archiwum i tak muszą zgadzać się z przypiętym SHA256 niżej,
+          # więc lustro nie może podmienić zawartości. 403/5xx ponawiane z przerwą, potem następne lustro.
+          MIRRORS="$BASE https://mirrors.dotsrc.org/blender/blender-release/Blender4.5 https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.5 https://mirror.clarkson.edu/blender/release/Blender4.5 https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5"
+          pobierz() {
+            for b in $MIRRORS; do
+              if curl --fail --location --silent --show-error --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
+                --max-time "$2" --output "$1" "$b/$1"; then echo "BRAXHORN_OBOZ_BLENDER_ZRODLO $1 <- $b"; return 0; fi
+              echo "::warning::Blender: $1 niedostępny z $b — następne lustro"
+            done
+            return 1
+          }
+          mkdir -p "$RUNNER_TEMP/oboz-blender"
+          cd "$RUNNER_TEMP/oboz-blender"
+          pobierz "blender-${VERSION}.sha256" 120
+          python3 - <<'PY_SHA'
+          from pathlib import Path
+          import re
+          filename="blender-4.5.15-linux-x64.tar.xz"
+          records=Path("blender-4.5.15.sha256").read_text().splitlines()
+          matches=[]
+          for line in records:
+              fields=line.split()
+              if len(fields)>=2 and fields[-1].lstrip("*").split("/")[-1]==filename and re.fullmatch("[0-9a-fA-F]{64}",fields[0]):
+                  matches.append(fields[0].lower())
+          if len(matches)!=1:raise ValueError("Brak dokładnie jednej oficjalnej sumy SHA256 archiwum "+filename)
+          if matches[0].lower()!="0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e":
+              raise ValueError("Oficjalny Blender 4.5.15 SHA256 niezgodny ze sprawdzoną wersją; stop przed Unity")
+          Path("blender-linux.sha256").write_text(matches[0]+"  "+filename+"\n")
+          print("BRAXHORN_OBOZ_OFFICIAL_BLENDER_HASH_METADATA=PASS")
+          PY_SHA
+          pobierz "$ARCHIVE" 1200
+          sha256sum --check blender-linux.sha256
+          tar -xJf "$ARCHIVE"
+          test -x "$PWD/blender-${VERSION}-linux-x64/blender"
+          "$PWD/blender-${VERSION}-linux-x64/blender" --version | head -2
+          echo "$PWD/blender-${VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - name: Brax i Nyxa z Areny (v271) — tylko te dwie postacie, sumy SHA-256, zaszyfrowana kopia w draft
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          python3 unity-tools/oboz/arena_fighters.py restore
+          python3 unity-tools/oboz/tarcze/sprawdz_klipy_oboza.py
+          blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses
+          python3 unity-tools/oboz/animacje/use_verified_pullup.py
+      - name: Verify the three actual exported BAP files, not only generator source
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys, hashlib
+          from pathlib import Path
+          sys.path.insert(0, "unity-tools/oboz/animacje")
+          from use_verified_pullup import validate
+          base = Path("unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses")
+          for name, count in (("OBOZ_DRAZEK", 61), ("OBOZ_LINA", 73), ("OBOZ_SKAKANKA", 18)):
+              path = base / (name + ".bytes")
+              bones, frames, duration = validate(path)
+              assert bones == 65 and frames == count and duration > 0, (name, bones, frames, duration)
+              print(name, "PASS", "bones", bones, "frames", frames, "seconds", duration, "sha256", hashlib.sha256(path.read_bytes()).hexdigest())
+          PY
+          echo "BRAX_CAMP_ORIGINAL_ANIMATION_PREFLIGHT=PASS; UNITY_NOT_RUN; APK_NOT_BUILT" >> "$GITHUB_STEP_SUMMARY"
