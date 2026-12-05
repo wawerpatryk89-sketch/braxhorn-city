@@ -82,8 +82,16 @@ class ContentUpdateContract(unittest.TestCase):
 
     def test_manual_signed_apk_update_requires_current_compatible_version(self):
         workflow=load(".github/workflows/oboz-unity-build.yml")
-        job_gate = next(line for line in workflow.splitlines()
-                        if line.startswith("    if: github.ref =="))
+        # Select the actual Android job, independent of ordering of its OR conditions.
+        android = workflow.split("\n  android-oboz:\n", 1)[1]
+        job_gate = next(line for line in android.splitlines()
+                        if line.startswith("    if: "))
+        self.assertIn("github.event_name == 'workflow_dispatch'", job_gate)
+        # One-time pushes must have both an exact parent SHA and exact owner request.
+        if "github.event.head_commit.message" in job_gate:
+            self.assertRegex(job_gate, r"github\.event\.before == '[0-9a-f]{40}'")
+            self.assertIn("github.event_name == 'push'", job_gate)
+            self.assertIn("Owner one-time APK request", job_gate)
         self.assertIn("codex/oboz-przebudowa-pbr-20261105",job_gate)
         self.assertIn("github.event_name == 'workflow_dispatch'",job_gate)
         self.assertIn("inputs.first_install != true",job_gate)

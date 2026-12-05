@@ -62,6 +62,7 @@ jobs:
           sparse-checkout: |
             .gitignore
             .github/workflows/
+            docs/zasady/
             tools/
             unity-tools/claude/prywatne.py
             unity-city/Assets/
@@ -92,10 +93,10 @@ jobs:
       - name: C# syntax and local scopes before Unity (CS0136 regression)
         run: |
           python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
+          python3 -m pip install --disable-pip-version-check numpy==2.2.6 scipy==1.15.3 shapely==2.1.1 pypng==0.20220715.0 Pillow==11.2.1
           python3 -m unittest discover -s unity-tools/validation -p 'test_*.py' -v
           python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
-          python3 -m unittest discover -s unity-tools/oboz -p 'test_training_compile.py' -v
-          python3 -m unittest discover -s unity-tools/oboz/tests -p 'test_*.py' -v
+          python3 unity-tools/oboz/run_source_tests_strict.py
       - name: Sprawdź narzędzia Androida przed kompilacją
         run: |
           set -euo pipefail
