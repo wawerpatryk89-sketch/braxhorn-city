@@ -22,6 +22,8 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
     // the dive (world units the surface is lowered by): the floor stops the body long before
     public static float Glebokosc { get; private set; }
     public static bool Pod { get; private set; }
+    // 5.12: the camera under the SEA's surface (the reef and its fish are drawn only then: BraxChampionsRafa)
+    public static bool PodMorzem { get; private set; }
     internal static readonly List<BraxChampionsPoolSwimVolume> Strefy = new List<BraxChampionsPoolSwimVolume>();
     internal static float PlywaDo;
     const float W_Dol = 40f;
@@ -32,7 +34,7 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
     bool wMorzu, fogByl; Color fogKolor, tloByl; float fogGest; FogMode fogTryb; CameraClearFlags clearByl; Camera tloKam;
 
     void OnEnable() { if (!jedyny) jedyny = this; }
-    void OnDisable() { if (jedyny == this) { jedyny = null; Glebokosc = 0f; Pod = false; Morze(false, null); } if (zaslona) zaslona.SetActive(false); }
+    void OnDisable() { if (jedyny == this) { jedyny = null; Glebokosc = 0f; Pod = false; PodMorzem = false; Morze(false, null); } if (zaslona) zaslona.SetActive(false); }
 
     bool Plywa => Time.time < PlywaDo;
 
@@ -85,7 +87,7 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
                 pod = true; morze = z.basinId == "morze"; break;
             }
         }
-        Pod = pod;
+        Pod = pod; PodMorzem = pod && morze;
         Morze(pod && morze, cam);
         var veil = pod && morze ? EkranMorza() : ekran;
         if (pod && veil)

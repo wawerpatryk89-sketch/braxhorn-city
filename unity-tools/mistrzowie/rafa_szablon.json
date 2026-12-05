@@ -1,0 +1,85 @@
+{
+  "_opis": "WZÓR. Skopiuj jako unity-city/Assets/Source/Mistrzowie/Rafa/rafa.json, wpisz prawdziwe pliki i usuń ten klucz. rodzaj: koral | gabka | roslina | kamien (stoją na dnie, wysokosc_m) albo ryba | plaszczka (pływają, dlugosc_m, przod = oś głowy w pliku: +z, -z, +x, -x). waga = jak często dany model stoi na rafie (1 = zwykle). Licencja tylko CC0 / domena publiczna / CC BY / CC BY-SA.",
+  "modele": [
+    {
+      "plik": "koral_mozgowy.glb",
+      "rodzaj": "koral",
+      "wysokosc_m": 0.6,
+      "waga": 2,
+      "tytul": "Brain Coral",
+      "autor": "AUTOR",
+      "licencja": "CC BY 4.0",
+      "url": "https://..."
+    },
+    {
+      "plik": "koral_rozgaleziony.glb",
+      "rodzaj": "koral",
+      "wysokosc_m": 0.9,
+      "waga": 2,
+      "tytul": "Staghorn Coral",
+      "autor": "AUTOR",
+      "licencja": "CC0",
+      "url": "https://..."
+    },
+    {
+      "plik": "gabka_rurkowa.glb",
+      "rodzaj": "gabka",
+      "wysokosc_m": 0.7,
+      "waga": 1,
+      "tytul": "Tube Sponge",
+      "autor": "AUTOR",
+      "licencja": "CC BY 4.0",
+      "url": "https://..."
+    },
+    {
+      "plik": "trawa_morska.glb",
+      "rodzaj": "roslina",
+      "wysokosc_m": 0.5,
+      "waga": 1.5,
+      "tytul": "Seagrass",
+      "autor": "AUTOR",
+      "licencja": "CC0",
+      "url": "https://..."
+    },
+    {
+      "plik": "kamien_rafy.glb",
+      "rodzaj": "kamien",
+      "wysokosc_m": 0.8,
+      "waga": 1,
+      "tytul": "Reef Rock",
+      "autor": "AUTOR",
+      "licencja": "CC0",
+      "url": "https://..."
+    },
+    {
+      "plik": "ryba_blazenek.glb",
+      "rodzaj": "ryba",
+      "dlugosc_m": 0.11,
+      "przod": "+z",
+      "tytul": "Clownfish",
+      "autor": "AUTOR",
+      "licencja": "CC BY 4.0",
+      "url": "https://..."
+    },
+    {
+      "plik": "ryba_pokolec.glb",
+      "rodzaj": "ryba",
+      "dlugosc_m": 0.25,
+      "przod": "-x",
+      "tytul": "Blue Tang",
+      "autor": "AUTOR",
+      "licencja": "CC BY 4.0",
+      "url": "https://..."
+    },
+    {
+      "plik": "plaszczka.glb",
+      "rodzaj": "plaszczka",
+      "dlugosc_m": 1.6,
+      "przod": "+z",
+      "tytul": "Stingray",
+      "autor": "AUTOR",
+      "licencja": "CC BY 4.0",
+      "url": "https://..."
+    }
+  ]
+}

@@ -332,6 +332,8 @@ public static class BraxChampionsFoundation
             // (owner 2.12 04:05 "jest tafla, taka kurwa pasek ... A pod spodem nie ma nic?") the sea's bed, the quay walls to it
             // and swimming in the sea (BraxChampionsDnoMorza)
             Optional("dno morza i pływanie (miasto)",()=>BraxChampionsDnoMorza.Miasto(root,BraxChampionsPlaza.PoleMiasta,d.meshes,seaLevel,materials["sand_dry"],materials.TryGetValue("quay_wall",out var qw)?qw:null));
+            // (owner 5.12 "w morzu rafy koralowe ... ryby powinny pływać") the reef on that bed, from the owner's licensed models
+            Optional("rafa koralowa i ryby (miasto)",()=>BraxChampionsRafaBuild.Miasto(root,BraxChampionsPlaza.PoleMiasta,seaLevel));
             BraxChampionsGrass.AddClumps(root,materials["grass"]);
             var vegetation=new GameObject("Zielen - ziemia i trawniki poza chodnikami").transform;vegetation.SetParent(root,false);
             BraxChampionsPalmTrunk.Reset();
