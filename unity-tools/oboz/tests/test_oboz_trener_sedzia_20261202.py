@@ -26,8 +26,9 @@ class TrenerSedzia(unittest.TestCase):
         self.assertIn("BraxObozWalka.Startuje -= WalkaStart;", self.t)
         for s in ("SĘDZIA: ", "BOKS!", "WYGRYWA BRAX!", "WYGRYWA NYXA!", "REMIS!", "Obroc(walka.SrodekPary, dt);"):
             self.assertIn(s, self.t)
-        # miejsce sędziego: za linią walki (+Z ringu, kamera walki patrzy z −Z), w ringu, nie dalej niż 55 % połowy ringu
-        self.assertIn("float z = Mathf.Min(1.35f * K, m.obszar.y * .55f);", self.t)
+        # Sędzia pozostaje za linią walki i poza głównym zasięgiem ciosów; pozycja ograniczona do wnętrza ringu.
+        self.assertIn("float z = Mathf.Max(.65f*K,Mathf.Min(2.45f*K,Mathf.Min(m.polowa,m.obszar.y)-.45f*K));", self.t)
+        self.assertIn("walka.DystansSedziego(transform.position)<1.55f*K",self.t)
         self.assertIn("m.transform.position + m.transform.forward * z", self.t)
         # napis sędziego widoczny w walce (niżej niż pasek walki)
         self.assertIn("if (wWalce && !(sedzia && Time.time < mowaDo)) return;", self.t)

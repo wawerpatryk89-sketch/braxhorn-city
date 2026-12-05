@@ -39,7 +39,9 @@ class Camp56(unittest.TestCase):
         self.assertIn("-.25f-2f*Mathf.PI*phase",s)
         self.assertIn("Mathf.MoveTowards(wysZjazduLiny, 0f, 1.4f",s)
         self.assertNotIn("RozpocznijCyklZjazdu",s)
-        self.assertIn("Vector3.Distance(lewa.position,chwytL)",s)
+        self.assertIn("PowierzchniaDrazka(p,out var grip)&&Vector3.Distance(p,grip)<=.025f*K",s)
+        self.assertIn("UtrzymajChwytDrazka()",s)
+        self.assertIn("SprawdzWysokiDrazek()",s)
     def test_pad_contact_after_pose_and_bag_camera(self):
         self.assertIn("RozliczCiosPoUstawieniuTarcz();",src("Oboz/BraxObozTarcze.cs"))
         self.assertIn("bag.aktywnaKamera",src("Oboz/BraxObozWahadlo.cs"))

@@ -5,7 +5,7 @@ R=Path(__file__).resolve().parents[3]/"unity-city/Assets"
 class Treadmill(unittest.TestCase):
     def test_controller_and_asset(self):
         s=(R/"Oboz/BraxObozBieznia.cs").read_text()
-        for token in ("position+=(runnerSpeed-beltSpeed)*K*dt","beltMat.mainTextureOffset","brax.RuchBiezni(runnerSpeed,dt)","seconds+=dt;metres+=","BraxInterakcje.Dodaj(this)","gracz.body.enabled=true","BraxStatystyki.Stat.Kondycja"):
+        for token in ("position+=Mathf.Sign(error)*Mathf.Max(0f,Mathf.Abs(error)-PaceTolerance)*K*step","if(InTempo)position=Mathf.MoveTowards(position,0f,.35f*K*step","beltMat.mainTextureOffset","brax.RuchBiezni(runnerSpeed,dt)","seconds+=step;metres+=beltSpeed*step","BraxInterakcje.Dodaj(this)","gracz.body.enabled=true","BraxStatystyki.Stat.Kondycja"):
             self.assertIn(token,s)
         self.assertNotIn("ArenaMatch",s)
         self.assertTrue((R/"Oboz/Textures/BraxhornTreadmillScreen.jpg").read_bytes().startswith(bytes([255,216])))
