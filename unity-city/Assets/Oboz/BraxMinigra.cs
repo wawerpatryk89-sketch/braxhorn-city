@@ -36,13 +36,12 @@ public sealed class BraxMinigra : MonoBehaviour
     int polecenie = -1; string komunikat = ""; float komunikatDo;
     static readonly string[] Polecenia = { "< LEWO", "PRAWO >", "DÓŁ", "CIOS" };
     static readonly System.Random los = new System.Random();
-    // Original BRAX clips: straight punches, hook/uppercut, high/low kick.
-    // Shuffle all six twice so every session tests all six strikes.
+    // Four original strikes: two hands and two legs, three trials each.
     readonly int[] kolejnoscTarcz = new int[12];
     void LosujTarcze()
     {
         var available=new System.Collections.Generic.List<int>();
-        for(int i=0;i<6;i++)if(tarcze&&tarcze.DostepnyCios(i))available.Add(i);
+        for(int i=0;i<BraxObozTarcze.LiczbaCiosow;i++)if(tarcze&&tarcze.DostepnyCios(i))available.Add(i);
         if(available.Count==0)return;
         for(int i=0;i<kolejnoscTarcz.Length;i++)kolejnoscTarcz[i]=available[i%available.Count];
         for(int i=kolejnoscTarcz.Length-1;i>0;i--)
@@ -51,7 +50,7 @@ public sealed class BraxMinigra : MonoBehaviour
         }
     }
     static readonly string[] NazwyCiosow = {
-        "LEWY PROSTY","PRAWY PROSTY","LEWY HAK","LEWY PODBRÓDKOWY","PRAWY HIGH KICK","PRAWY LOW KICK"
+        "LEWY PROSTY","PRAWY PROSTY","PRAWY HIGH KICK","PRAWY LOW KICK"
     };
     readonly int[] kombo = new int[2]; int krok = -1;
     BraxObozTarcze tarcze;
@@ -176,7 +175,7 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         float w=s*.39f, h=s*.105f, gap=s*.015f;
         return new Rect(safe.xMax-s*.04f-2*w-gap+(i%2)*(w+gap),
-            safe.yMax-s*.04f-3*h-2*gap+(i/2)*(h+gap),w,h);
+            safe.yMax-s*.04f-2*h-gap+(i/2)*(h+gap),w,h);
     }
     static Rect KoniecTarcz(Rect safe,float s) => new Rect(safe.xMax - s * .43f, safe.yMin + s * .03f, s * .25f, s * .08f);
     public static bool DotykTarcz(Vector2 p)
@@ -220,7 +219,7 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         if (krok < 0 || czekaNaCios || !tarcze || !tarcze.DostepnyCios(wybor) || !tarcze.GotowaDoCiosu(krok)) return;
         wybranyCios = wybor;
-        // All six controls execute the selected calibrated strike. Nyxa presents
+        // All four controls execute the selected calibrated strike. Nyxa presents
         // the appropriate pad first; the requested trainer strike alone scores.
         czekaNaCios = tarcze.Uderz(krok, wybor);
         if (!czekaNaCios) wybranyCios = -1;
