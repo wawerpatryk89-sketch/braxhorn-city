@@ -1291,6 +1291,11 @@ public static class BraxChampionsHotelSobczakT03
         Model(H+"ceramic_vase_02/ceramic_vase_02_1k.gltf",podiumInside,"reception vase",new Vector3(6.6f,y0+1.10f,-12.2f),0f,false);
         Model(H+"potted_plant_04/potted_plant_04_1k.gltf",podiumInside,"reception succulent",new Vector3(6.6f,y0+1.10f,-6.6f),0f,false);
         W.Lampa("reception light",new Vector3(8.5f,ys-1f,-9.4f),1.0f,9f);
+        // 5.12 the reception takes guests (BraxChampionsHotel): the guest's place before the counter, a room for a night
+        var gosc=new GameObject("T03 RECEPCJA | miejsce gościa (wynajem pokoju)").transform;gosc.SetParent(podiumInside,false);
+        gosc.localPosition=new Vector3(5.4f,y0,-9.4f);
+        var hotel=podiumInside.gameObject.AddComponent<BraxChampionsHotel>();
+        hotel.recepcja=gosc;hotel.pietroOd=2;hotel.pietroDo=GuestFloors+1;hotel.pokoiNaPietrze=10;hotel.scianaPokoi=RoomWallZ;hotel.korzen=podiumInside.parent;
         // lobby lounge: leather sofas and armchairs, marble/metal coffee table, side tables with vases, jacquard rug, plants, art
         Rug(M.rugLobby,M.cognac,-10f,-3f,y0+Fin,-12.3f,-5.7f);
         LobbySeat(A+"sofa_02/sofa_02_2k.gltf","lobby leather sofa",-6.5f,y0,-11.6f,0f,2.2f);
@@ -1813,7 +1818,10 @@ public static class BraxChampionsHotelSobczakT03
         // corridor wall (grasscloth both faces) with the entry door, open leaf into the hall, brass number plate
         float d0=a+.25f,d1=a+1.15f,wall=row*RoomWallZ;
         WallX(M.grasscloth,wall,a-.1f,b+.1f,0,h,.2f,new Gap(d0,d1,2.1f));
-        Leaf(true,wall,d0,d1,0,s);
+        // 5.12 (owner: "wynajęcie pokoju w hotelu płatne, wszystko jak w normalnym życiu"): the entry door carries the room's
+        // number (renumbered per floor) - it opens only for the guest who rented the room (BraxChampionsHotel)
+        BraxChampionsInteriorDoor.Single("T03_ROOM_DOOR_"+number,"hotel room "+number+" door",true,wall,d0+.05f,d1-.05f,.01f,2.10f-.06f,M.walnutDark,M.brass);
+        doorsBuilt++;
         float plateZ=wall-s*.1f;
         Box(M.brass,d1+.15f,d1+.45f,1.45f,1.65f,Lo(plateZ,plateZ-s*.012f),Hi(plateZ,plateZ-s*.012f));
         // the number itself: dark bronze 3D digits 2 mm proud of the brass plate, set per floor by Renumber
@@ -1965,6 +1973,13 @@ public static class BraxChampionsHotelSobczakT03
     }
     static void Renumber(Transform floor,int f)
     {
+        // 5.12 the room doors of this floor: "T03_ROOM_DOOR_<floor><nn>" (BraxChampionsHotel locks all but the guest's)
+        foreach(var d in floor.GetComponentsInChildren<BraxCityDoor>(true))
+        {
+            if(d.id==null||!d.id.StartsWith("T03_ROOM_DOOR_",StringComparison.Ordinal)||!int.TryParse(d.id.Substring(14),out int nd))continue;
+            d.id="T03_ROOM_DOOR_"+(f*100+nd%100);d.label="hotel room "+(f*100+nd%100)+" door";
+            PrefabUtility.RecordPrefabInstancePropertyModifications(d);
+        }
         foreach(var tr in floor.GetComponentsInChildren<Transform>(true))
         {
             if(tr.name.StartsWith("ROOM 2",StringComparison.Ordinal)&&int.TryParse(tr.name.Substring(5,3),out int n))

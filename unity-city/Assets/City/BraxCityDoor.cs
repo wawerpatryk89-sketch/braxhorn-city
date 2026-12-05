@@ -30,8 +30,15 @@ public sealed class BraxCityDoor : MonoBehaviour
         for(int i=0;i<leaves.Length;i++)rest[i]=leaves[i].localRotation;
         nastSpr=Time.time+Random.value*.2f;
     }
+    // 5.12 a LOCK (Miasto Mistrzów: hotel rooms open only for their guest, BraxChampionsHotel): true = this door does not open;
+    // ZamknietoInfo says why to the player (once per attempt). null = no locks (as before).
+    public static System.Func<BraxCityDoor,bool> Zamek;
+    public static System.Action<BraxCityDoor> ZamknieteInfo;
+    private float zamkInfoDo;
+    private bool Zamknieta()=>Zamek!=null&&Zamek(this);
     public void Toggle(Vector3 playerPosition)
     {
+        if(target<=.5f&&Zamknieta()){if(Time.time>=zamkInfoDo){zamkInfoDo=Time.time+2.5f;ZamknieteInfo?.Invoke(this);}return;}
         BraxDzwiekiSwiata.Drzwi(transform.position,target<=.5f);   // 1.11: dźwięk klamki i skrzydła
         if(target>.5f){target=0;pusto=0;blokadaDo=Time.time+4f;blokadaOdejscie=true;ruszaj=true;return;}   // ręczne zamknięcie
         swing=transform.InverseTransformPoint(playerPosition).z>=0?1:-1;
@@ -61,6 +68,7 @@ public sealed class BraxCityDoor : MonoBehaviour
         }
         if(d<4.5f&&dy<2.5f)nastSpr=Time.time+.1f;   // gracz blisko: częściej (bieg 5 m/s = 0.5 m na sprawdzenie)
         if(blokadaOdejscie||Time.time<blokadaDo||dy>2f||d>PromienOtwarcia)return;
+        if(Zamknieta()){if(Time.time>=zamkInfoDo){zamkInfoDo=Time.time+2.5f;ZamknieteInfo?.Invoke(this);}return;}   // 5.12 locked: never by itself
         // gracz idzie w stronę drzwi (prędkość w poziomie > 0.4 m/s, kierunek najwyżej ~55° od drzwi — przejście chodnikiem
         // wzdłuż elewacji nie otwiera mijanych drzwi)
         var vel=GraczV();

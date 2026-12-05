@@ -147,5 +147,31 @@ class AutaIHelikopter(unittest.TestCase):
         self.assertLess(body.index("BraxPortfel.Zaplac(CenaPrzelotu"), body.index("StartCoroutine(Wsiadz(p));"))
 
 
+
+class Hotel(unittest.TestCase):
+    """Owner 5.12: "wynajęcie pokoju w hotelu płatne, wszystko dosłownie jak w normalnym życiu"."""
+
+    def test_reception_rents_a_room_for_a_night(self):
+        h = src("Mistrzowie/BraxChampionsHotel.cs")
+        self.assertIn("public const int CenaDoby = 690;", h)
+        self.assertIn("PlayerPrefs.SetString(KluczDo, od.AddHours(24).Ticks.ToString(CultureInfo.InvariantCulture));", h)
+        body = h[h.index("public bool Wykonaj(Vector3 p)"):]
+        self.assertLess(body.index("BraxPortfel.Zaplac(CenaDoby"), body.index("PlayerPrefs.SetInt(KluczPokoj, pokoj);"))
+        t3 = src("Editor/Mistrzowie/BraxChampionsHotelSobczakT03.cs")
+        self.assertIn("var hotel=podiumInside.gameObject.AddComponent<BraxChampionsHotel>();", t3)
+        self.assertIn('gosc.localPosition=new Vector3(5.4f,y0,-9.4f);', t3)                 # before the counter (x 6.05..7.1)
+
+    def test_room_doors_open_only_for_their_guest(self):
+        h = src("Mistrzowie/BraxChampionsHotel.cs"); d = src("City/BraxCityDoor.cs")
+        t3 = src("Editor/Mistrzowie/BraxChampionsHotelSobczakT03.cs")
+        self.assertIn('BraxChampionsInteriorDoor.Single("T03_ROOM_DOOR_"+number', t3)
+        self.assertIn('d.id="T03_ROOM_DOOR_"+(f*100+nd%100);', t3)                         # renumbered per floor
+        self.assertIn("if (Wazny && n == Pokoj) return false;", h)
+        self.assertIn("if (gracz && korzen && Mathf.Abs(korzen.InverseTransformPoint(gracz.position).z) > scianaPokoi) return false;", h)
+        self.assertIn("public static System.Func<BraxCityDoor,bool> Zamek;", d)
+        self.assertIn("if(target<=.5f&&Zamknieta())", d)
+        self.assertIn("if(Zamknieta()){", d)
+
+
 if __name__ == "__main__":
     unittest.main()
