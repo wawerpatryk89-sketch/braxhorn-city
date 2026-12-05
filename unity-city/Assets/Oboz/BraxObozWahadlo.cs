@@ -77,7 +77,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         kat=predkosc=0f;transform.localRotation=spoczynek;Physics.SyncTransforms();
         Vector3 miejsce=SrodekGruszki()-kierunekStanowiska*(.55f*BraxObozZawodnik.K);
         Vector3 ray=new Vector3(miejsce.x,p.y+.55f*BraxObozZawodnik.K,miejsce.z);
-        if(!Physics.Raycast(ray,Vector3.down,out var floor,2f*BraxObozZawodnik.K,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))return false;
+        if(!ZnajdzPodloze(ray,2f*BraxObozZawodnik.K,out var floor))return false;
         miejsce.y=floor.point.y+.025f;
         // Ignore the selected hanging bag when finding the floor: ray is offset.
         kat=predkosc=0f;os=Vector3.Cross(kierunekStanowiska,Vector3.up);
@@ -99,7 +99,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             os=Vector3.Cross(kierunekStanowiska,Vector3.up);
             miejsce=SrodekGruszki()-kierunekStanowiska*(.55f*BraxObozZawodnik.K);
             ray=new Vector3(miejsce.x,p.y+.55f*BraxObozZawodnik.K,miejsce.z);
-            if(Physics.Raycast(ray,Vector3.down,out floor,2f*BraxObozZawodnik.K,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))
+            if(ZnajdzPodloze(ray,2f*BraxObozZawodnik.K,out floor))
             {
                 miejsce.y=floor.point.y+.025f;
                 if(ZnajdzRuchy())
@@ -145,22 +145,29 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             Vector3 q=cel-kierunekStanowiska*reach+bok*(z*.035f*K);
             q.y=miejsce.y;
             // Keep feet on real ground and reject a root intersecting equipment.
-            if(!Physics.Raycast(q+Vector3.up*.45f*K,Vector3.down,out var hit,.9f*K,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))continue;
+            if(!ZnajdzPodloze(q+Vector3.up*.45f*K,.9f*K,out var hit))continue;
             q.y=hit.point.y+.025f;
-            if(Physics.CheckCapsule(q+Vector3.up*.33f*K,q+Vector3.up*1.50f*K,.27f*K,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))continue;
+            if(ZablokowaneMiejsce(q))continue;
             float gap=float.PositiveInfinity;
             foreach(var hand in samples)gap=Mathf.Min(gap,OdlegloscOdGruszki(q+hand));
             if(gap>.065f*K)continue;
             Vector3 head=q+headOffset;
             float angle=tryb==Tryb.Refleks?24f:-1f;
-            for(int k=1;tryb!=Tryb.Refleks && k<=46;k++)
+            bool obieStronyBezpieczne=true;
+            Vector3 headL=q+gracz.transform.rotation*unikLewy.peak;
+            Vector3 headR=q+gracz.transform.rotation*unikPrawy.peak;
+            for(int k=1;tryb!=Tryb.Refleks && k<=MaksKat;k++)
             {
-                // Rotate the head into the stationary collider's frame;
-                // this tests the actual capsule surface along the swing.
-                Vector3 test=transform.position+Quaternion.AngleAxis(k,os)*(head-transform.position);
-                if(OdlegloscOdGruszki(test)<=.105f*K){angle=k;break;}
+                // Inverse of the actual negative return angle.
+                Quaternion inv=Quaternion.AngleAxis(k,os);
+                Vector3 test=transform.position+inv*(head-transform.position);
+                if(OdlegloscOdGruszki(test)>.105f*K)continue;
+                if(angle<0f)angle=k;
+                Vector3 l=transform.position+inv*(headL-transform.position);
+                Vector3 r=transform.position+inv*(headR-transform.position);
+                if(OdlegloscOdGruszki(l)<=.12f*K||OdlegloscOdGruszki(r)<=.12f*K)obieStronyBezpieczne=false;
             }
-            if(angle<0f)continue;
+            if(angle<0f||!obieStronyBezpieczne)continue;
             float cost=gap/K*4f+Mathf.Abs(reach/K-.55f)+Mathf.Abs(z)*.015f+Mathf.Abs(angle-24f)*.012f;
             if(cost>=score)continue;
             score=cost;best=q;bestAngle=angle;bestGap=gap;
@@ -175,6 +182,31 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         minimumStanowiska=Mathf.Clamp((bestAngle+5f)/KatDocelowy,MinimumRozbujania,.96f);
         Debug.Log("BRAXHORN_OBOZ_GRUSZKA kalibracja "+numerStanowiska+" luka_piesci_m="+bestGap/K+" kat_glowy="+bestAngle+" prog="+minimumStanowiska);
         return true;
+    }
+
+    bool WlasnaKolizja(Collider c)
+    {return !c||c.transform==gracz.transform||c.transform.IsChildOf(gracz.transform);}
+
+    bool ZnajdzPodloze(Vector3 origin,float distance,out RaycastHit result)
+    {
+        result=default;float best=float.PositiveInfinity;
+        foreach(var hit in Physics.RaycastAll(origin,Vector3.down,distance,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))
+        {
+            if(WlasnaKolizja(hit.collider)||hit.collider.GetComponentInParent<BraxObozWahadlo>()||hit.normal.y<.65f||hit.distance>=best)continue;
+            best=hit.distance;result=hit;
+        }
+        return !float.IsPositiveInfinity(best);
+    }
+
+    bool ZablokowaneMiejsce(Vector3 q)
+    {
+        var body=gracz.body;if(!body)return true;
+        float radius=Mathf.Max(.05f,body.radius-Mathf.Max(.02f,body.skinWidth));
+        Vector3 center=q+gracz.transform.rotation*body.center;
+        float half=Mathf.Max(0f,body.height*.5f-body.radius);
+        foreach(var c in Physics.OverlapCapsule(center-Vector3.up*half,center+Vector3.up*half,radius,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))
+            if(!WlasnaKolizja(c))return true;
+        return false;
     }
 
     // Extract the genuine left/right head excursions, without mirrored poses.
@@ -502,12 +534,13 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     {
         // Also upgrade previously saved scenes which did not serialize
         // a collider for the double-end bags. Geometry stays untouched.
-        if(tryb!=Tryb.Refleks)return;
+        if(tryb!=Tryb.Refleks&&tryb!=Tryb.Uniki)return;
         if(!kolizjaGruszki)kolizjaGruszki=GetComponent<CapsuleCollider>();
         if(!kolizjaGruszki)kolizjaGruszki=gameObject.AddComponent<CapsuleCollider>();
-        kolizjaGruszki.direction=1;kolizjaGruszki.center=Vector3.zero;
-        kolizjaGruszki.radius=.115f*BraxObozZawodnik.K;
-        kolizjaGruszki.height=.26f*BraxObozZawodnik.K;
+        float K=BraxObozZawodnik.K;
+        kolizjaGruszki.direction=1;kolizjaGruszki.center=tryb==Tryb.Refleks?Vector3.zero:Vector3.down*(dlugosc-.027f*K);
+        kolizjaGruszki.radius=tryb==Tryb.Refleks?.115f*K:.106f*.78f*K;
+        kolizjaGruszki.height=tryb==Tryb.Refleks?.26f*K:.30f*.82f*K;
         kolizjaGruszki.isTrigger=false;kolizjaGruszki.enabled=true;
         var rb=GetComponent<Rigidbody>();if(!rb)rb=gameObject.AddComponent<Rigidbody>();
         rb.isKinematic=true;rb.useGravity=false;
