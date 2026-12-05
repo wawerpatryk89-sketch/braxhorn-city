@@ -34,7 +34,7 @@ public sealed class BraxChampionsSicBo : MonoBehaviour, IBraxInterakcja, IBraxSt
         return s >= 11 && s <= 17 ? st * 2 : 0;
     }
 
-    System.Random los; bool gra; float start, koniecOd = -99f; int pole = -1, wygrana = -1, krok2; readonly int[] wynik = new int[3]; Quaternion[] koniec = new Quaternion[3];
+    System.Random los; bool gra; float start, koniecOd = -99f, dzwiekKosci; int pole = -1, wygrana = -1, krok2; readonly int[] wynik = new int[3]; Quaternion[] koniec = new Quaternion[3];
     readonly int[] zaklady = new int[3];                     // the chips on MAŁE, TRÓJKA, DUŻE
     const float Trzesie = 2.4f, Opada = .6f;
     void OnEnable() { BraxInterakcje.Dodaj(this); }
@@ -72,6 +72,7 @@ public sealed class BraxChampionsSicBo : MonoBehaviour, IBraxInterakcja, IBraxSt
     {
         if (gra || k < 0 || k > 2) return false;
         if (!BraxChampionsKasyno.Wydaj(kwota)) { BraxChampionsGry.Pokaz("BRAK KREDYTU · KASA", 1.6f); return false; }
+        if (stol) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, stol.position);
         zaklady[k] += kwota; pole = k; if (zetony[k]) zetony[k].gameObject.SetActive(true);
         return true;
     }
@@ -87,7 +88,7 @@ public sealed class BraxChampionsSicBo : MonoBehaviour, IBraxInterakcja, IBraxSt
         if (gra) return false;
         if (Postawione <= 0) { BraxChampionsGry.Pokaz("POŁÓŻ ŻETONY NA POLACH", 1.6f); return false; }
         for (int i = 0; i < 3; i++) { wynik[i] = 1 + los.Next(6); koniec[i] = Obrot(wynik[i]); }
-        gra = true; start = Time.time; wygrana = -1;
+        gra = true; start = Time.time; wygrana = -1; dzwiekKosci = 0f;
         BraxChampionsGry.Pokaz("SIC BO · KOŚCI!", 1.2f);
         return true;
     }
@@ -95,6 +96,8 @@ public sealed class BraxChampionsSicBo : MonoBehaviour, IBraxInterakcja, IBraxSt
     {
         if (!gra) return;
         float t = Time.time - start;
+        // 5.12 the dice's rattle in the dome: a burst every .7 s while the shaker works, the last one as they settle
+        if (t >= dzwiekKosci && kostki.Length > 0 && kostki[0]) { dzwiekKosci = t < Trzesie ? t + .7f : float.MaxValue; BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Kosci, kostki[0].position, t < Trzesie ? 1f : .7f); }
         for (int i = 0; i < 3; i++)
         {
             var d = kostki[i]; if (!d) continue;
@@ -112,7 +115,7 @@ public sealed class BraxChampionsSicBo : MonoBehaviour, IBraxInterakcja, IBraxSt
         gra = false;
         int s = wynik[0] + wynik[1] + wynik[2], wyg = 0;
         for (int k = 0; k < 3; k++) if (zaklady[k] > 0) wyg += Wyplata(k, wynik[0], wynik[1], wynik[2], zaklady[k]);
-        if (wyg > 0) BraxChampionsKasyno.Wplac(wyg);
+        if (wyg > 0) { BraxChampionsKasyno.Wplac(wyg); if (stol) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, stol.position); }
         wygrana = wyg; koniecOd = Time.time;
         bool tr = wynik[0] == wynik[1] && wynik[1] == wynik[2];
         BraxChampionsGry.Pokaz("SIC BO · " + wynik[0] + " · " + wynik[1] + " · " + wynik[2] + " = " + s + (tr ? " · TRÓJKA" : s <= 10 ? " · MAŁE" : " · DUŻE") +

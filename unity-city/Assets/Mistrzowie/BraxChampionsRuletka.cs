@@ -33,7 +33,7 @@ public sealed class BraxChampionsRuletka : MonoBehaviour, IBraxInterakcja, IBrax
 
     sealed class Stan
     {
-        public bool kreci; public float start, rotorKat, wynikKat, skala = 1f, koniec = -99f; public int wynik = -1, wygrana = -1, krok2;
+        public bool kreci; public float start, rotorKat, wynikKat, skala = 1f, koniec = -99f; public int wynik = -1, wygrana = -1, krok2, stuk;
         public readonly int[] zaklady = new int[Zasady.Zaklady], ostatnie = new int[Zasady.Zaklady];   // the chips on every bet
         public Transform[] zetony;                                          // the chip lying on each bet (made when first needed)
         public int[] historia = new int[13]; public int ile;
@@ -107,6 +107,7 @@ public sealed class BraxChampionsRuletka : MonoBehaviour, IBraxInterakcja, IBrax
         var s = stan[i]; if (s.kreci) return false;
         if (!BraxChampionsKasyno.Wydaj(kwota)) { BraxChampionsGry.Pokaz("BRAK KREDYTU · KASA", 1.6f); return false; }
         s.zaklady[id] += kwota; Zeton(i, id, true);
+        BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, stoly[i].stol.position);
         return true;
     }
     /// <summary>The chips not yet played back to the credit.</summary>
@@ -133,7 +134,7 @@ public sealed class BraxChampionsRuletka : MonoBehaviour, IBraxInterakcja, IBrax
         if (s.kreci) return false;
         if (Postawione(i) <= 0) { BraxChampionsGry.Pokaz("POŁÓŻ ŻETONY NA STOLE", 1.6f); return false; }
         Array.Copy(s.zaklady, s.ostatnie, Zasady.Zaklady);
-        s.kreci = true; s.start = Time.time; s.wynik = los.Next(37); s.wygrana = -1;
+        s.kreci = true; s.start = Time.time; s.wynik = los.Next(37); s.wygrana = -1; s.stuk = 0;
         // where the ball has to stop: the drawn pocket, a pocket or two of chance either way as the ball settles
         float rotorEnd = s.rotorKat + Obrot * T3;
         s.wynikKat = Zasady.KatKieszeni(s.wynik);
@@ -184,12 +185,28 @@ public sealed class BraxChampionsRuletka : MonoBehaviour, IBraxInterakcja, IBrax
             if (s.kreci)
             {
                 float el = Time.time - s.start; Kulka(t, s, el);
+                Dzwiek(t, s, el);
                 if (el >= T3) Koniec(i);
             }
             else Kulka(t, s, -1f);
         }
         int pole; int st = g && !BraxChampionsStanowisko.Aktywne ? Najblizszy(gp, out pole) : -1;
         if (st >= 0) BraxChampionsGry.Ustaw(nazwa + " · KREDYT " + BraxChampionsKasyno.Kredyt + " · OSTATNI " + Zasady.Opis(stan[st].historia[0]));
+    }
+
+    // 5.12 the ball's sound: on the track its run (a loop, higher and louder while fast), then a click on each deflector of the
+    // cone and on each fret as it hops into its pocket
+    static readonly float[] Stuki = { T1 + (T2 - T1) * .3f, T1 + (T2 - T1) * .65f, T2 + (T3 - T2) * .02f, T2 + (T3 - T2) * .25f, T2 + (T3 - T2) * .5f, T2 + (T3 - T2) * .75f };
+    void Dzwiek(Stol t, Stan s, float el)
+    {
+        if (!t.kulka) return;
+        if (el < T1) { float v = 1f - el / T1; BraxChampionsKasynoDzwieki.Petla(t.kulka, BraxChampionsKasynoDzwieki.P.Kulka, true, .35f + .65f * v, .75f + .45f * v); }
+        else BraxChampionsKasynoDzwieki.Petla(t.kulka, BraxChampionsKasynoDzwieki.P.Kulka, false);
+        while (s.stuk < Stuki.Length && el >= Stuki[s.stuk])
+        {
+            BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.KulkaStuk, t.kulka.position, 1f - .12f * s.stuk, 1f + .04f * s.stuk);
+            s.stuk++;
+        }
     }
 
     // the ball: el < 0 = resting in its last pocket (it rides with the rotor)
@@ -243,8 +260,9 @@ public sealed class BraxChampionsRuletka : MonoBehaviour, IBraxInterakcja, IBrax
             if (Zasady.WygrywaZaklad(id, s.wynik)) wyg += b * Zasady.Mnoznik(id);
             s.zaklady[id] = 0; Zeton(i, id, false);
         }
-        if (wyg > 0) BraxChampionsKasyno.Wplac(wyg);
+        if (wyg > 0) { BraxChampionsKasyno.Wplac(wyg); BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position); }
         s.wygrana = wyg; s.koniec = Time.time;
+        BraxChampionsKasynoDzwieki.Petla(t.kulka, BraxChampionsKasynoDzwieki.P.Kulka, false);
         BraxChampionsGry.Pokaz(Zasady.Opis(s.wynik) + (wyg > 0 ? " · WYGRANA " + wyg : " · KASYNO ZBIERA"), 3f);
         if (s.siatka) Wyswietlacz.Zbuduj(s.siatka, s.historia, s.sto, s.stoN);
     }

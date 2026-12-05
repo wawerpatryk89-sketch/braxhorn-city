@@ -97,7 +97,7 @@ public sealed class BraxChampionsHoldem : MonoBehaviour, IBraxInterakcja, IBraxS
 
     // ---------------- the table's play
     const int Wolny = 0, Rozdanie = 1, Decyzja = 2, Dokladanie = 3, Wynik = 4;
-    sealed class Karta { public Transform t; public int c; public Vector3 z, cel; public Quaternion rz, rcel; public float start, lot = .35f, yaw; public bool zakryta; }
+    sealed class Karta { public Transform t; public int c; public Vector3 z, cel; public Quaternion rz, rcel; public float start, lot = .35f, yaw, dzwiek = -1f; public bool zakryta; }
     sealed class Stan
     {
         public int faza, miejsce = -1, ante, wygrana, krok2; public float czas, krok; public bool call, siedzi; public string wynik = "";
@@ -169,6 +169,7 @@ public sealed class BraxChampionsHoldem : MonoBehaviour, IBraxInterakcja, IBraxS
     {
         if (s.faza != Decyzja) return;
         if (!BraxChampionsKasyno.Wydaj(2 * s.ante)) { BraxChampionsGry.Pokaz("BRAK KREDYTU NA CALL · PAS", 1.6f); Pas(t, s); return; }
+        BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position);
         s.call = true; Zeton(t.calle, s.miejsce, true);
         Daj(t, s, 2, 3, true, 0f); Daj(t, s, 2, 4, true, .5f);
         s.faza = Dokladanie; s.krok = Time.time + 1.3f;
@@ -179,6 +180,7 @@ public sealed class BraxChampionsHoldem : MonoBehaviour, IBraxInterakcja, IBraxS
         if (s.faza == Wynik) { Sprzatnij(s); s.faza = Wolny; }
         if (s.faza != Wolny) return true;
         if (!BraxChampionsKasyno.Wydaj(ante)) { BraxChampionsGry.Pokaz("BRAK KREDYTU · KASA", 1.6f); return true; }
+        BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position);
         Sprzatnij(s); Tasuj(s); s.gracz.Clear(); s.krupier.Clear(); s.plansza.Clear(); s.call = false;
         s.ante = ante; s.siedzi = siedzi; s.wygrana = 0; s.wynik = "";
         s.miejsce = Mathf.Clamp(miejsce, 0, t.miejsca.Length - 1);
@@ -257,7 +259,7 @@ public sealed class BraxChampionsHoldem : MonoBehaviour, IBraxInterakcja, IBraxS
     {
         var g = new List<int>(s.gracz); g.AddRange(s.plansza); var k = new List<int>(s.krupier); k.AddRange(s.plansza);
         int og = Ocena(g), ok = Ocena(k), wyplata = Wyplata(s.ante, og, ok);
-        if (wyplata > 0) BraxChampionsKasyno.Wplac(wyplata);
+        if (wyplata > 0) { BraxChampionsKasyno.Wplac(wyplata); BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position); }
         string w = !Kwalifikuje(ok) ? "KRUPIER NIE GRA (" + Nazwa(ok) + ") · ANTE " + Mnoznik(Uklad(og)) + ":1 · WYGRANA " + wyplata
                  : og > ok ? "TY " + Nazwa(og) + " · KRUPIER " + Nazwa(ok) + " · WYGRANA " + wyplata
                  : og == ok ? "REMIS · " + Nazwa(og) + " · ZWROT " + wyplata
@@ -328,6 +330,8 @@ public sealed class BraxChampionsHoldem : MonoBehaviour, IBraxInterakcja, IBraxS
         if (!k.t) return;
         float u = (Time.time - k.start) / k.lot; if (u < 0f) return;
         if (!k.t.gameObject.activeSelf) k.t.gameObject.SetActive(true);
+        // 5.12 its sound once a move: dealt from the shoe (the swish and the snap), turned over (the flick)
+        if (k.dzwiek != k.start) { k.dzwiek = k.start; BraxChampionsKasynoDzwieki.Graj(k.lot < .32f ? BraxChampionsKasynoDzwieki.D.Odkryj : BraxChampionsKasynoDzwieki.D.Karta, k.t.position); }
         u = Mathf.Clamp01(u); float e = 1f - (1f - u) * (1f - u);
         k.t.localPosition = Vector3.Lerp(k.z, k.cel, e) + Vector3.up * (.05f * Mathf.Sin(u * Mathf.PI));
         k.t.localRotation = Quaternion.Slerp(k.rz, k.rcel, e);

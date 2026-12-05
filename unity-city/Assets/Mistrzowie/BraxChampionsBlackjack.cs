@@ -38,7 +38,7 @@ public sealed class BraxChampionsBlackjack : MonoBehaviour, IBraxInterakcja, IBr
     public const float KartaSz = BraxChampionsKarty.Szer, KartaDl = BraxChampionsKarty.Dl;   // a casino card: 63 x 88 mm
 
     const int Wolny = 0, Rozdanie = 1, Decyzja = 2, Krupier = 3, Wynik = 4;
-    sealed class Karta { public Transform t; public int c, reka, n; public bool gracza; public Vector3 z, cel; public Quaternion rz, rcel; public float start, lot = .35f, yaw; public bool zakryta; }
+    sealed class Karta { public Transform t; public int c, reka, n; public bool gracza; public Vector3 z, cel; public Quaternion rz, rcel; public float start, lot = .35f, yaw, dzwiek = -1f; public bool zakryta; }
     sealed class Stan
     {
         public int faza, miejsce = -1, reka, wygrana; public float czas, krok; public bool siedzi, rozdzielone; public string wynik = "";
@@ -145,6 +145,7 @@ public sealed class BraxChampionsBlackjack : MonoBehaviour, IBraxInterakcja, IBr
         if (s.faza == Wynik) { Sprzatnij(s); s.faza = Wolny; }
         if (s.faza != Wolny) return true;
         if (!BraxChampionsKasyno.Wydaj(bet)) { BraxChampionsGry.Pokaz("BRAK KREDYTU · KASA", 1.6f); return true; }
+        BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position);
         if (s.wBucie > 234) Tasuj(s);                               // the cut card came out: a new shoe
         Sprzatnij(s); s.gracz.Clear(); s.gracz2.Clear(); s.krupier.Clear();
         s.miejsce = Mathf.Clamp(miejsce, 0, t.miejsca.Length - 1); s.faza = Rozdanie; s.krok = Time.time; s.czas = 0f;
@@ -190,6 +191,7 @@ public sealed class BraxChampionsBlackjack : MonoBehaviour, IBraxInterakcja, IBr
     void Podwoj(Stol t, Stan s)
     {
         if (!MozePodwoic(s) || !BraxChampionsKasyno.Wydaj(s.zaklad[s.reka])) return;
+        BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position);
         s.zaklad[s.reka] *= 2;
         var r = s.Reka(s.reka); Daj(t, s, true, r.Count, true, 0f, s.reka);
         BraxChampionsGry.Pokaz("PODWOJENIE · " + s.zaklad[s.reka], 1.2f);
@@ -199,6 +201,7 @@ public sealed class BraxChampionsBlackjack : MonoBehaviour, IBraxInterakcja, IBr
     void Rozdziel(Stol t, Stan s)
     {
         if (!MozeRozdzielic(s) || !BraxChampionsKasyno.Wydaj(s.zaklad[0])) return;
+        BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position);
         s.rozdzielone = true; s.zaklad[1] = s.zaklad[0]; s.reka = 0;
         int c = s.gracz[1]; s.gracz.RemoveAt(1); s.gracz2.Add(c);
         // the second card slides to the new hand, the first one a little aside: two hands at the circle
@@ -286,7 +289,7 @@ public sealed class BraxChampionsBlackjack : MonoBehaviour, IBraxInterakcja, IBr
             if (rak > 1) opis.Append(r == 0 ? "RĘKA 1: " : " · RĘKA 2: ");
             opis.Append(jak);
         }
-        if (suma > 0) BraxChampionsKasyno.Wplac(suma);
+        if (suma > 0) { BraxChampionsKasyno.Wplac(suma); BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position); }
         if (rak > 1 && suma > 0) opis.Append(" · RAZEM " + suma);
         else if (rak == 1 && suma == s.zaklad[0] * 5 / 2 && Blackjack(s.gracz)) opis.Append(" · WYGRANA " + suma);
         s.wygrana = suma; s.wynik = opis.ToString();
@@ -359,6 +362,8 @@ public sealed class BraxChampionsBlackjack : MonoBehaviour, IBraxInterakcja, IBr
         if (!k.t) return;
         float u = (Time.time - k.start) / k.lot; if (u < 0f) return;
         if (!k.t.gameObject.activeSelf) k.t.gameObject.SetActive(true);
+        // 5.12 its sound once a move: dealt from the shoe (the swish and the snap), turned over (the flick)
+        if (k.dzwiek != k.start) { k.dzwiek = k.start; BraxChampionsKasynoDzwieki.Graj(k.lot < .32f ? BraxChampionsKasynoDzwieki.D.Odkryj : BraxChampionsKasynoDzwieki.D.Karta, k.t.position); }
         u = Mathf.Clamp01(u); float e = 1f - (1f - u) * (1f - u);
         k.t.localPosition = Vector3.Lerp(k.z, k.cel, e) + Vector3.up * (.05f * Mathf.Sin(u * Mathf.PI));
         k.t.localRotation = Quaternion.Slerp(k.rz, k.rcel, e);

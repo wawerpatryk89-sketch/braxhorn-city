@@ -13,6 +13,7 @@
     <Compile Include="../apartments_preview/RegionStubs.cs" />
     <Compile Include="../casino_preview/RuntimeStubs.cs" />
     <Compile Include="../wiezowce_preview/AutomatyStubs.cs" />
+    <Compile Include="../wiezowce_preview/KasynoGraStubs.cs" />
     <Compile Include="../wiezowce_preview/StanowiskoStub.cs" />
     <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsPiksele.cs" />
     <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsAutomatyZasady.cs" />

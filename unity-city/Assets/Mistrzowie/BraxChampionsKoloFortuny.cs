@@ -49,7 +49,7 @@ public sealed class BraxChampionsKoloFortuny : MonoBehaviour, IBraxInterakcja, I
         return symbol >= Logo ? b * 41 : b * (symbol + 1);
     }
 
-    int[] uklad; System.Random los; bool kreci; float start, katStart, katCel, katTeraz, koniecOd = -99f; int zaklad = -1, wynik, wygrana = -1, krok2;
+    int[] uklad; System.Random los; bool kreci; float start, katStart, katCel, katTeraz, koniecOd = -99f; int zaklad = -1, wynik, wygrana = -1, krok2, ostatniPin; float ostatniTik;
     readonly int[] zaklady = new int[7];                     // the chips on the seven boxes (Symbole's order)
     void OnEnable() { BraxInterakcje.Dodaj(this); }
     void OnDisable() { BraxInterakcje.Usun(this); }
@@ -83,6 +83,7 @@ public sealed class BraxChampionsKoloFortuny : MonoBehaviour, IBraxInterakcja, I
     {
         if (kreci || k < 0 || k >= zaklady.Length) return false;
         if (!BraxChampionsKasyno.Wydaj(kwota)) { BraxChampionsGry.Pokaz("BRAK KREDYTU · KASA", 1.6f); return false; }
+        if (stol) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, stol.position);
         zaklady[k] += kwota; zaklad = k; if (k < zetony.Length && zetony[k]) zetony[k].gameObject.SetActive(true);
         return true;
     }
@@ -116,7 +117,7 @@ public sealed class BraxChampionsKoloFortuny : MonoBehaviour, IBraxInterakcja, I
         kreci = false;
         int wyg = 0;
         for (int k = 0; k < zaklady.Length; k++) if (zaklady[k] > 0) wyg += Wyplata(Symbole[k], uklad[wynik], zaklady[k]);
-        if (wyg > 0) BraxChampionsKasyno.Wplac(wyg);
+        if (wyg > 0) { BraxChampionsKasyno.Wplac(wyg); if (stol) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, stol.position); }
         wygrana = wyg; koniecOd = Time.time;
         string jest = uklad[wynik] == Logo ? "LOGO BRAXHORN" : uklad[wynik] == Moneta ? "MONETA BRAXHORN" : uklad[wynik].ToString();
         BraxChampionsGry.Pokaz("KOŁO FORTUNY · " + jest + (wyg > 0 ? " · WYGRANA " + wyg : ""), 3.2f);
@@ -128,6 +129,11 @@ public sealed class BraxChampionsKoloFortuny : MonoBehaviour, IBraxInterakcja, I
     {
         if (!klapka) return;
         float faza = Mathf.Repeat(kat, 360f / Segmenty) / (360f / Segmenty);
+        // 5.12 the flap's tick on every pin it passes (its sound softer as the wheel slows)
+        int pin = Mathf.FloorToInt(kat / (360f / Segmenty));
+        if (krok != 0f && pin != ostatniPin && Time.time - ostatniTik > .035f)
+        { ostatniTik = Time.time; BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Klapka, klapka.position, Mathf.Clamp(Mathf.Abs(krok) * .25f, .35f, 1f)); }
+        ostatniPin = pin;
         float wychyl = krok == 0f ? 0f : Mathf.Sign(krok) * 22f * Mathf.Clamp01(1f - faza * 3f);
         klapka.localRotation = Quaternion.AngleAxis(wychyl, Vector3.forward);
     }

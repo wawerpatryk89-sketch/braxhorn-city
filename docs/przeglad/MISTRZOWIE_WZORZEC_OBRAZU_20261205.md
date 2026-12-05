@@ -64,6 +64,7 @@ BRAK ŚRODKÓW bez zapłaty, wyciąg 40 operacji, kwota obok MENU (zmiana +/− 
 | żetony kasyna | 1 żeton = 1 zł; przy stole / automacie (dotknij ŻETONY) i w kasie; wypłata w kasie | `BraxChampionsStanowisko.cs`, `BraxChampionsKasynoObsluga.cs` |
 | powitanie w klubie kasyna | 1 000 żetonów raz | `BraxChampionsKasynoObsluga.cs` |
 | LOTOTO kupon | 3 zł duży / 2 zł mały; wygrane do portfela | `BraxChampionsLototo.cs` |
+| zdrapki LOTOTO (w kolekturze, z kuponu: ZDRAPKI) | SZCZĘŚLIWA 7 5 zł (do 25 000), ZŁOTY SKARB 10 zł (do 100 000), BRAX MILIONER 20 zł (do 1 000 000); wygrana do portfela | `BraxChampionsZdrapka.cs` |
 | kino | 32 zł bilet | `BraxChampionsKino.cs` |
 | aquapark | 79 zł / 3 godziny (zjeżdżalnie i leniwa rzeka) | `BraxChampionsBilety.cs` |
 | kład | 150 zł / 30 min | `BraxChampionsKlad.cs` |
@@ -88,6 +89,19 @@ BRAK ŚRODKÓW bez zapłaty, wyciąg 40 operacji, kwota obok MENU (zmiana +/− 
   LOTOTO), transmisja w każdym włączonym telewizorze, na ekranach BET i w kinie; tryb oglądania (OGLĄDAJ TV, USIĄDŹ I OGLĄDAJ).
 - **Bukmacher BRAXHORN BET**: kursy z marżą 7 %, typ zwycięzcy i sposobu (KO/TKO, poddanie, decyzja), pojedyncze i AKO,
   rozliczenie przy kasie po gali.
+- **Automaty** (właściciel 5.12: „automaty i Lotto … prawdziwą rozgrywkę i kasyno”): automat ekranowy ma DARMOWE SPINY
+  (GWIAZDA na bębnach 2, 3 i 4 — średnio raz na 296 spinów — 10 spinów za tę samą stawkę, bez pobrania stawki i bez dopłaty
+  do jackpotu; zwrot automatu z darmowymi spinami 97,2 %, bez nich 93,9 %); po wygranej na stołku RYZYKO (czerwona / czarna,
+  uczciwe 50 %, do 5 razy, limit 100 000; wstanie od automatu oddaje stawkę ryzyka); AUTO 10 (staje przy dużej wygranej, na
+  darmowych spinach i bez kredytu); licznik nalicza wygraną jak w prawdziwej maszynie, wygrywające linie rysowane na bębnach,
+  DUŻA / MEGA WYGRANA (×15 / ×50 stawki). `BraxChampionsAutomaty.cs`.
+- **Zdrapki LOTOTO**: kupione w kolekturze (kupon → ZDRAPKI), dziewięć pól pod srebrną warstwą zdrapywaną palcem (albo ODKRYJ
+  WSZYSTKO), trzy takie same kwoty wygrywają; wynik losowany przy zakupie z tabeli zdrapki (wygrywa co 3.–3,5. zdrapka, zwrot
+  56–57 % jak w prawdziwych zdrapkach), przegrana nigdy nie ma trzech takich samych kwot. `BraxChampionsZdrapka.cs`.
+- **Dźwięki kasyn** (właściciel 5.12: „Dźwięki tak samo automaty karty Lotto wszystko”): robione przez grę (bez nagrań i
+  licencji) — dźwignia, przycisk, silnik bębnów, stop bębna, wygrana, fanfara dużej wygranej, licznik, karty (rozdanie,
+  odkrycie), żetony, kulka ruletki (toczenie i stuki), kości sic bo, klapka koła fortuny, bęben LOTOTO i kula do rynny,
+  zdrapywanie; dźwięk 3D przy stole / maszynie, cichnie do zera w 18 m. `BraxChampionsKasynoDzwieki.cs`.
 
 ## 6. Kolor kadru (commit ea6a077)
 
@@ -116,6 +130,7 @@ ten sam pomiar można tam przenieść po słowie właściciela.
 
 ## 8. Dalej
 
-Dół wieżowców, odbicia we wnętrzach (sondy), upływ czasu na budynkach, przegląd automatów i LOTOTO, przyczyna zamykania gry
-przy PULS i Salonie (po zrzucie z dziennika gry i raporcie APK), miejsca poniżej 30 kl./s z dziennika gry (po pierwszej grze
-na nowym APK). Zrobione 5.12: wnętrze jachtu (salon z kodu, szyby, drzwi przesuwne), klasyki stajni PRL na wynajem.
+Dół wieżowców, odbicia we wnętrzach (sondy), upływ czasu na budynkach, przyczyna zamykania gry przy PULS i Salonie (po zrzucie
+z dziennika gry i raporcie APK), miejsca poniżej 30 kl./s z dziennika gry (po pierwszej grze na nowym APK). Zrobione 5.12:
+wnętrze jachtu (salon z kodu, szyby, drzwi przesuwne), klasyki stajni PRL na wynajem, rozgrywka automatów, zdrapki LOTOTO,
+dźwięki kasyn.

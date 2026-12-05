@@ -257,11 +257,14 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
         if (pokaz)
         {
             t += dt;
-            Mieszaj(dt, t > Z.intro && t < Z.StartKuli(Z.losowane - 1) + Z.wyjscie);
+            bool miesza = t > Z.intro && t < Z.StartKuli(Z.losowane - 1) + Z.wyjscie;
+            Mieszaj(dt, miesza);
+            if (beben) BraxChampionsKasynoDzwieki.Petla(beben, BraxChampionsKasynoDzwieki.P.Mieszanie, miesza);   // 5.12 the blower and the balls
             for (int k = 0; k < wynik.Length && k < cele.Length; k++)
             {
                 float s = Z.StartKuli(k); int i = wynik[k] - 1;
                 if (t < s || wyszla[k] || i < 0 || i >= kule.Length) continue;
+                if (!wDrodze[i]) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.KulaLototo, kule[i].position);   // 5.12 out into the chute
                 wDrodze[i] = true;
                 float a = t - s;
                 if (a < Z.wyjscie) p[i] = Vector3.Lerp(p[i], droga.Length > 0 ? droga[0] : p[i], 1f - Mathf.Exp(-dt * 5f));
@@ -274,7 +277,7 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
                 else { p[i] = cele[k]; wyszla[k] = true; Twarz(i); brudna = true; Debug.Log("LOTOTO_KULA " + (k + 1) + " = " + wynik[k]); }
                 kule[i].localPosition = p[i];
             }
-            if (t >= Z.Program) { pokaz = false; brudna = true; }
+            if (t >= Z.Program) { pokaz = false; brudna = true; if (beben) BraxChampionsKasynoDzwieki.Petla(beben, BraxChampionsKasynoDzwieki.P.Mieszanie, false); }
             Tablicuj();
         }
         else if (!Spokoj()) Mieszaj(dt, false);
@@ -473,7 +476,7 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
     public string Kontekst(Vector3 g)
     {
         var now = DateTime.Now;
-        if (BraxChampionsLototoKupon.Otwarty) return "";
+        if (BraxChampionsLototoKupon.Otwarty || BraxChampionsZdrapka.Otwarta) return "";
         if (Odl(pulpit, g) < 1.3f) return Z.nazwa + " · WYPEŁNIJ KUPON";
         if (Odl(lada, g) < 1.3f)
         {
@@ -481,7 +484,7 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
             if (n > 0) return Z.nazwa + " · SPRAWDŹ KUPONY (" + n + ")";
             var czeka = DoKasy;
             if (czeka != null) return Z.nazwa + " · ZAPŁAĆ KUPON · " + Z.Cena(Z.Maly(czeka)) + " ZŁ";
-            return Z.nazwa + " · KUPON · " + Zasady.Nazwa(Z.Nastepne(now)) + " " + Z.godzina + ":00";
+            return Z.nazwa + " · KUPON I ZDRAPKI · " + Zasady.Nazwa(Z.Nastepne(now)) + " " + Z.godzina + ":00";
         }
         if (Odl(szyba, g) < 1.6f && !pokaz && Z.Ostatnie(now) != DateTime.MinValue) return Z.nazwa + " · POWTÓRKA LOSOWANIA (" + Zasady.Nazwa(Z.Ostatnie(now)) + ")";
         return "";
@@ -489,7 +492,7 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
     public bool Wykonaj(Vector3 g)
     {
         var now = DateTime.Now;
-        if (BraxChampionsLototoKupon.Otwarty) return true;
+        if (BraxChampionsLototoKupon.Otwarty || BraxChampionsZdrapka.Otwarta) return true;
         if (Odl(pulpit, g) < 1.3f) { BraxChampionsLototoKupon.Otworz(this, false); return true; }
         if (Odl(lada, g) < 1.3f)
         {

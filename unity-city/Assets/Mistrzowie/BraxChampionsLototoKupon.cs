@@ -16,7 +16,7 @@ using UnityEngine;
 public sealed class BraxChampionsLototoKupon : MonoBehaviour
 {
     static BraxChampionsLototoKupon inst;
-    BraxChampionsLototo lot; bool otwarty, przyKasie, maly, pauza;
+    BraxChampionsLototo lot; bool otwarty, przyKasie, maly, pauza, zdrapki;
     readonly List<int> skreslone = new List<int>();
     readonly System.Random los = new System.Random();
     string[] paragon; float paragonDo, bladDo; string blad = "";
@@ -72,6 +72,7 @@ public sealed class BraxChampionsLototoKupon : MonoBehaviour
     {
         if (otwarty && Input.GetKeyDown(KeyCode.Escape)) Zamknij();
         if (otwarty && !lot) Zamknij();
+        if (zdrapki) { zdrapki = false; BraxChampionsZdrapka.Otworz(); }
     }
 
     void Style(float s)
@@ -190,6 +191,9 @@ public sealed class BraxChampionsLototoKupon : MonoBehaviour
             }
         }
         by += bh * 1.25f + gap;
+        // 5.12 the kolektura's scratch cards (BraxChampionsZdrapka): the coupon closes, the cards open on the next frame (this tap is not theirs)
+        if (Przycisk(new Rect(bx, by, bw, bh), "ZDRAPKI", Czerwony, Zloto)) { Zamknij(); zdrapki = true; }
+        by += bh + gap;
         if (Przycisk(new Rect(bx, by, bw, bh), "ZAMKNIJ", new Color(.20f, .22f, .28f), Color.white)) Zamknij();
         // every tap belongs to the coupon (nothing under it reacts)
         if (Event.current.isMouse) Event.current.Use();

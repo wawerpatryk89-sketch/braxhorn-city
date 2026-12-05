@@ -346,7 +346,7 @@ class NewGames(unittest.TestCase):
             line_pay += sevens if m < 0 else m
         rtp = line_pay / 8000 + strip3.count(7) / 20 * (sum(seg) / len(seg) / 10)
         self.assertTrue(.93 < rtp < .97, rtp)                                       # 95.5 %, as real wheel slots
-        self.assertIn("if (m.gra != G.Kolo) BraxChampionsKasyno.Dorzuc(st);", GAME)       # not on the linked jackpot
+        self.assertIn("if (m.gra != G.Kolo && !darmowy) BraxChampionsKasyno.Dorzuc(st);", GAME)   # not on the linked jackpot (nor a free spin)
         self.assertIn("s.koloCel = s.koloKat + 3f * 360f + Mathf.Repeat(KG.KatSegmentu(s.koloSeg) - s.koloKat, 360f);", GAME)
 
     def test_owner_art_1_to_1(self):

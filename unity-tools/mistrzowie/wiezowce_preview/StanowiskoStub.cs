@@ -41,6 +41,7 @@ public static class BraxChampionsStanowisko
         public bool Rzut(Vector3 w, out Vector2 g) { g = Vector2.zero; return false; }
         public bool Dotyk(Vector3 a, Vector3 b, Vector3 c, Vector3 d) => false;
         public void Obrys(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color kol, float grub) { }
+        public static void Linia(Vector2 a, Vector2 b, Color kol, float grub) { }
         public void Etykieta(Vector3 w, string t, Color tlo, Color tekst, float rozmiar = .024f) { }
     }
 }
