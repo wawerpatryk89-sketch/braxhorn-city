@@ -1,5 +1,8 @@
 """Cross-check the exported camp clip catalogue and runtime entry/exit contracts."""
 import ast
+import gzip
+import json
+import struct
 import re
 import unittest
 from pathlib import Path
@@ -59,3 +62,36 @@ class ExerciseControls(unittest.TestCase):
         self.assertIn('BraxMinigra.Zakonczona+=PoZakonczeniu', station)
         self.assertIn('BraxMinigra.Zakonczona-=PoZakonczeniu', station)
         self.assertIn('if(brax)brax.NaStanowisku=false', active)
+
+
+    def test_original_carried_props_are_separate_in_the_shipped_geometry(self):
+        gen = ROOT / 'unity-tools/oboz/nowe/gen'
+        points = {p['id']: p for p in json.loads((gen/'punkty_gra.json').read_text())['ruchome']}
+        props = {'bal_treningowy': {'bal_ciety','bal_kora'}, 'worek_treningowy': {'brezent'},
+                 'lina_do_przeciagania': {'materac','skora_czerwona'}}
+        found = {name: set() for name in props}
+        with gzip.open(gen/'czesci/zadania.bin', 'rb') as binary:
+            def integer():
+                return struct.unpack('<I', binary.read(4))[0]
+            def string():
+                return binary.read(integer()).decode()
+            self.assertEqual(binary.read(4), b'BYD2')
+            binary.read(integer())
+            for _ in range(integer()):
+                group, material = string(), string()
+                vertices, indices = integer(), integer()
+                data = binary.read(vertices * 56)
+                binary.read(indices * 4)
+                for name in props:
+                    if group != points[name]['grupa']+'#0':
+                        continue
+                    self.assertGreater(indices, 0)
+                    found[name].add(material)
+                    positions = [xyz[:3] for xyz in struct.iter_unpack('<14f', data)]
+                    origin = points[name]['pos']
+                    for dim in range(3):
+                        # The red mark lies 4.2 m from the rope's grip.
+                        center = origin[dim] + (4.2 if name=='lina_do_przeciagania' and dim==0 else 0)
+                        self.assertLessEqual(min(p[dim] for p in positions), center+.11)
+                        self.assertGreaterEqual(max(p[dim] for p in positions), center-.11)
+        self.assertEqual(found, props)

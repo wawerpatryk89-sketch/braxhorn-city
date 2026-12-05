@@ -44,6 +44,15 @@ def interpolate(keys, phase):
 
 def station_pose(rig, exercise, phase, rest):
     angles = interpolate(CYCLES[exercise], phase)
+    if exercise == "BALE":
+        # Pick up, carry with two alternating strides, then set the load down.
+        t = min(1., max(0., phase*3-1))
+        lift = min(phase*3, 1., (1.-phase)*3) * .5
+        angles = interpolate(CYCLES[exercise], lift)
+        step = math.sin(4*math.pi*t)
+        for j, sign in ((0,1),(1,-1)):
+            angles[1+j] += 26*sign*step
+            angles[3+j] -= 26*max(0., -sign*step)
     up, front, side = rig.up, rig.forward, rig.side
     def direction(angle, lateral=0):
         rad = math.radians(angle)
@@ -89,6 +98,11 @@ def station_pose(rig, exercise, phase, rest):
             rise *= (1-math.cos(2*math.pi*phase))*.5
         rig.shift(up*(ground + rise - foot_level()))
     # Fixed grip on handlebars and sled. Stay within reach on the measured rig.
+    if exercise == "PRZECIAGANIE":
+        center = (rig.point("LeftHand") + rig.point("RightHand"))*.5
+        for hand, sign in (("Left",1),("Right",-1)):
+            grip = center + (front*.088 + side*.016)*sign*rig.unit
+            rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",grip,-up+side*(sign*.5))
     if exercise in ("ROWER","SANIE"):
         for hand,sign in (("Left",1),("Right",-1)):
             grip = rig.origin + rig.side*(sign*.15*rig.unit)
@@ -98,8 +112,8 @@ def station_pose(rig, exercise, phase, rest):
 
 
 def bake_stations(rig, rows, matrices, indices, output, write_clip):
-    frames = 24
     for exercise in CYCLES:
+        frames = 48 if exercise == "BALE" else 24
         name = "OBOZ_" + exercise
         rig.obj.animation_data_create()
         rig.obj.animation_data.action = None

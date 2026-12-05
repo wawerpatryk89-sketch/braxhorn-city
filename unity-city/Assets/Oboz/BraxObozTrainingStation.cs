@@ -15,7 +15,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public BraxObozRuchStanowiska wykonawca;
     public Vector3 punktSprzetu, kierunekSprzetu;
     public Transform[] ciezary;
-    public Transform opona;
+    public Transform opona, bal, worek, linaDoPrzeciagania;
     public Bounds obrysOpony;
     public bool maPunktSprzetu;
     bool exercising;
@@ -83,6 +83,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     static readonly Vector3[] Skrzynie={new Vector3(1,.532f,-2.2f),new Vector3(1,.682f,0),new Vector3(1,.832f,2.2f),new Vector3(-.6f,.07f,0)};
     static readonly Vector3[] Plotki={new Vector3(-3.8f,.08f,0),new Vector3(-1.5f,.08f,0),new Vector3(1f,.08f,0),new Vector3(3.8f,.08f,0),new Vector3(4.15f,.08f,2.4f),new Vector3(2.7f,.08f,2.4f),new Vector3(.9f,.08f,2.4f),new Vector3(-.9f,.08f,2.4f),new Vector3(-2.7f,.08f,2.4f),new Vector3(-4.15f,.08f,2.4f)};
     Seria program;
+    public int LiczbaCykli => program.cykle;
     void Awake(){program=Program(label);}
 
     void OnEnable()

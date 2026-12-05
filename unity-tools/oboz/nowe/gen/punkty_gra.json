@@ -1950,6 +1950,69 @@
     0.0
    ],
    "czesc": "zadania"
+  },
+  {
+   "id": "bal_treningowy",
+   "grupa": "sprzet_bal_treningowy",
+   "pos": [
+    52.0,
+    1.02,
+    -41.42
+   ],
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dlugosc": 0.0,
+   "czesc": "zadania"
+  },
+  {
+   "id": "worek_treningowy",
+   "grupa": "sprzet_worek_treningowy",
+   "pos": [
+    52.3,
+    0.26,
+    -36.4
+   ],
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dlugosc": 0.0,
+   "czesc": "zadania"
+  },
+  {
+   "id": "lina_do_przeciagania",
+   "grupa": "sprzet_lina_do_przeciagania",
+   "pos": [
+    47.8,
+    0.12,
+    -48.0
+   ],
+   "przod": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "gora": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "dlugosc": 0.0,
+   "czesc": "zadania"
   }
  ]
 }

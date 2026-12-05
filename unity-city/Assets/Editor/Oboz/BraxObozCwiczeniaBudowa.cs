@@ -141,7 +141,11 @@ public static class BraxObozCwiczeniaBudowa
             if(!klipy.TryGetValue(id,out var clip))
             {
                 string path=Input+id+".bytes";
-                if(!File.Exists(path))throw new FileNotFoundException("Brak animacji stanowiska "+st.label,path);
+                if(!File.Exists(path))
+                {
+                    BraxBuildQuality.Warn("OBÓZ: brak animacji stanowiska "+st.label+" ("+id+")");
+                    continue;
+                }
                 clip=ImportujKlip(path,id);klipy.Add(id,clip);
             }
             st.wykonawca=ruch;st.ruchStanowiska=clip;
@@ -159,6 +163,14 @@ public static class BraxObozCwiczeniaBudowa
         st.kierunekSprzetu=st.transform.forward;
         st.punktSprzetu=PoziomMaty(st.transform.position);
         st.maPunktSprzetu=true;
+        if(id=="BALE" || id=="PRZECIAGANIE")
+        {
+            var plac=st.transform.parent;
+            st.bal=plac.Find("Sprzęt · bal_treningowy");
+            st.worek=plac.Find("Sprzęt · worek_treningowy");
+            st.linaDoPrzeciagania=plac.Find("Sprzęt · lina_do_przeciagania");
+            return;
+        }
         if(id=="OPONA")
         {
             var tire=st.GetComponentsInChildren<BraxObozPlacementRecord>(true)

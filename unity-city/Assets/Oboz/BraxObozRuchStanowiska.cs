@@ -13,6 +13,10 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     Vector3[] pozycjeCiezarow;
     bool tor, poprzedniKontroler, wLocie, ruszylSkok;
     float czasLotu, dlugoscLotu;
+    Transform ladunek;
+    Vector3 pozycjaLadunku, skalaLadunku, koniecLiny, kierunekLadunku;
+    Quaternion obrotLadunku;
+    const float DystansPrzenoszenia=1.8f*K;
     Vector3 pozycjaOpony;
     Quaternion obrotOpony;
     string ruch;
@@ -41,6 +45,20 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     public bool Rozpocznij(BraxObozTrainingStation obiekt,string nazwa)
     {
         if (stacja || !gracz || !gracz.body || !brax || !brax.Gotowy || brax.Przejete || !ZnajdzSzkielet()) return false;
+        skalaLadunku=Vector3.one;
+        ladunek=null;
+        if(nazwa=="BALE")
+        {
+            ladunek=obiekt.bal;
+            if(obiekt.worek && (!ladunek || (obiekt.worek.position-gracz.transform.position).sqrMagnitude <
+                (ladunek.position-gracz.transform.position).sqrMagnitude))ladunek=obiekt.worek;
+            if(!ladunek)return false;
+        }
+        else if(nazwa=="PRZECIAGANIE")
+        {
+            ladunek=obiekt.linaDoPrzeciagania;
+            if(!ladunek)return false;
+        }
         stacja=obiekt; ruch=nazwa; tor=ruch=="SKOK_TOR";
         wLocie=ruszylSkok=false;
         if(tor)return true;
@@ -51,6 +69,23 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         kotwica=stacja.maPunktSprzetu ? stacja.punktSprzetu : powrot;
         Vector3 przod=Vector3.ProjectOnPlane(stacja.kierunekSprzetu,Vector3.up);
         if(przod.sqrMagnitude<.001f)przod=gracz.transform.forward;
+        if(ruch=="SANIE")
+        {
+            kierunekLadunku=przod.normalized;
+            kotwica-=kierunekLadunku*(8f*K);
+        }
+        if(ladunek)
+        {
+            pozycjaLadunku=ladunek.position;
+            obrotLadunku=ladunek.rotation;
+            skalaLadunku=ladunek.localScale;
+            przod=ruch=="PRZECIAGANIE" ? ladunek.right :
+                Vector3.ProjectOnPlane(ladunek.position-stacja.transform.position,Vector3.up).normalized;
+            kierunekLadunku=przod;
+            kotwica=ladunek.position-przod*(.43f*K);
+            kotwica.y=stacja.punktSprzetu.y;
+            koniecLiny=ladunek.position+ladunek.right*(8.4f*K);
+        }
         Orientuj(przod);
         gracz.transform.position=kotwica;
         Probkuj(0f);
@@ -123,7 +158,37 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             return;
         }
         float faza=BraxMinigra.FazaRuchuSerii;
-        Probkuj(faza);
+        bool wraca=(BraxMinigra.PelneCykleSerii&1)!=0;
+        bool niesie=ruch=="BALE" && faza>1f/3f && faza<2f/3f;
+        Probkuj(niesie && !wraca ? 1f-faza : faza);
+        if(ruch=="BALE")
+        {
+            float marsz=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(3f*faza-1f));
+            float droga=wraca ? 1f-marsz : marsz;
+            gracz.transform.position=polozeniePozy-kierunekLadunku*(DystansPrzenoszenia*droga);
+            Vector3 rece=(lewa.position+prawa.position)*.5f;
+            Vector3 spoczynek=pozycjaLadunku-kierunekLadunku*(DystansPrzenoszenia*droga);
+            float naMacie=kotwica.y+(ladunek==stacja.bal ? .11f : .19f)*K;
+            spoczynek.y=Mathf.Lerp(pozycjaLadunku.y,naMacie,droga);
+            float podniesienie=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(4f*Mathf.Min(faza,1f-faza)));
+            ladunek.position=Vector3.Lerp(spoczynek,rece+Vector3.up*.055f*K,podniesienie);
+        }
+        else if(ruch=="SANIE")
+        {
+            float krok=BraxMinigra.PelneCykleSerii+faza;
+            gracz.transform.position=polozeniePozy+kierunekLadunku*(16f*K*krok/stacja.LiczbaCykli);
+        }
+        else if(ruch=="PRZECIAGANIE")
+        {
+            // The opposite end stays planted. Both original mesh sections,
+            // including the red centre mark, share this grip transform.
+            Vector3 chwyt=(lewa.position+prawa.position)*.5f-kierunekLadunku*(.14f*K);
+            Vector3 doKonca=koniecLiny-chwyt;
+            Vector3 skala=skalaLadunku;
+            skala.x*=doKonca.magnitude/(8.4f*K);
+            ladunek.SetPositionAndRotation(chwyt,Quaternion.FromToRotation(kierunekLadunku,doKonca.normalized)*obrotLadunku);
+            ladunek.localScale=skala;
+        }
         if(stacja.opona)
         {
             var b=stacja.obrysOpony;
@@ -138,7 +203,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         for(int i=0;i<pozycjeCiezarow.Length;i++)
             stacja.ciezary[i].position=pozycjeCiezarow[i]+uchwyt-poczatekCiezaru;
         if(!gracz.view)return;
-        Vector3 target=polozeniePozy+Vector3.up*.90f*K;
+        Vector3 target=gracz.transform.position+Vector3.up*.90f*K;
         Vector3 arm=offsetKamery;
         if(Physics.SphereCast(target,.12f,arm.normalized,out var wall,arm.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
             arm=arm.normalized*Mathf.Max(.6f,wall.distance-.10f);
@@ -157,6 +222,12 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             for(int i=0;pozycjeCiezarow!=null && i<pozycjeCiezarow.Length;i++)
                 if(stacja.ciezary[i])stacja.ciezary[i].position=pozycjeCiezarow[i];
             if(stacja.opona)stacja.opona.SetPositionAndRotation(pozycjaOpony,obrotOpony);
+            if(ladunek)
+            {
+                ladunek.SetPositionAndRotation(pozycjaLadunku,obrotLadunku);
+                ladunek.localScale=skalaLadunku;
+                ladunek=null;
+            }
             if(brax)brax.NaStanowisku=false;
             if(gracz && gracz.body && gracz.view)
             {

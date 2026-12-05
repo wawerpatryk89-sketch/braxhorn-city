@@ -133,9 +133,10 @@ def main():
     bake_stations(rig, rows, rest, indices, output, write_clip)
     for exercise in CYCLES:
         bones, count, duration = validate(output / ("OBOZ_" + exercise + ".bytes"))
-        if bones != len(indices) or count != 25 or abs(duration - 24 / FPS) > .0001:
+        frames = 48 if exercise == "BALE" else 24
+        if bones != len(indices) or count != frames+1 or abs(duration - frames / FPS) > .0001:
             raise ValueError(f"{exercise}: invalid animation export {bones=} {count=} {duration=}")
-    print(f"CAMP_EXERCISE_FILES verified={len(CYCLES)} bones={len(indices)} frames=25")
+    print(f"CAMP_EXERCISE_FILES verified={len(CYCLES)} bones={len(indices)}")
 
 
 if __name__ == "__main__":

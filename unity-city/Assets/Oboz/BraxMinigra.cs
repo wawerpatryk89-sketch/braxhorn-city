@@ -163,16 +163,20 @@ public sealed class BraxMinigra : MonoBehaviour
     float czasFazy, czekanieNaRuch;
     bool fazaRuszyla, czystaFaza;
     public static bool SeriaTrwa => Trwa && instancja.rodzaj == Rodzaj.Seria;
-    public static int PelneCykleSerii => SeriaTrwa ? instancja.proby/2 : 0;
+    bool transport => seria.ruch=="BALE";
+    int liczbaFaz => transport ? 3 : 2;
+    int indeksFazy => proby%liczbaFaz;
+    public static int PelneCykleSerii => SeriaTrwa ? instancja.proby/instancja.liczbaFaz : 0;
     public static float FazaRuchuSerii => !SeriaTrwa ? 0f :
-        ((instancja.drugaFaza ? 1f : 0f) + Mathf.Clamp01(instancja.czasFazy/instancja.DlugoscFazy))*.5f;
-    bool drugaFaza => (proby & 1)!=0;
-    float DlugoscFazy => drugaFaza ? seria.powrot : seria.praca;
+        (instancja.indeksFazy+Mathf.Clamp01(instancja.czasFazy/instancja.DlugoscFazy))/instancja.liczbaFaz;
+    bool drugaFaza => indeksFazy==1;
+    float DlugoscFazy => transport && indeksFazy==1 ? 2.4f : indeksFazy==0 ? seria.praca : seria.powrot;
+    string NazwaFazy => indeksFazy==0 ? seria.pierwszy : transport && indeksFazy==1 ? "PRZENIEŚ" : seria.drugi;
     const float OknoSerii=.22f;
     public static void RozpocznijSerie(BraxObozTrainingStation.Seria program,string nazwa,Action<float> zakoncz)
     {
         Rozpocznij(Rodzaj.Seria,nazwa,zakoncz);
-        instancja.seria=program;instancja.cel=program.cykle*2;instancja.czasFazy=0f;
+        instancja.seria=program;instancja.cel=program.cykle*instancja.liczbaFaz;instancja.czasFazy=0f;
         instancja.czekanieNaRuch=0f;instancja.fazaRuszyla=false;instancja.czystaFaza=true;
     }
     void OcenFaze(bool trafienie)
@@ -189,14 +193,20 @@ public sealed class BraxMinigra : MonoBehaviour
         var top=new Rect(safe.center.x-s*.46f,safe.yMin+s*.02f,s*.92f,s*.2f);
         BraxGui.Pigulka(top,BraxGui.Panel);
         var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
-        BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),tytul+" · "+(1+proby/2)+"/"+seria.cykle,styl,BraxGui.Biel);
+        BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),tytul+" · "+(1+proby/liczbaFaz)+"/"+seria.cykle,styl,BraxGui.Biel);
         var bar=new Rect(top.x+s*.06f,top.y+s*.085f,top.width-s*.12f,s*.038f);
         float postep=Mathf.Clamp01(czasFazy/DlugoscFazy);
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
         BraxGui.Prostokat(new Rect(bar.x,bar.y,bar.width*postep,bar.height),BraxGui.Akcent);
-        string wskazowka = fazaRuszyla ? "W RUCHU" : (drugaFaza ? seria.drugi : seria.pierwszy);
+        string wskazowka = fazaRuszyla ? "W RUCHU" : NazwaFazy;
         BraxGui.Napis(new Rect(top.x,top.y+s*.13f,top.width,s*.055f),wskazowka,styl,BraxGui.Biel);
-        for(int i=0;i<2;i++)
+        if(transport)
+        {
+            var pole=new Rect(safe.xMax-s*.41f,safe.yMax-s*.18f,s*.38f,s*.14f);
+            if(Przycisk(pole,NazwaFazy,fazaRuszyla?BraxGui.Ciemny:BraxGui.AkcentCiemny,s) && !fazaRuszyla)
+                fazaRuszyla=true;
+        }
+        else for(int i=0;i<2;i++)
         {
             bool druga=i==1;
             var pole=new Rect(druga?safe.xMax-s*.39f:safe.xMin+s*.03f,safe.yMax-s*.18f,s*.36f,s*.14f);

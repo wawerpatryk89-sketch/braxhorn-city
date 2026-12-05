@@ -1150,25 +1150,38 @@ def wspinaczka(s, g, c):
     rekwizyty(s, g, c)
 
 
+def rekwizyt_cwiczenia(ident, pos):
+    grupa = "sprzet_" + ident
+    PUNKTY["ruchome"].append({"id": ident, "grupa": grupa, "pos": [round(float(v), 4) for v in pos],
+                              "przod": [0., 0., 1.], "gora": [0., 1., 0.], "dlugosc": 0.})
+    return grupa
+
+
 def noszenie_bali(s, g, c):
     for e in (-1.2, 1.2):                                                       # kozły
         for f in (-1, 1):
             bal(s, g, c + np.array([e + f * .35, .07, -2.6]), c + np.array([e - f * .1, .8, -2.6]), .06, 8)
     for k in range(3):
-        bal(s, g, c + np.array([-2.0, .82 + .2 * (k == 2), -2.75 + .22 * k - (.11 if k == 2 else 0)]), c + np.array([2.0, .82 + .2 * (k == 2), -2.75 + .22 * k - (.11 if k == 2 else 0)]), .11, 12)
+        p = c + np.array([0., .82 + .2 * (k == 2), -2.75 + .22 * k - (.11 if k == 2 else 0)])
+        grupa = rekwizyt_cwiczenia("bal_treningowy", p) if k == 2 else g
+        bal(s, grupa, p + np.array([-2., 0., 0.]), p + np.array([2., 0., 0.]), .11, 12)
     for x in (-3.8, 3.8):                                                       # paliki startu i mety
         bal(s, g, c + np.array([x, .07, 1.5]), c + np.array([x, 1.3, 1.5]), .07, 8)
         bx(s, g, "flaga_bordo", c + np.array([x, 1.15, 1.5]), (.02, .2, .35))          # chorągiewka pod czołem palika
     for k in range(3):                                                          # worki z piaskiem
-        walec(s, g, "brezent", c + np.array([-1.5 + 1.5 * k, .26, 2.6]), c + np.array([-.9 + 1.5 * k, .26, 2.6]), .19, 12)
+        p = c + np.array([-1.2 + 1.5 * k, .26, 2.6])
+        grupa = rekwizyt_cwiczenia("worek_treningowy", p) if k == 1 else g
+        walec(s, grupa, "brezent", p + np.array([-.3, 0., 0.]), p + np.array([.3, 0., 0.]), .19, 12)
     stos_opon(s, g, c + np.array([-3.0, .07, -.8]))
     opona_traktor(s, g, c + np.array([2.9, .07, -.6]))
     rekwizyty(s, g, c, "recznik_bordo")
 
 
 def przeciaganie_liny(s, g, c):
-    walec(s, g, "materac", c + np.array([-4.2, .12, 0]), c + np.array([4.2, .12, 0]), .03, 8)
-    bx(s, g, "skora_czerwona", c + np.array([0, .12, 0]), (.12, .08, .08))
+    poczatek = c + np.array([-4.2, .12, 0])
+    grupa = rekwizyt_cwiczenia("lina_do_przeciagania", poczatek)
+    walec(s, grupa, "materac", poczatek, c + np.array([4.2, .12, 0]), .03, 8)
+    bx(s, grupa, "skora_czerwona", c + np.array([0, .12, 0]), (.12, .08, .08))
     for x in (-1.5, 1.5):
         bx_dol(s, g, "skora_biala", c + np.array([x, .075, 0]), (.06, .01, 3.0))
     stos_opon(s, g, c + np.array([3.2, .07, 2.6]), 2)

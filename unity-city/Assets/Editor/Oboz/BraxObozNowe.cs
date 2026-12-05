@@ -168,7 +168,9 @@ public static class BraxObozNowe
                 if (mat == "siatka_klatki" || mat == "szyba") mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 // sprzęt ruchomy (łapy, które Nyxa bierze ze stojaka): bez kolizji i bez statycznego łączenia siatek
                 bool ruchomy = grupa.StartsWith("sprzet_", StringComparison.Ordinal);
-                if (!BezKolizji.Contains(mat) && !ruchomy) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                bool ladunek = grupa.StartsWith("sprzet_bal_treningowy#", StringComparison.Ordinal) ||
+                    grupa.StartsWith("sprzet_worek_treningowy#", StringComparison.Ordinal);
+                if (!BezKolizji.Contains(mat) && (!ruchomy || ladunek)) go.AddComponent<MeshCollider>().sharedMesh = mesh;
                 bool przezroczysty = mat == "siatka_klatki" || mat == "szyba";      // siatka i szyba niczego nie zasłaniają
                 if (!ruchomy)
                     GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic |
