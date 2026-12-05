@@ -15,7 +15,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     Vector3 punktSpoczynku, predkoscGumy;
     int trafienia;
     const int CelUnikow = 12;
-    const float MinimumRozbujania=.52f, KatDocelowy=48f;
+    const float MinimumRozbujania=.52f, KatDocelowy=64f, MaksKat=70f, Tlumienie=.18f;
     float minimumStanowiska=MinimumRozbujania;
     public float ProgRozbujania=>minimumStanowiska;
     public CapsuleCollider kolizjaGruszki;
@@ -42,7 +42,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         {
             // Energy-equivalent amplitude, not instantaneous speed (zero at a normal turning point).
             float omega=Mathf.Sqrt(9.81f/Mathf.Max(.1f,dlugosc));
-            return Mathf.Clamp01(Mathf.Sqrt(kat*kat+predkosc*predkosc/(omega*omega))/KatDocelowy);
+            float energy=1f-Mathf.Cos(kat*Mathf.Deg2Rad)+.5f*Mathf.Pow(predkosc*Mathf.Deg2Rad/omega,2f);
+            return Mathf.Clamp01(Mathf.Acos(Mathf.Clamp(1f-energy,-1f,1f))*Mathf.Rad2Deg/KatDocelowy);
         }
     }
     float DystansPoziomy(Vector3 p)
@@ -166,7 +167,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         }
         gracz.TravelTo(best,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
         brax.DoGardy();brax.ProbkaGruszki("IDLE",0);
-        minimumStanowiska=Mathf.Clamp((bestAngle+1f)/KatDocelowy,.12f,.96f);
+        minimumStanowiska=Mathf.Clamp((bestAngle+5f)/KatDocelowy,MinimumRozbujania,.96f);
         Debug.Log("BRAXHORN_OBOZ_GRUSZKA kalibracja "+numerStanowiska+" luka_piesci_m="+bestGap/K+" kat_glowy="+bestAngle+" prog="+minimumStanowiska);
         return true;
     }
@@ -214,8 +215,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     {
         // Every real hit adds momentum, even when the bag is already moving.
         // Limit speed and amplitude for the existing apparatus.
-        float target=KatDocelowy*omega;
-        return Mathf.Clamp(speed+sign*.9f*target,-1.65f*target,1.65f*target);
+        float target=omega*Mathf.Sqrt(2f*(1f-Mathf.Cos(KatDocelowy*Mathf.Deg2Rad)))*Mathf.Rad2Deg;
+        float limit=omega*Mathf.Sqrt(2f*(1f-Mathf.Cos(MaksKat*Mathf.Deg2Rad)))*Mathf.Rad2Deg;
+        return Mathf.Clamp(speed+sign*target,-limit,limit);
     }
     bool KontaktPrzejscia(Vector3 poprzedniLokalny,Vector3 teraz,float tolerancja)
     {
@@ -248,7 +250,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             // A real punch adds energy in the outgoing direction; avoid a
             // misleading backwards impulse if the hinge orientation changes.
             predkosc=DodajImpuls(predkosc,omega,1f);
-            if(predkosc<omega*KatDocelowy*.72f)predkosc=omega*KatDocelowy*.72f;
+            if(!pierwszeRozbujanie)predkosc=Mathf.Max(predkosc,omega*Mathf.Sqrt(2f*(1f-Mathf.Cos(KatDocelowy*Mathf.Deg2Rad)))*Mathf.Rad2Deg);
             rozbujania++;pierwszeRozbujanie=true;bladRozbujania=false;ostatniImpuls=Time.time;
             przejscie=poprzedniaProba=false;czekaNaKontakt=false;
             BraxSport.Pokaz("TRAFIENIE · ROZBUJANA",1f);return;
@@ -431,7 +433,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     {
         BraxGui.Pigulka(r,BraxGui.Ciemny);
         BraxGui.Napis(r,napis,BraxGui.Styl(Mathf.RoundToInt(h*.04f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
-        return BraxDotyk.Klik(r);
+        return GUI.enabled&&BraxDotyk.Klik(r);
     }
 
     void Start()
@@ -582,9 +584,9 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         float step=dt/kroki;
         for(int i=0;i<kroki;i++)
         {
-            predkosc-=(9.81f/dlugosc*Mathf.Sin(kat*Mathf.Deg2Rad)*Mathf.Rad2Deg+.34f*predkosc)*step;
+            predkosc-=(9.81f/dlugosc*Mathf.Sin(kat*Mathf.Deg2Rad)*Mathf.Rad2Deg+Tlumienie*predkosc)*step;
             kat+=predkosc*step;
-            if(Mathf.Abs(kat)>52f){kat=Mathf.Sign(kat)*52f;predkosc*=-.65f;}
+            if(Mathf.Abs(kat)>MaksKat){kat=Mathf.Sign(kat)*MaksKat;predkosc*=-.65f;}
         }
         if(Mathf.Abs(kat)<.08f&&Mathf.Abs(predkosc)<.25f)kat=predkosc=0f;
         Quaternion baza=transform.parent?transform.parent.rotation*spoczynek:spoczynek;
