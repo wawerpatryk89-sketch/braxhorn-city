@@ -59,7 +59,11 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_G1_Galeria", "G1 | GALERIA", 150f, 280f, 80000),
         Strefa("Mistrzowie_A1_Arena", "A1 | BRAXHORN CHAMPION ARENA", 150f, 280f, 80000),
         Strefa("Mistrzowie_D2_Dworzec", "D2 | DWORZEC", 150f, 280f, 80000),
+        // 6.12 the entertainment centre's interior (bowling, billiards, games, bar - inside its shell) and the casino's (the
+        // rotunda lobby and the gaming hall, which its generators hang under the shell by name)
+        Wnetrze("Mistrzowie_E1_Rozrywka_Wnetrze", "E1 | CENTRUM ROZRYWKI", "E1 shell |", new[] { "E1 site |", "E1 shell |", "E1 signs |", "E1 B1 |", "kolizje" }, 30f, 70f),
         Strefa("Mistrzowie_E1_Rozrywka", "E1 | CENTRUM ROZRYWKI"),
+        WnetrzeGrup("Mistrzowie_T11_Kasyno_Wnetrze", "T11 | KASYNO WAWER", new[] { "T11 casino hall |", "T11 rotunda lobby |" }),
         Strefa("Mistrzowie_T11_Kasyno", "T11 | KASYNO WAWER"),
         WnetrzeGrup("Mistrzowie_T04_Apartamenty_Wnetrze", "T04 | APARTAMENTY", Mieszkania),
         Strefa("Mistrzowie_T04_Apartamenty", "T04 | APARTAMENTY"),
@@ -178,11 +182,24 @@ public static class BraxChampionsPodzial
         if (budynki.Count == 0) { Debug.LogWarning("A1_PODZIAL_WNETRZE " + plan.scena + ": no building '" + plan.poczatek + "'"); return res; }
         var bud = new HashSet<Transform>(budynki);
         bool Grupa(Transform x) { if (plan.grupy != null) foreach (var g in plan.grupy) if (x.name.StartsWith(g, StringComparison.Ordinal)) return true; return false; }
+        // by groups: the top-most nodes of those names anywhere in the building (the casino's hall hangs under its shell)
+        var grupy = new List<Transform>();
+        if (plan.grupy != null)
+            foreach (var b0 in budynki)
+                foreach (var t in b0.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t == b0 || !Grupa(t)) continue;
+                    bool podGrupa = false;
+                    for (var r = t.parent; r && r != b0; r = r.parent) if (Grupa(r)) { podGrupa = true; break; }
+                    if (!podGrupa) grupy.Add(t);
+                }
         // the envelope: the building's own envelope children, or (by its groups) the groups themselves half a metre wider
         Bounds obrys = default; bool jest = false;
-        foreach (var b0 in budynki)
-            foreach (Transform c in b0)
-                if (plan.grupy != null ? Grupa(c) : c.name.StartsWith(plan.obrys, StringComparison.Ordinal)) Granice(c, ref obrys, ref jest);
+        if (plan.grupy != null) foreach (var g0 in grupy) Granice(g0, ref obrys, ref jest);
+        else
+            foreach (var b0 in budynki)
+                foreach (Transform c in b0)
+                    if (c.name.StartsWith(plan.obrys, StringComparison.Ordinal)) Granice(c, ref obrys, ref jest);
         if (!jest) { Debug.LogWarning("A1_PODZIAL_WNETRZE " + plan.scena + ": no envelope '" + (plan.grupy != null ? string.Join(", ", plan.grupy) : plan.obrys) + "' under " + budynki[0].name + " - the interior stays in its building"); return res; }
         var srodek = plan.grupy != null ? new Bounds(obrys.center, obrys.size + Vector3.one) : new Bounds(obrys.center, obrys.size - new Vector3(1f, 0f, 1f));
         if (plan.grupy != null) obrys = srodek;
@@ -195,9 +212,11 @@ public static class BraxChampionsPodzial
             return b.min.x >= srodek.min.x && b.max.x <= srodek.max.x && b.min.z >= srodek.min.z && b.max.z <= srodek.max.z && b.max.y <= obrys.max.y - .3f;
         }
         var wybrane = new HashSet<Transform>(); var zakaz = new HashSet<Transform>();
-        foreach (var b0 in budynki)
-            foreach (Transform c in b0)
-                if (plan.grupy != null ? Grupa(c) : !Zostaje(c) && Wewnatrz(c)) wybrane.Add(c);
+        if (plan.grupy != null) foreach (var g0 in grupy) wybrane.Add(g0);
+        else
+            foreach (var b0 in budynki)
+                foreach (Transform c in b0)
+                    if (!Zostaje(c) && Wewnatrz(c)) wybrane.Add(c);
         Transform Wybrany(GameObject go) { for (var x = go ? go.transform : null; x; x = x.parent) if (wybrane.Contains(x)) return x; return null; }
         bool Zakazany(Transform x) { for (; x; x = x.parent) if (zakaz.Contains(x)) return true; return false; }
         Transform Dziecko(Transform x) { while (x && x.parent && !bud.Contains(x.parent)) x = x.parent; return x && x.parent && bud.Contains(x.parent) ? x : null; }

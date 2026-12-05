@@ -95,7 +95,8 @@ class Wnetrza(unittest.TestCase):
         s = s[:s.index("\n    }\n")]
         # the gallery: half a metre in from its envelope; the groups' buildings: the groups half a metre wider
         self.assertIn("var srodek = plan.grupy != null ? new Bounds(obrys.center, obrys.size + Vector3.one) : new Bounds(obrys.center, obrys.size - new Vector3(1f, 0f, 1f));", s)
-        self.assertIn("if (plan.grupy != null ? Grupa(c) : !Zostaje(c) && Wewnatrz(c)) wybrane.Add(c);", s)
+        self.assertIn("if (plan.grupy != null) foreach (var g0 in grupy) wybrane.Add(g0);", s)
+        self.assertIn("if (!Zostaje(c) && Wewnatrz(c)) wybrane.Add(c);", s)
         self.assertIn("if (dz != null && !Zostaje(dz) && !Zakazany(k.d.transform) && Wewnatrz(k.d.transform) && k.d.GetComponentsInChildren<Renderer>(true).Length == 0)", s)
         self.assertIn("else { Oddaj(wd); oddane++; }", s)
         self.assertIn("void Oddaj(Transform x) { wybrane.Remove(x); zakaz.Add(x); }", s)   # what is given back is never taken again
@@ -120,6 +121,25 @@ class Wnetrza(unittest.TestCase):
         self.assertIn("=> new Plan { scena = scena, poczatek = budynek, grupy = grupy, zostaw = new string[0], wczytaj = wczytaj, zwolnij = zwolnij, wnetrze = true };", PODZ)
         # only invisible things are taken in across a border (a piece of the building never leaves with an interior)
         self.assertIn("k.d.GetComponentsInChildren<Renderer>(true).Length == 0) { wybrane.Add(k.d.transform); dobrane++; }", PODZ)
+
+    def test_entertainment_centre_and_casino(self):
+        e1 = (A / "Editor/Mistrzowie/BraxChampionsE1.cs").read_text(encoding="utf-8")
+        for n in ('Flush("E1 site |', 'Flush("E1 shell | facades, portal, roof', 'Flush("E1 signs |', 'Flush("E1 interior | hall + reception',
+                  'Flush("E1 interior | bowling 24 lanes', 'Flush("E1 B1 | garage', 'new GameObject("E1 | CENTRUM ROZRYWKI'):
+            self.assertIn(n, e1)
+        w = 'Wnetrze("Mistrzowie_E1_Rozrywka_Wnetrze", "E1 | CENTRUM ROZRYWKI", "E1 shell |", new[] { "E1 site |", "E1 shell |", "E1 signs |", "E1 B1 |", "kolizje" }, 30f, 70f),'
+        self.assertIn(w, PODZ)
+        self.assertLess(PODZ.index(w), PODZ.index('Strefa("Mistrzowie_E1_Rozrywka"'))
+        hall = (A / "Editor/Mistrzowie/BraxChampionsCasinoT11Hall.cs").read_text(encoding="utf-8")
+        fac = (A / "Editor/Mistrzowie/BraxChampionsCasinoT11Facade.cs").read_text(encoding="utf-8")
+        self.assertIn('new GameObject("T11 casino hall | open, finished', hall)
+        self.assertIn('new GameObject("T11 rotunda lobby | chandelier', fac)
+        w = 'WnetrzeGrup("Mistrzowie_T11_Kasyno_Wnetrze", "T11 | KASYNO WAWER", new[] { "T11 casino hall |", "T11 rotunda lobby |" }),'
+        self.assertIn(w, PODZ)
+        self.assertLess(PODZ.index(w), PODZ.index('Strefa("Mistrzowie_T11_Kasyno"'))
+        # the groups found anywhere in the building, the top-most of a name only (the hall hangs under the casino's shell)
+        self.assertIn("foreach (var t in b0.GetComponentsInChildren<Transform>(true))", PODZ)
+        self.assertIn("for (var r = t.parent; r && r != b0; r = r.parent) if (Grupa(r)) { podGrupa = true; break; }", PODZ)
 
     def test_one_interior_at_a_time(self):
         self.assertIn("return new BraxChampionsObszary.Obszar { scena = plan.scena, granice = gr, wczytaj = plan.wczytaj, zwolnij = plan.zwolnij, wnetrze = plan.wnetrze };", PODZ)
