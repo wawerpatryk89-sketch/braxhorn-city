@@ -17,6 +17,7 @@ Shader "Braxhorn/ChampionsTrawaKarta"
         _Zasieg ("Zasięg (j. gry)", Float) = 15
         _Blisko ("Pełna gęstość do (j. gry)", Float) = 7
         _Pas ("Pas zaniku (j. gry)", Float) = 3
+        _Od ("Warstwa daleka: od (j. gry, 0 = warstwa gęsta)", Float) = 0
         _Nasada ("Cień przy nasadzie", Range(0,1)) = .55
         _NasadaPas ("Wysokość cienia (1 / część karty)", Float) = 1.6
         _Wiatr ("Wiatr: wychylenie czubka (j. gry)", Float) = .025
@@ -47,7 +48,7 @@ Shader "Braxhorn/ChampionsTrawaKarta"
         sampler2D _MainTex, _LawnTex;
         fixed4 _Color; float4 _Dry;
         float4 _GrassDistanceOrigin;
-        float _Zasieg, _Blisko, _Pas, _Nasada, _NasadaPas, _Wiatr, _Gloss;
+        float _Zasieg, _Blisko, _Pas, _Od, _Nasada, _NasadaPas, _Wiatr, _Gloss;
         float _MacroTile, _MacroMix, _MacroMean, _DryMix, _DryMean, _DryThr, _DryGain, _Stripe, _StripeMix;
         struct Input { float2 uv_MainTex; float3 trawnik; };
 
@@ -68,6 +69,8 @@ Shader "Braxhorn/ChampionsTrawaKarta"
             float d = distance(root, lerp(_WorldSpaceCameraPos.xyz, _GrassDistanceOrigin.xyz, _GrassDistanceOrigin.w));
             float koniec = lerp(_Zasieg, _Blisko + _Pas, los);
             float f = saturate((koniec - d) / _Pas);
+            // 5.12: the sparse far layer (BraxChampionsTrawa3D) grows in past _Od over the same band - no line where it begins
+            if (_Od > 0) f *= saturate((d - _Od) / _Pas);
             // wiatr: czubki (wysokość^2), każda kępa w swojej fazie
             float t = v.texcoord.y * v.texcoord.y;
             float faza = _Time.y * 1.6 + los * 6.2832 + root.x * .21 + root.z * .17;

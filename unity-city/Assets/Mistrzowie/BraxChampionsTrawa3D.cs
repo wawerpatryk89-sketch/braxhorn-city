@@ -37,6 +37,30 @@ public class BraxChampionsTrawa3D : MonoBehaviour
     Transform gracz;
     static readonly int IdSrodek = Shader.PropertyToID("_GrassDistanceOrigin");
 
+    // 5.12 (owner, APK 88: "trawa to się rysuje parę metrów przede mną"; "jak w dużych grach"): a second, sparse layer beyond
+    // the dense one - every dalekiCo-th clump of the same lawn, dalekiSkala x larger - out to 2 (medium) / 2.4 (high) times the
+    // dense layer's reach, none on the low mode; the shader fades it in past the dense layer's full-density edge (_Od) and lets
+    // its clumps sink at their own distances toward its reach, so the 3D lawn thins out instead of ending a few metres ahead.
+    // It shrinks with the dense layer when the frame rate drops (Plynnosc).
+    public int dalekiCo = 3;
+    public float dalekiSkala = 1.3f;
+    public float biezacyDaleki;
+    public int ostatnioKepDalekich;
+    Matrix4x4[][][] porcjeDalekie = new Matrix4x4[0][][];
+    readonly List<int> zrobioneDalekie = new List<int>();
+    MaterialPropertyBlock mpbDaleki;
+    static readonly int IdOd = Shader.PropertyToID("_Od");
+
+    static float MnoznikDaleki()
+    {
+        switch (BraxGrafika.Aktualny)
+        {
+            case BraxGrafika.Tryb.Niska: return 0f;
+            case BraxGrafika.Tryb.Srednia: return 2f;
+            default: return 2.4f;
+        }
+    }
+
     void Start()
     {
         var player = FindAnyObjectByType<BraxGymPlayer>();
@@ -50,7 +74,9 @@ public class BraxChampionsTrawa3D : MonoBehaviour
         for (int i = 0; i < pierwsza.Length; i++) pierwsza[i] = -1;
         for (int l = dane.Latek - 1; l >= 0; l--) pierwsza[dane.latkaKawalek[l]] = l;
         porcje = new Matrix4x4[dane.Latek][][];
+        porcjeDalekie = new Matrix4x4[dane.Latek][][];
         mpb = new MaterialPropertyBlock();
+        mpbDaleki = new MaterialPropertyBlock();
         if (material && material.HasProperty("_Blisko")) blisko0 = material.GetFloat("_Blisko");
     }
 
@@ -80,7 +106,33 @@ public class BraxChampionsTrawa3D : MonoBehaviour
         cel = Mathf.Min(cel, limit);
         biezacyZasieg = Mathf.MoveTowards(biezacyZasieg, cel, 1.5f * Mathf.Min(dt, .1f));
         mpb.SetFloat(IdZasieg, biezacyZasieg);
-        mpb.SetFloat(IdBlisko, blisko0 * biezacyZasieg / Mathf.Max(1f, zasieg));
+        float pelna = blisko0 * biezacyZasieg / Mathf.Max(1f, zasieg);
+        mpb.SetFloat(IdBlisko, pelna);
+        mpb.SetFloat(IdOd, 0f);
+        biezacyDaleki = biezacyZasieg * MnoznikDaleki();
+        mpbDaleki.SetFloat(IdZasieg, Mathf.Max(biezacyDaleki, .01f));
+        mpbDaleki.SetFloat(IdBlisko, biezacyDaleki * .6f);
+        mpbDaleki.SetFloat(IdOd, pelna);
+    }
+
+    Matrix4x4[][] ZrobDaleki(int latka)
+    {
+        bufor.Clear();
+        dane.Kepy(latka, krok, skalaMin, skalaMax, bufor);
+        int co = Mathf.Max(1, dalekiCo);
+        // turned 30 degrees on its own axis: the cards of a far clump never lie in the planes of its dense twin (the cards pass
+        // through the root, so a clump only scaled would flicker against it where both layers are seen)
+        var skala = Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 30f, 0f), new Vector3(dalekiSkala, dalekiSkala, dalekiSkala));
+        var rzadkie = new List<Matrix4x4>(bufor.Count / co + 1);
+        for (int i = 0; i < bufor.Count; i += co) rzadkie.Add(bufor[i] * skala);
+        var wynik = new Matrix4x4[(rzadkie.Count + 1022) / 1023][];
+        for (int p = 0; p < wynik.Length; p++)
+        {
+            int n = Mathf.Min(1023, rzadkie.Count - p * 1023);
+            wynik[p] = new Matrix4x4[n];
+            rzadkie.CopyTo(p * 1023, wynik[p], 0, n);
+        }
+        return wynik;
     }
 
     Matrix4x4[][] Zrob(int latka)
@@ -105,7 +157,16 @@ public class BraxChampionsTrawa3D : MonoBehaviour
         Vector3 p = cam.transform.position;
         if (gracz && (gracz.position - p).sqrMagnitude < 144f) p = gracz.position;
         mpb.SetVector(IdSrodek, new Vector4(p.x, p.y, p.z, 1f));
+        mpbDaleki.SetVector(IdSrodek, new Vector4(p.x, p.y, p.z, 1f));
         float kaw = dane.kawalek, pol = kaw * .5f, r = biezacyZasieg + kaw * .71f, r2 = r * r, zw = zasieg + kaw * .71f + 2f * kaw;
+        float rd = biezacyDaleki > 0f ? biezacyDaleki + kaw * .71f : 0f, rd2 = rd * rd, mnD = MnoznikDaleki(), zwd = zasieg * mnD + kaw * .71f + 2f * kaw;
+        float wnetrze = Mathf.Max(0f, blisko0 * biezacyZasieg / Mathf.Max(1f, zasieg) - kaw * .71f), wnetrze2 = wnetrze * wnetrze;
+        for (int i = zrobioneDalekie.Count - 1; i >= 0; i--)
+        {
+            int l = zrobioneDalekie[i], k = dane.latkaKawalek[l];
+            float dx = dane.x0 + (k % dane.nx) * kaw + pol - p.x, dz = dane.z0 + (k / dane.nx) * kaw + pol - p.z, dy = dane.latkaY[l] - p.y;
+            if (mnD <= 0f || dx * dx + dy * dy + dz * dz > zwd * zwd) { porcjeDalekie[l] = null; zrobioneDalekie.RemoveAt(i); }
+        }
         for (int i = zrobione.Count - 1; i >= 0; i--)
         {
             int l = zrobione[i], k = dane.latkaKawalek[l];
@@ -113,9 +174,10 @@ public class BraxChampionsTrawa3D : MonoBehaviour
             if (dx * dx + dy * dy + dz * dz > zw * zw) { porcje[l] = null; zrobione.RemoveAt(i); }
         }
         GeometryUtility.CalculateFrustumPlanes(cam, plaszczyzny);
-        int ix0 = Mathf.Max(0, Mathf.FloorToInt((p.x - r - dane.x0) / kaw)), ix1 = Mathf.Min(dane.nx - 1, Mathf.FloorToInt((p.x + r - dane.x0) / kaw));
-        int iz0 = Mathf.Max(0, Mathf.FloorToInt((p.z - r - dane.z0) / kaw)), iz1 = Mathf.Min(dane.nz - 1, Mathf.FloorToInt((p.z + r - dane.z0) / kaw));
-        int nowe = 0, kep = 0, wyw = 0, warstwa = gameObject.layer;
+        float rMax = Mathf.Max(r, rd);
+        int ix0 = Mathf.Max(0, Mathf.FloorToInt((p.x - rMax - dane.x0) / kaw)), ix1 = Mathf.Min(dane.nx - 1, Mathf.FloorToInt((p.x + rMax - dane.x0) / kaw));
+        int iz0 = Mathf.Max(0, Mathf.FloorToInt((p.z - rMax - dane.z0) / kaw)), iz1 = Mathf.Min(dane.nz - 1, Mathf.FloorToInt((p.z + rMax - dane.z0) / kaw));
+        int nowe = 0, noweD = 0, naKlatkeD = Mathf.Max(1, naKlatke / 2), kep = 0, wyw = 0, kepD = 0, warstwa = gameObject.layer;
         for (int iz = iz0; iz <= iz1; iz++)
             for (int ix = ix0; ix <= ix1; ix++)
             {
@@ -124,8 +186,20 @@ public class BraxChampionsTrawa3D : MonoBehaviour
                 float cx = dane.x0 + ix * kaw + pol, cz = dane.z0 + iz * kaw + pol;
                 for (; l < dane.Latek && dane.latkaKawalek[l] == k; l++)
                 {
-                    float y = dane.latkaY[l], dx = cx - p.x, dy = y - p.y, dz = cz - p.z;
-                    if (dx * dx + dy * dy + dz * dz > r2) continue;
+                    float y = dane.latkaY[l], dx = cx - p.x, dy = y - p.y, dz = cz - p.z, d2 = dx * dx + dy * dy + dz * dz;
+                    // the sparse far layer (5.12): beyond the dense layer's full-density edge, out to its own reach
+                    if (rd > 0f && d2 <= rd2 && d2 >= wnetrze2)
+                    {
+                        // its own budget: the dense pieces round the player are never kept waiting by the far ring
+                        if (porcjeDalekie[l] == null && noweD < naKlatkeD) { porcjeDalekie[l] = ZrobDaleki(l); zrobioneDalekie.Add(l); noweD++; }
+                        if (porcjeDalekie[l] != null && GeometryUtility.TestPlanesAABB(plaszczyzny, new Bounds(new Vector3(cx, y + .3f, cz), new Vector3(kaw + 1f, 1.1f, kaw + 1f))))
+                            foreach (var arrD in porcjeDalekie[l])
+                            {
+                                Graphics.DrawMeshInstanced(siatka, 0, material, arrD, arrD.Length, mpbDaleki, ShadowCastingMode.Off, true, warstwa, cam, LightProbeUsage.Off);
+                                kepD += arrD.Length; wyw++;
+                            }
+                    }
+                    if (d2 > r2) continue;
                     // 30.11 (owner 01:15 "trawa się źle rysuje"): made as soon as it is in reach, in view or not - a piece made
                     // only once it came into view stayed bare for frames as the camera turned (grass popping in round the player)
                     if (porcje[l] == null)
@@ -141,6 +215,6 @@ public class BraxChampionsTrawa3D : MonoBehaviour
                     }
                 }
             }
-        ostatnioKep = kep; ostatnioWywolan = wyw; latekWPamieci = zrobione.Count;
+        ostatnioKep = kep; ostatnioKepDalekich = kepD; ostatnioWywolan = wyw; latekWPamieci = zrobione.Count + zrobioneDalekie.Count;
     }
 }
