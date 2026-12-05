@@ -18,7 +18,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     readonly Material[] segmentMats=new Material[13];
     Material zoneMat,markerMat;
     Transform zoneMarker,runnerMarker;
-    Vector3 monitorOrigin,monitorRight;
+    Vector3 monitorOrigin,monitorRight,zoneBaseScale;
     float beltSpeed,runnerSpeed,seconds,metres,kcal,phase,position,startGrace;
     float targetBeltSpeed,stageRemaining,matchedSeconds;
     int stage;
@@ -78,6 +78,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         markerMat=new Material(solid){color=Color.white};
         zoneMarker=Quad("Zielona strefa wymaganego tempa",monitorOrigin+normal*.0005f*K,sr,su,screenWidth*.031f,screenHeight*.043f,zoneMat).transform;
         runnerMarker=Quad("Biały znacznik tempa Braxa",monitorOrigin+normal*.001f*K,sr,su,screenWidth*.010f,screenHeight*.064f,markerMat).transform;
+        zoneBaseScale=zoneMarker.localScale;
         zoneMarker.gameObject.SetActive(false);runnerMarker.gameObject.SetActive(false);
         UpdateMonitor();
     }
@@ -166,13 +167,15 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
             beltSpeed=Mathf.MoveTowards(beltSpeed,targetBeltSpeed,BeltAcceleration*step);
             runnerSpeed=Mathf.MoveTowards(runnerSpeed,runnerTarget,RunnerAcceleration*step);
             startGrace=Mathf.Max(0f,startGrace-step);
-            position+=(runnerSpeed-beltSpeed)*K*step;
-            // Small front/back position allowance; no hidden automatic pace matching.
-            position=Mathf.Min(position,beltLength*.26f);
-            if(startGrace>0f)position=Mathf.Max(position,-beltLength*.28f);
-            if(position< -beltLength*.36f)
+            // The displayed green zone is the actual safe range. Staying green
+            // cannot accumulate a hidden failure from a small permitted error.
+            float error=runnerSpeed-beltSpeed;
+            if(InTempo)position=Mathf.MoveTowards(position,0f,.35f*K*step);
+            else position+=Mathf.Sign(error)*Mathf.Max(0f,Mathf.Abs(error)-PaceTolerance)*K*step;
+            if(startGrace>0f)position=Mathf.Clamp(position,-beltLength*.28f,beltLength*.20f);
+            if(position< -beltLength*.36f||position>beltLength*.26f)
             {
-                BraxSport.Pokaz("BIEŻNIA · NIE UTRZYMANO TEMPA",2f);Stop();return;
+                BraxSport.Pokaz(error<0f?"BIEŻNIA · ZA WOLNO":"BIEŻNIA · ZA SZYBKO",2f);Stop();return;
             }
             seconds+=step;metres+=beltSpeed*step;kcal=metres*.065f;
             if(InTempo)matchedSeconds+=step;
@@ -202,7 +205,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
             float lo=Pace01(beltSpeed-PaceTolerance),hi=Pace01(beltSpeed+PaceTolerance);
             Vector3 normal=-Vector3.Cross(monitorRight,transform.TransformDirection(screenUp).normalized);
             zoneMarker.position=monitorOrigin+monitorRight*((lo+hi)*.5f*row)+normal*.0005f*K;
-            zoneMarker.localScale=new Vector3(Mathf.Max(.4f,(hi-lo)*row/(screenWidth*.031f)),1f,1f);
+            zoneMarker.localScale=new Vector3(zoneBaseScale.x*Mathf.Max(.4f,(hi-lo)*row/(screenWidth*.031f)),zoneBaseScale.y,zoneBaseScale.z);
             runnerMarker.position=monitorOrigin+monitorRight*(Pace01(runnerSpeed)*row)+normal*.001f*K;
             markerMat.color=InTempo?Color.white:new Color(1f,.75f,.2f);
         }
