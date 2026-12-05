@@ -40,7 +40,8 @@ public sealed class BraxObozTarcze : MonoBehaviour
     float ugL, ugP;                                // ugięcie tarczy pod ciosem (metry Areny) — tarcza ustępuje razem z ręką
     BraxObozWgniecenieTarczy wgniecenie; bool wgniecenieLewa;   // dołek w poduszce pod ostatnim ciosem
     readonly Cios[] wolane = new Cios[2];
-    readonly Cios[] campStrikes = new Cios[6];
+    public const int LiczbaCiosow=4;
+    readonly Cios[] campStrikes = new Cios[LiczbaCiosow];
     readonly Reka guardL=new Reka {rola="garda"}, guardR=new Reka {rola="garda"};
     readonly System.Collections.Generic.Dictionary<string,Vector3> campStrikeDirection=new System.Collections.Generic.Dictionary<string,Vector3>();
     Vector3 previousStrikeLocal;
@@ -111,6 +112,11 @@ public sealed class BraxObozTarcze : MonoBehaviour
         rekaL = Reka_("Left", out dlonL); rekaP = Reka_("Right", out dlonP);
         if (rekaL == null || rekaP == null) { nyxa.KoniecLap(); return; }
         nogaL = Noga("Left"); nogaP = Noga("Right"); biodra = nyxa.Kosc("mixamorigHips"); przysiad = 0f;
+        if(!KalibrujPare())
+        {
+            nyxa.KoniecLap();tarczaL.SetPositionAndRotation(domL,obrotL);tarczaP.SetPositionAndRotation(domP,obrotP);
+            brax.WrocDoSwobodnegoRuchu();Debug.LogError("BRAX_CAMP_PADS four-strike physical calibration failed");return;
+        }
         Trwa = true; BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = false;
         brax.DoGardy();gracz.UstawKamereTarcz(przod);
         pokazuje = -1; biezacy = oczekujacy = null; odskokL = odskokP = 0f; stanL.jest = stanP.jest = false; stanL.cel = stanP.cel = null;
@@ -140,17 +146,15 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     // Only named original clips. Missing left/right variants remain unavailable,
     // never substitute an uppercut or a high kick under a false label.
-    // The six original clips already present in the BRAX v271 pad delivery.
+    // Owner 05.12: only four original clips, two hands and two legs.
     // Runtime checks use the actual bones; no mirrored or invented animations.
     static readonly string[][] ClipCandidates = {
         new[]{"LIGHT_PUNCH"},
         new[]{"DOUBLE_PUNCH"},
-        new[]{"HOOK"},
-        new[]{"UPPERCUT"},
         new[]{"HEAVY_KICK"},
         new[]{"LIGHT_KICK"}
     };
-    static readonly string[] StrikeBones={"LeftHand","RightHand","LeftHand","LeftHand","RightFoot","RightFoot"};
+    static readonly string[] StrikeBones={"LeftHand","RightHand","RightFoot","RightFoot"};
     Cios Wybierz(int typ)=>DostepnyCios(typ)?campStrikes[typ]:null;
     bool PrepareCampStrikes()
     {
@@ -169,29 +173,28 @@ public sealed class BraxObozTarcze : MonoBehaviour
                     lewa=new Reka {rola=leftPad?"cel":"garda"},prawa=new Reka {rola=leftPad?"garda":"cel"},
                     wgnLewa=leftPad,wgn=new Vector4(0f,-.11f,.04f,.025f)};
                 if(!brax.ProbkaTarcz(c,0)||!PunktCiosu(c,out var first))continue;
-                Vector3 p0=gracz.transform.InverseTransformPoint(first)/K;
+                Vector3 p0=PunktWRamceBraxa(first);
                 float best=0f;int peak=0;Vector3 hit=Vector3.zero;
                 for(int f=1;f<=count;f++)
                 {
                     if(!brax.ProbkaTarcz(c,f)||!PunktCiosu(c,out var world))continue;
-                    Vector3 p=gracz.transform.InverseTransformPoint(world)/K;
-                    if(i==5 && (p.y<.24f||p.y>.85f))continue;
-                    if(i==4 && p.y<1.05f)continue;
+                    Vector3 p=PunktWRamceBraxa(world);
+                    if(i==3 && (p.y<.24f||p.y>.85f))continue;
+                    if(i==2 && p.y<1.05f)continue;
                     if(i<2 && p.y<1.05f)continue;
                     if(p.z<.25f)continue;
                     float travel=p.z-p0.z;
-                    if(i==2||i==3)travel+=Mathf.Abs(p.x-p0.x)*.5f;
                     if(travel>best){best=travel;peak=f;hit=p;}
                 }
                 if(peak==0||best<.12f)continue;
-                c.klatka=Mathf.Max(1,peak-4);
-                c.d=Mathf.Clamp(hit.z+.34f,.85f,1.42f);
-                c.z=0f;c.przysiad=i==5?.20f:(i==2||i==3?.07f:0f);c.kontakt=hit;
+                c.klatka=peak;
+                c.d=Mathf.Clamp(hit.z+.42f,.90f,1.80f);
+                c.z=0f;c.przysiad=i==3?.26f:0f;c.kontakt=hit;
                 // Keep the entire original clip, including its return phase.
                 campStrikes[i]=c;kontaktRuntime[c.id]=hit;ready++;
                 if(brax.ProbkaTarcz(c,Mathf.Max(0,peak-5))&&PunktCiosu(c,out var prior))
                 {
-                    Vector3 delta=hit-gracz.transform.InverseTransformPoint(prior)/K;
+                    Vector3 delta=hit-PunktWRamceBraxa(prior);
                     if(delta.sqrMagnitude>.0001f)campStrikeDirection[c.id]=delta.normalized;
                 }
                 Debug.Log("BRAX_CAMP_PADS slot="+i+" clip="+id+" bone="+c.kosc+" contact="+hit+" peak="+peak);
@@ -199,7 +202,47 @@ public sealed class BraxObozTarcze : MonoBehaviour
             }
             if(campStrikes[i]==null)Debug.LogWarning("BRAX_CAMP_PADS missing verified clip slot="+i);
         }
-        return ready>0;
+        return ready==LiczbaCiosow;
+    }
+
+    Vector3 PunktWRamceBraxa(Vector3 world)
+    {
+        Vector3 p=world-gracz.transform.position;
+        return new Vector3(Vector3.Dot(p,prawo),p.y,Vector3.Dot(p,przod))/K;
+    }
+
+    // Fit each pose to the actual rigs and physical pad face before entering training.
+    bool KalibrujPare()
+    {
+        bool all=true;
+        foreach(var c in campStrikes)
+        {
+            wolane[0]=c;pokazuje=0;
+            float best=float.PositiveInfinity,bestD=c.d,bestSquat=c.przysiad;
+            for(int i=0;i<=18;i++)
+            for(int j=0;j<(c.typ==3?4:1);j++)
+            {
+                c.d=.90f+i*.05f;c.przysiad=c.typ==3?.16f+j*.07f:0f;
+                nyxa.UstawNaMacie(Podloga(korzen+przod*c.d*K),obrotNyxy);
+                nyxa.OdswiezPozeTarcz();if(c.przysiad>0f)Przysiad(c.przysiad*K);
+                stanL.jest=stanP.jest=false;stanL.cel=stanP.cel=null;
+                Trzymaj(rekaL,dlonL,stanL,c.lewa,tarczaL,0f,1f);
+                Trzymaj(rekaP,dlonP,stanP,c.prawa,tarczaP,0f,1f);
+                Transform pad=c.lewa.rola=="cel"?tarczaL:tarczaP;
+                Vector3 center=pad.position+K*(pad.forward*BraxObozTarczeDane.PrzodTarczy-pad.up*BraxObozTarczeDane.SrodekPoduszki);
+                float score=(CelCiosu(c)-center).magnitude/K+.025f*c.przysiad;
+                if(!TarczaUstawiona(c)||score>=best)continue;
+                best=score;bestD=c.d;bestSquat=c.przysiad;
+            }
+            c.d=bestD;c.przysiad=bestSquat;
+            if(float.IsPositiveInfinity(best))all=false;
+            Debug.Log("BRAX_CAMP_PADS pose calibration slot="+c.typ+" separation="+bestD+" error="+best);
+        }
+        pokazuje=-1;wolane[0]=wolane[1]=null;stanL.jest=stanP.jest=false;stanL.cel=stanP.cel=null;
+        dNyxy=dStart=(campStrikes[0].d+campStrikes[1].d)*.5f;
+        kotwicaNyxy=PozycjaNyxy();nyxa.UstawNaMacie(kotwicaNyxy,obrotNyxy);nyxa.OdswiezPozeTarcz();
+        Trzymaj(rekaL,dlonL,stanL,guardL,tarczaL,0f,1f);Trzymaj(rekaP,dlonP,stanP,guardR,tarczaP,0f,1f);
+        return all;
     }
 
     void Kombinacja(int a, int b)
@@ -239,9 +282,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
         var cel = CelCiosu(c);
         var v = cel - pad.position;
         // Use calibrated strike point on actual pad face, not a virtual target.
-        return Mathf.Abs(Vector3.Dot(v, pad.right) / K) <= .12f &&
-               Mathf.Abs(Vector3.Dot(v, pad.up) / K + BraxObozTarczeDane.SrodekPoduszki) <= .21f &&
-               Mathf.Abs(Vector3.Dot(v, pad.forward) / K - BraxObozTarczeDane.PrzodTarczy) <= .055f;
+        return Mathf.Abs(Vector3.Dot(v, pad.right) / K) <= .105f &&
+               Mathf.Abs(Vector3.Dot(v, pad.up) / K + BraxObozTarczeDane.SrodekPoduszki) <= .20f &&
+               Mathf.Abs(Vector3.Dot(v, pad.forward) / K - BraxObozTarczeDane.PrzodTarczy) <= .045f;
     }
 
     public bool Uderz(int krok) => krok>=0 && krok<wolane.Length && wolane[krok]!=null && Uderz(krok,wolane[krok].typ);
@@ -403,10 +446,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
         float actual=radial.magnitude;
         Vector3 dir=actual>.001f?radial/actual:przod;
         float nominal=Mathf.Max(.72f,dNyxy)*K;
-        float minimum=.68f*K, maximum=nominal+.18f*K;
         float targetDistance=actual;
-        if(actual>maximum) targetDistance=nominal;
-        else if(actual<minimum) targetDistance=minimum;
+        // Recover the measured stance distance, not just an arbitrary approach zone.
+        if(Mathf.Abs(actual-nominal)>.045f*K)targetDistance=nominal;
         // Turn around Brax along a bounded arc, never take a shortcut through him.
         // Inside the approach zone no radial retreat is needed; only alignment changes.
         float angle=Vector3.SignedAngle(dir,przod,Vector3.up);
@@ -440,7 +482,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         odskokL = Mathf.MoveTowards(odskokL, 0f, dt * 7f); odskokP = Mathf.MoveTowards(odskokP, 0f, dt * 7f);
         // niska tarcza (hak na korpus, kopnięcie dół): Nyxa ugina nogi — biodra niżej, stopy zostają na macie
         przysiad = Mathf.Lerp(przysiadStart, c != null ? c.przysiad : 0f, f);
-        if (przysiad > .002f) Przysiad(Mathf.Min(przysiad, .22f) * K);
+        if (przysiad > .002f) Przysiad(Mathf.Min(przysiad, .37f) * K);
         // Camp recoil is bounded and generated only after real contact.
         ugL=Mathf.MoveTowards(ugL,0f,dt*.6f);
         ugP=Mathf.MoveTowards(ugP,0f,dt*.6f);
@@ -494,29 +536,26 @@ public sealed class BraxObozTarcze : MonoBehaviour
         float reach=upper+lower;
         if(reach<.1f*K)return;
         Vector3 n=front;
-        Vector3 u=active&&c.kosc.EndsWith("Foot")?(front*.65f-Vector3.up*.76f).normalized:Vector3.up;
-        Vector3 l=shoulder+side*(sign*.10f*K)-Vector3.up*(upper*.78f)+front*(upper*.40f);
-        Vector3 w=shoulder+front*(reach*.56f)-Vector3.up*(reach*.10f)+side*(sign*.04f*K);
+        bool low=active&&c.typ==3;
+        Vector3 u=low?-Vector3.up:Vector3.up;
+        Vector3 l=shoulder+side*(sign*.12f*K)-Vector3.up*(upper*.85f)+front*(upper*.25f);
+        Vector3 w=shoulder+front*(reach*.42f)-Vector3.up*(reach*.12f)+side*(sign*.07f*K);
         if(active)
         {
-            float height=korzen.y+c.kontakt.y*K;
-            // Relative strike side is calibrated once from the original clip.
-            // Keep the pad inside the shoulder's own side of the body.
-            float shoulderSide=Vector3.Dot(shoulder-nyxa.transform.position,side);
-            float desiredSide=Mathf.Clamp(-c.kontakt.x*K,shoulderSide-.12f*K,shoulderSide+.12f*K);
-            desiredSide=sign*Mathf.Max(.08f*K,sign*desiredSide);
-            w+=side*(desiredSide-Vector3.Dot(w-nyxa.transform.position,side));
             if(campStrikeDirection.TryGetValue(c.id,out var incoming))
             {
                 Vector3 normal=side*incoming.x-Vector3.up*incoming.y+front*incoming.z;
                 if(normal.sqrMagnitude>.001f)
-                    n=Vector3.RotateTowards(front,normal.normalized,55f*Mathf.Deg2Rad,0f);
+                    n=Vector3.RotateTowards(front,normal.normalized,35f*Mathf.Deg2Rad,0f);
             }
-            // Do not chase player X/Z: the pad is held in a fixed region in
-            // front of Nyxa. The player has to approach and align the strike.
-            float wristY=height-u.y*(BraxObozTarczeDane.Chwyt-BraxObozTarczeDane.SrodekPoduszki)*K;
-            w.y=Mathf.Clamp(wristY,shoulder.y-reach*.78f,shoulder.y+reach*.28f);
-            if(c.kosc.EndsWith("Foot"))l=shoulder+side*(sign*.12f*K)-Vector3.up*(upper*.70f)+front*(upper*.35f);
+            // Anchor the target in Nyxa's stance. Solve backwards from the pad face to the handle.
+            Vector3 face=nyxa.transform.position+K*(-side*c.kontakt.x+Vector3.up*c.kontakt.y+front*(c.d-c.kontakt.z));
+            w=face+K*(u*(BraxObozTarczeDane.SrodekPoduszki-BraxObozTarczeDane.Chwyt)-n*BraxObozTarczeDane.PrzodTarczy);
+            float shoulderSide=Vector3.Dot(shoulder-nyxa.transform.position,side);
+            float wristSide=Vector3.Dot(w-nyxa.transform.position,side);
+            float safeSide=sign*Mathf.Max(.065f*K,sign*Mathf.Clamp(wristSide,shoulderSide-.20f*K,shoulderSide+.20f*K));
+            w+=side*(safeSide-wristSide);
+            if(low)l=shoulder+side*(sign*.16f*K)-Vector3.up*(upper*.38f)+front*(upper*.55f);
         }
         Vector3 fromShoulder=w-shoulder;
         if(fromShoulder.magnitude>reach*.88f)w=shoulder+fromShoulder.normalized*reach*.88f;
