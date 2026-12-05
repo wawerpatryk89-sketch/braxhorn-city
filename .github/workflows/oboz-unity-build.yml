@@ -241,6 +241,7 @@ jobs:
           python3 unity-tools/oboz/arena_fighters.py restore
           python3 unity-tools/oboz/tarcze/sprawdz_klipy_oboza.py
           blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses
+          python3 unity-tools/oboz/animacje/use_verified_pullup.py
       - name: Zabudowa obozu z desek i rzeczywistych wymiarów — bez atrap wyposażenia
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: |
@@ -759,6 +760,7 @@ jobs:
           python3 unity-tools/oboz/owner_trainer_assets.py restore   # trener: brak paczki = obóz bez trenera
           python3 unity-tools/oboz/arena_fighters.py restore
           blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses
+          python3 unity-tools/oboz/animacje/use_verified_pullup.py
           if ! blender --background --factory-startup --python tools/build_oboz_service_models.py -- --output unity-city/Assets/PlayableGenerated/Oboz/ServiceModels; then
             echo '::warning::OBÓZ: modele zabudowy nie zostały wygenerowane; brakujące obiekty trafią do raportu sceny'
           fi
