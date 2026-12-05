@@ -67,6 +67,20 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
     sealed class Gra { public int[] rzuty = new int[21]; public int n; public Texture2D tex; public Color32[] px; }
     Gra[] gry;
 
+    // 5.12 (owner: "kręgle zrób fajną rozgrywkę", "mechanikę lepszą i zasady jasne"): as the bowling games - a RIVAL on the same
+    // lane (the computer, ŁATWY / ŚREDNI / MISTRZ) bowls his own frame after each of yours (his aim: the pocket with his hook on
+    // a full rack, the middle of the pins left, straight, on a spare; the error of his level), the higher total wins; or SAM;
+    // ZASADY on the screen; DOUBLE / TURKEY for strikes in a row; the hook's curve drawn on the lane
+    public static readonly string[] Poziomy = { "ŁATWY", "ŚREDNI", "MISTRZ" };
+    static readonly float[] BladKata = { .9f, .45f, .18f };      // his aim error (deg, at most)
+    static readonly float[] BladSily = { .10f, .06f, .03f };     // and of his speed (share)
+    const int Gracz = 0, Rywal = 1;
+    Gra[] gryRywala; bool zRywalem = true, zasady; int poziom = 1, naRuchu = Gracz; float aiOd = -1f;
+    int seria, seriaRywala;
+    int hakGracza; float startXGracza; Vector3 kierGracza = Vector3.forward;
+    Gra Aktualna(int lane) => zRywalem && naRuchu == Rywal && gryRywala != null ? gryRywala[lane] : gry[lane];
+    static bool KoniecGry(Gra g) => g != null && BraxChampionsPiksele.Koniec(g.rzuty, g.n);
+
     void OnEnable() { BraxInterakcje.Dodaj(this); }
     void OnDisable() { BraxInterakcje.Usun(this); }
 
@@ -85,6 +99,8 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
         }
         gry = new Gra[faul.Length];
         for (int l = 0; l < faul.Length; l++) { gry[l] = new Gra(); Rysuj(l); }   // every screen shows its empty scorecard
+        gryRywala = new Gra[faul.Length];
+        for (int l = 0; l < faul.Length; l++) gryRywala[l] = new Gra();
         if (kula)
         {
             kulaKol = kula.GetComponent<Collider>(); kulaWidok = kula.GetComponentInChildren<Renderer>(true);
@@ -165,6 +181,9 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
         tor = lane;
         var g = gry[lane] ?? (gry[lane] = new Gra());
         g.n = 0; for (int i = 0; i < g.rzuty.Length; i++) g.rzuty[i] = 0;
+        if (gryRywala != null) { var gr = gryRywala[lane] ?? (gryRywala[lane] = new Gra()); gr.n = 0; for (int i = 0; i < gr.rzuty.Length; i++) gr.rzuty[i] = 0; }
+        if (naRuchu == Rywal) { hak = hakGracza; startX = startXGracza; kier = kierGracza; }      // the player's own aim back
+        naRuchu = Gracz; seria = seriaRywala = 0; aiOd = -1f;
         UstawWszystkie(lane, true);
         pelny = true;
         for (int i = 0; i < Pinow; i++) stoiPrzed[i] = true;
@@ -247,6 +266,12 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
                 }
                 break;
         }
+        // the rival's turn plays itself (only while the player watches the lane)
+        if (faza == Faza.Trzyma && zRywalem && naRuchu == Rywal && tor >= 0 && BraxChampionsStanowisko.Gra(this, tor))
+        {
+            if (aiOd < 0f) aiOd = Time.time;
+            else if (Time.time - aiOd > 1.4f) { aiOd = -1f; RzutRywala(); }
+        }
     }
 
 
@@ -293,7 +318,9 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
 
     void Licz()
     {
-        var g = gry[tor];
+        bool rywal = zRywalem && naRuchu == Rywal;
+        var g = Aktualna(tor);
+        Pozycja(g.rzuty, g.n, out int ramkaPrzed, out _, out _, out _);
         int przed = 0, po = 0; var stoiPo = new bool[Pinow];
         for (int i = 0; i < Pinow; i++)
         {
@@ -307,11 +334,30 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
         // flash
         int prev = g.n >= 2 ? g.rzuty[g.n - 2] : -1;
         bool drugi = !pelny;
-        if (!drugi && zbite == 10) BraxChampionsGry.Pokaz("STRIKE!", 2.2f);
-        else if (drugi && po == 0) BraxChampionsGry.Pokaz("SPARE!", 2.2f);
-        else if (zbite == 0) BraxChampionsGry.Pokaz("0 · PUDŁO", 1.4f);
-        else BraxChampionsGry.Pokaz(zbite + (zbite == 1 ? " KRĘGIEL" : zbite < 5 ? " KRĘGLE" : " KRĘGLI"), 1.4f);
-        if (koniec) BraxChampionsGry.Pokaz("KONIEC GRY · " + Suma(g) + " PKT", 4f);
+        string kto = rywal ? "RYWAL: " : "";
+        if (!drugi && zbite == 10)
+        {
+            int s = rywal ? ++seriaRywala : ++seria;
+            BraxChampionsGry.Pokaz(kto + (s == 2 ? "DOUBLE!" : s == 3 ? "TURKEY!" : s > 3 ? s + " STRIKE Z RZĘDU!" : "STRIKE!"), 2.2f);
+        }
+        else
+        {
+            if (!drugi) { if (rywal) seriaRywala = 0; else seria = 0; }
+            if (drugi && po == 0) BraxChampionsGry.Pokaz(kto + "SPARE!", 2.2f);
+            else if (zbite == 0) BraxChampionsGry.Pokaz(kto + "0 · PUDŁO", 1.4f);
+            else BraxChampionsGry.Pokaz(kto + zbite + (zbite == 1 ? " KRĘGIEL" : zbite < 5 ? " KRĘGLE" : " KRĘGLI"), 1.4f);
+        }
+        // the frame over: the other bowler's turn on a full rack (unless his game is over)
+        int inny = 1 - naRuchu;
+        bool zmiana = zRywalem && (koniec || ramka > ramkaPrzed) && !KoniecGry(inny == Rywal ? gryRywala[tor] : gry[tor]);
+        if (zmiana) nowyKomplet = true;
+        if (Koniec(tor))
+        {
+            int ty = Suma(gry[tor]), on = zRywalem ? Suma(gryRywala[tor]) : -1;
+            BraxChampionsGry.Pokaz(!zRywalem ? "KONIEC GRY · " + ty + " PKT" : ty > on ? "WYGRAŁEŚ " + ty + " : " + on + "!" : ty < on ? "PRZEGRAŁEŚ " + ty + " : " + on : "REMIS " + ty + " : " + on, 4f);
+            Debug.Log("KREGLE tor " + (tor + 1) + " koniec: ty " + ty + (zRywalem ? " rywal (" + Poziomy[poziom] + ") " + on : ""));
+        }
+        else if (koniec) BraxChampionsGry.Pokaz(kto + "KONIEC GRY · " + Suma(g) + " PKT", 3f);
         Rysuj(tor);
         // pinsetter
         for (int i = 0; i < Pinow; i++) stoiPrzed[i] = nowyKomplet || stoiPo[i];
@@ -319,7 +365,8 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
         faza = Faza.Maszyna; t0 = Time.time;
         // the fallen (or, for a new rack, all) pins are swept at once
         for (int i = 0; i < Pinow; i++) if (nowyKomplet || !stoiPo[i]) Widac(tor * Pinow + i, false);
-        _ = prev; _ = ramka; _ = wRamce;
+        if (zmiana) ZmienRzucajacego(inny);
+        _ = prev; _ = wRamce;
     }
 
     // pinsetter: standing pins lifted (0..0.5 s), set on their spots (0.5..0.8), lowered (0.8..1.3); a new rack comes
@@ -363,8 +410,10 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
     {
         var g = gry != null && lane >= 0 && lane < gry.Length ? gry[lane] : null;
         if (g == null) return "E1 · KRĘGLE · TOR " + (lane + 1);
+        if (lane == tor) g = Aktualna(lane);
         Pozycja(g.rzuty, g.n, out int ramka, out int wRamce, out _, out bool koniec);
-        return "E1 · KRĘGLE · TOR " + (lane + 1) + (koniec ? " · KONIEC" : " · RAMKA " + (ramka + 1) + " · RZUT " + (wRamce + 1));
+        bool rywalRzuca = lane == tor && zRywalem && naRuchu == Rywal;
+        return "E1 · KRĘGLE · TOR " + (lane + 1) + (Koniec(lane) ? " · KONIEC" : " · " + (rywalRzuca ? "RYWAL" : "TY") + " · RAMKA " + (ramka + 1) + " · RZUT " + (wRamce + 1));
     }
     // aiming: low behind the ball, the lane ahead; rolling: riding behind the ball, stopping short of the pins; the pins
     // falling and the pinsetter: over the pin deck
@@ -389,7 +438,7 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
     }
     public void Wstal(int lane)
     {
-        trzymaSila = false; moc = 0f;
+        trzymaSila = false; moc = 0f; zasady = false; aiOd = -1f;
         if (lane == tor && faza == Faza.Trzyma) { NaZwrotnice(); faza = Faza.Wolne; }
     }
 
@@ -397,21 +446,39 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
     {
         if (lane != tor) return;
         var g = gry[lane]; var e = Event.current; var r = ui.dol; float p = ui.m, h = r.height - 2f * p, y = r.y + p;
-        Pozycja(g.rzuty, g.n, out _, out _, out _, out bool koniec);
-        bool moze = faza == Faza.Trzyma && !koniec;
-        var wynR = new Rect(r.x + p, y, r.width * .15f, h);
-        var hakL = new Rect(wynR.xMax + p * 2f, y + h * .12f, h * .76f, h * .76f);
-        var hakP = new Rect(hakL.xMax + p * .5f + r.width * .13f, hakL.y, hakL.width, hakL.height);
+        bool koniec = Koniec(lane);
+        bool rywalRzuca = zRywalem && naRuchu == Rywal;
+        bool moze = faza == Faza.Trzyma && !koniec && !rywalRzuca && !zasady;
+        var wynR = new Rect(r.x + p, y, r.width * .105f, h);
+        var rywR = new Rect(wynR.xMax + p * .5f, y, r.width * .105f, h);
+        var hakL = new Rect(rywR.xMax + p * 1.5f, y + h * .12f, h * .76f, h * .76f);
+        var hakP = new Rect(hakL.xMax + p * .5f + r.width * .12f, hakL.y, hakL.width, hakL.height);
         var hakPole = new Rect(hakL.xMax + p * .25f, y, hakP.x - hakL.xMax - p * .5f, h);
-        var silaR = new Rect(r.xMax - p - r.width * .30f, y, r.width * .30f, h);
-        var info = new Rect(hakP.xMax + p, y, silaR.x - hakP.xMax - 2f * p, h);
-        ui.Pole(wynR, "WYNIK", Suma(g) + " PKT", koniec ? BraxChampionsStanowisko.Ui.Zloto : BraxChampionsStanowisko.Ui.Krem);
+        var silaR = new Rect(r.xMax - p - r.width * .26f, y, r.width * .26f, h);
+        var info = new Rect(hakP.xMax + p, y, silaR.x - hakP.xMax - 2f * p, h * .6f);
+        var opcje = new Rect(info.x, y + h * .64f, info.width, h * .36f);
+        int ty = Suma(g), on = zRywalem ? Suma(gryRywala[lane]) : 0;
+        ui.Pole(wynR, (!rywalRzuca && !koniec ? "▶ " : "") + "TY", ty + " PKT", koniec && ty >= on ? BraxChampionsStanowisko.Ui.Zloto : BraxChampionsStanowisko.Ui.Krem);
+        if (zRywalem) ui.Pole(rywR, (rywalRzuca && !koniec ? "▶ " : "") + "RYWAL · " + Poziomy[poziom], on + " PKT", koniec && on > ty ? BraxChampionsStanowisko.Ui.Zloto : BraxChampionsStanowisko.Ui.Krem);
+        else ui.Pole(rywR, "TRYB", "SAM", BraxChampionsStanowisko.Ui.Krem);
+        // the options: ZASADY always; SAM / Z RYWALEM and his level only before the first ball
+        float ow = (opcje.width - p) / 3f;
+        var zasR = new Rect(opcje.x, opcje.y, ow, opcje.height);
+        var trybR = new Rect(zasR.xMax + p * .5f, opcje.y, ow, opcje.height);
+        var pozR = new Rect(trybR.xMax + p * .5f, opcje.y, ow, opcje.height);
+        bool przedPierwsza = g.n == 0 && (gryRywala[lane] == null || gryRywala[lane].n == 0) && faza == Faza.Trzyma;
+        if (ui.Przycisk(zasR, zasady ? "ZAMKNIJ" : "ZASADY", BraxChampionsStanowisko.Ui.Granat, BraxChampionsStanowisko.Ui.Krem)) zasady = !zasady;
+        if (ui.Przycisk(trybR, zRywalem ? "Z RYWALEM" : "SAM", BraxChampionsStanowisko.Ui.Szary, BraxChampionsStanowisko.Ui.Krem, przedPierwsza)) { zRywalem = !zRywalem; naRuchu = Gracz; }
+        if (ui.Przycisk(pozR, "RYWAL: " + Poziomy[poziom], BraxChampionsStanowisko.Ui.Szary, BraxChampionsStanowisko.Ui.Krem, przedPierwsza && zRywalem)) poziom = (poziom + 1) % Poziomy.Length;
         if (ui.Przycisk(hakL, "◀", BraxChampionsStanowisko.Ui.Szary, BraxChampionsStanowisko.Ui.Krem, moze && hak > -3)) hak--;
         if (ui.Przycisk(hakP, "▶", BraxChampionsStanowisko.Ui.Szary, BraxChampionsStanowisko.Ui.Krem, moze && hak < 3)) hak++;
         ui.Pole(hakPole, "PODKRĘCENIE", hak == 0 ? "PROSTO" : (hak < 0 ? "W LEWO " : "W PRAWO ") + Mathf.Abs(hak), BraxChampionsStanowisko.Ui.Krem);
-        string stan = faza == Faza.Toczy ? "KULA TOCZY SIĘ" : faza == Faza.Rynna ? "RYNNA" : faza == Faza.Liczy || faza == Faza.Maszyna || faza == Faza.Powrot ? "MASZYNA STAWIA KRĘGLE" :
-            koniec ? "KONIEC GRY · " + Suma(g) + " PKT" : "PALEC PRZY KULI = MIEJSCE · NA TORZE = CEL";
-        ui.Tekst(info, stan, .022f, BraxChampionsStanowisko.Ui.Krem);
+        string stan = faza == Faza.Toczy ? (rywalRzuca ? "RZUT RYWALA · KULA TOCZY SIĘ" : "KULA TOCZY SIĘ") : faza == Faza.Rynna ? "RYNNA" :
+            faza == Faza.Liczy || faza == Faza.Maszyna || faza == Faza.Powrot ? "MASZYNA STAWIA KRĘGLE" :
+            koniec ? (!zRywalem ? "KONIEC GRY · " + ty + " PKT" : ty > on ? "WYGRAŁEŚ " + ty + " : " + on : ty < on ? "PRZEGRAŁEŚ " + ty + " : " + on : "REMIS " + ty + " : " + on) :
+            rywalRzuca ? "RZUCA RYWAL (" + Poziomy[poziom] + ")" : "PALEC PRZY KULI = MIEJSCE · NA TORZE = CEL";
+        ui.Tekst(info, stan, .020f, BraxChampionsStanowisko.Ui.Krem);
+        if (zasady) Zasady(ui);
         if (koniec)
         {
             if (ui.Przycisk(silaR, "NOWA GRA · " + CenaGry + " ZŁ", BraxChampionsStanowisko.Ui.Zielen, BraxChampionsStanowisko.Ui.Krem, faza == Faza.Wolne || faza == Faza.Trzyma, true) && Oplac(lane)) { NowaGra(lane); NaRozbieg(); }
@@ -458,14 +525,85 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
             if (ui.Rzut(a0, out var A) && ui.Rzut(a1, out var B)) BraxChampionsStanowisko.Ui.Linia(A, B, new Color(1f, 1f, 1f, .75f), ui.s * .004f);
             if (hak != 0)
             {
-                var a2 = a0 + kier * (glowa * .6f); var a3 = a1 + Vector3.right * hak * .08f;
-                if (ui.Rzut(a2, out var C) && ui.Rzut(a3, out var D)) BraxChampionsStanowisko.Ui.Linia(C, D, BraxChampionsStanowisko.Ui.Zloto, ui.s * .004f);
+                // the hook's curve: straight to 60 % of the lane, then the sideways pull (FixedUpdate) bends it - drawn for a
+                // middle speed: x = a t^2 / 2 over the back 40 %
+                float vSr = Mathf.Lerp(predkoscMin, predkoscMax, .6f), aH = hak * hakSila, u0 = glowa * .6f - (start.z - f.z);
+                Vector3 pop = a0 + kier * Mathf.Max(0f, u0); bool mamPop = ui.Rzut(pop, out var P0);
+                for (int s = 1; s <= 8; s++)
+                {
+                    float du = glowa * .4f * s / 8f, tt = du / vSr;
+                    var pt = a0 + kier * (Mathf.Max(0f, u0) + du) + Vector3.right * (.5f * aH * tt * tt);
+                    if (ui.Rzut(pt, out var P1)) { if (mamPop) BraxChampionsStanowisko.Ui.Linia(P0, P1, BraxChampionsStanowisko.Ui.Zloto, ui.s * .004f); P0 = P1; mamPop = true; }
+                }
             }
         }
     }
 
+    static readonly string[] TekstZasad =
+    {
+        "KRĘGLE · ZASADY (10 KRĘGLI)",
+        "• Gra ma 10 ramek. W ramce masz 2 rzuty, by zbić 10 kręgli.",
+        "• STRIKE (X): 10 w pierwszym rzucie = 10 pkt + punkty z 2 następnych rzutów.",
+        "• SPARE (/): 10 w dwóch rzutach = 10 pkt + punkty z następnego rzutu.",
+        "• Ramka otwarta: tyle punktów, ile kręgli zbitych. Rynna = 0.",
+        "• 10. ramka: po strike albo spare 1–2 rzuty dodatkowe. Najwięcej 300 pkt (12 strike'ów).",
+        "• Rywal rzuca swoją ramkę po Twojej; wygrywa więcej punktów po 10 ramkach.",
+        "• Palec przy kuli = miejsce na linii; palec na torze = cel; ◀ ▶ = podkręcenie (kula skręca w ostatniej 1/3);",
+        "  przytrzymaj RZUĆ — siła rośnie i spada, puść = rzut. Strike najłatwiej: kieszeń obok pierwszego kręgla.",
+    };
+    void Zasady(BraxChampionsStanowisko.Ui ui)
+    {
+        float s = ui.s; var r0 = new Rect(ui.ekran.x + s * .08f, ui.gora.yMax + s * .03f, ui.ekran.width - s * .16f, ui.dol.y - ui.gora.yMax - s * .06f);
+        BraxGui.Zaokraglony(r0, s * .025f, new Color(.02f, .03f, .06f, .94f));
+        BraxGui.ObrysZaokraglony(r0, s * .025f, BraxChampionsStanowisko.Ui.Zloto);
+        float lh = (r0.height - s * .04f) / TekstZasad.Length;
+        for (int i = 0; i < TekstZasad.Length; i++)
+            ui.Tekst(new Rect(r0.x + s * .04f, r0.y + s * .02f + i * lh, r0.width - s * .08f, lh), TekstZasad[i], i == 0 ? .026f : .0175f,
+                i == 0 ? BraxChampionsStanowisko.Ui.Zloto : BraxChampionsStanowisko.Ui.Krem, i == 0 ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft);
+    }
+
     // ---------------- punktacja: real ten-pin scoring (BraxChampionsPiksele) ----------------
-    bool Koniec(int lane) => gry != null && lane >= 0 && lane < gry.Length && gry[lane] != null && BraxChampionsPiksele.Koniec(gry[lane].rzuty, gry[lane].n);
+    // the lane's game is over when the player's (and, with a rival, the rival's) ten frames are bowled
+    bool Koniec(int lane) => gry != null && lane >= 0 && lane < gry.Length && KoniecGry(gry[lane]) &&
+                             (!zRywalem || gryRywala == null || lane >= gryRywala.Length || KoniecGry(gryRywala[lane]));
+
+    // the other bowler steps up: the player's place, aim and hook kept while the rival bowls, and given back after
+    void ZmienRzucajacego(int kto)
+    {
+        if (kto == Rywal) { hakGracza = hak; startXGracza = startX; kierGracza = kier; }
+        else { hak = hakGracza; startX = startXGracza; kier = kierGracza; }
+        naRuchu = kto; aiOd = -1f;
+        BraxChampionsGry.Pokaz(kto == Rywal ? "RZUCA RYWAL" : "TWÓJ RZUT", 1.4f);
+    }
+
+    // the rival's ball: on a full rack the pocket beside the head pin with his hook, on a spare the middle of the pins left,
+    // straight; his level's error on the aim and the speed
+    void RzutRywala()
+    {
+        if (tor < 0 || !kula) return;
+        var f = faul[tor];
+        bool pelnyStojak = true; float sx = 0f; int ile = 0, glowny = -1; float gz = float.MaxValue;
+        for (int i = 0; i < Pinow; i++)
+        {
+            int k = tor * Pinow + i; if (k >= miejsca.Length) continue;
+            if (miejsca[k].z < gz) { gz = miejsca[k].z; glowny = k; }
+            if (!stoiPrzed[i]) { pelnyStojak = false; continue; }
+            sx += miejsca[k].x; ile++;
+        }
+        if (ile == 0 || glowny < 0) return;
+        float v = Mathf.Lerp(predkoscMin, predkoscMax, pelnyStojak ? .68f : .55f);
+        hak = pelnyStojak && poziom > 0 ? 2 : 0;
+        float a = hak * hakSila, tLuk = glowa * .4f / Mathf.Max(1f, v), zjazd = .5f * a * tLuk * tLuk;
+        float cx = pelnyStojak ? miejsca[glowny].x - Mathf.Sign(hak == 0 ? 1 : hak) * promien * .6f : sx / ile;
+        startX = pelnyStojak && hak != 0 ? -Mathf.Sign(hak) * polowaToru * .35f : 0f;
+        var s0 = StartRzutu(); var celPkt = new Vector3(cx - zjazd, f.y, f.z + glowa);
+        var d = celPkt - s0; d.y = 0f;
+        float kat = Vector3.SignedAngle(Vector3.forward, d, Vector3.up) + (Random.value + Random.value - 1f) * BladKata[poziom];
+        kier = Quaternion.Euler(0f, Mathf.Clamp(kat, -maxKat, maxKat), 0f) * Vector3.forward;
+        v *= 1f + (Random.value * 2f - 1f) * BladSily[poziom];
+        var at = StartRzutu(); kula.position = at; kula.transform.position = at;
+        Rzut(kier, Mathf.Clamp(v, predkoscMin, predkoscMax));
+    }
     static int Suma(Gra g) => BraxChampionsPiksele.Suma(g.rzuty, g.n);
     static void Pozycja(int[] r, int n, out int ramka, out int wRamce, out bool komplet, out bool koniec) => BraxChampionsPiksele.Pozycja(r, n, out ramka, out wRamce, out komplet, out koniec);
     // the status board (reception, offices): -1 = free lane, else its running total; whether that game is over
