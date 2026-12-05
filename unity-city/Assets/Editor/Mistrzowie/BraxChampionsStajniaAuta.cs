@@ -33,6 +33,34 @@ public static class BraxChampionsStajniaAuta
     }
     [Serializable] sealed class Katalog { public string cel; public Auto[] auta; }
 
+    /// <summary>5.12 (owner, APK 88: "w stajni auta jak się rysują, to opony są przez pewien czas źle narysowane, dopiero jak
+    /// podejdę pod auto, opona się pokazuje"): the far level (_lod1, every part decimated to a quarter in Blender) had its own
+    /// wheels cut down too - and they never rolled or steered. The far level now shows the full car's own four wheels (the
+    /// same renderers as the near level, the ones that roll) and hides its decimated ones. Only when all four are found in
+    /// both models; otherwise the level stays as it was (warned).</summary>
+    static Renderer[] KolaZPelnego(Auto a, GameObject pelny, GameObject daleki)
+    {
+        var wszystkie = daleki.GetComponentsInChildren<Renderer>(true);
+        if (a.kola == null || a.kola.Length != 4) return wszystkie;
+        var bliskie = pelny.GetComponentsInChildren<Transform>(true);
+        var dalekie = daleki.GetComponentsInChildren<Transform>(true);
+        var kolaBliskie = new List<Renderer>(); var kolaDalekie = new List<Transform>();
+        foreach (var nazwa in a.kola)
+        {
+            var kb = bliskie.FirstOrDefault(t => t && t.name == nazwa);
+            var kd = dalekie.FirstOrDefault(t => t && t.name == nazwa);
+            var rb = kb ? kb.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            if (!kb || !kd || rb.Length == 0)
+            {
+                BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_AUTO_LOD1_KOLA " + a.nazwa + ": wheel " + nazwa + " not found in both models - the far level keeps its own wheels");
+                return wszystkie;
+            }
+            kolaBliskie.AddRange(rb); kolaDalekie.Add(kd);
+        }
+        foreach (var ukryj in kolaDalekie) ukryj.gameObject.SetActive(false);
+        return wszystkie.Where(x => !kolaDalekie.Any(k => x.transform.IsChildOf(k))).Concat(kolaBliskie).ToArray();
+    }
+
     static string Lista => BraxMiastoAssety.Baza + Paczka + "/auta.json";
     public static bool Jest => BraxMiastoAssety.Jest(Paczka) && File.Exists(Lista);
     public static int Postawione, Jezdne, Trojkaty;
@@ -142,7 +170,7 @@ public static class BraxChampionsStajniaAuta
             foreach (var an in lod.GetComponentsInChildren<Animation>(true)) UnityEngine.Object.DestroyImmediate(an);
             foreach (var an in lod.GetComponentsInChildren<Animator>(true)) UnityEngine.Object.DestroyImmediate(an);
             BraxChampionsCarBuilder.ApplyCarPbr(lod); Swiatlo(lod);
-            poziomy.Add(new LOD(prog, lod.GetComponentsInChildren<Renderer>(true)));
+            poziomy.Add(new LOD(prog, KolaZPelnego(a, copy, lod)));
         }
         if (poziomy.Count > 1)
         {

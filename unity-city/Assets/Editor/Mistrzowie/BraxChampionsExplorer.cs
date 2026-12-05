@@ -41,7 +41,11 @@ public static class BraxChampionsExplorer
         // Owner 9.11 video: empty white horizon. Real sky: Unity's procedural
         // atmosphere (no texture memory) with a horizon line and a sun disc.
         camera.clearFlags = CameraClearFlags.Skybox; camera.backgroundColor = new Color(.64f, .73f, .79f);
-        camera.gameObject.AddComponent<AudioListener>(); camera.gameObject.AddComponent<BraxClaudeKamera>();
+        camera.gameObject.AddComponent<AudioListener>();
+        // 5.12 (owner, APK 88: "dosłownie wszystko migota", "wszystkie pasy na drodze też migotają"): OpenGL ES 3 has no reversed
+        // depth, its error grows as z^2 / near - the near plane 0.5 in the open (0.25 before, the camera's default) halves it, the
+        // same as Miasto R1 since 18.11 (BraxR1Obraz); by a wall the camera still goes to 0.15 (BraxClaudeKamera)
+        var kameraBlisko = camera.gameObject.AddComponent<BraxClaudeKamera>(); kameraBlisko.daleko = .5f;
         // owner 10.11 09:07 "stały problem": the game graphics modes cut the view at 170-540 m, buildings popped in
         camera.gameObject.AddComponent<BraxChampionsZasiegWidzenia>();
         // Brax receives the same world light as the surroundings. Camera-attached
@@ -278,7 +282,9 @@ public static class BraxChampionsExplorer
         // the sun stands where the region's surfaces are lit from (BraxCityMaterials.SunDirection, the _SunDirection of every
         // material): its real shadows (Braxhorn/ChampionsPBR) then fall away from the lit faces, not across them
         sun.transform.rotation = Quaternion.LookRotation(-BraxCityMaterials.SunDirection); sun.shadows = LightShadows.Soft;
-        sun.shadowStrength = .67f; sun.shadowBias = .04f; sun.shadowNormalBias = .25f; RenderSettings.sun = sun;
+        // 5.12 (owner, APK 88: "3/4 rzeczy migota"): bias 0.04 / normal 0.25 gave shadow acne - bands crawling over every lit wall
+        // and street as the camera moves (Miasto R1 measured the same on 18.11 and went to Unity's 0.05 / 0.4)
+        sun.shadowStrength = .67f; sun.shadowBias = .05f; sun.shadowNormalBias = .4f; RenderSettings.sun = sun;
         QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowDistance = 60;
         QualitySettings.shadowResolution = ShadowResolution.Medium; QualitySettings.shadowCascades = 2;
     }

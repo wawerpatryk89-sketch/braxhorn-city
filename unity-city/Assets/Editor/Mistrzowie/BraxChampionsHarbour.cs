@@ -71,7 +71,9 @@ public static class BraxChampionsHarbour
     public static Material Nakladka(Material m)
     {
         if(!m||!m.HasProperty("_OffsetFactor"))return m;
-        m.SetFloat("_OffsetFactor",-1f);m.SetFloat("_OffsetUnits",-1f);
+        // 5.12 (owner, APK 88: "wszystkie pasy na drodze też migotają"): -1 unit (one depth step) was too little on OpenGL ES 3
+        // at a distance; 4 units keep the paint in front of its surface, still under anything standing on it
+        m.SetFloat("_OffsetFactor",-1f);m.SetFloat("_OffsetUnits",-4f);
         EditorUtility.SetDirty(m);
         return m;
     }

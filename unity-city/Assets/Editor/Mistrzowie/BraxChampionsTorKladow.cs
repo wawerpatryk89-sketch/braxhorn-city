@@ -528,6 +528,16 @@ public static class BraxChampionsTorKladow
         var poprzedni = BraxChampionsHorizon.Docisk;
         BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
         DociskUstawiony = true;                                      // (2.12) for the build's part 2 in its own process
+        // 5.12 (owner, APK 88: the road buried before the bunker's tunnel): the far land over the road, measured with the press set
+        try
+        {
+            int nadDroga = BraxChampionsBunkier.DalekiLadNadDroga(out float nadMaks, out Vector2 nadGdzie);
+            Debug.Log("MISTRZOWIE_STAJNIA_WJAZD far land over the bunker's road: points=" + nadDroga + " max=" + nadMaks.ToString("F2") +
+                      " m at x " + nadGdzie.x.ToString("F1") + " z " + nadGdzie.y.ToString("F1"));
+            if (nadDroga > 0) BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_WJAZD far land over the road before the tunnel at " + nadDroga +
+                                                    " points, up to " + nadMaks.ToString("F2") + " m (x " + nadGdzie.x.ToString("F1") + " z " + nadGdzie.y.ToString("F1") + ")");
+        }
+        catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_WJAZD check failed: " + e.Message); }
         Przeszkod = Przeszkody.Length;
         Debug.Log("MISTRZOWIE_TOR_KLADOW length=" + o.dlugosc.ToString("F0") + "m width=" + Szer + "m obstacles=" + Przeszkod + " quads=" + Klady +
                   " triangles=" + Trojkaty + " colliders=" + Kolizje + " paddockY=" + PaddockY.ToString("F2") + " timer=" + (czas ? czas.punkty.Length : 0) +

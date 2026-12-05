@@ -44,6 +44,13 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_T06_Apartamenty", "T06 | APARTAMENTY"),
         Strefa("Mistrzowie_T07_Apartamenty", "T07 | APARTAMENTY"),
         Strefa("Mistrzowie_Aquapark", "AQUAPARK BRAXHORN"),
+        // 5.12 (owner, APK 88: "jak dochodzę do Club Puls albo salon Braxhorn wywala mnie z gry"): the discotheque PULS
+        // (1.12) and the showroom BRAXHORN AUTO PREMIUM (30.11, its exhibits up to 160 k triangles each) were never on this
+        // list - both stood whole in the main scene with every interior, car, mirror and light, all the time. Now read on
+        // approach like every other big building, their far copies in their place. A reference across the border or a far
+        // copy that cannot be made leaves the building in the main scene as before (A1_PODZIAL_SKIPPED in the log).
+        Strefa("Mistrzowie_PULS_Dyskoteka", "MIASTO MISTRZÓW | DYSKOTEKA ", 150f, 280f, 80000),
+        Strefa("Mistrzowie_Salon_BraxhornAuto", "MIASTO MISTRZÓW | SALON ", 150f, 280f, 80000),
         // downtown towers (16.11): seen from the whole region - the far copy stays, the finished lobby loads on approach
         Strefa("Mistrzowie_T08_Wiezowiec", "T08 | ", 150f, 280f, 80000),
         Strefa("Mistrzowie_T09_BraxhornTower", "T09 | ", 150f, 280f, 80000),

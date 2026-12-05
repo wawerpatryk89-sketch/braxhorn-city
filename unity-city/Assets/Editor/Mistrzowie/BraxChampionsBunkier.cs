@@ -133,6 +133,34 @@ public static class BraxChampionsBunkier
     /// goes under the floor - none of it ever crosses the tunnel or the hall. Not in the site's rim band.</summary>
     public static bool Strefa(float x, float z) => x > -505f && x < HallX1 + 50f && z > HallZ0 - 50f && z < 896f;
 
+    /// <summary>5.12 (owner, APK 88: "stajnia PRL jest zasypany wjazd", "zasypana droga jest przed wjazdem do tunelu"): the far
+    /// land's surface as it is drawn (BraxChampionsHorizon.Lad, the press already set) checked over the road from 15 m before the
+    /// cut to the portal, across the floor's width: how many points it lies over the road by more than 5 cm, the most and
+    /// where. Its cells are up to 44 m here, the press stops at x -505 (the rim band, Strefa) only 6 m west of the road's axis -
+    /// a cell from the rim to the cut can lie over the floor. A measurement only: nothing in the world changes.</summary>
+    public static int DalekiLadNadDroga(out float maks, out Vector2 gdzie)
+    {
+        Przygotuj();
+        int n = 0; maks = 0f; gdzie = Vector2.zero;
+        for (int i = 0; i < p.Count; i++)
+        {
+            if (s[i] < sD - 15f || s[i] > sF) continue;
+            Vector2 kier = (p[Mathf.Min(i + 1, p.Count - 1)] - p[Mathf.Max(i - 1, 0)]).normalized;
+            var wpoprzek = new Vector2(-kier.y, kier.x);
+            for (float o = -WykopPol; o <= WykopPol + 1e-3f; o += 1f)
+            {
+                var q = p[i] + wpoprzek * o;
+                float lad = BraxChampionsHorizon.Lad(q.x, q.y);
+                if (float.IsNegativeInfinity(lad)) continue;
+                float nad = lad - y[i];
+                if (nad <= .05f) continue;
+                n++;
+                if (nad > maks) { maks = nad; gdzie = q; }
+            }
+        }
+        return n;
+    }
+
     /// <summary>The ground there for BraxChampionsTorKladow.Grunt along the forest road: NaN = the bunker leaves it; else the
     /// height (the road's bed 0.3 m under its gravel, the banks to the land 6 m out).</summary>
     public static float Grunt(float x, float z, float h)
