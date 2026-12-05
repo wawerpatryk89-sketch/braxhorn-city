@@ -91,11 +91,15 @@ public sealed class BraxGrafika : MonoBehaviour
                 Rozdzielczosc(tel ? .65f : .8f); Klatki(30); Zasieg(220f); Trawa(12f, 18f);
                 break;
             case Tryb.Srednia:
-                QualitySettings.shadows = ShadowQuality.HardOnly; QualitySettings.shadowResolution = ShadowResolution.Medium;
-                QualitySettings.shadowDistance = 35f; QualitySettings.shadowCascades = 1; QualitySettings.shadowProjection = ShadowProjection.StableFit;
-                Msaa(0); QualitySettings.lodBias = .8f; Mip(0);
-                QualitySettings.pixelLightCount = 4; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
-                QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.TwoBones;
+                // 5.12 (owner, APK 88: "dosłownie wszystko migota", "parametry miasta, żeby wszystko było jak najbardziej realistyczne",
+                // one game with Miasto R1): as R1's ŚREDNIA - soft shadows, 2 cascades, 80 m (the hard single cascade at 35 m was an edge
+                // that jumped with every camera move - main ZASADY 9.2), the detail farther (lodBias 1.25), the ground sharp at grazing
+                // angles (anisotropic forced), four bones per vertex on the characters (main ZASADY 6.3)
+                QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
+                QualitySettings.shadowDistance = 80f; QualitySettings.shadowCascades = 2; QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                Msaa(0); QualitySettings.lodBias = 1.25f; Mip(0);
+                QualitySettings.pixelLightCount = 4; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+                QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.FourBones;
                 Rozdzielczosc(tel ? .85f : 1f); Klatki(tel ? 30 : 60); Zasieg(420f); Trawa(22f, 30f);
                 break;
             default:
@@ -105,9 +109,11 @@ public sealed class BraxGrafika : MonoBehaviour
                     // LOD ×1.5, dalszy zasięg, bez odbić w czasie rzeczywistym (Dimensity 8350 szybko się grzeje — test Beebom 32 %
                     // stabilności); przy spadku klatek BraxTouchControls sam schodzi z 60 do 45 / 30 kl./s.
                     QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High;
-                    QualitySettings.shadowDistance = 70f; QualitySettings.shadowCascades = 2; QualitySettings.shadowProjection = ShadowProjection.StableFit;
-                    QualitySettings.lodBias = 1.5f; Mip(0);
-                    QualitySettings.pixelLightCount = 5; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+                    // 5.12 (owner: "jak najbardziej realistyczne", as R1): 4 cascades to 120 m, the detail to twice the authored distance,
+                    // anisotropic forced; realtime reflections stay off (the phone's heat - the frame cap still steps 60 -> 45 -> 30)
+                    QualitySettings.shadowDistance = 120f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                    QualitySettings.lodBias = 2.0f; Mip(0);
+                    QualitySettings.pixelLightCount = 5; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                     QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.FourBones;
                     Klatki(60); Zasieg(700f); Trawa(32f, 42f);
                     break;

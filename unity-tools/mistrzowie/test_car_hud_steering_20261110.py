@@ -76,10 +76,12 @@ class CarHudSteeringTests(unittest.TestCase):
 
     def test_boarding_skips_the_door_pull(self):
         # owner 12:59 (IMG_0865): the scissor door lifts by itself - Brax must not mime pulling a hinged door
+        # 5.12 (owner, APK 88): only a scissor door or a car without its own door skips the pull; a hinged door opens in the clip
         self.assertIn('p.clips["EnteringCar"].time = skip;', self.car)
         skip = field(self.car, "enterSkipSeconds")
         self.assertTrue(1.5 <= skip <= 2.4, skip)                       # Mixamo Entering Car 5.45 s: door pull ~0-2 s
-        self.assertIn("Mathf.Clamp(clip.length - skip, .45f, 3.4f)", self.car)
+        self.assertIn("float skip = clip && !zawiasowe ? Mathf.Min(enterSkipSeconds, clip.length * .6f) : 0f;", self.car)
+        self.assertIn("Mathf.Clamp(clip.length - skip, .45f, 6f)", self.car)
 
 
 if __name__ == "__main__":

@@ -134,6 +134,75 @@ public static class BraxChampionsCarClips
                 " originalRig=BRAX mappedBones=" + mappedBones.Count +
                 " mappedCurves=" + mapped + " skipped=" + skipped);
         }
+        Analiza(animation, targets);
+    }
+
+    // 5.12 (owner, APK 88: "animacja wsiadania do samochodu jest tragiczna"): the entering and exiting clips sampled on Brax's
+    // own rig - the hips' height over the feet and the hips' turn, 48 times over each clip - for the car (BraxPojazdRuch), which
+    // then keeps the feet on the ground, lets the hips down onto the seat with the knees and starts the clip turned so that it
+    // ends facing the seat. The rig's pose is put back exactly as it was; no clip changes. A failure warns, never stops the build.
+    static void Analiza(Animation animation, Dictionary<string, Transform> targets)
+    {
+        var wszystkie = animation.GetComponentsInChildren<Transform>(true);
+        var pozycje = new Vector3[wszystkie.Length]; var obroty = new Quaternion[wszystkie.Length];
+        for (int i = 0; i < wszystkie.Length; i++) { pozycje[i] = wszystkie[i].localPosition; obroty[i] = wszystkie[i].localRotation; }
+        try
+        {
+            Transform korzen = animation.transform;
+            Transform hips = targets["Hips"], lewaUda = targets["LeftUpLeg"], prawaUda = targets["RightUpLeg"];
+            var stopy = new List<Transform>();
+            foreach (var nazwa in new[] { "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase" })
+                if (targets.TryGetValue(nazwa, out var kosc) && kosc) stopy.Add(kosc);
+            if (stopy.Count == 0) throw new InvalidOperationException("no foot bones on the rig");
+            Vector3 gora = korzen.up;
+            float Nad()
+            {
+                float dol = float.PositiveInfinity;
+                foreach (var s in stopy) dol = Mathf.Min(dol, Vector3.Dot(s.position, gora));
+                return Vector3.Dot(hips.position, gora) - dol;
+            }
+            float Obrot()
+            {
+                Vector3 bok = Vector3.ProjectOnPlane(prawaUda.position - lewaUda.position, gora);
+                if (bok.sqrMagnitude < 1e-8f) return 0f;
+                Vector3 przod = Vector3.Cross(bok.normalized, gora);
+                return Vector3.SignedAngle(Vector3.ProjectOnPlane(korzen.forward, gora), przod, gora);
+            }
+            float obrotSpoczynek = Obrot();                                       // the rig as built faces the root's forward
+            var wejscie = animation.GetClip("EnteringCar"); var wyjscie = animation.GetClip("ExitingCar");
+            if (!wejscie || !wyjscie) throw new InvalidOperationException("EnteringCar / ExitingCar not on the rig");
+            wejscie.SampleAnimation(animation.gameObject, 0f);
+            float stoi = Nad();                                                    // standing, at the entering clip's start
+            if (stoi < 1e-4f) throw new InvalidOperationException("no standing hips height");
+            const int N = 48;
+            float[] Probki(AnimationClip c, float[] obr)
+            {
+                var b = new float[N];
+                for (int i = 0; i < N; i++)
+                {
+                    c.SampleAnimation(animation.gameObject, c.length * i / (N - 1));
+                    b[i] = Nad() / stoi; obr[i] = Mathf.DeltaAngle(obrotSpoczynek, Obrot());
+                }
+                return b;
+            }
+            var ruch = animation.GetComponent<BraxPojazdRuch>();
+            if (!ruch) ruch = animation.gameObject.AddComponent<BraxPojazdRuch>();
+            ruch.wejscieObrot = new float[N]; ruch.wejscieBiodra = Probki(wejscie, ruch.wejscieObrot);
+            ruch.wyjscieObrot = new float[N]; ruch.wyjscieBiodra = Probki(wyjscie, ruch.wyjscieObrot);
+            EditorUtility.SetDirty(ruch);
+            BraxPojazdRuch.Fazy(ruch.wejscieBiodra, 0f, true, out float sa, out float sb);
+            BraxPojazdRuch.Fazy(ruch.wyjscieBiodra, 0f, false, out float wa, out float wb);
+            Debug.Log("A1_CAR_RUCH entering: hips " + ruch.wejscieBiodra.Min().ToString("F2") + ".." + ruch.wejscieBiodra.Max().ToString("F2") +
+                " sits " + sa.ToString("F2") + "-" + sb.ToString("F2") + " turn " + ruch.wejscieObrot[0].ToString("F0") + "->" + ruch.wejscieObrot[N - 1].ToString("F0") +
+                " deg | exiting: hips " + ruch.wyjscieBiodra.Min().ToString("F2") + ".." + ruch.wyjscieBiodra.Max().ToString("F2") +
+                " stands " + wa.ToString("F2") + "-" + wb.ToString("F2") + " turn " + ruch.wyjscieObrot[0].ToString("F0") + "->" + ruch.wyjscieObrot[N - 1].ToString("F0") + " deg");
+        }
+        catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI A1_CAR_RUCH entering/exiting not measured (the car uses fixed fractions): " + e.Message); }
+        finally
+        {
+            for (int i = 0; i < wszystkie.Length; i++)
+                if (wszystkie[i]) { wszystkie[i].localPosition = pozycje[i]; wszystkie[i].localRotation = obroty[i]; }
+        }
     }
 }
 

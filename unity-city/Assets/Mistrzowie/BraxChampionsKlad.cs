@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 // A QUAD BIKE OF THE BRAXHORN QUAD TRACK (owner 24.11.2026 11:31-11:45: "tu są kłady ... tor do kładów", "to są całe koła, to
@@ -160,8 +161,12 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (g.body) g.body.enabled = false;
         var s = siodlo ? siodlo : transform;
         g.transform.SetParent(s, true);
-        g.transform.SetPositionAndRotation(s.position + transform.up * (nad - biodra) - transform.forward * .04f * K, transform.rotation);
+        // 5.12 (owner, APK 88: "animacja jazdy na kładzie"): onto the saddle in .45 s with the leg over it (was: in one frame)
+        Vector3 celPoz = s.position + transform.up * (nad - biodra) - transform.forward * .04f * K;
+        naSiodle = false; pochyl = 0f;
+        StartCoroutine(NaSiodlo(g, s.InverseTransformPoint(celPoz), Quaternion.Inverse(s.rotation) * transform.rotation));
         BraxPose.Get(g).Set(BraxPose.Mode.Ride, transform);
+        UstawChwyty(g);
         if (g.clips && g.clips["Idle"] != null) { g.clips["Idle"].time = 0f; g.clips["Idle"].speed = 0f; }
         // the walking controls rest; the quad's buttons take the fingers
         tc = FindAnyObjectByType<BraxTouchControls>();
@@ -201,9 +206,16 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         Vector3 cel = force && !isActiveAndEnabled ? przedPoz : bok;
         if (Physics.Raycast(p, Vector3.down, out var hit, 6f * K, ~(1 << WarstwaGracza), QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform))
             cel = hit.point + Vector3.up * .05f;
-        g.transform.SetPositionAndRotation(cel, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
-        g.seat = null;
-        if (g.body) { g.body.enabled = false; g.body.enabled = true; }
+        var obrotZejscia = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        naSiodle = false; wsiadanie = false;
+        // 5.12: off the saddle in .4 s, the leg over it, the feet on the ground beside the quad (was: in one frame)
+        if (!force && isActiveAndEnabled) StartCoroutine(ZSiodla(g, cel, obrotZejscia));
+        else
+        {
+            g.transform.SetPositionAndRotation(cel, obrotZejscia);
+            g.seat = null;
+            if (g.body) { g.body.enabled = false; g.body.enabled = true; }
+        }
         if (tc) { tc.enabled = true; } tc = null;
         Input.simulateMouseWithTouches = symulacja;
         if (!rb.isKinematic) { Vel = Vector3.zero; rb.angularVelocity = Vector3.zero; }
@@ -555,8 +567,87 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     }
 
     // ---------------------------------------------------------------- the camera: behind and over, the way the ride goes
+    // ---------------------------------------------------------------- the rider (5.12, owner APK 88: "animacja jazdy na kładzie")
+    // The hands hold the bars' two ends, found on the handlebar's own mesh, and turn with the bars (BraxPose Ride + grips - the
+    // pose of Miasto R1's scooters and motorcycles); the rider leans into the turn about the saddle - by the bars' turn and the
+    // speed, up to 13 degrees - and sits upright standing still; mounting and dismounting take .45 / .4 s with the leg over the seat.
+    Transform chwytL, chwytP;
+    float pochyl; Vector3 siodloPoz; Quaternion siodloRot = Quaternion.identity; bool naSiodle, wsiadanie;
+
+    void UstawChwyty(BraxGymPlayer g)
+    {
+        if (!kierownica) return;
+        if (!chwytL)
+        {
+            Vector3 prawo = transform.right, srodek = Vector3.zero;
+            float min = float.PositiveInfinity, max = float.NegativeInfinity; int n = 0;
+            foreach (var mf in kierownica.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.sharedMesh) continue;
+                var b = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var rog = mf.transform.TransformPoint(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z));
+                    float d = Vector3.Dot(rog, prawo); min = Mathf.Min(min, d); max = Mathf.Max(max, d);
+                }
+                srodek += mf.transform.TransformPoint(b.center); n++;
+            }
+            if (n == 0 || max - min < .05f * K) { Debug.LogWarning("BRAX_KLAD " + nazwa + ": the handlebar has no mesh to hold - hands from the pose"); return; }
+            srodek /= n;
+            Vector3 baza = srodek - prawo * (Vector3.Dot(srodek, prawo) - (min + max) * .5f);
+            float pol = (max - min) * .5f * .86f;                                  // the grips 7 % in from the bars' ends
+            chwytL = new GameObject("KŁAD | chwyt lewy").transform; chwytL.SetParent(kierownica, true); chwytL.position = baza - prawo * pol;
+            chwytP = new GameObject("KŁAD | chwyt prawy").transform; chwytP.SetParent(kierownica, true); chwytP.position = baza + prawo * pol;
+        }
+        BraxPose.Get(g).SetGrips(chwytL, chwytP);
+    }
+
+    IEnumerator NaSiodlo(BraxGymPlayer g, Vector3 celLok, Quaternion celRotLok)
+    {
+        wsiadanie = true;
+        var t = g.transform; Vector3 od = t.localPosition; Quaternion odRot = t.localRotation;
+        const float czas = .45f;
+        for (float c = 0f; c < czas && gracz == g; c += Time.deltaTime)
+        {
+            float x = Mathf.SmoothStep(0f, 1f, c / czas);
+            t.localPosition = Vector3.Lerp(od, celLok, x) + Vector3.up * (Mathf.Sin(x * Mathf.PI) * .12f * K);   // the hips over the seat
+            t.localRotation = Quaternion.Slerp(odRot, celRotLok, x);
+            yield return null;
+        }
+        if (gracz == g) { t.localPosition = celLok; t.localRotation = celRotLok; siodloPoz = celLok; siodloRot = celRotLok; naSiodle = true; }
+        wsiadanie = false;
+    }
+
+    IEnumerator ZSiodla(BraxGymPlayer g, Vector3 cel, Quaternion rot)
+    {
+        var t = g.transform; Vector3 od = t.position; Quaternion odRot = t.rotation;
+        const float czas = .4f;
+        for (float c = 0f; c < czas && g && !gracz; c += Time.deltaTime)
+        {
+            float x = Mathf.SmoothStep(0f, 1f, c / czas);
+            t.SetPositionAndRotation(Vector3.Lerp(od, cel, x) + Vector3.up * (Mathf.Sin(x * Mathf.PI) * .1f * K), Quaternion.Slerp(odRot, rot, x));
+            yield return null;
+        }
+        if (!g) yield break;
+        if (!gracz) t.SetPositionAndRotation(cel, rot);
+        if (g.seat == miejsce) g.seat = null;
+        if (g.body) { g.body.enabled = false; g.body.enabled = true; }
+    }
+
+    void Pochyl()
+    {
+        if (!gracz || !naSiodle || wsiadanie) return;
+        float szybko = Mathf.Clamp01(Mathf.Abs(PredkoscKmh) / 35f);
+        float cel = -Mathf.Clamp(skret / Mathf.Max(1f, maxSkret), -1f, 1f) * szybko * 13f;   // right turn: the body to the right
+        pochyl = Mathf.MoveTowards(pochyl, cel, 40f * Time.deltaTime);
+        var q = Quaternion.AngleAxis(pochyl, Vector3.forward);
+        gracz.transform.localPosition = q * siodloPoz;
+        gracz.transform.localRotation = q * siodloRot;
+    }
+
     void LateUpdate()
     {
+        Pochyl();
         if (!gracz || !kam) return;
         float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         var v = Vel; var kier = Flat(transform.forward);

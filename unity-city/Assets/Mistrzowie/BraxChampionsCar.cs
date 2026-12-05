@@ -328,6 +328,84 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         doorHinge.localRotation = doorRest * Quaternion.AngleAxis(doorAngle, doorAxis);
     }
 
+    // ---------------------------------------------------------------- getting in, driving, getting out (5.12.2026)
+    // Owner, APK 88: "animacja wsiadania do samochodu jest tragiczna", "wszystko ma być zrobione perfekcyjnie". Before: the clip
+    // (bone rotations only - BraxChampionsCarClips) played while the code slid the root along a curve from wherever Brax stood
+    // to the seat and turned him over the whole time: the legs stepped on the spot while the body glided, the hips stayed at
+    // standing height until a jump onto the seat, every car skipped the door pull (the scissor car's cut), the door opened by
+    // itself. Now, the same owner clips, nothing new: Brax walks to the door with his own walk and turns where the clip begins;
+    // the clip's measured hips height (BraxPojazdRuch) keeps his feet on the ground while the legs are straight and lets the
+    // hips down onto the seat as the knees bend; the root is set once so the clip's own turn ends facing the seat (no spin at
+    // either end); a hinged door opens while the hand pulls it (drzwiOtworzOd..Do of the clip) - only a scissor door or a car
+    // without its own door skips the pull. Driving: the hands hold the wheel and turn it with the steering (BraxPose.Auto).
+    public float drzwiOtworzOd = .16f, drzwiOtworzDo = .36f;   // a hinged door opens over this part of the entering clip
+    public float kierownicaObrot = 85f;                        // the hands turn the wheel this far at full lock (degrees)
+    Transform kolo, chwytL, chwytP; Quaternion koloSpoczynek;
+    /// <summary>A door on a vertical hinge that the hand pulls (not a scissor door lifting by itself, not a car without one).</summary>
+    bool DrzwiZawiasowe => doorHinge && Mathf.Abs(Vector3.Dot(doorAxis.normalized, Vector3.up)) > .7f;
+    static float Yaw(Vector3 v) { v.y = 0f; return v.sqrMagnitude < 1e-8f ? 0f : Quaternion.LookRotation(v.normalized, Vector3.up).eulerAngles.y; }
+    static float Gladko(float a, float b, float v) { if (b <= a) return v >= b ? 1f : 0f; float x = Mathf.Clamp01((v - a) / (b - a)); return x * x * (3f - 2f * x); }
+
+    static Transform Kosc(Transform root, string nazwa)
+    {
+        if (!root) return null;
+        foreach (var k in root.GetComponentsInChildren<Transform>(true))
+            if (string.Equals(BoneName(k.name), nazwa, StringComparison.OrdinalIgnoreCase)) return k;
+        return null;
+    }
+
+    /// <summary>The walkable ground under p (the car itself and the player left out); false when there is none.</summary>
+    bool GruntPod(Vector3 p, out float y)
+    {
+        y = p.y;
+        int n = Physics.RaycastNonAlloc(p + Vector3.up * 2f, Vector3.down, groundHits, 5f, ~(1 << PlayerLayer), QueryTriggerInteraction.Ignore);
+        bool jest = false; float best = float.NegativeInfinity;
+        for (int i = 0; i < n; i++)
+        {
+            var h = groundHits[i];
+            if (!h.collider || h.collider.transform.IsChildOf(transform) || h.normal.y < .65f) continue;
+            if (h.point.y > best) { best = h.point.y; jest = true; }
+        }
+        if (jest) y = best;
+        return jest;
+    }
+
+    /// <summary>Brax walks (his own Walk clip, a calm 1.45 m/s) to the door's approach point, then turns on the spot to yaw.</summary>
+    IEnumerator DoDrzwi(BraxGymPlayer p, Vector3 cel, float yaw)
+    {
+        var t = p.transform;
+        float skala = Mathf.Max(.01f, worldScale);
+        Vector3 droga = cel - t.position; droga.y = 0f;
+        float y0 = t.position.y, cy = cel.y, calosc = Mathf.Max(.01f, droga.magnitude);
+        if (GruntPod(cel, out float gy)) cy = gy;
+        if (droga.magnitude > .2f * skala && p.clips.GetClip("Walk"))
+        {
+            p.clips.CrossFade("Walk", .2f, PlayMode.StopAll);
+            float limit = Time.time + 5f;
+            while (Time.time < limit)
+            {
+                droga = cel - t.position; droga.y = 0f;
+                float zostalo = droga.magnitude;
+                if (zostalo <= .03f * skala) break;
+                Vector3 kier = droga / zostalo;
+                t.rotation = Quaternion.RotateTowards(t.rotation, Quaternion.LookRotation(kier, Vector3.up), 540f * Time.deltaTime);
+                Vector3 nast = t.position + kier * Mathf.Min(zostalo, 1.45f * skala * Time.deltaTime);
+                nast.y = Mathf.Lerp(y0, cy, 1f - Mathf.Clamp01(zostalo / calosc));
+                t.position = nast;
+                yield return null;
+            }
+        }
+        t.position = new Vector3(cel.x, cy, cel.z);
+        if (p.clips.GetClip("Idle")) p.clips.CrossFade("Idle", .2f, PlayMode.StopAll);
+        var docel = Quaternion.Euler(0f, yaw, 0f);
+        for (float czas = 0f; czas < .6f && Quaternion.Angle(t.rotation, docel) > .5f; czas += Time.deltaTime)
+        {
+            t.rotation = Quaternion.RotateTowards(t.rotation, docel, 300f * Time.deltaTime);
+            yield return null;
+        }
+        t.rotation = docel;
+    }
+
     IEnumerator Board(BraxGymPlayer p)
     {
         transition = true;
@@ -343,47 +421,101 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         // hide every fight button (JUMP too) while driving, so the car draws its own HAMULEC button.
         if (!GetComponent<BraxChampionsCarHud>()) gameObject.AddComponent<BraxChampionsCarHud>().car = this;
         p.body.enabled = false;
+        var t = p.transform;
         var clip = p.clips.GetClip("EnteringCar");
-        Vector3 start = p.transform.position;
-        Quaternion startRot = p.transform.rotation;
-        Transform hips = FindDriverHips(p.transform);
-        Vector3 rootToHips = hips ? hips.position - start : Vector3.zero;
-        Quaternion seatDelta = driverSeat.rotation * Quaternion.Inverse(startRot);
-        Vector3 seatedRoot = hips ? driverSeat.position - seatDelta * rootToHips : driverSeat.position;
+        var ruch = p.GetComponentInChildren<BraxPojazdRuch>(true);
+        Transform hips = FindDriverHips(t);
         if (!hips)
             Debug.LogWarning("A1_CAR_DRIVER_HIPS_MISSING: fallback root-to-seat used; verify original Brax skeleton");
-        Vector3 door = doorApproach.position;
-        p.clips.CrossFade("EnteringCar", .14f, PlayMode.StopAll);
         // Owner 10.11 12:59 (video IMG_0865): "akurat do tego auta trzeba było skrócić animację, żeby było bez otwierania
-        // drzwi". The Mixamo Entering Car clip (5.45 s) spends its first ~2 s reaching for and pulling a hinged door;
-        // this car's scissor door lifts by itself. The clip starts after that part: Brax steps straight in.
-        float skip = clip ? Mathf.Min(enterSkipSeconds, clip.length * .6f) : 0f;
+        // drzwi". The Mixamo Entering Car clip (5.45 s) spends its first ~2 s reaching for and pulling a hinged door: only a
+        // scissor door (it lifts by itself) or a car without its own door skips that part.
+        bool zawiasowe = DrzwiZawiasowe;
+        float skip = clip && !zawiasowe ? Mathf.Min(enterSkipSeconds, clip.length * .6f) : 0f;
+        float duration = clip ? Mathf.Clamp(clip.length - skip, .45f, 6f) : TransitionSeconds(clip);
+        float f0 = clip ? skip / clip.length : 0f;
+        float[] biodra = ruch ? ruch.wejscieBiodra : null, obrot = ruch ? ruch.wejscieObrot : null;
+        BraxPojazdRuch.Fazy(biodra, f0, true, out float siadaOd, out float siadaDo);
+        float yawSiedzenia = Yaw(driverSeat.forward);
+        float obrotStart = BraxPojazdRuch.Kat(obrot, f0), obrotKoniec = BraxPojazdRuch.Kat(obrot, 1f);
+        float yawKorzenia = yawSiedzenia - obrotKoniec;                    // the clip's own turn ends facing the seat
+        yield return DoDrzwi(p, doorApproach.position, yawKorzenia + obrotStart);
+        // standing at the door: the hips stay where the rig puts them over the root (the clip turns bones only), so the root's
+        // height decides where the hips are
+        float podloze = t.position.y;
+        float korzenBiodra = hips ? hips.position.y - t.position.y : .95f * Mathf.Max(.01f, worldScale);
+        Vector3 biodraPoziomo = hips ? hips.position - t.position : Vector3.zero; biodraPoziomo.y = 0f;
+        Vector3 startPoziomo = t.position, koniecPoziomo = driverSeat.position - biodraPoziomo;
+        float biodraFotel = driverSeat.position.y;
+        p.clips.CrossFade("EnteringCar", .14f, PlayMode.StopAll);
         if (clip && p.clips["EnteringCar"]) p.clips["EnteringCar"].time = skip;
-        yield return MoveDoor(-65f, .25f);
-        float duration = clip ? Mathf.Clamp(clip.length - skip, .45f, 3.4f) : TransitionSeconds(clip);
-        for (float time = 0; time < duration; time += Time.deltaTime)
+        if (!zawiasowe) yield return MoveDoor(-65f, .25f);                  // scissor: lifts first; no door of its own: nothing
+        bool drzwiOtwarte = !zawiasowe;
+        for (float czas = 0f; czas < duration; czas += Time.deltaTime)
         {
-            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(time / duration));
-            p.transform.position = Vector3.Lerp(start, Vector3.Lerp(door, seatedRoot, t), t);
-            p.transform.rotation = Quaternion.Slerp(startRot, driverSeat.rotation, t);
+            float f = f0 + (1f - f0) * Mathf.Clamp01(czas / duration);
+            if (!drzwiOtwarte && f >= drzwiOtworzOd)
+            {
+                drzwiOtwarte = true;
+                StartCoroutine(MoveDoor(-65f, Mathf.Max(.25f, (drzwiOtworzDo - drzwiOtworzOd) * (clip ? clip.length : 1f))));
+            }
+            // the crossfade into the clip: the root turns as the clip's own turn comes in - the body itself does not spin
+            float yaw = yawKorzenia + obrotStart * (1f - Mathf.Clamp01(czas / .14f));
+            float siad = Gladko(siadaOd, siadaDo, f);
+            float wPoziomie = Gladko(Mathf.Max(f0, siadaOd - .12f), siadaDo, f);
+            float biodraCel = Mathf.Lerp(podloze + korzenBiodra * BraxPojazdRuch.Probka(biodra, f, 1f), biodraFotel, siad);
+            Vector3 poz = Vector3.Lerp(startPoziomo, koniecPoziomo, wPoziomie);
+            poz.y = biodraCel - korzenBiodra;
+            t.SetPositionAndRotation(poz, Quaternion.Euler(0f, yaw, 0f));
+            yield return null;
+        }
+        // into the seat: the Driving clip comes in while the root turns by the clip's own last turn (no spin)
+        // a player without a Driving clip (Patryk if his car moves did not import, 17.11) still drives - only the pose stays
+        var driving = p.clips["Driving"];
+        if (driving != null) { driving.wrapMode = WrapMode.Loop; p.clips.CrossFade("Driving", .3f, PlayMode.StopAll); }
+        for (float czas = 0f; czas < .3f; czas += Time.deltaTime)
+        {
+            t.rotation = Quaternion.Euler(0f, yawKorzenia + obrotKoniec * Mathf.Clamp01(czas / .3f), 0f);
+            if (hips) t.position += driverSeat.position - hips.position;
             yield return null;
         }
         // driverSeat is a HIPS target, not Brax's root/feet target.
         // Parenting the character root directly to the seat put a tall Brax on the roof.
-        p.transform.SetParent(driverSeat, true);
-        p.transform.localRotation = Quaternion.identity;
-        if (hips) p.transform.position += driverSeat.position - hips.position;
-        else p.transform.localPosition = Vector3.zero;
-        // a player without a Driving clip (Patryk if his car moves did not import, 17.11) still drives - only the pose stays
-        var driving = p.clips["Driving"];
-        if (driving != null) { driving.wrapMode = WrapMode.Loop; p.clips.CrossFade("Driving", .18f, PlayMode.StopAll); }
+        t.SetParent(driverSeat, true);
+        t.localRotation = Quaternion.identity;
+        if (hips) t.position += driverSeat.position - hips.position;
+        else t.localPosition = Vector3.zero;
         yield return null;
-        if (hips) p.transform.position += driverSeat.position - hips.position;
+        if (hips) t.position += driverSeat.position - hips.position;
         yield return MoveDoor(0f, .35f);
+        UstawKierownice(p);
         transition = false;
         float hipError = hips ? Vector3.Distance(hips.position, driverSeat.position) : -1f;
         Debug.Log("A1_CAR_BOARDED: original owner car_rev + original Brax Mixamo Driving"
-            + " hipsAnchored=" + (hips != null) + " hipSeatError=" + hipError.ToString("F3") + "m");
+            + " hipsAnchored=" + (hips != null) + " hipSeatError=" + hipError.ToString("F3") + "m door=" + (zawiasowe ? "hinged" : doorHinge ? "scissor" : "none")
+            + " measured=" + (ruch != null) + " sits=" + siadaOd.ToString("F2") + "-" + siadaDo.ToString("F2"));
+    }
+
+    /// <summary>The wheel the hands hold: where the Driving clip puts the hands, a point between them (the wheel's centre) and the
+    /// column's axis toward the chest; the grips turn about it with the steering (BraxPose.Auto reaches them with the arms).</summary>
+    void UstawKierownice(BraxGymPlayer p)
+    {
+        var lewa = Kosc(p.transform, "LeftHand"); var prawa = Kosc(p.transform, "RightHand");
+        var klatka = Kosc(p.transform, "Spine2"); if (!klatka) klatka = Kosc(p.transform, "Spine1");
+        if (!lewa || !prawa || !klatka) { Debug.LogWarning("A1_CAR_WHEEL_HANDS: hand or chest bone missing - the Driving clip's hands stay as they are"); return; }
+        if (!kolo)
+        {
+            kolo = new GameObject("kierownica (dłonie kierowcy)").transform; kolo.SetParent(driverSeat, false);
+            chwytL = new GameObject("chwyt lewy").transform; chwytL.SetParent(kolo, false);
+            chwytP = new GameObject("chwyt prawy").transform; chwytP.SetParent(kolo, false);
+        }
+        Vector3 srodek = (lewa.position + prawa.position) * .5f, os = srodek - klatka.position;
+        if (os.sqrMagnitude < 1e-6f) os = transform.forward;
+        kolo.SetPositionAndRotation(srodek, Quaternion.LookRotation(os.normalized, transform.up));
+        koloSpoczynek = kolo.localRotation;
+        chwytL.position = lewa.position; chwytP.position = prawa.position;
+        var pose = BraxPose.Get(p);
+        pose.Set(BraxPose.Mode.Auto, transform); pose.klip = true; pose.SetGrips(chwytL, chwytP);
     }
 
     bool SafeExit(out Vector3 feet)
@@ -426,26 +558,54 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         control = Vector2.zero;
         speed = 0f;
         var p = driver;
+        var t = p.transform;
+        BraxPose.Get(p).Set(BraxPose.Mode.None, null);                     // the hands let go of the wheel
+        // 5.12 (owner, APK 88): the reverse of getting in - the hips rise from the seat as the legs straighten (the clip's
+        // measured height, BraxPojazdRuch), the body moves out while it stands up, the feet land on the ground at the door; the
+        // root takes the clip's own turn over as Idle comes in (before: a glide out, then a snap to the car's heading)
+        var clip = p.clips.GetClip("ExitingCar");
+        var ruch = p.GetComponentInChildren<BraxPojazdRuch>(true);
+        Transform hips = FindDriverHips(t);
+        float[] biodra = ruch ? ruch.wyjscieBiodra : null, obrot = ruch ? ruch.wyjscieObrot : null;
+        BraxPojazdRuch.Fazy(biodra, 0f, false, out float wstajeOd, out float wstajeDo);
+        float yawSiedzenia = Yaw(driverSeat.forward);
+        float obrotStart = BraxPojazdRuch.Kat(obrot, 0f), obrotKoniec = BraxPojazdRuch.Kat(obrot, 1f);
+        float yawKorzenia = yawSiedzenia - obrotStart;
         yield return MoveDoor(-65f, .35f);
+        t.SetParent(null, true);
+        float korzenBiodra = hips ? hips.position.y - t.position.y : .95f * Mathf.Max(.01f, worldScale);
+        float biodraFotel = hips ? hips.position.y : t.position.y + korzenBiodra;
+        float podloze = spot.y;
+        Vector3 startPoziomo = t.position, koniecPoziomo = spot;
+        float duration = clip ? Mathf.Clamp(clip.length, .45f, 6f) : TransitionSeconds(clip);
         p.clips.CrossFade("ExitingCar", .16f, PlayMode.StopAll);
-        Vector3 from = p.transform.position;
-        float duration = TransitionSeconds(p.clips.GetClip("ExitingCar"));
-        for (float time = 0; time < duration; time += Time.deltaTime)
+        for (float czas = 0f; czas < duration; czas += Time.deltaTime)
         {
-            p.transform.position = Vector3.Lerp(from, spot,
-                Mathf.SmoothStep(0, 1, Mathf.Clamp01(time / duration)));
+            float f = Mathf.Clamp01(czas / duration);
+            float yaw = yawSiedzenia - obrotStart * Mathf.Clamp01(czas / .16f);
+            float wstal = Gladko(wstajeOd, wstajeDo, f);
+            float wPoziomie = Gladko(wstajeOd, Mathf.Min(1f, wstajeDo + .12f), f);
+            float biodraCel = Mathf.Lerp(biodraFotel, podloze + korzenBiodra * BraxPojazdRuch.Probka(biodra, f, 1f), wstal);
+            Vector3 poz = Vector3.Lerp(startPoziomo, koniecPoziomo, wPoziomie);
+            poz.y = biodraCel - korzenBiodra;
+            t.SetPositionAndRotation(poz, Quaternion.Euler(0f, yaw, 0f));
             yield return null;
         }
-        p.transform.SetParent(null, true);
-        p.transform.position = spot;
-        p.transform.rotation = Quaternion.LookRotation(transform.forward, Vector3.up);
+        // standing outside: Idle comes in while the root takes over the clip's last turn (no spin)
+        p.clips.CrossFade("Idle", .3f, PlayMode.StopAll);
+        for (float czas = 0f; czas < .3f; czas += Time.deltaTime)
+        {
+            t.rotation = Quaternion.Euler(0f, yawKorzenia + obrotKoniec * Mathf.Clamp01(czas / .3f), 0f);
+            yield return null;
+        }
+        t.SetPositionAndRotation(spot, Quaternion.Euler(0f, yawKorzenia + obrotKoniec, 0f));
         p.championsCar = null;
         p.body.enabled = true;
-        p.clips.CrossFade("Idle", .16f, PlayMode.StopAll);
         driver = null;
         yield return MoveDoor(0f, .35f);
         transition = false;
-        Debug.Log("A1_CAR_EXITED: original owner Mixamo Exiting Car");
+        Debug.Log("A1_CAR_EXITED: original owner Mixamo Exiting Car measured=" + (ruch != null) +
+                  " stands=" + wstajeOd.ToString("F2") + "-" + wstajeDo.ToString("F2"));
     }
 
     // Called by the EXISTING Reset command and on scene unload; never leave
@@ -457,6 +617,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         if (driver)
         {
             var p = driver;
+            BraxPose.Get(p).Set(BraxPose.Mode.None, null);
             p.transform.SetParent(null, true);
             p.championsCar = null;
             if (p.body) p.body.enabled = true;
@@ -645,5 +806,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
             if (wheel) wheel.localRotation = Quaternion.Euler(wheelAngle, 0, 0);
         foreach (var wheel in steeringWheels)
             if (wheel) wheel.localRotation = Quaternion.Euler(0, yaw, 0);
+        // 5.12: the wheel the hands hold turns with the steering (right = clockwise as the driver sees it)
+        if (kolo) kolo.localRotation = koloSpoczynek * Quaternion.AngleAxis(-steerInput * kierownicaObrot, Vector3.forward);
     }
 }
