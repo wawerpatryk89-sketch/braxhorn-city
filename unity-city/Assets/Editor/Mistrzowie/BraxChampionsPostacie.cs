@@ -6,20 +6,13 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Owner 12.11 01:59-02:33 (Tripo characters): "mają stać pod klubem ... między nimi chodzi. Pod każdym klubem" and "ma się
-// ruszać po mieście ... chodziła, biegała, gesty miała". Global pack braxhorn-sklep-postacie-01 (postacie_01):
-//  * (the five static club girls at the club doors were removed on the owner's word 12.11 11:45: nothing standing still)
-//  * four rigged walkers carry their own baked clips (unity-tools/sklep/postac_animacja.py: Walking, Running, Idle, Taunt,
-//    Warming Up, Head Hit, Hit To Body on their own Mixamo bones) and walk with the city's pedestrian brain
-//    (BraxPieszy: right side of the walkway, stops, gestures, greets, reacts to a hit and runs, turns at the ends) - since
-//    12.11 11:56 only INSIDE THE CASINO (the two in blouses) and ON THE BEACH (the two in bikinis). Legacy Animation,
-//    nothing retargeted at runtime.
+// Animated pedestrians inside the casino use their own baked clips.
 public static class BraxChampionsPostacie
 {
     const string Paczka = "postacie_01", Out = "Assets/PlayableGenerated/Mistrzowie/Postacie";
     static float K => BraxClaudeOsiedle.K;
-    static readonly string[] Chodzace = { "chodzi_czerwona_bluzka", "chodzi_niebieska_bluzka", "chodzi_czarne_bikini", "chodzi_biale_bikini" };
-    static readonly float[] Wzrost = { 1.68f, 1.66f, 1.70f, 1.72f };
+    static readonly string[] Chodzace = { "chodzi_czerwona_bluzka", "chodzi_niebieska_bluzka" };
+    static readonly float[] Wzrost = { 1.68f, 1.66f };
 
     [Serializable] sealed class Meta { public Speed speed_units_per_s; }
     [Serializable] sealed class Speed { public float Walking, Running; }
@@ -29,11 +22,9 @@ public static class BraxChampionsPostacie
         if (!BraxMiastoAssety.Jest(Paczka)) { BraxBuildQuality.Warn("MISTRZOWIE_POSTACIE brak paczki " + Paczka + " (braxhorn-sklep-postacie-01)"); return 0; }
         Directory.CreateDirectory(Out);
         Physics.SyncTransforms();
-        var root = new GameObject("MIASTO MISTRZÓW | postacie (w kasynie i na plaży)").transform;
-        // owner 12.11 11:45-11:56: no standing figures at all; his rigged girls walk ONLY inside the casino and on the beach
-        // ("mają chodzić tylko w kasynie i na plaży") - not on the promenade, not in the aquapark
+        var root = new GameObject("MIASTO MISTRZÓW | postacie (w kasynie)").transform;
         var rnd = new System.Random(1211);
-        int kasyno = 0, plaza = 0;
+        int kasyno = 0;
         // KASYNO WAWER T11 (plot centre 495/465, no rotation): the hall x -37.8..37.8, z -27.8..27.6, twelve gold columns at
         // x +-14.1/+-28.2, z -14/0/14 - four lanes between the column rows, the two girls in blouses twice each
         float[] salaZ = { -21f, -7f, 7f, 21f };
@@ -44,22 +35,8 @@ public static class BraxChampionsPostacie
             for (int i = 0; i <= 12; i++) trasa.Add(Grunt(new Vector3(495f - 33f + i * 5.5f, 0f, 465f + salaZ[k] + (i % 2 == 0 ? 0f : .5f)), 3f));
             if (Chodzaca(root, Chodzace[m], Wzrost[m] + (k >= 2 ? .02f : 0f), trasa.ToArray(), rnd, "kasyno")) kasyno++;
         }
-        // the BEACH (BraxChampionsBeachFurnishings: dry sand from the planted bed at z -161 to the lounger rows beyond
-        // z -185): two lanes on the dry sand, three stretches between the beach-club decks at x 230 and 530 (never across a
-        // deck or a boardwalk), the two girls in bikinis
-        var odcinki = new[] { (112f, 222f), (238f, 522f), (538f, 640f) };
-        float[] plazaZ = { -168.5f, -175.5f };
-        for (int k = 0; k < odcinki.Length * plazaZ.Length; k++)
-        {
-            var (x0, x1) = odcinki[k % odcinki.Length]; float z = plazaZ[(k + k / odcinki.Length) % plazaZ.Length];
-            int m = 2 + (k % 2);                                           // chodzi_czarne_bikini / chodzi_biale_bikini
-            int n = Mathf.Max(2, Mathf.CeilToInt((x1 - x0) / 6f));
-            var trasa = new List<Vector3>();
-            for (int i = 0; i <= n; i++) trasa.Add(Grunt(new Vector3(Mathf.Lerp(x0, x1, i / (float)n), 0f, z + (i % 2 == 0 ? 0f : .7f))));
-            if (Chodzaca(root, Chodzace[m], Wzrost[m] + .01f * (k / 2), trasa.ToArray(), rnd, "plaża")) plaza++;
-        }
-        Debug.Log("MISTRZOWIE_POSTACIE kasyno=" + kasyno + " plaża=" + plaza + " stojące=0 paczka=" + Paczka);
-        return kasyno + plaza;
+        Debug.Log("MISTRZOWIE_POSTACIE kasyno=" + kasyno + " plaża=0 stojące=0 paczka=" + Paczka);
+        return kasyno;
     }
 
     // world point (nominal x,z) on the real ground: the first collider under it, else the paving height
