@@ -89,7 +89,7 @@ class DaneUlozenia(unittest.TestCase):
         if self.d.get("schema_version") == 2:
             # Historic six-strike measurements are validated in setUpClass.
             # The live solver must require relative swept contact.
-            for term in ("Vector3.Lerp(previous,local", "previous.z-local.z", "BraxObozTarczeDane.PrzodTarczy"):
+            for term in ("Vector3.Lerp(previous,local", "previous.z-local.z", "ShieldFace"):
                 self.assertIn(term,self.runtime)
             return
         for c in self.d["ciosy"]:
@@ -102,8 +102,9 @@ class DaneUlozenia(unittest.TestCase):
         """Właściciel 22:35: „deformacje”, „brak ręki”. Każda ręka z tarczą (także garda): dłoń dochodzi do uchwytu,
         ręka nie wchodzi w tułów ani głowę, nie jest złożona ani przeprostowana, ramię nie jest wykręcone."""
         if self.d.get("schema_version") == 2:
-            self.assertIn("reach*.88f",self.runtime)
-            self.assertIn("Vector3.Dot(w-shoulder,front)",self.runtime)
+            self.assertIn("d>reach*.96f",self.runtime)
+            self.assertIn("Quaternion.Angle(a,arm[0].localRotation)>85f",self.runtime)
+            self.assertIn("Vector3.Distance(knuckle.position,grip)<=.025f*K",self.runtime)
             self.assertIn("IKZawias",self.runtime)
             return
         rece = [(c["cios"], k, t) for c in self.d["ciosy"] for k, t in c["tarcze"].items()]
@@ -135,7 +136,7 @@ class DaneUlozenia(unittest.TestCase):
 
     def test_cs_z_garda_i_przysiadem(self):
         if self.d.get("schema_version") == 2:
-            for term in ("guardL", "guardR", "c.przysiad", "PrepareCampStrikes()"):
+            for term in ("UstawJednaTarcze", "gripOK=l&&r", "c.przysiad", "PrepareCampStrikes()"):
                 self.assertIn(term,self.runtime)
             self.assertNotIn("BraxObozTarczeDane.GardaLewa",self.runtime)
             return
@@ -181,8 +182,8 @@ class BlokadaCiala(unittest.TestCase):
 
     def test_gra_trzyma_blokade(self):
         for s in ("if (!GotowaDoCiosu(krok)) return false;",
-                  "ugL=Mathf.MoveTowards(ugL,0f,dt*.6f)",
-                  "IKZawias(k[0], k[1], k[2], s.nadgarstek + cofka, s.lokiec + cofka);",   # ustępuje cała ręka z tarczą
+                  "recoil=Mathf.MoveTowards(recoil,0f,dt*.35f)",
+                  "IKZawias(arm[0],arm[1],arm[2],wrist,elbow);",   # obie dłonie na wspólnej tarczy
                   "Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.time - przejscieOd) / przejscieTrwa))",   # przejście ma koniec
                   "zNyxy = 0f;",
                   "if (trwaAkcja && brax.Klatka < biezacy.klatkaKonca) return;"):   # tarcza zostaje do końca ciosu
@@ -204,8 +205,9 @@ class BlokadaCiala(unittest.TestCase):
                   "BraxObozTarczeDane.WgnNarastanie"):
             self.assertIn(s, w)
         self.assertTrue((OBOZ / "BraxObozWgniecenieTarczy.cs.meta").exists())
-        for s in ("wgniecenie.Uderz(new Vector2(-c.wgn.x, c.wgn.y), c.wgn.z, BraxObozTarczeDane.WgnSigma, c.wgn.w);",
-                  "ugL + .025f * odskokL * (1f - faza) - wysL"):
+        # Historical deformation assets remain intact. The new single shield
+        # uses one shared bounded recoil, not two independent pad deformations.
+        for s in ("recoil=kop?.055f:.035f;", "t.forward*(shieldLocal.z-recoil)", "gripOK=l&&r"):
             self.assertIn(s, self.t)
         self.assertIn("public bool wgnLewa; public Vector4 wgn;", self.cs)
         n = czytaj(TARCZE / "bez_przenikania.py"); self.assertIn("brzeg dołka w Braxie", n)
@@ -232,10 +234,10 @@ class Gra(unittest.TestCase):
     def test_scena_tarcz(self):
         t = czytaj(OBOZ / "BraxObozTarcze.cs")
         for s in ("BraxMinigra.Kombinacja += Kombinacja", "BraxMinigra.RozliczTarcze(this, trafil)", "brax.ZagrajTarcze(c)",
-                  "KontaktZTarcza(biezacy)", "brax.Klatka < biezacy.klatkaKonca", "Quaternion.LookRotation(N, U)",
+                  "KontaktZTarcza(biezacy)", "brax.Klatka < biezacy.klatkaKonca", "Quaternion.LookRotation(t.forward,Vector3.up)",
                   "static void IKZawias(Transform a, Transform b, Transform c, Vector3 cel, Vector3 lokiec)",
-                  "k[2].rotation = Quaternion.LookRotation(-N, U) * Quaternion.Inverse(ukladDloni);",
-                  "BraxObozTarczeDane.Chwyt", "void Przysiad(float h)", "[DefaultExecutionOrder(200)]"):
+                  "Quaternion.LookRotation(-sign*pad.right,pad.up)*Quaternion.Inverse(handFrame)",
+                  "GripX", "void Przysiad(float h)", "[DefaultExecutionOrder(200)]"):
             self.assertIn(s, t)
         z = czytaj(OBOZ / "BraxObozZawodnik.cs")
         self.assertIn("public int Klatka =>", z); self.assertIn("public bool ZagrajTeraz(string id)", z); self.assertIn("public void DoGardy()", z)
