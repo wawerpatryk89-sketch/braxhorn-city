@@ -310,8 +310,11 @@ public static class BraxChampionsFoundation
                 for(int i=0;i<v.Length;i++){v[i]=new Vector3(m.positions[i*3],m.positions[i*3+1],m.positions[i*3+2]);uv[i]=new Vector2(m.uv[i*2],m.uv[i*2+1]);}
                 var tri=m.triangles;
                 // 23.11: the towers' granite forecourts (BraxChampionsWiezowce.Forecourts) are cut out of the lawn exactly, so
-                // the granite never lies on grass in one plane (ZASADY 4.7)
-                if(m.role=="grass"&&BraxChampionsLawnCut.Cut(ref v,ref uv,ref tri,BraxChampionsWiezowce.Forecourts(),K))report.lawnCutMeshes++;
+                // the granite never lies on grass in one plane (ZASADY 4.7).
+                // 5.12 (owner after APK 88: "przed Lotto budynek podłoga migota na zewnątrz spory kawał"): and out of the paving -
+                // the 6 m walks from the sidewalk to every tower door (layout.TOWER_WALKS, paving at .16) lay under the forecourt's
+                // granite, its top at .16 too: 6 x 35.5 m of floor fighting over depth in front of every door (BRAXHORN BET / LOTOTO)
+                if((m.role=="grass"||m.role=="paving")&&BraxChampionsLawnCut.Cut(ref v,ref uv,ref tri,BraxChampionsWiezowce.Forecourts(),K))report.lawnCutMeshes++;
                 mesh.vertices=v;mesh.uv=uv;mesh.triangles=tri;mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
                 if(m.role=="sea"||m.role=="foam"){var b=mesh.bounds;b.Expand(new Vector3(0,.5f,0));mesh.bounds=b;}
                 mesh=Save(mesh,Output+"/Meshes/"+m.id+".asset");

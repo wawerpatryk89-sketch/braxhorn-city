@@ -64,7 +64,15 @@ class Plac(unittest.TestCase):
         self.assertIn("if(t.shape==Shape.Setback)Fountain(", fc)
 
     def test_lawn_cut_in_the_foundation(self):
-        self.assertIn('if(m.role=="grass"&&BraxChampionsLawnCut.Cut(ref v,ref uv,ref tri,BraxChampionsWiezowce.Forecourts(),K))', F)
+        # 5.12 (owner: "przed Lotto budynek podłoga migota na zewnątrz spory kawał"): the paving too - the tower walks
+        # (layout.TOWER_WALKS, paving at .16) lay under the forecourt's granite (top at SiteY .16)
+        self.assertIn('if((m.role=="grass"||m.role=="paving")&&BraxChampionsLawnCut.Cut(ref v,ref uv,ref tri,BraxChampionsWiezowce.Forecourts(),K))', F)
+        lay = (Path(__file__).resolve().parent / "layout.py").read_text(encoding="utf-8")
+        self.assertIn("PAVING_Y=.16", lay)
+        self.assertIn("SiteY=.16f", W)
+        walks = eval(re.search(r"TOWER_WALKS=(\[.*?\])\n", lay).group(1))
+        for x, z, w, d in walks:                                                    # every walk lies inside a forecourt
+            self.assertTrue(597.5 <= z + .01 and z + d <= 633.03 or 347.0 <= z and z + d <= 437.6, (x, z, w, d))
         self.assertIn("mesh.triangles=tri;", F)
         self.assertIn("public static bool Cut(ref Vector3[] v,ref Vector2[] uv,ref int[] tri,List<Vector4> rects,float K)", L)
 
