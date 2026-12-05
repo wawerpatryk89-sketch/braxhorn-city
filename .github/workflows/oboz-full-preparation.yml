@@ -75,15 +75,21 @@ jobs:
           from pathlib import Path
           prod=Path(".github/workflows/oboz-unity-build.yml").read_text()
           pre=Path(".github/workflows/oboz-full-preparation.yml").read_text()
+          def block(source, start, stop):
+              # Match YAML line beginnings, never the marker strings in this Python script.
+              lines=source.splitlines(keepends=True)
+              i=next(i for i,line in enumerate(lines) if line.startswith(start))
+              j=next(j for j,line in enumerate(lines) if j>i and line.startswith(stop))
+              return "".join(lines[i:j])
           start="      # Fails before downloading Unity cache"
           stop="      - name: Rzeczywista scena, trasy i rotacja NPC bez APK"
-          expected=prod[prod.index(start):prod.index(stop)]
-          actual=pre[pre.index(start):pre.index("      - name: Stały podpis APK")]
+          expected=block(prod,start,stop)
+          actual=block(pre,start,"      - name: Stały podpis APK")
           assert expected==actual, "Production preparation changed: synchronize preflight before APK"
           start="      - name: Stały podpis APK"
           stop="      - name: Generowanie sceny i kompilacja tylko obozu"
-          expected=prod[prod.index(start):prod.index(stop)]
-          actual=pre[pre.index(start):pre.index("      - name: Check signing container and prepared animation files")]
+          expected=block(prod,start,stop)
+          actual=block(pre,start,"      - name: Check signing container and prepared animation files")
           assert expected==actual, "Production signing preparation changed"
           print("OBOZ_PRODUCTION_PREPARATION_PARITY=PASS")
           PY
