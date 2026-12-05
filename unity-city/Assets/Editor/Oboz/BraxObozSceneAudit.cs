@@ -681,8 +681,17 @@ public static class BraxObozSceneAudit
             foreach(string id in new[]{"PREFIGHT_IDLE","ADVENTURE_WALK","ENTRY_RUN","LIGHT_PUNCH","DOUBLE_PUNCH","HOOK","UPPERCUT","HEAVY_KICK","LIGHT_KICK"})
                 Require(b.HasClip(id),"Brax original clip "+id);
         }
-        Require(pads.Length==1,"one Thai-pad station");
-        foreach(var p in pads)Require(p.brax && p.nyxa && p.gracz && p.tarczaL && p.tarczaP && p.tarczaL!=p.tarczaP,"two real pads, Brax and Nyxa");
+        Require(pads.Length==1,"one kick-shield station");
+        foreach(var p in pads)
+        {
+            Require(p.brax && p.nyxa && p.gracz && p.tarczaL && p.tarczaP && p.tarczaL!=p.tarczaP,"Brax, Nyxa and original rack equipment/material sources");
+            // Single shield is created at runtime. Scene binding is not grip/contact proof.
+            if(p.tarczaL)
+            {
+                var materials=p.tarczaL.GetComponentsInChildren<Renderer>(true).SelectMany(r=>r.sharedMaterials).Where(m=>m).ToArray();
+                Require(materials.Any(m=>m.name.Contains("skora_czarna")) && materials.Any(m=>m.name.Contains("skora_czerwona")||m.name.Contains("skora_bordo")),"single shield existing leather materials");
+            }
+        }
         foreach(var type in new[]{BraxObozCwiczenie.Rodzaj.Lina,BraxObozCwiczenie.Rodzaj.Drazek,BraxObozCwiczenie.Rodzaj.Skakanka})
         {
             var found=drills.Where(d=>d.rodzaj==type).ToArray();
