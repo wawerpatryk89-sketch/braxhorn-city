@@ -845,7 +845,7 @@ public static class BraxChampionsSalonAuto
         // the zone's wall: black marble from the floor to 4.7 m behind the screen (his picture carries its own KONFIGURATOR:
         // no title over it - owner 17:44 "Tutaj się dubluje napis"; the title only over the catalogue screens without it)
         b.BoxMinMax(marmurCzarny, kx - 4.2f, kx + 4.2f, y, y + 4.7f, BZ0 + Wall, BZ0 + Wall + .03f);
-        BraxKatalog.Laptop(kat, new Vector3(kx, y + 1.05f, 266.5f), Vector3.forward, 1);
+        BraxKatalog.Laptop(kat, new Vector3(kx - .62f, y + 1.05f, 266.55f), Vector3.forward, 1);   // (5.12 beside the configurator's monitor)
         if (Model(R.RoslinaMala, "konfigurator: roślina na ladzie", kx + .85f, y + 1.05f, 266.5f, 0f, false)) Roslin++;
         Donica(b, kx + 4.1f, y, BZ0 + Wall + .42f, .6f, .6f, .62f, 2);                                               // (his picture: a tall plant in a black planter by the screen)
         foreach (float sx in new[] { -.55f, .55f })
@@ -1599,19 +1599,15 @@ public static class BraxChampionsSalonAuto
         float w = KonfW, h = w * KonfPxH / KonfPxW, y0 = y + KonfY0, y1 = y0 + h, zs = BZ0 + Wall + .06f;
         b.BoxMinMax(czern, kx - w * .5f - .04f, kx + w * .5f + .04f, y0 - .04f, y1 + .04f, BZ0 + Wall, zs - .012f);   // the screen's casing
         // (seen from the hall, looking south: the picture's left is at the east)
-        Vector3 P(float px, float py) => new Vector3(kx + w * .5f - px / KonfPxW * w, y1 - py / KonfPxH * h, zs);
-        Vector2 UV(float px, float py) => new Vector2(px / KonfPxW, 1f - py / KonfPxH);
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
-            {
-                if (i == 1 && j == 1) continue;
-                float xa = KonfOtworX[i], xb = KonfOtworX[i + 1], ya = KonfOtworY[j], yb = KonfOtworY[j + 1];
-                b.QuadUV(obraz, P(xa, yb), P(xa, ya), P(xb, ya), P(xb, yb), UV(xa, yb), UV(xa, ya), UV(xb, ya), UV(xb, yb));
-            }
-        var pb = new BraxChampionsMeshBatch();
-        float ox0 = KonfOtworX[1], ox1 = KonfOtworX[2], oy0 = KonfOtworY[1], oy1 = KonfOtworY[2];
-        pb.QuadUV(podglady[0], P(ox0, oy1), P(ox0, oy0), P(ox1, oy0), P(ox1, oy1), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
-        var pt = pb.Build(korzen, "SALON AUTO | konfigurator: podgląd (auto w wybranym lakierze)", Folder, false, K);
+        var pt = ObrazKonfiguratora(b, obraz, podglady[0], new Vector3(kx, (y0 + y1) * .5f, zs), w, "SALON AUTO | konfigurator: podgląd (auto w wybranym lakierze)");
+        // 5.12 (owner: "konfigurator ... że się wyświetla na ścianie i w monitorze"): the same screen on the counter's monitor
+        // (34" 21:9, the picture's own proportion) facing the stools, its PODGLĄD repainted with the wall's; the laptop beside it
+        BraxKatalog.Materials();
+        const float MonW = .80f, MonZ = 266.30f; float monH = MonW * KonfPxH / KonfPxW, monY0 = y + 1.055f + .13f;
+        b.BoxMinMax(BraxKatalog.BlackMatt, kx - MonW * .5f - .008f, kx + MonW * .5f + .008f, monY0 - .02f, monY0 + monH + .008f, MonZ - .028f, MonZ - .004f);   // its bezel and back
+        b.BoxMinMax(BraxKatalog.AluDark, kx - .03f, kx + .03f, y + 1.055f, monY0, MonZ - .07f, MonZ - .04f);                                       // the neck
+        b.BoxMinMax(BraxKatalog.AluDark, kx - .16f, kx + .16f, y + 1.055f, y + 1.063f, MonZ - .16f, MonZ + .04f);                                // the foot
+        var pm = ObrazKonfiguratora(b, obraz, podglady[0], new Vector3(kx, monY0 + monH * .5f, MonZ), MonW, "SALON AUTO | konfigurator: monitor na ladzie, podgląd");
         // the screen's frame for the game: +x = the picture's right (west), +y up
         var ekran = new GameObject("SALON AUTO | konfigurator: ekran (środek obrazu)").transform;
         ekran.SetParent(korzen, false); ekran.position = new Vector3(kx, (y0 + y1) * .5f, zs) * K; ekran.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);
@@ -1626,9 +1622,33 @@ public static class BraxChampionsSalonAuto
             k.pola[i] = Rect.MinMaxRect(KonfPolaX[kol * 2] / KonfPxW, KonfPolaY[rz * 2] / KonfPxH, KonfPolaX[kol * 2 + 1] / KonfPxW, KonfPolaY[rz * 2 + 1] / KonfPxH);
         }
         k.nazwy = (string[])KonfNazwy.Clone(); k.lakiery = (Color[])KonfLakiery.Clone();
-        k.podglad = pt ? pt.gameObject.GetComponentsInChildren<Renderer>(true).FirstOrDefault() : null; k.podglady = podglady;
+        k.podglad = pt; k.podgladMonitor = pm; k.podglady = podglady;
         konfigurator = k;
         return true;
+    }
+
+    /// <summary>His configurator picture as a screen facing the hall (+z): centre c, w wide (the picture's own proportion),
+    /// his picture's left at +x; the 3 x 3 grid round the PODGLĄD cut-out into b, the cut-out its own renderer (returned: its
+    /// material is swapped for the chosen paint).</summary>
+    static Renderer ObrazKonfiguratora(BraxChampionsMeshBatch b, Material obraz, Material podglad, Vector3 c, float w, string nazwa)
+    {
+        float h = w * KonfPxH / KonfPxW;
+        Vector3 P(float px, float py) => new Vector3(c.x + w * .5f - px / KonfPxW * w, c.y + h * .5f - py / KonfPxH * h, c.z);
+        Vector2 UV(float px, float py) => new Vector2(px / KonfPxW, 1f - py / KonfPxH);
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+            {
+                if (i == 1 && j == 1) continue;
+                float xa = KonfOtworX[i], xb = KonfOtworX[i + 1], ya = KonfOtworY[j], yb = KonfOtworY[j + 1];
+                b.QuadUV(obraz, P(xa, yb), P(xa, ya), P(xb, ya), P(xb, yb), UV(xa, yb), UV(xa, ya), UV(xb, ya), UV(xb, yb));
+            }
+        var pb = new BraxChampionsMeshBatch();
+        float ox0 = KonfOtworX[1], ox1 = KonfOtworX[2], oy0 = KonfOtworY[1], oy1 = KonfOtworY[2];
+        pb.QuadUV(podglad, P(ox0, oy1), P(ox0, oy0), P(ox1, oy0), P(ox1, oy1), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+        var t = pb.Build(korzen, nazwa, Folder, false, K);
+        var r = t ? t.gameObject.GetComponentsInChildren<Renderer>(true).FirstOrDefault() : null;
+        if (r) GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0);           // its material is swapped while playing
+        return r;
     }
 
     /// <summary>After the cars stand: the configurator gets its car - the paint's renderers and slots, the camera's view of it.</summary>

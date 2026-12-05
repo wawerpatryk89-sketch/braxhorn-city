@@ -73,7 +73,14 @@ class Obraz(unittest.TestCase):
         self.assertIn("if (i == 1 && j == 1) continue;", SRC)
         self.assertIn("b.QuadUV(obraz, P(xa, yb), P(xa, ya), P(xb, ya), P(xb, yb), UV(xa, yb), UV(xa, ya), UV(xb, ya), UV(xb, yb));", SRC)
         # seen from the hall the picture's left is at the east; the game's frame: +x = the picture's right
-        self.assertIn("Vector3 P(float px, float py) => new Vector3(kx + w * .5f - px / KonfPxW * w, y1 - py / KonfPxH * h, zs);", SRC)
+        self.assertIn("Vector3 P(float px, float py) => new Vector3(c.x + w * .5f - px / KonfPxW * w, c.y + h * .5f - py / KonfPxH * h, c.z);", SRC)
+        # 5.12 (owner: "że się wyświetla na ścianie i w monitorze"): the wall and the counter's monitor are the same picture, both
+        # cut-outs repainted together
+        self.assertIn('var pt = ObrazKonfiguratora(b, obraz, podglady[0], new Vector3(kx, (y0 + y1) * .5f, zs), w,', SRC)
+        self.assertIn('var pm = ObrazKonfiguratora(b, obraz, podglady[0], new Vector3(kx, monY0 + monH * .5f, MonZ), MonW,', SRC)
+        self.assertIn("k.podglad = pt; k.podgladMonitor = pm; k.podglady = podglady;", SRC)
+        self.assertIn("if (podgladMonitor && podglady[wybrany]) podgladMonitor.sharedMaterial = podglady[wybrany];", KONF)
+        self.assertAlmostEqual(float(re.search(r"MonW = ([.\d]+)f", SRC).group(1)) / (1916 / 821), .343, delta=.01)   # 34" 21:9: the picture's proportion
         self.assertIn("ekran.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);", SRC)
         self.assertIn("ekran.position + ekran.right * ((u - .5f) * szer) + ekran.up * ((.5f - v) * wys)", KONF)
         # 1:1, the cut-out as sharp as the picture round it
@@ -150,7 +157,7 @@ class Gra(unittest.TestCase):
         meta = (RT / "BraxChampionsKonfigurator.cs.meta").read_text(encoding="utf-8")
         self.assertRegex(meta, r"guid: [0-9a-f]{32}\n")
         ruch = (ED / "BraxChampionsRuchome.cs").read_text(encoding="utf-8")
-        self.assertIn("foreach (var c in All<BraxChampionsKonfigurator>(scene)) { D(c.samochod); if (c.podglad) D(c.podglad.transform); }", ruch)
+        self.assertIn("foreach (var c in All<BraxChampionsKonfigurator>(scene)) { D(c.samochod); if (c.podglad) D(c.podglad.transform); if (c.podgladMonitor) D(c.podgladMonitor.transform); }", ruch)
 
     def test_the_car_is_the_red_braxhorn_roadster_and_its_paint_is_a_plain_material(self):
         # (owner 17:45 "konfigurator musi się zgadzać z tym, co mamy na stanie"): one of our cars - the garnet roadster

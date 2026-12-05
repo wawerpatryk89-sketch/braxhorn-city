@@ -60,6 +60,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     public string[] nazwy = new string[0];                      // their names
     public Color[] lakiery = new Color[0];                      // the paint each gives the car ([0] is not used: the car's own)
     public Renderer podglad;                                    // the PODGLĄD cut-out
+    public Renderer podgladMonitor;                             // 5.12 the same picture on the counter's monitor: its PODGLĄD
     public Material[] podglady = new Material[0];               // its picture in each paint
     public Renderer[] nadwozie = new Renderer[0];               // the car's paint: the renderer ...
     public int[] gniazda = new int[0];                          // ... and the material slot on it
@@ -225,6 +226,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         if (Ile <= 0) return;
         wybrany = Mathf.Clamp(k, 0, Ile - 1);
         if (podglad && podglady[wybrany]) podglad.sharedMaterial = podglady[wybrany];
+        if (podgladMonitor && podglady[wybrany]) podgladMonitor.sharedMaterial = podglady[wybrany];
         int n = Mathf.Min(nadwozie.Length, gniazda.Length);
         if (wlasny == null || wlasny.Length != n)
         {
