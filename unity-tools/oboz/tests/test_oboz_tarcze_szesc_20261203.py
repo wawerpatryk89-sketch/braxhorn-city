@@ -1,19 +1,24 @@
-"""Pad training source contracts: no Arena pose tables, correct labels, no fake clips."""
+"""Four-strike source contract only; NOT a Unity PlayMode or APK test."""
 from pathlib import Path
 import unittest
 R=Path(__file__).resolve().parents[3]
 A=R/"unity-city/Assets/Oboz"
-class PadsSix(unittest.TestCase):
-    def test_six_slots(self):
+class PadsFour(unittest.TestCase):
+    def test_four_slots(self):
         s=(A/"BraxMinigra.cs").read_text()
         t=(A/"BraxObozTarcze.cs").read_text()
-        for x in ("LEWY PROSTY","PRAWY PROSTY","LEWY HAK","LEWY PODBRÓDKOWY","PRAWY HIGH KICK","PRAWY LOW KICK"):
+        for x in ("LEWY PROSTY","PRAWY PROSTY","PRAWY HIGH KICK","PRAWY LOW KICK"):
             self.assertIn(x,s)
-        for x in ("PRAWY HAK","LEWY LOW KICK"):
+        for x in ("LEWY HAK","LEWY PODBRÓDKOWY","PRAWY HAK","LEWY LOW KICK"):
             self.assertNotIn(x,s)
         self.assertIn("available[i%available.Count]",s)
         self.assertIn("if(!tarcze.DostepnyCios(i))continue;",s)
-        self.assertIn('new[]{"UPPERCUT"}',t)
+        self.assertNotIn('new[]{"UPPERCUT"}',t)
+        self.assertNotIn('new[]{"HOOK"}',t)
+        self.assertIn("LiczbaCiosow=4",t)
+        self.assertIn("ready==LiczbaCiosow",t)
+        self.assertIn("KalibrujPare()",t)
+        self.assertIn("if(!TarczaUstawiona(c)||score>=best)continue;",t)
         self.assertIn('new[]{"HEAVY_KICK"}',t)
         self.assertIn('StrikeBones[i].StartsWith("Right"',t)
         self.assertIn("tarcze.DostepnyCios(i)",s)
