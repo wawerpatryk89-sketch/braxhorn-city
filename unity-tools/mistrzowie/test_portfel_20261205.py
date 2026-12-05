@@ -164,8 +164,9 @@ class AutaIHelikopter(unittest.TestCase):
         sal = src("Editor/Mistrzowie/BraxChampionsSalonAuto.cs")
         self.assertIn("naSprzedaz.Add((a, root, y));", sal)
         self.assertIn("Sprzedawca(g);", sal)
-        for plik, cena in (("coupe_bx10013", "1950000"), ("hyper_bx10017", "4900000"), ("car_918", "6200000"), ("car_mus", "95000")):
+        for plik, cena in (("coupe_bx10013", "1950000"), ("hyper_bx10017", "4900000"), ("titan_bx10015", "690000")):
             self.assertIn('case "' + plik + '": return ' + cena + ';', sal)
+        self.assertNotIn('case "car_', sal)                  # 5.12 only BRAXHORN cars in the salon (none of another make for sale)
         self.assertIn("bay.position = new Vector3((HedgeX1 + .3f + AisleX0) * .5f, Y, Z0 + 1.5f + (i + 2.5f) * BayW) * K;", sal)
         sp = src("Mistrzowie/BraxChampionsSalonSprzedaz.cs")
         self.assertIn("if (!BraxGaraz.Kup(Id(i), nazwy[i], ceny[i])) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return true; }", sp)

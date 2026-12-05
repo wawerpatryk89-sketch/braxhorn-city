@@ -70,7 +70,7 @@ BRAK ŚRODKÓW bez zapłaty, wyciąg 40 operacji, kwota obok MENU (zmiana +/− 
 | bilard | 40 zł / godzinę stołu | `BraxChampionsBilard.cs` |
 | kręgle | 25 zł / gra | `BraxChampionsKregle.cs` |
 | auta przed areną (Revuelto, kolekcja) | wolne do jazdy — tymczasowe auta właściciela | `BraxChampionsCar.cs` |
-| auta salonu BRAXHORN AUTO PREMIUM i KOMIS | kupno przy aucie (KUP), potem własne na zawsze, odbiór na parkingu salonu: BRAXHORN 690 000–4 900 000, KOMIS 95 000 / 6 200 000 / 180 000 | `Claude/Runtime/BraxGaraz.cs`, `BraxChampionsSalonSprzedaz.cs` |
+| auta salonu BRAXHORN AUTO PREMIUM (tylko BRAXHORN) | kupno przy aucie (KUP), potem własne na zawsze, odbiór na parkingu salonu: 690 000–4 900 000 | `Claude/Runtime/BraxGaraz.cs`, `BraxChampionsSalonSprzedaz.cs` |
 | klasyki stajni PRL (wynajem) | za godzinę: Fiat 126p i Trabant 120, Syrena 140, Fiat 125p i Polonez 150, Nysa i Żuk 170, Warszawa 180, Bosna Bar 200, Star 280; tuning +60, milicja +40. Kolejna rozpoczęta godzina w czasie jazdy dolicza się sama, po końcu wynajmu auto wraca do stajni | `Claude/Runtime/BraxGaraz.cs`, `BraxChampionsCar.cs` |
 | przelot helikopterem BRAXHORN | 18 000 zł za lot | `BraxChampionsHelikopter.cs` |
 | hotel Sobczak | 690 zł / doba, karta do jednego pokoju, przedłużenie | `BraxChampionsHotel.cs` |

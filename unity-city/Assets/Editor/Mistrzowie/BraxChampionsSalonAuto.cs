@@ -36,7 +36,7 @@ using W = BraxWnetrzaKit;
 ///     tool chests; the screens and monitors the catalogue's working ones (BraxKatalog).
 ///   - INSIDE, ground (the board's plan): the entrance from the north straight into the double-height atrium - the
 ///     BRAXHORN COUPÉ turning on its black turntable before the door, the reception behind it before a black marble
-///     brand wall; KOMIS / SKUP AUT: the three used cars in a row before its wall; the clients' café (a marble bar, low
+///     brand wall; KOMIS / SKUP AUT: its wall (the buy-back desk; 5.12 only BRAXHORN cars in the salon); the clients' café (a marble bar, low
 ///     tables) and the lounge by the side entrance; BIURA SPRZEDAŻY: two glass offices; the configurator's video wall, the
 ///     wheel wall and the red tool cabinets (STREFA TUNINGU); the car lift and the steel stairs (29 x 18 cm, 28 cm treads)
 ///     to the gallery; SERWIS / ODBIÓR AUTA behind glass (two two-post lifts, a workbench, shelving, its 6 m gate to the
@@ -46,9 +46,9 @@ using W = BraxWnetrzaKit;
 ///     before its black wall, the management's glass office, SALON VIP (a black stone bar wall, two lounges and a 98"
 ///     screen over the atrium), three plinths on the open middle for the cars he is making (MiejscaPietra); 1.1 m glass
 ///     balustrades round every void.
-/// The eight BRAXHORN sports cars (the owner's pack pojazdy_salon_01, real length x K) and KOMIS's three used cars of the
-/// estate collection (public GLBs): on display - not driveable (the A1 car park has the driveable ones); AKCJA at each:
-/// its name and what it is.
+/// The eight BRAXHORN sports cars (the owner's pack pojazdy_salon_01, real length x K) and his three new bodies on the gallery:
+/// on display, each for sale (BraxChampionsSalonSprzedaz) - only BRAXHORN cars (owner 5.12); AKCJA at each: its name and what
+/// it is.
 /// The board's lines of light glow (owner's rule 10.11: the lines on his boards are LED light, red may glow; 30.11 21:07 "ja
 /// już dostarczałem … cały projekt, jak ma wyglądać salon"): white LED lines in the black ceilings, red LED strips (the
 /// fascia's band, the skirtings, the gallery's edge, under the counters), a white LED ring round the turntable; the light
@@ -95,8 +95,8 @@ public static class BraxChampionsSalonAuto
     // (owner 30.11 17:37 "w tym salonie mają być wszystkie Braxhorn, nasze samochody, które mamy stworzone … Wszystkie najlepsze
     // trzeba wstawić"; 17:50 "Tylko te sportowe samochody"): the eight BRAXHORN sports cars of the draft release "Postacie"
     // (his models) from the pack PaczkaAut (unity-tools/mistrzowie/salon: front +z, real metres, tyres on y = 0, nothing
-    // glowing, LOD0 + LOD1 sharing their textures) - the Lamborghini and the two Audis are gone; KOMIS keeps its three
-    // used cars of the estate's collection (a used-car corner sells other makes).
+    // glowing, LOD0 + LOD1 sharing their textures) - the Lamborghini and the two Audis are gone, and (5.12) KOMIS's three used
+    // cars of other makes too: only BRAXHORN cars in the salon.
     // paczka: the owner's pack (else the collection's public GLB); farba: its paint material (the configurator repaints it;
     // none: the paint is in the model's own texture); kola: the part of its four wheels' node names (the configurator puts
     // the code wheels in their place); konfig: the car standing at the configurator (every BRAXHORN model can stand there:
@@ -147,13 +147,9 @@ public static class BraxChampionsSalonAuto
                    osP = 1.753f, osT = -1.681f, kolaX = 1.071f, kolaR = .42f, kolaS = .305f, przeswit = .233f, felga = 2, cal = 21,
                    znaczek = new Vector3(0f, .739f, 2.616f), znaczekN = new Vector3(0f, .778f, .628f),
                    opis = "Pikap z poszerzonym nadwoziem, lakier grafitowy, czarne felgi 21 cali. Robocza nazwa." },
-        // the used cars' row before the KOMIS wall (the board's "Komis / odkup aut": a row of cars along the wall)
-        new Auto { plik = "car_mus", nazwa = "FORD MUSTANG GT ROUSH", dlugosc = 4.61f, x = 1054.5f, z = 280.4f, yaw = 22f,
-                   opis = "Komis: 1996, edycja Jack Roush Stage 3. Sprawdzony, z gwarancją BRAXHORN." },
-        new Auto { plik = "car_918", nazwa = "PORSCHE 918 SPYDER", dlugosc = 4.64f, x = 1058.6f, z = 280.4f, yaw = 22f,
-                   opis = "Komis: hybryda V8, 887 KM, 345 km/h. Egzemplarz kolekcjonerski, z gwarancją BRAXHORN." },
-        new Auto { plik = "car_dc", nazwa = "DODGE CHALLENGER", dlugosc = 5.0f, x = 1062.7f, z = 280.4f, yaw = 22f,
-                   opis = "Komis: V8 HEMI, klasyka muscle car. Skup i sprzedaż." },
+        // 5.12 (owner: "W salonie samochodów ponoć miały być tylko auta Braxhorn"): the three used cars of other makes that stood
+        // before the KOMIS wall (Mustang, 918 Spyder, Challenger - the estate's collection, CC BY-NC-SA) are out of the salon;
+        // the KOMIS / SKUP AUT wall stays (the board's buy-back desk). The models stay in the project (the arena's cars).
     };
     public static readonly List<(string plik, Vector3 p, float yaw, float dlugosc)> Ekspozycja = new List<(string, Vector3, float, float)>();
     public static readonly List<Vector3> Palmy = new List<Vector3>();
@@ -775,7 +771,7 @@ public static class BraxChampionsSalonAuto
             BraxChampionsLetters3D.Text(b, ledBialy, czern, "KOMIS", new Vector3(km, y + 2.7f, kz1 + .01f), 0f, .6f, .04f, .16f, 0f);
             BraxChampionsLetters3D.Text(b, ledBialy, czern, "SKUP AUT", new Vector3(km, y + 2.15f, kz1 + .01f), 0f, .26f, .02f, .22f, 0f);
             b.BoxMinMax(ledCzerwony, km - 2.2f, km + 2.2f, y + 1.9f, y + 2.0f, kz1, kz1 + .02f);
-            W.Akcja("salon_auto_komis", "KOMIS · SKUP AUT", "Auta używane z gwarancją BRAXHORN. Skup aut za gotówkę - wycena na miejscu.", new Vector3(km, y, kz1 + 2.2f) * K);
+            W.Akcja("salon_auto_komis", "KOMIS · SKUP AUT", "Skup aut za gotówkę - wycena na miejscu. W salonie i komisie tylko auta BRAXHORN, używane z gwarancją fabryczną.", new Vector3(km, y, kz1 + 2.2f) * K);
         }
         BraxChampionsLetters3D.Text(b, czern, czern, "BIURA SPRZEDAŻY", new Vector3(1065f, y + 3.6f, BZ0 + Wall + .01f), 0f, .16f, .02f, .16f, 0f);
         // ---- the sales offices (the board's BIURA SPRZEDAŻY), two glass rooms side by side, the way to the stairs behind
@@ -1770,9 +1766,6 @@ public static class BraxChampionsSalonAuto
             case "storm_bx10016": return 890000;
             case "hyper_bx10017": return 4900000;      // the hypercar
             case "titan_bx10015": return 690000;       // the pickup
-            case "car_mus": return 95000;              // KOMIS: a 1996 Mustang
-            case "car_918": return 6200000;            // KOMIS: a collector's 918 Spyder
-            case "car_dc": return 180000;              // KOMIS: a used Challenger
             default: return 990000;
         }
     }

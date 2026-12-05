@@ -166,8 +166,12 @@ class Budynek(unittest.TestCase):
 class Auta(unittest.TestCase):
     def test_six_cars_of_the_collection_unchanged_real_length(self):
         auta = re.findall(r'new Auto \{ plik = "(car_[a-z0-9]+)", nazwa = "([^"]+)", dlugosc = ([0-9.]+)f', SRC)
-        # (owner 30.11 17:37 "w tym salonie mają być wszystkie Braxhorn"): the collection keeps only KOMIS's used cars
-        self.assertEqual([a[0] for a in auta], ["car_mus", "car_918", "car_dc"])
+        # (owner 30.11 17:37 "w tym salonie mają być wszystkie Braxhorn"; 5.12 "W salonie samochodów ponoć miały być tylko auta
+        # Braxhorn"): no car of another make - every car on display is a BRAXHORN
+        self.assertEqual(auta, [])
+        nazwy = re.findall(r'new Auto \{ plik = "[a-z0-9_]+", paczka = PaczkaAut2?, nazwa = "([^"]+)"', SRC)
+        self.assertEqual(len(nazwy), SRC.count("new Auto { plik ="))
+        self.assertTrue(all(n.startswith("BRAXHORN ") for n in nazwy), nazwy)
         bx = re.findall(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = ([0-9.]+)f, x = ([0-9.]+|TurnX)f?, z = ([0-9.]+|TurnZ)f?, yaw = (-?[0-9.]+)f', SRC)
         self.assertEqual(len(bx), 8)
         import json
@@ -188,10 +192,8 @@ class Auta(unittest.TestCase):
         # the far LOD of each but the configurator's car
         self.assertIn('else if (!string.IsNullOrEmpty(a.paczka)) Lod1(root, copy, a);', SRC)
         self.assertIn("grupa.SetLODs(new[] { new LOD(.2f, copy.GetComponentsInChildren<Renderer>(true)), new LOD(.015f, lod.GetComponentsInChildren<Renderer>(true)) });", SRC)
-        # the three used cars in a row before the KOMIS wall (the board's "Komis / odkup aut"), 4.1 m apart, clear of its columns
-        rzad = re.findall(r'plik = "car_(?:mus|918|dc)", nazwa = "[^"]+", dlugosc = [0-9.]+f, x = ([0-9.]+)f, z = ([0-9.]+)f', SRC)
-        self.assertEqual(len(rzad), 3); xs = [float(x) for x, _ in rzad]
-        self.assertTrue(all(1052.4 + 1.3 < x < 1064.8 - 1.3 for x in xs)); self.assertTrue(all(b - a >= 4.0 for a, b in zip(xs, xs[1:])))
+        # the KOMIS / SKUP AUT wall stays (the board's buy-back desk), no other make before it
+        self.assertIn('"KOMIS · SKUP AUT", "Skup aut za gotówkę - wycena na miejscu. W salonie i komisie tylko auta BRAXHORN', SRC)
         # (30.11 23:06: his three new bodies stand on the gallery - test_salon_auta_tripo_20261130.py; no car of the first pack or of KOMIS there)
         self.assertEqual(len(re.findall(r"paczka = PaczkaAut2,[^\n]*pietro = true", SRC)), SRC.count("pietro = true"))
         osiedle = (ROOT / "unity-city/Assets/Editor/Claude/BraxClaudeOsiedleAutaModel.cs").read_text(encoding="utf-8")
