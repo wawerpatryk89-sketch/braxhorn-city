@@ -99,16 +99,31 @@ def bake_jump_rope(rig, name):
 
 
 def main():
-    source, output = map(Path, sys.argv[sys.argv.index("--") + 1:])
+    args = sys.argv[sys.argv.index("--") + 1:]
+    pullup_only = "--pull-up-only" in args
+    source, output = map(Path, [arg for arg in args if arg != "--pull-up-only"])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     with gzip.open(source, "rt") as file:
         rows = json.load(file)["nodes"]
     rig, rest, indices = build_rig(rows)
     bpy.context.scene.render.fps = FPS
     output.mkdir(parents=True, exist_ok=True)
-    for name, move, frames in (("OBOZ_DRAZEK", pull_up, 60), ("OBOZ_LINA", rope_climb, 72)):
-        print(bake(rig, name, move, frames))
-        write_clip(output / (name + ".bytes"), rig, rows, rest, indices, name, frames)
+    exercises = (("OBOZ_DRAZEK", pull_up, 60),) if pullup_only else (
+        ("OBOZ_DRAZEK", pull_up, 60), ("OBOZ_LINA", rope_climb, 72))
+    for name, move, frames in exercises:
+        report = bake(rig, name, move, frames)
+        path = output / (name + ".bytes")
+        write_clip(path, rig, rows, rest, indices, name, frames)
+        print(report)
+        if pullup_only:
+            import hashlib
+            report.update({"clip_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                           "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                           "fps": FPS, "duration_seconds": frames / FPS,
+                           "status": "BAKED_AND_EXPORTED_NOT_PLAYMODE"})
+            (output / "pullup-report.json").write_text(json.dumps(report, indent=2) + "\n")
+    if pullup_only:
+        return
     name = "OBOZ_SKAKANKA"
     frames = bake_jump_rope(rig, name)
     write_clip(output / (name + ".bytes"), rig, rows, rest, indices, name, frames)
