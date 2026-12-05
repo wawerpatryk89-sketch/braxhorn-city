@@ -38,6 +38,9 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     public static int Wczytane { get; private set; }
     public static int Bledy { get; private set; }
     public static int Razem { get; private set; }
+    /// <summary>5.12 areas kept in while something of theirs is out in the world (a car bought in the salon and driven off:
+    /// it uses the salon's models - BraxChampionsSalonSprzedaz)</summary>
+    public static readonly System.Collections.Generic.HashSet<string> Trzymane = new System.Collections.Generic.HashSet<string>();
     /// <summary>nothing left to read (review mode: every area is in or has failed)</summary>
     public static bool Spokoj { get; private set; }
 
@@ -104,7 +107,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
             o.odleglosc = Wszystko ? 0f : Mathf.Sqrt(d2);
             float zasieg = start ? Mathf.Min(o.wczytaj, StartPromien) : o.wczytaj;
             if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && (doWczytania == null || o.odleglosc < doWczytania.odleglosc)) doWczytania = o;
-            if (o.wczytany && o.odleglosc > o.zwolnij && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
+            if (o.wczytany && o.odleglosc > o.zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
         }
         Spokoj = doWczytania == null;
         if (start)

@@ -262,7 +262,7 @@ public static class BraxChampionsSalonAuto
         Szyldy(b);
         b.Build(g, "SALON AUTO | bryła i wnętrze", Folder, true, K);
         Trojkaty = b.Triangles;
-        KolZKodu = 0;
+        KolZKodu = 0; naSprzedaz.Clear(); kolaKodu.Clear();
         foreach (var a in Auta)
         {
             try { KolaZKodu(g, a); }
@@ -280,6 +280,7 @@ public static class BraxChampionsSalonAuto
             catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_MODEL " + a.nazwa + ": " + e.Message); }
         }
         PodlaczKonfigurator();
+        Sprzedawca(g);
         int palm = PalmyNaPlacu(g);
         Swiatla();
         W.Zapisz("mistrzowie_salon_auto");
@@ -1444,6 +1445,7 @@ public static class BraxChampionsSalonAuto
         float y = a.pietro ? FFL1 + Podest : a.obrotnica ? FFL0 + TurnH : FFL0 + Podest;
         var root = new GameObject("SALON AUTO | " + a.nazwa + " | koła z kodu").transform;
         root.SetParent(g, false); root.position = new Vector3(a.x, y, a.z) * K; root.rotation = Quaternion.Euler(0f, a.yaw, 0f);
+        kolaKodu[a.plik] = root;                                                       // 5.12 the bought car takes them along
         int cal = a.cal > 0 ? a.cal : 20;
         var opony = BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, a.kolaR, a.kolaS, new[] { cal });
         var felgi = new List<Renderer>(); var gumy = new List<Renderer>();
@@ -1744,7 +1746,59 @@ public static class BraxChampionsSalonAuto
             BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_LAKIER no material \"" + a.farba + "\" on " + a.plik + ": the screen works, this model keeps its paint");
         if (konfModel) { root.gameObject.SetActive(false); return true; }
         W.Akcja("salon_auto_" + a.plik, a.nazwa, a.nazwa + " - " + a.opis, (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(-1.9f, 0f, .4f)) * K);
+        naSprzedaz.Add((a, root, y));
         return true;
+    }
+
+    // 5.12 (owner: "Auto Braxhorn ... też płatne i to sporo"; "w salonie nie ma tych aut ... one stoją przed areną tymczasowo"):
+    // every car on display is FOR SALE - KUP at its right side (its description stays at its left), the price below; the bought
+    // car waits on its own bay of the customers' car park, west row, nose to the aisle (BraxChampionsSalonSprzedaz)
+    static readonly List<(Auto a, Transform root, float y)> naSprzedaz = new List<(Auto, Transform, float)>();
+    static readonly Dictionary<string, Transform> kolaKodu = new Dictionary<string, Transform>();
+    public static long Cena(Auto a)
+    {
+        switch (a.plik)
+        {
+            case "coupe_bx10013": return 1950000;      // the star on the turntable: a mid-engined coupé
+            case "roadster_bx10009": return 1450000;
+            case "gt6_bx10007": return 1250000;
+            case "s2_spider_bx10008": return 1650000;
+            case "l8_bx10011": return 1150000;         // the flagship saloon
+            case "graphite_bx10014": return 1350000;
+            case "metalik_bx10010": return 1480000;
+            case "shooting_bx10012": return 1100000;
+            case "storm_bx10016": return 890000;
+            case "hyper_bx10017": return 4900000;      // the hypercar
+            case "titan_bx10015": return 690000;       // the pickup
+            case "car_mus": return 95000;              // KOMIS: a 1996 Mustang
+            case "car_918": return 6200000;            // KOMIS: a collector's 918 Spyder
+            case "car_dc": return 180000;              // KOMIS: a used Challenger
+            default: return 990000;
+        }
+    }
+    static void Sprzedawca(Transform g)
+    {
+        int n = naSprzedaz.Count; if (n == 0) return;
+        var s = g.gameObject.AddComponent<BraxChampionsSalonSprzedaz>();
+        s.auta = new Transform[n]; s.kolaKodu = new Transform[n]; s.nazwy = new string[n]; s.pliki = new string[n]; s.opisy = new string[n];
+        s.kolaWzor = new string[n]; s.ceny = new long[n]; s.punkty = new Vector3[n]; s.odbior = new Transform[n];
+        for (int i = 0; i < n; i++)
+        {
+            var (a, root, y) = naSprzedaz[i];
+            s.auta[i] = root; s.kolaKodu[i] = kolaKodu.TryGetValue(a.plik, out var kk) ? kk : null;
+            s.nazwy[i] = a.nazwa; s.pliki[i] = a.plik; s.opisy[i] = a.opis ?? ""; s.kolaWzor[i] = a.kola ?? ""; s.ceny[i] = Cena(a);
+            s.punkty[i] = (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(1.9f, 0f, .4f)) * K;
+            var bay = new GameObject("SALON AUTO | odbiór kupionego auta " + (i + 3) + " | " + a.nazwa).transform; bay.SetParent(g, false);
+            bay.position = new Vector3((HedgeX1 + .3f + AisleX0) * .5f, Y, Z0 + 1.5f + (i + 2.5f) * BayW) * K;
+            bay.rotation = Quaternion.Euler(0f, 90f, 0f);
+            s.odbior[i] = bay;
+        }
+        s.skala = K;
+        s.silnikBieg = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineIdleAudio);
+        s.silnikNiskie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineRevAudio);
+        s.silnikWysokie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineHighAudio);
+        Debug.Log("MISTRZOWIE_SALON_SPRZEDAZ cars=" + n + " bays west row 3.." + (n + 2) + " (owner 5.12: the salon's cars for sale)");
+        naSprzedaz.Clear(); kolaKodu.Clear();
     }
 
     static int PalmyNaPlacu(Transform g)

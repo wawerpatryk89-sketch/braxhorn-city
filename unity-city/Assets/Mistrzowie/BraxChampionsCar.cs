@@ -140,10 +140,9 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
                 : "WYSIĄDŹ · AUTO BRAXHORN";
         if (transition || !doorApproach) return "";
         if ((position - doorApproach.position).sqrMagnitude > interactionRadius * interactionRadius) return "";
-        // 5.12 (owner: "Auto Braxhorn ... też płatne i to sporo", "kupno samochodów"): a car not bought yet is offered for its
-        // price (BraxGaraz, paid from BraxPortfel); a bought one is the player's for good
-        return BraxGaraz.Ma(gameObject.name) ? "WSIĄDŹ · " + BraxGaraz.Model(gameObject.name)
-            : "KUP · " + BraxGaraz.Model(gameObject.name) + " · " + BraxPortfel.Kwota(BraxGaraz.Cena(gameObject.name));
+        // 5.12 the car's own model on the button (the arena's cars are the owner's for driving; the salon's are bought there:
+        // BraxChampionsSalonSprzedaz)
+        return "WSIĄDŹ · " + BraxGaraz.Model(gameObject.name);
     }
 
     public bool Wykonaj(Vector3 position)
@@ -161,13 +160,6 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         }
         if (transition || (position - doorApproach.position).sqrMagnitude > interactionRadius * interactionRadius)
             return false;
-        if (!BraxGaraz.Ma(gameObject.name))
-        {
-            // 5.12 the purchase: one AKCJA buys it (the price on the button), the next one gets in
-            if (BraxGaraz.Kup(gameObject.name)) BraxChampionsGry.Pokaz("KUPIONE · " + BraxGaraz.Model(gameObject.name) + " · " + BraxPortfel.Kwota(BraxGaraz.Cena(gameObject.name)) + " · AUTO JEST TWOJE", 3.5f);
-            else BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f);
-            return true;
-        }
         var player = FindAnyObjectByType<BraxGymPlayer>();
         if (!player || !player.body || !player.clips || !player.cityWorld ||
             player.cityWorld.area != "mistrzowie" || player.seat || player.vessel ||

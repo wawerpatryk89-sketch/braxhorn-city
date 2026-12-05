@@ -118,27 +118,36 @@ class Platne(unittest.TestCase):
 
 
 class AutaIHelikopter(unittest.TestCase):
-    """Owner 5.12: "Auto Braxhorn i helikopter przelot też płatne i to sporo"."""
+    """Owner 5.12: "Auto Braxhorn i helikopter przelot też płatne i to sporo"; "w salonie nie ma tych aut, co wymieniłeś, one
+    stoją przed areną tymczasowo dla mnie do poruszania się"."""
 
-    def test_cars_are_bought_before_driving(self):
+    def test_arena_cars_are_free_to_drive(self):
         car = src("Mistrzowie/BraxChampionsCar.cs")
-        self.assertIn('"KUP · " + BraxGaraz.Model(gameObject.name) + " · " + BraxPortfel.Kwota(BraxGaraz.Cena(gameObject.name))', car)
-        body = car[car.index("public bool Wykonaj(Vector3 position)"):]
-        self.assertLess(body.index("if (!BraxGaraz.Ma(gameObject.name))"), body.index("StartCoroutine(Board(player));"))
+        self.assertIn('return "WSIĄDŹ · " + BraxGaraz.Model(gameObject.name);', car)
+        self.assertNotIn("BraxGaraz.Kup(", car)
+        self.assertNotIn("BraxPortfel", car)
 
-    def test_model_names_and_market_prices(self):
+    def test_salon_cars_for_sale_and_delivered_to_its_car_park(self):
+        sal = src("Editor/Mistrzowie/BraxChampionsSalonAuto.cs")
+        self.assertIn("naSprzedaz.Add((a, root, y));", sal)
+        self.assertIn("Sprzedawca(g);", sal)
+        for plik, cena in (("coupe_bx10013", "1950000"), ("hyper_bx10017", "4900000"), ("car_918", "6200000"), ("car_mus", "95000")):
+            self.assertIn('case "' + plik + '": return ' + cena + ';', sal)
+        self.assertIn("bay.position = new Vector3((HedgeX1 + .3f + AisleX0) * .5f, Y, Z0 + 1.5f + (i + 2.5f) * BayW) * K;", sal)
+        sp = src("Mistrzowie/BraxChampionsSalonSprzedaz.cs")
+        self.assertIn("if (!BraxGaraz.Kup(Id(i), nazwy[i], ceny[i])) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return true; }", sp)
+        self.assertIn("var kopia = Instantiate(src.gameObject, bay.position, bay.rotation);", sp)      # shared meshes, main scene
+        self.assertIn("kopia.SetActive(false);", sp)
+        self.assertLess(sp.index("var car = kopia.AddComponent<BraxChampionsCar>();"), sp.index("kopia.SetActive(true);"))
+        self.assertIn("BraxChampionsObszary.Trzymane.Add(gameObject.scene.name);", sp)
+        self.assertIn("!Trzymane.Contains(o.scena)", src("Mistrzowie/BraxChampionsObszary.cs"))
+        self.assertIn("void Start() { for (int i = 0; i < auta.Length; i++) if (BraxGaraz.Ma(Id(i))) Dostarcz(i); }", sp)
+
+    def test_garage_keeps_them(self):
         g = src("Claude/Runtime/BraxGaraz.cs")
-        for k, c in (("REVUELTO", "2900000L"), ("918", "6500000L"), ("R8", "890000L"), ("CHALLENGER", "360000L"), ("POLONEZ", "45000L")):
-            self.assertIn('("' + k + '", ' + c + ')', g)
-        self.assertIn('if (n.StartsWith("A1 | ORIGINAL estate sports car", StringComparison.Ordinal)) return "LAMBORGHINI REVUELTO";', g)
-        for prefix in ('"A1 | KOLEKCJA | "', '"KLASYK | "', '"STAJNIA PRL | "'):
-            self.assertIn(prefix, g)
-        # the generators' root names these prefixes are read from
-        self.assertIn('Prefix = "A1 | KOLEKCJA | "', src("Editor/Mistrzowie/BraxChampionsKolekcjaAut.cs"))
-        self.assertIn('new GameObject("KLASYK | " + m.nazwa', src("Editor/Mistrzowie/BraxChampionsKlasyki.cs"))
-        self.assertIn('new GameObject("STAJNIA PRL | " + a.nazwa', src("Editor/Mistrzowie/BraxChampionsStajniaAuta.cs"))
-        self.assertIn('RootName = "A1 | ORIGINAL estate sports car for Brax', src("Editor/Mistrzowie/BraxChampionsCarBuilder.cs"))
-        self.assertIn('if (!BraxPortfel.Zaplac(c, "zakup auta · " + m)) return false;', g)
+        self.assertIn("public static bool Kup(string id, string model, long cena)", g)
+        self.assertIn('if (!BraxPortfel.Zaplac(cena, "zakup auta · " + model)) return false;', g)
+        self.assertIn('"SALON KUPIONE | "', g)
 
     def test_helicopter_flight_paid(self):
         h = src("Mistrzowie/BraxChampionsHelikopter.cs")
@@ -146,6 +155,12 @@ class AutaIHelikopter(unittest.TestCase):
         body = h[h.index("public bool Wykonaj(Vector3 position)"):]
         self.assertLess(body.index("BraxPortfel.Zaplac(CenaPrzelotu"), body.index("StartCoroutine(Wsiadz(p));"))
 
+    def test_sale_component_own_guid(self):
+        g = re.search(r"guid: ([0-9a-f]{32})", src("Mistrzowie/BraxChampionsSalonSprzedaz.cs.meta")).group(1)
+        for meta in A.rglob("*.meta"):
+            if meta.name == "BraxChampionsSalonSprzedaz.cs.meta":
+                continue
+            self.assertNotIn("guid: " + g, meta.read_text(encoding="utf-8", errors="ignore"), str(meta))
 
 
 class Hotel(unittest.TestCase):
