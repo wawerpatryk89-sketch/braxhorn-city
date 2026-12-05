@@ -221,7 +221,7 @@ class BlokadaCiala(unittest.TestCase):
 class Gra(unittest.TestCase):
     def test_minigra_tarcze(self):
         m = czytaj(OBOZ / "BraxMinigra.cs")
-        self.assertIn("public enum Rodzaj { Rytm, Sila, Refleks, Tarcze }", m)
+        self.assertIn("public enum Rodzaj { Rytm, Sila, Refleks, Tarcze, Seria, Trasa }", m)
         self.assertIn("public static event Action<int, int> Kombinacja;", m)
         self.assertIn("public static event Action<int, int, bool> Cios;", m)
         self.assertIn('if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }', m)

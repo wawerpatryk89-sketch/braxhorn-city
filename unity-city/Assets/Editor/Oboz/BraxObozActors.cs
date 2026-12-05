@@ -68,6 +68,7 @@ public static class BraxObozActors
             var miejsca = new System.Collections.Generic.List<BraxObozMiejsceWalki>();
             foreach (var arena in info.arenas.Where(a => a))
             {
+                arena.enabled = false; // Only the camp fight registers an interaction.
                 arena.player = player; arena.progress = progress; arena.opponent = null; arena.trainingRoutine = null;
                 string nazwa = arena.label == "OKTAGON" ? "OKTAGON" : arena.label.ToUpperInvariant();
                 miejsca.Add(Miejsce(info.transform, nazwa, arena.transform.position, arena.transform.eulerAngles.y, arena.halfSize.x * .9f, arena.halfSize, false, walka, player));

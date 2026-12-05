@@ -62,8 +62,18 @@ public static partial class BraxObozEnvironment
     {
         void Place(string item,float x,float z,float yaw=0f)
         {
-            Optional("oryginalne urządzenie "+item,()=>
-                BraxObozGymEquipment.Place(gym,item,new Vector3(x,.22f,z),yaw));
+            Optional("oryginalne urządzenie "+item,()=>{
+                var equipment=BraxObozGymEquipment.Place(gym,item,new Vector3(x,.22f,z),yaw);
+                string nazwa=item=="bench_press"?"WYCISKANIE":item=="exercise_bike"?"ROWER STACJONARNY":
+                    item=="abdominal_bench"?"BRZUSZKI":item=="kettlebell_1"?"KETTLEBELL":item=="dumbbell_1"?"HANTLE":null;
+                if(nazwa==null || !equipment)return;
+                var geometry=equipment.GetComponent<BraxObozEquipmentGeometry>();
+                if(!geometry.TryMeasureBounds(out var bounds))return;
+                var point=new GameObject("Trening · "+nazwa);
+                point.transform.SetParent(equipment,true);point.transform.position=bounds.center;
+                var station=point.AddComponent<BraxObozTrainingStation>();
+                station.label=nazwa;station.footprint=new Vector2(4f,4f)*K;
+            });
         }
         Place("bench_press",-7.5f,-3.5f);
         Place("loaded_weight_rack",0,-3.5f);

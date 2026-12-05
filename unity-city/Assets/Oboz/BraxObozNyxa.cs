@@ -74,7 +74,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
             if (blisko && d.sqrMagnitude > .04f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-dt * 4f));
         }
-        Graj(HasClip("PREFIGHT_IDLE")?"PREFIGHT_IDLE":"IDLE",dt,false);
+        Graj(HasClip("IDLE")?"IDLE":"PREFIGHT_IDLE",dt,false);
     }
 
     // ---------------- polecenia trenera: bieg na miejsce, trening w cieniu ----------------
@@ -146,7 +146,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(kier), 1f - Mathf.Exp(-dt * 10f));
         bool bieg = vm > 2f;
         string cel = bieg ? (HasClip("ENTRY_RUN") ? "ENTRY_RUN" : HasClip("RUN") ? "RUN" : "IDLE")
-            : HasClip("ADVENTURE_WALK") ? "ADVENTURE_WALK" : HasClip("WALK_FORWARD") ? "WALK_FORWARD" : "IDLE";
+            : HasClip("ADVENTURE_WALK") ? "ADVENTURE_WALK" : "IDLE";
         float tempo = cel == "ENTRY_RUN" || cel == "RUN" ? vm / naturalnyBieg : cel == "ADVENTURE_WALK" ? vm / naturalnyChod : 1f;
         Graj(cel, dt, false, Mathf.Clamp(tempo, .5f, 1.6f));
     }
@@ -185,6 +185,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         poza.transform.localPosition=Vector3.zero;
         poza.transform.localRotation=Quaternion.identity;
         poza.transform.localScale=campRigScale;
+        WyrownajKierunek(cel);
         if(cios&&campTime>=clip.length){jednorazowa=null;akcja=null;}
     }
 
@@ -252,6 +253,11 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         poza.transform.localPosition=Vector3.zero;
         poza.transform.localRotation=Quaternion.identity;
         poza.transform.localScale=campRigScale;
+        WyrownajKierunek(cel);
+    }
+
+    void WyrownajKierunek(string cel)
+    {
         // Align the actual imported skeleton, not only its GameObject.
         if(!campPadFacing.TryGetValue(cel,out var facing))
         {

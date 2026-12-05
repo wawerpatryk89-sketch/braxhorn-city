@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "clearances": [
+    {"id": "tarcze-piec-par", "x": 16, "z": -54, "width": 28, "depth": 17},
     {
       "id": "pavilion",
       "x": 0,

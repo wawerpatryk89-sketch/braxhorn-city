@@ -217,6 +217,9 @@ public static class BraxObozBuild
             if (roots.SelectMany(r => r.GetComponentsInChildren<BraxGymPlayer>(true)).Count() != 1 ||
                 roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).Count() != 1)
                 BraxBuildQuality.Warn("Obóz wymaga jednego gracza i jednej kamery — raport tylko do odbioru");
+            var belt = roots.SelectMany(r => r.GetComponentsInChildren<BraxObozBieznia>(true)).SingleOrDefault();
+            if (!belt || !belt.gracz || !belt.brax || !belt.monitor || belt.screenWidth <= 0f || belt.beltLength <= 0f)
+                throw new InvalidOperationException("OBÓZ: zapisana scena nie ma grywalnej bieżni z monitorem.");
             var campInfo=roots.SelectMany(r => r.GetComponentsInChildren<BraxObozSceneInfo>(true)).Single();
             // Serialization safety: Unity previously emitted 14 missing-script
             // warnings for the river and the Android player crashed while

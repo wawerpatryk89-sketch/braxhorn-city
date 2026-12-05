@@ -45,6 +45,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     {
         if (Zaslona) return true;
         if (BraxMinigra.TarczeTrwaja) return BraxMinigra.DotykTarcz(p);
+        if (BraxMinigra.TrasaTrwa) return BraxMinigra.DotykTrasy(p);
         if (BraxMinigra.Trwa) return true;
         if (BraxObozBieznia.Trwa) return BraxObozBieznia.ZajmujeDotyk(p);
         if (BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) return true;

@@ -66,7 +66,7 @@ public static class BraxObozBiezniaBudowa
             if(belt==null){Debug.LogError("BRAX_CAMP_TREADMILL belt surface not measured");continue;}
             Vector3 axis=belt.width>belt.height?belt.right:belt.up;
             var panel=patches.Where(p=>p.center.y>belt.center.y+.45f*K&&p.normal.y>.05f&&p.Fill>.70f&&Mathf.Min(p.width,p.height)>.12f*K&&Mathf.Max(p.width,p.height)<.85f*K&&
-                Mathf.Abs(Vector3.Dot(p.center-belt.center,axis))>Mathf.Max(belt.width,belt.height)*.24f&&Vector3.Dot(p.normal,belt.center-p.center)>0f)
+                Mathf.Abs(Vector3.Dot(p.center-belt.center,axis))>Mathf.Max(belt.width,belt.height)*.24f&&Vector3.Dot(p.normal,Vector3.ProjectOnPlane(belt.center-p.center,Vector3.up))>0f)
                 .OrderByDescending(p=>p.area).FirstOrDefault();
             if(panel==null){Debug.LogError("BRAX_CAMP_TREADMILL monitor surface not measured");continue;}
             if(Vector3.Dot(axis,panel.center-belt.center)<0f)axis=-axis;

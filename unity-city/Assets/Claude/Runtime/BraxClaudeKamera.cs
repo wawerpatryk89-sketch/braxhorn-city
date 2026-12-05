@@ -21,17 +21,19 @@ public class BraxClaudeKamera : MonoBehaviour
     public float daleko = .25f, blisko = .15f, wejscie = .05f, wyjscie = .25f, cienie = 60f;
     Camera cam;
     bool przyScianie;
+    BraxObozGrafika grafikaObozu;
 
     void Awake()
     {
         cam = GetComponent<Camera>();
+        grafikaObozu = GetComponent<BraxObozGrafika>();
         QualitySettings.shadowProjection = ShadowProjection.StableFit;
         if (QualitySettings.shadowDistance < cienie) QualitySettings.shadowDistance = cienie;
     }
 
     void LateUpdate()
     {
-        if (!cam) return;
+        if (!cam || (grafikaObozu && grafikaObozu.isActiveAndEnabled)) return;
         float t = Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad), a = cam.aspect;
         float rog = daleko * Mathf.Sqrt(1f + t * t + t * t * a * a);          // odległość rogu bliskiej płaszczyzny od kamery
         przyScianie = Physics.CheckSphere(transform.position, rog + (przyScianie ? wyjscie : wejscie), ~(1 << 8), QueryTriggerInteraction.Ignore);

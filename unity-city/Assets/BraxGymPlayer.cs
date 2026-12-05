@@ -161,6 +161,12 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     public static bool AutoCamera=true;
     public const float AutoCameraDelay=1.5f;
+    public void SkoczNaTorze()
+    {
+        if(!BraxMinigra.TrasaTrwa || paused || !body || !body.enabled || !body.isGrounded || vertical>0f)return;
+        vertical=Mathf.Sqrt(2f*18f*1.05f*BraxObozZawodnik.K);
+        ruchy?.Polecenie("jump");
+    }
     public void Command(string key)
     {
         if(!ready)return;
@@ -350,7 +356,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             pierwszaKlatkaKameryObozu=false;
         }
         if(ruchy==null)UpdateCamera(Mathf.Min(Time.deltaTime,.1f));
-        else if(!ruchy.Przejete)
+        else if(!ruchy.Przejete && !BraxObozBieznia.Trwa && !BraxObozCwiczenie.Trwa)
         {
             float dt = Mathf.Min(Time.deltaTime,.1f);
             if(!kameraTarcz && !paused && BraxObozWahadlo.KameraCwiczenia(this,out var cel,out var bok))
@@ -442,7 +448,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!kameraTarcz)AutoYaw(dt,snap);
         Vector3 want=autoGracza?autoGracza.CelKamery:transform.position+Vector3.up*cameraTargetHeight;
         if(kameraTarcz)want+=celKameryTarcz;
-        cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
+        float previousHeight=cameraTarget.y;
+        cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));
+        if(ruchy!=null && !kameraTarcz && !snap && body && body.isGrounded)
+            cameraTarget.y=Mathf.Lerp(previousHeight,want.y,1f-Mathf.Exp(-dt*4f));   // build 14: lekkie opóźnienie za postacią (10/s)
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
         float viewDistance=autoGracza?BraxKameraStandard.Auto(autoGracza.Predkosc):distance;
         Vector3 offset=new Vector3(Mathf.Sin(ya)*Mathf.Cos(pi),Mathf.Sin(pi),Mathf.Cos(ya)*Mathf.Cos(pi))*viewDistance;
@@ -535,9 +544,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         camNear=-1f;camPrevOk=false;joyHeld=false;
         distance=Mathf.Max(5.8f,defaultCameraDistance+1.2f);
         celKameryTarcz=przod*.9f;
-        // Start behind Brax; manual orbit stays available during pad training.
+        // Three-quarter side view shows the striking limb and pad; manual orbit stays available during pad training.
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
-        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+15f;
+        yaw=Quaternion.LookRotation(-przod).eulerAngles.y+62f;
         pitch=12f;
         cameraTarget=transform.position+Vector3.up*cameraTargetHeight+celKameryTarcz;
         UpdateCamera(1f);

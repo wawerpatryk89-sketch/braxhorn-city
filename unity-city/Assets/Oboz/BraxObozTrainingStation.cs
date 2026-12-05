@@ -22,7 +22,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         var R = BraxMinigra.Rodzaj.Rytm; var S = BraxMinigra.Rodzaj.Sila; var F = BraxMinigra.Rodzaj.Refleks;
         var si = BraxStatystyki.Stat.Sila; var ko = BraxStatystyki.Stat.Kondycja; var te = BraxStatystyki.Stat.Technika; var od = BraxStatystyki.Stat.Odpornosc;
         // siłowe najpierw: „PRZECIĄGANIE LINY” to siła, nie liny do falowania
-        if (n.Contains("OPON") || n.Contains("SAŃ") || n.Contains("SANIE") || n.Contains("BALI") || n.Contains("PRZECIĄGANIE"))
+        if (n.Contains("OPON") || n.Contains("SAŃ") || n.Contains("SANIE") || n.Contains("WYCISKANIE") || n.Contains("HANTLE") || n.Contains("KETTLEBELL") || n.Contains("BRZUSZKI") || n.Contains("BALI") || n.Contains("PRZECIĄGANIE"))
             return new Plan { rodzaj = S, stat = si, drugi = od, punkty = 7 };
         // TARCZE (1.12 noc): dwa ciosy z wołania trenera w tarcze tajskie trzymane przez Nyxę (BraxObozTarcze)
         if (n.Contains("TARCZE") || n.Contains("ŁAPY")) return new Plan { rodzaj = BraxMinigra.Rodzaj.Tarcze, stat = te, drugi = ko, punkty = 7 };
@@ -44,6 +44,40 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         return (i > 0 ? n.Substring(0, i) : n).ToUpperInvariant();
     }
 
+    public struct Seria
+    {
+        public string pierwszy, drugi;
+        public float praca, powrot;
+        public int cykle;
+        public Seria(string a,string b,float t,float u,int n)
+        {pierwszy=a;drugi=b;praca=t;powrot=u;cykle=n;}
+    }
+
+    public static Seria Program(string nazwa)
+    {
+        string n=(nazwa??"").ToUpperInvariant();
+        if(n.Contains("OPON")) return new Seria("PODWAŻ","PRZETOCZ",1.3f,.65f,6);
+        if(n.Contains("SAŃ")) return new Seria("LEWA NOGA","PRAWA NOGA",.7f,.7f,12);
+        if(n.Contains("BALI")) return new Seria("PODNIEŚ","ODŁÓŻ",1.25f,1.8f,6);
+        if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","PRZECHWYĆ",.85f,.55f,10);
+        if(n.Contains("PORĘCZ")) return new Seria("OPUŚĆ","WYPCHNIJ",1.25f,.9f,8);
+        if(n.Contains("LINY TRENINGOWE")) return new Seria("LEWA FALA","PRAWA FALA",.54f,.54f,14);
+        if(n.Contains("SKOKI")) return new Seria("WYBICIE","LĄDOWANIE",.85f,.65f,8);
+        if(n.Contains("DRABINKA")) return new Seria("LEWA STOPA","PRAWA STOPA",.52f,.52f,15);
+        if(n.Contains("STOPNIE")) return new Seria("WEJDŹ","ZEJDŹ",.8f,.75f,10);
+        if(n.Contains("ROZGRZEWKA")) return new Seria("ROZCIĄGNIJ","ROZLUŹNIJ",1.6f,1f,6);
+        if(n.Contains("ROWER")) return new Seria("LEWY PEDAŁ","PRAWY PEDAŁ",.55f,.55f,18);
+        if(n.Contains("WYCISKANIE")) return new Seria("OPUŚĆ SZTANGĘ","WYCIŚNIJ",1.4f,.9f,8);
+        if(n.Contains("BRZUSZKI")) return new Seria("UNIEŚ TUŁÓW","OPUŚĆ",.85f,1.15f,10);
+        if(n.Contains("HANTLE")) return new Seria("UGNIJ","WYPROSTUJ",.9f,1.2f,10);
+        if(n.Contains("KETTLEBELL")) return new Seria("WYMACH","POWRÓT",.7f,.8f,12);
+        return default;
+    }
+    static readonly Vector3[] Skrzynie={new Vector3(1,.532f,-2.2f),new Vector3(1,.682f,0),new Vector3(1,.832f,2.2f),new Vector3(-.6f,.07f,0)};
+    static readonly Vector3[] Plotki={new Vector3(-3.8f,.08f,0),new Vector3(-1.5f,.08f,0),new Vector3(1f,.08f,0),new Vector3(3.8f,.08f,0),new Vector3(4.15f,.08f,2.4f),new Vector3(2.7f,.08f,2.4f),new Vector3(.9f,.08f,2.4f),new Vector3(-.9f,.08f,2.4f),new Vector3(-2.7f,.08f,2.4f),new Vector3(-4.15f,.08f,2.4f)};
+    Seria program;
+    void Awake(){program=Program(label);}
+
     void OnEnable() { BraxInterakcje.Dodaj(this); }
     void OnDisable() { BraxInterakcje.Usun(this); if (exercising) BraxMinigra.Przerwij(); exercising = false; }
     bool Nearby(Vector3 p)
@@ -58,7 +92,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         if (!player || !player.ready || player.Paused || BraxObozArena.AnyActive || !Nearby(p))return "";
         if (exercising || BraxMinigra.Trwa || BraxObozWahadlo.Trwa || BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWalka.Trwa) return "";
         // Stanowisko jest dostępne, gdy ćwiczenie odbywa się w świecie gry.
-        if (Zaplanuj(label).rodzaj != BraxMinigra.Rodzaj.Tarcze) return "";
+        if (program.cykle==0 && Zaplanuj(label).rodzaj != BraxMinigra.Rodzaj.Tarcze) return "";
         return "TRENUJ · "+Krotko(label);           // energia widoczna stale pod pigułką ZAWODNIK
     }
     public bool Wykonaj(Vector3 p)
@@ -74,7 +108,10 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         // Animacja treningowa tylko, jeśli istnieje kompatybilny klip — brak klipu nie wykrzywia szkieletu.
         if (player.clips && player.clips["Training"]!=null)
             player.clips.CrossFade("Training",.18f,PlayMode.StopAll);
-        BraxMinigra.Rozpocznij(plan.rodzaj,Krotko(label),wynik=>Wynik(plan,wynik));
+        if(label.StartsWith("SKOKI NA SKRZYNIE")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Skrzynie,true,wynik=>Wynik(plan,wynik));
+        else if(label.StartsWith("DRABINKA I PŁOTKI")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Plotki,false,wynik=>Wynik(plan,wynik));
+        else if(program.cykle>0) BraxMinigra.RozpocznijSerie(program,Krotko(label),wynik=>Wynik(plan,wynik));
+        else BraxMinigra.Rozpocznij(plan.rodzaj,Krotko(label),wynik=>Wynik(plan,wynik));
         return true;
     }
     void Wynik(Plan plan,float wynik)
@@ -91,7 +128,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         if (!exercising)return;
         if (!BraxMinigra.Trwa) { exercising=false; return; }          // przerwana przyciskiem PRZERWIJ
-        if (!player || player.Paused || (!BraxMinigra.TarczeTrwaja && !Nearby(player.transform.position)))
+        if (player && player.Paused) return;
+        if (!player || (!BraxMinigra.TarczeTrwaja && !BraxMinigra.TrasaTrwa && !Nearby(player.transform.position)))
         {
             exercising=false;
             BraxMinigra.Przerwij();

@@ -682,12 +682,18 @@ def szyld_premium(s, g, c, d, szer, wys, y_dol, tekst, naglowek="BRAXHORN", kami
     return przod, r, yaw_t
 
 
-def stanowisko(s, g, z, nazwa, opis, szer=10.0, gl=8.0, mata="guma"):
-    c = np.array([PLAC_X, 0, z])
+def stanowisko(s, g, z, nazwa, opis, szer=10.0, gl=8.0, mata="guma", x=PLAC_X):
+    c = np.array([x, 0, z])
     bx_dol(s, g + "/podloze", "kamien_plyta", c - UP * .02, (szer, .06, gl))
     bx_dol(s, g + "/podloze", mata, c + UP * .04, (szer - .5, .03, gl - .5))
     for e in (-1, 1):
-        bal(s, g + "/obrzeze", c + np.array([-szer / 2 + .12, .1, e * (gl / 2 - .12)]), c + np.array([szer / 2 - .12, .1, e * (gl / 2 - .12)]), .1, 10)
+        # North and south entrances open directly into the west walking lane.
+        spans = [(-szer / 2 + .12, szer / 2 - .12)]
+        if g == "zadania/tarcze":
+            spans = [(-szer / 2 + .12, -5.3), (-2.1, szer / 2 - .12)]
+        for left, right in spans:
+            edge = e * (gl / 2 - .12)
+            bal(s, g + "/obrzeze", c + np.array([left, .1, edge]), c + np.array([right, .1, edge]), .1, 10)
         bal(s, g + "/obrzeze", c + np.array([e * (szer / 2 - .12), .1, -gl / 2 + .12]), c + np.array([e * (szer / 2 - .12), .1, gl / 2 - .12]), .094, 10)
     # Tablica od strony obozu (zachód) — premium (1.12 wieczór): stalowe słupy na kamiennych cokołach, płyta z orzecha,
     # pas bordo „ZADANIE n”, złote litery, daszek. Spód płyty 2,4 m (nad głową Braxa 1,85 m). Napis w grze = akcja
@@ -1081,9 +1087,14 @@ def rekawica(g, kol="skora_czerwona"):
 def tarcze(s, g, c):
     """Stanowisko TARCZE I ŁAPY: podest z matą trenera, stalowy stojak na sprzęt z hakami (łapy, tarcze tajskie,
     tarcza do kopnięć, rękawice). Łapy wiszą najniżej — Nyxa zdejmuje je na trening z Braxem."""
-    bx_dol(s, g, "deski_podest", c + np.array([-.8, .07, 0]), (5.0, .12, 5.0))
-    bx_dol(s, g, "mata_bordo", c + np.array([-.8, .19, 0]), (4.7, .03, 4.7))       # mata trenera (nie biała)
-    p = c + np.array([3.35, .07, 0])                                              # stojak: oś wzdłuż z, przodem na zachód
+    # Five independently usable 6 x 6 m surfaces with walking lanes.
+    for index, (dx, dz) in enumerate(((0, 0), (-7.4, -3.7), (-7.4, 3.7), (7.4, -3.7), (7.4, 3.7))):
+        centre = c + np.array([dx, 0, dz])
+        bx_dol(s, g, "deski_podest", centre + UP * .07, (6.2, .12, 6.2))
+        bx_dol(s, g, "mata_bordo", centre + UP * .19, (6, .03, 6))
+        PUNKTY["akcje"].append({"id": "zadania/tarcze/para_" + str(index + 1),
+                                "pos": (centre + UP * .22).tolist(), "punkt": True})
+    p = c + np.array([11.4, .07, 0])
     W = np.array([-1., 0, 0])
     for e in (-1.25, 1.25):
         bx_dol(s, g, "stal_czarna", p + np.array([0, 0, e]), (.5, .03, .08))                 # stopa
@@ -1117,10 +1128,10 @@ def tarcze(s, g, c):
     for z in (-.7, -.45):                                                         # para rękawic na półce
         wstaw(s, rekawica(g + "/rekawice", "skora_czarna"), baza_obrotu(UP, np.array([-1., 0, 0])), p + np.array([-.08, .53, z]))
     # miejsca treningu z łapami: Nyxa na wschodniej części maty przodem na zachód, Brax naprzeciw
-    m = c + np.array([-.8, .22, 0])
+    m = c + UP * .22
     PUNKTY["akcje"].append({"id": "zadania/tarcze/nyxa", "pos": [round(float(v), 4) for v in m + np.array([.7, 0, 0])], "punkt": True})
     PUNKTY["akcje"].append({"id": "zadania/tarcze/brax", "pos": [round(float(v), 4) for v in m + np.array([-.7, 0, 0])], "punkt": True})
-    rekwizyty(s, g, c, "recznik_bordo")
+    rekwizyty(s, g, c + np.array([-3.55, 0, -2.55]), "recznik_bordo")
 
 
 def wspinaczka(s, g, c):
@@ -1202,7 +1213,10 @@ def rekwizyty_placu(s):
 
 def plac_zadan(s):
     for kid, z, nazwa, opis, fn in ZADANIA:
-        c = stanowisko(s, "zadania/" + kid, z, nazwa, opis)
+        if kid == "tarcze":
+            c = stanowisko(s, "zadania/" + kid, -54, nazwa, opis, szer=25, gl=15, x=16)
+        else:
+            c = stanowisko(s, "zadania/" + kid, z, nazwa, opis)
         fn(s, "zadania/" + kid + "/sprzet", c)
     rekwizyty_placu(s)
 

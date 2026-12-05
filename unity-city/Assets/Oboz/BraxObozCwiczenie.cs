@@ -43,6 +43,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     public int PomylkiSkakanki=>pomylkiSkakanki;
     bool prosbaZejscia;
     int cykleLiny;
+    float dystansUjecia;
     Vector3 pozycjaPowrotu, pozycjaCwiczenia, przesuniecieKamery, kierunek;
     Quaternion orientacjaKamery;
     float yawPowrotu, czas, wzrostCyklu, warstwaPodloza;
@@ -241,6 +242,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         }
         if (gracz.view)
         {
+            dystansUjecia=0f;
             // Each station chooses its own shot; never inherit a random walking angle.
             float K = BraxObozZawodnik.K;
             Vector3 bok = Vector3.Cross(Vector3.up, kierunek).normalized;
@@ -761,7 +763,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             }
             if(Physics.SphereCast(target,.16f,offset.normalized,out var hit,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
                 offset=offset.normalized*Mathf.Max(.6f,hit.distance-.12f);
-            kam.position=target+offset;
+            float available=offset.magnitude;
+            dystansUjecia=dystansUjecia<=0f ? available : Mathf.Min(available,dystansUjecia+3.5f*Time.deltaTime);
+            kam.position=target+offset.normalized*dystansUjecia;
             kam.rotation=Quaternion.LookRotation(target-kam.position);
         }
     }

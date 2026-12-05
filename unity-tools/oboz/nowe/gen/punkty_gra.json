@@ -1013,9 +1013,9 @@
   {
    "id": "zadania/tarcze/tablica/naglowek",
    "pos": [
-    46.198,
+    2.698,
     3.2425,
-    -21.0
+    -54.0
    ],
    "napis": "ZADANIE 6",
    "tylko": true,
@@ -1033,9 +1033,9 @@
   {
    "id": "zadania/tarcze/tablica",
    "pos": [
-    46.21,
+    2.71,
     2.7525,
-    -21.0
+    -54.0
    ],
    "napis": "TARCZE I ŁAPY|Z TRENEREM",
    "tylko": true,
@@ -1053,9 +1053,9 @@
   {
    "id": "zadania/tarcze",
    "pos": [
-    52.0,
-    0.0,
-    -21.0
+    16,
+    0,
+    -54
    ],
    "napis": "TARCZE I ŁAPY Z TRENEREM",
    "opis": "kombinacje na łapach i tarczach thai — Technika",
@@ -1063,11 +1063,61 @@
    "czesc": "zadania"
   },
   {
+   "id": "zadania/tarcze/para_1",
+   "pos": [
+    16.0,
+    0.22,
+    -54.0
+   ],
+   "punkt": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/para_2",
+   "pos": [
+    8.6,
+    0.22,
+    -57.7
+   ],
+   "punkt": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/para_3",
+   "pos": [
+    8.6,
+    0.22,
+    -50.3
+   ],
+   "punkt": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/para_4",
+   "pos": [
+    23.4,
+    0.22,
+    -57.7
+   ],
+   "punkt": true,
+   "czesc": "zadania"
+  },
+  {
+   "id": "zadania/tarcze/para_5",
+   "pos": [
+    23.4,
+    0.22,
+    -50.3
+   ],
+   "punkt": true,
+   "czesc": "zadania"
+  },
+  {
    "id": "zadania/tarcze/nyxa",
    "pos": [
-    51.9,
+    16.7,
     0.22,
-    -21.0
+    -54.0
    ],
    "punkt": true,
    "czesc": "zadania"
@@ -1075,9 +1125,9 @@
   {
    "id": "zadania/tarcze/brax",
    "pos": [
-    50.5,
+    15.3,
     0.22,
-    -21.0
+    -54.0
    ],
    "punkt": true,
    "czesc": "zadania"
@@ -1825,9 +1875,9 @@
    "id": "lapa_l",
    "grupa": "sprzet_lapa_l",
    "pos": [
-    55.165,
+    27.215,
     0.88,
-    -21.3
+    -54.3
    ],
    "przod": [
     -1.0,
@@ -1845,9 +1895,9 @@
    "id": "lapa_p",
    "grupa": "sprzet_lapa_p",
    "pos": [
-    55.165,
+    27.215,
     0.88,
-    -20.7
+    -53.7
    ],
    "przod": [
     -1.0,
@@ -1865,9 +1915,9 @@
    "id": "tarcza_p",
    "grupa": "sprzet_tarcza_p",
    "pos": [
-    55.225,
+    27.275,
     1.065,
-    -21.9
+    -54.9
    ],
    "przod": [
     -1.0,
@@ -1885,9 +1935,9 @@
    "id": "tarcza_l",
    "grupa": "sprzet_tarcza_l",
    "pos": [
-    55.225,
+    27.275,
     1.065,
-    -20.1
+    -53.1
    ],
    "przod": [
     -1.0,

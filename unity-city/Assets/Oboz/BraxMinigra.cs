@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public sealed class BraxMinigra : MonoBehaviour
 {
-    public enum Rodzaj { Rytm, Sila, Refleks, Tarcze }
+    public enum Rodzaj { Rytm, Sila, Refleks, Tarcze, Seria, Trasa }
 
     static BraxMinigra instancja;
     public static bool Trwa => instancja && instancja.aktywna;
@@ -80,6 +80,101 @@ public sealed class BraxMinigra : MonoBehaviour
         instancja.Start2(rodzaj, tytul, koniec);
     }
 
+    public static bool TrasaTrwa => Trwa && instancja.rodzaj==Rodzaj.Trasa;
+    Transform stacjaTrasy;
+    Vector3[] trasa;
+    float czasTrasy,limitTrasy;
+    bool skokiNaSkrzynie;
+    public static void RozpocznijTrase(Transform stacja,string nazwa,Vector3[] punkty,bool skrzynie,Action<float> zakoncz)
+    {
+        Rozpocznij(Rodzaj.Trasa,nazwa,zakoncz);
+        instancja.stacjaTrasy=stacja;instancja.trasa=punkty;instancja.cel=punkty.Length*2;
+        instancja.czasTrasy=0f;instancja.limitTrasy=skrzynie?60f:45f;instancja.skokiNaSkrzynie=skrzynie;
+    }
+    Vector3 CelTrasy => stacjaTrasy.position+stacjaTrasy.rotation*(trasa[proby%trasa.Length]*BraxObozZawodnik.K);
+    void KrokTrasy()
+    {
+        if(!gracz || !stacjaTrasy){Przerwij();return;}
+        czasTrasy+=Time.deltaTime;
+        if(czasTrasy>=limitTrasy){Zakoncz();return;}
+        Vector3 d=gracz.transform.position-CelTrasy;
+        float promien=skokiNaSkrzynie?.36f:.55f;
+        if(d.x*d.x+d.z*d.z>Mathf.Pow(promien*BraxObozZawodnik.K,2f))return;
+        if(skokiNaSkrzynie && (!gracz.body.isGrounded || Mathf.Abs(d.y)>.15f*BraxObozZawodnik.K))return;
+        proby++;trafione++;
+        if(proby==cel)Zakoncz();
+    }
+    static Rect PrzerwijTraseRect()
+    {
+        var safe=BraxGui.BezpiecznyProstokat();float s=Mathf.Min(Screen.width,Screen.height);
+        return new Rect(safe.xMax-s*.27f,safe.yMin+s*.02f,s*.25f,s*.08f);
+    }
+    static Rect SkokTrasyRect()
+    {
+        var safe=BraxGui.BezpiecznyProstokat();float s=Mathf.Min(Screen.width,Screen.height);
+        return new Rect(safe.xMax-s*.34f,safe.yMax-s*.19f,s*.31f,s*.15f);
+    }
+    public static bool DotykTrasy(Vector2 p)=>TrasaTrwa && (BraxDotyk.W(p,PrzerwijTraseRect()) || BraxDotyk.W(p,SkokTrasyRect()));
+    void RysujTrase(float s)
+    {
+        if(!gracz || !gracz.view || !stacjaTrasy)return;
+        var safe=BraxGui.BezpiecznyProstokat();
+        var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
+        var naglowek=new Rect(safe.center.x-s*.5f,safe.yMin+s*.02f,s,s*.1f);
+        BraxGui.Pigulka(naglowek,BraxGui.Panel);
+        BraxGui.Napis(naglowek,tytul+" · "+trafione+"/"+cel+" · "+Mathf.CeilToInt(limitTrasy-czasTrasy)+" s",styl,BraxGui.Biel);
+        Vector3 ekran=gracz.view.WorldToScreenPoint(CelTrasy+Vector3.up*.12f);
+        float x=ekran.z>0f?ekran.x:(ekran.x<Screen.width*.5f?safe.xMax:safe.xMin);
+        x=Mathf.Clamp(x,safe.xMin+s*.1f,safe.xMax-s*.1f);
+        float y=Mathf.Clamp(Screen.height-ekran.y,safe.yMin+s*.18f,safe.yMax-s*.22f);
+        var znak=new Rect(x-s*.08f,y-s*.038f,s*.16f,s*.076f);
+        BraxGui.Pigulka(znak,BraxGui.AkcentCiemny);
+        BraxGui.Napis(znak,(proby+1).ToString(),styl,Color.white);
+        if(Przycisk(SkokTrasyRect(),"SKOCZ",BraxGui.Ciemny,s))gracz.SkoczNaTorze();
+        if(Przycisk(PrzerwijTraseRect(),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
+    }
+    BraxObozTrainingStation.Seria seria;
+    float czasFazy;
+    bool drugaFaza => (proby & 1)!=0;
+    float DlugoscFazy => drugaFaza ? seria.powrot : seria.praca;
+    const float OknoSerii=.22f;
+    public static void RozpocznijSerie(BraxObozTrainingStation.Seria program,string nazwa,Action<float> zakoncz)
+    {
+        Rozpocznij(Rodzaj.Seria,nazwa,zakoncz);
+        instancja.seria=program;instancja.cel=program.cykle*2;instancja.czasFazy=0f;
+    }
+    void OcenFaze(bool trafienie)
+    {
+        if(trafienie)trafione++;
+        proby++;czasFazy=0f;
+        Pokaz(trafienie?"DOBRZE!":"STRATA TEMPA");
+        if(proby>=cel)Zakoncz();
+    }
+
+    void RysujSerie(float s)
+    {
+        Rect safe=BraxGui.BezpiecznyProstokat();
+        var top=new Rect(safe.center.x-s*.46f,safe.yMin+s*.02f,s*.92f,s*.2f);
+        BraxGui.Pigulka(top,BraxGui.Panel);
+        var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
+        BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),tytul+" · "+(1+proby/2)+"/"+seria.cykle,styl,BraxGui.Biel);
+        var bar=new Rect(top.x+s*.06f,top.y+s*.085f,top.width-s*.12f,s*.038f);
+        float koniec=DlugoscFazy+OknoSerii;
+        float start=Mathf.Clamp01((DlugoscFazy-OknoSerii)/koniec);
+        BraxGui.Prostokat(bar,BraxGui.Ciemny);
+        BraxGui.Prostokat(new Rect(bar.x+bar.width*start,bar.y,bar.width*(1-start),bar.height),Color.green);
+        BraxGui.Prostokat(new Rect(bar.x+bar.width*Mathf.Clamp01(czasFazy/koniec)-2f,bar.y,4f,bar.height),Color.white);
+        BraxGui.Napis(new Rect(top.x,top.y+s*.13f,top.width,s*.055f),czasFazy<.25f&&proby>0?komunikat:"WCIŚNIJ W ZIELONYM POLU",styl,BraxGui.Biel);
+        for(int i=0;i<2;i++)
+        {
+            bool druga=i==1;
+            var pole=new Rect(druga?safe.xMax-s*.39f:safe.xMin+s*.03f,safe.yMax-s*.18f,s*.36f,s*.14f);
+            if(Przycisk(pole,druga?seria.drugi:seria.pierwszy,druga==drugaFaza?BraxGui.AkcentCiemny:BraxGui.Ciemny,s))
+            {OcenFaze(druga==drugaFaza && Mathf.Abs(czasFazy-DlugoscFazy)<=OknoSerii);return;}
+        }
+        if(Przycisk(new Rect(safe.xMax-s*.27f,safe.yMin+s*.02f,s*.25f,s*.08f),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
+    }
+
     public static void Przerwij()
     {
         if (instancja && instancja.aktywna) { instancja.aktywna = false; instancja.koniec = null; BraxSport.Pokaz("TRENING PRZERWANY", 2f); Zakonczona?.Invoke(-1f); }
@@ -122,7 +217,13 @@ public sealed class BraxMinigra : MonoBehaviour
             return;
         }
         float t = Time.unscaledTime;
-        if (rodzaj == Rodzaj.Rytm)
+        if(rodzaj==Rodzaj.Trasa){KrokTrasy();return;}
+        if(rodzaj==Rodzaj.Seria)
+        {
+            czasFazy+=Time.unscaledDeltaTime;
+            if(czasFazy>DlugoscFazy+OknoSerii)OcenFaze(false);
+        }
+        else if (rodzaj == Rodzaj.Rytm)
         {
             faza += Time.unscaledDeltaTime * (1.1f + trafione * .08f);              // coraz szybciej
             if (proby >= cel) Zakoncz();
@@ -241,6 +342,8 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         if (!aktywna || (gracz && gracz.Paused)) return;
         float s = Mathf.Min(Screen.width, Screen.height);
+        if(rodzaj==Rodzaj.Trasa){RysujTrase(s);return;}
+        if(rodzaj==Rodzaj.Seria){RysujSerie(s);return;}
         if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }
         var panel = Kompakt ? new Rect(Screen.width * .5f - s * .46f, s * .02f, s * .92f, s * .34f)
                             : new Rect(Screen.width * .5f - s * .46f, Screen.height * .5f - s * .34f, s * .92f, s * .6f);

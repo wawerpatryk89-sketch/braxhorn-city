@@ -42,7 +42,7 @@ class RuchKamera(unittest.TestCase):
     def test_zaslona_wczytywania(self):
         self.assertIn("if (!zawodnik.Gotowy) return true;", self.p)
         self.assertIn("if (Zaslona) { RysujZaslone(); return; }", self.p)
-        self.assertRegex(self.p, r"if \(Zaslona\) return true;\s*if \(BraxMinigra\.TarczeTrwaja\) return BraxMinigra\.DotykTarcz\(p\);\s*if \(BraxMinigra\.Trwa\) return true;")
+        self.assertRegex(self.p, r"if \(Zaslona\) return true;\s*if \(BraxMinigra\.TarczeTrwaja\) return BraxMinigra\.DotykTarcz\(p\);\s*if\s*\(BraxMinigra\.TrasaTrwa\)\s*return BraxMinigra\.DotykTrasy\(p\);\s*if \(BraxMinigra\.Trwa\) return true;")
         self.assertIn('"WCZYTUJĘ ZAWODNIKÓW"', self.p)
         self.assertIn('"BŁĄD DANYCH BRAXA"', self.p)                                  # błąd danych widać, gra się nie wiesza po cichu
         self.assertIn("GUI.depth = -5;", self.p)                                    # nad HUD, pod menu pauzy (−10)

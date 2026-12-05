@@ -19,7 +19,7 @@ class Camp56(unittest.TestCase):
         self.assertNotIn("ObozArenaWidok.Przesuniecie",s)
         self.assertIn("poza.transform.localPosition = Vector3.up * rawGround[id]",s)
     def test_pad_side_camera_and_bag_hit(self):
-        self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+15f",src("BraxGymPlayer.cs"))
+        self.assertIn("Quaternion.LookRotation(-przod).eulerAngles.y+62f",src("BraxGymPlayer.cs"))
         g=src("BraxGymPlayer.cs")
         self.assertIn("if(!kameraTarcz)AutoYaw(dt,snap);",g)
         self.assertNotIn("if(!kameraTarcz && direction.sqrMagnitude",g)

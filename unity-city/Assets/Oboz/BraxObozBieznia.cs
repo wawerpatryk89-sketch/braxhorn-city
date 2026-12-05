@@ -31,7 +31,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     bool InTempo=>running&&Mathf.Abs(runnerSpeed-beltSpeed)<=PaceTolerance;
     float Pace01(float speed)=>Mathf.Clamp01(speed/MaxSpeed);
     Vector3 exit;
-    bool running;
+    bool running, widokMonitora;
     const float K=BraxObozZawodnik.K;
     Vector3 Center=>transform.TransformPoint(beltCenter);
     Vector3 Forward=>transform.TransformDirection(beltForward).normalized;
@@ -115,7 +115,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         if(!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
         exit=p;brax.WrocDoSwobodnegoRuchu();
         gracz.TravelTo(Center+Vector3.up*.015f*K,Quaternion.LookRotation(-Forward).eulerAngles.y);
-        active=this;brax.NaBiezni=true;brax.BezPrzesuniecia=true;gracz.body.enabled=false;
+        active=this;widokMonitora=false;brax.NaBiezni=true;brax.BezPrzesuniecia=true;gracz.body.enabled=false;
         running=false;beltSpeed=runnerSpeed=seconds=metres=kcal=position=targetBeltSpeed=stageRemaining=matchedSeconds=phase=0f;stage=0;
         beltMat.mainTextureOffset=Vector2.zero;UpdateMonitor();return true;
     }
@@ -215,7 +215,15 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         if(active!=this||!gracz||!gracz.view||gracz.Paused)return;
         Vector3 target=Center+Forward*.2f*K+Vector3.up*.85f*K;
         Vector3 offset=(-Forward*2.7f+Right*1.9f+Vector3.up*1.35f)*K;
-        if(Physics.SphereCast(target,.15f,offset.normalized,out var wall,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
+        if(widokMonitora)
+        {
+            target=transform.TransformPoint(screenCenter);
+            Vector3 normal=-Vector3.Cross(transform.TransformDirection(screenRight),transform.TransformDirection(screenUp)).normalized;
+            float tan=Mathf.Tan(gracz.view.fieldOfView*Mathf.Deg2Rad*.5f);
+            float distance=Mathf.Max(screenHeight,screenWidth/Mathf.Max(.1f,gracz.view.aspect))*.7f/Mathf.Max(.1f,tan);
+            offset=normal*Mathf.Max(distance,gracz.view.nearClipPlane+.15f);
+        }
+        else if(Physics.SphereCast(target,.15f,offset.normalized,out var wall,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
             offset=offset.normalized*Mathf.Max(.7f,wall.distance-.1f);
         gracz.view.transform.position=Vector3.Lerp(gracz.view.transform.position,target+offset,1f-Mathf.Exp(-Time.deltaTime*10f));
         gracz.view.transform.LookAt(target);
@@ -224,9 +232,10 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     {
         if(!active)return false;
         var r=BraxGui.BezpiecznyProstokat();float h=Mathf.Min(Screen.width,Screen.height);
-        return BraxDotyk.W(p,new Rect(r.xMax-h*.32f,r.yMax-h*.17f,h*.28f,h*.12f))||
+        return BraxDotyk.W(p,MonitorButton(r,h)) || BraxDotyk.W(p,new Rect(r.xMax-h*.32f,r.yMax-h*.17f,h*.28f,h*.12f))||
             (!active.running&&BraxDotyk.W(p,new Rect(r.xMax-h*.32f,r.yMin+h*.03f,h*.28f,h*.09f)));
     }
+    static Rect MonitorButton(Rect r,float h) => new Rect(r.xMax-h*.32f,r.yMin+h*.15f,h*.28f,h*.09f);
     void OnGUI()
     {
         if(active!=this||gracz.Paused)return;
@@ -249,6 +258,10 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
             BraxGui.Napis(new Rect(bar.x,bar.yMax+h*.012f,bar.width*1.2f,h*.055f),status+" · ZMIANA ZA "+Mathf.CeilToInt(stageRemaining)+" s",
                 BraxGui.Styl(Mathf.RoundToInt(h*.024f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
         }
+        var monitorButton=MonitorButton(r,h);
+        BraxGui.Pigulka(monitorButton,BraxGui.Ciemny);
+        BraxGui.Napis(monitorButton,widokMonitora?"ZAWODNIK":"MONITOR",BraxGui.Styl(Mathf.RoundToInt(h*.028f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+        if(BraxDotyk.Klik(monitorButton))widokMonitora=!widokMonitora;
         var button=new Rect(r.xMax-h*.32f,r.yMax-h*.17f,h*.28f,h*.12f);
         BraxGui.Pigulka(button,BraxGui.Ciemny);BraxGui.Napis(button,running?"STOP":"START",BraxGui.Styl(Mathf.RoundToInt(h*.04f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         if(BraxDotyk.Klik(button)){if(running){Stop();return;}else Begin();}
