@@ -85,7 +85,10 @@ class PlayerIsArenaBrax(unittest.TestCase):
         self.assertIn("ObozArenaImport.Definicja(\"BRAX\")", a)
         self.assertIn("ObozArenaImport.Definicja(\"NYXA\")", a)
         self.assertIn("player.clips = null", a)
-        self.assertIn("ramka.localRotation = Quaternion.Euler(0f, -90f, 0f)", a)
+        self.assertIn("ramka.localRotation = Quaternion.identity", a)
+        self.assertNotIn("ramka.localRotation = Quaternion.Euler(0f, -90f, 0f)", a)
+        for actor in ("BraxObozZawodnik.cs", "BraxObozNyxa.cs"):
+            self.assertIn("if (ramka) ramka.localRotation = Quaternion.identity", load(OBOZ / actor))
         self.assertIn("AddComponent<BraxObozPrzyciski>()", a)
         self.assertIn("AddComponent<BraxObozPlanHud>()", a)
 

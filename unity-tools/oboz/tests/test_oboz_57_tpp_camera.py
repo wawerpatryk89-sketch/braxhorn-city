@@ -4,12 +4,12 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]/"unity-city/Assets"
 def src(p): return (ROOT/p).read_text(encoding="utf-8")
 class Camera57(unittest.TestCase):
-    def test_rig_alignment_uses_anatomy_not_stance_velocity(self):
+    def test_rig_alignment_crosschecks_both_support_feet_against_anatomy(self):
         s=src("Oboz/BraxObozZawodnik.cs")
         gait=src("Oboz/BraxObozCyklKroku.cs")
         for token in ("mixamorigLeftArm","mixamorigRightArm","BraxObozCyklKroku.Measure","gracz.transform.forward"):
             self.assertIn(token,s)
-        for token in ("Vector3.Cross(side.normalized, Vector3.up)","Vector3.SignedAngle(sum, target, Vector3.up)","parent.InverseTransformDirection(worldForward)"):
+        for token in ("Vector3.Cross(side.normalized, Vector3.up)","Vector3.SignedAngle(heading, target, Vector3.up)","Vector3.Angle(leftAxis, heading) < 35f","Vector3.Angle(rightAxis, heading) < 35f","parent.InverseTransformDirection(worldForward)"):
             self.assertIn(token,gait)
         self.assertNotIn("stopy[i]-stopy[i+1]",s)
     def test_free_camera_and_station_return(self):

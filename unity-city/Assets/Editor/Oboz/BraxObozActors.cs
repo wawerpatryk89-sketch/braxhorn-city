@@ -143,12 +143,12 @@ public static class BraxObozActors
 
     static BraxCityPoint Point(string id, string label, float x, float z) => new BraxCityPoint { id = id, label = label, position = new Vector3(x, .06f, z) * K };
 
-    // Postać Areny: korzeń (warstwa 8) → „Ramka Areny” (lokalne +X postaci = przód korzenia, skala K) → prefab Areny.
+    // The camp actor and its visual parent share the standard +Z forward axis.
     static GameObject Postac(string nazwa, FighterDefinition def, Vector3 metry, Transform parent, float wzrost, out CharacterController body, out Transform ramka, out FighterPosePlayer poza)
     {
         var root = new GameObject(nazwa); root.transform.SetParent(parent, false); root.layer = 8;
-        ramka = new GameObject("Ramka Areny").transform; ramka.SetParent(root.transform, false);
-        ramka.localRotation = Quaternion.Euler(0f, -90f, 0f); ramka.localScale = Vector3.one * K;
+        ramka = new GameObject("Model postaci 3D").transform; ramka.SetParent(root.transform, false);
+        ramka.localRotation = Quaternion.identity; ramka.localScale = Vector3.one * K;
         var rig = (GameObject)PrefabUtility.InstantiatePrefab(def.prefab, ramka);
         rig.transform.localPosition = Vector3.zero; rig.transform.localRotation = Quaternion.identity; rig.transform.localScale = Vector3.one;
         poza = rig.GetComponent<FighterPosePlayer>();

@@ -31,13 +31,31 @@ class Chod3D(unittest.TestCase):
         profile = (ASSETS/'Oboz/BraxObozCyklKroku.cs').read_text()
         self.assertIn('Vector3.ProjectOnPlane(end - start, Vector3.up)', profile)
         self.assertIn('foot[i+1] - foot[i]) - gait.Travel / Samples', profile)
-        for actor,token in [('BraxObozNyxa','gait.Offset(campTime / clip.length)'),('BraxObozZawodnik','rawGait[id].Offset((float)rawTime / data.clip.length)')]:
+        for actor,token in [('BraxObozNyxa','gait.Offset(sampleTime / clip.length)'),('BraxObozZawodnik','rawGait[id].Offset(sampleTime / data.clip.length)')]:
             self.assertIn(token,(ASSETS/f'Oboz/{actor}.cs').read_text())
         for fps in (15,30,60,120):
             for phase in (i/fps for i in range(fps+1)):
                 sway = .04*math.sin(2*math.pi*phase)
                 corrected = 2.8*phase+sway-2.8*phase
                 self.assertAlmostEqual(corrected, sway)
+
+    def test_both_feet_align_clip_to_world_direction_for_any_camera_yaw(self):
+        profile = (ASSETS/'Oboz/BraxObozCyklKroku.cs').read_text()
+        self.assertIn('heading = (leftAxis + rightAxis).normalized', profile)
+        self.assertIn('Vector3.Angle(leftAxis, rightAxis) < 30f', profile)
+        move = (ASSETS/'Oboz/BraxObozNyxa.cs').read_text().split('void Droga(float dt)', 1)[1].split('void Dojdz()', 1)[0]
+        self.assertNotIn('Camera.', move)
+        self.assertNotIn('transform.Translate', move)
+        for actor in (-127, 0, 68):
+            for source in (-155, -43, 82):
+                # A camp actor faces +Z. Clip axes are independent of screen yaw.
+                correction = -source
+                aligned = actor + source + correction
+                for camera in (-155, 0, 75, 179):
+                    self.assertAlmostEqual(math.sin(math.radians(aligned-camera)),
+                                           math.sin(math.radians(actor-camera)))
+                    self.assertAlmostEqual(math.cos(math.radians(aligned-camera)),
+                                           math.cos(math.radians(actor-camera)))
 
     def test_pad_footwork_holds_stance_facing_brax(self):
         s=(ASSETS/'Oboz/BraxObozTarcze.cs').read_text()

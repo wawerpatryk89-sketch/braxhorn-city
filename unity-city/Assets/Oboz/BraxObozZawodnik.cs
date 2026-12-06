@@ -9,7 +9,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public const float K = 1.294f;
     public FighterDefinition postac;     // BRAX — FighterDefinition z importu Areny
     public BraxGymPlayer gracz;
-    public Transform ramka;              // ramka Areny pod graczem: lokalne +X = przód, skala K
+    public Transform ramka;              // model obozu, lokalne +Z = przód gracza
     public FighterPosePlayer poza;       // szkielet z prefabu Areny (dziecko ramki)
 
     public bool Gotowy { get; private set; }
@@ -133,6 +133,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     void Start()
     {
         if(!postac || !poza){Blad="Brak modelu lub oryginalnych animacji Braxa";return;}
+        // Migrate the visual parent of previously saved camp scenes before sampling clips.
+        if (ramka) ramka.localRotation = Quaternion.identity;
         rawScale=poza.transform.localScale;
         var animator=poza.GetComponent<Animator>();
         if(animator){animator.applyRootMotion=false;animator.enabled=false;}
@@ -167,7 +169,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         {
             var clip = Klip(id);
             var gait = BraxObozCyklKroku.Measure(clip, poza.transform, rawScale, barkLewy, barkPrawy,
-                hips, leftFoot, rightFoot, gracz.transform.forward);
+                hips, leftFoot, rightFoot, gracz.transform.forward, id != RawIdle);
             if (gait == null) return false;
             rawGait[id] = gait;
             rawFacing[id] = gait.Facing;
@@ -201,12 +203,14 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             rawTime = id == RawIdle ? 0 : (phase % 1) * data.clip.length;
             rawAction = id;
         }
-        rawTime = (rawTime + Math.Max(0f,dt) * rate) % data.clip.length;
+        float period = id == RawIdle ? BraxObozCyklKroku.SecondsAtRest : data.clip.length;
+        rawTime = (rawTime + Math.Max(0f,dt) * rate) % period;
+        float sampleTime = id == RawIdle ? rawGait[id].RestTime((float)rawTime) : (float)rawTime;
         czas += dt;
         akcja = id;
-        SampleCampClip(data.clip, (float)rawTime);
+        SampleCampClip(data.clip, sampleTime);
         BlendCampPose(dt);
-        poza.transform.localPosition = Vector3.up * rawGround[id] + rawGait[id].Offset((float)rawTime / data.clip.length);
+        poza.transform.localPosition = Vector3.up * rawGround[id] + rawGait[id].Offset(sampleTime / data.clip.length);
         poza.transform.localRotation = rawFacing[id];
         if (campBlendElapsed < CampBlendSeconds)
         {

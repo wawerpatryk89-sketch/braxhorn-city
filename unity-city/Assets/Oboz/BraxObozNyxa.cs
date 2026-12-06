@@ -13,7 +13,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public const float K = 1.294f;
     public FighterDefinition postac;
     public FighterPosePlayer poza;
-    public Transform ramka;               // ramka Areny: lokalne +X = przód Nyxy, skala K
+    public Transform ramka;               // model obozu, lokalne +Z = przód postaci
     public BraxGymPlayer gracz;
     public BraxObozWalka walka;
     public BraxObozMiejsceWalki dom;      // tu walczy, gdy zaczepi się ją poza ringiem
@@ -51,6 +51,8 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     void Start()
     {
         if(!postac||!poza)return;
+        // Migrate the visual parent of previously saved camp scenes before sampling clips.
+        if (ramka) ramka.localRotation = Quaternion.identity;
         campRigScale=poza.transform.localScale;
         var animator=poza.GetComponent<Animator>();
         if(animator){animator.applyRootMotion=false;animator.enabled=false;}
@@ -77,7 +79,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
             if (blisko && d.sqrMagnitude > .04f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-dt * 4f));
         }
-        Graj(HasClip("PREFIGHT_IDLE")?"PREFIGHT_IDLE":"IDLE",dt,false);
+        Graj(HasClip("PREFIGHT_IDLE")?"PREFIGHT_IDLE":"IDLE",dt,false, spokoj:true);
     }
 
     // ---------------- polecenia trenera: bieg na miejsce, trening w cieniu ----------------
@@ -121,13 +123,13 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         {
             if (!HasClip(id)) continue;
             var gait = BraxObozCyklKroku.Measure(postac.FindAction(id).clip, poza.transform, campRigScale,
-                left, right, hips, leftFoot, rightFoot, transform.forward);
+                left, right, hips, leftFoot, rightFoot, transform.forward, id != idle);
             if (gait == null) continue;
             cykle[id] = gait;
             campPadFacing[id] = gait.Facing;
             if (id == idle) podlogaSpoczynku = gait.Floor;
         }
-        Graj(idle, 0f, false);
+        Graj(idle, 0f, false, spokoj:true);
     }
 
     bool DalekoOdBraxa(float metry)
@@ -150,7 +152,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, obrot, 480f * dt);
                 if (Quaternion.Angle(transform.rotation, obrot) > 1f)
                 {
-                    Graj(HasClip("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE", dt, false);
+                    Graj(HasClip("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE", dt, false, spokoj:true);
                     return;
                 }
             }
@@ -183,7 +185,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
             : predkosc > 2.2f ? (HasClip("ENTRY_RUN") ? "ENTRY_RUN" : "RUN") : "ADVENTURE_WALK";
         float nominalna = cel == "ADVENTURE_WALK" ? ChodMs : BiegMs;
         float naturalna = cykle.TryGetValue(cel,out var gait) && gait.StrideSpeed > 0f ? gait.StrideSpeed : nominalna;
-        Graj(cel, dt, false, predkosc < .06f ? 1f : Mathf.Clamp(predkosc / naturalna, .1f, 2f));
+        Graj(cel, dt, false, predkosc < .06f ? 1f : Mathf.Clamp(predkosc / naturalna, .1f, 2f), spokoj:predkosc < .06f);
     }
 
     void Dojdz()
@@ -208,21 +210,24 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         Graj(jednorazowa ?? (HasClip("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE"), dt, jednorazowa != null);
     }
 
-    void Graj(string cel,float dt,bool cios,float tempo=-1f)
+    void Graj(string cel,float dt,bool cios,float tempo=-1f,bool spokoj=false)
     {
         if(!HasClip(cel))return;
         var clip=postac.FindAction(cel).clip;
         if(akcja!=cel){akcja=cel;campTime=0f;}
         campTime+=Mathf.Max(0f,dt)*(tempo>0f?tempo:1f);
+        cykle.TryGetValue(cel,out var gait);
+        bool spoczywa = spokoj && gait != null;
         if(cios)campTime=Mathf.Min(campTime,clip.length);
-        else campTime%=Mathf.Max(.001f,clip.length);
-        clip.SampleAnimation(poza.gameObject,campTime);
+        else campTime%=spoczywa ? BraxObozCyklKroku.SecondsAtRest : Mathf.Max(.001f,clip.length);
+        float sampleTime = spoczywa ? gait.RestTime(campTime) : campTime;
+        clip.SampleAnimation(poza.gameObject,sampleTime);
         poza.transform.localPosition=Vector3.zero;
         poza.transform.localRotation=Quaternion.identity;
         poza.transform.localScale=campRigScale;
         WyrownajKierunek(cel);
-        if (cykle.TryGetValue(cel,out var gait))
-            poza.transform.localPosition = Vector3.up * (podlogaSpoczynku - gait.Floor) + gait.Offset(campTime / clip.length);
+        if (gait != null)
+            poza.transform.localPosition = Vector3.up * (podlogaSpoczynku - gait.Floor) + gait.Offset(sampleTime / clip.length);
         if(cios&&campTime>=clip.length){jednorazowa=null;akcja=null;}
     }
 
