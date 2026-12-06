@@ -99,6 +99,10 @@ public static class BraxChampionsExplorer
             new Vector3(885,22,815)*K,new Vector3(plant.x,.16f,plant.z)*K,
             new Vector3(plant.x,.16f,plant.z)*K};
         SeatsOnTheirSurfaces(scene);
+        BraxChampionsKlady.SprawdzPozycje(runtime, All<BraxChampionsKlad>(scene));
+        BraxChampionsRafaBuild.SprawdzDno(All<BraxChampionsRafa>(scene).FirstOrDefault());
+        BraxChampionsFoundation.Optional("MISTRZOWIE_REKIN: model, ruch szczęk i drożny rewir na głębokim morzu",
+            () => BraxChampionsRekinBuild.Postaw(rig.transform, runtime));
         BraxChampionsRuchome.Odblokuj(scene);                // 23.11: moving parts never static-batched (the money wheel stood still)
         DoorwaysClear(scene);
         FloorsSolid(scene);
@@ -437,18 +441,29 @@ public static class BraxChampionsExplorer
 
     public const string Bohater = "Brax";
 
-    public static int Validate(Scene scene)
+    public static int SprawdzKlipyWodne(Scene scene, out string[] potwierdzone)
     {
         var loaded = All<BraxGymPlayer>(scene);
         if (loaded.Length != 1 || !loaded[0].visual || loaded[0].visual.name != Bohater ||
             !loaded[0].waterMotion || !loaded[0].clips)
             throw new InvalidOperationException("Saved scene missing original Brax or water controls");
+        var nazwy = new List<string>();
         foreach (string name in BraxChampionsWater.Clips)
         {
             var waterClip = loaded[0].clips.GetClip(name);
-            if (!waterClip || !waterClip.legacy || waterClip.length <= 0f)
+            if (!waterClip || !waterClip.legacy || waterClip.length <= 0f || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(waterClip)))
                 throw new InvalidOperationException("Saved Brax missing water clip: " + name);
+            nazwy.Add(waterClip.name);
         }
+        potwierdzone = nazwy.ToArray();
+        return loaded[0].clips.GetClipCount();
+    }
+
+    public static int Validate(Scene scene) => Validate(scene, out _);
+
+    public static int Validate(Scene scene, out string[] potwierdzone)
+    {
+        int liczbaKlipow = SprawdzKlipyWodne(scene, out potwierdzone);
         try
         {
         var players=All<BraxGymPlayer>(scene); if(players.Length!=1) throw new InvalidOperationException("Exactly one Brax required.");
@@ -491,7 +506,7 @@ public static class BraxChampionsExplorer
         foreach(var point in points)ClearCapsule(Ground(point.position),p.body);
         if((p.transform.position-p.worldSpawn).sqrMagnitude>.0001f)throw new InvalidOperationException("Reset spawn differs from initial spawn.");
         for(int i=0;i<=20;i++)ClearCapsule(Ground(new Vector3(600,.16f,700+i*.25f)*K),p.body);
-        return RequiredClips.Length;
+        return liczbaKlipow;
 
         }
         catch (System.InvalidOperationException qualityError)

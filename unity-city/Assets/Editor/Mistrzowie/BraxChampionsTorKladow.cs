@@ -38,12 +38,12 @@ public static class BraxChampionsTorKladow
     // the asphalt road from the city (owner 30.11 01:49 "Ma być dojazd zrobiony z ulicy, idealny"): straight on from road Z935
     // over the X70 junction, across its west sidewalk by a street mouth (layout.TOR_DRIVE_MOUTHS, x 53..60), flush with the
     // city (0.16) to the region's edge (x 0), up to the paddock over the 30 m to it, into the car park
-    public const float DrogaZ = 929f, DrogaX0 = -30f, DrogaX1 = 53f, DrogaPol = 3f, DrogaMiasto = .16f;
+    public const float DrogaZ = 928.5f, DrogaX0 = -30f, DrogaX1 = 53f, DrogaPol = 3.5f, DrogaMiasto = .16f;
     // the car park in the paddock's south-east (owner 01:49 "ma być zrobiony parking dla samochodu, dla tych, co przyjeżdżają")
-    public const float ParkingX0 = -58f, ParkingX1 = -30f, ParkingZ0 = 926f, ParkingZ1 = 970f;
+    public const float ParkingX0 = -58f, ParkingX1 = -30f, ParkingZ0 = 925f, ParkingZ1 = 970f;
     public const float MetaX = -130f, BramkaX = -72f;                                    // the finish line, the start gate
     // the lane from the paddock down to the start (owner 30.11 16:21 "I oczywiście dojazd do mety, nie? Do startu. Musi być
-    // też zrobiony"): the road's 6 m and its asphalt, from the paddock's open asphalt by the riders' park, west of the club,
+    // też zrobiony"): the road's 7 m and its asphalt, from the paddock's open asphalt by the riders' park, west of the club,
     // straight down to the start straight's shoulder 13 m before the gate (in WYŚCIG's start zone), granite kerbs both sides.
     // (First it ran down beside the car park, 16:33 - it ended at the club's café front and its sign stood on the grass before
     // the glass: owner 16:43 "zero pomyślunku, zero zaplanowania" - moved here, the sign gone)
@@ -419,6 +419,7 @@ public static class BraxChampionsTorKladow
             ziemia = Mathf.Max(Mathf.Abs(h - nat) - .2f, brzeg + 1.5f - e);
         }
         if (dr > 35f) h -= RimDip * (1f - Smooth(0f, RimBand, DoKrawedzi(x, z)));   // under the far land at the rim (not at the road)
+        if (dr <= DrogaPol + 2.5f) h = Mathf.Min(h, y - .40f);
         if (bunkier)                                                     // the classics' bunker's forest road (owner 24.11 23:13)
         {
             float hb = BraxChampionsBunkier.Grunt(x, z, h);
@@ -432,6 +433,10 @@ public static class BraxChampionsTorKladow
     {
         if (!WTorze(x, z)) return float.PositiveInfinity;
         Droga(x, z, out float dr);
+        // A coarse triangle spans several fine terrain cells. Keep its corners beneath
+        // the approach, including the turn within the western rim of the site.
+        if (BraxChampionsBunkier.Najblizszy(x, z, 36f, out _, out float bok, out float poziom) && Mathf.Abs(bok) < 36f)
+            return Mathf.Min(Grunt(x, z) - 1f, poziom - 1.5f);
         if (DoKrawedzi(x, z) < RimBand && dr > 35f) return float.PositiveInfinity;
         // round the classics' bunker under its floor: no cell of the far land crosses the cut, the tunnel or the hall
         if (BraxChampionsBunkier.Strefa(x, z)) return Mathf.Min(Grunt(x, z) - 1f, BraxChampionsBunkier.Podloga - 1.5f);
@@ -1089,6 +1094,7 @@ public static class BraxChampionsTorKladow
         czas.transform.SetParent(g, false);
         var wolne = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Source/Mistrzowie/Audio/Klad/klad_silnik_wolne.ogg");
         var jazda = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Source/Mistrzowie/Audio/Klad/klad_silnik_jazda.ogg");
+        if (!wolne || !jazda) throw new InvalidOperationException("BRAX_KLAD_AUDIO_BRAK: zaimportuj oba prawdziwe nagrania OGG quada przed zapisem świata");
         BraxChampionsKlubKladow.Zbuduj(g, b, y, czas, wolne, jazda);
         Klady = BraxChampionsKlubKladow.Klady;
         // the grandstand over the start straight: 30 m, six rows (0.45 m up, 0.85 m deep), steel frame, black seats

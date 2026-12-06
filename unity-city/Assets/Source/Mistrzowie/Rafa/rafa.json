@@ -7,7 +7,259 @@
       "autor": "Sandra_s",
       "licencja": "CC BY 4.0",
       "url": "https://sketchfab.com/3d-models/coral-c26e47859f0945d69a4e2944ee80b995",
-      "wysokosc_m": 0.7
+      "wysokosc_m": 0.7,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.018
+    },
+    {
+      "plik": "koral_mbari.glb",
+      "rodzaj": "koral",
+      "tytul": "Deep-sea corals",
+      "autor": "MBARI",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/deep-sea-corals-344a3591be974ba8a089f3c443ffdf8a",
+      "wysokosc_m": 1.65,
+      "waga": 0.64,
+      "zmiany": "siatka z 797 323 do 8 836 trójkątów, atlas z 4096 do 1024 px, położenie podstawy i skala w grze",
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.28
+    },
+    {
+      "plik": "koral_thesea.glb",
+      "rodzaj": "koral",
+      "tytul": "Thesea rubra",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:26c5a051-0833-4de0-8e9a-65328366a4ea",
+      "wysokosc_m": 1.05,
+      "waga": 1.15,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.045,
+      "zmiany": "uproszczenie siatki z 150000 do 6200 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:26c5a051-0833-4de0-8e9a-65328366a4ea/resources/Thesea_rubra-150k-4096_std.glb",
+      "sha256_zrodla": "62d3141c289333cc08ec257a672658291ad107b75cd04f822efe8896f01eae49"
+    },
+    {
+      "plik": "koral_distichopora.glb",
+      "rodzaj": "koral",
+      "tytul": "Distichopora violacea",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:14ebe2e4-c7e3-4faa-aafe-d4f29e06c5de",
+      "wysokosc_m": 0.72,
+      "waga": 0.7,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.2,
+      "zmiany": "uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:14ebe2e4-c7e3-4faa-aafe-d4f29e06c5de/resources/usnm_76340-100k-2048_std.glb",
+      "sha256_zrodla": "65e0bc087bc32ade5646e0b6824e592c3edccae3aaf785611020044889036156"
+    },
+    {
+      "plik": "koral_acropora_stolowa.glb",
+      "rodzaj": "koral",
+      "tytul": "Acropora diomedeae",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:3d911744-fa6e-47b9-8afc-8641bd85ec49",
+      "wysokosc_m": 1.05,
+      "waga": 1.15,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.12,
+      "zmiany": "uproszczenie siatki z 150000 do 5398 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:3d911744-fa6e-47b9-8afc-8641bd85ec49/resources/Acropora_diomedeae-150k-4096_std.glb",
+      "sha256_zrodla": "1a78f906439e9f39aa1cd1cb1861ac5779cf4919ea32213974ab8b58f36e9e38"
+    },
+    {
+      "plik": "koral_astraea.glb",
+      "rodzaj": "koral",
+      "tytul": "Astraea (Fissicella) favistella",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:3063aada-c389-4f9a-9ee7-455cd06079b9",
+      "wysokosc_m": 0.52,
+      "waga": 1.2,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.12,
+      "zmiany": "uproszczenie siatki z 100000 do 3999 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:3063aada-c389-4f9a-9ee7-455cd06079b9/resources/usnm_73-100k-2048_std.glb",
+      "sha256_zrodla": "28e14ed1199d57626b52dad086afb3b309d0bd9dec31307d22d09da1d95ad058"
+    },
+    {
+      "plik": "koral_fungia.glb",
+      "rodzaj": "koral",
+      "tytul": "Fungia samboangensis",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:3d4892f1-28bd-4d1a-8c23-05a563d2f667",
+      "wysokosc_m": 0.22,
+      "waga": 1.0,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.05,
+      "zmiany": "uproszczenie siatki z 150000 do 3500 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:3d4892f1-28bd-4d1a-8c23-05a563d2f667/resources/Fungia_samboangensis-150k-4096_std.glb",
+      "sha256_zrodla": "f9e6ff5d2029524ea4b7efed5037828664a54746b89df50e082956b73e307323"
+    },
+    {
+      "plik": "koral_pavona.glb",
+      "rodzaj": "koral",
+      "tytul": "Pavona cactus",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:1b481481-8f5d-492e-8b52-23a6fe2d9cd9",
+      "wysokosc_m": 0.75,
+      "waga": 1.0,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.14,
+      "zmiany": "uproszczenie siatki z 149999 do 5099 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:1b481481-8f5d-492e-8b52-23a6fe2d9cd9/resources/Pavona_cactus-150k-4096_std.glb",
+      "sha256_zrodla": "4af75a0510a958d4a9bccf44fee46ce78982babb1d0387bf5c41a1ff2fd799dc"
+    },
+    {
+      "plik": "koral_pocillopora.glb",
+      "rodzaj": "koral",
+      "tytul": "Pocillopora modumanensis",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:38616787-c49f-4457-807f-54e5f6b85cb7",
+      "wysokosc_m": 0.74,
+      "waga": 1.0,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.045,
+      "zmiany": "uproszczenie siatki z 150000 do 2700 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:38616787-c49f-4457-807f-54e5f6b85cb7/resources/Pocillopora_modumanensis-150k-4096_std.glb",
+      "sha256_zrodla": "2ee03f5be1ec91cb298beb771180548b8b7ed76bbead051459ca5bde5345fcdb",
+      "taksony_okazu": [
+        "Pocillopora eydouxi Milne Edwards & Haime, 1860",
+        "Pocillopora modumanensis Vaughan, 1907"
+      ]
+    },
+    {
+      "plik": "koral_pocillopora_damicornis.glb",
+      "rodzaj": "koral",
+      "tytul": "Pocillopora damicornis caespitosa",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:14eb9321-2308-4878-8adb-831d078ba0b0",
+      "wysokosc_m": 0.7,
+      "waga": 0.9,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.11,
+      "zmiany": "uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:14eb9321-2308-4878-8adb-831d078ba0b0/resources/usnm_81450-100k-2048_std.glb",
+      "sha256_zrodla": "0172ea2f723be4fa90e120becb4133cbc4da5ff3dc64ea5b3f9d6cbf26a0ef85"
+    },
+    {
+      "plik": "gabka_sigmadocia.glb",
+      "rodzaj": "gabka",
+      "tytul": "Sigmadocia recondita",
+      "autor": "Smithsonian Institution, National Museum of Natural History",
+      "licencja": "CC0 1.0",
+      "url": "https://3d-api.si.edu/voyager/3d_package:0ea5bb6e-d370-4fed-b48a-9ff174e74bb6",
+      "wysokosc_m": 0.73,
+      "waga": 0.8,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.09,
+      "zmiany": "uproszczenie siatki z 149999 do 4400 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:0ea5bb6e-d370-4fed-b48a-9ff174e74bb6/resources/Sigmadocia_recondita-150k-4096_std.glb",
+      "sha256_zrodla": "62249ab732c41be843474f042b5e41f089a580628723580daf0abecd4fee4e86"
+    },
+    {
+      "plik": "agaricia_agaricites.glb",
+      "rodzaj": "koral",
+      "tytul": "Lettuce coral / Agaricia agaricites",
+      "autor": "Patric Lengacher",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/lettuce-coral-agaricia-agaricites-52202eac97e341b68ce3bb0933bc59fd",
+      "wysokosc_m": 0.82,
+      "waga": 1.45,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.38,
+      "zmiany": "uproszczenie siatki z 431502 do 8500 trójkątów, tekstura 1024 px, orientacja źródłowej kolonii, ustawienie podstawy i skala ekspozycji",
+      "sha256_zrodla": "8b4517a45bd830ed4c21ae166b8b590a6ac9c65d4e8dffe16e3c1c871c5f55a8"
+    },
+    {
+      "plik": "orbicella_franksi.glb",
+      "rodzaj": "koral",
+      "tytul": "Boulder Star Coral / Orbicella franksi",
+      "autor": "Patric Lengacher",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/boulder-star-coral-orbicella-franksi-2487c41810fa418595d1331c13aeda85",
+      "wysokosc_m": 0.62,
+      "waga": 1.4,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.19,
+      "zmiany": "uproszczenie siatki z 1318948 do 8498 trójkątów, tekstura 1024 px, orientacja źródłowej kolonii, ustawienie podstawy i skala ekspozycji",
+      "sha256_zrodla": "b89cc0d461a65c1a10164dce96322ea73ec1b5d7207c1c5a1e629fb463ab13dd"
+    },
+    {
+      "plik": "corallium_rubrum.glb",
+      "rodzaj": "koral",
+      "tytul": "Red Coral",
+      "autor": "Septentrion",
+      "licencja": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/red-coral-de6fc9d6fd614a97a1d4853c5324bd22",
+      "wysokosc_m": 0.45,
+      "waga": 1.1,
+      "gora": [
+        0,
+        1,
+        0
+      ],
+      "styk": 0.27,
+      "zmiany": "uproszczenie siatki z 4996742 do 12924 trójkątów, tekstura 1024 px, orientacja źródłowej kolonii, ustawienie podstawy i skala ekspozycji, przeniesienie oryginalnych kolorów wierzchołków do atlasu",
+      "sha256_zrodla": "1c719e399a568be1959ba21339f9334eac4350bc79a6cd8379e60ea93107f731"
     },
     {
       "plik": "ryba_koralowa.glb",
@@ -61,6 +313,18 @@
       "dlugosc_m": 1.8,
       "przod": "+z",
       "klip": "Animation"
+    },
+    {
+      "plik": "plaszczka_manta.glb",
+      "rodzaj": "plaszczka",
+      "tytul": "Giant Manta Ray",
+      "autor": "Mint",
+      "licencja": "CC0 1.0",
+      "url": "https://mint.gg/free-3d-models/giant-manta-ray",
+      "dlugosc_m": 2.8,
+      "przod": "+z",
+      "zmiany": "uproszczenie siatki do wersji mobilnej, zachowana mapa barw, animacja płetw w grze",
+      "zrodlo_glb": "https://cdn.mint.gg/owned-artifacts/b11e9184f1e08e1c14b55fa5290829314a841005c4960d6c2e4481c1084a74a3"
     }
   ]
 }

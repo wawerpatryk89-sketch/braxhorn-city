@@ -243,6 +243,17 @@ class Unity(unittest.TestCase):
         """the forest road's knots keep 10 m from the woods' trail (its corners) and inside the west fence (x -504)"""
         rogi = [tuple(map(float, r)) for r in re.findall(r"new Vector4\((-?[\d.]+)f, (-?[\d.]+)f", self.tor)]
         wezly = [tuple(map(float, w)) for w in re.findall(r"new Vector2\((-?[\d.]+)f, (-?[\d.]+)f\)", self.bu[self.bu.index("Wezly ="):self.bu.index("};", self.bu.index("Wezly ="))])]
+        zachod = -530 + 26  # west fence
+        os = zachod + 10
+        radius = float(re.search(r"PromienZakretu = ([0-9.]+)f", self.bu)[1])
+        szer = float(re.search(r"DrogaPol = ([0-9.]+)f", self.bu)[1]) + .30 + 1.60
+        import math
+        for stopien in range(91):
+            a = math.radians(stopien)
+            x = os + radius - (radius + szer) * math.sin(a)
+            self.assertGreater(x - (zachod + .125), 4.0)
+        self.assertIn("OsPrzyPlocie = T.X0 + T.FenceInset + 10f", self.bu)
+        wezly += [(os, 958 - radius), (os, 862), (os, 846)]
         self.assertGreaterEqual(len(wezly), 6)
         for (x, z) in wezly:
             self.assertGreater(x, -504 + 2.5 + 2)

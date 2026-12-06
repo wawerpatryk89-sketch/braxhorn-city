@@ -181,6 +181,9 @@ def main():
     if not os.environ.get("KLUCZ", "").strip():
         print("BRAX_OWNER_MEDIA_SKIPPED: no KLUCZ (the cinema shows BRAK PLIKU FILMU, the TVs their still pictures)")
         return 0
+    sys.path.insert(0, str(ROOT / "unity-tools/mistrzowie/salon"))
+    from drzwi_salonu import install as install_salon_doors
+    install_salon_doors(install_sklep_modele.OUT)
     with tempfile.TemporaryDirectory() as tmp:
         films = open_pack("mistrzowie-kino-filmy-20261111", tmp)
         if films:

@@ -102,7 +102,7 @@ public sealed class BraxGrafika : MonoBehaviour
                 Msaa(0); QualitySettings.lodBias = 1.25f; Mip(0);
                 QualitySettings.pixelLightCount = 4; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                 QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.FourBones;
-                Rozdzielczosc(tel ? .85f : 1f); Klatki(tel ? 30 : 60); Zasieg(420f); Trawa(22f, 30f);
+                Rozdzielczosc(tel ? .85f : 1f); Klatki(tel ? 30 : 60); Zasieg(420f); Trawa(30f, 42f);   // 6.12 (APK 93: "trawa się rysuje przed postacią ... druga warstwa"): the edge farther
                 break;
             default:
                 if (tel)
@@ -118,7 +118,7 @@ public sealed class BraxGrafika : MonoBehaviour
                     QualitySettings.lodBias = 2.0f; Mip(0);
                     QualitySettings.pixelLightCount = 5; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                     QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.FourBones;
-                    Klatki(60); Zasieg(700f); Trawa(32f, 42f);
+                    Klatki(60); Zasieg(700f); Trawa(40f, 56f);
                     break;
                 }
                 QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.VeryHigh;

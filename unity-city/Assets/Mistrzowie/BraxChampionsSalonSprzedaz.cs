@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
+using System;
 using UnityEngine;
 
 // MIASTO MISTRZÓW — KUPNO AUTA W SALONIE BRAXHORN AUTO PREMIUM (właściciel 5.12: „Auto Braxhorn ... też płatne i to sporo”,
@@ -59,7 +59,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
     /// its bay; false when it is not for sale, already the player's, or the money is short (BRAK ŚRODKÓW on the screen).</summary>
     public bool KupZKonfiguratora(string plik, int lakier, int felga, int rozmiar, int zacisk)
     {
-        int i = Indeks(plik); if (i < 0 || BraxGaraz.Ma(Id(i))) return false;
+        int i = Indeks(plik); if (i < 0 || BraxGaraz.Ma(Id(i)) || !MoznaDostarczyc(i, true)) return false;
         if (!BraxGaraz.Kup(Id(i), nazwy[i], ceny[i])) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return false; }
         Konfiguracje()[plik] = new[] { lakier, felga, rozmiar, zacisk }; ZapiszKonfiguracje();
         if (odebrane.TryGetValue(Id(i), out var stare) && stare) Destroy(stare);
@@ -69,9 +69,21 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         Debug.Log("BRAXHORN_SALON konfiguracja " + plik + " lakier=" + lakier + " felgi=" + felga + " rozmiar=" + rozmiar + " zaciski=" + zacisk);
         return true;
     }
-    static readonly Regex Kolo = new Regex(@"wheel|tire|tyre|(^|[^t])rim|felga|opona", RegexOptions.IgnoreCase);
-    static readonly Regex NieKolo = new Regex(@"steer|caliper|zacisk|trim|brake|emissive|znaczek", RegexOptions.IgnoreCase);
+    BraxChampionsKonfigurator.Model ModelKatalogu(string plik)
+    {
+        if (konfigurator && konfigurator.modele != null)
+            foreach (var m in konfigurator.modele)
+                if (m != null && m.plik == plik && m.korzen) return m;
+        return null;
+    }
 
+    bool MoznaDostarczyc(int i, bool zKatalogu)
+    {
+        if (i >= 0 && i < nazwy.Length && i < ceny.Length && ceny[i] >= 0 && i < odbior.Length && odbior[i] &&
+            (ModelKatalogu(pliki[i]) != null || (!zKatalogu && i < auta.Length && auta[i]))) return true;
+        BraxChampionsGry.Pokaz("AUTO CHWILOWO NIEDOSTĘPNE", 3f);
+        return false;
+    }
     string Id(int i) => "SALON | " + pliki[i];
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
@@ -98,6 +110,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
     public bool Wykonaj(Vector3 p)
     {
         int i = Przy(p); if (i < 0) return false;
+        if (!MoznaDostarczyc(i, false)) return true;
         if (BraxGaraz.Ma(Id(i))) { Dostarcz(i); BraxChampionsGry.Pokaz(nazwy[i] + " CZEKA NA PARKINGU SALONU · MIEJSCE " + (i + 3), 3f); return true; }
         if (!BraxGaraz.Kup(Id(i), nazwy[i], ceny[i])) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return true; }
         Dostarcz(i);
@@ -112,9 +125,8 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         if (odebrane.TryGetValue(id, out var jest) && jest) return;
         var src = i < auta.Length ? auta[i] : null; var bay = i < odbior.Length ? odbior[i] : null;
         // a car bought at the configurator: the configurator's own copy of that model, then its configuration put on it
-        BraxChampionsKonfigurator.Model md = null; int[] konf = null;
-        if (konfigurator && konfigurator.modele != null && Konfiguracje().TryGetValue(pliki[i], out konf))
-            foreach (var m in konfigurator.modele) if (m != null && m.plik == pliki[i] && m.korzen) { md = m; break; }
+        var md = ModelKatalogu(pliki[i]);
+        if (!Konfiguracje().TryGetValue(pliki[i], out var konf)) konf = new int[4];
         if (md != null) src = md.korzen.transform;
         if (!src || !bay) { Debug.LogWarning("BRAXHORN_SALON odbiór " + id + ": brak auta albo miejsca"); return; }
         var kopia = Instantiate(src.gameObject, bay.position, bay.rotation);       // the active scene (the main one): it goes everywhere
@@ -137,16 +149,23 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         seat.localPosition = new Vector3(-b.extents.x * .39f, b.min.y + Mathf.Clamp(b.size.y * .28f, .26f, .85f), b.extents.z * .14f);
         var wejscie = new GameObject("podejście do drzwi kierowcy").transform; wejscie.SetParent(kopia.transform, false);
         wejscie.localPosition = new Vector3(b.min.x - .78f * skala, b.min.y + .04f, seat.localPosition.z - .15f * skala);
-        var kola = Kola(kopia.transform, b, i < kolaWzor.Length ? kolaWzor[i] : "", out float rozstaw);
+        var kola = Kola(kopia.transform, b, i < kolaWzor.Length ? kolaWzor[i] : "", out var kierowane, out float rozstaw);
         var car = kopia.AddComponent<BraxChampionsCar>();
-        car.bodyCollider = box; car.driverSeat = seat; car.doorApproach = wejscie; car.doorHinge = null; car.doorAxis = Vector3.left;
+        car.bodyCollider = box; car.driverSeat = seat; car.doorApproach = wejscie; car.doorAxis = Vector3.down;
+        var drzwi = kopia.GetComponentInChildren<BraxChampionsDrzwiSalonu>(true);
+        if (drzwi)
+        {
+            drzwi.ZamknijNatychmiast();
+            drzwi.enabled = false;
+            car.doorHinge = drzwi.ZawiasKierowcy;
+        }
         car.wheelbase = rozstaw > .5f * skala ? rozstaw : 2.7f * skala; car.worldScale = skala;
         car.maxSpeed = 200f / 3.6f * skala; car.reverseMaxSpeed = 30f / 3.6f * skala;
         car.acceleration = 8.5f * skala; car.braking = 11f * skala; car.coastDecel = 4.5f * skala; car.interactionRadius = 3.8f * skala;
         var dzwiek = new GameObject("silnik (dźwięk 3D)").transform; dzwiek.SetParent(kopia.transform, false);
         dzwiek.localPosition = new Vector3(0f, b.min.y + b.size.y * .46f, b.max.z - b.size.z * .18f);
         car.engineAudioAnchor = dzwiek; car.engineIdleClip = silnikBieg; car.engineRevClip = silnikNiskie; car.engineHighClip = silnikWysokie;
-        car.rollingWheels = kola; car.steeringWheels = new Transform[0];
+        car.rollingWheels = kola; car.steeringWheels = kierowane;
         kopia.SetActive(true);
         odebrane[id] = kopia;
         BraxChampionsObszary.Trzymane.Add(gameObject.scene.name);
@@ -191,12 +210,27 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
             if (!opony[s]) continue;
             if (felga > 0 && s == rozmiar) opony[s].gameObject.SetActive(true); else Wyjmij(opony[s]);
         }
-        // the paint and the calipers (index 0: the car's own - nothing put on it)
-        var blok = new MaterialPropertyBlock(); int kolor = Shader.PropertyToID("_Color");
-        if (lakier > 0 && kf.lakiery != null && lakier < kf.lakiery.Length)
-            foreach (var (x, g) in lak) { if (g < 0 || g >= x.sharedMaterials.Length) continue; x.GetPropertyBlock(blok, g); blok.SetColor(kolor, kf.lakiery[lakier]); x.SetPropertyBlock(blok, g); }
-        if (zacisk > 0 && zacisk < BraxChampionsKonfigurator.ZaciskiKolory.Length)
-            foreach (var (x, g) in zac) { if (g < 0 || g >= x.sharedMaterials.Length) continue; x.GetPropertyBlock(blok, g); blok.SetColor(kolor, BraxChampionsKonfigurator.ZaciskiKolory[zacisk]); x.SetPropertyBlock(blok, g); }
+        var blok = new MaterialPropertyBlock();
+        bool seryjny = lakier == 0 || !kf.MaLakier(lakier);
+        foreach (var (x, g) in lak)
+        {
+            var ms = x.sharedMaterials;
+            if (g < 0 || g >= ms.Length || !ms[g]) continue;
+            var mat = ms[g];
+            Color fabryczny = mat.HasProperty(Kolor) ? mat.GetColor(Kolor) : Color.white;
+            x.GetPropertyBlock(blok, g);
+            BraxChampionsLakierSalonu.Ustaw(blok, mat, seryjny ? fabryczny : kf.KolorLakieru(lakier), seryjny);
+            x.SetPropertyBlock(blok, g);
+        }
+        foreach (var (x, g) in zac)
+        {
+            var ms = x.sharedMaterials;
+            if (g < 0 || g >= ms.Length || !ms[g] || !ms[g].HasProperty(Kolor)) continue;
+            x.GetPropertyBlock(blok, g);
+            blok.SetColor(Kolor, zacisk > 0 && zacisk < BraxChampionsKonfigurator.ZaciskiKolory.Length
+                ? BraxChampionsKonfigurator.ZaciskiKolory[zacisk] : ms[g].GetColor(Kolor));
+            x.SetPropertyBlock(blok, g);
+        }
         // the player's nick on its plates
         string nick = BraxTablica.Nick;
         if (!string.IsNullOrEmpty(nick) && kf.tablica && tab.Count > 0)
@@ -205,6 +239,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
             if (tex) foreach (var (x, g) in tab) { if (g < 0 || g >= x.sharedMaterials.Length) continue; x.GetPropertyBlock(blok, g); blok.SetTexture(GlownaTekstura, tex); x.SetPropertyBlock(blok, g); }
         }
     }
+    static readonly int Kolor = Shader.PropertyToID("_Color");
     static readonly int GlownaTekstura = Shader.PropertyToID("_MainTex");
     // a set taken out of the copy: switched off first (it never shows for the frame before it goes)
     static void Wyjmij(Transform t) { t.gameObject.SetActive(false); t.SetParent(null, false); Destroy(t.gameObject); }
@@ -219,44 +254,76 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         return y;
     }
 
-    // one pivot per axle at the centre of its round wheel parts (the parts move under it keeping their place) - the
-    // A1 collection cars' way (BraxChampionsKolekcjaAut), here at run time
-    Transform[] Kola(Transform root, Bounds car, string wzor, out float rozstaw)
+    // Preserve the original wheel assemblies and the selected rim/tyre meshes. Template sets
+    // remain beneath disabled parents. The bought car itself is inactive while its rig is fitted.
+    static Transform[] Kola(Transform root, Bounds car, string wzor, out Transform[] kierowane, out float rozstaw)
     {
-        var przod = new List<(Renderer r, Bounds b)>(); var tyl = new List<(Renderer r, Bounds b)>();
-        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+        var czesci = new List<Transform>[4];
+        var granice = new Bounds[4];
+        for (int i = 0; i < czesci.Length; i++) czesci[i] = new List<Transform>();
+
+        void Zbierz(Transform t)
         {
-            string s = Sciezka(r.transform, root);
-            bool kolo = (wzor.Length > 0 && s.Contains(wzor)) || Kolo.IsMatch(s);
-            if (!kolo || NieKolo.IsMatch(s)) continue;
-            var bb = Lokalne(r, root); float d = Mathf.Max(bb.size.y, bb.size.z);
-            if (d < .04f * car.size.y || Mathf.Abs(bb.size.y - bb.size.z) > .25f * d || bb.center.y > car.min.y + .55f * car.size.y) continue;
-            (bb.center.z > car.center.z ? przod : tyl).Add((r, bb));
+            if (!t.gameObject.activeSelf) return;
+            bool oryginal = !string.IsNullOrEmpty(wzor) && t.name.IndexOf(wzor, StringComparison.OrdinalIgnoreCase) >= 0;
+            bool zKodu = t.name.StartsWith("felga ", StringComparison.OrdinalIgnoreCase) ||
+                         t.name.StartsWith("opona ", StringComparison.OrdinalIgnoreCase);
+            if (oryginal || zKodu)
+            {
+                bool maGeometrie = false;
+                Bounds b = default;
+                foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!r.enabled || !WidocznyDo(r.transform, t)) continue;
+                    var box = Lokalne(r, root);
+                    if (maGeometrie) b.Encapsulate(box); else { b = box; maGeometrie = true; }
+                }
+                if (!maGeometrie) return;
+                int i = (b.center.z > car.center.z ? 0 : 2) + (b.center.x < car.center.x ? 0 : 1);
+                if (czesci[i].Count == 0) granice[i] = b; else granice[i].Encapsulate(b);
+                czesci[i].Add(t);
+                return;
+            }
+            foreach (Transform child in t) Zbierz(child);
         }
-        var piwoty = new List<Transform>(); float zp = float.NaN, zt = float.NaN;
-        foreach (var (lista, front) in new[] { (przod, true), (tyl, false) })
+
+        foreach (Transform child in root) Zbierz(child);
+        var obrotowe = new List<Transform>(4);
+        var skret = new List<Transform>(2);
+        for (int i = 0; i < czesci.Length; i++)
         {
-            if (lista.Count == 0) continue;
-            var u = lista[0].b; foreach (var x in lista) u.Encapsulate(x.b);
-            var piv = new GameObject(front ? "KOŁA PRZÓD | oś" : "KOŁA TYŁ | oś").transform;
-            piv.SetParent(root, false); piv.localPosition = new Vector3(car.center.x, u.center.y, u.center.z); piv.localRotation = Quaternion.identity;
-            foreach (var x in lista) if (x.r.transform != piv) x.r.transform.SetParent(piv, true);
-            piwoty.Add(piv); if (front) zp = u.center.z; else zt = u.center.z;
+            if (czesci[i].Count == 0) continue;
+            var mocowanie = new GameObject("Piasta " + i).transform;
+            mocowanie.SetParent(root, false);
+            mocowanie.localPosition = granice[i].center;
+            var obrot = mocowanie;
+            if (i < 2)
+            {
+                skret.Add(mocowanie);
+                obrot = new GameObject("Obrót koła").transform;
+                obrot.SetParent(mocowanie, false);
+            }
+            foreach (var czesc in czesci[i]) czesc.SetParent(obrot, true);
+            obrotowe.Add(obrot);
         }
-        rozstaw = float.IsNaN(zp) || float.IsNaN(zt) ? 0f : Mathf.Abs(zp - zt);
-        return piwoty.ToArray();
+        kierowane = skret.ToArray();
+        rozstaw = obrotowe.Count == 4 ? .5f * (granice[0].center.z + granice[1].center.z - granice[2].center.z - granice[3].center.z) : 0f;
+        return obrotowe.ToArray();
     }
-    static string Sciezka(Transform t, Transform stop)
+
+    static bool WidocznyDo(Transform t, Transform stop)
     {
-        var s = new List<string>();
-        for (var x = t; x && x != stop; x = x.parent) s.Add(x.name);
-        return string.Join("/", s);
+        for (var p = t; p && p != stop; p = p.parent) if (!p.gameObject.activeSelf) return false;
+        return true;
     }
+
     static Bounds Lokalne(Renderer r, Transform root)
     {
-        var b = r.bounds; var res = new Bounds(root.InverseTransformPoint(b.min), Vector3.zero);
+        var b = r.localBounds;
+        var m = root.worldToLocalMatrix * r.localToWorldMatrix;
+        var res = new Bounds(m.MultiplyPoint3x4(b.center), Vector3.zero);
         for (int i = 0; i < 8; i++)
-            res.Encapsulate(root.InverseTransformPoint(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z)));
+            res.Encapsulate(m.MultiplyPoint3x4(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z)));
         return res;
     }
 }

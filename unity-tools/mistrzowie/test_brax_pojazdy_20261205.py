@@ -83,7 +83,7 @@ class Samochod(unittest.TestCase):
 class Poza(unittest.TestCase):
     def test_the_pose_is_r1s_with_the_drivers_grips(self):
         p = src("Claude/BraxPose.cs")
-        self.assertIn("public enum Mode { None, Ride, Sit, Lie, Drink, Ster, Kierowca, Hulajnoga, Auto }", p)
+        self.assertIn("public enum Mode { None, Ride, Sit, Lie, Drink, Ster, Kierowca, Hulajnoga, Auto, Klad }", p)
         self.assertIn("static void DlonNaUchwyt(", p)
         self.assertIn("|| mode == Mode.Auto)", p)
         self.assertIn("public void SetGrips(Transform left, Transform right)", p)
@@ -94,11 +94,15 @@ class Klad(unittest.TestCase):
 
     def test_the_hands_on_the_bars_ends(self):
         w = method(self.K, "void Wsiadz(")
-        self.assertIn("BraxPose.Get(g).Set(BraxPose.Mode.Ride, transform);", w)
-        self.assertIn("UstawChwyty(g);", w)
-        u = method(self.K, "void UstawChwyty(")
-        self.assertIn("chwytL.SetParent(kierownica, true)", u)                     # they turn with the bars
-        self.assertIn("mf.sharedMesh.bounds", u)                                   # found on the handlebar's own mesh
+        self.assertIn("pozaKladu.Set(BraxPose.Mode.Klad, transform);", w)
+        self.assertIn("pozaKladu.StopyNaPodestach(podestL, podestP);", w)
+        self.assertIn("pozaKladu.SetGrips(chwytL, chwytP);", w)
+        g = src("Editor/Mistrzowie/BraxChampionsKlady.cs")
+        self.assertIn('Punkt(klad.kierownica, "Chwyt lewy", p[0])', g)
+        self.assertIn('Punkt(klad.transform, "Podest lewy", p[2])', g)
+        self.assertIn("Podest(body, m, -1), Podest(body, m, 1)", g)
+        self.assertIn("Chwyt(bar, -1), Chwyt(bar, 1)", g)
+        self.assertIn("pozaKladu.StojNaKladzie(pochyl, osadzenie, wyprostWLocie);", self.K)
 
     def test_smooth_on_and_off(self):
         self.assertIn("StartCoroutine(NaSiodlo(", method(self.K, "void Wsiadz("))

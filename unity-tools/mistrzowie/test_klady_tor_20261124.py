@@ -4,7 +4,7 @@
 
   - the owner's two Tripo quads cut into a body, four wheels and the handlebar, at the real machines' size, six paints, two
     far LODs, in an encrypted owner pack (the repository is public);
-  - BraxChampionsKlad: AKCJA = WSIĄDŹ, astride (BraxPose.Ride), four ray-cast wheels on springs, the wheels roll, the front
+  - BraxChampionsKlad: AKCJA = WSIĄDŹ, standing with four model contacts (BraxPose.Klad), four ray-cast wheels on springs, the wheels roll, the front
     ones and the bars steer, jumps fly on gravity x K, the quad's own touch controls, a chase camera, real engine recordings;
   - BraxChampionsTorKladow: a 2.5 km loop west of the city, north of the D2 hill (14:00-14:20, his photos of real tracks:
     "jakieś zakręty", "w jakichś błotach albo po jakichś lasach", "lasy, górki", "więcej lasu"): a narrow woods' trail
@@ -129,7 +129,7 @@ class Kierowanie(unittest.TestCase):
         self.assertIn("public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja", KLAD)
         self.assertIn('return "WSIĄDŹ · " + nazwa + (Wynajety ?', KLAD)               # 5.12 rented: 150 zł / 30 min (BraxPortfel)
         self.assertIn('if (!BraxPortfel.Zaplac(CenaWynajmu, "wynajem kłada · " + nazwa + " · 30 min"))', KLAD)
-        self.assertIn("BraxPose.Get(g).Set(BraxPose.Mode.Ride, transform);", KLAD)
+        self.assertIn("pozaKladu.Set(BraxPose.Mode.Klad, transform);", KLAD)
         # the seat that stops the walking is never offered to anyone (inactive: not in BraxSeat.All)
         self.assertIn('var o = new GameObject("KŁAD | miejsce kierowcy"); o.SetActive(false);', KLAD)
         self.assertIn("if (tc && tc.enabled) tc.enabled = false; else tc = null;", KLAD)

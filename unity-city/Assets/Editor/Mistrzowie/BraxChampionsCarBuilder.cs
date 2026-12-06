@@ -85,13 +85,20 @@ public static class BraxChampionsCarBuilder
         bool started = false;
         foreach (var r in renderers)
         {
-            var b = r.bounds;
+            // 6.12 (APK 93, owner: "auta na boku leżą prawie wszystkie ... malutkie"; log: SALON_AUTO_NIE_STOI_NA_KOLACH for 9 of 11
+            // cars and every configurator model): the WORLD box of a car turned 20-30 degrees round y is far bigger than the car
+            // (its corners turned back into the car's frame gave a car 0.8 as wide as long) - the orientation test chose a pose on
+            // its side and the length scaled it small. Now the renderer's own box (its mesh's) through its own transform: tight in
+            // any turn (a skinned renderer keeps its world box: its local box is its root bone's)
+            bool wlasny = !(r is SkinnedMeshRenderer);
+            var b = wlasny ? r.localBounds : r.bounds; var naSwiat = r.transform.localToWorldMatrix;
             for (int a = 0; a < 2; a++)
             for (int c = 0; c < 2; c++)
             for (int d = 0; d < 2; d++)
             {
-                Vector3 world = new Vector3(a == 0 ? b.min.x : b.max.x,
+                Vector3 corner = new Vector3(a == 0 ? b.min.x : b.max.x,
                     c == 0 ? b.min.y : b.max.y, d == 0 ? b.min.z : b.max.z);
+                Vector3 world = wlasny ? naSwiat.MultiplyPoint3x4(corner) : corner;
                 var local = parent.InverseTransformPoint(world);
                 if (!started) { result = new Bounds(local, Vector3.zero); started = true; }
                 else result.Encapsulate(local);

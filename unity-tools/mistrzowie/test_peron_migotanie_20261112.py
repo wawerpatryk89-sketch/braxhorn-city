@@ -62,7 +62,9 @@ class PeronMigotanie(unittest.TestCase):
     def test_walkers_only_casino_and_beach(self):
         p = src('BraxChampionsPostacie.cs')
         self.assertIn('465f + salaZ[k]', p)                       # inside the casino hall (plot 495/465)
-        self.assertIn('(112f, 222f), (238f, 522f), (538f, 640f)', p)  # the beach stretches between the club decks
+        # 5.12 (commit b29e640, the owner's word to GPT): the bikini walkers are off the beach - only the casino's walk
+        self.assertNotIn('(112f, 222f), (238f, 522f), (538f, 640f)', p)
+        self.assertNotIn('chodzi_czarne_bikini', p)
         self.assertNotIn('public static int Aquapark(', p)
         self.assertNotIn('-128.6f', p)                            # no promenade lanes
         self.assertNotIn('BraxChampionsPostacie.Aquapark', src('BraxChampionsAquapark.cs'))

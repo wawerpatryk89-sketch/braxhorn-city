@@ -250,7 +250,7 @@ public static class BraxChampionsKlubKladow
     }
 
     // ---------------------------------------------------------------- the gate
-    public const float BramaX = -12f, BramaSwiatlo = 8.4f, BramaWys = 5.2f;
+    public const float BramaX = -12f, BramaSwiatlo = 9.4f, BramaWys = 5.2f;
     /// <summary>The gate portal over the road, 4 m inside the fence (the board's black portal): two clad pillars with teak slats
     /// on their faces, a beam with the mark, BRAXHORN and QUAD PARK on both sides; 8.4 m clear between the pillars (the 6 m
     /// road and its kerbs), 5.2 m under the beam. Either side of it, on the city's side, mossy boulders and grass tufts on

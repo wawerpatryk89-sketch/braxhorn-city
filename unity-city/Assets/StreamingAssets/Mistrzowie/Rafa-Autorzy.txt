@@ -1,0 +1,44 @@
+BRAXHORN CITY - Miasto Mistrzów: rafa koralowa i ryby (modele 3D na wolnych licencjach)
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+"Coral" - Sandra_s - CC BY 4.0 - https://sketchfab.com/3d-models/coral-c26e47859f0945d69a4e2944ee80b995
+  plik: koral_rozgaleziony.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Deep-sea corals" - MBARI - CC BY 4.0 - https://sketchfab.com/3d-models/deep-sea-corals-344a3591be974ba8a089f3c443ffdf8a
+  plik: koral_mbari.glb (zmieniono: siatka z 797 323 do 8 836 trójkątów, atlas z 4096 do 1024 px, położenie podstawy i skala w grze)
+"Thesea rubra" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:26c5a051-0833-4de0-8e9a-65328366a4ea
+  plik: koral_thesea.glb (zmieniono: uproszczenie siatki z 150000 do 6200 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Distichopora violacea" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:14ebe2e4-c7e3-4faa-aafe-d4f29e06c5de
+  plik: koral_distichopora.glb (zmieniono: uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Acropora diomedeae" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:3d911744-fa6e-47b9-8afc-8641bd85ec49
+  plik: koral_acropora_stolowa.glb (zmieniono: uproszczenie siatki z 150000 do 5398 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Astraea (Fissicella) favistella" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:3063aada-c389-4f9a-9ee7-455cd06079b9
+  plik: koral_astraea.glb (zmieniono: uproszczenie siatki z 100000 do 3999 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Fungia samboangensis" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:3d4892f1-28bd-4d1a-8c23-05a563d2f667
+  plik: koral_fungia.glb (zmieniono: uproszczenie siatki z 150000 do 3500 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Pavona cactus" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:1b481481-8f5d-492e-8b52-23a6fe2d9cd9
+  plik: koral_pavona.glb (zmieniono: uproszczenie siatki z 149999 do 5099 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Pocillopora modumanensis" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:38616787-c49f-4457-807f-54e5f6b85cb7
+  plik: koral_pocillopora.glb (zmieniono: uproszczenie siatki z 150000 do 2700 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Pocillopora damicornis caespitosa" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:14eb9321-2308-4878-8adb-831d078ba0b0
+  plik: koral_pocillopora_damicornis.glb (zmieniono: uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Sigmadocia recondita" - Smithsonian Institution, National Museum of Natural History - CC0 1.0 - https://3d-api.si.edu/voyager/3d_package:0ea5bb6e-d370-4fed-b48a-9ff174e74bb6
+  plik: gabka_sigmadocia.glb (zmieniono: uproszczenie siatki z 149999 do 4400 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji)
+"Lettuce coral / Agaricia agaricites" - Patric Lengacher - CC BY 4.0 - https://sketchfab.com/3d-models/lettuce-coral-agaricia-agaricites-52202eac97e341b68ce3bb0933bc59fd
+  plik: agaricia_agaricites.glb (zmieniono: uproszczenie siatki z 431502 do 8500 trójkątów, tekstura 1024 px, orientacja źródłowej kolonii, ustawienie podstawy i skala ekspozycji)
+"Boulder Star Coral / Orbicella franksi" - Patric Lengacher - CC BY 4.0 - https://sketchfab.com/3d-models/boulder-star-coral-orbicella-franksi-2487c41810fa418595d1331c13aeda85
+  plik: orbicella_franksi.glb (zmieniono: uproszczenie siatki z 1318948 do 8498 trójkątów, tekstura 1024 px, orientacja źródłowej kolonii, ustawienie podstawy i skala ekspozycji)
+"Red Coral" - Septentrion - CC BY 4.0 - https://sketchfab.com/3d-models/red-coral-de6fc9d6fd614a97a1d4853c5324bd22
+  plik: corallium_rubrum.glb (zmieniono: uproszczenie siatki z 4996742 do 12924 trójkątów, tekstura 1024 px, orientacja źródłowej kolonii, ustawienie podstawy i skala ekspozycji, przeniesienie oryginalnych kolorów wierzchołków do atlasu)
+"coral fish" - polyplant3d - CC BY 4.0 - https://sketchfab.com/3d-models/coral-fish-ea8d002da75a4dd09658b962722279c5
+  plik: ryba_koralowa.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Tropical Fish Acanthurus Xanthopterus" - mRiot - CC BY 4.0 - https://sketchfab.com/3d-models/tropical-fish-acanthurus-xanthopterus-5d3bbc2aa3174b5b8f6753989b122d82
+  plik: pokolec.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Tropical Alien Fish (Animated)" - Jungle Jim - CC BY 4.0 - https://sketchfab.com/3d-models/tropical-alien-fish-animated-5ce80ef3f6fc4e3aa0a074cbe1a03a45
+  plik: ryba_tropikalna.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Betta Splendens" - BlueMesh - CC BY 4.0 - https://sketchfab.com/3d-models/betta-splendens-f4eeb7f50ad24873842bd954ad27d23b
+  plik: bojownik.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Animated Swimming Tropical Fish School Loop" - LasquetiSpice - CC BY 4.0 - https://sketchfab.com/3d-models/animated-swimming-tropical-fish-school-loop-62ccf83b35c744d7b5ffb7be80d4ea99
+  plik: lawica_tropikalna.glb (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)
+"Giant Manta Ray" - Mint - CC0 1.0 - https://mint.gg/free-3d-models/giant-manta-ray
+  plik: plaszczka_manta.glb (zmieniono: uproszczenie siatki do wersji mobilnej, zachowana mapa barw, animacja płetw w grze)

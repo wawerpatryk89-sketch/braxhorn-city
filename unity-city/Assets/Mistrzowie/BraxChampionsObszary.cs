@@ -49,7 +49,10 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         public float Zwolnij => Ciezki ? Mathf.Min(zwolnij, CiezkiZwolnij) : Mathf.Min(zwolnij, wczytaj + ZapasZwolnienia);
     }
     public const long CiezkiBajty = 100L * 1024 * 1024;
-    public const float CiezkiWczytaj = 70f, CiezkiZwolnij = 130f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f, ZmianaWnetrza = 5f;
+    // 6.12 (owner, APK 93: "z zewnątrz aquapark rysuje się strasznie, cały plac przed zawodnikiem"): a heavy area read only
+    // from 70 m showed its simplified far copy until the player was at it - read again from 150 m (as every building), let go
+    // at 210 m; the rule "never two heavy ones at a time" and the memory budget stay
+    public const float CiezkiWczytaj = 150f, CiezkiZwolnij = 210f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f, ZmianaWnetrza = 5f;
     /// <summary>the memory budget (MB): Unity's reserved memory + the textures may take this much before areas are let go</summary>
     public static int BudzetMb { get; private set; }
     public static long PamiecMb() => (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024);

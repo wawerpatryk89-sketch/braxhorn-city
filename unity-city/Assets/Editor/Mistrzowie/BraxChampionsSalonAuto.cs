@@ -258,11 +258,9 @@ public static class BraxChampionsSalonAuto
         Szyldy(b);
         b.Build(g, "SALON AUTO | bryła i wnętrze", Folder, true, K);
         Trojkaty = b.Triangles;
-        KolZKodu = 0; naSprzedaz.Clear(); kolaKodu.Clear();
+        KolZKodu = 0; naSprzedaz.Clear();
         foreach (var a in Auta)
         {
-            try { KolaZKodu(g, a); }
-            catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KOLA " + a.nazwa + ": " + e.Message); }
             try { if (Postaw(g, a)) Samochody++; }
             catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_AUTO " + a.nazwa + " (" + a.plik + ".glb): " + e.Message); }
         }
@@ -270,7 +268,7 @@ public static class BraxChampionsSalonAuto
         var baza = Auta.First(c => c.konfig);
         foreach (var a in Auta)
         {
-            if (string.IsNullOrEmpty(a.paczka) || a.konfig || a.kolaR > 0f) continue;   // (the gallery's new bodies: their code wheels stand with them, not at the screen yet)
+            if (string.IsNullOrEmpty(a.paczka) || a.konfig) continue;
             var k = a; k.x = baza.x; k.z = baza.z; k.yaw = baza.yaw; k.obrotnica = false; k.pietro = false;
             try { Postaw(g, k, true); }
             catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_MODEL " + a.nazwa + ": " + e.Message); }
@@ -1435,13 +1433,11 @@ public static class BraxChampionsSalonAuto
     /// model by auta_tripo.py) - the same numbers place the body, so the wheels sit in its arches. Their own LOD group:
     /// the rims while the car is near, the tyres alone further off, then nothing.</summary>
     public static int KolZKodu;
-    static void KolaZKodu(Transform g, Auto a)
+    static void KolaZKodu(Transform autoRoot, Auto a, KonfModel km)
     {
         if (a.kolaR <= 0f || felgiNaAuto == null) return;
-        float y = a.pietro ? FFL1 + Podest : a.obrotnica ? FFL0 + TurnH : FFL0 + Podest;
         var root = new GameObject("SALON AUTO | " + a.nazwa + " | koła z kodu").transform;
-        root.SetParent(g, false); root.position = new Vector3(a.x, y, a.z) * K; root.rotation = Quaternion.Euler(0f, a.yaw, 0f);
-        kolaKodu[a.plik] = root;                                                       // 5.12 the bought car takes them along
+        root.SetParent(autoRoot, false);
         int cal = a.cal > 0 ? a.cal : 20;
         var opony = BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, a.kolaR, a.kolaS, new[] { cal });
         var felgi = new List<Renderer>(); var gumy = new List<Renderer>();
@@ -1453,6 +1449,7 @@ public static class BraxChampionsSalonAuto
                 var o = BraxChampionsFelgiKod.Kopia(opony, 0, root, lico, new Vector3(sg, 0f, 0f), Vector3.up, 1f, "opona " + cal + "\"");
                 felgi.AddRange(f.GetComponentsInChildren<Renderer>(true)); gumy.AddRange(o.GetComponentsInChildren<Renderer>(true));
             }
+        if (km != null) { km.wlasne.AddRange(felgi); km.wlasne.AddRange(gumy); }
         // his badge on the nose: the rims' BRAXHORN cap (his picture), 7.5 cm, on the body's point the tool measured
         if (a.znaczekN.sqrMagnitude > .01f)
         {
@@ -1461,10 +1458,12 @@ public static class BraxChampionsSalonAuto
             var zt = zb.Build(root, "SALON AUTO | " + a.nazwa + " | znaczek BRAXHORN", Folder, true, K);
             if (zt) felgi.AddRange(zt.GetComponentsInChildren<Renderer>(true));
         }
-        var grupa = root.gameObject.AddComponent<LODGroup>();
-        grupa.SetLODs(new[] { new LOD(.12f, felgi.Concat(gumy).ToArray()), new LOD(.015f, gumy.ToArray()) });
-        grupa.RecalculateBounds();
-        KolZKodu += 4;
+        if (km == null)
+        {
+            var grupa = root.gameObject.AddComponent<LODGroup>();
+            grupa.SetLODs(new[] { new LOD(.12f, felgi.Concat(gumy).ToArray()), new LOD(.015f, gumy.ToArray()) });
+            grupa.RecalculateBounds();
+        }
     }
 
     // the far LOD of an owner's car (its _lod1.glb, the same textures): placed exactly as the LOD0 copy, a LODGroup on the
@@ -1478,8 +1477,6 @@ public static class BraxChampionsSalonAuto
         if (!src) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_LOD1 " + a.nazwa + ": " + path + " missing - the car has no far LOD"); return; }
         var lod = UnityEngine.Object.Instantiate(src, copy.transform.parent, false);
         lod.name = "LOD1 " + a.plik;
-        lod.transform.localPosition = copy.transform.localPosition; lod.transform.localRotation = copy.transform.localRotation;
-        lod.transform.localScale = copy.transform.localScale;
         BraxChampionsCarBuilder.ApplyCarPbr(lod); SwiatloWnetrza(lod);
         foreach (var c in lod.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
         var grupa = root.gameObject.AddComponent<LODGroup>();
@@ -1495,58 +1492,102 @@ public static class BraxChampionsSalonAuto
     // radius and width: a bigger rim, a lower tyre - the wheel's size stays (as in the real world). Groups: one per design
     // (four rims), one per size (four tyres); the screen switches them (BraxChampionsKonfigurator).
     public static readonly int[] Cale = { 17, 18, 19, 20, 21 };
-    static void KonfFelgi(Transform root, GameObject copy, Auto a, KonfModel km)
+    struct KoloSalonu
     {
-        km.wlasne.Clear(); km.felgi = null; km.opony = null;
-        if (felgiNaAuto == null || string.IsNullOrEmpty(a.kola)) return;
-        var kola = copy.GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains(a.kola) && !(t.parent && t.parent.name.Contains(a.kola))).ToList();
-        var srodki = new List<Vector3>(); float rOut = 0f, szer = 0f;
-        foreach (var w in kola)
+        public Vector3 srodek;
+        public float promien, szerokosc;
+        public (int, int) RozmiarMm => (Mathf.RoundToInt(1000f * promien / K), Mathf.RoundToInt(1000f * szerokosc / K));
+        public Vector3 Lico()
         {
-            Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue; int n = 0;
-            foreach (var r in w.GetComponentsInChildren<Renderer>(true))
+            return srodek + Vector3.right * (Mathf.Sign(srodek.x) * (szerokosc * .5f - .015f * K));
+        }
+    }
+
+    static Bounds ObwiedniaSiatki(Transform rama, IEnumerable<Renderer> elementy)
+    {
+        Bounds pomiar = default; bool start = true;
+        foreach (var r in elementy)
+        {
+            var filtr = r.GetComponent<MeshFilter>();
+            if (!filtr || !filtr.sharedMesh) continue;
+            var macierz = rama.worldToLocalMatrix * r.localToWorldMatrix;
+            foreach (var v in filtr.sharedMesh.vertices)
             {
-                var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
-                km.wlasne.Add(r);
-                foreach (var v in mf.sharedMesh.vertices) { var l = root.InverseTransformPoint(r.transform.TransformPoint(v)); lo = Vector3.Min(lo, l); hi = Vector3.Max(hi, l); n++; }
+                var punkt = macierz.MultiplyPoint3x4(v);
+                if (start) { pomiar = new Bounds(punkt, Vector3.zero); start = false; }
+                else pomiar.Encapsulate(punkt);
             }
-            if (n == 0) continue;
-            srodki.Add((lo + hi) * .5f); rOut += (hi.y - lo.y) * .25f; szer += (hi.x - lo.x) * .25f;
         }
-        if (srodki.Count != 4 || rOut <= 0f)
+        if (start) throw new InvalidOperationException("brak wierzchołków modelu salonu");
+        return pomiar;
+    }
+
+    static List<KoloSalonu> KolaModelu(Transform root, GameObject copy, Auto a, KonfModel km)
+    {
+        var wynik = new List<KoloSalonu>(4);
+        if (a.kolaR > 0f)
         {
-            BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_FELGI " + a.plik + ": wheels=" + srodki.Count + " (four '" + a.kola + "' nodes wanted) - the car keeps its wheels");
-            km.wlasne.Clear(); return;
+            foreach (float z in new[] { a.osP, a.osT })
+                foreach (float strona in new[] { -1f, 1f })
+                    wynik.Add(new KoloSalonu { srodek = new Vector3(strona * (a.kolaX - a.kolaS * .5f), a.kolaR, z) * K,
+                        promien = a.kolaR * K, szerokosc = a.kolaS * K });
+            return wynik;
         }
+        foreach (var t in copy.GetComponentsInChildren<Transform>(true))
+        {
+            if (string.IsNullOrEmpty(a.kola) || t.name.IndexOf(a.kola, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            bool wewnatrzKola = false;
+            for (var p = t.parent; p && p != copy.transform; p = p.parent)
+                if (p.name.IndexOf(a.kola, StringComparison.OrdinalIgnoreCase) >= 0) { wewnatrzKola = true; break; }
+            if (wewnatrzKola) continue;
+            var elementy = t.GetComponentsInChildren<Renderer>(true);
+            if (elementy.Length == 0) continue;
+            var b = ObwiedniaSiatki(root, elementy);
+            wynik.Add(new KoloSalonu { srodek = b.center, promien = b.extents.y, szerokosc = b.size.x });
+            if (km != null) km.wlasne.AddRange(elementy);
+        }
+        return wynik;
+    }
+
+    static void KonfFelgi(Transform root, Auto a, KonfModel km, List<KoloSalonu> kola)
+    {
+        if (felgiNaAuto == null) return;
         var wz = BraxChampionsFelgiKod.Wzory;
-        // the rim's face 1.5 cm inside the tyre's outer face
-        Vector3 Lico(Vector3 c) { float sg = c.x > 0f ? 1f : -1f; return new Vector3(c.x + sg * (szer * .5f - .015f * K), c.y, c.z); }
         km.felgi = new GameObject[wz.Length + 1];
         for (int k = 0; k < wz.Length; k++)
         {
             var grupa = new GameObject("SALON AUTO | konfigurator: felgi " + wz[k].nazwa + " (wybór na ekranie)");
             grupa.transform.SetParent(root, false);
-            foreach (var c in srodki)
-                BraxChampionsFelgiKod.Kopia(felgiNaAuto, k, grupa.transform, Lico(c), new Vector3(c.x > 0f ? 1f : -1f, 0f, 0f), Vector3.up, 1f, "felga " + wz[k].nazwa);
+            foreach (var kolo in kola)
+                BraxChampionsFelgiKod.Kopia(felgiNaAuto, k, grupa.transform, kolo.Lico(), Vector3.right * Mathf.Sign(kolo.srodek.x), Vector3.up, 1f, "felga " + wz[k].nazwa);
             foreach (var t in grupa.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);   // switched at run time
             grupa.SetActive(false);
             km.felgi[k + 1] = grupa;
         }
         // the tyres, one set per size: from the bead of the rim at that size to the car's own tyre (nominal metres, built x K)
-        var opony = BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, rOut / K, szer / K, Cale);
+        var szablonyOpon = new Dictionary<(int, int), Transform[]>();
+        foreach (var kolo in kola)
+        {
+            var roz = kolo.RozmiarMm;
+            if (!szablonyOpon.ContainsKey(roz))
+                szablonyOpon[roz] = BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, kolo.promien / K, kolo.szerokosc / K, Cale);
+        }
         km.opony = new GameObject[Cale.Length];
         for (int s = 0; s < Cale.Length; s++)
         {
             var grupa = new GameObject("SALON AUTO | konfigurator: opony " + Cale[s] + "\" (wybór na ekranie)");
             grupa.transform.SetParent(root, false);
-            foreach (var c in srodki)
-                BraxChampionsFelgiKod.Kopia(opony, s, grupa.transform, Lico(c), new Vector3(c.x > 0f ? 1f : -1f, 0f, 0f), Vector3.up, 1f, "opona " + Cale[s] + "\"");
+            foreach (var kolo in kola)
+            {
+                var roz = kolo.RozmiarMm;
+                BraxChampionsFelgiKod.Kopia(szablonyOpon[roz], s, grupa.transform, kolo.Lico(), Vector3.right * Mathf.Sign(kolo.srodek.x), Vector3.up, 1f, "opona " + Cale[s] + "\"");
+            }
             foreach (var t in grupa.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
             grupa.SetActive(false);
             km.opony[s] = grupa;
         }
-        Debug.Log("MISTRZOWIE_SALON_KONFIGURATOR_FELGI auto=" + a.nazwa + " ownWheel=" + km.wlasne.Count + " wheels=" + srodki.Count + " designs=" + wz.Length +
-                  " sizes=" + string.Join("/", Cale) + " tyre=" + (2f * rOut / K).ToString("F3") + "x" + (szer / K).ToString("F3") + "m");
+        Debug.Log("MISTRZOWIE_SALON_KONFIGURATOR_FELGI auto=" + a.nazwa + " ownWheel=" + km.wlasne.Count + " wheels=" + kola.Count + " designs=" + wz.Length +
+                  " sizes=" + string.Join("/", Cale) + " tyreDiameters=" + string.Join("/", kola.Select(k => (2f * k.promien / K).ToString("F3"))) + "m");
     }
 
     /// <summary>his picture as a lit screen material: 1:1 (no rescale to a power of two - the cut-out and the picture
@@ -1687,6 +1728,63 @@ public static class BraxChampionsSalonAuto
                   " plates=" + konfModele.Sum(m => m.tablice.Count) + " calipers=" + konfModele.Sum(m => m.zaciski.Count) + " paints=" + KonfNazwy.Length + " rims=" + konfigurator.felgiNazwy.Length + " sizes=" + Cale.Length + " seats=" + konfigurator.siedziska.Length);
     }
 
+    // Five bodies store their lacquer in an atlas. The original UVs, normal maps and
+    // metallic/roughness maps also identify the finish independently of glass, trim and lamps.
+    static void LakierAtlasu(Auto a, KonfModel km)
+    {
+        Vector4 powierzchnia; // authored G (roughness), B (metallic), linear luminance of the base coat
+        switch (a.plik)
+        {
+            case "coupe_bx10013":
+                powierzchnia = ProfilLakieru(71f / 255f, 151f / 255f, .77f, .059f, .133f); break;
+            case "graphite_bx10014":
+                powierzchnia = ProfilLakieru(82f / 255f, 139f / 255f, .255f, .259f, .267f); break;
+            case "storm_bx10016":
+                powierzchnia = ProfilLakieru(.34f, .35f, .08f, .33f, .43f); break;
+            case "hyper_bx10017":
+                powierzchnia = ProfilLakieru(.34f, .35f, .30f, .13f, .43f); break;
+            case "titan_bx10015":
+                powierzchnia = ProfilLakieru(.34f, .20f, .52f, .54f, .57f); break;
+            default: return;
+        }
+        if (km.lakier.Count == 0) return;
+        var slot = km.lakier[0];
+        var zrodlo = slot.r.sharedMaterials[slot.gniazdo];
+        string path = Folder + "/lakier_atlas_" + a.plik + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!m)
+        {
+            m = new Material(zrodlo);
+            BraxZapisAssetu.Utworz(m, path);
+        }
+        else m.CopyPropertiesFromMaterial(zrodlo);
+        m.EnableKeyword("BRAX_SALON_LAKIER");
+        m.SetVector("_SalonProfilLakieru", powierzchnia);
+        EditorUtility.SetDirty(m);
+        foreach (var pole in km.lakier)
+        {
+            var ms = pole.r.sharedMaterials;
+            ms[pole.gniazdo] = m;
+            pole.r.sharedMaterials = ms;
+        }
+    }
+
+    static string NazwaMaterialuAtlasu(Auto a)
+    {
+        switch (a.plik)
+        {
+            case "coupe_bx10013": return "tripo_mat_b087691d-243d-4e3a-9e2f-63007a4a9ea5";
+            case "graphite_bx10014": return "tripo_mat_25863a71-7624-40a3-8fbb-70c082c472dd";
+            default: return a.kolaR > 0f ? "Nadwozie | lakier w atlasie" : null;
+        }
+    }
+
+    static Vector4 ProfilLakieru(float roughness, float metallic, float r, float g, float b)
+    {
+        var liniowy = new Color(r, g, b).linear;
+        return new Vector4(roughness, metallic, .2126f * liniowy.r + .7152f * liniowy.g + .0722f * liniowy.b, 0f);
+    }
+
     // ================================================================ the cars, the palms, the lights
     static string Plik(Auto a, string dopisek = "") => !string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"
                                                      : BraxChampionsKolekcjaAut.Folder + a.plik + ".glb";
@@ -1717,16 +1815,35 @@ public static class BraxChampionsSalonAuto
         root.SetParent(rodzic, false);
         root.position = new Vector3(a.x, y, a.z) * K;
         root.rotation = Quaternion.Euler(0f, a.yaw, 0f);
-        var copy = UnityEngine.Object.Instantiate(source, root, false);
-        copy.name = "ORIGINAL " + a.plik + " GLB from the estate collection, unchanged mesh + per-car PBR instance";
-        copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
+        try
+        {
+            return ZbudujModel(root, source, a, y, konfModel);
+        }
+        catch
+        {
+            UnityEngine.Object.DestroyImmediate((a.obrotnica ? rodzic : root).gameObject);
+            throw;
+        }
+    }
+
+    static bool ZbudujModel(Transform root, GameObject source, Auto a, float y, bool konfModel)
+    {
+        // Both GLB packs use metres, y=0 at the floor and +Z towards the front. Apply
+        // world scale outside the prefab to preserve its authored root and quantized node transforms.
+        var ramaModelu = new GameObject("MODEL | metry GLB").transform;
+        ramaModelu.SetParent(root, false);
+        ramaModelu.localPosition = Vector3.up * (a.przeswit * K);
+        ramaModelu.localScale = Vector3.one * K;
+        var copy = UnityEngine.Object.Instantiate(source, ramaModelu, false);
+        copy.name = a.plik + " | GLB";
         // a configurator's model (the car standing there, or a hidden copy for MODEL): its paint = the GLB's material of
         // that name (read before the PBR conversion replaces the materials; the renderers and their slots stay)
         KonfModel km = null;
         if (a.konfig || konfModel)
         {
             km = new KonfModel { nazwa = a.nazwa, plik = a.plik, korzen = root };
-            konfModele.Add(km);
+            string atlas = NazwaMaterialuAtlasu(a);
+
             foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
             {
                 var ms = r.sharedMaterials;
@@ -1734,33 +1851,43 @@ public static class BraxChampionsSalonAuto
                 {
                     if (!ms[i]) continue;
                     if (!string.IsNullOrEmpty(a.farba) && ms[i].name == a.farba) km.lakier.Add((r, i));
+                    if (atlas != null && ms[i].name == atlas) km.lakier.Add((r, i));
                     if (ms[i].name.StartsWith("Rejestracja")) km.tablice.Add((r, i));          // its plates (17:51: the player's nick)
                     if (ms[i].name.StartsWith("Zacisk") || ms[i].name.IndexOf("caliper", StringComparison.OrdinalIgnoreCase) >= 0) km.zaciski.Add((r, i));   // its calipers
                 }
             }
         }
         BraxChampionsCarBuilder.ApplyCarPbr(copy);
+        if (km != null && string.IsNullOrEmpty(a.farba)) LakierAtlasu(a, km);
         SwiatloWnetrza(copy);                                                          // the car lit as inside the hall
-        Physics.SyncTransforms();
-        BraxChampionsCarBuilder.PlaceWheelsDown(copy, root);
-        var bounds = BraxChampionsCarBuilder.BoundsLocal(root);
-        if (bounds.size.z <= .01f || bounds.size.x <= .01f) throw new InvalidOperationException("invalid length/width");
-        copy.transform.localScale *= a.dlugosc * K / bounds.size.z;                       // its real length x K
-        Physics.SyncTransforms();
-        bounds = BraxChampionsCarBuilder.BoundsLocal(root);
-        copy.transform.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);   // the wheels on the floor
-        if (a.kolaR > 0f) copy.transform.localPosition += Vector3.up * a.przeswit * K;               // a body without wheels: on its code wheels (KolaZKodu)
-        Physics.SyncTransforms();
-        bounds = BraxChampionsCarBuilder.BoundsLocal(root);
-        if (km != null) KonfFelgi(root, copy, a, km);
+        var bounds = ObwiedniaSiatki(root, copy.GetComponentsInChildren<Renderer>(true));
+        var kola = KolaModelu(root, copy, a, km);
+        // The four wheels must occupy four separate arches, touch the display floor, and be
+        // shorter than the body. A box on its flank can pass a width/length check alone.
+        float bladStyku = kola.Count > 0 ? kola.Max(k => Mathf.Abs(k.srodek.y - k.promien)) / K : float.PositiveInfinity;
+        bool czteryNadkola = kola.Count == 4 && kola.Select(k => (k.srodek.x > 0, k.srodek.z > 0)).Distinct().Count() == 4;
+        if (!czteryNadkola || bladStyku > .09f || Mathf.Abs(bounds.size.z / K - a.dlugosc) > .12f
+            || bounds.size.y >= bounds.size.z * .5f || bounds.size.x >= bounds.size.z * .65f)
+            throw new InvalidOperationException("SALON_AUTO_NIE_STOI_NA_KOLACH " + a.nazwa + " length=" + (bounds.size.z / K).ToString("F3")
+                + " expected=" + a.dlugosc + " wheels=" + kola.Count + " groundError=" + bladStyku.ToString("F3"));
+        if (a.kolaR > 0f)
+        {
+            KolaZKodu(root, a, km);
+            foreach (var k in kola)
+                bounds.Encapsulate(new Bounds(k.srodek, new Vector3(k.szerokosc, 2f * k.promien, 2f * k.promien)));
+        }
+        if (km != null) KonfFelgi(root, a, km, kola);
         else if (!string.IsNullOrEmpty(a.paczka)) Lod1(root, copy, a);
-        if (!(bounds.size.z >= 3.8f * K && bounds.size.z <= 5.6f * K && bounds.size.y < bounds.size.z * .45f && bounds.size.x < bounds.size.z * .6f))
-            throw new InvalidOperationException("SALON_AUTO_NIE_STOI_NA_KOLACH " + a.nazwa + " length=" + bounds.size.z.ToString("F2") + " height=" + bounds.size.y.ToString("F2"));
+        Debug.Log("MISTRZOWIE_SALON_POZYCJA " + a.plik + " wheels=" + kola.Count + " groundErrorMetres=" + bladStyku.ToString("F3")
+            + " lengthMetres=" + (bounds.size.z / K).ToString("F3") + " forward=+Z up=+Y");
         foreach (var c in root.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
         var box = root.gameObject.AddComponent<BoxCollider>(); box.center = bounds.center; box.size = bounds.size;
-        if (km != null && !string.IsNullOrEmpty(a.farba) && km.lakier.Count == 0)
+        if (km != null && km.lakier.Count == 0)
             BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_LAKIER no material \"" + a.farba + "\" on " + a.plik + ": the screen works, this model keeps its paint");
+        BraxChampionsDrzwiSalonuBuild.Przygotuj(root, a.plik, !konfModel && !a.konfig, K);
+        if (km != null) konfModele.Add(km);
         if (konfModel) { root.gameObject.SetActive(false); return true; }
+        if (a.kolaR > 0f) KolZKodu += 4;
         W.Akcja("salon_auto_" + a.plik, a.nazwa, a.nazwa + " - " + a.opis, (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(-1.9f, 0f, .4f)) * K);
         naSprzedaz.Add((a, root, y));
         return true;
@@ -1770,7 +1897,6 @@ public static class BraxChampionsSalonAuto
     // every car on display is FOR SALE - KUP at its right side (its description stays at its left), the price below; the bought
     // car waits on its own bay of the customers' car park, west row, nose to the aisle (BraxChampionsSalonSprzedaz)
     static readonly List<(Auto a, Transform root, float y)> naSprzedaz = new List<(Auto, Transform, float)>();
-    static readonly Dictionary<string, Transform> kolaKodu = new Dictionary<string, Transform>();
     public static long Cena(Auto a)
     {
         switch (a.plik)
@@ -1798,7 +1924,7 @@ public static class BraxChampionsSalonAuto
         for (int i = 0; i < n; i++)
         {
             var (a, root, y) = naSprzedaz[i];
-            s.auta[i] = root; s.kolaKodu[i] = kolaKodu.TryGetValue(a.plik, out var kk) ? kk : null;
+            s.auta[i] = root; // The stock wheels are children of this car and travel with its copy.
             s.nazwy[i] = a.nazwa; s.pliki[i] = a.plik; s.opisy[i] = a.opis ?? ""; s.kolaWzor[i] = a.kola ?? ""; s.ceny[i] = Cena(a);
             s.punkty[i] = (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(1.9f, 0f, .4f)) * K;
             var bay = new GameObject("SALON AUTO | odbiór kupionego auta " + (i + 3) + " | " + a.nazwa).transform; bay.SetParent(g, false);
@@ -1813,7 +1939,7 @@ public static class BraxChampionsSalonAuto
         s.silnikNiskie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineRevAudio);
         s.silnikWysokie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineHighAudio);
         Debug.Log("MISTRZOWIE_SALON_SPRZEDAZ cars=" + n + " bays west row 3.." + (n + 2) + " (owner 5.12: the salon's cars for sale)");
-        naSprzedaz.Clear(); kolaKodu.Clear();
+        naSprzedaz.Clear();
     }
 
     static int PalmyNaPlacu(Transform g)

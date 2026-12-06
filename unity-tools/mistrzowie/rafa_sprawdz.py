@@ -202,11 +202,24 @@ META_TEKSTU = ("fileFormatVersion: 2\nguid: {g}\nTextScriptImporter:\n  external
 
 def zapisz(folder, modele):
     """.meta ze stałym GUID dla każdego GLB, rafa.json i ATTRIBUTION.txt (z listy)."""
-    linie = ["BRAXHORN CITY - Miasto Mistrzów: rafa koralowa i ryby (modele 3D na wolnych licencjach)", "CC BY 4.0: https://creativecommons.org/licenses/by/4.0/", ""]
+    linie = ["BRAXHORN CITY - Miasto Mistrzów: rafa koralowa i ryby (modele 3D na wolnych licencjach)"]
+    strony = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+              "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+              "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/"}
+    for licencja in sorted({m.get("licencja", "") for m in modele}):
+        if licencja in strony:
+            linie.append(licencja + ": " + strony[licencja])
+    linie.append("")
     for m in modele:
         linie.append('"%s" - %s - %s - %s' % (m.get("tytul", ""), m.get("autor", ""), m.get("licencja", ""), m.get("url", "")))
-        linie.append("  plik: %s (zmieniono: skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne)" % m.get("plik", ""))
-    (folder / "ATTRIBUTION.txt").write_text("\n".join(linie) + "\n", encoding="utf-8")
+        zmiany = m.get("zmiany", "skala, tekstury do 1024 px / uproszczenie siatki, jeśli było potrzebne")
+        linie.append("  plik: %s (zmieniono: %s)" % (m.get("plik", ""), zmiany))
+    autorzy = "\n".join(linie) + "\n"
+    (folder / "ATTRIBUTION.txt").write_text(autorzy, encoding="utf-8")
+    if folder.resolve() == FOLDER.resolve():
+        pakiet = FOLDER.parents[2] / "StreamingAssets/Mistrzowie/Rafa-Autorzy.txt"
+        pakiet.parent.mkdir(parents=True, exist_ok=True)
+        pakiet.write_text(autorzy, encoding="utf-8")
     for nazwa in ["rafa.json", "ATTRIBUTION.txt"] + [m["plik"] for m in modele if m.get("plik")]:
         meta = folder / (nazwa + ".meta")
         szablon = META_PLIKU if nazwa.lower().endswith(".glb") else META_TEKSTU

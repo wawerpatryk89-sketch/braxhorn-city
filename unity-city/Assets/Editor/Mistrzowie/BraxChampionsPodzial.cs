@@ -55,7 +55,8 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_T03_HotelSobczak", "T03 | HOTEL SOBCZAK", 150f, 280f, 80000),
         // 6.12 the gallery's interior before the gallery (it leaves the building first; the building's far copy is then the
         // building alone): read from 30 m of its facades - not at the salon or at PULS, its neighbours
-        Wnetrze("Mistrzowie_G1_Galeria_Wnetrze", "G1 | GALERIA", "G1 building | structure", new[] { "G1 building |", "G1 site |" }, 30f, 70f),
+        // (APK 93, owner: "galeria handlowa z zewnątrz tragedia" - its shop windows empty from 30 m: from 60 m now, let go at 100 m)
+        Wnetrze("Mistrzowie_G1_Galeria_Wnetrze", "G1 | GALERIA", "G1 building | structure", new[] { "G1 building |", "G1 site |" }, 60f, 100f),
         Strefa("Mistrzowie_G1_Galeria", "G1 | GALERIA", 150f, 280f, 80000),
         Strefa("Mistrzowie_A1_Arena", "A1 | BRAXHORN CHAMPION ARENA", 150f, 280f, 80000),
         Strefa("Mistrzowie_D2_Dworzec", "D2 | DWORZEC", 150f, 280f, 80000),
@@ -282,10 +283,13 @@ public static class BraxChampionsPodzial
         return res;
     }
 
+    // 6.12 (APK 93 log: the salon's bounds (0,0,0)..(1441,17,414), the aquapark's from (0,-5,0)): switched-off templates kept
+    // at the world's origin (the code rims, the hidden pieces) stretched an area over half the region - the player stood "in"
+    // the salon at PULS, so the salon, the aquapark and the gallery were all read there. Only what is on counts.
     static bool Granice(Transform t, ref Bounds b, ref bool any)
     {
-        foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
-        foreach (var c in t.GetComponentsInChildren<Collider>(true)) { if (!c.enabled || c.isTrigger) continue; if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
+        foreach (var r in t.GetComponentsInChildren<Renderer>(true)) { if (!r.gameObject.activeInHierarchy) continue; if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+        foreach (var c in t.GetComponentsInChildren<Collider>(true)) { if (!c.enabled || c.isTrigger || !c.gameObject.activeInHierarchy) continue; if (!any) { b = c.bounds; any = true; } else b.Encapsulate(c.bounds); }
         return any;
     }
 

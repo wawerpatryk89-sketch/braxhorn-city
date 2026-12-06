@@ -44,6 +44,13 @@ public sealed class BraxVessel : MonoBehaviour
     public bool pokladChodzony;
     public bool waterBoard, waterLadder;
     public Vector3 waterLip;
+    public float wGlabPlatformy = .50f;   // standing feet measured forward from the original lip
+    public float odsuniecieDrabinki;      // fitted rung behind the platform lip, in local world units
+    public Vector3 wejscieZKei;           // Fixed world-space access point on the original pontoon.
+    public const float PredkoscPostoju = .5f;
+    bool hamowanie;
+    public string AkcjaSternika => Mathf.Abs(speed) > PredkoscPostoju
+        ? "ZATRZYMAJ ŁÓDŹ" : "ZEJDŹ ZE STERU";
     public Vector3 wyjscie;
     public Transform kolo;
     public GameObject trap;
@@ -79,6 +86,15 @@ public sealed class BraxVessel : MonoBehaviour
         foreach (var v in All)
         {
             if (!v || v.rider) continue;
+            if (v.wejscieZKei != Vector3.zero && (v.transform.position-v.moor).sqrMagnitude<9f)
+            {
+                var zKei = v.wejscieZKei - p;
+                if (Mathf.Abs(zKei.y)<1.8f)
+                {
+                    zKei.y=0f;
+                    if (zKei.magnitude<bd) { bd=zKei.magnitude; best=v; }
+                }
+            }
             if (v.pokladChodzony && Mathf.Abs(v.BoardingPoint.y - p.y) > 1.8f) continue;     // the helm, not the deck under it
             var d = v.BoardingPoint - p; d.y = 0;
             if (d.magnitude < bd) { bd = d.magnitude; best = v; }
@@ -94,7 +110,7 @@ public sealed class BraxVessel : MonoBehaviour
         player.vessel = this;
         player.body.enabled = false;
         player.transform.SetParent(transform, true);
-        speed = 0; yawVel = 0; side = 0;
+        speed = 0; yawVel = 0; side = 0; hamowanie = false;
         if (trap) trap.SetActive(false);                                                    // the gangway comes in
         if (sit && hipsSeat)
         {
@@ -171,6 +187,16 @@ public sealed class BraxVessel : MonoBehaviour
         p.clips["Idle"].speed = 1f; p.clips["Idle"].wrapMode = WrapMode.Loop; p.clips.CrossFade("Idle", .2f, PlayMode.StopAll);
     }
 
+    public void AkcjaPrzySterze()
+    {
+        if (waterBoard && Mathf.Abs(speed)>PredkoscPostoju)
+        {
+            hamowanie=true;
+            return;
+        }
+        Dismount();
+    }
+
     /// <summary>Zejście: na najbliższy twardy grunt nad wodą w promieniu 4,5 m (pomost, piasek). Zwraca false, gdy za daleko od brzegu.</summary>
     public bool Dismount()
     {
@@ -239,6 +265,11 @@ public sealed class BraxVessel : MonoBehaviour
     /// <summary>Jazda: move.y = gaz (ujemny = wstecz, wolniej), move.x = ster. Wywołuje gracz w Update.</summary>
     public void Drive(Vector2 move, float dt)
     {
+        if (hamowanie)
+        {
+            if (Mathf.Abs(speed)<.01f && move.sqrMagnitude<.01f) hamowanie=false;
+            move=Vector2.zero;
+        }
         float target = move.y > 0 ? move.y * maxSpeed : move.y * maxSpeed * .3f;
         float a = Mathf.Abs(target) > Mathf.Abs(speed) ? accel : accel * 1.4f;      // zdejmowanie gazu: opór wody hamuje szybciej
         float before = speed;

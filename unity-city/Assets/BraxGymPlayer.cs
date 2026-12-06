@@ -28,10 +28,20 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private int swimmingZoneId;
     private float swimmingSurfaceY;
     public BraxChampionsWater waterMotion;
-    public bool Swimming => swimmingZoneId!=0 && !vessel && !seat;
+    public bool Martwy { get; private set; }
+    public bool Wstrzymany => paused;
+    bool trzymanyPrzezRekina, zmierzonyUpadek;
+    float dnoPoUgryzieniu, taflaPoUgryzieniu, czasUpadku, zapasDoDna, czasPozySmierci, szerokoscUjecia;
+    Vector3 przodAtaku, widokAtaku;
+    Transform spine;
+    public bool UwolnionyPrzezRekina => Martwy && !trzymanyPrzezRekina;
+    public bool KoniecGry { get; private set; }
+    public Vector3 TulowPlywaka => hips ? (spine ? Vector3.Lerp(hips.position,spine.position,.30f) : hips.position)
+                                         : transform.TransformPoint(body.center);
+    public bool Swimming => !Martwy && swimmingZoneId!=0 && !vessel && !seat;
     public void EnterSwimmingZone(int zoneId,float surfaceY)
     {
-        if(zoneId==0 || float.IsNaN(surfaceY) || float.IsInfinity(surfaceY) || vessel || seat || championsCar)return;
+        if(Martwy || zoneId==0 || float.IsNaN(surfaceY) || float.IsInfinity(surfaceY) || vessel || seat || championsCar)return;
         swimmingZoneId=zoneId;swimmingSurfaceY=surfaceY;
     }
     public void ExitSwimmingZone(int zoneId)
@@ -107,6 +117,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if (!view.GetComponent<BraxClaudeKamera>()) view.gameObject.AddComponent<BraxClaudeKamera>();   // bliska płaszczyzna 0.25 / 0.1 m przy ścianie — też w mieście
         foreach (Transform t in visual.GetComponentsInChildren<Transform>())
         {
+            if(t.name.EndsWith("Spine",StringComparison.Ordinal))spine=t;
+            if(t.name.EndsWith("Hips",StringComparison.Ordinal))hips=t;
             if(!hand&&t.name.Contains("RightHand"))hand=t;
             if(!leftFoot&&t.name.Contains("LeftFoot"))leftFoot=t;
             if(!rightFoot&&t.name.Contains("RightFoot"))rightFoot=t;
@@ -119,7 +131,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     public void MoveInput(string values)
     {
-        if(paused){move=Vector2.zero;if(championsCar)championsCar.Steer(move);return;}
+        if(paused||Martwy){move=Vector2.zero;if(championsCar)championsCar.Steer(move);return;}
         var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float x) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float y))
             move=Vector2.ClampMagnitude(new Vector2(x,y),1);
@@ -127,14 +139,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     public void LookInput(string values)
     {
-        if(paused)return;var p=values.Split(',');
+        if(paused||Martwy)return;var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dx) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dy))
         {yaw-=dx*.22f;pitch=Mathf.Clamp(pitch+dy*.16f,-32f,70f);lastLook=Time.unscaledTime;}   // 1.11: kamera wyżej w górę (patrzenie na budynki, niebo) i bardziej z góry
     }
     // Obrót kamery palcem bez napisów (sterowanie dotykowe APK, build 14): stopnie w poziomie i w pionie, bez alokacji.
     public void LookDelta(float dYaw,float dPitch)
     {
-        if(paused)return;
+        if(paused||Martwy)return;
         yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;
     }
     // Kamera wraca za plecy sama (MENU może kiedyś wyłączyć); do odczytu w dzienniku UI.
@@ -143,24 +155,32 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public void Command(string key)
     {
         if(!ready)return;
+        if(Martwy && (key!="reset" || !KoniecGry))return;
         if(key=="pause"){paused=!paused;move=Vector2.zero;if(championsCar)championsCar.Steer(move);foreach(AnimationState st in clips)st.speed=paused?0:1;Report();return;}
         if(key=="reset")
         {
+            bool odrodzenie=Martwy; Martwy=false; KoniecGry=false; trzymanyPrzezRekina=false;
             if(championsCar) championsCar.EmergencyExit();
             if(vessel){transform.SetParent(null,true);vessel=null;}
             if(seat){seat.Leave();}
             if(waterMotion)waterMotion.Cancel();
             ClearSwimming();
             body.enabled=false;transform.position=cityWorld?worldSpawn:Spawn;transform.rotation=Quaternion.Euler(0,initialCameraYaw+180f,0);body.enabled=true;
-            vertical=0;speed=0;move=Vector2.zero;actionEnd=0;hitPending=false;hitAt=0;
+            if(odrodzenie){bezpieczna=transform.position;bezpJest=true;bezpNast=Time.time+1f;}
+            vertical=0;speed=0;move=Vector2.zero;actionEnd=0;hitPending=false;hitAt=0;jumpPending=false;combatUntil=0;
             yaw=initialCameraYaw;pitch=19;distance=BraxKameraStandard.Pieszo;cameraTarget=transform.position+Vector3.up*1.65f;
             action="Idle";clips.Play("Idle");UpdateCamera(1f);Report();return;
         }
+        if(Martwy)return;
         if(key=="run"){if(!walkOnly)runEnabled=!runEnabled;Report();return;}
         if(key=="sound"){soundEnabled=!soundEnabled;return;}
         if(paused)return;
         if(waterMotion && waterMotion.TryAction(key))return;
-        if(waterMotion && Swimming && (key=="punch" || key=="kick" || key=="jump"))return;
+        if (waterMotion && Swimming)
+        {
+            if (key == "punch" || key == "kick") { waterMotion.WybierzTempo(key == "kick"); return; }
+            if (key == "jump") return;
+        }
         if(key=="action")
         {
             if(cityWorld&&cityWorld.Interact())return;
@@ -172,6 +192,76 @@ public sealed class BraxGymPlayer : MonoBehaviour
         else if(key=="kick")StartAction("Kick",1.2f,.60f);
         else if(key=="jump" && body.isGrounded && !jumpPending){StartAction("Jump",1.35f,-1);jumpPending=true;jumpDeadline=Time.time+.30f;hipsPrevY=float.NaN;}
     }
+    public bool UgryzienieRekina(float dno,float tafla,Vector3 kierunek)
+    {
+        if(!ready || paused || Martwy || !Swimming || !body || !body.enabled ||
+           !cityWorld || cityWorld.area!="mistrzowie" || cityWorld.loading ||
+           championsCar || seat || vessel || (waterMotion && waterMotion.Busy)) return false;
+        Martwy=true; KoniecGry=false; trzymanyPrzezRekina=true;
+        przodAtaku=Vector3.ProjectOnPlane(kierunek,Vector3.up).normalized;
+        var bok=Vector3.Cross(Vector3.up,przodAtaku);
+        if(view && Vector3.Dot(bok,view.transform.position-TulowPlywaka)<0f)bok=-bok;
+        widokAtaku=(bok+przodAtaku*.26f+Vector3.up*.14f).normalized;
+        szerokoscUjecia=0f;
+        dnoPoUgryzieniu=dno; taflaPoUgryzieniu=tafla; czasUpadku=0; zmierzonyUpadek=false; zapasDoDna=0;
+        if(waterMotion) waterMotion.Cancel();
+        ClearSwimming(); move=Vector2.zero; vertical=speed=0; hitPending=jumpPending=false; actionEnd=0;
+        body.enabled=false;
+        action="SharkDeath";
+        var smierc=clips[action];
+        if(smierc!=null){smierc.wrapMode=WrapMode.ClampForever;smierc.speed=1f;smierc.time=0f;clips.CrossFade(action,.13f,PlayMode.StopAll);}
+        czasPozySmierci=smierc!=null?smierc.length:0f;
+        Report(); return true;
+    }
+
+    // Pin the actual animated waist, even when the death clip rotates the pelvis.
+    public void PrzytrzymajWSzczekach(Vector3 chwyt)
+    {
+        if(Martwy && trzymanyPrzezRekina)transform.position+=chwyt-TulowPlywaka;
+    }
+    public void WypuscZeSzczek()
+    {
+        if(Martwy)trzymanyPrzezRekina=false;
+    }
+    // A one-time sample of the final pose (the clip holds its last frame).
+    // Renderer bounds include other poses; measure the visible vertices instead.
+    float DolPozySmierci()
+    {
+        if(!visual)return 0f;
+        float dol=float.PositiveInfinity;
+        var mesh=new Mesh();
+        try
+        {
+            foreach(var r in visual.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if(!r.sharedMesh)continue;
+                r.BakeMesh(mesh,false);
+                var localToWorld=r.transform.localToWorldMatrix;
+                foreach(var v in mesh.vertices)dol=Mathf.Min(dol,localToWorld.MultiplyPoint3x4(v).y);
+            }
+        }
+        finally{Destroy(mesh);}
+        return float.IsInfinity(dol)?0f:transform.position.y-dol;
+    }
+
+    void OpadajPoUgryzieniu(float dt)
+    {
+        if(trzymanyPrzezRekina || KoniecGry)return;
+        czasUpadku+=dt;
+        if(!zmierzonyUpadek && czasUpadku>=czasPozySmierci)
+        {
+            zapasDoDna=DolPozySmierci();
+            zmierzonyUpadek=true;
+        }
+        // Keep space for the turning body until its final silhouette was sampled.
+        float cel=dnoPoUgryzieniu+(zmierzonyUpadek?zapasDoDna:body.height*.60f)+.025f;
+        var p=transform.position;
+        float predkosc=body.height*Mathf.Lerp(.45f,1.12f,Mathf.Clamp01(czasUpadku/.85f));
+        p.y=Mathf.MoveTowards(p.y,cel,predkosc*dt);
+        transform.position=p;
+        if(zmierzonyUpadek && Mathf.Abs(p.y-cel)<.002f)KoniecGry=true;
+    }
+
     public void FinishWaterAction(bool intoWater)
     {
         speed=0; vertical=0; actionEnd=0; jumpPending=false; hitPending=false;
@@ -194,6 +284,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!ready||paused||(cityWorld&&cityWorld.loading))return;
         float dt=Mathf.Min(Time.deltaTime,.12f);
         simulationTime+=dt;
+        if(Martwy){OpadajPoUgryzieniu(dt);return;}
         if(waterMotion && waterMotion.Busy){waterMotion.Step(dt);return;}
         if(seat)
         {
@@ -215,7 +306,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float mag=move.magnitude;   // 1.11: chód przy lekkim wychyleniu (0.9–2.1 m/s), płynnie w bieg przy mocnym (do 5.2 m/s), bez przycisku BIEG
         float naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(.9f,2.1f,(mag-.12f)/.58f):(!walkOnly&&runEnabled?Mathf.Lerp(2.1f,5.2f,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):2.1f);
         bool swimNow=Swimming;
-        float target=jumping?speed:!acting?(swimNow?naJoy*.48f:naJoy):0;
+        bool nurkuje = swimNow && BraxChampionsPodWoda.Glebokosc > 0f;
+        float ruch = swimNow && waterMotion ? waterMotion.TempoRuchu(mag, nurkuje) : swimNow ? naJoy * .48f : naJoy;
+        float target = jumping ? speed : acting ? 0f : ruch;
         speed=Mathf.MoveTowards(speed,target,dt*15f);
         Vector3 right=Vector3.ProjectOnPlane(view.transform.right,Vector3.up).normalized;
         Vector3 forward=Vector3.ProjectOnPlane(view.transform.forward,Vector3.up).normalized;
@@ -240,7 +333,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
             // Gentle buoyancy only in authored swimming volumes.
             // The actual tiled floor stays collidable; water is not a ceiling.
             float targetFeet=swimmingSurfaceY-body.height*.60f;
-            vertical=Mathf.Clamp((targetFeet-transform.position.y)*2.8f,-1.6f,1.6f);
+            vertical = waterMotion ? waterMotion.PredkoscPionowa(swimmingSurfaceY)
+                : Mathf.Clamp((targetFeet-transform.position.y)*2.8f,-1.6f,1.6f);
         }
         else
         {
@@ -264,9 +358,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!acting)
         {
             string next=swimNow && waterMotion
-                ? (mag >= .12f || BraxChampionsPodWoda.Glebokosc > 0f ? "WaterSwim" : "WaterTread")
+                ? waterMotion.KlipPlywania(mag, nurkuje)
                 : speed>3f?"Run":speed>.12f?"Walk":Time.time<combatUntil && clips["CombatIdle"]!=null && !BraxSport.Aktywne?"CombatIdle":"Idle";
             if(action!=next){action=next;clips[next].wrapMode=WrapMode.Loop;clips[next].speed=1;clips.CrossFade(next,.16f,PlayMode.StopAll);}
+            if (swimNow && waterMotion) clips[next].speed = waterMotion.PredkoscKlipu(mag, nurkuje);
             if(next=="Walk")clips[next].speed=Mathf.Max(.55f,speed/2f);
             if(next=="Run")clips[next].speed=Mathf.Max(.65f,speed/5f);
         }
@@ -312,6 +407,28 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!ready)return;
         UpdateCamera(Mathf.Min(Time.deltaTime,.1f));
         if(reviewEnabled||Time.unscaledTime>=stateAt){stateAt=Time.unscaledTime+.16f;Report();}
+    }
+    GUIStyle tytulKoncaGry, przyciskKoncaGry;
+    int wielkoscKoncaGry;
+    void OnGUI()
+    {
+        if(!KoniecGry)return;
+        int s=Mathf.Min(Screen.width,Screen.height);
+        if(s!=wielkoscKoncaGry || tytulKoncaGry==null)
+        {
+            wielkoscKoncaGry=s;
+            tytulKoncaGry=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,fontSize=Mathf.RoundToInt(s*.075f)};
+            przyciskKoncaGry=new GUIStyle(GUI.skin.button){alignment=TextAnchor.MiddleCenter,fontSize=Mathf.RoundToInt(s*.035f)};
+        }
+        GUI.depth=-100;
+        var kolor=GUI.color;
+        GUI.color=new Color(.02f,.035f,.045f,.66f);
+        GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
+        GUI.color=Color.white;
+        GUI.Label(new Rect(0,Screen.height*.40f,Screen.width,s*.13f),"GAME OVER",tytulKoncaGry);
+        float w=s*.47f;
+        if(GUI.Button(new Rect((Screen.width-w)*.5f,Screen.height*.60f,w,s*.105f),"Zagraj ponownie",przyciskKoncaGry))Command("reset");
+        GUI.color=kolor;
     }
     private bool hiddenClose;
     // KAMERA ZA PLECAMI (build 14; właściciel 20:45, zmiana zasady „kamerę obraca tylko gracz”): kamera sama, płynnie
@@ -369,12 +486,23 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         bool snap=dt>=.5f;   // Start, reset, teleport: kamera od razu na miejscu
         AutoYaw(dt,snap);
-        Vector3 want=championsCar?championsCar.transform.position+Vector3.up*1.75f:transform.position+Vector3.up*1.65f;
+        szerokoscUjecia=Martwy?Mathf.MoveTowards(szerokoscUjecia,trzymanyPrzezRekina?1f:0f,dt*(trzymanyPrzezRekina?3.6f:1.2f)):0f;
+        Vector3 want=Martwy?TulowPlywaka-przodAtaku*(1.6f*szerokoscUjecia):championsCar?championsCar.transform.position+Vector3.up*1.75f:transform.position+Vector3.up*1.65f;
         cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
         // właściciel 3.11 10:39: na jachcie „kamera ze środka, za kierownicą” — blisko za głową sternika (najwyżej 2.2 m)
         float dist=championsCar?BraxKameraStandard.Auto(championsCar.Speed):vessel&&vessel.label=="JACHT"?Mathf.Min(distance,2.2f):distance;
         Vector3 offset=new Vector3(Mathf.Sin(ya)*Mathf.Cos(pi),Mathf.Sin(pi),Mathf.Cos(ya)*Mathf.Cos(pi))*dist;
+        if(szerokoscUjecia>0f)
+        {
+            dist=Mathf.Lerp(dist,8.4f,szerokoscUjecia);
+            offset=Vector3.Slerp(offset.normalized,widokAtaku,szerokoscUjecia)*dist;
+        }
+        if(Martwy)
+        {
+            offset.y=Mathf.Min(offset.y,taflaPoUgryzieniu-.22f-cameraTarget.y);
+            dist=offset.magnitude;
+        }
         Vector3 position=cameraTarget+offset;
         // Kamera (audyt filmów właściciela 1.11): nie wchodzi w ściany, szyby, korony drzew i lampy — kolidują z nią też
         // przeszkody „tylko dla kamery” (warstwa 29: korony, klosze, szkło balustrad; gracz przez nie przechodzi).
@@ -410,9 +538,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // Collision for walking/driving is unchanged; this affects the camera only.
         if(!championsCar)for(int k=0;k<4&&near>.36f&&Physics.CheckSphere(position,.22f,mask,QueryTriggerInteraction.Ignore);k++){near=Mathf.Max(.35f,near*.72f);position=cameraTarget+dir*near;}
         // przeszkoda znika (minięty pień, róg) — kamera odjeżdża płynnie (3.5 m/s), a nie skokiem; do przeszkody — od razu
-        if(snap||camNear<0f||near<camNear)camNear=near;else{camNear=Mathf.MoveTowards(camNear,near,dt*3.5f);near=camNear;position=cameraTarget+dir*near;}
+        if(snap||camNear<0f||near<camNear)camNear=near;else{camNear=Mathf.MoveTowards(camNear,near,dt*(szerokoscUjecia>0f?14f:3.5f));near=camNear;position=cameraTarget+dir*near;}
         view.transform.position=position;view.transform.LookAt(cameraTarget);
-        bool close=hideWhenCameraClose&&(near<1.1f||OdlegloscOdCiala(view.transform.position)<.55f);
+        bool close=!Martwy&&hideWhenCameraClose&&(near<1.1f||OdlegloscOdCiala(view.transform.position)<.55f);
         if(close!=hiddenClose){hiddenClose=close;foreach(var r in visual.GetComponentsInChildren<Renderer>(true))r.shadowCastingMode=close?UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly:UnityEngine.Rendering.ShadowCastingMode.On;}
         if(contactShadow){var p=transform.position;
             if(cityWorld&&Physics.Raycast(p+Vector3.up*.25f,Vector3.down,out RaycastHit floor,30,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))p.y=floor.point.y+.018f;
@@ -440,6 +568,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public void SnapKamera(){camPrevOk=false;cameraTarget=transform.position+Vector3.up*1.65f;UpdateCamera(1f);}
     public void TravelTo(Vector3 position)
     {
+        if(Martwy)return;
         if(championsCar)championsCar.EmergencyExit();
         move=Vector2.zero;speed=0;vertical=0;actionEnd=0;hitPending=false;action="Idle";
         if(waterMotion)waterMotion.Cancel();
@@ -449,7 +578,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     // Przyjazd z drugiego rejonu (tunel): pozycja + kierunek kamery (0 = kamera na +z, patrzy na −z).
     public void TravelTo(Vector3 position,float cameraYaw){yaw=cameraYaw;pitch=19f;transform.rotation=Quaternion.Euler(0,cameraYaw+180f,0);TravelTo(position);}
-    public void TravelPoint(string id){if(cityWorld&&!paused)cityWorld.GoTo(id);}
+    public void TravelPoint(string id){if(cityWorld&&!paused&&!Martwy)cityWorld.GoTo(id);}
     // QA (tylko ?qa=1): przejście do drugiego rejonu bez chodzenia tunelem — zdjęcia osiedla z playera miasta.
     public void ReviewScene(string targetArea){if(reviewEnabled&&cityWorld)cityWorld.ReviewScene(targetArea);}
     private static bool ReviewEnabled()
@@ -471,7 +600,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             string context=door&&Vector3.Distance(transform.position,new Vector3(6,transform.position.y,11.4f))<2.6f?(doorOpen?"ZAMKNIJ DRZWI":"OTWÓRZ DRZWI"):transform.position.z>18?"ULICA — KOLEJNY ETAP":"";
             if(cityWorld){if(!string.IsNullOrEmpty(cityWorld.Context))context=cityWorld.Context;else if(context=="ULICA — KOLEJNY ETAP")context="";}
             if(championsCar)context=championsCar.Kontekst(transform.position);
-            if(vessel)context="ZEJDŹ · "+vessel.label;
+            if(vessel)context=(vessel.waterBoard?vessel.AkcjaSternika:"ZEJDŹ")+" · "+vessel.label;
             if(seat)context="WSTAŃ";
             return context;
         }

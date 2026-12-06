@@ -44,6 +44,7 @@ public sealed class BraxCityWorld : MonoBehaviour
         {
             if(loading)return "WCZYTYWANIE DZIELNICY…";
             var p=player.transform.position;
+            if(player.vessel && player.vessel.waterBoard)return player.vessel.AkcjaSternika+" · "+player.vessel.label;
             if(player.vessel)return (player.vessel.pokladChodzony?"ZEJDŹ ZE STERU · ":"WYSIĄDŹ · ")+player.vessel.label;   // 2.11: „wsiądź” / „wysiądź” (łódź); 5.12 jacht: ster
             if(player.seat)return "WSTAŃ";
             var vessel=BraxVessel.Nearest(p,3.2f);
@@ -101,7 +102,7 @@ public sealed class BraxCityWorld : MonoBehaviour
     {
         if(loading)return true;
         var p=player.transform.position;
-        if(player.vessel){player.vessel.Dismount();return true;}
+        if(player.vessel){player.vessel.AkcjaPrzySterze();return true;}
         if(player.seat){player.seat.Leave();return true;}
         var vessel=BraxVessel.Nearest(p,3.2f);
         if(vessel && !(player.waterMotion && player.Swimming && vessel.waterBoard)){vessel.Board(player);return true;}

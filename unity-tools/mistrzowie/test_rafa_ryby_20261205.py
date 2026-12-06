@@ -71,15 +71,16 @@ class Rafa(unittest.TestCase):
         self.assertIn('catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI RAFA " + m.plik + ": " + e.Message); }', BUILD)
 
     def test_pieces_stand_on_the_bed_in_their_real_size_under_the_water(self):
-        self.assertIn("float sk = wyb.m.wysokosc_m * K / b.size.y * Mathf.Lerp(.75f, 1.25f, R());", BUILD)
-        self.assertIn("hit.point.y - .03f * K - b.min.y", BUILD)
-        self.assertIn("if (BraxRegion.Bounds(o).max.y > sea - .5f * K) { UnityEngine.Object.DestroyImmediate(o); continue; }", BUILD)
-        # only on the sea bed's own mesh (not a quay, a hull, the dredged harbour)
-        self.assertIn("static bool NaDnie(float y, float dnoPola) => Mathf.Abs(y - (dnoPola - BraxChampionsDnoMorza.Pod)) < .6f * K;", BUILD)
-        self.assertIn("if (!NaDnie(hit.point.y, dnoTu)) continue;", BUILD)
-        depth = BUILD.index("float glebokoscTu = (sea - hit.point.y) / K;")
-        guard = BUILD.index("if (glebokoscTu < GlebMin || glebokoscTu > GlebMax) continue;", depth)
-        self.assertLess(guard, BUILD.index("UnityEngine.Object.Instantiate(wyb.g)"))
+        self.assertIn("float skala = m.wysokosc_m * K / b.size.y;", BUILD)
+        self.assertIn("float y = Mathf.Lerp(b.min.y, b.max.y, styk);", BUILD)
+        self.assertIn("Quaternion.FromToRotation(pion.normalized, Vector3.up)", BUILD)
+        self.assertIn("kotwy[i] = (najlepiej - srodek) * skala", BUILD)
+        self.assertIn("BraxChampionsRafa.Przyczep(p.x, p.z", BUILD)
+        self.assertIn("!Przyczep(punkt.x, punkt.z", RAFA)
+        self.assertIn("!NaDnie(miejsce.y, dnoTu)", BUILD)
+        self.assertIn("miejsce.y + szczyt > morze", RAFA)
+        self.assertIn("gora - dol > Mathf.Clamp", RAFA)
+        self.assertIn("BraxChampionsRafa.Kolizja(p, promien", BUILD)
         self.assertIn("public const float GlebMin = 4.5f, GlebMax = 12f", BUILD.replace("PlamaR = 10f, ", ""))
         self.assertIn("r.shadowCastingMode = ShadowCastingMode.Off;", BUILD)
 
@@ -90,6 +91,8 @@ class Rafa(unittest.TestCase):
         self.assertIn('Shader.Find("Braxhorn/ChampionsRyba")', BUILD)
         self.assertIn("enableInstancing = true", BUILD)
         self.assertIn("#pragma multi_compile_instancing", RYBA)
+        self.assertIn("UNITY_ACCESS_INSTANCED_PROP(Ryby, _FazaRuchu)", RYBA)
+        self.assertIn("l.ruch.SetFloatArray(FazaRuchu, fazy)", RAFA)
         # the tail's wave grows to the tail; the ray's wings to their tips
         self.assertIn("float t = saturate(.5 - z);", RYBA)
         self.assertIn("v.vertex.x += fala * _Amp * _Dl * (.12 + .88 * t * t);", RYBA)
@@ -97,13 +100,14 @@ class Rafa(unittest.TestCase):
         self.assertIn("OryginalnyRuch(m, g, root)", BUILD)
         self.assertIn('animation.clip = animation.GetClip("ReefSwim")', BUILD)
 
-    def test_drawn_only_under_the_sea_near_a_reef(self):
+    def test_drawn_under_the_sea_within_the_swimming_range(self):
         self.assertIn("Pod = pod; PodMorzem = pod && morze;", POD)
-        self.assertIn("Pokaz(BraxChampionsPodWoda.PodMorzem && blisko);", RAFA)
-        self.assertIn("if (!widac) return;", RAFA)
-        self.assertIn("Graphics.DrawMeshInstanced(g.siatka, s, g.materialy[s], l.m, n, null, ShadowCastingMode.Off", RAFA)
-        self.assertIn("if (c.y > gora) c.y = gora;", RAFA)          # never out of the water
-        self.assertIn("new System.Random(4242)", RAFA)              # the same schools every run
+        self.assertIn("if (!kamera || !BraxChampionsPodWoda.PodMorzem)", RAFA)
+        self.assertIn("(l.pozycja - p).sqrMagnitude > WidokRyb * WidokRyb", RAFA)
+        self.assertIn("Graphics.DrawMeshInstanced(g.siatka, s, g.materialy[s], l.macierze, n, l.ruch, ShadowCastingMode.Off", RAFA)
+        self.assertIn("float dol = hit.point.y + l.wys", RAFA)
+        self.assertIn("gora = powierzchnia - l.wys", RAFA)
+        self.assertIn("new System.Random(4242)", RAFA)
 
     def test_licence_rule(self):
         for lic, ok in (("CC0", True), ("CC BY 4.0", True), ("CC BY-SA 4.0", True), ("CC Attribution", True),

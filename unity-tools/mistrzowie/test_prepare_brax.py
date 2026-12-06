@@ -28,10 +28,14 @@ class BraxTransferTests(unittest.TestCase):
             self.assertEqual(source,self.result.get(key))
         self.assertEqual(self.source_buffer,self.buffer[:len(self.source_buffer)])
 
-    def test_all_six_city_clips_keep_original_channels(self):
+    def test_city_clips_and_shark_death_keep_original_channels(self):
         expected=[a for a in self.source['animations'] if a.get('name') in brax.REQUIRED]
         self.assertEqual(expected,self.result['animations'])
-        self.assertEqual(len(expected),6)
+        self.assertCountEqual([a["name"] for a in expected],
+                              ["Idle", "Walking", "Running", "Jab Cross (1)",
+                               "Mma Kick (1)", "Jump", "Flying Back Death"])
+        death = next(a for a in expected if a["name"] == "Flying Back Death")
+        self.assertGreater(len(death["channels"]), 1)
         self.assertFalse(self.report['retargeted'])
 
     def test_original_glb_has_mixamo_car_rig_bones(self):

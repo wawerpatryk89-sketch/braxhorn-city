@@ -79,7 +79,7 @@ class Obraz(unittest.TestCase):
         self.assertIn('var pt = ObrazKonfiguratora(b, obraz, podglady[0], new Vector3(kx, (y0 + y1) * .5f, zs), w,', SRC)
         self.assertIn('var pm = ObrazKonfiguratora(b, obraz, podglady[0], new Vector3(kx, monY0 + monH * .5f, MonZ), MonW,', SRC)
         self.assertIn("k.podglad = pt; k.podgladMonitor = pm; k.podglady = podglady;", SRC)
-        self.assertIn("if (podgladMonitor && podglady[wybrany]) podgladMonitor.sharedMaterial = podglady[wybrany];", KONF)
+        self.assertIn("if (podgladMonitor && podglady[obraz]) podgladMonitor.sharedMaterial = podglady[obraz];", KONF)
         self.assertAlmostEqual(float(re.search(r"MonW = ([.\d]+)f", SRC).group(1)) / (1916 / 821), .343, delta=.01)   # 34" 21:9: the picture's proportion
         self.assertIn("ekran.rotation = Quaternion.LookRotation(Vector3.back, Vector3.up);", SRC)
         self.assertIn("ekran.position + ekran.right * ((u - .5f) * szer) + ekran.up * ((.5f - v) * wys)", KONF)
@@ -137,12 +137,12 @@ class Gra(unittest.TestCase):
         self.assertIn("public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, IBraxStanowisko, IBraxStanowiskoBezKredytu", KONF)
         self.assertIn("BraxChampionsStanowisko.Wejdz(this, 0);", KONF)
         self.assertIn("BraxChampionsStanowisko.Kadruj(cam, ekran.position, -ekran.forward, ekran.up, szer, wys, out oko, out obrot);", KONF)
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) { tryb = TrLakier; Wybierz(k); }", KONF)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { Wybierz(lakier); ZmienTryb(TrLakier); }", KONF)
         # the picture's car: the cut-out's material swapped; the real car: a property block on the paint's slots (the shared
         # material is never written), over what the car builder set, the car's own paint kept for the first swatch
-        self.assertIn("podglad.sharedMaterial = podglady[wybrany];", KONF)
+        self.assertIn("podglad.sharedMaterial = podglady[obraz];", KONF)
         self.assertIn("r.GetPropertyBlock(blok, g);", KONF); self.assertIn("r.SetPropertyBlock(blok, g);", KONF)
-        self.assertIn("blok.SetColor(Kolor, wybrany == 0 ? wlasny[i] : lakiery[wybrany]);", KONF)
+        self.assertIn("BraxChampionsLakierSalonu.Ustaw(blok, r.sharedMaterials[g], wybrany == 0 ? wlasny[i] : KolorLakieru(wybrany), wybrany == 0);", KONF)
         self.assertNotRegex(KONF, r"\.sharedMaterials?\[[^\]]*\]\.SetColor|\.material\b")
         self.assertIn('Shader.PropertyToID("_Color")', KONF)
         # the choice is kept; ZOBACZ AUTO turns the camera to the real car

@@ -296,16 +296,16 @@ class Gra(unittest.TestCase):
             self.assertTrue(abs(zx) < .01 and zz > dl * .4 and ny > .3 and nz > .3 and abs(nx) < .01, k)
         self.assertEqual(len(zajete), 3)
         # the wheels from the car's data alone (the preview draws them too), the body lifted by its clearance on them
-        for s in ("try { KolaZKodu(g, a); }", "if (a.kolaR <= 0f || felgiNaAuto == null) return;",
+        for s in ("KolaZKodu(root, a, km);", "if (a.kolaR <= 0f || felgiNaAuto == null) return;",
                   "BraxChampionsFelgiKod.Opony(root, Folder + \"/OponyAuto\", K, a.kolaR, a.kolaS, new[] { cal });",
                   "var lico = new Vector3(sg * (a.kolaX - .015f), a.kolaR, oz) * K;",
-                  "if (a.kolaR > 0f) copy.transform.localPosition += Vector3.up * a.przeswit * K;",
+                  "ramaModelu.localPosition = Vector3.up * (a.przeswit * K);",
                   "grupa.SetLODs(new[] { new LOD(.12f, felgi.Concat(gumy).ToArray()), new LOD(.015f, gumy.ToArray()) });"):
             self.assertIn(s, SRC)
         # their far LOD by the first pack's way (Lod1: <plik>_lod1.glb of the car's own pack)
         self.assertIn('static string Plik(Auto a, string dopisek = "") => !string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"', SRC)
-        # not offered at the configurator yet (its switched wheel sets come from a car's own wheels)
-        self.assertIn("if (string.IsNullOrEmpty(a.paczka) || a.konfig || a.kolaR > 0f) continue;", SRC)
+        # all three gallery cars can be configured, including their code-built wheels
+        self.assertIn("if (string.IsNullOrEmpty(a.paczka) || a.konfig) continue;", SRC)
 
     def test_badge_his_cap_on_the_nose(self):
         self.assertIn("public static void Znaczek(BraxChampionsMeshBatch b, Vector3 c, Vector3 n, float srednica)", FK)

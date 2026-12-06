@@ -29,8 +29,12 @@ Właściciel 5.12.2026: „w morzu rafy koralowe itd, jak zanurkuję, by coś si
 
 ## Co robi gra
 
-`BraxChampionsRafaBuild` (wywoływany w `BraxChampionsFoundation` po dnie morza): do 8 raf przy plaży miasta, co ~80 j.
-wzdłuż linii wody, tam gdzie dno jest 4,5–12 m pod wodą; na każdej 34 sztuki w kole 10 m, każda w swoim prawdziwym
-rozmiarze × K (±25 %), stopa 3 cm w piasku, nic nie wystaje nad wodę, nic na nabrzeżach i kadłubach. Ryby i płaszczka:
-jedna siatka na gatunek w prawdziwym rozmiarze, ławice krążą wokół raf (`BraxChampionsRafa`, GPU instancing, bez cieni),
-rysowane tylko pod powierzchnią morza blisko rafy. Brak `rafa.json` = ostrzeżenie w buildzie, morze bez rafy.
+Przy plaży miasta edytor rozmieszcza do ośmiu skupisk, po maksymalnie 16 kolonii. Po zanurzeniu w morzu gra umieszcza dalsze skupiska na rzeczywistym dnie miasta, willi i otwartego morza. Wybiera różne modele z manifestu, uwzględnia ich wagi i unika bezpośrednich powtórzeń. Pokazuje kolonie w promieniu 36 jednostek. Limit wynosi 24 przy niskiej jakości, 32 przy średniej i 40 przy wysokiej. Każda kolonia stoi u podstawy na piasku. Nachylenie dna, głębokość i przeszkody ograniczają wybór miejsca.
+
+Ryby pięciu rodzajów poruszają się po wodzie także poza rafami. Do ośmiu grup ryb przemieszcza się między komórkami. Dodatkowo do trzech mant ma oddzielne trasy i płynnie porusza płetwami. Gra przed ruchem sprawdza dno i pełną szerokość ławicy, również przy mijaniu pomostu lub łodzi. Modele z klipem zachowują własną animację, a pozostałe korzystają z animacji ogona w shaderze i GPU instancing.
+
+„Deep-sea corals” to jeden skan siedliska z Sur Ridge autorstwa MBARI. Wersja mobilna zachowuje proporcje i atlas barw oryginału. Siatkę uproszczono z 797 323 do 8 836 trójkątów, a teksturę zmniejszono z 4096 do 1024 px. Wysokość ekspozycji tej kolonii w grze wynosi 1,65 m. Z kolekcji Smithsonian National Museum of Natural History gra korzysta z ośmiu koralowców i gąbki. Są to skany osobnych okazów. Przykłady obejmują różowy wachlarz *Thesea rubra*, radialnie żebrowaną *Fungia samboangensis*, stołową *Acropora diomedeae* oraz pofałdowaną *Pavona cactus*. Muzeum oznaczyło media 3D każdego użytego okazu jako CC0. Manifest przechowuje stronę okazu, adres pliku źródłowego i sumę SHA-256. Modele zachowują barwy i teksturę okazów muzealnych. Pole `wysokosc_m` określa rozmiar w grze, a `gora` i `styk` określają orientację i głębokość osadzenia podstawy.
+
+Ujęcia żywych kolonii *Agaricia agaricites* i *Orbicella franksi* pochodzą od Patrica Lengachera. *Corallium rubrum* dostarcza kolorową kolonię z podwodnego skanu zespołu Septentrion. Te trzy modele zachowują oryginalne barwy. Mobilne wersje zawierają odpowiednio 8 500, 8 498 i 12 924 trójkąty oraz tekstury o boku 1024 px.
+
+Atrybucje wszystkich modeli znajdują się w `ATTRIBUTION.txt` i w dystrybucji gry w `StreamingAssets/Mistrzowie/Rafa-Autorzy.txt`.

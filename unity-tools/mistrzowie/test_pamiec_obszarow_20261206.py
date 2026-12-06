@@ -69,7 +69,7 @@ class Wnetrza(unittest.TestCase):
                  ("BraxChampionsG1.cs", "BraxChampionsG1Kino.cs", "BraxChampionsG1Sklepy.cs", "BraxChampionsG1Lazienki.cs"))
 
     def test_the_interior_before_its_building(self):
-        w = 'Wnetrze("Mistrzowie_G1_Galeria_Wnetrze", "G1 | GALERIA", "G1 building | structure", new[] { "G1 building |", "G1 site |" }, 30f, 70f),'
+        w = 'Wnetrze("Mistrzowie_G1_Galeria_Wnetrze", "G1 | GALERIA", "G1 building | structure", new[] { "G1 building |", "G1 site |" }, 60f, 100f),'
         self.assertIn(w, PODZ)
         self.assertLess(PODZ.index(w), PODZ.index('Strefa("Mistrzowie_G1_Galeria", "G1 | GALERIA", 150f, 280f, 80000),'))
         self.assertIn("var wezly = plan.wnetrze ? WezlyWnetrza(main, plan, krawedzie) : Wezly(main, plan);", PODZ)
@@ -155,7 +155,7 @@ class Wnetrza(unittest.TestCase):
 
 class Straznik(unittest.TestCase):
     def test_heavy_ones_closer_and_never_two(self):
-        self.assertIn("public const float CiezkiWczytaj = 70f, CiezkiZwolnij = 130f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f, ZmianaWnetrza = 5f;", OBSZ)
+        self.assertIn("public const float CiezkiWczytaj = 150f, CiezkiZwolnij = 210f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f, ZmianaWnetrza = 5f;", OBSZ)
         self.assertIn("public float Wczytaj => Ciezki ? Mathf.Min(wczytaj, CiezkiWczytaj) : wczytaj;", OBSZ)
         self.assertIn("public float Zwolnij => Ciezki ? Mathf.Min(zwolnij, CiezkiZwolnij) : Mathf.Min(zwolnij, wczytaj + ZapasZwolnienia);", OBSZ)
         self.assertIn("o.odleglosc < zasieg", OBSZ)

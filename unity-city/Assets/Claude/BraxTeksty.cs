@@ -51,6 +51,9 @@ public static class BraxTeksty
     static readonly string[,] Czynnosci =
     {
         { "OTWÓRZ DRZWI", "OPEN DOOR" }, { "ZAMKNIJ DRZWI", "CLOSE DOOR" }, { "USIĄDŹ", "SIT" }, { "POŁÓŻ SIĘ", "LIE DOWN" },
+        { "ZATRZYMAJ ŁÓDŹ", "STOP THE BOAT" }, { "ZEJDŹ ZE STERU", "LEAVE THE HELM" }, { "STERUJ", "TAKE THE HELM" },
+        { "SKOCZ DO WODY", "DIVE INTO THE WATER" }, { "WEJDŹ PO DRABINCE", "CLIMB THE LADDER" },
+        { "PODCIĄGNIJ SIĘ NA POKŁAD", "PULL UP ONTO THE DECK" },
         { "WSTAŃ", "STAND UP" }, { "WSIĄDŹ", "BOARD" }, { "ZEJDŹ", "GET OFF" }, { "WYSIĄDŹ", "GET OFF" }, { "POGADAJ", "TALK" }, { "WRÓĆ DO MIASTA", "BACK TO THE CITY" },
         { "WEJDŹ", "ENTER" }, { "TUNEL", "TUNNEL" }, { "WCZYTYWANIE DZIELNICY…", "LOADING DISTRICT…" }, { "ULICA — KOLEJNY ETAP", "STREET — NEXT STAGE" },
     };
@@ -69,6 +72,8 @@ public static class BraxTeksty
     {
         // ekran gry
         { "hud.podpowiedz", new[] { "lewy kciuk: ruch (mocniej = bieg)  ·  prawy: kamera", "left thumb: move (push further = run)  ·  right: camera" } },
+        { "hud.plynszybko", new[] { "SZYBKO", "FAST" } },
+        { "hud.plynwolno", new[] { "WOLNO", "SLOW" } },
         { "hud.lodz", new[] { "GAZ: w górę  ·  STER: w bok", "THROTTLE: up  ·  STEER: sideways" } },
         { "hud.zdjecia", new[] { "TRYB ZDJĘĆ — dotknij ekranu, żeby wrócić", "PHOTO MODE — tap the screen to return" } },
         { "hud.muzyka", new[] { "MUZYKA WŁ. / WYŁ.", "MUSIC ON / OFF" } },

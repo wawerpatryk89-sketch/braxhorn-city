@@ -505,9 +505,17 @@ public static class BraxChampionsHarbour
                 if (!filter.sharedMesh || !(n.Contains("marchepied") || n.StartsWith("pont") || n.Contains("coque__bois"))) continue;
                 if (!filter.GetComponent<MeshCollider>()) filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
             }
-            vessel.waterBoard = true;
-            vessel.waterLip = new Vector3(0f,.235f,-4.12f) * K;
-            vessel.wyjscie = new Vector3(.9f,.80f,.0f) * K;
+            // The wooden swim platform is 24 cm over the water; the side deck is
+            // 88 cm high beside the helm. Both positions are on the Riva mesh.
+            vessel.waterBoard = vessel.waterLadder = vessel.pokladChodzony = true;
+            vessel.waterLip = new Vector3(-.47f,.239f,-4.12f) * K;
+            // Keep the upright capsule aft of the intermediate tread on either side.
+            vessel.wGlabPlatformy = .10f * K;
+            vessel.odsuniecieDrabinki = .17f * K;
+            vessel.wejscieZKei = boarding;
+            vessel.wyjscie = new Vector3(1.065f,.885f,0f) * K;
+            vessel.wejscie = vessel.wyjscie;
+            WejscieRufoweRivy(root.transform, bay.id, vessel.waterLip / K, vessel.odsuniecieDrabinki / K);
         }
         if(ster)
         {
@@ -532,6 +540,35 @@ public static class BraxChampionsHarbour
             catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI JACHT "+bay.id+": "+e);}
         }
         return 1;
+    }
+
+    static void WejscieRufoweRivy(Transform root, string id, Vector3 lip, float aftOffset)
+    {
+        if (!Steel || !Rubber) Materials();
+        var fittings = new BraxChampionsMeshBatch();
+        // Mount each rail on the original step, bending it outside the transom.
+        float railZ = lip.z - aftOffset;
+        const int rungs = 4;
+        float pitch = BraxChampionsWater.RungPitch / K;
+        foreach (float side in new[]{-.22f,.22f})
+        {
+            var bend = new Vector3(lip.x+side,lip.y+.07f,railZ);
+            fittings.Tube(Steel,bend+Vector3.forward*.22f,bend,.018f);
+            fittings.Tube(Steel,bend,new Vector3(bend.x,lip.y-(rungs-1)*pitch-.07f,railZ),.018f);
+        }
+        for (int i=0;i<rungs;i++)
+        {
+            float y=lip.y-i*pitch;
+            fittings.Tube(Steel,new Vector3(lip.x-.22f,y,railZ),new Vector3(lip.x+.22f,y,railZ),.022f);
+        }
+        // The original transom rises about 45 cm in one step. This single grip
+        // tread leaves each rise below the player's actual stepOffset.
+        var center = new Vector3(.38f,.425f,-3.59f);
+        var size = new Vector3(.68f,.05f,.28f);
+        fittings.Box(Rubber,center,size,Quaternion.identity);
+        var group=fittings.Build(root,id+" | Riva wejście rufowe",Out+"/Meshes/Harbour");
+        var tread=group.gameObject.AddComponent<BoxCollider>();
+        tread.center=center*K; tread.size=size*K;
     }
 
     // ---------------------------------------------------------------- pontoon fittings

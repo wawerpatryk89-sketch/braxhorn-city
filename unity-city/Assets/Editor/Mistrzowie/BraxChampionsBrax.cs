@@ -54,12 +54,13 @@ public static class BraxChampionsBrax
             skin.sharedMaterials = Enumerable.Repeat(material, skin.sharedMaterials.Length).ToArray();
             skin.updateWhenOffscreen = true; skin.shadowCastingMode = ShadowCastingMode.Off;
         }
+        BraxChampionsPrzekroj.Przygotuj(hero, material, Generated);
         var animation = hero.GetComponentInChildren<Animation>(true);
         if (!animation) animation = hero.AddComponent<Animation>();
         animation.playAutomatically = false;
         var imported = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().ToArray();
         var mapping = new Dictionary<string, string> { {"Idle","Idle"}, {"Walk","Walking"},
-            {"Run","Running"}, {"Punch","Jab Cross (1)"}, {"Kick","Mma Kick (1)"}, {"Jump","Jump"} };
+            {"Run","Running"}, {"Punch","Jab Cross (1)"}, {"Kick","Mma Kick (1)"}, {"Jump","Jump"}, {"SharkDeath","Flying Back Death"} };
         foreach (string name in BraxChampionsWater.Clips) mapping.Add(name, name);
         foreach (var pair in mapping)
         {

@@ -23,6 +23,7 @@ public static class BraxChampionsBuild
         public bool foundationPassedBeforeBuildings=false;public string sculptedBull="SOURCE_MODEL_REQUIRED";
         public string playerSourceCommit=BraxChampionsExplorer.SourceCommit;
         public int playerClips;
+        public string[] playerWaterClips;
         public string playerCharacter="Brax";
         public bool explorationSceneReloadPassed=false,playerRuntimeTested=false;
         public BraxChampionsInfrastructure.Counts counts;
@@ -169,6 +170,7 @@ public static class BraxChampionsBuild
                 VerifyGeneratedPbr(true);
                 PlayerSettings.colorSpace=ColorSpace.Linear;
                 var gotowa=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
+                report.playerClips=BraxChampionsExplorer.SprawdzKlipyWodne(gotowa,out report.playerWaterClips);
                 report.rendererCount=gotowa.GetRootGameObjects().Sum(o=>o.GetComponentsInChildren<Renderer>(true).Length);
                 report.explorationSceneReloadPassed=true;
                 CheckAssets(gotowa); // advisory: actual restored main scene, not just a renderer count
@@ -245,7 +247,7 @@ public static class BraxChampionsBuild
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             scene=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
             Physics.SyncTransforms();
-            report.playerClips=BraxChampionsExplorer.Validate(scene);
+            report.playerClips=BraxChampionsExplorer.Validate(scene,out report.playerWaterClips);
             CheckAssets(scene);report.explorationSceneReloadPassed=true;
             if(validationOnly)Gate(report,()=>VerifyArenaCasinoAssembly(scene,report,"exploration-serialized"));
             BraxChampionsFoundation.RestorePavementMaps();

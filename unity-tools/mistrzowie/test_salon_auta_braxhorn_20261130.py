@@ -119,7 +119,7 @@ class KonfiguratorModele(unittest.TestCase):
 
     def test_every_braxhorn_car_at_the_configurator(self):
         # 17:44 "wszystkie samochody … powinny być w konfiguratorze"; 17:45 "musi się zgadzać z tym, co mamy na stanie"
-        self.assertIn("if (string.IsNullOrEmpty(a.paczka) || a.konfig || a.kolaR > 0f) continue;", SALON)
+        self.assertIn("if (string.IsNullOrEmpty(a.paczka) || a.konfig) continue;", SALON)
         self.assertIn("var k = a; k.x = baza.x; k.z = baza.z; k.yaw = baza.yaw; k.obrotnica = false; k.pietro = false;", SALON)
         self.assertIn("try { Postaw(g, k, true); }", SALON)
         self.assertIn("if (konfModel) { root.gameObject.SetActive(false); return true; }", SALON)       # hidden, no AKCJA
@@ -139,8 +139,9 @@ class KonfiguratorModele(unittest.TestCase):
         self.assertIn("wlasny = null;", u)
         self.assertIn("Maluj(wybrany);", u)                                                  # the chosen paint and rims carry over
         self.assertIn('ZapisModel = "brax_salon_konfigurator_model"', self.KONF)
-        self.assertIn('fabryczny ? "FABRYCZNY"', self.KONF)                                   # a model with its paint in its texture
-        self.assertIn("if (ui.Przycisk(b, Krotko(modele[k].nazwa)", self.KONF)
+        self.assertIn('indeks == 0 ? "FABRYCZNY"', self.KONF)  # preserve saved factory finishes
+        self.assertIn("string podpis = Krotko(md.nazwa);", self.KONF)
+        self.assertIn("Color.white : Ramka)) WybierzModel(k);", self.KONF)
 
 
 class TablicaNick(unittest.TestCase):

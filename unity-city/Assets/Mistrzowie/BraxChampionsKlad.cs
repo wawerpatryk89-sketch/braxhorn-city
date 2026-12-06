@@ -7,7 +7,7 @@ using UnityEngine;
 // The owner's two Tripo quads, cut into a body, four wheels and the handlebar (unity-tools/mistrzowie/klady), built by
 // BraxChampionsKlady at the track's rental booth.
 //
-// AKCJA beside a parked quad = WSIĄDŹ: the rider sits astride (BraxPose.Ride, the jet ski's pose), hands on the bars, and rides
+// AKCJA beside a parked quad = WSIĄDŹ: the rider stands on the machine’s footboards, holds its moving bar ends and rides
 // with the quad; the walking controls rest (as at the casino's games) and the quad's own touch controls take the fingers -
 // the left thumb steers (drag left / right), GAZ and HAMULEC under the right thumb, ZSIĄDŹ at the top; on a desktop W/S/A/D or
 // the arrows, E to get off, R to set the quad on its wheels.
@@ -32,6 +32,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     public Vector3 osKierownicy = Vector3.up;    // the steering axis in the pivot's parent space
     public Quaternion kierownicaSpoczynek = Quaternion.identity;
     public Transform siodlo;                     // where the rider's hips sit (root-local point on the seat)
+    public Transform chwytL, chwytP, podestL, podestP;
     public BoxCollider korpus;
     public float promien = .30f;                 // the tyre's radius, real metres
     public float masa = 330f;                    // machine + rider, kg
@@ -120,6 +121,15 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         rb.maxAngularVelocity = 9f;
         Dzwiek();
     }
+
+    // Bind the original CC0 quad recordings after the editor has loaded them.
+    // The sources are also created lazily if this happens after Awake.
+    public void KonfigurujDzwiek(AudioClip wolny, AudioClip jazdaQuad)
+    {
+        silnikWolne = wolny; silnikJazda = jazdaQuad;
+        if (Application.isPlaying) Dzwiek();
+    }
+
     void OnEnable() { BraxInterakcje.Dodaj(this); }
     void OnDisable()
     {
@@ -163,44 +173,38 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             miejsce = o.AddComponent<BraxSeat>(); miejsce.label = nazwa;
         }
         przedPoz = g.transform.position; przedRot = g.transform.rotation; rodzicGracza = g.transform.parent;
-        // the hips over the saddle: measured standing, as BraxSeat does (hips ~53 % of the height, ~5.5 % over the seat)
-        float biodra = .95f;                               // Brax's standing hips over his feet (BraxSeat.hipsAboveRoot)
-        var kosc = Biodra(g);
-        if (kosc) biodra = Mathf.Clamp(kosc.position.y - g.transform.position.y, .5f, 1.8f);
-        float wzrost = biodra / .53f, nad = .055f * wzrost;
         g.MoveInput("0,0");
         g.seat = miejsce;
         if (g.body) g.body.enabled = false;
+        // Capture the player's own upright boot/ankle offsets. Keep the live idle
+        // underneath the standing IK, including breathing and head movement.
+        if (g.clips && g.clips["Idle"] != null)
+        {
+            var idle = g.clips["Idle"]; idle.speed = 1f; idle.wrapMode = WrapMode.Loop;
+            g.clips.Play("Idle"); idle.time = 0f; g.clips.Sample();
+        }
+        pozaKladu = BraxPose.Get(g);
+        pozaKladu.Set(BraxPose.Mode.Klad, transform);
+        pozaKladu.SetGrips(chwytL, chwytP);
+        pozaKladu.StopyNaPodestach(podestL, podestP);
         var s = siodlo ? siodlo : transform;
+        var celPoz = podestL && podestP ? (podestL.position + podestP.position)*.5f : s.position - transform.up*(.42f*K);
         g.transform.SetParent(s, true);
-        // 5.12 (owner, APK 88: "animacja jazdy na kładzie"): onto the saddle in .45 s with the leg over it (was: in one frame)
-        Vector3 celPoz = s.position + transform.up * (nad - biodra) - transform.forward * .04f * K;
-        naSiodle = false; pochyl = 0f;
+        naSiodle = false; pochyl = 0f; osadzenie = 0f; wyprostWLocie = 0f;
         StartCoroutine(NaSiodlo(g, s.InverseTransformPoint(celPoz), Quaternion.Inverse(s.rotation) * transform.rotation));
-        BraxPose.Get(g).Set(BraxPose.Mode.Ride, transform);
-        UstawChwyty(g);
-        if (g.clips && g.clips["Idle"] != null) { g.clips["Idle"].time = 0f; g.clips["Idle"].speed = 0f; }
         // the walking controls rest; the quad's buttons take the fingers
         tc = FindAnyObjectByType<BraxTouchControls>();
         if (tc && tc.enabled) tc.enabled = false; else tc = null;
         symulacja = Input.simulateMouseWithTouches; Input.simulateMouseWithTouches = false;
         kam = g.view ? g.view : Camera.main; kamOk = false;
         rb.isKinematic = false; Vel = Vector3.zero; rb.angularVelocity = Vector3.zero;
-        if (wolne && silnikWolne) { wolne.Play(); }
-        if (jazda && silnikJazda) { jazda.Play(); }
+        Dzwiek();
+        if (!silnikWolne || !silnikJazda)
+            Debug.LogError("BRAX_KLAD_AUDIO_BRAK " + nazwa + ": brakuje autentycznego silnika quada (BigSoundBank 711/713)");
+        if (wolne) { wolne.spatialBlend = .45f; if (!wolne.isPlaying) wolne.Play(); }
+        if (jazda) { jazda.spatialBlend = .45f; if (!jazda.isPlaying) jazda.Play(); }
         if (tor) tor.Zacznij(this);
-        Debug.Log("BRAX_KLAD wsiada " + nazwa + " hips=" + biodra.ToString("F2"));
-    }
-
-    static Transform Biodra(BraxGymPlayer p)
-    {
-        var v = p.visual ? p.visual : p.transform;
-        foreach (var t in v.GetComponentsInChildren<Transform>(true))
-        {
-            string n = t.name; int i = n.LastIndexOf(':'); if (i >= 0) n = n.Substring(i + 1);
-            if (n == "Hips") return t;
-        }
-        return null;
+        Debug.Log("BRAX_KLAD wsiada " + nazwa);
     }
 
     /// <summary>Off the quad, at its left side on the ground (force: wherever it is, the quad being switched off).</summary>
@@ -210,7 +214,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (!force && Mathf.Abs(PredkoscKmh) > 8f) return false;
         var g = gracz; gracz = null; if (Jedzie == this) Jedzie = null;
         if (tor) tor.Zakoncz(this);
-        BraxPose.Get(g).Set(BraxPose.Mode.None, null);
+        BraxPose.Get(g).Set(BraxPose.Mode.None, null); pozaKladu = null;
         if (g.clips && g.clips["Idle"] != null) g.clips["Idle"].speed = 1f;
         g.transform.SetParent(rodzicGracza, true);
         var bok = transform.position - Flat(transform.right) * 1.25f * K;
@@ -327,7 +331,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     {
         if (!gracz) { if (Rywal) { Kierownica(); Silnik(); } return; }
         // the player was taken off some other way (the game reset him): the quad lets go of him
-        if (!gracz.transform.IsChildOf(transform) || gracz.seat != miejsce) { var g = gracz; gracz = null; if (Jedzie == this) Jedzie = null; rb.isKinematic = true; if (tc) tc.enabled = true; tc = null; return; }
+        if (!gracz.transform.IsChildOf(transform) || gracz.seat != miejsce) { var g = gracz; gracz = null; if (Jedzie == this) Jedzie = null; rb.isKinematic = true; if (wolne) wolne.Stop(); if (jazda) jazda.Stop(); if (tc) tc.enabled = true; tc = null; return; }
         if (gracz.clips && gracz.clips["Idle"] != null) gracz.clips["Idle"].speed = 0f;
         Sterowanie();
         Kierownica();
@@ -352,6 +356,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     {
         if (gracz) return;
         Rywal = jedzie; gaz = hamulec = skretWej = 0f;
+        Dzwiek(); // rivals must also make engine noise
         if (wolne) { wolne.spatialBlend = 1f; if (jedzie && silnikWolne) wolne.Play(); else wolne.Stop(); }
         if (jazda) { jazda.spatialBlend = 1f; if (jedzie && silnikJazda) jazda.Play(); else jazda.Stop(); }
         if (!jedzie && !rb.isKinematic) { Vel = Vector3.zero; rb.angularVelocity = Vector3.zero; }   // (a kinematic body takes no velocity)
@@ -580,39 +585,8 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
 
     // ---------------------------------------------------------------- the camera: behind and over, the way the ride goes
     // ---------------------------------------------------------------- the rider (5.12, owner APK 88: "animacja jazdy na kładzie")
-    // The hands hold the bars' two ends, found on the handlebar's own mesh, and turn with the bars (BraxPose Ride + grips - the
-    // pose of Miasto R1's scooters and motorcycles); the rider leans into the turn about the saddle - by the bars' turn and the
-    // speed, up to 13 degrees - and sits upright standing still; mounting and dismounting take .45 / .4 s with the leg over the seat.
-    Transform chwytL, chwytP;
-    float pochyl; Vector3 siodloPoz; Quaternion siodloRot = Quaternion.identity; bool naSiodle, wsiadanie;
-
-    void UstawChwyty(BraxGymPlayer g)
-    {
-        if (!kierownica) return;
-        if (!chwytL)
-        {
-            Vector3 prawo = transform.right, srodek = Vector3.zero;
-            float min = float.PositiveInfinity, max = float.NegativeInfinity; int n = 0;
-            foreach (var mf in kierownica.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (!mf.sharedMesh) continue;
-                var b = mf.sharedMesh.bounds;
-                for (int i = 0; i < 8; i++)
-                {
-                    var rog = mf.transform.TransformPoint(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z));
-                    float d = Vector3.Dot(rog, prawo); min = Mathf.Min(min, d); max = Mathf.Max(max, d);
-                }
-                srodek += mf.transform.TransformPoint(b.center); n++;
-            }
-            if (n == 0 || max - min < .05f * K) { Debug.LogWarning("BRAX_KLAD " + nazwa + ": the handlebar has no mesh to hold - hands from the pose"); return; }
-            srodek /= n;
-            Vector3 baza = srodek - prawo * (Vector3.Dot(srodek, prawo) - (min + max) * .5f);
-            float pol = (max - min) * .5f * .86f;                                  // the grips 7 % in from the bars' ends
-            chwytL = new GameObject("KŁAD | chwyt lewy").transform; chwytL.SetParent(kierownica, true); chwytL.position = baza - prawo * pol;
-            chwytP = new GameObject("KŁAD | chwyt prawy").transform; chwytP.SetParent(kierownica, true); chwytP.position = baza + prawo * pol;
-        }
-        BraxPose.Get(g).SetGrips(chwytL, chwytP);
-    }
+    BraxPose pozaKladu;
+    float pochyl, osadzenie, wyprostWLocie; bool naSiodle, wsiadanie;
 
     IEnumerator NaSiodlo(BraxGymPlayer g, Vector3 celLok, Quaternion celRotLok)
     {
@@ -624,9 +598,10 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             float x = Mathf.SmoothStep(0f, 1f, c / czas);
             t.localPosition = Vector3.Lerp(od, celLok, x) + Vector3.up * (Mathf.Sin(x * Mathf.PI) * .12f * K);   // the hips over the seat
             t.localRotation = Quaternion.Slerp(odRot, celRotLok, x);
+            osadzenie = Mathf.InverseLerp(.55f, 1f, x);
             yield return null;
         }
-        if (gracz == g) { t.localPosition = celLok; t.localRotation = celRotLok; siodloPoz = celLok; siodloRot = celRotLok; naSiodle = true; }
+        if (gracz == g) { t.localPosition = celLok; t.localRotation = celRotLok; osadzenie = 1f; naSiodle = true; }
         wsiadanie = false;
     }
 
@@ -648,13 +623,15 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
 
     void Pochyl()
     {
-        if (!gracz || !naSiodle || wsiadanie) return;
+        if (!gracz || !pozaKladu || (!naSiodle && !wsiadanie)) return;
         float szybko = Mathf.Clamp01(Mathf.Abs(PredkoscKmh) / 35f);
         float cel = -Mathf.Clamp(skret / Mathf.Max(1f, maxSkret), -1f, 1f) * szybko * 13f;   // right turn: the body to the right
         pochyl = Mathf.MoveTowards(pochyl, cel, 40f * Time.deltaTime);
-        var q = Quaternion.AngleAxis(pochyl, Vector3.forward);
-        gracz.transform.localPosition = q * siodloPoz;
-        gracz.transform.localRotation = q * siodloRot;
+        // Keep both boots on the ATV footboards through takeoff, flight and landing.
+        // Raise the pelvis and straighten the torso for each jump, then settle smoothly.
+        float celWyprostu = !NaZiemi && lot > .04f ? 1f : 0f;
+        wyprostWLocie = Mathf.MoveTowards(wyprostWLocie, celWyprostu, Time.deltaTime * (celWyprostu > 0f ? 9f : 6f));
+        pozaKladu.StojNaKladzie(pochyl, osadzenie, wyprostWLocie);
     }
 
     void LateUpdate()
@@ -684,13 +661,38 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     // ---------------------------------------------------------------- the engine: the idle and the ride loop, real recordings
     void Dzwiek()
     {
-        if (silnikWolne) { wolne = gameObject.AddComponent<AudioSource>(); wolne.clip = silnikWolne; wolne.loop = true; wolne.playOnAwake = false; wolne.spatialBlend = .7f; wolne.minDistance = 3f * K; wolne.maxDistance = 60f * K; wolne.volume = .55f; }
-        if (silnikJazda) { jazda = gameObject.AddComponent<AudioSource>(); jazda.clip = silnikJazda; jazda.loop = true; jazda.playOnAwake = false; jazda.spatialBlend = .7f; jazda.minDistance = 3f * K; jazda.maxDistance = 90f * K; jazda.volume = 0f; }
+        // Idempotent. Do not duplicate voices after boarding or respawning.
+        // Play the original 711/713 ATV recordings, never a car or synthetic tone.
+        if (silnikWolne)
+        {
+            if (!wolne) { wolne = gameObject.AddComponent<AudioSource>(); wolne.volume = .55f; }
+            if (wolne.clip != silnikWolne) wolne.clip = silnikWolne;
+            wolne.loop = true; wolne.playOnAwake = false;
+            wolne.spatialBlend = gracz ? .45f : 1f; wolne.rolloffMode = AudioRolloffMode.Logarithmic;
+            wolne.minDistance = 3f * K; wolne.maxDistance = 60f * K;
+            wolne.dopplerLevel = 0f; wolne.priority = 75;
+        }
+        if (silnikJazda)
+        {
+            if (!jazda) { jazda = gameObject.AddComponent<AudioSource>(); jazda.volume = 0f; }
+            if (jazda.clip != silnikJazda) jazda.clip = silnikJazda;
+            jazda.loop = true; jazda.playOnAwake = false;
+            jazda.spatialBlend = gracz ? .45f : 1f; jazda.rolloffMode = AudioRolloffMode.Logarithmic;
+            jazda.minDistance = 3f * K; jazda.maxDistance = 90f * K;
+            jazda.dopplerLevel = 0f; jazda.priority = 75;
+        }
     }
     float obroty, ton, glos = 1f;
     void Silnik()
     {
+        if ((silnikWolne && !wolne) || (silnikJazda && !jazda)) Dzwiek();
         if (!wolne && !jazda) return;
+        // Rental and AI riders can activate the engine after scene Awake.
+        if (gracz || Rywal)
+        {
+            if (wolne && !wolne.isPlaying) wolne.Play();
+            if (jazda && !jazda.isPlaying) jazda.Play();
+        }
         float v = Mathf.Clamp01(Mathf.Abs(PredkoscKmh) / Mathf.Max(1f, vMaxKmh));
         // a CVT quad: the revs follow the throttle first, then the speed; in the air with the throttle open the wheels spin free
         // and the revs climb (the jump's scream), on landing they fall back to the speed's

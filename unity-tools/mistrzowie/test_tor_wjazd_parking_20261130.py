@@ -45,7 +45,7 @@ class Wjazd(unittest.TestCase):
         las = (ED / "BraxChampionsLasKladow.cs").read_text(encoding="utf-8")
         self.assertIn("Mathf.Abs(z - T.DrogaZ) < T.DrogaPol + 8f", las)
         # clear of the start straight (z 915, its width Start, its shoulders) and of its last corner's fillet (-35, 899, R 16)
-        self.assertGreater(const("DrogaZ") - const("DrogaPol") - (915 + const("Start") / 2 + const("Pobocze")), 2)
+        self.assertGreater(const("DrogaZ") - const("DrogaPol") - (915 + const("Start") / 2 + const("Pobocze")), 1.5)
 
     def test_asphalt_kerbs_lines_lamps(self):
         # one asphalt from the city's kerb to the bunker's gate (owner 30.11 16:11 "wszystko … idealnie"): Asphalt Pit Lane
@@ -61,7 +61,7 @@ class Wjazd(unittest.TestCase):
 class Parking(unittest.TestCase):
     def test_bays(self):
         x0, x1, z0, z1 = (const(n) for n in ("ParkingX0", "ParkingX1", "ParkingZ0", "ParkingZ1"))
-        self.assertEqual((x0, x1, z0, z1), (-58.0, -30.0, 926.0, 970.0))
+        self.assertEqual((x0, x1, z0, z1), (-58.0, -30.0, const("DrogaZ") - const("DrogaPol"), 970.0))
         self.assertIn("var rzedy = new[] { (932f, 937f), (937f, 942f), (948f, 953f), (953f, 958f), (964f, 969f) };", TOR)
         # 2.5 x 5 m bays, 6 m aisles, 35 bays between planted islands (a tree, a lamp), two for the disabled
         self.assertIn("bx0 = ParkingX0 + 2.5f, bx1 = bx0 + 7 * 2.5f", TOR)

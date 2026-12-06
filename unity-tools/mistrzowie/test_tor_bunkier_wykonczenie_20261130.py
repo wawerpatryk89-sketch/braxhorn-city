@@ -44,9 +44,10 @@ class NapisBunkra(unittest.TestCase):
 class DrogaDoBunkra(unittest.TestCase):
     def test_real_asphalt_pinned(self):
         self.assertIn('asfalt = T.asfalt ? T.asfalt : BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "asphalt_pit_lane", 2.0f', BU)
-        # the bunker's road as wide as the Quad Park's from the city (6 m), its lamps the same (owner 30.11 16:11)
+        # the bunker's road as wide as the Quad Park's from the city (7 m), its lamps the same (owner 30.11 16:11)
         self.assertEqual(const(BU, "DrogaPol"), const(TOR, "DrogaPol"))
-        self.assertEqual(const(BU, "DrogaPol"), const(BU, "WykopPol"))
+        self.assertGreater(const(BU, "DrogaPol"), const(BU, "WykopPol"))
+        self.assertEqual(2 * const(BU, "WykopPol"), const(BU, "Tunel"))
         self.assertIn("Latarnie(iD);", BU)
         self.assertIn("malowanie.Cylinder(T.stal, dol, .08f, 7.5f, 10);", BU)
         self.assertIn("'asphalt_pit_lane'", SLUGS)
@@ -70,7 +71,7 @@ class DrogaDoBunkra(unittest.TestCase):
         self.assertIn('pobocze = BraxChampionsFoundation.SourceMaterial("bunkier_pobocze", "gravel_ground_01"', BU)
 
     def test_road_from_the_paddock(self):
-        self.assertIn("static readonly Vector2[] Wezly = { new Vector2(T.PX0, 958f),", BU)
+        self.assertIn("for (float x = T.PX0; x > startLuku; x -= Krok) p.Add(new Vector2(x, 958f));", BU)
         self.assertIn("yy = Mathf.Lerp(T.PaddockY - .02f, yy, T.Smooth(0f, 14f, T.DoPaddocku(p[i].x, p[i].y)));", BU)
         self.assertIn("x > T.PX0 + 20f", BU)
 

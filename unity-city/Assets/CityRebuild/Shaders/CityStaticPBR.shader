@@ -4,6 +4,9 @@ Shader "Braxhorn/CityStaticPBR"
     {
         [MainTexture] _MainTex("Base colour (sRGB)", 2D) = "white" {}
         [MainColor] _Color("Base colour factor", Color) = (1,1,1,1)
+        [HideInInspector] _SalonProfilLakieru("Showroom paint surface", Vector) = (0,0,1,0)
+        [HideInInspector] _SalonKolor("Showroom paint colour", Color) = (1,1,1,1)
+        [HideInInspector] _SalonLakierAktywny("Custom showroom paint", Float) = 0
         _MainTex_Rotation("Base UV off-diagonal terms", Vector) = (0,0,0,0)
         _MainTex_texCoord("Base UV set", Float) = 0
         _BumpMap("Normal (linear RGB or Unity packed)", 2D) = "bump" {}
@@ -61,6 +64,7 @@ Shader "Braxhorn/CityStaticPBR"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _ BRAX_SALON_LAKIER
             // Lampy wnętrz: światła punktowe w trybie ForceVertex trafiają do 4 slotów
             // unity_4LightPos*; liczymy je tu PER PIKSEL (bez dodatkowych przebiegów ForwardAdd).
             #pragma multi_compile _ VERTEXLIGHT_ON
@@ -72,6 +76,10 @@ Shader "Braxhorn/CityStaticPBR"
             float4 _OcclusionMap_Rotation, _EmissionMap_Rotation;
             float _MainTex_texCoord, _BumpMap_texCoord, _ARM_texCoord;
             float _OcclusionMap_texCoord, _EmissionMap_texCoord;
+            #if defined(BRAX_SALON_LAKIER)
+            half4 _SalonProfilLakieru, _SalonKolor;
+            half _SalonLakierAktywny;
+            #endif
             half4 _Color, _SunColor, _SkyColor, _GroundColor, _EmissionColor;
             float4 _SunDirection;
             half _BumpScale, _NormalEncoding, _Roughness, _Metallic, _UseARMForAO;
@@ -184,6 +192,14 @@ Shader "Braxhorn/CityStaticPBR"
                     * (facing >= 0 ? 1 : -1);
                 half3 arm = tex2D(_ARM, MapUV(i.uv,_ARM_ST,_ARM_Rotation.xy,_ARM_texCoord)).rgb;
                 // glTF metallic-roughness channels: G roughness, B metallic.
+                #if defined(BRAX_SALON_LAKIER)
+                // The atlas stores the paint's roughness and metallic pair. Other finishes
+                // keep their original base colour; panel shading and all PBR maps survive.
+                half2 errorRM = abs(arm.gb - _SalonProfilLakieru.xy);
+                half mask = (1 - smoothstep(.018h, .060h, max(errorRM.x, errorRM.y))) * _SalonLakierAktywny;
+                half detail = clamp(dot(albedo, half3(.2126h,.7152h,.0722h)) / max(.001h,_SalonProfilLakieru.z), 0, 2);
+                albedo = lerp(albedo, WorkingColour(_SalonKolor.rgb) * detail, mask);
+                #endif
                 half roughness = clamp(arm.g * _Roughness, .085, 1);
                 half metallic = saturate(arm.b * _Metallic);
                 half aoMap = tex2D(_OcclusionMap, MapUV(i.uv,_OcclusionMap_ST,

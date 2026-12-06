@@ -14,7 +14,7 @@ public sealed class BraxPose : MonoBehaviour
     // (Mixamo Driving.fbx), poza dokłada tylko dłonie na prawdziwym kole / kierownicy.
     // Auto (5.12, Miasto Mistrzów, owner APK 88: "animacja ... prowadzenia"): the car's driver - the owner's Driving clip gives
     // the whole posture, the pose only puts the hands on the wheel's grips, which turn with the steering (BraxChampionsCar).
-    public enum Mode { None, Ride, Sit, Lie, Drink, Ster, Kierowca, Hulajnoga, Auto }
+    public enum Mode { None, Ride, Sit, Lie, Drink, Ster, Kierowca, Hulajnoga, Auto, Klad }
     public Mode mode;
     public Transform anchor;         // obiekt, względem którego liczona jest poza (pojazd, siedzisko)
     public float weight;             // 0..1 — płynne wejście/wyjście z pozy
@@ -27,6 +27,9 @@ public sealed class BraxPose : MonoBehaviour
 
 
     Transform visual, hips, spine, chest, head, lUp, lLeg, lFoot, rUp, rLeg, rFoot, lArm, lFore, lHand, rArm, rFore, rHand;
+    Transform lewyPodest, prawyPodest, lPalce, rPalce, lIndex, rIndex, lMaly, rMaly, lToe, rToe;
+    Quaternion stopaLOdKorzenia, stopaPOdKorzenia;
+    float kostkaL, kostkaP;
     GameObject shaker;
     static Material shakerMat;
     bool searched;
@@ -41,7 +44,7 @@ public sealed class BraxPose : MonoBehaviour
     public void Set(Mode m, Transform a)
     {
         mode = m; anchor = m == Mode.None ? null : a;
-        if (m == Mode.None) { SetGrips(null, null); klip = false; }
+        if (m == Mode.None) { SetGrips(null, null); lewyPodest = prawyPodest = null; klip = false; }
     }
     public void SetGrips(Transform left, Transform right)
     { leftGrip = left; rightGrip = right; }
@@ -70,6 +73,10 @@ public sealed class BraxPose : MonoBehaviour
         rUp = Find("RightUpLeg"); rLeg = Find("RightLeg"); rFoot = Find("RightFoot");
         lArm = Find("LeftArm"); lFore = Find("LeftForeArm"); lHand = Find("LeftHand");
         rArm = Find("RightArm"); rFore = Find("RightForeArm"); rHand = Find("RightHand");
+        lToe = Find("LeftToeBase"); rToe = Find("RightToeBase");
+        lPalce = Find("LeftHandMiddle1"); rPalce = Find("RightHandMiddle1");
+        lIndex = Find("LeftHandIndex1"); rIndex = Find("RightHandIndex1");
+        lMaly = Find("LeftHandPinky1"); rMaly = Find("RightHandPinky1");
         Debug.Log("BRAXHORN_POSE kości: hips=" + (bool)hips + " spine=" + (bool)spine + " nogi=" + ((bool)lUp && (bool)lLeg && (bool)rUp && (bool)rLeg) + " ręce=" + ((bool)lArm && (bool)lFore && (bool)rArm && (bool)rFore));
     }
 
@@ -113,6 +120,122 @@ public sealed class BraxPose : MonoBehaviour
                 lokiec.rotation = Quaternion.Slerp(Quaternion.identity,
                     Quaternion.FromToRotation(odLokcia, kierL), w * .72f) * lokiec.rotation;
         }
+    }
+
+    public void StopyNaPodestach(Transform lewy, Transform prawy)
+    {
+        lewyPodest = lewy; prawyPodest = prawy;
+        if (!Ready || !lFoot || !rFoot) return;
+        var odKorzenia = Quaternion.Inverse(transform.rotation);
+        stopaLOdKorzenia = KierunekButow(lFoot, lToe, odKorzenia, -7f);
+        stopaPOdKorzenia = KierunekButow(rFoot, rToe, odKorzenia, 7f);
+        kostkaL = Mathf.Max(0f, Vector3.Dot(lFoot.position - transform.position, transform.up));
+        kostkaP = Mathf.Max(0f, Vector3.Dot(rFoot.position - transform.position, transform.up));
+    }
+
+    static Quaternion KierunekButow(Transform stopa, Transform palce, Quaternion odKorzenia, float kat)
+    {
+        var obrot = odKorzenia * stopa.rotation;
+        if (!palce) return obrot;
+        var kier = Vector3.ProjectOnPlane(odKorzenia * (palce.position - stopa.position), Vector3.up);
+        if (kier.sqrMagnitude < .0001f) return obrot;
+        var cel = Quaternion.AngleAxis(kat, Vector3.up) * Vector3.forward;
+        return Quaternion.AngleAxis(Vector3.SignedAngle(kier, cel, Vector3.up), Vector3.up) * obrot;
+    }
+
+    static void Wyrownaj(Transform kosc, Vector3 od, Vector3 doOsi, Vector3 pion, float w)
+    {
+        var poziom = Vector3.ProjectOnPlane(od, pion);
+        if (!kosc || poziom.sqrMagnitude < .0001f) return;
+        kosc.rotation = Quaternion.AngleAxis(w * Vector3.SignedAngle(poziom, doOsi, pion), pion) * kosc.rotation;
+    }
+
+    // Two-bone IK. The joint bends towards the specified pole and the end reaches
+    // the attachment whenever it lies inside the limb's physical range.
+    static void Zegnij(Transform start, Transform staw, Transform koniec, Vector3 cel, Vector3 biegun, float w)
+    {
+        float a = Vector3.Distance(start.position, staw.position), b = Vector3.Distance(staw.position, koniec.position);
+        var delta = cel - start.position; float odl = delta.magnitude;
+        if (odl < .001f || a < .001f || b < .001f) return;
+        var os = delta / odl;
+        var bok = Vector3.ProjectOnPlane(biegun, os);
+        if (bok.sqrMagnitude < .0001f) bok = Vector3.ProjectOnPlane(staw.position - start.position, os);
+        if (bok.sqrMagnitude < .0001f) return;
+        float d = Mathf.Clamp(odl, Mathf.Abs(a-b) + .0001f, a+b - .0001f);
+        float x = (a*a + d*d - b*b) / (2f*d);
+        var zgiecie = os*x + bok.normalized*Mathf.Sqrt(Mathf.Max(0f, a*a - x*x));
+        Aim(start, staw, zgiecie, w);
+        Aim(staw, koniec, start.position + os*d - staw.position, w);
+    }
+
+    static float Dlugosc(Transform a, Transform b, Transform c) =>
+        Vector3.Distance(a.position, b.position) + Vector3.Distance(b.position, c.position);
+
+    static float ZmianaWysokosci(Vector3 poczatek, Vector3 cel, Vector3 gora, float zasieg)
+    {
+        var d = poczatek - cel;
+        float poziom2 = Vector3.ProjectOnPlane(d, gora).sqrMagnitude;
+        return Mathf.Sqrt(Mathf.Max(0f, zasieg*zasieg - poziom2)) - Vector3.Dot(d, gora);
+    }
+
+    static void PolozDlon(Transform reka, Transform srodek, Transform wskazujacy, Transform maly,
+                          Vector3 przod, Vector3 kuKciukowi, float w)
+    {
+        Aim(reka, srodek, przod, w);
+        if (!wskazujacy || !maly) return;
+        var rozstaw = Vector3.ProjectOnPlane(wskazujacy.position - maly.position, przod);
+        var doSrodka = Vector3.ProjectOnPlane(kuKciukowi, przod);
+        if (rozstaw.sqrMagnitude < 1e-7f || doSrodka.sqrMagnitude < 1e-7f) return;
+        float kat = Vector3.SignedAngle(rozstaw, doSrodka, przod);
+        reka.rotation = Quaternion.AngleAxis(kat*w, przod) * reka.rotation;
+    }
+
+    // Called after the quad has updated steering, suspension and lean. Idle supplies
+    // the player's original animation. All four contacts follow the quad in three axes.
+    public void StojNaKladzie(float przechyl, float w, float wyprostWLocie = 0f)
+    {
+        if (mode != Mode.Klad || !anchor || !Ready || !lewyPodest || !prawyPodest ||
+            !leftGrip || !rightGrip || !lHand || !rHand || !lFoot || !rFoot || w <= 0f) return;
+        var u = anchor.up; var f = anchor.forward; var r = anchor.right;
+        float wLocie = Mathf.Clamp01(wyprostWLocie);
+        var lewa = lewyPodest.position + u*kostkaL; var prawa = prawyPodest.position + u*kostkaP;
+        float lenL = Dlugosc(lUp, lLeg, lFoot), lenP = Dlugosc(rUp, rLeg, rFoot);
+        float noga = (lenL + lenP)*.5f;
+        var srodek = (lewa + prawa)*.5f;
+        var spojrzenie = head ? head.rotation : Quaternion.identity;
+        // Idle is the original staggered boxing stance. Untwist its pelvis and
+        // shoulders towards the bars before setting reach; otherwise one shoulder
+        // stays behind the rider and forces a deep squat at full lock.
+        Wyrownaj(hips, rUp.position - lUp.position, r, u, w);
+        Wyrownaj(spine, rArm.position - lArm.position, r, u, w);
+        var srodekChwytow = (leftGrip.position + rightGrip.position)*.5f;
+        float niskaKierownica = Mathf.InverseLerp(.72f, .48f, Vector3.Dot(srodekChwytow - srodek, u) / noga);
+        float doPrzodu = Mathf.Lerp(.46f, .72f, niskaKierownica);
+        var kier = Quaternion.AngleAxis(przechyl, f) * (u*(.9f + .08f*wLocie) + f*(doPrzodu - .10f*wLocie));
+        Aim(spine, chest ? chest : head, kier, w);
+        // Keep the original forward gaze while shoulders untwist and lean.
+        if (head) head.rotation = Quaternion.Slerp(head.rotation, spojrzenie, w);
+        var dlonKier = (leftGrip.forward*.9f - leftGrip.up*.44f).normalized;
+        var uchwytL = leftGrip.position - dlonKier * (lPalce ? Vector3.Distance(lHand.position, lPalce.position)*.8f : 0f);
+        var uchwytP = rightGrip.position - dlonKier * (rPalce ? Vector3.Distance(rHand.position, rPalce.position)*.8f : 0f);
+
+        // Set pelvic height from the rig's leg lengths, then lower just enough to
+        // preserve slightly bent knees and reach *both* grips at steering lock.
+        var biodraCel = srodek + u*(noga*(.93f + .035f*wLocie)) + f*(noga*(Mathf.Lerp(.075f, .17f, niskaKierownica) - .015f*wLocie)) - r*(noga*.004f*przechyl);
+        var ruch = biodraCel - hips.position;
+        float korekta = Mathf.Min(0f, ZmianaWysokosci(lUp.position + ruch, lewa, u, lenL*.96f));
+        korekta = Mathf.Min(korekta, ZmianaWysokosci(rUp.position + ruch, prawa, u, lenP*.96f));
+        korekta = Mathf.Min(korekta, ZmianaWysokosci(lArm.position + ruch, uchwytL, u, Dlugosc(lArm,lFore,lHand)*.98f));
+        korekta = Mathf.Min(korekta, ZmianaWysokosci(rArm.position + ruch, uchwytP, u, Dlugosc(rArm,rFore,rHand)*.98f));
+        hips.position += (ruch + u*korekta)*w;
+        Zegnij(lUp, lLeg, lFoot, lewa, f - r*.22f, w);
+        Zegnij(rUp, rLeg, rFoot, prawa, f + r*.22f, w);
+        lFoot.rotation = Quaternion.Slerp(lFoot.rotation, anchor.rotation * stopaLOdKorzenia, w);
+        rFoot.rotation = Quaternion.Slerp(rFoot.rotation, anchor.rotation * stopaPOdKorzenia, w);
+        Zegnij(lArm, lFore, lHand, uchwytL, -r - u*.55f - f*.3f, w);
+        Zegnij(rArm, rFore, rHand, uchwytP, r - u*.55f - f*.3f, w);
+        PolozDlon(lHand, lPalce, lIndex, lMaly, dlonKier, leftGrip.right, w);
+        PolozDlon(rHand, rPalce, rIndex, rMaly, dlonKier, -rightGrip.right, w);
     }
 
     void LateUpdate()

@@ -92,7 +92,7 @@ class Wykonczenie(unittest.TestCase):
         self.assertIn('"bunkier_droga", v.ToArray(), n.ToArray(), uv.ToArray(), t, asfalt, true);', d)
         self.assertIn('"bunkier_krawezniki", kv.ToArray(), kn.ToArray(), ku.ToArray(), kt, kraweznik, false);', d)
         # the banks 0.12 m under the asphalt (it stood 0.3 m proud like a slab)
-        self.assertIn("Mathf.Lerp(yd - .12f, h,", BU)
+        self.assertIn("Mathf.Lerp(Mathf.Min(yd - .36f, h), h,", BU)
         self.assertIn("Quad(asfalt, a - la * WykopPol", BU)
 
     def test_layout(self):

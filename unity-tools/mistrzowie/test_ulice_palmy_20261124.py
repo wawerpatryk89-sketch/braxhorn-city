@@ -53,7 +53,7 @@ class UlicePalmy(unittest.TestCase):
         self.assertIn("for x in range(65,1146,25):plant(x,-115,'palm',len(plants)%2,'promenade_soil')", SRC)
 
     def test_far_palms_of_a_long_row_drop_sooner(self):
-        self.assertIn('BraxMiastoAssety.LodyZWezlow(o,p.band=="street_grass"?new[]{.25f,.08f,.018f}:new[]{.25f,.08f,.012f});report.palms++;', FOUND)
+        self.assertIn('BraxMiastoAssety.LodyZWezlow(o,p.band=="street_grass"?new[]{.10f,.035f,.012f}:new[]{.10f,.035f,.008f});report.palms++;', FOUND)
         self.assertIn("o=BraxChampionsModel.Postaw(vegetation,palms[p.variant%palms.Length],p.id+\" Palma \"+p.band,at,p.yaw,1f,false,true);", FOUND)
 
 

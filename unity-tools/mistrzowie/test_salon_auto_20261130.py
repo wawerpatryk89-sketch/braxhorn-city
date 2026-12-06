@@ -208,7 +208,8 @@ class Auta(unittest.TestCase):
         for plik, _, _ in auta:
             if plik != "car_rev":
                 self.assertIn(plik + ".glb", p.CARS)
-        self.assertIn("copy.transform.localScale *= a.dlugosc * K / bounds.size.z;", SRC)
+        self.assertIn("ramaModelu.localScale = Vector3.one * K;", SRC)
+        self.assertNotIn("PlaceWheelsDown(copy, root)", SRC)
         self.assertIn("SALON_AUTO_NIE_STOI_NA_KOLACH", SRC)
 
     def test_the_revuelto_turns_on_its_turntable(self):

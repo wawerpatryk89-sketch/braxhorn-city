@@ -11,7 +11,41 @@ public sealed class BraxChampionsWater : MonoBehaviour
     public static bool Loop(string name) => name == "WaterSwim" || name == "WaterTread" || name == "WaterLadder";
 
     BraxGymPlayer player;
-    Transform leftHand, rightHand, leftFoot, rightFoot, leftToe, rightToe;
+    Transform leftHand, rightHand, leftFoot, rightFoot, leftToe, rightToe, head;
+    public bool Spokojnie { get; private set; }
+    public void WybierzTempo(bool spokojne) { Spokojnie = spokojne; }
+
+    // The supplied tread moves the hands and legs with the torso upright. The
+    // horizontal swimming cycle is used for a faster surface stroke and diving.
+    public string KlipPlywania(float joystick, bool nurkuje) =>
+        nurkuje || (!Spokojnie && joystick >= .12f) ? "WaterSwim" : "WaterTread";
+
+    public float TempoRuchu(float joystick, bool nurkuje)
+    {
+        if (joystick < .12f) return 0f;
+        float zakres = Mathf.InverseLerp(.12f, 1f, joystick);
+        return Spokojnie && !nurkuje ? Mathf.Lerp(.20f, .84f, zakres) : Mathf.Lerp(.45f, 2.5f, zakres);
+    }
+
+    public float PredkoscKlipu(float joystick, bool nurkuje)
+    {
+        if (joystick < .12f && !nurkuje) return 1f;
+        return Spokojnie && !nurkuje ? Mathf.Lerp(.85f, 1.12f, joystick) : Mathf.Lerp(.85f, 1.30f, joystick);
+    }
+
+    public float PredkoscPionowa(float taflaLubCel)
+    {
+        // Head is a joint on the real animated Brax, near the base of the skull.
+        // Follow the sampled pose during the transition between tread and swim.
+        float y = head ? head.position.y : transform.position.y + player.body.height * .60f;
+        return Wypor(taflaLubCel, y, player.body.height);
+    }
+
+    public static float Wypor(float taflaLubCel, float wysokoscGlowy, float wysokoscPostaci)
+    {
+        float oddech = wysokoscPostaci * .055f;
+        return Mathf.Clamp((taflaLubCel + oddech - wysokoscGlowy) * 7f, -2.25f, 2.8f);
+    }
     BraxVessel boat;
     string phase;
     Vector3 start, edge, diveStart, landingOnBoat;
@@ -29,23 +63,53 @@ public sealed class BraxChampionsWater : MonoBehaviour
                 if (t.name.EndsWith(name, StringComparison.Ordinal)) return t;
             throw new InvalidOperationException("Brax water clip: missing " + name);
         }
+        head = Bone("Head");
         leftHand = Bone("LeftHand"); rightHand = Bone("RightHand");
         leftFoot = Bone("LeftFoot"); rightFoot = Bone("RightFoot");
         leftToe = Bone("LeftToeBase"); rightToe = Bone("RightToeBase");
     }
 
-    static bool ClearWater(Vector3 point, float sea)
+    static BraxChampionsPoolSwimVolume StrefaMorza(Vector3 point)
     {
-        bool zone = false;
-        foreach (var z in BraxChampionsPodWoda.Strefy)
+        foreach (var zone in BraxChampionsPodWoda.Strefy)
         {
-            if (!z || z.basinId != "morze" || !z.waterSurface) continue;
-            var b = z.Obszar;
-            if (point.x >= b.min.x && point.x <= b.max.x && point.z >= b.min.z && point.z <= b.max.z)
-            { zone = true; break; }
+            if (!zone || !zone.allowsSwimming || !zone.waterSurface || zone.basinId != "morze") continue;
+            var bounds = zone.Obszar;
+            if (point.x >= bounds.min.x && point.x <= bounds.max.x &&
+                point.z >= bounds.min.z && point.z <= bounds.max.z) return zone;
         }
-        return zone && !Physics.SphereCast(new Vector3(point.x, sea + 2.8f, point.z), .35f,
-            Vector3.down, out _, 4.2f, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore);
+        return null;
+    }
+
+    static bool OtwartaWoda(BraxVessel vessel, Vector3 lip, Vector3 feet)
+    {
+        Vector3 aft = -Vector3.ProjectOnPlane(vessel.transform.forward, Vector3.up).normalized;
+        Vector3 edge = vessel.transform.TransformPoint(lip);
+        Vector3 end = feet + aft * DivePath[DivePath.Length-1].x;
+        // Start just outside the actual transom, on the swimmer's line, and check
+        // the entire landing corridor so a narrow jetty between two rays is detected.
+        Vector3 first = feet + aft * (Vector3.Dot(edge-feet, aft) + .65f);
+        if (!StrefaMorza(first) || !StrefaMorza(end)) return false;
+        Vector3 center = (first+end)*.5f;
+        center.y = vessel.waterY-.35f;
+        var half = new Vector3(.40f, 2.25f, Vector3.Distance(first,end)*.5f+.22f);
+        return !Physics.CheckBox(center, half, Quaternion.LookRotation(aft),
+            ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore);
+    }
+
+    BraxVessel PodpartaLodz()
+    {
+        if (!Physics.Raycast(transform.position+Vector3.up*.20f, Vector3.down, out var hit,
+            .30f+player.body.skinWidth, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore) ||
+            hit.normal.y < .68f) return null;
+        return hit.collider.GetComponentInParent<BraxVessel>();
+    }
+
+    public bool NaPlatformiePrzyWodzie(float tafla)
+    {
+        if (Mathf.Abs(transform.position.y-tafla) > .7f || !player.body.enabled) return false;
+        var vessel = PodpartaLodz();
+        return vessel && vessel.waterBoard;
     }
 
     bool Find(out BraxVessel selected, out Vector3 lip, out bool atLadder, out bool aboard)
@@ -55,19 +119,19 @@ public sealed class BraxChampionsWater : MonoBehaviour
         float best = float.PositiveInfinity;
         foreach (var v in BraxVessel.All)
         {
-            if (!v || !v.waterBoard || v.Occupied || Mathf.Abs(v.Speed) > .5f) continue;
+            if (!v || !v.waterBoard || v.Occupied || Mathf.Abs(v.Speed) > BraxVessel.PredkoscPostoju) continue;
             var local = v.transform.InverseTransformPoint(transform.position);
             for (int side = 0; side < (v.waterLadder ? 2 : 1); side++)
             {
                 var anchor = v.waterLip;
                 if (side == 1) anchor.x = -anchor.x;
+                else anchor.z -= v.odsuniecieDrabinki;
                 var d = local - anchor;
                 if (Mathf.Abs(d.x) > .95f || d.z < -2.35f || d.z > 1.55f) continue;
-                bool deck = d.z >= -.25f && Mathf.Abs(d.y) < .42f && player.body.isGrounded;
+                bool deck = d.z >= -.25f && Mathf.Abs(d.y) < .42f && player.body.isGrounded
+                    && PodpartaLodz() == v;
                 if (!deck && (!player.Swimming || d.y >= 0f || d.y < -3.2f || d.z > .15f)) continue;
-                var splash = v.transform.TransformPoint(anchor + Vector3.back * 2.5f);
-                if (deck && (!ClearWater(splash, v.waterY) ||
-                    !ClearWater(v.transform.TransformPoint(anchor + Vector3.back * 5.7f), v.waterY))) continue;
+                if (deck && !OtwartaWoda(v, anchor, transform.position)) continue;
                 float score = d.x * d.x + d.z * d.z;
                 if (score >= best) continue;
                 best = score; selected = v; lip = anchor; atLadder = side == 0 && v.waterLadder; aboard = deck;
@@ -78,7 +142,8 @@ public sealed class BraxChampionsWater : MonoBehaviour
 
     static bool DeckUnderFeet(BraxVessel vessel, Vector3 lip, out Vector3 local)
     {
-        local = lip + Vector3.forward * .50f;
+        local = lip;
+        local.z = vessel.waterLip.z + vessel.wGlabPlatformy;
         Vector3 estimated = vessel.transform.TransformPoint(local);
         float closest = float.PositiveInfinity;
         foreach (var hit in Physics.RaycastAll(estimated + Vector3.up * .65f, Vector3.down, 1.3f,
@@ -214,6 +279,11 @@ public sealed class BraxChampionsWater : MonoBehaviour
                 return;
             }
             Cancel();
+            // The swim zone ignores clips while Busy. Initialise buoyancy at the
+            // real splash immediately, even when the next physics tick is later.
+            var zone = StrefaMorza(transform.position);
+            if (zone && zone.Obszar.Contains(transform.position))
+                player.EnterSwimmingZone(zone.GetInstanceID(), zone.waterSurface.position.y);
             player.FinishWaterAction(dive);
         }
     }

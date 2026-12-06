@@ -1,7 +1,7 @@
 // BRAXHORN MIASTO MISTRZÓW — ryby i płaszczki rafy (właściciel 5.12: "w morzu rafy koralowe ... ryby powinny pływać",
 // "niektórym rybom trzeba dodać ruch i płaszczkę też mam bez ruchu"). Ruch z kodu, nie nowa animacja szkieletu: siatka ryby
 // stoi głową w +z (BraxChampionsRafaBuild ją tak piecze), a shader wygina ją falą biegnącą od głowy do ogona (ogon najmocniej),
-// płaszczce faluje skrzydła (końce najmocniej). Każda sztuka ma swoją fazę z miejsca, w którym pływa. Rysowane instancjami
+// płaszczce faluje skrzydła (końce najmocniej). Każda sztuka ma własną stałą fazę ruchu, także podczas przemieszczania się ławicy. Rysowane instancjami
 // (BraxChampionsRafa), bez cieni; mgła wody jak cały świat pod wodą.
 Shader "Braxhorn/ChampionsRyba"
 {
@@ -18,6 +18,7 @@ Shader "Braxhorn/ChampionsRyba"
         _Amp ("Wychylenie (część długości / rozpiętości)", Float) = .1
         _Czest ("Uderzenia (rad/s)", Float) = 9
         _Fale ("Fale na długości ciała", Float) = .9
+        [PerRendererData] _FazaRuchu ("Faza ogona", Float) = 0
     }
     SubShader
     {
@@ -30,13 +31,15 @@ Shader "Braxhorn/ChampionsRyba"
         #pragma target 3.0
         sampler2D _MainTex; fixed4 _Color; half _Gloss, _Metal;
         float _Tryb, _Dl, _Szer, _Amp, _Czest, _Fale;
+        UNITY_INSTANCING_BUFFER_START(Ryby)
+            UNITY_DEFINE_INSTANCED_PROP(float, _FazaRuchu)
+        UNITY_INSTANCING_BUFFER_END(Ryby)
         struct Input { float2 uv_MainTex; };
 
         void vert(inout appdata_full v)
         {
-            float3 root = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
-            float3 h = frac(root.xzx * .1031); h += dot(h, h.yzx + 33.33);
-            float faza = frac((h.x + h.y) * h.z) * 6.2832;
+            UNITY_SETUP_INSTANCE_ID(v);
+            float faza = UNITY_ACCESS_INSTANCED_PROP(Ryby, _FazaRuchu);
             float z = v.vertex.z / max(_Dl, 1e-4);                  // +.5 the head .. -.5 the tail
             float fala = sin(_Time.y * _Czest + faza - z * 6.2832 * _Fale);
             if (_Tryb < .5)

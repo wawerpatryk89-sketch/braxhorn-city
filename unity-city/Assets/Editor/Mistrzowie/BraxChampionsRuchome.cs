@@ -47,6 +47,8 @@ public static class BraxChampionsRuchome
         foreach (var c in All<BraxChampionsKonfigurator>(scene)) { D(c.samochod); if (c.podglad) D(c.podglad.transform); if (c.podgladMonitor) D(c.podgladMonitor.transform); }
         // 5.12 every model of the configurator: a car bought there is a copy of it, driven away from the salon
         foreach (var c in All<BraxChampionsKonfigurator>(scene)) if (c.modele != null) foreach (var m in c.modele) if (m != null && m.korzen) D(m.korzen.transform);
+        // Display cars are also templates for cars bought directly from the sales floor.
+        foreach (var s in All<BraxChampionsSalonSprzedaz>(scene)) A(s.auta);
         foreach (var c in All<BraxChampionsAutomaty>(scene))
             if (c.maszyny != null)
                 foreach (var m in c.maszyny)

@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'unity-city/Assets/Source/Mistrzowie/Brax'
-REQUIRED = ['Idle','Walking','Running','Jab Cross (1)','Mma Kick (1)','Jump']
+REQUIRED = ['Idle','Walking','Running','Jab Cross (1)','Mma Kick (1)','Jump','Flying Back Death']
 def read_glb(raw):
     assert raw[:4] == b'glTF' and struct.unpack_from('<I', raw, 4)[0] == 2
     jl, jt = struct.unpack_from('<II', raw, 12)

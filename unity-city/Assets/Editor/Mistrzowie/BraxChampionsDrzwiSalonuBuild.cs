@@ -1,0 +1,38 @@
+using System;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+public static class BraxChampionsDrzwiSalonuBuild
+{
+    public static void Przygotuj(Transform root, string plik, bool ekspozycja, float skala)
+    {
+        var skrzydla = new List<BraxChampionsDrzwiSalonu.Skrzydlo>();
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (!t.name.StartsWith("BX_DoorPivot_", StringComparison.Ordinal)) continue;
+            string strona = t.name.Substring("BX_DoorPivot_".Length);
+            if (strona != "FL" && strona != "FR" && strona != "RL" && strona != "RR") continue;
+            foreach (var part in t.GetComponentsInChildren<Transform>(true))
+                GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
+            skrzydla.Add(new BraxChampionsDrzwiSalonu.Skrzydlo {
+                zawias = t, zamkniete = t.localRotation, lewe = strona.EndsWith("L", StringComparison.Ordinal), kierowcy = strona == "FL"
+            });
+        }
+        if (skrzydla.Count == 0)
+        {
+            BraxBuildQuality.Warn("DO POPRAWKI SALON_DRZWI_BRAK_ZAWIASOW " + plik);
+            return;
+        }
+        var rig = root.gameObject.AddComponent<BraxChampionsDrzwiSalonu>();
+        rig.skrzydla = skrzydla.ToArray();
+        rig.interakcjaNaEkspozycji = ekspozycja;
+        rig.skala = skala;
+        var zawias = rig.ZawiasKierowcy;
+        if (zawias)
+        {
+            var miejscowy = root.InverseTransformPoint(zawias.position);
+            rig.przyKlamce = miejscowy + new Vector3(-.60f, 0f, -1.05f) * skala;
+        }
+    }
+}

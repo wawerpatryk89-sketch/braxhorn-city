@@ -8,7 +8,7 @@ using W = BraxWnetrzaKit;
 /// THE CLASSICS' BUNKER under the quad track's hill (owner 24.11.2026 23:09-23:13: "Musimy zrobić jakąś miejscówę dla tych
 /// klasyków. Tak bardziej trochę ukrytą ... Albo w podziemiu"; his pick "Bunkier w górce przy torze", "ładny, oświetlony pod
 /// ziemią, z wjazdem", the entrance "A: ukryty od lasu"). Hidden from the track and the paddock:
-///   - a forest road (asphalt, 5 m) from the paddock's west edge (x -160) along z 958 to the site's west fence, south inside it
+///   - a forest road (asphalt, 7 m) from the paddock's west edge (x -160) along z 958 to the site's west fence, south inside it
 ///     (x -499, 5 m from the fence, 12 m from the woods' trail) and down into a cut in the hill's west flank;
 ///   - the cut: a concrete floor between concrete retaining walls that grow with the hill (their tops under the forest's
 ///     floor), ending at the portal's headwall, where the hill stands over 6 m above the floor;
@@ -25,12 +25,18 @@ public static class BraxChampionsBunkier
     // the road's line (x, z): from the paddock's west edge (PX0 -160; it began at the freestyle zone, removed 30.11 15:38 -
     // owner "Go") west along z 958, 43 m clear of the track, south inside the west fence (x -504),
     // into the cut; the portal's x found on the hill (where it stands PortalNad over the floor)
-    static readonly Vector2[] Wezly = { new Vector2(T.PX0, 958f), new Vector2(-468f, 958f), new Vector2(-499f, 932f), new Vector2(-499f, 846f), new Vector2(-490f, 820f), new Vector2(-478f, 812.5f), new Vector2(-470f, 812f) };
-    // the road 6 m as the Quad Park's road from the city, the cut's floor and the tunnel 6 m (owner 30.11 16:11 "Dojazd jest z
-    // głównej drogi, wszystko … idealnie, żeby nie było jeden węższy, drugi mniejszy": it was 5 m, the city's road in 6 m);
+    // The constant-radius corner leaves a full verge between the road and the fence.
+    // Use the same centreline for asphalt, collider, paint, kerbs, shoulders and lamps.
+    const float PromienZakretu = 29.5f;
+    const float OsPrzyPlocie = T.X0 + T.FenceInset + 10f;
+    static readonly Vector2 PoczatekWykopu = new Vector2(OsPrzyPlocie, 846f);
+    static readonly Vector2[] Wezly = { new Vector2(OsPrzyPlocie, 958f - PromienZakretu),
+        new Vector2(OsPrzyPlocie, 862f), PoczatekWykopu, new Vector2(-490f, 820f),
+        new Vector2(-478f, 812.5f), new Vector2(-470f, 812f) };
+    // The seven-metre approach narrows to the existing six-metre cutting and tunnel.
     // the cut: its floor 6 m, the terrain's cells out over 5.5 m each side (BraxChampionsTorKladow.Teren), its walls' caps
     // to 7.4 m (over the cells' halves: 1.25 x sqrt 2), the portal's headwall 6.6 m deep over the tunnel's mouth
-    public const float DrogaPol = 3f, WykopPol = 3f, Sciana = 2.5f, Czapa = 7.4f, Tunel = 6f, TunelH = 4.5f, PortalNad = 6.6f, Glowica = 6.6f;
+    public const float DrogaPol = 3.5f, WykopPol = 3f, Sciana = 2.5f, Czapa = 7.4f, Tunel = 6f, TunelH = 4.5f, PortalNad = 6.6f, Glowica = 6.6f;
     // owner 30.11 01:05: "konkretne biuro … i konkretny bunkier na te auta" - the hall 14 m longer east: the cars to CarX1, then
     // the PRL office (north) and the workshop (south) with his models (BraxChampionsBunkierWnetrze)
     public const float HallX0 = -445f, HallX1 = -379f, HallZ0 = 797f, HallZ1 = 827f, HallH = 6f, Strop = .4f, OsZ = 812f, CarX1 = -395f;
@@ -55,6 +61,15 @@ public static class BraxChampionsBunkier
         if (p != null) return;
         var w = new List<Vector2>(Wezly);
         p = new List<Vector2>(); s = new List<float>();
+        float startLuku = OsPrzyPlocie + PromienZakretu;
+        for (float x = T.PX0; x > startLuku; x -= Krok) p.Add(new Vector2(x, 958f));
+        int luk = Mathf.CeilToInt(.5f * Mathf.PI * PromienZakretu / Krok);
+        for (int i = 0; i < luk; i++)
+        {
+            float kat = .5f * Mathf.PI * i / luk;
+            p.Add(new Vector2(startLuku - PromienZakretu * Mathf.Sin(kat),
+                958f - PromienZakretu * (1f - Mathf.Cos(kat))));
+        }
         for (int i = 0; i + 1 < w.Count; i++)
         {
             Vector2 a = w[Mathf.Max(i - 1, 0)], b = w[i], c = w[i + 1], d = w[Mathf.Min(i + 2, w.Count - 1)];
@@ -63,7 +78,7 @@ public static class BraxChampionsBunkier
         }
         p.Add(w[w.Count - 1]);
         int iD = 0; float best = 1e9f;
-        for (int i = 0; i < p.Count; i++) { float dd = (p[i] - Wezly[3]).sqrMagnitude; if (dd < best) { best = dd; iD = i; } }
+        for (int i = 0; i < p.Count; i++) { float dd = (p[i] - PoczatekWykopu).sqrMagnitude; if (dd < best) { best = dd; iD = i; } }
         // the floor: half a metre under the ground where the cut starts - lower if the hall would not lie 1.5 m under the
         // ground (the trail over it, its cuts); the portal where the hill first stands PortalNad over it
         float yD = T.Grunt(p[iD].x, p[iD].y, out _, false);
@@ -161,14 +176,23 @@ public static class BraxChampionsBunkier
         return n;
     }
 
+    // The original six-metre portal stays in place. The last twelve metres of the
+    // access road taper into it, including its markings, kerbs and shoulders.
+    public static float PolSzerokosci(float odleglosc) =>
+        Mathf.Lerp(DrogaPol, WykopPol, T.Smooth(sD - 12f, sD, odleglosc));
+
     /// <summary>The ground there for BraxChampionsTorKladow.Grunt along the forest road: NaN = the bunker leaves it; else the
     /// height (the road's bed 0.3 m under its gravel, the banks to the land 6 m out).</summary>
     public static float Grunt(float x, float z, float h)
     {
         if (!Najblizszy(x, z, DrogaPol + 8f, out float sw, out float off, out float yd)) return float.NaN;
+        float e = Mathf.Abs(off), pol = PolSzerokosci(sw);
+        // Lower both ends of the 2.5 m cells crossing the first cut. A single
+        // uncut corner otherwise draws a triangle across the tunnel entrance.
+        if (sw >= sD - 4f && sw <= sF + 3f && e <= WykopPol + 3.6f)
+            return Mathf.Min(h, yd - .45f);
         if (sw > sD) return float.NaN;
-        float e = Mathf.Abs(off);
-        if (e < DrogaPol + 1f + 6f) return Mathf.Lerp(yd - .12f, h, T.Smooth(0f, 6f, e - DrogaPol - 1f));
+        if (e < pol + 9f) return Mathf.Lerp(Mathf.Min(yd - .36f, h), h, T.Smooth(0f, 6f, e - pol - 3f));
         return float.NaN;
     }
     /// <summary>The forest keeps off: the road (its verge 4 m), the cut and round the portal.</summary>
@@ -238,7 +262,7 @@ public static class BraxChampionsBunkier
         if (nad - Podloga - HallH - Strop < 1f) BraxBuildQuality.Warn("DO POPRAWKI BUNKIER: the hall's roof lies " + (nad - Podloga - HallH - Strop).ToString("F1") + " m under the ground");
     }
 
-    // the road in: asphalt 5 m wide (owner 30.11 01:03: "Wjazd do bunkra ma być normalnie zrobiony … ma być normalny asfalt
+    // the road in: asphalt 7 m wide (owner 30.11 01:03: "Wjazd do bunkra ma być normalnie zrobiony … ma być normalny asfalt
     // wylany"; it was gravel standing 0.3 m proud like a slab), granite kerbs 0.3 m either side 0.13 m over it, its skirts down
     // 0.45 m (the banks meet it 0.12 m under), to the cut's floor
     static void Droga(Transform g)
@@ -252,12 +276,12 @@ public static class BraxChampionsBunkier
             var d = (p[b] - p[a]).normalized; var l = new Vector2(-d.y, d.x);
             float ya = y[b], yb = y[a], dl = Mathf.Max(.01f, s[b] - s[a]);
             var nn = new Vector3(-d.x * (ya - yb) / dl, 1f, -d.y * (ya - yb) / dl).normalized;
-            foreach (float o in new[] { -DrogaPol, DrogaPol }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] + .02f, q.y)); n.Add(nn); uv.Add(new Vector2(o, s[i]) * K); }
-            foreach (float o in new[] { -DrogaPol, DrogaPol }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] - .45f, q.y)); n.Add(new Vector3(l.x, 0f, l.y) * Mathf.Sign(o)); uv.Add(new Vector2(o, s[i] - .45f) * K); }
+            foreach (float o in new[] { -PolSzerokosci(s[i]), PolSzerokosci(s[i]) }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] + .02f, q.y)); n.Add(nn); uv.Add(new Vector2(o, s[i]) * K); }
+            foreach (float o in new[] { -PolSzerokosci(s[i]), PolSzerokosci(s[i]) }) { var q = p[i] + l * o; v.Add(S(q.x, y[i] - .45f, q.y)); n.Add(new Vector3(l.x, 0f, l.y) * Mathf.Sign(o)); uv.Add(new Vector2(o, s[i] - .45f) * K); }
             // the kerbs: per side the road's edge at the asphalt, its top inner and outer edge, its outer foot
             foreach (float sg in new[] { -1f, 1f })
             {
-                Vector2 qi = p[i] + l * sg * DrogaPol, qo = p[i] + l * sg * (DrogaPol + .3f);
+                Vector2 qi = p[i] + l * sg * PolSzerokosci(s[i]), qo = p[i] + l * sg * (PolSzerokosci(s[i]) + .3f);
                 var na = new Vector3(l.x, 0f, l.y) * -sg;
                 kv.Add(S(qi.x, y[i] + .02f, qi.y)); kn.Add(na); ku.Add(new Vector2(s[i], 0f) * K);
                 kv.Add(S(qi.x, y[i] + .15f, qi.y)); kn.Add(Vector3.up); ku.Add(new Vector2(s[i], .13f) * K);
@@ -305,11 +329,11 @@ public static class BraxChampionsBunkier
             var d = (p[b] - p[a]).normalized; var l = new Vector2(-d.y, d.x);
             foreach (float sg in new[] { -1f, 1f })
             {
-                Vector2 qi = p[i] + l * sg * (DrogaPol + .3f), qo = p[i] + l * sg * (DrogaPol + .3f + szer);
+                Vector2 qi = p[i] + l * sg * (PolSzerokosci(s[i]) + .3f), qo = p[i] + l * sg * (PolSzerokosci(s[i]) + .3f + szer);
                 float yi = y[i] + .11f, yo = Mathf.Clamp(T.Grunt(qo.x, qo.y) - .12f, y[i] - .6f, y[i] + .5f);
                 var nn = new Vector3(l.x * sg * (yi - yo) / szer, 1f, l.y * sg * (yi - yo) / szer).normalized;
-                v.Add(S(qi.x, yi, qi.y)); n.Add(nn); uv.Add(new Vector2(sg * (DrogaPol + .3f), s[i]) * K);
-                v.Add(S(qo.x, yo, qo.y)); n.Add(nn); uv.Add(new Vector2(sg * (DrogaPol + .3f + szer), s[i]) * K);
+                v.Add(S(qi.x, yi, qi.y)); n.Add(nn); uv.Add(new Vector2(sg * (PolSzerokosci(s[i]) + .3f), s[i]) * K);
+                v.Add(S(qo.x, yo, qo.y)); n.Add(nn); uv.Add(new Vector2(sg * (PolSzerokosci(s[i]) + .3f + szer), s[i]) * K);
             }
         }
         for (int i = 0; i < iK; i++)
@@ -343,7 +367,7 @@ public static class BraxChampionsBunkier
         {
             int i = s.FindIndex(q => q >= sw); if (i < 1) continue;
             var d = (p[Mathf.Min(i + 1, p.Count - 1)] - p[i - 1]).normalized; var l = new Vector2(-d.y, d.x);
-            var q = p[i] + l * (DrogaPol + .3f + .6f); float ly = T.Grunt(q.x, q.y);
+            var q = p[i] + l * (PolSzerokosci(s[i]) + .3f + .6f); float ly = T.Grunt(q.x, q.y);
             var dol = new Vector3(q.x, ly, q.y); var ku = new Vector3(-l.x, 0f, -l.y);
             malowanie.Cylinder(T.stal, dol, .08f, 7.5f, 10);
             malowanie.Tube(T.stal, dol + Vector3.up * 7.45f, dol + Vector3.up * 7.6f + ku * 1.4f, .05f, 8);
@@ -364,8 +388,8 @@ public static class BraxChampionsBunkier
         const float linia = .12f;
         int iF = s.FindIndex(q => q >= sF - .6f); if (iF < 0) iF = p.Count - 1;
         Vector2 Lw(int i) { var d0 = (p[Mathf.Min(i + 1, p.Count - 1)] - p[Mathf.Max(i - 1, 0)]).normalized; return new Vector2(-d0.y, d0.x); }
-        // the edge's offset: the road's 2.2 m, widening to the cut's 2.7 m over the 4 m before its walls
-        float Bok(int i) => Mathf.Lerp(DrogaPol - .3f, WykopPol - .3f, T.Smooth(sD - 4f, sD, s[i]));
+        // the edge marking follows the same taper as the kerb and the asphalt
+        float Bok(int i) => PolSzerokosci(s[i]) - .3f;
         float Wys(int i) => (s[i] >= sD ? Podloga : y[i] + .02f) + .008f;
         void Pas(int i, int j, float o0, float o1)
         {

@@ -82,16 +82,15 @@ class KonfiguratorFelgi(unittest.TestCase):
     def test_the_car_gets_the_rims(self):
         # the BRAXHORN roadster: its four Wheel_ nodes; each whole wheel (rim, tyre, disc) hidden under a code wheel
         self.assertIn('konfig = true, farba = "01 Garnet metallic | lacquer", kola = "Wheel_"', SALON)
-        self.assertIn("if (km != null) KonfFelgi(root, copy, a, km);", SALON)
+        self.assertIn("if (km != null) KonfFelgi(root, a, km, kola);", SALON)
         self.assertEqual(SALON.count('kola = "Wheel_"'), 7); self.assertEqual(SALON.count('kola = "wheel assembly"'), 1)   # the Metalik's wheels
         f = body(SALON, "static void KonfFelgi(", "\n    }\n")
-        self.assertIn("t.name.Contains(a.kola) && !(t.parent && t.parent.name.Contains(a.kola))", f)   # the top-most wheel nodes
-        self.assertIn("srodki.Count != 4", f)
-        self.assertIn("rOut += (hi.y - lo.y) * .25f; szer += (hi.x - lo.x) * .25f;", f)            # the own tyre's size
-        self.assertIn("return new Vector3(c.x + sg * (szer * .5f - .015f * K), c.y, c.z);", f)     # the rim's face inside the tyre's
-        # 18:08 "rozmiar można dać do wyboru od 17 do 21": a tyre set per size, from the rim's bead to the own tyre's radius
+        self.assertIn("t.name.IndexOf(a.kola, StringComparison.OrdinalIgnoreCase)", SALON)
+        self.assertIn("kola.Count == 4", SALON)
+        self.assertIn("promien = b.extents.y, szerokosc = b.size.x", SALON)
+        self.assertIn("szerokosc * .5f - .015f * K", SALON)
         self.assertIn("public static readonly int[] Cale = { 17, 18, 19, 20, 21 };", SALON)
-        self.assertIn('var opony = BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, rOut / K, szer / K, Cale);', f)
+        self.assertIn('BraxChampionsFelgiKod.Opony(root, Folder + "/OponyAuto", K, kolo.promien / K, kolo.szerokosc / K, Cale)', f)
         self.assertIn("Opona(b, R * cale[k] / 19f, rOut, szer);", FK)
         self.assertIn('guma = BraxChampionsFoundation.Fotoskan("felga_opona", "rubberized_track", .35f,', FK)   # textured rubber
         self.assertIn("GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);", f)  # switched at run time
@@ -105,12 +104,13 @@ class KonfiguratorFelgi(unittest.TestCase):
         self.assertIn("felgiGrupy[i].SetActive(i == felga);", z)
         w = body(KONF, "void WybierzFelgi(int k)", "\n    }")
         self.assertIn("PlayerPrefs.SetInt(ZapisFelg, felga);", w)
-        self.assertIn("naAuto = true;", w)                                            # shown on the car
+        self.assertNotIn("naAuto = true;", w)  # the live preview updates without leaving the wall
         p = body(KONF, "public void Panel(int i, U ui)", "\n    public void Wstal")
-        # the button walks the car's modes: MODEL > LAKIER > FELGI > ROZMIAR > ZACISKI > TABLICA
+        # All supported categories can be selected directly.
         self.assertIn('static readonly string[] TrNazwy = { "MODEL", "LAKIER", "FELGI", "ROZMIAR", "ZACISKI", "TABLICA" };', KONF)
-        self.assertIn("int nast = tryby[(tryby.IndexOf(tryb) + 1) % tryby.Count];", p)
-        self.assertIn("if (ui.Dotyk(a, b, c, d)) { tryb = TrFelgi; WybierzFelgi(k); }", p)   # the rims on his picture
+        self.assertIn("for (int t = 0; t < tryby.Count; t++)", p)
+        self.assertIn("ZmienTryb(kod);", p)
+        self.assertIn("if (ui.Dotyk(a, b, c, d)) { WybierzFelgi(k); ZmienTryb(TrFelgi); }", p)   # the rims on his picture
         # the size: the chosen rims scaled from 19", that size's tyres on; saved
         z2 = body(KONF, "public void Zaloz(int k)", "\n    void WybierzRozmiar")
         self.assertIn("g.GetChild(c).localScale = Vector3.one * (cale[rozmiar] / 19f);", z2)
@@ -125,8 +125,10 @@ class KonfiguratorFelgi(unittest.TestCase):
         # his picture shows five small rims (x 699-1177): touch fields only there; all designs on the panel, two rows past seven
         self.assertIn("public const int KonfFelgiSloty = 5;", SALON)
         self.assertIn("for (int i = 0; i < Mathf.Min(KonfFelgiSloty, BraxChampionsFelgiKod.Wzory.Length); i++)", SALON)
-        self.assertIn("int rz = nf > 7 ? 2 : 1, wr = (nf + rz - 1) / rz;", KONF)
-        self.assertIn("var b = new Rect(srR.x + kc * (bw + p * .5f), y + h * .1f + kr * (bh + p * .5f), bw, bh);", KONF)
+        self.assertIn("case TrFelgi: return IleFelg;", KONF)
+        self.assertIn("int start = strona * PojemnoscStrony, koniec = Mathf.Min(liczba, start + PojemnoscStrony);", KONF)
+        self.assertIn("for (int k = start; k < koniec; k++)", KONF)
+        self.assertIn("case TrFelgi: WybierzFelgi(k); break;", KONF)
 
     def test_sit_down_and_it_opens(self):
         self.assertIn('konfSiedziska.Add(W.Siedzisko(new Vector3(kx + sx, y + .78f, 267.5f) * K, Vector3.back, "KONFIGURATOR"));', SALON)

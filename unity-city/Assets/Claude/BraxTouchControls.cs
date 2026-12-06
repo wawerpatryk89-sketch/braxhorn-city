@@ -173,6 +173,7 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (!Qa) { BraxUstawienia.Pilnuj(); StrazKlatek(); }
         Licznik();
         if (!player) return;
+        if (player.Martwy){joyId=lookId=-1; ruchX=ruchY=0; return;}
         if (BraxEkranStartowy.Aktualizuj(this)) return;   // ekran startowy (raz po uruchomieniu): sterowanie gry czeka na START
         LogSceny();
         Uklad();
@@ -340,7 +341,7 @@ public sealed class BraxTouchControls : MonoBehaviour
             BraxEkranWczytywania.Rysuj(.62f, BraxTeksty.T("start.wczytywanie"), BraxTeksty.T("start.osiedle"), BraxTeksty.Wskazowka(1), "", false, true);
             return;
         }
-        if (!player) return;
+        if (!player || player.Martwy) return;
         if (Qa && podglad.Length == 0) return;   // przeglądarka bez podglądu: strona ma własne sterowanie
         if (BraxEkranStartowy.Czeka) { GUI.depth = -50; BraxEkranStartowy.Rysuj(); return; }
         if (paused || PodgladMenu)
@@ -382,8 +383,12 @@ public sealed class BraxTouchControls : MonoBehaviour
         BraxGui.Kolo(G(knob), R * .42f, BraxIkony.Kolo, new Color(1f, 1f, 1f, (akt ? .42f : .3f)));
         BraxGui.Kolo(G(knob), R * .42f, BraxIkony.PierscienCienki, new Color(1f, 1f, 1f, .85f * a));
         if (player.vessel) Pasek(BraxTeksty.T("hud.lodz"), Screen.height - jc.y - R * 1.75f, .9f, jc.x);
-        // przyciski walki
-        if (OnFoot)
+        if (OnFoot && player.Swimming && player.waterMotion && !player.waterMotion.Busy)
+        {
+            PrzyciskPlywania(cCios, rC, "hud.plynszybko", !player.waterMotion.Spokojnie);
+            PrzyciskPlywania(cKop, rS, "hud.plynwolno", player.waterMotion.Spokojnie);
+        }
+        else if (OnFoot)
         {
             BraxGui.PrzyciskKolowy(G(cCios), rC, BraxIkony.Piesc, Wcis(PCios), BraxGui.Trafienie);
             BraxGui.PrzyciskKolowy(G(cKop), rS, BraxIkony.But, Wcis(PKop), BraxGui.Trafienie);
@@ -397,6 +402,14 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += s * .055f; }
         float pa = Mathf.Clamp01(podpowiedzDo - Time.unscaledTime);
         if (pa > 0f) Pasek(BraxTeksty.T("hud.podpowiedz"), y, pa);
+    }
+
+    void PrzyciskPlywania(Vector2 srodek, float promien, string etykieta, bool wybrany)
+    {
+        var g = G(srodek);
+        BraxGui.PrzyciskKolowy(g, promien, null, wybrany, BraxGui.Akcent);
+        var styl = BraxGui.Styl(Mathf.RoundToInt(promien * .37f), true, TextAnchor.MiddleCenter);
+        BraxGui.Napis(new Rect(g.x-promien, g.y-promien, 2f*promien, 2f*promien), BraxTeksty.T(etykieta), styl, BraxGui.Biel);
     }
 
     void Akcja()

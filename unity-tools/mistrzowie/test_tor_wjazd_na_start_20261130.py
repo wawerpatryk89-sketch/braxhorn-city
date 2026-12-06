@@ -35,19 +35,19 @@ class WjazdNaStart(unittest.TestCase):
     def test_road_width_west_of_the_club(self):
         self.assertIn("public const float WjazdX0 = -88f, WjazdX1 = WjazdX0 + 2f * DrogaPol;", TOR)
         szer = 2 * const(TOR, "DrogaPol")
-        self.assertEqual(szer, 6.0)                                 # the same 6 m as the road and the bunker's road
+        self.assertEqual(szer, 7.0)
         # 16:43 "zero pomyślunku": not at the club's café front - between the BRAXHORN banner (x -101..-95) and the club (-76)
         klub = (ED / "BraxChampionsKlubKladow.cs").read_text(encoding="utf-8")
         bx0 = float(re.search(r"BX0 = (-?[\d.]+)f", klub).group(1))
         x0 = const(TOR, "WjazdX0")
         self.assertGreater(x0, -98 + 3.34)
-        self.assertLess(x0 + 6, bx0 - 4)
+        self.assertLess(x0 + szer, bx0 - 4)
 
     def test_lands_in_the_start_zone(self):
         x0 = const(TOR, "WjazdX0")
         xc = x0 + const(TOR, "DrogaPol")
         gate = const(TOR, "BramkaX")
-        self.assertLess(x0 + 6, gate - 3)                           # clear of the gate's pad
+        self.assertLess(x0 + 2 * const(TOR, "DrogaPol"), gate - 3)                           # clear of the gate's pad
         # WYŚCIG offered within 24 m of the gate: the lane's mouth (z ~923) well inside
         self.assertIn("w.strefaStartu = new Vector3(BramkaX, gy, gzc) * K; w.strefaPromien = 24f;", TOR)
         d = ((xc - gate) ** 2 + (923.2 - 915) ** 2) ** .5
