@@ -92,6 +92,7 @@ jobs:
           python3 unity-tools/oboz/tarcze/sprawdz_klipy_oboza.py
           blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses
           python3 unity-tools/oboz/animacje/use_verified_pullup.py
+          blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/NYXA/model.bytes "$RUNNER_TEMP/nyxa-camp-exercises"
       - name: Verify the three actual exported BAP files, not only generator source
         run: |
           set -euo pipefail

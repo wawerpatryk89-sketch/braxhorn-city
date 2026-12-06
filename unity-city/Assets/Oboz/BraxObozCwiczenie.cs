@@ -20,7 +20,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     Transform lewa, prawa, stopaL, stopaP, biodra;
     Vector3 chwytL, chwytP;
     // Rope spin and the existing jump clip use independent clocks.
-    const float ObrotSkakankiSek=1.45f, MinObrotSkakankiSek=.70f, PrzyspieszenieSkakanki=.045f, PauzaPoZaczepieniu=.75f;
+    const float ObrotSkakankiSek=.88f, MinObrotSkakankiSek=.70f, PrzyspieszenieSkakanki=.045f, PauzaPoZaczepieniu=.75f;
     const float RopeFloorClearance=.008f, RopeHalfStance=.095f;
     float przesuniecieOsiLinki, czasDoSzczytuSkoku, buforSkoku;
     bool skokOczekuje;
@@ -637,9 +637,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             Vector3 wrist=cel-(PunktDloniDrazka(h)-h.position);
             if(Vector3.Distance(a.position,wrist)>max+.005f*K)return false;
             Vector3 pole=b.position-a.position;
-            UstawRamieSkakanki(a,b,h,wrist,pole);
+            if((h.position-wrist).sqrMagnitude>.000001f*K*K)UstawRamieSkakanki(a,b,h,wrist,pole);
             h.rotation=q;
-            return Vector3.Distance(PunktDloniDrazka(h),cel)<=.015f*K;
+            Transform srodkowy=h==lewa ? dlonL.srodkowy : dlonP.srodkowy;
+            return Vector3.Distance(PunktDloniDrazka(h),cel)<=.015f*K &&
+                   Vector3.Angle(h.position-b.position,srodkowy.position-h.position)<=1f;
         }
         return Ustaw(ramieL,lokiecL,lewa,chwytL) && Ustaw(ramieP,lokiecP,prawa,chwytP) &&
                DlonNaDrazku(PunktDloniDrazka(lewa))&&DlonNaDrazku(PunktDloniDrazka(prawa));
@@ -658,8 +660,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     // Head/neck is a skeletal proxy for chin height; not a mesh measurement.
     float BrodaDrazka()=>Vector3.Lerp(szyja.position,glowa.position,.6f).y;
-    bool WyprostDrazka()=>Vector3.Angle(ramieL.position-lokiecL.position,lewa.position-lokiecL.position)>=150f &&
-        Vector3.Angle(ramieP.position-lokiecP.position,prawa.position-lokiecP.position)>=150f;
+    bool WyprostDrazka()=>Vector3.Angle(ramieL.position-lokiecL.position,lewa.position-lokiecL.position)>=172f &&
+        Vector3.Angle(ramieP.position-lokiecP.position,prawa.position-lokiecP.position)>=172f;
 
     bool SprawdzWysokiDrazek()
     {
@@ -994,6 +996,10 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             {
                 Quaternion goal=Quaternion.FromToRotation(palm,grip)*hand.rotation;
                 hand.rotation=Quaternion.RotateTowards(hand.rotation,goal,65f);
+                Vector3 forearm=hand.position-lower.position;
+                Vector3 fingerAxis=finger.position-hand.position;
+                Vector3 aligned=Vector3.RotateTowards(forearm.normalized,fingerAxis.normalized,18f*Mathf.Deg2Rad,0f);
+                hand.rotation=Quaternion.FromToRotation(fingerAxis,aligned)*hand.rotation;
             }
         }
         uchwytLinkiL=dlonL.Srodek(.012f);

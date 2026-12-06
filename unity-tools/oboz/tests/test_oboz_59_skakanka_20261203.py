@@ -45,8 +45,8 @@ class Skakanka(unittest.TestCase):
         self.assertIn("early<=.16f",S)
     def test_timing_model(self):
         # The 18 samples/30 fps original jump clip has its apex ~.267 s.
-        # At a 1.45 s spin, the crossing is near .96*1.25 s.
-        crossing=.96*1.45; duration=17/30
+        # At a 0.88 s spin, the crossing is near .96 of a rotation.
+        crossing=.96*0.88; duration=17/30
         def airborne(tap):
             f=(crossing-tap)/duration
             return .15<f<.85
@@ -62,7 +62,7 @@ class Skakanka(unittest.TestCase):
         import json
         duration=(len(json.loads(source)["samples"])-1)/30
         minimum=max(.70,duration+.12)
-        periods=[minimum+(1.45-minimum)*math.exp(-.045*n) for n in range(101)]
+        periods=[minimum+(0.88-minimum)*math.exp(-.045*n) for n in range(101)]
         self.assertTrue(all(b<a for a,b in zip(periods,periods[1:])))
         self.assertTrue(all(p>=duration+.12 for p in periods))
         self.assertGreater(60/periods[50],75)

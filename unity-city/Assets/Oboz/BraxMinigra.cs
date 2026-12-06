@@ -164,14 +164,16 @@ public sealed class BraxMinigra : MonoBehaviour
     bool fazaRuszyla, czystaFaza;
     public static bool SeriaTrwa => Trwa && instancja.rodzaj == Rodzaj.Seria;
     bool transport => seria.ruch=="BALE";
-    int liczbaFaz => transport ? 3 : 2;
+    bool hantle => seria.ruch=="HANTLE";
+    int liczbaFaz => transport ? 3 : hantle ? 4 : 2;
     int indeksFazy => proby%liczbaFaz;
     public static int PelneCykleSerii => SeriaTrwa ? instancja.proby/instancja.liczbaFaz : 0;
     public static float FazaRuchuSerii => !SeriaTrwa ? 0f :
         (instancja.indeksFazy+Mathf.Clamp01(instancja.czasFazy/instancja.DlugoscFazy))/instancja.liczbaFaz;
-    bool drugaFaza => indeksFazy==1;
-    float DlugoscFazy => transport && indeksFazy==1 ? 1.75f : indeksFazy==0 ? seria.praca : seria.powrot;
-    string NazwaFazy => indeksFazy==0 ? seria.pierwszy : transport && indeksFazy==1 ? "PRZENIEŚ" : seria.drugi;
+    bool drugaFaza => (indeksFazy&1)==1;
+    float DlugoscFazy => transport && indeksFazy==1 ? 1.75f : (indeksFazy==0 || hantle && indeksFazy==2) ? seria.praca : seria.powrot;
+    string Reka => hantle ? (indeksFazy<2 ? " PRAWĄ" : " LEWĄ") : "";
+    string NazwaFazy => hantle ? (drugaFaza ? seria.drugi : seria.pierwszy)+Reka : indeksFazy==0 ? seria.pierwszy : transport && indeksFazy==1 ? "PRZENIEŚ" : seria.drugi;
     const float OknoSerii=.22f;
     public static void RozpocznijSerie(BraxObozTrainingStation.Seria program,string nazwa,Action<float> zakoncz)
     {
@@ -210,7 +212,7 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             bool druga=i==1;
             var pole=new Rect(druga?safe.xMax-s*.39f:safe.xMin+s*.03f,safe.yMax-s*.18f,s*.36f,s*.14f);
-            if(Przycisk(pole,druga?seria.drugi:seria.pierwszy,druga==drugaFaza?BraxGui.AkcentCiemny:BraxGui.Ciemny,s))
+            if(Przycisk(pole,(druga?seria.drugi:seria.pierwszy)+Reka,druga==drugaFaza?BraxGui.AkcentCiemny:BraxGui.Ciemny,s))
             {
                 if(fazaRuszyla)return;
                 if(druga!=drugaFaza){czystaFaza=false;Pokaz("ZMIEŃ RUCH");return;}

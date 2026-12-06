@@ -39,6 +39,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     bool falaGotowa, probaFali;
     struct OdcinekUniku { public int start,end; public Vector3 peak; public bool valid; }
     OdcinekUniku unikLewy,unikPrawy;
+    bool glowaPoWlasciwejStronie;
     int poczatekTrafienia, koniecTrafienia;
     public float Rozbujanie
     {
@@ -226,6 +227,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             if(!brax.ProbkaGruszki("LEAN",i))return false;
             heads[i]=inv*(glowa.position+Vector3.up*.06f*K-root);
         }
+        baseHead.x=heads[0].x;
         unikLewy=ZnajdzOdcinek(heads,baseHead,-1,K);
         unikPrawy=ZnajdzOdcinek(heads,baseHead,1,K);
         brax.ProbkaGruszki("IDLE",0);
@@ -461,16 +463,21 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         {falaGotowa=true;probaFali=false;wybranyUnik=0;unikNacisniety=false;}
         if(!przejscie&&falaGotowa&&predkosc< -4f&&neutralna)
         {
-            przejscie=true;trafionyWPrzejsciu=false;
+            przejscie=true;trafionyWPrzejsciu=false;glowaPoWlasciwejStronie=false;
             unikWPrzejsciu=unikNacisniety&&wybranyUnik==oczekiwanyUnik&&brax.Akcja=="LEAN"&&brax.CiosWToku;
         }
         if (przejscie)
         {
+            if(neutralna && unikWPrzejsciu)
+            {
+                float przesuniecie=Vector3.Dot(glowaSrodek-glowaNeutralna,gracz.transform.right);
+                if(przesuniecie*oczekiwanyUnik>=.075f*BraxObozZawodnik.K)glowaPoWlasciwejStronie=true;
+            }
             if (rzeczywista) trafionyWPrzejsciu=true;
             if (OdlegloscOdGruszki(glowaNeutralna)>tol+.10f*BraxObozZawodnik.K || (!ruch&&kat>=0f))
             {
                 przejscie=false;
-                if (trafionyWPrzejsciu || !unikWPrzejsciu || Rozbujanie<ProgRozbujania) { bledy++; seria=0; }
+                if (trafionyWPrzejsciu || !unikWPrzejsciu || !glowaPoWlasciwejStronie || Rozbujanie<ProgRozbujania) { bledy++; seria=0; }
                 else if (unikWPrzejsciu && Rozbujanie>=ProgRozbujania)
                 {
                     uniki++; seria++; najlepsza=Mathf.Max(najlepsza,seria);

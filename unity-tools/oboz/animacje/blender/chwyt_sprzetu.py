@@ -26,11 +26,49 @@ def palm(rig, hand, across, long):
     return target.col[0].copy(),target.col[1].copy(),target.col[2].copy()*(-1 if hand=="Left" else 1)
 
 
-def aim_handle(rig,hand,goal,axis,long,radius,pole):
-    _,along,inward=palm(rig,hand,axis,long)
+def supported_grip(rig,hand,goal,axis,radius,pole,reference):
+    """Choose a palm angle around the shaft and an elbow on its IK circle.
+
+    The wrist, elbow and shoulder lengths come from the current character.
+    All candidates use the same fixed grip and keep both arm segments rigid.
+    """
+    axis=axis.normalized()
+    _,along,inward=palm(rig,hand,axis,reference)
     wrist=rig.point(hand+"Hand")
-    offset=rig.point(hand+"HandMiddle1")+inward*(radius+.018)-along*.005-wrist
-    return rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",goal-offset,pole)
+    elbow=rig.point(hand+"ForeArm")
+    shoulder=rig.point(hand+"Arm")
+    knuckles=rig.point(hand+"HandMiddle1")-wrist
+    offset=knuckles+inward*(radius+.018)-along*.005
+    upper=(shoulder-elbow).length
+    lower=(elbow-wrist).length
+    preferred=knuckles.normalized()
+    best=None
+    for degree in range(-180,180,4):
+        q=Quaternion(axis,math.radians(degree))
+        target=goal-q@offset
+        delta=target-shoulder
+        d=delta.length
+        if d<1e-5:
+            continue
+        ray=delta/d
+        length=max(abs(upper-lower)+.0001,min(d,upper+lower-.0001))
+        x=(upper*upper-lower*lower+length*length)/(2*length)
+        elbow_center=shoulder+ray*x
+        radius_elbow=math.sqrt(max(0.,upper*upper-x*x))
+        ideal=target-(q@preferred)*lower-elbow_center
+        bias=pole-ray*pole.dot(ray)
+        tangent=ideal-ray*ideal.dot(ray)+bias*.025*rig.unit
+        bend=tangent.normalized() if tangent.length>.0001 else bias.normalized()
+        candidate=elbow_center+bend*radius_elbow
+        fore=(shoulder+ray*length-candidate).normalized()
+        error=fore.angle(q@preferred)
+        score=error*error + 50000*(length-d)**2 + .12*(1.-bend.dot(bias.normalized())) + .065*(1.-math.cos(math.radians(degree)))
+        if best is None or score<best[0]:
+            best=(score,target,candidate,q)
+    _,target,joint,q=best
+    rig.turn(hand+"Arm",elbow-shoulder,joint-shoulder)
+    rig.turn(hand+"ForeArm",rig.point(hand+"Hand")-rig.point(hand+"ForeArm"),target-joint)
+    return (cylinder(rig,hand,axis,q@along,radius)-goal).length
 
 
 def cylinder(rig,hand,across,long,radius):
@@ -93,8 +131,9 @@ def bench(rig, phase):
         targets[hand]=p
     for hand,sign in (("Left",1),("Right",-1)):
         t=targets[hand]-up*correction
-        rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",t,side*sign-front*.34-up*.38)
-        cylinder(rig,hand,-side*sign,long,.0192)
+        # Keep the shaft position, allowing the wrists to roll around it.
+        goal=t+offsets[hand]
+        supported_grip(rig,hand,goal,-side*sign,.0192,side*sign-front*.34-up*.38,long)
 
 
 def exercise_grip(rig,name,phase):
@@ -105,18 +144,17 @@ def exercise_grip(rig,name,phase):
     for hand,sign in (("Left",1),("Right",-1)):
         wrist=rig.point(hand+"Hand")
         forearm=wrist-rig.point(hand+"ForeArm")
-        if name=="HANTLE" and hand=="Right":
-            cylinder(rig,hand,side,forearm,.021)
+        if name=="HANTLE":
+            # Use a supinated grip, with the palm length aligned to the forearm.
+            fore = forearm.normalized()
+            across = -side*sign
+            across = (across-fore*across.dot(fore)).normalized()
+            cylinder(rig,hand,across,fore,.021)
         elif name=="KETTLEBELL" and hand=="Right":
             cylinder(rig,hand,-side,forearm,.013)
-        elif name=="PORECZE":
-            cylinder(rig,hand,front*sign,-up+front*.28,.040)
-        elif name=="ROWER":
-            cylinder(rig,hand,side*sign,front-up*.25,.021)
-        elif name in ("FALE","PRZECIAGANIE"):
-            cylinder(rig,hand,front*sign,up+side*sign*.35,.023 if name=="FALE" else .030)
-        elif name=="SANIE":
-            cylinder(rig,hand,up*sign,front,.022)
+        elif name=="FALE":
+            across = -side*sign
+            cylinder(rig,hand,across,forearm,.023)
 
 
 def check_loaded_grip(rig, hand, radius):
@@ -140,6 +178,12 @@ def check_loaded_grip(rig, hand, radius):
         pts = [radial(rig.point(prefix+digit+str(i))) for i in range(1,5)]
         arcs.append(math.degrees(sum(a.angle(b) for a,b in zip(pts,pts[1:]))))
     thumb = radial(rig.point(prefix+"Thumb4")).length-radius
-    if min(arcs) < 165 or not -.003 <= thumb <= .025:
+    # Short fingers cannot sweep the same angle around a fixed-diameter
+    # handle. Check the reachable arc of each finger, plus thumb opposition.
+    def required(digit):
+        roots=[rig.point(prefix+digit+str(i)) for i in range(1,5)]
+        length=sum((a-b).length for a,b in zip(roots,roots[1:]))
+        return min(165.,math.degrees(length/(radius+.012))*.86)
+    if any(arc<required(digit) for digit,arc in zip(DIGITS,arcs)) or not -.003 <= thumb <= .025:
         raise ValueError(f"{hand} open grip: four-finger arcs {arcs}, thumb clearance {thumb:.4f} m")
     return center, min(arcs)

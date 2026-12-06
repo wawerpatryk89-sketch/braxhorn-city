@@ -11,7 +11,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector, Quaternion
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from chwyt_sprzetu import cylinder, aim_handle
+from chwyt_sprzetu import cylinder, supported_grip, palm
 
 
 FPS = 30
@@ -113,36 +113,94 @@ def pull_up(rig, t, shoulders):
     The actual bind skeleton determines the rise, not a percentage of an
     assumed arm length. All bone lengths stay unchanged.
     """
-    center = (shoulders["Left"] + shoulders["Right"]) / 2
-    grips = {}
-    # Use the same height on both sides, with the wrists just below the palms.
-    lateral = rig.reach * .055
-    forward = rig.reach * .19
-    vertical = min(
-        shoulders[side].dot(rig.up) - center.dot(rig.up)
-        + math.sqrt(max(0, (.991 * sum(
-            (rig.point(side + a) - rig.point(side + b)).length
-            for a, b in (("Arm", "ForeArm"), ("ForeArm", "Hand"))
-        )) ** 2 - lateral ** 2 - forward ** 2))
-        for side in ("Left", "Right")
-    )
-    for side, sign in (("Left", 1), ("Right", -1)):
-        grip = shoulders[side] + rig.side * (sign * lateral) + rig.forward * forward
-        grip += rig.up * (center.dot(rig.up) + vertical - grip.dot(rig.up))
-        grips[side] = grip
+    radius = .024
+    long = (rig.up + rig.forward*.22).normalized()
+    arms = {}
+    anchors = {}
+    for hand, sign in (("Left",1),("Right",-1)):
+        axis = rig.side * sign
+        _, along, inward = palm(rig,hand,axis,long)
+        wrist = rig.point(hand+"Hand")
+        elbow = rig.point(hand+"ForeArm")
+        knuckles = rig.point(hand+"HandMiddle1") - wrist
+        lower = (wrist-elbow).length
+        upper = (elbow-shoulders[hand]).length
+        fore = knuckles.normalized()
+        handle = lower*fore + knuckles + inward*(radius+.018) - along*.005
+        upper_dir = (fore-rig.forward*.035).normalized()
+        anchors[hand] = shoulders[hand]+upper_dir*upper+handle
+        arms[hand] = axis, upper, lower, fore, handle
+    center = (anchors["Left"]+anchors["Right"])*.5
+    # Match the two grip levels by elevating the clavicles. Do not bend
+    # either elbow to hide asymmetric shoulders on the source skeleton.
+    for hand,sign in (("Left",1),("Right",-1)):
+        origin = rig.point(hand+"Shoulder")
+        clavicle = shoulders[hand]-origin
+        desired = clavicle + rig.up*(.025*rig.unit+(center-anchors[hand]).dot(rig.up))
+        desired += rig.forward*(center-anchors[hand]).dot(rig.forward)
+        planar = desired-rig.side*desired.dot(rig.side)
+        outward = math.sqrt(max(0.,clavicle.length_squared-planar.length_squared))
+        rig.turn(hand+"Shoulder",clavicle,planar+rig.side*sign*outward)
+        anchors[hand] += rig.point(hand+"Arm")-shoulders[hand]
+    center = (anchors["Left"]+anchors["Right"])*.5
+    height = min(p.dot(rig.up) for p in anchors.values())
+    center += rig.up*(height-center.dot(rig.up))
     chin = rig.point("Neck").lerp(rig.point("Head"), .6)
-    # Reserve clearance above the physical bar (palm above wrist).
-    rise = center.dot(rig.up) + vertical - chin.dot(rig.up) + .065 * rig.unit
-    if rise <= 0 or rise > rig.reach * 1.15:
-        raise ValueError(f"Pull-up: implausible measured rise {rise}")
-    travel = smooth(t / .46) * (1 - smooth((t - .54) / .46))
-    rig.shift(rig.up * (rise * travel))
+    rise = height+radius+.038*rig.unit-chin.dot(rig.up)
+    travel = smooth(t/.46)*(1.-smooth((t-.54)/.46))
+    # Follow the elbow down and back around the bar. Using a single IK
+    # pole through a near-straight hang can select the opposite elbow arc.
+    pitch = rig.up.cross(rig.forward).normalized()
+    def pull_geometry(amount):
+        bend_upper=Quaternion(pitch,math.radians(-135)*amount)
+        bend_fore=Quaternion(pitch,math.radians(42)*amount)
+        shifts=[]
+        ideal_elbows={}
+        for hand,(_,upper,_,fore,handle) in arms.items():
+            upper_vec=(fore-rig.forward*.035).normalized()*upper
+            shifts.append(upper_vec+handle-bend_upper@upper_vec-bend_fore@handle)
+            ideal_elbows[hand]=anchors[hand]-bend_fore@handle
+        return (shifts[0]+shifts[1])*.5,ideal_elbows
+    lo,hi=0.,1.16
+    for _ in range(14):
+        mid=(lo+hi)*.5
+        if pull_geometry(mid)[0].dot(rig.up)<rise:lo=mid
+        else:hi=mid
+    displacement,ideal_elbows=pull_geometry(hi*travel)
+    rig.shift(displacement)
+    for hand,sign in (("Left",1),("Right",-1)):
+        hip=rig.point(hand+"UpLeg")
+        leg=(hip-rig.point(hand+"Leg")).length+(rig.point(hand+"Leg")-rig.point(hand+"Foot")).length
+        foot=hip-rig.up*(leg*(.99-.025*travel))-rig.forward*(leg*(.06+.11*travel))
+        foot-=rig.side*(sign*.012*rig.unit)
+        rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",foot,rig.forward)
+        rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rig.forward-rig.up*(.45+.12*travel))
     errors = []
-    for side, sign in (("Left", 1), ("Right", -1)):
-        pole = rig.side * (.55 * sign) - rig.up + rig.forward * .35
-        errors.append(rig.wrist(side, grips[side], pole, rig.forward + rig.up * .15))
-        cylinder(rig,side,-rig.side*sign,rig.forward+rig.up*.15,.024)
-
+    for hand,(axis,upper,lower,fore,handle) in arms.items():
+        shoulder = rig.point(hand+"Arm")
+        goal = center+axis*(anchors[hand]-center).dot(axis)
+        pivot = goal-axis*handle.dot(axis)
+        projected = shoulder+axis*(pivot-shoulder).dot(axis)
+        ray = pivot-projected
+        d = ray.length
+        line = ray.normalized()
+        upper_sq = upper**2-(projected-shoulder).length_squared
+        ref = handle-axis*handle.dot(axis)
+        x = (upper_sq-ref.length_squared+d*d)/(2*d)
+        pole = ideal_elbows[hand]-projected
+        pole -= axis*pole.dot(axis)+line*pole.dot(line)
+        elbow = projected+line*x+pole.normalized()*math.sqrt(max(0.,upper_sq-x*x))
+        dest = pivot-elbow
+        rot = Quaternion(axis,math.atan2(axis.dot(ref.cross(dest)),ref.dot(dest)))
+        wrist = elbow+(rot@fore)*lower
+        rig.turn(hand+"Arm",rig.point(hand+"ForeArm")-shoulder,elbow-shoulder)
+        rig.turn(hand+"ForeArm",rig.point(hand+"Hand")-rig.point(hand+"ForeArm"),wrist-elbow)
+        socket = cylinder(rig,hand,axis,rot@long,radius)
+        errors.append((socket-goal).length)
+        direction = rig.point(hand+"Hand")-rig.point(hand+"ForeArm")
+        palm_line = rig.point(hand+"HandMiddle1")-rig.point(hand+"Hand")
+        if direction.angle(palm_line)>math.radians(.5):
+            raise ValueError(f"{hand} wrist folds during pull-up")
     return max(errors)
 
 
@@ -153,7 +211,7 @@ def rope_climb(rig, t, shoulders):
     advance = step * (smooth((t - .12) / .36) + smooth((t - .62) / .36))
     rig.shift(rig.up * advance)
     center = (shoulders["Left"] + shoulders["Right"]) / 2
-    center += rig.forward * (.30 * rig.reach) + rig.up * (.08 * rig.reach)
+    center += rig.forward * (.43 * rig.reach) - rig.up * (.19 * rig.reach)
     errors = []
     for side, sign, begin in (("Left", 1, 0), ("Right", -1, .5)):
         hand_progress = smooth((t - begin) / .24)
@@ -166,8 +224,7 @@ def rope_climb(rig, t, shoulders):
         goal+=rig.up*.004
         axis=rig.up*sign
         long=rig.forward
-        errors.append(aim_handle(rig,side,goal,axis,long,.025,rig.side*sign-rig.up*.8))
-        cylinder(rig,side,axis,long,.025)
+        errors.append(supported_grip(rig,side,goal,axis,.025,rig.side*sign-rig.up*.8,long))
         opening=.84*math.sin(math.pi*hand_progress)
         if opening>.001:
             for digit in ("Thumb","Index","Middle","Ring","Pinky"):
@@ -176,7 +233,10 @@ def rope_climb(rig, t, shoulders):
                     bone.rotation_quaternion=bone.rotation_quaternion.slerp(Quaternion(),opening)
             bpy.context.view_layer.update()
         foot = rig.origin + rig.forward * (.16 * rig.unit) + rig.side * (sign * rig.unit * .047)
-        foot += rig.up * (.22 * rig.unit + advance + (sign + 1) * .035 * rig.unit)
+        # Draw the knees up to capture the rope, then extend through the foot lock.
+        tuck = .5 - .5*math.cos(4*math.pi*(t-.06))
+        foot += rig.up * (rig.unit*(.14+.14*tuck+(sign+1)*.025)+advance)
+        foot += rig.forward*(rig.unit*.045*tuck)
         rig.limb(side + "UpLeg", side + "Leg", side + "Foot", foot, rig.forward + rig.side * (.4 * sign))
     return max(errors)
 
@@ -192,6 +252,8 @@ def bake(rig, name, pose, frames):
     hand_heights = {"Left": [], "Right": []}
     pullup_chin_clearance = []
     pullup_elbows = []
+    clearance_over_shaft = []
+    wrist_bends = []
     arm_lengths = {side: sum((rig.point(side + a) - rig.point(side + b)).length
                              for a, b in (("Arm", "ForeArm"), ("ForeArm", "Hand")))
                    for side in hand_heights}
@@ -202,6 +264,13 @@ def bake(rig, name, pose, frames):
             chin = rig.point("Neck").lerp(rig.point("Head"), .6)
             wrists = (rig.point("LeftHand") + rig.point("RightHand")) / 2
             pullup_chin_clearance.append((chin - wrists).dot(rig.up))
+            for hand in ("Left","Right"):
+                from chwyt_sprzetu import check_loaded_grip
+                shaft, _ = check_loaded_grip(rig,hand,.024)
+                clearance_over_shaft.append((chin-shaft).dot(rig.up)-.024)
+                fore = rig.point(hand+"Hand")-rig.point(hand+"ForeArm")
+                palm_line = rig.point(hand+"HandMiddle1")-rig.point(hand+"Hand")
+                wrist_bends.append(math.degrees(fore.angle(palm_line)))
             pullup_elbows.append(min(
                 (rig.point(side + "Arm") - rig.point(side + "ForeArm")).angle(
                     rig.point(side + "Hand") - rig.point(side + "ForeArm"))
@@ -215,10 +284,12 @@ def bake(rig, name, pose, frames):
         raise ValueError(f"{name}: wrist target exceeds reach by {error * 1000:.2f} mm")
     report = {"action": name, "frames": frames + 1, "wrist_error_mm": round(error * 1000, 3)}
     if pose is pull_up:
-        if min(pullup_elbows[0], pullup_elbows[-1]) < math.radians(150):
-            raise ValueError("Pull-up: incomplete elbow extension at hang")
-        if max(pullup_chin_clearance) < .05 * rig.unit:
-            raise ValueError("Pull-up: chin does not clear grip at top")
+        if min(pullup_elbows[0], pullup_elbows[-1]) < math.radians(174):
+            raise ValueError(f"Pull-up: incomplete elbow extension at hang {math.degrees(pullup_elbows[0]):.2f}")
+        if max(clearance_over_shaft)<.025*rig.unit or max(pullup_chin_clearance)<=0:
+            raise ValueError(f"Pull-up: incomplete rise {max(clearance_over_shaft)=}, {max(pullup_chin_clearance)=}")
+        report["chin_above_bar_mm"] = round(max(clearance_over_shaft)*1000,1)
+        report["max_wrist_bend_deg"] = round(max(wrist_bends),2)
         report["chin_above_wrist_mm"] = round(max(pullup_chin_clearance) * 1000, 3)
         report["hang_elbow_deg"] = round(math.degrees(min(pullup_elbows[0], pullup_elbows[-1])), 2)
     if pose is rope_climb:

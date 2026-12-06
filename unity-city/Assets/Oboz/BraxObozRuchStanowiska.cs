@@ -15,6 +15,9 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     Vector3 osSprzetu;
     Transform przedramieL,przedramieP;
     Dlon chwytL,chwytP;
+    Transform drugaHantla, glowa;
+    float czasJazdy;
+    Vector3 osDrugiejHantli;
 
     public struct Dlon
     {
@@ -68,6 +71,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             switch(t.name)
             {
                 case "mixamorigHips": biodra=t; break;
+                case "mixamorigHead": glowa=t; break;
                 case "mixamorigLeftHand": lewa=chwytL.nadgarstek=t; break;
                 case "mixamorigLeftForeArm": przedramieL=t; break;
                 case "mixamorigLeftHandMiddle1": chwytL.srodkowy=t; break;
@@ -108,6 +112,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         }
         stacja=obiekt; ruch=nazwa; tor=ruch=="SKOK_TOR";
         wLocie=ruszylSkok=false;
+        czasJazdy=0f;
         if(tor)return true;
         powrot=gracz.transform.position; obrotPowrotu=gracz.transform.rotation;
         poprzedniKontroler=gracz.body.enabled;
@@ -165,6 +170,22 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             if(ruch=="KETTLEBELL" && renderer)poczatekCiezaru.y=renderer.bounds.max.y-.0125f*K;
             Vector3 osDloni=ruch=="WYCISKANIE" ? chwytL.Srodek(.0192f)-chwytP.Srodek(.0192f) : chwytP.Os;
             if(Vector3.Dot(osDloni,osSprzetu)<0f)osSprzetu=-osSprzetu;
+        }
+        if(ruch=="HANTLE" && pozycjeCiezarow.Length>0)
+        {
+            var oryginal=ciezary[0];
+            var filtr=oryginal.GetComponent<MeshFilter>();
+            var wyglad=oryginal.GetComponent<MeshRenderer>();
+            if(filtr && wyglad)
+            {
+                drugaHantla=new GameObject("Hantla lewej ręki").transform;
+                drugaHantla.SetParent(oryginal.parent,false);
+                drugaHantla.localScale=oryginal.localScale;
+                drugaHantla.gameObject.AddComponent<MeshFilter>().sharedMesh=filtr.sharedMesh;
+                drugaHantla.gameObject.AddComponent<MeshRenderer>().sharedMaterials=wyglad.sharedMaterials;
+                osDrugiejHantli=Vector3.Dot(chwytL.Os,osSprzetu)>=0f ? osSprzetu : -osSprzetu;
+                UstawCiezarWChwycie();
+            }
         }
         if(ruch=="ROWER" && stacja.rower && stacja.zrodloPedalow)
         {
@@ -264,6 +285,15 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             Vector3 srodek=b.center+Vector3.up*(wysokosc-b.extents.y);
             stacja.opona.SetPositionAndRotation(srodek+obrot*(pozycjaOpony-b.center),obrot*obrotOpony);
         }
+        if(ruch=="ROWER" && glowa)
+        {
+            czasJazdy+=Time.deltaTime;
+            float okres=czasJazdy%7.5f;
+            float spojrzenie=Mathf.SmoothStep(0f,1f,Mathf.Clamp01((okres-2f)/.65f))*
+                (1f-Mathf.SmoothStep(0f,1f,Mathf.Clamp01((okres-3.1f)/.8f)));
+            float strona=((Mathf.FloorToInt(czasJazdy/7.5f)&1)==0 ? 1f : -1f);
+            glowa.rotation=Quaternion.AngleAxis(7f*spojrzenie*strona,Vector3.up)*glowa.rotation;
+        }
         if(rowerRuch)ObrocPedaly(faza);
         if(pozycjeCiezarow.Length>0)UstawCiezarWChwycie();
         if(!gracz.view)return;
@@ -314,6 +344,11 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             var wahadlo=Vector3.Slerp(Vector3.down,(prawa.position-przedramieP.position).normalized,.72f);
             obrot=Quaternion.LookRotation(os,-wahadlo)*Quaternion.Inverse(Quaternion.LookRotation(osSprzetu,Vector3.up));
         }
+        if(drugaHantla)
+        {
+            var lewyObrot=Quaternion.FromToRotation(osDrugiejHantli,chwytL.Os);
+            drugaHantla.SetPositionAndRotation(chwytL.Srodek(.021f)+lewyObrot*(pozycjeCiezarow[0]-poczatekCiezaru),lewyObrot*obrotyCiezarow[0]);
+        }
         for(int i=0;i<pozycjeCiezarow.Length;i++)
             stacja.ciezary[i].SetPositionAndRotation(uchwyt+obrot*(pozycjeCiezarow[i]-poczatekCiezaru),obrot*obrotyCiezarow[i]);
     }
@@ -323,6 +358,12 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     public void Zakoncz(BraxObozTrainingStation obiekt)
     {
         if(!stacja || stacja!=obiekt)return;
+        if(drugaHantla)
+        {
+            drugaHantla.gameObject.SetActive(false);
+            Destroy(drugaHantla.gameObject);
+            drugaHantla=null;
+        }
         if(!tor)
         {
             for(int i=0;pozycjeCiezarow!=null && i<pozycjeCiezarow.Length;i++)

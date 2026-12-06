@@ -1,4 +1,5 @@
 """Prepare Arena BAP clips from the original Brax bind matrices in Blender."""
+import math
 import gzip
 import json
 import struct
@@ -83,6 +84,7 @@ def bake_jump_rope(rig, name):
     rest = {name: bone.matrix.copy() for name, bone in rig.bones.items() if name in channels}
     rig.obj.animation_data_create()
     rig.obj.animation_data.action = bpy.data.actions.new(name)
+    bind_feet = {h:rig.point(h+"Foot").copy() for h in ("Left","Right")}
     for frame, (height, values) in enumerate(data["samples"]):
         rig.reset()
         rig.shift(rig.up * (height * rig.unit))
@@ -94,9 +96,23 @@ def bake_jump_rope(rig, name):
             matrix.translation = bone.head
             bone.matrix = matrix
             bpy.context.view_layer.update()
+        # Countermovement, ankle drive, airborne arc and forefoot landing.
+        u = frame/(len(data["samples"])-1)
+        flight = max(0.,min(1.,(u-.23)/.51))
+        lift = .085*rig.unit*4*flight*(1.-flight)
+        load = max(0.,1.-abs(u-.13)/.13)
+        land = max(0.,1.-abs(u-.83)/.11)
+        rig.shift(rig.up*(lift-.046*rig.unit*(load+land)-height*rig.unit))
+        for hand, sign in (("Left",1),("Right",-1)):
+            ankle = rig.origin+rig.side*(sign*.066*rig.unit)+rig.up*lift
+            ankle += rig.up*(bind_feet[hand]-rig.origin).dot(rig.up)
+            rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",ankle,rig.forward)
+            pitch = .29*math.sin(math.pi*flight)
+            rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),
+                     rig.forward-rig.up*(.19+pitch))
         from chwyt_sprzetu import cylinder
         for hand,sign in (("Left",1),("Right",-1)):
-            cylinder(rig,hand,rig.side*sign,rig.forward-rig.up*.24,.012)
+            cylinder(rig,hand,rig.side*sign,rig.point(hand+"Hand")-rig.point(hand+"ForeArm"),.012)
         rig.keys(frame)
     return len(data["samples"]) - 1
 
@@ -136,7 +152,7 @@ def main():
     bake_stations(rig, rows, rest, indices, output, write_clip)
     for exercise in CYCLES:
         bones, count, duration = validate(output / ("OBOZ_" + exercise + ".bytes"))
-        frames = 48 if exercise == "BALE" else 24
+        frames = 48 if exercise in ("BALE","HANTLE") else 24
         if bones != len(indices) or count != frames+1 or abs(duration - frames / FPS) > .0001:
             raise ValueError(f"{exercise}: invalid animation export {bones=} {count=} {duration=}")
     print(f"CAMP_EXERCISE_FILES verified={len(CYCLES)} bones={len(indices)}")

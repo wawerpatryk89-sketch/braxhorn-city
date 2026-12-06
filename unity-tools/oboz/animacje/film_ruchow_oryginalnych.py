@@ -20,7 +20,8 @@ sections = (
     ('Ring i klatka','Mocny cios ręką','HEAVY_PUNCH'),
     ('Tarcze i walka','Lekkie kopnięcie','LIGHT_KICK'),
     ('Tarcze i walka','Mocne kopnięcie','HEAVY_KICK'),
-    ('Gruszki i walka','Unik','LEAN'),
+    ('Gruszki unikowe','Unik w lewo','LEAN:L'),
+    ('Gruszki unikowe','Unik w prawo','LEAN:P'),
     ('Ring i klatka','Wysoki blok','BLOCK'),
     ('Ring i klatka','Niski blok','BLOCK_LOW'),
     ('Ring i klatka','Reakcja na trafienie','HIT_R1_HEAD'),
@@ -32,7 +33,9 @@ def normalize(v):
 
 
 def clip_frames(person, tex, action):
+    action, _, slip = action.partition(':')
     times = person.akcja(action)[1]
+    first_time, last_time = 0., float(times[-1])
     n = max(1,round(times[-1]*FPS))
     # Align the original anatomical forward axis once. Leave shoulder rotation
     # and the vertical motion of the hips intact throughout the clip.
@@ -45,12 +48,32 @@ def clip_frames(person, tex, action):
     eye=normalize(.77*front+.87*side+[0,.14,0])
     right=normalize(np.cross([0,1,0],eye))
     view=np.column_stack((right,np.cross(eye,right),eye))
+    if slip:
+        right_side=person.pozycja(first,"RightArm")-person.pozycja(first,"LeftArm")
+        right_side[1]=0
+        right_side=normalize(right_side)
+        head0=person.pozycja(first,"Head")
+        heights=[]
+        for k in range(len(times)):
+            pose=person.swiat(person.lokal(action,k))
+            heights.append((person.pozycja(pose,"Head")-head0)@right_side)
+        curve=np.array(heights)*(-1 if slip=="L" else 1)
+        peak=int(curve.argmax())
+        if curve[peak]<=1e-6:
+            raise ValueError(f"{person.kat}: missing {slip} head excursion")
+        gate=curve[peak]*.15
+        lo=hi=peak
+        while lo and curve[lo]>gate:lo-=1
+        while hi+1<len(curve) and curve[hi]>gate:hi+=1
+        first_time,last_time=float(times[lo]),float(times[hi])
+        n=max(2,round((last_time-first_time)*FPS)+1)
+        print("DODGE_REVIEW",person.kat,slip,lo,peak,hi,round(curve[peak],3),flush=True)
     frames=[]
     for j in range(n):
-        k=int(np.argmin(np.abs(times-j/FPS)))
+        k=int(np.argmin(np.abs(times-min(last_time,first_time+j/FPS))))
         world=person.swiat(person.lokal(action,k))
         sk=person.skin(world)
-        hip=person.pozycja(world,'Hips')
+        hip=person.pozycja(first if slip else world,'Hips')
         projected=(sk[:,:3]-hip*[1,0,1])@view
         if j==0:
             uvs=sk[:,6:8].reshape(-1,3,2)
@@ -87,7 +110,7 @@ def main(output):
                            '-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',output],stdin=subprocess.PIPE)
     try:
         for area,title,action in sections:
-            panels=[clip_frames(p,t,action) if (Path(p.kat)/'actions'/(action+'.bytes')).is_file() else []
+            panels=[clip_frames(p,t,action) if (Path(p.kat)/'actions'/(action.split(':')[0]+'.bytes')).is_file() else []
                     for p,t in zip(people,textures)]
             if not any(panels):
                 raise ValueError(f'Missing active move {action}')
