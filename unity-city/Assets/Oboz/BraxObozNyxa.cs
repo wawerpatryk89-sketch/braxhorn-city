@@ -226,6 +226,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         poza.transform.localRotation=Quaternion.identity;
         poza.transform.localScale=campRigScale;
         WyrownajKierunek(cel);
+        if (spoczywa) gait.Breathe(transform, campTime);
         if (gait != null)
             poza.transform.localPosition = Vector3.up * (podlogaSpoczynku - gait.Floor) + gait.Offset(sampleTime / clip.length);
         if(cios&&campTime>=clip.length){jednorazowa=null;akcja=null;}

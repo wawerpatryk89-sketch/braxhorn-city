@@ -219,6 +219,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             poza.transform.localRotation = Quaternion.Slerp(rawBlendRotation, poza.transform.localRotation, weight);
         }
         poza.transform.localScale = rawScale;
+        if (id == RawIdle) rawGait[id].Breathe(gracz.transform, (float)rawTime);
     }
 
     bool Has(string id) => HasClip(id);

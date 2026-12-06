@@ -57,6 +57,15 @@ class Chod3D(unittest.TestCase):
                     self.assertAlmostEqual(math.cos(math.radians(aligned-camera)),
                                            math.cos(math.radians(actor-camera)))
 
+    def test_stationary_body_breathes_without_driving_legs(self):
+        profile = (ASSETS/'Oboz/BraxObozCyklKroku.cs').read_text()
+        breathe = profile.split('public void Breathe',1)[1].split('public Vector3 Offset',1)[0]
+        self.assertIn('chest.rotation =', breathe)
+        self.assertIn('neck.rotation =', breathe)
+        self.assertNotIn('.position =', breathe)
+        for actor in ('BraxObozNyxa','BraxObozZawodnik'):
+            self.assertIn('.Breathe(', (ASSETS/f'Oboz/{actor}.cs').read_text())
+
     def test_pad_footwork_holds_stance_facing_brax(self):
         s=(ASSETS/'Oboz/BraxObozTarcze.cs').read_text()
         self.assertLess(s.index('nyxa.PozaNaLapach(dt);'),s.index('KrokiNaMacie(dt,'))

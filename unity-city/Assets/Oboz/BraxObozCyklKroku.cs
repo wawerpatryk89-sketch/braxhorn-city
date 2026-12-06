@@ -18,6 +18,20 @@ public sealed class BraxObozCyklKroku
         return Mathf.Lerp(restStart, restEnd, blend);
     }
 
+    Transform chest, neck;
+    public void Breathe(Transform actor, float seconds)
+    {
+        if (!actor || !chest) return;
+        // The camp's standing rhythm also works when the source has no quiet
+        // interval between footfalls. Clip sampling restores these bones every frame.
+        float phase = seconds * (2f * Mathf.PI / SecondsAtRest);
+        float pitch = 1.15f * Mathf.Sin(phase);
+        float roll = .55f * Mathf.Sin(phase + .45f);
+        chest.rotation = Quaternion.AngleAxis(roll, actor.forward) *
+                         Quaternion.AngleAxis(pitch, actor.right) * chest.rotation;
+        if (neck) neck.rotation = Quaternion.AngleAxis(-.55f * pitch, actor.right) * neck.rotation;
+    }
+
     public Vector3 Offset(float phase) => -Travel * Mathf.Clamp01(phase);
 
     public static BraxObozCyklKroku Measure(AnimationClip clip, Transform rig, Vector3 scale,
@@ -73,6 +87,11 @@ public sealed class BraxObozCyklKroku
         {
             // Free standing keeps both feet down. Reuse a quiet interval of the original
             // body performance instead of looping its pre-fight lunges at the meeting.
+            foreach (Transform bone in rig.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone.name == "mixamorigSpine2") gait.chest = bone;
+                if (bone.name == "mixamorigNeck") gait.neck = bone;
+            }
             float best = float.NegativeInfinity;
             for (int first = 0; first < Samples; first++)
             {
@@ -88,6 +107,7 @@ public sealed class BraxObozCyklKroku
                 best = score;
                 gait.restStart = clip.length * first / Samples;
                 gait.restEnd = Mathf.Min(clip.length * last / Samples, gait.restStart + .85f);
+                gait.Floor = Mathf.Min(left[first].y, right[first].y);
             }
         }
         var speeds = new List<float>();

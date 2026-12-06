@@ -103,13 +103,17 @@ def measure_rest(person):
         score = length-6*np.max(sampled[first,:2,1]-low)
         if score > best:
             best, start, stop = score, grid[first], grid[first]+length
-    indexes = np.where((times>=start) & (times<=stop))[0]
-    if len(indexes)<2:
-        raise ValueError('No moving interval for the camp standing pose')
+    # When all intervals contain a step, the lower body holds the chosen pose;
+    # standing breathing rotates chest and neck only. Measure even a single pose.
+    timeline = np.unique(np.r_[start, times[(times>start) & (times<stop)], stop])
     feet = poses[:,:2]
+    selected = np.array([np.interp(timeline, times, col) for col in feet.reshape(len(times),-1).T]).T.reshape(len(timeline),2,3)
     def excursion(seq):
         return max(np.linalg.norm(seq-seq[j], axis=2).max() for j in range(len(seq)))
-    rest_motion = excursion(feet[indexes])
+    rest_motion = excursion(selected)
+    for bone in ('Spine2', 'Neck'):
+        if person.i(bone) is None:
+            raise ValueError(f'No standing breathing bone {bone}')
     if rest_motion > .035:
         raise ValueError(f'Foot drift in the camp idle exceeds 35 mm: {rest_motion}')
     return excursion(feet), rest_motion, stop-start
