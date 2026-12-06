@@ -16,7 +16,7 @@ public sealed class BraxObozGrafika : MonoBehaviour
     public float bliskoOtwarte = .3f, bliskoPrzyScianie = .1f, promienPrzeszkody = .5f;
     BraxGrafika.Tryb ostatni = (BraxGrafika.Tryb)(-1);
     int powtorz = 3;
-    readonly Collider[] trafione = new Collider[4];
+    bool przyScianie;
 
     void OnEnable() { powtorz = 3; }
 
@@ -47,10 +47,8 @@ public sealed class BraxObozGrafika : MonoBehaviour
         var helper = kamera.GetComponent<BraxClaudeKamera>();
         if (helper && !helper.enabled) return;
         // Tylko nieruchome przeszkody sceny (ściany, słupy); wyzwalacze się nie liczą.
-        int n = Physics.OverlapSphereNonAlloc(kamera.transform.position, promienPrzeszkody, trafione, ~0, QueryTriggerInteraction.Ignore);
-        bool przyScianie = false;
-        for (int i = 0; i < n; i++)
-            if (trafione[i] && !(trafione[i] is CharacterController)) { przyScianie = true; break; }
+        float promien = promienPrzeszkody + (przyScianie ? .15f : 0f);
+        przyScianie = Physics.CheckSphere(kamera.transform.position, promien, ~(1 << 8), QueryTriggerInteraction.Ignore);
         float cel = przyScianie ? bliskoPrzyScianie : bliskoOtwarte;
         if (!Mathf.Approximately(kamera.nearClipPlane, cel)) kamera.nearClipPlane = cel;
     }

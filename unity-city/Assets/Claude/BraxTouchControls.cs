@@ -216,7 +216,7 @@ public sealed class BraxTouchControls : MonoBehaviour
                 }
                 float granica = ukSafe.x + ukSafe.width * .45f;
                 if (p.x < granica && joyId < 0) { joyId = t.fingerId; joyOrigin = p; joyNow = p; }
-                else if (p.x >= granica && lookId < 0) { lookId = t.fingerId; lookLast = p; }
+                else if (p.x >= granica && lookId < 0) { lookId = t.fingerId; lookLast = p; player.NowyDotykKamery(); }
             }
             else if (t.phase == TouchPhase.Moved || t.phase == TouchPhase.Stationary)
             {

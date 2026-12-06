@@ -48,12 +48,18 @@ def clip_frames(person, tex, action):
     eye=normalize(.77*front+.87*side+[0,.14,0])
     right=normalize(np.cross([0,1,0],eye))
     view=np.column_stack((right,np.cross(eye,right),eye))
+    gait = action in ('ADVENTURE_WALK','ENTRY_RUN')
+    if gait:
+        end = person.swiat(person.lokal(action,len(times)-1))
+        start_hip = person.pozycja(first,'Hips')
+        travel = person.pozycja(end,'Hips') - start_hip
     frames=[]
     for j in range(n):
         k=int(np.argmin(np.abs(times-j/FPS)))
         world=person.swiat(person.lokal(action,k))
         sk=person.skin(world)
-        hip=person.pozycja(first if slip else world,'Hips')
+        hip = (start_hip + travel * (times[k]/times[-1]) if gait
+               else person.pozycja(first if slip else world,'Hips'))
         projected=(sk[:,:3]-hip*[1,0,1])@view
         if j==0:
             uvs=sk[:,6:8].reshape(-1,3,2)

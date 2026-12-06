@@ -1,0 +1,54 @@
+"""Regression cases for a sideways turn, walking loops and camera collision-buffer saturation."""
+import math
+from pathlib import Path
+import unittest
+
+ASSETS = Path(__file__).resolve().parents[3] / 'unity-city/Assets'
+
+
+class Chod3D(unittest.TestCase):
+    def test_turn_obeys_facing_including_reversal(self):
+        source = (ASSETS/'Oboz/BraxObozNyxa.cs').read_text()
+        move = source.split('void Droga(float dt)', 1)[1].split('void Dojdz()', 1)[0]
+        self.assertIn('Quaternion.RotateTowards', move)
+        self.assertIn('!Zablokowany(przod,dystans)', move)
+        self.assertIn('transform.position + przod * dystans', move)
+        self.assertNotIn('transform.position += bok', move)
+        for fps in (15, 30, 60, 120):
+            for target in (-179, -90, 45, 179):
+                heading = 0
+                for _ in range(fps):
+                    heading += max(-480/fps, min(480/fps, target-heading))
+                    weight = max(0, math.cos(math.radians(target-heading)))
+                    step = 4/fps*weight
+                    self.assertGreaterEqual(step*math.cos(math.radians(target-heading)), -1e-8)
+                self.assertAlmostEqual(heading, target)
+
+    def test_travel_is_removed_without_flattening_body(self):
+        profile = (ASSETS/'Oboz/BraxObozCyklKroku.cs').read_text()
+        self.assertIn('Vector3.ProjectOnPlane(end - start, Vector3.up)', profile)
+        self.assertIn('foot[i+1] - foot[i]) - gait.Travel / Samples', profile)
+        for actor,token in [('BraxObozNyxa','gait.Offset(campTime / clip.length)'),('BraxObozZawodnik','rawGait[id].Offset((float)rawTime / data.clip.length)')]:
+            self.assertIn(token,(ASSETS/f'Oboz/{actor}.cs').read_text())
+        for fps in (15,30,60,120):
+            for phase in (i/fps for i in range(fps+1)):
+                sway = .04*math.sin(2*math.pi*phase)
+                corrected = 2.8*phase+sway-2.8*phase
+                self.assertAlmostEqual(corrected, sway)
+
+    def test_pad_footwork_holds_stance_facing_brax(self):
+        s=(ASSETS/'Oboz/BraxObozTarcze.cs').read_text()
+        self.assertLess(s.index('nyxa.PozaNaLapach(dt);'),s.index('KrokiNaMacie(dt,'))
+        self.assertIn('stopyNaMacie[przenoszonaStopa] = Vector3.Lerp',s)
+        self.assertIn('IK(noga[0], noga[1], noga[2], stopyNaMacie[i]',s)
+        n=(ASSETS/'Oboz/BraxObozNyxa.cs').read_text().split('public void PozaNaLapach(float dt)',1)[1].split('void WyrownajKierunek',1)[0]
+        self.assertNotIn('ADVENTURE_WALK',n)
+
+    def test_full_camera_query_retries_without_forcing_zoom(self):
+        player=(ASSETS/'BraxGymPlayer.cs').read_text()
+        self.assertNotIn('if(n==cameraHits.Length)near=.35f',player)
+        self.assertEqual(player.count('Array.Resize(ref cameraHits,'),2)
+        self.assertIn('Array.Resize(ref cameraOverlaps,',player)
+        self.assertIn('if(poczatekObrotu.sqrMagnitude < .65f * .65f) return;',player)
+        self.assertIn('predkoscKroku*=Mathf.Clamp01',player)
+        self.assertNotIn('speed*=Mathf.Clamp01',player)

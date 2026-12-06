@@ -45,6 +45,10 @@ public sealed class BraxObozTarcze : MonoBehaviour
     Vector3 kotwicaNyxy;
     readonly System.Collections.Generic.Dictionary<string,Vector3> kontaktRuntime = new System.Collections.Generic.Dictionary<string,Vector3>();
     Transform[] nogaL, nogaP; Transform biodra;     // udo, podudzie, stopa — przysiad przy niskich tarczach
+    readonly Vector3[] stopyNaMacie = new Vector3[2];
+    int przenoszonaStopa = -1, ostatniaStopa = -1;
+    float czasKroku;
+    Vector3 poczatekKroku, koniecKroku;
     float przysiad;
     float nastepnyRaportTarczy;
     AudioSource dzwiek; AudioClip pac;
@@ -103,6 +107,12 @@ public sealed class BraxObozTarcze : MonoBehaviour
         {
             nyxa.KoniecLap();tarczaJedna.gameObject.SetActive(false);
             brax.WrocDoSwobodnegoRuchu();Debug.LogError("BRAX_CAMP_PADS four-strike physical calibration failed");return;
+        }
+        przenoszonaStopa = ostatniaStopa = -1;
+        if (nogaL != null && nogaP != null)
+        {
+            stopyNaMacie[0] = nogaL[2].position;
+            stopyNaMacie[1] = nogaP[2].position;
         }
         Trwa = true; tarczaJedna.gameObject.SetActive(true);BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = false;
         brax.DoGardy();gracz.UstawKamereTarcz(przod);
@@ -449,9 +459,11 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if(doBraxa.sqrMagnitude>.001f) obrotNyxy=Quaternion.LookRotation(doBraxa,Vector3.up);
         Quaternion docelowyObrot=obrotNyxy;
         nyxa.UstawNaMacie(kotwicaNyxy, Quaternion.RotateTowards(nyxa.transform.rotation,docelowyObrot,720f*dt));
+        nyxa.PozaNaLapach(dt);
         gracz.AktualizujCelKameryTarcz(kotwicaNyxy);
         przysiad = Mathf.Lerp(przysiadStart, c != null ? c.przysiad : 0f, f);
         if (przysiad > .002f) Przysiad(Mathf.Min(przysiad, .37f) * K);
+        KrokiNaMacie(dt, kotwicaNyxy - od);
         recoil=Mathf.MoveTowards(recoil,0f,dt*.35f);
         UstawJednaTarcze(c,f);
         if(!gripOK)
@@ -471,6 +483,46 @@ public sealed class BraxObozTarcze : MonoBehaviour
                 Debug.LogWarning("BRAXHORN_OBOZ_TARCZE poza nie osiagnela celu " + wolane[pokazuje]?.id);
                 BraxSport.Pokaz("USTAW SIĘ NAPRZECIW TARCZY",1.2f);
             }
+        }
+    }
+
+    // A holder faces the striker while stepping forward, backward or across the mat.
+    // Keep the support foot in world space and move only the other foot into the new stance.
+    void KrokiNaMacie(float dt, Vector3 przesuniecie)
+    {
+        if (nogaL == null || nogaP == null || dt <= 0f) return;
+        const float czas = .17f;
+        Vector3 l = nogaL[2].position, r = nogaP[2].position;
+        if (przenoszonaStopa < 0)
+        {
+            float dl = Vector3.Distance(l, stopyNaMacie[0]), dr = Vector3.Distance(r, stopyNaMacie[1]);
+            int stopa = ostatniaStopa < 0 ? (dl >= dr ? 0 : 1) : 1 - ostatniaStopa;
+            float prog = nyxa.KroczyZTarczami ? .085f * K : .025f * K;
+            if ((stopa == 0 ? dl : dr) < prog) stopa = 1 - stopa;
+            if ((stopa == 0 ? dl : dr) >= prog)
+            {
+                przenoszonaStopa = stopa;
+                poczatekKroku = stopyNaMacie[stopa];
+                Vector3 wyprzedzenie = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(przesuniecie,Vector3.up) / dt * czas, .20f * K);
+                koniecKroku = (stopa == 0 ? l : r) + wyprzedzenie;
+                czasKroku = 0f;
+            }
+        }
+        if (przenoszonaStopa >= 0)
+        {
+            czasKroku = Mathf.Min(czasKroku + dt, czas);
+            float f = czasKroku / czas;
+            stopyNaMacie[przenoszonaStopa] = Vector3.Lerp(poczatekKroku, koniecKroku, Mathf.SmoothStep(0f,1f,f))
+                + Vector3.up * (.055f * K * Mathf.Sin(Mathf.PI * f));
+            if (czasKroku >= czas) { ostatniaStopa = przenoszonaStopa; przenoszonaStopa = -1; }
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            var noga = i == 0 ? nogaL : nogaP;
+            if ((noga[2].position - stopyNaMacie[i]).sqrMagnitude < .000001f) continue;
+            var obrot = noga[2].rotation;
+            IK(noga[0], noga[1], noga[2], stopyNaMacie[i], noga[1].position + nyxa.transform.forward * .5f * K);
+            noga[2].rotation = obrot;
         }
     }
 

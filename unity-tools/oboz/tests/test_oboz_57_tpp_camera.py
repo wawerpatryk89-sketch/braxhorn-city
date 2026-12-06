@@ -6,8 +6,11 @@ def src(p): return (ROOT/p).read_text(encoding="utf-8")
 class Camera57(unittest.TestCase):
     def test_rig_alignment_uses_anatomy_not_stance_velocity(self):
         s=src("Oboz/BraxObozZawodnik.cs")
-        for token in ("mixamorigLeftArm","mixamorigRightArm","Vector3.Cross(side.normalized, Vector3.up)","Vector3.SignedAngle(sum, target, Vector3.up)","ramka.InverseTransformDirection(gracz.transform.forward)"):
+        gait=src("Oboz/BraxObozCyklKroku.cs")
+        for token in ("mixamorigLeftArm","mixamorigRightArm","BraxObozCyklKroku.Measure","gracz.transform.forward"):
             self.assertIn(token,s)
+        for token in ("Vector3.Cross(side.normalized, Vector3.up)","Vector3.SignedAngle(sum, target, Vector3.up)","parent.InverseTransformDirection(worldForward)"):
+            self.assertIn(token,gait)
         self.assertNotIn("stopy[i]-stopy[i+1]",s)
     def test_free_camera_and_station_return(self):
         s=src("BraxGymPlayer.cs")

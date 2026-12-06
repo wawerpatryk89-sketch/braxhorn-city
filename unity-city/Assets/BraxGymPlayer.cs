@@ -149,14 +149,28 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(paused || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dx) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dy))
-        {yaw-=dx*.22f;pitch=Mathf.Clamp(pitch+dy*.16f,-32f,70f);lastLook=Time.unscaledTime;}   // 1.11: kamera wyżej w górę (patrzenie na budynki, niebo) i bardziej z góry
+        {if(ruchy!=null){LookDelta(-dx*.22f,dy*.16f);return;}yaw-=dx*.22f;pitch=Mathf.Clamp(pitch+dy*.16f,-32f,70f);lastLook=Time.unscaledTime;}   // 1.11: kamera wyżej w górę (patrzenie na budynki, niebo) i bardziej z góry
     }
     // Obrót kamery palcem bez napisów (sterowanie dotykowe APK, build 14): stopnie w poziomie i w pionie, bez alokacji.
+    Vector2 poczatekObrotu;
+    public void NowyDotykKamery() { poczatekObrotu = Vector2.zero; ciaglyObrot = false; }
+    bool ciaglyObrot;
     public void LookDelta(float dYaw,float dPitch)
     {
         if(paused || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;
         // Identical free-look input to Miasto R1 and Miasto Mistrzow.
         if(Mathf.Abs(dYaw)+Mathf.Abs(dPitch)<.0001f)return;
+        if(ruchy!=null)
+        {
+            if(Time.unscaledTime-lastLook>.16f) ciaglyObrot=false;
+            if(!ciaglyObrot)
+            {
+                poczatekObrotu += new Vector2(dYaw,dPitch);
+                if(poczatekObrotu.sqrMagnitude < .65f * .65f) return;
+                dYaw=poczatekObrotu.x; dPitch=poczatekObrotu.y;
+                poczatekObrotu=Vector2.zero; ciaglyObrot=true;
+            }
+        }
         yaw+=dYaw;pitch=Mathf.Clamp(pitch+dPitch,-32f,70f);lastLook=Time.unscaledTime;
     }
     public static bool AutoCamera=true;
@@ -281,15 +295,16 @@ public sealed class BraxGymPlayer : MonoBehaviour
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
         // Camp locomotion is genuinely 3D: turn the capsule first, then walk along its facing.
         // Never translate sideways while the character is still turning toward the joystick.
+        float predkoscKroku=speed;
         if(ruchy!=null && !acting && direction.sqrMagnitude>.01f)
         {
             moveDir=Vector3.ProjectOnPlane(transform.forward,Vector3.up).normalized;
-            speed*=Mathf.Clamp01(Vector3.Dot(moveDir,direction.normalized));
+            predkoscKroku*=Mathf.Clamp01(Vector3.Dot(moveDir,direction.normalized));
         }
         // Same camera-relative world movement as Miasto Mistrzow. The visible rig
         // is aligned to the capsule by the camp pose player, not by steering sideways.
         Vector3 startRuchu=transform.position;
-        Vector3 step=(moveDir*speed+Vector3.up*vertical)*dt;
+        Vector3 step=(moveDir*predkoscKroku+Vector3.up*vertical)*dt;
         if(ruchy!=null)step+=ruchy.ZabierzPrzesuniecie();   // wypad w ciosie, odskok — z danych akcji Areny
         int n=Mathf.Max(1,Mathf.CeilToInt(step.magnitude/.16f));for(int i=0;i<n;i++)body.Move(step/n);
         if(transform.position.y<(cityWorld?-20f:-3f))Command("reset");
@@ -394,15 +409,16 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float krok=d*(1f-Mathf.Exp(-dt/ZaPlecamiTau)); float max=ZaPlecamiMaks*dt;
         return yaw+Mathf.Clamp(krok,-max,max);
     }
-    readonly RaycastHit[] cameraHits=new RaycastHit[32];
-    readonly Collider[] cameraOverlaps=new Collider[32];
+    RaycastHit[] cameraHits=new RaycastHit[32];
+    Collider[] cameraOverlaps=new Collider[32];
     bool CameraObstacle(Collider c) => c && !(autoGracza && c.transform.IsChildOf(autoGracza.transform)) &&
         !(ruchy!=null && (c==body || c.transform.IsChildOf(transform) || (visual && c.transform.IsChildOf(visual))));
     bool CameraBlocked(Vector3 position,int mask)
     {
         if(!autoGracza && ruchy==null)return Physics.CheckSphere(position,.22f,mask,QueryTriggerInteraction.Ignore);
-        int n=Physics.OverlapSphereNonAlloc(position,.22f,cameraOverlaps,mask,QueryTriggerInteraction.Ignore);
-        if(n==cameraOverlaps.Length)return true;
+        int n;
+        while ((n=Physics.OverlapSphereNonAlloc(position,.22f,cameraOverlaps,mask,QueryTriggerInteraction.Ignore))==cameraOverlaps.Length)
+            Array.Resize(ref cameraOverlaps,cameraOverlaps.Length*2);
         for(int i=0;i<n;i++)if(CameraObstacle(cameraOverlaps[i]))return true;
         return false;
     }
@@ -465,8 +481,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float near=viewDistance;
         if(autoGracza || ruchy!=null)
         {
-            int n=Physics.SphereCastNonAlloc(cameraTarget,.26f,dir,cameraHits,viewDistance,mask,QueryTriggerInteraction.Ignore);
-            if(n==cameraHits.Length)near=.35f;
+            int n;
+            while ((n=Physics.SphereCastNonAlloc(cameraTarget,.26f,dir,cameraHits,viewDistance,mask,QueryTriggerInteraction.Ignore))==cameraHits.Length)
+                Array.Resize(ref cameraHits,cameraHits.Length*2);
             for(int i=0;i<n;i++)if(CameraObstacle(cameraHits[i].collider))near=Mathf.Min(near,Mathf.Max(.35f,cameraHits[i].distance-.12f));
         }
         else if(Physics.SphereCast(cameraTarget,.26f,dir,out RaycastHit hit,viewDistance,mask,QueryTriggerInteraction.Ignore))near=Mathf.Max(.35f,hit.distance-.12f);
@@ -475,8 +492,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(ruchy!=null)
         {
             // Ignore every collider owned by Brax, not only the first ray hit.
-            int n=Physics.RaycastNonAlloc(cameraTarget,dir,cameraHits,near,mask,QueryTriggerInteraction.Ignore);
-            if(n==cameraHits.Length)near=.35f;
+            int n;
+            while ((n=Physics.RaycastNonAlloc(cameraTarget,dir,cameraHits,near,mask,QueryTriggerInteraction.Ignore))==cameraHits.Length)
+                Array.Resize(ref cameraHits,cameraHits.Length*2);
             for(int i=0;i<n;i++)if(CameraObstacle(cameraHits[i].collider))near=Mathf.Min(near,Mathf.Max(.35f,cameraHits[i].distance-.2f));
             position=cameraTarget+dir*near;
         }
@@ -488,6 +506,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // build 45 (E8, nagranie: kamera „w głowie” Patryka przy drzwiach): postać chowana też wtedy, gdy kamera jest blisko CIAŁA
         // (kapsuła od stóp do czubka głowy), a nie tylko blisko celu na 1.65 m — Patryk 2.27 m ma głowę wyżej niż cel kamery
         bool close=near<1.1f||(!autoGracza&&OdlegloscOdCiala(view.transform.position)<.55f);
+        if(ruchy!=null && hiddenClose && !close)
+            close=near<1.23f || (!autoGracza && OdlegloscOdCiala(view.transform.position)<.65f);
         if(close!=hiddenClose){hiddenClose=close;foreach(var r in visual.GetComponentsInChildren<Renderer>(true))r.shadowCastingMode=close?UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly:UnityEngine.Rendering.ShadowCastingMode.On;}
         if(contactShadow){var p=transform.position;
             if(cityWorld&&Physics.Raycast(p+Vector3.up*.25f,Vector3.down,out RaycastHit floor,30,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))p.y=floor.point.y+.018f;
@@ -595,6 +615,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     private void Report()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
         var h=hand?hand.position:Vector3.zero;
         string context=Context;
         var right=Vector3.ProjectOnPlane(view.transform.right,Vector3.up).normalized;
@@ -607,7 +628,6 @@ public sealed class BraxGymPlayer : MonoBehaviour
             inCar=autoGracza,carTransition=autoGracza&&autoGracza.WTrakcie,carSpeed=autoGracza?autoGracza.Predkosc:0,
             handFound=hand!=null,leftFootFound=leftFoot!=null,rightFootFound=rightFoot!=null,
             leftFootPosition=leftFoot?leftFoot.position:Vector3.zero,rightFootPosition=rightFoot?rightFoot.position:Vector3.zero};
-#if UNITY_WEBGL && !UNITY_EDITOR
         BXState(JsonUtility.ToJson(s));
 #endif
     }

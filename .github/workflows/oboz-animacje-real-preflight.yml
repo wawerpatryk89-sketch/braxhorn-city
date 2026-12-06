@@ -112,6 +112,7 @@ jobs:
       - name: Film z oryginalnych klipów Braxa i Nyxy
         run: |
           sudo apt-get install --no-install-recommends -y ffmpeg python3-numpy python3-pil fonts-dejavu-core
+          OPENBLAS_NUM_THREADS=1 /usr/bin/python3 unity-tools/oboz/animacje/audyt_chodu.py
           OPENBLAS_NUM_THREADS=1 /usr/bin/python3 unity-tools/oboz/animacje/film_ruchow_oryginalnych.py "$RUNNER_TEMP/Brax-Nyxa-ruchy.mp4"
           ffmpeg -v error -i "$RUNNER_TEMP/Brax-Nyxa-ruchy.mp4" -f null -
       - name: Zapis filmu do odbioru

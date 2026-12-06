@@ -44,6 +44,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     const string RawIdle = "PREFIGHT_IDLE", RawWalk = "ADVENTURE_WALK", RawRun = "ENTRY_RUN";
     readonly Dictionary<string, Quaternion> rawFacing = new Dictionary<string, Quaternion>();
     readonly Dictionary<string, float> rawGround = new Dictionary<string, float>();
+    readonly Dictionary<string, BraxObozCyklKroku> rawGait = new Dictionary<string, BraxObozCyklKroku>();
     string rawAction;
     double rawTime;
     Vector3 rawScale = Vector3.one;
@@ -54,6 +55,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     Vector3[] campFromPosition, campFromScale;
     Quaternion[] campFromRotation;
     float campBlendElapsed;
+    Vector3 rawBlendPosition;
+    Quaternion rawBlendRotation;
     const float CampBlendSeconds = .12f;
 
     // Camp's own clip player. No Arena pose sampler, action rules or timeline.
@@ -158,73 +161,20 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             if (bone.name == "mixamorigRightFoot") rightFoot = bone;
         }
         if (!leftFoot || !rightFoot) return false;
-        var target = ramka.InverseTransformDirection(gracz.transform.forward);
-        target.y = 0f;
-        if (target.sqrMagnitude < .01f) return false;
-        target.Normalize();
+        var hips = Array.Find(poza.GetComponentsInChildren<Transform>(true), t => t.name == "mixamorigHips");
         float idleFloor = 0f;
         foreach (string id in new[]{RawIdle, RawWalk, RawRun})
         {
-            var data = postac.FindAction(id);
-            if (data == null || !data.clip || data.clip.length < .05f) return false;
-            const int count = 48;
-            float duration = data.clip.length;
-            Vector3 sum = Vector3.zero;
-            for (int i = 0; i < count; i++)
-            {
-                SampleCampClip(data.clip, duration * i / count);
-                poza.transform.localPosition = Vector3.zero;
-                poza.transform.localRotation = Quaternion.identity;
-                poza.transform.localScale = rawScale;
-                Vector3 side = ramka.InverseTransformPoint(barkPrawy.position) - ramka.InverseTransformPoint(barkLewy.position);
-                side.y = 0f;
-                if (side.sqrMagnitude > .0025f) sum += Vector3.Cross(side.normalized, Vector3.up);
-            }
-            if (sum.magnitude < count * .5f) return false;
-            rawFacing[id] = Quaternion.AngleAxis(Vector3.SignedAngle(sum, target, Vector3.up), Vector3.up);
-            var left = new Vector3[count + 1];
-            var right = new Vector3[count + 1];
-            float lowL = float.PositiveInfinity, lowR = float.PositiveInfinity;
-            for (int i = 0; i <= count; i++)
-            {
-                SampleCampClip(data.clip, duration * i / count);
-                poza.transform.localPosition = Vector3.zero;
-                poza.transform.localRotation = rawFacing[id];
-                poza.transform.localScale = rawScale;
-                left[i] = ramka.InverseTransformPoint(leftFoot.position);
-                right[i] = ramka.InverseTransformPoint(rightFoot.position);
-                lowL = Mathf.Min(lowL, left[i].y);
-                lowR = Mathf.Min(lowR, right[i].y);
-            }
-            // Fixed per-clip floor offset relative to the original idle; never a per-frame Arena anchor.
-            float floor = Mathf.Min(lowL, lowR);
-            if (id == RawIdle) idleFloor = floor;
-            rawGround[id] = idleFloor - floor;
-            if (id != RawIdle)
-            {
-                var speeds = new List<float>();
-                int Collect(Vector3[] foot, float low)
-                {
-                    int accepted = 0;
-                    for (int i = 0; i < count; i++)
-                    {
-                        if (Mathf.Max(foot[i].y, foot[i+1].y) > low + .05f) continue;
-                        float speed = -Vector3.Dot(foot[i+1]-foot[i], target) * count / duration;
-                        if (speed > .1f && speed < 9f) { speeds.Add(speed); accepted++; }
-                    }
-                    return accepted;
-                }
-                int l = Collect(left, lowL), r = Collect(right, lowR);
-                if (l >= 2 && r >= 2)
-                {
-                    speeds.Sort();
-                    float measured = speeds[speeds.Count / 2];
-                    if (id == RawWalk) rawWalkSpeed = Mathf.Clamp(measured, .65f, 2.2f);
-                    else rawRunSpeed = Mathf.Clamp(measured, 2.5f, 5.2f);
-                    Debug.Log("BRAX_CAMP_RAW_STRIDE " + id + " measured=" + measured);
-                }
-                else Debug.LogWarning("BRAX_CAMP_RAW_STRIDE " + id + " insufficient stance samples; nominal speed, device review required");
-            }
+            var clip = Klip(id);
+            var gait = BraxObozCyklKroku.Measure(clip, poza.transform, rawScale, barkLewy, barkPrawy,
+                hips, leftFoot, rightFoot, gracz.transform.forward);
+            if (gait == null) return false;
+            rawGait[id] = gait;
+            rawFacing[id] = gait.Facing;
+            if (id == RawIdle) idleFloor = gait.Floor;
+            rawGround[id] = idleFloor - gait.Floor;
+            if (gait.StrideSpeed > 0f && id == RawWalk) rawWalkSpeed = Mathf.Clamp(gait.StrideSpeed, .65f, 2.2f);
+            if (gait.StrideSpeed > 0f && id == RawRun) rawRunSpeed = Mathf.Clamp(gait.StrideSpeed, 2.5f, 5.2f);
         }
         return true;
     }
@@ -232,12 +182,17 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     void PlayRawLocomotion(float metresPerSecond, float dt)
     {
-        string id = metresPerSecond < .05f ? RawIdle : metresPerSecond > (rawWalkSpeed + rawRunSpeed) * .5f ? RawRun : RawWalk;
+        float threshold = (rawWalkSpeed + rawRunSpeed) * .5f;
+        float runThreshold = threshold + (rawAction == RawRun ? -.15f : .15f);
+        string id = metresPerSecond < (rawAction == RawIdle ? .08f : .04f) ? RawIdle
+            : metresPerSecond > runThreshold ? RawRun : RawWalk;
         var data = postac.FindAction(id);
         float natural = id == RawRun ? rawRunSpeed : rawWalkSpeed;
         float rate = id == RawIdle ? 1f : Mathf.Clamp(metresPerSecond / Mathf.Max(.1f, natural), .25f, 2f);
         if (rawAction != id)
         {
+            rawBlendPosition = poza.transform.localPosition;
+            rawBlendRotation = poza.transform.localRotation;
             CaptureCampPose();
             // First pose must be visible immediately; no blend from calibration samples.
             if (rawAction == null && czas <= 0) campBlendElapsed = CampBlendSeconds;
@@ -251,8 +206,14 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         akcja = id;
         SampleCampClip(data.clip, (float)rawTime);
         BlendCampPose(dt);
-        poza.transform.localPosition = Vector3.up * rawGround[id];
+        poza.transform.localPosition = Vector3.up * rawGround[id] + rawGait[id].Offset((float)rawTime / data.clip.length);
         poza.transform.localRotation = rawFacing[id];
+        if (campBlendElapsed < CampBlendSeconds)
+        {
+            float weight = Mathf.SmoothStep(0f, 1f, campBlendElapsed / CampBlendSeconds);
+            poza.transform.localPosition = Vector3.Lerp(rawBlendPosition, poza.transform.localPosition, weight);
+            poza.transform.localRotation = Quaternion.Slerp(rawBlendRotation, poza.transform.localRotation, weight);
+        }
         poza.transform.localScale = rawScale;
     }
 
