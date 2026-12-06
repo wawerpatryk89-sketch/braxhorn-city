@@ -77,7 +77,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
             if (blisko && d.sqrMagnitude > .04f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-dt * 4f));
         }
-        Graj(HasClip("IDLE")?"IDLE":"PREFIGHT_IDLE",dt,false);
+        Graj(HasClip("PREFIGHT_IDLE")?"PREFIGHT_IDLE":"IDLE",dt,false);
     }
 
     // ---------------- polecenia trenera: bieg na miejsce, trening w cieniu ----------------
@@ -103,9 +103,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         return true;
     }
 
-    // 2.12 noc (film IMG_3339): bieg 3 m/s z klipem w tempie 1.1 (klip „Bieg” Nyxy ma 6,2 m/s) = stopy młóciły w miejscu.
-    // Teraz tempo klipu = prędkość / naturalna prędkość klipu (próbki korzenia z Areny), jak u Braxa — stopy bez ślizgania.
-    // Bieg 4 m/s (Brax biega do 4,2 m/s — nadąża za nią), chód krokiem przygodowym (ADVENTURE_WALK), nie bokserskim.
+    // Prędkości trasy. Tempo animacji wynika z faktycznego kroku i ruchu stóp w klipie.
     public const float BiegMs = 4.0f, ChodMs = 1.35f;
     // Znika w drodze (pojawia się na miejscu) tylko poza kadrem i daleko od Braxa — przy Braxie zawsze biegnie widocznie.
     public const float ZnikaDalejNiz = 30f;
@@ -143,7 +141,21 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     {
         Vector3 d = celDrogi - transform.position; d.y = 0f;
         float dl = d.magnitude;
-        if (dl < .025f * K) { Dojdz(); return; }
+        if (dl < .025f * K)
+        {
+            Vector3 patrz = Vector3.ProjectOnPlane(celPatrz - transform.position, Vector3.up);
+            if (patrz.sqrMagnitude > .0001f)
+            {
+                var obrot = Quaternion.LookRotation(patrz);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, obrot, 480f * dt);
+                if (Quaternion.Angle(transform.rotation, obrot) > 1f)
+                {
+                    Graj(HasClip("PREFIGHT_IDLE") ? "PREFIGHT_IDLE" : "IDLE", dt, false);
+                    return;
+                }
+            }
+            Dojdz(); return;
+        }
         // zablokowana albo daleko od Braxa, a gracz nie patrzy — pojawia się na miejscu (bez przenikania przez ściany)
         if (!Widac() && (zablokowana > .4f || Time.time - drogaOd > 25f || dl > 7f * K && DalekoOdBraxa(ZnikaDalejNiz))) { Dojdz(); return; }
         Vector3 kier = d / dl;
@@ -216,7 +228,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
 
     static Vector3 NaGruncie(Vector3 p)
     {
-        if (Physics.Raycast(p + Vector3.up * (1.2f * K), Vector3.down, out RaycastHit g, 3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(p + Vector3.up * (1.2f * K), Vector3.down, out RaycastHit g, 3f * K, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore))
             p.y = g.point.y + .004f * K;
         return p;
     }

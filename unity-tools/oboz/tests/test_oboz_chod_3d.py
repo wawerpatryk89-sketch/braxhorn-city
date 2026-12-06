@@ -14,6 +14,9 @@ class Chod3D(unittest.TestCase):
         self.assertIn('!Zablokowany(przod,dystans)', move)
         self.assertIn('transform.position + przod * dystans', move)
         self.assertNotIn('transform.position += bok', move)
+        arrival = move.split('if (dl < .025f * K)', 1)[1].split('Dojdz(); return;', 1)[0]
+        self.assertIn('Quaternion.RotateTowards(transform.rotation, obrot', arrival)
+        self.assertIn('if (Quaternion.Angle(transform.rotation, obrot) > 1f)', arrival)
         for fps in (15, 30, 60, 120):
             for target in (-179, -90, 45, 179):
                 heading = 0
