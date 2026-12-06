@@ -214,6 +214,15 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     bool ZmierzDwaUniki()
     {
         unikLewy=default;unikPrawy=default;
+        if(brax.MaOsobneUniki)
+        {
+            if(!glowa || !brax.ProbkaGruszki("IDLE",0))return false;
+            Vector3 neutral=Quaternion.Inverse(gracz.transform.rotation)*(glowa.position+Vector3.up*.06f*BraxObozZawodnik.K-gracz.transform.position);
+            unikLewy=ZmierzKlip(BraxObozZawodnik.UnikLewy,brax.unikLewy,-1,neutral);
+            unikPrawy=ZmierzKlip(BraxObozZawodnik.UnikPrawy,brax.unikPrawy,1,neutral);
+            brax.ProbkaGruszki("IDLE",0);
+            return unikLewy.valid&&unikPrawy.valid;
+        }
         if(!glowa||!brax.HasClip("LEAN")||!brax.ProbkaGruszki("IDLE",0))return false;
         float K=BraxObozZawodnik.K;
         Vector3 root=gracz.transform.position;
@@ -237,6 +246,21 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         return ok;
     }
 
+    OdcinekUniku ZmierzKlip(string id,AnimationClip clip,int strona,Vector3 neutral)
+    {
+        int count=Mathf.RoundToInt(clip.length*60f);
+        var heads=new Vector3[count+1];
+        for(int i=0;i<=count;i++)
+        {
+            if(!brax.ProbkaGruszki(id,i))return default;
+            heads[i]=Quaternion.Inverse(gracz.transform.rotation)*(glowa.position+Vector3.up*.06f*BraxObozZawodnik.K-gracz.transform.position);
+        }
+        var wynik=ZnajdzOdcinek(heads,neutral,strona,BraxObozZawodnik.K);
+        wynik.start=0;
+        wynik.end=count;
+        return wynik;
+    }
+
     static OdcinekUniku ZnajdzOdcinek(Vector3[] heads,Vector3 neutral,int side,float K)
     {
         int peak=0;float best=0f;
@@ -255,7 +279,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
 
     bool ZnajdzRuchy(int od=0)
     {
-        if(tryb==Tryb.Uniki && !brax.HasClip("LEAN"))return false;
+        if(tryb==Tryb.Uniki && !brax.MaOsobneUniki && !brax.HasClip("LEAN"))return false;
         foreach(var kosc in brax.poza.GetComponentsInChildren<Transform>(true))
         {
             if(kosc.name=="mixamorigHead")glowa=kosc;
@@ -290,7 +314,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     {
         if(!GotowyDoUniku||(side!=-1&&side!=1))return false;
         var segment=side<0?unikLewy:unikPrawy;
-        if(!segment.valid||!brax.ZagrajUnikGruszki(segment.start,segment.end))return false;
+        if(!segment.valid||!brax.ZagrajUnikGruszki(side,segment.start,segment.end))return false;
         probaFali=true;wybranyUnik=side;unikNacisniety=true;
         if(przejscie)unikWPrzejsciu=side==oczekiwanyUnik;
         if(side!=oczekiwanyUnik)BraxSport.Pokaz("ZŁA STRONA · "+(oczekiwanyUnik<0?"LEWY":"PRAWY"),1.2f);
@@ -464,7 +488,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         if(!przejscie&&falaGotowa&&predkosc< -4f&&neutralna)
         {
             przejscie=true;trafionyWPrzejsciu=false;glowaPoWlasciwejStronie=false;
-            unikWPrzejsciu=unikNacisniety&&wybranyUnik==oczekiwanyUnik&&brax.Akcja=="LEAN"&&brax.CiosWToku;
+            unikWPrzejsciu=unikNacisniety&&wybranyUnik==oczekiwanyUnik&&brax.UnikGruszkiWToku;
         }
         if (przejscie)
         {
@@ -721,7 +745,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         }
         dotyka=kontakt;
         if(Time.time-ostatniImpuls>.25f)RozliczUnik(srodek,glowaSrodek,zasieg);
-        if((brax.Akcja!="LEAN"||!brax.CiosWToku)&&!przejscie)unikNacisniety=false;
+        if(!brax.UnikGruszkiWToku&&!przejscie)unikNacisniety=false;
     }
 
     void SprawdzSwobodneUderzenie()

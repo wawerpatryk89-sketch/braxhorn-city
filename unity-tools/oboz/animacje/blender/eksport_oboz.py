@@ -155,6 +155,9 @@ def main():
         frames = 48 if exercise in ("BALE","HANTLE") else 24
         if bones != len(indices) or count != frames+1 or abs(duration - frames / FPS) > .0001:
             raise ValueError(f"{exercise}: invalid animation export {bones=} {count=} {duration=}")
+    if source.name=="model.bytes" or (source.parent/"actions"/"LEAN.bytes").is_file():
+        from uniki_gruszki import bake_slips
+        bake_slips(source.parent,output)
     print(f"CAMP_EXERCISE_FILES verified={len(CYCLES)} bones={len(indices)}")
 
 

@@ -13,7 +13,18 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public FighterPosePlayer poza;       // szkielet z prefabu Areny (dziecko ramki)
 
     public bool Gotowy { get; private set; }
-    public bool HasClip(string id) => !string.IsNullOrEmpty(id) && postac && postac.FindAction(id)?.clip != null;
+    public const string UnikLewy="OBOZ_UNIK_LEWY", UnikPrawy="OBOZ_UNIK_PRAWY";
+    public AnimationClip unikLewy,unikPrawy;
+    public bool MaOsobneUniki => unikLewy && unikPrawy;
+    public bool UnikGruszkiWToku => CiosWToku && (Akcja==UnikLewy || Akcja==UnikPrawy || Akcja=="LEAN");
+
+    AnimationClip Klip(string id)
+    {
+        if(id==UnikLewy)return unikLewy;
+        if(id==UnikPrawy)return unikPrawy;
+        return !string.IsNullOrEmpty(id) && postac ? postac.FindAction(id)?.clip : null;
+    }
+    public bool HasClip(string id) => Klip(id)!=null;
     public string Blad { get; private set; } = "";
     // Walka w ringu (BraxObozWalka) przejmuje postać: zegar obozu stoi, pozę prowadzi mecz Areny.
     public bool WRingu { get; set; }
@@ -344,13 +355,15 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     }
 
     // Playback of an original LEAN sub-range. No mirrored skeleton or synthetic dodge.
-    public bool ZagrajUnikGruszki(int first,int last)
+    public bool ZagrajUnikGruszki(int side,int first,int last)
     {
-        if(!Gotowy||WRingu||NaLinie||NaBiezni||zablokowany||!BezPrzesuniecia||!Has("LEAN"))return false;
+        if(!Gotowy||WRingu||NaLinie||NaBiezni||zablokowany||!BezPrzesuniecia)return false;
+        string id=MaOsobneUniki ? (side<0 ? UnikLewy : UnikPrawy) : "LEAN";
+        if(!Has(id))return false;
         float start=first/60f,end=last/60f;
-        var clip=postac.FindAction("LEAN").clip;
+        var clip=Klip(id);
         if(first<0||last<=first||end>clip.length+.017f)return false;
-        Zacznij("LEAN",true);
+        Zacznij(id,true);
         campActionTime=start;campBagSegmentEnd=Mathf.Min(end,clip.length);
         return campBagSegmentEnd>campActionTime;
     }
@@ -376,7 +389,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public void PozaRecznie(string id,double seconds)
     {
         if(!Gotowy||!Has(id))return;
-        SampleCampClip(postac.FindAction(id).clip,(float)seconds);
+        SampleCampClip(Klip(id),(float)seconds);
         poza.transform.localPosition=Vector3.zero;
         poza.transform.localRotation=rawFacing[RawIdle];
         poza.transform.localScale=rawScale;
@@ -434,7 +447,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if(!Has(id))return;
         CaptureCampPose();rawAction=null;campPadStrike=null;
         akcja=id;zablokowany=locked;campActionTime=0f;campContactSent=false;GranicaPozy=-1;campBagSegmentEnd=-1f;
-        campContactTime=postac.FindAction(id).clip.length*.5f;
+        campContactTime=Klip(id).length*.5f;
         if(id.Contains("PUNCH")||id=="HOOK"||id=="UPPERCUT")
         {
             if(ZmierzCios(id,out _,out int first,out int last))campContactTime=(first+last)/120f;
@@ -447,7 +460,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if(campPadStrike!=null){GrajCiosTarcz(dt);return;}
         if(zablokowany)
         {
-            var clip=postac.FindAction(akcja)?.clip;
+            var clip=Klip(akcja);
             if(!clip){zablokowany=false;return;}
             float before=campActionTime;
             float end=campBagSegmentEnd>=0f?campBagSegmentEnd:clip.length;

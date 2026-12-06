@@ -49,9 +49,9 @@ class Postac:
         self.po_nazwie = {nd['name']: i for i, nd in enumerate(self.nodes)}
         self._akcje = {}
 
-    def akcja(self, nazwa):
+    def akcja(self, nazwa, plik=None):
         if nazwa not in self._akcje:
-            b = gzip.open(self.kat + '/actions/' + nazwa + '.bytes').read()
+            b = gzip.open(plik if plik is not None else self.kat + '/actions/' + nazwa + '.bytes').read()
             assert b[:4] == b'BAP1'
             n, f = struct.unpack_from('<ii', b, 4); o = 12; sc = []
             for i in range(n):

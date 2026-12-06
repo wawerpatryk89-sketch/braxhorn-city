@@ -14,6 +14,14 @@ public static class BraxObozCwiczeniaBudowa
     public static void Podepnij(BraxObozSceneInfo info, BraxObozZawodnik brax, BraxGymPlayer gracz)
     {
         Physics.SyncTransforms();
+        string lewy=Input+BraxObozZawodnik.UnikLewy+".bytes";
+        string prawy=Input+BraxObozZawodnik.UnikPrawy+".bytes";
+        if(File.Exists(lewy) && File.Exists(prawy))
+        {
+            brax.unikLewy=ImportujKlip(lewy,BraxObozZawodnik.UnikLewy);
+            brax.unikPrawy=ImportujKlip(prawy,BraxObozZawodnik.UnikPrawy);
+        }
+        else BraxBuildQuality.Warn("OBÓZ: brak pary klipów uników gruszki. Użyto zakresów ruchu LEAN.");
         PodepnijSerie(info,brax,gracz);
         var lina = info.GetComponentInChildren<BraxObozLina>(true);
         var skakanka = info.GetComponentsInChildren<BraxObozTrainingStation>(true)

@@ -71,11 +71,13 @@ def supported_grip(rig,hand,goal,axis,radius,pole,reference):
     return (cylinder(rig,hand,axis,q@along,radius)-goal).length
 
 
-def cylinder(rig,hand,across,long,radius):
+def cylinder(rig,hand,across,long,radius,shaft_axis=None):
     axis,along,inward=palm(rig,hand,across,long)
     prefix=hand+"Hand"
     middle=rig.point(prefix+"Middle1")
     center=middle+inward*(radius+.018)-along*.005
+    if shaft_axis is not None:
+        axis=shaft_axis.normalized()
     def in_plane(v):return v-axis*v.dot(axis)
     for finger in DIGITS:
         root=prefix+finger
@@ -157,7 +159,7 @@ def exercise_grip(rig,name,phase):
             cylinder(rig,hand,across,forearm,.023)
 
 
-def check_loaded_grip(rig, hand, radius):
+def check_loaded_grip(rig, hand, radius, shaft_axis=None):
     """Measure the four complete digital chains around the shaft and the thumb tip."""
     prefix = hand + "Hand"
     wrist = rig.point(prefix)
@@ -168,6 +170,9 @@ def check_loaded_grip(rig, hand, radius):
     if normal.dot(rig.point(prefix+"Thumb1")-wrist) < 0:
         normal = -normal
     center = rig.point(prefix+"Middle1") + normal*(radius+.018) - long_axis*.005
+
+    if shaft_axis is not None:
+        across=shaft_axis.normalized()
 
     def radial(point):
         delta = point-center

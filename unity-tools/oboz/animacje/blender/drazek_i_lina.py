@@ -114,13 +114,20 @@ def pull_up(rig, t, shoulders):
     assumed arm length. All bone lengths stay unchanged.
     """
     radius = .024
-    long = (rig.up + rig.forward*.22).normalized()
     arms = {}
     anchors = {}
     for hand, sign in (("Left",1),("Right",-1)):
-        axis = rig.side * sign
-        _, along, inward = palm(rig,hand,axis,long)
+        # Pronated grip. The thumb side points in toward the other hand.
+        # The line between the index and little knuckles is oblique to a
+        # horizontal bar on a real hand. Preserve its bind angle to the palm
+        # so a straight wrist does not draw the hands together.
+        axis = -rig.side*sign
+        long = (rig.up+rig.forward*.16+rig.side*(sign*.065)).normalized()
         wrist = rig.point(hand+"Hand")
+        bind_across = (rig.point(hand+"HandIndex1")-rig.point(hand+"HandPinky1")).normalized()
+        skew = bind_across.dot((rig.point(hand+"HandMiddle1")-wrist).normalized())
+        across = (axis-long*axis.dot(long)).normalized()*math.sqrt(1.-skew*skew)+long*skew
+        _, along, inward = palm(rig,hand,across,long)
         elbow = rig.point(hand+"ForeArm")
         knuckles = rig.point(hand+"HandMiddle1") - wrist
         lower = (wrist-elbow).length
@@ -129,7 +136,7 @@ def pull_up(rig, t, shoulders):
         handle = lower*fore + knuckles + inward*(radius+.018) - along*.005
         upper_dir = (fore-rig.forward*.035).normalized()
         anchors[hand] = shoulders[hand]+upper_dir*upper+handle
-        arms[hand] = axis, upper, lower, fore, handle
+        arms[hand] = axis, upper, lower, fore, handle, across, long
     center = (anchors["Left"]+anchors["Right"])*.5
     # Match the two grip levels by elevating the clavicles. Do not bend
     # either elbow to hide asymmetric shoulders on the source skeleton.
@@ -156,17 +163,19 @@ def pull_up(rig, t, shoulders):
         bend_fore=Quaternion(pitch,math.radians(42)*amount)
         shifts=[]
         ideal_elbows={}
-        for hand,(_,upper,_,fore,handle) in arms.items():
+        ideal_shoulders={}
+        for hand,(_,upper,_,fore,handle,_,_) in arms.items():
             upper_vec=(fore-rig.forward*.035).normalized()*upper
             shifts.append(upper_vec+handle-bend_upper@upper_vec-bend_fore@handle)
             ideal_elbows[hand]=anchors[hand]-bend_fore@handle
-        return (shifts[0]+shifts[1])*.5,ideal_elbows
+            ideal_shoulders[hand]=ideal_elbows[hand]-bend_upper@upper_vec
+        return (shifts[0]+shifts[1])*.5,ideal_elbows,ideal_shoulders
     lo,hi=0.,1.16
     for _ in range(14):
         mid=(lo+hi)*.5
         if pull_geometry(mid)[0].dot(rig.up)<rise:lo=mid
         else:hi=mid
-    displacement,ideal_elbows=pull_geometry(hi*travel)
+    displacement,ideal_elbows,ideal_shoulders=pull_geometry(hi*travel)
     rig.shift(displacement)
     for hand,sign in (("Left",1),("Right",-1)):
         hip=rig.point(hand+"UpLeg")
@@ -176,7 +185,14 @@ def pull_up(rig, t, shoulders):
         rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",foot,rig.forward)
         rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rig.forward-rig.up*(.45+.12*travel))
     errors = []
-    for hand,(axis,upper,lower,fore,handle) in arms.items():
+    for hand,(axis,upper,lower,fore,handle,across,long) in arms.items():
+        clav = rig.point(hand+"Shoulder")
+        bone = rig.point(hand+"Arm")-clav
+        wanted = ideal_shoulders[hand]-clav
+        plane = wanted-rig.side*wanted.dot(rig.side)
+        outward = math.sqrt(max(0.,bone.length_squared-plane.length_squared))
+        sign = 1 if hand=="Left" else -1
+        rig.turn(hand+"Shoulder",bone,plane+rig.side*(sign*outward))
         shoulder = rig.point(hand+"Arm")
         goal = center+axis*(anchors[hand]-center).dot(axis)
         pivot = goal-axis*handle.dot(axis)
@@ -195,7 +211,7 @@ def pull_up(rig, t, shoulders):
         wrist = elbow+(rot@fore)*lower
         rig.turn(hand+"Arm",rig.point(hand+"ForeArm")-shoulder,elbow-shoulder)
         rig.turn(hand+"ForeArm",rig.point(hand+"Hand")-rig.point(hand+"ForeArm"),wrist-elbow)
-        socket = cylinder(rig,hand,axis,rot@long,radius)
+        socket = cylinder(rig,hand,rot@across,rot@long,radius,shaft_axis=axis)
         errors.append((socket-goal).length)
         direction = rig.point(hand+"Hand")-rig.point(hand+"ForeArm")
         palm_line = rig.point(hand+"HandMiddle1")-rig.point(hand+"Hand")
@@ -266,7 +282,11 @@ def bake(rig, name, pose, frames):
             pullup_chin_clearance.append((chin - wrists).dot(rig.up))
             for hand in ("Left","Right"):
                 from chwyt_sprzetu import check_loaded_grip
-                shaft, _ = check_loaded_grip(rig,hand,.024)
+                shaft, _ = check_loaded_grip(rig,hand,.024,shaft_axis=rig.side)
+                across=rig.point(hand+"HandIndex1")-rig.point(hand+"HandPinky1")
+                inward=-rig.side if hand=="Left" else rig.side
+                if across.normalized().dot(inward)<.85:
+                    raise ValueError(f"{hand}: thumb is facing away from the opposite hand")
                 clearance_over_shaft.append((chin-shaft).dot(rig.up)-.024)
                 fore = rig.point(hand+"Hand")-rig.point(hand+"ForeArm")
                 palm_line = rig.point(hand+"HandMiddle1")-rig.point(hand+"Hand")

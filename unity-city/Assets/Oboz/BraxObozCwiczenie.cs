@@ -637,11 +637,13 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             Vector3 wrist=cel-(PunktDloniDrazka(h)-h.position);
             if(Vector3.Distance(a.position,wrist)>max+.005f*K)return false;
             Vector3 pole=b.position-a.position;
-            if((h.position-wrist).sqrMagnitude>.000001f*K*K)UstawRamieSkakanki(a,b,h,wrist,pole);
+            if((h.position-wrist).sqrMagnitude>.000009f*K*K)UstawRamieSkakanki(a,b,h,wrist,pole);
             h.rotation=q;
-            Transform srodkowy=h==lewa ? dlonL.srodkowy : dlonP.srodkowy;
+            var dlon=h==lewa ? dlonL : dlonP;
+            var doDrugiej=h==lewa ? chwytP-chwytL : chwytL-chwytP;
             return Vector3.Distance(PunktDloniDrazka(h),cel)<=.015f*K &&
-                   Vector3.Angle(h.position-b.position,srodkowy.position-h.position)<=1f;
+                   Vector3.Angle(h.position-b.position,dlon.srodkowy.position-h.position)<=1f &&
+                   Vector3.Dot(dlon.Os,doDrugiej.normalized)>.85f;
         }
         return Ustaw(ramieL,lokiecL,lewa,chwytL) && Ustaw(ramieP,lokiecP,prawa,chwytP) &&
                DlonNaDrazku(PunktDloniDrazka(lewa))&&DlonNaDrazku(PunktDloniDrazka(prawa));

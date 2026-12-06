@@ -39,7 +39,7 @@ class Wahadlo(unittest.TestCase):
         self.assertIn("klatka&&kontakt",s)
         self.assertIn("kolizjaGruszki.ClosestPoint(p)",s)
         self.assertIn("bool kontakt=OdlegloscOdGruszki(f)",s)
-        self.assertIn("brax.ZagrajUnikGruszki(segment.start,segment.end)",s)
+        self.assertIn("brax.ZagrajUnikGruszki(side,segment.start,segment.end)",s)
         self.assertIn("BraxObozWahadlo.Trwa",(ROOT/"unity-city/Assets/Oboz/BraxObozPrzyciski.cs").read_text())
     def test_independent_bag_punches_and_camera(self):
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
@@ -65,7 +65,7 @@ class Wahadlo(unittest.TestCase):
     def test_explicit_alternating_original_dodge_segments(self):
         s=(ROOT/"unity-city/Assets/Oboz/BraxObozWahadlo.cs").read_text()
         actor=(ROOT/"unity-city/Assets/Oboz/BraxObozZawodnik.cs").read_text()
-        for term in ("ZnajdzOdcinek(heads,baseHead,-1,K)", "ZnajdzOdcinek(heads,baseHead,1,K)", "unikLewy.valid&&unikPrawy.valid&&separate", "Unik(-1)", "Unik(1)", "wybranyUnik==oczekiwanyUnik", "oczekiwanyUnik=-oczekiwanyUnik", "falaGotowa&&!probaFali", "GUI.enabled&&BraxDotyk.Klik(r)"):
+        for term in ("ZmierzKlip(BraxObozZawodnik.UnikLewy,brax.unikLewy,-1,neutral)", "ZmierzKlip(BraxObozZawodnik.UnikPrawy,brax.unikPrawy,1,neutral)", "ZnajdzOdcinek(heads,baseHead,-1,K)", "ZnajdzOdcinek(heads,baseHead,1,K)", "unikLewy.valid&&unikPrawy.valid&&separate", "Unik(-1)", "Unik(1)", "wybranyUnik==oczekiwanyUnik", "oczekiwanyUnik=-oczekiwanyUnik", "falaGotowa&&!probaFali", "GUI.enabled&&BraxDotyk.Klik(r)"):
             self.assertIn(term,s)
         self.assertIn("campActionTime=start;campBagSegmentEnd=",actor)
         self.assertIn("campActionTime>=end",actor)
