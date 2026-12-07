@@ -654,6 +654,13 @@ P["gd_podloga"] = {"tex": "rubber_tiles", "m": 2.0, "kol": [112, 110, 106], "szo
 P["gd_guma_plyta"] = {"tex": "rubber_tiles", "m": 1.0, "kol": [24, 24, 26], "szorst": .95}
 P["gd_mata"] = {"tex": "tatami_mat", "m": 2.0, "kol": [168, 44, 38], "szorst": .9}
 P["gd_mata_brzeg"] = {"tex": "tatami_mat", "m": 2.0, "kol": [34, 60, 132], "szorst": .9}
+# 7.12 (właściciel: „normalny ring, w normalnej skali”): ring z kodu — mata ringu, fartuch, poduszki narożne, liny
+P["gd_ring_mata"] = {"tex": "plotno_parasol", "m": 1.0, "kol": [46, 46, 50], "szorst": .85}
+P["gd_ring_fartuch"] = {"tex": "plotno_parasol", "m": 1.0, "kol": [18, 18, 20], "szorst": .8}
+P["gd_poducha_czerw"] = {"tex": "leather_white", "m": .8, "kol": [160, 28, 26], "szorst": .5}
+P["gd_poducha_nieb"] = {"tex": "leather_white", "m": .8, "kol": [30, 52, 140], "szorst": .5}
+P["gd_poducha_biala"] = {"tex": "leather_white", "m": .8, "kol": [228, 226, 220], "szorst": .5}
+P["gd_ring_lina"] = {"tex": "leather_white", "m": .5, "kol": [22, 22, 24], "szorst": .55}
 P["gd_drewno"] = {"tex": "dark_wood", "m": 1.2, "kol": [96, 60, 40], "szorst": .7}
 P["gd_guma"] = {"tex": "lakier_blacha", "m": .5, "kol": [20, 20, 22], "szorst": .9}
 P["gd_szyba"] = {"tex": None, "kol": [150, 170, 178], "szorst": .04, "metal": .1, "przezr": .22}

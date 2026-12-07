@@ -35,7 +35,7 @@ H_SALI = 6.2                              # sala na dwie kondygnacje (ring 2,9 m
 ANEKS_WN = (18.15, 23.5, -5.45, -.03)     # wnętrze aneksu
 H_ANEKSU_WN = 3.75
 PORTAL = (18.9, 22.9, 2.9)                # przejście aneks ↔ sala: s0, s1, wysokość
-RING = (23.05, 10.6)                      # środek ringu (s, w); model 7,4 × 6,8 m, wys. 2,9 m
+RING = (23.05, 10.6)                      # środek ringu (s, w); 7.12: ring z kodu, podest 6,0 × 6,0 m, 0,9 m
 RAMA_SWIATEL = 4.8                        # rama świateł nad ringiem (1,8 m nad narożnikami ringu; od wejścia nie zasłania muralu)
 BELKA_WORKOW = 2.77                       # spód belki, z której wiszą worki (worek z łańcuchami ma 1,75 m; dół 0,9 m nad posadzką)
 MURAL = (18.2, 26.2)                      # mural właściciela w tylnej ścianie: s od narożnika wschodniego, góra = strop
@@ -269,15 +269,37 @@ def zbuduj(S, g="gd_sala"):
         skrzynka(S, g, "r14_kute", s0, s1, w - .1, w + .1, HS - .34, HS, bez=("+y",))
     for w in np.arange(w0 + 1.1, w1 - 1.5, 2.2):
         for s in (s0 + 1.9, (s0 + s1) / 2, s1 - 1.9): oprawa(S, g, s, w, HS - .36, dl=1.8)
-    # 7.12 (właściciel, zrzut z gry: „Ring nie jest akceptowany, wywalić go… nie ma skali, nie ma miejsca na nic, mat nie ma nic
-    # prawie”): ring i rama świateł nad nim usunięte; w ich miejscu duża mata treningowa (tatami jak w strefie tylnej, czerwona
-    # z niebieskim obrzeżem) — wolna przestrzeń do tarczowania i sparingów
-    rs, rw = RING
-    c_s0, c_s1, c_w0, c_w1 = s0 + .6, s1 - 1.3, rw - 4.6, min(rw + 4.2, 15.2 - .3)
-    skrzynka(S, g + "_c", "gd_mata", c_s0, c_s1, c_w0, c_w1, F, F + .04, bez=("-y",))
-    for (a0, a1, b0, b1) in ((c_s0 - .08, c_s1 + .08, c_w0 - .08, c_w0), (c_s0 - .08, c_s1 + .08, c_w1, c_w1 + .08),
-                             (c_s0 - .08, c_s0, c_w0, c_w1), (c_s1, c_s1 + .08, c_w0, c_w1)):
-        skrzynka(S, g + "_c", "gd_mata_brzeg", a0, a1, b0, b1, F, F + .04, bez=("-y",))
+    # 7.12, 18:06 (właściciel: „w Golden Dragon ma być normalny ring, nie ten zjebany, i w normalnej skali”; wcześniej 16:55: model
+    # Tripo „nie ma skali, nie ma miejsca na nic”): ring z kodu w skali treningowego ringu bokserskiego — liny 5,0 × 5,0 m w świetle,
+    # fartuch 0,5 m (podest 6,0 × 6,0 m, wolne przejścia 1,85 m po bokach i do szatni), podest 0,9 m, cztery liny 0,40 / 0,70 /
+    # 1,00 / 1,30 m nad matą ringu, słupki narożne 1,55 m z poduszkami (czerwony, niebieski, dwa białe), rozpórki lin pośrodku
+    # boków, schodki od wejścia; nad ringiem rama świateł jak dotąd
+    rs, rw = RING; RL, RA, HP = 2.5, .5, F + .9; gr = g + "_c"
+    a0, a1, b0, b1 = rs - RL - RA, rs + RL + RA, rw - RL - RA, rw + RL + RA
+    skrzynka(S, gr, "gd_ring_fartuch", a0, a1, b0, b1, F, HP - .05)
+    skrzynka(S, gr, "gd_ring_mata", a0, a1, b0, b1, HP - .05, HP, bez=("-y",))
+    for (u0, u1, v0, v1) in ((a0, a1, b0, b0 + .06), (a0, a1, b1 - .06, b1), (a0, a0 + .06, b0, b1), (a1 - .06, a1, b0, b1)):   # złota lamówka
+        skrzynka(S, gr, "gd_zloto", u0, u1, v0, v1, HP, HP + .005, bez=("-y",))
+    rogi = ((rs - RL, rw - RL, "gd_poducha_czerw"), (rs + RL, rw - RL, "gd_poducha_biala"), (rs + RL, rw + RL, "gd_poducha_nieb"), (rs - RL, rw + RL, "gd_poducha_biala"))
+    for (ss, ww, mp) in rogi:
+        S.rura(gr, "r14_kute", P3(ss, HP, ww), P3(ss, HP + 1.55, ww), .055, seg=10)
+        ds, dw = (.13 if ss > rs else -.13), (.13 if ww > rw else -.13)       # poduszka od środka ringu
+        skrzynka(S, gr, mp, min(ss, ss - ds) - .1, max(ss, ss - ds) + .1, min(ww, ww - dw) - .1, max(ww, ww - dw) + .1, HP + .3, HP + 1.42)
+    for y in (.40, .70, 1.00, 1.30):
+        for k in range(4):
+            (sa, wa, _), (sb, wb, _) = rogi[k], rogi[(k + 1) % 4]
+            S.rura(gr, "gd_ring_lina", P3(sa, HP + y, wa), P3(sb, HP + y, wb), .022, seg=6)
+    for k in range(4):                                                           # rozpórki: pionowe pasy łączące liny pośrodku boków
+        (sa, wa, _), (sb, wb, _) = rogi[k], rogi[(k + 1) % 4]; sm, wm = (sa + sb) / 2, (wa + wb) / 2
+        S.rura(gr, "gd_ring_lina", P3(sm, HP + .38, wm), P3(sm, HP + 1.32, wm), .015, seg=4)
+    for k, y in enumerate((.3, .6)):                                             # schodki od strony wejścia (prawy przedni róg)
+        skrzynka(S, gr, "gd_ring_fartuch", rs + .9, rs + 2.1, b0 - .6 + k * .3, b0, F, F + y + .3)
+    yr = RAMA_SWIATEL
+    for (sa, wa, sb, wb) in ((rs - 2.6, rw - 2.6, rs + 2.6, rw - 2.6), (rs + 2.6, rw - 2.6, rs + 2.6, rw + 2.6), (rs + 2.6, rw + 2.6, rs - 2.6, rw + 2.6), (rs - 2.6, rw + 2.6, rs - 2.6, rw - 2.6)):
+        S.rura(g, "r14_kute", P3(sa, yr, wa), P3(sb, yr, wb), .04, seg=6)
+    for (ds, dw) in ((-2.6, -2.6), (2.6, -2.6), (2.6, 2.6), (-2.6, 2.6)):
+        S.rura(g, "r14_kute", P3(rs + ds, yr, rw + dw), P3(rs + ds, HS, rw + dw), .02, seg=5)
+    for (ds, dw, wz) in ((0, -2.6, True), (0, 2.6, True), (-2.6, 0, False), (2.6, 0, False)): oprawa(S, g, rs + ds, rw + dw, yr - .05, wz, dl=2.2)
     # tabliczka nad drzwiami do szatni (obok muralu); drabinki gimnastyczne na ścianie zachodniej za ringiem (dwa przęsła) — przejście
     # do szatni wzdłuż tej ściany zostaje wolne (1,2 m)
     tabliczka(S, g + "_c", 0, ((z0 + z1) / 2, w1), n3)
