@@ -119,6 +119,24 @@ public static partial class BraxChampionsAquapark
         BraxZapisAssetu.Utworz(w,path);return w;
     }
 
+    // 8.12 (owner 00:01 "w aquaparku w tych rurach nie będzie woda"): the slides' running water (Braxhorn/
+    // ChampionsWodaZjezdzalni - foam streaks carried down the slide). Without the shader: the pool's still surface, as before.
+    internal static Material SlideWater()
+    {
+        const string id="aq_slide_water";
+        var sh=Shader.Find("Braxhorn/ChampionsWodaZjezdzalni");
+        if(!sh||ShaderUtil.ShaderHasError(sh)){BraxBuildQuality.Warn("DO POPRAWKI AQUAPARK_WODA_ZJEZDZALNI brak shadera Braxhorn/ChampionsWodaZjezdzalni albo się nie kompiluje - woda w zjeżdżalniach stoi (materiał tafli basenu)");return water;}
+        var w=new Material(sh){name="Aquapark "+id};
+        w.SetColor("_Kolor",new Color(.56f,.86f,.98f,.30f));w.SetColor("_Piana",Color.white);
+        w.SetFloat("_Predkosc",SlideWaterSpeed);w.SetFloat("_Pasma",9f);w.SetFloat("_Dlugosc",1.6f);w.SetFloat("_Sila",.6f);
+        w.renderQueue=3001;                                   // over the lagoon's surface where the slide pours into it
+        string path=Out+"/Materials/"+id+".mat";
+        var old=AssetDatabase.LoadAssetAtPath<Material>(path);
+        if(old){EditorUtility.CopySerialized(w,old);UnityEngine.Object.DestroyImmediate(w);return old;}
+        BraxZapisAssetu.Utworz(w,path);return w;
+    }
+    public const float SlideWaterSpeed=3.5f;                  // metres a second down the slide (the mesh's metres)
+
     // the water body under the surface (Braxhorn/ChampionsPoolVolume): drawn after every opaque tile, before the surface
     internal static Material Volume(string id,Color deep,Color shallow,float density,float caustics)
     {

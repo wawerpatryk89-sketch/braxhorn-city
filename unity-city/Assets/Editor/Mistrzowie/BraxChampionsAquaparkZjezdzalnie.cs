@@ -16,7 +16,7 @@ public static partial class BraxChampionsAquapark
 {
     public const float L1 = DY + 4f, L2 = DY + 8f, L3 = DY + 12f, L4 = DY + 16f, RoofY = DY + 19.4f;
     const float WellX0 = 25.4f, WellX1 = 29.8f, WellZ0 = 59.4f, WellZ1 = 62.7f;
-    static Material redFrp, redIn, yellowFrp, yellowIn, blueFrp, blueIn, antiSlip, flange, bullSteel, bullGlow, signalRed, signalGreen;
+    static Material redFrp, redIn, yellowFrp, yellowIn, blueFrp, blueIn, antiSlip, flange, bullSteel, bullGlow, signalRed, signalGreen, slideWater;
 
     static void SlideMaterials()
     {
@@ -32,6 +32,7 @@ public static partial class BraxChampionsAquapark
         bullGlow = S("tower_bull_green_led", new Color(.32f, .95f, .22f), .35f, 0f, new Color(.40f, 1.45f, .28f));
         signalRed = S("slide_signal_red", new Color(.9f, .1f, .1f), .3f, 0f, new Color(1.4f, .12f, .10f));
         signalGreen = S("slide_signal_green", new Color(.1f, .9f, .2f), .3f, 0f, new Color(.15f, 1.3f, .25f));
+        slideWater = SlideWater();                               // 8.12 the slides' running water
     }
 
     // ================================================================ TOWER
@@ -280,10 +281,10 @@ public static partial class BraxChampionsAquapark
     }
 
     // a tube slide: outer shell in sections (colour / black, flange rings at the joints), the inside in the lighter colour,
-    // a film of running water along its floor, open bell mouth at the exit
-    static void Tube(List<Frame> f, Material shellA, Material shellB, Material inside, float rin, float rout)
+    // a film of running water along its floor, open bell mouth at the exit (tafla: the water it pours into)
+    static void Tube(List<Frame> f, Material shellA, Material shellB, Material inside, float rin, float rout, float tafla = float.NaN)
     {
-        const int sides = 22; float run = 0f; int section = 0;
+        const int sides = 22; float run = 0f, dlug = 0f; int section = 0;
         for (int i = 0; i + 1 < f.Count; i++)
         {
             var a = f[i]; var b = f[i + 1]; float seg = (b.p - a.p).magnitude; run += seg;
@@ -300,13 +301,58 @@ public static partial class BraxChampionsAquapark
                 int c0 = camV.Count; camV.Add(a.p + da0 * rin); camV.Add(b.p + db0 * rin); camV.Add(b.p + db1 * rin); camV.Add(a.p + da1 * rin);
                 camT.AddRange(new[] { c0, c0 + 2, c0 + 1, c0, c0 + 3, c0 + 2, c0, c0 + 1, c0 + 2, c0, c0 + 2, c0 + 3 });   // both sides
             }
-            // the running water: a 50 cm film 1 cm above the inner floor
-            Vector3 wa = a.p - a.u * (rin - .012f), wb = b.p - b.u * (rin - .012f);
-            Q(m, water, wa - a.r * .25f, wb - b.r * .25f, wb + b.r * .25f, wa + a.r * .25f, a.u);
+            // the running water (8.12): a sheet lying ON the tube's round floor, WodaNad over it, WodaKat to each side of its
+            // lowest line (the flat 50 cm strip it was lay under the wall but for its middle 24 cm, and stood still)
+            WodaRury(a, b, rin - WodaNad, dlug, dlug + seg); dlug += seg;
         }
+        // out of the mouth into the lagoon
+        var kon = f[f.Count - 1]; var prof = new List<Vector3>();
+        for (int j = 0; j <= WodaPasy; j++) { float k = Mathf.Deg2Rad * Mathf.Lerp(-WodaKat, WodaKat, j / (float)WodaPasy); prof.Add(kon.p + (-kon.u * Mathf.Cos(k) + kon.r * Mathf.Sin(k)) * (rin - WodaNad)); }
+        WodaWylot(prof, kon.t, dlug, tafla, kon.u);
         // the open ends: a rolled lip ring
         foreach (var e in new[] { f[0], f[f.Count - 1] }) Flange(e, rout + .02f);
     }
+    // ---------------------------------------------------------------- the slides' running water (owner 8.12.2026 00:01
+    // "w aquaparku w tych rurach nie będzie woda"). uv.x across the stream (0..1), uv.y metres down the slide: the material
+    // (SlideWater, Braxhorn/ChampionsWodaZjezdzalni) carries its foam streaks down it.
+    public const float WodaKat = 42f, WodaNad = .012f, WylotDl = .7f, WylotPod = .03f;
+    public const int WodaPasy = 6, WylotKroki = 5;
+    static void WodaPole(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, Vector3 gora)
+    {
+        // faces up, toward the rider
+        if (Vector3.Dot(Vector3.Cross(b - a, c - a), gora) < 0f) { m.TriangleUV(slideWater, a, c, b, ua, uc, ub); m.TriangleUV(slideWater, a, d, c, ua, ud, uc); }
+        else { m.TriangleUV(slideWater, a, b, c, ua, ub, uc); m.TriangleUV(slideWater, a, c, d, ua, uc, ud); }
+    }
+    // one section of a tube's water: the arc of radius r round the axis, from a (sa metres down) to b (sb)
+    static void WodaRury(Frame a, Frame b, float r, float sa, float sb)
+    {
+        for (int j = 0; j < WodaPasy; j++)
+        {
+            float u0 = j / (float)WodaPasy, u1 = (j + 1) / (float)WodaPasy;
+            float k0 = Mathf.Deg2Rad * Mathf.Lerp(-WodaKat, WodaKat, u0), k1 = Mathf.Deg2Rad * Mathf.Lerp(-WodaKat, WodaKat, u1);
+            Vector3 a0 = a.p + (-a.u * Mathf.Cos(k0) + a.r * Mathf.Sin(k0)) * r, a1 = a.p + (-a.u * Mathf.Cos(k1) + a.r * Mathf.Sin(k1)) * r;
+            Vector3 b0 = b.p + (-b.u * Mathf.Cos(k0) + b.r * Mathf.Sin(k0)) * r, b1 = b.p + (-b.u * Mathf.Cos(k1) + b.r * Mathf.Sin(k1)) * r;
+            WodaPole(a0, b0, b1, a1, new Vector2(u0, sa), new Vector2(u0, sb), new Vector2(u1, sb), new Vector2(u1, sa), a.u);
+        }
+    }
+    // the water leaving a slide's end: its profile there carried on along dir for WylotDl, falling in an arc to WylotPod
+    // under the surface it pours into (tafla; NaN = the slide ends over no water)
+    static void WodaWylot(List<Vector3> prof, Vector3 dir, float s0, float tafla, Vector3 gora)
+    {
+        if (float.IsNaN(tafla) || prof.Count < 2) return;
+        Vector3 Punkt(int q, float t) { var p = prof[q] + dir * (WylotDl * t); p.y -= Mathf.Max(0f, prof[q].y - (tafla - WylotPod)) * t * t; return p; }
+        for (int k = 0; k < WylotKroki; k++)
+        {
+            float t0 = k / (float)WylotKroki, t1 = (k + 1) / (float)WylotKroki;
+            for (int j = 0; j + 1 < prof.Count; j++)
+            {
+                float u0 = j / (float)(prof.Count - 1), u1 = (j + 1) / (float)(prof.Count - 1);
+                WodaPole(Punkt(j, t0), Punkt(j, t1), Punkt(j + 1, t1), Punkt(j + 1, t0),
+                    new Vector2(u0, s0 + WylotDl * t0), new Vector2(u0, s0 + WylotDl * t1), new Vector2(u1, s0 + WylotDl * t1), new Vector2(u1, s0 + WylotDl * t0), gora);
+            }
+        }
+    }
+
     // the inside of a tube as a collider on layer 29 (camera only - the player never touches it, IgnoreLayerCollision 8/29):
     // while you ride, the third-person camera is pulled in close behind you, so the ride is seen from inside the tube
     static readonly List<Vector3> camV = new List<Vector3>(); static readonly List<int> camT = new List<int>();
@@ -331,8 +377,9 @@ public static partial class BraxChampionsAquapark
     }
 
     // a racer lane: an open U channel (50 cm flat floor, 35 cm round corners, sides to 45 cm), rolled lips, outside shell
-    static void Lane(List<Frame> f, float off, Material shell, Material inside)
+    static void Lane(List<Frame> f, float off, Material shell, Material inside, float tafla = float.NaN)
     {
+        float dlug = 0f;
         var prof = new List<Vector2>();                                                   // (across, up) of the riding surface
         prof.Add(new Vector2(-.60f, .45f)); prof.Add(new Vector2(-.60f, .35f));
         for (int k = 0; k <= 6; k++) { float a = Mathf.PI * (1f + .5f * k / 6f); prof.Add(new Vector2(-.25f + .35f * Mathf.Cos(a), .35f + .35f * Mathf.Sin(a))); }
@@ -352,9 +399,13 @@ public static partial class BraxChampionsAquapark
                 Q(m, shell, A(q0, -.04f), Bq(q0, -.04f), Bq(q1, -.04f), A(q1, -.04f), -nIn);
             }
             m.Tube(shell, A(prof[0]), Bq(prof[0]), .04f, 8); m.Tube(shell, A(prof[prof.Count - 1]), Bq(prof[prof.Count - 1]), .04f, 8);
-            Vector3 wa = a.p + a.r * off + a.u * .012f, wb = b.p + b.r * off + b.u * .012f;
-            Q(m, water, wa - a.r * .24f, wb - b.r * .24f, wb + b.r * .24f, wa + a.r * .24f, a.u);
+            // the running water on the lane's flat floor (8.12: it runs - SlideWater)
+            Vector3 wa = a.p + a.r * off + a.u * WodaNad, wb = b.p + b.r * off + b.u * WodaNad; float seg = (b.p - a.p).magnitude;
+            WodaPole(wa - a.r * .24f, wb - b.r * .24f, wb + b.r * .24f, wa + a.r * .24f, new Vector2(0f, dlug), new Vector2(0f, dlug + seg), new Vector2(1f, dlug + seg), new Vector2(1f, dlug), a.u);
+            dlug += seg;
         }
+        var kon = f[f.Count - 1]; var srodek = kon.p + kon.r * off + kon.u * WodaNad;
+        WodaWylot(new List<Vector3> { srodek - kon.r * .24f, srodek + kon.r * .24f }, kon.t, dlug, tafla, kon.u);
     }
 
     // a steel post from the deck up under the slide (none in the water), with a cradle
@@ -411,7 +462,7 @@ public static partial class BraxChampionsAquapark
             pts.AddRange(Helix(c, r, 0f, 5f * Mathf.PI, L4 - .15f, DY + 3.6f, ds).Skip(1));
             pts.AddRange(Spline(new List<Vector3> { new Vector3(c.x - r, DY + 3.6f, c.z), V(3.5f, DY + 3.2f, 56.0f), V(3.6f, DY + 2.3f, 46.0f), V(3.7f, DY + 1.5f, 37.0f), V(3.8f, lagoon.water + .78f, 30.6f) }, ds).Skip(1));
             var f = Frames(Resample(pts, ds));
-            Tube(f, redFrp, flange, redIn, ri, ro); CameraShell("CZERWONY BYK");
+            Tube(f, redFrp, flange, redIn, ri, ro, lagoon.water); CameraShell("CZERWONY BYK");
             // the central mast and the arms every quarter turn, posts under the run
             B(black, c.x - .25f, c.x + .25f, DY, L4 + .5f, c.z - .25f, c.z + .25f, true);
             foreach (var e in f.Where((x, i) => i % 18 == 0))
@@ -437,7 +488,7 @@ public static partial class BraxChampionsAquapark
             pts.AddRange(Helix(c, r, Mathf.PI, -2f * Mathf.PI, L3 - .1f, DY + 3.4f, ds).Skip(1));
             pts.AddRange(Spline(new List<Vector3> { new Vector3(c.x + r, DY + 3.4f, c.z), V(48.4f, DY + 3.0f, 54.0f), V(46.4f, DY + 2.2f, 44.0f), V(42.2f, DY + 1.3f, 34.5f), V(40.0f, lagoon.water + .78f, 27.6f) }, ds).Skip(1));
             var f = Frames(Resample(pts, ds));
-            Tube(f, yellowFrp, flange, yellowIn, ri, ro); CameraShell("ZOLTY WIR");
+            Tube(f, yellowFrp, flange, yellowIn, ri, ro, lagoon.water); CameraShell("ZOLTY WIR");
             B(black, c.x - .25f, c.x + .25f, DY, L3 + .5f, c.z - .25f, c.z + .25f, true);
             foreach (var e in f.Where((x, i) => i % 16 == 0))
             {
@@ -468,7 +519,7 @@ public static partial class BraxChampionsAquapark
             }
             for (float z = zEnd - .4f; z >= zOut; z -= .4f) pts.Add(V(26.2f, y1 - (zEnd - z) * .02f, z));
             var f = Frames(Resample(pts, .4f));
-            foreach (float off in new[] { -1.62f, 0f, 1.62f }) Lane(f, off, blueFrp, blueIn);
+            foreach (float off in new[] { -1.62f, 0f, 1.62f }) Lane(f, off, blueFrp, blueIn, lagoon.water);
             // bents every 3 m: two posts and a cross beam under the three lanes
             for (int i = 4; i < f.Count; i += 8)
             {
