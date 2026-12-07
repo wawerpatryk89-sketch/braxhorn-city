@@ -763,8 +763,8 @@
   },
   "k73": {
    "nazwa": "Długa 35",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 35 wg IMG_3056/3057"
   },
   "k74": {
    "nazwa": "Długa 42",
@@ -778,8 +778,8 @@
   },
   "k76": {
    "nazwa": "Długa 45",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 45 wg IMG_3063/3065/3066"
   },
   "k77": {
    "nazwa": "",
@@ -908,8 +908,8 @@
   },
   "k102": {
    "nazwa": "Długa 39",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Długa)"
+   "kond": 2,
+   "zrodlo": "Długa 39 wg IMG_3060–3064"
   },
   "k103": {
    "nazwa": "",
@@ -1023,8 +1023,8 @@
   },
   "k125": {
    "nazwa": "Długa 33",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 33 wg IMG_3056/3058"
   },
   "k126": {
    "nazwa": "Długa 34",
@@ -1043,18 +1043,18 @@
   },
   "k129": {
    "nazwa": "Długa 37",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 37 wg IMG_3057–3059"
   },
   "k130": {
    "nazwa": "Długa 37",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 37 wg IMG_3057–3059"
   },
   "k131": {
    "nazwa": "Długa 37",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 37 wg IMG_3057–3059"
   },
   "k132": {
    "nazwa": "",
@@ -1083,8 +1083,8 @@
   },
   "k137": {
    "nazwa": "Długa 35",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 35 wg IMG_3056/3057"
   },
   "k138": {
    "nazwa": "Długa 16",
@@ -1638,18 +1638,18 @@
   },
   "k248": {
    "nazwa": "Długa 41",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 2,
+   "zrodlo": "Długa 41 wg IMG_3063–3065, 3080–3083"
   },
   "k249": {
    "nazwa": "Długa 41",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 2,
+   "zrodlo": "Długa 41 wg IMG_3063–3065, 3080–3083"
   },
   "k250": {
    "nazwa": "Długa 41",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 2,
+   "zrodlo": "Długa 41 wg IMG_3063–3065, 3080–3083"
   },
   "k251": {
    "nazwa": "Długa 32",
@@ -1833,8 +1833,8 @@
   },
   "k287": {
    "nazwa": "Długa 45",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 45 wg IMG_3063/3065/3066"
   },
   "k288": {
    "nazwa": "",
@@ -1913,13 +1913,13 @@
   },
   "k303": {
    "nazwa": "Długa 37",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 37 wg IMG_3057–3059"
   },
   "k304": {
    "nazwa": "Długa 37",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 37 wg IMG_3057–3059"
   },
   "k305": {
    "nazwa": "",
@@ -2354,5 +2354,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 1713739
+ "trojkatow": 1712299
 }

@@ -195,6 +195,42 @@ def dzialki(budynki, PUBL, R_):
     return out
 
 
+# 7.12 (właściciel: „Długa ci została i te inne ulice”): DŁUGA 1:1 ze zdjęć IMG_3048–3067, 3080–3106 — budynki rozpoznane na
+# zdjęciach (OSM → wygląd); reszta Długiej dalej z generatora, do uzupełnienia kolejnymi zdjęciami (dok. projektu UWAGI-Z-GRY-07-12)
+_OZ0 = dict(trojkat=False, plyciny=False, lizeny=False, wykusz=False, balkon=False)
+DLUGA = {
+    # Długa 33 (IMG_3056, 3058): jasnoszara kamienica, 4 kond., naczółki trójkątne nad oknami I p., płyciny, parter z witrynami kawiarni
+    "w139614962": dict(kond=4, h_kond=3.7, parter=4.4, tynk="dl_33", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, plyciny=True), zr="Długa 33 wg IMG_3056/3058"),
+    # Długa 35 (IMG_3056–3057): wąska biała kamienica z dużymi oknami, parter lokalu grafitowy (restauracja z ogródkiem)
+    "w139614840": dict(kond=4, h_kond=3.6, parter=4.3, tynk="dl_35", parter_mat="dl_35_parter", witryny=True, ozdoby=None,
+                       okna=(2.2, 1.45, 2.2, .7), zr="Długa 35 wg IMG_3056/3057"),
+    "w139614973": dict(kond=4, h_kond=3.6, parter=4.3, tynk="dl_35", parter_mat="dl_35_parter", witryny=True, ozdoby=None,
+                       okna=(2.2, 1.45, 2.2, .7), zr="Długa 35 wg IMG_3056/3057"),
+    # Długa 37 (IMG_3057–3059): duża kremowobiała kamienica (hotel), 4 kond., ok. 13 osi, naczółki nad oknami I p., gzymsy,
+    # jasny boniowany parter z dużymi ciemnymi oknami
+    "w139614965": dict(kond=4, h_kond=3.8, parter=4.6, tynk="dl_37", parter_mat="dl_37_parter", witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, plyciny=True), okna=(2.1, 1.15, 2.1, .85), zr="Długa 37 wg IMG_3057–3059"),
+    "w891521263": dict(kond=4, h_kond=3.8, parter=4.6, tynk="dl_37", parter_mat="dl_37_parter", witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, plyciny=True), okna=(2.1, 1.15, 2.1, .85), zr="Długa 37 wg IMG_3057–3059"),
+    # Długa 39 (IMG_3060–3062, 3064): barokowy, jasnożółty, 2 kond., białe lizeny, portal w środku, stromy dach z czerwonej
+    # dachówki z lukarnami „wole oko”
+    "w139614910": dict(kond=2, h_kond=3.7, parter=4.2, tynk="dl_39", parter_mat=None, witryny=False,
+                       ozdoby=dict(_OZ0, lizeny=True), dach="kamienica", dach_mat="dachowka", spadek=48, lukarny=True, kominy=True,
+                       okna=(2.3, 1.1, 1.9, .9), zr="Długa 39 wg IMG_3060–3064"),
+    # Długa 41 (IMG_3063–3065, 3080–3083): narożnik z Jana Kazimierza, łososiowopomarańczowy, 2 kond., dach czterospadowy z
+    # czerwonej dachówki, ciemnoczerwony cokół, gładkie okna w białych ramach; przy nim tramwaj-restauracja
+    "w188040951": dict(kond=2, h_kond=3.6, parter=4.0, tynk="dl_41", parter_mat=None, cokol="dl_41_cokol", h_cokol=.9,
+                       witryny=True, ozdoby=None, dach="kamienica", dach_mat="dachowka", spadek=40, lukarny=False, kominy=True,
+                       okna=(2.4, 1.1, 1.8, .9), zr="Długa 41 wg IMG_3063–3065, 3080–3083"),
+    # Długa 45 (IMG_3063, 3065, 3066): narożnik za Jana Kazimierza, szaroniebieski, 4 kond., ciemniejszy parter, płyciny
+    "w139614848": dict(kond=4, h_kond=3.6, parter=4.3, tynk="dl_45", parter_mat="dl_45_parter", witryny=False,
+                       ozdoby=dict(_OZ0, plyciny=True), zr="Długa 45 wg IMG_3063/3065/3066"),
+    "w891508558": dict(kond=4, h_kond=3.6, parter=4.3, tynk="dl_45", parter_mat="dl_45_parter", witryny=False,
+                       ozdoby=dict(_OZ0, plyciny=True), zr="Długa 45 wg IMG_3063/3065/3066"),
+}
+
+
 def spec(b, R_):
     """Kamienica: kondygnacje z OSM albo założenie wg zdjęć (Rynek 3–4, Focha/Gdańska 4–5) ± 1 między sąsiednimi
     działkami; wysokie kondygnacje kamienic (3,6–4,1 m), parter 4,3–4,9 m; wąskie wysokie okna (zdjęcie 02: ok. 1,1 × 2,0 m
@@ -265,6 +301,8 @@ def spec(b, R_):
         sp_.update(kond=1, h_kond=3.0, parter=3.0, tynk="k_kremowy2", parter_mat=None, dach="plaski", attyka=.25, witryny=False,
                    ozdoby=None, lukarny=False, kominy=False, gzymsy=False)
         return sp_
+    if b.get("osm") in DLUGA:                                        # 7.12: Długa 1:1 ze zdjęć
+        sp_.update(DLUGA[b["osm"]]); return sp_
     if pastel and not ("urząd miasta" in nz or "opera" in nz or "lloyd" in nz or "spichlerz" in nz):
         sp_["tynk"] = pastel[0]; sp_["parter_mat"] = ("kb" + pastel[0][1:]) if pastel[1] else None
         if sp_["szczyt_mat"] == tynk: sp_["szczyt_mat"] = pastel[0]
