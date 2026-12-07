@@ -92,6 +92,30 @@ class Pomiary(unittest.TestCase):
         self.assertAlmostEqual(deck(2.0, -15.25, c("GornySpod")), c("GornySpod"), delta=.02)     # the upper deck's underside
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI JACHT " + root.name + ": the model is not the measured yacht.glb', JACHT)
 
+    def test_the_probe_measures_the_deck_not_the_deck_above_it(self):
+        # 7.12 (owner after APK 95: "jachty ... nie może na górę wejść. I kolizja odpowiednia"; APK 94's log on all 15 yachts:
+        # "the model is not the measured yacht.glb ((2,-15.25) 2.233->6.79983; ... (2,-11) 4.825->6.920635; (0,-7) 6.921->
+        # 9.87892) - colliders only, no stairs or helm"). Physics.RaycastAll gives one hit per collider - the first from above.
+        probes = ((0, -19.8, "Platforma"), (2.0, -15.25, "Glowny"), (-2.0, -15.25, "Glowny"), (2.0, -11.0, "Gorny"), (0, -7.0, "Fly"), (0, 1.25, "Fly"))
+        over, reach = c("PomiarNad"), c("PomiarZasieg")
+        # what the old probe saw (the first surface facing up, from 30 m): the log's numbers
+        first = {(x, z): max(h for h, n in ray(x, z) if n > 0) for x, z, _ in probes}
+        self.assertAlmostEqual(first[(2.0, -15.25)], 6.7998, delta=.01)
+        self.assertAlmostEqual(first[(2.0, -11.0)], 6.9206, delta=.01)
+        self.assertAlmostEqual(first[(0, -7.0)], 9.8789, delta=.01)
+        # the new probe: from PomiarNad over the expected deck, the first surface facing up within PomiarZasieg is the deck
+        for x, z, name in probes:
+            start = c(name) + over
+            under = [h for h, n in ray(x, z) if n > 0 and start - reach <= h <= start]
+            self.assertTrue(under, (x, z, name))
+            self.assertAlmostEqual(max(under), c(name), delta=.06, msg=(x, z, name))
+            # and the probe starts in the open: under every surface that faces down over that deck
+            above = [h for h, n in ray(x, z) if h > c(name) + .02]
+            self.assertTrue(not above or min(above) > start + .3, (x, z, name, above[:2]))
+        self.assertIn("var o = root.TransformPoint(new Vector3(x, spodziewany + PomiarNad, z) * K);", JACHT)
+        self.assertIn("return tmp.Raycast(new Ray(o, -root.up), out var h, PomiarZasieg * K) ? root.InverseTransformPoint(h.point).y / K : float.NaN;", JACHT)
+        self.assertNotIn("Physics.RaycastAll(", JACHT)                    # only named in the comment that tells why
+
     def test_the_old_helm_was_outside_the_flybridge(self):
         # BraxChampionsHarbour: the yacht's seat 7.25 m up, 11.4 % of her length ahead - on the curved visor over the screen
         old_z = .114 * 40.33

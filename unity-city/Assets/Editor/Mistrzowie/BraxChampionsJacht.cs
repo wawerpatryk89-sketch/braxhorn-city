@@ -52,6 +52,8 @@ public static class BraxChampionsJacht
     // the gangway: from her swim platform's aft edge 1.7 m aft (the main pontoon lies 1 m behind her stern)
     public const float TrapZ0 = -20.05f, TrapZ1 = -21.75f, TrapPol = .40f;
     public static int Uzbrojone;
+    /// <summary>the decks' measuring probe: starts this far over the expected deck (under the deck above) and reaches this far down</summary>
+    public const float PomiarNad = .6f, PomiarZasieg = 1.5f;
     static Mesh ciety, cietyZ, szyby;
     static Material teak, biel, stal, grafit, skora, ekran;
 
@@ -367,17 +369,17 @@ public static class BraxChampionsJacht
         var src = mf.sharedMesh;
         // measured first: the swim platform, the main, upper and flybridge decks where the work goes
         var tmp = mf.gameObject.AddComponent<MeshCollider>(); tmp.sharedMesh = src; Physics.SyncTransforms();
+        // 7.12 (owner after APK 95: "jachty ... drabinka ... że na górę można wejść, bo nie może na górę wejść. I kolizja
+        // odpowiednia"; APK 94's log on all 15: "DO POPRAWKI JACHT ... the model is not the measured yacht.glb ((2,-15.25)
+        // 2.233->6.79983; (2,-11) 4.825->6.920635; (0,-7) 6.921->9.87892) - colliders only, no stairs or helm"): the model WAS
+        // the measured one. The probe fell from 30 m with Physics.RaycastAll, which gives ONE hit per collider - the first:
+        // under every deck it measured the deck (or the hardtop) above it, so no yacht ever got her stairs, helm or cut
+        // shell. Each deck is now probed from PomiarNad over where it is expected, under the deck above it (the lowest
+        // ceiling over a deck is 2.0 m: FlySpod over Gorny), down PomiarZasieg, against her own collider only.
         float Poklad(float x, float z, float spodziewany)
         {
-            var o = root.TransformPoint(new Vector3(x, 30f, z) * K);
-            float best = float.NaN;
-            foreach (var h in Physics.RaycastAll(o, -root.up, 60f * K, ~0, QueryTriggerInteraction.Collide))
-            {
-                if (h.collider != tmp) continue;
-                float y = root.InverseTransformPoint(h.point).y / K;
-                if (float.IsNaN(best) || Mathf.Abs(y - spodziewany) < Mathf.Abs(best - spodziewany)) best = y;
-            }
-            return best;
+            var o = root.TransformPoint(new Vector3(x, spodziewany + PomiarNad, z) * K);
+            return tmp.Raycast(new Ray(o, -root.up), out var h, PomiarZasieg * K) ? root.InverseTransformPoint(h.point).y / K : float.NaN;
         }
         var pomiary = new[] { (0f, -19.8f, Platforma), (2.0f, -15.25f, Glowny), (-2.0f, -15.25f, Glowny), (2.0f, -11.0f, Gorny), (0f, -7.0f, Fly), (0f, 1.25f, Fly) };
         var zle = new List<string>();
