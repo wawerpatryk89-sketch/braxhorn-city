@@ -40,7 +40,10 @@ OKNO_RYNKU = box(-420, Y_SZEW, 160, 160)
 # 2.12 (właściciel 02:20: „aż do drugiego mostu… za mostem zakończ to ładnie”): pas wzdłuż Brdy na wschód — Stary Port 13–21,
 # Bernardyńska 15, Most Bernardyński z przejściem pod mostem; dalej Brda za granicą gry do morza (brda_do_morza).
 # Ten sam podział w grze: BraxMiastoGranice.Wyciecia (prostokąty w jednostkach gry).
-PAS_WSCH = [box(160, -300, 310, -140), box(225, -360, 310, -300)]
+# 7.12 (właściciel z gry, zrzut: Grodzka kończyła się płotem na granicy okna — „tu się droga źle kończy, możemy ją zawinąć na
+# Bernardyński most”): narożnik x 160…225, z −360…−300 (był poza grą) w oknie — Grodzka idzie dalej prawdziwymi drogami OSM
+# (w422809644, w678833670, w853855444) do Bernardyńskiej i na Most Bernardyński; hotel Grodzka 36 stoi w oknie
+PAS_WSCH = [box(160, -300, 310, -140), box(160, -360, 310, -300)]
 OKNO = unary_union([OKNO_RYNKU] + PAS_WSCH)
 Y_LACZNIK = -344.0                                # oś ulicy łączącej wzdłuż szwu (północ budynków osiedla wystających za szew)
 SKRZYZOWANIE = (-30.0, -15.0)          # Focha × Gdańska × Jagiellońska (zdjęcia IMG_1983–1992): pasy, tory, słupki z łańcuchami

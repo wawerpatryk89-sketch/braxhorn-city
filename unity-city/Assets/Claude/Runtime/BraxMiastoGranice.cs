@@ -74,7 +74,8 @@ public static class BraxMiastoGranice
         Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta), Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla), Rect.MinMaxRect(OsiedleX1, Z1Miasta, X1, Z1),
         // 2.12: na wschód od Rynku teren za granicą poza pasem wzdłuż Brdy (PasWsch…)
         Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, PasWschZ0),
-        Rect.MinMaxRect(RynekX1, PasWschZ0, PasWschXSchodek, PasWschZSchodek),
+        // 7.12 (właściciel: „tu się droga źle kończy… zawinąć na Bernardyński most”): narożnik RynekX1…PasWschXSchodek,
+        // PasWschZ0…PasWschZSchodek GRYWALNY — Grodzka dochodzi do Bernardyńskiej i Mostu Bernardyńskiego (rynek.PAS_WSCH)
         Rect.MinMaxRect(PasWschX1, PasWschZ0, OsiedleX1, PasWschZ1),
         Rect.MinMaxRect(RynekX1, PasWschZ1, OsiedleX1, Z1),
         Rect.MinMaxRect(FawelaX1, Z0, 84f, -68f)
