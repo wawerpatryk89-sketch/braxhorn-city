@@ -9,9 +9,26 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 DANE = Path(__file__).resolve().parent / "dane"
+# 7.12: budynki zapisane w OSM jako multipoligon (zewnętrzny obrys staje się zwykłym budynkiem)
+BUDYNKI_REL = {"12128244": "Długa 52 / Jana Kazimierza 5 — Wojewódzki Sąd Administracyjny (podkowa)"}
 
 
-def _konwertuj(pliki):
+def _sklej(odcinki):
+    """Łączy drogi zewnętrznego obrysu w jeden pierścień (końce wspólnymi węzłami)."""
+    odc = [list(o) for o in odcinki if o]
+    if not odc: return []
+    pierscien = odc.pop(0)
+    while odc:
+        for k, o in enumerate(odc):
+            if o[0] == pierscien[-1]: pierscien += o[1:]
+            elif o[-1] == pierscien[-1]: pierscien += o[::-1][1:]
+            else: continue
+            odc.pop(k); break
+        else: break
+    return pierscien
+
+
+def _konwertuj(pliki, z_rel=False):
     R = json.loads((DANE / "rynek_rzut.json").read_text())
     la, lo, MLAT, MLON = R["lat_a"], R["lon_a"], R["MLAT"], R["MLON"]
     # 2.12 (właściciel 02:20: „aż do drugiego mostu”): drugi wycinek na wschód — Stary Port 13–21, Most Bernardyński
@@ -69,6 +86,18 @@ def _konwertuj(pliki):
                 p = [nodes[r] for r in ways[m.get("ref")][0] if r in nodes]
                 if len(p) >= 2: tereny.append({"osm": "r" + rel.get("id") + "/w" + m.get("ref"), "rodzaj": k, "rola": m.get("role"),
                                                "nazwa": t.get("name"), "zamkniety": p[0] == p[-1], "linia": p, "rel": rel.get("id")})
+    for rel in root.iter("relation"):          # 7.12: budynki-multipoligony z listy (np. sąd przy Długiej 52 = Jana Kazimierza 5)
+        if not z_rel or rel.get("id") not in BUDYNKI_REL: continue
+        t = {g.get("k"): g.get("v") for g in rel.iter("tag")}
+        zew = [m.get("ref") for m in rel.iter("member") if m.get("type") == "way" and m.get("role") == "outer" and m.get("ref") in ways]
+        refs = _sklej([ways[r][0] for r in zew])
+        p = [nodes[r] for r in refs if r in nodes]
+        if len(p) >= 4:
+            bud.append({"osm": "r" + rel.get("id"), "czesc": False, "nr": t.get("addr:housenumber"), "ulica": t.get("addr:street"),
+                        "rodzaj": t.get("building"), "pietra": t.get("building:levels"), "pietra_dach": t.get("roof:levels"),
+                        "wysokosc": t.get("height"), "min_wys": t.get("min_height"), "dach": t.get("roof:shape"), "kolor": t.get("building:colour"),
+                        "kolor_dachu": t.get("roof:colour"), "material": t.get("building:material"), "nazwa": t.get("name"),
+                        "zabytek": t.get("historic") or t.get("heritage"), "uzytek": t.get("amenity") or t.get("office"), "obrys": p})
     for i, t in ntag.items():
         if t.get("natural") == "tree" or t.get("highway") in ("street_lamp",) or t.get("historic") or t.get("tourism") == "artwork" \
                 or t.get("amenity") in ("bench", "fountain", "waste_basket") or t.get("barrier") == "bollard":
@@ -88,6 +117,15 @@ def przelicz():
             byly = {e[klucz] for e in out[k]}
             out[k] = out[k] + [e for e in oba[k] if e[klucz] not in byly]
         out["zrodlo"] += "; wycinek wschodni (Stary Port 13–21, Most Bernardyński) pobrany 2.12.2026"
+    if (DANE / "rynek_osm_pld.xml").exists():
+        # 7.12: trzeci wycinek — południowa pierzeja Długiej, Pod Blankami, sąd (api.openstreetmap.org bbox 17.9975–18.0046 ×
+        # 53.1199–53.12075, pobrane 7.12.2026); stare obiekty bez zmian, nowe dopisane na końcu
+        trzy = _konwertuj(["rynek_osm_map.xml", "rynek_osm_wsch.xml", "rynek_osm_pld.xml"], z_rel=True)
+        for k in ("budynki", "ulice", "tereny", "punkty"):
+            klucz = "id" if k == "punkty" else "osm"
+            byly = {e[klucz] for e in out[k]}
+            out[k] = out[k] + [e for e in trzy[k] if e[klucz] not in byly]
+        out["zrodlo"] += "; wycinek południowy (Długa 52–76, Pod Blankami) pobrany 7.12.2026"
     (DANE / "rynek_osm.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
 

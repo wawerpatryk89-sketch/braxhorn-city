@@ -353,13 +353,19 @@ for _k, _c in (("k_zolty", [222, 196, 120]), ("k_krem", [232, 220, 190]), ("k_sz
     P["kb" + _k[1:]] = {"tex": "rustic_stone_wall", "m": 1.52, "kol": [int((c + s_ * 255) / 2 * .92) for c, s_ in zip(_c, [.466, .401, .300])], "szorst": .95}
 # 7.12 (właściciel: „Długa ci została… od chuja roboty”): DŁUGA 1:1 — tynki kamienic odczytane ze zdjęć IMG_3056–3065 (V 2025),
 # odcienie z mediany lica w świetle rozproszonym, wyrównane do jasności tynku (rynek.DLUGA)
-for _k, _c in (("dl_33", [192, 190, 186]), ("dl_35", [234, 233, 230]), ("dl_37", [228, 224, 212]), ("dl_39", [232, 212, 150]),
-               ("dl_41", [222, 150, 112]), ("dl_45", [178, 190, 202])):
-    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}
+for _k, _c in (("dl_33", [192, 190, 186]), ("dl_35", [234, 233, 230]), ("dl_37", [228, 224, 212]), ("dl_39", [224, 220, 192]),
+               ("dl_41", [232, 212, 150]), ("dl_43", [222, 150, 112]), ("dl_45", [228, 218, 190]), ("dl_47", [232, 224, 200]),
+               ("dl_49", [226, 210, 196]), ("dl_51", [208, 198, 186]), ("dl_53", [200, 222, 204]), ("dl_55", [222, 200, 186]),
+               ("dl_57", [222, 212, 196]), ("dl_52", [214, 218, 220]), ("dl_54", [196, 206, 214]), ("dl_56", [232, 214, 196]),
+               ("dl_58", [176, 182, 160]), ("dl_60", [190, 186, 140]), ("dl_62", [230, 214, 180]), ("dl_52_parter", [150, 156, 162]),
+               ("dl_58_parter", [128, 140, 104]), ("dl_43_cokol", [96, 62, 56])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}   # 7.12: Długa 1:1 (IMG_3056–3089)
 P["dl_35_parter"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [50, 52, 56], "szorst": .5}       # Długa 35: grafitowy parter lokalu
 P["dl_37_parter"] = {"tex": "rustic_stone_wall", "m": 1.52, "kol": [212, 208, 200], "szorst": .95}   # Długa 37: jasny boniowany parter
-P["dl_41_cokol"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [96, 62, 56], "szorst": 1.0}             # Długa 41: ciemnoczerwony cokół 0,9 m
-P["dl_45_parter"] = {"tex": "tynk_plamy", "m": 2.0, "kol": [112, 122, 136], "szorst": 1.0}         # Długa 45: ciemny szaroniebieski parter
+P["dl_47_parter"] = {"tex": "rustic_stone_wall", "m": 1.52, "kol": [222, 214, 198], "szorst": .95}   # Długa 47: jasne boniowanie
+for _k, _c in (("dl_45_parter", [92, 94, 98]), ("dl_53_parter", [70, 62, 56]), ("dl_55_parter", [80, 74, 70]),
+               ("dl_54_parter", [46, 56, 50]), ("dl_56_parter", [128, 64, 56]), ("dl_62_parter", [96, 98, 102])):
+    P[_k] = {"tex": "granite_tile", "m": 2.3, "kol": _c, "szorst": .4}   # 7.12: polerowany granit parterów Długiej
 # stare cegły z listy właściciela — każda w swojej barwie (kol = średnia skanu), kilka odmian, żeby nie było jednej
 for _k, (_t, _m) in {"c_czerwona": ("red_brick", 1.4), "c_sredniowieczna": ("medieval_red_brick", 2.0), "c_ceglasta": ("brick_wall_006", 3.0),
                      "c_mieszana": ("brick_wall_02", 2.0), "c_stara": ("stacked_brick_wall", 1.73), "c_bielona": ("whitewashed_brick", 2.0)}.items():

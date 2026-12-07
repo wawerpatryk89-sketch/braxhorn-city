@@ -413,8 +413,8 @@
   },
   "k3": {
    "nazwa": "Teofila Magdzińskiego 1",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k4": {
    "nazwa": "Teofila Magdzińskiego 1",
@@ -748,18 +748,18 @@
   },
   "k70": {
    "nazwa": "Długa 51",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 51 (oficyna) wg IMG_3087"
   },
   "k71": {
    "nazwa": "Długa 53",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 53 wg IMG_3087"
   },
   "k72": {
    "nazwa": "Długa 49",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 49 wg IMG_3084"
   },
   "k73": {
    "nazwa": "Długa 35",
@@ -779,7 +779,7 @@
   "k76": {
    "nazwa": "Długa 45",
    "kond": 4,
-   "zrodlo": "Długa 45 wg IMG_3063/3065/3066"
+   "zrodlo": "Długa 45 (oficyna) wg IMG_3084"
   },
   "k77": {
    "nazwa": "",
@@ -863,8 +863,8 @@
   },
   "k93": {
    "nazwa": "Długa 51",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "Długa 51 wg IMG_3087"
   },
   "k94": {
    "nazwa": "Długa 40",
@@ -908,23 +908,23 @@
   },
   "k102": {
    "nazwa": "Długa 39",
-   "kond": 2,
-   "zrodlo": "Długa 39 wg IMG_3060–3064"
+   "kond": 4,
+   "zrodlo": "Długa 39 wg IMG_3058/3060"
   },
   "k103": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "Długa 43 wg IMG_3063–3065, 3080–3084"
   },
   "k104": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "Długa 43 wg IMG_3063–3065, 3080–3084"
   },
   "k105": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "Długa 43 wg IMG_3063–3065, 3080–3084"
   },
   "k106": {
    "nazwa": "Teofila Magdzińskiego 3",
@@ -964,7 +964,7 @@
   "k113": {
    "nazwa": "Długa 55",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "zrodlo": "Długa 55 wg IMG_3087/3088"
   },
   "k114": {
    "nazwa": "Długa 38",
@@ -1058,8 +1058,8 @@
   },
   "k132": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 5,
+   "zrodlo": "Długa 57 (apartamenty) wg IMG_3087/3088"
   },
   "k133": {
    "nazwa": "Teofila Magdzińskiego 2",
@@ -1098,8 +1098,8 @@
   },
   "k140": {
    "nazwa": "Apartamenty Sowa Bydgoszcz",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 5,
+   "zrodlo": "Długa 57 (apartamenty) wg IMG_3087/3088"
   },
   "k141": {
    "nazwa": "Teofila Magdzińskiego 10",
@@ -1123,8 +1123,8 @@
   },
   "k145": {
    "nazwa": "Długa 54",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "kond": 4,
+   "zrodlo": "Długa 54 wg IMG_3085"
   },
   "k146": {
    "nazwa": "",
@@ -1178,8 +1178,8 @@
   },
   "k156": {
    "nazwa": "Długa 58",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "kond": 4,
+   "zrodlo": "Długa 58 wg IMG_3086/3089"
   },
   "k157": {
    "nazwa": "",
@@ -1639,17 +1639,17 @@
   "k248": {
    "nazwa": "Długa 41",
    "kond": 2,
-   "zrodlo": "Długa 41 wg IMG_3063–3065, 3080–3083"
+   "zrodlo": "Długa 41 wg IMG_3060–3064"
   },
   "k249": {
    "nazwa": "Długa 41",
    "kond": 2,
-   "zrodlo": "Długa 41 wg IMG_3063–3065, 3080–3083"
+   "zrodlo": "Długa 41 wg IMG_3060–3064"
   },
   "k250": {
    "nazwa": "Długa 41",
    "kond": 2,
-   "zrodlo": "Długa 41 wg IMG_3063–3065, 3080–3083"
+   "zrodlo": "Długa 41 wg IMG_3060–3064"
   },
   "k251": {
    "nazwa": "Długa 32",
@@ -1834,12 +1834,12 @@
   "k287": {
    "nazwa": "Długa 45",
    "kond": 4,
-   "zrodlo": "Długa 45 wg IMG_3063/3065/3066"
+   "zrodlo": "Długa 45 wg IMG_3084"
   },
   "k288": {
    "nazwa": "",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "Długa 47 wg IMG_3084"
   },
   "k289": {
    "nazwa": "",
@@ -2023,8 +2023,8 @@
   },
   "k325": {
    "nazwa": "Długa 56",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "kond": 4,
+   "zrodlo": "Długa 56 wg IMG_3085/3086/3089"
   },
   "k326": {
    "nazwa": "Długa 18",
@@ -2262,23 +2262,208 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k373": {
+   "nazwa": "Pod Blankami 39-45",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
+  },
+  "k374": {
+   "nazwa": "Pod Blankami 39-45",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Pod Blankami)"
+  },
+  "k375": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k376": {
+   "nazwa": "Długa 76",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k377": {
+   "nazwa": "Długa 76",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k378": {
+   "nazwa": "Długa 66",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k379": {
+   "nazwa": "Pod Blankami 57",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k380": {
+   "nazwa": "Długa 74",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k381": {
+   "nazwa": "Softly Residence",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k382": {
+   "nazwa": "Długa 62",
+   "kond": 3,
+   "zrodlo": "Długa 62 wg IMG_3088/3089"
+  },
+  "k383": {
+   "nazwa": "Długa 72",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k384": {
+   "nazwa": "Plac Kościeleckich 4",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
+  },
+  "k385": {
+   "nazwa": "Pod Blankami 51",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k386": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "OSM 2 p."
+  },
+  "k387": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k388": {
+   "nazwa": "Pod Blankami 63",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k389": {
+   "nazwa": "Pod Blankami 67",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k390": {
+   "nazwa": "Długa 60",
+   "kond": 2,
+   "zrodlo": "Długa 60 wg IMG_3088/3089"
+  },
+  "k391": {
+   "nazwa": "Długa 68",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k392": {
+   "nazwa": "Długa 61",
+   "kond": 2,
+   "zrodlo": "OSM 2 p."
+  },
+  "k393": {
+   "nazwa": "Długa 61",
+   "kond": 2,
+   "zrodlo": "OSM 2 p."
+  },
+  "k394": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k395": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k396": {
+   "nazwa": "Nowy Rynek 5",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k397": {
+   "nazwa": "Nowy Rynek 3",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Nowy Rynek)"
+  },
+  "k398": {
+   "nazwa": "Nowy Rynek 3",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Nowy Rynek)"
+  },
+  "k399": {
+   "nazwa": "Cerkiew św. Mikołaja",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k400": {
+   "nazwa": "Fragment murów miejskich",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k401": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k402": {
+   "nazwa": "Noto Ramen",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
+  },
+  "k403": {
+   "nazwa": "Długa 64",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k404": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k405": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k406": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k407": {
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
+  },
+  "k408": {
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
+  },
+  "k409": {
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
+  },
+  "k410": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   }
  },
  "teren": {
-  "jezdnie": 47225,
-  "rynek": 7049,
-  "chodniki": 72860,
-  "trawa": 96196,
+  "jezdnie": 49719,
+  "rynek": 7260,
+  "chodniki": 76024,
+  "trawa": 85844,
   "woda": 33970,
-  "latarnie": 262,
-  "lawki": 33,
+  "latarnie": 276,
+  "lawki": 40,
   "drzewa": 102,
   "slupki": 166,
-  "mury": 16,
-  "ploty": 42,
+  "mury": 20,
+  "ploty": 49,
   "zywoploty": 23,
   "kioski": 2,
   "kioski_miejsca": [
@@ -2339,7 +2524,7 @@
     "k365": -0.15,
     "k366": -0.0,
     "k371": -0.0,
-    "k373": -0.38,
+    "k410": -0.38,
     "mostowa_jatki6": -0.49,
     "mostowa_m2": 0.0,
     "mostowa_wsch": 0.0,
@@ -2354,5 +2539,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 1712299
+ "trojkatow": 1768197
 }
