@@ -415,6 +415,7 @@ public static class BraxGymBuild
         if(fullCity&&!osiedle)try{BraxKontrolaZakamarkow.WnetrzaPoBudowie(scene,"supermarket");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_PRZESWITY supermarket: "+e);}
         // MIASTO R1 7.12 (właściciel: „drogi jezdne z asfaltu, wszystkie… ten sam asfalt”, „pasy… kolizja”): jeden asfalt jezdni, farba bez kolizji
         if(fullCity&&!osiedle)try{BraxMiastoDrogi.Zastosuj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_DROGI_R1: "+e);}
+        if(fullCity&&!osiedle)try{BraxAudytTekstur.Wykonaj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_BEZ_TEKSTURY: "+e);}   // 7.12: lista powierzchni bez tekstur (tylko odczyt)
         if(fullCity&&!osiedle)try{BraxKontrola.Wszystko(scene,"miasto");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrole jakości (miasto): "+e);}
         // MIASTO R1 16.11 13:57 (właściciel: „żadnej farby wiszącej nad powierzchnią. Licznik nakladki=0 przed oddaniem gałęzi”):
         // licznik po WSZYSTKICH kontrolach (także po rozsuwaniu warstw przez kontrolę migotania) — BRAXHORN_NAKLADKI
