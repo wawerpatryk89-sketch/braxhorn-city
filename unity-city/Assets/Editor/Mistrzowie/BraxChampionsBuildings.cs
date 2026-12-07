@@ -144,6 +144,10 @@ public static class BraxChampionsBuildings
         // Owner 30.11 01:35 ("salon samochodowy Braxhorn Auto Premium piętrowy"): the two-storey showroom on the corner of X1130 /
         // Z330, east of the gallery's square (layout.SALON_SITE), six cars of the collection on display
         BraxChampionsFoundation.Optional("salon BRAXHORN AUTO PREMIUM (piętrowy, X1130 / Z330)",()=>BraxChampionsSalonAuto.Zbuduj(null));
+        // Owner 7.12 17:56-18:03 ("te wszystkie domki ... masz z osiedla przenieść do miasta mistrzów", "ten park ... jest zajebisty
+        // ... najpierw zrób na park miejsce, żeby nie był gdzieś z tyłu", "No, pasuje"): the estate's Park Centralny, built by
+        // the estate's own generator and moved whole into the station's block by road Z330 (layout.PARK_SITE)
+        BraxChampionsFoundation.Optional("Park Centralny z osiedla (kwartał dworca przy Z330)",()=>BraxChampionsParkCentralny.Zbuduj(null));
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
         // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)

@@ -82,6 +82,9 @@ public static class BraxChampionsPodzial
         // copy that cannot be made leaves the building in the main scene as before (A1_PODZIAL_SKIPPED in the log).
         Strefa("Mistrzowie_PULS_Dyskoteka", "MIASTO MISTRZÓW | DYSKOTEKA ", 150f, 280f, 80000),
         Strefa("Mistrzowie_Salon_BraxhornAuto", "MIASTO MISTRZÓW | SALON ", 150f, 280f, 80000),
+        // 7.12 (owner: the estate's park moved into the city): its 190 trees, benches and 3D grass are read on approach like a
+        // building; the far copy keeps its lawn, alleys and fences in sight
+        Strefa("Mistrzowie_Park_Centralny", "MIASTO MISTRZÓW | PARK CENTRALNY", 150f, 280f, 60000),
         // downtown towers (16.11): seen from the whole region - the far copy stays, the finished lobby loads on approach
         // 6.12 their finished lobbies (and the SKY KASYNO up in T09) as interiors of their own, read at their doors
         WnetrzeGrup("Mistrzowie_T08_Wiezowiec_Wnetrze", "T08 | ", Lobby),

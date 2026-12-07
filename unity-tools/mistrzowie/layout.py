@@ -271,3 +271,15 @@ PULS_W_SWIECIE=True    # (owner 2.12 03:24 "dyskotekę do końca ... dopiero pot
 if PULS_W_SWIECIE:
  DRIVE_MOUTHS=DRIVE_MOUTHS+PULS_DRIVE_MOUTHS
  MOUTH_CUTS=MOUTH_CUTS+[PULS_SITE]+PULS_DRIVE_STRIPS+PULS_MOUTH_CORNERS
+
+# Owner 7.12.2026 17:56-18:03 ("te wszystkie domki ... masz z osiedla przenieść do miasta mistrzów ... osiedle będzie
+# nieaktualne", "ten park ... jest zajebisty ... najpierw zrób na park miejsce, żeby nie był gdzieś z tyłu", the map
+# plan_przenosin.png: "No, pasuje"): the estate's Park Centralny (228 x 48 m, built by the estate's own generator in its
+# own metres - NOT multiplied by K) stands in the station's block, between the station D2 and road Z330, its three gates
+# on the south sidewalk of Z330 (z 313). The site in plan units: 228.1 x 50.6 m of the world / K. BraxChampionsParkCentralny
+# lays all its ground: the foundation lays nothing there. The plan's plot G2 (GALERIA MIEJSKA, never built: a paved base
+# 0.25 under the lawn) lay under the park's south fence and gate - no base there any more, lawn (PARK_REPLACES).
+# Must match the C# (BraxChampionsParkCentralny.SiteX0/SiteZ0/SiteW/SiteD; test_park_centralny_20261207.py).
+PARK_SITE=(146.9,273.9,176.2,39.1)
+PARK_REPLACES=('G2',)
+MOUTH_CUTS=MOUTH_CUTS+[PARK_SITE]

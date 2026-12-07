@@ -515,6 +515,11 @@ jobs:
           # Not fatal: without them every yacht keeps the original white hull (the 3D transom names stay).
           python3 unity-tools/mistrzowie/build_yacht_liveries.py || echo "::warning::yacht liveries not made, white hulls"
           python3 unity-tools/mistrzowie/prepare_arena.py
+          # Owner 7.12 17:56-18:03 ("te wszystkie domki ... masz z osiedla przenieść do miasta mistrzów", the park first): the
+          # estate's own sources (Poly Haven / ambientCG CC0 textures and models) for the parts its generator builds in this
+          # region (BraxChampionsZOsiedla). Not fatal: without them the park is not built - the city's lawn lies on its site
+          # (DO POPRAWKI PARK_CENTRALNY in the log) and the city builds on.
+          python3 unity-tools/claude/fetch_osiedle.py || echo "::warning::estate sources not fetched - Park Centralny not built, lawn on its site"
       - name: Prepare durable Addressables content baseline mode
         if: ${{ inputs.etap != 'sceny' }}
         run: |
