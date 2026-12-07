@@ -1,0 +1,19 @@
+{
+ "opis": "zdjęcia wzorcowe właściciela (Bydgoszcz) — do odwzorowania, nie do gry",
+ "tar_sha256": "ce8e8c00bc5822d613838dae4cd89ab327b83dc856bafdcacab43c0a88a73e95",
+ "pliki": {
+  "IMG_3938.png": "eed469e24dde5632612b4dfca069c04f5571b8c61e6deb345f8bde676c379fd9",
+  "IMG_3939.png": "1085fd89e8b5ba7d655751e7b56e5db250aa46acaac60d898387e437e31c985b",
+  "IMG_3941.webp": "ca4597bd2f59f465286e1b348d6ff723ef8debf871cd1005c812b2904896f66a",
+  "IMG_3942.jpg": "3d55e23a05170db21f698385156235acabaef2815dd5ad6a0f2d7d5a3522ab9f",
+  "IMG_3943.jpg": "98bcc252d5aea6d7619e45dad9cc21c3edc85e3b131cab0db232c584aee72e5c",
+  "IMG_3945.jpg": "e189a41509ed2e17da61728c65d531eb460a6eab886780a59876adad514ceef5"
+ },
+ "czesci": [
+  {
+   "name": "part-000.cms",
+   "bytes": 10885696,
+   "sha256": "b538ed505b1c7575e672a57a00e3496a524a8fe2cdb0be95c24d6c87cde3880f"
+  }
+ ]
+}
