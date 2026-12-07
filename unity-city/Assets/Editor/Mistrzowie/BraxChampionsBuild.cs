@@ -79,7 +79,7 @@ public static class BraxChampionsBuild
         // and by the quad track - the horizon itself is made in part 2 (BraxChampionsExplorer)
         public bool dociskWille,dociskTor;
         // 7.12 the estate's houses north of Z935 (BraxChampionsOsiedlePolnoc) press it too
-        public bool dociskOsiedlePolnoc,dociskOsiedleMorze;
+        public bool dociskOsiedlePolnoc,dociskOsiedleMorze,dociskDomWawerow;
     }
     // The manual Actions launcher can live on main; record the checked-out game.
     static string Commit()=>File.Exists("mistrzowie.source-commit")
@@ -116,6 +116,7 @@ public static class BraxChampionsBuild
             dociskWille=BraxChampionsWilleDzialki.DociskUstawiony,dociskTor=BraxChampionsTorKladow.DociskUstawiony};
         c.dociskOsiedlePolnoc=BraxChampionsOsiedlePolnoc.DociskUstawiony;
         c.dociskOsiedleMorze=BraxChampionsOsiedleMorze.DociskUstawiony;
+        c.dociskDomWawerow=BraxChampionsDomWawerow.DociskUstawiony;
         // BraxBuildQuality writes its whole list per process: part 1's list kept beside part 2's
         string q=Path.GetFullPath(Path.Combine(Application.dataPath,"../../build/QualityReview/quality-review.json"));
         if(File.Exists(q))File.Copy(q,Path.Combine(Path.GetDirectoryName(q),"quality-review-czesc-1.json"),true);
@@ -133,8 +134,9 @@ public static class BraxChampionsBuild
         if(c.dociskTor){var p=d;d=(x,z)=>Mathf.Min(p!=null?p(x,z):float.PositiveInfinity,BraxChampionsTorKladow.Docisk(x,z));}
         if(c.dociskOsiedlePolnoc){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsOsiedlePolnoc.Docisk(x,z));}
         if(c.dociskOsiedleMorze){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsOsiedleMorze.Docisk(x,z));}
+        if(c.dociskDomWawerow){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsDomWawerow.Docisk(x,z));}
         BraxChampionsHorizon.Docisk=d;
-        Debug.Log("BRAX_CZESC 2 z 2 docisk dalekiego lądu: wille="+c.dociskWille+" tor="+c.dociskTor+" osiedle północ="+c.dociskOsiedlePolnoc+" osiedle nad morzem="+c.dociskOsiedleMorze);
+        Debug.Log("BRAX_CZESC 2 z 2 docisk dalekiego lądu: wille="+c.dociskWille+" tor="+c.dociskTor+" osiedle północ="+c.dociskOsiedlePolnoc+" osiedle nad morzem="+c.dociskOsiedleMorze+" dom Wawerów="+c.dociskDomWawerow);
     }
 
     static void BuildInternal(bool apk,bool validationOnly=false,bool skipWalkChecks=false)

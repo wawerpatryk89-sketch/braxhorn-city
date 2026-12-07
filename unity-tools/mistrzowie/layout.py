@@ -343,3 +343,16 @@ OSIEDLE_MORZE_MOUTHS=[('OSIEDLE_MORZE',1140.0,OSIEDLE_MORZE_Z-_j-DRIVE_MOUTH_R,1
 OSIEDLE_MORZE_CORNERS=[(1140.0,OSIEDLE_MORZE_Z-_j-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(1140.0,OSIEDLE_MORZE_Z+_j,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
 DRIVE_MOUTHS=DRIVE_MOUTHS+OSIEDLE_MORZE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+OSIEDLE_MORZE_STRIPS+OSIEDLE_MORZE_CORNERS
+
+# Owner 7.12.2026 17:59-20:12 ("dom rodziny Wawer tak samo przenieść ... bez działki ... działkę zaplanować nową", "gdzieś tam
+# na wzgórzu", "przy drodze samej, bez podwórka, bez ogrodzenia?"): the family's house on a hill of its own north of road Z935
+# (BraxChampionsDomWawerow). The way in: a street mouth in Z935's north kerb at x 300 - a 5 m drive (world metres, / K here)
+# between the mouth's 0.25 edging stones - and the drive's strip across the city's lawn to the region's edge: the foundation
+# lays nothing in those two. Must match the C# (BraxChampionsDomWawerow.DojazdX / PolWjazdu; test_dom_wawerow_20261207.py).
+DOM_WAWEROW_X=300.0
+_w=2.5/K+.25
+DOM_WAWEROW_STRIPS=[(DOM_WAWEROW_X-_w,945.0,2*_w,7.0),(DOM_WAWEROW_X-_w,952.0,2*_w,48.0)]
+_m,_c=_mouth('DOM_WAWEROW',DOM_WAWEROW_X-_w,DOM_WAWEROW_X+_w,945.0,1)
+DOM_WAWEROW_MOUTHS=[_m];DOM_WAWEROW_CORNERS=_c
+DRIVE_MOUTHS=DRIVE_MOUTHS+DOM_WAWEROW_MOUTHS
+MOUTH_CUTS=MOUTH_CUTS+DOM_WAWEROW_STRIPS+DOM_WAWEROW_CORNERS

@@ -1,0 +1,328 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+// DOM RODZINY WAWERÓW in Miasto Mistrzów (owner 7.12.2026 17:59: "dom rodziny Wawer tak samo przenieść"; "Ale bez działki.
+// Działka tam jest tragiczna. Tam trzeba działkę zaplanować nową"; 18:00, photo: "ten domek też jest ładny, tylko trzeba było
+// dać mu tekstury na ściany"; 18:01: "Dom rodzinny Wawer gdzieś tam na wzgórzu"; 20:12, the plan's map: "A ten dom Wawerów
+// ... przy drodze samej, bez podwórka, bez ogrodzenia?").
+//
+// THE HOUSE: the estate's own builder (BraxClaudeOsiedle.WawerHouse, not changed) builds the house together with its plot -
+// the street fence, the gate, the drive, the hedge - in one function, so the house's part of it is copied here word for
+// word (walls, windows, door, porch with its roof, awning, hipped roof, gutters, chimney; then the estate's own
+// ElewacjaWawer: window surrounds, lanterns, the garden balcony) and the plot's part is left out. Changed: the walls'
+// plaster (painted plaster one can see, the same peach); the address plate "Poznańska 2" is not hung (not this street).
+// The house is still a closed shell as on the estate (no rooms inside).
+// THE NEW PLOT: a hill of its own north of road Z935 (x 300): from the region's edge 10 m of flat lawn, a grass slope 55 m
+// long rising 3.2 m, a plateau 90 m deep; a stone skirt round it. The estate's stone-and-steel fence round a yard 76 x 54 m
+// on the plateau, its gate on the drive; an asphalt drive 5 m wide between granite kerbs from the street mouth up the
+// slope and through the gate to a herringbone forecourt before the porch; trees, hedges, flower beds, benches, lamps, a
+// garden table behind the house. The house's front (its porch) faces south: the city.
+public static partial class BraxClaudeOsiedle
+{
+    // the hill, in its own frame: x across (0 = the drive's axis), z north from the region's edge, y 0 = the plateau
+    public const float WzgorzeW = 65f, WzgorzeA = 10f, WzgorzeB = 65f, WzgorzeD = 155f, WzgorzeH = 3.2f;
+    public const float PodjazdPol = 2.5f;                                              // half the drive's asphalt
+    public const float DzialkaX = 38f, DzialkaZ0 = 80f, DzialkaZ1 = 134f, BramaPol = 3.3f;   // the yard's fence and its gate
+    public const float PlacZ0 = 95f, PlacZ1 = 102.5f, PlacPol = 9f;                     // the forecourt
+    public const float GanekZ = 106.5f, DojsciePol = 2.6f;                             // the walk from it to the porch's steps (the house's thujas beside it)
+    public const float DomFrontZ = 108f;                                               // the house's front wall
+    // the estate's house: its front wall x -25.5, its door's middle z 61.55 (WawerHouse)
+    public const float WawerFrontX = -25.5f, WawerDrzwiZ = 61.55f;
+    /// <summary>the hill's surface over the plateau's level (0) at z north of the region's edge</summary>
+    public static float WzgorzeY(float z) => z <= WzgorzeA ? -WzgorzeH : z >= WzgorzeB ? 0f : -WzgorzeH * (WzgorzeB - z) / (WzgorzeB - WzgorzeA);
+
+    /// <summary>The Wawer family's house alone (the estate's coordinates: its front to +x), for the city.</summary>
+    public static Transform DomWawerowDlaMiasta(string nazwa, Vector3 przesuniecie, float obrot)
+    {
+        return CzescDlaMiasta(nazwa, przesuniecie, obrot, () =>
+        {
+            group = "Dom rodziny Wawerów";
+            DomWawerowBezDzialki();
+        });
+    }
+
+    static void DomWawerowBezDzialki()
+    {
+        // ---------------- the estate's WawerHouse, the house's part ----------------
+        // the walls: the same peach as on the estate, on a plaster one can see (owner 7.12 18:00: "ten domek też jest ładny, tylko
+        // trzeba było dać mu tekstury na ściany" - the estate's fine stucco at 2.5 m a tile read as a flat colour)
+        var peach = Pbr("tynk malowany brzoskwiniowy (dom Wawerów w mieście)", "painted_plaster_wall", 1.6f, new Color(.96f, .79f, .64f));
+        if (peach.HasProperty("_BumpScale") && peach.GetTexture("_BumpMap")) { peach.SetFloat("_BumpScale", 1.6f); EditorUtility.SetDirty(peach); }
+        var roof = Pbr("blachodachówka czerwona", "clay_roof_tiles_02", 2.2f, new Color(.86f, .36f, .25f), .85f);
+        var brown = Plain("okleina orzech (okna, drzwi, rynny)", new Color(.26f, .15f, .08f), .45f);
+        var glass = Glass;   // build 14 (zdjęcie 23:01: czarne prostokąty okien): „pokój za szybą” jak w innych domach
+        var sill = Plain("parapet szary", new Color(.62f, .62f, .60f), .4f);
+        var soffit = Plain("podbitka brązowa", new Color(.30f, .19f, .11f), .3f);
+        var brick = Plain("cegła komina", new Color(.50f, .20f, .14f), .2f);
+        var timber = Plain("drewno ganku", new Color(.36f, .22f, .12f), .35f);
+        var canvas = Plain("daszek okienny szary", new Color(.70f, .71f, .70f), .35f, .3f);
+        const float x0 = -35.5f, x1 = -25.5f, z0 = 52f, z1 = 66f, yb = .3f, yE = 5.6f, ov = .55f;   // parter + poddasze użytkowe na wysokiej ściance kolankowej (właściciel 21:03)
+        // bryła: cokół, ściany (kolizja), gzyms pod okapem
+        BoxMinMax(Plain("cokół brązowy", new Color(.24f, .16f, .11f), .3f), x0 - .05f, x1 + .05f, 0f, yb + .1f, z0 - .05f, z1 + .05f, false);   // ze zdjęcia: ciemnobrązowy pas
+        BoxMinMax(peach, x0, x1, yb + .1f, yE, z0, z1, true);
+        // okna: rama brązowa, szyba, parapet; n = kierunek lica
+        void Window(Vector3 c, Vector3 n, float w, float h, bool shutters)
+        {
+            var t = Vector3.Cross(Vector3.up, n).normalized; float yaw = Mathf.Atan2(n.x, n.z) * Mathf.Rad2Deg;
+            OBox(brown, c + n * .02f, new Vector3(w + .14f, h + .14f, .05f), yaw);
+            OBox(glass, c + n * .05f, new Vector3(w - .04f, h - .04f, .01f), yaw);
+            OBox(brown, c + n * .055f, new Vector3(.06f, h - .04f, .02f), yaw);                                    // słupek
+            OBox(sill, c + n * .1f - Vector3.up * (h * .5f + .07f), new Vector3(w + .2f, .04f, .2f), yaw);
+            if (shutters) foreach (float sd in new[] { -1f, 1f }) OBox(brown, c + n * .04f + t * sd * (w * .5f + .2f + w * .25f), new Vector3(w * .5f, h, .04f), yaw);
+        }
+        var front = Vector3.right; float fx = x1;
+        foreach (float z in new[] { 53.6f, 56.2f, 58.8f }) Window(new Vector3(fx, 1.75f, z), front, 1.2f, 1.4f, false);
+        Window(new Vector3(fx, 1.75f, 64.6f), front, 1.5f, 1.4f, false);
+        // poddasze: małe okna tuż pod okapem (ze zdjęć: dwa z brązowymi okiennicami od ulicy, jedno z prawej)
+        foreach (float z in new[] { 55.8f, 60.0f }) Window(new Vector3(fx, 4.95f, z), front, .8f, .62f, true);
+        Window(new Vector3(fx, 4.95f, 64.8f), front, .8f, .62f, false);
+        foreach (float z in new[] { 54.5f, 58.8f, 63.0f }) Window(new Vector3(x0, 1.75f, z), Vector3.left, 1.2f, 1.4f, false);
+        foreach (float z in new[] { 56.0f, 62.0f }) Window(new Vector3(x0, 4.95f, z), Vector3.left, .8f, .62f, false);
+        foreach (float x in new[] { -32.8f, -28.2f }) Window(new Vector3(x, 1.75f, z1), Vector3.forward, 1.1f, 1.3f, false);   // ściana od z0 bez okien (jak na zdjęciu)
+        Window(new Vector3(-30.5f, 4.95f, z1), Vector3.forward, .8f, .62f, false);
+        // drzwi wejściowe (brązowe, zamknięte) + tabliczki; jedna miara drzwi 1.2 × 2.6 m (właściciel 16:36), opaska drzwi
+        BoxMinMax(brown, fx, fx + .06f, yb + .1f, yb + .1f + 2.6f, 60.95f, 62.15f, false);
+        BoxMinMax(brown, fx, fx + .08f, yb + .1f, yb + .1f + 2.68f, 60.87f, 60.95f, false); BoxMinMax(brown, fx, fx + .08f, yb + .1f, yb + .1f + 2.68f, 62.15f, 62.23f, false);
+        BoxMinMax(brown, fx, fx + .08f, yb + .1f + 2.6f, yb + .1f + 2.68f, 60.95f, 62.15f, false, true);
+        BoxMinMax(sill, fx + .06f, fx + .08f, 1.3f, 1.36f, 61.95f, 62.05f, false);                                  // klamka
+        // the family's plate by the door: the estate's picture when this region has it, else brass letters (a missing picture
+        // would hang as a blank dark plate)
+        if (File.Exists("Assets/Source/Claude/Osiedle/signs/rodzina_wawer.png")) Sign("rodzina_wawer", new Vector3(fx + .02f, 1.95f, 60.4f), .7f, .35f, Vector3.right, false);
+        else Napis3D("WAWEROWIE", new Vector3(fx + .02f, 1.9f, 60.4f), Vector3.right, .10f, .012f, Plain("litery domu mosiądz", new Color(.80f, .63f, .28f), .7f, .85f), brown, .15f, .14f, true);
+        // schody i ganek: 2 stopnie, daszek dwuspadowy z blachodachówki na dwóch słupkach, szczyt z drewna
+        BoxMinMax(Concrete, fx, fx + 1.5f, 0f, .15f, 60.1f, 63.0f); BoxMinMax(Concrete, fx, fx + 1.0f, .15f, .3f, 60.3f, 62.8f);
+        const float gx1 = -23.6f, ga = 59.9f, gb = 63.2f, gE = 2.75f, gR = 3.55f; float gm = (ga + gb) * .5f;
+        var postGrey = Plain("słupek ganku szary", new Color(.45f, .45f, .44f), .3f);
+        foreach (float z in new[] { ga + .15f, gb - .15f }) BoxMinMax(postGrey, gx1 + .05f, gx1 + .2f, 0f, gE, z - .07f, z + .07f, true);
+        // pokrycie daszku (audyt F05 0:06–0:22: połacie bez grubości — z boku i od frontu daszek „znikał”, widać było samą
+        // więźbę): na każdej połaci płyta blachodachówki 7 cm z okapem 20 cm i wysunięciem 25 cm przed słupki, gąsior;
+        // pod spodem podbitka
+        foreach (int sd in new[] { -1, 1 })
+        {
+            float ze = sd < 0 ? ga : gb;
+            var pa = new Vector3(fx, gE, ze); var pb = new Vector3(gx1, gE, ze); var pc = new Vector3(gx1, gR, gm); var pd = new Vector3(fx, gR, gm);
+            var nrm = Normal(pa, pb, pc, Vector3.up); Quad(soffit, pa, pb, pc, pd, -nrm);
+            var fwd = (pd - pa).normalized; var rq = Quaternion.LookRotation(fwd, Vector3.up); var up = rq * Vector3.up;
+            float xL = gx1 + .25f - fx, len = (pd - pa).magnitude + .2f;
+            var mid = (pa + pd) * .5f - fwd * .1f + up * .04f; mid.x = fx + xL * .5f;
+            OBoxQ(roof, mid, new Vector3(xL, .07f, len), rq);
+        }
+        BoxMinMax(roof, fx, gx1 + .25f, gR + .02f, gR + .12f, gm - .07f, gm + .07f, false);                       // gąsior
+        // szczyt otwarty jak na zdjęciu: deski wiatrowe, belka, słupek środkowy i zastrzały (konstrukcja widoczna, w środku cień daszku)
+        float rafter = Mathf.Sqrt((gm - ga) * (gm - ga) + (gR - gE) * (gR - gE)), ang = Mathf.Atan2(gR - gE, gm - ga) * Mathf.Rad2Deg;
+        OBoxQ(timber, new Vector3(gx1 + .05f, (gE + gR) * .5f + .05f, (ga + gm) * .5f), new Vector3(.08f, .16f, rafter + .12f), Quaternion.Euler(-ang, 0, 0));
+        OBoxQ(timber, new Vector3(gx1 + .05f, (gE + gR) * .5f + .05f, (gm + gb) * .5f), new Vector3(.08f, .16f, rafter + .12f), Quaternion.Euler(ang, 0, 0));
+        BoxMinMax(timber, gx1, gx1 + .1f, gE - .12f, gE, ga, gb, false, true);                                     // belka
+        BoxMinMax(timber, gx1, gx1 + .1f, gE, gR - .05f, gm - .05f, gm + .05f, false);                             // słupek środkowy
+        foreach (int sd in new[] { -1, 1 }) OBoxQ(timber, new Vector3(gx1 + .05f, gE + (gR - gE) * .33f, gm + sd * (gm - ga) * .38f), new Vector3(.06f, .08f, (gm - ga) * .62f), Quaternion.Euler(sd * -30f, 0, 0));   // zastrzały
+        // daszek nad oknem z prawej (od ulicy): mały, szary, ze spadkiem; obok okna brązowa okiennica
+        { var a = new Vector3(fx, 2.78f, 63.75f); var b = new Vector3(fx, 2.78f, 65.45f); var c = new Vector3(fx + .62f, 2.55f, 65.45f); var d = new Vector3(fx + .62f, 2.55f, 63.75f);
+          var nrm = Normal(a, b, c, Vector3.up); Quad(canvas, a, b, c, d, nrm); Quad(canvas, a, b, c, d, -nrm);
+          BoxMinMax(canvas, fx + .6f, fx + .64f, 2.42f, 2.56f, 63.75f, 65.45f, false);
+          // mocowanie markizy (audyt F05 0:06–0:22: wisiała w powietrzu): listwa na ścianie i dwa ramiona ukośne pod przednią krawędzią
+          var steelA = Plain("stal markizy grafit", new Color(.18f, .18f, .19f), .45f, .6f);
+          BoxMinMax(steelA, fx, fx + .05f, 2.74f, 2.84f, 63.7f, 65.5f, false, true);
+          foreach (float z in new[] { 63.82f, 65.38f })
+          {
+              BoxMinMax(steelA, fx, fx + .03f, 2.05f, 2.2f, z - .04f, z + .04f, false);                                 // kotwa
+              Tube(steelA, new Vector3(fx + .02f, 2.12f, z), new Vector3(fx + .6f, 2.54f, z), .018f, 6);                 // ramię
+          }
+          BoxMinMax(brown, fx + .02f, fx + .06f, 1.0f, 2.5f, 63.05f, 63.8f, false); }                                // okiennica przy oknie z prawej
+        // dach czterospadowy 25° z okapem, kalenica wzdłuż z
+        float rx0 = x0 - ov, rx1 = x1 + ov, rz0 = z0 - ov, rz1 = z1 + ov, half = (rx1 - rx0) * .5f, rise = half * Mathf.Tan(25f * Mathf.Deg2Rad), yR = yE + rise, xm = (rx0 + rx1) * .5f;
+        Vector3 A = new Vector3(rx0, yE, rz0), Bc = new Vector3(rx1, yE, rz0), C = new Vector3(rx1, yE, rz1), D = new Vector3(rx0, yE, rz1), R0 = new Vector3(xm, yR, rz0 + half), R1 = new Vector3(xm, yR, rz1 - half);
+        Quad(roof, Bc, C, R1, R0, Normal(Bc, C, R1, Vector3.up)); Quad(roof, D, A, R0, R1, Normal(D, A, R0, Vector3.up));
+        Tri(roof, A, Bc, R0, Normal(A, Bc, R0, Vector3.up)); Tri(roof, C, D, R1, Normal(C, D, R1, Vector3.up));
+        BoxMinMax(soffit, rx0, rx1, yE - .06f, yE, rz0, rz1, false, true);
+        roofBounds.Add(MinMax(rx0, rx1, yE - .2f, yR, rz0, rz1));                                   // korony drzew nie przez dach (PruneCrowns)
+        foreach (var (a0, a1, b0, b1) in new[] { (rx0, rx1, rz0 - .12f, rz0), (rx0, rx1, rz1, rz1 + .12f), (rx0 - .12f, rx0, rz0, rz1), (rx1, rx1 + .12f, rz0, rz1) })
+            BoxMinMax(brown, a0, a1, yE - .16f, yE - .02f, b0, b1, false, true);                                    // rynny
+        foreach (var (cx, cz) in new[] { (x1 + .1f, z0 - .1f), (x1 + .1f, z1 + .1f), (x0 - .1f, z0 - .1f), (x0 - .1f, z1 + .1f) })
+            Cylinder(brown, new Vector3(cx, 0f, cz), .055f, yE - .1f, 8, false, false);                                // rury spustowe
+        BoxMinMax(brick, -31.9f, -31.2f, yE + 1.0f, yR + 1.0f, 55.2f, 55.9f, false); BoxMinMax(sill, -32.0f, -31.1f, yR + 1.0f, yR + 1.08f, 55.1f, 56.0f, false, true);
+        // ---------------- in the city ----------------
+        // the footing: the house and its porch stand on the plateau's lawn (2 cm under their own zero)
+        BoxMinMax(Concrete, x0 - .05f, x1 + .05f, -.3f, 0f, z0 - .05f, z1 + .05f, false);
+        BoxMinMax(Concrete, fx, gx1 + .3f, -.3f, 0f, 59.8f, 63.3f, false);
+        // the plants that stood by the house itself (not the hedge along the old street fence): three thujas, the spruce before
+        // the porch, two trees behind the house
+        Conifer(new Vector3(-23.6f, -.02f, 53.2f), 4.3f, 1.2f, false, 10f); Conifer(new Vector3(-23.9f, -.02f, 57.0f), 3.8f, 1.1f, false, 70f); Conifer(new Vector3(-23.3f, -.02f, 65.9f), 4.6f, 1.3f, false, 130f);
+        Conifer(new Vector3(-21.6f, -.02f, 55.6f), 6.6f, 3.4f, true, 40f);
+        foreach (var (tx, tz, th) in new[] { (-38.6f, 50.6f, 9f), (-38.6f, 61.0f, 8.6f) }) Tree(new Vector3(tx, -.02f, tz), th, tx * 7f + tz);
+        ElewacjaWawer();
+        rep.notes.Add("dom rodziny Wawerów w mieście: dom 10 × 14 m z dachem czterospadowym, ganek, markiza - bez starej działki (płot, brama, podjazd, szpaler tuj)");
+    }
+
+    /// <summary>The house's new plot: the hill with its slope and plateau, the skirt, the drive from zUlica (the far edge of the
+    /// city's sidewalk, negative: south of the region's edge) to the forecourt, the fenced yard and its garden. yMiasta: the
+    /// city's lawn over the lower lawn's kerb level (0.14 = the estate's sidewalks).</summary>
+    public static Transform WzgorzeWawerowDlaMiasta(string nazwa, Vector3 przesuniecie, float zUlica, float polPasa, float yMiasta)
+    {
+        return CzescDlaMiasta(nazwa, przesuniecie, 0f, () =>
+        {
+            const float wW = WzgorzeW, zA = WzgorzeA, zB = WzgorzeB, zD = WzgorzeD, wH = WzgorzeH, pP = PodjazdPol;
+            float kw = polPasa - pP;                                                    // the drive's granite kerb
+            // ---------------- the ground ----------------
+            group = "Dom Wawerów / wzgórze";
+            Top(Grass, -polPasa, polPasa, zUlica, 0f, -wH - .02f);                      // under the drive across the city's lawn
+            Top(Grass, -wW, wW, 0f, zA, -wH - .02f);
+            var nSkarpy = Vector3.Cross(new Vector3(1f, 0f, 0f), new Vector3(0f, wH, zB - zA)).normalized; if (nSkarpy.y < 0f) nSkarpy = -nSkarpy;
+            for (float x = -wW; x < wW - .01f; x += 32.5f)
+                Quad(Grass, new Vector3(x, -wH - .02f, zA), new Vector3(x + 32.5f, -wH - .02f, zA), new Vector3(x + 32.5f, -.02f, zB), new Vector3(x, -.02f, zB), nSkarpy);
+            for (float z = zB; z < zD - .01f; z += 30f) Top(Grass, -wW, wW, z, Mathf.Min(z + 30f, zD), -.02f);
+            // the stone skirt round it: from 1.5 m under the lower lawn up to the surface
+            group = "Dom Wawerów / mur oporowy";
+            float dol = -wH - 1.5f;
+            foreach (int s in new[] { -1, 1 })
+            {
+                var n = new Vector3(s, 0f, 0f); float x = s * wW;
+                Quad(Plinth, new Vector3(x, dol, 0f), new Vector3(x, dol, zA), new Vector3(x, -wH - .02f, zA), new Vector3(x, -wH - .02f, 0f), n);
+                Quad(Plinth, new Vector3(x, dol, zA), new Vector3(x, dol, zB), new Vector3(x, -.02f, zB), new Vector3(x, -wH - .02f, zA), n);
+                Quad(Plinth, new Vector3(x, dol, zB), new Vector3(x, dol, zD), new Vector3(x, -.02f, zD), new Vector3(x, -.02f, zB), n);
+            }
+            Quad(Plinth, new Vector3(-wW, dol, zD), new Vector3(wW, dol, zD), new Vector3(wW, -.02f, zD), new Vector3(-wW, -.02f, zD), Vector3.forward);
+            // where the city's lawn (higher by the kerb) ends on the region's edge: a granite edging, not across the drive
+            group = "Dom Wawerów / obrzeże";
+            BoxMinMax(KerbStone, -wW, -polPasa, -wH - .35f, -wH + yMiasta, -.1f, 0f, false);
+            BoxMinMax(KerbStone, polPasa, wW, -wH - .35f, -wH + yMiasta, -.1f, 0f, false);
+            // ---------------- the floor ----------------
+            void Podloga(string co, Vector3 c, Vector3 s, Quaternion q)
+            {
+                var f = new GameObject(co); f.transform.SetParent(colliders, false); f.transform.SetPositionAndRotation(c, q);
+                f.AddComponent<BoxCollider>().size = s;
+            }
+            Podloga("podłoga dojazdu", new Vector3(0f, -wH - .15f, zUlica * .5f), new Vector3(polPasa * 2f, .3f, -zUlica), Quaternion.identity);
+            Podloga("podłoga pod skarpą", new Vector3(0f, -wH - .15f, zA * .5f), new Vector3(wW * 2f, .3f, zA), Quaternion.identity);
+            var wzdluz = new Vector3(0f, wH, zB - zA); var qS = Quaternion.LookRotation(wzdluz.normalized, nSkarpy);
+            Podloga("podłoga skarpy", new Vector3(0f, -wH * .5f, (zA + zB) * .5f) - nSkarpy * .15f, new Vector3(wW * 2f, .3f, wzdluz.magnitude), qS);
+            Podloga("podłoga plateau", new Vector3(0f, -.15f, (zB + zD) * .5f), new Vector3(wW * 2f, .3f, zD - zB), Quaternion.identity);
+            // ---------------- the drive: 5 m of asphalt between granite kerbs, from the street to the forecourt ----------------
+            group = "Dom Wawerów / podjazd";
+            Top(Asphalt, -pP, pP, zUlica, zA, -wH + .03f);
+            Quad(Asphalt, new Vector3(-pP, -wH + .03f, zA), new Vector3(pP, -wH + .03f, zA), new Vector3(pP, .03f, zB), new Vector3(-pP, .03f, zB), nSkarpy);
+            Top(Asphalt, -pP, pP, zB, PlacZ0, .03f);
+            foreach (int s in new[] { -1, 1 })
+            {
+                float xa = s < 0 ? -polPasa : pP, xb = s < 0 ? -pP : polPasa;
+                BoxMinMax(KerbStone, xa, xb, -wH - .35f, -wH + .14f, zUlica, zA, false);
+                OBoxQ(KerbStone, new Vector3((xa + xb) * .5f, -wH * .5f, (zA + zB) * .5f) + nSkarpy * (-.105f), new Vector3(kw, .49f, wzdluz.magnitude), qS);
+                BoxMinMax(KerbStone, xa, xb, -.35f, .14f, zB, PlacZ0, false);
+            }
+            // lamps up the drive (the estate's park lamp), both sides, every 18 m
+            for (float z = 6f; z < DzialkaZ0 - 2f; z += 18f)
+                foreach (int s in new[] { -1, 1 }) ParkLamp(new Vector3(s * (polPasa + .9f), WzgorzeY(z) - .02f, z), s < 0 ? 90f : 270f);
+            // ---------------- the yard: the estate's stone-and-steel fence, its gate on the drive ----------------
+            group = "Dom Wawerów / ogrodzenie";
+            FenceX(-DzialkaX, DzialkaX, DzialkaZ0, 1.6f, (-BramaPol, BramaPol)); FenceX(-DzialkaX, DzialkaX, DzialkaZ1, 1.6f);
+            FenceZ(DzialkaZ0, DzialkaZ1, -DzialkaX, 1.6f); FenceZ(DzialkaZ0, DzialkaZ1, DzialkaX, 1.6f);
+            foreach (int s in new[] { -1, 1 }) Box(Plinth, new Vector3(s * BramaPol, 1.15f, DzialkaZ0), new Vector3(.62f, 2.3f, .62f));
+            // the forecourt before the porch, a walk round the house to the garden
+            group = "Dom Wawerów / plac i ogród";
+            Top(Herring, -PlacPol, PlacPol, PlacZ0, PlacZ1, .045f);
+            Top(Herring, -DojsciePol, DojsciePol, PlacZ1, GanekZ, .045f);
+            foreach (int s in new[] { -1, 1 }) BoxMinMax(KerbStone, s < 0 ? -PlacPol - .12f : PlacPol, s < 0 ? -PlacPol : PlacPol + .12f, -.2f, .07f, PlacZ0, PlacZ1, false);
+            Top(Pavers, 5.6f, 7.2f, PlacZ1, 122f, .04f);                               // east of the house (its wall at x 4.45)
+            Top(Pavers, -6f, 7.2f, 122f, 126f, .04f);                                  // the terrace behind it
+            // the garden: trees inside the fence, hedges along the front fence, flower beds by the forecourt, benches, a table
+            foreach (var (tx, tz, th) in new[] { (-31f, 87f, 8.5f), (31f, 87f, 9f), (-33f, 104f, 7.5f), (33f, 106f, 8f), (-30f, 124f, 9.5f), (28f, 128f, 8.5f), (-14f, 129f, 7f), (17f, 113f, 6.5f) })
+                Guard("drzewo w ogrodzie Wawerów", () => Tree(new Vector3(tx, -.02f, tz), th, tx * 11f + tz));
+            for (float x = -DzialkaX + 2.5f; x < DzialkaX - 2f; x += 2.6f)
+                if (Mathf.Abs(x) > BramaPol + 1.6f) Guard("żywopłot", () => Bush(new Vector3(x, -.02f, DzialkaZ0 + 1.3f), 1.7f, x * 23f));
+            Guard("rabaty przy placu", () => { FlowerBed(-PlacPol - 3.6f, -PlacPol - .6f, PlacZ0 + .5f, PlacZ1 - .5f, 71, 0, 2, 4); FlowerBed(PlacPol + .6f, PlacPol + 3.6f, PlacZ0 + .5f, PlacZ1 - .5f, 72, 1, 3); });
+            Guard("ławki przy placu", () => { Bench(new Vector3(-PlacPol + 1.2f, .045f, PlacZ0 + 1f), 0f); Bench(new Vector3(PlacPol - 1.2f, .045f, PlacZ0 + 1f), 0f); });
+            if (outdoorSet) Guard("stół ogrodowy na tarasie", () => Put(outdoorSet, new Vector3(1.5f, .04f, 124f), 0f, .03f, true));
+            foreach (var (lx, lz) in new[] { (-PlacPol - 1f, PlacZ0 - 1f), (PlacPol + 1f, PlacZ0 - 1f), (8.2f, 124f) }) Guard("lampa w ogrodzie", () => ParkLamp(new Vector3(lx, -.02f, lz), 0f));
+        });
+    }
+}
+
+// The Wawer family's house on its hill north of road Z935: the street mouth, the two parts of the estate's generator (the hill
+// with the yard; the house, turned to face the city and set on the plateau), the far land's press.
+public static class BraxChampionsDomWawerow
+{
+    static float K => BraxClaudeOsiedle.K;
+    const string Out = "Assets/PlayableGenerated/Mistrzowie";
+    static string Folder => Out + "/Meshes/DomWawerow";
+    // plan units (layout.DOM_WAWEROW_*): the drive's axis on Z935, the road's north kerb, the sidewalk's far edge, the region's edge
+    public const float DojazdX = 300f, KrawedzZ935 = 945f, ChodnikZ = 952f, RegionZ = 1000f;
+    public const float ChodnikMiasta = .16f, ObrzezeWjazdu = .25f;
+    public const float ObrotDomu = 90f;                                                // the estate's front (+x) to the world's south
+    public const float DociskRant = 15f;                                               // the far land is pressed up to this far inside the hill's rim
+    public const string Nazwa = "MIASTO MISTRZÓW | DOM RODZINY WAWERÓW", NazwaWjazdu = "MIASTO MISTRZÓW | WJAZD DO DOMU WAWERÓW";
+    public static int Zbudowane;
+    public static bool DociskUstawiony;
+
+    /// <summary>half the street mouth and half the drive's strip in plan units: 5 m of asphalt between the 0.25 edging stones</summary>
+    public static float PolWjazdu => BraxClaudeOsiedle.PodjazdPol / K + ObrzezeWjazdu;
+    /// <summary>the hill's frame in the world: x 0 on the drive's axis, z 0 on the region's edge, y 0 the plateau (the lower lawn
+    /// 2 cm + 0.14 under the city's sidewalk level, as the estates' lawns)</summary>
+    public static Vector3 Wzgorze => new Vector3(DojazdX * K, ChodnikMiasta * K - BraxClaudeOsiedle.ChodnikPrzystanku + BraxClaudeOsiedle.WzgorzeH, RegionZ * K);
+    /// <summary>the house turned a quarter turn (world x = this.x + estate z, world z = this.z - estate x): its door on the drive's
+    /// axis, its front wall DomFrontZ north of the region's edge, its zero on the plateau</summary>
+    public static Vector3 Dom => new Vector3(Wzgorze.x - BraxClaudeOsiedle.WawerDrzwiZ, Wzgorze.y, Wzgorze.z + BraxClaudeOsiedle.DomFrontZ + BraxClaudeOsiedle.WawerFrontX);
+    public static float AsfaltY => Wzgorze.y - BraxClaudeOsiedle.WzgorzeH + BraxClaudeOsiedle.OsiedleAsfalt;
+
+    /// <summary>The far land's press (plan units): 1 m under the hill's own surface, inside its rim by DociskRant - the rim itself
+    /// lies under (or stands as a stone skirt over) the land that is left.</summary>
+    public static float Docisk(float x, float z)
+    {
+        float lx = x * K - Wzgorze.x, lz = z * K - Wzgorze.z;
+        if (Mathf.Abs(lx) >= BraxClaudeOsiedle.WzgorzeW - DociskRant || lz <= -45f || lz >= BraxClaudeOsiedle.WzgorzeD - DociskRant) return float.PositiveInfinity;
+        return (Wzgorze.y + BraxClaudeOsiedle.WzgorzeY(lz) - .02f - 1f) / K;
+    }
+
+    public static Transform Zbuduj(Transform parent)
+    {
+        Zbudowane = 0; DociskUstawiony = false;
+        Directory.CreateDirectory(Folder); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        var wjazd = new GameObject(NazwaWjazdu + " | ulica Z935, x 300 (owner 7.12)").transform; wjazd.SetParent(parent, false);
+        var asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
+        if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("wawer_wjazd_asfalt", "clean_asphalt", 2.1f, Color.white);
+        var chodnik = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/paving.mat");
+        if (!chodnik) chodnik = BraxChampionsFoundation.SourceMaterial("wawer_wjazd_chodnik", "concrete_pavement_02", 1.8f, Color.white);
+        var kraweznik = BraxChampionsPromenadeFurniture.Kerb;
+        if (!kraweznik) kraweznik = BraxChampionsFoundation.SourceMaterial("wawer_wjazd_granit", "granite_tile_03", 1.6f, new Color(.80f, .82f, .86f));
+        BraxChampionsDriveMouth.Build(wjazd, new BraxChampionsDriveMouth.Spec
+        {
+            id = "DOM WAWERÓW street mouth (Z935 north sidewalk)", alongX = true, edge = KrawedzZ935, dir = 1f,
+            u0 = DojazdX - PolWjazdu, u1 = DojazdX + PolWjazdu, R = 3f, depth = ChodnikZ - KrawedzZ935, topEnd = AsfaltY / K, unit = K, assetDir = Folder
+        }, asfalt, chodnik, kraweznik);
+
+        string brak = null;
+        if (!BraxClaudeOsiedle.ZrodlaOsiedla) brak = "brak źródeł osiedla (unity-tools/claude/fetch_osiedle.py nie pobrał tekstur i modeli)";
+        else
+            try
+            {
+                var g = BraxClaudeOsiedle.WzgorzeWawerowDlaMiasta(Nazwa + " (z osiedla, nowa działka; owner 7.12) | wzgórze, podjazd, ogrodzenie, ogród", Wzgorze,
+                    (ChodnikZ - RegionZ) * K, PolWjazdu * K, BraxClaudeOsiedle.ChodnikPrzystanku);
+                if (parent) g.SetParent(parent, true);
+                var uwagi = new List<string>(BraxClaudeOsiedle.UwagiCzesci);
+                // the land goes under the hill before anything can fail on the house: the hill must not lie buried
+                var poprzedni = BraxChampionsHorizon.Docisk;
+                BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
+                DociskUstawiony = true;
+                try
+                {
+                    var dom = BraxClaudeOsiedle.DomWawerowDlaMiasta("dom rodziny Wawerów (bryła z osiedla, tynk malowany)", Dom, ObrotDomu);
+                    dom.SetParent(g, true);
+                    uwagi.AddRange(BraxClaudeOsiedle.UwagiCzesci);
+                    Zbudowane = 1;
+                }
+                catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI DOM_WAWEROW dom nie stanął (działka, ogrodzenie i podjazd są): " + ex.GetType().Name + ": " + ex.Message); }
+                foreach (var u in uwagi)
+                    if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("nie zaimportował")) BraxBuildQuality.Warn("DO POPRAWKI DOM_WAWEROW " + u);
+                Debug.Log("MISTRZOWIE_DOM_WAWEROW house=" + Zbudowane + " hill world x " + (Wzgorze.x - BraxClaudeOsiedle.WzgorzeW).ToString("F1") + ".." + (Wzgorze.x + BraxClaudeOsiedle.WzgorzeW).ToString("F1")
+                          + " z " + Wzgorze.z.ToString("F1") + ".." + (Wzgorze.z + BraxClaudeOsiedle.WzgorzeD).ToString("F1") + " plateau y " + Wzgorze.y.ToString("F3") + " (+" + BraxClaudeOsiedle.WzgorzeH
+                          + " m) drive from the sidewalk z " + (ChodnikZ * K).ToString("F1") + " asphalt y " + AsfaltY.ToString("F3") + " front wall z " + (Wzgorze.z + BraxClaudeOsiedle.DomFrontZ).ToString("F1"));
+                return g;
+            }
+            catch (Exception ex) { brak = ex.GetType().Name + ": " + ex.Message; }
+        BraxBuildQuality.Warn("DO POPRAWKI DOM_WAWEROW " + brak + " - domu i działki nie ma, za wjazdem z Z935 sam trawnik miasta");
+        return BraxChampionsParkCentralny.TrawnikMiasta(parent, Nazwa + " | sam trawnik (nie zbudowano)", "dom_wawerow_trawnik_zastepczy",
+            DojazdX - PolWjazdu, ChodnikZ, 2f * PolWjazdu, RegionZ - ChodnikZ);
+    }
+}

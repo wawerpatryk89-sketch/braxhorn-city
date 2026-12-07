@@ -182,7 +182,7 @@ class Teren(unittest.TestCase):
 
     def test_the_press_reaches_the_builds_second_process(self):
         b = (ED / "BraxChampionsBuild.cs").read_text(encoding="utf-8")
-        self.assertIn("public bool dociskOsiedlePolnoc,dociskOsiedleMorze;", b)
+        self.assertIn("public bool dociskOsiedlePolnoc,dociskOsiedleMorze,dociskDomWawerow;", b)
         self.assertIn("c.dociskOsiedlePolnoc=BraxChampionsOsiedlePolnoc.DociskUstawiony;", b)
         self.assertIn("if(c.dociskOsiedlePolnoc){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsOsiedlePolnoc.Docisk(x,z));}", b)
         order = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")

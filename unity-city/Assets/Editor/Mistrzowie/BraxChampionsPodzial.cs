@@ -106,6 +106,8 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_Dom_Polnoc_11", "MIASTO MISTRZÓW | DOM PÓŁNOC 11 ", 90f, 170f, 15000),
         Strefa("Mistrzowie_Dom_Polnoc_12", "MIASTO MISTRZÓW | DOM PÓŁNOC 12 ", 90f, 170f, 15000),
         Strefa("Mistrzowie_Dom_Polnoc_13", "MIASTO MISTRZÓW | DOM PÓŁNOC 13 ", 90f, 170f, 15000),
+        // 7.12 the Wawer family's house on its hill north of Z935: the hill, the yard and the house one area
+        Strefa("Mistrzowie_Dom_Wawerow", "MIASTO MISTRZÓW | DOM RODZINY WAWERÓW", 150f, 280f, 60000),
         // 7.12 the second estate of the estate's houses, on the coast east of the city (owner: "więcej domków")
         Strefa("Mistrzowie_Osiedle_Morze", "MIASTO MISTRZÓW | OSIEDLE NAD MORZEM", 150f, 280f, 60000),
         Strefa("Mistrzowie_Dom_Morze_01", "MIASTO MISTRZÓW | DOM MORZE 01 ", 90f, 170f, 15000),

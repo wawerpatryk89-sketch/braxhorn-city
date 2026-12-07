@@ -220,7 +220,8 @@ class Docisk(unittest.TestCase):
         # carried to part 2 the same way (Czesc1.dociskOsiedlePolnoc, test_osiedle_polnoc_20261207.py)
         # the same day: the second estate, on the coast (BraxChampionsOsiedleMorze, the same file: its second setter;
         # Czesc1.dociskOsiedleMorze, test_osiedle_morze_20261207.py)
-        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs", "BraxChampionsZOsiedla.cs"])
+        # and the Wawer family's hill (BraxChampionsDomWawerow.cs; Czesc1.dociskDomWawerow, test_dom_wawerow_20261207.py)
+        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsDomWawerow.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs", "BraxChampionsZOsiedla.cs"])
 
     def test_flags_right_after_the_press(self):
         self.assertRegex(WILLE, r"BraxChampionsHorizon\.Docisk = Docisk;[^\n]*\n\s*DociskUstawiony = true;")
