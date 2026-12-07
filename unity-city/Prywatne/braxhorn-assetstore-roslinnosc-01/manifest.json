@@ -1,0 +1,52 @@
+{
+ "opis": "Asset Store (licencja Unity Asset Store EULA — NIE publikować w jawnej postaci): paczki właściciela z 7.12.2026 dla KAŻDEGO wykonawcy. drzewa_Forst_Conifers_BOTD.unitypackage — 4 iglaki (Small 4 m, Medium 9 m, Tall 14 m, Bare 13 m), LOD0/LOD1 1,5–6,3 tys. trójkątów, billboardy, shadery CTI (BIRP/URP/HDRP). r3d_R3DWorks_Free_Riverside_Plants.unitypackage — brzozy small/medium/big (0,6 / 23 / 131 tys. trójkątów razem z LOD), trzcina (14 tys.), mniszek; tekstury 4K; shadery tylko URP Shader Graph. Odszyfrowanie: kluczem prywatnym do recipient.crt (sekret CI). Spisy plików: SPIS_*.txt.",
+ "tar_sha256": "5d836ff0d5ce07e3293393e611d4a2aaaa449e3fa4613b83f87793355b6d9119",
+ "pliki": {
+  "SPIS_drzewa.txt": "c2c060ed7383ac82f1775b247758f8a63ff3adbf0e476eea0bf61869bd3cddef",
+  "SPIS_r3d.txt": "2f62ca96d00337921d86b70f3cb2d8762352e1ede2485c46b4366eb327f6a1fe",
+  "drzewa_Forst_Conifers_BOTD.unitypackage": "d9cbcb606ec8b00e22ac3ae1f28c2f3bd13f126c2fcb290901dcc1fbfcb7cd41",
+  "r3d_R3DWorks_Free_Riverside_Plants.unitypackage": "cf8126104044d3025186729acd6de5928649381e98dabdd720639175c8b042fb"
+ },
+ "czesci": [
+  {
+   "name": "part-000.cms",
+   "bytes": 47185920,
+   "sha256": "e45e7ab66b91784aaa9b6ec4bc803c00609ed06a25fb5cff528e5f562748dc6e"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 47185920,
+   "sha256": "d6690b7029ab133c6d053652a54fdffd99589b0522ab7fa4fe7f432aca965910"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 47185920,
+   "sha256": "127ce0e4c65bcc0d28f01ee03ec9e63cf893856df33f40e0fb54dfa7b5fc332c"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 47185920,
+   "sha256": "2530a666d3170dd7228f082b10d06e5b338ff0538aca9d8fc21ed460c30b09a5"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 47185920,
+   "sha256": "8bd429505f2dcb8c5285f2b6411e2bd680d39190e93284fd9bfd6dfa50c7a873"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 47185920,
+   "sha256": "0f7b6f6d12c82b33359f9cb94b47cc43cff5378d811fd6a975188e603a6366fc"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 47185920,
+   "sha256": "0bbf7216bf08ed2c448fea3bebd3d131dc63a7b2c2f89c5733239c89740347ac"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 27003461,
+   "sha256": "27e4053d9f762b7065c54f7a3782de1891bf32c00eb84119747043d95362d231"
+  }
+ ]
+}
