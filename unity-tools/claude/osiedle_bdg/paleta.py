@@ -908,6 +908,16 @@ for _k, _b in (("pz_szyld_info", "pz_zolty_s2"), ("pz_szyld_kat", "pz_bialy_n3")
 P["pz_szyld_fryz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [22, 22, 26], "szorst": .5, "nakl": "pz_szyld_fryz.png"}
 P["pz_szyld_biuro"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [70, 44, 32], "szorst": .5, "nakl": "pz_szyld_biuro.png"}
 
+# 7.12 (właściciel 20:50: „wszystkie budynki… tekstury mają być na wszystkich, żadnego kodu”): elewacje Starego Rynku, Długiej,
+# Podwala, Mostowej, Focha i Grodzkiej — zamiast pochodnej tynk_plamy (odbarwiony plastered_wall_05, z ulicy płaska farba)
+# prawdziwy skan Poly Haven white_plaster_02 (zwietrzały tynk, plamy i przetarcia widoczne z ulicy; pobierany w CI) w kaflu 3 m.
+# Porównanie w podglądzie z white_stucco_02 i painted_plaster_wall: tylko ten czyta się z chodnika jako tynk, nie farba.
+# Bloki 28–38 zostają na tynk_plamy (właściciel 25.11: „kasza” na white_stucco_02).
+RYNEK_ELEWACJE = ("k_", "dl_", "pw_", "pn_", "pt_", "pz_", "pl_", "mo_", "f4_", "f6_", "f8_", "f10_", "kub_", "p5_")
+for _k, _v in P.items():
+    if _k.startswith(RYNEK_ELEWACJE) and _v.get("tex") == "tynk_plamy":
+        _v["tex"] = "white_plaster_02"; _v["m"] = 3.0
+
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
 
@@ -918,6 +928,7 @@ for _k in ("tablica_bar", "paczkomat_szczelina", "wiata_smiec_panel", "market_bi
     if _k in P and not P[_k].get("tex"): P[_k] = dict(P[_k], tex="lakier_blacha", m=2.5, szorst=max(.45, P[_k].get("szorst", .5)))
 if "p38_sufit" in P and not P["p38_sufit"].get("tex"): P["p38_sufit"] = dict(tynk(P["p38_sufit"]["kol"]), szorst=.9)
 if "zywoplot_donica" in P: P["zywoplot_donica"] = dict(P["zywoplot"])
+
 
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "."); out.mkdir(parents=True, exist_ok=True)
