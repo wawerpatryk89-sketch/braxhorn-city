@@ -374,6 +374,7 @@ for _k, _c in (("dl_68_parter", [110, 110, 112]), ("dl_72_parter", [88, 90, 94])
 P["dl_64_parter"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [214, 200, 176], "szorst": .8}       # Długa 64: trawertynowy parter
 P["dl_74_cokol"] = {"tex": "red_bricks_04", "m": 1.2, "kol": [150, 78, 60], "szorst": .95}         # Długa 74: ceglany cokół
 P["dl_57"] = {"tex": "whitewashed_brick", "m": 2.0, "kol": [228, 220, 204], "szorst": .9}          # nowy blok z jasnej cegły (IMG_3090, 3094)
+P["rk_cokol"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [146, 142, 134], "szorst": .8}   # 7.12 (właściciel 21:11: „fundamenty od dołu z kostki, płytki”): cokół kamienic z ciosów
 for _k, _c in (("dl_31", [238, 236, 230]), ("dl_32", [224, 210, 188]), ("dl_34", [184, 196, 118]), ("dl_36", [234, 230, 220]),
                ("dl_38", [236, 232, 222]), ("dl_40", [200, 112, 88]), ("dl_42", [168, 140, 118]), ("dl_32_parter", [110, 76, 58]),
                ("dl_36_parter", [120, 44, 38])):
@@ -486,7 +487,7 @@ P["gb_dachowka"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [184, 86, 58],
 P["gb_krata"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [44, 40, 38], "szorst": .6}              # kraty okien parteru od schodów
 P["gb_cegla_gmach"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [190, 96, 66], "szorst": .85}      # Grodzka 18–20: czerwona cegła
 SREDNIE.update({"plaster_grey_04": [.58, .561, .504], "metal_plate": [.241, .196, .11], "rough_linen": [.569, .671, .806],
-                "white_plaster_02": [.556, .531, .48]})                                               # 2.12 wieczór: pomiar plików
+                "white_plaster_02": [.556, .531, .48], "white_stucco": [.843, .827, .814]})                                               # 2.12 wieczór: pomiar plików
 P["gb_teatr"] = {"tex": "plaster_grey_04", "m": 1.2, "kol": [98, 100, 106], "szorst": .85}            # teatr: ciemnoszary tynk (IMG_2962b)
 P["gb_teatr_ciemny"] = {"tex": "plaster_grey_04", "m": 1.2, "kol": [72, 74, 80], "szorst": .85}       # wysunięta część okienna, pas pod attyką
 P["gb_mleczne"] = {"tex": "white_plaster_02", "m": 1.0, "kol": [222, 224, 226], "szorst": .2, "metal": .1}   # mleczne panele nad oknami
@@ -908,15 +909,37 @@ for _k, _b in (("pz_szyld_info", "pz_zolty_s2"), ("pz_szyld_kat", "pz_bialy_n3")
 P["pz_szyld_fryz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [22, 22, 26], "szorst": .5, "nakl": "pz_szyld_fryz.png"}
 P["pz_szyld_biuro"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [70, 44, 32], "szorst": .5, "nakl": "pz_szyld_biuro.png"}
 
-# 7.12 (właściciel 20:50: „wszystkie budynki… tekstury mają być na wszystkich, żadnego kodu”): elewacje Starego Rynku, Długiej,
-# Podwala, Mostowej, Focha i Grodzkiej — zamiast pochodnej tynk_plamy (odbarwiony plastered_wall_05, z ulicy płaska farba)
-# prawdziwy skan Poly Haven white_plaster_02 (zwietrzały tynk, plamy i przetarcia widoczne z ulicy; pobierany w CI) w kaflu 3 m.
-# Porównanie w podglądzie z white_stucco_02 i painted_plaster_wall: tylko ten czyta się z chodnika jako tynk, nie farba.
-# Bloki 28–38 zostają na tynk_plamy (właściciel 25.11: „kasza” na white_stucco_02).
+# 7.12 (właściciel 20:50–21:10: „tekstury mają być na wszystkich… upływ czasu ma być widać… te są lepsze” — wybrał na Poly
+# Haven chropowate, stare tynki): elewacje Starego Rynku, Długiej, Podwala, Mostowej, Focha i Grodzkiej na jego skanach zamiast
+# pochodnej tynk_plamy (z ulicy płaska farba). Skan wybierany po jasności barwy i stały dla budynku (ozdoby, parter i cokół
+# tego samego budynku — ten sam skan). Odcień najwyżej ×1,15 średniej skanu: jaśniejsze barwy lekko przygaszone, bo w grze
+# odcień > 1 przepalał jasne ściany do płaskiej farby (właściciel: „te jasne to nie są tekstury”). Bloki 28–38 bez zmian.
+import zlib
 RYNEK_ELEWACJE = ("k_", "dl_", "pw_", "pn_", "pt_", "pz_", "pl_", "mo_", "f4_", "f6_", "f8_", "f10_", "kub_", "p5_")
+TYNKI_SKANY = {"jasne": ("medieval_wall_01", "white_rough_plaster", "preconcrete_wall_001", "rough_concrete"),
+               "srednie": ("preconcrete_wall_001", "rough_plaster_broken", "rough_plaster_03", "medieval_wall_01", "rough_concrete"),
+               "oficyny": ("rough_plaster_brick", "rough_plaster_brick_02", "rough_plaster_03")}
+SREDNIE.update({"medieval_wall_01": [.789, .693, .567], "white_rough_plaster": [.716, .71, .681], "preconcrete_wall_001": [.715, .615, .516],
+                "rough_concrete": [.723, .71, .613], "rough_plaster_broken": [.599, .494, .349], "rough_plaster_03": [.568, .502, .439],
+                "rough_plaster_brick": [.473, .41, .304], "rough_plaster_brick_02": [.503, .424, .321]})
+_DOPISKI = ("_orn", "_parter", "_bal", "_fuga", "_bon", "_cokol", "_pas", "_sufit", "_ma", "_ja", "_ml", "_tr", "_cy", "_cz", "_ka", "_pi", "_sm", "_st")
+
+
+def _skan_elewacji(k, v):
+    baza = k
+    for d in _DOPISKI:
+        if baza.endswith(d): baza = baza[: -len(d)]
+    jas = (.2126 * v["kol"][0] + .7152 * v["kol"][1] + .0722 * v["kol"][2]) / 255
+    rod = "oficyny" if "oficyna" in baza else ("jasne" if jas > .72 else "srednie")
+    t = TYNKI_SKANY[rod][zlib.crc32(baza.encode()) % len(TYNKI_SKANY[rod])]
+    sr = SREDNIE[t]; nad = max(c / 255 / a for c, a in zip(v["kol"], sr))
+    kol = [round(c * min(1.0, 1.15 / nad)) for c in v["kol"]]
+    return t, kol
+
+
 for _k, _v in P.items():
     if _k.startswith(RYNEK_ELEWACJE) and _v.get("tex") == "tynk_plamy":
-        _v["tex"] = "white_plaster_02"; _v["m"] = 3.0
+        _v["tex"], _v["kol"] = _skan_elewacji(_k, _v); _v["m"] = 2.5
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

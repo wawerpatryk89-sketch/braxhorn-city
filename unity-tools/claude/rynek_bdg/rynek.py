@@ -359,7 +359,7 @@ def spec(b, R_):
     if "spichlerz" in nz and "grodzkiej 11" in nz:
         # Grodzka 11 (24.11, IMG_2010 + Wikipedia „Grodzka Street, Bydgoszcz”: „has only three storey”): trzy kondygnacje
         # muru pruskiego (ok. 9 m do okapu), szczyt od ulicy w murze pruskim, dach dwuspadowy 58°, jeden rząd małych lukarn
-        return dict(kond=3, h_kond=2.9, parter=3.2, tynk="k_wypelnienie", cokol="cokol4", h_cokol=.4,
+        return dict(kond=3, h_kond=2.9, parter=3.2, tynk="k_wypelnienie", cokol="rk_cokol", h_cokol=.6,
                     okna=(2.3, .75, 1.0, 1.1), witryny=False, gzymsy=False, dach="kamienica", dach_mat="dachowka_03", spadek=58,
                     attyka=.15, kalenica_max=40.0, zr="ZAŁ spichlerz Grodzka 11 wg IMG_2010 (3 kondygnacje)", ozdoby=None,
                     parter_mat=None, lukarny=True, lukarny_rzedy=1, kominy=False, mur_pruski=True, dwuspad=True, szczyt_mat=None,
@@ -367,19 +367,19 @@ def spec(b, R_):
     if "spichlerz" in nz:                                             # spichrze nad Brdą: mur pruski, dach dwuspadowy 58°
         # IMG_2009 (Grodzka 8): niskie ściany podłużne (ok. 3,3 m) w murze pruskim, ogromny stromy dach z rzędami lukarn,
         # wysokie szczyty w murze pruskim
-        return dict(kond=1, h_kond=3.3, parter=3.3, tynk="k_wypelnienie", cokol="cokol4", h_cokol=.4,
+        return dict(kond=1, h_kond=3.3, parter=3.3, tynk="k_wypelnienie", cokol="rk_cokol", h_cokol=.6,
                     okna=(1.9, .7, .95, 1.2), witryny=False, gzymsy=False, dach="kamienica", dach_mat="dachowka_03", spadek=62,
                     attyka=.15, kalenica_max=40.0, zr="ZAŁ spichlerz wg zdjęć m22–m26, m33–m35", ozdoby=None, parter_mat=None,
                     lukarny=True, lukarny_rzedy=3, kominy=False, mur_pruski=True, dwuspad=True, szczyt_mat=None)
     if "katedra" in nz or "kościół" in nz:
-        return dict(kond=1, h_kond=12.0, parter=12.0, tynk="c_sredniowieczna", cokol="cokol4", h_cokol=.6, okna=(4.2, 1.5, 6.0, 2.6),
+        return dict(kond=1, h_kond=12.0, parter=12.0, tynk="c_sredniowieczna", cokol="rk_cokol", h_cokol=.8, okna=(4.2, 1.5, 6.0, 2.6),
                     witryny=False, gzymsy=False, dach="kamienica", dach_mat="dachowka_03", spadek=55, attyka=.2, kalenica_max=40.0,
                     zr="ZAŁ kościół gotycki z cegły", ozdoby=None, parter_mat=None, lukarny=False, kominy=False, szczyt_mat="c_sredniowieczna")
     if "poczta" in nz:
         tynk, rodzaj = "c_czerwona", "cegla"
     elif "urząd miasta" in nz or "opera" in nz or "lloyd" in nz:
         tynk, rodzaj = "k_bialy", "tynk"
-    sp_ = dict(kond=kond, h_kond=hk, parter=p0, tynk=tynk, cokol="cokol4", h_cokol=.6, okna=okna,
+    sp_ = dict(kond=kond, h_kond=hk, parter=p0, tynk=tynk, cokol="rk_cokol", h_cokol=.8, okna=okna,
                 witryny=bool(b.get("ulica")) or bool(b.get("dzialka")), gzymsy=True, gzyms_mat="opaska",
                 dach="plaski" if duzy else "kamienica", dach_mat=R_.choice(DACHY),
                 spadek=R_.choice((38, 42, 45, 48)), attyka=.9 if duzy else .35, kalenica_max=6.5 if P.area < 500 else 4.2, zr=zr,
