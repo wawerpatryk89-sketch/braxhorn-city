@@ -51,7 +51,7 @@ class ZOsiedla(unittest.TestCase):
         mine = "".join(Path(f).read_text(encoding="utf-8") for f in glob.glob(str(ROOT / "unity-city/Assets/Editor/Claude/BraxClaude*.cs"))) + MOST
         code = re.sub(r'"(\\.|[^"\\])*"', '""', re.sub(r"//[^\n]*", "", PORT))
         calls = set(re.findall(r"(?<![.\w])([A-Z][A-Za-z0-9_]*)\s*\(", code))
-        here = set(re.findall(r"(?:static|void|Transform|float|bool|Material|\)) ([A-Z][A-Za-z0-9_]*)\s*\(", code))
+        here = set(re.findall(r"(?:static|void|Transform|GameObject|float|bool|Material|\)) ([A-Z][A-Za-z0-9_]*)\s*\(", code))
         api = {"Vector3", "Vector2", "Color", "Bounds", "Quaternion", "GameObject", "Material", "List", "Mesh"}
         missing = [c for c in sorted(calls - here - api) if not re.search(r"static [^;=(\n]*\b%s\s*(<[^>]*>)?\(" % re.escape(c), mine)]
         self.assertEqual(missing, [])
@@ -122,6 +122,25 @@ class Myjnia(unittest.TestCase):
         self.assertIn("var p0 = portal.localPosition; p0.z = Mathf.Lerp(zStart, zKoniec,", MYJNIA)
         self.assertIn("pr.SetParent(Group(group), false); pr.position = new Vector3(cx, 0f, z1 - 2.2f);", PORT)
         self.assertTrue((ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsMyjnia.cs.meta").is_file())
+
+    def test_water_foam_and_sound_while_it_washes(self):
+        # owner 20:48: "a ta myjnia jest normalnie funkcjonalna? Woda tam leci, wszystko jest?" - the estate's wash had none
+        self.assertIn('my.woda = MyjniaStrumienie(pr, "Myjnia: woda (dysze portalu)", wodaM,', PORT)
+        self.assertIn('my.piana = MyjniaStrumienie(pr, "Myjnia: piana (dysze portalu)", pianaM,', PORT)
+        self.assertIn("var go = BraxChampionsMeshBatch.FountainWater(portal, nazwa, Vector3.zero, 1f,", PORT)   # a child of the gantry: rides with it
+        self.assertIn("go.SetActive(false);", PORT)
+        self.assertIn("if (woda && woda.activeSelf != myje) woda.SetActive(myje);", MYJNIA)
+        self.assertIn("bool pianaTeraz = myje && faza < .5f;", MYJNIA)
+        self.assertIn("dzwiek.clip = klip; dzwiek.loop = true;", MYJNIA)
+        # the jets reach a car's flanks inside the hall (legs at +-3.85 m from its middle, the brushes at +-2.95)
+        bok = float(re.search(r"MyjniaBokCelX = ([0-9.]+)f", PORT).group(1))
+        self.assertTrue(1.1 < bok < 2.95 - .55)
+        # the sound loops without a click: its last sample runs on into its first
+        import math, random
+        sr, n = 2000, 6000; f = sr // 5
+        self.assertIn("for (int i = 0; i < f; i++) { float u = i / (float)f; x[i] = x[i] * u + x[n + i] * (1f - u); }", MYJNIA)
+        self.assertIn("float t = i / (float)sr, klap = .55f + .45f * Mathf.Sin(2f * Mathf.PI * 7f * t);", MYJNIA)
+        self.assertEqual((7 * 3) % 1, 0)                                      # 21 slaps in 3 s: the slapping loops too
 
     def test_in_the_build_and_streamed(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")

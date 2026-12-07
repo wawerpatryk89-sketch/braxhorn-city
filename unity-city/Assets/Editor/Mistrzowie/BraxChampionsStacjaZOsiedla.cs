@@ -537,6 +537,13 @@ public static partial class BraxClaudeOsiedle
             my.portal = pr; my.pion = new[] { p1, p2 }; my.poziom = po;
             my.strefaSrodek = new Vector3(cx, YS, (z0 + z1) * .5f); my.strefaRozmiar = new Vector3(x1 - x0 - .6f, 3f, z1 - z0 - 1f);
             my.zStart = z1 - 2.2f; my.zKoniec = z0 + 2.2f;
+            // 7.12 (owner 20:48: "a ta myjnia jest normalnie funkcjonalna? Woda tam leci, wszystko jest?"): the estate's wash had
+            // no water and no sound - jets from the gantry's legs and beam (water on the side leaving the door, the whole
+            // cycle; foam on the door's side, on the way in), the sound made by BraxChampionsMyjnia
+            var wodaM = BraxChampionsHarbour.Surface("myjnia_woda", new Color(.88f, .94f, .97f, .24f), .05f, 0f, new Color(.22f, .24f, .26f), true);
+            var pianaM = BraxChampionsHarbour.Surface("myjnia_piana", new Color(.97f, .97f, .98f, .60f), .6f, 0f, new Color(.30f, .30f, .32f), true);
+            my.woda = MyjniaStrumienie(pr, "Myjnia: woda (dysze portalu)", wodaM, x0 + .9f - cx, x1 - .9f - cx, yH - .6f - .2f, -.35f, false);
+            my.piana = MyjniaStrumienie(pr, "Myjnia: piana (dysze portalu)", pianaM, x0 + .9f - cx, x1 - .9f - cx, yH - .6f - .2f, .35f, true);
             Debug.Log("BRAXHORN_MYJNIA portal ruchomy: szyny z " + my.zStart.ToString("F1") + "…" + my.zKoniec.ToString("F1") + ", szczotki 2 pionowe + 1 pozioma, start po wjeździe auta gracza");
         }
         StDetal("myjnia", "portal na szynach + 3 szczotki");
@@ -672,6 +679,33 @@ public static partial class BraxClaudeOsiedle
         var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = m; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
+    // the automatic wash's water (7.12, owner 20:48 "Woda tam leci?"): BraxChampionsFontanna's streams in the gantry's frame
+    // (it rides with the gantry), off until BraxChampionsMyjnia turns them on. Side jets from the inner faces of both legs at
+    // four heights onto a car's flanks (its half width ~1.25 m of the world) and one low jet to the floor each side (a
+    // splash ring where it lands); four jets down from the beam onto its roof (~1.9 m). Foam: wider, slower streaks.
+    public const float MyjniaBokCelX = 1.3f, MyjniaDachCelY = 2.0f;
+    public static readonly float[] MyjniaDyszeY = { .55f, .95f, 1.4f, 1.85f }, MyjniaDyszeGoraX = { -1.05f, -.35f, .35f, 1.05f };
+    public static int MyjniaStrumieni;
+    static GameObject MyjniaStrumienie(Transform portal, string nazwa, Material m, float lewaX, float prawaX, float belkaY, float z, bool piana)
+    {
+        var a = new List<Vector3>(); var b = new List<Vector3>(); var h = new List<float>(); var w = new List<float>(); var n = new List<int>(); var p = new List<bool>();
+        void Dysza(Vector3 od, Vector3 doP, float luk, float szer, bool plusk) { a.Add(od); b.Add(doP); h.Add(luk); w.Add(szer); n.Add(piana ? 7 : 10); p.Add(plusk); }
+        float sz = piana ? .045f : .022f;
+        foreach (int s in new[] { -1, 1 })
+        {
+            float legX = s < 0 ? lewaX + .22f : prawaX - .22f;
+            foreach (float y in MyjniaDyszeY) Dysza(new Vector3(legX, YS + y, z), new Vector3(s * MyjniaBokCelX, YS + y - .30f, z), .04f, sz, false);
+            Dysza(new Vector3(legX, YS + .30f, z), new Vector3(s * 1.5f, YS + .01f, z), .02f, sz, true);
+        }
+        foreach (float x in MyjniaDyszeGoraX) Dysza(new Vector3(x, belkaY, z), new Vector3(x * 1.15f, YS + MyjniaDachCelY, z), .01f, sz * 1.15f, false);
+        var go = BraxChampionsMeshBatch.FountainWater(portal, nazwa, Vector3.zero, 1f, a.ToArray(), b.ToArray(), h.ToArray(), w.ToArray(), n.ToArray(), p.ToArray(),
+                                                      new Vector3[0], new float[0], m);
+        go.GetComponent<BraxChampionsFontanna>().g = 9.81f * K;
+        go.SetActive(false);
+        MyjniaStrumieni += a.Count;
+        return go;
+    }
+
     // the station's plot and layout, for the city's class that places it
     public const float StacjaX0 = SX0, StacjaX1 = SX1, StacjaZ0 = SZ0, StacjaZ1 = SZ1, StacjaAsfalt = YS;
     /// <summary>the two driveways at the plot's front (x): the way in at the west, the way out at the east</summary>
@@ -687,7 +721,7 @@ public static partial class BraxClaudeOsiedle
         return CzescDlaMiasta(nazwa, przesuniecie, true, () =>
         {
             stDetale = stKraweznikiFugi = stKratki = stStudzienki = stOdplywy = stZnaki = stPunkty = stPanele = 0; stDetaleOpis.Clear();
-            szyldyObraz = szyldyBrak = 0; stacjaPlakaty = 0;
+            szyldyObraz = szyldyBrak = 0; stacjaPlakaty = 0; MyjniaStrumieni = 0;
             group = "Stacja paliw / podłoże";
             Top(Grass, SX0, SX1, SZ0, SZ1, -.02f);
             var floor = new GameObject("podłoga stacji"); floor.transform.SetParent(colliders, false);
@@ -710,7 +744,7 @@ public static partial class BraxClaudeOsiedle
             Guard("stacja: ogrodzenie tylne", StacjaOgrodzenie);
             StacjaDetale = stDetale;
             Debug.Log("MISTRZOWIE_STACJA_Z_OSIEDLA plot x " + SX0 + ".." + SX1 + " z " + SZ0 + ".." + SZ1 + " details=" + stDetale + " kerbJoints=" + stKraweznikiFugi + " grates=" + stKratki
-                      + " manholes=" + stStudzienki + " drains=" + stOdplywy + " markings=" + stZnaki + " wallPanels=" + stPanele + " signGraphics=" + szyldyObraz + " signLetters=" + szyldyBrak
+                      + " manholes=" + stStudzienki + " drains=" + stOdplywy + " markings=" + stZnaki + " wallPanels=" + stPanele + " washJets=" + MyjniaStrumieni + " signGraphics=" + szyldyObraz + " signLetters=" + szyldyBrak
                       + " [" + string.Join(", ", stDetaleOpis.Take(60)) + "]");
         });
     }
