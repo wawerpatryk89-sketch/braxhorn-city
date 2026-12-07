@@ -76,6 +76,14 @@ public static class BraxChampionsSalonAuto
     public const float ModN = 2.48f, ModE = 2.5f;                                    // the mullions: 25 bays north, 16 east
     public const float AX0 = BX0 + 14 * ModN, AZ0 = 282f;                           // the atrium: x AX0..BX1, z AZ0..BZ1 (double height)
     public const float DoorX0 = BX0 + 20 * ModN, DoorX1 = BX0 + 21 * ModN, DoorH = 3f;   // the main entrance (north): into the atrium, on the turntable's axis
+    // 7.12 (owner, APK 95, a photo of the hall: "Wszystkie takie miejsca ma być listwa na dole i tylko nie ma być tak gdzie
+    // przejście", "wszędzie dosłownie, gdzie są takie szyby, to ma być na dole listwa, tak samo na zewnątrz tego salonu też
+    // ma być listwa"): THE SKIRTING - the hall's red one (8 cm, 1.5 cm proud) - now under every glazing as well: the street
+    // glass north and east and the west glass (inside and outside, the gallery's floor too), every glass partition (a base
+    // rail under the panes: the handover room, the VIP offices, the gallery's room). Never across a door or a way through:
+    // the sliding doors, the side entrance, the partitions' door gaps, the service door in the south wall.
+    public const float ListwaH = .08f, ListwaD = .015f;
+    public const float SerwisX0 = 1095f, SerwisX1 = 1096.1f;                        // the service door in the south wall
     public const float WestGlassZ0 = 284.5f;                                         // the west side glazed from here to the north corner
     public const float GateZ0 = 266f, GateZ1 = 272f, GateH = 4.3f;                  // the handover room's gate (west)
     public const float SideZ0 = 287f, SideZ1 = 289.5f, SideH = 2.6f;               // the side entrance from the car park (west)
@@ -439,7 +447,7 @@ public static class BraxChampionsSalonAuto
         // the west and south walls: graphite ceramic outside, white plaster inside, the openings cut
         Sciana(b, true, BX0, BZ0 - .02f, WestGlassZ0, new[] { (GateZ0, GateZ1, GateH) });
         SzkloZachod(b);
-        Sciana(b, false, BZ0, BX0 + Wall, BX1, new[] { (1095f, 1096.1f, 2.2f) });
+        Sciana(b, false, BZ0, BX0 + Wall, BX1, new[] { (SerwisX0, SerwisX1, 2.2f) });
         // (23:03 review, the back: a white strip up the black box's south-west corner - the west wall's inner plaster layer's end)
         b.BoxMinMax(okladzina, BX0 - .02f, BX0 + Wall + .02f, FFL0 - .02f, Roof, BZ0 - .045f, BZ0 - .02f);
         // the service door's leaf (audit 30.11: its opening was a hole to the outside): grey steel, closed, a bar handle each side
@@ -617,6 +625,11 @@ public static class BraxChampionsSalonAuto
                 Box(szklo, u0, u1, FFL1 + .25f, top, -.02f, .02f);
             }
             Kol(u0, u1, FFL0, top);
+            // 7.12 the skirting under the pane: inside between the mullions, outside across their faces; on the gallery at
+            // its floor, on the slab band's inner face (the doors' bay has none: 'continue' above)
+            Box(ledCzerwony, u0, u1, FFL0, FFL0 + ListwaH, -.02f - ListwaD, -.02f);
+            Box(ledCzerwony, u0 - .04f, u1 + .04f, FFL0, FFL0 + ListwaH, .02f, .02f + ListwaD);
+            if (!wAtrium) Box(ledCzerwony, u0 - .04f, u1 + .04f, FFL1, FFL1 + ListwaH, -.25f - ListwaD, -.25f);
         }
         // the gallery's slab edge: a black band across the glass outside the atrium, the slab's own edge behind it
         float bandEnd = polnoc ? AX0 : AZ0;
@@ -861,9 +874,14 @@ public static class BraxChampionsSalonAuto
         // (21:00 "jakieś dodatki czerwone … listwy"): red skirtings along the hall's walls (8 cm, 1.5 cm proud) and a red line
         // where the walls meet the ceiling
         float ys = FFL1 - Slab1;
-        b.BoxMinMax(ledCzerwony, HandX1 + .2f, BX1 - Wall, y, y + .08f, BZ0 + Wall, BZ0 + Wall + .015f);                 // the south wall
+        // 7.12 (owner: no skirting where there is a way through): not across the lift nor across the service door in the
+        // south wall (it ran through both)
+        foreach (var (s0, s1) in new[] { (HandX1 + .2f, LiftX0), (LiftX1, SerwisX0 - .06f), (SerwisX1 + .06f, BX1 - Wall) })
+            b.BoxMinMax(ledCzerwony, s0, s1, y, y + ListwaH, BZ0 + Wall, BZ0 + Wall + ListwaD);                          // the south wall
         b.BoxMinMax(ledCzerwony, HandX1 + .2f, BX1 - Wall, ys - .06f, ys, BZ0 + Wall, BZ0 + Wall + .015f);
-        b.BoxMinMax(ledCzerwony, BX0 + Wall, BX0 + Wall + .015f, y, y + .08f, HandZ1 + .2f, BZ1 - Wall);                 // the west wall
+        // 7.12: the west wall's skirting ends where its glass begins (it ran on along the floor before the glass, 33 cm
+        // inside it, and across the side entrance); the glass has its own, with the entrance left open (SzkloZachod)
+        b.BoxMinMax(ledCzerwony, BX0 + Wall, BX0 + Wall + ListwaD, y, y + ListwaH, HandZ1 + .2f, WestGlassZ0);           // the west wall
         b.BoxMinMax(ledCzerwony, BX0 + Wall, BX0 + Wall + .015f, ys - .06f, ys, HandZ1 + .2f, BZ1 - Wall);
         // ---- the lounge (north-west, by the glass and the side entrance): a rug, two black leather sofas, two cognac
         // armchairs, a marble coffee table; a big plant pot
@@ -1077,12 +1095,16 @@ public static class BraxChampionsSalonAuto
             {
                 b.BoxMinMax(szklo, c - .02f, c + .02f, FFL0, yb0, u0, u1);
                 W.KolizjaMM((c - .05f) * K, (c + .05f) * K, FFL0 * K, ycR * K, u0 * K, u1 * K);
+                // 7.12 the skirting under the pane, inside and outside (never in the side entrance's bay)
+                b.BoxMinMax(ledCzerwony, c + .02f, c + .02f + ListwaD, FFL0, FFL0 + ListwaH, u0, u1);
+                b.BoxMinMax(ledCzerwony, c - .02f - ListwaD, c - .02f, FFL0, FFL0 + ListwaH, u0 - .04f, u1 + .04f);
             }
             b.BoxMinMax(szklo, c - .02f, c + .02f, yb1, ycR, u0, u1);
         }
         // the slab's band (black, both sides), the slab's own edge to the glass, the roof slab's edge outside
         b.BoxMinMax(fascia, c - .06f, c - .02f, yb0, yb1, WestGlassZ0, BZ1);
         b.BoxMinMax(fascia, c + .02f, c + .25f, yb0, yb1, WestGlassZ0, BZ1);
+        b.BoxMinMax(ledCzerwony, c + .25f, c + .25f + ListwaD, FFL1, FFL1 + ListwaH, WestGlassZ0, BZ1 - .25f);   // 7.12 the gallery's floor at the west glass
         KB(b, sufit, c + .25f, c + Wall, FFL1 - Slab1, FFL1, WestGlassZ0, BZ1);
         b.BoxMinMax(fascia, c - .06f, c + .02f, ycR, Roof, WestGlassZ0, BZ1);
     }
@@ -1103,6 +1125,9 @@ public static class BraxChampionsSalonAuto
             if (bezRam) Bx(stal, u0, u1, -.025f, .025f, y0, y0 + .05f);
             else for (int i = 0; i <= n; i++) Bx(czern, u0 + i * m - .03f, u0 + i * m + .03f, -.04f, .04f, y0, y1);
             Bx(szklo, u0, u1, -.012f, .012f, y0, y1);
+            // 7.12 the skirting: a red base rail under the panes, round the posts' feet (the door gap between the runs stays open)
+            float pol = (bezRam ? .025f : .04f) + ListwaD;
+            Bx(ledCzerwony, u0, u1, -pol, pol, y0, y0 + ListwaH);
             Kol(u0, u1, y0, y1);
         }
         if (drzwi.d1 - drzwi.d0 > .05f)

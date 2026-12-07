@@ -139,10 +139,14 @@ public static class BraxChampionsWiezowce
         bandGraphite=BraxChampionsFoundation.LibraryMetal("tower_graphite_aluminium",new Color(.13f,.135f,.14f));
         try{granite=BraxChampionsFoundation.LibraryMarble("tower_black_granite",new Color(.86f,.84f,.84f),2.0f);}
         catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI TOWER_BLACK_GRANITE "+e.Message);granite=Src("black_granite_fallback","granite_tile",1.2f,new Color(.30f,.31f,.33f),.5f);}
-        // the plaza: the neutral grey granite (granite_tile, mean 78/78/79) lifted to a light grey - no warm stone
-        plaza=Src("plaza_granite","granite_tile",2.4f,new Color(1.60f,1.60f,1.60f),.75f);
+        // 7.12 (owner, APK 95, a photo at a tower's forecourt: "tam jest chodnik, ale jakiś inny kolor jest tego chodnika, o to
+        // chodzi"): the towers' plots and forecourts were a light grey granite of their own, white in the sun beside the
+        // city's sidewalk they run into. Now the city's own sidewalk paving (the same material, so the same colour and the
+        // same stones); the grey granite only if the region's paving is not there (named for the owner).
+        plaza=AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/paving.mat");
+        if(!plaza){BraxBuildQuality.Warn("DO POPRAWKI TOWER_PLAZA_CHODNIK: brak Materials/paving.mat - plac wież w szarym granicie");plaza=Src("plaza_granite","granite_tile",2.4f,new Color(1.60f,1.60f,1.60f),.75f);}
         try{marble=BraxChampionsFoundation.LibraryMarbleWhite("tower_lobby_marble",Color.white,2.4f);marble.SetFloat("_Roughness",.25f);}
-        catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI TOWER_WHITE_MARBLE "+e.Message);marble=plaza;}
+        catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI TOWER_WHITE_MARBLE "+e.Message);marble=Src("plaza_granite","granite_tile",2.4f,new Color(1.60f,1.60f,1.60f),.75f);}
         walnut=Src("walnut","smoked_walnut_veneer",1.2f,new Color(.55f,.46f,.40f),.45f);
         // 23.11 (owner: the lobby "wygląda jakby to było doklejone"): the lift cores in light stone, as in real premium
         // lobbies (Varso, One World Trade), not a brown block behind the glass

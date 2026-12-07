@@ -147,7 +147,12 @@ class CurtainWall(unittest.TestCase):
         self.assertIn('"BRAXHORN BET",new Vector3(-10.5f,Fl+CanopyTop,edge+.10f)', SRC)
 
     def test_no_warm_stone_no_golden_light(self):
-        self.assertIn('plaza=Src("plaza_granite","granite_tile",2.4f,new Color(1.60f,1.60f,1.60f),.75f);', SRC)
+        # 7.12 (owner: "tam jest chodnik, ale jakiś inny kolor jest tego chodnika"): the city's own sidewalk paving on the
+        # towers' plots and forecourts; the grey granite only as the named fallback
+        self.assertIn('plaza=AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/paving.mat");', SRC)
+        self.assertIn('if(!plaza){BraxBuildQuality.Warn("DO POPRAWKI TOWER_PLAZA_CHODNIK', SRC)
+        self.assertIn("W.MM(plaza,-PlotHalf,PlotHalf,PlotBaseY,SiteY,-PlotHalf,PlotHalf,true);", SRC)
+        self.assertIn("W.MM(plaza,-PlotHalf,PlotHalf,PlotBaseY,SiteY,z0,z1,true);", SRC)
         self.assertNotIn("granite_tile_03", SRC)
         for r, g, b in re.findall(r"W\.Lampa\([^;]*new Color\(([0-9.]+)f,([0-9.]+)f,([0-9.]+)f\)", SRC):
             self.assertGreaterEqual(float(b), float(r), "lights must be neutral / cool white")
