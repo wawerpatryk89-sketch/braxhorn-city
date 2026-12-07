@@ -57,6 +57,9 @@ ZBUDOWANE = [
     ("OSIEDLE PÓŁNOC\n13 domków", (876.5, 1052.6, 1001.5, 1068.0), (876.5, 1052.6, 1001.5, 1068.0), "BraxChampionsOsiedlePolnoc (domki z osiedla)"),
     # 7.12 the estate's petrol station with its car wash under Arena 2's plot (layout.STACJA_SITE; the plan's plot T20 under it)
     ("STACJA\n+ MYJNIA", (255.7, 294.3, 347.0, 376.8), (255.7, 294.3, 347.0, 376.8), "BraxChampionsStacjaPaliw (stacja z osiedla)"),
+    # 7.12 the hospital and the police station copied from Miasto R1, south side of Z935 (layout.SLUZBY_SITES)
+    ("SZPITAL", (850.0, 880.9, 901.0, 918.0), None, "BraxChampionsSzpitalPolicja (z miasta R1)"),
+    ("POLICJA", (1010.0, 1036.3, 902.5, 918.0), None, "BraxChampionsSzpitalPolicja (z miasta R1)"),
 ]
 SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exteriors.py")]            # an exterior shell only
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las

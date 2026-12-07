@@ -88,6 +88,8 @@ public static class BraxChampionsPodzial
         // 7.12 (owner: the estate's houses moved into the city, "to będzie online ... musi być więcej domków"): the estate
         // north of Z935 - its street, fences and lawn one area; every villa (two finished floors, furniture, pool) its own,
         // read from 90 m (its clear glass shows the rooms), its far copy before
+        // 7.12 the hospital and the police station copied from Miasto R1 (four and three furnished floors, lifts)
+        Strefa("Mistrzowie_Szpital_Policja", "MIASTO MISTRZÓW | SZPITAL I KOMISARIAT", 150f, 280f, 60000),
         // 7.12 the estate's petrol station with its car wash (its two street mouths stay in the main scene)
         Strefa("Mistrzowie_Stacja_Paliw", "MIASTO MISTRZÓW | STACJA PALIW", 150f, 280f, 60000),
         Strefa("Mistrzowie_Osiedle_Polnoc", "MIASTO MISTRZÓW | OSIEDLE PÓŁNOC", 150f, 280f, 60000),
