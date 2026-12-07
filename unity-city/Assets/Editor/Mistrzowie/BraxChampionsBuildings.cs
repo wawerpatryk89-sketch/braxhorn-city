@@ -151,6 +151,10 @@ public static class BraxChampionsBuildings
         // Owner 7.12 18:00-18:01 ("wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i też musi dać tam tę ławkę"):
         // the estate's shelter with its bench, bin and sign at every bus stop of the city, both sides of the road
         BraxChampionsFoundation.Optional("wiaty przystanków autobusowych z osiedla (16 przystanków, obie strony)",()=>BraxChampionsWiaty.Zbuduj(null));
+        // Owner 7.12 17:56-18:05 ("te wszystkie domki ... z osiedla przenieść ... z płotami, ze wszystkim", "z tyłu gdzieś domki",
+        // "trzeba poprowadzić drogi też do nich", "perfekcyjnie zrób drogi"): 13 villas of the estate on its own street north
+        // of road Z935, east of the villa's hill - after the villas' land and the quad track (its press joins theirs)
+        BraxChampionsFoundation.Optional("osiedle domów PÓŁNOC z osiedla (13 willi, ulica, wjazd z Z935)",()=>BraxChampionsOsiedlePolnoc.Zbuduj(null));
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
         // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)

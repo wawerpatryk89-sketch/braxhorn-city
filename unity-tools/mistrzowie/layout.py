@@ -283,3 +283,18 @@ if PULS_W_SWIECIE:
 PARK_SITE=(146.9,273.9,176.2,39.1)
 PARK_REPLACES=('G2',)
 MOUTH_CUTS=MOUTH_CUTS+[PARK_SITE]
+
+# Owner 7.12.2026 17:56-18:05 ("te wszystkie domki ... z osiedla przenieść", "z tyłu gdzieś domki ... nie w środku", "trzeba
+# poprowadzić drogi też do nich", "zrób dojazd i teren zrób ... tylko perfekcyjnie zrób drogi"): OSIEDLE PÓŁNOC, the estate's
+# 13 villas on the estate's own street north of road Z935, east of the villa's hill (BraxChampionsOsiedlePolnoc). The way in:
+# a street mouth in Z935's north kerb at x 980 (the estate's 7 m carriageway - world metres, / K here - between the mouth's
+# 0.25 edging stones), then the estate's street (13.4 m with kerbs, green strips and sidewalks) across the city's lawn from
+# the sidewalk's far edge (z 952) to the region's edge (z 1000): the foundation lays nothing in those two strips.
+# Must match the C# (BraxChampionsOsiedlePolnoc.DojazdX / PolWjazdu / KrawedzZ935 / ChodnikZ / RegionZ; test_osiedle_polnoc_20261207.py).
+OSIEDLE_POLNOC_X=980.0
+_j=3.5/K+.25;_u=6.7/K
+OSIEDLE_POLNOC_STRIPS=[(OSIEDLE_POLNOC_X-_j,945.0,2*_j,7.0),(OSIEDLE_POLNOC_X-_u,952.0,2*_u,48.0)]
+_m,_c=_mouth('OSIEDLE_POLNOC',OSIEDLE_POLNOC_X-_j,OSIEDLE_POLNOC_X+_j,945.0,1)
+OSIEDLE_POLNOC_MOUTHS=[_m];OSIEDLE_POLNOC_CORNERS=_c
+DRIVE_MOUTHS=DRIVE_MOUTHS+OSIEDLE_POLNOC_MOUTHS
+MOUTH_CUTS=MOUTH_CUTS+OSIEDLE_POLNOC_STRIPS+OSIEDLE_POLNOC_CORNERS

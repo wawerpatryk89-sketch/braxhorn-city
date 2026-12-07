@@ -32,7 +32,11 @@ public static partial class BraxClaudeOsiedle
 
     public static bool ZrodlaOsiedla => Directory.Exists(Tex) && Directory.Exists(Mdl);
 
-    static Transform CzescDlaMiasta(string nazwa, Vector3 przesuniecie, Action budowa)
+    static Transform CzescDlaMiasta(string nazwa, Vector3 przesuniecie, Action budowa) => CzescDlaMiasta(nazwa, przesuniecie, false, budowa);
+
+    /// <summary>polObrotu: the part is turned half a turn round the vertical before the move (world = move - estate in x and
+    /// z): what faced north on the estate faces south in the city.</summary>
+    static Transform CzescDlaMiasta(string nazwa, Vector3 przesuniecie, bool polObrotu, Action budowa)
     {
         if (!Directory.Exists(Tex)) throw new Exception("brak tekstur osiedla (unity-tools/claude/fetch_osiedle.py)");
         Directory.CreateDirectory(Out); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -67,13 +71,18 @@ public static partial class BraxClaudeOsiedle
         }
 
         var czesc = root;
-        czesc.position = przesuniecie;
+        czesc.SetPositionAndRotation(przesuniecie, Quaternion.Euler(0f, polObrotu ? 180f : 0f, 0f));
+        float znak = polObrotu ? -1f : 1f;
         // the 3D grass: its table of world positions goes with the part
         int kepy = 0;
         foreach (var t in czesc.GetComponentsInChildren<BraxClaudeTrawa>(true))
         {
             if (!t.dane || t.dane.kepy == null) continue;
-            for (int i = 0; i < t.dane.kepy.Length; i++) { var k = t.dane.kepy[i]; k.x += przesuniecie.x; k.y += przesuniecie.z; t.dane.kepy[i] = k; }
+            for (int i = 0; i < t.dane.kepy.Length; i++)
+            {
+                var k = t.dane.kepy[i]; k.x = przesuniecie.x + znak * k.x; k.y = przesuniecie.z + znak * k.y; if (polObrotu) k.z += 180f;
+                t.dane.kepy[i] = k;
+            }
             if (t.dane.y != null) for (int i = 0; i < t.dane.y.Length; i++) t.dane.y[i] += przesuniecie.y;
             kepy += t.dane.kepy.Length; EditorUtility.SetDirty(t.dane);
         }
@@ -90,7 +99,8 @@ public static partial class BraxClaudeOsiedle
             if (kopia)
             {
                 grassMat.SetTexture("_Mask", kopia);
-                grassMat.SetVector("_MaskRect", new Vector4(MaskX0 + przesuniecie.x, MaskZ0 + przesuniecie.z, 1f / (MaskW * MaskRes), 1f / (MaskH * MaskRes)));
+                // the shader: uv = (world - rect.xy) * rect.zw; turned half a turn the estate's x / z run backwards in the world
+                grassMat.SetVector("_MaskRect", new Vector4(przesuniecie.x + znak * MaskX0, przesuniecie.z + znak * MaskZ0, znak / (MaskW * MaskRes), znak / (MaskH * MaskRes)));
                 maska = true;
             }
             else grassMat.SetFloat("_SoilMix", 0f);                                // no rings rather than another part's rings in the wrong place
@@ -100,6 +110,7 @@ public static partial class BraxClaudeOsiedle
         UwagiCzesci.Clear(); UwagiCzesci.AddRange(rep.notes);
         Debug.Log("MISTRZOWIE_Z_OSIEDLA " + nazwa + " move=" + przesuniecie.ToString("F3") + " meshes=" + rep.meshes + " triangles=" + rep.triangles
                   + " materials=" + mats.Count + " parkTrees=" + rep.parkTrees + " bushes=" + rep.bushes + " benches=" + rep.benches + " lamps=" + rep.lamps
+                  + " villas=" + rep.villas + " forSale=" + rep.forSale + " pools=" + rep.pools + " plotTrees=" + rep.plotTrees + " halfTurn=" + polObrotu
                   + " bins=" + rep.bins + " tables=" + rep.tables + " flowerBeds=" + rep.flowerBeds + " tufts3D=" + kepy + " soilMask=" + maska
                   + " notes=" + rep.notes.Count + (rep.notes.Count > 0 ? " [" + string.Join(" | ", rep.notes.Take(40)) + "]" : ""));
         root = null; colliders = null;
@@ -149,6 +160,92 @@ public static partial class BraxClaudeOsiedle
             // the 3D grass and the flowers on the lawns - last, as on the estate (after everything that takes ground)
             Guard("trawa 3D parku", () => GrassField(-polSzer + .3f, polSzer - .3f, zPoludnie + .3f, zPolnoc - .3f));
             Guard("kwiaty na trawnikach parku", () => FlowerPatches(-polSzer + .3f, polSzer - .3f, zPoludnie + .3f, zPolnoc - .3f));
+        });
+    }
+
+    // estate B's layout, for the city's classes that place it (the estate's own constants are private)
+    public const float OsiedleAxisX = AxisX, OsiedleParkZ0 = ParkZ0, OsiedleSouthZ = SouthZ, OsiedlePolX = X1, OsiedleJezdnia = Carriage;
+    public const float OsiedlePolUlicy = Carriage + Kerb + Green + Walk;                 // Half: 6.7 m
+    public const float OsiedleAsfalt = .03f;                                             // StreetX / StreetNS: the asphalt's top
+    /// <summary>plots of one row overlap by this much: two neighbours' side fences (each 0.25 m inside its plot) fall on one line</summary>
+    public const float ZakladkaDzialek = .5f;
+    /// <summary>the line where the city's own lawn ends: 2 m before the rear fences of the north row (estate z)</summary>
+    public const float LaczeOsiedla = ParkZ0 + 2f;
+
+    /// <summary>AN ESTATE OF HOUSES for the city: estate B's own street with its sidewalks, zebra and gate pillars, the
+    /// street from its gate out to zBrama (estate z: where the city's sidewalk is), the estate's stone fence round it, and
+    /// 13 villas by the estate's own Villa() - every one of the three finished kinds (interior on two floors, furniture,
+    /// pool, garage, the plate NA SPRZEDAŻ), 3 + 4 on the gate's side of the street, 6 on the far side. Built at estate B's
+    /// own coordinates; turned half a turn in the city (the gate faces south). The ground: lawn x +-polTerenu from
+    /// zapasTerenu behind the far fence to LaczeOsiedla, and under the street out to zBrama. yMiasta = the city's lawn in the
+    /// estate's heights (0.14 = its sidewalks). domy: every house's own group (its own colliders inside).</summary>
+    public static Transform OsiedleDomowDlaMiasta(string nazwa, Vector3 przesuniecie, float zBrama, float polTerenu, float zapasTerenu, float yMiasta, List<Transform> domy)
+    {
+        return CzescDlaMiasta(nazwa, przesuniecie, true, () =>
+        {
+            var wspolne = colliders;
+            // the furniture of the finished villas (the same models as on the estate; a missing one = that piece is not set)
+            offDesk = Model("metal_office_desk"); offChair = Model("dining_chair_02"); offArm = Model("modern_arm_chair_01"); offSofa = Model("sofa_02");
+            diningTable = Model("dining_table"); coffeeTable = Model("modern_coffee_table_01"); tvCabinet = Model("modern_wooden_cabinet");
+            lounge = Model("mid_century_lounge_chair"); ottoman = Model("Ottoman_01"); plantPot = Model("potted_plant_04"); planterBox = Model("planter_box_01");
+            sofaLux = Model("sofa_03"); console = Model("ClassicConsole_01"); vase = Model("ceramic_vase_02");
+            fruitBowl = Model("wooden_bowl_02"); photoFrame = Model("standing_picture_frame_02"); firePit = Model("stone_fire_pit");
+            nightstand = Model("ClassicNightstand_01"); crystalChandelier = Model("Chandelier_01");
+            offLamp = Model("modern_ceiling_lamp_01"); offShelf = Model("drawer_cabinet"); offPads = Model("office_notepads"); offBoard = Model("standing_chalkboard_01");
+            void Podloga(string co, float x0, float x1, float z0, float z1)
+            {
+                var f = new GameObject(co); f.transform.SetParent(wspolne, false); f.transform.position = new Vector3((x0 + x1) * .5f, -.15f, (z0 + z1) * .5f);
+                f.AddComponent<BoxCollider>().size = new Vector3(x1 - x0, .3f, z1 - z0);
+            }
+            // the ground: lawn (the far land is pressed under it), under the street to the city too (the foundation is cut there)
+            group = "Osiedle domów / podłoże";
+            for (float z = SouthZ - zapasTerenu; z < LaczeOsiedla - .01f; z += 34f) Top(Grass, -polTerenu, polTerenu, z, Mathf.Min(z + 34f, LaczeOsiedla), -.02f);
+            Top(Grass, AxisX - Half, AxisX + Half, LaczeOsiedla, zBrama, -.02f);
+            Podloga("podłoga osiedla", -polTerenu, polTerenu, SouthZ - zapasTerenu, LaczeOsiedla);
+            Podloga("podłoga dojazdu", AxisX - Half, AxisX + Half, LaczeOsiedla, zBrama);
+            // where the city's lawn (higher by the estate's kerb) meets the estate's: a granite edging, not air
+            group = "Osiedle domów / obrzeże";
+            BoxMinMax(KerbStone, -polTerenu, AxisX - Half, -.35f, yMiasta, LaczeOsiedla - .1f, LaczeOsiedla, false);
+            BoxMinMax(KerbStone, AxisX + Half, polTerenu, -.35f, yMiasta, LaczeOsiedla - .1f, LaczeOsiedla, false);
+            // ... and across the street's two green strips where the street starts at the city's sidewalk
+            foreach (int sd in new[] { -1, 1 })
+                BoxMinMax(KerbStone, Mathf.Min(AxisX + sd * (Carriage + Kerb), AxisX + sd * (Carriage + Kerb + Green)), Mathf.Max(AxisX + sd * (Carriage + Kerb), AxisX + sd * (Carriage + Kerb + Green)),
+                          -.35f, yMiasta, zBrama - .1f, zBrama, false);
+            // the estate's stone-and-steel fence round it (as round estate B) and the two pillars of its gate
+            group = "Osiedle domów / ogrodzenie";
+            FenceZ(SouthZ, ParkZ0 - .3f, X0 + .25f, 1.6f); FenceZ(SouthZ, ParkZ0 - .3f, X1 - .25f, 1.6f); FenceX(X0, X1, SouthZ + .25f, 1.6f);
+            foreach (float gx in new[] { AxisX - Half - .25f, AxisX + Half + .3f }) Box(Plinth, new Vector3(gx, 1.1f, ParkZ0 - .2f), new Vector3(.6f, 2.2f, .6f));
+            // the streets exactly as on estate B, the one through the gate longer: out to the city
+            group = "Osiedle domów / ulice";
+            StreetX(X0 + .6f, X1 - .6f, StreetZ, AxisX);
+            StreetNS(zBrama, StreetZ + Carriage, AxisX);
+            Zebra(AxisX - Carriage, AxisX + Carriage, StreetZ + Carriage + .2f, StreetZ + Carriage + 3.2f, true);
+            Zebra(AxisX + 9f, AxisX + 12f, StreetZ - Carriage, StreetZ + Carriage, false);
+            foreach (int sd in new[] { -1, 1 })
+                BoxMinMax(Pavers, AxisX + 8.6f, AxisX + 12.4f, 0, .14f, Mathf.Min(StreetZ + sd * (Carriage + Kerb), StreetZ + sd * (Carriage + Kerb + Green)), Mathf.Max(StreetZ + sd * (Carriage + Kerb), StreetZ + sd * (Carriage + Kerb + Green)));
+            // the houses: each in a group of its own with its own colliders (the city reads each house on approach)
+            float north = StreetZ + Half, south = StreetZ - Half; int nr = 0;
+            void Rzad(float a, float b, int ile, float front, float dir)
+            {
+                float w = (b - a + (ile - 1) * ZakladkaDzialek) / ile;
+                for (int k = 0; k < ile; k++)
+                {
+                    float u0 = a + k * (w - ZakladkaDzialek); int index = nr++;
+                    string dom = "DOM " + (index + 1).ToString("00");
+                    var gt = Group(dom); colliders = new GameObject("kolizje").transform; colliders.SetParent(gt, false);
+                    Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true));
+                    domy.Add(gt);
+                }
+                colliders = wspolne;
+            }
+            Rzad(X0 + .6f, AxisX - Half, 3, north, 1f);
+            Rzad(AxisX + Half, X1 - .6f, 4, north, 1f);
+            Rzad(X0 + .6f, X1 - .6f, 6, south, -1f);
+            colliders = wspolne;
+            Guard("korony drzew z dala od domów", PruneCrowns);
+            // the 3D grass and the flowers on the lawns inside the fences - last, as on the estate
+            Guard("trawa 3D osiedla domów", () => GrassField(X0 + .4f, X1 - .4f, SouthZ + .4f, ParkZ0 - .4f));
+            Guard("kwiaty na trawnikach osiedla domów", () => FlowerPatches(X0 + .4f, X1 - .4f, SouthZ + .4f, ParkZ0 - .4f));
         });
     }
 
@@ -229,22 +326,26 @@ public static class BraxChampionsParkCentralny
     }
 
     /// <summary>The site without the park: the city's lawn at the city's level and a floor under it.</summary>
-    static Transform Trawnik(Transform parent)
+    static Transform Trawnik(Transform parent) => TrawnikMiasta(parent, Nazwa + " | sam trawnik (parku nie zbudowano)", "park_trawnik_zastepczy", SiteX0, SiteZ0, SiteW, SiteD);
+
+    /// <summary>A rectangle cut out of the foundation (plan units) closed with the city's own lawn and a floor: what lies there
+    /// when the estate's part for it could not be built.</summary>
+    public static Transform TrawnikMiasta(Transform parent, string nazwa, string plik, float SiteX0, float SiteZ0, float SiteW, float SiteD)
     {
         const string folder = "Assets/PlayableGenerated/Mistrzowie/Park";
         Directory.CreateDirectory(folder); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        var g = new GameObject(Nazwa + " | sam trawnik (parku nie zbudowano)").transform; g.SetParent(parent, false);
+        var g = new GameObject(nazwa).transform; g.SetParent(parent, false);
         float x0 = SiteX0 * K, x1 = (SiteX0 + SiteW) * K, z0 = SiteZ0 * K, z1 = (SiteZ0 + SiteD) * K, y = ChodnikMiasta * K;
-        var mesh = new Mesh { name = "park centralny: trawnik zastępczy" };
+        var mesh = new Mesh { name = nazwa + ": trawnik zastępczy" };
         mesh.SetVertices(new List<Vector3> { new Vector3(x0, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, z0) });
         mesh.SetNormals(new List<Vector3> { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
         mesh.SetUVs(0, new List<Vector2> { new Vector2(SiteX0, SiteZ0), new Vector2(SiteX0, SiteZ0 + SiteD), new Vector2(SiteX0 + SiteW, SiteZ0 + SiteD), new Vector2(SiteX0 + SiteW, SiteZ0) });
         mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0); mesh.RecalculateBounds(); mesh.RecalculateTangents();
-        BraxZapisAssetu.Utworz(mesh, folder + "/park_trawnik_zastepczy.asset");
+        BraxZapisAssetu.Utworz(mesh, folder + "/" + plik + ".asset");
         g.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
         var lawn = AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/grass.mat");
         var r = g.gameObject.AddComponent<MeshRenderer>(); r.sharedMaterial = lawn; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        if (!lawn) BraxBuildQuality.Warn("DO POPRAWKI PARK_CENTRALNY trawnik zastępczy bez materiału trawy miasta (grass.mat)");
+        if (!lawn) BraxBuildQuality.Warn("DO POPRAWKI Z_OSIEDLA trawnik zastępczy bez materiału trawy miasta (grass.mat): " + nazwa);
         var c = new GameObject("podłoga"); c.transform.SetParent(g, false); c.transform.position = new Vector3((x0 + x1) * .5f, y - .25f, (z0 + z1) * .5f);
         c.AddComponent<BoxCollider>().size = new Vector3(x1 - x0, .5f, z1 - z0);
         return g;
@@ -298,6 +399,115 @@ public static class BraxChampionsWiaty
         if (n != miejsca.Count)
             BraxBuildQuality.Warn("DO POPRAWKI WIATY postawiono " + n + " z " + miejsca.Count + " wiat (miejsce zajęte: " + string.Join(" | ", BraxClaudeOsiedle.UwagiCzesci.Where(u => u.StartsWith("przystanek"))) + ")");
         Debug.Log("MISTRZOWIE_WIATY shelters=" + n + "/" + miejsca.Count + " stops=" + Przystanki.Length + " (both sides) offAxis=" + (OdOsi * K).ToString("F2") + " m sidewalkY=" + (ChodnikMiasta * K).ToString("F3"));
+        return g;
+    }
+}
+
+// OSIEDLE PÓŁNOC: the estate's houses in Miasto Mistrzów (owner 7.12.2026 17:56-18:05: "te wszystkie domki ... masz z osiedla
+// przenieść ... te domki z płotami, ze wszystkim", "to będzie online ... musi być więcej domków", "z tyłu gdzieś domki, albo
+// gdzieś tam na tych wzgórzach ... żeby gdzieś na środku domki nie były", "trzeba poprowadzić drogi też do nich", "zrób
+// dojazd i teren zrób ... tylko perfekcyjnie zrób drogi", the map plan_przenosin.png: "No, pasuje").
+// North of road Z935, east of the villa's hill: 13 villas on estate B's own street (BraxClaudeOsiedle.OsiedleDomowDlaMiasta),
+// turned to face the city. The way in: a street mouth in the north kerb of Z935 at x 980 (the city's kerb open, R 3 m arcs,
+// the estate's 7 m carriageway between the mouth's edging stones), then the estate's own street with kerbs, green strips
+// and sidewalks north across the city's lawn to the region's edge (z 1000) and on through the gate. Beyond the region's
+// edge the estate lies on its own lawn; the far land (BraxChampionsHorizon) is pressed under it 45 m past its fences and
+// rises round it as a bank. Every house is an area of its own (read on approach), the street, fences and lawn another.
+public static class BraxChampionsOsiedlePolnoc
+{
+    static float K => BraxClaudeOsiedle.K;
+    const string Out = "Assets/PlayableGenerated/Mistrzowie";
+    static string Folder => Out + "/Meshes/OsiedlePolnoc";
+    // plan units (layout.OSIEDLE_POLNOC_*): the street's axis on Z935, the road's north kerb, the sidewalk's far edge, the region's edge
+    public const float DojazdX = 980f, KrawedzZ935 = 945f, ChodnikZ = 952f, RegionZ = 1000f;
+    public const float ChodnikMiasta = .16f;                                             // layout.PAVING_Y
+    public const float ObrzezeWjazdu = .25f;                                             // BraxChampionsDriveMouth.Edging (plan units)
+    // metres: the estate's lawn past its fences (buried under the far land's bank), and how far the far land is pressed
+    public const float PolTerenu = 174f, ZapasTerenu = 60f, DociskZapas = 45f;
+    public const int Domow = 13;
+    public const string Nazwa = "MIASTO MISTRZÓW | OSIEDLE PÓŁNOC", NazwaDomu = "MIASTO MISTRZÓW | DOM PÓŁNOC ", NazwaWjazdu = "MIASTO MISTRZÓW | WJAZD NA OSIEDLE PÓŁNOC";
+    public static int Zbudowane;
+    /// <summary>Zbuduj added its press to BraxChampionsHorizon.Docisk (a function, not saved with the scene - the build's part 2
+    /// adds it again in its own process, BraxChampionsBuild.DociskZCzesci1)</summary>
+    public static bool DociskUstawiony;
+
+    /// <summary>half the street mouth in plan units: the estate's 7 m carriageway lies between the mouth's edging stones</summary>
+    public static float PolWjazdu => BraxClaudeOsiedle.OsiedleJezdnia / K + ObrzezeWjazdu;
+    /// <summary>the estate turned half a turn: world = this - estate (x, z); the street's axis on x 980, the line where the
+    /// city's lawn ends on the region's edge; the estate's sidewalks (0.14) on the city's sidewalk level</summary>
+    public static Vector3 Przesuniecie => new Vector3(DojazdX * K + BraxClaudeOsiedle.OsiedleAxisX, ChodnikMiasta * K - BraxClaudeOsiedle.ChodnikPrzystanku, RegionZ * K + BraxClaudeOsiedle.LaczeOsiedla);
+    /// <summary>the estate's z where its street reaches the far edge of the city's sidewalk</summary>
+    public static float BramaOsiedla => Przesuniecie.z - ChodnikZ * K;
+    /// <summary>the estate's asphalt in the world</summary>
+    public static float AsfaltY => Przesuniecie.y + BraxClaudeOsiedle.OsiedleAsfalt;
+
+    /// <summary>The far land's press (plan units, as BraxChampionsHorizon asks): under the estate and DociskZapas past its
+    /// fences the coarse land lies 1 m under the estate's lawn - its coarse triangles (up to ~33 m) never rise through the
+    /// lawn inside the fences.</summary>
+    public static float Docisk(float x, float z)
+    {
+        var p = Przesuniecie; float wx = x * K, wz = z * K;
+        if (Mathf.Abs(wx - p.x) >= BraxClaudeOsiedle.OsiedlePolX + DociskZapas) return float.PositiveInfinity;
+        if (wz <= RegionZ * K - DociskZapas || wz >= p.z - BraxClaudeOsiedle.OsiedleSouthZ + DociskZapas) return float.PositiveInfinity;
+        return (p.y - .02f - 1f) / K;
+    }
+
+    public static Transform Zbuduj(Transform parent)
+    {
+        Zbudowane = 0; DociskUstawiony = false;
+        Directory.CreateDirectory(Folder); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        float polUlicy = BraxClaudeOsiedle.OsiedlePolUlicy / K;
+        // the street mouth in Z935's north kerb: the city's own asphalt, paving and kerb; it stays in the main scene
+        var wjazd = new GameObject(NazwaWjazdu + " | ulica Z935, x 980 (owner 7.12)").transform; wjazd.SetParent(parent, false);
+        var asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
+        if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("osiedle_wjazd_asfalt", "clean_asphalt", 2.1f, Color.white);
+        var chodnik = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/paving.mat");
+        if (!chodnik) chodnik = BraxChampionsFoundation.SourceMaterial("osiedle_wjazd_chodnik", "concrete_pavement_02", 1.8f, Color.white);
+        var kraweznik = BraxChampionsPromenadeFurniture.Kerb;
+        if (!kraweznik) kraweznik = BraxChampionsFoundation.SourceMaterial("osiedle_wjazd_granit", "granite_tile_03", 1.6f, new Color(.80f, .82f, .86f));
+        BraxChampionsDriveMouth.Build(wjazd, new BraxChampionsDriveMouth.Spec
+        {
+            id = "OSIEDLE PÓŁNOC street mouth (Z935 north sidewalk)", alongX = true, edge = KrawedzZ935, dir = 1f,
+            u0 = DojazdX - PolWjazdu, u1 = DojazdX + PolWjazdu, R = 3f, depth = ChodnikZ - KrawedzZ935, topEnd = AsfaltY / K, unit = K, assetDir = Folder
+        }, asfalt, chodnik, kraweznik);
+
+        string brak = null;
+        if (!BraxClaudeOsiedle.ZrodlaOsiedla) brak = "brak źródeł osiedla (unity-tools/claude/fetch_osiedle.py nie pobrał tekstur i modeli)";
+        else
+            try { return Osiedle(parent); }
+            catch (Exception ex) { brak = ex.GetType().Name + ": " + ex.Message; }
+        // the street's strip is cut out of the city's lawn: without the estate the lawn is closed again
+        BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC " + brak + " - domków nie ma, za wjazdem z Z935 sam trawnik miasta");
+        return BraxChampionsParkCentralny.TrawnikMiasta(parent, Nazwa + " | sam trawnik (osiedla nie zbudowano)", "osiedle_polnoc_trawnik_zastepczy",
+            DojazdX - polUlicy, ChodnikZ, 2f * polUlicy, RegionZ - ChodnikZ);
+    }
+
+    static Transform Osiedle(Transform parent)
+    {
+        var d = Przesuniecie; var domy = new List<Transform>();
+        var g = BraxClaudeOsiedle.OsiedleDomowDlaMiasta(Nazwa + " (domki z osiedla, owner 7.12) | ulica, płoty, teren", d, BramaOsiedla, PolTerenu, ZapasTerenu,
+            BraxClaudeOsiedle.ChodnikPrzystanku, domy);
+        if (parent) g.SetParent(parent, true);
+        // every house a root of its own: an area of its own in the split (BraxChampionsPodzial)
+        for (int i = 0; i < domy.Count; i++)
+        {
+            domy[i].SetParent(parent, true);
+            domy[i].name = NazwaDomu + (i + 1).ToString("00") + " | willa z osiedla, wykończona w środku";
+        }
+        Zbudowane = domy.Count;
+        // the far land goes under the estate (with the villas' and the quad track's press)
+        var poprzedni = BraxChampionsHorizon.Docisk;
+        BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
+        DociskUstawiony = true;
+        foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
+            if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("bez kęp") || u.Contains("nie zaimportował"))
+                BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC " + u);
+        if (domy.Count != Domow) BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC domów " + domy.Count + " zamiast " + Domow);
+        float pol = BraxClaudeOsiedle.OsiedlePolX;
+        Debug.Log("MISTRZOWIE_OSIEDLE_POLNOC houses=" + domy.Count + " fences world x " + (d.x - pol).ToString("F1") + ".." + (d.x + pol).ToString("F1")
+                  + " z " + (d.z - BraxClaudeOsiedle.OsiedleParkZ0).ToString("F1") + ".." + (d.z - BraxClaudeOsiedle.OsiedleSouthZ).ToString("F1")
+                  + " street axis x " + (DojazdX * K).ToString("F1") + " from the sidewalk z " + (ChodnikZ * K).ToString("F1") + " asphalt y " + AsfaltY.ToString("F3")
+                  + " lawn y " + (d.y - .02f).ToString("F3") + " far_land_pressed=true (" + DociskZapas + " m past the fences)");
         return g;
     }
 }

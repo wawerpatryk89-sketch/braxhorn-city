@@ -53,6 +53,8 @@ ZBUDOWANE = [
     ("KLUB KŁADÓW", (-76, -63, 938, 1000), (-160, -30, 926, 1008), "BraxChampionsKlubKladow / TorKladow (paddock, parking)"),
     # 7.12 the estate's Park Centralny moved into the station's block (layout.PARK_SITE; the plan's plot G2 is under it)
     ("PARK\nCENTRALNY", (146.9, 323.1, 273.9, 313.0), (146.9, 323.1, 273.9, 313.0), "BraxChampionsParkCentralny (park z osiedla)"),
+    # 7.12 the estate's 13 villas north of Z935 (BraxChampionsOsiedlePolnoc: its fences; the street in from Z935 at x 980)
+    ("OSIEDLE PÓŁNOC\n13 domków", (876.5, 1052.6, 1001.5, 1068.0), (876.5, 1052.6, 1001.5, 1068.0), "BraxChampionsOsiedlePolnoc (domki z osiedla)"),
 ]
 SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exteriors.py")]            # an exterior shell only
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las

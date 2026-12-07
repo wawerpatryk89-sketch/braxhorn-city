@@ -216,7 +216,9 @@ class Docisk(unittest.TestCase):
             for n, l in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
                 if re.search(r"BraxChampionsHorizon\.Docisk\s*=", l):
                     setters.append(f.name)
-        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs"])
+        # 7.12: the estate's houses north of Z935 (BraxChampionsOsiedlePolnoc in BraxChampionsZOsiedla.cs) add their press too -
+        # carried to part 2 the same way (Czesc1.dociskOsiedlePolnoc, test_osiedle_polnoc_20261207.py)
+        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs"])
 
     def test_flags_right_after_the_press(self):
         self.assertRegex(WILLE, r"BraxChampionsHorizon\.Docisk = Docisk;[^\n]*\n\s*DociskUstawiony = true;")

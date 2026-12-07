@@ -109,10 +109,11 @@ class Przenosiny(unittest.TestCase):
 
     def test_world_addressed_data_goes_with_the_move(self):
         body = SRC.split("static Transform CzescDlaMiasta", 1)[1].split("public static Transform ParkCentralnyDlaMiasta", 1)[0]
-        self.assertIn("czesc.position = przesuniecie;", body)
-        self.assertIn("k.x += przesuniecie.x; k.y += przesuniecie.z;", body)              # the 3D grass's table (x, z)
+        self.assertIn("czesc.SetPositionAndRotation(przesuniecie, Quaternion.Euler(0f, polObrotu ? 180f : 0f, 0f));", body)
+        self.assertIn("k.x = przesuniecie.x + znak * k.x; k.y = przesuniecie.z + znak * k.y;", body)              # the 3D grass's table (x, z)
         self.assertIn("t.dane.y[i] += przesuniecie.y;", body)
-        self.assertIn('grassMat.SetVector("_MaskRect", new Vector4(MaskX0 + przesuniecie.x, MaskZ0 + przesuniecie.z,', body)
+        self.assertIn('grassMat.SetVector("_MaskRect", new Vector4(przesuniecie.x + znak * MaskX0, przesuniecie.z + znak * MaskZ0, znak / (MaskW * MaskRes), znak / (MaskH * MaskRes)));', body)
+        self.assertIn("CzescDlaMiasta(nazwa, przesuniecie, false, budowa);", SRC)                # the park is not turned
         self.assertIn("AssetDatabase.CopyAsset(MaskaZiemi, cel)", body)                   # a copy: the next part overwrites the picture
         shader = (ROOT / "unity-city/Assets/Claude/Shaders/OsiedleTrawa.shader").read_text(encoding="utf-8")
         self.assertIn("tex2D(_Mask, (w - _MaskRect.xy) * _MaskRect.zw)", shader)

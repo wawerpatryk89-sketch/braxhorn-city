@@ -85,6 +85,23 @@ public static class BraxChampionsPodzial
         // 7.12 (owner: the estate's park moved into the city): its 190 trees, benches and 3D grass are read on approach like a
         // building; the far copy keeps its lawn, alleys and fences in sight
         Strefa("Mistrzowie_Park_Centralny", "MIASTO MISTRZÓW | PARK CENTRALNY", 150f, 280f, 60000),
+        // 7.12 (owner: the estate's houses moved into the city, "to będzie online ... musi być więcej domków"): the estate
+        // north of Z935 - its street, fences and lawn one area; every villa (two finished floors, furniture, pool) its own,
+        // read from 90 m (its clear glass shows the rooms), its far copy before
+        Strefa("Mistrzowie_Osiedle_Polnoc", "MIASTO MISTRZÓW | OSIEDLE PÓŁNOC", 150f, 280f, 60000),
+        Strefa("Mistrzowie_Dom_Polnoc_01", "MIASTO MISTRZÓW | DOM PÓŁNOC 01 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_02", "MIASTO MISTRZÓW | DOM PÓŁNOC 02 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_03", "MIASTO MISTRZÓW | DOM PÓŁNOC 03 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_04", "MIASTO MISTRZÓW | DOM PÓŁNOC 04 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_05", "MIASTO MISTRZÓW | DOM PÓŁNOC 05 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_06", "MIASTO MISTRZÓW | DOM PÓŁNOC 06 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_07", "MIASTO MISTRZÓW | DOM PÓŁNOC 07 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_08", "MIASTO MISTRZÓW | DOM PÓŁNOC 08 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_09", "MIASTO MISTRZÓW | DOM PÓŁNOC 09 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_10", "MIASTO MISTRZÓW | DOM PÓŁNOC 10 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_11", "MIASTO MISTRZÓW | DOM PÓŁNOC 11 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_12", "MIASTO MISTRZÓW | DOM PÓŁNOC 12 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Polnoc_13", "MIASTO MISTRZÓW | DOM PÓŁNOC 13 ", 90f, 170f, 15000),
         // downtown towers (16.11): seen from the whole region - the far copy stays, the finished lobby loads on approach
         // 6.12 their finished lobbies (and the SKY KASYNO up in T09) as interiors of their own, read at their doors
         WnetrzeGrup("Mistrzowie_T08_Wiezowiec_Wnetrze", "T08 | ", Lobby),
