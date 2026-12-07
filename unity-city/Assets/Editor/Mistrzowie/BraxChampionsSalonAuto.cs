@@ -133,6 +133,10 @@ public static class BraxChampionsSalonAuto
                    farba = "Sapphire metallic • two-coat lacquer", kola = "wheel assembly", opis = "Roadster w szafirowym metaliku, wnętrze z koniakowej skóry. BX 10010." },
         new Auto { plik = "shooting_bx10012", paczka = PaczkaAut, nazwa = "BRAXHORN SHOOTING BRAKE", dlugosc = 4.84f, x = 1097f, z = 271.5f, yaw = 15f,
                    farba = "Vernice | smeraldo metallico", kola = "Wheel_", opis = "Sportowe kombi w szmaragdowym metaliku - cztery miejsca i bagażnik. BX 10012." },
+        // 7.12 (owner, APK 95, a photo of the HYPER: "Co to w ogóle za koła są w tych autach" - a black disc with a small
+        // star): its graphite rim (SPLIT 5; a dark metal reflects next to nothing in the hall) and the TITAN's black one
+        // (CZARNE 5) read as the tyre - only the nuts showed. Rims that are seen: the HYPER on the silver diamond-cut
+        // SPORT Y (five double spokes, as it had), the TITAN on the titanium RACING 6. The STORM's silver rim stays.
         // ---- the gallery (owner 30.11 22:46 "Zaraz ci dostarczę auta na górę"; 23:06-23:11 his new bodies, 150 000
         // triangles each, without wheels): on MiejscaPietra, on wheels made in code (the numbers: auta_tripo.py's <key>.json)
         new Auto { plik = "storm_bx10016", paczka = PaczkaAut2, nazwa = "BRAXHORN STORM", dlugosc = 4.8f, x = 1046.6f, z = 283.4f, yaw = 25f, pietro = true,
@@ -140,13 +144,13 @@ public static class BraxChampionsSalonAuto
                    znaczek = new Vector3(0f, .536f, 2.292f), znaczekN = new Vector3(0f, .726f, .688f),
                    opis = "Muscle coupé z szerokim nadwoziem, lakier morski metalik, felgi BRAXHORN 20. Robocza nazwa." },
         new Auto { plik = "hyper_bx10017", paczka = PaczkaAut2, nazwa = "BRAXHORN HYPER", dlugosc = 4.62f, x = 1058.6f, z = 282f, yaw = -25f, pietro = true,
-                   osP = 1.207f, osT = -1.411f, kolaX = .903f, kolaR = .321f, kolaS = .282f, przeswit = .064f, felga = 6, cal = 19,
+                   osP = 1.207f, osT = -1.411f, kolaX = .903f, kolaR = .321f, kolaS = .282f, przeswit = .064f, felga = 0, cal = 19,
                    znaczek = new Vector3(.001f, .324f, 2.22f), znaczekN = new Vector3(0f, .741f, .671f),
                    opis = "Hipersamochód z centralnym silnikiem, lakier ametystowy, stałe skrzydło. Robocza nazwa." },
         new Auto { plik = "titan_bx10015", paczka = PaczkaAut2, nazwa = "BRAXHORN TITAN", dlugosc = 5.4f, x = 1070.2f, z = 283.4f, yaw = 25f, pietro = true,
-                   osP = 1.753f, osT = -1.681f, kolaX = 1.071f, kolaR = .42f, kolaS = .305f, przeswit = .233f, felga = 2, cal = 21,
+                   osP = 1.753f, osT = -1.681f, kolaX = 1.071f, kolaR = .42f, kolaS = .305f, przeswit = .233f, felga = 5, cal = 21,
                    znaczek = new Vector3(0f, .739f, 2.616f), znaczekN = new Vector3(0f, .778f, .628f),
-                   opis = "Pikap z poszerzonym nadwoziem, lakier grafitowy, czarne felgi 21 cali. Robocza nazwa." },
+                   opis = "Pikap z poszerzonym nadwoziem, lakier grafitowy, felgi 21 cali w tytanie. Robocza nazwa." },
         // 5.12 (owner: "W salonie samochodów ponoć miały być tylko auta Braxhorn"): the three used cars of other makes that stood
         // before the KOMIS wall (Mustang, 918 Spyder, Challenger - the estate's collection, CC BY-NC-SA) are out of the salon;
         // the KOMIS / SKUP AUT wall stays (the board's buy-back desk). The models stay in the project (the arena's cars).

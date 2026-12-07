@@ -45,6 +45,8 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         [NonSerialized] public float odleglosc;
         [NonSerialized] public long waga;                  // its scene bundle's bytes (the content manifest; 0 = unknown)
         public bool Ciezki => waga >= CiezkiBajty;
+        /// <summary>7.12 the memory its reading is expected to take (MB): its scene bundle's size x MnoznikPamieci; 0 = unknown</summary>
+        public long KosztMb => waga > 0 ? waga * MnoznikPamieci / (1024 * 1024) : 0;
         public float Wczytaj => Ciezki ? Mathf.Min(wczytaj, CiezkiWczytaj) : wczytaj;
         public float Zwolnij => Ciezki ? Mathf.Min(zwolnij, CiezkiZwolnij) : Mathf.Min(zwolnij, wczytaj + ZapasZwolnienia);
     }
@@ -53,6 +55,15 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     // from 70 m showed its simplified far copy until the player was at it - read again from 150 m (as every building), let go
     // at 210 m; the rule "never two heavy ones at a time" and the memory budget stay
     public const float CiezkiWczytaj = 150f, CiezkiZwolnij = 210f, ZapasZwolnienia = 60f, BliskoZawsze = 25f, NiskaPamiecSekund = 30f, ZmianaWnetrza = 5f;
+    // 7.12 (owner, APK 95, moto g86 with 7393 MB: "POPRZEDNIA GRA ZAMKNĘŁA SIĘ SAMA" at x 1038 z 513 while an area was being
+    // read - the memory 1565 -> 1871 -> 2357 -> 2445 -> 2617 MB in twelve seconds, then the phone closed the game). The guard
+    // looked only at the memory BEFORE an area was read (1565 of a budget of 2957 MB: "room enough") and the gallery, read
+    // whole from 150 m, took over a gigabyte. Now the area's cost is counted before it is read: its scene bundle's size x 4
+    // (the gallery's 280 MB of bundle were at least 1050 MB of memory when the game was closed); if that does not fit, the
+    // areas farther than it go first, and if it still does not fit it waits (its far copy stands) until the player is at it.
+    // The budget itself: a third of the phone's memory (was two fifths - above what this phone gave the game).
+    public const int MnoznikPamieci = 4, BudzetLicznik = 1, BudzetMianownik = 3;
+    public const float ZapasKolejnosci = 20f;
     /// <summary>the memory budget (MB): Unity's reserved memory + the textures may take this much before areas are let go</summary>
     public static int BudzetMb { get; private set; }
     public static long PamiecMb() => (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024);
@@ -91,7 +102,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     {
         foreach (var o in obszary)
             if (o != null && !string.IsNullOrEmpty(o.scena)) { o.wczytany = SceneManager.GetSceneByName(o.scena).isLoaded; o.waga = BraxContent.SceneBytes(o.scena); }
-        BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * 2 / 5, 1200, 3600);
+        BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / BudzetMianownik, 1200, 3600);
         Application.backgroundLoadingPriority = ThreadPriority.High;      // the start: as fast as the phone reads
         var ciezkie = new System.Collections.Generic.List<string>();
         foreach (var o in obszary) if (o != null && o.Ciezki) ciezkie.Add(o.scena + " " + (o.waga / 1048576) + " MB");
@@ -171,6 +182,31 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                     doWczytania = null;
                 }
             }
+            // 7.12 THE COST BEFORE THE READING: what the area will take is counted now, not found out when it is too late
+            if (doWczytania != null && !start && !pelno)
+            {
+                long koszt = doWczytania.KosztMb;
+                if (koszt > 0 && mem + koszt > BudzetMb)
+                {
+                    if (pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }
+                    // only what is clearly farther than the area that comes makes room for it (two areas never swap back and forth)
+                    Obszar dalszy = null;
+                    foreach (var o in obszary)
+                        if (o != null && o != doWczytania && o.wczytany && !o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena) &&
+                            o.odleglosc > doWczytania.odleglosc + ZapasKolejnosci && (dalszy == null || o.odleglosc > dalszy.odleglosc)) dalszy = o;
+                    if (dalszy != null)
+                    {
+                        pilneSprzatanie = true;
+                        BraxStartLog.Etap("8 pamięć " + mem + " + " + koszt + " (" + doWczytania.scena + ") > " + BudzetMb + " MB · najpierw zwalniam " + dalszy.scena + " (" + dalszy.odleglosc.ToString("F0") + " m)", false);
+                        StartCoroutine(Zwolnij(dalszy)); return;
+                    }
+                    if (!doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze)
+                    {
+                        if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + " + " + koszt + " > " + BudzetMb + " MB · czeka " + doWczytania.scena + " (" + doWczytania.odleglosc.ToString("F0") + " m, kopia z daleka)", false); }
+                        doWczytania = null;
+                    }
+                }
+            }
             // ONE INTERIOR AT A TIME (owner 6.12: "zawsze wczytuje się ten budynek tylko, do którego chcę wejść"): the interior the
             // player walks to replaces the one he left (the one he stands in stays); a switch only when the new one is clearly
             // nearer (5 m), so two doors side by side never swap back and forth
@@ -217,6 +253,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     {
         zajety = true; Laduje++;
         float t0 = Time.realtimeSinceStartup;
+        long przed = PamiecMb();
         try
         {
             BraxContent.SceneLoad op = null;
@@ -233,7 +270,8 @@ public sealed class BraxChampionsObszary : MonoBehaviour
             {
                 Wczytane++; if (start) startGotowe++; Debug.Log("A1_OBSZAR in " + o.scena + " d=" + o.odleglosc.ToString("F0"));
                 // 5.12 the session log: an area read beside the frame-rate entries (BraxStartLog "7 KLATKI") shows what a stutter was
-                if (!start) BraxStartLog.Etap("8 obszar wczytany · " + o.scena + " · " + (Time.realtimeSinceStartup - t0).ToString("F1") + " s", false);
+                // 7.12 with what it really took beside what was expected (the next ZGŁOŚ shows whether x 4 is right)
+                if (!start) BraxStartLog.Etap("8 obszar wczytany · " + o.scena + " · " + (Time.realtimeSinceStartup - t0).ToString("F1") + " s · +" + (PamiecMb() - przed) + " MB (liczone " + o.KosztMb + " MB)", false);
             }
         }
         finally { Laduje = Mathf.Max(0, Laduje - 1); zajety = false; }

@@ -175,7 +175,8 @@ class AutaIHelikopter(unittest.TestCase):
         self.assertLess(sp.index("var car = kopia.AddComponent<BraxChampionsCar>();"), sp.index("kopia.SetActive(true);"))
         self.assertIn("BraxChampionsObszary.Trzymane.Add(gameObject.scene.name);", sp)
         self.assertIn("!Trzymane.Contains(o.scena)", src("Mistrzowie/BraxChampionsObszary.cs"))
-        self.assertIn("void Start() { for (int i = 0; i < auta.Length; i++) if (BraxGaraz.Ma(Id(i))) Dostarcz(i); }", sp)
+        # (7.12: the display cars' boxes are checked first - test_salon_kolizje_felgi_20261207)
+        self.assertIn("void Start() { KolizjeEkspozycji(); for (int i = 0; i < auta.Length; i++) if (BraxGaraz.Ma(Id(i))) Dostarcz(i); }", sp)
 
     def test_garage_keeps_them(self):
         g = src("Claude/Runtime/BraxGaraz.cs")

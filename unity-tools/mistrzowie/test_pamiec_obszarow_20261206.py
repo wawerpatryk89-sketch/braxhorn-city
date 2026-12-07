@@ -164,7 +164,9 @@ class Straznik(unittest.TestCase):
         self.assertIn("if (o != null && o != doWczytania && o.wczytany && o.Ciezki && !o.granice.Contains(p) && !Trzymane.Contains(o.scena))", OBSZ)
 
     def test_budget_from_the_phone_and_room_made_first(self):
-        self.assertIn("BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * 2 / 5, 1200, 3600);", OBSZ)
+        # 7.12: a third of the phone's memory (two fifths were above what the owner's phone gave the game)
+        self.assertIn("BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / BudzetMianownik, 1200, 3600);", OBSZ)
+        self.assertIn("public const int MnoznikPamieci = 4, BudzetLicznik = 1, BudzetMianownik = 3;", OBSZ)
         self.assertIn("(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024)", OBSZ)
         g = OBSZ[OBSZ.index("if (pelno)"):]
         # swept before the memory is read again, then the farthest area the player is not in goes, then a far one waits

@@ -88,7 +88,42 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
     void OnDisable() { BraxInterakcje.Usun(this); }
-    void Start() { for (int i = 0; i < auta.Length; i++) if (BraxGaraz.Ma(Id(i))) Dostarcz(i); }
+    void Start() { KolizjeEkspozycji(); for (int i = 0; i < auta.Length; i++) if (BraxGaraz.Ma(Id(i))) Dostarcz(i); }
+
+    // 7.12 (owner, APK 95: "Auta już stoją dobrze ale kolizji nie mają"). The build gives every display car a box collider
+    // on its root (the APK 94 build log: 11 of 11 cars placed) and nothing in the code takes it away - the cause was not
+    // found in the code. So the salon checks its cars when it comes: a car without a working box (none, switched off, a
+    // trigger, or smaller than a car) gets one round its body, and what was found goes to the owner's log (ZGŁOŚ) - the
+    // next report says whether the boxes were there.
+    public static int KolizjeByly, KolizjeDodane;
+    void KolizjeEkspozycji()
+    {
+        KolizjeByly = KolizjeDodane = 0;
+        foreach (var t in auta)
+        {
+            if (!t) continue;
+            BoxCollider dobry = null;
+            foreach (var b in t.GetComponents<BoxCollider>())
+                if (b.enabled && !b.isTrigger && b.size.x > .8f * skala && b.size.y > .5f * skala && b.size.z > 2.5f * skala) { dobry = b; break; }
+            if (dobry) { KolizjeByly++; continue; }
+            // the body's box in the car's own frame, from its renderers' own boxes (a car turned on its stand stays tight)
+            Bounds o = default; bool any = false;
+            foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var lb = r.localBounds; var m = t.worldToLocalMatrix * r.transform.localToWorldMatrix;
+                for (int k = 0; k < 8; k++)
+                {
+                    var p = m.MultiplyPoint3x4(lb.center + Vector3.Scale(lb.extents, new Vector3((k & 1) == 0 ? -1f : 1f, (k & 2) == 0 ? -1f : 1f, (k & 4) == 0 ? -1f : 1f)));
+                    if (!any) { o = new Bounds(p, Vector3.zero); any = true; } else o.Encapsulate(p);
+                }
+            }
+            if (!any) continue;
+            foreach (var b in t.GetComponents<BoxCollider>()) if (!b.isTrigger) Destroy(b);
+            var box = t.gameObject.AddComponent<BoxCollider>(); box.center = o.center; box.size = o.size;
+            KolizjeDodane++;
+        }
+        BraxStartLog.Etap("8 salon · kolizje aut na ekspozycji: były " + KolizjeByly + ", dodane " + KolizjeDodane + " z " + auta.Length, false);
+    }
 
     int Przy(Vector3 p)
     {

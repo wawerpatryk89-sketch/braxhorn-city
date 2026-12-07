@@ -128,6 +128,7 @@ public static class BraxChampionsPodzial
         SceneManager.MoveGameObjectToScene(holderGo, main);
         var holder = holderGo.AddComponent<BraxChampionsObszary>();
         var lista = new List<BraxChampionsObszary.Obszar>(); int pominiete = 0; long daleko = 0;
+        Rozpakowane = 0;
         foreach (var plan in Plany)
         {
             try
@@ -145,7 +146,7 @@ public static class BraxChampionsPodzial
         AssetDatabase.SaveAssets();
         if (!EditorSceneManager.SaveScene(main)) throw new IOException("The split exploration scene was not saved.");
         int zostalo = main.GetRootGameObjects().Sum(g => g.GetComponentsInChildren<Transform>(true).Length);
-        Debug.Log("A1_PODZIAL areas=" + lista.Count + " skipped=" + pominiete + " mainObjects=" + zostalo + " farTriangles=" + daleko +
+        Debug.Log("A1_PODZIAL areas=" + lista.Count + " skipped=" + pominiete + " mainObjects=" + zostalo + " farTriangles=" + daleko + " unpackedInstances=" + Rozpakowane +
                   " t=" + (DateTime.UtcNow - t0).TotalSeconds.ToString("F0") + " s | " + string.Join(", ", lista.Select(x => x.scena)));
         return lista.Count;
     }
@@ -293,6 +294,8 @@ public static class BraxChampionsPodzial
         return any;
     }
 
+    /// <summary>prefab instances unpacked for the split (the roots among the leaving nodes included)</summary>
+    public static int Rozpakowane;
     static BraxChampionsObszary.Obszar Wydziel(Scene main, Plan plan, List<Transform> wezly, List<(GameObject z, GameObject d, string co)> krawedzie, ref long daleko)
     {
         // 1) what must stay is taken out of the leaving subtrees (to the main scene's root); a node that itself must stay, stays
@@ -309,10 +312,16 @@ public static class BraxChampionsPodzial
                 }
         if (wezly.Count == 0) { Debug.LogWarning("A1_PODZIAL_SKIPPED " + plan.scena + ": nothing may leave"); return null; }
         // a node inside a prefab instance cannot be re-parented: its instance is unpacked (the build expands instances anyway)
+        // 7.12 (owner, APK 95: the game closed itself 150 m from the gallery; the APK 94 build log: "A1_PODZIAL_SKIPPED
+        // Mistrzowie_G1_Galeria_Wnetrze: Unity found a cross-scene reference", 46 times "<no name> is referencing G1 | GALERIA"):
+        // a node that IS an instance's root (the gallery's 46 potted plants, Prop(root, ...) = InstantiatePrefab under the
+        // building's root) kept its instance record pointing at the parent it was taken from, so the whole interior was
+        // moved back and the gallery stayed one area read whole (280 MB of bundle, over 1 GB of memory). Such a root is
+        // unpacked as well: no instance record, no reference to the building left behind.
         foreach (var w in wezly)
         {
             var poza = PrefabUtility.GetOutermostPrefabInstanceRoot(w.gameObject);
-            if (poza && poza != w.gameObject) PrefabUtility.UnpackPrefabInstance(poza, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            if (poza) { PrefabUtility.UnpackPrefabInstance(poza, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); Rozpakowane++; }
         }
         // 2) no saved reference may cross the border
         var wSrodku = new HashSet<GameObject>();
@@ -361,6 +370,8 @@ public static class BraxChampionsPodzial
             EditorSceneManager.CloseScene(part, true); SceneManager.SetActiveScene(main);
             if (kopia) UnityEngine.Object.DestroyImmediate(kopia);
             Debug.LogWarning("A1_PODZIAL_SKIPPED " + plan.scena + ": " + powod + " (moved back)");
+            // an interior that stays in its building makes the building the region's heaviest area again: named for the owner
+            if (plan.wnetrze) BraxBuildQuality.Warn("DO POPRAWKI A1_PODZIAL_WNETRZE " + plan.scena + ": wnętrze nie oddzielone od budynku (" + powod + ") - budynek wczytuje się cały");
             return null;
         }
         EditorSceneManager.CloseScene(part, true); SceneManager.SetActiveScene(main);
