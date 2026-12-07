@@ -199,6 +199,26 @@ def dzialki(budynki, PUBL, R_):
 # zdjęciach (OSM → wygląd); reszta Długiej dalej z generatora, do uzupełnienia kolejnymi zdjęciami (dok. projektu UWAGI-Z-GRY-07-12)
 _OZ0 = dict(trojkat=False, plyciny=False, lizeny=False, wykusz=False, balkon=False)
 DLUGA = {
+    # Długa 31 (IMG_3050, 3051): biały narożnik z Batorego, 4 kond., sklepy z markizami w parterze
+    "w139612974": dict(kond=4, h_kond=3.5, parter=4.3, tynk="dl_31", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, plyciny=True), zr="Długa 31 wg IMG_3050/3051"),
+    # Długa 32 (IMG_3052–3054): kremowy narożnik z Przesmykiem, 4 kond., bogate gzymsy, balkon z kutą balustradą,
+    # parter w brązowych pilastrach (kantor, sklep)
+    "w188042505": dict(kond=4, h_kond=3.6, parter=4.4, tynk="dl_32", parter_mat="dl_32_parter", witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, balkon=True), zr="Długa 32 wg IMG_3052–3054"),
+    # Długa 34 „Dom Ekonomisty” (IMG_3052–3055): zielony narożnik z Przesmykiem, 4 kond., 3 osie, białe obramienia,
+    # czarny granitowy cokół
+    "w139614964": dict(kond=4, h_kond=3.5, parter=4.2, tynk="dl_34", parter_mat=None, cokol="dl_34_cokol", h_cokol=1.0,
+                       witryny=False, ozdoby=dict(_OZ0, plyciny=True), zr="Długa 34 wg IMG_3052–3055"),
+    # Długa 36–42 (IMG_3054, 3055): biała z restauracją w czerwonobrązowym parterze, biała zdobna, ceglastoczerwona, brązowa
+    "w1442613558": dict(kond=4, h_kond=3.6, parter=4.3, tynk="dl_36", parter_mat="dl_36_parter", witryny=True,
+                        ozdoby=dict(_OZ0, trojkat=True), zr="Długa 36 wg IMG_3054/3055"),
+    "w139614933": dict(kond=4, h_kond=3.5, parter=4.2, tynk="dl_38", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, plyciny=True), zr="Długa 38 wg IMG_3054/3055"),
+    "w139614880": dict(kond=4, h_kond=3.5, parter=4.2, tynk="dl_40", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, plyciny=True), zr="Długa 40 wg IMG_3054/3055"),
+    "w139614845": dict(kond=4, h_kond=3.6, parter=4.3, tynk="dl_42", parter_mat=None, witryny=True, ozdoby=None,
+                       zr="Długa 42 wg IMG_3054/3055"),
     # Długa 33 (IMG_3056, 3058): jasnoszara kamienica, 4 kond., naczółki trójkątne nad oknami I p., płyciny, parter z witrynami kawiarni
     "w139614962": dict(kond=4, h_kond=3.7, parter=4.4, tynk="dl_33", parter_mat=None, witryny=True,
                        ozdoby=dict(_OZ0, trojkat=True, plyciny=True), zr="Długa 33 wg IMG_3056/3058"),
@@ -252,11 +272,12 @@ DLUGA = {
     # Długa 55 (IMG_3087–3088): różowobeżowa, 3 kond., lukarny z daszkami, parter z ciemnego granitu
     "w139614931": dict(kond=3, h_kond=3.5, parter=4.2, tynk="dl_55", parter_mat="dl_55_parter", witryny=True, ozdoby=None,
                        dach="kamienica", dach_mat="dachowka", spadek=40, lukarny=True, kominy=True, zr="Długa 55 wg IMG_3087/3088"),
-    # Długa 57 i sąsiad bez numeru (IMG_3087–3088): nowy apartamentowiec, 5 kond., jasnobeżowy, płaski dach
-    "w139614968": dict(kond=5, h_kond=3.1, parter=3.8, tynk="dl_57", parter_mat=None, witryny=True, ozdoby=None,
-                       dach="plaski", attyka=.6, zr="Długa 57 (apartamenty) wg IMG_3087/3088"),
-    "w139614982": dict(kond=5, h_kond=3.1, parter=3.8, tynk="dl_57", parter_mat=None, witryny=True, ozdoby=None,
-                       dach="plaski", attyka=.6, zr="Długa 57 (apartamenty) wg IMG_3087/3088"),
+    # Długa 57 i sąsiad bez numeru (IMG_3087, 3088, 3090, 3094): nowy wąski blok z jasnej cegły, 6 kond., wysokie ciemne okna,
+    # górna kondygnacja w szarej blasze, płaski dach
+    "w139614968": dict(kond=6, h_kond=3.0, parter=3.8, tynk="dl_57", parter_mat=None, witryny=True, ozdoby=None,
+                       okna=(2.4, 1.5, 2.3, .5), dach="plaski", attyka=.6, zr="Długa 57 (nowy blok) wg IMG_3087/3090/3094"),
+    "w139614982": dict(kond=6, h_kond=3.0, parter=3.8, tynk="dl_57", parter_mat=None, witryny=True, ozdoby=None,
+                       okna=(2.4, 1.5, 2.3, .5), dach="plaski", attyka=.6, zr="Długa 57 (nowy blok) wg IMG_3087/3090/3094"),
     # pierzeja południowa za Jana Kazimierza (wycinek OSM z 7.12)
     # Długa 52 = Jana Kazimierza 5 (IMG_3065–3067, 3083, 3085): sąd administracyjny, narożnik, jasnoszary, 4 kond., gładkie
     # okna w białych obramieniach, szary parter
@@ -278,6 +299,33 @@ DLUGA = {
     # Długa 62 (IMG_3088, 3089): kremowa, 3 kond., naczółki nad oknami, parter z szarego granitu (lokal do wynajęcia)
     "w139710877": dict(kond=3, h_kond=3.7, parter=4.4, tynk="dl_62", parter_mat="dl_62_parter", witryny=True,
                        ozdoby=dict(_OZ0, trojkat=True, plyciny=True), zr="Długa 62 wg IMG_3088/3089"),
+    # Długa 64 (IMG_3091–3093): beżowołososiowa, 4 kond., 3 osie, ciemnoczerwony gzyms koronujący, parter z trawertynu
+    "w1296717724": dict(kond=4, h_kond=3.4, parter=4.3, tynk="dl_64", parter_mat="dl_64_parter", witryny=True, ozdoby=None,
+                        zr="Długa 64 wg IMG_3091–3093"),
+    # Długa 66 (IMG_3091, 3092, 3094): kremowa, parter + 2 piętra + niskie poddasze z okienkami, tralkowy fryz pod II p.,
+    # kawiarnia z dużymi oknami w czarnych ramach
+    "w139710865": dict(kond=3, h_kond=3.8, parter=4.5, tynk="dl_66", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, plyciny=True), zr="Długa 66 wg IMG_3091/3092/3094"),
+    # Długa 68 (IMG_3091, 3094): szarobrązowa, 4 kond., ciężkie gzymsy, sklep z odzieżą w szarym parterze
+    "w139710940": dict(kond=4, h_kond=3.5, parter=4.3, tynk="dl_68", parter_mat="dl_68_parter", witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, lizeny=True), zr="Długa 68 wg IMG_3091/3094"),
+    # Długa 70 (IMG_3096, 3101): biała, 4 kond., naczółki, hotel
+    "w139710876": dict(kond=4, h_kond=3.4, parter=4.2, tynk="dl_70", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True), zr="Długa 70 wg IMG_3096/3101"),
+    # Długa 72 (IMG_3095, 3096, 3101): kremowa, 3 kond., cukiernia w parterze z ciemnego granitu
+    "w139710879": dict(kond=3, h_kond=3.5, parter=4.2, tynk="dl_72", parter_mat="dl_72_parter", witryny=True, ozdoby=None,
+                       zr="Długa 72 wg IMG_3095/3096/3101"),
+    # Długa 74 (IMG_3095, 3101): wąska kremowa z barokowym szczytem, 3 kond., ceglany cokół, drewniane drzwi
+    "w139710867": dict(kond=3, h_kond=3.5, parter=4.0, tynk="dl_74", parter_mat=None, cokol="dl_74_cokol", h_cokol=.8,
+                       witryny=False, ozdoby=dict(_OZ0, plyciny=True), dach="kamienica", spadek=52, lukarny=False, kominy=True,
+                       zr="Długa 74 wg IMG_3095/3101"),
+    # Długa 76 (IMG_3099, 3101): ochrowożółty narożnik z Pod Blankami, 4 kond., 8 osi, pilastry, trójkątny przyczółek
+    # w środku, lokale z witrynami
+    "w139710860": dict(kond=4, h_kond=3.6, parter=4.3, tynk="dl_76", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, lizeny=True), zr="Długa 76 wg IMG_3099/3101"),
+    # Podwale 15 (IMG_3097–3104): biały narożnik Długiej i Podwala, 4 kond., naczółki, wykusz na narożniku, apteka w parterze
+    "w139710873": dict(kond=4, h_kond=3.6, parter=4.4, tynk="dl_p15", parter_mat=None, witryny=True,
+                       ozdoby=dict(_OZ0, trojkat=True, wykusz=True), zr="Podwale 15 wg IMG_3097–3104"),
 }
 
 

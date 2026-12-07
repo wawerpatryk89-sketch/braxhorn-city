@@ -356,7 +356,7 @@ for _k, _c in (("k_zolty", [222, 196, 120]), ("k_krem", [232, 220, 190]), ("k_sz
 for _k, _c in (("dl_33", [192, 190, 186]), ("dl_35", [234, 233, 230]), ("dl_37", [228, 224, 212]), ("dl_39", [224, 220, 192]),
                ("dl_41", [232, 212, 150]), ("dl_43", [222, 150, 112]), ("dl_45", [228, 218, 190]), ("dl_47", [232, 224, 200]),
                ("dl_49", [226, 210, 196]), ("dl_51", [208, 198, 186]), ("dl_53", [200, 222, 204]), ("dl_55", [222, 200, 186]),
-               ("dl_57", [222, 212, 196]), ("dl_52", [214, 218, 220]), ("dl_54", [196, 206, 214]), ("dl_56", [232, 214, 196]),
+               ("dl_52", [214, 218, 220]), ("dl_54", [196, 206, 214]), ("dl_56", [232, 214, 196]),
                ("dl_58", [176, 182, 160]), ("dl_60", [190, 186, 140]), ("dl_62", [230, 214, 180]), ("dl_52_parter", [150, 156, 162]),
                ("dl_58_parter", [128, 140, 104]), ("dl_43_cokol", [96, 62, 56])):
     P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}   # 7.12: Długa 1:1 (IMG_3056–3089)
@@ -366,6 +366,19 @@ P["dl_47_parter"] = {"tex": "rustic_stone_wall", "m": 1.52, "kol": [222, 214, 19
 for _k, _c in (("dl_45_parter", [92, 94, 98]), ("dl_53_parter", [70, 62, 56]), ("dl_55_parter", [80, 74, 70]),
                ("dl_54_parter", [46, 56, 50]), ("dl_56_parter", [128, 64, 56]), ("dl_62_parter", [96, 98, 102])):
     P[_k] = {"tex": "granite_tile", "m": 2.3, "kol": _c, "szorst": .4}   # 7.12: polerowany granit parterów Długiej
+for _k, _c in (("dl_64", [224, 196, 172]), ("dl_66", [228, 220, 200]), ("dl_68", [150, 142, 134]), ("dl_70", [228, 228, 224]),
+               ("dl_72", [232, 220, 196]), ("dl_74", [232, 222, 200]), ("dl_76", [222, 176, 72]), ("dl_p15", [236, 236, 232])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}   # 7.12: wschodni koniec Długiej (IMG_3090–3104)
+for _k, _c in (("dl_68_parter", [110, 110, 112]), ("dl_72_parter", [88, 90, 94])):
+    P[_k] = {"tex": "granite_tile", "m": 2.3, "kol": _c, "szorst": .4}
+P["dl_64_parter"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [214, 200, 176], "szorst": .8}       # Długa 64: trawertynowy parter
+P["dl_74_cokol"] = {"tex": "red_bricks_04", "m": 1.2, "kol": [150, 78, 60], "szorst": .95}         # Długa 74: ceglany cokół
+P["dl_57"] = {"tex": "whitewashed_brick", "m": 2.0, "kol": [228, 220, 204], "szorst": .9}          # nowy blok z jasnej cegły (IMG_3090, 3094)
+for _k, _c in (("dl_31", [238, 236, 230]), ("dl_32", [224, 210, 188]), ("dl_34", [184, 196, 118]), ("dl_36", [234, 230, 220]),
+               ("dl_38", [236, 232, 222]), ("dl_40", [200, 112, 88]), ("dl_42", [168, 140, 118]), ("dl_32_parter", [110, 76, 58]),
+               ("dl_36_parter", [120, 44, 38])):
+    P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}   # 7.12: Długa przy Batorego i Przesmyku (IMG_3050–3055)
+P["dl_34_cokol"] = {"tex": "granite_tile", "m": 2.3, "kol": [40, 40, 44], "szorst": .4}            # Długa 34: czarny granitowy cokół
 # stare cegły z listy właściciela — każda w swojej barwie (kol = średnia skanu), kilka odmian, żeby nie było jednej
 for _k, (_t, _m) in {"c_czerwona": ("red_brick", 1.4), "c_sredniowieczna": ("medieval_red_brick", 2.0), "c_ceglasta": ("brick_wall_006", 3.0),
                      "c_mieszana": ("brick_wall_02", 2.0), "c_stara": ("stacked_brick_wall", 1.73), "c_bielona": ("whitewashed_brick", 2.0)}.items():
