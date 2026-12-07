@@ -43,7 +43,11 @@ OKNO_RYNKU = box(-420, Y_SZEW, 160, 160)
 # 7.12 (właściciel z gry, zrzut: Grodzka kończyła się płotem na granicy okna — „tu się droga źle kończy, możemy ją zawinąć na
 # Bernardyński most”): narożnik x 160…225, z −360…−300 (był poza grą) w oknie — Grodzka idzie dalej prawdziwymi drogami OSM
 # (w422809644, w678833670, w853855444) do Bernardyńskiej i na Most Bernardyński; hotel Grodzka 36 stoi w oknie
-PAS_WSCH = [box(160, -300, 310, -140), box(160, -360, 310, -300)]
+# 7.12 21:43 (właściciel: „tą drogę… na Bernardyński… most idzie. Jedna i druga droga… trzeba je połączyć ładnie”): pas na
+# południe od Mostu Bernardyńskiego aż do szwu z osiedlem (x 160…240, z szew…−360) — Bernardyńska idzie dalej do osiedla,
+# łączniki na szwie spinają ją z drogami osiedla (rynek.lacznik)
+PAS_WSCH_PLD = box(160, Y_SZEW, 240, -360)
+PAS_WSCH = [box(160, -300, 310, -140), box(160, -360, 310, -300), PAS_WSCH_PLD]
 OKNO = unary_union([OKNO_RYNKU] + PAS_WSCH)
 Y_LACZNIK = -344.0                                # oś ulicy łączącej wzdłuż szwu (północ budynków osiedla wystających za szew)
 SKRZYZOWANIE = (-30.0, -15.0)          # Focha × Gdańska × Jagiellońska (zdjęcia IMG_1983–1992): pasy, tory, słupki z łańcuchami
@@ -92,7 +96,7 @@ def osiedle_przy_szwie():
         I = LineString(u["linia"]).intersection(box(-1e4, y_os - 1.0, 1e4, y_os + .5))
         if I.is_empty: continue
         x = I.centroid.x + dx
-        if -415 < x < 155 and not any(Q.buffer(4.0).intersects(LineString([(x, Y_SZEW), (x, Y_LACZNIK)])) for Q in bud): konce.append(round(x, 2))
+        if (-415 < x < 155 or 162 < x < 238) and not any(Q.buffer(4.0).intersects(LineString([(x, Y_SZEW), (x, Y_LACZNIK)])) for Q in bud): konce.append(round(x, 2))
     return bud, sorted(set(konce))
 
 

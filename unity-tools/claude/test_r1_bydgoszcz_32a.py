@@ -223,16 +223,16 @@ def test_stary_rynek_podpiety_do_gry():
     assert "Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla)" in gr
     # 2.12 (właściciel 02:20: „aż do drugiego mostu”): pas wzdłuż Brdy do Mostu Bernardyńskiego — te same prostokąty
     # w generatorze (rynek.PAS_WSCH) i w granicach gry (wycięcia dookoła pasu), Brda za granicą do morza
-    for nazwa, wart in (("PasWschX1", gx + 310 * K), ("PasWschXSchodek", gx + 225 * K), ("PasWschZ0", gz - 360 * K),
+    for nazwa, wart in (("PasWschX1", gx + 310 * K), ("PasWschXSchodek", gx + 225 * K), ("PasWschZ0", gz - 360 * K), ("PasWschPdX1", gx + 240 * K),
                         ("PasWschZSchodek", gz - 300 * K), ("PasWschZ1", gz - 140 * K)):
         assert abs(liczba(nazwa) - wart) < .1, nazwa
-    for r_ in ("Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, PasWschZ0)",
+    for r_ in ("Rect.MinMaxRect(PasWschPdX1, Z1Osiedla, OsiedleX1, PasWschZ0)",
                "Rect.MinMaxRect(PasWschX1, PasWschZ0, OsiedleX1, PasWschZ1)", "Rect.MinMaxRect(RynekX1, PasWschZ1, OsiedleX1, Z1)"):
         assert r_ in gr, r_
     # 7.12 (właściciel: Grodzka „zawinąć na Bernardyński most”): narożnik x 160…225, z −360…−300 grywalny — bez wycięcia
     assert "Rect.MinMaxRect(RynekX1, PasWschZ0, PasWschXSchodek, PasWschZSchodek)," not in gr
     src = (R / "unity-tools/claude/rynek_bdg/rynek.py").read_text(encoding="utf-8")
-    assert "PAS_WSCH = [box(160, -300, 310, -140), box(160, -360, 310, -300)]" in src
+    assert "PAS_WSCH = [box(160, -300, 310, -140), box(160, -360, 310, -300), PAS_WSCH_PLD]" in src and "PAS_WSCH_PLD = box(160, Y_SZEW, 240, -360)" in src
     tw = (R / "unity-tools/claude/rynek_bdg/teren_wys.py").read_text(encoding="utf-8")
     os_m = [tuple(map(float, p_)) for p_ in re.findall(r"\((-?[\d.]+), (-?[\d.]+)\)", tw.split("BRDA_DO_MORZA = [")[1].split("]")[0])]
     os_g = [tuple(map(float, p_)) for p_ in re.findall(r"new Vector2\((-?[\d.]+)f, (-?[\d.]+)f\)", gr.split("BrdaDoMorza =")[1].split("};")[0])]

@@ -26,6 +26,7 @@ public static class BraxMiastoGranice
     // pas wzdłuż Brdy na wschód od okna Rynku — Stary Port 13–21, Bernardyńska 15, Most Bernardyński z przejściem pod mostem
     // (rynek_bdg/rynek.py: PAS_WSCH = x 160…310 m, z −300…−140 m oraz x 225…310 m, z −360…−300 m od kotwicy × K)
     public const float PasWschX1 = 72.64f, PasWschXSchodek = -37.35f, PasWschZ0 = 1015.51f, PasWschZSchodek = 1093.15f, PasWschZ1 = 1300.19f;
+    public const float PasWschPdX1 = -17.94f;   // 7.12: wschodnia krawędź pasu na południe od Mostu Bernardyńskiego (x 240 m)
     // Brda za granicą: oś koryta od końca pasu do morza (rynek_bdg/teren_wys.py: BRDA_DO_MORZA × K), pół szerokości koryta
     public static readonly Vector2[] BrdaDoMorza =
     {
@@ -73,7 +74,9 @@ public static class BraxMiastoGranice
         // 30.11: pasy lasu x −262…−152 i −100…−40 (z 126…180) i część x OsiedlePoludnieX0…−262 (z 156…180) są osiedlem
         Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta), Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla), Rect.MinMaxRect(OsiedleX1, Z1Miasta, X1, Z1),
         // 2.12: na wschód od Rynku teren za granicą poza pasem wzdłuż Brdy (PasWsch…)
-        Rect.MinMaxRect(RynekX1, Z1Osiedla, OsiedleX1, PasWschZ0),
+        // 7.12 21:43 (właściciel: „Bernardyński… jedna i druga droga… połączyć ładnie”): pas x RynekX1…PasWschPdX1 od szwu
+        // z osiedlem do PasWschZ0 GRYWALNY — Bernardyńska z Mostu Bernardyńskiego dochodzi do osiedla (rynek.PAS_WSCH_PLD)
+        Rect.MinMaxRect(PasWschPdX1, Z1Osiedla, OsiedleX1, PasWschZ0),
         // 7.12 (właściciel: „tu się droga źle kończy… zawinąć na Bernardyński most”): narożnik RynekX1…PasWschXSchodek,
         // PasWschZ0…PasWschZSchodek GRYWALNY — Grodzka dochodzi do Bernardyńskiej i Mostu Bernardyńskiego (rynek.PAS_WSCH)
         Rect.MinMaxRect(PasWschX1, PasWschZ0, OsiedleX1, PasWschZ1),
