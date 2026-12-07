@@ -41,7 +41,8 @@ class Ekran(unittest.TestCase):
     def test_buttons_and_games(self):
         for t in ('"CHYBIŁ TRAFIŁ"', '"WYCZYŚĆ"', '"ZAMKNIJ"', '"KUPUJĘ · "', '"DO KASY · "', '"DUŻY LOTEK · "', '"MAŁY LOTEK · "'):
             self.assertIn(t, KUP)
-        self.assertIn("else if (skreslone.Count < typy) skreslone.Add(n);", KUP)   # never more than the game's numbers
+        # never more than the game's numbers (7.12: the cross is heard - the pen on the paper)
+        self.assertIn("else if (skreslone.Count < typy) { skreslone.Add(n); BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Skresl, .8f, 1f + .02f * skreslone.Count); }", KUP)
         self.assertIn("bool gotowy = zostalo == 0;", KUP)                          # paid only when complete
 
     def test_receipt(self):

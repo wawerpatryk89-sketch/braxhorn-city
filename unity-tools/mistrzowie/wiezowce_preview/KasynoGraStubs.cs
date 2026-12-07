@@ -11,11 +11,12 @@ public static class BraxPortfel
 }
 public static class BraxChampionsKasynoDzwieki
 {
-    public enum D { Dzwignia, Przycisk, StopMech, StopEkran, Wygrana, WygranaDuza, Licz, Karta, Odkryj, Zetony, KulkaStuk, Kosci, Klapka, KulaLototo, Ryzyko, Przegrana, Bonus }
-    public enum P { BebnyMech, BebnyEkran, Kulka, Mieszanie, Zdrapka }
-    public const float Zasieg = 18f;
+    public enum D { Dzwignia, Przycisk, StopMech, StopEkran, Wygrana, WygranaDuza, Licz, Karta, Odkryj, Zetony, KulkaStuk, Kosci, Klapka, KulaLototo, Ryzyko, Przegrana, Bonus, Klik, Skresl, Kasa, Fanfara, Atrakcja, Blad }
+    public enum P { BebnyMech, BebnyEkran, Kulka, Mieszanie, Zdrapka, Sala }
+    public const float Zasieg = 24f;
     public static int Zagrane;
     public static void Graj(D d, Vector3 pos, float vol = 1f, float ton = 1f) { Zagrane++; }
+    public static void Ekran(D d, float vol = 1f, float ton = 1f) { Zagrane++; }
     public static void Petla(Transform host, P p, bool wlacz, float vol = 1f, float ton = 1f) { }
 }
 public static class BraxChampionsZdrapka

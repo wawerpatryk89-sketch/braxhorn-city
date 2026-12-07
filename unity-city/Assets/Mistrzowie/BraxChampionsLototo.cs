@@ -234,6 +234,8 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
     {
         var w = Z.Losuj(id);
         PolozWyniki(new int[0]); pokazId = id; wynik = w; t = od; pokaz = true; powtorka = replay; brudna = true;
+        // 7.12 the show opens with its fanfare (seen from its start, by a player in the point)
+        if (od < 1f && Blisko(Slychac)) BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Fanfara, .8f);
         // joining a running show: the balls already out are in their cups
         for (int k = 0; k < w.Length && k < cele.Length; k++)
             if (t >= Z.StartKuli(k) + Z.wyjscie + Z.toczenie) { int i = w[k] - 1; wDrodze[i] = true; wyszla[k] = true; p[i] = cele[k]; kule[i].localPosition = cele[k]; Twarz(i); }
@@ -274,7 +276,12 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
                     p[i] = Po(f, cele[k]);
                     kule[i].Rotate(Vector3.right, 720f * dt, Space.Self);
                 }
-                else { p[i] = cele[k]; wyszla[k] = true; Twarz(i); brudna = true; Debug.Log("LOTOTO_KULA " + (k + 1) + " = " + wynik[k]); }
+                else
+                {
+                    p[i] = cele[k]; wyszla[k] = true; Twarz(i); brudna = true; Debug.Log("LOTOTO_KULA " + (k + 1) + " = " + wynik[k]);
+                    // 7.12 the number is in its cup: its two bells, each ball a little higher
+                    if (kule[i]) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Ryzyko, kule[i].position, .8f, 1f + .03f * k);
+                }
                 kule[i].localPosition = p[i];
             }
             if (t >= Z.Program) { pokaz = false; brudna = true; if (beben) BraxChampionsKasynoDzwieki.Petla(beben, BraxChampionsKasynoDzwieki.P.Mieszanie, false); }
@@ -289,6 +296,7 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
             else if (!pokaz && brudna && blisko) { brudna = false; Tablicuj(); Klatka(ujecieTablica); }
         }
     }
+    public const float Slychac = 16f;                         // the show's fanfare: for a player this near the drum (metres of the point)
     bool Spokoj() { for (int i = 0; i < v.Length; i++) if (!wDrodze[i] && v[i].sqrMagnitude > 1e-4f) return false; return true; }
     bool Blisko(float m)
     {
@@ -456,7 +464,8 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
         if (naTo >= Z.maxKuponow) { blad = "NA TO LOSOWANIE MASZ JUŻ " + naTo + " KUPONÓW"; return false; }
         int cena = Z.Cena(maly);
         // 5.12 paid in cash from the player's wallet (a lottery coupon is never bought with casino chips)
-        if (!BraxPortfel.Zaplac(cena, Z.nazwa + " · kupon")) { blad = "ZA MAŁO PIENIĘDZY · MASZ " + BraxPortfel.Kwota(BraxPortfel.Stan); return false; }
+        if (!BraxPortfel.Zaplac(cena, Z.nazwa + " · kupon")) { blad = "ZA MAŁO PIENIĘDZY · MASZ " + BraxPortfel.Kwota(BraxPortfel.Stan); BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Blad, .7f); return false; }
+        BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Kasa);                // 7.12 the till and its printer
         var w = (int[])liczby.Clone(); Array.Sort(w); l.Add((id, w));
         PlayerPrefs.SetString(Z.klucz, Zasady.Zapisz(l)); PlayerPrefs.Save();
         int numer = PlayerPrefs.GetInt(Z.klucz + "_numer", 0) + 1; PlayerPrefs.SetInt(Z.klucz + "_numer", numer); PlayerPrefs.Save();
@@ -509,6 +518,8 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
                 }
                 PlayerPrefs.SetString(Z.klucz, Zasady.Zapisz(zostaja)); PlayerPrefs.Save();
                 if (suma > 0) BraxPortfel.Wplac(suma, Z.nazwa + " · wygrana (" + best + " trafień)");
+                // 7.12 the check of the coupons is heard: a win's bells (the jackpot's fanfare), or the notes of nothing won
+                BraxChampionsKasynoDzwieki.Ekran(suma <= 0 ? BraxChampionsKasynoDzwieki.D.Przegrana : kumulacja ? BraxChampionsKasynoDzwieki.D.WygranaDuza : BraxChampionsKasynoDzwieki.D.Wygrana, suma > 0 ? 1f : .6f);
                 BraxChampionsGry.Pokaz(suma > 0 ? (kumulacja ? "KUMULACJA! " + best + " TRAFIEŃ · " : "WYGRANA · " + best + " TRAFIEŃ · ") + suma + " ZŁ" : Z.nazwa + " · " + n + " KUPON(Y) BEZ WYGRANEJ · NAJWIĘCEJ TRAFIEŃ: " + best, 3.5f);
                 Debug.Log("LOTOTO_SPRAWDZENIE kupony=" + n + " trafienia_max=" + best + " wygrana=" + suma);
                 return true;

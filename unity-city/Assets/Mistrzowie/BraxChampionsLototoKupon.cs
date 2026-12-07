@@ -100,7 +100,9 @@ public sealed class BraxChampionsLototoKupon : MonoBehaviour
     {
         Pole(r, aktywny ? tlo : new Color(tlo.r * .5f + .25f, tlo.g * .5f + .25f, tlo.b * .5f + .25f, tlo.a));
         Napis(r, t, sBtn, tekst);
-        return aktywny && Event.current.type == EventType.MouseUp && r.Contains(Event.current.mousePosition);
+        if (!aktywny || Event.current.type != EventType.MouseUp || !r.Contains(Event.current.mousePosition)) return false;
+        BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Klik, .7f);          // 7.12 the coupon's buttons click
+        return true;
     }
 
     void OnGUI()
@@ -157,9 +159,10 @@ public sealed class BraxChampionsLototoKupon : MonoBehaviour
             if (sk) Krzyzyk(r, Atrament, Mathf.Max(2f, s * .0075f));
             if (Event.current.type == EventType.MouseUp && r.Contains(Event.current.mousePosition))
             {
-                if (sk) skreslone.Remove(n);
-                else if (skreslone.Count < typy) skreslone.Add(n);
-                else { blad = "MOŻESZ SKREŚLIĆ " + typy + " LICZB"; bladDo = Time.unscaledTime + 1.6f; }
+                // 7.12 the pen on the paper (a cross taken back: lower), the limit: the "not allowed" notes
+                if (sk) { skreslone.Remove(n); BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Skresl, .6f, .8f); }
+                else if (skreslone.Count < typy) { skreslone.Add(n); BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Skresl, .8f, 1f + .02f * skreslone.Count); }
+                else { blad = "MOŻESZ SKREŚLIĆ " + typy + " LICZB"; bladDo = Time.unscaledTime + 1.6f; BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Blad, .7f); }
             }
         }
         // what is left to cross

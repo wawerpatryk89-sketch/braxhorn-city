@@ -12,13 +12,24 @@ using UnityEngine;
 //  - the tables: a card dealt (the swish and the snap), a card turned, the chips put down, the roulette ball running on the
 //    track (a loop) and its clicks on the deflectors and the frets, the three dice in the dome, the money wheel's clapper;
 //  - the lottery: the drum's air and the balls in it (a loop), a ball out into the chute; a scratch card's scratching (a loop).
-// Every sound is 3D at its machine / table (heard to ~18 m), short loops only while their game runs.
+// Every sound is 3D at its machine / table (heard to Zasieg), short loops only while their game runs.
+// 7.12 (owner 23:39 "w kasynie nie ma dźwięków żadnych, nie ma dźwięków, w lotto nie ma dźwięków"): on the phone none of it
+// was heard. What was wrong in the making, and is put right here:
+//  - a casino was silent until one played: no sound of the hall at all. Now the hall has its sound (P.Sala: the far bells
+//    and the chips of a casino floor, BraxChampionsKasynoGwar) and its machines call (D.Atrakcja);
+//  - the sounds fell away as in the open air from 1.2 m, so from the walking camera (4-6 m behind Brax) they were a few
+//    hundredths of full volume - on a phone's speaker nothing. Now they are full to Pelna (3 m) and the player's own
+//    game is at his ear (BlendSwojej) while he sits at it;
+//  - the lottery point made a sound only during the draw's show: now the coupon's crosses, its buttons, the till with its
+//    printer, the check of a coupon, the show's opening and every ball's number sound (Ekran: at the ear, not in the room);
+//  - every button of a game's panel clicks (D.Klik);
+//  - the ear is the scene's AudioListener itself, not whatever camera carries the MainCamera tag.
 public static class BraxChampionsKasynoDzwieki
 {
-    public enum D { Dzwignia, Przycisk, StopMech, StopEkran, Wygrana, WygranaDuza, Licz, Karta, Odkryj, Zetony, KulkaStuk, Kosci, Klapka, KulaLototo, Ryzyko, Przegrana, Bonus }
-    public enum P { BebnyMech, BebnyEkran, Kulka, Mieszanie, Zdrapka }
+    public enum D { Dzwignia, Przycisk, StopMech, StopEkran, Wygrana, WygranaDuza, Licz, Karta, Odkryj, Zetony, KulkaStuk, Kosci, Klapka, KulaLototo, Ryzyko, Przegrana, Bonus, Klik, Skresl, Kasa, Fanfara, Atrakcja, Blad }
+    public enum P { BebnyMech, BebnyEkran, Kulka, Mieszanie, Zdrapka, Sala }
     const int SR = 22050;
-    public const float Zasieg = 18f;
+    public const float Zasieg = 24f, Pelna = 3f, PrzyUchu = 7f, BlendSwojej = .3f;
     static readonly Dictionary<D, AudioClip> klipy = new Dictionary<D, AudioClip>();
     static readonly Dictionary<P, AudioClip> petle = new Dictionary<P, AudioClip>();
     static System.Random r = new System.Random(5);
@@ -153,6 +164,70 @@ public static class BraxChampionsKasynoDzwieki
                 x = Bufor(.6f);
                 for (int i = 0; i < x.Length; i++) { float t = i / (float)SR, f = Mathf.Lerp(392f, 196f, t / .6f); x[i] = Mathf.Sin(2f * Mathf.PI * f * t) * (.7f + .3f * Mathf.Sin(t * 2f * Mathf.PI * 9f)) * Mathf.Exp(-t * 3f); }
                 return Klip("ryzyko przegrane", Norm(x, .45f));
+            case D.Klik:
+                // a panel's button under the finger: a soft tick
+                x = Bufor(.05f); Ping(x, 0f, 1900f, 140f, .6f); Ping(x, 0f, 950f, 100f, .3f); Trzask(x, 0f, .0015f, .25f);
+                return Klip("przycisk panelu", Norm(x, .4f));
+            case D.Skresl:
+            {
+                // the pen crossing a number on the coupon: two short strokes on paper
+                x = Bufor(.17f); float lp = 0f, prev = 0f;
+                for (int i = 0; i < x.Length; i++)
+                {
+                    float t = i / (float)SR, w = N(); lp += .55f * (w - lp); float hp = lp - prev; prev = lp;
+                    float e = (t < .06f ? Mathf.Sin(t / .06f * Mathf.PI) : 0f) + (t > .08f && t < .15f ? Mathf.Sin((t - .08f) / .07f * Mathf.PI) : 0f);
+                    x[i] = hp * e;
+                }
+                return Klip("kupon skreślenie", Norm(x, .45f));
+            }
+            case D.Kasa:
+            {
+                // the till: the drawer's clunk, its bell, then the printer running the receipt out and the tear
+                x = Bufor(1.55f); Ping(x, 0f, 110f, 14f, .8f); Trzask(x, 0f, .01f, .5f); Ping(x, 0f, 640f, 40f, .25f);
+                Dzwon(x, .07f, 2093f, .9f, 5f); Dzwon(x, .07f, 2637f, .5f, 6f);
+                for (float t = .5f; t < 1.3f; t += 1f / 210f)
+                {
+                    float linia = .55f + .45f * Mathf.Sign(Mathf.Sin((t - .5f) * 2f * Mathf.PI * 4.5f));        // the lines of the receipt
+                    Trzask(x, t, .0018f, .22f * linia); Ping(x, t, 2350f, 420f, .16f * linia);
+                }
+                Trzask(x, 1.36f, .07f, .45f);
+                return Klip("kasa i drukarka", Norm(x, .7f));
+            }
+            case D.Fanfara:
+            {
+                // the draw's opening on the screens: four notes up (G4 C5 E5 G5) and the chord held, a brass-like tone
+                x = Bufor(2.1f); float[] nuty = { 392f, 523.25f, 659.25f, 783.99f }; float[] akord = { 523.25f, 659.25f, 783.99f, 1046.5f };
+                for (int i = 0; i < x.Length; i++)
+                {
+                    float t = i / (float)SR, v = 0f;
+                    for (int k = 0; k < nuty.Length; k++)
+                    {
+                        float u = t - k * .16f; if (u < 0f || u > .2f) continue;
+                        float ph = 2f * Mathf.PI * nuty[k] * u, e = Mathf.Min(1f, u * 60f) * Mathf.Min(1f, (.2f - u) * 30f);
+                        v += e * (Mathf.Sin(ph) + .5f * Mathf.Sin(2f * ph) + .33f * Mathf.Sin(3f * ph) + .2f * Mathf.Sin(4f * ph));
+                    }
+                    float a = t - .66f;
+                    if (a > 0f)
+                    {
+                        float e = Mathf.Min(1f, a * 40f) * Mathf.Exp(-a * 1.5f) * Mathf.Min(1f, (2.1f - t) * 12f);
+                        foreach (var fr in akord) { float ph = 2f * Mathf.PI * fr * a; v += .5f * e * (Mathf.Sin(ph) + .5f * Mathf.Sin(2f * ph) + .33f * Mathf.Sin(3f * ph)); }
+                    }
+                    x[i] = v;
+                }
+                return Klip("lototo fanfara", Norm(x, .75f));
+            }
+            case D.Atrakcja:
+            {
+                // a machine calling for a player: a quick bell run up and down and its top note
+                x = Bufor(1.15f); float[] f = { 1046.5f, 1318.5f, 1568f, 2093f, 1568f, 1318.5f, 2093f };
+                for (int k = 0; k < f.Length; k++) Dzwon(x, k * .085f, f[k], k == f.Length - 1 ? 1f : .75f, k == f.Length - 1 ? 4f : 9f);
+                return Klip("automat woła", Norm(x, .6f));
+            }
+            case D.Blad:
+                // not allowed (too many numbers, no money): two low notes down
+                x = Bufor(.26f);
+                for (int i = 0; i < x.Length; i++) { float t = i / (float)SR, fr = t < .12f ? 440f : 330f, ph = 2f * Mathf.PI * fr * t; x[i] = (Mathf.Sin(ph) + .4f * Mathf.Sin(3f * ph)) * Mathf.Min(1f, t * 200f) * Mathf.Min(1f, (.26f - t) * 40f) * (t > .11f && t < .125f ? .2f : 1f); }
+                return Klip("nie można", Norm(x, .4f));
             case D.Bonus:
             {
                 x = Bufor(1.8f); float[] f = { 1568f, 2093f, 2637f, 3136f };
@@ -202,6 +277,22 @@ public static class BraxChampionsKasynoDzwieki
                 for (int k = 0; k < 130; k++) { float t = (float)r.NextDouble() * 2.0f; Trzask(x, t, .002f, .3f); Ping(x, t, 1500f + (float)r.NextDouble() * 1700f, 140f, .3f + (float)r.NextDouble() * .3f); }
                 return Klip("lototo mieszanie", Norm(Petla(x, .1f), .5f));
             }
+            case P.Sala:
+            {
+                // a casino floor heard from inside it: the far machines' bells (a pentatonic scatter, long tails), chips
+                // put down at the tables, a coin now and then, the room's air under it - eight seconds, turning round
+                x = Bufor(8.4f); float lp = 0f; float[] skala = { 523.25f, 587.33f, 659.25f, 783.99f, 880f, 1046.5f, 1174.7f, 1318.5f, 1568f, 1760f, 2093f };
+                for (int i = 0; i < x.Length; i++) { lp += .012f * (N() - lp); x[i] = lp * 1.1f; }
+                for (int k = 0; k < 46; k++)
+                {
+                    float t = (float)r.NextDouble() * 7.6f; float fr = skala[r.Next(skala.Length)]; float a = .10f + (float)r.NextDouble() * .16f;
+                    Ping(x, t, fr, 7f, a); Ping(x, t, fr * 2.01f, 11f, a * .4f);
+                    if (r.Next(3) == 0) { Ping(x, t + .09f, fr * 1.26f, 8f, a * .8f); Ping(x, t + .18f, fr * 1.5f, 8f, a * .8f); }      // a short run, as a machine paying
+                }
+                for (int k = 0; k < 26; k++) { float t = (float)r.NextDouble() * 8.2f; Trzask(x, t, .002f, .10f); Ping(x, t, 3400f + (float)r.NextDouble() * 1600f, 150f, .13f); Ping(x, t + .035f, 3900f, 160f, .09f); }
+                for (int k = 0; k < 9; k++) { float t = (float)r.NextDouble() * 8.1f; Ping(x, t, 4200f + (float)r.NextDouble() * 1500f, 30f, .07f); }
+                return Klip("kasyno sala", Norm(Petla(x, .4f), .5f));
+            }
             case P.Zdrapka:
             {
                 x = Bufor(.55f); float lp = 0f, prev = 0f;
@@ -219,29 +310,64 @@ public static class BraxChampionsKasynoDzwieki
     static AudioClip Klip(D d) { if (!klipy.TryGetValue(d, out var c) || !c) { c = Zrob(d); klipy[d] = c; } return c; }
     static AudioClip Klip(P p) { if (!petle.TryGetValue(p, out var c) || !c) { c = ZrobPetle(p); petle[p] = c; } return c; }
 
-    /// <summary>A sound at pos (3D), heard to Zasieg world units from the camera.</summary>
-    public static void Graj(D d, Vector3 pos, float vol = 1f, float ton = 1f)
+    // the ear: the scene's AudioListener (looked for at most once a second while there is none)
+    static AudioListener sluch; static float szukajOd = -9f;
+    public static Transform Ucho
     {
-        var kam = Camera.main; if (!kam || (kam.transform.position - pos).sqrMagnitude > Zasieg * Zasieg) return;
+        get
+        {
+            if (!sluch || !sluch.isActiveAndEnabled)
+            {
+                if (Time.unscaledTime >= szukajOd) { szukajOd = Time.unscaledTime + 1f; sluch = UnityEngine.Object.FindAnyObjectByType<AudioListener>(); }
+                if (!sluch || !sluch.isActiveAndEnabled) { var kam = Camera.main; return kam ? kam.transform : null; }
+            }
+            return sluch.transform;
+        }
+    }
+    static bool zglosil;
+    static void Zglos(D d, float odl)
+    {
+        // once a run, in the phone's log: the casino did play a sound, and what the phone's sound was set to then
+        if (zglosil) return; zglosil = true;
+        Debug.Log("KASYNO_DZWIEK pierwszy=" + d + " odleglosc=" + odl.ToString("0.0") + " glosnosc_sluchacza=" + AudioListener.volume.ToString("0.00") + " pauza=" + AudioListener.pause + " sluchacz=" + (sluch ? sluch.name : "BRAK"));
+    }
+    static void Zagraj(D d, Vector3 pos, float vol, float ton, float blend, float odl)
+    {
         var c = Klip(d); if (!c) return;
         var g = new GameObject("kasyno dźwięk"); g.transform.position = pos;
-        var s = g.AddComponent<AudioSource>(); Ustaw(s); s.clip = c; s.volume = vol; s.pitch = ton; s.Play();
+        var s = g.AddComponent<AudioSource>(); Ustaw(s); s.spatialBlend = blend; s.clip = c; s.volume = vol; s.pitch = ton; s.Play();
         UnityEngine.Object.Destroy(g, c.length / Mathf.Max(.5f, ton) + .1f);
+        Zglos(d, odl);
+    }
+
+    /// <summary>A sound at pos (3D), heard to Zasieg world units from the ear; the player's own game (he sits at it) at his ear.</summary>
+    public static void Graj(D d, Vector3 pos, float vol = 1f, float ton = 1f)
+    {
+        var ucho = Ucho; if (!ucho) return;
+        float odl2 = (ucho.position - pos).sqrMagnitude; if (odl2 > Zasieg * Zasieg) return;
+        Zagraj(d, pos, vol, ton, odl2 < PrzyUchu * PrzyUchu && BraxChampionsStanowisko.Aktywne ? BlendSwojej : 1f, Mathf.Sqrt(odl2));
+    }
+    /// <summary>A sound of the screen (a panel's button, the coupon, the till's receipt): at the ear, whatever the camera does.</summary>
+    public static void Ekran(D d, float vol = 1f, float ton = 1f)
+    {
+        var ucho = Ucho; if (!ucho) return;
+        Zagraj(d, ucho.position, vol, ton, 0f, 0f);
     }
     static void Ustaw(AudioSource s)
     {
-        s.spatialBlend = 1f; s.minDistance = 1.2f; s.maxDistance = Zasieg; s.rolloffMode = AudioRolloffMode.Custom;
+        s.spatialBlend = 1f; s.minDistance = Pelna; s.maxDistance = Zasieg; s.rolloffMode = AudioRolloffMode.Custom;
         s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Krzywa());
         s.dopplerLevel = 0f; s.priority = 140; s.playOnAwake = false;
     }
-    // the logarithmic fall of a real sound (1.2 m / distance) that reaches silence at Zasieg: Unity's own logarithmic one keeps
-    // its last level for ever, so the lottery drum would be heard faintly from the other end of the city
+    // full to Pelna, then the logarithmic fall of a real sound (Pelna / distance) that reaches silence at Zasieg: Unity's own
+    // logarithmic one keeps its last level for ever, so the lottery drum would be heard faintly from the other end of the city
     static AnimationCurve krzywa;
-    static float Glosnosc(float x) { float d = Mathf.Max(x * Zasieg, 1.2f); return Mathf.Min(1f, 1.2f / d) * (1f - x * x); }
+    static float Glosnosc(float x) { float d = Mathf.Max(x * Zasieg, Pelna); return Mathf.Min(1f, Pelna / d) * (1f - x * x); }
     static AnimationCurve Krzywa()
     {
         if (krzywa != null) return krzywa;
-        float[] xs = { 0f, .0667f, .1f, .15f, .2f, .3f, .4f, .5f, .65f, .8f, .9f, 1f };
+        float k0 = Pelna / Zasieg;                                  // where the fall begins
+        float[] xs = { 0f, k0, k0 * 1.4f, k0 * 2f, k0 * 3f, .5f, .65f, .8f, .9f, 1f };
         var k = new Keyframe[xs.Length];
         for (int i = 0; i < xs.Length; i++)
         {
@@ -267,6 +393,28 @@ public static class BraxChampionsKasynoDzwieki
         else s = t.GetComponent<AudioSource>();
         if (!s) return;
         s.volume = vol; s.pitch = ton;
+        // the player's own machine / table while he sits at it: at his ear
+        var ucho = BraxChampionsStanowisko.Aktywne ? Ucho : null;
+        s.spatialBlend = ucho && (ucho.position - host.position).sqrMagnitude < PrzyUchu * PrzyUchu ? BlendSwojej : 1f;
+        if (!s.isPlaying) s.Play();
+    }
+
+    /// <summary>The sound of a place round the listener (the casino's hall): a loop at the ear, vol 0 = stopped.</summary>
+    public static void Tlo(Transform host, P p, float vol)
+    {
+        if (!host) return;
+        string nazwa = NazwyPetli[(int)p];
+        var t = host.Find(nazwa);
+        if (vol <= 0f) { if (t) { var z = t.GetComponent<AudioSource>(); if (z && z.isPlaying) z.Stop(); } return; }
+        AudioSource s;
+        if (!t)
+        {
+            var g = new GameObject(nazwa); g.transform.SetParent(host, false);
+            s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; s.dopplerLevel = 0f; s.priority = 150; s.loop = true; s.clip = Klip(p);
+        }
+        else s = t.GetComponent<AudioSource>();
+        if (!s) return;
+        s.volume = vol;
         if (!s.isPlaying) s.Play();
     }
 }

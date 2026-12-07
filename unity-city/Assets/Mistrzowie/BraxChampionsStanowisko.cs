@@ -57,7 +57,9 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
     {
         if (inst) return inst;
         var g = new GameObject("KASYNO: stanowisko gracza (siedzi i gra)");
-        inst = g.AddComponent<BraxChampionsStanowisko>(); return inst;
+        inst = g.AddComponent<BraxChampionsStanowisko>();
+        g.AddComponent<BraxChampionsKasynoGwar>();               // 7.12 the hall's sound wherever games stand
+        return inst;
     }
 
     /// <summary>A game's seat: sitting on it opens the game i. Its height is set from where it stands.</summary>
@@ -82,6 +84,19 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         var k = Inst(); if (k.aktywne || g == null) return;
         if (!k.gracz) k.gracz = BraxChampionsGry.Gracz;
         if (k.gracz) k.Zacznij(g, i, null);
+    }
+    /// <summary>The casino games' places on the floor of p within r of it (level): the machines' stools and the tables' chairs
+    /// (7.12: the hall's sound is heard among them). Not the paid games of E1 nor the showroom's configurator.</summary>
+    public static void MiejscaGier(Vector3 p, float r, List<Vector3> automaty, List<Vector3> stoly)
+    {
+        if (!inst) return;
+        foreach (var w in inst.wpisy)
+        {
+            if (!w.seat || !Zywa(w.gra) || w.gra is IBraxStanowiskoBezKredytu || w.gra is IBraxStanowiskoGotowka) continue;
+            var d = w.seat.transform.position - p;
+            if (d.y >= PietroNad || d.y <= -PietroPod || d.x * d.x + d.z * d.z > r * r) continue;
+            (w.gra is BraxChampionsAutomaty ? automaty : stoly).Add(w.seat.transform.position);
+        }
     }
     /// <summary>WSTAŃ: the player stands up and walks on.</summary>
     public static void Wstan() { if (inst) inst.Koniec(true); }
@@ -136,6 +151,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         if (tc && tc.enabled) tc.enabled = false; else tc = null;
         symulacja = Input.simulateMouseWithTouches; Input.simulateMouseWithTouches = true;
         ui.Nowa();                                                       // the finger that pressed AKCJA lifts on the game's buttons
+        ui.klika = !(g is IBraxStanowiskoBezKredytu) && !(g is IBraxStanowiskoGotowka);   // 7.12 a casino game's buttons click
         Debug.Log("KASYNO_STANOWISKO siada " + g.Tytul(i) + (s ? " · siedzisko " + s.label : " · na stojąco"));
     }
 
@@ -250,6 +266,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         bool trzyma; Vector2 dotyk; float od;
         // a new game: a tap counts only when it was also pressed here (the finger that pressed USIĄDŹ / GRAJ lifts over the
         // ZAKRĘĆ button - it must not spin) and not in the first moment
+        public bool klika;                                               // its buttons click (the casino's games)
         public void Nowa() { trzyma = false; od = Time.unscaledTime; wymiana = false; }
         bool Gotowy => trzyma && Time.unscaledTime - od > .35f;
 
@@ -281,7 +298,9 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         {
             var e = Event.current;
             if (e.type != EventType.MouseUp || !Gotowy || !r.Contains(e.mousePosition)) return false;
-            trzyma = false; return true;
+            trzyma = false;
+            if (klika) BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Klik, .7f);
+            return true;
         }
 
         // the top bar: WSTAŃ (drawn by the caller as a button), the game's name, the credit

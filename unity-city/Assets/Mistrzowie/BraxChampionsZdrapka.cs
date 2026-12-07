@@ -93,7 +93,8 @@ public sealed class BraxChampionsZdrapka : MonoBehaviour
     void Kup(int k)
     {
         var r = Rodzaje[k];
-        if (!BraxPortfel.Zaplac(r.cena, "zdrapka · " + r.nazwa)) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return; }
+        if (!BraxPortfel.Zaplac(r.cena, "zdrapka · " + r.nazwa)) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Blad, .7f); return; }
+        BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Kasa, .8f);          // 7.12 the till
         rodzaj = k; wygrana = Losuj(r, los.NextDouble()); pola = Pola(r, wygrana, los); wynikPokazany = false;
         if (!warstwa) { warstwa = new Texture2D(TexW, TexH, TextureFormat.RGBA32, false) { name = "zdrapka warstwa", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp }; px = new Color32[TexW * TexH]; }
         // the silver layer: a brushed silver with BRAXHORN's diagonal stripes
@@ -137,10 +138,10 @@ public sealed class BraxChampionsZdrapka : MonoBehaviour
         if (wygrana > 0)
         {
             BraxPortfel.Wplac(wygrana, "zdrapka · " + r.nazwa + " · wygrana");
-            BraxChampionsKasynoDzwieki.Graj(wygrana >= r.cena * 20 ? BraxChampionsKasynoDzwieki.D.WygranaDuza : BraxChampionsKasynoDzwieki.D.Wygrana, transform.position);
+            BraxChampionsKasynoDzwieki.Ekran(wygrana >= r.cena * 20 ? BraxChampionsKasynoDzwieki.D.WygranaDuza : BraxChampionsKasynoDzwieki.D.Wygrana);
             BraxChampionsGry.Pokaz(r.nazwa + " · TRZY RAZY " + BraxPortfel.Kwota(wygrana) + " · WYGRANA!", 3.5f);
         }
-        else BraxChampionsGry.Pokaz(r.nazwa + " · TYM RAZEM BEZ WYGRANEJ", 2.4f);
+        else { BraxChampionsGry.Pokaz(r.nazwa + " · TYM RAZEM BEZ WYGRANEJ", 2.4f); BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Przegrana, .5f); }
         Debug.Log("LOTOTO_ZDRAPKA " + r.nazwa + " wygrana " + wygrana);
     }
 
@@ -168,7 +169,9 @@ public sealed class BraxChampionsZdrapka : MonoBehaviour
     {
         Pole(r, aktywny ? tlo : new Color(tlo.r * .5f + .25f, tlo.g * .5f + .25f, tlo.b * .5f + .25f, tlo.a));
         Napis(r, t, sBtn, tekst);
-        return aktywny && Event.current.type == EventType.MouseUp && r.Contains(Event.current.mousePosition);
+        if (!aktywny || Event.current.type != EventType.MouseUp || !r.Contains(Event.current.mousePosition)) return false;
+        BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Klik, .7f);          // 7.12 the buttons click
+        return true;
     }
 
     void OnGUI()

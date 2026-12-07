@@ -203,10 +203,13 @@ class Dzwieki(unittest.TestCase):
     def test_3d_and_silent_beyond_its_reach(self):
         self.assertIn("s.rolloffMode = AudioRolloffMode.Custom;", DZW)
         self.assertIn("s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Krzywa());", DZW)
-        self.assertIn("if (!kam || (kam.transform.position - pos).sqrMagnitude > Zasieg * Zasieg) return;", DZW)
-        zasieg = float(re.search(r"public const float Zasieg = ([\d.]+)f;", DZW).group(1))
-        self.assertIn("static float Glosnosc(float x) { float d = Mathf.Max(x * Zasieg, 1.2f); return Mathf.Min(1f, 1.2f / d) * (1f - x * x); }", DZW)
-        g = lambda x: min(1.0, 1.2 / max(x * zasieg, 1.2)) * (1 - x * x)
+        # 7.12 (owner "w kasynie nie ma dźwięków żadnych"): the ear is the scene's AudioListener, the sounds are full to
+        # Pelna (3 m, not 1.2 m: from the walking camera they were a few hundredths of full volume)
+        self.assertIn("float odl2 = (ucho.position - pos).sqrMagnitude; if (odl2 > Zasieg * Zasieg) return;", DZW)
+        zasieg = float(re.search(r"public const float Zasieg = ([\d.]+)f", DZW).group(1))
+        pelna = float(re.search(r"\bPelna = ([\d.]+)f", DZW).group(1))
+        self.assertIn("static float Glosnosc(float x) { float d = Mathf.Max(x * Zasieg, Pelna); return Mathf.Min(1f, Pelna / d) * (1f - x * x); }", DZW)
+        g = lambda x: min(1.0, pelna / max(x * zasieg, pelna)) * (1 - x * x)
         v = [g(i / 100) for i in range(101)]
         self.assertEqual(v[-1], 0.0)
         self.assertTrue(all(a >= b for a, b in zip(v, v[1:])))
