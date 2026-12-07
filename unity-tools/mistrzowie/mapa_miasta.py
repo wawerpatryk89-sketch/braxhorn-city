@@ -55,6 +55,8 @@ ZBUDOWANE = [
     ("PARK\nCENTRALNY", (146.9, 323.1, 273.9, 313.0), (146.9, 323.1, 273.9, 313.0), "BraxChampionsParkCentralny (park z osiedla)"),
     # 7.12 the estate's 13 villas north of Z935 (BraxChampionsOsiedlePolnoc: its fences; the street in from Z935 at x 980)
     ("OSIEDLE PÓŁNOC\n13 domków", (876.5, 1052.6, 1001.5, 1068.0), (876.5, 1052.6, 1001.5, 1068.0), "BraxChampionsOsiedlePolnoc (domki z osiedla)"),
+    # 7.12 13 more east of the region, north of the seafront villa (BraxChampionsOsiedleMorze: its fences; the street in from X1130 at z 212.5)
+    ("OSIEDLE\nNAD MORZEM\n13 domków", (1201.5, 1268.0, 139.9, 316.0), (1201.5, 1268.0, 139.9, 316.0), "BraxChampionsOsiedleMorze (domki z osiedla)"),
     # 7.12 the estate's petrol station with its car wash under Arena 2's plot (layout.STACJA_SITE; the plan's plot T20 under it)
     ("STACJA\n+ MYJNIA", (255.7, 294.3, 347.0, 376.8), (255.7, 294.3, 347.0, 376.8), "BraxChampionsStacjaPaliw (stacja z osiedla)"),
     # 7.12 the hospital and the police station copied from Miasto R1, south side of Z935 (layout.SLUZBY_SITES)

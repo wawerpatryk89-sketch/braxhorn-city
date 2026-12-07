@@ -155,6 +155,9 @@ public static class BraxChampionsBuildings
         // "trzeba poprowadzić drogi też do nich", "perfekcyjnie zrób drogi"): 13 villas of the estate on its own street north
         // of road Z935, east of the villa's hill - after the villas' land and the quad track (its press joins theirs)
         BraxChampionsFoundation.Optional("osiedle domów PÓŁNOC z osiedla (13 willi, ulica, wjazd z Z935)",()=>BraxChampionsOsiedlePolnoc.Zbuduj(null));
+        // Owner 7.12 18:03 ("zrób wzdłuż jeszcze te domki, wzdłuż tej willi nad morzem ... porób drogi", "więcej domków"): 13 more
+        // on the coast east of the city, north of the seafront villa; the way in from road X1130
+        BraxChampionsFoundation.Optional("osiedle domów NAD MORZEM z osiedla (13 willi, ulica, wjazd z X1130)",()=>BraxChampionsOsiedleMorze.Zbuduj(null));
         // Owner 7.12 17:56-18:56 ("stację benzynową z myjnią trzeba przenieść", "na środku ... stację benzynową daje z myjnią",
         // "Zrób to, co masz. Stację ..."): the estate's petrol station with its car wash on Z330's north side, under Arena 2's plot
         BraxChampionsFoundation.Optional("stacja paliw z myjnią z osiedla (Z330, pod Areną 2)",()=>BraxChampionsStacjaPaliw.Zbuduj(null));

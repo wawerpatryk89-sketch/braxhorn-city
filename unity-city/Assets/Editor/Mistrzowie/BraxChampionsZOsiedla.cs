@@ -36,8 +36,20 @@ public static partial class BraxClaudeOsiedle
 
     /// <summary>polObrotu: the part is turned half a turn round the vertical before the move (world = move - estate in x and
     /// z): what faced north on the estate faces south in the city.</summary>
-    static Transform CzescDlaMiasta(string nazwa, Vector3 przesuniecie, bool polObrotu, Action budowa)
+    static Transform CzescDlaMiasta(string nazwa, Vector3 przesuniecie, bool polObrotu, Action budowa) => CzescDlaMiasta(nazwa, przesuniecie, polObrotu ? 180f : 0f, budowa);
+
+    /// <summary>where the estate's point (x, z) lands in the world after a turn of obrot degrees round the vertical (Unity's
+    /// own sense: 90 takes the estate's north, +z, to the world's east, +x) and the move</summary>
+    public static Vector2 NaSwiat(float x, float z, float obrot, Vector3 przesuniecie)
     {
+        float r = obrot * Mathf.Deg2Rad, c = Mathf.Cos(r), sn = Mathf.Sin(r);
+        return new Vector2(przesuniecie.x + x * c + z * sn, przesuniecie.z - x * sn + z * c);
+    }
+
+    /// <summary>obrot: the part is turned by this many degrees (a multiple of 90) round the vertical before the move.</summary>
+    static Transform CzescDlaMiasta(string nazwa, Vector3 przesuniecie, float obrot, Action budowa)
+    {
+        bool polObrotu = Mathf.Abs(Mathf.DeltaAngle(obrot, 180f)) < .5f, prosto = Mathf.Abs(Mathf.DeltaAngle(obrot, 0f)) < .5f;
         if (!Directory.Exists(Tex)) throw new Exception("brak tekstur osiedla (unity-tools/claude/fetch_osiedle.py)");
         Directory.CreateDirectory(Out); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         // the generator's state as at the start of its own Apply() ...
@@ -71,8 +83,26 @@ public static partial class BraxClaudeOsiedle
         }
 
         var czesc = root;
-        czesc.SetPositionAndRotation(przesuniecie, Quaternion.Euler(0f, polObrotu ? 180f : 0f, 0f));
+        czesc.SetPositionAndRotation(przesuniecie, Quaternion.Euler(0f, obrot, 0f));
         float znak = polObrotu ? -1f : 1f;
+        // what the estate's runtime scripts keep in WORLD coordinates goes with the part: a box (its sides swap in a quarter
+        // turn) and a point
+        Bounds Przenies(Bounds b)
+        {
+            var c = NaSwiat(b.center.x, b.center.z, obrot, przesuniecie);
+            bool cwierc = !prosto && !polObrotu;
+            return new Bounds(new Vector3(c.x, b.center.y + przesuniecie.y, c.y), cwierc ? new Vector3(b.size.z, b.size.y, b.size.x) : b.size);
+        }
+        Vector3 PrzeniesPunkt(Vector3 v) { var c = NaSwiat(v.x, v.z, obrot, przesuniecie); return new Vector3(c.x, v.y + przesuniecie.y, c.y); }
+        int pudla = 0;
+        foreach (var g in czesc.GetComponentsInChildren<BraxClaudeGrajek>(true)) { g.dom = Przenies(g.dom); pudla++; }
+        foreach (var g in czesc.GetComponentsInChildren<BraxClaudeMuzyka>(true))
+        {
+            g.wnetrze = Przenies(g.wnetrze); pudla++;
+            if (g.glosniki != null) for (int i = 0; i < g.glosniki.Length; i++) g.glosniki[i] = PrzeniesPunkt(g.glosniki[i]);
+        }
+        foreach (var g in czesc.GetComponentsInChildren<BraxClaudeZasiegWnetrza>(true))
+            if (g.sale != null) for (int i = 0; i < g.sale.Length; i++) { g.sale[i] = Przenies(g.sale[i]); pudla++; }
         // the 3D grass: its table of world positions goes with the part
         int kepy = 0;
         foreach (var t in czesc.GetComponentsInChildren<BraxClaudeTrawa>(true))
@@ -80,7 +110,7 @@ public static partial class BraxClaudeOsiedle
             if (!t.dane || t.dane.kepy == null) continue;
             for (int i = 0; i < t.dane.kepy.Length; i++)
             {
-                var k = t.dane.kepy[i]; k.x = przesuniecie.x + znak * k.x; k.y = przesuniecie.z + znak * k.y; if (polObrotu) k.z += 180f;
+                var k = t.dane.kepy[i]; var w = NaSwiat(k.x, k.y, obrot, przesuniecie); k.x = w.x; k.y = w.y; k.z += obrot;
                 t.dane.kepy[i] = k;
             }
             if (t.dane.y != null) for (int i = 0; i < t.dane.y.Length; i++) t.dane.y[i] += przesuniecie.y;
@@ -96,7 +126,8 @@ public static partial class BraxClaudeOsiedle
                 string cel = BraxZapisAssetu.Wolna(Out + "/maska_ziemi_miasto_" + CzesciMiasta + ".png");
                 if (AssetDatabase.CopyAsset(MaskaZiemi, cel)) kopia = AssetDatabase.LoadAssetAtPath<Texture2D>(cel);
             }
-            if (kopia)
+            // the mask is addressed along the world's own x and z: it can follow a half turn, not a quarter turn
+            if (kopia && (prosto || polObrotu))
             {
                 grassMat.SetTexture("_Mask", kopia);
                 // the shader: uv = (world - rect.xy) * rect.zw; turned half a turn the estate's x / z run backwards in the world
@@ -110,7 +141,7 @@ public static partial class BraxClaudeOsiedle
         UwagiCzesci.Clear(); UwagiCzesci.AddRange(rep.notes);
         Debug.Log("MISTRZOWIE_Z_OSIEDLA " + nazwa + " move=" + przesuniecie.ToString("F3") + " meshes=" + rep.meshes + " triangles=" + rep.triangles
                   + " materials=" + mats.Count + " parkTrees=" + rep.parkTrees + " bushes=" + rep.bushes + " benches=" + rep.benches + " lamps=" + rep.lamps
-                  + " villas=" + rep.villas + " forSale=" + rep.forSale + " pools=" + rep.pools + " plotTrees=" + rep.plotTrees + " halfTurn=" + polObrotu
+                  + " villas=" + rep.villas + " forSale=" + rep.forSale + " pools=" + rep.pools + " plotTrees=" + rep.plotTrees + " turn=" + obrot + " worldBoxesMoved=" + pudla
                   + " bins=" + rep.bins + " tables=" + rep.tables + " flowerBeds=" + rep.flowerBeds + " tufts3D=" + kepy + " soilMask=" + maska
                   + " notes=" + rep.notes.Count + (rep.notes.Count > 0 ? " [" + string.Join(" | ", rep.notes.Take(40)) + "]" : ""));
         root = null; colliders = null;
@@ -178,10 +209,13 @@ public static partial class BraxClaudeOsiedle
     /// pool, garage, the plate NA SPRZEDAŻ), 3 + 4 on the gate's side of the street, 6 on the far side. Built at estate B's
     /// own coordinates; turned half a turn in the city (the gate faces south). The ground: lawn x +-polTerenu from
     /// zapasTerenu behind the far fence to LaczeOsiedla, and under the street out to zBrama. yMiasta = the city's lawn in the
-    /// estate's heights (0.14 = its sidewalks). domy: every house's own group (its own colliders inside).</summary>
-    public static Transform OsiedleDomowDlaMiasta(string nazwa, Vector3 przesuniecie, float zBrama, float polTerenu, float zapasTerenu, float yMiasta, List<Transform> domy)
+    /// estate's heights (0.14 = its sidewalks). domy: every house's own group (its own colliders inside). obrot: the turn
+    /// (180: the gate to the south; 270: to the west). pierwszyDom: the first house's number - 1 (a second estate's houses
+    /// are numbered on: other colours, other accent walls).</summary>
+    public static Transform OsiedleDomowDlaMiasta(string nazwa, Vector3 przesuniecie, float zBrama, float polTerenu, float zapasTerenu, float yMiasta, List<Transform> domy,
+                                                  float obrot = 180f, int pierwszyDom = 0)
     {
-        return CzescDlaMiasta(nazwa, przesuniecie, true, () =>
+        return CzescDlaMiasta(nazwa, przesuniecie, obrot, () =>
         {
             var wspolne = colliders;
             // the furniture of the finished villas (the same models as on the estate; a missing one = that piece is not set)
@@ -230,7 +264,7 @@ public static partial class BraxClaudeOsiedle
                 float w = (b - a + (ile - 1) * ZakladkaDzialek) / ile;
                 for (int k = 0; k < ile; k++)
                 {
-                    float u0 = a + k * (w - ZakladkaDzialek); int index = nr++;
+                    float u0 = a + k * (w - ZakladkaDzialek); int index = pierwszyDom + nr++;
                     string dom = "DOM " + (index + 1).ToString("00");
                     var gt = Group(dom); colliders = new GameObject("kolizje").transform; colliders.SetParent(gt, false);
                     Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true));
@@ -482,6 +516,38 @@ public static class BraxChampionsOsiedlePolnoc
             DojazdX - polUlicy, ChodnikZ, 2f * polUlicy, RegionZ - ChodnikZ);
     }
 
+    public static int Telewizory;
+    public const float TelewizorCale = 55f;                 // 1.58 m of the world wide: the estate's own screen was 1.58 m
+    public const string EkranOsiedla = "Osiedle: telewizor ekran", RamkaOsiedla = "Osiedle: telewizor ramka";
+
+    /// <summary>The estate's villa hangs a TV made of two boxes (a frame, a dark screen) on its living room's accent wall. Here
+    /// those two are taken out of the house and the city's own BRAXHORN TV (BraxKatalog.Tv: the picture, WŁĄCZ / WYŁĄCZ, the
+    /// owner's films) hangs in the same place, at the same height, facing the same way. False: the house had no such TV.</summary>
+    public static bool TelewizorMiasta(Transform dom, int nr)
+    {
+        MeshRenderer ekran = null, ramka = null;
+        foreach (var r in dom.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (!r.sharedMaterial) continue;
+            if (r.sharedMaterial.name == EkranOsiedla) ekran = r; else if (r.sharedMaterial.name == RamkaOsiedla) ramka = r;
+        }
+        if (!ekran || !ramka) return false;
+        Bounds e = ekran.bounds, f = ramka.bounds;
+        // the wall's normal: the thin axis of the frame; the screen lies on the room's side of the frame
+        bool wzdluzX = f.size.x < f.size.z;
+        float znak = Mathf.Sign(wzdluzX ? e.center.x - f.center.x : e.center.z - f.center.z);
+        var przod = (wzdluzX ? Vector3.right : Vector3.forward) * znak;
+        // the estate's frame hangs 5 cm off the wall
+        var sciana = new Vector3(f.center.x, e.center.y, f.center.z) - przod * ((wzdluzX ? f.extents.x : f.extents.z) + .05f);
+        UnityEngine.Object.DestroyImmediate(ekran.gameObject); UnityEngine.Object.DestroyImmediate(ramka.gameObject);
+        var kol = dom.Find("kolizje");
+        var m = new BraxChampionsMeshBatch();
+        var c = new BraxKatalog.Ctx { m = m, root = dom, cols = kol ? kol : dom, unit = K, water = null, inst = dom };
+        BraxKatalog.Tv(c, dom.InverseTransformPoint(sciana) / K, dom.InverseTransformDirection(przod), TelewizorCale, nr % 4, false, dom.name.Split('|')[0].Trim() + " salon TV");
+        m.Build(dom, "telewizor BRAXHORN w salonie (katalog miasta)", Folder, false, K);
+        return true;
+    }
+
     static Transform Osiedle(Transform parent)
     {
         var d = Przesuniecie; var domy = new List<Transform>();
@@ -495,6 +561,12 @@ public static class BraxChampionsOsiedlePolnoc
             domy[i].name = NazwaDomu + (i + 1).ToString("00") + " | willa z osiedla, wykończona w środku";
         }
         Zbudowane = domy.Count;
+        // the city's own TVs in the houses (owner 7.12 18:05: "telewizory nasze dać, musisz tam to wyjebać")
+        Telewizory = 0;
+        foreach (var dom in domy)
+            try { if (TelewizorMiasta(dom, Telewizory)) Telewizory++; }
+            catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC telewizor w " + dom.name + ": " + ex.Message); }
+        if (Telewizory != domy.Count) BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC telewizory miasta w " + Telewizory + " z " + domy.Count + " domów (w pozostałych stoi telewizor z osiedla)");
         // the far land goes under the estate (with the villas' and the quad track's press)
         var poprzedni = BraxChampionsHorizon.Docisk;
         BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
@@ -504,10 +576,114 @@ public static class BraxChampionsOsiedlePolnoc
                 BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC " + u);
         if (domy.Count != Domow) BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC domów " + domy.Count + " zamiast " + Domow);
         float pol = BraxClaudeOsiedle.OsiedlePolX;
-        Debug.Log("MISTRZOWIE_OSIEDLE_POLNOC houses=" + domy.Count + " fences world x " + (d.x - pol).ToString("F1") + ".." + (d.x + pol).ToString("F1")
+        Debug.Log("MISTRZOWIE_OSIEDLE_POLNOC houses=" + domy.Count + " cityTVs=" + Telewizory + " fences world x " + (d.x - pol).ToString("F1") + ".." + (d.x + pol).ToString("F1")
                   + " z " + (d.z - BraxClaudeOsiedle.OsiedleParkZ0).ToString("F1") + ".." + (d.z - BraxClaudeOsiedle.OsiedleSouthZ).ToString("F1")
                   + " street axis x " + (DojazdX * K).ToString("F1") + " from the sidewalk z " + (ChodnikZ * K).ToString("F1") + " asphalt y " + AsfaltY.ToString("F3")
                   + " lawn y " + (d.y - .02f).ToString("F3") + " far_land_pressed=true (" + DociskZapas + " m past the fences)");
+        return g;
+    }
+}
+
+// OSIEDLE NAD MORZEM: 13 more of the estate's houses east of the city, along the coast north of the seafront villa (owner
+// 7.12.2026 18:03: "I domki zrób tam, gdzie masz domki. To zrób wzdłuż jeszcze te domki, wzdłuż tej willi nad morzem, co
+// jest. Wzdłuż. W tą stronę poleć z tymi domkami ... Tam trochę zrób i trochę tutaj zrób, porób drogi. Kurwa, tylko
+// perfekcyjnie zrób drogi"; 18:05 "żeby było tak z tych dołków trochę więcej"; the map plan_wszystko.png).
+// The same estate as OSIEDLE PÓŁNOC (BraxClaudeOsiedle.OsiedleDomowDlaMiasta), turned three quarters of a turn: its gate
+// faces west, to the city; its houses are numbered 14..26 (other colours and accent walls than the north estate's). East
+// of the region's edge (x 1200), its fences plan x 1201..1268, z 140..316 - 73 plan units north of the seafront villa's
+// land. The way in: a street mouth in the east kerb of road X1130 at z 212.5 (10 plan units north of bus stop U07's bay),
+// then the estate's street east across the city's lawn to the region's edge and through the gate.
+// The lawn's soil rings under the trees are not drawn here (their mask cannot follow a quarter turn).
+public static class BraxChampionsOsiedleMorze
+{
+    static float K => BraxClaudeOsiedle.K;
+    const string Out = "Assets/PlayableGenerated/Mistrzowie";
+    static string Folder => Out + "/Meshes/OsiedleMorze";
+    // plan units (layout.OSIEDLE_MORZE_*): the street's axis on X1130, the road's east kerb, the sidewalk's far edge, the region's edge
+    public const float DojazdZ = 212.5f, KrawedzX1130 = 1140f, ChodnikX = 1147f, RegionX = 1200f;
+    public const float ChodnikMiasta = .16f, ObrzezeWjazdu = .25f;
+    public const float Obrot = 270f;                                                     // the estate's north (its gate) to the world's west
+    // metres: the lawn past the side fences and past the far fence; how far the far land is pressed at the sides / beyond the far fence
+    public const float PolTerenu = 159f, ZapasTerenu = 60f, DociskBok = 30f, DociskZapas = 45f;
+    public const int Domow = 13, PierwszyDom = 13;
+    public const string Nazwa = "MIASTO MISTRZÓW | OSIEDLE NAD MORZEM", NazwaDomu = "MIASTO MISTRZÓW | DOM MORZE ", NazwaWjazdu = "MIASTO MISTRZÓW | WJAZD NA OSIEDLE NAD MORZEM";
+    public static int Zbudowane, Telewizory;
+    public static bool DociskUstawiony;
+
+    public static float PolWjazdu => BraxClaudeOsiedle.OsiedleJezdnia / K + ObrzezeWjazdu;
+    /// <summary>world x = this.x - estate z; world z = this.z + estate x (the turn of 270 degrees): the line where the city's
+    /// lawn ends on the region's edge, the street's axis on z 212.5</summary>
+    public static Vector3 Przesuniecie => new Vector3(RegionX * K + BraxClaudeOsiedle.LaczeOsiedla, ChodnikMiasta * K - BraxClaudeOsiedle.ChodnikPrzystanku, DojazdZ * K - BraxClaudeOsiedle.OsiedleAxisX);
+    /// <summary>the estate's z where its street reaches the far edge of the city's sidewalk</summary>
+    public static float BramaOsiedla => Przesuniecie.x - ChodnikX * K;
+    public static float AsfaltY => Przesuniecie.y + BraxClaudeOsiedle.OsiedleAsfalt;
+
+    /// <summary>The far land's press (plan units): 1 m under the estate's lawn, DociskBok past its side fences and DociskZapas
+    /// past its far fence.</summary>
+    public static float Docisk(float x, float z)
+    {
+        var p = Przesuniecie; float wx = x * K, wz = z * K;
+        if (Mathf.Abs(wz - p.z) >= BraxClaudeOsiedle.OsiedlePolX + DociskBok) return float.PositiveInfinity;
+        if (wx <= RegionX * K - DociskZapas || wx >= p.x - BraxClaudeOsiedle.OsiedleSouthZ + DociskZapas) return float.PositiveInfinity;
+        return (p.y - .02f - 1f) / K;
+    }
+
+    public static Transform Zbuduj(Transform parent)
+    {
+        Zbudowane = Telewizory = 0; DociskUstawiony = false;
+        Directory.CreateDirectory(Folder); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        float polUlicy = BraxClaudeOsiedle.OsiedlePolUlicy / K;
+        var wjazd = new GameObject(NazwaWjazdu + " | ulica X1130, z 212.5 (owner 7.12)").transform; wjazd.SetParent(parent, false);
+        var asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
+        if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("osiedle_wjazd_asfalt", "clean_asphalt", 2.1f, Color.white);
+        var chodnik = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/paving.mat");
+        if (!chodnik) chodnik = BraxChampionsFoundation.SourceMaterial("osiedle_wjazd_chodnik", "concrete_pavement_02", 1.8f, Color.white);
+        var kraweznik = BraxChampionsPromenadeFurniture.Kerb;
+        if (!kraweznik) kraweznik = BraxChampionsFoundation.SourceMaterial("osiedle_wjazd_granit", "granite_tile_03", 1.6f, new Color(.80f, .82f, .86f));
+        BraxChampionsDriveMouth.Build(wjazd, new BraxChampionsDriveMouth.Spec
+        {
+            id = "OSIEDLE NAD MORZEM street mouth (X1130 east sidewalk)", alongX = false, edge = KrawedzX1130, dir = 1f,
+            u0 = DojazdZ - PolWjazdu, u1 = DojazdZ + PolWjazdu, R = 3f, depth = ChodnikX - KrawedzX1130, topEnd = AsfaltY / K, unit = K, assetDir = Folder
+        }, asfalt, chodnik, kraweznik);
+
+        string brak = null;
+        if (!BraxClaudeOsiedle.ZrodlaOsiedla) brak = "brak źródeł osiedla (unity-tools/claude/fetch_osiedle.py nie pobrał tekstur i modeli)";
+        else
+            try { return Osiedle(parent); }
+            catch (Exception ex) { brak = ex.GetType().Name + ": " + ex.Message; }
+        BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_MORZE " + brak + " - domków nie ma, za wjazdem z X1130 sam trawnik miasta");
+        return BraxChampionsParkCentralny.TrawnikMiasta(parent, Nazwa + " | sam trawnik (osiedla nie zbudowano)", "osiedle_morze_trawnik_zastepczy",
+            ChodnikX, DojazdZ - polUlicy, RegionX - ChodnikX, 2f * polUlicy);
+    }
+
+    static Transform Osiedle(Transform parent)
+    {
+        var d = Przesuniecie; var domy = new List<Transform>();
+        var g = BraxClaudeOsiedle.OsiedleDomowDlaMiasta(Nazwa + " (domki z osiedla, owner 7.12) | ulica, płoty, teren", d, BramaOsiedla, PolTerenu, ZapasTerenu,
+            BraxClaudeOsiedle.ChodnikPrzystanku, domy, Obrot, PierwszyDom);
+        if (parent) g.SetParent(parent, true);
+        for (int i = 0; i < domy.Count; i++)
+        {
+            domy[i].SetParent(parent, true);
+            domy[i].name = NazwaDomu + (i + 1).ToString("00") + " | willa z osiedla, wykończona w środku";
+        }
+        Zbudowane = domy.Count;
+        foreach (var dom in domy)
+            try { if (BraxChampionsOsiedlePolnoc.TelewizorMiasta(dom, PierwszyDom + Telewizory)) Telewizory++; }
+            catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_MORZE telewizor w " + dom.name + ": " + ex.Message); }
+        if (Telewizory != domy.Count) BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_MORZE telewizory miasta w " + Telewizory + " z " + domy.Count + " domów (w pozostałych stoi telewizor z osiedla)");
+        var poprzedni = BraxChampionsHorizon.Docisk;
+        BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
+        DociskUstawiony = true;
+        foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
+            if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("bez kęp") || u.Contains("nie zaimportował"))
+                BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_MORZE " + u);
+        if (domy.Count != Domow) BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_MORZE domów " + domy.Count + " zamiast " + Domow);
+        float pol = BraxClaudeOsiedle.OsiedlePolX;
+        Debug.Log("MISTRZOWIE_OSIEDLE_MORZE houses=" + domy.Count + " cityTVs=" + Telewizory + " fences world x " + (d.x - BraxClaudeOsiedle.OsiedleParkZ0).ToString("F1") + ".."
+                  + (d.x - BraxClaudeOsiedle.OsiedleSouthZ).ToString("F1") + " z " + (d.z - pol).ToString("F1") + ".." + (d.z + pol).ToString("F1")
+                  + " street axis z " + (DojazdZ * K).ToString("F1") + " from the sidewalk x " + (ChodnikX * K).ToString("F1") + " asphalt y " + AsfaltY.ToString("F3")
+                  + " far_land_pressed=true (" + DociskBok + " m at the sides, " + DociskZapas + " m past the far fence)");
         return g;
     }
 }

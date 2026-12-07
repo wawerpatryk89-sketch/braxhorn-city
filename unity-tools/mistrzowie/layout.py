@@ -329,3 +329,17 @@ SZPITAL_SITE=(850.0,SLUZBY_FRONT_Z-22.0/K,40.0/K,22.0/K)
 POLICJA_SITE=(1010.0,SLUZBY_FRONT_Z-20.0/K,34.0/K,20.0/K)
 SLUZBY_SITES=[SZPITAL_SITE,POLICJA_SITE]
 MOUTH_CUTS=MOUTH_CUTS+SLUZBY_SITES
+
+# Owner 7.12.2026 18:03 ("zrób wzdłuż jeszcze te domki, wzdłuż tej willi nad morzem ... porób drogi. Kurwa, tylko perfekcyjnie
+# zrób drogi"): OSIEDLE NAD MORZEM, 13 more of the estate's villas east of the region's edge (x 1200), north of the seafront
+# villa (BraxChampionsOsiedleMorze). The way in: a street mouth in the east kerb of road X1130 (x 1140) at z 212.5 - the
+# estate's 7 m carriageway between the mouth's 0.25 edging stones - then the estate's street (13.4 m) across the city's lawn
+# from the sidewalk's far edge (x 1147) to the region's edge: the foundation lays nothing in those two strips.
+# Must match the C# (BraxChampionsOsiedleMorze.DojazdZ / PolWjazdu / KrawedzX1130 / ChodnikX / RegionX; test_osiedle_morze_20261207.py).
+OSIEDLE_MORZE_Z=212.5
+_j=3.5/K+.25;_u=6.7/K
+OSIEDLE_MORZE_STRIPS=[(1140.0,OSIEDLE_MORZE_Z-_j,7.0,2*_j),(1147.0,OSIEDLE_MORZE_Z-_u,53.0,2*_u)]
+OSIEDLE_MORZE_MOUTHS=[('OSIEDLE_MORZE',1140.0,OSIEDLE_MORZE_Z-_j-DRIVE_MOUTH_R,1140.0,OSIEDLE_MORZE_Z+_j+DRIVE_MOUTH_R)]
+OSIEDLE_MORZE_CORNERS=[(1140.0,OSIEDLE_MORZE_Z-_j-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(1140.0,OSIEDLE_MORZE_Z+_j,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
+DRIVE_MOUTHS=DRIVE_MOUTHS+OSIEDLE_MORZE_MOUTHS
+MOUTH_CUTS=MOUTH_CUTS+OSIEDLE_MORZE_STRIPS+OSIEDLE_MORZE_CORNERS

@@ -123,7 +123,7 @@ class Domy(unittest.TestCase):
             # plot k's east fence (u1 - .25) = plot k+1's west fence (u0 + .25)
             self.assertAlmostEqual((a + w) - .25, (a + (w - z)) + .25, places=6)
         self.assertIn("float w = (b - a + (ile - 1) * ZakladkaDzialek) / ile;", BRIDGE)
-        self.assertIn("float u0 = a + k * (w - ZakladkaDzialek); int index = nr++;", BRIDGE)
+        self.assertIn("float u0 = a + k * (w - ZakladkaDzialek); int index = pierwszyDom + nr++;", BRIDGE)
 
     def test_every_house_its_own_colliders_and_its_own_area(self):
         self.assertIn('var gt = Group(dom); colliders = new GameObject("kolizje").transform; colliders.SetParent(gt, false);', BRIDGE)
@@ -138,13 +138,35 @@ class Domy(unittest.TestCase):
         self.assertIn('NazwaWjazdu = "MIASTO MISTRZÓW | WJAZD NA OSIEDLE PÓŁNOC"', CITY)
 
 
+class Telewizory(unittest.TestCase):
+    def test_the_citys_own_tv_instead_of_the_estates_two_boxes(self):
+        # owner 7.12 18:05: "telewizory nasze dać, musisz tam to wyjebać"
+        self.assertIn('BoxL(Plain("telewizor ramka", new Color(.02f, .02f, .022f), .6f), h1 - wt - .09f, h1 - wt - .05f, 1.13f, 2.07f, lw - .82f, lw + .82f, false);', OSIEDLE)
+        self.assertIn('BoxL(Plain("telewizor ekran", new Color(.012f, .016f, .024f), .95f), h1 - wt - .1f, h1 - wt - .09f, 1.16f, 2.04f, lw - .79f, lw + .79f, false);', OSIEDLE)
+        self.assertIn('var m = new Material(Shader.Find("Standard")) { name = "Osiedle: " + key, color = c, enableInstancing = true };', OSIEDLE)
+        self.assertIn('EkranOsiedla = "Osiedle: telewizor ekran", RamkaOsiedla = "Osiedle: telewizor ramka";', CITY)
+        # one mesh per house and material (the estate batches by group, each house is a group): nothing else goes with it
+        self.assertIn("var g = new GameObject(kv.Key.Item2.name); g.transform.SetParent(parent, false);", OSIEDLE)
+        self.assertIn('group = label ?? (forSale ? "Osiedle B / willa na sprzedaż " : "Osiedle B / willa ") + (index + 1);', OSIEDLE)
+        self.assertIn("UnityEngine.Object.DestroyImmediate(ekran.gameObject); UnityEngine.Object.DestroyImmediate(ramka.gameObject);", CITY)
+        self.assertIn("BraxKatalog.Tv(c, dom.InverseTransformPoint(sciana) / K, dom.InverseTransformDirection(przod), TelewizorCale, nr % 4, false,", CITY)
+        # same place: the frame hung 5 cm off the wall, the screen on the room's side of it; same size (the estate's screen 1.58 m)
+        self.assertIn("- przod * ((wzdluzX ? f.extents.x : f.extents.z) + .05f);", CITY)
+        self.assertAlmostEqual(const("TelewizorCale") * .0254 * .8716 * K, 2 * .79, delta=.03)
+        kat = (ED / "BraxKatalog.cs").read_text(encoding="utf-8")
+        self.assertIn("public static void Tv(Ctx c, Vector3 p, Vector3 f, float inches, int picture, bool onStand = true, string label = \"telewizor\", Material photo = null)", kat)
+        self.assertIn("float W = inches * .0254f * .8716f, H = inches * .0254f * .4903f;", kat)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC telewizory miasta w "', CITY)
+
+
 class Teren(unittest.TestCase):
     def test_turned_to_face_the_city(self):
-        self.assertIn("return CzescDlaMiasta(nazwa, przesuniecie, true, () =>", BRIDGE)
+        self.assertIn("return CzescDlaMiasta(nazwa, przesuniecie, obrot, () =>", BRIDGE)
+        self.assertIn("float obrot = 180f, int pierwszyDom = 0)", BRIDGE)          # the north estate: the default half turn
         # the gate (the estate's north, z -150) is the side nearest the city (the lowest world z)
         _, _, pz = move()
         self.assertLess(pz - PARK_Z0, pz - SOUTH_Z)
-        self.assertIn("k.x = przesuniecie.x + znak * k.x; k.y = przesuniecie.z + znak * k.y; if (polObrotu) k.z += 180f;", SRC)
+        self.assertIn("var w = NaSwiat(k.x, k.y, obrot, przesuniecie); k.x = w.x; k.y = w.y; k.z += obrot;", SRC)
 
     def test_far_land_pressed_well_past_the_fences(self):
         px, py, pz = move()
@@ -160,7 +182,7 @@ class Teren(unittest.TestCase):
 
     def test_the_press_reaches_the_builds_second_process(self):
         b = (ED / "BraxChampionsBuild.cs").read_text(encoding="utf-8")
-        self.assertIn("public bool dociskOsiedlePolnoc;", b)
+        self.assertIn("public bool dociskOsiedlePolnoc,dociskOsiedleMorze;", b)
         self.assertIn("c.dociskOsiedlePolnoc=BraxChampionsOsiedlePolnoc.DociskUstawiony;", b)
         self.assertIn("if(c.dociskOsiedlePolnoc){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsOsiedlePolnoc.Docisk(x,z));}", b)
         order = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")

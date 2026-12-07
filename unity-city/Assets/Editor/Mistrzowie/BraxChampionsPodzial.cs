@@ -106,6 +106,21 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_Dom_Polnoc_11", "MIASTO MISTRZÓW | DOM PÓŁNOC 11 ", 90f, 170f, 15000),
         Strefa("Mistrzowie_Dom_Polnoc_12", "MIASTO MISTRZÓW | DOM PÓŁNOC 12 ", 90f, 170f, 15000),
         Strefa("Mistrzowie_Dom_Polnoc_13", "MIASTO MISTRZÓW | DOM PÓŁNOC 13 ", 90f, 170f, 15000),
+        // 7.12 the second estate of the estate's houses, on the coast east of the city (owner: "więcej domków")
+        Strefa("Mistrzowie_Osiedle_Morze", "MIASTO MISTRZÓW | OSIEDLE NAD MORZEM", 150f, 280f, 60000),
+        Strefa("Mistrzowie_Dom_Morze_01", "MIASTO MISTRZÓW | DOM MORZE 01 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_02", "MIASTO MISTRZÓW | DOM MORZE 02 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_03", "MIASTO MISTRZÓW | DOM MORZE 03 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_04", "MIASTO MISTRZÓW | DOM MORZE 04 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_05", "MIASTO MISTRZÓW | DOM MORZE 05 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_06", "MIASTO MISTRZÓW | DOM MORZE 06 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_07", "MIASTO MISTRZÓW | DOM MORZE 07 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_08", "MIASTO MISTRZÓW | DOM MORZE 08 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_09", "MIASTO MISTRZÓW | DOM MORZE 09 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_10", "MIASTO MISTRZÓW | DOM MORZE 10 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_11", "MIASTO MISTRZÓW | DOM MORZE 11 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_12", "MIASTO MISTRZÓW | DOM MORZE 12 ", 90f, 170f, 15000),
+        Strefa("Mistrzowie_Dom_Morze_13", "MIASTO MISTRZÓW | DOM MORZE 13 ", 90f, 170f, 15000),
         // downtown towers (16.11): seen from the whole region - the far copy stays, the finished lobby loads on approach
         // 6.12 their finished lobbies (and the SKY KASYNO up in T09) as interiors of their own, read at their doors
         WnetrzeGrup("Mistrzowie_T08_Wiezowiec_Wnetrze", "T08 | ", Lobby),
