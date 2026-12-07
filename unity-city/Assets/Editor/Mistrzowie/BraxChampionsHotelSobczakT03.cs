@@ -362,6 +362,12 @@ public static class BraxChampionsHotelSobczakT03
             Prism(Circle(sx*5.9f,-38.6f,.35f,12),DriveY,DriveY+.75f,M.podiumStone,M.podiumStone,true);
             W.Walec(M.water,new Vector3(sx*5.9f,DriveY+.75f,-38.6f),.16f,.10f,18);               // low bubbler over the column
             W.Walec(M.chrome,new Vector3(sx*5.9f,DriveY+.74f,-38.6f),.05f,.02f,10);
+            // owner 7.12 22:56 ("Każda jedna fontanna ma być prawdziwa woda pryskać"): real jets over the basin
+            {
+                float fx=sx*5.9f;
+                BraxChampionsFoundation.Optional("T03 fontanna: pryskająca woda",()=>BraxChampionsFontannaWoda.Misa(site,"Hotel Sobczak: fontanna "+(fx<0f?"zachodnia":"wschodnia"),
+                    new Vector3(fx,DriveY,-38.6f),1f,2.25f,.42f,0f,0f,.86f,1.5f));   // unit 1: the hotel's root carries K
+            }
         }
         // owner 10.11 17:38-17:40 (rounded kerbs everywhere): the in / out lanes cross the Z650 sidewalk (local z -50 =
         // world 660, to the lanes at -43.2) as road mouths - city kerb open, R 3 m kerb arcs (layout.HOTEL_DRIVE_MOUTHS)

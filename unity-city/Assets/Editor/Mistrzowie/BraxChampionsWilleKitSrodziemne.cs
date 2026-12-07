@@ -451,6 +451,13 @@ public static partial class BraxChampionsWille
             W.Kolizja(p + new Vector3(Mathf.Cos(a) * (r - .12f), .28f, Mathf.Sin(a) * (r - .12f)), new Vector3(.25f, .56f, r * .55f), Quaternion.Euler(0f, -i * 30f, 0f));
         }
         W.Kolizja(p + Vector3.up * .9f, new Vector3(.6f, 1.8f, .6f), Quaternion.identity);
+        // owner 7.12 22:56 ("Każda jedna fontanna ma być prawdziwa woda pryskać"): real jets - a column over the spout, the
+        // overflow from the upper bowl (r .8 at 1.42) into the basin where the basin is wide enough
+        {
+            var rodzic = g; var srodek = p; float promien = r;
+            BraxChampionsFoundation.Optional("fontanna willi: pryskająca woda", () => BraxChampionsFontannaWoda.Misa(rodzic, "Willa: fontanna", srodek, 1f,
+                promien - .26f, .42f, .8f, 1.42f, 1.95f, .55f));   // unit 1: the villa's group carries K
+        }
     }
 
     // ---------------------------------------------------------------- a spiral stair (a tower's)

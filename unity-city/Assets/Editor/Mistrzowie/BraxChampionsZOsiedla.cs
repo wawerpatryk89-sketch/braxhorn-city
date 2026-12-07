@@ -365,6 +365,9 @@ public static class BraxChampionsParkCentralny
         foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
             if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("bez kęp") || u.Contains("nie zaimportował"))
                 BraxBuildQuality.Warn("DO POPRAWKI PARK_CENTRALNY " + u);
+        // owner 7.12 22:56 ("W parku fontannę ma zrobić, że ma prawdziwa woda pryskać"): the estate's scrolling sheets out,
+        // real jets in (BraxChampionsFontannaWoda)
+        BraxChampionsFoundation.Optional("Park Centralny: pryskająca woda fontanny", () => BraxChampionsFontannaWoda.Park(g));
         Debug.Log("MISTRZOWIE_PARK_CENTRALNY site plan x " + SiteX0 + ".." + (SiteX0 + SiteW) + " z " + SiteZ0 + ".." + (SiteZ0 + SiteD)
                   + " world x " + (d.x - polSzer).ToString("F1") + ".." + (d.x + polSzer).ToString("F1") + " z " + (zS + d.z).ToString("F1") + ".." + (zN + d.z).ToString("F1")
                   + " alleys y " + (d.y + PoziomAlei).ToString("F3") + " (city sidewalk " + (ChodnikMiasta * K).ToString("F3") + ") gates on Z330's south sidewalk: 3");
