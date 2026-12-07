@@ -23,6 +23,9 @@ unity-tools/mistrzowie/__pycache__/
 # owner 10.11 19:12: the HDR 360 sky is downloaded by prepare_assets.py in CI (Poly Haven, size + MD5), never committed
 unity-city/Assets/Source/Mistrzowie/Sky/
 unity-city/Assets/Source/Mistrzowie/Sky.meta
+# owner 7.12: the owner's original gym model (treadmill, exercise bike) is fetched in CI from his private draft release, never committed
+unity-city/Assets/Source/Mistrzowie/SilowniaWlasciciela/
+unity-city/Assets/Source/Mistrzowie/SilowniaWlasciciela.meta
 
 # MIASTO MISTRZÓW: the owner's media opened in CI by unity-tools/mistrzowie/install_owner_media.py (the repository is public:
 # they live only encrypted in unity-city/Prywatne/braxhorn-*)

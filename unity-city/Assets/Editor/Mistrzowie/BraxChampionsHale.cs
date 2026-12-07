@@ -339,7 +339,7 @@ public static class BraxChampionsHale
 
     public static void Zbuduj(Transform parent)
     {
-        Zbudowane = 0;
+        Zbudowane = 0; BraxChampionsSprzetObozu.Postawione = BraxChampionsSprzetObozu.Dzialajace = 0;
         Zjazdy(parent);
         Jedna(parent, NazwaAreny, " — OKTAGON (wnętrze z osiedla, nowa bryła; owner 7.12) | działka A2, aleja od Z330", PrzesuniecieAreny, 180f, true, ArenaPlac, ArenaAlejaDl, ArenaAlejaPol,
               "ARENA 2 · OKTAGON", "arena2", ArenaStrona, ArenaAlejaDl, PlacAreny, AlejaAreny, ParkingAreny, DrogaAreny);
@@ -349,6 +349,7 @@ public static class BraxChampionsHale
               Boks2Strona, 0f, PlacBoks2, null, ParkingBoks2, null);
         Debug.Log("MISTRZOWIE_HALE built=" + Zbudowane + "/3 arena plot " + Opis(PlacAreny) + " avenue " + Opis(AlejaAreny) + " car park " + Opis(ParkingAreny) + " road " + Opis(DrogaAreny)
                   + " boxing 1 " + Opis(PlacBoks1) + " car park " + Opis(ParkingBoks1) + " boxing 2 " + Opis(PlacBoks2) + " car park " + Opis(ParkingBoks2)
+                  + " camp equipment placed=" + BraxChampionsSprzetObozu.Postawione + "/4 treadmills working=" + BraxChampionsSprzetObozu.Dzialajace + "/2"
                   + " mouths: Z330 x " + ArenaWjazdX.ToString("F1") + ", X1130 z " + Boks1WjazdZ.ToString("F1") + ", Z70 x " + Boks2WjazdX.ToString("F1"));
     }
 
@@ -387,6 +388,8 @@ public static class BraxChampionsHale
                 var g = BraxClaudeOsiedle.HalaDlaMiasta(nazwa + dopisek, przesuniecie, obrot, arena, front, alejaDl, alejaPol, napis, strona, dojazdDl);
                 if (parent) g.SetParent(parent, true);
                 Zbudowane++;
+                // owner 7.12 22:13: the camp's treadmill (working, its screen live) and exercise bike in the boxing halls
+                if (!arena) BraxChampionsSprzetObozu.DoSali(g, przesuniecie, obrot, nazwa);
                 foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
                     if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("nie zaimportował")) BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + u);
                 return;
