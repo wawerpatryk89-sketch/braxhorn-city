@@ -134,7 +134,7 @@ def lacznik(d, konce):
 # 7.12 22:00 (właściciel: „tam zrobiłeś z tyłu jakieś zakończenie, może jakieś rondo do nawracania?”): za Mostem Bernardyńskim
 # obie jezdnie Bernardyńskiej szły do granicy gry i się urywały. Rondo do zawracania tuż przed granicą pasu (x ≤ 310 m):
 # jezdnie od mostu kończą się na pierścieniu, ich dalsze kawałki (za rondem, do granicy) są usunięte; w środku wyspa z trawą.
-RONDO_B = dict(c=(292.0, -210.0), r=14.0)      # 23:31 („nie równo”): większe, zewnętrzny brzeg 17,5 m
+RONDO_B = dict(c=(290.0, -232.0), r=14.0)      # 23:44: środek na osi pasa rozdziału jezdni od mostu (wjazdy symetrycznie), brzeg 17,5 m
 
 
 def rondo_bernardynska(d):

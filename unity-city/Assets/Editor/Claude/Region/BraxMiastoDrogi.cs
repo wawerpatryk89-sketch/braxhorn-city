@@ -25,8 +25,9 @@ public static class BraxMiastoDrogi
     static readonly string[] Nawierzchnia = { "ulica", "droga", "chodnik", "teren", "plac", "parking", "trawnik", "kostka", "bruk", "płyt", "plyt", "most" };
 
     static Material wspolny;
-    // 7.12 17:23 przyciemnienie do 0,27 sRGB („asfalt ma być czarny”); 23:31 wyłączone — asfalt jak na początku R1 (0 = bez zmian)
-    public const float PrzyciemnijDo = 0f;
+    // 7.12 17:23 i 23:44 (właściciel: „asfalt… czarny… normalnie wszędzie”): średnia skanu × barwa = 0,27 sRGB (ciemnografitowy);
+    // skan clean_asphalt ma sam ok. 0,27, więc barwa ≈ 1 — ten sam asfalt co ulica główna Miasta B, gwarantowanie czarny
+    public const float PrzyciemnijDo = .27f;
 
     static Material Wspolny()
     {
