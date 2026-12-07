@@ -40,15 +40,24 @@ class OwnerRoofSkyBull(unittest.TestCase):
         self.assertIn("metadata['hdri']['4k']['hdr']", self.prepare)
         self.assertIn('Shader.Find("Skybox/Panoramic")', self.sky)
         self.assertIn("TextureImporterFormat.ASTC_HDR_6x6", self.sky)
-        self.assertIn("Rotation = 19.0f", self.sky)
+        self.assertIn("Rotation = 100.8f", self.sky)                       # 7.12: onto the light of 5.12 (was 19.0 for the old light)
         self.assertIn("var hdrSky = BraxChampionsSky.Create();", self.explorer)
-        # the HDRI sun (sunflowers_puresky: u .600, elevation 43.0) on the region sun Euler(48,-35): azimuth -55.0 -> rotation 19.0
-        import math
-        fwd = (math.sin(math.radians(-35)) * math.cos(math.radians(48)), -math.sin(math.radians(48)),
-               math.cos(math.radians(-35)) * math.cos(math.radians(48)))
-        sun_az = math.degrees(math.atan2(-fwd[2], -fwd[0]))
-        hdri_az = math.degrees((0.5 - 0.600) * 2 * math.pi)
-        self.assertAlmostEqual(hdri_az - sun_az, 19.0, delta=.3)
+        # the HDRI sun (sunflowers_puresky: u .6005, elevation 43.0) on the region's light. Since 5.12 the light is
+        # BraxCityMaterials.SunDirection (the old Euler(48,-35) gave azimuth -55.0 and rotation 19.0): azimuth -137.0 ->
+        # rotation 100.8 for the water and the glass (they look the photo up at world angle + rotation); Unity's skybox
+        # turns the other way, so the skybox material gets 360 - rotation (owner 7.12 "A my tam słońce w ogóle mamy?")
+        import math, re
+        mats = (ROOT / "unity-city/Assets/Editor/CityRebuild/Materials/BraxCityMaterials.cs").read_text(encoding="utf-8")
+        sx, sy, sz = (float(v) for v in re.search(r"SunDirection = new Vector3\((-?[\d.]+)f, (-?[\d.]+)f, (-?[\d.]+)f\)", mats).groups())
+        self.assertIn("sun.transform.rotation = Quaternion.LookRotation(-BraxCityMaterials.SunDirection);", self.explorer)
+        sun_az = math.degrees(math.atan2(sz, sx))
+        hdri_az = math.degrees((0.5 - 0.6005) * 2 * math.pi)
+        self.assertAlmostEqual(hdri_az - sun_az, 100.8, delta=.3)
+        self.assertIn("public const float SkyboxRotation = 360f - Rotation;", self.sky)
+        self.assertIn('m.SetFloat("_Rotation", SkyboxRotation);', self.sky)
+        for name in ("BraxChampionsPBR.shader", "ChampionsMorze.shader", "BraxChampionsPoolWater.shader"):   # world angle + rotation
+            src = (ROOT / "unity-city/Assets/Mistrzowie" / name).read_text(encoding="utf-8").replace(" ", "")
+            self.assertIn("rr=float3(ca*rd.x-sa*rd.z,rd.y,sa*rd.x+ca*rd.z);", src, name)
         self.assertIn("unity-city/Assets/Source/Mistrzowie/Sky/", (ROOT / ".gitignore").read_text())
         # the preview reads the panorama as the game's glass does (1 - acos(y)/pi; RGBELoader flips the .hdr): 17.11 it was upside down
         shader = (ROOT / "unity-city/Assets/Mistrzowie/BraxChampionsPBR.shader").read_text()

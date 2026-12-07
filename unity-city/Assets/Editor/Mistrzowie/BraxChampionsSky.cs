@@ -14,7 +14,14 @@ public static class BraxChampionsSky
 {
     public const string Slug = "sunflowers_puresky";
     public const string Source = "Assets/Source/Mistrzowie/Sky/" + Slug + "_4k.hdr";
-    public const float Rotation = 19.0f, Exposure = .89f;
+    // 7.12 (owner: "A my tam słońce w ogóle mamy?"): since 5.12 the region's light is BraxCityMaterials.SunDirection
+    // (-.45, .78, -.42): its azimuth atan2(z, x) = -137.0 deg, not the -55.0 of the old light above. The water and the glass
+    // look the photo up at (world angle + Rotation): the photo's sun (-36.2) is on the light at Rotation 100.8 - the sun's
+    // glare in the sea and in the glass is now where the light comes from. Unity's skybox turns the other way (it shows the
+    // photo at world angle - _Rotation): the same sky needs 360 - Rotation there (SkyboxRotation); with 19.0 on both, the sky
+    // and its reflections were 38 degrees apart. In the sky itself the sun is drawn by the sky shader (BraxChampionsPanorama).
+    public const float Rotation = 100.8f, Exposure = .89f;
+    public const float SkyboxRotation = 360f - Rotation;
     public const string MaterialPath = "Assets/PlayableGenerated/Mistrzowie/Materials/champions_hdr360_sky.mat";
 
     public static Material Create()
@@ -52,11 +59,11 @@ public static class BraxChampionsSky
         m.SetFloat("_Mapping", 1f); m.EnableKeyword("_MAPPING_LATITUDE_LONGITUDE_LAYOUT");
         m.SetFloat("_ImageType", 0f);                              // 360 degrees
         m.SetFloat("_Exposure", Exposure);
-        m.SetFloat("_Rotation", Rotation);
+        m.SetFloat("_Rotation", SkyboxRotation);
         var old = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
         if (old) { EditorUtility.CopySerialized(m, old); Object.DestroyImmediate(m); m = old; EditorUtility.SetDirty(m); }
         else AssetDatabase.CreateAsset(m, MaterialPath);
-        Debug.Log("CHAMPIONS_SKY_HDR360 " + Slug + " " + tex.width + "x" + tex.height + " rotation=" + Rotation + " exposure=" + Exposure);
+        Debug.Log("CHAMPIONS_SKY_HDR360 " + Slug + " " + tex.width + "x" + tex.height + " rotation=" + SkyboxRotation + " (reflections " + Rotation + ") exposure=" + Exposure);
         return m;
     }
 }

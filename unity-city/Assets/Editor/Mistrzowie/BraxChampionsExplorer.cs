@@ -366,6 +366,8 @@ public static class BraxChampionsExplorer
         // the same sky (BraxChampionsPanorama); without the photo strip the plain HDR sky as before
         var skyGory = hdrSky ? BraxChampionsPanorama.Create(hdrSky) : null;
         if (hdrSky) RenderSettings.skybox = skyGory ? skyGory : hdrSky;
+        // owner 7.12 21:50 ("chmury się zmieniają ... bo się przesuwają"): where the drifting clouds start, from the real clock
+        if (skyGory) rig.gameObject.AddComponent<BraxChampionsNiebo>();
         else if (skyShader)
         {
             var sky = new Material(skyShader) { name = "Champions procedural daylight sky" };

@@ -60,16 +60,17 @@ class PanoramaSources(unittest.TestCase):
         c = self.explorer.index("if (hdrSky) RenderSettings.skybox = skyGory ? skyGory : hdrSky;")
         d = self.explorer.index("BraxChampionsHorizon.Generate();")
         self.assertTrue(a < b < c < d)
-        # Create decides whether the 3D ridges go: no material -> they stay
-        self.assertIn("var m = Zrob(hdrSky);\n        zeZdjecia = m != null;", self.pan)
+        # the strip decides whether the 3D ridges go: no mountains in the sky -> they stay
+        self.assertIn("string gory = GoryZeZdjecia(m);\n        zeZdjecia = gory != null;", self.pan)
+        self.assertIn("zeZdjecia = false;\n        if (!hdrSky) return null;", self.pan)
         self.assertGreaterEqual(self.pan.count('BraxBuildQuality.Warn("DO POPRAWKI CHAMPIONS_PANORAMA_'), 5)
         self.assertNotIn("throw", self.pan)                                 # the game builds without the panorama
 
     def test_the_owner_s_sky_is_kept_with_the_numbers_of_unity_s_panoramic_skybox(self):
         self.assertIn('public const string Slug = "sunflowers_puresky";', self.sky)       # the sky chosen on 17.11 stays
         for line in ('_Tint ("Tint Color", Color) = (.5, .5, .5, .5)', '[Gamma] _Exposure ("Exposure", Range(0, 8)) = 1.0',
-                     "half3 c = DecodeHDR(tex, _MainTex_HDR);", "c = c * _Tint.rgb * unity_ColorSpaceDouble.rgb;", "c *= _Exposure;",
-                     "float3 rotated = RotateAroundYInDegrees(v.vertex.xyz, _Rotation);", "o.texcoord = v.vertex.xyz;",
+                     "half3 c = DecodeHDR(tex, _MainTex_HDR);", "c = c * _Tint.rgb * unity_ColorSpaceDouble.rgb;", "return c * _Exposure;",
+                     "float3 rotated = RotateAroundYInDegrees(v.vertex.xyz, _Rotation);", "o.vertex = UnityObjectToClipPos(rotated);",
                      "return float2(0.5, 1.0) - sphereCoords;", '"Queue"="Background"', "Cull Off ZWrite Off"):
             self.assertIn(line, self.shader)
         for line in ('m.SetTexture("_MainTex", hdrSky.GetTexture("_MainTex"));', 'm.SetFloat("_Exposure", hdrSky.GetFloat("_Exposure"));',
@@ -112,6 +113,33 @@ class PanoramaSources(unittest.TestCase):
         # the mountains pale into the colour the far land and the sea end in
         self.assertIn('m.SetColor("_MglaKolor", BraxChampionsHorizon.Fog);', self.pan)
         self.assertIn("g.a = max(g.a, 1 - smoothstep(-0.12, 0.0, el));", self.shader)
+
+    def test_the_sun_is_drawn_where_the_light_comes_from_and_the_clouds_drift(self):
+        # owner 7.12 21:50: "A my tam słońce w ogóle mamy? Gdzieś za chmurami jest?", "chmury się zmieniają ... bo się przesuwają"
+        for line in ("float cs = dot(normalize(i.kierunek), normalize(_WorldSpaceLightPos0.xyz));",
+                     "half tarcza = smoothstep(cos(rr * 1.35), cos(rr), cs) * (1 - chmura);",
+                     "o.texcoord = RotateAroundYInDegrees(v.vertex.xyz, -(_ChmuryFaza + fmod(_Time.y * _Chmury, 360.0)));",
+                     "half zamiana = smoothstep(_SlonceZdjecia.w, _SlonceZdjecia.w + .22, dot(d, _SlonceZdjecia.xyz));",
+                     "c = lerp(c, Niebo(float3(-d.x, d.y, -d.z)), zamiana);"):
+            self.assertIn(line, self.shader)
+        # the mountains and the horizon do not drift: they are worked out from the world direction
+        self.assertIn("float3 dir = normalize(i.kierunek);", self.shader)
+        # the photo's own sun, as BraxChampionsSky measured it, is the one taken out of the drifting sky
+        self.assertIn("equirect u .600, elevation 43.0 deg", self.sky)
+        self.assertEqual((const(self.pan, "SlonceU"), const(self.pan, "SlonceElewacja")), (.6005, 43.0))
+        self.assertIn("float dl = (.5f - SlonceU) * 2f * Mathf.PI, el = SlonceElewacja * Mathf.Deg2Rad;", self.pan)
+        self.assertIn("return new Vector3(Mathf.Cos(dl) * Mathf.Cos(el), Mathf.Sin(el), Mathf.Sin(dl) * Mathf.Cos(el));", self.pan)
+        # the glow of the photo's sun is replaced well beyond its bright part (30 degrees full, gone by 50)
+        w = math.cos(math.radians(const(self.pan, "SlonceZamiana")))
+        self.assertAlmostEqual(math.degrees(math.acos(w + .22)), 30.3, delta=.5)
+        # slow: once round the sky in 60-120 minutes
+        self.assertTrue(60 <= 360 / const(self.pan, "Chmury") / 60 <= 120)
+        # the start of the drift comes from the real clock, the way since the level's load taken off
+        niebo = text(ROOT / "unity-city" / "Assets" / "Mistrzowie" / "BraxChampionsNiebo.cs")
+        self.assertIn("(float)((utc - Poczatek).TotalSeconds * stopniNaSekunde % 360.0)", niebo)
+        self.assertIn("m.SetFloat(Faza, Mathf.Repeat(Obrot(DateTime.UtcNow, v) - Time.timeSinceLevelLoad * v, 360f));", niebo)
+        self.assertIn("if (skyGory) rig.gameObject.AddComponent<BraxChampionsNiebo>();", self.explorer)
+        self.assertRegex(text(ROOT / "unity-city" / "Assets" / "Mistrzowie" / "BraxChampionsNiebo.cs.meta"), r"guid: [0-9a-f]{32}\n")
 
     def test_the_workflow_makes_the_strip_and_a_failed_download_does_not_stop_the_build(self):
         line = next(l for l in self.workflow.splitlines() if "panorama_miasta.py" in l and "python3" in l)

@@ -4,7 +4,7 @@ public static class BraxChampionsSky
 {
     public const string Slug = "sunflowers_puresky";
     public const string Source = "Assets/Source/Mistrzowie/Sky/" + Slug + "_4k.hdr";
-    public const float Rotation = 19.0f, Exposure = .89f;
+    public const float Rotation = 100.8f, Exposure = .89f;
 }
 // the city's working lift (Assets/Claude/Runtime/BraxWinda.cs, a runtime MonoBehaviour): its serialised fields only
 public sealed class BraxWinda : UnityEngine.MonoBehaviour
