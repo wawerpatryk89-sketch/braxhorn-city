@@ -147,9 +147,9 @@ def rondo_bernardynska(d):
     for u in d["ulice"]:
         tory = str(u.get("klasa", "")).startswith("tory")         # tory i sieć trakcyjna też kończą się przed rondem (nie nad trawą)
         if (u.get("nazwa") not in ("Bernardyńska", "Jagiellońska") and not tory) or len(u["linia"]) < 2 \
-                or not LineString(u["linia"]).intersects(za if tory else tniij):
+                or not LineString(u["linia"]).intersects(tniij):
             nowe.append(u); continue
-        reszta = LineString(u["linia"]).difference(za if tory else tniij); uciete += 1
+        reszta = LineString(u["linia"]).difference(tniij.buffer(4.0) if tory else tniij); uciete += 1
         for k, L in enumerate(getattr(reszta, "geoms", [reszta])):
             if L.is_empty or L.length < 1.0: continue
             nowe.append(dict(u, osm=u["osm"] + "_r%d" % k, linia=[[round(x, 2), round(y, 2)] for x, y in L.coords]))
@@ -491,6 +491,10 @@ def teren(d, bud, W):
         PLAC = PLAC.difference(Z_)
         TRAWA = TRAWA.difference(Z_).union(U_["trawa"].intersection(Z_))
         CHOD = CHOD.difference(Z_).union(Z_.difference(JEZ).difference(W).difference(bud).difference(NABRZEZE).difference(U_["trawa"]))
+    # 7.12 22:18: wyspa ronda za Mostem Bernardyńskim — trawnik (nie płyty; skrawki < 150 m² szły do chodnika)
+    WYSPA_R = Point(*RONDO_B["c"]).buffer(RONDO_B["r"] - 3.5, 64)         # pełne koło (końce jezdni od mostu nie wcinają się w wyspę)
+    if OKNO.intersects(WYSPA_R):
+        JEZ = JEZ.difference(WYSPA_R); TRAWA = TRAWA.union(WYSPA_R); CHOD = CHOD.difference(WYSPA_R); PLAC = PLAC.difference(WYSPA_R)
 
     def plaski(mat, g, y):
         for q in getattr(g, "geoms", [g]):
@@ -517,8 +521,9 @@ def teren(d, bud, W):
                     if np.cross(c[1] - c[0], c[2] - c[0])[1] < 0: c[1], c[2] = c[2], c[1]
                     S.tri_list("teren", mat, c, (0., 1., 0.), (1., 0., 0.), [(p[0], p[2]) for p in c], None, [0, 1, 2])
     # krawężnik granitowy 15 cm między jezdnią (0) a chodnikiem/płytą (+0,12), wierzch +0,14, czoła do jezdni
-    KRAW = JEZ.buffer(.15, join_style=2).difference(JEZ).intersection(unary_union([CHOD, PLAC]))
-    CHOD = CHOD.difference(KRAW); PLAC = PLAC.difference(KRAW)
+    # 7.12 22:18 (właściciel: „krawężniki… wszędzie”): krawężnik 20 cm także między jezdnią a trawnikiem (i dookoła wyspy ronda)
+    KRAW = JEZ.buffer(.2, join_style=2).difference(JEZ).intersection(unary_union([CHOD, PLAC, TRAWA]))
+    CHOD = CHOD.difference(KRAW); PLAC = PLAC.difference(KRAW); TRAWA = TRAWA.difference(KRAW)
     # płyta Rynku (24.11, zdjęcia 01–04): duże jasne płyty granitowe 0,9 m na drobną fugę, gdzieniegdzie prostokąty
     # z ciemniejszych płyt (2–5 × 1–3 płyty) — bez ceglanych pasów. Prostokąty po fugach tekstury granite_tile_04
     # (kafel 4,5 m = 5 płyt; fugi w x co 0,9 m od 0,43, w z co 0,9 m od 0)
