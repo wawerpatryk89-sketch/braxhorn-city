@@ -70,6 +70,18 @@ class Drzewa(unittest.TestCase):
         self.assertIn("out = iom.open_pack(nazwa, Path(tmp))", text(ROOT / "unity-tools" / "mistrzowie" / "drzewa_wlasciciela.py"))
         self.assertIn(PACZKA, self.kod)
 
+    def test_the_birches_are_kept_as_sources_until_they_have_materials_for_this_game(self):
+        zrodla = "braxhorn-mistrzowie-drzewa-brzozy-zrodla-20261207"
+        m = json.loads(text(ROOT / "unity-city" / "Prywatne" / zrodla / "manifest.json"))
+        self.assertTrue(all(p.startswith("Assets/R3DWorks/") or p == "Assets/R3DWorks.meta" for p in m["files"]))
+        for fbx in ("birch_big_002.fbx", "birch_medium_001.fbx", "birch_small_001.fbx", "CommonReed.fbx", "DandelionOnlyLeaves.fbx"):
+            self.assertTrue(any(p.endswith("/" + fbx) for p in m["files"]), fbx)
+        self.assertFalse(any(p.endswith(".cs") for p in m["files"]))
+        self.assertTrue(all(c["bytes"] < 100 * 1024 * 1024 for c in m["parts"]))
+        self.assertNotIn(zrodla, dw.PACZKI)                                  # URP materials: pink in this game, so not stood yet
+        self.assertIn("URP", m["source"])
+        self.assertIn("byłyby różowe", self.kod)
+
     def test_the_wood_stands_on_the_estates_lawn_outside_their_fences(self):
         c = lambda n: const(self.kod, n)
         self.assertIn("public const float OsiedleAxisX = AxisX, OsiedleParkZ0 = ParkZ0, OsiedleSouthZ = SouthZ, OsiedlePolX = X1, OsiedleJezdnia = Carriage;", self.osiedla)
