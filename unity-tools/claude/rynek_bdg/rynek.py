@@ -147,9 +147,9 @@ def rondo_bernardynska(d):
     for u in d["ulice"]:
         tory = str(u.get("klasa", "")).startswith("tory")         # tory i sieć trakcyjna też kończą się przed rondem (nie nad trawą)
         if (u.get("nazwa") not in ("Bernardyńska", "Jagiellońska") and not tory) or len(u["linia"]) < 2 \
-                or not LineString(u["linia"]).intersects(tniij):
+                or not LineString(u["linia"]).intersects(tniij.union(za) if tory else tniij):
             nowe.append(u); continue
-        reszta = LineString(u["linia"]).difference(tniij.buffer(4.0) if tory else tniij); uciete += 1
+        reszta = LineString(u["linia"]).difference(tniij.buffer(4.0).union(za) if tory else tniij); uciete += 1
         for k, L in enumerate(getattr(reszta, "geoms", [reszta])):
             if L.is_empty or L.length < 1.0: continue
             nowe.append(dict(u, osm=u["osm"] + "_r%d" % k, linia=[[round(x, 2), round(y, 2)] for x, y in L.coords]))
@@ -501,6 +501,10 @@ def teren(d, bud, W):
         lok = JEZ.intersection(okol).union(kolo)
         JEZ = JEZ.difference(okol).union(lok.buffer(5.0, 32).buffer(-5.0, 32).intersection(okol).union(kolo)).intersection(OKNO)
         CHOD = CHOD.difference(JEZ); PLAC = PLAC.difference(JEZ); TRAWA = TRAWA.difference(JEZ)
+        # 8.12 00:18 (właściciel: „dokończ to”): chodnik 2,6 m dookoła ronda i wjazdów jednakowy, narożniki z łukiem
+        ch_r = JEZ.intersection(okol).buffer(2.6, 32).intersection(okol).difference(JEZ).difference(WYSPA_R).difference(W).difference(bud)
+        CHOD = CHOD.difference(okol).union(CHOD.intersection(okol).union(ch_r).buffer(1.2, 32).buffer(-1.2, 32).difference(JEZ).difference(WYSPA_R).intersection(okol))
+        TRAWA = TRAWA.difference(CHOD); PLAC = PLAC.difference(CHOD)
         JEZ = JEZ.difference(WYSPA_R); TRAWA = TRAWA.union(WYSPA_R); CHOD = CHOD.difference(WYSPA_R); PLAC = PLAC.difference(WYSPA_R)
 
     def plaski(mat, g, y):
@@ -1441,6 +1445,20 @@ def main(out):
     # 2.12 (IMG_2866, 2872–2873): cis przy trybunach Spichlernej i płacząca wierzba na skarpie przy moście od Placu Teatralnego
     punkty["drzewa"] += (RR23_.drzewa() if OKNO.contains(Point(*RR23_.DRZEWO)) else [])
     punkty["drzewa"] += [[-97.4, -137.6, "iglaste"], [-116.8, -77.2, "duze"]] + (SPI.drzewa() if BEZ_KRAWEDZI else []) + (GB.drzewa(HF, OKNO, W) if GB_BRYLY else [])        # drzewo w kracie przed blokiem z marketem      # [plik, x0, z0, x1, z1, wys, głośność, głośnik1 xyz, głośnik2 xyz, materiał świateł, bpm, faza]
+    # 8.12 00:18 (właściciel: „dokończ to”): drzewa dookoła ronda za Mostem Bernardyńskim i na trawniku do granicy (zasłaniają
+    # koniec świata): szpaler co ~9 m za chodnikiem ronda, dalej co 8 m z rozrzutem, różne gatunki generatora
+    if TRAWNIK[0] is not None and OKNO.contains(Point(*RONDO_B["c"])):
+        Rr = random.Random(212); c_ = Point(*RONDO_B["c"]); stare = [Point(p_[0], p_[1]) for p_ in punkty["drzewa"]]
+        tr = TRAWNIK[0].intersection(c_.buffer(70)).intersection(box(240, -275, 310, -140))
+        for a in np.arange(0, 2 * math.pi, 9.0 / (RONDO_B["r"] + 9.5)):
+            q = Point(c_.x + (RONDO_B["r"] + 9.5) * math.cos(a), c_.y + (RONDO_B["r"] + 9.5) * math.sin(a))
+            if tr.buffer(-1.5).contains(q) and all(q.distance(o) > 5 for o in stare):
+                punkty["drzewa"].append([round(q.x, 2), round(q.y, 2), "srednie"]); stare.append(q)
+        for x in np.arange(tr.bounds[0], tr.bounds[2], 8.0):
+            for z in np.arange(tr.bounds[1], tr.bounds[3], 8.0):
+                q = Point(x + Rr.uniform(-2.5, 2.5), z + Rr.uniform(-2.5, 2.5))
+                if c_.distance(q) > RONDO_B["r"] + 13 and tr.buffer(-2.5).contains(q) and all(q.distance(o) > 6 for o in stare):
+                    punkty["drzewa"].append([round(q.x, 2), round(q.y, 2), Rr.choice(("duze", "srednie", "srednie", "iglaste"))]); stare.append(q)
     # drzewa na skarpie między Operą a Brdą (m44–m45: kilkanaście drzew na trawniku przed kręgami)
     if zabytki.OSM_OPERA in wlasne and TRAWNIK[0] is not None:
         op = wlasne[zabytki.OSM_OPERA]; Rd = random.Random(44)

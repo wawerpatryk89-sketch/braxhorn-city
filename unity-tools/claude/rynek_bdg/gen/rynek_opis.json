@@ -2465,8 +2465,8 @@
  "teren": {
   "jezdnie": 51737,
   "rynek": 7167,
-  "chodniki": 76528,
-  "trawa": 89330,
+  "chodniki": 76551,
+  "trawa": 89307,
   "woda": 33970,
   "latarnie": 282,
   "lawki": 40,
@@ -2549,5 +2549,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 1774871
+ "trojkatow": 1775148
 }
