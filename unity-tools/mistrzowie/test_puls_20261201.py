@@ -446,7 +446,7 @@ class Puls(unittest.TestCase):
         # (21:31 "drzwi wszystkie otwierane prawidłowo") every door OPENS: the staff's, the galleries' toilets', the backstage's,
         # the entrance's three glass pairs, the side exits', the deliveries' - the city's door (BraxCityDoor) on hinges; the
         # cubicles and the ground toilets the region's interior door; the hall's the automatic sliding one
-        self.assertEqual(SRC.count('Drzwi(b, '), 7)   # (+22:36 the cashier's door behind the cash desk; +2.12 00:10 the guards' door behind the cashier; -2.12 03:07 the balconies' WC walled up)
+        self.assertEqual(SRC.count('Drzwi(b, '), 8)   # (+7.12 23:02 the stairs' ground-floor doorways into the cloakroom and the guards' room shut: PERSONEL; +22:36 the cashier's door behind the cash desk; +2.12 00:10 the guards' door behind the cashier; -2.12 03:07 the balconies' WC walled up)
         self.assertIn('Drzwi(b, false, 26.8f, .2f, 3f, 4.2f, .02f, 2.25f, -1, null, true, false, false, czern);', SRC)
         self.assertIn('Drzwi(b, false, 26.8f, .2f, .52f, 1.14f, .02f, 2.1f, -1, "PERSONEL", true, false, true, czern);', SRC)
         self.assertIn('Mur(b, sciana, false, 26.8f, .2f, Wall, 7f, 0f, h, (3f, 4.2f, 2.3f), (.52f, 1.14f, 2.15f));', SRC)

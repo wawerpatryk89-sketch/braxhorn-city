@@ -620,6 +620,11 @@ public static class BraxChampionsPuls
             float y0 = Levels[p] - FFL0, y1 = p < 2 ? Levels[p + 1] - FFL0 - Slab : H;
             float c = prawa ? PW - 7.2f : 7f;
             Mur(b, sciana, false, c, .2f, Wall, 7f, y0, y1, (3f, 4.6f, 2.3f));
+            // (owner 7.12 23:02 "ścianki ... są przejścia i szatnia jest otwarta dla każdego": on the ground floor this
+            // doorway led from the stairs straight into the cloakroom (left) and the guards' room (right) - an open way
+            // in behind the counter. A black double door PERSONEL, shut for good, as the stage's. The upper floors' doorways
+            // stay open: they are the way from the stairs to the galleries.)
+            if (p == 0) Drzwi(b, false, c, .2f, 3f, 4.6f, y0, 2.3f, prawa ? 1 : -1, "PERSONEL", true, false, false, czern, false);
             float d0 = Mathf.Min(M(5.5f), M(6.7f)), d1 = Mathf.Max(M(5.5f), M(6.7f));
             Mur(b, sciana, true, 7f, .2f, Mathf.Min(M(Wall), M(7.2f)), Mathf.Max(M(Wall), M(7.2f)), y0, y1, (d0, d1, 2.3f));
         }
@@ -1543,11 +1548,15 @@ public static class BraxChampionsPuls
         float hl = len * .5f, a0 = -hl + (lewy ? ar : 0f), a1 = hl - (prawy ? ar : 0f), dl = a1 - a0;
         b.Box(czern, L(0f, .05f, 0f), new Vector3(len - .1f, .1f, .80f), rot, false);
         Cu(-hl, hl, .10f, .90f, -.45f, -.30f, .05f, .006f, 2, 1, true, true);                   // the frame: the back's shell, its top rolled
-        Cu(a0, a1, .10f, .31f, -.31f, .45f, .035f, .008f, 1, 1, false, true);                   // the deck
+        // (owner 7.12 23:02 "te sofy ... mają prześwitne, są źle zbudowane": the deck and the seat cushions had no back face -
+        // over a cushion's rounded back edge one looked into it and through it; the back's padding began at the seat's top
+        // with an open lower edge. Every cushion is closed all round now and runs back into the frame; the padding
+        // starts 4 cm under the seat's top, behind the cushions.)
+        Cu(a0, a1, .10f, .31f, -.31f, .45f, .035f, .008f, 1, 1, true, true);                    // the deck
         int n = Mathf.Max(1, Mathf.RoundToInt(dl / .65f)); float sw = dl / n;
-        for (int i = 0; i < n; i++) Cu(a0 + i * sw + .006f, a0 + (i + 1) * sw - .006f, .30f, .45f, -.20f, .445f, .05f, .022f, 2, 1, false);
+        for (int i = 0; i < n; i++) Cu(a0 + i * sw + .006f, a0 + (i + 1) * sw - .006f, .30f, .45f, -.305f, .445f, .05f, .022f, 2, 1, true);
         // the back's padding over the frame's face (z -0.30): rolled into the frame at its top and ends
-        const float yb0 = .45f, yb1 = .88f, zb = -.292f;
+        const float yb0 = .41f, yb1 = .88f, zb = -.292f;
         float hb = yb1 - yb0;
         int k = Mathf.Max(2, Mathf.RoundToInt(dl / (pikowana ? .26f : .21f))); float cw = dl / k, ch = hb * .5f;
         float Obw(float d, float w) => Mathf.Pow(Mathf.Sin(Mathf.PI * .5f * Mathf.Clamp01(d / w)), .6f);
@@ -1729,6 +1738,11 @@ public static class BraxChampionsPuls
         float zs0 = -D2 + SD, side = D2 - zs0;
         SofaWelur(b, c + rot * new Vector3(-W2 + SD * .5f, 0f, zs0 + side * .5f), rot * Quaternion.Euler(0f, 90f, 0f), side, vip, true, false, true);
         SofaWelur(b, c + rot * new Vector3(W2 - SD * .5f, 0f, zs0 + side * .5f), rot * Quaternion.Euler(0f, -90f, 0f), side, vip, false, true, true);
+        // (owner 7.12 23:02 "źle zbudowane": the side sofas' backs ended at the back sofa's front, so each back corner of
+        // the U showed the back sofa's bare end from outside - a 0.75 m step in the booth's wall. A corner piece of the
+        // frame's upholstery, the backs' height, closes each; 4 mm proud of the back sofa's end, so no two faces lie in one plane.)
+        foreach (float sx in new[] { -1f, 1f })
+            b.Cushion(welurC, c + rot * new Vector3(sx * (W2 - .073f), .50f, (-D2 + zs0) * .5f), new Vector3(.154f, .80f, zs0 + D2 + .008f), .05f, .006f, rot, 2, 1, false, true);
         Stolik(b, c + rot * new Vector3(0f, 0f, zs0 + G + td * .5f), rot, tw, td, vip, vip ? 4 : 2);
         Loz++;
     }
@@ -1860,6 +1874,9 @@ public static class BraxChampionsPuls
         KB(b, czern, x, x + .2f, 0f, 1.05f, 1.6f, 5.4f); B(b, blatStol, x - .15f, x + .32f, 1.05f, 1.1f, 1.55f, 5.45f);   // (22:26 it read grey: the bar's black marble)
         for (float z = 1.68f; z < 5.36f; z += .09f) B(b, marmurBar, x + .2f, x + .235f, .06f, 1.0f, z, z + .05f);   // (22:42 his choice no. 2 of four: "szatnia 2" - the bar's black marble with white veins, not the cherry)   // (the board: dark wood flutes)
         B(b, ledCieply, x + .2f, x + .3f, 1.0f, 1.03f, 1.62f, 5.38f);
+        // (owner 7.12 23:02 "szatnia jest otwarta dla każdego": Brax jumps 1.07 m - over a counter 1.05 m. The opening over
+        // the counter is shut for bodies up to its lintel; hands, eyes and light go through as before.)
+        W.KolizjaMM(PX(x + .05f) * K, PX(x + .15f) * K, (FFL0 + 1.05f) * K, (FFL0 + 2.55f) * K, PZ(1.6f) * K, PZ(5.4f) * K);
         // the slatted panel over the opening
         B(b, czern, x - .1f, x + .22f, 2.55f, h1(), 1.4f, 5.6f);
         for (float z = 1.45f; z < 5.55f; z += .12f) B(b, sciana, x + .22f, x + .25f, 2.6f, h1() - .05f, z, z + .06f);
