@@ -130,6 +130,36 @@ def lacznik(d, konce):
             print("SZEW: koniec drogi osiedla x=%.1f bez łącznika (brak ulicy bez kolizji)" % x)
 
 
+
+# 7.12 22:00 (właściciel: „tam zrobiłeś z tyłu jakieś zakończenie, może jakieś rondo do nawracania?”): za Mostem Bernardyńskim
+# obie jezdnie Bernardyńskiej szły do granicy gry i się urywały. Rondo do zawracania tuż przed granicą pasu (x ≤ 310 m):
+# jezdnie od mostu kończą się na pierścieniu, ich dalsze kawałki (za rondem, do granicy) są usunięte; w środku wyspa z trawą.
+RONDO_B = dict(c=(294.0, -212.0), r=11.0)
+
+
+def rondo_bernardynska(d):
+    c = np.array(RONDO_B["c"]); r = RONDO_B["r"]
+    kier = np.array([37.0, 72.0]); kier /= np.linalg.norm(kier)             # oś Mostu Bernardyńskiego (z południa na północ)
+    n = np.array([-kier[1], kier[0]])
+    za = Polygon([c + n * 200, c + n * 200 + kier * 300, c - n * 200 + kier * 300, c - n * 200]).intersection(box(250, -262, 330, -120))
+    tniij = za.union(Point(*c).buffer(r, 64))
+    nowe, uciete = [], 0
+    for u in d["ulice"]:
+        tory = str(u.get("klasa", "")).startswith("tory")         # tory i sieć trakcyjna też kończą się przed rondem (nie nad trawą)
+        if (u.get("nazwa") not in ("Bernardyńska", "Jagiellońska") and not tory) or len(u["linia"]) < 2 \
+                or not LineString(u["linia"]).intersects(za if tory else tniij):
+            nowe.append(u); continue
+        reszta = LineString(u["linia"]).difference(za if tory else tniij); uciete += 1
+        for k, L in enumerate(getattr(reszta, "geoms", [reszta])):
+            if L.is_empty or L.length < 1.0: continue
+            nowe.append(dict(u, osm=u["osm"] + "_r%d" % k, linia=[[round(x, 2), round(y, 2)] for x, y in L.coords]))
+    pierscien = [[round(c[0] + r * math.cos(a), 2), round(c[1] + r * math.sin(a), 2)] for a in np.linspace(0, 2 * math.pi, 49)]
+    nowe.append({"osm": "rondo_bernardynska", "klasa": "residential", "nazwa": None, "most": None, "warstwa": None, "nawierzchnia": "asphalt",
+                 "pasy": "1", "jednokier": "yes", "obszar": None, "tory": None, "linia": pierscien})
+    d["ulice"][:] = nowe
+    print("RONDO Bernardyńska: środek", RONDO_B["c"], "promień", r, "m, przycięte jezdnie", uciete)
+
+
 LACZNIKI = []
 
 
@@ -1090,7 +1120,9 @@ def main(out):
     import rybi_rynek_2023 as RR23; RR23.popraw(d)                  # 2.12 17:30: Rybi Rynek i Grodzka w stanie z 2023
     OBCE, konce = osiedle_przy_szwie()
     lacznik(d, konce)
+    rondo_bernardynska(d)
     W = woda(d)
+    print("RONDO na wodzie m²:", round(Point(*RONDO_B["c"]).buffer(RONDO_B["r"] + 3.5).intersection(W).area, 1))
     import most_bernardynski as MB_; MOST_B[0] = MB_.dane(d) if OKNO.intersects(box(220, -350, 290, -250)) else None
     WODA[0] = TW.Woda(W); HF = TW.Pole(TW.maska_brzegu(d), TW.maska_portu(d), W, MOST_B[0])      # 2.12: dwa poziomy Brdy, rzeźba lewego brzegu
     ZASIEG[0] = HF.zasieg(); POLE[0] = HF
