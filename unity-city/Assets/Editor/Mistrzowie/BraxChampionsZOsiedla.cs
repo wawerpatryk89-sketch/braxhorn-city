@@ -566,6 +566,8 @@ public static class BraxChampionsOsiedlePolnoc
         var g = BraxClaudeOsiedle.OsiedleDomowDlaMiasta(Nazwa + " (domki z osiedla, owner 7.12) | ulica, płoty, teren", d, BramaOsiedla, PolTerenu, ZapasTerenu,
             BraxClaudeOsiedle.ChodnikPrzystanku, domy);
         if (parent) g.SetParent(parent, true);
+        // owner 7.12 22:36: his conifers on the estate's lawn behind its fences (BraxChampionsDrzewaWlasciciela)
+        BraxChampionsDrzewaWlasciciela.LasOsiedla(g, d, 180f, PolTerenu, ZapasTerenu, 20261207, Nazwa);
         // every house a root of its own: an area of its own in the split (BraxChampionsPodzial)
         for (int i = 0; i < domy.Count; i++)
         {
@@ -674,6 +676,8 @@ public static class BraxChampionsOsiedleMorze
         var g = BraxClaudeOsiedle.OsiedleDomowDlaMiasta(Nazwa + " (domki z osiedla, owner 7.12) | ulica, płoty, teren", d, BramaOsiedla, PolTerenu, ZapasTerenu,
             BraxClaudeOsiedle.ChodnikPrzystanku, domy, Obrot, PierwszyDom);
         if (parent) g.SetParent(parent, true);
+        // owner 7.12 22:36: his conifers on the estate's lawn behind its fences (BraxChampionsDrzewaWlasciciela)
+        BraxChampionsDrzewaWlasciciela.LasOsiedla(g, d, Obrot, PolTerenu, ZapasTerenu, 20261208, Nazwa);
         for (int i = 0; i < domy.Count; i++)
         {
             domy[i].SetParent(parent, true);

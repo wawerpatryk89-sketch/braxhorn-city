@@ -478,6 +478,9 @@ jobs:
           # owner 7.12 22:13: the camp's treadmill and exercise bike in the boxing halls - the owner's original gym model from his
           # private draft release (size + SHA-256 checked). Not fatal: without it the halls have no treadmill and no bike.
           python3 unity-tools/mistrzowie/silownia_wlasciciela.py || echo "::warning::owner gym model not fetched - no treadmill and no exercise bike in the boxing halls"
+          # owner 7.12 22:36: his trees (the accepted conifers) from the encrypted pack to Assets/Forst. Not fatal: without them
+          # the estates have no conifer wood (DO POPRAWKI DRZEWA_WLASCICIELA).
+          python3 unity-tools/mistrzowie/drzewa_wlasciciela.py || echo "::warning::owner trees not restored - no conifer wood by the estates"
           # New T11 surfaces ONLY: fetch original Poly Haven native 2K, no 1K/4K.
           python3 unity-tools/mistrzowie/prepare_casino_textures_2k.py
           python3 unity-tools/mistrzowie/prepare_casino_vegetation_2k.py
