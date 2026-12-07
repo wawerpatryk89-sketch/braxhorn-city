@@ -200,7 +200,8 @@ public static partial class BraxCityMaterials
             importer.isReadable = false;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = 2048;
-            importer.anisoLevel = 4;
+            importer.anisoLevel = 8;                                      // 7.12: jak Miasto Mistrzów (było 4)
+            importer.streamingMipmaps = true;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             bool alpha = colour && importer.DoesSourceTextureHaveAlpha();
             importer.alphaSource = alpha ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
@@ -215,12 +216,31 @@ public static partial class BraxCityMaterials
             web.format = alpha ? TextureImporterFormat.ETC2_RGBA8 : TextureImporterFormat.ETC2_RGB4;
             web.compressionQuality = 90;
             importer.SetPlatformTextureSettings(web);
+            UstawAndroid(importer);
             importer.SaveAndReimport();
         }
+        else if (AssetImporter.GetAtPath(destination) is TextureImporter istniejacy && UstawAndroid(istniejacy)) istniejacy.SaveAndReimport();
         var result = AssetDatabase.LoadAssetAtPath<Texture2D>(destination);
         if (!result) throw new InvalidOperationException("City texture variant did not import: " + destination);
         Textures[key] = result;
         return result;
+    }
+
+    // 7.12 (właściciel: „mapy, cały mechanizm z miasta mistrzów, jak chodzi o tekstury”): import map PBR miasta na telefon jak
+    // Miasto Mistrzów (BraxChampionsTextureImport): Android 2048 px, ASTC 6×6 (3,56 bit/px — ta sama rozdzielczość przy ~45 %
+    // pamięci i wagi ASTC 4×4 z CompressedHQ), filtr anizotropowy 8, mipmapy strumieniowane. Jakość kompresji 50 (Mistrzowie 100 —
+    // przy ~800 mapach miasta tryb najdokładniejszy wydłużyłby krok Unity o dziesiątki minut przy limicie 285 min).
+    // true = ustawienia zmienione (trzeba ponownie zaimportować).
+    static bool UstawAndroid(TextureImporter importer)
+    {
+        var a = importer.GetPlatformTextureSettings("Android");
+        bool zmiana = !a.overridden || a.maxTextureSize != 2048 || a.format != TextureImporterFormat.ASTC_6x6 || a.compressionQuality != 50
+                      || importer.anisoLevel != 8 || !importer.streamingMipmaps;
+        if (!zmiana) return false;
+        a.name = "Android"; a.overridden = true; a.maxTextureSize = 2048; a.format = TextureImporterFormat.ASTC_6x6; a.compressionQuality = 50;
+        importer.SetPlatformTextureSettings(a);
+        importer.anisoLevel = 8; importer.streamingMipmaps = true;
+        return true;
     }
 
     static bool IsPackedNormal(Texture texture)
