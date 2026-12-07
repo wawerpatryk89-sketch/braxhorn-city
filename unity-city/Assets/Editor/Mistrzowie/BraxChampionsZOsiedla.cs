@@ -103,6 +103,18 @@ public static partial class BraxClaudeOsiedle
         }
         foreach (var g in czesc.GetComponentsInChildren<BraxClaudeZasiegWnetrza>(true))
             if (g.sale != null) for (int i = 0; i < g.sale.Length; i++) { g.sale[i] = Przenies(g.sale[i]); pudla++; }
+        // the ring's ropes (BraxLina: its ends and its "outside" are world coordinates, its mesh is built from them with the
+        // object standing at the world's origin): the object back to the origin, the ends where the part now lies, the mesh anew
+        int liny = 0;
+        foreach (var l in czesc.GetComponentsInChildren<BraxLina>(true))
+        {
+            l.a = PrzeniesPunkt(l.a); l.b = PrzeniesPunkt(l.b); l.naZewnatrz = Quaternion.Euler(0f, obrot, 0f) * l.naZewnatrz;
+            l.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            l.Zbuduj();
+            var siatka = l.GetComponent<MeshFilter>().sharedMesh;
+            if (siatka) BraxZapisAssetu.Utworz(siatka, BraxZapisAssetu.Wolna(Out + "/liny_miasto_" + CzesciMiasta + "_" + liny + ".asset"));
+            liny++;
+        }
         // the 3D grass: its table of world positions goes with the part
         int kepy = 0;
         foreach (var t in czesc.GetComponentsInChildren<BraxClaudeTrawa>(true))
@@ -141,7 +153,7 @@ public static partial class BraxClaudeOsiedle
         UwagiCzesci.Clear(); UwagiCzesci.AddRange(rep.notes);
         Debug.Log("MISTRZOWIE_Z_OSIEDLA " + nazwa + " move=" + przesuniecie.ToString("F3") + " meshes=" + rep.meshes + " triangles=" + rep.triangles
                   + " materials=" + mats.Count + " parkTrees=" + rep.parkTrees + " bushes=" + rep.bushes + " benches=" + rep.benches + " lamps=" + rep.lamps
-                  + " villas=" + rep.villas + " forSale=" + rep.forSale + " pools=" + rep.pools + " plotTrees=" + rep.plotTrees + " turn=" + obrot + " worldBoxesMoved=" + pudla
+                  + " villas=" + rep.villas + " forSale=" + rep.forSale + " pools=" + rep.pools + " plotTrees=" + rep.plotTrees + " turn=" + obrot + " worldBoxesMoved=" + pudla + " ropesMoved=" + liny
                   + " bins=" + rep.bins + " tables=" + rep.tables + " flowerBeds=" + rep.flowerBeds + " tufts3D=" + kepy + " soilMask=" + maska
                   + " notes=" + rep.notes.Count + (rep.notes.Count > 0 ? " [" + string.Join(" | ", rep.notes.Take(40)) + "]" : ""));
         root = null; colliders = null;

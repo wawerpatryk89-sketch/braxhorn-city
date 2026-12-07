@@ -356,3 +356,23 @@ _m,_c=_mouth('DOM_WAWEROW',DOM_WAWEROW_X-_w,DOM_WAWEROW_X+_w,945.0,1)
 DOM_WAWEROW_MOUTHS=[_m];DOM_WAWEROW_CORNERS=_c
 DRIVE_MOUTHS=DRIVE_MOUTHS+DOM_WAWEROW_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+DOM_WAWEROW_STRIPS+DOM_WAWEROW_CORNERS
+
+# Owner 7.12 ("Na środku tam daje arenę tą drugą", "trochę bardziej premium"; 18:03 "Tam są 2 salki bokserskie na osiedlu
+# ... To może 2 weźmiemy ... Jedną gdzieś w drugim końcu miasta"): the estate's fight hall (the octagon) as ARENA 2 on the
+# plan's plot A2 and its boxing hall twice (BraxChampionsHale: the estate's interiors, a new shell each). A hall is
+# 39.64 x 29.64 m inside, walls 0.4 m; its paved plot: 4 m either side, 3 m behind, a forecourt before the doors. Metres of
+# the world / K here. The plots (and Arena 2's avenue from Z330's north sidewalk) are cut out of the foundation; plot A2
+# gets no sunken base any more (ARENA2_REPLACES). The block the owner keeps free (x 87..383, z 667..918) is not touched.
+HALA_W=105.82-66.18;HALA_D=78.82-49.18;HALA_SCIANA=0.4;HALA_BOK=4.0;HALA_TYL=3.0
+def _hala_plac(front):return (HALA_W+2*HALA_SCIANA+2*HALA_BOK,HALA_TYL+HALA_D+2*HALA_SCIANA+front)
+ARENA2_X=215.0;ARENA2_FRONT_Z=455.0;ARENA2_PLAC=10.0;ARENA2_ALEJA_POL=7.0
+_w,_d=_hala_plac(ARENA2_PLAC)
+ARENA2_SITE=(ARENA2_X-_w/2/K,ARENA2_FRONT_Z-ARENA2_PLAC/K,_w/K,_d/K)
+ARENA2_ALEJA=(ARENA2_X-ARENA2_ALEJA_POL/K,347.0,2*ARENA2_ALEJA_POL/K,ARENA2_FRONT_Z-ARENA2_PLAC/K-347.0)
+ARENA2_REPLACES=('A2',)
+BOKS_PLAC=6.0
+_w,_d=_hala_plac(BOKS_PLAC)
+BOKS1_Z=765.0;BOKS1_SITE=(1113.0-_d/K,BOKS1_Z-_w/2/K,_d/K,_w/K)          # on X1130's west sidewalk, doors east
+BOKS2_X=235.0;BOKS2_SITE=(BOKS2_X-_w/2/K,53.0-_d/K,_w/K,_d/K)            # on Z70's south sidewalk, doors north
+HALE_SITES=[ARENA2_SITE,ARENA2_ALEJA,BOKS1_SITE,BOKS2_SITE]
+MOUTH_CUTS=MOUTH_CUTS+HALE_SITES

@@ -64,12 +64,17 @@ ZBUDOWANE = [
     # 7.12 the hospital and the police station copied from Miasto R1, south side of Z935 (layout.SLUZBY_SITES)
     ("SZPITAL", (850.0, 880.9, 901.0, 918.0), None, "BraxChampionsSzpitalPolicja (z miasta R1)"),
     ("POLICJA", (1010.0, 1036.3, 902.5, 918.0), None, "BraxChampionsSzpitalPolicja (z miasta R1)"),
+    # 7.12 the estate's octagon hall as Arena 2 on plot A2 (its paved plot; the avenue from Z330) and its boxing hall twice
+    # (layout.HALE_SITES; BraxChampionsHale: the estate's interiors, new shells)
+    ("ARENA 2", (199.4, 230.6, 455.0, 478.5), (196.3, 233.7, 447.3, 480.8), "BraxChampionsHale (hala walk z osiedla, nowa bryła)"),
+    ("BOKS 1", (1084.8, 1108.4, 749.4, 780.6), (1082.5, 1113.0, 746.3, 783.7), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
+    ("BOKS 2", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
 ]
 SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exteriors.py")]            # an exterior shell only
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las
 BUNKIER = (-445, -379, 797, 827)                                                                # BraxChampionsBunkier: hala pod ziemią
 WILLE = [("WILLA\nWZGÓRZE", (470, 830, 1000, 1400)), ("WILLA\nWYSPA", (572, 852, -780, -510)), ("WILLA\nNABRZEŻE", (1200, 1350, -215, 60))]
-WOLNE = ["A2", "H1", "H2", "H3", "H4", "DB", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]
+WOLNE = ["H1", "H2", "H3", "H4", "DB", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]
 REGION = (0, 1200, -110, 1000)                                                                  # land of the street grid (the quay z -150)
 
 KOL = dict(morze="#8cc0cf", lad="#e9efe2", ulica="#8a9296", teren="#bfe3b4", budynek="#2f8f4e", skorupa="#e09b3d", wolne="#ffffff",

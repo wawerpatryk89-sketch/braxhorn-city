@@ -167,6 +167,9 @@ public static class BraxChampionsBuildings
         // Owner 7.12 18:25-18:56 ("Kopiuj z miasta R1 szpital i komisariat. Tylko coś tam trochę zmieni ... że nie był taki sam",
         // "Zrób to, co masz. Stację, szpital, policję"): R1's own generator builds both on the south side of Z935
         BraxChampionsFoundation.Optional("szpital i komisariat policji z miasta R1 (Z935, strona południowa)",()=>BraxChampionsSzpitalPolicja.Zbuduj(null));
+        // Owner 7.12 ("Na środku tam daje arenę tą drugą", "trochę bardziej premium"; 18:03 "2 salki bokserskie ... Jedną gdzieś
+        // w drugim końcu miasta"): the estate's octagon hall as Arena 2 (plot A2) and its boxing hall twice, new shells
+        BraxChampionsFoundation.Optional("Arena 2 i dwie sale bokserskie z osiedla (A2; X1130; Z70)",()=>BraxChampionsHale.Zbuduj(null));
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
         // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)
