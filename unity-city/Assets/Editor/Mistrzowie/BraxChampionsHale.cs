@@ -22,6 +22,11 @@ using UnityEngine;
 //     T19 a stacją paliw);
 //   - SALA BOKSERSKA 1: przy ulicy X1130 (wschód, koło hoteli, 45 m od przystanku tramwaju TR07), z 765, drzwi na wschód, plac do chodnika;
 //   - SALA BOKSERSKA 2: w drugim końcu miasta, przy ulicy Z70 (nad promenadą), x 235, drzwi na północ, plac do chodnika.
+// PODJAZD I PARKING (właściciel 7.12 21:51: "Dlaczego do hali nie ma podjazdu ani parkingu? To trzeba zrobić."): przy każdej
+// hali parking wzdłuż jej boku - jezdnia 6 m, po obu stronach miejsca prostopadłe 2.5 x 5 m z białymi liniami, krawężniki,
+// znak P - i zjazd z ulicy przez chodnik (BraxChampionsDriveMouth, jak do stacji paliw). Sale bokserskie: 2 x 14 miejsc,
+// zjazd prosto z ulicy (X1130, Z70). Arena 2: 2 x 16 miejsc po zachodniej stronie hali i droga dojazdowa 6 m od ulicy Z330
+// (130 m, na zachód od alei, obok działki T19; daleko od zjazdów stacji paliw). Parkingi i droga wycięte z podłoża miasta (layout.HALE_PARKINGI).
 // Kwartał wskazany przez właściciela 7.12 18:56 (x 87..383, z 667..918: T17, T18, H1, H2) zostaje wolny.
 // Nie uruchomiono w Unity, gdy to pisano.
 public static partial class BraxClaudeOsiedle
@@ -32,6 +37,9 @@ public static partial class BraxClaudeOsiedle
     // nowa bryła i plac (metry)
     public const float HalaSciana = .4f, HalaBok = 4f, HalaTyl = 3f, HalaPlacY = .05f, HalaDach = 7.3f, HalaStropNad = 6.95f;
     public const float HalaWysBoks = 8.4f, HalaWysArena = 9.6f;
+    // parking przy hali: szerokość (miejsca 5 m + jezdnia 6 m + miejsca 5 m), miejsce 2.5 m, asfalt 11 cm pod płytami placu
+    public const float ParkingSzer = 16f, ParkingJezdnia = 6f, ParkingMiejsce = 2.5f, ParkingGleb = 5f, ParkingNizej = .11f;
+    public static int HaleMiejsca;
     public static int HaleDetale;
 
     public static float HalaSrodekX(bool arena) => arena ? (ArenaX0 + ArenaX1) * .5f : (BoksX0 + BoksX1) * .5f;
@@ -41,11 +49,13 @@ public static partial class BraxClaudeOsiedle
     /// <summary>Hala z Osiedla w mieście: plac, nowa bryła, wnętrze Osiedla. front: głębokość placu przed drzwiami (m);
     /// alejaDl / alejaPol: aleja od placu do ulicy (0 = bez). Część budowana we współrzędnych Osiedla, potem obrócona i
     /// przesunięta; plac (y HalaPlacY) trafia na poziom chodnika miasta.</summary>
-    public static Transform HalaDlaMiasta(string nazwa, Vector3 przesuniecie, float obrot, bool arena, float front, float alejaDl, float alejaPol, string napis)
+    /// strona: po której stronie hali parking (+1: większe x Osiedla, -1: mniejsze); dojazdDl: droga od parkingu do ulicy (m).
+    public static Transform HalaDlaMiasta(string nazwa, Vector3 przesuniecie, float obrot, bool arena, float front, float alejaDl, float alejaPol, string napis,
+                                          int strona, float dojazdDl)
     {
         return CzescDlaMiasta(nazwa, przesuniecie, obrot, () =>
         {
-            HaleDetale = 0;
+            HaleDetale = 0; HaleMiejsca = 0;
             float X0 = arena ? ArenaX0 : BoksX0, X1 = arena ? ArenaX1 : BoksX1, g = HalaSciana, cx = HalaSrodekX(arena);
             float px0 = X0 - g - HalaBok, px1 = X1 + g + HalaBok, pz0 = HalaZ0 - g - HalaTyl, pz1 = HalaZ1 + g + front;
             string co = arena ? "Arena 2" : "Sala bokserska";
@@ -76,6 +86,7 @@ public static partial class BraxClaudeOsiedle
                     foreach (float sx in new[] { -1f, 1f }) { HalaDonica(new Vector3(cx + sx * (alejaPol - .9f), HalaPlacY, z), 2.6f, donice * 47f); donice++; }
                 HaleDetale += donice;
             }
+            Guard(co + ": parking i dojazd", () => HalaParking(co, strona > 0 ? px1 : px0 - ParkingSzer, pz0, pz1, strona, dojazdDl));
             Guard(co + ": nowa bryła (ściany, dach, portal, daszek, litery)", () => HalaSkorupa(arena, napis, front));
             // wnętrze z Osiedla: jego kod wycina stare wnętrze ze starego modelu - tu modelu nie ma (pusty obiekt, bez kolizji)
             var pusty = new GameObject("(brak starego modelu Osiedla)").transform;
@@ -99,6 +110,58 @@ public static partial class BraxClaudeOsiedle
             }
             finally { UnityEngine.Object.DestroyImmediate(pusty.gameObject); }
         });
+    }
+
+    /// <summary>środek jezdni parkingu na osi x Osiedla (tędy wjeżdża się z ulicy)</summary>
+    public static float HalaParkingOs(bool arena, int strona)
+    {
+        float X0 = arena ? ArenaX0 : BoksX0, X1 = arena ? ArenaX1 : BoksX1;
+        return strona > 0 ? X1 + HalaSciana + HalaBok + ParkingSzer * .5f : X0 - HalaSciana - HalaBok - ParkingSzer * .5f;
+    }
+
+    // Parking wzdłuż boku hali (x lx0..lx0+16, z pz0..pz1): asfalt 11 cm pod płytami placu, krawężniki (od strony hali
+    // krawężnik placu), miejsca prostopadłe po obu stronach jezdni, znak P przy wjeździe; dojazd: jezdnia do ulicy.
+    static void HalaParking(string co, float lx0, float pz0, float pz1, int strona, float dojazdDl)
+    {
+        group = co + " / parking";
+        float lx1 = lx0 + ParkingSzer, ya = HalaPlacY - ParkingNizej, os = (lx0 + lx1) * .5f, pj = ParkingJezdnia * .5f, kon = pz1 + dojazdDl;
+        const float e = .12f, e0 = -.35f;
+        Top(Asphalt, lx0, lx1, pz0, pz1, ya);
+        var pod = new GameObject("podłoże parkingu hali"); pod.transform.SetParent(colliders, false);
+        pod.transform.position = new Vector3(os, ya - .2f, (pz0 + pz1) * .5f);
+        pod.AddComponent<BoxCollider>().size = new Vector3(ParkingSzer, .4f, pz1 - pz0);
+        // krawężniki: bok daleki od hali, tył, przód po obu stronach wjazdu
+        float zewn = strona > 0 ? lx1 - e : lx0;
+        BoxMinMax(KerbStone, zewn, zewn + e, e0, HalaPlacY, pz0, pz1, false);
+        BoxMinMax(KerbStone, lx0, lx1, e0, HalaPlacY, pz0, pz0 + e, false);
+        BoxMinMax(KerbStone, lx0, os - pj, e0, HalaPlacY, pz1 - e, pz1, false); BoxMinMax(KerbStone, os + pj, lx1, e0, HalaPlacY, pz1 - e, pz1, false);
+        // miejsca: białe linie co 2.5 m po obu stronach jezdni, od tyłu; 1 m wolnego przy tylnym krawężniku
+        var linia = Plain("linie parkingu białe", new Color(.88f, .88f, .86f), .15f);
+        int rzad = Mathf.FloorToInt((pz1 - pz0 - 2f) / ParkingMiejsce);
+        for (int i = 0; i <= rzad; i++)
+        {
+            float z = pz0 + 1f + i * ParkingMiejsce;
+            Top(linia, lx0 + .3f, lx0 + ParkingGleb, z - .05f, z + .05f, ya + .006f); Top(linia, lx1 - ParkingGleb, lx1 - .3f, z - .05f, z + .05f, ya + .006f);
+        }
+        HaleMiejsca = 2 * rzad;
+        if (dojazdDl > 0f)
+        {
+            // droga dojazdowa od parkingu do chodnika ulicy: jezdnia 6 m, krawężniki po obu stronach, linia środkowa przerywana
+            Top(Asphalt, os - pj, os + pj, pz1, kon, ya);
+            var dr = new GameObject("podłoże drogi do parkingu hali"); dr.transform.SetParent(colliders, false);
+            dr.transform.position = new Vector3(os, ya - .2f, (pz1 + kon) * .5f);
+            dr.AddComponent<BoxCollider>().size = new Vector3(ParkingJezdnia, .4f, dojazdDl);
+            BoxMinMax(KerbStone, os - pj - e, os - pj, e0, HalaPlacY, pz1, kon, false); BoxMinMax(KerbStone, os + pj, os + pj + e, e0, HalaPlacY, pz1, kon, false);
+            for (float z = pz1 + 2f; z < kon - 4f; z += 6f) Top(linia, os - .06f, os + .06f, z, z + 3f, ya + .006f);
+        }
+        // znak P na słupku przy wjeździe (po stronie dalekiej od hali), twarzą do ulicy
+        float sx = strona > 0 ? os + pj + .6f : os - pj - .6f, sz = kon - .8f;
+        Cylinder(Steel, new Vector3(sx, HalaPlacY, sz), .04f, 2.6f, 10, true, true);
+        var blekit = Plain("znak P niebieski", new Color(.05f, .22f, .62f), .4f);
+        BoxMinMax(blekit, sx - .32f, sx + .32f, HalaPlacY + 2.0f, HalaPlacY + 2.64f, sz + .04f, sz + .07f, false, true);
+        Napis3D("P", new Vector3(sx, HalaPlacY + 2.14f, sz + .072f), Vector3.forward, .36f, .01f, linia, linia, .15f, .14f, true);
+        HaleDetale += rzad * 2 + 3;
+        rep.notes.Add(co + ": parking " + HaleMiejsca + " miejsc (2 × " + rzad + ", 2.5 × 5 m, jezdnia 6 m)" + (dojazdDl > 0f ? ", droga dojazdowa " + dojazdDl.ToString("0") + " m" : ", zjazd prosto z ulicy"));
     }
 
     static void HalaDonica(Vector3 at, float wys, float yaw)
@@ -188,6 +251,14 @@ public static class BraxChampionsHale
     static float K => BraxClaudeOsiedle.K;
     public const float ChodnikMiasta = .16f;                                             // layout.PAVING_Y
     public const string NazwaAreny = "MIASTO MISTRZÓW | ARENA 2", NazwaBoks1 = "MIASTO MISTRZÓW | SALA BOKSERSKA 1", NazwaBoks2 = "MIASTO MISTRZÓW | SALA BOKSERSKA 2";
+    public const string NazwaZjazdow = "MIASTO MISTRZÓW | ZJAZDY DO HAL";                 // zostają w głównej scenie (jak zjazdy stacji)
+    const string Out = "Assets/PlayableGenerated/Mistrzowie";
+    static string Folder => Out + "/Meshes/Hale";
+    // krawężniki jezdni, przez które wjeżdża się na parkingi: północny Z330, zachodni X1130, południowy Z70; chodnik 7
+    public const float KrawedzZ330 = 340f, KrawedzX1130 = 1120f, KrawedzZ70 = 60f, GlebChodnika = 7f;
+    public const float ObrzezeWjazdu = .25f;                                             // BraxChampionsDriveMouth.Edging (plan units)
+    // po której stronie hali parking (oś x Osiedla): Arena 2 - zachód świata, sala 1 - południe, sala 2 - wschód
+    public const int ArenaStrona = 1, Boks1Strona = 1, Boks2Strona = 1;
     // ARENA 2 (działka A2): środek x, front bryły (lico ściany z drzwiami) na z, drzwi na południe; plac 10 m; aleja 2 x 7 m
     // do wewnętrznej krawędzi północnego chodnika Z330
     public const float ArenaX = 215f, ArenaFrontZ = 455f, ArenaPlac = 10f, ArenaAlejaPol = 7f, ChodnikZ330 = 347f;
@@ -212,28 +283,65 @@ public static class BraxChampionsHale
     public static Vector4 AlejaAreny => new Vector4(ArenaX - ArenaAlejaPol / K, ChodnikZ330, 2f * ArenaAlejaPol / K, ArenaFrontZ - ArenaPlac / K - ChodnikZ330);
     public static Vector4 PlacBoks1 { get { var p = BraxClaudeOsiedle.HalaPlac(BoksPlac) / K; return new Vector4(Boks1ChodnikX - p.y, Boks1Z - p.x * .5f, p.y, p.x); } }
     public static Vector4 PlacBoks2 { get { var p = BraxClaudeOsiedle.HalaPlac(BoksPlac) / K; return new Vector4(Boks2X - p.x * .5f, Boks2ChodnikZ - p.y, p.x, p.y); } }
+    /// <summary>parkingi (jednostki planu): obok placu, po stronie *Strona; środek jezdni parkingu na ulicy</summary>
+    static float ParkingPlan => BraxClaudeOsiedle.ParkingSzer / K;
+    public static Vector4 ParkingAreny { get { var p = PlacAreny; return new Vector4(p.x - ParkingPlan, p.y, ParkingPlan, p.w); } }
+    public static Vector4 ParkingBoks1 { get { var p = PlacBoks1; return new Vector4(p.x, p.y - ParkingPlan, p.z, ParkingPlan); } }
+    public static Vector4 ParkingBoks2 { get { var p = PlacBoks2; return new Vector4(p.x + p.z, p.y, ParkingPlan, p.w); } }
+    public static float ArenaWjazdX => (PrzesuniecieAreny.x - BraxClaudeOsiedle.HalaParkingOs(true, ArenaStrona)) / K;
+    public static float Boks1WjazdZ => (PrzesuniecieBoks1.z - BraxClaudeOsiedle.HalaParkingOs(false, Boks1Strona)) / K;
+    public static float Boks2WjazdX => (PrzesuniecieBoks2.x + BraxClaudeOsiedle.HalaParkingOs(false, Boks2Strona)) / K;
+    public static float PolWjazdu => BraxClaudeOsiedle.ParkingJezdnia * .5f / K + ObrzezeWjazdu;
+    public static Vector4 DrogaAreny => new Vector4(ArenaWjazdX - PolWjazdu, ChodnikZ330, 2f * PolWjazdu, ArenaFrontZ - ArenaPlac / K - ChodnikZ330);
 
     public static void Zbuduj(Transform parent)
     {
         Zbudowane = 0;
+        Zjazdy(parent);
         Jedna(parent, NazwaAreny, " — OKTAGON (wnętrze z osiedla, nowa bryła; owner 7.12) | działka A2, aleja od Z330", PrzesuniecieAreny, 180f, true, ArenaPlac, ArenaAlejaDl, ArenaAlejaPol,
-              "ARENA 2 · OKTAGON", "arena2", PlacAreny, AlejaAreny);
-        Jedna(parent, NazwaBoks1, " (wnętrze z osiedla, nowa bryła; owner 7.12) | X1130, wschód", PrzesuniecieBoks1, 90f, false, BoksPlac, 0f, 0f, "SALA BOKSERSKA", "boks1", PlacBoks1, null);
-        Jedna(parent, NazwaBoks2, " (wnętrze z osiedla, nowa bryła; owner 7.12) | Z70, nad promenadą", PrzesuniecieBoks2, 0f, false, BoksPlac, 0f, 0f, "SALA BOKSERSKA", "boks2", PlacBoks2, null);
-        Debug.Log("MISTRZOWIE_HALE built=" + Zbudowane + "/3 arena plot " + Opis(PlacAreny) + " avenue " + Opis(AlejaAreny) + " boxing 1 " + Opis(PlacBoks1) + " boxing 2 " + Opis(PlacBoks2));
+              "ARENA 2 · OKTAGON", "arena2", ArenaStrona, ArenaAlejaDl, PlacAreny, AlejaAreny, ParkingAreny, DrogaAreny);
+        Jedna(parent, NazwaBoks1, " (wnętrze z osiedla, nowa bryła; owner 7.12) | X1130, wschód", PrzesuniecieBoks1, 90f, false, BoksPlac, 0f, 0f, "SALA BOKSERSKA", "boks1",
+              Boks1Strona, 0f, PlacBoks1, null, ParkingBoks1, null);
+        Jedna(parent, NazwaBoks2, " (wnętrze z osiedla, nowa bryła; owner 7.12) | Z70, nad promenadą", PrzesuniecieBoks2, 0f, false, BoksPlac, 0f, 0f, "SALA BOKSERSKA", "boks2",
+              Boks2Strona, 0f, PlacBoks2, null, ParkingBoks2, null);
+        Debug.Log("MISTRZOWIE_HALE built=" + Zbudowane + "/3 arena plot " + Opis(PlacAreny) + " avenue " + Opis(AlejaAreny) + " car park " + Opis(ParkingAreny) + " road " + Opis(DrogaAreny)
+                  + " boxing 1 " + Opis(PlacBoks1) + " car park " + Opis(ParkingBoks1) + " boxing 2 " + Opis(PlacBoks2) + " car park " + Opis(ParkingBoks2)
+                  + " mouths: Z330 x " + ArenaWjazdX.ToString("F1") + ", X1130 z " + Boks1WjazdZ.ToString("F1") + ", Z70 x " + Boks2WjazdX.ToString("F1"));
+    }
+
+    // the three street mouths (the city's own asphalt, paving and kerb; they stay in the main scene): from the carriageway
+    // across the sidewalk down to the car park's asphalt
+    static void Zjazdy(Transform parent)
+    {
+        Directory.CreateDirectory(Folder); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        var g = new GameObject(NazwaZjazdow + " | Z330, X1130, Z70 (owner 7.12 21:51)").transform; g.SetParent(parent, false);
+        var asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");
+        if (!asfalt) asfalt = BraxChampionsFoundation.SourceMaterial("hale_wjazd_asfalt", "clean_asphalt", 2.1f, Color.white);
+        var chodnik = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/paving.mat");
+        if (!chodnik) chodnik = BraxChampionsFoundation.SourceMaterial("hale_wjazd_chodnik", "concrete_pavement_02", 1.8f, Color.white);
+        var kraweznik = BraxChampionsPromenadeFurniture.Kerb;
+        if (!kraweznik) kraweznik = BraxChampionsFoundation.SourceMaterial("hale_wjazd_granit", "granite_tile_03", 1.6f, new Color(.80f, .82f, .86f));
+        float top = (ChodnikMiasta * K - BraxClaudeOsiedle.ParkingNizej) / K;             // the car parks' asphalt (plan units)
+        foreach (var (id, wzdluzX, krawedz, kier, srodek) in new[] { ("ARENA 2 (Z330 north sidewalk)", true, KrawedzZ330, 1f, ArenaWjazdX),
+                     ("SALA BOKSERSKA 1 (X1130 west sidewalk)", false, KrawedzX1130, -1f, Boks1WjazdZ), ("SALA BOKSERSKA 2 (Z70 south sidewalk)", true, KrawedzZ70, -1f, Boks2WjazdX) })
+            BraxChampionsDriveMouth.Build(g, new BraxChampionsDriveMouth.Spec
+            {
+                id = "HALA " + id, alongX = wzdluzX, edge = krawedz, dir = kier, u0 = srodek - PolWjazdu, u1 = srodek + PolWjazdu, R = 3f, depth = GlebChodnika,
+                topEnd = top, unit = K, assetDir = Folder
+            }, asfalt, chodnik, kraweznik);
     }
 
     static string Opis(Vector4 p) => "x " + p.x.ToString("F1") + ".." + (p.x + p.z).ToString("F1") + " z " + p.y.ToString("F1") + ".." + (p.y + p.w).ToString("F1");
 
     static void Jedna(Transform parent, string nazwa, string dopisek, Vector3 przesuniecie, float obrot, bool arena, float front, float alejaDl, float alejaPol, string napis,
-                      string plik, Vector4 plac, Vector4? aleja)
+                      string plik, int strona, float dojazdDl, Vector4 plac, Vector4? aleja, Vector4 parking, Vector4? droga)
     {
         string brak = null;
         if (!BraxClaudeOsiedle.ZrodlaOsiedla) brak = "brak źródeł osiedla (unity-tools/claude/fetch_osiedle.py nie pobrał tekstur i modeli)";
         else
             try
             {
-                var g = BraxClaudeOsiedle.HalaDlaMiasta(nazwa + dopisek, przesuniecie, obrot, arena, front, alejaDl, alejaPol, napis);
+                var g = BraxClaudeOsiedle.HalaDlaMiasta(nazwa + dopisek, przesuniecie, obrot, arena, front, alejaDl, alejaPol, napis, strona, dojazdDl);
                 if (parent) g.SetParent(parent, true);
                 Zbudowane++;
                 foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
@@ -245,5 +353,7 @@ public static class BraxChampionsHale
         BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + brak + " - hali nie ma, na jej placu sam trawnik miasta");
         BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | sam trawnik (hali nie zbudowano)", "hala_" + plik + "_trawnik_zastepczy", plac.x, plac.y, plac.z, plac.w);
         if (aleja is Vector4 a) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | aleja: sam trawnik", "hala_" + plik + "_aleja_trawnik_zastepczy", a.x, a.y, a.z, a.w);
+        BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | parking: sam trawnik", "hala_" + plik + "_parking_trawnik_zastepczy", parking.x, parking.y, parking.z, parking.w);
+        if (droga is Vector4 d) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | droga: sam trawnik", "hala_" + plik + "_droga_trawnik_zastepczy", d.x, d.y, d.z, d.w);
     }
 }

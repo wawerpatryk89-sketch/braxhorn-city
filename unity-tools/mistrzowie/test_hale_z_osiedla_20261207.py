@@ -141,8 +141,9 @@ class Hale(unittest.TestCase):
         from shapely.geometry import box
         plan = json.loads(text(ROOT / "unity-tools" / "mistrzowie" / "plan_inventory.json"))["buildings"]
         blok = box(87, 667, 383, 918)                                                        # owner 7.12 18:56: T17, T18, H1, H2
-        inne = [c for c in L.MOUTH_CUTS if c not in L.HALE_SITES]
-        for s in L.HALE_SITES:
+        wlasne = L.HALE_SITES + L.HALE_PARKINGI + L.HALE_STRIPS + L.HALE_CORNERS
+        inne = [c for c in L.MOUTH_CUTS if c not in wlasne]
+        for s in L.HALE_SITES + L.HALE_PARKINGI:
             p = box(s[0], s[1], s[0] + s[2], s[1] + s[3])
             self.assertFalse(blok.intersects(p))
             for b in plan:
@@ -161,6 +162,64 @@ class Hale(unittest.TestCase):
         self.assertGreater(800 - b1[3], 10)
         # two boxing halls at the two ends of the city
         self.assertGreater(math.hypot(1113 - L.BOKS2_X, L.BOKS1_Z - 53) * K, 1200)
+
+    def test_every_hall_has_a_car_park_and_a_way_in_from_the_street(self):
+        # owner 7.12 21:51: "Dlaczego do hali nie ma podjazdu ani parkingu? To trzeba zrobić."
+        c = lambda n: const(self.h, n)
+        self.assertEqual((c("ParkingSzer"), c("ParkingJezdnia")), (L.HALA_PARKING, L.HALA_JEZDNIA))
+        self.assertEqual(c("ParkingSzer"), 2 * c("ParkingGleb") + c("ParkingJezdnia"))             # bays, lane, bays
+        self.assertEqual((c("KrawedzZ330"), c("KrawedzX1130"), c("KrawedzZ70"), c("GlebChodnika")), (340, 1120, 60, 7))
+        strona = {n: int(re.search(n + r" = (-?\d)", self.h).group(1)) for n in ("ArenaStrona", "Boks1Strona", "Boks2Strona")}
+        self.assertEqual(strona, {"ArenaStrona": 1, "Boks1Strona": 1, "Boks2Strona": 1})
+        pol = self.g + self.bok
+        os_ = lambda arena, st: (105.82 + pol + 8 if st > 0 else 66.18 - pol - 8) if not arena else (-66.18 + pol + 8 if st > 0 else -105.82 - pol - 8)
+        self.assertIn("return strona > 0 ? X1 + HalaSciana + HalaBok + ParkingSzer * .5f : X0 - HalaSciana - HalaBok - ParkingSzer * .5f;", self.h)
+        # the lane's middle in the world, by the same moves as the halls: where the street mouths are cut
+        pa = (L.ARENA2_X * K - 86.0, L.ARENA2_FRONT_Z * K + self.front_e)
+        p1 = (1113 * K - (self.front_e + L.BOKS_PLAC), L.BOKS1_Z * K + 86.0)
+        p2 = (L.BOKS2_X * K - 86.0, 53 * K - (self.front_e + L.BOKS_PLAC))
+        self.assertAlmostEqual(na_swiat(os_(True, 1), 60, 180.0, pa)[0] / K, L.ARENA2_WJAZD_X, places=3)
+        self.assertAlmostEqual(na_swiat(os_(False, 1), 60, 90.0, p1)[1] / K, L.BOKS1_WJAZD_Z, places=3)
+        self.assertAlmostEqual(na_swiat(os_(False, 1), 60, 0.0, p2)[0] / K, L.BOKS2_WJAZD_X, places=3)
+        for line in ("public static float ArenaWjazdX => (PrzesuniecieAreny.x - BraxClaudeOsiedle.HalaParkingOs(true, ArenaStrona)) / K;",
+                     "public static float Boks1WjazdZ => (PrzesuniecieBoks1.z - BraxClaudeOsiedle.HalaParkingOs(false, Boks1Strona)) / K;",
+                     "public static float Boks2WjazdX => (PrzesuniecieBoks2.x + BraxClaudeOsiedle.HalaParkingOs(false, Boks2Strona)) / K;",
+                     "public static float PolWjazdu => BraxClaudeOsiedle.ParkingJezdnia * .5f / K + ObrzezeWjazdu;"):
+            self.assertIn(line, self.h)
+        # each car park lies along its hall's plot, the same depth, and its lane ends on the street's sidewalk
+        a, b1, b2 = rect(L.ARENA2_PARKING), rect(L.BOKS1_PARKING), rect(L.BOKS2_PARKING)
+        sa, s1, s2 = rect(L.ARENA2_SITE), rect(L.BOKS1_SITE), rect(L.BOKS2_SITE)
+        self.assertEqual((a[1], a[2], a[3]), (sa[0], sa[2], sa[3])); self.assertEqual((b1[3], b1[0], b1[1]), (s1[2], s1[0], s1[1])); self.assertEqual((b2[0], b2[2], b2[3]), (s2[1], s2[2], s2[3]))
+        self.assertAlmostEqual(b1[1], 1113.0, places=6); self.assertAlmostEqual(b2[3], 53.0, places=6)
+        d = rect(L.ARENA2_DROGA)
+        self.assertEqual(d[2], 347.0); self.assertAlmostEqual(d[3], a[2], places=6)               # Arena 2: the road from Z330 to the car park
+        self.assertTrue(a[0] < d[0] and d[1] < a[1])
+        # bays: at least 2 x 14 by each hall (2.5 m each, 1 m clear at both ends)
+        for st, front in ((sa, L.ARENA2_PLAC), (s1, L.BOKS_PLAC), (s2, L.BOKS_PLAC)):
+            glebia = self.tyl + (self.z1 - self.z0) + 2 * self.g + front
+            self.assertGreaterEqual(int((glebia - 2) // 2.5), 14)
+        self.assertIn("int rzad = Mathf.FloorToInt((pz1 - pz0 - 2f) / ParkingMiejsce);", self.h)
+        # three street mouths, cut in the city's kerb and sidewalk, and built by the city's own mouth builder
+        self.assertEqual([m[0] for m in L.HALE_MOUTHS], ["HALA_ARENA2", "HALA_BOKS1", "HALA_BOKS2"])
+        for m in L.HALE_MOUTHS:
+            self.assertIn(m, L.DRIVE_MOUTHS)
+        for c_ in L.HALE_PARKINGI + L.HALE_STRIPS + L.HALE_CORNERS:
+            self.assertIn(c_, L.MOUTH_CUTS)
+        self.assertAlmostEqual(L.HALE_STRIPS[0][2], 2 * (3 / K + .25), places=6)
+        self.assertIn("BraxChampionsDriveMouth.Build(g, new BraxChampionsDriveMouth.Spec", self.h)
+        self.assertIn("u0 = srodek - PolWjazdu, u1 = srodek + PolWjazdu, R = 3f, depth = GlebChodnika,", self.h)
+        self.assertIn('("ARENA 2 (Z330 north sidewalk)", true, KrawedzZ330, 1f, ArenaWjazdX)', self.h)
+        self.assertIn('("SALA BOKSERSKA 1 (X1130 west sidewalk)", false, KrawedzX1130, -1f, Boks1WjazdZ), ("SALA BOKSERSKA 2 (Z70 south sidewalk)", true, KrawedzZ70, -1f, Boks2WjazdX)', self.h)
+        # the mouths stay in the main scene: their root's name starts no streamed area
+        pod = text(ED / "Mistrzowie" / "BraxChampionsPodzial.cs")
+        zj = re.search(r'NazwaZjazdow = "([^"]+)"', self.h).group(1)
+        for poczatek in re.findall(r'Strefa\("[^"]+", "([^"]+)"', pod):
+            self.assertFalse(zj.startswith(poczatek), poczatek)
+        # the petrol station's way out on the same kerb is clear of Arena 2's mouth
+        st = [m for m in L.DRIVE_MOUTHS if m[0] == "STACJA_WYJAZD"][0]
+        self.assertGreater(st[1] - L.HALE_MOUTHS[0][3], 10)
+        t19 = [b for b in json.loads(text(ROOT / "unity-tools" / "mistrzowie" / "plan_inventory.json"))["buildings"] if b["id"] == "T19"][0]
+        self.assertGreater(d[0] - (t19["x"] + t19["w"] / 2), 10)                                # and of the free plot T19
 
     def test_the_ring_s_ropes_follow_the_part(self):
         i = self.z.index("foreach (var l in czesc.GetComponentsInChildren<BraxLina>(true))")

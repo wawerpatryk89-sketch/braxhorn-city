@@ -68,6 +68,8 @@ ZBUDOWANE = [
     # (layout.HALE_SITES; BraxChampionsHale: the estate's interiors, new shells)
     ("ARENA 2", (199.4, 230.6, 455.0, 478.5), (196.3, 233.7, 447.3, 480.8), "BraxChampionsHale (hala walk z osiedla, nowa bryła)"),
     ("BOKS 1", (1084.8, 1108.4, 749.4, 780.6), (1082.5, 1113.0, 746.3, 783.7), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
+    ("P", (183.9, 196.3, 447.3, 480.8), None, "BraxChampionsHale (parking Areny 2 + droga od Z330)"), ("", (187.5, 192.7, 347.0, 447.3), None, "BraxChampionsHale (droga do parkingu Areny 2)"),
+    ("P", (1082.5, 1113.0, 733.9, 746.3), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7, 266.1, 22.5, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
     ("BOKS 2", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
 ]
 SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exteriors.py")]            # an exterior shell only
