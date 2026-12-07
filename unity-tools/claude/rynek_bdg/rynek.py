@@ -1020,6 +1020,17 @@ def main(out):
         Spl = Siatka(); PL_BRYLY, Upl, _ = PL.zbuduj(Spl, pl_polys)
         PL_STREFA = [Upl.prostokat(-3, Upl.L + 3, -16, .5)]                                 # przed pierzeją: bez latarń (jak cały plac)
         d["bez_trawy"] = [Upl.prostokat(-1, Upl.L + 1, -16, .5)]
+        # 7.12 (właściciel z gry, zrzut zjazdu z Mostu Staromiejskiego na Plac Teatralny: „tu gdzie zdjęcie, to trawy nie powinno być”;
+        # Street View z mostu IV 2023: przed kamienicą Stary Port 1 płyty i parking, bez trawnika): trawnik w przedłużeniu jezdni mostu
+        # i przy jego przyczółku od Placu Teatralnego (pomiar z siatki trawy gen 7.12, 428 + 70 m²) → płyty placu (przejezdne).
+        # Skwerek z żywopłotem po prawej (OSM park w46236327) zostaje.
+        d.setdefault("bez_trawy", []).extend([
+            Polygon([(-93.1, -92.9), (-107.2, -87.2), (-103.3, -73.8), (-102.7, -74.0), (-104.0, -78.4), (-99.3, -79.9), (-96.7, -71.3),
+                     (-93.8, -72.0), (-87.4, -52.7), (-83.4, -53.4), (-87.7, -68.6), (-89.2, -71.8), (-94.8, -77.5), (-95.9, -80.9),
+                     (-94.1, -81.4), (-93.2, -79.3), (-82.6, -83.1), (-83.4, -86.0), (-82.3, -86.4), (-82.6, -87.3), (-75.9, -90.6),
+                     (-79.1, -99.2)]).buffer(.4, join_style=2),
+            Polygon([(-81.3, -86.4), (-81.1, -85.8), (-77.1, -87.2), (-67.7, -91.4), (-71.3, -102.3), (-77.3, -100.2), (-74.0, -90.9),
+                     (-75.1, -90.4), (-74.8, -89.5)]).buffer(.4, join_style=2)])
         zaj = unary_union(list(PL_BRYLY.values())).buffer(.05, join_style=2)
         nowe = []
         for b in budynki:
