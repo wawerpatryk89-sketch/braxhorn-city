@@ -347,7 +347,7 @@ public static class BraxChampionsFoundation
                     // 24.11 the street rows (every street lined with thick palms, owner 00:50): the far palms of a long row go
                     // at 1.8 % of the screen (~400 m) instead of 1.2 % - a long straight street shows dozens of them
                     // 6.12 (APK 93: "palmy łyse rysują się przed postacią"): the full palm kept 2.5x farther (its thin far levels switched at 25 % of the screen, ~60 m)
-                    BraxMiastoAssety.LodyZWezlow(o,p.band=="street_grass"?new[]{.10f,.035f,.012f}:new[]{.10f,.035f,.008f});report.palms++;
+                    BraxMiastoAssety.LodyPalmy(o,p.band=="street_grass");report.palms++;
                     BraxChampionsPalmTrunk.OnSpot(o,at);                    // the trunk, not the model origin, in the bed
                 }
                 else

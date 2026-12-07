@@ -456,7 +456,7 @@ public static partial class BraxChampionsAquapark
         var o = BraxChampionsModel.Postaw(models, s, "Palma " + (Palms + 1), w, (i * 137.508f) % 360f, 1f, false, true);
         if (!o) return;
         BraxChampionsPalmTrunk.OnSpot(o, w);
-        BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+        BraxMiastoAssety.LodyPalmy(o);
         var col = new GameObject("pień palmy " + (Palms + 1)); col.transform.SetParent(cols, false); col.transform.position = w + Vector3.up * 2f * K;
         var cc = col.AddComponent<CapsuleCollider>(); cc.radius = .3f * K; cc.height = 4f * K; Colliders++;
         Palms++;

@@ -31,7 +31,7 @@ public static class BraxChampionsRafaBuild
     public const float PlamaR = 10f, GlebMin = 4.5f, GlebMax = 12f, Odstep = 80f;
     public static int Plamy, Koralowce, Gatunki;
 
-    [Serializable] public sealed class Model { public string plik, rodzaj, przod = "+z", tytul, autor, licencja, url, klip; public float wysokosc_m, dlugosc_m, waga = 1f, styk; public float[] gora; }
+    [Serializable] public sealed class Model { public string plik, rodzaj, przod = "+z", tytul, autor, licencja, url, klip; public float wysokosc_m, dlugosc_m, waga = 1f, styk; public float[] gora, barwa_skanu; public string[] barwy; }
     [Serializable] public sealed class Lista { public Model[] modele; }
 
     static bool Plywa(Model m) => m.rodzaj == "ryba" || m.rodzaj == "plaszczka";
@@ -50,7 +50,7 @@ public static class BraxChampionsRafaBuild
 
     public static void Miasto(Transform parent, BraxChampionsMorzeBrzeg pole, float sea)
     {
-        Plamy = Koralowce = Gatunki = 0;
+        Plamy = Koralowce = Gatunki = Barwne = 0; zywe.Clear();
         if (!File.Exists(Manifest)) { BraxBuildQuality.Warn("DO POPRAWKI RAFA brak " + Manifest + " (modele rafy i ryb właściciela) - morze bez rafy"); return; }
         Lista lista;
         try { lista = JsonUtility.FromJson<Lista>(File.ReadAllText(Manifest)); }
@@ -110,7 +110,10 @@ public static class BraxChampionsRafaBuild
         {
             var w = Wzor(root, m, g, out var podstawa);
             if (!w) continue;
-            wzory.Add(w); podstawy.Add(podstawa); wagi.Add(Mathf.Max(.01f, m.waga)); wysokosci.Add(m.wysokosc_m * K);
+            // owner 7.12: "rafę kolorową" - the pale scans in the colours of their living colonies, one template a colour
+            var odmiany = Zywe(root, m, w);
+            foreach (var o in odmiany)
+            { wzory.Add(o); podstawy.Add(podstawa); wagi.Add(Mathf.Max(.01f, m.waga) / odmiany.Count); wysokosci.Add(m.wysokosc_m * K); }
         }
         var ograniczenia = new List<float>();
         var wagiWzorow = wagi.ToArray();
@@ -159,7 +162,7 @@ public static class BraxChampionsRafaBuild
         rafa.grupyKoralowcow = grupyKoralowcow.ToArray(); rafa.promienieStale = ograniczenia.ToArray();
         rafa.podstawy = podstawy.ToArray();
         rafa.wzory = wzory.ToArray(); rafa.wagi = wagi.ToArray(); rafa.wysokosci = wysokosci.ToArray(); rafa.komorka = 15.5f * K; rafa.glebokoscMin = 1.6f * K;
-        Debug.Log("MISTRZOWIE_RAFA patches=" + Plamy + " pieces=" + Koralowce + " species=" + Gatunki + " models=" + modele.Count + " everywhereTemplates=" + wzory.Count +
+        Debug.Log("MISTRZOWIE_RAFA patches=" + Plamy + " pieces=" + Koralowce + " species=" + Gatunki + " models=" + modele.Count + " everywhereTemplates=" + wzory.Count + " livingColours=" + Barwne +
                   " (owner 5.12: a licensed reef, fish swimming; 6.12: on the bed and the fish everywhere under the sea)");
     }
 
@@ -241,6 +244,63 @@ public static class BraxChampionsRafaBuild
         rama.localPosition = -srodek * skala; rama.localScale = Vector3.one * skala;
         w.transform.SetParent(root, false); w.SetActive(false);
         return w;
+    }
+
+    // Owner 7.12: "rafę kolorową". Most of the owner's licensed corals are museum scans of bleached skeletons (beige, brown);
+    // the living colony's colour (rafa.json: barwy) is laid over the scan's own colour map by the material's colour factor,
+    // measured against the scan's mean colour (barwa_skanu) - the mesh, the map and its detail stay. One template a colour,
+    // the species' weight shared between them. A model without "barwy" stays exactly as it was.
+    public const int MaxBarw = 3;
+    public const float BarwaMin = .2f, BarwaMax = 10f;
+    public static int Barwne;
+    static readonly Dictionary<string, Material> zywe = new Dictionary<string, Material>();
+    public static Color Mnoznik(Color skan, Color zywa)
+    {
+        float M(float s, float z) => Mathf.Clamp(Mathf.GammaToLinearSpace(z) / Mathf.Max(.004f, Mathf.GammaToLinearSpace(s)), BarwaMin, BarwaMax);
+        return new Color(M(skan.r, zywa.r), M(skan.g, zywa.g), M(skan.b, zywa.b), 1f);
+    }
+    static List<GameObject> Zywe(Transform root, Model m, GameObject w)
+    {
+        var lista = new List<GameObject> { w };
+        if (m.barwy == null || m.barwy.Length == 0) return lista;
+        if (m.barwa_skanu == null || m.barwa_skanu.Length != 3)
+        { BraxBuildQuality.Warn("DO POPRAWKI RAFA " + m.plik + ": barwy bez barwa_skanu [r,g,b] - zostaje w kolorze skanu"); return lista; }
+        var skan = new Color(m.barwa_skanu[0], m.barwa_skanu[1], m.barwa_skanu[2]);
+        var barwy = new List<Color>();
+        foreach (var b in m.barwy)
+        {
+            if (barwy.Count >= MaxBarw) break;
+            if (ColorUtility.TryParseHtmlString(b, out var c)) barwy.Add(c);
+            else BraxBuildQuality.Warn("DO POPRAWKI RAFA " + m.plik + ": barwa '" + b + "' nie jest kolorem #RRGGBB - pominięta");
+        }
+        if (barwy.Count == 0) return lista;
+        lista.Clear();
+        for (int i = 0; i < barwy.Count; i++)
+        {
+            // the copies first (still in the scan's materials), the template itself last
+            var o = i < barwy.Count - 1 ? UnityEngine.Object.Instantiate(w, root, false) : w;
+            o.name = Path.GetFileNameWithoutExtension(m.plik) + " | barwa " + (i + 1);
+            o.SetActive(false);
+            var mn = Mnoznik(skan, barwy[i]);
+            foreach (var r in o.GetComponentsInChildren<Renderer>(true))
+                r.sharedMaterials = r.sharedMaterials.Select(x => Zywy(x, mn, m.plik, i)).ToArray();
+            lista.Add(o); Barwne++;
+        }
+        return lista;
+    }
+    static Material Zywy(Material src, Color mnoznik, string plik, int nr)
+    {
+        if (!src || !src.HasProperty("_Color")) return src;
+        string klucz = src.GetInstanceID() + "|" + plik + "|" + nr;
+        if (zywe.TryGetValue(klucz, out var gotowy) && gotowy) return gotowy;
+        var stary = src.GetColor("_Color");
+        float N(float s, float k) => Mathf.LinearToGammaSpace(Mathf.GammaToLinearSpace(s) * k);
+        var mat = new Material(src) { name = src.name + " | żywa " + (nr + 1) };
+        mat.SetColor("_Color", new Color(N(stary.r, mnoznik.r), N(stary.g, mnoznik.g), N(stary.b, mnoznik.b), stary.a));
+        Directory.CreateDirectory(Out + "/Materials/Rafa");
+        BraxZapisAssetu.Utworz(mat, Out + "/Materials/Rafa/" + Path.GetFileNameWithoutExtension(plik) + "_zywa_" + (nr + 1) + "_" + zywe.Count + ".mat");
+        zywe[klucz] = mat;
+        return mat;
     }
 
     [Serializable] sealed class StrefaKontroli

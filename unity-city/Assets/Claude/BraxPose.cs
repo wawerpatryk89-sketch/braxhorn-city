@@ -44,8 +44,15 @@ public sealed class BraxPose : MonoBehaviour
     public void Set(Mode m, Transform a)
     {
         mode = m; anchor = m == Mode.None ? null : a;
-        if (m == Mode.None) { SetGrips(null, null); lewyPodest = prawyPodest = null; klip = false; }
+        if (m == Mode.None) { SetGrips(null, null); lewyPodest = prawyPodest = null; siodloKlada = null; klip = false; }
     }
+    // 7.12 (Miasto Mistrzów, owner, APK 95: "na kładzie trzeba zrobić, żeby on siedział normalnie, a stać ma przy wyskokach"):
+    // the quad's saddle (the top of its seat). With it the rider SITS while the wheels are on the ground - the hips on the
+    // saddle, the boots on the footboards, the knees bent, the trunk leant to the bars as far as the arms need - and rises onto
+    // the footboards in the air (StojNaKladzie's wyprostWLocie), as he stood all the time before. Without it: standing.
+    public Transform siodloKlada;
+    public float siadBiodra = .13f;   // the hips' bone over the seat's top, as a part of the leg's length (~11 cm)
+    public void SiodloKlada(Transform siodlo) { siodloKlada = siodlo; }
     public void SetGrips(Transform left, Transform right)
     { leftGrip = left; rightGrip = right; }
 
@@ -211,13 +218,39 @@ public sealed class BraxPose : MonoBehaviour
         var srodekChwytow = (leftGrip.position + rightGrip.position)*.5f;
         float niskaKierownica = Mathf.InverseLerp(.72f, .48f, Vector3.Dot(srodekChwytow - srodek, u) / noga);
         float doPrzodu = Mathf.Lerp(.46f, .72f, niskaKierownica);
-        var kier = Quaternion.AngleAxis(przechyl, f) * (u*(.9f + .08f*wLocie) + f*(doPrzodu - .10f*wLocie));
-        Aim(spine, chest ? chest : head, kier, w);
-        // Keep the original forward gaze while shoulders untwist and lean.
-        if (head) head.rotation = Quaternion.Slerp(head.rotation, spojrzenie, w);
         var dlonKier = (leftGrip.forward*.9f - leftGrip.up*.44f).normalized;
         var uchwytL = leftGrip.position - dlonKier * (lPalce ? Vector3.Distance(lHand.position, lPalce.position)*.8f : 0f);
         var uchwytP = rightGrip.position - dlonKier * (rPalce ? Vector3.Distance(rHand.position, rPalce.position)*.8f : 0f);
+        // 7.12: seated on the saddle while the wheels are down (stoi 0), up on the footboards in the air (stoi 1)
+        float stoi = siodloKlada ? Mathf.SmoothStep(0f, 1f, wLocie) : 1f;
+        var kierStojac = (u*(.9f + .08f*wLocie) + f*(doPrzodu - .10f*wLocie)).normalized;
+        var kierTulowia = kierStojac;
+        var biodraSiad = hips.position;
+        if (siodloKlada)
+        {
+            biodraSiad = siodloKlada.position + u*(noga*siadBiodra) - r*(noga*.004f*przechyl);
+            // the trunk from the saddle to the bars: 18 degrees forward, more only while a shoulder is farther from its grip
+            // than the arm reaches (the bars turned to full lock take one grip away from the rider)
+            var kregoslup = spine.position + (biodraSiad - hips.position);
+            var tulow = (lArm.position + rArm.position)*.5f - spine.position;
+            float zasiegL = Dlugosc(lArm, lFore, lHand)*.97f, zasiegP = Dlugosc(rArm, rFore, rHand)*.97f;
+            float kat = 18f;
+            var kierSiad = Quaternion.AngleAxis(kat, r) * u;
+            for (int proba = 0; proba < 12 && tulow.sqrMagnitude > 1e-6f; proba++)
+            {
+                kierSiad = Quaternion.AngleAxis(kat, r) * u;
+                var obrot = Quaternion.FromToRotation(tulow, kierSiad);
+                var barkL = kregoslup + obrot * (lArm.position - spine.position);
+                var barkP = kregoslup + obrot * (rArm.position - spine.position);
+                if (Vector3.Distance(barkL, uchwytL) <= zasiegL && Vector3.Distance(barkP, uchwytP) <= zasiegP) break;
+                kat += 4f;
+            }
+            kierTulowia = Vector3.Slerp(kierSiad, kierStojac, stoi);
+        }
+        var kier = Quaternion.AngleAxis(przechyl, f) * kierTulowia;
+        Aim(spine, chest ? chest : head, kier, w);
+        // Keep the original forward gaze while shoulders untwist and lean.
+        if (head) head.rotation = Quaternion.Slerp(head.rotation, spojrzenie, w);
 
         // Set pelvic height from the rig's leg lengths, then lower just enough to
         // preserve slightly bent knees and reach *both* grips at steering lock.
@@ -227,7 +260,8 @@ public sealed class BraxPose : MonoBehaviour
         korekta = Mathf.Min(korekta, ZmianaWysokosci(rUp.position + ruch, prawa, u, lenP*.96f));
         korekta = Mathf.Min(korekta, ZmianaWysokosci(lArm.position + ruch, uchwytL, u, Dlugosc(lArm,lFore,lHand)*.98f));
         korekta = Mathf.Min(korekta, ZmianaWysokosci(rArm.position + ruch, uchwytP, u, Dlugosc(rArm,rFore,rHand)*.98f));
-        hips.position += (ruch + u*korekta)*w;
+        // seated: the hips to the saddle; standing: over the footboards as before; between them while he rises or settles
+        hips.position += Vector3.Lerp(biodraSiad - hips.position, ruch + u*korekta, stoi)*w;
         Zegnij(lUp, lLeg, lFoot, lewa, f - r*.22f, w);
         Zegnij(rUp, rLeg, rFoot, prawa, f + r*.22f, w);
         lFoot.rotation = Quaternion.Slerp(lFoot.rotation, anchor.rotation * stopaLOdKorzenia, w);

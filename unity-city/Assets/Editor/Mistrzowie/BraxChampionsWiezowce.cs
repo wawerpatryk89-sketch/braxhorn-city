@@ -1776,7 +1776,7 @@ public static class BraxChampionsWiezowce
             var o=BraxChampionsModel.Postaw(outside,palm,"tower plaza palm",world,(spot.x*31f+spot.z*7f+3600f)%360f,1f,false,true);
             if(!o)continue;
             o.transform.localScale=Vector3.one;
-            BraxMiastoAssety.LodyZWezlow(o,new[]{.25f,.08f,.012f});
+            BraxMiastoAssety.LodyPalmy(o);
             BraxChampionsPalmTrunk.OnSpot(o,world);
             placed++;
         }

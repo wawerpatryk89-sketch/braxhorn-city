@@ -483,7 +483,7 @@ public static partial class BraxChampionsArenaArrival
             var world=arenaRoot.TransformPoint(new Vector3(at.x,y,at.y)*K);
             var instance=BraxChampionsModel.Postaw(root,src,"A1 lawn palm",world,(at.x*11f+at.y*7f)%360f,1f,false,true);
             if(!instance)continue;
-            BraxMiastoAssety.LodyZWezlow(instance,new[]{.25f,.08f,.012f});
+            BraxMiastoAssety.LodyPalmy(instance);
             BraxChampionsPalmTrunk.OnSpot(instance,world);
             placed++;
         }
@@ -715,7 +715,7 @@ public static partial class BraxChampionsArenaArrival
             var world=arenaRoot.TransformPoint(new Vector3(at.x,y,at.y)*K);
             var instance=BraxChampionsModel.Postaw(root,palm,"A1 entrance palm",world,(at.x*7f+at.y*3f)%360f,1f,false,true);
             if(!instance)continue;
-            BraxMiastoAssety.LodyZWezlow(instance,new[]{.25f,.08f,.012f});
+            BraxMiastoAssety.LodyPalmy(instance);
             BraxChampionsPalmTrunk.OnSpot(instance,world);
             placed++;
         }

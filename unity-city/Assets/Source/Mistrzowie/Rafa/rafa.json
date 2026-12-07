@@ -66,9 +66,18 @@
         0
       ],
       "styk": 0.2,
-      "zmiany": "uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:14ebe2e4-c7e3-4faa-aafe-d4f29e06c5de/resources/usnm_76340-100k-2048_std.glb",
-      "sha256_zrodla": "65e0bc087bc32ade5646e0b6824e592c3edccae3aaf785611020044889036156"
+      "sha256_zrodla": "65e0bc087bc32ade5646e0b6824e592c3edccae3aaf785611020044889036156",
+      "barwa_skanu": [
+        0.39,
+        0.27,
+        0.19
+      ],
+      "barwy": [
+        "#8A4FD6",
+        "#C24BB5"
+      ]
     },
     {
       "plik": "koral_acropora_stolowa.glb",
@@ -85,9 +94,19 @@
         0
       ],
       "styk": 0.12,
-      "zmiany": "uproszczenie siatki z 150000 do 5398 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 150000 do 5398 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:3d911744-fa6e-47b9-8afc-8641bd85ec49/resources/Acropora_diomedeae-150k-4096_std.glb",
-      "sha256_zrodla": "1a78f906439e9f39aa1cd1cb1861ac5779cf4919ea32213974ab8b58f36e9e38"
+      "sha256_zrodla": "1a78f906439e9f39aa1cd1cb1861ac5779cf4919ea32213974ab8b58f36e9e38",
+      "barwa_skanu": [
+        0.5,
+        0.43,
+        0.33
+      ],
+      "barwy": [
+        "#5A6FE6",
+        "#63C276",
+        "#E86FA6"
+      ]
     },
     {
       "plik": "koral_astraea.glb",
@@ -104,9 +123,18 @@
         0
       ],
       "styk": 0.12,
-      "zmiany": "uproszczenie siatki z 100000 do 3999 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 100000 do 3999 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:3063aada-c389-4f9a-9ee7-455cd06079b9/resources/usnm_73-100k-2048_std.glb",
-      "sha256_zrodla": "28e14ed1199d57626b52dad086afb3b309d0bd9dec31307d22d09da1d95ad058"
+      "sha256_zrodla": "28e14ed1199d57626b52dad086afb3b309d0bd9dec31307d22d09da1d95ad058",
+      "barwa_skanu": [
+        0.59,
+        0.54,
+        0.46
+      ],
+      "barwy": [
+        "#58B86A",
+        "#3FB8B0"
+      ]
     },
     {
       "plik": "koral_fungia.glb",
@@ -123,9 +151,19 @@
         0
       ],
       "styk": 0.05,
-      "zmiany": "uproszczenie siatki z 150000 do 3500 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 150000 do 3500 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:3d4892f1-28bd-4d1a-8c23-05a563d2f667/resources/Fungia_samboangensis-150k-4096_std.glb",
-      "sha256_zrodla": "f9e6ff5d2029524ea4b7efed5037828664a54746b89df50e082956b73e307323"
+      "sha256_zrodla": "f9e6ff5d2029524ea4b7efed5037828664a54746b89df50e082956b73e307323",
+      "barwa_skanu": [
+        0.35,
+        0.27,
+        0.18
+      ],
+      "barwy": [
+        "#D85AA0",
+        "#F08A3C",
+        "#7FCB5A"
+      ]
     },
     {
       "plik": "koral_pavona.glb",
@@ -142,9 +180,18 @@
         0
       ],
       "styk": 0.14,
-      "zmiany": "uproszczenie siatki z 149999 do 5099 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 149999 do 5099 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:1b481481-8f5d-492e-8b52-23a6fe2d9cd9/resources/Pavona_cactus-150k-4096_std.glb",
-      "sha256_zrodla": "4af75a0510a958d4a9bccf44fee46ce78982babb1d0387bf5c41a1ff2fd799dc"
+      "sha256_zrodla": "4af75a0510a958d4a9bccf44fee46ce78982babb1d0387bf5c41a1ff2fd799dc",
+      "barwa_skanu": [
+        0.75,
+        0.7,
+        0.59
+      ],
+      "barwy": [
+        "#B9C94A",
+        "#D9A441"
+      ]
     },
     {
       "plik": "koral_pocillopora.glb",
@@ -161,12 +208,21 @@
         0
       ],
       "styk": 0.045,
-      "zmiany": "uproszczenie siatki z 150000 do 2700 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 150000 do 2700 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:38616787-c49f-4457-807f-54e5f6b85cb7/resources/Pocillopora_modumanensis-150k-4096_std.glb",
       "sha256_zrodla": "2ee03f5be1ec91cb298beb771180548b8b7ed76bbead051459ca5bde5345fcdb",
       "taksony_okazu": [
         "Pocillopora eydouxi Milne Edwards & Haime, 1860",
         "Pocillopora modumanensis Vaughan, 1907"
+      ],
+      "barwa_skanu": [
+        0.61,
+        0.5,
+        0.33
+      ],
+      "barwy": [
+        "#F06C9B",
+        "#D85FC6"
       ]
     },
     {
@@ -184,9 +240,18 @@
         0
       ],
       "styk": 0.11,
-      "zmiany": "uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 100000 do 6800 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:14eb9321-2308-4878-8adb-831d078ba0b0/resources/usnm_81450-100k-2048_std.glb",
-      "sha256_zrodla": "0172ea2f723be4fa90e120becb4133cbc4da5ff3dc64ea5b3f9d6cbf26a0ef85"
+      "sha256_zrodla": "0172ea2f723be4fa90e120becb4133cbc4da5ff3dc64ea5b3f9d6cbf26a0ef85",
+      "barwa_skanu": [
+        0.56,
+        0.49,
+        0.36
+      ],
+      "barwy": [
+        "#E878A8",
+        "#8CCB6B"
+      ]
     },
     {
       "plik": "gabka_sigmadocia.glb",
@@ -203,9 +268,19 @@
         0
       ],
       "styk": 0.09,
-      "zmiany": "uproszczenie siatki z 149999 do 4400 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji",
+      "zmiany": "uproszczenie siatki z 149999 do 4400 trójkątów, pomniejszenie tekstur, zastosowanie orientacji sceny źródłowej, ustawienie podstawy i skala ekspozycji. W grze: barwa żywej kolonii nałożona na mapę koloru skanu (pola barwa_skanu i barwy), siatka i mapa bez zmian.",
       "zrodlo_glb": "https://3d-api.si.edu/content/document/3d_package:0ea5bb6e-d370-4fed-b48a-9ff174e74bb6/resources/Sigmadocia_recondita-150k-4096_std.glb",
-      "sha256_zrodla": "62249ab732c41be843474f042b5e41f089a580628723580daf0abecd4fee4e86"
+      "sha256_zrodla": "62249ab732c41be843474f042b5e41f089a580628723580daf0abecd4fee4e86",
+      "barwa_skanu": [
+        0.47,
+        0.35,
+        0.25
+      ],
+      "barwy": [
+        "#F28A2E",
+        "#F2CE3A",
+        "#A566D9"
+      ]
     },
     {
       "plik": "agaricia_agaricites.glb",

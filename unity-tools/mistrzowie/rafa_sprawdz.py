@@ -17,6 +17,7 @@ roślina do 15 000, ryba / płaszczka do 5 000 (całe stado rysowane naraz).
 """
 import hashlib
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -174,6 +175,16 @@ def sprawdz(folder=FOLDER):
             uwagi.append("%s: %s = %.2f m - nietypowo dla rodzaju %s (%.2f-%.2f m), sprawdź" % (nazwa, klucz, rozmiar, rodzaj, lo, hi))
         if rodzaj in PLYWA and m.get("przod", "+z") not in PRZODY:
             bledy.append("%s: przod '%s' - jeden z %s" % (nazwa, m.get("przod"), ", ".join(PRZODY)))
+        # 7.12 (owner: "rafę kolorową"): the living colony's colours over a pale scan - the same rule as the build (Zywe)
+        barwy = m.get("barwy")
+        if barwy is not None:
+            if rodzaj in PLYWA:
+                bledy.append("%s: barwy tylko dla tego, co stoi na dnie" % nazwa)
+            if not isinstance(barwy, list) or not barwy or len(barwy) > 3 or not all(isinstance(b, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", b) for b in barwy):
+                bledy.append("%s: barwy - od 1 do 3 kolorów \"#RRGGBB\"" % nazwa)
+            skan = m.get("barwa_skanu")
+            if not isinstance(skan, list) or len(skan) != 3 or not all(isinstance(x, (int, float)) and 0 < x <= 1 for x in skan):
+                bledy.append("%s: barwy bez barwa_skanu [r, g, b] (średni kolor mapy skanu, 0-1)" % nazwa)
         sciezka = folder / plik
         if not sciezka.is_file():
             bledy.append("%s: brak pliku w %s" % (nazwa, folder))

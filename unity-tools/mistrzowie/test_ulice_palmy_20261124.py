@@ -53,7 +53,11 @@ class UlicePalmy(unittest.TestCase):
         self.assertIn("for x in range(65,1146,25):plant(x,-115,'palm',len(plants)%2,'promenade_soil')", SRC)
 
     def test_far_palms_of_a_long_row_drop_sooner(self):
-        self.assertIn('BraxMiastoAssety.LodyZWezlow(o,p.band=="street_grass"?new[]{.10f,.035f,.012f}:new[]{.10f,.035f,.008f});report.palms++;', FOUND)
+        # 7.12: the same thresholds, now the region's shared ones (BraxMiastoAssety.LodyPalmy) with the far levels' fuller fronds
+        self.assertIn('BraxMiastoAssety.LodyPalmy(o,p.band=="street_grass");report.palms++;', FOUND)
+        assety = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxMiastoAssety.cs").read_text(encoding="utf-8")
+        self.assertIn("public static readonly float[] ProgiPalmy = { .10f, .035f, .008f }, ProgiPalmySzpaler = { .10f, .035f, .012f };", assety)
+        self.assertIn("LodyZWezlow(o, szpalerUlicy ? ProgiPalmySzpaler : ProgiPalmy);", assety)
         self.assertIn("o=BraxChampionsModel.Postaw(vegetation,palms[p.variant%palms.Length],p.id+\" Palma \"+p.band,at,p.yaw,1f,false,true);", FOUND)
 
 

@@ -518,7 +518,7 @@ public static class BraxChampionsWilleDzialki
                         var at = new Vector3(w.x, Grunt(d, w.x, w.y), w.y) * K;
                         var o = BraxChampionsModel.Postaw(g, palm, "WILLA " + d.nr + " | " + d.nazwa + " | palma przy drodze", at, (next * 37f + side * 90f) % 360f, 1f, false, true);
                         if (!o) continue;
-                        BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+                        BraxMiastoAssety.LodyPalmy(o);
                         BraxChampionsPalmTrunk.OnSpot(o, at);
                         placed.Add(w); aleja++;
                     }
@@ -548,7 +548,7 @@ public static class BraxChampionsWilleDzialki
                 palmy++; if (!palm) continue;
                 var o = BraxChampionsModel.Postaw(g, palm, "WILLA " + d.nr + " | " + d.nazwa + " | palma", at, yaw, 1f, false, true);
                 if (!o) continue;
-                BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+                BraxMiastoAssety.LodyPalmy(o);
                 BraxChampionsPalmTrunk.OnSpot(o, at);
             }
             else

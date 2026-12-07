@@ -213,6 +213,8 @@ public static class BraxChampionsKlady
         public int pozy;
         public Vector3 chwytL, chwytP, podestL, podestP;
         public float bladButowM, bladDloniM, biodraNadSiodlemM = float.MaxValue;
+        // 7.12 the same seated (the wheels on the ground): the boots and the hands, the hips' bone over the saddle (least, most)
+        public float bladButowSiadM, bladDloniSiadM, biodraSiadMinM = float.MaxValue, biodraSiadMaxM = float.MinValue;
     }
     [Serializable] sealed class RaportPozy { public List<Pomiar> modele = new List<Pomiar>(); }
 
@@ -264,8 +266,22 @@ public static class BraxChampionsKlady
                         bar.localRotation = Quaternion.AngleAxis(skret*.9f, klad.osKierownicy) * start;
                         foreach (float faza in new[] { 0f, .25f, .50f, .75f })
                         {
+                            // 7.12 seated on the saddle (the ride on the ground) ...
                             Odtworz(idle.length * faza);
-                            poza.StojNaKladzie(-13f*skret/klad.maxSkret, 1f);
+                            poza.SiodloKlada(klad.siodlo);
+                            poza.StojNaKladzie(-13f*skret/klad.maxSkret, 1f, 0f);
+                            for (int bok = 0; bok < 2; bok++)
+                            {
+                                var podeszwaS = stopy[bok].position - korzen.up*kostki[bok];
+                                var dlonS = Vector3.Lerp(rece[bok].position, palce[bok].position, .8f);
+                                p.bladButowSiadM = Mathf.Max(p.bladButowSiadM, Vector3.Distance(podeszwaS, podesty[bok].position) / klad.K);
+                                p.bladDloniSiadM = Mathf.Max(p.bladDloniSiadM, Vector3.Distance(dlonS, chwyty[bok].position) / klad.K);
+                            }
+                            float nadSiodlem = Vector3.Dot(biodra.position - klad.siodlo.position, korzen.up) / klad.K;
+                            p.biodraSiadMinM = Mathf.Min(p.biodraSiadMinM, nadSiodlem); p.biodraSiadMaxM = Mathf.Max(p.biodraSiadMaxM, nadSiodlem);
+                            // ... and up on the footboards (a jump): the saddle known, the wheels off the ground
+                            Odtworz(idle.length * faza);
+                            poza.StojNaKladzie(-13f*skret/klad.maxSkret, 1f, 1f);
                             for (int bok = 0; bok < 2; bok++)
                             {
                                 var podeszwa = stopy[bok].position - korzen.up*kostki[bok];
@@ -283,6 +299,9 @@ public static class BraxChampionsKlady
                 raport.modele.Add(p);
                 if (p.bladButowM > .025f || p.bladDloniM > .035f || p.biodraNadSiodlemM < .15f)
                     BraxBuildQuality.Warn("POZYCJA_QUADA " + JsonUtility.ToJson(p));
+                // seated: the boots on the footboards, the hands on the grips, the hips' bone 5-22 cm over the seat's top
+                if (p.bladButowSiadM > .03f || p.bladDloniSiadM > .04f || p.biodraSiadMinM < .05f || p.biodraSiadMaxM > .22f)
+                    BraxBuildQuality.Warn("DO POPRAWKI POZYCJA_QUADA_SIAD " + JsonUtility.ToJson(p));
             }
         }
         finally { UnityEngine.Object.DestroyImmediate(test); }

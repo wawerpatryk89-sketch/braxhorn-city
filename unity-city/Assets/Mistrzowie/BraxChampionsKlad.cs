@@ -204,6 +204,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         pozaKladu.Set(BraxPose.Mode.Klad, transform);
         pozaKladu.SetGrips(chwytL, chwytP);
         pozaKladu.StopyNaPodestach(podestL, podestP);
+        pozaKladu.SiodloKlada(siodlo);                           // 7.12: he sits on it on the ground, stands in the air (BraxPose)
         var s = siodlo ? siodlo : transform;
         var celPoz = podestL && podestP ? (podestL.position + podestP.position)*.5f : s.position - transform.up*(.42f*K);
         g.transform.SetParent(s, true);
@@ -647,7 +648,8 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         float cel = -Mathf.Clamp(skret / Mathf.Max(1f, maxSkret), -1f, 1f) * szybko * 13f;   // right turn: the body to the right
         pochyl = Mathf.MoveTowards(pochyl, cel, 40f * Time.deltaTime);
         // Keep both boots on the ATV footboards through takeoff, flight and landing.
-        // Raise the pelvis and straighten the torso for each jump, then settle smoothly.
+        // 7.12 (owner: "żeby on siedział normalnie, a stać ma przy wyskokach"): seated on the saddle while the wheels are down;
+        // off the ground he rises onto the footboards and straightens, then settles back onto the saddle.
         float celWyprostu = !NaZiemi && lot > .04f ? 1f : 0f;
         wyprostWLocie = Mathf.MoveTowards(wyprostWLocie, celWyprostu, Time.deltaTime * (celWyprostu > 0f ? 9f : 6f));
         pozaKladu.StojNaKladzie(pochyl, osadzenie, wyprostWLocie);

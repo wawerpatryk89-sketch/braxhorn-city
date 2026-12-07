@@ -162,6 +162,54 @@ public static class BraxMiastoAssety
         lg.SetLODs(lv.ToArray()); lg.RecalculateBounds();
     }
 
+    // PALMY (Miasto Mistrzów, właściciel 7.12, APK 95: „Palmy mają się lepiej rysować, bo one są łyse z daleka … trzeba jakoś
+    // zagęścić jak da radę”). Dwie przyczyny w kodzie:
+    //   - poprawka z 6.12 (pełna palma trzymana 2,5 x dalej: progi 10 % / 3,5 % ekranu) objęła tylko szpalery ulic i promenadę;
+    //     palmy przed areną, na placach wieżowców, przy willach, apartamentach i w aquaparku dalej schodziły na rzadkie poziomy
+    //     przy 25 % / 8 % ekranu - jedne progi dla wszystkich palm rejonu (ProgiPalmy; koniec długiego szpaleru ulicy znika
+    //     wcześniej, jak było);
+    //   - dalekie poziomy palmy (_LOD1, _LOD2) mają mniej liści, a liść jest wycięty z mapy progiem alfa: na tych poziomach
+    //     próg wycięcia schodzi do 55 % (nie niżej niż 0,15), więc każdy liść jest szerszy i korona z daleka jest pełniejsza.
+    //     Bliski poziom (_LOD0), model, mapy i ich rozmiar bez zmian. Materiał dalekich liści to kopia z własnym progiem
+    //     (jedna na materiał palmy), zapisana obok innych wygenerowanych zasobów.
+    public static readonly float[] ProgiPalmy = { .10f, .035f, .008f }, ProgiPalmySzpaler = { .10f, .035f, .012f };
+    public const float LiscZDalekaProg = .55f, LiscZDalekaMin = .15f;
+    public static int PalmZGestymLisciem;
+    static readonly Dictionary<Material, Material> liscieZDaleka = new Dictionary<Material, Material>();
+    public static void LodyPalmy(GameObject o, bool szpalerUlicy = false)
+    {
+        LodyZWezlow(o, szpalerUlicy ? ProgiPalmySzpaler : ProgiPalmy);
+        var lg = o.GetComponent<LODGroup>(); if (!lg) return;
+        var lods = lg.GetLODs(); bool zmiana = false;
+        for (int k = 1; k < lods.Length; k++)
+            foreach (var r in lods[k].renderers)
+            {
+                if (!r) continue;
+                var mats = r.sharedMaterials; bool inne = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var gesty = LiscZDaleka(mats[i]);
+                    if (gesty != mats[i]) { mats[i] = gesty; inne = true; }
+                }
+                if (inne) { r.sharedMaterials = mats; zmiana = true; }
+            }
+        if (zmiana) PalmZGestymLisciem++;
+    }
+    static Material LiscZDaleka(Material src)
+    {
+        if (!src || !src.HasProperty("_Cutoff")) return src;
+        float prog = src.GetFloat("_Cutoff");
+        if (prog <= LiscZDalekaMin) return src;                               // nieprzezroczysty (0) albo już niski próg
+        if (liscieZDaleka.TryGetValue(src, out var have) && have) return have;
+        var c = new Material(src) { name = src.name + " (liść z daleka)" };
+        c.SetFloat("_Cutoff", Mathf.Max(LiscZDalekaMin, prog * LiscZDalekaProg));
+        Directory.CreateDirectory("Assets/PlayableGenerated/Palmy");
+        BraxZapisAssetu.Utworz(c, "Assets/PlayableGenerated/Palmy/lisc_z_daleka_" + liscieZDaleka.Count + ".mat");
+        liscieZDaleka[src] = c;
+        Log("palmy: " + src.name + " — liść z daleka: próg wycięcia " + prog.ToString("F2") + " -> " + c.GetFloat("_Cutoff").ToString("F2"));
+        return c;
+    }
+
     /// <summary>Kolizja kadłuba nad wodą (łodzie i skuter się o nią opierają) — jak przy drobnicowcu.</summary>
     static void KadlubKolizja(Transform root, string nazwa, Bounds b, float woda)
     {

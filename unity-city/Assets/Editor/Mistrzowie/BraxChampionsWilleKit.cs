@@ -353,7 +353,7 @@ public static partial class BraxChampionsWille
         var o = BraxChampionsModel.Postaw(g, palm, "willa palma", at, (x * 11f + z * 5f) % 360f, 1f, false, true);
         if (!o) return;
         o.transform.localScale = Vector3.one;
-        BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+        BraxMiastoAssety.LodyPalmy(o);
         BraxChampionsPalmTrunk.OnSpot(o, at);
         Palmy++;
     }
