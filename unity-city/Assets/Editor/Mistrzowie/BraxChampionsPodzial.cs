@@ -378,7 +378,7 @@ public static class BraxChampionsPodzial
     // slats, chairs, goods). A piece = triangles joined by shared corners (positions welded to 1 mm); its size = the
     // longest side of its box, but at most 25x the second side (a 20 m rail 4 cm thick is not big, a façade fin is). The biggest pieces go
     // in first (a heavy one a little later) while the area's triangle budget lasts. Objects with a LODGroup give their last level as it is.
-    struct Zrodlo { public Renderer r; public Mesh m; public Matrix4x4 l2w; public bool dokladne; }
+    struct Zrodlo { public Renderer r; public Mesh m; public Matrix4x4 l2w; public bool dokladne, znak; }
     sealed class Kubel
     {
         public Material mat;
@@ -403,6 +403,27 @@ public static class BraxChampionsPodzial
         if (!m) return false;
         int q = m.renderQueue;                                                  // cut-out only: glass is clustered like a wall
         return q >= 2450 && q < 3000 || m.IsKeywordEnabled("_ALPHATEST_ON");
+    }
+    // 7.12 (owner, APK 95: "galeria. Nie ma szyldów, nie ma nic. Tam widać jakby jakaś bryła stała zwykła"): THE SIGNS IN THE
+    // COPY FROM FAR. The copy took the building's big pieces only - a piece under 2.5 m (MinKawalek) never, and every letter of
+    // a sign is a piece of its own: GALERIA GŁÓWNA (2 m letters), BRAXHORN, CITY, MULTIPLEX were left out by the rule itself,
+    // KINO (4.2 m) competed with 170 m walls for the triangles. From beyond 150 units the gallery was its bare walls, the
+    // names came out of the air with the building's scene. Now a building's 3D lettering (BraxChampionsLetters3D: its objects
+    // are named "... | 3D letters") and what its generator names a sign ("szyld") go into the copy first, from an allowance
+    // of their own (a quarter of the area's triangles, 24 000 at least - never taken from the walls): a lettering whose
+    // biggest letter stands MinZnak or more (signs read from the street; door numbers and room names are smaller), with its
+    // small parts (accents) from MinZnakCzesc, the biggest letters first. Interiors drawn only from inside stay out (Pomin).
+    const float MinZnak = .8f, MinZnakCzesc = .2f, ZnakiUdzial = .25f;
+    const int ZnakiMin = 24000;
+    static bool Znak(Renderer r)
+    {
+        int poziom = 0;
+        for (var t = r.transform; t && poziom < 3; t = t.parent, poziom++)
+        {
+            string n = t.name;
+            if (n.IndexOf("| 3D letters", StringComparison.Ordinal) >= 0 || n.IndexOf("szyld", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        }
+        return false;
     }
     static int Tris(Mesh m) { long s = 0; for (int i = 0; i < m.subMeshCount; i++) s += m.GetIndexCount(i) / 3; return (int)Math.Min(s, int.MaxValue); }
 
@@ -436,7 +457,7 @@ public static class BraxChampionsPodzial
                 var b = r.bounds; if (Mathf.Max(b.size.x, b.size.y, b.size.z) < MinRozmiar) continue;
                 bool dokladne = lod || mats.Any(Alfa);
                 if (dokladne && Tris(mf.sharedMesh) > MaxTrisLodNaObiekt) dokladne = false; // rank connected pieces within the same area budget
-                res.Add(new Zrodlo { r = r, m = mf.sharedMesh, l2w = r.transform.localToWorldMatrix, dokladne = dokladne });
+                res.Add(new Zrodlo { r = r, m = mf.sharedMesh, l2w = r.transform.localToWorldMatrix, dokladne = dokladne, znak = Znak(r) });
             }
         return res;
     }
@@ -450,7 +471,7 @@ public static class BraxChampionsPodzial
         return d;
     }
     const float MinKawalek = 2.5f, Smuklosc = 25f, Spaw = .001f;
-    sealed class Kawalek { public float wynik; public int zrodlo; public readonly List<int> sub = new List<int>(), tri = new List<int>(); }
+    sealed class Kawalek { public float wynik; public int zrodlo; public bool znak; public readonly List<int> sub = new List<int>(), tri = new List<int>(); }
 
     static int Korzen(int[] r, int i) { while (r[i] != i) { r[i] = r[r[i]]; i = r[i]; } return i; }
 
@@ -508,6 +529,22 @@ public static class BraxChampionsPodzial
                 for (int q = 0; q < 3; q++) { var p = w[t[j + q]]; mn[root] = Vector3.Min(mn[root], p); mx[root] = Vector3.Max(mx[root], p); }
             }
         }
+        if (z.znak)
+        {
+            // a sign (7.12): its letters by their own size - all of them when its biggest letter is read from the street
+            float najwiekszy = 0f;
+            foreach (var e in kaw) { var sz = mx[e.Key] - mn[e.Key]; najwiekszy = Mathf.Max(najwiekszy, Mathf.Max(sz.x, sz.y, sz.z)); }
+            if (najwiekszy >= MinZnak * BraxClaudeOsiedle.K)
+            {
+                foreach (var e in kaw)
+                {
+                    var sz = mx[e.Key] - mn[e.Key];
+                    e.Value.wynik = Mathf.Max(sz.x, sz.y, sz.z);
+                    if (e.Value.wynik >= MinZnakCzesc * BraxClaudeOsiedle.K) { e.Value.znak = true; wynik.Add(e.Value); }
+                }
+                return;
+            }
+        }
         foreach (var e in kaw)
         {
             var sz = mx[e.Key] - mn[e.Key];
@@ -561,11 +598,19 @@ public static class BraxChampionsPodzial
         for (int zi = 0; zi < zr.Count; zi++) Kawalki(zr[zi], zi, Czytaj(zr[zi].m, cache), kawalki);
         // the biggest pieces first, until the budget is full (a piece is never cut)
         var wybrane = new List<Kawalek>(); long suma0 = 0; float prog = 0f;
-        // order: size, a heavy piece (thousands of triangles, e.g. the inside of a slide tube) a little later than a light one
-        foreach (var k in kawalki.OrderByDescending(k => k.wynik / Mathf.Sqrt(Mathf.Max(1f, k.tri.Count / 1500f))))
+        // the signs first, from their own allowance (7.12): the biggest letters first, a letter is never cut
+        long znakiMax = Math.Max((long)(maxTris * ZnakiUdzial), ZnakiMin), znakiTris = 0; int znakow = 0, znakowPoza = 0;
+        foreach (var k in kawalki.Where(k => k.znak).OrderByDescending(k => k.wynik))
         {
-            if (suma0 + k.tri.Count > maxTris && wybrane.Count > 0) { prog = Mathf.Max(prog, k.wynik); continue; }
-            wybrane.Add(k); suma0 += k.tri.Count;
+            if (znakiTris + k.tri.Count > znakiMax) { znakowPoza++; continue; }
+            wybrane.Add(k); znakiTris += k.tri.Count; znakow++;
+        }
+        // order: size, a heavy piece (thousands of triangles, e.g. the inside of a slide tube) a little later than a light one
+        int zwykle = 0;
+        foreach (var k in kawalki.Where(k => !k.znak).OrderByDescending(k => k.wynik / Mathf.Sqrt(Mathf.Max(1f, k.tri.Count / 1500f))))
+        {
+            if (suma0 + k.tri.Count > maxTris && zwykle > 0) { prog = Mathf.Max(prog, k.wynik); continue; }
+            wybrane.Add(k); suma0 += k.tri.Count; zwykle++;
         }
         float uzyta = prog / BraxClaudeOsiedle.K;
         var kub = Zloz(zr, wybrane, cache, out long tris);
@@ -606,7 +651,9 @@ public static class BraxChampionsPodzial
         var zd = go.AddComponent<BraxChampionsObszarZDaleka>(); zd.scena = scena; zd.renderery = new Renderer[] { mr };
         long koniec = subs.Sum(x => (long)x.Length / 3); suma += koniec;
         Debug.Log("A1_Z_DALEKA " + scena + ": surfaces " + zr.Count + " (source triangles " + zrodlo + ") -> " + koniec + " triangles, vertices " + nv +
-                  ", materials " + kubly.Count + ", pieces " + wybrane.Count + "/" + kawalki.Count + (prog > 0f ? ", smaller than " + uzyta.ToString("0.0") + " m left out" : ", all big pieces in"));
+                  ", materials " + kubly.Count + ", pieces " + wybrane.Count + "/" + kawalki.Count + (prog > 0f ? ", smaller than " + uzyta.ToString("0.0") + " m left out" : ", all big pieces in") +
+                  ", sign parts " + znakow + " (" + znakiTris + " triangles of " + znakiMax + (znakowPoza > 0 ? ", " + znakowPoza + " left out" : "") + ")");
+        if (znakowPoza > 0) BraxBuildQuality.Warn("DO POPRAWKI A1_Z_DALEKA " + scena + ": " + znakowPoza + " sign parts did not fit the copy from far (" + znakiTris + " / " + znakiMax + " triangles)");
         return go;
     }
 }

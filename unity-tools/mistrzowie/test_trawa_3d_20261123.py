@@ -169,11 +169,17 @@ class DalekaWarstwa(unittest.TestCase):
         self.assertEqual(self.mnoznik("Niska"), 0)                               # the low mode keeps the dense layer only
         self.assertGreaterEqual(self.mnoznik("Srednia"), 2)
         self.assertGreaterEqual(self.mnoznik("Wysoka"), self.mnoznik("Srednia"))
-        self.assertIn("biezacyDaleki = biezacyZasieg * MnoznikDaleki();", DRAW)  # shrinks with the dense reach when frames drop
+        # 7.12 (owner, APK 95: "Trawa się rysuje przede mną"): the far layers stand at the graphics mode's reach - on a phone
+        # under the frame target they had followed the dense layer down to 15 units (11.6 m) from the player
+        self.assertIn("biezacyDaleki = limit * MnoznikDaleki();", DRAW)
+        self.assertNotIn("biezacyZasieg * MnoznikDaleki()", DRAW)
 
     def test_shader_grows_it_in_past_the_dense_edge(self):
         self.assertIn('_Od ("', SHADER)
-        self.assertIn("if (_Od > 0) f *= saturate((d - _Od) / _Pas);", SHADER)
+        self.assertIn("if (_Od > 0)", SHADER)
+        self.assertIn("float pocz = _OdDo > _Od ? lerp(_Od, max(_Od, _OdDo - _Pas), frac(los * 7.31 + .37)) : _Od;", SHADER)
+        self.assertIn("f *= saturate((d - pocz) / _Pas);", SHADER)
+        self.assertIn("mpbDaleki.SetFloat(IdOdDo, 0f);", DRAW)                   # the far layer: in one band past _Od, as before
         self.assertIn("mpb.SetFloat(IdOd, 0f);", DRAW)                           # the dense layer unchanged
         self.assertIn("mpbDaleki.SetFloat(IdOd, pelna);", DRAW)
 
@@ -214,6 +220,73 @@ class DalekaWarstwa(unittest.TestCase):
         self.assertIn("naKlatkeD = Mathf.Max(1, naKlatke / 2)", DRAW)
         self.assertIn("if (mnD <= 0f || dx * dx + dy * dy + dz * dz > zwd * zwd) { porcjeDalekie[l] = null; zrobioneDalekie.RemoveAt(i); }", DRAW)
         self.assertIn("Graphics.DrawMeshInstanced(siatka, 0, material, arrD, arrD.Length, mpbDaleki, ShadowCastingMode.Off, true, warstwa, cam, LightProbeUsage.Off);", DRAW)
+
+
+class Horyzont(unittest.TestCase):
+    """7.12 (owner, APK 95: "rysowanie to płynność wyskakiwania rzeczy po drodze. Jest tragiczna. Od trawy się zaczyna. Trawa
+    się rysuje przede mną."): a third, sparser layer carries the 3D lawn out to where a clump is a few pixels tall."""
+
+    def mnoznik(self, nazwa, tryb):
+        body = DRAW[DRAW.index("static float " + nazwa + "()"):]
+        if tryb == "Wysoka": return float(re.search(r"default: return ([\d.]+)f;", body).group(1))
+        return float(re.search(r"case BraxGrafika\.Tryb\." + tryb + r": return ([\d.]+)f;\n", body).group(1))
+
+    def test_reach_per_mode(self):
+        self.assertEqual(self.mnoznik("MnoznikHoryzont", "Niska"), 0)
+        for tryb, limit in (("Srednia", 12.0), ("Wysoka", const(BUILD, "Zasieg"))):
+            reach = limit * self.mnoznik("MnoznikHoryzont", tryb) / (2.33 / 1.80)        # real metres
+            self.assertGreaterEqual(reach, 40, tryb)                                      # the lawn's 3D edge 40 m away or more
+            self.assertLessEqual(reach, 80, tryb)
+            self.assertGreater(self.mnoznik("MnoznikHoryzont", tryb), self.mnoznik("MnoznikDaleki", tryb) * 2)
+        self.assertIn("biezacyHoryzont = biezacyDaleki > 0f ? limit * MnoznikHoryzont() : 0f;", DRAW)   # the mode's reach, not the frame rate's
+
+    def test_cover_falls_evenly_from_the_player_to_the_horizon(self):
+        zasieg, blisko0, pas = const(BUILD, "Zasieg"), const(BUILD, "Blisko"), const(BUILD, "Pas")
+        co2 = int(re.search(r"public int dalekiCo = (\d+);", DRAW).group(1)); sk2 = float(re.search(r"public float dalekiSkala = ([\d.]+)f;", DRAW).group(1))
+        co3 = int(re.search(r"public int horyzontCo = (\d+);", DRAW).group(1)); sk3 = float(re.search(r"public float horyzontSkala = ([\d.]+)f;", DRAW).group(1))
+        self.assertIn("mpbHoryzont.SetFloat(IdBlisko, biezacyHoryzont * .6f);", DRAW)
+        self.assertIn("mpbHoryzont.SetFloat(IdOd, Mathf.Max(biezacyDaleki * .6f, .01f));", DRAW)
+        self.assertIn("mpbHoryzont.SetFloat(IdOdDo, biezacyDaleki);", DRAW)
+        los = np.linspace(0, 1, 2000, endpoint=False)
+
+        def warstwa(d, zas, bli, od, oddo, ile):
+            f = np.clip((zas + (bli + pas - zas) * los - d) / pas, 0, 1)
+            if od > 0:
+                pocz = od + (max(od, oddo - pas) - od) * np.modf(los * 7.31 + .37)[0] if oddo > od else od
+                f = f * np.clip((d - pocz) / pas, 0, 1)
+            return ile * float(np.mean(f * f))
+
+        # the dense layer at the mode's reach and at its least (a phone under the frame target): the far layers the same
+        for limit, m2, m3 in ((12.0, self.mnoznik("MnoznikDaleki", "Srednia"), self.mnoznik("MnoznikHoryzont", "Srednia")),
+                              (zasieg, self.mnoznik("MnoznikDaleki", "Wysoka"), self.mnoznik("MnoznikHoryzont", "Wysoka"))):
+            for gesta in (limit, 7.5):
+                pelna, dal, hor = blisko0 * gesta / zasieg, limit * m2, limit * m3
+                prev = None
+                for d in np.arange(0, hor + 1, .1):
+                    c = warstwa(d, gesta, pelna, 0, 0, 1) + warstwa(d, dal, dal * .6, pelna, 0, sk2 * sk2 / co2) + \
+                        warstwa(d, hor, hor * .6, dal * .6, dal, sk3 * sk3 / co3)
+                    if d < hor * .6: self.assertGreater(c, .25, (limit, gesta, d))        # no bare ring anywhere before it thins out
+                    if prev is not None:
+                        self.assertLess(abs(c - prev), .08, (limit, gesta, d))            # no visible step
+                        if d > dal * .6 + pas: self.assertLessEqual(c, prev + .01, (limit, gesta, d))   # past the far layer: only thinner
+                    prev = c
+                self.assertEqual(prev, 0)                                                 # gone at its reach, not cut
+
+    def test_never_a_far_clumps_twin(self):
+        # every horyzontCo-th clump from the SECOND on (the far layer: every dalekiCo-th from the first), turned 15 degrees
+        self.assertIn("for (int i = 1, q = 0; i < bufor.Count && q < wynik.Length; i += co) wynik[q++] = bufor[i] * skala;", DRAW)
+        self.assertIn("Quaternion.Euler(0f, 15f, 0f), new Vector3(horyzontSkala, horyzontSkala, horyzontSkala)", DRAW)
+        co2 = int(re.search(r"public int dalekiCo = (\d+);", DRAW).group(1)); co3 = int(re.search(r"public int horyzontCo = (\d+);", DRAW).group(1))
+        self.assertEqual(co3 % co2, 0)                                   # 1 + n x 9 is never a multiple of 3
+        self.assertFalse(any((1 + n * co3) % co2 == 0 for n in range(200)))
+
+    def test_sent_1023_at_a_time_made_a_few_a_frame_freed_beyond(self):
+        self.assertIn("readonly Matrix4x4[] zbior = new Matrix4x4[1023];", DRAW)
+        self.assertIn("if (wZbiorze + arrH.Length > zbior.Length)", DRAW)
+        self.assertEqual(DRAW.count("Graphics.DrawMeshInstanced(siatka, 0, material, zbior, wZbiorze, mpbHoryzont, ShadowCastingMode.Off, true, warstwa, cam, LightProbeUsage.Off);"), 2)
+        self.assertIn("if (porcjeHoryzont[l] == null && noweH < naKlatke)", DRAW)
+        self.assertIn("if (rh <= 0f || dx * dx + dy * dy + dz * dz > zwh * zwh) { porcjeHoryzont[l] = null; zrobioneHoryzont.RemoveAt(i); }", DRAW)
+        self.assertIn("float rMax = Mathf.Max(Mathf.Max(r, rd), rh);", DRAW)
 
 
 class Maska(unittest.TestCase):
