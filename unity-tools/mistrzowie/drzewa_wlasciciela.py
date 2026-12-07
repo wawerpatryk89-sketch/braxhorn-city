@@ -12,7 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # paczka -> jedyne ścieżki, które wolno z niej postawić
-PACZKI = {"braxhorn-mistrzowie-drzewa-iglaki-20261207": ("Assets/Forst/", "Assets/Forst.meta")}
+PACZKI = {"braxhorn-mistrzowie-drzewa-iglaki-20261207": ("Assets/Forst/", "Assets/Forst.meta"),
+          # brzozy: tylko modele z ich teksturami (materiały i shadery paczki są dla URP - gra składa własne)
+          "braxhorn-mistrzowie-drzewa-brzozy-zrodla-20261207": ("Assets/R3DWorks/Free/URP_RiversidePlants/Trees/fbx/",)}
 
 
 def main():

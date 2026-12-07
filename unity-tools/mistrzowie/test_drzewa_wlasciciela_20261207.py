@@ -57,8 +57,10 @@ class Drzewa(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(), c["sha256"])
 
     def test_the_build_restores_them_to_their_own_paths_and_never_commits_them(self):
-        self.assertEqual(list(dw.PACZKI), [PACZKA])
+        self.assertEqual(list(dw.PACZKI), [PACZKA, "braxhorn-mistrzowie-drzewa-brzozy-zrodla-20261207"])
         self.assertEqual(dw.PACZKI[PACZKA], ("Assets/Forst/", "Assets/Forst.meta"))
+        self.assertIn("unity-city/Assets/R3DWorks/\n", text(ROOT / ".gitignore"))
+        self.assertFalse((ROOT / "unity-city" / "Assets" / "R3DWorks").exists())
         ignore = text(ROOT / ".gitignore")
         self.assertIn("unity-city/Assets/Forst/\n", ignore); self.assertIn("unity-city/Assets/Forst.meta\n", ignore)
         self.assertFalse((ROOT / "unity-city" / "Assets" / "Forst").exists())
@@ -70,7 +72,7 @@ class Drzewa(unittest.TestCase):
         self.assertIn("out = iom.open_pack(nazwa, Path(tmp))", text(ROOT / "unity-tools" / "mistrzowie" / "drzewa_wlasciciela.py"))
         self.assertIn(PACZKA, self.kod)
 
-    def test_the_birches_are_kept_as_sources_until_they_have_materials_for_this_game(self):
+    def test_the_birches_get_this_game_s_own_materials_and_phone_sized_detail(self):
         zrodla = "braxhorn-mistrzowie-drzewa-brzozy-zrodla-20261207"
         m = json.loads(text(ROOT / "unity-city" / "Prywatne" / zrodla / "manifest.json"))
         self.assertTrue(all(p.startswith("Assets/R3DWorks/") or p == "Assets/R3DWorks.meta" for p in m["files"]))
@@ -78,9 +80,34 @@ class Drzewa(unittest.TestCase):
             self.assertTrue(any(p.endswith("/" + fbx) for p in m["files"]), fbx)
         self.assertFalse(any(p.endswith(".cs") for p in m["files"]))
         self.assertTrue(all(c["bytes"] < 100 * 1024 * 1024 for c in m["parts"]))
-        self.assertNotIn(zrodla, dw.PACZKI)                                  # URP materials: pink in this game, so not stood yet
         self.assertIn("URP", m["source"])
         self.assertIn("byłyby różowe", self.kod)
+        # only the models and their textures come back in the build (the pack's own materials and shaders are for URP)
+        self.assertEqual(dw.PACZKI[zrodla], ("Assets/R3DWorks/Free/URP_RiversidePlants/Trees/fbx/",))
+        katalog = re.search(r'BrzozyKatalog = "([^"]+)"', self.kod).group(1)
+        self.assertEqual(katalog, dw.PACZKI[zrodla][0])
+        nazwy = re.search(r"Brzozy = \{ ([^}]+) \}", self.kod).group(1).replace('"', "").split(", ")
+        self.assertEqual(nazwy, ["birch_big_002", "birch_medium_001", "birch_small_001"])
+        for n in nazwy:
+            for plik in (n + "/" + n + ".fbx", n + "/" + n + ".fbm/" + n + "_Color.png", n + "/" + n + ".fbm/" + n + "_Normal.png",
+                         n + "/" + n + ".fbm/" + n + "_Billboard_Color.png"):
+                self.assertIn(katalog + plik, m["files"], plik)
+        self.assertIn('static string Fbx(string n) => BrzozyKatalog + n + "/" + n + ".fbx";', self.kod)
+        self.assertIn('static string Tekstura(string n, string co) => BrzozyKatalog + n + "/" + n + ".fbm/" + n + co + ".png";', self.kod)
+        # the game's own two-sided cut-out material; the big birch (67 and 45 thousand triangles first) starts lower on the phone
+        shader = text(ROOT / "unity-city" / "Assets" / "Mistrzowie" / "ChampionsDrzewo.shader")
+        self.assertIn('Shader "Braxhorn/ChampionsDrzewo"', shader); self.assertIn('public const string ShaderDrzewa = "Braxhorn/ChampionsDrzewo";', self.kod)
+        for line in ("Cull Off", "#pragma surface surf Standard fullforwardshadows alphatest:_Cutoff addshadow", "n.z *= IN.facing > 0 ? 1 : -1;"):
+            self.assertIn(line, shader)
+        uzyte = set(re.findall(r'm\.Set(?:Float|Texture)\("(_\w+)"', self.kod)) - {"_Mode"}
+        self.assertTrue(uzyte <= set(re.findall(r"^\s*(?:\[[^\]]+\]\s*)*(_\w+)\s*\(", shader, re.M)), uzyte)
+        self.assertRegex(text(ROOT / "unity-city" / "Assets" / "Mistrzowie" / "ChampionsDrzewo.shader.meta"), r"guid: [0-9a-f]{32}\n")
+        self.assertIn("public static readonly int[] BrzozaOdPoziomu = { 2, 0, 0 };", self.kod)
+        self.assertIn("public const int TeksturaMaks = 2048, KartaTrojkatow = 100;", self.kod)
+        self.assertIn("imp.mipMapsPreserveCoverage = true; imp.alphaTestReferenceValue = ProgAlfy;", self.kod)
+        self.assertEqual(const(self.kod, "ProgAlfy"), .17)                    # the pack's own cut-off
+        # a missing or broken shader never leaves pink trees: Standard with cut-out and one line in the log
+        self.assertIn('shader = Shader.Find("Standard");', self.kod)
 
     def test_the_wood_stands_on_the_estates_lawn_outside_their_fences(self):
         c = lambda n: const(self.kod, n)
@@ -112,7 +139,10 @@ class Drzewa(unittest.TestCase):
         self.assertIn("BraxChampionsDrzewaWlasciciela.LasOsiedla(g, d, 180f, PolTerenu, ZapasTerenu, 20261207, Nazwa);", self.osiedla)
         self.assertIn("BraxChampionsDrzewaWlasciciela.LasOsiedla(g, d, Obrot, PolTerenu, ZapasTerenu, 20261208, Nazwa);", self.osiedla)
         # no substitutes without the pack
-        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI DRZEWA_WLASCICIELA brak iglaków właściciela', self.kod)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI DRZEWA_WLASCICIELA brak "', self.kod)
+        self.assertIn("if (!iglaki && !brzozy) return 0;", self.kod)
+        # mostly conifers behind the houses, mostly birches at the sides
+        self.assertLess(const(self.kod, "BrzozyZaDomami"), .5); self.assertGreater(const(self.kod, "BrzozyPoBokach"), .5)
         self.assertNotIn("CreatePrimitive", self.kod)
         self.assertRegex(text(ED / "BraxChampionsDrzewaWlasciciela.cs.meta"), r"guid: [0-9a-f]{32}\n")
 

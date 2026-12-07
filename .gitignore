@@ -29,6 +29,8 @@ unity-city/Assets/Source/Mistrzowie/SilowniaWlasciciela.meta
 # owner 7.12: his trees (Unity packages) come back in CI from encrypted packs to their own Assets/ paths, never committed
 unity-city/Assets/Forst/
 unity-city/Assets/Forst.meta
+unity-city/Assets/R3DWorks/
+unity-city/Assets/R3DWorks.meta
 
 # MIASTO MISTRZÓW: the owner's media opened in CI by unity-tools/mistrzowie/install_owner_media.py (the repository is public:
 # they live only encrypted in unity-city/Prywatne/braxhorn-*)
