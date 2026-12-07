@@ -279,6 +279,9 @@ public static class BraxChampionsOponyKladow
         bool Wolne(Vector3 p)
         {
             if (OdInnych(p.x, p.z, -1, 0f) < .45f || T.DoPaddocku(p.x, p.z) < 1f) return false;
+            // 7.12 (owner: the track's bank and its tyres on the road at the entrance): no stack in the road's clear strip nor
+            // where the ledge beside it is not yet whole, none at the car park's slab
+            if (T.PrzyDrodze(p.x, p.z, T.DrogaPolka - 1f) || T.DoParkingu(p.x, p.z) < R + .5f) return false;
             foreach (var z in zajete) if ((z.x - p.x) * (z.x - p.x) + (z.z - p.z) * (z.z - p.z) < 1.2f * 1.2f) return false;
             return true;
         }

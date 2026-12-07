@@ -393,7 +393,7 @@ public static class BraxChampionsTorKladow
         if (dk < 8f) h = dk <= 0f ? Mathf.Min(h, PaddockY - .3f) : Mathf.Lerp(PaddockY - .06f, h, Smooth(0f, 8f, dk));
         float y = Droga(x, z, out float dr);
         // at the city's edge (x 0) down to its grass, where the far land is pressed (along the road): no step, no gap
-        if (dr <= 35f && x > -15f) h = Mathf.Lerp(.19f, h, Smooth(0f, 15f, -x));
+        if (dr <= PasDrogi && x > -15f) h = Mathf.Lerp(.19f, h, Smooth(0f, 15f, -x));
         // under the road and its kerbs: always under its asphalt (owner 30.11 16:20 "to coś na drodze, ten pasek niepotrzebny":
         // the city's edge above, applied after this, lifted the grass to 0.19 over the road at 0.16 - a band of grass across it)
         if (dr < DrogaPol + 1f + 8f) h = Mathf.Lerp(Mathf.Min(h, y - .3f), h, Smooth(0f, 8f, dr - DrogaPol - 1f));
@@ -413,12 +413,15 @@ public static class BraxChampionsTorKladow
                 // the fill 1:1.25 (a jump's, a berm's side), the cut 1:1 (the ford's banks): built of earth, so they read as jumps;
                 // on a turn's outside with its tyre wall a level ledge first, at the track's height (owner 30.11 16:04 "Skoro
                 // trasa jest wyżej?" - the wall had stood at the fill's foot, below the track), then the fill
-                float he = Tor(i, Mathf.Sign(u) * brzeg) - .1f, dd = Mathf.Max(0f, e - brzeg - BraxChampionsOponyKladow.Polka(i, u));
+                // (7.12: beside the road no ledge - it lay over the road's verge and kerb - and the fill never over the verge)
+                float polka = BraxChampionsOponyKladow.Polka(i, u) * Smooth(DrogaWolne + 1f, DrogaWolne + DrogaPolka, dr);
+                float he = Tor(i, Mathf.Sign(u) * brzeg) - .1f, dd = Mathf.Max(0f, e - brzeg - polka);
                 h = he + Mathf.Clamp(h - he, -dd / 1.25f, dd / 1.0f);
+                if (dr < DrogaWolne + DrogaSkarpa) h = Mathf.Min(h, y - .30f + Mathf.Max(0f, dr - DrogaWolne));
             }
             ziemia = Mathf.Max(Mathf.Abs(h - nat) - .2f, brzeg + 1.5f - e);
         }
-        if (dr > 35f) h -= RimDip * (1f - Smooth(0f, RimBand, DoKrawedzi(x, z)));   // under the far land at the rim (not at the road)
+        if (dr > PasDrogi) h -= RimDip * (1f - Smooth(0f, RimBand, DoKrawedzi(x, z)));   // under the far land at the rim (not at the road)
         if (dr <= DrogaPol + 2.5f) h = Mathf.Min(h, y - .40f);
         if (bunkier)                                                     // the classics' bunker's forest road (owner 24.11 23:13)
         {
@@ -427,6 +430,22 @@ public static class BraxChampionsTorKladow
         }
         return h;
     }
+    /// <summary>7.12 the far land's surface (as it is drawn, with the press set) over the road from the city and its verges,
+    /// every metre: the points where it is not at least 5 cm under the asphalt, the most and where.</summary>
+    public static int DalekiLadNadDroga(out float maks, out Vector2 gdzie)
+    {
+        int n = 0; maks = 0f; gdzie = Vector2.zero;
+        for (float x = DrogaX1; x >= ParkingX1; x -= 1f)
+            for (float o = -DrogaWolne; o <= DrogaWolne + 1e-3f; o += 1f)
+            {
+                float lad = BraxChampionsHorizon.Lad(x, DrogaZ + o);
+                if (float.IsNegativeInfinity(lad)) continue;
+                float nad = lad - (Droga(x, DrogaZ, out _) - .05f);
+                if (nad > 0f) { n++; if (nad > maks) { maks = nad; gdzie = new Vector2(x, DrogaZ + o); } }
+            }
+        return n;
+    }
+
     /// <summary>For BraxChampionsHorizon.Height: inside the site the far land goes 1 m under its ground (not in the rim band,
     /// except along the road).</summary>
     public static float Docisk(float x, float z)
@@ -437,7 +456,10 @@ public static class BraxChampionsTorKladow
         // the approach, including the turn within the western rim of the site.
         if (BraxChampionsBunkier.Najblizszy(x, z, 36f, out _, out float bok, out float poziom) && Mathf.Abs(bok) < 36f)
             return Mathf.Min(Grunt(x, z) - 1f, poziom - 1.5f);
-        if (DoKrawedzi(x, z) < RimBand && dr > 35f) return float.PositiveInfinity;
+        if (DoKrawedzi(x, z) < RimBand && dr > PasDrogi) return float.PositiveInfinity;
+        // 7.12 the road from the city: round it under the road's lowest point (a cell's corner at the ground's height - 1 m
+        // beside a road that lies lower lifted the cell over the asphalt)
+        if (DoDrogi(x, z) <= DociskDrogi) return Mathf.Min(Grunt(x, z) - 1f, DrogaMiasto - 1.5f);
         // round the classics' bunker under its floor: no cell of the far land crosses the cut, the tunnel or the hall
         if (BraxChampionsBunkier.Strefa(x, z)) return Mathf.Min(Grunt(x, z) - 1f, BraxChampionsBunkier.Podloga - 1.5f);
         return Grunt(x, z) - 1f;
@@ -544,6 +566,16 @@ public static class BraxChampionsTorKladow
                                                     " points, up to " + nadMaks.ToString("F2") + " m (x " + nadGdzie.x.ToString("F1") + " z " + nadGdzie.y.ToString("F1") + ")");
         }
         catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI STAJNIA_WJAZD check failed: " + e.Message); }
+        // 7.12 the same for the road from the city (owner: grass across it before the gate)
+        try
+        {
+            int nad = DalekiLadNadDroga(out float ile, out Vector2 gdzie);
+            Debug.Log("MISTRZOWIE_TOR_WJAZD far land over the road from the city: points=" + nad + " max=" + ile.ToString("F2") +
+                      " m at x " + gdzie.x.ToString("F1") + " z " + gdzie.y.ToString("F1"));
+            if (nad > 0) BraxBuildQuality.Warn("DO POPRAWKI TOR_WJAZD daleki ląd nad drogą z miasta w " + nad + " punktach, do " + ile.ToString("F2") +
+                                               " m (x " + gdzie.x.ToString("F1") + " z " + gdzie.y.ToString("F1") + ")");
+        }
+        catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI TOR_WJAZD check failed: " + e.Message); }
         Przeszkod = Przeszkody.Length;
         Debug.Log("MISTRZOWIE_TOR_KLADOW length=" + o.dlugosc.ToString("F0") + "m width=" + Szer + "m obstacles=" + Przeszkod + " quads=" + Klady +
                   " triangles=" + Trojkaty + " colliders=" + Kolizje + " paddockY=" + PaddockY.ToString("F2") + " timer=" + (czas ? czas.punkty.Length : 0) +
@@ -932,6 +964,26 @@ public static class BraxChampionsTorKladow
     /// the ground 2.4 m out, laid over the trench; its collider runs on over the kerb to the asphalt's edge, so a wheel
     /// climbs the verge and the kerb's 12 cm step. The asphalt, the kerbs and the ground stay as they are.</summary>
     public const float PoboczeDrogiSzer = 2.4f, PoboczeDrogiX0 = 0f;
+    // 7.12 (owner, APK 95, two frames of his film of the entrance: "Tam się trawa rysuje niepotrzebnie i tam, gdzie tor
+    // idzie w górę, to trzeba poprawić idealnie. Tę górkę. Tam wchodzi na drogę"):
+    //  - THE GRASS ACROSS THE ROAD before the gate was the FAR LAND. Under the site it is pressed 1 m under the site's own
+    //    ground at each of its cells' corners - but its cells are 18 x 33 m there, a cell over the road has corners up to
+    //    41 m from it, where the ground (the land's own lie, the track's fills) stands 2-4 m over the road: the cell came
+    //    up through the asphalt where the road is lowest, between the site's edge and the gate. Within DociskDrogi of the
+    //    road the far land now goes under the road's lowest point (the city's level) - every corner of every cell over
+    //    the road and its verges (test_trawa_gorka_wjazd_20261207 counts them). The site's own ground does not change.
+    //  - THE TRACK'S BANK ON THE ROAD: the last turn's shoulder runs 2-3.5 m from the road's kerb; its tyre wall's ledge
+    //    (2.5 m at the track's height) and the fill after it reached over the verge and the kerb, the stacks stood at the
+    //    asphalt. Beside the road the ledge is gone, past the shoulder the ground is under the verge (DrogaWolne from the
+    //    road's middle) and rises 1:1 at most behind it; the ledge is whole again DrogaPolka further, and the stacks
+    //    stand only from where it is nine tenths wide - none in the strip before, none at the car park's slab.
+    public const float PasDrogi = 35f, DociskDrogi = 45f, DrogaWolne = DrogaPol + .3f + PoboczeDrogiSzer, DrogaSkarpa = 12f, DrogaPolka = 6f;
+    /// <summary>How far (x, z) is from the road from the city (its axis between the car park and the street).</summary>
+    public static float DoDrogi(float x, float z)
+    { float dx = Mathf.Max(Mathf.Max(ParkingX1 - x, x - DrogaX1), 0f), dz = Mathf.Abs(z - DrogaZ); return Mathf.Sqrt(dx * dx + dz * dz); }
+    /// <summary>In the strip beside the road that stays clear of the track's ledge, fill and tyres (zapas: metres more).</summary>
+    public static bool PrzyDrodze(float x, float z, float zapas = 0f)
+    { Droga(x, z, out float dr); return dr < DrogaWolne + zapas; }
     public static int PoboczyDrogi;
     static void PoboczaDrogi(Transform g)
     {

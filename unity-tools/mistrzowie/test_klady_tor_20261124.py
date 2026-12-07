@@ -244,7 +244,8 @@ class Tor(unittest.TestCase):
     def test_ground_and_far_land(self):
         self.assertIn("if (e <= brzeg) h = Tor(i, u) - .35f;", TOR)                                 # under the riding surface
         self.assertIn("h = he + Mathf.Clamp(h - he, -dd / 1.25f, dd / 1.0f);", TOR)
-        self.assertIn("if (dr > 35f) h -= RimDip * (1f - Smooth(0f, RimBand, DoKrawedzi(x, z)));", TOR)
+        self.assertIn("if (dr > PasDrogi) h -= RimDip * (1f - Smooth(0f, RimBand, DoKrawedzi(x, z)));", TOR)   # (7.12: the 35 m named)
+        self.assertEqual(const("PasDrogi"), 35.0)
         self.assertIn("BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));", TOR)
         # after the villas (their press first), before the far land
         self.assertLess(BUILD.index("BraxChampionsWilleDzialki.Zbuduj(null)"), BUILD.index("BraxChampionsTorKladow.Zbuduj(null)"))
@@ -671,7 +672,9 @@ class Opony(unittest.TestCase):
         self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 150f,", OPONY)
         self.assertIn("float s0 = o.s[a], s1 = o.s[b];", OPONY)
         self.assertIn("public const float PolkaSzer = 2.5f;", OPONY)
-        self.assertIn("dd = Mathf.Max(0f, e - brzeg - BraxChampionsOponyKladow.Polka(i, u));", TOR)
+        # (7.12: the ledge fades beside the road from the city - test_trawa_gorka_wjazd_20261207)
+        self.assertIn("float polka = BraxChampionsOponyKladow.Polka(i, u) * Smooth(DrogaWolne + 1f, DrogaWolne + DrogaPolka, dr);", TOR)
+        self.assertIn("dd = Mathf.Max(0f, e - brzeg - polka);", TOR)
         self.assertGreater(2.5, const("OdPobocza", OPONY) + 2 * .3)                 # the stacks on the ledge, not on its edge
         self.assertIn("if (!start && kat < (T.WLesie(o.w[sz]) ? MinKatLasu : MinKatSciany)) continue;", OPONY)
         self.assertIn("lista.Add(new Odcinek { s0 = s0, s1 = s1, sg = -Mathf.Sign(o.kr[sz]), a = a, b = b });", OPONY)   # the outside
