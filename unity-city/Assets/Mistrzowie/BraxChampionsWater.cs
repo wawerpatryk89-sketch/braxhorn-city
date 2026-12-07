@@ -47,11 +47,14 @@ public sealed class BraxChampionsWater : MonoBehaviour
         return Mathf.Clamp((taflaLubCel + oddech - wysokoscGlowy) * 7f, -2.25f, 2.8f);
     }
     BraxVessel boat;
+    Transform rama;                        // the frame the phases run in: the boat's, or a pool edge's
+    BraxChampionsBrzegBasenu brzeg;        // the pool's edge (null at a boat)
     string phase;
     Vector3 start, edge, diveStart, landingOnBoat;
     Quaternion startFacing;
-    float elapsed;
+    float elapsed, skok = 1f;              // skok: the dive's length against the clip's 6.13 m (a pool shorter than the dive)
     bool ladder;
+    public const float BrzegOd = .9f;      // how far behind a pool's edge the dive is still offered
     public bool Busy => phase != null;
 
     void Awake() { player = GetComponent<BraxGymPlayer>(); }
@@ -160,7 +163,12 @@ public sealed class BraxChampionsWater : MonoBehaviour
 
     public string Prompt()
     {
-        if (!Find(out _, out _, out bool atLadder, out bool deck)) return null;
+        if (!Find(out _, out _, out bool atLadder, out bool deck))
+        {
+            // (owner 7.12 23:34 "w basenie tak samo") a pool's edge
+            if (!FindBasen(out var brzegBasenu, out _, out bool naBrzegu)) return null;
+            return naBrzegu ? "SKOCZ DO WODY" : brzegBasenu.drabinka ? "WEJDŹ PO DRABINCE" : "WYJDŹ Z WODY";
+        }
         return deck ? "SKOCZ DO WODY" : atLadder ? "WEJDŹ PO DRABINCE" : "PODCIĄGNIJ SIĘ NA POKŁAD";
     }
 
@@ -168,13 +176,58 @@ public sealed class BraxChampionsWater : MonoBehaviour
     {
         if (Busy) return true;
         if (key != "action" && key != "jump") return false;
-        if (!Find(out var picked, out var lip, out bool atLadder, out bool deck) || (key == "jump" && !deck)) return false;
+        if (!Find(out var picked, out var lip, out bool atLadder, out bool deck)) return AkcjaBasenu(key);
+        if (key == "jump" && !deck) return false;
         if (!deck && !DeckUnderFeet(picked, lip, out landingOnBoat)) return false;
-        boat = picked; edge = lip; ladder = atLadder;
+        boat = picked; rama = picked.transform; brzeg = null; edge = lip; ladder = atLadder; skok = 1f;
         start = boat.transform.InverseTransformPoint(transform.position);
         startFacing = Quaternion.Inverse(boat.transform.rotation) * transform.rotation;
         diveStart = transform.position;
         // Vaults use the current boat frame. The controller resumes once the soles are on deck.
+        if (!deck) player.body.enabled = false;
+        Begin(deck ? "WaterDive" : "WaterEdge");
+        return true;
+    }
+
+    // ---------------------------------------------------------------- a pool's edge (owner 7.12 23:34 "w basenie tak samo")
+    // The same clips and the same phases as at a boat: the edge's frame (BraxChampionsBrzegBasenu: +z from the water to the
+    // deck) stands in for the boat's. On the deck by the edge, facing the water: the head-first dive, where the pool has the
+    // dive's 6 m of clear water ahead. In the water at the edge: the hands on the edge (or the ladder), the pull-up, onto the deck.
+    bool FindBasen(out BraxChampionsBrzegBasenu wybrany, out Vector3 lip, out bool naBrzegu) => FindBasen(out wybrany, out lip, out naBrzegu, out _);
+    bool FindBasen(out BraxChampionsBrzegBasenu wybrany, out Vector3 lip, out bool naBrzegu, out float skala)
+    {
+        wybrany = null; lip = Vector3.zero; naBrzegu = false; skala = 1f;
+        if (Busy || player.vessel || player.seat || player.championsCar || !player.body.enabled) return false;
+        float best = float.PositiveInfinity;
+        foreach (var s in BraxChampionsBrzegBasenu.Wszystkie)
+        {
+            if (!s || !s.isActiveAndEnabled) continue;
+            var local = s.transform.InverseTransformPoint(transform.position);
+            var anchor = s.lip;
+            if (!s.drabinka) anchor.x = Mathf.Clamp(local.x, s.lip.x - s.polSzer, s.lip.x + s.polSzer);   // the grip follows the swimmer along the side
+            var d = local - anchor;
+            if (Mathf.Abs(d.x) > (s.drabinka ? .95f : .05f) || d.z < -2.35f || d.z > BrzegOd) continue;
+            // on the deck: at the edge itself and facing the water (so the deck's other things keep their button)
+            bool deck = d.z >= -.25f && Mathf.Abs(d.y) < .42f && player.body.isGrounded && !player.Swimming
+                && Vector3.Dot(transform.forward, s.transform.forward) < -.6f;
+            if (!deck && (!player.Swimming || d.y >= 0f || d.y < -3.2f || d.z > .15f)) continue;
+            float miejsce = deck ? s.MiejsceNaSkok(anchor, transform.position, DivePath[DivePath.Length - 1].x) : 1f;
+            if (miejsce <= 0f) continue;
+            float score = d.x * d.x + d.z * d.z;
+            if (score >= best) continue;
+            best = score; wybrany = s; lip = anchor; naBrzegu = deck; skala = miejsce;
+        }
+        return wybrany;
+    }
+
+    bool AkcjaBasenu(string key)
+    {
+        if (!FindBasen(out var s, out var lip, out bool deck, out float skala) || (key == "jump" && !deck)) return false;
+        if (!deck && !s.Lad(lip, out landingOnBoat)) return false;
+        boat = null; brzeg = s; rama = s.transform; edge = lip; ladder = s.drabinka; skok = skala;
+        start = rama.InverseTransformPoint(transform.position);
+        startFacing = Quaternion.Inverse(rama.rotation) * transform.rotation;
+        diveStart = transform.position;
         if (!deck) player.body.enabled = false;
         Begin(deck ? "WaterDive" : "WaterEdge");
         return true;
@@ -197,17 +250,17 @@ public sealed class BraxChampionsWater : MonoBehaviour
         if (!Busy) return;
         if (phase != "StandOnDeck") player.clips.Stop(phase);
         if (!player.body.enabled) player.body.enabled = true;
-        phase = null; boat = null;
+        phase = null; boat = null; rama = null; brzeg = null;
     }
     void OnDisable() { if (player) Cancel(); }
 
     public void Step(float dt)
     {
-        if (!boat || !boat.isActiveAndEnabled) { Cancel(); return; }
+        if (!rama || !rama.gameObject.activeInHierarchy || (boat && !boat.isActiveAndEnabled)) { Cancel(); return; }
         if (phase == "StandOnDeck")
         {
             elapsed += dt;
-            var landing = boat.transform.TransformPoint(landingOnBoat);
+            var landing = rama.TransformPoint(landingOnBoat);
             var centre = (leftFoot.position + rightFoot.position) * .5f;
             transform.position += Vector3.ProjectOnPlane(landing - centre, Vector3.up)
                 + Vector3.up * (landing.y - Sole() + player.body.skinWidth);
@@ -222,7 +275,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
         elapsed = Mathf.Min(state.length, elapsed + dt);
         state.speed = 0; state.time = elapsed;
         player.clips.Sample();
-        var ship = boat.transform;
+        var ship = rama;
         var f = Vector3.ProjectOnPlane(ship.forward, Vector3.up).normalized;
         float u = elapsed / state.length, smooth = Mathf.SmoothStep(0f, 1f, u);
         bool dive = phase == "WaterDive";
@@ -234,7 +287,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
         if (dive)
         {
             var path = DiveTravel(u);
-            var target = diveStart - f * path.x + Vector3.up * path.y;
+            var target = diveStart - f * (path.x * skok) + Vector3.up * path.y;
             player.body.Move(target - transform.position);
         }
         else if (phase == "WaterEdge")
@@ -278,10 +331,11 @@ public sealed class BraxChampionsWater : MonoBehaviour
                 player.clips.CrossFade("Idle", .26f, PlayMode.StopAll);
                 return;
             }
+            var basen = brzeg ? brzeg.Woda(transform.position, 0f) ?? brzeg.strefa : null;   // the pool dived into (Cancel clears the edge)
             Cancel();
             // The swim zone ignores clips while Busy. Initialise buoyancy at the
             // real splash immediately, even when the next physics tick is later.
-            var zone = StrefaMorza(transform.position);
+            var zone = basen ? basen : StrefaMorza(transform.position);
             if (zone && zone.Obszar.Contains(transform.position))
                 player.EnterSwimmingZone(zone.GetInstanceID(), zone.waterSurface.position.y);
             player.FinishWaterAction(dive);
