@@ -760,6 +760,21 @@ public static class BraxChampionsTorKladow
         Trojkaty += tt.Length / 3;
     }
 
+    /// <summary>A collider alone, no renderer (7.12): the shape the wheels and the feet meet where the surface itself is drawn
+    /// by other meshes that carry no collider (the bunker road's kerbs and gravel shoulders).</summary>
+    internal static void ZapiszKolizje(Transform g, string nazwa, string plik, List<Vector3> v, List<int> t)
+    {
+        if (t.Count == 0) return;
+        var mesh = new Mesh { name = plik, indexFormat = v.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+        mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+        mesh.RecalculateNormals(); mesh.RecalculateBounds();
+        string path = Folder + "/" + plik + ".asset";
+        var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old) AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(mesh, path);
+        var go = new GameObject(nazwa); go.transform.SetParent(g, false);
+        go.AddComponent<MeshCollider>().sharedMesh = mesh;
+    }
+
     // the road, the paddock and the car park: one asphalt surface (owner 30.11 01:49 "Wszystko ma być premium, jak w normalnym
     // życiu"; it was gravel) - the road from the city's sidewalk (x 53) flush with the city's paving to the region's edge, up to
     // the paddock; the paddock flat; the car park's slab south of it down to the road. Each strip its skirt round it, its own

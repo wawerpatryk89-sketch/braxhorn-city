@@ -23,7 +23,13 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     // 26 deg of lock, the curved stick (below) and an absolute cap of maxYawRate deg/s at any speed.
     // Owner 23.11 15:54: "Auto też ma lepiej skręcać, bo za słabo skręca przy dużej prędkości": at full speed 35 % of the lock
     // stays (was 16 %, 4 deg at 200 km/h), and the tyres hold 2.0 g (below) - the arcade grip of GTA's cars.
-    public float wheelbase = 2.7f, maxSteer = 26f, highSpeedSteerFactor = .35f, maxYawRate = 50f;
+    // Owner 7.12 (APK 95): "Samochód chyba za bardzo skrętny jest przy wolnej prędkości, a przy szybszej musi być trochę
+    // bardziej". The turn was 50 deg/s flat from 17 to 81 km/h and fell with the grip above it. Now: 23 deg of lock (was 26:
+    // the tightest circle 6.4 m, was 5.5), the cap lowSpeedYawRate up to lowYawKph rising to maxYawRate at fullYawKph, and
+    // the tyres hold 2.3 g (lateralGrip below, was 2.0 g). Deg/s before -> now: 10 km/h 29 -> 25, 20-40 km/h 50 -> 40,
+    // 60 km/h 50 -> 45, 80 km/h 50 -> 50, 100 km/h 40 -> 46, 150 km/h 27 -> 31, 200 km/h 20 -> 23.
+    public float wheelbase = 2.7f, maxSteer = 23f, highSpeedSteerFactor = .35f, maxYawRate = 50f;
+    public float lowSpeedYawRate = 40f, lowYawKph = 40f, fullYawKph = 80f;
     public float interactionRadius = 3.8f;
     public float acceleration = 5.5f, braking = 9.5f;
     // Owner 10.11 08:40: "hamulec ręczny, bo się trochę pobawię" and "joystickiem: jak lekko - jedzie wolno, jak na
@@ -43,7 +49,8 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     public float steerDeadZone = .10f, steerCurve = 1.6f, steerRate = 2.2f, steerReturn = 4.0f;
     // 23.11: 2.0 g (was 0.9 g: 9 deg/s at 200 km/h, a 90 deg corner at 150 km/h took 7.4 s; now 27 deg/s there, ~3.3 s; at
     // 100 km/h 40 deg/s, still under the 50 deg/s cap of 10.11's "gwałtownie skręca")
-    public float lateralGrip = 19.6f, driftLateralFactor = 1.7f;
+    // 7.12: 2.3 g (above 93 km/h the turn is the grip's: 15 % more than at 2.0 g; under it the caps above decide)
+    public float lateralGrip = 22.5f, driftLateralFactor = 1.7f;
     public float groundProbeReach = 2.5f, maxGroundStep = .80f, collisionSkin = .10f;
     // Owner phone video 9.11: the car stopped at the first kerb/parking stop.
     // Low edges (kerbs ~.19-.26 m in game scale, parking stops, tactile strips)
@@ -838,7 +845,9 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         float turn = speed / Mathf.Max(1f, wheelbase) * Mathf.Tan(yaw * Mathf.Deg2Rad);
         float scale = Mathf.Max(.01f, worldScale);
         float maxTurn = lateralGrip * scale * (sliding ? driftLateralFactor : 1f) / Mathf.Max(.5f * scale, Mathf.Abs(speed));
-        maxTurn = Mathf.Min(maxTurn, maxYawRate * Mathf.Deg2Rad * (sliding ? driftLateralFactor : 1f));
+        // the cap on the turn: calm at town speeds (lowSpeedYawRate up to lowYawKph), the full maxYawRate from fullYawKph
+        float yawCap = Mathf.Lerp(Mathf.Min(lowSpeedYawRate, maxYawRate), maxYawRate, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lowYawKph, fullYawKph, SpeedKph)));
+        maxTurn = Mathf.Min(maxTurn, yawCap * Mathf.Deg2Rad * (sliding ? driftLateralFactor : 1f));
         turn = Mathf.Clamp(turn, -maxTurn, maxTurn);
         var nextRotation = physicsBody.rotation * Quaternion.Euler(0, turn * Mathf.Rad2Deg * dt, 0);
         // The car travels along travelDir, which follows the body heading at the tyres' grip rate: instantly on

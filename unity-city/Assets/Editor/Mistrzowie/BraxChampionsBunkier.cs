@@ -355,6 +355,59 @@ public static class BraxChampionsBunkier
             }
             T.Zapisz(g, "BUNKIER | wjazd (pobocza żwirowe)", "bunkier_pobocza", v.ToArray(), n.ToArray(), uv.ToArray(), t, pobocze, false);
         }
+        PoboczaKolizja(g, iK);
+    }
+
+    // 7.12 (owner, APK 95, his phone's video: "kładem, jak wypadnę z ulicy, jak jadę na PRL, to już nie mogę wjechać … kolizja
+    // jest jakaś, że nie wjadę"): the kerbs and the gravel shoulders were drawn only. Under them the ground lies 0.36 m under
+    // the asphalt (Grunt), so a quad or a car off the road rode in UNDER the gravel, against the asphalt's 0.47 m skirt - a
+    // wall nobody sees - and a quad leaving the road fell off that edge and rolled over.
+    // The collider of what is drawn, one strip each side along the same line and the same heights as the kerbs (Droga) and the
+    // shoulders (Pobocza): the kerb's face on the road's side, its top, its 4 cm step down to the gravel and the gravel bank out
+    // to its edge under the forest's floor. Every face turned outward (checked per triangle). Nothing drawn changes.
+    static void PoboczaKolizja(Transform g, int iK)
+    {
+        var v = new List<Vector3>(); var t = new List<int>(); var lw = new List<Vector2>();
+        const float szer = 1.6f; const int ile = 5;
+        var rzedy = new List<int>();
+        for (int i = 0; i <= iK; i += 2) rzedy.Add(i);                       // every metre (the line is sampled every 0.5 m)
+        if (rzedy.Count == 0 || rzedy[rzedy.Count - 1] != iK) rzedy.Add(iK);
+        foreach (int i in rzedy)
+        {
+            int a = Mathf.Max(i - 1, 0), b = Mathf.Min(i + 1, p.Count - 1);
+            var d = (p[b] - p[a]).normalized; var l = new Vector2(-d.y, d.x);
+            lw.Add(l);
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                float pol = PolSzerokosci(s[i]);
+                Vector2 qa = p[i] + l * sg * pol, qk = p[i] + l * sg * (pol + .3f), qo = p[i] + l * sg * (pol + .3f + szer);
+                float yo = Mathf.Clamp(T.Grunt(qo.x, qo.y) - .12f, y[i] - .6f, y[i] + .5f);
+                v.Add(S(qa.x, y[i] + .02f, qa.y));                          // the asphalt's edge
+                v.Add(S(qa.x, y[i] + .15f, qa.y));                          // the kerb's top on the road's side
+                v.Add(S(qk.x, y[i] + .15f, qk.y));                          // the kerb's top on the verge's side
+                v.Add(S(qk.x, y[i] + .11f, qk.y));                          // the gravel at the kerb
+                v.Add(S(qo.x, yo, qo.y));                                   // the gravel's outer edge
+            }
+        }
+        void Trojkat(int a0, int a1, int a2, Vector3 ku)
+        {
+            if (Vector3.Dot(Vector3.Cross(v[a1] - v[a0], v[a2] - v[a0]), ku) < 0f) { int x = a1; a1 = a2; a2 = x; }
+            t.Add(a0); t.Add(a1); t.Add(a2);
+        }
+        for (int r = 0; r + 1 < rzedy.Count; r++)
+            for (int sd = 0; sd < 2; sd++)
+            {
+                float sg = sd == 0 ? -1f : 1f;
+                var odDrogi = new Vector3(lw[r].x, 0f, lw[r].y) * sg;       // away from the road on this side
+                for (int k = 0; k + 1 < ile; k++)
+                {
+                    int A = (r * 2 + sd) * ile + k, C = A + 2 * ile;
+                    // the kerb's face looks at the road, its step at the verge, its top and the gravel up
+                    var ku = k == 0 ? -odDrogi : k == 2 ? odDrogi : Vector3.up;
+                    Trojkat(A, A + 1, C, ku); Trojkat(C, A + 1, C + 1, ku);
+                }
+            }
+        T.ZapiszKolizje(g, "BUNKIER | wjazd (krawężniki i pobocza) | kolizja", "bunkier_pobocza_kolizja", v, t);
     }
 
     // the road's lamps (owner 30.11 16:11 "wszystko … idealnie"): the Quad Park road's own - a 7.5 m steel column, its arm 1.4 m

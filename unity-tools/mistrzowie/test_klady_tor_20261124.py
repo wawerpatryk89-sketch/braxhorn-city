@@ -141,7 +141,7 @@ class Kierowanie(unittest.TestCase):
     def test_physics(self):
         self.assertIn("rb.AddForce(Vector3.down * (g + Physics.gravity.y), ForceMode.Acceleration);", KLAD)   # g x K
         self.assertIn("float kSpr = masa * g * .25f / (.4f * skok * K);", KLAD)                    # 40 % sag
-        self.assertIn("float lim = przyczepnosc * sila * (bl ? .55f : 1f);", KLAD)                                     # grip from the load
+        self.assertIn("float lim = przyczepnosc * (i >= 2 ? przyczepnoscTyl : 1f) * sila * (bl ? .55f : 1f);", KLAD)                                     # grip from the load
         self.assertIn("if (razem > lim && razem > 0f) { boczna *= lim / razem; wzdluz *= lim / razem; }", KLAD)
         self.assertIn("rb.AddTorque(right * (hamulec - gaz) * 2.4f, ForceMode.Acceleration);", KLAD)   # pitch in the air
         self.assertIn("if (doGory > 2.5f) Postaw();", KLAD)
@@ -153,7 +153,7 @@ class Kierowanie(unittest.TestCase):
         self.assertIn("obrot += vNaprzod / R * Mathf.Rad2Deg * dt;", KLAD)
         self.assertIn("if (i < 2) piasta.localRotation = Quaternion.Euler(0f, skret, 0f);", KLAD)
         self.assertIn("kierownica.localRotation = Quaternion.AngleAxis(skret * .9f, osKierownicy) * kierownicaSpoczynek;", KLAD)
-        self.assertIn("public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .3f, Mathf.Clamp01(v01));", KLAD)
+        self.assertIn("public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .45f, Mathf.Clamp01(v01));", KLAD)   # 7.12: 45 % of the lock at top speed (was 30 %)
         self.assertIn("[DefaultExecutionOrder(5100)]", KLAD)
         for f in ("klad_silnik_wolne.ogg", "klad_silnik_jazda.ogg"):
             p = ROOT / "unity-city/Assets/Source/Mistrzowie/Audio/Klad" / f
@@ -492,7 +492,7 @@ class LasyIBloto(unittest.TestCase):
             self.assertLess(od + n, proste[prosta] - 6); self.assertLessEqual(h, .35)
         self.assertIn("case Typ.Bloto: return p.n > 0 ? p.n : 26f;", TOR)
         # the quad in it: the tyre holds 55 %, the mud drags at 0.25 of the load; the rivals slow to 29 km/h for it
-        self.assertIn("float lim = przyczepnosc * sila * (bl ? .55f : 1f);", KLAD)
+        self.assertIn("float lim = przyczepnosc * (i >= 2 ? przyczepnoscTyl : 1f) * sila * (bl ? .55f : 1f);", KLAD)
         self.assertIn("if (bl) wzdluz -= Mathf.Clamp(vLon * masa * .25f / dt, -.25f * sila, .25f * sila);", KLAD)
         self.assertIn("case Typ.Bloto: if (t > -10f && t < q.dl) v = Mathf.Min(v, 8f); break;", TOR)
         self.assertIn("public static bool WBlocie(Vector3 p)", BLOTO)

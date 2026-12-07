@@ -40,8 +40,25 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     public float przyspieszenie = 3.6f;          // real launch acceleration, m/s2
     public bool naprzod4x4;                      // all four wheels driven (the utility quad)
     public float skok = .22f;                    // suspension travel, real metres (the sag is 40 % of it)
-    public float maxSkret = 32f;                 // front wheels' lock at walking pace, degrees (at top speed 30 % of it)
-    public float przyczepnosc = 1.05f;           // tyre friction on packed dirt (arcade, the way the racing games tune it)
+    public float maxSkret = 32f;                 // front wheels' lock at walking pace, degrees (at top speed 45 % of it)
+    // 7.12 (owner, APK 95, his phone's video - off the bunker road's bend at 55-66 km/h with the thumb at full lock: "Kłady
+    // trochę lepiej skrętne muszą być"). A numerical copy of FixedUpdate (flat ground, both machines) showed why: the quad held
+    // 0.70 g, its bend at 60 km/h 39 m wide (the road's is 29.5 m), and a quick change of direction at 50-95 km/h stood it on two
+    // wheels (46-58 degrees) - more grip alone rolled it over. Four changes together, each needed by the next:
+    //   - the front tyres hold 1.25 (was 1.05), the wider rear ones 1.25 x that (przyczepnoscTyl: the tail follows the nose -
+    //     with one grip for all four the firmer quad spun on the brake);
+    //   - the tyre's side force is taken bocznaNad over the ground (the racing games' way against roll-over: the same force,
+    //     a shorter arm to the centre of mass), so the grip turns the quad instead of tipping it;
+    //   - each wheel brakes by the load on it (below: the light rear wheels were asked for a quarter of the whole braking
+    //     each, lost their side grip and the quad came round);
+    //   - 45 % of the lock stays at top speed (Skret, was 30 %).
+    // The copy's result: the bend 12-25 % tighter at every speed (60 km/h: 39 -> 34 m, the Rancher at 45 km/h: 18 -> 15 m),
+    // the lean in a quick change of direction under 15 degrees (was 46-58), no spin on the brake or off the throttle in a
+    // bend (unity-tools/mistrzowie/klady/symulacja_skretu.py, test_klad_auto_skret_kolizja_20261207.py).
+    // Counted, not ridden: to be confirmed on the phone.
+    public float przyczepnosc = 1.25f;           // front tyres' friction on packed dirt (arcade, the way the racing games tune it)
+    public float przyczepnoscTyl = 1.25f;        // the rear tyres hold this many times the front ones' grip
+    public float bocznaNad = .13f;               // the side force's point over the ground, real metres
     public AudioClip silnikWolne, silnikJazda;   // real recordings (CC0 BigSoundBank #711 / #713, Audio/Klad)
     public BraxChampionsTorCzas tor;             // the lap timer of the track (optional)
     public bool tylkoRywal;                      // a race rival's machine (its rider sits on it), never the player's
@@ -343,7 +360,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     }
 
     // the bars follow the thumb (full lock in ~.3 s, back in ~.2 s); the lock closes with the speed
-    public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .3f, Mathf.Clamp01(v01));
+    public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .45f, Mathf.Clamp01(v01));
     void Kierownica()
     {
         float lockDeg = Skret(Mathf.Abs(PredkoscKmh) / Mathf.Max(1f, vMaxKmh));
@@ -423,7 +440,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             var vp = rb.GetPointVelocity(hit.point);
             float vLat = Vector3.Dot(vp, wr), vLon = Vector3.Dot(vp, wf);
             bool bl = BraxChampionsBloto.WBlocie(hit.point);                // the mud pit: the tyre holds 55 %
-            float lim = przyczepnosc * sila * (bl ? .55f : 1f);
+            float lim = przyczepnosc * (i >= 2 ? przyczepnoscTyl : 1f) * sila * (bl ? .55f : 1f);
             float boczna = Mathf.Clamp(-vLat * masa * .25f / dt * .55f, -lim, lim);
             float wzdluz = 0f;
             bool napedowe = naprzod4x4 || i >= 2;
@@ -434,7 +451,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             }
             if (hamulec > 0f)
             {
-                if (vNaprzod > .8f * K) wzdluz -= hamulec * 7.5f * K * masa * .25f;                               // the brakes
+                if (vNaprzod > .8f * K) wzdluz -= hamulec * 7.5f * K * sila / g;                                  // the brakes: each wheel by the load on it (7.5 m/s2 in all, as before)
                 else if (napedowe && vNaprzod > -14f / 3.6f * K) wzdluz -= hamulec * przyspieszenie * .6f * K * masa / (naprzod4x4 ? 4f : 2f);   // reverse, 14 km/h
             }
             if (gaz == 0f && hamulec == 0f) wzdluz -= Mathf.Clamp(vLon * masa * .25f * .35f, -lim * .3f, lim * .3f);   // engine braking, rolling
@@ -442,7 +459,9 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             if (razem > lim && razem > 0f) { boczna *= lim / razem; wzdluz *= lim / razem; }
             // the deep wet mud drags at the tyre (rolling resistance 0.25 of its load), never past stopping it
             if (bl) wzdluz -= Mathf.Clamp(vLon * masa * .25f / dt, -.25f * sila, .25f * sila);
-            rb.AddForceAtPosition(wr * boczna + wf * wzdluz, hit.point);
+            // the side force a little over the ground (bocznaNad), the drive and the brake at the tyre's contact
+            rb.AddForceAtPosition(wr * boczna, hit.point + up * (bocznaNad * K));
+            rb.AddForceAtPosition(wf * wzdluz, hit.point);
             if (i >= 2) Wyrzut(hit.point, vLon, bl, wf);
         }
         // the yaw of a steered machine never faster than its tyres hold (as the A1 car: ~1.6 g at the arcade grip)
