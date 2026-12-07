@@ -431,10 +431,13 @@ P["gb_lloyd_cegla"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [206, 112, 82], 
 P["gb_cegla_murek"] = {"tex": "red_bricks_04", "m": 1.0, "kol": [176, 84, 62], "szorst": .9}         # murek rabaty przy schodach
 P["gb_piaskowiec"] = {"tex": "sandstone_blocks_08", "m": 1.6, "kol": [226, 206, 168], "szorst": .85}  # opaski, boniowanie, fryz
 P["gb_lupek"] = {"tex": "roof_slates_02", "m": 2.0, "kol": [78, 82, 88], "szorst": .7}               # dach i hełm Pałacyku
-P["gb_szklo"] = {"tex": None, "kol": [176, 196, 206], "szorst": .06, "metal": .35}                     # Nowe Spichrze: szkło
+# 7.12 (właściciel: „szkło musi być takie same jak tam jest”; Street View z mostu IV 2023): szkło przydymione, ciemne (ściany na zdjęciu
+# 45/53/64 sRGB — widać ciemne wnętrze), gładkie, mocno odbijające (sklepienie jasne od nieba); było jasnoniebieskie [176,196,206]
+P["gb_szklo"] = {"tex": None, "kol": [44, 54, 62], "szorst": .05, "metal": .55}                       # Nowe Spichrze: szkło
+P["gb_rama_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [50, 54, 58], "szorst": .4, "metal": .5}  # ciemne ramy szkła (siatka)
 P["gb_szklo_zadaszenie"] = {"tex": None, "kol": [170, 196, 204], "szorst": .05, "metal": .3, "przezr": .45}
 P["gb_alu"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [156, 160, 164], "szorst": .35, "metal": .55} # siatka fasady, obróbki łuku, balustrada pomostu
-P["gb_terakota"] = {"tex": "long_white_tiles", "m": 2.4, "kol": [232, 128, 80], "szorst": .8}         # płyty terakoty skrzydła wschodniego
+P["gb_terakota"] = {"tex": "long_white_tiles", "m": 2.4, "kol": [176, 102, 86], "szorst": .8}         # płyty terakoty skrzydła wschodniego (7.12: odcień ze zdjęcia z mostu, było pomarańczowe [232,128,80])
 P["gb_zaluzje"] = {"tex": "painted_metal_shutter", "m": 1.0, "kol": [150, 154, 158], "szorst": .6}    # cokół z żaluzji, klatka schodowa
 P["gb_kamien"] = {"tex": "granite_tile_03", "m": 1.0, "kol": [128, 128, 126], "szorst": .8}
 P["gb_stopnie"] = {"tex": "granite_tile_03", "m": 1.0, "kol": [134, 132, 128], "szorst": .85}        # schody z pomostu

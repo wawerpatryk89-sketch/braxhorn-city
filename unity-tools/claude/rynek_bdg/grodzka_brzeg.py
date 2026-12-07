@@ -713,6 +713,9 @@ def spichrze(S, g, P, k_nr):
         prof = Polygon(_profil(Lw)).buffer(0)
         szklo = rodz == "szklo"
         mat = "gb_szklo" if szklo else "gb_terakota"
+        # 7.12 (właściciel: „ze szkła ten budynek jest chujowy”, „szkło musi być takie same jak tam jest”; Street View z mostu IV 2023):
+        # szkło ciemne, przydymione (ściany 45/53/64 sRGB, sklepienie odbija niebo), gęsta siatka CIEMNYCH ram (było jasne alu 7 cm)
+        rama = "gb_rama_szkla" if szklo else "gb_alu"
         # czoła (od Brdy i od Grodzkiej)
         for vv in (0.0, Vd):
             F = lico(S, g, Pw, P_ns(u0, vv), P_ns(u1, vv))
@@ -722,11 +725,11 @@ def spichrze(S, g, P, k_nr):
             if szklo:
                 F.tri(mat, prof.difference(cok))
                 for u in np.arange(1.5, Lw - .5, 1.52):
-                    q = box(u - .035, 2.3, u + .035, 30).intersection(prof.buffer(-.3))
-                    if not q.is_empty: F.relief("gb_alu", q, .05)
-                for y in [2.3] + NS_KOND[1:] + [NS_HW + 2.6, NS_HW + 5.4, NS_HW + 7.4]:
-                    q = box(0, y - .04, Lw, y + .04).intersection(prof.buffer(-.3))
-                    if not q.is_empty: F.relief("gb_alu", q, .05)
+                    q = box(u - .06, 2.3, u + .06, 30).intersection(prof.buffer(-.3))
+                    if not q.is_empty: F.relief(rama, q, .06)
+                for y in [2.3] + [2.3 + 1.2 * k for k in range(1, 16)]:
+                    q = box(0, y - .05, Lw, y + .05).intersection(prof.buffer(-.3))
+                    if not q.is_empty: F.relief(rama, q, .06)
             else:                                                       # pasy okien w czole, węższe ku górze (IMG_2973, 2977)
                 okna_ = []
                 for y in NS_KOND + [NS_KOND[-1] + 3.3]:
@@ -737,7 +740,7 @@ def spichrze(S, g, P, k_nr):
                     F.okno(q, k_nr, gl=.12, mat_ramy="gb_alu", slupki=list(np.arange(q.bounds[0] + 1.35, q.bounds[2] - .5, 1.35)), rygle=[]); k_nr += 1
                     F.S.box(F.g, "gb_alu", F.P(q.bounds[0] - .05, q.bounds[1] - .1, 0), F.t, UP, F.n, q.bounds[2] - q.bounds[0] + .1, .1, .12, bez=("-z",))
             ob = prof.difference(prof.buffer(-.4)).difference(box(-1, -2, Lw + 1, 2.3 if szklo else 3.4))      # obróbka łuku
-            F.relief("gb_alu", ob, .14)
+            F.relief(rama, ob, .14)
             if szklo and vv == 0.0:                                     # napis BANK na szczycie szklanego skrzydła
                 SZ.szyld(F, "gb_szyld_bank", a - 3.4, a + 3.4, 15.4, 17.0, w0=.06)
         # ściany podłużne
@@ -755,9 +758,9 @@ def spichrze(S, g, P, k_nr):
                 F.relief("gb_zaluzje", cok.difference(unary_union(otw).buffer(.02) if otw else Polygon()), .03)
                 F.relief("gb_kamien", box(0, -1.0, F.L, .45), .06)
                 for u in np.arange(0, F.L + .01, 1.52):
-                    F.relief("gb_alu", box(u - .035, 2.3, u + .035, NS_HW).difference(unary_union(otw).buffer(.1) if otw else Polygon()), .05)
-                for y in [2.3] + NS_KOND[1:]:
-                    if y < NS_HW: F.relief("gb_alu", box(0, y - .04, F.L, y + .04).difference(unary_union(otw).buffer(.1) if otw else Polygon()), .05)
+                    F.relief(rama, box(u - .06, 2.3, u + .06, NS_HW).difference(unary_union(otw).buffer(.1) if otw else Polygon()), .06)
+                for y in [2.3] + [2.3 + 1.2 * k for k in range(1, 9)]:
+                    if y < NS_HW - .1: F.relief(rama, box(0, y - .05, F.L, y + .05).difference(unary_union(otw).buffer(.1) if otw else Polygon()), .06)
                 if otw:
                     q = otw[0]; ud = (q.bounds[0] + q.bounds[2]) / 2
                     F.drzwi(q, "gb_szklo", gl=.15, szklo=box(ud - 1.0, q.bounds[1] + .05, ud + 1.0, q.bounds[3] - .1), k_nr=k_nr); k_nr += 1
@@ -788,11 +791,11 @@ def spichrze(S, g, P, k_nr):
             S.quad(g, mat, P3(ua, 0, ya), P3(ub, 0, yb), P3(ub, Vd, yb), P3(ua, Vd, ya), kier=nn)
         for (ua, ya, ta) in ar[1:-1]:                                   # żebra podłużne
             nn = nrm(T3 * (math.cos(ta) / a) + UP * (math.sin(ta) / b))
-            S.rura(g, "gb_alu", P3(ua, 0, ya) + nn * .04, P3(ua, Vd, ya) + nn * .04, .035 if szklo else .025, seg=5)
-        for vv in (np.arange(1.52, Vd - .5, 1.52) if szklo else []):     # żebra poprzeczne szklanego dachu
+            S.rura(g, rama, P3(ua, 0, ya) + nn * .04, P3(ua, Vd, ya) + nn * .04, .055 if szklo else .025, seg=5)
+        for vv in (np.arange(1.25, Vd - .5, 1.25) if szklo else []):     # żebra poprzeczne szklanego dachu (co 1,25 m jak na zdjęciu)
             for (ua, ya, ta), (ub, yb, tb) in zip(ar, ar[1:]):
                 na_ = nrm(T3 * (math.cos(ta) / a) + UP * (math.sin(ta) / b)); nb_ = nrm(T3 * (math.cos(tb) / a) + UP * (math.sin(tb) / b))
-                S.rura(g, "gb_alu", P3(ua, vv, ya) + na_ * .04, P3(ub, vv, yb) + nb_ * .04, .03, seg=4)
+                S.rura(g, rama, P3(ua, vv, ya) + na_ * .04, P3(ub, vv, yb) + nb_ * .04, .05, seg=4)
     # klatka schodowa między skrzydłami (ciemna, żaluzje poziome, pionowy pas szkła)
     cu0, cu1, cv0, cv1 = NS_KLATKA; Hk = 18.5
     Pk = poly_ns([(cu0, cv0), (cu1, cv0), (cu1, cv1), (cu0, cv1)])
