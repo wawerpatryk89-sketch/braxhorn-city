@@ -239,7 +239,15 @@ public static class BraxChampionsKlasyki
     static Vector3 V(float[] a) => a != null && a.Length >= 3 ? new Vector3(a[0], a[1], a[2]) : Vector3.zero;
 
     // a part (its LOD0 and its far ones) under t, the meshes in real metres x K; the glass rides the body's near LODs
-    static int Czesci(Transform t, Czesc c, Material mat, string nazwa, List<Renderer> szklo = null)
+    // 7.12 (owner, APK 95, the STAJNIA PRL: "te koła, żeby się rysowały dobrze ... Tam się chujowo rysowały strasznie koła";
+    // 5.12 the same of the stable's other cars: "dopiero jak podejdę pod auto, opona się pokazuje"). Each part has its own LOD
+    // group and the thresholds are shares of the screen's height - of the PART's own size: a wheel (0.6-1 m) fell to its far
+    // level (a smooth disc) three to eight times nearer than the body (2.5-6.5 m) it stands under, so a whole near car stood
+    // on far wheels until the player was 3-4 m from it. A wheel's thresholds are now the body's times wheel / body: the
+    // wheels change level at the distance the body does, never before it.
+    public static float ProgiKola(Vector3 kolo, float nadwozie)
+        => nadwozie > .5f ? Mathf.Clamp(Mathf.Max(kolo.x, Mathf.Max(kolo.y, kolo.z)) / nadwozie, .05f, 1f) : 1f;
+    static int Czesci(Transform t, Czesc c, Material mat, string nazwa, List<Renderer> szklo = null, float skalaProgow = 1f)
     {
         var lody = new List<LOD>(); int tri = 0;
         var pliki = new List<string> { c.plik }; if (c.lody != null) pliki.AddRange(c.lody.Select(l => l.plik));
@@ -250,7 +258,7 @@ public static class BraxChampionsKlasyki
             var mesh = Siatka(pliki[i]); o.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = o.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = i == 0 ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = true;
             var rs = new List<Renderer> { r }; if (szklo != null && i < 2) rs.AddRange(szklo);
-            lody.Add(new LOD(progi[Mathf.Min(i, progi.Length - 1)], rs.ToArray()));
+            lody.Add(new LOD(progi[Mathf.Min(i, progi.Length - 1)] * skalaProgow, rs.ToArray()));
             if (i == 0) tri += mesh.triangles.Length / 3;
         }
         if (lody.Count > 1) { var lg = t.gameObject.AddComponent<LODGroup>(); lg.SetLODs(lody.ToArray()); lg.RecalculateBounds(); }
@@ -296,7 +304,8 @@ public static class BraxChampionsKlasyki
                 var kolo = piasta;
                 if (przod && !motor) { kolo = new GameObject("koło " + c.nazwa).transform; kolo.SetParent(piasta, false); skretne.Add(piasta); }
                 toczace.Add(kolo);
-                tri += Czesci(kolo, c, c.material == "kola" && KolaMat() ? KolaMat() : mat, c.plik);
+                float jakNadwozie = ProgiKola(Siatka(c.plik).bounds.size, Mathf.Max(m.dlugosc, Mathf.Max(m.szerokosc, m.wysokosc)));
+                tri += Czesci(kolo, c, c.material == "kola" && KolaMat() ? KolaMat() : mat, c.plik, null, jakNadwozie);
             }
             else if (c.nazwa == "korpus") korpus = c;
         }

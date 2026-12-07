@@ -513,6 +513,7 @@ public static class BraxChampionsTorKladow
         DrogaIPaddock(g);
         var b = new BraxChampionsMeshBatch();
         Wjazd(g, b);
+        PoboczaDrogi(g);
         WjazdNaTor(g, b);
         Tyczki(b);
         Plot(b);
@@ -921,6 +922,62 @@ public static class BraxChampionsTorKladow
             id = "TOR DO KŁADÓW street mouth", alongX = false, edge = 60f, dir = -1f,
             u0 = DrogaZ - DrogaPol, u1 = DrogaZ + DrogaPol, R = 3f, depth = 7f, topEnd = DrogaMiasto, unit = K, assetDir = Folder
         }, asfalt, miasto, kraweznik);
+    }
+
+    /// <summary>7.12 (owner, APK 95: "a tę drogę poprawiłeś przy tym? Wjazd na kłady?"; his film of the road to the STAJNIA
+    /// PRL: a quad off the road could not get back on it). The road from the city to the car park had the same fault over
+    /// its 30 m inside the site (x 0 .. the car park): the ground is cut 40 cm under the asphalt for 2.5 m on both sides
+    /// (Grunt), the kerbs had no collider and the asphalt's 45 cm skirt has one - a trench with an upright wall, a quad in it
+    /// stayed in it. Now a gravel verge (the Quad Park's own gravel, as on the stable's road) from each kerb's top down to
+    /// the ground 2.4 m out, laid over the trench; its collider runs on over the kerb to the asphalt's edge, so a wheel
+    /// climbs the verge and the kerb's 12 cm step. The asphalt, the kerbs and the ground stay as they are.</summary>
+    public const float PoboczeDrogiSzer = 2.4f, PoboczeDrogiX0 = 0f;
+    public static int PoboczyDrogi;
+    static void PoboczaDrogi(Transform g)
+    {
+        const float kw = .3f, kraw = .12f;                                   // the kerbs of Wjazd: 30 cm wide, their top 12 cm over the asphalt
+        PoboczyDrogi = 0;
+        var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+        var kv = new List<Vector3>(); var kt = new List<int>();
+        var rzedy = new List<float>();
+        for (float x = PoboczeDrogiX0; x > ParkingX1 + .01f; x -= 1f) rzedy.Add(x);
+        rzedy.Add(ParkingX1);
+        const int ile = 5;
+        foreach (float x in rzedy)
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                float y = Droga(x, DrogaZ, out _), za = DrogaZ + sg * DrogaPol, zk = za + sg * kw, zo = zk + sg * PoboczeDrogiSzer;
+                float yo = Mathf.Clamp(Grunt(x, zo) - .04f, y - .7f, y + .4f);
+                // seen: the verge from the kerb's outer top edge (2 cm under it) down to the ground
+                var nn = new Vector3(0f, PoboczeDrogiSzer, sg * (y + kraw - .02f - yo)).normalized;
+                v.Add(new Vector3(x, y + kraw - .02f, zk) * K); n.Add(nn); uv.Add(new Vector2(x, zk) * K);
+                v.Add(new Vector3(x, yo, zo) * K); n.Add(nn); uv.Add(new Vector2(x, zo) * K);
+                // ridden: the asphalt's edge, the kerb's top (both edges), the verge at the kerb, the verge's outer edge
+                kv.Add(new Vector3(x, y + .02f, za) * K); kv.Add(new Vector3(x, y + kraw, za) * K); kv.Add(new Vector3(x, y + kraw, zk) * K);
+                kv.Add(new Vector3(x, y + kraw - .02f, zk) * K); kv.Add(new Vector3(x, yo, zo) * K);
+            }
+        void Trojkat(List<Vector3> pkt, List<int> tr, int a0, int a1, int a2, Vector3 ku)
+        {
+            if (Vector3.Dot(Vector3.Cross(pkt[a1] - pkt[a0], pkt[a2] - pkt[a0]), ku) < 0f) { int q = a1; a1 = a2; a2 = q; }
+            tr.Add(a0); tr.Add(a1); tr.Add(a2);
+        }
+        for (int r = 0; r + 1 < rzedy.Count; r++)
+            for (int sd = 0; sd < 2; sd++)
+            {
+                var odDrogi = new Vector3(0f, 0f, sd == 0 ? -1f : 1f);
+                int a = (r * 2 + sd) * 2, c = a + 4;
+                Trojkat(v, t, a, a + 1, c, Vector3.up); Trojkat(v, t, c, a + 1, c + 1, Vector3.up);
+                for (int k = 0; k + 1 < ile; k++)
+                {
+                    int A = (r * 2 + sd) * ile + k, C = A + 2 * ile;
+                    // the kerb's face looks at the road, its step at the verge, its top and the gravel up
+                    var ku = k == 0 ? -odDrogi : k == 2 ? odDrogi : Vector3.up;
+                    Trojkat(kv, kt, A, A + 1, C, ku); Trojkat(kv, kt, C, A + 1, C + 1, ku);
+                }
+                PoboczyDrogi++;
+            }
+        Zapisz(g, "TOR DO KŁADÓW | droga z miasta: pobocza (szuter)", "tor_kladow_droga_pobocza", v.ToArray(), n.ToArray(), uv.ToArray(), t, szuter ? szuter : pobocze, false);
+        ZapiszKolizje(g, "TOR DO KŁADÓW | droga z miasta (krawężniki i pobocza) | kolizja", "tor_kladow_droga_pobocza_kolizja", kv, kt);
     }
 
     // (the steel decks over the jumps' take-off faces - added 30.11 after "Nie ma ramp do wyskoków" - removed: owner 30.11
