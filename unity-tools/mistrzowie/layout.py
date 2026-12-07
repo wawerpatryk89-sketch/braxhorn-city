@@ -298,3 +298,23 @@ _m,_c=_mouth('OSIEDLE_POLNOC',OSIEDLE_POLNOC_X-_j,OSIEDLE_POLNOC_X+_j,945.0,1)
 OSIEDLE_POLNOC_MOUTHS=[_m];OSIEDLE_POLNOC_CORNERS=_c
 DRIVE_MOUTHS=DRIVE_MOUTHS+OSIEDLE_POLNOC_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+OSIEDLE_POLNOC_STRIPS+OSIEDLE_POLNOC_CORNERS
+
+# Owner 7.12.2026 17:56-18:56 ("stację benzynową z myjnią trzeba przenieść", "na środku tam daje arenę tą drugą i stację
+# benzynową daje z myjnią", "Zrób to, co masz. Stację ..."): the estate's petrol station with its car wash on the north
+# side of road Z330, under the plot of Arena 2 (BraxChampionsStacjaPaliw; the plan's plot T20, never built, is under it -
+# no sunken base there any more, STACJA_REPLACES). Its plot 50 x 38.6 m of the world (/ K here), turned half a turn: its
+# front on the sidewalk's far edge (z 347). Two street mouths in Z330's north kerb: the way in at the east (the estate's
+# x -29.5..-23), the way out at the west (x 4.5..11) - each the 6.5 m driveway between the mouth's 0.25 edging stones.
+# Must match the C# (BraxChampionsStacjaPaliw.SrodekX / Zjazd / Dzialka; test_stacja_paliw_20261207.py).
+STACJA_X=275.0
+STACJA_REPLACES=('T20',)
+STACJA_SITE=(STACJA_X-25.0/K,347.0,50.0/K,38.6/K)
+_sp=STACJA_X*K-12.0                                   # the world x of the estate's x 0 (the plot's middle is the estate's x -12)
+_sh=3.25/K+.25
+_si=(_sp+26.25)/K;_so=(_sp-7.75)/K                    # the way in, the way out (plan x of their middles)
+STACJA_STRIPS=[(_si-_sh,340.0,2*_sh,7.0),(_so-_sh,340.0,2*_sh,7.0)]
+_m1,_c1=_mouth('STACJA_WJAZD',_si-_sh,_si+_sh,340.0,1)
+_m2,_c2=_mouth('STACJA_WYJAZD',_so-_sh,_so+_sh,340.0,1)
+STACJA_MOUTHS=[_m1,_m2];STACJA_CORNERS=_c1+_c2
+DRIVE_MOUTHS=DRIVE_MOUTHS+STACJA_MOUTHS
+MOUTH_CUTS=MOUTH_CUTS+[STACJA_SITE]+STACJA_STRIPS+STACJA_CORNERS

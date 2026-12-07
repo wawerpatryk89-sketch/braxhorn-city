@@ -55,12 +55,14 @@ ZBUDOWANE = [
     ("PARK\nCENTRALNY", (146.9, 323.1, 273.9, 313.0), (146.9, 323.1, 273.9, 313.0), "BraxChampionsParkCentralny (park z osiedla)"),
     # 7.12 the estate's 13 villas north of Z935 (BraxChampionsOsiedlePolnoc: its fences; the street in from Z935 at x 980)
     ("OSIEDLE PÓŁNOC\n13 domków", (876.5, 1052.6, 1001.5, 1068.0), (876.5, 1052.6, 1001.5, 1068.0), "BraxChampionsOsiedlePolnoc (domki z osiedla)"),
+    # 7.12 the estate's petrol station with its car wash under Arena 2's plot (layout.STACJA_SITE; the plan's plot T20 under it)
+    ("STACJA\n+ MYJNIA", (255.7, 294.3, 347.0, 376.8), (255.7, 294.3, 347.0, 376.8), "BraxChampionsStacjaPaliw (stacja z osiedla)"),
 ]
 SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exteriors.py")]            # an exterior shell only
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las
 BUNKIER = (-445, -379, 797, 827)                                                                # BraxChampionsBunkier: hala pod ziemią
 WILLE = [("WILLA\nWZGÓRZE", (470, 830, 1000, 1400)), ("WILLA\nWYSPA", (572, 852, -780, -510)), ("WILLA\nNABRZEŻE", (1200, 1350, -215, 60))]
-WOLNE = ["A2", "H1", "H2", "H3", "H4", "DB", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19", "T20"]
+WOLNE = ["A2", "H1", "H2", "H3", "H4", "DB", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]
 REGION = (0, 1200, -110, 1000)                                                                  # land of the street grid (the quay z -150)
 
 KOL = dict(morze="#8cc0cf", lad="#e9efe2", ulica="#8a9296", teren="#bfe3b4", budynek="#2f8f4e", skorupa="#e09b3d", wolne="#ffffff",

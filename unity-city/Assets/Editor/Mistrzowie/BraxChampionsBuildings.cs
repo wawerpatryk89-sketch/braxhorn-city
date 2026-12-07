@@ -155,6 +155,9 @@ public static class BraxChampionsBuildings
         // "trzeba poprowadzić drogi też do nich", "perfekcyjnie zrób drogi"): 13 villas of the estate on its own street north
         // of road Z935, east of the villa's hill - after the villas' land and the quad track (its press joins theirs)
         BraxChampionsFoundation.Optional("osiedle domów PÓŁNOC z osiedla (13 willi, ulica, wjazd z Z935)",()=>BraxChampionsOsiedlePolnoc.Zbuduj(null));
+        // Owner 7.12 17:56-18:56 ("stację benzynową z myjnią trzeba przenieść", "na środku ... stację benzynową daje z myjnią",
+        // "Zrób to, co masz. Stację ..."): the estate's petrol station with its car wash on Z330's north side, under Arena 2's plot
+        BraxChampionsFoundation.Optional("stacja paliw z myjnią z osiedla (Z330, pod Areną 2)",()=>BraxChampionsStacjaPaliw.Zbuduj(null));
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
         // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)

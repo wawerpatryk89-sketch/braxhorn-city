@@ -72,7 +72,7 @@ class Dzialka(unittest.TestCase):
         self.assertTrue(overlap(layout.PARK_SITE, (g2["x"] - g2["w"] / 2, g2["z"] - g2["d"] / 2, g2["w"], g2["d"])))
         self.assertEqual(layout.PARK_REPLACES, ("G2",))
         ground = (ROOT / "unity-tools/mistrzowie/legacy_foundation.py").read_text(encoding="utf-8")
-        self.assertIn("for b in buildings if b['id'] not in PARK_REPLACES]", ground)
+        self.assertIn("for b in buildings if b['id'] not in PARK_REPLACES+STACJA_REPLACES]", ground)
         mapa = (ROOT / "unity-tools/mistrzowie/mapa_miasta.py").read_text(encoding="utf-8")
         self.assertNotIn('"G2"', mapa.split("WOLNE = ", 1)[1].split("\n", 1)[0])
         self.assertIn("BraxChampionsParkCentralny", mapa)
