@@ -236,9 +236,15 @@ for id,x,z,axis in TRAM_STOPS:
   if np.cross(np.array(coords[1])-coords[0],np.array(coords[2])-coords[0])[1]<0:coords=coords[::-1]
   mesh.quad('paving',*coords)
  shelter(id,x,z,axis,1,True)
+# Owner 7.12.2026 18:00-18:01 (photo of the estate's bus shelter: "te wiaty autobusowe chyba to są lepsze niż u nas ... może
+# byś to zabrał", "wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i też musi dać tam tę ławkę"): the city's own
+# bus shelter (posts, curved glass roof, bench, pole sign, name fascia) is no longer built at the bus stops - the estate's
+# shelter with its bench, bin and sign D-15 stands in the same places (BraxChampionsWiaty: BUS_STOP_OFF plan units off the
+# road's axis, both sides). The stop's mark and the bay's lines stay. The tram platforms keep the city's shelter.
+BUS_STOP_OFF=14.6
 for id,x,z,axis in BUS_STOPS:
  for side in [-1,1]:
-  shelter(id+('A' if side>0 else 'B'),x,z,axis,side)
+  mark(id+('A' if side>0 else 'B'),'bus_stop',(x,.16,z))
   for u in [-16,16]:localbox('paint',x,z,axis,u,.007,side*8.5,.15,.012,2.8)
   localbox('paint',x,z,axis,0,.007,side*6.9,32,.012,.13)
 

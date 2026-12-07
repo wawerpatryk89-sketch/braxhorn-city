@@ -151,6 +151,27 @@ public static partial class BraxClaudeOsiedle
             Guard("kwiaty na trawnikach parku", () => FlowerPatches(-polSzer + .3f, polSzer - .3f, zPoludnie + .3f, zPolnoc - .3f));
         });
     }
+
+    /// <summary>the estate's sidewalk level in the estate's heights: the shelter's own slab (top 0.12) lies 2 cm under it</summary>
+    public const float ChodnikPrzystanku = .14f;
+
+    /// <summary>The estate's bus shelters (Przystanek(): steel and glass shelter with its roof, bench, lidded bin, timetable
+    /// and the sign D-15) at places of the city given in the WORLD's x / z: c = the shelter's middle, f = towards the road,
+    /// znak = the sign's foot, lico = the sign's face. yChodnika = the city's sidewalk level in the world. The estate's
+    /// yellow stop line is not painted (the city's bays have their own lines).</summary>
+    public static Transform WiatyDlaMiasta(string nazwa, float yChodnika, IList<(Vector3 c, Vector3 f, Vector3 znak, Vector3 lico)> miejsca, out int postawione)
+    {
+        int n = 0;
+        var t = CzescDlaMiasta(nazwa, new Vector3(0f, yChodnika - ChodnikPrzystanku, 0f), () =>
+        {
+            przystankiN = 0; koszeN = 0; znakiPostawione = 0; jezdnieKontrola.Clear();
+            Physics.SyncTransforms();                                              // Przystanek() asks whether its place is free
+            foreach (var m in miejsca) Przystanek(m.c, m.f, m.znak, m.lico, 0f, 0f, 0f, 0f, false);
+            n = przystankiN;
+        });
+        postawione = n;
+        return t;
+    }
 }
 
 // PARK CENTRALNY in Miasto Mistrzów: the estate's park in the station's block, between the station D2 and road Z330, its
@@ -226,6 +247,57 @@ public static class BraxChampionsParkCentralny
         if (!lawn) BraxBuildQuality.Warn("DO POPRAWKI PARK_CENTRALNY trawnik zastępczy bez materiału trawy miasta (grass.mat)");
         var c = new GameObject("podłoga"); c.transform.SetParent(g, false); c.transform.position = new Vector3((x0 + x1) * .5f, y - .25f, (z0 + z1) * .5f);
         c.AddComponent<BoxCollider>().size = new Vector3(x1 - x0, .5f, z1 - z0);
+        return g;
+    }
+}
+
+// THE ESTATE'S BUS SHELTERS at the city's bus stops (owner 7.12.2026 18:00, photo of the estate's stop: "te wiaty autobusowe
+// chyba to są lepsze niż u nas ... może byś to zabrał"; 18:01 "wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i
+// też musi dać tam tę ławkę"). The city's own shelter is no longer built at the bus stops (build_infrastructure.py); the
+// estate's stands in the same place on both sides of the road: 14.6 plan units off the road's axis, open to the road, its
+// sign D-15 by the kerb at the end the buses leave by, facing the traffic that comes (as on the estate).
+public static class BraxChampionsWiaty
+{
+    static float K => BraxClaudeOsiedle.K;
+    /// <summary>layout.BUS_STOPS: id, x, z (plan units), the road's axis</summary>
+    public static readonly (string id, float x, float z, char os)[] Przystanki =
+    {
+        ("U01", 70, 240, 'z'), ("U02", 70, 500, 'z'), ("U03", 70, 845, 'z'), ("U04", 685, 935, 'x'), ("U05", 1130, 845, 'z'), ("U06", 1130, 555, 'z'),
+        ("U07", 1130, 180, 'z'), ("U08", 650, 70, 'x'), ("U09", 455, 70, 'x'), ("U10", 400, 550, 'z'), ("U11", 855, 650, 'x'), ("U12", 705, 330, 'x'),
+        ("U13", 170, -70, 'x'), ("U14", 470, -70, 'x'), ("U15", 780, -70, 'x'), ("U16", 1080, -70, 'x'),
+    };
+    public const float OdOsi = 14.6f;                 // build_infrastructure.BUS_STOP_OFF (plan units)
+    public const float Kraweznik = 10f;               // the road's edge, plan units off its axis (legacy_foundation.zone)
+    public const float ChodnikMiasta = .16f;          // layout.PAVING_Y
+    public const float ZnakZaKraweznikiem = .45f, ZnakWzdluz = 5.8f;     // the sign: metres behind the kerb, metres along the road from the shelter (estate: 5.8)
+    public const string Nazwa = "MIASTO MISTRZÓW | WIATY PRZYSTANKÓW";
+    public static int Postawione;
+
+    /// <summary>the shelter's middle, its front (towards the road), the sign's foot and face - in the world</summary>
+    public static (Vector3 c, Vector3 f, Vector3 znak, Vector3 lico) Miejsce(float x, float z, char os, int strona)
+    {
+        var n = os == 'x' ? new Vector3(0f, 0f, strona) : new Vector3(strona, 0f, 0f);          // from the road's axis to the shelter
+        var jazda = Vector3.Cross(n, Vector3.up);                                               // the traffic on that side keeps the shelter on its right
+        var os0 = new Vector3(x * K, 0f, z * K);
+        return (os0 + n * (OdOsi * K), -n, os0 + n * (Kraweznik * K + ZnakZaKraweznikiem) + jazda * ZnakWzdluz, -jazda);
+    }
+
+    public static Transform Zbuduj(Transform parent)
+    {
+        Postawione = 0;
+        if (!BraxClaudeOsiedle.ZrodlaOsiedla)
+        {
+            BraxBuildQuality.Warn("DO POPRAWKI WIATY brak źródeł osiedla (unity-tools/claude/fetch_osiedle.py) - przystanki autobusowe bez wiat");
+            return null;
+        }
+        var miejsca = new List<(Vector3, Vector3, Vector3, Vector3)>();
+        foreach (var p in Przystanki) foreach (int strona in new[] { -1, 1 }) miejsca.Add(Miejsce(p.x, p.z, p.os, strona));
+        var g = BraxClaudeOsiedle.WiatyDlaMiasta(Nazwa + " (z osiedla, owner 7.12) | wiata, ławka, kosz, znak D-15", ChodnikMiasta * K, miejsca, out int n);
+        if (parent) g.SetParent(parent, true);
+        Postawione = n;
+        if (n != miejsca.Count)
+            BraxBuildQuality.Warn("DO POPRAWKI WIATY postawiono " + n + " z " + miejsca.Count + " wiat (miejsce zajęte: " + string.Join(" | ", BraxClaudeOsiedle.UwagiCzesci.Where(u => u.StartsWith("przystanek"))) + ")");
+        Debug.Log("MISTRZOWIE_WIATY shelters=" + n + "/" + miejsca.Count + " stops=" + Przystanki.Length + " (both sides) offAxis=" + (OdOsi * K).ToString("F2") + " m sidewalkY=" + (ChodnikMiasta * K).ToString("F3"));
         return g;
     }
 }
