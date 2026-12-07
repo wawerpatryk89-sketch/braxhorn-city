@@ -452,7 +452,10 @@ def teren(d, bud, W):
     # granitowej krawędzi, balustrady i pochwytu — inaczej przegradzały jezdnię mostu w poprzek (a pochwyt z kolizją w grze)
     # 2.12: końce dróg mostu leżą dokładnie na przyczółku — płaski koniec bufora zostawiał balustradę nabrzeża W POPRZEK
     # wjazdu na Most Staromiejski („barierki na moście”); zaokrąglone końce + domknięcie szczelin między drogami mostu
-    POD_MOSTEM = (unary_union([ln.buffer(w / 2 + 1.0 + 1.2, cap_style=1, join_style=2) for (ln, w, u) in mosty])
+    # 7.12 (właściciel na moście w grze: „tu jest coś, bo nie idzie jechać”, „tam były płotki i ty ich w całości nie usunąłeś”):
+    # bufor jezdni + 2,2 m nie obejmował szerokich chodników pomostu (mosty_scal) — balustrada nabrzeża, pochwyt i granitowa
+    # krawędź 25 cm zostawały W POPRZEK chodników mostu (z −95 … −85); bufor do pełnej szerokości pomostu (jezdnia/2 + 5,5 m)
+    POD_MOSTEM = (unary_union([ln.buffer(w / 2 + 5.5, cap_style=1, join_style=2) for (ln, w, u) in mosty])
                   .buffer(.6, join_style=2).buffer(-.6, join_style=2)) if mosty else Polygon()
     # 2.12: brzegi zagęszczone co 1,5 m (pole wysokości przesuwa wierzchołki — długi odcinek muru nie może być jedną płytą)
     for q in getattr(W.segmentize(1.5), "geoms", [W.segmentize(1.5)]):

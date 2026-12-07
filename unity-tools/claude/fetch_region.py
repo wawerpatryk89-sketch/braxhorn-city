@@ -127,32 +127,13 @@ def lakier_blacha(report: dict) -> None:
 
 
 def tynk_plamy(report: dict) -> None:
-    """Tynk kamienic Starego Rynku (24.11, właściciel 01:15): drobna faktura plastered_wall_05 z listy właściciela (filtr
-    górnoprzepustowy) razy duże miękkie plamy i zacieki painted_plaster_wall (filtr dolnoprzepustowy, 1K z listy fawelowej
-    wystarcza — po rozmyciu zostają tylko plamy). Bez barwy: odcień daje _Color z palety. Ta sama operacja w podglądzie."""
-    dst = ROOT / "textures" / "tynk_plamy"
-    if (dst / "diffuse.jpg").exists():
-        report["textures"]["tynk_plamy"] = "already"; return
-    texture("painted_plaster_wall", report, ("1k", "2k"))
-    import numpy as np
-    from PIL import Image, ImageFilter
-    def lum(nazwa, rozmiar=None):
-        im = Image.open(ROOT / "textures" / nazwa / "diffuse.jpg").convert("RGB")
-        if rozmiar: im = im.resize(rozmiar, Image.LANCZOS)
-        return (np.asarray(im, float) / 255) ** 2.2 @ np.array([.2126, .7152, .0722])
-    def rozmyj(L, r):
-        m = L.max()
-        return np.asarray(Image.fromarray((L / m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), float) / 255 * m
-    A = lum("plastered_wall_05"); W = A.shape[1]; B = lum("painted_plaster_wall", (W, A.shape[0]))
-    drobna = A / np.maximum(rozmyj(A, 24 / 2048 * W), 1e-4)
-    plamy = rozmyj(B, 10 / 2048 * W); plamy = plamy / plamy.mean()
-    L = drobna * (1 + (plamy - 1) * 1.6)
-    L = L / L.mean(); L = (1 + (L - 1) * 1.25) * (.75 ** 2.2)
-    g = (np.clip(L, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
-    dst.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(np.dstack([g] * 3)).save(dst / "diffuse.jpg", quality=92)
-    for f in ("normal.jpg", "arm.jpg"): (dst / f).write_bytes((ROOT / "textures" / "plastered_wall_05" / f).read_bytes())
-    report["textures"]["tynk_plamy"] = "pochodna plastered_wall_05 × plamy painted_plaster_wall (odbarwiona)"
+    """Tynk elewacji i wnętrz (212 materiałów palety). 7.12 (właściciel na zrzutach z gry: „to nie jest tekstura, to jest
+    pomalowane przez ciebie”, „budynki nie mają tekstur”): wcześniej pochodna plastered_wall_05 × wzmocnione plamy
+    painted_plaster_wall — na telefonie zostawało samo „moro”. Teraz prawdziwy skan Poly Haven plastered_wall_05 bez dorabianych
+    plam: sama luminancja skanu (odcień z palety), kontrast skanu ×1,0, normalne i ARM skanu. Nazwa zostaje (paleta, testy)."""
+    odbarwiona(report, "plastered_wall_05", "tynk_plamy", srednia=.75, kontrast=1.3)   # faktura skanu widoczna z ulicy na telefonie
+
+
 # FAWELA (9.11, właściciel: „z Poly Haven wykończenia, tekstury wszędzie”): stare tynki, cegła, pustak, beton, blacha falista,
 # rdzawe drzwi i rolety, okiennice, asfalt, ziemia, płótno, skóra — lista = Materialy w BraxRegionFawela.cs (TylkoFawela).
 # W 1K (telefon): 38 zestawów w 2K to ok. 0,5 GB tekstur w pamięci naraz — ściany dostają kolor + normalną 1024, drobne

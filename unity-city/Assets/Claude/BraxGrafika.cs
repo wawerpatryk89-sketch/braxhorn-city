@@ -103,7 +103,7 @@ public sealed class BraxGrafika : MonoBehaviour
                 Msaa(0); QualitySettings.lodBias = .7f; Mip(1);
                 QualitySettings.pixelLightCount = 3; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
                 QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.TwoBones;
-                Rozdzielczosc(tel ? .65f : .8f); Klatki(30); Zasieg(1100f); Trawa(12f, 18f);
+                Rozdzielczosc(tel ? .65f : .8f); Klatki(30); Zasieg(220f); Trawa(12f, 18f);   // 7.12 (właściciel: 7–15 kl./s na NISKIEJ, „ustawienia kopiuj z Miasta Mistrzów”): zasięg jak u nich
                 break;
             case Tryb.Srednia:
                 // ZASADA 1: Średni — cienie miękkie, 2 kaskady, 80 m (właściciel 9.11: „na średnim cieni nie ma”);
@@ -113,7 +113,7 @@ public sealed class BraxGrafika : MonoBehaviour
                 Msaa(0); QualitySettings.lodBias = 1.25f; Mip(0);
                 QualitySettings.pixelLightCount = 4; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                 QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.TwoBones;
-                Rozdzielczosc(tel ? .85f : 1f); Klatki(tel ? 30 : 60); Zasieg(1600f); Trawa(22f, 30f);
+                Rozdzielczosc(tel ? .85f : 1f); Klatki(tel ? 30 : 60); Zasieg(420f); Trawa(30f, 42f);   // 7.12: jak Miasto Mistrzów
                 break;
             default:
                 if (tel)
@@ -126,7 +126,7 @@ public sealed class BraxGrafika : MonoBehaviour
                     QualitySettings.lodBias = 2.0f; Mip(0);
                     QualitySettings.pixelLightCount = 5; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                     QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.FourBones;
-                    Klatki(60); Zasieg(2200f); Trawa(32f, 42f);
+                    Klatki(60); Zasieg(700f); Trawa(40f, 56f);   // 7.12: jak Miasto Mistrzów
                     break;
                 }
                 QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
@@ -134,7 +134,7 @@ public sealed class BraxGrafika : MonoBehaviour
                 Msaa(4); QualitySettings.lodBias = 2.2f; Mip(0);
                 QualitySettings.pixelLightCount = 6; QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
                 QualitySettings.realtimeReflectionProbes = true; QualitySettings.softParticles = true; QualitySettings.skinWeights = SkinWeights.FourBones;
-                Rozdzielczosc(1f); Klatki(60); Zasieg(2500f); Trawa(40f, 50f);
+                Rozdzielczosc(1f); Klatki(60); Zasieg(1200f); Trawa(40f, 50f);   // 7.12: jak Miasto Mistrzów
                 break;
         }
     }

@@ -612,7 +612,7 @@ def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
     assert all(abs(x[:, 1] - GD.F).max() < 1e-6 for x in v.values()) and abs(GD.F - .12) < 1e-9
     # modele właściciela: ring, worki wiszące na belce (dół 0,9 m nad posadzką), gruszki, ławki, hantle; paczki są w repo
     pl = [m[1] for m in modele]
-    assert pl.count("ring_bokserski_01") == 1 and pl.count("worek_wiszacy_czarno_zloty") == 5
+    assert pl.count("ring_bokserski_01") == 0 and pl.count("worek_wiszacy_czarno_zloty") == 5
     for n in ("worek_stojacy_czarno_zloty", "gruszka_refleks_na_stojaku", "gruszka_podwojnie_zaczepiona", "stojak_hantli_3_poziomy", "lawka_plaska", "kask_bokserski_czerwony"):
         assert n in pl, n
     for m in modele:

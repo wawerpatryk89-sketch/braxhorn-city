@@ -32,8 +32,9 @@ def tryb(nazwa, nastepny):
 
 class R1RysowanieZDaleka(unittest.TestCase):
     def test_draw_distance_reaches_island_in_every_mode(self):
-        for z in re.findall(r'Zasieg\((\d+)f\)', GRAF):
-            self.assertGreaterEqual(int(z), 1100, "zasięg kamery musi sięgać wyspy (~1 km od portu) w każdym trybie")
+        # 7.12 (właściciel, APK a4ba703: 7–15 kl./s na NISKIEJ, „Weź w ogóle ustawienia, kopiuj z miasta mistrzów”): zasięg kamery
+        # jak w Mieście Mistrzów — NISKA 220 m, ŚREDNIA 420 m, WYSOKA 700 m, ULTRA 1200 m (zmienia ZASADĘ 1 A.8 dla R1)
+        self.assertEqual([int(z) for z in re.findall(r'Zasieg\((\d+)f\)', GRAF)], [220, 420, 700, 1200])
 
     def test_shadows_follow_rule_one_in_every_mode(self):
         n, s = tryb("Niska", "case Tryb.Srednia"), tryb("Srednia", "default:")

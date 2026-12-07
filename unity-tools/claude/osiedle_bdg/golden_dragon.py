@@ -269,14 +269,15 @@ def zbuduj(S, g="gd_sala"):
         skrzynka(S, g, "r14_kute", s0, s1, w - .1, w + .1, HS - .34, HS, bez=("+y",))
     for w in np.arange(w0 + 1.1, w1 - 1.5, 2.2):
         for s in (s0 + 1.9, (s0 + s1) / 2, s1 - 1.9): oprawa(S, g, s, w, HS - .36, dl=1.8)
-    # nad ringiem: kwadratowa rama z rury na czterech wieszakach, cztery oprawy (światło na matę) — 1,7 m nad narożnikami ringu
-    rs, rw = RING; yr = RAMA_SWIATEL
-    for (sa, wa, sb, wb) in ((rs - 2.6, rw - 2.6, rs + 2.6, rw - 2.6), (rs + 2.6, rw - 2.6, rs + 2.6, rw + 2.6), (rs + 2.6, rw + 2.6, rs - 2.6, rw + 2.6), (rs - 2.6, rw + 2.6, rs - 2.6, rw - 2.6)):
-        S.rura(g, "r14_kute", P3(sa, yr, wa), P3(sb, yr, wb), .04, seg=6)
-    for (ds, dw) in ((-2.6, -2.6), (2.6, -2.6), (2.6, 2.6), (-2.6, 2.6)):
-        S.rura(g, "r14_kute", P3(rs + ds, yr, rw + dw), P3(rs + ds, HS, rw + dw), .02, seg=5)
-    for (ds, dw, wz) in ((0, -2.6, True), (0, 2.6, True), (-2.6, 0, False), (2.6, 0, False)): oprawa(S, g, rs + ds, rw + dw, yr - .05, wz, dl=2.2)
-    M("silownia_ring_01", "ring_bokserski_01", rs, rw, t3)
+    # 7.12 (właściciel, zrzut z gry: „Ring nie jest akceptowany, wywalić go… nie ma skali, nie ma miejsca na nic, mat nie ma nic
+    # prawie”): ring i rama świateł nad nim usunięte; w ich miejscu duża mata treningowa (tatami jak w strefie tylnej, czerwona
+    # z niebieskim obrzeżem) — wolna przestrzeń do tarczowania i sparingów
+    rs, rw = RING
+    c_s0, c_s1, c_w0, c_w1 = s0 + .6, s1 - 1.3, rw - 4.6, min(rw + 4.2, 15.2 - .3)
+    skrzynka(S, g + "_c", "gd_mata", c_s0, c_s1, c_w0, c_w1, F, F + .04, bez=("-y",))
+    for (a0, a1, b0, b1) in ((c_s0 - .08, c_s1 + .08, c_w0 - .08, c_w0), (c_s0 - .08, c_s1 + .08, c_w1, c_w1 + .08),
+                             (c_s0 - .08, c_s0, c_w0, c_w1), (c_s1, c_s1 + .08, c_w0, c_w1)):
+        skrzynka(S, g + "_c", "gd_mata_brzeg", a0, a1, b0, b1, F, F + .04, bez=("-y",))
     # tabliczka nad drzwiami do szatni (obok muralu); drabinki gimnastyczne na ścianie zachodniej za ringiem (dwa przęsła) — przejście
     # do szatni wzdłuż tej ściany zostaje wolne (1,2 m)
     tabliczka(S, g + "_c", 0, ((z0 + z1) / 2, w1), n3)

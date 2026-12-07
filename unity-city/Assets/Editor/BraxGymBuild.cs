@@ -413,6 +413,8 @@ public static class BraxGymBuild
         // 16.11 14:56 (właściciel: bez aut i ludzi): drugie zamiatanie po supermarkecie (powstaje po kroku rejonu)
         if(fullCity&&!osiedle)try{BraxBezAutILudzi.Usun(scene,"po supermarkecie");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_BEZ_AUT_I_LUDZI: "+e);}
         if(fullCity&&!osiedle)try{BraxKontrolaZakamarkow.WnetrzaPoBudowie(scene,"supermarket");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_PRZESWITY supermarket: "+e);}
+        // MIASTO R1 7.12 (właściciel: „drogi jezdne z asfaltu, wszystkie… ten sam asfalt”, „pasy… kolizja”): jeden asfalt jezdni, farba bez kolizji
+        if(fullCity&&!osiedle)try{BraxMiastoDrogi.Zastosuj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_DROGI_R1: "+e);}
         if(fullCity&&!osiedle)try{BraxKontrola.Wszystko(scene,"miasto");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrole jakości (miasto): "+e);}
         // MIASTO R1 16.11 13:57 (właściciel: „żadnej farby wiszącej nad powierzchnią. Licznik nakladki=0 przed oddaniem gałęzi”):
         // licznik po WSZYSTKICH kontrolach (także po rozsuwaniu warstw przez kontrolę migotania) — BRAXHORN_NAKLADKI

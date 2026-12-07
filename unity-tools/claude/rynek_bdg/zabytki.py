@@ -428,6 +428,48 @@ def okno_lukowe(S, g, o, t, n, uc, v0, w, h, k_nr, gl=.25):
     return q
 
 
+def szczyt_pruski(S, g, orig, t_, kier, obrys, k_nr, krok=1.1, poziomy=(.35, 2.6, 4.8, 7.0, 9.1, 11.1, 13.0, 14.8, 16.5),
+                  okna_co=2, luk_wew=None):
+    """Szczyt od Brdy w murze pruskim (7.12, właściciel: „domki są inaczej”; Street View z Mostu Staromiejskiego, IV 2023):
+    kremowe wypełnienie, ciemne belki — rama po obrysie, słupy co ~1,1 m, rygle na kondygnacjach, zastrzały w skrajnych
+    polach dwóch dolnych kondygnacji, małe ciemne okna w co drugim polu (szachownica). Obrys w układzie lica (u wzdłuż t_)."""
+    from pierzeja_wsch import Lico
+    _, _, Wd, vmax = obrys.bounds
+    F = Lico(S, g, orig, t_, kier, Wd)
+    n = max(3, int(round(Wd / krok))); kr = Wd / n
+    pz = [v for v in poziomy if v < vmax - .6]
+    wn = obrys.buffer(-.4)
+    okna = []
+    for j, va in enumerate(pz):
+        vb = pz[j + 1] if j + 1 < len(pz) else vmax
+        if vb - va < 1.4: continue
+        for i in range(n):
+            if (i + j) % okna_co: continue
+            uc = (i + .5) * kr; hw = min(.34, kr * .32); h = min(.95, (vb - va) * .45); v0 = va + (vb - va) * .32
+            q = box(uc - hw, v0, uc + hw, v0 + h)
+            if wn.contains(q): okna.append(q)
+    dziury = unary_union([q for q in okna]) if okna else Polygon()
+    F.tri("k_wypelnienie", obrys.difference(dziury))
+    belki = [obrys.difference(obrys.buffer(-.2))]
+    belki += [box(-1, v - .1, Wd + 1, v + .1) for v in pz]
+    belki += [box(i * kr - .09, -1, i * kr + .09, vmax + 1) for i in range(n + 1)]
+    for j in range(min(2, len(pz) - 1)):
+        for a, b in (((0, pz[j] + .1), (kr, pz[j + 1] - .1)), ((Wd, pz[j] + .1), (Wd - kr, pz[j + 1] - .1))):
+            belki.append(LineString([a, b]).buffer(.08, cap_style=2))
+    if luk_wew is not None: belki.append(luk_wew)
+    Bk = unary_union(belki).intersection(obrys)
+    if okna: Bk = Bk.difference(unary_union([q.buffer(.03) for q in okna]))
+    F.relief("belka_ciemna", Bk, .05)
+    for q in okna:
+        F.okno(q, k_nr, gl=.1, mat_osc="belka_ciemna", mat_ramy="belka_ciemna", slupki=[(q.bounds[0] + q.bounds[2]) / 2], rygle=[]); k_nr += 1
+    return k_nr
+
+
+def _koniec_od_brdy(Q, L):
+    """s końca (0 albo L) od strony Brdy = większe z (rzeka na północ od Grodzkiej)."""
+    return 0.0 if Q(0.0, 0, 0)[2] > Q(L, 0, 0)[2] else L
+
+
 def spichrz_lukowy(S, g, P, k0=0):
     """Spichlerz z łukowym szczytem (Grodzka 7, IMG_2009–2012): ściany boczne 3,2 m (mur pruski: czarne belki, białe
     wypełnienie), dach o przekroju ostrołuku do ok. 14 m z dachówki z rzędami małych lukarn, szczyty otynkowane (beż,
@@ -441,7 +483,8 @@ def spichrz_lukowy(S, g, P, k0=0):
     profil = sorted(set(profil), key=lambda p: p[0])
     c0 = o + bx * a                                                      # oś podłużna (środek szerokości)
     Q = lambda s, x, y: c0 + ax * s + bx * x + UP * y
-    # szczyty (oba końce): ściana o obrysie ostrołuku z oknami
+    # szczyty (oba końce): ściana o obrysie ostrołuku z oknami; od Brdy mur pruski (7.12)
+    s_brda = _koniec_od_brdy(Q, L)
     for (s, kier) in ((0.0, -ax), (L, ax)):
         t_ = bx if kier is ax else -bx
         sx = 1 if kier is ax else -1
@@ -449,25 +492,29 @@ def spichrz_lukowy(S, g, P, k0=0):
         obrys = Polygon([(0, 0), (Wd, 0)] + [((a + x * sx), y) for (x, y) in profil[::-1 if sx > 0 else 1]] if False else
                         [(0, 0), (Wd, 0)] + [(a + x, y) for (x, y) in sorted(profil, key=lambda p: -p[0])]).buffer(0)
         if sx < 0: obrys = shapely.affinity.scale(obrys, -1, 1, origin=(a, 0))
-        otw = [box(a - 1.0, 0, a + 1.0, 3.0), okno_lukowe(S, g, orig, t_, kier, a - 2.6, .6, .9, 1.2, 0), okno_lukowe(S, g, orig, t_, kier, a + 2.6, .6, .9, 1.2, 0),
-               okno_lukowe(S, g, orig, t_, kier, a - 2.3, 3.9, .9, 1.25, 0), okno_lukowe(S, g, orig, t_, kier, a + 2.3, 3.9, .9, 1.25, 0),
-               box(a - .7, 3.9, a + .7, 5.2), okno_lukowe(S, g, orig, t_, kier, a - 1.0, 7.0, .8, 1.1, 0), okno_lukowe(S, g, orig, t_, kier, a + 1.0, 7.0, .8, 1.1, 0),
-               okno_lukowe(S, g, orig, t_, kier, a, 10.0, .8, 1.0, 0)]
-        otw = [q for q in otw if obrys.buffer(-.4).contains(q)]
-        # pas: dół do 6,2 m ciemniejszy i zabrudzony, wyżej jaśniejszy tynk (IMG_2010–2011); granica falista ±15 cm
-        fala = Polygon([(-1, -1), (Wd + 1, -1)] + [(Wd + 1 - k * (Wd + 2) / 12, 6.2 + .15 * math.sin(k * 1.7)) for k in range(13)])
-        dol, gora = obrys.intersection(fala), obrys.difference(fala)
-        fasada(S, g, "k_szarobez_dol", orig, t_, kier, Wd, y0 + H, [q for q in otw if q.intersects(dol)], gl=.25, mat_osc="k_szarobez_dol", obrys=dol.difference(unary_union([q for q in otw if q.intersects(dol) and q.intersects(gora)])) if False else dol)
-        # 24.11: ościeża także w górnym pasie (bez nich przez otwór obok szyby było widać niebo — render 14)
-        fasada(S, g, "k_szarobez", orig, t_, kier, Wd, y0 + H, [q for q in otw if q.intersects(gora)], gl=.25, mat_osc="k_szarobez", obrys=gora)
-        for k, q in enumerate(otw):
-            u0, v0, u1, v1 = q.bounds
-            if v0 < .1:                                                       # wrota dwuskrzydłowe
-                wrota(S, g, orig, t_, kier, u0, u1, v0, v1); continue
-            szyba(S, g, orig, t_, kier, q, .22, k0 + k, mat="witraz")
-            rama(S, g, orig, t_, kier, q, .2, w=.06, mat="deska_ciemna", slupki=[(u0 + u1) / 2], rygle=[(v0 + v1) / 2 + .1])
-            if 3.5 < v0 < 5 and (u1 - u0) < 1.0:                              # okiennice przy oknach I piętra
-                okiennica(S, g, orig, t_, kier, u1 + .05, u1 + .75, v0, v1); okiennica(S, g, orig, t_, kier, u0 - .75, u0 - .05, v0, v1)
+        if s == s_brda:                                                  # 7.12: od Brdy mur pruski (Street View z mostu, IV 2023)
+            luk = obrys.buffer(-.8).difference(obrys.buffer(-1.0)).intersection(box(-1, y0 + .3, Wd + 1, 99))
+            szczyt_pruski(S, g, orig, t_, kier, obrys, k0 + 60, luk_wew=luk)
+        else:
+            otw = [box(a - 1.0, 0, a + 1.0, 3.0), okno_lukowe(S, g, orig, t_, kier, a - 2.6, .6, .9, 1.2, 0), okno_lukowe(S, g, orig, t_, kier, a + 2.6, .6, .9, 1.2, 0),
+                   okno_lukowe(S, g, orig, t_, kier, a - 2.3, 3.9, .9, 1.25, 0), okno_lukowe(S, g, orig, t_, kier, a + 2.3, 3.9, .9, 1.25, 0),
+                   box(a - .7, 3.9, a + .7, 5.2), okno_lukowe(S, g, orig, t_, kier, a - 1.0, 7.0, .8, 1.1, 0), okno_lukowe(S, g, orig, t_, kier, a + 1.0, 7.0, .8, 1.1, 0),
+                   okno_lukowe(S, g, orig, t_, kier, a, 10.0, .8, 1.0, 0)]
+            otw = [q for q in otw if obrys.buffer(-.4).contains(q)]
+            # pas: dół do 6,2 m ciemniejszy i zabrudzony, wyżej jaśniejszy tynk (IMG_2010–2011); granica falista ±15 cm
+            fala = Polygon([(-1, -1), (Wd + 1, -1)] + [(Wd + 1 - k * (Wd + 2) / 12, 6.2 + .15 * math.sin(k * 1.7)) for k in range(13)])
+            dol, gora = obrys.intersection(fala), obrys.difference(fala)
+            fasada(S, g, "k_szarobez_dol", orig, t_, kier, Wd, y0 + H, [q for q in otw if q.intersects(dol)], gl=.25, mat_osc="k_szarobez_dol", obrys=dol.difference(unary_union([q for q in otw if q.intersects(dol) and q.intersects(gora)])) if False else dol)
+            # 24.11: ościeża także w górnym pasie (bez nich przez otwór obok szyby było widać niebo — render 14)
+            fasada(S, g, "k_szarobez", orig, t_, kier, Wd, y0 + H, [q for q in otw if q.intersects(gora)], gl=.25, mat_osc="k_szarobez", obrys=gora)
+            for k, q in enumerate(otw):
+                u0, v0, u1, v1 = q.bounds
+                if v0 < .1:                                                       # wrota dwuskrzydłowe
+                    wrota(S, g, orig, t_, kier, u0, u1, v0, v1); continue
+                szyba(S, g, orig, t_, kier, q, .22, k0 + k, mat="witraz")
+                rama(S, g, orig, t_, kier, q, .2, w=.06, mat="deska_ciemna", slupki=[(u0 + u1) / 2], rygle=[(v0 + v1) / 2 + .1])
+                if 3.5 < v0 < 5 and (u1 - u0) < 1.0:                              # okiennice przy oknach I piętra
+                    okiennica(S, g, orig, t_, kier, u1 + .05, u1 + .75, v0, v1); okiennica(S, g, orig, t_, kier, u0 - .75, u0 - .05, v0, v1)
         # deska wiatrowa po łuku (24.11: 0,32 m z desek zamiast czarnego pasa 0,58 m; 6 cm przed szczytem)
         for (x0_, y0_), (x1_, y1_) in zip(profil, profil[1:]):
             A = Q(s, x0_, y0_) + kier * .06; Bq = Q(s, x1_, y1_) + kier * .06
@@ -523,12 +570,15 @@ def spichrz_ceglany(S, g, P, k0=0):
     for sx in (-1, 1):
         a3 = Q(0 if sx > 0 else L, sx * a, 0); t_ = ax if sx > 0 else -ax
         fasada(S, g, "c_spichrz", a3, t_, bx * sx, L, Hw, [])
+    s_brda = _koniec_od_brdy(Q, L)
     for (s, kier) in ((0.0, -ax), (L, ax)):
         t_ = bx if kier is ax else -bx; sx = 1 if kier is ax else -1
         orig = Q(s, -a * sx, 0)
         # szczyt trójkątny: krawędzie pod połaciami dachu
         szczyt = Hw + Hs
         obrys = Polygon([(0, 0), (Wd, 0), (Wd, Hw), (a, szczyt), (0, Hw)])
+        if s == s_brda:                                                  # 7.12: od Brdy cały szczyt w murze pruskim (Street View z mostu)
+            szczyt_pruski(S, g, orig, t_, kier, obrys, k0 + 60); continue
         dol = box(0, 0, Wd, Ht)
         otw = [box(.6, 0, 2.2, 3.2), box(Wd - 2.2, 0, Wd - .6, 3.2), luk_pol(a - .7, a + .7, 0, 2.6, 8)]
         for v, n_ in ((4.9, 4), (7.5, 4), (10.1, 4), (12.6, 3), (15.0, 1)):

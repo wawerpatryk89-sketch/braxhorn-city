@@ -164,8 +164,10 @@ public static class BraxRegionTrawa
         {
             m.SetFloat("_MacroMean", .3f * am.x + .59f * am.y + .11f * am.z); m.SetFloat("_DryMean", am.y);
             // odcień liniowo jak osiedle 14: żywa zieleń (odcień ~89°), luminancja albedo 0.133; łąka odrobinę cieplejsza
-            var baseLin = laka ? new Color(.60f, 1f, .50f) : new Color(.536f, 1f, .536f);
-            float Y = .2126f * am.x * baseLin.r + .7152f * am.y * baseLin.g + .0722f * am.z * baseLin.b, k = (laka ? .128f : .133f) / Mathf.Max(1e-4f, Y);
+            // 7.12 (MIASTO R1, właściciel na zrzutach z gry: „sztuczne, jak z bajki” — trawniki neonowo zielone): odcień oliwkowy jak
+            // trawniki na zdjęciach z Bydgoszczy (mniej nasycony, cieplejszy), luminancja 0.133 → 0.108 (łąka 0.128 → 0.104)
+            var baseLin = laka ? new Color(.74f, 1f, .44f) : new Color(.70f, 1f, .46f);
+            float Y = .2126f * am.x * baseLin.r + .7152f * am.y * baseLin.g + .0722f * am.z * baseLin.b, k = (laka ? .104f : .108f) / Mathf.Max(1e-4f, Y);
             var lin = new Color(baseLin.r * k, baseLin.g * k, baseLin.b * k, 1f);
             m.color = lin.gamma;
             if (!laka) { grassLin = new Vector4(lin.r, lin.g, lin.b, 1f); grassMeanLin = new Vector3(am.x * lin.r, am.y * lin.g, am.z * lin.b); }
@@ -354,7 +356,7 @@ public static class BraxRegionTrawa
             var mat = KepyMaterial(sh, atlasImp);
             var siatka = KepaMesh();
             var rnd = new System.Random(20261102);
-            int limit = 800000;   // 23.11: 420 → 800 tys. (gęstsza murawa); dane ~16 MB, rysowane tylko w zasięgu 22 m
+            int limit = 420000;   // 7.12: jak Miasto Mistrzów (właściciel: „trawa się źle rysuje”, cięcie)   // 23.11: 420 → 800 tys. (gęstsza murawa); dane ~16 MB, rysowane tylko w zasięgu 22 m
             foreach (var w in trawniki)
             {
                 if (!w.kepy || !w.go || nKep >= limit) continue;
@@ -365,7 +367,7 @@ public static class BraxRegionTrawa
             }
             foreach (var (owner, maska) in maski)
             {
-                maska.gestosc = 20f; maska.wysokoscKepy = .13f; maska.skalaSiatki = .32f;
+                maska.gestosc = 11f; maska.wysokoscKepy = .065f; maska.skalaSiatki = .32f;
                 var go = new GameObject("Trawa 3D (maska trawnika, kępy w biegu)"); go.transform.SetParent(owner, false);
                 var rys = go.AddComponent<BraxClaudeTrawaMaskaRys>(); rys.maska = maska; rys.siatka = siatka; rys.material = mat;
                 Notatka("kępy z maski: " + maska.szer + " × " + maska.wys + " pikseli, krok " + maska.krok.ToString("F2"));
@@ -499,12 +501,12 @@ public static class BraxRegionTrawa
     // Murawa w prostokącie: siatka 0.3 m z przesunięciem (~11 kęp / m²), 6 cm od obrzeża, bez dziur, bez zasłoniętych miejsc.
     static void Siatka(Wpis w, System.Random rnd, float[,] soil, List<Vector4> list, List<float> ys)
     {
-        const float hMur = .13f / .32f;   // 23.11: 6.5 → 13 cm (właściciel: „dłuższa trawa, nie taka płaska”, całe miasto)
+        const float hMur = .065f / .32f;   // 7.12: jak Miasto Mistrzów   // 23.11: 6.5 → 13 cm (właściciel: „dłuższa trawa, nie taka płaska”, całe miasto)
         var r = w.obszar;
-        for (float z = r.yMin + .06f; z < r.yMax - .28f; z += .22f)
-            for (float x = r.xMin + .06f; x < r.xMax - .28f; x += .22f)
+        for (float z = r.yMin + .06f; z < r.yMax - .36f; z += .3f)
+            for (float x = r.xMin + .06f; x < r.xMax - .36f; x += .3f)
             {
-                float px = x + (float)rnd.NextDouble() * .22f, pz = z + (float)rnd.NextDouble() * .22f;
+                float px = x + (float)rnd.NextDouble() * .3f, pz = z + (float)rnd.NextDouble() * .3f;
                 if (w.dziury.Any(h => px > h.xMin - .06f && px < h.xMax + .06f && pz > h.yMin - .06f && pz < h.yMax + .06f)) continue;
                 if (rnd.NextDouble() < SoilAt(soil, px, pz) / .9) continue;
                 var p = new Vector3(px, w.y, pz);
@@ -537,9 +539,9 @@ public static class BraxRegionTrawa
         }
         if (total < 1f) return;
         // murawa 11/m² (koszona), łąka (duże stare połacie) 5/m² wyższych kęp; budżet: najwyżej 160 tys. na jedną siatkę
-        float dens = laka ? 5f : 20f;   // 23.11: murawa 11 → 20 kęp/m² (gęsty dywan jak w Mieście Mistrzów)
+        float dens = laka ? 5f : 11f;   // 7.12: jak Miasto Mistrzów   // 23.11: murawa 11 → 20 kęp/m² (gęsty dywan jak w Mieście Mistrzów)
         dens = Mathf.Min(dens, Mathf.Min(300000f, budzet) / total);
-        const float hMur = .13f / .32f;   // 23.11: 6.5 → 13 cm (właściciel: „dłuższa trawa, nie taka płaska”, całe miasto)
+        const float hMur = .065f / .32f;   // 7.12: jak Miasto Mistrzów   // 23.11: 6.5 → 13 cm (właściciel: „dłuższa trawa, nie taka płaska”, całe miasto)
         foreach (var (a, b, c, area) in tri)
         {
             float want = area * dens; int n = (int)want; if (rnd.NextDouble() < want - n) n++;
