@@ -218,7 +218,9 @@ class Docisk(unittest.TestCase):
                     setters.append(f.name)
         # 7.12: the estate's houses north of Z935 (BraxChampionsOsiedlePolnoc in BraxChampionsZOsiedla.cs) add their press too -
         # carried to part 2 the same way (Czesc1.dociskOsiedlePolnoc, test_osiedle_polnoc_20261207.py)
-        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs"])
+        # the same day: the second estate, on the coast (BraxChampionsOsiedleMorze, the same file: its second setter;
+        # Czesc1.dociskOsiedleMorze, test_osiedle_morze_20261207.py)
+        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs", "BraxChampionsZOsiedla.cs"])
 
     def test_flags_right_after_the_press(self):
         self.assertRegex(WILLE, r"BraxChampionsHorizon\.Docisk = Docisk;[^\n]*\n\s*DociskUstawiony = true;")
