@@ -25,23 +25,27 @@ public static class BraxMiastoDrogi
     static readonly string[] Nawierzchnia = { "ulica", "droga", "chodnik", "teren", "plac", "parking", "trawnik", "kostka", "bruk", "płyt", "plyt", "most" };
 
     static Material wspolny;
+    // 7.12 17:23 przyciemnienie do 0,27 sRGB („asfalt ma być czarny”); 23:31 wyłączone — asfalt jak na początku R1 (0 = bez zmian)
+    public const float PrzyciemnijDo = 0f;
 
     static Material Wspolny()
     {
         if (wspolny) return wspolny;
-        try { wspolny = BraxCityArchitecture.SurfaceTexture("R1: asfalt jezdni (wspólny, ciemny)", "clean_asphalt", "clean_asphalt_diff_2k.jpg", 3f); }
+        // 7.12 23:31 (właściciel: „asfaltu wszędzie… taki jak w mieście R1 na początku”): ten sam asfalt co ulica główna Miasta B
+        // (BraxRegionMiastoB.Materialy: clean_asphalt, kafel 2,1, barwa skanu bez przyciemniania) — wszędzie jednakowy
+        try { wspolny = BraxCityArchitecture.SurfaceTexture("R1: asfalt jezdni (jak ulica główna Miasta B)", "clean_asphalt", "clean_asphalt_diff_2k.jpg", 2.1f); }
         catch (Exception) { wspolny = null; }
         if (!wspolny)
         {
-            try { wspolny = BraxRegionMeble.Tex("R1: asfalt jezdni (wspólny, ciemny)", 3f, new Color(.92f, .92f, .93f), .92f, "clean_asphalt", "asphalt_04"); }
+            try { wspolny = BraxRegionMeble.Tex("R1: asfalt jezdni (jak ulica główna Miasta B)", 3.0f, new Color(.55f, .55f, .55f), .92f, "asphalt_04"); }
             catch (Exception) { wspolny = null; }
         }
         if (wspolny && wspolny.HasProperty("_Roughness")) wspolny.SetFloat("_Roughness", Mathf.Max(.8f, wspolny.GetFloat("_Roughness")));
         // „asfalt ma być czarny”: barwa materiału tak, żeby średnia skanu × barwa = 0,27 sRGB (ok. 69/255, ciemnografitowy asfalt
         // na zdjęciach), niezależnie od jasności pliku (na zrzutach z gry jezdnie wychodziły jasnoszare, „lawendowe”)
-        if (wspolny)
+        if (wspolny && PrzyciemnijDo > 0f)
         {
-            float sr = SredniaSrgb(wspolny.mainTexture), k = sr > .02f ? Mathf.Clamp(.27f / sr, .25f, 1.5f) : 1f;
+            float sr = SredniaSrgb(wspolny.mainTexture), k = sr > .02f ? Mathf.Clamp(PrzyciemnijDo / sr, .25f, 1.5f) : 1f;
             var c = new Color(k, k, k * 1.01f, 1f);
             if (wspolny.HasProperty("_Color")) wspolny.SetColor("_Color", c);
             if (wspolny.HasProperty("_BaseColor")) wspolny.SetColor("_BaseColor", c);

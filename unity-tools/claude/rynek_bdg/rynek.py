@@ -134,7 +134,7 @@ def lacznik(d, konce):
 # 7.12 22:00 (właściciel: „tam zrobiłeś z tyłu jakieś zakończenie, może jakieś rondo do nawracania?”): za Mostem Bernardyńskim
 # obie jezdnie Bernardyńskiej szły do granicy gry i się urywały. Rondo do zawracania tuż przed granicą pasu (x ≤ 310 m):
 # jezdnie od mostu kończą się na pierścieniu, ich dalsze kawałki (za rondem, do granicy) są usunięte; w środku wyspa z trawą.
-RONDO_B = dict(c=(294.0, -212.0), r=11.0)
+RONDO_B = dict(c=(292.0, -210.0), r=14.0)      # 23:31 („nie równo”): większe, zewnętrzny brzeg 17,5 m
 
 
 def rondo_bernardynska(d):
@@ -494,6 +494,13 @@ def teren(d, bud, W):
     # 7.12 22:18: wyspa ronda za Mostem Bernardyńskim — trawnik (nie płyty; skrawki < 150 m² szły do chodnika)
     WYSPA_R = Point(*RONDO_B["c"]).buffer(RONDO_B["r"] - 3.5, 64)         # pełne koło (końce jezdni od mostu nie wcinają się w wyspę)
     if OKNO.intersects(WYSPA_R):
+        # 23:31 (właściciel: „źle to wygląda, nie równo”): jezdnia ronda i wjazdy wygładzone — zewnętrzny brzeg to równe koło,
+        # wjazdy przechodzą w nie łukiem (domknięcie 5 m), bez schodków chodnika na styku
+        kolo = Point(*RONDO_B["c"]).buffer(RONDO_B["r"] + 3.5, 96)
+        okol = Point(*RONDO_B["c"]).buffer(RONDO_B["r"] + 14.0, 96)
+        lok = JEZ.intersection(okol).union(kolo)
+        JEZ = JEZ.difference(okol).union(lok.buffer(5.0, 32).buffer(-5.0, 32).intersection(okol).union(kolo)).intersection(OKNO)
+        CHOD = CHOD.difference(JEZ); PLAC = PLAC.difference(JEZ); TRAWA = TRAWA.difference(JEZ)
         JEZ = JEZ.difference(WYSPA_R); TRAWA = TRAWA.union(WYSPA_R); CHOD = CHOD.difference(WYSPA_R); PLAC = PLAC.difference(WYSPA_R)
 
     def plaski(mat, g, y):
