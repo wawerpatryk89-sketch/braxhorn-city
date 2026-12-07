@@ -362,7 +362,10 @@ public static class BraxChampionsExplorer
         // owner 10.11 19:12: a real 360 HDR sky (BraxChampionsSky); the procedural atmosphere stays only as the fallback
         var hdrSky = BraxChampionsSky.Create();
         var skyShader = hdrSky ? null : Shader.Find("Skybox/Procedural");
-        if (hdrSky) RenderSettings.skybox = hdrSky;
+        // owner 7.12 ("Panoramę tak też do nas zabrać, bo tamtą usunąć ... i tą zabrać"): the Estate's photo mountains over
+        // the same sky (BraxChampionsPanorama); without the photo strip the plain HDR sky as before
+        var skyGory = hdrSky ? BraxChampionsPanorama.Create(hdrSky) : null;
+        if (hdrSky) RenderSettings.skybox = skyGory ? skyGory : hdrSky;
         else if (skyShader)
         {
             var sky = new Material(skyShader) { name = "Champions procedural daylight sky" };

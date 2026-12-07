@@ -472,6 +472,9 @@ jobs:
           test -f /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf
           python3 -m py_compile unity-tools/updates/content_snapshot.py
           python3 unity-tools/mistrzowie/prepare_assets.py
+          # owner 7.12: the Estate's photo panorama round the city (the mountains' strip for the sky). A failed download must
+          # not stop the build: without the strip the sky stays plain and the old 3D ridges stay (DO POPRAWKI in the log).
+          python3 unity-tools/mistrzowie/panorama_miasta.py || echo "::warning::panorama_miasta.py failed - the sky without the photo mountains, the old 3D ridges stay"
           # New T11 surfaces ONLY: fetch original Poly Haven native 2K, no 1K/4K.
           python3 unity-tools/mistrzowie/prepare_casino_textures_2k.py
           python3 unity-tools/mistrzowie/prepare_casino_vegetation_2k.py

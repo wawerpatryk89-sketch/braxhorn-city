@@ -16,6 +16,8 @@ using UnityEngine.Rendering;
 //   beach the bay is framed by land on both sides;
 // * the LAND round the region: low green hills from the region's edge, forest, then mountain ridges (up to ~1.3 km)
 //   2-13 km away, grey rock on the steep and high parts - no brown, no beige (sand is pale grey);
+//   owner 7.12: the ridges are gone - the mountains are the Estate's photo panorama in the sky (BraxChampionsPanorama);
+//   the coast, the headlands and the low hills stay;
 // * the HAZE of distance is the scene's exponential-squared fog in the colour of the HDR sky at the horizon (measured in
 //   sunflowers_puresky x exposure .89, owner 17.11; the band 0..1 deg, sRGB): the ridges pale into the sky, the far sea melts into the
 //   horizon. CityStaticPBR has no fog, so the city itself stays crisp; at the region's far edge the fog is ~4 %.
@@ -110,7 +112,9 @@ public static class BraxChampionsHorizon
         float d = RectDistance(x, z);
         float hills = 75f * Fbm(x / 1100f + 3.1f, z / 1100f - 7.7f) * Smooth(60, 1200, d);
         float ridge = Ridged(x / 3800f + 11.3f, z / 3800f + 2.9f);
-        float mountains = 1300f * MathF.Pow(ridge, 1.55f) * Smooth(1700, 7500, d);
+        // owner 7.12 ("tamtą usunąć ... i tą zabrać"): the mountains round the city are the Estate's photo panorama in the sky
+        // (BraxChampionsPanorama) - the coarse 3D ridges are gone. Only without the photo strip they stay as before.
+        float mountains = BraxChampionsPanorama.ZeZdjecia ? 0f : 1300f * MathF.Pow(ridge, 1.55f) * Smooth(1700, 7500, d);
         float h = -.25f + (2.2f + hills + mountains) * Smooth(0, 260, dc);
         float r = MathF.Sqrt((x - CentreX) * (x - CentreX) + (z - CentreZ) * (z - CentreZ));
         return h * (1 - .65f * Smooth(8500, RingOut, r));                                        // the outer ring stays lower
