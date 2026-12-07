@@ -535,22 +535,36 @@ def spichrz_lukowy(S, g, P, k0=0):
             szyba(S, g, a3, t_, n_, box(u0, v0, u1, v1), .14, k0 + 20 + k, mat="witraz")
         B.S = S
         ogolny.mur_pruski(S, g, a3, t_, n_, L, okn, y0, 3.0, 1, y0, 2.6, 0.0, int(L // 2.6))
-        # lukarny w rzędach na połaci (IMG_2009: 4 rzędy)
-        for j, yy in enumerate((y0 + 2.0, y0 + 4.4, y0 + 6.6, y0 + 8.6)):
-            if yy > y0 + H - 1.2: break
+        # 7.12 (właściciel: „te budynki tak nie wyglądają z obu stron”; IMG_2859 z Grodzkiej, VI 2025): lukarny pulpitowe w 3 rzędach —
+        # 5 / 5 / 3 w pięciu kolumnach (0,1 / 0,3 / 0,5 / 0,7 / 0,9 długości), rzędy na 12 / 45 / 66 % wysokości dachu; najwyższy rząd
+        # tylko w kolumnach 1, 3, 5 (było: 4 rzędy drobnych lukarn co 2,2 m — ok. 40 na połać)
+        for (fy, kol) in ((.12, (0, 1, 2, 3, 4)), (.45, (0, 1, 2, 3, 4)), (.66, (0, 2, 4))):
+            yy = y0 + H * fy
             xx = next((x for x, y in prawa if y >= yy), a * .3)
-            for s in np.arange(1.4 + (j % 2) * 1.1, L - 1.0, 2.2):
-                F = Q(s, sx * (xx + .02), yy); tt = ax; nn = bx * sx
-                w, h = .9, .8
-                S.quad(g, "deska_ciemna", F - tt * w / 2, F + tt * w / 2, F + tt * w / 2 + UP * h, F - tt * w / 2 + UP * h, kier=nn)
-                S.quad(g, "witraz", F - tt * .28 + nn * .01 + UP * .15, F + tt * .28 + nn * .01 + UP * .15, F + tt * .28 + nn * .01 + UP * .62, F - tt * .28 + nn * .01 + UP * .62, kier=nn)
-                T = F + UP * (h + .35) - nn * .3
-                for (p0, p1) in ((F - tt * (w / 2 + .12) + UP * (h - .05) + nn * .15, T), (T, F + tt * (w / 2 + .12) + UP * (h - .05) + nn * .15)):
-                    pass
-                L0 = F - tt * (w / 2 + .12) + UP * (h - .05) + nn * .15; R0 = F + tt * (w / 2 + .12) + UP * (h - .05) + nn * .15
-                L1 = L0 - nn * 1.3 + UP * .1; R1 = R0 - nn * 1.3 + UP * .1; T0 = F + UP * (h + .32) + nn * .15; T1 = T0 - nn * 1.3
-                S.quad(g, "dachowka", L0, T0, T1, L1, kier=nrm(UP - tt * .6)); S.quad(g, "dachowka", T0, R0, R1, T1, kier=nrm(UP + tt * .6))
-                S.tri_list(g, "deska_ciemna", [F - tt * w / 2 + UP * h, F + tt * w / 2 + UP * h, F + UP * (h + .3) + nn * .01], nn, tt, [(0, 0), (1, 0), (.5, .3)], None, [0, 1, 2])
+            for kk in kol:
+                lukarna_pulpit(S, g, Q(L * (.1 + .2 * kk), sx * (xx + .02), yy), ax, bx * sx)
+
+
+def lukarna_pulpit(S, g, F, tt, nn, w=1.45, h=1.25, d=1.9, wysun=.4):
+    """Lukarna pulpitowa spichrzy (IMG_2859): skrzynka wysunięta przed połać (czoło `wysun` m przed nią), ciemne czoło z oknem
+    ok. 0,8 × 0,75 m w ciemnej ramie, dach z dachówki opadający ku przodowi z okapem 30 cm i deską czołową, boczne policzki
+    kryte dachówką; F = środek dołu czoła na połaci, tt = wzdłuż kalenicy, nn = na zewnątrz połaci."""
+    F = F + nn * wysun
+    Fd = F - UP * 1.4                                                   # czoło i policzki schodzą w połać (część pod nią schowana)
+    S.quad(g, "deska_ciemna", Fd - tt * w / 2, Fd + tt * w / 2, F + tt * w / 2 + UP * h, F - tt * w / 2 + UP * h, kier=nn)
+    S.quad(g, "witraz", F - tt * .4 + nn * .02 + UP * .22, F + tt * .4 + nn * .02 + UP * .22, F + tt * .4 + nn * .02 + UP * .97,
+           F - tt * .4 + nn * .02 + UP * .97, kier=nn)
+    for (u0, u1, v0, v1) in ((-.47, .47, .15, .22), (-.47, .47, .97, 1.04), (-.47, -.4, .15, 1.04), (.4, .47, .15, 1.04), (-.03, .03, .22, .97)):
+        S.quad(g, "deska_ciemna", F + tt * u0 + nn * .05 + UP * v0, F + tt * u1 + nn * .05 + UP * v0, F + tt * u1 + nn * .05 + UP * v1,
+               F + tt * u0 + nn * .05 + UP * v1, kier=nn)
+    A0 = F - tt * (w / 2 + .15) + UP * h + nn * .3; A1 = F + tt * (w / 2 + .15) + UP * h + nn * .3
+    B0 = A0 - nn * (d + wysun + .3) + UP * .35; B1 = A1 - nn * (d + wysun + .3) + UP * .35
+    S.quad(g, "dachowka", A0, A1, B1, B0, kier=nrm(UP + nn * .3))
+    S.quad(g, "dachowka", A0 - UP * .05, A1 - UP * .05, B1 - UP * .05, B0 - UP * .05, kier=-nrm(UP + nn * .3))   # spód okapu
+    S.quad(g, "deska_ciemna", A0 - UP * .08, A1 - UP * .08, A1, A0, kier=nn)
+    for sg in (-1, 1):
+        p0 = Fd + tt * sg * w / 2; p1 = F + tt * sg * w / 2 + UP * h; p2 = p1 - nn * (d + wysun) + UP * .3; p3 = p0 - nn * (d + wysun)
+        S.quad(g, "dachowka", p0, p1, p2, p3, kier=tt * sg)              # policzek kryty dachówką (tył schowany w połaci)
 
 
 def spichrz_ceglany(S, g, P, k0=0):
@@ -614,6 +628,13 @@ def spichrz_ceglany(S, g, P, k0=0):
         for s_, kk in ((-.3, -ax), (L + .3, ax)):
             A = Q(s_, *e0) + kk * .01; Bq = Q(s_, *e1) + kk * .01
             S.quad(g, "deska_ciemna", A + UP * .02, Bq + UP * .02, Bq - UP * .22, A - UP * .22, kier=kk)
+
+    # 7.12 (IMG_2859, dach widoczny nad spichrzem z łukiem): po 2 lukarny pulpitowe w 2 rzędach na każdej połaci
+    for sx in (-1, 1):
+        for fy in (.25, .55):
+            yy = Hw + Hs * fy; xx = a - (yy - Hw) / tg
+            for fs in (.3, .7):
+                lukarna_pulpit(S, g, Q(L * fs, sx * (xx + .02), yy), ax, bx * sx, w=1.3, h=1.0, d=1.3)
 
 
 SAVOY = dict(kond=6, p0=5.4, hk=3.5, krok=3.9, tynk="k_bialy", kamien="s_jasny", h_kamien=9.2, h_luk=4.9, kolumny=True,

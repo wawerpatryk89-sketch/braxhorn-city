@@ -513,10 +513,10 @@ P["barka_flaga_ue"] = {"tex": None, "kol": [20, 52, 150], "szorst": .8}
 # szczyt holenderskiego góra 164/142/118, dół 144/125/104 (ok. 12% ciemniej, nie brąz)
 # w podglądzie (niebieskie niebo) R/B spada o ok. 1/4 — przy 1,38 tynk wychodził szary; barwa podniesiona do R/B ≈ 1,5,
 # żeby w słońcu czytał się jak beż ze zdjęcia
-P["k_szarobez"] = {"tex": "tynk_stary", "m": 3.0, "kol": [206, 178, 136], "szorst": 1.0}       # spichrze: beżowy tynk
+P["k_szarobez"] = {"tex": "tynk_stary", "m": 3.0, "kol": [200, 178, 154], "szorst": 1.0}   # 7.12: szarobeżowy jak IMG_2859 (było [206, 178, 136] — „musztardowy”)       # spichrze: beżowy tynk
 # cegła spichrza Grodzka 9: na IMG_2010 cegła/tynk parteru = 0,91/0,73/0,71 (w podglądzie było 0,62/0,48/0,47 — za ciemna)
 P["c_spichrz"] = {"tex": "red_brick", "m": 1.4, "kol": [182, 128, 102], "szorst": .95}
-P["k_szarobez_dol"] = {"tex": "tynk_stary", "m": 3.0, "kol": [188, 160, 122], "szorst": 1.0}   # dół szczytu: lekko zabrudzony (IMG_2010)
+P["k_szarobez_dol"] = {"tex": "tynk_stary", "m": 3.0, "kol": [186, 160, 133], "szorst": 1.0}   # 7.12: odcień jak IMG_2859 (było [188, 160, 122])   # dół szczytu: lekko zabrudzony (IMG_2010)
 P["k_wypelnienie"] = {"tex": "tynk_stary", "m": 2.5, "kol": [214, 200, 172], "szorst": 1.0}    # wypełnienie muru pruskiego (kremowe)
 P["deska_ciemna"] = {"tex": "weathered_brown_planks", "m": 1.6, "kol": [66, 54, 44], "szorst": .85}   # wrota, okiennice spichrzy
 P["szyna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [118, 116, 112], "szorst": .4}                # szyny i przewody trakcji
