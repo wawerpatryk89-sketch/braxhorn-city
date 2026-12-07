@@ -545,6 +545,9 @@ def teren(d, bud, W):
     if U_ is not None:                                              # 2.12: w strefie Rybiego Rynku bruk tylko na Podwalu, parking z kostki
         PARK_K = U_["parking_kostka"].intersection(JEZ)
         BRUK = BRUK.difference(Z_).union(U_["bruk"].intersection(JEZ).intersection(Z_)).difference(PARK_K)
+    # 7.12 22:42 (właściciel: „to rondo nie będzie tak wyglądać?”): pierścień z kostki granitowej 1,5 m dookoła wyspy ronda
+    # (najazd dla długich aut, jak na polskich rondach) — asfalt jezdni zaczyna się dopiero za nim
+    BRUK = BRUK.union(Point(*RONDO_B["c"]).buffer(RONDO_B["r"] - 2.0, 64).difference(Point(*RONDO_B["c"]).buffer(RONDO_B["r"] - 3.5, 64)).intersection(JEZ))
     ZEB = []
     J = Point(*SKRZYZOWANIE)
     for u in d["ulice"]:
