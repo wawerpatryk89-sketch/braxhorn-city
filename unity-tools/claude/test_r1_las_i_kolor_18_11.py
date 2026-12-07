@@ -41,7 +41,7 @@ class KolorJakOsiedle(unittest.TestCase):
     def test_colour_pass_on_phone_too(self):
         self.assertNotIn("if (telefon) { if (kol) Object.DestroyImmediate(kol); }", OBRAZ)
         self.assertIn("if (!kol) kol = cam.gameObject.AddComponent<BraxClaudeKolor>();", OBRAZ)
-        self.assertIn('kol.shader = Shader.Find("Braxhorn/OsiedleKolor"); kol.nasycenie = 1.15f; kol.kontrast = 1.06f;', OBRAZ)
+        self.assertIn('kol.shader = Shader.Find("Braxhorn/ChampionsKolor"); kol.nasycenie = 1.15f; kol.kontrast = 1.06f;', OBRAZ)
 
 
 if __name__ == "__main__":

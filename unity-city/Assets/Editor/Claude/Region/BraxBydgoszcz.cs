@@ -717,6 +717,7 @@ public static class BraxBydgoszcz
         return n;
     }
 
+    public const float ZakopanieDrzewa = .25f;   // m (7.12) — pień w gruncie
     /// <summary>Drzewa z osiedle_punkty.json — modele z biblioteki właściciela (drzewo_verdant, las_sosna_a).</summary>
     static int Drzewa(Transform root, Func<float, float, float, Vector3> swiat, string p)
     {
@@ -748,6 +749,9 @@ public static class BraxBydgoszcz
             if (id == "drzewo_verdant") Korona(o, licz & 1); else BraxRegion.TreeLods(o);
             float wys = 0f; foreach (var rr in o.GetComponentsInChildren<Renderer>()) wys = Mathf.Max(wys, rr.bounds.max.y - pos.y);
             if (wys > .01f) { float f = h * K / wys; o.transform.localScale *= f; o.transform.position = pos + (o.transform.position - pos) * f; }
+            // 7.12 (właściciel: „drzewa są źle wsadzone, bo nie są zakopane w ziemi”): pień 25 cm w gruncie — podstawa pnia nie
+            // wisi nad trawnikiem, krawężnikiem ani na lekkim spadku (log BRAXHORN_UZIEMIENIE: 767 roślin opuszczanych, 308 bez gruntu)
+            o.transform.position -= Vector3.up * (ZakopanieDrzewa * K);
             var kol = new GameObject("Bydgoszcz: pień kolizja").AddComponent<CapsuleCollider>(); kol.transform.SetParent(root, false);
             kol.transform.position = pos + Vector3.up * 1.5f; kol.radius = .3f; kol.height = 3f;
             BraxRegionTrawa.Drzewo(pos);

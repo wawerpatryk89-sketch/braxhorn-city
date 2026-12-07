@@ -28,7 +28,9 @@ class R1ObrazTelefon(unittest.TestCase):
     def test_colour_pass_like_estate_also_on_phone(self):
         # 14:55 (właściciel: „głębia kolorów, kontrast jak na osiedlu?”): przejście koloru Osiedla wraca na telefon
         self.assertNotIn("if (telefon) { if (kol) Object.DestroyImmediate(kol); }", OBRAZ)
-        self.assertIn('kol.shader = Shader.Find("Braxhorn/OsiedleKolor"); kol.nasycenie = 1.15f; kol.kontrast = 1.06f;', OBRAZ)
+        # 7.12: kolor kadru Mistrzów (ChampionsKolor), przejście Osiedla tylko jako zapas
+        self.assertIn('kol.shader = Shader.Find("Braxhorn/ChampionsKolor"); kol.nasycenie = 1.15f; kol.kontrast = 1.06f;', OBRAZ)
+        self.assertIn('if (!kol.shader) { kol.shader = Shader.Find("Braxhorn/OsiedleKolor");', OBRAZ)
         self.assertIn("UnityEditor.EditorUserBuildSettings.activeBuildTarget == UnityEditor.BuildTarget.Android", OBRAZ)
 
     def test_gym_mirror_cheaper(self):

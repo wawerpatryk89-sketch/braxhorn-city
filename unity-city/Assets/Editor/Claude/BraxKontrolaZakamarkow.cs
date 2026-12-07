@@ -193,7 +193,9 @@ public static class BraxKontrolaZakamarkow
             bool drzewo = n.Contains("drzew") || (n.Contains("tree") && !n.Contains("stump"));
             bool kamien = n.Contains("kamień") || n.Contains("kamien") || n.Contains("głaz") || n.Contains("glaz") || n.Contains("boulder");
             float rf = drzewo ? .32f : Mathf.Clamp(.35f * Mathf.Min(b.extents.x, b.extents.z), .12f, 1.1f);
-            float wpust = drzewo ? .06f : kamien ? .08f : .03f;
+            // 7.12 (właściciel: „drzewa… nie są zakopane w ziemi”): pień drzewa 25 cm w gruncie (było 6 cm — na spadku i przy
+            // krawężniku podstawa pnia wisiała), kamienie 8 cm, reszta 3 cm
+            float wpust = drzewo ? .25f : kamien ? .08f : .03f;
             var c = new Vector3(t.position.x, b.min.y, t.position.z);
             if (!drzewo) c = new Vector3(b.center.x, b.min.y, b.center.z);
             float gMin = float.PositiveInfinity; int traf = 0;

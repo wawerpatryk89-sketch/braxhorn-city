@@ -133,8 +133,13 @@ class Zakamarki(unittest.TestCase):
         self.assertIn("internal static float NawierzchniaPod(Vector3 p, float zapas)", RUCH)
 
     def test_image_standard(self):
-        self.assertIn("public const float Ekspozycja = 1.62f;", OBRAZ)
-        self.assertIn("sun.intensity = 1.24f;", OBRAZ)
+        # 7.12 (właściciel: „Światło, kontrasty… to wszystko z miasta mistrzów trzeba brać”): jedno światło jak Mistrzowie
+        self.assertIn("public const float Ekspozycja = 1f;", OBRAZ)
+        self.assertIn("public const float SloncePion = 1f, NieboGora = .30f, SilaCieni = .9f;", OBRAZ)
+        self.assertIn("sun.color = BarwaSlonca; sun.intensity = SloncePion / Lum(BarwaSlonca.linear);", OBRAZ)
+        self.assertIn("sun.shadowStrength = SilaCieni;", OBRAZ)
+        self.assertIn("o.swiatloSlonce = SloncePion / (PbrSlonce / Mathf.PI * Lum(PbrBarwaSlonca.linear));", OBRAZ)
+        self.assertIn("* (_SunIntensity * swiatlo.x * nl * min(saturate(i.baked.x), cienSlonca));", SHADER)
         # właściciel 16.11 14:33: „Żadnej kurwa mgły stop” — bez mgły Unity i bez mgiełki shaderów miasta, tła i panoramy
         self.assertIn("RenderSettings.fog = false;", OBRAZ)
         self.assertNotIn("RenderSettings.fog = true", OBRAZ)

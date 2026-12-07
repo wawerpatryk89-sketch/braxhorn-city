@@ -99,6 +99,10 @@ Shader "Braxhorn/CityStaticPBR"
             // 16.11 (zasada OBRAZ — minimum Osiedle): ekspozycja światła dziennego rejonu (słońce + otoczenie + odbicie nieba),
             // globalna, ustawiana w grze przez BraxObrazRejonu sceny; 0 / nieustawiona = 1 (bez zmian). Lampy wnętrz bez zmian.
             float _BraxEkspozycja;
+            // 7.12 (właściciel: „światło, kontrasty… to wszystko z Miasta Mistrzów trzeba brać”): JEDNO ŚWIATŁO jak Miasto Mistrzów
+            // (BraxChampionsSwiatlo / ChampionsPBR 5.12): x mnoży słońce tego shadera, y jego niebo i ziemię tak, żeby dawały dokładnie
+            // słońce i otoczenie sceny, którymi świecą wszystkie inne shadery; 0 = nieustawione (jak dawniej, ×1)
+            float4 _ChampionsSwiatlo;
             #ifdef _BRAX_ZNAKI
             // maska linii: środek pasa biały (udział = BraxZnakiPoziome.Wypelnienie), brzegi czarne; mipmapy uśredniają ją
             // w oddali do tylu farby, ile linia ma naprawdę — cienka linia nie migocze jak cienki wielokąt
@@ -258,9 +262,10 @@ Shader "Braxhorn/CityStaticPBR"
                 half3 specular = fresnel * (distribution*geometry/max(4*nv*nl,.001));
                 half3 diffuse = (1-fresnel)*(1-metallic)*albedo/UNITY_PI;
                 UNITY_LIGHT_ATTENUATION(cienSlonca, i, i.worldPos);
+                half2 swiatlo = _ChampionsSwiatlo.x > 0 ? (half2)_ChampionsSwiatlo.xy : half2(1,1);
                 half3 direct = (diffuse+specular) * WorkingColour(_SunColor.rgb)
-                             * (_SunIntensity * nl * min(saturate(i.baked.x), cienSlonca));
-                half3 sky = WorkingColour(_SkyColor.rgb), ground = WorkingColour(_GroundColor.rgb);
+                             * (_SunIntensity * swiatlo.x * nl * min(saturate(i.baked.x), cienSlonca));
+                half3 sky = WorkingColour(_SkyColor.rgb) * swiatlo.y, ground = WorkingColour(_GroundColor.rgb) * swiatlo.y;
                 half3 ambient = lerp(ground,sky,n.y*.5+.5) * _AmbientIntensity;
                 half ekspozycja = _BraxEkspozycja > 0 ? _BraxEkspozycja : 1;
                 half3 colour = (direct + albedo*(1-metallic)*ambient*ambientAO) * ekspozycja;

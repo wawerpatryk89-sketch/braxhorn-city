@@ -26,6 +26,10 @@ public sealed class BraxObrazRejonu : MonoBehaviour
     public Light slonce;
     public float slonceZewnatrz = 1.24f, slonceWewnatrz = .75f;
     public Bounds[] bezZmian = new Bounds[0];
+    // 7.12 (właściciel: „światło, kontrasty… wszystko z Miasta Mistrzów”): JEDNO ŚWIATŁO jak Miasto Mistrzów (BraxChampionsSwiatlo,
+    // 5.12) — mnożniki słońca (x) i nieba (y) shadera miasta CityStaticPBR (globalne _ChampionsSwiatlo), tak żeby materiały miasta
+    // świeciły dokładnie słońcem i otoczeniem sceny; w sali siłowni (`bezZmian`) wyłączone (0 = shader jak dawniej)
+    public float swiatloSlonce = 0f, swiatloNiebo = 0f;
 
     [Header("Doba (noc i dzień)")]
     public bool doba = false;   // 25.11, 15:24 właściciel: „obecnie żadnej nocy nie chcę […] do testów niepotrzebne” — zawsze dzień
@@ -39,6 +43,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
     static readonly int IdMgielka = Shader.PropertyToID("_BraxMgielkaGestosc");
     static readonly int IdSwiatlo = Shader.PropertyToID("_BraxSwiatlo");
     static readonly int IdKolor = Shader.PropertyToID("_BraxSwiatloKolor");
+    static readonly int IdJedno = Shader.PropertyToID("_ChampionsSwiatlo");
     float nast; int stan = -1; float mgielkaPrzed = -1f;
     float ostatnieS = -1f; Color ostatniKolor;
     Color otNiebo, otHoryzont, otZiemia; float odbicia; bool zapamietane;
@@ -87,6 +92,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
             int st = wewnatrz ? 1 : 0; if (st == stan) return;
             stan = st;
             Shader.SetGlobalFloat(Id, wewnatrz ? 1f : ekspozycja);
+            Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, 0f, 0f));
             if (slonce) slonce.intensity = wewnatrz ? slonceWewnatrz : slonceZewnatrz;
             return;
         }
@@ -97,6 +103,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
         if (!zmiana) return;
         stan = nowy; ostatnieS = s; ostatniKolor = barwa; Swiatlo = s;
         Shader.SetGlobalFloat(Id, wewnatrz ? 1f : ekspozycja * s);
+        Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, 0f, 0f));
         Shader.SetGlobalFloat(IdSwiatlo, s);
         Shader.SetGlobalColor(IdKolor, new Color(barwa.r, barwa.g, barwa.b, 1f));
         if (slonce)
@@ -118,6 +125,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
     void OnDisable()
     {
         Shader.SetGlobalFloat(Id, 0f); stan = -1;   // 0 = nieustawiona (shader liczy jak 1)
+        Shader.SetGlobalVector(IdJedno, Vector4.zero);
         Shader.SetGlobalFloat(IdSwiatlo, 0f); Shader.SetGlobalColor(IdKolor, new Color(1f, 1f, 1f, 0f)); Swiatlo = 1f;
         if (mgielkaPrzed >= 0f) Shader.SetGlobalFloat(IdMgielka, mgielkaPrzed);
         if (zapamietane)
