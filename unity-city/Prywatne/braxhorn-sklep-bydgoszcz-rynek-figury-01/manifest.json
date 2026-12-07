@@ -1,0 +1,23 @@
+{
+ "source": "właściciel 1.12.2026: Pomnik Walki i Męczeństwa i studzienka na Starym Rynku (modele Tripo); 7.12 „pomnika nie ma” — paczka",
+ "target": "bydgoszcz_rynek_figury",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_rynek_figury (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "5aeb84de9cd4b836c4bd526ae31681eb308b8024c50ff69d196410ef45bada38",
+ "cmsSha256": "7df3d850d17849dd8fe80efa59d365f4ed96e3e11b264c124525827f063452f6",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 30085701,
+   "sha256": "7df3d850d17849dd8fe80efa59d365f4ed96e3e11b264c124525827f063452f6"
+  }
+ ],
+ "files": {
+  "bydgoszcz_rynek_figury/pomnik_walki.glb": "fe7bc4e2cef122b4a9cd9064a54e5ff7b531d77476fe52c3ed8a2905d2e8ee94",
+  "bydgoszcz_rynek_figury/studzienka.glb": "42a745e58a91f1bcd92ddd2f9950e025c2a48d6d065a888e72d638eebf34aa8a",
+  "oryginal/pomnik_walki.glb": "fe7bc4e2cef122b4a9cd9064a54e5ff7b531d77476fe52c3ed8a2905d2e8ee94",
+  "oryginal/spec.json": "a7da7b5cd7f2f2a914d329726b73ab0b800c8fc1c4bcf9c513613bb24350b6a3",
+  "oryginal/studzienka.glb": "5626b14bfe1ed840e525345aba905ddadfc99b3899bc777fc71edf501ed77895"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
