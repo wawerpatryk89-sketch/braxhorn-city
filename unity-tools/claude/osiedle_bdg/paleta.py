@@ -374,7 +374,7 @@ for _k, _c in (("dl_68_parter", [110, 110, 112]), ("dl_72_parter", [88, 90, 94])
 P["dl_64_parter"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [214, 200, 176], "szorst": .8}       # Długa 64: trawertynowy parter
 P["dl_74_cokol"] = {"tex": "red_bricks_04", "m": 1.2, "kol": [150, 78, 60], "szorst": .95}         # Długa 74: ceglany cokół
 P["dl_57"] = {"tex": "whitewashed_brick", "m": 2.0, "kol": [228, 220, 204], "szorst": .9}          # nowy blok z jasnej cegły (IMG_3090, 3094)
-P["rk_cokol"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [146, 142, 134], "szorst": .8}   # 7.12 (właściciel 21:11: „fundamenty od dołu z kostki, płytki”): cokół kamienic z ciosów
+P["rk_cokol"] = {"tex": "rustic_stone_wall", "m": 1.52, "kol": [round(c * 255) for c in SREDNIE["rustic_stone_wall"]], "szorst": .9}   # 7.12 (właściciel 21:11: „fundamenty od dołu z kostki, płytki”): cokół kamienic z ciosów
 for _k, _c in (("dl_31", [238, 236, 230]), ("dl_32", [224, 210, 188]), ("dl_34", [184, 196, 118]), ("dl_36", [234, 230, 220]),
                ("dl_38", [236, 232, 222]), ("dl_40", [200, 112, 88]), ("dl_42", [168, 140, 118]), ("dl_32_parter", [110, 76, 58]),
                ("dl_36_parter", [120, 44, 38])):
@@ -916,25 +916,40 @@ P["pz_szyld_biuro"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [70, 44, 32], "s
 # odcień > 1 przepalał jasne ściany do płaskiej farby (właściciel: „te jasne to nie są tekstury”). Bloki 28–38 bez zmian.
 import zlib
 RYNEK_ELEWACJE = ("k_", "dl_", "pw_", "pn_", "pt_", "pz_", "pl_", "mo_", "f4_", "f6_", "f8_", "f10_", "kub_", "p5_")
-TYNKI_SKANY = {"jasne": ("medieval_wall_01", "white_rough_plaster", "preconcrete_wall_001", "rough_concrete"),
-               "srednie": ("preconcrete_wall_001", "rough_plaster_broken", "rough_plaster_03", "medieval_wall_01", "rough_concrete"),
+TYNKI_SKANY = {"jasne": ("medieval_wall_01", "white_rough_plaster", "rough_concrete", "preconcrete_wall_001"),
+               "zolte": ("rough_plaster_broken", "rough_plaster_broken", "medieval_wall_01"),
+               "czerwone": ("red_plaster_weathered", "red_plaster_weathered", "preconcrete_wall_001"),
+               "zielone": ("blue_plaster_weathered",),
+               "niebieskie": ("blue_plaster_wall", "blue_plaster_weathered"),
                "oficyny": ("rough_plaster_brick", "rough_plaster_brick_02", "rough_plaster_03")}
 SREDNIE.update({"medieval_wall_01": [.789, .693, .567], "white_rough_plaster": [.716, .71, .681], "preconcrete_wall_001": [.715, .615, .516],
                 "rough_concrete": [.723, .71, .613], "rough_plaster_broken": [.599, .494, .349], "rough_plaster_03": [.568, .502, .439],
-                "rough_plaster_brick": [.473, .41, .304], "rough_plaster_brick_02": [.503, .424, .321]})
+                "rough_plaster_brick": [.473, .41, .304], "rough_plaster_brick_02": [.503, .424, .321], "red_plaster_weathered": [.583, .405, .32],
+                "blue_plaster_wall": [.45, .592, .668], "blue_plaster_weathered": [.53, .645, .626]})
 _DOPISKI = ("_orn", "_parter", "_bal", "_fuga", "_bon", "_cokol", "_pas", "_sufit", "_ma", "_ja", "_ml", "_tr", "_cy", "_cz", "_ka", "_pi", "_sm", "_st")
+_KOL0 = {k: list(v["kol"]) for k, v in P.items() if "kol" in v}
+
+
+def _jas(c): return (.2126 * c[0] + .7152 * c[1] + .0722 * c[2]) / 255
 
 
 def _skan_elewacji(k, v):
+    """21:23 (właściciel: „wysłałem ci fajne tynki z fajnymi kolorami… te kolory mi się nie podobają”): tynk w SWOIM kolorze
+    ze skanu (odcień 1), wybrany z rodziny barwy budynku ze zdjęcia; parter, cokół i ozdoby — ten sam skan, przyciemniony tak
+    jak na zdjęciu względem ściany."""
     baza = k
     for d in _DOPISKI:
         if baza.endswith(d): baza = baza[: -len(d)]
-    jas = (.2126 * v["kol"][0] + .7152 * v["kol"][1] + .0722 * v["kol"][2]) / 255
-    rod = "oficyny" if "oficyna" in baza else ("jasne" if jas > .72 else "srednie")
+    c0 = _KOL0.get(baza, v["kol"]); r, g, b = (x / 255 for x in c0)
+    if "oficyna" in baza: rod = "oficyny"
+    elif b > r + .02: rod = "niebieskie"
+    elif g > r + .02 and g > b: rod = "zielone"
+    elif r - b > .25 and r - g > .2: rod = "czerwone"
+    elif r - b > .2: rod = "zolte"
+    else: rod = "jasne"
     t = TYNKI_SKANY[rod][zlib.crc32(baza.encode()) % len(TYNKI_SKANY[rod])]
-    sr = SREDNIE[t]; nad = max(c / 255 / a for c, a in zip(v["kol"], sr))
-    kol = [round(c * min(1.0, 1.15 / nad)) for c in v["kol"]]
-    return t, kol
+    f = 1.0 if baza == k else min(1.1, max(.35, _jas(v["kol"]) / max(_jas(c0), 1)))
+    return t, [round(255 * a * f) for a in SREDNIE[t]]
 
 
 for _k, _v in P.items():
