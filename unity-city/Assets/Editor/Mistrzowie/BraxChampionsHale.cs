@@ -27,6 +27,13 @@ using UnityEngine;
 // znak P - i zjazd z ulicy przez chodnik (BraxChampionsDriveMouth, jak do stacji paliw). Sale bokserskie: 2 x 14 miejsc,
 // zjazd prosto z ulicy (X1130, Z70). Arena 2: 2 x 16 miejsc po zachodniej stronie hali i droga dojazdowa 6 m od ulicy Z330
 // (130 m, na zachód od alei, obok działki T19; daleko od zjazdów stacji paliw). Parkingi i droga wycięte z podłoża miasta (layout.HALE_PARKINGI).
+// TEKSTURY WNĘTRZ (właściciel 7.12 21:51 / 22:01: "Są wykończone teksturami, wszystko jest premium", "sprawdź ... czy to w
+// ogóle ma tekstury, czy to się nadaje"): kod wnętrz Osiedla maluje prawie wszystko gładkim kolorem (sala: 14 materiałów bez
+// tekstury, 3 z teksturą; hala walk: 23 bez, 1 z). Generator Osiedla bierze materiał po nazwie, więc zanim zbuduje wnętrze,
+// pod TYMI SAMYMI nazwami powstają materiały z fotoskanów Osiedla (HalaTekstury; tylko te, które pobiera fetch_osiedle.py) - kod wnętrz dostaje je bez żadnej zmiany:
+// podłoga sali z gumy (granulat), boazeria z ciemnego drewna do 1.2 / 2.4 m, tynk na ścianach i stropie, płótno ringu,
+// dębowe ławki; w Arenie 2 posadzka z ciemnego gresu, betonowe trybuny, marmurowe blaty, skórzane fotele VIP, chodnik.
+// Gładkie zostają rzeczy gładkie z natury: lakier szafek, porcelana, lustro, chrom, stal, plastik krzesełek, winyl.
 // Kwartał wskazany przez właściciela 7.12 18:56 (x 87..383, z 667..918: T17, T18, H1, H2) zostaje wolny.
 // Nie uruchomiono w Unity, gdy to pisano.
 public static partial class BraxClaudeOsiedle
@@ -88,6 +95,7 @@ public static partial class BraxClaudeOsiedle
             }
             Guard(co + ": parking i dojazd", () => HalaParking(co, strona > 0 ? px1 : px0 - ParkingSzer, pz0, pz1, strona, dojazdDl));
             Guard(co + ": nowa bryła (ściany, dach, portal, daszek, litery)", () => HalaSkorupa(arena, napis, front));
+            HalaTekstury(arena);
             // wnętrze z Osiedla: jego kod wycina stare wnętrze ze starego modelu - tu modelu nie ma (pusty obiekt, bez kolizji)
             var pusty = new GameObject("(brak starego modelu Osiedla)").transform;
             try
@@ -110,6 +118,41 @@ public static partial class BraxClaudeOsiedle
             }
             finally { UnityEngine.Object.DestroyImmediate(pusty.gameObject); }
         });
+    }
+
+    public static int HaleTekstur;
+    // materiał z fotoskanu pod nazwą, o którą kod wnętrza Osiedla poprosi przez Plain(nazwa, ...); bez fotoskanu nic - wtedy
+    // wnętrze robi swój gładki kolor
+    static void HalaTekstura(string nazwa, string id, float metry, Color barwa, float gladkosc = 1f)
+    {
+        if (!File.Exists(Tex + id + "/albedo.jpg")) { rep.notes.Add("brak tekstury " + id + " — " + nazwa + " zostaje gładkim kolorem"); return; }
+        Pbr(nazwa, id, metry, barwa, gladkosc); HaleTekstur++;
+    }
+    static void HalaTekstury(bool arena)
+    {
+        HaleTekstur = 0;
+        if (arena)
+        {
+            HalaTekstura("hala walk posadzka żywica grafit", "large_grey_tiles", 1.2f, new Color(.36f, .36f, .38f));
+            HalaTekstura("hala walk panele akustyczne", "weathered_planks", 2.4f, new Color(.28f, .25f, .23f), .8f);
+            HalaTekstura("hala walk ściana grafit", "white_stucco_02", 2.5f, new Color(.19f, .19f, .21f));
+            HalaTekstura("hala walk sufit czarny mat", "white_stucco_02", 2.5f, new Color(.09f, .09f, .10f));
+            HalaTekstura("trybuny beton grafit", "concrete_pavement_02", 2.8f, new Color(.20f, .20f, .21f));
+            HalaTekstura("marmur czarny polerowany", "marble_01", 1.6f, new Color(.10f, .10f, .11f), .9f);
+            HalaTekstura("hala walk chodnik czerwony", "white_stucco_02", .8f, new Color(.45f, .03f, .04f));
+            if (File.Exists(Tex + "leather_red_02/normal.jpg")) { Skora("fotel VIP skóra czarna", new Color(.05f, .045f, .045f), .6f); HaleTekstur++; }
+        }
+        else
+        {
+            HalaTekstura("sala bokserska posadzka guma czarna", "asphalt_04", 1.8f, new Color(.20f, .20f, .21f));
+            HalaTekstura("mata gumowa siłowni", "asphalt_04", 1.2f, new Color(.14f, .14f, .15f));
+            HalaTekstura("sala bokserska panele", "weathered_planks", 2.4f, new Color(.26f, .24f, .23f), .8f);
+            HalaTekstura("sala bokserska ściany grafit", "white_stucco_02", 2.5f, new Color(.22f, .22f, .24f));
+            HalaTekstura("sala bokserska strop czarny", "white_stucco_02", 2.5f, new Color(.07f, .07f, .08f));
+            HalaTekstura("płótno ringu", "white_stucco_02", 1.0f, new Color(.80f, .82f, .84f));
+            HalaTekstura("ławka dąb", "wood_floor", 1.2f, new Color(.80f, .68f, .56f));
+        }
+        rep.notes.Add((arena ? "Arena 2" : "Sala bokserska") + ": " + HaleTekstur + " powierzchni wnętrza z fotoskanów zamiast gładkiego koloru");
     }
 
     /// <summary>środek jezdni parkingu na osi x Osiedla (tędy wjeżdża się z ulicy)</summary>

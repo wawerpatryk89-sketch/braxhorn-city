@@ -221,6 +221,28 @@ class Hale(unittest.TestCase):
         t19 = [b for b in json.loads(text(ROOT / "unity-tools" / "mistrzowie" / "plan_inventory.json"))["buildings"] if b["id"] == "T19"][0]
         self.assertGreater(d[0] - (t19["x"] + t19["w"] / 2), 10)                                # and of the free plot T19
 
+    def test_the_interiors_get_scanned_textures_under_the_estate_s_own_material_names(self):
+        # owner 7.12 21:51 / 22:01: "Są wykończone teksturami, wszystko jest premium", "sprawdź ... czy to w ogóle ma tekstury"
+        plain = self.osiedle[self.osiedle.index("static Material Plain(string key"):][:300]
+        self.assertIn("if (mats.TryGetValue(key, out var have)) return have;", plain)              # a material is taken by its name
+        blok = self.h[self.h.index("static void HalaTekstury(bool arena)"):self.h.index("public static float HalaParkingOs")]
+        arena_blok, boks_blok = blok.split("else\n        {")
+        zrodla = {"arena": self.osiedle[self.osiedle.index("static void ArenaInterior("):][:30000], "boks": self.boks}
+        for co, b, ile in (("arena", arena_blok, 7), ("boks", boks_blok, 7)):
+            nazwy = re.findall(r'HalaTekstura\("([^"]+)", "([^"]+)"', b)
+            self.assertEqual(len(nazwy), ile)
+            for nazwa, _ in nazwy:
+                self.assertIn('Plain("' + nazwa + '"', zrodla[co], nazwa)                         # the name the interior asks for
+        self.assertIn('Plain("fotel VIP skóra czarna"', zrodla["arena"])
+        # only texture sets the estate's sources have (the estate's generator uses each of them itself)
+        wszystko = "".join(text(p) for p in sorted((ED / "Claude").glob("*.cs")))
+        for _, tid in re.findall(r'HalaTekstura\("([^"]+)", "([^"]+)"', blok):
+            self.assertTrue(re.search(r'Pbr\("[^"]+", "' + tid + '"', wszystko), tid)
+            self.assertIn('"' + tid + '":', text(ROOT / "unity-tools" / "claude" / "fetch_osiedle.py"), tid)      # fetched for this region's build
+        # made before the interior is built, and never a wrong colour when a scan is missing
+        self.assertLess(self.h.index("HalaTekstury(arena);"), self.h.index("ArenaInterior(pusty, null)"))
+        self.assertIn('if (!File.Exists(Tex + id + "/albedo.jpg")) { rep.notes.Add("brak tekstury " + id + " — " + nazwa + " zostaje gładkim kolorem"); return; }', self.h)
+
     def test_the_ring_s_ropes_follow_the_part(self):
         i = self.z.index("foreach (var l in czesc.GetComponentsInChildren<BraxLina>(true))")
         blok = self.z[i:i + 900]
