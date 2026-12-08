@@ -33,7 +33,8 @@ from kit import Siatka, UP, nrm
 
 OSM_STADION, OSM_TOR, OSM_BOISKO, OSM_MINI = "w181838623", "w1159341967", "w128463324", "w1159341968"
 OSM_TRYB_GL, OSM_TRYB_PN, OSM_TRYB_PLD = "w128527111", "w128463611", "w128527110"
-OSM_PARK = "w129806028"                    # budynek za łukiem pd.-wsch. — park maszyn
+OSM_PARK = "w129806028"
+PRZEDPOLA_PM = []           # plac z betonu przed boksami parku maszyn (osiedle.PRZEDPOLA)                    # budynek za łukiem pd.-wsch. — park maszyn
 # kształt toru (dopasowanie do OSM w1159341967, patrz wyżej)
 C0 = np.array([-631.857, 199.947]); OS_A = np.array([0.040682, -0.999172]); OS_B = np.array([-OS_A[1], OS_A[0]])
 HS, AE, BW = 33.0, 31.0, 37.96
@@ -164,6 +165,36 @@ def _odcinki(idx, n):
         if i != p + 1: out.append((a, p)); a = i
         p = i
     out.append((a, p)); return out
+
+
+def banda_dmuchana(S, Z, yz, brama):
+    """Dmuchana banda na łukach (obowiązkowa na torach PZM): poduszka ~1 m przed bandą, 1,5 m wysokości, zaokrąglona
+    od toru; segmenty po ~4 m w bieli i granacie. Kolizja jak banda."""
+    n = len(Z); P = Polygon([tuple(p) for p in Z]); c = np.array(P.centroid.coords[0])
+    prof = [(.95, 0.0), (1.02, .25), (1.0, 1.05), (.85, 1.38), (.55, 1.52), (0.0, 1.55)]
+    luk = [i for i in range(n) if _luk(lok(Z[i])[0]) > .55 and i not in brama]
+    s = 0.0
+    for i in luk:
+        j = (i + 1) % n
+        if j not in luk: continue
+        dIn = [nrm(c - Z[k]) for k in (i, j)]
+        m = "st_banda_dmuch_b" if int(s // 4.0) % 2 == 0 else "st_banda_dmuch_g"
+        for (d0, y0), (d1, y1) in zip(prof, prof[1:]):
+            A = np.array([Z[i][0] + dIn[0][0] * d0, yz[i] + y0, Z[i][1] + dIn[0][1] * d0])
+            B = np.array([Z[j][0] + dIn[1][0] * d0, yz[j] + y0, Z[j][1] + dIn[1][1] * d0])
+            C = np.array([Z[j][0] + dIn[1][0] * d1, yz[j] + y1, Z[j][1] + dIn[1][1] * d1])
+            D = np.array([Z[i][0] + dIn[0][0] * d1, yz[i] + y1, Z[i][1] + dIn[0][1] * d1])
+            S.quad("stadion_banda", m, A, B, C, D, kier=np.array([dIn[0][0], .6, dIn[0][1]]))
+        s += float(np.linalg.norm(Z[j] - Z[i]))
+    # czoła poduszki na końcach łuków
+    for (i0, i1) in _odcinki(luk, n):
+        for k, zn in ((i0, -1.0), ((i1 + 1) % n if (i1 + 1) % n in luk else i1, 1.0)):
+            t = Z[(k + 1) % n] - Z[k - 1]; t = t / np.linalg.norm(t) * zn; dI = nrm(c - Z[k])
+            pts = [np.array([Z[k][0] + dI[0] * d, yz[k] + y, Z[k][1] + dI[1] * d]) for d, y in [(0.0, 0.0)] + prof]
+            for q in range(1, len(pts) - 1):
+                S.tri_list("stadion_banda", "st_banda_dmuch_b", [pts[0], pts[q], pts[q + 1]], np.array([t[0], 0, t[1]]), np.array([dI[0], 0, dI[1]]),
+                           [(0, 0), (1, 0), (1, 1)], None, [0, 1, 2] if np.dot(np.cross(pts[q] - pts[0], pts[q + 1] - pts[0]), [t[0], 0, t[1]]) > 0 else [0, 2, 1])
+    return len(luk)
 
 
 def murawa(S, W, boisko_osm):
@@ -524,6 +555,7 @@ def zbuduj(d):
         while s_ < 2.6:
             brama.add(k % n); k2 = (k + kier_) % n; s_ += float(np.linalg.norm(Z[k2] - Z[k % n])); k = k2
     O = banda(S, Z, yz, brama)
+    opis["banda_dmuchana_odcinkow"] = banda_dmuchana(S, Z, yz, brama)
     boisko = Polygon(T[OSM_BOISKO]["linia"]).buffer(0) if OSM_BOISKO in T else None
     murawa(S, W, boisko)
     maszyna_startowa(S, W, Z, yz, start)
@@ -538,7 +570,7 @@ def zbuduj(d):
     TR = unary_union(tryb)
     # park maszyn na obrysie OSM w129806028 (za przejściem pd.-wsch., IMG_3943): boksy wzdłuż dłuższego boku, otwarte
     # w stronę stadionu; przed nimi plac z betonu, od placu do bramy w bandzie droga z ubitej ziemi
-    PM = Polygon(); PM_front = None
+    PM = Polygon(); PM_front = None; PRZEDPOLA_PM.clear()
     if OSM_PARK in B:
         c_, a_, L_, W_ = _prost(B[OSM_PARK]["poly"]); nn_ = np.array([-a_[1], a_[0]])
         if nn_ @ (C0 - c_) < 0: nn_ = -nn_                    # front (otwarta strona) do stadionu
@@ -551,6 +583,7 @@ def zbuduj(d):
         PM2 = park_maszyn(S, np.array([rog2[0], 0.0, rog2[1]]), -ex, -ez, n=nb, gl=gl, tylna=False)
         PM = unary_union([PM1, PM2])
         PM_front = (rog, rog + a_ * Lr, nn_)
+        PRZEDPOLA_PM.extend([(rog, rog + a_ * Lr, nn_, 10.0, "plac_beton"), (rog2, rog2 - a_ * Lr, -nn_, 8.0, "plac_beton")])
         opis["park_maszyn"] = {"boksow": 2 * nb, "dl_m": round(Lr, 1), "gl_boksu_m": round(gl, 1)}
     # maszty (IMG_3943: biało-czerwone, korona lamp) — w narożach i na osi łuków, poza trybunami
     maszty = []

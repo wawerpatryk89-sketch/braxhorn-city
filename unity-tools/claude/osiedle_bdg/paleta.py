@@ -982,6 +982,8 @@ P.update({
     "st_krzeslo_nieb": _LAK([40, 84, 160]), "st_krzeslo_szare": _LAK([150, 154, 160]),
     "st_banda_biala": _LAK([232, 232, 230], .5), "st_banda_granat": _LAK([28, 40, 82], .5), "st_banda_czerw": _LAK([190, 30, 38], .5),
     "st_banda_tyl": _LAK([200, 200, 198], .6),
+    "st_banda_dmuch_b": {"tex": "rough_linen", "m": 1.5, "kol": [226, 228, 230], "szorst": .7},   # dmuchana banda (PCV)
+    "st_banda_dmuch_g": {"tex": "rough_linen", "m": 1.5, "kol": [30, 46, 96], "szorst": .7},
     "st_bramka": _LAK([240, 240, 238], .4), "st_siatka": {"tex": None, "kol": [236, 236, 236], "szorst": .9, "przezr": .55},
     "st_tynk_klub": {"tex": "white_rough_plaster", "m": 2.5, "kol": [round(255 * x) for x in SREDNIE["white_rough_plaster"]], "szorst": .95},
     "st_dach_plaski": {"tex": "bitumen", "m": 4.0, "kol": [70, 70, 72], "szorst": 1.0},

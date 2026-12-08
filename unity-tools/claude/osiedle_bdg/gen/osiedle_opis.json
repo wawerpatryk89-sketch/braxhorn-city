@@ -284,6 +284,7 @@
    "nach_prosta": 0.04,
    "nach_luk": 0.065
   },
+  "banda_dmuchana_odcinkow": 317,
   "trybuna_glowna": {
    "rzedow": 15,
    "wys_m": 6.43,
@@ -313,7 +314,7 @@
    "dl_m": 147.9
   },
   "ogrodzenie_odcinkow": 1,
-  "trojkatow": 60966
+  "trojkatow": 64136
  },
  "inne": {
   "o0": {
@@ -981,14 +982,14 @@
  "teren": {
   "jezdnie": 58057,
   "parkingi": 28860,
-  "chodniki": 66668,
-  "trawa": 209491,
+  "chodniki": 66553,
+  "trawa": 209230,
   "boiska": 16026,
   "place_zabaw": 2272,
   "krawezniki": 3833,
   "boiska_asfalt": 720
  },
- "drzew": 968,
+ "drzew": 969,
  "latarni": 392,
  "wyposazenie": {
   "przystanki": 3,
@@ -1031,5 +1032,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1300285
+ "trojkatow": 1303464
 }
