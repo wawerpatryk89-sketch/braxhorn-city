@@ -18,11 +18,13 @@ public static class BraxChampionsInfrastructure
     // owner 8.12 22:03: the traffic signals (sygnalizacja_ulic.py) - a junction and the directions of travel of its approaches
     [Serializable] public sealed class SignalApproach { public float dx,dz; }
     [Serializable] public sealed class SignalJunction { public float x,z; public SignalApproach[] approaches; }
+    // owner 8.12 22:03: the road signs (znaki_ulic.py) - the pole's foot, where its face looks, the signs top down
+    [Serializable] public sealed class RoadSign { public float x,z,fx,fz; public string[] typy; }
     [Serializable] public sealed class Counts { public int metroStations,metroEntrances,metroTracks,tramTracks,tramPlatforms,busPlatforms,crossings,curbstones; }
     [Serializable] public sealed class Data
     {
         public string version;public float scaleK;public BraxChampionsFoundation.MeshData[] meshes;
-        public Station[] metroStations;public Label[] labels;public Lamp[] metroLights;public StreetLamp[] streetLamps;public SignalJunction[] signals;public Counts counts;
+        public Station[] metroStations;public Label[] labels;public Lamp[] metroLights;public StreetLamp[] streetLamps;public SignalJunction[] signals;public RoadSign[] roadSigns;public Counts counts;
     }
     public static readonly List<Transform> Stations=new List<Transform>();
     public static Data Generate()
@@ -77,6 +79,8 @@ public static class BraxChampionsInfrastructure
         else BraxChampionsFoundation.Optional("latarnie uliczne (świecą nocą)",()=>BraxChampionsLatarnieBudowa.Ulice(root,d.streetLamps));
         if(d.signals==null||d.signals.Length==0)BraxBuildQuality.Warn("DO POPRAWKI SYGNALIZACJA: Infrastructure.json bez skrzyżowań ze światłami (signals) - skrzyżowania bez świateł");
         else BraxChampionsFoundation.Optional("sygnalizacja świetlna skrzyżowań",()=>BraxChampionsSygnalizacja.Zbuduj(root,d.signals));
+        if(d.roadSigns==null||d.roadSigns.Length==0)BraxBuildQuality.Warn("DO POPRAWKI ZNAKI: Infrastructure.json bez znaków drogowych (roadSigns)");
+        else BraxChampionsFoundation.Optional("znaki drogowe (D-6 przy zebrach bez świateł, D-18 przy parkingach)",()=>RoadSigns(root,d.roadSigns));
         var template=BraxClaudeMetro.ChampionsStationTemplate();Stations.Clear();
         for(int i=0;i<d.metroStations.Length;i++)
         {
@@ -220,5 +224,23 @@ public static class BraxChampionsInfrastructure
         foreach(var f in root.GetComponentsInChildren<MeshFilter>(true))
             if(f.sharedMesh&&string.IsNullOrEmpty(AssetDatabase.GetAssetPath(f.sharedMesh)))
                 AssetDatabase.CreateAsset(f.sharedMesh,Out+"/MetroMeshes/mesh_"+(serial++).ToString("D4")+".asset");
+    }
+
+    // Owner 8.12.2026 22:03 ("znaki na ulicach"): the Polish road signs on the city's galvanised poles (BraxZnakiPL - the city
+    // R1's own builder, called as it is; its faces fetched by znaki_pl.py). A sign whose face is missing is not put up and is
+    // reported (DO POPRAWKI), the build goes on.
+    static void RoadSigns(Transform root,RoadSign[] znaki)
+    {
+        BraxZnakiPL.Zeruj();
+        var g=new GameObject("MIASTO MISTRZÓW | ZNAKI DROGOWE (owner 8.12)").transform;g.SetParent(root,false);
+        int postawione=0;
+        foreach(var z in znaki)
+        {
+            if(z.typy==null||z.typy.Length==0)continue;
+            var s=BraxZnakiPL.Slup(g,"Znak "+string.Join(" + ",z.typy)+" "+z.x.ToString("0")+","+z.z.ToString("0"),new Vector3(z.x,.16f,z.z)*K,new Vector3(z.fx,0f,z.fz),z.typy);
+            if(s)postawione++;
+        }
+        if(BraxZnakiPL.Brak>0)BraxBuildQuality.Warn("DO POPRAWKI ZNAKI: "+BraxZnakiPL.Raport()+" - brak wzoru (unity-tools/mistrzowie/znaki_pl.py), te znaki nie stoją");
+        Debug.Log("MISTRZOWIE_ZNAKI postawione="+postawione+" z "+znaki.Length+" | "+BraxZnakiPL.Raport());
     }
 }

@@ -529,6 +529,9 @@ jobs:
           # region (BraxChampionsZOsiedla). Not fatal: without them the park is not built - the city's lawn lies on its site
           # (DO POPRAWKI PARK_CENTRALNY in the log) and the city builds on.
           python3 unity-tools/claude/fetch_osiedle.py || echo "::warning::estate sources not fetched - Park Centralny not built, lawn on its site"
+          # Owner 8.12.2026 22:03 ("latarnie światła, znaki na ulicach"): the official Polish sign faces D-6 / D-18 (Wikimedia
+          # Commons, public domain) where BraxZnakiPL reads them. Not fatal: without them the signs are not put up (logged).
+          python3 unity-tools/mistrzowie/znaki_pl.py || echo "::warning::Polish road sign faces not fetched - no D-6 / D-18 signs"
       - name: Prepare durable Addressables content baseline mode
         if: ${{ inputs.etap != 'sceny' }}
         run: |
