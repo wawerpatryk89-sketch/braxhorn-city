@@ -451,6 +451,11 @@ public static class BraxGymBuild
         {
             // 9.11 (właściciel 17:42 „tak samo wyspa jak do niej płynę”): wczytanie 450 m przed obrysem (rejs ~30 s), nie 200 m;
             // z daleka zamiast samego terenu z ośmiokątem — uproszczona kopia całej wyspy (domki, drzewa, arena, teren) w materiałach oryginału
+            // 8.12 (właściciel 21:02–21:03: „duże obiekty wczytują się z zewnątrz bryły, a środek dopiero przy podejściu… tak jak sklep”;
+            // mechanika Miasta Mistrzów): WNĘTRZE marketu osiedla osobnym obszarem — przed kwadratami (środek wychodzi z budynku pierwszy);
+            // bryła marketu zostaje w swoim kwadracie i stoi od razu, wnętrze czyta się przy podejściu, jedno naraz (BraxObszary)
+            try{BraxClaudeObszary.Wnetrze(scene,"Market",BraxClaudeObszary.PoNazwach(scene,"SUPERMARKET BRAXHORN (w markecie osiedla Bydgoszcz)"),Generated);}
+            catch(Exception e){Debug.LogWarning("DO POPRAWKI: wnętrze marketu jako osobny obszar: "+e);}
             try{BraxClaudeObszary.Wydziel(scene,"BraxhornCity_Wyspa",BraxClaudeObszary.PoNazwach(scene,"CLAUDE wyspa*"),450f,600f,Generated,1.5f,150000);}
             catch(Exception e){Debug.LogWarning("DO POPRAWKI: wyspa jako osobny obszar: "+e);}
             try{BraxClaudeObszary.Wydziel(scene,"BraxhornCity_Nabrzeze",BraxClaudeObszary.PoNazwach(scene,"BRAXHORN PORT + BEACH [LIBRARY 3D UNITY6]","CLAUDE plaża*","CLAUDE las za plażą","CLAUDE stacja metra BRAXHORN NABRZEŻE"),45f,110f,Generated,.5f,120000);}

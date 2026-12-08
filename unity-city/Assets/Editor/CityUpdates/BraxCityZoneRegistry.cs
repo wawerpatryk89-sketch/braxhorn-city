@@ -13,6 +13,8 @@ public static class BraxCityZoneRegistry
 {
     public const string RegistryPath = "Assets/PlayableGenerated/miasto-strefy.json";
     static readonly Regex Sector = new Regex(@"^BraxhornCity_K_x(-?\d+)_z(-?\d+)$");
+    public const string InteriorPrefix = "BraxhornCity_KW_";
+    public static string InteriorSceneName(string nazwa) => InteriorPrefix + nazwa;
 
     [Serializable] class Dependency { public string path, guid, hash; }
     [Serializable] class Entry { public string address, scenePath, guid, hash; public Dependency[] dependencies; }
@@ -38,6 +40,9 @@ public static class BraxCityZoneRegistry
             case "BraxhornCity_Nabrzeze": return "miasto/scenes/port";
             case "BraxhornCity_Wyspa": return "miasto/scenes/wyspa";
         }
+        // 8.12: wnętrze dużego budynku jako osobny obszar (BraxClaudeObszary.Wnetrze) — scena BraxhornCity_KW_<nazwa>
+        if (name.StartsWith(InteriorPrefix, StringComparison.Ordinal) && name.Length > InteriorPrefix.Length)
+            return "miasto/scenes/wnetrza/" + name.Substring(InteriorPrefix.Length).ToLowerInvariant();
         var match = Sector.Match(name);
         if (match.Success) return "miasto/scenes/sektory/x" + match.Groups[1].Value + "_z" + match.Groups[2].Value;
         throw new InvalidOperationException("City scene has no stable update address: " + path);

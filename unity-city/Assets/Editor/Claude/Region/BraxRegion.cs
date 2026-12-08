@@ -135,6 +135,8 @@ public static class BraxRegion
         });
         // 16.11 (zasada OBRAZ — minimum Osiedle): słońce, otoczenie, mgła, kamera, przejście koloru (BraxR1Obraz)
         Step("obraz R1 wg zasady globalnej (słońce 1.24, otoczenie, mgła, bliska płaszczyzna 0.25, kolor 1.15/1.06)", () => BraxR1Obraz.Zastosuj(root));
+        // 8.12 (właściciel 21:01–21:03: mechanika rysowania jak Miasto Mistrzów): drobiazgi na warstwach 20/21 + sterownik lamp i luster
+        Step("wydajność R1 jak Mistrzowie: drobiazgi na warstwach 20/21, lampy w zasięgu, jedno żywe lustro", () => BraxR1WarstwyDrobne.Zastosuj(root));
         // Na końcu: przesunięcie głębi dla wszystkiego, co dobudowane (anty-migotanie).
         Step("anty-migotanie (offset głębi, trilinear)", () => BraxRegionFlicker.Apply(root));
 

@@ -16,6 +16,7 @@ using Object = UnityEngine.Object;
 public static class BraxZapisAssetu
 {
     public static int Kolizje, Zapisy, FolderyZPlikami;
+    public static int SiatkiZGestosciaUV, BledyGestosciUV;
     static readonly List<string> przyklady = new List<string>();
 
     static bool Zajeta(string path) =>
@@ -52,6 +53,15 @@ public static class BraxZapisAssetu
     public static string Utworz(Object obiekt, string path)
     {
         string p = Wolna(path);
+        // 8.12 (właściciel 21:04: „dawałeś tekstury na ścianę, tekstur nie widać tak naprawdę”): siatka zrobiona w kodzie nie ma
+        // policzonej gęstości UV, a tekstury miasta są strumieniowane (mipmapy wg odległości) — Unity nie umie wtedy policzyć
+        // potrzebnego poziomu i trzyma teksturę na najniższym dozwolonym (2048 → 512 px, rozmyte ściany). Liczymy gęstość UV
+        // każdej zapisywanej siatki (dokumentacja Unity: Mesh.RecalculateUVDistributionMetrics dla siatek z kodu).
+        if (obiekt is Mesh siatka && siatka.vertexCount > 0)
+        {
+            try { siatka.RecalculateUVDistributionMetrics(); SiatkiZGestosciaUV++; }
+            catch (Exception e) { if (BledyGestosciUV++ < 5) Debug.LogWarning("DO POPRAWKI: gęstość UV siatki " + siatka.name + ": " + e.Message); }
+        }
         AssetDatabase.CreateAsset(obiekt, p);
         Zapisy++;
         return p;

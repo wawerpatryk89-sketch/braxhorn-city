@@ -79,7 +79,7 @@ public static class BraxClaudeObszary
     /// <summary>Przenosi węzły do nowej sceny (dodatkowej), zapisuje ją i dopisuje obszar do BraxObszary. Zwraca ścieżkę sceny albo null.</summary>
     /// 9.11: zDalekaKomorka > 0 — przed przeniesieniem powstaje kopia z daleka (BraxClaudeZDaleka) w scenie głównej, widoczna, dopóki
     /// obszar nie jest wczytany (domyślnie 0 = bez kopii; osiedle bez zmian).
-    public static string Wydziel(Scene main, string nazwaSceny, List<Transform> wezly, float wczytaj, float zwolnij, string folder, float zDalekaKomorka = 0f, int zDalekaMaxTris = 100000)
+    public static string Wydziel(Scene main, string nazwaSceny, List<Transform> wezly, float wczytaj, float zwolnij, string folder, float zDalekaKomorka = 0f, int zDalekaMaxTris = 100000, bool wnetrze = false)
     {
         wezly = wezly.Where(t => t).ToList();
         if (wezly.Count == 0) { Debug.LogWarning("DO POPRAWKI: obszar " + nazwaSceny + " — nic do przeniesienia"); return null; }
@@ -115,6 +115,11 @@ public static class BraxClaudeObszary
                 if (mf.sharedMesh) for (int s = 0; s < mf.sharedMesh.subMeshCount; s++) tris += mf.sharedMesh.GetIndexCount(s) / 3;
             }
         }
+        // 8.12 (strażnik pamięci jak Miasto Mistrzów — BraxObszary): pamięć obszaru szacowana PRZED wczytaniem. Siatki obszaru
+        // (rozmiar w pamięci wg Unity, każda raz) + tekstury jego materiałów (rozmiar po kompresji Androida: 2048 px ASTC 6×6 ≈
+        // 0,45 bajta na piksel × 4/3 za mipmapy; strumieniowane wchodzą stopniowo, więc liczone w połowie). To szacunek — dziennik
+        // sesji pokazuje obok niego, ile obszar zajął naprawdę („8 obszar wczytany … liczone … MB”).
+        int kosztMb = KosztMb(wezly);
         // nazwy przed zamknięciem sceny obszaru (build 8: MissingReferenceException przy dzienniku po CloseScene)
         string nazwy = string.Join(", ", wezly.Take(12).Select(w => w.name));
         // 4) nowa scena, przeniesienie, zapis
@@ -135,14 +140,51 @@ public static class BraxClaudeObszary
             holder = g.AddComponent<BraxObszary>();
         }
         var lista = holder.obszary.ToList();
-        lista.Add(new BraxObszary.Obszar { scena = nazwaSceny, granice = gr, wczytaj = wczytaj, zwolnij = zwolnij });
+        lista.Add(new BraxObszary.Obszar { scena = nazwaSceny, granice = gr, wczytaj = wczytaj, zwolnij = zwolnij, wnetrze = wnetrze, kosztMb = kosztMb });
         holder.obszary = lista.ToArray();
         EditorUtility.SetDirty(holder);
         if (!EditorSceneManager.SaveScene(main)) throw new Exception("Ponowny zapis sceny głównej nieudany: " + main.path);
         Debug.Log("BRAXHORN_OBSZAR " + nazwaSceny + ": poddrzew " + wezly.Count + ", siatek " + rend + ", trójkątów " + tris +
                   ", granice " + gr.min.ToString("F0") + " … " + gr.max.ToString("F0") + ", wczytaj " + wczytaj + " m / zwolnij " + zwolnij + " m" +
+                  (wnetrze ? ", WNĘTRZE (jedno naraz)" : "") + ", pamięć liczona " + kosztMb + " MB" +
                   ", zostawione w scenie głównej " + zostawione + (krzyzMain || krzyzPart ? " — UWAGA: odwołania między scenami (wyzerowane przy zapisie)" : "") +
                   " | " + nazwy);
         return path;
+    }
+
+    /// <summary>8.12 — WNĘTRZE DUŻEGO BUDYNKU JAKO OSOBNY OBSZAR (właściciel 21:02–21:03: „duże obiekty wczytują się z zewnątrz
+    /// bryły, a środek dopiero przy podejściu… tak jak sklep”; Miasto Mistrzów: BraxChampionsPodzial.Wnetrze). Bryła budynku zostaje
+    /// w swoim kwadracie i jest widoczna z daleka; środek (podane węzły w całości) idzie do własnej sceny czytanej przy podejściu
+    /// (domyślnie 35) i zwalnianej 80 od niego, bez kopii z daleka. BraxObszary trzyma naraz jedno wnętrze. Wywołać PRZED
+    /// podziałem na kwadraty (środek wychodzi z budynku pierwszy). Zwraca ścieżkę sceny albo null.</summary>
+    public static string Wnetrze(Scene main, string nazwa, List<Transform> wezly, string folder, float wczytaj = 35f, float zwolnij = 80f)
+    {
+        return Wydziel(main, BraxCityZoneRegistry.InteriorSceneName(nazwa), wezly, wczytaj, zwolnij, folder, 0f, 0, true);
+    }
+
+    static int KosztMb(List<Transform> wezly)
+    {
+        long bajty = 0; var siatki = new HashSet<Mesh>(); var tekstury = new HashSet<Texture>();
+        foreach (var w in wezly)
+        {
+            if (!w) continue;
+            foreach (var mf in w.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.sharedMesh && siatki.Add(mf.sharedMesh)) bajty += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(mf.sharedMesh);
+            foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (smr.sharedMesh && siatki.Add(smr.sharedMesh)) bajty += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(smr.sharedMesh);
+            foreach (var r in w.GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (!m) continue;
+                    foreach (int id in m.GetTexturePropertyNameIDs())
+                    {
+                        var t = m.GetTexture(id);
+                        if (!t || !tekstury.Add(t)) continue;
+                        long px = (long)Mathf.Min(t.width, 2048) * Mathf.Min(t.height, 2048);
+                        bajty += px * 6 / 10 / 2;   // 0,45 B/px × 4/3 ≈ 0,6 B/px; połowa (strumieniowanie mipmap)
+                    }
+                }
+        }
+        return (int)Mathf.Max(1, bajty / (1024 * 1024));
     }
 }
