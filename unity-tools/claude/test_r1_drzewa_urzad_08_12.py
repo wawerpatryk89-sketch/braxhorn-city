@@ -206,7 +206,9 @@ class PaczkaDrzew(unittest.TestCase):
         man = json.loads((pk / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(k for k in man["pliki"] if k.endswith(".unitypackage")),
                          ["drzewa_Forst_Conifers_BOTD.unitypackage", "r3d_R3DWorks_Free_Riverside_Plants.unitypackage"])
-        for cz in man["czesci"]: self.assertTrue((pk / cz["name"]).exists(), cz["name"])
+        # części paczki: na dysku albo w indeksie gita (szybkie testy CI pobierają repo bez plików .cms — repo_pliki.w_repo)
+        from repo_pliki import w_repo
+        for cz in man["czesci"]: self.assertTrue(w_repo(pk / cz["name"]), cz["name"])
         # klucz do paczki: ten sam zaszyfrowany plik co w pozostałych paczkach (jeden certyfikat odbiorcy)
         wzor = R / "unity-city/Prywatne/braxhorn-sklep-banery-r1-01"
         self.assertEqual((pk / "recipient.pem.enc").read_bytes(), (wzor / "recipient.pem.enc").read_bytes())
