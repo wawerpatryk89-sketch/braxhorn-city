@@ -1,0 +1,61 @@
+{
+ "source": "właściciel 8.12.2026 23:49: 4 motory żużlowe i 4 kaski z Meshy (po 30 tys. trójkątów, tekstury 4K w oryginałach; do gry wersje 2K)",
+ "target": "bydgoszcz_zuzel",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_zuzel (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "8942d7198d9e49604edd19eef30923a11b4d54771bed1b5e6f37956731ff29b2",
+ "cmsSha256": "355cd238b178f4243f89980211e84cc9d59654639a563b5b4b7d745e9abc041c",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 94371840,
+   "sha256": "908da39017ca6d22498c20a0dd2fc7ffa112ed57e2baa71733d7be05c171a2e6"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 94371840,
+   "sha256": "eaa346ec8910f655a1413e8fcd3df4f3c088d026b54715646d21b15b6c4c6b82"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 94371840,
+   "sha256": "8a7226bbb79856fdeb4a4f7da4aba074a18b9c2b04c604cc025418cd10268c80"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 94371840,
+   "sha256": "2fb065758291f3aa938ae22994639f2a703aa999fecf6fec980a1320a34b0e0d"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 94371840,
+   "sha256": "b00ffaed2c7d003f6f9c5f2d9de358f6f7ea4365fcce35b841cf3e7b0ccb646b"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 7885381,
+   "sha256": "3fa6db2b66f9dd97a80e1f4ffd301fcecf7a5c77b5c8a4424db75433ee08cb6b"
+  }
+ ],
+ "files": {
+  "bydgoszcz_zuzel/kask_czerwony.glb": "76b7402fbf804f1f36f144ed01d703c282f88071130654f67be6f59a5dcac056",
+  "bydgoszcz_zuzel/kask_niebieski.glb": "804ff5135b1a4e1fd4981d06e3f38060ae791bd5f9242a75bc9c8f3913c14c40",
+  "bydgoszcz_zuzel/kask_pomaranczowy.glb": "73eded12767397d0d3479bb7d4b0d901c71b134dd1978badaf64d69bbf3b84bd",
+  "bydgoszcz_zuzel/kask_zielony.glb": "bf0723543b86d96dd79d7176b65c98b6dd8bbbd844966c926d2d75b933e4c34d",
+  "bydgoszcz_zuzel/katalog.json": "1ef46750559e23c8b0f0f7493a636600a26e44333e3dd8003573b6ca36e7c5c7",
+  "bydgoszcz_zuzel/motor_czerwony.glb": "b782da858b72a1359e2f19b983238f8816869224066c2e92cb795facbcef3b19",
+  "bydgoszcz_zuzel/motor_niebieski.glb": "d10a40cfc590da4dc321086dffb9e757ddd9e47a8629f1d6aa106d53d4633c63",
+  "bydgoszcz_zuzel/motor_zielony.glb": "04f9ae2ae435fdcd7944fcf4b8a470d9a384ba29eb546cea6a463de93542e195",
+  "bydgoszcz_zuzel/motor_zolty.glb": "0a86e858b605cacd52f7bdd17b91b37a2a8b494fd00986d05c16b61582cf59e1",
+  "oryginal/Meshy_AI_Blue_Bull_Motocross_Helmet_20261207_texture_remesh_tri.glb": "778345a1fe3e82a31a95d4e48a0a7538d19a752fcdf433ac6fd0989082c7a909",
+  "oryginal/Meshy_AI_Braxhorn_City_89_Motocross_Bike_20261208_texture_remesh_tri.glb": "4e0daad5678d6f10a8ec8e4a147fc742a0cdf511641ce2f006a48d9170ceed3b",
+  "oryginal/Meshy_AI_Braxhorn_City_Blue_Racer_20261208_texture_remesh_tri.glb": "9b8f5d09733219a65475b79e84273c6e6730740a58d395888668e86844840554",
+  "oryginal/Meshy_AI_Braxhorn_City_Racer_20261208_texture_remesh_tri.glb": "0422354cbb41351d43f855d3abe2474e4dc9c4389e508dde136344d693bf663b",
+  "oryginal/Meshy_AI_Braxhorn_City_Racer_20261208_texture_remesh_tri__1_.glb": "4b24cb387fadb201d86d617b29c27ce62a2e5e8862b6a1595e500676b67ee4f6",
+  "oryginal/Meshy_AI_Bull_Rush_Helmet_20261208_texture_remesh_tri.glb": "fa63737466548117b3d9c37691933f1d79566b275d90fd6ff1f184853e481176",
+  "oryginal/Meshy_AI_Bullstorm_Helmet_20261208_texture_remesh_tri.glb": "fd5a3afb33cfed93ea6cd95bda6f589de3148d839560194c24d7249f633924e9",
+  "oryginal/Meshy_AI_Neon_Bull_Rider_20261208_texture_remesh_tri.glb": "5a7f1ec9414e232007444427fdeb00ce98decb24147f94b47ec56ea49542281e",
+  "oryginal/spec.json": "0367d3bbc86bc623ebf85cfa744251825c258208b715ae8103b7b130d25dab6c"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
