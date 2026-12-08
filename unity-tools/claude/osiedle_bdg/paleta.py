@@ -332,6 +332,14 @@ P["cito_front"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 110, 64], "szo
 P["litery_kawa"] = {"tex": None, "kol": [244, 244, 240], "szorst": .5, "alfa": "litery_kawa.png"}
 P["drewno_sosna"] = {"tex": "weathered_brown_planks", "m": 1.2, "kol": [214, 168, 106], "szorst": .8}   # jasna sosna kawiarni (zdjęcia 20:33)
 P["zywoplot_donica"] = {"tex": None, "kol": [62, 104, 50], "szorst": .95}
+# 8.12 (właściciel 02:44: „market… lepiej wyglądać… tekstury są zjebane, trzeba to wymienić”): elewacja marketu ze skanów
+# Poly Haven zamiast pochodnej plyty_szare i gładkiej bieli — płyty elewacyjne z fugami (exterior_wall_cladding_03, kafel 2,5 m,
+# odcień ≤ ×1,2 średniej skanu), parter w przęsłach z tynku white_rough_plaster (stary, chropowaty, jak w mieście)
+_CLAD = [.677, .654, .607]
+for _k, _c in (("market_elewacja", [206, 202, 192]), ("market_plytki", [214, 196, 166]), ("market_bialy", [212, 210, 204])):
+    P[_k] = {"tex": "exterior_wall_cladding_03", "m": 2.5, "kol": [min(c_, round(255 * a_ * 1.2)) for c_, a_ in zip(_c, _CLAD)], "szorst": .8}
+SREDNIE["exterior_wall_cladding_03"] = _CLAD
+P["market_parter"] = {"tex": "white_rough_plaster", "m": 2.5, "kol": [196, 186, 168], "szorst": .95}
 P["market_lamele"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 176, 200], "szorst": .2, "nakl": "market_lamele.png"}
 P["market_pas_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 176, 200], "szorst": .2, "nakl": "market_pas_szkla.png"}
 for _k, _c in ((1, [22, 24, 30]), (2, [226, 232, 228]), (3, [244, 244, 240]), (4, [24, 70, 160]), (5, [24, 70, 160])):

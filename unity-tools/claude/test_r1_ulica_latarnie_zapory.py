@@ -107,7 +107,8 @@ class R1SupermarketAtParking(unittest.TestCase):
         self.assertIn("c = new Vector3(BraxRegionMiastoB.AX, y, frontZ)", body)
 
     def test_store_one_door_on_avenue_axis(self):
-        self.assertIn("static float WejscieX(bool lustro, int nr) => nr == 1 ? 0f :", self.SHOP)
+        self.assertIn("static float WejscieX(bool lustro, int nr) => nr == 1 ? wejscieM * K :", self.SHOP)
+        self.assertIn("wejscieM = 0f", self.SHOP)
         self.assertIn("xe = WejscieX(lustro, nr)", self.SHOP)
         self.assertIn("entryX = WejscieX(mirror, nr)", self.SHOP)
 
