@@ -538,7 +538,7 @@ def test_pierzeja_sklodowskiej_14_24_golden_dragon_wg_o147_o152():
     import sklodowskiej_16_24 as R
     d = O.wczytaj()
     b = {x["osm"]: x for x in d["budynki"]}
-    assert "w217962120" in b and "w217962140" in b and teren.OKNO.bounds[0] == -430
+    assert "w217962120" in b and "w217962140" in b and teren.OKNO.bounds[0] == teren.STADION_X0 == -768.0
     S, opis, obrys, kostka, trawa, modele, swiatla = R.pierzeja(b["w217962120"]["poly"])
     mats = {m for (_g, m) in S.dane()}
     for m in ("gd_baner", "gd_plakaty", "r14_furtka", "r14_krata", "r14_firana", "r14_onduline", "r14_wieza_cegla", "r14_klinkier",

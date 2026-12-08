@@ -23,6 +23,7 @@ SCIEZKI_ASFALT = {"w165842380": (-290.0, -125.0, 2.15)}     # OSM → (x od, x d
 BEZ_LINII = []        # wielokąty bez linii miejsc postojowych (budki na skraju parkingu) — wypełnia osiedle.py
 ASF_EXTRA = []        # asfaltowe chodniki i dojścia wg zdjęć (np. przed blokiem 38, o19) — wypełnia osiedle.py
 TRAWA_EXTRA = []      # pasy trawy przy ścianie zamiast opaski z kostki (blok 38, o19) — wypełnia osiedle.py
+WYLACZ = []           # 8.12: obrysy z własną nawierzchnią (stadion.py) — bez jezdni, chodników i boisk osiedla
 KOSTKA_EXTRA = []     # 30.11 (o133–o138, o141): ścieżki i dojścia z kostki przed klatkami bloków 32–40 wg zdjęć — wypełnia osiedle.py
 PLAC_KOSTKA = []      # 30.11 (o134): część placu przed garażami z kostki zamiast betonu — wypełnia osiedle.py
 SZESC_EXTRA = []      # 30.11 (o133): płyty sześciokątne (trylinka) na początku ścieżki przy szczycie bloku 34
@@ -49,7 +50,13 @@ POLUDNIE = Polygon([(POLUDNIE_X0, -254), (POLUDNIE_X1, -254), (POLUDNIE_X1, POLU
 # działka po starym sklepie (x −152…−100 j.) do z 151 j. to Aleja Północna miasta (BraxMiastoGranice.AlejaPnKoniecZ)
 ALEJA_MIASTA = box((-152 + 145.9) / 1.294, -400, (-100 + 145.9) / 1.294, (151.0 - 508.8) / 1.294)
 POLUDNIE = POLUDNIE.difference(ALEJA_MIASTA)
-OKNO = unary_union([box(-430, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250), POLUDNIE]).difference(ALEJA_MIASTA)
+# 8.12 (właściciel 7.12 18:18: „tam musisz zrobić tor żużlowy… park maszyn ma być, wszystko”; 8.12 03:02: „zabierz się za ten
+# stadion żużlowy”): pas STADIONU na zachód od Kurpińskiego — Stadion Polonii przy Sportowej (OSM w181838623) z otoczeniem do
+# Sportowej (x −768 m) i od Skłodowskiej (z −64 m); na północ od z 300 m (szew ze Starym Rynkiem) tylko na zachód od okna Rynku
+# (x −561,13 m = granica X0 −872 j. sprzed 8.12) — północny łuk trybun sięga z 315 m
+STADION_X0, STADION_Z0, STADION_Z1, RYNEK_X0 = -768.0, -64.0, 318.0, (-872 + 145.9) / 1.294
+STADION = unary_union([box(STADION_X0, STADION_Z0, -430, 300), box(STADION_X0, 300, RYNEK_X0, STADION_Z1)])
+OKNO = unary_union([box(-430, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250), POLUDNIE, STADION]).difference(ALEJA_MIASTA)
 Y_JEZDNIA, Y_CHODNIK, Y_TRAWA = 0.0, 0.12, 0.08
 
 
@@ -238,6 +245,10 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     if las is not None:                                    # za Wyszyńskiego las: bez ulic, chodników i placów
         JEZ = JEZ.difference(las); PARK = PARK.difference(las); POZIOM0 = POZIOM0.difference(las)
         CHOD = CHOD.difference(las); BOI = BOI.difference(las); ROW = ROW.difference(las)
+    if WYLACZ:                                             # 8.12: obrysy z własną nawierzchnią (stadion żużlowy, miniżużel)
+        W_ = unary_union(WYLACZ)
+        JEZ = JEZ.difference(W_); PARK = PARK.difference(W_); POZIOM0 = POZIOM0.difference(W_); PA = PA.difference(W_)
+        CHOD = CHOD.difference(W_); BOI = BOI.difference(W_); ROW = ROW.difference(W_); GLOW = GLOW.difference(W_)
     BA = [boisko(S, p) for p in boiska_asf]
     BOI_A = unary_union([x[0] for x in BA]).difference(POZIOM0).difference(bud) if BA else Polygon()
     CHOD = CHOD.difference(BOI_A); BOI = BOI.difference(BOI_A)

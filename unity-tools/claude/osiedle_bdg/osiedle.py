@@ -525,6 +525,11 @@ def wczytaj():
         if pol.exists():
             z_ = json.loads(pol.read_text(encoding="utf-8")); juz = {x["osm"] for k in ("budynki", "ulice", "tereny") for x in d[k]}
             for k in ("budynki", "ulice", "tereny"): d[k] += [x for x in z_[k] if x["osm"] not in juz]
+        # 8.12 (właściciel: tor żużlowy przy Sportowej): pas stadionu (teren.STADION) — tylko obiekty OSM nowe względem powyższych
+        sta = DANE.parent / "osiedle_osm_stadion.json"
+        if sta.exists():
+            z_ = json.loads(sta.read_text(encoding="utf-8")); juz = {x["osm"] for k in ("budynki", "ulice", "tereny") for x in d[k]}
+            for k in ("budynki", "ulice", "tereny"): d[k] += [x for x in z_[k] if x["osm"] not in juz]
         for b in d["budynki"]:
             b["poly"] = Polygon([tuple(p) for p in b["obrys"]]).buffer(0); b["pole_m2"] = round(b["poly"].area)
         for u in d["ulice"]: u["linia"] = [tuple(p) for p in u["linia"]]
@@ -1038,6 +1043,16 @@ if __name__ == "__main__":
     pas_pld_wyposazenie(d)
     for b in d["budynki"]:
         if b.get("nr") in WIEZOWCE and (b.get("ulica") or "").startswith("Marii"): MODELE.append(b["poly"])
+    # 8.12 (właściciel: tor żużlowy przy Sportowej, stadion.py): stadion przed pozostałymi budynkami — trybuny i park
+    # maszyn z obrysów OSM nie idą do ogólnego wzoru; ścieżki i schody z mapy w obrysie stadionu zastępuje stadion
+    import stadion
+    wyn_ = stadion.zbuduj(d)
+    if wyn_:
+        S_, opis["stadion"], obr_, wyl_, plac_ = wyn_
+        przenies(S_, D, "stadion", 0.0, 0.0, 0.0); MODELE.extend(obr_); teren.WYLACZ.append(wyl_)
+        if not plac_.is_empty: teren.KOSTKA_EXTRA.append(plac_)
+        d["ulice"] = [u for u in d["ulice"] if len(u["linia"]) < 2 or LineString(u["linia"]).intersection(wyl_).length < .5 * LineString(u["linia"]).length]
+        opis["stadion"]["trojkatow"] = trojkaty(S_)
     opis["inne"] = inne(d, D)
     opis["budki"] = budki_market(d, D)
     pkt_osm, _ = wyposazenie.osm()

@@ -115,7 +115,8 @@ public static class BraxRegionHoryzont
         {
             var obj = new List<(string, Bounds)>
             {
-                ("zachod", Bx(-3000f, BraxMiastoGranice.X0 - .3f, -120f, 400f, -3000f, 3000f)),
+                // 8.12: oryginał miasta wycinany jak dotąd na zachód od −872 (MiastoBX0) — X0 sięga dalej (pas stadionu osiedla)
+                ("zachod", Bx(-3000f, BraxMiastoGranice.MiastoBX0 - .3f, -120f, 400f, -3000f, 3000f)),
                 ("poludnie", Bx(BraxMiastoGranice.X0 - .3f, BraxMiastoGranice.BrzegPoludnie - .3f, -120f, 400f, -3000f, BraxMiastoGranice.Z0 - .3f)),
                 ("polnoc", Bx(BraxMiastoGranice.X0 - .3f, BraxMiastoGranice.BrzegPolnoc + 30f, -120f, 400f, BraxMiastoGranice.Z1 + .3f, 3000f)),
             };
@@ -552,7 +553,9 @@ public static class BraxRegionHoryzont
     {
         float d = Odl(x, z);
         float lad = BraxMiastoGranice.Brzeg(z) - x;                    // odległość od brzegu w głąb lądu
-        float zach = S01(0f, 160f, BraxMiastoGranice.X0 - x), pol = S01(0f, 160f, z - BraxMiastoGranice.Z1), polud = S01(0f, 160f, BraxMiastoGranice.Z0 - z);
+        // 8.12: zachodnie wzgórza od krawędzi miasta B (MiastoBX0), przy pasie stadionu osiedla od X0 (przejście 80 m)
+        float wPasie = S01(-80f, 0f, z - BraxMiastoGranice.StadionZ0) * S01(-80f, 0f, BraxMiastoGranice.StadionZ1 - z);
+        float zach = S01(0f, 160f, Mathf.Lerp(BraxMiastoGranice.MiastoBX0, BraxMiastoGranice.X0, wPasie) - x), pol = S01(0f, 160f, z - BraxMiastoGranice.Z1), polud = S01(0f, 160f, BraxMiastoGranice.Z0 - z);
         // wzgórza rosnące od granicy: łąka przy granicy, dalej zbocza (zachód i północ wyżej, południowy wschód nisko — do morza)
         float rzezba = (Mathf.PerlinNoise(x / 140f + 3.1f, z / 140f + 7.7f) - .35f) * 2f;
         float drob = (Mathf.PerlinNoise(x / 41f + 11f, z / 41f + 5f) - .5f);

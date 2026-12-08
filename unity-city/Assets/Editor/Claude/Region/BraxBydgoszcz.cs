@@ -199,7 +199,8 @@ public static class BraxBydgoszcz
         !(mat.StartsWith("okno") || mat.StartsWith("balustrada") || mat == "pcv" || mat == "opaska" || mat == "parapet" || mat == "stal" ||
           mat == "stal_balustrada" || mat == "rura_gaz" || mat == "linia_biala" || mat == "lampa" || mat == "tabliczka" || mat == "domofon" ||
           mat == "kratka" || mat == "obrobka" || mat == "szyba_drzwi" || mat == "szyba_piwnica" || mat.StartsWith("dj_") || mat == "kp_alu" ||   // kiosk Ruchu: daszek, zastrzały, półki — bez kolizji (bryła ma)
-          mat.StartsWith("ej_") || mat == "kub_folia" || mat.StartsWith("pz_ros_") || mat == "pw_kwiaty" || mat == "pw_bambus" || mat == "pw_trawa_ozd" || mat == "pw_drzewko");   // 1.12: karty roślin Rynku (pnie i donice mają kolizję)
+          mat.StartsWith("ej_") || mat == "kub_folia" || mat.StartsWith("pz_ros_") || mat == "pw_kwiaty" || mat == "pw_bambus" || mat == "pw_trawa_ozd" || mat == "pw_drzewko" ||   // 1.12: karty roślin Rynku (pnie i donice mają kolizję)
+          mat == "st_siatka");   // 8.12: siatka bramek na murawie stadionu żużlowego (słupki mają kolizję)
 
     /// <summary>Folder zasobów z rodzicami (AssetDatabase.CreateFolder + dysk). Build 45304516914 (24.11): CreateAsset w nieistniejącym
     /// ClaudeRegion/Bydgoszcz rzucił wyjątek na pierwszej siatce — osiedle i Stary Rynek nie weszły do świata.</summary>

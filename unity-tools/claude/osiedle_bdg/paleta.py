@@ -964,6 +964,39 @@ for _k, _v in P.items():
     if _k.startswith(RYNEK_ELEWACJE) and _v.get("tex") == "tynk_plamy":
         _v["tex"], _v["kol"] = _skan_elewacji(_k, _v); _v["m"] = 2.5
 
+# 8.12 — STADION ŻUŻLOWY (stadion.py, zdjęcia IMG_3941–3945): skany Poly Haven; nawierzchnia toru gravelly_sand (brązowy
+# żużel z drobnym kruszywem), pas obiegowy dirt_floor (jaśniejsza ubita ziemia), murawa grass004, beton trybun rough_concrete,
+# dach blacha_rabek (box_profile_metal_sheet), ściany parku maszyn corrugated_iron_02; malowana stal i plastik krzesełek — lakier_blacha
+SREDNIE.update({"gravelly_sand": [.572, .434, .299], "dirt_floor": [.715, .547, .391]})
+_LAK = lambda kol, sz=.45, met=0.0: {"tex": "lakier_blacha", "m": 2.0, "kol": kol, "szorst": sz, **({"metal": met} if met else {})}
+P.update({
+    "st_zuzel": {"tex": "gravelly_sand", "m": 3.0, "kol": [140, 106, 74], "szorst": 1.0},
+    "st_pas_ziemia": {"tex": "dirt_floor", "m": 3.0, "kol": [170, 140, 108], "szorst": 1.0},
+    "st_murawa": {"tex": "grass004", "m": 3.0, "kol": [84, 132, 52], "szorst": 1.0},
+    "st_linia_boiska": {"tex": "grass004", "m": 3.0, "kol": [226, 228, 220], "szorst": .9},
+    "st_linia_startu": {"tex": "gravelly_sand", "m": 3.0, "kol": [232, 230, 222], "szorst": .9},     # bielona linia startu (z kolizją)
+    "st_kraweznik": {"tex": BET, "m": 2.0, "kol": [236, 236, 232], "szorst": .8},
+    "st_beton_trybuny": {"tex": "rough_concrete", "m": 3.0, "kol": [172, 170, 162], "szorst": .95},
+    "st_schody": {"tex": "rough_concrete", "m": 3.0, "kol": [150, 148, 142], "szorst": .95},
+    "st_krzeslo_ziel": _LAK([34, 120, 64]), "st_krzeslo_biale": _LAK([228, 228, 226]), "st_krzeslo_czerw": _LAK([196, 30, 40]),
+    "st_krzeslo_nieb": _LAK([40, 84, 160]), "st_krzeslo_szare": _LAK([150, 154, 160]),
+    "st_banda_biala": _LAK([232, 232, 230], .5), "st_banda_granat": _LAK([28, 40, 82], .5), "st_banda_czerw": _LAK([190, 30, 38], .5),
+    "st_banda_tyl": _LAK([200, 200, 198], .6),
+    "st_bramka": _LAK([240, 240, 238], .4), "st_siatka": {"tex": None, "kol": [236, 236, 236], "szorst": .9, "przezr": .55},
+    "st_tynk_klub": {"tex": "white_rough_plaster", "m": 2.5, "kol": [round(255 * x) for x in SREDNIE["white_rough_plaster"]], "szorst": .95},
+    "st_dach_plaski": {"tex": "bitumen", "m": 4.0, "kol": [70, 70, 72], "szorst": 1.0},
+    "st_szklo": dict(P["market_szklo"]), "st_rama": _LAK([70, 74, 78], .4, .3),
+    "st_kratownica": _LAK([46, 128, 128], .4, .4),          # IMG_3945: kratownica w kolorze morskim
+    "st_dach": {"tex": "blacha_rabek", "m": 2.0, "kol": [178, 182, 184], "szorst": .5, "metal": .5},
+    "st_dach_spod": {"tex": "blacha_rabek", "m": 2.0, "kol": [120, 150, 150], "szorst": .6, "metal": .3},
+    "st_maszt_czerw": _LAK([200, 32, 40], .4, .2), "st_maszt_bialy": _LAK([236, 236, 234], .4, .2), "st_lampa_obud": _LAK([60, 62, 66], .4, .4),
+    "st_park_sciana": {"tex": "corrugated_iron_02", "m": 2.5, "kol": [196, 198, 200], "szorst": .5, "metal": .5},
+    "st_park_belka": _LAK([60, 62, 66], .4, .4), "st_park_posadzka": {"tex": BET, "m": 2.5, "kol": [150, 150, 148], "szorst": .9},
+    "st_stol": {"tex": "metal_plate", "m": 1.0, "kol": [120, 122, 126], "szorst": .4, "metal": .6},
+    "st_skrzynka": _LAK([200, 40, 36], .4, .3), "st_opona": {"tex": "rubber_tiles", "m": 1.0, "kol": [34, 34, 36], "szorst": .9},
+    "st_plot_nieb": _LAK([28, 84, 176], .45, .3), "st_plot_zolty": _LAK([236, 196, 30], .45, .3),   # IMG_3945
+})
+
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
 

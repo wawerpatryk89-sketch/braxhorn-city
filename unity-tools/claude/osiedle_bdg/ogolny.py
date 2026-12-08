@@ -836,10 +836,7 @@ def market_front(S, g, f, H, att, glowny=True, k_=0, P_obrys=None):
     for u in np.arange(3.0, L - 1.0, 6.0):                  # słupy podcienia: grafit (właściciel 20:25 — odróżnić od jasnej elewacji)
         S.rura(g, "slup_grafit", a + t * u + n * 2.7, a + t * u + n * 2.7 + UP * yk, .22, seg=16)
         S.rura(g, "stal_ocynk", a + t * u + n * 2.7 + UP * .12, a + t * u + n * 2.7 + UP * .42, .26, seg=16)   # stalowa stopa
-    for kk, u in enumerate(np.arange(2.5, L - 4.0, 6.8)):
-        p0 = a + t * u + n * .06 + UP * 4.62; w = 3.4
-        S.quad(g, "baner_%d" % ((kk + k_) % 4 + 1), p0, p0 + t * w, p0 + t * w + UP * .8, p0 + UP * .8, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=n)
-        S.box(g, "market_rama", p0 - t * .04 - n * .04 - UP * .04, t, UP, n, w + .08, .04, .08)
+    # 8.12 03:01 (właściciel: „kto ci kazał robić samochodziki, kwadraty… zakupy z dowozem”): bez rysowanych banerów
     for u in np.arange(2.0, L - 2.0, 1.6):
         S.rura(g, "slupek_zolty", a + t * u + n * 3.45, a + t * u + n * 3.45 + UP * .9, .08, seg=8)
 
@@ -926,15 +923,8 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
         for j in range(k_):
             c_ = o0 + (j + .5) * sz
             if i == 4 and j == 2: continue                              # m21: biała ściana przy „26” (wózki, skrzynka)
-            S.box(g, "market_bialy", P(c_ - .52, .95, .2), t, UP, n, 1.04, 1.2, .03, bez=("-z",))             # białe obramienie plakatu
-            S.quad(g, "plakat_%d" % ((i + j) % 3 + 1), P(c_ - .45, 1.02, .16), P(c_ + .45, 1.02, .16), P(c_ + .45, 2.08, .16), P(c_ - .45, 2.08, .16),
-                   uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
-    # --- banery nad parterem (m21: prawie na całe przęsło, +3,05…+5,15), listwy górna i dolna
-    for i, (o0, o1) in enumerate(U["przesla"]):
-        w = o1 - o0 - .1; h = 2.1; u0_ = o0 + .05; v0_ = 3.05
-        S.quad(g, "baner_f%d" % (i + 1), P(u0_, v0_, -.06), P(u0_ + w, v0_, -.06), P(u0_ + w, v0_ + h, -.06), P(u0_, v0_ + h, -.06),
-               uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
-        S.box(g, "market_rama", P(u0_ - .02, v0_ + h, -.02), t, UP, -n, w + .04, .04, .06)
+            # 8.12 03:01 (właściciel: „samochodziki, kwadraty… zakupy z dowozem”): bez rysowanych plakatów i banerów — gładki parter
+            pass
     # --- okna pasmowe piętra: ościeża, szkło, biała rama (5 kwater, nadświetle), parapet
     for (o0, o1) in okna:
         v0_, v1_ = OV0, OV1
@@ -1105,10 +1095,7 @@ def market_bok_zach(S, g, P, H, att):
     S.box(g, "slup_grafit", Q(u0, D - .05, Y - .02), t, UP, n, u1 - u0, .4, .08)
     for u in np.arange(u0 + 1.0, u1, 4.0):
         S.rura(g, "market_elewacja", Q(u, D - .3, .12), Q(u, D - .3, Y), .2, seg=16)
-    k = 0
-    for u in np.arange(u0 + 3.0, u1 - 4.0, 7.5):          # banery na piętrze
-        p0 = Q(u, .06, 5.4); w = 4.2
-        S.quad(g, "baner_%d" % (k % 4 + 1), p0, p0 + t * w, p0 + t * w + UP * 1.6, p0 + UP * 1.6, uv1=[(1, 0), (0, 0), (0, 1), (1, 1)], kier=n); k += 1
+    # 8.12 03:01 (właściciel): bez rysowanych banerów na piętrze
     um = u0 + (u1 - u0) * .35                             # paczkomat pod podcieniem, plecami do ściany
     S.box(g, "paczkomat", Q(um, .05, .12), t, UP, n, 3.2, 1.9, .65)
     S.box(g, "slupek_zolty", Q(um, .06, 1.6), t, UP, n, 3.2, .35, .65)

@@ -262,12 +262,58 @@
    "kat": -92.85,
    "trojkatow": 566
   },
-  "garaze_135": {
+  "pawilon_156": {
+   "L": 17.27,
+   "W": 6.6,
+   "kat": 154.98,
+   "trojkatow": 356
+  },
+  "garaze_165": {
    "L": 42.34,
    "W": 6.0,
    "kat": 14.05,
    "trojkatow": 412
   }
+ },
+ "stadion": {
+  "zrodla": "OSM w181838623, w1159341967, w128463324, trybuny w128527111/w128463611/w128527110; ZDJ IMG_3941–3945",
+  "tor": {
+   "dl_wewn_m": 349.2,
+   "szer_prosta": 13.0,
+   "szer_luk": 17.0,
+   "nach_prosta": 0.04,
+   "nach_luk": 0.065
+  },
+  "trybuna_glowna": {
+   "rzedow": 15,
+   "wys_m": 6.43,
+   "budynek": {
+    "dl": 55.3,
+    "gl": 15.0,
+    "wys": 7.800000000000001,
+    "pawilon_y": 7.8,
+    "dach_y": 15.5
+   }
+  },
+  "trybuna_pn_wsch": {
+   "rzedow": 17,
+   "wys_m": 7.27
+  },
+  "trybuna_pld": {
+   "rzedow": 16,
+   "wys_m": 6.85
+  },
+  "park_maszyn": {
+   "boksow": 18,
+   "dl_m": 28.8,
+   "gl_boksu_m": 5.9
+  },
+  "masztow": 6,
+  "minizuzel": {
+   "dl_m": 147.9
+  },
+  "ogrodzenie_odcinkow": 1,
+  "trojkatow": 60966
  },
  "inne": {
   "o0": {
@@ -280,7 +326,7 @@
    "nazwa": "E.Leclerc",
    "kond": 2,
    "zrodlo": "ZDJ IMG_1577 (front od Skłodowskiej: witryny pasażu w parterze, pas okien piętra) i IMG_1730 (tył: biała hala, niebieski pas); bez nazwy i logo (decyzja 16:49)",
-   "trojkatow": 9374
+   "trojkatow": 9138
   },
   "o2": {
    "nazwa": "",
@@ -648,6 +694,12 @@
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 4632
   },
+  "o102": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 19856
+  },
   "o103": {
    "nazwa": "Marii Skłodowskiej-Curie 1",
    "kond": 2,
@@ -690,11 +742,23 @@
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 6426
   },
+  "o115": {
+   "nazwa": "Marii Skłodowskiej-Curie 8",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 7824
+  },
   "o116": {
    "nazwa": "Żabka",
    "kond": 1,
    "zrodlo": "ZAL 1 p. (brak zdjęcia)",
    "trojkatow": 1332
+  },
+  "o117": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 8134
   },
   "o118": {
    "nazwa": "Karola Kurpińskiego 3",
@@ -756,7 +820,157 @@
    "zrodlo": "ZDJ p38, p39: narożnik, 3 kond., oliwkowo-kremowy",
    "trojkatow": 4514
   },
-  "o134": {
+  "o138": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 5288
+  },
+  "o139": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4960
+  },
+  "o140": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1644
+  },
+  "o141": {
+   "nazwa": "Sportowa 2",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 6049
+  },
+  "o142": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 852
+  },
+  "o143": {
+   "nazwa": "Fryderyka Chopina 26a",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1012
+  },
+  "o144": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 4388
+  },
+  "o145": {
+   "nazwa": "Fryderyka Chopina 28",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1321
+  },
+  "o146": {
+   "nazwa": "Stanisława Moniuszki 7",
+   "kond": 2,
+   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
+   "trojkatow": 3428
+  },
+  "o147": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1244
+  },
+  "o148": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 848
+  },
+  "o149": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1164
+  },
+  "o150": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1492
+  },
+  "o151": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1172
+  },
+  "o152": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1256
+  },
+  "o153": {
+   "nazwa": "MUNGO CLUB",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1332
+  },
+  "o154": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
+   "trojkatow": 1012
+  },
+  "o155": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "OSM 1 p.",
+   "trojkatow": 1012
+  },
+  "o157": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "OSM 1 p.",
+   "trojkatow": 764
+  },
+  "o158": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "OSM 2 p.",
+   "trojkatow": 1348
+  },
+  "o159": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "OSM 1 p.",
+   "trojkatow": 993
+  },
+  "o160": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "OSM 1 p.",
+   "trojkatow": 844
+  },
+  "o161": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "OSM 1 p.",
+   "trojkatow": 772
+  },
+  "o162": {
+   "nazwa": "",
+   "kond": 1,
+   "zrodlo": "OSM 1 p.",
+   "trojkatow": 932
+  },
+  "o163": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "OSM 2 p.",
+   "trojkatow": 1820
+  },
+  "o164": {
    "nazwa": "",
    "kond": 2,
    "zrodlo": "ZDJ p38, p39: przybudówka z różowej cegły, 2 kond.",
@@ -765,17 +979,17 @@
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 44869,
-  "parkingi": 24278,
-  "chodniki": 52020,
-  "trawa": 172130,
-  "boiska": 4254,
+  "jezdnie": 58057,
+  "parkingi": 28860,
+  "chodniki": 66668,
+  "trawa": 209491,
+  "boiska": 16026,
   "place_zabaw": 2272,
-  "krawezniki": 2965,
+  "krawezniki": 3833,
   "boiska_asfalt": 720
  },
- "drzew": 822,
- "latarni": 323,
+ "drzew": 968,
+ "latarni": 392,
  "wyposazenie": {
   "przystanki": 3,
   "sygnalizacje": 10,
@@ -784,12 +998,12 @@
   "szlabany": 7,
   "kontenery": 3,
   "paczkomaty": 7,
-  "ploty": 68,
+  "ploty": 70,
   "zywoploty_na_plot": 20,
   "slupki": 3,
   "ploty_szpital": 15,
   "wiaty_smietnikowe": 1,
-  "latarnie": 324,
+  "latarnie": 393,
   "pojemniki_odziez": 2,
   "murek_cegla_p8": 5,
   "zywoplot_p8": 5,
@@ -817,5 +1031,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1136939
+ "trojkatow": 1300285
 }

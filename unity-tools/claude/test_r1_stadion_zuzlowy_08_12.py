@@ -1,0 +1,81 @@
+"""MIASTO R1 — stadion żużlowy przy Sportowej (8.12.2026): okno osiedla, granice gry, tor 348 m, tekstury ze skanów."""
+import importlib.util
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BDG = ROOT / "unity-tools/claude/osiedle_bdg"
+GRANICE = ROOT / "unity-city/Assets/Claude/Runtime/BraxMiastoGranice.cs"
+MA_GEO = all(importlib.util.find_spec(m) is not None for m in ("numpy", "shapely"))
+
+
+class GraniceGry(unittest.TestCase):
+    def test_x0_do_sportowej_a_miasto_b_bez_zmian(self):
+        g = GRANICE.read_text(encoding="utf-8")
+        self.assertIn("public const float X0 = -1139.7f;", g)
+        self.assertIn("public const float MiastoBX0 = -872f;", g)
+        self.assertIn("StadionZ0 = 425.98f, StadionZ1 = 920.29f", g)
+        # poza pasem stadionu na zachód od miasta B i Starego Rynku — teren za granicą
+        for r in ("Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, StadionZ0)", "Rect.MinMaxRect(X0, Z0, MiastoBX0, 156f)",
+                  "Rect.MinMaxRect(X0, StadionZ1, MiastoBX0, Z1)"):
+            self.assertIn(r, g)
+        self.assertAlmostEqual(-145.9 - 768 * 1.294, -1139.7, places=1)
+        self.assertAlmostEqual(508.8 - 64 * 1.294, 425.98, places=2)
+        self.assertAlmostEqual(508.8 + 318 * 1.294, 920.29, places=2)
+
+    def test_oryginal_miasta_wycinany_od_miasta_b(self):
+        h = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxRegionHoryzont.cs").read_text(encoding="utf-8")
+        self.assertIn('("zachod", Bx(-3000f, BraxMiastoGranice.MiastoBX0 - .3f', h)
+
+
+class Paleta(unittest.TestCase):
+    def test_tekstury_toru_ze_skanow(self):
+        sys.path.insert(0, str(BDG))
+        import paleta
+        self.assertEqual(paleta.P["st_zuzel"]["tex"], "gravelly_sand")
+        self.assertEqual(paleta.P["st_pas_ziemia"]["tex"], "dirt_floor")
+        for k, v in paleta.P.items():
+            if k.startswith("st_") and k != "st_siatka" and k != "st_szklo":
+                self.assertTrue(v.get("tex"), k)
+        f = (ROOT / "unity-tools/claude/fetch_region.py").read_text(encoding="utf-8")
+        self.assertIn('"gravelly_sand", "dirt_floor"', f)
+
+    def test_bez_rysowanych_banerow_marketu(self):
+        o = (BDG / "ogolny.py").read_text(encoding="utf-8")
+        for s in ('"baner_f%d"', '"plakat_%d"', '"baner_%d"'):
+            self.assertNotIn(s, o)
+
+
+@unittest.skipUnless(MA_GEO, "brak numpy/shapely")
+class Tor(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(BDG))
+
+    def test_okno_obejmuje_stadion(self):
+        import teren
+        from shapely.geometry import Point
+        self.assertEqual(teren.OKNO.bounds[0], -768.0)
+        for p in ((-631.9, 199.9), (-715.0, 195.0), (-640.0, 312.0), (-516.0, 252.0)):
+            self.assertTrue(teren.OKNO.contains(Point(*p)), p)
+        self.assertFalse(teren.OKNO.contains(Point(-500.0, 310.0)))          # Stary Rynek (szew z 300 m)
+
+    def test_tor_348_m_z_nachyleniem(self):
+        import stadion
+        from shapely.geometry import Polygon
+        W, Z, yz = stadion.tor_pierscienie()
+        self.assertAlmostEqual(Polygon([tuple(p) for p in W]).length, 348.0, delta=3.0)
+        self.assertLessEqual(yz.max(), stadion.Y_TOR + 17 * .065 + 1e-6)
+        self.assertGreaterEqual(yz.min(), stadion.Y_TOR + 13 * .04 - 1e-6)
+
+    def test_dane_osm_stadionu(self):
+        d = json.loads((BDG / "dane/osiedle_osm_stadion.json").read_text(encoding="utf-8"))
+        ids = {x["osm"] for k in ("budynki", "ulice", "tereny") for x in d[k]}
+        for i in ("w181838623", "w1159341967", "w128527111", "w128463611", "w128527110", "w129806028"):
+            self.assertIn(i, ids)
+        self.assertIn("ODbL", d["zrodlo"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -216,11 +216,11 @@ def test_stary_rynek_podpiety_do_gry():
     assert "PunktZerowyRynku = new Vector2(%sf, %sf)" % (gx, gz) in cs and 'rynek_bdg/gen/rynek.bin' in cs and "Wczytaj(cityRoot, PlikRynku" in cs
     gr = (R / "unity-city/Assets/Claude/Runtime/BraxMiastoGranice.cs").read_text(encoding="utf-8")
     liczba = lambda nazwa: float(re.search(r"\b%s = (-?[\d.]+)f" % nazwa, gr).group(1))
-    assert abs(liczba("X0") - (gx - 420 * K)) < .1                        # zachodnia krawędź okna = granica miasta
+    assert abs(liczba("MiastoBX0") - (gx - 420 * K)) < .1                 # zachodnia krawędź okna = granica miasta B (8.12: X0 dalej — stadion)
     assert abs(liczba("RynekX1") - (gx + 160 * K)) < .1
     assert abs(liczba("Z1") - (gz + 160 * K)) < .1                        # północ okna = nowa granica
     assert abs(liczba("Z1Osiedla") - (508.8 + 300 * K)) < .1               # szew = północ okna osiedla
-    assert "Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla)" in gr
+    assert "Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, StadionZ0)" in gr     # 8.12: od StadionZ0 na północ pas stadionu
     # 2.12 (właściciel 02:20: „aż do drugiego mostu”): pas wzdłuż Brdy do Mostu Bernardyńskiego — te same prostokąty
     # w generatorze (rynek.PAS_WSCH) i w granicach gry (wycięcia dookoła pasu), Brda za granicą do morza
     for nazwa, wart in (("PasWschX1", gx + 310 * K), ("PasWschXSchodek", gx + 225 * K), ("PasWschZ0", gz - 360 * K), ("PasWschPdX1", gx + 240 * K),

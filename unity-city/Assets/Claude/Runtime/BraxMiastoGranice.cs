@@ -11,7 +11,10 @@ public static class BraxMiastoGranice
 {
     // ---- prostokąt grywalny (ląd + akwen zatoki) — ETAP 1 rozbudowy (B, 2.11: rondo (−126, 28.5), Aleja Północna i Południowa) ----
     // Rozbudowa w kolejnych etapach zmienia TYLKO te liczby i wycięcia (reszta horyzontu przelicza się sama).
-    public const float X0 = -872f;   // zachód (nowe dzielnice ze Sketchfaba, 2.11): za placem ATLANTY na zamknięciu Alei Centralnej — wcześniej −264 (ETAP 2), −162
+    // 8.12 (MIASTO R1, właściciel: tor żużlowy przy Sportowej): zachód −1139,7 = pas stadionu osiedla (osiedle_bdg teren.STADION,
+    // x −768 m × K + (−145,9)); miasto B i Stary Rynek dalej kończą się na MiastoBX0 (−872) — reszta pasu to wycięcia niżej
+    public const float X0 = -1139.7f;
+    public const float MiastoBX0 = -872f;   // zachód miasta B (nowe dzielnice ze Sketchfaba, 2.11): za placem ATLANTY na zamknięciu Alei Centralnej — wcześniej −264 (ETAP 2), −162; do 8.12 = X0
     public const float X1 = 170f;    // wschód: za cyplem plaży (do 150) i mariną (do 166); dalej otwarte morze (wyspa = obszar nabrzeża)
     public const float Z0 = -85.45f; // południe: tył muru portalu tunelu na końcu Alei Południowej (lico portalu z = −84)
     public const float Z1 = 1688.39f; // północ (24.11, MIASTO R1; 2.12 +97,05 j. — Rynek odsunięty od szpitala o 75 m): za Starym Rynkiem (okno Rynku do z 1591,3); wcześniej 900 — za osiedlem, 180 — za lasem za plażą
@@ -19,7 +22,10 @@ public static class BraxMiastoGranice
     // 30.11 (właściciel, o153: obszar 1:1 do ul. Kurpińskiego): zachód okna osiedla −430 m → −145,9 − 430 × 1,294 = −702,3 (było −320 m, −560)
     public const float OsiedleX0 = -702.3f, OsiedleX1 = 150f;   // osiedle bydgoskie: zachód (okno −430 m) i brzeg morza (x 150)
     public const float Z1Osiedla = 897f; // szew osiedle / Stary Rynek: północna krawędź okna osiedla (508,8 + 300 m × K)
-    // Stary Rynek, Mostowa, Focha, Brda (24.11, BraxBydgoszcz: rynek_bdg) — od szwu z osiedlem do Z1, od X0 do RynekX1
+    // 8.12: pas stadionu żużlowego (Stadion Polonii, ul. Sportowa 2) — od Sportowej (x −768 m) do zachodniej krawędzi osiedla,
+    // od Skłodowskiej (z −64 m) do szwu ze Starym Rynkiem; na zachód od okna Rynku (x < MiastoBX0) do z 318 m (łuk trybun)
+    public const float StadionZ0 = 425.98f, StadionZ1 = 920.29f;
+    // Stary Rynek, Mostowa, Focha, Brda (24.11, BraxBydgoszcz: rynek_bdg) — od szwu z osiedlem do Z1, od MiastoBX0 do RynekX1
     // (okno −420…160 m × K od punktu zerowego x −328,5); na wschód od niego, na północ od osiedla — teren za granicą.
     public const float RynekX1 = -121.5f;
     // 2.12 (MIASTO R1, właściciel 02:20: „aż do drugiego mostu… za mostem zakończ to ładnie, woda ma wpływać do morza”):
@@ -76,7 +82,9 @@ public static class BraxMiastoGranice
         // 23.11 (osiedle bydgoskie na północ od miasta): las miasta tylko do dawnej krawędzi z 180; działka po starym sklepie
         // (x −152…−100) od z 162 to wjazd 1 na osiedle (siatka osiedla); na zachód od osiedla i na wschód od brzegu — teren za granicą
         // 30.11: pasy lasu x −262…−152 i −100…−40 (z 126…180) i część x OsiedlePoludnieX0…−262 (z 156…180) są osiedlem
-        Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta), Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, Z1Osiedla),
+        Rect.MinMaxRect(X0, 156f, OsiedlePoludnieX0, Z1Miasta), Rect.MinMaxRect(X0, Z1Miasta, OsiedleX0, StadionZ0),
+        // 8.12: na zachód od miasta B (do MiastoBX0) i na zachód od Starego Rynku za łukiem stadionu — teren za granicą
+        Rect.MinMaxRect(X0, Z0, MiastoBX0, 156f), Rect.MinMaxRect(X0, StadionZ1, MiastoBX0, Z1),
         // 8.12: pas x OsiedleX1…X1 z wnęką na Rondo Jagiellonów (do PasRondoX1)
         Rect.MinMaxRect(OsiedleX1, Z1Miasta, X1, PasWschZ1), Rect.MinMaxRect(PasRondoX1, PasWschZ1, X1, PasRondoZ1), Rect.MinMaxRect(OsiedleX1, PasRondoZ1, X1, Z1),
         // 2.12: na wschód od Rynku teren za granicą poza pasem wzdłuż Brdy (PasWsch…)
