@@ -173,20 +173,35 @@ public static class BraxChampionsLasKladow
     }
 
     // ---------------------------------------------------------------- the build
+    /// <summary>8.12 (owner 21:40: "na stajni są blade te drzewa. Nie masz to poprawić, kurwa. Nie mają być blade te drzewa. Mają
+    /// wyglądać normalnie"): the cards' needles are dark (the atlas: sRGB 53,57,34), but the city shader added its broad SKY
+    /// REFLECTION and the sun's sheen on top of them - normals up-tilted to light the crown, so a blue-grey sky glaze over the
+    /// whole tree: grey-green, saturation .12 (worked through the shader's own formulas: unity-tools/mistrzowie/
+    /// test_las_kolor_20261208.py). Needles do not mirror the sky: no broad reflection, fully rough (no sun sheen), a little
+    /// greener (the scans' olive) - the same trees, saturation .30, the crowns' light and shade kept.</summary>
+    public const float LasOdbicie = 0f, LasSzorstkosc = 1f;
+    public static readonly Color LasBarwa = new Color(.94f, 1f, .86f);
+    static Material wspolny;
+    /// <summary>The forest's one material for every forest of the region (the track's, the station's): made once per build
+    /// (a second Material() would delete the asset the first forest already uses).</summary>
+    public static Material Wspolny() => wspolny ? wspolny : (wspolny = Material());
+
     public static Material Material()
     {
         var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Atlas);
         // without its atlas the forest is left out and said so - the track itself is built all the same
         if (!tex) { Debug.LogWarning("DO POPRAWKI MISTRZOWIE_TOR_KLADOW_LAS no atlas " + Atlas + " (unity-tools/mistrzowie/las): no forest"); return null; }
         var m = new Material(Shader.Find(BraxCityMaterials.ShaderName)) { name = "tor kładów las (karty drzew Poly Haven)", enableInstancing = true };
-        m.mainTexture = tex; m.SetColor("_Color", Color.white);
-        m.SetFloat("_VertexTint", 1f); m.SetFloat("_Metallic", 0f); m.SetFloat("_Roughness", .88f);
+        m.mainTexture = tex; m.SetColor("_Color", LasBarwa);
+        m.SetFloat("_VertexTint", 1f); m.SetFloat("_Metallic", 0f); m.SetFloat("_Roughness", LasSzorstkosc);
+        m.SetFloat("_ReflectionStrength", LasOdbicie);
         m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", .5f); m.SetFloat("_Cull", 0f);
         m.SetOverrideTag("RenderType", "TransparentCutout"); m.renderQueue = 2450;
         Directory.CreateDirectory(Out + "/Materials");
         string path = Out + "/Materials/tor_kladow_las.mat";
         if (AssetDatabase.LoadAssetAtPath<Material>(path)) AssetDatabase.DeleteAsset(path);
         AssetDatabase.CreateAsset(m, path);
+        wspolny = m;
         return m;
     }
 
@@ -195,7 +210,7 @@ public static class BraxChampionsLasKladow
     /// <summary>The forest under the track's group: one mesh per 60 m square, the trunks' capsules with it.</summary>
     public static void Zbuduj(Transform g)
     {
-        var mat = Material(); if (!mat) return;
+        var mat = Wspolny(); if (!mat) return;
         Directory.CreateDirectory(Folder);
         var lista = new List<Drzewo>(Drzewa()); lista.AddRange(Dodatkowe);
         var paczki = new SortedDictionary<long, Paczka>();

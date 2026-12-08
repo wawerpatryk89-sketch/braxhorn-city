@@ -103,7 +103,7 @@ class Miejsce(unittest.TestCase):
             if axis == "x" and sz == 330:
                 self.assertTrue(sx < x - 40 or sx > x + w + 40, (sx, sz))
         ground = (ROOT / "unity-tools/mistrzowie/legacy_foundation.py").read_text(encoding="utf-8")
-        self.assertIn("PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES]", ground)          # + Arena 2 (plot A2), 7.12
+        self.assertIn("PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES]", ground)          # + Arena 2 (plot A2), 7.12
 
     def test_levels_and_never_a_hole(self):
         self.assertIn("float top = (Przesuniecie.y + BraxClaudeOsiedle.StacjaAsfalt) / K;", CITY)

@@ -24,7 +24,8 @@ from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from layout import X_ROADS, Z_ROADS, METRO  # noqa: E402
+from layout import X_ROADS, Z_ROADS, METRO, LAS_DWORCA_SITE  # noqa: E402
+from promenade_layout import PAVILIONS, ZONES, ZONE_RECTS, ZONE_PATHS, PARKING_RECTS, DINING, DINING_W, DINING_D, DZIALKI_ZA_BUDKAMI  # noqa: E402
 
 PLAN = {b["id"]: b for b in json.loads((HERE / "plan_inventory.json").read_text(encoding="utf-8"))["buildings"]}
 
@@ -76,8 +77,16 @@ SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exterio
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las
 BUNKIER = (-445, -379, 797, 827)                                                                # BraxChampionsBunkier: hala pod ziemią
 WILLE = [("WILLA\nWZGÓRZE", (470, 830, 1000, 1400)), ("WILLA\nWYSPA", (572, 852, -780, -510)), ("WILLA\nNABRZEŻE", (1200, 1350, -215, 60))]
-WOLNE = ["H1", "H2", "H3", "H4", "DB", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]
-REGION = (0, 1200, -110, 1000)                                                                  # land of the street grid (the quay z -150)
+WOLNE = ["H1", "H2", "H3", "H4", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]      # 8.12: DB is the forest now
+REGION = (0, 1200, -120, 1000)                                                                  # land of the street grid (the promenade z -150..-120)
+# 8.12 (owner 21:39 "Za promenadą dokładnie, przed drogą są kurwa działki. Jakieś kawiarnie czy coś, a tego u Ciebie nie
+# widzę"): the strip between the promenade and road Z-70 - the kiosks K1-K12, the dining islands, the five recreation
+# zones, the two car parks (promenade_layout) and the four reserved plots behind the kiosks (free)
+ZA_BUDKAMI = [("ZA BUDKAMI %d" % (i + 1), (x, x + w, z, z + d)) for i, (x, z, w, d) in enumerate(DZIALKI_ZA_BUDKAMI)]
+STREFY = {"STREFA_RELAKSU": "relaks", "PLAC_FONTANNA_ZACHOD": "fontanna", "SILOWNIA_PLENEROWA": "siłownia", "PLAC_FONTANNA_SRODEK": "fontanna", "PLAC_ZABAW": "plac zabaw"}
+# 8.12 (owner 21:40-21:43): the forest between the station and the park, its paths and the clearing (BraxChampionsLasDworca)
+LAS_DWORCA = (LAS_DWORCA_SITE[0], LAS_DWORCA_SITE[0] + LAS_DWORCA_SITE[2], LAS_DWORCA_SITE[1], LAS_DWORCA_SITE[1] + LAS_DWORCA_SITE[3])
+POLANA = (318.0, 240.0, 12.0)
 
 KOL = dict(morze="#8cc0cf", lad="#e9efe2", ulica="#8a9296", teren="#bfe3b4", budynek="#2f8f4e", skorupa="#e09b3d", wolne="#ffffff",
            las="#9fc79a", plaza="#ecd9a8", prom="#d9cdb8", zajete="#c9c9c9")
@@ -92,8 +101,8 @@ def main(out):
         ax.text(x, z, s, ha="center", va="center", **kw)
     # the sea south of the quay, the land, the seafront
     r(-560, 1380, -810, -110, fc=KOL["morze"], ec="none", zorder=0)
-    r(0, 1200, -110, 1000, fc=KOL["lad"], ec="none", zorder=1)
-    r(50, 1150, -150, -110, fc=KOL["prom"], ec="none", zorder=1); t(420, -131, "PROMENADA", fontsize=7, color="#5b4a2c", zorder=6)
+    r(0, 1200, -120, 1000, fc=KOL["lad"], ec="none", zorder=1)
+    r(50, 1150, -150, -120, fc=KOL["prom"], ec="none", zorder=1); t(420, -139, "PROMENADA", fontsize=6.5, color="#5b4a2c", zorder=6)
     r(50, 700, -280, -150, fc=KOL["plaza"], ec="none", zorder=1); t(375, -215, "PLAŻA", fontsize=11, color="#7a6230", zorder=6)
     r(740, 1150, -446, -150, fc="#a9d3df", ec="#5f8f9c", lw=.8, ls="--", zorder=1); t(930, -300, "MARINA / PORT\njachty, prom,\nwycieczkowce", fontsize=8, color="#1d4b59", zorder=6)
     # the quad track's forest, the villas' plots
@@ -102,8 +111,22 @@ def main(out):
     r(*BUNKIER, fc="#5a5a5a", ec="black", lw=.8, zorder=4); t(-412, 845, "STAJNIA PRL\n(bunkier pod ziemią)", fontsize=6.5, color="black", zorder=6)
     for nazwa, (x0, x1, z0, z1) in WILLE:
         r(x0, x1, z0, z1, fc=KOL["teren"], ec="#2f8f4e", lw=1, zorder=1); t((x0 + x1) / 2, (z0 + z1) / 2, nazwa, fontsize=8, color="#14401f", weight="bold", zorder=6)
+    # the forest by the station: its ground, the clearing, the paths
+    r(*LAS_DWORCA, fc=KOL["las"], ec="#4d7a4a", lw=.8, zorder=3)
+    ax.add_patch(plt.Circle(POLANA[:2], POLANA[2], fc="#c9a77a", ec="#7a5a30", lw=.6, zorder=4))
+    for linia in ([(219.55, 273.9), (220.15, 262), (222.5, 240), (224, 214), (224, 204)], [(87, 236), (130, 232), (176, 237), (222.5, 240)],
+                  [(222.5, 240), (262, 244), (308, 240)], [(328, 241), (352, 249), (383, 251)]):
+        ax.plot([p[0] for p in linia], [p[1] for p in linia], color="#c9a77a", lw=1.4, zorder=4, solid_capstyle="butt")
+    t(160, 255, "LAS", fontsize=7, color="#173d16", weight="bold", zorder=6); t(318, 240, "POLANA\nustawki", fontsize=4.6, color="#3b2a12", weight="bold", zorder=6)
+    # the strip behind the promenade: kiosks, dining islands, zones, car parks, the free plots
+    for k in PAVILIONS: r(k["x"] - k["w"] / 2, k["x"] + k["w"] / 2, k["z"] - k["d"] / 2, k["z"] + k["d"] / 2, fc="#8a5a2b", ec="#3b250f", lw=.4, zorder=4)
+    for x, z in DINING: r(x - DINING_W / 2, x + DINING_W / 2, z - DINING_D / 2, z + DINING_D / 2, fc="#cdb38a", ec="none", zorder=3)
+    for a, b, w, d in ZONE_RECTS + ZONE_PATHS: r(a, a + w, b, b + d, fc=KOL["teren"], ec="#2f8f4e", lw=.4, zorder=3)
+    for a, b, w, d in PARKING_RECTS: r(a, a + w, b, b + d, fc=KOL["zajete"], ec="#555", lw=.4, zorder=3); t(a + w / 2, b + d / 2, "P", fontsize=5, color="#222", zorder=6)
+    for nazwa, (x0, x1, z0, z1) in ZA_BUDKAMI:
+        r(x0, x1, z0, z1, fc=KOL["wolne"], ec="#c22", lw=1.0, ls="--", zorder=4)
     # streets
-    for x in X_ROADS: r(x - 17, x + 17, -110, 1000, fc=KOL["ulica"], ec="none", zorder=2)
+    for x in X_ROADS: r(x - 17, x + 17, -120, 1000, fc=KOL["ulica"], ec="none", zorder=2)
     for z in Z_ROADS: r(0, 1200, z - 17, z + 17, fc=KOL["ulica"], ec="none", zorder=2)
     # built: sites then buildings
     tereny = []
@@ -117,6 +140,10 @@ def main(out):
     for nazwa, bud, _ in SKORUPA:
         r(*bud, fc=KOL["skorupa"], ec="#7a4a0a", lw=.8, zorder=4); t((bud[0] + bud[1]) / 2, (bud[2] + bud[3]) / 2, nazwa, fontsize=6, color="black", weight="bold", zorder=6)
         tereny.append(box(bud[0], bud[2], bud[1], bud[3]))
+    for k in PAVILIONS: tereny.append(box(k["x"] - k["w"] / 2, k["z"] - k["d"] / 2, k["x"] + k["w"] / 2, k["z"] + k["d"] / 2))
+    for x, z in DINING: tereny.append(box(x - DINING_W / 2, z - DINING_D / 2, x + DINING_W / 2, z + DINING_D / 2))
+    for a, b, w, d in ZONE_RECTS + ZONE_PATHS + PARKING_RECTS: tereny.append(box(a, b, a + w, b + d))
+    tereny.append(box(LAS_DWORCA[0], LAS_DWORCA[2], LAS_DWORCA[1], LAS_DWORCA[3]))
     zab = unary_union(tereny)
     # the plan's plots nothing stands on
     wolne_pole = 0.0; wolne = []; zajete = []
@@ -133,7 +160,9 @@ def main(out):
     for m in METRO:
         ax.plot(m["x"], m["z"], "o", ms=5, mfc="#2452b3", mec="white", mew=.8, zorder=7); ax.text(m["x"] + 9, m["z"] + 9, m["id"], fontsize=5.5, color="#2452b3", weight="bold", zorder=7)
     # the blocks between the streets: built / free
-    xs = [0] + X_ROADS + [1200]; zs = [-110] + Z_ROADS + [1000]; razem = 0.0; wolne_kw = 0.0; wiersze = []
+    for nazwa, (x0, x1, z0, z1) in ZA_BUDKAMI:
+        wolne.append(nazwa.replace("ZA BUDKAMI ", "Z")); wolne_pole += (x1 - x0) * (z1 - z0)
+    xs = [0] + X_ROADS + [1200]; zs = [-120] + Z_ROADS + [1000]; razem = 0.0; wolne_kw = 0.0; wiersze = []
     for a in range(len(xs) - 1):
         for b in range(len(zs) - 1):
             x0 = xs[a] + (17 if a > 0 else 0); x1 = xs[a + 1] - (17 if a < len(xs) - 2 else 0)
@@ -146,7 +175,7 @@ def main(out):
     ax.text(600, 1470, "MIASTO MISTRZÓW — z góry", ha="center", fontsize=17, weight="bold", color="#10202b")
     ax.text(600, 1430, "rysunek z liczb, z których gra buduje rejon (nie zdjęcie z gry) · północ u góry · siatka co 100 m", ha="center", fontsize=7.5, color="#10202b")
     leg = [(KOL["budynek"], "zbudowany budynek"), (KOL["teren"], "teren zbudowanego obiektu (parking, plac, ogród, basen)"), (KOL["skorupa"], "sama bryła z zewnątrz, bez środka"),
-           (KOL["wolne"], "WOLNA działka z planu (czerwona ramka)"), (KOL["lad"], "teren bez zabudowy (trawa, drzewa)"), (KOL["ulica"], "ulice"), (KOL["las"], "tor kładów i las"), ("#d9d6cc", "poza rejonem")]
+           (KOL["wolne"], "WOLNA działka z planu (czerwona ramka)"), (KOL["lad"], "teren bez zabudowy (trawa, drzewa)"), (KOL["ulica"], "ulice"), (KOL["las"], "las (tor kładów, las przy dworcu)"), ("#d9d6cc", "poza rejonem")]
     for n, (kol, opis) in enumerate(leg):
         r(-520, -480, 560 - n * 62, 600 - n * 62, fc=kol, ec="#c22" if "WOLNA" in opis else "#333", lw=1 if "WOLNA" in opis else .5, ls="--" if "WOLNA" in opis else "-", zorder=6)
         ax.text(-465, 580 - n * 62, opis, fontsize=6.2, va="center", color="#10202b", zorder=6)
@@ -161,6 +190,35 @@ def main(out):
           (out, razem / 1e4, (razem - wolne_kw) / 1e4, wolne_kw / 1e4, round(100 * wolne_kw / razem), len(wolne), wolne_pole / 1e4, " ".join(wolne), " ".join(zajete)))
     for x0, x1, z0, z1, pole, zaj in wiersze:
         if pole > 30000: print("   kwartał x %4d..%4d z %4d..%4d: %.1f ha, wolne %d%%" % (x0, x1, z0, z1, pole / 1e4, round(100 * (pole - zaj) / pole)))
+    promenada(str(out).replace(".png", "_promenada.png"))
+
+
+def promenada(out):
+    """the strip between the beach and road Z-70, x 0..1200, z -160..-60 - the kiosks by name, the zones, the car parks and
+    the four free plots behind the kiosks"""
+    fig, ax = plt.subplots(figsize=(16, 2.6), dpi=150)
+    ax.set_facecolor(KOL["lad"])
+    def r(x0, x1, z0, z1, **kw): ax.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, **kw))
+    def t(x, z, s, **kw): ax.text(x, z, s, ha="center", va="center", **kw)
+    r(0, 1200, -170, -150, fc=KOL["plaza"], ec="none"); t(375, -160, "PLAŻA", fontsize=8, color="#7a6230")
+    r(50, 1150, -150, -120, fc=KOL["prom"], ec="none"); t(1100, -135, "PROMENADA", fontsize=7, color="#5b4a2c")
+    r(0, 1200, -80, -60, fc=KOL["ulica"], ec="none"); r(0, 1200, -87, -80, fc="#b9bdbf", ec="none"); t(600, -70, "ULICA Z-70", fontsize=7, color="white", weight="bold")
+    for x in X_ROADS: r(x - 10, x + 10, -87, -60, fc=KOL["ulica"], ec="none")
+    for x, z in DINING: r(x - DINING_W / 2, x + DINING_W / 2, z - DINING_D / 2, z + DINING_D / 2, fc="#cdb38a", ec="#8a6a3a", lw=.4)
+    for k in PAVILIONS:
+        r(k["x"] - k["w"] / 2, k["x"] + k["w"] / 2, k["z"] - k["d"] / 2, k["z"] + k["d"] / 2, fc="#8a5a2b", ec="#3b250f", lw=.5)
+        t(k["x"], -127.5, k["id"] + "\n" + k["name"].replace(" / ", "/\n"), fontsize=4.3, color="#3b250f")
+    for zn, (a, b, w, d) in zip(ZONES, ZONE_RECTS):
+        r(a, a + w, b, b + d, fc=KOL["teren"], ec="#2f8f4e", lw=.6); t(a + w / 2, b + d / 2, STREFY.get(zn["id"], zn["id"]), fontsize=4.8, color="#14401f", weight="bold")
+    for a, b, w, d in ZONE_PATHS: r(a, a + w, b, b + d, fc=KOL["prom"], ec="none")
+    for a, b, w, d in PARKING_RECTS: r(a, a + w, b, b + d, fc=KOL["zajete"], ec="#555", lw=.6); t(a + w / 2, b + d / 2, "PARKING", fontsize=5.5, color="#222", weight="bold")
+    for nazwa, (x0, x1, z0, z1) in ZA_BUDKAMI:
+        r(x0, x1, z0, z1, fc="white", ec="#c22", lw=1.2, ls="--"); t((x0 + x1) / 2, (z0 + z1) / 2, nazwa + "\nWOLNA %d x %d m" % (round((x1 - x0) * 2.33 / 1.8), round((z1 - z0) * 2.33 / 1.8)), fontsize=5.5, color="#b01515", weight="bold")
+    ax.text(600, -42, "PAS ZA PROMENADĄ (między plażą a ulicą Z-70): budki K1-K12, wyspy z kawiarnianymi stolikami, strefy, parkingi i 4 WOLNE działki",
+            ha="center", fontsize=8, weight="bold", color="#10202b")
+    ax.set_xlim(0, 1200); ax.set_ylim(-172, -34); ax.set_aspect("equal"); ax.set_xticks(range(0, 1201, 100)); ax.set_yticks([]); ax.tick_params(labelsize=5)
+    fig.tight_layout(pad=.3); fig.savefig(out); plt.close(fig)
+    print("PROMENADA %s: budki %d, wyspy %d, strefy %d, parkingi %d, wolne działki za budkami %d" % (out, len(PAVILIONS), len(DINING), len(ZONES), len(PARKING_RECTS), len(ZA_BUDKAMI)))
 
 
 if __name__ == "__main__":

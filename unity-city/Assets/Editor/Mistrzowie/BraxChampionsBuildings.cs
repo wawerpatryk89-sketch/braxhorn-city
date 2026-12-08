@@ -148,6 +148,10 @@ public static class BraxChampionsBuildings
         // ... najpierw zrób na park miejsce, żeby nie był gdzieś z tyłu", "No, pasuje"): the estate's Park Centralny, built by
         // the estate's own generator and moved whole into the station's block by road Z330 (layout.PARK_SITE)
         BraxChampionsFoundation.Optional("Park Centralny z osiedla (kwartał dworca przy Z330)",()=>BraxChampionsParkCentralny.Zbuduj(null));
+        // Owner 8.12 21:40-21:43 ("między parkiem a dworcem ma być las", "ma być wyjście z parku na dworzec, mają być ścieżki i gdzieś
+        // zrób miejsce na ustawki"): the forest between the park and the station, its paths and the clearing (site cut out of
+        // the foundation: its ground is always laid)
+        BraxChampionsFoundation.Optional("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));
         // Owner 7.12 18:00-18:01 ("wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i też musi dać tam tę ławkę"):
         // the estate's shelter with its bench, bin and sign at every bus stop of the city, both sides of the road
         BraxChampionsFoundation.Optional("wiaty przystanków autobusowych z osiedla (16 przystanków, obie strony)",()=>BraxChampionsWiaty.Zbuduj(null));

@@ -166,6 +166,10 @@ ZONES=[
 ]
 # (the lawn behind the kiosks holds four reserved plots, x 135-205, 285-355, 565-635, 890-960 at z -108..-90, and the
 # city walks at x 230 / 530 / 700 / 1080: the zones sit in the free lawn between them)
+# 8.12 (owner 21:39: "Za promenadą dokładnie, przed drogą są kurwa działki. Jakieś kawiarnie czy coś") the four reserved plots
+# behind the kiosks named above - the foundation lays them as plot bases (legacy_foundation: plots), nothing is built on
+# them yet; x, z, width, depth (plan units)
+DZIALKI_ZA_BUDKAMI=[(135,-108,70,18),(285,-108,70,18),(565,-108,70,18),(890,-108,70,18)]
 ZONE_PATH_W=6.0
 ZONE_RECTS=[(z["x"]-z["w"]/2,z["z"]-z["d"]/2,z["w"],z["d"]) for z in ZONES]
 ZONE_PATHS=[(z["x"]-ZONE_PATH_W/2,Z1,ZONE_PATH_W,(z["z"]-z["d"]/2)-Z1) for z in ZONES]

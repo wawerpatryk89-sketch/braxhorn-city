@@ -283,6 +283,15 @@ if PULS_W_SWIECIE:
 PARK_SITE=(146.9,273.9,176.2,39.1)
 PARK_REPLACES=('G2',)
 MOUTH_CUTS=MOUTH_CUTS+[PARK_SITE]
+# Owner 8.12.2026 21:40-21:43 ("Tu jak jest dworzec ... tam ma być las. Takie drzewa jak się na stajnie jedzie", "tą wolną
+# działkę możesz usunąć już. Zrobić tam las kompletnie", "park ma być ... między parkiem a dworcem ma być las", "ma być wyjście
+# z parku na dworzec, mają być ścieżki i gdzieś zrób miejsce na ustawki"): THE FOREST between the station D2 (its site ends at
+# z 204) and Park Centralny (from z 273.9), the whole block's width between the sidewalks of X70 and X400 - the quad track's
+# pines and firs (BraxChampionsLasDworca: its ground, paths, the clearing). The plan's plot DB (TERMINAL AUTOBUSÓW, never
+# built) lay there: no base any more (LAS_DWORCA_REPLACES). Must match the C# (BraxChampionsLasDworca.X0/Z0/X1/Z1).
+LAS_DWORCA_SITE=(87.0,204.0,296.0,69.9)
+LAS_DWORCA_REPLACES=('DB',)
+MOUTH_CUTS=MOUTH_CUTS+[LAS_DWORCA_SITE]
 
 # Owner 7.12.2026 17:56-18:05 ("te wszystkie domki ... z osiedla przenieść", "z tyłu gdzieś domki ... nie w środku", "trzeba
 # poprowadzić drogi też do nich", "zrób dojazd i teren zrób ... tylko perfekcyjnie zrób drogi"): OSIEDLE PÓŁNOC, the estate's

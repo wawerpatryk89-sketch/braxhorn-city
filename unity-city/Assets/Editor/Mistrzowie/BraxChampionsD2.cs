@@ -473,19 +473,28 @@ public static partial class BraxChampionsD2
         Ground(walk,PlatX0,-ArmX-LaneHalf,ParkZ1+6f,DeckZ1+.6f,WalkY,"pasaż pod torami zachód");
         Ground(walk,BusX0,TermX1,TermZ1,DeckZ1+.6f,WalkY,"pasaż pod torami wschód");
     }
+    // 8.12 (owner 21:43: "ma być wyjście z parku na dworzec, mają być ścieżki"): the way from the park through the forest north of
+    // the station (BraxChampionsLasDworca) reaches the arcade under the tracks here - west of platform 2's stair (its foot at
+    // x -7) and clear of the frame's column at x -8; the lawn north of the deck is left open and a walk slopes from the
+    // arcade (.30) down to the forest's ground (.16) over the 4 m to the site's edge, granite at its sides
+    public const float LasPrzejscieX0=-13f,LasPrzejscieX1=-9f,LasY=.16f;
     static void Lawns()
     {
         // west edge strip, north of the car park, north of the deck, east edge strip, the strips along the city sidewalk
         Flat(lawn,SiteX0,ParkX0,SiteZ0,SiteZ1,LawnY);
         Flat(lawn,ParkX0,PlatX0,ParkZ1,SiteZ1,LawnY);
         Flat(lawn,PlatX0,ParkX1,ParkZ1,ParkZ1+6f,LawnY);
-        Flat(lawn,PlatX0,TermX1,DeckZ1+.6f,SiteZ1,LawnY);
+        Flat(lawn,PlatX0,LasPrzejscieX0,DeckZ1+.6f,SiteZ1,LawnY);Flat(lawn,LasPrzejscieX1,TermX1,DeckZ1+.6f,SiteZ1,LawnY);
+        Q(walk,new Vector3(LasPrzejscieX0,WalkY,DeckZ1+.6f),new Vector3(LasPrzejscieX1,WalkY,DeckZ1+.6f),new Vector3(LasPrzejscieX1,LasY,SiteZ1),new Vector3(LasPrzejscieX0,LasY,SiteZ1),Vector3.up);
+        foreach(float x in new[]{LasPrzejscieX0-.12f,LasPrzejscieX1})B(kerb,x,x+.12f,LasY-.10f,WalkY+.01f,DeckZ1+.6f,SiteZ1);
+        Col(LasPrzejscieX0,LasPrzejscieX1,LasY-.4f,(WalkY+LasY)*.5f,DeckZ1+.6f,SiteZ1,"przejście do lasu");
         Flat(lawn,TermX1,SiteX1,SiteZ0,SiteZ1,LawnY);
         // along the city sidewalk south of the car park (except its drive) and of the bus apron (except its drives)
         Flat(lawn,ParkX0,ParkDriveX0,SiteZ0,ParkZ0,LawnY);Flat(lawn,ParkDriveX1,ParkX1,SiteZ0,ParkZ0,LawnY);
         Flat(lawn,BusX0,BusInX0,SiteZ0,BusZ0,LawnY);Flat(lawn,BusInX1,BusOutX0,SiteZ0,BusZ0,LawnY);Flat(lawn,BusOutX1,BusX1,SiteZ0,BusZ0,LawnY);
         Flat(lawn,ArmX+LaneHalf,BusX0,SiteZ0,0f,LawnY);                                             // between the out-arm and the apron
-        Col(SiteX0,SiteX1,LawnY-.6f,LawnY,SiteZ0,SiteZ1,"trawnik (pod wszystkim)");
+        Col(SiteX0,SiteX1,LawnY-.6f,LawnY,SiteZ0,DeckZ1+.6f,"trawnik (pod wszystkim)");
+        Col(SiteX0,LasPrzejscieX0-.12f,LawnY-.6f,LawnY,DeckZ1+.6f,SiteZ1,"trawnik (pod wszystkim)");Col(LasPrzejscieX1+.12f,SiteX1,LawnY-.6f,LawnY,DeckZ1+.6f,SiteZ1,"trawnik (pod wszystkim)");
         // edging stones along the city sidewalk in front of the lawns (.16 -> .30, 10 cm)
         foreach(var (a,b) in new[]{(SiteX0,ParkDriveX0),(ParkDriveX1,-ArmX-LaneHalf),(ArmX+LaneHalf,BusInX0),(BusInX1,BusOutX0),(BusOutX1,SiteX1)})
             B(kerb,a,b,LaneY-.10f,WalkY,SiteZ0,SiteZ0+.10f,true);
