@@ -126,17 +126,11 @@ def lakier_blacha(report: dict) -> None:
     odbarwiona(report, "blue_metal_plate", "lakier_blacha", kontrast=.35)   # 19:18: plamy lakieru na dużych płaszczyznach za mocne
     odbarwiona(report, "grey_tiles", "plyty_szare", srednia=.8, kontrast=2.4, bez_plam=48)   # 19:38–19:58: bez zacieków, wyraźne fugi
     odbarwiona(report, "rough_linen", "plotno_parasol", srednia=.85, kontrast=.7)                    # parasole ogródków Rynku
-    odbarwiona(report, "plastered_wall_05", "tynk_kamienica", srednia=.75, kontrast=1.4)          # tynk kamienic Starego Rynku
-    odbarwiona(report, "plaster_grey_04", "tynk_stary", srednia=.72, kontrast=1.25)                # spichrze: tynk z zaciekami (24.11)
     odbarwiona(report, "box_profile_metal_sheet", "blacha_rabek")   # 30.11: blacha w pasy (daszek i kondygnacja techniczna SOR), z listy właściciela
 
 
-def tynk_plamy(report: dict) -> None:
-    """Tynk elewacji i wnętrz (212 materiałów palety). 7.12 (właściciel na zrzutach z gry: „to nie jest tekstura, to jest
-    pomalowane przez ciebie”, „budynki nie mają tekstur”): wcześniej pochodna plastered_wall_05 × wzmocnione plamy
-    painted_plaster_wall — na telefonie zostawało samo „moro”. Teraz prawdziwy skan Poly Haven plastered_wall_05 bez dorabianych
-    plam: sama luminancja skanu (odcień z palety), kontrast skanu ×1,0, normalne i ARM skanu. Nazwa zostaje (paleta, testy)."""
-    odbarwiona(report, "plastered_wall_05", "tynk_plamy", srednia=.75, kontrast=1.3)   # faktura skanu widoczna z ulicy na telefonie
+# 8.12 22:12 (właściciel: „to nie są tekstury… zakazane w grze, wszystkie”): pochodne tynki z odbarwionych skanów (tynk_plamy,
+# tynk_kamienica, tynk_stary) nie są już budowane — w palecie zastąpione skanami z listy właściciela (paleta.TYNKI_SKANY).
 
 
 # FAWELA (9.11, właściciel: „z Poly Haven wykończenia, tekstury wszędzie”): stare tynki, cegła, pustak, beton, blacha falista,
@@ -303,11 +297,6 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             report["missing"].append(f"tex:{t}: {exc}")
             print("BRAK TEKSTURY", t, exc)
-    try:
-        tynk_plamy(report)
-    except Exception as exc:  # noqa: BLE001
-        report["missing"].append(f"tex:tynk_plamy: {exc}")
-        print("BRAK TEKSTURY tynk_plamy", exc)
     for m in MODELS_2K:
         try:
             model(m, "2k", report)

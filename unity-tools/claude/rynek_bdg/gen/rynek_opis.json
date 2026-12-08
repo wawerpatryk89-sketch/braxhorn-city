@@ -2596,12 +2596,23 @@
    ],
    [
     "Mostowa przy moście",
-    -122.0,
-    -153.5,
-    -0.96,
-    0.281
+    -131.0,
+    -151.0,
+    -0.243,
+    -0.97
    ]
   ],
+  "ogrodki_rynku": {
+   "poczworne": 11,
+   "masztowe": 13,
+   "czasze": 57,
+   "stoliki": 62,
+   "donice": 34,
+   "pierzeje": {
+    "poludnie": 8,
+    "polnoc": 6
+   }
+  },
   "mosty_zespoly": 3,
   "teren_wys": {
    "budynki_przesuniete": {
@@ -2660,5 +2671,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 1829902
+ "trojkatow": 1846050
 }

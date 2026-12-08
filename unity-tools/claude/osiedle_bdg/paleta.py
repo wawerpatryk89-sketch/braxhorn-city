@@ -960,9 +960,52 @@ def _skan_elewacji(k, v):
     return t, [round(255 * a * f) for a in SREDNIE[t]]
 
 
+# 8.12 22:12–22:15 (właściciel na zbliżeniu tynku bloku: „to nie są tekstury, wszystkie te gówniane zakazane w grze, wszystkie…
+# to szpeci moją grę”, „Stary Rynek — tekstury moje, zaakceptowane, w dobrej jakości, wszędzie”, „tak samo ma być widać upływ
+# czasu w grze”, „jeżeli gdzie zobaczę tę teksturę w twoim mieście…”): pochodne tynki robione przeze mnie z odbarwionych skanów
+# (tynk_plamy, tynk_kamienica, tynk_stary) są ZAKAZANE W CAŁYM MIEŚCIE — 7.12 zeszły tylko ze starówki, zostały na blokach
+# 28–40, Pestalozziego, szpitalu, Golden Dragon i spichrzach. Teraz każdy taki materiał dostaje skan z listy właściciela
+# (TYNKI_SKANY, wybrane przez niego 7.12 — stare tynki, widać upływ czasu):
+#   • starówka (RYNEK_ELEWACJE) — jak od 7.12: tynk w swoim kolorze ze skanu;
+#   • reszta miasta (bloki, szpital, wnętrza) — skan z rodziny barwy materiału, jeden na cały blok; barwa materiału ze zdjęcia
+#     zostaje (pasy bloków, czarne ściany sali), rozjaśnienie najwyżej ×1,15 średniej skanu (reguła 7.12: jaśniej = płaska farba).
+ZAKAZANE_TYNKI = ("tynk_plamy", "tynk_kamienica", "tynk_stary")
+import re as _re
+_BLOK4 = _re.compile(r"^(?:pole_[ab]|szczyt4|pas_dol)_(\d+)$")
+
+
+def _skan_poza_starowka(k, v):
+    c0 = v["kol"]; r, g, b = (x / 255 for x in c0)
+    if b > r + .02: rod = "niebieskie"
+    elif g > r + .02 and g > b: rod = "zielone"
+    elif r - b > .25 and r - g > .2: rod = "czerwone"
+    elif r - b > .2: rod = "zolte"
+    else: rod = "jasne"
+    m = _BLOK4.match(k); baza = "blok4_" + m.group(1) if m else k
+    t = TYNKI_SKANY[rod][zlib.crc32(baza.encode()) % len(TYNKI_SKANY[rod])]
+    return t, [min(int(c), round(255 * a * 1.15)) for c, a in zip(c0, SREDNIE[t])]
+
+
+# 22:16 („tylko i wyłącznie te, co ostatnio podesłałem, plus normalne cegły różnego typu, płytki, kamienie… nic, co psuje
+# jakość”): tynk elewacji w R1 WYŁĄCZNIE ze skanów z jego listy — także tam, gdzie był skan white_stucco_02 (wieżowce 28a–34a,
+# opaski, Stary Port; 25.11 na blokach nazwał go „kaszą”). Cegły, kamień, płytki, beton, drewno — zwykłe skany jak dotąd.
+TYNK_SPOZA_LISTY = ZAKAZANE_TYNKI + (ST,)
 for _k, _v in P.items():
-    if _k.startswith(RYNEK_ELEWACJE) and _v.get("tex") == "tynk_plamy":
+    if _v.get("tex") not in TYNK_SPOZA_LISTY: continue
+    if _k.startswith(RYNEK_ELEWACJE) and _v["tex"] != ST:
         _v["tex"], _v["kol"] = _skan_elewacji(_k, _v); _v["m"] = 2.5
+    else:
+        _v["tex"], _v["kol"] = _skan_poza_starowka(_k, _v)
+        if _v.get("m", 2.0) >= 1.5: _v["m"] = 2.5
+
+# 8.12 (właściciel 21:37, Street View 06.2025: „urząd miasta… sprawdź, czy zrobiłeś dobrze, bo on chyba nie wygląda podobnie”).
+# Po regule 7.12 urząd dostał losowo skan betonowy (preconcrete_wall_001: 182/157/132 — szarobeżowy), a jest kremowobiały.
+# 22:13 („tekstury moje, zaakceptowane… wszędzie”, „ma być widać upływ czasu”): urząd na JEGO jasnym tynku
+# (white_rough_plaster z TYNKI_SKANY), rozjaśnionym do granicy ×1,15 — biały, ale stary tynk, nie świeża farba. Opaski
+# i gzymsy urzędu w tym samym tynku (pz_bialy_urz); ramy okien wiśniowe jak na zdjęciu.
+for _k, _f in (("pz_krem", 1.15), ("pz_krem_bon", 1.09), ("pz_skrzydlo", 1.13), ("pz_bialy_urz", 1.15)):
+    P[_k] = {"tex": "white_rough_plaster", "m": 2.5, "kol": [round(255 * a * _f) for a in SREDNIE["white_rough_plaster"]], "szorst": 1.0}
+P["pz_rama"] = dict(P["pz_rama"], kol=[124, 50, 42])
 
 # 8.12 — STADION ŻUŻLOWY (stadion.py, zdjęcia IMG_3941–3945). 8.12 wieczór (właściciel: „nie chcę choćby jednej rzeczy bez
 # tekstury”): każda powierzchnia ze skanu Poly Haven w jego fakturze — malowana stal i plastik: painted_plaster_wall
@@ -1033,7 +1076,10 @@ for _k, _v in P.items():
 # ekrany, klosze, soczewki sygnalizatorów, poliwęglan i woda (odbijają niebo albo świecą).
 for _k in ("tablica_bar", "paczkomat_szczelina", "wiata_smiec_panel", "market_bialy", "wozek_raczka", "b40_okap"):
     if _k in P and not P[_k].get("tex"): P[_k] = dict(P[_k], tex="lakier_blacha", m=2.5, szorst=max(.45, P[_k].get("szorst", .5)))
-if "p38_sufit" in P and not P["p38_sufit"].get("tex"): P["p38_sufit"] = dict(tynk(P["p38_sufit"]["kol"]), szorst=.9)
+if "p38_sufit" in P and not P["p38_sufit"].get("tex"):                     # 8.12: tynk tylko z listy właściciela (jasny, stary)
+    P["p38_sufit"] = {"tex": "white_rough_plaster", "m": 2.5, "szorst": .9,
+                      "kol": [min(c, round(255 * a * 1.15)) for c, a in zip(P["p38_sufit"]["kol"], SREDNIE["white_rough_plaster"])]}
+    P["p38_sufit"]["tint"] = tint(P["p38_sufit"])
 if "zywoplot_donica" in P: P["zywoplot_donica"] = dict(P["zywoplot"])
 
 

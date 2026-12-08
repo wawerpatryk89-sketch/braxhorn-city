@@ -639,7 +639,7 @@ def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
     S2, _o, plac = R.budynek_24(b["w217962140"]["poly"])
     w_ = np.array([p for (g, m), cz in S2.dane().items() if m == "r14_warzywa" for p in cz["v"]])
     assert w_[:, 1].max() - w_[:, 1].min() > .9                                   # trzy skośne rzędy skrzynek, nie płaskie półki
-    assert paleta.P["r14_tynk_24"]["tex"] == "tynk_plamy"
+    assert paleta.P["r14_tynk_24"]["tex"] in {t for r in paleta.TYNKI_SKANY.values() for t in r}   # 8.12: tynk tylko z listy właściciela
 
 
 def test_golden_dragon_szatnie_wysoka_sala_mural_wlasciciela_szyld_3d():

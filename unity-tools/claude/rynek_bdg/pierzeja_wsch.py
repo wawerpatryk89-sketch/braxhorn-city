@@ -21,6 +21,7 @@ szczyt 17,3 m; B7 okap 11,85 m, kalenica 18,6 m. Tylne części działek (oficyn
 Układ: s wzdłuż frontu od narożnika z Krętą na południe, t w głąb kwartału (na wschód), y w górę; metry od kotwicy.
 """
 import math
+import random
 
 import numpy as np
 import shapely
@@ -826,11 +827,12 @@ def przed_pierzeja(S, U, G, R_):
     g = "pierzeja_ogrodki"; L = U.L
     przejscia = [((G["B3"][0] + G["B3"][1]) / 2, 1.4), ((G["B7"][0] + G["B7"][1]) / 2, 1.4), ((G["B1"][0] + G["B1"][1]) / 2, 1.2)]
     wolne = lambda s, m=.9: all(abs(s - c) > w + m for c, w in przejscia)
-    # parasole co ok. 2,3 m na przemian bliżej i dalej, ramy co 4,6 m, stoliki gęsto w dwóch rzędach (IMG_2638)
-    for i, s in enumerate(np.arange(1.4, L - .8, 2.3)):
-        if not wolne(s, .5): continue
-        parasol_zlozony(S, g, U.P(s, .12, -4.7 if i % 2 else -5.9), h=R_.uniform(3.2, 3.5))
-        if i % 2 == 1: rama_parasola(S, g, U, s + 1.15, T_OGR1 + .35)
+    # 8.12 (właściciel 21:37, Street View 06.2025: „parasolki mają być otwarte, nie zamknięte — wszystkie”): zamiast złożonych
+    # parasoli z 1.12 (IMG_2638) — otwarte: systemy „cztery na słupie” przed burgerem i niebieską kamienicą, kwadratowe na
+    # masztach dalej; bank bez ogródka (ogrodki_rynku.wschod). Stoliki gęsto w dwóch rzędach jak dotąd (IMG_2638).
+    import ogrodki_rynku as OG
+    R_o = random.Random(41)                                             # własny los: układ stolików i donic z 1.12 bez zmian
+    OG.wschod(S, U, G, R_o, przejscia)
     for t in (-3.6, -6.6):
         for s in np.arange(2.3 + (.8 if t < -5 else 0), L - .8, 2.3):
             if wolne(s, .4): stolik(S, g, U, s + R_.uniform(-.2, .2), t, R_)

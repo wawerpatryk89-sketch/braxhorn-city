@@ -87,6 +87,7 @@ def granice(U, polys):
 
 
 # ---------------------------------------------------------------- drobne elementy
+OPASKA = "pw_bialy"                        # materiał opasek okien; urząd ustawia własny (urzad())
 def skrzynka(F, u, v, w, kwiaty="pz_ros_pelargonie"):
     """Skrzynka z czerwonymi kwiatami pod oknem (IMG_2730: pelargonie na wszystkich kondygnacjach urzędu)."""
     F.S.box(F.g, "pz_skrzynka", F.P(u - w / 2, v - .02, .02), F.t, UP, F.n, w, .22, .26, bez=("-z",))
@@ -115,7 +116,8 @@ def bonie(F, v0, v1, otw, krok=.46, fuga=.07, d=.05, u0=0.0, u1=None, mat="pz_kr
         F.relief(mat, pas, d); v += krok
 
 
-def okno_luk(F, k_nr, u, v0, v1, w, rama="pz_rama", opaska="pw_bialy", gl=.22, kwiaty=True, klucz=True):
+def okno_luk(F, k_nr, u, v0, v1, w, rama="pz_rama", opaska=None, gl=.22, kwiaty=True, klucz=True):
+    opaska = opaska or OPASKA
     r = w / 2; vs = v1 - r
     q = Polygon([(u - r, v0), (u + r, v0)] + [(u + r * math.cos(a), vs + r * math.sin(a)) for a in np.linspace(0, math.pi, 15)][1:-1] + [(u - r, vs)]).buffer(0)
     F.okno(q, k_nr, gl=gl, mat_ramy=rama, slupki=[u], rygle=[vs], w_ramy=.08)
@@ -126,7 +128,8 @@ def okno_luk(F, k_nr, u, v0, v1, w, rama="pz_rama", opaska="pw_bialy", gl=.22, k
     return q, k_nr + 1
 
 
-def okno_prost(F, k_nr, u, v0, v1, w, rama="pz_rama", opaska="pw_bialy", nad="gzyms", kwiaty=True, gl=.22):
+def okno_prost(F, k_nr, u, v0, v1, w, rama="pz_rama", opaska=None, nad="gzyms", kwiaty=True, gl=.22):
+    opaska = opaska or OPASKA
     q = box(u - w / 2, v0, u + w / 2, v1)
     F.okno(q, k_nr, gl=gl, mat_ramy=rama, slupki=[u], rygle=[v1 - (v1 - v0) * .28], w_ramy=.08)
     F.relief(opaska, q.buffer(.14, join_style=2).difference(q).difference(box(u - 2, v0 - 2, u + 2, v0)), .05)
@@ -183,31 +186,31 @@ def elewacja_odcinka(S, g, U, nazwa, s0, s1, t, osie, k_nr):
     F.sciana("pz_cokol", 0, V_COK, otw); F.sciana("pz_krem", V_KORD2, H, otw)
     bonie(F, V_COK, V_KORD2, otw)
     F.gzyms("pz_krem_bon", 0, L, V_COK, [(.06, .08), (.1, .16)])
-    F.gzyms("pw_bialy", 0, L, V_KORD1, [(.08, .06), (.12, .14), (.06, .18)])
-    F.gzyms("pw_bialy", 0, L, V_KORD2, [(.1, .06), (.14, .16), (.06, .2)])
+    F.gzyms("pz_bialy_urz", 0, L, V_KORD1, [(.08, .06), (.12, .14), (.06, .18)])
+    F.gzyms("pz_bialy_urz", 0, L, V_KORD2, [(.1, .06), (.14, .16), (.06, .2)])
     if nazwa == "srodek":
         c = L / 2
         F.drzwi(drzwi, "pz_rama", gl=.45, szklo=Polygon([(c - .6, 2.1)] + [(c + .6 * math.cos(a), 2.1 + .6 * math.sin(a)) for a in np.linspace(0, math.pi, 9)] + [(c - .6, 2.1)]).buffer(0), k_nr=k_nr); k_nr += 1
-        F.relief("pw_bialy", drzwi.buffer(.22).difference(drzwi).difference(box(0, -1, L, 0)), .08)
+        F.relief("pz_bialy_urz", drzwi.buffer(.22).difference(drzwi).difference(box(0, -1, L, 0)), .08)
         for q in boczne:
             F.okno(q, k_nr, gl=.25, mat_ramy="pz_rama", slupki=[], rygle=[]); k_nr += 1
-            F.relief("pw_bialy", q.buffer(.1).difference(q).difference(box(0, -1, L, .9)), .05)
+            F.relief("pz_bialy_urz", q.buffer(.1).difference(q).difference(box(0, -1, L, .9)), .05)
         F.drzwi(bal, "pz_rama", gl=.3, szklo=bal.buffer(-.12), k_nr=k_nr); k_nr += 1
-        F.relief("pw_bialy", bal.buffer(.18).difference(bal).difference(box(0, -1, L, 3.45)), .06)
+        F.relief("pz_bialy_urz", bal.buffer(.18).difference(bal).difference(box(0, -1, L, 3.45)), .06)
         F.okno(duze, k_nr, gl=.25, mat_ramy="pz_rama", slupki=[c - .3, c + .3], rygle=[10.2, 11.5], w_ramy=.08); k_nr += 1
-        F.relief("pw_bialy", duze.buffer(.24).difference(duze).difference(box(0, -1, L, 8.6)), .07)
-        F.S.box(g, "pw_bialy", F.P(c - 1.1, 8.48, 0), F.t, UP, F.n, 2.2, .12, .16, bez=("-z",)); skrzynka(F, c, 8.6, 1.8)
+        F.relief("pz_bialy_urz", duze.buffer(.24).difference(duze).difference(box(0, -1, L, 8.6)), .07)
+        F.S.box(g, "pz_bialy_urz", F.P(c - 1.1, 8.48, 0), F.t, UP, F.n, 2.2, .12, .16, bez=("-z",)); skrzynka(F, c, 8.6, 1.8)
         # balkon nad wejściem (płyta z fasetą, tralki, kwiaty na balustradzie) — wysunięty do lica przęseł
         bd = 1.55; b0, b1 = c - 2.35, c + 2.35
-        S.box(g, "pw_bialy", F.P(b0, 3.05, bd), F.t, UP, -F.n, b1 - b0, .4, bd + .02)
+        S.box(g, "pz_bialy_urz", F.P(b0, 3.05, bd), F.t, UP, -F.n, b1 - b0, .4, bd + .02)
         for k in range(3):
-            S.box(g, "pw_bialy", F.P(b0 + .25 + k * .25, 2.65 - k * .12, bd - .25 - k * .35), F.t, UP, -F.n, b1 - b0 - .5 - k * .5, .4, .3)
-        tralki_pas(S, g, F.P(b0 + .08, 3.45, bd - .1), F.t, F.n, b1 - b0 - .16, h=.9, mat="pw_bialy")
+            S.box(g, "pz_bialy_urz", F.P(b0 + .25 + k * .25, 2.65 - k * .12, bd - .25 - k * .35), F.t, UP, -F.n, b1 - b0 - .5 - k * .5, .4, .3)
+        tralki_pas(S, g, F.P(b0 + .08, 3.45, bd - .1), F.t, F.n, b1 - b0 - .16, h=.9, mat="pz_bialy_urz")
         for su, uu in ((-1, b0 + .1), (1, b1 - .1)):
-            tralki_pas(S, g, F.P(uu, 3.45, bd - .1), -F.n, F.t * su, bd - .2, h=.9, mat="pw_bialy")
+            tralki_pas(S, g, F.P(uu, 3.45, bd - .1), -F.n, F.t * su, bd - .2, h=.9, mat="pz_bialy_urz")
         Fb = Lico(S, g, F.P(b0, 0, bd + .02), F.t, F.n, b1 - b0)
         for uu in np.arange(.6, b1 - b0 - .3, 1.15): skrzynka(Fb, uu, 4.38, 1.0)
-        Fb.relief("pw_bialy", box(1.6, 3.12, b1 - b0 - 1.6, 3.4), .03)
+        Fb.relief("pz_bialy_urz", box(1.6, 3.12, b1 - b0 - 1.6, 3.4), .03)
         naroznik_boniowany(F, 0, .55, V_COK, H, d=.08); naroznik_boniowany(F, L - .55, L, V_COK, H, d=.08)
     else:
         k_ok = 0
@@ -220,9 +223,9 @@ def elewacja_odcinka(S, g, U, nazwa, s0, s1, t, osie, k_nr):
             naroznik_boniowany(F, 0, .6, V_COK, H, d=.08); naroznik_boniowany(F, L - .6, L, V_COK, H, d=.08)
     # gzyms koronujący (pawilon wyżej, z fryzem)
     if nazwa == "pawilon":
-        F.gzyms("pw_bialy", 0, L, H_GZ, [(.08, .05), (.12, .12)])
-        for u in np.arange(1.2, L - 1.0, 1.8): F.relief("pw_bialy", box(u - .5, H_GZ + .35, u + .5, H_GZ + 1.0), .04)
-    F.gzyms("pw_bialy", 0, L, H, [(.12, .06), (.18, .16), (.3, .3), (.36, .42), (.1, .48)])
+        F.gzyms("pz_bialy_urz", 0, L, H_GZ, [(.08, .05), (.12, .12)])
+        for u in np.arange(1.2, L - 1.0, 1.8): F.relief("pz_bialy_urz", box(u - .5, H_GZ + .35, u + .5, H_GZ + 1.0), .04)
+    F.gzyms("pz_bialy_urz", 0, L, H, [(.12, .06), (.18, .16), (.3, .3), (.36, .42), (.1, .48)])
     return k_nr
 
 
@@ -241,11 +244,11 @@ def szczyt_zegara(S, g, U, s0, s1, t):
     zeg = Point(c, 1.25).buffer(.62, 24)
     F.tri("pz_krem", szczyt.difference(zeg))
     Lico(S, g, U.P(s0, y0, t + .4), U.S3, -U.T3, L).tri("pz_krem", szczyt, kier=-1)
-    F.relief("pw_bialy", szczyt.difference(szczyt.buffer(-.18)), .08)
-    F.relief("pw_bialy", zeg.buffer(.12).difference(zeg), .06)
+    F.relief("pz_bialy_urz", szczyt.difference(szczyt.buffer(-.18)), .08)
+    F.relief("pz_bialy_urz", zeg.buffer(.12).difference(zeg), .06)
     # tarcza zegara (naklejka na kwadracie wpisanym w otwór; poza kołem tło = barwa ściany)
     F.napis("pz_zegar", c - .62, c + .62, .63, 1.87, w=.02)
-    S.rura(g, "pw_bialy", F.P(c, 2.5, -.1), F.P(c, 3.0, -.1), .09, seg=6)
+    S.rura(g, "pz_bialy_urz", F.P(c, 2.5, -.1), F.P(c, 3.0, -.1), .09, seg=6)
 
 
 def dach_czterospadowy(S, g, U, s0, s1, t0, t1, okap, kal, mat="pz_dach", o=.35):
@@ -271,11 +274,11 @@ def dach_pawilonu(S, g, U, s0, s1, D):
     tymp = Polygon([(0, 0), (L, 0), (L / 2, H_SZCZYT - y0)])
     F.tri("pz_krem", tymp)
     Lico(S, g, U.P(s0, y0, .4), U.S3, -U.T3, L).tri("pz_krem", tymp, kier=-1)
-    F.relief("pw_bialy", tymp.difference(tymp.buffer(-.35)), .22)
-    F.relief("pw_bialy", Point(L / 2, 1.35).buffer(.75, 16).difference(Point(L / 2, 1.35).buffer(.55, 16)), .08)
-    F.relief("pw_bialy", Polygon([(L / 2 - 1.6, 1.25), (L / 2 - .75, 1.05), (L / 2 - .75, 1.65), (L / 2 - 1.4, 1.5)]), .05)
-    F.relief("pw_bialy", Polygon([(L / 2 + 1.6, 1.25), (L / 2 + .75, 1.05), (L / 2 + .75, 1.65), (L / 2 + 1.4, 1.5)]), .05)
-    S.box(g, "pw_bialy", U.P(c - .2, H_SZCZYT - .1, -.25), U.S3, UP, U.T3, .4, .45, .45)
+    F.relief("pz_bialy_urz", tymp.difference(tymp.buffer(-.35)), .22)
+    F.relief("pz_bialy_urz", Point(L / 2, 1.35).buffer(.75, 16).difference(Point(L / 2, 1.35).buffer(.55, 16)), .08)
+    F.relief("pz_bialy_urz", Polygon([(L / 2 - 1.6, 1.25), (L / 2 - .75, 1.05), (L / 2 - .75, 1.65), (L / 2 - 1.4, 1.5)]), .05)
+    F.relief("pz_bialy_urz", Polygon([(L / 2 + 1.6, 1.25), (L / 2 + .75, 1.05), (L / 2 + .75, 1.65), (L / 2 + 1.4, 1.5)]), .05)
+    S.box(g, "pz_bialy_urz", U.P(c - .2, H_SZCZYT - .1, -.25), U.S3, UP, U.T3, .4, .45, .45)
 
 
 def tylna_i_boki_urzedu(S, g, U, k_nr):
@@ -289,9 +292,9 @@ def tylna_i_boki_urzedu(S, g, U, k_nr):
         bonie(F, V_COK, min(V_KORD2, H), otw)
         for q in otw:
             F.okno(q, k_nr_[0], gl=.2, mat_ramy="pz_rama", slupki=[(q.bounds[0] + q.bounds[2]) / 2], rygle=[q.bounds[3] - .6]); k_nr_[0] += 1
-            F.S.box(F.g, "pw_bialy", F.P(q.bounds[0] - .15, q.bounds[1] - .1, 0), F.t, UP, F.n, q.bounds[2] - q.bounds[0] + .3, .1, .12, bez=("-z",))
-        F.gzyms("pw_bialy", 0, L, V_KORD2, [(.1, .06), (.14, .16)])
-        F.gzyms("pw_bialy", 0, L, H, [(.12, .06), (.18, .16), (.3, .3), (.36, .42)])
+            F.S.box(F.g, "pz_bialy_urz", F.P(q.bounds[0] - .15, q.bounds[1] - .1, 0), F.t, UP, F.n, q.bounds[2] - q.bounds[0] + .3, .1, .12, bez=("-z",))
+        F.gzyms("pz_bialy_urz", 0, L, V_KORD2, [(.1, .06), (.14, .16)])
+        F.gzyms("pz_bialy_urz", 0, L, H, [(.12, .06), (.18, .16), (.3, .3), (.36, .42)])
     k_nr_ = [k_nr]
     # tył od Jezuickiej (patrząc z zachodu: w prawo = na południe)
     sciana(U.P(D_TOT, 0, D_GL), -U.S3, U.T3, D_TOT, H_GZ)
@@ -309,6 +312,15 @@ def tylna_i_boki_urzedu(S, g, U, k_nr):
 
 
 def urzad(S, polys, k_nr):
+    # 8.12 (właściciel 21:37: „urząd miasta… on chyba nie wygląda podobnie”; Street View 06.2025): urząd jest kremowobiały
+    # z białymi opaskami — opaski i gzymsy w jego własnym materiale (pz_bialy_urz), nie w szarawym pw_bialy reszty Rynku
+    global OPASKA
+    OPASKA = "pz_bialy_urz"
+    try: return _urzad(S, polys, k_nr)
+    finally: OPASKA = "pw_bialy"
+
+
+def _urzad(S, polys, k_nr):
     U = rama_urzedu(); g = "zachod_urzad"
     for (nazwa, s0, s1, t, osie) in ODCINKI:
         k_nr = elewacja_odcinka(S, g, U, nazwa, s0, s1, t, osie, k_nr)

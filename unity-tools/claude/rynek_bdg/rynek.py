@@ -852,7 +852,7 @@ def ogrodek(S, a, t, n, L, R_):
     m = max(1, int((L - 1.0) // 3.6))
     for i in range(m):
         u = (L - (m - 1) * 3.6) / 2 + i * 3.6; c = P(u, (d0 + d1) / 2)
-        otw = R_.random() < .55; h = 2.55 if otw else 2.9
+        R_.random(); otw = True; h = 2.55                          # 8.12 (właściciel 21:37): wszystkie parasole otwarte (było 55 %)
         S.rura(g, "meble_ogrodka", c, c + UP * h, .025, seg=6)
         if otw:                                                    # czasza 8-kątna, 3 × 3 m, spadek 0,45 m
             r = 1.55
@@ -897,7 +897,10 @@ def ogrodek(S, a, t, n, L, R_):
 # skrzyżowaniu Focha × Gdańska × Jagiellońska (tyłem do jezdni, poza 17 m od środka — przejścia dla pieszych) i na Mostowej
 # przy moście (przodem do osi deptaka); miejsce: najbliższe punktowi, obrys z dachem i 1,6 m przed frontem na chodniku/płycie,
 # z dala od budynków (0,8 m), latarni, masztów trakcji, słupków, ławek, drzew i ogródków
-KIOSKI_RYNEK = [("Focha × Gdańska", SKRZYZOWANIE, 45.0, "od", 17.0), ("Mostowa przy moście", (-128.0, -170.0), 40.0, "do", 0.0)]
+# 8.12 (właściciel 21:41 na podglądzie Mostowej: „weź ten kiosk trochę przenieść na bok”): kiosk stał dokładnie na osi widoku
+# z Mostowej na most (−122,0; −153,5) — punkt szukania przesunięty 9 m na zachód, pod trawnik Rybiego Rynku, promień 9 m
+KIOSKI_RYNEK = [("Focha × Gdańska", SKRZYZOWANIE, 45.0, "od", 17.0), ("Mostowa przy moście", (-131.0, -154.0), 9.0, "do", 0.0)]
+OGRODKI_RYNKU = {}
 JEZDNIE_K = ("primary", "secondary", "tertiary", "residential", "service", "unclassified", "living_street")
 KIOSKI_POZ = []
 
@@ -1193,7 +1196,9 @@ def main(out):
         bb = next((b for b in d["budynki"] if b["osm"] == PL.OSM["brama"]), None)               # wąska brama przy bibliotece (ok. 17 m², < 25)
         if cz and bb is not None and not bb["poly"].intersects(zajete): pl_polys[PL.OSM["brama"]] = bb["poly"]
     if all(PL.OSM[k] in pl_polys for k in PL.FRONT):
-        Spl = Siatka(); PL_BRYLY, Upl, _ = PL.zbuduj(Spl, pl_polys)
+        Spl = Siatka(); PL_BRYLY, Upl, Gpl = PL.zbuduj(Spl, pl_polys)
+        import ogrodki_rynku as OG                                                          # 8.12: ogródki z otwartymi parasolami (IMG_3979–3982)
+        OGRODKI_RYNKU["poludnie"] = OG.poludnie(Spl, Upl, Gpl, random.Random(43))
         PL_STREFA = [Upl.prostokat(-3, Upl.L + 3, -16, .5)]                                 # przed pierzeją: bez latarń (jak cały plac)
         d["bez_trawy"] = [Upl.prostokat(-1, Upl.L + 1, -16, .5)]
         # 7.12 (właściciel z gry, zrzut zjazdu z Mostu Staromiejskiego na Plac Teatralny: „tu gdzie zdjęcie, to trawy nie powinno być”;
@@ -1258,6 +1263,9 @@ def main(out):
     if len(pn_polys) == len(PN.WSZYSTKIE):
         inne_ = [b["poly"] for b in budynki if b["osm"] not in PN.WSZYSTKIE and b["poly"].distance(unary_union(list(pn_polys.values()))) < 1.0]
         Spn = Siatka(); PN_BRYLY = PN.zbuduj(Spn, pn_polys, inne_)
+        # 8.12 (właściciel 21:37, 18 zrzutów Street View dookoła Rynku): ogródki z otwartymi parasolami tam, gdzie są na zdjęciach
+        import ogrodki_rynku as OG
+        OGRODKI_RYNKU["polnoc"] = OG.polnoc(Spn, PN.LICA, random.Random(42))
         budynki = [b for b in budynki if b["osm"] not in PN.WSZYSTKIE]
         for (g, m), c in Spn.dane().items():
             dd = D._c(g, m); b0 = len(dd["v"])
@@ -1450,6 +1458,8 @@ def main(out):
                 if pas.buffer(-2.5).contains(q) and all(q.distance(o) > 6 for o in stare):
                     punkty["drzewa"].append([round(q.x, 2), round(q.y, 2), "duze" if Rd.random() < .35 else "srednie"]); stare.append(q)
     pola.update(pola_d); pola["kioski_miejsca"] = list(KIOSKI_POZ)
+    import ogrodki_rynku as _OG                                                           # 8.12: ile parasoli (wszystkie otwarte), stolików i donic
+    pola["ogrodki_rynku"] = dict(_OG.LICZNIK, pierzeje=dict(OGRODKI_RYNKU))
     for (g, m), c in Dt.dane().items():
         dd = D._c(g, m); b0 = len(dd["v"])
         for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]

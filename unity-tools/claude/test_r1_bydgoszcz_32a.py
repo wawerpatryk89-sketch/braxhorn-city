@@ -180,9 +180,12 @@ def test_kazdy_mur_i_tynk_z_tekstura():
     for k in sciany:
         t = paleta.P[k]["tex"]
         assert f'"{t}"' in fr or f'"{t}"' in fp, (k, t)
-    assert paleta.P["k_szarobez"]["tex"] == paleta.P["k_szarobez_dol"]["tex"] == paleta.P["k_wypelnienie"]["tex"] == "tynk_stary"
-    assert "tynk_stary" in paleta.SREDNIE and "tynk_plamy" in paleta.SREDNIE
-    assert re.search(r'def tynk_plamy\(report', fr) and "tynk_plamy(report)" in fr
+    # 8.12 22:12–22:16 (właściciel: „to nie są tekstury… zakazane w grze, wszystkie”, „tylko i wyłącznie te, co ostatnio
+    # podesłałem”): pochodne tynki z odbarwionych skanów zakazane w całym mieście — spichrze na skanach z jego listy
+    lista = {t for r in paleta.TYNKI_SKANY.values() for t in r}
+    assert all(paleta.P[k]["tex"] in lista for k in ("k_szarobez", "k_szarobez_dol", "k_wypelnienie"))
+    assert not [k for k, v in paleta.P.items() if v.get("tex") in paleta.TYNK_SPOZA_LISTY]
+    assert "def tynk_plamy(" not in fr and "tynk_plamy(report)" not in fr and '"tynk_stary"' not in fr and '"tynk_kamienica"' not in fr
 
 
 @unittest.skipUnless(MA_NUMPY, "brak numpy")
