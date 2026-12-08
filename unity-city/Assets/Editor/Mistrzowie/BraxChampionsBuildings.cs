@@ -153,6 +153,8 @@ public static class BraxChampionsBuildings
         // zrób miejsce na ustawki"): the forest between the park and the station, its paths and the clearing (site cut out of
         // the foundation: its ground is always laid)
         BraxChampionsFoundation.Optional("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));
+        // owner 8.12 22:10 ("Usuń hotel", "Bank" with his picture): the bank with its exchange office on the T01 plot
+        BraxChampionsFoundation.Optional("bank BRAXHORN z kantorem (działka T01)",()=>BraxChampionsBank.Zbuduj(null));
         // Owner 7.12 18:00-18:01 ("wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i też musi dać tam tę ławkę"):
         // the estate's shelter with its bench, bin and sign at every bus stop of the city, both sides of the road
         BraxChampionsFoundation.Optional("wiaty przystanków autobusowych z osiedla (16 przystanków, obie strony)",()=>BraxChampionsWiaty.Zbuduj(null));

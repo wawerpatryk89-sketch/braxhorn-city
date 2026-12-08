@@ -99,7 +99,7 @@ class Hale(unittest.TestCase):
             self.assertIn(s, L.MOUTH_CUTS)
         self.assertIn("A2", L.ARENA2_REPLACES)
         fund = text(ROOT / "unity-tools" / "mistrzowie" / "legacy_foundation.py")
-        self.assertIn("if b['id'] not in PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES]", fund)
+        self.assertIn("if b['id'] not in PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES+BANK_REPLACES]", fund)
 
     def test_each_hall_lands_on_its_plot_with_its_doors_to_the_street(self):
         sx = lambda arena: -86.0 if arena else 86.0

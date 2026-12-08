@@ -72,12 +72,13 @@ ZBUDOWANE = [
     ("P", (183.9, 196.3, 447.3, 480.8), None, "BraxChampionsHale (parking Areny 2 + droga od Z330)"), ("", (187.5, 192.7, 347.0, 447.3), None, "BraxChampionsHale (droga do parkingu Areny 2)"),
     ("P", (1082.5, 1113.0, 733.9, 746.3), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7, 266.1, 22.5, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
     ("BOKS 2", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
+    ("BANK\n+ KANTOR", (835.0, 850.5, 803.4, 826.6), (825.0, 945.0, 760.0, 870.0), "BraxChampionsBank (działka T01, owner 8.12)"),
 ]
 SKORUPA = []          # owner 8.12 22:10 "Usuń hotel": the T01 HOTEL BRAXHORN shell is gone, its plot is the bank's
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las
 BUNKIER = (-445, -379, 797, 827)                                                                # BraxChampionsBunkier: hala pod ziemią
 WILLE = [("WILLA\nWZGÓRZE", (470, 830, 1000, 1400)), ("WILLA\nWYSPA", (572, 852, -780, -510)), ("WILLA\nNABRZEŻE", (1200, 1350, -215, 60))]
-WOLNE = ["T01", "H1", "H2", "H3", "H4", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]      # 8.12: DB is the forest now
+WOLNE = ["H1", "H2", "H3", "H4", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]      # 8.12: DB is the forest now
 REGION = (0, 1200, -120, 1000)                                                                  # land of the street grid (the promenade z -150..-120)
 # 8.12 (owner 21:39 "Za promenadą dokładnie, przed drogą są kurwa działki. Jakieś kawiarnie czy coś, a tego u Ciebie nie
 # widzę"): the strip between the promenade and road Z-70 - the kiosks K1-K12, the dining islands, the five recreation

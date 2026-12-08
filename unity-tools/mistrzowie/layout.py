@@ -409,3 +409,12 @@ HALE_PARKINGI=[ARENA2_PARKING,ARENA2_DROGA,BOKS1_PARKING,BOKS2_PARKING]
 HALE_MOUTHS=[_m1,_m2,_m3];HALE_CORNERS=_c1+_c2+_c3
 DRIVE_MOUTHS=DRIVE_MOUTHS+HALE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+HALE_PARKINGI+HALE_STRIPS+HALE_CORNERS
+
+# Owner 8.12.2026 22:03-22:10 ("Ten hotel Braxton ... Za dużo tych hoteli", "Usuń hotel", "Bank" with his picture of a bank):
+# THE BANK BRAXHORN WITH ITS EXCHANGE OFFICE on the plot of the removed T01 HOTEL BRAXHORN shell (x 825..945, z 760..870):
+# the bank's forecourt, building and lawn lay their own ground over the whole plot (BraxChampionsBank) - no plot base under
+# it any more (BANK_REPLACES). Its front faces road X800 and the zebra to the arena (EXTRA_CROSSINGS 800,815) over the
+# existing access path (BUILDING_ACCESS 817,805). Must match the C# (BraxChampionsBank.SiteX0/SiteZ0/SiteX1/SiteZ1).
+BANK_SITE=(825.0,760.0,120.0,110.0)
+BANK_REPLACES=('T01',)
+MOUTH_CUTS=MOUTH_CUTS+[BANK_SITE]

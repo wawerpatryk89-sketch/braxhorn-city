@@ -7,7 +7,7 @@ from shapely.geometry import box,Point,LineString,Polygon
 from shapely.ops import unary_union
 ROOT=Path(__file__).resolve().parents[2]
 REPORT=ROOT/'mistrzowie-evidence';REPORT.mkdir(exist_ok=True)
-from layout import ENTRANCE_HOLES,ENTRANCE_PATHS,BUILDING_ACCESS,A1_PARKING_ENTRANCES,PAVING_Y,TRAM_STOPS,BUS_STOPS,METRO,APT_DRIVE_CUTS,HOTEL_GARAGE_CUTS,T11_MOUTH_CORNERS,MOUTH_CUTS,PARK_REPLACES,LAS_DWORCA_REPLACES,STACJA_REPLACES,ARENA2_REPLACES
+from layout import ENTRANCE_HOLES,ENTRANCE_PATHS,BUILDING_ACCESS,A1_PARKING_ENTRANCES,PAVING_Y,TRAM_STOPS,BUS_STOPS,METRO,APT_DRIVE_CUTS,HOTEL_GARAGE_CUTS,T11_MOUTH_CORNERS,MOUTH_CUTS,PARK_REPLACES,LAS_DWORCA_REPLACES,BANK_REPLACES,STACJA_REPLACES,ARENA2_REPLACES
 from port_layout import PIERS,BERTHS,SHORE_BACK,SEA_LEVEL,PROMENADE_OPENINGS,JETSKI_RAMP,QUAY_APRONS,QUAY_BEDS,QUAY_BED_RECTS,QUAY_FURNITURE,shoreline,beach_height,validate as validate_port
 from promenade_layout import PAVILIONS,PAVILION_PADS,PAVILION_FOOTPRINTS,CYCLE_Z0,CYCLE_Z1,CYCLE_WIDTH,X0 as PROM_X0,X1 as PROM_X1,PALM_BEDS,PALM_BED_RECTS,FURNITURE,DINING,DINING_W,DINING_D,DINING_BEDS,DINING_BED_RECTS,validate as validate_promenade
 from promenade_layout import ZONES,ZONE_RECTS,ZONE_PATHS,LINE_FURNITURE,PARKINGS,PARKING_RECTS,PARKING_DRIVES,PARKING_PATHS,PARK_Z0,PARK_Z1,PARK_SIDEWALK_Z,DZIALKI_ZA_BUDKAMI
@@ -18,7 +18,7 @@ buildings=base['buildings']
 # Surface rectangles are disjoint after priority subdivision. x,z,width,depth.
 # 7.12 (owner: the estate's park in the station's block, its petrol station under Arena 2): the never-built plots G2 and T20
 # get no sunken base - lawn (layout.PARK_REPLACES, STACJA_REPLACES, ARENA2_REPLACES); 8.12 DB: the forest by the station
-plots=[(b['x']-b['w']/2,b['z']-b['d']/2,b['w'],b['d']) for b in buildings if b['id'] not in PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES]
+plots=[(b['x']-b['w']/2,b['z']-b['d']/2,b['w'],b['d']) for b in buildings if b['id'] not in PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES+BANK_REPLACES]
 plots += list(DZIALKI_ZA_BUDKAMI)                                   # the four reserved plots behind the kiosks (promenade_layout)
 # T11 casino underground garage: a true hole in the existing terrain's
 # plot_base collider, not a visual ramp hidden beneath an unbroken ground mesh.

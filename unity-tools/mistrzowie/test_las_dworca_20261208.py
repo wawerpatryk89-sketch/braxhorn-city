@@ -87,7 +87,7 @@ class Teren(unittest.TestCase):
         self.assertIn(layout.LAS_DWORCA_SITE, layout.MOUTH_CUTS)
         self.assertEqual(layout.LAS_DWORCA_REPLACES, ("DB",))
         lf = (ROOT / "unity-tools/mistrzowie/legacy_foundation.py").read_text(encoding="utf-8")
-        self.assertIn("PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES]", lf)
+        self.assertIn("PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES+BANK_REPLACES]", lf)
         self.assertNotIn('"DB"', (ROOT / "unity-tools/mistrzowie/mapa_miasta.py").read_text(encoding="utf-8").split("WOLNE = [", 1)[1].split("]", 1)[0])
         self.assertIn('BraxChampionsFoundation.Optional("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));',
                       (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8"))

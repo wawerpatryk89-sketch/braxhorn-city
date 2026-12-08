@@ -31,7 +31,7 @@ class BezHotelu(unittest.TestCase):
         self.assertEqual((t01["name"], t01["kind"]), ("BANK BRAXHORN + KANTOR", "bank"))
         self.assertEqual((t01["x"], t01["z"], t01["w"], t01["d"]), (885, 815, 120, 110))     # the same plot
         self.assertIn("SKORUPA = []", MAPA)
-        self.assertIn('WOLNE = ["T01",', MAPA)
+        self.assertNotIn("\"T01\"", MAPA.split("WOLNE = ")[1].split("\n")[0])
 
 
 if __name__ == "__main__":
