@@ -584,6 +584,9 @@ public static class BraxChampionsOsiedlePolnoc
             try { if (TelewizorMiasta(dom, Telewizory)) Telewizory++; }
             catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC telewizor w " + dom.name + ": " + ex.Message); }
         if (Telewizory != domy.Count) BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_POLNOC telewizory miasta w " + Telewizory + " z " + domy.Count + " domów (w pozostałych stoi telewizor z osiedla)");
+        // 8.12 (owner 20:26 "wszystkie domy mają być funkcjonalne i urzytkowe", 20:36 "Prawdziwe tekstury miało być"): seats on
+        // every sofa and chair, the bed to lie on, the flat colours in real Poly Haven textures (BraxChampionsDomyUzytkowe)
+        BraxChampionsDomyUzytkowe.Uzbroj(domy, "OSIEDLE_POLNOC");
         // the far land goes under the estate (with the villas' and the quad track's press)
         var poprzedni = BraxChampionsHorizon.Docisk;
         BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
@@ -691,6 +694,9 @@ public static class BraxChampionsOsiedleMorze
             try { if (BraxChampionsOsiedlePolnoc.TelewizorMiasta(dom, PierwszyDom + Telewizory)) Telewizory++; }
             catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_MORZE telewizor w " + dom.name + ": " + ex.Message); }
         if (Telewizory != domy.Count) BraxBuildQuality.Warn("DO POPRAWKI OSIEDLE_MORZE telewizory miasta w " + Telewizory + " z " + domy.Count + " domów (w pozostałych stoi telewizor z osiedla)");
+        // 8.12 (owner 20:26 "wszystkie domy mają być funkcjonalne i urzytkowe", 20:36 "Prawdziwe tekstury miało być"): seats on
+        // every sofa and chair, the bed to lie on, the flat colours in real Poly Haven textures (BraxChampionsDomyUzytkowe)
+        BraxChampionsDomyUzytkowe.Uzbroj(domy, "OSIEDLE_MORZE");
         var poprzedni = BraxChampionsHorizon.Docisk;
         BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
         DociskUstawiony = true;

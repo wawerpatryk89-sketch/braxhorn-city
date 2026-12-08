@@ -15,7 +15,8 @@ using UnityEngine;
 // word (walls, windows, door, porch with its roof, awning, hipped roof, gutters, chimney; then the estate's own
 // ElewacjaWawer: window surrounds, lanterns, the garden balcony) and the plot's part is left out. Changed: the walls'
 // plaster (painted plaster one can see, the same peach); the address plate "Poznańska 2" is not hung (not this street).
-// The house is still a closed shell as on the estate (no rooms inside).
+// 8.12 (owner 20:26 "zrób użytkowy dom Wawrów"): the shell is hollow now, its windows open and glazed, its door opens, and
+// a whole house stands inside it (BraxChampionsDomWawerowWnetrze: two floors, six rooms, the stair, working TVs, beds).
 // THE NEW PLOT: a hill of its own north of road Z935 (x 300): from the region's edge 10 m of flat lawn, a grass slope 55 m
 // long rising 3.2 m, a plateau 90 m deep; a stone skirt round it. The estate's stone-and-steel fence round a yard 76 x 54 m
 // on the plateau, its gate on the drive; an asphalt drive 5 m wide between granite kerbs from the street mouth up the
@@ -30,6 +31,8 @@ public static partial class BraxClaudeOsiedle
     public const float PlacZ0 = 95f, PlacZ1 = 102.5f, PlacPol = 9f;                     // the forecourt
     public const float GanekZ = 106.5f, DojsciePol = 2.6f;                             // the walk from it to the porch's steps (the house's thujas beside it)
     public const float DomFrontZ = 108f;                                               // the house's front wall
+    // the house in the hill's frame (x = the estate's z - WawerDrzwiZ, z = DomFrontZ + WawerFrontX - the estate's x): its walls
+    public const float DomX0 = 52f - WawerDrzwiZ - .1f, DomX1 = 66f - WawerDrzwiZ + .1f, DomTylZ = DomFrontZ + 10f;
     // the estate's house: its front wall x -25.5, its door's middle z 61.55 (WawerHouse)
     public const float WawerFrontX = -25.5f, WawerDrzwiZ = 61.55f;
     /// <summary>the hill's surface over the plateau's level (0) at z north of the region's edge</summary>
@@ -53,24 +56,32 @@ public static partial class BraxClaudeOsiedle
         var peach = Pbr("tynk malowany brzoskwiniowy (dom Wawerów w mieście)", "painted_plaster_wall", 1.6f, new Color(.96f, .79f, .64f));
         if (peach.HasProperty("_BumpScale") && peach.GetTexture("_BumpMap")) { peach.SetFloat("_BumpScale", 1.6f); EditorUtility.SetDirty(peach); }
         var roof = Pbr("blachodachówka czerwona", "clay_roof_tiles_02", 2.2f, new Color(.86f, .36f, .25f), .85f);
-        var brown = Plain("okleina orzech (okna, drzwi, rynny)", new Color(.26f, .15f, .08f), .45f);
-        var glass = Glass;   // build 14 (zdjęcie 23:01: czarne prostokąty okien): „pokój za szybą” jak w innych domach
-        var sill = Plain("parapet szary", new Color(.62f, .62f, .60f), .4f);
-        var soffit = Plain("podbitka brązowa", new Color(.30f, .19f, .11f), .3f);
-        var brick = Plain("cegła komina", new Color(.50f, .20f, .14f), .2f);
-        var timber = Plain("drewno ganku", new Color(.36f, .22f, .12f), .35f);
-        var canvas = Plain("daszek okienny szary", new Color(.70f, .71f, .70f), .35f, .3f);
+        // 8.12 (owner 20:36 "Prawdziwe tekstury miało być"): every flat colour of the house a Poly Haven photo-scan, kept under
+        // the estate's own names - ElewacjaWawer's balcony door, its bars and the gutters take them too (UV in metres: tile 1)
+        Material Prawdziwa(string klucz, Material m) { if (m) { mats[klucz] = m; tile[m] = 1f; } return m; }
+        var brown = Prawdziwa("okleina orzech (okna, drzwi, rynny)", BraxChampionsFoundation.SourceMaterial("wawer_orzech_okleina", "smoked_walnut_veneer", 1.4f, new Color(.85f, .80f, .75f)));
+        Prawdziwa("przęsła płotu czarne", BraxChampionsFoundation.LibraryMetal("wawer_stal_czarna", new Color(.04f, .04f, .045f)));
+        var glass = GlassClear;   // 8.12: real rooms behind the windows now - clear glass (was "a room behind the glass", build 14)
+        var sill = Prawdziwa("parapet szary", BraxChampionsFoundation.Fotoskan("wawer_parapet_granit", "granite_tile", 1.0f, new Color(.62f, .62f, .60f), BraxChampionsFoundation.MeanGraniteTile));
+        var soffit = Prawdziwa("podbitka brązowa", BraxChampionsFoundation.SourceMaterial("wawer_podbitka_orzech", "smoked_walnut_veneer", 1.4f, new Color(.90f, .85f, .80f)));
+        var brick = Prawdziwa("cegła komina", BraxChampionsFoundation.SourceMaterial("wawer_komin_cegla", "medieval_red_brick", 1.6f, Color.white));
+        var timber = Prawdziwa("drewno ganku", BraxChampionsFoundation.SourceMaterial("wawer_ganek_drewno", "oak_wood_planks", 1.2f, new Color(.62f, .48f, .38f)));
+        var canvas = Prawdziwa("daszek okienny szary", BraxChampionsFoundation.Fotoskan("wawer_markiza_plotno", "hessian_230", .4f, new Color(.70f, .71f, .70f), BraxChampionsFoundation.MeanHessian));
         const float x0 = -35.5f, x1 = -25.5f, z0 = 52f, z1 = 66f, yb = .3f, yE = 5.6f, ov = .55f;   // parter + poddasze użytkowe na wysokiej ściance kolankowej (właściciel 21:03)
         // bryła: cokół, ściany (kolizja), gzyms pod okapem
-        BoxMinMax(Plain("cokół brązowy", new Color(.24f, .16f, .11f), .3f), x0 - .05f, x1 + .05f, 0f, yb + .1f, z0 - .05f, z1 + .05f, false);   // ze zdjęcia: ciemnobrązowy pas
-        BoxMinMax(peach, x0, x1, yb + .1f, yE, z0, z1, true);
+        BoxMinMax(Prawdziwa("cokół brązowy", BraxChampionsFoundation.Fotoskan("wawer_cokol", "brushed_concrete", 2.5f, new Color(.24f, .16f, .11f), BraxChampionsFoundation.MeanBrushedConcrete)), x0 - .05f, x1 + .05f, 0f, yb + .1f, z0 - .05f, z1 + .05f, false);   // ze zdjęcia: ciemnobrązowy pas
+        ScianyWawerow(peach);                                                                               // 8.12: hollow, the openings open
         // okna: rama brązowa, szyba, parapet; n = kierunek lica
         void Window(Vector3 c, Vector3 n, float w, float h, bool shutters)
         {
             var t = Vector3.Cross(Vector3.up, n).normalized; float yaw = Mathf.Atan2(n.x, n.z) * Mathf.Rad2Deg;
-            OBox(brown, c + n * .02f, new Vector3(w + .14f, h + .14f, .05f), yaw);
-            OBox(glass, c + n * .05f, new Vector3(w - .04f, h - .04f, .01f), yaw);
-            OBox(brown, c + n * .055f, new Vector3(.06f, h - .04f, .02f), yaw);                                    // słupek
+            // 8.12: a real window in the wall's opening (w x h): the walnut frame 7 cm round it, 10 cm into the wall from its
+            // face, the clear glass in it, the mullion (the room behind is real now)
+            const float fw = .07f, fd = .10f;
+            foreach (float sd in new[] { -1f, 1f }) OBox(brown, c - n * (fd * .5f) + t * sd * (w * .5f - fw * .5f), new Vector3(fw, h, fd), yaw);
+            foreach (float sd in new[] { -1f, 1f }) OBox(brown, c - n * (fd * .5f) + Vector3.up * sd * (h * .5f - fw * .5f), new Vector3(w - 2f * fw, fw, fd), yaw);
+            OBox(glass, c - n * .06f, new Vector3(w - 2f * fw, h - 2f * fw, .012f), yaw);
+            if (w >= 1f) OBox(brown, c - n * .05f, new Vector3(.05f, h - 2f * fw, .06f), yaw);                     // słupek
             OBox(sill, c + n * .1f - Vector3.up * (h * .5f + .07f), new Vector3(w + .2f, .04f, .2f), yaw);
             if (shutters) foreach (float sd in new[] { -1f, 1f }) OBox(brown, c + n * .04f + t * sd * (w * .5f + .2f + w * .25f), new Vector3(w * .5f, h, .04f), yaw);
         }
@@ -85,18 +96,17 @@ public static partial class BraxClaudeOsiedle
         foreach (float x in new[] { -32.8f, -28.2f }) Window(new Vector3(x, 1.75f, z1), Vector3.forward, 1.1f, 1.3f, false);   // ściana od z0 bez okien (jak na zdjęciu)
         Window(new Vector3(-30.5f, 4.95f, z1), Vector3.forward, .8f, .62f, false);
         // drzwi wejściowe (brązowe, zamknięte) + tabliczki; jedna miara drzwi 1.2 × 2.6 m (właściciel 16:36), opaska drzwi
-        BoxMinMax(brown, fx, fx + .06f, yb + .1f, yb + .1f + 2.6f, 60.95f, 62.15f, false);
+        // 8.12: the leaf is a real door in the opening now (BraxChampionsInteriorDoor in WnetrzeWawerow), the casing stays
         BoxMinMax(brown, fx, fx + .08f, yb + .1f, yb + .1f + 2.68f, 60.87f, 60.95f, false); BoxMinMax(brown, fx, fx + .08f, yb + .1f, yb + .1f + 2.68f, 62.15f, 62.23f, false);
         BoxMinMax(brown, fx, fx + .08f, yb + .1f + 2.6f, yb + .1f + 2.68f, 60.95f, 62.15f, false, true);
-        BoxMinMax(sill, fx + .06f, fx + .08f, 1.3f, 1.36f, 61.95f, 62.05f, false);                                  // klamka
         // the family's plate by the door: the estate's picture when this region has it, else brass letters (a missing picture
         // would hang as a blank dark plate)
         if (File.Exists("Assets/Source/Claude/Osiedle/signs/rodzina_wawer.png")) Sign("rodzina_wawer", new Vector3(fx + .02f, 1.95f, 60.4f), .7f, .35f, Vector3.right, false);
-        else Napis3D("WAWEROWIE", new Vector3(fx + .02f, 1.9f, 60.4f), Vector3.right, .10f, .012f, Plain("litery domu mosiądz", new Color(.80f, .63f, .28f), .7f, .85f), brown, .15f, .14f, true);
+        else Napis3D("WAWEROWIE", new Vector3(fx + .02f, 1.9f, 60.4f), Vector3.right, .10f, .012f, BraxChampionsFoundation.LibraryMetal("wawer_litery_mosiadz", new Color(.80f, .63f, .28f)), brown, .15f, .14f, true);
         // schody i ganek: 2 stopnie, daszek dwuspadowy z blachodachówki na dwóch słupkach, szczyt z drewna
         BoxMinMax(Concrete, fx, fx + 1.5f, 0f, .15f, 60.1f, 63.0f); BoxMinMax(Concrete, fx, fx + 1.0f, .15f, .3f, 60.3f, 62.8f);
         const float gx1 = -23.6f, ga = 59.9f, gb = 63.2f, gE = 2.75f, gR = 3.55f; float gm = (ga + gb) * .5f;
-        var postGrey = Plain("słupek ganku szary", new Color(.45f, .45f, .44f), .3f);
+        var postGrey = Prawdziwa("słupek ganku szary", BraxChampionsFoundation.Fotoskan("wawer_slupek_ganku", "brushed_concrete", 2.5f, new Color(.45f, .45f, .44f), BraxChampionsFoundation.MeanBrushedConcrete));
         foreach (float z in new[] { ga + .15f, gb - .15f }) BoxMinMax(postGrey, gx1 + .05f, gx1 + .2f, 0f, gE, z - .07f, z + .07f, true);
         // pokrycie daszku (audyt F05 0:06–0:22: połacie bez grubości — z boku i od frontu daszek „znikał”, widać było samą
         // więźbę): na każdej połaci płyta blachodachówki 7 cm z okapem 20 cm i wysunięciem 25 cm przed słupki, gąsior;
@@ -124,7 +134,7 @@ public static partial class BraxClaudeOsiedle
           var nrm = Normal(a, b, c, Vector3.up); Quad(canvas, a, b, c, d, nrm); Quad(canvas, a, b, c, d, -nrm);
           BoxMinMax(canvas, fx + .6f, fx + .64f, 2.42f, 2.56f, 63.75f, 65.45f, false);
           // mocowanie markizy (audyt F05 0:06–0:22: wisiała w powietrzu): listwa na ścianie i dwa ramiona ukośne pod przednią krawędzią
-          var steelA = Plain("stal markizy grafit", new Color(.18f, .18f, .19f), .45f, .6f);
+          var steelA = Prawdziwa("stal markizy grafit", BraxChampionsFoundation.LibraryMetal("wawer_stal_markizy", new Color(.18f, .18f, .19f)));
           BoxMinMax(steelA, fx, fx + .05f, 2.74f, 2.84f, 63.7f, 65.5f, false, true);
           foreach (float z in new[] { 63.82f, 65.38f })
           {
@@ -137,13 +147,15 @@ public static partial class BraxClaudeOsiedle
         Vector3 A = new Vector3(rx0, yE, rz0), Bc = new Vector3(rx1, yE, rz0), C = new Vector3(rx1, yE, rz1), D = new Vector3(rx0, yE, rz1), R0 = new Vector3(xm, yR, rz0 + half), R1 = new Vector3(xm, yR, rz1 - half);
         Quad(roof, Bc, C, R1, R0, Normal(Bc, C, R1, Vector3.up)); Quad(roof, D, A, R0, R1, Normal(D, A, R0, Vector3.up));
         Tri(roof, A, Bc, R0, Normal(A, Bc, R0, Vector3.up)); Tri(roof, C, D, R1, Normal(C, D, R1, Vector3.up));
-        BoxMinMax(soffit, rx0, rx1, yE - .06f, yE, rz0, rz1, false, true);
+        // 8.12: the soffit only under the eaves (it was one board over the whole house - the attic's floor at 2.1 m)
+        BoxMinMax(soffit, rx0, x0, yE - .06f, yE, rz0, rz1, false, true); BoxMinMax(soffit, x1, rx1, yE - .06f, yE, rz0, rz1, false, true);
+        BoxMinMax(soffit, x0, x1, yE - .06f, yE, rz0, z0, false, true); BoxMinMax(soffit, x0, x1, yE - .06f, yE, z1, rz1, false, true);
         roofBounds.Add(MinMax(rx0, rx1, yE - .2f, yR, rz0, rz1));                                   // korony drzew nie przez dach (PruneCrowns)
         foreach (var (a0, a1, b0, b1) in new[] { (rx0, rx1, rz0 - .12f, rz0), (rx0, rx1, rz1, rz1 + .12f), (rx0 - .12f, rx0, rz0, rz1), (rx1, rx1 + .12f, rz0, rz1) })
             BoxMinMax(brown, a0, a1, yE - .16f, yE - .02f, b0, b1, false, true);                                    // rynny
         foreach (var (cx, cz) in new[] { (x1 + .1f, z0 - .1f), (x1 + .1f, z1 + .1f), (x0 - .1f, z0 - .1f), (x0 - .1f, z1 + .1f) })
             Cylinder(brown, new Vector3(cx, 0f, cz), .055f, yE - .1f, 8, false, false);                                // rury spustowe
-        BoxMinMax(brick, -31.9f, -31.2f, yE + 1.0f, yR + 1.0f, 55.2f, 55.9f, false); BoxMinMax(sill, -32.0f, -31.1f, yR + 1.0f, yR + 1.08f, 55.1f, 56.0f, false, true);
+        BoxMinMax(brick, -31.9f, -31.2f, yE + 1.6f, yR + 1.0f, 55.2f, 55.9f, false); BoxMinMax(sill, -32.0f, -31.1f, yR + 1.0f, yR + 1.08f, 55.1f, 56.0f, false, true);
         // ---------------- in the city ----------------
         // the footing: the house and its porch stand on the plateau's lawn (2 cm under their own zero)
         BoxMinMax(Concrete, x0 - .05f, x1 + .05f, -.3f, 0f, z0 - .05f, z1 + .05f, false);
@@ -154,7 +166,10 @@ public static partial class BraxClaudeOsiedle
         Conifer(new Vector3(-21.6f, -.02f, 55.6f), 6.6f, 3.4f, true, 40f);
         foreach (var (tx, tz, th) in new[] { (-38.6f, 50.6f, 9f), (-38.6f, 61.0f, 8.6f) }) Tree(new Vector3(tx, -.02f, tz), th, tx * 7f + tz);
         ElewacjaWawer();
-        rep.notes.Add("dom rodziny Wawerów w mieście: dom 10 × 14 m z dachem czterospadowym, ganek, markiza - bez starej działki (płot, brama, podjazd, szpaler tuj)");
+        // 8.12: the house to live in (BraxChampionsDomWawerowWnetrze); a failure leaves the hollow house and says so
+        try { WnetrzeWawerow(); }
+        catch (Exception ex) { BraxWnetrzaKit.Zapisz("mistrzowie_dom_wawerow_czesc"); BraxBuildQuality.Warn("DO POPRAWKI DOM_WAWEROW_WNETRZE " + ex.GetType().Name + ": " + ex.Message); }
+        rep.notes.Add("dom rodziny Wawerów w mieście: dom 10 × 14 m z dachem czterospadowym, ganek, markiza - bez starej działki (płot, brama, podjazd, szpaler tuj); w środku dom do mieszkania");
     }
 
     /// <summary>The house's new plot: the hill with its slope and plateau, the skirt, the drive from zUlica (the far edge of the
@@ -166,6 +181,9 @@ public static partial class BraxClaudeOsiedle
         {
             const float wW = WzgorzeW, zA = WzgorzeA, zB = WzgorzeB, zD = WzgorzeD, wH = WzgorzeH, pP = PodjazdPol;
             float kw = polPasa - pP;                                                    // the drive's granite kerb
+            // 8.12 (owner 20:36 "Prawdziwe tekstury miało być"): the fence's black bars in a real metal scan (the estate's name kept)
+            var stal = BraxChampionsFoundation.LibraryMetal("wawer_stal_czarna", new Color(.04f, .04f, .045f));
+            if (stal) { mats["przęsła płotu czarne"] = stal; tile[stal] = 1f; }
             // ---------------- the ground ----------------
             group = "Dom Wawerów / wzgórze";
             Top(Grass, -polPasa, polPasa, zUlica, 0f, -wH - .02f);                      // under the drive across the city's lawn
@@ -236,6 +254,12 @@ public static partial class BraxClaudeOsiedle
             Guard("ławki przy placu", () => { Bench(new Vector3(-PlacPol + 1.2f, .045f, PlacZ0 + 1f), 0f); Bench(new Vector3(PlacPol - 1.2f, .045f, PlacZ0 + 1f), 0f); });
             if (outdoorSet) Guard("stół ogrodowy na tarasie", () => Put(outdoorSet, new Vector3(1.5f, .04f, 124f), 0f, .03f, true));
             foreach (var (lx, lz) in new[] { (-PlacPol - 1f, PlacZ0 - 1f), (PlacPol + 1f, PlacZ0 - 1f), (8.2f, 124f) }) Guard("lampa w ogrodzie", () => ParkLamp(new Vector3(lx, -.02f, lz), 0f));
+            // 8.12 (owner 20:35 "zewnątrz trawskiem"): the estate's 3D grass and its flower patches on the plateau's lawns (as round
+            // the estate's houses); the house, its porch, its balcony and its thujas (a part built after this one) kept clear
+            Hard(DomX0, DomX1, GanekZ - .9f, DomTylZ + 1.4f);
+            foreach (var (tx, tz, tr) in new[] { (-8.35f, 105.9f, 1.0f), (-4.55f, 106.2f, .9f), (4.35f, 105.8f, 1.0f), (-5.95f, 104.1f, 1.4f) }) HardRound(new Vector3(tx, 0f, tz), 0f, tr);
+            Guard("trawa 3D na wzgórzu Wawerów", () => GrassField(-wW + .4f, wW - .4f, zB + .4f, zD - .4f));
+            Guard("kwiaty na wzgórzu Wawerów", () => FlowerPatches(-wW + .4f, wW - .4f, zB + .4f, zD - .4f));
         });
     }
 }
@@ -247,6 +271,8 @@ public static class BraxChampionsDomWawerow
     static float K => BraxClaudeOsiedle.K;
     const string Out = "Assets/PlayableGenerated/Mistrzowie";
     static string Folder => Out + "/Meshes/DomWawerow";
+    /// <summary>where the house's inside keeps its meshes (BraxClaudeOsiedle.WnetrzeWawerow)</summary>
+    public static string Meshes => Folder;
     // plan units (layout.DOM_WAWEROW_*): the drive's axis on Z935, the road's north kerb, the sidewalk's far edge, the region's edge
     public const float DojazdX = 300f, KrawedzZ935 = 945f, ChodnikZ = 952f, RegionZ = 1000f;
     public const float ChodnikMiasta = .16f, ObrzezeWjazdu = .25f;

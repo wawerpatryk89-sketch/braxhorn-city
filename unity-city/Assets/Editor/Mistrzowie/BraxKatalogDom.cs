@@ -57,6 +57,10 @@ public static partial class BraxKatalog
         }
         foreach (float s in new[] { -1f, 1f }) c.m.RoundedBox(accent, k.P(s * (W * .5f - arm - .27f), .64f, D - .46f), new Vector3(.46f, .44f, .13f), .065f, k.Lean(18f, s * 7f), 3);
     }
+    /// <summary>8.12 (owner 20:26 "wszystkie domy mają być funkcjonalne i użytkowe"): a bed's seat is a place to LIE on (BraxSeat.lie,
+    /// "POŁÓŻ SIĘ"), not to sit - Bed() hands its two places to Ctx.seat with the label "łóżko ..."; every caller passes this on to
+    /// W.Siedzisko(p, f, label, BraxKatalog.Lezy(label)). The places face the bed's foot, .84 m from it: lying, the feet reach the foot.</summary>
+    public static bool Lezy(string label) => !string.IsNullOrEmpty(label) && (label.StartsWith("łóżko", System.StringComparison.OrdinalIgnoreCase) || label.StartsWith("ŁÓŻKO"));
     /// <summary>An upholstered sofa W wide (2.0-2.6): legs, base, rolled arms, seat and back cushions, two pillows; a seat per cushion.</summary>
     public static void Sofa(Ctx c, Vector3 p, Vector3 f, float W, int style, string label = "sofa")
     {

@@ -534,7 +534,7 @@ public static partial class BraxChampionsWille
     // ================================================================ inside
     static void Wnetrze(int nr)
     {
-        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l); Siedziska++; } };
+        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l, BraxKatalog.Lezy(l)); Siedziska++; } };
         string tag = Nazwy[nr - 1];
         Out_(false);
         // ---- ground floor partitions: the guest WC (x -5.5..-3, z 5..8.7) and the pantry (x 9..13.7, z 5..8.7)

@@ -204,7 +204,7 @@ public static partial class BraxChampionsWille
         foreach (var lp in new[] { new Vector3(18f, y - .03f, -1f), new Vector3(21.5f, y - .03f, -1f), new Vector3(18f, y - .03f, 4f), new Vector3(21.5f, y - .03f, 4f) })
         { b.Cylinder(downlight, lp, .065f, .003f, 16, Quaternion.identity, false, true); W.Lampa("jadalnia | oczko", lp + Vector3.down * .3f, .4f, 5f * K, new Color(1f, .86f, .64f)); }
         // dining for eight: two oak tables end to end along the canopy, on the deck
-        var c8 = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l); Siedziska++; } };
+        var c8 = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l, BraxKatalog.Lezy(l)); Siedziska++; } };
         BraxKatalog.DiningSet(c8, new Vector3(19.0f, .012f, -.4f), Vector3.right, "krzesło");
         BraxKatalog.DiningSet(c8, new Vector3(19.0f, .012f, 1.2f), Vector3.right, "krzesło");
         // the outdoor kitchen and bar on the back: a stone counter with a teak front, four stools

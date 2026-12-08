@@ -48,7 +48,7 @@ public static partial class BraxChampionsWille
     static void PlanWzgorze()
     {
         pietro = AF1;
-        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l); Siedziska++; } };
+        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l, BraxKatalog.Lezy(l)); Siedziska++; } };
         string tag = Nazwy[0];
         W1Materialy();                                                                   // 23.11 his list (BraxChampionsWillaWzgorzeNowa)
         ATeren(); AWille(); W1Bryla(); AWnetrze(c, tag); W1Wnetrze(c, tag); AOgrod(tag); W1Ogrod();

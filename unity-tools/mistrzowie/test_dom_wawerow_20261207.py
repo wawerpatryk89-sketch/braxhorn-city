@@ -41,7 +41,17 @@ class Dom(unittest.TestCase):
         i0 = next(i for i, l in enumerate(lines) if 'var peach = Pbr("tynk brzoskwiniowy (dom Wawerów)"' in l)
         i1 = next(i for i, l in enumerate(lines) if "// płot od ulicy (x −16.5)" in l)
         self.assertGreater(i1 - i0, 80)
-        changed = ('var peach = Pbr(', 'var bars = Plain("przęsła płotu czarne"', 'var pillar = Pbr("słupy płotu tynk jasny"', 'Sign("poznanska_2"', 'Sign("rodzina_wawer", new Vector3(fx + .02f')
+        changed = ('var peach = Pbr(', 'var bars = Plain("przęsła płotu czarne"', 'var pillar = Pbr("słupy płotu tynk jasny"', 'Sign("poznanska_2"', 'Sign("rodzina_wawer", new Vector3(fx + .02f',
+                   # 8.12 (owner 20:26 "zrób użytkowy dom Wawrów", 20:36 "Prawdziwe tekstury miało być"): the flat colours became
+                   # Poly Haven scans, the solid block hollow walls, the painted room behind the glass clear glass in real frames,
+                   # the closed leaf a door that opens, the soffit a ring under the eaves, the chimney's foot in the roof
+                   # (test_dom_wawerow_wnetrze_20261208)
+                   'var brown = Plain(', 'var glass = Glass;', 'var sill = Plain(', 'var soffit = Plain(', 'var brick = Plain(', 'var timber = Plain(',
+                   'var canvas = Plain(', 'BoxMinMax(Plain("cokół brązowy"', 'BoxMinMax(peach, x0, x1, yb + .1f, yE, z0, z1, true);',
+                   'OBox(brown, c + n * .02f, new Vector3(w + .14f', 'OBox(glass, c + n * .05f', 'OBox(brown, c + n * .055f',
+                   'BoxMinMax(brown, fx, fx + .06f, yb + .1f, yb + .1f + 2.6f', 'BoxMinMax(sill, fx + .06f, fx + .08f, 1.3f, 1.36f',
+                   'BoxMinMax(soffit, rx0, rx1, yE - .06f, yE, rz0, rz1, false, true);', 'BoxMinMax(brick, -31.9f, -31.2f, yE + 1.0f',
+                   'var postGrey = Plain(', 'var steelA = Plain(')
         for l in lines[i0:i1]:
             if any(c in l for c in changed):
                 continue
@@ -69,7 +79,10 @@ class Dom(unittest.TestCase):
         r = math.radians(90)
         self.assertAlmostEqual(1 * math.cos(r) + 0 * math.sin(r), 0, places=9); self.assertAlmostEqual(-1 * math.sin(r), -1, places=9)
         self.assertIn("const float x0 = -35.5f, x1 = -25.5f, z0 = 52f, z1 = 66f, yb = .3f, yE = 5.6f, ov = .55f;", HOUSE)
-        self.assertIn("BoxMinMax(brown, fx, fx + .06f, yb + .1f, yb + .1f + 2.6f, 60.95f, 62.15f, false);", HOUSE)     # the door
+        # the door (8.12: a real one in its opening - test_dom_wawerow_wnetrze_20261208): its middle on the drive's axis
+        WN = (ED / "BraxChampionsDomWawerowWnetrze.cs").read_text(encoding="utf-8")
+        self.assertIn("public static readonly Vector4 WawDrzwiFront = new Vector4(61.55f, 1.2f, WawSciana0 + 1.3f, 2.6f);", WN)
+        self.assertIn("BoxMinMax(brown, fx, fx + .08f, yb + .1f, yb + .1f + 2.68f, 60.87f, 60.95f, false);", HOUSE)    # its casing stays
         self.assertAlmostEqual((60.95 + 62.15) / 2, const("WawerDrzwiZ")); self.assertEqual(const("WawerFrontX"), -25.5)
         self.assertEqual(house_to_hill(-25.5, 61.55), (0.0, const("DomFrontZ")))
         self.assertIn("public static Vector3 Dom => new Vector3(Wzgorze.x - BraxClaudeOsiedle.WawerDrzwiZ, Wzgorze.y, Wzgorze.z + BraxClaudeOsiedle.DomFrontZ + BraxClaudeOsiedle.WawerFrontX);", CITY)

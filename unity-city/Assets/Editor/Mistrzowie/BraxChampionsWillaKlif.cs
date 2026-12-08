@@ -36,7 +36,7 @@ public static partial class BraxChampionsWille
     static void PlanKlif()
     {
         pietro = KF1;
-        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l); Siedziska++; } };
+        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l, BraxKatalog.Lezy(l)); Siedziska++; } };
         string tag = Nazwy[0];
         KTeren(); KDom(tynkKrem, false); KSkrzydla(); KWieza(); KWnetrze(c, tag); KPietro(c, tag); KOgrod(tag);
     }

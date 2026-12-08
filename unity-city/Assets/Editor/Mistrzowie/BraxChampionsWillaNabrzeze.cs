@@ -23,7 +23,7 @@ public static partial class BraxChampionsWille
     static void PlanNabrzeze()
     {
         pietro = KF1;
-        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l); Siedziska++; } };
+        var c = new BraxKatalog.Ctx { m = kat, root = g, cols = g, unit = 1f, water = null, inst = g, seat = (p, f, l) => { W.Siedzisko(p, f, l, BraxKatalog.Lezy(l)); Siedziska++; } };
         string tag = Nazwy[2];
         N3Materialy();                                                   // 24.11 old brick, old stone walls, cream inside
         NTeren(); NBasen(); KDom(cegla, true); NSkrzydla(); N3Kamien(); NWnetrze(c, tag); KPietro(c, tag); NOgrod(tag); N3Plaza();

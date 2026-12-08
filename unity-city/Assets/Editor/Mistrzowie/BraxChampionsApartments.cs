@@ -532,7 +532,7 @@ public static class BraxChampionsApartments
     {
         if(kat==null)return;
         BraxKatalog.HomeMaterials();   // the catalogue materials before they are passed as arguments
-        var c=new BraxKatalog.Ctx{m=kat,root=inside,cols=inside,unit=1f,water=null,inst=inside,seat=(p,f,l)=>W.Siedzisko(p,f,l+" "+number)};
+        var c=new BraxKatalog.Ctx{m=kat,root=inside,cols=inside,unit=1f,water=null,inst=inside,seat=(p,f,l)=>W.Siedzisko(p,f,l+" "+number,BraxKatalog.Lezy(l))};
         var toU=new Vector3(dirU,0,0);var toLiving=-toU;
         int hsh=number.GetHashCode()&0x7fffffff,pic=hsh%4;
         // living: the media wall on the walnut partition, the sofa facing it, a coffee table, a rug, a reading lamp
