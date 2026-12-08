@@ -147,7 +147,8 @@ class Workflow(unittest.TestCase):
         self.assertIn("inputs.etap == 'aktualizacja'", job("champions-content-update"))
         self.assertIn("inputs.recovery_run != ''", job("recover-existing-apk"))
         j = job("classics-for-executor")
-        self.assertIn("if: ${{ inputs.etap == 'klasyki' && inputs.recovery_run == '' }}", j)
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): never on a push either (only when the owner starts it)
+        self.assertIn("if: ${{ github.event_name != 'push' && inputs.etap == 'klasyki' && inputs.recovery_run == '' }}", j)
         self.assertNotIn("unity-builder", j)
         self.assertNotIn("BuildPlayer", j)
         for t in ("unity-city/Prywatne/braxhorn-sklep-klasyki-01/", "unity-city/Prywatne/braxhorn-mistrzowie-stajnia-zrodla-20261202/",

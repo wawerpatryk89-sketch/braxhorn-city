@@ -81,7 +81,8 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("continue-on-error", c1)
         self.assertNotIn("continue-on-error", c2)
         # part 2 only after part 1 of this commit (stage 2 and the scene check never write it)
-        warunek = "if: ${{ success() && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}"
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): ... and never when the saved world of this commit was restored
+        warunek = "if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}"
         self.assertIn(warunek, c2)
         self.assertIn(warunek, step("Czas Unity na część 2"))
         self.assertIn('public const string Czesc1Plik="mistrzowie-czesc-1.json";', BUILD)

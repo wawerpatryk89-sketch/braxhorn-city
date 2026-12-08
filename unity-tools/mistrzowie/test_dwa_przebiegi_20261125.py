@@ -175,11 +175,15 @@ class Workflow(unittest.TestCase):
 
     def test_order_before_unity(self):
         order = ["Advisory - isolate only unused UV-incompatible GLBs", "Tekstury z .glb jako osobne pliki",
-                 "Klucz zapisanego świata", "Przywróć zapisany świat tego commitu", "Termin kroku Unity i reguła etapów",
+                 "Klucz zapisanego świata", "Przywróć zapisany świat tego commitu",
+                 "Preserve restored-world Library and verify disk before Unity", "Termin kroku Unity i reguła etapów",
                  "Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania"]
         pos = [WF.index("      - name: " + n) for n in order]
         self.assertEqual(pos, sorted(pos))
-        self.assertLess(WF.index("BRAX_LIBRARY_DROPPED"), pos[3])               # the world after the Library's disk rule
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the Library's disk rule now comes AFTER the world and the
+        # Library are restored (it has to know whether this is stage 2, which keeps its Library) and before Unity's time
+        # is counted - it lives in its own step
+        self.assertTrue(pos[4] < WF.index("BRAX_LIBRARY_DROPPED") < pos[5])
         self.assertIn('echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"', self.step("Runner disk check"))
 
     def test_unity_step_limits(self):
@@ -188,7 +192,10 @@ class Workflow(unittest.TestCase):
         # where the one step's 285 min ended before (test_unity_trzy_procesy_20261202)
         self.assertIn("timeout-minutes: ${{ fromJSON(steps.czas_1.outputs.min) }}", u)
         self.assertIn("dockerMemoryLimit: 22g", u)
-        self.assertIn("timeout-minutes: 355", WF)
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the job's limit is GitHub's 360 min; 355 stays the workflow's
+        # own count of the job (LIMIT_ZADANIA_MIN below)
+        job = WF[WF.index("  exploration-apk:"):]
+        self.assertIn("    timeout-minutes: 360\n", job[:job.index("    steps:")])
         t = self.step("Termin kroku Unity i reguła etapów")
         for s in ("LIMIT_KROKU_MIN: 285", "LIMIT_ZADANIA_MIN: 355", "> unity-city/mistrzowie-ci.txt", "koniec=%s", '"$(( termin + 180 ))"',
                   'touch "$RUNNER_TEMP/mistrzowie-start.marker"', "LC_ALL=C sort"):

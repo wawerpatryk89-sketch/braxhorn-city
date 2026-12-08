@@ -46,12 +46,19 @@ class DyskBuildu(unittest.TestCase):
 
     def test_the_swap_goes_to_the_temporary_disk_when_it_has_room(self):
         self.assertIn('if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi', WF)
-        self.assertIn('sudo fallocate -l 24G "$swap"', WF)                     # 24.11: #54 killed for memory with the 12 GiB one
-        self.assertIn('sudo swapon "$swap"', WF)
+        # 24.11: #54 killed for memory with the 12 GiB one. 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): made through
+        # make_swap now - 24 GiB in one file, or two halves of 12 GiB on a root-only runner in APK mode
+        self.assertIn('make_swap "$swap" 24G 10', WF)
+        self.assertIn('make_swap /swapfile-mistrzowie-reserve 12G 5', WF)
+        self.assertIn('sudo swapon -p "$priority" "$file"', WF)
 
     def test_a_tight_disk_drops_the_restored_library(self):
-        self.assertIn('if [ "$avail" -lt 85 ] && [ -d unity-city/Library ]; then', WF)
-        self.assertIn('echo "BRAX_LIBRARY_DROPPED free=${avail}G < 85G: clean import"', WF)
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the rule is counted in bytes now and belongs to the full generation
+        # only - stage 2 (the saved world restored) keeps its Library and stops under 38 GiB free instead
+        self.assertIn('elif [ "$avail" -lt "$((85*gib))" ] && [ -d unity-city/Library ]; then', WF)
+        self.assertIn('echo "BRAX_LIBRARY_DROPPED_FULL_GENERATION free_bytes=$avail"', WF)
+        self.assertIn('if [ "$avail" -lt "$((38*gib))" ]; then', WF)
+        self.assertIn("BRAX_STAGE2_DISK_LOW", WF)
         # the GUID sidecars are copied into Assets before the Library is moved in, so they survive its removal
         self.assertLess(CACHE.index('echo "Champions cached GUID sidecars'), CACHE.index('mv "$tmp/Library" "$project/Library"'))
         # the guard runs after the restore and before Unity

@@ -32,7 +32,11 @@ class CzasBuildu(unittest.TestCase):
         self.assertNotIn("MobileTextureSubtarget.ETC2", BUILD)
 
     def test_the_job_still_fits_its_limit(self):
-        self.assertIn("timeout-minutes: 355", WF)
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the job's own limit is GitHub's 360 min now; the 355 is the
+        # workflow's own count of the job (LIMIT_ZADANIA_MIN), from which every Unity step's limit is worked out
+        job = WF[WF.index("  exploration-apk:"):]
+        self.assertIn("    timeout-minutes: 360\n", job[:job.index("    steps:")])
+        self.assertIn("LIMIT_ZADANIA_MIN: 355", WF)
         # #48's phases in minutes: preparation 26, clean import 106, generation 88, settings 5, the second texture pass 90
         # (gone), the rest to Gradle 38, Gradle and delivery about 20
         without_second_pass = 26 + 106 + 88 + 5 + 38 + 20

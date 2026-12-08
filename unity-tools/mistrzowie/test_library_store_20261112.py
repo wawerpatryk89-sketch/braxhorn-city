@@ -15,8 +15,13 @@ class LibraryStore(unittest.TestCase):
         self.assertNotIn('Save isolated encrypted Champions Library', WF)
 
     def test_restored_and_saved_in_both_jobs(self):
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): restored in both jobs that run Unity (the APK and the content
+        # update); saved only by the APK job - a content update works on the signed baseline's import memory and must
+        # not overwrite it
         self.assertEqual(WF.count('library_store.sh restore unity-city'), 2)
-        self.assertEqual(WF.count('library_store.sh save unity-city'), 2)
+        self.assertEqual(WF.count('library_store.sh save unity-city'), 1)
+        apk = WF[WF.index("  exploration-apk:"):WF.index("\n  champions-content-update:")] if "\n  champions-content-update:" in WF else WF
+        self.assertIn('library_store.sh save unity-city "${{ steps.preflight.outputs.unity }}"', apk)
 
     def test_saved_after_every_unity_run_before_the_photos(self):
         save = WF.index('library_store.sh save unity-city "${{ steps.preflight.outputs.unity }}"')

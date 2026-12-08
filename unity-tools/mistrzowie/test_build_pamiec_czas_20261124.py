@@ -81,7 +81,12 @@ class TeksturyGlb(unittest.TestCase):
 
 class Swap(unittest.TestCase):
     def test_24_gib(self):
-        self.assertIn('sudo fallocate -l 24G "$swap"', WF)
+        # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the workflow now makes the swap through make_swap (file, size,
+        # priority). Still 24 GiB: one file, or on a runner with the root disk only, in APK mode, two halves of 12 GiB
+        # (the lower-priority half can be released without turning the main swap off).
+        self.assertIn('sudo fallocate -l "$size" "$file"', WF)
+        self.assertIn('make_swap "$swap" 24G 10', WF)
+        self.assertIn('make_swap "$swap" 12G 10\n            make_swap /swapfile-mistrzowie-reserve 12G 5', WF)
         self.assertNotIn("fallocate -l 12G", WF)
         self.assertIn("- name: Prepare runner disk and 24 GiB Unity swap", WF)
 
