@@ -15,11 +15,14 @@ public static class BraxChampionsInfrastructure
     [Serializable] public sealed class Lamp { public float x,y,z; }
     // owner 8.12 22:03-22:07: street lamps (latarnie_ulic.py) - foot on the sidewalk, (dx,dz) the arm towards the road
     [Serializable] public sealed class StreetLamp { public float x,z,dx,dz; public string kind; }
+    // owner 8.12 22:03: the traffic signals (sygnalizacja_ulic.py) - a junction and the directions of travel of its approaches
+    [Serializable] public sealed class SignalApproach { public float dx,dz; }
+    [Serializable] public sealed class SignalJunction { public float x,z; public SignalApproach[] approaches; }
     [Serializable] public sealed class Counts { public int metroStations,metroEntrances,metroTracks,tramTracks,tramPlatforms,busPlatforms,crossings,curbstones; }
     [Serializable] public sealed class Data
     {
         public string version;public float scaleK;public BraxChampionsFoundation.MeshData[] meshes;
-        public Station[] metroStations;public Label[] labels;public Lamp[] metroLights;public StreetLamp[] streetLamps;public Counts counts;
+        public Station[] metroStations;public Label[] labels;public Lamp[] metroLights;public StreetLamp[] streetLamps;public SignalJunction[] signals;public Counts counts;
     }
     public static readonly List<Transform> Stations=new List<Transform>();
     public static Data Generate()
@@ -72,6 +75,8 @@ public static class BraxChampionsInfrastructure
         // owner 8.12 22:03-22:07 ("latarnie światła, znaki na ulicach", "działające latarnie"): every street's lamps, lit at night
         if(d.streetLamps==null||d.streetLamps.Length==0)BraxBuildQuality.Warn("DO POPRAWKI LATARNIE: Infrastructure.json bez latarni ulicznych (streetLamps) - ulice bez latarni");
         else BraxChampionsFoundation.Optional("latarnie uliczne (świecą nocą)",()=>BraxChampionsLatarnieBudowa.Ulice(root,d.streetLamps));
+        if(d.signals==null||d.signals.Length==0)BraxBuildQuality.Warn("DO POPRAWKI SYGNALIZACJA: Infrastructure.json bez skrzyżowań ze światłami (signals) - skrzyżowania bez świateł");
+        else BraxChampionsFoundation.Optional("sygnalizacja świetlna skrzyżowań",()=>BraxChampionsSygnalizacja.Zbuduj(root,d.signals));
         var template=BraxClaudeMetro.ChampionsStationTemplate();Stations.Clear();
         for(int i=0;i<d.metroStations.Length;i++)
         {

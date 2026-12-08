@@ -56,6 +56,12 @@ crossings.extend(EXTRA_CROSSINGS)
 # arm over the road, LED luminaire, a real light that comes on at night).
 from latarnie_ulic import street_lamps
 street_lamp_list=street_lamps(crossings,ground.JUNCTION_CORNERS,ground.zone)
+# ... and the traffic signals of every junction with three or more approaches (sygnalizacja_ulic.py): a stop line P-14 on
+# each approach's lanes, the signal poles built by BraxChampionsSygnalizacja (phases: BraxSwiatloDrogowe)
+from sygnalizacja_ulic import junctions as signal_junctions,stop_line,STOP_ALONG,STOP_W
+signal_list=signal_junctions(crossings)
+stop_rects=[stop_line(j,a) for j in signal_list for a in j['approaches']]
+stop_marks=[((j['x']-a['dx']*STOP_ALONG) if a['dx'] else j['x'],j['z'] if a['dx'] else (j['z']-a['dz']*STOP_ALONG),'x' if a['dx'] else 'z') for j in signal_list for a in j['approaches']]
 
 RAMP_HALF=2.5
 # Apartment car-park drives and the two casino drives (layout.DRIVE_MOUTHS): no city kerb stone across the mouth - the
@@ -160,13 +166,17 @@ def in_bus_bay(x,z,axis,half):
  return any(axis==ax and _same_road(x,z,axis,a,b) and _along(x,z,axis,a,b)<half+BAY_HALF+.075 for _,a,b,ax in BUS_STOPS)
 def under_platform(x,z,axis,half):
  return any(axis==ax and _same_road(x,z,axis,a,b) and _along(x,z,axis,a,b)<half+PLATFORM_HALF for _,a,b,ax in TRAM_STOPS)
-paint_skipped=dict(crossing=0,busBay=0,platform=0)
+paint_skipped=dict(crossing=0,busBay=0,platform=0,stopLine=0)
+# a lane line's dash never lies on a stop line (owner 8.12 signals)
+def at_stop_line(x,z,axis,half):
+ return any(axis==ax and _same_road(x,z,axis,a,b) and _along(x,z,axis,a,b)<half+STOP_W/2+.3 for a,b,ax in stop_marks)
 for axis,fixed,start,end in [('z',x,-70,935) for x in X_ROADS]+[('x',z,70,1130) for z in Z_ROADS]:
  for v in np.arange(start,end,9):
   x,z=(fixed,v+2) if axis=='z' else (v+2,fixed)
   if near_junction(x,z):continue
   if on_crossing(x,z,axis,2.0):paint_skipped['crossing']+=4;continue
   if in_bus_bay(x,z,axis,2.0):paint_skipped['busBay']+=2
+  elif at_stop_line(x,z,axis,2.0):paint_skipped['stopLine']+=2
   else:
    for side in [-1,1]:
     # Two vehicle lanes per direction, outside the central transit reservation.
@@ -229,6 +239,16 @@ for x,z,axis,q in zebra:
  if not stripe.intersects(grooves):
   localbox('paint',x,z,axis,0,.007,q,4,.012,.5);continue
  zebra_cut+=1
+ rest=stripe.difference(grooves)
+ for part in ([rest] if rest.geom_type=='Polygon' else [g for g in getattr(rest,'geoms',[]) if g.geom_type=='Polygon']):
+  if part.area>1e-4:paint_slab(orient(part,sign=1))
+# stop lines P-14 (0.5 m) at the signals, cut at the tram rail grooves like the zebras
+stop_cut=0
+for x0,z0,x1,z1 in stop_rects:
+ stripe=box(x0,z0,x1,z1)
+ if not stripe.intersects(grooves):
+  mesh.box('paint',((x0+x1)/2,.007,(z0+z1)/2),(x1-x0,.012,z1-z0));continue
+ stop_cut+=1
  rest=stripe.difference(grooves)
  for part in ([rest] if rest.geom_type=='Polygon' else [g for g in getattr(rest,'geoms',[]) if g.geom_type=='Polygon']):
   if part.area>1e-4:paint_slab(orient(part,sign=1))
@@ -381,9 +401,9 @@ for old in ground.meshes.values():
 ground.layout['meshes']=[m for m in ground.meshes.values() if m['triangles']]
 ground.layout['entranceHoles']=[dict(x=x,z=z,w=w,d=d) for x,z,w,d in ENTRANCE_HOLES]
 (SRC/'Foundation.json').write_text(json.dumps(ground.layout,separators=(',',':')))
-data=dict(version='2.2-complete-metro-exteriors',scaleK=K,meshes=mesh.export(),labels=labels,objects=objects,walkChecks=walk_checks,metroLights=metro_lights,streetLamps=street_lamp_list,
+data=dict(version='2.2-complete-metro-exteriors',scaleK=K,meshes=mesh.export(),labels=labels,objects=objects,walkChecks=walk_checks,metroLights=metro_lights,streetLamps=street_lamp_list,signals=signal_list,
  tramRoute=tram.tolist(),metroRoute=metro.tolist(),metroStations=METRO,tramStops=TRAM_STOPS,busStops=BUS_STOPS,
- counts=dict(metroStations=len(METRO),metroEntrances=len(ENTRANCE_HOLES),metroTracks=2,tramTracks=2,tramPlatforms=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,crossings=len(crossings),streetLamps=len(street_lamp_list),curbstones=curb_count,paintLeftOut=paint_skipped))
+ counts=dict(metroStations=len(METRO),metroEntrances=len(ENTRANCE_HOLES),metroTracks=2,tramTracks=2,tramPlatforms=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,crossings=len(crossings),streetLamps=len(street_lamp_list),signalJunctions=len(signal_list),signalApproaches=len(stop_rects),curbstones=curb_count,paintLeftOut=paint_skipped))
 (SRC/'Infrastructure.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
 transit={k:data[k] for k in ['version','scaleK','tramRoute','metroRoute','metroStations','tramStops','busStops','counts']}
 transit['metroRouteOrder']=list(METRO_ROUTE_ORDER)
