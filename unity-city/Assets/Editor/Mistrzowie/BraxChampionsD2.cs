@@ -40,7 +40,7 @@ public static partial class BraxChampionsD2
     public const float ParkX0=-138f,ParkX1=-84f,ParkZ0=-42f,ParkZ1=30f,ParkDriveX0=-126.5f,ParkDriveX1=-119.5f,ParkWalkX=-88.5f;
     // bus terminal
     public const float BusX0=66f,BusX1=138f,BusZ0=-46f,BusZ1=8f,IslandZ1=14f,IslandX1=118f,BusInX0=109f,BusInX1=116f,BusOutX0=125f,BusOutX1=132f;
-    public const float TermX0=118f,TermX1=138f,TermZ0=8f,TermZ1=34f;
+    public const float TermX0=118f,TermX1=138f,TermZ0=8f,TermZ1=34f,TermBenchX=123f;
     public const int Stands=8;public const float StandX0=70f,StandPitch=5.5f;
     // street mouths across the Z70 north sidewalk (layout.D2_MOUTHS_X, world x = local + 235)
     public static readonly (string id,float x0,float x1)[] MouthList={("D2_in",-62f,-55f),("D2_out",55f,62f),("D2_park",ParkDriveX0,ParkDriveX1),

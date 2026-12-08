@@ -139,19 +139,41 @@ for X,Z,sx,sz,r in ground.JUNCTION_CORNERS:
 
 # Paint follows the same street grid. Junction centres stay clear.
 def near_junction(x,z):return min(abs(x-a) for a in X_ROADS)<16 and min(abs(z-a) for a in Z_ROADS)<16
+# Owner 8.12.2026 02:43 ("zrób dogłębny audyt ... Drogi, krawężniki, pasy, wszystko"): the audit of the generated paint found
+# the lanes' lines running on through all 69 zebra crossings (seen between the stripes, 2.6 m2 of line in each), the lane
+# line lying 3 cm into every bus bay's own line, the edge line crossing the bays, and the centre lines buried in the tram
+# platforms. A line now ends clear of a crossing (LINE_CLEAR before its stripes), a bus bay is marked by its own lines
+# only, and nothing is painted under a platform.
+LINE_CLEAR=.5;ZEBRA_HALF=2.0;BAY_HALF=16.0;PLATFORM_HALF=25.0
+def _along(x,z,axis,a,b):return abs(x-a) if axis=='x' else abs(z-b)      # distance along the road to (a,b)
+def _same_road(x,z,axis,a,b):return abs(z-b)<1e-6 if axis=='x' else abs(x-a)<1e-6
+def on_crossing(x,z,axis,half):
+ return any(axis==ax and _same_road(x,z,axis,a,b) and _along(x,z,axis,a,b)<half+ZEBRA_HALF+LINE_CLEAR for a,b,ax in crossings)
+def in_bus_bay(x,z,axis,half):
+ return any(axis==ax and _same_road(x,z,axis,a,b) and _along(x,z,axis,a,b)<half+BAY_HALF+.075 for _,a,b,ax in BUS_STOPS)
+def under_platform(x,z,axis,half):
+ return any(axis==ax and _same_road(x,z,axis,a,b) and _along(x,z,axis,a,b)<half+PLATFORM_HALF for _,a,b,ax in TRAM_STOPS)
+paint_skipped=dict(crossing=0,busBay=0,platform=0)
 for axis,fixed,start,end in [('z',x,-70,935) for x in X_ROADS]+[('x',z,70,1130) for z in Z_ROADS]:
  for v in np.arange(start,end,9):
   x,z=(fixed,v+2) if axis=='z' else (v+2,fixed)
   if near_junction(x,z):continue
-  for side in [-1,1]:
-   # Two vehicle lanes per direction, outside the central transit reservation.
-   localbox('paint',x,z,axis,0,.005,side*7,4,.009,.13)
+  if on_crossing(x,z,axis,2.0):paint_skipped['crossing']+=4;continue
+  if in_bus_bay(x,z,axis,2.0):paint_skipped['busBay']+=2
+  else:
+   for side in [-1,1]:
+    # Two vehicle lanes per direction, outside the central transit reservation.
+    localbox('paint',x,z,axis,0,.005,side*7,4,.009,.13)
+  if under_platform(x,z,axis,2.0):paint_skipped['platform']+=2;continue
   localbox('paint',x,z,axis,0,.005,-.12,4,.009,.1)
   localbox('paint',x,z,axis,0,.005,.12,4,.009,.1)
  for side in [-1,1]:
   for v in np.arange(start,end,5):
    x,z=(fixed,v+2.4) if axis=='z' else (v+2.4,fixed)
-   if not near_junction(x,z):localbox('paint',x,z,axis,0,.005,side*9.75,4.8,.009,.10)
+   if near_junction(x,z):continue
+   if on_crossing(x,z,axis,2.4):paint_skipped['crossing']+=1;continue
+   if in_bus_bay(x,z,axis,2.4):paint_skipped['busBay']+=1;continue
+   localbox('paint',x,z,axis,0,.005,side*9.75,4.8,.009,.10)
 
 # Raised tactile strips and dropped curb locations. Ramps replace paving below.
 ramp_polys=[];zebra=[]
@@ -354,7 +376,7 @@ ground.layout['entranceHoles']=[dict(x=x,z=z,w=w,d=d) for x,z,w,d in ENTRANCE_HO
 (SRC/'Foundation.json').write_text(json.dumps(ground.layout,separators=(',',':')))
 data=dict(version='2.2-complete-metro-exteriors',scaleK=K,meshes=mesh.export(),labels=labels,objects=objects,walkChecks=walk_checks,metroLights=metro_lights,
  tramRoute=tram.tolist(),metroRoute=metro.tolist(),metroStations=METRO,tramStops=TRAM_STOPS,busStops=BUS_STOPS,
- counts=dict(metroStations=len(METRO),metroEntrances=len(ENTRANCE_HOLES),metroTracks=2,tramTracks=2,tramPlatforms=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,crossings=len(crossings),curbstones=curb_count))
+ counts=dict(metroStations=len(METRO),metroEntrances=len(ENTRANCE_HOLES),metroTracks=2,tramTracks=2,tramPlatforms=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,crossings=len(crossings),curbstones=curb_count,paintLeftOut=paint_skipped))
 (SRC/'Infrastructure.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
 transit={k:data[k] for k in ['version','scaleK','tramRoute','metroRoute','metroStations','tramStops','busStops','counts']}
 transit['metroRouteOrder']=list(METRO_ROUTE_ORDER)

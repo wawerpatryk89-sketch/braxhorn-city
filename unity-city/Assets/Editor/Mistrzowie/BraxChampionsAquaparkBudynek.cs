@@ -16,6 +16,7 @@ using UnityEngine;
 // Every door opens on approach (BraxCityDoor); walls, desk, lockers, tubs have colliders.
 public static partial class BraxChampionsAquapark
 {
+    public const float MasazDonicaW = 51.5f, MasazDonicaE = 55.5f;      // planters beside the MASAŻ B door (x 52.9..54.1)
     const float BX0 = -58f, BX1 = 58f, BZ0 = -96f, BZ1 = -64f, FFL = DY + .02f, CY = FFL + 4.4f, RY = DY + 6.6f, AY = DY + 7.2f;
     static Material render, renderIn, terrazzo, wetTile, marbleBlack, marbleWhite, quartz, ceiling, frosted, lockerMat, plate, mirror, downlight, fin,
         doorWalnut, frameSteel;
@@ -530,7 +531,10 @@ public static partial class BraxChampionsAquapark
             BL(white, x0 + .3f, x0 + 1.5f, FFL, FFL + .86f, -79.6f, -79.0f, true);
             for (int k = 0; k < 3; k++) m.Cylinder(towel, V(x0 + .55f + k * .35f, FFL + .98f, -79.55f), .11f, .5f, 14, Quaternion.Euler(90f, 0, 0), true, true);
         }
-        foreach (float x in new[] { 52f, 55f }) BraxChampionsPromenadeFurniture.Planter(m, cols, models, CX + x, CZ - 81.4f, "flower_empodium");
+        // 8.12 (owner's audit; build 94: A1_DOORWAY_BLOCKED door='MASAŻ B' ... by 'donica 584'): the two planters (2 m wide)
+        // stood at x 52 and 55 - their ends 1.0 m apart exactly in front of the 1.2 m door (52.9..54.1). They flank it now
+        // with 40 cm of clear floor beside each jamb.
+        foreach (float x in new[] { MasazDonicaW, MasazDonicaE }) BraxChampionsPromenadeFurniture.Planter(m, cols, models, CX + x, CZ - 81.4f, "flower_empodium");
     }
 
     static void Massage(string plik, Vector3 at, float yaw, float top)

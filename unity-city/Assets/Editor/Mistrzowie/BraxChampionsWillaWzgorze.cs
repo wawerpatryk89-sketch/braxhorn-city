@@ -24,6 +24,8 @@ using W = BraxWnetrzaKit;
 // the hall's entrance front, flagstones, herringbone, plank floors; the cantilevered pool hangs over the hill's rock face.
 public static partial class BraxChampionsWille
 {
+    public const float W1GabinetKomodaZ = .2f;        // villa 1, the study's chest: its centre along the west wall (2.4 m long)
+    public const float W1PrysznicZ = 6.9f;            // villa 1, the master bathroom's shower: its centre along the east wall
     const float AE = 6.6f, AF1 = 3.6f;
     const float WS = 3f;     // 23.11 22:32 (owner: "płaski prostokąt ... zobacz na internecie jak to robią"): W's and E's upper floors
                              // cantilevered 3 m over the terrace - light boxes on the drystone base (the hall between set back)
@@ -317,8 +319,11 @@ public static partial class BraxChampionsWille
         Siedz(Model("HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf", "krzesło przy biurku", new Vector3(12.0f, 0f, -3.5f), 180f), new Vector3(12.0f, .47f, -3.5f), Vector3.back, "KRZESŁO");
         Model("HotelSobczak/desk_lamp_arm_01/desk_lamp_arm_01_1k.gltf", "lampka", new Vector3(11.2f, .76f, -4.7f), 0f);
         BraxKatalog.Sofa(c, new Vector3(15.1f, .012f, .4f), Vector3.left, 2.4f, 0, "sofa");
-        BraxKatalog.Dresser(c, new Vector3(8.3f + .47f, 0f, -.6f), Vector3.right, 2.4f, 2, 3, walnut);
-        Obrazek(4, new Vector3(8.31f, 2.1f, -.6f), Vector3.right, 1.8f, 1.0f);
+        // 8.12 (owner's audit; build 94: A1_DOORWAY_BLOCKED door='łącznik E' ... by 'komoda'): the 2.4 m chest stood at z -1.8..0.6,
+        // 40 cm of it across the link's doorway (z -2.4..-1.4). 80 cm further along the wall: 40 cm clear of the jamb, and
+        // still short of the study door's own approach (z 1.3 and on)
+        BraxKatalog.Dresser(c, new Vector3(8.3f + .47f, 0f, W1GabinetKomodaZ), Vector3.right, 2.4f, 2, 3, walnut);
+        Obrazek(4, new Vector3(8.31f, 2.1f, W1GabinetKomodaZ), Vector3.right, 1.8f, 1.0f);
         Model("HotelSobczak/potted_plant_04/potted_plant_04_1k.gltf", "roślina", new Vector3(15.1f, 0f, -7.3f), 0f);
         Oczka(9.4f, 14.2f, -6.8f, 1.6f, AF1 - .3f);
         W.Lampa(tag + " | gabinet", new Vector3(12f, AF1 - .5f, -3f), .9f, 8f * K, new Color(1f, .93f, .82f));
@@ -408,7 +413,10 @@ public static partial class BraxChampionsWille
         BraxKatalog.Place(c, "umywalka 1.6 orzech", cc => BraxKatalog.Vanity(cc, Vector3.zero, Vector3.forward, 1.6f, walnut, "umywalka"), new Vector3(11.6f, y, 4.676f), Vector3.forward, null);
         BraxChampionsMirror.Wall(tag + " łazienka lustro", new Vector3(11.6f, y + 1.6f, 4.682f), Vector3.forward, 1.6f, 1.0f, mirrorFrame);
         Wanna(new Vector3(12.0f, y, 8.9f));
-        Prysznic(new Vector3(15.0f, y, 5.5f));
+        // 8.12 (owner's audit; build 94: A1_DOORWAY_BLOCKED door='łazienka główna' ... a 3 cm collider 2.1 m high): the shower's glass
+        // (x 14.29, z 4.8..6.2) stood 20 cm inside the bathroom door (x 13.6..14.5) across its east quarter. The shower is
+        // 1.4 m further along the east wall now (z 6.2..7.6): the door opens on clear floor, 45 cm left to the WC.
+        Prysznic(new Vector3(15.0f, y, W1PrysznicZ));
         BraxKatalog.WcPan(c, new Vector3(15.684f, y, 8.4f), Vector3.left);
         Obrazek(6, new Vector3(10.14f, y + 1.6f, 6.0f), Vector3.left, 1.4f, .9f);
         Obrazek(9, new Vector3(12.2f, y + 2.05f, .4f - .06f - .04f), Vector3.back, 2.0f, .9f);

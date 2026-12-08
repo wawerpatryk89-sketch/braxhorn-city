@@ -59,7 +59,9 @@ public static partial class BraxChampionsD2
         BraxChampionsLetters3D.Text(tl,whiteLetters,navy,"TERMINAL AUTOBUSOWY",new Vector3(tx0-1.2f,4.15f,(tz0+tz1)*.5f),-90f,.55f,.08f,.10f,tz1-tz0);
         BraxChampionsLetters3D.Build(tl,root,"D2 napis terminal");Signs+=2;
         // inside: waiting benches, the ticket counter on the east wall
-        for(int r=0;r<3;r++)WaitingBench(121f,14f+r*3.0f,1f);
+        // 8.12 (owner "dogłębny audyt ... Pomieszczenia tak samo"; build 94: A1_DOORWAY_BLOCKED ... terminal autobusowy wejście ... by ławka): the benches
+        // stood 1.1 m behind the west door, their end in its way - 2 m further in now (a 3 m aisle from the door)
+        for(int r=0;r<3;r++)WaitingBench(TermBenchX,14f+r*3.0f,1f);
         B(counterTop,tx1-3.0f,tx1-.6f,1.05f,1.11f,20f,30f,true);B(wallPanel,tx1-2.9f,tx1-.7f,FFL,1.05f,20.1f,29.9f);
         Buses();
     }

@@ -30,6 +30,8 @@ public static class BraxChampionsHotelSobczakT03
     const float Fin=.012f;
     // core, symmetric about the tower centre: rooms | corridor | core band | corridor | rooms
     const float RoomWallZ=5.1f,CoreWallZ=2.5f;                   // wall centrelines, t .20
+    // first floor (8.12): the servery door's span, the SPA desk beside the SPA door (x 7.0..8.2), the treatment bed's west end
+    public const float ServeryDoorX0=-8.2f,ServeryDoorX1=-7.0f,SpaDeskX0=8.6f,SpaDeskX1=11.0f,TreatBedX0=17.5f;
     static readonly float[] LiftX={-2.7f,0f,2.7f};
     const float LiftDoorHalf=.55f,ShaftFront=-2.4f,ShaftBack=.1f,LiftBank=4.15f;
     const float StairX0=11.3f,StairLand=12.6f,StairX1=16.7f,LaneIn=.2f,LaneOut=2.3f;
@@ -1651,10 +1653,19 @@ public static class BraxChampionsHotelSobczakT03
             Box(sx<0?M.antiSkid:M.terrazzo,Lo(a,b),Hi(a,b),y0,y0+Fin,-2.4f,2.4f);
         }
         CoreBack(y0,top);
-        Box(M.steel,-10.6f,-5f,y0,y0+.9f,-2f,-1.3f,true);                                               // pass counter
-        Box(M.whiteTiles,-10.6f,-5f,y0+.9f,y0+2.4f,-2.4f,-2.39f);
-        Fluted(true,1.2f,-1f,5.5f,8.5f,y0+.08f,y0+1.05f,M.walnut);                                      // SPA desk
-        Box(M.walnutDark,5.5f,8.5f,y0,y0+1.05f,1.2f,1.9f,true);Box(M.marble,5.45f,8.55f,y0+1.05f,y0+1.1f,1.15f,1.95f,true);
+        // 8.12 (owner's audit: "Pomieszczenia tak samo"; build 94: three A1_DOORWAY_BLOCKED 'hotel door' on this floor). The pass
+        // counter and the tiles over it ran in one piece x -10.6..-5 right behind the restaurant's door into the servery
+        // (x -8.2..-7.0): the door opened onto steel, and tiles hung across its opening. Both are in two parts now, the
+        // door's width and 30 cm each side left free.
+        foreach(var (c0,c1) in new[]{(-10.6f,ServeryDoorX0-.3f),(ServeryDoorX1+.3f,-5f)})
+        {
+            Box(M.steel,c0,c1,y0,y0+.9f,-2f,-1.3f,true);                                                // pass counter
+            Box(M.whiteTiles,c0,c1,y0+.9f,y0+2.4f,-2.4f,-2.39f);
+        }
+        // 8.12 (the same audit): the SPA desk stood x 5.5..8.5, 60 cm in front of the SPA's door (x 7.0..8.2) - the door was
+        // reached only round its end, along the wall. It stands beside the door now (east of it), the way through straight.
+        Fluted(true,1.2f,-1f,SpaDeskX0,SpaDeskX1,y0+.08f,y0+1.05f,M.walnut);                            // SPA desk
+        Box(M.walnutDark,SpaDeskX0,SpaDeskX1,y0,y0+1.05f,1.2f,1.9f,true);Box(M.marble,SpaDeskX0-.05f,SpaDeskX1+.05f,y0+1.05f,y0+1.1f,1.15f,1.95f,true);
         // kitchen (west back): white tiled walls, anti-slip floor, stainless lines, island, hoods, cold room
         Box(M.antiSkid,-xw,-4.3f,y0,y0+Fin,CoreWallZ+.1f,zb);
         WallZ(M.whiteTiles,-4.25f,CoreWallZ+.1f,zb,y0,top,.1f);
@@ -1683,7 +1694,9 @@ public static class BraxChampionsHotelSobczakT03
         foreach(float x in new[]{6.0f,19.6f})Model(A+"potted_plant_02/potted_plant_02_1k.gltf",podiumInside,"SPA plant",new Vector3(x,y0+Fin,17.6f),0f,false);
         WallX(M.paint,4.4f,15.5f,xw,y0,top,.12f,new Gap(16.2f,17.1f,2.1f));
         Leaf(true,4.4f,16.2f,17.1f,y0,1f);                                                               // treatment room door
-        Box(M.walnut,17.0f,19.6f,y0,y0+.62f,2.9f,3.7f,true);Box(M.cognac,16.95f,19.65f,y0+.62f,y0+.74f,2.85f,3.75f,true);   // treatment bed
+        // 8.12 (the same audit): the treatment bed's end (x 16.95) stood 15 cm into the door's width (x 16.2..17.1), 65 cm
+        // behind it - half a metre further from the door now
+        Box(M.walnut,TreatBedX0,TreatBedX0+2.6f,y0,y0+.62f,2.9f,3.7f,true);Box(M.cognac,TreatBedX0-.05f,TreatBedX0+2.65f,y0+.62f,y0+.74f,2.85f,3.75f,true);   // treatment bed
         Soffit(4.3f,xw,CoreWallZ+.1f,zb,ys,yc,.8f);
         W.Lampa("SPA light",new Vector3(12.5f,ys-1f,10f),.9f,12f);
         // back of house behind the lift bank

@@ -16,6 +16,7 @@ using W = BraxWnetrzaKit;
 public static partial class BraxChampionsWille
 {
     const float KE = 7.8f, KF1 = 4.2f, KEw = 4.4f, KPitch = 25f, KPitchW = 21f;
+    public const float GarazDrzwiZ0 = 8.7f, GarazDrzwiZ1 = 9.6f;      // the door from the house into the garage (east wall x 9)
     static readonly Vector2[] KBasen = BasenObrys(-1f, -17.8f, 14.5f, 3.0f, .6f, 56);
 
     // the free-form pool's outline: a superellipse (exponent 2.4) widening to the east, counter-clockwise from its east end
@@ -148,7 +149,11 @@ public static partial class BraxChampionsWille
         // 24.11 the house's doors into the wings framed and hung (they were bare holes): the kitchen (west), the garage (east);
         // the guest suite's door from the dining room closed (the guest bed's wall; the suite has its own arched door)
         Drzwi("kuchnia", false, -9f + T * .5f, 5f, 6.2f, 0f, 2.25f, .018f, .018f, T * .5f);
-        Drzwi("garaż z domu", false, 9f - T * .5f, 7.5f, 8.4f, 0f, 2.25f, .018f, .018f, T * .5f);
+        // 8.12 (owner's audit; build 94: A1_DOORWAY_BLOCKED door='garaż z domu' ... by the stair's collider): the door stood at
+        // z 7.5..8.4 under the stair that climbs the east wall (z 5.0..11.21, 0 -> KF1): the flight's underside there is
+        // 1.5..2.1 m over the floor - Brax (1.8 m) passed only by its north edge. GarazDrzwiZ0..Z1 is 1.2 m further up the
+        // flight: 2.3 m and more of headroom, still inside the garage (its floor ends at z 9.7).
+        Drzwi("garaż z domu", false, 9f - T * .5f, GarazDrzwiZ0, GarazDrzwiZ1, 0f, 2.25f, .018f, .018f, T * .5f);
         if (nabrzeze)
         {
             ScianaOE(zew, false, -9f, 0f, 13f, KF1, KE, -1f, false, RogZ(0f, 13f, false), new Vector4(2f, 3.1f, KF1 + .9f, KF1 + 2.7f), new Vector4(9.9f, 11f, KF1 + .9f, KF1 + 2.7f));
@@ -156,7 +161,7 @@ public static partial class BraxChampionsWille
         }
         else ScianaOE(zew, false, -9f, 0f, 13f, KF1, KE, -1f, false, RogZ(0f, 13f, false), new Vector4(2f, 3.1f, KF1 + .9f, KF1 + 2.7f), new Vector4(10f, 10.9f, KF1, KF1 + 2.25f));
         OknoLuk(false, -9f, 2f, 3.1f, KF1 + .9f, KF1 + 2.15f, KF1 + 2.7f, -1f, zew);
-        ScianaOE(zew, false, 9f, 0f, 13f, 0f, KF1, 1f, false, RogZ(0f, 13f, false), new Vector4(7.5f, 8.4f, 0f, 2.25f));
+        ScianaOE(zew, false, 9f, 0f, 13f, 0f, KF1, 1f, false, RogZ(0f, 13f, false), new Vector4(GarazDrzwiZ0, GarazDrzwiZ1, 0f, 2.25f));
         ScianaOE(zew, false, 9f, 0f, 13f, KF1, KE, 1f, false, RogZ(0f, 13f, false), new Vector4(2f, 3.1f, KF1 + .9f, KF1 + 2.7f), new Vector4(9.5f, 10.6f, KF1 + .9f, KF1 + 2.7f));
         OknoLuk(false, 9f, 2f, 3.1f, KF1 + .9f, KF1 + 2.15f, KF1 + 2.7f, 1f, zew); OknoLuk(false, 9f, 9.5f, 10.6f, KF1 + .9f, KF1 + 2.15f, KF1 + 2.7f, 1f, zew);
         ScianaOE(zew, true, 13f, -9f, 9f, 0f, KF1, 1f, false, RogX(-9f, 9f), new Vector4(-1f, 1f, 0f, 3.4f), new Vector4(-4.6f, -3.6f, .9f, 2.9f), new Vector4(3.6f, 4.6f, .9f, 2.9f));

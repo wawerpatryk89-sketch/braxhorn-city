@@ -118,7 +118,9 @@ class Wnetrza(unittest.TestCase):
         # the dining room's door into the suite closed; the house's doors into the wings framed
         self.assertNotIn("new Vector4(1f, 2f, 0f, 2.25f), new Vector4(7.5f, 8.4f, 0f, 2.25f)", KLIF)
         self.assertIn('Drzwi("kuchnia", false, -9f + T * .5f, 5f, 6.2f, 0f, 2.25f, .018f, .018f, T * .5f);', KLIF)
-        self.assertIn('Drzwi("garaż z domu", false, 9f - T * .5f, 7.5f, 8.4f, 0f, 2.25f, .018f, .018f, T * .5f);', KLIF)
+        # 8.12 (owner's audit, build 94 A1_DOORWAY_BLOCKED 'garaż z domu'): the door moved up the stair's flight, out from
+        # under its low part (test_audyt_pomieszczen_20261208)
+        self.assertIn('Drzwi("garaż z domu", false, 9f - T * .5f, GarazDrzwiZ0, GarazDrzwiZ1, 0f, 2.25f, .018f, .018f, T * .5f);', KLIF)
 
 
 class PrywatnaPlaza(unittest.TestCase):
