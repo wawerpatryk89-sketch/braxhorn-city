@@ -32,8 +32,9 @@ public static class BraxChampionsBuildings
     public static int Generate()
     {
         if(Directory.Exists(Out))throw new InvalidOperationException("Existing building assets must be updated without replacing GUIDs or manual edits");
+        // owner 8.12.2026 22:10 "Usuń hotel": one exterior from Exteriors.bytes - the arena A1; the T01 HOTEL BRAXHORN shell is gone
         var d=Read<ExteriorData>("Exteriors.bytes");var signs=Read<SignData>("Signs.bytes");
-        if(d==null||signs==null||d.buildings.Length!=2||Mathf.Abs(d.scaleK-K)>.00001f||Mathf.Abs(signs.scaleK-K)>.00001f)
+        if(d==null||signs==null||d.buildings.Length!=1||Mathf.Abs(d.scaleK-K)>.00001f||Mathf.Abs(signs.scaleK-K)>.00001f)
             throw new InvalidOperationException("Exterior source or shared scale invalid");
         Directory.CreateDirectory(Out+"/Meshes");Directory.CreateDirectory(Out+"/Materials");Directory.CreateDirectory(Out+"/Prefabs");
         var materials=Materials();
@@ -94,7 +95,7 @@ public static class BraxChampionsBuildings
             root.position=at;if(!prefab)throw new IOException("Exterior prefab save failed: "+b.id);
         }
         // Approved T11/WAWER plot at (495,465) is a third independent exterior.
-        // It must NOT change the existing A1 or T01 meshes, prefabs or positions.
+        // It must NOT change the existing A1 meshes, prefabs or positions.
         // Kasyno i basen nigdy nie przeszły pełnego Unity w tej gałęzi: błąd = ostrzeżenie
         // z pełnym wyjątkiem w logu, reszta miasta i APK budują się dalej.
         bool casinoGenerated=false;
@@ -238,8 +239,7 @@ public static class BraxChampionsBuildings
         // Owner reference 7.11 + phone proof 8.11: clearly graphite-smoked glazing,
         // but transparent enough to keep the lobby/VIP lounge readable through the facade.
         // Both A1 levels: lower .18..10.75 and upper 10.75..27.15 m
-        // share graphite-smoked glossy dielectric glass. The hotel T01 may
-        // share this finish as explicitly permitted by the owner 8 Nov.
+        // share graphite-smoked glossy dielectric glass.
         // Public and athlete door leaves use separate clear_glass below.
         var glass=Surface("facade_glass",new Color(.18f,.20f,.23f,.48f),.075f,0f);
         glass.SetFloat("_ReflectionStrength",.62f);

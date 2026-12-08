@@ -73,11 +73,11 @@ ZBUDOWANE = [
     ("P", (1082.5, 1113.0, 733.9, 746.3), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7, 266.1, 22.5, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
     ("BOKS 2", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
 ]
-SKORUPA = [("T01 HOTEL\nBRAXHORN\n(sama bryła)", dzialka("T01"), "build_exteriors.py")]            # an exterior shell only
+SKORUPA = []          # owner 8.12 22:10 "Usuń hotel": the T01 HOTEL BRAXHORN shell is gone, its plot is the bank's
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las
 BUNKIER = (-445, -379, 797, 827)                                                                # BraxChampionsBunkier: hala pod ziemią
 WILLE = [("WILLA\nWZGÓRZE", (470, 830, 1000, 1400)), ("WILLA\nWYSPA", (572, 852, -780, -510)), ("WILLA\nNABRZEŻE", (1200, 1350, -215, 60))]
-WOLNE = ["H1", "H2", "H3", "H4", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]      # 8.12: DB is the forest now
+WOLNE = ["T01", "H1", "H2", "H3", "H4", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]      # 8.12: DB is the forest now
 REGION = (0, 1200, -120, 1000)                                                                  # land of the street grid (the promenade z -150..-120)
 # 8.12 (owner 21:39 "Za promenadą dokładnie, przed drogą są kurwa działki. Jakieś kawiarnie czy coś, a tego u Ciebie nie
 # widzę"): the strip between the promenade and road Z-70 - the kiosks K1-K12, the dining islands, the five recreation

@@ -122,13 +122,13 @@
     },
     {
       "id": "T01",
-      "name": "HOTEL BRAXHORN / 5*",
+      "name": "BANK BRAXHORN + KANTOR",
       "x": 885,
       "z": 815,
       "w": 120,
       "d": 110,
-      "kind": "hotel",
-      "height": 150
+      "kind": "bank",
+      "height": 12
     },
     {
       "id": "T02",

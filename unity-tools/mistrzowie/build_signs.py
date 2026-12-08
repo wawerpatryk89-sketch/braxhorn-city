@@ -169,12 +169,13 @@ def build(brand,service):
   meshes=list(g.roles.values()),acceptance='SOURCE_GEOMETRY_ONLY_UNITY_REVIEW_PENDING')
 
 if __name__=='__main__':
- catalog=[build('BRAXHORN',service) for service in ['arena','hotel']]
+ # owner 8.12.2026 22:10 "Usuń hotel": the T01 HOTEL BRAXHORN lettering is no longer made (its tower is gone)
+ catalog=[build('BRAXHORN',service) for service in ['arena']]
  doc=dict(version='2.2',scaleK=K,frontAxis='+Z',rootScale=[1,1,1],signs=catalog)
  SRC.mkdir(parents=True,exist_ok=True)
  (SRC/'Signs.bytes').write_bytes(gzip.compress(json.dumps(doc,ensure_ascii=False,separators=(',',':')).encode(),compresslevel=9,mtime=0))
  # Keep font license beside the generated assets and in the editable export dependencies.
  shutil.copy('/usr/share/doc/fonts-dejavu-core/copyright',SRC/'SignFont-LICENSE.txt')
- report=dict(status='CLOSED_BEVELLED_GEOMETRY_PASS_UNITY_PENDING',signs=2,hotelStars=5,triangles=sum(len(m['triangles'])//3 for s in catalog for m in s['meshes']),sculptedBull='SOURCE_MODEL_REQUIRED',visualAccepted=False)
+ report=dict(status='CLOSED_BEVELLED_GEOMETRY_PASS_UNITY_PENDING',signs=1,triangles=sum(len(m['triangles'])//3 for s in catalog for m in s['meshes']),sculptedBull='SOURCE_MODEL_REQUIRED',visualAccepted=False)
  (ROOT/'mistrzowie-evidence/sign-geometry-checks.json').write_text(json.dumps(report,indent=2))
  print(json.dumps(report))
