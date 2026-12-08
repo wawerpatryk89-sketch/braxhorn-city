@@ -89,10 +89,17 @@ class ParkUrzeduBezKart(unittest.TestCase):
 
     def test_gra_stawia_modele_3d(self):
         cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
-        self.assertIn('if (typ.StartsWith("wl_", StringComparison.Ordinal))', cs)
-        self.assertIn("var d = BraxR1DrzewaWlasciciela.Posadz(root, typ, pos, hPole, yaw, szer);", cs)
+        self.assertIn('bool zPunktu = typ.StartsWith("wl_", StringComparison.Ordinal);', cs)
+        self.assertIn("var d = BraxR1DrzewaWlasciciela.Posadz(root, typWl, pos, hWl, yaw, szer);", cs)
         # bez paczki: model 3D z biblioteki, nie karta
-        self.assertIn('typ = BraxR1DrzewaWlasciciela.ToBrzoza(typ) ? "mlode" : "iglaste";', cs)
+        self.assertIn('if (zPunktu) typ = BraxR1DrzewaWlasciciela.ToBrzoza(typ) ? "mlode" : "iglaste";', cs)
+        # 8.12, 23:49 („Drzewa mają być realistyczne… realne, proste”): każde drzewo z punktów to model właściciela,
+        # dawne (korona z kart-gałązek) tylko jako zamiennik bez paczki
+        self.assertIn("string typWl = zPunktu ? typ : BraxR1DrzewaWlasciciela.Zamiast(typ, licz);", cs)
+        dw0 = (R / "unity-city/Assets/Editor/Claude/Region/BraxR1DrzewaWlasciciela.cs").read_text(encoding="utf-8")
+        for t, wl in (("duze", '"wl_brzoza_duza"'), ("srednie", '"wl_brzoza"'), ("mlode", '"wl_brzoza"'), ("iglaste", '(nr & 1) == 0 ? "wl_swierk_wysoki" : "wl_swierk"')):
+            self.assertIn('case "%s": return %s;' % (t, wl), dw0)
+        self.assertIn('typ == "duze" ? 13f : typ == "srednie" ? 9f : typ == "mlode" ? 5.5f', dw0)
         self.assertIn('BraxRegion.Model("shrub_03", "shrub_01", "park_shrub")', cs); self.assertIn('BraxRegion.Model("shrub_02", "shrub_04", "park_shrub")', cs)
         self.assertIn("BraxR1DrzewaWlasciciela.Sprzataj();", cs)
         self.assertIn("float h = hPole > 0f ? hPole :", cs)

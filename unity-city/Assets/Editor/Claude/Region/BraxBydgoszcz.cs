@@ -778,9 +778,16 @@ public static class BraxBydgoszcz
             if (pola.Length > 5 && float.TryParse(pola[5].Trim().Trim(']', '}', ' '), fs, ci, out float ss)) szer = ss;
             var pos = swiat(x, y0, z);
             float yaw = (licz * 137.5f) % 360f;
-            if (typ.StartsWith("wl_", StringComparison.Ordinal))
+            // 8.12, 23:49 właściciel: „Drzewa mają być realistyczne, nie muszą być takie same jak na zdjęciach, ale mają być
+            // realne, proste” — KAŻDE drzewo z punktów (Stare Miasto, osiedle, stadion), nie tylko park urzędu, to model z jego
+            // paczki: duże → duża brzoza 13 m, średnie → brzoza 9 m, młode → brzoza 5,5 m, iglaste → świerk 14 / 9 m na
+            // przemian. Dawne drzewa (pień + korona z kart-gałązek) zostają tylko jako zamiennik, gdy paczki nie ma.
+            bool zPunktu = typ.StartsWith("wl_", StringComparison.Ordinal);
+            string typWl = zPunktu ? typ : BraxR1DrzewaWlasciciela.Zamiast(typ, licz);
+            if (typWl != null)
             {
-                var d = BraxR1DrzewaWlasciciela.Posadz(root, typ, pos, hPole, yaw, szer);
+                float hWl = hPole > 0f ? hPole : BraxR1DrzewaWlasciciela.WysokoscDomyslna(typ, typWl);
+                var d = BraxR1DrzewaWlasciciela.Posadz(root, typWl, pos, hWl, yaw, szer);
                 if (d)
                 {
                     var kw = new GameObject("Bydgoszcz: pień kolizja").AddComponent<CapsuleCollider>(); kw.transform.SetParent(root, false);
@@ -788,7 +795,7 @@ public static class BraxBydgoszcz
                     BraxRegionTrawa.Drzewo(pos);
                     licz++; continue;
                 }
-                typ = BraxR1DrzewaWlasciciela.ToBrzoza(typ) ? "mlode" : "iglaste";
+                if (zPunktu) typ = BraxR1DrzewaWlasciciela.ToBrzoza(typ) ? "mlode" : "iglaste";
             }
             bool krzew = typ.StartsWith("krzew_", StringComparison.Ordinal);
             // 23.11 wieczorem (właściciel: „zwróć uwagę na drzewa”): młode = las_drzewko (tree_small_02 na telefon), liściaste =

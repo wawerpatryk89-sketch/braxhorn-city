@@ -50,6 +50,24 @@ public static class BraxR1DrzewaWlasciciela
         }
     }
     public static bool ToBrzoza(string typ) => typ != null && typ.StartsWith("wl_brzoza", StringComparison.Ordinal);
+
+    /// <summary>8.12, 23:49 („Drzewa mają być realistyczne… realne, proste”): dawny typ drzewa z punktów (duze / srednie /
+    /// mlode / iglaste) → drzewo z paczki właściciela; krzewy i nieznane typy — null (bez zmian).</summary>
+    public static string Zamiast(string typ, int nr)
+    {
+        switch (typ)
+        {
+            case "duze": return "wl_brzoza_duza";
+            case "srednie": return "wl_brzoza";
+            case "mlode": return "wl_brzoza";
+            case "iglaste": return (nr & 1) == 0 ? "wl_swierk_wysoki" : "wl_swierk";
+            default: return null;
+        }
+    }
+
+    /// <summary>Wysokość (m), gdy punkt jej nie podaje: jak dawne drzewa tego typu (13 / 9 / 5,5 m; świerk 14 albo 9 m).</summary>
+    public static float WysokoscDomyslna(string typ, string typWl) =>
+        typ == "duze" ? 13f : typ == "srednie" ? 9f : typ == "mlode" ? 5.5f : typWl == "wl_swierk_wysoki" ? 14f : typWl == "wl_swierk" ? 9f : 9f;
     /// <summary>Od którego poziomu szczegółów pliku zaczyna telefon (duża brzoza: 0 i 1 mają 67 i 45 tys. trójkątów).</summary>
     public static int OdPoziomu(string plik) => plik == "birch_big_002" ? 2 : 0;
 
