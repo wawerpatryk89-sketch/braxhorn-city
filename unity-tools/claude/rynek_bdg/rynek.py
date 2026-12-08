@@ -47,7 +47,13 @@ OKNO_RYNKU = box(-420, Y_SZEW, 160, 160)
 # południe od Mostu Bernardyńskiego aż do szwu z osiedlem (x 160…240, z szew…−360) — Bernardyńska idzie dalej do osiedla,
 # łączniki na szwie spinają ją z drogami osiedla (rynek.lacznik)
 PAS_WSCH_PLD = box(160, Y_SZEW, 240, -360)
-PAS_WSCH = [box(160, -300, 310, -140), box(160, -360, 310, -300), PAS_WSCH_PLD]
+# 8.12 02:12 (właściciel: „te tory po co tam idą… poprowadź jakoś, żeby z miasta połączyć ze Starym Rynkiem. Tramwaj”; o rondzie
+# do zawracania z 7.12: „wygibas… nie wiem na chuj to”): zamiast zmyślonego ronda za mostem — PRAWDZIWE Rondo Jagiellonów
+# (130 m dalej, OSM) i ul. Jagiellońska z torami tramwajowymi do skrzyżowania z Focha/Gdańską (okno Rynku). Tory idą jak
+# w Bydgoszczy: Bernardyńska → Most Bernardyński → Rondo Jagiellonów → Jagiellońska → Plac Teatralny (przy Mostowej).
+PAS_RONDO_JAG = box(160, -140, 377, -30)          # Jagiellońska na wschód od okna Rynku i Rondo Jagiellonów
+PAS_BERN_PN = box(310, -250, 352, -140)           # wschodnia jezdnia Bernardyńskiej między mostem a rondem
+PAS_WSCH = [box(160, -300, 310, -140), box(160, -360, 310, -300), PAS_WSCH_PLD, PAS_RONDO_JAG, PAS_BERN_PN]
 OKNO = unary_union([OKNO_RYNKU] + PAS_WSCH)
 Y_LACZNIK = -344.0                                # oś ulicy łączącej wzdłuż szwu (północ budynków osiedla wystających za szew)
 SKRZYZOWANIE = (-30.0, -15.0)          # Focha × Gdańska × Jagiellońska (zdjęcia IMG_1983–1992): pasy, tory, słupki z łańcuchami
@@ -131,33 +137,15 @@ def lacznik(d, konce):
 
 
 
-# 7.12 22:00 (właściciel: „tam zrobiłeś z tyłu jakieś zakończenie, może jakieś rondo do nawracania?”): za Mostem Bernardyńskim
-# obie jezdnie Bernardyńskiej szły do granicy gry i się urywały. Rondo do zawracania tuż przed granicą pasu (x ≤ 310 m):
-# jezdnie od mostu kończą się na pierścieniu, ich dalsze kawałki (za rondem, do granicy) są usunięte; w środku wyspa z trawą.
-RONDO_B = dict(c=(290.0, -232.0), r=14.0)      # 23:44: środek na osi pasa rozdziału jezdni od mostu (wjazdy symetrycznie), brzeg 17,5 m
+RONDO_JAG = "Rondo Jagiellonów"
 
 
-def rondo_bernardynska(d):
-    c = np.array(RONDO_B["c"]); r = RONDO_B["r"]
-    kier = np.array([37.0, 72.0]); kier /= np.linalg.norm(kier)             # oś Mostu Bernardyńskiego (z południa na północ)
-    n = np.array([-kier[1], kier[0]])
-    za = Polygon([c + n * 200, c + n * 200 + kier * 300, c - n * 200 + kier * 300, c - n * 200]).intersection(box(250, -262, 330, -120))
-    tniij = za.union(Point(*c).buffer(r, 64))
-    nowe, uciete = [], 0
-    for u in d["ulice"]:
-        tory = str(u.get("klasa", "")).startswith("tory")         # tory i sieć trakcyjna też kończą się przed rondem (nie nad trawą)
-        if (u.get("nazwa") not in ("Bernardyńska", "Jagiellońska") and not tory) or len(u["linia"]) < 2 \
-                or not LineString(u["linia"]).intersects(tniij.union(za) if tory else tniij):
-            nowe.append(u); continue
-        reszta = LineString(u["linia"]).difference(tniij.buffer(4.0).union(za) if tory else tniij); uciete += 1
-        for k, L in enumerate(getattr(reszta, "geoms", [reszta])):
-            if L.is_empty or L.length < 1.0: continue
-            nowe.append(dict(u, osm=u["osm"] + "_r%d" % k, linia=[[round(x, 2), round(y, 2)] for x, y in L.coords]))
-    pierscien = [[round(c[0] + r * math.cos(a), 2), round(c[1] + r * math.sin(a), 2)] for a in np.linspace(0, 2 * math.pi, 49)]
-    nowe.append({"osm": "rondo_bernardynska", "klasa": "residential", "nazwa": None, "most": None, "warstwa": None, "nawierzchnia": "asphalt",
-                 "pasy": "1", "jednokier": "yes", "obszar": None, "tory": None, "linia": pierscien})
-    d["ulice"][:] = nowe
-    print("RONDO Bernardyńska: środek", RONDO_B["c"], "promień", r, "m, przycięte jezdnie", uciete)
+def wyspa_ronda(d):
+    """Wyspa środkowa prawdziwego Ronda Jagiellonów: wnętrze pierścienia jezdni (OSM) bez jezdni."""
+    from shapely.ops import polygonize
+    pier = [LineString(u["linia"]) for u in d["ulice"] if u.get("nazwa") == RONDO_JAG and u.get("klasa") == "secondary" and len(u["linia"]) > 1]
+    pola = list(polygonize(unary_union(pier))) if pier else []
+    return max(pola, key=lambda q: q.area) if pola else None
 
 
 LACZNIKI = []
@@ -471,6 +459,10 @@ def teren(d, bud, W):
         (piesze if u["klasa"] in ("pedestrian", "footway", "path", "cycleway", "steps") else jezd).append(g)
     for t in d["tereny"]:
         if t["rodzaj"] in ("square",) and len(t["linia"]) > 3: place.append(Polygon(t["linia"]).buffer(0))
+        # 8.12 (właściciel o parkingu przy Bernardyńskiej: „wygibas”): parking z OSM w pasach wschodnich to jedna płyta asfaltu
+        # (alejki i miejsca), chodnik dopiero dookoła — nie chodniki wokół każdej alejki
+        if t["rodzaj"] == "parking" and len(t["linia"]) > 3 and t["linia"][0] == t["linia"][-1] and Polygon(t["linia"]).buffer(0).centroid.x > 160:
+            jezd.append(Polygon(t["linia"]).buffer(0))
     piesze += d.get("fartuchy", [])                       # utwardzenia wokół zabytków (Opera Nova: płyty dookoła kręgów, m44)
     JEZ = unary_union(jezd).intersection(OKNO).difference(W)
     PLAC = unary_union(place).intersection(OKNO).difference(W).difference(bud)
@@ -491,21 +483,16 @@ def teren(d, bud, W):
         PLAC = PLAC.difference(Z_)
         TRAWA = TRAWA.difference(Z_).union(U_["trawa"].intersection(Z_))
         CHOD = CHOD.difference(Z_).union(Z_.difference(JEZ).difference(W).difference(bud).difference(NABRZEZE).difference(U_["trawa"]))
-    # 7.12 22:18: wyspa ronda za Mostem Bernardyńskim — trawnik (nie płyty; skrawki < 150 m² szły do chodnika)
-    WYSPA_R = Point(*RONDO_B["c"]).buffer(RONDO_B["r"] - 3.5, 64)         # pełne koło (końce jezdni od mostu nie wcinają się w wyspę)
-    if OKNO.intersects(WYSPA_R):
-        # 23:31 (właściciel: „źle to wygląda, nie równo”): jezdnia ronda i wjazdy wygładzone — zewnętrzny brzeg to równe koło,
-        # wjazdy przechodzą w nie łukiem (domknięcie 5 m), bez schodków chodnika na styku
-        kolo = Point(*RONDO_B["c"]).buffer(RONDO_B["r"] + 3.5, 96)
-        okol = Point(*RONDO_B["c"]).buffer(RONDO_B["r"] + 14.0, 96)
-        lok = JEZ.intersection(okol).union(kolo)
-        JEZ = JEZ.difference(okol).union(lok.buffer(5.0, 32).buffer(-5.0, 32).intersection(okol).union(kolo)).intersection(OKNO)
-        CHOD = CHOD.difference(JEZ); PLAC = PLAC.difference(JEZ); TRAWA = TRAWA.difference(JEZ)
-        # 8.12 00:18 (właściciel: „dokończ to”): chodnik 2,6 m dookoła ronda i wjazdów jednakowy, narożniki z łukiem
-        ch_r = JEZ.intersection(okol).buffer(2.6, 32).intersection(okol).difference(JEZ).difference(WYSPA_R).difference(W).difference(bud)
-        CHOD = CHOD.difference(okol).union(CHOD.intersection(okol).union(ch_r).buffer(1.2, 32).buffer(-1.2, 32).difference(JEZ).difference(WYSPA_R).intersection(okol))
-        TRAWA = TRAWA.difference(CHOD); PLAC = PLAC.difference(CHOD)
-        JEZ = JEZ.difference(WYSPA_R); TRAWA = TRAWA.union(WYSPA_R); CHOD = CHOD.difference(WYSPA_R); PLAC = PLAC.difference(WYSPA_R)
+    # 8.12: wyspa Ronda Jagiellonów — trawnik z krawężnikiem; tory tramwajowe przecinają ją w pasie płyt (torowisko 2,6 m od osi)
+    WYSPA_R = wyspa_ronda(d)
+    if WYSPA_R is not None and OKNO.contains(WYSPA_R.centroid):
+        WYSPA_R = WYSPA_R.difference(JEZ.buffer(.2)).buffer(-.01)
+        tor = unary_union([LineString(u["linia"]) for u in d["ulice"] if u.get("klasa") == "tory_tram" and len(u["linia"]) > 1]).buffer(2.6, 16)
+        traw_w = WYSPA_R.difference(tor).buffer(-1.0, 16).buffer(1.0, 16)                  # bez wąskich klinów między torami
+        traw_w = unary_union([q for q in getattr(traw_w, "geoms", [traw_w]) if q.area > 30]).simplify(.05)
+        TRAWA = TRAWA.difference(WYSPA_R).union(traw_w); PLAC = PLAC.difference(WYSPA_R)
+        CHOD = CHOD.difference(WYSPA_R).union(WYSPA_R.difference(traw_w).buffer(0))
+        print("RONDO JAGIELLONÓW: wyspa %.0f m², trawnik %.0f m²" % (WYSPA_R.area, traw_w.area))
 
     def plaski(mat, g, y):
         for q in getattr(g, "geoms", [g]):
@@ -556,9 +543,6 @@ def teren(d, bud, W):
     if U_ is not None:                                              # 2.12: w strefie Rybiego Rynku bruk tylko na Podwalu, parking z kostki
         PARK_K = U_["parking_kostka"].intersection(JEZ)
         BRUK = BRUK.difference(Z_).union(U_["bruk"].intersection(JEZ).intersection(Z_)).difference(PARK_K)
-    # 7.12 22:42 (właściciel: „to rondo nie będzie tak wyglądać?”): pierścień z kostki granitowej 1,5 m dookoła wyspy ronda
-    # (najazd dla długich aut, jak na polskich rondach) — asfalt jezdni zaczyna się dopiero za nim
-    BRUK = BRUK.union(Point(*RONDO_B["c"]).buffer(RONDO_B["r"] - 2.0, 64).difference(Point(*RONDO_B["c"]).buffer(RONDO_B["r"] - 3.5, 64)).intersection(JEZ))
     ZEB = []
     J = Point(*SKRZYZOWANIE)
     for u in d["ulice"]:
@@ -1139,9 +1123,7 @@ def main(out):
     import rybi_rynek_2023 as RR23; RR23.popraw(d)                  # 2.12 17:30: Rybi Rynek i Grodzka w stanie z 2023
     OBCE, konce = osiedle_przy_szwie()
     lacznik(d, konce)
-    rondo_bernardynska(d)
     W = woda(d)
-    print("RONDO na wodzie m²:", round(Point(*RONDO_B["c"]).buffer(RONDO_B["r"] + 3.5).intersection(W).area, 1))
     import most_bernardynski as MB_; MOST_B[0] = MB_.dane(d) if OKNO.intersects(box(220, -350, 290, -250)) else None
     WODA[0] = TW.Woda(W); HF = TW.Pole(TW.maska_brzegu(d), TW.maska_portu(d), W, MOST_B[0])      # 2.12: dwa poziomy Brdy, rzeźba lewego brzegu
     ZASIEG[0] = HF.zasieg(); POLE[0] = HF
@@ -1445,20 +1427,18 @@ def main(out):
     # 2.12 (IMG_2866, 2872–2873): cis przy trybunach Spichlernej i płacząca wierzba na skarpie przy moście od Placu Teatralnego
     punkty["drzewa"] += (RR23_.drzewa() if OKNO.contains(Point(*RR23_.DRZEWO)) else [])
     punkty["drzewa"] += [[-97.4, -137.6, "iglaste"], [-116.8, -77.2, "duze"]] + (SPI.drzewa() if BEZ_KRAWEDZI else []) + (GB.drzewa(HF, OKNO, W) if GB_BRYLY else [])        # drzewo w kracie przed blokiem z marketem      # [plik, x0, z0, x1, z1, wys, głośność, głośnik1 xyz, głośnik2 xyz, materiał świateł, bpm, faza]
-    # 8.12 00:18 (właściciel: „dokończ to”): drzewa dookoła ronda za Mostem Bernardyńskim i na trawniku do granicy (zasłaniają
-    # koniec świata): szpaler co ~9 m za chodnikiem ronda, dalej co 8 m z rozrzutem, różne gatunki generatora
-    if TRAWNIK[0] is not None and OKNO.contains(Point(*RONDO_B["c"])):
-        Rr = random.Random(212); c_ = Point(*RONDO_B["c"]); stare = [Point(p_[0], p_[1]) for p_ in punkty["drzewa"]]
-        tr = TRAWNIK[0].intersection(c_.buffer(70)).intersection(box(240, -275, 310, -140))
-        for a in np.arange(0, 2 * math.pi, 9.0 / (RONDO_B["r"] + 9.5)):
-            q = Point(c_.x + (RONDO_B["r"] + 9.5) * math.cos(a), c_.y + (RONDO_B["r"] + 9.5) * math.sin(a))
-            if tr.buffer(-1.5).contains(q) and all(q.distance(o) > 5 for o in stare):
-                punkty["drzewa"].append([round(q.x, 2), round(q.y, 2), "srednie"]); stare.append(q)
-        for x in np.arange(tr.bounds[0], tr.bounds[2], 8.0):
-            for z in np.arange(tr.bounds[1], tr.bounds[3], 8.0):
-                q = Point(x + Rr.uniform(-2.5, 2.5), z + Rr.uniform(-2.5, 2.5))
-                if c_.distance(q) > RONDO_B["r"] + 13 and tr.buffer(-2.5).contains(q) and all(q.distance(o) > 6 for o in stare):
-                    punkty["drzewa"].append([round(q.x, 2), round(q.y, 2), Rr.choice(("duze", "srednie", "srednie", "iglaste"))]); stare.append(q)
+    # 8.12: drzewa na trawnikach przy Bernardyńskiej, Rondzie Jagiellonów i Jagiellońskiej (nowe pasy okna) — co ~9 m
+    # z rozrzutem, 4 m od torów (sieć trakcyjna), różne gatunki generatora
+    if TRAWNIK[0] is not None:
+        Rr = random.Random(212); stare = [Point(p_[0], p_[1]) for p_ in punkty["drzewa"]]
+        tory_ = unary_union([LineString(u["linia"]) for u in d["ulice"] if u.get("klasa") == "tory_tram" and len(u["linia"]) > 1])
+        tr = TRAWNIK[0].intersection(unary_union([PAS_RONDO_JAG, PAS_BERN_PN, box(240, -275, 310, -140)])).difference(tory_.buffer(4.0)).buffer(-2.2)
+        if not tr.is_empty:
+            for x in np.arange(tr.bounds[0], tr.bounds[2], 9.0):
+                for z in np.arange(tr.bounds[1], tr.bounds[3], 9.0):
+                    q = Point(x + Rr.uniform(-3, 3), z + Rr.uniform(-3, 3))
+                    if tr.contains(q) and all(q.distance(o) > 6 for o in stare):
+                        punkty["drzewa"].append([round(q.x, 2), round(q.y, 2), Rr.choice(("duze", "srednie", "srednie", "iglaste"))]); stare.append(q)
     # drzewa na skarpie między Operą a Brdą (m44–m45: kilkanaście drzew na trawniku przed kręgami)
     if zabytki.OSM_OPERA in wlasne and TRAWNIK[0] is not None:
         op = wlasne[zabytki.OSM_OPERA]; Rd = random.Random(44)
