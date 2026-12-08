@@ -1,0 +1,21 @@
+{
+ "source": "właściciel 9.12.2026 00:00: złoty kask (Meshy Golden Bull Rider, 30 tys. trójkątów, tekstury 4K) na tor quadów w Mieście Mistrzów",
+ "target": "kask_zloty_quady",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/kask_zloty_quady (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "1b90b48af6f83138dbf408f535af97f769c04b018a77d2355a257d98ddaa0140",
+ "cmsSha256": "cb348c8af9543c98ab1b25c70876ee4ad1db9a89f2a47331de9f5e42d806ac81",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 33126981,
+   "sha256": "cb348c8af9543c98ab1b25c70876ee4ad1db9a89f2a47331de9f5e42d806ac81"
+  }
+ ],
+ "files": {
+  "kask_zloty_quady/katalog.json": "3a8bb624d6c63630c416928cf776949294d6edd5b7556854b6889311837809c2",
+  "oryginal/Meshy_AI_Golden_Bull_Rider_20261208_texture_remesh_tri.glb": "d30d36d5fc16a84a63cd65515194cf1832503810379f498ddd27649a035bd7c4",
+  "oryginal/spec.json": "84d32af8197e1153ba69bd3263a4ccdbdf459052d23e43bd0096e0ed5d88a867"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
