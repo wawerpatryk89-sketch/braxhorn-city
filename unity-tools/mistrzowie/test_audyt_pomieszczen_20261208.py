@@ -83,5 +83,24 @@ class PrzejsciaWolne(unittest.TestCase):
         self.assertLessEqual(b0 + 2.65, 21.0 - .3)            # inside the podium
 
 
+class ListaTowaruPromenady(unittest.TestCase):
+    """Build 94: "Promenada: lista modeli Poly Haven niedostępna (Official 25-model source contract is invalid); pawilony bez
+    towaru" and "lista ma 29 modeli zamiast 27" - two stale counts that warned in every build."""
+
+    def test_25_towarow_budek_i_4_rosliny_promenady(self):
+        import json
+        d = json.loads((Path(__file__).resolve().parent / "promenade_polyhaven_models.json").read_text(encoding="utf-8"))
+        towar = [a for a in d["assets"] if a.get("kiosks")]
+        reszta = [a for a in d["assets"] if not a.get("kiosks")]
+        self.assertEqual(len(towar), 25)
+        self.assertEqual(sorted(a["id"] for a in reszta), ["flower_empodium", "flower_gazania", "shrub_03", "shrub_04"])
+        goods, stock = src("BraxChampionsPromenadeGoods.cs"), src("BraxChampionsPromenadeStock.cs")
+        self.assertIn("public const int KioskGoods=25;", goods)
+        self.assertIn("c.assets=c.assets.Where(x=>x.kiosks!=null&&x.kiosks.Length>0).ToArray();", goods)
+        self.assertIn("c.assets.Length!=KioskGoods", goods)
+        self.assertNotIn("c.assets.Length!=25", goods)
+        self.assertIn("const int ExpectedSources=%d;" % len(d["assets"]), stock)
+
+
 if __name__ == "__main__":
     unittest.main()

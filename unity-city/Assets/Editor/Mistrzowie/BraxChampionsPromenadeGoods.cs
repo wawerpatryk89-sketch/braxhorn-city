@@ -15,6 +15,7 @@ public static class BraxChampionsPromenadeGoods
 {
     const string Source="Assets/Source/Mistrzowie/PolyHaven";
     const string Catalog="unity-tools/mistrzowie/promenade_polyhaven_models.json";
+    public const int KioskGoods=25;               // the kiosks' goods in the list (its other entries: the promenade's plants)
     static float K => BraxClaudeOsiedle.K;
 
     [Serializable] class Item
@@ -45,10 +46,15 @@ public static class BraxChampionsPromenadeGoods
         if(catalogFile==null)
             throw new FileNotFoundException("Verified official Poly Haven model list missing",Catalog);
         var c=JsonUtility.FromJson<CatalogData>(File.ReadAllText(catalogFile));
-        if(c==null||c.assets==null||c.assets.Length!=25
+        // 8.12 (owner's audit; build 94: "lista modeli Poly Haven niedostępna (Official 25-model source contract is invalid);
+        // pawilony bez towaru"): the list also carries the promenade's own plants since 10.11 and 16.11 (two flowers, two
+        // shrubs - no kiosk), 29 entries in all, and this check still demanded exactly 25: it failed in every build and the
+        // goods' source maps went unverified. The contract is the 25 KIOSK goods; the plants are BraxChampionsPromenadeStock's.
+        if(c!=null&&c.assets!=null)c.assets=c.assets.Where(x=>x.kiosks!=null&&x.kiosks.Length>0).ToArray();
+        if(c==null||c.assets==null||c.assets.Length!=KioskGoods
            ||c.schema!="BRAXHORN_POLY_HAVEN_REAL_2K_GLTF_V1"
            ||c.license!="CC0"
-           ||c.assets.Select(x=>x.id).Distinct().Count()!=25)
+           ||c.assets.Select(x=>x.id).Distinct().Count()!=KioskGoods)
             throw new InvalidOperationException("Official 25-model source contract is invalid");
         if(c.assets.Any(x=>x.kiosks==null||x.kiosks.Length==0
                        ||x.kiosks.Any(y=>!new[]{"K1","K2","K3","K4","K5","K6",

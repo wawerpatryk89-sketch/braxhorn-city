@@ -14,7 +14,7 @@ public static class BraxChampionsPromenadeStock
 {
     const string Src="Assets/Source/Mistrzowie/PolyHaven";
     const string Approved="unity-tools/mistrzowie/promenade_polyhaven_models.json";
-    const int ExpectedSources=27;                 // 25 kiosk goods + 2 flowers for the promenade planters
+    const int ExpectedSources=29;                 // 25 kiosk goods + 2 flowers for the promenade planters + 2 shrubs for the palm beds (16.11; the count stayed at 27 and warned in every build - 8.12 audit)
     const int MaxInstances=62;
     static float K=>BraxClaudeOsiedle.K;
 
