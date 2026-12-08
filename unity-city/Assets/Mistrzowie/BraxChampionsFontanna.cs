@@ -53,7 +53,7 @@ public sealed class BraxChampionsFontanna : MonoBehaviour
         mt = Kopia(tafla ? tafla : woda, fale, new Color(1f, 1f, 1f, .75f));
         GetComponent<MeshRenderer>().sharedMaterials = new[] { mw, mt };
     }
-    static Material Kopia(Material src, Texture2D tex, Color c)
+    internal static Material Kopia(Material src, Texture2D tex, Color c)      // (also the splash: BraxChampionsPlusk)
     {
         var m = src ? new Material(src) : new Material(Shader.Find("Braxhorn/CityStaticPBR"));
         m.SetTexture("_MainTex", tex); m.SetTextureScale("_MainTex", Vector2.one); m.SetTextureOffset("_MainTex", Vector2.zero);

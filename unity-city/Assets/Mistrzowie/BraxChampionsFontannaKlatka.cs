@@ -85,6 +85,45 @@ public static class BraxChampionsFontannaKlatka
         }
     }
 
+    // ONE SPLASH (owner 8.12.2026 02:14: "jak się zjeżdża ze zjeżdżalni do wody, to musi być chlup"): the water thrown up
+    // where a body hits it, t seconds after the hit - a column in the middle (the first ChlupSlup streaks: nearly straight up,
+    // the highest), a crown of drops on ballistic arcs round it (up and out, all of it carried on the way the body travels),
+    // and three rings spreading over the surface and fading. Local to the hit point on the surface (y = 0); unit = game units
+    // a metre, g in game units, ziarno: each splash its own. Returns false when nothing of it is left.
+    public const float ChlupCzas = 1.7f, ChlupSmuga = .06f;
+    public const int ChlupKrople = 30, ChlupSlup = 6;
+    public static bool Chlup(Vector3 kier, float sila, float unit, float g, float lift, float t, int ziarno,
+                             List<Vector3> V, List<Vector3> N, List<Vector2> U, List<Color> C, List<int> T0)
+    {
+        V.Clear(); N.Clear(); U.Clear(); C.Clear(); T0.Clear();
+        if (t < 0f || t > ChlupCzas) return false;
+        kier.y = 0f; kier = kier.sqrMagnitude > 1e-6f ? kier.normalized : Vector3.forward;
+        var bok = Vector3.Cross(Vector3.up, kier); int z = ziarno * 31;
+        for (int k = 0; k < ChlupKrople; k++)
+        {
+            bool slup = k < ChlupSlup;
+            float ang = (k / (float)ChlupKrople + R(k + z, 71) * .08f) * Mathf.PI * 2f;
+            var wbok = kier * Mathf.Cos(ang) + bok * Mathf.Sin(ang);
+            float wyrzut = (slup ? .25f + .35f * R(k + z, 72) : .9f + 1.7f * R(k + z, 73)) * sila * unit;      // out, units a second
+            float wgore = (slup ? 4.6f + 1.4f * R(k + z, 74) : 2.4f + 2.2f * R(k + z, 75)) * sila * unit;       // up
+            var v0 = wbok * wyrzut + kier * (.9f * sila * unit) + Vector3.up * wgore;
+            float tt = t - (slup ? 0f : .04f * R(k + z, 76));                                               // the crown a moment after the column
+            float lot = 2f * wgore / g;                                                                     // back at the surface
+            if (tt <= 0f || tt >= lot) continue;
+            var skad = wbok * ((slup ? .05f : .16f) * unit);
+            var head = P(skad, v0, g, tt); var tail = P(skad, v0, g, Mathf.Max(0f, tt - ChlupSmuga));
+            float alfa = .85f * Mathf.Clamp01(tt / .05f) * Mathf.Clamp01((lot - tt) / (lot * .35f));
+            Smuga(V, N, U, C, T0, tail, head, (slup ? .16f : .07f + .06f * R(k + z, 77)) * unit, alfa);
+        }
+        for (int q = 0; q < 3; q++)
+        {
+            float s = (t - q * .16f) / (ChlupCzas - .32f);
+            if (s <= 0f || s >= 1f) continue;
+            Kolo(V, N, U, C, T0, Vector3.up * lift, (.35f + 2.1f * s) * sila * unit, .7f * (1f - s));
+        }
+        return V.Count > 0;
+    }
+
     // a water streak from b (tail) to a (head): two crossed quads, UV u 0..0.5 (the atlas' streak), v along
     static void Smuga(List<Vector3> V, List<Vector3> N, List<Vector2> U, List<Color> C, List<int> T, Vector3 b, Vector3 a, float w, float alpha)
     {

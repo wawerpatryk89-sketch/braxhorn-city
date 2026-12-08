@@ -16,7 +16,7 @@ public static partial class BraxChampionsAquapark
 {
     public const float L1 = DY + 4f, L2 = DY + 8f, L3 = DY + 12f, L4 = DY + 16f, RoofY = DY + 19.4f;
     const float WellX0 = 25.4f, WellX1 = 29.8f, WellZ0 = 59.4f, WellZ1 = 62.7f;
-    static Material redFrp, redIn, yellowFrp, yellowIn, blueFrp, blueIn, antiSlip, flange, bullSteel, bullGlow, signalRed, signalGreen, slideWater;
+    static Material redFrp, redIn, yellowFrp, yellowIn, blueFrp, blueIn, antiSlip, flange, bullSteel, bullGlow, signalRed, signalGreen, slideWater, splash;
 
     static void SlideMaterials()
     {
@@ -33,6 +33,7 @@ public static partial class BraxChampionsAquapark
         signalRed = S("slide_signal_red", new Color(.9f, .1f, .1f), .3f, 0f, new Color(1.4f, .12f, .10f));
         signalGreen = S("slide_signal_green", new Color(.1f, .9f, .2f), .3f, 0f, new Color(.15f, 1.3f, .25f));
         slideWater = SlideWater();                               // 8.12 the slides' running water
+        splash = S("slide_splash_water", new Color(.88f, .94f, .97f, .24f), .05f, 0f, new Color(.22f, .24f, .26f), true);   // the fountains' streak water
     }
 
     // ================================================================ TOWER
@@ -420,6 +421,7 @@ public static partial class BraxChampionsAquapark
     }
 
     // the ride along a riding line (world nominal) with its surface normals
+    public const float SplashSila = 1.15f;
     static void Ride(string name, List<Vector3> line, List<Vector3> normals, Vector3 gate, Vector3 exit, float reach = 1.9f)
     {
         var g = new GameObject("ZJEŻDŻALNIA " + name + " (AKCJA przy bramce = zjazd)"); g.transform.SetParent(root, false);
@@ -430,6 +432,11 @@ public static partial class BraxChampionsAquapark
         var seat = new GameObject(name + " | siedzisko jazdy"); seat.transform.SetParent(g.transform, false);
         var s = seat.AddComponent<BraxSeat>(); s.lie = true; s.label = "ZJEŻDŻALNIA"; seat.SetActive(false);
         z.siedzisko = s;
+        // 8.12 (owner 02:14 "jak się zjeżdża ze zjeżdżalni do wody, to musi być chlup"): the splash where the rider hits the lagoon
+        var pl = new GameObject(name + " | chlup przy wpadnięciu do wody"); pl.transform.SetParent(g.transform, false);
+        pl.AddComponent<MeshFilter>(); pl.AddComponent<MeshRenderer>().sharedMaterial = splash;
+        var ch = pl.AddComponent<BraxChampionsPlusk>(); ch.woda = splash; ch.unit = K; ch.sila = SplashSila;
+        z.chlup = ch; z.tafla = lagoon.water * K;
         Slides++;
     }
 

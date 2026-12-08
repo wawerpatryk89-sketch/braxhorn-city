@@ -20,6 +20,8 @@ public sealed class BraxChampionsZjezdzalnia : MonoBehaviour, IBraxInterakcja
     public float lezenie = .16f;               // world: back above the surface
     public BraxSeat siedzisko;                 // the rider's seat: inactive at rest, moved with him
     public Transform plusk;                    // optional splash at the exit (enabled for a moment)
+    public BraxChampionsPlusk chlup;           // 8.12 (owner "to musi być chlup"): the splash where the rider hits the water
+    public float tafla;                        // world: the landing pool's surface
 
     BraxGymPlayer gracz; float[] L; float dl, s, v, y0, pluskDo; bool jedzie;
 
@@ -115,6 +117,8 @@ public sealed class BraxChampionsZjezdzalnia : MonoBehaviour, IBraxInterakcja
             gracz.transform.rotation = Quaternion.Euler(0f, Quaternion.LookRotation(Vector3.ProjectOnPlane(trasa[trasa.Length - 1] - trasa[trasa.Length - 2], Vector3.up).normalized + Vector3.forward * 1e-4f).eulerAngles.y, 0f);
             gracz.body.enabled = true;
             if (plusk) { plusk.position = wyjscie; plusk.gameObject.SetActive(true); pluskDo = Time.time + 1.2f; }
+            // 8.12 the splash, on the surface over the rider, thrown on the way he came
+            if (chlup) chlup.Chlup(new Vector3(wyjscie.x, tafla, wyjscie.z), Vector3.ProjectOnPlane(trasa[trasa.Length - 1] - trasa[trasa.Length - 2], Vector3.up));
         }
         siedzisko.gameObject.SetActive(false);
     }
