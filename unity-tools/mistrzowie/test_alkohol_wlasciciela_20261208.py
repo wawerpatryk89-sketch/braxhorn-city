@@ -48,7 +48,9 @@ class Wspolne(unittest.TestCase):
             self.assertAlmostEqual(math.cos(yaw), dx, places=6); self.assertAlmostEqual(-math.sin(yaw), dz, places=6)
             yaw = math.atan2(dx, dz)
             self.assertAlmostEqual(math.sin(yaw), dx, places=6); self.assertAlmostEqual(math.cos(yaw), dz, places=6)
-        self.assertIn("BraxMiastoAssety.Przygotuj(o, true, false);", ALK)   # indoors: no shadow pass for bottles
+        # indoors: no shadow pass; 8.12 21:09 not static (no batch of all copies: one model in memory), instanced
+        self.assertIn("BraxMiastoAssety.Przygotuj(o, false, false);", ALK)
+        self.assertNotIn("BraxMiastoAssety.Przygotuj(o, true, false);", ALK)
 
     def test_pojedyncza_butelka_jak_w_osiedlu(self):
         # the estate's bar takes single bottles out of the set by its parts (BraxOsiedleAssety.Czesci)
@@ -110,6 +112,50 @@ class Miejsca(unittest.TestCase):
         self.assertIn('BraxMiastoAssety.Model(OwnerPack,"bar_polki_butelki_windupbird")', src("BraxChampionsE1Premium.cs"))
         self.assertIn('"bar_butelki_helyeouka"', src("BraxChampionsE1Premium.cs"))
         self.assertIn('BraxMiastoAssety.Model("osiedle_wnetrza","bar_polki_butelki_windupbird")', src("BraxChampionsWiezowce.cs"))
+
+
+class Blisko(unittest.TestCase):
+    """Właściciel 8.12 21:09: "butelki możesz zrobić tak, że się wczytują, akurat jak się jest blisko przy nich, tak żeby się
+    pokazały, a tamtych nie widać"; 21:11: "No, bo są 2 bary na przykład, tak?" - one shelf's bottles are one group drawn
+    only within 12 m of Brax."""
+    RT = (A.parent / "Mistrzowie/BraxChampionsBlisko.cs").read_text(encoding="utf-8")
+
+    def test_kazde_wywolanie_to_grupa_z_bliska(self):
+        self.assertIn("public const float BliskoZasieg = 12f, BliskoZapas = 2f;", ALK)
+        self.assertEqual(ALK.count("Blisko(parent, miejsce)"), 3)                # Wzdluz, Zestaw, Butelka
+        self.assertIn('var b = g.gameObject.AddComponent<BraxChampionsBlisko>(); b.zasieg = BliskoZasieg; b.zapas = BliskoZapas;', ALK)
+        self.assertIn("g.SetParent(parent, false); g.localPosition = Vector3.zero; g.localRotation = Quaternion.identity; g.localScale = Vector3.one;", ALK)
+        self.assertIn("g.GetComponent<BraxChampionsBlisko>().rendery = rs; Grup++;", ALK)
+        self.assertIn("GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0);", ALK)
+        self.assertIn("if (m && !m.enableInstancing) { m.enableInstancing = true; EditorUtility.SetDirty(m); }", ALK)
+        self.assertIn("#pragma multi_compile_instancing", (A.parent / "CityRebuild/Shaders/CityStaticPBR.shader").read_text(encoding="utf-8"))
+
+    def test_puls_polka_po_polce(self):
+        self.assertIn('var grupa = BraxChampionsAlkohol.Blisko(korzen, "PULS | bar, półka " + (++PolekButelek));', PULS)
+        self.assertIn("var o = (GameObject)UnityEngine.Object.Instantiate(butelkiSrc, grupa, false);", PULS)
+        self.assertIn("BraxChampionsAlkohol.NaBlisko(o);", PULS)
+        self.assertIn("BraxChampionsAlkohol.Zamknij(grupa);", PULS)
+        self.assertNotIn("Przygotuj(o, true, false);          // 8.12", PULS)
+        # the two long bars stand at the hall's two side walls: PW plan units apart x Skala x K - far past 12 m + 2 m
+        pw = float(re.search(r"PW = ([0-9.]+)f", PULS).group(1)); sk = float(re.search(r"Skala = ([0-9.]+)f;", PULS).group(1))
+        self.assertGreater((pw - 2 * 1.2) * sk * 2.33 / 1.80, 14 * 4)
+
+    def test_komponent(self):
+        self.assertIn("public sealed class BraxChampionsBlisko : MonoBehaviour", self.RT)
+        self.assertIn("Pokaz(false);                                   // hidden until the first look finds Brax near", self.RT)
+        self.assertIn("if (!widac && d2 <= zasieg * zasieg) Pokaz(true);", self.RT)
+        self.assertIn("else if (widac && d2 > (zasieg + zapas) * (zasieg + zapas)) Pokaz(false);", self.RT)
+        self.assertIn("if (p == null) { if (!widac) Pokaz(true); return; }", self.RT)          # nobody to measure from: drawn
+        self.assertIn("gracz = FindAnyObjectByType<BraxGymPlayer>();", self.RT)
+        meta = (A.parent / "Mistrzowie/BraxChampionsBlisko.cs.meta").read_text(encoding="utf-8")
+        self.assertRegex(meta, r"guid: [0-9a-f]{32}")
+        # the hysteresis, walked: in at 12 m, out past 14 m
+        widac, stany = False, []
+        for d in (20, 13, 12, 13.5, 14.2, 12.5, 11):
+            if not widac and d <= 12: widac = True
+            elif widac and d > 14: widac = False
+            stany.append(widac)
+        self.assertEqual(stany, [False, False, True, True, False, False, True])
 
 
 if __name__ == "__main__":

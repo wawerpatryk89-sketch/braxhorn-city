@@ -353,7 +353,7 @@ public static class BraxChampionsPuls
         Materialy();
         Directory.CreateDirectory(Folder);
         obrazy.Clear();
-        ZestawowButelek = TrojkatyButelek = LampyWlasciciela = Fotele = 0; butelkiTri = -1; butelkiSrc = null;
+        ZestawowButelek = TrojkatyButelek = LampyWlasciciela = Fotele = PolekButelek = 0; butelkiTri = -1; butelkiSrc = null;
         Lampy = Miejsc = Loz = Przesel = Lamel = Hokerow = RegalyWlasciciela = Butelek = Roslin = Palm = Flag = Snopow = Sof = Nowa = Latarni = Glosnikow = Slupkow = Flaszek = Drzwi_ = Kinkietow = Zeber = Plaszczy = 0;
         var g = new GameObject("MIASTO MISTRZÓW | DYSKOTEKA " + Nazwa + " | Z70 / X800 (owner 1.12)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
@@ -1437,22 +1437,26 @@ public static class BraxChampionsPuls
             bool longX = butelkiB0.size.x >= butelkiB0.size.z;
             float yaw = longX ? Mathf.Atan2(-d.z, d.x) * Mathf.Rad2Deg : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             int stoi = 0;
+            // 8.12 (owner 21:09 "butelki ... się wczytują, akurat jak się jest blisko przy nich ... a tamtych nie widać"): one
+            // shelf's run is one group drawn only near Brax (BraxChampionsBlisko), the copies not static (one model in memory)
+            var grupa = BraxChampionsAlkohol.Blisko(korzen, "PULS | bar, półka " + (++PolekButelek));
             for (int i = 0; i < n; i += Mathf.Max(1, co), stoi++)
             {
-                var o = (GameObject)UnityEngine.Object.Instantiate(butelkiSrc, korzen, false);
+                var o = (GameObject)UnityEngine.Object.Instantiate(butelkiSrc, grupa, false);
                 o.name = "PULS | whisky i wino " + (ZestawowButelek + 1) + " | bar_butelki_helyeouka (biblioteka właściciela, CC BY)";
                 o.transform.position = Vector3.zero; o.transform.rotation = korzen.rotation * Quaternion.Euler(0f, yaw, 0f) * butelkiSrc.transform.localRotation;
                 o.transform.localScale = butelkiSrc.transform.localScale * s;
                 var bb = BraxMiastoAssety.Granice(o); var t = korzen.TransformPoint(Vector3.Lerp(a, e, (i + .5f) / n) * K);
                 o.transform.position += new Vector3(t.x - bb.center.x, t.y - bb.min.y, t.z - bb.center.z);
-                BraxMiastoAssety.Przygotuj(o, true, false);          // 8.12 indoors: no sun to cast a bottle's shadow (half the cost)
+                BraxChampionsAlkohol.NaBlisko(o);                    // 8.12 indoors: no sun to cast a bottle's shadow (half the cost)
                 ZestawowButelek++; TrojkatyButelek += butelkiTri;
             }
+            BraxChampionsAlkohol.Zamknij(grupa);
             return stoi;
         }
         catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI: " + ex.Message); return 0; }
     }
-    public static int ZestawowButelek, TrojkatyButelek, Fotele;
+    public static int ZestawowButelek, TrojkatyButelek, Fotele, PolekButelek;
 
     /// <summary>A bottle on the bar's shelves, turned from its profile (body, shoulder, neck, cap - eight sides): five
     /// shapes and five glasses in turn, lit from the panel behind. Made in code so that hundreds can stand (the scanned
