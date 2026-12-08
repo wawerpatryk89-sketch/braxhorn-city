@@ -2,7 +2,8 @@ using UnityEngine;
 
 // MIASTO MISTRZÓW — PULS: JEGO MUZYKA NA ZMIANĘ (właściciel 8.12.2026 21:12: "Tu masz muzykę, którą musimy dać do pulsa.
 // Wszystko ma być zapętlone, ale żeby nie leciała tylko jedna muzyka zawsze, nie wiem, za każdym razem jak się wejdzie, to
-// leci inna"; "Jak powiedzmy wejście i wyjście, przełącza muzykę. Ale jest wszystko razem zapętlone").
+// leci inna"; "Jak powiedzmy wejście i wyjście, przełącza muzykę. Ale jest wszystko razem zapętlone"; 21:28 "Ten jeden set, co
+// mieliśmy i tamte muzyczki krótsze" - his four short tracks and the set from R1's balcony, the hour-long HYSTERIA set left out).
 //
 // The hall's one music source (BraxClaudeMuzyka: full inside, muffled through the walls) plays a LIST:
 //  - every time Brax ENTERS the hall (from outside its box) the next track starts from its beginning;

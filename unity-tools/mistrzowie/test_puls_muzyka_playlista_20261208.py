@@ -51,10 +51,35 @@ class Paczka(unittest.TestCase):
                 self.assertNotIn(jawne, b[:4 << 20] + b[-(4 << 20):], jawne)                   # nothing readable in it
         self.assertEqual(b"".join((PACK / p["name"]).read_bytes()[:4] for p in m["parts"][:1])[:1], b"\x30")   # DER: a SEQUENCE
 
+    def test_godzinny_set_hysteria_poza_gra(self):
+        """owner 21:28: "ten teraz godzinny set, co Ci wysłałem, to może go wypierdol i zostaw tylko tamte muzyki krótsze";
+        "Ten jeden set, co mieliśmy i tamte muzyczki krótsze" - HYSTERIA stays only in the encrypted pack"""
+        sys.path.insert(0, str(ROOT / "unity-tools/mistrzowie"))
+        import install_owner_media as iom
+        self.assertEqual(iom.PULS_MUZYKA_BEZ, ("hysteria_bydgoszcz_team_chomentowo_2003",))
+        with tempfile.TemporaryDirectory() as tmp:
+            muz, out = Path(tmp) / "pack", Path(tmp) / "out"
+            (muz / "muzyka").mkdir(parents=True)
+            for u in UTWORY:
+                (muz / "muzyka" / (u + ".mp3")).write_bytes(b"x"); (muz / "muzyka" / (u + ".json")).write_text("{}")
+            (muz / "muzyka" / "lista.json").write_text(json.dumps({"utwory": [{"plik": u + ".mp3", "mapa": u + ".json", "tytul": u, "bpm": 140, "sekundy": 1} for u in UTWORY]}), encoding="utf-8")
+            n, ile = iom.stage_puls_music(muz, out)
+            staged = sorted(p.name for p in out.iterdir())
+            lista = json.loads((out / "lista.json").read_text(encoding="utf-8"))
+        self.assertEqual(ile, 4); self.assertEqual(n, 9)
+        self.assertEqual([u["plik"] for u in lista["utwory"]], [u + ".mp3" for u in UTWORY[:4]])
+        self.assertFalse(any("hysteria" in f for f in staged), staged)
+        self.assertEqual(len(staged), 9)
+        # the hall's list: his four short tracks, then the set from R1's balcony (the one the hall had)
+        i, j = EF.index("foreach (var u in l.utwory)"), EF.index("var set = SetZBalkonu(out var mapa);")
+        self.assertLess(i, j)
+        self.assertIn("if (set) wynik.Add(new Utwor { klip = set,", EF)
+
     def test_w_ci_poza_gitem(self):
         self.assertIn('PULS_MUZYKA = "braxhorn-mistrzowie-puls-muzyka-20261208"', INST)
         self.assertIn('PULS_MUZYKA_DIR = ROOT / "unity-city/Assets/Source/Prywatne/Miasto/puls_muzyka"', INST)
         self.assertIn('muz = open_pack(PULS_MUZYKA, tmp)', INST)
+        self.assertIn('n, ile = stage_puls_music(muz, PULS_MUZYKA_DIR)', INST)
         self.assertIn("unity-city/Assets/Source/Prywatne/", (ROOT / ".gitignore").read_text(encoding="utf-8"))
         self.assertIn("unity-city/Prywatne/braxhorn-*/", (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text(encoding="utf-8"))
         self.assertIn("mod.main()", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
@@ -90,7 +115,7 @@ class Playlista(unittest.TestCase):
 
     def test_symulacja(self):
         """the component's rules walked: 6 tracks (5 his + the set), Brax goes in, out, in; the tracks end"""
-        n, biez, w_srodku, pierwszy, ostatni = 6, -1, False, True, 0.0
+        n, biez, w_srodku, pierwszy, ostatni = 5, -1, False, True, 0.0      # 8.12 21:28: 4 his short tracks + the balcony's set
         zapis = 2                                                   # PlayerPrefs: the last game ended on track 3
         biez = (zapis + 1) % n
         slyszane = [biez]
@@ -106,7 +131,7 @@ class Playlista(unittest.TestCase):
             w_srodku, pierwszy = wewn, False
             if t >= L - .15 or t + 5 < ostatni: ustaw(biez + 1); continue
             ostatni = t
-        self.assertEqual(slyszane, [3, 4, 5, 0, 1])                 # start, entry, entry, end, end - each a different track
+        self.assertEqual(slyszane, [3, 4, 0, 1, 2])                 # start, entry, entry, end, end - each a different track
         self.assertEqual(len(set(slyszane)), len(slyszane))
 
 

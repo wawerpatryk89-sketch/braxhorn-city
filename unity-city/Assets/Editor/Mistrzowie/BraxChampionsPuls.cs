@@ -2752,12 +2752,12 @@ public static class BraxChampionsPuls
         var lista = BraxChampionsPulsEfekty.Playlista();
         mapaSetu = lista.Count > 0 ? lista[0].mapa : null;
         var klip = lista.Count > 0 ? lista[0].klip : null;
-        var g = new GameObject("PULS | muzyka (" + (klip ? "set z balkonu Starego Rynku R1" : "Industrial Pulse") + ") i membrany głośników").transform;
+        var g = new GameObject("PULS | muzyka (" + (lista.Count > 0 ? lista.Count + " utworów na zmianę, w pętli" : "Industrial Pulse") + ") i membrany głośników").transform;
         g.SetParent(korzen, false); g.position = P(20f, 3f, 16.5f) * K;
         muzykaSali = g.gameObject;
         if (!klip && File.Exists(MuzykaPlik)) { BraxClaudeOsiedle.StreamAudio(MuzykaPlik); klip = AssetDatabase.LoadAssetAtPath<AudioClip>(MuzykaPlik); }
         if (!klip) BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA: " + BraxChampionsPulsEfekty.SetDj + " / " + MuzykaPlik);
-        else if (!BraxChampionsPulsEfekty.ZSetu) BraxBuildQuality.Warn("DO POPRAWKI PULS_SET: brak paczki seta z balkonu (" + BraxChampionsPulsEfekty.SetDj + ") - gra Industrial Pulse");
+        else if (!BraxChampionsPulsEfekty.ZSetu) BraxBuildQuality.Warn("DO POPRAWKI PULS_SET: brak paczki seta z balkonu (" + BraxChampionsPulsEfekty.SetDj + ") - " + (lista.Count > 0 ? "grają same utwory właściciela" : "gra Industrial Pulse"));
         var mz = g.gameObject.AddComponent<BraxClaudeMuzyka>();
         mz.utwor = klip; mz.glosnosc = .55f; mz.wygaszenie = 3f;
         if (lista.Count > 0)

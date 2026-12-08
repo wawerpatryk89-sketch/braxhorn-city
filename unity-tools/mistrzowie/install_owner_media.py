@@ -87,6 +87,10 @@ PLAKATY = (("braxhorn-mistrzowie-lototo-20261116", "LototoWlasciciel", "the LOTO
 # 8.12 21:12 (owner: "Tu masz muzykę, którą musimy dać do pulsa"): his tracks for the discotheque, played in turn
 PULS_MUZYKA = "braxhorn-mistrzowie-puls-muzyka-20261208"
 PULS_MUZYKA_DIR = ROOT / "unity-city/Assets/Source/Prywatne/Miasto/puls_muzyka"
+# 8.12 21:28 (owner: "ten teraz godzinny set, co Ci wysłałem, to może go wypierdol i zostaw tylko tamte muzyki krótsze";
+# "Ten jeden set, co mieliśmy i tamte muzyczki krótsze"): the hour-long HYSTERIA set stays only in the encrypted pack (his
+# original) - never staged, so never imported and never in the APK; the hall plays his four short tracks and the balcony's set
+PULS_MUZYKA_BEZ = ("hysteria_bydgoszcz_team_chomentowo_2003",)
 SA = ROOT / "unity-city/Assets/StreamingAssets/Mistrzowie"
 WIDEO = ROOT / "unity-city/Assets/StreamingAssets/BraxhornWideo"
 TELEWIZOR = ROOT / "unity-city/Assets/BraxhornWideo/BraxTelewizor.cs"
@@ -175,6 +179,20 @@ def open_pack(name, tmp):
     return out
 
 
+def stage_puls_music(muz, out):
+    """his PULS tracks (muz: the opened pack) into out: every track and its beat map but those of PULS_MUZYKA_BEZ, and the
+    playlist without them; returns (files copied, tracks on the list)"""
+    n = 0
+    out.mkdir(parents=True, exist_ok=True)
+    for f in sorted((muz / "muzyka").glob("*")):
+        if f.is_file() and f.stem not in PULS_MUZYKA_BEZ and f.name != "lista.json":
+            shutil.copy2(f, out / f.name); n += 1
+    lista = json.loads((muz / "muzyka" / "lista.json").read_text(encoding="utf-8"))
+    lista["utwory"] = [u for u in lista["utwory"] if Path(u["plik"]).stem not in PULS_MUZYKA_BEZ]
+    (out / "lista.json").write_text(json.dumps(lista, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return n + 1, len(lista["utwory"])
+
+
 def main():
     # the TV library is global (every region's build stages it the same way): the shared script
     sys.path.insert(0, str(ROOT / "unity-tools/wideo"))
@@ -250,12 +268,8 @@ def main():
         # his music for PULS: every track, its beat map and the playlist, byte for byte (open_pack checked each SHA-256)
         muz = open_pack(PULS_MUZYKA, tmp)
         if muz:
-            n = 0
-            PULS_MUZYKA_DIR.mkdir(parents=True, exist_ok=True)
-            for f in sorted((muz / "muzyka").glob("*")):
-                if f.is_file():
-                    shutil.copy2(f, PULS_MUZYKA_DIR / f.name); n += 1
-            print("BRAX_PULS_MUZYKA_OK files=%d -> %s" % (n, PULS_MUZYKA_DIR.relative_to(ROOT)))
+            n, ile = stage_puls_music(muz, PULS_MUZYKA_DIR)
+            print("BRAX_PULS_MUZYKA_OK files=%d tracks=%d (left out: %s) -> %s" % (n, ile, ", ".join(PULS_MUZYKA_BEZ), PULS_MUZYKA_DIR.relative_to(ROOT)))
         else:
             print("BRAX_PULS_MUZYKA_MISSING " + PULS_MUZYKA + " (PULS plays the set from R1's balcony alone)")
         ads = open_pack("mistrzowie-kino-reklamy-20261112", tmp)
