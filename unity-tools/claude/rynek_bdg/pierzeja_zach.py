@@ -627,24 +627,40 @@ def karty(S, g, mat, c, szer, h, n=3, kat=0.0, y0=0.0):
         S.tri_list(g, mat, q, -nn, -nrm(w), uv, uv, [0, 2, 1, 0, 3, 2])
 
 
+# 8.12.2026, 22:50 właściciel: „te twoje drzewa to są do wywalenia… Daj tam jakieś inne drzewa, normalne, prawdziwe”;
+# 23:01: „Chodziło o drzewa koło tego urzędu”. Drzewa i krzewy parku były rysowanymi kartami (śliwa-serce, świerk-trójkąt,
+# cis-lizak). Karty wyleciały — w tych samych miejscach (IMG_2716, 2720–2734) stają modele 3D: drzewa z paczki właściciela
+# (iglaki Conifers BOTD, brzozy R3DWorks — BraxR1DrzewaWlasciciela) i krzewy 3D z biblioteki. Generator zapisuje tylko
+# punkty [x, z, typ, y0, wysokość m, szerokość względna] do rynek_punkty.json „drzewa”; stawia je BraxBydgoszcz.Drzewa.
+# W paczce właściciela nie ma śliwy o czerwonych liściach — w jej miejscach stoją brzozy (prawdziwy model liściasty).
+SADZONKI = []                                                                        # punkty roślin parku (zerowane w park())
+ROSLINY_3D = {"sliwa": "wl_brzoza", "swierk": "wl_swierk", "cis": "wl_cis", "tuja": "wl_tuja", "rodo": "krzew_rodo", "jalowiec": "krzew_niski"}
+
+
+def sadzonka(typ, x, z, h, szer=1.0, y0=.12):
+    SADZONKI.append([round(float(x), 2), round(float(z), 2), typ, y0, round(float(h), 2), round(float(szer), 2)])
+
+
 def drzewo(S, g, rodzaj, x, z, R_, skala=1.0):
-    """Drzewa i krzewy parku z kart (korona) + pień z kolizją. rodzaj: sliwa, swierk, cis, tuja, rodo, jalowiec."""
+    """Drzewa i krzewy parku: punkty modeli 3D (bez kart). rodzaj: sliwa, swierk, cis, tuja, rodo, jalowiec; rabata
+    żurawek zostaje z kęp kwiatów."""
     c = np.array([x, .12, z]); kat = R_.uniform(0, math.pi)
     if rodzaj == "sliwa":
-        h = 7.5 * skala; S.rura(g, "pz_kora", c, c + UP * 2.6 * skala, .16 * skala, seg=7)
-        karty(S, g, "pz_ros_sliwa", c, 6.4 * skala, h, 3, kat)
-    elif rodzaj == "swierk":
-        h = 9.5 * skala; S.rura(g, "pz_kora", c, c + UP * 2.0, .2 * skala, seg=7)
-        karty(S, g, "pz_ros_swierk", c, 5.0 * skala, h, 4, kat)
-    elif rodzaj == "cis":
-        h = 6.5 * skala; S.rura(g, "pz_kora", c, c + UP * 1.6, .3 * skala, seg=7)
-        karty(S, g, "pz_ros_cis", c, 8.5 * skala, h, 4, kat)
-    elif rodzaj == "tuja":
-        karty(S, g, "pz_ros_tuja", c, 1.6 * skala, 6.5 * skala, 3, kat); S.rura(g, "pz_kora", c, c + UP * 1.0, .12, seg=6)
-    elif rodzaj == "rodo":
-        karty(S, g, "pz_ros_rodo", c, 5.5 * skala, 4.2 * skala, 4, kat)
-    elif rodzaj == "jalowiec":
-        karty(S, g, "pz_ros_jalowiec", c, 3.6 * skala, 1.3 * skala, 3, kat)
+        # jedna brzoza w każdej kępie większa (duży model), reszta średnie — różne wysokości jak na zdjęciach
+        if skala >= 1.0 and not any(p[2] == "wl_brzoza_duza" and math.hypot(p[0] - x, p[1] - z) < 14 for p in SADZONKI):
+            sadzonka("wl_brzoza_duza", x, z, 10.5)
+        else: sadzonka("wl_brzoza", x, z, 7.5 * skala)
+    elif rodzaj == "swierk": sadzonka("wl_swierk", x, z, 9.5 * skala)
+    elif rodzaj == "cis": sadzonka("wl_cis", x, z, 6.5 * skala, 1.6)                 # cis: niski i szeroki
+    elif rodzaj == "tuja": sadzonka("wl_tuja", x, z, 5.5 * skala, .6)                # tuja: wąska kolumna
+    elif rodzaj == "rodo":                                                           # kępa 5,5 m: trzy krzewy 2,2–2,8 m
+        for k in range(3):
+            a_ = kat + k * 2.1; r_ = 1.5 * skala
+            sadzonka("krzew_rodo", x + math.cos(a_) * r_, z + math.sin(a_) * r_, R_.uniform(2.2, 2.8) * skala)
+    elif rodzaj == "jalowiec":                                                       # płożący 3,6 × 1,3 m: trzy niskie krzewy
+        for k in range(3):
+            a_ = kat + k * 2.1; r_ = 1.0 * skala
+            sadzonka("krzew_niski", x + math.cos(a_) * r_, z + math.sin(a_) * r_, R_.uniform(.9, 1.3) * skala)
     elif rodzaj == "zurawki":                                                       # rabata: kępy kwiatów (nie jedna płaska karta)
         for k in range(int(9 * skala) + 3):
             p_ = c + np.array([R_.uniform(-1.1, 1.1), 0, R_.uniform(-.6, .6)]) * skala
@@ -709,6 +725,7 @@ def donica_luk(S, g, c, kier, R_):
 def park(S, tereny, obszary, alejka, R_, lawki_osm=()):
     """Park przed urzędem: zwraca (nawierzchnie [(mat, Polygon)], strefa parku do wykluczeń)."""
     g = "zachod_park"; naw = []
+    del SADZONKI[:]
     G = [tereny[k] for k in ("ogrod_pn", "ogrod_pd") if k in tereny]
     if not G: return naw, None, []
     wsch = obszary.get("wsch"); pd = obszary.get("pd"); pn = obszary.get("pn")

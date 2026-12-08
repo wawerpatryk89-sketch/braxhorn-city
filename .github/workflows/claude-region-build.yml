@@ -259,6 +259,10 @@ jobs:
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: python3 unity-tools/sklep/install_sklep_modele.py
+    - name: Drzewa wlasciciela z Asset Store - iglaki i brzozy (paczka zaszyfrowana braxhorn-assetstore-roslinnosc-01; klucz tylko w sekretach, bez niego drzewa 3D z biblioteki)
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: python3 unity-tools/claude/r1_drzewa_wlasciciela.py
     - name: Postacie globalne wlasciciela - paczki braxhorn-postacie-* (zaszyfrowane; zawodnicy i klipy walki dla wszystkich rejonow; bez klucza klatka bez zawodnikow)
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -630,6 +634,10 @@ jobs:
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: python3 unity-tools/sklep/install_sklep_modele.py
+    - name: Drzewa wlasciciela z Asset Store - iglaki i brzozy (paczka zaszyfrowana braxhorn-assetstore-roslinnosc-01; klucz tylko w sekretach, bez niego drzewa 3D z biblioteki)
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: python3 unity-tools/claude/r1_drzewa_wlasciciela.py
     - name: Postacie globalne wlasciciela - paczki braxhorn-postacie-* (zaszyfrowane; zawodnicy i klipy walki dla wszystkich rejonow; bez klucza klatka bez zawodnikow)
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1292,6 +1300,10 @@ jobs:
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: python3 unity-tools/sklep/install_sklep_modele.py
+    - name: Drzewa wlasciciela z Asset Store - iglaki i brzozy (paczka zaszyfrowana braxhorn-assetstore-roslinnosc-01; klucz tylko w sekretach, bez niego drzewa 3D z biblioteki)
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: python3 unity-tools/claude/r1_drzewa_wlasciciela.py
     - name: Postacie globalne wlasciciela - paczki braxhorn-postacie-* (zaszyfrowane; zawodnicy i klipy walki dla wszystkich rejonow; bez klucza klatka bez zawodnikow)
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}

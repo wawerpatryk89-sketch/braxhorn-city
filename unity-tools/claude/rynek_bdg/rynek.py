@@ -1227,6 +1227,7 @@ def main(out):
         for k_ in PL_BRYLY: opis["pierzeja_" + k_.lower()] = {"nazwa": "Stary Rynek — pierzeja południowa " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2661–2674 (1.12)"}
     # 1.12 (właściciel 19:59, IMG_2714–2734): strona zachodnia — Urząd Miasta z parkiem i ulica Niedźwiedzia (pierzeja_zach.py)
     import pierzeja_zach as PZ
+    PZ_SADZONKI = []
     PZ_BRYLY = {}
     pz_polys = {b["osm"]: b["poly"] for b in d["budynki"] if b["osm"] in PZ.WSZYSTKIE and OKNO.contains(b["poly"].centroid)}
     if all(PZ.OSM[k] in pz_polys for k in PZ.RZAD + ("ratusz",)):
@@ -1236,6 +1237,7 @@ def main(out):
         pod_ = [LineString(u["linia"]) for u in d["ulice"] if u["osm"] in PZ.PODJAZDY and len(u["linia"]) > 1]
         law_ = [tuple(p["xz"]) for p in d["punkty"] if p["tagi"].get("amenity") == "bench" and Point(*p["xz"]).distance(unary_union(list(ter_.values()) or [Point(0, 0)])) < 6.0]
         Spz = Siatka(); PZ_BRYLY, PARK = PZ.zbuduj(Spz, pz_polys, ter_, obs_, al_, random.Random(23), pod_, law_)
+        PZ_SADZONKI = [list(p_) for p_ in PZ.SADZONKI]           # 8.12: drzewa 3D parku urzędu (zamiast kart) → punkty „drzewa”
         zaj = unary_union(list(PZ_BRYLY.values())).buffer(.05, join_style=2)
         nowe = []
         for b in budynki:
@@ -1431,7 +1433,7 @@ def main(out):
     import rybi_rynek_2023 as RR23_
     Dt, pola_d, punkty = detale(d, budynki + [{"poly": q, "osm": "pierzeja_" + k, "nazwa": "pierzeja"} for k, q in sorted(PW_BRYLY.items())] + [{"poly": q, "osm": "pierzeja_" + k} for k, q in sorted(PL_BRYLY.items()) if k != "Z1"] + [{"poly": q, "osm": "zachod_" + k} for k, q in sorted(PZ_BRYLY.items())] + [{"poly": q, "osm": "polnoc_" + k} for k, q in sorted(PN_BRYLY.items())] + [{"poly": q, "osm": "mostowa_" + k} for k, q in sorted(MO_BRYLY.items())] + [{"poly": q, "osm": "teatralny_" + k} for k, q in sorted(PT_BRYLY.items())] + [{"poly": q, "osm": "stary_port_" + k} for k, q in sorted(SPO_BRYLY.items())] + [{"poly": q, "osm": "grodzka_brzeg_" + k} for k, q in sorted(GB_BRYLY.items())], PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud)
     if muzyka: punkty["muzyka"] = muzyka
-    punkty["drzewa"] = list(punkty.get("drzewa", [])) + MO_DRZEWA
+    punkty["drzewa"] = list(punkty.get("drzewa", [])) + MO_DRZEWA + PZ_SADZONKI
     # 2.12 (IMG_2866, 2872–2873): cis przy trybunach Spichlernej i płacząca wierzba na skarpie przy moście od Placu Teatralnego
     punkty["drzewa"] += (RR23_.drzewa() if OKNO.contains(Point(*RR23_.DRZEWO)) else [])
     punkty["drzewa"] += [[-97.4, -137.6, "iglaste"], [-116.8, -77.2, "duze"]] + (SPI.drzewa() if BEZ_KRAWEDZI else []) + (GB.drzewa(HF, OKNO, W) if GB_BRYLY else [])        # drzewo w kracie przed blokiem z marketem      # [plik, x0, z0, x1, z1, wys, głośność, głośnik1 xyz, głośnik2 xyz, materiał świateł, bpm, faza]
@@ -1490,7 +1492,8 @@ def main(out):
     # 2.12: drzewa na obniżonym terenie (taras, nabrzeże, Grodzka) — czwarte pole: wysokość podstawy (BraxBydgoszcz.Drzewa)
     if punkty.get("drzewa"):
         dx = np.array([p_[0] for p_ in punkty["drzewa"]]); dz = np.array([p_[1] for p_ in punkty["drzewa"]]); dh = HF(dx, dz)
-        punkty["drzewa"] = [list(p_[:4]) if len(p_) > 3 else list(p_[:3]) + ([round(.08 + float(h_), 2)] if abs(h_) > .01 else [])
+        # 8.12: punkty z wysokością i szerokością (drzewa właściciela w parku urzędu) zachowują wszystkie pola
+        punkty["drzewa"] = [list(p_) if len(p_) > 3 else list(p_[:3]) + ([round(.08 + float(h_), 2)] if abs(h_) > .01 else [])
                             for p_, h_ in zip(punkty["drzewa"], dh)]
     if "modele" in punkty: punkty["modele"] = punkty.pop("modele")              # modele na końcu (wczytywacz C# czyta do „]]”)
     (out / "rynek_punkty.json").write_text(json.dumps(punkty, ensure_ascii=False), encoding="utf-8")

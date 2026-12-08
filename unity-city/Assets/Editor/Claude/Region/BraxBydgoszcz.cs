@@ -221,7 +221,7 @@ public static class BraxBydgoszcz
 
     /// <summary>Folder zasobów z rodzicami (AssetDatabase.CreateFolder + dysk). Build 45304516914 (24.11): CreateAsset w nieistniejącym
     /// ClaudeRegion/Bydgoszcz rzucił wyjątek na pierwszej siatce — osiedle i Stary Rynek nie weszły do świata.</summary>
-    static void Folder(string sciezka)
+    internal static void Folder(string sciezka)
     {
         sciezka = sciezka.Replace('\\', '/').TrimEnd('/');
         if (string.IsNullOrEmpty(sciezka) || sciezka == "Assets" || AssetDatabase.IsValidFolder(sciezka)) return;
@@ -767,26 +767,55 @@ public static class BraxBydgoszcz
             // 2.12 (rynek_bdg/teren_wys.py): czwarte pole — wysokość podstawy w metrach (taras, nabrzeże dolne, Grodzka)
             float y0 = .08f;
             if (pola.Length > 3 && float.TryParse(pola[3].Trim().Trim(']', '}', ' '), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float yy)) y0 = yy;
+            // 8.12 (właściciel 22:50–23:01: „te twoje drzewa to są do wywalenia… Daj tam jakieś inne drzewa, normalne, prawdziwe”,
+            // „Chodziło o drzewa koło tego urzędu”): piąte pole — wysokość w metrach, szóste — szerokość względem naturalnej.
+            // Typ wl_* = drzewo z paczki właściciela (BraxR1DrzewaWlasciciela: iglaki Conifers BOTD, brzozy R3DWorks);
+            // typ krzew_* = krzew 3D z biblioteki (Poly Haven). Bez paczki: model 3D z biblioteki — nigdy karta.
+            var ci = System.Globalization.CultureInfo.InvariantCulture; var fs = System.Globalization.NumberStyles.Float;
+            float hPole = 0f, szer = 1f;
+            if (pola.Length > 4 && float.TryParse(pola[4].Trim().Trim(']', '}', ' '), fs, ci, out float hh)) hPole = hh;
+            if (pola.Length > 5 && float.TryParse(pola[5].Trim().Trim(']', '}', ' '), fs, ci, out float ss)) szer = ss;
+            var pos = swiat(x, y0, z);
+            float yaw = (licz * 137.5f) % 360f;
+            if (typ.StartsWith("wl_", StringComparison.Ordinal))
+            {
+                var d = BraxR1DrzewaWlasciciela.Posadz(root, typ, pos, hPole, yaw, szer);
+                if (d)
+                {
+                    var kw = new GameObject("Bydgoszcz: pień kolizja").AddComponent<CapsuleCollider>(); kw.transform.SetParent(root, false);
+                    kw.transform.position = pos + Vector3.up * 1.5f; kw.radius = .3f; kw.height = 3f;
+                    BraxRegionTrawa.Drzewo(pos);
+                    licz++; continue;
+                }
+                typ = BraxR1DrzewaWlasciciela.ToBrzoza(typ) ? "mlode" : "iglaste";
+            }
+            bool krzew = typ.StartsWith("krzew_", StringComparison.Ordinal);
             // 23.11 wieczorem (właściciel: „zwróć uwagę na drzewa”): młode = las_drzewko (tree_small_02 na telefon), liściaste =
             // pień drzewo_verdant + korona z kart-gałązek drzewo_klaster (bez płaskich trójkątnych liści), iglaste = las_sosna_a
-            string id = typ == "iglaste" ? "las_sosna_a" : typ == "mlode" ? "las_drzewko" : "drzewo_verdant";
-            float h = typ == "duze" ? 13f : typ == "srednie" ? 9f : typ == "mlode" ? 5.5f : 14f;
-            var src = BraxRegion.Model(id);
+            string id = krzew ? typ : typ == "iglaste" ? "las_sosna_a" : typ == "mlode" ? "las_drzewko" : "drzewo_verdant";
+            float h = hPole > 0f ? hPole : typ == "duze" ? 13f : typ == "srednie" ? 9f : typ == "mlode" ? 5.5f : krzew ? 1.5f : 14f;
+            var src = krzew ? (typ == "krzew_niski" ? BraxRegion.Model("shrub_03", "shrub_01", "park_shrub") : BraxRegion.Model("shrub_02", "shrub_04", "park_shrub"))
+                            : BraxRegion.Model(id);
             if (!src) continue;
-            var pos = swiat(x, y0, z);
-            var o = BraxRegion.Put(root, src, "Bydgoszcz: " + id, pos, (licz * 137.5f) % 360f, 1f, false);
+            var o = BraxRegion.Put(root, src, "Bydgoszcz: " + id, pos, yaw, 1f, false);
             if (!o) continue;
-            if (id == "drzewo_verdant") Korona(o, licz & 1); else BraxRegion.TreeLods(o);
+            if (krzew) { } else if (id == "drzewo_verdant") Korona(o, licz & 1); else BraxRegion.TreeLods(o);
             float wys = 0f; foreach (var rr in o.GetComponentsInChildren<Renderer>()) wys = Mathf.Max(wys, rr.bounds.max.y - pos.y);
             if (wys > .01f) { float f = h * K / wys; o.transform.localScale *= f; o.transform.position = pos + (o.transform.position - pos) * f; }
             // 7.12 (właściciel: „drzewa są źle wsadzone, bo nie są zakopane w ziemi”): pień 25 cm w gruncie — podstawa pnia nie
             // wisi nad trawnikiem, krawężnikiem ani na lekkim spadku (log BRAXHORN_UZIEMIENIE: 767 roślin opuszczanych, 308 bez gruntu)
-            o.transform.position -= Vector3.up * (ZakopanieDrzewa * K);
-            var kol = new GameObject("Bydgoszcz: pień kolizja").AddComponent<CapsuleCollider>(); kol.transform.SetParent(root, false);
-            kol.transform.position = pos + Vector3.up * 1.5f; kol.radius = .3f; kol.height = 3f;
+            o.transform.position -= Vector3.up * ((krzew ? .06f : ZakopanieDrzewa) * K);
+            if (!krzew)
+            {
+                var kol = new GameObject("Bydgoszcz: pień kolizja").AddComponent<CapsuleCollider>(); kol.transform.SetParent(root, false);
+                kol.transform.position = pos + Vector3.up * 1.5f; kol.radius = .3f; kol.height = 3f;
+            }
             BraxRegionTrawa.Drzewo(pos);
             licz++;
         }
+        if (BraxR1DrzewaWlasciciela.Posadzone > 0)
+            Debug.Log("BRAXHORN_R1_DRZEWA " + Path.GetFileName(p) + ": drzew właściciela razem " + BraxR1DrzewaWlasciciela.Posadzone + " (iglaków " + BraxR1DrzewaWlasciciela.Iglakow + ", brzóz " + BraxR1DrzewaWlasciciela.Brzoz + ")");
+        BraxR1DrzewaWlasciciela.Sprzataj();
         return licz;
     }
 
