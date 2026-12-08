@@ -773,6 +773,10 @@ def dach_spadzisty(F, P, Hh, kal=4.5, D_max=10.0, okap=.35, mat="pz_dachowka"):
         plaski_wielokat(S, g, "pn_oficyna", [R(u, 0, Hh), R(u, -D, Hh), R(u, -D / 2, Hh + kal)], kier)
     S.box(g, "pw_komin", R(L * .68, -D / 2 + .45, Hh + kal - 1.6), F.t, UP, -F.n, .55, 2.4, .9)
     S.box(g, "pw_bialy", R(L * .68 - .05, -D / 2 + .5, Hh + kal + .8), F.t, UP, -F.n, .65, .1, 1.0)
+    # 8.12 („rynny… detale wszędzie”): rynna od ulicy i od podwórza, rura spustowa na granicy z sąsiadem (rynny.py)
+    import rynny as RY
+    RY.okap(S, g, F.P(0, ye, 0), F.P(L, ye, 0), F.n, okap, 0.0, klucz=g, rury="koniec", od_naroznika=.08)
+    RY.okap(S, g, F.P(L, ye, -D), F.P(0, ye, -D), -F.n, okap, 0.0, klucz=g, rury="koniec", od_naroznika=.08)
 
 
 FASADY = {("sr1", "front"): sr1_front, ("sr1", "zaulek"): sr1_zaulek, ("sr3", "front"): sr3_front, ("sr5", "front"): sr5_front,

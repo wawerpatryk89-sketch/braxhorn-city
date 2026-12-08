@@ -1068,6 +1068,15 @@ P.update({
     "st_luk_namiotu": _T("metal_plate_02", [96, 98, 96], .95, 1.0, .2),
 })
 
+# 8.12 (właściciel 22:45: „rynny… detale wszędzie”): rynny i rury spustowe (rynny.py) ze skanów z listy pobierania —
+# cynk naturalny z patyną, blacha grafitowa, stary brąz z zaciekami rdzy, dolny odcinek z żeliwa. Bez lakier_blacha.
+P.update({
+    "rynna_cynk": {"tex": "metal_plate_02", "m": 2.0, "kol": [132, 134, 134], "szorst": .65, "metal": .5},
+    "rynna_grafit": {"tex": "metal_plate_02", "m": 2.0, "kol": [60, 62, 66], "szorst": .7, "metal": .3},
+    "rynna_braz": {"tex": "rusty_painted_metal", "m": 2.0, "kol": [98, 64, 48], "szorst": .85, "metal": .1},
+    "rynna_zeliwo": {"tex": "metal_plate_02", "m": 2.0, "kol": [46, 46, 48], "szorst": .9, "metal": .2},
+})
+
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
 

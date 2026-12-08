@@ -588,7 +588,7 @@ def prof_dwuspad(D, okap, kal, o=.3):
     return Polygon([(0, 0), (D, 0), (D, y0), (D / 2, kal), (0, y0)])
 
 
-def dach_dwuspad(S, g, U, s0, s1, D, okap, kal, mat="pw_dachowka", o=.3, koperta=(False, False)):
+def dach_dwuspad(S, g, U, s0, s1, D, okap, kal, mat="pw_dachowka", o=.3, koperta=(False, False), z_rynnami=True):
     E = lambda s, t: U.P(s, okap, t); K = lambda s: U.P(s, kal, D / 2)
     h = D / 2 + o
     ka = s0 + (h if koperta[0] else 0); kb = s1 - (h if koperta[1] else 0)
@@ -598,6 +598,13 @@ def dach_dwuspad(S, g, U, s0, s1, D, okap, kal, mat="pw_dachowka", o=.3, koperta
     if koperta[0]: polac(S, g, mat, [E(sa, -o), K(ka), E(sa, D + o)])
     if koperta[1]: polac(S, g, mat, [E(sb, -o), E(sb, D + o), K(kb)])
     plaski_wielokat(S, g, "opaska", [E(sa, -o), E(sb, -o), E(sb, 0), E(sa, 0)], -UP)
+    # 8.12 („rynny… detale wszędzie”): rynna na okapie od placu / ulicy i od podwórza, rura spustowa na granicy z sąsiednią
+    # kamienicą (8 cm od końca — jak na pierzei wschodniej, IMG_2635–2640: rury na granicach kamienic)
+    if z_rynnami:
+        import rynny as RY
+        pr = ((o + RY.R_RYNNA) if koperta[0] else 0.0, (o + RY.R_RYNNA) if koperta[1] else 0.0)
+        RY.okap(S, g, U.P(s0, okap, 0), U.P(s1, okap, 0), -U.T3, o, 0.0, klucz=g + "%.0f" % s0, rury="koniec", przedluz=pr, od_naroznika=.08)
+        RY.okap(S, g, U.P(s1, okap, D), U.P(s0, okap, D), U.T3, o, 0.0, klucz=g + "%.0f" % s0, rury="koniec", przedluz=(pr[1], pr[0]), od_naroznika=.08)
 
 
 def dach_plaski(S, g, U, s0, s1, D, y, attyka=.6, mat="pl_krem7"):

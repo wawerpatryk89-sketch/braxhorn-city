@@ -422,7 +422,7 @@
    "nazwa": "Marii Skłodowskiej-Curie 30B",
    "kond": 1,
    "zrodlo": "ZDJ IMG_1596 (czerwony dach)",
-   "trojkatow": 1310
+   "trojkatow": 1662
   },
   "o38": {
    "nazwa": "Jana Pestalozziego 18",
@@ -524,7 +524,7 @@
    "nazwa": "M. Skłodowskiej-Curie 14–22A, aneks GOLDEN DRAGON (szkółka kickboxingu)",
    "kond": 3,
    "zrodlo": "ZDJ o147–o152 (Street View IX.2025): fronty 14–22A, wieża klatki, aneks, wejście 16, taras; tył i nr 12, 10A — ZAL (brak zdjęcia)",
-   "trojkatow": 27073
+   "trojkatow": 30261
   },
   "o57": {
    "nazwa": "M. Skłodowskiej-Curie 24 (narożnik Łużyckiej) z warzywniakiem",
@@ -566,7 +566,7 @@
    "nazwa": "Jana Pestalozziego 25",
    "kond": 2,
    "zrodlo": "ZDJ p31, p33: willa 25, żółta, dach kopertowy",
-   "trojkatow": 1466
+   "trojkatow": 1818
   },
   "o64": {
    "nazwa": "",
@@ -830,13 +830,13 @@
    "nazwa": "Jana Pestalozziego 19",
    "kond": 2,
    "zrodlo": "ZDJ p31: willa 19, żółta, dach kopertowy",
-   "trojkatow": 2418
+   "trojkatow": 2770
   },
   "o132": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZDJ p38, p39: narożnik, 3 kond., oliwkowo-kremowy",
-   "trojkatow": 4514
+   "trojkatow": 4914
   },
   "o138": {
    "nazwa": "",
@@ -992,7 +992,7 @@
    "nazwa": "",
    "kond": 2,
    "zrodlo": "ZDJ p38, p39: przybudówka z różowej cegły, 2 kond.",
-   "trojkatow": 2098
+   "trojkatow": 2450
   }
  },
  "budki": 4,
@@ -1049,5 +1049,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1441403
+ "trojkatow": 1446399
 }

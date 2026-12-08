@@ -533,7 +533,7 @@ def rozklad_wypukly(P):
     return cz
 
 
-def dach_kamienica(S, g, P, wolne, y, mat, spadek, tynk, kal_max=7.5, ulica=None, rozst=2.2, kominy=True, szczyt=None, belki=None, rzedy=1):
+def dach_kamienica(S, g, P, wolne, y, mat, spadek, tynk, kal_max=7.5, ulica=None, rozst=2.2, kominy=True, szczyt=None, belki=None, rzedy=1, z_rynnami=True, poziom=0.0):
     """Dach kamienicy w pierzei: połacie tylko od krawędzi wolnych (ulica, podwórze), nad ścianami przy sąsiedzie szczyt
     (ściana ogniowa w tynku budynku) — jak na zdjęciach Rynku i Focha. Wysokość połaci = y + tg(spadek) · odległość od
     krawędzi (okap 0,35 m poza licem), dach = minimum połaci; powyżej kal_max płaski taras (mansardy dużych kamienic).
@@ -593,6 +593,17 @@ def dach_kamienica(S, g, P, wolne, y, mat, spadek, tynk, kal_max=7.5, ulica=None
             if np.cross(c3[1] - c3[0], c3[2] - c3[0])[1] > 0: c3[1], c3[2] = c3[2], c3[1]
             S.tri_list(g, "deska_podbitka", c3, (0., -1., 0.), (1., 0., 0.), [(p_[0], p_[2]) for p_ in c3], None, [0, 1, 2])
     hmin = lambda x, z: y + min(float(np.dot(nv, (x, z))) + c_ for (nv, c_) in lin)
+    # 8.12 (właściciel 22:45: „rynny… detale wszędzie”, „to na pewno by polepszyło realizm”): rynna na każdym okapie
+    # wolnej krawędzi i rura spustowa przy końcu elewacji (od 14 m na obu końcach) — rynny.py; w narożniku dwóch okapów
+    # rynny dochodzą do siebie
+    if z_rynnami:
+        import rynny as RY
+        for i_k, (a_, b_, nin, f) in enumerate(kr):
+            if not f: continue
+            pa = (ok + RY.R_RYNNA) if kr[(i_k - 1) % len(kr)][3] else 0.0
+            pb = (ok + RY.R_RYNNA) if kr[(i_k + 1) % len(kr)][3] else 0.0
+            RY.okap(S, g, np.array([a_[0], y, a_[1]]), np.array([b_[0], y, b_[1]]), np.array([-nin[0], 0., -nin[1]]), ok, poziom,
+                    klucz=g, rury="auto", przedluz=(pa, pb))
     # lukarny od ulicy (zdjęcia 02–03: rząd lukarn w dachu nad fasadą od Rynku)
     if ulica is not None:
         for i_k, (a_, b_, nin, f) in enumerate(kr):
@@ -1231,3 +1242,8 @@ def dach_koperta(S, g, P, y, mat, spadek):
         S.tri_list(g, mat, [p, q, k], nrm(np.cross(q - p, k - p)), nrm(q - p), [(0, 0), (np.linalg.norm(q - p), 0), (np.linalg.norm(q - p) / 2, h)], None, [0, 1, 2])
     # podbitka okapu
     S.quad(g, "obrobka", c0, c3, c2, c1, kier=-UP)
+    # 8.12: rynny dookoła okapu i dwie rury spustowe na przeciwległych narożnikach (rynny.py)
+    import rynny as RY
+    pr = (ok + RY.R_RYNNA, ok + RY.R_RYNNA)
+    for (u0, v0, u1, v1, no, rr) in ((0, 0, L, 0, -b, "koniec"), (L, 0, L, W, a, "brak"), (L, W, 0, W, b, "koniec"), (0, W, 0, 0, -a, "brak")):
+        RY.okap(S, g, Q(u0, v0, y), Q(u1, v1, y), np.array([no[0], 0., no[1]]), ok, 0.0, klucz=g, rury=rr, przedluz=pr)

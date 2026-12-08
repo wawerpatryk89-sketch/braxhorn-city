@@ -318,7 +318,7 @@ def kosciol(S, g, P):
     R = shapely.geometry.polygon.orient(P.minimum_rotated_rectangle.buffer(-.3, join_style=2), 1.0); er = list(R.exterior.coords)
     dl = [math.hypot(xb - xa, zb - za) for (xa, za), (xb, zb) in zip(er, er[1:])]
     spadek = 58; tg = math.tan(math.radians(spadek))
-    ogolny.dach_kamienica(S, g, R, [d_ > .7 * max(dl) for d_ in dl], Hm, "dachowka", spadek, "c_ceglasta", 30.0, None, 4.0, False)
+    ogolny.dach_kamienica(S, g, R, [d_ > .7 * max(dl) for d_ in dl], Hm, "dachowka", spadek, "c_ceglasta", 30.0, None, 4.0, False, z_rynnami=False)
     for ((xa, za), (xb, zb)), d_ in zip(zip(er, er[1:]), dl):
         if d_ > .7 * max(dl): continue
         a3 = np.array([xa, 0., za]); b3 = np.array([xb, 0., zb]); tt = (b3 - a3) / d_; nn = nrm(np.cross(UP, tt))
