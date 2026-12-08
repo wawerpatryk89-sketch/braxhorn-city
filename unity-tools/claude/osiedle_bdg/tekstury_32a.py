@@ -1263,6 +1263,49 @@ def mostowa(out):
     img.save(out / "mo_wafel.png")
 
 
+def baner_dj(out, W=1500, H=540):
+    """Baner na balustradzie balkonu DJ (Stary Rynek, rynek_bdg/balkon_dj.py) — pole 2,50 × 0,90 m, 600 px/m.
+    24.11 właściciel: „Balkon BDG”, „Chomętowo stare czasy, pod spodem daj”. 8.12, 22:46–22:49: „Brak napisu, miał być napis…
+    w grze się ten nie pokazuje” — poprzedni baner (2,30 × 0,66 m): górny wiersz 21 cm, dolny 7,6 cm; z 25 m na telefonie
+    (NISKA, obraz 702 px wysokości, kąt 55°) dolny wiersz miał 2 piksele. Teraz baner na całą balustradę, oba wiersze na pełną
+    szerokość: górny 23 cm, dolny 15 cm (z 25 m: 7 i 4 piksele na NISKIEJ, 9 i 6 na ŚREDNIEJ), czarny druk na białym PCV,
+    oczka co 50 cm, zabrudzenie od góry i przy dolnym brzegu (upływ czasu). Bez nazwy lokalu i logo (ZASADY 7.4).
+    Zwraca wysokości liter obu wierszy jako część wysokości banera."""
+    import random as _r
+    rnd = _r.Random(2412)
+    img = Image.new("RGB", (W, H), (238, 236, 230)); d = ImageDraw.Draw(img, "RGBA")
+    # obszycie (zgrzew 2,5 cm) i oczka niklowane co 50 cm
+    m = 15
+    d.rectangle([m, m, W - m, H - m], outline=(206, 204, 198, 255), width=2)
+    for k in range(6):
+        x = 30 + k * (W - 60) / 5.0
+        for y in (30, H - 30):
+            d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=(150, 150, 152, 255)); d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=(52, 50, 48, 255))
+    def wiersz(tekst, font_plik, y0, wys, margines=70):
+        r = 400; f = ImageFont.truetype(font_plik, r); b = d.textbbox((0, 0), tekst, font=f)
+        sk = min((W - 2 * margines) / (b[2] - b[0]), wys / (b[3] - b[1]))
+        f = ImageFont.truetype(font_plik, max(8, int(r * sk))); b = d.textbbox((0, 0), tekst, font=f)
+        d.text(((W - (b[2] - b[0])) / 2 - b[0], y0 + (wys - (b[3] - b[1])) / 2 - b[1]), tekst, font=f, fill=(18, 18, 20, 255))
+        return (b[3] - b[1]) / float(H)
+    h1 = wiersz("BALKON BDG", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 62, 232)
+    h2 = wiersz("CHOMĘTOWO STARE CZASY", FONT_B, 338, 140)
+    # upływ czasu: zacieki spod oczek i pochwytu, kurz przy dolnym brzegu (szare, półprzezroczyste)
+    brud = Image.new("L", (W, H), 0); db = ImageDraw.Draw(brud)
+    for _ in range(46):
+        x = rnd.uniform(20, W - 20); L = rnd.uniform(60, 300); s = rnd.uniform(3, 12)
+        db.rectangle([x, 0, x + s, L], fill=int(rnd.uniform(16, 44)))
+    for y in range(H - 80, H):
+        db.line([0, y, W, y], fill=int(46 * ((y - (H - 80)) / 80.0) ** 1.6))
+    from PIL import ImageFilter
+    brud = brud.filter(ImageFilter.GaussianBlur(7))
+    img = Image.composite(Image.new("RGB", (W, H), (118, 112, 100)), img, brud)
+    # ziarno folii (bez płaskiej plamy barwy)
+    import numpy as _np
+    a = _np.asarray(img, _np.float32); g = _np.random.RandomState(2412).normal(0, 2.2, (H, W, 1))
+    Image.fromarray(_np.clip(a + g, 0, 255).astype(_np.uint8)).save(out / "dj_baner.png")
+    return h1, h2
+
+
 def wypiecz(src, dst_gra, dst_prywatne):
     """Do gry: naklejka nałożona na barwę ściany (paleta) — jedna tekstura na UV2. Mural (plik właściciela) do katalogu
     prywatnego (paczka szyfrowana), reszta (nasze napisy i graffiti) do Assets/Source/Claude/Bydgoszcz."""
@@ -1324,4 +1367,5 @@ if __name__ == "__main__":
     pomnik_napis(out)
     pierzeja_pn(out)
     mostowa(out)
+    baner_dj(out)
     print("ok")

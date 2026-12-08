@@ -24,6 +24,7 @@ OSM = "w134510002"                       # budynek wskazany przez właściciela 
 UTWOR, BPM, FAZA = "industrial_pulse_petla.ogg", 138.0, .18      # tempo i pierwsze uderzenie zmierzone z pliku (obwiednia)
 P0, HK, KOND = 5.5, 3.9, 4               # 1.12 (IMG_2639–2640, pierzeja_wsch B5): parter z łukiem 5,5 m, I piętro 3,9 m → balkon na 9,4 m
 PIETRO = 2                               # balkon na II piętrze (zdjęcie: nad oknami I piętra, pod oknami III)
+BANER_W, BANER_H = 2.5, .9               # 8.12: baner na całą balustradę (front balustrady 2,50 × 0,98 m)
 
 
 def obrys(poly):
@@ -83,7 +84,9 @@ def zbuduj(S, P, rynek, g="wyposazenie_balkon_dj"):
     S.box(g, "latarnia_czarna", Q(-W / 2 + .03, yb + hb + .005, wf - .035), t, UP, n, W - .06, .05, .07)   # pochwyt (1 cm w słupkach)
     S.box(g, "latarnia_czarna", Q(-W / 2 + .05, yb + .06, wf - .02), t, UP, n, W - .1, .04, .04)        # dolna listwa
     # baner na balustradzie od placu (płótno, napis na UV1 0..1); tył gładki
-    bu, bv0, bv1 = 1.15, yb + .22, yb + .88
+    # 8.12 („Brak napisu, miał być napis… w grze się nie pokazuje”): baner na całą balustradę — 2,50 × 0,90 m (było 2,30 × 0,66);
+    # obraz tekstury_32a.baner_dj ma tę samą proporcję, oba wiersze na pełną szerokość
+    bu, bv0, bv1 = BANER_W / 2, yb + .04, yb + .04 + BANER_H
     # +u w prawo dla patrzącego z placu (napis nie w lustrze). Układ gry jak Unity (lewoskrętny: x wschód, y góra, z północ),
     # więc „w prawo” przy patrzeniu w stronę f to UP × f (podgląd odwraca z i pokazuje to samo)
     sp = 1.0 if np.dot(t, np.cross(UP, -n)) > 0 else -1.0

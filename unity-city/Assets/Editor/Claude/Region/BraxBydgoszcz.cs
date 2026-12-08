@@ -106,6 +106,22 @@ public static class BraxBydgoszcz
         return t;
     }
 
+    /// <summary>8.12 („w grze się nie pokazuje ten napis”): naklejka leży na UV2 (0..1 na całym polu), a strumieniowanie mipmap
+    /// liczy potrzebny poziom z UV1, a przy przekroczonym budżecie tekstur (R1: 1600 MB tekstur przy budżecie 640 MB) może zdjąć do 2 poziomów
+    /// (BraxGrafika: MaxLevelReduction 2) — napis 1160 px robi się wtedy 290 px, na NISKIEJ o kolejną połowę (nie zmierzone na telefonie). Napisy, szyldy i murale
+    /// dostają pierwszeństwo +2 (Unity: priorytet działa też jak przesunięcie o tyle poziomów w górę) — zostają ostre; tekstur
+    /// naklejek jest ok. 40 MP, czyli kilkadziesiąt MB nawet w pełnej rozdzielczości.</summary>
+    internal const int PierwszenstwoNapisu = 2;
+    static void NapisOstry(Texture kopia)
+    {
+        string p = kopia ? AssetDatabase.GetAssetPath(kopia) : null;
+        if (string.IsNullOrEmpty(p)) return;
+        if (AssetImporter.GetAtPath(p) is TextureImporter imp && imp.streamingMipmapsPriority != PierwszenstwoNapisu)
+        {
+            imp.streamingMipmapsPriority = PierwszenstwoNapisu; imp.SaveAndReimport();
+        }
+    }
+
     /// <summary>Wartości z pliku są w sRGB (0..1, mogą przekraczać 1 — tekstura ciemniejsza od barwy docelowej).</summary>
     static Color C(float[] v) => v == null || v.Length < 3 ? Color.white : new Color(v[0], v[1], v[2], 1f);
 
@@ -157,6 +173,7 @@ public static class BraxBydgoszcz
             var m = BraxCityMaterials.Textured(n, t, null, null, 1f);
             m.SetFloat("_MainTex_texCoord", 1f); m.SetTextureScale("_MainTex", Vector2.one);
             m.SetFloat("_Roughness", d.szorst); m.SetFloat("_Metallic", 0f);
+            NapisOstry(m.GetTexture("_MainTex"));
             if (System.Array.IndexOf(KioskNoca, nazwa) >= 0)
             {
                 // kiosk Ruchu (24.11): wystawa i szyld świecą nocą własnym obrazem — mapa emisji = naklejka (UV2),
@@ -309,6 +326,7 @@ public static class BraxBydgoszcz
         Vector3 Swiat(float x, float y, float z) => new Vector3(zero.x + x * K, y * K, zero.y + z * K);
         int siatek = 0, trojkatow = 0, kolizji = 0, bledowZapisu = 0;
         var maty = new Dictionary<string, Material>();
+        var napisy = new HashSet<Material>();      // 8.12: materiały z napisem / szyldem (naklejka) — grupa z napisem widoczna jak budynek (Zasiegi)
         using (var plik = File.OpenRead(sciezka))
         using (var gz = new GZipStream(plik, CompressionMode.Decompress))
         using (var pamiec = new MemoryStream())
@@ -339,6 +357,7 @@ public static class BraxBydgoszcz
                         paleta.TryGetValue(mn, out var d);
                         mat = Material(mn, d ?? new Mat { kol = new[] { 200f, 200f, 200f }, szorst = .9f });
                         maty[mn] = mat;
+                        if (mat && d != null && !string.IsNullOrEmpty(d.nakl)) napisy.Add(mat);
                     }
                     if (nv == 0 || ni == 0 || !mat) continue;
                     var mesh = new Mesh { name = "Bydgoszcz " + g + " " + mn, indexFormat = nv > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -383,7 +402,7 @@ public static class BraxBydgoszcz
         });
         int akcji = Bezpiecznie(przedrostek + " akcje", () => Akcje(root, Swiat, Obok(sciezka, przedrostek, "akcje.json")));
         Bezpiecznie(przedrostek + " maska trawy", () => { TrawaMaska(root, Obok(sciezka, przedrostek, "trawa_maska.bin"), katalogSiatek); return 1; });
-        int lodow = Bezpiecznie(przedrostek + " LOD", () => Zasiegi(root));
+        int lodow = Bezpiecznie(przedrostek + " LOD", () => Zasiegi(root, napisy));
         Debug.Log("BRAXHORN_BYDGOSZCZ_" + przedrostek.ToUpperInvariant() + " siatek=" + siatek + " trojkatow=" + trojkatow + " kolizji=" + kolizji + " materialow=" + maty.Count +
                   " drzew=" + drzew + " modeli_wlasciciela=" + modeli + " muzyki=" + muzyk + " lamp_noca=" + lamp + " akcji=" + akcji + " barier=" + barier + " lod=" + lodow + " bledow_zapisu=" + bledowZapisu + " punkt_zerowy=(" + zero.x + "; " + zero.y + ")");
     }
@@ -419,14 +438,24 @@ public static class BraxBydgoszcz
     /// <summary>Budżet kadru na telefonie (ZASADY 10.2, 800 tys./kadr): każda grupa osiedla (budynek, wyposażenie, budki) dostaje
     /// LODGroup z jednym poziomem i odcięciem po wielkości na ekranie — drobne rzeczy znikają z daleka, budynki dopiero przy
     /// horyzoncie; teren zawsze. Drzewa mają własne LOD.</summary>
-    static int Zasiegi(Transform root)
+    /// <remarks>8.12, 22:46–22:49 właściciel: „Na balkonie, na Starym Rynku. Brak napisu, miał być napis… w grze się nie pokazuje”.
+    /// Policzone z rynek.bin: cały balkon DJ (płyta, balustrada, baner, konsoleta) to grupa „wyposazenie_balkon_dj” o wymiarze
+    /// 3,14 m — jako „drobne” (próg 0,035) znikała w całości 86 m × lodBias od kamery: NISKA 60 m, ŚREDNIA 108 m (kąt 55°), a
+    /// BraxZasiegDrobnych nie wydłużał zasięgu, bo promień w górę ze środka grupy trafia w gzyms kamienicy 6,75 m wyżej (uznawał
+    /// balkon za wnętrze). Zasada: grupa, która niesie napis / szyld (materiał z naklejką), i każdy balkon na elewacji są
+    /// architekturą — próg jak budynek (0,008), widać je tak daleko jak kamienicę.</remarks>
+    internal static bool JakBudynek(string grupa, bool maNapis) => maNapis || grupa.StartsWith("wyposazenie_balkon");
+
+    static int Zasiegi(Transform root, HashSet<Material> napisy = null)
     {
         int n = 0;
         foreach (Transform g in root)
         {
             if (!g || g.name.StartsWith("teren") || g.GetComponent<LODGroup>() || g.GetComponent<BraxClaudeMuzyka>()) continue;   // lasery: 45 m, ruchome
             var rs = g.GetComponentsInChildren<MeshRenderer>(true); if (rs.Length == 0) continue;
-            bool drobne = g.name.StartsWith("wyposazenie") || g.name.StartsWith("budki") || g.name.StartsWith("zielen");
+            bool maNapis = false;
+            if (napisy != null) foreach (var r in rs) if (r && r.sharedMaterial && napisy.Contains(r.sharedMaterial)) { maNapis = true; break; }
+            bool drobne = (g.name.StartsWith("wyposazenie") || g.name.StartsWith("budki") || g.name.StartsWith("zielen")) && !JakBudynek(g.name, maNapis);
             var lod = g.gameObject.AddComponent<LODGroup>();
             lod.SetLODs(new[] { new LOD(drobne ? .035f : .008f, rs) }); lod.fadeMode = LODFadeMode.None; lod.RecalculateBounds(); n++;
         }
