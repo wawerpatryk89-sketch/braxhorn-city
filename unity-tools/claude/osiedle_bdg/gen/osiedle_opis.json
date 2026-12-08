@@ -314,7 +314,7 @@
    "dl_m": 147.9
   },
   "ogrodzenie_odcinkow": 1,
-  "trojkatow": 64136
+  "trojkatow": 64152
  },
  "inne": {
   "o0": {
@@ -980,10 +980,10 @@
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 58057,
+  "jezdnie": 58088,
   "parkingi": 28860,
-  "chodniki": 66553,
-  "trawa": 209230,
+  "chodniki": 66718,
+  "trawa": 209236,
   "boiska": 16026,
   "place_zabaw": 2272,
   "krawezniki": 3833,
@@ -1032,5 +1032,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1303464
+ "trojkatow": 1303427
 }

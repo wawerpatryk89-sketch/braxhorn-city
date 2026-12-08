@@ -475,9 +475,11 @@ def park_maszyn(S, rog, ex, ez, n=12, szer=3.2, gl=6.0, H=3.0, tylna=True):
             S.box(g, "st_park_belka", c + ex * (a * (szer - .9)) + ez * (b * .6), ex, UP, ez, .05, .85, .05)
         S.box(g, "st_skrzynka", c + ex * .2 + UP * .91, ex, UP, ez, .6, .3, .35)                    # skrzynka narzędziowa
         S.box(g, "st_opona", c + ex * 1.4 + ez * .1, ex, UP, ez, .25, .62, .62)                     # koło zapasowe przy ścianie
-    teren.plaski(S, g, "st_park_posadzka", Polygon([tuple((rog + ex * x + ez * z)[[0, 2]]) for x, z in
-                                                     ((0, -1.2), (L, -1.2), (L, gl), (0, gl))]), .1)
-    return Polygon([tuple((rog + ex * x + ez * z)[[0, 2]]) for x, z in ((-.3, -1.4), (L + .3, -1.4), (L + .3, gl + .3), (-.3, gl + .3))])
+    # posadzka = obrys wyjęty z terenu osiedla (bez szczeliny między posadzką a placem)
+    Pm = Polygon([tuple((rog + ex * x + ez * z)[[0, 2]]) for x, z in ((-.3, -1.4), (L + .3, -1.4), (L + .3, gl), (-.3, gl))])
+    teren.plaski(S, g, "st_park_posadzka", Pm, .1)
+    teren.boki(S, g, "st_park_posadzka", Pm, .1, 0.0)
+    return Pm
 
 
 def maszyna_startowa(S, W, Z, yz, start):
@@ -639,6 +641,6 @@ def zbuduj(d):
         PLAC = Polygon([tuple(L2(v, w)) for v, w in ((v0_ - 8, wt - 22), (v1_ + 8, wt - 22), (v1_ + 8, wt), (v0_ - 8, wt))])
     else:
         PLAC = Polygon()
-    obrysy = [STAD.buffer(.3), PM.buffer(.2)] + ([mini] if mini is not None else [])
+    obrysy = [STAD, PM] + ([mini] if mini is not None else [])    # bez zapasu: teren osiedla styka się z podłożem stadionu
     wyl = unary_union(obrysy)
     return S, opis, obrysy, wyl, PLAC.difference(STAD)
