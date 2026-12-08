@@ -36,11 +36,15 @@ class Paleta(unittest.TestCase):
         import paleta
         self.assertEqual(paleta.P["st_zuzel"]["tex"], "gravelly_sand")
         self.assertEqual(paleta.P["st_pas_ziemia"]["tex"], "dirt_floor")
-        for k, v in paleta.P.items():
-            if k.startswith("st_") and k != "st_siatka" and k != "st_szklo":
-                self.assertTrue(v.get("tex"), k)
+        # 8.12 wieczór (właściciel: „nie chcę choćby jednej rzeczy bez tekstury”): każdy materiał stadionu ze skanu,
+        # który pobiera build (fetch_region / fetch_polyhaven), bez pochodnych „lakier_blacha” / „blacha_rabek”
         f = (ROOT / "unity-tools/claude/fetch_region.py").read_text(encoding="utf-8")
         self.assertIn('"gravelly_sand", "dirt_floor"', f)
+        for k, v in paleta.P.items():
+            if not k.startswith("st_"): continue
+            self.assertTrue(v.get("tex"), k)
+            self.assertNotIn(v["tex"], ("lakier_blacha", "blacha_rabek"), k)
+            if v["tex"] != "grass004": self.assertIn('"%s"' % v["tex"], f, k)
 
     def test_bez_rysowanych_banerow_marketu(self):
         o = (BDG / "ogolny.py").read_text(encoding="utf-8")
@@ -75,6 +79,21 @@ class Tor(unittest.TestCase):
         for i in ("w181838623", "w1159341967", "w128527111", "w128463611", "w128527110", "w129806028"):
             self.assertIn(i, ids)
         self.assertIn("ODbL", d["zrodlo"])
+
+
+
+@unittest.skipUnless(MA_GEO, "brak numpy/shapely")
+class StadionZeZdjec(unittest.TestCase):
+    """8.12 wieczór: przebudowa wg IMG_3941–3945 i internetu (park maszyn pod trybuną B, sześć masztów, hala łukowa)."""
+    def test_bez_linii_boiska_i_z_parkiem_pod_trybuna_b(self):
+        src = (BDG / "stadion.py").read_text(encoding="utf-8")
+        self.assertNotIn("st_linia_boiska", src)
+        self.assertIn("def garaze(", src); self.assertIn("def namiot(", src); self.assertIn("def dach_lukowy(", src)
+        opis = json.loads((BDG / "gen/osiedle_opis.json").read_text(encoding="utf-8"))["stadion"]
+        self.assertGreaterEqual(opis["park_maszyn"]["boksow"], 20)
+        self.assertEqual(opis["masztow"], 6)
+        self.assertGreaterEqual(opis["drzew_wokol"], 100)
+        self.assertGreaterEqual(opis["trybuna_glowna"]["budynek"]["dach_y"], 16.0)
 
 
 if __name__ == "__main__":

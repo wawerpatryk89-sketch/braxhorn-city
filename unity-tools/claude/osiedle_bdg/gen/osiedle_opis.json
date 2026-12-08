@@ -276,7 +276,7 @@
   }
  },
  "stadion": {
-  "zrodla": "OSM w181838623, w1159341967, w128463324, trybuny w128527111/w128463611/w128527110; ZDJ IMG_3941–3945",
+  "zrodla": "OSM w181838623, w1159341967, trybuny w128527111/w128463611/w128527110, hala w129806028; ZDJ IMG_3941–3945; internet: trybuna B 2,5 tys. miejsc z parkiem maszyn (boksy i garaże) pod spodem",
   "tor": {
    "dl_wewn_m": 349.2,
    "szer_prosta": 13.0,
@@ -284,37 +284,54 @@
    "nach_prosta": 0.04,
    "nach_luk": 0.065
   },
-  "banda_dmuchana_odcinkow": 317,
+  "banda_dmuchana_odcinkow": 324,
   "trybuna_glowna": {
-   "rzedow": 15,
-   "wys_m": 6.43,
+   "rzedow": 19,
+   "odcinkow_krzesel": 1333,
+   "wys_m": 9.8,
    "budynek": {
     "dl": 55.3,
-    "gl": 15.0,
-    "wys": 7.800000000000001,
-    "pawilon_y": 7.8,
-    "dach_y": 15.5
+    "gl": 12.0,
+    "wys": 8.6,
+    "pawilon_y": 10.3,
+    "dach_y": 18.0
    }
   },
-  "trybuna_pn_wsch": {
+  "park_maszyn": {
+   "boksow": 25,
+   "miejsce": "pod trybuną wschodnią (B), bramy na plac od wschodu"
+  },
+  "trybuna_wschodnia": {
    "rzedow": 17,
-   "wys_m": 7.27
+   "odcinkow_krzesel": 1929,
+   "wys_m": 10.4
+  },
+  "trybuna_pd_wsch": {
+   "rzedow": 17,
+   "odcinkow_krzesel": 500,
+   "wys_m": 6.58
+  },
+  "trybuna_pn": {
+   "rzedow": 16,
+   "odcinkow_krzesel": 4273,
+   "wys_m": 5.55
   },
   "trybuna_pld": {
    "rzedow": 16,
-   "wys_m": 6.85
+   "odcinkow_krzesel": 3137,
+   "wys_m": 5.55
   },
-  "park_maszyn": {
-   "boksow": 18,
-   "dl_m": 28.8,
-   "gl_boksu_m": 5.9
+  "hala_lukowa": {
+   "osm": "w129806028",
+   "m2": 312
   },
   "masztow": 6,
   "minizuzel": {
    "dl_m": 147.9
   },
   "ogrodzenie_odcinkow": 1,
-  "trojkatow": 64152
+  "drzew_wokol": 136,
+  "trojkatow": 202080
  },
  "inne": {
   "o0": {
@@ -980,16 +997,16 @@
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 58088,
+  "jezdnie": 58090,
   "parkingi": 28860,
-  "chodniki": 66718,
-  "trawa": 209236,
+  "chodniki": 66442,
+  "trawa": 208753,
   "boiska": 16026,
   "place_zabaw": 2272,
-  "krawezniki": 3833,
+  "krawezniki": 3834,
   "boiska_asfalt": 720
  },
- "drzew": 969,
+ "drzew": 1101,
  "latarni": 392,
  "wyposazenie": {
   "przystanki": 3,
@@ -1032,5 +1049,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1303427
+ "trojkatow": 1441403
 }

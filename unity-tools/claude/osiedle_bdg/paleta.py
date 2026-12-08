@@ -964,39 +964,65 @@ for _k, _v in P.items():
     if _k.startswith(RYNEK_ELEWACJE) and _v.get("tex") == "tynk_plamy":
         _v["tex"], _v["kol"] = _skan_elewacji(_k, _v); _v["m"] = 2.5
 
-# 8.12 — STADION ŻUŻLOWY (stadion.py, zdjęcia IMG_3941–3945): skany Poly Haven; nawierzchnia toru gravelly_sand (brązowy
-# żużel z drobnym kruszywem), pas obiegowy dirt_floor (jaśniejsza ubita ziemia), murawa grass004, beton trybun rough_concrete,
-# dach blacha_rabek (box_profile_metal_sheet), ściany parku maszyn corrugated_iron_02; malowana stal i plastik krzesełek — lakier_blacha
-SREDNIE.update({"gravelly_sand": [.572, .434, .299], "dirt_floor": [.715, .547, .391]})
-_LAK = lambda kol, sz=.45, met=0.0: {"tex": "lakier_blacha", "m": 2.0, "kol": kol, "szorst": sz, **({"metal": met} if met else {})}
+# 8.12 — STADION ŻUŻLOWY (stadion.py, zdjęcia IMG_3941–3945). 8.12 wieczór (właściciel: „nie chcę choćby jednej rzeczy bez
+# tekstury”): każda powierzchnia ze skanu Poly Haven w jego fakturze — malowana stal i plastik: painted_plaster_wall
+# (jasne barwy), blue_metal_plate (granat, niebieski), rusty_painted_metal (czerwień), green_metal_rust (zielone krzesełka
+# trybuny głównej), painted_concrete (morska kratownica), metal_plate_02 (ciemne ramy, obudowy lamp); tynk budynku
+# klubowego plastered_wall_02 (kremowy, IMG_3945); dach corrugated_iron; membrana hali rough_linen; bramy garaży
+# painted_metal_shutter; nawierzchnia toru gravelly_sand, pas obiegowy dirt_floor, murawa grass004
+SREDNIE.update({"gravelly_sand": [.572, .434, .299], "dirt_floor": [.715, .547, .391],
+                "green_metal_rust": [.247, .301, .203], "painted_plaster_wall": [.670, .638, .626], "painted_concrete": [.284, .415, .310],
+                "painted_concrete_02": [.336, .325, .300], "rusty_painted_metal": [.426, .233, .171], "blue_metal_plate": [.161, .244, .300],
+                "metal_plate_02": [.330, .285, .241], "plastered_wall_02": [.731, .695, .641], "rough_linen": [.569, .671, .806],
+                "corrugated_iron": [.666, .701, .684], "painted_metal_shutter": [.502, .516, .527]})
+_T = lambda tex, kol, sz=.95, m=1.5, met=0.0: {"tex": tex, "m": m, "kol": kol, "szorst": sz, **({"metal": met} if met else {})}
+_BIEL = lambda kol, sz=.95, m=1.5: _T("painted_plaster_wall", kol, sz, m)
 P.update({
     "st_zuzel": {"tex": "gravelly_sand", "m": 3.0, "kol": [140, 106, 74], "szorst": 1.0},
     "st_pas_ziemia": {"tex": "dirt_floor", "m": 3.0, "kol": [170, 140, 108], "szorst": 1.0},
     "st_murawa": {"tex": "grass004", "m": 3.0, "kol": [84, 132, 52], "szorst": 1.0},
-    "st_linia_boiska": {"tex": "grass004", "m": 3.0, "kol": [226, 228, 220], "szorst": .9},
-    "st_linia_startu": {"tex": "gravelly_sand", "m": 3.0, "kol": [232, 230, 222], "szorst": .9},     # bielona linia startu (z kolizją)
+    "st_linia_startu": {"tex": "gravelly_sand", "m": 3.0, "kol": [232, 230, 222], "szorst": .9},
     "st_kraweznik": {"tex": BET, "m": 2.0, "kol": [236, 236, 232], "szorst": .8},
     "st_beton_trybuny": {"tex": "rough_concrete", "m": 3.0, "kol": [172, 170, 162], "szorst": .95},
     "st_schody": {"tex": "rough_concrete", "m": 3.0, "kol": [150, 148, 142], "szorst": .95},
-    "st_krzeslo_ziel": _LAK([34, 120, 64]), "st_krzeslo_biale": _LAK([228, 228, 226]), "st_krzeslo_czerw": _LAK([196, 30, 40]),
-    "st_krzeslo_nieb": _LAK([40, 84, 160]), "st_krzeslo_szare": _LAK([150, 154, 160]),
-    "st_banda_biala": _LAK([232, 232, 230], .5), "st_banda_granat": _LAK([28, 40, 82], .5), "st_banda_czerw": _LAK([190, 30, 38], .5),
-    "st_banda_tyl": _LAK([200, 200, 198], .6),
-    "st_banda_dmuch_b": {"tex": "rough_linen", "m": 1.5, "kol": [226, 228, 230], "szorst": .7},   # dmuchana banda (PCV)
-    "st_banda_dmuch_g": {"tex": "rough_linen", "m": 1.5, "kol": [30, 46, 96], "szorst": .7},
-    "st_bramka": _LAK([240, 240, 238], .4), "st_siatka": {"tex": None, "kol": [236, 236, 236], "szorst": .9, "przezr": .55},
-    "st_tynk_klub": {"tex": "white_rough_plaster", "m": 2.5, "kol": [round(255 * x) for x in SREDNIE["white_rough_plaster"]], "szorst": .95},
+    "st_front_tryb": _T("plastered_wall_02", [222, 218, 206], .9, 2.5),                 # IMG_3942: jasna ściana pod rzędami
+    "st_front_szary": _T("painted_concrete_02", [176, 174, 168], .9, 2.5),
+    "st_wejscie_czerw": _T("rusty_painted_metal", [176, 36, 38], .95, 2.0),               # IMG_3942: czerwone murki wejść
+    "st_otwor": _T("metal_plate_02", [38, 38, 40], .95, 1.5),
+    "st_krzeslo_ziel": _T("green_metal_rust", [34, 96, 66], .95, 1.0),                   # IMG_3942: ciemnozielone
+    "st_krzeslo_biale": _BIEL([228, 228, 224], .95, 1.0),
+    "st_krzeslo_czerw": _BIEL([192, 30, 40], .95, 1.0),
+    "st_krzeslo_nieb": _T("blue_metal_plate", [44, 76, 146], .95, 1.0),
+    "st_krzeslo_szare": _T("painted_concrete_02", [150, 150, 152], .95, 1.0),
+    "st_krzeslo_bordo": _T("rusty_painted_metal", [138, 50, 40], .95, 1.0),              # IMG_3943: stare, czerwonobrązowe
+    "st_krzeslo_roz": _BIEL([206, 120, 132], .95, 1.0),
+    "st_banda_biala": _BIEL([232, 232, 230], .95, 2.0), "st_banda_granat": _T("blue_metal_plate", [30, 44, 86], .95, 2.0),
+    "st_banda_czerw": _T("rusty_painted_metal", [176, 36, 38], .95, 2.0), "st_banda_zolta": _BIEL([236, 196, 30], .95, 2.0),
+    "st_banda_tyl": _T("painted_concrete_02", [190, 188, 182], .95, 2.0),
+    "st_banda_dmuch_b": _T("rough_linen", [226, 228, 230], .95, 1.5), "st_banda_dmuch_g": _T("rough_linen", [30, 46, 96], .95, 1.5),
+    "st_bramka": _BIEL([240, 240, 238], .95, .2), "st_siatka": _BIEL([236, 236, 236], .95, .2),
+    "st_tynk_klub": _T("plastered_wall_02", [196, 190, 160], .95, 3.0),                  # IMG_3945: kremowy z zielonkawym odcieniem
+    "st_pawilon": _BIEL([236, 236, 232], .95, 2.0),
     "st_dach_plaski": {"tex": "bitumen", "m": 4.0, "kol": [70, 70, 72], "szorst": 1.0},
-    "st_szklo": dict(P["market_szklo"]), "st_rama": _LAK([70, 74, 78], .4, .3),
-    "st_kratownica": _LAK([46, 128, 128], .4, .4),          # IMG_3945: kratownica w kolorze morskim
-    "st_dach": {"tex": "blacha_rabek", "m": 2.0, "kol": [178, 182, 184], "szorst": .5, "metal": .5},
-    "st_dach_spod": {"tex": "blacha_rabek", "m": 2.0, "kol": [120, 150, 150], "szorst": .6, "metal": .3},
-    "st_maszt_czerw": _LAK([200, 32, 40], .4, .2), "st_maszt_bialy": _LAK([236, 236, 234], .4, .2), "st_lampa_obud": _LAK([60, 62, 66], .4, .4),
-    "st_park_sciana": {"tex": "corrugated_iron_02", "m": 2.5, "kol": [196, 198, 200], "szorst": .5, "metal": .5},
-    "st_park_belka": _LAK([60, 62, 66], .4, .4), "st_park_posadzka": {"tex": BET, "m": 2.5, "kol": [150, 150, 148], "szorst": .9},
+    "st_szklo": _T("blue_metal_plate", [44, 88, 92], .4, 3.0, .3),                     # IMG_3945: zielononiebieskie, lustrzane
+    "st_rama": _T("metal_plate_02", [62, 64, 66], .95, 1.0, .2), "st_rama_biala": _BIEL([236, 236, 232], .95, 1.0),
+    "st_parapet": _T("metal_plate_02", [150, 150, 148], .95, 1.0, .2),
+    "st_kratownica": _T("painted_concrete", [40, 100, 94], .95, 1.0),                    # IMG_3941/3942/3945: morska
+    "st_dach": _T("corrugated_iron", [150, 188, 182], .95, 2.0, .2),                     # IMG_3943: od góry jasnomorska
+    "st_dach_spod": _T("corrugated_iron", [92, 120, 116], .95, 2.0, .2),
+    "st_maszt_czerw": _T("rusty_painted_metal", [188, 34, 38], .95, 1.0), "st_maszt_bialy": _BIEL([236, 236, 234], .95, 1.0),
+    "st_lampa_obud": _T("metal_plate_02", [72, 70, 66], .95, 1.0, .2),
+    "st_porecz_biala": _BIEL([236, 236, 234], .95, .2), "st_porecz_szara": _T("painted_concrete_02", [150, 152, 154], .95, .2),
+    "st_porecz_ciemna": _T("metal_plate_02", [60, 60, 62], .95, .5, .2),
+    "st_park_sciana": _T("painted_concrete_02", [190, 188, 182], .9, 2.0),
+    "st_brama_garaz": _T("painted_metal_shutter", [52, 94, 170], .95, 1.5, .2),          # IMG_3943: niebieskie bramy od placu
+    "st_park_belka": _T("metal_plate_02", [60, 62, 66], .95, 1.0, .2), "st_park_posadzka": {"tex": BET, "m": 2.5, "kol": [150, 150, 148], "szorst": .9},
     "st_stol": {"tex": "metal_plate", "m": 1.0, "kol": [120, 122, 126], "szorst": .4, "metal": .6},
-    "st_skrzynka": _LAK([200, 40, 36], .4, .3), "st_opona": {"tex": "rubber_tiles", "m": 1.0, "kol": [34, 34, 36], "szorst": .9},
-    "st_plot_nieb": _LAK([28, 84, 176], .45, .3), "st_plot_zolty": _LAK([236, 196, 30], .45, .3),   # IMG_3945
+    "st_skrzynka": _T("rusty_painted_metal", [192, 40, 36], .95, 1.0), "st_opona": {"tex": "rubber_tiles", "m": 1.0, "kol": [34, 34, 36], "szorst": .9},
+    "st_plot_nieb": _T("blue_metal_plate", [28, 84, 176], .95, 1.0, .2), "st_plot_zolty": _BIEL([236, 200, 40], .95, 1.0),   # IMG_3945
+    "st_plot_braz": _T("rusty_painted_metal", [150, 92, 52], .95, 1.0),                   # IMG_3943: płot u stóp łuku płd.
+    "st_membrana": _T("rough_linen", [226, 228, 206], .95, 2.0), "st_membrana_spod": _T("rough_linen", [200, 202, 186], .8, 2.0),
+    "st_luk_namiotu": _T("metal_plate_02", [96, 98, 96], .95, 1.0, .2),
 })
 
 for _k, _v in P.items():

@@ -1050,6 +1050,7 @@ if __name__ == "__main__":
     if wyn_:
         S_, opis["stadion"], obr_, wyl_, plac_ = wyn_
         przenies(S_, D, "stadion", 0.0, 0.0, 0.0); MODELE.extend(obr_); teren.WYLACZ.append(wyl_); PRZEDPOLA.extend(stadion.PRZEDPOLA_PM)
+        ZIELEN_EXTRA.extend(stadion.ZIELEN)                 # 8.12 wieczór: drzewa wokół stadionu (IMG_3943)
         if not plac_.is_empty: teren.KOSTKA_EXTRA.append(plac_)
         d["ulice"] = [u for u in d["ulice"] if len(u["linia"]) < 2 or LineString(u["linia"]).intersection(wyl_).length < .5 * LineString(u["linia"]).length]
         opis["stadion"]["trojkatow"] = trojkaty(S_)
