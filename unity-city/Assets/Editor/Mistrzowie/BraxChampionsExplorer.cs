@@ -108,6 +108,8 @@ public static class BraxChampionsExplorer
         FloorsSolid(scene);
         // owner 7.12 23:34 ("w basenie tak samo"): the head-first dive and the way out of the water at the pools' edges
         BraxChampionsFoundation.Optional("baseny: skok na główkę i wyjście z wody przy brzegach", () => BraxChampionsBrzegiBasenow.Uzbroj(scene));
+        // owner 8.12 20:18 ("Alkochol ... ma być ten mój prawdziwy"): where his bottles stand, in the build's log
+        BraxChampionsFoundation.Optional("alkohol właściciela: podsumowanie", BraxChampionsAlkohol.Podsumuj);
         SunShadows(scene);
         SmallThingsLayers(scene);
         // 23.11 (owner "trawa ... nie płaska", "długa", "to jest dobra trawa"): every lawn grows 3D Bermuda grass near the camera

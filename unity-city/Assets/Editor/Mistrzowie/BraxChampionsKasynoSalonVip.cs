@@ -19,6 +19,7 @@ public static partial class BraxChampionsKasynoSprzet
     public const int VipBlackjack = 100, VipBakarat = 200;
     public static int SalonVipModele;
     static Material butelkaBursztyn, butelkaZielona, butelkaBiala;
+    public const float VipButelkaWys = .30f;          // his bottles on the bar's shelves (42 cm apart)
 
     /// <summary>The salon's furniture and tables in its inside x0..x1, z0..z1 (the hall's frame, nominal metres) on its floor y;
     /// its door in the east wall (x1) between drzwiZ0 and drzwiZ1; fl the hall's floor outside (the ropes, the hostess).</summary>
@@ -55,7 +56,11 @@ public static partial class BraxChampionsKasynoSprzet
         {
             b.Box(szklo, new Vector3(bx, y + py - .006f, bz - .17f), new Vector3(3.5f, .012f, .26f), Quaternion.identity);
             foreach (float sx in new[] { -1.70f, 0f, 1.70f }) b.Box(mosiadz, new Vector3(bx + sx, y + py - .03f, bz - .13f), new Vector3(.02f, .035f, .22f), Quaternion.identity);
-            for (int i = 0; i < 16; i++)
+            // 8.12 (owner 20:18 "Alkochol ... wszędzie gdzie jest ma być ten mój prawdziwy"): his bottles along the shelf;
+            // the turned ones only when his pack is not here (and the build says so)
+            int jego = BraxChampionsAlkohol.Wzdluz(g, new Vector3(bx - 1.68f, y + py, bz - .17f), new Vector3(bx + 1.68f, y + py, bz - .17f), VipButelkaWys, "KASYNO salon VIP | bar");
+            butelki += jego;
+            for (int i = 0; i < 16 && jego == 0; i++)
             {
                 var p = new Vector3(bx - 1.6f + i * .213f, y + py, bz - .17f + ((i % 2) - .5f) * .05f);
                 var m = kolory[(i + (int)(py * 10f)) % kolory.Length];

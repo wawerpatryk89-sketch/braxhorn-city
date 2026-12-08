@@ -35,6 +35,7 @@ public static class BraxChampionsJachtWnetrze
     public const float Obwod = 4.53f, Sufit = 4.58f;                         // the soffit along the walls, the ceiling's field
     public const float SalonX = 2.99f, HolX = 2.36f, Prog = -1.13f, Grodz = 1.03f, Naroze = -12.08f, Lamperia = 2.72f;
     public const float DrzwiZ = -12.095f, DrzwiPrzesuw = 1.982f;
+    public const float JachtButelkaWys = .31f;                              // his bottles on the salon's credenza (8.12)
     // the panes on the side walls (the atlas rectangles' images, both sides: z0, z1, y0, y1) and the lobby's glass doors
     public static readonly float[,] Okna = { { -10.816f, -9.076f, 2.959f, 4.113f }, { -8.938f, -7.177f, 2.975f, 4.129f }, { -7.039f, -5.131f, 2.991f, 4.147f },
                                              { -4.972f, -2.998f, 2.756f, 4.166f }, { -2.820f, -1.439f, 3.028f, 4.179f } };
@@ -308,7 +309,10 @@ public static class BraxChampionsJachtWnetrze
         Kol("kredens lewy", -SalonX, -2.54f, F, F + .50f, -4.70f, -2.55f); Kol("kredens prawy", 2.54f, SalonX, F, F + .50f, -4.70f, -2.55f);
         Model("HotelSobczak/ceramic_vase_01/ceramic_vase_01_1k.gltf", "wazon", -2.76f, F + .50f, -4.20f, 20f);
         Model("HotelSobczak/ceramic_vase_02/ceramic_vase_02_1k.gltf", "wazon", -2.76f, F + .50f, -3.05f, -35f);
-        for (int i = 0; i < 4; i++) Model(R.Butelka(i), "wino", 2.78f, F + .50f, -4.25f + i * .13f, i * 37f);
+        // 8.12 (owner 20:18 "Alkochol ... wszędzie gdzie jest ma być ten mój prawdziwy"): his set on the credenza (where the four
+        // Poly Haven wine bottles stood - they stay only when his pack is not here)
+        if (!BraxChampionsAlkohol.Zestaw(rzeczy, new Vector3(2.78f, F + .50f, -4.05f) * K, Vector3.forward, JachtButelkaWys * K, "JACHT salon | kredens"))
+            for (int i = 0; i < 4; i++) Model(R.Butelka(i), "wino", 2.78f, F + .50f, -4.25f + i * .13f, i * 37f);
         // plants: the aft port corner, beside the credenza, the lobby's two by the cabin's door
         foreach (var (sciezka, x, z) in new[] { (R.Roslina, -2.55f, -11.55f), (R.RoslinaNiska, 2.62f, -10.05f), (R.RoslinaNiska, -1.85f, .70f), (R.RoslinaNiska, 1.85f, .70f) })
             if (Model(sciezka, "roślina w donicy", x, F, z, x * 40f)) Kol("donica", x - .24f, x + .24f, F, F + .70f, z - .24f, z + .24f);

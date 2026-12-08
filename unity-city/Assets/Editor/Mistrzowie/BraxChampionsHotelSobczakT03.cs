@@ -31,6 +31,7 @@ public static class BraxChampionsHotelSobczakT03
     // core, symmetric about the tower centre: rooms | corridor | core band | corridor | rooms
     const float RoomWallZ=5.1f,CoreWallZ=2.5f;                   // wall centrelines, t .20
     // first floor (8.12): the servery door's span, the SPA desk beside the SPA door (x 7.0..8.2), the treatment bed's west end
+    public const float LobbyBarButelkaWys=.33f;                 // his bottles on the lobby bar's shelves (55 cm apart)
     public const float ServeryDoorX0=-8.2f,ServeryDoorX1=-7.0f,SpaDeskX0=8.6f,SpaDeskX1=11.0f,TreatBedX0=17.5f;
     static readonly float[] LiftX={-2.7f,0f,2.7f};
     const float LiftDoorHalf=.55f,ShaftFront=-2.4f,ShaftBack=.1f,LiftBank=4.15f;
@@ -1344,7 +1345,13 @@ public static class BraxChampionsHotelSobczakT03
         Rod(M.brass,new Vector3(-14.55f,y0+.22f,-16.4f),new Vector3(-14.55f,y0+.22f,-6.1f),.025f);
         Box(M.walnut,-xw,-xw+.45f,y0,y0+.95f,-16.5f,-6f,true);
         BraxChampionsMirror.Wall("T03 lobby bar back",new Vector3(-xw+.02f,y0+1.925f,-11.25f),Vector3.right,10.26f,1.92f,M.brass,20f,30f,1024,192);
-        for(float yy=y0+1.25f;yy<y0+2.9f;yy+=.55f){Box(M.walnut,-xw,-xw+.32f,yy,yy+.04f,-16.4f,-6.1f);Box(M.ledCool,-xw+.29f,-xw+.32f,yy-.02f,yy,-16.3f,-6.2f);}
+        for(float yy=y0+1.25f;yy<y0+2.9f;yy+=.55f)
+        {
+            Box(M.walnut,-xw,-xw+.32f,yy,yy+.04f,-16.4f,-6.1f);Box(M.ledCool,-xw+.29f,-xw+.32f,yy-.02f,yy,-16.3f,-6.2f);
+            // 8.12 (owner 20:18 "Alkochol w puls i wszędzie gdzie jest ma być ten mój prawdziwy"): the lobby bar's three lit
+            // shelves stood EMPTY before the mirror - his bottles on them (podiumInside's own frame, nominal metres)
+            BraxChampionsAlkohol.Wzdluz(podiumInside,new Vector3(-xw+.17f,yy+.04f,-16.3f),new Vector3(-xw+.17f,yy+.04f,-6.2f),LobbyBarButelkaWys,"HOTEL lobby bar");
+        }
         Box(M.walnut,-xw,-xw+.45f,y0+2.9f,y0+3.1f,-16.5f,-6f);
         for(float z=-15.4f;z<=-6.9f;z+=1.4f)
             if(!Model(H+"bar_chair_round_01/bar_chair_round_01_1k.gltf",podiumInside,"lobby bar stool, leather",new Vector3(-14.0f,y0+Fin,z),-90f,true))Stool(-14.0f,y0,z);

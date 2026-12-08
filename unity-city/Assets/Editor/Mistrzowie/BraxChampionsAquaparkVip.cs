@@ -76,7 +76,10 @@ public static partial class BraxChampionsAquapark
         var t = new Vector3(cx - 1.45f, deck, cz + 1.62f);
         m.Cylinder(steel, t, .26f, .52f, 20); m.Cylinder(white, t + Vector3.up * .52f, .28f, .03f, 20);
         m.Lathe(steel, t + Vector3.up * .55f, new[] { new Vector2(.08f, 0f), new Vector2(.11f, .2f), new Vector2(.118f, .21f) }, 18);
-        m.Lathe(blackGloss, t + Vector3.up * .58f, new[] { new Vector2(.035f, 0f), new Vector2(.037f, .2f), new Vector2(.014f, .28f), new Vector2(.012f, .33f) }, 12);
+        // 8.12 (owner 20:18 "Alkochol ... wszędzie gdzie jest ma być ten mój prawdziwy"): one of his bottles in the ice;
+        // the turned black one only when his pack is not here or his set does not come apart into bottles
+        if (!BraxChampionsAlkohol.Butelka(models, (t + Vector3.up * .58f) * K, .33f * K, Cabanas, Cabanas * 47f, "AQUAPARK cabana VIP | kubełek z lodem"))
+            m.Lathe(blackGloss, t + Vector3.up * .58f, new[] { new Vector2(.035f, 0f), new Vector2(.037f, .2f), new Vector2(.014f, .28f), new Vector2(.012f, .33f) }, 12);
         foreach (float dz in new[] { -.13f, .13f }) m.Cylinder(towel, t + new Vector3(.17f, .61f, dz - .02f), .06f, .34f, 12, Quaternion.Euler(0, 0, 90f), true, true);
         Col(t.x - .27f, t.x + .27f, deck, deck + .58f, t.z - .27f, t.z + .27f, "cabana " + nr + " stolik");
         Cabanas++;

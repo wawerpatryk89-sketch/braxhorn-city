@@ -47,6 +47,7 @@ public static partial class BraxChampionsWille
         recznik, murOporowy,                // 18.11 the loungers' towels; the retaining walls in light travertine (were grey granite tiles)
         dachowka, tynkKrem, tynkBez, skala; // owner 17.11 photos ("zrób takie"): clay barrel tiles, cream and warm beige stucco, the cliff's rock
     public static int Zbudowane, Kolizje, Siedziska, Modele, Palmy, Drzewa;
+    public const float WinoButelkaWys = .29f;         // his bottles in the wine wall (its shelves 35 cm apart, 2 cm thick)
     static BraxChampionsMeshBatch b, bw, kat;
     static Transform g;
     static int nrWilli;                  // the villa being built (the plans that share the old terrain)
@@ -628,6 +629,9 @@ public static partial class BraxChampionsWille
         {
             float sy = .32f + s * .35f;
             MM(oak, wx0 + .02f, wx1 - .03f, sy - .02f, sy, wz0 + .04f, wz1 - .04f, false);
+            // 8.12 (owner 20:18 "Alkochol ... wszędzie gdzie jest ma być ten mój prawdziwy"): his bottles on each shelf (g is
+            // the villa's own frame, nominal metres); the dark cylinders only when his pack is not here
+            if (BraxChampionsAlkohol.Wzdluz(g, new Vector3(wx0 + .3f, sy, wz0 + .12f), new Vector3(wx0 + .3f, sy, wz1 - .12f), WinoButelkaWys, tag + " | ściana wina") > 0) continue;
             for (int k = 0; k < 10; k++) b.Cylinder(bottle, new Vector3(wx0 + .3f, sy, wz0 + .2f + k * .22f), .037f, .3f, 12, Quaternion.identity, true, false, .015f);
         }
         W.Lampa(tag + " | wino", new Vector3(wx0 - .3f, 1.3f, (wz0 + wz1) * .5f), .35f, 3f * K, new Color(1f, .82f, .55f));

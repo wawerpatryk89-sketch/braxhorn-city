@@ -1381,18 +1381,26 @@ public static class BraxChampionsPuls
     /// 300 000 triangles for his bottles (a set's own count read from its meshes); else every run's turned bottles.</summary>
     static void StawButelki(List<(Vector3 a, Vector3 e, Action kod)> runy, float wys)
     {
-        const int Budzet = 300000;
+        // 8.12 (owner 20:18: "Alkochol w puls i wszędzie gdzie jest ma być ten mój prawdziwy !"): the budget was 300 000
+        // triangles - the first bar took it (160 sets) and the club's other bars (104, 104 and 148 sets in build 94) stood
+        // TURNED bottles. Now every bar stands his: the budget holds them all (516 sets x 1 862), and a bar that would still
+        // pass it gets his bottles on every second place - never turned ones while his pack is here.
+        const int Budzet = ButelkiBudzet;
         bool jego = ZmierzButelki();
         int potrzeba = 0;
         if (jego) foreach (var r in runy) potrzeba += IleZestawow(r.a, r.e, wys);
-        if (jego && potrzeba > 0 && TrojkatyButelek + potrzeba * butelkiTri <= Budzet)
+        if (jego && potrzeba > 0)
         {
-            foreach (var r in runy) if (ButelkiWlasciciela(r.a, r.e, wys) == 0) r.kod();
+            int co = TrojkatyButelek + potrzeba * butelkiTri <= Budzet ? 1 : 2;
+            if (co > 1) BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI_BUDZET: a bar's " + potrzeba + " sets x " + butelkiTri + " tris over the budget of " + Budzet + " - his bottles on every second place there");
+            foreach (var r in runy) if (ButelkiWlasciciela(r.a, r.e, wys, co) == 0) r.kod();
             return;
         }
-        if (jego && potrzeba > 0) BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI_BUDZET: a bar's " + potrzeba + " sets x " + butelkiTri + " tris over the budget - turned bottles there");
+        if (!jego && !brakZgloszony) { brakZgloszony = true; BraxBuildQuality.Warn("DO POPRAWKI ALKOHOL_BRAK: PULS - nie ma butelek właściciela (" + R.Biblioteka + "/bar_butelki_helyeouka); na barach butelki toczone"); }
         foreach (var r in runy) r.kod();
     }
+    public const int ButelkiBudzet = 1000000;
+    static bool brakZgloszony;
     static GameObject butelkiSrc; static Bounds butelkiB0; static int butelkiTri = -1;
     static bool ZmierzButelki()
     {
@@ -1418,7 +1426,7 @@ public static class BraxChampionsPuls
         var d = e - a; d.y = 0f; float L = d.magnitude, szer = DlugoscZestawu(wys);
         return L < .05f ? 0 : Mathf.FloorToInt((L + .03f) / (szer + .03f));
     }
-    static int ButelkiWlasciciela(Vector3 a, Vector3 e, float wys)
+    static int ButelkiWlasciciela(Vector3 a, Vector3 e, float wys, int co = 1)
     {
         if (!ZmierzButelki()) return 0;
         try
@@ -1428,7 +1436,8 @@ public static class BraxChampionsPuls
             float s = wys * K / butelkiB0.size.y;
             bool longX = butelkiB0.size.x >= butelkiB0.size.z;
             float yaw = longX ? Mathf.Atan2(-d.z, d.x) * Mathf.Rad2Deg : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            for (int i = 0; i < n; i++)
+            int stoi = 0;
+            for (int i = 0; i < n; i += Mathf.Max(1, co), stoi++)
             {
                 var o = (GameObject)UnityEngine.Object.Instantiate(butelkiSrc, korzen, false);
                 o.name = "PULS | whisky i wino " + (ZestawowButelek + 1) + " | bar_butelki_helyeouka (biblioteka właściciela, CC BY)";
@@ -1436,10 +1445,10 @@ public static class BraxChampionsPuls
                 o.transform.localScale = butelkiSrc.transform.localScale * s;
                 var bb = BraxMiastoAssety.Granice(o); var t = korzen.TransformPoint(Vector3.Lerp(a, e, (i + .5f) / n) * K);
                 o.transform.position += new Vector3(t.x - bb.center.x, t.y - bb.min.y, t.z - bb.center.z);
-                BraxMiastoAssety.Przygotuj(o, true, true);
+                BraxMiastoAssety.Przygotuj(o, true, false);          // 8.12 indoors: no sun to cast a bottle's shadow (half the cost)
                 ZestawowButelek++; TrojkatyButelek += butelkiTri;
             }
-            return n;
+            return stoi;
         }
         catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_BUTELKI: " + ex.Message); return 0; }
     }

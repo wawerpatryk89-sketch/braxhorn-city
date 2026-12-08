@@ -63,6 +63,7 @@ public static class BraxChampionsSalonAuto
 
     // ---- the site (nominal metres, world), its ground at the city's sidewalk level
     public const float X0 = 1015f, X1 = 1113f, Z0 = 255f, Z1 = 313f, Y = .16f;
+    public const float SalonVipButelkaWys = .31f;                                    // his bottles on the VIP bar's shelves (8.12; 55 cm apart)
     public const float RoadZEdge = 320f;                                             // road Z330's south kerb (the sidewalk z 313..320)
     // the car park: seat wall, west bays, the aisle (the street mouth's width), east bays, the kerb strip, the walk to the building
     public const float HedgeX1 = 1016f, BayW = 2.5f, BayD = 5f, AisleX0 = 1021f, AisleX1 = 1027f, EastBaysX1 = 1032f, WalkX0 = 1033f;
@@ -1325,10 +1326,16 @@ public static class BraxChampionsSalonAuto
         BraxChampionsLetters3D.Text(b, ledBialy, czern, "SALON VIP", new Vector3((bx0 + bx1) * .5f, y + 3.72f, bz + .035f), 0f, .3f, .03f, .14f, bx1 - bx0 - 1f);
         // the bottles on the back bar's three shelves: real ones (Poly Haven Wine Bottles 01), in groups of three (owner
         // 30.11 08:19: "nic nie wymyślamy ... na pewno jest do pobrania" - nothing made of blobs)
+        // 8.12 (owner 20:18 "Alkochol ... wszędzie gdzie jest ma być ten mój prawdziwy"): each group is one of HIS sets now;
+        // Poly Haven's three only when his pack is not here
         for (int rzad = 0; rzad < 3; rzad++)
             for (int gr = 0; gr < 2; gr++)
+            {
+                float gx = bx0 + 2.6f + gr * 6.6f + rzad * .9f, gy = y + 1.63f + rzad * .55f;
+                if (BraxChampionsAlkohol.Zestaw(korzen, new Vector3(gx + .16f, gy, bz + .42f) * K, Vector3.right, SalonVipButelkaWys * K, "SALON AUTO salon VIP | bar")) continue;
                 for (int k = 0; k < 3; k++)
-                    Model(R.Butelka(rzad + gr * 2 + k), "salon VIP: butelka", bx0 + 2.6f + gr * 6.6f + rzad * .9f + k * .16f, y + 1.63f + rzad * .55f, bz + .42f, 37f * (k + rzad), false);
+                    Model(R.Butelka(rzad + gr * 2 + k), "salon VIP: butelka", gx + k * .16f, gy, bz + .42f, 37f * (k + rzad), false);
+            }
         b.BoxMinMax(ledCzerwony, bx0, bx1, y + 3.6f, y + 3.65f, bz + .3f, bz + .32f);
         for (int i = 0; i < 5; i++) R.HokerSkorzany(korzen, b, "SALON AUTO | salon VIP: hoker", new Vector3(bx0 + 1.5f + i * 2.75f, y, bz + 1.85f));
         foreach (float px in new[] { bx0 + 3.5f, bx1 - 3.5f }) Model(R.LampaWiszaca, "salon VIP: lampa nad barem", px, yt, bz + 1f, 0f, false, 1f, true);

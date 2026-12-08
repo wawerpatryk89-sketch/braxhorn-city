@@ -207,7 +207,10 @@ class Puls(unittest.TestCase):
         # (22:08 "alkohol, butelki to są moje oryginalne ... które mam w innych dyskotekach?" - they were turned in code) his
         # library's whisky and wine (Helyeouka) on every bar's shelves and the tables, a whole bar at once within a budget
         self.assertIn('BraxMiastoAssety.Model(R.Biblioteka, "bar_butelki_helyeouka")', SRC)
-        self.assertIn("const int Budzet = 300000;", SRC)
+        # 8.12 (owner 20:18 "Alkochol w puls i wszędzie gdzie jest ma być ten mój prawdziwy !"): the budget of 300 000 left three
+        # of the club's bars with turned bottles - it holds all the bars' sets now (test_alkohol_wlasciciela_20261208)
+        self.assertIn("const int Budzet = ButelkiBudzet;", SRC)
+        self.assertIn("public const int ButelkiBudzet = 1000000;", SRC)
         self.assertEqual(SRC.count("StawButelki(runy, .33f);"), 1); self.assertEqual(SRC.count("StawButelki(runyG, .33f);"), 1)
         self.assertNotIn("ButelkiWlasciciela(P(", SRC)
         # (22:03 "te lampy nad barem ... bardziej realistyczne?") his bar lamp (Mark Peters, the E1 and sky casino's), else Poly
