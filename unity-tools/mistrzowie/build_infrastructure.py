@@ -50,6 +50,13 @@ for x in X_ROADS:
 for _,x,z,axis in TRAM_STOPS:crossings.append((x+25 if axis=='x' else x,z+25 if axis=='z' else z,axis))
 crossings.extend(EXTRA_CROSSINGS)
 
+# Owner 8.12.2026 22:03-22:07 ("latarnie światła, znaki na ulicach", "działające latarnie bo noc potem też zrobimy"): street
+# lamps on every street's sidewalk, both sides in turn, clear of crossings, bus stops, drives and anything that is not the
+# city's own sidewalk (latarnie_ulic.py); one more at each plain junction corner. BraxChampionsLatarnie builds them (pole,
+# arm over the road, LED luminaire, a real light that comes on at night).
+from latarnie_ulic import street_lamps
+street_lamp_list=street_lamps(crossings,ground.JUNCTION_CORNERS,ground.zone)
+
 RAMP_HALF=2.5
 # Apartment car-park drives and the two casino drives (layout.DRIVE_MOUTHS): no city kerb stone across the mouth - the
 # drive's own kerb arcs meet the city kerb at both ends (BraxChampionsApartments.Parking, BraxChampionsCasinoT11.StreetMouth).
@@ -374,9 +381,9 @@ for old in ground.meshes.values():
 ground.layout['meshes']=[m for m in ground.meshes.values() if m['triangles']]
 ground.layout['entranceHoles']=[dict(x=x,z=z,w=w,d=d) for x,z,w,d in ENTRANCE_HOLES]
 (SRC/'Foundation.json').write_text(json.dumps(ground.layout,separators=(',',':')))
-data=dict(version='2.2-complete-metro-exteriors',scaleK=K,meshes=mesh.export(),labels=labels,objects=objects,walkChecks=walk_checks,metroLights=metro_lights,
+data=dict(version='2.2-complete-metro-exteriors',scaleK=K,meshes=mesh.export(),labels=labels,objects=objects,walkChecks=walk_checks,metroLights=metro_lights,streetLamps=street_lamp_list,
  tramRoute=tram.tolist(),metroRoute=metro.tolist(),metroStations=METRO,tramStops=TRAM_STOPS,busStops=BUS_STOPS,
- counts=dict(metroStations=len(METRO),metroEntrances=len(ENTRANCE_HOLES),metroTracks=2,tramTracks=2,tramPlatforms=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,crossings=len(crossings),curbstones=curb_count,paintLeftOut=paint_skipped))
+ counts=dict(metroStations=len(METRO),metroEntrances=len(ENTRANCE_HOLES),metroTracks=2,tramTracks=2,tramPlatforms=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,crossings=len(crossings),streetLamps=len(street_lamp_list),curbstones=curb_count,paintLeftOut=paint_skipped))
 (SRC/'Infrastructure.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
 transit={k:data[k] for k in ['version','scaleK','tramRoute','metroRoute','metroStations','tramStops','busStops','counts']}
 transit['metroRouteOrder']=list(METRO_ROUTE_ORDER)

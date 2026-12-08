@@ -75,6 +75,7 @@ public static class BraxChampionsPromenadeZones
             else if(z.kind=="playground")Playground(m,colliders,models,g,z);
             else throw new InvalidOperationException("Unknown promenade zone "+z.kind);
             m.Build(g,z.id,Output+"/Meshes/Harbour",true);
+            BraxChampionsPromenadeFurniture.LampLights(m,g,z.id);
             Zones++;
         }
         Debug.Log("CHAMPIONS_PROMENADE_ZONES_10_11 zones="+Zones+" plazas="+Plazas+" fountains="+Fountains+" pergolas="+Pergolas+

@@ -50,6 +50,7 @@ public static class BraxChampionsPromenadeParking
             var m=new BraxChampionsMeshBatch();
             Lot(m,colliders,p);
             m.Build(g,p.id,Output+"/Meshes/Harbour",true);
+            BraxChampionsPromenadeFurniture.LampLights(m,g,p.id);
             BraxChampionsDriveMouth.Build(g,new BraxChampionsDriveMouth.Spec{id=p.id+" street mouth",alongX=true,edge=RoadEdgeZ,dir=-1f,
                 u0=p.driveX0,u1=p.driveX1,R=MouthR,depth=RoadEdgeZ-p.sidewalkZ,topEnd=Y,unit=BraxClaudeOsiedle.K,assetDir=Output+"/Meshes/Harbour"},
                 asphalt,cityWalk,kerbStone);

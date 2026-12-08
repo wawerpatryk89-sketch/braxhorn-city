@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -77,7 +78,25 @@ public static class BraxChampionsPromenadeFurniture
         m.Cylinder(g,b+Vector3.up*5.36f,.42f,.10f,24,Quaternion.identity,true,true,.40f);
         m.Cylinder(BraxChampionsHarbour.Led,b+Vector3.up*5.345f,.34f,.016f,24,Quaternion.identity,false,true);
         BraxChampionsMeshBatch.Collider(colliders,"latarnia "+x.ToString("0"),new Vector3(x,Y+2.7f,z),new Vector3(.22f,5.4f,.22f));
+        if(!glowy.TryGetValue(m,out var l)){l=new List<Vector3>();glowy[m]=l;}
+        l.Add(b+Vector3.up*5.0f);                                                   // where its light hangs (LampLights)
         Lamps++;
+    }
+
+    // Owner 8.12.2026 22:07 ("Tak działające latarnie bo noc potem też zrobimy"): every lamp above gets a real light, off by
+    // day and on at night (BraxChampionsLatarnie; the LED disc already glows). The heads are kept per batch, in the batch's own
+    // plan coordinates; whoever builds the batch calls LampLights with the same parent, so the lights stand under the heads.
+    static readonly Dictionary<BraxChampionsMeshBatch,List<Vector3>> glowy=new Dictionary<BraxChampionsMeshBatch,List<Vector3>>();
+    public static int LampLightsMade;
+    public static void LampLights(BraxChampionsMeshBatch m,Transform parent,string name)
+    {
+        if(!glowy.TryGetValue(m,out var l)||l.Count==0)return;
+        glowy.Remove(m);
+        var g=new GameObject(name+" | światła latarni (nocą)").transform;g.SetParent(parent,false);
+        var lista=new List<GameObject>();
+        foreach(var p in l)lista.Add(BraxChampionsLatarnieBudowa.Swiatlo(g,p,BraxChampionsLatarnieBudowa.ZasiegPromenada,BraxChampionsLatarnieBudowa.MocPromenada,"latarnia "+p.x.ToString("0")+","+p.z.ToString("0")));
+        BraxChampionsLatarnieBudowa.Grupa(g.gameObject,lista,false);
+        LampLightsMade+=lista.Count;
     }
 
     // ---- owner 10.11 18:12, the promenade board ("donice / zieleń", "kosze", "stojaki rowerowe", "stacje naprawy rowerów",
@@ -292,7 +311,7 @@ public static class BraxChampionsPromenadeFurniture
         if(!BraxChampionsHarbour.Steel)BraxChampionsHarbour.Materials();
         if(!Teak)Materials();
         if(!BraxChampionsPromenade.Marble||!BraxChampionsPromenade.Cushion)BraxChampionsPromenade.Materials();
-        Benches=Lamps=Beds=Islands=Chairs=Stools=Planters=Flowers=BikeHoops=Chargers=RepairStands=Drinking=Telescopes=Bins=0;
+        Benches=Lamps=Beds=Islands=Chairs=Stools=Planters=Flowers=BikeHoops=Chargers=RepairStands=Drinking=Telescopes=Bins=0;LampLightsMade=0;
         var root=new GameObject("MIASTO MISTRZÓW | PROMENADA 10.11 | palmy w kwaterach, ławki, latarnie").transform;root.SetParent(foundation,false);
         var colliders=new GameObject("kolizje").transform;colliders.SetParent(root,false);
         var models=new GameObject("kwiaty w donicach (Poly Haven, oryginały 2K)").transform;models.SetParent(root,false);
@@ -314,13 +333,14 @@ public static class BraxChampionsPromenadeFurniture
             else BraxBuildQuality.Warn("DO POPRAWKI promenada: nieznany element "+f.kind+" x"+f.x.ToString("0"));
         }
         m.Build(root,"Promenada: kwatery, ławki, kosze, latarnie",Output+"/Meshes/Harbour");
+        LampLights(m,root,"Promenada");
         // one batch per dining island (each is a separate place on the 1.1 km promenade: culled on its own)
         foreach(var d in dining)
         {
             var im=new BraxChampionsMeshBatch();Island(im,colliders,d);
             im.Build(root,"Strefa jedzenia x"+d.x.ToString("0"),Output+"/Meshes/Harbour",true);
         }
-        Debug.Log("CHAMPIONS_PROMENADE_FURNITURE_10_11 beds="+Beds+" benches="+Benches+" lamps="+Lamps+
+        Debug.Log("CHAMPIONS_PROMENADE_FURNITURE_10_11 beds="+Beds+" benches="+Benches+" lamps="+Lamps+" (lights at night "+LampLightsMade+")"+
                   " diningIslands="+Islands+" chairs="+Chairs+" stools="+Stools+" planters="+Planters+" flowers="+Flowers+
                   " bikeHoops="+BikeHoops+" ebikeChargers="+Chargers+" repairStands="+RepairStands+" drinkingFountains="+Drinking+
                   " telescopes="+Telescopes+" bins="+Bins);

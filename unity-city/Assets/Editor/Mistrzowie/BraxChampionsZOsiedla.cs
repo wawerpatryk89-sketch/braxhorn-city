@@ -368,6 +368,8 @@ public static class BraxChampionsParkCentralny
         // owner 7.12 22:56 ("W parku fontannę ma zrobić, że ma prawdziwa woda pryskać"): the estate's scrolling sheets out,
         // real jets in (BraxChampionsFontannaWoda)
         BraxChampionsFoundation.Optional("Park Centralny: pryskająca woda fontanny", () => BraxChampionsFontannaWoda.Park(g));
+        // owner 8.12 22:07 ("działające latarnie"): the park's lamps light at night (BraxChampionsLatarnieBudowa)
+        BraxChampionsFoundation.Optional("Park Centralny: latarnie świecą nocą", () => { BraxChampionsLatarnieBudowa.ZOsiedla(g, "PARK_CENTRALNY"); });
         Debug.Log("MISTRZOWIE_PARK_CENTRALNY site plan x " + SiteX0 + ".." + (SiteX0 + SiteW) + " z " + SiteZ0 + ".." + (SiteZ0 + SiteD)
                   + " world x " + (d.x - polSzer).ToString("F1") + ".." + (d.x + polSzer).ToString("F1") + " z " + (zS + d.z).ToString("F1") + ".." + (zN + d.z).ToString("F1")
                   + " alleys y " + (d.y + PoziomAlei).ToString("F3") + " (city sidewalk " + (ChodnikMiasta * K).ToString("F3") + ") gates on Z330's south sidewalk: 3");
@@ -587,6 +589,8 @@ public static class BraxChampionsOsiedlePolnoc
         // 8.12 (owner 20:26 "wszystkie domy mają być funkcjonalne i urzytkowe", 20:36 "Prawdziwe tekstury miało być"): seats on
         // every sofa and chair, the bed to lie on, the flat colours in real Poly Haven textures (BraxChampionsDomyUzytkowe)
         BraxChampionsDomyUzytkowe.Uzbroj(domy, "OSIEDLE_POLNOC");
+        // owner 8.12 22:07 ("działające latarnie"): the estate street's lamps light at night (BraxChampionsLatarnieBudowa)
+        BraxChampionsFoundation.Optional("OSIEDLE_POLNOC: latarnie świecą nocą", () => { BraxChampionsLatarnieBudowa.ZOsiedla(g, "OSIEDLE_POLNOC"); });
         // the far land goes under the estate (with the villas' and the quad track's press)
         var poprzedni = BraxChampionsHorizon.Docisk;
         BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
@@ -697,6 +701,8 @@ public static class BraxChampionsOsiedleMorze
         // 8.12 (owner 20:26 "wszystkie domy mają być funkcjonalne i urzytkowe", 20:36 "Prawdziwe tekstury miało być"): seats on
         // every sofa and chair, the bed to lie on, the flat colours in real Poly Haven textures (BraxChampionsDomyUzytkowe)
         BraxChampionsDomyUzytkowe.Uzbroj(domy, "OSIEDLE_MORZE");
+        // owner 8.12 22:07 ("działające latarnie"): the estate street's lamps light at night (BraxChampionsLatarnieBudowa)
+        BraxChampionsFoundation.Optional("OSIEDLE_MORZE: latarnie świecą nocą", () => { BraxChampionsLatarnieBudowa.ZOsiedla(g, "OSIEDLE_MORZE"); });
         var poprzedni = BraxChampionsHorizon.Docisk;
         BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));
         DociskUstawiony = true;

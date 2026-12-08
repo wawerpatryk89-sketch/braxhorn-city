@@ -49,7 +49,12 @@ public static class BraxChampionsLasDworca
     // kept clear of trees: the paths' edges, the clearing's ring, the site's edges (the sidewalks, the station, the park)
     public const float OdSciezki = 1.6f, OdPolany = 2.5f, OdChodnika = 2.2f, OdDworca = 3f, OdParku = 3.4f;
     public const float Oczko = 4.6f, Gestosc = .86f, OczkoMlodych = 3.2f;
-    public static int Drzew, Mlodych, PniKolizji, Komorek, Siedzisk;
+    public static int Drzew, Mlodych, PniKolizji, Komorek, Siedzisk, Latarni;
+    // THE LAMPS (owner 8.12 22:07: "działające latarnie bo noc potem też zrobimy tak samo w lesie przy ścieżkach i tam gdzie
+    // ustawki"): park lamps (BraxChampionsLatarnieBudowa.Parkowa) along every path, on alternate sides, LampaCo apart, LampaOdKrawedzi
+    // off the path's edge; four round the clearing between the logs (LampaPolanaR from its middle). No tree stands closer than
+    // LampaOdDrzewa to a lamp. Their lights come on at night (BraxChampionsLatarnie).
+    public const float LampaCo = 12f, LampaOdKrawedzi = .75f, LampaPolanaR = PolanaR + .9f, LampaOdDrzewa = 1.5f, LampaOdBrzegu = 2f;
 
     // ---------------------------------------------------------------- geometry
     static float DoOdcinka(Vector2 p, Vector2 a, Vector2 b)
@@ -70,6 +75,49 @@ public static class BraxChampionsLasDworca
         if (z > Z1 - 6f) d = Mathf.Min(d, Mathf.Abs(x - ParkBramaX) - Mathf.Lerp(Szer * .5f, ParkBramaPol, (z - (Z1 - 6f)) / 6f));
         return d;
     }
+    static List<Vector2> latarnie;
+    /// <summary>The forest's lamps (plan x, z), the same every run.</summary>
+    public static List<Vector2> Latarnie()
+    {
+        if (latarnie != null) return latarnie;
+        var l = new List<Vector2>();
+        bool Wolne(Vector2 p)
+        {
+            if (p.x < X0 + LampaOdBrzegu || p.x > X1 - LampaOdBrzegu || p.y < Z0 + LampaOdBrzegu || p.y > Z1 - LampaOdBrzegu) return false;
+            if (DoSciezki(p.x, p.y) < .35f || DoPolany(p.x, p.y) < 1f) return false;
+            foreach (var q in l) if ((q - p).sqrMagnitude < 36f) return false;
+            return true;
+        }
+        foreach (var (linia, pol) in new[] { (Glowna, Szer * .5f), (Zachodnia, SzerBoczna * .5f), (Wschodnia, SzerBoczna * .5f), (DoX400, SzerBoczna * .5f) })
+        {
+            float przebyte = 0f, nastepna = LampaCo * .5f; int strona = 1;
+            for (int i = 0; i + 1 < linia.Length; i++)
+            {
+                var a = linia[i]; var b = linia[i + 1]; float dl = (b - a).magnitude; if (dl < 1e-3f) continue;
+                var t = (b - a) / dl; var n = new Vector2(-t.y, t.x);
+                while (nastepna <= przebyte + dl)
+                {
+                    var p = a + t * (nastepna - przebyte) + n * (strona * (pol + LampaOdKrawedzi));
+                    if (Wolne(p)) l.Add(p);
+                    strona = -strona; nastepna += LampaCo;
+                }
+                przebyte += dl;
+            }
+        }
+        for (int k = 0; k < 4; k++)
+        {
+            float a = (45f + 90f * k) * Mathf.Deg2Rad;
+            var p = new Vector2(PolanaX + Mathf.Cos(a) * LampaPolanaR, PolanaZ + Mathf.Sin(a) * LampaPolanaR);
+            if (DoSciezki(p.x, p.y) > .6f) l.Add(p);
+        }
+        return latarnie = l;
+    }
+    static bool PrzyLatarni(float x, float z)
+    {
+        foreach (var p in Latarnie()) if ((p.x - x) * (p.x - x) + (p.y - z) * (p.y - z) < LampaOdDrzewa * LampaOdDrzewa) return true;
+        return false;
+    }
+
     public static float DoPolany(float x, float z) => Mathf.Sqrt((x - PolanaX) * (x - PolanaX) + (z - PolanaZ) * (z - PolanaZ)) - PolanaR;
     /// <summary>0 needle litter, 1 path, 2 the clearing</summary>
     public static int Rodzaj(float x, float z) => DoPolany(x, z) < 0f ? 2 : DoSciezki(x, z) < 0f ? 1 : 0;
@@ -78,7 +126,7 @@ public static class BraxChampionsLasDworca
     public static bool Drzewo(float x, float z, float zapas = 0f)
     {
         if (x < X0 + OdChodnika + zapas || x > X1 - OdChodnika - zapas || z < Z0 + OdDworca + zapas || z > Z1 - OdParku - zapas) return false;
-        return DoSciezki(x, z) > OdSciezki + zapas && DoPolany(x, z) > OdPolany + zapas;
+        return DoSciezki(x, z) > OdSciezki + zapas && DoPolany(x, z) > OdPolany + zapas && !PrzyLatarni(x, z);
     }
 
     // ---------------------------------------------------------------- the ground: cells split at the edges of the paths and the ring
@@ -99,7 +147,7 @@ public static class BraxChampionsLasDworca
 
     public static Transform Zbuduj(Transform parent)
     {
-        Drzew = Mlodych = PniKolizji = Komorek = Siedzisk = 0;
+        Drzew = Mlodych = PniKolizji = Komorek = Siedzisk = Latarni = 0;
         BraxChampionsMeshBatch.Folder(Folder);
         var g = new GameObject(Nazwa + " (owner 8.12) | sosny i jodły, ścieżki, polana").transform; g.SetParent(parent, false);
         // ---- the ground (always: the site is cut out of the foundation - nobody may fall through it)
@@ -134,11 +182,28 @@ public static class BraxChampionsLasDworca
             Siedzisk++;
         }
         b.Build(g, Nazwa + " | podłoże, ścieżki, polana, pnie", Folder, true, K);
+        // ---- the lamps along the paths and round the clearing (lit at night)
+        try
+        {
+            BraxChampionsLatarnieBudowa.Materialy();
+            var lg = new GameObject("latarnie parkowe (świecą nocą)").transform; lg.SetParent(g, false);
+            var sw = new GameObject("światła (nocą)").transform; sw.SetParent(lg, false);
+            var lb = new BraxChampionsMeshBatch(); var lista = new List<GameObject>();
+            foreach (var p in Latarnie())
+            {
+                var at = BraxChampionsLatarnieBudowa.Parkowa(lb, cols, p.x, p.y, Y);
+                lista.Add(BraxChampionsLatarnieBudowa.Swiatlo(sw, at, BraxChampionsLatarnieBudowa.ZasiegPark, BraxChampionsLatarnieBudowa.MocPark, "latarnia " + p.x.ToString("0") + "," + p.y.ToString("0")));
+                Latarni++;
+            }
+            lb.Build(lg, Nazwa + " | latarnie", Folder, true, K);
+            BraxChampionsLatarnieBudowa.Grupa(lg.gameObject, lista, true);
+        }
+        catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI LAS_DWORCA latarnie: " + ex.GetType().Name + ": " + ex.Message); }
         // ---- the trees
         try { Drzewa(g); }
         catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI LAS_DWORCA drzewa: " + ex.GetType().Name + ": " + ex.Message); }
         Debug.Log("MISTRZOWIE_LAS_DWORCA site x " + X0 + ".." + X1 + " z " + Z0 + ".." + Z1 + " trees=" + Drzew + " young=" + Mlodych + " trunks=" + PniKolizji
-                  + " groundCells=" + Komorek + " clearing R=" + PolanaR + " at " + PolanaX + "," + PolanaZ + " logs(seats)=" + Siedzisk
+                  + " groundCells=" + Komorek + " clearing R=" + PolanaR + " at " + PolanaX + "," + PolanaZ + " logs(seats)=" + Siedzisk + " lamps=" + Latarni
                   + " park gate x " + ParkBramaX.ToString("F2") + " -> station arcade x " + DworzecX);
         return g;
     }

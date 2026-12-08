@@ -13,11 +13,13 @@ public static class BraxChampionsInfrastructure
     [Serializable] public sealed class Station { public string id,name,axis; public float x,z,entryX,entryZ; }
     [Serializable] public sealed class Label { public string id,text; public float x,y,z,yaw,size; }
     [Serializable] public sealed class Lamp { public float x,y,z; }
+    // owner 8.12 22:03-22:07: street lamps (latarnie_ulic.py) - foot on the sidewalk, (dx,dz) the arm towards the road
+    [Serializable] public sealed class StreetLamp { public float x,z,dx,dz; public string kind; }
     [Serializable] public sealed class Counts { public int metroStations,metroEntrances,metroTracks,tramTracks,tramPlatforms,busPlatforms,crossings,curbstones; }
     [Serializable] public sealed class Data
     {
         public string version;public float scaleK;public BraxChampionsFoundation.MeshData[] meshes;
-        public Station[] metroStations;public Label[] labels;public Lamp[] metroLights;public Counts counts;
+        public Station[] metroStations;public Label[] labels;public Lamp[] metroLights;public StreetLamp[] streetLamps;public Counts counts;
     }
     public static readonly List<Transform> Stations=new List<Transform>();
     public static Data Generate()
@@ -67,6 +69,9 @@ public static class BraxChampionsInfrastructure
             BraxChampionsLetters3D.Text(letters,BraxChampionsHarbour.SignFace,BraxChampionsHarbour.Graphite,l.text,at,yaw,cap,.025f,.12f,4.4f);
         }
         letters.Build(root,"Transit names | 3D letters",Out+"/InfrastructureMeshes");
+        // owner 8.12 22:03-22:07 ("latarnie światła, znaki na ulicach", "działające latarnie"): every street's lamps, lit at night
+        if(d.streetLamps==null||d.streetLamps.Length==0)BraxBuildQuality.Warn("DO POPRAWKI LATARNIE: Infrastructure.json bez latarni ulicznych (streetLamps) - ulice bez latarni");
+        else BraxChampionsFoundation.Optional("latarnie uliczne (świecą nocą)",()=>BraxChampionsLatarnieBudowa.Ulice(root,d.streetLamps));
         var template=BraxClaudeMetro.ChampionsStationTemplate();Stations.Clear();
         for(int i=0;i<d.metroStations.Length;i++)
         {
