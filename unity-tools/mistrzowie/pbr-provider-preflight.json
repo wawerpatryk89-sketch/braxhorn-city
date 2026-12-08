@@ -233,6 +233,84 @@
       }
     }
   },
+  "asphalt_track": {
+    "Diffuse": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/asphalt_track/asphalt_track_diff_4k.exr",
+          "size": 30525271,
+          "md5": "63af0119459adeae8b1d81c28f7779e6"
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_track/asphalt_track_diff_4k.jpg",
+          "size": 14847841,
+          "md5": "173f5f31c51f9d432931b3f17c734d3c"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/asphalt_track/asphalt_track_diff_4k.png",
+          "size": 91057902,
+          "md5": "bf7829c05d44c2604b2140af204fbc6e"
+        }
+      }
+    },
+    "nor_gl": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/asphalt_track/asphalt_track_nor_gl_4k.exr",
+          "size": 32371203,
+          "md5": "8d75ac89f3836309e03df335a23798c7"
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_track/asphalt_track_nor_gl_4k.jpg",
+          "size": 15267669,
+          "md5": "b1330784382948d82765709a1c1390e9"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/asphalt_track/asphalt_track_nor_gl_4k.png",
+          "size": 89478315,
+          "md5": "15c4515b3ca2621300dc61328194cbe3"
+        }
+      }
+    },
+    "Rough": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/asphalt_track/asphalt_track_rough_4k.exr",
+          "size": 8329545,
+          "md5": "4ce96b2a791267ff9305d0730eaefd20"
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_track/asphalt_track_rough_4k.jpg",
+          "size": 8806397,
+          "md5": "e1c7654e45dffccdb2edc1c48b65a707"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/asphalt_track/asphalt_track_rough_4k.png",
+          "size": 28902111,
+          "md5": "776debbb78181ca1748aeed3a70b92df"
+        }
+      }
+    },
+    "arm": {
+      "4k": {
+        "exr": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/4k/asphalt_track/asphalt_track_arm_4k.exr",
+          "size": 21063764,
+          "md5": "f9262b4ed253f3638d3eef9c74b8d7b9"
+        },
+        "jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/asphalt_track/asphalt_track_arm_4k.jpg",
+          "size": 10594366,
+          "md5": "d428dd6753ba7fe6877852196d641813"
+        },
+        "png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/4k/asphalt_track/asphalt_track_arm_4k.png",
+          "size": 66231113,
+          "md5": "93fc13769c0e0b5be8cb49ca2781ee1a"
+        }
+      }
+    }
+  },
   "concrete_pavement_02": {
     "Diffuse": {
       "4k": {

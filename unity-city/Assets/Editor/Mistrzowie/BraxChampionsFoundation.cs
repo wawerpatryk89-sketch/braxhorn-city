@@ -112,6 +112,8 @@ public static class BraxChampionsFoundation
         }
         throw new FileNotFoundException("Missing PBR map in "+root+": "+string.Join(", ",names));
     }
+    public const string RoadAsphalt="asphalt_track";
+    public const float RoadAsphaltTile=2.0f;
     static Dictionary<string,MapSet> Sources()
     {
         string tex=Source+"/Textures";
@@ -123,10 +125,16 @@ public static class BraxChampionsFoundation
             maps[role]=new MapSet{color=FileIn(tex,"coast_sand_02_diff_4k.jpg"),normal=FileIn(tex,"coast_sand_02_nor_gl_4k.exr"),arm=FileIn(tex,"coast_sand_02_arm_4k.png"),tile=15f};
         // lawns: Poly Haven sparse_grass (real blades, 2 m), coloured in BraxChampionsGrass to the lawn green (was ambientCG Grass004)
         maps["grass"]=new MapSet{color=FileIn(tex,"sparse_grass_diff_4k.jpg"),normal=FileIn(tex,"sparse_grass_nor_gl_4k.exr"),arm=FileIn(tex,"sparse_grass_arm_4k.png"),tile=2.0f};
-        foreach(string pair in new[]{"asphalt|clean_asphalt|2.1","paving|concrete_pavement_02|1.8"})
+        // Owner 8.12.2026 02:41-02:42: "A ten asfalt na drodze zrobiłeś ciemniejszy, czarny?", "z Poly Haven, prawdziwy asfalt
+        // połóż czarny", "Tamten usuń, nie nakładaj na to przypadkiem". The streets' roadway was Poly Haven clean_asphalt (a
+        // grey one: mean sRGB 69/70/70). Now it is Poly Haven asphalt_track (RoadAsphalt: a black fine-grained road asphalt,
+        // mean sRGB 34/30/28, its photo-scan covers 2 x 2 m = RoadAsphaltTile) - the SAME role on the SAME meshes, so the old
+        // one is gone from the roads and nothing lies over anything. Every drive mouth takes the streets' material, so the
+        // mouths are black with them. The red cycle lane and the plots' own car parks keep the maps they had (below).
+        foreach(string pair in new[]{"asphalt|"+RoadAsphalt+"|2.0","paving|concrete_pavement_02|1.8"})
         {
             var a=pair.Split('|');string slug=a[1];
-            maps[a[0]]=new MapSet{color=FileIn(tex,slug+"_diff_4k.jpg"),normal=FileIn(tex,slug+"_nor_gl_4k.exr"),arm=FileIn(tex,slug+"_arm_4k.png"),tile=a[0]=="asphalt"?2.1f:1.8f};
+            maps[a[0]]=new MapSet{color=FileIn(tex,slug+"_diff_4k.jpg"),normal=FileIn(tex,slug+"_nor_gl_4k.exr"),arm=FileIn(tex,slug+"_arm_4k.png"),tile=a[0]=="asphalt"?RoadAsphaltTile:1.8f};
         }
         // Real Poly Haven PBR for working docks: hard wearing timber on
         // floating pontoons, granite on high passenger/cruise berths.
@@ -420,9 +428,11 @@ public static class BraxChampionsFoundation
         var surfaces = new (string material, string maps)[]
         {
             ("asphalt", "asphalt"), ("paving", "paving"), ("prom_paving", "prom_paving"),
-            ("cycle_lane", "asphalt"), ("cycle_mark", "paving"),
-            ("arena_parking_asphalt", "asphalt"), ("arena_arrival_paving", "paving"),
-            ("t03_drive_asphalt", "asphalt"), ("t03_sidewalk_paving", "paving")
+            // 8.12: these three shared the streets' maps while the streets were clean_asphalt. The streets are black now
+            // (RoadAsphalt); the red cycle lane and the two plots' own asphalt keep clean_asphalt - the cycle lane's set
+            ("cycle_lane", "cycle_lane"), ("cycle_mark", "paving"),
+            ("arena_parking_asphalt", "cycle_lane"), ("arena_arrival_paving", "paving"),
+            ("t03_drive_asphalt", "cycle_lane"), ("t03_sidewalk_paving", "paving")
         };
         foreach (var (id, mapId) in surfaces)
         {
