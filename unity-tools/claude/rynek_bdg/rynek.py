@@ -71,6 +71,8 @@ RYNEK_PIERZEJE = [None]                    # obszar placu Rynku (ustawiany w mai
 PLAC_BEZ_LATARNI = [None]                  # 1.12, 18:17 właściciel: „te wszystkie latarnie na tym całym placu masz usunąć” — plac + 14 m
 
 
+LINOSKOCZEK_SKALA = 1.6          # 9.12: figura nad Brdą większa (była 1,0 — słabo widoczna z mostu i z nabrzeża)
+
 def wczytaj():
     d = json.loads((TU / "dane" / "rynek_osm.json").read_text(encoding="utf-8"))
     for b in d["budynki"]:
@@ -1473,7 +1475,9 @@ def main(out):
         # figura w grze (paczka szyfrowana braxhorn-sklep-bydgoszcz-linoskoczek-01): [paczka, plik, x, z, kier_x, kier_z, y];
         # kier prostopadły do liny (drąg w poprzek), przód modelu (+z) wzdłuż liny — BraxBydgoszcz.ModeleWlasciciela
         (lx, ly, lz), (kx, kz) = lina[0], lina[1]
-        punkty["modele"] = [["bydgoszcz_linoskoczek", "linoskoczek", lx, lz, round(kz, 4), round(-kx, 4), ly]]
+        # 9.12, 00:06 właściciel: „ten posąg… co wisi, to trochę większego bym zrobił, bo mało słabo widoczny jest” —
+        # ósme pole: skala figury (stopy dalej na linie; BraxBydgoszcz.ModeleWlasciciela)
+        punkty["modele"] = [["bydgoszcz_linoskoczek", "linoskoczek", lx, lz, round(kz, 4), round(-kx, 4), ly, LINOSKOCZEK_SKALA]]
     import plac_rynku as PR_
     punkty.setdefault("modele", []).extend([list(f) for f in PR_.FIGURY if OKNO.contains(Point(f[2], f[3]))])
     # bariery (gra): Brda ucięta krawędzią okna = granicą miasta — tam nie ma muru nabrzeża; niewidzialna ściana od lustra

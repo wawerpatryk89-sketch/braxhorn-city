@@ -34,6 +34,20 @@ from kit import Siatka, UP, nrm
 OSM_STADION, OSM_TOR, OSM_BOISKO, OSM_MINI = "w181838623", "w1159341967", "w128463324", "w1159341968"
 OSM_TRYB_GL, OSM_TRYB_PN, OSM_TRYB_PLD = "w128527111", "w128463611", "w128527110"
 OSM_PARK = "w129806028"
+# 9.12.2026, 00:03 właściciel: „motory mają być… tyle, ile powinno być w żużlu, zapełnione w parku maszyn i numerację im
+# porobić z przodu… Żeby się różniły numerami, tak jak to jest w żużlu”. Cztery kolory motorów = cztery drużyny (czwórmecz:
+# w biegu po jednym zawodniku z drużyny): po 4 zawodników i rezerwowy, numery 1–16 i 17–20; 20 otwartych boksów = 20 motorów.
+# Punkty [x, z, kier_x, kier_z, y, kolor, numer] → osiedle_punkty.json „zuzel_motory” (BraxR1Zuzel.cs składa motor
+# właściciela z kołami i tabliczką; kolejność drużyn i numery jak w unity-tools/claude/zuzel/motory.py).
+ZUZEL_DRUZYNY = ("czerwony", "niebieski", "zielony", "zolty")
+ZUZEL_MOTORY = []
+
+
+def zuzel_numery(k):
+    """Numery drużyny k (0–3): czterech zawodników i rezerwowy."""
+    return [4 * k + 1, 4 * k + 2, 4 * k + 3, 4 * k + 4, 17 + k]
+
+
 PRZEDPOLA_PM = []           # plac z betonu przed boksami parku maszyn (osiedle.PRZEDPOLA)                    # budynek za łukiem pd.-wsch. — park maszyn
 # kształt toru (dopasowanie do OSM w1159341967, patrz wyżej)
 C0 = np.array([-631.857, 199.947]); OS_A = np.array([0.040682, -0.999172]); OS_B = np.array([-OS_A[1], OS_A[0]])
@@ -629,6 +643,7 @@ def garaze(S, nazwa, v0, v1, w_przod, w_tyl, szer=3.4, H=3.2, zamkniete=(2, 7, 1
     S.box(g, "st_beton_trybuny", P3(v0 - .1, w_przod, H), ea, UP, eb, n * szer + .2, .25, gl, bez=())  # strop
     teren.plaski(S, g, "st_park_posadzka", Polygon([tuple(L2(v, w)) for v, w in ((v0, w_przod), (v0 + n * szer, w_przod), (v0 + n * szer, w_tyl + 6), (v0, w_tyl + 6))]), .06)
     S.box(g, "st_park_sciana", P3(v0, w_przod - .2, 0), ea, UP, eb, n * szer, H + .25, .2)        # ściana w głębi
+    del ZUZEL_MOTORY[:]
     for k in range(n):
         u = v0 + k * szer
         S.box(g, "st_beton_trybuny", P3(u, w_tyl - .3, H - .5), ea, UP, eb, szer, .5, .32)       # nadproże
@@ -644,6 +659,12 @@ def garaze(S, nazwa, v0, v1, w_przod, w_tyl, szer=3.4, H=3.2, zamkniete=(2, 7, 1
         S.box(g, "st_skrzynka", c + ea * .2 + UP * .91, ea, UP, eb, .6, .3, .35)
         S.box(g, "st_skrzynka", c + ea * (szer - 1.5) + eb * .05, ea, UP, eb, .7, .9, .5)           # wózek narzędziowy
         S.rura(g, "st_opona", c + ea * 1.2 + eb * 1.4 + UP * .34, c + ea * 1.32 + eb * 1.4 + UP * .34, .34, seg=12, kapsle=True)
+        # motor w boksie: środek boksu, 3,3 m od ściany w głębi, przodem do placu
+        i_m = len(ZUZEL_MOTORY)
+        if i_m < 5 * len(ZUZEL_DRUZYNY):
+            pm = P3(u + szer / 2, w_przod + 3.3, .06)
+            ZUZEL_MOTORY.append([round(float(pm[0]), 2), round(float(pm[2]), 2), round(float(eb[0]), 4), round(float(eb[2]), 4), .06,
+                                 ZUZEL_DRUZYNY[i_m // 5], zuzel_numery(i_m // 5)[i_m % 5]])
     return Polygon([tuple(L2(v, w)) for v, w in ((v0, w_przod), (v0 + n * szer, w_przod), (v0 + n * szer, w_tyl), (v0, w_tyl))]), n
 
 

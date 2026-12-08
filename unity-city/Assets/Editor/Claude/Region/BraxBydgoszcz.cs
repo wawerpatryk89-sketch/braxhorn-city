@@ -382,6 +382,8 @@ public static class BraxBydgoszcz
         int barier = Bezpiecznie(przedrostek + " bariery", () => Bariery(root, Swiat, punkty));
         int drzew = Bezpiecznie(przedrostek + " drzewa", () => Drzewa(root, Swiat, punkty));
         int modeli = Bezpiecznie(przedrostek + " modele właściciela", () => ModeleWlasciciela(root, Swiat, punkty));
+        // 9.12: motory żużlowe właściciela w boksach parku maszyn (punkty „zuzel_motory” — tylko plik osiedla ze stadionem)
+        Bezpiecznie(przedrostek + " żużel", () => BraxR1Zuzel.Postaw(root, Swiat, punkty));
         Bezpiecznie(przedrostek + " światła wnętrz", () => Swiatla(root, Swiat, punkty));
         int muzyk = Bezpiecznie(przedrostek + " muzyka", () => Muzyka(root, Swiat, punkty, maty, katalogSiatek));
         // 24.11 doba (noc i dzień): klosze latarni Rynku i lampy osiedla świecą nocą (BraxLampyNoc; poziom z BraxObrazRejonu)
@@ -531,10 +533,13 @@ public static class BraxBydgoszcz
                 !float.TryParse(pola[4], fs, ci, out float kx) || !float.TryParse(pola[5], fs, ci, out float kz)) continue;
             // 7. pole (opcjonalne): wysokość w metrach — figura linoskoczka na linie nad Brdą (rynek_punkty.json)
             float y = pola.Length > 6 && float.TryParse(pola[6], fs, ci, out float yy) ? yy : 0f;
+            // 8. pole (opcjonalne, 9.12 — właściciel: „ten posąg… co wisi, to trochę większego bym zrobił, bo mało słabo
+            // widoczny jest”): skala figury; stopy i tak stają na linie (niżej)
+            float skalaM = pola.Length > 7 && float.TryParse(pola[7], fs, ci, out float sk) && sk > .1f ? Mathf.Clamp(sk, .25f, 4f) : 1f;
             var m = BraxMiastoAssety.Jest(paczka) ? BraxMiastoAssety.Model(paczka, plik) : null;
             if (!m) { BraxRegion.Note("Bydgoszcz: brak paczki " + paczka + "/" + plik + " — miejsce bez modelu"); continue; }
             float yaw = Mathf.Atan2(-kz, kx) * Mathf.Rad2Deg;
-            var o = BraxMiastoAssety.Postaw(root, m, "Bydgoszcz: model właściciela · " + plik, swiat(x, y, z), yaw, 1f, true, true);
+            var o = BraxMiastoAssety.Postaw(root, m, "Bydgoszcz: model właściciela · " + plik, swiat(x, y, z), yaw, skalaM, true, true);
             if (!o) continue;
             if (y > 0f)                       // 2.12 (właściciel 01:56: „wisi za wysoko”): stopy figury na linie, bez względu na punkt zerowy modelu
             {

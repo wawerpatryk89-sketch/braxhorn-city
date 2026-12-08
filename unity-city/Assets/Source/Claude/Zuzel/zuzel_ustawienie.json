@@ -1,0 +1,176 @@
+{
+ "kola": {
+  "przod": {
+   "opona": "2.75-23",
+   "promien": 0.3475
+  },
+  "tyl": {
+   "opona": "3.75-19",
+   "promien": 0.3231
+  }
+ },
+ "druzyny": [
+  "czerwony",
+  "niebieski",
+  "zielony",
+  "zolty"
+ ],
+ "motory": {
+  "zolty": {
+   "plik_wlasciciela": "Meshy_AI_Braxhorn_City_89_Motocross_Bike_20261208_texture_remesh_tri.glb",
+   "os_przod": [
+    -0.7347,
+    -0.3928,
+    -0.0682
+   ],
+   "kierunek_osi_przod": [
+    -0.5679,
+    0.0,
+    0.8231
+   ],
+   "os_tyl": [
+    0.8307,
+    -0.2705,
+    0.0002
+   ],
+   "skret_stopnie": 34.6,
+   "promien_przod": 0.3475,
+   "promien_tyl": 0.3231,
+   "pochylenie_stopnie": 5.35,
+   "grunt_tyl": [
+    0.8307,
+    -0.5936
+   ],
+   "tablica": [
+    -0.4828,
+    0.265,
+    -0.1313
+   ],
+   "numery": [
+    13,
+    14,
+    15,
+    16,
+    20
+   ],
+   "kask": "pomaranczowy"
+  },
+  "niebieski": {
+   "plik_wlasciciela": "Meshy_AI_Braxhorn_City_Blue_Racer_20261208_texture_remesh_tri.glb",
+   "os_przod": [
+    -0.7208,
+    -0.3815,
+    -0.0326
+   ],
+   "kierunek_osi_przod": [
+    -0.6272,
+    0.0,
+    0.7789
+   ],
+   "os_tyl": [
+    0.8341,
+    -0.2683,
+    -0.0122
+   ],
+   "skret_stopnie": 38.8,
+   "promien_przod": 0.3475,
+   "promien_tyl": 0.3231,
+   "pochylenie_stopnie": 5.06,
+   "grunt_tyl": [
+    0.8341,
+    -0.5914
+   ],
+   "tablica": [
+    -0.5526,
+    0.265,
+    -0.0705
+   ],
+   "numery": [
+    5,
+    6,
+    7,
+    8,
+    18
+   ],
+   "kask": "niebieski"
+  },
+  "czerwony": {
+   "plik_wlasciciela": "Meshy_AI_Braxhorn_City_Racer_20261208_texture_remesh_tri.glb",
+   "os_przod": [
+    -0.7698,
+    -0.3839,
+    -0.091
+   ],
+   "kierunek_osi_przod": [
+    -0.7177,
+    0.0,
+    0.6964
+   ],
+   "os_tyl": [
+    0.8419,
+    -0.2589,
+    -0.0075
+   ],
+   "skret_stopnie": 45.9,
+   "promien_przod": 0.3475,
+   "promien_tyl": 0.3231,
+   "pochylenie_stopnie": 5.3,
+   "grunt_tyl": [
+    0.8419,
+    -0.582
+   ],
+   "tablica": [
+    -0.5674,
+    0.265,
+    -0.1195
+   ],
+   "numery": [
+    1,
+    2,
+    3,
+    4,
+    17
+   ],
+   "kask": "czerwony"
+  },
+  "zielony": {
+   "plik_wlasciciela": "Meshy_AI_Braxhorn_City_Racer_20261208_texture_remesh_tri__1_.glb",
+   "os_przod": [
+    -0.7223,
+    -0.3938,
+    -0.0364
+   ],
+   "kierunek_osi_przod": [
+    -0.5653,
+    0.0,
+    0.8249
+   ],
+   "os_tyl": [
+    0.8166,
+    -0.26,
+    -0.0124
+   ],
+   "skret_stopnie": 34.4,
+   "promien_przod": 0.3475,
+   "promien_tyl": 0.3231,
+   "pochylenie_stopnie": 5.87,
+   "grunt_tyl": [
+    0.8166,
+    -0.5831
+   ],
+   "tablica": [
+    -0.4994,
+    0.265,
+    -0.1383
+   ],
+   "numery": [
+    9,
+    10,
+    11,
+    12,
+    19
+   ],
+   "kask": "zielony"
+  }
+ }
+}
