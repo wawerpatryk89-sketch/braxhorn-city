@@ -2746,9 +2746,9 @@ public static class BraxChampionsPuls
         // owner's pack, staged in CI (BraxChampionsPulsEfekty.SetZBalkonu: streamed, Vorbis 0.3, its beat map drives the
         // lights); without the pack (no KLUCZ) the hall's old loop
         // 8.12 (owner 21:12 "Tu masz muzykę, którą musimy dać do pulsa ... za każdym razem jak się wejdzie, to leci inna";
-        // "wejście i wyjście, przełącza muzykę. Ale jest wszystko razem zapętlone"): his tracks and the balcony's set IN TURN -
-        // every entry into the hall the next one, at a track's end the next one, the list round and round
-        // (BraxChampionsPulsPlaylista); the first one is what the hall is built with
+        // "wejście i wyjście, przełącza muzykę. Ale jest wszystko razem zapętlone"; 21:33 "set ma być pierwszy, tak jak był"):
+        // the balcony's set first, then his tracks, IN TURN - a game starts with the set, every later entry into the hall the
+        // next one, at a track's end the next one, the list round and round (BraxChampionsPulsPlaylista)
         var lista = BraxChampionsPulsEfekty.Playlista();
         mapaSetu = lista.Count > 0 ? lista[0].mapa : null;
         var klip = lista.Count > 0 ? lista[0].klip : null;

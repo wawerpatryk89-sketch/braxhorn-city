@@ -70,9 +70,9 @@ class Paczka(unittest.TestCase):
         self.assertEqual([u["plik"] for u in lista["utwory"]], [u + ".mp3" for u in UTWORY[:4]])
         self.assertFalse(any("hysteria" in f for f in staged), staged)
         self.assertEqual(len(staged), 9)
-        # the hall's list: his four short tracks, then the set from R1's balcony (the one the hall had)
+        # the hall's list (21:33 "Nie, set ma być pierwszy, tak jak był"): the set from R1's balcony FIRST, then his four
         i, j = EF.index("foreach (var u in l.utwory)"), EF.index("var set = SetZBalkonu(out var mapa);")
-        self.assertLess(i, j)
+        self.assertLess(j, i)
         self.assertIn("if (set) wynik.Add(new Utwor { klip = set,", EF)
 
     def test_w_ci_poza_gitem(self):
@@ -90,9 +90,9 @@ class Playlista(unittest.TestCase):
         self.assertIn('public const string MuzykaDir = "Assets/Source/Prywatne/Miasto/puls_muzyka/";', EF)
         self.assertIn("st.loadType = AudioClipLoadType.Streaming; st.compressionFormat = AudioCompressionFormat.Vorbis; st.quality = .3f;", EF)
         self.assertIn('[Serializable] class UtworListy { public string plik, mapa, tytul; public float bpm, sekundy; }', EF)
-        # his tracks first, then the balcony's set (the music the hall had) - nothing taken away
+        # the balcony's set (the music the hall had) first, then his tracks - nothing taken away
         i, j = EF.index("foreach (var u in l.utwory)"), EF.index("var set = SetZBalkonu(out var mapa);")
-        self.assertLess(i, j)
+        self.assertLess(j, i)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA: brak muzyki właściciela', EF)
 
     def test_podpieta_do_muzyki_sali(self):
@@ -102,10 +102,14 @@ class Playlista(unittest.TestCase):
         self.assertLess(PULS.index("var mz = g.gameObject.AddComponent<BraxClaudeMuzyka>();"), PULS.index("var pl = g.gameObject.AddComponent<BraxChampionsPulsPlaylista>();"))
 
     def test_zasady_odtwarzania(self):
-        self.assertIn("if (teraz && !wSrodku && !pierwszy) Ustaw(Nastepny(), true);", RT)                # every entry: the next
+        self.assertIn("if (teraz && !wSrodku && !pierwszy && slyszany) Ustaw(Nastepny(), true);", RT)   # every later entry: the next
+        self.assertIn("if (teraz) slyszany = true;", RT)
+        self.assertIn("slyszany = wSrodku;", RT)                                                          # changed outside: still to hear
+        self.assertIn("bool juz = slyszany; Ustaw(biezacy, false); slyszany = juz;", RT)
         self.assertIn("int Nastepny() => (biezacy + 1) % utwory.Length;", RT)                             # round and round
         self.assertIn("if (t >= L - .15f || t + 5f < ostatniCzas) { Ustaw(Nastepny(), true); return; }", RT)   # the end: the next
-        self.assertIn("if (biezacy < 0) biezacy = (PlayerPrefs.GetInt(Klucz, -1) + 1) % n;", RT)        # a new game: the next
+        self.assertIn("if (biezacy < 0) { biezacy = 0; slyszany = false; }", RT)                         # a game starts with the set
+        self.assertNotIn("PlayerPrefs", RT)
         self.assertIn("swiatla.mapa = mapyUtworow[biezacy];", RT)
         self.assertIn("src.Stop(); src.clip = klip; src.time = 0f;", RT)
         self.assertIn("ostatniCzas = 0f;", RT)                                                            # no second switch
@@ -114,25 +118,34 @@ class Playlista(unittest.TestCase):
         self.assertRegex(meta, r"guid: [0-9a-f]{32}")
 
     def test_symulacja(self):
-        """the component's rules walked: 6 tracks (5 his + the set), Brax goes in, out, in; the tracks end"""
-        n, biez, w_srodku, pierwszy, ostatni = 5, -1, False, True, 0.0      # 8.12 21:28: 4 his short tracks + the balcony's set
-        zapis = 2                                                   # PlayerPrefs: the last game ended on track 3
-        biez = (zapis + 1) % n
-        slyszane = [biez]
+        """the component's rules walked (21:33 "set ma być pierwszy, tak jak był"): 5 tracks - 0 the balcony's set, 1-4 his;
+        Brax comes from outside, goes in, out, in; tracks end"""
+        n = 5
+        st = {"biez": -1, "slysz": False, "w": False, "pierwszy": True, "ostatni": 0.0}
+        grane = []
 
         def ustaw(i):
-            nonlocal biez, ostatni
-            biez = i % n; ostatni = 0.0; slyszane.append(biez)
-        # (inside?, the source's time, the clip's length)
-        kroki = [(False, 10, 300), (True, 11, 300), (True, 100, 300), (False, 150, 300), (False, 160, 300), (True, 161, 300),
-                 (True, 299.9, 300), (True, 3, 240), (True, 239.9, 240), (True, 1, 3745)]
-        for wewn, t, L in kroki:
-            if wewn and not w_srodku and not pierwszy: ustaw(biez + 1)
-            w_srodku, pierwszy = wewn, False
-            if t >= L - .15 or t + 5 < ostatni: ustaw(biez + 1); continue
-            ostatni = t
-        self.assertEqual(slyszane, [3, 4, 0, 1, 2])                 # start, entry, entry, end, end - each a different track
-        self.assertEqual(len(set(slyszane)), len(slyszane))
+            st["biez"] = i % n; st["ostatni"] = 0.0; st["slysz"] = st["w"]; grane.append(st["biez"])
+
+        if st["biez"] < 0: st["biez"], st["slysz"] = 0, False
+        juz = st["slysz"]; ustaw(st["biez"]); st["slysz"] = juz
+
+        def krok(wewn, t, L):
+            if wewn and not st["w"] and not st["pierwszy"] and st["slysz"]: ustaw(st["biez"] + 1)
+            st["w"], st["pierwszy"] = wewn, False
+            if wewn: st["slysz"] = True
+            if t >= L - .15 or t + 5 < st["ostatni"]: ustaw(st["biez"] + 1); return
+            st["ostatni"] = t
+        for k in [(False, 10, 4260), (True, 11, 4260), (True, 100, 4260), (False, 150, 4260), (True, 151, 4260),   # in, out, in
+                  (True, 372.2, 372.3), (False, 5, 323), (False, 322.9, 323), (True, 1, 239)]:                       # an end inside; one outside
+            krok(*k)
+        # the set at the start and on the first entry; the second entry his first track; its end the next; outside the
+        # next track ended unheard, so walking in plays the one that started then (3), not a skip
+        self.assertEqual(grane, [0, 1, 2, 3])
+        self.assertEqual(st["biez"], 3)
+        # and round: after the last, the set again
+        st["biez"] = 4; st["w"] = True; krok(True, 239.0, 239.1)
+        self.assertEqual(grane[-1], 0)
 
 
 class MapaUderzen(unittest.TestCase):

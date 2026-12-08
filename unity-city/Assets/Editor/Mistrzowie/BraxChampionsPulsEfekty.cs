@@ -203,11 +203,14 @@ public static class BraxChampionsPulsEfekty
         return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
     }
 
-    /// <summary>The hall's playlist: his tracks in the list's order, then the set from R1's balcony (the music the hall had);
-    /// empty = neither pack (the caller plays the old loop).</summary>
+    /// <summary>The hall's playlist: FIRST the set from R1's balcony (owner 21:33 "set ma być pierwszy, tak jak był" - the music
+    /// the hall had, the one a game starts with), then his tracks in the list's order; empty = neither pack (the caller plays
+    /// the old loop).</summary>
     public static List<Utwor> Playlista()
     {
         var wynik = new List<Utwor>(); UtworowWlasciciela = 0;
+        var set = SetZBalkonu(out var mapa);
+        if (set) wynik.Add(new Utwor { klip = set, tytul = "DJ Kris & Pablo de Silva - Chomętowo Club Mix 2003 (CD1, set z balkonu Starego Rynku)", bpm = SetDjBpm, mapa = mapa });
         if (System.IO.File.Exists(MuzykaLista))
         {
             Lista l = null;
@@ -224,8 +227,6 @@ public static class BraxChampionsPulsEfekty
                 }
         }
         else BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA: brak muzyki właściciela (" + MuzykaLista + ", paczka braxhorn-mistrzowie-puls-muzyka-20261208)");
-        var set = SetZBalkonu(out var mapa);
-        if (set) wynik.Add(new Utwor { klip = set, tytul = "DJ Kris & Pablo de Silva - Chomętowo Club Mix 2003 (CD1, set z balkonu Starego Rynku)", bpm = SetDjBpm, mapa = mapa });
         Debug.Log("MISTRZOWIE_PULS_PLAYLISTA utwory=" + wynik.Count + " wlasciciela=" + UtworowWlasciciela + " set_z_balkonu=" + (set ? 1 : 0) + " [" + string.Join("; ", wynik.ConvertAll(u => u.tytul + " (" + (u.klip ? u.klip.length.ToString("F0") : "?") + " s, " + u.bpm.ToString("F1") + " BPM, uderzeń " + (u.mapa != null ? u.mapa.Length : 0) + ")")) + "]");
         return wynik;
     }
