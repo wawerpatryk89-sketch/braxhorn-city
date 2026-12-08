@@ -1,0 +1,34 @@
+{
+ "source": "właściciel 8.12.2026 21:12: „Tu masz muzykę, którą musimy dać do pulsa. Wszystko ma być zapętlone, ale żeby nie leciała tylko jedna muzyka zawsze … za każdym razem jak się wejdzie, to leci inna” / „Jak powiedzmy wejście i wyjście, przełącza muzykę. Ale jest wszystko razem zapętlone” — 5 utworów MP3 (Dj Stone x3, Dj Rally & Dj Crash, HYSTERIA Chomentowo 2003, 82 min) + mapy uderzeń + lista",
+ "target": "Assets/Source/Prywatne/Miasto/puls_muzyka (install_owner_media.py; BraxChampionsPulsEfekty.Playlista)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "f4e629ffe20135633dbacaf83116fb91a214a6399069aceaeb0b8f3f553908a5",
+ "cmsSha256": "57dc3f69c7ad4bd9d62103182994aa01f9a3d695bb12a3ecd2e500254ba8c341",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 94371840,
+   "sha256": "fde5fb012d4d0f1f747e11b13702273ffc2492407e6da26109a0c2895de51fc9"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 23900741,
+   "sha256": "8c4e4630a806e360ea9164bd0ad5a5b12fbfa2b10923e451d24794f80c5678bd"
+  }
+ ],
+ "files": {
+  "muzyka/dj_rally_dj_crash_technologic_style.json": "440c5b4edd06d92db0be1f94ed047751c0744a3cacce308d31d0e367e8cfe6e1",
+  "muzyka/dj_rally_dj_crash_technologic_style.mp3": "7440e56e0b12a4bc0bbea5345d0a41756456cc0fe9944353a28f689181bfbccd",
+  "muzyka/dj_stone_let_the_music_move_your_soul.json": "119acb996b4d63bfc81dccb7e9592b19d3492e8ab0d421d45508620b9013e2c4",
+  "muzyka/dj_stone_let_the_music_move_your_soul.mp3": "de6b4b343d10bcd4fbef5f000264c2df82f4f705f64c903e896bd10d82ae98f3",
+  "muzyka/dj_stone_music_dont_stop.json": "aa884bc11169fe8a716488c003e7ebe9cf070253437cad94176e233b9b7183cc",
+  "muzyka/dj_stone_music_dont_stop.mp3": "e3bcd4106ae3b92ccb3da8ea6a9f7772815940cf060cc26141f402f4aede57e2",
+  "muzyka/dj_stone_unbelievable.json": "171ee08b09d89ce54be024630a886d2f878bcd4bfe27952cb17908962caf0aa1",
+  "muzyka/dj_stone_unbelievable.mp3": "20ca5dcc4acb1c2b604afebfef4ff3e178f8ab20e06505854c8aed651018227a",
+  "muzyka/hysteria_bydgoszcz_team_chomentowo_2003.json": "bacc027a11eb9db5f4db451eca17ca06f3f488e8402a338e08e6c833288673cf",
+  "muzyka/hysteria_bydgoszcz_team_chomentowo_2003.mp3": "87e28194c0390dd8043e3adb9ad986750b291b4f763aeac76ca9b457f8ab876b",
+  "muzyka/lista.json": "44af76de771dc81fa5babf73c79a7c4f597b8ba3297a67461a7413a60284f1c5",
+  "oryginal/zrodlo.txt": "2164eb9e68db7ff878b7edfa6c43cdce424ef7e2722e3a241403dbb40efd9929"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

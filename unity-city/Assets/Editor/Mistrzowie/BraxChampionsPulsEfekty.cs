@@ -174,6 +174,62 @@ public static class BraxChampionsPulsEfekty
         return clip;
     }
 
+    // ---------------------------------------------------------------- HIS MUSIC, IN TURN
+    /// <summary>8.12 (owner 21:12: "Tu masz muzykę, którą musimy dać do pulsa. Wszystko ma być zapętlone, ale żeby nie leciała
+    /// tylko jedna muzyka zawsze ... za każdym razem jak się wejdzie, to leci inna"; "Jak powiedzmy wejście i wyjście, przełącza
+    /// muzykę. Ale jest wszystko razem zapętlone"): his tracks (the encrypted pack braxhorn-mistrzowie-puls-muzyka-20261208,
+    /// staged by install_owner_media.py), each with its kick drums' map (unity-tools/mistrzowie/puls/mapa_uderzen.py).</summary>
+    public const string MuzykaDir = "Assets/Source/Prywatne/Miasto/puls_muzyka/";
+    public const string MuzykaLista = MuzykaDir + "lista.json";
+    public static int UtworowWlasciciela;
+    [Serializable] class UtworListy { public string plik, mapa, tytul; public float bpm, sekundy; }
+    [Serializable] class Lista { public UtworListy[] utwory; }
+    public struct Utwor { public AudioClip klip; public string tytul; public float bpm; public float[] mapa; }
+
+    /// <summary>A long track as the balcony's set: streamed from the file (a phone keeps no hour in RAM), Vorbis 0.3, loaded
+    /// in the background.</summary>
+    static AudioClip Strumien(string path)
+    {
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+        if (AssetImporter.GetAtPath(path) is AudioImporter imp)
+        {
+            var st = imp.defaultSampleSettings;
+            if (st.loadType != AudioClipLoadType.Streaming || st.compressionFormat != AudioCompressionFormat.Vorbis || Mathf.Abs(st.quality - .3f) > .01f || !imp.loadInBackground)
+            {
+                st.loadType = AudioClipLoadType.Streaming; st.compressionFormat = AudioCompressionFormat.Vorbis; st.quality = .3f;
+                imp.defaultSampleSettings = st; imp.loadInBackground = true; imp.SaveAndReimport();
+            }
+        }
+        return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+    }
+
+    /// <summary>The hall's playlist: his tracks in the list's order, then the set from R1's balcony (the music the hall had);
+    /// empty = neither pack (the caller plays the old loop).</summary>
+    public static List<Utwor> Playlista()
+    {
+        var wynik = new List<Utwor>(); UtworowWlasciciela = 0;
+        if (System.IO.File.Exists(MuzykaLista))
+        {
+            Lista l = null;
+            try { l = JsonUtility.FromJson<Lista>(System.IO.File.ReadAllText(MuzykaLista)); }
+            catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA_LISTA: " + ex.Message); }
+            if (l != null && l.utwory != null)
+                foreach (var u in l.utwory)
+                {
+                    if (u == null || string.IsNullOrEmpty(u.plik)) continue;
+                    var klip = System.IO.File.Exists(MuzykaDir + u.plik) ? Strumien(MuzykaDir + u.plik) : null;
+                    if (!klip) { BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA: " + MuzykaDir + u.plik + " się nie wczytał"); continue; }
+                    wynik.Add(new Utwor { klip = klip, tytul = u.tytul, bpm = u.bpm > 0f ? u.bpm : SetDjBpm, mapa = MapaUderzen(MuzykaDir + u.mapa) });
+                    UtworowWlasciciela++;
+                }
+        }
+        else BraxBuildQuality.Warn("DO POPRAWKI PULS_MUZYKA: brak muzyki właściciela (" + MuzykaLista + ", paczka braxhorn-mistrzowie-puls-muzyka-20261208)");
+        var set = SetZBalkonu(out var mapa);
+        if (set) wynik.Add(new Utwor { klip = set, tytul = "DJ Kris & Pablo de Silva - Chomętowo Club Mix 2003 (CD1, set z balkonu Starego Rynku)", bpm = SetDjBpm, mapa = mapa });
+        Debug.Log("MISTRZOWIE_PULS_PLAYLISTA utwory=" + wynik.Count + " wlasciciela=" + UtworowWlasciciela + " set_z_balkonu=" + (set ? 1 : 0) + " [" + string.Join("; ", wynik.ConvertAll(u => u.tytul + " (" + (u.klip ? u.klip.length.ToString("F0") : "?") + " s, " + u.bpm.ToString("F1") + " BPM, uderzeń " + (u.mapa != null ? u.mapa.Length : 0) + ")")) + "]");
+        return wynik;
+    }
+
     /// <summary>The kick drums' times from {"bpm":..., "uderzenia":[t0, t1, ...]} (s from the set's start) or null - R1's
     /// BraxBydgoszcz.MapaUderzen.</summary>
     public static float[] MapaUderzen(string p)

@@ -40,6 +40,9 @@ assety od właściciela pakować od razu):
                                                         the DJ console's front, the stage's wall, the bars' back wall)
                                                         -> Assets/Source/Mistrzowie/PulsWlasciciel/grafiki/
                                                         (mural_konsola_dj.png, mural_scena.png, mural_bar.png)
+  unity-city/Prywatne/braxhorn-mistrzowie-puls-muzyka-20261208/ his music for PULS (8.12 21:12: five tracks, each with its
+                                                        kick drums' map, and the playlist) -> Assets/Source/Prywatne/Miasto/
+                                                        puls_muzyka/ (outside Git; BraxChampionsPulsEfekty.Playlista)
 
 Each pack: tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (the owner's CI transfer certificate "Braxhorn camp
 input transfer", release oboz-transfer-key-41749904696) -> parts <= 90 MB with SHA-256 in manifest.json. The private key
@@ -81,6 +84,9 @@ PLAKATY = (("braxhorn-mistrzowie-lototo-20261116", "LototoWlasciciel", "the LOTO
            ("braxhorn-mistrzowie-salon-plakaty-20261130", "SalonWlasciciel", "no poster in the hall, no billboard on the street"),
            # 1.12 16:56: his pictures for the discotheque PULS - the mural on the DJ console's front (puls/grafiki_wlasciciela.py)
            ("braxhorn-mistrzowie-puls-grafiki-20261201", "PulsWlasciciel", "the DJ's console, the stage's wall and the bars have no murals"))
+# 8.12 21:12 (owner: "Tu masz muzykę, którą musimy dać do pulsa"): his tracks for the discotheque, played in turn
+PULS_MUZYKA = "braxhorn-mistrzowie-puls-muzyka-20261208"
+PULS_MUZYKA_DIR = ROOT / "unity-city/Assets/Source/Prywatne/Miasto/puls_muzyka"
 SA = ROOT / "unity-city/Assets/StreamingAssets/Mistrzowie"
 WIDEO = ROOT / "unity-city/Assets/StreamingAssets/BraxhornWideo"
 TELEWIZOR = ROOT / "unity-city/Assets/BraxhornWideo/BraxTelewizor.cs"
@@ -241,6 +247,17 @@ def main():
                 print("BRAX_PLAKATY_OK %s files=%d -> %s" % (name, n, (MISTRZOWIE_SRC / folder).relative_to(ROOT)))
             else:
                 print("BRAX_PLAKATY_MISSING " + name + " (" + without + ")")
+        # his music for PULS: every track, its beat map and the playlist, byte for byte (open_pack checked each SHA-256)
+        muz = open_pack(PULS_MUZYKA, tmp)
+        if muz:
+            n = 0
+            PULS_MUZYKA_DIR.mkdir(parents=True, exist_ok=True)
+            for f in sorted((muz / "muzyka").glob("*")):
+                if f.is_file():
+                    shutil.copy2(f, PULS_MUZYKA_DIR / f.name); n += 1
+            print("BRAX_PULS_MUZYKA_OK files=%d -> %s" % (n, PULS_MUZYKA_DIR.relative_to(ROOT)))
+        else:
+            print("BRAX_PULS_MUZYKA_MISSING " + PULS_MUZYKA + " (PULS plays the set from R1's balcony alone)")
         ads = open_pack("mistrzowie-kino-reklamy-20261112", tmp)
         if ads:
             (SA / "Kino").mkdir(parents=True, exist_ok=True)

@@ -46,7 +46,10 @@ class PulsMuzyka(unittest.TestCase):
             self.assertIn(t, imp)
         self.assertIn('j.IndexOf("\\"uderzenia\\"", StringComparison.Ordinal)', EF)
         nag = SRC[SRC.index("static void Naglosnienie("):SRC.index("static void Stos(")]
-        self.assertIn("var klip = BraxChampionsPulsEfekty.SetZBalkonu(out mapaSetu);", nag)
+        # 8.12 (owner 21:12 "Tu masz muzykę, którą musimy dać do pulsa ... za każdym razem jak się wejdzie, to leci inna"): the
+        # set stays in the hall's list, after his tracks (test_puls_muzyka_playlista_20261208)
+        self.assertIn("var lista = BraxChampionsPulsEfekty.Playlista();", nag)
+        self.assertIn("var set = SetZBalkonu(out var mapa);", EF)
         self.assertIn("if (!klip && File.Exists(MuzykaPlik))", nag)                 # without the pack: the old loop
         self.assertIn("muzykaSali = g.gameObject;", nag)
         self.assertIn("mz.utwor = klip;", nag)

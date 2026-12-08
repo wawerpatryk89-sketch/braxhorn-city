@@ -2689,7 +2689,7 @@ public static class BraxChampionsPuls
     static readonly List<int> pasma = new List<int>();
     static readonly List<Vector3> zrodla = new List<Vector3>();
     static readonly Dictionary<string, (Mesh mesh, Material mat)[]> stozki = new Dictionary<string, (Mesh mesh, Material mat)[]>();
-    public static int Kolumn, Membran;
+    public static int Kolumn, Membran, Utworow;
     /// <summary>The hall is built at 1.5 x (Skala): its PA too - the mains x 1.8 (they hang 8-11.5 m up in a hall 36 m
     /// wide), the stacks x 1.5, the fills x 1.25 (3-4.6 m over the floor).</summary>
     public const float SkalaGlownej = 1.8f, SkalaStosu = 1.5f, SkalaWypelnien = 1.25f;
@@ -2745,8 +2745,13 @@ public static class BraxChampionsPuls
         // 04:04 "W miasto R1 na Starym Rynku na balkonie jest set. Puść go w tej dyskotece") the SET from R1's balcony - the
         // owner's pack, staged in CI (BraxChampionsPulsEfekty.SetZBalkonu: streamed, Vorbis 0.3, its beat map drives the
         // lights); without the pack (no KLUCZ) the hall's old loop
-        mapaSetu = null;
-        var klip = BraxChampionsPulsEfekty.SetZBalkonu(out mapaSetu);
+        // 8.12 (owner 21:12 "Tu masz muzykę, którą musimy dać do pulsa ... za każdym razem jak się wejdzie, to leci inna";
+        // "wejście i wyjście, przełącza muzykę. Ale jest wszystko razem zapętlone"): his tracks and the balcony's set IN TURN -
+        // every entry into the hall the next one, at a track's end the next one, the list round and round
+        // (BraxChampionsPulsPlaylista); the first one is what the hall is built with
+        var lista = BraxChampionsPulsEfekty.Playlista();
+        mapaSetu = lista.Count > 0 ? lista[0].mapa : null;
+        var klip = lista.Count > 0 ? lista[0].klip : null;
         var g = new GameObject("PULS | muzyka (" + (klip ? "set z balkonu Starego Rynku R1" : "Industrial Pulse") + ") i membrany głośników").transform;
         g.SetParent(korzen, false); g.position = P(20f, 3f, 16.5f) * K;
         muzykaSali = g.gameObject;
@@ -2755,6 +2760,15 @@ public static class BraxChampionsPuls
         else if (!BraxChampionsPulsEfekty.ZSetu) BraxBuildQuality.Warn("DO POPRAWKI PULS_SET: brak paczki seta z balkonu (" + BraxChampionsPulsEfekty.SetDj + ") - gra Industrial Pulse");
         var mz = g.gameObject.AddComponent<BraxClaudeMuzyka>();
         mz.utwor = klip; mz.glosnosc = .55f; mz.wygaszenie = 3f;
+        if (lista.Count > 0)
+        {
+            var pl = g.gameObject.AddComponent<BraxChampionsPulsPlaylista>();
+            pl.muzyka = mz; pl.utwory = lista.Select(u => u.klip).ToArray(); pl.tytuly = lista.Select(u => u.tytul).ToArray(); pl.bpm = lista.Select(u => u.bpm).ToArray();
+            var mapy = new List<float>(); var od = new List<int>(); var ile = new List<int>();
+            foreach (var u in lista) { od.Add(mapy.Count); ile.Add(u.mapa != null ? u.mapa.Length : 0); if (u.mapa != null) mapy.AddRange(u.mapa); }
+            pl.mapy = mapy.ToArray(); pl.mapaOd = od.ToArray(); pl.mapaIle = ile.ToArray();
+            Utworow = lista.Count;
+        }
         Vector3 smin = new Vector3(PX(Wall), FFL0, PZ(Wall)) * K, smax = new Vector3(PX(PW - Wall), RoofB, PZ(PD - Wall)) * K;
         mz.wnetrze = new Bounds((smin + smax) * .5f, smax - smin);
         mz.glosniki = zrodla.Select(v => v * K).ToArray();
