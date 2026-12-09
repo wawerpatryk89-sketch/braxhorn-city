@@ -15,7 +15,7 @@ using U = BraxChampionsTablicaUklad;
 public static class KontekstTablicy
 {
     static float K => BraxClaudeOsiedle.K;
-    public const float TopX = -142f, TopZ = 888f, TopW = 9.6f, TopH = 4.8f, TopNad = 3.1f;        // BraxChampionsTorKladow (TopZ = TablicaZ)
+    public const float TopX = -142f, TopZ = 888f, TopW = 9.6f, TopH = 4.8f, TopNad = 5.1f;        // BraxChampionsTorKladow (TopZ = TablicaZ)
     public static readonly List<string[]>[] Przyklad =
     {
         new List<string[]>

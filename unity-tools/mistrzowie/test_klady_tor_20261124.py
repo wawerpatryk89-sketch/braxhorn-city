@@ -439,8 +439,8 @@ class Wyscig(unittest.TestCase):
             for c in t:
                 self.assertIn(c, znaki, t)
         self.assertIn('BraxChampionsTorCzas.Czas(kolejnosc[i].czas) + (kolejnosc[i].szac ? "*" : "")', WYSCIG)
-        # the screen faces the grandstand (north), its picture the right way round from there
-        self.assertIn("be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs),", TOR)
+        # the screen (9.12: the live big screen) faces the grandstand, turned 15 deg east, its picture the right way round
+        self.assertIn("be.QuadUV(ekran, P(hw, yb, .18f), P(hw, yt, .18f), P(-hw, yt, .18f), P(-hw, yb, .18f),", TOR)
 
 
 class LasyIBloto(unittest.TestCase):

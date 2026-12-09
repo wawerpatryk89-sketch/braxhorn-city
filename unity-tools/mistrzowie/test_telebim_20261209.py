@@ -67,5 +67,30 @@ class Telebim(unittest.TestCase):
         self.assertNotIn("PODGLAD_LED", (TOOLS / "tor_preview/TorMain.cs").read_text(encoding="utf-8"))
 
 
+
+class MiejsceIBrama(unittest.TestCase):
+    """13:54 "A ten telebim dobrze stoi? Tak żeby z trybu było widać? I z góry ... z poddasza?", "Czy on powinien pod skosem
+    bardziej stać?"; 13:55 "No i ta brama start też premium bardziej, nie?" - telebim obrócony o 15 st. na wschód (między trybunę
+    a taras VIP), oba ekrany 2 m wyżej (bramka nie zasłania ich z żadnego miejsca trybuny); bramka START/META z aluminiowej
+    kratownicy z banerem."""
+
+    def test_telebim_obrocony_i_wyzej(self):
+        self.assertIn("TablicaNad = 5f, TablicaObrot = 15f;", TOR)
+        self.assertIn("TopNad = 5.1f;", TOR)
+        self.assertIn("var obrot = Quaternion.Euler(0f, TablicaObrot, 0f);", TOR)
+        self.assertIn("b.Box(czern, P(0f, (yb + yt) * .5f, -.05f), new Vector3(TablicaW + .6f, TablicaH + .6f, .4f), obrot);", TOR)
+        # the banner wraps the beam (0.5 m) instead of hanging 1.1 m under it: below the beam the truss is see-through
+        self.assertIn("float bz0 = mz - half + a + .1f, bz1 = mz + half - a - .1f, by0 = yB0 - .05f, by1 = y1 + .05f;", TOR)
+
+    def test_brama_kratownica(self):
+        self.assertIn("static void BramaMety(BraxChampionsMeshBatch b, float my, float mz, float half)", TOR)
+        self.assertIn("BramaMety(b, my, mz, half);", TOR)
+        self.assertIn("const float a = .2f, rc = .025f, rb = .01f, Wys = 6f, Belka = .4f;", TOR)
+        self.assertIn("foreach (var d in c) b.Tube(stal, p0 + d, p1 + d, rc, 8);", TOR)               # the four chords
+        self.assertIn('SourceMaterial("tor_kladow_baner", "leather_white", .5f,', TOR)
+        self.assertNotIn("b.BoxMinMax(czern, MetaX - .45f, MetaX + .45f, my - .4f, my + 6.2f,", TOR)   # the black box towers gone
+
+
+
 if __name__ == "__main__":
     unittest.main()

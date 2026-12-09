@@ -1288,19 +1288,13 @@ public static class BraxChampionsTorKladow
                 W.Kolizja(new Vector3(fx, y + 4.5f, fz) * K, new Vector3(.14f, 9f, .14f) * K, Quaternion.identity);
             }
         }
-        // the START / META arch over the finish line: two black towers, a beam with BRAXHORN and the chequered band
+        // the START / META gantry over the finish line (9.12 11:58 the owner, of the black box arch: "tam gdzie start, to takie
+        // sztuczne wygląda, widać takie z kodu, nie?"; 13:55 "No i ta brama start też premium bardziej, nie?"): as at real
+        // races, an aluminium box truss - two towers and a beam across - the beam wrapped in a black banner: BRAXHORN and
+        // the chequered blocks on both its faces (BramaMety)
         int im = IndeksMety();
         float my = Tor(im, 0f), half = Szer * .5f + Pobocze + .8f, mz = o.z[im];
-        foreach (float sz in new[] { -1f, 1f }) { b.BoxMinMax(czern, MetaX - .45f, MetaX + .45f, my - .4f, my + 6.2f, mz + sz * half - .45f, mz + sz * half + .45f); W.Kolizja(new Vector3(MetaX, my + 2.9f, mz + sz * half) * K, new Vector3(.9f, 6.6f, .9f) * K, Quaternion.identity); }
-        b.BoxMinMax(czern, MetaX - .35f, MetaX + .35f, my + 5f, my + 6.2f, mz - half - .45f, mz + half + .45f);
-        for (int c = 0; c < 24; c++)
-            for (int rr = 0; rr < 2; rr++)
-            {
-                float zc = mz - half + .1f + c * (2f * half - .2f) / 24f;
-                b.BoxMinMax(((c + rr) % 2 == 0) ? biel : czern, MetaX - .37f, MetaX - .35f, my + 5.02f + rr * .25f, my + 5.27f + rr * .25f, zc, zc + (2f * half - .2f) / 24f);
-            }
-        BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN", new Vector3(MetaX - .36f, my + 5.62f, mz), -90f, .42f, .04f, .14f, 2f * half - 1f);
-        BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN", new Vector3(MetaX + .36f, my + 5.62f, mz), 90f, .42f, .04f, .14f, 2f * half - 1f);
+        BramaMety(b, my, mz, half);
         // the finish line itself: a white band across the track
         b.BoxMinMax(biel, MetaX - .25f, MetaX + .25f, my + .04f, my + .07f, mz - Szer * .5f, mz + Szer * .5f);
         // the start gate: a concrete pad (the five places behind the bars, the bars lying on it in front when no race is on)
@@ -1424,7 +1418,7 @@ public static class BraxChampionsTorKladow
         ("rancher", "bialy", "DAMIAN", 63, new Color(.92f, .92f, .9f), new Color(.75f, .06f, .05f), .9f, -2.2f),
     };
     public const float ParkX = -100f, ParkZ = 962f, ParkKrok = 4.5f;            // the riders' park in the paddock, by the start
-    public const float TablicaX = -118f, TablicaZ = 888f, TablicaW = 10f, TablicaH = 5f, TablicaNad = 3f;   // the LED board in the infield
+    public const float TablicaX = -118f, TablicaZ = 888f, TablicaW = 10f, TablicaH = 5f, TablicaNad = 5f, TablicaObrot = 15f;   // the big screen in the infield (9.12: raised 2 m, turned 15 deg east)
     public static int Rywali, Belek;
 
     // a part that moves (a gate bar): its own mesh about its hinge, nothing of it static
@@ -1485,20 +1479,26 @@ public static class BraxChampionsTorKladow
         BraxChampionsLetters3D.Text(b, zloto, czern, "PARK ZAWODNIKÓW", new Vector3((px0 + px1) * .5f, y + 1.75f, pz - .02f), 180f, .42f, .03f, .12f, px1 - px0 - 1.2f);
         // the LED board in the infield across the start straight, facing the grandstand and the paddock: a black frame on two
         // steel legs, the screen (192 x 96 LEDs, ~5 cm each) 3 cm in front of it
-        float gb = Grunt(TablicaX, TablicaZ), x0 = TablicaX - TablicaW * .5f, x1 = TablicaX + TablicaW * .5f, yb = gb + TablicaNad, yt = yb + TablicaH;
-        b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TablicaZ - .25f, TablicaZ + .15f);
-        foreach (float lx in new[] { TablicaX - 3f, TablicaX + 3f })
+        // (9.12 13:54 the owner: "A ten telebim dobrze stoi? Tak żeby z trybu było widać? I z góry ... z poddasza?", "Czy on
+        // powinien pod skosem bardziej stać?": turned 15 deg to the east - between the grandstand (12 deg west of its face) and
+        // the VIP terrace (40 deg east) - and raised 2 m with the TOP 10 board, so the finish gantry hides it from no seat)
+        float gb = Grunt(TablicaX, TablicaZ), yb = gb + TablicaNad, yt = yb + TablicaH;
+        var obrot = Quaternion.Euler(0f, TablicaObrot, 0f);
+        Vector3 P(float lx, float py, float lz) => new Vector3(TablicaX, py, TablicaZ) + obrot * new Vector3(lx, 0f, lz);
+        b.Box(czern, P(0f, (yb + yt) * .5f, -.05f), new Vector3(TablicaW + .6f, TablicaH + .6f, .4f), obrot);
+        foreach (float lx in new[] { -3f, 3f })
         {
-            b.Cylinder(stal, new Vector3(lx, gb - .4f, TablicaZ - .05f), .18f, TablicaNad + .2f, 12);
-            W.Kolizja(new Vector3(lx, gb + TablicaNad * .5f, TablicaZ - .05f) * K, new Vector3(.4f, TablicaNad + .4f, .4f) * K, Quaternion.identity);
+            b.Cylinder(stal, P(lx, gb - .4f, -.05f), .18f, TablicaNad + .2f, 12);
+            W.Kolizja(P(lx, gb + TablicaNad * .5f, -.05f) * K, new Vector3(.4f, TablicaNad + .4f, .4f) * K, obrot);
         }
-        W.Kolizja(new Vector3(TablicaX, (yb + yt) * .5f, TablicaZ - .05f) * K, new Vector3(TablicaW + .6f, TablicaH + .6f, .4f) * K, Quaternion.identity);
+        W.Kolizja(P(0f, (yb + yt) * .5f, -.05f) * K, new Vector3(TablicaW + .6f, TablicaH + .6f, .4f) * K, obrot);
         // (9.12 13:24 the owner: the pixel race board gone - its screen now the live big screen of the track's TV cameras,
         // BraxChampionsTelebimTor / BraxChampionsTelebim; the race's positions and times stay on the rider's screen)
         var ekran = BraxChampionsTelebimTor.MaterialEkranu();
-        var be = new BraxChampionsMeshBatch(); float zs = TablicaZ + .18f;
-        // seen from the north (looking south) its left is east: u 0 at x1
-        be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+        var be = new BraxChampionsMeshBatch();
+        // seen from its front (looking at it) its left is its east end: u 0 there
+        float hw = TablicaW * .5f;
+        be.QuadUV(ekran, P(hw, yb, .18f), P(hw, yt, .18f), P(-hw, yt, .18f), P(-hw, yb, .18f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
         var te = be.Build(g, "TOR DO KŁADÓW | telebim (ekran)", Folder, false, K);
         var ekrany = te.GetComponentsInChildren<MeshRenderer>(true); w.tablica = null;
         Trojkaty += be.Triangles;
@@ -1506,6 +1506,55 @@ public static class BraxChampionsTorKladow
         TablicaTop(g, b);
         Debug.Log("MISTRZOWIE_TOR_KLADOW_WYSCIG punkty=" + n + " meta=" + pr.sMety.ToString("F0") + "m rywale=" + Rywali + " belki=" + Belek + " " + string.Join(" | ", pr.doubles));
         return w;
+    }
+
+    // ---------------------------------------------------------------- the START / META gantry
+    /// <summary>The finish line's gantry (owner 9.12 11:58 / 13:55: the black box arch looked made by code - "premium bardziej"):
+    /// event truss as at real races - 40 cm square aluminium box truss (four 50 mm chords, 20 mm zigzag braces on every face):
+    /// two 6 m towers on steel base plates just past the shoulders, a beam across at 5.6-6 m on corner blocks; round the beam
+    /// a black banner (0.5 m), on both its faces BRAXHORN in the region's gold letters and a chequered block at each end.
+    /// See-through below the beam: it hides little of the big screens and the track behind it (from the grandstand's far
+    /// half the banner's strip may cross a screen). Its towers' colliders as the arch's were.</summary>
+    static void BramaMety(BraxChampionsMeshBatch b, float my, float mz, float half)
+    {
+        const float a = .2f, rc = .025f, rb = .01f, Wys = 6f, Belka = .4f;
+        float y0 = my - .02f, y1 = my + Wys, yB0 = y1 - Belka;
+        var baner = BraxChampionsFoundation.SourceMaterial("tor_kladow_baner", "leather_white", .5f, new Color(.05f, .05f, .055f));
+        // a truss: four chords from p0 to p1 (the square's half a, its sides along u and v), the zigzag braces on its 4 faces
+        void Kratownica(Vector3 p0, Vector3 p1, Vector3 u, Vector3 v)
+        {
+            var c = new[] { u * (a - rc) + v * (a - rc), u * (a - rc) - v * (a - rc), -u * (a - rc) - v * (a - rc), -u * (a - rc) + v * (a - rc) };
+            foreach (var d in c) b.Tube(stal, p0 + d, p1 + d, rc, 8);
+            float L = Vector3.Distance(p0, p1); int n = Mathf.Max(1, Mathf.RoundToInt(L / .5f)); var kier = (p1 - p0) / n;
+            for (int f = 0; f < 4; f++)
+            {
+                var e0 = c[f]; var e1 = c[(f + 1) % 4];
+                for (int k = 0; k < n; k++) b.Tube(stal, p0 + kier * k + (k % 2 == 0 ? e0 : e1), p0 + kier * (k + 1) + (k % 2 == 0 ? e1 : e0), rb, 5);
+            }
+        }
+        foreach (float sz in new[] { -1f, 1f })
+        {
+            float zt = mz + sz * half;
+            b.BoxMinMax(czern, MetaX - .45f, MetaX + .45f, my - .4f, my + .02f, zt - .45f, zt + .45f);                   // the base plate
+            Kratownica(new Vector3(MetaX, y0, zt), new Vector3(MetaX, yB0 - .02f, zt), Vector3.right, Vector3.forward);    // the tower
+            b.BoxMinMax(stal, MetaX - a - .02f, MetaX + a + .02f, yB0 - .02f, y1 + .02f, zt - a - .02f, zt + a + .02f);   // its corner block
+            W.Kolizja(new Vector3(MetaX, my + 2.9f, zt) * K, new Vector3(.5f, 6f, .5f) * K, Quaternion.identity);
+        }
+        Kratownica(new Vector3(MetaX, yB0 + a, mz - half + a + .02f), new Vector3(MetaX, yB0 + a, mz + half - a - .02f), Vector3.right, Vector3.up);   // the beam
+        // the banner wrapped round the beam (its two faces, 0.5 m: the beam's height and 5 cm over and under - not a sheet under
+        // it, which hid the big screens from half the grandstand): BRAXHORN in the middle, a chequered block at each end
+        float bz0 = mz - half + a + .1f, bz1 = mz + half - a - .1f, by0 = yB0 - .05f, by1 = y1 + .05f;
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            float xb = MetaX + sx * (a + .01f), xf = xb + sx * .004f;
+            b.BoxMinMax(baner, xb - .004f, xb + .004f, by0, by1, bz0, bz1);
+            foreach (float zk in new[] { bz0 + .05f, bz1 - .05f - 1.5f })                              // the chequered blocks, 1.5 m
+                for (int c = 0; c < 6; c++)
+                    for (int rr = 0; rr < 2; rr++)
+                        if ((c + rr) % 2 == 0)
+                            b.BoxMinMax(biel, Mathf.Min(xf, xf + sx * .002f), Mathf.Max(xf, xf + sx * .002f), by0 + .05f + rr * .2f, by0 + .05f + (rr + 1) * .2f, zk + c * .25f, zk + (c + 1) * .25f);
+            BraxChampionsLetters3D.Text(b, zloto, czern, "BRAXHORN", new Vector3(xf, by0 + .1f, mz), sx * 90f, .3f, .012f, .14f, bz1 - bz0 - 4f);
+        }
     }
 
     // ---------------------------------------------------------------- the TOP 10 board (owner 24.11 20:31 his pick "Tablica TOP
@@ -1516,7 +1565,7 @@ public static class BraxChampionsTorKladow
     // I dla tych trybun"): in the infield across the start straight from the grandstand, its twin with the race board - the
     // two screens either side of the finish line (x -130), 12 m off it each, facing the grandstand (north) as the race board
     // does, their middles level (3.1 m up: the race board's 3 + 5 / 2 = 5.5); seen from the stand and from the straight
-    public const float TopX = -142f, TopZ = TablicaZ, TopW = 9.6f, TopH = 4.8f, TopNad = 3.1f;
+    public const float TopX = -142f, TopZ = TablicaZ, TopW = 9.6f, TopH = 4.8f, TopNad = 5.1f;   // (9.12 13:54: 2 m higher with the big screen)
     static void TablicaTop(Transform g, BraxChampionsMeshBatch b)
     {
         float y = Grunt(TopX, TopZ), x0 = TopX - TopW * .5f, x1 = TopX + TopW * .5f, yb = y + TopNad, yt = yb + TopH;
