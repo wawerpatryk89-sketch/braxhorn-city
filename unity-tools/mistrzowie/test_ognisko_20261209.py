@@ -1,5 +1,6 @@
 """MIASTO MISTRZÓW — ognisko na zachodnim końcu plaży (właściciel 9.12.2026: z listy dla zachodniej plaży wybrał tylko
-„Ognisko z kłodami”; karta: „Krąg z kamieni, kłody do siedzenia, ogień wieczorem”). Bez siatkówki, bez lamp."""
+„Ognisko z kłodami”; karta: „Krąg z kamieni, kłody do siedzenia, ogień wieczorem”). Bez siatkówki, bez lamp. 17:26 ogień z jego
+GIFa (zaszyfrowana paczka), na próbę pali się też w dzień (17:36)."""
 import math
 import re
 import unittest
@@ -73,20 +74,47 @@ class Czesci(unittest.TestCase):
         self.assertIn('BraxChampionsMeshBatch.Collider(kolizje, "kłoda przy ognisku " + k, c, new Vector3(L, 2f * r, kl.szer * s), yaw);', OG)
         self.assertIn("foreach (float u in new[] { -.55f, .55f })", OG)                   # two to a log
 
-    def test_noca_ogien(self):
-        # the flames, the light and the glowing coals switched as the city's lamps (BraxChampionsLatarnie)
-        self.assertIn("pt.gameObject.SetActive(false); nocne.Add(pt.gameObject);", OG)
-        self.assertIn("nocne.Add(swiatlo);", OG)
-        self.assertIn("grupa.dzien = zarDzien; grupa.noc = zarNoc;", OG)
+    def test_ogien_wlasciciela(self):
+        # 17:26 "Zobacz, mam gifa, ogniska. Ognia się, coś z tego zrobisz?" - his flames, a flipbook, only from his encrypted pack
+        self.assertIn('public const string PaczkaOgnia = "braxhorn-mistrzowie-ognisko-20261209";', OG)
+        self.assertIn('public const string Klatki = BraxChampionsOgniskoTextureImport.Folder + "ogien/ogien_klatki.png";', OG)
+        self.assertIn('plomien.SetTexture("_Klatki", klatki);', OG)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PLAZA_OGNISKO_OGIEN: brak klatek ognia właściciela "', OG)   # no drawn fire instead
+        imp = (ED / "BraxChampionsOgniskoTextureImport.cs").read_text(encoding="utf-8")
+        self.assertIn('public const string Folder = "Assets/Source/Mistrzowie/OgniskoWlasciciel/";', imp)
+        self.assertIn("android.format = TextureImporterFormat.ASTC_5x5;", imp)
+        self.assertIn("t.wrapMode = UnityEngine.TextureWrapMode.Clamp;", imp)
+        self.assertRegex((ED / "BraxChampionsOgniskoTextureImport.cs.meta").read_text(), r"guid: [0-9a-f]{32}\nMonoImporter:")
+        inst = (ROOT / "unity-tools/mistrzowie/install_owner_media.py").read_text(encoding="utf-8")
+        self.assertIn('("braxhorn-mistrzowie-ognisko-20261209", "OgniskoWlasciciel",', inst)
+        self.assertIn("unity-city/Assets/Source/Mistrzowie/OgniskoWlasciciel/\n", (ROOT / ".gitignore").read_text(encoding="utf-8"))
+        import json
+        pack = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-ognisko-20261209"
+        man = json.loads((pack / "manifest.json").read_text())
+        self.assertEqual(sorted(man["files"]), ["ogien/ogien_klatki.png", "zrodlo/ognisko_animowane_do_gry.gif"])
+        for part in man["parts"]:
+            self.assertTrue((pack / part["name"]).exists())
+            self.assertNotEqual((pack / part["name"]).read_bytes()[:8], b"\x89PNG\r\n\x1a\n")        # encrypted, never in the clear
+        tool = (ROOT / "unity-tools/mistrzowie/ognisko/ogien_wlasciciela.py").read_text(encoding="utf-8")
+        self.assertIn("KOLUMNY, WIERSZE, KLATEK, FPS = 4, 3, 12, 10", tool)
+        self.assertIn("KADR = (68, 293, 0, 290)", tool)
+        self.assertIn("public const float OgienW = 1.52f, OgienH = 1.96f;", OG)          # 225 / 148, 290 / 148
+
+    def test_proba_w_dzien(self):
+        # 17:35-17:36 "później będzie się palił tylko w nocy ... dla próby teraz normalnie niech się pali też w dzień"
+        self.assertIn("public const bool TylkoNoca = false;", OG)
+        self.assertIn("if (TylkoNoca) { pt.gameObject.SetActive(false); nocne.Add(pt.gameObject); }", OG)
+        self.assertIn("Poloz(zar, TylkoNoca ? zarDzien : zarNoc, kam,", OG)
+        self.assertIn("if (grupa && TylkoNoca) { grupa.dzien = zarDzien; grupa.noc = zarNoc;", OG)
+        self.assertIn("nocne.Add(swiatlo);", OG)                                          # the light: at night
         self.assertIn("swiatlo.AddComponent<BraxChampionsOgniskoMigotanie>()", OG)
-        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PLAZA_OGNISKO', OG)
         self.assertIn('public const string ShaderOgnia = "Braxhorn/Ognisko";', OG)
 
     def test_shader_ognia(self):
         self.assertIn('Shader "Braxhorn/Ognisko"', SHADER)
-        for s in ("Blend One One", "ZWrite Off", "Cull Off", '"Queue"="Transparent"', "_Time.y"):
+        for s in ("Blend One OneMinusSrcAlpha", "ZWrite Off", "Cull Off", '"Queue"="Transparent"', "_Time.y", "sampler2D _Klatki;",
+                  "float3 prawo = float3(d.y, 0, -d.x);", "lerp(tex2D(_Klatki, Komorka(k0, uv)), tex2D(_Klatki, Komorka(k1, uv)), w)"):
             self.assertIn(s, SHADER)
-        self.assertNotIn("sampler2D", SHADER)                                              # no picture: worked out in the shader
         self.assertRegex((RT / "ChampionsOgnisko.shader.meta").read_text(), r"guid: [0-9a-f]{32}\nShaderImporter:")
 
     def test_migotanie(self):
@@ -107,7 +135,7 @@ class Podglad(unittest.TestCase):
             self.assertIn(linia, PLAZA); self.assertIn(linia, ctx)                          # copied line for line
         rb = (PB / "render_blender.py").read_text()
         self.assertIn("if slug == '@shader:Braxhorn/Ognisko':", rb)
-        self.assertIn("def plomien_obraz(", rb)
+        self.assertIn("PODGLAD_OGIEN", rb)
 
 
 if __name__ == "__main__":

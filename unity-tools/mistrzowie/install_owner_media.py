@@ -43,6 +43,10 @@ assety od właściciela pakować od razu):
   unity-city/Prywatne/braxhorn-mistrzowie-tablica-top-20261209/ his picture for the quad track's TOP 10 board (9.12 10:51: a
                                                         rider on a quad in a pine wood, the board's background) -> Assets/
                                                         Source/Mistrzowie/TablicaWlasciciel/grafiki/tlo_tablicy.png
+  unity-city/Prywatne/braxhorn-mistrzowie-ognisko-20261209/ his animated campfire (9.12 17:26: ognisko_animowane_do_gry.gif) - its
+                                                        flames keyed into a 4 x 3 flipbook -> Assets/Source/Mistrzowie/
+                                                        OgniskoWlasciciel/ogien/ogien_klatki.png (the beach fire); zrodlo/ (his
+                                                        GIF) stays in the pack
   unity-city/Prywatne/braxhorn-mistrzowie-puls-muzyka-20261208/ his music for PULS (8.12 21:12: five tracks, each with its
                                                         kick drums' map, and the playlist) -> Assets/Source/Prywatne/Miasto/
                                                         puls_muzyka/ (outside Git; BraxChampionsPulsEfekty.Playlista)
@@ -88,7 +92,9 @@ PLAKATY = (("braxhorn-mistrzowie-lototo-20261116", "LototoWlasciciel", "the LOTO
            # 1.12 16:56: his pictures for the discotheque PULS - the mural on the DJ console's front (puls/grafiki_wlasciciela.py)
            ("braxhorn-mistrzowie-puls-grafiki-20261201", "PulsWlasciciel", "the DJ's console, the stage's wall and the bars have no murals"),
            # 9.12 10:51: his picture for the quad track's TOP 10 board - its background (tablica_grafiki_wlasciciela.py)
-           ("braxhorn-mistrzowie-tablica-top-20261209", "TablicaWlasciciel", "the TOP 10 board has its dark ground without the picture"))
+           ("braxhorn-mistrzowie-tablica-top-20261209", "TablicaWlasciciel", "the TOP 10 board has its dark ground without the picture"),
+           # 9.12 17:26: his animated campfire - its flames as the beach fire's flipbook (ognisko/ogien_wlasciciela.py)
+           ("braxhorn-mistrzowie-ognisko-20261209", "OgniskoWlasciciel", "the beach fire has its wood, coals and light, no flames"))
 # 8.12 21:12 (owner: "Tu masz muzykę, którą musimy dać do pulsa"): his tracks for the discotheque, played in turn
 PULS_MUZYKA = "braxhorn-mistrzowie-puls-muzyka-20261208"
 PULS_MUZYKA_DIR = ROOT / "unity-city/Assets/Source/Prywatne/Miasto/puls_muzyka"

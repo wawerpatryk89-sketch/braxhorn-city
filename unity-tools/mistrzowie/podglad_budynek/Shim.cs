@@ -38,6 +38,7 @@ public class BraxSeat : MonoBehaviour { public string label = "SOFA"; public boo
 public class BraxDrzwiAutomatyczne : MonoBehaviour { public Transform skrzydloL, skrzydloP; public float przesuw = 1f, zasieg = 2.6f; public string nazwa = ""; }
 public class BraxChampionsLatarnie : MonoBehaviour { public Material dzien, noc; public Renderer[] klosze; }
 public class BraxChampionsOgniskoMigotanie : MonoBehaviour { public float moc, zasieg; }
+public static class BraxChampionsOgniskoTextureImport { public const string Folder = "Assets/Source/Mistrzowie/OgniskoWlasciciel/"; }
 public static class BraxChampionsRealSize { public static float Scale(string p) => p != null && p.Contains("sofa_02/") ? 1.22f : 1f; }   // as the game's
 // 9.12 the marina's rental office: the game's action point, the interior light's material settings, the BRAXHORN mark (1:1)
 public class BraxPunktAkcji : MonoBehaviour { public string id = "", etykieta = "AKCJA", odpowiedz = ""; public float promien = 1.7f; public Transform mowca; }
@@ -220,6 +221,13 @@ public static class BraxKatalog
         c.m.Box(czarny, p + r * (.30f / K) + Vector3.up * (.016f / K), new Vector3(.062f / K, .032f / K, .11f / K), q);
     }
 }
+namespace UnityEngine
+{
+    // 9.12 the beach fire's flipbook: a texture is its path here, the material's slot is the shader's own (render_blender.py)
+    public class Texture : Object { }
+    public class Texture2D : Texture { }
+    public static class MaterialTekstury { public static void SetTexture(this Material m, string n, Texture t) { } }
+}
 namespace UnityEditor
 {
     public enum StaticEditorFlags { None = 0, BatchingStatic = 4, OccludeeStatic = 16 }
@@ -229,6 +237,8 @@ namespace UnityEditor
         public static T LoadAssetAtPath<T>(string path) where T : class
         {
             if (typeof(T) == typeof(GameObject) && (path.EndsWith(".glb") || path.EndsWith(".gltf"))) return new GameObject(path) as T;
+            // 9.12 the beach fire's flipbook (the owner's fire): there when its sheet is staged (the preview's run only)
+            if (typeof(T) == typeof(UnityEngine.Texture2D) && System.IO.File.Exists(path)) return new UnityEngine.Texture2D { name = path } as T;
             // the city's own surfaces the foundation made before (BraxChampionsFoundation: paving = concrete_pavement_02 1.8,
             // the lawn = sparse_grass 2.0 brought to the lawn green by BraxChampionsGrass)
             if (typeof(T) == typeof(Material) && path.EndsWith("/Materials/paving.mat")) return new Material { name = "paving", slug = "concrete_pavement_02", tile = 1.8f, color = Color.white } as T;

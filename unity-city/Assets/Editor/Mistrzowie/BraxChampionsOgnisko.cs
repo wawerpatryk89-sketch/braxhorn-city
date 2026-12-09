@@ -13,9 +13,15 @@ using UnityEngine;
 ///    a teepee of Poly Haven's scanned Dry Branches in it (the three branches, twice, leaning in), the coals under it;
 ///  - four of Poly Haven's scanned Dead Tree Trunk (3.05 m, 0.28 m thick) on the sand round it, 2.7 m from its middle,
 ///    each a seat for two facing the fire (BraxSeat) with its collider;
-///  - BY NIGHT (BraxChampionsLatarnie, as the city's lamps): the fire burns - flames on three crossed planes (Braxhorn/Ognisko:
-///    a rising, flickering flame worked out in the shader, added light, no texture), the coals glowing and a warm light
-///    (11 m) that flickers (BraxChampionsOgniskoMigotanie). By day a fire laid and not lit: the wood, the dark coals.
+///  - 17:26 (owner: "Zobacz, mam gifa, ogniska. Ognia się, coś z tego zrobisz?"): THE FLAMES ARE HIS OWN FIRE - his animated
+///    GIF's flames (12 frames, 10 a second) keyed off his white ground into a flipbook (ognisko/ogien_wlasciciela.py, the
+///    encrypted pack braxhorn-mistrzowie-ognisko-20261209 -> OgniskoWlasciciel/ogien/ogien_klatki.png), played by Braxhorn/
+///    Ognisko on one quad turned to the camera, its foot on the teepee's middle, at his own scale (his stone ring = ours);
+///    without the pack: no flames, reported (DO POPRAWKI), never a drawn fire in their place;
+///  - the coals glowing and a warm light (11 m) that flickers (BraxChampionsOgniskoMigotanie) at night (BraxChampionsLatarnie);
+///  - 17:35-17:36 (owner: "później będzie się palił tylko w nocy ... ale dla próby teraz normalnie niech się pali też w dzień"):
+///    for the trial the fire burns day and night (TylkoNoca = false: the flames and the glowing coals always; the light at
+///    night); TylkoNoca = true puts the flames and the coals' glow back on the night's switch.
 /// Plan units (nominal metres) as the rest of the beach; one mesh per material.</summary>
 public static class BraxChampionsOgnisko
 {
@@ -23,7 +29,13 @@ public static class BraxChampionsOgnisko
     const string Folder = "Assets/PlayableGenerated/Mistrzowie/Meshes/Harbour";
     const string MatFolder = "Assets/PlayableGenerated/Mistrzowie/Materials";
     public const float X = 84f, Z = -189f;                                   // the fire's middle (plan units)
-    public const float Krag = .78f, KlodyOd = 2.7f, OgienW = 1.05f, OgienH = 1.25f;
+    public const float Krag = .78f, KlodyOd = 2.7f;
+    // his flames' quad (ogien_wlasciciela.py: a 225 x 290 px crop at 148 px a metre - his stone ring is ours), its foot on the
+    // teepee's middle; his frames: 4 x 3, 12, 10 a second
+    public const float OgienW = 1.52f, OgienH = 1.96f;
+    public const string Klatki = BraxChampionsOgniskoTextureImport.Folder + "ogien/ogien_klatki.png";
+    public const string PaczkaOgnia = "braxhorn-mistrzowie-ognisko-20261209";
+    public const bool TylkoNoca = false;                                    // 9.12 17:36: for the trial it burns by day too
     public const string Drewno = "Assets/Source/Mistrzowie/Ognisko/drewno.bytes";
     public const int Kamieni = 15, Klod = 4;
     public const float SwiatloZasieg = 11f, SwiatloMoc = 2.2f;              // world metres, as the city's lamps
@@ -80,7 +92,7 @@ public static class BraxChampionsOgnisko
                 float a = R(0f, Mathf.PI * 2f), r = R(0f, .3f);
                 var kam = drewno["namaqualand_stones_01_" + "abcde"[k % 5]];
                 float s = R(.05f, .09f) / Mathf.Max(kam.dl, .01f);
-                Poloz(zar, zarDzien, kam, new Vector3(X + Mathf.Cos(a) * r, y0 + .01f, Z + Mathf.Sin(a) * r), Quaternion.Euler(0f, R(0f, 360f), 0f), s);
+                Poloz(zar, TylkoNoca ? zarDzien : zarNoc, kam, new Vector3(X + Mathf.Cos(a) * r, y0 + .01f, Z + Mathf.Sin(a) * r), Quaternion.Euler(0f, R(0f, 360f), 0f), s);
             }
             // the teepee: the three scanned branches twice, each leaning from the ring of coals to the top, scaled to 0.65-0.72 m
             string[] g = { "dry_branches_medium_01_a", "dry_branches_medium_01_b", "dry_branches_medium_01_c" };
@@ -121,38 +133,45 @@ public static class BraxChampionsOgnisko
         m.Build(root, "ognisko: kamienie, drewno, kłody (skany Poly Haven)", Folder, true);
         var zarT = zar.Build(root, "ognisko: żar", Folder, false);
 
-        // BY NIGHT: the flames, the light, the glowing coals (BraxChampionsLatarnie switches them as the city's lamps)
+        // THE FLAMES (his fire), the light and the coals' glow: the light at night (BraxChampionsLatarnie, as the city's lamps);
+        // the flames and the glow for the trial always (TylkoNoca), else at night too
         BraxChampionsLatarnieBudowa.Materialy();
         var nocne = new List<GameObject>();
         var shader = Shader.Find(ShaderOgnia);
+        var klatki = AssetDatabase.LoadAssetAtPath<Texture2D>(Klatki);
         if (!shader) BraxBuildQuality.Warn("DO POPRAWKI PLAZA_OGNISKO: brak shadera " + ShaderOgnia + " - ognisko bez płomieni (żar i światło zostają)");
+        else if (!klatki) BraxBuildQuality.Warn("DO POPRAWKI PLAZA_OGNISKO_OGIEN: brak klatek ognia właściciela " + Klatki + " (paczka " + PaczkaOgnia + ", install_owner_media.py) - ognisko bez płomieni (żar i światło zostają)");
         else
         {
             var plomien = new Material(shader) { name = "plaża ognisko płomień" };
-            plomien.SetFloat("_Moc", 1.6f);
+            plomien.SetTexture("_Klatki", klatki);
+            plomien.SetFloat("_Kolumny", 4f); plomien.SetFloat("_Wiersze", 3f); plomien.SetFloat("_Klatek", 12f); plomien.SetFloat("_Fps", 10f);
+            plomien.SetFloat("_Moc", 1.15f); plomien.SetFloat("_Krycie", .92f);
+            plomien.SetFloat("_Szer", OgienW * K); plomien.SetFloat("_Wys", OgienH * K);
             BraxChampionsMeshBatch.Folder(MatFolder);
             string sciezka = MatFolder + "/plaza_ognisko_plomien.mat";
             if (AssetDatabase.LoadAssetAtPath<Material>(sciezka)) AssetDatabase.DeleteAsset(sciezka);
             AssetDatabase.CreateAsset(plomien, sciezka);
+            // one quad along x (the shader turns it to the camera about its foot), and a flat sliver across it in z so the
+            // mesh's bounds hold the quad however it is turned (its corners at the foot's uv: the shader leaves it a line)
             var pb = new BraxChampionsMeshBatch();
             var podstawa = srodek + Vector3.up * .04f;
-            for (int k = 0; k < 3; k++)
-            {
-                float a = k * Mathf.PI / 3f; var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (OgienW * .5f); var h = Vector3.up * OgienH;
-                pb.QuadUV(plomien, podstawa - d, podstawa - d + h, podstawa + d + h, podstawa + d, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
-                Plomieni++;
-            }
-            var pt = pb.Build(root, "ognisko: płomienie (nocą)", Folder, false);
-            pt.gameObject.SetActive(false); nocne.Add(pt.gameObject);
+            var d = Vector3.right * (OgienW * .5f); var h = Vector3.up * OgienH;
+            pb.QuadUV(plomien, podstawa - d, podstawa - d + h, podstawa + d + h, podstawa + d, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+            var z = Vector3.forward * (OgienW * .5f); var sr = new Vector2(.5f, 0f);
+            pb.Siatka(plomien, new[] { podstawa - z, podstawa + z, podstawa + z * .5f }, new[] { Vector3.up, Vector3.up, Vector3.up }, new[] { sr, sr, sr }, new[] { 0, 1, 2 });
+            Plomieni++;
+            var pt = pb.Build(root, "ognisko: płomienie (ogień właściciela)", Folder, false);
+            if (TylkoNoca) { pt.gameObject.SetActive(false); nocne.Add(pt.gameObject); }
         }
         var swiatlo = BraxChampionsLatarnieBudowa.Swiatlo(root, srodek + Vector3.up * .9f, SwiatloZasieg, SwiatloMoc, "ognisko: światło ognia (nocą)");
         var l = swiatlo.GetComponent<Light>(); l.color = SwiatloBarwa;
         var mig = swiatlo.AddComponent<BraxChampionsOgniskoMigotanie>(); mig.moc = SwiatloMoc; mig.zasieg = SwiatloZasieg;
         nocne.Add(swiatlo);
         var grupa = BraxChampionsLatarnieBudowa.Grupa(root.gameObject, nocne, false);
-        if (grupa) { grupa.dzien = zarDzien; grupa.noc = zarNoc; grupa.klosze = zarT.GetComponentsInChildren<Renderer>(true); }
+        if (grupa && TylkoNoca) { grupa.dzien = zarDzien; grupa.noc = zarNoc; grupa.klosze = zarT.GetComponentsInChildren<Renderer>(true); }
         Debug.Log("MISTRZOWIE_PLAZA_OGNISKO x=" + X + " z=" + Z + " stones=" + Kamienie + " logs=" + Klody + " seats=" + Siedzen + " flames=" + Plomieni +
-                  " light=" + SwiatloZasieg + "m (night, flickering) (owner 9.12 \"Ognisko z kłodami\")");
+                  " light=" + SwiatloZasieg + "m (night, flickering) flames=" + (Plomieni > 0 ? "owner's fire" : "none") + (TylkoNoca ? " at night" : " day and night (trial)") + " (owner 9.12 \"Ognisko z kłodami\", 17:26 his fire)");
     }
 
     /// <summary>A scanned piece of wood (drewno.bytes): its corners, the scan's own UVs, its length (along x for the trunk, along
