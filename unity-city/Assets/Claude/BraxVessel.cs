@@ -537,7 +537,10 @@ public sealed class BraxVessel : MonoBehaviour
         }
         if (przod)
         {
-            skretS = Mathf.Lerp(skretS, move.x * 24f * Mathf.Lerp(1f, .3f, v01), 1f - Mathf.Exp(-dt * 8f));
+            // żużel (9.12, właściciel: „kierownica ma się kręcić”): w ślizgu kierownica idzie w kontrę — przeciwnie do ślizgu tyłu,
+            // jak u żużlowca na łuku; do tego ruch joysticka (mocniej przy małej prędkości). Zwykłe jednoślady: sam joystick.
+            float celSkretu = zuzel ? Mathf.Clamp(-Slizg * .85f + move.x * 30f * Mathf.Lerp(1f, .3f, v01), -45f, 45f) : move.x * 24f * Mathf.Lerp(1f, .3f, v01);
+            skretS = Mathf.Lerp(skretS, celSkretu, 1f - Mathf.Exp(-dt * 8f));
             przod.localRotation = Quaternion.AngleAxis(skretS, Vector3.up);
         }
     }

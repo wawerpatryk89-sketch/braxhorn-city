@@ -31,6 +31,10 @@ using Object = UnityEngine.Object;
 public static class BraxR1Zuzel
 {
     public const string Paczka = "bydgoszcz_zuzel";
+    // 9.12, 04:19 właściciel: „Kurwa kierownica ma się kręcić”. Paczka braxhorn-sklep-bydgoszcz-zuzel-skret-01: te same modele
+    // właściciela (2K), siatka bez zmian, rozdzielona na węzły „rama” i „przod” (kierownica, widelec, błotnik, tarcza),
+    // przód wyprostowany (unity-tools/claude/zuzel/skret.py). Bez niej — dawne modele z przodem na stałe skręconym.
+    public const string PaczkaSkret = "bydgoszcz_zuzel_skret";
     public const string Katalog = "Assets/Source/Claude/Zuzel/";
     public static int Postawione;
     static float K => BraxClaudeOsiedle.K;
@@ -41,7 +45,7 @@ public static class BraxR1Zuzel
     // miejsce jeźdźca zmierzone na czterech motorach właściciela (zuzel_ustawienie.json → jezdziec; średnie, rozrzut do 7 cm):
     // [w prawo, w górę, do przodu] od punktu na posadzce w połowie między kołami, metry. Kierownica modeli jest skręcona w prawo:
     // prawy uchwyt przy siodle, lewy wysunięty do przodu.
-    static readonly Vector3 Siodlo = new Vector3(0f, .89f, .05f), UchwytPrawy = new Vector3(.29f, 1.029f, -.014f), UchwytLewy = new Vector3(-.292f, 1.166f, .874f);
+    static readonly Vector3 Siodlo = new Vector3(0f, .865f, -.15f), UchwytPrawy = new Vector3(.541f, 1.074f, .424f), UchwytLewy = new Vector3(-.49f, 1.122f, .412f);
     static readonly string[] Kolory = { "czerwony", "niebieski", "zielony", "zolty" };
 
     public static int Postaw(Transform root, Func<float, float, float, Vector3> swiat, string p)
@@ -100,7 +104,9 @@ public static class BraxR1Zuzel
     /// Zwraca korzeń pojazdu (BraxVessel w trybie żużlowym).</summary>
     public static GameObject Zloz(Transform root, string kolor, int numer, Vector3 grunt, Vector3 przod)
     {
-        var motor = BraxMiastoAssety.Model(Paczka, "motor_" + kolor);
+        bool skretna = BraxMiastoAssety.Jest(PaczkaSkret);
+        var motor = skretna ? BraxMiastoAssety.Model(PaczkaSkret, "motor_" + kolor) : null;
+        if (!motor) { skretna = false; motor = BraxMiastoAssety.Model(Paczka, "motor_" + kolor); }
         var kola = AssetDatabase.LoadAssetAtPath<GameObject>(Katalog + "zuzel_kola_" + kolor + ".glb");
         if (!motor || !kola)
         {
@@ -167,6 +173,19 @@ public static class BraxR1Zuzel
         Vector3 prawo = Vector3.Cross(Vector3.up, kierunek);
         v.kolP = Os(kp, g.transform, prawo, kierunek);
         v.kolT = Os(kt, g.transform, prawo, kierunek);
+        // kierownica: zawias na osi skrętu (węzeł „os_skretu” pliku kół: początek w środku osi przedniego koła, oś Y = oś skrętu
+        // przez środek kierownicy). Obraca się razem: przód modelu, przednie koło (z własną osią toczenia) i tabliczka z numerem.
+        var osS = Znajdz(k.transform, "os_skretu"); var przodM = skretna ? Znajdz(m.transform, "przod") : null;
+        if (osS && przodM)
+        {
+            var zawias = new GameObject("skręt (kierownica)").transform; zawias.SetParent(osS, false);
+            zawias.localPosition = Vector3.zero; zawias.localRotation = Quaternion.identity; zawias.localScale = Vector3.one;
+            przodM.SetParent(zawias, true);
+            if (v.kolP) v.kolP.SetParent(zawias, true);
+            if (tab) tab.SetParent(zawias, true);
+            v.przod = zawias;
+        }
+        else Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL " + kolor + " nr " + numer + ": kierownica bez skrętu (" + (!osS ? "brak węzła os_skretu w pliku kół" : "brak paczki " + PaczkaSkret) + ")");
         // kolizja: prostopadłościan wzdłuż motoru (gracz nie przechodzi przez motor; własnej kolizji pojazd nie widzi)
         var kol = new GameObject("kolizja pojazdu").AddComponent<BoxCollider>(); kol.transform.SetParent(vg.transform, false);
         kol.center = new Vector3(0f, .58f * K, (rp - rt) * .5f); kol.size = new Vector3(.5f * K, .85f * K, rozstaw + rp + rt);

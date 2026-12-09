@@ -240,6 +240,10 @@ def zapisz_glb(bryly, sciezka, tex, macierze=None, dodatkowe=None):
                           "doubleSided": False})
         mat_nr[m] = len(materialy) - 1
     for nazwa, B in bryly:
+        if B is None:                                                    # pusty węzeł (zawias osi skrętu)
+            w = {"name": nazwa}
+            if macierze and nazwa in macierze: w["matrix"] = np.asarray(macierze[nazwa], float).T.reshape(-1).tolist()
+            wezly.append(w); continue
         prym = []
         for m, c in B.cz.items():
             v = np.asarray(c["v"], "<f4"); n = np.asarray(c["n"], "<f4"); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)

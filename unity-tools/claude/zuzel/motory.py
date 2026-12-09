@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 
 import kola as K
+import skret as SK
 
 MOTORY = {"zolty": "Meshy_AI_Braxhorn_City_89_Motocross_Bike_20261208_texture_remesh_tri.glb",
           "niebieski": "Meshy_AI_Braxhorn_City_Blue_Racer_20261208_texture_remesh_tri.glb",
@@ -104,6 +105,10 @@ def miejsce_tablicy(v, cf, af):
     L = np.array([l for l, _ in naj]); F = np.array([f for _, f in naj])
     nach, wyraz = np.polyfit(L, F, 1) if len(L) > 2 else (0.0, float(F.mean()))
     lc = float((L.min() + L.max()) / 2); fc = float(nach * lc + wyraz)
+    # 9.12: przód wyprostowany (skret.py) — tarcza jest na wprost, w płaszczyźnie koła: tabliczka na środku (oś koła), na
+    # najdalej wysuniętej powierzchni tarczy w pasie ±10 cm od środka
+    mm = m & (np.abs(lat) < .10)
+    if mm.sum() > 3: lc, nach, fc = 0.0, 0.0, float(fr[mm].max())
     nh = fwd - af * nach; nh /= np.linalg.norm(nh)
     n = nh * math.cos(math.radians(18)) + np.array([0, 1., 0]) * math.sin(math.radians(18))
     bok = af - n * (af @ n); bok /= np.linalg.norm(bok); gora = np.cross(n, bok)
@@ -114,17 +119,18 @@ def miejsce_tablicy(v, cf, af):
 
 def miejsca_jezdzca(v, cf, cr, Rf, Rr):
     """Siodło i końce kierownicy w układzie jazdy (motor stoi na obu kołach): [do przodu od środka między kołami, w górę od
-    posadzki, w PRAWO od osi motoru] w metrach. Model ma przód w −x i prawą stronę w −z; kierownica jest w nim skręcona
-    w prawo, więc prawy uchwyt jest cofnięty do siodła, a lewy wysunięty daleko do przodu."""
+    posadzki, w PRAWO od osi motoru] w metrach. Model ma przód w −x i prawą stronę w −z. 9.12: liczone na modelu
+    z wyprostowanym przodem (skret.py) — kierownica w poprzek, uchwyty symetrycznie (końce rury kierownicy, 6 cm do środka)."""
     fi = math.atan2((cr[1] - Rr) - (cf[1] - Rf), cr[0] - cf[0]); c, s = math.cos(-fi), math.sin(-fi)
     obr = lambda p: np.array([p[0] * c - p[1] * s, p[0] * s + p[1] * c])
     P = np.stack([v[:, 0] * c - v[:, 1] * s, v[:, 0] * s + v[:, 1] * c], axis=1)
     f2, r2 = obr(cf), obr(cr); grunt = r2[1] - Rr; sr = (f2[0] + r2[0]) / 2
     f = -(P[:, 0] - sr); u = P[:, 1] - grunt; pr = -v[:, 2]
-    m = (np.abs(pr) < .06) & (f > 0.0) & (f < .10)                                          # przód siodła: żużlowiec siedzi tuż za zbiornikiem,
-    siodlo = [.05, float(u[m].max()), 0.0]                                                 # inaczej nie sięga wysuniętego lewego uchwytu
-    mp = (u > .95) & (pr > .2) & (f < .3); ip = pr[mp] > pr[mp].max() - .04                 # prawy: przy siodle, ok. 1,0 m nad posadzką
-    ml = (u > 1.05) & (pr < -.2) & (f > .5); il = pr[ml] < pr[ml].min() + .04               # lewy: z przodu, ok. 1,17 m
+    m = (np.abs(pr) < .06) & (f > -.25) & (f < -.05)                                       # siodło za zbiornikiem
+    siodlo = [-.15, float(u[m].max()), 0.0]
+    gora = u > u.max() - .25
+    mp = gora & (pr > .2); ip = pr[mp] > pr[mp].max() - .1                                  # 10 cm końca rury = manetka
+    ml = gora & (pr < -.2); il = pr[ml] < pr[ml].min() + .1
     prawy = [float(f[mp][ip].mean()), float(u[mp][ip].mean()), float(pr[mp][ip].mean())]
     lewy = [float(f[ml][il].mean()), float(u[ml][il].mean()), float(pr[ml][il].mean())]
     return {"rozstaw_osi": round(float(abs(f2[0] - r2[0])), 3), "siodlo": [round(x, 3) for x in siodlo], "uchwyt_prawy": [round(x, 3) for x in prawy],
@@ -183,7 +189,10 @@ def zloz(kat_wl, kat_tex, jawne, prywatne=None):
     tex = K.tekstury(kat_tex); Bf, Rf, _ = K.kolo(False); Br, Rr, _ = K.kolo(True); Bt = tablica_bryla(); ust = {}
     for nr in range(1, 21): (jawne / "numery" / ("nr_%02d.png" % nr)).write_bytes(numer_png(nr))
     for kol, plik in MOTORY.items():
-        v, _ = siatka(kat_wl / plik); cf, af, cr = osie(v)
+        v0, _ = siatka(kat_wl / plik); cf, af0, cr = osie(v0)
+        # 9.12 (właściciel 04:19: „kierownica ma się kręcić”): przód wyprostowany (skret.py), w grze obraca go zawias na osi skrętu
+        v, _, _, d_skret, _, _, katy = SK.wyprostuj(v0, cf, af0)
+        af = np.array([0.0, 0.0, 1.0 if af0[2] >= 0 else -1.0])
         Y = np.array([0., 1., 0.]); Xf = np.cross(Y, af); Xf /= np.linalg.norm(Xf)
         Mf = np.eye(4); Mf[:3, 0] = Xf; Mf[:3, 1] = Y; Mf[:3, 2] = af; Mf[:3, 3] = cf
         Mr = np.eye(4); Mr[:3, 3] = cr
@@ -191,14 +200,19 @@ def zloz(kat_wl, kat_tex, jawne, prywatne=None):
         Mt = np.eye(4); Mt[:3, 0] = bok; Mt[:3, 1] = gora; Mt[:3, 2] = n; Mt[:3, 3] = st
         if np.linalg.det(Mt[:3, :3]) < 0: Mt[:3, 0] = -bok                        # prawoskrętnie: napis nie w lustrze
         nr0 = numery_druzyny(DRUZYNY.index(kol))[0]
-        K.zapisz_glb([("kolo_przod", Bf), ("kolo_tyl", Br), ("tablica_numer", Bt)], jawne / ("zuzel_kola_%s.glb" % kol), tex,
-                     {"kolo_przod": Mf, "kolo_tyl": Mr, "tablica_numer": Mt}, {"tablica": numer_png(nr0)})
+        Xs = np.cross(d_skret, [0.0, 0.0, 1.0]); Xs /= np.linalg.norm(Xs)
+        Ms = np.eye(4); Ms[:3, 0] = Xs; Ms[:3, 1] = d_skret; Ms[:3, 2] = np.cross(Xs, d_skret); Ms[:3, 3] = cf      # zawias: oś Y = oś skrętu
+        K.zapisz_glb([("kolo_przod", Bf), ("kolo_tyl", Br), ("tablica_numer", Bt), ("os_skretu", None)], jawne / ("zuzel_kola_%s.glb" % kol), tex,
+                     {"kolo_przod": Mf, "kolo_tyl": Mr, "tablica_numer": Mt, "os_skretu": Ms}, {"tablica": numer_png(nr0)})
         fi = math.degrees(math.atan2((cr[1] - Rr) - (cf[1] - Rf), cr[0] - cf[0]))
         ust[kol] = {"plik_wlasciciela": plik, "os_przod": cf.round(4).tolist(), "kierunek_osi_przod": af.round(4).tolist(), "os_tyl": cr.round(4).tolist(),
                     "skret_stopnie": round(math.degrees(math.atan2(-af[0], af[2])), 1), "promien_przod": round(Rf, 4), "promien_tyl": round(Rr, 4),
                     "pochylenie_stopnie": round(fi, 2), "grunt_tyl": [round(float(cr[0]), 4), round(float(cr[1] - Rr), 4)], "tablica": st.round(4).tolist(),
-                    "numery": numery_druzyny(DRUZYNY.index(kol)), "kask": KASK_DRUZYNY[kol], "jezdziec": miejsca_jezdzca(v, cf, cr, Rf, Rr)}
-        if prywatne: Path(prywatne).mkdir(parents=True, exist_ok=True); glb_2k(kat_wl / plik, Path(prywatne) / ("motor_%s.glb" % kol))
+                    "numery": numery_druzyny(DRUZYNY.index(kol)), "kask": KASK_DRUZYNY[kol], "jezdziec": miejsca_jezdzca(v, cf, cr, Rf, Rr),
+                    "os_skretu": [round(float(x), 4) for x in d_skret], "skret_w_modelu_stopnie": {"kierownica": round(katy[0], 1), "widelec": round(katy[1], 1)}}
+        if prywatne:
+            Path(prywatne).mkdir(parents=True, exist_ok=True); tmp2k = Path(prywatne) / ("_2k_%s.glb" % kol); glb_2k(kat_wl / plik, tmp2k)
+            SK.rozdziel(tmp2k, Path(prywatne) / ("motor_%s.glb" % kol), v0, cf, af0); tmp2k.unlink()          # węzły „rama” i „przod”
     if prywatne:
         for kol, plik in KASKI.items(): glb_2k(kat_wl / plik, Path(prywatne) / ("kask_%s.glb" % kol))
     (jawne / "zuzel_ustawienie.json").write_text(json.dumps({"kola": {"przod": {"opona": "2.75-23", "promien": round(Rf, 4)}, "tyl": {"opona": "3.75-19", "promien": round(Rr, 4)}},

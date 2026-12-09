@@ -1,0 +1,25 @@
+{
+ "source": "właściciel 9.12.2026 04:19: „kierownica ma się kręcić” — 4 motory żużlowe (Meshy) z przodem jako osobny węzeł",
+ "target": "bydgoszcz_zuzel_skret",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_zuzel_skret (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "6069de3c97cfd7377cd60e490fda9bb0589e0f390d609ed3ec4200b459b78259",
+ "cmsSha256": "b73bd03b48e72eda7621d3b28ebf66b19224899d51cea9a0d6121c21b910758b",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 69796421,
+   "sha256": "b73bd03b48e72eda7621d3b28ebf66b19224899d51cea9a0d6121c21b910758b"
+  }
+ ],
+ "files": {
+  "bydgoszcz_zuzel_skret/katalog.json": "2b0159adedd5a31e656272d619dc86dceec733a0cb138251037b7605bf2be07e",
+  "bydgoszcz_zuzel_skret/motor_czerwony.glb": "031b937cc0143a7b4be174ad2fd9b34bab08c63e6a503ce0863bde2eee5f0260",
+  "bydgoszcz_zuzel_skret/motor_niebieski.glb": "2f0346ac5785ce21ea8734c807fe5f6bdd13d1b4e87423f9d2cc20ae898d8980",
+  "bydgoszcz_zuzel_skret/motor_zielony.glb": "05adf465ec4a7affabe7509036f39a67779a31f8fb1529efd48840f08297c88d",
+  "bydgoszcz_zuzel_skret/motor_zolty.glb": "dec70e617692eb1203f8e6a8f17122fd87d2922bf07a792f1fd61d3661e81c0c",
+  "oryginal/skret.py": "8cda041bc264a9414a9f9d36853cfcfdf80113651a329844ce6fe03ce3b1d8b3",
+  "oryginal/spec.json": "c70cccf6056bc26ac6d683cc4c9e7cf77436e2e39cfa51e82d72fbd59f284f67"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

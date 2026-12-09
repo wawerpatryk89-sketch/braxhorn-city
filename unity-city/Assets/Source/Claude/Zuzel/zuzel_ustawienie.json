@@ -24,16 +24,16 @@
     -0.0682
    ],
    "kierunek_osi_przod": [
-    -0.5679,
     0.0,
-    0.8231
+    0.0,
+    1.0
    ],
    "os_tyl": [
     0.8307,
     -0.2705,
     0.0002
    ],
-   "skret_stopnie": 34.6,
+   "skret_stopnie": -0.0,
    "promien_przod": 0.3475,
    "promien_tyl": 0.3231,
    "pochylenie_stopnie": 5.35,
@@ -42,9 +42,9 @@
     -0.5936
    ],
    "tablica": [
-    -0.4828,
+    -0.6205,
     0.265,
-    -0.1313
+    -0.0682
    ],
    "numery": [
     13,
@@ -57,21 +57,30 @@
    "jezdziec": {
     "rozstaw_osi": 1.57,
     "siodlo": [
-     0.05,
-     0.895,
+     -0.15,
+     0.873,
      0.0
     ],
     "uchwyt_prawy": [
-     -0.041,
-     1.025,
-     0.276
+     0.408,
+     1.072,
+     0.541
     ],
     "uchwyt_lewy": [
-     0.871,
-     1.174,
-     -0.299
+     0.395,
+     1.131,
+     -0.51
     ],
-    "wysokosc": 1.221
+    "wysokosc": 1.198
+   },
+   "os_skretu": [
+    0.3387,
+    0.9386,
+    0.0652
+   ],
+   "skret_w_modelu_stopnie": {
+    "kierownica": -60.8,
+    "widelec": -36.9
    }
   },
   "niebieski": {
@@ -82,16 +91,16 @@
     -0.0326
    ],
    "kierunek_osi_przod": [
-    -0.6272,
     0.0,
-    0.7789
+    0.0,
+    1.0
    ],
    "os_tyl": [
     0.8341,
     -0.2683,
     -0.0122
    ],
-   "skret_stopnie": 38.8,
+   "skret_stopnie": -0.0,
    "promien_przod": 0.3475,
    "promien_tyl": 0.3231,
    "pochylenie_stopnie": 5.06,
@@ -100,9 +109,9 @@
     -0.5914
    ],
    "tablica": [
-    -0.5526,
+    -0.5996,
     0.265,
-    -0.0705
+    -0.0326
    ],
    "numery": [
     5,
@@ -115,21 +124,30 @@
    "jezdziec": {
     "rozstaw_osi": 1.559,
     "siodlo": [
-     0.05,
-     0.883,
+     -0.15,
+     0.862,
      0.0
     ],
     "uchwyt_prawy": [
-     0.03,
-     1.018,
-     0.297
+     0.451,
+     1.063,
+     0.525
     ],
     "uchwyt_lewy": [
-     0.894,
-     1.147,
-     -0.299
+     0.445,
+     1.107,
+     -0.48
     ],
-    "wysokosc": 1.184
+    "wysokosc": 1.173
+   },
+   "os_skretu": [
+    0.2977,
+    0.9546,
+    0.0129
+   ],
+   "skret_w_modelu_stopnie": {
+    "kierownica": -57.7,
+    "widelec": -40.9
    }
   },
   "czerwony": {
@@ -140,16 +158,16 @@
     -0.091
    ],
    "kierunek_osi_przod": [
-    -0.7177,
     0.0,
-    0.6964
+    0.0,
+    1.0
    ],
    "os_tyl": [
     0.8419,
     -0.2589,
     -0.0075
    ],
-   "skret_stopnie": 45.9,
+   "skret_stopnie": -0.0,
    "promien_przod": 0.3475,
    "promien_tyl": 0.3231,
    "pochylenie_stopnie": 5.3,
@@ -158,9 +176,9 @@
     -0.582
    ],
    "tablica": [
-    -0.5674,
+    -0.6347,
     0.265,
-    -0.1195
+    -0.091
    ],
    "numery": [
     1,
@@ -173,21 +191,30 @@
    "jezdziec": {
     "rozstaw_osi": 1.616,
     "siodlo": [
-     0.05,
-     0.888,
+     -0.15,
+     0.86,
      0.0
     ],
     "uchwyt_prawy": [
-     -0.0,
-     1.041,
-     0.308
+     0.422,
+     1.082,
+     0.542
     ],
     "uchwyt_lewy": [
-     0.859,
-     1.165,
-     -0.295
+     0.423,
+     1.119,
+     -0.466
     ],
-    "wysokosc": 1.21
+    "wysokosc": 1.184
+   },
+   "os_skretu": [
+    0.346,
+    0.9355,
+    0.0712
+   ],
+   "skret_w_modelu_stopnie": {
+    "kierownica": -57.3,
+    "widelec": -49.1
    }
   },
   "zielony": {
@@ -198,16 +225,16 @@
     -0.0364
    ],
    "kierunek_osi_przod": [
-    -0.5653,
     0.0,
-    0.8249
+    0.0,
+    1.0
    ],
    "os_tyl": [
     0.8166,
     -0.26,
     -0.0124
    ],
-   "skret_stopnie": 34.4,
+   "skret_stopnie": -0.0,
    "promien_przod": 0.3475,
    "promien_tyl": 0.3231,
    "pochylenie_stopnie": 5.87,
@@ -216,9 +243,9 @@
     -0.5831
    ],
    "tablica": [
-    -0.4994,
+    -0.6383,
     0.265,
-    -0.1383
+    -0.0364
    ],
    "numery": [
     9,
@@ -231,21 +258,30 @@
    "jezdziec": {
     "rozstaw_osi": 1.545,
     "siodlo": [
-     0.05,
-     0.895,
+     -0.15,
+     0.864,
      0.0
     ],
     "uchwyt_prawy": [
-     -0.044,
-     1.033,
-     0.277
+     0.416,
+     1.079,
+     0.557
     ],
     "uchwyt_lewy": [
-     0.871,
-     1.18,
-     -0.273
+     0.385,
+     1.129,
+     -0.506
     ],
-    "wysokosc": 1.223
+    "wysokosc": 1.196
+   },
+   "os_skretu": [
+    0.3187,
+    0.9478,
+    0.0136
+   ],
+   "skret_w_modelu_stopnie": {
+    "kierownica": -62.7,
+    "widelec": -36.5
    }
   }
  }

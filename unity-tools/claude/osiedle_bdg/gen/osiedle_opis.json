@@ -304,6 +304,17 @@
    "rzedow": 19,
    "odcinkow_krzesel": 1333,
    "wys_m": 9.8,
+   "szyld": {
+    "tekst": "BDG KLUB ŻUŻLOWY",
+    "baner_dachu_m": [
+     16.0,
+     2.6
+    ],
+    "szyld_pawilonu_m": [
+     6.4,
+     1.4
+    ]
+   },
    "budynek": {
     "dl": 55.3,
     "gl": 12.0,
@@ -346,7 +357,7 @@
   },
   "ogrodzenie_odcinkow": 1,
   "drzew_wokol": 136,
-  "trojkatow": 203002
+  "trojkatow": 203078
  },
  "inne": {
   "o0": {
@@ -1064,5 +1075,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1447321
+ "trojkatow": 1447397
 }

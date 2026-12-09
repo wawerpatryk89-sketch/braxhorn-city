@@ -625,6 +625,24 @@ def trybuna_glowna(S, poly, ZP, B_osm):
         S.box("stadion_glowna_dach", "st_beton_trybuny", bot - np.array([.6, 0, .6]), np.array([1., 0, 0]), UP, np.array([0, 0, 1.]), 1.2, .35, 1.2)
         top2 = Dn(i, 3)                                       # zastrzał do trzeciego węzła
         S.rura("stadion_glowna_dach", "st_kratownica", bot + UP * (Hb + 1.5), top2, .2, seg=10)
+    # 9.12, 04:55 właściciel: „Szyld BDG klub Żużlowy”. Jak na jego zdjęciu wejścia (IMG_3945): baner z PCV 16 × 2,6 m
+    # na tylnej krawędzi kratownicy dachu, nad wejściem od parkingu (przodem do parkingu); drugi szyld 6,4 × 1,4 m na białym
+    # bloku pawilonu od strony toru (tam na zdjęciu IMG_3942 wisi herb miasta — herbu nie rysujemy).
+    def baner(m, srodek, n, w, h, segm=1, y_fn=None):
+        n = nrm(np.array([n[0], 0.0, n[2]])); Rr = nrm(np.cross(UP, -n))           # „w prawo” dla patrzącego na baner (napis nie w lustrze)
+        for k in range(segm):
+            u0, u1 = -w / 2 + w * k / segm, -w / 2 + w * (k + 1) / segm
+            y0 = (y_fn(u0) if y_fn else 0.0); y1 = (y_fn(u1) if y_fn else 0.0)
+            a_ = srodek + Rr * u0 + UP * y0; b_ = srodek + Rr * u1 + UP * y1
+            uv = [(k / segm, 0), ((k + 1) / segm, 0), ((k + 1) / segm, 1), (k / segm, 1)]
+            S.quad("stadion_glowna_bud", m, a_ - UP * h + n * .02, b_ - UP * h + n * .02, b_ + n * .02, a_ + n * .02, kier=n, uv1=uv)
+            S.quad("stadion_glowna_bud", "st_baner_tyl", a_ - UP * h, b_ - UP * h, b_, a_, kier=-n)
+    sr_b = c_tyl + UP * (y_tyl - .25) - eb * .1
+    baner("st_baner_klub", sr_b, -eb, 16.0, 2.6, segm=4, y_fn=lambda u: -4.8 * (2 * u / Ld) ** 2)
+    for u in np.arange(-7.5, 7.51, 2.5):                                              # linki mocujące do pasa górnego
+        S.rura("stadion_glowna_bud", "st_porecz_ciemna", sr_b + ea * u + UP * (.05 - 4.8 * (2 * u / Ld) ** 2), sr_b + ea * u + UP * (.25 - 4.8 * (2 * u / Ld) ** 2), .01, seg=4)
+    baner("st_szyld_klub", P3(pv0 + blok / 2, wp1 + .2, yp + 2.6), eb, 6.4, 1.4)
+    op["szyld"] = {"tekst": "BDG KLUB ŻUŻLOWY", "baner_dachu_m": [16.0, 2.6], "szyld_pawilonu_m": [6.4, 1.4]}
     op["budynek"] = {"dl": round(Lb, 1), "gl": gl_bud, "wys": round(Hb, 1), "pawilon_y": round(yp, 2), "dach_y": round(y_tyl, 1)}
     op.pop("front", None)
     return op

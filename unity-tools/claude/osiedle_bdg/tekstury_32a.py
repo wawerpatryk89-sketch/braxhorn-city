@@ -1306,6 +1306,50 @@ def baner_dj(out, W=1500, H=540):
     return h1, h2
 
 
+def baner_klub(out, plik="st_baner_klub.png", W=2400, H=390, druga_linia="BYDGOSZCZ"):
+    """Szyld klubu na stadionie przy Sportowej. 9.12.2026, 04:55 właściciel: „Szyld BDG klub Żużlowy”. Wzór z jego zdjęcia
+    wejścia (IMG_3945): baner z PCV wiszący na kratownicy dachu trybuny — biały, czerwony napis klubu, czerwone pola po bokach.
+    Pole 16 × 2,6 m (150 px/m). Druk na białym PCV, oczka co ~1 m, zacieki od góry i kurz przy dolnym brzegu (upływ czasu)."""
+    import random as _r
+    import numpy as _np
+    from PIL import ImageFilter
+    rnd = _r.Random(955)
+    img = Image.new("RGB", (W, H), (240, 239, 234)); d = ImageDraw.Draw(img, "RGBA")
+    czerw, granat = (196, 28, 36, 255), (24, 38, 92, 255)
+    bok = int(H * .95)                                                           # czerwone pola z boków (jak „TEAM” na zdjęciu)
+    for x0 in (0, W - bok):
+        d.rectangle([x0, 0, x0 + bok, H], fill=czerw)
+    d.rectangle([bok, int(H * .80), W - bok, int(H * .86)], fill=granat)         # granatowy pas pod napisem
+    def napis(tekst, font_plik, x0, x1, y0, wys, kol):
+        r = 400; f = ImageFont.truetype(font_plik, r); bb = d.textbbox((0, 0), tekst, font=f)
+        sk = min((x1 - x0) / (bb[2] - bb[0]), wys / (bb[3] - bb[1]))
+        f = ImageFont.truetype(font_plik, max(8, int(r * sk))); bb = d.textbbox((0, 0), tekst, font=f)
+        d.text((x0 + (x1 - x0 - (bb[2] - bb[0])) / 2 - bb[0], y0 + (wys - (bb[3] - bb[1])) / 2 - bb[1]), tekst, font=f, fill=kol)
+    BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    napis("BDG KLUB ŻUŻLOWY", BOLD, bok + 70, W - bok - 70, int(H * .10), int(H * .50), czerw)
+    if druga_linia: napis(druga_linia, FONT_B, bok + 70, W - bok - 70, int(H * .62), int(H * .15), granat)
+    for x0 in (0, W - bok):
+        napis("BDG", BOLD, x0 + 30, x0 + bok - 30, int(H * .22), int(H * .50), (250, 250, 248, 255))
+    # obszycie i oczka (niklowane) co ~1 m
+    d.rectangle([10, 10, W - 10, H - 10], outline=(205, 203, 197, 255), width=3)
+    n = max(2, int(W / 150))
+    for k in range(n + 1):
+        x = 24 + k * (W - 48) / n
+        for y in (24, H - 24):
+            d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=(152, 152, 154, 255)); d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(50, 48, 46, 255))
+    # upływ czasu: zacieki spod kratownicy, kurz i ślady deszczu przy dolnym brzegu
+    brud = Image.new("L", (W, H), 0); db = ImageDraw.Draw(brud)
+    for _ in range(90):
+        x = rnd.uniform(10, W - 10); L = rnd.uniform(30, H * .8); sz = rnd.uniform(3, 14)
+        db.rectangle([x, 0, x + sz, L], fill=int(rnd.uniform(14, 40)))
+    for y in range(int(H * .78) + 1, H):
+        db.line([0, y, W, y], fill=int(52 * max(0.0, (y - H * .78) / (H * .22)) ** 1.5))
+    brud = brud.filter(ImageFilter.GaussianBlur(6))
+    img = Image.composite(Image.new("RGB", (W, H), (112, 106, 96)), img, brud)
+    a = _np.asarray(img, _np.float32); g = _np.random.RandomState(955).normal(0, 2.4, (H, W, 1))
+    Image.fromarray(_np.clip(a + g, 0, 255).astype(_np.uint8)).save(out / plik)
+
+
 def wypiecz(src, dst_gra, dst_prywatne):
     """Do gry: naklejka nałożona na barwę ściany (paleta) — jedna tekstura na UV2. Mural (plik właściciela) do katalogu
     prywatnego (paczka szyfrowana), reszta (nasze napisy i graffiti) do Assets/Source/Claude/Bydgoszcz."""
@@ -1368,4 +1412,6 @@ if __name__ == "__main__":
     pierzeja_pn(out)
     mostowa(out)
     baner_dj(out)
+    baner_klub(out)
+    baner_klub(out, "st_szyld_klub.png", W=1920, H=420, druga_linia="STADION IM. JÓZEFA PIŁSUDSKIEGO")
     print("ok")

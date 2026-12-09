@@ -1067,6 +1067,10 @@ P.update({
     # 9.12: maszyna startowa i sygnalizacja toru (FIM 79.7.3–79.7.5). Taśma: biała tkana (rough_linen); klosze świateł zgaszone są
     # ciemne, w grze zapala je emisja (BraxZuzelStart) — osobne materiały, bo świecą niezależnie
     "st_tasma": _T("leather_white", [244, 244, 240], .7, .3),
+    # 9.12, 04:55 właściciel: „Szyld BDG klub Żużlowy” — baner na kratownicy dachu od parkingu i szyld na pawilonie od toru
+    "st_baner_klub": {"tex": "leather_white", "m": 1.0, "kol": [240, 239, 234], "szorst": .75, "nakl": "st_baner_klub.png"},
+    "st_szyld_klub": {"tex": "leather_white", "m": 1.0, "kol": [240, 239, 234], "szorst": .6, "nakl": "st_szyld_klub.png"},
+    "st_baner_tyl": _T("leather_white", [200, 200, 196], .8, 1.0),
     "st_swiatlo_zielone": _T("blue_metal_plate", [24, 96, 44], .35, .5), "st_swiatlo_czerwone": _T("blue_metal_plate", [110, 22, 22], .35, .5),
     "st_swiatlo_zolte": _T("blue_metal_plate", [136, 98, 16], .35, .5),
     "st_wykl_czerwony": _T("blue_metal_plate", [110, 22, 22], .35, .5), "st_wykl_niebieski": _T("blue_metal_plate", [22, 44, 124], .35, .5),

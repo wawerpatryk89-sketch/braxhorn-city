@@ -7,6 +7,7 @@ komputer, a 2K wchodzi do gry… na telefon”; 9.12, 00:00: „4 motory starcz�
 00:06: „ten posąg… co wisi, to trochę większego bym zrobił”.
 """
 import io
+import math
 import json
 import struct
 import subprocess
@@ -69,12 +70,16 @@ class Kola(unittest.TestCase):
         numery = []
         for kol in ust["druzyny"]:
             j, b = glb_json(Z / ("zuzel_kola_%s.glb" % kol))
-            self.assertEqual(sorted(n["name"] for n in j["nodes"]), ["kolo_przod", "kolo_tyl", "tablica_numer"])     # tylko moje części, bez modelu właściciela
+            self.assertEqual(sorted(n["name"] for n in j["nodes"]), ["kolo_przod", "kolo_tyl", "os_skretu", "tablica_numer"])     # tylko moje części, bez modelu właściciela
             self.assertTrue(all("matrix" in n for n in j["nodes"]))
             self.assertLess((Z / ("zuzel_kola_%s.glb" % kol)).stat().st_size, 3_500_000)
             m = ust["motory"][kol]; numery += m["numery"]
             self.assertEqual(len(m["numery"]), 5)
-            self.assertTrue(30 < m["skret_stopnie"] < 50 and 4 < m["pochylenie_stopnie"] < 7, m)
+            # 9.12: przód wyprostowany — przednie koło na wprost; w modelu Meshy kierownica była skręcona ok. 60°, widelec 35–50°
+            self.assertTrue(abs(m["skret_stopnie"]) < .5 and 4 < m["pochylenie_stopnie"] < 7, m)
+            self.assertTrue(-70 < m["skret_w_modelu_stopnie"]["kierownica"] < -50 and -55 < m["skret_w_modelu_stopnie"]["widelec"] < -30, m)
+            os_ = np.array(m["os_skretu"]); self.assertTrue(15 < math.degrees(math.acos(os_[1])) < 25, os_)   # główka pochylona jak w motocyklu
+            self.assertLess(abs(m["tablica"][2] - m["os_przod"][2]), .01)                                          # tabliczka na środku przodu
             # przednie koło między goleniami widelca (z przodu, nisko), tylne przy końcu wahacza
             self.assertTrue(m["os_przod"][0] < -.6 and m["os_tyl"][0] > .75 and m["os_przod"][1] < -.3)
             self.assertNotEqual(m["kask"], "zloty")
