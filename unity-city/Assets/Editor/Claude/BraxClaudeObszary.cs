@@ -21,6 +21,42 @@ public static class BraxClaudeObszary
 
     static bool MaZostajace(Transform t) => Zostaja.Any(z => t.GetComponentInChildren(z, true));
 
+    // 9.12 (właściciel 22:18–22:19: „najpierw się ładuje mieszkanie Braxa z klatką… potem przed wyjściem część znowu”): kontrola
+    // odwołań między scenami jak w Mieście Mistrzów — obiekty wskazywane polami skryptów, które zawsze zostają w scenie głównej
+    // (gracz: drzwi i worki siłowni, świat, windy, łodzie…), nie idą do kwadratów razem z okolicą; ich przodkowie dzielą się
+    // dalej po dzieciach. Mieszkanie Braxa (start gry) zostaje w scenie głównej w całości.
+    static int trzymaneScena = -1; static HashSet<Transform> trzymane = new HashSet<Transform>();
+    static HashSet<Transform> Trzymane(Scene scene)
+    {
+        if (trzymaneScena == scene.handle) return trzymane;
+        trzymaneScena = scene.handle; trzymane = new HashSet<Transform>();
+        // każdy skrypt sceny ze wskazaniem POZA swoje poddrzewo: skrypt i wskazany obiekt zostają razem w scenie głównej
+        // (nie rozjadą się między sceny — Unity zeruje takie pola przy zapisie); pomijane wskazania na duże korzenie (> 80)
+        bool Maly(Transform x) => !Granice(x, out var bx) || (bx.size.x <= 80f && bx.size.z <= 80f);
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var c in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (!c) continue;
+                bool zostajacy = Zostaja.Any(z => z.IsInstanceOfType(c));
+                var so = new SerializedObject(c); var it = so.GetIterator();
+                while (it.NextVisible(true))
+                {
+                    if (it.propertyType != SerializedPropertyType.ObjectReference || !it.objectReferenceValue) continue;
+                    var o = it.objectReferenceValue;
+                    var tr = o is GameObject go ? go.transform : o is Component cc ? cc.transform : null;
+                    if (!tr || tr.gameObject.scene != scene || tr.IsChildOf(c.transform) || !Maly(tr)) continue;
+                    trzymane.Add(tr);
+                    if (!zostajacy && Maly(c.transform)) trzymane.Add(c.transform);
+                }
+            }
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == BraxRegionBraxFlat.NazwaKorzenia) trzymane.Add(t);
+        Debug.Log("BRAXHORN_OBSZARY_TRZYMANE w scenie głównej (wskazywane przez skrypty gracza, świata, wind…): " + trzymane.Count);
+        return trzymane;
+    }
+    static bool Przodek(Transform t, HashSet<Transform> trz) { foreach (var r in trz) if (r != t && r.IsChildOf(t)) return true; return false; }
+
     static bool Granice(Transform t, out Bounds b)
     {
         b = default; bool any = false;
@@ -43,11 +79,13 @@ public static class BraxClaudeObszary
     /// <summary>Największe poddrzewa, których cała bryła (renderery + kolizje) mieści się w obszarze.</summary>
     public static List<Transform> WObszarze(Scene scene, Bounds obszar)
     {
-        var res = new List<Transform>();
+        var res = new List<Transform>(); var trz = Trzymane(scene);
         void Zbierz(Transform t)
         {
+            if (trz.Contains(t)) return;                                   // 9.12: wskazywany przez skrypt sceny głównej / mieszkanie
             if (!Granice(t, out var b)) return;
-            if (obszar.Contains(b.min) && obszar.Contains(b.max) && !MaZostajace(t) && !(t.GetComponent<Light>() && t.GetComponent<Light>().type == LightType.Directional))
+            bool przodek = Przodek(t, trz);
+            if (obszar.Contains(b.min) && obszar.Contains(b.max) && !MaZostajace(t) && !przodek && !(t.GetComponent<Light>() && t.GetComponent<Light>().type == LightType.Directional))
             { res.Add(t); return; }
             if (!b.Intersects(obszar)) return;
             // 3.12 (MIASTO R1, audyt przed buildem): grupy Bydgoszczy (budynek / partia materiału z BraxBydgoszcz) leżące na linii
@@ -55,7 +93,7 @@ public static class BraxClaudeObszary
             // padał build 13: za ciężka scena startowa). Grupa bez skryptów, nie większa niż 1,5 kwadratu, idzie w całości do
             // kwadratu, w którym leży jej środek (każdy środek w dokładnie jednym kwadracie). Teren, latarnie i inne grupy
             // rozciągnięte na cały Rynek zostają jak dotąd.
-            if (t.parent && t.parent.name.StartsWith("BYDGOSZCZ ", StringComparison.Ordinal) && !MaZostajace(t)
+            if (t.parent && t.parent.name.StartsWith("BYDGOSZCZ ", StringComparison.Ordinal) && !MaZostajace(t) && !przodek
                 && b.size.x <= 225f && b.size.z <= 225f && !t.GetComponentInChildren<MonoBehaviour>(true))
             {
                 var s = b.center;
@@ -139,6 +177,8 @@ public static class BraxClaudeObszary
             SceneManager.MoveGameObjectToScene(g, main);
             holder = g.AddComponent<BraxObszary>();
         }
+        if (BraxRegionBraxFlat.Zbudowane)                                 // 9.12: start w mieszkaniu Braxa — czytanie rusza na klatce
+        { holder.startWnetrze = BraxRegionBraxFlat.MieszkanieObszar; holder.startKlatka = BraxRegionBraxFlat.KlatkaObszar; }
         var lista = holder.obszary.ToList();
         lista.Add(new BraxObszary.Obszar { scena = nazwaSceny, granice = gr, wczytaj = wczytaj, zwolnij = zwolnij, wnetrze = wnetrze, kosztMb = kosztMb });
         holder.obszary = lista.ToArray();

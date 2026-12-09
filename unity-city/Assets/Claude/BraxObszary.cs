@@ -57,6 +57,9 @@ public sealed class BraxObszary : MonoBehaviour
     public static long PamiecMb() => (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024);
 
     public Obszar[] obszary = Array.Empty<Obszar>();
+    // 9.12 (właściciel 22:18–22:19: „najpierw się ładuje mieszkanie Braxa z klatką… przed wyjściem część znowu”): start gry
+    // w mieszkaniu (scena główna). W mieszkaniu nic się nie doczytuje; na klatce schodowej rusza czytanie ulicy i okolicy.
+    public Bounds startWnetrze, startKlatka;
     public static int Laduje { get; private set; }
     /// <summary>true, gdy okolica startu jest wczytana (czarna plansza zdjęta)</summary>
     public static bool Gotowe { get; private set; }
@@ -123,7 +126,10 @@ public sealed class BraxObszary : MonoBehaviour
 
         // Bezpiecznik: gracz w środku obszaru, który jeszcze się wczytuje (punkt podróży, zdjęcia, start) — stoi w miejscu,
         // żeby nie spadł przez brak podłoża; puszczony zaraz po wczytaniu albo gdy obszar nie może przyjść.
+        bool wMieszkaniu = startWnetrze.size.sqrMagnitude > 0f && startWnetrze.Contains(p);
+        bool naKlatce = startKlatka.size.sqrMagnitude > 0f && startKlatka.Contains(p);
         bool wSrodku = false;
+        if (!wMieszkaniu && !naKlatce)
         foreach (var o in obszary)
             if (o != null && !o.wczytany && !o.bladLadowania && Dostepny(o) && o.granice.Contains(p)) { wSrodku = true; break; }
         if (player && player.body)
@@ -148,7 +154,7 @@ public sealed class BraxObszary : MonoBehaviour
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(cam.transform.position));
             o.odleglosc = Mathf.Sqrt(d2);
             // obszar „od startu” (Osiedle): zawsze potrzebny, ale w tle — za planszą tylko wtedy, gdy gracz jest tuż przy nim
-            float zasieg = start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
+            float zasieg = wMieszkaniu ? -1f : start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;   // w mieszkaniu: nic
             if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && (doWczytania == null || o.odleglosc < doWczytania.odleglosc)) doWczytania = o;
             if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
         }

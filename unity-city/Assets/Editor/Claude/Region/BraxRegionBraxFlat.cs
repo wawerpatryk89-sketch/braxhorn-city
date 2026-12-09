@@ -44,11 +44,13 @@ public static class BraxRegionBraxFlat
 
     static Transform root;
     static int props;
+    public const string NazwaKorzenia = "CLAUDE mieszkanie Braxa nad NOVA (klatka + pokój)";
+    public static bool Zbudowane { get; private set; }   // 9.12: start gry w mieszkaniu — scena startowa = mieszkanie z klatką
 
     public static void Apply(BraxCityWorld world, Transform cityRoot)
     {
-        props = 0;
-        root = BraxRegion.Root(cityRoot, "CLAUDE mieszkanie Braxa nad NOVA (klatka + pokój)");
+        props = 0; Zbudowane = false;
+        root = BraxRegion.Root(cityRoot, NazwaKorzenia);
         var city = BraxClaudeGround.SourceCity;
         var phys = BraxClaudeGround.SourcePhysics;
 
@@ -494,7 +496,7 @@ public static class BraxRegionBraxFlat
         if (gracz)
         {
             gracz.transform.SetPositionAndRotation(Start, Quaternion.Euler(0f, 180f, 0f));
-            gracz.worldSpawn = Start;
+            gracz.worldSpawn = Start; Zbudowane = true;
             BraxRegion.Note("mieszkanie Braxa: START GRY w sypialni " + Start.ToString("F2"));
         }
         Debug.Log("BRAXHORN_MIESZKANIE_BRAXA powierzchnia_m2=" + ((AX1 - AX0) * (AZ1 - InnerFaceZ)).ToString("F0") + " pokoje=przedpokój,łazienka,salon+aneks,sypialnia okna=" + windows.Count

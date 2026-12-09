@@ -474,7 +474,9 @@ public static class BraxGymBuild
                     {
                         var cell=new Bounds(new Vector3(x+K*.5f,all.center.y,z+K*.5f),new Vector3(K,all.size.y+400f,K));
                         var c2=cell;c2.center=new Vector3(c2.center.x,0f,c2.center.z);
-                        if(c2.SqrDistance(spawn)<70f*70f)continue;   // okolica siłowni zostaje w scenie startowej
+                        // 9.12 (właściciel 22:19): start w mieszkaniu Braxa — w scenie startowej samo mieszkanie z klatką (i skrypty), całe
+                        // centrum idzie do kwadratów i czyta się, gdy Brax schodzi po klatce; bez mieszkania jak dotąd okolica siłowni
+                        if(!BraxRegionBraxFlat.Zbudowane&&c2.SqrDistance(spawn)<70f*70f)continue;   // okolica siłowni zostaje w scenie startowej
                         var w=BraxClaudeObszary.WObszarze(scene,cell);
                         // 9.11 (właściciel, zdjęcie z tarasu Tower: zamiast miasta i okolicy fioletowa pustka i płaskie pola): teren za
                         // granicą miasta (Horyzont: teren, las z kart, granica, wiadukt dalej) NIE idzie do kwadratów — był zwalniany razem
