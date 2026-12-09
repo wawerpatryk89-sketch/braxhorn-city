@@ -35,7 +35,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     public Transform[] belki = new Transform[0]; // the drop bars' hinges
     public Quaternion belkaGora = Quaternion.identity, belkaDol = Quaternion.identity;
     public BraxChampionsKladRywal[] rywale = new BraxChampionsKladRywal[0];
-    public Renderer tablica;                     // the LED board's screen
+    public Renderer tablica;                     // the LED board's screen (9.12 13:24: none - the live big screen, BraxChampionsTelebim)
     public Vector3 strefaStartu;                 // world: behind the gate, where WYŚCIG is offered
     public float strefaPromien = 24f;            // nominal metres
     public const int SlotGracza = 2;             // the middle place
@@ -53,6 +53,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     public List<BraxChampionsKlad> Kwady() => kwady;
     public float Dystans => sMety + okrazen * dlugosc;
     public bool Trwa => faza == Faza.Odliczanie || faza == Faza.Jazda;
+    public bool Odlicza => faza == Faza.Odliczanie;                     // (the live big screen shows the start then)
 
     const string KluczRekordu = "BRAX_TOR_WYSCIG_REKORD";
     float rekord = -1f;

@@ -75,9 +75,10 @@ def material(m):
     bsdf.inputs['Roughness'].default_value = m['roughness']
     bsdf.inputs['Metallic'].default_value = m['metallic']
     slug = m['slug']
-    if slug in ('@ekran', '@led'):                                         # the TOP 10 board's screen: the page painted (it shines);
-        # '@led': the race board's 192 x 96 LEDs (the track preview's PODGLAD_LED), each a square as the game's point filter
-        img = bpy.data.images.load(os.environ['PODGLAD_EKRAN' if slug == '@ekran' else 'PODGLAD_LED'], check_existing=True)
+    if slug in ('@ekran', '@led', '@telebim'):                             # the TOP 10 board's screen: the page painted (it shines);
+        # '@led': a 192 x 96 LED picture (PODGLAD_LED), each a square as the game's point filter; '@telebim': the live screens'
+        # picture (PODGLAD_TELEBIM: rendered from a track camera's place)
+        img = bpy.data.images.load(os.environ[{'@ekran': 'PODGLAD_EKRAN', '@led': 'PODGLAD_LED', '@telebim': 'PODGLAD_TELEBIM'}[slug]], check_existing=True)
         tc = nt.nodes.new('ShaderNodeTexCoord'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
         if slug == '@led':
             t.interpolation = 'Closest'

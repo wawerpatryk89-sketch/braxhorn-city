@@ -52,26 +52,8 @@ public static class TorMain
         foreach (var c in BraxChampionsZnakiToru.Pacholki) Console.WriteLine("PACHOLEK " + F(c.p.x) + "," + F(c.p.y) + "," + F(c.p.z) + " kier " + F(c.kier.x) + "," + F(c.kier.z));
         foreach (var z in BraxChampionsZnakiToru.Znaki) Console.WriteLine("ZNAK " + F(z.p.x) + "," + F(z.p.y) + "," + F(z.p.z) + " twarz " + F(z.twarz.x) + "," + F(z.twarz.z) + (z.lewo ? " lewo" : " prawo"));
         foreach (var m in BraxChampionsKlady.Miejsca) Console.WriteLine("KLAD " + m.napis + " at " + F(m.p.x / BraxClaudeOsiedle.K) + "," + F(m.p.y / BraxClaudeOsiedle.K) + "," + F(m.p.z / BraxClaudeOsiedle.K) + " yaw " + m.yaw);
-        // PODGLAD_LED=<file.ppm>: the race board in the infield as it stands between races (BraxChampionsWyscig.Tablica's idle
-        // rows and Maluj, copied line for line: the runtime file is not compiled here), for the Blender preview's '@led'
-        var led = Environment.GetEnvironmentVariable("PODGLAD_LED");
-        if (!string.IsNullOrEmpty(led))
-        {
-            var wy = root.gameObject.GetComponentsInChildren<BraxChampionsWyscig>(true)[0];
-            const int TW = 192, TH = 96; var px = new Color32[TW * TH];
-            Color32 Czern = new Color32(4, 4, 6, 255), Zloto = new Color32(255, 196, 48, 255), Bialy = new Color32(240, 244, 255, 255), Czerwony = new Color32(255, 52, 40, 255);
-            var w = new System.Collections.Generic.List<string> { wy.okrazen + " OKRĄŻENIA · " + wy.rywale.Length + " RYWALI", "PODJEDŹ KŁADEM", "POD MASZYNĘ STARTOWĄ", "", "", "TWÓJ REKORD -" };
-            var kol = new[] { Bialy, Bialy, Bialy, Bialy, Bialy, Zloto };
-            BraxChampionsPiksele.Wypelnij(px, Czern);
-            BraxChampionsPiksele.Srodek(px, TW, TH, "WYŚCIG BRAXHORN", TW / 2, TH - 18, 2, Zloto);
-            BraxChampionsPiksele.Prost(px, TW, TH, 4, TH - 23, TW - 4, TH - 22, Czerwony);
-            for (int i = 0; i < w.Count && i < 6; i++) BraxChampionsPiksele.Tekst(px, TW, TH, w[i], 6, TH - 34 - i * 11, 1, kol[i]);
-            using (var f = new System.IO.FileStream(led, System.IO.FileMode.Create))
-            {
-                var hd = System.Text.Encoding.ASCII.GetBytes("P6\n" + TW + " " + TH + "\n255\n"); f.Write(hd, 0, hd.Length);
-                for (int y = TH - 1; y >= 0; y--) for (int x = 0; x < TW; x++) { var c = px[y * TW + x]; f.WriteByte(c.r); f.WriteByte(c.g); f.WriteByte(c.b); }
-            }
-        }
+        // (9.12 13:24 the race board's pixels gone - the live big screen: its preview picture is PODGLAD_TELEBIM, rendered from a
+        // track camera's place)
         Console.WriteLine("DUMP tor length=" + F(o.dlugosc) + " triangles=" + BraxChampionsTorKladow.Trojkaty + " colliders=" + BraxChampionsTorKladow.Kolizje + " fence=" + BraxChampionsTorKladow.Ogrodzenie + " quads=" + Rec.Quads.Count);
     }
 }

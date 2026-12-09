@@ -7,8 +7,9 @@ python3 do_blendera.py tor_geometry.json <out dir> x0 x1 z0 z1      (nominal met
 What the dump does not carry is made here: the surfaces' UVs when the dump has none (run tor_preview with PREVIEW_ALL_UV=1
 for the game's own: the track's surface runs along the track; else world-projected, in nominal metres along the face's main
 axis, as the materials tile by metres), the normals (from the faces), the screens' UVs (the two boards face north: u from the east
-edge, v from the bottom). The TOP 10 board's screen is '@ekran' (PODGLAD_EKRAN: its page), the race board's '@led'
-(PODGLAD_LED: tor_preview's PODGLAD_LED painting), the forest's cards '@las' (the game's atlas). Metal048A (the game's brushed
+edge, v from the bottom). The TOP 10 board's screen is '@ekran' (PODGLAD_EKRAN: its page), the live screens (the big
+screen, the VIP terrace's) '@telebim' (PODGLAD_TELEBIM: a picture rendered from a track camera's place), the forest's cards
+'@las' (the game's atlas). Metal048A (the game's brushed
 metal, LibraryMetal): its colour back from the stub's gain, untextured, as podglad_budynek draws it. Never writes into the
 repository."""
 import json
@@ -39,6 +40,9 @@ def material(name, obj):
     col = D['colours'].get(name, [1, 1, 1, 1]); pbr = D['pbr'].get(name, {})
     m = dict(name=name.replace('|', '_')[:60], slug='', tile=1.0, color=col, emission=pbr.get('emission', [0, 0, 0]),
              transparent=col[3] < .99, roughness=pbr.get('roughness', .5), metallic=pbr.get('metallic', 0))
+    if 'tor_kladow_telebim' in name:                                # the live screens (the big screen, the VIP terrace's)
+        m.update(slug='@telebim', name='telebim|' + obj[:40], color=[1, 1, 1, 1], emission=[0, 0, 0])
+        return m
     if 'tablica_led' in name:
         m.update(slug='@ekran' if 'TOP 10' in obj else '@led', name='tablica_top_ekran' if 'TOP 10' in obj else 'tablica_wyscigu_led',
                  color=[1, 1, 1, 1], emission=[0, 0, 0])
@@ -107,8 +111,8 @@ def add(mat_key, m, verts, tris, uvs=None, screen=False):
 for name, mat, verts, tris, *rest in D['meshes']:
     vs = [verts[i:i + 3] for i in range(0, len(verts), 3)]
     m = material(mat, name)
-    add(m['name'] + ('|' + name if m['slug'] in ('@ekran', '@led') else ''), m, vs, tris,
-        rest[0] if rest else None, m['slug'] in ('@ekran', '@led'))
+    add(m['name'] + ('|' + name if m['slug'] in ('@ekran', '@led', '@telebim') else ''), m, vs, tris,
+        rest[0] if rest else None, m['slug'] in ('@ekran', '@led', '@telebim'))
 for q in D['quads']:
     g, mat, inside = q[0], q[1], q[2]
     vs = [q[3 + 3 * i:6 + 3 * i] for i in range(4)]

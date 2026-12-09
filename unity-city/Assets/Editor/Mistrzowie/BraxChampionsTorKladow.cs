@@ -1493,13 +1493,16 @@ public static class BraxChampionsTorKladow
             W.Kolizja(new Vector3(lx, gb + TablicaNad * .5f, TablicaZ - .05f) * K, new Vector3(.4f, TablicaNad + .4f, .4f) * K, Quaternion.identity);
         }
         W.Kolizja(new Vector3(TablicaX, (yb + yt) * .5f, TablicaZ - .05f) * K, new Vector3(TablicaW + .6f, TablicaH + .6f, .4f) * K, Quaternion.identity);
-        var ekran = BraxChampionsHarbour.Surface("tor_kladow_tablica_led", Color.white, .35f, 0f, new Color(1.6f, 1.6f, 1.6f));
+        // (9.12 13:24 the owner: the pixel race board gone - its screen now the live big screen of the track's TV cameras,
+        // BraxChampionsTelebimTor / BraxChampionsTelebim; the race's positions and times stay on the rider's screen)
+        var ekran = BraxChampionsTelebimTor.MaterialEkranu();
         var be = new BraxChampionsMeshBatch(); float zs = TablicaZ + .18f;
         // seen from the north (looking south) its left is east: u 0 at x1
         be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
-        var te = be.Build(g, "TOR DO KŁADÓW | tablica wyników LED", Folder, false, K);
-        var ekrany = te.GetComponentsInChildren<MeshRenderer>(true); w.tablica = ekrany.Length > 0 ? ekrany[0] : null;
+        var te = be.Build(g, "TOR DO KŁADÓW | telebim (ekran)", Folder, false, K);
+        var ekrany = te.GetComponentsInChildren<MeshRenderer>(true); w.tablica = null;
         Trojkaty += be.Triangles;
+        BraxChampionsTelebimTor.Zbuduj(g, b, w, ekrany.Length > 0 ? ekrany[0] : null);
         TablicaTop(g, b);
         Debug.Log("MISTRZOWIE_TOR_KLADOW_WYSCIG punkty=" + n + " meta=" + pr.sMety.ToString("F0") + "m rywale=" + Rywali + " belki=" + Belek + " " + string.Join(" | ", pr.doubles));
         return w;
