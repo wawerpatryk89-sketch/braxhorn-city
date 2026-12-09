@@ -1130,6 +1130,20 @@ P.update({
     "d76_szyld_atm": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d76_szyld_atm.png"},
     "d76_szyld_asia": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d76_szyld_asia.png"},
 })
+# 9.12 (właściciel 10:22: „Pracuj dalej cały czas”): Długa 74 1:1 (rynek_bdg/dluga74.py), barwy zmierzone na IMG_3101 (cień):
+# tynk kremowy gładki jak 76 (white_stucco), detal ochrowy na skanie piaskowca-tynku medieval_wall_01 (opaski, naczółek,
+# gzymsy, obramienia szczytu), cokół z cegły, łupek dachu, hełm z blachy, szyba witryny zaklejona mleczną folią
+P.update({
+    "d74_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [180, 168, 152], "szorst": 1.0, "brud_uv2": "d74_brud.png"},
+    "d74_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [176, 164, 148], "szorst": 1.0},
+    "d74_detal": {"tex": "medieval_wall_01", "m": 1.5, "kol": [160, 136, 100], "szorst": .95},
+    "d74_cegla": {"tex": "red_bricks_04", "m": 1.2, "kol": [102, 51, 40], "szorst": .9},
+    "d74_drewno": {"tex": "teak_veneer", "m": 1.0, "kol": [117, 79, 59], "szorst": .45},
+    "d74_drzwi": {"tex": "dark_wood", "m": 1.0, "kol": [30, 18, 16], "szorst": .4},
+    "d74_folia": {"tex": None, "kol": [148, 154, 145], "szorst": .4},
+    "d74_dach": {"tex": "roof_slates_02", "m": 2.0, "kol": [71, 61, 59], "szorst": .7},
+    "d74_helm": {"tex": "blacha_rabek", "m": 1.0, "kol": [136, 129, 115], "szorst": .5, "metal": .3},
+})
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

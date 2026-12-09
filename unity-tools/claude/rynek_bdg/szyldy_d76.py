@@ -79,4 +79,6 @@ if __name__ == "__main__":
     import dluga76 as D76
     (a, b) = D76.FRONT
     D76.mapa_brudu(_m.hypot(b[0] - a[0], b[1] - a[1])).zapisz(out / "d76_brud.png")
+    import dluga74 as D74
+    D74.mapa_brudu().zapisz(out / "d74_brud.png")                         # 9.12: Długa 74 (sąsiad, ten sam układ)
     print("tablice i mapa zabrudzeń Długiej 76 →", out)
