@@ -147,6 +147,10 @@ public static partial class BraxRegionFawela
     public static readonly Rect Sala = Rect.MinMaxRect(-190f, -164f, -162f, -144f);
     public static readonly Rect PodworzeSali = Rect.MinMaxRect(-196f, -164f, -190f, -144f);
     internal static Vector2 Nawrotka; internal static float NawrotkaY; internal const float NawrotkaR = 8.5f;
+    // 9.12 (właściciel 20:12: „zakończenie też jest chujowe na slumsach”): nawrotka (zawrotka z krawężnikiem) na KAŻDYM ślepym
+    // końcu drogi faweli — nie tylko na końcu ul. dolnej; droga nie urywa się prosto w ziemię. (środek, wysokość, kierunek wjazdu, droga)
+    internal sealed class NawrotkaKonca { public Vector2 c; public float y; public Vector2 wjazd; public Droga d; }
+    internal static readonly List<NawrotkaKonca> Nawrotki = new List<NawrotkaKonca>();
     static bool gotowe, drogiGotowe;
 
     /// <summary>Stanowiska obsługi (sprzedawcy lokali, targ, sala) — ludzi stawia krok ludzi miasta B.</summary>
@@ -158,6 +162,12 @@ public static partial class BraxRegionFawela
         "PIZZA · KEBAB", "APTEKA", "WSZYSTKO DLA DOMU", "LOTERIA · OPŁATY", "SKLEP SPOŻYWCZY", "PRZYCHODNIA", "PRALNIA", "BAR", "SKLEP SPOŻYWCZY", "WULKANIZACJA"
     };
 
+    // 9.12 (właściciel 20:12–20:14: „na slumsach… drogi wąskie strasznie… nierówno się łączą z miastem… pół drogi wchodzi
+    // w drogę”; zasada: pas ≥ 1,5 szerokości auta, dwa kierunki ≥ 5,4 m): wszystkie drogi faweli 7,0 j. = 5,4 m — tyle samo co
+    // łączniki z ul. Dworcowej i z ul. C0 (BraxMiastoDworzec.LacznikH 3,5), więc jezdnia przechodzi w jezdnię bez uskoku.
+    // Było: 5,5 / 5,0 / 4,5 / 4,5 j. (3,5–4,3 m). Nawierzchnia faweli zostaje własna (zgoda właściciela 20:14).
+    public const float SzerDrogi = 2f * BraxMiastoDworzec.LacznikH;
+
     internal static void Przygotuj()
     {
         if (gotowe) return;
@@ -165,19 +175,38 @@ public static partial class BraxRegionFawela
         Drogi.Clear(); Tarasy.Clear(); Schody.Clear(); schodyRamki.Clear(); Dzialki.Clear(); dzKub.Clear();
         // R0: ulica dolna — 11.11: zaczyna się na górnej krawędzi faweli (plan x −94, Z0), gdzie dochodzi łącznik z ul. Dworcowej
         // przez przejazd kolejowy (BraxMiastoDworzec.LacznikX); dalej na wschód wzdłuż pasa 1 jak dotąd
-        var r0 = NowaDroga("ul. dolna (od przejazdu przy dworcu)", 5.5f, true, new[] { new Vector2(BraxMiastoDworzec.LacznikX, BraxMiastoGranice.Z0), new Vector2(BraxMiastoDworzec.LacznikX, -86.2f), new Vector2(BraxMiastoDworzec.LacznikX + 4f, -88f), new Vector2(50f, -88f) }, 1);
+        var r0 = NowaDroga("ul. dolna (od przejazdu przy dworcu)", SzerDrogi, true, new[] { new Vector2(BraxMiastoDworzec.LacznikX, BraxMiastoGranice.Z0), new Vector2(BraxMiastoDworzec.LacznikX, -86.2f), new Vector2(BraxMiastoDworzec.LacznikX + 4f, -88f), new Vector2(50f, -88f) }, 1);
         // R1: serpentyna główna od ul. dolnej na szczyt
-        var r1 = NowaDroga("serpentyna", 5.0f, true, new[] { new Vector2(-66.5f, -88f), new Vector2(-84f, -112f), new Vector2(-92f, -140f), new Vector2(-160f, -170f),
+        var r1 = NowaDroga("serpentyna", SzerDrogi, true, new[] { new Vector2(-66.5f, -88f), new Vector2(-84f, -112f), new Vector2(-92f, -140f), new Vector2(-160f, -170f),
             new Vector2(-260f, -178f), new Vector2(-330f, -200f), new Vector2(-300f, -228f), new Vector2(-190f, -240f), new Vector2(-90f, -255f), new Vector2(0f, -262f),
             new Vector2(25f, -285f), new Vector2(-70f, -300f), new Vector2(-200f, -312f), new Vector2(-320f, -322f), new Vector2(-280f, -345f), new Vector2(-150f, -350f), new Vector2(-40f, -350f) }, 3);
         // R3: ul. dolna zachodnia (pas 1 za nowymi dzielnicami), R2: wjazd z ul. C0 (x −300) przez pas zieleni do serpentyny, R4: wjazd z ul. C1
-        var r3 = NowaDroga("ul. dolna zachodnia", 4.5f, false, new[] { new Vector2(-460f, -106f), new Vector2(-160f, -106f) }, 0);
+        var r3 = NowaDroga("ul. dolna zachodnia", SzerDrogi, false, new[] { new Vector2(-460f, -106f), new Vector2(-160f, -106f) }, 0);
         // 11.11: R2 zaczyna się na krawędzi faweli (łącznik z ul. C0 przez las i przejazd kolejowy buduje BraxMiastoDworzec);
         // wjazd z ul. C1 (x −450) zlikwidowany — tam zachodni portal tunelu kolejowego (wzgórze w pasie dworca)
-        var r2 = NowaDroga("wjazd z nowych dzielnic (ul. C0)", 4.5f, false, new[] { new Vector2(BraxMiastoDworzec.C0X, BraxMiastoGranice.Z0), new Vector2(BraxMiastoDworzec.C0X, -106f), new Vector2(BraxMiastoDworzec.C0X + 3f, -150f), new Vector2(BraxMiastoDworzec.C0X, -189f) }, 2);
+        var r2 = NowaDroga("wjazd z nowych dzielnic (ul. C0)", SzerDrogi, false, new[] { new Vector2(BraxMiastoDworzec.C0X, BraxMiastoGranice.Z0), new Vector2(BraxMiastoDworzec.C0X, -106f), new Vector2(BraxMiastoDworzec.C0X + 3f, -150f), new Vector2(BraxMiastoDworzec.C0X, -189f) }, 2);
         Wysokosci(r0, null, .15f); Wysokosci(r1, r0, .15f); Wysokosci(r3, null, .15f); Wysokosci(r2, r3, .19f, r1);
         Pomin(r1, r0); Pomin(r2, r3); Pomin(r2, r1);
         Nawrotka = r0.p[r0.p.Count - 1] + new Vector2(6f, 0f); NawrotkaY = r0.y[r0.y.Count - 1];
+        Nawrotki.Clear();
+        Nawrotki.Add(new NawrotkaKonca { c = Nawrotka, y = NawrotkaY, wjazd = new Vector2(-1f, 0f), d = r0 });
+        foreach (var d in Drogi)
+            for (int k = 0; k < 2; k++)
+            {
+                int n = d.p.Count; if (n < 2) continue;
+                var e = k == 0 ? d.p[0] : d.p[n - 1]; var prev = k == 0 ? d.p[Mathf.Min(2, n - 1)] : d.p[Mathf.Max(0, n - 3)];
+                if (d == r0 && k == 1) continue;                                          // ul. dolna: nawrotka jak dotąd
+                if (e.y >= BraxMiastoGranice.Z0 - 1.5f) continue;                         // koniec na krawędzi faweli = łącznik z miasta
+                bool polaczony = false;
+                foreach (var o in Drogi) if (o != d && NaDrodze(o, e.x, e.y, out _, 20f) < o.szer * .5f + d.szer) { polaczony = true; break; }
+                if (polaczony) continue;
+                var t = (e - prev).normalized; if (t.sqrMagnitude < .5f) continue;
+                var c = e + t * (NawrotkaR * .7f);
+                // tarcza cała w planie faweli (ul. dolna zachodnia kończy się 10 m od zachodniej granicy, serpentyna pod szczytem)
+                c.x = Mathf.Clamp(c.x, BraxMiastoGranice.FawelaX0 + NawrotkaR + 1f, BraxMiastoGranice.FawelaX1 - NawrotkaR - 1f);
+                c.y = Mathf.Max(c.y, PlanSzczyt + NawrotkaR + 1f);
+                Nawrotki.Add(new NawrotkaKonca { c = c, y = k == 0 ? d.y[0] : d.y[n - 1], wjazd = -t, d = d });
+            }
         drogiGotowe = true;
         // tarasy: plac z targiem i sala rywala — na poziomie krawężnika serpentyny (najbliższy punkt drogi)
         foreach (var (nazwa, r) in new[] { ("plac z targiem", Plac), ("sala kickboxingu", Rect.MinMaxRect(PodworzeSali.xMin, Sala.yMin, Sala.xMax, Sala.yMax)) })
@@ -287,7 +316,7 @@ public static partial class BraxRegionFawela
     {
         float best = 1e9f; y = 0f;
         foreach (var d in Drogi) { float dist = NaDrodze(d, x, z, out float yy, maks) - d.szer * .5f; if (dist < best) { best = dist; y = yy; } }
-        if (drogiGotowe) { float dn = Mathf.Sqrt(Sq(x - Nawrotka.x) + Sq(z - Nawrotka.y)) - NawrotkaR; if (dn < best) { best = dn; y = NawrotkaY; } }
+        if (drogiGotowe) foreach (var nw in Nawrotki) { float dn = Mathf.Sqrt(Sq(x - nw.c.x) + Sq(z - nw.c.y)) - NawrotkaR; if (dn < best) { best = dn; y = nw.y; } }
         return best;
     }
     internal static float DoDrog(float x, float z, float maks = 14f) => DoJezdni(x, z, out _, maks);

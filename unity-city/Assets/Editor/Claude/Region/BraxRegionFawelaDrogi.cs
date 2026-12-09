@@ -94,7 +94,8 @@ public static partial class BraxRegionFawela
     static bool WJezdniInnej(Droga d, float x, float z, float zapas)
     {
         foreach (var o in Drogi) if (o != d && NaDrodze(o, x, z, out _, 10f) < o.szer * .5f + zapas) return true;
-        return d == Drogi[0] && Mathf.Sqrt(Sq(x - Nawrotka.x) + Sq(z - Nawrotka.y)) < NawrotkaR + zapas * .5f;
+        foreach (var nw in Nawrotki) if (nw.d == d && Mathf.Sqrt(Sq(x - nw.c.x) + Sq(z - nw.c.y)) < NawrotkaR + zapas * .5f) return true;
+        return false;
     }
 
     static void DrogiBuduj()
@@ -236,20 +237,25 @@ public static partial class BraxRegionFawela
                 bF.Quad(P(.15f, o1, .07f), P(.56f, o1, -.01f), P(.56f, o0, -.01f), P(.15f, o0, .07f));
             }
         }
-        // nawrotka na końcu ul. dolnej: tarcza asfaltu z krawężnikiem (otwarta od strony jezdni)
-        var cK = new Vector3(Nawrotka.x, NawrotkaY, Nawrotka.y);
-        for (int k = 0; k < 28; k++)
+        // nawrotki na ślepych końcach dróg (9.12: każdy koniec, nie tylko ul. dolna): tarcza asfaltu z krawężnikiem,
+        // otwarta od strony jezdni (kierunek wjazdu nw.wjazd)
+        foreach (var nw in Nawrotki)
         {
-            float a0 = k * Mathf.PI * 2f / 28f, a1 = (k + 1) * Mathf.PI * 2f / 28f;
-            Vector3 D(float a, float r, float dy) => cK + new Vector3(Mathf.Cos(a) * r, dy, Mathf.Sin(a) * r);
-            var j0 = new Color(.78f, .78f, .77f); var j1 = new Color(.95f, .94f, .92f);
-            bA.QuadC(cK, D(a1, NawrotkaR * .5f, 0f), D(a0, NawrotkaR * .5f, 0f), cK, j0, j0, j0, j0);
-            bA.QuadC(D(a0, NawrotkaR * .5f, 0f), D(a1, NawrotkaR * .5f, 0f), D(a1, NawrotkaR, 0f), D(a0, NawrotkaR, 0f), j0, j0, j1, j1);
-            if (Mathf.Cos((a0 + a1) * .5f) < -.82f) continue;   // wjazd z ul. dolnej (od zachodu)
-            bK.K(Color.white);
-            bK.Quad(D(a0, NawrotkaR, .12f), D(a1, NawrotkaR, .12f), D(a1, NawrotkaR + .25f, .12f), D(a0, NawrotkaR + .25f, .12f));
-            bK.Quad(D(a0, NawrotkaR, 0f), D(a1, NawrotkaR, 0f), D(a1, NawrotkaR, .12f), D(a0, NawrotkaR, .12f));
-            bK.Quad(D(a0, NawrotkaR + .25f, .12f), D(a1, NawrotkaR + .25f, .12f), D(a1, NawrotkaR + .25f, -.5f), D(a0, NawrotkaR + .25f, -.5f));
+            var cK = new Vector3(nw.c.x, nw.y, nw.c.y);
+            for (int k = 0; k < 28; k++)
+            {
+                float a0 = k * Mathf.PI * 2f / 28f, a1 = (k + 1) * Mathf.PI * 2f / 28f;
+                Vector3 D(float a, float r, float dy) => cK + new Vector3(Mathf.Cos(a) * r, dy, Mathf.Sin(a) * r);
+                var j0 = new Color(.78f, .78f, .77f); var j1 = new Color(.95f, .94f, .92f);
+                bA.QuadC(cK, D(a1, NawrotkaR * .5f, 0f), D(a0, NawrotkaR * .5f, 0f), cK, j0, j0, j0, j0);
+                bA.QuadC(D(a0, NawrotkaR * .5f, 0f), D(a1, NawrotkaR * .5f, 0f), D(a1, NawrotkaR, 0f), D(a0, NawrotkaR, 0f), j0, j0, j1, j1);
+                float am = (a0 + a1) * .5f;
+                if (Mathf.Cos(am) * nw.wjazd.x + Mathf.Sin(am) * nw.wjazd.y > .82f) continue;   // wjazd z jezdni
+                bK.K(Color.white);
+                bK.Quad(D(a0, NawrotkaR, .12f), D(a1, NawrotkaR, .12f), D(a1, NawrotkaR + .25f, .12f), D(a0, NawrotkaR + .25f, .12f));
+                bK.Quad(D(a0, NawrotkaR, 0f), D(a1, NawrotkaR, 0f), D(a1, NawrotkaR, .12f), D(a0, NawrotkaR, .12f));
+                bK.Quad(D(a0, NawrotkaR + .25f, .12f), D(a1, NawrotkaR + .25f, .12f), D(a1, NawrotkaR + .25f, -.5f), D(a0, NawrotkaR + .25f, -.5f));
+            }
         }
         // oś żółta wytarta (farba ~ 90 % krycia, przybrudzona kolorami asfaltu pod spodem) w teksturze asfaltu
         bA.Obiekt("Fawela: jezdnie (asfalt spękany, łaty, oś żółta w teksturze)", tr, bA.MaZnaki ? BraxZnakiPoziome.Mat(asfalt, new Color(.80f, .63f, .14f, .9f), .66f) : asfalt, false, true);
