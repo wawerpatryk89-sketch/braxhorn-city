@@ -50,18 +50,11 @@ class FelgiWidoczne(unittest.TestCase):
         wzory = re.findall(r'new Wzor \{ nazwa = "([^"]+)".*?kolor = (\d)', FELGI)
         return wzory[nr]
 
-    def test_no_dark_rim_under_a_body_without_its_own_wheels(self):
-        # kolor: 0 silver, 1 graphite, 2 black, 3 bronze, 4 titanium (BraxChampionsFelgiKod.Kolor)
-        self.assertIn("static Material Kolor(int k) => k == 1 ? grafit : k == 2 ? czern : k == 3 ? braz : k == 4 ? tytan : srebro;", FELGI)
+    def test_tripo_bodies_out_of_the_salon(self):
+        # 9.12 22:10 (owner: only the best cars in the salon): STORM, HYPER, TITAN out - no code rims under them any more
         for plik in ("storm_bx10016", "hyper_bx10017", "titan_bx10015"):
-            nazwa, kolor = self.wzor(plik)
-            self.assertNotIn(kolor, ("1", "2"), (plik, nazwa))
-
-    def test_the_two_changed(self):
-        self.assertEqual(self.wzor("hyper_bx10017"), ("SPORT Y", "0"))
-        self.assertEqual(self.wzor("titan_bx10015"), ("RACING 6", "4"))
-        self.assertEqual(self.wzor("storm_bx10016"), ("BRAXHORN 20", "0"))       # as it was
-        self.assertNotIn("czarne felgi 21 cali", SALON)
+            self.assertNotIn('new Auto { plik = "%s"' % plik, SALON)
+        self.assertIn("static Material Kolor(int k) => k == 1 ? grafit : k == 2 ? czern : k == 3 ? braz : k == 4 ? tytan : srebro;", FELGI)
 
 
 if __name__ == "__main__":

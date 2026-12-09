@@ -178,7 +178,8 @@ class Auta(unittest.TestCase):
         self.assertEqual(len(nazwy), SRC.count("new Auto { plik ="))
         self.assertTrue(all(n.startswith("BRAXHORN ") for n in nazwy), nazwy)
         bx = re.findall(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = ([0-9.]+)f, x = ([0-9.]+|TurnX)f?, z = ([0-9.]+|TurnZ)f?, yaw = (-?[0-9.]+)f', SRC)
-        self.assertEqual(len(bx), 8)
+        self.assertEqual(len(bx), 7)                                       # 9.12 22:10: the L8 out (dented front)
+        self.assertNotIn('plik = "l8_bx10011"', SRC)
         import json
         kat = None
         tool = (ROOT / "unity-tools/mistrzowie/salon/auta_salonu.mjs").read_text(encoding="utf-8")

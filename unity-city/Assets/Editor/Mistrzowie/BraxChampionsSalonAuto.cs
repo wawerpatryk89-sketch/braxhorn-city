@@ -134,32 +134,17 @@ public static class BraxChampionsSalonAuto
                    farba = "01 Racing green | metallic lacquer", kola = "Wheel_", opis = "Klasyczne gran turismo w zieleni wyścigowej, wnętrze w skórze siodłowej. BX 10007." },
         new Auto { plik = "s2_spider_bx10008", paczka = PaczkaAut, nazwa = "BRAXHORN S2 SPIDER", dlugosc = 4.49f, x = 1098.3f, z = 292.5f, yaw = -20f,
                    farba = "01 Sapphire | pearlescent lacquer", kola = "Wheel_", opis = "Otwarty spider z perłowym szafirem i kutymi felgami. BX 10008." },
-        new Auto { plik = "l8_bx10011", paczka = PaczkaAut, nazwa = "BRAXHORN L8", dlugosc = 5.17f, x = 1070f, z = 294.5f, yaw = -30f,
-                   farba = "01 Midnight blue | deep metallic clearcoat", kola = "Wheel_", opis = "Limuzyna flagowa: granat o głębokim połysku, chrom palladowy. BX 10011." },
         new Auto { plik = "graphite_bx10014", paczka = PaczkaAut, nazwa = "BRAXHORN GRAPHITE", dlugosc = 4.71f, x = 1071f, z = 279.5f, yaw = 30f,
                    kola = "Wheel_", opis = "Coupé w grafitowym lakierze, czerwone zaciski. BX 10014." },
         new Auto { plik = "metalik_bx10010", paczka = PaczkaAut, nazwa = "BRAXHORN ROADSTER METALIK", dlugosc = 4.55f, x = 1082f, z = 277f, yaw = -25f,
                    farba = "Sapphire metallic • two-coat lacquer", kola = "wheel assembly", opis = "Roadster w szafirowym metaliku, wnętrze z koniakowej skóry. BX 10010." },
         new Auto { plik = "shooting_bx10012", paczka = PaczkaAut, nazwa = "BRAXHORN SHOOTING BRAKE", dlugosc = 4.84f, x = 1097f, z = 271.5f, yaw = 15f,
                    farba = "Vernice | smeraldo metallico", kola = "Wheel_", opis = "Sportowe kombi w szmaragdowym metaliku - cztery miejsca i bagażnik. BX 10012." },
-        // 7.12 (owner, APK 95, a photo of the HYPER: "Co to w ogóle za koła są w tych autach" - a black disc with a small
-        // star): its graphite rim (SPLIT 5; a dark metal reflects next to nothing in the hall) and the TITAN's black one
-        // (CZARNE 5) read as the tyre - only the nuts showed. Rims that are seen: the HYPER on the silver diamond-cut
-        // SPORT Y (five double spokes, as it had), the TITAN on the titanium RACING 6. The STORM's silver rim stays.
-        // ---- the gallery (owner 30.11 22:46 "Zaraz ci dostarczę auta na górę"; 23:06-23:11 his new bodies, 150 000
-        // triangles each, without wheels): on MiejscaPietra, on wheels made in code (the numbers: auta_tripo.py's <key>.json)
-        new Auto { plik = "storm_bx10016", paczka = PaczkaAut2, nazwa = "BRAXHORN STORM", dlugosc = 4.8f, x = 1046.6f, z = 283.4f, yaw = 25f, pietro = true,
-                   osP = 1.431f, osT = -1.366f, kolaX = .982f, kolaR = .304f, kolaS = .293f, przeswit = .084f, felga = 4, cal = 19,
-                   znaczek = new Vector3(0f, .536f, 2.292f), znaczekN = new Vector3(0f, .726f, .688f),
-                   opis = "Muscle coupé z szerokim nadwoziem, lakier morski metalik, felgi BRAXHORN 20. Robocza nazwa." },
-        new Auto { plik = "hyper_bx10017", paczka = PaczkaAut2, nazwa = "BRAXHORN HYPER", dlugosc = 4.62f, x = 1058.6f, z = 282f, yaw = -25f, pietro = true,
-                   osP = 1.207f, osT = -1.411f, kolaX = .903f, kolaR = .321f, kolaS = .282f, przeswit = .064f, felga = 0, cal = 19,
-                   znaczek = new Vector3(.001f, .324f, 2.22f), znaczekN = new Vector3(0f, .741f, .671f),
-                   opis = "Hipersamochód z centralnym silnikiem, lakier ametystowy, stałe skrzydło. Robocza nazwa." },
-        new Auto { plik = "titan_bx10015", paczka = PaczkaAut2, nazwa = "BRAXHORN TITAN", dlugosc = 5.4f, x = 1070.2f, z = 283.4f, yaw = 25f, pietro = true,
-                   osP = 1.753f, osT = -1.681f, kolaX = 1.071f, kolaR = .42f, kolaS = .305f, przeswit = .233f, felga = 5, cal = 21,
-                   znaczek = new Vector3(0f, .739f, 2.616f), znaczekN = new Vector3(0f, .778f, .628f),
-                   opis = "Pikap z poszerzonym nadwoziem, lakier grafitowy, felgi 21 cali w tytanie. Robocza nazwa." },
+        // 9.12 22:10 (owner: "wstawiasz te dobre wszystkie do salonu ... Najważniejsze do salonu postawiać najlepsze auta"; 21:36
+        // "w salonie ... takie połatane, że na pewno ich nie puszczę"): compared close up 9.12 - out of the salon the three Tripo
+        // bodies of the gallery (STORM, HYPER, TITAN: pack salon-auta-02 stays, the workflow installs it) and the L8 (its front
+        // wing and bumper dented); the configurator offers what stands here (konfModele: from this list). The gallery's three
+        // plinths and the L8's place wait for better cars.
         // 5.12 (owner: "W salonie samochodów ponoć miały być tylko auta Braxhorn"): the three used cars of other makes that stood
         // before the KOMIS wall (Mustang, 918 Spyder, Challenger - the estate's collection, CC BY-NC-SA) are out of the salon;
         // the KOMIS / SKUP AUT wall stays (the board's buy-back desk). The models stay in the project (the arena's cars).

@@ -83,7 +83,7 @@ class KonfiguratorFelgi(unittest.TestCase):
         # the BRAXHORN roadster: its four Wheel_ nodes; each whole wheel (rim, tyre, disc) hidden under a code wheel
         self.assertIn('konfig = true, farba = "01 Garnet metallic | lacquer", kola = "Wheel_"', SALON)
         self.assertIn("if (km != null) KonfFelgi(root, a, km, kola);", SALON)
-        self.assertEqual(SALON.count('kola = "Wheel_"'), 7); self.assertEqual(SALON.count('kola = "wheel assembly"'), 1)   # the Metalik's wheels
+        self.assertEqual(SALON.count('kola = "Wheel_"'), 6); self.assertEqual(SALON.count('kola = "wheel assembly"'), 1)   # the Metalik's wheels
         f = body(SALON, "static void KonfFelgi(", "\n    }\n")
         self.assertIn("t.name.IndexOf(a.kola, StringComparison.OrdinalIgnoreCase)", SALON)
         self.assertIn("kola.Count == 4", SALON)

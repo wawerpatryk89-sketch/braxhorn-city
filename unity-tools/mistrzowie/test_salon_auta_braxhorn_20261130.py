@@ -60,8 +60,10 @@ class Paczka(unittest.TestCase):
 
     def test_the_salon_loads_them_from_the_pack(self):
         self.assertIn('static string Plik(Auto a, string dopisek = "") => !string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"', SALON)
-        self.assertEqual(len(re.findall(r'paczka = PaczkaAut, nazwa = "BRAXHORN', SALON)), 8)
+        self.assertEqual(len(re.findall(r'paczka = PaczkaAut, nazwa = "BRAXHORN', SALON)), 7)   # 9.12 22:10 the L8 out
         for k in KLUCZE:
+            if k == "l8_bx10011":                                                          # 9.12 22:10 out (dented front)
+                self.assertNotIn('plik = "%s", paczka = PaczkaAut' % k, SALON); continue
             self.assertIn('plik = "%s", paczka = PaczkaAut' % k, SALON)
         # the turntable's star: the red coupé (his poster's front car); the configurator's: the garnet roadster
         self.assertIn('new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,', SALON)
