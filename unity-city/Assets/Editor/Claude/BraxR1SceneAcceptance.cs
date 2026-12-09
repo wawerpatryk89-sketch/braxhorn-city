@@ -80,7 +80,8 @@ public static class BraxR1SceneAcceptance
                 bad.Add("AUTOBUS: nachodzi na auto "+a.name+" @"+a.transform.position.ToString("F1"));
             }
         }
-        if(tram.Length!=1)bad.Add("TRAMWAJ: oczekiwany jeden T1, jest "+tram.Length);
+        // 9.12: T1 w mieście + T2 na Starym Rynku (BraxRynekTramwajT2) — ten sam komponent BraxTramT1
+        if(tram.Length<1||tram.Length>2)bad.Add("TRAMWAJ: oczekiwany T1 (i T2 na Starym Rynku), jest "+tram.Length);
         foreach(var t in tram)
         {
             // 9.11: T1 = pętla wokół kwartału C2–C3, skład z członów (każdy z ruchomą bryłą), drzwi po prawej

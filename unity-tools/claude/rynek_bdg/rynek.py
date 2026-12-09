@@ -574,7 +574,8 @@ def teren(d, bud, W):
     WYSPA_R = wyspa_ronda(d)
     if WYSPA_R is not None and OKNO.contains(WYSPA_R.centroid):
         WYSPA_R = WYSPA_R.difference(JEZ.buffer(.2)).buffer(-.01)
-        tor = unary_union([LineString(u["linia"]) for u in d["ulice"] if u.get("klasa") == "tory_tram" and len(u["linia"]) > 1]).buffer(2.6, 16)
+        tor = unary_union([LineString(u["linia"]) for u in d["ulice"] if u.get("klasa") == "tory_tram" and len(u["linia"]) > 1
+                           and not u["osm"].startswith("t2_")]).buffer(2.6, 16)                # pętla T2 jedzie jezdnią ronda
         traw_w = WYSPA_R.difference(tor).buffer(-1.0, 16).buffer(1.0, 16)                  # bez wąskich klinów między torami
         traw_w = unary_union([q for q in getattr(traw_w, "geoms", [traw_w]) if q.area > 30]).simplify(.05)
         TRAWA = TRAWA.difference(WYSPA_R).union(traw_w); PLAC = PLAC.difference(WYSPA_R)
@@ -1238,6 +1239,11 @@ def main(out):
     import rybi_rynek_2023 as RR23; RR23.popraw(d)                  # 2.12 17:30: Rybi Rynek i Grodzka w stanie z 2023
     OBCE, konce = osiedle_przy_szwie()
     lacznik(d, konce); KONCE_OSIEDLA[:] = konce
+    # 9.12 (właściciel 20:11–20:20: „tramwaj funkcjonalny… gdzie możesz tramwaj”): T2 po prawdziwych torach Bernardyńskiej,
+    # Mostu Bernardyńskiego i Ronda Jagiellonów, z pętlą przy szwie i przejazdem dookoła ronda (tramwaj_t2.py)
+    import tramwaj_t2 as TT2
+    wyspa_t2 = wyspa_ronda(d)
+    T2_ = TT2.dopisz_szyny(d, wyspa_t2) if wyspa_t2 is not None and OKNO.contains(wyspa_t2.centroid) else None
     W = woda(d)
     import most_bernardynski as MB_; MOST_B[0] = MB_.dane(d) if OKNO.intersects(box(220, -350, 290, -250)) else None
     WODA[0] = TW.Woda(W); HF = TW.Pole(TW.maska_brzegu(d), TW.maska_portu(d), W, MOST_B[0])      # 2.12: dwa poziomy Brdy, rzeźba lewego brzegu
@@ -1686,6 +1692,9 @@ def main(out):
                             for p_, h_ in zip(punkty["drzewa"], dh)]
     if "modele" in punkty: punkty["modele"] = punkty.pop("modele")              # modele na końcu (wczytywacz C# czyta do „]]”)
     (out / "rynek_punkty.json").write_text(json.dumps(punkty, ensure_ascii=False), encoding="utf-8")
+    if T2_ is not None:                                   # 9.12: trasa tramwaju T2 dla edytora (BraxRynekTramwajT2.cs)
+        bud_t2 = unary_union([b_["poly"] for b_ in budynki])
+        pola["tramwaj_t2"] = TT2.zapisz(T2_[0], T2_[1], HF, MOST_B[0], K, O, unary_union([CHOD_, PLAC_]), bud_t2, out / "rynek_tramwaj_t2.json")
     import pierzeja_pn as _PN                                                         # punkty akcji (KUP LODY, sprzedawca)
     (out / "rynek_akcje.json").write_text(json.dumps({"akcje": _PN.AKCJE}, ensure_ascii=False, indent=1), encoding="utf-8")
     if TRAWNIK[0] is not None:                                   # trawa 3D w grze stoi na +0,11 — bez obniżonego brzegu

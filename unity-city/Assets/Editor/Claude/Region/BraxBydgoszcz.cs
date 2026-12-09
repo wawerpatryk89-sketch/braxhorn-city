@@ -264,6 +264,7 @@ public static class BraxBydgoszcz
         Bezpiecznie("osiedle: pas południowy (źródło miasta wycięte)", () => PasPoludniowy(cityRoot));
         Bezpiecznie("osiedle", () => { Wczytaj(cityRoot, Plik, PunktZerowy, "BYDGOSZCZ osiedle Skłodowskiej-Curie", "osiedle", Out); return 1; });
         Bezpiecznie("Stary Rynek", () => { Wczytaj(cityRoot, PlikRynku, PunktZerowyRynku, "BYDGOSZCZ Stary Rynek (Mostowa, Focha, Brda)", "rynek", Out + "/Rynek"); return 1; });
+        Bezpiecznie("tramwaj T2 Starego Rynku", () => BraxRynekTramwajT2.Buduj(cityRoot));     // 9.12: T2 po torach Bernardyńskiej
     }
 
     // 30.11 (właściciel 21:01–23:28: Pestalozziego, ulica do Wyszyńskiego i Wyszyńskiego 5 ze zdjęć 1:1, dwie drogi z R1):

@@ -2604,6 +2604,15 @@
    }
   },
   "mosty_zespoly": 3,
+  "tramwaj_t2": {
+   "dlugosc_j": 1109.7,
+   "punktow": 2220,
+   "przystankow": 5,
+   "wiat": 1,
+   "y_min": 0.0,
+   "y_max": 2.07,
+   "v_min": 3.23
+  },
   "teren_wys": {
    "budynki_przesuniete": {
     "k0": -0.0,
@@ -2661,7 +2670,7 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2630471,
+ "trojkatow": 2637587,
  "zakonczenia": [
   [
    "w921846407",
