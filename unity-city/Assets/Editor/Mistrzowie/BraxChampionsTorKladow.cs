@@ -1502,7 +1502,8 @@ public static class BraxChampionsTorKladow
     // ---------------------------------------------------------------- the TOP 10 board (owner 24.11 20:31 his pick "Tablica TOP
     // 10"; 22:06 no podium, no cup: "to miało być wypożyczalna rozrywka, a nie ... zawody"): in the paddock's west between the
     // grandstand's back and the riders' park, facing south (the paddock, the way in from the finish line); 9.6 x 4.8 m (256 x 128
-    // LEDs, 3.75 cm) on two steel legs, 2.2 m up, a black frame, the screen 3 cm before it (BraxChampionsTablicaTop paints it)
+    // LEDs, 3.75 cm) on two steel legs, 2.2 m up, a black frame, the screen 3 cm before it (BraxChampionsTablicaTop paints it;
+    // 9.12 premium: its own picture over it, no pixels)
     public const float TopX = -120f, TopZ = 966.5f, TopW = 9.6f, TopH = 4.8f, TopNad = 2.2f;
     static void TablicaTop(Transform g, BraxChampionsMeshBatch b, float y)
     {
@@ -1523,5 +1524,64 @@ public static class BraxChampionsTorKladow
         var t = new GameObject("TOR DO KŁADÓW | tablica TOP 10 (wyniki)").AddComponent<BraxChampionsTablicaTop>();
         t.transform.SetParent(g, false);
         var r = te.GetComponentsInChildren<MeshRenderer>(true); t.ekran = r.Length > 0 ? r[0] : null;
+        // 9.12 premium: its picture 1 cm before the screen (BraxChampionsTablicaUklad), Braxhorn/ChampionsTablica, the letters of
+        // the region's premium typeface from their atlas (build_tablica_atlas.py in CI: Montserrat SemiBold, SIL OFL)
+        t.transform.localPosition = new Vector3(TopX, yb + TopH * .5f, zs - .01f) * K;
+        t.szer = TopW * K; t.wys = TopH * K;
+        t.material = MaterialTablicy();
+        t.atlas = AtlasTablicy(); t.metryki = AssetDatabase.LoadAssetAtPath<TextAsset>(AtlasJson);
+        if (!t.atlas || !t.metryki) BraxBuildQuality.Warn("DO POPRAWKI TABLICA_TOP_ATLAS " + AtlasPng + " (build_tablica_atlas.py) - tablica zostaje panelem LED");
+        // 9.12 the owner's pictures (braxhorn-mistrzowie-tablica-top-20261209, install_owner_media.py): his whole board, one a
+        // page (10:59 - 11:00; the data laid on it), his photo behind (10:51; used when no board picture is there)
+        t.szablony = new Texture2D[SzablonyPng.Length];
+        for (int i = 0; i < SzablonyPng.Length; i++)
+        {
+            t.szablony[i] = ObrazTablicy(SzablonyPng[i]);
+            if (!t.szablony[i]) BraxBuildQuality.Warn("DO POPRAWKI TABLICA_TOP_SZABLON " + SzablonyPng[i] + " (paczka braxhorn-mistrzowie-tablica-top-20261209) - strona czeka");
+        }
+        t.zdjecie = ObrazTablicy(ZdjeciePng);
+        if (!t.zdjecie) BraxBuildQuality.Warn("DO POPRAWKI TABLICA_TOP_ZDJECIE " + ZdjeciePng + " (paczka braxhorn-mistrzowie-tablica-top-20261209)");
+    }
+
+    const string Wlasciciel = "Assets/Source/Mistrzowie/TablicaWlasciciel/grafiki/";
+    const string ZdjeciePng = Wlasciciel + "tlo_tablicy.png";
+    static readonly string[] SzablonyPng = { Wlasciciel + "szablon_wyscig.png", Wlasciciel + "szablon_okrazenie.png", Wlasciciel + "szablon_skok.png" };
+    /// <summary>An owner's picture for the board: sRGB, its mipmaps (calm from afar), 2048 at most, compressed well.</summary>
+    static Texture2D ObrazTablicy(string sciezka)
+    {
+        var ti = AssetImporter.GetAtPath(sciezka) as TextureImporter;
+        if (!ti) return null;
+        ti.textureType = TextureImporterType.Default; ti.sRGBTexture = true; ti.mipmapEnabled = true; ti.filterMode = FilterMode.Trilinear;
+        ti.anisoLevel = 4; ti.wrapMode = TextureWrapMode.Clamp; ti.maxTextureSize = 2048; ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(sciezka);
+    }
+
+    const string AtlasPng = "Assets/Source/Mistrzowie/TablicaAtlas.png", AtlasJson = "Assets/Source/Mistrzowie/TablicaAtlas.json";
+    /// <summary>The premium typeface's letters for the board: its coverage in the alpha, linear, its mipmaps (calm from afar),
+    /// trilinear, kept whole (Alpha8 on the phone: 1.3 MB with the mipmaps, no compression's blocks on the letters' edges).</summary>
+    static Texture2D AtlasTablicy()
+    {
+        var ti = AssetImporter.GetAtPath(AtlasPng) as TextureImporter;
+        if (!ti) return null;
+        ti.textureType = TextureImporterType.Default; ti.sRGBTexture = false; ti.alphaSource = TextureImporterAlphaSource.FromInput;
+        ti.mipmapEnabled = true; ti.filterMode = FilterMode.Trilinear; ti.anisoLevel = 4; ti.wrapMode = TextureWrapMode.Clamp;
+        ti.textureCompression = TextureImporterCompression.Uncompressed; ti.maxTextureSize = 1024;
+        var android = ti.GetPlatformTextureSettings("Android"); android.overridden = true; android.format = TextureImporterFormat.Alpha8; android.maxTextureSize = 1024;
+        ti.SetPlatformTextureSettings(android);
+        ti.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(AtlasPng);
+    }
+
+    /// <summary>The TOP 10 board's picture's material (Braxhorn/ChampionsTablica: unlit, vertex colours x the atlas's alpha).</summary>
+    static Material MaterialTablicy()
+    {
+        var sh = Shader.Find("Braxhorn/ChampionsTablica");
+        if (!sh) { BraxBuildQuality.Warn("DO POPRAWKI TABLICA_TOP_SHADER Braxhorn/ChampionsTablica - tablica bez obrazu"); return null; }
+        var m = new Material(sh) { name = "tor kładów tablica TOP 10" };
+        string path = Folder + "/tor_kladow_tablica_top.mat";
+        var old = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (old) { EditorUtility.CopySerialized(m, old); UnityEngine.Object.DestroyImmediate(m); return old; }
+        AssetDatabase.CreateAsset(m, path); return m;
     }
 }

@@ -74,6 +74,16 @@ def material(m):
     bsdf.inputs['Roughness'].default_value = m['roughness']
     bsdf.inputs['Metallic'].default_value = m['metallic']
     slug = m['slug']
+    if slug == '@ekran':                                                   # the TOP 10 board's screen: the page painted (it shines)
+        img = bpy.data.images.load(os.environ['PODGLAD_EKRAN'], check_existing=True)
+        tc = nt.nodes.new('ShaderNodeTexCoord'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
+        nt.links.new(tc.outputs['UV'], t.inputs['Vector'])
+        # the game draws it unlit over the panel (Braxhorn/ChampionsTablica): its own colours, no reflection of the sky
+        bsdf.inputs['Base Color'].default_value = (0, 0, 0, 1); bsdf.inputs['Roughness'].default_value = 1.0
+        bsdf.inputs['Specular IOR Level'].default_value = 0.0
+        nt.links.new(t.outputs['Color'], bsdf.inputs['Emission Color']); bsdf.inputs['Emission Strength'].default_value = 1.25
+        mats[key] = mat
+        return mat
     if slug == '@las':                                                     # the forest's cards: the game's atlas, cut out at 0.5
         atlas = bpy.data.images.load('/home/claude/mm/unity-city/Assets/Source/Mistrzowie/Las/las_atlas.png', check_existing=True)
         tc = nt.nodes.new('ShaderNodeTexCoord'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = atlas

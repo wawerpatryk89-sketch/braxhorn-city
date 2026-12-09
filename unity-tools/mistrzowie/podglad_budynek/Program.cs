@@ -1,7 +1,7 @@
 // The bank's ACCEPTANCE PREVIEW (owner 8.12.2026 23:03: "Jak to normalne zdjęcie banku do akceptacji, inaczej się nie puszcza"):
 // the same BraxChampionsBank.Zbuduj the game runs, on the shim (Shim.cs records what it places), written as podglad.json
 // (the geometry by material, the day lights) and modele.json (the Poly Haven plants, the security camera) for render_blender.py.
-// dotnet run -- <podglad.json> <modele.json> [bank|pod_mostem|zwirownia]   (from unity-city/, where the letter kits are)
+// dotnet run -- <podglad.json> <modele.json> [bank|pod_mostem|zwirownia|tablica]   (from unity-city/, where the letter kits are)
 // pod_mostem (9.12): the place under the railway viaduct, with the railway and the land round it as context (KontekstKolei);
 // the night lights go to <podglad.json>.noc.json for the night views.
 using System;
@@ -26,6 +26,16 @@ public static class Program
             Console.WriteLine("ZWIROWNIA drzewa=" + KontekstToru.Drzewa() + " mlode w dole=" + BraxChampionsZwirownia.Mlodych + " komorki=" + BraxChampionsZwirownia.Komorek
                               + " dno=" + BraxChampionsZwirownia.Dno + " rampa=" + BraxChampionsZwirownia.DlugoscRampy + " droga do=" + BraxChampionsZwirownia.Koniec
                               + " zasieg x " + BraxChampionsZwirownia.Zasieg.x + ".." + BraxChampionsZwirownia.Zasieg.z + " z " + BraxChampionsZwirownia.Zasieg.y + ".." + BraxChampionsZwirownia.Zasieg.w);
+        }
+        else if (scena == "tablica")
+        {
+            // 9.12 the TOP 10 board premium: its frames (the game's layout) and the board in the paddock with the track round it
+            BraxChampionsZwirownia.Zbuduj(null);
+            KontekstToru.Zbuduj();
+            int drzew = KontekstToru.Drzewa();
+            KontekstTablicy.Tablica();
+            string kl = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(a[0])), "klatki.jsonl");
+            Console.WriteLine("TABLICA klatki=" + KontekstTablicy.Klatki(kl, 30f, 0f, 24f, Environment.GetEnvironmentVariable("PODGLAD_BEZ_ZDJECIA") == null, Environment.GetEnvironmentVariable("PODGLAD_BEZ_SZABLONOW") == null) + " drzewa=" + drzew + " -> " + kl);
         }
         else BraxChampionsBank.Zbuduj(null);
         File.WriteAllText(a[0] + ".noc.json", "[" + string.Join(",", Shim.Nocne.Select(l =>

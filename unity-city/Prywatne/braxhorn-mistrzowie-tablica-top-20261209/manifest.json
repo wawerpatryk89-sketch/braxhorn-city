@@ -1,0 +1,22 @@
+{
+ "source": "owner 9.12.2026 10:51 - 11:00: his pictures for the quad track's TOP 10 board (a rider on a quad in a pine wood; his whole board for WYŚCIG, OKRĄŻENIE, SKOK)",
+ "target": "Assets/Source/Mistrzowie/TablicaWlasciciel/grafiki (install_owner_media.py; BraxChampionsTorKladow.TablicaTop)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "c520c141268e6f52a7b77f286fe6181ec6289f6b7782cd64ddd29b13750ff4de",
+ "cmsSha256": "b8c3bfba921818a4962fb0f2a717b08b6f5b07d12b8eea6497b1567d9ddb37b8",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 11858496,
+   "sha256": "b8c3bfba921818a4962fb0f2a717b08b6f5b07d12b8eea6497b1567d9ddb37b8"
+  }
+ ],
+ "files": {
+  "grafiki/oryginaly/szablon_skok_oryginal.png": "1df26d185975dbca26ad639e98df36e047d2ff15256bf49f094167f4a02d1d89",
+  "grafiki/szablon_okrazenie.png": "62214579e943aaedb187a135f63ddaab9e9765a50507cd79c495aa3d3e45c1e2",
+  "grafiki/szablon_skok.png": "6634b0dec44e802a8249dae58296f8da2b87c38b2b1fbb1b21a2e29df61fcde3",
+  "grafiki/szablon_wyscig.png": "5a8c4e0a4756fe6d6c1c84806dfebb25a4fd97889254c08375f543d97690b65b",
+  "grafiki/tlo_tablicy.png": "a8dc18d73c97286fb00c1ce0a176029011736409c6cf1d8fd4896a5b6a7642e6"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

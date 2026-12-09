@@ -897,26 +897,22 @@ class TablicaTop(unittest.TestCase):
         self.assertLess(const("TablicaX") + const("TablicaW") / 2, tx0 + 30)                     # (the race board: the infield)
 
     def test_top10_board(self):
-        tw, th = pole("TW", TOP), pole("TH", TOP)
-        self.assertEqual((tw, th), (256, 128)); self.assertEqual(pole("Stron", TOP), 3)
-        self.assertAlmostEqual(const("TopW") / const("TopH"), tw / th)                            # square LEDs
-        # its mipmaps (no shimmer from afar: ZASADA-MIGOTANIE), the LEDs' squares near; the race board's too
-        for src in (TOP, WYSCIG):
-            self.assertIn("TextureFormat.RGBA32, true) { filterMode = FilterMode.Point", src)
-            self.assertIn("tex.SetPixels32(px); tex.Apply(true);", src)
-        # ten rows 9 px apart under the title, the page's dots under them
-        self.assertIn("int y = TH - 34 - i * 9;", TOP); self.assertGreater(th - 34 - 9 * 9, 6 + 2)
-        # the columns hold their longest marks: 8 (1240 PKT, 12:34.5), 8 (the name), 12 (POMARAŃCZOWY), 5 (24.11)
-        kol = {n: pole(n, TOP) for n in ("KolMiejsce", "KolWartosc", "KolKto", "KolKlad", "KolData")}
-        self.assertLess(kol["KolWartosc"] + 8 * 6, kol["KolKto"]); self.assertLess(kol["KolKto"] + 8 * 6, kol["KolKlad"])
-        self.assertLess(kol["KolKlad"] + 12 * 6, kol["KolData"]); self.assertLessEqual(kol["KolData"] + 5 * 6, tw)
+        # 9.12 premium (owner: no pixels - its picture generated sharp, animated; test_tablica_top_20261209): the layout on a
+        # 1920 x 960 canvas as the screen's 2:1, three pages; the race board in the infield keeps its LEDs
+        uklad = (RT / "BraxChampionsTablicaUklad.cs").read_text(encoding="utf-8")
+        self.assertIn("public const float W = 1920f, H = 960f, Okres = 8f;", uklad)
+        self.assertAlmostEqual(const("TopW") / const("TopH"), 1920 / 960)
+        self.assertEqual(pole("Stron", TOP), 3)
+        self.assertNotIn("FilterMode.Point", TOP)
+        # the race board: its mipmaps (no shimmer from afar: ZASADA-MIGOTANIE), the LEDs' squares near
+        self.assertIn("TextureFormat.RGBA32, true) { filterMode = FilterMode.Point", WYSCIG)
+        self.assertIn("tex.SetPixels32(px); tex.Apply(true);", WYSCIG)
         # every mark it and the race board print is in the LED font
         znaki = re.search(r'const string Znaki = "([^"]*)";', (RT / "BraxChampionsPiksele.cs").read_text(encoding="utf-8")).group(1)
         for t in ("TOP 10 · WYŚCIG", "TOP 10 · OKRĄŻENIE", "TOP 10 · SKOK", "BRAK WYNIKÓW · JEDŹ!", "SKOCZ NA FREESTYLE", "1240 PKT",
                   "POMARAŃCZOWY", "BIAŁY", "24.11", "TWÓJ REKORD 7:41.6"):
             for c in t:
                 self.assertIn(c, znaki, t)
-        self.assertLessEqual(len("TOP 10 · OKRĄŻENIE") * 12 - 2, tw - 8)                         # the titles at twice the size
         # the screen faces the paddock (south), its picture the right way round from there; nothing glows but the screen
         self.assertIn("be.QuadUV(ekran, new Vector3(x0, yb, zs), new Vector3(x0, yt, zs), new Vector3(x1, yt, zs), new Vector3(x1, yb, zs),", TOR)
         self.assertIn("var r = te.GetComponentsInChildren<MeshRenderer>(true); t.ekran = r.Length > 0 ? r[0] : null;", TOR)

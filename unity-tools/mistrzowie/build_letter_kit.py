@@ -112,6 +112,11 @@ def main():
                           bytes=len(blob))))
     n, size = serif_kit()
     print(json.dumps(dict(status='LETTER_KIT_SERIF_OK', font=SERIF_FILES[0].name, glyphs=n, bytes=size)))
+    # 9.12 the quad track's TOP 10 board (premium, no pixels): its letters in the same typeface, an atlas for its screen
+    # (TablicaAtlas.png / .json). Made here, so the CI step that makes the kits makes it too (the workflow is not touched:
+    # a change to it would start a build).
+    import build_tablica_atlas
+    build_tablica_atlas.zbuduj(SRC)
 
 
 if __name__ == '__main__':

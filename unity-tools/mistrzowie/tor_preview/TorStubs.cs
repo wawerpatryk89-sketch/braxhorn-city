@@ -13,7 +13,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     public Vector3[] punkty, lewo, sloty; public float[] vCel, szer; public bool[] skok; public float krok, dlugosc, sMety, polSzerokosci, K, strefaPromien; public int okrazen;
     public Quaternion kierunekStartu, belkaGora, belkaDol; public Transform[] belki; public BraxChampionsKladRywal[] rywale; public Renderer tablica; public Vector3 strefaStartu;
 }
-public sealed class BraxChampionsTablicaTop : MonoBehaviour { public Renderer ekran; public float naStrone; }
+public sealed class BraxChampionsTablicaTop : MonoBehaviour { public Renderer ekran; public Material material; public Texture2D atlas; public TextAsset metryki; public Texture2D zdjecie; public Texture2D[] szablony; public float szer, wys; }
 public static class BraxChampionsKlady
 {
     public static readonly (string model, string kolor, string napis)[] Flota =
