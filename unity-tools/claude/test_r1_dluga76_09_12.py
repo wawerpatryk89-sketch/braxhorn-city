@@ -128,7 +128,10 @@ class Dluga76(unittest.TestCase):
         self.assertIn('m.SetFloat("_RoomLight", .24f); m.SetFloat("_Firanki", .36f);', cs)
         ok = (R / "unity-city/Assets/Claude/Shaders/BydgoszczOkno.shader").read_text(encoding="utf-8")
         self.assertIn("fir * .5", ok)
-        self.assertIn("o.Emission = col * _RoomLight * _Tint.rgb * (1 - odb) + env * odb * 1.15;", ok)
+        self.assertIn("o.Emission = col * _RoomLight * _Tint.rgb * (1 - odb) + env * odb * 1.3;", ok)
+        # 12:35 („ciemne okna są wszędzie”): szyba zespolona odbija na wprost 0,28, nie 0,06
+        self.assertIn("float fres = _F0 + (1 - _F0) * pow(1 - saturate(dot(-V, N)), 5);", ok)
+        self.assertIn('_F0 ("Odbicie szyby na wprost (szyba zespolona z powłoką)", Range(0,1)) = .28', ok)
         self.assertIn('mg.SetFloat("_ReflectionStrength", .6f)', cs)
 
     def test_rynek_stawia_dluga76(self):
