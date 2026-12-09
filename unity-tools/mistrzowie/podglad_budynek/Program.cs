@@ -1,7 +1,7 @@
 // The bank's ACCEPTANCE PREVIEW (owner 8.12.2026 23:03: "Jak to normalne zdjęcie banku do akceptacji, inaczej się nie puszcza"):
 // the same BraxChampionsBank.Zbuduj the game runs, on the shim (Shim.cs records what it places), written as podglad.json
 // (the geometry by material, the day lights) and modele.json (the Poly Haven plants, the security camera) for render_blender.py.
-// dotnet run -- <podglad.json> <modele.json> [bank|pod_mostem]   (from unity-city/, where the letter kits are)
+// dotnet run -- <podglad.json> <modele.json> [bank|pod_mostem|zwirownia]   (from unity-city/, where the letter kits are)
 // pod_mostem (9.12): the place under the railway viaduct, with the railway and the land round it as context (KontekstKolei);
 // the night lights go to <podglad.json>.noc.json for the night views.
 using System;
@@ -17,6 +17,15 @@ public static class Program
         {
             BraxChampionsPodMostem.Zbuduj(null);
             var kb = new BraxChampionsMeshBatch(); KontekstKolei.Zbuduj(kb); kb.Build(null, "kontekst kolei", "", false, BraxClaudeOsiedle.K);
+        }
+        else if (scena == "zwirownia")
+        {
+            // 9.12 the old gravel pit in the quad track's forest, the track's ground and forest round it (KontekstToru)
+            BraxChampionsZwirownia.Zbuduj(null);
+            KontekstToru.Zbuduj();
+            Console.WriteLine("ZWIROWNIA drzewa=" + KontekstToru.Drzewa() + " mlode w dole=" + BraxChampionsZwirownia.Mlodych + " komorki=" + BraxChampionsZwirownia.Komorek
+                              + " dno=" + BraxChampionsZwirownia.Dno + " rampa=" + BraxChampionsZwirownia.DlugoscRampy + " droga do=" + BraxChampionsZwirownia.Koniec
+                              + " zasieg x " + BraxChampionsZwirownia.Zasieg.x + ".." + BraxChampionsZwirownia.Zasieg.z + " z " + BraxChampionsZwirownia.Zasieg.y + ".." + BraxChampionsZwirownia.Zasieg.w);
         }
         else BraxChampionsBank.Zbuduj(null);
         File.WriteAllText(a[0] + ".noc.json", "[" + string.Join(",", Shim.Nocne.Select(l =>

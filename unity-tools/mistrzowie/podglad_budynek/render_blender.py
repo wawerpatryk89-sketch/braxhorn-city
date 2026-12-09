@@ -74,6 +74,18 @@ def material(m):
     bsdf.inputs['Roughness'].default_value = m['roughness']
     bsdf.inputs['Metallic'].default_value = m['metallic']
     slug = m['slug']
+    if slug == '@las':                                                     # the forest's cards: the game's atlas, cut out at 0.5
+        atlas = bpy.data.images.load('/home/claude/mm/unity-city/Assets/Source/Mistrzowie/Las/las_atlas.png', check_existing=True)
+        tc = nt.nodes.new('ShaderNodeTexCoord'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = atlas
+        nt.links.new(tc.outputs['UV'], t.inputs['Vector'])
+        mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1.0
+        nt.links.new(t.outputs['Color'], mul.inputs['A']); mul.inputs['B'].default_value = (c[0], c[1], c[2], 1)
+        nt.links.new(mul.outputs['Result'], bsdf.inputs['Base Color'])
+        cut = nt.nodes.new('ShaderNodeMath'); cut.operation = 'GREATER_THAN'; cut.inputs[1].default_value = .5
+        nt.links.new(t.outputs['Alpha'], cut.inputs[0]); nt.links.new(cut.outputs['Value'], bsdf.inputs['Alpha'])
+        bsdf.inputs['Roughness'].default_value = 1.0
+        mats[key] = mat
+        return mat
     if slug == '@zloto':                                                   # ZlotoPolerowane: polished gold
         bsdf.inputs['Base Color'].default_value = (1.0, 0.68, 0.24, 1)
         bsdf.inputs['Metallic'].default_value = 1.0
@@ -181,7 +193,7 @@ for m in json.loads(Path(modele).read_text()):
         Rb = Mx @ Quaternion((qw, qx, qy, qz)).to_matrix() @ Mx @ Nm
         root.matrix_world = Matrix.Translation(Vector(B(m['p']))) @ Rb.to_4x4() @ Matrix.Scale(K, 4)
         continue
-    if 'POD MOSTEM' in m['name']:
+    if 'POD MOSTEM' in m['name'] or 'ŻWIROWNIA' in m['name']:
         # the game's Rekwizyt(): the full turn, then the turned bounds' middle over p and their foot on p.y
         qx, qy, qz, qw = m['q']
         Rb = Mx @ Quaternion((qw, qx, qy, qz)).to_matrix() @ Mx @ Nm
@@ -264,10 +276,17 @@ for v in json.loads(Path(viewsf).read_text()):
     # "zlota_bok": the same low warm sun from the south-west, on the long south side
     zlota = v.get('pora') in ('zlota', 'zlota_bok')
     sky.sun_elevation = math.radians(12 if zlota else 34)
+    # "pora": "gra" - the game's own sun (BraxCityMaterials.SunDirection: from the south-west, 51 deg up)
+    gra = v.get('pora') == 'gra'
+    if gra:
+        sky.sun_elevation = math.radians(51)
     sun_data.color = (1, .80, .58) if zlota else (1, .96, .9); sun_data.energy = 2.8 if zlota else 3.2
-    kier = Vector((.45, .80, -.28)) if v.get('pora') == 'zlota_bok' else Vector((.80, -.30, -.26)) if zlota else d
+    kier = Vector((.45, .80, -.28)) if v.get('pora') == 'zlota_bok' else Vector((.80, -.30, -.26)) if zlota else Vector((.45, .42, -.78)) if gra else d
     sun.rotation_euler = kier.normalized().to_track_quat('-Z', 'Y').to_euler()
     if zlota: bg.inputs['Strength'].default_value = .38
+    # the game's own balance (BraxChampionsPBR: sun 2.4 x cos, the sky's ambient .65 x (.60, .68, .78)): the sun about seven
+    # times the sky on level ground - the sky here weaker than for the buildings' views
+    if gra and not night: bg.inputs['Strength'].default_value = .2; sun_data.energy = 3.4
     scene.render.filepath = out + '_' + v['name'] + '.png'
     bpy.ops.render.render(write_still=True)
     print('RENDER', v['name'], scene.render.filepath, flush=True)

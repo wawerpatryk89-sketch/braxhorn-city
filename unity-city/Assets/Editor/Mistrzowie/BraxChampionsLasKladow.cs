@@ -144,7 +144,9 @@ public static class BraxChampionsLasKladow
                 if (NaPolu(x, z)) d = Mathf.Max(d, PoleGestosc);                            // the rows between the field's loops
                 if (d <= 0f || los >= d) continue;
                 if (PrzyTorze(x, z, out float e, out float od) && (e < od || los >= d * Mathf.Lerp(.55f, 1f, Smooth(od, od + 3f, e)))) continue;
-                drzewa.Add(new Drzewo { x = x, z = z, karta = Wybierz(), skala = R(.62f, 1.05f), obrot = R(0f, 180f), odcien = R(-1f, 1f) });
+                var dr = new Drzewo { x = x, z = z, karta = Wybierz(), skala = R(.62f, 1.05f), obrot = R(0f, 180f), odcien = R(-1f, 1f) };
+                // 9.12 the old gravel pit (BraxChampionsZwirownia): left out after its draw - the rest of the forest tree for tree
+                if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(dr);
             }
         // the young trees: at the forest's edges and along the trail, a few under the old ones
         for (float gx = T.X0 + 2f; gx < T.X1; gx += OczkoMlodych)
@@ -159,7 +161,8 @@ public static class BraxChampionsLasKladow
                     if (las > .45f && e < od + 5f) p = Mathf.Max(p, .32f);                   // the trail's edge
                 }
                 if (los >= p) continue;
-                drzewa.Add(new Drzewo { x = x, z = z, karta = R(0f, 1f) < .5f ? 6 : 7, skala = R(.9f, 2.2f), obrot = R(0f, 180f), odcien = R(-1f, 1f) });
+                var mloda = new Drzewo { x = x, z = z, karta = R(0f, 1f) < .5f ? 6 : 7, skala = R(.9f, 2.2f), obrot = R(0f, 180f), odcien = R(-1f, 1f) };
+                if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(mloda);
             }
         // the ground under each (sunk by its slope: the trunk's foot never floats)
         for (int k = 0; k < drzewa.Count; k++)

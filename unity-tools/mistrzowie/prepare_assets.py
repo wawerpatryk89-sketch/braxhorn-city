@@ -102,6 +102,10 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','asphalt_track','co
                  # under the deck, nothing grows - Dirt (compact dusty earth with footprints) the width of the deck, Grass Ground
                  # (patchy grass worn into the earth) the ring between it and the lawn (BraxChampionsPodMostem)
                  'dirt', 'grass_ground',
+                 # THE OLD GRAVEL PIT IN THE QUAD TRACK'S FOREST 9.12 (ustawki; "Takiej jakości wymagam wszędzie"): Excavated
+                 # Soil Wall on the cut faces, Dense Sand on the trodden floor, Forrest Sand 01 (sand and pine needles) on the
+                 # track's ruts, Gravel Floor 02 on the gravel heap (BraxChampionsZwirownia)
+                 'excavated_soil_wall', 'dense_sand', 'forrest_sand_01', 'gravel_floor_02',
 )
 POLYHAVEN_MAPS=(('diff','jpg'),('nor_gl','exr'),('rough','exr'),('arm','png'))
 # Owner 10.11 19:12 ("Nieba też brak", "I panorama realistyczną HDR 360"): the region's sky is a real 360 HDR panorama

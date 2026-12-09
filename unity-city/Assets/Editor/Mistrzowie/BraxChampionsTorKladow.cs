@@ -381,7 +381,10 @@ public static class BraxChampionsTorKladow
     /// <summary>The ground, and how far it is from the land's own lie there (the fill and the cut of the track: bare earth).</summary>
     public static float Grunt(float x, float z, out float ziemia) => Grunt(x, z, out ziemia, true);
     /// <summary>The ground; bunkier false: without the classics' bunker's forest road (the bunker lays its line on this).</summary>
-    public static float Grunt(float x, float z, out float ziemia, bool bunkier)
+    public static float Grunt(float x, float z, out float ziemia, bool bunkier) => Grunt(x, z, out ziemia, bunkier, true);
+    /// <summary>9.12 zwirownia false: without the old gravel pit in the forest (BraxChampionsZwirownia lays its own ground on
+    /// this ground's cells' corners).</summary>
+    public static float Grunt(float x, float z, out float ziemia, bool bunkier, bool zwirownia)
     {
         float h = Naturalna(x, z);
         ziemia = -1f;
@@ -428,6 +431,11 @@ public static class BraxChampionsTorKladow
             float hb = BraxChampionsBunkier.Grunt(x, z, h);
             if (!float.IsNaN(hb)) h = hb;
         }
+        if (zwirownia)                                                   // the old gravel pit in the forest (ustawki, 9.12)
+        {
+            float hz = BraxChampionsZwirownia.Grunt(x, z, h);
+            if (!float.IsNaN(hz)) h = hz;
+        }
         return h;
     }
     /// <summary>7.12 the far land's surface (as it is drawn, with the press set) over the road from the city and its verges,
@@ -462,6 +470,8 @@ public static class BraxChampionsTorKladow
         if (DoDrogi(x, z) <= DociskDrogi) return Mathf.Min(Grunt(x, z) - 1f, DrogaMiasto - 1.5f);
         // round the classics' bunker under its floor: no cell of the far land crosses the cut, the tunnel or the hall
         if (BraxChampionsBunkier.Strefa(x, z)) return Mathf.Min(Grunt(x, z) - 1f, BraxChampionsBunkier.Podloga - 1.5f);
+        // 9.12 round the old gravel pit under its floor: no cell of the far land crosses the pit
+        if (BraxChampionsZwirownia.Strefa(x, z)) return Mathf.Min(Grunt(x, z) - 1f, BraxChampionsZwirownia.Dno - 1.5f);
         return Grunt(x, z) - 1f;
     }
 
@@ -546,6 +556,8 @@ public static class BraxChampionsTorKladow
         Trojkaty += b.Triangles;
         BraxChampionsBunkier.Zbuduj(g);                              // the classics' bunker under the hill (owner 24.11 23:09-23:13)
         Trojkaty += BraxChampionsBunkier.Trojkaty;
+        BraxChampionsZwirownia.Zbuduj(g);                            // the old gravel pit in the forest (ustawki, owner 8.12 / 9.12; its
+                                                                     // meshes counted by Zapisz)
         BraxChampionsLasKladow.Zbuduj(g);                            // the forest (owner 14:20 "więcej lasu")
         Trojkaty += BraxChampionsLasKladow.Trojkaty;
         BraxChampionsOponyKladow.Zbuduj(g);                          // the tyres at the turns, the tyre walls, the tape (17:11)
@@ -630,6 +642,7 @@ public static class BraxChampionsTorKladow
                 int a = i * (nz + 1) + j, bq = (i + 1) * (nz + 1) + j, c = a + 1, e = bq + 1;
                 if (pod[a] && pod[bq] && pod[c] && pod[e]) continue;
                 if (BraxChampionsBunkier.Dziura(X0 + (i + .5f) * krok, Z0 + (j + .5f) * krok)) continue;   // the bunker's cut and portal
+                if (BraxChampionsZwirownia.Dziura(X0 + (i + .5f) * krok, Z0 + (j + .5f) * krok)) continue; // the gravel pit lays its own
                 Trojkat(tg, tz, a, c, bq); Trojkat(tg, tz, c, e, bq);
             }
         // the forest's floor: the grass's triangles cut again where the forest's field crosses its edge
@@ -769,7 +782,8 @@ public static class BraxChampionsTorKladow
         }
     }
 
-    internal static void Zapisz(Transform g, string nazwa, string plik, Vector3[] v, Vector3[] n, Vector2[] uv, List<int> t, Material mat, bool kolizja)
+    internal static void Zapisz(Transform g, string nazwa, string plik, Vector3[] v, Vector3[] n, Vector2[] uv, List<int> t, Material mat, bool kolizja,
+                                ShadowCastingMode cien = ShadowCastingMode.Off)
     {
         if (t.Count == 0) return;
         // only the vertices the triangles use
@@ -787,7 +801,7 @@ public static class BraxChampionsTorKladow
         AssetDatabase.CreateAsset(mesh, path);
         var go = new GameObject(nazwa); go.transform.SetParent(g, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = true;
+        var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = cien; r.receiveShadows = true;
         if (kolizja) go.AddComponent<MeshCollider>().sharedMesh = mesh;
         GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
         Trojkaty += tt.Length / 3;
