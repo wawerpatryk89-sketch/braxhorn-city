@@ -1217,6 +1217,24 @@ P.update({
     "p15_szyld": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "p15_szyld.png"},
 })
 
+# 9.12 (właściciel o froncie marketu: „najgorsze gówno… ma być sztos”; Street View 10.2025, 7 zdjęć): beżowe płyty z fugami
+# w siatce (skan sandstone_blocks_08, rząd ok. 0,6 m — zamiast poziomych listew cladding_03), parter przęseł z czystych jasnych
+# płyt kompozytowych (lakier_blacha — wcześniej white_rough_plaster z zaciekami, na zdjęciach tego nie ma), biała wieża
+# i przychodnia z tych samych płyt, pergola na dachu i jej lamele z lakierowanej blachy; banery, plakaty i szyldy jako naklejki
+P["market_plytki"] = {"tex": "sandstone_blocks_08", "m": 3.0, "kol": [214, 200, 172], "szorst": .85}
+P["market_parter"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .55}
+P["market_bialy"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [244, 244, 242], "szorst": .45}       # białe płyty kompozytowe (jaśniejszy skan niż tynk)
+P["market_pergola"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [148, 150, 154], "szorst": .55}
+P["market_lamela"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [206, 208, 208], "szorst": .45}
+P["rama_zielona"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [34, 128, 74], "szorst": .45}
+P["parkomat"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [126, 130, 134], "szorst": .5}
+P["market_pylon"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [104, 108, 112], "szorst": .55}          # m5/m6: szary pylon i belka portalu
+for _k in ("fasada_szklo_5", "fasada_szklo_1"):                                                        # m5: ściana kurtynowa klatki
+    P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 170, 190], "szorst": .15, "nakl": _k + ".png"}
+for _k in ("baner_f1", "baner_f2", "baner_f3", "baner_f4", "baner_f5", "market_witamy", "apteka_szyld", "przychodnia_tablica",
+           "baner_przychodnia", "szyld_przychodnia", "billboard_market") + tuple("plakat_m%d" % _i for _i in range(1, 7)):
+    P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [240, 240, 240], "szorst": .6, "nakl": _k + ".png"}
+
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
 

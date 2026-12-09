@@ -47,9 +47,13 @@ class Paleta(unittest.TestCase):
             if v["tex"] != "grass004": self.assertIn('"%s"' % v["tex"], f, k)
 
     def test_bez_rysowanych_banerow_marketu(self):
+        # 8.12 03:01 („samochodziki, kwadraty”): bez rysowanych banerów. 9.12 („ma być sztos”, Street View 10.2025): banery
+        # frontu wracają jako zdjęcia towaru (skany Poly Haven, banery_market.py); rysunki z tekstury_32a usunięte
         o = (BDG / "ogolny.py").read_text(encoding="utf-8")
-        for s in ('"baner_f%d"', '"plakat_%d"', '"baner_%d"'):
+        for s in ('"plakat_%d"', '"baner_%d"'):
             self.assertNotIn(s, o)
+        self.assertNotIn("def banery_front", (BDG / "tekstury_32a.py").read_text(encoding="utf-8"))
+        self.assertIn("produkt(K, ", (BDG / "banery_market.py").read_text(encoding="utf-8"))
 
 
 @unittest.skipUnless(MA_GEO, "brak numpy/shapely")

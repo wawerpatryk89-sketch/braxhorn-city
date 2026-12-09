@@ -363,57 +363,9 @@ def banery(out):
         img.save(out / ("baner_%d.png" % (k + 1)))
 
 
-def banery_front(out):
-    """25.11 20:29 (właściciel: „zadbałeś o wszystkie szczegóły?”; zdjęcia m02 10.2025, m21, m25): banery w pasie nad
-    parterem frontu marketu, jeden na przęsło, od wschodu: ALKOHOLE I TYTOŃ / Whisky & Tobacco (ciemny), jasny ze zdjęciem
-    (bez czytelnego napisu — sam obraz), ZAKUPY Z DOWOZEM, ZDROWA ŻYWNOŚĆ | KUCHNIE ŚWIATA, WSZYSTKO I BLISKO z listą.
-    Hasła jak na zdjęciach, bez nazwy sieci i logo (ZASADY 7.4); pod banerem biały pas. Proporcja 2:1 (pole 3,7 × 1,85 m)."""
-    W, H = 1024, 512
-    def fit(d, txt, s, maxw):
-        f = ImageFont.truetype(FONT_B, s)
-        while d.textlength(txt, font=f) > maxw: f = ImageFont.truetype(FONT_B, f.size - 3)
-        return f
-    def pas(d):
-        d.rectangle((0, H - 70, W, H), fill=(246, 246, 244, 255)); d.rectangle((0, H - 72, W, H - 66), fill=(24, 70, 160, 255))
-    BIA, NIE, POM = (255, 255, 255, 255), (24, 70, 160, 255), (246, 140, 30, 255)
-    # 1 — ciemny: alkohole
-    img = Image.new("RGBA", (W, H), (22, 24, 30, 255)); d = ImageDraw.Draw(img)
-    f = fit(d, "ALKOHOLE I TYTOŃ", 54, 560); d.text((40, 40), "ALKOHOLE I TYTOŃ", font=f, fill=(214, 176, 90, 255))
-    f = fit(d, "Whisky & Tobacco", 92, 600); d.text((40, 150), "Whisky & Tobacco", font=f, fill=BIA)
-    for k, (x, h) in enumerate(((700, 250), (790, 300), (880, 270))):                  # butelki (sylwetki)
-        d.rounded_rectangle((x, 400 - h, x + 70, 420), 12, fill=(150 + 20 * k, 92, 30, 255))
-        d.rectangle((x + 26, 400 - h - 70, x + 44, 400 - h + 4), fill=(150 + 20 * k, 92, 30, 255))
-    pas(d); img.save(out / "baner_f1.png")
-    # 2 — jasny: obraz (auto, zieleń), bez napisu
-    img = Image.new("RGBA", (W, H), (226, 232, 228, 255)); d = ImageDraw.Draw(img)
-    d.rectangle((0, 300, W, H - 70), fill=(120, 168, 96, 255)); d.ellipse((620, 40, 980, 300), fill=(250, 250, 246, 255))
-    d.rounded_rectangle((180, 230, 640, 340), 40, fill=(200, 30, 36, 255)); d.rounded_rectangle((280, 170, 540, 260), 30, fill=(200, 30, 36, 255))
-    d.rectangle((310, 185, 520, 245), fill=(150, 190, 220, 255))
-    for x in (250, 560): d.ellipse((x - 45, 300, x + 45, 390), fill=(30, 30, 32, 255))
-    pas(d); img.save(out / "baner_f2.png")
-    # 3 — biały: zakupy z dowozem
-    img = Image.new("RGBA", (W, H), (244, 244, 240, 255)); d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, 330, H - 70), fill=(24, 70, 160, 255)); d.ellipse((60, 90, 270, 300), fill=(246, 210, 180, 255))
-    d.rectangle((90, 300, 240, H - 70), fill=(246, 140, 30, 255))
-    f = fit(d, "ZAKUPY", 96, 640); d.text((370, 60), "ZAKUPY", font=f, fill=NIE)
-    f = fit(d, "Z DOWOZEM", 96, 640); d.text((370, 170), "Z DOWOZEM", font=f, fill=NIE)
-    d.rounded_rectangle((370, 300, 960, 380), 18, fill=POM)
-    pas(d); img.save(out / "baner_f3.png")
-    # 4 — niebieski, dwa pola: zdrowa żywność | kuchnie świata
-    img = Image.new("RGBA", (W, H), (24, 70, 160, 255)); d = ImageDraw.Draw(img)
-    d.line((W // 2, 30, W // 2, H - 100), fill=BIA, width=6)
-    for x0, (a, b) in ((30, ("ZDROWA", "ŻYWNOŚĆ")), (W // 2 + 30, ("KUCHNIE", "ŚWIATA"))):
-        f = fit(d, b, 64, 440); d.text((x0, 30), a, font=f, fill=BIA); d.text((x0, 100), b, font=f, fill=BIA)
-        for k, kol in enumerate(((60, 170, 70), (236, 80, 40), (250, 200, 40), (150, 90, 50))):
-            d.ellipse((x0 + k * 112, 250, x0 + k * 112 + 100, 350), fill=kol + (255,))
-    pas(d); img.save(out / "baner_f4.png")
-    # 5 — niebieski: wszystko i blisko + lista (pomarańczowe znaczniki, linie tekstu)
-    img = Image.new("RGBA", (W, H), (24, 70, 160, 255)); d = ImageDraw.Draw(img)
-    f = fit(d, "WSZYSTKO", 96, 520); d.text((36, 70), "WSZYSTKO", font=f, fill=BIA)
-    f = fit(d, "I BLISKO", 96, 520); d.text((36, 190), "I BLISKO", font=f, fill=BIA)
-    for k in range(6):
-        y = 40 + k * 66; d.rectangle((610, y, 650, y + 40), fill=POM); d.rectangle((670, y + 12, 670 + (220 if k % 2 else 280), y + 28), fill=(220, 228, 240, 255))
-    pas(d); img.save(out / "baner_f5.png")
+# 9.12 (właściciel o froncie marketu: „najgorsze gówno… ma być sztos”): rysowane banery frontu (banery_front: sylwetki butelek,
+# auto z kół i prostokątów, ludzik, kolorowe koła — odrzucone 8.12 03:01 „samochodziki, kwadraty”) usunięte. baner_f1–f5
+# składa banery_market.py ze zdjęć towaru (skany Poly Haven CC0 wyrenderowane w Blenderze); ten skrypt ich nie nadpisuje.
 
 
 def plakaty(out):
@@ -1389,7 +1341,6 @@ if __name__ == "__main__":
     menu_bosna(out)
     przystanki(out)
     banery(out)
-    banery_front(out)
     plakaty(out)
     plakaty_klub(out)
     numer_i_znak(out)

@@ -188,8 +188,8 @@ def test_front_marketu_wg_zdjec_m21_m25():
     sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1])
     S = ogolny.zbuduj(b["poly"], sp, "m")
     mats = {m for (g, m) in S.cz}
-    for m in ("market_plytki", "market_parter", "market_rama_dach", "wozek_siatka", "numer_26", "bankomat", "bankomat_ekran", "skrzynka_czerwona", "znak_p",
-              "market_bialy", "plakat_1", "plakat_2", "plakat_3", "szyld_market", "przyczepa_biala"):
+    for m in ("market_plytki", "market_parter", "market_pergola", "market_lamela", "wozek_siatka", "numer_26", "bankomat", "bankomat_ekran", "skrzynka_czerwona", "znak_p",
+              "market_bialy", "plakat_m1", "plakat_m2", "plakat_m3", "szyld_market", "przyczepa_biala"):
         assert m in mats, m
     for k in range(1, 6): assert "baner_f%d" % k in mats
     # front główny: a = wschód, t na zachód; bez słupów podcienia przed nim (słupy grafitowe tylko na cofniętych frontach)
@@ -209,9 +209,10 @@ def test_front_marketu_wg_zdjec_m21_m25():
             if cu.max() < ud - .6 or cu.min() > ud + .6 or cy.min() > 2.5 or cy.max() < .3: continue
             if cd.max() < -4.8 or cd.min() > 3.0: continue
             assert False, "przeszkoda w przejściu do sklepu: %s" % m
-    # wschodni koniec (m07, 10.2025): biała prostopadła bryła na wypukłości obrysu OSM przed linią frontu, z pasami szyldów
-    vr = np.array(S.cz[("m", "pas_zielony")]["v"])
-    assert ((vr - a) @ t).max() < 1.5 and ((vr - a) @ n).min() > 2.0 and ("m", "pas_niebieski_szyld") in S.cz
+    # wschodni koniec (m07, 10.2025; 9.12 m0/m1/m4): biała bryła przychodni przed linią frontu, z zielonym szyldem i niebieskim
+    # banerem (test_r1_market_front_09_12)
+    vr = np.array(S.cz[("m", "szyld_przychodnia")]["v"])
+    assert ((vr - a) @ t).max() < 1.5 and ((vr - a) @ n).min() > 2.0 and ("m", "baner_przychodnia") in S.cz
     cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "SklepFront = new Vector3(-401.50f" in cs
     # nad dachem otwarta rama (IMG_2192): brak attyki od środka na froncie głównym — między słupkami widać niebo
@@ -249,7 +250,7 @@ def test_budki_przy_sklodowskiej_wg_img_2192_2193():
     # tekstury frontów w zasobach gry (wypalone bez kanału alfa), litery kawiarni z alfą
     from PIL import Image
     A = ROOT / "unity-city/Assets/Source/Claude/Bydgoszcz"
-    for n in ("burger_e", "burger_w", "cito_front", "market_lamele", "market_pas_szkla", "numer_26", "znak_p", "baner_f1", "baner_f5", "plakat_1"):
+    for n in ("burger_e", "burger_w", "cito_front", "market_lamele", "market_pas_szkla", "numer_26", "znak_p", "baner_f1", "baner_f5", "plakat_m1"):
         assert Image.open(A / (n + ".png")).mode == "RGB", n
     assert Image.open(A / "litery_kawa.png").mode == "RGBA" and Image.open(A / "litery_kebab.png").mode == "RGBA"
 
