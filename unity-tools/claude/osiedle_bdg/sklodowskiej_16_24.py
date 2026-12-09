@@ -316,7 +316,7 @@ def aneks(S, g="aneks"):
     bw0, bw1 = -.35, wf + rE + .15
     a = P3(s0, 1.2, bw0) - t3 * .03; b_ = P3(s0, 1.2, bw1) - t3 * .03
     S.box(g, "r14_listwa", a - UP * .04 - n3 * .04 + t3 * .01, n3, UP, -t3, float(np.linalg.norm(b_ - a)) + .08, 2.9 + .08, .02, bez=("-z",))
-    karta(S, g, "gd_baner", a - t3 * .012, b_ - t3 * .012, 2.9, -t3)
+    karta(S, g, "gd_baner", a - t3 * .03, b_ - t3 * .03, 2.9, -t3)
     S.box(g, "lampa", Pq(22.65, 3.05, -.02), t3, UP, n3, .12, .12, .1)
     # 30.11 18:23 (właściciel: „lepiej szyld 3D na wejściu”): nad oknem czarna listwa na całą szerokość lica i złote litery
     # przestrzenne GOLDEN DRAGON (5 cm grubości, 3 cm przed listwą)
@@ -443,8 +443,8 @@ def plot_22(S, g="plot22"):
     c = P3(2.9, 0., -1.6)
     S.rura(g, "stal_ocynk", c, c + UP * 2.75, .03, seg=6)
     S.box(g, "r14_listwa", c + UP * 1.33 + n3 * .38 - t3 * .035, -n3, UP, t3, .76, 1.4, .07)
-    karta(S, g, "r14_tablica_bar", c + UP * 1.35 - n3 * .36 - t3 * .045, c + UP * 1.35 + n3 * .36 - t3 * .045, 1.36, -t3)   # od wschodu
-    karta(S, g, "r14_tablica_bar", c + UP * 1.35 + n3 * .36 + t3 * .045, c + UP * 1.35 - n3 * .36 + t3 * .045, 1.36, t3)     # od zachodu
+    karta(S, g, "r14_tablica_bar", c + UP * 1.35 - n3 * .36 - t3 * .06, c + UP * 1.35 + n3 * .36 - t3 * .06, 1.36, -t3)   # od wschodu
+    karta(S, g, "r14_tablica_bar", c + UP * 1.35 + n3 * .36 + t3 * .06, c + UP * 1.35 - n3 * .36 + t3 * .06, 1.36, t3)     # od zachodu
 
 
 def krzewy(S, R):

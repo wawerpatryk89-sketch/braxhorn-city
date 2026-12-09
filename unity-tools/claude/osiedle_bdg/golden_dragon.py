@@ -108,9 +108,9 @@ def plyta(S, g, mat, s0, s1, w0, w1, y, gora=True, siatka=False):
             S.quad(gk, mat, P3(sa, y, wa), P3(sb, y, wa), P3(sb, y, wb), P3(sa, y, wb), kier=UP if gora else -UP, uv_o=o, t=_R().t3)
 
 
-def tablica(S, g, mat, sw, n, szer, y0, h, odsun=.015, uv=(0., 0., 1., 1.)):
+def tablica(S, g, mat, sw, n, szer, y0, h, odsun=.025, uv=(0., 0., 1., 1.)):
     """Obraz na ścianie (naklejka na UV1): środek dołu w (s, w), normalna n (do patrzącego), czytelny od strony n;
-    uv = wycinek atlasu (u0, v0, u1, v1)."""
+    uv = wycinek atlasu (u0, v0, u1, v1). 10.12: odsunięcie 2,5 cm (było 1,5 — z daleka migotało, zasada ≥ 2 cm)."""
     c = _R().P3(sw[0], y0, sw[1]) + n * odsun; r = np.array([-n[2], 0., n[0]])
     q = [c - r * szer / 2, c + r * szer / 2, c + r * szer / 2 + UP * h, c - r * szer / 2 + UP * h]
     u = [(uv[0], uv[1]), (uv[2], uv[1]), (uv[2], uv[3]), (uv[0], uv[3])]
@@ -309,7 +309,7 @@ def zbuduj(S, g="gd_sala"):
     # nad portalem do sali worków, od strony sali (21:00: w aneksie zasłaniał go stelaż worków): DYSCYPLINA · SZACUNEK · SIŁA
     tablica(S, g + "_a", "gd_napis_aneks", ((p0 + p1) / 2, w0), m3, 4.2, ph + .35, 1.3)
     # ściana zachodnia: tablica z grafikiem treningów w złotej ramie
-    tablica(S, g + "_a", "gd_grafik", (s1, 5.2), -t3, 2.4, 1.5, 1.3)
+    tablica(S, g + "_a", "gd_grafik", (s1, 5.2), -t3, 2.4, 1.5, 1.3, odsun=.032)
     S.box(g + "_a", "gd_zloto", P3(s1, 1.46, 5.2 - 1.23), m3, UP, -t3, 2.46, 1.38, .008, bez=("-z",))
     # ---- strefa wejścia: lada recepcji ze złotym blatem i regał ze sprzętem na ścianie od ulicy ----
     skrzynka(S, g + "_a", "gd_sciana_czarna", 25.9, 27.5, 1.9, 2.5, F, F + 1.02)

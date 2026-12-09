@@ -45,10 +45,10 @@ def zbuduj(L, W):
         S.box(g, m if m == "pas_sklep" else "p38_szyld_tlo", P(x0, 2.7, COF - .12), ex, UP, ez, x1 - x0, h, .06)
     xm = (xs[0] + xs[1]) / 2          # 20:09: szyld sklepu z pliku właściciela (paczka szyfrowana), płyta 2,4 × 0,72 m
     S.box(g, "rama_ciemna", P(xm - 1.25, 2.66, COF - .17), ex, UP, ez, 2.5, .8, .05)
-    S.quad(g, "szyld_zabka", P(xm - 1.2, 2.7, COF - .18), P(xm + 1.2, 2.7, COF - .18), P(xm + 1.2, 3.42, COF - .18), P(xm - 1.2, 3.42, COF - .18),
+    S.quad(g, "szyld_zabka", P(xm - 1.2, 2.7, COF - .195), P(xm + 1.2, 2.7, COF - .195), P(xm + 1.2, 3.42, COF - .195), P(xm - 1.2, 3.42, COF - .195),
            uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=-ez)
     xm = (xs[2] + xs[3]) / 2
-    S.quad(g, "szyld_sushi", P(xm - 2.4, 2.72, COF - .13), P(xm + 2.4, 2.72, COF - .13), P(xm + 2.4, 3.36, COF - .13), P(xm - 2.4, 3.36, COF - .13),
+    S.quad(g, "szyld_sushi", P(xm - 2.4, 2.72, COF - .145), P(xm + 2.4, 2.72, COF - .145), P(xm + 2.4, 3.36, COF - .145), P(xm - 2.4, 3.36, COF - .145),
            uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=-ez)
     # galeria piętra: płyta wysunięta 0,3 m przed lico, balustrada z ciemnych paneli 1,1 m
     S.box(g, "p38_elewacja", P(-.1, H1 - .25, -.3), ex, UP, ez, L + .2, .25, .3)

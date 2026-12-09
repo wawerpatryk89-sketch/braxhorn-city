@@ -15,7 +15,8 @@ def _B(S, g, m, o, ex, ez, sx, sy, sz, bez=()):
 
 
 def _szyld(S, g, m, c, n, w, h):
-    """Prostokąt z naklejką, środek c, przodem do n (czytelny dla patrzącego na budkę)."""
+    """Prostokąt z naklejką, środek c, przodem do n (czytelny dla patrzącego na budkę). 10.12: naklejka co najmniej 2 cm przed
+    płytą albo ścianą za nią (zasada migotania — przy 1 cm szyldy budek migotały z daleka)."""
     r = nrm(np.cross(UP, -n))
     S.quad(g, m, c - r * w / 2, c + r * w / 2, c + r * w / 2 + UP * h, c - r * w / 2 + UP * h, uv1=UV1, kier=n)
 
@@ -112,7 +113,7 @@ def burger_kontener(S, o, t, n, g="budki"):
     _B(S, g, "beton_schody", sd + t * .35, n, t, 1.1, .15, .7)
     _B(S, g, "kiosk_dach", c + UP * H, t, n, W + .2, .1, D + .2)
     _B(S, g, "kiosk_dach", o + UP * (H + .1) - n * .2, t, n, W + .3, 1.3, .12)                # billboard
-    _szyld(S, g, "szyld_burger", o + UP * (H + .15) - n * .13, n, W + .2, 1.2)
+    _szyld(S, g, "szyld_burger", o + UP * (H + .15) - n * .115, n, W + .2, 1.2)
     S.rura(g, "opona", o + n * .5 + t * (W / 2 + .4), o + n * .5 + t * (W / 2 + .4) + UP * .95, .25, seg=10)
     for k in (-1, 1):                                                                                     # stoliki barowe
         stolik(S, g, o + n * 2.6 + t * k * 1.4)
@@ -148,7 +149,7 @@ def bosna(S, o, t, n, g="budki"):
     S.quad(g, "markiza", a, b, b + n * 1.0 - UP * .45, a + n * 1.0 - UP * .45, kier=nrm(n + UP))
     S.quad(g, "markiza", a + n * 1.0 - UP * .45, b + n * 1.0 - UP * .45, b, a, kier=nrm(-n - UP))
     _B(S, g, "kiosk_dach", o + UP * (H + .12) - n * .1, t, n, W, .7, .1)             # tablica szyldu
-    _szyld(S, g, "szyld_bosna", o + UP * (H + .14) - n * .04, n, W - .06, .66)
+    _szyld(S, g, "szyld_bosna", o + UP * (H + .14) - n * .025, n, W - .06, .66)
     stolik(S, g, o + n * 2.2 - t * .9); stolik(S, g, o + n * 2.4 + t * 1.1)
     S.rura(g, "kontener_zielony", o + n * 1.2 + t * (W / 2 + .5), o + n * 1.2 + t * (W / 2 + .5) + UP * .8, .22, seg=10)
 
@@ -170,7 +171,7 @@ def zapiekanki(S, o, t, n, g="budki"):
     kk = nrm(n * math.cos(math.radians(25)) + UP * math.sin(math.radians(25)))
     _B(S, g, "przyczepa_czerwona", k + kk * .55 - t * 0, t, nrm(np.cross(t, UP) * 0 + kk), L - .9, .04, 1.1)
     _B(S, g, "kiosk_dach", o + UP * (y0 + H + .04) - n * .1, t, n, L - .4, .6, .1)
-    _szyld(S, g, "szyld_zapiekanki", o + UP * (y0 + H + .06) - n * .04, n, L - .46, .56)
+    _szyld(S, g, "szyld_zapiekanki", o + UP * (y0 + H + .06) - n * .025, n, L - .46, .56)
     for s in (-1, 1):                                                                  # koła i podpory
         w = o - n * D / 2 + t * s * .35 + UP * .33
         S.rura(g, "opona", w + n * (D / 2 + .02), w + n * (D / 2 + .24), .33, seg=12)
@@ -231,7 +232,7 @@ def bosna_otwarta(S, P, c, s, g="budki"):
     # tablica z menu (stoi na ladzie przy przedniej krawędzi okienka, jak na zdjęciu) i doniczki z ziołami
     m0 = Wp(xa + .08, ya - .01, zs + .14); m1 = Wp(xa + .46, ya - .01, zs + .14)
     S.quad(g, "menu_bosna", m0, m1, m1 + UP * .82, m0 + UP * .82, uv1=UV1, kier=s)
-    S.box(g, "latarnia_czarna", m0 - UP * .0 - ex * .02 + s * -.015, ex, UP, s, .42, .86, .012)
+    S.box(g, "latarnia_czarna", m0 - UP * .0 - ex * .02 + s * -.035, ex, UP, s, .42, .86, .012)
     for xm in (1.55, 1.85, 2.15):
         q = Wp(xm, ya - .01, zs + .18)
         S.box(g, "donica", q - ex * .07 - s * .07, ex, UP, s, .14, .14, .14)
@@ -296,13 +297,13 @@ def burger_pawilon(S, o, tw, nn, g="budki"):
     _B(S, g, "przyczepa_zolta", o + UP * Y, t, n, L, H, D)
     _B(S, g, "pas_czarny", o + UP * (Y + H), t, n, L + .12, .08, D + .12)
     ue, uw = -L / 2 + L1 / 2, L / 2 - L2 / 2
-    _szyld(S, g, "burger_e", o + t * ue + n * (D / 2 + .012) + UP * Y, n, L1, H)
-    _szyld(S, g, "burger_w", o + t * uw + n * (D / 2 + .012) + UP * Y, n, L2, H)
+    _szyld(S, g, "burger_e", o + t * ue + n * (D / 2 + .025) + UP * Y, n, L1, H)
+    _szyld(S, g, "burger_w", o + t * uw + n * (D / 2 + .025) + UP * Y, n, L2, H)
     for u in (ue - 1.5, ue + 1.9):                                                  # tablica reklamowa nad dachem (IMG_2193)
         S.rura(g, "stal", o + t * u - n * (D / 2 - .25), o + t * u - n * (D / 2 - .25) + UP * (Y + H + 2.0), .06, seg=8)
     cb = o + t * (ue + .2) - n * (D / 2 - .3) + UP * (Y + H + .35)
     _B(S, g, "pas_czarny", cb, t, n, 4.0, 1.6, .1)
-    _szyld(S, g, "szyld_burger", cb + UP * .05 + n * .06, n, 3.8, 1.5)
+    _szyld(S, g, "szyld_burger", cb + UP * .05 + n * .075, n, 3.8, 1.5)
     x0, x1 = L / 2 + .25, L / 2 + 5.05                                              # ogródek z palet (U od ulicy i od zachodu)
     palety(S, o + t * (x0 + x1) / 2 + n * (D / 2), t, n, x1 - x0, g)
     palety(S, o + t * x1 - n * .3, n, t, D + .6, g)
@@ -351,7 +352,7 @@ def kawiarnia(S, o, tn, ne, g="budki"):
         _B(S, g, "drewno_sosna", o + t * s_ * (L / 2 - W / 2) + n * (D / 2 - R_ / 2), t, n, W, H, R_)
     _B(S, g, "drewno_sosna", o + n * (D / 2 - R_ / 2) + UP * (H - W), t, n, L - 2 * W, W, R_)
     _B(S, g, "drewno_sosna", o + n * (D / 2 - R_ / 2), t, n, L - 2 * W, Y, R_)
-    _szyld(S, g, "cito_front", o + n * (D / 2 - R_ + .012) + UP * Y, n, L - 2 * W, H - W - Y)
+    _szyld(S, g, "cito_front", o + n * (D / 2 - R_ + .025) + UP * Y, n, L - 2 * W, H - W - Y)
     _B(S, g, "kontener_czarny", o + UP * H, t, n, L - .1, .03, D - .1)                            # papa na dachu
     cl = o + t * (L / 2) + UP * 1.55                                                              # logo na ścianie od ulicy
     _dysk(S, g, "kiosk_bialy", cl + t * .015, t, .68, 28); _dysk(S, g, "pas_czarny", cl + t * .035, t, .62, 28)

@@ -250,9 +250,9 @@ def wiata(S, o, t, n, nazwa=""):
     # utwardzenie pod wiatą (zdjęcia: wiata stoi na kostce, nie na trawie) — płyta 4 cm nad chodnikiem, krawędź z granitu
     S.box(g, "kostka", o - t * (L / 2 + .5) - n * .3 + UP * -.12, t, UP, n, L + 1.0, .16, G + .7)
     k = paleta.PRZYSTANKI.index(nazwa) if nazwa in paleta.PRZYSTANKI else len(paleta.PRZYSTANKI) - 1
-    a0 = o + UP * (H - .05) - n * .17                                     # tablica z nazwą: czoło dachu od jezdni
+    a0 = o + UP * (H - .05) - n * .185                                    # tablica z nazwą: czoło dachu od jezdni (≥ 2 cm przed nim)
     S.quad(g, "tabl_przyst_%d" % k, a0 - t * 1.6, a0 + t * 1.6, a0 + t * 1.6 + UP * .26, a0 - t * 1.6 + UP * .26, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=-n)
-    r0 = o + t * (L / 2 - .02) + n * .25 + UP * .9                         # rozkład jazdy na bocznej szybie (od środka)
+    r0 = o + t * (L / 2 - .035) + n * .25 + UP * .9                        # rozkład jazdy na bocznej szybie (od środka, ≥ 2 cm od niej)
     S.quad(g, "rozklad", r0, r0 + n * .55, r0 + n * .55 + UP * .75, r0 + UP * .75, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=-t)
     d_ = np.array([-n[2], 0., n[0]])                                     # kierunek jazdy pasa przy wiacie (prawostronny)
     # 25.11 (15:43: „znak na środku kostki”): słupek 35 cm od krawężnika (wiata stoi 2,4 m od krawędzi jezdni)
@@ -633,7 +633,7 @@ def znak_p_slup(S, o, kier, H=2.3, a=.6):
     c = o + UP * (H + a / 2) + k * .05
     q = [c - pr * a / 2 - UP * a / 2, c + pr * a / 2 - UP * a / 2, c + pr * a / 2 + UP * a / 2, c - pr * a / 2 + UP * a / 2]
     S.quad(g, "znak_p", *q, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=pr, kier=k)
-    S.box(g, "slup_ocynk", c - pr * a / 2 - UP * a / 2 - k * .03, pr, UP, k, a, a, .025)
+    S.box(g, "slup_ocynk", c - pr * a / 2 - UP * a / 2 - k * .045, pr, UP, k, a, a, .02)
 
 
 def lustro_drogowe(S, o, kier, H=2.6, R=.30):
