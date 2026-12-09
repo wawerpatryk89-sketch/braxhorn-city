@@ -97,3 +97,13 @@ def dach(S, G, P, F, inne, y_okap, mat, tynk, w_ciecia=None, wycinki=(), spadek=
                 dl = [np.linalg.norm(np.array(pts[(i + 1) % len(pts)]) - np.array(pts[i])) if wolne[i] else -1 for i in range(len(pts))]
                 k = int(np.argmax(dl)); wolne = [i == k for i in range(len(pts))]
             ogolny.dach_kamienica(S, G, Q, wolne, y_dach, mat, spadek, tynk, kal_max=kal_max, ulica=None, kominy=True)
+
+
+def lico_z_punktow(S, g, F_ref, a, b):
+    """Lico kamienicy z dwóch punktów krawędzi frontu (u, w) w układzie lica odniesienia F_ref (Długa: D74.lico) — dla kamienic
+    za zakrętem ulicy (Długa 66 i dalej: lico obrócone o kilka stopni). u nowego lica = 0 w punkcie a, rośnie ku b."""
+    from pierzeja_wsch import Lico
+    pa = F_ref.P(a[0], 0.0, a[1]); pb = F_ref.P(b[0], 0.0, b[1])
+    t = nrm(pb - pa); n = np.array([t[2], 0.0, -t[0]])
+    if np.dot(n, F_ref.n) < 0: n = -n
+    return Lico(S, g, pa, t, n, float(np.linalg.norm(pb - pa)))

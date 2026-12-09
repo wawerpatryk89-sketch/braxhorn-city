@@ -211,6 +211,11 @@
    "kond": 3,
    "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga70.py)"
   },
+  "dluga66": {
+   "nazwa": "Długa 66 (fryz sztukatorski)",
+   "kond": 3,
+   "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga66.py)"
+  },
   "mostowa_m2": {
    "nazwa": "Stary Rynek / Mostowa — M2",
    "kond": 0,
@@ -2422,64 +2427,64 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k401": {
-   "nazwa": "Długa 66",
-   "kond": 3,
-   "zrodlo": "Długa 66 wg IMG_3091/3092/3094"
-  },
-  "k402": {
    "nazwa": "Pod Blankami 57",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k403": {
+  "k402": {
    "nazwa": "Długa 62",
    "kond": 3,
    "zrodlo": "Długa 62 wg IMG_3088/3089"
   },
-  "k404": {
+  "k403": {
    "nazwa": "Plac Kościeleckich 4",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
   },
-  "k405": {
+  "k404": {
    "nazwa": "Pod Blankami 51",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k406": {
+  "k405": {
    "nazwa": "",
    "kond": 2,
    "zrodlo": "OSM 2 p."
   },
-  "k407": {
+  "k406": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k408": {
+  "k407": {
    "nazwa": "Pod Blankami 63",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k409": {
+  "k408": {
    "nazwa": "Pod Blankami 67",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k410": {
+  "k409": {
    "nazwa": "Długa 60",
    "kond": 2,
    "zrodlo": "Długa 60 wg IMG_3088/3089"
   },
-  "k411": {
+  "k410": {
    "nazwa": "Długa 68",
    "kond": 4,
    "zrodlo": "Długa 68 wg IMG_3091/3094"
   },
-  "k412": {
+  "k411": {
    "nazwa": "Długa 61",
    "kond": 2,
    "zrodlo": "OSM 2 p."
+  },
+  "k412": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k413": {
    "nazwa": "",
@@ -2487,49 +2492,49 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k414": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k415": {
    "nazwa": "Nowy Rynek 5",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k416": {
-   "nazwa": "Nowy Rynek 3",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Nowy Rynek)"
-  },
-  "k417": {
+  "k415": {
    "nazwa": "Nowy Rynek 3",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Nowy Rynek)"
   },
-  "k418": {
+  "k416": {
+   "nazwa": "Nowy Rynek 3",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Nowy Rynek)"
+  },
+  "k417": {
    "nazwa": "Cerkiew św. Mikołaja",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k419": {
+  "k418": {
    "nazwa": "Fragment murów miejskich",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k420": {
+  "k419": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k421": {
+  "k420": {
    "nazwa": "Noto Ramen",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
   },
-  "k422": {
+  "k421": {
    "nazwa": "Długa 64",
    "kond": 4,
    "zrodlo": "Długa 64 wg IMG_3091–3093"
+  },
+  "k422": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k423": {
    "nazwa": "",
@@ -2542,9 +2547,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k425": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k426": {
    "nazwa": "Jana Kazimierza 5",
@@ -2557,11 +2562,6 @@
    "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k428": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
-  },
-  "k429": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
@@ -2651,7 +2651,7 @@
     "k389": -0.0,
     "k390": -0.14,
     "k396": -0.0,
-    "k429": -0.38,
+    "k428": -0.38,
     "mostowa_jatki6": -0.49,
     "mostowa_m2": 0.0,
     "mostowa_wsch": 0.0,
@@ -2666,5 +2666,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2542681
+ "trojkatow": 2545999
 }

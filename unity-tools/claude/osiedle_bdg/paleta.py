@@ -1164,6 +1164,14 @@ P.update({
     "d70_detal": {"tex": "white_stucco", "m": 1.5, "kol": [200, 197, 195], "szorst": .9},
     "d70_dach": {"tex": "blacha_rabek", "m": 3.6, "kol": [118, 128, 133], "szorst": .5, "metal": .4},
 })
+# 9.12: Długa 66 (rynek_bdg/dluga66.py), barwy z IMG_3091 (cień)
+P.update({
+    "d66_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [170, 158, 146], "szorst": 1.0, "brud_uv2": "d66_brud.png"},
+    "d66_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [166, 154, 142], "szorst": 1.0},
+    "d66_detal": {"tex": "white_stucco", "m": 1.5, "kol": [176, 170, 164], "szorst": .9},
+    "d66_okap": {"tex": "dark_wood", "m": 1.5, "kol": [46, 38, 36], "szorst": .6},
+    "d66_drewno": {"tex": "dark_wood", "m": 1.0, "kol": [40, 28, 26], "szorst": .45},
+})
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
