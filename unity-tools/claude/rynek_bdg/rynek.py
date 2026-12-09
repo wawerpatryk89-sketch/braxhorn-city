@@ -519,7 +519,11 @@ def teren(d, bud, W):
         okr_ = [q for q in getattr(CHOD, "geoms", [CHOD]) if q.area < 4.0 and q.intersects(box(-58.0, -430.0, -40.0, -390.0))]
         if okr_: DEP = DEP.union(unary_union(okr_)); CHOD = CHOD.difference(unary_union(okr_))   # okruchy (krawężnik „w powietrzu”)
     # płyty: pas 2 m przy domach (IMG_3080) i cały placyk przy Podwalu przed Długą 74–75 (IMG_3098: jasne płyty)
-    PLY_ = DEP.intersection(unary_union([bud.buffer(2.0, join_style=2), box(-58.0, -430.0, -40.0, -390.0)])) if not DEP.is_empty else Polygon()
+    # krawędź placyku od jezdni zmierzona na IMG_3098 (rzut na jezdnię z pozy kamery: −47,51/−412,34 → −43,47/−407,78);
+    # na wschód od niej kostka jezdni (OSM daje jezdnię węższą niż w rzeczywistości)
+    PLACYK_P = Polygon([(-47.51 - 4.04 * 6, -412.34 - 4.56 * 6), (-43.47 + 4.04 * 6, -407.78 + 4.56 * 6),
+                        (-43.47 + 4.04 * 6 - 40, -407.78 + 4.56 * 6 + 0), (-47.51 - 4.04 * 6 - 40, -412.34 - 4.56 * 6)])
+    PLY_ = DEP.intersection(unary_union([bud.buffer(2.0, join_style=2), box(-58.0, -430.0, -40.0, -390.0).intersection(PLACYK_P).difference(JEZ)])) if not DEP.is_empty else Polygon()
     TRAWA = OKNO.difference(unary_union([JEZ, PLAC, CHOD, W, bud, NABRZEZE, DEP]))
     # w śródmieściu wąskie i małe skrawki zieleni między chodnikiem a jezdnią to w rzeczywistości chodnik (zdjęcia Focha, Gdańska)
     skrawki = [q for q in getattr(TRAWA, "geoms", [TRAWA]) if q.geom_type == "Polygon" and (q.area < 150 or q.area / max(q.length, 1e-6) < 2.0)]
