@@ -1,0 +1,56 @@
+"""Tablice kierunku na zakrętach toru kładów (właściciel 9.12.2026 11:28: "Jakieś oznakowanie, w którą stronę jechać, bo jak się
+wypadnie z toru, to potem chyba nie wiadomo, w którą stronę jechać"; 12:15 po przeglądzie toru "rób dalej, rób jak najlepiej").
+
+Sprawdzane: każdy zakręt od 40 st. (pole, start, las, esy) ma po zewnętrznej żółte tablice 1,2 x 0,75 m z czarną strzałką w
+stronę zakrętu, zwrócone do jadącego 15 m przed nimi (1 / 2 / 3 zależnie od kąta), za oponami na ich półce, nad krawędzią toru
+obok (nasyp, banda); jednostronne - tył to goła blacha (w esach i nawrotach tył tablicy patrzy na inny kawałek toru: krzyż
+"zła strona" pokazywałby go jadącemu dobrze); bez napisów, bez kolizji (składają się pod kładem jak tyczki), lakier na Leather
+White z Poly Haven, słupek ze stali toru; podgląd toru je liczy. Nic nie było uruchamiane w Unity ani na telefonie."""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ED = ROOT / "unity-city/Assets/Editor/Mistrzowie"
+ZNAKI = (ED / "BraxChampionsZnakiToru.cs").read_text(encoding="utf-8")
+TOR = (ED / "BraxChampionsTorKladow.cs").read_text(encoding="utf-8")
+TOOLS = ROOT / "unity-tools/mistrzowie"
+
+
+def f(name):
+    return float(re.search(r"\b%s = (-?[0-9.]+)f" % name, ZNAKI).group(1))
+
+
+class Tablice(unittest.TestCase):
+    def test_wpiete_w_tor(self):
+        meta = (ED / "BraxChampionsZnakiToru.cs.meta").read_text(encoding="utf-8")
+        self.assertIn("MonoImporter:", meta); self.assertRegex(meta, r"guid: [0-9a-f]{32}\n")
+        i = TOR.index("        Tyczki(b);\n")
+        self.assertEqual(TOR.index("        BraxChampionsZnakiToru.Zbuduj(b);"), i + len("        Tyczki(b);\n"))
+        self.assertIn("BraxChampionsZnakiToru.cs", (TOOLS / "tor_preview/tor_preview.csproj").read_text(encoding="utf-8"))
+
+    def test_gdzie_stoja(self):
+        self.assertEqual(f("MinKat"), 40)
+        self.assertIn("int n = kat < 100f ? 1 : kat < 160f ? 2 : 3;", ZNAKI)
+        self.assertIn("bool lewo = o.kr[sz] > 0f; float u0 = lewo ? -1f : 1f;", ZNAKI)          # the outside of the turn
+        self.assertIn("float off = O.Polka(i, u0) > .5f ? ZaOponami : ZaPoboczem;", ZNAKI)      # behind a tyre wall on its ledge
+        self.assertGreater(f("ZaOponami"), 1.1 + .6)                                             # past the wall's stacks
+        self.assertLess(f("ZaOponami"), 2.5)                                                     # on its 2.5 m ledge
+        self.assertGreater(f("ZaPoboczem"), .5 + .3)                                             # past the stakes (0.5 m)
+        self.assertIn("int r = T.Indeks(s - Widz);", ZNAKI); self.assertEqual(f("Widz"), 15)   # facing the rider coming
+        self.assertIn("if (OdInnych(p, s) < 1.5f)", ZNAKI)                                       # never on another part of the loop
+
+    def test_jak_wygladaja(self):
+        self.assertEqual((f("TablicaW"), f("TablicaH"), f("Spod"), f("NadTorem")), (1.2, .75, 1, .9))
+        self.assertGreater(f("Spod"), 5 * .165)                                                  # over a wall of five tyres
+        self.assertIn("float spod = Mathf.Max(Spod, T.Tor(i, u0 * o.w[i] * .5f) + NadTorem - p.y);", ZNAKI)   # over the track's edge
+        self.assertIn('SourceMaterial("tor_kladow_znak_zolty", "leather_white", .5f,', ZNAKI)
+        self.assertIn('SourceMaterial("tor_kladow_znak_czarny", "leather_white", .5f,', ZNAKI)
+        self.assertIn("var strzalka = Obraz(b, c, vr, f, Grubosc * .5f + .004f, lewo);", ZNAKI)   # mirrored for a left turn
+        self.assertNotIn("-vr, -f", ZNAKI); self.assertNotIn("czerwien", ZNAKI)                  # single-sided: no cross on the back
+        kod = re.sub(r"//[^\n]*|///[^\n]*", "", ZNAKI)
+        self.assertNotRegex(kod, r"Kolizja|Collider|Letters3D|TextMesh|Font\b|\bLight\b")
+
+
+if __name__ == "__main__":
+    unittest.main()

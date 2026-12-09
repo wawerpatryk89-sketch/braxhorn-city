@@ -45,6 +45,10 @@ def material(name, obj):
         return m
     if pbr.get('picture', '').endswith('las_atlas.png'):
         m.update(slug='@las'); return m
+    if pbr.get('picture'):                                          # a picture the run wrote or the repo has (the tape's stripes)
+        f = (Path(src).parent / pbr['picture']).resolve()
+        if f.exists():
+            m.update(slug='@obraz:' + str(f), color=[1, 1, 1, col[3]], transparent=False); return m
     if '|' in name:
         ident, slug, metres = name.split('|')
         if slug == 'Metal048A':

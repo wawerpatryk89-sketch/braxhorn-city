@@ -548,6 +548,7 @@ public static class BraxChampionsTorKladow
         PoboczaDrogi(g);
         WjazdNaTor(g, b);
         Tyczki(b);
+        BraxChampionsZnakiToru.Zbuduj(b);                            // the direction boards at the turns (owner 9.12 11:28 / 12:15)
         Plot(b);
         var czas = Paddock(g, b);
         Rywali = Belek = 0;

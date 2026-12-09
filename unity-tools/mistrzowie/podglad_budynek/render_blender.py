@@ -100,6 +100,20 @@ def material(m):
         bsdf.inputs['Roughness'].default_value = 1.0
         mats[key] = mat
         return mat
+    if slug.startswith('@obraz:'):                                         # a picture on its own UVs (the tape's red / white
+        # stripes, a screen's photo): its colours, its alpha cut at 0.5 as the game's cutout, its glow where it shines
+        img = bpy.data.images.load(slug[7:], check_existing=True)
+        tc = nt.nodes.new('ShaderNodeTexCoord'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
+        nt.links.new(tc.outputs['UV'], t.inputs['Vector'])
+        nt.links.new(t.outputs['Color'], bsdf.inputs['Base Color'])
+        if img.channels == 4:
+            cut = nt.nodes.new('ShaderNodeMath'); cut.operation = 'GREATER_THAN'; cut.inputs[1].default_value = .5
+            nt.links.new(t.outputs['Alpha'], cut.inputs[0]); nt.links.new(cut.outputs['Value'], bsdf.inputs['Alpha'])
+        e = m['emission']
+        if e[0] + e[1] + e[2] > 0:
+            nt.links.new(t.outputs['Color'], bsdf.inputs['Emission Color']); bsdf.inputs['Emission Strength'].default_value = max(e)
+        mats[key] = mat
+        return mat
     if slug == '@zloto':                                                   # ZlotoPolerowane: polished gold
         bsdf.inputs['Base Color'].default_value = (1.0, 0.68, 0.24, 1)
         bsdf.inputs['Metallic'].default_value = 1.0
