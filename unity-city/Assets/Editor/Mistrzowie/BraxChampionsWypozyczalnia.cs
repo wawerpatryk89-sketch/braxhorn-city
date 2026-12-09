@@ -46,9 +46,10 @@ public static class BraxChampionsWypozyczalnia
     // photographed - his (the photographs of his boats only encrypted, as the boats: motorowki/zdjecia_lodzi.py -> the pack
     // braxhorn-sklep-motorowki-zdjecia-01) and the classic in its three colours, the jet ski, the yacht (this folder); a gallery
     // of twelve over the waiting corner, two rows of six
-    public const string ObrazyWlasciciela = "Assets/Source/Prywatne/Miasto/motorowki_zdjecia_01/_tekstury/";
-    // 21:35 his Tripo boats off the marina ("do wyjebania"): the classic's three colours (berths 01-03 show them; his new
-    // models join here as lines with wlasciciela true, their photographs in the encrypted pack)
+    // 21:35 his Tripo boats off the marina ("do wyjebania"): the classic's three colours (berths 01-03 show them). 23:12-23:16
+    // his two new models (the racer and the Apex X12, two colours each, berths 04-07): their photographs only encrypted, in
+    // their boats' pack (braxhorn-sklep-motorowki-02 -> motorowki_02/_tekstury/zdjecia, obrazy_lodzi.py renders them)
+    public const string ObrazyWlasciciela = "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/";
     // 21:17 (owner: "każdy ... numerek swój ... Ile koni ma, jaką prędkość osiąga ... gdzie wchodzisz do wypożyczalni i sobie
     // wybierasz, chcesz taką, tyle koni"): the motorboats in their numbers' order, each with its card under it
     // (BraxChampionsMotorowkiKarty: "02 • SPORT CZERWIEŃ" in gold, "2 X 1100 KM • 145 KM/H" under it) - the number is the
@@ -56,6 +57,7 @@ public static class BraxChampionsWypozyczalnia
     public static readonly (string plik, int miejsce, string podpis, bool wlasciciela)[] Lodzie =
     {
         ("motorowka", 0, "", false), ("motorowka_heban", 1, "", false), ("motorowka_jasna", 2, "", false),
+        ("racer_czerwony", 3, "", true), ("racer_czarny", 4, "", true), ("apex_kobalt", 5, "", true), ("apex_pomarancz", 6, "", true),
         ("skuter_wodny", -1, "SKUTER WODNY", false), ("jacht", -1, "JACHT", false),
     };
     public static string PodpisObrazu(int i) => Lodzie[i].miejsce < 0 ? Lodzie[i].podpis
@@ -291,7 +293,7 @@ public static class BraxChampionsWypozyczalnia
             var (plik, _, _, jego) = Lodzie[i]; string podpis = PodpisObrazu(i), osiagi = Osiagi(i);
             string sciezka = (jego ? ObrazyWlasciciela : Obrazy) + plik + ".jpg";
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(sciezka);
-            if (!tex) { BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak " + sciezka + (jego ? " (paczka braxhorn-sklep-motorowki-zdjecia-01)" : " (wypozyczalnia/obrazy_lodzi.py)") + " - bez obrazu " + podpis); continue; }
+            if (!tex) { BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak " + sciezka + (jego ? " (paczka braxhorn-sklep-motorowki-02)" : " (wypozyczalnia/obrazy_lodzi.py)") + " - bez obrazu " + podpis); continue; }
             var mat = BraxChampionsHarbour.Surface("marina_wypozyczalnia_obraz_" + plik, Color.white, .55f, 0f);
             mat.SetTexture("_MainTex", tex); BraxChampionsInteriorLight.Apply(mat, BraxChampionsInteriorLight.Ceilings);
             float z = -99.95f + (i % 6) * 1.38f, yc = FFL + (i < 6 ? 2.40f : 1.58f);

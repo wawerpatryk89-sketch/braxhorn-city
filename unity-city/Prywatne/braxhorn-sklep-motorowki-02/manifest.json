@@ -1,0 +1,37 @@
+{
+ "source": "Właściciel 9.12.2026 22:57-23:16: dwie jego motorówki zrobione z GPT (Braxhorn_Crimson_Racer_v2.glb, Braxhorn_Apex_X12.glb) - motorowki_02.py: dziób +z, prawdziwe metry (najwyżej 8,8 m), stępka na y = 0, mapy Poly Haven (leather_white, teak_veneer), prawdziwe trójpłatowe śruby na BX_Sruba_L/P, koło sterowe na BX_Kierownica, profil steru, burt i rufy, LOD1; zdjęcia do wypożyczalni w _tekstury/zdjecia (obrazy_lodzi.py)",
+ "target": "motorowki_02",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/motorowki_02 (BraxMiastoAssety.Model; BraxChampionsSalonAuto)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "59e34c8a9c80c7902a7901976e8ff67bbbf6463f994e393d83eb80b3e2c81be8",
+ "cmsSha256": "b1bfacced3c5d5614a3aef1869dba9eadd442460c26b5cf5132ce0739833fbd5",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 7209536,
+   "sha256": "b1bfacced3c5d5614a3aef1869dba9eadd442460c26b5cf5132ce0739833fbd5"
+  }
+ ],
+ "files": {
+  "motorowki_02/_tekstury/apex/apex_0c7bd3b9c4.jpg": "0c7bd3b9c4185b60e35d690b29c681c59ce4da5c8d018e4e274359ad301402db",
+  "motorowki_02/_tekstury/apex/apex_da1008d7e6__lin.jpg": "da1008d7e6c8c40259516396d95148342ec6ef6e53fa2082e0f90b8f82f0a0ae",
+  "motorowki_02/_tekstury/apex/apex_e23ebd7c8b.jpg": "e23ebd7c8bc6896b1c5c230278bda9bf1ce44ad00e747e64e33e737d394bfa0f",
+  "motorowki_02/_tekstury/racer/racer_0c7bd3b9c4.jpg": "0c7bd3b9c4185b60e35d690b29c681c59ce4da5c8d018e4e274359ad301402db",
+  "motorowki_02/_tekstury/racer/racer_256f873aaa.jpg": "256f873aaa02070e8ea5eafec1472da5fa31e856c8d6450164171ebc2111cc77",
+  "motorowki_02/_tekstury/racer/racer_3ca059e8de__lin.jpg": "3ca059e8debcee8044596a90ee139a15c3a2dddb8230847a97f209d8e6173dee",
+  "motorowki_02/_tekstury/racer/racer_da1008d7e6__lin.jpg": "da1008d7e6c8c40259516396d95148342ec6ef6e53fa2082e0f90b8f82f0a0ae",
+  "motorowki_02/_tekstury/zdjecia/apex_kobalt.jpg": "fd95f1ec70eaa2b2575c56feb96ed1c55bfa936bc5c1ee529ba7f30dfc147c20",
+  "motorowki_02/_tekstury/zdjecia/apex_pomarancz.jpg": "0efda97f50bd21de670d7387212dbff431d22034ed28dda13ee02b927636b0f4",
+  "motorowki_02/_tekstury/zdjecia/racer_czarny.jpg": "74c0fcc2dc52a184ce7f67a65ac4be68d5c6004089778c8797e8d4b9352dbfb9",
+  "motorowki_02/_tekstury/zdjecia/racer_czerwony.jpg": "f32e7a2f36822062a9ffa179e5c184db7d0f50bf0a2d5821848a1fa9e7d39146",
+  "motorowki_02/apex.glb": "075de9cf0e0f19d6df1a6ef863093de9094cc3ccd26ce1300d173625d0b5fbeb",
+  "motorowki_02/apex.json": "87f4169bd2507be907263dc29f43cc62eeebff90c3a575a7b386b74a44cf9c38",
+  "motorowki_02/apex_lod1.glb": "4f193afb81cc3afab4d9461944fc3d7804c70d353d771fabe0fc7da9cc59f60c",
+  "motorowki_02/katalog.json": "82521d77f17658766257d6f131eb86246ac1cc98091e422aa86dcc0b1814fdd0",
+  "motorowki_02/racer.glb": "e152b774bae64baceef7d9527997e5cf4619d6817bf16fb28f993b2467de86d1",
+  "motorowki_02/racer.json": "85f9b582f3cb87affe78b500e70c7886d94ce7a60a26190047b4a6ee11772fd4",
+  "motorowki_02/racer_lod1.glb": "12bf865e2ca202ff61ab5a40e3a436622192834d25ce97e080ae9f653ae60f68",
+  "oryginal/zrodlo.txt": "4b5e718790695c7bc113745b975dcd8519b6161d9a058527a1cb074b78cc1ffd"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

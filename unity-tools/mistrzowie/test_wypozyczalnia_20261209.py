@@ -93,12 +93,13 @@ class Karty(unittest.TestCase):
         harb = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
         mot = harb[harb.index("Motorowki=\n"):harb.index("};", harb.index("Motorowki=\n"))]
         pary = re.findall(r'\("(\w+)","(\w+)"\)', mot)
-        nazwy = {"riva": "KLASYK", "sportowa": "SPORT", "luksusowa": "LUXURY", "futurystyczna": "FUTURA"}
+        nazwy = {"riva": "KLASYK", "racer": "RACER", "apex": "APEX X12"}
         for (model, _), (nazwa, *_) in zip(pary, karty):
             self.assertTrue(nazwa.startswith(nazwy[model]), (model, nazwa))                         # the card fits its berth's boat
         self.assertIn("v.maxSpeed=PredkoscGry(i);v.accel=v.maxSpeed/BraxChampionsMotorowkiKarty.Karty[i].doMax;", harb)
         self.assertIn("public static float PredkoscGry(int miejsce)=>BraxChampionsMotorowkiKarty.Karty[miejsce].kmh/3.6f*K;", harb)
-        self.assertEqual(harb.count("Karta(vessel,bay);"), 1)                                       # every motorboat berth
+        self.assertEqual(harb.count("Karta(vessel,bay);"), 2)                         # every motorboat berth (the Riva's, his new ones')
+        self.assertEqual(max(v), int(karty[6][3]))                                                 # 23:16 the catamaran the fastest
         self.assertNotIn('v.label=', harb)                                                         # "MOTORÓWKA" seats the helm
 
     def test_numer_na_burtach(self):
@@ -106,15 +107,17 @@ class Karty(unittest.TestCase):
         self.assertIn('FaceText(root,"Riva: numer "+nr+" na burcie",nr,p,n,.30f,', harb)
         self.assertIn('RivaNumery(model,root.transform,Numer(Miejsce(bay.id)));', harb)
         self.assertIn('hullNumbers="+NumeryNaBurtach+"/20"', harb)
-        for x in ("PlaceMotorowka", "PaczkaMotorowek", "motorowki_01"):                          # 21:37 his Tripo boats gone
+        for x in ("PlaceMotorowka(", "motorowki_01", "KolorMotorowki"):                         # 21:37 his Tripo boats gone
             self.assertNotIn(x, harb)
         self.assertFalse((ROOT / "unity-city/Prywatne/braxhorn-sklep-motorowki-01").exists())
+        # 23:12-23:16 his new models: the number and BRAXHORN on both sides (measured bands), the flag, the card
+        self.assertIn('FaceText(root,model+": "+(napis?"BRAXHORN":"numer "+nr)+" na burcie ("+z.nazwa+")",napis?"BRAXHORN":nr,Lok(z.p),Kier(z.n),', harb)
 
     def test_galeria_po_numerach(self):
         start = WY.index("Lodzie =\n"); blok = WY[start:WY.index("};", start)]
         import re
         miejsca = [int(x) for x in re.findall(r'\("\w+", (-?\d+),', blok)]
-        self.assertEqual(miejsca, [0, 1, 2, -1, -1])
+        self.assertEqual(miejsca, [0, 1, 2, 3, 4, 5, 6, -1, -1])                                  # 23:16 his four in their numbers
         self.assertIn('BraxChampionsLetters3D.Text(m, passe, rama, osiagi, new Vector3(x, y0 - .205f, z), 90f, .042f,', WY)
 
 
@@ -132,8 +135,8 @@ class Oferty(unittest.TestCase):
         # 18:13-18:14 "obrazki ... na ścianach, jakie mamy łodzie i motorówki. Jachty"; 18:38 "porobić zdjęcia ... Każdego"
         start = WY.index("public static readonly (string plik, int miejsce, string podpis, bool wlasciciela)[] Lodzie =")
         blok = WY[start:WY.index("};", start)]
-        self.assertEqual(blok.count("true)"), 0); self.assertEqual(blok.count("false)"), 5)         # 21:37 his Tripo boats out
-        self.assertIn('public const string ObrazyWlasciciela = "Assets/Source/Prywatne/Miasto/motorowki_zdjecia_01/_tekstury/";', WY)
+        self.assertEqual(blok.count("true)"), 4); self.assertEqual(blok.count("false)"), 5)         # his four: only encrypted
+        self.assertIn('public const string ObrazyWlasciciela = "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/";', WY)
         self.assertIn("ObrazyLodzi(m, graf, zloto, biel);", WY)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak "', WY)
         self.assertNotIn("RIVA", blok.upper())                                                     # BRAXHORN only

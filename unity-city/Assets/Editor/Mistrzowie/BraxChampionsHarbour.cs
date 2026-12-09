@@ -176,15 +176,29 @@ public static class BraxChampionsHarbour
     public const float YachtLength=40.33f;
     static float Length(BraxChampionsFoundation.Berth b)=>b.kind=="yacht"?YachtLength:b.kind=="motorboat"?8.5f:3.25f;
 
-    // ---------------------------------------------------------------- the motorboats: the owner's three and the Riva, repainted
+    // ---------------------------------------------------------------- the motorboats: the owner's new models and the Riva, repainted
     // Owner 9.12.2026 18:38: "wszystkie mamy takie same, by trzeba było trochę podmieniać" - the ten berths the classic in
     // three colours. 21:35-21:37 his three Tripo boats ("każda jedna się nie nadaje ... Wszystkie wypierdalasz ... dla
-    // śmietnik") removed with their pack and tool; his new models will join here
+    // śmietnik") removed with their pack and tool. 23:12-23:16 his two new models made with GPT ("Tekstury dodaj, nie? ...
+    // Śmigło, żeby się ruszało"; "popraw, tekstury daj"): the racer (sterndrives) and the Apex X12 catamaran, each in two
+    // colours (22:12 "zrobić z niej dwie, pomalować na inny kolor") - unity-tools/mistrzowie/motorowki/motorowki_02.py, the
+    // encrypted pack braxhorn-sklep-motorowki-02 -> motorowki_02 (PlaceMotorowka02); berths 08-10 wait for his next ones
     public static readonly (string model,string wariant)[] Motorowki=
     {
-        ("riva","mahon"),("riva","heban"),("riva","jasna"),("riva","mahon"),("riva","heban"),
-        ("riva","jasna"),("riva","mahon"),("riva","heban"),("riva","jasna"),("riva","mahon"),
+        ("riva","mahon"),("riva","heban"),("riva","jasna"),("racer","czerwony"),("racer","czarny"),
+        ("apex","kobalt"),("apex","pomarancz"),("riva","mahon"),("riva","heban"),("riva","jasna"),
     };
+    public const string PaczkaMotorowek="motorowki_02";
+    // the second colour of each: his material (by its name) -> its new colour; the lacquer's gloss, the leather's grain stay
+    public static readonly Dictionary<string,Dictionary<string,Color>> Kolory02=new Dictionary<string,Dictionary<string,Color>>
+    {
+        {"racer_czarny",new Dictionary<string,Color>{{"Crimson lacquer",new Color(.03f,.03f,.035f)},{"Crimson highlight",new Color(.80f,.60f,.25f)},{"Red stitching",new Color(.80f,.60f,.25f)}}},
+        {"apex_pomarancz",new Dictionary<string,Color>{{"Electric cobalt",new Color(1f,.40f,.04f)},{"Ice blue accent",new Color(1f,.74f,.30f)},{"Lower hull navy",new Color(.06f,.06f,.07f)}}},
+    };
+    // the marks in dark graphite where steel would vanish on a light hull (checked 10.12 on the photographs: 06 on the pale
+    // cobalt barely read)
+    public static readonly HashSet<string> ZnakiCiemne02=new HashSet<string>{"apex_kobalt"};
+    public static int Motorowki02,Motorowki02Brak,Sruby02,Znaki02,Flagi02,Lody02;
     // 21:17 (owner: "każdy, żeby miał ileś mocy, numerek swój ... mają być szybkie ... wyścigowe"): each berth's boat its card
     // (BraxChampionsMotorowkiKarty, the office hangs the same under its photograph): it runs as fast as its card says (km/h ->
     // metres a second x K) and reaches it in its doMax seconds; its number on both its sides by the bow
@@ -204,6 +218,144 @@ public static class BraxChampionsHarbour
     {
         int nr=id!=null&&id.Length>1&&int.TryParse(id.Substring(1),out int n)?n-1:0;
         return Motorowki[((nr%Motorowki.Length)+Motorowki.Length)%Motorowki.Length];
+    }
+
+    [Serializable] sealed class Znak02 { public string nazwa; public float[] p,n; public float h; }
+    [Serializable] sealed class Profil02 { public float dlugosc,szerokosc,wysokosc,wieniec,dno; public float[] piasta,biodra,rufa; public string[] sruby; public Znak02[] znaki; }
+
+    /// <summary>One of the owner's new motorboats at a berth (the pack motorowki_02: glTF metres, bow +z, keel on y 0; glTFast
+    /// mirrors x): in its colour, its hull's bottom (the drives apart) 0.50 m under the waterline, its hull solid (a kinematic
+    /// body: it moves with the helm), the driver's hips on his cushion and the hands on the wheel's rim at 10 and 2 (on the wheel:
+    /// they turn with it), the wheel turning with the helm, the screws with the speed, BRAXHORN and the berth's number on both
+    /// its sides, the waving BRAXHORN flag on a staff at its stern, its card, its far LOD. False when his pack is not in this
+    /// checkout (the berth keeps the classic).</summary>
+    static bool PlaceMotorowka02(Transform parent,BraxChampionsFoundation.Berth bay,string model,string wariant,float pierY)
+    {
+        var src=BraxMiastoAssety.Model(PaczkaMotorowek,model);
+        string json=BraxMiastoAssety.Baza+PaczkaMotorowek+"/"+model+".json";
+        if(!src||!File.Exists(json))
+        {
+            Motorowki02Brak++;
+            BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": brak łodzi właściciela "+model+" (paczka braxhorn-sklep-motorowki-02, install_sklep_modele.py) - na tym miejscu zostaje Riva");
+            return false;
+        }
+        if(!Steel)Materials();
+        var prof=JsonUtility.FromJson<Profil02>(File.ReadAllText(json));
+        var root=new GameObject(bay.id+" | motorboat | "+model+" ("+wariant+") | owner's GPT boat").transform;
+        root.SetParent(parent,false);
+        var centre=new Vector3(bay.x*K,WaterLevel*K,bay.z*K);
+        root.position=centre;
+        var mdl=UnityEngine.Object.Instantiate(src);
+        mdl.name=bay.id+" | "+model+" "+wariant;
+        mdl.transform.SetParent(root,false);
+        mdl.transform.localScale*=K;
+        Kolory02.TryGetValue(model+"_"+wariant,out var kolory);
+        foreach(var r in mdl.GetComponentsInChildren<Renderer>(true))
+        {
+            r.sharedMaterials=r.sharedMaterials.Select(m=>Kolor02(BraxRegion.CityMaterial(m),m?m.name:"",model+"_"+wariant,kolory)).ToArray();
+            r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;
+        }
+        var b=BraxRegion.Bounds(mdl);
+        mdl.transform.position+=new Vector3(centre.x-b.center.x,centre.y-(b.min.y+(prof.dno+.50f)*K),centre.z-b.center.z);
+        Vector3 Lok(float[] p)=>root.InverseTransformPoint(mdl.transform.TransformPoint(new Vector3(-p[0],p[1],p[2])));
+        Vector3 Kier(float[] n)=>root.InverseTransformDirection(mdl.transform.TransformDirection(new Vector3(-n[0],n[1],n[2]))).normalized;
+        // the hull solid (its own meshes; the drives, the wheel and the screws apart)
+        foreach(var mf in mdl.GetComponentsInChildren<MeshFilter>(true))
+        {
+            string n=mf.name.ToLowerInvariant();
+            if(!mf.sharedMesh||!(n.Contains("hull")||n.Contains("lacquer"))||n.Contains("drive")||n.Contains("steer")||n.Contains("propel"))continue;
+            mf.gameObject.AddComponent<MeshCollider>().sharedMesh=mf.sharedMesh;
+        }
+        // BRAXHORN and the berth's number on both sides (the painted topsides' bands measured by rays in motorowki_02.py)
+        string nr=Numer(Miejsce(bay.id));
+        bool ciemne=ZnakiCiemne02.Contains(model+"_"+wariant);
+        foreach(var z in prof.znaki??new Znak02[0])
+        {
+            if(z==null||z.p==null||z.p.Length!=3||z.n==null||z.n.Length!=3||string.IsNullOrEmpty(z.nazwa))continue;
+            bool napis=z.nazwa.StartsWith("napis",StringComparison.Ordinal);
+            float cap=Mathf.Min(napis?.20f:.30f,z.h*.42f);
+            FaceText(root,model+": "+(napis?"BRAXHORN":"numer "+nr)+" na burcie ("+z.nazwa+")",napis?"BRAXHORN":nr,Lok(z.p),Kier(z.n),
+                     cap,napis?prof.dlugosc*.24f:.62f,ciemne?Graphite:Steel,ciemne?Steel:Graphite,K,.014f,.006f);
+            if(napis)Znaki02++;else NumeryNaBurtach++;
+        }
+        if(prof.znaki==null||prof.znaki.Length<4)BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" ma "+(prof.znaki==null?0:prof.znaki.Length)+"/4 miejsc na napisy w profilu");
+        // the stern flag: a steel staff 0.95 m over the stern's deck, the BRAXHORN flag 0.45 x 0.30 m flying aft
+        if(prof.rufa!=null&&prof.rufa.Length==3)
+        {
+            var stopa=Lok(prof.rufa);var szczyt=stopa+Vector3.up*(.95f*K);
+            var maszt=new BraxChampionsMeshBatch();
+            maszt.Tube(Steel,stopa/K,szczyt/K,.014f,10);
+            maszt.Build(root,bay.id+" | "+model+": drzewce bandery",Out+"/Meshes/Harbour");
+            if(BraxChampionsFlagi.NaMaszcie(root,model+": bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,
+                szczyt-Vector3.up*(.01f*K),Vector3.back,.45f,.30f,K,.10f,4.2f))Flagi02++;
+        }
+        else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" bez rufy w profilu - bez bandery");
+        root.rotation=Quaternion.Euler(0,bay.yaw,0);
+        var vessel=root.gameObject.AddComponent<BraxVessel>();
+        vessel.label="MOTORÓWKA";vessel.waterY=WaterLevel*K;vessel.draft=0f;
+        vessel.length=prof.dlugosc*K;vessel.width=prof.szerokosc*K;
+        vessel.maxSpeed=13f;vessel.turnRate=45f;vessel.accel=3.5f;vessel.sit=true;
+        Karta(vessel,bay);
+        vessel.seat=new Vector3(0,.8f*K,-.08f*prof.dlugosc*K);
+        vessel.wejscie=root.InverseTransformPoint(new Vector3(bay.accessX*K,pierY*K+.03f,bay.accessZ*K));
+        vessel.moor=centre;vessel.moorYaw=bay.yaw;
+        var hullBody=root.gameObject.AddComponent<Rigidbody>();hullBody.isKinematic=true;hullBody.useGravity=false;
+        // the screws and the wheel on their own nodes
+        var wezly=mdl.GetComponentsInChildren<Transform>(true);
+        vessel.sruby=(prof.sruby??new string[0]).Select(n=>wezly.FirstOrDefault(t=>t.name==n)).Where(t=>t).ToArray();
+        Sruby02+=vessel.sruby.Length;
+        if(vessel.sruby.Length<2)BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" ma "+vessel.sruby.Length+"/2 śrub na węzłach BX_Sruba_L/P");
+        var kolo=wezly.FirstOrDefault(t=>t.name=="BX_Kierownica");
+        bool ster=kolo&&prof.piasta!=null&&prof.piasta.Length==3&&prof.biodra!=null&&prof.biodra.Length==3&&prof.wieniec>0f;
+        if(ster)
+        {
+            vessel.kolo=kolo;
+            vessel.seat=Lok(prof.biodra);vessel.hipsSeat=true;
+            // the hands on the rim at 10 and 2, the wrists 7 cm toward the driver, on the wheel itself: they turn with it
+            Transform Chwyt(string nazwa,float s)
+            {
+                var g=new GameObject(nazwa).transform;g.SetParent(kolo,false);
+                g.localPosition=new Vector3(s*prof.wieniec*.866f,prof.wieniec*.5f,-.07f);
+                return g;
+            }
+            vessel.leftGrip=Chwyt("MOTORÓWKA: lewa dłoń na kole sterowym",-1f);
+            vessel.rightGrip=Chwyt("MOTORÓWKA: prawa dłoń na kole sterowym",1f);
+            MotorboatHelms++;
+        }
+        else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" bez steru (BX_Kierownica="+(bool)kolo+") - siedzi na środku");
+        // the far LOD (every part decimated to 30 %, nothing moving): LOD0 while it is a fifth of the screen, LOD1 to 1.5 %
+        var lodSrc=BraxMiastoAssety.Model(PaczkaMotorowek,model+"_lod1");
+        if(lodSrc)
+        {
+            var lod=UnityEngine.Object.Instantiate(lodSrc,mdl.transform.parent,false);
+            lod.name=bay.id+" | "+model+" "+wariant+" LOD1";
+            lod.transform.localPosition=mdl.transform.localPosition;lod.transform.localRotation=mdl.transform.localRotation;lod.transform.localScale=mdl.transform.localScale;
+            foreach(var r in lod.GetComponentsInChildren<Renderer>(true))
+            {
+                r.sharedMaterials=r.sharedMaterials.Select(m=>Kolor02(BraxRegion.CityMaterial(m),m?m.name:"",model+"_"+wariant,kolory)).ToArray();
+                r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;
+            }
+            var grupa=root.gameObject.AddComponent<LODGroup>();
+            grupa.SetLODs(new[]{new LOD(.2f,mdl.GetComponentsInChildren<Renderer>(true)),new LOD(.015f,lod.GetComponentsInChildren<Renderer>(true))});
+            grupa.RecalculateBounds();
+            Lody02++;
+        }
+        else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": brak "+model+"_lod1 - bez dalekiego LOD");
+        Motorowki02++;
+        Debug.Log("MISTRZOWIE_MOTOROWKA_02 "+bay.id+" "+model+" ("+wariant+") "+prof.dlugosc.ToString("F2")+" m, hips="+vessel.seat.ToString("F2")+" screws="+vessel.sruby.Length+" wheel="+(bool)kolo);
+        return true;
+    }
+
+    static Material Kolor02(Material city,string zrodlo,string klucz,Dictionary<string,Color> kolory)
+    {
+        if(!city||kolory==null||!kolory.TryGetValue(zrodlo,out var kolor))return city;
+        string k="m02_"+klucz+"_"+zrodlo;
+        if(wariantyMat.TryGetValue(k,out var gotowy)&&gotowy)return gotowy;
+        var m=new Material(city){name="Mistrzowie motorówka "+klucz+" "+zrodlo,enableInstancing=true};
+        m.SetColor("_Color",new Color(kolor.r,kolor.g,kolor.b,city.HasProperty("_Color")?city.GetColor("_Color").a:1f));
+        m=Save(m,Out+"/Materials/harbour_m02_"+klucz+"_"+zrodlo.Replace(' ','_').Replace('.','_')+".mat");
+        wariantyMat[k]=m;
+        return m;
     }
 
     // the Riva's three colours, the wood's own grain kept (its colour multiplied): "mahon" his mahogany over a burgundy boot top
@@ -1053,7 +1205,7 @@ public static class BraxChampionsHarbour
             throw new InvalidOperationException("Owner-approved port berth counts changed");
 
         Materials();SignsPlaced=SignsMissing=0;signs=null;signMeshes.Clear();
-        LiveriesApplied=YachtNamesBuilt=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
+        LiveriesApplied=YachtNamesBuilt=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
         var sources=new Dictionary<string,GameObject>();
         PrepareOriginalLibrary(sources);
         var root=new GameObject("MIASTO MISTRZÓW | PORT 10.11 | 15 yachts | 10 motorboats | 10 jetskis | ferry berth | the owner's ships B (W01) and C (W02)").transform;
@@ -1072,7 +1224,12 @@ public static class BraxChampionsHarbour
             var dock=piers.FirstOrDefault(p=>p.id==bay.dock);
             float pierY=dock!=null&&dock.role=="quay_jetski"?SkiPontoonY:PontoonY;
             rivaWariant="";
-            if(bay.kind=="motorboat")rivaWariant=MotorowkaMiejsca(bay.id).wariant;   // the classic in its berth's colour
+            if(bay.kind=="motorboat")
+            {
+                var (model,wariant)=MotorowkaMiejsca(bay.id);
+                if(model!="riva"&&PlaceMotorowka02(boats,bay,model,wariant,pierY)){placed++;continue;}
+                rivaWariant=model=="riva"?wariant:"mahon";                         // the classic in its berth's colour
+            }
             placed+=PlaceBoat(boats,bay,sources[file],pierY);
             rivaWariant="";
         }
@@ -1089,7 +1246,8 @@ public static class BraxChampionsHarbour
             +" signs3D="+SignsPlaced+" signsMissing="+SignsMissing+" textMeshLabels=0 originalGLBs yachtLength="+YachtLength
             +" yachtLiveries="+LiveriesApplied+"/15 yachtNames3D="+YachtNamesBuilt
             +" cruiseShipB="+CruiseShips+" cruiseNames3D="+CruiseNames+" sunDeckLoungers="+CruiseLoungers+" linerC="+LinersPlaced
-            +" motorboats: rivaRepainted="+MotorowkiRivy+" rivaBraxhorn="+RivaZnakiZmienione+" rivaFlagsWaving="+RivaFlagi+" cards="+KartyUstawione+"/10 hullNumbers="+NumeryNaBurtach+"/20");
+            +" motorboats: rivaRepainted="+MotorowkiRivy+" rivaBraxhorn="+RivaZnakiZmienione+" rivaFlagsWaving="+RivaFlagi+" cards="+KartyUstawione+"/10 hullNumbers="+NumeryNaBurtach+"/20"
+            +" ownerGpt="+Motorowki02+"/4 missing="+Motorowki02Brak+" screws="+Sruby02+"/8 braxhorn="+Znaki02+"/8 flags="+Flagi02+"/4 lod1="+Lody02+"/4");
         return placed;
     }
 }

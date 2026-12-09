@@ -53,6 +53,10 @@ public sealed class BraxVessel : MonoBehaviour
         ? "ZATRZYMAJ ŁÓDŹ" : "ZEJDŹ ZE STERU";
     public Vector3 wyjscie;
     public Transform kolo;
+    // 9.12 (owner 23:12: "Śmigło, żeby się ruszało"): the motorboat's screws (their nodes' z along the shaft) turn with her speed,
+    // the pair counter-rotating as twin drives do; idling while she is driven and stands, still at her berth
+    public Transform[] sruby = new Transform[0];
+    Quaternion[] srubyBaza; float srubyKat;
     public GameObject trap;
     public float kolysanie = 1f;
     Quaternion koloBaza; bool koloOk; float koloSter;
@@ -289,6 +293,19 @@ public sealed class BraxVessel : MonoBehaviour
             if (speed > vMax) speed = Mathf.MoveTowards(speed, vMax, dt * accel * 2f);
         }
         yawVel = Mathf.Lerp(yawVel, steer, 1f - Mathf.Exp(-dt * (sit ? 4f : 1.6f)));    // jacht: bezwładny
+        if (sruby != null && sruby.Length > 0)
+        {
+            if (srubyBaza == null || srubyBaza.Length != sruby.Length)
+            {
+                srubyBaza = new Quaternion[sruby.Length];
+                for (int i = 0; i < sruby.Length; i++) srubyBaza[i] = sruby[i] ? sruby[i].localRotation : Quaternion.identity;
+            }
+            float obr = speed / Mathf.Max(maxSpeed, .1f);
+            if (Mathf.Abs(obr) < .12f) obr = speed < 0f ? -.12f : .12f;                 // the engines idling: a slow turn
+            srubyKat = (srubyKat + obr * 2160f * dt) % 360f;                             // full speed: six turns a second
+            for (int i = 0; i < sruby.Length; i++)
+                if (sruby[i]) sruby[i].localRotation = srubyBaza[i] * Quaternion.AngleAxis(i % 2 == 0 ? srubyKat : -srubyKat, Vector3.forward);
+        }
         if (kolo)
         {   // 5.12: the yacht's wheel turns with the helm (full lock 110 degrees), the hands on its rim go with it
             if (!koloOk) { koloBaza = kolo.localRotation; koloOk = true; }

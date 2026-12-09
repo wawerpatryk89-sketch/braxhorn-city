@@ -195,6 +195,94 @@ def riva_braxhorn(s):
     print("RIVA_BRAXHORN napisy=3 flaga %.2f x %.2f m" % (szer, wys), flush=True)
 
 
+# 23:12-23:16 (owner: his two new models, "Tekstury dodaj ... Śmigło, żeby się ruszało"): the racer and the Apex X12 as the marina
+# has them - the pack's own GLB (motorowki/motorowki_02.py: OUT_DIR/<model>.glb and its profile <model>.json), in the berth's
+# colour (BraxChampionsHarbour.Kolory02, read from the C#: the same numbers, sRGB -> linear), BRAXHORN and the number on both
+# sides, the waving BRAXHORN flag on its stern staff (PlaceMotorowka02's sizes), its hull's bottom 0.50 m under the water. His
+# boats' photographs only into the encrypted pack (--motorowki02=DIR --zdjecia=OUT_DIR).
+NOWE = (("racer_czerwony", "racer", "czerwony"), ("racer_czarny", "racer", "czarny"),
+        ("apex_kobalt", "apex", "kobalt"), ("apex_pomarancz", "apex", "pomarancz"))
+
+
+def kolory02():
+    import re
+    h = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsHarbour.cs").read_text(encoding="utf-8")
+    blok = h[h.index("Kolory02=new"):h.index("};", h.index("Kolory02=new"))]
+    out = {}
+    for klucz, wnetrze in re.findall(r'\{"(\w+)",new Dictionary<string,Color>\{(.*?)\}\}', blok):
+        lin = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+        out[klucz] = {m: tuple(lin(float(v)) for v in (r, g, b))
+                      for m, r, g, b in re.findall(r'\{"([^"]+)",new Color\(([\d.]+)f,([\d.]+)f,([\d.]+)f\)\}', wnetrze)}
+    return out
+
+
+def flaga(s, gora, lot, szer, wys, amp=.10):
+    bok = lot.cross(Vector((0, 0, 1)))
+    nx, ny, dlf = 14, 8, 1.15
+    verts, uvs, faces = [], [], []
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, tt = i / nx, j / ny; t = .55 + .45 * tt; wv = u * math.sqrt(t)
+            ph = 1.3 - (u * .8 + t * .6) * dlf * 2 * math.pi
+            d = (math.sin(ph) + .35 * math.sin(ph * 2.3 + 1.7)) * amp * wv * szer
+            verts.append(gora + lot * (u * szer) - Vector((0, 0, tt * wys)) + bok * d); uvs.append((u, 1 - tt))
+    for j in range(ny):
+        for i in range(nx):
+            a = j * (nx + 1) + i; faces.append((a, a + 1, a + nx + 2, a + nx + 1))
+    me = bpy.data.meshes.new("bandera_braxhorn"); me.from_pydata([tuple(v) for v in verts], [], faces)
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        poly.use_smooth = True
+        for li in poly.loop_indices:
+            uvl.data[li].uv = uvs[me.loops[li].vertex_index]
+    fl = bpy.data.objects.new("bandera_braxhorn", me); s.collection.objects.link(fl)
+    m = bpy.data.materials.new("bandera"); m.use_nodes = True; t = m.node_tree; b = t.nodes["Principled BSDF"]
+    tx = t.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(str(FLAGA), check_existing=True); tx.extension = 'CLIP'
+    t.links.new(tx.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .72
+    me.materials.append(m)
+
+
+def nowa_lodz(s, katalog, model, wariant):
+    """his new boat at the marina's waterline, in its colour, with its marks and flag; returns (bow sign, height, length)"""
+    import json
+    przed = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(Path(katalog) / (model + ".glb")))
+    nowe = [o for o in bpy.data.objects if o not in przed]
+    prof = json.loads((Path(katalog) / (model + ".json")).read_text(encoding="utf-8"))
+    korzen = bpy.data.objects.new('lodz', None); s.collection.objects.link(korzen)
+    for o in nowe:
+        if o.parent is None:
+            o.parent = korzen
+    korzen.location.z = -(prof["dno"] + .50)
+    bpy.context.view_layer.update()
+    for mt in bpy.data.materials:                                 # the berth's colour (his material by its name)
+        kol = kolory02().get(model + "_" + wariant, {}).get(mt.name.split(".")[0]) if mt.node_tree else None
+        b = mt.node_tree.nodes.get("Principled BSDF") if kol else None
+        if b:
+            inp = b.inputs["Base Color"]
+            for l in list(inp.links):
+                mt.node_tree.links.remove(l)
+            inp.default_value = (*kol, 1)
+    B = lambda g: korzen.matrix_world @ Vector((g[0], -g[2], g[1]))             # glTF -> Blender (the boat's place)
+    Bn = lambda g: Vector((g[0], -g[2], g[1])).normalized()
+    stal = farba("stal_znaki", (.93, .93, .95), .14, 1)
+    h = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsHarbour.cs").read_text(encoding="utf-8")
+    ciemne = h[h.index("ZnakiCiemne02="):h.index("};", h.index("ZnakiCiemne02="))]
+    znaki = farba("grafit_znaki", (.035, .037, .042), .35, .2) if '"%s_%s"' % (model, wariant) in ciemne else stal
+    nr = numer_lodzi(model, wariant)
+    for z in prof.get("znaki", []):
+        tekst = "BRAXHORN" if z["nazwa"].startswith("napis") else nr
+        cap = min(.20 if tekst == "BRAXHORN" else .30, z["h"] * .42)
+        napis(s, tekst, B(z["p"]), Bn(z["n"]), cap, prof["dlugosc"] * .24 if tekst == "BRAXHORN" else .62, .014, znaki, "znak_" + z["nazwa"])
+    if prof.get("rufa"):
+        stopa = B(prof["rufa"]); szczyt = stopa + Vector((0, 0, .95))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=.014, depth=.95, location=(stopa + szczyt) * .5)
+        bpy.context.object.data.materials.append(stal)
+        flaga(s, szczyt - Vector((0, 0, .01)), Vector((0, 1, 0)), .45, .30)          # flying aft (the bow is Blender -y)
+    print("NOWA_LODZ", model, wariant, nr, "znaki=%d" % len(prof.get("znaki", [])), flush=True)
+    return -1, prof["wysokosc"], prof["dlugosc"]
+
+
 W, H, PROBKI = 1536, 1024, int(os.environ.get('OBRAZY_PROBKI', 96))   # (denoised: 64 reads the same, two thirds of the time)
 if os.environ.get('OBRAZY_PROBA'):                      # a quick look at the framing: small and noisy, into /tmp
     W, H, PROBKI = 768, 512, 16; OUT = Path('/tmp/obrazy_proba')
@@ -269,6 +357,17 @@ def lodz(s, plik, dlugosc, zanurzenie):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     tylko = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--tylko=")]
+    opc = lambda k: next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith(k + "=")), None)
+    katalog02, zdjecia = opc("--motorowki02"), opc("--zdjecia")
+    if katalog02 and zdjecia:
+        Path(zdjecia).mkdir(parents=True, exist_ok=True)
+        for nazwa, model, wariant in NOWE:
+            if tylko and nazwa not in tylko:
+                continue
+            s = scena()
+            dziob, h, L = nowa_lodz(s, katalog02, model, wariant)
+            kadr(s, dziob, h, L, 36, 1.12, 2.8, 45, Path(zdjecia) / (nazwa + ".jpg"))
+        return
     for nazwa, plik, dlugosc, zanurzenie, kat, odl, wys, obiektyw in LODZIE:
         if tylko and nazwa not in tylko:
             continue
@@ -279,15 +378,20 @@ def main():
         if nazwa.startswith("motorowka"):
             riva_braxhorn(s)
             riva_numer(s, numer_lodzi("riva", nazwa.split("_", 1)[1] if "_" in nazwa else "mahon"))
-        a = math.radians(kat)
-        oko = Vector((math.sin(a) * L * odl, dziob * math.cos(a) * L * odl, wys))
-        cel = Vector((0, dziob * L * .04, h * .18))
-        cd = bpy.data.cameras.new('aparat'); cd.lens = obiektyw
-        cam = bpy.data.objects.new('aparat', cd); s.collection.objects.link(cam); s.camera = cam
-        cam.location = oko; cam.rotation_euler = (cel - oko).to_track_quat('-Z', 'Y').to_euler()
-        s.render.filepath = str(OUT / (nazwa + ".jpg"))
-        bpy.ops.render.render(write_still=True)
+        kadr(s, dziob, h, L, kat, odl, wys, obiektyw, OUT / (nazwa + ".jpg"))
         print("OBRAZ_LODZI", nazwa, plik, "%.1f m" % L, s.render.filepath, flush=True)
+
+
+def kadr(s, dziob, h, L, kat, odl, wys, obiektyw, plik):
+    """three quarters from the bow: the camera kat degrees off the bow, odl lengths away, wys metres over the water"""
+    a = math.radians(kat)
+    oko = Vector((math.sin(a) * L * odl, dziob * math.cos(a) * L * odl, wys))
+    cel = Vector((0, dziob * L * .04, h * .18))
+    cd = bpy.data.cameras.new('aparat'); cd.lens = obiektyw
+    cam = bpy.data.objects.new('aparat', cd); s.collection.objects.link(cam); s.camera = cam
+    cam.location = oko; cam.rotation_euler = (cel - oko).to_track_quat('-Z', 'Y').to_euler()
+    s.render.filepath = str(plik)
+    bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
