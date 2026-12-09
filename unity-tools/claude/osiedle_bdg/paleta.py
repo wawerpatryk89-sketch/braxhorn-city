@@ -1181,7 +1181,7 @@ P.update({
     "d64_piaskowiec": {"tex": "sandstone_blocks_08", "m": 2.0, "kol": [165, 148, 132], "szorst": .9},
     "d64_drewno": {"tex": "dark_wood", "m": 1.0, "kol": [42, 22, 13], "szorst": .45},
     "d64_nadbudowa": {"tex": "lakier_blacha", "m": 2.0, "kol": [122, 62, 46], "szorst": .5, "metal": .3},
-    "d64_rama_okna": {"tex": None, "kol": [64, 42, 32], "szorst": .45},
+    "d64_rama_okna": {"tex": None, "kol": [64, 42, 32], "szorst": .75},
     "d64_okap": {"tex": "dark_wood", "m": 1.0, "kol": [46, 38, 46], "szorst": .6},
 })
 

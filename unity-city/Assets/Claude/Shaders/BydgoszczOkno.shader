@@ -19,6 +19,7 @@ Shader "Braxhorn/BydgoszczOkno"
         _Curtains ("Udział zasłon bocznych", Range(0,1)) = .55
         _Firanki ("Udział firanek na całej szybie", Range(0,1)) = .68
         _Odbicie ("Odbicie nieba i ulicy w szybie (Fresnel)", Range(0,2)) = 1
+        _F0 ("Odbicie szyby na wprost (szyba zespolona z powłoką)", Range(0,1)) = .28
     }
     SubShader
     {
@@ -28,7 +29,7 @@ Shader "Braxhorn/BydgoszczOkno"
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
         sampler2D _Rooms;
-        float _Variants, _Meble, _CellW, _CellH, _Depth, _RoomLight, _Gloss, _Curtains, _Firanki, _Odbicie;
+        float _Variants, _Meble, _CellW, _CellH, _Depth, _RoomLight, _Gloss, _Curtains, _Firanki, _Odbicie, _F0;
         fixed4 _Tint;
         struct Input { float2 uv2_Rooms; float3 worldPos; float3 worldNormal; };
 
@@ -89,11 +90,15 @@ Shader "Braxhorn/BydgoszczOkno"
             float3 niebo = lerp(float3(.80, .85, .91), float3(.34, .50, .78), saturate(hy * 1.4));
             float3 kam = float3(.44, .41, .37) * (.85 + .3 * frac(id * 31.7)), ul = float3(.22, .21, .20);
             float3 env = hy > .12 ? niebo : (hy > -.05 ? lerp(kam, niebo, saturate((hy + .05) / .17)) : lerp(ul, kam, saturate((hy + .4) / .35)));
-            float fres = .06 + .94 * pow(1 - saturate(dot(-V, N)), 5);
+            // 9.12, 12:35 (właściciel: „okna rób prawidłowe… te odbicia światła… ciemne okna są wszędzie”): przy F0 0,06
+            // pokój (biała ściana × 0,24) przykrywał odbicie i szyby wychodziły ciemnoszare. Szyba zespolona = 4 powierzchnie,
+            // często z powłoką niskoemisyjną: na wprost odbija ok. 25–30 %, a niebo jest wielokrotnie jaśniejsze od pokoju —
+            // w dzień szyba pokazuje głównie odbicie (niebo z ulicy, kamienice naprzeciw), pokój prześwituje
+            float fres = _F0 + (1 - _F0) * pow(1 - saturate(dot(-V, N)), 5);
             float dzien = saturate(dot(_LightColor0.rgb, float3(.2126, .7152, .0722)) / 1.2);
             float odb = saturate(fres * _Odbicie * lerp(.8, 1.2, frac(id * 23.1))) * dzien;
             o.Albedo = _Tint.rgb * .02;
-            o.Emission = col * _RoomLight * _Tint.rgb * (1 - odb) + env * odb * 1.15;
+            o.Emission = col * _RoomLight * _Tint.rgb * (1 - odb) + env * odb * 1.3;
             o.Smoothness = _Gloss; o.Metallic = 0; o.Alpha = 1;
         }
         ENDCG

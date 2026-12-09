@@ -36,7 +36,17 @@ def materialy(paleta, tex_dir, out_dir):
         tl = [max(0.0, t) ** 2.2 for t in tint]
         if nazwa.startswith("okno") or d.get("okno"):
             # 9.12: szyba z ciemnym pokojem za nią — dielektryk (odbicie z Fresnela jak szkło), nie metaliczne lustro
-            b.inputs["Base Color"].default_value = (.035, .033, .03, 1); b.inputs["Roughness"].default_value = .03; b.inputs["Metallic"].default_value = 0
+            # 9.12, 12:35: jak shader gry BydgoszczOkno — ciemny pokój + odbicie gładkiej szyby zespolonej (F0 0,28 + Schlick
+            # z „Facing”); odbija prawdziwe niebo HDR i kamienice sceny, więc szyby nie wychodzą czarne
+            out = N["Material Output"]; N.remove(b)
+            em = N.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (.05, .046, .042, 1); em.inputs["Strength"].default_value = 1.0
+            gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = .02
+            lw = N.new("ShaderNodeLayerWeight"); p5 = N.new("ShaderNodeMath"); p5.operation = "POWER"; p5.inputs[1].default_value = 5.0
+            L.new(lw.outputs["Facing"], p5.inputs[0])
+            fr = N.new("ShaderNodeMath"); fr.operation = "MULTIPLY_ADD"; fr.inputs[1].default_value = .72; fr.inputs[2].default_value = .28
+            L.new(p5.outputs["Value"], fr.inputs[0])
+            mx = N.new("ShaderNodeMixShader"); L.new(fr.outputs["Value"], mx.inputs["Fac"])
+            L.new(em.outputs["Emission"], mx.inputs[1]); L.new(gl.outputs["BSDF"], mx.inputs[2]); L.new(mx.outputs["Shader"], out.inputs["Surface"])
             return m
         if d.get("przezr"):
             # 9.12: szkło przezroczyste (witryny): cienka szyba — przezroczystość z odcieniem + połysk z Fresnela (IOR 1,5)
