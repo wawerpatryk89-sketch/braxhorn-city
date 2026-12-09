@@ -19,7 +19,8 @@ using UnityEngine;
 ///  - INSIDE (large stone tiles, white plaster, a light ceiling): the brand wall behind the desk (walnut slats, the gold mark
 ///    and name), the worker's desk (teak, a white marble top) with a monitor, keyboard and mouse, a laptop, his
 ///    leather chair (a BraxSeat) and two client chairs before it; the waiting corner (the black leather sofa, an armchair,
-///    the coffee table); the two OFFER boards (WYPOŻYCZENIE, SPRZEDAŻ) on the east wall; life jackets on a rail; a drawer
+///    the coffee table) and over it the framed photographs of our boats (18:13: the jet ski, the motorboat, the yacht - the
+///    marina's own models); the two OFFER boards (WYPOŻYCZENIE, SPRZEDAŻ) on the east wall; life jackets on a rail; a drawer
 ///    cabinet, plants, pendant lamps over the desk, light panels; the light inside always on;
 ///  - two AKCJA points before the desk: WYPOŻYCZ and KUP (a jet ski or a motorboat) - the worker answers; the prices and the
 ///    payment from the wallet come once the owner sets the prices (17:30).
@@ -37,12 +38,17 @@ public static class BraxChampionsWypozyczalnia
     public const float DrzwiX = 927f, Drzwi = 2f, DrzwiH = 2.45f, Mur = .25f;
     public const string Napis = "WYPOŻYCZALNIA", Podpis = "SKUTERY WODNE • ŁODZIE MOTOROWE";
     public const string AkcjaWypozycz = "WYPOŻYCZ SKUTER ALBO ŁÓDŹ", AkcjaKup = "KUP SKUTER ALBO ŁÓDŹ";
-    public static int Kamizelek, Modeli, Siedzisk;
+    // 18:13-18:14 (owner: "mógłbyś zrobić obrazki ... na ścianach, jakie mamy łodzie i motorówki. Jachty", "skutery wodne, motorówki
+    // i jachty ... będę później więcej tych motorówek robił"): photographs of the marina's own boats (unity-tools/mistrzowie/
+    // wypozyczalnia/obrazy_lodzi.py renders the very models that lie at its berths), framed on the waiting corner's wall
+    public const string Obrazy = "Assets/Source/Mistrzowie/Wypozyczalnia/obrazy/";
+    public static readonly (string plik, string podpis)[] Lodzie = { ("skuter_wodny", "SKUTER WODNY"), ("motorowka", "MOTORÓWKA"), ("jacht", "JACHT") };
+    public static int Kamizelek, Modeli, Siedzisk, Obrazow;
     static Transform kol;
 
     public static void Zbuduj(Transform rodzic)
     {
-        Kamizelek = Modeli = Siedzisk = 0;
+        Kamizelek = Modeli = Siedzisk = Obrazow = 0;
         if (!BraxChampionsHarbour.Steel) BraxChampionsHarbour.Materials();
         BraxChampionsLatarnieBudowa.Materialy();
         var root = new GameObject("MARINA | wypożyczalnia skuterów wodnych i łodzi (biuro na lądzie)").transform; root.SetParent(rodzic, false);
@@ -194,6 +200,8 @@ public static class BraxChampionsWypozyczalnia
         Model(root, "HotelSobczak/modern_coffee_table_01/modern_coffee_table_01_2k.gltf", "stolik", new Vector3(921.05f, FFL, -96.9f), 90f, true);
         Model(root, "ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel dla klienta", new Vector3(922.5f, FFL, -96.9f), -90f, true);
         Siedzisko(new Vector3(922.45f, FFL + .45f, -96.9f), Vector3.left, "FOTEL");
+        // the pictures of our boats over the waiting corner (the west wall, facing the room)
+        ObrazyLodzi(m, graf, zloto, biel);
         // plants in the corners
         Model(root, "ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf", "roślina", new Vector3(919.85f, FFL, -100.35f), 30f, true);
         Model(root, "ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf", "roślina", new Vector3(934.15f, FFL, -100.35f), 200f, true);
@@ -233,7 +241,7 @@ public static class BraxChampionsWypozyczalnia
         };
         BraxChampionsLatarnieBudowa.Grupa(root.gameObject, lista, true);
         Debug.Log("MISTRZOWIE_MARINA_WYPOZYCZALNIA office on land, plot Z4 x " + BX0 + ".." + BX1 + " z " + BZ0 + ".." + BZ1 + ", models=" + Modeli +
-                  " jackets=" + Kamizelek + " seats=" + Siedzisk + " (owner 9.12 17:23 \"ma być biuro z prawdziwym szyldem\", 17:30 \"możliwość wypożyczenia i kupna\")");
+                  " jackets=" + Kamizelek + " seats=" + Siedzisk + " boat pictures=" + Obrazow + " (owner 9.12 17:23 \"ma być biuro z prawdziwym szyldem\", 17:30 \"możliwość wypożyczenia i kupna\")");
     }
 
     // the brand mark on the brand wall (the same strokes as the sign's, flat to the slats)
@@ -251,6 +259,29 @@ public static class BraxChampionsWypozyczalnia
         m.BoxMinMax(zloto, x - .05f, x - .04f, y1 - .42f, y1 - .41f, z0 + .3f, z1 - .3f);
         BraxChampionsLetters3D.Text(m, biel, graf, "SKUTERY WODNE", new Vector3(x - .04f, y1 - .72f, z), -90f, .1f, .01f, .14f, 1.7f);
         BraxChampionsLetters3D.Text(m, biel, graf, "ŁODZIE MOTOROWE", new Vector3(x - .04f, y1 - .98f, z), -90f, .1f, .01f, .14f, 1.7f);
+    }
+
+    /// <summary>The boats' photographs on the west wall over the sofa, facing the room (+x): each a 1.2 x 0.8 m print on a white
+    /// mat in a graphite frame, its name in gold under it; a missing picture is reported, its frame left out.</summary>
+    static void ObrazyLodzi(BraxChampionsMeshBatch m, Material rama, Material zloto, Material passe)
+    {
+        float x = BX0 + Mur + .01f, yc = FFL + 1.78f, w = 1.2f, h = .8f;
+        float[] zc = { -99.15f, -96.9f, -94.65f };
+        for (int i = 0; i < Lodzie.Length && i < zc.Length; i++)
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Obrazy + Lodzie[i].plik + ".jpg");
+            if (!tex) { BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak " + Obrazy + Lodzie[i].plik + ".jpg (wypozyczalnia/obrazy_lodzi.py) - bez obrazu " + Lodzie[i].podpis); continue; }
+            var mat = BraxChampionsHarbour.Surface("marina_wypozyczalnia_obraz_" + Lodzie[i].plik, Color.white, .55f, 0f);
+            mat.SetTexture("_MainTex", tex); BraxChampionsInteriorLight.Apply(mat, BraxChampionsInteriorLight.Ceilings);
+            float z = zc[i], y0 = yc - h * .5f, y1 = yc + h * .5f, z0 = z - w * .5f, z1 = z + w * .5f;
+            m.BoxMinMax(rama, x, x + .035f, y0 - .1f, y1 + .1f, z0 - .1f, z1 + .1f);
+            m.BoxMinMax(passe, x + .035f, x + .04f, y0 - .06f, y1 + .06f, z0 - .06f, z1 + .06f);
+            float xf = x + .042f;
+            Vector3 a = new Vector3(xf, y0, z0), b = new Vector3(xf, y1, z0), c = new Vector3(xf, y1, z1), d = new Vector3(xf, y0, z1);
+            m.QuadUV(mat, a, b, c, d, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));   // its face to the room (+x)
+            BraxChampionsLetters3D.Text(m, zloto, zloto, Lodzie[i].podpis, new Vector3(x, y0 - .25f, z), 90f, .09f, .012f, .14f, 1.2f);
+            Obrazow++;
+        }
     }
 
     static void DrzwiAuto(Transform root, Material szyba, Material rama, Material inox)

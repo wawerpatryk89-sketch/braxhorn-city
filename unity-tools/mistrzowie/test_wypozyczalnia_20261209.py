@@ -87,6 +87,25 @@ class Oferty(unittest.TestCase):
         self.assertIn('Oferta(m, graf, zloto, biel, -98.25f, "SPRZEDAŻ");', WY)
         self.assertNotIn("BraxPortfel", WY)                                  # the prices: the owner sets them later (17:30)
 
+    def test_obrazy_naszych_lodzi(self):
+        # 18:13-18:14 "obrazki ... na ścianach, jakie mamy łodzie i motorówki. Jachty", "skutery wodne, motorówki i jachty"
+        self.assertIn('public static readonly (string plik, string podpis)[] Lodzie = { ("skuter_wodny", "SKUTER WODNY"), ("motorowka", "MOTORÓWKA"), ("jacht", "JACHT") };', WY)
+        self.assertIn("ObrazyLodzi(m, graf, zloto, biel);", WY)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak "', WY)
+        narz = (ROOT / "unity-tools/mistrzowie/wypozyczalnia/obrazy_lodzi.py").read_text(encoding="utf-8")
+        modele = ROOT / "unity-city/Assets/Source/HarborBeach/Models"
+        for plik, glb in (("skuter_wodny", "jetski_01.glb"), ("motorowka", "bateau_riva_boat.glb"), ("jacht", "yacht.glb")):
+            self.assertIn('("%s", "%s",' % (plik, glb), narz)                       # the marina's own models
+            self.assertTrue((modele / glb).exists())
+            jpg = ROOT / "unity-city/Assets/Source/Mistrzowie/Wypozyczalnia/obrazy" / (plik + ".jpg")
+            self.assertEqual(jpg.read_bytes()[:3], b"\xff\xd8\xff")
+        cred = (ROOT / "unity-city/Assets/Source/Mistrzowie/Wypozyczalnia/CREDITS.md").read_text(encoding="utf-8")
+        for autor in ("Jungle Jim", "Configcars / maxipub", "Sergei"):
+            self.assertIn(autor, cred)
+        imp = (ED / "BraxChampionsWypozyczalniaTextureImport.cs").read_text(encoding="utf-8")
+        self.assertIn('public const string Folder = "Assets/Source/Mistrzowie/Wypozyczalnia/";', imp)
+        self.assertRegex((ED / "BraxChampionsWypozyczalniaTextureImport.cs.meta").read_text(), r"guid: [0-9a-f]{32}\nMonoImporter:")
+
     def test_meta(self):
         self.assertRegex((ED / "BraxChampionsWypozyczalnia.cs.meta").read_text(), r"guid: [0-9a-f]{32}\nMonoImporter:")
 

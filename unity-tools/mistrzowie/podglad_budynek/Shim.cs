@@ -226,7 +226,12 @@ namespace UnityEngine
     // 9.12 the beach fire's flipbook: a texture is its path here, the material's slot is the shader's own (render_blender.py)
     public class Texture : Object { }
     public class Texture2D : Texture { }
-    public static class MaterialTekstury { public static void SetTexture(this Material m, string n, Texture t) { } }
+    // (18:13 the rental's boat pictures: a print's picture is its _MainTex - render_blender.py draws "@obraz:" on its UVs)
+    public static class MaterialTekstury
+    {
+        public static void SetTexture(this Material m, string n, Texture t)
+        { if (n == "_MainTex" && t != null) m.slug = "@obraz:" + System.IO.Path.GetFullPath(t.name); }
+    }
 }
 namespace UnityEditor
 {
