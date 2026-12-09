@@ -54,6 +54,25 @@ class Korytarz(unittest.TestCase):
         self.assertGreater(Jz.area, 1000)
         self.assertLess(Jz.intersection(bud).area, .01)
 
+    def test_slupki_rowno_wzdluz_krawoznika(self):
+        """18:07: słupki nie „byle gdzie” — rząd 0,45 m od krawężnika placyku, co ok. 1,8 m, nie przy domach."""
+        import numpy as np
+        import wyposazenie_dluga as WD
+        CH = box(-40, -440, -10, -418)                                        # placyk; krawędź od jezdni w z = −418
+        pts = WD.slupki_krawedz(CH, box(-40, -440, -30, -430))
+        rz = [p for p in pts if abs(p[1] - (-418.45)) < .05]
+        self.assertGreater(len(rz), 8)
+        xs = sorted(p[0] for p in rz); d = np.diff(xs)
+        self.assertTrue(np.all(d > 1.5) and np.all(d < 2.1), d)
+        for x, z in pts:
+            self.assertGreaterEqual(-z, 413.5)                               # nie od strony parkingu
+            self.assertFalse(-30 - 1.6 < x < -10 and -440 < z < -430 + 1.6 and x < -30 + 1.6)
+
+    def test_bruk_na_calej_jezdni(self):
+        src = (T / "rynek_bdg" / "rynek.py").read_text(encoding="utf-8")
+        self.assertIn("JEZD_U[u[\"osm\"]].buffer(DK.PROMIEN + .5) if u[\"osm\"] in JEZD_U", src)
+        self.assertIn("PLACYK_KOSC = box(-24.0, -426.0, -14.0, -412.0)", src)
+
     def test_wpiecie_w_generator(self):
         src = (T / "rynek_bdg" / "rynek.py").read_text(encoding="utf-8")
         self.assertIn("DK.jezdnia(ln, u[\"klasa\"], szer[u[\"klasa\"]], PRZEKROJE)", src)

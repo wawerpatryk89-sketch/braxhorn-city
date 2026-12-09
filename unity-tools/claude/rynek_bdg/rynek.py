@@ -11,6 +11,7 @@ Układ: metry od kotwicy (dane/rynek_rzut.json); w grze PunktZerowy = gra_a, × 
     rynek.py <katalog wyjściowy>      → rynek.glb (podgląd), rynek.bin (gra, BYD2), rynek_opis.json
 """
 import json
+import os
 import math
 import random
 import sys
@@ -456,6 +457,10 @@ def spec(b, R_):
     return sp_
 
 
+# odcinki asfaltu potwierdzone zdjęciem (osm). 9.12 18:40: Długa przed Podwalem 15 na IMG_3103 to kostka (jak dalej
+# Podwale) — próba z asfaltem wycofana
+ASFALT_ZDJ = ()
+ASFALT_POLE = Polygon()
 DEPTAKI = ("w923208219",)            # 9.12: deptak Długiej (pedestrian area) — kostka środkiem, płyty przy domach
 
 
@@ -471,6 +476,10 @@ def teren(d, bud, W):
     PARK_O = []; DEPTAK = []
     import drogi_korytarz as DK
     PRZEKROJE = DK.Przekroje([q for q in getattr(bud, "geoms", [bud]) if q.geom_type == "Polygon"])
+    JEZD_U = {}
+    # 9.12, 18:07 (właściciel: „jedna droga idzie, druga i przez środek się jakaś kreska łączy”): placyk przed parkingiem
+    # pl. Kościeleckich (IMG_3103/3104: jasne płyty, stojaki, hulajnogi) — dojazd w922754761 kończy się na parkingu
+    PLACYK_KOSC = box(-24.0, -426.0, -14.0, -412.0)
     for u in d["ulice"]:
         if len(u["linia"]) < 2 or u["klasa"] not in szer: continue
         ln = LineString(u["linia"])
@@ -483,6 +492,8 @@ def teren(d, bud, W):
         # na środku korytarza między fasadami, szerokość z korytarza (drogi_korytarz.py); krótkie dojazdy na podwórza bez zmian
         if u["klasa"] in DK.LOKALNE and "szer_m" not in u and not u.get("most") and not (u["klasa"] == "service" and ln.length < 30.0):
             g = DK.jezdnia(ln, u["klasa"], szer[u["klasa"]], PRZEKROJE)[0]
+        if u["klasa"] == "service" and not u.get("nazwa"): g = g.difference(PLACYK_KOSC)    # 18:07: bez drugiej jezdni przez placyk
+        JEZD_U[u["osm"]] = g
         if MOST_B[0] is not None and u["osm"] in MOST_B[0]["ids"]: continue          # 2.12: most_bernardynski.py
         if u.get("most") and POLE[0] is not None and ln.length < 8.0 and float(POLE[0](ln.centroid.x, ln.centroid.y)[0]) < -.5:
             TRAPY.append(list(ln.coords)); continue                       # 2.12: trap na barkę (nie most na +0,17 — „szary mur”)
@@ -503,7 +514,7 @@ def teren(d, bud, W):
     if PARK_O:
         for u in d["ulice"]:
             if u["klasa"] == "service" and not u.get("nazwa") and len(u["linia"]) > 1 and LineString(u["linia"]).distance(unary_union(PARK_O)) < 2.5:
-                PARK_O.append(LineString(u["linia"]).buffer(szer["service"] / 2, cap_style=2, join_style=1))
+                PARK_O.append(JEZD_U.get(u["osm"], LineString(u["linia"]).buffer(szer["service"] / 2, cap_style=2, join_style=1)).difference(PLACYK_KOSC))
     piesze += d.get("fartuchy", [])                       # utwardzenia wokół zabytków (Opera Nova: płyty dookoła kręgów, m44)
     # łuki krawężników na narożach skrzyżowań (17:49: „drogi zamiast zaokrąglone są kwadratowe”); jezdnia nigdy w domu
     JEZ = DK.zaokraglij(unary_union(jezd)).intersection(OKNO).difference(W).difference(bud)
@@ -602,9 +613,13 @@ def teren(d, bud, W):
     PAS = PLAC.intersection(unary_union(pasy)) if pasy else Polygon(); PLAC = PLAC.difference(PAS)
     GLOWNE = unary_union([LineString(u["linia"]).buffer(szer[u["klasa"]] / 2 + .3, cap_style=2, join_style=1) for u in d["ulice"]
                           if len(u["linia"]) > 1 and u["klasa"] in ("primary", "secondary", "tertiary")])
-    BRUK = unary_union([LineString(u["linia"]).buffer(u.get("szer_m", szer[u["klasa"]]) / 2, cap_style=1, join_style=1) for u in d["ulice"]
+    # 9.12 18:07 („jedna droga idzie, druga…”): bruk na całej jezdni z korytarza (drogi_korytarz.py), z łukami na narożach —
+    # dotąd pas wzdłuż linii OSM, a reszta poszerzonej jezdni zostawała asfaltem obok
+    ASFALT_STREFA = ASFALT_POLE.intersection(JEZ) if not ASFALT_POLE.is_empty else Polygon()
+    BRUK = unary_union([(JEZD_U[u["osm"]].buffer(DK.PROMIEN + .5) if u["osm"] in JEZD_U else
+                         LineString(u["linia"]).buffer(u.get("szer_m", szer[u["klasa"]]) / 2, cap_style=1, join_style=1)) for u in d["ulice"]
                         if len(u["linia"]) > 1 and u["klasa"] in ("residential", "living_street", "unclassified", "pedestrian") and not u.get("obszar")
-                        and (u.get("nazwa") or "") and not u.get("asfalt_2023")]).intersection(JEZ).difference(GLOWNE)     # bez bruku na głównych (22:44); Grodzka 2023: asfalt
+                        and (u.get("nazwa") or "") and not u.get("asfalt_2023") and u["osm"] not in ASFALT_ZDJ]).intersection(JEZ).difference(GLOWNE).difference(ASFALT_STREFA)     # bez bruku na głównych (22:44); Grodzka 2023: asfalt
     PARK_K = Polygon()
     if U_ is not None:                                              # 2.12: w strefie Rybiego Rynku bruk tylko na Podwalu, parking z kostki
         PARK_K = U_["parking_kostka"].intersection(JEZ)
@@ -662,6 +677,9 @@ def teren(d, bud, W):
     plaski("linia_biala", ZEBRA.simplify(.01), 0.0)
     STAR_J = Point(-180.4, -262.6).buffer(85.0)                      # 1.12 (20:43, IMG_2752): jezdnie Starówki z kostki rzędowej jak wokół Rynku
     PARK_K = PARK_K.union(unary_union(PARK_O).intersection(JEZ).difference(BRUK)) if PARK_O else PARK_K
+    # 9.12 18:20: jezdnia przy parkingu pl. Kościeleckich (resztki dojazdów) — jasna kostka parkingu, nie wąskie pasy asfaltu
+    PARK_KOSC = [q for q in PARK_O if q.distance(Point(-8.0, -395.0)) < 12.0]
+    if PARK_KOSC: PARK_K = PARK_K.union(JEZ.intersection(unary_union(PARK_KOSC).buffer(4.0)).difference(BRUK).difference(ASFALT_STREFA))
     plaski("asfalt", JEZ.difference(BRUK).difference(STAR_J).difference(PARK_K).difference(DEP).simplify(.05), 0.0)
     plaski("rr_parking", PARK_K.intersection(JEZ).simplify(.05), 0.0)
     plaski("bruk", BRUK.difference(STAR_J).difference(DEP).simplify(.05), 0.0)
@@ -739,6 +757,10 @@ def teren(d, bud, W):
                     S.box("teren", "latarnia_czarna", e + UP * 1.0 - n * .03 - t * .01, t, UP, n, Lc + .02, .05, .06)
                     for k_ in np.arange(0, Lc, 2.4):
                         S.box("teren", "latarnia_czarna", e + t * k_ - t * .04 - n * .04, t, UP, n, .08, 1.06, .08)
+    if os.environ.get("DUMP_TEREN"):                                 # podgląd planu nawierzchni (narzędzie, nie gra)
+        import pickle
+        with open(os.environ["DUMP_TEREN"], "wb") as f_:
+            pickle.dump(dict(JEZ=JEZ, BRUK=BRUK, PARK_K=PARK_K, DEP=DEP, PLY=PLY_, CHOD=CHOD, PLAC=PLAC, TRAWA=TRAWA, KRAW=KRAW, bud=bud), f_)
     return S, {"jezdnie": round(JEZ.area), "rynek": round(PLAC.area), "chodniki": round(CHOD.area), "trawa": round(TRAWA.area), "woda": round(W.area)}, mosty, (PLAC.union(PAS), CHOD.union(PLY_), NABRZEZE)   # Długa: latarnie na płytach przy domach (bez ogródków placu)
 
 
@@ -1129,8 +1151,9 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
         for q_ in RR23.wyposazenie(S, CHOD.union(PLAC)): zaj.append(np.array([q_[0], 0., q_[1]]))
     import wyposazenie_dluga as WD_                               # 9.12 17:01: słupki, stojak, kosz, znak, płot ze zdjęć IMG_3098/3103
     if OKNO.contains(Point(-30.0, -415.0)):
-        nwd_ = WD_.wyposazenie(S, CHOD.union(PLAC)); print("WYPOSAŻENIE DŁUGIEJ/PODWALA:", nwd_)
-        slup += [tuple(q) for q in WD_.SLUPKI_3103]
+        nwd_, sl_ = WD_.wyposazenie(S, CHOD.union(PLAC), bud_all if bud_all is not None else unary_union([b["poly"] for b in bud_lista]))
+        print("WYPOSAŻENIE DŁUGIEJ/PODWALA:", nwd_, "słupków przy krawężniku:", len(sl_))
+        slup += sl_
     for (q, ob) in lat:                                            # bez dwóch latarni bliżej niż 8 m
         if MOSTY_POM.contains(Point(q[0], q[2])): continue        # 2.12: na moście tylko latarnie mostu (most_balustrada)
         if PLAC_BEZ_LATARNI[0] is not None and PLAC_BEZ_LATARNI[0].contains(Point(q[0], q[2])): continue   # 1.12, 18:17: bez latarń na Rynku

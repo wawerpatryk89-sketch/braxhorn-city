@@ -10,14 +10,17 @@ Bez aut (zasada: Claude nie robi samochodów) i bez hulajnóg z logo.
 import numpy as np
 from shapely.geometry import LineString, Point
 
-# punkty z IMG_3103 (rzut na jezdnię): słupki przy parkingu pl. Kościeleckich, kosz, stojak rowerowy
-SLUPKI_3103 = [(-23.16, -421.82), (-21.96, -422.42), (-19.79, -421.09), (-18.81, -420.35), (-19.9, -421.81), (-25.13, -420.78)]
+# 18:07 (właściciel: „słupki stoją rozjebane, byle gdzie”): słupki w równym rzędzie wzdłuż krawężnika placyku przed
+# parkingiem (na IMG_3103/3104 stoją przy krawędzi jezdni co ok. 1,8 m), 0,45 m od krawężnika, nie przy domach
+# i nie od strony parkingu (tam stojaki i płot); dawne punkty z rzutu zdjęcia i rząd wzdłuż parkingu usunięte
+# placyk przed parkingiem i chodnik przy nowym budynku (bez chodnika przy Długiej 76 i trójkąta zieleni na południu)
+STREFA_SLUPKOW = ((-30.0, -413.5), (-2.0, -413.5), (-2.0, -421.0), (-11.0, -421.0), (-15.0, -427.5), (-26.0, -427.5), (-30.0, -421.0))
+KROK_SLUPKOW = 1.8
 KOSZ = (-25.16, -420.03)
 STOJAK = ((-18.85, -420.3), (-15.0, -421.3))                 # rząd 5 pałąków (na zdjęciu dalej poza kadrem)
 ZNAK_KIER = (.74, -.67)                                       # lico znaków: ku narożnikowi pl. Kościeleckich
 ZNAK = (-29.2, -415.6)                                        # słup ze znakami przy narożniku Podwala 15 (IMG_3103, 3098)
 # krawędzie parkingów (OSM) z rzędem słupków / ogrodzeniem
-PARKING_KOSC_POLUDNIE = [(-17.4, -411.5), (0.3, -412.4)]      # w921843461 od strony Długiej: słupki co 1,6 m (IMG_3103)
 PARKING_PODWALE_PLOT = [(-52.1, -396.4), (-55.4, -408.1), (-67.4, -404.7)]   # w216952914 od placyku: płot z prętów (IMG_3098)
 
 
@@ -28,15 +31,31 @@ def _slupek(S, up, x, z, y=.12):
     S.rura("slupki", "latarnia_czarna", p + up * .9, p + up * .97, .04, seg=6, kapsle=True)
 
 
-def wyposazenie(S, CHOD, JEZ=None):
-    """Bryły do siatki detali (poziom chodnika +0,12; na jezdni/parkingu 0). Zwraca liczbę elementów."""
+def slupki_krawedz(CHOD, bud=None):
+    """Punkty słupków: linia 0,45 m od krawężnika placyku (brzeg chodnika w strefie), co KROK_SLUPKOW, bez odcinków
+    przy domach (1,6 m) i krótszych niż 2 m."""
+    from shapely.geometry import Polygon
+    Z = Polygon(STREFA_SLUPKOW)
+    C = CHOD.intersection(Z.buffer(3.0))
+    lin = C.buffer(-.45, join_style=2).boundary.intersection(Z)
+    if bud is not None and not bud.is_empty: lin = lin.difference(bud.buffer(1.6 + .45))
+    pts = []
+    for g in getattr(lin, "geoms", [lin]):
+        if g.geom_type != "LineString" or g.length < 2.0: continue
+        n = max(1, int(g.length // KROK_SLUPKOW)); kr = g.length / n
+        for i in range(n + 1):
+            x, z = g.interpolate(i * kr).coords[0]
+            if all(np.hypot(x - a, z - b) > 1.2 for a, b in pts): pts.append((round(x, 2), round(z, 2)))
+    return pts
+
+
+def wyposazenie(S, CHOD, bud=None):
+    """Bryły do siatki detali (poziom chodnika +0,12; na jezdni/parkingu 0). Zwraca (liczba elementów, punkty słupków)."""
     from kit import UP
     up = np.array(UP, float); n = 0
     def y_(x, z): return .12 if CHOD.contains(Point(x, z)) else 0.0
-    for x, z in SLUPKI_3103: _slupek(S, up, x, z, y_(x, z)); n += 1
-    ln = LineString(PARKING_KOSC_POLUDNIE)
-    for s in np.arange(.8, ln.length, 1.6):
-        x, z = ln.interpolate(s).coords[0]; _slupek(S, up, x, z, y_(x, z)); n += 1
+    sl = slupki_krawedz(CHOD, bud)
+    for x, z in sl: _slupek(S, up, x, z, y_(x, z)); n += 1
     x, z = KOSZ; p = np.array([x, y_(x, z), z])                               # kosz: czarny walec z daszkiem
     S.rura("detale", "latarnia_czarna", p, p + up * .85, .22, seg=12); S.rura("detale", "latarnia_czarna", p + up * .85, p + up * .92, .25, seg=12, kapsle=True); n += 1
     (x0, z0), (x1, z1) = STOJAK; a = np.array([x0, 0., z0]); b = np.array([x1, 0., z1]); L = float(np.linalg.norm(b - a)); t = (b - a) / L
@@ -67,4 +86,4 @@ def wyposazenie(S, CHOD, JEZ=None):
         for k in np.arange(0, Lp, 2.4): S.box("ploty", "plot_rama_czarna", a + t * k - nn * .04 + up * 0, t, up, nn, .08, 1.15, .08)
         for k in np.arange(.06, Lp, .13): S.box("ploty", "plot_rama_czarna", a + t * k - nn * .01 + up * .12, t, up, nn, .018, .93, .018)
         n += 1
-    return n
+    return n, sl

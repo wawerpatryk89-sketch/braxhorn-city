@@ -77,8 +77,8 @@ class PlacKoscieleckich(unittest.TestCase):
         from kit import Siatka
         import wyposazenie_dluga as WD
         from shapely.geometry import box
-        S = Siatka(); n = WD.wyposazenie(S, box(-80, -440, 20, -380))
-        self.assertGreater(n, 10)
+        S = Siatka(); n, sl = WD.wyposazenie(S, box(-80, -440, 20, -380))
+        self.assertGreater(n, 3)
         mats = {m for (g, m) in S.dane()}
         for m in ("znak_b21", "znak_d3", "znak_tabl", "znak_otok"):
             self.assertIn(m, mats)
