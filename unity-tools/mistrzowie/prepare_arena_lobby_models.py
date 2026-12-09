@@ -69,6 +69,14 @@ MODELS = {
         'textures/brass_vase_01_diff_1k.jpg': (150797, 'f3ccfba161602d7f6c67ff00c43f0bd3'),
         'textures/brass_vase_01_nor_gl_1k.jpg': (78223, 'd4bf9fa05adb698c8b04dbd46932a52b'),
     }),
+    # 8.12 the bank (owner's picture 23:54: the camera on the corner pier over the ATM), pinned 9.12 from api.polyhaven.com.
+    'security_camera_01': ('1k', {
+        'security_camera_01_1k.gltf': (4743, 'e155ea9e3cd650c89904abd79b07a54c'),
+        'security_camera_01.bin': (386836, 'e48ddbe564323963c0c37e29b4d0ca4b'),
+        'textures/security_camera_01_diff_1k.jpg': (521174, 'a88344425885875615f1b276fc6f312e'),
+        'textures/security_camera_01_arm_1k.jpg': (530966, '0e0eea7f2bfb87f38d24304797336a6d'),
+        'textures/security_camera_01_nor_gl_1k.jpg': (315604, '8476d7209627fe850d9926992f39ed0d'),
+    }),
 }
 
 

@@ -155,7 +155,7 @@ namespace UnityEngine
     public class Component : Object { public GameObject gameObject; public Transform transform => gameObject.transform; }
     public class Behaviour : Component { public bool enabled = true; }
     public class MonoBehaviour : Behaviour { }
-    public class Renderer : Component { }
+    public class Renderer : Component { public Bounds bounds; }
     public class Collider : Component { }
     public class BoxCollider : Collider { public Vector3 center, size = Vector3.one; }
     public enum LightType { Spot, Directional, Point, Area }

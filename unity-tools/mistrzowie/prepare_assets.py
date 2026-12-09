@@ -11,6 +11,7 @@ from pipeline import check_launcher
 import trawa_bermuda
 import morze_plaza
 import nero_marquina
+import bukszpan
 import zloto_polerowane
 ROOT=Path(__file__).resolve().parents[2]
 DEST=ROOT/'unity-city/Assets/Source/Mistrzowie/Textures'
@@ -94,6 +95,9 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','asphalt_track','co
                  # 30.11 15:38 owner ("to ma być zajebisty tor"): the pine forest's floor round the quad track - pine needles,
                  # twigs, soil (Forest Ground 03, 2 m; Poly Haven's own slug spelling) - Forest Floor was beech leaves
                  'forrest_ground_03',
+                 # BANK 8.12 (owner's picture: clipped boxwood in the black planters): Forest Leaves 03, its dense small leaves
+                 # tinted boxwood green on a clipped ball (BraxChampionsBank.Bukszpan)
+                 'forest_leaves_03',
 )
 POLYHAVEN_MAPS=(('diff','jpg'),('nor_gl','exr'),('rough','exr'),('arm','png'))
 # Owner 10.11 19:12 ("Nieba też brak", "I panorama realistyczną HDR 360"): the region's sky is a real 360 HDR panorama
@@ -256,6 +260,8 @@ def main():
  report.append(dict(file=trawa_bermuda.SLUG+'_karta.png',sha256=hashlib.sha256((DEST/(trawa_bermuda.SLUG+'_karta.png')).read_bytes()).hexdigest(),
                     source='composed from Poly Haven '+trawa_bermuda.SLUG+' 4K Diffuse + Alpha',plants=card['plants']))
  report.append(nero_marquina.main(DEST))   # PULS 1.12 21:03: the tables' black marble with white veins
+ report.append(nero_marquina.main_bank(DEST))   # the bank 8.12: its picture's charcoal marble with thin grey veins
+ report.append(bukszpan.main(DEST))   # the bank 8.12: the planters' clipped boxwood, green from forest_leaves_03's leaves
  report.extend(zloto_polerowane.main(DEST))   # PULS 2.12 03:22: polished gold from Poly Haven blue_metal_plate
  (DEST.parent/'source-materials.json').write_text(json.dumps(report,indent=2))
  print('BRAX_MISTRZOWIE_PBR_OK maps='+str(len(report))+' original=4K')

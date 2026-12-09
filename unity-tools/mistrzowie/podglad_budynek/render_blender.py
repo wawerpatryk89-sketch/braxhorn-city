@@ -1,0 +1,245 @@
+"""ACCEPTANCE RENDERS of a building the region's generator makes (owner 8.12.2026 23:03: "Jak to normalne zdjęcie banku do
+akceptacji, inaczej się nie puszcza"; 23:04 "PULS ... Najbardziej realistycznie wygląda ... tak ma być wszystko").
+
+Blender (the `bpy` module, Cycles on the CPU, path traced, denoised) renders what the C# generator placed, recorded by the preview
+runner (Program.cs on the shim: podglad.json - the triangles by material with the game's UVs and colour gains; modele.json - the
+Poly Haven models it placed): the same Poly Haven maps the game tiles (2k colour, GL normal, roughness), polished gold as a metal,
+glass as glass, the LED lines and panels as light, the interior lamps as lamps, a physical sky with the sun. Unity's left-handed
+y-up space becomes Blender's right-handed z-up one by swapping y and z (each triangle's winding turned with it).
+This is NOT a screenshot of Unity or of the phone: the game's own shader (CityStaticPBR) is simpler; the geometry, the materials'
+maps and colours and the placing are the game's.
+
+  python render_blender.py <podglad.json> <modele.json> <tex dir> <models dir> <views.json> <out prefix> [samples] [width] [height]
+views.json: [{"name": "...", "eye": [x, y, z], "at": [x, y, z], "lens": 28, "exposure": 0, "night": false}] in plan units (x K).
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+podglad, modele, texdir, modeldir, viewsf, out = sys.argv[1:7]
+SAMPLES = int(sys.argv[7]) if len(sys.argv) > 7 else 48
+W = int(sys.argv[8]) if len(sys.argv) > 8 else 1440
+H = int(sys.argv[9]) if len(sys.argv) > 9 else 810
+D = json.loads(Path(podglad).read_text())
+K = D['K']
+TEX = Path(texdir)
+
+
+def B(p):
+    """Unity (x, y, z) -> Blender (x, z, y)."""
+    return (p[0], p[2], p[1])
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.engine = 'CYCLES'
+scene.cycles.device = 'CPU'
+scene.cycles.samples = SAMPLES
+scene.cycles.use_denoising = True
+scene.cycles.max_bounces = 8
+scene.render.resolution_x, scene.render.resolution_y = W, H
+import os
+# Khronos PBR Neutral: the albedos as they are, the gold stays gold (AgX bleached it to cream on the 9.12 renders)
+scene.view_settings.view_transform = os.environ.get('PODGLAD_TON', 'Khronos PBR Neutral')
+if scene.view_settings.view_transform == 'AgX':
+    scene.view_settings.look = os.environ.get('PODGLAD_LOOK', 'AgX - Medium High Contrast')
+
+
+def image(name, colour):
+    p = TEX / name
+    if not p.exists():
+        return None
+    img = bpy.data.images.load(str(p), check_existing=True)
+    img.colorspace_settings.name = 'sRGB' if colour else 'Non-Color'
+    return img
+
+
+mats = {}
+
+
+def material(m):
+    key = m['name']
+    if key in mats:
+        return mats[key]
+    mat = bpy.data.materials.new(key)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes['Principled BSDF']
+    c = m['color']
+    bsdf.inputs['Base Color'].default_value = (min(c[0], 1), min(c[1], 1), min(c[2], 1), 1)
+    bsdf.inputs['Roughness'].default_value = m['roughness']
+    bsdf.inputs['Metallic'].default_value = m['metallic']
+    slug = m['slug']
+    if slug == '@zloto':                                                   # ZlotoPolerowane: polished gold
+        bsdf.inputs['Base Color'].default_value = (1.0, 0.68, 0.24, 1)
+        bsdf.inputs['Metallic'].default_value = 1.0
+        bsdf.inputs['Roughness'].default_value = 0.16
+    elif slug:
+        colour_slug, surface_slug = (slug.split('|') + [None])[:2]
+        surface_slug = surface_slug or colour_slug
+        tc = nt.nodes.new('ShaderNodeTexCoord')
+        mp = nt.nodes.new('ShaderNodeMapping')
+        s = 1.0 / max(1e-3, m['tile'])
+        mp.inputs['Scale'].default_value = (s, s, s)
+        nt.links.new(tc.outputs['UV'], mp.inputs['Vector'])
+        diff = image(colour_slug + '_diff.jpg', True)
+        if diff:
+            t = nt.nodes.new('ShaderNodeTexImage'); t.image = diff
+            nt.links.new(mp.outputs['Vector'], t.inputs['Vector'])
+            mul = nt.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'
+            mul.inputs['Factor'].default_value = 1.0
+            nt.links.new(t.outputs['Color'], mul.inputs['A'])
+            # the game's colour gain (Fotoskan) is a gamma-space factor that may exceed 1: in linear light it is its square-ish
+            gain = [max(0.0, v) ** 2.2 for v in c[:3]]
+            mul.inputs['B'].default_value = (gain[0], gain[1], gain[2], 1)
+            nt.links.new(mul.outputs['Result'], bsdf.inputs['Base Color'])
+        nor = image(surface_slug + '_nor.jpg', False)
+        if nor:
+            t = nt.nodes.new('ShaderNodeTexImage'); t.image = nor
+            nt.links.new(mp.outputs['Vector'], t.inputs['Vector'])
+            nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = .06 if colour_slug in ('nero_marquina', 'nero_bank') else .8
+            nt.links.new(t.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs['Normal'], bsdf.inputs['Normal'])
+        rough = image(surface_slug + '_rough.jpg', False)
+        if rough and colour_slug not in ('nero_marquina', 'nero_bank'):
+            t = nt.nodes.new('ShaderNodeTexImage'); t.image = rough
+            nt.links.new(mp.outputs['Vector'], t.inputs['Vector'])
+            nt.links.new(t.outputs['Color'], bsdf.inputs['Roughness'])
+        if colour_slug in ('nero_marquina', 'nero_bank'):
+            bsdf.inputs['Roughness'].default_value = 0.12                     # polished stone
+        if 'posadzka' in key or 'blat' in key:
+            bsdf.inputs['Roughness'].default_value = 0.18                     # the hall's polished floor, the counters' tops
+            for l in list(nt.links):
+                if l.to_socket == bsdf.inputs['Roughness']:
+                    nt.links.remove(l)
+    e = m['emission']
+    if e[0] + e[1] + e[2] > 0:
+        mx = max(e)
+        bsdf.inputs['Emission Color'].default_value = (e[0] / mx, e[1] / mx, e[2] / mx, 1)
+        bsdf.inputs['Emission Strength'].default_value = mx * (1.6 if 'led_zloty' in key else 6.0 if 'panel' in key or 'led' in key else 2.5)
+    if m['transparent']:
+        frost = 'trawiona' in key
+        bsdf.inputs['Transmission Weight'].default_value = .65 if frost else 1.0
+        bsdf.inputs['Roughness'].default_value = .55 if frost else .02
+        bsdf.inputs['IOR'].default_value = 1.45
+        tint = c[:3] if not frost else (0.95, 0.96, 0.97)
+        bsdf.inputs['Base Color'].default_value = (min(1, tint[0] * 1.6), min(1, tint[1] * 1.6), min(1, tint[2] * 1.6), 1)
+    mats[key] = mat
+    return mat
+
+
+# ---- the generator's geometry
+for i, p in enumerate(D['partie']):
+    v, n, uv, t = p['v'], p['n'], p['uv'], p['t']
+    verts = [B(v[3 * k:3 * k + 3]) for k in range(len(v) // 3)]
+    faces = [(t[k], t[k + 2], t[k + 1]) for k in range(0, len(t), 3)]
+    me = bpy.data.meshes.new(p['m']['name'])
+    me.from_pydata(verts, [], faces)
+    me.validate(clean_customdata=False)
+    uvl = me.uv_layers.new(name='UV')
+    for poly in me.polygons:
+        poly.use_smooth = True
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            uvl.data[li].uv = (uv[2 * vi], uv[2 * vi + 1])
+    normals = [B(n[3 * k:3 * k + 3]) for k in range(len(n) // 3)]
+    try:
+        me.normals_split_custom_set_from_vertices(normals)
+    except Exception as ex:                                                  # noqa: BLE001
+        print('normals', p['m']['name'], ex)
+    me.materials.append(material(p['m']))
+    ob = bpy.data.objects.new(p['m']['name'], me)
+    scene.collection.objects.link(ob)
+
+# ---- the models it placed (Poly Haven plants at their real size x K, the project's clipped shrub to its planter's height)
+for m in json.loads(Path(modele).read_text()):
+    src = m['src']
+    if 'park_shrub' in src:
+        f = Path('/home/claude/mm/unity-city') / src; height = .95 * K
+    else:
+        slug = Path(src).parent.name; f = Path(modeldir) / slug / (slug + '.gltf'); height = None
+    if not f.exists():
+        print('model missing', f); continue
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(f))
+    new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new('model ' + m['name'], None); scene.collection.objects.link(root)
+    for o in new:
+        if o.parent is None:
+            o.parent = root
+    bpy.context.view_layer.update()
+    if 'kamera' in m['name']:
+        # placed by its own origin and its full turn (the game's Model()): Unity's rotation R seen through the y/z swap M,
+        # after the glTF importer's own axes (a half turn about z away from the game's glTF import)
+        qx, qy, qz, qw = m['q']
+        Mx = Matrix(((1, 0, 0), (0, 0, 1), (0, 1, 0))); Nm = Matrix(((-1, 0, 0), (0, -1, 0), (0, 0, 1)))
+        Rb = Mx @ Quaternion((qw, qx, qy, qz)).to_matrix() @ Mx @ Nm
+        root.matrix_world = Matrix.Translation(Vector(B(m['p']))) @ Rb.to_4x4() @ Matrix.Scale(K, 4)
+        continue
+    pts = [o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]
+    lo = Vector((min(q.x for q in pts), min(q.y for q in pts), min(q.z for q in pts)))
+    hi = Vector((max(q.x for q in pts), max(q.y for q in pts), max(q.z for q in pts)))
+    s = (height / max(1e-4, hi.z - lo.z)) if height else K
+    root.scale = (s, s, s)
+    q = m['q']
+    yaw = math.degrees(2 * math.atan2(q[1], q[3]))
+    root.rotation_euler = (0, 0, math.radians(-yaw))
+    p = B(m['p'])
+    root.location = (p[0] - (lo.x + hi.x) * .5 * s, p[1] - (lo.y + hi.y) * .5 * s, p[2] - lo.z * s)
+
+# ---- the street in front and the land round the plot (context only: X800's asphalt, its sidewalk, the access path, lawn)
+def plane(name, x0, x1, z0, z1, y, mat):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([B((x0 * K, y * K, z0 * K)), B((x1 * K, y * K, z0 * K)), B((x1 * K, y * K, z1 * K)), B((x0 * K, y * K, z1 * K))], [], [(0, 1, 2, 3)])
+    uvl = me.uv_layers.new(name='UV')
+    for li, (a, b) in zip(range(4), [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]):
+        uvl.data[li].uv = (a, b)
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me); scene.collection.objects.link(ob)
+
+
+asfalt = material(dict(name='kontekst_asfalt', slug='asphalt_02', tile=3.0, color=[.55, .55, .55, 1], roughness=.8, metallic=0, emission=[0, 0, 0], transparent=False))
+chodnik = material(dict(name='kontekst_chodnik', slug='concrete_pavement_02', tile=2.0, color=[1, 1, 1, 1], roughness=.7, metallic=0, emission=[0, 0, 0], transparent=False))
+trawa = material(dict(name='kontekst_trawa', slug='sparse_grass', tile=2.0, color=[1, 1, 1, 1], roughness=.9, metallic=0, emission=[0, 0, 0], transparent=False))
+plane('ulica X800', 760, 810, 700, 930, .0, asfalt)
+plane('chodnik X800', 810, 817, 700, 930, .16, chodnik)
+plane('dojście', 817, 825, 805, 825, .159, chodnik)
+plane('trawnik', 817, 1000, 700, 930, .155, trawa)
+
+# ---- light: the sky and the sun (afternoon, from the south-west, on the front) or the night
+world = bpy.data.worlds.new('niebo'); scene.world = world; world.use_nodes = True
+sky = world.node_tree.nodes.new('ShaderNodeTexSky'); sky.sky_type = 'MULTIPLE_SCATTERING'
+sky.sun_elevation = math.radians(34); sky.sun_rotation = math.radians(215); sky.sun_disc = False
+bg = world.node_tree.nodes['Background']; world.node_tree.links.new(sky.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = .55
+sun_data = bpy.data.lights.new('słońce', 'SUN'); sun_data.energy = 3.2; sun_data.angle = math.radians(.6); sun_data.color = (1, .96, .9)
+sun = bpy.data.objects.new('słońce', sun_data); scene.collection.objects.link(sun)
+d = Vector((.62, .38, -.62)).normalized()
+sun.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+for l in D['swiatla']:
+    ld = bpy.data.lights.new('lampa', 'POINT'); ld.energy = l['i'] * 140; ld.color = tuple(l['c']); ld.shadow_soft_size = .08
+    lo = bpy.data.objects.new('lampa', ld); lo.location = B(l['p']); scene.collection.objects.link(lo)
+
+# ---- the views
+cam_data = bpy.data.cameras.new('aparat'); cam = bpy.data.objects.new('aparat', cam_data); scene.collection.objects.link(cam); scene.camera = cam
+for v in json.loads(Path(viewsf).read_text()):
+    eye = Vector(B([c * K for c in v['eye']])); at = Vector(B([c * K for c in v['at']]))
+    cam.location = eye
+    cam.rotation_euler = (at - eye).to_track_quat('-Z', 'Y').to_euler()
+    cam_data.lens = v.get('lens', 28)
+    scene.view_settings.exposure = v.get('exposure', 0)
+    night = v.get('night', False)
+    sun.hide_render = night; bg.inputs['Strength'].default_value = .02 if night else .55
+    # "pora": "zlota" - the owner's picture's light: a low warm sun from the front-left, the sky going gold
+    # "zlota_bok": the same low warm sun from the south-west, on the long south side
+    zlota = v.get('pora') in ('zlota', 'zlota_bok')
+    sky.sun_elevation = math.radians(12 if zlota else 34)
+    sun_data.color = (1, .80, .58) if zlota else (1, .96, .9); sun_data.energy = 2.8 if zlota else 3.2
+    kier = Vector((.45, .80, -.28)) if v.get('pora') == 'zlota_bok' else Vector((.80, -.30, -.26)) if zlota else d
+    sun.rotation_euler = kier.normalized().to_track_quat('-Z', 'Y').to_euler()
+    if zlota: bg.inputs['Strength'].default_value = .38
+    scene.render.filepath = out + '_' + v['name'] + '.png'
+    bpy.ops.render.render(write_still=True)
+    print('RENDER', v['name'], scene.render.filepath, flush=True)

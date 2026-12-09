@@ -13,35 +13,40 @@ using UnityEngine;
 public static class BraxChampionsLetters3D
 {
     const string KitPath="Assets/Source/Mistrzowie/LetterKit.bytes";
+    // owner 8.12.2026 (his bank picture: the gold BANK in Roman capitals): the serif kit, Cinzel Bold (build_letter_kit.py)
+    const string KitSerifPath="Assets/Source/Mistrzowie/LetterKitSerif.bytes";
     [Serializable] sealed class KitMesh{public string role;public float[] positions;public int[] triangles;}
     [Serializable] sealed class Glyph{public string c;public float adv;public KitMesh[] meshes;}
     [Serializable] sealed class Kit{public string font;public float space;public Glyph[] glyphs;}
-    static Dictionary<char,Glyph> glyphs;
-    static float space=.28f;
+    static Dictionary<char,Glyph> glyphs,glyphsSerif;
+    static float space=.28f,spaceSerif=.28f;
     public static int Texts,Missing;
 
-    static bool Load()
+    static bool Load(bool serif=false)
     {
-        if(glyphs!=null)return glyphs.Count>0;
-        glyphs=new Dictionary<char,Glyph>();
-        if(!File.Exists(KitPath)){BraxBuildQuality.Warn("DO POPRAWKI LETTER_KIT_MISSING "+KitPath+" (build_letter_kit.py)");return false;}
+        var have=serif?glyphsSerif:glyphs;
+        if(have!=null)return have.Count>0;
+        var d=new Dictionary<char,Glyph>();if(serif)glyphsSerif=d;else glyphs=d;
+        string path=serif?KitSerifPath:KitPath;
+        if(!File.Exists(path)){BraxBuildQuality.Warn("DO POPRAWKI LETTER_KIT_MISSING "+path+" (build_letter_kit.py)");return false;}
         Kit kit;
-        using(var f=File.OpenRead(KitPath))using(var zip=new GZipStream(f,CompressionMode.Decompress))using(var r=new StreamReader(zip))
+        using(var f=File.OpenRead(path))using(var zip=new GZipStream(f,CompressionMode.Decompress))using(var r=new StreamReader(zip))
             kit=JsonUtility.FromJson<Kit>(r.ReadToEnd());
-        space=kit.space>0f?kit.space:space;
-        foreach(var g in kit.glyphs)if(!string.IsNullOrEmpty(g.c))glyphs[g.c[0]]=g;
-        return glyphs.Count>0;
+        if(serif)spaceSerif=kit.space>0f?kit.space:spaceSerif;else space=kit.space>0f?kit.space:space;
+        foreach(var g in kit.glyphs)if(!string.IsNullOrEmpty(g.c))d[g.c[0]]=g;
+        return d.Count>0;
     }
 
     /// <summary>Width of text (nominal metres) at cap height cap with tracking (fraction of the cap height).</summary>
-    public static float Width(string text,float cap,float tracking=.12f)
+    public static float Width(string text,float cap,float tracking=.12f,bool serif=false)
     {
-        if(!Load()||string.IsNullOrEmpty(text))return 0f;
+        if(!Load(serif)||string.IsNullOrEmpty(text))return 0f;
+        var kit=serif?glyphsSerif:glyphs;float sp=serif?spaceSerif:space;
         float pen=0f;int n=0;
         foreach(char raw in text.ToUpperInvariant())
         {
-            if(raw==' '){pen+=space;continue;}
-            if(!glyphs.TryGetValue(raw,out var g))continue;
+            if(raw==' '){pen+=sp;continue;}
+            if(!kit.TryGetValue(raw,out var g))continue;
             if(n++>0)pen+=tracking;
             pen+=g.adv;
         }
@@ -54,19 +59,20 @@ public static class BraxChampionsLetters3D
     /// maxWidth > 0 shrinks the cap height so the text fits. Returns the final width.
     /// </summary>
     public static float Text(BraxChampionsMeshBatch m,Material face,Material dark,string text,Vector3 baselineCentre,
-                             float yaw,float cap,float depth,float tracking=.12f,float maxWidth=0f)
+                             float yaw,float cap,float depth,float tracking=.12f,float maxWidth=0f,bool serif=false)
     {
         if(m==null||!face||!dark)throw new ArgumentNullException(nameof(m),"letters need a batch, a face and a return material");
-        if(!Load()||string.IsNullOrEmpty(text)){Missing++;return 0f;}
+        if(!Load(serif)||string.IsNullOrEmpty(text)){Missing++;return 0f;}
+        var kit=serif?glyphsSerif:glyphs;float sp=serif?spaceSerif:space;
         string s=text.ToUpperInvariant();
-        float w=Width(s,cap,tracking);
+        float w=Width(s,cap,tracking,serif);
         if(maxWidth>0f&&w>maxWidth){cap*=maxWidth/w;w=maxWidth;}
         var rot=Quaternion.Euler(0,yaw,0);
         float pen=0f;int n=0;
         foreach(char c in s)
         {
-            if(c==' '){pen+=space;continue;}
-            if(!glyphs.TryGetValue(c,out var g)){Missing++;BraxBuildQuality.Warn("DO POPRAWKI LETTER_KIT_GLYPH "+c+" in "+text);continue;}
+            if(c==' '){pen+=sp;continue;}
+            if(!kit.TryGetValue(c,out var g)){Missing++;BraxBuildQuality.Warn("DO POPRAWKI LETTER_KIT_GLYPH "+c+" in "+text);continue;}
             if(n++>0)pen+=tracking;
             // Unity is left-handed: seen from the front (+Z) the reader's right is -x, so the text runs toward -x;
             // kit glyphs are mirrored (x in -adv..0), the first one sits at the +x end.
