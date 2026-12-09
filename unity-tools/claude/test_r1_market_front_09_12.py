@@ -19,7 +19,7 @@ from repo_pliki import w_repo  # noqa: E402
 
 NAKLEJKI = ["baner_f%d" % i for i in range(1, 6)] + ["plakat_m%d" % i for i in range(1, 7)] + [
     "market_witamy", "apteka_szyld", "przychodnia_tablica", "baner_przychodnia", "szyld_przychodnia", "billboard_market",
-    "fasada_szklo_5", "fasada_szklo_1"]
+    "fasada_szklo_5", "fasada_szklo_1", "gsm_sciana", "gsm_szyld", "gazetka"]
 
 
 class MarketFront(unittest.TestCase):
@@ -80,6 +80,17 @@ class MarketFront(unittest.TestCase):
         self.assertIn("Poly Haven", src)
         for prod in ("alko", "dowoz", "miska", "pieczywo", "ciasta", "1_croissant"):
             self.assertTrue(w_repo(T / "market_produkty" / (prod + ".png")), prod)
+
+    def test_przedsionek_wg_ukladu_wlasciciela(self):
+        # 8.12 21:07–21:15: lastryko, sufit kasetonowy z kwadratowymi lampami, GSM po prawej, gazetka po lewej, rozsuwane drzwi
+        for m in ("lastryko", "mk_oprawa", "gsm_sciana", "gsm_szyld", "gazetka", "mk_szyba", "mk_sciana"):
+            self.v(m)
+        import ogolny
+        a = np.array([-174.53, 0, 10.24]); bw = np.array([-208.09, 0, 1.31]); L = np.linalg.norm(bw - a); t = (bw - a) / L
+        ud = ogolny.market_uklad(L)["ud"]
+        u_gsm = float(((self.v("gsm_szyld") - a) @ t).mean()); u_gaz = float(((self.v("gazetka") - a) @ t).mean())
+        self.assertGreater(u_gsm, ud + 2.0); self.assertLess(u_gaz, ud - 2.0)   # wchodzącemu: GSM po prawej (+t), gazetka po lewej
+        self.assertGreaterEqual(len(self.v("mk_oprawa")) // 4, 6)
 
     def test_okna_4x3(self):
         src = (T / "osiedle_bdg/ogolny.py").read_text(encoding="utf-8")

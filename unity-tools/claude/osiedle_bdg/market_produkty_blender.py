@@ -47,6 +47,8 @@ for _n in ("food_apple_01", "food_kiwi_01", "food_lime_01", "food_pomegranate_01
 UJECIA["1_bananas"] = ([("bananas", ["bananas_bunch"], (0, 0), 20, 1.0, None)], 20, 512)
 UJECIA["1_croissant"] = ([("croissant", None, (0, 0), 10, 1.0, None)], 22, 512)
 UJECIA["1_carrot_cake"] = ([("carrot_cake", None, (0, 0), 10, 1.0, None)], 22, 512)
+UJECIA["gsm"] = ([("classic_laptop", None, (0, .08), -10, 1.0, None), ("gamepad", None, (-.32, -.12), 25, 1.0, None),
+                  ("digital_wrist_watch", None, (.3, -.14), -20, 1.0, None), ("boombox", None, (.62, .1), -25, 1.0, None)], 22, 900)
 UJECIA["1_wino"] = ([("wine_bottles_01", ["wine_bottles_01_bordeaux"], (0, 0), 0, 1.0, None)], 8, 512)
 
 

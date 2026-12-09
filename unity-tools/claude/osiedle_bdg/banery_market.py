@@ -270,9 +270,35 @@ def fasada_szklo(K, out):
         img.save(out / ("fasada_szklo_%d.png" % kol_n))
 
 
+def przedsionek(K, out):
+    """Przedsionek (układ właściciela 8.12): ściana sklepiku GSM z gadżetami (skany Poly Haven), jego szyld, gazetki w stojaku."""
+    W, H = 1600, 800                                                    # ściana z towarem 2,9 × 1,45 m: panel ryflowany, haczyki
+    img = Image.new("RGBA", (W, H), (226, 226, 222, 255)); d = ImageDraw.Draw(img)
+    for y in range(0, H, 40): d.rectangle((0, y, W, y + 6), fill=(196, 196, 192, 255))
+    p = produkt(K, "gsm", 1300, 560); wklej(img, p, (W - p.width) // 2, H - p.height - 60, cien=False)
+    d = ImageDraw.Draw(img); f = font(34, "Bold")
+    for k, (x, c) in enumerate(((180, "59,99 zł"), (620, "1499 zł"), (1060, "129 zł"), (1400, "249 zł"))):
+        d.rounded_rectangle((x, H - 52, x + 170, H - 8), 10, fill=(230, 30, 30)); d.text((x + 14, H - 49), c, font=f, fill=BIA)
+    img.convert("RGB").save(out / "gsm_sciana.png")
+    W, H = 1440, 200
+    img = gradient(W, H, (24, 34, 60), (12, 18, 34)).convert("RGBA"); d = ImageDraw.Draw(img)
+    f = dopasuj(d, "GSM · AKCESORIA · SERWIS", 110, W - 80); d.text((W / 2 - d.textlength("GSM · AKCESORIA · SERWIS", font=f) / 2, 30), "GSM · AKCESORIA · SERWIS", font=f, fill=(255, 196, 40))
+    img.convert("RGB").save(out / "gsm_szyld.png")
+    W, H = 1200, 450                                                    # 3 gazetki obok siebie w kieszeni stojaka
+    img = Image.new("RGBA", (W, H), (60, 62, 66, 255))
+    for k, (prod, haslo, kol) in enumerate((("dowoz", "OKAZJE TYGODNIA", (214, 40, 36)), ("miska", "ŚWIEŻE OWOCE", NIEB), ("ciasta", "SŁODKI WEEKEND", POM))):
+        x0 = 20 + k * 393; d = ImageDraw.Draw(img)
+        d.rectangle((x0, 10, x0 + 373, H - 10), fill=(250, 250, 248, 255)); d.rectangle((x0, 10, x0 + 373, 96), fill=kol + (255,))
+        f = dopasuj(d, "GAZETKA", 52, 340); d.text((x0 + 16, 18), "GAZETKA", font=f, fill=BIA)
+        f = dopasuj(d, haslo, 34, 340, "Bold"); d.text((x0 + 16, 108), haslo, font=f, fill=kol)
+        p = produkt(K, prod, 330, 230); wklej(img, p, x0 + 186 - p.width // 2, H - 30 - p.height, cien=False)
+        d = ImageDraw.Draw(img); d.text((x0 + 16, H - 52), "BRAXHORN MARKET", font=font(26, "Bold"), fill=NIEB)
+    img.convert("RGB").save(out / "gazetka.png")
+
+
 if __name__ == "__main__":
     K, out = sys.argv[1], Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-    for fn in (fasada_szklo, baner_alko, baner_ev, baner_dowoz, baner_zdrowa, baner_wszystko, plakaty, przychodnia, witamy_i_billboard):
+    for fn in (fasada_szklo, przedsionek, baner_alko, baner_ev, baner_dowoz, baner_zdrowa, baner_wszystko, plakaty, przychodnia, witamy_i_billboard):
         try: fn(K, out); print("ok", fn.__name__)
         except FileNotFoundError as e: print("brak zdjęcia produktu", fn.__name__, e)
     # rozmiary w grze (telefon: naklejki leżą w pamięci w pełnej rozdzielczości) — ok. 3,4 px/cm na banerze 3,7 m

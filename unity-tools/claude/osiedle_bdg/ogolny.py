@@ -242,12 +242,8 @@ def zbuduj(poly, sp, nazwa="budynek"):
             for k_, f_ in enumerate(sorted(fronty, key=lambda f: -f[4])):
                 if f_[4] >= 8.0: market_front(S, nazwa, f_, H, att, f_ is gl, k_, P)
             # przedsionek: od drzwi we wnęce wejścia „26” (market_uklad: oś L − MARKET_WEJSCIE_B, 1,2 m w głębi) do frontu
-            # hali sklepu (4,8 m w głąb) — ściany i strop widoczne od środka (ściany budynku są jednostronne)
-            a_, b_, t_, n_, L_ = gl; U_ = market_uklad(L_); u0, u1, d0, gl_, hh = U_["ud"] - U_["dp"], U_["ud"] + U_["dp"], U_["gl"], 4.8, 2.6
-            Pq = lambda u, d, y: a_ + t_ * u - n_ * d + UP * y
-            S.quad(nazwa, "kiosk_bialy", Pq(u0, d0, .12), Pq(u0, gl_, .12), Pq(u0, gl_, hh), Pq(u0, d0, hh), kier=t_)
-            S.quad(nazwa, "kiosk_bialy", Pq(u1, d0, .12), Pq(u1, gl_, .12), Pq(u1, gl_, hh), Pq(u1, d0, hh), kier=-t_)
-            S.quad(nazwa, "posadzka", Pq(u0, d0, hh), Pq(u1, d0, hh), Pq(u1, gl_, hh), Pq(u0, gl_, hh), kier=-UP)
+            # hali sklepu (4,8 m w głąb) — market_przedsionek (8.12 21:07–21:15, układ właściciela)
+            market_przedsionek(S, nazwa, gl)
         if sp.get("ladowisko"):                    # SOR: cofnięta kondygnacja, płyta lądowiska z siatką (IMG_1744–1753)
             Qd = sor_dach(S, nazwa, P, y, sp.get("front_kier", (0, -1)))
         if sp.get("sor") and fronty:
@@ -884,6 +880,59 @@ def market_uklad(L):
     pil.append((u26, uG0))
     przesla = [(pil[i][1], pil[i + 1][0]) for i in range(5)]
     return dict(uW=uW, uP=uP, uG0=uG0, uG1=uP, u26=u26, pil=pil, przesla=przesla, ud=L - MARKET_WEJSCIE_B, dw=(uP - uG0) / 2 - .12, dp=1.6, gl=1.2)
+
+
+def market_przedsionek(S, g, f):
+    """Przedsionek marketu (właściciel 8.12 21:07–21:15: „wejście → przedsionek: lastryko, sufit kasetonowy z kwadratowymi
+    lampami, po prawej sklepik GSM z gadżetami, po lewej stojak z gazetką → rozsuwane drzwi → hala”). Na całą szerokość wnęki
+    wejścia (ok. 5,5 m), od witryny (1,2 m w głębi) do frontu hali sklepu (4,8 m — BraxSupermarket.WOsiedlu), wysokość 3,0 m.
+    Wchodzącemu (twarzą w głąb budynku, −n) prawa ręka to +t (ku białej wieży)."""
+    a_, b_, t_, n_, L_ = f; U_ = market_uklad(L_)
+    u0, u1, d0, d1, hh = U_["ud"] - U_["dw"], U_["ud"] + U_["dw"], U_["gl"] + .02, 4.8, 3.0
+    Pq = lambda u, d, y: a_ + t_ * u - n_ * d + UP * y
+    S.quad(g, "lastryko", Pq(u0, d0, .135), Pq(u1, d0, .135), Pq(u1, d1, .135), Pq(u0, d1, .135), t=t_, kier=UP)      # lastryko
+    for (uu, kk) in ((u0, t_), (u1, -t_)):                                                                           # ściany boczne
+        S.quad(g, "mk_sciana", Pq(uu, d0, .12), Pq(uu, d1, .12), Pq(uu, d1, hh), Pq(uu, d0, hh), kier=kk)
+        S.box(g, "rama_ciemna", Pq(uu, d0, .12), -n_, UP, kk, d1 - d0, .1, .015)                                      # cokolik
+    S.quad(g, "mk_sciana", Pq(u0, d0, 2.95), Pq(u1, d0, 2.95), Pq(u1, d0, hh), Pq(u0, d0, hh), kier=-n_)            # pas nad witryną od środka
+    # sufit kasetonowy: płyty 0,6 × 0,6 w siatce z białych profili, co druga kaseta w osi — kwadratowa oprawa LED
+    S.quad(g, "market_bialy", Pq(u0, d0, hh), Pq(u1, d0, hh), Pq(u1, d1, hh), Pq(u0, d1, hh), t=t_, kier=-UP)
+    nu, nd = max(2, int(round((u1 - u0) / .6))), max(2, int(round((d1 - d0) / .6)))
+    su, sd = (u1 - u0) / nu, (d1 - d0) / nd
+    for i in range(1, nu):
+        S.box(g, "market_rama", Pq(u0 + i * su - .025, d0, hh - .06), -n_, UP, t_, d1 - d0, .06, .05, bez=("+y",))
+    for j in range(1, nd):
+        S.box(g, "market_rama", Pq(u0, d0 + j * sd - .025, hh - .06), t_, UP, -n_, u1 - u0, .06, .05, bez=("+y",))
+    for i in range(nu):
+        for j in range(nd):
+            if (i + j) % 2 or i in (0, nu - 1): continue
+            c0, c1 = u0 + i * su + .06, d0 + j * sd + .06
+            S.quad(g, "mk_oprawa", Pq(c0, c1, hh - .015), Pq(c0 + su - .12, c1, hh - .015), Pq(c0 + su - .12, c1 + sd - .12, hh - .015), Pq(c0, c1 + sd - .12, hh - .015), t=t_, kier=-UP)
+    # po prawej: sklepik GSM — lada z gablotą, ściana z towarem (gadżety ze skanów Poly Haven), szyld
+    ug = u1 - .02
+    S.quad(g, "gsm_sciana", Pq(ug, d0 + .35, 1.24), Pq(ug, d1 - .35, 1.24), Pq(ug, d1 - .35, 2.35), Pq(ug, d0 + .35, 2.35), uv1=[(1, 0), (0, 0), (0, 1), (1, 1)], kier=-t_)
+    S.quad(g, "gsm_szyld", Pq(ug, d0 + .35, 2.45), Pq(ug, d1 - .35, 2.45), Pq(ug, d1 - .35, 2.85), Pq(ug, d0 + .35, 2.85), uv1=[(1, 0), (0, 0), (0, 1), (1, 1)], kier=-t_)
+    lu0 = u1 - .62; ld0, ld1 = d0 + .5, d1 - .5
+    S.box(g, "rama_ciemna", Pq(lu0, ld0, .12), -n_, UP, t_, ld1 - ld0, .8, .6)                                       # lada
+    S.box(g, "mk_szyba", Pq(lu0 - .01, ld0 - .01, .92), -n_, UP, t_, ld1 - ld0 + .02, .28, .62)                         # gablota
+    S.box(g, "market_rama", Pq(lu0 - .02, ld0 - .02, 1.2), -n_, UP, t_, ld1 - ld0 + .04, .03, .64)                     # blat gabloty
+    # po lewej: stojak z gazetką promocyjną (4 kieszenie schodkowo, rama z rurek)
+    us0, ds0 = u0 + .08, d0 + 1.2
+    for k_ in range(4):
+        y_ = .45 + k_ * .38; dd_ = .05 + k_ * .06
+        S.quad(g, "gazetka", Pq(us0 + dd_, ds0, y_), Pq(us0 + dd_, ds0 + .9, y_), Pq(us0 + dd_ + .04, ds0 + .9, y_ + .34), Pq(us0 + dd_ + .04, ds0, y_ + .34),
+               uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=t_)
+        S.rura(g, "stal_ocynk", Pq(us0 + dd_ + .06, ds0, y_ + .08), Pq(us0 + dd_ + .06, ds0 + .9, y_ + .08), .008, seg=5)
+    for dd in (ds0 - .02, ds0 + .92):
+        S.rura(g, "stal_ocynk", Pq(us0 + .02, dd, .12), Pq(us0 + .3, dd, 1.95), .012, seg=6)
+    # rozsuwane drzwi do hali (otwarte): dwa skrzydła szklane w aluminiowych ramach przy bokach, nad nimi kaseta napędu
+    for (ua, ub) in ((u0 + .25, u0 + 1.25), (u1 - 1.25, u1 - .25)):
+        S.box(g, "mk_szyba", Pq(ua, d1 - .12, .14), t_, UP, -n_, ub - ua, 2.2, .02)
+        for uu in (ua, ub - .05):
+            S.box(g, "market_rama", Pq(uu, d1 - .14, .14), t_, UP, -n_, .05, 2.2, .06)
+        for yy in (.14, 2.3):
+            S.box(g, "market_rama", Pq(ua, d1 - .14, yy), t_, UP, -n_, ub - ua, .06, .06)
+    S.box(g, "market_rama", Pq(u0, d1 - .2, 2.36), t_, UP, -n_, u1 - u0, .22, .2)
 
 
 def market_pergola(S, g, P, U, yt, t, n):

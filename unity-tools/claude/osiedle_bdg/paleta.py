@@ -1229,6 +1229,13 @@ P["market_lamela"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [206, 208, 208], 
 P["rama_zielona"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [34, 128, 74], "szorst": .45}
 P["parkomat"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [126, 130, 134], "szorst": .5}
 P["market_pylon"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [104, 108, 112], "szorst": .55}          # m5/m6: szary pylon i belka portalu
+# 9.12: przedsionek marketu wg układu właściciela z 8.12 (lastryko, sufit kasetonowy z kwadratowymi oprawami, GSM, gazetka)
+P["lastryko"] = {"tex": "granite_tile_04", "m": 3.0, "kol": [200, 190, 172], "szorst": .35}
+P["mk_sciana"] = {"tex": "white_rough_plaster", "m": 2.5, "kol": [240, 240, 236], "szorst": .8}   # tynk z listy właściciela (TYNKI_SKANY jasne)
+P["mk_oprawa"] = {"tex": None, "kol": [255, 250, 240], "szorst": .4, "emisja": 2.2}
+P["mk_szyba"] = {"tex": None, "kol": [190, 206, 210], "szorst": .04, "metal": .1, "przezr": .25}
+for _k in ("gsm_sciana", "gsm_szyld", "gazetka"):
+    P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [240, 240, 240], "szorst": .6, "nakl": _k + ".png"}
 for _k in ("fasada_szklo_5", "fasada_szklo_1"):                                                        # m5: ściana kurtynowa klatki
     P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 170, 190], "szorst": .15, "nakl": _k + ".png"}
 for _k in ("baner_f1", "baner_f2", "baner_f3", "baner_f4", "baner_f5", "market_witamy", "apteka_szyld", "przychodnia_tablica",
