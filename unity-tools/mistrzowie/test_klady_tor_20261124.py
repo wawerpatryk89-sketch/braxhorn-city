@@ -669,7 +669,8 @@ class Opony(unittest.TestCase):
         # "opony na zakrętach wysoko dość, minimum 4 … 4-5"): walls round the OUTSIDE of every turn of 60 deg+ on the field and
         # the start, every hairpin of 150 deg+ in the woods, along the turn's arc only (16:05 "tylko na zakrętach"), on a level
         # ledge at the track's height (16:04 "Skoro trasa jest wyżej?"); five high, the ends four
-        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 150f,", OPONY)
+        # (9.12 the review: the woods' sharp bends of 136 and 130 deg had none - 120 deg+ there now)
+        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 120f,", OPONY)
         self.assertIn("float s0 = o.s[a], s1 = o.s[b];", OPONY)
         self.assertIn("public const float PolkaSzer = 2.5f;", OPONY)
         # (7.12: the ledge fades beside the road from the city - test_trawa_gorka_wjazd_20261207)

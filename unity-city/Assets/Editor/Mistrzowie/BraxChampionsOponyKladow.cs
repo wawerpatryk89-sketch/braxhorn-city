@@ -14,8 +14,8 @@ using W = BraxWnetrzaKit;
 ///     every tyre LIES FLAT, in stacks, the stacks side by side touching;
 ///   - owner 30.11 15:52-15:54 ("Te opony to też jakiś żart … byle jak, byle gdzie i nawet funkcji swojej nie spełniają",
 ///     "opony na zakrętach wysoko dość, minimum 4 … 4-5"): tyre WALLS ROUND THE OUTSIDE OF THE TURNS, where a rider who
-///     misses his braking or drifts wide goes - every turn of 60 deg+ on the field and at the start, every hairpin (150 deg+)
-///     in the woods, along the turn's arc only (16:05 "tylko na zakrętach"), at the track's own height on a level ledge 2.5 m
+///     misses his braking or drifts wide goes - every turn of 60 deg+ on the field and at the start, every hairpin and sharp
+///     bend (120 deg+, 9.12; 150 before) in the woods, along the turn's arc only (16:05 "tylko na zakrętach"), at the track's own height on a level ledge 2.5 m
 ///     wide past the shoulder behind the tape (16:04 "Skoro trasa jest wyżej?": they stood at the berm's foot). Stacks FIVE high
 ///     (0.83 m), the end stacks of a run four; the stacks touching (0.6 m apart), each tyre turned its own way and a
 ///     centimetre or two off true (stacked by hand); every 3 m a box collider: a quad that hits one stops. (The apex bundles
@@ -37,7 +37,9 @@ public static class BraxChampionsOponyKladow
     public const float R = .3f, Szer = .165f;                  // the scan: 0.6 m across, 0.165 m wide (lying: its height)
     public const int StosZakretu = 4, StosMaly = 3, StosSciany = 5, StosKonca = 4;   // tyres a stack: (the apex stacks, gone), the walls: 5, their end stacks 4
     public const float OdPobocza = 1.1f;                        // the tyres past the shoulder (the stakes stand at 0.5 m)
-    public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 150f, MinVWjazdu = 12.5f, MinHamowanie = 4f;
+    // (MinKatLasu 9.12: 150 -> 120 - the track's review found the woods' two sharp bends at the hill's top, 136 and 130 deg, with
+    // no wall; owner 12:15 "rób dalej, rób jak najlepiej")
+    public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 120f, MinVWjazdu = 12.5f, MinHamowanie = 4f;
     public const float NaGrupe = 28f;
     // the levels: a bundle (a focal point at the apex) the scan close up, the simplified one, the ring; a wall (in bulk) the
     // simplified one up close and the ring beyond ~40 m (x K) - a phone draws the walls' 2000-odd tyres as rings
@@ -154,7 +156,7 @@ public static class BraxChampionsOponyKladow
     public struct Odcinek { public float s0, s1, sg; public int a, b; }
     static List<Odcinek> odcinki;
     /// <summary>The walls' stretches, from the centre line alone (no ground): every turn of 60 deg+ on the field and at the
-    /// start, every hairpin of 150 deg+ in the woods - its outside, along its arc only. BraxChampionsTorKladow.Grunt lays the
+    /// start, every hairpin and sharp bend of 120 deg+ in the woods (9.12; 150 before) - its outside, along its arc only. BraxChampionsTorKladow.Grunt lays the
     /// ledge they stand on from these.</summary>
     public static List<Odcinek> Odcinki()
     {
@@ -205,7 +207,7 @@ public static class BraxChampionsOponyKladow
         // spełniają", "Mówiłem opony na zakrętach wysoko dość, minimum 4 … 4-5". The tyres now stand where they do their job:
         // a wall round the OUTSIDE of every turn, five high)
         var zajete = new List<Vector3>(); foreach (var g in Piramidy) foreach (var op in g.opony) zajete.Add(op.p);
-        // ---- the walls round the outside of every turn of 60 deg+ on the field and at the start, of every hairpin (150 deg+) in
+        // ---- the walls round the outside of every turn of 60 deg+ on the field and at the start, of every hairpin and sharp bend (120 deg+, 9.12) in
         // the woods; the start's first turn all round (the whole pack arrives there at once)
         // (the stretches: Odcinki - the same list the ground lays the walls' ledge from)
         foreach (var od in Odcinki())
