@@ -155,6 +155,8 @@ public static class BraxChampionsBuildings
         BraxChampionsFoundation.Optional("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));
         // owner 8.12 22:10 ("Usuń hotel", "Bank" with his picture): the bank with its exchange office on the T01 plot
         BraxChampionsFoundation.Optional("bank BRAXHORN z kantorem (działka T01)",()=>BraxChampionsBank.Zbuduj(null));
+        // owner 8.12 22:23-22:45: the place for the ustawki under the railway viaduct west of X70 (secret, realistic)
+        BraxChampionsFoundation.Optional("pod mostem kolejowym (ustawki)",()=>BraxChampionsPodMostem.Zbuduj(null));
         // Owner 7.12 18:00-18:01 ("wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i też musi dać tam tę ławkę"):
         // the estate's shelter with its bench, bin and sign at every bus stop of the city, both sides of the road
         BraxChampionsFoundation.Optional("wiaty przystanków autobusowych z osiedla (16 przystanków, obie strony)",()=>BraxChampionsWiaty.Zbuduj(null));

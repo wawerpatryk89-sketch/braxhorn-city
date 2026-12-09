@@ -96,8 +96,12 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','asphalt_track','co
                  # twigs, soil (Forest Ground 03, 2 m; Poly Haven's own slug spelling) - Forest Floor was beech leaves
                  'forrest_ground_03',
                  # BANK 8.12 (owner's picture: clipped boxwood in the black planters): Forest Leaves 03, its dense small leaves
-                 # tinted boxwood green on a clipped ball (BraxChampionsBank.Bukszpan)
+                 # recoloured boxwood green (bukszpan.py, BraxChampionsBank.Bukszpan)
                  'forest_leaves_03',
+                 # UNDER THE VIADUCT 9.12 (owner: "Ma to być realistycznie"; 04:24 "Takiej jakości wymagam wszędzie"): no rain
+                 # under the deck, nothing grows - Dirt (compact dusty earth with footprints) the width of the deck, Grass Ground
+                 # (patchy grass worn into the earth) the ring between it and the lawn (BraxChampionsPodMostem)
+                 'dirt', 'grass_ground',
 )
 POLYHAVEN_MAPS=(('diff','jpg'),('nor_gl','exr'),('rough','exr'),('arm','png'))
 # Owner 10.11 19:12 ("Nieba też brak", "I panorama realistyczną HDR 360"): the region's sky is a real 360 HDR panorama

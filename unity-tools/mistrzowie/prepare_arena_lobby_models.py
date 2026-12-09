@@ -77,6 +77,43 @@ MODELS = {
         'textures/security_camera_01_arm_1k.jpg': (530966, '0e0eea7f2bfb87f38d24304797336a6d'),
         'textures/security_camera_01_nor_gl_1k.jpg': (315604, '8476d7209627fe850d9926992f39ed0d'),
     }),
+    # 9.12 the place under the railway viaduct (owner 8.12 22:23-22:45: secret, realistic, "nie przesadzać"): a burn barrel,
+    # an old tyre, a rubbish bag, a rusted can, a dumped concrete block - pinned 9.12 from api.polyhaven.com.
+    'barrel_stove': ('1k', {
+        'barrel_stove_1k.gltf': (2747, 'a8d7092ddb16690f467e282e5615645f'),
+        'textures/barrel_stove_diff_1k.jpg': (858608, '3f20af89cf63352537c3c875dbc61f1e'),
+        'textures/barrel_stove_nor_gl_1k.jpg': (228496, '500cf0890066f4223d324131d5672d1c'),
+        'textures/barrel_stove_arm_1k.jpg': (789380, '17ee54647d1f2e9b4e43fe700c17fad0'),
+        'barrel_stove.bin': (267680, '6f152ba1f02c40efc326247416d18a51'),
+    }),
+    'old_tyre': ('1k', {
+        'old_tyre_1k.gltf': (2734, 'e29d7aee130a850f2224ac0dd103617b'),
+        'textures/old_tyre_diff_1k.jpg': (650708, 'f52b712b8373b1d1a7c46702613f76cb'),
+        'textures/old_tyre_arm_1k.jpg': (776823, 'c9256d0d7cac005512cba4744ab29ab4'),
+        'old_tyre.bin': (84160, 'e29bd9703ad64da8883d8389b0cfb797'),
+        'textures/old_tyre_nor_gl_1k.jpg': (722778, 'e5eb6dd2cf7a8e80813bbc1bc21a6d3d'),
+    }),
+    'trashbag': ('1k', {
+        'trashbag_1k.gltf': (2738, 'c29158e170beeeb6bb518fe8d4407fe5'),
+        'textures/trashbag_nor_gl_1k.jpg': (573449, 'e576356779a07ac478126012544ab7b7'),
+        'textures/trashbag_diff_1k.jpg': (332301, '255360a490bf3838f55e7f21c7ab57ab'),
+        'textures/trashbag_arm_1k.jpg': (684660, '1efc021580dd12ef73a27b5d974056aa'),
+        'trashbag.bin': (106316, 'ad6ebbf5b9aa0179feeea87a4bd289a3'),
+    }),
+    'can_rusted': ('1k', {
+        'can_rusted_1k.gltf': (2990, '7c889968e168cac6b98bf4b08af35fd9'),
+        'textures/can_rusted_diff_1k.jpg': (739913, '24b33db877edaec5188dce65173c0b21'),
+        'textures/can_rusted_nor_gl_1k.jpg': (663638, 'ed5ad746cce6b3c445a38027ff362c15'),
+        'can_rusted.bin': (97440, 'a94d22d809af22247da3db093645a1d7'),
+        'textures/can_rusted_arm_1k.jpg': (609708, 'c0244295d1e9d94070676a1bcd72c482'),
+    }),
+    'concrete_road_barrier_02': ('1k', {
+        'concrete_road_barrier_02_1k.gltf': (2910, '4e6ba4903224a56a2dc3ce4126529c1e'),
+        'concrete_road_barrier_02.bin': (542900, '205f6effdf30936bd1db4ea7d56e179c'),
+        'textures/concrete_road_barrier_02_arm_1k.jpg': (717138, '1da1c5b70aacf06c2aef3f7fe72d3bda'),
+        'textures/concrete_road_barrier_02_nor_gl_1k.jpg': (923479, '473dc2f984640804503c500ccf677ae4'),
+        'textures/concrete_road_barrier_02_diff_1k.jpg': (741673, 'f2f6eea94258691bc344441b9e6a15fc'),
+    }),
 }
 
 

@@ -24,7 +24,7 @@ using UnityEngine;
 ///  - the back: stone, a grey steel double door, a ventilation cabinet, two condensers on the wall, a meter box; the roof
 ///    plant behind the parapet;
 ///  - inside (WNĘTRZE): the polished light marble floor, a grid ceiling with square light panels, the counters 1-4 (teak fronts
-///    between black marble posts, a light stone top, gold light under the lip, a monitor each, the hanging black number signs
+///    between black marble posts, a light stone top, gold light under the lip, a monitor and a laptop each, the hanging black number signs
 ///    with gold frames) before the black marble wall with the gold emblem and BANK, THE EXCHANGE OFFICE (KANTOR) beside them,
 ///    queue posts in polished gold with black ropes, the wood-slatted wall on the left, the black leather sofa with its black
 ///    table on the right, the ATM in black marble on the right wall, black marble columns by the entrance, tall plants;
@@ -160,9 +160,14 @@ public static class BraxChampionsBank
         B(-.62f, .62f, 0f, .08f); B(-.55f, .55f, .08f, .14f);
         foreach (float u in new[] { -.42f, -.14f, .14f, .42f }) B(u - .06f, u + .06f, .14f, .50f);
         B(-.60f, .60f, .50f, .58f);
-        // the pediment: a prism (front, back, two slopes), both windings (seen from anywhere, never a hole)
+        // the pediment: a prism - its face and its two slopes, each wound to face out of the prism (one winding only: two
+        // coincident opposite faces shade dark where a renderer draws both - the 9.12 picture's dark roof)
         Vector3 f0 = P(-.66f, .58f, glebia), f1 = P(.66f, .58f, glebia), f2 = P(0f, .83f, glebia), k0 = P(-.66f, .58f, 0f), k1 = P(.66f, .58f, 0f), k2 = P(0f, .83f, 0f);
-        void T(Vector3 x, Vector3 y, Vector3 z) { b.Triangle(m, x, y, z); b.Triangle(m, x, z, y); }
+        var srodek = (f0 + f1 + f2 + k0 + k1 + k2) / 6f;
+        void T(Vector3 x, Vector3 y, Vector3 z)
+        {
+            if (Vector3.Dot(Vector3.Cross(y - x, z - x), (x + y + z) / 3f - srodek) < 0f) b.Triangle(m, x, z, y); else b.Triangle(m, x, y, z);
+        }
         T(f0, f2, f1); T(f0, k0, k2); T(f0, k2, f2); T(f1, f2, k2); T(f1, k2, k1);
     }
     /// <summary>THE PICTURE'S SCONCE (MODUŁY): a black cylinder off the wall on a short arm, light out of its top and its foot.
@@ -404,9 +409,11 @@ public static class BraxChampionsBank
         // the wall's slab joints, the gold emblem and BANK at the middle of the four counters, a light line at its top
         float zs = (PanelZ1 + Slupek + Okienko + ZI1) * .5f;
         foreach (float z in new[] { 813.6f, 815.3f, 819.0f }) Spoina(b, new Vector3(SciankaX0, FFL + LadaH, z), new Vector3(SciankaX0, Sufit, z), Vector3.left);
-        Spoina(b, new Vector3(SciankaX0, 2.95f + .55f, PanelZ1), new Vector3(SciankaX0, 2.95f + .55f, ZI1), Vector3.left);
-        BraxChampionsLetters3D.Text(b, zloto, zloto, "BANK", new Vector3(SciankaX0, 2.05f, zs), -90f, .50f, .05f, .10f, 2.4f, serif: true);
-        Godlo(b, zloto, new Vector3(SciankaX0, 2.67f, zs), Vector3.left, .62f, .05f);
+        Spoina(b, new Vector3(SciankaX0, 3.72f, PanelZ1), new Vector3(SciankaX0, 3.72f, ZI1), Vector3.left);
+        // owner 9.12 04:53 (his interior picture beside the render: "napis bank i ten domek taki ze złota ... mógłbyś go zmienić"):
+        // the picture's proportions - the gold temple big over the letters, as wide as the middle of BANK, its roof clearly gold
+        BraxChampionsLetters3D.Text(b, zloto, zloto, "BANK", new Vector3(SciankaX0, 1.95f, zs), -90f, .46f, .06f, .10f, 2.2f, serif: true);
+        Godlo(b, zloto, new Vector3(SciankaX0, 2.52f, zs), Vector3.left, .95f, .07f);
         b.BoxMinMax(ledZloty, SciankaX0 - .02f, SciankaX0, Sufit - .08f, Sufit - .05f, PanelZ1 + .1f, ZI1 - .1f);
         // THE COUNTERS 1-4 and THE EXCHANGE OFFICE (from the north: 1, 2, 3, 4, KANTOR): black marble posts, teak fronts, a light
         // stone top, the gold light under its lip, a dark kick; a monitor each; the hanging signs
@@ -425,6 +432,9 @@ public static class BraxChampionsBank
             b.BoxMinMax(ledZloty, LadaX0 - .012f, LadaX0, y1 - .06f, y1 - .035f, o0 + .02f, o1 - .02f);                 // gold light under the lip
             int numer = i == 0 ? 0 : Stanowisk + 1 - i;                                                           // i = 0 the kantor, then 4..1
             BraxKatalog.Monitor(kat, new Vector3(LadaX0 + .55f, y1 + .06f, zc), Vector3.right, numer == 0 ? 5 : numer, 24f);
+            // owner 9.12 04:54 ("prawdziwe laptopy wstaw ... żeby jak najlepiej wyglądały ... funkcjonalne"): the city's laptop
+            // (BraxKatalog: the aluminium unibody, the keyboard, the touchpad, his desktop on the screen) open beside the monitor
+            BraxKatalog.Laptop(kat, new Vector3(LadaX0 + .62f, y1 + .06f, zc + .50f), Vector3.right, (numer == 0 ? 5 : numer) + 1);
             Tabliczka(b, zc, numer == 0 ? "KANTOR" : numer.ToString(), numer == 0 ? 1.3f : .56f);
         }
         TablicaKursow(b, PanelZ1 + Slupek, PanelZ1 + Slupek + Okienko);
@@ -610,6 +620,7 @@ public static class BraxChampionsBank
         Pudlo(b, tek, 848.2f, 849.8f, FFL + .72f, FFL + .78f, 812.6f, 813.4f, "biurko");
         foreach (float x in new[] { 848.3f, 849.7f }) foreach (float z in new[] { 812.7f, 813.3f }) b.BoxMinMax(rama, x - .03f, x + .03f, FFL, FFL + .72f, z - .03f, z + .03f);
         BraxKatalog.Monitor(kat, new Vector3(849.0f, FFL + .78f, 813.25f), Vector3.back, 6, 24f);
+        BraxKatalog.Laptop(kat, new Vector3(848.45f, FFL + .78f, 812.95f), Vector3.back, 7);
         for (int i = 0; i < 3; i++) Pudlo(b, inox, XI1 - .5f, XI1, FFL, FFL + 1.3f, 809.9f + i * .9f, 810.75f + i * .9f, "szafka");
         // the vault's walls: steel-faced concrete, .4 thick - the south one, the west one (to the corridor) with the round door's
         // opening, the east one (the vestibule to the back door behind it)

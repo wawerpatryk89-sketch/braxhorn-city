@@ -193,8 +193,9 @@ class Wnetrze(unittest.TestCase):
         self.assertAlmostEqual(LH, 1.05)
         self.assertIn("int numer = i == 0 ? 0 : Stanowisk + 1 - i;", BANK)       # from the north: 1, 2, 3, 4, then KANTOR
         for s in ('{ "EUR", "4,28", "4,35" }', '"SPRZEDAŻ"', '"KURSY WALUT"', 'Tabliczka(b, zc, numer == 0 ? "KANTOR" : numer.ToString()',
-                  '"BANK", new Vector3(SciankaX0, 2.05f, zs), -90f, .50f', "Sofa(b, 837.95f, ZI0);", "Listwy(b, BX0 + Narozny, LadaX0 - .1f, ZI1);",
+                  '"BANK", new Vector3(SciankaX0, 1.95f, zs), -90f, .46f', 'Godlo(b, zloto, new Vector3(SciankaX0, 2.52f, zs), Vector3.left, .95f, .07f);', "Sofa(b, 837.95f, ZI0);", "Listwy(b, BX0 + Narozny, LadaX0 - .1f, ZI1);",
                   "Bankomat(b, new Vector3(pz + Filar * .5f, FFL, ZI0), Vector3.forward, true);", "b.Tube(sznur,",
+                  "BraxKatalog.Laptop(kat, new Vector3(LadaX0 + .62f, y1 + .06f, zc + .50f), Vector3.right, (numer == 0 ? 5 : numer) + 1);",
                   'Pudlo(b, nero, XI0, XI0 + .6f, FFL, Sufit, 812.45f, 813.05f, "kolumna")'):
             self.assertIn(s, BANK)
 

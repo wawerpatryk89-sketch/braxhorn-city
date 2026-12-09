@@ -418,3 +418,12 @@ MOUTH_CUTS=MOUTH_CUTS+HALE_PARKINGI+HALE_STRIPS+HALE_CORNERS
 BANK_SITE=(825.0,760.0,120.0,110.0)
 BANK_REPLACES=('T01',)
 MOUTH_CUTS=MOUTH_CUTS+[BANK_SITE]
+
+# Owner 8.12.2026 22:23 ("Pod mostem kolejowym też mogło by być miejsce na ustawki fajne"), 22:44-22:45 ("ustawki są bez
+# kibiców ... tajne", "Ma to być realistycznie", "nie przesadzać") and 9.12 04:24 ("Takiej jakości wymagam wszędzie"): THE
+# PLACE UNDER THE RAILWAY VIADUCT west of road X70 - from the viaduct pier's face (x 25.1) to the bridge's west pier's face
+# (x 47.9), under the box girder (its soffit 5 m up), the line's axis z 186.5: bare earth under the deck (no rain reaches it),
+# a ring of worn grass, the lawn beyond; Poly Haven props; one lamp on the pier. Cut out of the foundation:
+# BraxChampionsPodMostem lays its ground (the city's grass at the edges). Must match the C# (BraxChampionsPodMostem.X0/Z0/X1/Z1).
+POD_MOSTEM_SITE=(25.1,177.0,22.8,19.0)
+MOUTH_CUTS=MOUTH_CUTS+[POD_MOSTEM_SITE]

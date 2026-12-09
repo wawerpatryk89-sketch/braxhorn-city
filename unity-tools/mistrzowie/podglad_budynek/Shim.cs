@@ -98,6 +98,88 @@ public static class BraxKatalog
     static readonly Material czarny = new Material { name = "kat_black_gloss", color = new Color(.025f, .025f, .03f), roughness = .1f, metallic = .2f };
     static readonly Material ekran = new Material { name = "kat_monitor_ekran", color = new Color(.08f, .12f, .2f), roughness = .1f, emission = new Color(.25f, .35f, .55f) };
     static readonly Material alu = new Material { name = "kat_aluminium", color = new Color(.78f, .79f, .81f), roughness = .3f, metallic = .85f };
+    // ---- the catalogue's LAPTOP (9.12 owner 04:54 "prawdziwe laptopy wstaw ... funkcjonalne"): the game's function copied 1:1
+    // below, on the game's frame helpers and material values; the owner's desktops come from his encrypted pack in the game,
+    // here a lit screen
+    static Material Alu, AluDark, Chrome, BlackMatt, GlassDark;
+    static void Materials()
+    {
+        if (Alu != null) return;
+        BlackMatt = new Material { name = "kat_black_matt", color = new Color(.06f, .06f, .065f), roughness = .55f, metallic = .3f };
+        Alu = new Material { name = "kat_aluminium_brushed", color = new Color(.78f, .79f, .81f), roughness = .30f, metallic = .85f };
+        AluDark = new Material { name = "kat_aluminium_space_grey", color = new Color(.34f, .35f, .37f), roughness = .32f, metallic = .85f };
+        Chrome = new Material { name = "kat_chrome", color = new Color(.88f, .89f, .91f), roughness = .06f, metallic = 1f };
+        GlassDark = new Material { name = "kat_glass_black", color = new Color(.03f, .03f, .035f), roughness = .05f, metallic = .1f };
+    }
+    static Material Pulpit(int i) => null;
+    static Material Photo(int i) => null;
+    static object Desktop(int i) => null;                    // (the game: Color32[], a drawn desktop)
+    static Material Screen(string id, int w, int h, object px) => new Material { name = "kat_screen_pulpit", color = new Color(.06f, .06f, .065f), roughness = .12f, emission = new Color(.30f, .48f, .80f) };
+    struct Fr
+    {
+        public Vector3 p, f, r; public Quaternion rot;
+        public Fr(Vector3 p, Vector3 f) { f.y = 0; f.Normalize(); this.p = p; this.f = f; r = Vector3.Cross(Vector3.up, f).normalized; rot = Quaternion.LookRotation(f, Vector3.up); }
+        public Vector3 P(float a, float h, float d) => p + r * a + Vector3.up * h + f * d;   // a across (r), h up, d toward the front
+    }
+    static void RB(Ctx c, Material mat, Fr k, float x0, float x1, float y0, float y1, float d0, float d1, float r = -1f, int seg = 2)
+    {
+        float sx = x1 - x0, sy = y1 - y0, sz = d1 - d0; if (sx <= 0 || sy <= 0 || sz <= 0) return;
+        float th = Mathf.Min(sx, Mathf.Min(sy, sz)); if (r < 0) r = Mathf.Clamp(th * .3f, .002f, .03f);
+        c.m.RoundedBox(mat, k.P((x0 + x1) * .5f, (y0 + y1) * .5f, (d0 + d1) * .5f), new Vector3(sx, sy, sz), Mathf.Min(r, th * .49f), k.rot, r > .004f ? seg : 1);
+    }
+    static void Col(Ctx c, Fr k, float x0, float x1, float y0, float y1, float d0, float d1, string name) { }
+    public static void Laptop(Ctx c, Vector3 p, Vector3 f, int desktop, float open = 112f, Material body = null)
+    {
+        Materials(); body = body ? body : Alu;
+        var k = new Fr(p, f);
+        const float W = .324f, D = .224f, Hb = .015f;
+        float d0 = -D * .5f, d1 = D * .5f;
+        RB(c, body, k, -W * .5f, W * .5f, 0f, .009f, d0, d1, .006f, 2);                 // the base's lower shell
+        // the top deck, tiled round the keyboard well (d -.09..+.0) and the touchpad (d .035..+.098): no faces stacked
+        float kw0 = -.135f, kw1 = .135f, kd0 = -.100f, kd1 = .005f, tp0 = -.060f, tp1 = .060f, td0 = .020f, td1 = .096f;
+        RB(c, body, k, -W * .5f, kw0, .009f, Hb, d0 + .004f, d1 - .004f, .002f, 1); RB(c, body, k, kw1, W * .5f, .009f, Hb, d0 + .004f, d1 - .004f, .002f, 1);
+        RB(c, body, k, kw0, kw1, .009f, Hb, d0 + .004f, kd0, .002f, 1);
+        RB(c, body, k, kw0, tp0, .009f, Hb, kd1, d1 - .004f, .002f, 1); RB(c, body, k, tp1, kw1, .009f, Hb, kd1, d1 - .004f, .002f, 1);
+        RB(c, body, k, tp0, tp1, .009f, Hb, kd1, td0, .002f, 1); RB(c, body, k, tp0, tp1, .009f, Hb, td1, d1 - .004f, .002f, 1);
+        RB(c, GlassDark, k, tp0, tp1, .009f, Hb - .0003f, td0, td1, .002f, 1);          // the glass touchpad
+        RB(c, BlackMatt, k, kw0, kw1, .009f, .0125f, kd0, kd1, .001f, 1);               // the keyboard well's floor
+        int[] cols = { 14, 14, 14, 13, 12, 9 };
+        for (int row = 0; row < 6; row++)
+        {
+            int n = cols[row]; float pitch = (kw1 - kw0 - .006f) / 14f, dd = kd0 + .006f + row * ((kd1 - kd0 - .012f) / 6f), kh = (kd1 - kd0 - .012f) / 6f - .002f;
+            float x = kw0 + .004f + (14 - n) * pitch * .5f;
+            for (int i = 0; i < n; i++)
+            {
+                float kwid = row == 5 && i == 4 ? pitch * 5f : pitch - .002f;            // the space bar
+                if (row == 5 && i > 4) x += pitch * 4f * 0f;
+                RB(c, BlackMatt, k, x, x + kwid, .0125f, .0158f, dd, dd + kh, .0012f, 1);
+                x += row == 5 && i == 4 ? pitch * 5f : pitch;
+            }
+        }
+        for (int s2 = -1; s2 <= 1; s2 += 2) for (int i = 0; i < 6; i++) RB(c, BlackMatt, k, s2 * .150f - .004f, s2 * .150f + .004f, Hb - .0002f, Hb + .0006f, -.080f + i * .015f, -.074f + i * .015f, .0005f, 1);   // grilles
+        c.m.Cylinder(AluDark, k.P(-W * .40f, .010f, d0 + .004f), .005f, W * .80f, 12, Quaternion.FromToRotation(Vector3.up, k.r), true, true);   // the hinge
+        // the lid: rotated about the hinge line by `open`
+        float a = (open - 90f) * Mathf.Deg2Rad; var up = Vector3.up * Mathf.Cos(a) - k.f * Mathf.Sin(a); var fw = Vector3.Cross(k.r, up).normalized;   // fw: the screen's face
+        if (Vector3.Dot(fw, k.f) < 0) fw = -fw;
+        var hinge = k.P(0f, .012f, d0 + .002f);
+        const float LH = .214f, LT = .006f;
+        var lc = hinge + up * (LH * .5f) - fw * (LT * .5f + .0006f);
+        c.m.RoundedBox(body, lc, new Vector3(W, LH, LT - .0012f), .004f, Quaternion.LookRotation(fw, up), 2);
+        var sc = hinge + up * (LH * .5f + .004f) + fw * .0040f;
+        var lrot = Quaternion.LookRotation(fw, up);
+        c.m.RoundedBox(GlassDark, hinge + up * (LH * .5f) + fw * .0002f, new Vector3(W - .006f, LH - .006f, .0016f), .002f, lrot, 1);   // the black glass
+        // the owner's desktop (16.11 13:39 "pulpit jak na Windows"); without his pack a photograph, then the drawn one
+        var rv = -k.r; float sw = W - .024f, sh = LH - .034f; var ph = Pulpit(desktop) ?? Photo(desktop); var scr = ph ? ph : Screen("pulpit_" + desktop, 256, 160, Desktop(desktop));
+        var q0 = sc - rv * (sw * .5f) - up * (sh * .5f); var q1 = sc + rv * (sw * .5f) - up * (sh * .5f); var q2 = sc + rv * (sw * .5f) + up * (sh * .5f); var q3 = sc - rv * (sw * .5f) + up * (sh * .5f);
+        c.m.QuadUV(scr, q0, q3, q2, q1, new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0));
+        c.m.Cylinder(BlackMatt, hinge + up * (LH - .007f) + fw * .0012f, .0018f, .0012f, 8, Quaternion.FromToRotation(Vector3.up, fw), true);   // the camera
+        var back = hinge + up * (LH * .55f) - fw * (LT + .0005f);
+        var lm = new BraxChampionsMeshBatch();
+        BraxChampionsLetters3D.Text(lm, Chrome, AluDark, "BRAXHORN", back, Mathf.Atan2(-fw.x, -fw.z) * Mathf.Rad2Deg, .014f, .0012f, .16f, .2f);
+        BraxChampionsLetters3D.Build(lm, c.root, "BRAXHORN logo | laptop");
+        Col(c, k, -W * .5f, W * .5f, 0f, .02f, d0, d1, "laptop");
+    }
+
     /// <summary>The catalogue's monitor's outline (its screen shows the owner's desktop in the game; here a lit blue screen).</summary>
     public static void Monitor(Ctx c, Vector3 p, Vector3 f, int desktop, float inches = 27f)
     {
@@ -160,6 +242,15 @@ public sealed class BraxChampionsMeshBatch
         n = n.normalized;
         p.v.Add(a); p.v.Add(b); p.v.Add(c); p.v.Add(d); p.n.Add(n); p.n.Add(n); p.n.Add(n); p.n.Add(n);
         p.uv.Add(Planar(a, n)); p.uv.Add(Planar(b, n)); p.uv.Add(Planar(c, n)); p.uv.Add(Planar(d, n));
+        p.t.Add(i); p.t.Add(i + 1); p.t.Add(i + 2); p.t.Add(i); p.t.Add(i + 2); p.t.Add(i + 3);
+    }
+    public void QuadUV(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+    {
+        var p = Of(m); int i = p.v.Count;
+        var n = Vector3.Cross(b - a, c - a); if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - a, d - a);
+        n.Normalize();
+        p.v.Add(a); p.v.Add(b); p.v.Add(c); p.v.Add(d); p.n.Add(n); p.n.Add(n); p.n.Add(n); p.n.Add(n);
+        p.uv.Add(ua); p.uv.Add(ub); p.uv.Add(uc); p.uv.Add(ud);
         p.t.Add(i); p.t.Add(i + 1); p.t.Add(i + 2); p.t.Add(i); p.t.Add(i + 2); p.t.Add(i + 3);
     }
     public void Triangle(Material m, Vector3 a, Vector3 b, Vector3 c)

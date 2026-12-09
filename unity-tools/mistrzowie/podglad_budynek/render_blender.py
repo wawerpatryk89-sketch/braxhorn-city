@@ -155,6 +155,9 @@ for i, p in enumerate(D['partie']):
     scene.collection.objects.link(ob)
 
 # ---- the models it placed (Poly Haven plants at their real size x K, the project's clipped shrub to its planter's height)
+# Unity's rotation R seen in Blender: through the y/z swap M, after the glTF importer's own axes (a half turn about z away from
+# the game's glTF import)
+Mx = Matrix(((1, 0, 0), (0, 0, 1), (0, 1, 0))); Nm = Matrix(((-1, 0, 0), (0, -1, 0), (0, 0, 1)))
 for m in json.loads(Path(modele).read_text()):
     src = m['src']
     if 'park_shrub' in src:
@@ -175,9 +178,20 @@ for m in json.loads(Path(modele).read_text()):
         # placed by its own origin and its full turn (the game's Model()): Unity's rotation R seen through the y/z swap M,
         # after the glTF importer's own axes (a half turn about z away from the game's glTF import)
         qx, qy, qz, qw = m['q']
-        Mx = Matrix(((1, 0, 0), (0, 0, 1), (0, 1, 0))); Nm = Matrix(((-1, 0, 0), (0, -1, 0), (0, 0, 1)))
         Rb = Mx @ Quaternion((qw, qx, qy, qz)).to_matrix() @ Mx @ Nm
         root.matrix_world = Matrix.Translation(Vector(B(m['p']))) @ Rb.to_4x4() @ Matrix.Scale(K, 4)
+        continue
+    if 'POD MOSTEM' in m['name']:
+        # the game's Rekwizyt(): the full turn, then the turned bounds' middle over p and their foot on p.y
+        qx, qy, qz, qw = m['q']
+        Rb = Mx @ Quaternion((qw, qx, qy, qz)).to_matrix() @ Mx @ Nm
+        root.matrix_world = Rb.to_4x4() @ Matrix.Scale(K, 4)
+        bpy.context.view_layer.update()
+        pts = [o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]
+        lo = Vector((min(q.x for q in pts), min(q.y for q in pts), min(q.z for q in pts)))
+        hi = Vector((max(q.x for q in pts), max(q.y for q in pts), max(q.z for q in pts)))
+        p = B(m['p'])
+        root.matrix_world = Matrix.Translation(Vector((p[0] - (lo.x + hi.x) * .5, p[1] - (lo.y + hi.y) * .5, p[2] - lo.z))) @ root.matrix_world
         continue
     pts = [o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]
     lo = Vector((min(q.x for q in pts), min(q.y for q in pts), min(q.z for q in pts)))
@@ -204,10 +218,11 @@ def plane(name, x0, x1, z0, z1, y, mat):
 asfalt = material(dict(name='kontekst_asfalt', slug='asphalt_02', tile=3.0, color=[.55, .55, .55, 1], roughness=.8, metallic=0, emission=[0, 0, 0], transparent=False))
 chodnik = material(dict(name='kontekst_chodnik', slug='concrete_pavement_02', tile=2.0, color=[1, 1, 1, 1], roughness=.7, metallic=0, emission=[0, 0, 0], transparent=False))
 trawa = material(dict(name='kontekst_trawa', slug='sparse_grass', tile=2.0, color=[1, 1, 1, 1], roughness=.9, metallic=0, emission=[0, 0, 0], transparent=False))
-plane('ulica X800', 760, 810, 700, 930, .0, asfalt)
-plane('chodnik X800', 810, 817, 700, 930, .16, chodnik)
-plane('dojście', 817, 825, 805, 825, .159, chodnik)
-plane('trawnik', 817, 1000, 700, 930, .155, trawa)
+if os.environ.get('PODGLAD_SCENA', 'bank') == 'bank':        # other scenes bring their own land (KontekstKolei)
+    plane('ulica X800', 760, 810, 700, 930, .0, asfalt)
+    plane('chodnik X800', 810, 817, 700, 930, .16, chodnik)
+    plane('dojście', 817, 825, 805, 825, .159, chodnik)
+    plane('trawnik', 817, 1000, 700, 930, .155, trawa)
 
 # ---- light: the sky and the sun (afternoon, from the south-west, on the front) or the night
 world = bpy.data.worlds.new('niebo'); scene.world = world; world.use_nodes = True
@@ -221,6 +236,12 @@ sun.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 for l in D['swiatla']:
     ld = bpy.data.lights.new('lampa', 'POINT'); ld.energy = l['i'] * 140; ld.color = tuple(l['c']); ld.shadow_soft_size = .08
     lo = bpy.data.objects.new('lampa', ld); lo.location = B(l['p']); scene.collection.objects.link(lo)
+# the lights that only come on at night (BraxChampionsLatarnie groups), written by Program.cs next to podglad.json
+nocne = []
+noc_plik = Path(str(podglad) + '.noc.json')
+for l in (json.loads(noc_plik.read_text()) if noc_plik.exists() else []):
+    ld = bpy.data.lights.new('lampa nocą', 'POINT'); ld.energy = l['i'] * 140; ld.color = tuple(l['c']); ld.shadow_soft_size = .12
+    lo = bpy.data.objects.new('lampa nocą', ld); lo.location = B(l['p']); scene.collection.objects.link(lo); nocne.append(lo)
 
 # ---- the views
 cam_data = bpy.data.cameras.new('aparat'); cam = bpy.data.objects.new('aparat', cam_data); scene.collection.objects.link(cam); scene.camera = cam
@@ -232,6 +253,13 @@ for v in json.loads(Path(viewsf).read_text()):
     scene.view_settings.exposure = v.get('exposure', 0)
     night = v.get('night', False)
     sun.hide_render = night; bg.inputs['Strength'].default_value = .02 if night else .55
+    for lo in nocne: lo.hide_render = not night
+    # the lamps' diffusers: the day material, glowing at night (BraxChampionsLatarnie swaps LedDzien for LedNoc)
+    for mat in bpy.data.materials:
+        if mat.name.startswith('latarnia_led_dzien') and mat.node_tree:
+            bs = mat.node_tree.nodes.get('Principled BSDF')
+            if bs:
+                bs.inputs['Emission Color'].default_value = (1, .95, .86, 1); bs.inputs['Emission Strength'].default_value = 25.0 if night else 0.0
     # "pora": "zlota" - the owner's picture's light: a low warm sun from the front-left, the sky going gold
     # "zlota_bok": the same low warm sun from the south-west, on the long south side
     zlota = v.get('pora') in ('zlota', 'zlota_bok')
