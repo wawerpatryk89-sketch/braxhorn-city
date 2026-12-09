@@ -1,0 +1,127 @@
+"""MIASTO R1 — jezdnie ulic Starówki wyznaczane z korytarza między domami, nie z samej linii OSM.
+
+9.12, 17:46 właściciel: „wszędzie drogi […] albo za wąskie, albo idą krzywo, albo przez dom przechodzą”.
+Przyczyna: jezdnia była linią OSM poszerzoną o stałą połowę szerokości klasy. Linie OSM leżą zwykle 1–3 m obok
+środka ulicy (i często wchodzą w obrys domu), więc jezdnia szła krzywo względem fasad, dotykała domów z jednej strony,
+a w wąskich uliczkach zostawała za wąska.
+
+Teraz dla ulic lokalnych (residential, living_street, unclassified, service) w punktach co 1,5 m wzdłuż linii OSM
+mierzony jest przekrój prostopadły: wolny odcinek między budynkami (do 25 m w każdą stronę). Jezdnia leży na środku tego
+odcinka, a jej szerokość wynika z szerokości korytarza: chodniki po 20% korytarza (1,6–3,5 m), reszta to jezdnia
+(w granicach klasy). Przesunięcia i szerokości są wygładzane wzdłuż ulicy (bez „wężyka”), a na skrzyżowaniach
+i placach (gdzie z jednej strony nie ma domu) jezdnia wraca do linii OSM. Na koniec jezdnia nie wchodzi w żaden budynek.
+Ulice główne (tertiary i wyżej — tory tramwajowe, dokładnie mapowane) zostają na linii OSM.
+"""
+import math
+
+import numpy as np
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+
+LOKALNE = ("residential", "living_street", "unclassified", "service")
+SZER_MIN = {"residential": 5.0, "living_street": 4.2, "unclassified": 5.0, "service": 3.5}
+SZER_MAX = {"residential": 8.0, "living_street": 7.0, "unclassified": 7.0, "service": 5.0}
+ZASIEG = 25.0          # połowa przekroju (m)
+KROK = 1.5             # odstęp przekrojów wzdłuż linii (m)
+MAKS_PRZES = 5.0       # jezdnia najwyżej 5 m od linii OSM (dalej to już nie ta ulica)
+PROMIEN = 4.0          # łuk krawężnika na narożach skrzyżowań (m)
+
+
+def chodnik(korytarz):
+    return min(3.5, max(1.6, .2 * korytarz))
+
+
+class Przekroje:
+    def __init__(self, budynki):
+        self.B = [q for q in budynki if q is not None and not q.is_empty]
+        self.T = STRtree(self.B)
+
+    def przekroj(self, p, n):
+        """(t0, t1, ograniczony_z_lewej, ograniczony_z_prawej) wolnego odcinka na prostej p + t·n, |t| ≤ ZASIEG,
+        zawierającego p (gdy p w budynku — najbliższego dłuższego niż 3 m); None gdy brak."""
+        a, b = p - n * ZASIEG, p + n * ZASIEG
+        seg = LineString([tuple(a), tuple(b)])
+        kand = [self.B[i] for i in self.T.query(seg)]
+        if not kand: return (-ZASIEG, ZASIEG, False, False)
+        wolne = seg.difference(unary_union([q for q in kand if q.intersects(seg)]))
+        kaw = [g for g in getattr(wolne, "geoms", [wolne]) if g.geom_type == "LineString" and g.length > 1e-3]
+        odc = []
+        for g in kaw:
+            c = list(g.coords); ts = sorted(float(np.dot(np.array(q) - p, n)) for q in (c[0], c[-1]))
+            odc.append((ts[0], ts[1]))
+        if not odc: return None
+        zaw = [o for o in odc if o[0] <= 0 <= o[1]]
+        if zaw: t0, t1 = zaw[0]
+        else:
+            dl = [o for o in odc if o[1] - o[0] > 3.0]
+            if not dl: return None
+            t0, t1 = min(dl, key=lambda o: min(abs(o[0]), abs(o[1])))
+        return (t0, t1, t0 > -ZASIEG + 1e-3, t1 < ZASIEG - 1e-3)
+
+
+def _probki(ln):
+    L = ln.length
+    n = max(2, int(math.ceil(L / KROK)) + 1)
+    pts = np.array([ln.interpolate(L * i / (n - 1)).coords[0] for i in range(n)])
+    t = np.gradient(pts, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1)[:, None], 1e-9)
+    nn = np.stack([-t[:, 1], t[:, 0]], 1)
+    return pts, nn
+
+
+def _gladz(v, k=7):
+    if len(v) < 3: return v
+    pad = k // 2; w = np.pad(v, pad, mode="edge")
+    return np.convolve(w, np.ones(k) / k, mode="valid")
+
+
+def _krocz_proc(v, k, q):
+    """Krocząca kwantyla q z okna k (NaN pomijane; gdy w oknie mniej niż połowa wartości — NaN)."""
+    out = np.full(len(v), np.nan); h = k // 2
+    for i in range(len(v)):
+        w = v[max(0, i - h):i + h + 1]; w = w[~np.isnan(w)]
+        if len(w) * 2 >= min(k, len(v)): out[i] = np.quantile(w, q)
+    return out
+
+
+def jezdnia(ln, klasa, szer_dom, P):
+    """Wielokąt jezdni dla linii ln (lokalna klasa) z przekrojów P; zwraca (wielokąt, średnie przesunięcie, średnia szer.).
+    Odległość do fasady z każdej strony: dolny kwartyl z okna ok. 16 m (bramy, prześwity i podwórza nie ściągają jezdni)."""
+    pts, nn = _probki(ln)
+    dl = np.full(len(pts), np.nan); dp = np.full(len(pts), np.nan)
+    for i, (p, n) in enumerate(zip(pts, nn)):
+        r = P.przekroj(p, n)
+        if r is None: continue
+        t0, t1, ol, op = r
+        if ol: dl[i] = -t0
+        if op: dp[i] = t1
+    dl = _krocz_proc(dl, 11, .25); dp = _krocz_proc(dp, 11, .25)
+    off = np.zeros(len(pts)); w = np.full(len(pts), float(szer_dom))
+    for i in range(len(pts)):
+        a, b = dl[i], dp[i]
+        if not np.isnan(a) and not np.isnan(b) and a + b < 2 * ZASIEG - 2:
+            kor = a + b
+            w[i] = min(SZER_MAX[klasa], max(min(SZER_MIN[klasa], kor - 2.4), kor - 2 * chodnik(kor)))
+            off[i] = (b - a) / 2
+        elif not np.isnan(a):                                       # dom tylko z lewej: nie bliżej niż chodnik od fasady
+            off[i] = max(0.0, -a + chodnik(12.0) + w[i] / 2)
+        elif not np.isnan(b):
+            off[i] = min(0.0, b - chodnik(12.0) - w[i] / 2)
+    off = np.clip(off, -MAKS_PRZES, MAKS_PRZES)
+    off = _gladz(_gladz(off, 11), 11); w = _gladz(_gladz(w, 11), 11)
+    c = pts + nn * off[:, None]
+    L_ = c + nn * (w[:, None] / 2); R_ = c - nn * (w[:, None] / 2)
+    czesci = []
+    for i in range(len(c) - 1):
+        q = Polygon([tuple(L_[i]), tuple(L_[i + 1]), tuple(R_[i + 1]), tuple(R_[i])])
+        czesci.append(q if q.is_valid else q.buffer(0))
+    czesci += [Point(tuple(ci)).buffer(wi / 2, 8) for ci, wi in zip(c[1:-1], w[1:-1])]
+    return unary_union(czesci).buffer(0), float(np.mean(np.abs(off))), float(np.mean(w))
+
+
+def zaokraglij(J, r=PROMIEN, maks=18.0):
+    """Łuki na narożach skrzyżowań (krawężnik po łuku, nie pod kątem prostym): domknięcie morfologiczne o promieniu r;
+    dokładane są tylko małe kliny w narożach (do maks m²) — nie wielkie płaty między równoległymi dojazdami na podwórzach."""
+    D = J.buffer(r, 16, join_style=1).buffer(-r, 16, join_style=1).difference(J)
+    kliny = [q for q in getattr(D, "geoms", [D]) if q.geom_type == "Polygon" and q.area <= maks]
+    return unary_union([J] + kliny) if kliny else J

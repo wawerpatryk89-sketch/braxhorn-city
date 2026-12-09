@@ -469,6 +469,8 @@ def teren(d, bud, W):
             "pedestrian": 6, "footway": 2.5, "path": 2.0, "cycleway": 2.0, "steps": 2.0}
     jezd, piesze, place, mosty = [], [], [], []
     PARK_O = []; DEPTAK = []
+    import drogi_korytarz as DK
+    PRZEKROJE = DK.Przekroje([q for q in getattr(bud, "geoms", [bud]) if q.geom_type == "Polygon"])
     for u in d["ulice"]:
         if len(u["linia"]) < 2 or u["klasa"] not in szer: continue
         ln = LineString(u["linia"])
@@ -477,6 +479,10 @@ def teren(d, bud, W):
             if u["osm"] in DEPTAKI: DEPTAK.append(Polygon(u["linia"]).buffer(0))
             continue
         g = ln.buffer(u.get("szer_m", szer[u["klasa"]]) / 2, cap_style=2, join_style=1)      # szer_m: szerokość ze zdjęć (Podwale 5,5)
+        # 9.12, 17:46 (właściciel: „drogi albo za wąskie, albo idą krzywo, albo przez dom przechodzą”): ulice lokalne
+        # na środku korytarza między fasadami, szerokość z korytarza (drogi_korytarz.py); krótkie dojazdy na podwórza bez zmian
+        if u["klasa"] in DK.LOKALNE and "szer_m" not in u and not u.get("most") and not (u["klasa"] == "service" and ln.length < 30.0):
+            g = DK.jezdnia(ln, u["klasa"], szer[u["klasa"]], PRZEKROJE)[0]
         if MOST_B[0] is not None and u["osm"] in MOST_B[0]["ids"]: continue          # 2.12: most_bernardynski.py
         if u.get("most") and POLE[0] is not None and ln.length < 8.0 and float(POLE[0](ln.centroid.x, ln.centroid.y)[0]) < -.5:
             TRAPY.append(list(ln.coords)); continue                       # 2.12: trap na barkę (nie most na +0,17 — „szary mur”)
@@ -499,9 +505,10 @@ def teren(d, bud, W):
             if u["klasa"] == "service" and not u.get("nazwa") and len(u["linia"]) > 1 and LineString(u["linia"]).distance(unary_union(PARK_O)) < 2.5:
                 PARK_O.append(LineString(u["linia"]).buffer(szer["service"] / 2, cap_style=2, join_style=1))
     piesze += d.get("fartuchy", [])                       # utwardzenia wokół zabytków (Opera Nova: płyty dookoła kręgów, m44)
-    JEZ = unary_union(jezd).intersection(OKNO).difference(W)
+    # łuki krawężników na narożach skrzyżowań (17:49: „drogi zamiast zaokrąglone są kwadratowe”); jezdnia nigdy w domu
+    JEZ = DK.zaokraglij(unary_union(jezd)).intersection(OKNO).difference(W).difference(bud)
     PLAC = unary_union(place).intersection(OKNO).difference(W).difference(bud)
-    CHOD = unary_union(piesze + [bud.buffer(2.2, join_style=2), JEZ.buffer(2.6, join_style=2)]).intersection(OKNO).difference(JEZ).difference(W).difference(bud).difference(PLAC)
+    CHOD = unary_union(piesze + [bud.buffer(2.2, join_style=2), JEZ.buffer(2.6, 16, join_style=1)]).intersection(OKNO).difference(JEZ).difference(W).difference(bud).difference(PLAC)
     NABRZEZE = W.buffer(3.0, join_style=2).difference(W).intersection(OKNO).difference(bud)
     # 9.12: deptak Długiej (OSM pedestrian area, IMG_3080–3098): na całej szerokości kostka granitowa w poziomie jezdni
     # (bez krawężników w środku deptaka), przy domach pas szarych płyt 2 m — nie jedna jasna płyta przez całą ulicę
