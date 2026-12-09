@@ -62,6 +62,33 @@ def image(name, colour):
 mats = {}
 
 
+def plomien_obraz(t=3.7, faza=5.3):
+    """Braxhorn/Ognisko (ChampionsOgnisko.shader) at one moment, the same formulas: RGB the flame's colour, A its strength."""
+    import numpy as np
+    W, Hh = 256, 320
+    u = (np.arange(W) + .5) / W; v = (np.arange(Hh) + .5) / Hh
+    U, V = np.meshgrid(u, v[::-1])
+    def Hs(x, y): return np.modf(np.sin(x * 127.1 + y * 311.7) * 43758.5453)[0] % 1.0
+    def N(x, y):
+        i, j = np.floor(x), np.floor(y); f, g = x - i, y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g)
+        a = Hs(i, j) + (Hs(i + 1, j) - Hs(i, j)) * f; b = Hs(i, j + 1) + (Hs(i + 1, j + 1) - Hs(i, j + 1)) * f
+        return a + (b - a) * g
+    def F(x, y): return .5 * N(x, y) + .25 * N(x * 2.03, y * 2.03) + .125 * N(x * 4.01, y * 4.01)
+    n = F(U * 3.0 + faza, V * 2.2 - t * 1.9)
+    x = (U - .5) * 2.0 + (n - .45) * .55 * V
+    szer = .85 + (.05 - .85) * V ** .8
+    ksz = np.clip(1.0 - np.abs(x) / np.maximum(szer, .001), 0, 1)
+    pl = np.clip(ksz * 1.6 - V * .9 + (n - .45) * 1.1, 0, 1) * np.clip(V / .06, 0, 1) ** 2 * (3 - 2 * np.clip(V / .06, 0, 1))
+    def ss(a, b, z): z = np.clip((z - a) / (b - a), 0, 1); return z * z * (3 - 2 * z)
+    k1 = ss(.05, .45, pl)[..., None]; k2 = ss(.55, .95, pl)[..., None]
+    kol = np.array([.55, .06, 0.]) * (1 - k1) + np.array([1., .42, .05]) * k1
+    kol = kol * (1 - k2) + np.array([1., .86, .45]) * k2
+    rgba = np.concatenate([np.clip(kol, 0, 1), pl[..., None]], -1)
+    img = bpy.data.images.new('plomien ogniska', W, Hh, alpha=True)
+    img.pixels = rgba[::-1].reshape(-1).tolist()                       # Blender's rows from the bottom
+    return img
+
+
 def material(m):
     key = m['name']
     if key in mats:
@@ -74,7 +101,7 @@ def material(m):
     bsdf.inputs['Base Color'].default_value = (min(c[0], 1), min(c[1], 1), min(c[2], 1), 1)
     bsdf.inputs['Roughness'].default_value = m['roughness']
     bsdf.inputs['Metallic'].default_value = m['metallic']
-    slug = m['slug']
+    slug = m['slug'] or ''                                                 # a plain colour (Surface) has none
     if slug in ('@ekran', '@led', '@telebim'):                             # the TOP 10 board's screen: the page painted (it shines);
         # '@led': a 192 x 96 LED picture (PODGLAD_LED), each a square as the game's point filter; '@telebim': the live screens'
         # picture (PODGLAD_TELEBIM: rendered from a track camera's place)
@@ -99,6 +126,19 @@ def material(m):
         cut = nt.nodes.new('ShaderNodeMath'); cut.operation = 'GREATER_THAN'; cut.inputs[1].default_value = .5
         nt.links.new(t.outputs['Alpha'], cut.inputs[0]); nt.links.new(cut.outputs['Value'], bsdf.inputs['Alpha'])
         bsdf.inputs['Roughness'].default_value = 1.0
+        mats[key] = mat
+        return mat
+    if slug == '@shader:Braxhorn/Ognisko':                                # 9.12 the beach fire's flames: the game's shader worked out
+        # here (plomien_obraz: the same formulas at one moment) as a picture - its colour glowing, its strength as alpha (added light)
+        img = plomien_obraz()
+        tc = nt.nodes.new('ShaderNodeTexCoord'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
+        nt.links.new(tc.outputs['UV'], t.inputs['Vector'])
+        nt.nodes.remove(bsdf)
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = 9.0
+        nt.links.new(t.outputs['Color'], em.inputs['Color'])
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mix = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(t.outputs['Alpha'], mix.inputs['Fac']); nt.links.new(tr.outputs['BSDF'], mix.inputs[1]); nt.links.new(em.outputs['Emission'], mix.inputs[2])
+        nt.links.new(mix.outputs['Shader'], nt.nodes['Material Output'].inputs['Surface'])
         mats[key] = mat
         return mat
     if slug.startswith('@obraz:'):                                         # a picture on its own UVs (the tape's red / white
@@ -301,6 +341,14 @@ for v in json.loads(Path(viewsf).read_text()):
             bs = mat.node_tree.nodes.get('Principled BSDF')
             if bs:
                 bs.inputs['Emission Color'].default_value = (1, .95, .86, 1); bs.inputs['Emission Strength'].default_value = 25.0 if night else 0.0
+    # 9.12 the beach fire: its flames only at night (BraxChampionsLatarnie), its coals glowing then
+    for ob in scene.objects:
+        if ob.type == 'MESH' and ob.active_material and ob.active_material.name.startswith('plaża ognisko płomień'): ob.hide_render = not night
+    for mat in bpy.data.materials:
+        if mat.name.startswith('plaza_ognisko_zar') and mat.node_tree:
+            bs = mat.node_tree.nodes.get('Principled BSDF')
+            if bs:
+                bs.inputs['Emission Color'].default_value = (1, .34, .07, 1); bs.inputs['Emission Strength'].default_value = 14.0 if night else 0.0
     # "pora": "zlota" - the owner's picture's light: a low warm sun from the front-left, the sky going gold
     # "zlota_bok": the same low warm sun from the south-west, on the long south side
     zlota = v.get('pora') in ('zlota', 'zlota_bok')

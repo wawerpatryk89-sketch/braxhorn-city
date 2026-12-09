@@ -150,8 +150,10 @@ namespace UnityEngine
         public string slug; public float tile = 1f; public Color color = Color.white, emission = new Color(0, 0, 0); public bool transparent;
         public float roughness = .7f, metallic;
         public Material() { } public Material(Material m) { name = m.name; slug = m.slug; tile = m.tile; color = m.color; emission = m.emission; transparent = m.transparent; }
+        public Material(Shader s) { slug = "@shader:" + s.name; transparent = true; }   // 9.12 a game shader of its own (the beach fire's flames)
         public void SetColor(string n, Color c) { if (n == "_Color") color = c; } public void SetFloat(string n, float v) { } public void SetVector(string n, Vector4 v) { }
     }
+    public class Shader : Object { public static Shader Find(string n) => new Shader { name = n }; }
     public class Component : Object { public GameObject gameObject; public Transform transform => gameObject.transform; }
     public class Behaviour : Component { public bool enabled = true; }
     public class MonoBehaviour : Behaviour { }

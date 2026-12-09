@@ -89,6 +89,15 @@ public sealed class BraxChampionsMeshBatch
         p.t.Add(i); p.t.Add(i + 1); p.t.Add(i + 2);
     }
 
+    /// <summary>9.12 a shape of its own, smooth (the beach fire's stones): per corner its point, normal and UV; t three corners per
+    /// triangle, front clockwise seen from outside (Unity winding).</summary>
+    public void Siatka(Material m, IList<Vector3> v, IList<Vector3> n, IList<Vector2> uv, IList<int> t)
+    {
+        var p = Of(m); int b0 = p.v.Count;
+        for (int i = 0; i < v.Count; i++) { p.v.Add(v[i]); p.n.Add(n[i]); p.uv.Add(uv[i]); }
+        for (int i = 0; i < t.Count; i++) p.t.Add(b0 + t[i]);
+    }
+
     public void Triangle(Material m, Vector3 a, Vector3 b, Vector3 c)
     {
         var p = Of(m); int i = p.v.Count;

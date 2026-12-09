@@ -25,6 +25,7 @@ public static class ShimExt
 {
     public static void Normalize(ref this Vector3 v) { v = v.normalized; }
     public static T[] GetComponentsInChildren<T>(this Component c, bool i = false) where T : Component => c.gameObject.GetComponentsInChildren<T>(i);
+    public static void SetActive(this GameObject g, bool a) { }                // 9.12 the preview keeps everything (the views choose)
 }
 public static class Shim
 {
@@ -35,7 +36,8 @@ public static class BraxClaudeOsiedle { public static float K => 2.33f / 1.80f; 
 public static class BraxBuildQuality { public static void Warn(string s) => Console.Error.WriteLine("QUALITY " + s); }
 public class BraxSeat : MonoBehaviour { public string label = "SOFA"; public bool lie; public float surfaceY; }
 public class BraxDrzwiAutomatyczne : MonoBehaviour { public Transform skrzydloL, skrzydloP; public float przesuw = 1f, zasieg = 2.6f; public string nazwa = ""; }
-public class BraxChampionsLatarnie : MonoBehaviour { }
+public class BraxChampionsLatarnie : MonoBehaviour { public Material dzien, noc; public Renderer[] klosze; }
+public class BraxChampionsOgniskoMigotanie : MonoBehaviour { public float moc, zasieg; }
 public static class BraxChampionsRealSize { public static float Scale(string p) => 1f; }
 public static class BraxChampionsArenaArrival { public const string PremiumShrubSourcePath = "Assets/Source/CityRebuild/landscape/park_shrub.glb"; }
 public static class BraxChampionsLatarnieBudowa
@@ -206,6 +208,8 @@ namespace UnityEditor
             if (typeof(T) == typeof(Material) && path.EndsWith("/Materials/grass.mat")) return new Material { name = "grass", slug = "sparse_grass", tile = 2.0f, color = new Color(.78f, .98f, .62f) } as T;
             return null;
         }
+        public static bool DeleteAsset(string path) => true;                 // 9.12 the beach fire's flame material
+        public static void CreateAsset(UnityEngine.Object o, string path) { }
     }
     public static class PrefabUtility
     {
@@ -228,6 +232,12 @@ public sealed class BraxChampionsMeshBatch
     }
     public int Triangles { get { int n = 0; foreach (var p in parts.Values) n += p.t.Count / 3; return n; } }
     public bool Empty { get { foreach (var p in parts.Values) if (p.t.Count > 0) return false; return true; } }
+    public void Siatka(Material m, IList<Vector3> v, IList<Vector3> n, IList<Vector2> uv, IList<int> t)   // 9.12 as the game's
+    {
+        var p = Of(m); int b0 = p.v.Count;
+        for (int i = 0; i < v.Count; i++) { p.v.Add(v[i]); p.n.Add(n[i]); p.uv.Add(uv[i]); }
+        for (int i = 0; i < t.Count; i++) p.t.Add(b0 + t[i]);
+    }
     static Vector2 Planar(Vector3 p, Vector3 n)
     {
         float ax = Mathf.Abs(n.x), ay = Mathf.Abs(n.y), az = Mathf.Abs(n.z);

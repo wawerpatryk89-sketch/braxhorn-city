@@ -1,0 +1,100 @@
+"""MIASTO MISTRZÓW — ognisko na zachodnim końcu plaży (właściciel 9.12.2026: z listy dla zachodniej plaży wybrał tylko
+„Ognisko z kłodami”; karta: „Krąg z kamieni, kłody do siedzenia, ogień wieczorem”). Bez siatkówki, bez lamp."""
+import math
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ED = ROOT / "unity-city/Assets/Editor/Mistrzowie"
+RT = ROOT / "unity-city/Assets/Mistrzowie"
+OG = (ED / "BraxChampionsOgnisko.cs").read_text(encoding="utf-8")
+PLAZA = (ED / "BraxChampionsBeachFurnishings.cs").read_text(encoding="utf-8")
+SHADER = (RT / "ChampionsOgnisko.shader").read_text(encoding="utf-8")
+MIG = (RT / "BraxChampionsOgniskoMigotanie.cs").read_text(encoding="utf-8")
+PB = ROOT / "unity-tools/mistrzowie/podglad_budynek"
+
+
+def stala(nazwa):
+    return float(re.search(r"\b" + nazwa + r" = (-?[\d.]+)f", OG).group(1))
+
+
+def brzeg(x):
+    s = lambda t: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, t)))
+    blend = s((x - 50) / 37) * s((700 - x) / 49)
+    glebiej = -231 + 5 * math.sin(x * .013 + .4) + 2.4 * math.sin(x * .034 + 1.1)
+    return -163 + (glebiej + 163) * blend
+
+
+class Miejsce(unittest.TestCase):
+    def test_zachodni_koniec_plazy(self):
+        x, z = stala("X"), stala("Z")
+        self.assertLess(x, 121 - 25)                                    # well before the first public loungers (x 121)
+        self.assertGreater(x, 60)
+        self.assertLess(z, -161 - 20)                                   # 20 m and more past the promenade's edge
+        self.assertGreater(z, brzeg(x) + 25)                            # 25 m and more from the water
+        self.assertIn("BraxChampionsOgnisko.Zbuduj(root);", PLAZA)
+        self.assertLess(PLAZA.index("SwimBuoys(root);"), PLAZA.index("BraxChampionsOgnisko.Zbuduj(root);"))
+        self.assertIn("static float Y(float x, float z) => BraxChampionsBeachFurnishings.SandY(x, z);", OG)
+
+    def test_tylko_ognisko(self):
+        self.assertNotRegex(OG, r"static void (Siatk|Boisk|Lamp)")                   # no court, no lamp posts (his pick)
+        self.assertEqual(OG.count("BraxChampionsLatarnieBudowa.Swiatlo("), 1)             # only the fire's own light
+
+
+class Czesci(unittest.TestCase):
+    def test_krag_kamieni_i_kody(self):
+        self.assertIn("public const int Kamieni = 15, Klod = 4;", OG)
+        self.assertIn('"plaza_ognisko_kamien", "rock_boulder_dry"', OG)
+        self.assertIn('"plaza_ognisko_kloda", "pine_bark"', OG)
+        self.assertIn("b.Siatka(mat, v, n, uv, t);", OG)                                   # each stone its own, smooth
+        self.assertIn("Ikosfera(v, t, 2);", OG)
+        prep = (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8")
+        for slug in ("rock_boulder_dry", "pine_bark", "concrete_floor_02"):
+            self.assertIn("'" + slug + "'", prep)
+
+    def test_klody_do_siedzenia(self):
+        self.assertIn('var s = g.AddComponent<BraxSeat>(); s.label = "KŁODA"; s.surfaceY = p.y * K;', OG)
+        self.assertIn("Quaternion.LookRotation(doOgnia, Vector3.up)", OG)                   # facing the fire
+        self.assertIn('BraxChampionsMeshBatch.Collider(kolizje, "kłoda przy ognisku " + k, c, new Vector3(L, 2f * r, 2f * r), yaw);', OG)
+        self.assertIn("foreach (float u in new[] { -.5f, .5f })", OG)                     # two to a log
+
+    def test_noca_ogien(self):
+        # the flames, the light and the glowing coals switched as the city's lamps (BraxChampionsLatarnie)
+        self.assertIn("pt.gameObject.SetActive(false); nocne.Add(pt.gameObject);", OG)
+        self.assertIn("nocne.Add(swiatlo);", OG)
+        self.assertIn("grupa.dzien = zarDzien; grupa.noc = zarNoc;", OG)
+        self.assertIn("swiatlo.AddComponent<BraxChampionsOgniskoMigotanie>()", OG)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PLAZA_OGNISKO', OG)
+        self.assertIn('public const string ShaderOgnia = "Braxhorn/Ognisko";', OG)
+
+    def test_shader_ognia(self):
+        self.assertIn('Shader "Braxhorn/Ognisko"', SHADER)
+        for s in ("Blend One One", "ZWrite Off", "Cull Off", '"Queue"="Transparent"', "_Time.y"):
+            self.assertIn(s, SHADER)
+        self.assertNotIn("sampler2D", SHADER)                                              # no picture: worked out in the shader
+        self.assertRegex((RT / "ChampionsOgnisko.shader.meta").read_text(), r"guid: [0-9a-f]{32}\nShaderImporter:")
+
+    def test_migotanie(self):
+        self.assertIn("public sealed class BraxChampionsOgniskoMigotanie : MonoBehaviour", MIG)
+        self.assertIn("swiatlo.intensity = moc * (.72f + .5f * n);", MIG)
+        for f in (RT / "BraxChampionsOgniskoMigotanie.cs.meta", ED / "BraxChampionsOgnisko.cs.meta"):
+            self.assertRegex(f.read_text(), r"guid: [0-9a-f]{32}\nMonoImporter:")
+
+
+class Podglad(unittest.TestCase):
+    def test_ten_sam_kod(self):
+        proj = (PB / "budynek.csproj").read_text()
+        self.assertIn("BraxChampionsOgnisko.cs", proj); self.assertIn("KontekstPlazy.cs", proj)
+        self.assertIn('scena == "ognisko"', (PB / "Program.cs").read_text())
+        ctx = (PB / "KontekstPlazy.cs").read_text()
+        for linia in ("float blend=S((x-50f)/37f)*S((700f-x)/49f);", "float t=Mathf.Clamp01((-161f-z)/(-161f-s));",
+                      "return .16f-2.26f*Mathf.Pow(t,1.32f)"):
+            self.assertIn(linia, PLAZA); self.assertIn(linia, ctx)                          # copied line for line
+        rb = (PB / "render_blender.py").read_text()
+        self.assertIn("if slug == '@shader:Braxhorn/Ognisko':", rb)
+        self.assertIn("def plomien_obraz(", rb)
+
+
+if __name__ == "__main__":
+    unittest.main()
