@@ -114,6 +114,15 @@ MODELS = {
         'textures/concrete_road_barrier_02_nor_gl_1k.jpg': (923479, '473dc2f984640804503c500ccf677ae4'),
         'textures/concrete_road_barrier_02_diff_1k.jpg': (741673, 'f2f6eea94258691bc344441b9e6a15fc'),
     }),
+    # 9.12 the marina's rental of jet skis and boats (owner: "Wypożyczalnie skuterów wodnych i łodzi masz zrobić", both in the
+    # marina): the life jackets on its wall - pinned 9.12 from api.polyhaven.com.
+    'life_jacket': ('1k', {
+        'life_jacket_1k.gltf': (2754, '4ba5140257f72fed2a4acc1a8dd4f059'),
+        'textures/life_jacket_nor_gl_1k.jpg': (770170, '4615baf1dd3b7856500dd53a6fc7e3a1'),
+        'textures/life_jacket_diff_1k.jpg': (602199, 'd400d0e11b8bd1e7b361517dbe7231b8'),
+        'textures/life_jacket_arm_1k.jpg': (695651, '599f23c71c77496d5daabe4629e56866'),
+        'life_jacket.bin': (254896, 'f66dcdea0b005218d1b7e9595a95ff26'),
+    }),
 }
 
 

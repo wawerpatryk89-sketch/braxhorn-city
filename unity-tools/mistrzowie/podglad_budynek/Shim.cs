@@ -54,7 +54,8 @@ public static class BraxChampionsLatarnieBudowa
 }
 public static class BraxChampionsHarbour
 {
-    public static Material Steel, Graphite, Led, SignFace, SignDark;
+    public static Material Steel, Graphite, Led, SignFace, SignDark, Rubber;
+    public const float PontoonY = -1.08f, SkiPontoonY = -1.37f, QuayY = .16f;       // 9.12 as the game's (the marina's rental)
     public static Material Surface(string id, Color c, float r, float m, Color? e = null, bool t = false)
         => new Material { name = id, color = c, roughness = r, metallic = m, emission = e ?? new Color(0, 0, 0), transparent = t };
     public static void Materials()
@@ -64,6 +65,7 @@ public static class BraxChampionsHarbour
         Led = Surface("warm_led", new Color(1f, .92f, .78f), .3f, 0f, new Color(1.15f, .94f, .66f));
         SignFace = Surface("sign_letters_brushed_stainless", new Color(.90f, .91f, .92f), .24f, .80f, new Color(.34f, .32f, .28f));
         SignDark = Surface("sign_letter_returns_graphite", new Color(.08f, .085f, .09f), .38f, .55f);
+        Rubber = Surface("black_marine_rubber", new Color(.05f, .055f, .06f), .86f, 0f);
     }
 }
 public static class BraxChampionsFoundation

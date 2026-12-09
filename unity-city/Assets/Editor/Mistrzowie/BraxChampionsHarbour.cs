@@ -953,6 +953,8 @@ public static class BraxChampionsHarbour
         // Railings: the promenade quay edge (glass balustrade with openings at every gate), gangway handrails,
         // the jetski ramp and the heads of the fixed quays.
         BraxChampionsFoundation.Optional("barierki promenady i pomostów",()=>BraxChampionsHarbourSafety.Generate(root,piers,openings??new BraxChampionsFoundation.Opening[0]));
+        // 9.12 (owner: "Wypożyczalnie skuterów wodnych i łodzi masz zrobić", "Oba w marinie"): the floating rental office
+        BraxChampionsFoundation.Optional("wypożyczalnia skuterów i łodzi",()=>BraxChampionsWypozyczalnia.Zbuduj(root));
         AssetDatabase.SaveAssets();
         Debug.Log("CHAMPIONS_PORT_10_11 yacht=15 motorboat=10 jetski=10 ferryBerths=1 cruiseBerths=2 boats="+placed
             +" signs3D="+SignsPlaced+" signsMissing="+SignsMissing+" textMeshLabels=0 originalGLBs yachtLength="+YachtLength
