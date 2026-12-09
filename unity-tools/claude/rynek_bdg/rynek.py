@@ -505,8 +505,13 @@ def teren(d, bud, W):
     NABRZEZE = W.buffer(3.0, join_style=2).difference(W).intersection(OKNO).difference(bud)
     # 9.12: deptak Długiej (OSM pedestrian area, IMG_3080–3098): na całej szerokości kostka granitowa w poziomie jezdni
     # (bez krawężników w środku deptaka), przy domach pas szarych płyt 2 m — nie jedna jasna płyta przez całą ulicę
+    # cała zachodnia Długa (Jana Kazimierza – Podwale, IMG_3080–3082) to jedna płaszczyzna: kostka od lica do lica, bez
+    # krawężników — w OSM deptak to tylko pas przy północnych domach, jezdnia i chodniki osobno
+    KOR_ = box(-160.0, -425.0, -44.0, -345.0)
+    DEPTAK += [LineString(u["linia"]).buffer(9.0, cap_style=2).intersection(KOR_) for u in d["ulice"]
+               if u.get("nazwa") == "Długa" and len(u["linia"]) > 1 and LineString(u["linia"]).intersects(KOR_)] if DEPTAK else []
     DEP = unary_union(DEPTAK).intersection(OKNO).difference(W).difference(bud) if DEPTAK else Polygon()
-    if not DEP.is_empty: PLAC = PLAC.difference(DEP)
+    if not DEP.is_empty: PLAC = PLAC.difference(DEP); CHOD = CHOD.difference(DEP)
     TRAWA = OKNO.difference(unary_union([JEZ, PLAC, CHOD, W, bud, NABRZEZE, DEP]))
     # w śródmieściu wąskie i małe skrawki zieleni między chodnikiem a jezdnią to w rzeczywistości chodnik (zdjęcia Focha, Gdańska)
     skrawki = [q for q in getattr(TRAWA, "geoms", [TRAWA]) if q.geom_type == "Polygon" and (q.area < 150 or q.area / max(q.length, 1e-6) < 2.0)]
@@ -711,7 +716,7 @@ def teren(d, bud, W):
                     S.box("teren", "latarnia_czarna", e + UP * 1.0 - n * .03 - t * .01, t, UP, n, Lc + .02, .05, .06)
                     for k_ in np.arange(0, Lc, 2.4):
                         S.box("teren", "latarnia_czarna", e + t * k_ - t * .04 - n * .04, t, UP, n, .08, 1.06, .08)
-    return S, {"jezdnie": round(JEZ.area), "rynek": round(PLAC.area), "chodniki": round(CHOD.area), "trawa": round(TRAWA.area), "woda": round(W.area)}, mosty, (PLAC.union(PAS).union(DEP), CHOD, NABRZEZE)   # deptak Długiej: latarnie i ławki jak na placu
+    return S, {"jezdnie": round(JEZ.area), "rynek": round(PLAC.area), "chodniki": round(CHOD.area), "trawa": round(TRAWA.area), "woda": round(W.area)}, mosty, (PLAC.union(PAS), CHOD.union(DEP), NABRZEZE)   # deptak Długiej: latarnie jak na chodniku (bez ogródków placu)
 
 
 SPICHLERNA_BAL = Polygon()    # 2.12 (IMG_2943–2962): taras z tralkami i schody buduje spichlerna.py, nabrzeże dolne bez balustrady
