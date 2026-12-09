@@ -311,12 +311,18 @@ DLUGA = {
     # Długa 55 (IMG_3087–3088): różowobeżowa, 3 kond., lukarny z daszkami, parter z ciemnego granitu
     "w139614931": dict(kond=3, h_kond=3.5, parter=4.2, tynk="dl_55", parter_mat="dl_55_parter", witryny=True, ozdoby=None,
                        dach="kamienica", dach_mat="dachowka", spadek=40, lukarny=True, kominy=True, zr="Długa 55 wg IMG_3087/3088"),
-    # Długa 57 i sąsiad bez numeru (IMG_3087, 3088, 3090, 3094): nowy wąski blok z jasnej cegły, 6 kond., wysokie ciemne okna,
-    # górna kondygnacja w szarej blasze, płaski dach
-    "w139614968": dict(kond=6, h_kond=3.0, parter=3.8, tynk="dl_57", parter_mat=None, witryny=True, ozdoby=None,
-                       okna=(2.4, 1.5, 2.3, .5), dach="plaski", attyka=.6, zr="Długa 57 (nowy blok) wg IMG_3087/3090/3094"),
-    "w139614982": dict(kond=6, h_kond=3.0, parter=3.8, tynk="dl_57", parter_mat=None, witryny=True, ozdoby=None,
-                       okna=(2.4, 1.5, 2.3, .5), dach="plaski", attyka=.6, zr="Długa 57 (nowy blok) wg IMG_3087/3090/3094"),
+    # Długa 57 i sąsiad bez numeru (IMG_3087, 3088, 3090, 3094; 9.12 19:17 właściciel na IMG_3103: „to też trzeba zmienić”):
+    # nowy blok z apartamentami — jasne beżowe pilastry między dużymi ciemnymi szybami (okna od stropu do stropu), parter
+    # z witrynami w grafitowym pasie, ostatnia kondygnacja w grafitowych płytach z mniejszymi oknami, płaski dach;
+    # napis apartamentów na górze pominięty (bez nazw firm)
+    "w139614968": dict(kond=6, h_kond=3.0, parter=3.8, tynk="k3_kamien", parter_mat="k3_grafit", witryny=True, ozdoby=None,
+                       okna=(2.9, 2.0, 2.3, .4), dach="plaski", attyka=.5, gora_mat="k3_grafit", gora_okna=(1.6, 1.6),
+                       rama_mat="k3_rama", osc_mat="k3_kamien", lukarny=False, kominy=False, gzymsy=False,
+                       zr="Długa 57 (blok z apartamentami) wg IMG_3087/3090/3094/3103"),
+    "w139614982": dict(kond=6, h_kond=3.0, parter=3.8, tynk="k3_kamien", parter_mat="k3_grafit", witryny=True, ozdoby=None,
+                       okna=(2.9, 2.0, 2.3, .4), dach="plaski", attyka=.5, gora_mat="k3_grafit", gora_okna=(1.6, 1.6),
+                       rama_mat="k3_rama", osc_mat="k3_kamien", lukarny=False, kominy=False, gzymsy=False,
+                       zr="Długa 57 (blok z apartamentami) wg IMG_3087/3090/3094/3103"),
     # pierzeja południowa za Jana Kazimierza (wycinek OSM z 7.12)
     # Długa 52 = Jana Kazimierza 5 (IMG_3065–3067, 3083, 3085): sąd administracyjny, narożnik, jasnoszary, 4 kond., gładkie
     # okna w białych obramieniach, szary parter

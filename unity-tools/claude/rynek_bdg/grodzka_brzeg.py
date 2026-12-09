@@ -705,6 +705,20 @@ def _polszer(L, y):
     return a * math.sqrt(max(0.0, 1 - f * f))
 
 
+def _tafle(S, g, F, obszar, ub, yb, k_nr):
+    """Tafle szkła ściany osłonowej: komórki siatki (granice słupków ub, rygli yb) przycięte do obszaru; każda tafla to
+    szyba okna miasta (materiał okno: odbicie nieba wg Fresnela, biuro za szybą). Zwraca (k_nr, suma tafli)."""
+    from zabytki import szyba
+    taf = []
+    for u0, u1 in zip(ub, ub[1:]):
+        for y0, y1 in zip(yb, yb[1:]):
+            q = box(u0, y0, u1, y1).intersection(obszar)
+            for c in ([q] if q.geom_type == "Polygon" else [p for p in getattr(q, "geoms", []) if p.geom_type == "Polygon"]):
+                if c.area < .15: continue
+                szyba(S, g, F.o, F.t, F.n, c, .03, k_nr); k_nr += 1; taf.append(c)
+    return k_nr, (unary_union(taf) if taf else Polygon())
+
+
 def spichrze(S, g, P, k_nr):
     """Nowe Spichrze w układzie NS, y = 0 na pomoście (IMG_2971–2979)."""
     for rodz, (u0, u1, Vd) in NS_SKRZ.items():
@@ -723,7 +737,11 @@ def spichrze(S, g, P, k_nr):
             F.relief("gb_zaluzje", cok, .03)
             F.relief("gb_kamien", box(0, -1.0, Lw, .45), .06)
             if szklo:
-                F.tri(mat, prof.difference(cok))
+                # 9.12 19:22 (właściciel, IMG_4250–4254: „złe szkło”): tafle jak okna miasta — odbicie nieba (Fresnel)
+                # i biuro za szybą, każda tafla osobno w siatce słupków; tło między taflami w kolorze ram
+                ub_ = [0.0] + list(np.arange(1.5, Lw - .5, 1.52)) + [Lw]
+                k_nr, taf_ = _tafle(S, g, F, prof.buffer(-.3).difference(cok), ub_, [2.3 + 1.2 * k for k in range(17)], k_nr)
+                F.tri(rama, prof.difference(cok).difference(taf_))
                 for u in np.arange(1.5, Lw - .5, 1.52):
                     q = box(u - .06, 2.3, u + .06, 30).intersection(prof.buffer(-.3))
                     if not q.is_empty: F.relief(rama, q, .06)
@@ -754,7 +772,10 @@ def spichrze(S, g, P, k_nr):
                     vd = 13.6; ud = vd if abs(uv_ns(*F.P(vd, 0, 0)[[0, 2]])[1] - 13.6) < .5 else F.L - vd
                     yd = H_GORA - H_BUL
                     otw = [box(ud - 1.1, yd, ud + 1.1, yd + 2.6)]
-                F.sciana("gb_szklo", 2.3, NS_HW, otw)
+                ub_ = list(np.arange(0, F.L + .01, 1.52)) + ([F.L] if F.L % 1.52 > .2 else [])
+                k_nr, taf_ = _tafle(S, g, F, box(0, 2.3, F.L, NS_HW).difference(unary_union(otw).buffer(.1) if otw else Polygon()),
+                                    ub_, [2.3 + 1.2 * k for k in range(10)], k_nr)
+                F.sciana(rama, 2.3, NS_HW, otw + [taf_])
                 F.relief("gb_zaluzje", cok.difference(unary_union(otw).buffer(.02) if otw else Polygon()), .03)
                 F.relief("gb_kamien", box(0, -1.0, F.L, .45), .06)
                 for u in np.arange(0, F.L + .01, 1.52):
@@ -788,6 +809,12 @@ def spichrze(S, g, P, k_nr):
         ar = [(u0 + a + a * math.cos(t), NS_HW + b * math.sin(t), t) for t in np.linspace(math.pi, 0, 17)]
         for (ua, ya, ta), (ub, yb, tb) in zip(ar, ar[1:]):
             tm = (ta + tb) / 2; nn = nrm(T3 * (math.cos(tm) / a) + UP * (math.sin(tm) / b))
+            if szklo:                                                   # sklepienie: tafle po 1,25 m jak okna (odbija niebo)
+                vs_ = list(np.arange(0, Vd, 1.25)) + [Vd]
+                for v0_, v1_ in zip(vs_, vs_[1:]):
+                    S.quad(g, "okno", P3(ua, v0_, ya), P3(ub, v0_, yb), P3(ub, v1_, yb), P3(ua, v1_, ya), kier=nn,
+                           uv1=[(.1 + k_nr, 0), (.9 + k_nr, 0), (.9 + k_nr, 1), (.1 + k_nr, 1)]); k_nr += 1
+                continue
             S.quad(g, mat, P3(ua, 0, ya), P3(ub, 0, yb), P3(ub, Vd, yb), P3(ua, Vd, ya), kier=nn)
         for (ua, ya, ta) in ar[1:-1]:                                   # żebra podłużne
             nn = nrm(T3 * (math.cos(ta) / a) + UP * (math.sin(ta) / b))

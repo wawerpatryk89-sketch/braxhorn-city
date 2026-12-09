@@ -168,8 +168,16 @@ def zbuduj(poly, sp, nazwa="budynek"):
             elif sp.get("parter_mat") and pub and udz_slepe < .5 and p0 - cok > 1.0:   # boniowany parter od ulicy
                 hp = p0 - cok - .1
                 sciana(nazwa, sp["parter_mat"], a + UP * cok, t, n, L, hp, [o_ for o_ in gora if o_[3] <= hp + 1e-6], (L, hp))
-                sciana(nazwa, sp["tynk"], a + UP * (cok + hp), t, n, L, H + att - cok - hp,
-                       [(u0, u1, v0 - hp, v1 - hp, r, pp) for (u0, u1, v0, v1, r, pp) in gora if v0 >= hp - 1e-6], (L, H + att))
+                # 9.12 (Długa 57, IMG_3103): parter w innym materiale ORAZ ostatnia kondygnacja w innym materiale
+                hg = p0 + (kond - 2) * hk - cok if (sp.get("gora_mat") and kond >= 2 and not (sp.get("gora_bez_frontu") and czy_front)) else None
+                if hg is not None and hg > hp + .5:
+                    sciana(nazwa, sp["tynk"], a + UP * (cok + hp), t, n, L, hg - hp,
+                           [(u0, u1, v0 - hp, v1 - hp, r, pp) for (u0, u1, v0, v1, r, pp) in gora if v0 >= hp - 1e-6 and v1 <= hg + 1e-6], (L, H + att))
+                    sciana(nazwa, sp["gora_mat"], a + UP * (cok + hg), t, n, L, H + att - cok - hg,
+                           [(u0, u1, v0 - hg, v1 - hg, r, pp) for (u0, u1, v0, v1, r, pp) in gora if v0 >= hg - 1e-6], (L, H + att))
+                else:
+                    sciana(nazwa, sp["tynk"], a + UP * (cok + hp), t, n, L, H + att - cok - hp,
+                           [(u0, u1, v0 - hp, v1 - hp, r, pp) for (u0, u1, v0, v1, r, pp) in gora if v0 >= hp - 1e-6], (L, H + att))
             elif sp.get("gora_mat") and kond >= 2 and not (sp.get("gora_bez_frontu") and czy_front):   # 30.11 (szpital, o45/o95): ostatnia kondygnacja w innym materiale
                 hg = p0 + (kond - 2) * hk - cok
                 sciana(nazwa, sp["tynk"], a + UP * cok, t, n, L, hg, [o_ for o_ in gora if o_[3] <= hg + 1e-6], (L, H + att))

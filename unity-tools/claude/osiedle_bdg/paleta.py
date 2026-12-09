@@ -497,7 +497,7 @@ P["gb_lupek"] = {"tex": "roof_slates_02", "m": 2.0, "kol": [78, 82, 88], "szorst
 # 7.12 (właściciel: „szkło musi być takie same jak tam jest”; Street View z mostu IV 2023): szkło przydymione, ciemne (ściany na zdjęciu
 # 45/53/64 sRGB — widać ciemne wnętrze), gładkie, mocno odbijające (sklepienie jasne od nieba); było jasnoniebieskie [176,196,206]
 P["gb_szklo"] = {"tex": None, "kol": [44, 54, 62], "szorst": .05, "metal": .55}                       # Nowe Spichrze: szkło
-P["gb_rama_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [50, 54, 58], "szorst": .4, "metal": .5}  # ciemne ramy szkła (siatka)
+P["gb_rama_szkla"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [118, 122, 126], "szorst": .4, "metal": .5}  # 9.12 (IMG_4250–4254, V 2025): srebrnoszare słupki i rygle szkła
 P["gb_szklo_zadaszenie"] = {"tex": None, "kol": [170, 196, 204], "szorst": .05, "metal": .3, "przezr": .45}
 P["gb_alu"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [156, 160, 164], "szorst": .35, "metal": .55} # siatka fasady, obróbki łuku, balustrada pomostu
 P["gb_terakota"] = {"tex": "long_white_tiles", "m": 2.4, "kol": [176, 102, 86], "szorst": .8}         # płyty terakoty skrzydła wschodniego (7.12: odcień ze zdjęcia z mostu, było pomarańczowe [232,128,80])

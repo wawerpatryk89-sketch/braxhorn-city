@@ -1099,7 +1099,7 @@
   "k132": {
    "nazwa": "",
    "kond": 6,
-   "zrodlo": "Długa 57 (nowy blok) wg IMG_3087/3090/3094"
+   "zrodlo": "Długa 57 (blok z apartamentami) wg IMG_3087/3090/3094/3103"
   },
   "k133": {
    "nazwa": "Teofila Magdzińskiego 2",
@@ -1139,7 +1139,7 @@
   "k140": {
    "nazwa": "Apartamenty Sowa Bydgoszcz",
    "kond": 6,
-   "zrodlo": "Długa 57 (nowy blok) wg IMG_3087/3090/3094"
+   "zrodlo": "Długa 57 (blok z apartamentami) wg IMG_3087/3090/3094/3103"
   },
   "k141": {
    "nazwa": "Teofila Magdzińskiego 10",
@@ -2661,5 +2661,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2627601
+ "trojkatow": 2628962
 }
