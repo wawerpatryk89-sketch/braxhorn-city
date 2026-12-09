@@ -38,7 +38,24 @@ public class BraxSeat : MonoBehaviour { public string label = "SOFA"; public boo
 public class BraxDrzwiAutomatyczne : MonoBehaviour { public Transform skrzydloL, skrzydloP; public float przesuw = 1f, zasieg = 2.6f; public string nazwa = ""; }
 public class BraxChampionsLatarnie : MonoBehaviour { public Material dzien, noc; public Renderer[] klosze; }
 public class BraxChampionsOgniskoMigotanie : MonoBehaviour { public float moc, zasieg; }
-public static class BraxChampionsRealSize { public static float Scale(string p) => 1f; }
+public static class BraxChampionsRealSize { public static float Scale(string p) => p != null && p.Contains("sofa_02/") ? 1.22f : 1f; }   // as the game's
+// 9.12 the marina's rental office: the game's action point, the interior light's material settings, the BRAXHORN mark (1:1)
+public class BraxPunktAkcji : MonoBehaviour { public string id = "", etykieta = "AKCJA", odpowiedz = ""; public float promien = 1.7f; public Transform mowca; }
+public static class BraxChampionsInteriorLight { public const float Walls = .70f, Ceilings = .85f; public static void Apply(Material m, float a) { } public static void Facade(Material m) { } }
+public static class BraxChampionsKlubKladow
+{
+    internal static void Znak(BraxChampionsMeshBatch b, Material m, Vector3 c, float yaw, float w)
+    {
+        var q = Quaternion.Euler(0f, yaw, 0f); float s = w, t = .05f * w / .9f + .02f;
+        var pts = new[] { new Vector2(-.5f, 0f), new Vector2(-.17f, .34f), new Vector2(.0f, .16f), new Vector2(.14f, .3f), new Vector2(.5f, 0f) };
+        for (int i = 0; i < pts.Length - 1; i++)
+        {
+            Vector2 a = pts[i] * s, e = pts[i + 1] * s, d = e - a; float len = d.magnitude + t * .6f, ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            var mid = (a + e) * .5f;
+            b.Box(m, c + q * new Vector3(mid.x, mid.y, 0f), new Vector3(len, t, .03f), q * Quaternion.Euler(0f, 0f, ang));
+        }
+    }
+}
 public static class BraxChampionsArenaArrival { public const string PremiumShrubSourcePath = "Assets/Source/CityRebuild/landscape/park_shrub.glb"; }
 public static class BraxChampionsLatarnieBudowa
 {
@@ -193,6 +210,14 @@ public static class BraxKatalog
         c.m.Box(ekran, p + Vector3.up * yc + f * (.0105f / K), new Vector3(W, H, .001f), q);
         c.m.Box(alu, p + Vector3.up * (yc * .5f) - f * (.06f / K), new Vector3(.06f / K, yc, .025f / K), q);
         c.m.Box(alu, p + Vector3.up * (.004f / K) - f * (.03f / K), new Vector3(.22f / K, .008f / K, .18f / K), q);
+    }
+    /// <summary>9.12 the marina's rental desk: the catalogue's keyboard and mouse (outline, as the monitor's).</summary>
+    public static void KeyboardMouse(Ctx c, Vector3 p, Vector3 f)
+    {
+        float K = c.unit; var q = Quaternion.LookRotation(f); var r = Vector3.Cross(Vector3.up, f).normalized;
+        c.m.Box(alu, p + Vector3.up * (.006f / K), new Vector3(.42f / K, .012f / K, .12f / K), q);
+        c.m.Box(czarny, p + Vector3.up * (.014f / K), new Vector3(.40f / K, .004f / K, .105f / K), q);
+        c.m.Box(czarny, p + r * (.30f / K) + Vector3.up * (.016f / K), new Vector3(.062f / K, .032f / K, .11f / K), q);
     }
 }
 namespace UnityEditor

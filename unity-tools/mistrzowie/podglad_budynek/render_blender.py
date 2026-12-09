@@ -262,17 +262,19 @@ for m in json.loads(Path(modele).read_text()):
         Rb = Mx @ Quaternion((qw, qx, qy, qz)).to_matrix() @ Mx @ Nm
         root.matrix_world = Matrix.Translation(Vector(B(m['p']))) @ Rb.to_4x4() @ Matrix.Scale(K, 4)
         continue
-    if 'POD MOSTEM' in m['name'] or 'ŻWIROWNIA' in m['name']:
-        # the game's Rekwizyt(): the full turn, then the turned bounds' middle over p and their foot on p.y
+    if 'POD MOSTEM' in m['name'] or 'ŻWIROWNIA' in m['name'] or 'WYPOŻYCZALNIA' in m['name']:
+        # the game's Rekwizyt() / Model(): the full turn, the real size (its scale: K x BraxChampionsRealSize), then the turned
+        # bounds' middle over p and their foot on p.y (9.12 the rental's pendant lamps: their top under p.y, the ceiling)
         qx, qy, qz, qw = m['q']
         Rb = Mx @ Quaternion((qw, qx, qy, qz)).to_matrix() @ Mx @ Nm
-        root.matrix_world = Rb.to_4x4() @ Matrix.Scale(K, 4)
+        root.matrix_world = Rb.to_4x4() @ Matrix.Scale(m.get('s', K), 4)
         bpy.context.view_layer.update()
         pts = [o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]
         lo = Vector((min(q.x for q in pts), min(q.y for q in pts), min(q.z for q in pts)))
         hi = Vector((max(q.x for q in pts), max(q.y for q in pts), max(q.z for q in pts)))
         p = B(m['p'])
-        root.matrix_world = Matrix.Translation(Vector((p[0] - (lo.x + hi.x) * .5, p[1] - (lo.y + hi.y) * .5, p[2] - lo.z))) @ root.matrix_world
+        dz = p[2] - (hi.z if 'lampa nad' in m['name'] else lo.z)
+        root.matrix_world = Matrix.Translation(Vector((p[0] - (lo.x + hi.x) * .5, p[1] - (lo.y + hi.y) * .5, dz))) @ root.matrix_world
         continue
     pts = [o.matrix_world @ Vector(c) for o in new if o.type == 'MESH' for c in o.bound_box]
     lo = Vector((min(q.x for q in pts), min(q.y for q in pts), min(q.z for q in pts)))

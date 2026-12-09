@@ -40,7 +40,7 @@ public static class Program
             BraxChampionsHarbour.Materials();
             BraxChampionsWypozyczalnia.Zbuduj(null);
             KontekstMariny.Zbuduj();
-            Console.WriteLine("WYPOZYCZALNIA kamizelek=" + BraxChampionsWypozyczalnia.Kamizelek);
+            Console.WriteLine("WYPOZYCZALNIA kamizelek=" + BraxChampionsWypozyczalnia.Kamizelek + " modele=" + BraxChampionsWypozyczalnia.Modeli + " siedziska=" + BraxChampionsWypozyczalnia.Siedzisk);
         }
         else if (scena == "tablica")
         {

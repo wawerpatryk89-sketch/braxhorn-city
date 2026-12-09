@@ -1,5 +1,7 @@
-"""MIASTO MISTRZÓW — wypożyczalnia skuterów wodnych i łodzi w marinie (właściciel 9.12.2026 14:42 „Wypożyczalnie skuterów
-wodnych i łodzi masz zrobić”; „Oba w marinie”): pływający domek na własnym pomoście przy końcu pomostu skuterów."""
+"""MIASTO MISTRZÓW — wypożyczalnia skuterów wodnych i łodzi (właściciel 9.12.2026 14:42 „Wypożyczalnie skuterów wodnych i łodzi
+masz zrobić”, „Oba w marinie”; 17:23 „ma być biuro z prawdziwym szyldem, kurwa, ładnym, pięknym. W środku ma być wypełnione,
+tam będzie ktoś siedział i będzie tam pracował”, „wygląda, jakby nad wodą stało”; 17:30 „I oferty, żeby tam były możliwość
+wypożyczenia i kupna ... później będziemy ustalać ceny”): biuro na lądzie, na działce Z4 za budkami promenady, przy marinie."""
 import re
 import unittest
 from pathlib import Path
@@ -8,40 +10,84 @@ ROOT = Path(__file__).resolve().parents[2]
 ED = ROOT / "unity-city/Assets/Editor/Mistrzowie"
 WY = (ED / "BraxChampionsWypozyczalnia.cs").read_text(encoding="utf-8")
 PORT = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
-LAYOUT = (ROOT / "unity-tools/mistrzowie/port_layout.py").read_text(encoding="utf-8")
+PROM = (ROOT / "unity-tools/mistrzowie/promenade_layout.py").read_text(encoding="utf-8")
+FUND = (ROOT / "unity-tools/mistrzowie/legacy_foundation.py").read_text(encoding="utf-8")
+PREP = (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8")
 
 
-def c(name):
-    return [float(x) for x in re.search(r"public const float " + name + r"[^;]*;", WY).group(0).split("=")[1:] for x in [x.split("f")[0].strip().split(",")[0]]]
-
-
-class Miejsce(unittest.TestCase):
-    def test_przy_skuterach_i_rivach(self):
-        self.assertIn("public const float PX0 = 918.05f, PX1 = 936f, PZ0 = -158.5f, PZ1 = -150.25f;", WY)
-        self.assertIn("JETSKI_X0,JETSKI_X1=883.0,918.0", LAYOUT)                               # the skis' pontoon ends where it begins
-        self.assertIn('add(953.5,957.5,-170,-150,"quay_ramp","MOTOR_ACCESS_FROM_SHORE")', LAYOUT)   # the Rivas' ramp east of it
-        self.assertIn("float y = BraxChampionsHarbour.SkiPontoonY;", WY)
+class NaLadzie(unittest.TestCase):
+    def test_dzialka_z4_za_budkami(self):
+        self.assertIn("DZIALKI_ZA_BUDKAMI=[(135,-108,70,18),(285,-108,70,18),(565,-108,70,18),(890,-108,70,18)]", PROM)
+        self.assertIn("public const float LX0 = 913f, LX1 = 941f, LZ0 = -108f, LZ1 = -90f;", WY)          # inside Z4: x 890-960
+        self.assertIn("public const float BX0 = 919f, BX1 = 935f, BZ0 = -101f, BZ1 = -92f;", WY)
+        self.assertIn(" if role=='plot_base':return -.25", FUND)
+        self.assertIn("m.BoxMinMax(bruk, LX0, LX1, -.32f, Teren, LZ0, LZ1);", WY)                          # flush with the lawn
+        self.assertIn('BraxChampionsMeshBatch.Collider(kol, "plac wypożyczalni"', WY)
+        self.assertIn("public const float SX0 = 926f, SX1 = 929f, SZ0 = -120f;", WY)                       # the path from the promenade
         self.assertIn('BraxChampionsFoundation.Optional("wypożyczalnia skuterów i łodzi",()=>BraxChampionsWypozyczalnia.Zbuduj(root));', PORT)
 
-    def test_domek(self):
-        self.assertIn('public const string Napis = "WYPOŻYCZALNIA SKUTERÓW I ŁODZI";', WY)
-        self.assertIn("BraxChampionsLetters3D.Text(m, bialeLitery, graf, Napis,", WY)
-        for slug in ("brown_planks_09", "wood_planks_grey", "teak_veneer"):
-            self.assertIn('"' + slug + '"', WY)
-            self.assertIn("'" + slug + "'", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
-        self.assertIn('BraxChampionsMeshBatch.Collider(kol, "pomost wypożyczalni"', WY)              # walkable
-        self.assertIn('BraxChampionsMeshBatch.Collider(kol, "domek wypożyczalni"', WY)
-        self.assertNotIn("TextMesh", WY)
+    def test_nie_na_wodzie(self):
+        for slowo in ("SkiPontoonY", "PontoonY", "plywak", "pływający domek"):
+            self.assertNotIn(slowo, WY)
 
-    def test_kamizelki_prawdziwe(self):
-        self.assertIn('const string path = "Assets/Source/Mistrzowie/ArenaLobby/life_jacket/life_jacket_1k.gltf";', WY)
-        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA: brak modelu "', WY)
-        mod = (ROOT / "unity-tools/mistrzowie/prepare_arena_lobby_models.py").read_text(encoding="utf-8")
-        self.assertIn("'life_jacket': ('1k', {", mod)
-        self.assertIn("'life_jacket.bin': (254896, 'f66dcdea0b005218d1b7e9595a95ff26'),", mod)
+    def test_prawdziwe_tekstury(self):
+        for slug in ("rectangular_paving", "granite_tile", "white_stucco_02", "hinoki_planks", "smoked_walnut_veneer", "large_floor_tiles_02", "teak_veneer", "marble_01"):
+            self.assertIn('"' + slug + '"', WY)
+            self.assertIn("'" + slug + "'", PREP)
+
+
+class Szyld(unittest.TestCase):
+    def test_zloty_szyld_i_znak(self):
+        self.assertIn('public const string Napis = "WYPOŻYCZALNIA", Podpis = "SKUTERY WODNE • ŁODZIE MOTOROWE";', WY)
+        self.assertIn("BraxChampionsLetters3D.Text(m, zloto, zloto, Napis, new Vector3(928.4f, 3.5f, zf), 180f, .56f", WY)
+        self.assertIn('var zloto = BraxChampionsFoundation.ZlotoPolerowane("marina_wypozyczalnia_zloto");', WY)
+        self.assertIn("BraxChampionsKlubKladow.Znak(m, zloto,", WY)
+        self.assertNotIn("TextMesh", WY)
+        self.assertNotIn("LegacyRuntime", WY)
+        self.assertNotIn("RIVA", WY.upper().replace("RIVAL", ""))                                   # BRAXHORN only
 
     def test_noca(self):
-        self.assertIn('BraxChampionsLatarnieBudowa.Grupa(root.gameObject, new List<GameObject> { sw, wn }, false);', WY)
+        self.assertIn("BraxChampionsLatarnieBudowa.Grupa(root.gameObject, lista, true);", WY)
+        self.assertIn("m.BoxMinMax(led, BX0 + .65f, BX1 - .65f, Witryna + .01f, Witryna + .035f, zf - .02f, zf);", WY)
+
+
+class Wnetrze(unittest.TestCase):
+    def test_biurko_i_pracownik(self):
+        self.assertIn("BraxKatalog.Monitor(kat,", WY)
+        self.assertIn("BraxKatalog.KeyboardMouse(kat,", WY)
+        self.assertIn("BraxKatalog.Laptop(kat,", WY)
+        self.assertIn('"ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel pracownika"', WY)
+        self.assertIn('Siedzisko(new Vector3(DrzwiX, FFL + .45f, -94.45f), Vector3.back, "FOTEL");', WY)
+        self.assertIn('"BRAXHORN obsada: pracownik wypożyczalni (siedzi przy biurku, pracuje)"', WY)
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_PRACOWNIK:', WY)       # reported, not substituted
+
+    def test_wyposazenie_poly_haven(self):
+        for rel in ("ArenaLobby/sofa_02/sofa_02_2k.gltf", "HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf",
+                    "HotelSobczak/modern_coffee_table_01/modern_coffee_table_01_2k.gltf",
+                    "HotelSobczak/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf",
+                    "Premium/drawer_cabinet/drawer_cabinet_1k.gltf",
+                    "ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf"):
+            self.assertIn('"' + rel + '"', WY)
+        self.assertIn('const string path = "Assets/Source/Mistrzowie/ArenaLobby/life_jacket/life_jacket_1k.gltf";', WY)
+        mod = (ROOT / "unity-tools/mistrzowie/prepare_arena_lobby_models.py").read_text(encoding="utf-8")
+        self.assertIn("'life_jacket': ('1k', {", mod)
+
+    def test_drzwi_automatyczne(self):
+        self.assertIn("var auto = d.gameObject.AddComponent<BraxDrzwiAutomatyczne>();", WY)
+        self.assertIn("GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0);", WY)
+
+
+class Oferty(unittest.TestCase):
+    def test_wypozycz_i_kup(self):
+        self.assertIn('public const string AkcjaWypozycz = "WYPOŻYCZ SKUTER ALBO ŁÓDŹ", AkcjaKup = "KUP SKUTER ALBO ŁÓDŹ";', WY)
+        self.assertIn('Akcja(root, "wypozyczalnia_wypozycz", AkcjaWypozycz,', WY)
+        self.assertIn('Akcja(root, "wypozyczalnia_kup", AkcjaKup,', WY)
+        self.assertIn("var a = g.AddComponent<BraxPunktAkcji>();", WY)
+        self.assertIn('Oferta(m, graf, zloto, biel, -95.25f, "WYPOŻYCZENIE");', WY)
+        self.assertIn('Oferta(m, graf, zloto, biel, -98.25f, "SPRZEDAŻ");', WY)
+        self.assertNotIn("BraxPortfel", WY)                                  # the prices: the owner sets them later (17:30)
+
+    def test_meta(self):
         self.assertRegex((ED / "BraxChampionsWypozyczalnia.cs.meta").read_text(), r"guid: [0-9a-f]{32}\nMonoImporter:")
 
 
