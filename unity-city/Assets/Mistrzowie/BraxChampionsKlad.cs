@@ -277,7 +277,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
 
     // ---------------------------------------------------------------- input (touch, mouse, keys)
     int palecSkretu = -99, palecGazu = -99, palecHamulca = -99; float skretX0;
-    Rect rGaz, rHamulec, rZsiadz, rPostaw, rSkret, rObrot, rSalto;
+    Rect rGaz, rHamulec, rZsiadz, rPostaw, rWroc, rSkret, rObrot, rSalto;
     float jednostka => Mathf.Max(1f, Screen.height / 720f);
 
     void Uklad()
@@ -287,6 +287,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         rHamulec = new Rect(w - 400f * u, h - 170f * u, 160f * u, 140f * u);
         rZsiadz = new Rect(20f * u, 20f * u, 190f * u, 70f * u);
         rPostaw = new Rect(w * .5f - 130f * u, 110f * u, 260f * u, 70f * u);
+        rWroc = new Rect(20f * u, 100f * u, 260f * u, 70f * u);              // under ZSIĄDŹ (9.12: the way back on the track)
         rSkret = new Rect(0f, h * .35f, w * .5f, h * .65f);
         // the tricks over the right thumb's pedals, shown in the air only
         rSalto = new Rect(w - 210f * u, h - 420f * u, 180f * u, 150f * u);
@@ -298,7 +299,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     {
         Uklad();
         float g = 0f, b = 0f; float s = 0f; bool trzymaSkret = false;
-        bool zsiadz = false, postaw = false;
+        bool zsiadz = false, postaw = false, wroc = false;
         int n = Input.touchCount;
         for (int i = -1; i < n; i++)
         {
@@ -315,6 +316,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             {
                 if (rZsiadz.Contains(p)) { zsiadz = true; continue; }
                 if (rPostaw.Contains(p) && Przewrocony) { postaw = true; continue; }
+                if (rWroc.Contains(p) && tor && tor.ProsiPowrotu) { wroc = true; continue; }
                 if (MozeTrik && rSalto.Contains(p)) { chceSalto = true; continue; }
                 if (MozeTrik && rObrot.Contains(p)) { chceObrot = true; continue; }
                 if (rGaz.Contains(p)) palecGazu = id;
@@ -335,11 +337,13 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) { s = 1f; trzymaSkret = true; }
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Escape)) zsiadz = true;
         if (Input.GetKeyDown(KeyCode.R)) postaw = true;
+        if (Input.GetKeyDown(KeyCode.T) && tor && tor.ProsiPowrotu) wroc = true;
         if (MozeTrik && Input.GetKeyDown(KeyCode.Q)) chceObrot = true;
         if (MozeTrik && Input.GetKeyDown(KeyCode.Space)) chceSalto = true;
         gaz = g; hamulec = b; skretWej = trzymaSkret ? s : 0f;
         if (zsiadz && Time.time - odWsiadania > .5f) Zsiadz();
         if (postaw) Postaw();
+        if (wroc) tor.WrocNaTor(this);
     }
 
     bool Przewrocony => transform.up.y < .35f && trik == Trik.Brak;
@@ -750,6 +754,13 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         bool moze = Mathf.Abs(PredkoscKmh) <= 8f;
         Pole(rZsiadz, szklo); Tekst(rZsiadz, moze ? "ZSIĄDŹ" : "ZWOLNIJ", styl, moze ? zloto : new Color(.8f, .8f, .8f));
         if (Przewrocony) { Pole(rPostaw, new Color(.75f, .45f, .05f, .85f)); Tekst(rPostaw, "POSTAW KŁAD", styl, Color.white); }
+        // 9.12 the way (BraxChampionsTorCzas): against it, a red warning; off the track or against it a while, the way back
+        if (tor && tor.PodPrad)
+        {
+            var r = new Rect(Screen.width * .5f - 260f * u, Screen.height * .16f, 520f * u, 80f * u);
+            Pole(r, new Color(.75f, .06f, .05f, .85f)); Tekst(r, "POD PRĄD! ZAWRÓĆ", styl, Color.white);
+        }
+        if (tor && tor.ProsiPowrotu) { Pole(rWroc, new Color(.1f, .45f, .2f, .88f)); Tekst(rWroc, "WRÓĆ NA TOR", styl, Color.white); }
         // the tricks, in the air only
         if (MozeTrik)
         {
