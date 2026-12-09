@@ -890,10 +890,10 @@ def market_przedsionek(S, g, f):
     a_, b_, t_, n_, L_ = f; U_ = market_uklad(L_)
     u0, u1, d0, d1, hh = U_["ud"] - U_["dw"], U_["ud"] + U_["dw"], U_["gl"] + .02, 4.8, 3.0
     Pq = lambda u, d, y: a_ + t_ * u - n_ * d + UP * y
-    S.quad(g, "lastryko", Pq(u0, d0, .135), Pq(u1, d0, .135), Pq(u1, d1, .135), Pq(u0, d1, .135), t=t_, kier=UP)      # lastryko
+    S.quad(g, "lastryko", Pq(u0, d0, .145), Pq(u1, d0, .145), Pq(u1, d1, .145), Pq(u0, d1, .145), t=t_, kier=UP)      # lastryko
     for (uu, kk) in ((u0, t_), (u1, -t_)):                                                                           # ściany boczne
         S.quad(g, "mk_sciana", Pq(uu, d0, .12), Pq(uu, d1, .12), Pq(uu, d1, hh), Pq(uu, d0, hh), kier=kk)
-        S.box(g, "rama_ciemna", Pq(uu, d0, .12), -n_, UP, kk, d1 - d0, .1, .015)                                      # cokolik
+        S.box(g, "rama_ciemna", Pq(uu, d0, .12), -n_, UP, kk, d1 - d0, .1, .025)                                      # cokolik
     S.quad(g, "mk_sciana", Pq(u0, d0, 2.95), Pq(u1, d0, 2.95), Pq(u1, d0, hh), Pq(u0, d0, hh), kier=-n_)            # pas nad witryną od środka
     # sufit kasetonowy: płyty 0,6 × 0,6 w siatce z białych profili, co druga kaseta w osi — kwadratowa oprawa LED
     S.quad(g, "market_bialy", Pq(u0, d0, hh), Pq(u1, d0, hh), Pq(u1, d1, hh), Pq(u0, d1, hh), t=t_, kier=-UP)
@@ -907,9 +907,9 @@ def market_przedsionek(S, g, f):
         for j in range(nd):
             if (i + j) % 2 or i in (0, nu - 1): continue
             c0, c1 = u0 + i * su + .06, d0 + j * sd + .06
-            S.quad(g, "mk_oprawa", Pq(c0, c1, hh - .015), Pq(c0 + su - .12, c1, hh - .015), Pq(c0 + su - .12, c1 + sd - .12, hh - .015), Pq(c0, c1 + sd - .12, hh - .015), t=t_, kier=-UP)
+            S.quad(g, "mk_oprawa", Pq(c0, c1, hh - .025), Pq(c0 + su - .12, c1, hh - .025), Pq(c0 + su - .12, c1 + sd - .12, hh - .025), Pq(c0, c1 + sd - .12, hh - .025), t=t_, kier=-UP)
     # po prawej: sklepik GSM — lada z gablotą, ściana z towarem (gadżety ze skanów Poly Haven), szyld
-    ug = u1 - .02
+    ug = u1 - .03
     S.quad(g, "gsm_sciana", Pq(ug, d0 + .35, 1.24), Pq(ug, d1 - .35, 1.24), Pq(ug, d1 - .35, 2.35), Pq(ug, d0 + .35, 2.35), uv1=[(1, 0), (0, 0), (0, 1), (1, 1)], kier=-t_)
     S.quad(g, "gsm_szyld", Pq(ug, d0 + .35, 2.45), Pq(ug, d1 - .35, 2.45), Pq(ug, d1 - .35, 2.85), Pq(ug, d0 + .35, 2.85), uv1=[(1, 0), (0, 0), (0, 1), (1, 1)], kier=-t_)
     lu0 = u1 - .62; ld0, ld1 = d0 + .5, d1 - .5
@@ -927,7 +927,7 @@ def market_przedsionek(S, g, f):
         S.rura(g, "stal_ocynk", Pq(us0 + .02, dd, .12), Pq(us0 + .3, dd, 1.95), .012, seg=6)
     # rozsuwane drzwi do hali (otwarte): dwa skrzydła szklane w aluminiowych ramach przy bokach, nad nimi kaseta napędu
     for (ua, ub) in ((u0 + .25, u0 + 1.25), (u1 - 1.25, u1 - .25)):
-        S.box(g, "mk_szyba", Pq(ua, d1 - .12, .14), t_, UP, -n_, ub - ua, 2.2, .02)
+        S.box(g, "mk_szyba", Pq(ua + .05, d1 - .12, .2), t_, UP, -n_, ub - ua - .1, 2.08, .02)
         for uu in (ua, ub - .05):
             S.box(g, "market_rama", Pq(uu, d1 - .14, .14), t_, UP, -n_, .05, 2.2, .06)
         for yy in (.14, 2.3):
@@ -1022,13 +1022,13 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
         # 9.12 (m2/m3, 10.2025): baner na całe przęsło między parterem a oknem piętra (+2,92…+5,28), w aluminiowej ramie
         # 4 cm przed licem; obraz: zdjęcia towaru (skany Poly Haven CC0) i hasła jak na zdjęciach, bez nazwy sieci
         S.box(g, "market_rama", P(o0 + .04, 2.92, -.005), t, UP, n, o1 - o0 - .08, 2.36, .045, bez=("-z",))
-        S.quad(g, "baner_f%d" % (i + 1), P(o0 + .08, 2.96, -.055), P(o1 - .08, 2.96, -.055), P(o1 - .08, 5.24, -.055), P(o0 + .08, 5.24, -.055),
+        S.quad(g, "baner_f%d" % (i + 1), P(o0 + .08, 2.96, -.075), P(o1 - .08, 2.96, -.075), P(o1 - .08, 5.24, -.075), P(o0 + .08, 5.24, -.075),
                uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
         if i == 3:                                                      # biała brama na całe przęsło (m21), podział na 3 pola
             S.box(g, "market_bialy", P(o0 + .12, 0, .2), t, UP, n, o1 - o0 - .24, 2.6, .08, bez=("-z", "-y"))
             for j in (1, 2): S.box(g, "obrobka", P(o0 + .12 + j * (o1 - o0 - .24) / 3 - .01, 0, .12), t, UP, n, .02, 2.6, .012, bez=("-z", "-y"))
             # m2: na bramie napis powitalny (bez nazwy sieci i miasta z oryginału)
-            S.quad(g, "market_witamy", P(o0 + .9, 1.1, .11), P(o1 - .9, 1.1, .11), P(o1 - .9, 2.1, .11), P(o0 + .9, 2.1, .11),
+            S.quad(g, "market_witamy", P(o0 + .9, 1.1, .085), P(o1 - .9, 1.1, .085), P(o1 - .9, 2.1, .085), P(o0 + .9, 2.1, .085),
                    uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
             continue
         # 9.12 (m3, 10.2025): na parterze po dwa plakaty z jedzeniem w białych ramach zatrzaskowych (ok. 1,15 × 0,85 m, dół +1,25)
@@ -1036,7 +1036,7 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
             if i == 4 and j == 1: continue                              # m21: biała ściana przy „26” (wózki, skrzynka)
             c_ = o0 + (j + .5) * (o1 - o0) / 2; k_ = 1 + (i * 2 + j) % 6
             S.box(g, "market_rama", P(c_ - .6, 1.2, .2), t, UP, n, 1.2, .95, .03, bez=("-z",))
-            S.quad(g, "plakat_m%d" % k_, P(c_ - .56, 1.24, .165), P(c_ + .56, 1.24, .165), P(c_ + .56, 2.11, .165), P(c_ - .56, 2.11, .165),
+            S.quad(g, "plakat_m%d" % k_, P(c_ - .56, 1.24, .145), P(c_ + .56, 1.24, .145), P(c_ + .56, 2.11, .145), P(c_ - .56, 2.11, .145),
                    uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
     # --- okna pasmowe piętra: ościeża, szkło, biała rama (5 kwater, nadświetle), parapet
     for (o0, o1) in okna:
@@ -1058,7 +1058,7 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     # --- przeszklenie nad wejściem (u uG0…uG1, +3,1…+10,0): szkło 12 cm w głębi, białe poziome lamele co 0,32 m, słupki
     yg = yr
     # lamele i słupki w teksturze z mipmapami (ZASADA: cienkie pasy z geometrii migoczą), z geometrii tylko rama boczna
-    S.quad(g, "market_lamele", P(uG0, 3.1, .12), P(uG1, 3.1, .12), P(uG1, yg, .12), P(uG0, yg, .12), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
+    S.quad(g, "market_lamele", P(uG0, 3.1, .145), P(uG1, 3.1, .145), P(uG1, yg, .145), P(uG0, yg, .145), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
     for u_ in (uG0, uG1 - .1):
         S.box(g, "market_rama", P(u_, 3.1, .12), t, UP, -n, .1, yg - 3.1, .16)
     S.box(g, "market_rama", P(uG0, 2.95, .12), t, UP, -n, uG1 - uG0, .19, .17)                     # dolna belka (nad wejściem)
@@ -1073,9 +1073,9 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
                   ((P(ud - dw, 2.95), P(ud + dw, 2.95), P(ud + dw, 2.95, gl), P(ud - dw, 2.95, gl)), -UP)):
         S.quad(g, "market_bialy", *q, kier=kk)
     for (u0_, u1_) in ((ud - dw, ud - 1.2), (ud + 1.2, ud + dw)):                            # stałe szyby obok drzwi
-        S.quad(g, "szyba_drzwi", P(u0_, .12, gl), P(u1_, .12, gl), P(u1_, 2.6, gl), P(u0_, 2.6, gl), t=t, kier=n)
+        S.quad(g, "szyba_drzwi", P(u0_, .12, gl + .03), P(u1_, .12, gl + .03), P(u1_, 2.6, gl + .03), P(u0_, 2.6, gl + .03), t=t, kier=n)
         S.box(g, "market_rama", P((u0_ + u1_) / 2 - .03, .12, gl), t, UP, -n, .06, 2.48, .06)
-    S.quad(g, "szyba_drzwi", P(ud - dw, 2.6, gl), P(ud + dw, 2.6, gl), P(ud + dw, 2.95, gl), P(ud - dw, 2.95, gl), t=t, kier=n)     # nadświetle
+    S.quad(g, "szyba_drzwi", P(ud - dw, 2.6, gl + .03), P(ud + dw, 2.6, gl + .03), P(ud + dw, 2.95, gl + .03), P(ud - dw, 2.95, gl + .03), t=t, kier=n)     # nadświetle
     S.quad(g, "market_rama", P(ud - dw, 2.6, gl + .01), P(ud + dw, 2.6, gl + .01), P(ud + dw, 2.95, gl + .01), P(ud - dw, 2.95, gl + .01), t=t, kier=-n)
     S.box(g, "market_rama", P(ud - dw, 2.57, gl), t, UP, -n, 2 * dw, .07, .08)
     for u_ in (ud - dw + .04, ud - 1.2, ud + 1.2, ud + dw - .04):                               # ramy witryny i drzwi (aluminium)
@@ -1087,7 +1087,7 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     S.box(g, "stal_ocynk", P(ua - .16, .96, -.72), t, UP, n, .32, .05, .14)                    # pulpit z klawiaturą
     # --- pas szkła przy wieży (m21: 3 kolumny małych kwater, białe ramy) i biała wieża
     yw = 12.4; yp = 12.1
-    S.quad(g, "market_pas_szkla", P(uP, 0, .1), P(uW, 0, .1), P(uW, yp, .1), P(uP, yp, .1), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
+    S.quad(g, "market_pas_szkla", P(uP, 0, .125), P(uW, 0, .125), P(uW, yp, .125), P(uP, yp, .125), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
     for u_ in (uP, uW - .12):
         S.box(g, "market_rama", P(u_, Y0, .1), t, UP, -n, .12, yp - Y0, .08)
     S.quad(g, "market_bialy", P(uP, yt, .12), P(uP, yp, .12), P(uP, yp, 4.0), P(uP, yt, 4.0), kier=-t)   # bok pasa nad dachem
@@ -1116,7 +1116,7 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     # zdjęciach (na szczycie ściany frontu stoi dziś pergola, szyldu tam nie ma); kaseton 8 cm przed licem wieży
     ws = min(4.7, L - uW - .4); hs_ = ws / 4; us = uW + (L - uW - ws) / 2; ys = yw - .55 - hs_
     S.box(g, "rama_ciemna", P(us - .04, ys - .04, -.5), t, UP, n, ws + .08, hs_ + .08, .08)
-    S.quad(g, "szyld_market", P(us, ys, -.585), P(us + ws, ys, -.585), P(us + ws, ys + hs_, -.585), P(us, ys + hs_, -.585), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=n)
+    S.quad(g, "szyld_market", P(us, ys, -.605), P(us + ws, ys, -.605), P(us + ws, ys + hs_, -.605), P(us, ys + hs_, -.605), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=n)
     # --- wschodni koniec frontu: 9.12 (właściciel: „ma być sztos”; Street View 10.2025 m0/m1/m4) — biała dwukondygnacyjna
     # bryła przychodni wysunięta przed lico (na wypukłości obrysu OSM), za nią biała zaokrąglona wieża (market_przychodnia)
     market_przychodnia(S, g, a, t, n, P, Y0, yt, P_obrys)
@@ -1155,7 +1155,7 @@ def market_przychodnia(S, g, a, t, n, P, Y0, yt, P_obrys=None):
     S.quad(g, "szyba_drzwi", Q(ua0, .1, .15), Q(ua1, .1, .15), Q(ua1, 3.1, .15), Q(ua0, 3.1, .15), t=t, kier=n)
     for u_ in np.linspace(ua0, ua1, 4):
         S.box(g, "market_rama", Q(u_ - .04, .05, .2), t, UP, n, .08, 3.1, .08, bez=("-z",))
-    for v_ in (.05, 2.55, 3.1):
+    for v_ in (.08, 2.55, 3.1):
         S.box(g, "market_rama", Q(ua0, v_, .2), t, UP, n, ua1 - ua0, .07, .08, bez=("-z",))
     S.quad(g, "apteka_szyld", Q(ua0 + .2, 3.25, -.03), Q(ua1 - .2, 3.25, -.03), Q(ua1 - .2, 3.85, -.03), Q(ua0 + .2, 3.85, -.03),
            uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
@@ -1166,18 +1166,18 @@ def market_przychodnia(S, g, a, t, n, P, Y0, yt, P_obrys=None):
     S.quad(g, "szyba_drzwi", Q(ue0, .05, 1.2), Q(ue1, .05, 1.2), Q(ue1, 3.05, 1.2), Q(ue0, 3.05, 1.2), t=t, kier=n)
     for u_ in (ue0, (ue0 + ue1) / 2, ue1):
         S.box(g, "rama_zielona", Q(u_ - .05, .05, 1.25), t, UP, n, .1, 3.0, .1, bez=("-z",))
-    for v_ in (.05, 2.4, 3.0):
+    for v_ in (.14, 2.4, 3.0):
         S.box(g, "rama_zielona", Q(ue0, v_, 1.25), t, UP, n, ue1 - ue0, .08, .1, bez=("-z",))
     for k_ in range(2):                                                # gabloty z informacją (białe ramy)
         c_ = ue1 + .8 + k_ * 1.25
         if c_ + .5 > u1 - .3: break
         S.box(g, "market_rama", Q(c_ - .5, 1.0, .0), t, UP, n, 1.0, 1.35, .04)
-        S.quad(g, "przychodnia_tablica", Q(c_ - .46, 1.04, -.045), Q(c_ + .46, 1.04, -.045), Q(c_ + .46, 2.31, -.045), Q(c_ - .46, 2.31, -.045),
+        S.quad(g, "przychodnia_tablica", Q(c_ - .46, 1.04, -.065), Q(c_ + .46, 1.04, -.065), Q(c_ + .46, 2.31, -.065), Q(c_ - .46, 2.31, -.065),
                uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
     # pas nad parterem i niebieski baner rejestracji na całą szerokość (m0: +4,0…+5,6)
     S.box(g, "obrobka", Q(u0, 3.95, -.06), t, UP, n, W, .06, .06)
     S.box(g, "market_rama", Q(u0 + .15, 4.02, -.005), t, UP, n, W - .3, 1.62, .045)
-    S.quad(g, "baner_przychodnia", Q(u0 + .19, 4.06, -.055), Q(u1 - .19, 4.06, -.055), Q(u1 - .19, 5.6, -.055), Q(u0 + .19, 5.6, -.055),
+    S.quad(g, "baner_przychodnia", Q(u0 + .19, 4.06, -.075), Q(u1 - .19, 4.06, -.075), Q(u1 - .19, 5.6, -.075), Q(u0 + .19, 5.6, -.075),
            uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
     # piętro: trzy okna w białych ramach (3 × 2 kwatery) z balustradą z poziomych rur (m0)
     for (o0, o1) in okna_:
@@ -1196,14 +1196,14 @@ def market_przychodnia(S, g, a, t, n, P, Y0, yt, P_obrys=None):
             S.rura(g, "balustrada_biala", Q(u_, v0_ + .02, -.08), Q(u_, v0_ + .97, -.08), .02, seg=6)
     # zielony pas szyldu na szczycie (m0: +7,6…+9,3, na całą szerokość)
     S.box(g, "market_rama", Q(u0 + .1, 7.55, -.005), t, UP, n, W - .2, 1.75, .045)
-    S.quad(g, "szyld_przychodnia", Q(u0 + .14, 7.59, -.055), Q(u1 - .14, 7.59, -.055), Q(u1 - .14, 9.26, -.055), Q(u0 + .14, 9.26, -.055),
+    S.quad(g, "szyld_przychodnia", Q(u0 + .14, 7.59, -.075), Q(u1 - .14, 7.59, -.075), Q(u1 - .14, 9.26, -.075), Q(u0 + .14, 9.26, -.075),
            uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=t, kier=n)
     # bok od strony marketu (m1): witryna apteki w parterze i mały szyld
     G = lambda d_, v: P(u1, v, -d_)
-    S.quad(g, "szyba_drzwi", G(.6, .1) + t * .01, G(db - .5, .1) + t * .01, G(db - .5, 2.9) + t * .01, G(.6, 2.9) + t * .01, kier=t)
+    S.quad(g, "szyba_drzwi", G(.6, .1) + t * .025, G(db - .5, .1) + t * .025, G(db - .5, 2.9) + t * .025, G(.6, 2.9) + t * .025, kier=t)
     for d_ in np.linspace(.6, db - .5, 3):
         S.box(g, "market_rama", G(d_ - .04, .05), -n, UP, t, .08, 2.9, .06, bez=("-z",))
-    for v_ in (.05, 2.85):
+    for v_ in (.14, 2.85):
         S.box(g, "market_rama", G(.6, v_), -n, UP, t, db - 1.1, .07, .06, bez=("-z",))
     # biała okrągła wieża za przychodnią, przy wschodnim narożniku (m4: zaokrąglona, wyższa od bryły, na niej koniec belki)
     r_ = 1.7; c_ = P(u0 + r_, 0, -db + r_ + .9); yw_ = 12.9
@@ -1255,16 +1255,16 @@ def market_billboard(S, g, o, t, n):
     for s_ in (-1.4, 1.4):
         S.box(g, "rama_ciemna", o + tt * (s_ - .12) - nn * .3, tt, UP, nn, .24, y0 + .2, .24)
     S.box(g, "rama_ciemna", o + tt * (-W / 2 - .08) + UP * (y0 - .08) - nn * .06, tt, UP, nn, W + .16, Hb + .16, .14)
-    S.quad(g, "billboard_market", o + tt * -W / 2 + UP * y0 + nn * .085, o + tt * W / 2 + UP * y0 + nn * .085,
-           o + tt * W / 2 + UP * (y0 + Hb) + nn * .085, o + tt * -W / 2 + UP * (y0 + Hb) + nn * .085, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=tt, kier=nn)
+    S.quad(g, "billboard_market", o + tt * -W / 2 + UP * y0 + nn * .105, o + tt * W / 2 + UP * y0 + nn * .105,
+           o + tt * W / 2 + UP * (y0 + Hb) + nn * .105, o + tt * -W / 2 + UP * (y0 + Hb) + nn * .105, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=tt, kier=nn)
     for s_ in (-1.25, 1.25):
         p0 = o + tt * s_ + UP * (y0 + Hb + .08); p1 = p0 + UP * .35 + nn * 1.1
         S.rura(g, "rama_ciemna", p0 - nn * .02, p1, .03, seg=6)
         S.box(g, "rama_ciemna", p1 - tt * .2 - UP * .08, tt, UP, -nn, .4, .16, .22)
     pk = o - tt * 3.9 + nn * .4                                        # parkomat (m4, m5)
     S.box(g, "parkomat", pk - tt * .22, tt, UP, nn, .44, 1.65, .32)
-    S.quad(g, "znak_p", pk - tt * .16 + UP * 1.2 + nn * .325, pk + tt * .16 + UP * 1.2 + nn * .325, pk + tt * .16 + UP * 1.52 + nn * .325,
-           pk - tt * .16 + UP * 1.52 + nn * .325, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=tt, kier=nn)
+    S.quad(g, "znak_p", pk - tt * .16 + UP * 1.2 + nn * .345, pk + tt * .16 + UP * 1.2 + nn * .345, pk + tt * .16 + UP * 1.52 + nn * .345,
+           pk - tt * .16 + UP * 1.52 + nn * .345, uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], t=tt, kier=nn)
 
 
 def market_bok_wsch(S, g, P, H, att):

@@ -92,6 +92,28 @@ class MarketFront(unittest.TestCase):
         self.assertGreater(u_gsm, ud + 2.0); self.assertLess(u_gaz, ud - 2.0)   # wchodzącemu: GSM po prawej (+t), gazetka po lewej
         self.assertGreaterEqual(len(self.v("mk_oprawa")) // 4, 6)
 
+    def test_naklejki_bez_migotania(self):
+        # zasada migotania (kontrola_geometrii): żadna naklejka nie leży bliżej niż 2 cm od innej powierzchni o tym samym zwrocie
+        from shapely.geometry import Polygon
+        tr = []
+        for (g, m), c in self.S.dane().items():
+            v = np.array(c["v"]); ii = np.array(c["i"]).reshape(-1, 3)
+            for t in ii:
+                p = v[t]; nn = np.cross(p[1] - p[0], p[2] - p[0]); a = np.linalg.norm(nn)
+                if a > 1e-6: tr.append((m, p, nn / a))
+        N = np.array([x[2] for x in tr]); P0 = np.array([x[1] for x in tr])
+        for (m, p, n) in tr:
+            if m not in NAKLEJKI and m not in ("lastryko", "mk_oprawa", "szyld_market"): continue
+            e1 = (p[1] - p[0]) / np.linalg.norm(p[1] - p[0]); e2 = np.cross(n, e1)
+            A = Polygon([(q @ e1, q @ e2) for q in p])
+            bl = np.where((N @ n > .999) & (np.abs((P0 @ n) - p[0] @ n).max(axis=1) < .02))[0]
+            for j in bl:
+                m2, q, _ = tr[j]
+                if m2 == m: continue
+                B = Polygon([(x @ e1, x @ e2) for x in q])
+                if B.is_valid and A.intersection(B).area > .001:
+                    self.fail("migotanie: %s na %s" % (m, m2))
+
     def test_okna_4x3(self):
         src = (T / "osiedle_bdg/ogolny.py").read_text(encoding="utf-8")
         self.assertIn("for v_ in (v0_, v1_ - .07, v0_ + .5, v0_ + 1.0):", src)
