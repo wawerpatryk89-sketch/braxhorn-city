@@ -67,5 +67,30 @@ class TasmaWLesie(unittest.TestCase):
 
 
 
+
+class Pacholki(unittest.TestCase):
+    """12:56 "I co jakiś czas powinien być jakiś pachołek stać z kierunkiem jazdy, wiesz co chodzi, żeby się nie pomylić. A jak
+    ktoś jedzie w złym kierunku, to zaraz będzie wiedział" - pachołki co 40 m na zmianę po obu stronach, tabliczka wzdłuż toru,
+    strzałka w stronę jazdy z obu stron."""
+
+    def test_gdzie(self):
+        self.assertEqual((f("PacholekCo"), f("PacholekZa"), f("OdTablic")), (40, .9, 20))
+        self.assertIn("int i = T.Indeks(s); float u0 = k % 2 == 0 ? 1f : -1f;", ZNAKI)          # the sides by turns
+        self.assertIn("if (O.Polka(i, u0) > .1f) continue;", ZNAKI)                               # not on a tyre wall's ledge
+        self.assertIn("(pr.typ == T.Typ.Klody || pr.typ == T.Typ.Brod)", ZNAKI)                  # not by a log, not in the ford
+        self.assertIn("foreach (var z in Znaki) if (new Vector2(z.p.x - p.x, z.p.z - p.z).magnitude < OdTablic) blisko = true;", ZNAKI)
+        self.assertIn("if (T.DoPaddocku(p.x, p.z) < 2f || T.DoWjazdu(p.x, p.z) < 2f) continue;", ZNAKI)
+        self.assertLess(ZNAKI.index("foreach (var (p, f, lewo, spod) in Rozmiesc())"), ZNAKI.index("foreach (var (p, kier) in RozmiescPacholki())"))
+
+    def test_jak_wyglada(self):
+        self.assertIn("b.Cylinder(T.pomarancz, stopa, R0, PacholekH, 16, Quaternion.identity, true, false, R1);", ZNAKI)
+        self.assertIn("foreach (var (h0, h1) in new[] { (.30f, .40f), (.48f, .55f) })", ZNAKI)   # two white bands
+        self.assertIn("var bok = Vector3.Cross(Vector3.up, kier).normalized;", ZNAKI)              # the board along the track
+        self.assertIn("foreach (var f in new[] { bok, -bok })", ZNAKI)                              # both faces
+        self.assertIn("bool lustro = Vector3.Dot(kier, vr) < 0f;", ZNAKI)                           # the arrow the track's way
+        self.assertIn('"PACHOLEK "', (TOOLS / "tor_preview/TorMain.cs").read_text(encoding="utf-8"))
+
+
+
 if __name__ == "__main__":
     unittest.main()

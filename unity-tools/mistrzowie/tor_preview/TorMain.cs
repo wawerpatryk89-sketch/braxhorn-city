@@ -49,6 +49,7 @@ public static class TorMain
         MeshDump.Write("tor_geometry.json", root, BraxClaudeOsiedle.K, go => go.name.EndsWith(" LOD1") || go.name.EndsWith(" LOD2"));   // the tyres' near level only
         foreach (var gr in BraxChampionsOponyKladow.Piramidy) Console.WriteLine("OPONY " + gr.nazwa + " at " + F(gr.opony[0].p.x) + "," + F(gr.opony[0].p.y) + "," + F(gr.opony[0].p.z));
         foreach (var gr in BraxChampionsOponyKladow.Sciany) Console.WriteLine("OPONY " + gr.nazwa + " at " + F(gr.opony[0].p.x) + "," + F(gr.opony[0].p.y) + "," + F(gr.opony[0].p.z));
+        foreach (var c in BraxChampionsZnakiToru.Pacholki) Console.WriteLine("PACHOLEK " + F(c.p.x) + "," + F(c.p.y) + "," + F(c.p.z) + " kier " + F(c.kier.x) + "," + F(c.kier.z));
         foreach (var z in BraxChampionsZnakiToru.Znaki) Console.WriteLine("ZNAK " + F(z.p.x) + "," + F(z.p.y) + "," + F(z.p.z) + " twarz " + F(z.twarz.x) + "," + F(z.twarz.z) + (z.lewo ? " lewo" : " prawo"));
         foreach (var m in BraxChampionsKlady.Miejsca) Console.WriteLine("KLAD " + m.napis + " at " + F(m.p.x / BraxClaudeOsiedle.K) + "," + F(m.p.y / BraxClaudeOsiedle.K) + "," + F(m.p.z / BraxClaudeOsiedle.K) + " yaw " + m.yaw);
         // PODGLAD_LED=<file.ppm>: the race board in the infield as it stands between races (BraxChampionsWyscig.Tablica's idle

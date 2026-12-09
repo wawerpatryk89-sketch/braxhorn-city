@@ -16,7 +16,14 @@ using O = BraxChampionsOponyKladow;
 /// another part of the loop - a "wrong way" cross there showed a rider on the right way a cross; the wrong way is the HUD's).
 /// No lettering (the region's rule against cheap letters, 10.11: an arrow is a picture). No colliders: course boards fold
 /// under a quad, as the stakes do. Lacquers on Poly Haven's Leather White, as the track's orange stakes (owner 30.11: every surface a
-/// material); the post the track's brushed steel.</summary>
+/// material); the post the track's brushed steel.
+/// And between them the CONES WITH THE WAY (owner 12:56: "I co jakiś czas powinien być jakiś pachołek stać z kierunkiem jazdy, wiesz
+/// co chodzi, żeby się nie pomylić. A jak ktoś jedzie w złym kierunku, to zaraz będzie wiedział"): every 40 m along the loop, by
+/// turns on its left and its right, just behind the stakes, an orange road cone (0.75 m, two white bands, a black rubber base) with
+/// a small yellow board on its top turned ALONG the track, the black arrow on both its faces pointing the way the track runs - read
+/// from the track's side (a rider coming back to it, the arrow tells him which way) and along it (against the arrows: the wrong
+/// way); none within 20 m of a turn's board, on a tyre wall's ledge, by a log or in the ford, at the finish, the paddock, the lane
+/// to the start.</summary>
 public static class BraxChampionsZnakiToru
 {
     public const float MinKat = 40f, TablicaW = 1.2f, TablicaH = .75f, Grubosc = .02f, Spod = 1f, NadTorem = .9f, Ramka = .02f;
@@ -24,7 +31,10 @@ public static class BraxChampionsZnakiToru
     /// <summary>The boards: their foot, the way their face looks (to the rider coming), the turn left (else right), their
     /// board's lower edge over the foot.</summary>
     public static readonly List<(Vector3 p, Vector3 twarz, bool lewo, float spod)> Znaki = new List<(Vector3, Vector3, bool, float)>();
-    public static int Ile, Zakretow;
+    public static int Ile, Zakretow, IlePacholkow;
+    public const float PacholekCo = 40f, PacholekZa = .9f, OdTablic = 20f, PacholekH = .72f;
+    /// <summary>The cones: their foot, the way the track runs there.</summary>
+    public static readonly List<(Vector3 p, Vector3 kier)> Pacholki = new List<(Vector3, Vector3)>();
 
     /// <summary>The boards' places from the centre line alone (the ground only for their feet).</summary>
     public static List<(Vector3 p, Vector3 twarz, bool lewo, float spod)> Rozmiesc()
@@ -99,7 +109,58 @@ public static class BraxChampionsZnakiToru
             strzalka(czarny, new[] { new Vector2(.055f * W, -.33f * H), new Vector2(.055f * W, .33f * H), new Vector2(.37f * W, 0f) });
             Ile++;
         }
-        Debug.Log("MISTRZOWIE_TOR_ZNAKI zakretow=" + Zakretow + " tablic=" + Ile);
+        // the cones with the way between the turns' boards
+        IlePacholkow = 0;
+        foreach (var (p, kier) in RozmiescPacholki())
+        {
+            b.Box(czarny, p + Vector3.up * .015f, new Vector3(.38f, .03f, .38f), Quaternion.LookRotation(kier));      // the rubber base
+            var stopa = p + Vector3.up * .03f;
+            float R0 = .16f, R1 = .025f; float Rn(float h) => Mathf.Lerp(R0, R1, h / PacholekH);
+            b.Cylinder(T.pomarancz, stopa, R0, PacholekH, 16, Quaternion.identity, true, false, R1);
+            foreach (var (h0, h1) in new[] { (.30f, .40f), (.48f, .55f) })                                           // the white bands
+                b.Cylinder(T.biel, stopa + Vector3.up * h0, Rn(h0) + .004f, h1 - h0, 16, Quaternion.identity, false, false, Rn(h1) + .004f);
+            b.Cylinder(T.stal, stopa + Vector3.up * (PacholekH - .02f), .012f, .1f, 6);                              // the board's holder
+            // the board along the track: both faces yellow, the arrow on each pointing the way the track runs
+            const float W = .6f, H = .3f; var bok = Vector3.Cross(Vector3.up, kier).normalized;
+            var c = stopa + Vector3.up * (PacholekH + .06f + H * .5f);
+            b.Box(T.stal, c, new Vector3(W, H, .015f), Quaternion.LookRotation(bok));
+            foreach (var f in new[] { bok, -bok })
+            {
+                var vr = Vector3.Cross(Vector3.up, -f).normalized; bool lustro = Vector3.Dot(kier, vr) < 0f;
+                Obraz(b, c, vr, f, .0095f, false)(zolty, new[] { new Vector2(-W * .5f + .012f, -H * .5f + .012f), new Vector2(-W * .5f + .012f, H * .5f - .012f), new Vector2(W * .5f - .012f, H * .5f - .012f), new Vector2(W * .5f - .012f, -H * .5f + .012f) });
+                var s2 = Obraz(b, c, vr, f, .0115f, lustro);
+                s2(czarny, new[] { new Vector2(-.33f * W, -.11f * H), new Vector2(-.33f * W, .11f * H), new Vector2(.08f * W, .11f * H), new Vector2(.08f * W, -.11f * H) });
+                s2(czarny, new[] { new Vector2(.055f * W, -.33f * H), new Vector2(.055f * W, .33f * H), new Vector2(.37f * W, 0f) });
+            }
+            IlePacholkow++;
+        }
+        Debug.Log("MISTRZOWIE_TOR_ZNAKI zakretow=" + Zakretow + " tablic=" + Ile + " pacholkow=" + IlePacholkow);
+    }
+
+    /// <summary>The cones' places: every 40 m along the loop, the sides by turns (after the turns' boards: kept 20 m off them).</summary>
+    public static List<(Vector3 p, Vector3 kier)> RozmiescPacholki()
+    {
+        var o = T.Linia(); Pacholki.Clear(); int k = 0;
+        for (float s = PacholekCo * .5f; s < o.dlugosc; s += PacholekCo, k++)
+        {
+            int i = T.Indeks(s); float u0 = k % 2 == 0 ? 1f : -1f;
+            if (O.Polka(i, u0) > .1f) continue;                                                      // a tyre wall's ledge
+            bool przeszkoda = false;
+            foreach (var pr in T.Ulozone)
+                if ((pr.typ == T.Typ.Klody || pr.typ == T.Typ.Brod) && s > pr.s0 - 4f && s < pr.s0 + pr.dl + 4f) przeszkoda = true;
+            if (przeszkoda) continue;
+            float u = u0 * (o.w[i] * .5f + T.Pobocze + PacholekZa);
+            var p = new Vector3(o.x[i] - o.tz[i] * u, 0f, o.z[i] + o.tx[i] * u);
+            if (Mathf.Abs(o.x[i] - T.MetaX) < 8f && o.z[i] > 905f) continue;                          // the finish line
+            if (T.DoPaddocku(p.x, p.z) < 2f || T.DoWjazdu(p.x, p.z) < 2f) continue;                   // the paddock, the lane to the start
+            if (OdInnych(p, s) < 1f) continue;
+            bool blisko = false;
+            foreach (var z in Znaki) if (new Vector2(z.p.x - p.x, z.p.z - p.z).magnitude < OdTablic) blisko = true;
+            if (blisko) continue;
+            p.y = T.Grunt(p.x, p.z);
+            Pacholki.Add((p, new Vector3(o.tx[i], 0f, o.tz[i]).normalized));
+        }
+        return Pacholki;
     }
 
     /// <summary>Draws convex shapes given in the viewer's plane (x right, y up, clockwise as seen) on a board face: centre c,
