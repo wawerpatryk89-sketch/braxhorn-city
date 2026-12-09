@@ -216,6 +216,11 @@
    "kond": 3,
    "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga66.py)"
   },
+  "dluga64": {
+   "nazwa": "Długa 64 (parter z piaskowca, nadbudowa)",
+   "kond": 3,
+   "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga64.py)"
+  },
   "mostowa_m2": {
    "nazwa": "Stary Rynek / Mostowa — M2",
    "kond": 0,
@@ -2527,9 +2532,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
   },
   "k421": {
-   "nazwa": "Długa 64",
-   "kond": 4,
-   "zrodlo": "Długa 64 wg IMG_3091–3093"
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k422": {
    "nazwa": "",
@@ -2542,9 +2547,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k424": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k425": {
    "nazwa": "Jana Kazimierza 5",
@@ -2557,11 +2562,6 @@
    "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k427": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
-  },
-  "k428": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
@@ -2651,7 +2651,7 @@
     "k389": -0.0,
     "k390": -0.14,
     "k396": -0.0,
-    "k428": -0.38,
+    "k427": -0.38,
     "mostowa_jatki6": -0.49,
     "mostowa_m2": 0.0,
     "mostowa_wsch": 0.0,
@@ -2666,5 +2666,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2545999
+ "trojkatow": 2551877
 }

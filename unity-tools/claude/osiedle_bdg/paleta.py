@@ -1172,6 +1172,18 @@ P.update({
     "d66_okap": {"tex": "dark_wood", "m": 1.5, "kol": [46, 38, 36], "szorst": .6},
     "d66_drewno": {"tex": "dark_wood", "m": 1.0, "kol": [40, 28, 26], "szorst": .45},
 })
+# 9.12: Długa 64 (rynek_bdg/dluga64.py), barwy z IMG_3091 (cień)
+SREDNIE.setdefault("sandstone_blocks_08", [.647, .574, .456])
+P.update({
+    "d64_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [185, 159, 137], "szorst": 1.0, "brud_uv2": "d64_brud.png"},
+    "d64_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [180, 155, 134], "szorst": 1.0},
+    "d64_detal": {"tex": "white_stucco", "m": 1.5, "kol": [194, 188, 185], "szorst": .9},
+    "d64_piaskowiec": {"tex": "sandstone_blocks_08", "m": 2.0, "kol": [165, 148, 132], "szorst": .9},
+    "d64_drewno": {"tex": "dark_wood", "m": 1.0, "kol": [42, 22, 13], "szorst": .45},
+    "d64_nadbudowa": {"tex": "lakier_blacha", "m": 2.0, "kol": [122, 62, 46], "szorst": .5, "metal": .3},
+    "d64_rama_okna": {"tex": None, "kol": [64, 42, 32], "szorst": .45},
+    "d64_okap": {"tex": "dark_wood", "m": 1.0, "kol": [46, 38, 46], "szorst": .6},
+})
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

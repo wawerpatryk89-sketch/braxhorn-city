@@ -1299,8 +1299,10 @@ def main(out):
     import dluga72 as D72
     import dluga70 as D70
     import dluga66 as D66
+    import dluga64 as D64
     for MOD, klucz, nazwa in ((D74, "D74", "Długa 74 (barokowy szczyt)"), (D72, "D72", "Długa 72 (granitowy parter)"),
-                              (D70, "D70", "Długa 70 (okulusy we fryzie)"), (D66, "D66", "Długa 66 (fryz sztukatorski)")):
+                              (D70, "D70", "Długa 70 (okulusy we fryzie)"), (D66, "D66", "Długa 66 (fryz sztukatorski)"),
+                              (D64, "D64", "Długa 64 (parter z piaskowca, nadbudowa)")):
         bm = next((b for b in budynki if b["osm"] == MOD.OSM and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)), None)
         if bm is None: continue
         sasm = unary_union([b["poly"] for b in budynki if b["osm"] != MOD.OSM and b["poly"].distance(bm["poly"]) < .5]

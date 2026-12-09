@@ -104,5 +104,7 @@ if __name__ == "__main__":
     D70.mapa_brudu().zapisz(out / "d70_brud.png")
     import dluga66 as D66
     D66.mapa_brudu().zapisz(out / "d66_brud.png")
+    import dluga64 as D64
+    D64.mapa_brudu().zapisz(out / "d64_brud.png")
     d72(out)
     print("tablice i mapa zabrudzeń Długiej 76 →", out)
