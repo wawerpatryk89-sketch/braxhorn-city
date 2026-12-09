@@ -176,6 +176,132 @@ public static class BraxChampionsHarbour
     public const float YachtLength=40.33f;
     static float Length(BraxChampionsFoundation.Berth b)=>b.kind=="yacht"?YachtLength:b.kind=="motorboat"?8.5f:3.25f;
 
+    // ---------------------------------------------------------------- the motorboats: the owner's three and the Riva, repainted
+    // Owner 9.12.2026 18:38: "A weź zerknij, czy z tych łodzi coś będzie. Czy je dasz radę odmalować perfekcyjnie. Żebyśmy mogli
+    // je wstawić i tamte co mamy, żeby trochę pomalować, żeby trochę inaczej wyglądały te motorówki. Bo wszystkie mamy takie
+    // same, by trzeba było trochę podmieniać." His three Tripo boats (unity-tools/mistrzowie/motorowki/motorowki_tripo.py: for a
+    // phone, bow +z, real metres, the hull repainted in clean lacquer per variant; the encrypted pack braxhorn-sklep-motorowki-01
+    // -> Assets/Source/Prywatne/Miasto/motorowki_01) and the Riva in three colours share the ten berths L01-L10, no two alike.
+    public const string PaczkaMotorowek="motorowki_01";
+    public static readonly (string model,string wariant)[] Motorowki=
+    {
+        ("riva","mahon"),("sportowa","czerwony"),("luksusowa","bialy"),("futurystyczna","czarny"),("riva","heban"),
+        ("sportowa","granat"),("luksusowa","czerwony"),("futurystyczna","bialy"),("riva","jasna"),("luksusowa","granat"),
+    };
+    public static int MotorowkiWlasciciela,MotorowkiRivy,MotorowkiBrak;
+    static string rivaWariant="";
+    static readonly Dictionary<string,Material> wariantyMat=new Dictionary<string,Material>();
+    public static (string model,string wariant) MotorowkaMiejsca(string id)
+    {
+        int nr=id!=null&&id.Length>1&&int.TryParse(id.Substring(1),out int n)?n-1:0;
+        return Motorowki[((nr%Motorowki.Length)+Motorowki.Length)%Motorowki.Length];
+    }
+
+    // the Riva's three colours: "mahon" his mahogany and its turquoise boot top (as made), "heban" the wood dark (ebony) over a
+    // white boot top, "jasna" the wood light (honey teak) over a navy one - the wood's own grain kept (its colour multiplied)
+    static readonly HashSet<string> RivaDrewno=new HashSet<string>{"Cube_2_1__0","Mat_0","Mat.4_0","Mat_2","Mat.1_1","Mat_3","Mat_4","arriere"};   // Mat_4: the hull (coque__bois)
+    static Material RivaWariant(Material city,string zrodlo,string wariant)
+    {
+        if(!city||string.IsNullOrEmpty(wariant)||wariant=="mahon")return city;
+        bool drewno=RivaDrewno.Contains(zrodlo),pas=zrodlo=="rouge";
+        if(!drewno&&!pas)return city;
+        string klucz="riva_"+wariant+"_"+zrodlo;
+        if(wariantyMat.TryGetValue(klucz,out var gotowy)&&gotowy)return gotowy;
+        var m=new Material(city){name="Mistrzowie Riva "+wariant+" "+zrodlo,enableInstancing=true};
+        Color c=city.HasProperty("_Color")?city.GetColor("_Color"):Color.white;
+        if(drewno)m.SetColor("_Color",wariant=="heban"?new Color(c.r*.36f,c.g*.30f,c.b*.27f,c.a):new Color(c.r*1.5f,c.g*1.42f,c.b*1.3f,c.a));
+        else m.SetColor("_Color",wariant=="heban"?new Color(.86f,.86f,.84f,1f):new Color(.04f,.07f,.18f,1f));
+        m=Save(m,Out+"/Materials/harbour_riva_"+wariant+"_"+zrodlo.Replace('.','_')+".mat");
+        wariantyMat[klucz]=m;
+        if(drewno&&zrodlo=="Mat_4")MotorowkiRivy++;
+        return m;
+    }
+
+    [Serializable] sealed class ProfilMotorowki { public string nazwa; public float dlugosc,szerokosc,wysokosc,wieniec,predkosc; public float[] piasta,biodra; public string[] warianty; }
+
+    /// <summary>One of the owner's motorboats at a berth: his model (the pack, real metres x K) in the berth's colour, sitting in
+    /// the water as the Riva (.17 of its height under the waterline), its low copy as its collider (a kinematic body: it moves
+    /// with the helm), the helm from its profile (glTF metres; glTFast mirrors x): the driver's hips on his seat, the hands on
+    /// the wheel's rim at 10 and 2 (BraxVessel.hipsSeat, his Driving clip). 0 when his pack is not in this checkout.</summary>
+    static int PlaceMotorowka(Transform parent,BraxChampionsFoundation.Berth bay,string model,string wariant,float pierY)
+    {
+        var src=BraxMiastoAssety.Model(PaczkaMotorowek,model);
+        string json=BraxMiastoAssety.Baza+PaczkaMotorowek+"/"+model+".json";
+        if(!src||!File.Exists(json))
+        {
+            MotorowkiBrak++;
+            BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": brak łodzi właściciela "+model+" (paczka braxhorn-sklep-motorowki-01, install_sklep_modele.py) - na tym miejscu zostaje Riva");
+            return 0;
+        }
+        var prof=JsonUtility.FromJson<ProfilMotorowki>(File.ReadAllText(json));
+        var root=new GameObject(bay.id+" | motorboat | "+prof.nazwa+" ("+wariant+") | owner's Tripo boat").transform;
+        root.SetParent(parent,false);
+        var centre=new Vector3(bay.x*K,WaterLevel*K,bay.z*K);
+        root.position=centre;
+        var mdl=UnityEngine.Object.Instantiate(src);
+        mdl.name=bay.id+" | "+model+" "+wariant;
+        mdl.transform.SetParent(root,false);
+        mdl.transform.localScale*=K;
+        var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(BraxMiastoAssety.Baza+PaczkaMotorowek+"/_tekstury/"+model+"/"+model+"_kolor_"+wariant+".jpg");
+        if(!tex)BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": brak koloru "+wariant+" łodzi "+model+" - jej pierwszy kolor");
+        foreach(var r in mdl.GetComponentsInChildren<Renderer>(true))
+        {
+            if(r.gameObject.name.Contains("kolizja"))
+            {
+                var mf=r.GetComponent<MeshFilter>();
+                if(mf&&mf.sharedMesh)r.gameObject.AddComponent<MeshCollider>().sharedMesh=mf.sharedMesh;
+                UnityEngine.Object.DestroyImmediate(r);
+                continue;
+            }
+            r.sharedMaterials=r.sharedMaterials.Select(BraxRegion.CityMaterial).Select(c=>KolorMotorowki(c,model,wariant,tex)).ToArray();
+            r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;
+        }
+        var b=BraxRegion.Bounds(mdl);
+        mdl.transform.position+=centre-new Vector3(b.center.x,b.min.y+b.size.y*.17f,b.center.z);
+        Vector3 Lok(float[] p)=>root.InverseTransformPoint(mdl.transform.TransformPoint(new Vector3(-p[0],p[1],p[2])));
+        bool ster=prof.piasta!=null&&prof.piasta.Length==3&&prof.biodra!=null&&prof.biodra.Length==3&&prof.wieniec>0f;
+        Vector3 piasta=ster?Lok(prof.piasta):Vector3.zero,biodra=ster?Lok(prof.biodra):Vector3.zero;
+        float wieniec=prof.wieniec*K;
+        root.rotation=Quaternion.Euler(0,bay.yaw,0);
+        var vessel=root.gameObject.AddComponent<BraxVessel>();
+        vessel.label="MOTORÓWKA";vessel.waterY=WaterLevel*K;vessel.draft=0f;
+        vessel.length=prof.dlugosc*K;vessel.width=prof.szerokosc*K;
+        vessel.maxSpeed=prof.predkosc>0f?prof.predkosc:13f;vessel.turnRate=45f;vessel.accel=3.5f;vessel.sit=true;
+        vessel.seat=new Vector3(0,.8f*K,-.08f*prof.dlugosc*K);
+        vessel.wejscie=root.InverseTransformPoint(new Vector3(bay.accessX*K,pierY*K+.03f,bay.accessZ*K));
+        vessel.moor=centre;vessel.moorYaw=bay.yaw;
+        var hullBody=root.gameObject.AddComponent<Rigidbody>();hullBody.isKinematic=true;hullBody.useGravity=false;
+        if(ster)
+        {
+            vessel.seat=biodra;vessel.hipsSeat=true;
+            Transform Chwyt(string nazwa,float s)
+            {
+                var g=new GameObject(nazwa).transform;g.SetParent(root,false);
+                g.localPosition=piasta+new Vector3(s*wieniec*.866f,wieniec*.5f,-.07f*K);
+                return g;
+            }
+            vessel.leftGrip=Chwyt("MOTORÓWKA: lewa dłoń na kole sterowym",-1f);
+            vessel.rightGrip=Chwyt("MOTORÓWKA: prawa dłoń na kole sterowym",1f);
+            MotorboatHelms++;
+        }
+        else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": łódź "+model+" bez steru w profilu - siedzi na środku");
+        MotorowkiWlasciciela++;
+        Debug.Log("MISTRZOWIE_MOTOROWKA "+bay.id+" "+prof.nazwa+" ("+wariant+") "+prof.dlugosc.ToString("F2")+" m, hips="+biodra.ToString("F2")+" hub="+piasta.ToString("F2"));
+        return 1;
+    }
+
+    static Material KolorMotorowki(Material city,string model,string wariant,Texture2D tex)
+    {
+        if(!city||!tex||!city.HasProperty("_MainTex"))return city;              // (his boat has one material: its atlas)
+        string klucz=model+"_"+wariant;
+        if(wariantyMat.TryGetValue(klucz,out var gotowy)&&gotowy)return gotowy;
+        var m=new Material(city){name="Mistrzowie motorówka "+model+" "+wariant,enableInstancing=true};
+        m.SetTexture("_MainTex",tex);
+        m=Save(m,Out+"/Materials/harbour_motorowka_"+model+"_"+wariant+".mat");
+        wariantyMat[klucz]=m;
+        return m;
+    }
+
     // ---------------------------------------------------------------- yacht liveries and names
     // Owner 10.11: "dużo ich zrób ... naklejki na nich narobić, coś, żeby troszeczkę się różniły". Five hulls (original
     // white + four repainted atlases from build_yacht_liveries.py: only the painted hull topsides change) and a solid 3D
@@ -471,7 +597,8 @@ public static class BraxChampionsHarbour
         string livery=yachtIndex>=0?YachtLiveries[yachtIndex%YachtLiveries.Length]:"";
         foreach(var renderer in model.GetComponentsInChildren<Renderer>(true))
         {
-            renderer.sharedMaterials=renderer.sharedMaterials.Select(BraxRegion.CityMaterial).Select(c=>Livery(c,livery)).ToArray();
+            string rivaW=bay.kind=="motorboat"?rivaWariant:"";
+            renderer.sharedMaterials=renderer.sharedMaterials.Select(src=>RivaWariant(Livery(BraxRegion.CityMaterial(src),livery),src?src.name:"",rivaW)).ToArray();
             renderer.shadowCastingMode=ShadowCastingMode.Off;
             renderer.receiveShadows=true;
         }
@@ -927,7 +1054,7 @@ public static class BraxChampionsHarbour
             throw new InvalidOperationException("Owner-approved port berth counts changed");
 
         Materials();SignsPlaced=SignsMissing=0;signs=null;signMeshes.Clear();
-        LiveriesApplied=YachtNamesBuilt=0;liveryMaterials.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
+        LiveriesApplied=YachtNamesBuilt=0;liveryMaterials.Clear();MotorowkiWlasciciela=MotorowkiRivy=MotorowkiBrak=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
         var sources=new Dictionary<string,GameObject>();
         PrepareOriginalLibrary(sources);
         var root=new GameObject("MIASTO MISTRZÓW | PORT 10.11 | 15 yachts | 10 motorboats | 10 jetskis | ferry berth | the owner's ships B (W01) and C (W02)").transform;
@@ -945,7 +1072,22 @@ public static class BraxChampionsHarbour
                 (++skisPlaced%2==1?"jetski_odd":"jetski_even");
             var dock=piers.FirstOrDefault(p=>p.id==bay.dock);
             float pierY=dock!=null&&dock.role=="quay_jetski"?SkiPontoonY:PontoonY;
+            rivaWariant="";
+            if(bay.kind=="motorboat")
+            {
+                // 9.12 18:38 (owner: "wszystkie mamy takie same, by trzeba było trochę podmieniać"): his three boats and the
+                // Riva in their colours, no two berths alike; a berth whose boat of his is not in this checkout keeps the Riva
+                var (model,wariant)=MotorowkaMiejsca(bay.id);
+                if(model!="riva")
+                {
+                    int p=PlaceMotorowka(boats,bay,model,wariant,pierY);
+                    if(p>0){placed+=p;continue;}
+                    wariant="mahon";
+                }
+                rivaWariant=wariant;
+            }
             placed+=PlaceBoat(boats,bay,sources[file],pierY);
+            rivaWariant="";
         }
         BraxChampionsFoundation.Optional("pomosty: wyposażenie i numery",()=>PontoonDressing(root,piers,berths));
         BraxChampionsFoundation.Optional("nabrzeża promu i wycieczkowców",()=>FixedQuays(root,piers));
@@ -959,7 +1101,8 @@ public static class BraxChampionsHarbour
         Debug.Log("CHAMPIONS_PORT_10_11 yacht=15 motorboat=10 jetski=10 ferryBerths=1 cruiseBerths=2 boats="+placed
             +" signs3D="+SignsPlaced+" signsMissing="+SignsMissing+" textMeshLabels=0 originalGLBs yachtLength="+YachtLength
             +" yachtLiveries="+LiveriesApplied+"/15 yachtNames3D="+YachtNamesBuilt
-            +" cruiseShipB="+CruiseShips+" cruiseNames3D="+CruiseNames+" sunDeckLoungers="+CruiseLoungers+" linerC="+LinersPlaced);
+            +" cruiseShipB="+CruiseShips+" cruiseNames3D="+CruiseNames+" sunDeckLoungers="+CruiseLoungers+" linerC="+LinersPlaced
+            +" motorboats: owner's="+MotorowkiWlasciciela+" rivaRepainted="+MotorowkiRivy+" ownerMissing="+MotorowkiBrak);
         return placed;
     }
 }
