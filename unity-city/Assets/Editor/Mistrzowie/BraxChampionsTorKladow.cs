@@ -1565,21 +1565,26 @@ public static class BraxChampionsTorKladow
     // I dla tych trybun"): in the infield across the start straight from the grandstand, its twin with the race board - the
     // two screens either side of the finish line (x -130), 12 m off it each, facing the grandstand (north) as the race board
     // does, their middles level (3.1 m up: the race board's 3 + 5 / 2 = 5.5); seen from the stand and from the straight
-    public const float TopX = -142f, TopZ = TablicaZ, TopW = 9.6f, TopH = 4.8f, TopNad = 5.1f;   // (9.12 13:54: 2 m higher with the big screen)
+    // (9.12 14:26 the owner: "Drugą tablicę też trzeba dać tak pod skosem, żeby można było widzieć ... z publiczności i tam z tego na
+    // dachu ... Obydwie, żeby było widać": turned 25 deg east - from it the grandstand's middle is 12 deg east of north, the VIP
+    // terrace 52 deg: each about 25 deg off its face; the grandstand's ends 35 and 7)
+    public const float TopX = -142f, TopZ = TablicaZ, TopW = 9.6f, TopH = 4.8f, TopNad = 5.1f, TopObrot = 25f;   // (9.12 13:54: 2 m higher with the big screen)
     static void TablicaTop(Transform g, BraxChampionsMeshBatch b)
     {
-        float y = Grunt(TopX, TopZ), x0 = TopX - TopW * .5f, x1 = TopX + TopW * .5f, yb = y + TopNad, yt = yb + TopH;
-        b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TopZ - .25f, TopZ + .15f);
-        foreach (float lx in new[] { TopX - 3f, TopX + 3f })
+        float y = Grunt(TopX, TopZ), yb = y + TopNad, yt = yb + TopH, hw = TopW * .5f;
+        var obrot = Quaternion.Euler(0f, TopObrot, 0f);
+        Vector3 P(float lx, float py, float lz) => new Vector3(TopX, py, TopZ) + obrot * new Vector3(lx, 0f, lz);
+        b.Box(czern, P(0f, (yb + yt) * .5f, -.05f), new Vector3(TopW + .6f, TopH + .6f, .4f), obrot);
+        foreach (float lx in new[] { -3f, 3f })
         {
-            b.Cylinder(stal, new Vector3(lx, y - .4f, TopZ - .05f), .16f, TopNad + .2f, 12);
-            W.Kolizja(new Vector3(lx, y + TopNad * .5f, TopZ - .05f) * K, new Vector3(.36f, TopNad + .4f, .36f) * K, Quaternion.identity);
+            b.Cylinder(stal, P(lx, y - .4f, -.05f), .16f, TopNad + .2f, 12);
+            W.Kolizja(P(lx, y + TopNad * .5f, -.05f) * K, new Vector3(.36f, TopNad + .4f, .36f) * K, obrot);
         }
-        W.Kolizja(new Vector3(TopX, (yb + yt) * .5f, TopZ - .05f) * K, new Vector3(TopW + .6f, TopH + .6f, .4f) * K, Quaternion.identity);
+        W.Kolizja(P(0f, (yb + yt) * .5f, -.05f) * K, new Vector3(TopW + .6f, TopH + .6f, .4f) * K, obrot);
         var ekran = BraxChampionsHarbour.Surface("tor_kladow_tablica_led", Color.white, .35f, 0f, new Color(1.6f, 1.6f, 1.6f));   // the race board's screen
-        var be = new BraxChampionsMeshBatch(); float zs = TopZ + .18f;
-        // seen from the north (looking south) its left is east: u 0 at x1
-        be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+        var be = new BraxChampionsMeshBatch();
+        // seen from its front (looking at it) its left is its east end: u 0 there
+        be.QuadUV(ekran, P(hw, yb, .18f), P(hw, yt, .18f), P(-hw, yt, .18f), P(-hw, yb, .18f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
         var te = be.Build(g, "TOR DO KŁADÓW | tablica TOP 10", Folder, false, K);
         Trojkaty += be.Triangles;
         var t = new GameObject("TOR DO KŁADÓW | tablica TOP 10 (wyniki)").AddComponent<BraxChampionsTablicaTop>();
@@ -1587,8 +1592,8 @@ public static class BraxChampionsTorKladow
         var r = te.GetComponentsInChildren<MeshRenderer>(true); t.ekran = r.Length > 0 ? r[0] : null;
         // 9.12 premium: its picture 1 cm before the screen (BraxChampionsTablicaUklad), Braxhorn/ChampionsTablica, the letters of
         // the region's premium typeface from their atlas (build_tablica_atlas.py in CI: Montserrat SemiBold, SIL OFL)
-        t.transform.localPosition = new Vector3(TopX, yb + TopH * .5f, zs + .01f) * K;
-        t.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);                     // its face to the north (the grandstand)
+        t.transform.localPosition = P(0f, yb + TopH * .5f, .19f) * K;
+        t.transform.localRotation = Quaternion.Euler(0f, 180f + TopObrot, 0f);           // its face to the grandstand and the terrace
         t.szer = TopW * K; t.wys = TopH * K;
         t.material = MaterialTablicy();
         t.atlas = AtlasTablicy(); t.metryki = AssetDatabase.LoadAssetAtPath<TextAsset>(AtlasJson);

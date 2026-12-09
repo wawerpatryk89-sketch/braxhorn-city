@@ -899,8 +899,9 @@ class TablicaTop(unittest.TestCase):
         self.assertLess(888 + .15 + 1, 915 - const("Start") / 2 - const("Pobocze"))                 # clear of the straight's shoulder
         self.assertGreater(888 - .25 - 1, 868 + const("MX") / 2 + const("Pobocze"))                  # and of the field's last straight
         self.assertAlmostEqual(const("TopNad") + const("TopH") / 2, const("TablicaNad") + const("TablicaH") / 2)   # middles level
-        self.assertIn("float y = Grunt(TopX, TopZ), x0 = TopX - TopW * .5f", TOR)
-        self.assertIn("t.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);", TOR)
+        self.assertIn("float y = Grunt(TopX, TopZ), yb = y + TopNad, yt = yb + TopH, hw = TopW * .5f;", TOR)
+        self.assertIn("t.transform.localRotation = Quaternion.Euler(0f, 180f + TopObrot, 0f);", TOR)   # (14:26 turned 25 deg east)
+        self.assertIn("TopNad = 5.1f, TopObrot = 25f;", TOR)
         # no tree between the two screens and the grandstand (left out after the draw: the rest of the forest tree for tree)
         las = (ED / "BraxChampionsLasKladow.cs").read_text(encoding="utf-8")
         self.assertEqual(las.count("if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z))"), 2)
@@ -923,7 +924,7 @@ class TablicaTop(unittest.TestCase):
             for c in t:
                 self.assertIn(c, znaki, t)
         # the screen faces the grandstand (north, 9.12 11:18), its picture the right way round from there; nothing glows but it
-        self.assertIn("be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs),", TOR)
+        self.assertIn("be.QuadUV(ekran, P(hw, yb, .18f), P(hw, yt, .18f), P(-hw, yt, .18f), P(-hw, yb, .18f),", TOR)
         self.assertIn("var r = te.GetComponentsInChildren<MeshRenderer>(true); t.ekran = r.Length > 0 ? r[0] : null;", TOR)
 
 

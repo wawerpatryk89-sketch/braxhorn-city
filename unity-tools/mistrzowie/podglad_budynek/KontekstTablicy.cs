@@ -15,7 +15,7 @@ using U = BraxChampionsTablicaUklad;
 public static class KontekstTablicy
 {
     static float K => BraxClaudeOsiedle.K;
-    public const float TopX = -142f, TopZ = 888f, TopW = 9.6f, TopH = 4.8f, TopNad = 5.1f;        // BraxChampionsTorKladow (TopZ = TablicaZ)
+    public const float TopX = -142f, TopZ = 888f, TopW = 9.6f, TopH = 4.8f, TopNad = 5.1f, TopObrot = 25f;        // BraxChampionsTorKladow (TopZ = TablicaZ)
     public static readonly List<string[]>[] Przyklad =
     {
         new List<string[]>
@@ -82,16 +82,18 @@ public static class KontekstTablicy
         var czern = BraxChampionsFoundation.LibraryMetal("tor_kladow_czern", new Color(.13f, .13f, .14f));
         var stal = BraxChampionsFoundation.LibraryMetal("tor_kladow_stal", new Color(.62f, .64f, .67f));
         var b = new BraxChampionsMeshBatch();
-        float y = BraxChampionsTorKladow.Grunt(TopX, TopZ), x0 = TopX - TopW * .5f, x1 = TopX + TopW * .5f, yb = y + TopNad, yt = yb + TopH;
-        b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TopZ - .25f, TopZ + .15f);
-        foreach (float lx in new[] { TopX - 3f, TopX + 3f })
+        float y = BraxChampionsTorKladow.Grunt(TopX, TopZ), yb = y + TopNad, yt = yb + TopH, hw = TopW * .5f;
+        var obrot = Quaternion.Euler(0f, TopObrot, 0f);
+        Vector3 P(float lx, float py, float lz) => new Vector3(TopX, py, TopZ) + obrot * new Vector3(lx, 0f, lz);
+        b.Box(czern, P(0f, (yb + yt) * .5f, -.05f), new Vector3(TopW + .6f, TopH + .6f, .4f), obrot);
+        foreach (float lx in new[] { -3f, 3f })
         {
-            b.Cylinder(stal, new Vector3(lx, y - .4f, TopZ - .05f), .16f, TopNad + .2f, 12);
+            b.Cylinder(stal, P(lx, y - .4f, -.05f), .16f, TopNad + .2f, 12);
         }
         var ekran = new Material { name = "tablica_top_ekran", slug = "@ekran", tile = 1f, color = Color.white, roughness = .35f };
-        var be = new BraxChampionsMeshBatch(); float zs = TopZ + .18f;
-        // seen from the north (looking south) its left is east: u 0 at x1
-        be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+        var be = new BraxChampionsMeshBatch();
+        // seen from its front (looking at it) its left is its east end: u 0 there
+        be.QuadUV(ekran, P(hw, yb, .18f), P(hw, yt, .18f), P(-hw, yt, .18f), P(-hw, yb, .18f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
         b.Build(null, "TOR DO KŁADÓW | tablica TOP 10 (rama, nogi)", "", true, K);
         be.Build(null, "TOR DO KŁADÓW | tablica TOP 10", "", false, K);
     }

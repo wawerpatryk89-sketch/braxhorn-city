@@ -111,7 +111,7 @@ class Rysowanie(unittest.TestCase):
 
     def test_edytor(self):
         self.assertIn('var sh = Shader.Find("Braxhorn/ChampionsTablica");', TOR)
-        self.assertIn("t.transform.localPosition = new Vector3(TopX, yb + TopH * .5f, zs + .01f) * K;", TOR)   # facing north
+        self.assertIn("t.transform.localPosition = P(0f, yb + TopH * .5f, .19f) * K;", TOR)   # 1 cm before its screen, turned
         self.assertIn("t.atlas = AtlasTablicy(); t.metryki = AssetDatabase.LoadAssetAtPath<TextAsset>(AtlasJson);", TOR)
         self.assertIn("android.format = TextureImporterFormat.Alpha8;", TOR)
 
@@ -128,8 +128,8 @@ class Podglad(unittest.TestCase):
         self.assertIn("TablicaAtlas.png", malarz); self.assertNotIn("Liberation", malarz)
         self.assertIn("SZABLONY = ('szablon_wyscig.png', 'szablon_okrazenie.png', 'szablon_skok.png')", malarz)
         kt = (PB / "KontekstTablicy.cs").read_text()
-        for linia in ("b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TopZ - .25f, TopZ + .15f);",
-                      "be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));"):
+        for linia in ("b.Box(czern, P(0f, (yb + yt) * .5f, -.05f), new Vector3(TopW + .6f, TopH + .6f, .4f), obrot);",
+                      "be.QuadUV(ekran, P(hw, yb, .18f), P(hw, yt, .18f), P(-hw, yt, .18f), P(-hw, yb, .18f), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));"):
             self.assertIn(linia, TOR); self.assertIn(linia, kt)
 
 

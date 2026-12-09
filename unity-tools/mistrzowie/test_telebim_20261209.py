@@ -76,7 +76,7 @@ class MiejsceIBrama(unittest.TestCase):
 
     def test_telebim_obrocony_i_wyzej(self):
         self.assertIn("TablicaNad = 5f, TablicaObrot = 15f;", TOR)
-        self.assertIn("TopNad = 5.1f;", TOR)
+        self.assertIn("TopNad = 5.1f, TopObrot = 25f;", TOR)                                    # (14:26 the TOP board turned too)
         self.assertIn("var obrot = Quaternion.Euler(0f, TablicaObrot, 0f);", TOR)
         self.assertIn("b.Box(czern, P(0f, (yb + yt) * .5f, -.05f), new Vector3(TablicaW + .6f, TablicaH + .6f, .4f), obrot);", TOR)
         # the banner wraps the beam (0.5 m) instead of hanging 1.1 m under it: below the beam the truss is see-through
