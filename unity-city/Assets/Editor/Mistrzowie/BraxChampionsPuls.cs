@@ -2760,6 +2760,9 @@ public static class BraxChampionsPuls
         else if (!BraxChampionsPulsEfekty.ZSetu) BraxBuildQuality.Warn("DO POPRAWKI PULS_SET: brak paczki seta z balkonu (" + BraxChampionsPulsEfekty.SetDj + ") - " + (lista.Count > 0 ? "grają same utwory właściciela" : "gra Industrial Pulse"));
         var mz = g.gameObject.AddComponent<BraxClaudeMuzyka>();
         mz.utwor = klip; mz.glosnosc = .55f; mz.wygaszenie = 3f;
+        // 9.12 (owner: "Przy głośniku słychać ją mocno"): loud at a speaker (x1.8: full volume at the stacks and cabinets), half way
+        // 4 m from it, the hall's quiet corners at 0.45 - not the same everywhere inside as the sum of all the speakers made it
+        mz.przyGlosniku = 1.8f;
         if (lista.Count > 0)
         {
             var pl = g.gameObject.AddComponent<BraxChampionsPulsPlaylista>();

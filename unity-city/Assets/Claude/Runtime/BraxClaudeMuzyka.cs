@@ -14,6 +14,10 @@ public class BraxClaudeMuzyka : MonoBehaviour
     public Vector3[] glosniki = new Vector3[0];   // świat: głośniki (puste = górne narożniki sali)
     public float glosnosc = .5f, wygaszenie = 4f, szybkosc = .6f;
     public float zasiegZewn = 22f, przezSciane = .42f, pasmoZewn = 650f;
+    // 9.12 (Miasto Mistrzów, PULS - właściciel: „Przy głośniku słychać ją mocno”): > 0 - w środku głośność z NAJBLIŻSZEGO głośnika,
+    // nie z sumy wszystkich (przy wielu głośnikach suma była pełna w całej sali): tuż przy głośniku `glosnosc x przyGlosniku`,
+    // 4 m od niego w pół drogi, daleko od wszystkich 0,45 x `glosnosc`. 0 = jak było (siłownia, kasyno).
+    public float przyGlosniku = 0f;
     AudioSource src; AudioLowPassFilter lp; Transform gracz; float szukaj, pasmo = 22000f;
 
     void Start()
@@ -39,7 +43,7 @@ public class BraxClaudeMuzyka : MonoBehaviour
 
     // Wspólne dla muzyki w salach i wieży w willi: głośność, pasmo filtra i stereo z pozycji słuchacza.
     internal static void Licz(Vector3 p, Bounds sala, Vector3[] zrodla, float glos, float zasieg, float przezSc, float pasmoZ,
-                              out float cel, out float celPasmo, out float pan)
+                              out float cel, out float celPasmo, out float pan, float przyGlosniku = 0f)
     {
         float d = Mathf.Sqrt(sala.SqrDistance(p));
         var kam = Camera.main; Vector3 prawo = kam ? kam.transform.right : Vector3.right; prawo.y = 0f;
@@ -53,6 +57,12 @@ public class BraxClaudeMuzyka : MonoBehaviour
                 s += w; if (dd > .01f) kier += v / dd * w;
             }
             cel = glos * Mathf.Clamp(s, .45f, 1f); celPasmo = 22000f;
+            if (przyGlosniku > 0f)
+            {
+                float blisko = 0f;
+                foreach (var g in zrodla) { float dd = (g - p).magnitude / 4f; blisko = Mathf.Max(blisko, 1f / (1f + dd * dd)); }
+                cel = Mathf.Min(1f, glos * (.45f + (przyGlosniku - .45f) * blisko));
+            }
         }
         else
         {
@@ -72,7 +82,7 @@ public class BraxClaudeMuzyka : MonoBehaviour
     {
         if (!src || !utwor) return;
         if (!gracz) { gracz = Gracz(ref szukaj); if (!gracz) return; }
-        Licz(gracz.position, wnetrze, glosniki, glosnosc, zasiegZewn, przezSciane, pasmoZewn, out float cel, out float celPasmo, out float pan);
+        Licz(gracz.position, wnetrze, glosniki, glosnosc, zasiegZewn, przezSciane, pasmoZewn, out float cel, out float celPasmo, out float pan, przyGlosniku);
         src.volume = Mathf.MoveTowards(src.volume, cel, Time.deltaTime * szybkosc);
         src.panStereo = Mathf.MoveTowards(src.panStereo, pan, Time.deltaTime * 1.5f);
         pasmo = Pasmo(pasmo, celPasmo, Time.deltaTime); if (lp) lp.cutoffFrequency = pasmo;
