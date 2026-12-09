@@ -43,21 +43,35 @@ class Miejsce(unittest.TestCase):
 
 
 class Czesci(unittest.TestCase):
-    def test_krag_kamieni_i_kody(self):
+    def test_prawdziwe_drewno_i_kamienie(self):
+        # owner 16:35 "ma być drewnem, powiedziałem": the scans themselves (simplified for a phone), their own 4K maps
         self.assertIn("public const int Kamieni = 15, Klod = 4;", OG)
-        self.assertIn('"plaza_ognisko_kamien", "rock_boulder_dry"', OG)
-        self.assertIn('"plaza_ognisko_kloda", "pine_bark"', OG)
-        self.assertIn("b.Siatka(mat, v, n, uv, t);", OG)                                   # each stone its own, smooth
-        self.assertIn("Ikosfera(v, t, 2);", OG)
-        prep = (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8")
-        for slug in ("rock_boulder_dry", "pine_bark", "concrete_floor_02"):
-            self.assertIn("'" + slug + "'", prep)
+        for slug in ("namaqualand_stones_01", "dead_tree_trunk", "dry_branches_medium_01"):
+            self.assertIn('"' + slug + '", 1f, Color.white)', OG)
+            self.assertIn("'" + slug + "'", (ROOT / "unity-tools/mistrzowie/prepare_assets.py").read_text(encoding="utf-8"))
+            self.assertIn("https://polyhaven.com/a/" + slug, (ROOT / "unity-city/Assets/Source/Mistrzowie/Ognisko/CREDITS.md").read_text(encoding="utf-8"))
+        self.assertNotIn("Ikosfera", OG); self.assertNotIn("pine_bark", OG); self.assertNotIn("m.Tube(", OG)   # no wood or stone made in code
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI PLAZA_OGNISKO: brak " + Drewno', OG)
+        import struct
+        b = (ROOT / "unity-city/Assets/Source/Mistrzowie/Ognisko/drewno.bytes").read_bytes()
+        self.assertEqual(b[:4], b"DRW1")
+        n, = struct.unpack_from("<i", b, 4); i = 8; nazwy = []
+        for _ in range(n):
+            ln, = struct.unpack_from("<i", b, i); i += 4; nazwy.append(b[i:i + ln].decode()); i += ln
+            nv, ni = struct.unpack_from("<ii", b, i); i += 8 + nv * 32 + ni * 2
+            self.assertLess(ni // 3, 6500)                                                     # simplified for a phone
+        self.assertEqual(i, len(b))
+        self.assertEqual(nazwy[0], "kloda")
+        for k in "abc": self.assertIn("dry_branches_medium_01_" + k, nazwy)
+        for k in "abcde": self.assertIn("namaqualand_stones_01_" + k, nazwy)
+        tool = (ROOT / "unity-tools/mistrzowie/ognisko/drewno_lod.py").read_text(encoding="utf-8")
+        self.assertIn('f.write(b"DRW1")', tool); self.assertIn("1.0 - t[1]", tool)
 
     def test_klody_do_siedzenia(self):
-        self.assertIn('var s = g.AddComponent<BraxSeat>(); s.label = "KŁODA"; s.surfaceY = p.y * K;', OG)
+        self.assertIn('var st = go.AddComponent<BraxSeat>(); st.label = "KŁODA"; st.surfaceY = p.y * K;', OG)
         self.assertIn("Quaternion.LookRotation(doOgnia, Vector3.up)", OG)                   # facing the fire
-        self.assertIn('BraxChampionsMeshBatch.Collider(kolizje, "kłoda przy ognisku " + k, c, new Vector3(L, 2f * r, 2f * r), yaw);', OG)
-        self.assertIn("foreach (float u in new[] { -.5f, .5f })", OG)                     # two to a log
+        self.assertIn('BraxChampionsMeshBatch.Collider(kolizje, "kłoda przy ognisku " + k, c, new Vector3(L, 2f * r, kl.szer * s), yaw);', OG)
+        self.assertIn("foreach (float u in new[] { -.55f, .55f })", OG)                   # two to a log
 
     def test_noca_ogien(self):
         # the flames, the light and the glowing coals switched as the city's lamps (BraxChampionsLatarnie)

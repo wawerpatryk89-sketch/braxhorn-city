@@ -84,6 +84,9 @@ POLYHAVEN_SLUGS=('coast_sand_02','damp_sand','clean_asphalt','asphalt_track','co
                  # 24.11 17:11 owner's pick "Opony na zakrętach" + "Ściany z opon": the scanned Old Tyre's own 4K maps (its UVs;
                  # the geometry ships in Assets/Source/Mistrzowie/Opony/opona.bytes, unity-tools/mistrzowie/opony)
                  'old_tyre',
+                 # 9.12 16:35 owner ("ma być drewnem, powiedziałem"): the beach fire's real wood - the scanned Dead Tree Trunk and Dry
+                 # Branches' own 4K maps (their UVs; the geometry in Assets/Source/Mistrzowie/Ognisko/drewno.bytes, unity-tools/mistrzowie/ognisko)
+                 'dead_tree_trunk','dry_branches_medium_01','namaqualand_stones_01',
                  # 30.11 06:37 owner (the quad park and the car showroom after his boards: "Gdzie jest wszystko wykończone
                  # teksturą? Wszystko, każda jedna ściana"): charcoal ribbed steel cladding, graphite facade panels with their
                  # joints, the garage's roller shutters, the showroom's large smooth floor tiles
