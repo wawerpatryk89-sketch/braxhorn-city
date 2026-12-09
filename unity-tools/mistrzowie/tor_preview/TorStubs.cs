@@ -2,6 +2,13 @@ using UnityEngine;
 
 // the quad track preview: the quads (an encrypted owner pack) and the runtime lap timer stand in
 public class AudioClip : Object { }
+public class TextAsset : Object { public string text = ""; }
+// (the game's files the track's neighbours reach for, not part of the track: the bunker's car hall, the villa's wine wall and
+// fountain - their packs and effects not in this preview; the far land with the photo panorama, as the game ships it)
+public static class BraxChampionsStajniaAuta { public const string Paczka = "stajnia_auta"; public static bool Jest = false; public static bool Ma(string plik) => false; public static Vector2 Wymiar(string plik) => Vector2.zero; public static GameObject Postaw(Transform parent, string plik, Vector3 p, float yaw) => null; }
+public static class BraxChampionsPanorama { public static bool ZeZdjecia => true; }
+public static class BraxChampionsAlkohol { public static int Wzdluz(Transform parent, Vector3 a, Vector3 e, float wys, string miejsce, int co = 1) => 0; }
+public static class BraxChampionsFontannaWoda { public static GameObject Misa(Transform parent, string nazwa, Vector3 c, float unit, float rMisy, float yMisy, float rCzaszy, float yCzaszy, float yDyszy, float wys) => null; }
 public static class BraxCityMaterials { public const string ShaderName = "Braxhorn/CityStaticPBR"; }
 public sealed class BraxChampionsTorCzas : MonoBehaviour { public Vector3[] punkty = new Vector3[0]; public float polSzerokosci; }
 public sealed class BraxChampionsKladRywal : MonoBehaviour { public string imie, kolor; public int numer; public float umiejetnosc, pas, rozstawOsi; public Vector3 parking; public Quaternion parkingObrot; }

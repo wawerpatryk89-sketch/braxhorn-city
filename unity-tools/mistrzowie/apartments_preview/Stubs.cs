@@ -370,6 +370,8 @@ namespace UnityEditor
                 else if (System.IO.File.Exists(p)) (bm.min, bm.max) = GltfBounds.Read(p);   // the real .glb is there: real bounds, drawn
                 b.AddComponent<MeshRenderer>().sharedMaterial = new Material { name = "gltf", textured = true }; return b as T;
             }
+            // a sound the generator wires up (the quads' engines): a stand-in clip when the file is there (nothing is played)
+            if (typeof(T).Name == "AudioClip") return System.IO.File.Exists(p) ? (T)System.Activator.CreateInstance(typeof(T)) : null;
             if (typeof(T) != typeof(GameObject) || !p.EndsWith(".gltf") || !System.IO.File.Exists(p)) return null;
             var g = new GameObject(System.IO.Path.GetFileNameWithoutExtension(p)); GameObject.Registry.Remove(g);
             var pm = g.AddComponent<PreviewModel>(); pm.path = p; (pm.min, pm.max) = GltfBounds.Read(p);
@@ -391,7 +393,7 @@ namespace UnityEditor
         } public static void Refresh(ImportAssetOptions o = ImportAssetOptions.Default) { } public static bool IsValidFolder(string p) => true; public static string CreateFolder(string parent, string name) => parent + "/" + name; public static Object[] LoadAllAssetsAtPath(string p) => new Object[0];
         public static void SaveAssets() { } public static void ImportAsset(string p, ImportAssetOptions o = ImportAssetOptions.Default) { } }
     public class AssetImporter : Object { public static AssetImporter GetAtPath(string p) => new TextureImporter { name = p }; public void SaveAndReimport() { } }
-    public enum TextureImporterFormat { Automatic, ASTC_4x4, ASTC_6x6, ASTC_8x8 }
+    public enum TextureImporterFormat { Automatic, ASTC_4x4, ASTC_6x6, ASTC_8x8, Alpha8 }
     public sealed class TextureImporterPlatformSettings { public bool overridden; public int maxTextureSize, compressionQuality; public TextureImporterFormat format; }
     public class TextureImporter : AssetImporter { public bool streamingMipmaps; public TextureWrapMode wrapMode; public FilterMode filterMode; public int anisoLevel;
         public TextureImporterPlatformSettings GetPlatformTextureSettings(string platform) => new TextureImporterPlatformSettings(); public void SetPlatformTextureSettings(TextureImporterPlatformSettings s) { }

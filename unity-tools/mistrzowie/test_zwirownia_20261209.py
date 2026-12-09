@@ -91,8 +91,8 @@ class WpieteWTor(unittest.TestCase):
 
     def test_las_drzewo_w_drzewo(self):
         # the pit's trees left out AFTER their draw: the random sequence and every other tree of the forest unchanged
-        self.assertIn("if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(dr);", LAS)
-        self.assertIn("if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(mloda);", LAS)
+        self.assertIn("if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(dr);", LAS)   # (9.12 11:18 the screens' view too)
+        self.assertIn("if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(mloda);", LAS)   # (9.12 11:18 the screens' view too)
         wolne = LAS[LAS.index("public static bool Wolne(float x, float z)"):LAS.index("// ---------------------------------------------------------------- the placing")]
         self.assertNotIn("Zwirownia", wolne)
         self.assertEqual(LAS.count("drzewa.Add("), 2)
@@ -137,7 +137,7 @@ class Podglad(unittest.TestCase):
         # copied line for line from the game
         for linia in ('float pn = Smooth(-150f, -176f, x + brzeg * 12f) * Smooth(930f, 948f, z + brzeg * 8f);',
                       'float kepa = Smooth(.60f, .70f, n) * wschod;',
-                      'if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(dr);'):
+                      'if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(dr);'):
             self.assertIn(linia.strip(), LAS)
             self.assertIn(linia.strip(), ctx)
         for linia in ('float hills = 75f * Fbm(x / 1100f + 3.1f, z / 1100f - 7.7f) * Smooth(60, 1200, d);',

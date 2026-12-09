@@ -15,7 +15,7 @@ using U = BraxChampionsTablicaUklad;
 public static class KontekstTablicy
 {
     static float K => BraxClaudeOsiedle.K;
-    public const float TopX = -120f, TopZ = 966.5f, TopW = 9.6f, TopH = 4.8f, TopNad = 2.2f;      // BraxChampionsTorKladow
+    public const float TopX = -142f, TopZ = 888f, TopW = 9.6f, TopH = 4.8f, TopNad = 3.1f;        // BraxChampionsTorKladow (TopZ = TablicaZ)
     public static readonly List<string[]>[] Przyklad =
     {
         new List<string[]>
@@ -74,23 +74,24 @@ public static class KontekstTablicy
         return ile;
     }
 
-    /// <summary>The board in the paddock (BraxChampionsTorKladow.TablicaTop, its lines): the black frame, the two steel legs,
-    /// the screen (here: the page painted, '@ekran').</summary>
+    /// <summary>The board (BraxChampionsTorKladow.TablicaTop, its lines; 9.12 11:18 in the infield across the start straight from
+    /// the grandstand, facing north): the black frame, the two steel legs, the screen (here: the page painted, '@ekran'). The
+    /// track round it is not here - its context renders come from tor_preview (do_blendera.py).</summary>
     public static void Tablica()
     {
         var czern = BraxChampionsFoundation.LibraryMetal("tor_kladow_czern", new Color(.13f, .13f, .14f));
         var stal = BraxChampionsFoundation.LibraryMetal("tor_kladow_stal", new Color(.62f, .64f, .67f));
-        var b = new BraxChampionsMeshBatch(); float y = BraxChampionsTorKladow.PaddockY;
-        float x0 = TopX - TopW * .5f, x1 = TopX + TopW * .5f, yb = y + TopNad, yt = yb + TopH;
-        b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TopZ - .15f, TopZ + .25f);
+        var b = new BraxChampionsMeshBatch();
+        float y = BraxChampionsTorKladow.Grunt(TopX, TopZ), x0 = TopX - TopW * .5f, x1 = TopX + TopW * .5f, yb = y + TopNad, yt = yb + TopH;
+        b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TopZ - .25f, TopZ + .15f);
         foreach (float lx in new[] { TopX - 3f, TopX + 3f })
         {
-            b.Cylinder(stal, new Vector3(lx, y - .4f, TopZ + .05f), .16f, TopNad + .2f, 12);
+            b.Cylinder(stal, new Vector3(lx, y - .4f, TopZ - .05f), .16f, TopNad + .2f, 12);
         }
         var ekran = new Material { name = "tablica_top_ekran", slug = "@ekran", tile = 1f, color = Color.white, roughness = .35f };
-        var be = new BraxChampionsMeshBatch(); float zs = TopZ - .18f;
-        // seen from the south (looking north) its left is west: u 0 at x0
-        be.QuadUV(ekran, new Vector3(x0, yb, zs), new Vector3(x0, yt, zs), new Vector3(x1, yt, zs), new Vector3(x1, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+        var be = new BraxChampionsMeshBatch(); float zs = TopZ + .18f;
+        // seen from the north (looking south) its left is east: u 0 at x1
+        be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
         b.Build(null, "TOR DO KŁADÓW | tablica TOP 10 (rama, nogi)", "", true, K);
         be.Build(null, "TOR DO KŁADÓW | tablica TOP 10", "", false, K);
     }

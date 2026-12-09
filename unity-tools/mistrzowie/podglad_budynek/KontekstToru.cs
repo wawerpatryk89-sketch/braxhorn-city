@@ -87,7 +87,8 @@ public static class BraxChampionsTorKladow
     public const float PX0 = -160f, PX1 = -30f, PZ0 = 936f, PZ1 = 1008f;
     public const float DrogaZ = 928.5f, DrogaX0 = -30f, DrogaX1 = 53f, DrogaPol = 3.5f, DrogaMiasto = .16f;
     public const float GoraX = -410f, GoraZ = 820f, GoraH = 18f, GoraR = 150f;
-    public const float TablicaX = -118f, TablicaZ = 888f;
+    public const float TablicaX = -118f, TablicaZ = 888f, TablicaW = 10f;
+    public const float TopX = -142f, TopZ = TablicaZ, TopW = 9.6f;                   // 9.12 11:18 the TOP 10 board beside it
     public static int Trojkaty;
     internal static Material kora = BraxChampionsFoundation.SourceMaterial("tor_kladow_kora", "pine_bark", 2f, Color.white);
     internal static Material sciolka = BraxChampionsFoundation.SourceMaterial("tor_kladow_sciolka", "forrest_ground_03", 2.0f, new Color(.74f, .71f, .66f));
@@ -228,6 +229,11 @@ public static class BraxChampionsLasKladow
         if (wX && (Mathf.Abs(z - fz0) < OdPlotu || Mathf.Abs(z - fz1) < OdPlotu)) return true;
         return false;
     }
+    // 9.12 the infield before the two screens (BraxChampionsLasKladow.PrzedEkranami; T here is a tuple, so spelled out)
+    public static bool PrzedEkranami(float x, float z) =>
+        x > Mathf.Min(BraxChampionsTorKladow.TopX - BraxChampionsTorKladow.TopW * .5f, BraxChampionsTorKladow.TablicaX - BraxChampionsTorKladow.TablicaW * .5f) - 6f
+        && x < Mathf.Max(BraxChampionsTorKladow.TopX + BraxChampionsTorKladow.TopW * .5f, BraxChampionsTorKladow.TablicaX + BraxChampionsTorKladow.TablicaW * .5f) + 6f
+        && z > BraxChampionsTorKladow.TablicaZ - 6f && z < 910f;
     public struct Drzewo { public float x, z, y, skala, obrot, odcien; public int karta; }
     static List<Drzewo> drzewa;
     public static readonly List<Drzewo> Dodatkowe = new List<Drzewo>();
@@ -248,7 +254,7 @@ public static class BraxChampionsLasKladow
                 if (d <= 0f || los >= d) continue;
                 if (PrzyTorze(x, z, out float e, out float od) && (e < od || los >= d * Mathf.Lerp(.55f, 1f, Smooth(od, od + 3f, e)))) continue;
                 var dr = new Drzewo { x = x, z = z, karta = Wybierz(), skala = R(.62f, 1.05f), obrot = R(0f, 180f), odcien = R(-1f, 1f) };
-                if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(dr);
+                if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(dr);
             }
         for (float gx = T.X0 + 2f; gx < T.X1; gx += OczkoMlodych)
             for (float gz = T.Z0 + 2f; gz < T.Z1; gz += OczkoMlodych)
@@ -263,7 +269,7 @@ public static class BraxChampionsLasKladow
                 }
                 if (los >= p) continue;
                 var mloda = new Drzewo { x = x, z = z, karta = R(0f, 1f) < .5f ? 6 : 7, skala = R(.9f, 2.2f), obrot = R(0f, 180f), odcien = R(-1f, 1f) };
-                if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(mloda);
+                if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(mloda);
             }
         for (int k = 0; k < drzewa.Count; k++)
         {

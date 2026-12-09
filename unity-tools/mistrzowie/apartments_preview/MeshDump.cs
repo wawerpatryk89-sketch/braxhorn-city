@@ -63,6 +63,7 @@ public static class MeshDump
         Console.WriteLine("DOORS " + list.Count + (open ? " (drawn OPEN)" : ""));
     }
 
+    static readonly bool AllUv = Environment.GetEnvironmentVariable("PREVIEW_ALL_UV") == "1";
     public static void Write(string file, Transform root, float scale, Func<GameObject, bool> skip = null)
     {
         Doors(file, root, scale);
@@ -93,7 +94,8 @@ public static class MeshDump
             var m = mr.sharedMaterial; mats[m.name] = m;
             var v = mf.sharedMesh.vertices.Select(p => root.InverseTransformPoint(mf.transform.TransformPoint(p)) / scale).ToArray();
             var tr = mf.sharedMesh.triangles; tris += tr.Length / 3; objects++;
-            string uv = (m.picture != null || m.skyGlass) && mf.sharedMesh.uv != null && mf.sharedMesh.uv.Length == v.Length ? ",[" + string.Join(",", mf.sharedMesh.uv.Select(u => F(u.x) + "," + F(u.y))) + "]" : "";
+            // (PREVIEW_ALL_UV=1: every mesh's own UVs, for tor_preview/do_blendera.py - the track's surface runs along the track)
+            string uv = (m.picture != null || m.skyGlass || AllUv) && mf.sharedMesh.uv != null && mf.sharedMesh.uv.Length == v.Length ? ",[" + string.Join(",", mf.sharedMesh.uv.Select(u => F(u.x) + "," + F(u.y))) + "]" : "";
             if (parts++ > 0) sb.Write(',');
             sb.Write("[\"" + mf.gameObject.name.Replace("\"", "'").Replace("\\", "/") + "\",\"" + m.name + "\",[" + string.Join(",", v.Select(V)) + "],[" + string.Join(",", tr) + "]" + uv + "]");
         }

@@ -122,6 +122,13 @@ public static class BraxChampionsLasKladow
         return false;
     }
 
+    /// <summary>9.12 the infield before the two screens (the race board and the TOP 10 board beside it, owner 11:18 "przed
+    /// publicznością i na torze ... widok z toru ... dla tych trybun"): from 6 m beyond each to the start straight, no tree
+    /// between them and the grandstand.</summary>
+    public static bool PrzedEkranami(float x, float z) =>
+        x > Mathf.Min(T.TopX - T.TopW * .5f, T.TablicaX - T.TablicaW * .5f) - 6f && x < Mathf.Max(T.TopX + T.TopW * .5f, T.TablicaX + T.TablicaW * .5f) + 6f
+        && z > T.TablicaZ - 6f && z < 910f;
+
     // ---------------------------------------------------------------- the placing (one seed: the same forest every build)
     public struct Drzewo { public float x, z, y, skala, obrot, odcien; public int karta; }
     static List<Drzewo> drzewa;
@@ -145,8 +152,9 @@ public static class BraxChampionsLasKladow
                 if (d <= 0f || los >= d) continue;
                 if (PrzyTorze(x, z, out float e, out float od) && (e < od || los >= d * Mathf.Lerp(.55f, 1f, Smooth(od, od + 3f, e)))) continue;
                 var dr = new Drzewo { x = x, z = z, karta = Wybierz(), skala = R(.62f, 1.05f), obrot = R(0f, 180f), odcien = R(-1f, 1f) };
-                // 9.12 the old gravel pit (BraxChampionsZwirownia): left out after its draw - the rest of the forest tree for tree
-                if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(dr);
+                // 9.12 the old gravel pit (BraxChampionsZwirownia) and the screens' view (PrzedEkranami): left out after their draw
+                // - the rest of the forest tree for tree
+                if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(dr);
             }
         // the young trees: at the forest's edges and along the trail, a few under the old ones
         for (float gx = T.X0 + 2f; gx < T.X1; gx += OczkoMlodych)
@@ -162,7 +170,7 @@ public static class BraxChampionsLasKladow
                 }
                 if (los >= p) continue;
                 var mloda = new Drzewo { x = x, z = z, karta = R(0f, 1f) < .5f ? 6 : 7, skala = R(.9f, 2.2f), obrot = R(0f, 180f), odcien = R(-1f, 1f) };
-                if (!BraxChampionsZwirownia.Wolne(x, z)) drzewa.Add(mloda);
+                if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(mloda);
             }
         // the ground under each (sunk by its slope: the trunk's foot never floats)
         for (int k = 0; k < drzewa.Count; k++)

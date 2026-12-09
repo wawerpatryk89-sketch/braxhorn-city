@@ -848,7 +848,7 @@ class TablicaTop(unittest.TestCase):
             self.assertIn("MonoImporter:", meta); self.assertRegex(meta, r"guid: [0-9a-f]{32}\n")
         self.assertIn("public static class BraxChampionsWynikiKladow", WYNIKI)
         self.assertIn("public sealed class BraxChampionsTablicaTop : MonoBehaviour", TOP)
-        self.assertIn("TablicaTop(g, b, y);", TOR)
+        self.assertIn("TablicaTop(g, b);", TOR)
 
     def test_no_podium_no_cup(self):
         # owner 22:06: a rental for fun, the competitions are the fights - nothing of the podium, the cups, the cup left
@@ -887,14 +887,22 @@ class TablicaTop(unittest.TestCase):
         self.assertIn("if (!gracz) { lot = ileNaZiemi == 0 ? lot + dt : 0f; trik = Trik.Brak; return; }", KLAD)
 
     def test_where_it_stands(self):
-        # in the paddock's west, facing south: inside it, clear of the grandstand (z 940 - 945.2), the riders' park and its
-        # sign (x from -102), the light masts; the forest keeps 12 m off the paddock
+        # 9.12 11:18 moved out of the paddock (owner: "ona w złym miejscu stała ... przed publicznością i na torze, żeby było
+        # widok z toru ... I dla tych trybun"): in the infield across the start straight from the grandstand (x -152 .. -108),
+        # beside the race board on its line, the finish line (x -130) between the two, facing north as the race board does
         tx0, tx1 = const("TopX") - const("TopW") / 2, const("TopX") + const("TopW") / 2
-        self.assertGreater(tx0, const("PX0") + 3); self.assertLess(tx1, const("ParkX") - 2 - 3)
-        self.assertGreater(const("TopZ") - .15, 945.2 + 15); self.assertLess(const("TopZ") + .25, const("PZ1"))
-        for mx, mz in ((-157, 952), (-157, 1005), (-33, 952), (-33, 1005)):
-            self.assertGreater(min(abs(mx - tx0), abs(mx - tx1)), 3)
-        self.assertLess(const("TablicaX") + const("TablicaW") / 2, tx0 + 30)                     # (the race board: the infield)
+        self.assertIn("public const float TopX = -142f, TopZ = TablicaZ,", TOR)
+        self.assertGreaterEqual(tx0, -152); self.assertLess(tx1, const("MetaX"))                     # before the stand, west of the line
+        self.assertGreater(const("TablicaX") - const("TablicaW") / 2, const("MetaX"))                 # the race board east of it
+        self.assertAlmostEqual(const("MetaX") - const("TopX"), const("TablicaX") - const("MetaX"))   # each 12 m off the line
+        self.assertLess(888 + .15 + 1, 915 - const("Start") / 2 - const("Pobocze"))                 # clear of the straight's shoulder
+        self.assertGreater(888 - .25 - 1, 868 + const("MX") / 2 + const("Pobocze"))                  # and of the field's last straight
+        self.assertAlmostEqual(const("TopNad") + const("TopH") / 2, const("TablicaNad") + const("TablicaH") / 2)   # middles level
+        self.assertIn("float y = Grunt(TopX, TopZ), x0 = TopX - TopW * .5f", TOR)
+        self.assertIn("t.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);", TOR)
+        # no tree between the two screens and the grandstand (left out after the draw: the rest of the forest tree for tree)
+        las = (ED / "BraxChampionsLasKladow.cs").read_text(encoding="utf-8")
+        self.assertEqual(las.count("if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z))"), 2)
 
     def test_top10_board(self):
         # 9.12 premium (owner: no pixels - its picture generated sharp, animated; test_tablica_top_20261209): the layout on a
@@ -913,8 +921,8 @@ class TablicaTop(unittest.TestCase):
                   "POMARAŃCZOWY", "BIAŁY", "24.11", "TWÓJ REKORD 7:41.6"):
             for c in t:
                 self.assertIn(c, znaki, t)
-        # the screen faces the paddock (south), its picture the right way round from there; nothing glows but the screen
-        self.assertIn("be.QuadUV(ekran, new Vector3(x0, yb, zs), new Vector3(x0, yt, zs), new Vector3(x1, yt, zs), new Vector3(x1, yb, zs),", TOR)
+        # the screen faces the grandstand (north, 9.12 11:18), its picture the right way round from there; nothing glows but it
+        self.assertIn("be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs),", TOR)
         self.assertIn("var r = te.GetComponentsInChildren<MeshRenderer>(true); t.ekran = r.Length > 0 ? r[0] : null;", TOR)
 
 

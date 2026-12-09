@@ -41,6 +41,7 @@ scene.cycles.device = 'CPU'
 scene.cycles.samples = SAMPLES
 scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 8
+scene.cycles.transparent_max_bounces = 64      # the forest's cards one behind another (8: the far ones went black)
 scene.render.resolution_x, scene.render.resolution_y = W, H
 import os
 # Khronos PBR Neutral: the albedos as they are, the gold stays gold (AgX bleached it to cream on the 9.12 renders)
@@ -74,9 +75,12 @@ def material(m):
     bsdf.inputs['Roughness'].default_value = m['roughness']
     bsdf.inputs['Metallic'].default_value = m['metallic']
     slug = m['slug']
-    if slug == '@ekran':                                                   # the TOP 10 board's screen: the page painted (it shines)
-        img = bpy.data.images.load(os.environ['PODGLAD_EKRAN'], check_existing=True)
+    if slug in ('@ekran', '@led'):                                         # the TOP 10 board's screen: the page painted (it shines);
+        # '@led': the race board's 192 x 96 LEDs (the track preview's PODGLAD_LED), each a square as the game's point filter
+        img = bpy.data.images.load(os.environ['PODGLAD_EKRAN' if slug == '@ekran' else 'PODGLAD_LED'], check_existing=True)
         tc = nt.nodes.new('ShaderNodeTexCoord'); t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
+        if slug == '@led':
+            t.interpolation = 'Closest'
         nt.links.new(tc.outputs['UV'], t.inputs['Vector'])
         # the game draws it unlit over the panel (Braxhorn/ChampionsTablica): its own colours, no reflection of the sky
         bsdf.inputs['Base Color'].default_value = (0, 0, 0, 1); bsdf.inputs['Roughness'].default_value = 1.0

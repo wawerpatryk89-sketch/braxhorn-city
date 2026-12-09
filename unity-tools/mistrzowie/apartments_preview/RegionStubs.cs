@@ -84,6 +84,7 @@ public static class BraxMiastoAssety
     // the owner's packs are encrypted: in the preview only when a decrypted copy was put beside the run (the shop models
     // cut from the owner's Tripo sheets: Assets/Source/Prywatne/Miasto/<pack>/*.glb), drawn from the .glb by three.js
     public const string Baza = "Assets/Source/Prywatne/Miasto/";
+    public static void LodyPalmy(GameObject o, bool szpalerUlicy = false) { }
     public static bool Jest(string paczka) => System.IO.Directory.Exists(Baza + paczka) && System.IO.Directory.GetFiles(Baza + paczka, "*.glb").Length > 0;
     public static GameObject Model(string paczka, string plik)
     {

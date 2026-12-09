@@ -1494,31 +1494,34 @@ public static class BraxChampionsTorKladow
         var te = be.Build(g, "TOR DO KŁADÓW | tablica wyników LED", Folder, false, K);
         var ekrany = te.GetComponentsInChildren<MeshRenderer>(true); w.tablica = ekrany.Length > 0 ? ekrany[0] : null;
         Trojkaty += be.Triangles;
-        TablicaTop(g, b, y);
+        TablicaTop(g, b);
         Debug.Log("MISTRZOWIE_TOR_KLADOW_WYSCIG punkty=" + n + " meta=" + pr.sMety.ToString("F0") + "m rywale=" + Rywali + " belki=" + Belek + " " + string.Join(" | ", pr.doubles));
         return w;
     }
 
     // ---------------------------------------------------------------- the TOP 10 board (owner 24.11 20:31 his pick "Tablica TOP
-    // 10"; 22:06 no podium, no cup: "to miało być wypożyczalna rozrywka, a nie ... zawody"): in the paddock's west between the
-    // grandstand's back and the riders' park, facing south (the paddock, the way in from the finish line); 9.6 x 4.8 m (256 x 128
-    // LEDs, 3.75 cm) on two steel legs, 2.2 m up, a black frame, the screen 3 cm before it (BraxChampionsTablicaTop paints it;
-    // 9.12 premium: its own picture over it, no pixels)
-    public const float TopX = -120f, TopZ = 966.5f, TopW = 9.6f, TopH = 4.8f, TopNad = 2.2f;
-    static void TablicaTop(Transform g, BraxChampionsMeshBatch b, float y)
+    // 10"; 22:06 no podium, no cup: "to miało być wypożyczalna rozrywka, a nie ... zawody"): 9.6 x 4.8 m (256 x 128 LEDs,
+    // 3.75 cm) on two steel legs, a black frame, the screen 3 cm before it (BraxChampionsTablicaTop paints it; 9.12 premium:
+    // the owner's own board over it, no pixels). 9.12 11:18 moved out of the paddock (it stood behind the grandstand, unseen
+    // from the track - owner: "ona w złym miejscu stała ... Gdzieś przed publicznością i na torze, żeby było widok z toru ...
+    // I dla tych trybun"): in the infield across the start straight from the grandstand, its twin with the race board - the
+    // two screens either side of the finish line (x -130), 12 m off it each, facing the grandstand (north) as the race board
+    // does, their middles level (3.1 m up: the race board's 3 + 5 / 2 = 5.5); seen from the stand and from the straight
+    public const float TopX = -142f, TopZ = TablicaZ, TopW = 9.6f, TopH = 4.8f, TopNad = 3.1f;
+    static void TablicaTop(Transform g, BraxChampionsMeshBatch b)
     {
-        float x0 = TopX - TopW * .5f, x1 = TopX + TopW * .5f, yb = y + TopNad, yt = yb + TopH;
-        b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TopZ - .15f, TopZ + .25f);
+        float y = Grunt(TopX, TopZ), x0 = TopX - TopW * .5f, x1 = TopX + TopW * .5f, yb = y + TopNad, yt = yb + TopH;
+        b.BoxMinMax(czern, x0 - .3f, x1 + .3f, yb - .3f, yt + .3f, TopZ - .25f, TopZ + .15f);
         foreach (float lx in new[] { TopX - 3f, TopX + 3f })
         {
-            b.Cylinder(stal, new Vector3(lx, y - .4f, TopZ + .05f), .16f, TopNad + .2f, 12);
-            W.Kolizja(new Vector3(lx, y + TopNad * .5f, TopZ + .05f) * K, new Vector3(.36f, TopNad + .4f, .36f) * K, Quaternion.identity);
+            b.Cylinder(stal, new Vector3(lx, y - .4f, TopZ - .05f), .16f, TopNad + .2f, 12);
+            W.Kolizja(new Vector3(lx, y + TopNad * .5f, TopZ - .05f) * K, new Vector3(.36f, TopNad + .4f, .36f) * K, Quaternion.identity);
         }
-        W.Kolizja(new Vector3(TopX, (yb + yt) * .5f, TopZ + .05f) * K, new Vector3(TopW + .6f, TopH + .6f, .4f) * K, Quaternion.identity);
+        W.Kolizja(new Vector3(TopX, (yb + yt) * .5f, TopZ - .05f) * K, new Vector3(TopW + .6f, TopH + .6f, .4f) * K, Quaternion.identity);
         var ekran = BraxChampionsHarbour.Surface("tor_kladow_tablica_led", Color.white, .35f, 0f, new Color(1.6f, 1.6f, 1.6f));   // the race board's screen
-        var be = new BraxChampionsMeshBatch(); float zs = TopZ - .18f;
-        // seen from the south (looking north) its left is west: u 0 at x0
-        be.QuadUV(ekran, new Vector3(x0, yb, zs), new Vector3(x0, yt, zs), new Vector3(x1, yt, zs), new Vector3(x1, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+        var be = new BraxChampionsMeshBatch(); float zs = TopZ + .18f;
+        // seen from the north (looking south) its left is east: u 0 at x1
+        be.QuadUV(ekran, new Vector3(x1, yb, zs), new Vector3(x1, yt, zs), new Vector3(x0, yt, zs), new Vector3(x0, yb, zs), new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
         var te = be.Build(g, "TOR DO KŁADÓW | tablica TOP 10", Folder, false, K);
         Trojkaty += be.Triangles;
         var t = new GameObject("TOR DO KŁADÓW | tablica TOP 10 (wyniki)").AddComponent<BraxChampionsTablicaTop>();
@@ -1526,7 +1529,8 @@ public static class BraxChampionsTorKladow
         var r = te.GetComponentsInChildren<MeshRenderer>(true); t.ekran = r.Length > 0 ? r[0] : null;
         // 9.12 premium: its picture 1 cm before the screen (BraxChampionsTablicaUklad), Braxhorn/ChampionsTablica, the letters of
         // the region's premium typeface from their atlas (build_tablica_atlas.py in CI: Montserrat SemiBold, SIL OFL)
-        t.transform.localPosition = new Vector3(TopX, yb + TopH * .5f, zs - .01f) * K;
+        t.transform.localPosition = new Vector3(TopX, yb + TopH * .5f, zs + .01f) * K;
+        t.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);                     // its face to the north (the grandstand)
         t.szer = TopW * K; t.wys = TopH * K;
         t.material = MaterialTablicy();
         t.atlas = AtlasTablicy(); t.metryki = AssetDatabase.LoadAssetAtPath<TextAsset>(AtlasJson);
