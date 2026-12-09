@@ -1023,17 +1023,17 @@
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 58090,
-  "parkingi": 28860,
-  "chodniki": 66442,
-  "trawa": 208753,
-  "boiska": 16026,
+  "jezdnie": 63922,
+  "parkingi": 28767,
+  "chodniki": 64452,
+  "trawa": 205519,
+  "boiska": 15958,
   "place_zabaw": 2272,
-  "krawezniki": 3834,
+  "krawezniki": 3691,
   "boiska_asfalt": 720
  },
- "drzew": 1101,
- "latarni": 392,
+ "drzew": 1058,
+ "latarni": 360,
  "wyposazenie": {
   "przystanki": 3,
   "sygnalizacje": 10,
@@ -1042,12 +1042,12 @@
   "szlabany": 7,
   "kontenery": 3,
   "paczkomaty": 7,
-  "ploty": 70,
+  "ploty": 66,
   "zywoploty_na_plot": 20,
   "slupki": 3,
   "ploty_szpital": 15,
   "wiaty_smietnikowe": 1,
-  "latarnie": 393,
+  "latarnie": 361,
   "pojemniki_odziez": 2,
   "murek_cegla_p8": 5,
   "zywoplot_p8": 5,
@@ -1075,5 +1075,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1447397
+ "trojkatow": 1472084
 }

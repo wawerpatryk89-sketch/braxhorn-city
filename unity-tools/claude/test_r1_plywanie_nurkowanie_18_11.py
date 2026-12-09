@@ -48,7 +48,7 @@ class WspolnePlywanie(unittest.TestCase):
         self.assertIn("guid: 8bd18342d9cf52fda97569b63e0da981", meta)                # ten sam guid co u Mistrzów
 
     def test_player_swims_with_buoyancy(self):
-        self.assertIn("public bool Swimming => swimmingZoneId!=0 && !vessel && !seat;", PLAYER)
+        self.assertIn("public bool Swimming => swimmingZoneId!=0 && !vessel && !seat", PLAYER)   # 9.12: + && !tramwaj (pasażer T1)
         self.assertIn("float target=jumping?speed:!acting?(swimNow?naJoy*.48f:naJoy):0;", PLAYER)
         self.assertIn("float targetFeet=swimmingSurfaceY-body.height*.60f;", PLAYER)
         self.assertIn("vertical=Mathf.Clamp((targetFeet-transform.position.y)*2.8f,-1.6f,1.6f);", PLAYER)

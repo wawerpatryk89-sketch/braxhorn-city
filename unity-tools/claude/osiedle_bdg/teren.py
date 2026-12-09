@@ -29,8 +29,13 @@ PLAC_KOSTKA = []      # 30.11 (o134): część placu przed garażami z kostki za
 SZESC_EXTRA = []      # 30.11 (o133): płyty sześciokątne (trylinka) na początku ścieżki przy szczycie bloku 34
 
 GLOWNE = ("primary", "secondary", "tertiary")   # Skłodowskiej-Curie w OSM = tertiary, a to główna ulica (właściciel 15:55)
-SZER = {"primary": 7.4, "secondary": 7.0, "tertiary": 7.0, "tertiary_link": 5.0, "residential": 5.5, "service": 4.6,
-        "unclassified": 5.0}
+# 9.12 (właściciel 20:12: „jak jedzie auto, to nie szerokość auta, tylko 1,5 auta na pas”; dwa kierunki ≥ 5,4 m): uliczki
+# osiedlowe i dojazdy dwukierunkowe 5,4 m (było 4,6 / 5,0). Jednokierunkowe zostają przy starej szerokości (≥ 3,5 m na pas).
+# Poszerzenie nie wchodzi w budynki: dokładany pas jest odcięty 0,4 m od ścian (SZER_DAWNA = dotychczasowa jezdnia).
+SZER = {"primary": 7.4, "secondary": 7.0, "tertiary": 7.0, "tertiary_link": 5.0, "residential": 5.5, "service": 5.4,
+        "unclassified": 5.4}
+SZER_DAWNA = {"service": 4.6, "unclassified": 5.0}
+SZER_MIN_DWA = 5.4
 SZER_PIESZE = {"footway": 2.0, "path": 1.6, "pedestrian": 3.0, "steps": 2.0, "cycleway": 2.0}
 # wycinek osiedla w metrach: z główną ulicą do ronda i szpitalem (23.11, 16:23). 19:55 (podłączenie do miasta): na południe
 # do z −254 m (= z 180 j. gry, północna granica miasta) — pas lasu między miastem a osiedlem z wjazdami; na wschodzie do
@@ -159,6 +164,18 @@ def bramka(S, A, B, wstecz, y0):
         S.rura("boisko", "stal_ocynk", p0, p1, .04 if np.linalg.norm(p1 - p0) > 1.2 else .03, seg=8)
 
 
+LUK_R = 6.0                     # 9.12: promień łuku krawężnika na skrzyżowaniach uliczek (m)
+
+
+def zaokraglij(J, r=LUK_R, maks=24.0):
+    """Łuki na narożach skrzyżowań: domknięcie morfologiczne o promieniu r; dokładane tylko małe kliny w narożach (do maks
+    m²), nie płaty między równoległymi uliczkami."""
+    if J.is_empty: return J
+    D = J.buffer(r, 16, join_style=1).buffer(-r, 16, join_style=1).difference(J)
+    kliny = [q for q in getattr(D, "geoms", [D]) if q.geom_type == "Polygon" and q.area <= maks]
+    return unary_union([J] + kliny) if kliny else J
+
+
 def czy_kostka(u):
     """Jezdnia z kostki: uliczki osiedlowe/dojazdy bez asfaltu w OSM (zdjęcia właściciela IMG_1758–1765)."""
     if u.get("nawierzchnia") in ("asphalt", "concrete"): return False
@@ -172,13 +189,20 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     asf_piesze = list(ASF_EXTRA)
     jezdnie_kostka, parkingi_kostka, parkingi_czerwone = [], [], []
     serwis = []; parkingi_asfalt = []
+    SCIANY = unary_union([b_["poly"] for b_ in d["budynki"] if "poly" in b_] + list(budynki_poly)).buffer(.4)
     for u in d["ulice"]:
         if len(u["linia"]) < 2: continue
         ln = LineString(u["linia"])
         if u["klasa"] in SZER:
             w = (u.get("szer") or SZER[u["klasa"]])
-            if u.get("jednokier") == "yes" and (u.get("pasy") or "").isdigit(): w = int(u["pasy"]) * 3.4
+            jedno = u.get("jednokier") == "yes"
+            if jedno and (u.get("pasy") or "").isdigit(): w = int(u["pasy"]) * 3.4
+            w0 = SZER_DAWNA.get(u["klasa"]) if not u.get("szer") else None
+            if jedno and w0: w = w0                                       # jednokierunkowa: jeden pas wystarcza
             g = ln.buffer(w / 2, cap_style=2, join_style=1)
+            if w0 and w > w0:                                             # poszerzenie tylko poza ścianami
+                g0 = ln.buffer(w0 / 2, cap_style=2, join_style=1)
+                g = unary_union([g0, g.difference(SCIANY)]).buffer(0)
             jezdnie.append(g)
             if u["klasa"] == "service": serwis.append(g)
             if czy_kostka(u): jezdnie_kostka.append(g)
@@ -213,7 +237,11 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     # 25.11 18:18 (właściciel: „po co ten parking z tym paskiem?”): alejka dojazdowa (droga serwisowa z mapy) w obrębie
     # parkingu jest nawierzchnią parkingu — bez osobnego pasa jezdni przez środek parkingu
     alejki = unary_union(serwis).intersection(unary_union(parkingi)) if serwis and parkingi else Polygon()
-    JEZ = unary_union(jezdnie).difference(alejki).intersection(OKNO)
+    # 9.12 (właściciel 20:33: „drogi zaokrąglone, a nie kanciate”): łuki krawężnika na narożach skrzyżowań (promień
+    # LUK_R, tylko małe kliny w narożach — jak Stary Rynek, drogi_korytarz.zaokraglij); klin nigdy nie wchodzi w ścianę
+    J_ = unary_union(jezdnie)
+    kliny_ = zaokraglij(J_).difference(J_).difference(SCIANY)
+    JEZ = unary_union([J_, kliny_]).difference(alejki).intersection(OKNO)
     GLOW = unary_union(glowne).intersection(OKNO)
     PARK = unary_union(parkingi).difference(JEZ).intersection(OKNO)
     POZIOM0 = unary_union([JEZ, PARK])
@@ -267,7 +295,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     ASF = JEZ.difference(LIN)
     # nawierzchnia (właściciel 23.11, 18:03, IMG_1758–1765): uliczki osiedlowe i dojazdy bez znacznika surface w OSM to
     # szara kostka, zatoki parkingowe przy blokach — czerwona kostka; asfalt tam, gdzie OSM mówi asphalt, i na głównych
-    KOS = unary_union(jezdnie_kostka).intersection(JEZ).difference(GLOW).difference(LIN) if jezdnie_kostka else Polygon()   # 25.11: tylko jezdnia (alejka w parkingu = parking)
+    KOS = zaokraglij(unary_union(jezdnie_kostka)).intersection(JEZ).difference(GLOW).difference(LIN) if jezdnie_kostka else Polygon()   # 25.11: tylko jezdnia (alejka w parkingu = parking)
     if las is not None: KOS = KOS.difference(las)
     ASF = ASF.difference(KOS)
     PARK_K = unary_union(parkingi_kostka).intersection(PARK) if parkingi_kostka else Polygon()
