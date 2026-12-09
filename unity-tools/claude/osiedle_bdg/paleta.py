@@ -411,7 +411,10 @@ P["dachowka_03"] = {"tex": "clay_roof_tiles_03", "m": 2.6, "kol": [146, 86, 58],
 P["dachowka_ceram"] = {"tex": "ceramic_roof_01", "m": 3.5, "kol": [150, 96, 66], "szorst": .85}
 P["dachowka_karpiowka"] = {"tex": "roof_tiles", "m": 2.0, "kol": [158, 94, 66], "szorst": .85}
 P["lupek"] = {"tex": "grey_roof_01", "m": 8.0, "kol": [82, 84, 86], "szorst": .8}
-P["bruk"] = {"tex": "brick_pavement_02", "m": 1.0, "kol": [80, 73, 65], "szorst": 1.0}               # ulice Starówki i jezdnia mostu
+# 9.12, 14:17 (właściciel na arkuszu Podwala 15: „Zwróć uwagę na drogi!!!”): jezdnie Starówki to szara kostka granitowa
+# ok. 10 cm w rzędach (IMG_3098, 3103: średnio 110/110/115 w słońcu), nie drobna brązowa kostka brick_pavement_02
+P["bruk"] = {"tex": "cobblestone_pavement", "m": 1.7, "kol": [102, 100, 94], "szorst": 1.0}
+P["dl_plyty"] = {"tex": "large_floor_tiles_02", "m": 2.4, "kol": [176, 176, 174], "szorst": .85}   # 9.12: płyty deptaka Długiej przy domach (IMG_3098: chłodna szarość)               # ulice Starówki i jezdnia mostu
 # 9.12 (Długa, IMG_3101: drobna kostka granitowa w rzędach, szara z rudymi kamieniami, wąskie spoiny): zamiast stone_tiles_03
 # (duże jasne kostki z omszałymi spoinami — w podglądzie kremowe kafle) skan kostki rzędowej jak jezdnia Rynku, w swojej barwie
 # skrzyżowanie Focha × Gdańska × Jagiellońska (22:02, zdjęcia IMG_1983–1992): jasny kamień okładziny, piaskowy tynk Focha 2,
@@ -1175,6 +1178,7 @@ P.update({
 })
 # 9.12: Długa 64 (rynek_bdg/dluga64.py), barwy z IMG_3091 (cień)
 SREDNIE.setdefault("sandstone_blocks_08", [.647, .574, .456])
+SREDNIE.setdefault("cobblestone_pavement", [.42, .388, .345])
 P.update({
     "d64_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [185, 159, 137], "szorst": 1.0, "brud_uv2": "d64_brud.png"},
     "d64_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [180, 155, 134], "szorst": 1.0},

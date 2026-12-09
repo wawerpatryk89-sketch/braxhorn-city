@@ -456,6 +456,9 @@ def spec(b, R_):
     return sp_
 
 
+DEPTAKI = ("w923208219",)            # 9.12: deptak Długiej (pedestrian area) — kostka środkiem, płyty przy domach
+
+
 def teren(d, bud, W):
     """Płyta Rynku (place/pedestrian area), ulice (bufory wg klasy), chodniki, trawniki, woda Brdy z nabrzeżami."""
     S = Siatka()
@@ -465,11 +468,14 @@ def teren(d, bud, W):
     szer = {"primary": 14, "secondary": 12, "tertiary": 10, "residential": 7, "service": 5, "unclassified": 6, "living_street": 4.5,
             "pedestrian": 6, "footway": 2.5, "path": 2.0, "cycleway": 2.0, "steps": 2.0}
     jezd, piesze, place, mosty = [], [], [], []
+    PARK_O = []; DEPTAK = []
     for u in d["ulice"]:
         if len(u["linia"]) < 2 or u["klasa"] not in szer: continue
         ln = LineString(u["linia"])
         if u.get("obszar") and u["linia"][0] == u["linia"][-1] and len(u["linia"]) > 3:
-            place.append(Polygon(u["linia"]).buffer(0)); continue
+            place.append(Polygon(u["linia"]).buffer(0))
+            if u["osm"] in DEPTAKI: DEPTAK.append(Polygon(u["linia"]).buffer(0))
+            continue
         g = ln.buffer(u.get("szer_m", szer[u["klasa"]]) / 2, cap_style=2, join_style=1)      # szer_m: szerokość ze zdjęć (Podwale 5,5)
         if MOST_B[0] is not None and u["osm"] in MOST_B[0]["ids"]: continue          # 2.12: most_bernardynski.py
         if u.get("most") and POLE[0] is not None and ln.length < 8.0 and float(POLE[0](ln.centroid.x, ln.centroid.y)[0]) < -.5:
@@ -482,12 +488,26 @@ def teren(d, bud, W):
         # (alejki i miejsca), chodnik dopiero dookoła — nie chodniki wokół każdej alejki
         if t["rodzaj"] == "parking" and len(t["linia"]) > 3 and t["linia"][0] == t["linia"][-1] and Polygon(t["linia"]).buffer(0).centroid.x > 160:
             jezd.append(Polygon(t["linia"]).buffer(0))
+        # 9.12, 14:17 (właściciel: „Zwróć uwagę na drogi!!!”, IMG_3098/3103): parkingi Starówki (przy Podwalu, za Długą 75)
+        # stały jako trawnik — z kostki betonowej jak na zdjęciach (samochody na jasnej kostce, czarne ogrodzenie)
+        elif t["rodzaj"] == "parking" and len(t["linia"]) > 3 and t["linia"][0] == t["linia"][-1]:
+            q_p = Polygon(t["linia"]).buffer(0); jezd.append(q_p); PARK_O.append(q_p)
+    # 9.12 (14:17, „Zwróć uwagę na drogi!!!”): dojazdy do parkingów (service bez nazwy) to część parkingu (IMG_3103: auta
+    # na jasnej kostce przy Długiej 75), nie pas asfaltu przez środek
+    if PARK_O:
+        for u in d["ulice"]:
+            if u["klasa"] == "service" and not u.get("nazwa") and len(u["linia"]) > 1 and LineString(u["linia"]).distance(unary_union(PARK_O)) < 2.5:
+                PARK_O.append(LineString(u["linia"]).buffer(szer["service"] / 2, cap_style=2, join_style=1))
     piesze += d.get("fartuchy", [])                       # utwardzenia wokół zabytków (Opera Nova: płyty dookoła kręgów, m44)
     JEZ = unary_union(jezd).intersection(OKNO).difference(W)
     PLAC = unary_union(place).intersection(OKNO).difference(W).difference(bud)
     CHOD = unary_union(piesze + [bud.buffer(2.2, join_style=2), JEZ.buffer(2.6, join_style=2)]).intersection(OKNO).difference(JEZ).difference(W).difference(bud).difference(PLAC)
     NABRZEZE = W.buffer(3.0, join_style=2).difference(W).intersection(OKNO).difference(bud)
-    TRAWA = OKNO.difference(unary_union([JEZ, PLAC, CHOD, W, bud, NABRZEZE]))
+    # 9.12: deptak Długiej (OSM pedestrian area, IMG_3080–3098): na całej szerokości kostka granitowa w poziomie jezdni
+    # (bez krawężników w środku deptaka), przy domach pas szarych płyt 2 m — nie jedna jasna płyta przez całą ulicę
+    DEP = unary_union(DEPTAK).intersection(OKNO).difference(W).difference(bud) if DEPTAK else Polygon()
+    if not DEP.is_empty: PLAC = PLAC.difference(DEP)
+    TRAWA = OKNO.difference(unary_union([JEZ, PLAC, CHOD, W, bud, NABRZEZE, DEP]))
     # w śródmieściu wąskie i małe skrawki zieleni między chodnikiem a jezdnią to w rzeczywistości chodnik (zdjęcia Focha, Gdańska)
     skrawki = [q for q in getattr(TRAWA, "geoms", [TRAWA]) if q.geom_type == "Polygon" and (q.area < 150 or q.area / max(q.length, 1e-6) < 2.0)]
     if skrawki:
@@ -614,10 +634,15 @@ def teren(d, bud, W):
     plaski("droga_rowerowa", ROW_C.simplify(.05), .12)
     plaski("linia_biala", ZEBRA.simplify(.01), 0.0)
     STAR_J = Point(-180.4, -262.6).buffer(85.0)                      # 1.12 (20:43, IMG_2752): jezdnie Starówki z kostki rzędowej jak wokół Rynku
-    plaski("asfalt", JEZ.difference(BRUK).difference(STAR_J).difference(PARK_K).simplify(.05), 0.0)
+    PARK_K = PARK_K.union(unary_union(PARK_O).intersection(JEZ).difference(BRUK)) if PARK_O else PARK_K
+    plaski("asfalt", JEZ.difference(BRUK).difference(STAR_J).difference(PARK_K).difference(DEP).simplify(.05), 0.0)
     plaski("rr_parking", PARK_K.intersection(JEZ).simplify(.05), 0.0)
-    plaski("bruk", BRUK.difference(STAR_J).simplify(.05), 0.0)
+    plaski("bruk", BRUK.difference(STAR_J).difference(DEP).simplify(.05), 0.0)
     plaski("rynek_bruk", JEZ.intersection(STAR_J).simplify(.05), 0.0)
+    if not DEP.is_empty:
+        # płyty: pas 2 m przy domach (IMG_3080) i cały placyk przy Podwalu przed Długą 74–75 (IMG_3098: jasne płyty)
+        PLY_ = DEP.intersection(unary_union([bud.buffer(2.0, join_style=2), box(-58.0, -430.0, -40.0, -390.0)]))
+        plaski("dl_plyty", PLY_.simplify(.05), 0.0); plaski("bruk", DEP.difference(PLY_).simplify(.05), 0.0)
     plaski("rynek_plyty", PLAC.simplify(.05), .12)
     plaski("rynek_pas", PAS.simplify(.05), .12)
     plaski("kostka", CHOD_RYS.simplify(.05), .12)
@@ -686,7 +711,7 @@ def teren(d, bud, W):
                     S.box("teren", "latarnia_czarna", e + UP * 1.0 - n * .03 - t * .01, t, UP, n, Lc + .02, .05, .06)
                     for k_ in np.arange(0, Lc, 2.4):
                         S.box("teren", "latarnia_czarna", e + t * k_ - t * .04 - n * .04, t, UP, n, .08, 1.06, .08)
-    return S, {"jezdnie": round(JEZ.area), "rynek": round(PLAC.area), "chodniki": round(CHOD.area), "trawa": round(TRAWA.area), "woda": round(W.area)}, mosty, (PLAC.union(PAS), CHOD, NABRZEZE)
+    return S, {"jezdnie": round(JEZ.area), "rynek": round(PLAC.area), "chodniki": round(CHOD.area), "trawa": round(TRAWA.area), "woda": round(W.area)}, mosty, (PLAC.union(PAS).union(DEP), CHOD, NABRZEZE)   # deptak Długiej: latarnie i ławki jak na placu
 
 
 SPICHLERNA_BAL = Polygon()    # 2.12 (IMG_2943–2962): taras z tralkami i schody buduje spichlerna.py, nabrzeże dolne bez balustrady

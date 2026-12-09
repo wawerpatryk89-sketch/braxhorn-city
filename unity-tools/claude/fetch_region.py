@@ -54,7 +54,7 @@ TEXTURES_WYSPA = [
 ]
 # OSIEDLE BYDGOSKIE (23.11, właściciel: osiedle przy Skłodowskiej-Curie od nowa; ZASADY 5.8 — lista MATERIALY-WLASCICIELA):
 # tynk elewacji, beton cokołów i balkonów, kostka chodników (BraxBydgoszcz, paleta osiedle_bdg/paleta.py).
-TEXTURES_BYDGOSZCZ = ["medieval_wall_01", "white_rough_plaster", "preconcrete_wall_001", "rough_concrete", "rough_plaster_broken",
+TEXTURES_BYDGOSZCZ = ["cobblestone_pavement", "medieval_wall_01", "white_rough_plaster", "preconcrete_wall_001", "rough_concrete", "rough_plaster_broken",
                       "rough_plaster_03", "rough_plaster_brick", "rough_plaster_brick_02", "red_plaster_weathered", "blue_plaster_wall",
                       "blue_plaster_weathered",   # 7.12: stare tynki wybrane przez właściciela (w swoich kolorach)
                       "gravelly_sand", "dirt_floor",   # 8.12: stadion żużlowy — nawierzchnia toru i pas obiegowy z ubitej ziemi

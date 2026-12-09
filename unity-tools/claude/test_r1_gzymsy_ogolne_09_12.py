@@ -39,7 +39,8 @@ class GzymsyOgolne(unittest.TestCase):
 
     def test_bruk(self):
         import paleta as PL
-        self.assertEqual((PL.P["bruk"]["tex"], PL.P["bruk"]["kol"]), ("brick_pavement_02", [80, 73, 65]))
+        # 14:17 („Zwróć uwagę na drogi!!!”): szara kostka granitowa w rzędach zamiast drobnej brązowej (test_r1_drogi_09_12)
+        self.assertEqual((PL.P["bruk"]["tex"], PL.P["bruk"]["kol"]), ("cobblestone_pavement", [102, 100, 94]))
 
 
 if __name__ == "__main__":
