@@ -20,7 +20,8 @@ using W = BraxWnetrzaKit;
 ///     (0.83 m), the end stacks of a run four; the stacks touching (0.6 m apart), each tyre turned its own way and a
 ///     centimetre or two off true (stacked by hand); every 3 m a box collider: a quad that hits one stops. (The apex bundles
 ///     on the inside and the walls between two sections side by side are gone - they protected nothing.)
-///   - breakable plastic tape between the field's stakes (red / white, sagging a little), in a picture with its own
+///   - breakable plastic tape between the track's stakes - the field's, the start's, the woods' (9.12) - (red / white,
+///     sagging a little), in a picture with its own
 ///     transparency: a thin bright line drawn as geometry flickers from 50 m (ZASADA-MIGOTANIE 3.1), in a texture its
 ///     mipmaps fade it out.
 /// The tyre is Poly Haven's scanned Old Tyre (CC0, a worn 0.6 m car tyre, its own 4K maps: prepare_assets.py 'old_tyre'),

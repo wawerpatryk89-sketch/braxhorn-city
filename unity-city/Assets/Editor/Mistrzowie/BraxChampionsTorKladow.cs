@@ -1114,8 +1114,11 @@ public static class BraxChampionsTorKladow
     }
 
     // the track's markers: orange and white stakes either side every 8 m (no colliders - they bend under a quad)
-    /// <summary>The stakes along each side (left, right) in the order the track runs; a NaN where the row breaks (the
-    /// woods, the finish line, the paddock): the tape (BraxChampionsOponyKladow) runs between neighbours.</summary>
+    /// <summary>The stakes along each side (left, right) in the order the track runs; a NaN where the row breaks (the finish
+    /// line, the paddock): the tape (BraxChampionsOponyKladow) runs between neighbours. 9.12 the woods too (owner 11:28 "jak się
+    /// wypadnie z toru, to potem chyba nie wiadomo, w którą stronę jechać"; the track's review: the trail read as the forest
+    /// floor beside it, its switchbacks side by side the other way - the trees alone did not mark it); by a log across the
+    /// trail (its ends 0.6 m past the shoulder) a stake steps out to 1 m.</summary>
     public static readonly List<Vector3>[] Paliki = { new List<Vector3>(), new List<Vector3>() };
     static void Tyczki(BraxChampionsMeshBatch b)
     {
@@ -1125,10 +1128,12 @@ public static class BraxChampionsTorKladow
         {
             if (o.s[i] < nast) continue; nast = o.s[i] + 8f;
             if (Mathf.Abs(o.x[i] - MetaX) < 6f && o.z[i] > 905f) { Paliki[0].Add(przerwa); Paliki[1].Add(przerwa); continue; }
-            if (WLesie(o.w[i])) { Paliki[0].Add(przerwa); Paliki[1].Add(przerwa); continue; }      // in the woods the trees mark the trail
+            float przyKlodzie = 0f;
+            foreach (var p in Ulozone)
+                if (p.typ == Typ.Klody && o.s[i] > p.s0 - 1.5f && o.s[i] < p.s0 + 2.5f + Mathf.Max(1, p.n) * KlodaOdstep) przyKlodzie = .5f;
             foreach (float bok in new[] { 1f, -1f })
             {
-                float u = bok * (o.w[i] * .5f + Pobocze + .5f), x = o.x[i] - o.tz[i] * u, z = o.z[i] + o.tx[i] * u, y = Grunt(x, z);
+                float u = bok * (o.w[i] * .5f + Pobocze + .5f + przyKlodzie), x = o.x[i] - o.tz[i] * u, z = o.z[i] + o.tx[i] * u, y = Grunt(x, z);
                 var lista = Paliki[bok > 0f ? 0 : 1];
                 if (DoPaddocku(x, z) < 1f || DoWjazdu(x, z) < .8f) { lista.Add(przerwa); continue; }      // the paddock, the lane to the start
                 lista.Add(new Vector3(x, y, z));

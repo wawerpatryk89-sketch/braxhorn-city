@@ -52,5 +52,20 @@ class Tablice(unittest.TestCase):
         self.assertNotRegex(kod, r"Kolizja|Collider|Letters3D|TextMesh|Font\b|\bLight\b")
 
 
+
+class TasmaWLesie(unittest.TestCase):
+    """9.12 przegląd toru: ścieżka w lesie wyglądała jak ściółka obok, nitki biegną obok siebie w przeciwne strony - tyczki z
+    taśmą także w lesie (jak na polu); przy kłodzie w poprzek tyczka odsunięta do 1 m (końce kłody 0,6 m za poboczem)."""
+
+    def test_tyczki_w_lesie(self):
+        start = TOR.index("    static void Tyczki("); f = TOR[start:TOR.index("    static void Plot(", start)]
+        self.assertNotIn("WLesie(", f)                                                          # no break in the woods
+        self.assertIn("if (p.typ == Typ.Klody && o.s[i] > p.s0 - 1.5f && o.s[i] < p.s0 + 2.5f + Mathf.Max(1, p.n) * KlodaOdstep) przyKlodzie = .5f;", f)
+        self.assertIn("float u = bok * (o.w[i] * .5f + Pobocze + .5f + przyKlodzie)", f)
+        self.assertIn("float hw = o.w[i] * .5f + Pobocze + .6f", TOR)                            # the log's end past the shoulder
+        self.assertIn("if (Mathf.Abs(o.x[i] - MetaX) < 6f && o.z[i] > 905f) { Paliki[0].Add(przerwa); Paliki[1].Add(przerwa); continue; }", f)
+
+
+
 if __name__ == "__main__":
     unittest.main()
