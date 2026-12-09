@@ -53,7 +53,26 @@
     16,
     20
    ],
-   "kask": "pomaranczowy"
+   "kask": "pomaranczowy",
+   "jezdziec": {
+    "rozstaw_osi": 1.57,
+    "siodlo": [
+     0.05,
+     0.895,
+     0.0
+    ],
+    "uchwyt_prawy": [
+     -0.041,
+     1.025,
+     0.276
+    ],
+    "uchwyt_lewy": [
+     0.871,
+     1.174,
+     -0.299
+    ],
+    "wysokosc": 1.221
+   }
   },
   "niebieski": {
    "plik_wlasciciela": "Meshy_AI_Braxhorn_City_Blue_Racer_20261208_texture_remesh_tri.glb",
@@ -92,7 +111,26 @@
     8,
     18
    ],
-   "kask": "niebieski"
+   "kask": "niebieski",
+   "jezdziec": {
+    "rozstaw_osi": 1.559,
+    "siodlo": [
+     0.05,
+     0.883,
+     0.0
+    ],
+    "uchwyt_prawy": [
+     0.03,
+     1.018,
+     0.297
+    ],
+    "uchwyt_lewy": [
+     0.894,
+     1.147,
+     -0.299
+    ],
+    "wysokosc": 1.184
+   }
   },
   "czerwony": {
    "plik_wlasciciela": "Meshy_AI_Braxhorn_City_Racer_20261208_texture_remesh_tri.glb",
@@ -131,7 +169,26 @@
     4,
     17
    ],
-   "kask": "czerwony"
+   "kask": "czerwony",
+   "jezdziec": {
+    "rozstaw_osi": 1.616,
+    "siodlo": [
+     0.05,
+     0.888,
+     0.0
+    ],
+    "uchwyt_prawy": [
+     -0.0,
+     1.041,
+     0.308
+    ],
+    "uchwyt_lewy": [
+     0.859,
+     1.165,
+     -0.295
+    ],
+    "wysokosc": 1.21
+   }
   },
   "zielony": {
    "plik_wlasciciela": "Meshy_AI_Braxhorn_City_Racer_20261208_texture_remesh_tri__1_.glb",
@@ -170,7 +227,26 @@
     12,
     19
    ],
-   "kask": "zielony"
+   "kask": "zielony",
+   "jezdziec": {
+    "rozstaw_osi": 1.545,
+    "siodlo": [
+     0.05,
+     0.895,
+     0.0
+    ],
+    "uchwyt_prawy": [
+     -0.044,
+     1.033,
+     0.277
+    ],
+    "uchwyt_lewy": [
+     0.871,
+     1.18,
+     -0.273
+    ],
+    "wysokosc": 1.223
+   }
   }
  }
 }

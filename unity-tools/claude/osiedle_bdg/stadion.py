@@ -48,6 +48,18 @@ def zuzel_numery(k):
     return [4 * k + 1, 4 * k + 2, 4 * k + 3, 4 * k + 4, 17 + k]
 
 
+# 9.12.2026, 23:49 / 00:03 właściciel: „musisz zaprogramować potem taśmę do startu, prawdziwą i cały przebieg… Taśma musi
+# być startowa dobrze… Wszystko jak w prawdziwym żużlu”. Start zbudowany wg norm FIM dla torów (Standards for Track Racing
+# Circuits 2022, 79.7.1–79.7.5 — sprawdzone w internecie 9.12): linia startu w połowie prostej, w poprzek toru; pola startowe
+# liniami 5 cm cofniętymi o 1 m; maszyna startowa = dwa słupki ok. 3 m (jeden na murawie ok. 1 m od krawężnika, osłonięty
+# poduszką 60 cm × 2 m, drugi co najmniej 60 cm za bandą), 2 taśmy, dolna ok. 30 cm nad torem, suwaki stają na ok. 2,9 m;
+# zielone światło startu co najmniej 10 m przed linią (drugie 10 m za linią dla kierownika startu), 6 czerwonych świateł
+# przerwania biegu za bandą, pomarańczowe przy maszynie startowej, wieża świateł wykluczenia w kolorach zawodników.
+START_V = -2.0             # proste mają 66 m: linia 2 m przed środkiem prostej, żeby do wejścia w pierwszy łuk było wymagane 35 m (FIM 79.7.2)
+TASMA_DOL, TASMA_ODSTEP, TASMA_SZER, TASMA_PODNIESIENIE = .30, .25, .025, 2.30   # po zwolnieniu górna taśma staje ok. 2,85 m nad torem
+SLUPEK_START_H, SLUPEK_ZA_BANDA, SLUPEK_OD_KRAW = 3.0, .60, 1.0
+ZUZEL_TOR = []              # [cx, cz, ax, az, HS, AE, BW, SZ_PROSTA, SZ_LUK, Y_TOR, START_V, TASMA_PODNIESIENIE] → osiedle_punkty.json „zuzel_tor”
+KOLORY_WYKLUCZEN = ("czerwony", "niebieski", "zielony", "zolty")      # jak ZUZEL_DRUZYNY (motory i kaski właściciela)
 PRZEDPOLA_PM = []           # plac z betonu przed boksami parku maszyn (osiedle.PRZEDPOLA)                    # budynek za łukiem pd.-wsch. — park maszyn
 # kształt toru (dopasowanie do OSM w1159341967, patrz wyżej)
 C0 = np.array([-631.857, 199.947]); OS_A = np.array([0.040682, -0.999172]); OS_B = np.array([-OS_A[1], OS_A[0]])
@@ -116,6 +128,7 @@ def _pas(S, g, m, A, B, yA, yB, uv_m=1.0, mats=None):
         a = np.array([A[i][0], yA[i], A[i][1]]); b = np.array([A[j][0], yA[j], A[j][1]])
         c = np.array([B[j][0], yB[j], B[j][1]]); d = np.array([B[i][0], yB[i], B[i][1]])
         mm = mats(i) if mats else m
+        if mm is None: continue                      # odcinek budowany osobno (pole startowe)
         S.quad(g, mm, a, b, c, d, uv_o=np.zeros(3), t=np.array([1., 0, 0]), kier=UP)
 
 
@@ -131,13 +144,27 @@ def tor(S, start_v=0.0):
     # linia startu: na prostej zachodniej przed trybuną główną (v = start_v); pas 0,12 m bielony
     vs = np.array([lok(p)[0] for p in W]); ws = np.array([lok(p)[1] for p in W])
     start = [i for i in range(n) if ws[i] < 0 and abs(vs[i] - start_v) < .45]
-    _pas(S, "stadion_tor", "st_zuzel", W, Z, Y_TOR, yz, mats=lambda i: "st_linia_startu" if i in start[:1] else "st_zuzel")
+    # pole startowe (od 1,3 m przed linią startu do linii): zamiast zwykłych odcinków nawierzchni siatka z wyciętymi liniami —
+    # linie są częścią nawierzchni, nie nakładką (nakładka 12 mm nad torem migotała w podglądzie)
+    pole = {i for i in range(n) if ws[i] < 0 and ws[(i + 1) % n] < 0 and abs(vs[i]) < HS - 5 and abs(vs[(i + 1) % n]) < HS - 5
+            and max(vs[i], vs[(i + 1) % n]) > START_V - 1.3 and min(vs[i], vs[(i + 1) % n]) < START_V + .06}
+    _pas(S, "stadion_tor", "st_zuzel", W, Z, Y_TOR, yz, mats=lambda i: None if i in pole else "st_zuzel")
+    if pole: pole_startowe(S, min(min(vs[i], vs[(i + 1) % n]) for i in pole), max(max(vs[i], vs[(i + 1) % n]) for i in pole))
     # krawężnik (IMG_3942: biały, płaski, ~0,35 m) — od wewnętrznej krawędzi do środka
     P = Polygon([tuple(p) for p in W])
     K = P.difference(P.buffer(-KRAW_SZ))
     teren.plaski(S, "stadion_tor", "st_kraweznik", K, Y_KRAW)
     teren.boki(S, "stadion_tor", "st_kraweznik", P.buffer(-KRAW_SZ), Y_KRAW, Y_MURAWA - .02)
     return W, Z, yz, start
+
+
+BANDA_KOLORY = ("st_banda_biala", "st_banda_biala", "st_banda_granat", "st_banda_biala", "st_banda_czerw", "st_banda_biala", "st_banda_granat")
+
+
+def kolor_bandy(Z, k):
+    """Barwa panelu bandy na odcinku k (ta sama kolejność paneli po ~3 m co w banda())."""
+    s = sum(float(np.linalg.norm(Z[(i + 1) % len(Z)] - Z[i])) for i in range(k))
+    return BANDA_KOLORY[int(s // 3.0) % len(BANDA_KOLORY)]
 
 
 def banda(S, Z, yz, brama):
@@ -150,7 +177,7 @@ def banda(S, Z, yz, brama):
         if P.contains(Point(*(Z[i] + nn * .3))): nn = -nn
         O.append(Z[i] + nn * BANDA_GR)
     O = np.array(O)
-    kolory = ("st_banda_biala", "st_banda_biala", "st_banda_granat", "st_banda_biala", "st_banda_czerw", "st_banda_biala", "st_banda_granat")
+    kolory = BANDA_KOLORY
     for i in range(n):
         j = (i + 1) % n
         if i in brama: s += float(np.linalg.norm(Z[j] - Z[i])); continue
@@ -714,18 +741,113 @@ def przejscia_trybun(Z, co=13.0):
     return unary_union(out)
 
 
-def maszyna_startowa(S, W, Z, yz, start):
-    """Maszyna startowa na linii startu (prosta zachodnia przed trybuną główną): słupki przy krawężniku i przy bandzie,
-    belka górna i dwie taśmy (bez kolizji)."""
-    if not start: return
-    i = start[0]; a = W[i]; b = Z[i]
-    g = "stadion_start"
-    A = np.array([a[0], Y_KRAW, a[1]]); B = np.array([b[0], yz[i], b[1]])
-    for p in (A, B):
-        S.rura(g, "st_maszt_bialy", p, p + UP * 2.6, .07, seg=8)
-        S.box(g, "st_lampa_obud", p + UP * 2.6 - np.array([.15, 0, .15]), np.array([1., 0, 0]), UP, np.array([0, 0, 1.]), .3, .3, .3)
-    S.rura(g, "st_maszt_bialy", A + UP * 2.6, B + UP * 2.6, .05, seg=6)
-    for y in (.75, 1.0): S.rura(g, "linia_biala", A + UP * y, B + UP * y, .012, seg=4)
+def _p3(p, y): return np.array([p[0], y, p[1]])
+
+
+def _y_prosta(d): return Y_TOR + max(0.0, min(SZ_PROSTA, d)) * NACH_PROSTA      # wysokość toru na prostej, d = odległość od krawężnika
+
+
+def odcinek_startu(Z):
+    """Indeks odcinka bandy (Z[k] → Z[k+1]) na prostej startowej, przez który przechodzi linia startu (szczelina na taśmy)."""
+    n = len(Z)
+    for k in range(n):
+        (v0, w0), (v1, _) = lok(Z[k]), lok(Z[(k + 1) % n])
+        if w0 < 0 and min(v0, v1) < START_V <= max(v0, v1) and abs(v1 - v0) < 2.0: return k
+    return None
+
+
+def pole_startowe(S, v0, v1):
+    """Nawierzchnia przy linii startu z liniami wyciętymi w siatce (FIM 79.7.1–79.7.2): linia startu 10 cm w poprzek całego
+    toru i trzy linie 5 cm cofnięte o 1 m — cztery równe pola startowe. Bielone jak na torze (wapno na żużlu): ten sam skan
+    co nawierzchnia, jasna barwa. v0, v1 = zakres zastępowanych odcinków prostej."""
+    vb = sorted({float(v0), START_V - 1.0, START_V - .05, START_V + .05, float(v1)})
+    db = [0.0]
+    for k in (1, 2, 3): db += [SZ_PROSTA * k / 4 - .025, SZ_PROSTA * k / 4 + .025]
+    db.append(SZ_PROSTA)
+    for a_, b_ in zip(vb, vb[1:]):
+        linia = a_ >= START_V - .05 - 1e-9 and b_ <= START_V + .05 + 1e-9
+        pola = a_ >= START_V - 1.0 - 1e-9 and b_ <= START_V - .05 + 1e-9
+        for j, (d0, d1) in enumerate(zip(db, db[1:])):
+            m = "st_linia_startu" if linia or (pola and j % 2 == 1) else "st_zuzel"
+            pts = [_p3(L2(v, -BW - d), _y_prosta(d)) for v, d in ((a_, d0), (b_, d0), (b_, d1), (a_, d1))]
+            S.quad("stadion_tor", m, *pts, uv_o=np.zeros(3), t=np.array([1., 0, 0]), kier=UP)
+
+
+def maszyna_startowa(S, Z, yz, k_szcz):
+    """Maszyna startowa na linii startu (FIM 79.7.3). Części stałe → grupa stadion_start; taśmy z suwakami → osobna grupa
+    stadion_tasma (w grze podnosi je BraxZuzelStart). Banda ma na linii startu szczelinę 6 cm na taśmy."""
+    g, gt = "stadion_start", "stadion_tasma"
+    A = np.array([OS_A[0], 0.0, OS_A[1]]); Bz = np.array([-OS_B[0], 0.0, -OS_B[1]])       # A: kierunek jazdy; Bz: od murawy w stronę bandy
+    d_in = -SLUPEK_OD_KRAW; d_out = SZ_PROSTA + BANDA_GR + SLUPEK_ZA_BANDA
+    Pin, Pout = L2(START_V, -BW - d_in), L2(START_V, -BW - d_out)
+    y_in, y_out = Y_TOR + SLUPEK_START_H, _y_prosta(SZ_PROSTA) + SLUPEK_START_H
+    S.rura(g, "st_maszt_bialy", _p3(Pin, Y_MURAWA), _p3(Pin, y_in), .045, seg=8, kapsle=True)
+    S.rura(g, "st_maszt_bialy", _p3(Pout, 0.0), _p3(Pout, y_out), .045, seg=8, kapsle=True)
+    for P_, y_ in ((Pin, y_in), (Pout, y_out)):                                     # bloczek z gumą naciągającą na szczycie słupka
+        S.box(g, "st_lampa_obud", _p3(P_, y_ - .02) - A * .08 - Bz * .08, A, UP, Bz, .16, .14, .16)
+    # poduszka osłaniająca słupek na murawie: 60 × 60 cm, 2 m wysokości
+    S.box(g, "st_banda_dmuch_b", _p3(Pin, Y_MURAWA) - A * .30 - Bz * .30, A, UP, Bz, .60, 2.0, .60)
+    # banda: dwa wypełnienia po bokach szczeliny (odcinek k_szcz jest pominięty w banda())
+    if k_szcz is not None:
+        n = len(Z); k1 = (k_szcz + 1) % n
+        for k, zn in ((k_szcz, 1.0), (k1, -1.0)):
+            v_k, _ = lok(Z[k]); dl = abs(START_V - v_k) - .03
+            if dl <= .01: continue
+            kier = A * (1.0 if START_V > v_k else -1.0)
+            S.box("stadion_banda", kolor_bandy(Z, k_szcz), _p3(Z[k], Y_MURAWA - .02), kier, UP, Bz, dl, yz[k] + BANDA_H - (Y_MURAWA - .02), BANDA_GR, bez=("-x",))
+    # taśmy: od poduszki przy słupku na murawie do suwaka na słupku za bandą; biegną równolegle do nawierzchni (prosta ma 4 % spadku)
+    d0, d1 = d_in + .30, d_out - .05
+    for nr in (0, 1):
+        h = TASMA_DOL + nr * TASMA_ODSTEP
+        a = _p3(L2(START_V, -BW - d0), Y_TOR + d0 * NACH_PROSTA + h); b = _p3(L2(START_V, -BW - d1), Y_TOR + d1 * NACH_PROSTA + h)
+        ex = nrm(b - a); ey = nrm(UP - ex * float(np.dot(UP, ex))); ez = np.cross(ex, ey)
+        S.box(gt, "st_tasma", a - ey * (TASMA_SZER / 2) - ez * .002, ex, ey, ez, float(np.linalg.norm(b - a)), TASMA_SZER, .004)
+        # ramię suwaka przy słupku na murawie (w dole schowane w poduszce) i zaczep przy słupku za bandą
+        S.rura(gt, "st_lampa_obud", _p3(Pin, a[1]), a, .012, seg=5)
+        S.rura(gt, "st_lampa_obud", b, _p3(Pout, b[1]), .012, seg=5)
+    for P_, d_ in ((Pin, d_in), (Pout, d_out)):                                     # suwaki na słupkach (obejmują obie taśmy)
+        yd = Y_TOR + d_ * NACH_PROSTA + TASMA_DOL - .05
+        S.box(gt, "st_lampa_obud", _p3(P_, yd) - A * .06 - Bz * .06, A, UP, Bz, .12, TASMA_ODSTEP + .10, .12)
+    return {"slupki_m": SLUPEK_START_H, "tasm": 2, "dolna_tasma_nad_torem_m": TASMA_DOL, "podniesienie_m": TASMA_PODNIESIENIE,
+            "slupek_od_krawężnika_m": SLUPEK_OD_KRAW, "slupek_za_banda_m": SLUPEK_ZA_BANDA, "dlugosc_tasmy_m": round(d1 - d0, 2)}
+
+
+def _lampa(S, c, kier, mat, r=.10):
+    """Lampa sygnałowa: ciemna obudowa z daszkiem i okrągły klosz zwrócony w stronę `kier`."""
+    g = "stadion_sygnaly"; k = nrm(kier); bok = nrm(np.cross(UP, k)); gora = np.cross(k, bok)
+    S.box(g, "st_lampa_obud", c - bok * .14 - gora * .14 - k * .16, bok, gora, k, .28, .28, .16)
+    S.box(g, "st_lampa_obud", c - bok * .14 + gora * .14 - k * .0, bok, gora, k, .28, .015, .14)          # daszek nad kloszem
+    S.rura(g, mat, c, c + k * .025, r, seg=12, kapsle=True)
+
+
+def sygnaly(S, Z, yz, pomin):
+    """Światła wg FIM 79.7.5: zielone startu 12 m przed linią startu (widoczne dla zawodników pod taśmą) i 10 m za nią,
+    pomarańczowe przy maszynie startowej, sześć czerwonych (przerwanie biegu) za bandą dookoła toru, wieża świateł
+    wykluczenia na murawie przy starcie. Zapala je w grze BraxZuzelStart (emisja materiałów st_swiatlo_* / st_wykl_*)."""
+    g = "stadion_sygnaly"; A = np.array([OS_A[0], 0.0, OS_A[1]]); Bz = np.array([-OS_B[0], 0.0, -OS_B[1]])
+    d_out = SZ_PROSTA + BANDA_GR + SLUPEK_ZA_BANDA; y_t = _y_prosta(SZ_PROSTA)
+    def slupek(p2, y0, y1): S.rura(g, "st_maszt_bialy", _p3(p2, y0), _p3(p2, y1), .04, seg=8, kapsle=True)
+    # zielone: przed linią startu (zwrócone do zawodników) i za nią (do kierownika startu)
+    for v, kier in ((START_V + 12.0, -A * .9 - Bz * .45), (START_V - 10.0, A * .9 - Bz * .45)):
+        p2 = L2(v, -BW - d_out); slupek(p2, 0.0, y_t + 2.75)
+        _lampa(S, _p3(p2, y_t + 2.55) + nrm(kier) * .05, kier, "st_swiatlo_zielone")
+    # pomarańczowe (wezwanie na start) przy słupku maszyny startowej
+    p2 = L2(START_V - 1.6, -BW - d_out); slupek(p2, 0.0, y_t + 2.35)
+    _lampa(S, _p3(p2, y_t + 2.15) - Bz * .05, -Bz, "st_swiatlo_zolte")
+    # czerwone: sześć dookoła toru, 60 cm za bandą, zwrócone do nadjeżdżających
+    n = len(Z); P = Polygon([tuple(p) for p in Z]); czerw = 0
+    for i in range(n // 12, n, n // 6):
+        if any(abs(((i - k + n // 2) % n) - n // 2) < 8 for k in pomin): i = (i + 16) % n
+        t = Z[(i + 1) % n] - Z[i - 1]; t = t / np.linalg.norm(t); nn = np.array([t[1], -t[0]])
+        if P.contains(Point(*(Z[i] + nn * .3))): nn = -nn
+        p2 = Z[i] + nn * (BANDA_GR + SLUPEK_ZA_BANDA); slupek(p2, 0.0, yz[i] + 2.75)
+        kier = -np.array([t[0], 0.0, t[1]]) * .8 - np.array([nn[0], 0.0, nn[1]]) * .6
+        _lampa(S, _p3(p2, yz[i] + 2.55) + nrm(kier) * .05, kier, "st_swiatlo_czerwone"); czerw += 1
+    # wieża świateł wykluczenia: na murawie 3 m od krawężnika, 6 m za linią startu, zwrócona do prostej startowej
+    p2 = L2(START_V + 6.0, -BW + 3.0); slupek(p2, Y_MURAWA, Y_MURAWA + 2.5)
+    for k, kol in enumerate(KOLORY_WYKLUCZEN):
+        _lampa(S, _p3(p2, Y_MURAWA + 2.3 - k * .34) + Bz * .05, Bz, "st_wykl_" + kol, r=.09)
+    return {"zielone": 2, "pomaranczowe": 1, "czerwone": czerw, "wykluczenia": len(KOLORY_WYKLUCZEN)}
 
 
 def miniżużel(S, poly):
@@ -849,10 +971,17 @@ def zbuduj(d):
         s_ = 0.0; k = i0
         while s_ < 2.6:
             brama.add(k % n); k2 = (k + kier_) % n; s_ += float(np.linalg.norm(Z[k2] - Z[k % n])); k = k2
+    k_szcz = odcinek_startu(Z)                 # szczelina w bandzie na taśmy maszyny startowej
+    brama_wjazd = set(brama)
+    if k_szcz is not None: brama.add(k_szcz)
     O = banda(S, Z, yz, brama)
     opis["banda_dmuchana_odcinkow"] = banda_dmuchana(S, Z, yz, brama)
     murawa(S, W)
-    maszyna_startowa(S, W, Z, yz, start)
+    opis["maszyna_startowa"] = maszyna_startowa(S, Z, yz, k_szcz)
+    opis["sygnalizacja"] = sygnaly(S, Z, yz, brama_wjazd | ({k_szcz} if k_szcz is not None else set()))
+    ZUZEL_TOR.clear()
+    ZUZEL_TOR.append([round(float(C0[0]), 3), round(float(C0[1]), 3), round(float(OS_A[0]), 6), round(float(OS_A[1]), 6), HS, AE, BW, SZ_PROSTA, SZ_LUK,
+                      Y_TOR, START_V, TASMA_PODNIESIENIE])
     BP = Polygon([tuple(p) for p in O])
     przej = przejscia_trybun(O)
     tryb = []

@@ -144,7 +144,7 @@ class ParkMaszyn(unittest.TestCase):
         self.assertTrue(np.allclose(np.hypot(kier[:, 0], kier[:, 1]), 1, atol=1e-3))
         odl = np.hypot(*(xy[1:] - xy[:-1]).T)
         self.assertTrue((odl > 3.3).all() and (odl < 7.0).all(), odl.round(2).tolist())   # boks 3,4 m; zamknięte boksy pomijane
-        self.assertEqual(list(p)[-1], "zuzel_motory")                                    # na końcu pliku (parsery C# czytają listy po kluczu)
+        self.assertEqual(list(p)[-2:], ["zuzel_motory", "zuzel_tor"])                    # na końcu pliku (parsery C# czytają listy po kluczu)
         import stadion
         self.assertEqual(stadion.zuzel_numery(3), [13, 14, 15, 16, 20])
 
@@ -157,6 +157,18 @@ class ParkMaszyn(unittest.TestCase):
         self.assertIn("Quaternion q1 = Quaternion.FromToRotation(d.normalized, cel);", cs)
         self.assertIn('Katalog + "numery/nr_" + numer.ToString("00") + ".png"', cs)
         self.assertIn('Znajdz(k.transform, "tablica_numer")', cs)
+        # każdy motor jest pojazdem gracza w trybie żużlowym; siodło i uchwyty z pomiaru czterech modeli (rozrzut do 8 cm)
+        self.assertIn("v.lad = true; v.zuzel = true; v.zuzelNumer = numer; v.zuzelKolor = kolor;", cs)
+        self.assertIn("v.stopka = 0f;", cs); self.assertIn("g.transform.SetParent(vg.transform, true);", cs)
+        import re
+        wek = lambda n: [float(x) for x in re.search(n + r" = new Vector3\(([^)]*)\)", cs).group(1).replace("f", "").split(",")]
+        ust_ = json.loads((Z / "zuzel_ustawienie.json").read_text(encoding="utf-8"))
+        for nazwa_cs, klucz in (("Siodlo", "siodlo"), ("UchwytPrawy", "uchwyt_prawy"), ("UchwytLewy", "uchwyt_lewy")):
+            x, y, z = wek(nazwa_cs)                                                   # C#: [w prawo, w górę, do przodu]
+            for kol_, m_ in ust_["motory"].items():
+                f_, u_, r_ = m_["jezdziec"][klucz]                                   # pomiar: [do przodu, w górę, w prawo]
+                self.assertLess(max(abs(x - r_), abs(y - u_), abs(z - f_)), .08, (nazwa_cs, kol_))
+        self.assertGreater(wek("UchwytPrawy")[0], 0); self.assertLess(wek("UchwytLewy")[0], 0)
         b = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
         self.assertIn('Bezpiecznie(przedrostek + " żużel", () => BraxR1Zuzel.Postaw(root, Swiat, punkty));', b)
         # ta sama matematyka w liczbach: motor z pliku ustawień staje na obu kołach

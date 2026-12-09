@@ -1055,6 +1055,13 @@ P.update({
     "st_dach_spod": _T("corrugated_iron", [92, 120, 116], .95, 2.0, .2),
     "st_maszt_czerw": _T("rusty_painted_metal", [188, 34, 38], .95, 1.0), "st_maszt_bialy": _BIEL([236, 236, 234], .95, 1.0),
     "st_lampa_obud": _T("metal_plate_02", [72, 70, 66], .95, 1.0, .2),
+    # 9.12: maszyna startowa i sygnalizacja toru (FIM 79.7.3–79.7.5). Taśma: biała tkana (rough_linen); klosze świateł zgaszone są
+    # ciemne, w grze zapala je emisja (BraxZuzelStart) — osobne materiały, bo świecą niezależnie
+    "st_tasma": _T("rough_linen", [244, 244, 240], .95, .3),
+    "st_swiatlo_zielone": _T("blue_metal_plate", [24, 96, 44], .35, .5), "st_swiatlo_czerwone": _T("blue_metal_plate", [110, 22, 22], .35, .5),
+    "st_swiatlo_zolte": _T("blue_metal_plate", [136, 98, 16], .35, .5),
+    "st_wykl_czerwony": _T("blue_metal_plate", [110, 22, 22], .35, .5), "st_wykl_niebieski": _T("blue_metal_plate", [22, 44, 124], .35, .5),
+    "st_wykl_zielony": _T("blue_metal_plate", [24, 96, 44], .35, .5), "st_wykl_zolty": _T("blue_metal_plate", [140, 122, 20], .35, .5),
     "st_porecz_biala": _BIEL([236, 236, 234], .95, .2), "st_porecz_szara": _T("painted_concrete_02", [150, 152, 154], .95, .2),
     "st_porecz_ciemna": _T("metal_plate_02", [60, 60, 62], .95, .5, .2),
     "st_park_sciana": _T("painted_concrete_02", [190, 188, 182], .9, 2.0),

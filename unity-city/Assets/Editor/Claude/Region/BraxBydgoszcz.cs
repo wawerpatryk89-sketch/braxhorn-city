@@ -218,7 +218,8 @@ public static class BraxBydgoszcz
           mat == "kratka" || mat == "obrobka" || mat == "szyba_drzwi" || mat == "szyba_piwnica" || mat.StartsWith("dj_") || mat == "kp_alu" ||   // kiosk Ruchu: daszek, zastrzały, półki — bez kolizji (bryła ma)
           mat.StartsWith("ej_") || mat == "kub_folia" || mat.StartsWith("pz_ros_") || mat == "pw_kwiaty" || mat == "pw_bambus" || mat == "pw_trawa_ozd" || mat == "pw_drzewko" ||   // 1.12: karty roślin Rynku (pnie i donice mają kolizję)
           mat == "st_siatka" ||   // 8.12: siatka bramek na murawie stadionu żużlowego (słupki mają kolizję)
-          mat.StartsWith("rynna"));   // 8.12: rynny i rury spustowe (rynny.py) — rura 10 cm przy ścianie nie zatrzymuje gracza
+          mat.StartsWith("rynna") ||   // 8.12: rynny i rury spustowe (rynny.py) — rura 10 cm przy ścianie nie zatrzymuje gracza
+          mat == "st_tasma" || mat.StartsWith("st_swiatlo") || mat.StartsWith("st_wykl"));   // 9.12: taśmy startowe (ruchome) i klosze świateł toru
 
     /// <summary>Folder zasobów z rodzicami (AssetDatabase.CreateFolder + dysk). Build 45304516914 (24.11): CreateAsset w nieistniejącym
     /// ClaudeRegion/Bydgoszcz rzucił wyjątek na pierwszej siatce — osiedle i Stary Rynek nie weszły do świata.</summary>
@@ -384,6 +385,8 @@ public static class BraxBydgoszcz
         int modeli = Bezpiecznie(przedrostek + " modele właściciela", () => ModeleWlasciciela(root, Swiat, punkty));
         // 9.12: motory żużlowe właściciela w boksach parku maszyn (punkty „zuzel_motory” — tylko plik osiedla ze stadionem)
         Bezpiecznie(przedrostek + " żużel", () => BraxR1Zuzel.Postaw(root, Swiat, punkty));
+        // 9.12: linia startu — taśmy maszyny startowej, światła i wymiary toru dla biegu (punkty „zuzel_tor”)
+        Bezpiecznie(przedrostek + " żużel start", () => BraxR1Zuzel.Start(root, Swiat, punkty));
         Bezpiecznie(przedrostek + " światła wnętrz", () => Swiatla(root, Swiat, punkty));
         int muzyk = Bezpiecznie(przedrostek + " muzyka", () => Muzyka(root, Swiat, punkty, maty, katalogSiatek));
         // 24.11 doba (noc i dzień): klosze latarni Rynku i lampy osiedla świecą nocą (BraxLampyNoc; poziom z BraxObrazRejonu)

@@ -285,6 +285,21 @@
    "nach_luk": 0.065
   },
   "banda_dmuchana_odcinkow": 324,
+  "maszyna_startowa": {
+   "slupki_m": 3.0,
+   "tasm": 2,
+   "dolna_tasma_nad_torem_m": 0.3,
+   "podniesienie_m": 2.3,
+   "slupek_od_krawężnika_m": 1.0,
+   "slupek_za_banda_m": 0.6,
+   "dlugosc_tasmy_m": 14.39
+  },
+  "sygnalizacja": {
+   "zielone": 2,
+   "pomaranczowe": 1,
+   "czerwone": 6,
+   "wykluczenia": 4
+  },
   "trybuna_glowna": {
    "rzedow": 19,
    "odcinkow_krzesel": 1333,
@@ -331,7 +346,7 @@
   },
   "ogrodzenie_odcinkow": 1,
   "drzew_wokol": 136,
-  "trojkatow": 202080
+  "trojkatow": 203002
  },
  "inne": {
   "o0": {
@@ -1049,5 +1064,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1446399
+ "trojkatow": 1447321
 }

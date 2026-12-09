@@ -21,12 +21,28 @@ using Object = UnityEngine.Object;
 // żeby oba koła stały na posadzce (koło przednie jest większe od tylnego), potem obracany przodem w zadanym kierunku.
 // Punkty: osiedle_punkty.json „zuzel_motory” [x, z, kier_x, kier_z, y, kolor, numer] (osiedle_bdg/stadion.py).
 // Bez paczki (brak klucza w CI): boks zostaje bez motoru — bez zamienników z kodu (zasada: aut i postaci Claude nie robi).
+//
+// JAZDA I BIEG (9.12, 00:03 właściciel: „w żużlu bez hamulca jeżdżą… Taśma musi być startowa dobrze. Prędkość odpowiednia…
+// Wszystko jak w prawdziwym żużlu… Całą konfigurację gry, mechanizm”):
+//  - każdy motor jest pojazdem gracza (BraxVessel, tryb zuzel): WSIĄDŹ w boksie, wyjazd na tor, bez hamulca, ślizg na łukach;
+//    liczby jazdy niżej są w metrach i sekundach, sprawdzone symulacją unity-tools/claude/zuzel/jazda.py (te same wzory);
+//  - Start(): przy linii startu staje BraxZuzelStart z wymiarami toru („zuzel_tor”), taśmami maszyny startowej (grupa siatek
+//    stadion_tasma) i światłami (stadion_sygnaly); przebieg biegu prowadzi w grze BraxZuzelBieg.
 public static class BraxR1Zuzel
 {
     public const string Paczka = "bydgoszcz_zuzel";
     public const string Katalog = "Assets/Source/Claude/Zuzel/";
     public static int Postawione;
     static float K => BraxClaudeOsiedle.K;
+    // jazda (metry, sekundy): do ok. 112 km/h na prostej (źródła: do 70 mil/h), 0–60 mil/h w ok. 3 s, 4 okrążenia toru 348 m
+    // ok. 60–61 s przy dobrej jeździe (rekord toru w Bydgoszczy 59,64 s)
+    public const float PredkoscMax = 31f, Przyspieszenie = 10.5f, Skret = 95f, Bok0 = 12f, Bok1 = 8f, Tarcie = .78f, SlizgMax = 40f, Przechyl = 48f;
+    public const float RekordToru = 59.64f;
+    // miejsce jeźdźca zmierzone na czterech motorach właściciela (zuzel_ustawienie.json → jezdziec; średnie, rozrzut do 7 cm):
+    // [w prawo, w górę, do przodu] od punktu na posadzce w połowie między kołami, metry. Kierownica modeli jest skręcona w prawo:
+    // prawy uchwyt przy siodle, lewy wysunięty do przodu.
+    static readonly Vector3 Siodlo = new Vector3(0f, .89f, .05f), UchwytPrawy = new Vector3(.29f, 1.029f, -.014f), UchwytLewy = new Vector3(-.292f, 1.166f, .874f);
+    static readonly string[] Kolory = { "czerwony", "niebieski", "zielony", "zolty" };
 
     public static int Postaw(Transform root, Func<float, float, float, Vector3> swiat, string p)
     {
@@ -59,7 +75,7 @@ public static class BraxR1Zuzel
             catch (Exception ex) { Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL motor " + kolor + " nr " + numer + ": " + ex.Message); }
         }
         Postawione += licz;
-        Debug.Log("BRAXHORN_R1_ZUZEL park maszyn: motorów " + licz + " (model właściciela + koła 23″/19″ + tabliczka z numerem)");
+        Debug.Log("BRAXHORN_R1_ZUZEL park maszyn: motorów " + licz + " (model właściciela + koła 23″/19″ + tabliczka z numerem; każdy do jazdy, bez hamulca)");
         return licz;
     }
 
@@ -80,7 +96,8 @@ public static class BraxR1Zuzel
         return jest;
     }
 
-    /// <summary>Motor właściciela + koła + tabliczka: stoi na obu kołach w punkcie `grunt`, przodem w kierunku `przod`.</summary>
+    /// <summary>Motor właściciela + koła + tabliczka: stoi na obu kołach w punkcie `grunt`, przodem w kierunku `przod`.
+    /// Zwraca korzeń pojazdu (BraxVessel w trybie żużlowym).</summary>
     public static GameObject Zloz(Transform root, string kolor, int numer, Vector3 grunt, Vector3 przod)
     {
         var motor = BraxMiastoAssety.Model(Paczka, "motor_" + kolor);
@@ -128,11 +145,120 @@ public static class BraxR1Zuzel
             foreach (var r in tab.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = mat;
         }
         else Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL nr " + numer + ": brak tabliczki albo obrazu numeru");
-        // kolizja: prostopadłościan wzdłuż motoru (gracz nie przechodzi przez motor w boksie)
-        var kol = new GameObject("kolizja motoru").AddComponent<BoxCollider>(); kol.transform.SetParent(g.transform.parent, false);
-        Vector3 sr = g.transform.position + srodek;
-        kol.transform.position = new Vector3(sr.x, grunt.y + .5f * K, sr.z); kol.transform.rotation = Quaternion.LookRotation(pz.normalized, Vector3.up);
-        kol.size = new Vector3(.5f * K, 1.0f * K, 2.0f * K);
-        return g;
+        // pojazd gracza: korzeń w punkcie styku (posadzka w połowie między kołami), przodem w kierunku jazdy; model z kołami jest
+        // jego dzieckiem i zachowuje ustawienie na obu kołach
+        Vector3 kierunek = pz.normalized;
+        var vg = new GameObject("Motocykl żużlowy do jazdy · " + kolor + " nr " + numer);
+        vg.transform.SetParent(root, true);
+        vg.transform.SetPositionAndRotation(grunt, Quaternion.LookRotation(kierunek, Vector3.up));
+        var v = vg.AddComponent<BraxVessel>();
+        v.lad = true; v.zuzel = true; v.zuzelNumer = numer; v.zuzelKolor = kolor; v.label = "MOTOR ŻUŻLOWY " + numer;
+        v.waterY = -1000f; v.draft = 0f; v.wejscie = Vector3.zero; v.sit = true; v.dzwiek = "MOTOR";
+        v.stopka = 0f;                       // motocykl żużlowy nie ma stopki bocznej — stoi prosto
+        float rozstaw = new Vector3(cp2.x - ct2.x, 0f, cp2.z - ct2.z).magnitude;
+        v.rozstaw = rozstaw; v.rKola = rt; v.length = rozstaw + rp + rt; v.width = .7f * K;
+        v.maxSpeed = PredkoscMax * K; v.accel = Przyspieszenie * K; v.turnRate = Skret; v.maxPrzechyl = Przechyl;
+        v.zuzelBok0 = Bok0 * K; v.zuzelBok1 = Bok1 * K; v.zuzelTarcie = Tarcie; v.zuzelSlizgMax = SlizgMax;
+        v.seat = Siodlo * K;
+        v.rightGrip = Znacznik(vg.transform, "uchwyt prawy", UchwytPrawy * K);
+        v.leftGrip = Znacznik(vg.transform, "uchwyt lewy", UchwytLewy * K);
+        g.transform.SetParent(vg.transform, true);
+        // koła kręcą się wokół swoich osi (BraxVessel obraca kolP / kolT wokół lokalnego X)
+        Vector3 prawo = Vector3.Cross(Vector3.up, kierunek);
+        v.kolP = Os(kp, g.transform, prawo, kierunek);
+        v.kolT = Os(kt, g.transform, prawo, kierunek);
+        // kolizja: prostopadłościan wzdłuż motoru (gracz nie przechodzi przez motor; własnej kolizji pojazd nie widzi)
+        var kol = new GameObject("kolizja pojazdu").AddComponent<BoxCollider>(); kol.transform.SetParent(vg.transform, false);
+        kol.center = new Vector3(0f, .58f * K, (rp - rt) * .5f); kol.size = new Vector3(.5f * K, .85f * K, rozstaw + rp + rt);
+        return vg;
+    }
+
+    static Transform Znacznik(Transform rodzic, string nazwa, Vector3 lokalnie)
+    {
+        var t = new GameObject(nazwa).transform; t.SetParent(rodzic, false); t.localPosition = lokalnie; return t;
+    }
+
+    /// <summary>Oś obrotu koła: pusty obiekt w środku koła z lokalnym X wzdłuż osi (w prawo); koło staje się jego dzieckiem.
+    /// Oś = najcieńszy wymiar siatki koła (koło jest płaskim krążkiem); gdy się nie da jej ustalić — bez obrotu (null).</summary>
+    static Transform Os(Transform kolo, Transform rodzic, Vector3 prawo, Vector3 przod)
+    {
+        if (!kolo || !Granice(kolo, out var b)) return null;
+        MeshFilter naj = null;
+        foreach (var mf in kolo.GetComponentsInChildren<MeshFilter>(true))
+            if (mf.sharedMesh && (!naj || mf.sharedMesh.bounds.size.sqrMagnitude > naj.sharedMesh.bounds.size.sqrMagnitude)) naj = mf;
+        if (!naj) return null;
+        Vector3 e = naj.sharedMesh.bounds.size;
+        Vector3 lok = e.x <= e.y && e.x <= e.z ? Vector3.right : e.y <= e.z ? Vector3.up : Vector3.forward;
+        Vector3 os = naj.transform.TransformDirection(lok); os.y = 0f;
+        if (os.sqrMagnitude < .25f) { Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL oś koła " + kolo.name + " nie jest pozioma — koło bez obrotu"); return null; }
+        os.Normalize();
+        if (Vector3.Dot(os, prawo) < 0f) os = -os;
+        Vector3 z = Vector3.Cross(os, Vector3.up);
+        if (z.sqrMagnitude < 1e-6f) z = przod;
+        z.Normalize();
+        var o = new GameObject("oś · " + kolo.name).transform;
+        o.SetPositionAndRotation(b.center, Quaternion.LookRotation(z, Vector3.Cross(z, os)));
+        o.SetParent(rodzic, true); kolo.SetParent(o, true);
+        return o;
+    }
+
+    static Material MaterialGrupy(Transform root, string grupa, string material)
+    {
+        var g = root.Find(grupa);
+        if (!g) return null;
+        foreach (Transform c in g)
+        {
+            if (!c.name.EndsWith("[" + material + "]", StringComparison.Ordinal)) continue;
+            var r = c.GetComponent<Renderer>();
+            if (r && r.sharedMaterial) return r.sharedMaterial;
+        }
+        return null;
+    }
+
+    /// <summary>Start i światła toru: osiedle_punkty.json „zuzel_tor” [[cx, cz, ax, az, hs, ae, bw, szer. prostej, szer. łuku,
+    /// y toru, v linii startu, podniesienie taśm]] (metry; osiedle_bdg/stadion.py). Taśmy = grupa siatek stadion_tasma (ruchoma,
+    /// bez kolizji), światła = materiały grupy stadion_sygnaly. Zwraca 1, gdy start postawiony.</summary>
+    public static int Start(Transform root, Func<float, float, float, Vector3> swiat, string p)
+    {
+        if (!File.Exists(p)) return 0;
+        string json = File.ReadAllText(p);
+        int a = json.IndexOf("\"zuzel_tor\"", StringComparison.Ordinal);
+        if (a < 0) return 0;
+        int b0 = json.IndexOf("[[", a, StringComparison.Ordinal), e = json.IndexOf("]]", a, StringComparison.Ordinal);
+        if (b0 < 0 || e < b0) return 0;
+        var pola = json.Substring(b0 + 2, e - b0 - 2).Split(',');
+        if (pola.Length < 12) return 0;
+        var ci = System.Globalization.CultureInfo.InvariantCulture; var fs = System.Globalization.NumberStyles.Float;
+        var f = new float[12];
+        for (int k = 0; k < 12; k++) if (!float.TryParse(pola[k].Trim(), fs, ci, out f[k])) return 0;
+        var go = new GameObject("Bydgoszcz: żużel — start i światła");
+        go.transform.SetParent(root, false);
+        var s = go.AddComponent<BraxZuzelStart>();
+        s.srodek = swiat(f[0], f[9], f[1]);
+        s.osA = new Vector3(f[2], 0f, f[3]).normalized; s.osB = new Vector3(-f[3], 0f, f[2]).normalized;
+        s.hs = f[4] * K; s.ae = f[5] * K; s.bw = f[6] * K; s.szProsta = f[7] * K; s.szLuk = f[8] * K; s.startV = f[10] * K;
+        s.skala = K; s.podniesienie = f[11] * K; s.okrazen = 4; s.rekordToru = RekordToru;
+        var tasma = root.Find("stadion_tasma");
+        if (tasma)
+        {
+            foreach (var t in tasma.GetComponentsInChildren<Transform>(true))
+            {
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                var c = t.GetComponent<Collider>();
+                if (c) Object.DestroyImmediate(c);
+            }
+            tasma.SetParent(go.transform, true);
+            s.tasma = tasma;
+        }
+        else Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL brak grupy stadion_tasma — start bez taśm");
+        s.zielone = MaterialGrupy(root, "stadion_sygnaly", "st_swiatlo_zielone");
+        s.czerwone = MaterialGrupy(root, "stadion_sygnaly", "st_swiatlo_czerwone");
+        s.zolte = MaterialGrupy(root, "stadion_sygnaly", "st_swiatlo_zolte");
+        s.kolory = (string[])Kolory.Clone();
+        s.wykluczenia = new Material[Kolory.Length];
+        for (int k = 0; k < Kolory.Length; k++) s.wykluczenia[k] = MaterialGrupy(root, "stadion_sygnaly", "st_wykl_" + Kolory[k]);
+        Debug.Log("BRAXHORN_R1_ZUZEL start: tor " + f[4] + "/" + f[5] + "/" + f[6] + " m, taśmy " + (tasma ? "są" : "BRAK") + ", światła zielone " + (s.zielone ? "są" : "BRAK") +
+                  ", czerwone " + (s.czerwone ? "są" : "BRAK") + ", pomarańczowe " + (s.zolte ? "są" : "BRAK"));
+        return 1;
     }
 }

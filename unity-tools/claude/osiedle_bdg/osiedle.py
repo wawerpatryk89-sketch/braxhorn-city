@@ -660,11 +660,12 @@ WIEZOWCE = {"28a": (11.5, -141.55, -53.05, 1), "30a": (12.25, -68.99, -33.14, 2)
             "34a": (11.0, 21.03, -56.82, 3)}
 
 
-def przenies(src, dst, prefiks, kat, tx, tz):
+def przenies(src, dst, prefiks, kat, tx, tz, osobno=()):
+    """osobno: nazwy grup źródła, które w grze mają być osobnymi obiektami (nie częścią `prefiks`) — np. ruchome taśmy startu."""
     c, s = math.cos(math.radians(kat)), math.sin(math.radians(kat))
     R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
     for (g, m), cz in src.dane().items():
-        k = (prefiks + "/" + g, m)
+        k = ((g if g in osobno else prefiks) + "/" + g, m)
         v = np.array(cz["v"]) @ R.T + np.array([tx, 0, tz]); n = np.array(cz["n"]) @ R.T
         t = np.array(cz["t"]); t3 = t[:, :3] @ R.T
         d = dst._c(*k); b = len(d["v"])
@@ -1049,7 +1050,8 @@ if __name__ == "__main__":
     wyn_ = stadion.zbuduj(d)
     if wyn_:
         S_, opis["stadion"], obr_, wyl_, plac_ = wyn_
-        przenies(S_, D, "stadion", 0.0, 0.0, 0.0); MODELE.extend(obr_); teren.WYLACZ.append(wyl_); PRZEDPOLA.extend(stadion.PRZEDPOLA_PM)
+        # 9.12: taśmy maszyny startowej (podnosi je gra) i klosze świateł toru (zapala je gra) jako osobne grupy
+        przenies(S_, D, "stadion", 0.0, 0.0, 0.0, osobno=("stadion_tasma", "stadion_sygnaly")); MODELE.extend(obr_); teren.WYLACZ.append(wyl_); PRZEDPOLA.extend(stadion.PRZEDPOLA_PM)
         ZIELEN_EXTRA.extend(stadion.ZIELEN)                 # 8.12 wieczór: drzewa wokół stadionu (IMG_3943)
         if not plac_.is_empty: teren.KOSTKA_EXTRA.append(plac_)
         d["ulice"] = [u for u in d["ulice"] if len(u["linia"]) < 2 or LineString(u["linia"]).intersection(wyl_).length < .5 * LineString(u["linia"]).length]
@@ -1078,7 +1080,7 @@ if __name__ == "__main__":
     # 9.12: motory żużlowe w boksach parku maszyn (stadion.ZUZEL_MOTORY) — na końcu pliku (parsery C# czytają listy po kluczu)
     import stadion as _st
     (out / "osiedle_punkty.json").write_text(json.dumps({"drzewa": drzewa, "latarnie": latarnie, "modele": MODELE_WL, "swiatla": SWIATLA,
-                                                         "zuzel_motory": list(_st.ZUZEL_MOTORY)}, ensure_ascii=False), encoding="utf-8")
+                                                         "zuzel_motory": list(_st.ZUZEL_MOTORY), "zuzel_tor": list(_st.ZUZEL_TOR)}, ensure_ascii=False), encoding="utf-8")
     (out / "osiedle_akcje.json").write_text(json.dumps({"akcje": AKCJE}, ensure_ascii=False, indent=1), encoding="utf-8")
     from kit import scal_wg_materialu, scal_wg_budynku
     zapisz_glb(scal_wg_materialu(D), out / "osiedle.glb")

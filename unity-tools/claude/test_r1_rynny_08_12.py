@@ -126,7 +126,7 @@ class RynnyWMiescie(unittest.TestCase):
 
     def test_bez_kolizji(self):
         cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
-        self.assertIn('mat.StartsWith("rynna"));', cs)
+        self.assertIn('mat.StartsWith("rynna") ||', cs)       # 9.12: po rynnach doszły taśmy startowe i klosze świateł toru
 
     def test_dachy_ogolne(self):
         from shapely.geometry import box

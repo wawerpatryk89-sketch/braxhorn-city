@@ -112,6 +112,25 @@ def miejsce_tablicy(v, cf, af):
     return sr, n, bok, gora
 
 
+def miejsca_jezdzca(v, cf, cr, Rf, Rr):
+    """Siodło i końce kierownicy w układzie jazdy (motor stoi na obu kołach): [do przodu od środka między kołami, w górę od
+    posadzki, w PRAWO od osi motoru] w metrach. Model ma przód w −x i prawą stronę w −z; kierownica jest w nim skręcona
+    w prawo, więc prawy uchwyt jest cofnięty do siodła, a lewy wysunięty daleko do przodu."""
+    fi = math.atan2((cr[1] - Rr) - (cf[1] - Rf), cr[0] - cf[0]); c, s = math.cos(-fi), math.sin(-fi)
+    obr = lambda p: np.array([p[0] * c - p[1] * s, p[0] * s + p[1] * c])
+    P = np.stack([v[:, 0] * c - v[:, 1] * s, v[:, 0] * s + v[:, 1] * c], axis=1)
+    f2, r2 = obr(cf), obr(cr); grunt = r2[1] - Rr; sr = (f2[0] + r2[0]) / 2
+    f = -(P[:, 0] - sr); u = P[:, 1] - grunt; pr = -v[:, 2]
+    m = (np.abs(pr) < .06) & (f > 0.0) & (f < .10)                                          # przód siodła: żużlowiec siedzi tuż za zbiornikiem,
+    siodlo = [.05, float(u[m].max()), 0.0]                                                 # inaczej nie sięga wysuniętego lewego uchwytu
+    mp = (u > .95) & (pr > .2) & (f < .3); ip = pr[mp] > pr[mp].max() - .04                 # prawy: przy siodle, ok. 1,0 m nad posadzką
+    ml = (u > 1.05) & (pr < -.2) & (f > .5); il = pr[ml] < pr[ml].min() + .04               # lewy: z przodu, ok. 1,17 m
+    prawy = [float(f[mp][ip].mean()), float(u[mp][ip].mean()), float(pr[mp][ip].mean())]
+    lewy = [float(f[ml][il].mean()), float(u[ml][il].mean()), float(pr[ml][il].mean())]
+    return {"rozstaw_osi": round(float(abs(f2[0] - r2[0])), 3), "siodlo": [round(x, 3) for x in siodlo], "uchwyt_prawy": [round(x, 3) for x in prawy],
+            "uchwyt_lewy": [round(x, 3) for x in lewy], "wysokosc": round(float(u.max()), 3)}
+
+
 def tablica_bryla():
     """Płytka 22 × 17 cm ze ściętymi narożnikami; przód z numerem (UV 0..1), tył biały (UV w białym marginesie)."""
     B = K.Bryla(); w, h = TABLICA[0] / 2, TABLICA[1] / 2; s = .03
@@ -178,7 +197,7 @@ def zloz(kat_wl, kat_tex, jawne, prywatne=None):
         ust[kol] = {"plik_wlasciciela": plik, "os_przod": cf.round(4).tolist(), "kierunek_osi_przod": af.round(4).tolist(), "os_tyl": cr.round(4).tolist(),
                     "skret_stopnie": round(math.degrees(math.atan2(-af[0], af[2])), 1), "promien_przod": round(Rf, 4), "promien_tyl": round(Rr, 4),
                     "pochylenie_stopnie": round(fi, 2), "grunt_tyl": [round(float(cr[0]), 4), round(float(cr[1] - Rr), 4)], "tablica": st.round(4).tolist(),
-                    "numery": numery_druzyny(DRUZYNY.index(kol)), "kask": KASK_DRUZYNY[kol]}
+                    "numery": numery_druzyny(DRUZYNY.index(kol)), "kask": KASK_DRUZYNY[kol], "jezdziec": miejsca_jezdzca(v, cf, cr, Rf, Rr)}
         if prywatne: Path(prywatne).mkdir(parents=True, exist_ok=True); glb_2k(kat_wl / plik, Path(prywatne) / ("motor_%s.glb" % kol))
     if prywatne:
         for kol, plik in KASKI.items(): glb_2k(kat_wl / plik, Path(prywatne) / ("kask_%s.glb" % kol))

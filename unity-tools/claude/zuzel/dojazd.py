@@ -1,0 +1,86 @@
+"""MIASTO R1 — żużel: czy motorem da się przejechać z boksu parku maszyn na tor i pod taśmę.
+
+Z siatki gry (osiedle.bin) brane są ściany z kolizją przecięte poziomo na wysokości 0,45 m i 0,85 m nad ziemią (tak sprawdza
+przeszkody BraxVessel: kula na wysokości koła i kolan), rysowane na siatce 0,25 m i poszerzane o pół szerokości motoru.
+Potem wypełnienie od punktu na torze: każdy boks musi być w tym samym obszarze. Druga próba z zamkniętą bramą wjazdową
+pokazuje, że jedyna droga na tor prowadzi przez bramę (siatka nie „przecieka” przez bandę).
+
+    python3 dojazd.py <osiedle.bin> <osiedle_punkty.json>
+"""
+import gzip
+import json
+import struct
+import sys
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "osiedle_bdg"))
+KRATKA, ZAPAS = .25, 2            # siatka 0,25 m; poszerzenie przeszkód o 2 kratki (motor ma ok. 0,7 m szerokości)
+BEZ_KOLIZJI_OD = ("okno", "balustrada", "szyba_", "dj_", "ej_", "pz_ros_", "rynna", "st_swiatlo", "st_wykl")
+BEZ_KOLIZJI = {"pcv", "opaska", "parapet", "stal", "stal_balustrada", "rura_gaz", "linia_biala", "lampa", "tabliczka", "domofon", "kratka", "obrobka",
+               "kp_alu", "kub_folia", "pw_kwiaty", "pw_bambus", "pw_trawa_ozd", "pw_drzewko", "st_siatka", "st_tasma"}
+
+
+def przeszkody(bin_path, x0, z0, nx, nz):
+    d = gzip.decompress(Path(bin_path).read_bytes()); hl = struct.unpack_from("<i", d, 4)[0]; off = 8 + hl; ns = struct.unpack_from("<i", d, off)[0]; off += 4
+    zaj = np.zeros((nx, nz), bool)
+    for _ in range(ns):
+        l = struct.unpack_from("<i", d, off)[0]; off += 4 + l
+        l = struct.unpack_from("<i", d, off)[0]; m = d[off + 4:off + 4 + l].decode(); off += 4 + l
+        nv, ni = struct.unpack_from("<ii", d, off); off += 8
+        v = np.frombuffer(d, "<f4", nv * 14, off).reshape(-1, 14)[:, :3].astype(float); off += nv * 56
+        idx = np.frombuffer(d, "<u4", ni, off).reshape(-1, 3); off += ni * 4
+        if nv == 0 or m in BEZ_KOLIZJI or m.startswith(BEZ_KOLIZJI_OD): continue
+        if v[:, 0].max() < x0 or v[:, 0].min() > x0 + nx * KRATKA or v[:, 2].max() < z0 or v[:, 2].min() > z0 + nz * KRATKA: continue
+        T = v[idx]                                                                    # (n, 3, 3)
+        nrm = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); dl = np.linalg.norm(nrm, axis=1)
+        T = T[(dl > 1e-9) & (np.abs(nrm[:, 1]) < .7 * np.maximum(dl, 1e-9)) & (np.ptp(T[:, :, 1], axis=1) > .32)]   # strome, wyższe niż próg 0,3 m
+        for h in (.45, .85):
+            for a, b, c in T[(T[:, :, 1].min(1) < h) & (T[:, :, 1].max(1) > h)]:
+                pk = []
+                for p, q in ((a, b), (b, c), (c, a)):
+                    if (p[1] - h) * (q[1] - h) < 0: pk.append(p + (q - p) * ((h - p[1]) / (q[1] - p[1])))
+                if len(pk) != 2: continue
+                n = int(np.linalg.norm(pk[1] - pk[0]) / (KRATKA * .4)) + 2
+                pts = pk[0][None, :] + (pk[1] - pk[0])[None, :] * np.linspace(0, 1, n)[:, None]
+                ix = ((pts[:, 0] - x0) / KRATKA).astype(int); iz = ((pts[:, 2] - z0) / KRATKA).astype(int)
+                w = (ix >= 0) & (ix < nx) & (iz >= 0) & (iz < nz); zaj[ix[w], iz[w]] = True
+    gr = zaj.copy()
+    for dx in range(-ZAPAS, ZAPAS + 1):
+        for dz in range(-ZAPAS, ZAPAS + 1):
+            if dx * dx + dz * dz <= ZAPAS * ZAPAS + 1: gr |= np.roll(np.roll(zaj, dx, 0), dz, 1)
+    return gr
+
+
+def obszar(gr, start):
+    """Kratki osiągalne z `start` (ruch w 4 kierunkach po wolnych kratkach)."""
+    odw = np.zeros_like(gr); q = deque([start]); odw[start] = True; nx, nz = gr.shape
+    while q:
+        i, j = q.popleft()
+        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if 0 <= a < nx and 0 <= b < nz and not odw[a, b] and not gr[a, b]: odw[a, b] = True; q.append((a, b))
+    return odw
+
+
+def sprawdz(bin_path, punkty_path):
+    import stadion as S
+    C0 = np.array(S.C0); x0, z0 = C0[0] - 120, C0[1] - 135; nx, nz = int(240 / KRATKA), int(270 / KRATKA)
+    kom = lambda p: (int((p[0] - x0) / KRATKA), int((p[1] - z0) / KRATKA))
+    gr = przeszkody(bin_path, x0, z0, nx, nz)
+    tor = kom(S.L2(-10.0, S.BW + 6.0)); tasma = kom(S.L2(S.START_V - 3.0, -S.BW - 6.0))
+    odw = obszar(gr, tor)
+    motory = json.loads(Path(punkty_path).read_text(encoding="utf-8"))["zuzel_motory"]
+    boksy = {w[6]: bool(odw[kom((w[0] + w[2] * 4.5, w[1] + w[3] * 4.5))]) for w in motory}           # 4,5 m przed motorem = przed boksem
+    g2 = gr.copy(); bx, bz = kom(S.L2(S.HS + 9.0, S.BW + 16.0)); r = int(6 / KRATKA)                  # brama wjazdowa zamknięta
+    g2[max(0, bx - r):bx + r, max(0, bz - r):bz + r] = True
+    odw2 = obszar(g2, tor)
+    return {"tor_wolny": not bool(gr[tor]), "pod_tasme": bool(odw[tasma]), "boksy_z_dojazdem": sorted(n for n, o in boksy.items() if o),
+            "boksy_bez_dojazdu": sorted(n for n, o in boksy.items() if not o),
+            "bez_bramy_dojezdza": sorted(w[6] for w in motory if odw2[kom((w[0] + w[2] * 4.5, w[1] + w[3] * 4.5))])}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3: sys.exit(__doc__)
+    print(sprawdz(sys.argv[1], sys.argv[2]))

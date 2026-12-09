@@ -1,0 +1,272 @@
+using System.Globalization;
+using UnityEngine;
+
+// MIASTO R1 — ŻUŻEL: przebieg biegu na torze stadionu przy Sportowej.
+// 8.12.2026, 23:49 właściciel: „musisz zaprogramować potem taśmę do startu, prawdziwą i cały przebieg”; 9.12, 00:03: „Wiadomo,
+// w żużlu bez hamulca jeżdżą… Taśma musi być startowa dobrze. Prędkość odpowiednia… Wszystko jak w prawdziwym żużlu proszę zrobić…
+// Całą konfigurację gry, mechanizm.”
+// Zasady wzięte z przepisów FIM (Track Racing Appendices 2025, art. 10; normy torów 2022, 79.7 — sprawdzone w internecie 9.12):
+//  - bieg = 4 okrążenia przeciwnie do ruchu wskazówek zegara, start zatrzymany spod taśmy;
+//  - zawodnik staje przednim kołem przy taśmie (przepis: do 10 cm; w grze do 60 cm), nieruchomo; sędzia zapala zielone światło,
+//    po losowej chwili maszyna zwalnia taśmy;
+//  - dotknięcie taśmy po zielonym świetle = wykluczenie (10.8); ruch pod taśmą albo dotknięcie przed zielonym = niewłaściwy start:
+//    ostrzeżenie i powtórka, drugie przewinienie = wykluczenie (10.7);
+//  - wyjazd dwoma kołami za wewnętrzną krawędź toru = wykluczenie (10.13); upadek / uderzenie w bandę = bieg przerwany
+//    (czerwone światła); limit 3 minut (10.18);
+//  - meta, gdy przód przedniego koła minie linię po 4 okrążeniach (10.19); wejście na ostatnie okrążenie sygnalizuje żółta flaga
+//    z czarnym krzyżem (tu komunikat);
+//  - zielone światło gaśnie 10 s po starcie.
+// Na razie jedzie sam gracz na motorze z parku maszyn (czas biegu, najlepszy czas gracza i rekord prawdziwego toru). Rywali nie
+// ma: postaci żużlowców Claude nie robi (zasada właściciela 2.12) — bieg jest gotowy na czterech, gdy właściciel da zawodników.
+// Obiekt powstaje w grze sam (BraxZuzelStart.OnEnable → Podlacz), nie jest zapisany w scenie.
+public sealed class BraxZuzelBieg : MonoBehaviour
+{
+    public enum Faza { Brak, Dojazd, PodTasma, Zielone, Jazda, Meta, Przerwany }
+    public static BraxZuzelBieg Bieg { get; private set; }
+
+    public Faza Stan { get; private set; }
+    public bool TasmaWGorze { get; private set; }
+    public bool Zielone { get; private set; }
+    public bool Czerwone { get; private set; }
+    public bool Zolte { get; private set; }
+    public int Wykluczony { get; private set; }
+    public int Okrazenie { get; private set; }
+    public float Czas { get; private set; }
+    public float Najlepszy { get; private set; }
+    public int Ostrzezenia { get; private set; }
+
+    const string Zapis = "braxhorn_zuzel_najlepszy_czas";
+    Vector3 srodek, osA = Vector3.forward, osB = Vector3.right;
+    float hs = 33f, ae = 31f, bw = 38f, szProsta = 13f, startV, skala = 1f, rekord = 59.64f;
+    int okrazen = 4; bool torOk;
+    BraxZuzelStart start; BraxVessel motor;
+    float stoiOd = -1f, zwolnienie, tStart = -99f, tKoniec, tCzerwone, poprzVf, pozaOd = -1f, uderzenie;
+    bool poprzOk, uzbrojona; int sektory; Vector3 miejsce;
+    string panel = "", komunikat = ""; float komunikatDo;
+    GUIStyle lab, big; float rozmiar;
+    static readonly Color Ink = new Color(1f, 1f, 1f, .92f), Glass = new Color(.06f, .07f, .07f, .5f), Accent = new Color(.55f, 1f, .2f, .95f);
+
+    public static void Podlacz(BraxZuzelStart s)
+    {
+        if (!s) return;
+        if (!Bieg) Bieg = new GameObject("BRAXHORN żużel: bieg").AddComponent<BraxZuzelBieg>();
+        Bieg.Tor(s);
+    }
+
+    void Tor(BraxZuzelStart s)
+    {
+        start = s;
+        srodek = s.srodek; osA = s.osA.normalized; osB = s.osB.normalized;
+        hs = s.hs; ae = Mathf.Max(.1f, s.ae); bw = Mathf.Max(.1f, s.bw); szProsta = s.szProsta; startV = s.startV;
+        skala = Mathf.Max(.01f, s.skala); okrazen = Mathf.Max(1, s.okrazen); rekord = s.rekordToru; torOk = true;
+    }
+
+    void Awake()
+    {
+        Wykluczony = -1; TasmaWGorze = true;
+        Najlepszy = PlayerPrefs.GetFloat(Zapis, 0f);
+    }
+
+    void OnDestroy() { if (Bieg == this) Bieg = null; }
+
+    // ------------------------------------------------------------------ tor
+    /// <summary>Odległość od wewnętrznej krawędzi toru (ujemna = murawa). v wzdłuż prostych, w w poprzek.</summary>
+    float OdKraweznika(float v, float w)
+    {
+        if (Mathf.Abs(v) <= hs) return Mathf.Abs(w) - bw;
+        float ex = (Mathf.Abs(v) - hs) / ae, ey = w / bw, ro = Mathf.Sqrt(ex * ex + ey * ey);
+        if (ro < 1e-4f) return -bw;
+        float px = ae * ex / ro, py = bw * ey / ro;
+        return (ro - 1f) * Mathf.Sqrt(px * px + py * py);
+    }
+
+    float OdKraweznika(Vector3 p)
+    {
+        var d = p - srodek;
+        return OdKraweznika(Vector3.Dot(d, osA), Vector3.Dot(d, osB));
+    }
+
+    // ------------------------------------------------------------------ komunikaty
+    void Kom(string tekst, float sekundy) { komunikat = tekst; komunikatDo = Time.unscaledTime + sekundy; }
+
+    static string Sek(float s) { return s.ToString("F2", CultureInfo.InvariantCulture).Replace('.', ','); }
+
+    void Przerwij(string powod, float t)
+    {
+        Stan = Faza.Przerwany; tKoniec = t; Zielone = false; TasmaWGorze = true; Zolte = false;
+        Czerwone = true; tCzerwone = t + 4f; stoiOd = -1f; pozaOd = -1f; uzbrojona = false;
+        panel = powod; Kom(powod, 4f);
+        Debug.Log("BRAXHORN_ZUZEL bieg przerwany: " + powod);
+    }
+
+    void Wyklucz(string powod, float t)
+    {
+        Wykluczony = start && motor ? start.IndeksKoloru(motor.zuzelKolor) : -1;
+        Przerwij(powod + " — WYKLUCZENIE", t);
+    }
+
+    void Ostrzez(string powod, float t)
+    {
+        Ostrzezenia++;
+        if (Ostrzezenia >= 2) { Wyklucz(powod + " · DRUGIE PRZEWINIENIE", t); return; }
+        Przerwij(powod + " — OSTRZEŻENIE · POWTÓRKA STARTU", t);
+    }
+
+    // ------------------------------------------------------------------ przebieg
+    void Update()
+    {
+        if (!torOk) return;
+        float t = Time.time;
+        if (Czerwone && t > tCzerwone) Czerwone = false;
+        if (Zielone && Stan != Faza.Zielone && t > tStart + 10f) Zielone = false;
+        var gracz = BraxSport.Gracz;
+        var m = gracz ? gracz.vessel : null;
+        if (m && !m.zuzel) m = null;
+        if (!m)
+        {
+            if (Stan == Faza.Jazda) Kom("ZAWODNIK ZSZEDŁ Z MOTORU — BIEG PRZERWANY", 3f);
+            if (Stan != Faza.Brak) Debug.Log("BRAXHORN_ZUZEL koniec: gracz bez motoru żużlowego (faza " + Stan + ")");
+            Stan = Faza.Brak; Zielone = false; Zolte = false; TasmaWGorze = true; motor = null; panel = ""; stoiOd = -1f; poprzOk = false; uzbrojona = false;
+            return;
+        }
+        if (m != motor) { motor = m; Ostrzezenia = 0; Wykluczony = -1; uderzenie = m.UderzenieCzas; }   // inny motor = nowe zawody
+        Vector3 pos = m.transform.position, przod = m.transform.forward;
+        przod.y = 0f;
+        if (przod.sqrMagnitude < 1e-6f) przod = osA;
+        przod.Normalize();
+        Vector3 dp = pos - srodek;
+        float v = Vector3.Dot(dp, osA), w = Vector3.Dot(dp, osB);
+        float pol = m.rozstaw * .5f;
+        float vf = Vector3.Dot(pos + przod * (pol + m.rKola) - srodek, osA);      // przód przedniego koła
+        float od = OdKraweznika(v, w);
+        bool prostaStartu = w < 0f && Mathf.Abs(v) <= hs;
+        bool naTorze = od > .2f * skala && od < szProsta - .2f * skala;
+        float doTasmy = startV - vf;                                             // > 0: przed taśmą
+        float predkosc = Mathf.Abs(m.Speed);
+
+        switch (Stan)
+        {
+            case Faza.Meta:
+            case Faza.Przerwany:
+                if (t > tKoniec + 6f) { Stan = Faza.Brak; panel = ""; }
+                break;
+
+            case Faza.Brak:
+            case Faza.Dojazd:
+            case Faza.PodTasma:
+            {
+                // procedura startu zaczyna się, gdy zawodnik wolno dojeżdża do linii startu (taśma czeka w górze i zjeżdża dopiero wtedy —
+                // przy szybkim przejeździe treningowym nie przeszkadza)
+                bool wStrefie = prostaStartu && naTorze && doTasmy < 30f * skala && Vector3.Dot(przod, osA) > .8f && predkosc < 9f * skala;
+                // taśma zjeżdża dopiero przed motorem stojącym za linią; po niewłaściwym starcie trzeba najpierw cofnąć motor za linię
+                bool dojazd = wStrefie && (uzbrojona ? doTasmy > -.3f * skala : doTasmy > .05f * skala);
+                if (!dojazd)
+                {
+                    Stan = Faza.Brak; TasmaWGorze = true; Zolte = false; stoiOd = -1f; uzbrojona = false;
+                    panel = wStrefie && doTasmy > -3f * skala ? "ŻUŻEL · COFNIJ MOTOR ZA LINIĘ STARTU" : "";
+                    break;
+                }
+                uzbrojona = true; TasmaWGorze = false; Zolte = Stan != Faza.PodTasma;
+                if (doTasmy < -.02f * skala) { Ostrzez("DOTKNIĘCIE TAŚMY PRZED ZIELONYM ŚWIATŁEM", t); break; }
+                bool ustawiony = doTasmy <= .6f * skala && predkosc < .25f * skala;
+                if (!ustawiony)
+                {
+                    Stan = Faza.Dojazd; stoiOd = -1f;
+                    panel = "ŻUŻEL · PODJEDŹ PRZEDNIM KOŁEM POD TAŚMĘ I STÓJ";
+                    break;
+                }
+                if (stoiOd < 0f) stoiOd = t;
+                Stan = Faza.PodTasma; panel = "POD TAŚMĄ · STÓJ NIERUCHOMO";
+                if (t - stoiOd >= 1.2f)
+                {   // sędzia zapala zielone; taśmy zwalnia maszyna po losowej chwili
+                    Stan = Faza.Zielone; Zielone = true; Zolte = false; Wykluczony = -1;
+                    zwolnienie = t + Random.Range(1.2f, 3.2f); miejsce = pos; tStart = t;
+                    panel = "ZIELONE ŚWIATŁO · CZEKAJ NA TAŚMĘ";
+                }
+                break;
+            }
+
+            case Faza.Zielone:
+                tStart = t;
+                if (doTasmy < -.02f * skala) { Wyklucz("DOTKNIĘCIE TAŚMY PO ZIELONYM ŚWIETLE", t); break; }
+                if ((pos - miejsce).sqrMagnitude > .08f * skala * .08f * skala) { Ostrzez("RUCH POD TAŚMĄ", t); break; }
+                if (t >= zwolnienie)
+                {
+                    Stan = Faza.Jazda; TasmaWGorze = true; tStart = t; Czas = 0f; Okrazenie = 1; sektory = 0;
+                    poprzVf = vf; poprzOk = true; pozaOd = -1f; uderzenie = m.UderzenieCzas;
+                    Kom("START!", 1.2f);
+                    Debug.Log("BRAXHORN_ZUZEL start: motor " + m.zuzelKolor + " nr " + m.zuzelNumer);
+                }
+                break;
+
+            case Faza.Jazda:
+            {
+                Czas = t - tStart;
+                // sektory w kolejności jazdy: pierwszy łuk (v > hs), prosta przeciwległa (w > 0), drugi łuk (v < −hs)
+                if (v > hs) sektory |= 1;
+                else if (v < -hs) { if ((sektory & 3) == 3) sektory |= 4; }
+                else if (w > 0f && (sektory & 1) != 0) sektory |= 2;
+                if (prostaStartu && poprzOk && poprzVf < startV && vf >= startV)
+                {
+                    if (sektory == 7)
+                    {
+                        if (Okrazenie >= okrazen) { Meta(t); break; }
+                        Okrazenie++;
+                        if (Okrazenie == okrazen) Kom("OSTATNIE OKRĄŻENIE", 2.5f);
+                    }
+                    sektory = 0;
+                }
+                poprzVf = vf; poprzOk = true;
+                if (m.UderzenieCzas > uderzenie) { uderzenie = m.UderzenieCzas; Przerwij("UPADEK — BIEG PRZERWANY", t); break; }
+                // dwa koła za krawężnikiem (krawężnik ma 35 cm)
+                bool poza = OdKraweznika(pos + przod * pol) < -.35f * skala && OdKraweznika(pos - przod * pol) < -.35f * skala;
+                if (!poza) pozaOd = -1f;
+                else if (pozaOd < 0f) pozaOd = t;
+                else if (t - pozaOd > .25f) { Wyklucz("WYJAZD DWOMA KOŁAMI ZA KRAWĘŻNIK", t); break; }
+                if (Czas > 180f) { Przerwij("LIMIT 3 MINUT — BIEG NIEUKOŃCZONY", t); break; }
+                panel = "OKR. " + Okrazenie + "/" + okrazen + " · " + Sek(Czas) + " s · " + Mathf.RoundToInt(predkosc / skala * 3.6f) + " km/h";
+                break;
+            }
+        }
+    }
+
+    void Meta(float t)
+    {
+        Stan = Faza.Meta; tKoniec = t; Czas = t - tStart; Zolte = false;
+        bool nowy = Najlepszy <= 0f || Czas < Najlepszy;
+        if (nowy) { Najlepszy = Czas; PlayerPrefs.SetFloat(Zapis, Czas); PlayerPrefs.Save(); }
+        panel = "META · " + Sek(Czas) + " s · NAJLEPSZY " + Sek(Najlepszy) + " s · REKORD TORU " + Sek(rekord) + " s";
+        Kom(nowy ? "META · " + Sek(Czas) + " s · NOWY NAJLEPSZY CZAS" : "META · " + Sek(Czas) + " s", 5f);
+        Debug.Log("BRAXHORN_ZUZEL meta: " + Sek(Czas) + " s, najlepszy " + Sek(Najlepszy) + " s, ostrzeżeń " + Ostrzezenia);
+    }
+
+    // ------------------------------------------------------------------ panel (styl jak BraxSportHud)
+    void OnGUI()
+    {
+        bool kom = Time.unscaledTime < komunikatDo && !string.IsNullOrEmpty(komunikat);
+        if (string.IsNullOrEmpty(panel) && !kom) return;
+        float s = Mathf.Min(Screen.width, Screen.height);
+        if (lab == null || rozmiar != s)
+        {
+            rozmiar = s;
+            lab = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = Mathf.RoundToInt(s * .034f), wordWrap = false };
+            big = new GUIStyle(lab) { fontSize = Mathf.RoundToInt(s * .052f) };
+        }
+        var old = GUI.color;
+        if (!string.IsNullOrEmpty(panel))
+        {
+            float szer = Mathf.Min(Screen.width - s * .1f, lab.CalcSize(new GUIContent(panel)).x + s * .08f), wys = s * .07f;
+            var r = new Rect((Screen.width - szer) * .5f, s * .1f, szer, wys);
+            GUI.color = Glass; GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = Ink; lab.normal.textColor = Ink; GUI.Label(r, panel, lab);
+        }
+        if (kom)
+        {
+            var r = new Rect(0, s * .18f, Screen.width, s * .1f);
+            GUI.color = new Color(0, 0, 0, .55f); big.normal.textColor = new Color(0, 0, 0, .6f);
+            GUI.Label(new Rect(r.x + s * .004f, r.y + s * .004f, r.width, r.height), komunikat, big);
+            GUI.color = Accent; big.normal.textColor = Accent; GUI.Label(r, komunikat, big);
+        }
+        GUI.color = old;
+    }
+}

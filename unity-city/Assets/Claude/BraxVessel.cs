@@ -56,6 +56,20 @@ public sealed class BraxVessel : MonoBehaviour
     // (nadwozie tylko lekko, maxPrzechyl), przeszkoda sprawdzana całą szerokością auta, kierowca siedzi (poza Kierowca, klip Jazda).
     public bool auto;
     public Transform[] kolaAuta = new Transform[0], skretAuta = new Transform[0];
+    // MOTOCYKL ŻUŻLOWY (właściciel 9.12.2026, 00:03: „w żużlu bez hamulca jeżdżą… Prędkość odpowiednia, taka jaka powinna być.
+    // Wszystko jak w prawdziwym żużlu”). Bez hamulca i bez biegów: joystick do tyłu tylko zamyka gaz (hamuje silnik i ślizg),
+    // z miejsca wolne odpychanie nogami do tyłu (ustawienie pod taśmą). Łuki jedzie się ślizgiem kontrolowanym: przód motoru
+    // (kierunek, w który patrzy) wyprzedza kierunek jazdy, tył wynosi na zewnątrz, a ślizg zjada prędkość — im mocniej skręcony
+    // motor, tym ciaśniej i wolniej. Gaz pomaga skręcać (zuzelBok1). Liczby dobrane symulacją tego samego wzoru na torze 348 m
+    // (unity-tools/claude/zuzel/jazda.py): 4 okrążenia ze startu zatrzymanego ok. 60–61 s przy dobrej jeździe (rekord toru
+    // w Bydgoszczy 59,64 s), ok. 111 km/h na prostej, ok. 89 km/h na łuku, ślizg średnio 16°.
+    public bool zuzel;
+    public int zuzelNumer; public string zuzelKolor = "";
+    public float zuzelBok0 = 12f, zuzelBok1 = 8f;      // przyspieszenie dośrodkowe bez gazu i dodatek na pełnym gazie (jednostki/s²)
+    public float zuzelTarcie = .78f, zuzelSlizgMax = 40f;
+    public float Slizg { get; private set; }            // kąt ślizgu w stopniach (przód motoru względem kierunku jazdy)
+    public float UderzenieCzas { get; private set; } = -99f;   // Time.time ostatniego uderzenia w przeszkodę przy prędkości > 4
+    float kurs; bool kursOk;
     float ladY, skretS; bool ladOk;
     static readonly RaycastHit[] bufor = new RaycastHit[16];
     const int MaskaLad = ~((1 << 8) | (1 << 29));
@@ -446,6 +460,15 @@ public sealed class BraxVessel : MonoBehaviour
         if (!ladOk) { ladY = transform.position.y; ladOk = true; }
         float target = move.y > .05f ? move.y * maxSpeed : move.y < -.05f ? (speed > .6f ? 0f : move.y * maxSpeed * .15f) : 0f;
         float a = move.y < -.05f && speed > .6f ? accel * 2.4f : (Mathf.Abs(target) > Mathf.Abs(speed) ? accel : accel * .55f);
+        float gazZ = 0f;
+        if (zuzel)
+        {   // jeden bieg, bez hamulca: przyspieszenie maleje z prędkością; zamknięty gaz = samo hamowanie silnikiem
+            gazZ = Mathf.Clamp01(move.y);
+            float vz = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(.1f, maxSpeed));
+            if (gazZ > .05f) { target = gazZ * maxSpeed; a = target > speed ? accel * (1f - .6f * vz * vz) : accel * .35f; }
+            else if (move.y < -.05f && speed < .6f) { target = move.y * maxSpeed * .04f; a = accel * .3f; }   // odpychanie nogami do tyłu
+            else { target = 0f; a = accel * .35f; }
+        }
         float before = speed;
         speed = Mathf.MoveTowards(speed, target, dt * a);
         float acc = (speed - before) / Mathf.Max(dt, 1e-4f);
@@ -455,18 +478,34 @@ public sealed class BraxVessel : MonoBehaviour
         yawVel = Mathf.Lerp(yawVel, move.x * turnRate * steerEff * (speed < 0 ? -1f : 1f), 1f - Mathf.Exp(-dt * 6f));
         float yaw = transform.eulerAngles.y + yawVel * dt;
         var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+        var kier = fwd;                 // kierunek jazdy; w żużlu inny niż przód motoru (ślizg)
+        if (zuzel)
+        {
+            if (!kursOk) { kurs = yaw; kursOk = true; }
+            float dz = Mathf.DeltaAngle(kurs, yaw);
+            float wmax = Mathf.Min(140f, (zuzelBok0 + zuzelBok1 * gazZ) / Mathf.Max(1f, Mathf.Abs(speed)) * Mathf.Rad2Deg);
+            kurs = Mathf.MoveTowardsAngle(kurs, yaw, Mathf.Min(wmax, Mathf.Abs(dz) * (4f - 2f * gazZ)) * dt);
+            dz = Mathf.DeltaAngle(kurs, yaw);
+            if (Mathf.Abs(dz) > zuzelSlizgMax)
+            {   // motor nie obróci się bardziej bokiem do kierunku jazdy
+                dz = Mathf.Sign(dz) * zuzelSlizgMax; yaw = kurs + dz; fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            }
+            if (speed > 0f) speed -= speed * Mathf.Abs(Mathf.Sin(dz * Mathf.Deg2Rad)) * zuzelTarcie * dt;
+            Slizg = dz;
+            kier = Quaternion.Euler(0, kurs, 0) * Vector3.forward;
+        }
         var pos = transform.position; pos.y = ladY;
-        var next = pos + fwd * speed * dt;
+        var next = pos + kier * speed * dt;
         if (Mathf.Abs(speed) > .01f)
         {   // przeszkoda przed przodem (kula na wys. 0.55 m): ściana, auto, słupek, ławka — stop; podjazd i krawężnik nie
-            var dir = fwd * Mathf.Sign(speed); float zasieg = length * .5f + Mathf.Abs(speed) * dt + .15f;
+            var dir = kier * Mathf.Sign(speed); float zasieg = length * .5f + Mathf.Abs(speed) * dt + .15f;
             int c = auto   // auto: cała szerokość (pudło 0.9 szerokości, 0.35–0.95 m nad nawierzchnią), krawężnik i podjazd przepuszcza
                 ? Physics.BoxCastNonAlloc(pos + Vector3.up * .65f - dir * .2f, new Vector3(width * .45f, .3f, .1f), dir, bufor, Quaternion.LookRotation(fwd), zasieg + .2f, MaskaLad, QueryTriggerInteraction.Ignore)
                 : Physics.SphereCastNonAlloc(pos + Vector3.up * .55f - dir * .2f, .22f, dir, bufor, zasieg + .2f, MaskaLad, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < c; i++)
             {
                 var h = bufor[i]; if (!h.collider || h.collider.transform.IsChildOf(transform) || h.distance <= 0f || h.normal.y > .7f) continue;
-                if (Mathf.Abs(speed) > 4f) Debug.Log("BRAXHORN_JEDNOSLAD uderzenie: " + label + " v=" + speed.ToString("F1") + " w " + h.collider.name);
+                if (Mathf.Abs(speed) > 4f) { UderzenieCzas = Time.time; Debug.Log("BRAXHORN_JEDNOSLAD uderzenie: " + label + " v=" + speed.ToString("F1") + " w " + h.collider.name); }
                 speed = 0f; next = pos; break;
             }
             if (speed != 0f && Lodz(next + dir * (length * .5f))) { speed = 0f; next = pos; }
@@ -582,7 +621,7 @@ public sealed class BraxVessel : MonoBehaviour
         if (speed != 0) speed = 0;
         if (lad)
         {   // zaparkowany: stoi tam, gdzie go zostawiono, przechylony na stopce
-            rollS = 0f; pitchS = 0f; ladOk = false;
+            rollS = 0f; pitchS = 0f; ladOk = false; kursOk = false; Slizg = 0f;
             transform.SetPositionAndRotation(home, Quaternion.Euler(0f, baseYaw, stopka));
             return;
         }
