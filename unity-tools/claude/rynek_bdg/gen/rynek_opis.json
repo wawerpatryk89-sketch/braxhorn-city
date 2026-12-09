@@ -2533,7 +2533,7 @@
   "chodniki": 82657,
   "trawa": 87395,
   "woda": 33970,
-  "latarnie": 300,
+  "latarnie": 302,
   "lawki": 40,
   "drzewa": 108,
   "slupki": 166,
@@ -2626,5 +2626,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2559352
+ "trojkatow": 2559722
 }
