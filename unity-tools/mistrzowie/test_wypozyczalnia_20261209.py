@@ -77,6 +77,47 @@ class Wnetrze(unittest.TestCase):
         self.assertIn("GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0);", WY)
 
 
+class Karty(unittest.TestCase):
+    """21:17 „każdy, żeby miał ileś mocy, numerek swój ... Ile koni ma, jaką prędkość osiąga ... wyścigowe ... jedna lepsza od
+    drugiej ... wchodzisz do wypożyczalni i sobie wybierasz, chcesz taką, tyle koni”"""
+
+    def test_karta_kazdej_lodzi(self):
+        k = (ED / "BraxChampionsMotorowkiKarty.cs").read_text(encoding="utf-8")
+        blok = k[k.index("Karty =") : k.index("};", k.index("Karty ="))]
+        import re
+        karty = re.findall(r'\("([^"]+)", (\d), (\d+), (\d+), ([\d.]+)f\)', blok)
+        self.assertEqual(len(karty), 10)
+        moc = [int(s) * int(km) for _, s, km, _, _ in karty]; v = [int(x) for *_, x, _ in karty]
+        self.assertEqual(len(set(moc)), 10); self.assertEqual(len(set(v)), 10)
+        self.assertGreaterEqual(min(v), 80)                                                        # all fast: racing boats
+        harb = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
+        mot = harb[harb.index("Motorowki=\n"):harb.index("};", harb.index("Motorowki=\n"))]
+        pary = re.findall(r'\("(\w+)","(\w+)"\)', mot)
+        nazwy = {"riva": "KLASYK", "sportowa": "SPORT", "luksusowa": "LUXURY", "futurystyczna": "FUTURA"}
+        for (model, _), (nazwa, *_) in zip(pary, karty):
+            self.assertTrue(nazwa.startswith(nazwy[model]), (model, nazwa))                         # the card fits its berth's boat
+        self.assertIn("v.maxSpeed=PredkoscGry(i);v.accel=v.maxSpeed/BraxChampionsMotorowkiKarty.Karty[i].doMax;", harb)
+        self.assertIn("public static float PredkoscGry(int miejsce)=>BraxChampionsMotorowkiKarty.Karty[miejsce].kmh/3.6f*K;", harb)
+        self.assertEqual(harb.count("Karta(vessel,bay);"), 1)                                       # every motorboat berth
+        self.assertNotIn('v.label=', harb)                                                         # "MOTORÓWKA" seats the helm
+
+    def test_numer_na_burtach(self):
+        harb = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
+        self.assertIn('FaceText(root,"Riva: numer "+nr+" na burcie",nr,p,n,.30f,', harb)
+        self.assertIn('RivaNumery(model,root.transform,Numer(Miejsce(bay.id)));', harb)
+        self.assertIn('hullNumbers="+NumeryNaBurtach+"/20"', harb)
+        for x in ("PlaceMotorowka", "PaczkaMotorowek", "motorowki_01"):                          # 21:37 his Tripo boats gone
+            self.assertNotIn(x, harb)
+        self.assertFalse((ROOT / "unity-city/Prywatne/braxhorn-sklep-motorowki-01").exists())
+
+    def test_galeria_po_numerach(self):
+        start = WY.index("Lodzie =\n"); blok = WY[start:WY.index("};", start)]
+        import re
+        miejsca = [int(x) for x in re.findall(r'\("\w+", (-?\d+),', blok)]
+        self.assertEqual(miejsca, [0, 1, 2, -1, -1])
+        self.assertIn('BraxChampionsLetters3D.Text(m, passe, rama, osiagi, new Vector3(x, y0 - .205f, z), 90f, .042f,', WY)
+
+
 class Oferty(unittest.TestCase):
     def test_wypozycz_i_kup(self):
         self.assertIn('public const string AkcjaWypozycz = "WYPOŻYCZ SKUTER ALBO ŁÓDŹ", AkcjaKup = "KUP SKUTER ALBO ŁÓDŹ";', WY)
@@ -88,14 +129,19 @@ class Oferty(unittest.TestCase):
         self.assertNotIn("BraxPortfel", WY)                                  # the prices: the owner sets them later (17:30)
 
     def test_obrazy_naszych_lodzi(self):
-        # 18:13-18:14 "obrazki ... na ścianach, jakie mamy łodzie i motorówki. Jachty", "skutery wodne, motorówki i jachty"
-        self.assertIn('public static readonly (string plik, string podpis)[] Lodzie = { ("skuter_wodny", "SKUTER WODNY"), ("motorowka", "MOTORÓWKA"), ("jacht", "JACHT") };', WY)
+        # 18:13-18:14 "obrazki ... na ścianach, jakie mamy łodzie i motorówki. Jachty"; 18:38 "porobić zdjęcia ... Każdego"
+        start = WY.index("public static readonly (string plik, int miejsce, string podpis, bool wlasciciela)[] Lodzie =")
+        blok = WY[start:WY.index("};", start)]
+        self.assertEqual(blok.count("true)"), 0); self.assertEqual(blok.count("false)"), 5)         # 21:37 his Tripo boats out
+        self.assertIn('public const string ObrazyWlasciciela = "Assets/Source/Prywatne/Miasto/motorowki_zdjecia_01/_tekstury/";', WY)
         self.assertIn("ObrazyLodzi(m, graf, zloto, biel);", WY)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak "', WY)
+        self.assertNotIn("RIVA", blok.upper())                                                     # BRAXHORN only
         narz = (ROOT / "unity-tools/mistrzowie/wypozyczalnia/obrazy_lodzi.py").read_text(encoding="utf-8")
         modele = ROOT / "unity-city/Assets/Source/HarborBeach/Models"
-        for plik, glb in (("skuter_wodny", "jetski_01.glb"), ("motorowka", "bateau_riva_boat.glb"), ("jacht", "yacht.glb")):
-            self.assertIn('("%s", "%s",' % (plik, glb), narz)                       # the marina's own models
+        for plik, glb in (("skuter_wodny", "jetski_01.glb"), ("motorowka", "bateau_riva_boat.glb"), ("motorowka_heban", "bateau_riva_boat.glb"),
+                          ("motorowka_jasna", "bateau_riva_boat.glb"), ("jacht", "yacht.glb")):
+            self.assertIn('("%s", "%s",' % (plik, glb), narz)                                     # the marina's own models
             self.assertTrue((modele / glb).exists())
             jpg = ROOT / "unity-city/Assets/Source/Mistrzowie/Wypozyczalnia/obrazy" / (plik + ".jpg")
             self.assertEqual(jpg.read_bytes()[:3], b"\xff\xd8\xff")
