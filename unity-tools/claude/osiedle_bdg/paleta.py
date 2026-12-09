@@ -414,6 +414,17 @@ P["lupek"] = {"tex": "grey_roof_01", "m": 8.0, "kol": [82, 84, 86], "szorst": .8
 # 9.12, 14:17 (właściciel na arkuszu Podwala 15: „Zwróć uwagę na drogi!!!”): jezdnie Starówki to szara kostka granitowa
 # ok. 10 cm w rzędach (IMG_3098, 3103: średnio 110/110/115 w słońcu), nie drobna brązowa kostka brick_pavement_02
 P["bruk"] = {"tex": "cobblestone_pavement", "m": 1.7, "kol": [102, 100, 94], "szorst": 1.0}
+# 9.12, 17:09 (IMG_3103/3104): nowy biały budynek przy pl. Kościeleckich (pl_koscieleckich.py)
+P["k3_tynk"] = {"tex": "white_stucco", "m": 3.0, "kol": [214, 212, 206], "szorst": .9}                # gładki biały tynk (ślepa ściana od parkingu)
+P["k3_kamien"] = {"tex": "long_white_tiles", "m": 1.6, "kol": [204, 198, 184], "szorst": .7}         # jasny kamień elewacji od placu
+P["k3_grafit"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [54, 57, 60], "szorst": .45}               # grafitowe płyty cofniętego piętra
+P["k3_rama"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [40, 42, 44], "szorst": .45}                 # ramy okien
+# 9.12 (IMG_3103/3104): słup ze znakami przy narożniku Podwala 15 — czerwony otok B-21, środek z naklejką, D-3, tabliczka
+P["znak_otok"] = {"tex": "lakier_blacha", "m": 1.0, "kol": [200, 30, 36], "szorst": .45}
+P["znak_b21"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [244, 244, 240], "szorst": .45, "nakl": "znak_b21.png"}
+P["znak_d3"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [0, 88, 168], "szorst": .45, "nakl": "znak_d3.png"}
+P["znak_tabl"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [244, 244, 240], "szorst": .45, "nakl": "znak_tabl_rower.png"}
+P["znak_tyl"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 152, 154], "szorst": .5}
 P["dl_chodnik"] = {"tex": "concrete_pavement", "m": 2.0, "kol": [124, 118, 108], "szorst": .95}   # 9.12 16:00: chodniki Długiej — jasnoszare prostokątne płytki (IMG_3103)
 P["dl_plyty"] = {"tex": "large_floor_tiles_02", "m": 2.4, "kol": [176, 176, 174], "szorst": .85}   # 9.12: płyty deptaka Długiej przy domach (IMG_3098: chłodna szarość)               # ulice Starówki i jezdnia mostu
 # 9.12 (Długa, IMG_3101: drobna kostka granitowa w rzędach, szara z rudymi kamieniami, wąskie spoiny): zamiast stone_tiles_03

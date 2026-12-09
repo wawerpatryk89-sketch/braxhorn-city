@@ -10,7 +10,11 @@ from pathlib import Path
 
 DANE = Path(__file__).resolve().parent / "dane"
 # 7.12: budynki zapisane w OSM jako multipoligon (zewnętrzny obrys staje się zwykłym budynkiem)
-BUDYNKI_REL = {"12128244": "Długa 52 / Jana Kazimierza 5 — Wojewódzki Sąd Administracyjny (podkowa)"}
+BUDYNKI_REL = {"12128244": "Długa 52 / Jana Kazimierza 5 — Wojewódzki Sąd Administracyjny (podkowa)",
+               # 9.12: pozostałe budynki-multipoligony, które dotąd były pustym miejscem w mieście (sprawdzone w rynek.glb:
+               # nic ponad 5 m w obrysie); r8519501 przy pl. Kościeleckich buduje pl_koscieleckich.py, r9751656 — mostowa.py
+               "1807846": "Mostowa 1", "15461959": "Focha 20 (hotel)", "19438137": "Jezuicka 2 (kamienica)",
+               "6477591": "3 Maja 6 (hotel)"}
 
 
 def _sklej(odcinki):

@@ -1120,6 +1120,10 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
     if OKNO.intersects(Z_rr):
         lat = [(np.array([x, 0., z]), 0.4) for x, z in RR23.stylowe()] + lat
         for q_ in RR23.wyposazenie(S, CHOD.union(PLAC)): zaj.append(np.array([q_[0], 0., q_[1]]))
+    import wyposazenie_dluga as WD_                               # 9.12 17:01: słupki, stojak, kosz, znak, płot ze zdjęć IMG_3098/3103
+    if OKNO.contains(Point(-30.0, -415.0)):
+        nwd_ = WD_.wyposazenie(S, CHOD.union(PLAC)); print("WYPOSAŻENIE DŁUGIEJ/PODWALA:", nwd_)
+        slup += [tuple(q) for q in WD_.SLUPKI_3103]
     for (q, ob) in lat:                                            # bez dwóch latarni bliżej niż 8 m
         if MOSTY_POM.contains(Point(q[0], q[2])): continue        # 2.12: na moście tylko latarnie mostu (most_balustrada)
         if PLAC_BEZ_LATARNI[0] is not None and PLAC_BEZ_LATARNI[0].contains(Point(q[0], q[2])): continue   # 1.12, 18:17: bez latarń na Rynku
@@ -1394,6 +1398,21 @@ def main(out):
             for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
             dd["i"] += [b0 + q for q in c["i"]]
         opis[P15.G] = {"nazwa": "Podwale 15 (biały narożnik z wykuszem)", "kond": 3, "zrodlo": "1:1 wg IMG_3098, 3103 (pomiar 9.12, podwale15.py)"}
+    # 9.12, 17:09 (właściciel: „ten budynek stoi na drodze […] widzisz po prawej stronie?”, IMG_3103/3104): nowy biały
+    # budynek przy pl. Kościeleckich — w OSM relacja-multipoligon r8519501, dotąd puste miejsce za parkingiem (pl_koscieleckich.py)
+    import pl_koscieleckich as PK
+    pk_ = PK.obrys(d["tereny"])
+    if pk_ is not None and OKNO.contains(pk_.centroid):
+        sask = unary_union([b["poly"] for b in budynki if b["poly"].distance(pk_) < .5] + [q for q in D76_BRYLY.values() if q.distance(pk_) < .5])
+        budynki = [b for b in budynki if b["poly"].intersection(pk_).area < .5 * max(b["poly"].area, 1e-6)]
+        Sm = Siatka(); PK.zbuduj(Sm, pk_, sask if not sask.is_empty else None)
+        D76_BRYLY["K3"] = pk_
+        for (g, m), c in Sm.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        opis[PK.G] = {"nazwa": "pl. Kościeleckich — nowy biały budynek za parkingiem", "kond": 5, "zrodlo": "1:1 wg IMG_3103, 3104 (pomiar 9.12, pl_koscieleckich.py)"}
+        print("PL. KOŚCIELECKICH: budynek r8519501", round(pk_.area, 1), "m²")
     # 1.12 (właściciel 22:00, IMG_2798–2825): blok z marketem na rogu Rynku i Mostowej (relacja OSM — dotąd puste miejsce)
     # i ul. Mostowa po obu stronach do Grodzkiej (mostowa.py)
     import mostowa as MO

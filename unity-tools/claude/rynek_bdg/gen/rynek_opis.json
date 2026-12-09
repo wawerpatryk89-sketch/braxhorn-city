@@ -226,6 +226,11 @@
    "kond": 3,
    "zrodlo": "1:1 wg IMG_3098, 3103 (pomiar 9.12, podwale15.py)"
   },
+  "pl_koscieleckich": {
+   "nazwa": "pl. Kościeleckich — nowy biały budynek za parkingiem",
+   "kond": 5,
+   "zrodlo": "1:1 wg IMG_3103, 3104 (pomiar 9.12, pl_koscieleckich.py)"
+  },
   "mostowa_m2": {
    "nazwa": "Stary Rynek / Mostowa — M2",
    "kond": 0,
@@ -513,8 +518,8 @@
   },
   "k16": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
   },
   "k17": {
    "nazwa": "",
@@ -528,13 +533,13 @@
   },
   "k19": {
    "nazwa": "",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k20": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k21": {
    "nazwa": "",
@@ -563,8 +568,8 @@
   },
   "k26": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
   },
   "k27": {
    "nazwa": "Długa 29",
@@ -648,13 +653,13 @@
   },
   "k43": {
    "nazwa": "Jezuicka 16",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Jezuicka)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
   },
   "k44": {
    "nazwa": "Jezuicka 16",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Jezuicka)"
   },
   "k45": {
    "nazwa": "Długa 23",
@@ -673,8 +678,8 @@
   },
   "k48": {
    "nazwa": "Grodzka 4",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Grodzka)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Grodzka)"
   },
   "k49": {
    "nazwa": "Jezuicka 7",
@@ -708,8 +713,8 @@
   },
   "k55": {
    "nazwa": "Jezuicka 14",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Jezuicka)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
   },
   "k56": {
    "nazwa": "Jezuicka 14",
@@ -718,8 +723,8 @@
   },
   "k57": {
    "nazwa": "Przyrzecze 7-13",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Przyrzecze)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Przyrzecze)"
   },
   "k58": {
    "nazwa": "Przyrzecze 7-13",
@@ -728,18 +733,18 @@
   },
   "k59": {
    "nazwa": "Przyrzecze 7-13",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Przyrzecze)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Przyrzecze)"
   },
   "k60": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
   },
   "k61": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k62": {
    "nazwa": "Jezuicka 4A",
@@ -758,8 +763,8 @@
   },
   "k65": {
    "nazwa": "Jezuicka 24",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Jezuicka)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
   },
   "k66": {
    "nazwa": "Jezuicka 4",
@@ -838,8 +843,8 @@
   },
   "k81": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
   },
   "k82": {
    "nazwa": "",
@@ -858,13 +863,13 @@
   },
   "k85": {
    "nazwa": "Długa 22",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Długa)"
   },
   "k86": {
    "nazwa": "Długa 22",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Długa)"
   },
   "k87": {
    "nazwa": "Pod Blankami 13",
@@ -968,8 +973,8 @@
   },
   "k107": {
    "nazwa": "Teofila Magdzińskiego 16",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k108": {
    "nazwa": "Teofila Magdzińskiego 16",
@@ -983,13 +988,13 @@
   },
   "k110": {
    "nazwa": "Teofila Magdzińskiego 14",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k111": {
    "nazwa": "Teofila Magdzińskiego 14",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k112": {
    "nazwa": "Teofila Magdzińskiego 12",
@@ -1143,8 +1148,8 @@
   },
   "k142": {
    "nazwa": "Teofila Magdzińskiego 9",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k143": {
    "nazwa": "Podwale 11",
@@ -1273,8 +1278,8 @@
   },
   "k168": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
   },
   "k169": {
    "nazwa": "",
@@ -1288,18 +1293,18 @@
   },
   "k171": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k172": {
    "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k173": {
    "nazwa": "",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k174": {
    "nazwa": "",
@@ -1343,18 +1348,18 @@
   },
   "k182": {
    "nazwa": "Marszałka Ferdynanda Focha 14",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
-  },
-  "k183": {
-   "nazwa": "Marszałka Ferdynanda Focha 14",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
+  "k183": {
+   "nazwa": "Marszałka Ferdynanda Focha 14",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
+  },
   "k184": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
   },
   "k185": {
    "nazwa": "",
@@ -1363,13 +1368,13 @@
   },
   "k186": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
   },
   "k187": {
    "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k188": {
    "nazwa": "",
@@ -1418,8 +1423,8 @@
   },
   "k197": {
    "nazwa": "Gdańska 7",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Gdańska)"
   },
   "k198": {
    "nazwa": "Gdańska 9",
@@ -1448,8 +1453,8 @@
   },
   "k203": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k204": {
    "nazwa": "",
@@ -1488,13 +1493,13 @@
   },
   "k211": {
    "nazwa": "Doktora Emila Warmińskiego 4",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k212": {
    "nazwa": "Doktora Emila Warmińskiego 4",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k213": {
    "nazwa": "",
@@ -1558,8 +1563,8 @@
   },
   "k225": {
    "nazwa": "Doktora Emila Warmińskiego 6a",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k226": {
    "nazwa": "Kamienica Augusta Mentzla",
@@ -1598,13 +1603,13 @@
   },
   "k233": {
    "nazwa": "Pod Blankami 6",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Pod Blankami)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
   },
   "k234": {
    "nazwa": "Pod Blankami 6",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Pod Blankami)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Pod Blankami)"
   },
   "k235": {
    "nazwa": "Pod Blankami 8",
@@ -1613,13 +1618,13 @@
   },
   "k236": {
    "nazwa": "Gdańska 12",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Gdańska)"
   },
   "k237": {
    "nazwa": "Gdańska 12",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+   "kond": 6,
+   "zrodlo": "ZAŁ 6 kond. wg zdjęć (Gdańska)"
   },
   "k238": {
    "nazwa": "Kamienica Ernsta Mixa",
@@ -1758,8 +1763,8 @@
   },
   "k265": {
    "nazwa": "Doktora Emila Warmińskiego 5",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k266": {
    "nazwa": "",
@@ -2502,14 +2507,14 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k414": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
+   "nazwa": "Mostowa 1",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Mostowa)"
   },
   "k415": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
+   "nazwa": "Mostowa 1",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Mostowa)"
   },
   "k416": {
    "nazwa": "Jana Kazimierza 5",
@@ -2517,23 +2522,53 @@
    "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k417": {
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
+  },
+  "k418": {
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
+  },
+  "k419": {
+   "nazwa": "Hotel Mercure Bydgoszcz Sepia",
+   "kond": 4,
+   "zrodlo": "OSM 4 p."
+  },
+  "k420": {
+   "nazwa": "Jezuicka 2",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
+  },
+  "k421": {
+   "nazwa": "Jezuicka 2",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jezuicka)"
+  },
+  "k422": {
+   "nazwa": "Jezuicka 2",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Jezuicka)"
+  },
+  "k423": {
    "nazwa": "Podwale 15",
    "kond": 4,
    "zrodlo": "różowa część obrysu Podwala 15 (IMG_3098)"
   },
-  "k418": {
+  "k424": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   }
  },
  "teren": {
-  "jezdnie": 70459,
+  "jezdnie": 70391,
   "rynek": 7405,
-  "chodniki": 82639,
-  "trawa": 87395,
+  "chodniki": 82817,
+  "trawa": 83471,
   "woda": 33970,
-  "latarnie": 301,
+  "latarnie": 299,
   "lawki": 40,
   "drzewa": 108,
   "slupki": 166,
@@ -2611,7 +2646,7 @@
     "k378": -0.0,
     "k379": -0.2,
     "k385": -0.0,
-    "k418": -0.38,
+    "k424": -0.38,
     "mostowa_jatki6": -0.49,
     "mostowa_m2": 0.0,
     "mostowa_wsch": 0.0,
@@ -2626,5 +2661,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2559577
+ "trojkatow": 2611126
 }

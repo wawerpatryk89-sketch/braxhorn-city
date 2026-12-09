@@ -94,6 +94,28 @@ def p15(out):
     im.save(out / "p15_szyld.png", optimize=True)
 
 
+def znaki(out):
+    """9.12 (IMG_3103, 3104): znaki na słupie przy narożniku Podwala 15 — środek B-21 (zakaz skrętu w lewo: czarna strzałka,
+    czerwony skos na białym), D-3 (droga jednokierunkowa: biała strzałka na niebieskim), tabliczka z rowerem. 512 × 512."""
+    n = 512
+    im = Image.new("RGBA", (n, n), (244, 244, 240, 255)); d = ImageDraw.Draw(im)
+    d.line([(380, 430), (380, 230), (330, 190), (150, 190)], fill=(20, 20, 22, 255), width=46, joint="curve")
+    d.polygon([(70, 190), (170, 110), (170, 270)], fill=(20, 20, 22, 255))
+    d.line([(40, 472), (472, 40)], fill=(204, 30, 36, 255), width=44)
+    im.save(out / "znak_b21.png", optimize=True)
+    im = Image.new("RGBA", (n, n), (0, 88, 168, 255)); d = ImageDraw.Draw(im)
+    d.rectangle([12, 12, n - 13, n - 13], outline=(244, 244, 240, 255), width=14)
+    d.rectangle([222, 200, 290, 440], fill=(244, 244, 240, 255)); d.polygon([(256, 70), (150, 220), (362, 220)], fill=(244, 244, 240, 255))
+    im.save(out / "znak_d3.png", optimize=True)
+    im = Image.new("RGBA", (n, n // 2), (244, 244, 240, 255)); d = ImageDraw.Draw(im)
+    d.rectangle([6, 6, n - 7, n // 2 - 7], outline=(20, 20, 22, 255), width=8)
+    for cx in (176, 336): d.ellipse([cx - 52, 128, cx + 52, 232], outline=(20, 20, 22, 255), width=10)
+    d.line([(176, 180), (230, 112), (310, 112), (336, 180)], fill=(20, 20, 22, 255), width=10)
+    d.line([(230, 112), (256, 180), (310, 112)], fill=(20, 20, 22, 255), width=10)
+    d.line([(214, 92), (246, 92)], fill=(20, 20, 22, 255), width=10)
+    im.save(out / "znak_tabl_rower.png", optimize=True)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else TU.parents[2] / "unity-city" / "Assets" / "Source" / "Claude" / "Bydgoszcz"
     out.mkdir(parents=True, exist_ok=True); atm(out); asia(out)
@@ -117,6 +139,7 @@ if __name__ == "__main__":
     d72(out)
     import podwale15 as P15
     p15(out)
+    znaki(out)
     for k_, L_, os_, z_ in (("a", P15.L_BIALY, P15.OSIE_A, 151), ("b", 6.79, (1.7, 4.9), 152), ("c", 9.98, P15.OSIE_C, 153)):
         P15.mapa_brudu(L_, os_, z_).zapisz(out / f"p15{k_}_brud.png")
     print("tablice i mapa zabrudzeń Długiej 76 →", out)
