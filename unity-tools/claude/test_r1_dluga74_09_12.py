@@ -84,7 +84,8 @@ class Dluga74(unittest.TestCase):
         self.assertTrue(w_repo(R / "unity-city/Assets/Source/Claude/Bydgoszcz/d74_brud.png"))
         src = (T / "rynek_bdg" / "rynek.py").read_text(encoding="utf-8")
         self.assertIn("import dluga74 as D74", src)
-        self.assertIn('D76_BRYLY["D74"] = d74["poly"]', src)
+        self.assertIn("D76_BRYLY[klucz] = bm[\"poly\"]", src)
+        self.assertIn("(D74, \"D74\", \"Długa 74 (barokowy szczyt)\")", src)
 
 
 if __name__ == "__main__":

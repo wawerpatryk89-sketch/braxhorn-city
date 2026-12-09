@@ -69,6 +69,23 @@ def asia(out):
     im.save(out / "d76_szyld_asia.png", optimize=True)
 
 
+def d72(out):
+    """Długa 72: czarna tablica z napisem ogólnym (na zdjęciu nazwa lokalu — tu bez nazwy) i okrągły znak z ciastem."""
+    W, H = int(4.85 * PX), int(.58 * PX)
+    im = Image.new("RGB", (W, H), (22, 22, 24)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W - 1, H - 1], outline=(60, 60, 62), width=5)
+    f = _f(BEBAS, int(H * .5))
+    d.text((int(W * .24), H // 2 + 3), "CUKIERNIA", font=f, fill=(236, 236, 232), anchor="mm")
+    d.text((int(W * .77), H // 2 + 3), "KAWIARNIA", font=f, fill=(236, 236, 232), anchor="mm")
+    im.save(out / "d72_szyld.png", optimize=True)
+    n = 400; im = Image.new("RGB", (n, n), (22, 22, 24)); d = ImageDraw.Draw(im)
+    d.ellipse([14, 14, n - 14, n - 14], outline=(236, 236, 232), width=10)
+    d.rectangle([110, 190, 290, 270], fill=(236, 236, 232)); d.rectangle([130, 150, 270, 190], fill=(236, 236, 232))
+    for x in (160, 200, 240): d.line([(x, 150), (x, 115)], fill=(236, 236, 232), width=7); d.ellipse([x - 7, 100, x + 7, 116], fill=(250, 200, 90))
+    d.text((n // 2, 318), "SŁODKO", font=_f(BEBAS, 54), fill=(236, 236, 232), anchor="mm")
+    im.save(out / "d72_znak.png", optimize=True)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else TU.parents[2] / "unity-city" / "Assets" / "Source" / "Claude" / "Bydgoszcz"
     out.mkdir(parents=True, exist_ok=True); atm(out); asia(out)
@@ -81,4 +98,7 @@ if __name__ == "__main__":
     D76.mapa_brudu(_m.hypot(b[0] - a[0], b[1] - a[1])).zapisz(out / "d76_brud.png")
     import dluga74 as D74
     D74.mapa_brudu().zapisz(out / "d74_brud.png")                         # 9.12: Długa 74 (sąsiad, ten sam układ)
+    import dluga72 as D72
+    D72.mapa_brudu().zapisz(out / "d72_brud.png")
+    d72(out)
     print("tablice i mapa zabrudzeń Długiej 76 →", out)

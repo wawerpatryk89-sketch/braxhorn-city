@@ -133,11 +133,11 @@ def kinkiet(F, u, v, w0=.03):
 
 
 # ----------------------------------------------------------------- witryny
-def witryna(F, u0, u1, uklad, mat_ramy, drzwi=(), gl=.22, w_ramy=.09):
+def witryna(F, u0, u1, uklad, mat_ramy, drzwi=(), gl=.22, w_ramy=.09, mat_osc=None):
     """Witryna w otworze (u0..u1) × (0..WITRYNA_H): ościeże z granitu, rama z ślemieniem 2,5 m (naświetla), słupki wg
     uklad (pozycje u), drzwi (u_a, u_b) przeszklone z cokołem; szyby przezroczyste 4 cm za licem ramy."""
     q = box(u0, 0.0, u1, WITRYNA_H)
-    F.osciez(MAT["granit"], q, gl)
+    F.osciez(mat_osc or MAT["granit"], q, gl)
     wr = -gl + .1                                                 # lico ramy
     _r = lambda p, d=.08: F.relief(mat_ramy, p, d, w0=wr - d)
     _r(q.difference(box(u0 + w_ramy, .12, u1 - w_ramy, WITRYNA_H - w_ramy)))

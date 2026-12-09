@@ -1296,18 +1296,20 @@ def main(out):
     # 9.12 (właściciel 10:22: „Pracuj dalej cały czas”): Długa 74 z barokowym szczytem 1:1 (dluga74.py) — w tym samym układzie
     # co 76 (ta sama płaszczyzna lica, ten sam pomiar IMG_3101)
     import dluga74 as D74
-    d74 = next((b for b in budynki if b["osm"] == D74.OSM and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)), None)
-    if d74 is not None:
-        sas74 = unary_union([b["poly"] for b in budynki if b["osm"] != D74.OSM and b["poly"].distance(d74["poly"]) < .5]
-                            + [q for q in D76_BRYLY.values() if q.distance(d74["poly"]) < .5])
-        S74 = Siatka(); D74.zbuduj(S74, d74["poly"], sas74 if not sas74.is_empty else None)
-        budynki = [b for b in budynki if b["osm"] != D74.OSM]
-        D76_BRYLY["D74"] = d74["poly"]
-        for (g, m), c in S74.dane().items():
+    import dluga72 as D72
+    for MOD, klucz, nazwa in ((D74, "D74", "Długa 74 (barokowy szczyt)"), (D72, "D72", "Długa 72 (granitowy parter)")):
+        bm = next((b for b in budynki if b["osm"] == MOD.OSM and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)), None)
+        if bm is None: continue
+        sasm = unary_union([b["poly"] for b in budynki if b["osm"] != MOD.OSM and b["poly"].distance(bm["poly"]) < .5]
+                           + [q for q in D76_BRYLY.values() if q.distance(bm["poly"]) < .5])
+        Sm = Siatka(); MOD.zbuduj(Sm, bm["poly"], sasm if not sasm.is_empty else None)
+        budynki = [b for b in budynki if b["osm"] != MOD.OSM]
+        D76_BRYLY[klucz] = bm["poly"]
+        for (g, m), c in Sm.dane().items():
             dd = D._c(g, m); b0 = len(dd["v"])
             for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
             dd["i"] += [b0 + q for q in c["i"]]
-        opis["dluga74"] = {"nazwa": "Długa 74 (barokowy szczyt)", "kond": 3, "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga74.py)"}
+        opis[MOD.G] = {"nazwa": nazwa, "kond": 3, "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, " + MOD.__name__ + ".py)"}
     # 1.12 (właściciel 22:00, IMG_2798–2825): blok z marketem na rogu Rynku i Mostowej (relacja OSM — dotąd puste miejsce)
     # i ul. Mostowa po obu stronach do Grodzkiej (mostowa.py)
     import mostowa as MO

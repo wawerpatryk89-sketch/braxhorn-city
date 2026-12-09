@@ -1144,6 +1144,17 @@ P.update({
     "d74_dach": {"tex": "roof_slates_02", "m": 2.0, "kol": [71, 61, 59], "szorst": .7},
     "d74_helm": {"tex": "blacha_rabek", "m": 1.0, "kol": [136, 129, 115], "szorst": .5, "metal": .3},
 })
+# 9.12: Długa 72 1:1 (rynek_bdg/dluga72.py), barwy z IMG_3101 (cień)
+P.update({
+    "d72_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [194, 186, 175], "szorst": 1.0, "brud_uv2": "d72_brud.png"},
+    "d72_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [188, 180, 170], "szorst": 1.0},
+    "d72_detal": {"tex": "medieval_wall_01", "m": 1.5, "kol": [160, 142, 119], "szorst": .95},
+    "d72_granit": {"tex": "granite_tile", "m": 1.8, "kol": [90, 82, 74], "szorst": .35},
+    "d72_dach": {"tex": "blacha_rabek", "m": 3.6, "kol": [150, 147, 146], "szorst": .5, "metal": .4},
+    "d72_rama_okna": {"tex": "teak_veneer", "m": 1.0, "kol": [100, 66, 50], "szorst": .45},
+    "d72_szyld": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d72_szyld.png"},
+    "d72_znak": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d72_znak.png"},
+})
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
