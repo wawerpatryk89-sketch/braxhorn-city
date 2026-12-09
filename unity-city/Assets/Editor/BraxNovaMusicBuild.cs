@@ -32,6 +32,8 @@ public static class BraxNovaMusicBuild
         music.vestibule = new Bounds(new Vector3(42, 1.6f, 39.5f), new Vector3(4.6f, 3.8f, 7));
         music.doorway = new Vector3(42, .15f, 36.08f);
         music.entranceOutside = new Bounds(new Vector3(42, 1.6f, 29.04f), new Vector3(28, 3.8f, 14.08f));
+        music.klatka = BraxRegionBraxFlat.KlatkaObszar;            // 9.12: impreza słyszalna na klatce i w mieszkaniu Braxa (stłumiona)
+        music.mieszkanie = BraxRegionBraxFlat.MieszkanieObszar;
         Debug.Log("NOVA_APPROVED_OWNER_MUSIC_ATTACHED originalPlayerSourceUnchanged=true automaticDoorwayApproach=true continuousParty=true");
     }
 }

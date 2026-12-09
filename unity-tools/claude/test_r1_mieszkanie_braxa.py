@@ -25,8 +25,10 @@ class R1MieszkanieBraxa(unittest.TestCase):
         self.assertNotIn('"peeling_painted_wall"', FLAT)
         self.assertNotIn('"decrepit_wallpaper"', FLAT)
         self.assertNotIn('"worn_cracked_plaster"', FLAT)
-        self.assertIn('var paint = BraxRegion.Fitting("Mieszkanie: farba ścian', FLAT)
-        self.assertIn('var plaster = BraxRegion.Fitting("Klatka: farba ścian', FLAT)
+        # 9.12 (właściciel 22:20: „tekstury daj w środku”): farba na skanie tynku (bez łuszczących się / betonowych), barwa jasna
+        self.assertIn('var paint = M("Mieszkanie: farba ścian (ciepła biel na tynku)", 2.0f, new Color(.95f, .93f, .89f), "white_plaster_02"', FLAT)
+        self.assertIn('var plaster = M("Klatka: farba ścian (jasny beż na tynku)", 2.0f', FLAT)
+        self.assertIn('"Klatka: lamperia (zach.)"', FLAT)
 
     def test_no_checkerboard_tiles_and_no_deck_floor_first(self):
         self.assertNotIn('"square_tiles"', FLAT)
@@ -66,3 +68,32 @@ class R1MieszkanieBraxa(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class R1MieszkanieBraxa0912(unittest.TestCase):
+    """9.12 (właściciel 22:18–22:20): start gry w mieszkaniu, większe mieszkanie, łóżko z dala od drzwi, gotowe modele,
+    impreza z NOVA słyszalna (stłumiona) na klatce i w mieszkaniu."""
+
+    def test_wieksze_i_lozko_z_dala_od_drzwi(self):
+        self.assertIn("AZ1 = 47.6f, ZBL = 44.74f", FLAT)
+        self.assertIn("bz1 = ZB - .02f, bz0 = bz1 - bl", FLAT)
+        # drzwi sypialni sd0 41.4 + 0.8 m × K; łóżko zaczyna się na z = 47.54 − 0.02 − 2.0 × 1.294 ≈ 44.93
+        self.assertGreater(47.6 - .06 - .02 - 2.0 * 1.294, 41.4 + .8 * 1.294 + 1.5)
+
+    def test_start_w_mieszkaniu(self):
+        self.assertIn("public static readonly Vector3 Start = new Vector3(48.6f, Fl + .08f, 43.3f);", FLAT)
+        self.assertIn("gracz.worldSpawn = Start;", FLAT)
+
+    def test_gotowe_modele_i_zaslony(self):
+        for m in ("vintage_microwave", "vintage_electric_kettle", "pot_enamel_01", "tea_set_01", "boombox", "alarm_clock_01", "vintage_suitcase"):
+            self.assertIn('"' + m + '"', FLAT)
+            self.assertIn('"' + m + '"', (ROOT / "unity-tools/claude/fetch_region.py").read_text(encoding="utf-8"))
+        self.assertIn('"Mieszkanie: zasłony (len, beż)"', FLAT)
+
+    def test_impreza_slychac_na_klatce(self):
+        mus = (ROOT / "unity-city/Assets/CityAudio/BraxNovaMusic.cs").read_text(encoding="utf-8")
+        self.assertIn("public Bounds klatka, mieszkanie;", mus)
+        self.assertIn("filtr.cutoffFrequency = Mathf.Lerp(filtr.cutoffFrequency, Odciecie(player.transform.position)", mus)
+        bld = (ROOT / "unity-city/Assets/Editor/BraxNovaMusicBuild.cs").read_text(encoding="utf-8")
+        self.assertIn("music.klatka = BraxRegionBraxFlat.KlatkaObszar;", bld)
+        self.assertIn("music.mieszkanie = BraxRegionBraxFlat.MieszkanieObszar;", bld)

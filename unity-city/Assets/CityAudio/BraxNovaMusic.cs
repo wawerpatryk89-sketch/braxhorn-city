@@ -16,6 +16,11 @@ public sealed class BraxNovaMusic : MonoBehaviour
     public Bounds entranceOutside;
     public Vector3 doorway;
     public float volume = .55f;
+    // 9.12 (właściciel 22:19: „klatka schodowa… słuchać muzykę z imprezy”): mieszkanie Braxa jest nad klubem — na klatce
+    // i w mieszkaniu impreza słychać przez ściany i strop: ciszej i stłumiona (filtr dolnoprzepustowy, zostaje bas)
+    public Bounds klatka, mieszkanie;
+    public float glosKlatka = .42f, glosMieszkanie = .22f, odciecieKlatka = 750f, odciecieMieszkanie = 420f;
+    private AudioLowPassFilter filtr;
     private bool muted, paused, background, unfocused, started;
     private float gain, targetGain, nextReport, retryAt;
     private UnityWebRequest request;
@@ -47,6 +52,17 @@ public sealed class BraxNovaMusic : MonoBehaviour
         venueSource.playOnAwake = false;
         venueSource.loop = true;
         venueSource.volume = 0;
+        filtr = venueSource.GetComponent<AudioLowPassFilter>();
+        if (!filtr) filtr = venueSource.gameObject.AddComponent<AudioLowPassFilter>();
+        filtr.cutoffFrequency = 22000f;
+    }
+
+    private float Odciecie(Vector3 p)
+    {
+        if (hall.Contains(p) || vestibule.Contains(p)) return 22000f;
+        if (klatka.size.sqrMagnitude > 0f && klatka.Contains(p)) return odciecieKlatka;
+        if (mieszkanie.size.sqrMagnitude > 0f && mieszkanie.Contains(p)) return odciecieMieszkanie;
+        return 22000f;
     }
 
     private float VenueGain(Vector3 p)
@@ -55,6 +71,8 @@ public sealed class BraxNovaMusic : MonoBehaviour
         if (vestibule.Contains(p))
             return Mathf.Lerp(.24f, .8f, Mathf.SmoothStep(0, 1,
                 Mathf.InverseLerp(vestibule.min.z, vestibule.max.z, p.z)));
+        if (klatka.size.sqrMagnitude > 0f && klatka.Contains(p)) return glosKlatka;
+        if (mieszkanie.size.sqrMagnitude > 0f && mieszkanie.Contains(p)) return glosMieszkanie;
         if (!entranceOutside.Contains(p)) return 0;
         float distance = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(doorway.x, doorway.z));
         // A quiet spill from the real doorway announces the party outside.
@@ -90,6 +108,7 @@ public sealed class BraxNovaMusic : MonoBehaviour
         {
             gain = Mathf.MoveTowards(gain, targetGain, Time.unscaledDeltaTime / .65f);
             venueSource.volume = volume * gain;
+            if (filtr) filtr.cutoffFrequency = Mathf.Lerp(filtr.cutoffFrequency, Odciecie(player.transform.position), 1f - Mathf.Exp(-Time.unscaledDeltaTime * 4f));
             if (targetGain > 0 && !ownedClip && request == null && Time.unscaledTime >= retryAt)
                 StartCoroutine(LoadMusic());
             // Once approached, the party keeps playing in the city even when

@@ -34,7 +34,12 @@ public static class BraxRegionBraxFlat
     const float DX0 = 32.99f, DX1 = 34.49f, DoorH = 2.72f, FrontZ = 36.0f; // wejście 1.50 m, dopasowane do prawdziwego otworu NOVA
     // mieszkanie
     // R1: mieszkanie powiększone w głąb budynku nad NOVA (bez wyjścia poza jej obrys x<=51.4, z<=61.4).
-    const float AX0 = 37.98f, AX1 = 51.4f, AZ0 = 36.45f, AZ1 = 44.8f;
+    // 9.12 (właściciel 22:20: „delikatnie większe… łóżko, żeby nie wychodziło na drzwi”): mieszkanie 2,8 m głębiej (do z 47,6);
+    // łazienka zostaje (tył ZBL 44,74), za nią kącik jadalni otwarty do salonu, sypialnia i salon dłuższe — łóżko daleko od drzwi
+    const float AX0 = 37.98f, AX1 = 51.4f, AZ0 = 36.45f, AZ1 = 47.6f, ZBL = 44.74f;
+    public static readonly Bounds KlatkaObszar = new Bounds(new Vector3((SX0 + SX1) * .5f, 4.1f, (SZ0 + SZ1) * .5f), new Vector3(SX1 - SX0, 8.2f, SZ1 - SZ0));
+    public static readonly Bounds MieszkanieObszar = new Bounds(new Vector3((AX0 + AX1) * .5f, (Fl + Ceil) * .5f, (AZ0 + AZ1) * .5f), new Vector3(AX1 - AX0, Ceil - Fl + .4f, AZ1 - AZ0));
+    public static readonly Vector3 Start = new Vector3(48.6f, Fl + .08f, 43.3f);   // start gry: sypialnia, przy łóżku, przodem do okien
     const float InnerFaceZ = 36.66f;   // wewnętrzna ściana od ulicy (za płaszczyznami udawanych pokoi z = 36.5…36.6)
 
     static Transform root;
@@ -55,7 +60,8 @@ public static class BraxRegionBraxFlat
         }
         // 9.11 (właściciel: „mieszkanie Braxa tragedia”; zdjęcia APK 9.11 — ściany jak surowy beton): klatka i mieszkanie
         // MALOWANE gładko (farba bez tekstury tynku — tekstury tynku z plamami na 1K wyglądały jak beton), schody z lastryka.
-        var plaster = BraxRegion.Fitting("Klatka: farba ścian (jasny beż, mat)", new Color(.84f, .81f, .75f), .86f, 0f);
+        var plaster = M("Klatka: farba ścian (jasny beż na tynku)", 2.0f, new Color(.86f, .82f, .74f), "painted_plaster_wall", "white_plaster_02", "plastered_wall");
+        var lamperia = M("Klatka: lamperia olejna (szarozielona)", 1.5f, new Color(.52f, .58f, .52f), "painted_plaster_wall", "plastered_wall", "white_plaster_02");
         var concrete = M("Klatka: lastryko schodów", 1.2f, null, "granite_tile_02", "granite_tile", "concrete_floor_02");
         var oldWood = M("Mieszkanie: drewno", 1.2f, null, "teak_veneer", "wood_cabinet_worn_long", "wood_planks");
         var steel = BraxRegion.Fitting("Mieszkanie: okucia", new Color(.36f, .36f, .35f), .5f, .7f);
@@ -99,6 +105,8 @@ public static class BraxRegionBraxFlat
         B(K, "Klatka: ściana wschodnia (dół)", SX1 - .06f, SX1 + .02f, Street, Fl, SZ0, SZ1, plaster, true);
         B(K, "Klatka: ściana od ulicy (wnętrze)", SX0, SX1, Street, Ceil, SZ0 - .02f, SZ0 + .05f, plaster, false, DX0, DX1, Street + DoorH);
         B(K, "Klatka: posadzka", SX0, SX1, Street - .05f, Street + .005f, SZ0, SZ1, concrete, true);
+        B(K, "Klatka: lamperia (zach.)", SX0 + .06f, SX0 + .075f, Street + .005f, Street + 1.5f, SZ0 + .05f, SZ1 - .06f, lamperia, false);
+        B(K, "Klatka: lamperia (tylna)", SX0 + .075f, SX1 - .06f, Street + .005f, Street + 1.5f, SZ1 - .075f, SZ1 - .06f, lamperia, false);
         B(K, "Klatka: sufit", SX0, SX1, Ceil, Ceil + .12f, SZ0, SZ1, plaster, false);
         const int N = 13; const float tread = .25f, run = (N - 1) * tread;
         float rise = (Fl - Street) / (2 * N);
@@ -161,8 +169,8 @@ public static class BraxRegionBraxFlat
         // farba od pokoju — dwie bryły stykające się, bez nakładania). Wszystko × K, kolizje mebli.
         var A = Group("Mieszkanie (przedpokój, łazienka, salon z aneksem, sypialnia)");
         W.Start(A); W.Wnetrze = true; W.Komorka = 14f;
-        var paint = BraxRegion.Fitting("Mieszkanie: farba ścian (ciepła biel, mat)", new Color(.93f, .91f, .87f), .88f, 0f);
-        var paintAkcent = BraxRegion.Fitting("Mieszkanie: ściana akcentowa (szałwia, mat)", new Color(.55f, .63f, .55f), .88f, 0f);
+        var paint = M("Mieszkanie: farba ścian (ciepła biel na tynku)", 2.0f, new Color(.95f, .93f, .89f), "white_plaster_02", "painted_plaster_wall", "plastered_wall");
+        var paintAkcent = M("Mieszkanie: ściana akcentowa (szałwia na tynku)", 2.0f, new Color(.6f, .68f, .6f), "painted_plaster_wall", "white_plaster_02", "plastered_wall");
         // parkiet: „wood_floor_deck” to deski tarasowe ze szczelinami (pomarańczowe na zdjęciach) — wnętrze dostaje deski podłogowe
         var parkiet = M("Mieszkanie: parkiet dębowy", 1.4f, null, "wood_floor", "plank_flooring_02", "wood_floor_deck");
         // płytki: „square_tiles” w 0.6 m wyglądały jak szachownica — ściany łazienki i pas nad blatem z białego marmuru w dużych płytach
@@ -180,11 +188,15 @@ public static class BraxRegionBraxFlat
         float dz0 = 36.8f, dz1 = dz0 + .9f * k, dH = 2.1f * k;                                   // drzwi z klatki (0.9 × 2.1 m × K)
         // podłogi (każde pomieszczenie osobno — bez nakładania)
         B(A, "Przedpokój: parkiet", AX0, XW, Fl - .26f, Fl, AZ0, ZH, parkiet, true);
-        B(A, "Łazienka: płytki podłogi", AX0, XW, Fl - .26f, Fl, ZH, AZ1, plytkiPodl, true);
+        B(A, "Łazienka: płytki podłogi", AX0, XW, Fl - .26f, Fl, ZH, ZBL + .06f, plytkiPodl, true);
+        B(A, "Jadalnia: parkiet", AX0, XW, Fl - .26f, Fl, ZBL + .06f, AZ1, parkiet, true);
         B(A, "Salon i sypialnia: parkiet", XW, AX1, Fl - .26f, Fl, AZ0, AZ1, parkiet, true);
         B(A, "Mieszkanie: sufit", AX0, AX1, Ceil, Ceil + .12f, AZ0, AZ1, paint, true);
         // ściana tylna: łazienka w płytkach, pokój — farba, w aneksie pas płytek nad blatem (warstwy w wysokości, nie na ścianie)
-        B(A, "Łazienka: ściana tylna (płytki)", AX0, XW, Fl, Ceil, ZB, AZ1, plytki, true);
+        B(A, "Łazienka: ściana tylna (płytki)", AX0 + .06f, XW + .05f, Fl, Ceil, ZBL, ZBL + .03f, plytki, true);
+        B(A, "Jadalnia: ściana od łazienki", AX0 + .06f, XW + .1f, Fl, Ceil, ZBL + .03f, ZBL + .06f, paint, true);
+        B(A, "Jadalnia: ściana tylna", AX0, XW, Fl, Ceil, ZB, AZ1, paint, true);
+        B(A, "Jadalnia: ściana zachodnia", AX0 - .06f, AX0 + .06f, Fl, Ceil, ZBL + .06f, ZB, paint, true);
         float kx0 = XW + .2f, kx1 = 44.9f;                                                       // aneks kuchenny przy ścianie tylnej
         B(A, "Salon: ściana tylna", XW, kx0, Fl, Ceil, ZB, AZ1, paint, true);
         B(A, "Aneks: ściana tylna (dół)", kx0, kx1, Fl, Fl + .9f, ZB, AZ1, paint, true);
@@ -197,8 +209,8 @@ public static class BraxRegionBraxFlat
         B(A, "Mieszkanie: ściana od klatki (przy oknie)", AX0 - .06f, AX0 + .06f, Fl, Ceil, AZ0, dz0, paint, true);
         B(A, "Mieszkanie: ściana od klatki", AX0 - .06f, AX0 + .06f, Fl, Ceil, dz1, ZH, paint, true);
         B(A, "Mieszkanie: nadproże drzwi", AX0 - .06f, AX0 + .06f, Fl + dH, Ceil, dz0, dz1, paint, true);
-        B(A, "Łazienka: ściana zach. (klatka)", AX0 - .06f, AX0, Fl, Ceil, ZH, AZ1, plaster, true);
-        B(A, "Łazienka: ściana zach. (płytki)", AX0, AX0 + .06f, Fl, Ceil, ZH, AZ1, plytki, true);
+        B(A, "Łazienka: ściana zach. (klatka)", AX0 - .06f, AX0, Fl, Ceil, ZH, ZBL + .06f, plaster, true);
+        B(A, "Łazienka: ściana zach. (płytki)", AX0, AX0 + .06f, Fl, Ceil, ZH, ZBL, plytki, true);
         InnerStreetWall(A, windows, paint, biel);
         FlatDoor(world, dab, chrom, dz0, dz1);
         Oscieznica(A, dab, chrom, AX0, dz0, dz1, false, Fl, dH, false);
@@ -209,8 +221,8 @@ public static class BraxRegionBraxFlat
         B(A, "Ściana W1 (przy oknie)", XW, XW + .1f, Fl, Ceil, ZF, pz0, paint, true);
         B(A, "Ściana W1 (nad przejściem)", XW, XW + .1f, Fl + dH, Ceil, pz0, pz1, paint, true);
         B(A, "Ściana W1 (przedpokój)", XW, XW + .1f, Fl, Ceil, pz1, ZH, paint, true);
-        B(A, "Ściana W1 łazienka (płytki)", XW, XW + .05f, Fl, Ceil, ZH, ZB, plytki, true);
-        B(A, "Ściana W1 łazienka (salon)", XW + .05f, XW + .1f, Fl, Ceil, ZH, ZB, paint, true);
+        B(A, "Ściana W1 łazienka (płytki)", XW, XW + .05f, Fl, Ceil, ZH, ZBL, plytki, true);
+        B(A, "Ściana W1 łazienka (salon)", XW + .05f, XW + .1f, Fl, Ceil, ZH, ZBL + .06f, paint, true);
         Oscieznica(A, dab, chrom, XW + .05f, pz0, pz1, false, Fl, dH, false);
         // W2: z 39.4…39.5 (przedpokój | łazienka) z drzwiami łazienki
         float bd0 = 39.0f, bd1 = bd0 + .8f * k;
@@ -268,6 +280,17 @@ public static class BraxRegionBraxFlat
             W.Walec(biel, new Vector3(wc + ww * .5f + .03f, y + .62f, gz + .05f), .025f, .08f, 10);
         }
 
+        // ---- 9.12: zasłony po bokach każdego okna (karnisz pod sufitem, dwie tkaniny przed grzejnikiem) ----
+        var zaslona = BraxRegion.Fitting("Mieszkanie: zasłony (len, beż)", new Color(.74f, .68f, .58f), .95f, 0f);
+        foreach (var w in windows.Where(w => w.xMax > AX0 + .3f && w.xMin < AX1 - .3f))
+        {
+            float zx0 = Mathf.Max(AX0 + .12f, w.xMin - .2f), zx1 = Mathf.Min(AX1 - .12f, w.xMax + .2f), zz = ZF + .24f;
+            if (zx1 - zx0 < .6f) continue;
+            W.Rura(chrom, new Vector3(zx0, Ceil - .12f, zz), new Vector3(zx1, Ceil - .12f, zz), .012f, 8);
+            W.MM(zaslona, zx0, zx0 + .42f, y + .05f, Ceil - .14f, zz - .03f, zz + .03f);
+            W.MM(zaslona, zx1 - .42f, zx1, y + .05f, Ceil - .14f, zz - .03f, zz + .03f);
+        }
+
         // ---- PRZEDPOKÓJ: wieszak, lustro, szafka na buty, wycieraczka ----
         // R1: usunięto wiszący wieszak i haki z osi przejścia W1.
         // Przejście pozostaje wolne na pełnej wysokości postaci Braxa.
@@ -278,7 +301,7 @@ public static class BraxRegionBraxFlat
         W.MM(tkaninaC, AX0 + .3f, AX0 + 1.3f, y, y + .012f, dz0 + .05f, dz1 - .1f);                      // wycieraczka
 
         // ---- ŁAZIENKA: kabina prysznicowa, WC, umywalka z szafką, lustro z oświetleniem, wieszak na ręcznik ----
-        float lx0 = AX0 + .06f, lz1 = ZB;
+        float lx0 = AX0 + .06f, lz1 = ZBL;
         float kb = .9f * k;                                                                              // brodzik 0.9 × 0.9 m × K
         W.MM(biel, lx0, lx0 + kb, y, y + .06f, lz1 - kb, lz1, true);
         W.MM(chrom, lx0 + kb * .5f - .05f, lx0 + kb * .5f + .05f, y + .06f, y + .062f, lz1 - kb * .5f - .05f, lz1 - kb * .5f + .05f);   // odpływ
@@ -354,7 +377,7 @@ public static class BraxRegionBraxFlat
         W.MM(biel, lo0 + .01f, lo1 - .01f, y + .02f, y + loH * .62f, ZB - .68f, ZB - .66f); W.MM(biel, lo0 + .01f, lo1 - .01f, y + loH * .62f + .01f, y + loH - .01f, ZB - .68f, ZB - .66f);
         foreach (var (h0, h1) in new[] { (y + loH * .4f, y + loH * .6f), (y + loH * .64f, y + loH * .8f) }) W.Rura(chrom, new Vector3(lo0 + .06f, h0, ZB - .71f), new Vector3(lo0 + .06f, h1, ZB - .71f), .01f, 8);
         // stół z krzesłami (stół Poly Haven albo z kodu) — 4 krzesła przodem do stołu
-        float tx = 43.0f, tz = 40.9f;
+        float tx = (AX0 + XW) * .5f, tz = (ZBL + ZB) * .5f - .15f;
         // 9.11 (zdjęcia: stół 2.6 × 1.6 m z obrusem wyglądał jak łóżko w kuchni): model × K bywał 2 m × 1.294 — teraz dopasowany
         // do stołu na 4 osoby: najdłuższy bok 1.4 m × K, wysokość 0.76 m × K, stopa na podłodze w tym samym punkcie.
         var stol = Prop(A, "Aneks: stół jadalniany", new Vector3(tx, y, tz), 0f, 1f, false, .8f, "WoodenTable_02", "WoodenTable_01", "dining_table");
@@ -432,8 +455,21 @@ public static class BraxRegionBraxFlat
         Prop(A, "Sypialnia: roślina", new Vector3(AX1 - .45f, y, ZF + .4f), 0f, 1f, true, 1.2f, "potted_plant_01", "potted_plant_02");
         Prop(A, "Sypialnia: obraz", new Vector3(bx0 - .9f, y + 1.6f, ZB - .03f), 180f, 1f, false, .7f, "hanging_picture_frame_03", "hanging_picture_frame_01");
 
+        // ---- 9.12 (właściciel 22:20: „wykorzystaj gotowe materiały, jakie mamy”): drobiazgi z biblioteki modeli (Poly Haven,
+        // fetch_region.MODELS_1K) — mieszkanie ma wyglądać na zamieszkane ----
+        Prop(A, "Aneks: mikrofalówka", new Vector3(kx0 + .35f, yb, kz + .32f), 180f, 1f, false, .3f * k, "vintage_microwave");
+        Prop(A, "Aneks: czajnik", new Vector3(kx0 + 1.05f, yb, kz + .3f), 200f, 1f, false, .24f * k, "vintage_electric_kettle");
+        Prop(A, "Aneks: garnek na płycie", new Vector3(pl0 + .15f, yb, kz + .42f), 0f, 1f, false, .16f * k, "pot_enamel_01");
+        Prop(A, "Aneks: deska do krojenia", new Vector3(zl0 - .3f, yb, ZB - .12f), 90f, 1f, false, .3f * k, "wooden_cutting_board");
+        Prop(A, "Jadalnia: serwis do herbaty", new Vector3(tx, y + .76f * k, tz), 30f, 1f, false, .2f * k, "tea_set_01");
+        Prop(A, "Salon: radio (boombox)", new Vector3(tvx + .22f, y + .5f, 38.9f), 270f, 1f, false, .25f * k, "boombox");
+        Prop(A, "Sypialnia: budzik", new Vector3(bx1 + .31f, y + .55f, bz1 - .38f), 200f, 1f, false, .1f * k, "alarm_clock_01");
+        Prop(A, "Sypialnia: walizka na szafie", new Vector3(XS + .41f, y + 2.3f, 38.3f), 90f, 1f, false, .3f * k, "vintage_suitcase");
+        Prop(A, "Łazienka: kosz na pranie", new Vector3(AX0 + .35f, y, ZH + 1.45f), 0f, 1f, true, .5f * k, "wicker_basket_02", "wicker_basket_01");
+        Prop(A, "Przedpokój: kosz na śmieci", new Vector3(XW - .3f, y, ZH - .35f), 0f, 1f, true, .45f * k, "metal_trash_can");
+
         // ---- oświetlenie: lampy sufitowe (model albo oprawa z kodu) + światło ciepłe (dzień: okna elewacji) ----
-        var lampyKto = new List<Vector3> { new Vector3((AX0 + XW) * .5f, Ceil, 38.1f), new Vector3((AX0 + XW) * .5f, Ceil, 41.4f), new Vector3(43.0f, Ceil, 38.3f), new Vector3(43.0f, Ceil, 41.0f), new Vector3((XS + AX1) * .5f, Ceil, 39.6f) };
+        var lampyKto = new List<Vector3> { new Vector3((AX0 + XW) * .5f, Ceil, 38.1f), new Vector3((AX0 + XW) * .5f, Ceil, 41.4f), new Vector3(43.0f, Ceil, 38.3f), new Vector3(43.0f, Ceil, 41.0f), new Vector3((XS + AX1) * .5f, Ceil, 39.6f), new Vector3((XS + AX1) * .5f, Ceil, 44.6f), new Vector3((AX0 + XW) * .5f, Ceil, (ZBL + ZB) * .5f), new Vector3(43.0f, Ceil, 45.4f) };
         foreach (var lp in lampyKto)
         {
             if (!Prop(A, "Mieszkanie: lampa sufitowa", lp - Vector3.up * .5f, 0f, 1f, false, .5f, "modern_ceiling_lamp_01"))
@@ -444,7 +480,7 @@ public static class BraxRegionBraxFlat
             Light(A, "Mieszkanie: światło", lp - Vector3.up * .4f, .85f, 6.5f);
         }
         // lustra w łazience i przedpokoju: sondy odbić (zasada właściciela 6.11 „Lustro = reflection probe”), raz przy wczytaniu
-        foreach (var (nazwa, a, b) in new[] { ("łazienka", new Vector3(AX0, Fl, ZH), new Vector3(XW, Ceil, ZB)), ("przedpokój", new Vector3(AX0, Fl, ZF), new Vector3(XW, Ceil, ZH)) })
+        foreach (var (nazwa, a, b) in new[] { ("łazienka", new Vector3(AX0, Fl, ZH), new Vector3(XW, Ceil, ZBL)), ("przedpokój", new Vector3(AX0, Fl, ZF), new Vector3(XW, Ceil, ZH)) })
         {
             var sg = new GameObject("Mieszkanie: sonda odbić (" + nazwa + ")"); sg.transform.SetParent(A, false); sg.transform.position = (a + b) * .5f;
             var pr = sg.AddComponent<ReflectionProbe>();
@@ -454,6 +490,13 @@ public static class BraxRegionBraxFlat
             pr.farClipPlane = Mathf.Max(3f, (b - a).magnitude + .5f); pr.importance = 2; pr.hdr = false; pr.shadowDistance = 0f;
         }
         int siatkiM = W.Zapisz("mieszkanie_braxa");
+        var gracz = UnityEngine.Object.FindAnyObjectByType<BraxGymPlayer>();
+        if (gracz)
+        {
+            gracz.transform.SetPositionAndRotation(Start, Quaternion.Euler(0f, 180f, 0f));
+            gracz.worldSpawn = Start;
+            BraxRegion.Note("mieszkanie Braxa: START GRY w sypialni " + Start.ToString("F2"));
+        }
         Debug.Log("BRAXHORN_MIESZKANIE_BRAXA powierzchnia_m2=" + ((AX1 - AX0) * (AZ1 - InnerFaceZ)).ToString("F0") + " pokoje=przedpokój,łazienka,salon+aneks,sypialnia okna=" + windows.Count
             + " drzwi_klatki=" + (DX1 - DX0).ToString("F2") + "×" + DoorH.ToString("F2") + " modele=" + props + " siatki=" + siatkiM + " odpoczynek=ŁÓŻKO(ODPOCZNIJ)");
 
