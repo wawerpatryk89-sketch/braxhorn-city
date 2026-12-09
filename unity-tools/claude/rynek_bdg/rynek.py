@@ -152,6 +152,8 @@ def wyspa_ronda(d):
 
 
 LACZNIKI = []
+KONCE_OSIEDLA = []      # 9.12: x końców dróg osiedla na szwie (osiedle_przy_szwie) — tam ulica Starówki przechodzi w osiedle
+ZAKONCZENIA = []        # 9.12: raport zawrotek na granicy (DK.zakoncz)
 
 
 def woda(d, okno=None):
@@ -497,7 +499,7 @@ def teren(d, bud, W):
         # 9.12, 17:46 (właściciel: „drogi albo za wąskie, albo idą krzywo, albo przez dom przechodzą”): ulice lokalne
         # na środku korytarza między fasadami, szerokość z korytarza (drogi_korytarz.py); krótkie dojazdy na podwórza bez zmian
         if u["klasa"] in DK.LOKALNE and "szer_m" not in u and not u.get("most") and not (u["klasa"] == "service" and ln.length < 30.0):
-            g = DK.jezdnia(ln, u["klasa"], szer[u["klasa"]], PRZEKROJE)[0]
+            g = DK.jezdnia(ln, u["klasa"], szer[u["klasa"]], PRZEKROJE, jedno=u.get("jednokier") in ("yes", "-1"))[0]
         if u["klasa"] == "service" and not u.get("nazwa"): g = g.difference(PLACYK_KOSC)    # 18:07: bez drugiej jezdni przez placyk
         JEZD_U[u["osm"]] = g
         if MOST_B[0] is not None and u["osm"] in MOST_B[0]["ids"]: continue          # 2.12: most_bernardynski.py
@@ -524,6 +526,11 @@ def teren(d, bud, W):
     piesze += d.get("fartuchy", [])                       # utwardzenia wokół zabytków (Opera Nova: płyty dookoła kręgów, m44)
     # łuki krawężników na narożach skrzyżowań (17:49: „drogi zamiast zaokrąglone są kwadratowe”); jezdnia nigdy w domu
     JEZ = DK.zaokraglij(unary_union(jezd)).intersection(OKNO).difference(W).difference(bud)
+    # 9.12 (właściciel 20:12: „droga prosto i płot, i koniec” — nie): zawrotki na ślepych końcach ulic lokalnych przy granicy
+    JEZ, zaw_, rap_ = DK.zakoncz(JEZ, OKNO, d["ulice"], Y_SZEW, KONCE_OSIEDLA, bud, W)
+    for osm_, g_ in zaw_:
+        if osm_ in JEZD_U: JEZD_U[osm_] = JEZD_U[osm_].union(g_)          # bruk ulicy obejmuje jej zawrotkę
+    ZAKONCZENIA[:] = rap_
     PLAC = unary_union(place).intersection(OKNO).difference(W).difference(bud)
     CHOD = unary_union(piesze + [bud.buffer(2.2, join_style=2), JEZ.buffer(2.6, 16, join_style=1)]).intersection(OKNO).difference(JEZ).difference(W).difference(bud).difference(PLAC)
     NABRZEZE = W.buffer(3.0, join_style=2).difference(W).intersection(OKNO).difference(bud)
@@ -1230,7 +1237,7 @@ def main(out):
     d = wczytaj(); R_ = random.Random(11)
     import rybi_rynek_2023 as RR23; RR23.popraw(d)                  # 2.12 17:30: Rybi Rynek i Grodzka w stanie z 2023
     OBCE, konce = osiedle_przy_szwie()
-    lacznik(d, konce)
+    lacznik(d, konce); KONCE_OSIEDLA[:] = konce
     W = woda(d)
     import most_bernardynski as MB_; MOST_B[0] = MB_.dane(d) if OKNO.intersects(box(220, -350, 290, -250)) else None
     WODA[0] = TW.Woda(W); HF = TW.Pole(TW.maska_brzegu(d), TW.maska_portu(d), W, MOST_B[0])      # 2.12: dwa poziomy Brdy, rzeźba lewego brzegu
@@ -1697,7 +1704,8 @@ def main(out):
     if brak: raise SystemExit("materiały bez palety: " + ", ".join(brak))
     zapisz_bin(G, {m: paleta.P.get(m, {"okno": True}) for m in uzyte}, out / "rynek.bin",
                {"punkt_zerowy_gry": list(O), "K": K, "jednostka": "metr"}, "Stary Rynek, Mostowa, Focha, Brda — Bydgoszcz (OSM ODbL)")
-    opis_all = {"budynki": opis, "teren": pola, "mostow": len(mosty), "trojkatow": trojkaty(D)}
+    opis_all = {"budynki": opis, "teren": pola, "mostow": len(mosty), "trojkatow": trojkaty(D),
+                "zakonczenia": [list(z_) for z_ in ZAKONCZENIA]}
     (out / "rynek_opis.json").write_text(json.dumps(opis_all, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in opis_all.items() if k != "budynki"} | {"budynkow": len(opis)}, ensure_ascii=False))
 

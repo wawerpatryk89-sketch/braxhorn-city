@@ -20,7 +20,11 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 LOKALNE = ("residential", "living_street", "unclassified", "service")
-SZER_MIN = {"residential": 5.0, "living_street": 4.2, "unclassified": 5.0, "service": 3.5}
+# 9.12 (właściciel 20:12: „nie szerokość auta, tylko 1,5 auta na pas”): ulica dwukierunkowa ≥ 5,4 m (2 × 2,7 m), jeden pas
+# (jednokierunkowa w OSM, uliczka Starówki, dojazd) ≥ 3,5 m. Korytarz węższy niż jezdnia 5,4 m + chodniki po 1,2 m daje
+# jeden pas (kor − 2,4 m).
+SZER_MIN = {"residential": 5.4, "living_street": 4.2, "unclassified": 5.4, "service": 3.5}
+SZER_JEDEN_PAS = 3.5
 SZER_MAX = {"residential": 8.0, "living_street": 7.0, "unclassified": 7.0, "service": 5.0}
 ZASIEG = 25.0          # połowa przekroju (m)
 KROK = 1.5             # odstęp przekrojów wzdłuż linii (m)
@@ -84,7 +88,7 @@ def _krocz_proc(v, k, q):
     return out
 
 
-def jezdnia(ln, klasa, szer_dom, P):
+def jezdnia(ln, klasa, szer_dom, P, jedno=False):
     """Wielokąt jezdni dla linii ln (lokalna klasa) z przekrojów P; zwraca (wielokąt, średnie przesunięcie, średnia szer.).
     Odległość do fasady z każdej strony: dolny kwartyl z okna ok. 16 m (bramy, prześwity i podwórza nie ściągają jezdni)."""
     pts, nn = _probki(ln)
@@ -97,11 +101,12 @@ def jezdnia(ln, klasa, szer_dom, P):
         if op: dp[i] = t1
     dl = _krocz_proc(dl, 11, .25); dp = _krocz_proc(dp, 11, .25)
     off = np.zeros(len(pts)); w = np.full(len(pts), float(szer_dom))
+    wmin = min(SZER_MIN[klasa], SZER_JEDEN_PAS) if jedno else SZER_MIN[klasa]
     for i in range(len(pts)):
         a, b = dl[i], dp[i]
         if not np.isnan(a) and not np.isnan(b) and a + b < 2 * ZASIEG - 2:
             kor = a + b
-            w[i] = min(SZER_MAX[klasa], max(min(SZER_MIN[klasa], kor - 2.4), kor - 2 * chodnik(kor)))
+            w[i] = min(SZER_MAX[klasa], max(min(wmin, kor - 2.4), kor - 2 * chodnik(kor)))
             off[i] = (b - a) / 2
         elif not np.isnan(a):                                       # dom tylko z lewej: nie bliżej niż chodnik od fasady
             off[i] = max(0.0, -a + chodnik(12.0) + w[i] / 2)
@@ -125,3 +130,55 @@ def zaokraglij(J, r=PROMIEN, maks=18.0):
     D = J.buffer(r, 16, join_style=1).buffer(-r, 16, join_style=1).difference(J)
     kliny = [q for q in getattr(D, "geoms", [D]) if q.geom_type == "Polygon" and q.area <= maks]
     return unary_union([J] + kliny) if kliny else J
+
+
+GLOWNE_KL = ("primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link")
+ZAWROTKA_R = 6.0        # promień zawrotki na końcu ulicy przy granicy (m): auto zawraca bez cofania
+ODSUNIECIE = 1.5        # zawrotka kończy się tyle przed granicą okna (płot granicy, szew z osiedlem)
+
+
+def zakoncz(J, okno, ulice, y_szew, konce_osiedla, bud, woda=None):
+    """9.12 (właściciel 20:12: „nie może być tak, że idzie droga prosto i płot, i koniec… musi być za zakręt, dalej, albo
+    pętla”): koniec ulicy lokalnej na granicy okna Starówki (płot granicy albo szew z osiedlem bez drogi po drugiej stronie)
+    dostaje zawrotkę — okrągły plac R 6 m kończący się 1,5 m przed granicą, z chodnikiem dookoła (CHOD z bufora jezdni).
+    Gdy budynki nie zostawiają miejsca na zawrotkę, jezdnia kończy się zaokrąglona 2 m przed granicą (nie wchodzi w płot).
+    Ulice główne (tory, wyloty miasta) i końce, które na szwie przechodzą w drogę osiedla (±12 m), zostają bez zmian.
+    Zwraca (jezdnia, [(osm, zawrotka)], raport)."""
+    from shapely.ops import nearest_points
+    wew = okno.buffer(-3.0)
+    linie = [(u, LineString(u["linia"])) for u in ulice if len(u["linia"]) > 1]
+    cut = J.buffer(.01).intersection(okno.boundary)
+    dodaj, usun, zaw, raport = [], [], [], []
+    for g in getattr(cut, "geoms", [cut]):
+        if g.length < 2.5 or g.length > 20.0: continue          # dłuższy styk = ulica wzdłuż granicy, nie ślepy koniec
+        m = g.centroid
+        u, ln = min(linie, key=lambda x: x[1].distance(m))
+        if u["klasa"] in GLOWNE_KL: continue
+        szew = abs(m.y - y_szew) < 1.0
+        if szew and any(abs(m.x - x) < 12.0 for x in konce_osiedla): continue
+        q = nearest_points(wew.exterior, m)[0]
+        o = np.array([m.x - q.x, m.y - q.y]); o = o / (np.linalg.norm(o) or 1.0)
+        s_ = ln.project(m); p1, p2 = ln.interpolate(max(0.0, s_ - 6.0)), ln.interpolate(min(ln.length, s_ + 6.0))
+        t_ = np.array([p2.x - p1.x, p2.y - p1.y]); t_ = t_ / (np.linalg.norm(t_) or 1.0)
+        if abs(float(np.dot(t_, o))) < .55: continue            # ulica biegnie wzdłuż granicy (tylko ją muska) — bez zawrotki
+        w = g.length
+        c = np.array([m.x, m.y]) - o * (ZAWROTKA_R + ODSUNIECIE)
+        n_ = np.array([-o[1], o[0]]); b_ = w / 2 + 3.0
+        pas = Polygon([tuple(c + n_ * b_), tuple(c + n_ * b_ + o * (ZAWROTKA_R + ODSUNIECIE + 2)),
+                       tuple(c - n_ * b_ + o * (ZAWROTKA_R + ODSUNIECIE + 2)), tuple(c - n_ * b_)])
+        kolo = Point(tuple(c)).buffer(ZAWROTKA_R, 24)
+        wolne = kolo.difference(bud.buffer(.6))
+        if woda is not None: wolne = wolne.difference(woda)
+        if wolne.area >= .7 * kolo.area:
+            usun.append(pas.difference(kolo)); dodaj.append(wolne); zaw.append((u["osm"], wolne))
+            raport.append((u["osm"], u.get("nazwa"), "zawrotka", round(m.x, 1), round(m.y, 1)))
+        else:                                                    # ciasno między domami: koniec zaokrąglony przed granicą
+            c2 = np.array([m.x, m.y]) - o * (w / 2 + 2.0)
+            pas2 = Polygon([tuple(c2 + n_ * b_), tuple(c2 + n_ * b_ + o * (w / 2 + 4)), tuple(c2 - n_ * b_ + o * (w / 2 + 4)), tuple(c2 - n_ * b_)])
+            leb = Point(tuple(c2)).buffer(w / 2, 16).intersection(J.buffer(.05))
+            usun.append(pas2.difference(leb)); dodaj.append(leb.intersection(pas2)); zaw.append((u["osm"], leb))
+            raport.append((u["osm"], u.get("nazwa"), "koniec zaokrąglony", round(m.x, 1), round(m.y, 1)))
+    if not usun: return J, zaw, raport
+    J2 = J.difference(unary_union(usun)).union(unary_union(dodaj)).difference(bud)
+    if woda is not None: J2 = J2.difference(woda)
+    return J2.intersection(okno).buffer(0), zaw, raport

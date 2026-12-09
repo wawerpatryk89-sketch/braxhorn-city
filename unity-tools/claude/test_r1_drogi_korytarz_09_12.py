@@ -75,7 +75,7 @@ class Korytarz(unittest.TestCase):
 
     def test_wpiecie_w_generator(self):
         src = (T / "rynek_bdg" / "rynek.py").read_text(encoding="utf-8")
-        self.assertIn("DK.jezdnia(ln, u[\"klasa\"], szer[u[\"klasa\"]], PRZEKROJE)", src)
+        self.assertIn("DK.jezdnia(ln, u[\"klasa\"], szer[u[\"klasa\"]], PRZEKROJE, jedno=", src)
         self.assertIn("JEZ = DK.zaokraglij(unary_union(jezd)).intersection(OKNO).difference(W).difference(bud)", src)
         self.assertIn("JEZ.buffer(2.6, 16, join_style=1)", src)
 

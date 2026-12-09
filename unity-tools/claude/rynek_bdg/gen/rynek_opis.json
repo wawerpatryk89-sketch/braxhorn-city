@@ -2563,10 +2563,10 @@
   }
  },
  "teren": {
-  "jezdnie": 71715,
-  "rynek": 7383,
-  "chodniki": 83890,
-  "trawa": 81566,
+  "jezdnie": 71807,
+  "rynek": 7382,
+  "chodniki": 84174,
+  "trawa": 81180,
   "woda": 33970,
   "latarnie": 270,
   "lawki": 40,
@@ -2661,5 +2661,91 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2628962
+ "trojkatow": 2630471,
+ "zakonczenia": [
+  [
+   "w921846407",
+   null,
+   "zawrotka",
+   48.2,
+   -451.6
+  ],
+  [
+   "w748619660",
+   "Doktora Emila Warmińskiego",
+   "zawrotka",
+   -240.6,
+   160.0
+  ],
+  [
+   "w139749944",
+   null,
+   "zawrotka",
+   -102.8,
+   160.0
+  ],
+  [
+   "w139881231",
+   null,
+   "zawrotka",
+   -83.4,
+   160.0
+  ],
+  [
+   "w139881232",
+   null,
+   "koniec zaokrąglony",
+   -48.4,
+   160.0
+  ],
+  [
+   "w1267998973",
+   null,
+   "zawrotka",
+   36.9,
+   160.0
+  ],
+  [
+   "w660894092",
+   null,
+   "zawrotka",
+   160.0,
+   31.4
+  ],
+  [
+   "w619894189",
+   "Księdza Stanisława Konarskiego",
+   "zawrotka",
+   200.9,
+   -30.0
+  ],
+  [
+   "w128231559",
+   null,
+   "zawrotka",
+   295.7,
+   -30.0
+  ],
+  [
+   "w128237558",
+   null,
+   "koniec zaokrąglony",
+   338.9,
+   -30.0
+  ],
+  [
+   "w165911490",
+   null,
+   "zawrotka",
+   315.2,
+   -250.0
+  ],
+  [
+   "w165904144",
+   null,
+   "zawrotka",
+   240.0,
+   -365.8
+  ]
+ ]
 }
