@@ -58,6 +58,7 @@ TEXTURES_BYDGOSZCZ = ["medieval_wall_01", "white_rough_plaster", "preconcrete_wa
                       "rough_plaster_03", "rough_plaster_brick", "rough_plaster_brick_02", "red_plaster_weathered", "blue_plaster_wall",
                       "blue_plaster_weathered",   # 7.12: stare tynki wybrane przez właściciela (w swoich kolorach)
                       "gravelly_sand", "dirt_floor",   # 8.12: stadion żużlowy — nawierzchnia toru i pas obiegowy z ubitej ziemi
+                      "blue_painted_planks", "concrete_wall_001",   # 9.12: banda z desek (granatowa), krawężnik z białego betonu
                       "painted_concrete", "painted_concrete_02", "plastered_wall_02",   # 8.12 wieczór: stadion — kratownica, szare ściany, budynek klubowy
                       "white_stucco_02", "brushed_concrete_04", "concrete_pavers", "clay_roof_tiles_02",
                       "bitumen", "gravel_floor_02", "painted_metal_shutter", "exterior_wall_cladding_03", "corrugated_iron_02", "red_bricks_04",

@@ -1,0 +1,129 @@
+"""MIASTO R1 — podgląd w Blenderze (Cycles) z materiałami gry: skan Poly Haven (barwa, relief, szorstkość) × _Color z palety.
+
+9.12.2026, 04:21 właściciel (porównanie z bankiem innego wykonawcy, renderowanym w Blenderze): „U ciebie wszystko jest
+kurwa sztuczne jak zabawka”. Dotychczasowy podgląd (three.js w przeglądarce bez GPU) nie miał globalnego oświetlenia ani
+cieni kontaktowych. Ten skrypt renderuje ten sam plik .glb co podgląd, z tą samą paletą (out/paleta.json, ta sama trafia do
+gry), niebem HDRI z Poly Haven i słońcem — jak podglądy kolegi („podgląd Blender, tekstury Poly Haven”).
+
+    /tmp/venv_bl/bin/python podglad_blender.py <plik.glb> <paleta.json> <katalog tekstur> <niebo.hdr> <ujęcia.json> [próbki]
+ujęcia.json: [[plik.jpg, [oko x, y, z], [cel x, y, z], ogniskowa_mm], …] — współrzędne generatora (x wschód, y góra, z północ).
+"""
+import json
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+
+def materialy(paleta, tex_dir, out_dir):
+    cache = {}
+
+    def obraz(sciezka, kolor):
+        if not os.path.exists(sciezka): return None
+        if sciezka not in cache:
+            im = bpy.data.images.load(sciezka); im.colorspace_settings.name = "sRGB" if kolor else "Non-Color"; cache[sciezka] = im
+        return cache[sciezka]
+
+    def zrob(nazwa):
+        d = paleta.get(nazwa, {"tex": None, "kol": [200, 200, 200], "szorst": .9})
+        m = bpy.data.materials.new(nazwa); m.use_nodes = True
+        nt = m.node_tree; N = nt.nodes; L = nt.links; b = N["Principled BSDF"]
+        szorst = float(d.get("szorst", .9)); metal = float(d.get("metal", 0.0))
+        b.inputs["Metallic"].default_value = metal; b.inputs["Roughness"].default_value = szorst
+        tint = d.get("tint") or [c / 255 for c in d.get("kol", [200, 200, 200])]
+        tl = [max(0.0, t) ** 2.2 for t in tint]
+        if nazwa.startswith("okno") or d.get("okno"):
+            b.inputs["Base Color"].default_value = (.02, .025, .03, 1); b.inputs["Roughness"].default_value = .05; b.inputs["Metallic"].default_value = .6
+            return m
+        nakl = d.get("nakl") or d.get("alfa")
+        if nakl and os.path.exists(os.path.join(out_dir, nakl)):
+            uv = N.new("ShaderNodeUVMap"); uv.uv_map = "UVMap.001" if d.get("nakl") else "UVMap"
+            im = N.new("ShaderNodeTexImage"); im.image = obraz(os.path.join(out_dir, nakl), True)
+            L.new(uv.outputs["UV"], im.inputs["Vector"])
+            if d.get("alfa"):
+                mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / max(.01, float(d.get("m", 1.0))),) * 3
+                L.new(uv.outputs["UV"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], im.inputs["Vector"])
+                L.new(im.outputs["Alpha"], b.inputs["Alpha"])
+            mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs["Factor"].default_value = 1.0
+            L.new(im.outputs["Color"], mix.inputs["A"]); mix.inputs["B"].default_value = (*([1, 1, 1] if d.get("nakl") else tl), 1)
+            L.new(mix.outputs["Result"], b.inputs["Base Color"])
+            return m
+        tex = d.get("tex")
+        if tex and os.path.exists(os.path.join(tex_dir, tex + "_diff.jpg")):
+            uv = N.new("ShaderNodeUVMap"); uv.uv_map = "UVMap"
+            mp = N.new("ShaderNodeMapping"); s = 1 / max(.01, float(d.get("m", 2.0))); mp.inputs["Scale"].default_value = (s, s, s)
+            L.new(uv.outputs["UV"], mp.inputs["Vector"])
+            im = N.new("ShaderNodeTexImage"); im.image = obraz(os.path.join(tex_dir, tex + "_diff.jpg"), True)
+            L.new(mp.outputs["Vector"], im.inputs["Vector"])
+            mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs["Factor"].default_value = 1.0
+            L.new(im.outputs["Color"], mix.inputs["A"]); mix.inputs["B"].default_value = (*tl, 1)
+            L.new(mix.outputs["Result"], b.inputs["Base Color"])
+            nor = obraz(os.path.join(tex_dir, tex + "_nor.jpg"), False)
+            if nor:
+                imn = N.new("ShaderNodeTexImage"); imn.image = nor; L.new(mp.outputs["Vector"], imn.inputs["Vector"])
+                nm = N.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.0
+                L.new(imn.outputs["Color"], nm.inputs["Color"]); L.new(nm.outputs["Normal"], b.inputs["Normal"])
+            ro = obraz(os.path.join(tex_dir, tex + "_rough.jpg"), False)
+            if ro and tex != "grass004":
+                imr = N.new("ShaderNodeTexImage"); imr.image = ro; L.new(mp.outputs["Vector"], imr.inputs["Vector"])
+                mm = N.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = szorst
+                L.new(imr.outputs["Color"], mm.inputs[0]); L.new(mm.outputs["Value"], b.inputs["Roughness"])
+            return m
+        b.inputs["Base Color"].default_value = (*tl, 1)
+        if d.get("emisja"):
+            b.inputs["Emission Color"].default_value = (*tl, 1); b.inputs["Emission Strength"].default_value = float(d["emisja"])
+        return m
+    return zrob
+
+
+def main():
+    glb, pal, tex_dir, hdr, uj = sys.argv[1:6]
+    probki = int(sys.argv[6]) if len(sys.argv) > 6 else 64
+    paleta = json.load(open(pal, encoding="utf-8")); out_dir = os.path.dirname(pal)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=glb)
+    # tylko okolica ujęć (pamięć: cała dzielnica z setkami tekstur 2K nie mieści się w 7 GB): trójkąty dalej niż ZASIEG od oka
+    import bmesh
+    import numpy as np
+    ujecia = json.load(open(uj, encoding="utf-8")); ZASIEG = float(os.environ.get("ZASIEG", "170"))
+    oczy = np.array([[o_[0], o_[2]] for _, o_, _, _ in ujecia])
+    for o in list(bpy.context.scene.objects):
+        if o.type != "MESH": continue
+        me = o.data; n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+        mw = np.array(o.matrix_world); co = co @ mw[:3, :3].T + mw[:3, 3]
+        d = np.min(np.linalg.norm(co[:, None, :2] - oczy[None, :, :], axis=2), axis=1)
+        if (d > ZASIEG).all(): bpy.data.objects.remove(o, do_unlink=True); continue
+        if (d > ZASIEG).any():
+            bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(d > ZASIEG)[0]], context="VERTS"); bm.to_mesh(me); bm.free()
+        if len(me.polygons) == 0: bpy.data.objects.remove(o, do_unlink=True)
+    zrob = materialy(paleta, tex_dir, out_dir); mats = {}
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH": continue
+        nazwa = o.name.split("|", 1)[1].split(".")[0] if "|" in o.name else o.name
+        if nazwa not in mats: mats[nazwa] = zrob(nazwa)
+        o.data.materials.clear(); o.data.materials.append(mats[nazwa])
+        for p in o.data.polygons: p.use_smooth = True
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("niebo"); sc.world = w; w.use_nodes = True
+    env = w.node_tree.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(hdr)
+    w.node_tree.links.new(env.outputs["Color"], w.node_tree.nodes["Background"].inputs["Color"])
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
+    sl = bpy.data.lights.new("slonce", "SUN"); sl.energy = 4.0; sl.angle = math.radians(1.2)
+    so = bpy.data.objects.new("slonce", sl); sc.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(215))
+    sc.render.engine = "CYCLES"; sc.cycles.samples = probki; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True
+    sc.cycles.max_bounces = 6; sc.render.resolution_x, sc.render.resolution_y = 1280, 720; sc.render.image_settings.file_format = "JPEG"
+    sc.render.image_settings.quality = 90
+    try: sc.view_settings.view_transform = "AgX"
+    except Exception: pass
+    cam = bpy.data.cameras.new("kamera"); co = bpy.data.objects.new("kamera", cam); sc.collection.objects.link(co); sc.camera = co
+    for plik, oko, cel, mm in ujecia:
+        e = Vector((oko[0], oko[2], oko[1])); c = Vector((cel[0], cel[2], cel[1]))      # generator (x, y, z) → Blender (x, z, y)
+        co.location = e; co.rotation_euler = (c - e).to_track_quat("-Z", "Y").to_euler(); cam.lens = mm; cam.clip_start = .05; cam.clip_end = 3000
+        sc.render.filepath = plik; bpy.ops.render.render(write_still=True); print("UJĘCIE", plik, flush=True)
+
+
+if __name__ == "__main__":
+    main()

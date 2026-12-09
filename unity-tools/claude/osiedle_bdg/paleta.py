@@ -216,11 +216,19 @@ SREDNIE = {"hexagonal_concrete_paving": [.672, .614, .53], "hessian_230": [.566,
            "dark_paneled_wood": [.163, .084, .069], "lacquered_cherry_wood": [.184, .110, .059]}
 
 
+TINT_MAKS = 1.0
+
+
 def tint(v):
-    """_Color (sRGB) taki, że tekstura x _Color daje barwę docelową w przestrzeni liniowej (projekt Unity: Linear)."""
+    """_Color (sRGB) taki, że tekstura x _Color daje barwę docelową w przestrzeni liniowej (projekt Unity: Linear).
+    9.12.2026 (właściciel: „U ciebie wszystko jest sztuczne jak zabawka… brak tekstur”): mnożnik nigdy nie rozjaśnia skanu.
+    444 materiały miały _Color > 1 (biała banda 1,44, krawężnik 2,78): jasna połowa skanu wychodziła ponad 1 i ścinała się do
+    gładkiej plamy — faktura znikała. Teraz każdy kanał jest co najwyżej 1,0: gdzie barwa docelowa jest jaśniejsza od skanu,
+    zostaje własna barwa skanu (jak stare tynki wybrane przez właściciela 7.12 — „w swoim kolorze”), faktura zostaje cała.
+    Jasne powierzchnie wymagają jasnego skanu (np. białe deski, biały beton), nie ciemnego rozjaśnianego."""
     if not v.get("tex"): return [round(c / 255, 4) for c in v["kol"]]
     a = SREDNIE[v["tex"]]
-    return [round(((c / 255) ** 2.2 / (s ** 2.2)) ** (1 / 2.2), 4) for c, s in zip(v["kol"], a)]
+    return [round(min(TINT_MAKS, (c / 255) ** 2.2 / (s ** 2.2)) ** (1 / 2.2), 4) for c, s in zip(v["kol"], a)]
 
 
 # 25.11 (zdjęcia właściciela IMG_2118/2122/2123/2127/2128): zielony płot z prętów przy bloku 32, wiaty śmietnikowe
@@ -1013,6 +1021,7 @@ P["pz_rama"] = dict(P["pz_rama"], kol=[124, 50, 42])
 # trybuny głównej), painted_concrete (morska kratownica), metal_plate_02 (ciemne ramy, obudowy lamp); tynk budynku
 # klubowego plastered_wall_02 (kremowy, IMG_3945); dach corrugated_iron; membrana hali rough_linen; bramy garaży
 # painted_metal_shutter; nawierzchnia toru gravelly_sand, pas obiegowy dirt_floor, murawa grass004
+SREDNIE.update({"leather_white": [.587, .575, .501], "white_planks_clean": [.708, .653, .617], "blue_painted_planks": [.333, .396, .398], "concrete_wall_001": [.575, .559, .529]})   # 9.12: banda, krawężnik
 SREDNIE.update({"gravelly_sand": [.572, .434, .299], "dirt_floor": [.715, .547, .391],
                 "green_metal_rust": [.247, .301, .203], "painted_plaster_wall": [.670, .638, .626], "painted_concrete": [.284, .415, .310],
                 "painted_concrete_02": [.336, .325, .300], "rusty_painted_metal": [.426, .233, .171], "blue_metal_plate": [.161, .244, .300],
@@ -1024,8 +1033,8 @@ P.update({
     "st_zuzel": {"tex": "gravelly_sand", "m": 3.0, "kol": [140, 106, 74], "szorst": 1.0},
     "st_pas_ziemia": {"tex": "dirt_floor", "m": 3.0, "kol": [170, 140, 108], "szorst": 1.0},
     "st_murawa": {"tex": "grass004", "m": 3.0, "kol": [84, 132, 52], "szorst": 1.0},
-    "st_linia_startu": {"tex": "gravelly_sand", "m": 3.0, "kol": [232, 230, 222], "szorst": .9},
-    "st_kraweznik": {"tex": BET, "m": 2.0, "kol": [236, 236, 232], "szorst": .8},
+    "st_linia_startu": {"tex": "white_rough_plaster", "m": 1.5, "kol": [232, 230, 222], "szorst": .95},   # 9.12: wapno na żużlu — jasny skan
+    "st_kraweznik": {"tex": "concrete_wall_001", "m": 2.0, "kol": [236, 236, 232], "szorst": .8},
     "st_beton_trybuny": {"tex": "rough_concrete", "m": 3.0, "kol": [172, 170, 162], "szorst": .95},
     "st_schody": {"tex": "rough_concrete", "m": 3.0, "kol": [150, 148, 142], "szorst": .95},
     "st_front_tryb": _T("plastered_wall_02", [222, 218, 206], .9, 2.5),                 # IMG_3942: jasna ściana pod rzędami
@@ -1039,10 +1048,10 @@ P.update({
     "st_krzeslo_szare": _T("painted_concrete_02", [150, 150, 152], .95, 1.0),
     "st_krzeslo_bordo": _T("rusty_painted_metal", [138, 50, 40], .95, 1.0),              # IMG_3943: stare, czerwonobrązowe
     "st_krzeslo_roz": _BIEL([206, 120, 132], .95, 1.0),
-    "st_banda_biala": _BIEL([232, 232, 230], .95, 2.0), "st_banda_granat": _T("blue_metal_plate", [30, 44, 86], .95, 2.0),
+    "st_banda_biala": _T("white_planks_clean", [232, 232, 230], .9, 2.4), "st_banda_granat": _T("blue_painted_planks", [30, 44, 86], .9, 2.4),
     "st_banda_czerw": _T("rusty_painted_metal", [176, 36, 38], .95, 2.0), "st_banda_zolta": _BIEL([236, 196, 30], .95, 2.0),
-    "st_banda_tyl": _T("painted_concrete_02", [190, 188, 182], .95, 2.0),
-    "st_banda_dmuch_b": _T("rough_linen", [226, 228, 230], .95, 1.5), "st_banda_dmuch_g": _T("rough_linen", [30, 46, 96], .95, 1.5),
+    "st_banda_tyl": _T("white_planks_clean", [190, 188, 182], .9, 2.4),
+    "st_banda_dmuch_b": _T("leather_white", [226, 228, 230], .6, 1.5), "st_banda_dmuch_g": _T("leather_white", [30, 46, 96], .6, 1.5),   # 9.12: poduszki z PCV (skan skóry/winylu)
     "st_bramka": _BIEL([240, 240, 238], .95, .2), "st_siatka": _BIEL([236, 236, 236], .95, .2),
     "st_tynk_klub": _T("plastered_wall_02", [196, 190, 160], .95, 3.0),                  # IMG_3945: kremowy z zielonkawym odcieniem
     "st_pawilon": _BIEL([236, 236, 232], .95, 2.0),
@@ -1057,7 +1066,7 @@ P.update({
     "st_lampa_obud": _T("metal_plate_02", [72, 70, 66], .95, 1.0, .2),
     # 9.12: maszyna startowa i sygnalizacja toru (FIM 79.7.3–79.7.5). Taśma: biała tkana (rough_linen); klosze świateł zgaszone są
     # ciemne, w grze zapala je emisja (BraxZuzelStart) — osobne materiały, bo świecą niezależnie
-    "st_tasma": _T("rough_linen", [244, 244, 240], .95, .3),
+    "st_tasma": _T("leather_white", [244, 244, 240], .7, .3),
     "st_swiatlo_zielone": _T("blue_metal_plate", [24, 96, 44], .35, .5), "st_swiatlo_czerwone": _T("blue_metal_plate", [110, 22, 22], .35, .5),
     "st_swiatlo_zolte": _T("blue_metal_plate", [136, 98, 16], .35, .5),
     "st_wykl_czerwony": _T("blue_metal_plate", [110, 22, 22], .35, .5), "st_wykl_niebieski": _T("blue_metal_plate", [22, 44, 124], .35, .5),
