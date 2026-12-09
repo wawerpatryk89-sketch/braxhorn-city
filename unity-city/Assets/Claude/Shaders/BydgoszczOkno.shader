@@ -18,6 +18,7 @@ Shader "Braxhorn/BydgoszczOkno"
         _Gloss ("Gładkość szyby", Range(0,1)) = .95
         _Curtains ("Udział zasłon bocznych", Range(0,1)) = .55
         _Firanki ("Udział firanek na całej szybie", Range(0,1)) = .68
+        _Odbicie ("Odbicie nieba i ulicy w szybie (Fresnel)", Range(0,2)) = 1
     }
     SubShader
     {
@@ -27,7 +28,7 @@ Shader "Braxhorn/BydgoszczOkno"
         #pragma surface surf Standard fullforwardshadows
         #pragma target 3.0
         sampler2D _Rooms;
-        float _Variants, _Meble, _CellW, _CellH, _Depth, _RoomLight, _Gloss, _Curtains, _Firanki;
+        float _Variants, _Meble, _CellW, _CellH, _Depth, _RoomLight, _Gloss, _Curtains, _Firanki, _Odbicie;
         fixed4 _Tint;
         struct Input { float2 uv2_Rooms; float3 worldPos; float3 worldNormal; };
 
@@ -77,12 +78,22 @@ Shader "Braxhorn/BydgoszczOkno"
             float3 fabric = lerp(float3(.93, .91, .86), float3(.72, .68, .62), frac(id * 5.1)) * (.9 + .1 * sin(p.x * 140));
             col = lerp(col, fabric, saturate(step(p.x, cur) + step(1 - cur, p.x)));
             float fir = step(frac(id * 41.7), _Firanki); float fal = .86 + .14 * sin(p.x * _CellW * 38 + id * 9);
-            col = lerp(col, float3(.89, .88, .87) * fal, fir * .62);
+            col = lerp(col, float3(.84, .83, .81) * fal, fir * .5);      // 9.12: firanka półprzezroczysta (widać pokój za nią)
             float blind = step(frac(id * 17.3), .3) * .35; float slat = .85 + .15 * step(.5, frac(p.y * 40));
             col = lerp(col, float3(.86, .86, .83) * slat, step(1 - blind, p.y) * step(.001, blind));
-            float fres = pow(1 - saturate(dot(-V, N)), 4);
+            // 9.12 (właściciel 06:32: „te okna jeszcze… żeby odbijały światło tak jak on tam robi”): odbicie jak szkło banku
+            // w Mieście Mistrzów — kierunek odbity: wysoko niebo (jasny horyzont → błękit w zenicie), przy poziomie pas
+            // kamienic naprzeciwko, niżej ulica; Fresnel szyby zespolonej (F0 0,06), każda szyba minimalnie inna (stare okna
+            // nie są w jednej płaszczyźnie); w nocy (słońce zgaszone) odbicie gaśnie, zostaje pokój
+            float3 Rr = reflect(V, N); float hy = Rr.y;
+            float3 niebo = lerp(float3(.80, .85, .91), float3(.34, .50, .78), saturate(hy * 1.4));
+            float3 kam = float3(.44, .41, .37) * (.85 + .3 * frac(id * 31.7)), ul = float3(.22, .21, .20);
+            float3 env = hy > .12 ? niebo : (hy > -.05 ? lerp(kam, niebo, saturate((hy + .05) / .17)) : lerp(ul, kam, saturate((hy + .4) / .35)));
+            float fres = .06 + .94 * pow(1 - saturate(dot(-V, N)), 5);
+            float dzien = saturate(dot(_LightColor0.rgb, float3(.2126, .7152, .0722)) / 1.2);
+            float odb = saturate(fres * _Odbicie * lerp(.8, 1.2, frac(id * 23.1))) * dzien;
             o.Albedo = _Tint.rgb * .02;
-            o.Emission = col * _RoomLight * _Tint.rgb * (1 - fres * .8);
+            o.Emission = col * _RoomLight * _Tint.rgb * (1 - odb) + env * odb * 1.15;
             o.Smoothness = _Gloss; o.Metallic = 0; o.Alpha = 1;
         }
         ENDCG

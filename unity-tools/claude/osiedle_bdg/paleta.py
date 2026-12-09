@@ -1097,6 +1097,40 @@ P.update({
     "rynna_zeliwo": {"tex": "metal_plate_02", "m": 2.0, "kol": [46, 46, 48], "szorst": .9, "metal": .2},
 })
 
+# 9.12 (właściciel 05:34, Długa 76 ze zdjęcia IMG_3101: „jakie on ma gzymsy… tekstury… szyby… tragedia”): pierwszy budynek
+# 1:1 metodą Miasta Mistrzów (rynek_bdg/dluga76.py). Barwy zmierzone na zdjęciu (elewacja północna w cieniu, sRGB). Każda
+# barwa ≤ średniej skanu (mnożnik nigdy nie rozjaśnia — 9.12): tynk ochra na gładkim white_stucco (wybór właściciela 06:31),
+# sztukateria na white_rough_plaster (lista, „jasne”), granit filarów — jasnoszary beton (concrete_wall_001
+# 147/143/135; zmierzone 154/151/148 — najbliższy jasny skan kamienia), drewno witryn teak_veneer przyciemnione do ciemnego brązu.
+SREDNIE.update({"teak_veneer": [.688, .509, .34], "floor_tiles_06": [.476, .437, .42], "oak_veneer_01": [.632, .494, .343]})
+P.update({
+    # 9.12, 06:31 właściciel (arkusz: 2 — skan z listy 7.12 medieval_wall_01, wyglądał jak marmur; 3 — gładki white_stucco):
+    # „Może być 3” — gładki tynk jak na zdjęciu, upływ czasu z mapy zabrudzeń (brud.py)
+    "d76_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [196, 152, 81], "szorst": 1.0, "brud_uv2": "d76_brud.png"},
+    "d76_tynk_pas": {"tex": "white_stucco", "m": 2.5, "kol": [201, 157, 74], "szorst": 1.0, "brud_uv2": "d76_brud.png"},
+    "d76_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [190, 147, 79], "szorst": 1.0},
+    "d76_sztukateria": {"tex": "white_rough_plaster", "m": 1.5, "kol": [176, 170, 160], "szorst": .95},
+    "d76_granit": {"tex": "concrete_wall_001", "m": 1.2, "kol": [154, 151, 148], "szorst": .55},
+    "d76_drewno": {"tex": "teak_veneer", "m": 1.0, "kol": [96, 64, 50], "szorst": .45},
+    "d76_pcv": {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .35},
+    "d76_rama_okna": {"tex": "lakier_blacha", "m": 2.5, "kol": [232, 232, 228], "szorst": .4},
+    "d76_roleta": {"tex": "lakier_blacha", "m": .8, "kol": [184, 184, 193], "szorst": .6},
+    "d76_szyba": {"tex": None, "kol": [70, 82, 88], "szorst": .03, "metal": .0, "przezr": .3},
+    "d76_dach": {"tex": "blacha_rabek", "m": 3.6, "kol": [84, 52, 48], "szorst": .55, "metal": .3},
+    "d76_lampa": {"tex": None, "kol": [255, 214, 160], "szorst": .3, "emisja": 2.2},
+    "d76_wn_posadzka": {"tex": "floor_tiles_06", "m": 1.2, "kol": [74, 70, 68], "szorst": .5},
+    "d76_wn_sciana": {"tex": "plaster_grey_04", "m": 2.5, "kol": [118, 102, 88], "szorst": .9},
+    "d76_wn_biala": {"tex": "white_rough_plaster", "m": 2.5, "kol": [182, 180, 174], "szorst": .9},
+    "d76_wn_sufit": {"tex": "white_rough_plaster", "m": 2.5, "kol": [170, 168, 162], "szorst": .95},
+    "d76_blat": {"tex": "dark_wood", "m": 1.0, "kol": [62, 34, 22], "szorst": .4},
+    "d76_menu": {"tex": "lakier_blacha", "m": 1.0, "kol": [34, 34, 34], "szorst": .5},
+    "d76_atm": {"tex": "lakier_blacha", "m": 1.0, "kol": [44, 44, 48], "szorst": .4, "metal": .4},
+    "d76_stolek_zolty": {"tex": "lakier_blacha", "m": 1.0, "kol": [196, 160, 52], "szorst": .35, "metal": .2},
+    "d76_stolek_czerwony": {"tex": "lakier_blacha", "m": 1.0, "kol": [160, 62, 58], "szorst": .35, "metal": .2},
+    "d76_szyld_atm": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d76_szyld_atm.png"},
+    "d76_szyld_asia": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d76_szyld_asia.png"},
+})
+
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
 

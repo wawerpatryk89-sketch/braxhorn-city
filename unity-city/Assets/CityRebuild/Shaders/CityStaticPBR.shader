@@ -47,6 +47,10 @@ Shader "Braxhorn/CityStaticPBR"
         // 16.11 13:57 (właściciel: „linie węższe niż 25 cm — w teksturę, nie w geometrię”): oznakowanie poziome w nawierzchni.
         // Słowo _BRAX_ZNAKI, UV2 (TEXCOORD2): x — w poprzek linii biegnącej wzdłuż X świata (0..1 w pasie), y — wzdłuż Z.
         [Toggle(_BRAX_ZNAKI)] _Znaki("Road markings in texture (UV2)", Float) = 0
+        // 9.12 (właściciel: „ma być widać upływ czasu”, Długa 76): mapa zabrudzeń fasady na UV2 (rynek_bdg/brud.py) — mnoży barwę
+        // (zacieki pod parapetami, cokół, pas pod gzymsem); słowo _BRAX_BRUD tylko w materiałach z mapą, reszta bez zmian
+        [Toggle(_BRAX_BRUD)] _Brud("Facade grime multiplier on UV2", Float) = 0
+        _BrudTex("Grime multiplier (sRGB, white = clean)", 2D) = "white" {}
         _ZnakiTex("Line mask across the strip (linear, mipmapped, clamp)", 2D) = "black" {}
         _ZnakiKolor("Road paint colour", Color) = (.86,.86,.82,1)
         _ZnakiSzorstkosc("Road paint roughness", Range(0,1)) = .62
@@ -76,6 +80,7 @@ Shader "Braxhorn/CityStaticPBR"
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
             // 16.11: oznakowanie poziome w teksturze (tylko materiały nawierzchni z liniami — wariant powstaje, gdy go używa materiał)
             #pragma shader_feature_local _ _BRAX_ZNAKI
+            #pragma shader_feature_local _ _BRAX_BRUD
             #include "UnityCG.cginc"
             #include "AutoLight.cginc"
             // 18.11 (nurkowanie): kamera pod lustrem strefy kąpieli — światło w wodzie od kamery (globalne z BraxMiastoNurek; nad wodą nic)
@@ -103,6 +108,9 @@ Shader "Braxhorn/CityStaticPBR"
             // (BraxChampionsSwiatlo / ChampionsPBR 5.12): x mnoży słońce tego shadera, y jego niebo i ziemię tak, żeby dawały dokładnie
             // słońce i otoczenie sceny, którymi świecą wszystkie inne shadery; 0 = nieustawione (jak dawniej, ×1)
             float4 _ChampionsSwiatlo;
+            #ifdef _BRAX_BRUD
+            sampler2D _BrudTex;
+            #endif
             #ifdef _BRAX_ZNAKI
             // maska linii: środek pasa biały (udział = BraxZnakiPoziome.Wypelnienie), brzegi czarne; mipmapy uśredniają ją
             // w oddali do tylu farby, ile linia ma naprawdę — cienka linia nie migocze jak cienki wielokąt
@@ -195,6 +203,9 @@ Shader "Braxhorn/CityStaticPBR"
                 // OPAQUE deliberately ignores texture alpha; MASK keeps its true threshold.
                 clip(lerp(1, alpha - _Cutoff, _AlphaClip));
                 half3 albedo = WorkingColour(baseSample.rgb) * WorkingColour(_Color.rgb) * vertexTint.rgb;
+                #ifdef _BRAX_BRUD
+                albedo *= WorkingColour(tex2D(_BrudTex, i.uv.zw).rgb);
+                #endif
                 half znak = 0;
                 #ifdef _BRAX_ZNAKI
                 // dwie próbki 1-wymiarowe (linia wzdłuż X i wzdłuż Z — skrzyżowanie = obie); poza pasem UV2 = 0 → czarny brzeg maski.

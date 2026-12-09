@@ -35,7 +35,21 @@ def materialy(paleta, tex_dir, out_dir):
         tint = d.get("tint") or [c / 255 for c in d.get("kol", [200, 200, 200])]
         tl = [max(0.0, t) ** 2.2 for t in tint]
         if nazwa.startswith("okno") or d.get("okno"):
-            b.inputs["Base Color"].default_value = (.02, .025, .03, 1); b.inputs["Roughness"].default_value = .05; b.inputs["Metallic"].default_value = .6
+            # 9.12: szyba z ciemnym pokojem za nią — dielektryk (odbicie z Fresnela jak szkło), nie metaliczne lustro
+            b.inputs["Base Color"].default_value = (.035, .033, .03, 1); b.inputs["Roughness"].default_value = .03; b.inputs["Metallic"].default_value = 0
+            return m
+        if d.get("przezr"):
+            # 9.12: szkło przezroczyste (witryny): cienka szyba — przezroczystość z odcieniem + połysk z Fresnela (IOR 1,5)
+            out = N["Material Output"]; N.remove(b)
+            tr = N.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (*[min(1, .86 + .14 * t) for t in tl], 1)
+            gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = float(d.get("szorst", .03))
+            # Fresnel (Schlick, F0 = 0,04) z „Facing” — bez całkowitego odbicia wewnętrznego, gdy ściana trafi tyłem
+            lw = N.new("ShaderNodeLayerWeight"); p5 = N.new("ShaderNodeMath"); p5.operation = "POWER"; p5.inputs[1].default_value = 5.0
+            L.new(lw.outputs["Facing"], p5.inputs[0])
+            fr = N.new("ShaderNodeMath"); fr.operation = "MULTIPLY_ADD"; fr.inputs[1].default_value = .96; fr.inputs[2].default_value = .04
+            L.new(p5.outputs["Value"], fr.inputs[0])
+            mx = N.new("ShaderNodeMixShader"); L.new(fr.outputs["Value"], mx.inputs["Fac"])
+            L.new(tr.outputs["BSDF"], mx.inputs[1]); L.new(gl.outputs["BSDF"], mx.inputs[2]); L.new(mx.outputs["Shader"], out.inputs["Surface"])
             return m
         nakl = d.get("nakl") or d.get("alfa")
         if nakl and os.path.exists(os.path.join(out_dir, nakl)):
@@ -62,6 +76,16 @@ def materialy(paleta, tex_dir, out_dir):
             mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs["Factor"].default_value = 1.0
             L.new(im.outputs["Color"], mix.inputs["A"]); mix.inputs["B"].default_value = (*tl, 1)
             L.new(mix.outputs["Result"], b.inputs["Base Color"])
+            br = d.get("brud_uv2")
+            if br and os.path.exists(os.path.join(out_dir, br)):
+                # 9.12: upływ czasu — mapa zabrudzeń fasady (brud.py) na UV2 mnoży barwę jak w grze (_BRAX_BRUD)
+                uv2 = N.new("ShaderNodeUVMap"); uv2.uv_map = "UVMap.001"
+                fl = N.new("ShaderNodeMapping"); fl.inputs["Scale"].default_value = (1, -1, 1); fl.inputs["Location"].default_value = (0, 1, 0)
+                imb = N.new("ShaderNodeTexImage"); imb.image = obraz(os.path.join(out_dir, br), True); imb.extension = "EXTEND"
+                L.new(uv2.outputs["UV"], fl.inputs["Vector"]); L.new(fl.outputs["Vector"], imb.inputs["Vector"])
+                mb = N.new("ShaderNodeMix"); mb.data_type = "RGBA"; mb.blend_type = "MULTIPLY"; mb.inputs["Factor"].default_value = 1.0
+                L.new(mix.outputs["Result"], mb.inputs["A"]); L.new(imb.outputs["Color"], mb.inputs["B"])
+                L.new(mb.outputs["Result"], b.inputs["Base Color"])
             nor = obraz(os.path.join(tex_dir, tex + "_nor.jpg"), False)
             if nor:
                 imn = N.new("ShaderNodeTexImage"); imn.image = nor; L.new(mp.outputs["Vector"], imn.inputs["Vector"])
@@ -116,10 +140,12 @@ def main():
     sl = bpy.data.lights.new("slonce", "SUN"); sl.energy = 4.0; sl.angle = math.radians(1.2)
     so = bpy.data.objects.new("slonce", sl); sc.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(215))
     sc.render.engine = "CYCLES"; sc.cycles.samples = probki; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True
-    sc.cycles.max_bounces = 6; sc.render.resolution_x, sc.render.resolution_y = 1280, 720; sc.render.image_settings.file_format = "JPEG"
+    sc.cycles.max_bounces = 6; sc.render.resolution_x, sc.render.resolution_y = (int(x) for x in os.environ.get("ROZDZIELCZOSC", "1280x720").split("x")); sc.render.image_settings.file_format = "JPEG"
     sc.render.image_settings.quality = 90
-    try: sc.view_settings.view_transform = "AgX"
-    except Exception: pass
+    # 9.12: tonowanie jak u wykonawcy Miasta Mistrzów — Khronos PBR Neutral (AgX odbarwia nasycone barwy: złoto, ochra)
+    for vt in ("Khronos PBR Neutral", "AgX"):
+        try: sc.view_settings.view_transform = vt; break
+        except Exception: pass
     cam = bpy.data.cameras.new("kamera"); co = bpy.data.objects.new("kamera", cam); sc.collection.objects.link(co); sc.camera = co
     for plik, oko, cel, mm in ujecia:
         e = Vector((oko[0], oko[2], oko[1])); c = Vector((cel[0], cel[2], cel[1]))      # generator (x, y, z) → Blender (x, z, y)

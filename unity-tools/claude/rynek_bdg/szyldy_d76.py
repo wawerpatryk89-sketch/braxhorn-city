@@ -1,0 +1,82 @@
+"""MIASTO R1 — obrazy Długiej 76 (zdjęcie IMG_3101): tablice nad witrynami (UV2 kasetonów, dluga76.tablica) i mapa zabrudzeń
+lica d76_brud.png (brud.py, dluga76.mapa_brudu).
+
+  • d76_szyld_atm.png — 3,87 × 0,56 m: lewa część pomarańczowo-czarna z napisem „bitcoin” i znakiem B w kółku, prawa czarna
+    z „ATM” (jak na zdjęciu; sam znak bitcoina jest wolny od praw — bez logotypu operatora);
+  • d76_szyld_asia.png — 3,75 × 0,79 m: czarna tablica, z prawej „ASIAN STREET FOOD” i podpis drobnym pismem (na zdjęciu
+    znak firmowy lokalu z lewej — tu bez znaku firmowego, sama ozdobna kreska).
+400 px na metr, deterministycznie (bez losowości) — uruchamiane przy zmianie, pliki w repo.
+    python3 szyldy_d76.py <katalog>   (domyślnie unity-city/Assets/Source/Claude/Bydgoszcz)
+"""
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+TU = Path(__file__).resolve().parent
+BEBAS = TU.parent / "fonts" / "BebasNeue-Regular.ttf"
+DEJAVU_BI = "/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf"
+PX = 400
+
+
+def _f(sciezka, h):
+    try: return ImageFont.truetype(str(sciezka), h)
+    except OSError: return ImageFont.truetype(str(BEBAS), h)
+
+
+def atm(out):
+    W, H = int(3.87 * PX), int(.56 * PX)
+    im = Image.new("RGB", (W, H), (18, 18, 20)); d = ImageDraw.Draw(im)
+    xp = int(W * .62)
+    # lewa część: ciemnopomarańczowe tło z jaśniejszymi plamami (na zdjęciu grafika w odcieniach pomarańczu i czerni)
+    import random
+    R_ = random.Random(76)
+    d.rectangle([0, 0, xp, H], fill=(120, 52, 10))
+    for _ in range(90):
+        x, y, r = R_.uniform(0, xp), R_.uniform(0, H), R_.uniform(10, 60)
+        c = R_.choice([(236, 120, 24), (200, 84, 12), (60, 26, 8), (250, 150, 40)])
+        d.ellipse([x - r, y - r * .6, x + r, y + r * .6], fill=c)
+    from PIL import ImageFilter
+    im.paste(im.crop((0, 0, xp, H)).filter(ImageFilter.GaussianBlur(9)), (0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle([xp, 0, W, H], fill=(14, 14, 16))
+    d.rectangle([0, 0, W - 1, H - 1], outline=(40, 40, 42), width=6)
+    # znak B w kółku i napis
+    r = int(H * .3); cx, cy = int(H * .5), H // 2
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(247, 147, 26), outline=(255, 255, 255), width=5)
+    fb = _f(BEBAS, int(H * .48)); d.text((cx, cy + 2), "B", font=fb, fill=(255, 255, 255), anchor="mm")
+    ft = _f(DEJAVU_BI, int(H * .5)); d.text((int(H * 1.0), cy), "bitcoin", font=ft, fill=(255, 255, 255), anchor="lm")
+    fa = _f(BEBAS, int(H * .72)); d.text(((xp + W) // 2, cy + 4), "ATM", font=fa, fill=(255, 255, 255), anchor="mm")
+    im.save(out / "d76_szyld_atm.png", optimize=True)
+
+
+def asia(out):
+    W, H = int(3.75 * PX), int(.79 * PX)
+    im = Image.new("RGB", (W, H), (26, 26, 28)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W - 1, H - 1], outline=(70, 70, 72), width=6)
+    # z lewej znak (miska z pałeczkami w kole) zamiast znaku firmowego lokalu
+    cx, cy, r = int(H * .62), H // 2, int(H * .36)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(226, 226, 222), width=8)
+    d.chord([cx - r * .62, cy - r * .35, cx + r * .62, cy + r * .62], 0, 180, fill=(226, 226, 222))
+    d.line([(cx - r * .1, cy - r * .1), (cx + r * .55, cy - r * .75)], fill=(226, 226, 222), width=9)
+    d.line([(cx + r * .08, cy - r * .1), (cx + r * .72, cy - r * .62)], fill=(226, 226, 222), width=9)
+    fz = _f(BEBAS, int(H * .2)); d.text((int(H * 1.1), cy), "WOK · RAMEN · BAO", font=fz, fill=(226, 226, 222), anchor="lm")
+    f1 = _f(BEBAS, int(H * .34)); f2 = _f(BEBAS, int(H * .2))
+    x = int(W * .74)
+    d.text((x, int(H * .3)), "ASIAN", font=f1, fill=(240, 240, 236), anchor="mm")
+    d.text((x, int(H * .58)), "STREET FOOD", font=f1, fill=(240, 240, 236), anchor="mm")
+    d.text((x, int(H * .84)), "BAR · KUCHNIA AZJATYCKA", font=f2, fill=(200, 200, 196), anchor="mm")
+    im.save(out / "d76_szyld_asia.png", optimize=True)
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else TU.parents[2] / "unity-city" / "Assets" / "Source" / "Claude" / "Bydgoszcz"
+    out.mkdir(parents=True, exist_ok=True); atm(out); asia(out)
+    # mapa zabrudzeń lica (brud.py): długość lica z obrysu OSM
+    import math as _m
+    import sys as _s
+    _s.path[:0] = [str(TU), str(TU.parent / "osiedle_bdg")]
+    import dluga76 as D76
+    (a, b) = D76.FRONT
+    D76.mapa_brudu(_m.hypot(b[0] - a[0], b[1] - a[1])).zapisz(out / "d76_brud.png")
+    print("tablice i mapa zabrudzeń Długiej 76 →", out)

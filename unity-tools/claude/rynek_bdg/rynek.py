@@ -1277,6 +1277,22 @@ def main(out):
             dd["i"] += [b0 + q for q in c["i"]]
         for k_ in PN_BRYLY: opis["polnoc_" + k_.lower()] = {"nazwa": "Stary Rynek — pierzeja północna " + k_, "kond": 0, "zrodlo": "1:1 wg IMG_2771–2791 (1.12)"}
         PN_STREFA[0] = PN.strefa(); PL_STREFA.append(PN_STREFA[0])
+    # 9.12 (właściciel 05:34, IMG_3101: „zobacz ten żółty budynek… gzymsy… tekstury… szyby”): Długa 76 1:1 metodą Miasta
+    # Mistrzów (dluga76.py) — gzymsy z przekroju, ryzalit ze szczytem, pilastry z głowicami, sztukateria, okna z ramami, witryny
+    # z przezroczystą szybą i wnętrzami
+    import dluga76 as D76
+    D76_BRYLY = {}
+    d76 = next((b for b in budynki if b["osm"] == D76.OSM and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)), None)
+    if d76 is not None:
+        sas76 = unary_union([b["poly"] for b in budynki if b["osm"] != D76.OSM and b["poly"].distance(d76["poly"]) < .5])
+        S76 = Siatka(); D76.zbuduj(S76, d76["poly"], sas76 if not sas76.is_empty else None)
+        budynki = [b for b in budynki if b["osm"] != D76.OSM]
+        D76_BRYLY["D76"] = d76["poly"]                        # obrys zostaje w przeszkodach (trawa, latarnie, drzewa, ściany sąsiadów)
+        for (g, m), c in S76.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        opis["dluga76"] = {"nazwa": "Długa 76 (narożnik z Podwalem)", "kond": 3, "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga76.py)"}
     # 1.12 (właściciel 22:00, IMG_2798–2825): blok z marketem na rogu Rynku i Mostowej (relacja OSM — dotąd puste miejsce)
     # i ul. Mostowa po obu stronach do Grodzkiej (mostowa.py)
     import mostowa as MO
@@ -1359,6 +1375,7 @@ def main(out):
     for i, b in enumerate(budynki):
         sp = spec(b, R_)
         sas = [budynki[j]["poly"] for j in drzewo.query(b["poly"].buffer(1.2)) if j != i]
+        sas += [q for q in D76_BRYLY.values() if q.distance(b["poly"]) < 1.2]   # 9.12: Długa 76 (dluga76.py) — sąsiad 74 ze ślepą ścianą
         sp["slepe"] = prep(unary_union(sas).buffer(.15)) if sas else None      # ściany przy sąsiedzie (pierzeja) — ślepe
         sp["ulica_geom"] = PUBL; sp["okno_lekkie"] = True
         S = ogolny.zbuduj(b["poly"], sp, "k%d" % i)
@@ -1381,7 +1398,7 @@ def main(out):
             dd = D._c(g, m); b0 = len(dd["v"])
             for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
             dd["i"] += [b0 + q for q in c["i"]]
-    bud = unary_union([b["poly"] for b in budynki] + list(PW_BRYLY.values()) + list(PL_BRYLY.values()) + list(PZ_BRYLY.values()) + list(PN_BRYLY.values()) + list(MO_BRYLY.values()) + list(PT_BRYLY.values()) + list(SPO_BRYLY.values()) + list(GB_BRYLY.values()) + [q for k, q in wlasne.items() if k not in (zabytki.OSM_BARKA, zabytki.OSM_AMFITEATR, "pomost_opery")] + [Q.buffer(.3) for Q in OBCE])
+    bud = unary_union([b["poly"] for b in budynki] + list(PW_BRYLY.values()) + list(PL_BRYLY.values()) + list(PZ_BRYLY.values()) + list(PN_BRYLY.values()) + list(MO_BRYLY.values()) + list(PT_BRYLY.values()) + list(SPO_BRYLY.values()) + list(GB_BRYLY.values()) + list(D76_BRYLY.values()) + [q for k, q in wlasne.items() if k not in (zabytki.OSM_BARKA, zabytki.OSM_AMFITEATR, "pomost_opery")] + [Q.buffer(.3) for Q in OBCE])
     def _dolacz(Sx):
         for (g, m), c in Sx.dane().items():
             dd = D._c(g, m); b0 = len(dd["v"])
@@ -1433,7 +1450,7 @@ def main(out):
     if GB_BRYLY:                                                   # 2.12: pomost, schody i placyk przy Nowych Spichrzach bez ogródków i donic
         PLAC_ = PLAC_.difference(GB.strefa_bez_detali()); CHOD_ = CHOD_.difference(GB.strefa_bez_detali())
     import rybi_rynek_2023 as RR23_
-    Dt, pola_d, punkty = detale(d, budynki + [{"poly": q, "osm": "pierzeja_" + k, "nazwa": "pierzeja"} for k, q in sorted(PW_BRYLY.items())] + [{"poly": q, "osm": "pierzeja_" + k} for k, q in sorted(PL_BRYLY.items()) if k != "Z1"] + [{"poly": q, "osm": "zachod_" + k} for k, q in sorted(PZ_BRYLY.items())] + [{"poly": q, "osm": "polnoc_" + k} for k, q in sorted(PN_BRYLY.items())] + [{"poly": q, "osm": "mostowa_" + k} for k, q in sorted(MO_BRYLY.items())] + [{"poly": q, "osm": "teatralny_" + k} for k, q in sorted(PT_BRYLY.items())] + [{"poly": q, "osm": "stary_port_" + k} for k, q in sorted(SPO_BRYLY.items())] + [{"poly": q, "osm": "grodzka_brzeg_" + k} for k, q in sorted(GB_BRYLY.items())], PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud)
+    Dt, pola_d, punkty = detale(d, budynki + [{"poly": q, "osm": "pierzeja_" + k, "nazwa": "pierzeja"} for k, q in sorted(PW_BRYLY.items())] + [{"poly": q, "osm": "pierzeja_" + k} for k, q in sorted(PL_BRYLY.items()) if k != "Z1"] + [{"poly": q, "osm": "zachod_" + k} for k, q in sorted(PZ_BRYLY.items())] + [{"poly": q, "osm": "polnoc_" + k} for k, q in sorted(PN_BRYLY.items())] + [{"poly": q, "osm": "mostowa_" + k} for k, q in sorted(MO_BRYLY.items())] + [{"poly": q, "osm": "teatralny_" + k} for k, q in sorted(PT_BRYLY.items())] + [{"poly": q, "osm": "stary_port_" + k} for k, q in sorted(SPO_BRYLY.items())] + [{"poly": q, "osm": "grodzka_brzeg_" + k} for k, q in sorted(GB_BRYLY.items())] + [{"poly": q, "osm": "dluga76"} for q in D76_BRYLY.values()], PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud)
     if muzyka: punkty["muzyka"] = muzyka
     punkty["drzewa"] = list(punkty.get("drzewa", [])) + MO_DRZEWA + PZ_SADZONKI
     # 2.12 (IMG_2866, 2872–2873): cis przy trybunach Spichlernej i płacząca wierzba na skarpie przy moście od Placu Teatralnego

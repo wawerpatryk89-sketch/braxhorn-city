@@ -61,7 +61,7 @@ public static class BraxBydgoszcz
     static float K => BraxClaudeOsiedle.K;
     static string Out => BraxRegion.Out + "/Bydgoszcz";
 
-    [Serializable] class Mat { public string tex; public float m; public float[] kol; public float[] tint; public float szorst; public float metal; public string nakl; public string alfa; public bool okno; public string gra; public string woda; public float emisja; public float przezr; }
+    [Serializable] class Mat { public string tex; public float m; public float[] kol; public float[] tint; public float szorst; public float metal; public string nakl; public string alfa; public bool okno; public string gra; public string woda; public float emisja; public float przezr; public string brud_uv2; }
 
     static string Sciezka(string plik = Plik)
     {
@@ -143,6 +143,10 @@ public static class BraxBydgoszcz
             m = new Material(sh) { name = "Bydgoszcz: okno " + klucz };
             m.SetTexture("_Rooms", atlas); m.SetFloat("_Meble", meble ? 1f : 0f);
             m.SetFloat("_CellW", (meble ? 2.6f : 1.8f) * K); m.SetFloat("_CellH", 2.7f * K); m.SetFloat("_Depth", 3.6f * K);
+            // 9.12 (właściciel 05:34 przy Długiej 76: „szyby… tragedia”; na zdjęciu okna to ciemne wnętrza z odbiciem nieba,
+            // tylko część z firanką): pokój ciemniejszy (w dzień wnętrze ma kilka–kilkanaście % jasności elewacji), firanki
+            // w co trzecim oknie, zasłony boczne rzadziej — szyba czyta się jak szkło, nie jak biała kratka
+            m.SetFloat("_RoomLight", .24f); m.SetFloat("_Firanki", .36f); m.SetFloat("_Curtains", .45f);
             m.enableInstancing = true;
             BraxZapisAssetu.Utworz(m, Out + "/okno_" + klucz + ".mat");
         }
@@ -206,9 +210,28 @@ public static class BraxBydgoszcz
         // 24.11: świecące diody (balkon z DJ-em na Rynku) — sama emisja, bez światła czasu rzeczywistego; pulsuje BraxPulsSwiatla
         if (d.emisja > 0f) return BraxRegionMeble.Swiecacy(n, C(d.tint), d.emisja);
         // 25.11 (właściciel 15:43, wiata „to nie jest wiata”): szkło wolnostojące (wiaty) przezroczyste — alfa z palety
-        if (d.przezr > 0f && string.IsNullOrEmpty(d.tex)) { var c = C(d.tint); c.a = Mathf.Clamp(d.przezr, .05f, .95f); return BraxRegionMeble.Gladki(n, c, d.szorst, d.metal); }
+        if (d.przezr > 0f && string.IsNullOrEmpty(d.tex))
+        {
+            var c = C(d.tint); c.a = Mathf.Clamp(d.przezr, .05f, .95f);
+            var mg = BraxRegionMeble.Gladki(n, c, d.szorst, d.metal);
+            // 9.12 (właściciel 06:32: „żeby odbijały światło tak jak on tam robi”): szkło jak w banku Miasta Mistrzów —
+            // odbicie nieba 0,6 (Fresnel w CityStaticPBR), szyby gładkie
+            if (mg && mg.HasProperty("_ReflectionStrength")) { mg.SetFloat("_ReflectionStrength", .6f); EditorUtility.SetDirty(mg); }
+            return mg;
+        }
         if (!string.IsNullOrEmpty(d.tex))
-            return BraxRegionMeble.Tex(n, d.m, C(d.tint), d.szorst, d.tex);
+        {
+            var mt = BraxRegionMeble.Tex(n, d.m, C(d.tint), d.szorst, d.tex);
+            // 9.12 (właściciel: „ma być widać upływ czasu”; Długa 76): mapa zabrudzeń fasady na UV2 (rynek_bdg/brud.py) — mnoży barwę
+            // skanu w shaderze (słowo _BRAX_BRUD); bez pliku: czysty skan + DO POPRAWKI w logu
+            if (mt && !string.IsNullOrEmpty(d.brud_uv2))
+            {
+                var tb = Obraz(Naklejki + d.brud_uv2);
+                if (tb) { mt.SetTexture("_BrudTex", tb); mt.SetFloat("_Brud", 1f); mt.EnableKeyword("_BRAX_BRUD"); EditorUtility.SetDirty(mt); }
+                else BraxRegion.Note("Bydgoszcz: DO POPRAWKI — brak mapy zabrudzeń " + Naklejki + d.brud_uv2 + " dla „" + nazwa + "” (czysty skan)");
+            }
+            return mt;
+        }
         return BraxRegionMeble.Gladki(n, C(d.tint), d.szorst, d.metal);
     }
 
