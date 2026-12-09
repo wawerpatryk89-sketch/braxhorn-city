@@ -1023,17 +1023,117 @@
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 63922,
+  "jezdnie": 63522,
   "parkingi": 28767,
-  "chodniki": 64452,
-  "trawa": 205519,
+  "chodniki": 64673,
+  "trawa": 205400,
   "boiska": 15958,
   "place_zabaw": 2272,
-  "krawezniki": 3691,
+  "krawezniki": 3747,
   "boiska_asfalt": 720
  },
  "drzew": 1058,
- "latarni": 360,
+ "latarni": 357,
+ "zakonczenia": [
+  [
+   "w217962109",
+   "Łużycka",
+   "zawrotka",
+   -278.2,
+   -254.0
+  ],
+  [
+   "w550301682",
+   null,
+   "zawrotka",
+   -333.3,
+   -254.0
+  ],
+  [
+   "w46237435",
+   "Mieczysława Karłowicza",
+   "wylot zdjęty do skrzyżowania",
+   -430.0,
+   -242.4
+  ],
+  [
+   "w185502231",
+   null,
+   "zawrotka",
+   -430.0,
+   -130.6
+  ],
+  [
+   "w394450373",
+   null,
+   "koniec zaokrąglony",
+   -430.0,
+   -103.9
+  ],
+  [
+   "w394450373",
+   null,
+   "wylot zdjęty do skrzyżowania",
+   -485.4,
+   -64.0
+  ],
+  [
+   "w384424817",
+   null,
+   "wylot zdjęty do skrzyżowania",
+   -739.8,
+   -64.0
+  ],
+  [
+   "w368156000",
+   "Stanisława Moniuszki",
+   "zawrotka",
+   -768.0,
+   -39.3
+  ],
+  [
+   "w132978553",
+   "Ryszarda Berwińskiego",
+   "zawrotka",
+   -768.0,
+   172.7
+  ],
+  [
+   "w132978552",
+   "Ryszarda Berwińskiego",
+   "koniec odsunięty od granicy",
+   -768.0,
+   194.5
+  ],
+  [
+   "w167798666",
+   null,
+   "koniec odsunięty od granicy",
+   -768.0,
+   275.2
+  ],
+  [
+   "w46237445",
+   "Sportowa",
+   "wylot zdjęty do skrzyżowania",
+   -762.7,
+   318.0
+  ],
+  [
+   "w377200480",
+   null,
+   "zawrotka",
+   160.6,
+   300.0
+  ],
+  [
+   "w125674903",
+   "Rondo Skrzetuskie",
+   "zawrotka",
+   228.0,
+   130.3
+  ]
+ ],
  "wyposazenie": {
   "przystanki": 3,
   "sygnalizacje": 10,
@@ -1047,7 +1147,7 @@
   "slupki": 3,
   "ploty_szpital": 15,
   "wiaty_smietnikowe": 1,
-  "latarnie": 361,
+  "latarnie": 358,
   "pojemniki_odziez": 2,
   "murek_cegla_p8": 5,
   "zywoplot_p8": 5,
@@ -1075,5 +1175,5 @@
   "krzewy_24": 1,
   "paliki": 59
  },
- "trojkatow": 1472084
+ "trojkatow": 1473905
 }

@@ -132,28 +132,65 @@ def zaokraglij(J, r=PROMIEN, maks=18.0):
     return unary_union([J] + kliny) if kliny else J
 
 
+JEZDNE = ("primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link", "residential", "living_street",
+          "unclassified", "service")
+KROTKI_WYLOT = {True: 0.0, False: 15.0}    # wylot lokalny krótszy niż 15 m od skrzyżowania jest zdjęty; główna — zawrotka
 GLOWNE_KL = ("primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link")
 ZAWROTKA_R = 6.0        # promień zawrotki na końcu ulicy przy granicy (m): auto zawraca bez cofania
 ODSUNIECIE = 1.5        # zawrotka kończy się tyle przed granicą okna (płot granicy, szew z osiedlem)
 
 
-def zakoncz(J, okno, ulice, y_szew, konce_osiedla, bud, woda=None):
+def _wylot(m, w, u, ln, linie, okno, maks):
+    """Pas jezdni krótkiego wylotu: od skrzyżowania (oś ulicy bliżej niż szer./2 + 7 m od osi innej ulicy) wzdłuż osi ulicy
+    do granicy i 3 m za nią; None, gdy skrzyżowanie jest dalej niż maks (m) albo ulica nie ma skrzyżowania."""
+    from shapely.ops import substring
+    inne = unary_union([l for u2, l in linie if u2 is not u and u2.get("klasa") in JEZDNE])
+    if inne.is_empty: return None
+    s_m = ln.project(m)
+    a_, b_ = ln.interpolate(max(0.0, s_m - 5.0)), ln.interpolate(min(ln.length, s_m + 5.0))
+    kier = 1.0 if okno.exterior.distance(b_) > okno.exterior.distance(a_) and okno.contains(b_) else -1.0
+    for d in np.arange(1.0, maks + 1.0, 1.0):
+        s = s_m + kier * d
+        if s < 0 or s > ln.length: return None
+        if inne.distance(ln.interpolate(s)) < w / 2 + 7.0:
+            s_out = s_m - kier * 3.0
+            g = substring(ln, min(s, s_out), max(s, s_out)) if 0 <= s_out <= ln.length else substring(ln, min(s, s_m), max(s, s_m))
+            if g.length < .5: return None
+            return g.buffer(w / 2 + 1.0, cap_style=2, join_style=2)
+    return None
+
+
+def w_kon(g):
+    return g.length
+
+
+def zakoncz(J, okno, ulice, y_szew, konce_osiedla, bud, woda=None, glowne=False, pomin=None):
     """9.12 (właściciel 20:12: „nie może być tak, że idzie droga prosto i płot, i koniec… musi być za zakręt, dalej, albo
-    pętla”): koniec ulicy lokalnej na granicy okna Starówki (płot granicy albo szew z osiedlem bez drogi po drugiej stronie)
-    dostaje zawrotkę — okrągły plac R 6 m kończący się 1,5 m przed granicą, z chodnikiem dookoła (CHOD z bufora jezdni).
-    Gdy budynki nie zostawiają miejsca na zawrotkę, jezdnia kończy się zaokrąglona 2 m przed granicą (nie wchodzi w płot).
-    Ulice główne (tory, wyloty miasta) i końce, które na szwie przechodzą w drogę osiedla (±12 m), zostają bez zmian.
-    Zwraca (jezdnia, [(osm, zawrotka)], raport)."""
+    pętla”): koniec ulicy na granicy okna (płot granicy albo szew bez drogi po drugiej stronie):
+    • ulica lokalna — zawrotka R 6 m kończąca się 1,5 m przed granicą, chodnik dookoła (CHOD z bufora jezdni); gdy budynki
+      nie zostawiają miejsca, jezdnia kończy się zaokrąglona 2 m przed granicą;
+    • krótki wylot ulicy lokalnej (skrzyżowanie ≤ 15 m od granicy) jest zdjęty do skrzyżowania;
+    • ulica główna (glowne=True) dłuższa — zawrotka dopasowana do szerokości (R = szer./2 + 2,5 m).
+    Bez zmian: ulica biegnąca wzdłuż granicy, koniec przechodzący na szwie w drogę sąsiada (±12 m) i końce w strefie pomin.
+    Zwraca (jezdnia, [(osm, zawrotka)], raport, pasy usunięte za zawrotkami — do przycięcia szyn)."""
     from shapely.ops import nearest_points
     wew = okno.buffer(-3.0)
-    linie = [(u, LineString(u["linia"])) for u in ulice if len(u["linia"]) > 1]
+    linie = [(u, LineString(u["linia"])) for u in ulice if len(u["linia"]) > 1 and u.get("klasa") != "tory_tram"]
     cut = J.buffer(.01).intersection(okno.boundary)
     dodaj, usun, zaw, raport = [], [], [], []
     for g in getattr(cut, "geoms", [cut]):
         if g.length < 2.5 or g.length > 20.0: continue          # dłuższy styk = ulica wzdłuż granicy, nie ślepy koniec
         m = g.centroid
+        if pomin is not None and pomin.contains(m): continue
         u, ln = min(linie, key=lambda x: x[1].distance(m))
-        if u["klasa"] in GLOWNE_KL: continue
+        glowna = u["klasa"] in GLOWNE_KL
+        if glowna and not glowne: continue
+        # prawdziwy koniec: oś ulicy wychodzi za granicę albo kończy się przy niej; jezdnia, która tylko muska granicę
+        # (ulica biegnie dalej wzdłuż płotu), nie dostaje zawrotki
+        za_ = ln.difference(okno)
+        wychodzi = (not za_.is_empty) and za_.distance(m) < w_kon(g) / 2 + 3.0
+        konczy = min(Point(ln.coords[0]).distance(m), Point(ln.coords[-1]).distance(m)) < w_kon(g) / 2 + 4.0
+        if not (wychodzi or konczy): continue
         szew = abs(m.y - y_szew) < 1.0
         if szew and any(abs(m.x - x) < 12.0 for x in konce_osiedla): continue
         q = nearest_points(wew.exterior, m)[0]
@@ -162,11 +199,24 @@ def zakoncz(J, okno, ulice, y_szew, konce_osiedla, bud, woda=None):
         t_ = np.array([p2.x - p1.x, p2.y - p1.y]); t_ = t_ / (np.linalg.norm(t_) or 1.0)
         if abs(float(np.dot(t_, o))) < .55: continue            # ulica biegnie wzdłuż granicy (tylko ją muska) — bez zawrotki
         w = g.length
-        c = np.array([m.x, m.y]) - o * (ZAWROTKA_R + ODSUNIECIE)
-        n_ = np.array([-o[1], o[0]]); b_ = w / 2 + 3.0
-        pas = Polygon([tuple(c + n_ * b_), tuple(c + n_ * b_ + o * (ZAWROTKA_R + ODSUNIECIE + 2)),
-                       tuple(c - n_ * b_ + o * (ZAWROTKA_R + ODSUNIECIE + 2)), tuple(c - n_ * b_)])
-        kolo = Point(tuple(c)).buffer(ZAWROTKA_R, 24)
+        n_ = np.array([-o[1], o[0]])
+        pas_w = _wylot(m, w, u, ln, linie, okno, KROTKI_WYLOT[glowna])
+        if pas_w is not None:                                    # krótki wylot za skrzyżowaniem — zdjęty do skrzyżowania
+            reszta = J.difference(pas_w).intersection(okno.boundary.buffer(2.0)).intersection(m.buffer(w / 2 + 2.0))
+            if reszta.area < 1.0:                                # czysto: przy granicy nie zostaje kawałek jezdni
+                usun.append(pas_w); raport.append((u["osm"], u.get("nazwa"), "wylot zdjęty do skrzyżowania", round(m.x, 1), round(m.y, 1)))
+                continue
+        R = max(ZAWROTKA_R, w / 2 + 2.5) if glowna else ZAWROTKA_R
+        c = np.array([m.x, m.y]) - o * (R + ODSUNIECIE)
+        b_ = w / 2 + 3.0
+        pas = Polygon([tuple(c + n_ * b_), tuple(c + n_ * b_ + o * (R + ODSUNIECIE + 2)),
+                       tuple(c - n_ * b_ + o * (R + ODSUNIECIE + 2)), tuple(c - n_ * b_)])
+        kolo = Point(tuple(c)).buffer(R, 24)
+        if J.intersection(kolo).difference(ln.buffer(w / 2 + .5, cap_style=2)).area > .25 * kolo.area:
+            # zawrotka wypadłaby na jezdni biegnącej obok (ulica wzdłuż płotu, krótki wylot) — tylko odsunięcie od granicy
+            usun.append(J.intersection(okno.boundary.buffer(2.0)).intersection(m.buffer(w / 2 + 3.0)))
+            raport.append((u["osm"], u.get("nazwa"), "koniec odsunięty od granicy", round(m.x, 1), round(m.y, 1)))
+            continue
         wolne = kolo.difference(bud.buffer(.6))
         if woda is not None: wolne = wolne.difference(woda)
         if wolne.area >= .7 * kolo.area:
@@ -178,7 +228,8 @@ def zakoncz(J, okno, ulice, y_szew, konce_osiedla, bud, woda=None):
             leb = Point(tuple(c2)).buffer(w / 2, 16).intersection(J.buffer(.05))
             usun.append(pas2.difference(leb)); dodaj.append(leb.intersection(pas2)); zaw.append((u["osm"], leb))
             raport.append((u["osm"], u.get("nazwa"), "koniec zaokrąglony", round(m.x, 1), round(m.y, 1)))
-    if not usun: return J, zaw, raport
-    J2 = J.difference(unary_union(usun)).union(unary_union(dodaj)).difference(bud)
+    if not usun: return J, zaw, raport, Polygon()
+    pasy = unary_union(usun)
+    J2 = J.difference(pasy).union(unary_union(dodaj)).difference(bud)
     if woda is not None: J2 = J2.difference(woda)
-    return J2.intersection(okno).buffer(0), zaw, raport
+    return J2.intersection(okno).buffer(0), zaw, raport, pasy

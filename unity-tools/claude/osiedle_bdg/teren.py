@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
-from shapely.geometry import Polygon, MultiPolygon, LineString, box
+from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,6 +35,7 @@ GLOWNE = ("primary", "secondary", "tertiary")   # Skłodowskiej-Curie w OSM = te
 SZER = {"primary": 7.4, "secondary": 7.0, "tertiary": 7.0, "tertiary_link": 5.0, "residential": 5.5, "service": 5.4,
         "unclassified": 5.4}
 SZER_DAWNA = {"service": 4.6, "unclassified": 5.0}
+ZAKONCZENIA = []          # 9.12: raport zawrotek na granicy osiedla (drogi_korytarz.zakoncz)
 SZER_MIN_DWA = 5.4
 SZER_PIESZE = {"footway": 2.0, "path": 1.6, "pedestrian": 3.0, "steps": 2.0, "cycleway": 2.0}
 # wycinek osiedla w metrach: z główną ulicą do ronda i szpitalem (23.11, 16:23). 19:55 (podłączenie do miasta): na południe
@@ -242,6 +243,19 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     J_ = unary_union(jezdnie)
     kliny_ = zaokraglij(J_).difference(J_).difference(SCIANY)
     JEZ = unary_union([J_, kliny_]).difference(alejki).intersection(OKNO)
+    # 9.12 (właściciel 20:12: „nie może być, że droga idzie prosto i płot”): końce dróg na granicy osiedla (płot, las przy
+    # mieście, brzeg morza, granica pasu stadionu) — zawrotki / zdjęte krótkie wyloty jak na Starym Rynku (drogi_korytarz.zakoncz).
+    # Bez zmian: szew ze Starym Rynkiem (łączniki robi rynek.py), wjazdy 1 i 2 z miasta, Zamenhofa przy Alei Północnej, zawrotka
+    # Wyszyńskiego.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "rynek_bdg"))
+    import drogi_korytarz as DK_
+    POMIN_KONCE = unary_union([box(-562.0, 298.5, 100.0, 301.5)] + [Point(x_, z_).buffer(r_) for x_, z_, r_ in
+                               ((11.0, -277.0, 10.0), (-119.0, -273.0, 10.0), (31.0, -277.0, 10.0), (159.0, -254.0, 30.0))])
+    JEZ, zaw_, rap_, _ = DK_.zakoncz(JEZ, OKNO, d["ulice"], -1e9, [], SCIANY, None, glowne=True, pomin=POMIN_KONCE)
+    po_osm = {u_["osm"]: u_ for u_ in d["ulice"] if "osm" in u_}
+    for osm_, g_ in zaw_:
+        if osm_ in po_osm and czy_kostka(po_osm[osm_]): jezdnie_kostka.append(g_)
+    ZAKONCZENIA[:] = rap_
     GLOW = unary_union(glowne).intersection(OKNO)
     PARK = unary_union(parkingi).difference(JEZ).intersection(OKNO)
     POZIOM0 = unary_union([JEZ, PARK])

@@ -121,6 +121,13 @@ def trasa_2d(d, wyspa):
 def dopisz_szyny(d, wyspa):
     """Dopisuje do d['ulice'] linie tory_tram pętli T2 (rysuje je generator z siecią trakcyjną); zwraca trasę 2D."""
     P, przyst, szyny = trasa_2d(d, wyspa)
+    # tory Bernardyńskiej na południe od pętli (do szwu) nie są już potrzebne — pętla jest krańcówką, tor nie wchodzi w szew
+    for u in d["ulice"]:
+        if u.get("klasa") != "tory_tram" or u["osm"] not in ("w651806625", "w920723069"): continue
+        z_ = Z_PETLI if u["osm"] == "w651806625" else Z_ROZJAZDU
+        g_ = LineString(u["linia"]).intersection(box(-1e4, z_ - .05, 1e4, 1e4))
+        g_ = max(getattr(g_, "geoms", [g_]), key=lambda q_: q_.length)
+        if g_.geom_type == "LineString" and g_.length > 1: u["linia"] = [[round(x, 2), round(z, 2)] for x, z in g_.coords]
     for k, q in enumerate(szyny):
         d["ulice"].append({"osm": "t2_petla_%d" % k, "klasa": "tory_tram", "nazwa": "T2 — pętla", "most": None, "warstwa": None,
                            "nawierzchnia": None, "pasy": None, "jednokier": None, "obszar": None, "tory": None,

@@ -2563,12 +2563,12 @@
   }
  },
  "teren": {
-  "jezdnie": 71807,
-  "rynek": 7382,
-  "chodniki": 84174,
-  "trawa": 81180,
+  "jezdnie": 71685,
+  "rynek": 7383,
+  "chodniki": 84133,
+  "trawa": 81323,
   "woda": 33970,
-  "latarnie": 270,
+  "latarnie": 267,
   "lawki": 40,
   "drzewa": 108,
   "slupki": 162,
@@ -2670,7 +2670,7 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2637587,
+ "trojkatow": 2638115,
  "zakonczenia": [
   [
    "w921846407",
@@ -2678,6 +2678,13 @@
    "zawrotka",
    48.2,
    -451.6
+  ],
+  [
+   "w607858200",
+   "Marszałka Ferdynanda Focha",
+   "zawrotka",
+   -420.0,
+   121.6
   ],
   [
    "w748619660",
@@ -2696,28 +2703,28 @@
   [
    "w139881231",
    null,
-   "zawrotka",
+   "wylot zdjęty do skrzyżowania",
    -83.4,
    160.0
   ],
   [
    "w139881232",
    null,
-   "koniec zaokrąglony",
+   "wylot zdjęty do skrzyżowania",
    -48.4,
    160.0
   ],
   [
-   "w1267998973",
-   null,
-   "zawrotka",
+   "w903438529",
+   "Gdańska",
+   "koniec odsunięty od granicy",
    36.9,
    160.0
   ],
   [
    "w660894092",
    null,
-   "zawrotka",
+   "koniec odsunięty od granicy",
    160.0,
    31.4
   ],
@@ -2731,30 +2738,51 @@
   [
    "w128231559",
    null,
-   "zawrotka",
+   "wylot zdjęty do skrzyżowania",
    295.7,
    -30.0
   ],
   [
-   "w128237558",
-   null,
-   "koniec zaokrąglony",
-   338.9,
+   "w531980270",
+   "3 Maja",
+   "zawrotka",
+   368.7,
    -30.0
+  ],
+  [
+   "w154504420",
+   "Jagiellońska",
+   "zawrotka",
+   377.0,
+   -88.1
+  ],
+  [
+   "w154504410",
+   "Jagiellońska",
+   "zawrotka",
+   377.0,
+   -125.6
   ],
   [
    "w165911490",
    null,
-   "zawrotka",
+   "wylot zdjęty do skrzyżowania",
    315.2,
    -250.0
   ],
   [
    "w165904144",
    null,
-   "zawrotka",
+   "wylot zdjęty do skrzyżowania",
    240.0,
    -365.8
+  ],
+  [
+   "w698232906",
+   "Bernardyńska",
+   "zawrotka",
+   179.7,
+   -451.6
   ]
  ]
 }

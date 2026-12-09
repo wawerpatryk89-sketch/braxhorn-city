@@ -6,6 +6,7 @@ i napisu (północ) — ze zdjęć właściciela: 28a (IMG szczyt od Leclerca), 
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -1060,6 +1061,8 @@ if __name__ == "__main__":
     opis["budki"] = budki_market(d, D)
     pkt_osm, _ = wyposazenie.osm()
     T, pola, G = teren.zbuduj(d, MODELE, PRZEDPOLA, boiska_asfalt(d), wyposazenie.zebry(pkt_osm, d["ulice"], teren.SZER), las=las_poly())
+    if os.environ.get("DUMP_TEREN"):                          # 9.12: plan nawierzchni do przeglądu dróg (jak rynek.py)
+        import pickle; pickle.dump({k_: G[k_] for k_ in ("JEZ", "PARK", "CHOD", "TRAWA", "bud")} | {"ulice": d["ulice"]}, open(os.environ["DUMP_TEREN"], "wb"))
     przenies(T, D, "teren", 0.0, 0.0, 0.0)
     drzewa, latarnie = teren.punkty(d, G)
     if BEZ_DRZEW:
@@ -1069,6 +1072,7 @@ if __name__ == "__main__":
     drzewa += [[round(float(x_), 2), round(float(z_), 2), r_] for (x_, z_, r_) in ZIELEN_EXTRA]      # 30.11: zieleń przy nr 24 (o150, o151)
     # 25.11 (właściciel 15:16: „chodniki zarośnięte”): trawa 3D 30 cm od krawędzi chodników, jezdni i obrzeży — kępy nie wchodzą na kostkę
     opis["teren"] = pola; opis["drzew"] = len(drzewa); opis["latarni"] = len(latarnie)
+    opis["zakonczenia"] = [list(z_) for z_ in teren.ZAKONCZENIA]          # 9.12: zawrotki na granicy osiedla
     # 30.11 (IMG_2148 z 10.2025): wiata przystanku przed marketem stoi na kostce na wschód od kiosku-baru, za asfaltowym
     # pasem, tyłem do parkingu — nie przy krawężniku przed burgerami (tam na IMG_2192 jej nie ma)
     B0_, ts_, ns_ = rzad_budek(d)

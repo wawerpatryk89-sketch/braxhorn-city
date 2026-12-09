@@ -154,6 +154,7 @@ def wyspa_ronda(d):
 LACZNIKI = []
 KONCE_OSIEDLA = []      # 9.12: x końców dróg osiedla na szwie (osiedle_przy_szwie) — tam ulica Starówki przechodzi w osiedle
 ZAKONCZENIA = []        # 9.12: raport zawrotek na granicy (DK.zakoncz)
+PASY_ZAKONCZEN = [None]  # 9.12: jezdnia zdjęta za zawrotkami i z krótkich wylotów — szyny OSM tam nie wchodzą
 
 
 def woda(d, okno=None):
@@ -527,7 +528,8 @@ def teren(d, bud, W):
     # łuki krawężników na narożach skrzyżowań (17:49: „drogi zamiast zaokrąglone są kwadratowe”); jezdnia nigdy w domu
     JEZ = DK.zaokraglij(unary_union(jezd)).intersection(OKNO).difference(W).difference(bud)
     # 9.12 (właściciel 20:12: „droga prosto i płot, i koniec” — nie): zawrotki na ślepych końcach ulic lokalnych przy granicy
-    JEZ, zaw_, rap_ = DK.zakoncz(JEZ, OKNO, d["ulice"], Y_SZEW, KONCE_OSIEDLA, bud, W)
+    JEZ, zaw_, rap_, pasy_ = DK.zakoncz(JEZ, OKNO, d["ulice"], Y_SZEW, KONCE_OSIEDLA, bud, W, glowne=True)
+    PASY_ZAKONCZEN[0] = pasy_                                              # szyny tramwaju kończą się na zawrotce
     for osm_, g_ in zaw_:
         if osm_ in JEZD_U: JEZD_U[osm_] = JEZD_U[osm_].union(g_)          # bruk ulicy obejmuje jej zawrotkę
     ZAKONCZENIA[:] = rap_
@@ -1112,6 +1114,8 @@ def detale(d, bud_lista, PLAC_, CHOD_, NABRZ_, W, R_, bud_all=None):
     for u in d["ulice"]:
         if u["klasa"] != "tory_tram" or len(u["linia"]) < 2: continue
         ln = LineString(u["linia"]).intersection(OKNO)
+        if PASY_ZAKONCZEN[0] is not None and not PASY_ZAKONCZEN[0].is_empty and not u["osm"].startswith("t2_"):
+            ln = ln.difference(PASY_ZAKONCZEN[0].buffer(.5))          # 9.12: tory nie wchodzą za zawrotkę ani w zdjęty wylot
         for part in getattr(ln, "geoms", [ln]):
             if part.is_empty or part.geom_type != "LineString": continue
             pts = list(part.coords)
