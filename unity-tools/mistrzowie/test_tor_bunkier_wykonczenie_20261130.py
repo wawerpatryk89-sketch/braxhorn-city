@@ -105,6 +105,21 @@ class TorWykonczenie(unittest.TestCase):
         for slug in ("corrugated_iron_02", "concrete_tile_facade", "painted_metal_shutter", "gravel_ground_01"):
             self.assertIn("'" + slug + "'", SLUGS)
 
+    def test_grandstand_textures(self):
+        # owner 9.12 14:42 ("Tam ta trybuna nie jest zła, tylko trochę tych tekstur dodaj"): the tiers and the aisles' steps of
+        # precast concrete, the roof's soffit light planks, a steel fascia on its front edge, an I-beam rafter over each column
+        self.assertIn('betonTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_beton", "concrete_wall_009", 2.4f, Color.white);', TOR)
+        self.assertIn('sufitTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_sufit", "hinoki_planks", 1.6f,', TOR)
+        for slug in ("concrete_wall_009", "hinoki_planks"):
+            self.assertIn("'" + slug + "'", SLUGS)
+        pd = TOR[TOR.index("static BraxChampionsTorCzas Paddock("):]
+        self.assertIn("b.BoxMinMax(betonTrybuny, gx0, gx1, y, ty, z0, z0 + .85f);", pd)
+        self.assertIn("b.BoxMinMax(sufitTrybuny, gx0 - .5f, gx1 + .5f, ry - .04f, ry, rz0 + .1f, rz1 - .1f);", pd)
+        self.assertIn("b.BoxMinMax(stal, gx0 - .62f, gx1 + .62f, ry - .22f, ry + .34f, rz0 - .05f, rz0);", pd)
+        self.assertEqual(pd.count("rz0 + .1f, rz1 - .2f);"), 3)                                   # the I-beam: two flanges, the web
+        kr = TOR[TOR.index("static void Krzesla("):TOR.index("static BraxChampionsTorCzas Paddock(")]
+        self.assertIn("b.BoxMinMax(betonTrybuny, ax, ax + przejscie,", kr); self.assertNotIn("BoxMinMax(beton,", kr)
+
 
 if __name__ == "__main__":
     unittest.main()

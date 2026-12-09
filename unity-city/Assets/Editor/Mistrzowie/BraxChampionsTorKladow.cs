@@ -476,7 +476,7 @@ public static class BraxChampionsTorKladow
     }
 
     // ---------------------------------------------------------------- materials
-    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, dachTrybuny, panelTrybuny;
+    internal static Material trawaWyspy, asfalt, kraweznik, niebieski, terrazzo, okladzina, marmurBlat, skora, dachTrybuny, panelTrybuny, betonTrybuny, sufitTrybuny;
     internal static Material nawierzchnia, pobocze, trawa, szuter, woda, beton, drewno, stal, czern, zloto, biel, pomarancz, czerwien, szyba, led, bloto, kora, sciolka;
     static void Materialy()
     {
@@ -494,6 +494,12 @@ public static class BraxChampionsTorKladow
         // owner 30.11 15:07 (the review photos: "wykończenie … elewacje"): the grandstand's cheek walls and the band that carries
         // its name - the Quad Park's graphite facade panels with their joints
         panelTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_panel", "concrete_tile_facade", 2.09f, new Color(1.12f, 1.12f, 1.12f));
+        // 9.12 (owner 14:42: "Tam ta trybuna nie jest zła, tylko trochę tych tekstur dodaj"): the tiers cast as a stadium's are -
+        // smooth precast concrete with its formwork joints and tie holes (Poly Haven Concrete Wall 009; the floor slab's blotchy
+        // concrete read as marble on the risers); the roof's timber soffit a light planked one that shows under the roof's shade
+        // (the dark panelled wood read as a black sheet)
+        betonTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_beton", "concrete_wall_009", 2.4f, Color.white);
+        sufitTrybuny = BraxChampionsFoundation.SourceMaterial("tor_kladow_trybuna_sufit", "hinoki_planks", 1.6f, new Color(.93f, .88f, .8f));
         trawaWyspy = BraxChampionsFoundation.SourceMaterial("tor_kladow_wyspa_trawa", "sparse_grass", 2.0f, Color.white);
         niebieski = BraxChampionsHarbour.Surface("tor_kladow_niebieski", new Color(.05f, .28f, .66f), .6f, 0f);   // the disabled bays' paint
         terrazzo = BraxChampionsFoundation.SourceMaterial("tor_kladow_biuro_terrazzo", "terrazzo_tiles", 1.2f, Color.white);
@@ -1207,7 +1213,7 @@ public static class BraxChampionsTorKladow
         {
             float z0 = gz + r * .85f, ty = y + .45f * (r + 1), zt = z0 + .85f - .10f;   // the seat's back line
             foreach (float ax in przejscia)
-                b.BoxMinMax(beton, ax, ax + przejscie, ty - .45f, ty - .225f, z0 - .42f, z0);   // the aisle's half step up to this tier
+                b.BoxMinMax(betonTrybuny, ax, ax + przejscie, ty - .45f, ty - .225f, z0 - .42f, z0);   // the aisle's half step up to this tier
             for (int k = 0; k < 3; k++)
             {
                 float bx0 = gx0 + k * (blok + przejscie) + .2f, bx1 = bx0 + blok - .4f; int n = Mathf.FloorToInt((bx1 - bx0) / rozstaw) + 1;
@@ -1246,7 +1252,7 @@ public static class BraxChampionsTorKladow
         for (int r = 0; r < 6; r++)
         {
             float z0 = gz + r * .85f, ty = y + .45f * (r + 1);
-            b.BoxMinMax(beton, gx0, gx1, y, ty, z0, z0 + .85f);
+            b.BoxMinMax(betonTrybuny, gx0, gx1, y, ty, z0, z0 + .85f);
             W.Kolizja(new Vector3((gx0 + gx1) * .5f, (y + ty) * .5f, z0 + .425f) * K, new Vector3(gx1 - gx0, ty - y, .85f) * K, Quaternion.identity);
         }
         Krzesla(b, gx0, gx1, gz, y);
@@ -1270,10 +1276,16 @@ public static class BraxChampionsTorKladow
         {
             float ry = y + 6.2f, rz0 = gz - 1.6f, rz1 = gz + 6.1f, cz = gz + 5.6f;
             b.BoxMinMax(dachTrybuny, gx0 - .6f, gx1 + .6f, ry, ry + .3f, rz0, rz1);
-            b.BoxMinMax(drewno, gx0 - .5f, gx1 + .5f, ry - .04f, ry, rz0 + .1f, rz1 - .1f);
+            b.BoxMinMax(sufitTrybuny, gx0 - .5f, gx1 + .5f, ry - .04f, ry, rz0 + .1f, rz1 - .1f);
+            // 9.12 its finished front edge: a brushed steel fascia over the roof's edge, as a stand's roof is closed
+            b.BoxMinMax(stal, gx0 - .62f, gx1 + .62f, ry - .22f, ry + .34f, rz0 - .05f, rz0);
             for (int k = 0; k < 6; k++)
             {
                 float cx = Mathf.Lerp(gx0 + .4f, gx1 - .4f, k / 5f);
+                // 9.12 the roof's rafter over each column, front to back under the soffit: a steel I-beam (two flanges and the web)
+                b.BoxMinMax(czern, cx - .08f, cx + .08f, ry - .055f, ry - .04f, rz0 + .1f, rz1 - .2f);
+                b.BoxMinMax(czern, cx - .006f, cx + .006f, ry - .275f, ry - .055f, rz0 + .1f, rz1 - .2f);
+                b.BoxMinMax(czern, cx - .08f, cx + .08f, ry - .29f, ry - .275f, rz0 + .1f, rz1 - .2f);
                 b.BoxMinMax(czern, cx - .12f, cx + .12f, y, ry - .04f, cz - .12f, cz + .12f);
                 b.Tube(czern, new Vector3(cx, y + 3.9f, cz - .1f), new Vector3(cx, ry - .06f, gz - .6f), .07f, 8);
                 W.Kolizja(new Vector3(cx, y + 3.1f, cz) * K, new Vector3(.24f, 6.2f, .24f) * K, Quaternion.identity);
