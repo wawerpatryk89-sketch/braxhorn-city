@@ -206,6 +206,11 @@
    "kond": 3,
    "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga72.py)"
   },
+  "dluga70": {
+   "nazwa": "Długa 70 (okulusy we fryzie)",
+   "kond": 3,
+   "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga70.py)"
+  },
   "mostowa_m2": {
    "nazwa": "Stary Rynek / Mostowa — M2",
    "kond": 0,
@@ -2427,59 +2432,59 @@
    "zrodlo": "OSM 3 p."
   },
   "k403": {
-   "nazwa": "Softly Residence",
-   "kond": 4,
-   "zrodlo": "Długa 70 wg IMG_3096/3101"
-  },
-  "k404": {
    "nazwa": "Długa 62",
    "kond": 3,
    "zrodlo": "Długa 62 wg IMG_3088/3089"
   },
-  "k405": {
+  "k404": {
    "nazwa": "Plac Kościeleckich 4",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
   },
-  "k406": {
+  "k405": {
    "nazwa": "Pod Blankami 51",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k407": {
+  "k406": {
    "nazwa": "",
    "kond": 2,
    "zrodlo": "OSM 2 p."
   },
-  "k408": {
+  "k407": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k409": {
+  "k408": {
    "nazwa": "Pod Blankami 63",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k410": {
+  "k409": {
    "nazwa": "Pod Blankami 67",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k411": {
+  "k410": {
    "nazwa": "Długa 60",
    "kond": 2,
    "zrodlo": "Długa 60 wg IMG_3088/3089"
   },
-  "k412": {
+  "k411": {
    "nazwa": "Długa 68",
    "kond": 4,
    "zrodlo": "Długa 68 wg IMG_3091/3094"
   },
-  "k413": {
+  "k412": {
    "nazwa": "Długa 61",
    "kond": 2,
    "zrodlo": "OSM 2 p."
+  },
+  "k413": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k414": {
    "nazwa": "",
@@ -2487,14 +2492,14 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k415": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k416": {
    "nazwa": "Nowy Rynek 5",
    "kond": 3,
    "zrodlo": "OSM 3 p."
+  },
+  "k416": {
+   "nazwa": "Nowy Rynek 3",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Nowy Rynek)"
   },
   "k417": {
    "nazwa": "Nowy Rynek 3",
@@ -2502,34 +2507,34 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Nowy Rynek)"
   },
   "k418": {
-   "nazwa": "Nowy Rynek 3",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Nowy Rynek)"
-  },
-  "k419": {
    "nazwa": "Cerkiew św. Mikołaja",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k420": {
+  "k419": {
    "nazwa": "Fragment murów miejskich",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k421": {
+  "k420": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k422": {
+  "k421": {
    "nazwa": "Noto Ramen",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
   },
-  "k423": {
+  "k422": {
    "nazwa": "Długa 64",
    "kond": 4,
    "zrodlo": "Długa 64 wg IMG_3091–3093"
+  },
+  "k423": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k424": {
    "nazwa": "",
@@ -2542,9 +2547,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k426": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k427": {
    "nazwa": "Jana Kazimierza 5",
@@ -2557,11 +2562,6 @@
    "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k429": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
-  },
-  "k430": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
@@ -2651,7 +2651,7 @@
     "k389": -0.0,
     "k390": -0.14,
     "k396": -0.0,
-    "k430": -0.38,
+    "k429": -0.38,
     "mostowa_jatki6": -0.49,
     "mostowa_m2": 0.0,
     "mostowa_wsch": 0.0,
@@ -2666,5 +2666,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2535916
+ "trojkatow": 2542681
 }

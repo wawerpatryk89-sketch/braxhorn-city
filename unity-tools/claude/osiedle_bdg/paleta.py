@@ -1157,6 +1157,13 @@ P.update({
     "d72_szyld": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d72_szyld.png"},
     "d72_znak": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "d72_znak.png"},
 })
+# 9.12: Długa 70 (rynek_bdg/dluga70.py), barwy z IMG_3101/3102: tynk jasny szaroliliowy, opaski białe, dach szaroniebieski
+P.update({
+    "d70_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [172, 166, 166], "szorst": 1.0, "brud_uv2": "d70_brud.png"},
+    "d70_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [168, 162, 162], "szorst": 1.0},
+    "d70_detal": {"tex": "white_stucco", "m": 1.5, "kol": [200, 197, 195], "szorst": .9},
+    "d70_dach": {"tex": "blacha_rabek", "m": 3.6, "kol": [118, 128, 133], "szorst": .5, "metal": .4},
+})
 
 for _k, _v in P.items():
     _v["tint"] = tint(_v)

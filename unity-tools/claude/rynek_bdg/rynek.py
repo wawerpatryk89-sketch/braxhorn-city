@@ -1297,7 +1297,9 @@ def main(out):
     # co 76 (ta sama płaszczyzna lica, ten sam pomiar IMG_3101)
     import dluga74 as D74
     import dluga72 as D72
-    for MOD, klucz, nazwa in ((D74, "D74", "Długa 74 (barokowy szczyt)"), (D72, "D72", "Długa 72 (granitowy parter)")):
+    import dluga70 as D70
+    for MOD, klucz, nazwa in ((D74, "D74", "Długa 74 (barokowy szczyt)"), (D72, "D72", "Długa 72 (granitowy parter)"),
+                              (D70, "D70", "Długa 70 (okulusy we fryzie)")):
         bm = next((b for b in budynki if b["osm"] == MOD.OSM and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)), None)
         if bm is None: continue
         sasm = unary_union([b["poly"] for b in budynki if b["osm"] != MOD.OSM and b["poly"].distance(bm["poly"]) < .5]
