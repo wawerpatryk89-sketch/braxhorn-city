@@ -144,9 +144,28 @@ class ParkMaszyn(unittest.TestCase):
         self.assertTrue(np.allclose(np.hypot(kier[:, 0], kier[:, 1]), 1, atol=1e-3))
         odl = np.hypot(*(xy[1:] - xy[:-1]).T)
         self.assertTrue((odl > 3.3).all() and (odl < 7.0).all(), odl.round(2).tolist())   # boks 3,4 m; zamknięte boksy pomijane
-        self.assertEqual(list(p)[-2:], ["zuzel_motory", "zuzel_tor"])                    # na końcu pliku (parsery C# czytają listy po kluczu)
+        self.assertEqual(list(p)[-3:], ["zuzel_motory", "zuzel_tor", "zuzel_kaski"])     # na końcu pliku (parsery C# czytają listy po kluczu)
         import stadion
         self.assertEqual(stadion.zuzel_numery(3), [13, 14, 15, 16, 20])
+
+    def test_kaski_na_stolach(self):
+        p = json.loads((T / "osiedle_bdg/gen/osiedle_punkty.json").read_text(encoding="utf-8"))
+        k, m = p["zuzel_kaski"], p["zuzel_motory"]; ust = json.loads((Z / "zuzel_ustawienie.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(k), 20)                                                     # kask każdego zawodnika w jego boksie
+        for kask, motor in zip(k, m):
+            self.assertEqual(kask[5], ust["motory"][motor[5]]["kask"])                   # kolor drużyny (żółci mają pomarańczowy)
+            self.assertNotEqual(kask[5], "zloty"); self.assertEqual(kask[4], .91)        # na blacie stołu
+            self.assertTrue(1.5 < np.hypot(kask[0] - motor[0], kask[1] - motor[1]) < 4.0)   # stół w głębi boksu, motor bliżej bramy
+            self.assertEqual(kask[2:4], motor[2:4])                                      # daszkiem do placu, jak motor
+        cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxR1Zuzel.cs").read_text(encoding="utf-8")
+        self.assertIn('var model = BraxMiastoAssety.Model(Paczka, "kask_" + kolor);', cs)
+        self.assertIn("public const float KaskDlugosc = .36f;", cs); self.assertIn("o.transform.localScale *= KaskDlugosc * K / naj;", cs)
+        self.assertIn("blat.y - b.min.y", cs)                                            # spodem na blacie, bez względu na punkt zerowy modelu
+        # każdy motor i kask ma własny zasięg rysowania (20 motorów po ok. 43 tys. trójkątów nie rysuje się z całego stadionu)
+        self.assertIn("Zasieg(vg, .03f);", cs); self.assertIn("Zasieg(o, .012f);", cs)
+        b = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+        self.assertIn('Bezpiecznie(przedrostek + " żużel kaski", () => BraxR1Zuzel.Kaski(root, Swiat, punkty));', b)
+        self.assertIn('if (!g || g.name.StartsWith("teren") || g.GetComponent<LODGroup>()', b)   # Zasiegi pomija obiekty z własnym LODGroup
 
     def test_gra_sklada_motor(self):
         cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxR1Zuzel.cs").read_text(encoding="utf-8")

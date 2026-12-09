@@ -170,7 +170,87 @@ public static class BraxR1Zuzel
         // kolizja: prostopadłościan wzdłuż motoru (gracz nie przechodzi przez motor; własnej kolizji pojazd nie widzi)
         var kol = new GameObject("kolizja pojazdu").AddComponent<BoxCollider>(); kol.transform.SetParent(vg.transform, false);
         kol.center = new Vector3(0f, .58f * K, (rp - rt) * .5f); kol.size = new Vector3(.5f * K, .85f * K, rozstaw + rp + rt);
+        // własny zasięg rysowania: motor ma ok. 43 tys. trójkątów (model 30 tys. + koła), a w parku maszyn stoi ich 20 — znika przy
+        // 3 % wysokości ekranu (ok. 70 m na średniej jakości), nie z odległości budynków (krok Zasiegi pomija obiekty z LODGroup)
+        Zasieg(vg, .03f);
         return vg;
+    }
+
+    static void Zasieg(GameObject o, float prog)
+    {
+        var rs = o.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length == 0) return;
+        var lod = o.AddComponent<LODGroup>();
+        lod.SetLODs(new[] { new LOD(prog, rs) }); lod.fadeMode = LODFadeMode.None; lod.RecalculateBounds();
+    }
+
+    public const float KaskDlugosc = .36f;      // prawdziwa długość kasku z daszkiem (modele Meshy są znormalizowane do 1,9 m)
+
+    /// <summary>Kaski właściciela na stołach w boksach: osiedle_punkty.json „zuzel_kaski” [x, z, kier_x, kier_z, y blatu, kolor].
+    /// Model bez zmian, pomniejszony do prawdziwej wielkości, postawiony spodem na blacie, daszkiem w stronę placu.</summary>
+    public static int Kaski(Transform root, Func<float, float, float, Vector3> swiat, string p)
+    {
+        if (!File.Exists(p) || !BraxMiastoAssety.Jest(Paczka)) return 0;
+        string json = File.ReadAllText(p);
+        int a = json.IndexOf("\"zuzel_kaski\"", StringComparison.Ordinal);
+        if (a < 0) return 0;
+        int e = json.IndexOf("]]", a, StringComparison.Ordinal);
+        if (e < 0) return 0;
+        var ci = System.Globalization.CultureInfo.InvariantCulture; var fs = System.Globalization.NumberStyles.Float;
+        int licz = 0;
+        foreach (var wpis in json.Substring(a, e + 2 - a).Split(new[] { "[" }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pola = wpis.Split(',');
+            if (pola.Length < 6) continue;
+            for (int k = 0; k < pola.Length; k++) pola[k] = pola[k].Trim().Trim('"', ' ', ']', '}', '\n', '\r');
+            if (!float.TryParse(pola[0], fs, ci, out float x) || !float.TryParse(pola[1], fs, ci, out float z) ||
+                !float.TryParse(pola[2], fs, ci, out float kx) || !float.TryParse(pola[3], fs, ci, out float kz) ||
+                !float.TryParse(pola[4], fs, ci, out float y)) continue;
+            string kolor = pola[5];
+            try
+            {
+                var model = BraxMiastoAssety.Model(Paczka, "kask_" + kolor);
+                if (!model) { BraxRegion.Note("Bydgoszcz: żużel — brak kasku " + kolor); continue; }
+                Vector3 blat = swiat(x, y, z), przod = new Vector3(kx, 0f, kz).normalized;
+                var o = BraxMiastoAssety.Postaw(root, model, "Bydgoszcz: kask żużlowy · " + kolor, blat, Mathf.Atan2(przod.x, przod.z) * Mathf.Rad2Deg, 1f, true, true);
+                if (!o) continue;
+                if (!Granice(o.transform, out var b)) { Object.DestroyImmediate(o); continue; }
+                float naj = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+                if (naj < 1e-4f) { Object.DestroyImmediate(o); continue; }
+                o.transform.localScale *= KaskDlugosc * K / naj;
+                if (TylDoPrzodu(o, przod)) o.transform.Rotate(0f, 180f, 0f, Space.World);
+                if (Granice(o.transform, out b)) o.transform.position += new Vector3(blat.x - b.center.x, blat.y - b.min.y, blat.z - b.center.z);
+                Zasieg(o, .012f);          // kask 36 cm: widać go do ok. 40 m
+                licz++;
+            }
+            catch (Exception ex) { Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL kask " + kolor + ": " + ex.Message); }
+        }
+        Debug.Log("BRAXHORN_R1_ZUZEL kaski na stołach w boksach: " + licz);
+        return licz;
+    }
+
+    /// <summary>Czy kask stoi tyłem w kierunku `przod`: na wysokości oczu skorupa sięga daleko tylko z tyłu (z przodu jest
+    /// otwór na gogle, daszek jest wyżej) — liczone z wierzchołków, niezależnie od tego, jak importer ustawił osie.</summary>
+    static bool TylDoPrzodu(GameObject o, Vector3 przod)
+    {
+        if (!Granice(o.transform, out var b)) return false;
+        float min = 0f, max = 0f; int n = 0;
+        foreach (var mf in o.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (!mf.sharedMesh) continue;
+            Vector3[] vs;
+            try { vs = mf.sharedMesh.vertices; } catch (Exception) { continue; }
+            foreach (var lv in vs)
+            {
+                Vector3 w = mf.transform.TransformPoint(lv);
+                if (Mathf.Abs(w.y - b.center.y) > b.size.y * .06f) continue;
+                float f = Vector3.Dot(w - b.center, przod);
+                if (f < min) min = f;
+                if (f > max) max = f;
+                n++;
+            }
+        }
+        return n > 20 && max > -min * 1.25f;
     }
 
     static Transform Znacznik(Transform rodzic, string nazwa, Vector3 lokalnie)

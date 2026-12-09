@@ -1080,7 +1080,8 @@ if __name__ == "__main__":
     # 9.12: motory żużlowe w boksach parku maszyn (stadion.ZUZEL_MOTORY) — na końcu pliku (parsery C# czytają listy po kluczu)
     import stadion as _st
     (out / "osiedle_punkty.json").write_text(json.dumps({"drzewa": drzewa, "latarnie": latarnie, "modele": MODELE_WL, "swiatla": SWIATLA,
-                                                         "zuzel_motory": list(_st.ZUZEL_MOTORY), "zuzel_tor": list(_st.ZUZEL_TOR)}, ensure_ascii=False), encoding="utf-8")
+                                                         "zuzel_motory": list(_st.ZUZEL_MOTORY), "zuzel_tor": list(_st.ZUZEL_TOR),
+                                                         "zuzel_kaski": list(_st.ZUZEL_KASKI)}, ensure_ascii=False), encoding="utf-8")
     (out / "osiedle_akcje.json").write_text(json.dumps({"akcje": AKCJE}, ensure_ascii=False, indent=1), encoding="utf-8")
     from kit import scal_wg_materialu, scal_wg_budynku
     zapisz_glb(scal_wg_materialu(D), out / "osiedle.glb")

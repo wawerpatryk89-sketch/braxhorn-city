@@ -41,6 +41,11 @@ OSM_PARK = "w129806028"
 # właściciela z kołami i tabliczką; kolejność drużyn i numery jak w unity-tools/claude/zuzel/motory.py).
 ZUZEL_DRUZYNY = ("czerwony", "niebieski", "zielony", "zolty")
 ZUZEL_MOTORY = []
+# 8.12, 23:49 właściciel: „tu Ci podsyłam kaski i motory żużlowe” — kask zawodnika leży na stole w jego boksie (kask w kolorze
+# drużyny; żółtego kasku nie ma, drużyna żółta ma pomarańczowy; złoty poszedł do Miasta Mistrzów). Punkty [x, z, kier_x,
+# kier_z, y blatu, kolor kasku] → osiedle_punkty.json „zuzel_kaski” (BraxR1Zuzel.Kaski: model właściciela w prawdziwej wielkości).
+ZUZEL_KASKI = []
+KASK_DRUZYNY = {"czerwony": "czerwony", "niebieski": "niebieski", "zielony": "zielony", "zolty": "pomaranczowy"}
 
 
 def zuzel_numery(k):
@@ -670,7 +675,7 @@ def garaze(S, nazwa, v0, v1, w_przod, w_tyl, szer=3.4, H=3.2, zamkniete=(2, 7, 1
     S.box(g, "st_beton_trybuny", P3(v0 - .1, w_przod, H), ea, UP, eb, n * szer + .2, .25, gl, bez=())  # strop
     teren.plaski(S, g, "st_park_posadzka", Polygon([tuple(L2(v, w)) for v, w in ((v0, w_przod), (v0 + n * szer, w_przod), (v0 + n * szer, w_tyl + 6), (v0, w_tyl + 6))]), .06)
     S.box(g, "st_park_sciana", P3(v0, w_przod - .2, 0), ea, UP, eb, n * szer, H + .25, .2)        # ściana w głębi
-    del ZUZEL_MOTORY[:]
+    del ZUZEL_MOTORY[:]; del ZUZEL_KASKI[:]
     for k in range(n):
         u = v0 + k * szer
         S.box(g, "st_beton_trybuny", P3(u, w_tyl - .3, H - .5), ea, UP, eb, szer, .5, .32)       # nadproże
@@ -692,6 +697,9 @@ def garaze(S, nazwa, v0, v1, w_przod, w_tyl, szer=3.4, H=3.2, zamkniete=(2, 7, 1
             pm = P3(u + szer / 2, w_przod + 3.3, .06)
             ZUZEL_MOTORY.append([round(float(pm[0]), 2), round(float(pm[2]), 2), round(float(eb[0]), 4), round(float(eb[2]), 4), .06,
                                  ZUZEL_DRUZYNY[i_m // 5], zuzel_numery(i_m // 5)[i_m % 5]])
+            ph = c + ea * 1.45 + eb * .35                                    # kask na stole (blat 0,91 m), między skrzynką a wózkiem
+            ZUZEL_KASKI.append([round(float(ph[0]), 2), round(float(ph[2]), 2), round(float(eb[0]), 4), round(float(eb[2]), 4), .91,
+                                KASK_DRUZYNY[ZUZEL_DRUZYNY[i_m // 5]]])
     return Polygon([tuple(L2(v, w)) for v, w in ((v0, w_przod), (v0 + n * szer, w_przod), (v0 + n * szer, w_tyl), (v0, w_tyl))]), n
 
 

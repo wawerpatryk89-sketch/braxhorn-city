@@ -387,6 +387,7 @@ public static class BraxBydgoszcz
         Bezpiecznie(przedrostek + " żużel", () => BraxR1Zuzel.Postaw(root, Swiat, punkty));
         // 9.12: linia startu — taśmy maszyny startowej, światła i wymiary toru dla biegu (punkty „zuzel_tor”)
         Bezpiecznie(przedrostek + " żużel start", () => BraxR1Zuzel.Start(root, Swiat, punkty));
+        Bezpiecznie(przedrostek + " żużel kaski", () => BraxR1Zuzel.Kaski(root, Swiat, punkty));
         Bezpiecznie(przedrostek + " światła wnętrz", () => Swiatla(root, Swiat, punkty));
         int muzyk = Bezpiecznie(przedrostek + " muzyka", () => Muzyka(root, Swiat, punkty, maty, katalogSiatek));
         // 24.11 doba (noc i dzień): klosze latarni Rynku i lampy osiedla świecą nocą (BraxLampyNoc; poziom z BraxObrazRejonu)
