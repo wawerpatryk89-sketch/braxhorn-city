@@ -46,6 +46,7 @@ public sealed class BraxCityWorld : MonoBehaviour
             var p=player.transform.position;
             if(player.vessel)return player.vessel.Interakcja();  // Jacht: pokład → ster → pokład → pomost; inne: zejdź
             if(player.seat)return "WSTAŃ";
+            if(player.tramwaj)return player.tramwaj.Kontekst(p);   // 9.12: w tramwaju tylko wysiadanie (bez jachtów i ławek za szybą)
             var vessel=BraxVessel.Nearest(p,3.2f);
             if(vessel)return "WSIĄDŹ · "+vessel.label;
             var seat=BraxSeat.Nearest(p,1.6f);
@@ -103,6 +104,7 @@ public sealed class BraxCityWorld : MonoBehaviour
         var p=player.transform.position;
         if(player.vessel){return player.vessel.Interact();}
         if(player.seat){player.seat.Leave();return true;}
+        if(player.tramwaj){return player.tramwaj.Wykonaj(p);}
         var vessel=BraxVessel.Nearest(p,3.2f);
         if(vessel){vessel.Board(player);return true;}
         var seat2=BraxSeat.Nearest(p,1.6f);

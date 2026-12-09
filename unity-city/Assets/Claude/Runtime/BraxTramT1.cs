@@ -17,7 +17,16 @@ using UnityEngine;
 //  • skrzyżowania: przed wjazdem tramwaj czeka, aż auta z pola skrzyżowania zjadą, potem auta stoją (strefa zatrzymania
 //    BraxStrefyZatrzymania — ta sama, której słuchają auta i piesi), dopóki tył składu nie opuści skrzyżowania;
 //  • gracz na torze: hamuje przed nim (dzwonek = dźwięk ostrzegawczy drzwi), rusza, gdy zejdzie.
-public sealed class BraxTramT1 : MonoBehaviour
+// 9.12 (właściciel 20:11–20:19: „nie ma kolizji… przejeżdża przeze mnie”, „tramwaj ma być funkcjonalny… wsiadam do niego
+// i mogę nim jechać”):
+//  • kolizja: człony mają BoxCollider + kinematyczne ciało, ale CharacterController gracza nie jest odpychany przez ruchome
+//    bryły — teraz co klatkę (LateUpdate) Physics.ComputePenetration gracz ↔ każdy człon i odsunięcie gracza body.Move
+//    (z kolizją ze ścianami); przed graczem na torze tramwaj hamuje jak dotąd (20 m przed czołem);
+//  • wsiadanie: na przystanku przy otwartych drzwiach (do 2,6 m od skrzydła) AKCJA „WSIĄDŹ · TRAMWAJ” — gracz staje w członie
+//    za tymi drzwiami (CharacterController wyłączony, pozycja co klatkę z członu, przodem do kierunku jazdy), w czasie jazdy
+//    napis z następnym przystankiem; na kolejnym postoju z otwartymi drzwiami AKCJA „WYSIĄDŹ” — gracz wychodzi 1,3 m za drzwi
+//    na peron (wysokość z raycastu w dół), CharacterController włączony.
+public sealed class BraxTramT1 : MonoBehaviour, IBraxInterakcja
 {
     public Vector3[] trasa = new Vector3[0];
     public float[] trasaS = new float[0];
@@ -43,6 +52,11 @@ public sealed class BraxTramT1 : MonoBehaviour
     bool naPostoju, drzwiOtwarte;
     BraxAuto[] auta = new BraxAuto[0];
     Transform gracz;
+    BraxGymPlayer graczP, pasazer;
+    int pasCzlon = -1;
+    Vector3 pasLokal;
+    BoxCollider[] pudla = new BoxCollider[0];
+    const float ZasiegDrzwi = 2.6f;
     int[] strefaAut, strefaPieszych;
     bool[] zajete;
 
@@ -61,6 +75,9 @@ public sealed class BraxTramT1 : MonoBehaviour
             strefaPieszych[i] = BraxStrefyZatrzymania.Dodaj(new BraxStrefyZatrzymania.Strefa { srodek = skrzyzowanieSrodek[i], promien = skrzyzowaniePromien + 6f, dlaPieszych = true, aktywna = () => zajete[k] });
         }
         UstawCzlony();
+        pudla = new BoxCollider[czlony.Length];
+        for (int i = 0; i < czlony.Length; i++) pudla[i] = czlony[i] ? czlony[i].GetComponent<BoxCollider>() : null;
+        BraxInterakcje.Dodaj(this);
         // start na przystanku: postój z otwartymi drzwiami, potem kurs
         for (int i = 0; i < przystanki.Length; i++)
             if (Mathf.Abs(Mathf.DeltaAngle(0f, (s - przystanki[i]) / dlugosc * 360f)) * dlugosc / 360f < .15f) { naPostoju = true; postojDo = Time.time + postoj; celPrzystanek = i; s = Zawin(przystanki[i]); }
@@ -70,6 +87,8 @@ public sealed class BraxTramT1 : MonoBehaviour
 
     void OnDestroy()
     {
+        BraxInterakcje.Usun(this);
+        if (pasazer) Wysiadz(true);
         if (strefaAut != null) foreach (var id in strefaAut) BraxStrefyZatrzymania.Usun(id);
         if (strefaPieszych != null) foreach (var id in strefaPieszych) BraxStrefyZatrzymania.Usun(id);
     }
@@ -110,7 +129,7 @@ public sealed class BraxTramT1 : MonoBehaviour
     void Update()
     {
         float dt = Mathf.Min(Time.deltaTime, .1f);
-        if (Time.unscaledTime > nastSzukaj) { nastSzukaj = Time.unscaledTime + 1.5f; auta = FindObjectsByType<BraxAuto>(FindObjectsSortMode.None); if (!gracz) { var p = FindAnyObjectByType<BraxGymPlayer>(); if (p) gracz = p.transform; } }
+        if (Time.unscaledTime > nastSzukaj) { nastSzukaj = Time.unscaledTime + 1.5f; auta = FindObjectsByType<BraxAuto>(FindObjectsSortMode.None); if (!gracz) { var p = FindAnyObjectByType<BraxGymPlayer>(); if (p) { gracz = p.transform; graczP = p; } } }
         float L = DlugoscSkladu;
         // ---- skrzyżowania: zajęte, gdy czoło jest 18 m przed polem albo skład jeszcze w nim ----
         bool czekajSkrz = false; float doSkrz = 1e9f;
@@ -157,7 +176,7 @@ public sealed class BraxTramT1 : MonoBehaviour
         for (int i = 0; i < przystanki.Length; i++) { float d = DoPrzodu(przystanki[i]); if (d > .02f && d < doPrz) { doPrz = d; nast = i; } }
         if (nast >= 0 && doPrz < 60f) cel = Mathf.Min(cel, Mathf.Sqrt(2f * ham * Mathf.Max(0f, doPrz - .03f)));
         if (czekajSkrz) cel = Mathf.Min(cel, Mathf.Sqrt(2f * ham * Mathf.Max(0f, doSkrz - 1.5f)));
-        if (gracz)
+        if (gracz && !pasazer)
         {
             for (float d = 1f; d <= 20f; d += 1f)
             {
@@ -175,6 +194,106 @@ public sealed class BraxTramT1 : MonoBehaviour
         }
         else s = Zawin(s + krok);
         UstawCzlony();
+    }
+
+    // ------------------------------------------------------------------ 9.12: kolizja z graczem, wsiadanie i jazda
+    void LateUpdate()
+    {
+        if (pasazer)
+        {
+            if (pasCzlon < 0 || pasCzlon >= czlony.Length || !czlony[pasCzlon]) { Wysiadz(true); return; }
+            var cz = czlony[pasCzlon];
+            pasazer.transform.SetPositionAndRotation(cz.TransformPoint(pasLokal), Quaternion.LookRotation(Vector3.ProjectOnPlane(cz.forward, Vector3.up).normalized, Vector3.up));
+            return;
+        }
+        if (!graczP || !graczP.body || !graczP.body.enabled) return;
+        var cc = graczP.body;
+        for (int i = 0; i < pudla.Length; i++)
+        {
+            var b = pudla[i]; if (!b) continue;
+            if (Physics.ComputePenetration(cc, cc.transform.position, cc.transform.rotation, b, b.transform.position, b.transform.rotation, out Vector3 kier, out float dl))
+            {
+                kier.y = 0f;
+                if (kier.sqrMagnitude > 1e-6f && dl > 0f) cc.Move(kier.normalized * (dl + .03f));
+            }
+        }
+    }
+
+    int NajblizszeDrzwi(Vector3 p, out float odl)
+    {
+        int best = -1; odl = 1e9f;
+        for (int i = 0; i < drzwi.Length; i++)
+        {
+            if (!drzwi[i]) continue;
+            var d = drzwi[i].position - p; d.y = 0f;
+            if (d.magnitude < odl) { odl = d.magnitude; best = i; }
+        }
+        return best;
+    }
+
+    int CzlonDrzwi(int i)
+    {
+        if (i < 0 || i >= drzwi.Length || !drzwi[i]) return -1;
+        for (var t = drzwi[i]; t; t = t.parent)
+            for (int c = 0; c < czlony.Length; c++) if (czlony[c] == t) return c;
+        // drzwi poza hierarchią członu: najbliższy środek członu
+        int best = -1; float bd = 1e9f;
+        for (int c = 0; c < czlony.Length; c++) { if (!czlony[c]) continue; float d = (czlony[c].position - drzwi[i].position).sqrMagnitude; if (d < bd) { bd = d; best = c; } }
+        return best;
+    }
+
+    bool DrzwiOtwarte => naPostoju && drzwiStan > .9f;
+    string Nazwa(int i) => i >= 0 && i < przystankiNazwy.Length ? przystankiNazwy[i] : "PRZYSTANEK";
+
+    public string Kontekst(Vector3 g)
+    {
+        if (pasazer) return DrzwiOtwarte ? "WYSIĄDŹ · " + Nazwa(celPrzystanek) : "TRAMWAJ T1 · NASTĘPNY: " + Nazwa(NastepnyPrzystanek());
+        if (!DrzwiOtwarte || drzwi.Length == 0) return "";
+        NajblizszeDrzwi(g, out float d);
+        return d < ZasiegDrzwi ? "WSIĄDŹ · TRAMWAJ T1" : "";
+    }
+
+    public bool Wykonaj(Vector3 g)
+    {
+        if (pasazer) { if (DrzwiOtwarte) Wysiadz(false); return true; }
+        if (!DrzwiOtwarte || !graczP || !graczP.body) return false;
+        int i = NajblizszeDrzwi(g, out float d); if (i < 0 || d > ZasiegDrzwi) return false;
+        int c = CzlonDrzwi(i); if (c < 0) return false;
+        var cz = czlony[c];
+        var lok = cz.InverseTransformPoint(drzwi[i].position);
+        float podloga = 0f;
+        if (c < pudla.Length && pudla[c]) podloga = pudla[c].center.y - pudla[c].size.y * .5f + .45f;   // niska podłoga ok. 35 cm nad główką szyny × K
+        pasLokal = new Vector3(0f, podloga, lok.z);
+        pasazer = graczP; pasCzlon = c;
+        pasazer.body.enabled = false; pasazer.tramwaj = this;
+        LateUpdate(); Physics.SyncTransforms();
+        Debug.Log("BRAXHORN_TRAM_T1 wsiadł gracz (człon " + (c + 1) + ") na przystanku " + Nazwa(celPrzystanek));
+        return true;
+    }
+
+    /// <summary>Wysiadanie: na peron za drzwiami (natychmiast = bez szukania drzwi, np. reset gracza).</summary>
+    public void Wysiadz(bool natychmiast)
+    {
+        var p = pasazer; if (!p) return;
+        pasazer = null; p.tramwaj = null;
+        if (!natychmiast && pasCzlon >= 0 && pasCzlon < czlony.Length && czlony[pasCzlon])
+        {
+            var cz = czlony[pasCzlon];
+            float polSzer = pasCzlon < pudla.Length && pudla[pasCzlon] ? pudla[pasCzlon].size.x * .5f : 1.4f;
+            var cel = cz.TransformPoint(new Vector3(polSzer + 1.3f, 0f, pasLokal.z));
+            if (Physics.Raycast(cel + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 8f, ~0, QueryTriggerInteraction.Ignore)) cel.y = hit.point.y + .05f;
+            p.transform.position = cel;
+        }
+        p.body.enabled = true; Physics.SyncTransforms();
+        pasCzlon = -1;
+        Debug.Log("BRAXHORN_TRAM_T1 wysiadł gracz na przystanku " + Nazwa(celPrzystanek));
+    }
+
+    int NastepnyPrzystanek()
+    {
+        int nast = -1; float doPrz = 1e9f;
+        for (int i = 0; i < przystanki.Length; i++) { float d = DoPrzodu(przystanki[i]); if (d > .02f && d < doPrz) { doPrz = d; nast = i; } }
+        return nast;
     }
 
     void Drzwi(float cel, float dt)

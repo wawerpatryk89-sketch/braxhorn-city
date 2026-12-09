@@ -18,12 +18,13 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public int trainingHits;
     public BraxVessel vessel;   // pojazd wodny, na którym siedzi gracz (BraxVessel.Board)
     public BraxSeat seat;
+    public BraxTramT1 tramwaj;   // 9.12: pasażer tramwaju (BraxTramT1 trzyma go w członie, wysiadanie AKCJĄ na przystanku)
     // PŁYWANIE (18.11, właściciel 13:04: „tak, zrób tak” — przeniesienie pływania i nurkowania z gałęzi Mistrzów): wspólny kod
     // pływania BraxGymPlayer z gałęzi Mistrzów (BraxSwimmingZone podaje lustro wody; łagodna wyporność zamiast grawitacji, wolniej
     // niż pieszo). Bez zmian animacji, sterowania dotykiem i łodzi; dno zostaje kolizją (woda nie jest sufitem).
     private int swimmingZoneId;
     private float swimmingSurfaceY, nurekKam;
-    public bool Swimming => swimmingZoneId!=0 && !vessel && !seat;
+    public bool Swimming => swimmingZoneId!=0 && !vessel && !seat && !tramwaj;
     public float SwimmingSurfaceY => swimmingSurfaceY;
     public void EnterSwimmingZone(int zoneId,float surfaceY)
     {
@@ -143,6 +144,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         {
             if(vessel){transform.SetParent(null,true);vessel=null;}
             if(seat){seat.Leave();}
+            if(tramwaj){tramwaj.Wysiadz(true);}
             ClearSwimming();
             body.enabled=false;transform.position=cityWorld?worldSpawn:Spawn;transform.rotation=Quaternion.Euler(0,180,0);body.enabled=true;
             vertical=0;speed=0;move=Vector2.zero;actionEnd=0;hitPending=false;hitAt=0;
@@ -180,6 +182,12 @@ public sealed class BraxGymPlayer : MonoBehaviour
         {
             if(move.magnitude>.6f){seat.Leave();}
             else{speed=0;vertical=0;if(action!="Idle"){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}return;}
+        }
+        if(tramwaj)   // 9.12: jazda tramwajem — stoi w członie, ruch daje tramwaj (LateUpdate), wysiadanie AKCJĄ na postoju
+        {
+            speed=0;vertical=0;
+            if(action!="Idle"&&clips["Idle"]!=null){action="Idle";clips["Idle"].wrapMode=WrapMode.Loop;clips["Idle"].speed=1;clips.CrossFade("Idle",.16f,PlayMode.StopAll);}
+            return;
         }
         if(vessel)
         {
