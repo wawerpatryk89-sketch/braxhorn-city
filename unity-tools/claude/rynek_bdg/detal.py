@@ -83,6 +83,8 @@ GZ_FRYZU = [("poz", .02), ("pion", .025), ("wypukla", .035, .035), ("wkleska", .
             ("kima", .045, .045), ("pion", .015), ("wroc",)]                                                       # .23 × .17
 PARAPET = [("poz", .045), ("pion", .02), ("wypukla", .03, .025), ("pion", .035), ("wroc",)]                       # .09 × .07
 LISTWA = [("poz", .01), ("wypukla", .025, .02), ("pion", .01), ("wroc",)]                                          # .045 × .03
+# lekki gzyms nadokienny dla setek kamienic ogólnych (n_luk=1: wklęska jako faza) — ok. 26 trójkątów z zaślepkami
+GZ_NADOKIENNY_LEKKI = [("poz", .015), ("pion", .03), ("wkleska", .04, .05), ("pion", .045), ("poz", .012), ("pion", .02), ("wroc",)]  # .135 × .077
 
 
 # ---------------------------------------------------------------- wyciąganie przekroju
@@ -122,7 +124,7 @@ def _zaslepka(S, g, mat, pkt3, n, t):
             S.tri_list(g, mat, p, n, e1, c, None, idx)
 
 
-def profil(F, mat, A, B, kroki, gora=None, w0=0.0, koniec_a=None, koniec_b=None, g=None):
+def profil(F, mat, A, B, kroki, gora=None, w0=0.0, koniec_a=None, koniec_b=None, g=None, n_luk=5):
     """Gzyms o przekroju `kroki` wzdłuż odcinka A→B na licu F (A, B = (u, v)). gora — kierunek „w górę” przekroju w
     płaszczyźnie lica (domyślnie prostopadły do A→B, ku górze). Końce: None — zaślepka; ("naroze", +1/-1) — ucięcie 45° na
     narożu wypukłym (koniec wydłużony o wysięg: punkt przekroju przesunięty wzdłuż o ±w); ("ciecie", (cu, cv)) — ucięcie
@@ -130,7 +132,7 @@ def profil(F, mat, A, B, kroki, gora=None, w0=0.0, koniec_a=None, koniec_b=None,
     S, g = F.S, (g or F.g)
     A = np.asarray(A, float); B = np.asarray(B, float); e = nrm(B - A)
     gora = np.array([-e[1], e[0]]) if gora is None else nrm(np.asarray(gora, float))
-    pts = przekroj(kroki); sek = np.array(pts)
+    pts = przekroj(kroki, n_luk); sek = np.array(pts)
     ns2 = _normalne_2d(pts)
     e3 = F.t * e[0] + UP * e[1]; g3 = F.t * gora[0] + UP * gora[1]
     n3 = [nrm(F.n * nw + g3 * nv) if (nw or nv) else F.n for nw, nv in ns2]
@@ -157,27 +159,38 @@ def profil(F, mat, A, B, kroki, gora=None, w0=0.0, koniec_a=None, koniec_b=None,
     return max(v for _, v in pts), max(w for w, _ in pts)
 
 
-def gzyms(F, mat, u0, u1, v, kroki, w0=0.0, naroza=(False, False), g=None):
-    """Gzyms poziomy od u0 do u1 na wysokości v (spód); naroza — końce ucięte 45° na narożach wypukłych budynku."""
+def gzyms(F, mat, u0, u1, v, kroki, w0=0.0, naroza=(False, False), g=None, n_luk=5):
+    """Gzyms poziomy od u0 do u1 na wysokości v (spód); naroza — końce ucięte 45° na narożach wypukłych budynku;
+    n_luk — odcinki na ćwierć łuku (kamienice ogólne: 2, żeby setki gzymsów nie ważyły za dużo)."""
     return profil(F, mat, (u0, v), (u1, v), kroki, (0.0, 1.0), w0, ("naroze", 1) if naroza[0] else None,
-                  ("naroze", 1) if naroza[1] else None, g=g)
+                  ("naroze", 1) if naroza[1] else None, g=g, n_luk=n_luk)
+
+
+class LicoProste:
+    """Minimalne lico dla profil()/gzyms() w kodzie bez klasy Lico (ogolny.py): P(u, v, w) = a + t·u + UP·v + n·w."""
+    def __init__(self, S, g, a, t, n, L):
+        self.S, self.g, self.o, self.t, self.n, self.L = S, g, np.asarray(a, float), np.asarray(t, float), np.asarray(n, float), L
+
+    def P(self, u, v, w=0.0):
+        return self.o + self.t * u + UP * v + self.n * w
 
 
 # ---------------------------------------------------------------- naczółek
-def naczolek(F, mat, u, v, szer, h, kroki=GZ_NADOKIENNY, w0=0.0, tympanon=None, kroki_skos=None):
+def naczolek(F, mat, u, v, szer, h, kroki=GZ_NADOKIENNY, w0=0.0, tympanon=None, kroki_skos=None, n_luk=5):
     """Naczółek trójkątny: gzyms poziomy (spód na v, szerokość szer), nad nim dwa gzymsy skośne do wierzchołka v_góra + h
     (v_góra = wierzch gzymsu poziomego), tympanon (trójkąt w płaszczyźnie w0 + 1 cm) — materiał tympanon (domyślnie mat)."""
     hp, dp = wymiar(kroki)
-    gzyms(F, mat, u - szer / 2, u + szer / 2, v, kroki, w0)
+    gzyms(F, mat, u - szer / 2, u + szer / 2, v, kroki, w0, n_luk=n_luk)
     ks = kroki_skos or kroki
     hs, ds = wymiar(ks)
     v0 = v + hp
     A, C, B = (u - szer / 2, v0), (u, v0 + h), (u + szer / 2, v0)
     # skośne: przekrój „w górę” prostopadle do skosu, końce: przy gzymsie poziomym — cięcie poziome, w wierzchołku — pion
-    profil(F, mat, A, C, ks, None, w0, ("ciecie", (1.0, 0.0)), ("ciecie", (0.0, 1.0)))
-    profil(F, mat, C, B, ks, None, w0, ("ciecie", (0.0, 1.0)), ("ciecie", (1.0, 0.0)))
+    profil(F, mat, A, C, ks, None, w0, ("ciecie", (1.0, 0.0)), ("ciecie", (0.0, 1.0)), n_luk=n_luk)
+    profil(F, mat, C, B, ks, None, w0, ("ciecie", (0.0, 1.0)), ("ciecie", (1.0, 0.0)), n_luk=n_luk)
     # tympanon: trójkąt pod skośnymi, cofnięty względem ich lica
     k = hs / math.cos(math.atan2(h, szer / 2))
+    if F.__class__.__name__ == "LicoProste": return v0 + h + hs        # bez tympanonu (kamienice ogólne: ściana za nim)
     tri = Polygon([(A[0] + k * 1.2, v0), (B[0] - k * 1.2, v0), (u, v0 + h - k)])
     if tri.is_valid and tri.area > 1e-3: F.relief(tympanon or mat, tri, .012, w0=w0)
     return v0 + h + hs

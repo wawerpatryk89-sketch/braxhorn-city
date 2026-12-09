@@ -84,7 +84,8 @@ class Dluga76(unittest.TestCase):
             self.assertTrue(sel.any(), f"naczółek nad osią {o}")
 
     def test_szyby_wnetrza_rolety(self):
-        for m in ("d76_szyba", "d76_roleta", "d76_wn_posadzka", "d76_wn_sufit", "d76_stolek_zolty", "d76_stolek_czerwony",
+        self.assertNotIn(("dluga76", "d76_roleta"), self.dane, "11:10: okna jak w Mieście Mistrzów — bez rolet ze zdjęcia")
+        for m in ("d76_szyba", "d76_wn_posadzka", "d76_wn_sufit", "d76_stolek_zolty", "d76_stolek_czerwony",
                   "d76_lampa", "d76_blat", "d76_szyld_atm", "d76_szyld_asia", "okno"):
             self.assertIn(("dluga76", m), self.dane, m)
         u, v, w = self._pkt("d76_wn_posadzka")

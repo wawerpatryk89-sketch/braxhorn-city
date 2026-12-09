@@ -20,7 +20,7 @@ ELEMENTY (u — metry od narożnika przy Podwalu w prawo, v — od chodnika):
   • pas tynku 2,95–4,15, kordon 4,15–4,3;
   • I p.: okna 4,37–6,66 (szer. 1,05), parapety, gzymsy nadokienne 7,14–7,34 szer. 1,85 na wolutowych konsolach;
   • fryz ze sztukaterią w ryzalicie 7,81–8,08 i gzyms 8,08–8,32;
-  • II p.: okna 8,3–9,98 z zaciągniętymi białymi roletami; w ryzalicie naczółki trójkątne (10,52–11,08, szer. 1,7),
+  • II p.: okna 8,3–9,98 (na zdjęciu rolety — 11:10 właściciel: okna jak w Mieście Mistrzów, szyba z odbiciem, bez rolet); w ryzalicie naczółki trójkątne (10,52–11,08, szer. 1,7),
     poza ryzalitem gzymsy nadokienne 10,52–10,72 szer. 1,8 na konsolach, parapety 8,13;
   • poza ryzalitem: listwa 11,2, pary okienek strychowych 0,27 × 0,32 (11,45–11,77) nad osiami, gzyms koronujący 12,02–12,39;
   • ryzalit: architraw, fryz ze sztukaterią 12,02–12,27, gzyms 12,3–12,65, tympanon z medalionem i girlandami, szczyt
@@ -263,7 +263,9 @@ def front(S, F, k_nr):
         for s in (-1, 1): D.konsola(F, MAT["tynk"], u + s * .8, 7.14, h=.3, d=.11, szer=.11)
     for q in q2z:
         u = (q.bounds[0] + q.bounds[2]) / 2
-        k_nr = D.okno(F, q, k_nr, MAT["rama"], MAT["tynk"], gl=.16, slemie=.3, roleta=MAT["roleta"], mat_szyby=MAT["szyba"])
+        # 9.12, 11:10 właściciel: „okna zawsze rób takie jak Miasto Mistrzów… na zdjęcia z tego okna nie patrz… chodzi o odbicie
+        # światła, żeby było realistyczne” — bez rolet ze zdjęcia: szyba z odbiciem nieba i pokój za nią (shader okien)
+        k_nr = D.okno(F, q, k_nr, MAT["rama"], MAT["tynk"], gl=.16, slemie=.3)
         D.gzyms(F, MAT["tynk"], u - .775, u + .775, 8.13, D.PARAPET)
         D.gzyms(F, MAT["tynk"], u - .9, u + .9, 10.52, D.GZ_NADOKIENNY)
         for s in (-1, 1): D.konsola(F, MAT["tynk"], u + s * .78, 10.52, h=.28, d=.1, szer=.1)
@@ -292,7 +294,7 @@ def front(S, F, k_nr):
         for s in (-1, 1): D.konsola(R, MAT["tynk"], u + s * .8, 7.14, h=.3, d=.11, szer=.11)
     for q in q2r:
         u = (q.bounds[0] + q.bounds[2]) / 2
-        k_nr = D.okno(R, q, k_nr, MAT["rama"], MAT["tynk"], gl=.16 + RYZ_W, slemie=.3, roleta=MAT["roleta"], mat_szyby=MAT["szyba"])
+        k_nr = D.okno(R, q, k_nr, MAT["rama"], MAT["tynk"], gl=.16 + RYZ_W, slemie=.3)
         D.naczolek(R, MAT["szt"], u, 10.52, 1.7, .22, D.skala(D.GZ_NADOKIENNY, .8, .9), tympanon=MAT["szt"],
                    kroki_skos=D.skala(D.GZ_NADOKIENNY, .65, .8))
     # pilastry: I p. (od kordonu do fryzu, prosta głowica), II p. (od gzymsu fryzu do architrawu, głowica koryncka)

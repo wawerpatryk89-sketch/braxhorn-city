@@ -192,10 +192,16 @@ def zbuduj(poly, sp, nazwa="budynek"):
                               [off + i * rozst for i in range(1, k)] if L >= 2.2 and k >= 2 else [])
             if sp.get("gzymsy") and L > 1.0 and udz_slepe < .5:   # kamienice (Stary Rynek): gzymsy międzykondygnacyjne i wieńczący
                 dz_ = .02 * (len(fronty) % 2)            # sąsiednie boki na innej wysokości o 2 cm — bez wspólnych płaszczyzn w narożach
+                # 9.12 (właściciel przy Długiej 76: „jakie on ma gzymsy… a u ciebie nie ma nic”): gzymsy z przekroju
+                # (rynek_bdg/detal.py — listwa, wklęska, wałek, płyta okapu) zamiast prostopadłościanów, te same wymiary
+                _rb = str(Path(__file__).resolve().parent.parent / "rynek_bdg")
+                if _rb not in sys.path: sys.path.append(_rb)
+                import detal as DT
+                Fg = DT.LicoProste(S, nazwa, a, t, n, L); mg = sp.get("gzyms_mat", "opaska")
                 for k in range(kond - 1):                # linie stropów: nad parterem i nad każdym piętrem poza ostatnim
                     yk_ = p0 + k * hk
-                    S.box(nazwa, sp.get("gzyms_mat", "opaska"), a + UP * (yk_ - .12 + dz_) - t * .06, t, UP, n, L + .12, .22, .1, bez=("-z",))
-                S.box(nazwa, sp.get("gzyms_mat", "opaska"), a + UP * (H + att - .55 + dz_) - t * .25, t, UP, n, L + .5, .45, .32, bez=("-z",))
+                    DT.gzyms(Fg, mg, -.06, L + .06, yk_ - .12 + dz_, DT.skala(DT.GZ_KORDON, 1.5, 1.15), n_luk=2)
+                DT.gzyms(Fg, mg, -.25, L + .25, H + att - .55 + dz_, DT.skala(DT.GZ_KORONUJACY, 1.21, .82), n_luk=2)
             if sp.get("pas_gorny") and not czy_front:   # pas blachy pod dachem 5 cm przed licem (market: niebieski, IMG_1730)
                 pm, ph = sp["pas_gorny"]
                 S.box(nazwa, pm, a + UP * (H + att - ph) - t * .05, t, UP, n, L + .1, ph + .05, .06)
@@ -470,15 +476,22 @@ def ozdoby_sciany(S, g, a, t, n, L, okna, sp, oz, p0, hk, kond, H, att, rozst, o
     wysunięte z lica (≥ 3 cm) — bez wspólnych płaszczyzn z tynkiem."""
     P = lambda u, v, d=0.0: a + t * u + UP * v - n * d
     OP = B.OPASKA; mo = "opaska"
+    _rb = str(Path(__file__).resolve().parent.parent / "rynek_bdg")
+    if _rb not in sys.path: sys.path.append(_rb)
+    import detal as DT
+    Fo = DT.LicoProste(S, g, a, t, n, L)
     for (u0, u1, v0, v1, r, pp) in okna:
         if r != "okno_l" or pp < 1: continue
-        S.box(g, mo, P(u0 - OP - .06, v1 + OP, 0), t, UP, n, (u1 - u0) + 2 * OP + .12, .13, .13, bez=("-z",))   # naczółek prosty
+        # 9.12: naczółki z przekroju (detal.py) — gzyms nadokienny z kimą i płytą zamiast prostopadłościanu, nad oknami
+        # I p. trójkątny z gzymsami skośnymi; te same wymiary co dawniej (0,13 × 0,13, trójkąt 0,36)
+        W_ = (u1 - u0) + 2 * OP + .12; uc = (u0 + u1) / 2
+        DT.gzyms(Fo, mo, uc - W_ / 2, uc + W_ / 2, v1 + OP, DT.skala(DT.GZ_NADOKIENNY_LEKKI, .96, 1.6), n_luk=1)
         if pp == 1 and oz.get("trojkat"):                                                                    # trójkątny na I p.
-            W_ = (u1 - u0) + 2 * OP + .12; y0 = v1 + OP + .13; d_ = -.1
-            A = P(u0 - OP - .06, y0, d_); Bq = P(u0 - OP - .06 + W_, y0, d_); C = P((u0 + u1) / 2, y0 + .36, d_)
-            S.tri_list(g, mo, [A, Bq, C] if np.dot(np.cross(Bq - A, C - A), n) > 0 else [A, C, Bq], n, t, [(0, 0), (W_, 0), (W_ / 2, .36)], None, [0, 1, 2])
-            for (p_, q_) in ((A, C), (C, Bq)):
-                S.quad(g, mo, p_, q_, q_ - n * .1, p_ - n * .1, kier=UP)
+            S.tri_list(g, mo, *(lambda A, Bq, C: ([A, Bq, C] if np.dot(np.cross(Bq - A, C - A), n) > 0 else [A, C, Bq], n, t,
+                                                    [(0, 0), (W_, 0), (W_ / 2, .3)], None, [0, 1, 2]))(
+                P(uc - W_ / 2 + .1, v1 + OP + .13, -.02), P(uc + W_ / 2 - .1, v1 + OP + .13, -.02), P(uc, v1 + OP + .4, -.02)))
+            DT.naczolek(Fo, mo, uc, v1 + OP + .13 - .0, W_, .3, DT.skala(DT.GZ_NADOKIENNY, .35, .8), n_luk=2,
+                        kroki_skos=DT.skala(DT.GZ_NADOKIENNY, .45, .7))
         if oz.get("plyciny") and v0 - .55 > 0:
             S.box(g, mo, P(u0 - .04, v0 - .52, 0), t, UP, n, (u1 - u0) + .08, .42, .03, bez=("-z",))
     if oz.get("lizeny") and kond >= 2:

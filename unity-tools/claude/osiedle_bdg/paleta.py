@@ -410,7 +410,9 @@ P["dachowka_03"] = {"tex": "clay_roof_tiles_03", "m": 2.6, "kol": [146, 86, 58],
 P["dachowka_ceram"] = {"tex": "ceramic_roof_01", "m": 3.5, "kol": [150, 96, 66], "szorst": .85}
 P["dachowka_karpiowka"] = {"tex": "roof_tiles", "m": 2.0, "kol": [158, 94, 66], "szorst": .85}
 P["lupek"] = {"tex": "grey_roof_01", "m": 8.0, "kol": [82, 84, 86], "szorst": .8}
-P["bruk"] = {"tex": "stone_tiles_03", "m": 1.92, "kol": [128, 120, 106], "szorst": 1.0}             # ulice Starówki i jezdnia mostu
+P["bruk"] = {"tex": "brick_pavement_02", "m": 1.0, "kol": [80, 73, 65], "szorst": 1.0}               # ulice Starówki i jezdnia mostu
+# 9.12 (Długa, IMG_3101: drobna kostka granitowa w rzędach, szara z rudymi kamieniami, wąskie spoiny): zamiast stone_tiles_03
+# (duże jasne kostki z omszałymi spoinami — w podglądzie kremowe kafle) skan kostki rzędowej jak jezdnia Rynku, w swojej barwie
 # skrzyżowanie Focha × Gdańska × Jagiellońska (22:02, zdjęcia IMG_1983–1992): jasny kamień okładziny, piaskowy tynk Focha 2,
 # brązowa miedź hełmu kościoła, szyld klubu w podcieniach
 P["s_jasny"] = {"tex": "granite_tile_04", "m": 2.4, "kol": [178, 174, 164], "szorst": .85}          # okładzina z ciosów (Jagiellońska 2)
