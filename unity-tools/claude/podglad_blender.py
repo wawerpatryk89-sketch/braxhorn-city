@@ -41,7 +41,9 @@ def materialy(paleta, tex_dir, out_dir):
         if nakl and os.path.exists(os.path.join(out_dir, nakl)):
             uv = N.new("ShaderNodeUVMap"); uv.uv_map = "UVMap.001" if d.get("nakl") else "UVMap"
             im = N.new("ShaderNodeTexImage"); im.image = obraz(os.path.join(out_dir, nakl), True)
-            L.new(uv.outputs["UV"], im.inputs["Vector"])
+            # plik podglądu ma UV2 tak jak gra (v w górę), a importer glTF Blendera odwraca v — odwracamy z powrotem
+            fl = N.new("ShaderNodeMapping"); fl.inputs["Scale"].default_value = (1, -1, 1); fl.inputs["Location"].default_value = (0, 1, 0)
+            L.new(uv.outputs["UV"], fl.inputs["Vector"]); L.new(fl.outputs["Vector"], im.inputs["Vector"])
             if d.get("alfa"):
                 mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / max(.01, float(d.get("m", 1.0))),) * 3
                 L.new(uv.outputs["UV"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], im.inputs["Vector"])
