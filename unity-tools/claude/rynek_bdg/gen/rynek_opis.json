@@ -221,6 +221,11 @@
    "kond": 3,
    "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, dluga64.py)"
   },
+  "podwale15": {
+   "nazwa": "Podwale 15 (biały narożnik z wykuszem)",
+   "kond": 3,
+   "zrodlo": "1:1 wg IMG_3098, 3103 (pomiar 9.12, podwale15.py)"
+  },
   "mostowa_m2": {
    "nazwa": "Stary Rynek / Mostowa — M2",
    "kond": 0,
@@ -448,8 +453,8 @@
   },
   "k4": {
    "nazwa": "Teofila Magdzińskiego 1",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k5": {
    "nazwa": "",
@@ -493,8 +498,8 @@
   },
   "k13": {
    "nazwa": "",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k14": {
    "nazwa": "",
@@ -513,23 +518,23 @@
   },
   "k17": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k18": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k19": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
+  "k19": {
+   "nazwa": "",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
+  },
   "k20": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k21": {
    "nazwa": "",
@@ -558,8 +563,8 @@
   },
   "k26": {
    "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k27": {
    "nazwa": "Długa 29",
@@ -643,13 +648,13 @@
   },
   "k43": {
    "nazwa": "Jezuicka 16",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Jezuicka)"
   },
   "k44": {
    "nazwa": "Jezuicka 16",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Jezuicka)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
   },
   "k45": {
    "nazwa": "Długa 23",
@@ -668,8 +673,8 @@
   },
   "k48": {
    "nazwa": "Grodzka 4",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Grodzka)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Grodzka)"
   },
   "k49": {
    "nazwa": "Jezuicka 7",
@@ -703,8 +708,8 @@
   },
   "k55": {
    "nazwa": "Jezuicka 14",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Jezuicka)"
   },
   "k56": {
    "nazwa": "Jezuicka 14",
@@ -713,8 +718,8 @@
   },
   "k57": {
    "nazwa": "Przyrzecze 7-13",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Przyrzecze)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Przyrzecze)"
   },
   "k58": {
    "nazwa": "Przyrzecze 7-13",
@@ -723,18 +728,18 @@
   },
   "k59": {
    "nazwa": "Przyrzecze 7-13",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Przyrzecze)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Przyrzecze)"
   },
   "k60": {
    "nazwa": "",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k61": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k62": {
    "nazwa": "Jezuicka 4A",
@@ -753,8 +758,8 @@
   },
   "k65": {
    "nazwa": "Jezuicka 24",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jezuicka)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Jezuicka)"
   },
   "k66": {
    "nazwa": "Jezuicka 4",
@@ -833,8 +838,8 @@
   },
   "k81": {
    "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k82": {
    "nazwa": "",
@@ -853,13 +858,13 @@
   },
   "k85": {
    "nazwa": "Długa 22",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Długa)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
   },
   "k86": {
    "nazwa": "Długa 22",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Długa)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
   },
   "k87": {
    "nazwa": "Pod Blankami 13",
@@ -963,8 +968,8 @@
   },
   "k107": {
    "nazwa": "Teofila Magdzińskiego 16",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k108": {
    "nazwa": "Teofila Magdzińskiego 16",
@@ -978,13 +983,13 @@
   },
   "k110": {
    "nazwa": "Teofila Magdzińskiego 14",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k111": {
    "nazwa": "Teofila Magdzińskiego 14",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k112": {
    "nazwa": "Teofila Magdzińskiego 12",
@@ -1138,8 +1143,8 @@
   },
   "k142": {
    "nazwa": "Teofila Magdzińskiego 9",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Teofila Magdzińskiego)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k143": {
    "nazwa": "Podwale 11",
@@ -1167,69 +1172,69 @@
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Grodzka)"
   },
   "k148": {
-   "nazwa": "Podwale 15",
-   "kond": 4,
-   "zrodlo": "Podwale 15 wg IMG_3097–3104"
-  },
-  "k149": {
-   "nazwa": "Podwale 15",
-   "kond": 4,
-   "zrodlo": "Podwale 15 wg IMG_3097–3104"
-  },
-  "k150": {
-   "nazwa": "Podwale 15",
-   "kond": 4,
-   "zrodlo": "Podwale 15 wg IMG_3097–3104"
-  },
-  "k151": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k152": {
+  "k149": {
    "nazwa": "Point Club",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
-  "k153": {
+  "k150": {
    "nazwa": "Grodzka 32",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Grodzka)"
   },
-  "k154": {
+  "k151": {
    "nazwa": "Gwar Food Hall",
    "kond": 2,
    "zrodlo": "OSM 2 p."
   },
-  "k155": {
+  "k152": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k156": {
+  "k153": {
    "nazwa": "Długa 58",
    "kond": 4,
    "zrodlo": "Długa 58 wg IMG_3086/3089"
   },
-  "k157": {
+  "k154": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k158": {
+  "k155": {
    "nazwa": "Kościół pw. Świętego Andrzeja Boboli",
    "kond": 1,
    "zrodlo": "ZAŁ kościół gotycki z cegły"
   },
-  "k159": {
+  "k156": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k160": {
+  "k157": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+  },
+  "k158": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k159": {
+   "nazwa": "Marszałka Ferdynanda Focha 18",
+   "kond": 2,
+   "zrodlo": "OSM 2 p."
+  },
+  "k160": {
+   "nazwa": "Marszałka Ferdynanda Focha 18",
+   "kond": 2,
+   "zrodlo": "OSM 2 p."
   },
   "k161": {
    "nazwa": "",
@@ -1237,39 +1242,39 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k162": {
-   "nazwa": "Marszałka Ferdynanda Focha 18",
-   "kond": 2,
-   "zrodlo": "OSM 2 p."
-  },
-  "k163": {
-   "nazwa": "Marszałka Ferdynanda Focha 18",
-   "kond": 2,
-   "zrodlo": "OSM 2 p."
-  },
-  "k164": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k165": {
    "nazwa": "Dworcowa 9",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Dworcowa)"
   },
-  "k166": {
+  "k163": {
    "nazwa": "Muzeum Okręgowe im. Leona Wyczółkowskiego",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k167": {
+  "k164": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
-  "k168": {
+  "k165": {
    "nazwa": "Gdańska 1",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+  },
+  "k166": {
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+  },
+  "k167": {
+   "nazwa": "Marszałka Ferdynanda Focha 10",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
+  },
+  "k168": {
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k169": {
    "nazwa": "",
@@ -1277,54 +1282,54 @@
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k170": {
-   "nazwa": "Marszałka Ferdynanda Focha 10",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
-  },
-  "k171": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k172": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k173": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k174": {
    "nazwa": "Marszałka Ferdynanda Focha 16",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
-  "k175": {
+  "k171": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
-  "k176": {
+  "k172": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
+  },
+  "k173": {
+   "nazwa": "",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
+  },
+  "k174": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k177": {
+  "k175": {
    "nazwa": "Gdańska 3",
-   "kond": 6,
-   "zrodlo": "ZAŁ 6 kond. wg zdjęć (Gdańska)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k178": {
-   "nazwa": "Gdańska 3",
-   "kond": 6,
-   "zrodlo": "ZAŁ 6 kond. wg zdjęć (Gdańska)"
-  },
-  "k179": {
+  "k176": {
    "nazwa": "Drukarska 1",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Drukarska)"
+  },
+  "k177": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k178": {
+   "nazwa": "Marszałka Ferdynanda Focha 18",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
+  },
+  "k179": {
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k180": {
    "nazwa": "",
@@ -1332,19 +1337,19 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k181": {
-   "nazwa": "Marszałka Ferdynanda Focha 18",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
-  },
-  "k182": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k183": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k182": {
+   "nazwa": "Marszałka Ferdynanda Focha 14",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
+  },
+  "k183": {
+   "nazwa": "Marszałka Ferdynanda Focha 14",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
   "k184": {
    "nazwa": "",
@@ -1352,19 +1357,19 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k185": {
-   "nazwa": "Marszałka Ferdynanda Focha 14",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
   },
   "k186": {
-   "nazwa": "Marszałka Ferdynanda Focha 14",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
-  },
-  "k187": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k187": {
+   "nazwa": "",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
   },
   "k188": {
    "nazwa": "",
@@ -1372,79 +1377,79 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k189": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k190": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k191": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k192": {
    "nazwa": "Drukarska 10",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Drukarska)"
   },
+  "k190": {
+   "nazwa": "Marszałka Ferdynanda Focha 16",
+   "kond": 4,
+   "zrodlo": "OSM 4 p."
+  },
+  "k191": {
+   "nazwa": "Marszałka Ferdynanda Focha 16",
+   "kond": 4,
+   "zrodlo": "OSM 4 p."
+  },
+  "k192": {
+   "nazwa": "Marszałka Ferdynanda Focha 16",
+   "kond": 4,
+   "zrodlo": "OSM 4 p."
+  },
   "k193": {
-   "nazwa": "Marszałka Ferdynanda Focha 16",
-   "kond": 4,
-   "zrodlo": "OSM 4 p."
-  },
-  "k194": {
-   "nazwa": "Marszałka Ferdynanda Focha 16",
-   "kond": 4,
-   "zrodlo": "OSM 4 p."
-  },
-  "k195": {
-   "nazwa": "Marszałka Ferdynanda Focha 16",
-   "kond": 4,
-   "zrodlo": "OSM 4 p."
-  },
-  "k196": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k197": {
+  "k194": {
    "nazwa": "Gdańska 11",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
+  "k195": {
+   "nazwa": "Gdańska 7",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+  },
+  "k196": {
+   "nazwa": "Gdańska 7",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+  },
+  "k197": {
+   "nazwa": "Gdańska 7",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+  },
   "k198": {
-   "nazwa": "Gdańska 7",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Gdańska)"
-  },
-  "k199": {
-   "nazwa": "Gdańska 7",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
-  },
-  "k200": {
-   "nazwa": "Gdańska 7",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
-  },
-  "k201": {
    "nazwa": "Gdańska 9",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k202": {
+  "k199": {
    "nazwa": "Doktora Emila Warmińskiego 6",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
-  "k203": {
+  "k200": {
    "nazwa": "Doktora Emila Warmińskiego 6",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+  },
+  "k201": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k202": {
+   "nazwa": "Marszałka Ferdynanda Focha 22",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
+  },
+  "k203": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k204": {
    "nazwa": "",
@@ -1452,264 +1457,264 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k205": {
-   "nazwa": "Marszałka Ferdynanda Focha 22",
+   "nazwa": "Doktora Emila Warmińskiego 6c",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k206": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k207": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k208": {
    "nazwa": "Doktora Emila Warmińskiego 6c",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
-  "k209": {
-   "nazwa": "Doktora Emila Warmińskiego 6c",
+  "k207": {
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+  },
+  "k208": {
+   "nazwa": "",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k209": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k210": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Gdańska 9",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
   "k211": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Doktora Emila Warmińskiego 4",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k212": {
-   "nazwa": "",
+   "nazwa": "Doktora Emila Warmińskiego 4",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k213": {
-   "nazwa": "Gdańska 9",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
-  },
-  "k214": {
-   "nazwa": "Doktora Emila Warmińskiego 4",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k215": {
-   "nazwa": "Doktora Emila Warmińskiego 4",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k216": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
-  "k217": {
+  "k214": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k215": {
+   "nazwa": "Marszałka Ferdynanda Focha 26",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k216": {
+   "nazwa": "Marszałka Ferdynanda Focha 26",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k217": {
+   "nazwa": "Gdańska 9",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
   "k218": {
-   "nazwa": "Marszałka Ferdynanda Focha 26",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "nazwa": "Gdańska 9",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
   "k219": {
-   "nazwa": "Marszałka Ferdynanda Focha 26",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k220": {
-   "nazwa": "Gdańska 9",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k221": {
-   "nazwa": "Gdańska 9",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
-  },
-  "k222": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k223": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k224": {
    "nazwa": "Drukarska 6",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Drukarska)"
   },
-  "k225": {
+  "k222": {
    "nazwa": "Gdańska 11",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k226": {
+  "k223": {
    "nazwa": "Doktora Emila Warmińskiego 6b",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
-  "k227": {
+  "k224": {
    "nazwa": "Gdańska 9",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k228": {
-   "nazwa": "Doktora Emila Warmińskiego 6a",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k229": {
+  "k225": {
    "nazwa": "Doktora Emila Warmińskiego 6a",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
-  "k230": {
+  "k226": {
    "nazwa": "Kamienica Augusta Mentzla",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k231": {
+  "k227": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k232": {
+  "k228": {
    "nazwa": "Gdańska 9",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Gdańska)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k233": {
+  "k229": {
    "nazwa": "Opera Hostel",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
-  "k234": {
+  "k230": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k235": {
+  "k231": {
    "nazwa": "Pod Blankami 6a",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
   },
-  "k236": {
+  "k232": {
    "nazwa": "Octownia Antoniego Pilińskiego",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Trybunalska)"
   },
-  "k237": {
+  "k233": {
    "nazwa": "Pod Blankami 6",
    "kond": 2,
    "zrodlo": "ZAŁ 2 kond. wg zdjęć (Pod Blankami)"
   },
-  "k238": {
+  "k234": {
    "nazwa": "Pod Blankami 6",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Pod Blankami)"
   },
-  "k239": {
-   "nazwa": "Pod Blankami 6",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
-  },
-  "k240": {
+  "k235": {
    "nazwa": "Pod Blankami 8",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
   },
-  "k241": {
+  "k236": {
    "nazwa": "Gdańska 12",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Gdańska)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k242": {
+  "k237": {
    "nazwa": "Gdańska 12",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Gdańska)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k243": {
+  "k238": {
    "nazwa": "Kamienica Ernsta Mixa",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k244": {
+  "k239": {
    "nazwa": "Parkowa 2",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Parkowa)"
   },
-  "k245": {
+  "k240": {
    "nazwa": "Parking Pod Blankami",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k246": {
+  "k241": {
    "nazwa": "oficyna",
    "kond": 3,
    "zrodlo": "OSM 3 p."
+  },
+  "k242": {
+   "nazwa": "oficyna",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k243": {
+   "nazwa": "Długa 41",
+   "kond": 2,
+   "zrodlo": "Długa 41 wg IMG_3060–3064"
+  },
+  "k244": {
+   "nazwa": "Długa 41",
+   "kond": 2,
+   "zrodlo": "Długa 41 wg IMG_3060–3064"
+  },
+  "k245": {
+   "nazwa": "Długa 32",
+   "kond": 4,
+   "zrodlo": "Długa 32 wg IMG_3052–3054"
+  },
+  "k246": {
+   "nazwa": "Długa 32",
+   "kond": 4,
+   "zrodlo": "Długa 32 wg IMG_3052–3054"
   },
   "k247": {
-   "nazwa": "oficyna",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
-  },
-  "k248": {
-   "nazwa": "Długa 41",
-   "kond": 2,
-   "zrodlo": "Długa 41 wg IMG_3060–3064"
-  },
-  "k249": {
-   "nazwa": "Długa 41",
-   "kond": 2,
-   "zrodlo": "Długa 41 wg IMG_3060–3064"
-  },
-  "k250": {
-   "nazwa": "Długa 41",
-   "kond": 2,
-   "zrodlo": "Długa 41 wg IMG_3060–3064"
-  },
-  "k251": {
-   "nazwa": "Długa 32",
-   "kond": 4,
-   "zrodlo": "Długa 32 wg IMG_3052–3054"
-  },
-  "k252": {
-   "nazwa": "Długa 32",
-   "kond": 4,
-   "zrodlo": "Długa 32 wg IMG_3052–3054"
-  },
-  "k253": {
    "nazwa": "Długa 30",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
   },
-  "k254": {
+  "k248": {
    "nazwa": "Gdańska 10",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k255": {
+  "k249": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k256": {
+  "k250": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k251": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k252": {
+   "nazwa": "Katedra Świętego Marcina i Świętego Mikołaja",
+   "kond": 1,
+   "zrodlo": "ZAŁ kościół gotycki z cegły"
+  },
+  "k253": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k254": {
+   "nazwa": "Długa 21",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+  },
+  "k255": {
+   "nazwa": "Gregorio",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
+  },
+  "k256": {
+   "nazwa": "Teofila Magdzińskiego 5",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
   },
   "k257": {
    "nazwa": "",
@@ -1717,74 +1722,74 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k258": {
-   "nazwa": "Katedra Świętego Marcina i Świętego Mikołaja",
-   "kond": 1,
-   "zrodlo": "ZAŁ kościół gotycki z cegły"
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k259": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k260": {
-   "nazwa": "Długa 21",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
-  },
-  "k261": {
-   "nazwa": "Gregorio",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
-  },
-  "k262": {
-   "nazwa": "Teofila Magdzińskiego 5",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Teofila Magdzińskiego)"
-  },
-  "k263": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k264": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k265": {
    "nazwa": "Marszałka Ferdynanda Focha 24",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
-  "k266": {
+  "k260": {
    "nazwa": "Doktora Emila Warmińskiego 1",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k267": {
+  "k261": {
    "nazwa": "Doktora Emila Warmińskiego 1",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k268": {
+  "k262": {
    "nazwa": "Doktora Emila Warmińskiego 3",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k269": {
+  "k263": {
    "nazwa": "Doktora Emila Warmińskiego 3",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k270": {
-   "nazwa": "Doktora Emila Warmińskiego 5",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k271": {
+  "k264": {
    "nazwa": "Doktora Emila Warmińskiego 5",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+  },
+  "k265": {
+   "nazwa": "Doktora Emila Warmińskiego 5",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Doktora Emila Warmińskiego)"
+  },
+  "k266": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k267": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k268": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k269": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k270": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k271": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k272": {
    "nazwa": "",
@@ -1792,9 +1797,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k273": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Oratorium",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Plac Kościeleckich)"
   },
   "k274": {
    "nazwa": "",
@@ -1807,9 +1812,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k276": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Podwale 6",
+   "kond": 1,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Podwale)"
   },
   "k277": {
    "nazwa": "",
@@ -1822,24 +1827,24 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k279": {
-   "nazwa": "Oratorium",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Plac Kościeleckich)"
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k280": {
-   "nazwa": "",
+   "nazwa": "Zaułek 22",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Zaułek)"
   },
   "k281": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Długa 45",
+   "kond": 4,
+   "zrodlo": "Długa 45 wg IMG_3084"
   },
   "k282": {
-   "nazwa": "Podwale 6",
-   "kond": 1,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Podwale)"
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "Długa 47 wg IMG_3084"
   },
   "k283": {
    "nazwa": "",
@@ -1857,19 +1862,19 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k286": {
-   "nazwa": "Zaułek 22",
+   "nazwa": "",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Zaułek)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k287": {
-   "nazwa": "Długa 45",
-   "kond": 4,
-   "zrodlo": "Długa 45 wg IMG_3084"
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k288": {
    "nazwa": "",
    "kond": 3,
-   "zrodlo": "Długa 47 wg IMG_3084"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k289": {
    "nazwa": "",
@@ -1912,18 +1917,18 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k297": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Długa 37",
+   "kond": 4,
+   "zrodlo": "Długa 37 wg IMG_3057–3059"
   },
   "k298": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Długa 37",
+   "kond": 4,
+   "zrodlo": "Długa 37 wg IMG_3057–3059"
   },
   "k299": {
    "nazwa": "",
-   "kond": 3,
+   "kond": 1,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k300": {
@@ -1942,18 +1947,18 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k303": {
-   "nazwa": "Długa 37",
-   "kond": 4,
-   "zrodlo": "Długa 37 wg IMG_3057–3059"
+   "nazwa": "oficyna",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
   },
   "k304": {
-   "nazwa": "Długa 37",
-   "kond": 4,
-   "zrodlo": "Długa 37 wg IMG_3057–3059"
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k305": {
    "nazwa": "",
-   "kond": 1,
+   "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k306": {
@@ -1972,9 +1977,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k309": {
-   "nazwa": "oficyna",
+   "nazwa": "",
    "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k310": {
    "nazwa": "",
@@ -1987,19 +1992,19 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k312": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Kamienica Ernsta Mixa",
+   "kond": 5,
+   "zrodlo": "OSM 5 p."
   },
   "k313": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
   },
   "k314": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
   },
   "k315": {
    "nazwa": "",
@@ -2008,28 +2013,28 @@
   },
   "k316": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
   },
   "k317": {
-   "nazwa": "",
+   "nazwa": "Doktora Emila Warmińskiego 2",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k318": {
-   "nazwa": "Kamienica Ernsta Mixa",
-   "kond": 5,
-   "zrodlo": "OSM 5 p."
+   "nazwa": "Długa 56",
+   "kond": 4,
+   "zrodlo": "Długa 56 wg IMG_3085/3086/3089"
   },
   "k319": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Długa 18",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
   },
   "k320": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Spichlerz nad Brdą przy ul. Grodzkiej 11",
+   "kond": 3,
+   "zrodlo": "ZAŁ spichlerz Grodzka 11 wg IMG_2010 (3 kondygnacje)"
   },
   "k321": {
    "nazwa": "",
@@ -2038,8 +2043,8 @@
   },
   "k322": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k323": {
    "nazwa": "",
@@ -2047,39 +2052,39 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k324": {
-   "nazwa": "Doktora Emila Warmińskiego 2",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k325": {
-   "nazwa": "Długa 56",
-   "kond": 4,
-   "zrodlo": "Długa 56 wg IMG_3085/3086/3089"
-  },
-  "k326": {
-   "nazwa": "Długa 18",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
-  },
-  "k327": {
-   "nazwa": "Spichlerz nad Brdą przy ul. Grodzkiej 11",
-   "kond": 3,
-   "zrodlo": "ZAŁ spichlerz Grodzka 11 wg IMG_2010 (3 kondygnacje)"
-  },
-  "k328": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k329": {
+  "k325": {
    "nazwa": "",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k326": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k327": {
+   "nazwa": "Przyrzecze 6A",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Przyrzecze)"
+  },
+  "k328": {
+   "nazwa": "Długa 46",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
+  },
+  "k329": {
+   "nazwa": "Długa 36",
+   "kond": 4,
+   "zrodlo": "Długa 36 wg IMG_3054/3055"
   },
   "k330": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Pod Blankami 27",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
   },
   "k331": {
    "nazwa": "",
@@ -2087,179 +2092,179 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k332": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k333": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k334": {
-   "nazwa": "Przyrzecze 6A",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Przyrzecze)"
-  },
-  "k335": {
-   "nazwa": "Długa 46",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
-  },
-  "k336": {
-   "nazwa": "Długa 36",
-   "kond": 4,
-   "zrodlo": "Długa 36 wg IMG_3054/3055"
-  },
-  "k337": {
-   "nazwa": "Pod Blankami 27",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
-  },
-  "k338": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k339": {
    "nazwa": "Pod Blankami 21",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
   },
-  "k340": {
+  "k333": {
    "nazwa": "Długa 26",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Długa)"
   },
-  "k341": {
+  "k334": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "OSM 4 p."
   },
-  "k342": {
+  "k335": {
    "nazwa": "Jagiellońska 15",
    "kond": 4,
    "zrodlo": "OSM 4 p."
   },
-  "k343": {
+  "k336": {
    "nazwa": "Jagiellońska 15",
    "kond": 4,
    "zrodlo": "OSM 4 p."
   },
-  "k344": {
-   "nazwa": "Jagiellońska 15",
-   "kond": 4,
-   "zrodlo": "OSM 4 p."
-  },
-  "k345": {
-   "nazwa": "Jagiellońska 15",
-   "kond": 4,
-   "zrodlo": "OSM 4 p."
-  },
-  "k346": {
+  "k337": {
    "nazwa": "Kujawsko-Pomorski Urząd Wojewódzki",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Księdza Stanisława Konarskiego)"
   },
-  "k347": {
+  "k338": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
-  "k348": {
+  "k339": {
    "nazwa": "Urząd Marszałkowski Województwa Kujawsko-Pomorskiego Przedstawicielstwo w Bydgoszczy",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
   },
-  "k349": {
+  "k340": {
    "nazwa": "Klasztor Ojców Jezuitów",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k350": {
+  "k341": {
    "nazwa": "Poczta Polska - Centralny Ośrodek Rozliczeniowy",
    "kond": 5,
    "zrodlo": "OSM 5 p."
   },
-  "k351": {
+  "k342": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
-  "k352": {
+  "k343": {
    "nazwa": "Stary Port 17",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Stary Port)"
   },
-  "k353": {
+  "k344": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k354": {
+  "k345": {
    "nazwa": "Stary Port 19",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Stary Port)"
   },
-  "k355": {
+  "k346": {
    "nazwa": "Jagiellońska 12",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
   },
-  "k356": {
-   "nazwa": "Jagiellońska 12",
-   "kond": 6,
-   "zrodlo": "ZAŁ 6 kond. wg zdjęć (Jagiellońska)"
-  },
-  "k357": {
+  "k347": {
    "nazwa": "Jagiellońska 12",
    "kond": 6,
    "zrodlo": "ZAŁ 6 kond. wg zdjęć (Jagiellońska)"
   },
-  "k358": {
+  "k348": {
+   "nazwa": "Jagiellońska 12",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
+  },
+  "k349": {
    "nazwa": "Jagiellońska 12a",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
   },
-  "k359": {
+  "k350": {
    "nazwa": "Jagiellońska 12a",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jagiellońska)"
   },
-  "k360": {
-   "nazwa": "Jagiellońska 12a",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
-  },
-  "k361": {
-   "nazwa": "Jagiellońska 8",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
-  },
-  "k362": {
+  "k351": {
    "nazwa": "Jagiellońska 8",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jagiellońska)"
   },
-  "k363": {
+  "k352": {
    "nazwa": "Jagiellońska 8",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Jagiellońska)"
   },
-  "k364": {
+  "k353": {
+   "nazwa": "Jagiellońska 8",
+   "kond": 6,
+   "zrodlo": "ZAŁ 6 kond. wg zdjęć (Jagiellońska)"
+  },
+  "k354": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k365": {
+  "k355": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
-  "k366": {
+  "k356": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+  },
+  "k357": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k358": {
+   "nazwa": "Dom Rzemiosła",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
+  },
+  "k359": {
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+  },
+  "k360": {
+   "nazwa": "Jagiellońska 12",
+   "kond": 5,
+   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
+  },
+  "k361": {
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+  },
+  "k362": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k363": {
+   "nazwa": "Orlen",
+   "kond": 2,
+   "zrodlo": "OSM 1 p."
+  },
+  "k364": {
+   "nazwa": "Galeria Sztuki Ludowej i Nieprofesjonalnej w Bydgoszczy",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Plac Kościeleckich)"
+  },
+  "k365": {
+   "nazwa": "Instytut Geografii",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k366": {
+   "nazwa": "Qubus Hotel",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
   },
   "k367": {
    "nazwa": "",
@@ -2267,9 +2272,9 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k368": {
-   "nazwa": "Dom Rzemiosła",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
+   "nazwa": "Świętego Floriana 6",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Świętego Floriana)"
   },
   "k369": {
    "nazwa": "",
@@ -2277,39 +2282,39 @@
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
   },
   "k370": {
-   "nazwa": "Jagiellońska 12",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Jagiellońska)"
-  },
-  "k371": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k372": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
+  "k371": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k372": {
+   "nazwa": "",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+  },
   "k373": {
-   "nazwa": "Orlen",
-   "kond": 2,
-   "zrodlo": "OSM 1 p."
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k374": {
-   "nazwa": "Galeria Sztuki Ludowej i Nieprofesjonalnej w Bydgoszczy",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Plac Kościeleckich)"
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k375": {
-   "nazwa": "Instytut Geografii",
+   "nazwa": "",
    "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k376": {
-   "nazwa": "Qubus Hotel",
+   "nazwa": "",
    "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k377": {
    "nazwa": "",
@@ -2317,44 +2322,44 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k378": {
-   "nazwa": "Świętego Floriana 6",
+   "nazwa": "",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Świętego Floriana)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k379": {
-   "nazwa": "Świętego Floriana 6",
+   "nazwa": "",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Świętego Floriana)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k380": {
    "nazwa": "",
    "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "OSM 4 p."
   },
   "k381": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Plac Kościeleckich",
+   "kond": 4,
+   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Plac Kościeleckich)"
   },
   "k382": {
-   "nazwa": "",
+   "nazwa": "Kaplica pw. Matki Bożej",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
   },
   "k383": {
    "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "OSM 1 p."
   },
   "k384": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Bernardyńska 9",
+   "kond": 2,
+   "zrodlo": "OSM 1 p."
   },
   "k385": {
    "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "kond": 2,
+   "zrodlo": "OSM 1 p."
   },
   "k386": {
    "nazwa": "",
@@ -2362,14 +2367,14 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k387": {
-   "nazwa": "",
+   "nazwa": "Pod Blankami 39-45",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
   },
   "k388": {
-   "nazwa": "",
+   "nazwa": "Pod Blankami 39-45",
    "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
   },
   "k389": {
    "nazwa": "",
@@ -2377,114 +2382,114 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k390": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k391": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "OSM 4 p."
-  },
-  "k392": {
-   "nazwa": "Plac Kościeleckich",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Plac Kościeleckich)"
-  },
-  "k393": {
-   "nazwa": "Kaplica pw. Matki Bożej",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
-  },
-  "k394": {
-   "nazwa": "",
-   "kond": 2,
-   "zrodlo": "OSM 1 p."
-  },
-  "k395": {
-   "nazwa": "Bernardyńska 9",
-   "kond": 2,
-   "zrodlo": "OSM 1 p."
-  },
-  "k396": {
-   "nazwa": "",
-   "kond": 2,
-   "zrodlo": "OSM 1 p."
-  },
-  "k397": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k398": {
-   "nazwa": "Pod Blankami 39-45",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Pod Blankami)"
-  },
-  "k399": {
-   "nazwa": "Pod Blankami 39-45",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Pod Blankami)"
-  },
-  "k400": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k401": {
    "nazwa": "Pod Blankami 57",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k402": {
+  "k391": {
    "nazwa": "Długa 62",
    "kond": 3,
    "zrodlo": "Długa 62 wg IMG_3088/3089"
   },
-  "k403": {
+  "k392": {
    "nazwa": "Plac Kościeleckich 4",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
   },
-  "k404": {
+  "k393": {
    "nazwa": "Pod Blankami 51",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k405": {
+  "k394": {
    "nazwa": "",
    "kond": 2,
    "zrodlo": "OSM 2 p."
   },
-  "k406": {
+  "k395": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k407": {
+  "k396": {
    "nazwa": "Pod Blankami 63",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k408": {
+  "k397": {
    "nazwa": "Pod Blankami 67",
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k409": {
+  "k398": {
    "nazwa": "Długa 60",
    "kond": 2,
    "zrodlo": "Długa 60 wg IMG_3088/3089"
   },
-  "k410": {
+  "k399": {
    "nazwa": "Długa 68",
    "kond": 4,
    "zrodlo": "Długa 68 wg IMG_3091/3094"
   },
-  "k411": {
+  "k400": {
    "nazwa": "Długa 61",
    "kond": 2,
    "zrodlo": "OSM 2 p."
+  },
+  "k401": {
+   "nazwa": "Długa 61",
+   "kond": 2,
+   "zrodlo": "OSM 2 p."
+  },
+  "k402": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k403": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k404": {
+   "nazwa": "Nowy Rynek 5",
+   "kond": 3,
+   "zrodlo": "OSM 3 p."
+  },
+  "k405": {
+   "nazwa": "Nowy Rynek 3",
+   "kond": 2,
+   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Nowy Rynek)"
+  },
+  "k406": {
+   "nazwa": "Nowy Rynek 3",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Nowy Rynek)"
+  },
+  "k407": {
+   "nazwa": "Cerkiew św. Mikołaja",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k408": {
+   "nazwa": "Fragment murów miejskich",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k409": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+  },
+  "k410": {
+   "nazwa": "Noto Ramen",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
+  },
+  "k411": {
+   "nazwa": "",
+   "kond": 3,
+   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k412": {
    "nazwa": "",
@@ -2497,71 +2502,26 @@
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
   },
   "k414": {
-   "nazwa": "Nowy Rynek 5",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k415": {
-   "nazwa": "Nowy Rynek 3",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Nowy Rynek)"
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k416": {
-   "nazwa": "Nowy Rynek 3",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Nowy Rynek)"
+   "nazwa": "Jana Kazimierza 5",
+   "kond": 4,
+   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
   },
   "k417": {
-   "nazwa": "Cerkiew św. Mikołaja",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
+   "nazwa": "Podwale 15",
+   "kond": 4,
+   "zrodlo": "różowa część obrysu Podwala 15 (IMG_3098)"
   },
   "k418": {
-   "nazwa": "Fragment murów miejskich",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k419": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k420": {
-   "nazwa": "Noto Ramen",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Plac Kościeleckich)"
-  },
-  "k421": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k422": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k423": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k424": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
-  },
-  "k425": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
-  },
-  "k426": {
-   "nazwa": "Jana Kazimierza 5",
-   "kond": 4,
-   "zrodlo": "Długa 52 / Jana Kazimierza 5 wg IMG_3065–3067, 3083, 3085"
-  },
-  "k427": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
@@ -2570,7 +2530,7 @@
  "teren": {
   "jezdnie": 63566,
   "rynek": 7964,
-  "chodniki": 84464,
+  "chodniki": 84475,
   "trawa": 92477,
   "woda": 33970,
   "latarnie": 308,
@@ -2618,40 +2578,40 @@
     "k14": -0.0,
     "k144": 0.0,
     "k147": 0.0,
+    "k148": 0.0,
     "k15": -0.0,
-    "k151": 0.0,
-    "k153": -0.11,
+    "k150": -0.11,
+    "k157": 0.0,
     "k16": -0.0,
-    "k160": 0.0,
     "k17": -0.16,
     "k20": -0.23,
     "k21": -0.29,
     "k22": -0.56,
     "k23": -0.68,
-    "k254": -0.0,
+    "k248": -0.0,
     "k26": -0.0,
-    "k313": -1.71,
-    "k317": -0.5,
-    "k318": -0.0,
-    "k327": -2.49,
-    "k347": -0.34,
-    "k350": -0.0,
-    "k351": -0.0,
-    "k352": -0.8,
-    "k353": -0.37,
-    "k354": -0.02,
-    "k366": -0.0,
-    "k371": -0.0,
-    "k372": -0.0,
-    "k376": 0.0,
-    "k385": -0.98,
-    "k386": -0.45,
-    "k387": -0.27,
-    "k388": -0.15,
-    "k389": -0.0,
-    "k390": -0.14,
-    "k396": -0.0,
-    "k427": -0.38,
+    "k307": -1.71,
+    "k311": -0.5,
+    "k312": -0.0,
+    "k320": -2.49,
+    "k338": -0.34,
+    "k341": -0.0,
+    "k342": -0.0,
+    "k343": -0.8,
+    "k344": -0.37,
+    "k345": -0.02,
+    "k356": -0.0,
+    "k361": -0.0,
+    "k362": -0.0,
+    "k366": 0.0,
+    "k374": -0.98,
+    "k375": -0.45,
+    "k376": -0.27,
+    "k377": -0.15,
+    "k378": -0.0,
+    "k379": -0.2,
+    "k385": -0.0,
+    "k418": -0.38,
     "mostowa_jatki6": -0.49,
     "mostowa_m2": 0.0,
     "mostowa_wsch": 0.0,
@@ -2666,5 +2626,5 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2551877
+ "trojkatow": 2562349
 }

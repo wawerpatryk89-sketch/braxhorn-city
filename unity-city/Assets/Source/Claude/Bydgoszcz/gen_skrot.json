@@ -4,9 +4,9 @@
  "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json": "f7f50fa126ae02e27704c177a9ed5f2de6d92ef25898d6213ef3d8bbc4561fb5",
  "unity-tools/claude/osiedle_bdg/gen/osiedle_punkty.json": "387634b9960bcead7485f2b89715557dfd5581286912e386d3b734bcce871602",
  "unity-tools/claude/osiedle_bdg/gen/osiedle_trawa_maska.bin": "057d9440c477e5e64b96ebfd041b79e28fd16decf2c0fa0c8167d5f36df38688",
- "unity-tools/claude/rynek_bdg/gen/rynek.bin": "41e6a2b789c8bded3453960928d24b236522cc49cc7a83ee8d679ccfe23dd579",
+ "unity-tools/claude/rynek_bdg/gen/rynek.bin": "33296e81aac224669331bcfdfb36c0e2ca2e53c1d0ed79281ea413a365058e84",
  "unity-tools/claude/rynek_bdg/gen/rynek_akcje.json": "1cbac6ce7f2aa9b1e9e389ed89070bc8f5f645565947e3b22465dd3167eddec6",
- "unity-tools/claude/rynek_bdg/gen/rynek_opis.json": "2d9277755995e10c14470182953e84b09b2db1857c86599638103bc666e7001e",
- "unity-tools/claude/rynek_bdg/gen/rynek_punkty.json": "f7286c99216a6d27547ea3a286b59cfb50633a90333a3bf557d2ee673287aa1a",
- "unity-tools/claude/rynek_bdg/gen/rynek_trawa_maska.bin": "3de7aac046b058577f71e1d92c02166f374f754e12a2b2eab781f8d52f8127ee"
+ "unity-tools/claude/rynek_bdg/gen/rynek_opis.json": "79c9b6feb9b0c1ee0a364485f6b85c62a291328ec792d1ec561e0dfdcbce4d58",
+ "unity-tools/claude/rynek_bdg/gen/rynek_punkty.json": "21e4e6529167c67b72e3af9d47496dd248bcf65532f604c75cb691c0ccca9bda",
+ "unity-tools/claude/rynek_bdg/gen/rynek_trawa_maska.bin": "358ad0be22c258747f33918686262805d88e153d93189e2c9ab98ccd07aa097f"
 }

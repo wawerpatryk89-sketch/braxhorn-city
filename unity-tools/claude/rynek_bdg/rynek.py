@@ -364,6 +364,9 @@ DLUGA = {
     # Podwale 15 (IMG_3097–3104): biały narożnik Długiej i Podwala, 4 kond., naczółki, wykusz na narożniku, apteka w parterze
     "w139710873": dict(kond=4, h_kond=3.6, parter=4.4, tynk="dl_p15", parter_mat=None, witryny=True,
                        ozdoby=dict(_OZ0, trojkat=True, wykusz=True), zr="Podwale 15 wg IMG_3097–3104"),
+    # 9.12: różowy sąsiad w obrysie Podwala 15 (widoczny tylko pasek na IMG_3098): te same linie pięter, różowy tynk
+    "w139710873_r": dict(kond=4, h_kond=3.4, parter=3.6, tynk="dl_p15_r", parter_mat=None, witryny=True,
+                         ozdoby=dict(_OZ0, trojkat=True), zr="różowa część obrysu Podwala 15 (IMG_3098)"),
 }
 
 
@@ -1329,6 +1332,22 @@ def main(out):
             for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
             dd["i"] += [b0 + q for q in c["i"]]
         opis[MOD.G] = {"nazwa": nazwa, "kond": 3, "zrodlo": "1:1 wg IMG_3101 (pomiar 9.12, " + MOD.__name__ + ".py)"}
+    # 9.12: Podwale 15 (podwale15.py, 1:1 z IMG_3098/3103) — obrys OSM obejmuje też różowego sąsiada: biały dom z modułu,
+    # różowa reszta wraca do listy jako osobny budynek ogólny (DLUGA["w139710873_r"])
+    import podwale15 as P15
+    bm = next((b for b in budynki if b["osm"] == P15.OSM and not b.get("oficyna") and OKNO.contains(b["poly"].centroid)), None)
+    if bm is not None:
+        sasm = unary_union([b["poly"] for b in budynki if b["osm"] != P15.OSM and b["poly"].distance(bm["poly"]) < .5])
+        Sm = Siatka(); _, Pr_ = P15.zbuduj(Sm, bm["poly"], sasm if not sasm.is_empty else None)
+        Pw_, _ = P15.podziel(bm["poly"])
+        budynki = [b for b in budynki if b["osm"] != P15.OSM]
+        D76_BRYLY["P15"] = Pw_
+        if Pr_.area > 25: budynki.append(dict(bm, poly=Pr_, osm=P15.OSM + "_r"))
+        for (g, m), c in Sm.dane().items():
+            dd = D._c(g, m); b0 = len(dd["v"])
+            for f in ("v", "n", "t", "uv", "uv1"): dd[f] += c[f]
+            dd["i"] += [b0 + q for q in c["i"]]
+        opis[P15.G] = {"nazwa": "Podwale 15 (biały narożnik z wykuszem)", "kond": 3, "zrodlo": "1:1 wg IMG_3098, 3103 (pomiar 9.12, podwale15.py)"}
     # 1.12 (właściciel 22:00, IMG_2798–2825): blok z marketem na rogu Rynku i Mostowej (relacja OSM — dotąd puste miejsce)
     # i ul. Mostowa po obu stronach do Grodzkiej (mostowa.py)
     import mostowa as MO

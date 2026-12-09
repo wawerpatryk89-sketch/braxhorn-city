@@ -86,6 +86,14 @@ def d72(out):
     im.save(out / "d72_znak.png", optimize=True)
 
 
+def p15(out):
+    """Podwale 15: szyld apteki — granatowa tablica, białe litery (słowo ogólne, bez nazwy firmy), 1024 × 160."""
+    im = Image.new("RGBA", (1024, 160), (28, 46, 96, 255)); d = ImageDraw.Draw(im)
+    d.rectangle([6, 6, 1017, 153], outline=(236, 236, 232, 255), width=4)
+    d.text((512, 84), "A P T E K A", font=_f(BEBAS, 120), fill=(246, 246, 242, 255), anchor="mm")
+    im.save(out / "p15_szyld.png", optimize=True)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else TU.parents[2] / "unity-city" / "Assets" / "Source" / "Claude" / "Bydgoszcz"
     out.mkdir(parents=True, exist_ok=True); atm(out); asia(out)
@@ -107,4 +115,8 @@ if __name__ == "__main__":
     import dluga64 as D64
     D64.mapa_brudu().zapisz(out / "d64_brud.png")
     d72(out)
+    import podwale15 as P15
+    p15(out)
+    for k_, L_, os_, z_ in (("a", P15.L_BIALY, P15.OSIE_A, 151), ("b", 6.79, (1.7, 4.9), 152), ("c", 9.98, P15.OSIE_C, 153)):
+        P15.mapa_brudu(L_, os_, z_).zapisz(out / f"p15{k_}_brud.png")
     print("tablice i mapa zabrudzeń Długiej 76 →", out)

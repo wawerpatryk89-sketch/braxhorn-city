@@ -383,7 +383,8 @@ for _k, _c in (("dl_45_parter", [92, 94, 98]), ("dl_53_parter", [70, 62, 56]), (
                ("dl_54_parter", [46, 56, 50]), ("dl_56_parter", [128, 64, 56]), ("dl_62_parter", [96, 98, 102])):
     P[_k] = {"tex": "granite_tile", "m": 2.3, "kol": _c, "szorst": .4}   # 7.12: polerowany granit parterów Długiej
 for _k, _c in (("dl_64", [224, 196, 172]), ("dl_66", [228, 220, 200]), ("dl_68", [150, 142, 134]), ("dl_70", [228, 228, 224]),
-               ("dl_72", [232, 220, 196]), ("dl_74", [232, 222, 200]), ("dl_76", [222, 176, 72]), ("dl_p15", [236, 236, 232])):
+               ("dl_72", [232, 220, 196]), ("dl_74", [232, 222, 200]), ("dl_76", [222, 176, 72]), ("dl_p15", [236, 236, 232]),
+               ("dl_p15_r", [214, 178, 170])):
     P[_k] = {"tex": "tynk_plamy", "m": 2.0, "kol": _c, "szorst": 1.0}   # 7.12: wschodni koniec Długiej (IMG_3090–3104)
 for _k, _c in (("dl_68_parter", [110, 110, 112]), ("dl_72_parter", [88, 90, 94])):
     P[_k] = {"tex": "granite_tile", "m": 2.3, "kol": _c, "szorst": .4}
@@ -1183,6 +1184,20 @@ P.update({
     "d64_nadbudowa": {"tex": "lakier_blacha", "m": 2.0, "kol": [122, 62, 46], "szorst": .5, "metal": .3},
     "d64_rama_okna": {"tex": None, "kol": [64, 42, 32], "szorst": .75},
     "d64_okap": {"tex": "dark_wood", "m": 1.0, "kol": [46, 38, 46], "szorst": .6},
+})
+# 9.12: Podwale 15 (rynek_bdg/podwale15.py), barwy z IMG_3098/3103 (cień); różowa część obrysu w generatorze (dl_p15_r)
+P.update({
+    "p15_tynk_a": {"tex": "white_stucco", "m": 2.5, "kol": [222, 220, 214], "szorst": 1.0, "brud_uv2": "p15a_brud.png"},
+    "p15_tynk_b": {"tex": "white_stucco", "m": 2.5, "kol": [222, 220, 214], "szorst": 1.0, "brud_uv2": "p15b_brud.png"},
+    "p15_tynk_c": {"tex": "white_stucco", "m": 2.5, "kol": [222, 220, 214], "szorst": 1.0, "brud_uv2": "p15c_brud.png"},
+    "p15_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [212, 210, 204], "szorst": 1.0},
+    "p15_detal": {"tex": "white_stucco", "m": 1.5, "kol": [232, 230, 224], "szorst": .9},
+    "p15_zolty": {"tex": "white_stucco", "m": 1.5, "kol": [196, 178, 128], "szorst": .95},
+    "p15_bez": {"tex": "white_stucco", "m": 1.5, "kol": [190, 170, 130], "szorst": .95},
+    "p15_okap": {"tex": "dark_wood", "m": 1.0, "kol": [70, 52, 40], "szorst": .6},
+    "p15_drewno": {"tex": "dark_wood", "m": 1.0, "kol": [92, 50, 30], "szorst": .45},
+    "p15_rama_sklepu": {"tex": "dark_wood", "m": 1.0, "kol": [86, 52, 34], "szorst": .45},
+    "p15_szyld": {"tex": "lakier_blacha", "m": 1.0, "kol": [240, 240, 240], "szorst": .5, "nakl": "p15_szyld.png"},
 })
 
 for _k, _v in P.items():
