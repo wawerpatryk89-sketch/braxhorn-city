@@ -222,6 +222,20 @@ def dzialki(budynki, PUBL, R_):
 # 7.12 (właściciel: „Długa ci została i te inne ulice”): DŁUGA 1:1 ze zdjęć IMG_3048–3067, 3080–3106 — budynki rozpoznane na
 # zdjęciach (OSM → wygląd); reszta Długiej dalej z generatora, do uzupełnienia kolejnymi zdjęciami (dok. projektu UWAGI-Z-GRY-07-12)
 _OZ0 = dict(trojkat=False, plyciny=False, lizeny=False, wykusz=False, balkon=False)
+# 9.12: tramwaj-restauracja przed Długą 43 — środek 2,0 m od środka fasady w stronę Jana Kazimierza (zdjęcia: przód blisko
+# narożnika), 2,6 m od lica (pół szerokości 1,1 m + 1,5 m chodnika); oś +x modelu prostopadle do fasady, w stronę ulicy
+TRAMWAJ_T1 = dict(paczka="bydgoszcz_tramwaj", plik="tramwaj_t1", srodek=(-144.65, -385.57), kier=(-.2891, -.9573),
+                  dlugosc=10.8, szerokosc=2.5)
+
+
+def tramwaj_t1_obrys():
+    """Prostokąt wagonu (ze stopniami) — przeszkoda dla latarni i kiosków."""
+    from shapely.geometry import Polygon as _Pg
+    cx, cz = TRAMWAJ_T1["srodek"]; nx, nz = TRAMWAJ_T1["kier"]; tx, tz = -nz, nx
+    a, b = TRAMWAJ_T1["dlugosc"] / 2, TRAMWAJ_T1["szerokosc"] / 2
+    return _Pg([(cx + s * a * tx + r * b * nx, cz + s * a * tz + r * b * nz) for s, r in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+
+
 DLUGA = {
     # Długa 31 (IMG_3050, 3051): biały narożnik z Batorego, 4 kond., sklepy z markizami w parterze
     "w139612974": dict(kond=4, h_kond=3.5, parter=4.3, tynk="dl_31", parter_mat=None, witryny=True,
@@ -1472,7 +1486,7 @@ def main(out):
     if GB_BRYLY:                                                   # 2.12: pomost, schody i placyk przy Nowych Spichrzach bez ogródków i donic
         PLAC_ = PLAC_.difference(GB.strefa_bez_detali()); CHOD_ = CHOD_.difference(GB.strefa_bez_detali())
     import rybi_rynek_2023 as RR23_
-    Dt, pola_d, punkty = detale(d, budynki + [{"poly": q, "osm": "pierzeja_" + k, "nazwa": "pierzeja"} for k, q in sorted(PW_BRYLY.items())] + [{"poly": q, "osm": "pierzeja_" + k} for k, q in sorted(PL_BRYLY.items()) if k != "Z1"] + [{"poly": q, "osm": "zachod_" + k} for k, q in sorted(PZ_BRYLY.items())] + [{"poly": q, "osm": "polnoc_" + k} for k, q in sorted(PN_BRYLY.items())] + [{"poly": q, "osm": "mostowa_" + k} for k, q in sorted(MO_BRYLY.items())] + [{"poly": q, "osm": "teatralny_" + k} for k, q in sorted(PT_BRYLY.items())] + [{"poly": q, "osm": "stary_port_" + k} for k, q in sorted(SPO_BRYLY.items())] + [{"poly": q, "osm": "grodzka_brzeg_" + k} for k, q in sorted(GB_BRYLY.items())] + [{"poly": q, "osm": "dluga76"} for q in D76_BRYLY.values()], PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud)
+    Dt, pola_d, punkty = detale(d, budynki + [{"poly": q, "osm": "pierzeja_" + k, "nazwa": "pierzeja"} for k, q in sorted(PW_BRYLY.items())] + [{"poly": q, "osm": "pierzeja_" + k} for k, q in sorted(PL_BRYLY.items()) if k != "Z1"] + [{"poly": q, "osm": "zachod_" + k} for k, q in sorted(PZ_BRYLY.items())] + [{"poly": q, "osm": "polnoc_" + k} for k, q in sorted(PN_BRYLY.items())] + [{"poly": q, "osm": "mostowa_" + k} for k, q in sorted(MO_BRYLY.items())] + [{"poly": q, "osm": "teatralny_" + k} for k, q in sorted(PT_BRYLY.items())] + [{"poly": q, "osm": "stary_port_" + k} for k, q in sorted(SPO_BRYLY.items())] + [{"poly": q, "osm": "grodzka_brzeg_" + k} for k, q in sorted(GB_BRYLY.items())] + [{"poly": q, "osm": "dluga76"} for q in D76_BRYLY.values()], PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud.union(tramwaj_t1_obrys()))   # 9.12: latarnie i kioski omijają tramwaj-restaurację (nawierzchnia pod nim zostaje)
     if muzyka: punkty["muzyka"] = muzyka
     punkty["drzewa"] = list(punkty.get("drzewa", [])) + MO_DRZEWA + PZ_SADZONKI
     # 2.12 (IMG_2866, 2872–2873): cis przy trybunach Spichlernej i płacząca wierzba na skarpie przy moście od Placu Teatralnego
@@ -1519,6 +1533,11 @@ def main(out):
         punkty["modele"] = [["bydgoszcz_linoskoczek", "linoskoczek", lx, lz, round(kz, 4), round(-kx, 4), ly, LINOSKOCZEK_SKALA]]
     import plac_rynku as PR_
     punkty.setdefault("modele", []).extend([list(f) for f in PR_.FIGURY if OKNO.contains(Point(f[2], f[3]))])
+    # 9.12 (właściciel 12:25: „ten wagonik, co tam miał stać na Długiej… szyby… żeby wyglądał premium”): tramwaj-restauracja
+    # nr 33 przed Długą 43 (IMG_3080–3082) — model Tripo właściciela w paczce szyfrowanej braxhorn-sklep-bydgoszcz-tramwaj-01
+    # (prawdziwe szyby, wnętrze restauracji, 10,8 m); pole 5–6: kierunek osi +x modelu (bok z numerem 33 do ulicy)
+    if OKNO.contains(Point(*TRAMWAJ_T1["srodek"])):
+        punkty.setdefault("modele", []).append([TRAMWAJ_T1["paczka"], TRAMWAJ_T1["plik"], *TRAMWAJ_T1["srodek"], *TRAMWAJ_T1["kier"]])
     # bariery (gra): Brda ucięta krawędzią okna = granicą miasta — tam nie ma muru nabrzeża; niewidzialna ściana od lustra
     # wody − 1 m do +3 m wzdłuż odcinka [x0, z0, x1, z1, y0, y1] (metry), żeby z tafli nie wyjść pod płotem granicy
     bar = []

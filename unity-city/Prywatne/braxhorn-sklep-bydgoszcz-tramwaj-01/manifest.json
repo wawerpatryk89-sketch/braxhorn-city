@@ -1,0 +1,21 @@
+{
+ "source": "właściciel 9.12.2026 12:25: tramwaj-restauracja t1 (Tripo) przed Długą 43 — prawdziwe szyby, wnętrze restauracji, 10,8 m",
+ "target": "bydgoszcz_tramwaj",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_tramwaj (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "dc1a2a6783dd3b99e575bc95ec4e8a573404c480b0101cc22f55e7df02359316",
+ "cmsSha256": "b34fd3370b31e81fafcfa5b8cfca2845e32d4d3faa4b6a59d111056651551c4e",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 10455616,
+   "sha256": "b34fd3370b31e81fafcfa5b8cfca2845e32d4d3faa4b6a59d111056651551c4e"
+  }
+ ],
+ "files": {
+  "bydgoszcz_tramwaj/tramwaj_t1.glb": "23663297079dac0cccadc08f8d323f60906be743703686ed6383c81e64e2b1b2",
+  "oryginal/spec.json": "aac749efd3b4b28d492137486dc44bd9c2d68fd4ac96eb2763c1ae1b5a9de553",
+  "oryginal/t1.glb": "bca45eac02a821b8d778151ec8fb716bac464c582860e0b955d70c2bafb2742d"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

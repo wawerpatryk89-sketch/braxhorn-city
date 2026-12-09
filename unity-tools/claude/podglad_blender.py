@@ -142,6 +142,31 @@ def main():
         if nazwa not in mats: mats[nazwa] = zrob(nazwa)
         o.data.materials.clear(); o.data.materials.append(mats[nazwa])
         for p in o.data.polygons: p.use_smooth = True
+    # 9.12: modele właściciela z własnymi materiałami (MODELE="plik.glb|x|z|kx|kz;…", jak punkty.modele: oś +x modelu = (kx, kz))
+    # — szyba „t1_szyba”/„*szyba*” bez tekstury jak w grze: ciemne szkło przezroczyste z odbiciem (Fresnel, F0 0,25)
+    for wpis in [w_ for w_ in os.environ.get("MODELE", "").split(";") if w_]:
+        plik, mx_, mz_, kx_, kz_ = wpis.split("|"); przed = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=plik)
+        nowe = [o for o in bpy.data.objects if o not in przed and o.parent is None]
+        for o in nowe:
+            # generator (x, z) → Blender (x, y) bez zmiany znaku (jak kamery niżej); oś +x modelu na (kx, kz)
+            o.location = (float(mx_), float(mz_), 0.0); o.rotation_mode = "XYZ"
+            o.rotation_euler = (o.rotation_euler[0], o.rotation_euler[1], math.atan2(float(kz_), float(kx_)))
+        for o in bpy.data.objects:
+            if o in przed or o.type != "MESH": continue
+            for m in o.data.materials:
+                if m and "szyba" in m.name and not m.get("_szklo"):
+                    m["_szklo"] = 1; nt = m.node_tree; N = nt.nodes; L = nt.links; out = N["Material Output"]
+                    for n_ in list(N):
+                        if n_ != out: N.remove(n_)
+                    tr = N.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (.62, .66, .68, 1)
+                    gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = .03
+                    lw = N.new("ShaderNodeLayerWeight"); p5 = N.new("ShaderNodeMath"); p5.operation = "POWER"; p5.inputs[1].default_value = 5.0
+                    L.new(lw.outputs["Facing"], p5.inputs[0])
+                    fr = N.new("ShaderNodeMath"); fr.operation = "MULTIPLY_ADD"; fr.inputs[1].default_value = .75; fr.inputs[2].default_value = .25
+                    L.new(p5.outputs["Value"], fr.inputs[0])
+                    mx = N.new("ShaderNodeMixShader"); L.new(fr.outputs["Value"], mx.inputs["Fac"])
+                    L.new(tr.outputs["BSDF"], mx.inputs[1]); L.new(gl.outputs["BSDF"], mx.inputs[2]); L.new(mx.outputs["Shader"], out.inputs["Surface"])
     sc = bpy.context.scene
     w = bpy.data.worlds.new("niebo"); sc.world = w; w.use_nodes = True
     env = w.node_tree.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(hdr)
