@@ -26,7 +26,12 @@ class Drogi(unittest.TestCase):
         self.assertIn('PARK_O.append(q_p)', ry)
         self.assertIn('plaski("dl_plyty", PLY_.simplify(.05), 0.0); plaski("bruk", DEP.difference(PLY_).simplify(.05), 0.0)', ry)
         self.assertIn('TRAWA = OKNO.difference(unary_union([JEZ, PLAC, CHOD, W, bud, NABRZEZE, DEP]))', ry)
-        self.assertIn('(PLAC.union(PAS), CHOD.union(PLY_), NABRZEZE)', ry)        # latarnie przy domach, bez ogródków Rynku na deptaku
+        self.assertIn('(PLAC.union(PAS), CHOD.union(PLY_), NABRZEZE)', ry)
+        # 16:00 („zlekceważyłeś”): krawężnik i jego czoło także między deptakiem (poziom jezdni) a chodnikiem — bez szczelin
+        self.assertIn("JD_ = JEZ.union(DEP) if not DEP.is_empty else JEZ", ry)
+        self.assertIn("if not JDP_.contains(Point(", ry)
+        import paleta as PL
+        self.assertEqual(PL.P["dl_chodnik"]["tex"], "concrete_pavement"); self.assertEqual(PL.P["krawoznik"]["tex"], "large_floor_tiles_02")        # latarnie przy domach, bez ogródków Rynku na deptaku
 
     def test_parkingi_nie_trawnik(self):
         """Parkingi OSM przy Podwalu i za Długą 75 leżą na kostce (dawniej trawa w generatorze)."""

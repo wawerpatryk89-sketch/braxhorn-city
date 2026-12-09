@@ -414,6 +414,7 @@ P["lupek"] = {"tex": "grey_roof_01", "m": 8.0, "kol": [82, 84, 86], "szorst": .8
 # 9.12, 14:17 (właściciel na arkuszu Podwala 15: „Zwróć uwagę na drogi!!!”): jezdnie Starówki to szara kostka granitowa
 # ok. 10 cm w rzędach (IMG_3098, 3103: średnio 110/110/115 w słońcu), nie drobna brązowa kostka brick_pavement_02
 P["bruk"] = {"tex": "cobblestone_pavement", "m": 1.7, "kol": [102, 100, 94], "szorst": 1.0}
+P["dl_chodnik"] = {"tex": "concrete_pavement", "m": 2.0, "kol": [124, 118, 108], "szorst": .95}   # 9.12 16:00: chodniki Długiej — jasnoszare prostokątne płytki (IMG_3103)
 P["dl_plyty"] = {"tex": "large_floor_tiles_02", "m": 2.4, "kol": [176, 176, 174], "szorst": .85}   # 9.12: płyty deptaka Długiej przy domach (IMG_3098: chłodna szarość)               # ulice Starówki i jezdnia mostu
 # 9.12 (Długa, IMG_3101: drobna kostka granitowa w rzędach, szara z rudymi kamieniami, wąskie spoiny): zamiast stone_tiles_03
 # (duże jasne kostki z omszałymi spoinami — w podglądzie kremowe kafle) skan kostki rzędowej jak jezdnia Rynku, w swojej barwie
@@ -581,7 +582,7 @@ P["dachowka_braz"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [150, 84, 62
 P["dachowka_stara"] = {"tex": "clay_roof_tiles_02", "m": 2.0, "kol": [128, 70, 54], "szorst": .85}
 P["cegla_komin"] = {"tex": "red_bricks_04", "m": 1.5, "kol": [150, 84, 62], "szorst": .95}
 P["blacha_miedz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [96, 140, 120], "szorst": .6}          # patyna na daszkach wykuszy
-P["krawoznik"] = {"tex": "granite_tile", "m": 1.0, "kol": [150, 148, 144], "szorst": .8}
+P["krawoznik"] = {"tex": "large_floor_tiles_02", "m": 1.0, "kol": [150, 150, 148], "szorst": .85}   # 9.12 16:00: jasny matowy granit (IMG_3098, 3103), nie ciemny pas
 P["latarnia_czarna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [30, 30, 32], "szorst": .6}
 P["klosz"] = {"tex": None, "kol": [240, 230, 200], "szorst": .2}                                    # szkło latarni (nocą świeci — BraxLampyNoc)
 P["parasol"] = {"tex": "plotno_parasol", "m": 1.2, "kol": [236, 232, 222], "szorst": .9}
@@ -1179,6 +1180,7 @@ P.update({
 # 9.12: Długa 64 (rynek_bdg/dluga64.py), barwy z IMG_3091 (cień)
 SREDNIE.setdefault("sandstone_blocks_08", [.647, .574, .456])
 SREDNIE.setdefault("cobblestone_pavement", [.42, .388, .345])
+SREDNIE.setdefault("concrete_pavement", [.497, .455, .4])
 P.update({
     "d64_tynk": {"tex": "white_stucco", "m": 2.5, "kol": [185, 159, 137], "szorst": 1.0, "brud_uv2": "d64_brud.png"},
     "d64_tynk_bok": {"tex": "white_stucco", "m": 2.5, "kol": [180, 155, 134], "szorst": 1.0},

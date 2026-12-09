@@ -511,7 +511,13 @@ def teren(d, bud, W):
     DEPTAK += [LineString(u["linia"]).buffer(9.0, cap_style=2).intersection(KOR_) for u in d["ulice"]
                if u.get("nazwa") == "Długa" and len(u["linia"]) > 1 and LineString(u["linia"]).intersects(KOR_)] if DEPTAK else []
     DEP = unary_union(DEPTAK).intersection(OKNO).difference(W).difference(bud) if DEPTAK else Polygon()
-    if not DEP.is_empty: PLAC = PLAC.difference(DEP); CHOD = CHOD.difference(DEP)
+    if not DEP.is_empty:
+        PLAC = PLAC.difference(DEP); CHOD = CHOD.difference(DEP)
+        # wysepki chodnika generatora między placykiem a jezdnią przy Podwalu (na IMG_3098 płyty schodzą do kostki jezdni)
+        ISL_ = CHOD.intersection(box(-58.0, -430.0, -40.0, -390.0)).difference(bud.buffer(2.6, join_style=2))
+        DEP = DEP.union(ISL_); CHOD = CHOD.difference(ISL_)
+        okr_ = [q for q in getattr(CHOD, "geoms", [CHOD]) if q.area < 4.0 and q.intersects(box(-58.0, -430.0, -40.0, -390.0))]
+        if okr_: DEP = DEP.union(unary_union(okr_)); CHOD = CHOD.difference(unary_union(okr_))   # okruchy (krawężnik „w powietrzu”)
     # płyty: pas 2 m przy domach (IMG_3080) i cały placyk przy Podwalu przed Długą 74–75 (IMG_3098: jasne płyty)
     PLY_ = DEP.intersection(unary_union([bud.buffer(2.0, join_style=2), box(-58.0, -430.0, -40.0, -390.0)])) if not DEP.is_empty else Polygon()
     TRAWA = OKNO.difference(unary_union([JEZ, PLAC, CHOD, W, bud, NABRZEZE, DEP]))
@@ -566,7 +572,10 @@ def teren(d, bud, W):
                     S.tri_list("teren", mat, c, (0., 1., 0.), (1., 0., 0.), [(p[0], p[2]) for p in c], None, [0, 1, 2])
     # krawężnik granitowy 15 cm między jezdnią (0) a chodnikiem/płytą (+0,12), wierzch +0,14, czoła do jezdni
     # 7.12 22:18 (właściciel: „krawężniki… wszędzie”): krawężnik 20 cm także między jezdnią a trawnikiem (i dookoła wyspy ronda)
-    KRAW = JEZ.buffer(.2, join_style=2).difference(JEZ).intersection(unary_union([CHOD, PLAC, TRAWA]))
+    # 9.12 16:00: deptak Długiej leży w poziomie jezdni — krawężnik także między nim a chodnikiem/placem (bez krawężnika
+    # przy płaszczyznach na różnych wysokościach była szczelina: na renderze niebieska linia nieba, w grze dziura)
+    JD_ = JEZ.union(DEP) if not DEP.is_empty else JEZ
+    KRAW = JD_.buffer(.2, join_style=2).difference(JD_).intersection(unary_union([CHOD, PLAC, TRAWA]))
     CHOD = CHOD.difference(KRAW); PLAC = PLAC.difference(KRAW); TRAWA = TRAWA.difference(KRAW)
     # płyta Rynku (24.11, zdjęcia 01–04): duże jasne płyty granitowe 0,9 m na drobną fugę, gdzieniegdzie prostokąty
     # z ciemniejszych płyt (2–5 × 1–3 płyty) — bez ceglanych pasów. Prostokąty po fugach tekstury granite_tile_04
@@ -650,6 +659,8 @@ def teren(d, bud, W):
         plaski("dl_plyty", PLY_.simplify(.05), 0.0); plaski("bruk", DEP.difference(PLY_).simplify(.05), 0.0)
     plaski("rynek_plyty", PLAC.simplify(.05), .12)
     plaski("rynek_pas", PAS.simplify(.05), .12)
+    STREFA_DL = box(-170.0, -440.0, 10.0, -340.0)                    # 9.12 16:00: chodniki Długiej i Podwala jasnoszare (IMG_3103)
+    plaski("dl_chodnik", CHOD_RYS.intersection(STREFA_DL).simplify(.05), .12); CHOD_RYS = CHOD_RYS.difference(STREFA_DL)
     plaski("kostka", CHOD_RYS.simplify(.05), .12)
     plaski("krawoznik", KRAW.simplify(.02), .14)
     plaski("nabrzeze", NABRZEZE.simplify(.05), .12)
@@ -661,6 +672,7 @@ def teren(d, bud, W):
         plaski("woda_brda", W.difference(Wd_.G).simplify(.1), TW.POZIOM_DOLNY)
     else:
         plaski("woda_brda", W.simplify(.1), POZIOM_WODY)
+    JDP_ = JEZ_PELNA.union(DEP).buffer(.02) if not DEP.is_empty else JEZ_PELNA.buffer(.02)   # 9.12: czoła także od deptaka
     for q in getattr(KRAW.simplify(.02), "geoms", [KRAW]):                 # czoła krawężnika (0 → +0,14)
         if q.is_empty or q.geom_type != "Polygon": continue
         for ring in [q.exterior] + list(q.interiors):
@@ -670,7 +682,7 @@ def teren(d, bud, W):
                 if L < .03: continue
                 t = (b_ - a) / L; n = nrm(np.cross(UP, t))
                 if q.buffer(.001).contains(Point(*(((a + b_) / 2 + n * .05)[[0, 2]]))): n = -n
-                if not JEZ_PELNA.buffer(.02).contains(Point(*(((a + b_) / 2 + n * .05)[[0, 2]]))): continue   # tylko od jezdni (też przy zebrze i przejeździe)
+                if not JDP_.contains(Point(*(((a + b_) / 2 + n * .05)[[0, 2]]))): continue   # tylko od jezdni i deptaka (też przy zebrze i przejeździe)
                 S.quad("teren", "krawoznik", a, b_, b_ + UP * .14, a + UP * .14, kier=n)
     # mur nabrzeża: od wody (−1,6) do bulwaru (+0,15), granitowy, po obwodzie wody (bez odcinków na krawędzi okna).
     # 24.11, 11:24 (właściciel, zdjęcie z Mostowej: „zabarykadowana droga?”): pod mostami i przy ich przyczółkach bez
