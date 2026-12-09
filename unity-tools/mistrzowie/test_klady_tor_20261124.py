@@ -540,9 +540,9 @@ class Las(unittest.TestCase):
     def test_the_cards_from_the_real_scans(self):
         self.assertIn('public const string Atlas = "Assets/Source/Mistrzowie/Las/las_atlas.png";', LAS)
         karty = re.findall(r'new Karta\("(\w+)", ([\d.]+)f, ([\d.]+)f, (-?[\d.]+)f, (\d+)\)', LAS)
-        self.assertEqual([k[0] for k in karty], ["sosna_a", "sosna_b", "sosna_c", "jodla_a", "jodla_b", "jodla_c", "mloda_jodla", "mloda_sosna"])
-        self.assertEqual([int(k[4]) for k in karty], list(range(0, 16, 2)))                        # each tree two cells: 0 and 90 deg
-        for nazwa, wys, ramka, stopa, _ in karty:
+        self.assertEqual([k[0] for k in karty][:8], ["sosna_a", "sosna_b", "sosna_c", "jodla_a", "jodla_b", "jodla_c", "mloda_jodla", "mloda_sosna"])
+        self.assertEqual([int(k[4]) for k in karty], list(range(0, 32, 2)))                        # each tree two cells: 0 and 90 deg
+        for nazwa, wys, ramka, stopa, _ in karty[:8]:
             wys, ramka = float(wys), float(ramka)
             self.assertGreaterEqual(ramka, wys); self.assertLess(ramka, wys * 1.4)                 # the tree fills its picture
             if nazwa.startswith("mloda"): self.assertLess(wys, 3)
@@ -556,7 +556,8 @@ class Las(unittest.TestCase):
         # the tools that made it: the needles' own alpha (Poly Haven's glTF leaves it out), no mipmaps in the render, the
         # cut-out's coverage kept in the atlas
         pob = (TOOLS / "las/pobierz_drzewo.py").read_text(encoding="utf-8")
-        self.assertIn('twig = next(k[:-len("_alpha")] for k in files if k.endswith("_alpha"))', pob)
+        self.assertIn('alfy = [k for k in files if k.endswith("_alpha")]', pob)
+        self.assertIn('klucze = {"diff": "Diffuse", "alpha": "Alpha", "nor_gl": "nor_gl", "arm": "arm"}', pob)   # 9.12 the undergrowth's one map
         self.assertIn('m["alphaMode"] = "MASK"', pob)
         self.assertIn("t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;", (TOOLS / "las/wypal_drzewa.js").read_text(encoding="utf-8"))
         atl = (TOOLS / "las/atlas_lasu.py").read_text(encoding="utf-8")
@@ -564,7 +565,7 @@ class Las(unittest.TestCase):
 
     def test_the_atlas(self):
         w, h, rows = png(ATLAS)
-        self.assertEqual((w, h), (4096, 2048))
+        self.assertEqual((w, h), (4096, 4096))                                                    # 9.12 two rows more: the layers
         for c in range(16):
             x0, y0 = (c % 8) * 512, (c // 8) * 1024
             krycie = sum(1 for y in range(y0, y0 + 1024, 8) for x in range(x0, x0 + 512, 8) if rows[y][x * 4 + 3] > 127) / (128 * 64)
@@ -589,7 +590,7 @@ class Las(unittest.TestCase):
         # one mesh per 60 m square (one draw call each), its trunks' capsules with it; the young trees none
         self.assertIn("public const float Oczko = 4.6f, OczkoMlodych = 3.2f, Kwadrat = 60f", LAS)
         self.assertIn("var cc = pk.AddComponent<CapsuleCollider>(); cc.direction = 1;", LAS)
-        self.assertIn("if (ka.Mloda) Mlodych++; else { Drzew++; p.pnie.Add(d); }", LAS)
+        self.assertIn("if (ka.Podszyt) Podszytu++; else if (ka.Mloda) Mlodych++; else if (ka.Mlodnik) { Mlodnika++; p.pnie.Add(d); } else { Drzew++; p.pnie.Add(d); }", LAS)
         self.assertIn("var rnd = new System.Random(20261124);", LAS)                               # the same forest every build
 
     def test_where_it_stands(self):
@@ -620,6 +621,72 @@ class Las(unittest.TestCase):
             self.assertIn("'" + slug + "'", prep)
             for key in ("Diffuse", "nor_gl", "Rough", "arm"):
                 self.assertIn("/4k/", json.dumps(fx[slug][key]["4k"]))
+
+
+class WarstwyLasu(unittest.TestCase):
+    """owner 9.12 14:26 "I naokoło toru ma być ładny las zrobiony, pamiętaj, nie?": the forest's layers - the young wood, the
+    bracken and the grass - from the same Poly Haven scans, baked the same way into the atlas's two new rows"""
+
+    def test_the_layers_cards(self):
+        karty = re.findall(r'new Karta\("(\w+)", ([\d.]+)f, ([\d.]+)f, (-?[\d.]+)f, (\d+)\)', LAS)[8:]
+        self.assertEqual([k[0] for k in karty], ["paproc_a", "paproc_c", "trawa_a", "trawa_c", "mlodnik_jodla_a", "mlodnik_jodla_c",
+                                                 "mlodnik_sosna_b", "mlodnik_sosna_c"])
+        for nazwa, wys, ramka, stopa, c in karty:
+            wys, ramka = float(wys), float(ramka)
+            self.assertGreaterEqual(ramka, wys)
+            if nazwa.startswith("mlodnik"): self.assertTrue(5 <= wys <= 12, nazwa)                  # half-grown spruces and pines
+            else: self.assertLess(wys, .5, nazwa)                                                  # the scans' fern and tufts (scaled up)
+        self.assertIn("public bool Podszyt => komorka >= 16 && wys < 1.5f;", LAS)
+        self.assertIn("public bool Mlodnik => komorka >= 16 && wys >= 1.5f;", LAS)
+        self.assertIn("public const int Paproc0 = 8, Trawa0 = 10, Mlodnik0 = 12;", LAS)
+        self.assertIn("public const int AtlasKol = 8, AtlasWier = 4, AtlasW = 4096, AtlasH = 4096;", LAS)
+        credits = (ATLAS.parent / "CREDITS.md").read_text(encoding="utf-8")
+        for m in ("fern_02", "grass_medium_01", "fir_sapling_medium", "pine_sapling_medium"):
+            self.assertIn("https://polyhaven.com/a/" + m, credits)
+        # the tools: the trees' rows kept, the young trees graded as the grown ones, the baker measuring where it draws
+        pod = (TOOLS / "las/atlas_podszytu.py").read_text(encoding="utf-8")
+        self.assertIn("from atlas_lasu import CH, CW, KOL, WIER, pokrycie, wypelnij, zmniejsz", pod)
+        self.assertIn("from zielen_atlasu import ZNAK, zielen", pod)
+        self.assertIn("img = Image.fromarray(np.concatenate([gora, dol], 0), \"RGBA\")", pod)
+        self.assertIn("def zielen(rgb):", (TOOLS / "las/zielen_atlasu.py").read_text(encoding="utf-8"))
+        self.assertIn("root.updateMatrixWorld(true);\n  const box = new THREE.Box3();", (TOOLS / "las/wypal_drzewa.js").read_text(encoding="utf-8"))
+
+    def test_the_new_rows(self):
+        w, h, rows = png(ATLAS)
+        for c in range(16, 32):
+            x0, y0 = (c % 8) * 512, (c // 8) * 1024
+            krycie = sum(1 for y in range(y0, y0 + 1024, 8) for x in range(x0, x0 + 512, 8) if rows[y][x * 4 + 3] > 127) / (128 * 64)
+            self.assertTrue(.02 < krycie < .35, (c, krycie))                                      # a plant, not a sheet
+            stopa = [rows[y0 + 1023 - dy][(x0 + 256 + dx) * 4 + 3] for dy in range(2, 40) for dx in range(-40, 41)]
+            self.assertGreater(max(stopa), 200, c)                                                # standing on its cell's bottom middle
+            przez = [rows[y][x * 4:x * 4 + 3] for y in range(y0, y0 + 1024, 32) for x in range(x0, x0 + 512, 32) if rows[y][x * 4 + 3] == 0]
+            self.assertGreater(sum(sum(p) for p in przez) / max(1, 3 * len(przez)), 25, c)
+
+    def test_where_the_layers_grow(self):
+        dr = LAS[LAS.index("public static List<Drzewo> Drzewa()"):LAS.index("static void Warstwy()")]
+        self.assertLess(dr.index("Warstwy();"), dr.index("// the ground under each"))                # sunk into the ground as the trees
+        w = LAS[LAS.index("static void Warstwy()"):LAS.index("// ---------------------------------------------------------------- the build")]
+        self.assertIn("var rnd = new System.Random(20261209);", w)                                  # their own seed: the trees of 24.11 kept
+        self.assertIn("var rnd = new System.Random(20261124);", LAS)
+        for s_ in ("float las = Las(x, z), p = .42f * Dzwon(las, .28f, .68f) + .05f * Smooth(.6f, .8f, las);",       # the mantle, the gaps
+                   "if (NaPolu(x, z)) { float dp = DoPola(x, z); if (dp < 8f) p = Mathf.Max(p, .34f * (1f - Smooth(3f, 8f, dp))); }",
+                   "if (PrzyTorze(x, z, out float e, out float od) && e < od + 1f) continue;",
+                   "float plama = Smooth(.47f, .62f, Szum(x / 9f + 13.7f, z / 9f - 4.1f));",
+                   "if (przy && e < PodszytOdToru) continue;"):
+            self.assertIn(s_, w)
+        self.assertGreaterEqual(const("PodszytOdToru", LAS), .5)
+
+    def test_cheap_on_a_phone(self):
+        # the young wood in the trees' mesh with a thinner trunk; the undergrowth its own mesh per square, shadowless, gone far
+        self.assertIn("var zbior = ka.Podszyt ? podszyt : paczki;", LAS)
+        self.assertIn("float czesc = ka.Podszyt ? Mathf.Min(1f, ka.wys / ka.ramka * 1.04f + .02f) : 1f;", LAS)
+        self.assertIn("v1 = v0 + (v1 - v0) * czesc;", LAS)
+        self.assertIn("cc.radius = (ka.Mlodnik ? Mathf.Max(.08f, .12f * d.skala) : Mathf.Max(.14f, .22f * d.skala)) * K;", LAS)
+        bud = LAS[LAS.index("// 9.12 the ferns and the grass: a mesh per square"):]
+        self.assertIn("r.shadowCastingMode = ShadowCastingMode.Off;", bud)
+        self.assertIn("lod.SetLODs(new[] { new LOD(PodszytZnika, new Renderer[] { r }) });", bud)
+        self.assertTrue(.3 <= const("PodszytZnika", LAS) <= .6)
+        self.assertIn('" youngwood=" + Mlodnika + " undergrowth=" + Podszytu', LAS)
 
 
 class Opony(unittest.TestCase):

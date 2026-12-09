@@ -23,14 +23,22 @@ using T = BraxChampionsTorKladow;
 /// saplings bend under a wheel (none). The ground under the forest is its needle litter (Poly Haven Forest Floor, 2.14 m):
 /// BraxChampionsTorKladow.Teren splits the grass by Las().
 /// Clear of the track (the woods' trail 2.5 m past its shoulders, the field and the start 6 m), the paddock,
-/// the road, the LED board and the fence.</summary>
+/// the road, the LED board and the fence.
+/// 9.12 ITS LAYERS (owner 14:26: "I naokoło toru ma być ładny las zrobiony, pamiętaj, nie?"): a real pine wood is not bare trunks on
+/// bare litter - under and round the grown trees the atlas's two new rows (atlas_podszytu.py, the same Poly Haven scans baked the
+/// same way: fern_02, grass_medium_01, fir_sapling_medium, pine_sapling_medium) give it its layers: the young wood (spruces and
+/// pines 3-9 m) as the forest's mantle at its edges, a few in its gaps and round the lone trees of the field (clumps, not
+/// sticks); bracken in patches under the canopy and along the trail; grass tufts at the edges and at the field trees' feet.
+/// Its own seed: the forest of 24.11 stays tree for tree. The young wood is in the trees' mesh (seen from afar, trunk
+/// colliders); the ferns and the grass a mesh of their own per square, shadowless, gone past ~150 m (an LODGroup: on a
+/// phone nobody sees a fern that far), each card cut down to its plant (no empty quad over a fern).</summary>
 public static class BraxChampionsLasKladow
 {
     static float K => BraxClaudeOsiedle.K;
     public const string Atlas = "Assets/Source/Mistrzowie/Las/las_atlas.png";
     const string Out = "Assets/PlayableGenerated/Mistrzowie";
     static string Folder => Out + "/Meshes/TorKladow";
-    public const int AtlasKol = 8, AtlasWier = 2, AtlasW = 4096, AtlasH = 2048;
+    public const int AtlasKol = 8, AtlasWier = 4, AtlasW = 4096, AtlasH = 4096;   // 9.12 two rows more: the layers (cells 16-31)
 
     // ---------------------------------------------------------------- the cards (atlas_lasu.py prints this table)
     public struct Karta
@@ -40,6 +48,10 @@ public static class BraxChampionsLasKladow
         // trunk); stopa: the picture's bottom edge below the trunk's foot; komorka: its 0-degree cell (the 90-degree next)
         public Karta(string nazwa, float wys, float ramka, float stopa, int komorka) { this.nazwa = nazwa; this.wys = wys; this.ramka = ramka; this.stopa = stopa; this.komorka = komorka; }
         public bool Mloda => wys < 3f;
+        /// <summary>9.12 a fern or a grass tuft (the atlas's third row).</summary>
+        public bool Podszyt => komorka >= 16 && wys < 1.5f;
+        /// <summary>9.12 a half-grown spruce or pine of the forest's mantle (the fourth row).</summary>
+        public bool Mlodnik => komorka >= 16 && wys >= 1.5f;
     }
     public static readonly Karta[] Karty =
     {
@@ -51,13 +63,27 @@ public static class BraxChampionsLasKladow
         new Karta("jodla_c", 14.52f, 14.81f, -0.09f, 10),
         new Karta("mloda_jodla", 1.30f, 1.78f, -0.01f, 12),
         new Karta("mloda_sosna", 1.30f, 1.74f, -0.02f, 14),
+        // 9.12 the layers (atlas_podszytu.py): bracken, grass, the young wood
+        new Karta("paproc_a", 0.29f, 1.27f, -0.03f, 16),
+        new Karta("paproc_c", 0.35f, 1.81f, -0.03f, 18),
+        new Karta("trawa_a", 0.15f, 0.69f, -0.01f, 20),
+        new Karta("trawa_c", 0.32f, 0.34f, -0.01f, 22),
+        new Karta("mlodnik_jodla_a", 8.83f, 11.10f, -0.09f, 24),
+        new Karta("mlodnik_jodla_c", 5.91f, 9.14f, -0.15f, 26),
+        new Karta("mlodnik_sosna_b", 9.12f, 11.63f, -0.21f, 28),
+        new Karta("mlodnik_sosna_c", 7.01f, 7.80f, -0.21f, 30),
     };
+    public const int Paproc0 = 8, Trawa0 = 10, Mlodnik0 = 12;   // the layers' first cards (two ferns, two grasses, four young trees)
     // the mix of grown trees: a Polish pine forest - Scots pine the most (~60 %), spruce / fir the rest (the sparse fir_c less)
     static readonly float[] Udzialy = { .22f, .20f, .18f, .16f, .14f, .10f };
 
     // ---------------------------------------------------------------- where the forest stands (nominal metres)
     public const float Oczko = 4.6f, OczkoMlodych = 3.2f, Kwadrat = 60f, PoleGestosc = .32f;
     public const float OdLesnejSciezki = 2.5f, OdToru = 6f, OdPaddocku = 12f, OdTablicy = 14f, OdPlotu = 2.5f;
+    // 9.12 the layers: their grids (nominal metres), the ferns' and grass's sizes (their scans are a 0.3 m fern, 0.15-0.3 m
+    // tufts: bracken here is 0.6-1.1 m, the tufts 0.3-0.6 m), past the shoulder at least (the plants bend under a wheel), the
+    // undergrowth gone past this screen height (its square ~78 m across: ~150 m away)
+    public const float OczkoMlodnika = 3.4f, OczkoPodszytu = 1.5f, PodszytOdToru = .8f, PodszytZnika = .45f;
 
     static float Hash(int x, int y)
     {
@@ -134,7 +160,7 @@ public static class BraxChampionsLasKladow
     static List<Drzewo> drzewa;
     /// <summary>Trees others plant (the quad club's planters: BraxChampionsKlubKladow), at their own height; cleared each build.</summary>
     public static readonly List<Drzewo> Dodatkowe = new List<Drzewo>();
-    public static int Drzew, Mlodych, Pni, Kwadratow, Trojkaty;
+    public static int Drzew, Mlodych, Pni, Kwadratow, Trojkaty, Mlodnika, Podszytu;
     public static List<Drzewo> Drzewa()
     {
         if (drzewa != null) return drzewa;
@@ -172,6 +198,7 @@ public static class BraxChampionsLasKladow
                 var mloda = new Drzewo { x = x, z = z, karta = R(0f, 1f) < .5f ? 6 : 7, skala = R(.9f, 2.2f), obrot = R(0f, 180f), odcien = R(-1f, 1f) };
                 if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(mloda);
             }
+        Warstwy();
         // the ground under each (sunk by its slope: the trunk's foot never floats)
         for (int k = 0; k < drzewa.Count; k++)
         {
@@ -181,6 +208,58 @@ public static class BraxChampionsLasKladow
             drzewa[k] = t;
         }
         return drzewa;
+    }
+
+    /// <summary>9.12 the forest's layers (owner 14:26 "ładny las"), their own seed (the trees above stay as they were): the young
+    /// wood - the mantle at the forest's edge (its density bell-shaped across the edge), a few in the forest's gaps, a clump round
+    /// each lone tree of the field; the bracken in patches under the canopy and along the trail; grass at the edges, at the field
+    /// trees' feet and here and there along the field's shoulders. Kept off the track, the paddock, the road, the fence, the
+    /// gravel pit and the screens' view as the trees are.</summary>
+    static void Warstwy()
+    {
+        var rnd = new System.Random(20261209);
+        float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+        // the field's lone trees (grown, on the field): their clumps gather round them
+        var pole = new List<Drzewo>();
+        foreach (var d in drzewa) if (!Karty[d.karta].Mloda && NaPolu(d.x, d.z)) pole.Add(d);
+        float DoPola(float x, float z) { float m = 99f; foreach (var d in pole) { float dx = d.x - x, dz = d.z - z; if (Mathf.Abs(dx) < m && Mathf.Abs(dz) < m) m = Mathf.Min(m, Mathf.Sqrt(dx * dx + dz * dz)); } return m; }
+        bool Wolno(float x, float z) => T.WTorze(x, z) && !Wolne(x, z) && !BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z);
+        float Dzwon(float v, float a, float b) => Smooth(a, (a + b) * .5f, v) * (1f - Smooth((a + b) * .5f, b, v));
+        // the young wood
+        for (float gx = T.X0 + 1.5f; gx < T.X1; gx += OczkoMlodnika)
+            for (float gz = T.Z0 + 1.5f; gz < T.Z1; gz += OczkoMlodnika)
+            {
+                float x = gx + R(-.45f, .45f) * OczkoMlodnika, z = gz + R(-.45f, .45f) * OczkoMlodnika, los = R(0f, 1f);
+                int karta = Mlodnik0 + (int)R(0f, 3.999f); float skala = R(.55f, 1f), obrot = R(0f, 180f), odcien = R(-1f, 1f);
+                if (!Wolno(x, z)) continue;
+                float las = Las(x, z), p = .42f * Dzwon(las, .28f, .68f) + .05f * Smooth(.6f, .8f, las);
+                if (NaPolu(x, z)) { float dp = DoPola(x, z); if (dp < 8f) p = Mathf.Max(p, .34f * (1f - Smooth(3f, 8f, dp))); }
+                if (PrzyTorze(x, z, out float e, out float od) && e < od + 1f) continue;      // as far off the track as the grown trees
+                if (los >= p) continue;
+                drzewa.Add(new Drzewo { x = x, z = z, karta = karta, skala = skala, obrot = obrot, odcien = odcien });
+            }
+        // the bracken and the grass
+        for (float gx = T.X0 + .7f; gx < T.X1; gx += OczkoPodszytu)
+            for (float gz = T.Z0 + .7f; gz < T.Z1; gz += OczkoPodszytu)
+            {
+                float x = gx + R(-.48f, .48f) * OczkoPodszytu, z = gz + R(-.48f, .48f) * OczkoPodszytu, los = R(0f, 1f), wybor = R(0f, 1f);
+                float obrot = R(0f, 180f), odcien = R(-1f, 1f), sk = R(0f, 1f);
+                if (!Wolno(x, z)) continue;
+                float las = Las(x, z);
+                bool przy = PrzyTorze(x, z, out float e, out float od);
+                if (przy && e < PodszytOdToru) continue;
+                // bracken: patches under the canopy (its own noise, 9 m), thicker along the trail's edges in the woods
+                float plama = Smooth(.47f, .62f, Szum(x / 9f + 13.7f, z / 9f - 4.1f));
+                float pp = Smooth(.5f, .7f, las) * (.08f + .62f * plama);
+                if (przy && T.Najblizszy(x, z, 30f, out int i, out float _) && T.WLesie(T.Linia().w[i]) && e < od + 6f) pp = Mathf.Max(pp, .3f * Smooth(.4f, .6f, las));
+                // grass: the forest's edges, the field trees' feet, now and then along the field's shoulders
+                float pt = .30f * Dzwon(las, .18f, .6f) + .10f * Smooth(.6f, .8f, las);   // the pine wood's own grass under it too
+                if (NaPolu(x, z)) { float dp = DoPola(x, z); if (dp < 6f) pt = Mathf.Max(pt, .38f * (1f - Smooth(2f, 6f, dp))); if (przy && e < 3.5f) pt = Mathf.Max(pt, .07f); }
+                if (los < pp)
+                    drzewa.Add(new Drzewo { x = x, z = z, karta = Paproc0 + (wybor < .5f ? 0 : 1), skala = Mathf.Lerp(2.1f, 3.2f, sk), obrot = obrot, odcien = odcien });
+                else if (los < pp + pt)
+                    drzewa.Add(new Drzewo { x = x, z = z, karta = Trawa0 + (wybor < .6f ? 0 : 1), skala = wybor < .6f ? Mathf.Lerp(2f, 3.2f, sk) : Mathf.Lerp(1.3f, 2f, sk), obrot = obrot, odcien = odcien });
+            }
     }
 
     // ---------------------------------------------------------------- the build
@@ -225,17 +304,21 @@ public static class BraxChampionsLasKladow
         Directory.CreateDirectory(Folder);
         var lista = new List<Drzewo>(Drzewa()); lista.AddRange(Dodatkowe);
         var paczki = new SortedDictionary<long, Paczka>();
-        Drzew = Mlodych = Pni = Kwadratow = Trojkaty = 0;
+        var podszyt = new SortedDictionary<long, Paczka>();   // 9.12 the ferns and the grass: their own mesh per square
+        Drzew = Mlodych = Pni = Kwadratow = Trojkaty = Mlodnika = Podszytu = 0;
         foreach (var d in lista)
         {
             var ka = Karty[d.karta];
             int cx = Mathf.FloorToInt((d.x - T.X0) / Kwadrat), cz = Mathf.FloorToInt((d.z - T.Z0) / Kwadrat); long key = cx * 1000L + cz;
-            if (!paczki.TryGetValue(key, out var p)) paczki[key] = p = new Paczka();
+            var zbior = ka.Podszyt ? podszyt : paczki;
+            if (!zbior.TryGetValue(key, out var p)) zbior[key] = p = new Paczka();
             float h = ka.ramka * d.skala, hw = h * .25f, y0 = d.y + ka.stopa * d.skala;
+            // 9.12 a fern's or a tuft's card cut down to its plant (it fills the bottom fifth of its frame)
+            float czesc = ka.Podszyt ? Mathf.Min(1f, ka.wys / ka.ramka * 1.04f + .02f) : 1f;
             // its tint: +-7 % brightness, a little warmer / cooler; darker at its foot and deep in the forest (its own shade)
             float las = Las(d.x, d.z), jas = 1f + .07f * d.odcien, ciepl = .03f * Hash(Mathf.RoundToInt(d.x * 7f), Mathf.RoundToInt(d.z * 7f)) - .015f;
             var gora = new Color(jas * (1f + ciepl), jas, jas * (1f - ciepl), 1f);
-            float cien = ka.Mloda ? .9f : Mathf.Lerp(.86f, .68f, Smooth(.5f, 1f, las));
+            float cien = ka.Podszyt ? Mathf.Lerp(.84f, .6f, Smooth(.5f, 1f, las)) : ka.Mloda ? .9f : Mathf.Lerp(.86f, .68f, Smooth(.5f, 1f, las));
             var dol = new Color(gora.r * cien, gora.g * cien, gora.b * cien, 1f);
             for (int w = 0; w < 2; w++)
             {
@@ -246,15 +329,16 @@ public static class BraxChampionsLasKladow
                 int c = ka.komorka + w, col = c % AtlasKol, row = c / AtlasKol;
                 float u0 = (col * 512f + .5f) / AtlasW, u1 = ((col + 1) * 512f - .5f) / AtlasW;
                 float v1 = 1f - (row * 1024f + .5f) / AtlasH, v0 = 1f - ((row + 1) * 1024f - .5f) / AtlasH;
+                v1 = v0 + (v1 - v0) * czesc;
                 var stopa = new Vector3(d.x, y0, d.z); int b = p.v.Count;
                 var nl = (Vector3.up - os * .45f).normalized; var nr = (Vector3.up + os * .45f).normalized;
                 p.v.Add((stopa - os * hw) * K); p.n.Add(nl); p.uv.Add(new Vector2(u0, v0)); p.c.Add(dol);
-                p.v.Add((stopa - os * hw + Vector3.up * h) * K); p.n.Add(nl); p.uv.Add(new Vector2(u0, v1)); p.c.Add(gora);
-                p.v.Add((stopa + os * hw + Vector3.up * h) * K); p.n.Add(nr); p.uv.Add(new Vector2(u1, v1)); p.c.Add(gora);
+                p.v.Add((stopa - os * hw + Vector3.up * h * czesc) * K); p.n.Add(nl); p.uv.Add(new Vector2(u0, v1)); p.c.Add(gora);
+                p.v.Add((stopa + os * hw + Vector3.up * h * czesc) * K); p.n.Add(nr); p.uv.Add(new Vector2(u1, v1)); p.c.Add(gora);
                 p.v.Add((stopa + os * hw) * K); p.n.Add(nr); p.uv.Add(new Vector2(u1, v0)); p.c.Add(dol);
                 p.t.Add(b); p.t.Add(b + 1); p.t.Add(b + 2); p.t.Add(b); p.t.Add(b + 2); p.t.Add(b + 3);
             }
-            if (ka.Mloda) Mlodych++; else { Drzew++; p.pnie.Add(d); }
+            if (ka.Podszyt) Podszytu++; else if (ka.Mloda) Mlodych++; else if (ka.Mlodnik) { Mlodnika++; p.pnie.Add(d); } else { Drzew++; p.pnie.Add(d); }
         }
         var grupa = new GameObject("TOR DO KŁADÓW | las: sosny i jodły (Poly Haven, karty)").transform; grupa.SetParent(g, false);
         foreach (var kv in paczki)
@@ -279,14 +363,33 @@ public static class BraxChampionsLasKladow
                 {
                     var ka = Karty[d.karta]; float hp = ka.wys * d.skala * .55f;
                     var cc = pk.AddComponent<CapsuleCollider>(); cc.direction = 1;
-                    cc.radius = Mathf.Max(.14f, .22f * d.skala) * K; cc.height = hp * K;
+                    cc.radius = (ka.Mlodnik ? Mathf.Max(.08f, .12f * d.skala) : Mathf.Max(.14f, .22f * d.skala)) * K; cc.height = hp * K;   // 9.12 a young tree's trunk thinner
                     cc.center = new Vector3(d.x, d.y + hp * .5f, d.z) * K;
                     Pni++;
                 }
             }
             Kwadratow++; Trojkaty += p.t.Count / 3;
         }
-        Debug.Log("MISTRZOWIE_TOR_KLADOW_LAS trees=" + Drzew + " young=" + Mlodych + " trunks=" + Pni + " squares=" + Kwadratow + " triangles=" + Trojkaty +
-                  " atlas=" + Atlas + " (Poly Haven pine_tree_01, fir_tree_01, fir_sapling, pine_sapling_small; owner 24.11 14:20 \"więcej lasu\")");
+        // 9.12 the ferns and the grass: a mesh per square, no shadows of their own (they lie in the trees'), gone past ~150 m
+        var grupaP = new GameObject("TOR DO KŁADÓW | las: podszyt - paprocie i trawa (Poly Haven, karty)").transform; grupaP.SetParent(g, false);
+        foreach (var kv in podszyt)
+        {
+            var p = kv.Value; long cx = kv.Key / 1000L, cz = kv.Key % 1000L;
+            string plik = "tor_kladow_podszyt_" + cx + "_" + cz;
+            var mesh = new Mesh { name = plik, indexFormat = p.v.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.SetVertices(p.v); mesh.SetNormals(p.n); mesh.SetUVs(0, p.uv); mesh.colors = p.c.ToArray(); mesh.SetTriangles(p.t, 0);
+            mesh.RecalculateBounds();
+            string path = Folder + "/" + plik + ".asset";
+            if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            var go = new GameObject("TOR DO KŁADÓW | las: podszyt " + cx + "," + cz); go.transform.SetParent(grupaP, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = true;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            var lod = go.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(PodszytZnika, new Renderer[] { r }) }); lod.RecalculateBounds();
+            Kwadratow++; Trojkaty += p.t.Count / 3;
+        }
+        Debug.Log("MISTRZOWIE_TOR_KLADOW_LAS trees=" + Drzew + " young=" + Mlodych + " youngwood=" + Mlodnika + " undergrowth=" + Podszytu + " trunks=" + Pni + " squares=" + Kwadratow + " triangles=" + Trojkaty +
+                  " atlas=" + Atlas + " (Poly Haven pine_tree_01, fir_tree_01, fir_sapling, pine_sapling_small; 9.12 fern_02, grass_medium_01, fir_sapling_medium, pine_sapling_medium; owner 24.11 14:20 \"więcej lasu\", 9.12 14:26 \"ładny las\")");
     }
 }

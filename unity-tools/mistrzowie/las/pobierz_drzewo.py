@@ -46,14 +46,22 @@ def main(asset, out):
         get(inc["url"], os.path.join(out, rel))
     gl = json.load(open(gpath))
     # the twigs' maps: the key the API names them by ("twig" / "twigs")
-    twig = next(k[:-len("_alpha")] for k in files if k.endswith("_alpha"))
-    mid = asset + "_" + twig
+    alfy = [k for k in files if k.endswith("_alpha")]
+    if alfy:
+        twig = alfy[0][:-len("_alpha")]
+        mid = asset + "_" + twig
+        klucze = {"diff": twig + "_diff", "alpha": twig + "_alpha", "nor_gl": twig + "_nor_gl", "arm": twig + "_arm"}
+    else:
+        # 9.12 the undergrowth (fern, grass tuft, shrub): one material for the whole plant, its maps named "Diffuse" / "Alpha"
+        # (its file names carry no twig part: fern_02_diff_1k.jpg)
+        mid = asset
+        klucze = {"diff": "Diffuse", "alpha": "Alpha", "nor_gl": "nor_gl", "arm": "arm"}
     diff = os.path.join(out, "textures", mid + "_diff_4k.jpg")
     alpha = os.path.join(out, "textures", mid + "_alpha_4k.png")
-    get(files[twig + "_diff"]["4k"]["jpg"]["url"], diff)
-    get(files[twig + "_alpha"]["4k"]["png"]["url"], alpha)
+    get(files[klucze["diff"]]["4k"]["jpg"]["url"], diff)
+    get(files[klucze["alpha"]]["4k"]["png"]["url"], alpha)
     for k in ("nor_gl", "arm"):
-        get(files[twig + "_" + k]["4k"]["jpg"]["url"], os.path.join(out, "textures", mid + "_" + k + "_4k.jpg"))
+        get(files[klucze[k]]["4k"]["jpg"]["url"], os.path.join(out, "textures", mid + "_" + k + "_4k.jpg"))
     rgba = os.path.join(out, "textures", mid + "_diffa_4k.png")
     if not os.path.exists(rgba):
         im = Image.open(diff).convert("RGB")

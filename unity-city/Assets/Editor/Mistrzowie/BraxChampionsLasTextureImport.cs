@@ -4,7 +4,8 @@ using UnityEditor;
 // The quad track's forest (BraxChampionsLasKladow): its card atlas, 16 trees rendered from Poly Haven's scans with the needles'
 // own cut-out. Mipmapped with the cut-out's coverage kept at every level (a plain average thins the needles away in the
 // distance: the forest would turn into bare trunks), clamped (each cell its own picture), ASTC 6x6 on Android at its full
-// 4096 x 2048 (~5 MB: one texture for the whole forest; ZASADY 5.9 - 512 per tree card).
+// 4096 x 2048 (~5 MB: one texture for the whole forest; ZASADY 5.9 - 512 per tree card). 9.12: 4096 x 4096 - two rows more for
+// the forest's layers (ferns, grass, the young wood: atlas_podszytu.py), still one texture and one material for the forest.
 public sealed class BraxChampionsLasTextureImport : AssetPostprocessor
 {
     public override uint GetVersion() => 1;

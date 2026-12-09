@@ -33,6 +33,9 @@ window.bake = async (url, nodeName) => {
       for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) { const t = m[k]; if (t) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; } } } } });
   S.add(new THREE.HemisphereLight(0xe4ecf4, 0x6a5a45, 2.4));
   const sun = new THREE.DirectionalLight(0xfff2dd, 2.6); sun.position.set(.4, 1.0, .8); S.add(sun);
+  // 9.12 the world matrices first: the node just taken out of its file still carried its old place there (Poly Haven's sapling
+  // b / c stand metres beside a) - the box was measured there while the render drew it at the origin (a stretched frame)
+  root.updateMatrixWorld(true);
   const box = new THREE.Box3(); root.traverse(o => { if (o.isMesh && o.visible && (!o.parent || o.parent.visible)) box.expandByObject(o); });
   const size = box.getSize(new THREE.Vector3());
   // the frame centred on the trunk (the model's origin: both crossed cards then show it at their crossing), the tree filling

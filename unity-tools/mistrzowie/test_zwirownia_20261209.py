@@ -95,7 +95,13 @@ class WpieteWTor(unittest.TestCase):
         self.assertIn("if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z)) drzewa.Add(mloda);", LAS)   # (9.12 11:18 the screens' view too)
         wolne = LAS[LAS.index("public static bool Wolne(float x, float z)"):LAS.index("// ---------------------------------------------------------------- the placing")]
         self.assertNotIn("Zwirownia", wolne)
-        self.assertEqual(LAS.count("drzewa.Add("), 2)
+        # the trees of 24.11: two places that add them; 9.12 the forest's layers (Warstwy, their own seed) kept off the pit and the
+        # screens' view by the same checks before each of theirs
+        drzewa = LAS[LAS.index("public static List<Drzewo> Drzewa()"):LAS.index("        Warstwy();")]
+        self.assertEqual(drzewa.count("drzewa.Add("), 2)
+        warstwy = LAS[LAS.index("static void Warstwy()"):LAS.index("// ---------------------------------------------------------------- the build")]
+        self.assertIn("bool Wolno(float x, float z) => T.WTorze(x, z) && !Wolne(x, z) && !BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z);", warstwy)
+        self.assertEqual(warstwy.count("drzewa.Add("), 3); self.assertEqual(warstwy.count("if (!Wolno(x, z)) continue;"), 2)
 
     def test_cien_i_jedna_kolizja(self):
         self.assertIn("ShadowCastingMode cien = ShadowCastingMode.Off)", TOR)

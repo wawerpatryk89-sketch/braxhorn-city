@@ -18,12 +18,9 @@ from PIL import Image, PngImagePlugin
 ZNAK = "braxhorn-zielen-igiel-20261130"
 
 
-def main(path):
-    im = Image.open(path)
-    if im.info.get("braxhorn") == ZNAK:
-        print("ZIELEN already graded:", path); return
-    a = np.asarray(im.convert("RGBA")).astype(np.float32) / 255.0
-    rgb, alfa = a[..., :3], a[..., 3:]
+def zielen(rgb):
+    """The needles' grade on an RGB array (0..1): (the graded colour, the needles' mask). 9.12: its own function, so
+    atlas_podszytu.py grades the young trees' cards it adds the same way."""
     mx, mn = rgb.max(-1), rgb.min(-1); d = mx - mn
     h = np.zeros_like(mx)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
@@ -45,6 +42,16 @@ def main(path):
         sel = k == i
         for ch, val in enumerate((rr, gg, bb)):
             out[..., ch] = np.where(sel, (val if not isinstance(val, int) else 0) + mm, out[..., ch])
+    return out, igly
+
+
+def main(path):
+    im = Image.open(path)
+    if im.info.get("braxhorn") == ZNAK:
+        print("ZIELEN already graded:", path); return
+    a = np.asarray(im.convert("RGBA")).astype(np.float32) / 255.0
+    rgb, alfa = a[..., :3], a[..., 3:]
+    out, igly = zielen(rgb)
     wynik = np.concatenate([out, alfa], -1)
     meta = PngImagePlugin.PngInfo(); meta.add_text("braxhorn", ZNAK)
     Image.fromarray((np.clip(wynik, 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(path, pnginfo=meta, optimize=True)

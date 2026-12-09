@@ -179,7 +179,7 @@ public static class BraxChampionsLasKladow
         new Karta("mloda_jodla", 1.30f, 1.78f, -0.01f, 12),
         new Karta("mloda_sosna", 1.30f, 1.74f, -0.02f, 14),
     };
-    public const int AtlasKol = 8, AtlasWier = 2, AtlasW = 4096, AtlasH = 2048;
+    public const int AtlasKol = 8, AtlasWier = 4, AtlasW = 4096, AtlasH = 4096;   // 9.12 as the game: the atlas two rows taller (the layers)
     static readonly float[] Udzialy = { .22f, .20f, .18f, .16f, .14f, .10f };
     public const float Oczko = 4.6f, OczkoMlodych = 3.2f, Kwadrat = 60f, PoleGestosc = .32f;
     public const float OdLesnejSciezki = 2.5f, OdToru = 6f, OdPaddocku = 12f, OdTablicy = 14f, OdPlotu = 2.5f;
