@@ -409,6 +409,10 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     public float drzwiOtworzOd = .16f, drzwiOtworzDo = .36f;   // a hinged door opens over this part of the entering clip
     public float kierownicaObrot = 85f;                        // the hands turn the wheel this far at full lock (degrees)
     Transform kolo, chwytL, chwytP; Quaternion koloSpoczynek;
+    // 9.12 (owner 22:46: "Kierownica ma się kręcić"): the car's own steering wheel when its model has one on its own node
+    // (BX_Kierownica: the wheel's centre, its +z along the column away from the driver) turns with the steering as the hands do
+    public Transform kierownicaModelu;
+    Quaternion kierownicaModeluSpoczynek; bool kierownicaModeluOk;
     /// <summary>A door on a vertical hinge that the hand pulls (not a scissor door lifting by itself, not a car without one).</summary>
     bool DrzwiZawiasowe => doorHinge && Mathf.Abs(Vector3.Dot(doorAxis.normalized, Vector3.up)) > .7f;
     static float Yaw(Vector3 v) { v.y = 0f; return v.sqrMagnitude < 1e-8f ? 0f : Quaternion.LookRotation(v.normalized, Vector3.up).eulerAngles.y; }
@@ -878,5 +882,10 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
             if (wheel) wheel.localRotation = Quaternion.Euler(0, yaw, 0);
         // 5.12: the wheel the hands hold turns with the steering (right = clockwise as the driver sees it)
         if (kolo) kolo.localRotation = koloSpoczynek * Quaternion.AngleAxis(-steerInput * kierownicaObrot, Vector3.forward);
+        if (kierownicaModelu)
+        {
+            if (!kierownicaModeluOk) { kierownicaModeluSpoczynek = kierownicaModelu.localRotation; kierownicaModeluOk = true; }
+            kierownicaModelu.localRotation = kierownicaModeluSpoczynek * Quaternion.AngleAxis(-steerInput * kierownicaObrot, Vector3.forward);
+        }
     }
 }

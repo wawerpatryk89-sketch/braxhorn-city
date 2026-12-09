@@ -123,6 +123,7 @@ public static class BraxChampionsSalonAuto
     public const float Podest = .1f;                                                // the cars' black plinths (not the turntable's)
     public const string PaczkaAut = "pojazdy_salon_01";
     public const string PaczkaAut2 = "pojazdy_salon_02";                              // his new bodies for the gallery (30.11 23:06)
+    public const string PaczkaAut3 = "pojazdy_salon_03";                              // 9.12 22:38-22:46: two more (auta_salonu_03.py)
     public static readonly Auto[] Auta =
     {
         new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
@@ -140,6 +141,15 @@ public static class BraxChampionsSalonAuto
                    farba = "Sapphire metallic • two-coat lacquer", kola = "wheel assembly", opis = "Roadster w szafirowym metaliku, wnętrze z koniakowej skóry. BX 10010." },
         new Auto { plik = "shooting_bx10012", paczka = PaczkaAut, nazwa = "BRAXHORN SHOOTING BRAKE", dlugosc = 4.84f, x = 1097f, z = 271.5f, yaw = 15f,
                    farba = "Vernice | smeraldo metallico", kola = "Wheel_", opis = "Sportowe kombi w szmaragdowym metaliku - cztery miejsca i bagażnik. BX 10012." },
+        // 9.12 22:38-22:46 (owner: "Samo sprawdzić ten samochód. Bez żadnej marki. Możemy go zrobić z naszą marką Braxhorn i go
+        // wstawić do salonu"; "Macie sobie samochód ... drzwi otwierają ... Kierownica ma się kręcić koła"): checked close up,
+        // made BRAXHORN (unity-tools/mistrzowie/salon/auta_salonu_03.py: the foreign lettering painted out; each wheel, front
+        // door and the steering wheel on its own node - Wheel FL.., BX_DoorPivot_FL/FR, BX_Kierownica) - the HYPER GT on the
+        // L8's place by the turntable, the GRAN COUPÉ on the gallery's middle plinth
+        new Auto { plik = "hypergt_bx10018", paczka = PaczkaAut3, nazwa = "BRAXHORN HYPER GT", dlugosc = 4.6f, x = 1070f, z = 294.5f, yaw = -30f,
+                   kola = "Wheel ", opis = "Hipersamochód z centralnym silnikiem, żółty lakier i czarny węgiel, tylne skrzydło. BX 10018." },
+        new Auto { plik = "grancoupe_bx10019", paczka = PaczkaAut3, nazwa = "BRAXHORN GRAN COUPÉ", dlugosc = 4.73f, x = 1058.6f, z = 282f, yaw = -25f, pietro = true,
+                   farba = "car-body", kola = "Wheel ", opis = "Gran turismo w srebrnym metaliku, długa maska, czerwone zaciski. BX 10019." },
         // 9.12 22:10 (owner: "wstawiasz te dobre wszystkie do salonu ... Najważniejsze do salonu postawiać najlepsze auta"; 21:36
         // "w salonie ... takie połatane, że na pewno ich nie puszczę"): compared close up 9.12 - out of the salon the three Tripo
         // bodies of the gallery (STORM, HYPER, TITAN: pack salon-auta-02 stays, the workflow installs it) and the L8 (its front
@@ -1930,6 +1940,8 @@ public static class BraxChampionsSalonAuto
             case "graphite_bx10014": return 1350000;
             case "metalik_bx10010": return 1480000;
             case "shooting_bx10012": return 1100000;
+            case "hypergt_bx10018": return 3900000;    // the hypercar (9.12)
+            case "grancoupe_bx10019": return 1550000;
             case "storm_bx10016": return 890000;
             case "hyper_bx10017": return 4900000;      // the hypercar
             case "titan_bx10015": return 690000;       // the pickup

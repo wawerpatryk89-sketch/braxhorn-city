@@ -201,6 +201,8 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         dzwiek.localPosition = new Vector3(0f, b.min.y + b.size.y * .46f, b.max.z - b.size.z * .18f);
         car.engineAudioAnchor = dzwiek; car.engineIdleClip = silnikBieg; car.engineRevClip = silnikNiskie; car.engineHighClip = silnikWysokie;
         car.rollingWheels = kola; car.steeringWheels = kierowane;
+        foreach (var t in kopia.GetComponentsInChildren<Transform>(true))           // 9.12: its own steering wheel turns
+            if (t.name == "BX_Kierownica") { car.kierownicaModelu = t; break; }
         kopia.SetActive(true);
         odebrane[id] = kopia;
         BraxChampionsObszary.Trzymane.Add(gameObject.scene.name);
