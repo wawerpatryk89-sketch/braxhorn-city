@@ -49,7 +49,8 @@ class TramwajT1(unittest.TestCase):
         self.assertEqual(m["target"], "bydgoszcz_tramwaj")
         self.assertIn("bydgoszcz_tramwaj/tramwaj_t1.glb", m["files"])
         self.assertTrue((P / "recipient.crt").exists())
-        self.assertTrue(all((P / c["name"]).exists() for c in m["parts"]))
+        from repo_pliki import w_repo                                       # szybkie testy CI: sparse checkout bez .cms
+        self.assertTrue(all(w_repo(P / c["name"]) for c in m["parts"]))
         import subprocess
         jawne = subprocess.run(["git", "ls-files", "*tramwaj_t1*.glb", "*t1.glb"], cwd=R, capture_output=True, text=True).stdout
         self.assertEqual(jawne.strip(), "", "model właściciela tylko w paczce szyfrowanej")
