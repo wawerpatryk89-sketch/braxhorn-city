@@ -53,6 +53,8 @@ public sealed class BraxVessel : MonoBehaviour
         ? "ZATRZYMAJ ŁÓDŹ" : "ZEJDŹ ZE STERU";
     public Vector3 wyjscie;
     public Transform kolo;
+    // 10.12 a jet ski's handlebars turn about 30 degrees either way (a boat's wheel 110): BraxChampionsHarbour sets it per craft
+    public float koloKat = 110f;
     // 9.12 (owner 23:12: "Śmigło, żeby się ruszało"): the motorboat's screws (their nodes' z along the shaft) turn with her speed,
     // the pair counter-rotating as twin drives do; idling while she is driven and stands, still at her berth
     public Transform[] sruby = new Transform[0];
@@ -310,7 +312,7 @@ public sealed class BraxVessel : MonoBehaviour
         {   // 5.12: the yacht's wheel turns with the helm (full lock 110 degrees), the hands on its rim go with it
             if (!koloOk) { koloBaza = kolo.localRotation; koloOk = true; }
             koloSter = Mathf.MoveTowards(koloSter, Mathf.Clamp(move.x, -1f, 1f), dt * 2.5f);
-            kolo.localRotation = koloBaza * Quaternion.AngleAxis(-koloSter * 110f, Vector3.forward);
+            kolo.localRotation = koloBaza * Quaternion.AngleAxis(-koloSter * koloKat, Vector3.forward);
         }
         float yaw = transform.eulerAngles.y + yawVel * dt;
         var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;

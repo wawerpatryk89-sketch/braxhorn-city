@@ -29,6 +29,11 @@ public static class BraxChampionsFlagi
         // 03:16 of his two collages only these two (the rest are R1's), 03:18 the last two ("Dobra, tych flag już starczy")
         BraxhornCity="braxhorn_city",Market="market_braxhorn",Plaza="plaza_braxhorn",SkyKasyno="braxhorn_tower_sky_kasyno";
     public static int Wlasnych;
+    // 03:30 (owner: "Tu masz flagi na jachty i na wycieczkowce"): his ten ensigns, one per yacht in turn (BRAXHORN YACHT CLUB
+    // first: the club's own), the cruise ships theirs too
+    public static readonly string[] Bandery={"bandera_braxhorn_yacht_club","bandera_polska","bandera_roza_wiatrow","bandera_unia",
+        "bandera_szwajcaria","bandera_piracka","bandera_hiszpania","bandera_wlochy","bandera_regaty","bandera_wielka_brytania"};
+    public static string Bandera(int i)=>Bandery[((i%Bandery.Length)+Bandery.Length)%Bandery.Length];
 
     /// <summary>His picture's path when it is staged, else null.</summary>
     public static string Wlasna(string nazwa)

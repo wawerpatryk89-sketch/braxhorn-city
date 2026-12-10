@@ -93,13 +93,13 @@ class Karty(unittest.TestCase):
         harb = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
         mot = harb[harb.index("Motorowki=\n"):harb.index("};", harb.index("Motorowki=\n"))]
         pary = re.findall(r'\("(\w+)","(\w+)"\)', mot)
-        nazwy = {"riva": "KLASYK", "racer": "RACER", "apex": "APEX X12", "speedster": "SPEEDSTER", "gt": "GRAN TURISMO"}
+        nazwy = {"riva": "KLASYK", "racer": "RACER", "apex": "APEX X12", "speedster": "SPEEDSTER", "gt": "GRAN TURISMO", "vortex": "VORTEX R12"}
         for (model, _), (nazwa, *_) in zip(pary, karty):
             self.assertTrue(nazwa.startswith(nazwy[model]), (model, nazwa))                         # the card fits its berth's boat
         self.assertIn("v.maxSpeed=PredkoscGry(i);v.accel=v.maxSpeed/BraxChampionsMotorowkiKarty.Karty[i].doMax;", harb)
         self.assertIn("public static float PredkoscGry(int miejsce)=>BraxChampionsMotorowkiKarty.Karty[miejsce].kmh/3.6f*K;", harb)
         self.assertEqual(harb.count("Karta(vessel,bay);"), 2)                         # every motorboat berth (the Riva's, his new ones')
-        self.assertEqual(max(v), int(karty[6][3]))                                                 # 23:16 the catamaran the fastest
+        self.assertEqual(max(v), int(karty[7][3]))                                                 # 23:16 the catamaran the fastest (10.12: berth 08)
         self.assertNotIn('v.label=', harb)                                                         # "MOTORÓWKA" seats the helm
 
     def test_numer_na_burtach(self):
@@ -135,15 +135,16 @@ class Oferty(unittest.TestCase):
         # 18:13-18:14 "obrazki ... na ścianach, jakie mamy łodzie i motorówki. Jachty"; 18:38 "porobić zdjęcia ... Każdego"
         start = WY.index("public static readonly (string plik, int miejsce, string podpis, bool wlasciciela)[] Lodzie =")
         blok = WY[start:WY.index("};", start)]
-        self.assertEqual(blok.count("true)"), 7); self.assertEqual(blok.count("false)"), 5)         # his seven: only encrypted
+        self.assertEqual(blok.count("true)"), 8); self.assertEqual(blok.count("false)"), 4)         # his eight: only encrypted
         self.assertIn('public const string ObrazyWlasciciela = "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/";', WY)
         self.assertIn("ObrazyLodzi(m, graf, zloto, biel);", WY)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak "', WY)
         self.assertNotIn("RIVA", blok.upper())                                                     # BRAXHORN only
         narz = (ROOT / "unity-tools/mistrzowie/wypozyczalnia/obrazy_lodzi.py").read_text(encoding="utf-8")
         modele = ROOT / "unity-city/Assets/Source/HarborBeach/Models"
+        # (10.12 the light classic no longer at a berth: its photograph no longer taken)
         for plik, glb in (("skuter_wodny", "jetski_01.glb"), ("motorowka", "bateau_riva_boat.glb"), ("motorowka_heban", "bateau_riva_boat.glb"),
-                          ("motorowka_jasna", "bateau_riva_boat.glb"), ("jacht", "yacht.glb")):
+                          ("jacht", "yacht.glb")):
             self.assertIn('("%s", "%s",' % (plik, glb), narz)                                     # the marina's own models
             self.assertTrue((modele / glb).exists())
             jpg = ROOT / "unity-city/Assets/Source/Mistrzowie/Wypozyczalnia/obrazy" / (plik + ".jpg")

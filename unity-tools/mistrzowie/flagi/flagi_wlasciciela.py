@@ -13,7 +13,8 @@ FOLDER: kolaz_piec_flag.png (five banners side by side: BRAXHORN AUTO red, BRAXH
 black, CHAMPION ARENA red), kasyno_t11.png, port_i_marina.png, tor_quadow.png, kasyno_wawer.png (banners) and
 miasto_mistrzow.png (the city's flag, 2 : 1), braxhorn_miasto_mistrzow.png (03:06, the city's banner BRAXHORN MIASTO
 MISTRZÓW), kolaz_r1_a.png and kolaz_r1_b.png (03:16, only BRAXHORN CITY and MARKET BRAXHORN taken), plaza_braxhorn.png and
-braxhorn_tower_sky_kasyno.png (03:18, the last: "Dobra, tych flag już starczy"). Never starts Unity, a build or a workflow."""
+braxhorn_tower_sky_kasyno.png (03:18, the last: "Dobra, tych flag już starczy"), kolaz_jachty.png (03:30, ten ensigns for
+the yachts and the cruise ships). Never starts Unity, a build or a workflow."""
 import json
 import shutil
 import subprocess
@@ -44,7 +45,13 @@ MIASTO = "miasto_mistrzow"
 # the arena's ten poles fly his two CHAMPION ARENA banners from one atlas: cell 0 the red (where the bordeaux hung), cell 1
 # the black, each squeezed into 512 x 1024 (the banner's mesh takes his picture's own proportions back: BraxChampionsArenaFront)
 ATLAS = "champion_arena_atlas"
-NAMES = KOLAZ + WLASNE_Z_KOLAZY + BANERY + (MIASTO, ATLAS)
+# 03:30 (owner: "Tu masz flagi na jachty i na wycieczkowce"): ten ensigns in three rows (3, 4, 3), each waving on a white
+# ground with brass grommets - each cut to its cloth's inner box (its waving edges and grommets left out); each yacht flies
+# one at her stern (BraxChampionsFlagi.Bandera)
+BANDERY = ("bandera_braxhorn_yacht_club", "bandera_polska", "bandera_roza_wiatrow",
+           "bandera_unia", "bandera_szwajcaria", "bandera_piracka", "bandera_hiszpania",
+           "bandera_wlochy", "bandera_regaty", "bandera_wielka_brytania")
+NAMES = KOLAZ + WLASNE_Z_KOLAZY + BANERY + (MIASTO, ATLAS) + BANDERY
 # a banner's long side in the game (its picture is 2 : 3 or so; the texture importer keeps it, the phone gets 1024 at most)
 DLUGI_BOK = 1024
 # pictures with no transparent ground, their cloth's own inner frame (left, top, right, bottom: share of the picture):
@@ -106,6 +113,19 @@ def wytnij_wszystkie(src, out):
         else:
             ys, xs = np.where(m)
             zrobione[nazwa] = wytnij(im, wnetrze(m, xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    if (src / "kolaz_jachty.png").exists():                          # the yachts' ensigns: one blob of cloth each
+        from scipy import ndimage
+        im = Image.open(src / "kolaz_jachty.png").convert("RGBA"); a = np.asarray(im).astype(int)
+        m = ndimage.binary_opening(a[..., 3] > 200, iterations=2)          # (its ground transparent: white cloth counts)
+        lab, n = ndimage.label(m)
+        bloby = [(o, (lab[o] == i + 1).sum(), i + 1) for i, o in enumerate(ndimage.find_objects(lab))]
+        bloby = [x for x in bloby if x[1] > 20000]
+        if len(bloby) != len(BANDERY): raise SystemExit("FLAGI_WLASCICIELA: the yachts' collage has %d flags, not %d" % (len(bloby), len(BANDERY)))
+        wiersz = lambda o: 0 if (o[0].start + o[0].stop) / 2 < a.shape[0] / 3 else 1 if (o[0].start + o[0].stop) / 2 < a.shape[0] * 2 / 3 else 2
+        bloby.sort(key=lambda x: (wiersz(x[0]), x[0][1].start))
+        for nazwa, (o, _, i) in zip(BANDERY, bloby):
+            mm = lab == i
+            zrobione[nazwa] = wytnij(im, wnetrze(mm, o[1].start, o[0].start, o[1].stop, o[0].stop, .97), .05)
     im = Image.open(src / (MIASTO + ".png")).convert("RGBA")         # the city's flag: the whole picture is its cloth
     zrobione[MIASTO] = wytnij(im, (0, 0) + im.size, zapas=0)
     atlas = Image.new("RGBA", (1024, 1024))
@@ -140,7 +160,7 @@ def spakuj(src, out):
         for i in range(0, len(data), S):
             name = "part-%03d.cms" % (i // S); (pack / name).write_bytes(data[i:i + S])
             parts.append({"name": name, "bytes": len(data[i:i + S]), "sha256": sha256(pack / name)})
-        manifest = {"source": "owner 10.12.2026 02:54 - 03:18: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW, BRAXHORN CITY, MARKET BRAXHORN (of 03:16 only these two: the rest are R1's), PLAŻA BRAXHORN, BRAXHORN TOWER SKY KASYNO; champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
+        manifest = {"source": "owner 10.12.2026 02:54 - 03:30: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW, BRAXHORN CITY, MARKET BRAXHORN (of 03:16 only these two: the rest are R1's), PLAŻA BRAXHORN, BRAXHORN TOWER SKY KASYNO, ten yachts' ensigns (03:30); champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
                     "target": "Assets/Source/Mistrzowie/FlagiWlasciciel/flagi (install_owner_media.py; BraxChampionsFlagi.Wlasna)",
                     "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
                     "tarSha256": sha256(tar), "cmsSha256": sha256(cms), "parts": parts, "files": files,

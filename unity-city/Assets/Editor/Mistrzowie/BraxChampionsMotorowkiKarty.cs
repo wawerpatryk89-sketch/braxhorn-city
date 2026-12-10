@@ -12,10 +12,12 @@ public static class BraxChampionsMotorowkiKarty
 {
     public static readonly (string nazwa, int silniki, int kmSilnika, int kmh, float doMax)[] Karty =
     {
-        ("KLASYK MAHOŃ", 2, 320, 82, 11f), ("KLASYK HEBAN", 2, 360, 88, 10.7f), ("KLASYK JASNY", 2, 400, 94, 10.4f),
-        ("RACER CZERWONY", 2, 600, 118, 8.6f), ("RACER CZARNY", 2, 700, 126, 8.2f),
-        ("APEX X12 KOBALT", 2, 1100, 150, 7.4f), ("APEX X12 POMARAŃCZ", 2, 1350, 165, 6.9f),
-        ("SPEEDSTER MAHOŃ", 2, 450, 100, 9.6f), ("GRAN TURISMO HEBAN", 2, 500, 106, 9.3f), ("SPEEDSTER HEBAN", 2, 550, 112, 9f),
+        // (10.12 the berths mixed, five models two of each: the classic, the racer, the Apex X12, the runabouts, the Vortex R12 -
+        // twin 400 / 550 hp supercharged outboards)
+        ("KLASYK MAHOŃ", 2, 320, 82, 11f), ("RACER CZERWONY", 2, 600, 118, 8.6f), ("APEX X12 KOBALT", 2, 1100, 150, 7.4f),
+        ("SPEEDSTER MAHOŃ", 2, 450, 100, 9.6f), ("VORTEX R12 KOBALT", 2, 400, 114, 8.8f),
+        ("KLASYK HEBAN", 2, 360, 88, 10.7f), ("RACER CZARNY", 2, 700, 126, 8.2f), ("APEX X12 POMARAŃCZ", 2, 1350, 165, 6.9f),
+        ("GRAN TURISMO HEBAN", 2, 500, 106, 9.3f), ("VORTEX R12 GRAFIT", 2, 550, 124, 8.4f),
     };
     /// <summary>The card of a berth id ("L01" -> 0).</summary>
     public static int Miejsce(string id) => id != null && id.Length > 1 && int.TryParse(id.Substring(1), out int n) ? ((n - 1) % Karty.Length + Karty.Length) % Karty.Length : 0;

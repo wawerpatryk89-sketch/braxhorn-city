@@ -13,7 +13,8 @@ NARZ = (ROOT / "unity-tools/mistrzowie/motorowki/motorowki_02.py").read_text(enc
 HARB = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
 VES = (ROOT / "unity-city/Assets/Claude/BraxVessel.cs").read_text(encoding="utf-8")
 PACZKA = ROOT / "unity-city/Prywatne/braxhorn-sklep-motorowki-02"
-ZDJECIA = ("racer_czerwony", "racer_czarny", "apex_kobalt", "apex_pomarancz", "speedster_mahon", "gt_heban", "speedster_heban")
+ZDJECIA = ("racer_czerwony", "racer_czarny", "apex_kobalt", "apex_pomarancz", "speedster_mahon", "gt_heban", "vortex_kobalt",
+           "vortex_grafit")
 
 
 class Narzedzie(unittest.TestCase):
@@ -21,10 +22,13 @@ class Narzedzie(unittest.TestCase):
         # Poly Haven only; checked close up: no checked cloth as carbon, no rusty tread plate as alloy, no floor tiles as rubber
         blok = NARZ[NARZ.index("MATERIALY = ("):NARZ.index("GOLE = (")]
         self.assertEqual(sorted(set(re.findall(r'"(\w+_\w+)", [\d.]+, [\d.]+', blok))), ["leather_white", "teak_veneer"])
+        # 10.12 03:26 ("tekstury na pewno jakieś?"): the leather's own grain brought out, the Vortex's floor Poly Haven wool
+        self.assertIn("SKORA_KONTRAST = 2.6", NARZ)
+        self.assertIn('zamiany={"Woven carbon fiber": ("poly_wool_herringbone",', NARZ)
         # 10.12 the Sketchfab runabouts: every photographed texture of theirs replaced (Poly Haven or a plain finish)
         kon = NARZ[NARZ.index("KONFIG = {"):NARZ.index("def zamien_material")]
         self.assertEqual(sorted(set(re.findall(r'"(\w+_\w+)", [\d.]+, [\d.]+, [\d.]+', kon))),
-                         ["lacquered_cherry_wood", "leather_white", "smoked_walnut_veneer", "teak_veneer"])
+                         ["lacquered_cherry_wood", "leather_white", "poly_wool_herringbone", "smoked_walnut_veneer", "teak_veneer"])
         for zly in ("fabric_pattern_05", "metal_plate", "rubber_tiles"):
             self.assertNotIn('"%s"' % zly, blok)
         self.assertIn('TEX = Path("/tmp/trk/tex")', NARZ)
@@ -45,7 +49,7 @@ class Paczka(unittest.TestCase):
         m = json.loads((PACZKA / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(m["target"], "motorowki_02")
         pliki = set(m["files"])
-        for k in ("racer", "apex", "speedster", "gt"):
+        for k in ("racer", "apex", "speedster", "gt", "vortex"):                                    # (10.12 his Vortex R12)
             for f in (k + ".glb", k + "_lod1.glb", k + ".json"):
                 self.assertIn("motorowki_02/" + f, pliki)
         for z in ZDJECIA:
@@ -63,11 +67,13 @@ class Marina(unittest.TestCase):
     def test_miejsca_i_kolory(self):
         mot = HARB[HARB.index("Motorowki=\n"):HARB.index("};", HARB.index("Motorowki=\n"))]
         pary = re.findall(r'\("(\w+)","(\w+)"\)', mot)
-        self.assertEqual(pary[3:], [("racer", "czerwony"), ("racer", "czarny"), ("apex", "kobalt"), ("apex", "pomarancz"),
-                                    ("speedster", "mahon"), ("gt", "heban"), ("speedster", "heban")])
+        # 10.12 02:54 "tamte po parę ... żeby się mieniły": five models two of each, no two of a kind side by side
+        self.assertEqual(pary, [("riva", "mahon"), ("racer", "czerwony"), ("apex", "kobalt"), ("speedster", "mahon"), ("vortex", "kobalt"),
+                                ("riva", "heban"), ("racer", "czarny"), ("apex", "pomarancz"), ("gt", "heban"), ("vortex", "grafit")])
         self.assertEqual(len(set(pary)), 10)                                                       # no two alike
+        self.assertTrue(all(pary[i][0] != pary[i + 1][0] for i in range(9)))
         self.assertIn('public const string PaczkaMotorowek="motorowki_02";', HARB)
-        for k in ("racer_czarny", "apex_pomarancz", "speedster_heban"):                            # the second colour of each
+        for k in ("racer_czarny", "apex_pomarancz", "vortex_grafit"):                              # the second colour of each
             self.assertIn('{"%s",new Dictionary<string,Color>' % k, HARB)
 
     def test_postawienie(self):
@@ -82,7 +88,7 @@ class Marina(unittest.TestCase):
         self.assertIn("var grupa=root.gameObject.AddComponent<LODGroup>();", HARB)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": brak łodzi właściciela "+model+" (paczka braxhorn-sklep-motorowki-02', HARB)
         self.assertIn("(prof.dno+zanurzenie)*K", HARB)                                             # its own draft
-        self.assertIn('ZnakiCiemne02=new HashSet<string>{"apex_kobalt"};', HARB)                  # steel vanished on the pale hull
+        self.assertIn('ZnakiCiemne02=new HashSet<string>{"apex_kobalt","vortex_kobalt"};', HARB)  # steel vanished on the pale hull
         self.assertIn("ciemne?Graphite:Steel,ciemne?Steel:Graphite", HARB)
         self.assertIn('vessel.label="MOTORÓWKA";', HARB)                                           # it seats the helm pose
         self.assertNotIn("RIVA", HARB[HARB.index("static bool PlaceMotorowka02"):HARB.index("static Material Kolor02")])

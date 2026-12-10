@@ -79,6 +79,110 @@ KONFIG = {
 }
 
 
+# 10.12 (owner 02:49, Braxhorn_Vortex_R12.glb: "Tylko kierownicę trzeba poprawić i w ogóle poprawiaj to, co jest źle i tekstury
+# dawaj"): his models' own faults put right - (key) -> the wheel moved to the driver (its hub this far ahead of his hips and
+# above them, metres; GPT's long column replaced by a new one from the dash), the topsides' graphite allowed for the marks
+POPRAWKI = {
+    # Braxhorn Vortex R12 (10.12 02:49 "kierownicę trzeba poprawić i w ogóle poprawiaj to, co jest źle"): GPT's colours did not
+    # match their own names - "Pearl titanium white" a dull dark grey, "Electric cobalt" and "Ice blue accent" a sand gold, the
+    # screens' "Display cyan" amber; each made what its name says (linear RGB): the topsides pearl white, the stripes
+    # electric cobalt, the accents ice blue, the screens cyan (the harbour's second Vortex: Kolory02 vortex_grafit)
+    # (03:26 owner of the Vortex's close-up: "A ty masz tutaj tekstury na pewno jakieś?"; "wszędzie mają być tekstury, lakiery
+    # najlepsze"): the leather's grain at 22 cm (at 55 cm it read as plastic), GPT's own woven picture on the cockpit's floor
+    # and pads replaced by Poly Haven's wool (Poly Wool Herringbone, near black: a woven marine carpet)
+    "vortex": dict(ster_popraw=(.62, .36), pas_grafit=True, skora=.22,
+                   zamiany={"Woven carbon fiber": ("poly_wool_herringbone", .5, .92, 0., (.17, .17, .18))},
+                   kolory={"Pearl titanium white": (.80, .81, .82), "Electric cobalt": (0., .063, .41),
+                           "Ice blue accent": (.38, .64, .83), "Display cyan": (0., .58, .79)}),
+}
+
+
+def wyspy_obiektu(o):
+    """the object's loose pieces (welded at 0.5 mm): [vertex index arrays]"""
+    me = o.data; n = len(me.vertices)
+    if n == 0:
+        return []
+    co = np.empty(n * 3); me.vertices.foreach_get("co", co); co = co.reshape(n, 3)
+    _, inv = np.unique(np.round(co / .0005).astype(np.int64), axis=0, return_inverse=True); inv = inv.ravel()
+    ev = np.empty(len(me.edges) * 2, dtype=np.int64); me.edges.foreach_get("vertices", ev); ev = inv[ev.reshape(-1, 2)]
+    rodzic = np.arange(inv.max() + 1)
+    def korz(a):
+        while rodzic[a] != a:
+            rodzic[a] = rodzic[rodzic[a]]; a = rodzic[a]
+        return a
+    for a, b in ev:
+        ra, rb = korz(a), korz(b)
+        if ra != rb:
+            rodzic[ra] = rb
+    k = np.array([korz(i) for i in range(len(rodzic))])[inv]
+    return [np.where(k == r)[0] for r in np.unique(k)]
+
+
+def popraw_kierownice(ster, biodra, przed, nad):
+    """the wheel to the driver (owner 10.12 02:49 "kierownicę trzeba poprawić"; 02:53 "kierownica za bardzo nie idzie na wprost,
+    czy nie powinna leciutko do góry iść ... delikatnie ... albo obudowę mieć"): GPT's column out - every vertex of the wheel's
+    meshes more than 6 cm before the rim's plane toward the dash (the column grows out of the hub in one piece, so it goes by
+    its distance, not as a loose part) - the rim, spokes and hub moved so that the hub stands `przed` m ahead of the hips and
+    `nad` m above them, the wheel square to a new column that rises gently from the dash's point where the old one met it
+    (an anodised tube, 25 mm) to the driver, its first half in a tapered graphite cowl"""
+    if not ster:
+        return ster
+    # the rim: the wheel's flattest mesh (its normal: the smallest spread)
+    def rozklad(o):
+        pts = np.array([tuple(o.matrix_world @ v.co) for v in o.data.vertices]); c = pts.mean(0)
+        _, sv, vt = np.linalg.svd(pts - c, full_matrices=False)
+        return pts, c, sv, vt
+    dane = {o.name: rozklad(o) for o in ster if len(o.data.vertices) >= 8}
+    if not dane:
+        return ster
+    obr = max(dane, key=lambda k: (dane[k][2][1] / max(dane[k][2][2], 1e-6)) * len(dane[k][0]))
+    _, c, _, vt = dane[obr]; n = Vector(vt[2]).normalized(); c = Vector(c)
+    if n.y > 0:
+        n = -n                                                            # the wheel's normal toward the bow (Blender -y)
+    kolumna = {}
+    for o in ster:
+        d = [((o.matrix_world @ v.co) - c).dot(n) for v in o.data.vertices]
+        idx = [i for i, x in enumerate(d) if x > .06]
+        if idx:
+            kolumna[o.name] = (o, idx, max(idx, key=lambda i: d[i]))
+    if not kolumna:
+        print("MOTOROWKA_02 kierownica: brak kolumny przed kołem - bez poprawki", flush=True); return ster
+    # the dash's point: the column's vertex farthest before the rim
+    D = max((o.matrix_world @ o.data.vertices[k].co for o, _, k in kolumna.values()), key=lambda p: (p - c).dot(n))
+    H = biodra + Vector((0, -przed, nad))
+    a = (H - D).normalized()                                              # from the dash up to the driver
+    R = (-n).rotation_difference(a).to_matrix().to_4x4()                  # the wheel's back (toward the driver) along a
+    M = Matrix.Translation(H) @ R @ Matrix.Translation(-c)
+    for o, idx, _ in kolumna.values():
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.verts[i] for i in idx], context="VERTS"); bm.to_mesh(o.data); bm.free()
+    for o in ster:
+        if len(o.data.vertices):
+            o.matrix_world = M @ o.matrix_world
+    stop = H - a * .05
+    dl = (stop - D).length
+    mat = next((m for m in bpy.data.materials if "alloy" in m.name.lower()), None)
+    grafit = next((m for m in bpy.data.materials if "graphite" in m.name.lower() or "grafit" in m.name.lower()), mat)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=.025, depth=dl, location=(D + stop) * .5)
+    rura = bpy.context.object; rura.name = "Steering_column_BX"
+    rura.rotation_euler = (stop - D).to_track_quat("Z", "Y").to_euler()
+    if mat:
+        rura.data.materials.append(mat)
+    # the cowl (the owner's "obudowę"): the dash's pod round the column's first 55 %, 70 mm round at the dash to 42 mm
+    ob = dl * .55
+    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=.07, radius2=.042, depth=ob, location=D + a * ob * .5)
+    oslona = bpy.context.object; oslona.name = "Steering_cowl_BX"
+    oslona.rotation_euler = a.to_track_quat("Z", "Y").to_euler()
+    if grafit:
+        oslona.data.materials.append(grafit)
+    bpy.context.view_layer.update()
+    kat = math.degrees(math.asin(max(-1., min(1., a.z))))
+    print("MOTOROWKA_02 kierownica poprawiona: piasta %s -> %s, kolumna %.2f m od deski, %.0f st. w górę do kierowcy, osłona %.2f m"
+          % (tuple(round(x, 2) for x in c), tuple(round(x, 2) for x in H), dl, kat, ob), flush=True)
+    # (the column and its cowl stay with the hull: the wheel's node turns the rim, spokes and hub alone)
+    return [o for o in ster if o.name in bpy.data.objects and len(o.data.vertices) > 0]
+
+
 def zamien_material(m, spec):
     """his photograph texture out: a Poly Haven map (its tile size returned) or a plain finish (None)"""
     nazwa, slug, tile, rough, metal, kolor = spec
@@ -220,8 +324,24 @@ def meshe():
     return [o for o in bpy.data.objects if o.type == "MESH"]
 
 
+# (10.12 03:26 "A ty masz tutaj tekstury na pewno jakieś?": Poly Haven's Leather White carries a fine grain at 7 % contrast -
+# on a boat's seats it read as smooth plastic) its grain brought out 2.6 x round its mean (the same photograph, only its
+# contrast), its roughness map linked (the grain's sheen) and its normal map at 1.8
+SKORA_KONTRAST = 2.6
+
+
 def obraz(slug, kind):
-    p = TEX / ("%s_%s.jpg" % (slug, kind))
+    if slug == "leather_white" and kind == "diff":
+        p = TEX / "leather_white_bx_diff.jpg"
+        if not p.exists():                                               # (bpy alone: no PIL in its venv)
+            zr = bpy.data.images.load(str(TEX / "leather_white_diff.jpg")); w, h = zr.size
+            px = np.empty(w * h * 4, np.float32); zr.pixels.foreach_get(px); px = px.reshape(-1, 4)
+            sr = px[:, :3].mean(0); px[:, :3] = np.clip(sr + (px[:, :3] - sr) * SKORA_KONTRAST, 0, 1)
+            nowy = bpy.data.images.new("leather_white_bx_diff", w, h); nowy.pixels.foreach_set(px.ravel())
+            nowy.filepath_raw = str(p); nowy.file_format = "JPEG"; nowy.save()
+            bpy.data.images.remove(zr); bpy.data.images.remove(nowy)
+    else:
+        p = TEX / ("%s_%s.jpg" % (slug, kind))
     im = bpy.data.images.get(p.name) or bpy.data.images.load(str(p))
     if kind != "diff":
         im.colorspace_settings.name = "Non-Color"
@@ -243,6 +363,12 @@ def ustaw_material(m):
         if "Emission Strength" in b.inputs:
             b.inputs["Emission Strength"].default_value = 0                # nothing glowing (the owner's rule)
         return None
+    zam = POPRAWKI.get(KLUCZ, {}).get("zamiany", {}).get(m.name)
+    if zam:                                                              # (POPRAWKI: his picture out, a Poly Haven map in)
+        for n in [n for n in nt.nodes if n.type == "TEX_IMAGE"]:
+            nt.nodes.remove(n)
+        b.inputs["Base Color"].default_value = (*zam[4], 1)
+        return zamien_material(m, (m.name,) + zam)
     if any(n.type == "TEX_IMAGE" and n.image for n in nt.nodes):        # his own map (the Apex's woven carbon) kept
         return .25
     for klucze, rough, metal in GOLE:
@@ -251,6 +377,8 @@ def ustaw_material(m):
             return None
     for klucze, slug, tile, rough, metal, tint in MATERIALY:
         if any(k in nazwa for k in klucze):
+            if slug == "leather_white":
+                tile = POPRAWKI.get(KLUCZ, {}).get("skora", tile)
             t = nt.nodes.new("ShaderNodeTexImage"); t.image = obraz(slug, "diff")
             if tint:                                                     # the map's grain in the part's own colour
                 mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1
@@ -261,9 +389,14 @@ def ustaw_material(m):
             tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = obraz(slug, "nor")
             nm = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
             b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
+            if slug == "leather_white":                                  # the grain's sheen and relief (SKORA_KONTRAST)
+                nm.inputs["Strength"].default_value = 1.8
+                tr = nt.nodes.new("ShaderNodeTexImage"); tr.image = obraz(slug, "rough")
+                nt.links.new(tr.outputs["Color"], b.inputs["Roughness"])
             return tile
     if any(k in nazwa for k in LAKIER):                                  # the gelcoat: deep and glossy
-        b.inputs["Roughness"].default_value = .16; b.inputs["Metallic"].default_value = .15
+        # (10.12 03:26 "lakiery najlepsze": a mirror-deep clear coat over a pearl / metallic base)
+        b.inputs["Roughness"].default_value = .08; b.inputs["Metallic"].default_value = .25
     return None
 
 
@@ -321,9 +454,51 @@ def sruba(nazwa, hub, r, kierunek):
     return e
 
 
+def promien(p, kier=Vector((0, 0, -1))):
+    """a ray: (where, its face's normal, the object, the face's material name lower-case) or None"""
+    hit, loc, nor, idx, ob, _ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), p, kier)
+    if not hit or ob.type != "MESH":
+        return None
+    mi = ob.data.polygons[idx].material_index if idx < len(ob.data.polygons) else 0
+    mat = ob.data.materials[mi].name.lower() if ob.data.materials and ob.data.materials[mi] else ""
+    return loc, nor, ob, mat
+
+
+def biodra_za(piasta):
+    """the driver's hips behind a wheel's hub: on his cushion's top (rays), 15 cm before its back end, 11 cm over it"""
+    biodra = None
+    if True:
+        # the driver's cushion behind the wheel: the run of upholstered tops (within 6 cm of the first one) going aft; the hips
+        # 15 cm in front of its back end (the backrest), not on its front edge (checked 9.12 in a cut-away render)
+        poduszka = []
+        for i in range(48):
+            dy = .20 + .025 * i
+            h = promien(Vector((piasta.x, piasta.y + dy, piasta.z + 2)))
+            ok = h and h[1].z > .7 and h[0].z < piasta.z + .1 and any(k in h[3] for k in ("leather", "upholstery"))
+            if ok and (not poduszka or abs(h[0].z - poduszka[0].z) < .06):
+                poduszka.append(h[0])
+            elif poduszka:
+                break
+        if poduszka:
+            y = max(poduszka[0].y, poduszka[-1].y - .15)
+            z = min(p.z for p in poduszka)
+            biodra = Vector((piasta.x, y, z + .11))
+    return biodra
+
+
+KLUCZ = ""                                                                # the boat being prepared (POPRAWKI)
+
+
 def przygotuj(key, glb, out):
+    global KLUCZ
+    KLUCZ = key
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(glb))
+    for m in bpy.data.materials:                                          # (POPRAWKI: a colour made what its name says)
+        kol = POPRAWKI.get(key, {}).get("kolory", {}).get(m.name)
+        b = m.node_tree.nodes.get("Principled BSDF") if kol and m.use_nodes else None
+        if b:
+            b.inputs["Base Color"].default_value = (*kol, 1)
     for x in meshe():                                                     # free from the source's nodes, world kept
         mw = x.matrix_world.copy(); x.parent = None; x.matrix_world = mw
     for x in [x for x in bpy.data.objects if x.type == "EMPTY"]:
@@ -407,6 +582,12 @@ def przygotuj(key, glb, out):
     # the steering wheel on its node
     ster = [x for x in meshe() if x.name.startswith("Steering_wheel") or (kon and x.get("zrodlo", x.name) in kon["ster"])]
     piasta = wieniec = None
+    popr = POPRAWKI.get(key, {})
+    if ster and popr.get("ster_popraw"):
+        v0 = np.array([tuple(x.matrix_world @ w.co) for x in ster for w in x.data.vertices])
+        b0 = biodra_za(Vector(v0.mean(0)))
+        if b0 is not None:
+            ster = popraw_kierownice(ster, b0, *popr["ster_popraw"])
     if ster:
         v = np.array([tuple(x.matrix_world @ w.co) for x in ster for w in x.data.vertices])
         c = v.mean(0); _, sv, vt = np.linalg.svd(v - c); n = Vector(vt[2]).normalized()
@@ -421,31 +602,7 @@ def przygotuj(key, glb, out):
         d = np.linalg.norm((v - c) - np.outer((v - c) @ np.array(n), np.array(n)), axis=1)
         piasta, wieniec = Vector(c), float(np.percentile(d, 90))
     # the driver's hips: behind the wheel (toward the stern, +y), on the seat's top found by a ray
-    biodra = None
-    dg = bpy.context.evaluated_depsgraph_get()
-    def promien(p, kier=Vector((0, 0, -1))):
-        hit, loc, nor, idx, ob, _ = bpy.context.scene.ray_cast(dg, p, kier)
-        if not hit or ob.type != "MESH":
-            return None
-        mi = ob.data.polygons[idx].material_index if idx < len(ob.data.polygons) else 0
-        mat = ob.data.materials[mi].name.lower() if ob.data.materials and ob.data.materials[mi] else ""
-        return loc, nor, ob, mat
-    if piasta is not None:
-        # the driver's cushion behind the wheel: the run of upholstered tops (within 6 cm of the first one) going aft; the hips
-        # 15 cm in front of its back end (the backrest), not on its front edge (checked 9.12 in a cut-away render)
-        poduszka = []
-        for i in range(48):
-            dy = .20 + .025 * i
-            h = promien(Vector((piasta.x, piasta.y + dy, piasta.z + 2)))
-            ok = h and h[1].z > .7 and h[0].z < piasta.z + .1 and any(k in h[3] for k in ("leather", "upholstery"))
-            if ok and (not poduszka or abs(h[0].z - poduszka[0].z) < .06):
-                poduszka.append(h[0])
-            elif poduszka:
-                break
-        if poduszka:
-            y = max(poduszka[0].y, poduszka[-1].y - .15)
-            z = min(p.z for p in poduszka)
-            biodra = Vector((piasta.x, y, z + .11))
+    biodra = biodra_za(piasta) if piasta is not None else None
     # the hull (its own meshes: the drives, the wheel and the screws apart), its bottom, the stern's deck, the topsides' bands
     kadlub = [x for x in meshe() if ("hull" in x.name.lower() or "lacquer" in x.name.lower())
               and not any(k in x.name.lower() for k in ("drive", "steer", "propel", "bx_"))]
@@ -461,6 +618,8 @@ def przygotuj(key, glb, out):
         h = promien(Vector((srodek.x, y, hi.z + 2)))
         if h and h[2] in kadlub and h[1].z > .5 and h[0].z > dno + .45 * (hi.z - dno) * .5:
             rufa = h[0]; break
+    # (the Vortex's topsides are graphite between its stripes: allowed there - POPRAWKI)
+    wyklucz = ("navy", "shadow", "rubber", "carbon") if POPRAWKI.get(key, {}).get("pas_grafit") else ("graphite", "navy", "shadow", "rubber", "carbon")
     def pas(y, strona, stromo):
         trafy = []
         z = hi.z
@@ -468,7 +627,7 @@ def przygotuj(key, glb, out):
             h = promien(Vector((srodek.x + strona * 6, y, z)), Vector((-strona, 0, 0)))
             # the painted topsides: the hull's own faces looking out, not its dark bottom, rubbing strake or a carbon trim, and
             # not facing the water (at most `stromo` of its normal downward)
-            if h and h[2] in kadlub and strona * h[1].x > .55 and abs(h[1].z) < stromo and not any(k in h[3] for k in ("graphite", "navy", "shadow", "rubber", "carbon")):
+            if h and h[2] in kadlub and strona * h[1].x > .55 and abs(h[1].z) < stromo and not any(k in h[3] for k in wyklucz):
                 trafy.append(h)
             else:
                 trafy.append(None)

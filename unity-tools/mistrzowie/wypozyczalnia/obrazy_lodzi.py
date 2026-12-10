@@ -29,7 +29,7 @@ LODZIE = (
     # 18:38 (the motorboats repainted, "porobić zdjęcia ... Każdego"): the Riva's two other colours as the marina has them
     # (BraxChampionsHarbour.RivaWariant: its wood's colour multiplied, its boot top's colour)
     ("motorowka_heban", "bateau_riva_boat.glb", 8.5, .17, 36, 1.12, 2.8, 45),
-    ("motorowka_jasna", "bateau_riva_boat.glb", 8.5, .17, 36, 1.12, 2.8, 45),
+    # (10.12 02:54 "Tamtych pousuwaj": the light classic is no longer at a berth - its photograph is not taken again)
 )
 RIVA_DREWNO = {"Cube_2_1__0", "Mat_0", "Mat.4_0", "Mat_2", "Mat.1_1", "Mat_3", "Mat_4", "arriere"}
 # 21:17 (owner: "Te mógłbyś też przemalować na trochę inne kolory ... potuningować lekko"): as BraxChampionsHarbour.RivaKolory -
@@ -202,8 +202,10 @@ def riva_braxhorn(s):
 # boats' photographs only into the encrypted pack (--motorowki02=DIR --zdjecia=OUT_DIR).
 NOWE = (("racer_czerwony", "racer", "czerwony"), ("racer_czarny", "racer", "czarny"),
         ("apex_kobalt", "apex", "kobalt"), ("apex_pomarancz", "apex", "pomarancz"),
-        # 10.12 his two Sketchfab runabouts (agt14032013, CC BY 4.0), berths 08-10
-        ("speedster_mahon", "speedster", "mahon"), ("gt_heban", "gt", "heban"), ("speedster_heban", "speedster", "heban"))
+        # 10.12 his two Sketchfab runabouts (agt14032013, CC BY 4.0); 02:54 the third runabout out ("Tamtych pousuwaj"), his
+        # Vortex R12 in, in cobalt and graphite (the berths mixed: BraxChampionsHarbour.Motorowki gives each its number)
+        ("speedster_mahon", "speedster", "mahon"), ("gt_heban", "gt", "heban"),
+        ("vortex_kobalt", "vortex", "kobalt"), ("vortex_grafit", "vortex", "grafit"))
 
 
 def kolory02():

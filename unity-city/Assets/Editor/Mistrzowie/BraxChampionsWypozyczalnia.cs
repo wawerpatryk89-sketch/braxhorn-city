@@ -56,9 +56,10 @@ public static class BraxChampionsWypozyczalnia
     // berth's and is on the boat's sides; miejsce -1: the jet ski and the yacht, their name only
     public static readonly (string plik, int miejsce, string podpis, bool wlasciciela)[] Lodzie =
     {
-        ("motorowka", 0, "", false), ("motorowka_heban", 1, "", false), ("motorowka_jasna", 2, "", false),
-        ("racer_czerwony", 3, "", true), ("racer_czarny", 4, "", true), ("apex_kobalt", 5, "", true), ("apex_pomarancz", 6, "", true),
-        ("speedster_mahon", 7, "", true), ("gt_heban", 8, "", true), ("speedster_heban", 9, "", true),
+        // (10.12 the berths mixed: five models two of each, the Vortex R12 in cobalt and graphite)
+        ("motorowka", 0, "", false), ("racer_czerwony", 1, "", true), ("apex_kobalt", 2, "", true), ("speedster_mahon", 3, "", true),
+        ("vortex_kobalt", 4, "", true), ("motorowka_heban", 5, "", false), ("racer_czarny", 6, "", true), ("apex_pomarancz", 7, "", true),
+        ("gt_heban", 8, "", true), ("vortex_grafit", 9, "", true),
         ("skuter_wodny", -1, "SKUTER WODNY", false), ("jacht", -1, "JACHT", false),
     };
     public static string PodpisObrazu(int i) => Lodzie[i].miejsce < 0 ? Lodzie[i].podpis

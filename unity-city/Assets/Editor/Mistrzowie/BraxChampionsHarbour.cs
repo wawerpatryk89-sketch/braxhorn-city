@@ -14,7 +14,7 @@ using UnityEngine.Rendering;
 // (yacht, Riva, two jetskis). No floating text labels any more: berth numbers and pier names are solid 3D letters
 // (build_harbour_signs.py -> HarbourSigns.bytes) on pedestals, posts and the gangway gates (ZASADA-SZYLDY-3D).
 // Cruise and ferry berths stay free for the owner's ship models later (owner 09:14).
-public static class BraxChampionsHarbour
+public static partial class BraxChampionsHarbour
 {
     const string Out="Assets/PlayableGenerated/Mistrzowie";
     const float WaterLevel=-2.0f;   // nominal world units, EXACT foundation sea
@@ -188,10 +188,15 @@ public static class BraxChampionsHarbour
     // chorągiewki powiewne"): the two classic runabouts in mahogany (their photographed textures replaced by Poly Haven's),
     // their own twin screws turning, on berths 08-10 (the speedster twice: in mahogany, and dark with a white boot top and red
     // seats - 10.12 the GT's red seats alone did not tell two boats apart in the photograph)
+    // 10.12 02:53-02:54 (owner: "tych motorówek już masz parę modeli, to już wystarczy"; "tamte po parę, tak żeby nie było za
+    // dużo i żeby się mieniły ... Tamtych pousuwaj, co mamy, a dodaj z tych coś"): five models, two of each, mixed along the
+    // berths so that no two of a kind lie side by side - the third classic (jasna) and the third runabout (speedster heban)
+    // out, his Vortex R12 in (twin outboards; motorowki_02.py: its wheel up toward the driver on a cowl, its colours made
+    // what their names say), in cobalt and in graphite
     public static readonly (string model,string wariant)[] Motorowki=
     {
-        ("riva","mahon"),("riva","heban"),("riva","jasna"),("racer","czerwony"),("racer","czarny"),
-        ("apex","kobalt"),("apex","pomarancz"),("speedster","mahon"),("gt","heban"),("speedster","heban"),
+        ("riva","mahon"),("racer","czerwony"),("apex","kobalt"),("speedster","mahon"),("vortex","kobalt"),
+        ("riva","heban"),("racer","czarny"),("apex","pomarancz"),("gt","heban"),("vortex","grafit"),
     };
     public const string PaczkaMotorowek="motorowki_02";
     // the second colour of each: his material (by its name) -> its new colour; the lacquer's gloss, the leather's grain stay
@@ -199,11 +204,12 @@ public static class BraxChampionsHarbour
     {
         {"racer_czarny",new Dictionary<string,Color>{{"Crimson lacquer",new Color(.03f,.03f,.035f)},{"Crimson highlight",new Color(.80f,.60f,.25f)},{"Red stitching",new Color(.80f,.60f,.25f)}}},
         {"apex_pomarancz",new Dictionary<string,Color>{{"Electric cobalt",new Color(1f,.40f,.04f)},{"Ice blue accent",new Color(1f,.74f,.30f)},{"Lower hull navy",new Color(.06f,.06f,.07f)}}},
-        {"speedster_heban",new Dictionary<string,Color>{{"Hull mahogany",new Color(.42f,.28f,.22f)},{"Deck mahogany",new Color(.42f,.28f,.22f)},{"Boot top lacquer",new Color(.92f,.92f,.90f)},{"Seat leather",new Color(.62f,.06f,.06f)}}},
+        // (10.12 the Vortex in graphite: graphite topsides, racing red stripes and accents, the screens as they are)
+        {"vortex_grafit",new Dictionary<string,Color>{{"Pearl titanium white",new Color(.10f,.10f,.11f)},{"Electric cobalt",new Color(.80f,.06f,.05f)},{"Ice blue accent",new Color(.92f,.30f,.25f)}}},
     };
     // the marks in dark graphite where steel would vanish on a light hull (checked 10.12 on the photographs: 06 on the pale
     // cobalt barely read)
-    public static readonly HashSet<string> ZnakiCiemne02=new HashSet<string>{"apex_kobalt"};
+    public static readonly HashSet<string> ZnakiCiemne02=new HashSet<string>{"apex_kobalt","vortex_kobalt"};
     public static int Motorowki02,Motorowki02Brak,Sruby02,Znaki02,Flagi02,Lody02;
     // 21:17 (owner: "każdy, żeby miał ileś mocy, numerek swój ... mają być szybkie ... wyścigowe"): each berth's boat its card
     // (BraxChampionsMotorowkiKarty, the office hangs the same under its photograph): it runs as fast as its card says (km/h ->
@@ -1226,7 +1232,7 @@ public static class BraxChampionsHarbour
             throw new InvalidOperationException("Owner-approved port berth counts changed");
 
         Materials();SignsPlaced=SignsMissing=0;signs=null;signMeshes.Clear();
-        LiveriesApplied=YachtNamesBuilt=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;BraxChampionsSilnikiLodzi.Ustawione=BraxChampionsSilnikiLodzi.Brak=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
+        LiveriesApplied=YachtNamesBuilt=0;Jachty02=Jachty02Brak=NazwyJachtow02=BanderyJachtow02=Lody02Jachtow=0;Skutery02=Skutery02Brak=Lody02Skuterow=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;BraxChampionsSilnikiLodzi.Ustawione=BraxChampionsSilnikiLodzi.Brak=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
         var sources=new Dictionary<string,GameObject>();
         PrepareOriginalLibrary(sources);
         var root=new GameObject("MIASTO MISTRZÓW | PORT 10.11 | 15 yachts | 10 motorboats | 10 jetskis | ferry berth | the owner's ships B (W01) and C (W02)").transform;
@@ -1245,6 +1251,40 @@ public static class BraxChampionsHarbour
             var dock=piers.FirstOrDefault(p=>p.id==bay.dock);
             float pierY=dock!=null&&dock.role=="quay_jetski"?SkiPontoonY:PontoonY;
             rivaWariant="";
+            // 10.12 (owner 03:01-03:44): his new yachts at twelve of the fifteen berths, his first yacht at three, mixed
+            // (BraxChampionsHarbourJachty02); one yacht's failure leaves his first yacht there, never the whole fleet
+            if(bay.kind=="yacht")
+            {
+                var (jm,jw)=JachtMiejsca(bay.id);
+                if(jm!="stary")
+                {
+                    var przed=boats.childCount;bool stoi=false;
+                    int jIdx=int.TryParse(bay.id.Substring(1),out int jn)?jn-1:0;
+                    try{stoi=PlaceJacht02(boats,bay,jm,jw,jIdx,pierY);}
+                    catch(Exception e)
+                    {
+                        while(boats.childCount>przed)UnityEngine.Object.DestroyImmediate(boats.GetChild(boats.childCount-1).gameObject);
+                        BraxBuildQuality.Warn("DO POPRAWKI JACHT "+bay.id+": "+jm+" nie postawiony ("+e.GetType().Name+": "+e.Message+") - na tym miejscu jego pierwszy jacht");
+                    }
+                    if(stoi){placed++;continue;}
+                }
+            }
+            // 10.12 (owner 03:43-03:50): his three new jet skis at nine of the ten berths, his first at one, mixed
+            if(bay.kind=="jetski")
+            {
+                string sm=SkuterMiejsca(bay.id);
+                if(sm!="stary")
+                {
+                    var przed=boats.childCount;bool stoi=false;
+                    try{stoi=PlaceSkuter02(boats,bay,sm,pierY);}
+                    catch(Exception e)
+                    {
+                        while(boats.childCount>przed)UnityEngine.Object.DestroyImmediate(boats.GetChild(boats.childCount-1).gameObject);
+                        BraxBuildQuality.Warn("DO POPRAWKI SKUTER "+bay.id+": "+sm+" nie postawiony ("+e.GetType().Name+": "+e.Message+") - na tym miejscu jego pierwszy skuter");
+                    }
+                    if(stoi){placed++;continue;}
+                }
+            }
             if(bay.kind=="motorboat")
             {
                 var (model,wariant)=MotorowkaMiejsca(bay.id);
@@ -1280,7 +1320,9 @@ public static class BraxChampionsHarbour
             +" yachtLiveries="+LiveriesApplied+"/15 yachtNames3D="+YachtNamesBuilt
             +" cruiseShipB="+CruiseShips+" cruiseNames3D="+CruiseNames+" sunDeckLoungers="+CruiseLoungers+" linerC="+LinersPlaced
             +" motorboats: rivaRepainted="+MotorowkiRivy+" rivaBraxhorn="+RivaZnakiZmienione+" rivaFlagsWaving="+RivaFlagi+" cards="+KartyUstawione+"/10 hullNumbers="+NumeryNaBurtach+"/20"
-            +" engines="+BraxChampionsSilnikiLodzi.Ustawione+"/10 ownerNew="+Motorowki02+"/7 missing="+Motorowki02Brak+" screws="+Sruby02+"/14 braxhorn="+Znaki02+"/14 flags="+Flagi02+"/7 lod1="+Lody02+"/7");
+            +" engines="+BraxChampionsSilnikiLodzi.Ustawione+"/10 ownerNew="+Motorowki02+"/8 missing="+Motorowki02Brak+" screws="+Sruby02+"/16 braxhorn="+Znaki02+"/16 flags="+Flagi02+"/8 lod1="+Lody02+"/8"
+            +" yachts02="+Jachty02+"/12 missing="+Jachty02Brak+" names="+NazwyJachtow02+"/36 ensigns="+BanderyJachtow02+"/12 lod1="+Lody02Jachtow+"/12"
+            +" jetskis02="+Skutery02+"/9 missing="+Skutery02Brak+" lod1="+Lody02Skuterow+"/9");
         return placed;
     }
 }

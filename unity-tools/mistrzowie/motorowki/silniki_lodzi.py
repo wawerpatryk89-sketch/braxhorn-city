@@ -30,16 +30,18 @@ SR = 32000
 V8 = [1, 8, 4, 3, 6, 5, 7, 2]
 # berth (L01 = 0) -> cylinders, cross-plane, pipe resonance Hz, wet exhaust share, blower/turbo whine, drive, rpm idle/cruise/full
 LODZIE = [
+    # (10.12 the berths mixed, five models two of each - BraxChampionsHarbour.Motorowki; the Vortex R12's twin supercharged
+    # outboards: a V10 howl through the propeller hubs (little wet exhaust), the blower's whine, high revs)
     dict(cyl=8, cross=True, pipe=100, mokry=.75, swist=0., drive=1.6, rpm=(650, 2300, 4100)),    # KLASYK MAHOŃ 2x320
-    dict(cyl=8, cross=True, pipe=106, mokry=.70, swist=0., drive=1.7, rpm=(680, 2400, 4300)),    # KLASYK HEBAN 2x360
-    dict(cyl=8, cross=True, pipe=112, mokry=.62, swist=0., drive=1.8, rpm=(700, 2500, 4500)),    # KLASYK JASNY 2x400
     dict(cyl=8, cross=True, pipe=92, mokry=.25, swist=0., drive=2.4, rpm=(720, 2700, 5000)),     # RACER CZERWONY 2x600
-    dict(cyl=8, cross=True, pipe=96, mokry=.22, swist=.35, drive=2.6, rpm=(760, 2800, 5300)),    # RACER CZARNY 2x700 (blower)
     dict(cyl=12, cross=False, pipe=128, mokry=.12, swist=.45, drive=2.2, rpm=(850, 3200, 6200)), # APEX X12 KOBALT 2x1100
-    dict(cyl=12, cross=False, pipe=138, mokry=.10, swist=.65, drive=2.5, rpm=(900, 3400, 6600)), # APEX X12 POMARAŃCZ 2x1350
     dict(cyl=6, cross=False, pipe=118, mokry=.45, swist=0., drive=1.9, rpm=(700, 2600, 4800)),   # SPEEDSTER MAHOŃ 2x450
+    dict(cyl=10, cross=False, pipe=146, mokry=.06, swist=.32, drive=2.3, rpm=(700, 3500, 6300)), # VORTEX R12 KOBALT 2x400
+    dict(cyl=8, cross=True, pipe=106, mokry=.70, swist=0., drive=1.7, rpm=(680, 2400, 4300)),    # KLASYK HEBAN 2x360
+    dict(cyl=8, cross=True, pipe=96, mokry=.22, swist=.35, drive=2.6, rpm=(760, 2800, 5300)),    # RACER CZARNY 2x700 (blower)
+    dict(cyl=12, cross=False, pipe=138, mokry=.10, swist=.65, drive=2.5, rpm=(900, 3400, 6600)), # APEX X12 POMARAŃCZ 2x1350
     dict(cyl=8, cross=True, pipe=86, mokry=.50, swist=0., drive=2.0, rpm=(680, 2500, 4600)),     # GRAN TURISMO HEBAN 2x500
-    dict(cyl=6, cross=False, pipe=124, mokry=.40, swist=.20, drive=2.1, rpm=(740, 2800, 5100)),  # SPEEDSTER HEBAN 2x550
+    dict(cyl=10, cross=False, pipe=152, mokry=.05, swist=.40, drive=2.4, rpm=(720, 3600, 6400)), # VORTEX R12 GRAFIT 2x550
 ]
 NAZWY = ("bieg", "sredni", "pelny")
 

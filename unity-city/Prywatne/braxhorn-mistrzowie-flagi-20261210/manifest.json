@@ -1,17 +1,27 @@
 {
- "source": "owner 10.12.2026 02:54 - 03:18: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW, BRAXHORN CITY, MARKET BRAXHORN (of 03:16 only these two: the rest are R1's), PLAŻA BRAXHORN, BRAXHORN TOWER SKY KASYNO; champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
+ "source": "owner 10.12.2026 02:54 - 03:30: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW, BRAXHORN CITY, MARKET BRAXHORN (of 03:16 only these two: the rest are R1's), PLAŻA BRAXHORN, BRAXHORN TOWER SKY KASYNO, ten yachts' ensigns (03:30); champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
  "target": "Assets/Source/Mistrzowie/FlagiWlasciciel/flagi (install_owner_media.py; BraxChampionsFlagi.Wlasna)",
  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
- "tarSha256": "d761fcbf8865a541247ed61d866b7756f6b6ccb12e44c54870f4bf8eab8abc61",
- "cmsSha256": "c89e976359ee9bf11f7f6a3061d4fcbaa1db556a22333aba899d07041a2017e7",
+ "tarSha256": "2d473a7e23d0a46f7a9d520c8396a4690305e958c5ee16615cfbf313ea490f22",
+ "cmsSha256": "96ec5a67cb0b81fa4ec210677113b800303326c35e5ddc11d4f91d84f0d94cb3",
  "parts": [
   {
    "name": "part-000.cms",
-   "bytes": 52070981,
-   "sha256": "c89e976359ee9bf11f7f6a3061d4fcbaa1db556a22333aba899d07041a2017e7"
+   "bytes": 56074821,
+   "sha256": "96ec5a67cb0b81fa4ec210677113b800303326c35e5ddc11d4f91d84f0d94cb3"
   }
  ],
  "files": {
+  "flagi/bandera_braxhorn_yacht_club.png": "e9ba35fd3b665f1fadbe19890c761a19a196fc22a2948128f426df1a5aeaf3d1",
+  "flagi/bandera_hiszpania.png": "2548d1f575ee0054f2a4f0371d69ed82213d1a3079412c38c0ebe4304dc8d1c7",
+  "flagi/bandera_piracka.png": "101087ba2fcd6acdfb7fdd93fff38bcc2905d8d294be2cd87f26a803085c6b17",
+  "flagi/bandera_polska.png": "fce32a4612b9e5a95a28c3d6fdf3b9695bed85955813f29eb935cb821d971491",
+  "flagi/bandera_regaty.png": "2dfe14ed7d147ab93b14d21e3c350487f06bf3766fe50b4ba2d6028c1217ed9b",
+  "flagi/bandera_roza_wiatrow.png": "7d4bbb96e3a8281dda15cf23a42bfdf15015df37844e4dee578bbeebf4a3b478",
+  "flagi/bandera_szwajcaria.png": "0121d5829c538403cb9f772890e4687a4f9aa060a7074844fa49428bc6617e55",
+  "flagi/bandera_unia.png": "3ca39cba95c69a2d214ce517735c2955c077192149b37d673502efb6dfb0525f",
+  "flagi/bandera_wielka_brytania.png": "6de8f7d729380e8c6fbe89908f4db94c16d5c1642ae001896c28de3e5ddcad07",
+  "flagi/bandera_wlochy.png": "8378b493607f484a5c66ec3eb5b5a53ddc4985434f7ded9bdff809672889bdb9",
   "flagi/braxhorn_auto_czerwona.png": "176b9975b8c795e591a4196b3860a9364503eedceccbd4080c3c8042bdc2136d",
   "flagi/braxhorn_auto_zlota.png": "e065c188bb3c3faba4f2478dd7467650b8e92985693672e90252d36ae052cc29",
   "flagi/braxhorn_city.png": "292d356ab7a8987885ce8f86085b1868346fa6f634101795c23581b5a1e0b6b9",
@@ -32,6 +42,7 @@
   "zrodlo/braxhorn_tower_sky_kasyno.png": "f91615939ffed66dd5b8fd58ee5d7a6611bbd632d26b1e9611454eeb973b8336",
   "zrodlo/kasyno_t11.png": "c839831098e64f1d9ccfdd8c7e7b428e34ed544b114c42a8f22faf120e51af2b",
   "zrodlo/kasyno_wawer.png": "e28dbf9f2c464039fa685bb8cf9a2d5ff5915399848fea9af229f31d6112737b",
+  "zrodlo/kolaz_jachty.png": "d656ea998ee9ba8e65d40e9a87267d1f3e9d078c7c554ea34cf3ea374444da9e",
   "zrodlo/kolaz_piec_flag.png": "a5bc455f305de228c8913f013005bbe6daf0d05598ef7079b1581c89648b61e2",
   "zrodlo/kolaz_r1_a.png": "d399196e8212a56ac640ec8689a9f0028245100e1b1ceeb1a06b24cacb218e45",
   "zrodlo/kolaz_r1_b.png": "49498daf76e4aa195470cd3ea18ee4dc49c97749d036429b925542ea36348f61",
