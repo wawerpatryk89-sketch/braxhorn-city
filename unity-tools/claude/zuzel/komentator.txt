@@ -39,8 +39,8 @@ wsiada_zielony|Na motocyklu zawodnik [[v]] zielonym kasku. Zapraszamy na tor!
 start_zielony|Taśma [[v]] górę! Zawodnik [[v]] zielonym kasku rusza!
 prowadzi_zielony|Prowadzi zawodnik [[v]] zielonym kasku!
 meta_zielony|Zawodnik [[v]] zielonym kasku na mecie!
-wsiada_zolty|Na motocyklu zawodnik [[v]] żółtym kasku. Zapraszamy na tor!
-start_zolty|Taśma [[v]] górę! Zawodnik [[v]] żółtym kasku rusza!
-prowadzi_zolty|Prowadzi zawodnik [[v]] żółtym kasku!
-meta_zolty|Zawodnik [[v]] żółtym kasku na mecie!
+wsiada_zolty|Na motocyklu zawodnik [[v]] pomarańczowym kasku. Zapraszamy na tor!
+start_zolty|Taśma [[v]] górę! Zawodnik [[v]] pomarańczowym kasku rusza!
+prowadzi_zolty|Prowadzi zawodnik [[v]] pomarańczowym kasku!
+meta_zolty|Zawodnik [[v]] pomarańczowym kasku na mecie!
 prowadzi|Zawodnik prowadzi, równa jazda po krawężniku!

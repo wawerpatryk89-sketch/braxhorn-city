@@ -66,6 +66,29 @@ class Kask(unittest.TestCase):
         self.assertIn("sz.SetActive(false);", z)
         self.assertIn("var miejsce = s.srodek + Vector3.down * (4f * K);", z)
 
+    def test_przymiarka_kasku_na_glowie_byka(self):
+        # 10.12 08:33 przymiarka w Blenderze (Brax z gry na motorze): układ głowy staw -> HeadTop_End, kask 1,3×, pochylony 15°
+        b = cs("Claude/Runtime/BraxZuzelBieg.cs")
+        self.assertIn("public const float KaskSkala = 1.3f, KaskWGore = .25f, KaskDoPrzodu = .05f, KaskPochylenie = 15f;", b)
+        self.assertIn('t.name.EndsWith("HeadTop_End", System.StringComparison.OrdinalIgnoreCase)', b)
+        self.assertIn("Quaternion.LookRotation(f, u) * Quaternion.AngleAxis(KaskPochylenie, Vector3.right)", b)
+        self.assertIn("kask.transform.localScale = start.kaski[i].transform.localScale * KaskSkala;", b)
+        # model Braxa ma HeadTop_End nad głową (przymiarka opiera się na nim)
+        import gzip, json, struct
+        raw = gzip.decompress((R / "public/assets/chars/brax.glb.gz").read_bytes())
+        jl, = struct.unpack("<I", raw[12:16]); g = json.loads(raw[20:20 + jl])
+        nazwy = [n.get("name", "") for n in g["nodes"]]
+        self.assertIn("mixamorigHeadTop_End", nazwy); self.assertIn("mixamorigHead", nazwy)
+
+    def test_zolty_motor_ma_pomaranczowy_kask(self):
+        z = cs("Editor/Claude/Region/BraxR1Zuzel.cs")
+        self.assertIn('public static string KaskDruzyny(string kolorMotoru) => kolorMotoru == "zolty" ? "pomaranczowy" : kolorMotoru;', z)
+        self.assertIn('BraxMiastoAssety.Model(Paczka, "kask_" + KaskDruzyny(kolor))', z)
+        t = (R / "unity-tools/claude/zuzel/komentator.txt").read_text(encoding="utf-8")
+        for k in ("wsiada_zolty", "start_zolty", "prowadzi_zolty", "meta_zolty"):
+            linia = next(l for l in t.splitlines() if l.startswith(k + "|"))
+            self.assertIn("pomarańczowym kasku", linia, "spiker mówi kolor kasku, który widać")
+
 
 class SilnikZuzel(unittest.TestCase):
     def test_syntezator_podpiety(self):

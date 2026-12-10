@@ -48,6 +48,8 @@ public static class BraxR1Zuzel
     // prawy uchwyt przy siodle, lewy wysunięty do przodu.
     static readonly Vector3 Siodlo = new Vector3(0f, .865f, -.15f), UchwytPrawy = new Vector3(.541f, 1.074f, .424f), UchwytLewy = new Vector3(-.49f, 1.122f, .412f);
     static readonly string[] Kolory = { "czerwony", "niebieski", "zielony", "zolty" };
+    /// <summary>Kask drużyny motoru (plik kask_&lt;kolor&gt; w paczce): żółtego nie ma — pomarańczowy.</summary>
+    public static string KaskDruzyny(string kolorMotoru) => kolorMotoru == "zolty" ? "pomaranczowy" : kolorMotoru;
 
     public static int Postaw(Transform root, Func<float, float, float, Vector3> swiat, string p)
     {
@@ -375,8 +377,9 @@ public static class BraxR1Zuzel
             {
                 try
                 {
-                    var model = BraxMiastoAssety.Model(Paczka, "kask_" + kolor);
-                    if (!model) continue;
+                    // żółtego kasku nie ma — drużyna żółtego motoru jeździ w pomarańczowym (jak kaski w boksach, stadion.py KASK_DRUZYNY)
+                    var model = BraxMiastoAssety.Model(Paczka, "kask_" + KaskDruzyny(kolor));
+                    if (!model) { Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL brak kasku " + KaskDruzyny(kolor) + " dla motoru " + kolor); continue; }
                     var sz = new GameObject("szablon kasku zawodnika · " + kolor);
                     // pod środkiem toru (nieaktywny; przy podziale świata na kwadraty idzie razem ze stadionem, nie z punktu 0,0,0)
                     var miejsce = s.srodek + Vector3.down * (4f * K);
