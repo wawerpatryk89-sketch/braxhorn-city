@@ -26,7 +26,13 @@ public static class BraxSupermarket
     // 10.12 (właściciel 02:31: część marketu za białą wieżą „nie istnieje”; osiedle.market_do_wiezy ucina obrys OSM równo z wieżą):
     // hala 37,5 m szeroka, od ściany wschodniej (u −3,0 od wschodniego końca frontu) do 0,2 m przed nową ścianą zachodnią (u 34,5);
     // wejście (SklepFront, u 25,08) 9,33 m na zachód od środka hali
-    public const float HalaOsiedleW = 37.5f, HalaOsiedleD = 40f, HalaOsiedleH = 5.6f, HalaOsiedleWejscie = 9.33f;   // m, wejście od środka hali
+    // 10.12 04:44 (właściciel: wnętrze „cały sklep z wyposażeniem”, układ z 8.12: „rozsuwane drzwi → po lewej hala, po prawej
+    // sklepiki — apteka pierwsza — toaleta na końcu”): pasaż za przedsionkiem (ogolny.market_pasaz, u ud ± 1,88) i lokale po prawej;
+    // hala tylko po lewej: 26,1 m (u −3,0…23,13, 7 cm od lewej ściany pasażu), środek 15,0 m na lewo od SklepFront; wejście do hali
+    // BOKIEM z pasażu (prawa ściana hali, z 1,0…3,8 m = ogolny.PASAZ_HALA_DRZWI − 4,8), front hali pełny (wnętrze budynku)
+    public const float HalaOsiedleW = 26.1f, HalaOsiedleD = 40f, HalaOsiedleH = 5.6f, HalaOsiedleWejscie = 15.0f;   // m, SklepFront od środka hali
+    public const float HalaOsiedleBokZ0 = 1.0f, HalaOsiedleBokZ1 = 3.8f;   // m od frontu hali: wejście w prawej ścianie (pasaż)
+    static bool wejscieBokiem;
     const float Podloga = .12f, Grub = .3f;
 
     // segmenty regału-wyspy regal_sklep (sklepy_przetworz.py, metry modelu przed × K): z0, z1, poziomy półek, asortyment
@@ -91,10 +97,11 @@ public static class BraxSupermarket
         t.rotation = Quaternion.Euler(0f, yaw, 0f);
         float w0 = wM, d0 = dM, h0 = hM, e0 = wejscieM;
         wM = HalaOsiedleW; dM = HalaOsiedleD; hM = HalaOsiedleH; wejscieM = HalaOsiedleWejscie;
-        t.position = front - t.right * (wejscieM * K);           // środek frontu hali; wejście (SklepFront) 6,5 m w prawo lokalnie
+        t.position = front - t.right * (wejscieM * K);           // środek frontu hali; SklepFront (oś pasażu) 15 m w prawo lokalnie
         int towar;
+        wejscieBokiem = true;
         try { towar = Zbuduj(t, false, 1); }
-        finally { wM = w0; dM = d0; hM = h0; wejscieM = e0; }
+        finally { wM = w0; dM = d0; hM = h0; wejscieM = e0; wejscieBokiem = false; }
         Physics.SyncTransforms();
         Debug.Log("BRAXHORN_SUPERMARKET osiedle: wejście " + front.ToString("F2") + ", obrót " + yaw + "°, hala " + HalaOsiedleW + " × " + HalaOsiedleD + " × " + HalaOsiedleH + " m, towar modeli " + towar);
     }
@@ -553,6 +560,8 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         float hw = W * .5f, xe = WejscieX(lustro, nr), wd = 2.4f * K, hd = 2.6f * K, yC = .5f * K, yS = 3.4f * K, yA = H + 1.4f * K;   // 9.11: sklep #1 — drzwi w osi alei
         Vector3 Swiat(float x, float y, float z) => t.TransformPoint(new Vector3(x, y, z));
         var rng = new System.Random(4421 * nr);
+        bool bok = wejscieBokiem && nr == 1;                       // 10.12: hala w markecie osiedla — wejście bokiem z pasażu
+        float bz0 = HalaOsiedleBokZ0 * K, bz1 = HalaOsiedleBokZ1 * K;
 
         var mPos = BraxNabrzeze.Mat("Supermarket: posadzka (gres jasny)", 1.0f, new Color(.95f, .95f, .93f), "floor_tiles_06");
         var mSc = BraxUliceKit.Mat("Supermarket: ściany (tynk biały)", new Color(.90f, .90f, .88f), .9f);
@@ -573,21 +582,39 @@ static int Zbuduj(Transform t, bool lustro, int nr)
 
         // posadzka (wewnątrz ścian) + próg drzwi
         sP.Box(new Vector3(-hw + Grub, 0f, .25f), new Vector3(hw - Grub, Podloga, D - Grub), 1 | 2 | 4 | 16 | 32);
-        sP.Box(new Vector3(xe - wd * .5f, 0f, 0f), new Vector3(xe + wd * .5f, Podloga, .25f), 1 | 2 | 4 | 32);
+        if (!bok) sP.Box(new Vector3(xe - wd * .5f, 0f, 0f), new Vector3(xe + wd * .5f, Podloga, .25f), 1 | 2 | 4 | 32);
         Kol("posadzka", new Vector3(-hw + Grub, -.3f, 0f), new Vector3(hw - Grub, Podloga, D - Grub));
         // ściany: tył (pełna szerokość), boki (do tylnej ściany) — bez nakładania równoległych lic
         sS.Box(new Vector3(-hw, 0f, D - Grub), new Vector3(hw, H, D));
         sS.Box(new Vector3(-hw, 0f, 0f), new Vector3(-hw + Grub, H, D - Grub));
-        sS.Box(new Vector3(hw - Grub, 0f, 0f), new Vector3(hw, H, D - Grub));
         Kol("ściana tylna", new Vector3(-hw, 0f, D - Grub), new Vector3(hw, H, D));
         Kol("ściana lewa", new Vector3(-hw, 0f, 0f), new Vector3(-hw + Grub, H, D - Grub));
-        Kol("ściana prawa", new Vector3(hw - Grub, 0f, 0f), new Vector3(hw, H, D - Grub));
+        if (!bok)
+        {
+            sS.Box(new Vector3(hw - Grub, 0f, 0f), new Vector3(hw, H, D - Grub));
+            Kol("ściana prawa", new Vector3(hw - Grub, 0f, 0f), new Vector3(hw, H, D - Grub));
+        }
+        else
+        {
+            // 10.12: wejście bokiem z pasażu — prawa ściana z otworem (z zb0…zb1, do hd), próg, front hali pełny
+            sS.Box(new Vector3(hw - Grub, 0f, Grub), new Vector3(hw, H, bz0));
+            sS.Box(new Vector3(hw - Grub, hd, bz0), new Vector3(hw, H, bz1));
+            sS.Box(new Vector3(hw - Grub, 0f, bz1), new Vector3(hw, H, D - Grub));
+            sP.Box(new Vector3(hw - Grub, 0f, bz0), new Vector3(hw, Podloga, bz1), 1 | 2 | 4 | 32);
+            Kol("ściana prawa (przed wejściem)", new Vector3(hw - Grub, 0f, Grub), new Vector3(hw, H, bz0));
+            Kol("ściana prawa (nad wejściem)", new Vector3(hw - Grub, hd, bz0), new Vector3(hw, H, bz1));
+            Kol("ściana prawa (za wejściem)", new Vector3(hw - Grub, 0f, bz1), new Vector3(hw, H, D - Grub));
+            sS.Box(new Vector3(-hw, 0f, 0f), new Vector3(hw, H, Grub));
+            Kol("front hali (pełny, za pasażem)", new Vector3(-hw, 0f, 0f), new Vector3(hw, H, Grub));
+        }
         // stropodach (od tyłu frontu), attyka boków i tyłu
         sF.Box(new Vector3(-hw, H, .25f), new Vector3(hw, H + .35f, D));
         sF.Box(new Vector3(-hw, H + .35f, .25f), new Vector3(-hw + Grub, yA, D));
         sF.Box(new Vector3(hw - Grub, H + .35f, .25f), new Vector3(hw, yA, D));
         sF.Box(new Vector3(-hw + Grub, H + .35f, D - Grub), new Vector3(hw - Grub, yA, D));
         // front: cokół + szyba + szprosy w dwóch odcinkach obok drzwi, nadświetle nad drzwiami, panel elewacji z szyldem
+        if (!bok)
+        {
         foreach (var (a, b) in new[] { (Mathf.Min(-hw + Grub, xe - wd * .5f), Mathf.Max(-hw + Grub, xe - wd * .5f)), (Mathf.Min(xe + wd * .5f, hw - Grub), Mathf.Max(xe + wd * .5f, hw - Grub)) })
         {
             if (b - a < .3f) continue;
@@ -615,6 +642,7 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         if (nr == 2 && BraxMiastoBillboardy.Mural(t, "wawer_supermarket", Swiat(0f, ys - .58f * K + .6f * K, -.12f), -t.forward, 6f * K, 1.2f * K)) { }
         else if (szyld) BraxMiastoAssety.Postaw(t, szyld, "Szyld: SUPERMARKET BRAXHORN (kaseton)", Swiat(0f, ys - .58f * K, -.1f), t.eulerAngles.y + 180f, 1f, true, false);
         else BraxRegionMeble.Napis(t, "SUPERMARKET BRAXHORN", Swiat(0f, ys - .35f * K, -.08f), -t.forward, .95f * K, new Color(.98f, .96f, .90f));
+        }
         // oprawy LED pod sufitem (siatka)
         for (float x = -hw + 2.5f * K; x < hw - 2f * K; x += 3.5f * K)
             for (float z = 2.5f * K; z < D - 1.5f * K; z += 3.5f * K) sL.Box(new Vector3(x - .6f * K, H - .04f, z - .15f * K), new Vector3(x + .6f * K, H, z + .15f * K), 8);
@@ -741,10 +769,14 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         towar += twW.GetComponentsInChildren<Renderer>(true).Length;
         // wózki: w środku przy wejściu i parę sztuk przed wejściem (jak w prawdziwym sklepie)
         Vector3 doSciany = lustro ? -t.right : t.right;
-        BraxSklepyTowar.Wozki(wyp, kol, Swiat(xe + (lustro ? -1f : 1f) * (wd * .5f + .5f), Podloga, 1.4f * K), doSciany, 4);
-        var przed = Swiat(xe - (lustro ? -1f : 1f) * (wd * .5f + 1.2f * K), 0f, -1.5f * K);
-        if (BraxRegion.Ground(przed.x, przed.z, przed.y - 2f, przed.y + .5f, out var gPrzed)) przed.y = gPrzed.point.y;   // chodnik przed halą (do 0.6 m niżej)
-        BraxSklepyTowar.Wozki(wyp, kol, przed, -doSciany, 4);
+        if (bok) BraxSklepyTowar.Wozki(wyp, kol, Swiat(hw - Grub - .8f * K, Podloga, bz1 + 1.2f * K), t.forward, 6);   // w hali za wejściem bokiem
+        else
+        {
+            BraxSklepyTowar.Wozki(wyp, kol, Swiat(xe + (lustro ? -1f : 1f) * (wd * .5f + .5f), Podloga, 1.4f * K), doSciany, 4);
+            var przed = Swiat(xe - (lustro ? -1f : 1f) * (wd * .5f + 1.2f * K), 0f, -1.5f * K);
+            if (BraxRegion.Ground(przed.x, przed.z, przed.y - 2f, przed.y + .5f, out var gPrzed)) przed.y = gPrzed.point.y;   // chodnik przed halą (do 0.6 m niżej)
+            BraxSklepyTowar.Wozki(wyp, kol, przed, -doSciany, 4);
+        }
 
         // plakaty promocji z grafik właściciela (3.11 14:37) na ścianie bocznej od strony kas, w ramach 0,6 × 0,9 m × K
         for (int i = 0; i < 3; i++)
@@ -762,8 +794,16 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         // siatki do sceny
         Obj("posadzka", sP, mPos, false); Obj("ściany", sS, mSc, true); Obj("elewacja i dach", sF, mFas, true); Obj("ramy witryny", sR, mRam, true);
         Obj("szyby witryny", sG, mSz, false); Obj("oprawy LED", sL, mLamp, false); Obj("podświetlenie szyldu", sPas, mPas, false); Obj("stoły warzyw", sT, mDrew, true);
-        BraxMiastoA.DrzwiPrzesuwne(t, "SUPERMARKET BRAXHORN " + nr, Swiat(xe, Podloga, .11f), t.right, wd, hd, mSz, mRam);
-        BraxUliceKit.Punkt("supermarket_" + nr + "_wejscie", "przed wejściem: SUPERMARKET BRAXHORN " + nr + " — drzwi automatyczne, wózki", Swiat(xe, 0f, -2.5f * K));
+        if (bok)
+        {
+            BraxMiastoA.DrzwiPrzesuwne(t, "SUPERMARKET BRAXHORN " + nr + " (z pasażu)", Swiat(hw - Grub * .5f, Podloga, (bz0 + bz1) * .5f), t.forward, bz1 - bz0 - .1f, hd, mSz, mRam);
+            BraxUliceKit.Punkt("supermarket_" + nr + "_wejscie", "pasaż marketu: wejście do hali (drzwi automatyczne), apteka i RTV · GSM po drugiej stronie", Swiat(hw + 1.9f * K, Podloga, (bz0 + bz1) * .5f));
+        }
+        else
+        {
+            BraxMiastoA.DrzwiPrzesuwne(t, "SUPERMARKET BRAXHORN " + nr, Swiat(xe, Podloga, .11f), t.right, wd, hd, mSz, mRam);
+            BraxUliceKit.Punkt("supermarket_" + nr + "_wejscie", "przed wejściem: SUPERMARKET BRAXHORN " + nr + " — drzwi automatyczne, wózki", Swiat(xe, 0f, -2.5f * K));
+        }
         BraxUliceKit.Punkt("supermarket_" + nr + "_srodek", "w środku: SUPERMARKET BRAXHORN " + nr + " — alejki, kasy, lodówki", Swiat(L(-1.5f * K), Podloga, 9.5f * K));
         return towar;
     }

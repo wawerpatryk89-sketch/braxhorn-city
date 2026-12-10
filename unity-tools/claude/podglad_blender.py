@@ -183,6 +183,7 @@ def main():
     sl = bpy.data.lights.new("slonce", "SUN"); sl.energy = 4.0; sl.angle = math.radians(1.2)
     so = bpy.data.objects.new("slonce", sl); sc.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(215))
     sc.render.engine = "CYCLES"; sc.cycles.samples = probki; sc.cycles.use_denoising = True; sc.cycles.use_adaptive_sampling = True
+    sc.view_settings.exposure = float(os.environ.get("EKSPOZYCJA", "0"));   # 10.12: zdjęcia wnętrz (jak aparat w środku)
     sc.cycles.max_bounces = 6; sc.render.resolution_x, sc.render.resolution_y = (int(x) for x in os.environ.get("ROZDZIELCZOSC", "1280x720").split("x")); sc.render.image_settings.file_format = "JPEG"
     sc.render.image_settings.quality = 90
     # 9.12: tonowanie jak u wykonawcy Miasta Mistrzów — Khronos PBR Neutral (AgX odbarwia nasycone barwy: złoto, ochra)

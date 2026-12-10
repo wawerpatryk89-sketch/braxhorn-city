@@ -245,6 +245,7 @@ def zbuduj(poly, sp, nazwa="budynek"):
             # przedsionek: od drzwi we wnęce wejścia „26” (market_uklad: oś L − MARKET_WEJSCIE_B, 1,2 m w głębi) do frontu
             # hali sklepu (4,8 m w głąb) — market_przedsionek (8.12 21:07–21:15, układ właściciela)
             market_przedsionek(S, nazwa, gl)
+            market_pasaz(S, nazwa, gl)                 # 10.12 04:44: pasaż — apteka, RTV · GSM (pusty), szafki, toalety
         if sp.get("ladowisko"):                    # SOR: cofnięta kondygnacja, płyta lądowiska z siatką (IMG_1744–1753)
             Qd = sor_dach(S, nazwa, P, y, sp.get("front_kier", (0, -1)))
         if sp.get("sor") and fronty:
@@ -953,6 +954,182 @@ def market_przedsionek(S, g, f):
 
 
 
+# 10.12 04:44 (właściciel: „w środku tak samo zaprojektuj… cały sklep z wyposażeniem… sklepik z telewizorami albo z telefonami.
+# Później ci je dostarczę. Pusty na razie”) + układ z 8.12 21:07–21:15 („rozsuwane drzwi → po lewej hala sprzedażowa, po prawej
+# sklepiki — pierwsza apteka — toaleta na końcu”): pasaż za przedsionkiem na osi drzwi, w głąb budynku.
+PASAZ_HALA_DRZWI = (5.8, 8.6)          # d (m od lica frontu): wejście do hali w lewej ścianie pasażu (BraxSupermarket — wejście bokiem)
+PASAZ_KONIEC = 36.0                     # d: ściana toalet na końcu pasażu
+PASAZ_SKLEPY = (("apteka", 5.2, 13.0, 7.0), ("rtv", 13.4, 28.0, 20.0))   # (rodzaj, d0, d1, oś drzwi)
+
+
+def _witryna_pasazu(S, g, Pq, t, n, u, d0, d1, dd, hh, szyld, uv_sz):
+    """Witryna sklepu w pasażu (lico u, zwrot do pasażu −t): cokół, szyba przezroczysta w ciemnych ramach aluminiowych (słupki co
+    ok. 1,5 m), wejście 1,8 m bez szyby z nadświetlem, pas nad witryną (fryz) z szyldem 2,5 cm przed licem."""
+    D = -n
+    S.box(g, "rama_ciemna", Pq(u, d0, 2.95), D, UP, t, d1 - d0, hh - 2.95, .14)                              # fryz nad witryną
+    sw = min(d1 - d0 - .8, 5.2); sa, sb = (d0 + d1) / 2 - sw / 2, (d0 + d1) / 2 + sw / 2                    # szyld 5,2 × 0,64 m (plik 8,1 : 1)
+    S.quad(g, szyld, Pq(u - .025, sa, 3.08), Pq(u - .025, sb, 3.08), Pq(u - .025, sb, 3.72), Pq(u - .025, sa, 3.72), uv1=uv_sz, kier=-t)
+    w0, w1 = dd - .9, dd + .9
+    for (a_, b_) in ((d0, w0), (w1, d1)):
+        if b_ - a_ < .2: continue
+        S.box(g, "rama_ciemna", Pq(u, a_, .12), D, UP, t, b_ - a_, .2, .1)                                   # cokół witryny
+        S.quad(g, "mk_szyba", Pq(u + .05, a_, .32), Pq(u + .05, b_, .32), Pq(u + .05, b_, 2.95), Pq(u + .05, a_, 2.95), kier=-t)
+        k = max(1, int(round((b_ - a_) / 1.5)))
+        for i in range(k + 1):
+            x_ = a_ + (b_ - a_) * i / k
+            S.box(g, "rama_ciemna", Pq(u, min(max(x_ - .03, a_), b_ - .06), .32), D, UP, t, .06, 2.63, .1)    # słupki ram
+        S.box(g, "rama_ciemna", Pq(u, a_, .32), D, UP, t, b_ - a_, .05, .1)
+    S.quad(g, "mk_szyba", Pq(u + .05, w0, 2.45), Pq(u + .05, w1, 2.45), Pq(u + .05, w1, 2.95), Pq(u + .05, w0, 2.95), kier=-t)   # nadświetle
+    S.box(g, "rama_ciemna", Pq(u, w0, 2.4), D, UP, t, w1 - w0, .06, .1)
+    for x_ in (w0 - .03, w1 - .03):
+        S.box(g, "rama_ciemna", Pq(u, x_, .12), D, UP, t, .06, 2.83, .1)
+
+
+def _lokal(S, g, Pq, t, n, u0, u1, d0, d1, yk, posadzka):
+    """Wnętrze lokalu: posadzka, sufit z oprawami LED 60 × 60 w obudowie 3,5 cm, ściany (tył, boki) z gładkiego tynku."""
+    S.quad(g, posadzka, Pq(u0, d0, .145), Pq(u1, d0, .145), Pq(u1, d1, .145), Pq(u0, d1, .145), t=t, kier=UP)
+    S.quad(g, "market_bialy", Pq(u0, d0, yk), Pq(u1, d0, yk), Pq(u1, d1, yk), Pq(u0, d1, yk), t=t, kier=-UP)
+    S.quad(g, "biuro_sciana", Pq(u1, d0, .12), Pq(u1, d1, .12), Pq(u1, d1, yk), Pq(u1, d0, yk), kier=-t)
+    for (dd, kk) in ((d0, -n), (d1, n)):
+        S.quad(g, "biuro_sciana", Pq(u0, dd, .12), Pq(u1, dd, .12), Pq(u1, dd, yk), Pq(u0, dd, yk), kier=kk)
+        S.box(g, "rama_ciemna", Pq(u0, dd, .12), t, UP, -kk, u1 - u0, .08, .02)                                   # cokolik
+    for uc in np.arange(u0 + 1.0, u1 - .6, 1.25):                       # oprawy co 1,25 × 1,5 m (jasno jak w sklepie)
+        for dc in np.arange(d0 + .9, d1 - .6, 1.5):
+            S.box(g, "market_rama_okna", Pq(uc - .3, dc - .3, yk - .035), t, UP, -n, .6, .035, .6, bez=("-y", "+y"))
+            S.quad(g, "mk_oprawa", Pq(uc - .29, dc - .29, yk - .035), Pq(uc + .29, dc - .29, yk - .035), Pq(uc + .29, dc + .29, yk - .035), Pq(uc - .29, dc + .29, yk - .035), t=t, kier=-UP)
+
+
+def _regal_scienny(S, g, Pq, t, n, u, d0, d1, glab=.45, polki=(1.25, 1.6, 1.95, 2.3), modul=1.0):
+    """Regał przy ścianie u (lico regału u − glab, zwrot −t): szafki dolne do 0,9 m z frontami szuflad i uchwytami, blat, nad nim
+    otwarte półki w modułach z bokami — puste (towar dostarczy właściciel)."""
+    D = -n; k = max(1, int(round((d1 - d0) / modul))); m_ = (d1 - d0) / k; ue = u - glab
+    S.box(g, "polka_biala", Pq(ue, d0, .145), D, UP, t, d1 - d0, .76, glab)
+    for i in range(k):
+        a_ = d0 + i * m_
+        for (y0, y1) in ((.03, .36), (.39, .74)):                                                             # fronty szuflad
+            S.box(g, "polka_biala_front", Pq(ue - .02, a_ + .015, .145 + y0), D, UP, t, m_ - .03, y1 - y0, .02)
+        S.box(g, "market_rama", Pq(ue - .05, a_ + m_ / 2 - .08, .145 + .62), D, UP, t, .16, .02, .03)            # uchwyt
+    S.box(g, "market_rama", Pq(ue - .02, d0, .905), D, UP, t, d1 - d0, .035, glab + .02)                        # blat
+    for i in range(k + 1):
+        a_ = min(max(d0 + i * m_ - .01, d0), d1 - .02)
+        S.box(g, "polka_biala", Pq(ue + .03, a_, .94), D, UP, t, .02, polki[-1] + .05 - .94, glab - .03)
+    for y_ in polki:
+        S.box(g, "polka_biala", Pq(ue + .03, d0, y_), D, UP, t, d1 - d0, .025, glab - .03)
+
+
+def market_pasaz(S, g, f):
+    """Pasaż marketu za przedsionkiem (układ właściciela 8.12; 10.12 04:44): na szerokości przedsionka od rozsuwanych drzwi
+    (d 4,8) do ściany toalet (PASAZ_KONIEC). Lewa ściana — hala sprzedażowa (BraxSupermarket.WOsiedlu, wejście bokiem
+    PASAZ_HALA_DRZWI, nad nim szyld sieci). Prawa — lokale: apteka (pierwsza), sklep RTV · GSM (ściana telewizorów i stoły
+    telefonów PUSTE — towar dostarczy właściciel), dalej szafki na bagaż i ławki; na końcu toalety (damska, męska, dla osób
+    z niepełnosprawnością). Lastryko, sufit kasetonowy z oprawami jak w przedsionku."""
+    a_, b_, t, n, L_ = f; U_ = market_uklad(L_)
+    u0, u1, d0, d1, hh = U_["ud"] - U_["dw"], U_["ud"] + U_["dw"], 4.8, PASAZ_KONIEC, 3.85
+    uE = L_ - .3                                                            # 0,3 m przed ścianą zachodnią (market_do_wiezy)
+    Pq = lambda u, d, y: a_ + t * u - n * d + UP * y
+    D = -n
+    S.quad(g, "lastryko", Pq(u0, d0, .145), Pq(u1, d0, .145), Pq(u1, d1, .145), Pq(u0, d1, .145), t=t, kier=UP)
+    # sufit kasetonowy (jak w przedsionku): profile co ok. 0,6 m, co druga kaseta w osi z oprawą
+    S.quad(g, "market_bialy", Pq(u0, d0, hh), Pq(u1, d0, hh), Pq(u1, d1, hh), Pq(u0, d1, hh), t=t, kier=-UP)
+    nu, nd = max(2, int(round((u1 - u0) / .6))), max(2, int(round((d1 - d0) / .6)))
+    su, sd = (u1 - u0) / nu, (d1 - d0) / nd
+    for i in range(1, nu):
+        S.box(g, "market_rama", Pq(u0 + i * su - .025, d0, hh - .06), D, UP, t, d1 - d0, .06, .05, bez=("+y",))
+    for j in range(1, nd):
+        S.box(g, "market_rama", Pq(u0, d0 + j * sd - .025, hh - .06), t, UP, D, u1 - u0, .06, .05, bez=("+y",))
+    for i in range(nu):
+        for j in range(nd):
+            if (i + j) % 2 or i in (0, nu - 1): continue
+            c0, c1 = u0 + i * su + .06, d0 + j * sd + .06
+            S.quad(g, "mk_oprawa", Pq(c0, c1, hh - .025), Pq(c0 + su - .12, c1, hh - .025), Pq(c0 + su - .12, c1 + sd - .12, hh - .025), Pq(c0, c1 + sd - .12, hh - .025), t=t, kier=-UP)
+    # lewa ściana: hala sprzedażowa z wejściem bokiem (portal z ramą, nad nim szyld sieci — ta sama naklejka co na białej wieży)
+    h0, h1 = PASAZ_HALA_DRZWI; hp = 2.8
+    for (a0, a1, y0, y1) in ((d0, h0, .12, hh), (h1, d1, .12, hh), (h0, h1, hp, hh)):
+        S.quad(g, "mk_sciana", Pq(u0, a0, y0), Pq(u0, a1, y0), Pq(u0, a1, y1), Pq(u0, a0, y1), kier=t)
+    for (dd, kk) in ((h0, D), (h1, -D)):
+        S.quad(g, "mk_sciana", Pq(u0 - .12, dd, .12), Pq(u0, dd, .12), Pq(u0, dd, hp), Pq(u0 - .12, dd, hp), kier=kk)
+    S.quad(g, "mk_sciana", Pq(u0 - .12, h0, hp), Pq(u0, h0, hp), Pq(u0, h1, hp), Pq(u0 - .12, h1, hp), kier=-UP)
+    for dd in (h0 - .08, h1):
+        S.box(g, "market_rama", Pq(u0, dd, .12), D, UP, -t, .08, hp + .08 - .12, .03)
+    S.box(g, "market_rama", Pq(u0, h0 - .08, hp), D, UP, -t, h1 - h0 + .16, .08, .03)
+    szw = 2.4; szh = szw * 440 / 1600; sc = (h0 + h1) / 2
+    S.box(g, "market_bialy", Pq(u0, sc - szw / 2 - .05, 3.0), D, UP, -t, szw + .1, szh + .1, .04)
+    S.quad(g, "szyld_wieza", Pq(u0 + .065, sc - szw / 2, 3.05), Pq(u0 + .065, sc + szw / 2, 3.05), Pq(u0 + .065, sc + szw / 2, 3.05 + szh), Pq(u0 + .065, sc - szw / 2, 3.05 + szh),
+           uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=t)
+    S.box(g, "rama_ciemna", Pq(u0, d0, .12), D, UP, -t, h0 - .08 - d0, .1, .02)
+    S.box(g, "rama_ciemna", Pq(u0, h1 + .08, .12), D, UP, -t, d1 - h1 - .08, .1, .02)
+    # prawa strona: lokale
+    sciana_p = [(d0, PASAZ_SKLEPY[0][1])] + [(PASAZ_SKLEPY[i][2], PASAZ_SKLEPY[i + 1][1]) for i in range(len(PASAZ_SKLEPY) - 1)] + [(PASAZ_SKLEPY[-1][2], d1)]
+    for (a0, a1) in sciana_p:
+        S.quad(g, "mk_sciana", Pq(u1, a0, .12), Pq(u1, a1, .12), Pq(u1, a1, hh), Pq(u1, a0, hh), kier=-t)
+        S.box(g, "rama_ciemna", Pq(u1 - .02, a0, .12), D, UP, t, a1 - a0, .1, .02)
+    for (a0, a1) in [(PASAZ_SKLEPY[i][2], PASAZ_SKLEPY[i + 1][1]) for i in range(len(PASAZ_SKLEPY) - 1)]:
+        S.quad(g, "biuro_sciana", Pq(u1 + .14, a0, 3.4), Pq(uE, a0, 3.4), Pq(uE, a1, 3.4), Pq(u1 + .14, a1, 3.4), kier=-UP)
+    uvp = [(1, 0), (0, 0), (0, 1), (1, 1)]
+    for (rodz, s0, s1, sd_) in PASAZ_SKLEPY:
+        _witryna_pasazu(S, g, Pq, t, n, u1, s0, s1, sd_, hh, "pasaz_" + rodz, uvp)
+        _lokal(S, g, Pq, t, n, u1 + .1, uE, s0, s1, 3.4, "lastryko" if rodz == "apteka" else "rtv_podloga")
+        if rodz == "apteka":
+            _regal_scienny(S, g, Pq, t, n, uE, s0 + .3, s1 - .3)                                           # ściana tylna
+            S.quad(g, "apteka_krzyz", Pq(uE - .025, (s0 + s1) / 2 - .35, 2.5), Pq(uE - .025, (s0 + s1) / 2 + .35, 2.5),
+                   Pq(uE - .025, (s0 + s1) / 2 + .35, 3.2), Pq(uE - .025, (s0 + s1) / 2 - .35, 3.2), uv1=uvp, kier=-t)
+            # lada z dwoma stanowiskami (monitor, terminal), równoległa do witryny
+            lu = u1 + 3.2
+            S.box(g, "polka_biala", Pq(lu, s0 + 2.2, .145), D, UP, t, 3.6, .9, .6)
+            S.box(g, "market_rama", Pq(lu - .03, s0 + 2.17, 1.045), D, UP, t, 3.66, .04, .66)
+            for dc in (s0 + 3.0, s0 + 4.8):
+                S.box(g, "rama_ciemna", Pq(lu + .3, dc - .28, 1.13), D, UP, t, .56, .34, .03)                 # monitor
+                S.box(g, "rama_ciemna", Pq(lu + .35, dc - .04, 1.085), D, UP, t, .08, .06, .04)
+        else:
+            # ściana telewizorów: ciemny panel z szynami montażowymi w 3 rzędach i listwą LED — PUSTE (telewizory od właściciela)
+            S.box(g, "polka_biala", Pq(uE - .5, s0 + .6, .145), D, UP, t, s1 - s0 - 1.2, .55, .5)
+            S.quad(g, "rtv_panel", Pq(uE - .03, s0 + .4, .75), Pq(uE - .03, s1 - .4, .75), Pq(uE - .03, s1 - .4, 3.25), Pq(uE - .03, s0 + .4, 3.25), kier=-t)
+            for y_ in (1.25, 1.95, 2.65):
+                S.box(g, "market_rama", Pq(uE - .07, s0 + .6, y_), D, UP, t, s1 - s0 - 1.2, .05, .04)
+            S.box(g, "mk_oprawa", Pq(uE - .12, s0 + .4, 3.28), D, UP, t, s1 - s0 - .8, .025, .09)
+            # ściany boczne: panele lamelowe na akcesoria i telefony (każda lamela osobno, szczelina 1 cm) — puste
+            for (dd, kk) in ((s0, 1), (s1, -1)):
+                for y_ in np.arange(.5, 2.45, .15):
+                    S.box(g, "polka_biala", Pq(u1 + 1.2, dd + kk * .015 - (0 if kk > 0 else .025), y_), t, UP, D, uE - .7 - (u1 + 1.2), .14, .025)
+            # stoły ekspozycyjne telefonów: biały blat na cokole, na blacie podstawki z ładowarką (puste)
+            for dc in np.linspace(s0 + 3.0, s1 - 3.0, 3):
+                tu = u1 + 3.6
+                S.box(g, "rama_ciemna", Pq(tu + .2, dc - .7, .145), D, UP, t, 1.4, .72, .5)
+                S.box(g, "polka_biala", Pq(tu, dc - .9, .865), D, UP, t, 1.8, .05, .9)
+                for k_ in range(6):
+                    du = tu + (.25 if k_ < 3 else .65); dk = dc - .6 + (k_ % 3) * .6
+                    S.box(g, "rama_ciemna", Pq(du, dk - .04, .915), D, UP, t, .08, .03, .06)
+                    S.box(g, "rtv_panel", Pq(du + .02, dk - .035, .945), D, UP, t, .07, .12, .015)
+            # lada z kasą przy wejściu
+            S.box(g, "polka_biala", Pq(u1 + .8, s0 + .6, .145), D, UP, t, 2.4, 1.0, .6)
+            S.box(g, "rama_ciemna", Pq(u1 + .77, s0 + .57, 1.145), D, UP, t, 2.46, .04, .66)
+            S.box(g, "rama_ciemna", Pq(u1 + 1.0, s0 + 1.2, 1.185), D, UP, t, .5, .32, .03)
+    # szafki na bagaż i ławki (prawa ściana za sklepem RTV)
+    zs = PASAZ_SKLEPY[-1][2] + 1.0
+    S.box(g, "szafki_bagaz", Pq(u1 - .5, zs, .145), D, UP, t, 2.4, 1.9, .5)
+    for i in range(6):
+        for j in range(4):
+            S.box(g, "szafki_drzwi", Pq(u1 - .52, zs + .01 + i * .4, .17 + j * .47), D, UP, t, .38, .45, .02)
+    for dc in (zs + 3.2, zs + 5.4):
+        S.box(g, "lawka_drewno", Pq(u1 - .55, dc, .55), D, UP, t, 1.8, .06, .45)
+        for x_ in (dc + .1, dc + 1.64):
+            S.box(g, "stal_ocynk", Pq(u1 - .5, x_, .145), D, UP, t, .06, .405, .35)
+    # koniec pasażu: ściana toalet, trzy drzwi z piktogramami, napis nad nimi
+    S.quad(g, "mk_sciana", Pq(u0, d1, .12), Pq(u1, d1, .12), Pq(u1, d1, hh), Pq(u0, d1, hh), kier=n)
+    S.box(g, "rama_ciemna", Pq(u0, d1 - .02, .12), t, UP, D, u1 - u0, .1, .02)
+    for k_, wc in enumerate(("wc_damska", "wc_meska", "wc_niepeln")):
+        c_ = u0 + (u1 - u0) * (k_ + .5) / 3; w_ = .9 if k_ < 2 else 1.0
+        S.box(g, "drzwi_wc", Pq(c_ - w_ / 2, d1 - .04, .145), t, UP, D, w_, 2.1, .04)
+        S.box(g, "market_rama", Pq(c_ - w_ / 2 - .06, d1 - .03, .12), t, UP, D, .06, 2.19, .03)
+        S.box(g, "market_rama", Pq(c_ + w_ / 2, d1 - .03, .12), t, UP, D, .06, 2.19, .03)
+        S.box(g, "market_rama", Pq(c_ - w_ / 2 - .06, d1 - .03, 2.25), t, UP, D, w_ + .12, .06, .03)
+        S.box(g, "market_rama", Pq(c_ + w_ / 2 - .14, d1 - .07, 1.0), t, UP, D, .1, .025, .03)               # klamka
+        S.quad(g, wc, Pq(c_ - .16, d1 - .065, 2.4), Pq(c_ + .16, d1 - .065, 2.4), Pq(c_ + .16, d1 - .065, 2.72), Pq(c_ - .16, d1 - .065, 2.72),
+               uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=n)
+    S.quad(g, "pasaz_wc", Pq((u0 + u1) / 2 - 1.1, d1 - .025, 2.95), Pq((u0 + u1) / 2 + 1.1, d1 - .025, 2.95), Pq((u0 + u1) / 2 + 1.1, d1 - .025, 3.5),
+           Pq((u0 + u1) / 2 - 1.1, d1 - .025, 3.5), uv1=[(0, 0), (1, 0), (1, 1), (0, 1)], kier=n)
+
+
 # 10.12 04:11 (właściciel: „dostałeś instrukcję, jak masz robić od Miasta Mistrzów… okna wyglądają słabo”): okna jak w banku
 # Mistrzów — szyba przezroczysta z odbiciem 0,6, rama z realną głębią (7 cm × 12 cm, osobno słupki i rygle), ościeże ze ściany,
 # parapet z blachy z kapinosem; za szybą zbudowane wnętrze (posadzka, sufit z panelami LED, ściany, meble) zamiast ciemnej płyty.
@@ -1207,13 +1384,17 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     nakl("numer_26n", X(1390), X(1414), V(571), V(550), -.155)
     S.box(g, "bankomat", P(X(1418), V(645), -.1), t, UP, n, X(1432) - X(1418), V(635) - V(645), .02, bez=("-z",))
     sv0, sv1 = V(695), V(280)
-    S.quad(g, "market_szklo", P(uS1, sv0, .1), P(uW, sv0, .1), P(uW, sv1, .1), P(uS1, sv1, .1), t=t, kier=n)
+    # 10.12 05:22 (właściciel: „po prawej te szybki… przed filarem” — pionowy pas szkła przy białej wieży): 18 kwater jak okna
+    # Mistrzów — szyba przezroczysta, biała rama 7 × 12 cm z głębią, osobne ślemiona; za szybą jasny szyb klatki (ściany, nie pustka)
     for (va_, vb_) in ((Y0, sv0), (sv1, yw)):
         S.quad(g, MB, P(uS1, va_, .1), P(uW, va_, .1), P(uW, vb_, .1), P(uS1, vb_, .1), t=t, kier=n)
-    for u_ in (uS1, uW - .07):
-        S.box(g, MB, P(u_, sv0, .1), t, UP, n, .07, sv1 - sv0, .06, bez=("-z",))
-    for v_ in np.arange(sv0, sv1 + .01, (sv1 - sv0) / 18):
-        S.box(g, MB, P(uS1, v_ - .03, .1), t, UP, n, uW - uS1, .06, .06, bez=("-z",))
+    Ps_ = lambda u_, v_, d_=0.0: P(u_, v_, d_ + .1)
+    _okno_alu(S, g, Ps_, t, n, uS1 + .025, uW - .025, sv0, sv1, 1, tuple(np.linspace(sv0, sv1, 19)[1:-1]), MB, gl=.2)
+    S.quad(g, "biuro_sciana", Ps_(uS1, sv0, .9), Ps_(uW, sv0, .9), Ps_(uW, sv1, .9), Ps_(uS1, sv1, .9), t=t, kier=n)
+    for (uu_, kk_) in ((uS1 + .025, t), (uW - .025, -t)):
+        S.quad(g, "biuro_sciana", Ps_(uu_, sv0, .2), Ps_(uu_, sv0, .9), Ps_(uu_, sv1, .9), Ps_(uu_, sv1, .2), kier=kk_)
+    for v_ in np.arange(sv0 + 1.6, sv1 - .3, 3.2):                                                       # oprawy w szybie klatki
+        S.box(g, "mk_oprawa", Ps_(uS1 + .08, v_, .86), t, UP, -n, uW - uS1 - .16, .04, .02)
     S.box(g, MB, P(uW, Y0, DF), t, UP, n, L - uW, yw - Y0, DF + .5, bez=("-y", "+y", "+z"))
     S.sciana(g, "market_bialy_wieza", P(uW, Y0, -.5), t, L - uW, yw - Y0, (), uv1_skala=((L - uW) / .96, (yw - Y0) / .96),
              uv1_o=(.02 * (L - uW) / .96, .02 * (yw - Y0) / .96))

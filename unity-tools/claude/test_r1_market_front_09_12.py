@@ -24,7 +24,8 @@ from repo_pliki import w_repo  # noqa: E402
 
 NAKLEJKI = ["baner_f%d" % i for i in range(1, 6)] + [
     "market_witamy", "baner_przychodnia", "szyld_przychodnia", "billboard_market", "szyld_wieza", "przychodnia_drzwi_szyld",
-    "przychodnia_gabinety", "apteka_panel", "numer_26n", "plakat_wejscie", "gsm_sciana", "gsm_szyld", "gazetka"]
+    "przychodnia_gabinety", "apteka_panel", "numer_26n", "plakat_wejscie", "gsm_sciana", "gsm_szyld", "gazetka",
+    "pasaz_apteka", "pasaz_rtv", "pasaz_wc", "wc_damska", "wc_meska", "wc_niepeln", "apteka_krzyz"]
 PRYWATNE = ["baner_f1", "baner_f2", "baner_f3", "baner_f4", "baner_f5", "baner_przychodnia", "szyld_przychodnia", "szyld_wieza",
             "market_witamy", "przychodnia_drzwi_szyld", "przychodnia_gabinety"]
 
@@ -76,7 +77,8 @@ class MarketFront(unittest.TestCase):
     def test_szyld_na_wiezy_i_nic_za_wieza(self):
         a, t, n, L = self.ramka()
         s = self.v("szyld_wieza")
-        self.assertGreater(s[:, 1].min(), 11.0)                      # szczyt białej wieży (+13,9)
+        sz = s[((s - a) @ n) > -1.0]                                  # na elewacji (w pasażu ten sam znak nad wejściem do hali, +3)
+        self.assertGreaterEqual(len(sz), 4); self.assertGreater(sz[:, 1].min(), 11.0)      # szczyt białej wieży (+13,9)
         for m, v in self.mat.items():
             u = (np.array(v) - a) @ t
             self.assertLess(float(u.max()), L + .1, m)               # 10.12 02:31: za białą wieżą nic nie ma
@@ -203,6 +205,39 @@ class MarketFront(unittest.TestCase):
         self.assertLess(float(dn(w_(bi)).max()), float(dn(w_(s_)).min()))          # biurka biur nad parterem za szybami okien
         # płyty frontu osobnymi bryłami przed tłem fug (nie tekstura): co najmniej 150 płyt
         self.assertGreater(len(self.v("market_plytki_front")) // 4 // 5, 150)
+
+    def test_pasaz_apteka_rtv_toalety_i_hala_bokiem(self):
+        # 10.12 04:44 (właściciel: wnętrze „cały sklep z wyposażeniem… sklepik z telewizorami albo z telefonami… pusty na razie”)
+        # + układ 8.12: drzwi → po lewej hala, po prawej sklepiki (apteka pierwsza), toaleta na końcu
+        import re
+        a, t, n, L = self.ramka(); U = self.ogolny.market_uklad(L); og = self.ogolny
+        u0, u1 = U["ud"] - U["dw"], U["ud"] + U["dw"]
+        for m in ("pasaz_apteka", "pasaz_rtv", "pasaz_wc", "wc_damska", "wc_meska", "wc_niepeln", "apteka_krzyz", "polka_biala", "rtv_panel",
+                  "rtv_podloga", "szafki_bagaz", "lawka_drewno", "drzwi_wc"):
+            self.v(m)
+        uu = lambda q: (q - a) @ t; dd = lambda q: -((q - a) @ n)
+        ap, rtv, wc = self.v("pasaz_apteka"), self.v("pasaz_rtv"), self.v("wc_damska")
+        self.assertGreater(float(uu(ap).min()), u1 - .1); self.assertGreater(float(uu(rtv).min()), u1 - .1)     # lokale po prawej (+t)
+        self.assertLess(float(dd(ap).max()), float(dd(rtv).min()))                                              # apteka pierwsza
+        self.assertGreater(float(dd(wc).min()), float(dd(rtv).max()))                                           # toalety na końcu
+        rp = self.v("rtv_panel")                                                                                # ściana TV pusta, w lokalu
+        self.assertGreater(float(uu(rp).min()), u1); self.assertLess(float(uu(rp).max()), L)
+        # hala (C#) po lewej, 2–15 cm od lewej ściany pasażu; wejście bokiem w tym samym miejscu co portal pasażu
+        cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxSupermarket.cs").read_text(encoding="utf-8")
+        g_ = lambda k: float(re.search(r"%s = ([\d.]+)f" % k, cs).group(1))
+        prawa_hali = U["ud"] - g_("HalaOsiedleWejscie") + g_("HalaOsiedleW") / 2
+        self.assertTrue(.02 <= u0 - prawa_hali <= .15, u0 - prawa_hali)
+        self.assertAlmostEqual(og.PASAZ_HALA_DRZWI[0] - 4.8, g_("HalaOsiedleBokZ0"), places=3)
+        self.assertAlmostEqual(og.PASAZ_HALA_DRZWI[1] - 4.8, g_("HalaOsiedleBokZ1"), places=3)
+        self.assertIn("wejscieBokiem = true;", cs)
+        # pasaż i lokale w obrysie uciętego marketu
+        import osiedle as O
+        from shapely.geometry import Point
+        d = O.wczytaj(); Q = O.market_do_wiezy([b for b in d["budynki"] if "Leclerc" in (b.get("nazwa") or "")][0]["poly"])
+        for m in ("lastryko", "rtv_podloga", "drzwi_wc", "polka_biala"):
+            for p in self.v(m)[::7]:
+                if uu(p) < u0 - .2: continue                                  # lastryko przeszklonej klatki przy przychodni — poza halą
+                self.assertTrue(Q.buffer(.3).contains(Point(p[0], p[2])), m)
 
 
 if __name__ == "__main__":

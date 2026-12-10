@@ -27,7 +27,9 @@ ZIEL_C = (20, 84, 52)
 ROZM = {"baner_f1": (1200, 900), "baner_f2": (1200, 900), "baner_f3": (1200, 900), "baner_f4": (1200, 900), "baner_f5": (1200, 900),
         "baner_przychodnia": (1830, 329), "szyld_przychodnia": (1710, 265), "szyld_wieza": (1600, 440),
         "market_witamy": (1000, 710), "przychodnia_drzwi_szyld": (900, 384), "przychodnia_gabinety": (560, 916), "apteka_panel": (760, 876),
-        "numer_26n": (256, 240), "plakat_wejscie": (400, 972)}
+        "numer_26n": (256, 240), "plakat_wejscie": (400, 972),
+        "pasaz_apteka": (1620, 200), "pasaz_rtv": (1620, 200), "pasaz_wc": (1200, 300), "apteka_krzyz": (256, 256),
+        "wc_damska": (256, 256), "wc_meska": (256, 256), "wc_niepeln": (256, 256)}
 PRYWATNE = ("baner_f1", "baner_f2", "baner_f3", "baner_f4", "baner_f5", "baner_przychodnia", "szyld_przychodnia", "szyld_wieza",
             "market_witamy", "przychodnia_drzwi_szyld", "przychodnia_gabinety")
 
@@ -139,6 +141,44 @@ def mapy_brudu(out):
     B.zapisz(out / "market_brud_przych.png")
 
 
+def pasaz(out):
+    """10.12 04:44: szyldy i piktogramy pasażu (apteka, RTV · GSM, toalety) — jawne, bez nazw firm."""
+    CIEM = (52, 54, 58)
+    for nazwa, tekst, kol, pod in (("pasaz_apteka", "APTEKA", (40, 170, 90), "leki · dermokosmetyki · porada farmaceuty"),
+                                   ("pasaz_rtv", "RTV · GSM", (90, 170, 255), "telewizory · telefony · akcesoria · serwis")):
+        W, H = 1620, 200
+        img = Image.new("RGBA", (W, H), (*CIEM, 255)); d = ImageDraw.Draw(img)
+        x0 = 40
+        if nazwa == "pasaz_apteka":                                       # zielony krzyż apteczny
+            cx, cy, r = 110, H // 2, 70
+            d.rectangle((cx - r // 3, cy - r, cx + r // 3, cy + r), fill=kol); d.rectangle((cx - r, cy - r // 3, cx + r, cy + r // 3), fill=kol); x0 = 220
+        f = B.dopasuj(d, tekst, 120, 760, "ExtraBold"); d.text((x0, H / 2 - f.size * .62), tekst, font=f, fill=BIA)
+        f2 = B.dopasuj(d, pod, 46, W - x0 - d.textlength(tekst, font=f) - 120, "SemiBold")
+        d.text((W - 40 - d.textlength(pod, font=f2), H / 2 - f2.size * .55), pod, font=f2, fill=kol)
+        zapisz(img, out, nazwa)
+    img = Image.new("RGBA", (512, 512), (250, 250, 248, 255)); d = ImageDraw.Draw(img)   # krzyż apteczny na ścianie
+    d.rectangle((186, 40, 326, 472), fill=(30, 160, 80)); d.rectangle((40, 186, 472, 326), fill=(30, 160, 80))
+    zapisz(img, out, "apteka_krzyz")
+    W, H = 1200, 300
+    img = Image.new("RGBA", (W, H), (34, 58, 120, 255)); d = ImageDraw.Draw(img)
+    f = B.dopasuj(d, "TOALETY", 170, W - 120, "ExtraBold"); d.text((W / 2 - d.textlength("TOALETY", font=f) / 2, H / 2 - f.size * .62), "TOALETY", font=f, fill=BIA)
+    zapisz(img, out, "pasaz_wc")
+
+    def ludzik(d, cx, kol, sukienka):
+        d.ellipse((cx - 22, 40, cx + 22, 84), fill=kol)
+        if sukienka: d.polygon([(cx - 26, 96), (cx + 26, 96), (cx + 52, 200), (cx - 52, 200)], fill=kol)
+        else: d.rounded_rectangle((cx - 34, 96, cx + 34, 200), 14, fill=kol)
+        d.rectangle((cx - 22, 200, cx - 6, 262), fill=kol); d.rectangle((cx + 6, 200, cx + 22, 262), fill=kol)
+    for nazwa, sk in (("wc_damska", True), ("wc_meska", False)):
+        img = Image.new("RGBA", (300, 300), (250, 250, 248, 255)); d = ImageDraw.Draw(img)
+        ludzik(d, 150, (34, 58, 120), sk); zapisz(img, out, nazwa)
+    img = Image.new("RGBA", (300, 300), (34, 58, 120, 255)); d = ImageDraw.Draw(img)      # osoba na wózku (piktogram)
+    d.ellipse((118, 30, 158, 70), fill=BIA); d.rounded_rectangle((122, 80, 150, 170), 10, fill=BIA)
+    d.rectangle((122, 150, 210, 172), fill=BIA); d.rectangle((192, 160, 212, 240), fill=BIA)
+    d.arc((70, 140, 200, 270), 0, 360, fill=BIA, width=16)
+    zapisz(img, out, "wc_niepeln")
+
+
 def jawne(K, out):
     W, H = 1600, 440                                                     # szyld na białej wieży: napis na bieli
     img = Image.new("RGBA", (W, H), (*BIA, 255)); d = ImageDraw.Draw(img)
@@ -163,7 +203,7 @@ def jawne(K, out):
     d.pieslice((cx - r + 36, cy - r + 36, cx + r - 36, cy + r - 36), -60, 60, fill=POM)
     d.line((600, 60, 600, H - 60), fill=(226, 226, 222), width=4)
     zapisz(img, out, "market_witamy")
-    apteka(out); numer_26(out); plakat_wejscie(K, out); mapy_brudu(out)
+    apteka(out); numer_26(out); plakat_wejscie(K, out); mapy_brudu(out); pasaz(out)
 
 
 def tablica(out, naglowek):

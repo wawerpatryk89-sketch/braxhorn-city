@@ -1287,6 +1287,22 @@ P["market_bialy_przych"] = dict(P["market_bialy"], brud_uv2="market_brud_przych.
 for _k in ("market_plytki", "market_fuga", "market_plytki_front", "market_bialy_wieza", "market_bialy_przych"):
     P[_k]["tint"] = tint(P[_k])
 
+# 10.12 04:44 (właściciel: wnętrze „tak samo… cały sklep z wyposażeniem… sklepik z telewizorami albo z telefonami… pusty na razie”):
+# pasaż za przedsionkiem — szyldy lokali i piktogramy toalet (naklejki jawne), meble ze skanów
+for _k in ("pasaz_apteka", "pasaz_rtv", "pasaz_wc", "wc_damska", "wc_meska", "wc_niepeln", "apteka_krzyz"):
+    P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [240, 240, 240], "szorst": .6, "nakl": _k + ".png"}
+P["polka_biala"] = {"tex": "white_stucco", "m": 1.5, "kol": [236, 236, 232], "szorst": .45}
+P["polka_biala_front"] = {"tex": "lakier_blacha", "m": 1.5, "kol": [236, 236, 232], "szorst": .35}
+P["rtv_panel"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [38, 40, 44], "szorst": .4}
+P["rtv_podloga"] = {"tex": "large_floor_tiles_02", "m": 1.2, "kol": [150, 152, 150], "szorst": .35}
+P["szafki_bagaz"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [120, 128, 134], "szorst": .45}
+P["szafki_drzwi"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [156, 166, 174], "szorst": .4}
+P["lawka_drewno"] = {"tex": "oak_wood_planks", "m": 1.2, "kol": [170, 120, 80], "szorst": .6}
+P["drzwi_wc"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 228, 226], "szorst": .4}
+for _k in ("pasaz_apteka", "pasaz_rtv", "pasaz_wc", "wc_damska", "wc_meska", "wc_niepeln", "apteka_krzyz", "polka_biala", "polka_biala_front",
+           "rtv_panel", "rtv_podloga", "szafki_bagaz", "szafki_drzwi", "lawka_drewno", "drzwi_wc"):
+    P[_k]["tint"] = tint(P[_k])
+
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "."); out.mkdir(parents=True, exist_ok=True)
     (out / "paleta.json").write_text(json.dumps(P, ensure_ascii=False, indent=0), encoding="utf-8")
