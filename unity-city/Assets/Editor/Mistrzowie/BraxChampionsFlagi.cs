@@ -13,6 +13,9 @@ public static class BraxChampionsFlagi
 {
     public const string Folder="Assets/Source/Mistrzowie/Flagi/";
     public const string Braxhorn=Folder+"braxhorn_bandera.png";
+    // 10.12 (owner 02:44 "flagi przed salonem samochodu, na przykład przed dyskoteką, jak są gdzieś jeszcze"): the city's flags'
+    // pictures (unity-tools/mistrzowie/flagi/flagi_miasta.py): G1's three colours, the discotheque's banner
+    public const string G1Granat=Folder+"g1_granat.png",G1Czerwien=Folder+"g1_czerwien.png",G1Biel=Folder+"g1_biel.png",PulsBaner=Folder+"puls_baner.png";
     // the arena's waving shader (BraxChampionsFlag.shader) as a player shader of its own, in this helper's own folder: build
     // 48413931155 (10.12) failed because the harbour's flags wrote it into the buildings' generated folder before
     // BraxChampionsBuildings.Generate, which refuses to start when its folder exists ("Existing building assets must be
@@ -95,6 +98,13 @@ public static class BraxChampionsFlagi
     /// height dropped), `width` x `height` metres; unit: the parent's metres (K). Null when the picture is missing.</summary>
     public static GameObject NaMaszcie(Transform parent,string label,string picture,Vector3 top,Vector3 fly,float width,float height,float unit,
                                        float amp=.06f,float speed=3.2f)
+    {
+        // (10.12 audit: a flag that fails is a DO POPRAWKI, never an exception - its caller's whole building would go with it)
+        try{return NaMaszcieWprost(parent,label,picture,top,fly,width,height,unit,amp,speed);}
+        catch(Exception e){Missing++;BraxBuildQuality.Warn("DO POPRAWKI FLAGA "+label+": "+e.GetType().Name+": "+e.Message);return null;}
+    }
+    static GameObject NaMaszcieWprost(Transform parent,string label,string picture,Vector3 top,Vector3 fly,float width,float height,float unit,
+                                      float amp,float speed)
     {
         var mat=Material(picture,amp,speed);if(!mat)return null;
         fly.y=0f;if(fly.sqrMagnitude<1e-8f)fly=Vector3.right;fly.Normalize();

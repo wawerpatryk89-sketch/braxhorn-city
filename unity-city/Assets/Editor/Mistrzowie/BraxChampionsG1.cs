@@ -413,17 +413,13 @@ public static partial class BraxChampionsD2
     static Material flagNavy,flagRed,flagWhite;
     static void Flag(float x,float z,int i)
     {
-        if(!flagNavy){flagNavy=Tex("g1_flag_navy","poly_wool_herringbone",.4f,new Color(.13f,.26f,.68f));flagRed=Tex("g1_flag_red","poly_wool_herringbone",.4f,new Color(1.53f,.13f,.15f));flagWhite=Tex("g1_flag_white","poly_wool_herringbone",.4f,new Color(1.95f,1.95f,1.93f));}
         m.Cylinder(frame,new Vector3(x,WalkY,z),.06f,10.5f,12,Quaternion.identity,true,false,.04f);
         m.Cylinder(frame,new Vector3(x,WalkY+10.5f,z),.07f,.08f,12,Quaternion.identity,true,true);
-        var mat=i%3==0?flagNavy:i%3==1?flagRed:flagWhite;
-        const int n=8;float L=2.2f,H=1.4f,top=WalkY+10.2f;
-        for(int k=0;k<n;k++)
-        {
-            float u0=L*k/n,u1=L*(k+1)/n,w0=.10f*Mathf.Sin(u0*2.6f+i),w1=.10f*Mathf.Sin(u1*2.6f+i);
-            var a=new Vector3(x+.07f+u0,top-H,z+w0);var b=new Vector3(x+.07f+u1,top-H,z+w1);var c=new Vector3(x+.07f+u1,top,z+w1);var d=new Vector3(x+.07f+u0,top,z+w0);
-            Q(mat,a,b,c,d,Vector3.forward);Q(mat,a,b,c,d,Vector3.back);
-        }
+        // 10.12 (owner 9.12 19:47 "każda flaga ma powiewać"; 10.12 02:44 "jak są gdzieś jeszcze"): its cloth no longer a still
+        // strip - the flag waves from the mast (BraxChampionsFlagi), its colour as it had (navy / red / white by i), 2.2 x 1.4 m
+        string obraz=i%3==0?BraxChampionsFlagi.G1Granat:i%3==1?BraxChampionsFlagi.G1Czerwien:BraxChampionsFlagi.G1Biel;
+        BraxChampionsFlagi.NaMaszcie(root,"G1: flaga "+(i%3==0?"granatowa":i%3==1?"czerwona":"biała")+" (powiewa)",obraz,
+            new Vector3(x+.07f,WalkY+10.2f,z)*K,Vector3.right,2.2f,1.4f,K,.07f,3.0f);
         Col(x-.08f,x+.08f,WalkY,WalkY+3f,z-.08f,z+.08f,"maszt");
     }
     // the pylon: a 9 m anthracite blade on a granite foot, GALERIA GŁÓWNA / KINO MULTIPLEX / P in 3D (lit), a red edge

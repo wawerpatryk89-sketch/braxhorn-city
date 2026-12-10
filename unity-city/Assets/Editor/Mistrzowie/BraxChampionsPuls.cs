@@ -2511,13 +2511,10 @@ public static class BraxChampionsPuls
         {
             var p = new Vector3(cx + dx, FFL0, Z0 + 7.5f);
             b.Cylinder(stal, p, .07f, 10f, 12); W.Kolizja((p + Vector3.up * 1.2f) * K, new Vector3(.3f, 2.4f, .3f) * K, Quaternion.identity);
-            b.BoxMinMax(czolo, p.x + .09f, p.x + 1.39f, FFL0 + 5.2f, FFL0 + 9.8f, p.z - .012f, p.z + .012f);
-            foreach (float zs in new[] { -.03f, .03f })
-                for (int i = 0; i + 1 < PulsKsztalt.Length; i++)
-                {
-                    var (t0, h0) = PulsKsztalt[i]; var (t1, h1) = PulsKsztalt[i + 1];
-                    b.Tube(ledBialy, new Vector3(p.x + .74f + h0 * .45f, FFL0 + 9.4f - t0 * 3.8f, p.z + zs), new Vector3(p.x + .74f + h1 * .45f, FFL0 + 9.4f - t1 * 3.8f, p.z + zs), .018f, 5);
-                }
+            // 10.12 (owner 02:44 "na przykład przed dyskoteką"): the violet banner with its white pulse line and PULS waving from
+            // the mast (BraxChampionsFlagi, its picture flagi_miasta.py), 1.3 x 4.6 m as it hung
+            BraxChampionsFlagi.NaMaszcie(g, "PULS: baner (powiewa) " + (dx < 0f ? "zachodni" : "wschodni"), BraxChampionsFlagi.PulsBaner,
+                new Vector3(p.x + .07f, FFL0 + 9.8f, p.z) * K, Vector3.right, 1.3f, 4.6f, K, .05f, 2.4f);
             Flag++;
         }
         // (17:03, his picture of the entrance) gold rope posts either side of the carpet, a red rope between them - made as

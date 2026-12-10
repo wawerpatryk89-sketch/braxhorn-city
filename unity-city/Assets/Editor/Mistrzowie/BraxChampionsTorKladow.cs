@@ -1294,9 +1294,10 @@ public static class BraxChampionsTorKladow
             {
                 float fz = gz - .8f;
                 b.Cylinder(stal, new Vector3(fx, y, fz), .06f, 9f, 10);
-                b.BoxMinMax(czern, fx + .06f, fx + 1.36f, y + 5.6f, y + 8.9f, fz - .015f, fz + .015f);
-                BraxChampionsKlubKladow.Znak(b, zloto, new Vector3(fx + .71f, y + 7.5f, fz - .02f), 180f, .9f);
-                BraxChampionsKlubKladow.Znak(b, zloto, new Vector3(fx + .71f, y + 7.5f, fz + .02f), 0f, .9f);
+                // 10.12 (owner 9.12 19:47 "każda flaga ma powiewać"): the BRAXHORN ensign waving from the mast (BraxChampionsFlagi),
+                // 1.8 x 1.2 m, instead of the still black banner with the gold bull
+                BraxChampionsFlagi.NaMaszcie(g, "TOR KŁADÓW: flaga BRAXHORN (powiewa) " + (fx < gx1 + 3f ? "1" : "2"), BraxChampionsFlagi.Braxhorn,
+                    new Vector3(fx + .06f, y + 8.9f, fz) * K, Vector3.right, 1.8f, 1.2f, K, .08f, 3.0f);
                 W.Kolizja(new Vector3(fx, y + 4.5f, fz) * K, new Vector3(.14f, 9f, .14f) * K, Quaternion.identity);
             }
         }

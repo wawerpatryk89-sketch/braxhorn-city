@@ -396,11 +396,11 @@ public static class BraxChampionsSalonAuto
             float fx = 1110.5f, fy = yg;
             b.Cylinder(stal, new Vector3(fx, fy, fz), .06f, 8f, 12);
             b.Cylinder(stal, new Vector3(fx, fy, fz), .16f, .1f, 12);
-            var cloth = nf++ == 1 ? flagaZlota : flagaCzarna;
-            // the flag: 1.2 x 2.4 m hanging from its yard (a feather of cloth, both sides)
-            var a = new Vector3(fx, fy + 7.8f, fz); var c0 = new Vector3(fx, fy + 5.4f, fz); var d0 = new Vector3(fx - .05f, fy + 5.42f, fz - 1.2f); var e0 = new Vector3(fx - .05f, fy + 7.8f, fz - 1.2f);
-            b.Quad(cloth, a, e0, d0, c0); b.Quad(cloth, a, c0, d0, e0);
-            BraxChampionsLetters3D.Text(b, nf == 2 ? czern : czerwien, czern, "B", new Vector3(fx - .04f, fy + 6.35f, fz - .6f), 90f, .55f, .005f, .12f, 0f);
+            // 10.12 (owner 02:44 "flagi przed salonem samochodu"; 9.12 19:47 "każda flaga ma powiewać"): the BRAXHORN ensign
+            // 2.4 x 1.6 m flying from the mast's top (BraxChampionsFlagi: the arena's waving shader), no still cloth
+            nf++;
+            BraxChampionsFlagi.NaMaszcie(g, "SALON AUTO: flaga BRAXHORN " + nf + " (powiewa)", BraxChampionsFlagi.Braxhorn,
+                new Vector3(fx, fy + 7.9f, fz) * K, Vector3.back, 2.4f, 1.6f, K, .08f, 2.8f);
             W.Kolizja(new Vector3(fx, fy + 4f, fz) * K, new Vector3(.14f, 8f, .14f) * K, Quaternion.identity);
         }
     }

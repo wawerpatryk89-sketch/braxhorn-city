@@ -837,7 +837,8 @@ class KlubKladow(unittest.TestCase):
         self.assertIn('BraxChampionsLetters3D.Text(b, T.zloto, T.czern, "QUAD PARK"', KLUB)
         self.assertNotIn('"PARKING"', TOR)                                    # the old pylon gone
         self.assertIn("float ry = y + 6.2f, rz0 = gz - 1.6f, rz1 = gz + 6.1f, cz = gz + 5.6f;", TOR)
-        self.assertIn("BraxChampionsKlubKladow.Znak(b, zloto,", TOR)
+        # 10.12 (owner 9.12 19:47 "każda flaga ma powiewać"): the stand's two flags wave - the BRAXHORN ensign on its mast
+        self.assertIn('BraxChampionsFlagi.NaMaszcie(g, "TOR KŁADÓW: flaga BRAXHORN (powiewa) "', TOR)
 
     def test_premium_every_surface_a_material_and_real_models(self):
         """owner 30.11.2026 06:37-06:39 (the first pictures after his board): "Gdzie jest premium? Gdzie jest wszystko wykończone
