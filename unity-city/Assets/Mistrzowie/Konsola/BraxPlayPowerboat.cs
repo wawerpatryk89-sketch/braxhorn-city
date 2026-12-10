@@ -366,7 +366,7 @@ public sealed class BraxPlayPowerboat : BraxPlayGra
     }
 
     // ================================================================ the water's picture (tiling waves) and the horizon's
-    const int FT = 256;
+    const int FT = 512;
     readonly byte[][] fala = { new byte[FT * FT], new byte[FT / 2 * FT / 2], new byte[FT / 4 * FT / 4] };
     static float H(int x, int y) { unchecked { uint h = (uint)(x * 374761393 + y * 668265263); h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; return (h & 0xFFFF) / 65535f; } }
     void Fale()
@@ -495,7 +495,8 @@ public sealed class BraxPlayPowerboat : BraxPlayGra
             // the row's colour: the sky in it far off, the deep blue near; the sun's path
             float far = Ogr(1f - (-dyr) * 9f, 0f, 1f); far *= far;
             int br = (int)(18 + 200 * far), bg = (int)(58 + 92 * far), bb = (int)(92 + 20 * far);
-            float tex = 1.6f, kr = krok * tex; int lvl = kr > 2f ? 2 : kr > 1f ? 1 : 0, n = FT >> lvl, msk = n - 1; float sc = tex / (1 << lvl);
+            float tex = 3.2f, kr = krok * tex; int lvl = kr > 2f ? 2 : kr > 1f ? 1 : 0, n = FT >> lvl, msk = n - 1; float sc = tex / (1 << lvl);
+            bool blisko = lvl == 0 && kr < .9f;
             var f = fala[lvl];
             float u = (x0 + (.5f - 480f) * krok * hz) * sc + t * 2.2f / (1 << lvl), v = (z0 - (.5f - 480f) * krok * hx) * sc + t * 1.3f / (1 << lvl);
             float du = krok * hz * sc, dv = -krok * hx * sc;
@@ -503,7 +504,15 @@ public sealed class BraxPlayPowerboat : BraxPlayGra
             int i = y * W;
             for (int x = 0; x < W; x++, i++, u += du, v += dv)
             {
-                int s = f[(((int)(v + 1048576f)) & msk) * n + (((int)(u + 1048576f)) & msk)];
+                int s;
+                if (blisko)
+                {
+                    float uu = u + 65536f, vv = v + 65536f; int iu = (int)uu, iv = (int)vv; float fu = uu - iu, fv = vv - iv;
+                    int r0 = (iv & msk) * n, r1 = ((iv + 1) & msk) * n, c0 = iu & msk, c1 = (iu + 1) & msk;
+                    int a = f[r0 + c0], b_ = f[r0 + c1], c = f[r1 + c0], d = f[r1 + c1];
+                    s = (int)(a + (b_ - a) * fu + (c - a) * fv + (a - b_ - c + d) * fu * fv);
+                }
+                else s = f[(((int)(v + 65536f)) & msk) * n + (((int)(u + 65536f)) & msk)];
                 int r = br * (180 + s) >> 8, g = bg * (180 + s) >> 8, bl = bb * (180 + s) >> 8;
                 float dsx = Math.Abs(x - slonceX);
                 if (dsx < szer && s > 150) { float k = (1f - dsx / szer) * (s - 150) / 105f * sila; r += (int)k; g += (int)(k * .78f); bl += (int)(k * .5f); }
@@ -626,6 +635,7 @@ public sealed class BraxPlayPowerboat : BraxPlayGra
             for (int k = 4; k >= 0 && ok; k--) ok = P(KA[k], k == 0 ? .75f : .12f, KC[k] * strona, out qx[n], out qy[n++]);
             if (!ok) continue;
             e.Wielokat(qx, qy, n, BraxPlayEkran.Jasniej(l.kad, sunDot(nx, ny, nz)));
+            Obrys(e, n, s);
             // the stripe along the side
             float a0x, a0y, a1x, a1y; if (P(3.4f, .7f, .74f * strona, out a0x, out a0y) && P(-4.3f, .7f, 1.1f * strona, out a1x, out a1y)) e.Linia(a0x, a0y, a1x, a1y, Math.Max(1f, .16f * s), l.pas);
         }
@@ -633,14 +643,14 @@ public sealed class BraxPlayPowerboat : BraxPlayGra
         if (-fX * vx - fY * vy - fZ * vz > 0f)
         {
             bool ok = P(-4.4f, .95f, 1.16f, out qx[0], out qy[0]) && P(-4.4f, .95f, -1.16f, out qx[1], out qy[1]) && P(-4.4f, .12f, -1f, out qx[2], out qy[2]) && P(-4.4f, .12f, 1f, out qx[3], out qy[3]);
-            if (ok) e.Wielokat(qx, qy, 4, BraxPlayEkran.Jasniej(l.kad, .5f));
+            if (ok) { e.Wielokat(qx, qy, 4, BraxPlayEkran.Jasniej(l.kad, .5f)); Obrys(e, 4, s); }
         }
         // the deck
         {
             int n = 0; bool ok = true;
             for (int k = 0; k < 5 && ok; k++) ok = P(KA[k], .95f, KW[k], out qx[n], out qy[n++]);
             for (int k = 4; k >= 1 && ok; k--) ok = P(KA[k], .95f, -KW[k], out qx[n], out qy[n++]);
-            if (ok) e.Wielokat(qx, qy, n, BraxPlayEkran.Jasniej(l.pok, sunDot(uX, uY, uZ)));
+            if (ok) { e.Wielokat(qx, qy, n, BraxPlayEkran.Jasniej(l.pok, sunDot(uX, uY, uZ))); Obrys(e, n, s); for (int k = 0; k + 1 < n; k++) if (k != 4) e.Linia(qx[k], qy[k], qx[k + 1], qy[k + 1], Math.Max(1f, .05f * s), C(255, 255, 255, 110)); }
             float a0x, a0y, a1x, a1y; if (P(4.4f, .97f, 0f, out a0x, out a0y) && P(-4.3f, .97f, 0f, out a1x, out a1y)) e.Linia(a0x, a0y, a1x, a1y, Math.Max(1f, .3f * s), l.pas);
         }
         // the canopy: dark glass over the cockpit
@@ -649,7 +659,7 @@ public sealed class BraxPlayPowerboat : BraxPlayGra
                    && P(-1.9f, .97f, -.62f, out qx[4], out qy[4]) && P(-1.4f, 1.55f, -.5f, out qx[5], out qy[5]) && P(.2f, 1.55f, -.5f, out qx[6], out qy[6]) && P(1.2f, .97f, -.6f, out qx[7], out qy[7]);
             if (ok)
             {
-                e.Wielokat(qx, qy, 8, C(24, 30, 44));
+                e.Wielokat(qx, qy, 8, C(24, 30, 44)); Obrys(e, 8, s);
                 e.Linia(qx[1], qy[1], qx[2], qy[2], Math.Max(1f, .08f * s), C(200, 220, 255, 140));
                 e.Linia(qx[6], qy[6], qx[5], qy[5], Math.Max(1f, .08f * s), C(200, 220, 255, 140));
             }
@@ -668,6 +678,12 @@ public sealed class BraxPlayPowerboat : BraxPlayGra
                 else if (s > 4f) fp.PiszCien(e, l.imie, hx_, hy_ - 20f, l.kad == C(240, 240, 240) ? l.pok : l.kad, 1f, 0, 1.5f);
             }
         }
+    }
+
+    void Obrys(BraxPlayEkran e, int n, float s)
+    {
+        float w = Math.Max(1f, Math.Min(2.2f, .045f * s)); uint c = C(8, 10, 16, 210);
+        for (int k = 0; k < n; k++) { int m = (k + 1) % n; e.Linia(qx[k], qy[k], qx[m], qy[m], w, c); }
     }
 
     // ================================================================ the screens

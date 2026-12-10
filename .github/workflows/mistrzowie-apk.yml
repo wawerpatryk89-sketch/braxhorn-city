@@ -396,6 +396,9 @@ jobs:
           python3 unity-tools/mistrzowie/verify_previous_apk.py
       - name: Prepare runner disk and 24 GiB Unity swap
         run: |
+          # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+          # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+          for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
           # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
           # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
           # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
@@ -607,8 +610,15 @@ jobs:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          rm -f unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-swiat-przywrocony.txt
+          rm -f unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-swiat-przywrocony.txt unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt unity-city/mistrzowie-swiat-pliki.txt
           bash unity-tools/mistrzowie/world_store.sh restore unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
+          # 10.12 (owner 07:53 "wpuść ze wszystkimi poprawkami i na zasadach nowych", 08:10 "Tak, masz zrobić tak jak ten to zrobił,
+          # żeby nie padały bolidy"): a partial world (part 1 done, part 2 cut off) restored - part 1 is skipped, part 2
+          # continues from the first step not done (BraxChampionsPostep)
+          if [ -f unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt ]; then
+            echo 'czesciowy=true' >> "$GITHUB_OUTPUT"
+            echo '::notice title=ZAPIS CZĘŚCIOWY::Przywrócony świat po części 1 - ta próba robi tylko część 2 (kontynuacja, nie od nowa).'
+          fi
           if [ -f unity-city/mistrzowie-swiat-przywrocony.txt ]; then
             test "$(cat unity-city/mistrzowie-swiat-przywrocony.txt)" = "$SOURCE_SHA"
             test "$(cat unity-city/mistrzowie-swiat-gotowy.txt)" = "$SOURCE_SHA"
@@ -829,6 +839,7 @@ jobs:
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 1: $m min do końca kroków Unity"
       - name: Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania
         id: unity_build
+        if: ${{ steps.world_restore.outputs.czesciowy != 'true' }}
         # Own limit below the job's 355 (as Miasto R1): a run that does not finish ends here and the ~55 min left save the
         # world and the import memory - the job's own limit would skip every saving step. (2.12) The limit is what is left to
         # koniec (mistrzowie-ci.txt): the three Unity processes together stop where the one step's 285 min did.
@@ -993,7 +1004,7 @@ jobs:
       # ran out of the step's time (owner: "zapis świata, także po przerwaniu"). Before the import memory and the photos.
       - name: Zapisz zbudowany świat (zaszyfrowany, magazyn mistrzowie-world-cache)
         id: world_save
-        if: ${{ always() && !cancelled() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' && hashFiles('build/Android/braxhorn-mistrzowie.gotowe') == '' }}
+        if: ${{ always() && !cancelled() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && (hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '') && hashFiles('build/Android/braxhorn-mistrzowie.gotowe') == '' }}
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}

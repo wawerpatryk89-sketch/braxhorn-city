@@ -634,40 +634,44 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         return o;
     }
 
-    // ================================================================ the camera (no yaw: each screen row is one depth on the ground)
-    float camX, camZ, camF = 780f, camH = 34f, camP = 15.5f;
-    float kx, ky, kz, cp, sp, Fk; const float CY = 300f;
+    // ================================================================ the camera: a wide shot before the heat, the tapes from the front, then
+    // behind the rider (owner 08:06: "dobrze kamera ustawiona, żeby było wiadomo jak jechać") - it turns with him in the bends
+    float camTx, camTz, camKat = 1.5708f, camD = 125f, camH = 38f, camF = 800f;
+    float kx, ky, kz, hx, hz, cp, sp, Fk, pitch; const float CY = 300f;
     void Kamera(float dt, bool od)
     {
-        float tx, tz, f, h, pch;
+        float tx, tz, kat, d, h, f;
         switch (faza)
         {
-            case Faza.Karta: case Faza.Turniej: tx = (float)Math.Sin(czasAnim * .15f) * 6f; tz = 6f; f = 780f; h = 34f; pch = 15.5f; break;
-            case Faza.Tasma: tx = -1f; tz = -28f; f = 1150f; h = 22f; pch = 32f; break;
+            case Faza.Karta: case Faza.Turniej: tx = 0f; tz = 2f; kat = 1.5708f + (float)Math.Sin(czasAnim * .12f) * .3f; d = 125f; h = 38f; f = 800f; break;
+            case Faza.Tasma: { float x, z, k; Punkt(StartP, R(.48f), out x, out z, out k); tx = x - 1.6f; tz = z; kat = (float)Math.PI - .5f; d = 13f; h = 3.4f; f = 720f; break; }
             default:
                 {
                     var g = j[0];
-                    tx = g.x * .94f + (float)Math.Cos(g.kat) * 6f; tz = Ogr(g.z * .75f, -22f, 22f);
-                    f = 1800f; h = 15f; pch = 11f;
-                    if (faza == Faza.PoBiegu) { f = 1200f; h = 20f; pch = 13f; }
+                    tx = g.x + (float)Math.Cos(g.kat) * 10f; tz = g.z + (float)Math.Sin(g.kat) * 10f; kat = g.kat; d = 19f; h = 4.2f; f = 820f;
+                    if (faza == Faza.PoBiegu) { kat = g.kat + 1.3f; d = 15f; h = 7f; }
                     break;
                 }
         }
-        float k = od ? 1f : Math.Min(1f, dt * 2.4f), k2 = od ? 1f : Math.Min(1f, dt * 1.3f);
-        camX += (tx - camX) * k; camZ += (tz - camZ) * k; camF += (f - camF) * k2; camH += (h - camH) * k2; camP += (pch - camP) * k2;
+        bool jazda = faza == Faza.Wyscig;
+        float k1 = od ? 1f : Math.Min(1f, dt * (jazda ? 10f : 3.2f)), k2 = od ? 1f : Math.Min(1f, dt * 1.6f);
+        float dk = kat - camKat; while (dk > Math.PI) dk -= 6.2832f; while (dk < -Math.PI) dk += 6.2832f;
+        camKat += dk * (jazda ? (od ? 1f : Math.Min(1f, dt * 4.5f)) : k2);
+        camTx += (tx - camTx) * k1; camTz += (tz - camTz) * k1; camD += (d - camD) * k2; camH += (h - camH) * k2; camF += (f - camF) * k2;
     }
     void UstawKamere()
     {
-        float pr = camP * Deg; cp = (float)Math.Cos(pr); sp = (float)Math.Sin(pr); Fk = camF;
-        kx = camX; ky = camH; kz = camZ - camH / (float)Math.Tan(pr);
+        hx = (float)Math.Cos(camKat); hz = (float)Math.Sin(camKat);
+        kx = camTx - hx * camD; kz = camTz - hz * camD; ky = camH;
+        pitch = (float)Math.Atan2(camH, camD); cp = (float)Math.Cos(pitch); sp = (float)Math.Sin(pitch); Fk = camF;
     }
+    // forward = (hx cp, -sp, hz cp), up = (hx sp, cp, hz sp), right = (hz, 0, -hx)
     bool Rzut(float x, float y, float z, out float sx, out float sy, out float d)
     {
-        float dx = x - kx, dy = y - ky, dz = z - kz;
-        float yc = dy * cp + dz * sp, zc = -dy * sp + dz * cp;
-        d = zc;
-        if (zc < .5f) { sx = sy = 0f; return false; }
-        sx = 480f + Fk * dx / zc; sy = CY - Fk * yc / zc; return true;
+        float dx = x - kx, dy = y - ky, dz = z - kz, f = dx * hx + dz * hz;
+        float xc = dx * hz - dz * hx, yc = f * sp + dy * cp, zc = f * cp - dy * sp;
+        d = zc; if (zc < .4f) { sx = sy = 0f; return false; }
+        sx = 480f + Fk * xc / zc; sy = CY - Fk * yc / zc; return true;
     }
 
     // ================================================================ drawing
@@ -678,7 +682,7 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         Niebo(e);
         Ziemia(e);
         Maszty(e, true);
-        Trybuna(e);
+        Trybuna(e, 1f); Trybuna(e, -1f);
         BandaRysuj(e, true);
         Cienie(e);
         Obiekty(e);
@@ -694,67 +698,57 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         }
     }
 
-    float Horyzont => CY - Fk * (float)Math.Tan(camP * Deg);
+    float Horyzont => CY - Fk * (float)Math.Tan(pitch);
 
     void Niebo(BraxPlayEkran e)
     {
-        float hz = Horyzont; if (hz <= 0f) return;
-        e.GradientV(0, 0, 960, hz + 2, C(6, 8, 20), C(30, 30, 58));
-        for (int k = 0; k < 60; k++)
+        float hz_ = Horyzont; if (hz_ <= 0f) return;
+        float kc = (float)Math.Atan2(hz, hx);
+        e.GradientV(0, 0, 960, hz_ + 2, C(6, 8, 20), C(30, 30, 58));
+        for (int k = 0; k < 90; k++)
         {
-            float x = (H(k, 7) * 1400f - kx * .4f) % 1400f; if (x < 0f) x += 1400f; x -= 220f;
-            float y = H(k, 9) * hz * .8f; e.Prost(x, y, 1.5f, 1.5f, C(220, 225, 255, 90 + (int)(120 * H(k, 3))));
+            float x = (H(k, 7) * 3000f - kc * Fk * .5f) % 3000f; if (x < 0f) x += 3000f; x -= 1000f;
+            float y = H(k, 9) * hz_ * .8f; if (x > -2f && x < 962f) e.Prost(x, y, 1.5f, 1.5f, C(220, 225, 255, 90 + (int)(120 * H(k, 3))));
         }
-        e.Blask(780f - kx * .3f, hz * .3f, 26f, C(255, 250, 230, 120)); e.Kolo(780f - kx * .3f, hz * .3f, 9f, C(250, 246, 230));
-        float sc = Math.Min(1.6f, Fk / 900f), ph = panorama.h * sc, pw = 960f * sc, x0 = -((kx * sc * .8f) % pw); if (x0 > 0f) x0 -= pw;
-        for (float x = x0; x < 960f; x += pw) e.ObrazSkala(panorama, 0, 0, panorama.w, panorama.h, x, hz - ph + 2f, pw + 1f, ph);
+        float da = 1.1f - kc; while (da > Math.PI) da -= 6.2832f; while (da < -Math.PI) da += 6.2832f;
+        if (Math.Abs(da) < 1.1f) { float mx = 480f + Fk * (float)Math.Tan(da); e.Blask(mx, hz_ * .3f, 26f, C(255, 250, 230, 120)); e.Kolo(mx, hz_ * .3f, 9f, C(250, 246, 230)); }
+        float tile = (float)Math.PI * Fk, sc = tile / 960f / 1.6f, ph = panorama.h * sc, off = (-kc * Fk) % tile; if (off > 0f) off -= tile;
+        for (float x = off; x < 960f; x += tile) e.ObrazSkala(panorama, 0, 0, panorama.w, panorama.h, x, hz_ - ph + 2f, tile * .8f, ph);
     }
 
     void Ziemia(BraxPlayEkran e)
     {
         var px = e.px; const int W = BraxPlayEkran.W, Hh = BraxPlayEkran.H;
+        uint poza = C(22, 40, 26);
         for (int y = 0; y < Hh; y++)
         {
             float b = (CY - (y + .5f)) / Fk, dyr = -sp + b * cp;
             if (dyr > -.0015f) continue;
-            float lam = -ky / dyr, wz = kz + lam * (cp + b * sp), krok = lam / Fk, wx0 = kx + (.5f - 480f) * krok;
-            float mgla = Ogr((lam - 90f) / 170f, 0f, .5f); int mg = (int)(mgla * 256f), mg1 = 256 - mg;
-            int i = y * W;
+            float lam = -ky / dyr, q = cp + b * sp, krok = lam / Fk;
+            float wx = kx + lam * hx * q + (.5f - 480f) * krok * hz, wz = kz + lam * hz * q - (.5f - 480f) * krok * hx, dX = krok * hz, dZ = -krok * hx;
+            float mgla = Ogr((lam - 90f) / 170f, 0f, .5f); int mg = (int)(mgla * 256f), mg1 = 256 - mg, fr = 16 * mg, fg = 16 * mg, fb = 26 * mg;
             float tx = krok * Ppm; int lvl = tx > 2.2f ? 2 : tx > 1.1f ? 1 : 0;
-            uint[] m = lvl == 0 ? t0 : lvl == 1 ? t1 : t2; int mw = TW >> lvl, mh = TH >> lvl; float s = Ppm / (1 << lvl);
-            float v = (TZ1 - wz) * s - .5f, u = (wx0 - TX0) * s - .5f, du = krok * s;
-            int iv = (int)Math.Floor(v);
-            bool w = iv >= 0 && iv < mh - 1;
-            // outside the picture: the dark grass beyond (its own grain)
-            uint poza = C(22, 40, 26);
-            if (lvl == 0 && du < .8f && w)
+            uint[] m = lvl == 0 ? t0 : lvl == 1 ? t1 : t2; int mw = TW >> lvl, mh = TH >> lvl; float s_ = Ppm / (1 << lvl);
+            float u = (wx - TX0) * s_ - .5f, v = (TZ1 - wz) * s_ - .5f, du = dX * s_, dv = -dZ * s_;
+            int i = y * W;
+            bool blisko = lvl == 0 && tx < .8f;
+            for (int x = 0; x < W; x++, i++, u += du, v += dv, wx += dX, wz += dZ)
             {
-                // magnified: bilinear, the fine grain of the shale on top
-                int fy = (int)((v - iv) * 256f), fy1 = 256 - fy, r0 = iv * mw, r1 = r0 + mw;
-                int dvz = ((int)(wz * 40f)) & 255;
-                for (int x = 0; x < W; x++, i++, u += du)
+                int iu = (int)Math.Floor(u), iv = (int)Math.Floor(v);
+                if (iu < 0 || iv < 0 || iu >= mw - 1 || iv >= mh - 1) { px[i] = poza; continue; }
+                uint p;
+                if (blisko)
                 {
-                    int iu = (int)Math.Floor(u);
-                    if (iu < 0 || iu >= mw - 1) { px[i] = poza; continue; }
-                    int fx = (int)((u - iu) * 256f), fx1 = 256 - fx;
-                    uint a = m[r0 + iu], bq = m[r0 + iu + 1], c = m[r1 + iu], d = m[r1 + iu + 1];
+                    int fx = (int)((u - iu) * 256f), fy = (int)((v - iv) * 256f), fx1 = 256 - fx, fy1 = 256 - fy, r0 = iv * mw + iu;
+                    uint a = m[r0], bq = m[r0 + 1], c = m[r0 + mw], d = m[r0 + mw + 1];
                     int rr = (((int)(a & 255) * fx1 + (int)(bq & 255) * fx) * fy1 + ((int)(c & 255) * fx1 + (int)(d & 255) * fx) * fy) >> 16;
                     int gg = (((int)(a >> 8 & 255) * fx1 + (int)(bq >> 8 & 255) * fx) * fy1 + ((int)(c >> 8 & 255) * fx1 + (int)(d >> 8 & 255) * fx) * fy) >> 16;
                     int bb = (((int)(a >> 16 & 255) * fx1 + (int)(bq >> 16 & 255) * fx) * fy1 + ((int)(c >> 16 & 255) * fx1 + (int)(d >> 16 & 255) * fx) * fy) >> 16;
-                    int dt_ = 216 + (detal[(((int)((wx0 + x * krok) * 40f)) & 255) | dvz << 8] >> 2);
+                    int dt_ = 216 + (detal[(((int)(wx * 40f)) & 255) | (((int)(wz * 40f)) & 255) << 8] >> 2);
                     rr = rr * dt_ >> 8; gg = gg * dt_ >> 8; bb = bb * dt_ >> 8;
-                    px[i] = (uint)(Math.Min(255, rr) | Math.Min(255, gg) << 8 | Math.Min(255, bb) << 16) | 0xFF000000u;
+                    p = (uint)(Math.Min(255, rr) | Math.Min(255, gg) << 8 | Math.Min(255, bb) << 16) | 0xFF000000u;
                 }
-                continue;
-            }
-            int fr = 16 * mg, fg = 16 * mg, fb = 26 * mg;
-            if (!w && iv != mh - 1) { for (int x = 0; x < W; x++, i++) px[i] = poza; continue; }
-            int rz = Math.Max(0, Math.Min(mh - 1, iv)) * mw;
-            for (int x = 0; x < W; x++, i++, u += du)
-            {
-                int iu = (int)u;
-                if (iu < 0 || iu >= mw) { px[i] = poza; continue; }
-                uint p = m[rz + iu];
+                else p = m[iv * mw + iu];
                 if (mg > 0) p = (uint)(((int)(p & 255) * mg1 + fr) >> 8 | (((int)(p >> 8 & 255) * mg1 + fg) >> 8) << 8 | (((int)(p >> 16 & 255) * mg1 + fb) >> 8) << 16) | 0xFF000000u;
                 px[i] = p;
             }
@@ -777,51 +771,58 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         e.Linia(ax, ay, bx, by, Math.Max(1f, gr * Fk / d), c);
     }
 
-    // ---- the stand opposite: its roof, the crowd on the seats, the boards on its front, BRAXHORN DIRT ARENA on the roof's edge
+    // ---- the two stands (north and south): their roofs, the crowd on the seats in cells (any turn of the camera), the boards,
+    // BRAXHORN DIRT ARENA on the roof's edge, the big screen over the north one
     const float TrX0 = -66f, TrX1 = 66f, TrZp = 40f, TrZt = 51f, TrYp = 1.6f, TrYt = 10.6f;
-    void Trybuna(BraxPlayEkran e)
+    void Trybuna(BraxPlayEkran e, float st)
     {
-        Kwad(e, TrX0, TrYt, TrZt, TrX1, TrYt, TrZt, TrX1, 13.4f, TrZt, TrX0, 13.4f, TrZt, C(24, 26, 34));
-        const int N = 12;
-        for (int k = 0; k < N; k++)
+        if (st * kz > TrZp - 1f) return;                                   // behind it (the wide shot from the south)
+        float Zp = st * TrZp, Zt = st * TrZt;
+        Kwad(e, TrX0, TrYt, Zt, TrX1, TrYt, Zt, TrX1, 13.4f, Zt, TrX0, 13.4f, Zt, C(24, 26, 34));
+        const int N = 12, M = 16;
+        for (int k = N - 1; k >= 0; k--)
         {
-            float t0_ = k / (float)N, t1_ = (k + 1f) / N, d;
-            float za = TrZp + .5f + (TrZt - TrZp - .5f) * t0_, ya = TrYp + (TrYt - TrYp) * t0_, zb = TrZp + .5f + (TrZt - TrZp - .5f) * t1_, yb = TrYp + (TrYt - TrYp) * t1_;
-            float xl, sya, xr, xl2, syb, xr2, sy_;
-            if (!Rzut(TrX0, ya, za, out xl, out sya, out d) || !Rzut(TrX1, ya, za, out xr, out sy_, out d) || !Rzut(TrX0, yb, zb, out xl2, out syb, out d) || !Rzut(TrX1, yb, zb, out xr2, out sy_, out d)) continue;
-            if (sya <= syb) continue;
-            float L = (xl + xl2) * .5f, Rr = (xr + xr2) * .5f, mid = (L + Rr) * .5f;
-            if (Rr < 0f || L > 960f) continue;
-            float srcY0 = (N - 1 - k) / (float)N * tlum.h, srcH = tlum.h / (float)N, jas = .55f + .45f * t0_;
+            float t0_ = k / (float)N, t1_ = (k + 1f) / N, jas = .55f + .45f * t0_;
+            float za = st * (TrZp + .5f + (TrZt - TrZp - .5f) * t0_), ya = TrYp + (TrYt - TrYp) * t0_, zb = st * (TrZp + .5f + (TrZt - TrZp - .5f) * t1_), yb = TrYp + (TrYt - TrYp) * t1_;
             uint barwa = C((int)(255 * jas), (int)(255 * jas), (int)(255 * jas));
-            e.ObrazSkala(tlum, 0, srcY0, tlum.w, srcH, L, syb, mid - L, sya - syb + .7f, 1f, barwa);
-            e.ObrazSkala(tlum, 0, srcY0, tlum.w, srcH, mid, syb, Rr - mid, sya - syb + .7f, 1f, barwa, false, true);
+            float srcY = ((N - 1 - k + (st < 0f ? 5 : 0)) % N) / (float)N * tlum.h, srcH = tlum.h / (float)N;
+            for (int c = 0; c < M; c++)
+            {
+                float xa = TrX0 + (TrX1 - TrX0) * c / M, xb = TrX0 + (TrX1 - TrX0) * (c + 1) / M, d;
+                if (!Rzut(xa, ya, za, out qx[0], out qy[0], out d) || !Rzut(xb, ya, za, out qx[1], out qy[1], out d) ||
+                    !Rzut(xb, yb, zb, out qx[2], out qy[2], out d) || !Rzut(xa, yb, zb, out qx[3], out qy[3], out d)) continue;
+                float mnx = Math.Min(Math.Min(qx[0], qx[1]), Math.Min(qx[2], qx[3])), mxx = Math.Max(Math.Max(qx[0], qx[1]), Math.Max(qx[2], qx[3]));
+                float mny = Math.Min(Math.Min(qy[0], qy[1]), Math.Min(qy[2], qy[3])), mxy = Math.Max(Math.Max(qy[0], qy[1]), Math.Max(qy[2], qy[3]));
+                if (mxx < 0f || mnx > 960f || mxy < 0f || mny > 540f || mxx - mnx > 700f || mxy - mny > 400f) continue;
+                int cc = (c + (st < 0f ? 3 : 0)) % 8;
+                e.ObrazSkala(tlum, cc * tlum.w / 8f, srcY, tlum.w / 8f, srcH, mnx, mny, mxx - mnx + .7f, mxy - mny + .7f, 1f, barwa, false, (c & 8) != 0);
+            }
         }
-        // the flashes of phones in the crowd
-        for (int k = 0; k < 3; k++)
-        {
-            float t = (czasAnim * 3.7f + k * .37f) % 1f; int n = (int)(czasAnim * 3.7f + k * .37f);
-            float fx = TrX0 + H(n, k) * (TrX1 - TrX0), ft = H(n, k + 5), sx, sy, d;
-            if (t < .25f && Rzut(fx, TrYp + (TrYt - TrYp) * ft, TrZp + .5f + (TrZt - TrZp) * ft, out sx, out sy, out d)) e.Blask(sx, sy, 7f, C(255, 255, 255, 200));
-        }
+        if (st > 0f)
+            for (int k = 0; k < 3; k++)
+            {
+                float t = (czasAnim * 3.7f + k * .37f) % 1f; int n = (int)(czasAnim * 3.7f + k * .37f);
+                float fx = TrX0 + H(n, k) * (TrX1 - TrX0), ft = H(n, k + 5), sx, sy, d;
+                if (t < .25f && Rzut(fx, TrYp + (TrYt - TrYp) * ft, st * (TrZp + .5f + (TrZt - TrZp) * ft), out sx, out sy, out d)) e.Blask(sx, sy, 7f, C(255, 255, 255, 200));
+            }
         // the front wall and its boards
-        Kwad(e, TrX0, 0f, TrZp, TrX1, 0f, TrZp, TrX1, TrYp, TrZp, TrX0, TrYp, TrZp, C(30, 32, 40));
+        Kwad(e, TrX0, 0f, Zp, TrX1, 0f, Zp, TrX1, TrYp, Zp, TrX0, TrYp, Zp, C(30, 32, 40));
         string[] rek = { "BRAXHORN", "PULS CLUB", "KASYNO T11", "BRAXHORN PLAY", "AQUAPARK", "BRAXHORN" };
         uint[] tla = { C(196, 28, 36), C(22, 22, 26), C(24, 60, 170), C(236, 236, 236), C(20, 120, 150), C(196, 28, 36) };
         for (int k = 0; k < 6; k++)
         {
-            float x0 = TrX0 + 2f + k * 22f, x1 = x0 + 20f;
-            Kwad(e, x0, .25f, TrZp - .05f, x1, .25f, TrZp - .05f, x1, 1.35f, TrZp - .05f, x0, 1.35f, TrZp - .05f, tla[k]);
-            Napis(e, rek[k], (x0 + x1) * .5f, .8f, TrZp - .06f, 1.0f, 20f, tla[k] == C(236, 236, 236) ? C(20, 20, 24) : k == 1 ? C(240, 184, 40) : 0xFFFFFFFFu);
+            float x0 = TrX0 + 2f + k * 22f, x1 = x0 + 20f, zz = Zp - st * .05f;
+            Kwad(e, x0, .25f, zz, x1, .25f, zz, x1, 1.35f, zz, x0, 1.35f, zz, tla[k]);
+            Napis(e, rek[k], (x0 + x1) * .5f, .8f, zz - st * .01f, 1.0f, 20f, tla[k] == C(236, 236, 236) ? C(20, 20, 24) : k == 1 ? C(240, 184, 40) : 0xFFFFFFFFu);
         }
-        // the roof: its top, its fascia with the name, the lights under it
-        Kwad(e, TrX0 - 2f, 14f, 38.5f, TrX1 + 2f, 14f, 38.5f, TrX1 + 2f, 14.2f, 52f, TrX0 - 2f, 14.2f, 52f, C(46, 48, 58));
-        Kwad(e, TrX0 - 2f, 13f, 38.5f, TrX1 + 2f, 13f, 38.5f, TrX1 + 2f, 14f, 38.5f, TrX0 - 2f, 14f, 38.5f, C(14, 14, 18));
-        Napis(e, "BRAXHORN  DIRT  ARENA", 0f, 13.5f, 38.45f, .85f, 60f, C(255, 210, 70));
-        // the end walls
-        Kwad(e, TrX0, 0f, TrZp, TrX0, 0f, TrZt, TrX0, 14f, TrZt, TrX0, 14f, 38.5f, C(28, 30, 38));
-        Kwad(e, TrX1, 0f, TrZp, TrX1, 0f, TrZt, TrX1, 14f, TrZt, TrX1, 14f, 38.5f, C(28, 30, 38));
-        // the big screen over the roof's left end: the heat and the order
+        // the roof: its top, its fascia with the name, the end walls
+        float zf = st * 38.5f, zr = st * 52f;
+        Kwad(e, TrX0 - 2f, 14f, zf, TrX1 + 2f, 14f, zf, TrX1 + 2f, 14.2f, zr, TrX0 - 2f, 14.2f, zr, C(46, 48, 58));
+        Kwad(e, TrX0 - 2f, 13f, zf, TrX1 + 2f, 13f, zf, TrX1 + 2f, 14f, zf, TrX0 - 2f, 14f, zf, C(14, 14, 18));
+        Napis(e, "BRAXHORN  DIRT  ARENA", 0f, 13.5f, zf - st * .05f, .85f, 60f, C(255, 210, 70));
+        Kwad(e, TrX0, 0f, Zp, TrX0, 0f, Zt, TrX0, 14f, Zt, TrX0, 14f, zf, C(28, 30, 38));
+        Kwad(e, TrX1, 0f, Zp, TrX1, 0f, Zt, TrX1, 14f, Zt, TrX1, 14f, zf, C(28, 30, 38));
+        if (st < 0f) return;
         if (Kwad(e, -62f, 14.6f, 40f, -40f, 14.6f, 40f, -40f, 24f, 40f, -62f, 24f, 40f, C(10, 10, 14)))
         {
             Kwad(e, -61.3f, 15.2f, 39.95f, -40.7f, 15.2f, 39.95f, -40.7f, 23.4f, 39.95f, -61.3f, 23.4f, 39.95f, C(20, 24, 44));
@@ -842,10 +843,10 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
     }
 
     // ---- the floodlight masts (behind the far stand: before it; behind the bends: with the riders by depth)
-    static readonly float[] MasztX = { -50f, 0f, 50f, -94f, 94f }, MasztZ = { 58f, 60f, 58f, 2f, 2f };
+    static readonly float[] MasztX = { -50f, 0f, 50f, -94f, 94f, -50f, 0f, 50f }, MasztZ = { 58f, 60f, 58f, 2f, 2f, -58f, -60f, -58f };
     void Maszty(BraxPlayEkran e, bool dalekie)
     {
-        for (int k = 0; k < MasztX.Length; k++) if ((k < 3) == dalekie) Maszt(e, k);
+        for (int k = 0; k < MasztX.Length; k++) if ((k < 3 || k > 4) == dalekie) Maszt(e, k);
     }
     void Maszt(BraxPlayEkran e, int k)
     {
@@ -886,7 +887,7 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
             if (m < 2 || 2 * m + 2 > qx.Length) return;
             for (int k = 0; k <= m && n < qx.Length; k++) { int i = (st + Math.Min(k, m - 1)) % NB; if (!Rzut(bX[i], Hb, bZ[i], out qx[n], out qy[n], out d)) return; n++; }
             for (int k = m - 1; k >= 0; k--) { int i = (st + k) % NB; if (!Rzut(bX[i], 0f, bZ[i], out qx[n], out qy[n], out d)) return; n++; }
-            e.Wielokat(qx, qy, n, C(40, 44, 58, 150));
+            e.Wielokat(qx, qy, n, C(40, 44, 58, 170));
             for (int k = 0; k + 1 < m; k++) e.Linia(qx[k], qy[k], qx[k + 1], qy[k + 1], 1.5f, C(200, 30, 38, 200));
             return;
         }
@@ -912,10 +913,17 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         {
             int panel = (int)(bS[i] / 7.5f), pierwszy = i == 0 ? -1 : (int)(bS[i - 1] / 7.5f);
             if (panel == pierwszy || !bDalsza[i]) continue;
-            // the panel's middle: 3.75 m on
-            int k = i; while (k + 1 < NB && bS[k + 1] - bS[i] < 3.75f) k++;
+            // the panel's middle (3.75 m on) and its ends on the screen: the name only as wide as the board shows
+            int k = i, kk = i; while (k + 1 < NB && bS[k + 1] - bS[i] < 3.75f) k++; while (kk + 1 < NB && bS[kk + 1] - bS[i] < 7.2f) kk++;
+            float ax, ay, bx_, by_, cx, cy, d;
+            if (!Rzut(bX[i], .62f, bZ[i], out ax, out ay, out d) || !Rzut(bX[kk], .62f, bZ[kk], out bx_, out by_, out d) || !Rzut(bX[k], .62f, bZ[k], out cx, out cy, out d)) continue;
+            float szer = Math.Abs(bx_ - ax), wys = .72f * Fk / d;
+            if (szer < 34f || szer < wys * 2.2f || Math.Abs(by_ - ay) > szer * .35f) continue;           // seen edge-on, or slanted
             uint c = (panel % 3) == 1 ? C(24, 24, 28) : (panel % 3) == 0 ? 0xFFFFFFFFu : C(240, 184, 40);
-            Napis(e, Reklamy[panel % Reklamy.Length], bX[k] - bNx[k] * .05f, .62f, bZ[k] - bNz[k] * .05f, .72f, 6.6f, c);
+            var f = wys > 30f ? sys.F("bi44") : sys.F("sb22"); if (f == null) continue;
+            string t = Reklamy[panel % Reklamy.Length]; float sk = wys / f.rozmiar * 1.2f, tw = f.Szerokosc(t, sk);
+            if (tw > szer * .86f) sk *= szer * .86f / tw;
+            f.Pisz(e, t, cx, cy - f.rozmiar * sk * .62f, c, sk, 0);
         }
     }
 
@@ -944,7 +952,7 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         int n = 0; float sx, sy, d;
         for (int i = 0; i < 4; i++) { if (Rzut(j[i].x, .8f, j[i].z, out sx, out sy, out d)) { klucz[n] = -d; co[n++] = i; } }
         for (int i = 0; i < czN; i++) { if (Rzut(czX[i], czY[i], czZ[i], out sx, out sy, out d)) { klucz[n] = -d; co[n++] = 100 + i; } }
-        for (int k = 3; k < MasztX.Length; k++) if (Rzut(MasztX[k], 0f, MasztZ[k], out sx, out sy, out d)) { klucz[n] = -d; co[n++] = 50 + k; }
+        for (int k = 3; k < 5; k++) if (Rzut(MasztX[k], 0f, MasztZ[k], out sx, out sy, out d)) { klucz[n] = -d; co[n++] = 50 + k; }
         for (int k = 0; k < 5; k++)
         {
             float r = R0 - .3f + (Szer + .5f) * (k + .5f) / 5f, x, z, kat; Punkt(StartP, r, out x, out z, out kat);
@@ -1187,8 +1195,8 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
             if (r.lezy > 0f && f14 != null) f14.Pisz(e, "UPADEK", 870, y + 2, C(255, 100, 80), 1f, 1);
         }
         // the slide's gauge (bottom middle): green the control, red the fall
-        float gx = 480, gy = 532, R_ = 70;
-        e.Zaokr(gx - 96, gy - 92, 192, 100, 14, C(0, 0, 0, 130));
+        float gx = 866, gy = 528, R_ = 62;
+        e.Zaokr(gx - 84, gy - 118, 172, 126, 14, C(0, 0, 0, 140));
         for (int i = 0; i <= 35; i++)
         {
             float sg = i * 2f, a = (float)Math.PI * (1f + sg / 70f);
@@ -1199,12 +1207,11 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         float an = (float)Math.PI * (1f + Ogr(g.sigma, 0f, 70f) / 70f);
         e.Linia(gx + (float)Math.Cos(an) * 10f, gy + (float)Math.Sin(an) * 10f, gx + (float)Math.Cos(an) * (R_ - 16), gy + (float)Math.Sin(an) * (R_ - 16), 2.5f, bial, true);
         e.Kolo(gx, gy, 6f, C(200, 204, 214));
-        if (f14 != null) f14.Pisz(e, "POŚLIZG", gx, gy - 36, szary, 1f, 0);
-        if (g.sigma > 46f && !sys.demo && f22 != null && ((int)(czasAnim * 6f) & 1) == 0) f22.PiszCien(e, "KONTRA  ►  PRAWO", gx, gy - 128, C(255, 120, 80), 1f, 0);
-        // the speed (bottom right) and the oval with the riders (bottom left)
-        e.GradientH(760, 470, 200, 70, C(0, 0, 0, 0), C(0, 0, 0, 160));
-        if (f44 != null) f44.PiszCien(e, ((int)(g.v * 3.6f)).ToString(), 900, 474, bial, 1f, 1, 2f);
-        if (f14 != null) f14.Pisz(e, "KM/H", 940, 512, szary, 1f, 1);
+        if (f14 != null) f14.Pisz(e, "POŚLIZG", gx, gy - 30, szary, 1f, 0);
+        if (g.sigma > 46f && !sys.demo && f22 != null && ((int)(czasAnim * 6f) & 1) == 0) f22.PiszCien(e, "KONTRA  ►  PRAWO", 480, 470, C(255, 120, 80), 1f, 0);
+        // the speed over the gauge, the oval with the riders (bottom left)
+        if (f44 != null) f44.PiszCien(e, ((int)(g.v * 3.6f)).ToString(), gx + 14, gy - 116, bial, 1f, 1, 2f);
+        if (f14 != null) f14.Pisz(e, "KM/H", gx + 20, gy - 92, szary);
         Mapa(e, 14, 446, 170, 84);
         Komunikaty(e);
         if (ostatnieOkr && !g.skonczyl && f14 != null) Szachownica(e, 316, 18, .8f);

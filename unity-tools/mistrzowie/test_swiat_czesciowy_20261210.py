@@ -1,0 +1,37 @@
+"""MIASTO MISTRZÓW - the partial world (owner 10.12.2026: "przed każdym padnięciem ma robić zapis miasta, żeby kontynuację
+robić, nie od nowa"; 08:10 "Tak, masz zrobić tak jak ten to zrobił, żeby nie padały bolidy"): a world not completed is saved
+once part 1 wrote its state, restored as partial, part 1 skipped and part 2 continues; the runner kept out of the OOM killer."""
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+STORE = (ROOT / "unity-tools/mistrzowie/world_store.sh").read_text(encoding="utf-8")
+WF = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text(encoding="utf-8")
+
+
+class SwiatCzesciowy(unittest.TestCase):
+    def test_skrypt_poprawny(self):
+        subprocess.run(["bash", "-n", str(ROOT / "unity-tools/mistrzowie/world_store.sh")], check=True)
+
+    def test_zapis_czesciowy(self):
+        self.assertIn('if [[ ! -f "$project/mistrzowie-czesc-1.json" ]]; then echo "BRAX_WORLD_STORE nothing to save: part 1 did not save its state"; exit 0; fi', STORE)
+        self.assertIn("printf 'mistrzowie-swiat-czesciowy.txt\\0mistrzowie-czesc-1.json\\0mistrzowie-swiat-usuniete.txt\\0'", STORE)
+        self.assertIn("[[ -f mistrzowie-postep.json ]] && printf 'mistrzowie-postep.json\\0'", STORE)
+        self.assertIn("done < mistrzowie-swiat-pliki.txt", STORE)          # saved again: what was restored stays in it
+
+    def test_odczyt_czesciowy(self):
+        self.assertIn('cp "$project/mistrzowie-swiat-czesciowy.txt" "$project/mistrzowie-swiat-czesciowy-przywrocony.txt"', STORE)
+        i = STORE.index("restored PARTIAL"); j = STORE.index('test -f "$work/x/mistrzowie-swiat-gotowy.txt" ||')
+        self.assertLess(i, j)                                              # a partial archive never reaches the full world's checks
+
+    def test_workflow(self):
+        self.assertIn("echo 'czesciowy=true' >> \"$GITHUB_OUTPUT\"", WF)
+        self.assertRegex(WF, r"id: unity_build\n        if: \$\{\{ steps\.world_restore\.outputs\.czesciowy != 'true' \}\}")
+        self.assertIn("(hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '')", WF)
+        self.assertIn("""for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done""", WF)
+
+
+if __name__ == "__main__":
+    unittest.main()
