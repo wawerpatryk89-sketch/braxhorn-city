@@ -942,6 +942,14 @@ jobs:
         printf 'termin=%s\nreszta_min=%s\n' "$termin" "$RESZTA_MIN" >> unity-city/rejon-ci.txt
         echo "BRAXHORN_ETAP termin Unity $(date -u -d "@$termin" +%H:%M:%SZ) (za $(( (termin - teraz) / 60 )) min); po generowaniu potrzeba $RESZTA_MIN min na tekstury i APK, inaczej etap 1 konczy sie zapisem"
         grep -v '^klucz=' unity-city/rejon-ci.txt
+    # 10.12 (run 48534521833, „Archive's size exceeds the limit of 4GByte” w :unityLibrary:bundleReleaseLocalLintAar):
+    # lint Androida przy release pakował dane gry bez kompresji do osobnego archiwum > 4 GB. Poprawka pakowania (lint wyłączony,
+    # zip64) kopiowana do Assets PO kluczu świata — zapisane miasto zostaje ważne, z gotowego świata powstaje samo APK.
+    - name: Pakowanie APK bez lintu Androida (poza kluczem swiata)
+      run: |
+        cel=unity-city/Assets/Editor/Claude/BraxGradleBezLintu.cs
+        if [ -f "$cel" ]; then echo "BRAXHORN_GRADLE poprawka już w Assets"; else cp unity-tools/claude/gradle/BraxGradleBezLintu.cs "$cel"; echo "BRAXHORN_GRADLE poprawka skopiowana: $cel"; fi
+        grep -q "checkReleaseBuilds false" "$cel"
     - name: Kompilacja aplikacji Android (APK) z tej samej sceny
       id: unity_android
       # 12.11 (bolid 43195552389: start bez pamięci, 5 h 40 min, ucięty limitem zadania 20 s po starcie Gradle — kroki zapisu
