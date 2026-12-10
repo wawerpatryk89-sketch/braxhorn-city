@@ -55,7 +55,8 @@ class Nova(unittest.TestCase):
 class Kask(unittest.TestCase):
     def test_kask_zaklada_sie_przy_wsiadaniu(self):
         b = cs("Claude/Runtime/BraxZuzelBieg.cs")
-        self.assertIn("if (kaskNa != m) ZalozKask(m);", b)
+        self.assertIn("if (KaskNaGlowie && kaskNa != m) ZalozKask(m);", b)
+        self.assertIn("public const bool KaskNaGlowie = false;", b, "10.12 09:10 właściciel: Brax bez kasku")
         self.assertIn("if (kask || kaskNa) ZdejmijKask();", b)
         self.assertIn('t.name.EndsWith("Head", System.StringComparison.OrdinalIgnoreCase)', b)
         self.assertIn("kask.transform.SetParent(glowa, true);", b)
@@ -84,10 +85,16 @@ class Kask(unittest.TestCase):
         z = cs("Editor/Claude/Region/BraxR1Zuzel.cs")
         self.assertIn('public static string KaskDruzyny(string kolorMotoru) => kolorMotoru == "zolty" ? "pomaranczowy" : kolorMotoru;', z)
         self.assertIn('BraxMiastoAssety.Model(Paczka, "kask_" + KaskDruzyny(kolor))', z)
+        self.assertIn("if (BraxZuzelBieg.KaskNaGlowie && BraxMiastoAssety.Jest(Paczka))", z)
+
+    def test_spiker_mowi_kolor_motoru(self):
+        # Brax bez kasku (10.12 09:10) — kwestie z kolorem mówią o motocyklu, nie o kasku
         t = (R / "unity-tools/claude/zuzel/komentator.txt").read_text(encoding="utf-8")
-        for k in ("wsiada_zolty", "start_zolty", "prowadzi_zolty", "meta_zolty"):
-            linia = next(l for l in t.splitlines() if l.startswith(k + "|"))
-            self.assertIn("pomarańczowym kasku", linia, "spiker mówi kolor kasku, który widać")
+        self.assertNotIn("kask", t.lower())
+        for kol, miejsc in (("czerwony", "czerwonym"), ("niebieski", "niebieskim"), ("zielony", "zielonym"), ("zolty", "żółtym")):
+            for k in ("start", "prowadzi", "meta"):
+                linia = next(l for l in t.splitlines() if l.startswith(k + "_" + kol + "|"))
+                self.assertIn("na " + miejsc + " motocyklu", linia)
 
 
 class SilnikZuzel(unittest.TestCase):

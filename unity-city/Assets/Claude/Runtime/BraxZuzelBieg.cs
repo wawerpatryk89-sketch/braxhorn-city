@@ -122,6 +122,9 @@ public sealed class BraxZuzelBieg : MonoBehaviour
     // pysk wychodzi otworem na gogle i pod szczęką, rogi przez boki skorupy, tył czaszki zakryty (wszystkie 4 kaski).
     // Bez HeadTop_End (inny model) — dawny sposób: wierzch kasku 3 cm nad czubkiem siatki, przodem jak postać.
     public const float KaskSkala = 1.3f, KaskWGore = .25f, KaskDoPrzodu = .05f, KaskPochylenie = 15f;
+    // 10.12 09:10 właściciel po przymiarce: „Brax bez kasku” (głowa byka — pysk i rogi nie mieszczą się w kaskach na ludzką głowę).
+    // Kod zostaje na później (inna postać / kask robiony pod byka); spiker mówi kolor motoru zamiast koloru kasku.
+    public const bool KaskNaGlowie = false;
     void ZalozKask(BraxVessel m)
     {
         ZdejmijKask();
@@ -247,9 +250,9 @@ public sealed class BraxZuzelBieg : MonoBehaviour
             return;
         }
         if (m != motor)
-        {   // inny motor = nowe zawody; kask w kolorze drużyny na głowę, spiker przedstawia zawodnika
+        {   // inny motor = nowe zawody; spiker przedstawia zawodnika kolorem motoru (kask na głowę tylko gdy KaskNaGlowie)
             motor = m; Ostrzezenia = 0; Wykluczony = -1; uderzenie = m.UderzenieCzas;
-            if (kaskNa != m) ZalozKask(m);
+            if (KaskNaGlowie && kaskNa != m) ZalozKask(m);
             if (t > wsiadaDo) { wsiadaDo = t + 20f; MowKolor("wsiada"); }
         }
         Vector3 pos = m.transform.position, przod = m.transform.forward;

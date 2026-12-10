@@ -27,20 +27,20 @@ okr2__2|Drugie okrążenie, jedziemy dalej!
 okr3__2|Trzecie okrążenie, jeszcze tylko jedno!
 ostatnie__2|Ostatnie okrążenie, meta coraz bliżej!
 meta__2|Zawodnik mija linię mety!
-wsiada_czerwony|Na motocyklu zawodnik w czerwonym kasku. Zapraszamy na tor!
-start_czerwony|Taśma [[v]] górę! Zawodnik w czerwonym kasku rusza!
-prowadzi_czerwony|Prowadzi zawodnik w czerwonym kasku!
-meta_czerwony|Zawodnik w czerwonym kasku na mecie!
-wsiada_niebieski|Na motocyklu zawodnik [[v]] niebieskim kasku. Zapraszamy na tor!
-start_niebieski|Taśma [[v]] górę! Zawodnik [[v]] niebieskim kasku rusza!
-prowadzi_niebieski|Prowadzi zawodnik [[v]] niebieskim kasku!
-meta_niebieski|Zawodnik [[v]] niebieskim kasku na mecie!
-wsiada_zielony|Na motocyklu zawodnik [[v]] zielonym kasku. Zapraszamy na tor!
-start_zielony|Taśma [[v]] górę! Zawodnik [[v]] zielonym kasku rusza!
-prowadzi_zielony|Prowadzi zawodnik [[v]] zielonym kasku!
-meta_zielony|Zawodnik [[v]] zielonym kasku na mecie!
-wsiada_zolty|Na motocyklu zawodnik [[v]] pomarańczowym kasku. Zapraszamy na tor!
-start_zolty|Taśma [[v]] górę! Zawodnik [[v]] pomarańczowym kasku rusza!
-prowadzi_zolty|Prowadzi zawodnik [[v]] pomarańczowym kasku!
-meta_zolty|Zawodnik [[v]] pomarańczowym kasku na mecie!
+wsiada_czerwony|Zawodnik wsiada na czerwony motocykl. Zapraszamy na tor!
+start_czerwony|Taśma [[v]] górę! Rusza zawodnik na czerwonym motocyklu!
+prowadzi_czerwony|Prowadzi zawodnik na czerwonym motocyklu!
+meta_czerwony|Zawodnik na czerwonym motocyklu na mecie!
+wsiada_niebieski|Zawodnik wsiada na niebieski motocykl. Zapraszamy na tor!
+start_niebieski|Taśma [[v]] górę! Rusza zawodnik na niebieskim motocyklu!
+prowadzi_niebieski|Prowadzi zawodnik na niebieskim motocyklu!
+meta_niebieski|Zawodnik na niebieskim motocyklu na mecie!
+wsiada_zielony|Zawodnik wsiada na zielony motocykl. Zapraszamy na tor!
+start_zielony|Taśma [[v]] górę! Rusza zawodnik na zielonym motocyklu!
+prowadzi_zielony|Prowadzi zawodnik na zielonym motocyklu!
+meta_zielony|Zawodnik na zielonym motocyklu na mecie!
+wsiada_zolty|Zawodnik wsiada na żółty motocykl. Zapraszamy na tor!
+start_zolty|Taśma [[v]] górę! Rusza zawodnik na żółtym motocyklu!
+prowadzi_zolty|Prowadzi zawodnik na żółtym motocyklu!
+meta_zolty|Zawodnik na żółtym motocyklu na mecie!
 prowadzi|Zawodnik prowadzi, równa jazda po krawężniku!
