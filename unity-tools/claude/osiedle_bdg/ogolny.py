@@ -1092,11 +1092,11 @@ def market_pasaz(S, g, f):
                 for y_ in np.arange(.5, 2.45, .15):
                     S.box(g, "polka_biala", Pq(u1 + 1.2, dd + kk * .015 - (0 if kk > 0 else .025), y_), t, UP, D, uE - .7 - (u1 + 1.2), .14, .025)
             # stoły ekspozycyjne telefonów: biały blat na cokole, na blacie podstawki z ładowarką (puste)
-            for dc in np.linspace(s0 + 3.0, s1 - 3.0, 3):
+            for it_, dc in enumerate(np.linspace(s0 + 3.0, s1 - 3.0, 3)):
                 tu = u1 + 3.6
                 S.box(g, "rama_ciemna", Pq(tu + .2, dc - .7, .145), D, UP, t, 1.4, .72, .5)
                 S.box(g, "polka_biala", Pq(tu, dc - .9, .865), D, UP, t, 1.8, .05, .9)
-                for k_ in range(6):
+                for k_ in (range(6) if it_ < 2 else ()):                     # trzeci stół — laptopy (BraxSupermarket.RtvPasazu), bez podstawek
                     du = tu + (.25 if k_ < 3 else .65); dk = dc - .6 + (k_ % 3) * .6
                     S.box(g, "rama_ciemna", Pq(du, dk - .04, .915), D, UP, t, .08, .03, .06)
                     S.box(g, "rtv_panel", Pq(du + .02, dk - .035, .945), D, UP, t, .07, .12, .015)

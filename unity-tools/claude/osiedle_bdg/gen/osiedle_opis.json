@@ -352,12 +352,13 @@
    "m2": 312
   },
   "masztow": 6,
+  "glosnikow_na_masztach": 6,
   "minizuzel": {
    "dl_m": 147.9
   },
   "ogrodzenie_odcinkow": 1,
   "drzew_wokol": 136,
-  "trojkatow": 203078
+  "trojkatow": 203222
  },
  "inne": {
   "o0": {
@@ -370,7 +371,7 @@
    "nazwa": "E.Leclerc",
    "kond": 2,
    "zrodlo": "ZDJ IMG_1577 (front od Skłodowskiej: witryny pasażu w parterze, pas okien piętra) i IMG_1730 (tył: biała hala, niebieski pas); bez nazwy i logo (decyzja 16:49)",
-   "trojkatow": 15638
+   "trojkatow": 15494
   },
   "o2": {
    "nazwa": "",

@@ -1,0 +1,25 @@
+{
+ "source": "Właściciel 10.12.2026 04:52 (BRAXHORN_AUDIO_3_MODELE.zip): kolumny BRAXHORN AUDIO PULSE 1200, THUNDER XL, STAGE 1800 — pliki GLB bez zmian (nazwy: pulse_1200, thunder_xl, stage_1800); impreza na balkonie z DJ-em i maszty toru",
+ "target": "bydgoszcz_glosniki",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_glosniki (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "3f26f260a4851908ace4881be0c2fd65536e15a6dfab051877dd184d242da881",
+ "cmsSha256": "fe7924f96fa197156a20b5feb5f5ad34174788101caff6d030185b73d18395bc",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 47974981,
+   "sha256": "fe7924f96fa197156a20b5feb5f5ad34174788101caff6d030185b73d18395bc"
+  }
+ ],
+ "files": {
+  "bydgoszcz_glosniki/pulse_1200.glb": "421ee4bf0cd513d47840b54a6447248aceb04f6b5702c127256f0ddebbbdddea",
+  "bydgoszcz_glosniki/stage_1800.glb": "2af307faac2e25e6371fce934e7fd9240dca24c4cf12bc5d35a4ab47042440b9",
+  "bydgoszcz_glosniki/thunder_xl.glb": "341bc11b7e2dca0a3bd02c01c43febc644f25c2942b4180f946f9ac6ac2abe4d",
+  "oryginal/PODGLAD.jpg": "5bb6cc548f4e2c625a81b5677584c7883fca051b63883f40bdbe1afb5a479aab",
+  "oryginal/README.txt": "266f2367588bc32fa787eb3f9ea0b0253d055be14c879b8ea615596bd0f1a47c",
+  "oryginal/TYL.jpg": "9fb3862b6980c436652d45a1a1328e6ecdbe92ae8fc61598435a3162900e08f7",
+  "oryginal/spec.json": "48671fb9a26db081a591e6cba56807fffdae0390a6c5ab644c7948a90c147f1f"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

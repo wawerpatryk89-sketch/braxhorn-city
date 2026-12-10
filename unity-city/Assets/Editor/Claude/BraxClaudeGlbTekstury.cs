@@ -55,6 +55,8 @@ public sealed class BraxClaudeGlbTekstury : AssetPostprocessor
         {
             var ps = t.GetPlatformTextureSettings(platform);
             ps.name = platform; ps.overridden = true; ps.maxTextureSize = 1024;
+            // 10.12: drobna elektronika właściciela w sklepie RTV·GSM (26 modeli × do 13 obrazów) — 512 na telefonie
+            if (assetPath.Contains("/bydgoszcz_elektronika/")) ps.maxTextureSize = 512;
             ps.format = TextureImporterFormat.Automatic; ps.textureCompression = TextureImporterCompression.Compressed;
             ps.compressionQuality = 50;
             t.SetPlatformTextureSettings(ps);

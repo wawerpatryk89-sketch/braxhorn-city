@@ -153,12 +153,13 @@ def main():
     # 9.12: modele właściciela z własnymi materiałami (MODELE="plik.glb|x|z|kx|kz;…", jak punkty.modele: oś +x modelu = (kx, kz))
     # — szyba „t1_szyba”/„*szyba*” bez tekstury jak w grze: ciemne szkło przezroczyste z odbiciem (Fresnel, F0 0,25)
     for wpis in [w_ for w_ in os.environ.get("MODELE", "").split(";") if w_]:
-        plik, mx_, mz_, kx_, kz_ = wpis.split("|"); przed = set(bpy.data.objects)
+        pola_ = wpis.split("|"); plik, mx_, mz_, kx_, kz_ = pola_[:5]; my_ = float(pola_[5]) if len(pola_) > 5 else 0.0   # 10.12: opcjonalna wysokość
+        przed = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=plik)
         nowe = [o for o in bpy.data.objects if o not in przed and o.parent is None]
         for o in nowe:
             # generator (x, z) → Blender (x, y) bez zmiany znaku (jak kamery niżej); oś +x modelu na (kx, kz)
-            o.location = (float(mx_), float(mz_), 0.0); o.rotation_mode = "XYZ"
+            o.location = (float(mx_), float(mz_), my_); o.rotation_mode = "XYZ"
             o.rotation_euler = (o.rotation_euler[0], o.rotation_euler[1], math.atan2(float(kz_), float(kx_)))
         for o in bpy.data.objects:
             if o in przed or o.type != "MESH": continue

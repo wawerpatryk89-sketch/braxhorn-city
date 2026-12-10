@@ -24,7 +24,8 @@ OSM = "w134510002"                       # budynek wskazany przez właściciela 
 UTWOR, BPM, FAZA = "industrial_pulse_petla.ogg", 138.0, .18      # tempo i pierwsze uderzenie zmierzone z pliku (obwiednia)
 P0, HK, KOND = 5.5, 3.9, 4               # 1.12 (IMG_2639–2640, pierzeja_wsch B5): parter z łukiem 5,5 m, I piętro 3,9 m → balkon na 9,4 m
 PIETRO = 2                               # balkon na II piętrze (zdjęcie: nad oknami I piętra, pod oknami III)
-BANER_W, BANER_H = 2.5, .9               # 8.12: baner na całą balustradę (front balustrady 2,50 × 0,98 m)
+BANER_W, BANER_H = 2.5, .9
+GLOSNIKI = []                            # 10.12: kolumny BRAXHORN AUDIO (paczka bydgoszcz_glosniki) — wpisy do punktów „glosniki”               # 8.12: baner na całą balustradę (front balustrady 2,50 × 0,98 m)
 
 
 def obrys(poly):
@@ -110,25 +111,37 @@ def zbuduj(S, P, rynek, g="wyposazenie_balkon_dj"):
         u = -.075 + k * .05
         S.quad(g, "dj_led", Q(u - .012, top + .077, w0 + .16), Q(u + .012, top + .077, w0 + .16), Q(u + .012, top + .077, w0 + .34),
                Q(u - .012, top + .077, w0 + .34), kier=UP)
-    # kolumny na statywach po bokach konsolety, przodem do placu; na nich głowice świateł
-    glosniki = []
+    # 10.12 05:00 (właściciel: „tu masz głośniki… te są lepsze… duże, mniejsze, różne, porozwieszaj ładnie… membrany w rytm
+    # muzyki… ma być głośniej”): kolumny BRAXHORN AUDIO z paczki szyfrowanej bydgoszcz_glosniki (stawia gra — BraxR1Glosniki,
+    # membrany: BraxMembrany) zamiast kolumn na statywach: na balkonie dwie PULSE 1200 przy konsolecie (głowice świateł na nich),
+    # na placu przed kamienicą dwa stosy — STAGE 1800 na bruku, THUNDER XL na niej — skręcone 15° do środka placu.
+    # GLOSNIKI: [plik, x, y, z, kier_x, kier_z, pochylenie°, wysokość od gruntu (1) czy bezwzględna (0), grupa]
+    glosniki, GL = [], []
     for s in (-1, 1):
-        u = s * .98; ws = .55
-        S.rura(g, "dj_metal", Q(u, yb, ws), Q(u, yb + 1.2, ws), .025, seg=8)
-        for k in range(3):                                         # trzy nogi statywu
-            f = 2 * math.pi * k / 3 + .5
-            S.rura(g, "dj_metal", Q(u, yb + .45, ws), Q(u + math.cos(f) * .26, yb + .01, ws + math.sin(f) * .2), .015, seg=6)
-        o = Q(u - .21, yb + 1.2, ws - .19)
-        S.box(g, "dj_czarny", o, t, UP, n, .42, .68, .38)
-        krazek(S, g, "dj_membrana", Q(u, yb + 1.2 + .25, ws + .19 + .006), n, .15)
-        krazek(S, g, "dj_metal", Q(u, yb + 1.2 + .25, ws + .19 + .008), n, .045, seg=10)
-        krazek(S, g, "dj_membrana", Q(u, yb + 1.2 + .55, ws + .19 + .006), n, .06, seg=12)
-        S.box(g, "dj_czarny", Q(u - .1, yb + 1.88, ws - .1), t, UP, n, .2, .22, .2, bez=("-y",))      # głowica światła
-        krazek(S, g, "dj_led", Q(u, yb + 1.99, ws + .1 + .006), n, .07, seg=12)
-        glosniki.append([round(float(x), 2) for x in Q(u, yb + 1.5, ws)])
+        u = s * 1.0
+        # kolumna na skrzyni transportowej 0,4 m (podgląd 05:52: na posadzce balkonu chowała się za banerem 0,9 m)
+        S.box(g, "dj_czarny", Q(u - .25, yb, .47 - .25), t, UP, n, .5, .4, .5)
+        for yy in (.06, .34):
+            S.box(g, "dj_metal", Q(u - .26, yb + yy, .47 - .26), t, UP, n, .52, .02, .52)                     # okucia skrzyni
+        p_ = Q(u, yb + .4, .47); GL.append(["pulse_1200", round(float(p_[0]), 2), round(float(p_[1]), 2), round(float(p_[2]), 2),
+                                            round(float(n[0]), 4), round(float(n[2]), 4), 0.0, 0, "balkon"])
+        S.box(g, "dj_czarny", Q(u - .1, yb + 1.645, .47 - .1), t, UP, n, .2, .22, .2)                      # głowica światła na kolumnie
+        krazek(S, g, "dj_led", Q(u, yb + 1.755, .47 + .1 + .006), n, .07, seg=12)
+        glosniki.append([round(float(x), 2) for x in Q(u, yb + 1.2, .6)])
+        S.rura(g, "dj_metal", Q(s * 1.2, yb, .12), Q(s * 1.2, yb + 2.1, .12), .025, seg=8)          # słupek kratownicy świateł
+    # kratownica świateł nad balkonem (dwie rury aluminiowe na słupkach przy ścianie) — scena jak na imprezie; grupa balkonu ma
+    # przez nią > 3 m (BraxBydgoszcz.Zasiegi: widać z całego placu, test_r1_balkon_napis_08_12)
+    for yy in (yb + 1.98, yb + 2.1):
+        S.rura(g, "dj_metal", Q(-1.22, yy, .12), Q(1.22, yy, .12), .022, seg=8)
+        kr = nrm(n * math.cos(math.radians(15)) - t * s * math.sin(math.radians(15)))      # stos skręcony do środka placu
+        for (plik, h) in (("stage_1800", 0.0), ("thunder_xl", 1.04)):
+            p_ = Q(s * 3.0, 0.0, 1.7)
+            GL.append([plik, round(float(p_[0]), 2), h, round(float(p_[2]), 2), round(float(kr[0]), 4), round(float(kr[2]), 4), 0.0, 1, "balkon"])
     # „sala” muzyki: wschodnia połowa placu przed kamienicą — do 45 m od frontu, ±22 m wzdłuż (dalej i za budynkami
     # stłumiona, cichnie do 40 m); prostokąt osiowy (x, z) w metrach
-    rog = [c + t * a + n * b for a in (-22, 22) for b in (.5, 45)]
+    # 10.12 (właściciel: „za DJ-em nie słychać muzyki”): sala od 1,5 m ZA licem (balkon, konsoleta, chodnik pod balkonem — w środku,
+    # pełne pasmo; wcześniej od 0,5 m PRZED licem: za DJ-em gra była „zza ściany”, ciszej i stłumiona)
+    rog = [c + t * a + n * b for a in (-22, 22) for b in (-1.5, 45)]
     x0, x1 = min(p[0] for p in rog), max(p[0] for p in rog); z0, z1 = min(p[2] for p in rog), max(p[2] for p in rog)
     # lasery (24.11, 14:40 właściciel: „daj lasery, że w nocy będą odpalać, ruszające się i migające”): dwie głowice
     # laserowe na narożnych słupkach balustrady od placu, czarna obudowa 0,22 × 0,14 × 0,3 m, okienko wylotu ku placowi;
@@ -141,6 +154,7 @@ def zbuduj(S, P, rynek, g="wyposazenie_balkon_dj"):
         S.quad(g, "dj_led", Q(u - .05, yb + hb + .09, wf + .156), Q(u + .05, yb + hb + .09, wf + .156), Q(u + .05, yb + hb + .17, wf + .156),
                Q(u - .05, yb + hb + .17, wf + .156), kier=n)
         lasery.append([round(float(x), 2) for x in Q(u, yb + hb + .13, wf + .16)])
-    wpis = [UTWOR, round(x0, 2), round(z0, 2), round(x1, 2), round(z1, 2), 14.0, .7] + glosniki[0] + glosniki[1] + ["dj_led", BPM, FAZA] \
+    wpis = [UTWOR, round(x0, 2), round(z0, 2), round(x1, 2), round(z1, 2), 14.0, .9] + glosniki[0] + glosniki[1] + ["dj_led", BPM, FAZA] \
         + lasery[0] + lasery[1] + [round(float(n[0]), 4), round(float(n[2]), 4)]
+    GLOSNIKI.extend(GL)
     return wpis, (A, B, t, n, L)

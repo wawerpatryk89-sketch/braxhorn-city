@@ -649,6 +649,9 @@ def trybuna_glowna(S, poly, ZP, B_osm):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+GLOSNIKI = []        # 10.12: kolumny BRAXHORN AUDIO na masztach (punkty „glosniki”, stawia BraxR1Glosniki)
+
+
 def maszt(S, p, cel, h=30.0):
     """Maszt oświetleniowy (IMG_3943, maszty z 2025 r.): rura biała, u dołu i u góry czerwona; na szczycie korona
     z okrągłymi naświetlaczami (5 × 4) na ramie nachylonej do toru, pod nią podest serwisowy."""
@@ -1064,7 +1067,17 @@ def zbuduj(d):
             if not TR.buffer(1.5).contains(Point(*p)) and not NAM.contains(Point(*p)) and not GAR.buffer(1.0).contains(Point(*p)): break
             p = p + nrm2(p - C0) * 2.0
         maszt(S, p, C0); maszty.append(p)
+        # 10.12 (właściciel 04:53: „na tor żużlowy… dać jakieś głośniki, żeby jakiś komentator był później”): kolumna BRAXHORN AUDIO
+        # THUNDER XL na wysięgniku maszu, 8 m nad ziemią, przodem do środka toru, pochylona 12° w dół (BraxR1Glosniki, paczka
+        # bydgoszcz_glosniki); uchwyt z dwóch obejm na maszcie i ramienia z rury
+        d_ = np.array([C0[0] - p[0], C0[1] - p[1]]); d_ = d_ / np.linalg.norm(d_); r8 = .55 - .27 * 8.0 / 30.0
+        q_ = p + d_ * (r8 + .42)
+        GLOSNIKI.append(["thunder_xl", round(float(q_[0]), 2), 8.0, round(float(q_[1]), 2), round(float(d_[0]), 4), round(float(d_[1]), 4), 12.0, 1, "tor"])
+        b3 = np.array([p[0], 0.0, p[1]]); d3 = np.array([d_[0], 0.0, d_[1]])
+        for yy in (8.35, 9.25):
+            S.rura("stadion_maszty", "st_porecz_ciemna", b3 + UP * yy + d3 * (r8 - .02), b3 + UP * yy + d3 * (r8 + .16), .035, seg=6)
     opis["masztow"] = len(maszty)
+    opis["glosnikow_na_masztach"] = len(maszty)
     # podłoże: pas ziemi 4 m za bandą, od południa droga 7 m, plac z ziemi w narożniku pd.-wsch. (pojazdy, IMG_3943);
     # droga do bramy toru
     POD = STAD.difference(BP).difference(TR).difference(NAM).difference(GAR)

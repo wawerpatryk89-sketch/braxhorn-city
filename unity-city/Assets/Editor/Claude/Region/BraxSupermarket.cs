@@ -103,6 +103,7 @@ public static class BraxSupermarket
         try { towar = Zbuduj(t, false, 1); }
         finally { wM = w0; dM = d0; hM = h0; wejscieM = e0; wejscieBokiem = false; }
         try { AptekaPasazu(root.transform, front, yaw); } catch (Exception e) { Debug.LogWarning("BRAXHORN_SUPERMARKET apteka w pasażu DO POPRAWKI: " + e.Message); }
+        try { RtvPasazu(root.transform, front, yaw); } catch (Exception e) { Debug.LogWarning("BRAXHORN_SUPERMARKET RTV·GSM w pasażu DO POPRAWKI: " + e.Message); }
         Physics.SyncTransforms();
         Debug.Log("BRAXHORN_SUPERMARKET osiedle: wejście " + front.ToString("F2") + ", obrót " + yaw + "°, hala " + HalaOsiedleW + " × " + HalaOsiedleD + " × " + HalaOsiedleH + " m, towar modeli " + towar);
     }
@@ -128,6 +129,48 @@ public static class BraxSupermarket
         }
         BraxSklepyTowar.Zakoncz(tw, "apteka w pasażu marketu");
         Debug.Log("BRAXHORN_SUPERMARKET apteka w pasażu: leków " + tw.GetComponentsInChildren<Renderer>(true).Length + " (" + k + " modułów × " + PasazAptekaPolki.Length + " półek)");
+    }
+
+    // 10.12 05:44 (właściciel: „tu masz jakąś elektronikę”): sklep RTV·GSM w pasażu (ogolny.market_pasaz) — modele właściciela z paczki
+    // szyfrowanej braxhorn-sklep-bydgoszcz-elektronika-01 (cel bydgoszcz_elektronika, bez konsoli i pada — te są do Miasta Mistrzów):
+    // telewizory ścienne na ścianie TV (płaszczyzna mocowania 7,5 cm przed panelem, przed szynami), stojące na szafce (wierzch +0,695),
+    // telefony i tablety na podstawkach stołów 1–2 (oparte o płytkę, 10° do tyłu), zegarki i powerbank, laptopy na stole 3, słuchawki
+    // i powerbank na ladzie. Wszystko przodem do witryny (−u). u — od osi pasażu (SklepFront), d — od lica frontu, y — nad posadzką, metry osiedla.
+    static readonly (string plik, float u, float d, float y, float pochyl)[] RtvTowar =
+    {
+        ("vision_wall_115", 9.275f, 15.28f, 2.30f, 0f), ("vision_wall_98", 9.275f, 18.09f, 2.30f, 0f),
+        ("vision_wall_85", 9.275f, 20.58f, 2.30f, 0f), ("vision_wall_75", 9.275f, 22.80f, 2.30f, 0f),
+        ("vision_43", 9.07f, 15.28f, .695f, 0f), ("vision_55", 9.07f, 18.09f, .695f, 0f), ("soundbar", 9.10f, 20.58f, .695f, 0f),
+        ("vision_remote", 9.10f, 21.40f, .695f, 0f), ("radio_dab", 9.10f, 22.25f, .695f, 0f), ("speaker", 9.10f, 23.25f, .695f, 0f),
+        ("vision_85", 9.07f, 24.90f, .695f, 0f), ("vision_65", 9.07f, 26.65f, .695f, 0f),
+        ("phone", 5.735f, 15.8f, 1.03f, -10f), ("phone_silver", 5.735f, 16.4f, 1.03f, -10f), ("phone_sport", 5.735f, 17.0f, 1.03f, -10f),
+        ("phone_sport", 6.135f, 15.8f, 1.03f, -10f), ("phone", 6.135f, 16.4f, 1.03f, -10f), ("phone_silver", 6.135f, 17.0f, 1.03f, -10f),
+        ("tab_mini_8", 5.735f, 20.1f, .953f, -10f), ("tab_air_11", 5.735f, 20.7f, .953f, -10f), ("tab_pro_13", 5.735f, 21.3f, .953f, -10f),
+        ("smartwatch", 6.135f, 20.1f, .945f, -10f), ("chronograph", 6.135f, 20.7f, .945f, -10f), ("powerbank_20000", 6.135f, 21.3f, .945f, -10f),
+        ("laptop_silver", 5.93f, 24.4f, .915f, 0f), ("laptop_gold", 5.93f, 25.0f, .915f, 0f), ("laptop_gaming", 5.93f, 25.6f, .915f, 0f),
+        ("studio_headphones", 2.98f, 15.6f, 1.185f, 0f), ("powerbank_10000", 2.98f, 16.05f, 1.185f, 0f),
+    };
+    public const string PaczkaElektroniki = "bydgoszcz_elektronika";
+    static void RtvPasazu(Transform root, Vector3 front, float yaw)
+    {
+        if (!BraxMiastoAssety.Jest(PaczkaElektroniki)) { Debug.Log("BRAXHORN_SUPERMARKET RTV·GSM: brak paczki " + PaczkaElektroniki + " — ekspozycja pusta"); return; }
+        var rot = Quaternion.Euler(0f, yaw, 0f); Vector3 prawo = rot * Vector3.right, wglab = rot * Vector3.forward;
+        Vector3 Swiat(float u, float d, float y) { var p = front + prawo * (u * K) + wglab * ((d - 4.8f) * K); p.y = y * K + .002f; return p; }
+        float yawTowar = Quaternion.LookRotation(-prawo, Vector3.up).eulerAngles.y;         // przód modelu (+Z) do witryny
+        var grupa = new GameObject("RTV·GSM w pasażu marketu: towar").transform; grupa.SetParent(root, false);
+        int n = 0;
+        foreach (var w in RtvTowar)
+        {
+            var m = BraxMiastoAssety.Model(PaczkaElektroniki, w.plik);
+            if (!m) continue;
+            var o = BraxMiastoAssety.Postaw(grupa, m, "RTV·GSM: " + w.plik, Swiat(w.u, w.d, w.y), yawTowar, 1f, true, false);
+            if (!o) continue;
+            o.transform.rotation = Quaternion.Euler(w.pochyl, yawTowar, 0f);
+            var rs = o.GetComponentsInChildren<Renderer>(true);
+            var lod = o.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.008f, rs) }); lod.RecalculateBounds();
+            n++;
+        }
+        Debug.Log("BRAXHORN_SUPERMARKET RTV·GSM w pasażu: modeli " + n + " z " + RtvTowar.Length);
     }
 
     // ================================================================================================================

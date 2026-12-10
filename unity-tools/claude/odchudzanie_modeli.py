@@ -40,6 +40,10 @@ GLB_DIRS = [
 GLB_SIMPLIFY = {
     "Source/Claude/Osiedle/models/drzewo_verdant/drzewo_verdant.glb": 0.4,
     "Source/Claude/Library/drzewo_verdant.glb": 0.4,
+    # 10.12: kolumny BRAXHORN AUDIO właściciela (43–54 tys. trójkątów; 6 na Rynku + 6 na masztach toru) — węzły MEMBRANE_* zostają (-kn)
+    "Source/Prywatne/Miasto/bydgoszcz_glosniki/pulse_1200.glb": 0.4,
+    "Source/Prywatne/Miasto/bydgoszcz_glosniki/thunder_xl.glb": 0.4,
+    "Source/Prywatne/Miasto/bydgoszcz_glosniki/stage_1800.glb": 0.4,
 }
 GLB_FILES = ["Source/LibrarySofa02.glb"]   # sofa z biblioteki (58 MB w APK) — siłownia, NOVA, taras, wieżowce
 GLTF_DIRS = ["Source/Claude/PolyHaven/models", "Source/Claude/Osiedle/models"]

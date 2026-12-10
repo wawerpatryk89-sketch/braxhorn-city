@@ -1625,6 +1625,7 @@ def main(out):
     import rybi_rynek_2023 as RR23_
     Dt, pola_d, punkty = detale(d, budynki + [{"poly": q, "osm": "pierzeja_" + k, "nazwa": "pierzeja"} for k, q in sorted(PW_BRYLY.items())] + [{"poly": q, "osm": "pierzeja_" + k} for k, q in sorted(PL_BRYLY.items()) if k != "Z1"] + [{"poly": q, "osm": "zachod_" + k} for k, q in sorted(PZ_BRYLY.items())] + [{"poly": q, "osm": "polnoc_" + k} for k, q in sorted(PN_BRYLY.items())] + [{"poly": q, "osm": "mostowa_" + k} for k, q in sorted(MO_BRYLY.items())] + [{"poly": q, "osm": "teatralny_" + k} for k, q in sorted(PT_BRYLY.items())] + [{"poly": q, "osm": "stary_port_" + k} for k, q in sorted(SPO_BRYLY.items())] + [{"poly": q, "osm": "grodzka_brzeg_" + k} for k, q in sorted(GB_BRYLY.items())] + [{"poly": q, "osm": "dluga76"} for q in D76_BRYLY.values()], PLAC_, CHOD_, NABRZ_, W, random.Random(5), bud.union(tramwaj_t1_obrys()))   # 9.12: latarnie i kioski omijają tramwaj-restaurację (nawierzchnia pod nim zostaje)
     if muzyka: punkty["muzyka"] = muzyka
+    if balkon_dj.GLOSNIKI: punkty["glosniki"] = list(balkon_dj.GLOSNIKI)       # 10.12: kolumny BRAXHORN AUDIO (BraxR1Glosniki)
     punkty["drzewa"] = list(punkty.get("drzewa", [])) + MO_DRZEWA + PZ_SADZONKI
     # 2.12 (IMG_2866, 2872–2873): cis przy trybunach Spichlernej i płacząca wierzba na skarpie przy moście od Placu Teatralnego
     punkty["drzewa"] += (RR23_.drzewa() if OKNO.contains(Point(*RR23_.DRZEWO)) else [])

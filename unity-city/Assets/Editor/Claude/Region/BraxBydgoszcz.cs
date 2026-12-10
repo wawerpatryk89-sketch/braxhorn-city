@@ -434,6 +434,8 @@ public static class BraxBydgoszcz
         Bezpiecznie(przedrostek + " żużel kaski", () => BraxR1Zuzel.Kaski(root, Swiat, punkty));
         Bezpiecznie(przedrostek + " światła wnętrz", () => Swiatla(root, Swiat, punkty));
         int muzyk = Bezpiecznie(przedrostek + " muzyka", () => Muzyka(root, Swiat, punkty, maty, katalogSiatek));
+        // 10.12: kolumny BRAXHORN AUDIO właściciela (balkon z DJ-em, maszty toru) — po muzyce (membrany w rytm, kolumny jako głośniki sali)
+        Bezpiecznie(przedrostek + " głośniki", () => BraxR1Glosniki.Postaw(root, Swiat, punkty));
         // 24.11 doba (noc i dzień): klosze latarni Rynku i lampy osiedla świecą nocą (BraxLampyNoc; poziom z BraxObrazRejonu)
         int lamp = Bezpiecznie(przedrostek + " lampy nocą", () =>
         {

@@ -149,7 +149,7 @@ class ParkMaszyn(unittest.TestCase):
         self.assertTrue(np.allclose(np.hypot(kier[:, 0], kier[:, 1]), 1, atol=1e-3))
         odl = np.hypot(*(xy[1:] - xy[:-1]).T)
         self.assertTrue((odl > 3.3).all() and (odl < 7.0).all(), odl.round(2).tolist())   # boks 3,4 m; zamknięte boksy pomijane
-        self.assertEqual(list(p)[-3:], ["zuzel_motory", "zuzel_tor", "zuzel_kaski"])     # na końcu pliku (parsery C# czytają listy po kluczu)
+        self.assertEqual(list(p)[-4:], ["zuzel_motory", "zuzel_tor", "zuzel_kaski", "glosniki"])     # na końcu pliku (parsery C# czytają listy po kluczu; 10.12: kolumny na masztach)
         import stadion
         self.assertEqual(stadion.zuzel_numery(3), [13, 14, 15, 16, 20])
 

@@ -1109,7 +1109,8 @@ if __name__ == "__main__":
     import stadion as _st
     (out / "osiedle_punkty.json").write_text(json.dumps({"drzewa": drzewa, "latarnie": latarnie, "modele": MODELE_WL, "swiatla": SWIATLA,
                                                          "zuzel_motory": list(_st.ZUZEL_MOTORY), "zuzel_tor": list(_st.ZUZEL_TOR),
-                                                         "zuzel_kaski": list(_st.ZUZEL_KASKI)}, ensure_ascii=False), encoding="utf-8")
+                                                         "zuzel_kaski": list(_st.ZUZEL_KASKI),
+                                                         "glosniki": list(_st.GLOSNIKI)}, ensure_ascii=False), encoding="utf-8")   # 10.12: kolumny na masztach toru
     (out / "osiedle_akcje.json").write_text(json.dumps({"akcje": AKCJE}, ensure_ascii=False, indent=1), encoding="utf-8")
     from kit import scal_wg_materialu, scal_wg_budynku
     zapisz_glb(scal_wg_materialu(D), out / "osiedle.glb")

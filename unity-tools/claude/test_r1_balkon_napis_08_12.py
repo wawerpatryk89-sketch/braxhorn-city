@@ -121,7 +121,8 @@ class BalkonNapis(unittest.TestCase):
         # ta sama grupa co w grze: wymiar (największy bok pudła) i odległość znikania d = wymiar · lodBias / (2·tg(fov/2) · próg)
         v = np.vstack([x[2][:, :3] for x in self.siatki])
         wymiar = float((v.max(0) - v.min(0)).max())
-        self.assertTrue(3.0 < wymiar < 3.4, wymiar)
+        # 10.12: bez kolumn na statywach (zastąpione kolumnami BRAXHORN AUDIO właściciela, stawia je gra — BraxR1Glosniki): 2,9 m
+        self.assertTrue(2.8 < wymiar < 3.4, wymiar)
         tan2 = 2 * math.tan(math.radians(55) / 2)
         stary = wymiar * .7 / (tan2 * prog_drobne); nowy = wymiar * .7 / (tan2 * prog_budynek)
         self.assertLess(stary, 65)                       # NISKA: balkon znikał już ok. 60 m — z połowy Rynku go nie było
