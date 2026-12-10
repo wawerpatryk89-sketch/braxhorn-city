@@ -52,6 +52,21 @@ class Nova(unittest.TestCase):
         self.assertIn("public AudioSource zrodlo;", rt); self.assertIn("if (!src && zrodlo) src = zrodlo;", rt)
 
 
+class Kask(unittest.TestCase):
+    def test_kask_zaklada_sie_przy_wsiadaniu(self):
+        b = cs("Claude/Runtime/BraxZuzelBieg.cs")
+        self.assertIn("if (kaskNa != m) ZalozKask(m);", b)
+        self.assertIn("if (kask || kaskNa) ZdejmijKask();", b)
+        self.assertIn('t.name.EndsWith("Head", System.StringComparison.OrdinalIgnoreCase)', b)
+        self.assertIn("kask.transform.SetParent(glowa, true);", b)
+        st = cs("Claude/Runtime/BraxZuzelStart.cs")
+        self.assertIn("public GameObject[] kaski", st); self.assertIn("public string[] kaskiKolory", st)
+        z = cs("Editor/Claude/Region/BraxR1Zuzel.cs")
+        self.assertIn("s.kaski = szablony.ToArray(); s.kaskiKolory = szKolory.ToArray();", z)
+        self.assertIn("sz.SetActive(false);", z)
+        self.assertIn("var miejsce = s.srodek + Vector3.down * (4f * K);", z)
+
+
 class Spiker(unittest.TestCase):
     def test_kwestie_i_pliki(self):
         teksty = dict(l.split("|", 1) for l in (R / "unity-tools/claude/zuzel/komentator.txt").read_text(encoding="utf-8").splitlines() if l)
@@ -61,14 +76,28 @@ class Spiker(unittest.TestCase):
         uzyte = set(re.findall(r'Mow\("([a-z_0-9]+)"\)', b)) | set(re.findall(r'(?:mowa|Przerwij\([^;]*?, t, |Wyklucz\([^;]*?, t, )"([a-z_0-9]+)"', b))
         uzyte |= {"okr2", "okr3"}   # Mow("okr" + Okrazenie) dla okrążeń 2 i 3 z 4
         uzyte |= set(re.findall(r'"(meta_rekord|meta_najlepszy|meta)"', b))
-        brak = uzyte - pliki
+        uzyte |= set(re.findall(r'Mow\("([a-z_0-9]+)", false\)', b))
+        kolorowe = set(re.findall(r'MowKolor\("([a-z_0-9]+)"\)', b))
+        uzyte |= kolorowe
+        klucze = {k.split("__")[0] for k in pliki}   # warianty komentator_<klucz>__<n>.ogg
+        z = cs("Editor/Claude/Region/BraxR1Zuzel.cs")
+        kolory = re.search(r'Kolory = \{ ([^}]+) \}', z).group(1).replace('"', '').replace(' ', '').split(',')
+        for k in kolorowe:
+            for kol in kolory:
+                self.assertIn(k + "_" + kol, klucze, "kwestia z kolorem kasku: " + k + "_" + kol)
+        self.assertEqual(kolorowe, {"wsiada", "start", "prowadzi", "meta"})
+        brak = uzyte - klucze
         self.assertFalse(brak, brak)
-        for k in ("powitanie", "pod_tasme", "zielone", "start", "ostatnie", "upadek", "wykluczenie_kraweznik", "ostrzezenie", "zszedl", "limit"):
+        for k in ("powitanie", "pod_tasme", "zielone", "start", "ostatnie", "upadek", "wykluczenie_kraweznik", "ostrzezenie", "zszedl", "limit",
+                  "wsiada", "trening", "cofnij", "tempo_rekord", "prowadzi"):
             self.assertIn(k, uzyte)
         self.assertIn("spatialBlend = 0f", b)
         self.assertIn('mb.grupa == "tor"', b)
-        z = cs("Editor/Claude/Region/BraxR1Zuzel.cs")
         self.assertIn('const string Komentator = "Assets/Claude/Audio/Zuzel";', z)
+        # wymowa: espeak czyta „dg” jak „dż” i przyimek „w” jak [w] — fonemy wprost w tekstach
+        teksty_wszystkie = "\n".join(teksty.values())
+        self.assertNotIn("Bydgoszcz", teksty_wszystkie)
+        self.assertIsNone(re.search(r"(?<![\w\[])w (?=[^cćfhkpsśt])", teksty_wszystkie), "przyimek „w” przed dźwięczną — [[v]]")
         self.assertIn("s.komentarz = klipy.ToArray(); s.komentarzKlucze = klucze.ToArray();", z)
         g = cs("Editor/Claude/Region/BraxR1Glosniki.cs")
         self.assertIn("mb.grupa = grupa;", g)

@@ -1,7 +1,7 @@
 powitanie|Dzień dobry państwu! Witamy na stadionie żużlowym [[vbɨdɡˈɔʃtʃɨ.]] Za chwilę bieg na czterech okrążeniach.
 pod_tasme|Zawodnik podjeżdża pod taśmę. Cztery okrążenia, walczymy z rekordem toru.
 zielone|Zielone światło. Uwaga!
-start|Taśma w górę! Poszli!
+start|Taśma [[v]] górę! Poszli!
 okr2|Drugie okrążenie!
 okr3|Trzecie okrążenie, tempo jest bardzo dobre!
 ostatnie|Ostatnie okrążenie! Teraz albo nigdy!
@@ -15,3 +15,32 @@ upadek|Upadek! Czerwone światło, bieg przerwany.
 limit|Minęły trzy minuty. Bieg przerwany.
 zszedl|Zawodnik zszedł z motocykla. Bieg przerwany.
 wykluczenie_drugie|Drugie przewinienie przy starcie. Zawodnik wykluczony z biegu.
+wsiada|Zawodnik wsiada na motocykl. Zapraszamy na tor!
+trening|Zawodnik na torze, okrążenie próbne.
+trening__2|Rozgrzewka na torze, motocykl pracuje równo.
+cofnij|Proszę cofnąć motocykl za linię startu.
+tempo_rekord|Tempo lepsze od rekordu toru!
+pod_tasme__2|Zawodnik pod taśmą, za chwilę start biegu.
+zielone__2|Zielone światło, zaraz start!
+start__2|Start! Zawodnik rusza spod taśmy!
+okr2__2|Drugie okrążenie, jedziemy dalej!
+okr3__2|Trzecie okrążenie, jeszcze tylko jedno!
+ostatnie__2|Ostatnie okrążenie, meta coraz bliżej!
+meta__2|Zawodnik mija linię mety!
+wsiada_czerwony|Na motocyklu zawodnik w czerwonym kasku. Zapraszamy na tor!
+start_czerwony|Taśma [[v]] górę! Zawodnik w czerwonym kasku rusza!
+prowadzi_czerwony|Prowadzi zawodnik w czerwonym kasku!
+meta_czerwony|Zawodnik w czerwonym kasku na mecie!
+wsiada_niebieski|Na motocyklu zawodnik [[v]] niebieskim kasku. Zapraszamy na tor!
+start_niebieski|Taśma [[v]] górę! Zawodnik [[v]] niebieskim kasku rusza!
+prowadzi_niebieski|Prowadzi zawodnik [[v]] niebieskim kasku!
+meta_niebieski|Zawodnik [[v]] niebieskim kasku na mecie!
+wsiada_zielony|Na motocyklu zawodnik [[v]] zielonym kasku. Zapraszamy na tor!
+start_zielony|Taśma [[v]] górę! Zawodnik [[v]] zielonym kasku rusza!
+prowadzi_zielony|Prowadzi zawodnik [[v]] zielonym kasku!
+meta_zielony|Zawodnik [[v]] zielonym kasku na mecie!
+wsiada_zolty|Na motocyklu zawodnik [[v]] żółtym kasku. Zapraszamy na tor!
+start_zolty|Taśma [[v]] górę! Zawodnik [[v]] żółtym kasku rusza!
+prowadzi_zolty|Prowadzi zawodnik [[v]] żółtym kasku!
+meta_zolty|Zawodnik [[v]] żółtym kasku na mecie!
+prowadzi|Zawodnik prowadzi, równa jazda po krawężniku!

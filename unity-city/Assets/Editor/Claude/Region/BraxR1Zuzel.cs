@@ -367,7 +367,34 @@ public static class BraxR1Zuzel
             klucze.Add(Path.GetFileNameWithoutExtension(sciezka).Substring("komentator_".Length)); klipy.Add(c);
         }
         s.komentarz = klipy.ToArray(); s.komentarzKlucze = klucze.ToArray();
-        Debug.Log("BRAXHORN_R1_ZUZEL start: tor " + f[4] + "/" + f[5] + "/" + f[6] + " m, kwestii spikera " + klipy.Count + ", taśmy " + (tasma ? "są" : "BRAK") + ", światła zielone " + (s.zielone ? "są" : "BRAK") +
+        // 10.12 (właściciel 07:54): kask zakłada się sam przy wsiadaniu — szablony kasków drużyn (BraxZuzelBieg.ZalozKask)
+        var szablony = new List<GameObject>(); var szKolory = new List<string>();
+        if (BraxMiastoAssety.Jest(Paczka))
+            foreach (var kolor in Kolory)
+            {
+                try
+                {
+                    var model = BraxMiastoAssety.Model(Paczka, "kask_" + kolor);
+                    if (!model) continue;
+                    var sz = new GameObject("szablon kasku zawodnika · " + kolor);
+                    // pod środkiem toru (nieaktywny; przy podziale świata na kwadraty idzie razem ze stadionem, nie z punktu 0,0,0)
+                    var miejsce = s.srodek + Vector3.down * (4f * K);
+                    sz.transform.SetParent(go.transform, false); sz.transform.SetPositionAndRotation(miejsce, Quaternion.identity);
+                    var o = BraxMiastoAssety.Postaw(sz.transform, model, "kask " + kolor, miejsce, 0f, 1f, false, true);
+                    if (!o || !Granice(o.transform, out var bk)) { Object.DestroyImmediate(sz); continue; }
+                    float naj = Mathf.Max(bk.size.x, Mathf.Max(bk.size.y, bk.size.z));
+                    if (naj < 1e-4f) { Object.DestroyImmediate(sz); continue; }
+                    o.transform.localScale *= KaskDlugosc * K / naj;
+                    if (TylDoPrzodu(o, Vector3.forward)) o.transform.Rotate(0f, 180f, 0f, Space.World);
+                    if (Granice(o.transform, out bk)) o.transform.position += miejsce - bk.center;   // środek obrysu w punkcie 0 szablonu
+                    foreach (var t in sz.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                    sz.SetActive(false);
+                    szablony.Add(sz); szKolory.Add(kolor);
+                }
+                catch (Exception ex) { Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL szablon kasku " + kolor + ": " + ex.Message); }
+            }
+        s.kaski = szablony.ToArray(); s.kaskiKolory = szKolory.ToArray();
+        Debug.Log("BRAXHORN_R1_ZUZEL start: tor " + f[4] + "/" + f[5] + "/" + f[6] + " m, kwestii spikera " + klipy.Count + ", kasków dla zawodnika " + szablony.Count + ", taśmy " + (tasma ? "są" : "BRAK") + ", światła zielone " + (s.zielone ? "są" : "BRAK") +
                   ", czerwone " + (s.czerwone ? "są" : "BRAK") + ", pomarańczowe " + (s.zolte ? "są" : "BRAK"));
         return 1;
     }

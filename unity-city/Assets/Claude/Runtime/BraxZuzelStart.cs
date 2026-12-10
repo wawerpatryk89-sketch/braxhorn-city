@@ -30,6 +30,11 @@ public sealed class BraxZuzelStart : MonoBehaviour
     // kwestie spikera (Assets/Claude/Audio/Zuzel/komentator_*.ogg, klucze jak w unity-tools/claude/zuzel/komentator.txt) — gra BraxZuzelBieg
     public AudioClip[] komentarz = new AudioClip[0];
     public string[] komentarzKlucze = new string[0];
+    [Header("Kask na głowie zawodnika")]
+    // 10.12 (właściciel 07:54: „najlepiej, jakby Brax mógł kask założyć… z automatu, żeby mu się zakładał, jak wsiada na motor”):
+    // szablony kasków właściciela w kolorach drużyn (nieaktywne; przód = +Z, środek obrysu w punkcie 0, prawdziwa wielkość)
+    public GameObject[] kaski = new GameObject[0];
+    public string[] kaskiKolory = new string[0];
 
     static readonly int Emisja = Shader.PropertyToID("_EmissionColor");
     Vector3 tasmaDol; bool tasmaOk; float tasmaY; int stanSwiatel = -1;
