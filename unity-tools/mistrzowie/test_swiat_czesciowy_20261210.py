@@ -28,7 +28,8 @@ class SwiatCzesciowy(unittest.TestCase):
 
     def test_workflow(self):
         self.assertIn("echo 'czesciowy=true' >> \"$GITHUB_OUTPUT\"", WF)
-        self.assertRegex(WF, r"id: unity_build\n        if: \$\{\{ steps\.world_restore\.outputs\.czesciowy != 'true' \}\}")
+        # 10.12 22:03 (build 100): with a partial world part 1 runs too - it resumes the saved steps in its own process
+        i = WF.index("id: unity_build\n"); self.assertNotIn("czesciowy", WF[i:WF.index("timeout-minutes", i)])
         self.assertIn("(hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '')", WF)
         self.assertIn("""for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done""", WF)
 
@@ -46,6 +47,19 @@ class SwiatCzesciowy(unittest.TestCase):
         i = WF.index("id: world_save\n"); krok = WF[i:WF.index("- name:", i)]
         self.assertNotIn("unity-city/ProjectSettings unity-city/mistrzowie-swiat-gotowy.txt", krok)
         self.assertIn('[ -e "$f" ] && sudo chown "$(id -u):$(id -g)" "$f"', krok)
+
+    def test_poprawka_workflow_nie_kasuje_swiata(self):
+        # owner 10.12 22:03 "Działaj" (build 100 lost part 2's machine; part 1's world saved): commits that change only this
+        # workflow or the region's tests build the game from the commit before them - the saved world's key stays
+        i = WF.index("id: selected"); krok = WF[i:WF.index("- uses: actions/checkout", i)]
+        self.assertIn("f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\\.py', f)", krok)
+        self.assertIn("if not ok or len(rodzice) != 1:", krok)
+        self.assertIn("              value = gra\n", krok)
+        self.assertIn("if selected and selected not in (current,sha):", krok)        # an explicit other commit is still refused
+
+    def test_zapis_po_czesci_1_takze_przy_kontynuacji(self):
+        i = WF.index("id: world_save_1"); krok = WF[i:WF.index("- name:", i)]
+        self.assertNotIn("czesciowy", krok)                                # a resumed part 1 saves its progress too
 
 
 if __name__ == "__main__":

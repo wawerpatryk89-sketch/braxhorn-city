@@ -182,12 +182,31 @@ jobs:
                   print('BRAX_RECOVERY_SOURCE workflow-only commits: ' + recovery_sha)
               elif selected == recovery_sha:
                   raise SystemExit('BRAX_RECOVERY_SOURCE_INVALID: game source has changed; refusing stale world')
+          # 10.12.2026 (owner 22:03 "Działaj"; build 100: part 1's world saved, part 2 lost its machine): as Miasto R1 ("poprawka
+          # poza kluczem świata") a fix of THIS WORKFLOW ONLY keeps the saved world valid - the game is built from the newest
+          # commit that changed anything else, while every commit after it changed only this workflow or the region's tests
+          # (neither is in the game; the checkout is the game's commit). Any other change = the head, as before.
+          def tylko_workflow(c):
+              d = json.loads(subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/commits/' + c], text=True))
+              pliki = [f['filename'] for f in d.get('files', [])]
+              ok = bool(pliki) and len(pliki) < 300 and all(
+                  f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
+              return ok, [x['sha'] for x in d.get('parents', [])]
+          gra = sha
+          if stage == 'apk' and not selected and selected != recovery_sha:
+              for _ in range(20):
+                  ok, rodzice = tylko_workflow(gra)
+                  if not ok or len(rodzice) != 1:
+                      break
+                  gra = rodzice[0]
+              if gra != sha:
+                  print('BRAX_SOURCE_WORKFLOW_ONLY commits after the game: game ' + gra + ', workflow ' + sha)
           if selected == recovery_sha and stage == 'apk':
               value = recovery_sha
           else:
               if selected and selected not in (current,sha):
                   raise SystemExit('Tylko wspolny aktualny commit A1+T11: ' + sha)
-              value = sha
+              value = gra
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('ref=' + value + '\n')
           PYREF
@@ -839,7 +858,9 @@ jobs:
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 1: $m min do końca kroków Unity"
       - name: Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania
         id: unity_build
-        if: ${{ steps.world_restore.outputs.czesciowy != 'true' }}
+        # 10.12.2026 22:03 (build 100: part 2 finished part 1's buildings and went on in the same process - 14 GB + 17.5 GB of
+        # swap, the machine lost): with a partial world restored, part 1 runs as well - it resumes from the saved steps
+        # (BraxChampionsPostep), ends its process, and part 2 opens the finished city with all of its memory
         # Own limit below the job's 355 (as Miasto R1): a run that does not finish ends here and the ~55 min left save the
         # world and the import memory - the job's own limit would skip every saving step. (2.12) The limit is what is left to
         # koniec (mistrzowie-ci.txt): the three Unity processes together stop where the one step's 285 min did.
@@ -933,7 +954,7 @@ jobs:
       # commit restores this save and runs part 2 alone (world_store.sh: the partial world). A failed save never stops part 2.
       - name: Zapisz świat po części 1 (od razu, przed częścią 2 - padnięcie części 2 nie traci części 1)
         id: world_save_1
-        if: ${{ success() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && steps.world_restore.outputs.czesciowy != 'true' && steps.unity_build.outcome == 'success' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' && hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') == '' }}
+        if: ${{ success() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && steps.unity_build.outcome == 'success' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' && hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') == '' }}
         continue-on-error: true
         timeout-minutes: 45
         env:
