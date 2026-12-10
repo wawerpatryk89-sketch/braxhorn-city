@@ -33,6 +33,9 @@ GLB_DIRS = [
     # autobus BX 10006 119 MB, 5 aut komisu 62–94 MB, bus z bosną 16 MB, linoskoczek 12 MB (build-size 55c140a).
     # Pliki obok modelu powstają tylko w kopii roboczej CI — repo i paczki bez zmian.
     "Source/Prywatne/Miasto",
+    # 10.12 (APK 0a912b9, raport rozmiaru): koła motorów żużlowych — 4 pliki po 2,4 MB, w grze po 36 MB każdy (obrazy JPEG
+    # wbudowane w .glb = nieskompresowane RGBA32). Zasada wspólna z Miastem Mistrzów: obraz z .glb zawsze jako plik obok modelu.
+    "Source/Claude/Zuzel",
 ]
 # Drzewa osiedla (Verdant, 4 LOD-y w jednym .glb): LOD0 46 tys. trójkątów liści — w parku i alei kilkadziesiąt drzew
 # naraz = miliony trójkątów na klatkę (ŚREDNIA 14–17 kl./s u właściciela, 1.11). gltfpack upraszcza każdy LOD
