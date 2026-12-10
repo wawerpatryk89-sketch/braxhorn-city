@@ -39,7 +39,9 @@ public static class BraxRegionBraxFlat
     const float AX0 = 37.98f, AX1 = 51.4f, AZ0 = 36.45f, AZ1 = 47.6f, ZBL = 44.74f;
     public static readonly Bounds KlatkaObszar = new Bounds(new Vector3((SX0 + SX1) * .5f, 4.1f, (SZ0 + SZ1) * .5f), new Vector3(SX1 - SX0, 8.2f, SZ1 - SZ0));
     public static readonly Bounds MieszkanieObszar = new Bounds(new Vector3((AX0 + AX1) * .5f, (Fl + Ceil) * .5f, (AZ0 + AZ1) * .5f), new Vector3(AX1 - AX0, Ceil - Fl + .4f, AZ1 - AZ0));
-    public static readonly Vector3 Start = new Vector3(48.6f, Fl + .08f, 43.3f);   // start gry: sypialnia, przy łóżku, przodem do okien
+    // 10.12 (właściciel 21:55: „mieszkanie Braxa — w salonie się Brax zaczyna!”): start gry na środku salonu, przodem do okien
+    // (x między ścianą łazienki 40,9 a sypialnią 47,0; z za fotelem i workiem, przed aneksem) — do 10.12 sypialnia (48,6; 43,3)
+    public static readonly Vector3 Start = new Vector3(43.9f, Fl + .08f, 42.4f);
     const float InnerFaceZ = 36.66f;   // wewnętrzna ściana od ulicy (za płaszczyznami udawanych pokoi z = 36.5…36.6)
 
     static Transform root;
@@ -382,7 +384,9 @@ public static class BraxRegionBraxFlat
         float tx = (AX0 + XW) * .5f, tz = (ZBL + ZB) * .5f - .15f;
         // 9.11 (zdjęcia: stół 2.6 × 1.6 m z obrusem wyglądał jak łóżko w kuchni): model × K bywał 2 m × 1.294 — teraz dopasowany
         // do stołu na 4 osoby: najdłuższy bok 1.4 m × K, wysokość 0.76 m × K, stopa na podłodze w tym samym punkcie.
-        var stol = Prop(A, "Aneks: stół jadalniany", new Vector3(tx, y, tz), 0f, 1f, false, .8f, "WoodenTable_02", "WoodenTable_01", "dining_table");
+        // 10.12 (pomiar z APK 0a912b9: model stołu po dopasowaniu miał 0,4 × 0,4 × 0,5 m, a serwis do herbaty nad nim 1,3 m):
+        // stół z kodu o znanym wymiarze (blat 1,4 × 0,9 m, 0,74 m × K) zamiast modelu
+        GameObject stol = null;
         if (stol)
         {
             Dopasuj(stol, new Vector3(tx, y, tz), 1.4f * k, .76f * k);
@@ -415,7 +419,7 @@ public static class BraxRegionBraxFlat
         // 9.11 (zdjęcie: zegar wisiał za łańcuchem worka — oba na z ≈ 40.4–40.5): zegar na ścianie W1 od salonu, nad stołem
         Prop(A, "Salon: zegar", new Vector3(XW + .13f, y + 2.0f, 40.9f), 90f, 1f, false, .35f, "wall_clock");
         Bag(A, new Vector3(46.4f, Ceil, 40.5f));
-        for (int i = 0; i < 2; i++)   // hantle na podłodze przy worku (gryf + talerze)
+        for (int i = 0; i < 0; i++)   // 10.12: hantle z podłogi zdjęte („pozastawiane”); było 2 przy worku (gryf + talerze)
         {
             float zz = 39.6f + i * .28f;
             W.Rura(chrom, new Vector3(45.65f, y + .07f, zz), new Vector3(46.05f, y + .07f, zz), .014f, 8);
@@ -459,16 +463,9 @@ public static class BraxRegionBraxFlat
 
         // ---- 9.12 (właściciel 22:20: „wykorzystaj gotowe materiały, jakie mamy”): drobiazgi z biblioteki modeli (Poly Haven,
         // fetch_region.MODELS_1K) — mieszkanie ma wyglądać na zamieszkane ----
-        Prop(A, "Aneks: mikrofalówka", new Vector3(kx0 + .35f, yb, kz + .32f), 180f, 1f, false, .3f * k, "vintage_microwave");
-        Prop(A, "Aneks: czajnik", new Vector3(kx0 + 1.05f, yb, kz + .3f), 200f, 1f, false, .24f * k, "vintage_electric_kettle");
-        Prop(A, "Aneks: garnek na płycie", new Vector3(pl0 + .15f, yb, kz + .42f), 0f, 1f, false, .16f * k, "pot_enamel_01");
-        Prop(A, "Aneks: deska do krojenia", new Vector3(zl0 - .3f, yb, ZB - .12f), 90f, 1f, false, .3f * k, "wooden_cutting_board");
-        Prop(A, "Jadalnia: serwis do herbaty", new Vector3(tx, y + .76f * k, tz), 30f, 1f, false, .2f * k, "tea_set_01");
-        Prop(A, "Salon: radio (boombox)", new Vector3(tvx + .22f, y + .5f, 38.9f), 270f, 1f, false, .25f * k, "boombox");
-        Prop(A, "Sypialnia: budzik", new Vector3(bx1 + .31f, y + .55f, bz1 - .38f), 200f, 1f, false, .1f * k, "alarm_clock_01");
-        Prop(A, "Sypialnia: walizka na szafie", new Vector3(XS + .41f, y + 2.3f, 38.3f), 90f, 1f, false, .3f * k, "vintage_suitcase");
-        Prop(A, "Łazienka: kosz na pranie", new Vector3(AX0 + .35f, y, ZH + 1.45f), 0f, 1f, true, .5f * k, "wicker_basket_02", "wicker_basket_01");
-        Prop(A, "Przedpokój: kosz na śmieci", new Vector3(XW - .3f, y, ZH - .35f), 0f, 1f, true, .45f * k, "metal_trash_can");
+        // 10.12 (właściciel 21:56: „a nie taki syf, dziś pozastawiane”; pomiar z APK 0a912b9): dziesięć drobiazgów z 9.12 zdjęte.
+        // W grze wyszły źle: kosz na śmieci jako rząd koszy 1,6 m przechodzący przez ścianę przedpokoju przy przejściu do salonu,
+        // serwis do herbaty 1,3 m nad stołem, mikrofalówka 1,1 m, czajnik 0,5 m. Wracają dopiero pojedynczo, po zdjęciu z telefonu.
 
         // ---- oświetlenie: lampy sufitowe (model albo oprawa z kodu) + światło ciepłe (dzień: okna elewacji) ----
         var lampyKto = new List<Vector3> { new Vector3((AX0 + XW) * .5f, Ceil, 38.1f), new Vector3((AX0 + XW) * .5f, Ceil, 41.4f), new Vector3(43.0f, Ceil, 38.3f), new Vector3(43.0f, Ceil, 41.0f), new Vector3((XS + AX1) * .5f, Ceil, 39.6f), new Vector3((XS + AX1) * .5f, Ceil, 44.6f), new Vector3((AX0 + XW) * .5f, Ceil, (ZBL + ZB) * .5f), new Vector3(43.0f, Ceil, 45.4f) };
@@ -497,7 +494,7 @@ public static class BraxRegionBraxFlat
         {
             gracz.transform.SetPositionAndRotation(Start, Quaternion.Euler(0f, 180f, 0f));
             gracz.worldSpawn = Start; Zbudowane = true;
-            BraxRegion.Note("mieszkanie Braxa: START GRY w sypialni " + Start.ToString("F2"));
+            BraxRegion.Note("mieszkanie Braxa: START GRY w salonie " + Start.ToString("F2"));
         }
         Debug.Log("BRAXHORN_MIESZKANIE_BRAXA powierzchnia_m2=" + ((AX1 - AX0) * (AZ1 - InnerFaceZ)).ToString("F0") + " pokoje=przedpokój,łazienka,salon+aneks,sypialnia okna=" + windows.Count
             + " drzwi_klatki=" + (DX1 - DX0).ToString("F2") + "×" + DoorH.ToString("F2") + " modele=" + props + " siatki=" + siatkiM + " odpoczynek=ŁÓŻKO(ODPOCZNIJ)");

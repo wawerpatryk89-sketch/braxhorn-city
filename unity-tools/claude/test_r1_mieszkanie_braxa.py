@@ -80,14 +80,22 @@ class R1MieszkanieBraxa0912(unittest.TestCase):
         # drzwi sypialni sd0 41.4 + 0.8 m × K; łóżko zaczyna się na z = 47.54 − 0.02 − 2.0 × 1.294 ≈ 44.93
         self.assertGreater(47.6 - .06 - .02 - 2.0 * 1.294, 41.4 + .8 * 1.294 + 1.5)
 
-    def test_start_w_mieszkaniu(self):
-        self.assertIn("public static readonly Vector3 Start = new Vector3(48.6f, Fl + .08f, 43.3f);", FLAT)
+    def test_start_w_salonie(self):
+        # 10.12 21:55 (właściciel: „mieszkanie Braxa — w salonie się Brax zaczyna!”): start na środku salonu, nie w sypialni
+        self.assertIn("public static readonly Vector3 Start = new Vector3(43.9f, Fl + .08f, 42.4f);", FLAT)
+        self.assertNotIn("new Vector3(48.6f, Fl + .08f, 43.3f)", FLAT)
         self.assertIn("gracz.worldSpawn = Start;", FLAT)
+        # salon: x między ścianą łazienki (XW 40.9) a sypialnią (XS 47.0), w obrysie mieszkania
+        self.assertTrue(40.9 + .8 < 43.9 < 47.0 - .8 and 36.45 + 1 < 42.4 < 47.6 - 1)
 
-    def test_gotowe_modele_i_zaslony(self):
-        for m in ("vintage_microwave", "vintage_electric_kettle", "pot_enamel_01", "tea_set_01", "boombox", "alarm_clock_01", "vintage_suitcase"):
-            self.assertIn('"' + m + '"', FLAT)
-            self.assertIn('"' + m + '"', (ROOT / "unity-tools/claude/fetch_region.py").read_text(encoding="utf-8"))
+    def test_bez_drobiazgow_i_zaslony(self):
+        # 10.12 21:56 (właściciel: „a nie taki syf, dziś pozastawiane”; pomiar z APK 0a912b9: rząd koszy 1,6 m przez ścianę
+        # przedpokoju, serwis do herbaty 1,3 m nad stołem 0,4 m): drobiazgi z 9.12 zdjęte, stół z kodu, bez hantli na podłodze
+        for m in ("vintage_microwave", "vintage_electric_kettle", "pot_enamel_01", "tea_set_01", "boombox", "alarm_clock_01",
+                  "vintage_suitcase", "metal_trash_can", "wicker_basket_02"):
+            self.assertNotIn('"' + m + '"', FLAT)
+        self.assertNotIn('Prop(A, "Aneks: stół jadalniany"', FLAT)
+        self.assertIn("for (int i = 0; i < 0; i++)   // 10.12: hantle z podłogi zdjęte", FLAT)
         self.assertIn('"Mieszkanie: zasłony (len, beż)"', FLAT)
 
     def test_impreza_slychac_na_klatce(self):
