@@ -13,10 +13,13 @@ public static class BraxChampionsFlagi
 {
     public const string Folder="Assets/Source/Mistrzowie/Flagi/";
     public const string Braxhorn=Folder+"braxhorn_bandera.png";
-    // the arena's generated player shader (BraxChampionsArenaFront.FlagMaterial writes the same file with the same text)
+    // the arena's waving shader (BraxChampionsFlag.shader) as a player shader of its own, in this helper's own folder: build
+    // 48413931155 (10.12) failed because the harbour's flags wrote it into the buildings' generated folder before
+    // BraxChampionsBuildings.Generate, which refuses to start when its folder exists ("Existing building assets must be
+    // updated without replacing GUIDs"); its own name too, so the arena's copy (same text, Buildings) never collides with it
     const string Template="Assets/Editor/Mistrzowie/BraxChampionsFlag.shader";
-    const string ShaderPath="Assets/PlayableGenerated/Mistrzowie/Buildings/MistrzowieFlag.shader";
-    const string SourceName="Shader \"Braxhorn/MistrzowieFlagSource\"",PlayerName="Shader \"Braxhorn/MistrzowieFlagMobile\"";
+    const string ShaderPath="Assets/PlayableGenerated/Mistrzowie/Flagi/MistrzowieFlagi.shader";
+    const string SourceName="Shader \"Braxhorn/MistrzowieFlagSource\"",PlayerName="Shader \"Braxhorn/MistrzowieFlagiMobile\"";
     const string Out="Assets/PlayableGenerated/Mistrzowie/Flagi/";
     static readonly Dictionary<string,Material> materials=new Dictionary<string,Material>();
     static readonly Dictionary<int,Mesh> meshes=new Dictionary<int,Mesh>();

@@ -15,7 +15,10 @@ SRC = ROOT / "unity-city/Assets/Source/Mistrzowie/Flagi"
 class Flagi(unittest.TestCase):
     def test_powiewa_w_shaderze(self):
         self.assertIn('const string Template="Assets/Editor/Mistrzowie/BraxChampionsFlag.shader";', F)
-        self.assertIn('PlayerName="Shader \\"Braxhorn/MistrzowieFlagMobile\\""', F)
+        self.assertIn('PlayerName="Shader \\"Braxhorn/MistrzowieFlagiMobile\\""', F)
+        # build 48413931155: never into the buildings' folder (BraxChampionsBuildings.Generate refuses to start when it exists)
+        self.assertIn('ShaderPath="Assets/PlayableGenerated/Mistrzowie/Flagi/MistrzowieFlagi.shader"', F)
+        self.assertNotIn("PlayableGenerated/Mistrzowie/Buildings", F)
         sh = (ED / "BraxChampionsFlag.shader").read_text(encoding="utf-8")
         self.assertIn("float2 wave : TEXCOORD1;", sh)
         self.assertIn("mesh.SetUVs(1,uv2);", F)
