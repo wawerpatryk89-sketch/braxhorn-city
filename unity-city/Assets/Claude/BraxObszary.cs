@@ -329,6 +329,18 @@ public sealed class BraxObszary : MonoBehaviour
     // czarna plansza: tylko raz, na starcie rejonu, dopóki okolica (40) się nie wczyta
     void OnGUI()
     {
+        // 10.12 (właściciel 21:27: z mieszkania „nie można wyjść”): gracz stoi, bo obszar pod nim jeszcze się wczytuje (wyjście
+        // z klatki na ulicę — w mieszkaniu nic się nie czyta, ulica przychodzi dopiero od klatki). Bez napisu wyglądało to jak
+        // zawieszona gra — pas z napisem na czas wczytania, obraz gry zostaje.
+        if (zamrozony && !start)
+        {
+            GUI.depth = -2000;
+            var c0 = GUI.color; GUI.color = new Color(0f, 0f, 0f, .6f);
+            GUI.DrawTexture(new Rect(0, Screen.height * .42f, Screen.width, Screen.height * .16f), Texture2D.whiteTexture); GUI.color = c0;
+            if (styl == null) { styl = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(Screen.height * .045f), fontStyle = FontStyle.Bold }; styl.normal.textColor = Color.white; }
+            GUI.Label(new Rect(0, Screen.height * .42f, Screen.width, Screen.height * .16f), "wczytywanie okolicy…", styl);
+            return;
+        }
         if (!start || startRazem == 0) return;
         GUI.depth = -2000;
         var c = GUI.color; GUI.color = Color.black;
