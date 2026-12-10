@@ -95,7 +95,7 @@ class R1MieszkanieBraxa0912(unittest.TestCase):
                   "vintage_suitcase", "metal_trash_can", "wicker_basket_02"):
             self.assertNotIn('"' + m + '"', FLAT)
         self.assertNotIn('Prop(A, "Aneks: stół jadalniany"', FLAT)
-        self.assertIn("for (int i = 0; i < 0; i++)   // 10.12: hantle z podłogi zdjęte", FLAT)
+        self.assertIn("for (int i = 0; i < 0; i++)", FLAT)   # hantle z podłogi zdjęte
         self.assertIn('"Mieszkanie: zasłony (len, beż)"', FLAT)
 
     def test_impreza_slychac_na_klatce(self):
