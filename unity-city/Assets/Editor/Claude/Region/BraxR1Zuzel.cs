@@ -372,7 +372,7 @@ public static class BraxR1Zuzel
         s.komentarz = klipy.ToArray(); s.komentarzKlucze = klucze.ToArray();
         // 10.12 (właściciel 07:54): kask zakłada się sam przy wsiadaniu — szablony kasków drużyn (BraxZuzelBieg.ZalozKask)
         var szablony = new List<GameObject>(); var szKolory = new List<string>();
-        if (BraxZuzelBieg.KaskNaGlowie && BraxMiastoAssety.Jest(Paczka))   // 10.12 09:10: Brax bez kasku — szablonów nie ma
+        if (BraxZuzelBieg.KaskNaGlowie && BraxMiastoAssety.Jest(Paczka))   // kaski dla zawodników-ludzi (Brax bez kasku: BraxZuzelBieg.Czlowiek)
             foreach (var kolor in Kolory)
             {
                 try

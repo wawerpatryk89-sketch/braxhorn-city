@@ -55,8 +55,14 @@ class Nova(unittest.TestCase):
 class Kask(unittest.TestCase):
     def test_kask_zaklada_sie_przy_wsiadaniu(self):
         b = cs("Claude/Runtime/BraxZuzelBieg.cs")
-        self.assertIn("if (KaskNaGlowie && kaskNa != m) ZalozKask(m);", b)
-        self.assertIn("public const bool KaskNaGlowie = false;", b, "10.12 09:10 właściciel: Brax bez kasku")
+        self.assertIn("if (kaskNa != m) ZalozKask(m);", b)
+        self.assertIn("public const bool KaskNaGlowie = true;", b)
+        # 10.12 09:10 / 09:12 właściciel: Brax bez kasku, kask tylko i wyłącznie dla ludzi
+        self.assertIn('public static readonly string[] BezKasku = { "BraxOriginal" };', b)
+        self.assertIn("if (!Czlowiek(g.visual))", b)
+        gb = cs("Editor/BraxGymBuild.cs")
+        self.assertIn('ImportModel("Assets/Source/BraxOriginal.glb")', gb, "nazwa modelu Braxa w grze = BraxOriginal")
+        self.assertIn("instance.name=Path.GetFileNameWithoutExtension(path)", gb)
         self.assertIn("if (kask || kaskNa) ZdejmijKask();", b)
         self.assertIn('t.name.EndsWith("Head", System.StringComparison.OrdinalIgnoreCase)', b)
         self.assertIn("kask.transform.SetParent(glowa, true);", b)
@@ -67,19 +73,10 @@ class Kask(unittest.TestCase):
         self.assertIn("sz.SetActive(false);", z)
         self.assertIn("var miejsce = s.srodek + Vector3.down * (4f * K);", z)
 
-    def test_przymiarka_kasku_na_glowie_byka(self):
-        # 10.12 08:33 przymiarka w Blenderze (Brax z gry na motorze): układ głowy staw -> HeadTop_End, kask 1,3×, pochylony 15°
+    def test_kask_na_ludzkiej_glowie(self):
         b = cs("Claude/Runtime/BraxZuzelBieg.cs")
-        self.assertIn("public const float KaskSkala = 1.3f, KaskWGore = .25f, KaskDoPrzodu = .05f, KaskPochylenie = 15f;", b)
         self.assertIn('t.name.EndsWith("HeadTop_End", System.StringComparison.OrdinalIgnoreCase)', b)
-        self.assertIn("Quaternion.LookRotation(f, u) * Quaternion.AngleAxis(KaskPochylenie, Vector3.right)", b)
-        self.assertIn("kask.transform.localScale = start.kaski[i].transform.localScale * KaskSkala;", b)
-        # model Braxa ma HeadTop_End nad głową (przymiarka opiera się na nim)
-        import gzip, json, struct
-        raw = gzip.decompress((R / "public/assets/chars/brax.glb.gz").read_bytes())
-        jl, = struct.unpack("<I", raw[12:16]); g = json.loads(raw[20:20 + jl])
-        nazwy = [n.get("name", "") for n in g["nodes"]]
-        self.assertIn("mixamorigHeadTop_End", nazwy); self.assertIn("mixamorigHead", nazwy)
+        self.assertIn("kask.transform.SetPositionAndRotation(czubek + u * (.03f * skala - h * .5f) + f * (.015f * skala), Quaternion.LookRotation(f, u));", b)
 
     def test_zolty_motor_ma_pomaranczowy_kask(self):
         z = cs("Editor/Claude/Region/BraxR1Zuzel.cs")

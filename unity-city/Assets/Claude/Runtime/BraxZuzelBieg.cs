@@ -115,21 +115,26 @@ public sealed class BraxZuzelBieg : MonoBehaviour
     // ------------------------------------------------------------------ kask na głowie zawodnika
     // Kask w kolorze drużyny motoru zakłada się sam przy wsiadaniu i zdejmuje przy zsiadaniu: kopia szablonu z BraxZuzelStart
     // przypięta do kości głowy postaci (nazwa kończy się na „Head”) — idzie z głową w każdej pozie.
-    // Przymiarka 10.12 (właściciel 08:33: „zrób przymiarkę kasku”; podgląd w Blenderze na modelu Braxa z gry, na motorze):
-    // Brax ma głowę byka (długi pysk, rogi, uszy), więc kask liczony w układzie samej głowy, a nie od czubka siatki:
-    // góra = staw głowy → HeadTop_End, przód = przód postaci prostopadle do tej osi, L = |HeadTop_End − staw|.
-    // Kask 1,3 × szablon (0,36 m × K), środek 0,25 L w górę i 0,05 L do przodu od stawu, przód kasku pochylony 15° w dół:
-    // pysk wychodzi otworem na gogle i pod szczęką, rogi przez boki skorupy, tył czaszki zakryty (wszystkie 4 kaski).
-    // Bez HeadTop_End (inny model) — dawny sposób: wierzch kasku 3 cm nad czubkiem siatki, przodem jak postać.
-    public const float KaskSkala = 1.3f, KaskWGore = .25f, KaskDoPrzodu = .05f, KaskPochylenie = 15f;
-    // 10.12 09:10 właściciel po przymiarce: „Brax bez kasku” (głowa byka — pysk i rogi nie mieszczą się w kaskach na ludzką głowę).
-    // Kod zostaje na później (inna postać / kask robiony pod byka); spiker mówi kolor motoru zamiast koloru kasku.
-    public const bool KaskNaGlowie = false;
+    // 10.12 właściciel po przymiarce na Braxie: 09:10 „Brax bez kasku”, 09:12 „kask tylko i wyłącznie dla ludzi” — postacie
+    // z głową zwierzęcia (pysk, rogi: Brax) jeżdżą bez kasku; kaski właściciela są robione pod ludzką głowę.
+    // Ustawienie na ludzkiej głowie: góra kasku wzdłuż osi głowy (staw głowy → HeadTop_End — ta sama w każdej klatce animacji,
+    // bez opóźnionych obrysów siatki po przeniesieniu gracza na siodło), wierzch kasku 3 cm nad czubkiem głowy, 1,5 cm do przodu,
+    // przodem jak postać. Model bez HeadTop_End — czubek z obrysu siatki i pion świata (dawny sposób).
+    public const bool KaskNaGlowie = true;
+    /// <summary>Postacie bez kasku (nie-ludzie): nazwy modeli bohatera.</summary>
+    public static readonly string[] BezKasku = { "BraxOriginal" };
+    public static bool Czlowiek(Transform postac)
+    {
+        if (!postac) return false;
+        foreach (var n in BezKasku) if (postac.name.StartsWith(n, System.StringComparison.OrdinalIgnoreCase)) return false;
+        return true;
+    }
     void ZalozKask(BraxVessel m)
     {
         ZdejmijKask();
         var g = BraxSport.Gracz;
-        if (!start || !m || !g || !g.visual || start.kaski == null) return;
+        if (!KaskNaGlowie || !start || !m || !g || !g.visual || start.kaski == null) return;
+        if (!Czlowiek(g.visual)) { Debug.Log("BRAXHORN_ZUZEL bez kasku: " + g.visual.name + " (kask tylko dla ludzi)"); return; }
         int i = System.Array.IndexOf(start.kaskiKolory, m.zuzelKolor);
         if (i < 0 || i >= start.kaski.Length || !start.kaski[i]) return;
         Transform glowa = null;
@@ -142,32 +147,28 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         kask = Instantiate(start.kaski[i]);
         kask.name = "kask zawodnika · " + m.zuzelKolor;
         kask.SetActive(true);
+        Bounds b = new Bounds(kask.transform.position, Vector3.zero); bool jest = false;
+        foreach (var r in kask.GetComponentsInChildren<Renderer>(true)) { if (!jest) { b = r.bounds; jest = true; } else b.Encapsulate(r.bounds); }
+        float h = jest ? b.size.y : .3f * skala;                       // wysokość kasku (szablon stoi prosto)
         var przod = g.visual.forward; przod.y = 0f; if (przod.sqrMagnitude < 1e-6f) przod = Vector3.forward;
         przod.Normalize();
+        Vector3 u = Vector3.up, czubek;
         float L = czubekGlowy ? Vector3.Distance(czubekGlowy.position, glowa.position) : 0f;
-        Vector3 u = L > 1e-4f ? (czubekGlowy.position - glowa.position) / L : Vector3.up;
-        Vector3 f = przod - u * Vector3.Dot(przod, u);
-        if (L > .05f * skala && f.sqrMagnitude > .01f)
-        {   // układ głowy (przymiarka 10.12)
-            f.Normalize();
-            kask.transform.localScale = start.kaski[i].transform.localScale * KaskSkala;
-            kask.transform.SetPositionAndRotation(glowa.position + u * (KaskWGore * L) + f * (KaskDoPrzodu * L),
-                Quaternion.LookRotation(f, u) * Quaternion.AngleAxis(KaskPochylenie, Vector3.right));
-        }
+        if (L > .03f * skala) { u = (czubekGlowy.position - glowa.position) / L; czubek = czubekGlowy.position; }
         else
-        {   // dawny sposób (model bez HeadTop_End)
-            float czubek = float.MinValue;
-            foreach (var r in g.visual.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.enabled) czubek = Mathf.Max(czubek, r.bounds.max.y);
-            Bounds b = new Bounds(kask.transform.position, Vector3.zero); bool jest = false;
-            foreach (var r in kask.GetComponentsInChildren<Renderer>(true)) { if (!jest) { b = r.bounds; jest = true; } else b.Encapsulate(r.bounds); }
-            float h = jest ? b.size.y : .3f * skala;
-            float y = czubek > float.MinValue * .5f ? czubek + .03f * skala - h * .5f : glowa.position.y + .1f * skala;
-            kask.transform.SetPositionAndRotation(new Vector3(glowa.position.x, y, glowa.position.z) + przod * (.015f * skala), Quaternion.LookRotation(przod, Vector3.up));
+        {
+            float y = float.MinValue;
+            foreach (var r in g.visual.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.enabled) y = Mathf.Max(y, r.bounds.max.y);
+            czubek = new Vector3(glowa.position.x, y > float.MinValue * .5f ? y : glowa.position.y + .25f * skala, glowa.position.z);
         }
+        Vector3 f = przod - u * Vector3.Dot(przod, u);
+        if (f.sqrMagnitude < .01f) { f = przod; u = Vector3.up; }
+        f.Normalize();
+        kask.transform.SetPositionAndRotation(czubek + u * (.03f * skala - h * .5f) + f * (.015f * skala), Quaternion.LookRotation(f, u));
         kask.transform.SetParent(glowa, true);
         foreach (var t in kask.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = glowa.gameObject.layer;
         kaskNa = m;
-        Debug.Log("BRAXHORN_ZUZEL kask założony: " + m.zuzelKolor + (czubekGlowy ? " (układ głowy, L=" + L.ToString("F3") + ")" : " (bez HeadTop_End — od czubka siatki)"));
+        Debug.Log("BRAXHORN_ZUZEL kask założony: " + m.zuzelKolor + (czubekGlowy ? " (oś głowy do HeadTop_End)" : " (czubek z obrysu siatki)"));
     }
 
     void ZdejmijKask()
@@ -250,9 +251,9 @@ public sealed class BraxZuzelBieg : MonoBehaviour
             return;
         }
         if (m != motor)
-        {   // inny motor = nowe zawody; spiker przedstawia zawodnika kolorem motoru (kask na głowę tylko gdy KaskNaGlowie)
+        {   // inny motor = nowe zawody; kask na głowę (tylko ludzie), spiker przedstawia zawodnika kolorem motocykla
             motor = m; Ostrzezenia = 0; Wykluczony = -1; uderzenie = m.UderzenieCzas;
-            if (KaskNaGlowie && kaskNa != m) ZalozKask(m);
+            if (kaskNa != m) ZalozKask(m);
             if (t > wsiadaDo) { wsiadaDo = t + 20f; MowKolor("wsiada"); }
         }
         Vector3 pos = m.transform.position, przod = m.transform.forward;
