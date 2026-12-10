@@ -35,5 +35,19 @@ class MuzykaImportNaStarcie(unittest.TestCase):
         self.assertIn('const string SetBalkonu = "Assets/Source/Prywatne/Miasto/bydgoszcz_balkon_dj/', b)
 
 
+    def test_bez_ponownego_importu_seta_po_generowaniu(self):
+        # bolid 48451123164 (10.12, 05:25:30): runner zamknięty w trakcie „Start importing …chometowo_club_mix_2003_cd1.ogg” po 3 h
+        # generowania — jawne AssetDatabase.ImportAsset w Muzyka importowało od nowa aktualny set (na starcie też 2 × po 79 s)
+        b = (A / "Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
+        m = b[b.index("static int Muzyka("):b.index("var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(sciezka);", b.index("static int Muzyka("))]
+        i_load = m.index("if (!AssetDatabase.LoadAssetAtPath<AudioClip>(sciezka))")
+        i_imp = m.index("AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);")
+        self.assertLess(i_load, i_imp)                                           # import tylko, gdy klipu nie ma
+        self.assertIn("zSetu = false; mapa = null;", m)                          # bez setu jako klipu — utwór domyślny, bez importu 71 min
+        self.assertIn("if (!zSetu && AssetImporter.GetAtPath(sciezka) is AudioImporter imp)", m)   # SaveAndReimport nigdy dla setu
+        s = (A / "Claude/BraxPrywatnaMuzykaImport.cs").read_text(encoding="utf-8")
+        self.assertIn("if (!gotowy) AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceSynchronousImport);", s)
+
+
 if __name__ == "__main__":
     unittest.main()

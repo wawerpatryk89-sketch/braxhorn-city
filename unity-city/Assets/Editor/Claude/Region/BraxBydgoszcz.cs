@@ -665,9 +665,23 @@ public static class BraxBydgoszcz
             float[] mapa = null; bool zSetu = File.Exists(SetBalkonu);
             if (zSetu) { sciezka = SetBalkonu; mapa = MapaUderzen(SetBalkonuMapa); }
             if (!File.Exists(sciezka)) { BraxRegion.Note("Bydgoszcz: brak utworu " + sciezka + " — balkon bez muzyki"); continue; }
-            AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
+            // 10.12 (bolid 48451123164: runner zamknięty o 05:25:30 w trakcie „Start importing …chometowo_club_mix_2003_cd1.ogg”, po 3 h
+            // generowania): jawne AssetDatabase.ImportAsset importuje plik od nowa także wtedy, gdy jest już zaimportowany (w tym samym
+            // logu set był importowany 2 × po 79 s na starcie) — 71-min set dekodowany przy pełnej pamięci edytora zabijał build.
+            // Teraz: set (i każdy utwór już wczytywalny) bez ponownego importu i bez SaveAndReimport w tym miejscu; set ma ustawienia
+            // od pierwszego importu (BraxPrywatnaMuzykaImport). Gdyby setu nie było jako klipu — balkon gra utwór domyślny.
+            if (!AssetDatabase.LoadAssetAtPath<AudioClip>(sciezka))
+            {
+                if (zSetu)
+                {
+                    BraxRegion.Note("Bydgoszcz: set z paczki nie zaimportował się na starcie buildu — balkon gra utwór domyślny (bez importu 71 min teraz)");
+                    zSetu = false; mapa = null; sciezka = "Assets/Claude/Audio/" + pola[0];
+                    if (!File.Exists(sciezka)) continue;
+                }
+                AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
+            }
             float jakosc = zSetu ? BraxPrywatnaMuzykaImport.JakoscSetu : .6f;   // 10.12: set ma te ustawienia od pierwszego importu (bez reimportu)
-            if (AssetImporter.GetAtPath(sciezka) is AudioImporter imp)
+            if (!zSetu && AssetImporter.GetAtPath(sciezka) is AudioImporter imp)
             {
                 var st = imp.defaultSampleSettings;                       // strumień z pliku (telefon: bez całego utworu w RAM)
                 if (st.loadType != AudioClipLoadType.Streaming || st.compressionFormat != AudioCompressionFormat.Vorbis || Mathf.Abs(st.quality - jakosc) > .01f)

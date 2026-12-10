@@ -33,10 +33,15 @@ public sealed class BraxPrywatnaMuzykaImport : AssetPostprocessor
         {
             string p = f.Replace('\\', '/');
             var t = DateTime.UtcNow;
-            AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceSynchronousImport);
+            // 10.12 (bolid 48451123164: set importowany 2 × po 79 s — raz przez odświeżenie bazy, raz tutaj): jawny import tylko wtedy,
+            // gdy klipu jeszcze nie ma albo ma inne ustawienia niż docelowe (ImportAsset importuje od nowa nawet aktualny plik)
+            var jest = AssetImporter.GetAtPath(p) as AudioImporter;
+            bool gotowy = AssetDatabase.LoadAssetAtPath<AudioClip>(p) && jest && jest.defaultSampleSettings.loadType == AudioClipLoadType.Streaming &&
+                          jest.defaultSampleSettings.compressionFormat == AudioCompressionFormat.Vorbis && Mathf.Abs(jest.defaultSampleSettings.quality - JakoscSetu) < .01f;
+            if (!gotowy) AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceSynchronousImport);
             var imp = AssetImporter.GetAtPath(p) as AudioImporter;
             string st = imp == null ? "brak importera" : imp.defaultSampleSettings.loadType + " " + imp.defaultSampleSettings.compressionFormat + " " + imp.defaultSampleSettings.quality.ToString("F2");
-            Debug.Log("BRAXHORN_MUZYKA_IMPORT " + p + " (" + st + ") w " + (DateTime.UtcNow - t).TotalSeconds.ToString("F0") + " s, pamięć edytora "
+            Debug.Log("BRAXHORN_MUZYKA_IMPORT " + p + (gotowy ? " (już zaimportowany — bez ponownego importu)" : "") + " (" + st + ") w " + (DateTime.UtcNow - t).TotalSeconds.ToString("F0") + " s, pamięć edytora "
                       + (GC.GetTotalMemory(false) / 1048576) + " MB zarządzanej");
         }
     }
