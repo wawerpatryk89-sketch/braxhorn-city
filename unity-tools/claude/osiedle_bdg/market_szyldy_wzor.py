@@ -100,6 +100,45 @@ def plakat_wejscie(K, out):
     zapisz(img, out, "plakat_wejscie")
 
 
+def mapy_brudu(out):
+    """Upływ czasu (rynek_bdg/brud.py, jak Długa 66–76): mapy zabrudzeń lica frontu z płyt, białej wieży i przychodni — zacieki
+    spod parapetów, banerów, pasa nad parterem i szyldów, pas pod obróbką szczytu, cokół (rozbryzg), miękkie plamy."""
+    import math
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "rynek_bdg"))
+    import brud as BR
+    import ogolny as O
+    a, b = (-174.53, 10.24), (-208.09, 1.31); L = math.hypot(b[0] - a[0], b[1] - a[1])
+    U = O.market_uklad(L); X, V = U["X"], U["V"]; Y0 = -.25
+    uC1, us0, yt = U["uC1"], U["us0"], U["yt"]
+    B = BR.Brud(us0 - uC1, yt - Y0, ziarno=26)
+    B.plamy(.14, 2.2); B.cokol(.75, .38)
+    for (o0, o1) in U["przesla"]:
+        B.zaciek(o0 - uC1, o1 - uC1, V(450) - .1 - Y0, dl=.5, sila=.4)
+        for uu in (o0, o1): B.zaciek(uu - uC1 - .1, uu - uC1 + .1, V(450) - .1 - Y0, dl=2.2, sila=.35, okres=.05)
+    bg_ = .06; bw = ((X(1262) - uC1) - 4 * bg_) / 5; bh = bw / 1.22; bt = V(450) - .13
+    for i in range(5):
+        u0_ = .01 + i * (bw + bg_); B.zaciek(u0_, u0_ + bw, bt - bh - Y0 - .05, dl=1.1, sila=.32)
+    B.zaciek(0, us0 - uC1, V(598) - Y0, dl=.8, sila=.25)
+    B.pas_pod(0, us0 - uC1, yt - Y0, .7, .32)
+    for x_ in (2.3, 7.9, 13.1, 16.4): B.zaciek(x_ - .12, x_ + .12, yt - Y0, dl=3.0, sila=.38, okres=.04)
+    B.zapisz(out / "market_brud_front.png")
+    uW, yw = U["uW"], V(212)
+    B = BR.Brud(L - uW, yw - Y0, ziarno=27)
+    B.plamy(.1, 2.5); B.cokol(.8, .4); B.pas_pod(0, L - uW, yw - Y0, .8, .3)
+    B.zaciek(X(1472) - uW, X(1640) - uW, V(288) - Y0, dl=1.6, sila=.3)
+    for x_ in (.4, 2.1, 4.6): B.zaciek(x_ - .1, x_ + .1, yw - Y0, dl=4.5, sila=.32, okres=.04)
+    B.zaciek(X(1504) - uW, X(1637) - uW, V(625) - Y0 + .3, dl=.6, sila=.2)
+    B.zapisz(out / "market_brud_wieza.png")
+    u0, u1, yk = X(247), uC1, V(320)
+    B = BR.Brud(u1 - u0, yk - Y0, ziarno=28)
+    B.plamy(.1, 2.2); B.cokol(.7, .36); B.pas_pod(0, u1 - u0, yk - Y0, .6, .3)
+    for (o0, o1) in ((X(265), X(385)), (X(407), X(579))): B.zaciek(o0 - u0, o1 - u0, V(450) - .15 - Y0, dl=.9, sila=.32)
+    B.zaciek(X(251) - u0, X(586) - u0, (V(463) + V(520)) / 2 - (X(586) - X(251)) * 329 / 1830 / 2 - Y0, dl=1.0, sila=.3)
+    B.zaciek(0, u1 - u0, V(575) - Y0, dl=.9, sila=.28)
+    B.zaciek(X(252) - u0, X(586) - u0, V(376) - Y0, dl=1.2, sila=.28)
+    B.zapisz(out / "market_brud_przych.png")
+
+
 def jawne(K, out):
     W, H = 1600, 440                                                     # szyld na białej wieży: napis na bieli
     img = Image.new("RGBA", (W, H), (*BIA, 255)); d = ImageDraw.Draw(img)
@@ -124,7 +163,7 @@ def jawne(K, out):
     d.pieslice((cx - r + 36, cy - r + 36, cx + r - 36, cy + r - 36), -60, 60, fill=POM)
     d.line((600, 60, 600, H - 60), fill=(226, 226, 222), width=4)
     zapisz(img, out, "market_witamy")
-    apteka(out); numer_26(out); plakat_wejscie(K, out)
+    apteka(out); numer_26(out); plakat_wejscie(K, out); mapy_brudu(out)
 
 
 def tablica(out, naglowek):

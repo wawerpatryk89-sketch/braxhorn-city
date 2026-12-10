@@ -49,17 +49,25 @@ def materialy(paleta, tex_dir, out_dir):
             L.new(em.outputs["Emission"], mx.inputs[1]); L.new(gl.outputs["BSDF"], mx.inputs[2]); L.new(mx.outputs["Shader"], out.inputs["Surface"])
             return m
         if d.get("przezr"):
-            # 9.12: szkło przezroczyste (witryny): cienka szyba — przezroczystość z odcieniem + połysk z Fresnela (IOR 1,5)
+            # 10.12: jak w grze (BraxBydgoszcz → CityStaticPBR, mieszanie alfa): wynik = α·(barwa szkła·(1−metal) + niebo·F·0,6)
+            # + (1−α)·to, co za szybą; F = F0 + (1−F0)(1−cosθ)^5, F0 = 0,04·(1−metal) + metal·jasność barwy
             out = N["Material Output"]; N.remove(b)
-            tr = N.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (*[min(1, .86 + .14 * t) for t in tl], 1)
+            al = float(d["przezr"]); f0 = .04 * (1 - metal) + metal * (.2126 * tl[0] + .7152 * tl[1] + .0722 * tl[2])
+            tr = N.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (1 - al, 1 - al, 1 - al, 1)
+            df = N.new("ShaderNodeBsdfDiffuse"); df.inputs["Color"].default_value = (*[al * (1 - metal) * c for c in tl], 1)
             gl = N.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = float(d.get("szorst", .03))
-            # Fresnel (Schlick, F0 = 0,04) z „Facing” — bez całkowitego odbicia wewnętrznego, gdy ściana trafi tyłem
             lw = N.new("ShaderNodeLayerWeight"); p5 = N.new("ShaderNodeMath"); p5.operation = "POWER"; p5.inputs[1].default_value = 5.0
             L.new(lw.outputs["Facing"], p5.inputs[0])
-            fr = N.new("ShaderNodeMath"); fr.operation = "MULTIPLY_ADD"; fr.inputs[1].default_value = .96; fr.inputs[2].default_value = .04
+            fr = N.new("ShaderNodeMath"); fr.operation = "MULTIPLY_ADD"; fr.inputs[1].default_value = 1 - f0; fr.inputs[2].default_value = f0
             L.new(p5.outputs["Value"], fr.inputs[0])
-            mx = N.new("ShaderNodeMixShader"); L.new(fr.outputs["Value"], mx.inputs["Fac"])
-            L.new(tr.outputs["BSDF"], mx.inputs[1]); L.new(gl.outputs["BSDF"], mx.inputs[2]); L.new(mx.outputs["Shader"], out.inputs["Surface"])
+            sk = N.new("ShaderNodeMath"); sk.operation = "MULTIPLY"; sk.inputs[1].default_value = .6 * al
+            L.new(fr.outputs["Value"], sk.inputs[0])
+            kc = N.new("ShaderNodeCombineColor")
+            for i_ in range(3): L.new(sk.outputs["Value"], kc.inputs[i_])
+            L.new(kc.outputs["Color"], gl.inputs["Color"])
+            a1 = N.new("ShaderNodeAddShader"); a2 = N.new("ShaderNodeAddShader")
+            L.new(tr.outputs["BSDF"], a1.inputs[0]); L.new(df.outputs["BSDF"], a1.inputs[1])
+            L.new(a1.outputs["Shader"], a2.inputs[0]); L.new(gl.outputs["BSDF"], a2.inputs[1]); L.new(a2.outputs["Shader"], out.inputs["Surface"])
             return m
         nakl = d.get("nakl") or d.get("alfa")
         if nakl and os.path.exists(os.path.join(out_dir, nakl)):

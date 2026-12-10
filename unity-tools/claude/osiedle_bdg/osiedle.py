@@ -28,7 +28,7 @@ import ogolny  # noqa: E402
 # OSM (building:levels), ZDJ (zdjęcie właściciela), ZAL (założenie — lista do potwierdzenia zdjęciem).
 SPEC = [
     # 25.11 (właściciel 15:41: „niebieskie gówna”, „okien nie ma”): bez niebieskiego pasa pod attyką, okna piętra od ulic
-    ("E.Leclerc", dict(kond=2, h_kond=3.6, parter=4.6, tynk="market_elewacja", witryny=True, okna_kier=(0, 1), okna=(3.6, 3.0, 1.7, .9), market=True,
+    ("E.Leclerc", dict(kond=2, h_kond=3.6, parter=6.2, tynk="market_elewacja", witryny=True, okna_kier=(0, 1), okna=(3.6, 3.0, 1.7, .9), market=True,
                        attyka=1.0, okna_ulica=True,
                        zr="ZDJ IMG_1577 (front od Skłodowskiej: witryny pasażu w parterze, pas okien piętra) i IMG_1730 (tył: biała hala, niebieski pas); bez nazwy i logo (decyzja 16:49)")),
     ("Pawilon Łóżkowy", dict(kond=6, h_kond=3.3, parter=3.8, tynk="szpital_krem", cokol="szpital_brzoskwinia", h_cokol=3.0, okna=(3.0, 1.6, 1.5, .9), zr="OSM 5 p., lotnicze IMG_1751 (kremowy, parter ceglasty)")),
@@ -306,7 +306,13 @@ def market_do_wiezy(P):
     pol = _P([tuple(b_ - n_ * 200 - t_ * 300), tuple(b_ + n_ * 200 - t_ * 300), tuple(b_ + n_ * 200 + t_ * .02), tuple(b_ - n_ * 200 + t_ * .02)])
     Q = P.intersection(pol)
     if Q.geom_type != "Polygon": Q = max(Q.geoms, key=lambda q: q.area)
-    return Q
+    # 10.12 04:11 (instrukcja Miasta Mistrzów: za szybą prawdziwe wnętrze): w miejscu przeszklonej klatki przy uliczce obrys
+    # wycięty (u −10,4…−6,75 od wschodniego końca frontu, od lica przychodni 7,5 m w głąb) — w środku stoją schody
+    no_ = n_ if np.dot(n_, np.array([-.26, .97])) > 0 else -n_
+    kl = _P([tuple(a_ + t_ * u + no_ * w) for (u, w) in ((-10.4, 4.4), (-6.75, 4.4), (-6.75, -7.5), (-10.4, -7.5))])
+    Q2 = Q.difference(kl)
+    if Q2.geom_type != "Polygon": Q2 = max(Q2.geoms, key=lambda q: q.area)
+    return Q2
 
 
 # front główny marketu z OSM (wschodni koniec przy przychodni, zachodni przy białej wieży) — m, układ osiedla

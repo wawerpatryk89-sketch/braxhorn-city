@@ -84,23 +84,33 @@ class MarketFront(unittest.TestCase):
     def test_przychodnia_i_wschodni_koniec(self):
         a, t, n, L = self.ramka(); U = self.ogolny.market_uklad(L)
         for m in ("szyld_przychodnia", "baner_przychodnia", "przychodnia_drzwi_szyld", "przychodnia_gabinety", "apteka_panel", "rama_zielona",
-                  "balustrada_biala", "market_szklo_klatka", "market_pylon", "billboard_market", "parkomat"):
+                  "balustrada_biala", "market_szyba", "market_pylon", "billboard_market", "parkomat", "lastryko"):
             self.v(m)
         z = self.v("szyld_przychodnia"); self.assertGreater(z[:, 1].max(), 10.0)
         self.assertLess(float(((z - a) @ t).max()), U["uC1"]); self.assertGreater(float(((z - a) @ n).min()), 2.0)
         w = self.v("market_bialy"); self.assertGreater(w[:, 1].max(), 13.5)          # okrągła wieża i biała wieża
-        g = self.v("market_szklo_klatka")
+        g = self.v("market_szyba")                                    # przeszklona klatka (szkło przezroczyste, w środku schody)
         self.assertGreater(float(((g - a) @ t).min()), -10.6)        # nie wchodzi na uliczkę (OSM w128459452)
 
     def test_skany_i_pliki(self):
         import paleta
         P = paleta.P
-        # 10.12 03:34–03:36 („za szary… nie płaskie… tekstury jak na Starym Rynku”): surowe skany, bez przeróbek; szyby jak na Rynku
-        self.assertEqual(P["market_plytki"]["tex"], "sandstone_blocks_08")
+        # 10.12 04:35 (wzór właściciela, instrukcja Mistrzów): płyty frontu z surowego skanu white_stucco, fugi z geometrii;
+        # barwa zmierzona na wzorze (płyty ≈ 0,92/0,87/0,79 bieli wieży); odcień nigdy nie rozjaśnia skanu
+        self.assertEqual(P["market_plytki"]["tex"], "white_stucco"); self.assertEqual(P["market_fuga"]["tex"], "white_stucco")
         self.assertEqual(P["market_bialy"]["tex"], "white_stucco"); self.assertEqual(P["market_parter"]["tex"], "white_stucco")
-        self.assertTrue(P["market_szklo"].get("okno") and P["market_szklo_klatka"].get("okno"))
+        for k in ("market_plytki", "market_plytki_front", "market_bialy_wieza", "market_bialy_przych", "market_fuga"):
+            self.assertLessEqual(max(P[k]["tint"]), 1.0, k)
+        self.assertEqual(P["market_plytki_front"]["tex"], P["market_plytki"]["tex"])
+        self.assertEqual(P["market_bialy_wieza"]["tex"], "white_stucco"); self.assertEqual(P["market_bialy_przych"]["tex"], "white_stucco")
+        # szkło okien jak w banku Mistrzów: przezroczyste (gra: alfa + odbicie 0,6), przeciwsłoneczne — wnętrze prześwituje
+        self.assertGreater(P["market_szyba"]["przezr"], .3); self.assertLess(P["market_szyba"]["przezr"], .6); self.assertIsNone(P["market_szyba"]["tex"])
+        # upływ czasu: mapy zabrudzeń (rynek_bdg/brud.py) lica frontu, białej wieży i przychodni — pliki w repo
+        for k, f in (("market_plytki_front", "market_brud_front.png"), ("market_bialy_wieza", "market_brud_wieza.png"), ("market_bialy_przych", "market_brud_przych.png")):
+            self.assertEqual(P[k]["brud_uv2"], f)
+            self.assertTrue(w_repo(R / "unity-city/Assets/Source/Claude/Bydgoszcz" / f), f)
         fr = (T / "fetch_region.py").read_text(encoding="utf-8")
-        for skan in ("sandstone_blocks_08", "white_stucco"):
+        for skan in ("white_stucco", "oak_wood_planks", "fabric_leather_02", "white_planks_clean"):
             self.assertIn('"%s"' % skan, fr)
         for k in NAKLEJKI:
             self.assertEqual(P[k]["nakl"], k + ".png")
@@ -179,8 +189,20 @@ class MarketFront(unittest.TestCase):
         a, t, n, L = self.ramka(); U = self.ogolny.market_uklad(L)
         self.assertEqual(len(U["przesla"]), 4)
         src = (T / "osiedle_bdg/ogolny.py").read_text(encoding="utf-8")
-        for f in ("for v_ in (v0_, V(430) - .035, V(407) - .035, v1_ - .07):", "for (o0, o1), kol in ((g1, 3), (g2, 5)):", "np.linspace(cv0, cv1 - .07, 4)"):
+        for f in ("_okno_alu(S, g, P, t, n, o0, o1, OV0, OV1, 4, (V(430), V(407)), T)", "for (o0, o1), kol in ((g1, 3), (g2, 5)):",
+                  "np.linspace(cv0, cv1 - .07, 4)"):
             self.assertIn(f, src)
+        # instrukcja Mistrzów: rama 7 × 12 cm z głębią, osobne słupki i ślemiona, szyba przezroczysta, za nią zbudowane wnętrze
+        for m in ("market_rama_okna", "market_szyba", "biuro_podloga", "biuro_biurko", "fotel_biuro", "biuro_sciana", "market_plytki_front", "market_fuga"):
+            self.v(m)
+        r = self.v("market_rama_okna"); s_ = self.v("market_szyba"); bi = self.v("biuro_biurko")
+        self.assertGreater(len(r) // 4, 4 * (4 + 2 + 4))                            # 4 pola: obwód + słupki + ślemiona
+        dn = lambda q: (q - a) @ n
+        self.assertGreater(float(dn(r).max() - dn(r).min()), .1)                   # głębia ramy (od lica w ościeże)
+        w_ = lambda q: q[(((q - a) @ t) > U["uC1"]) & (((q - a) @ t) < U["us0"]) & (q[:, 1] > 5.0)]
+        self.assertLess(float(dn(w_(bi)).max()), float(dn(w_(s_)).min()))          # biurka biur nad parterem za szybami okien
+        # płyty frontu osobnymi bryłami przed tłem fug (nie tekstura): co najmniej 150 płyt
+        self.assertGreater(len(self.v("market_plytki_front")) // 4 // 5, 150)
 
 
 if __name__ == "__main__":

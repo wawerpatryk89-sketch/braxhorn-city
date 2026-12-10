@@ -1226,6 +1226,17 @@ P["market_szklo_klatka"] = {"tex": None, "kol": [138, 160, 172], "szorst": .05, 
 # 10.12 03:35 (właściciel: „szyby zjebałeś… nie trzymasz jak na Starym Rynku”): szyby okien marketu i przychodni jak okna
 # Rynku — shader BydgoszczOkno (ciemny pokój za szybą, odbicie nieba i ulicy z Fresnelem); w podglądzie ten sam węzeł
 P["market_szklo"] = dict(P["market_szklo"], okno=True)
+# 10.12 04:11 (instrukcja Miasta Mistrzów): szkło jak w banku — przezroczyste, odbicie 0,6 (gra: BraxBydgoszcz, przezr), za
+# szybą zbudowane wnętrze; rama okien aluminiowa z głębią; wnętrza biur i gabinetów ze skanów
+SREDNIE.update({"oak_wood_planks": [.636, .461, .328], "fabric_leather_02": [.506, .305, .103]})   # 10.12: wnętrza biur marketu
+P["biuro_sciana"] = {"tex": "white_stucco", "m": 2.5, "kol": [240, 238, 232], "szorst": .8}
+# 10.12 04:30: szkło przeciwsłoneczne zespolone jak na wzorze (szyby ciemne szarozielone z odbiciem, wnętrze tylko prześwituje):
+# przepuszcza ok. 55 %, odbicie podniesione metalicznością 0,3 (F0 ≈ 0,1 jak powłoka) + 0,6 nieba z Fresnela w grze
+P["market_szyba"] = {"tex": None, "kol": [52, 64, 68], "szorst": .03, "metal": .3, "przezr": .45}
+P["market_rama_okna"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .4}
+P["biuro_podloga"] = {"tex": "oak_wood_planks", "m": 2.0, "kol": [150, 118, 88], "szorst": .6}
+P["biuro_biurko"] = {"tex": "white_planks_clean", "m": 1.5, "kol": [214, 200, 178], "szorst": .5}
+P["fotel_biuro"] = {"tex": "fabric_leather_02", "m": 1.0, "kol": [44, 44, 48], "szorst": .7}
 P["market_kontener"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [228, 150, 20], "szorst": .5}      # 10.12: żółty kontener przy białej wieży (wzór)
 P["market_parter"] = {"tex": "white_stucco", "m": 2.5, "kol": [236, 236, 232], "szorst": .55}
 P["market_bialy"] = {"tex": "white_stucco", "m": 2.5, "kol": [246, 244, 240], "szorst": .55}        # 10.12: jasny gładki skan (jak Długa 76, 9.12 „Może być 3”) — biel jak na wzorze
@@ -1236,7 +1247,7 @@ P["parkomat"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [126, 130, 134], "szor
 P["market_pylon"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [104, 108, 112], "szorst": .55}          # m5/m6: szary pylon i belka portalu
 # 9.12: przedsionek marketu wg układu właściciela z 8.12 (lastryko, sufit kasetonowy z kwadratowymi oprawami, GSM, gazetka)
 P["lastryko"] = {"tex": "granite_tile_04", "m": 3.0, "kol": [200, 190, 172], "szorst": .35}
-P["mk_sciana"] = {"tex": "white_rough_plaster", "m": 2.5, "kol": [240, 240, 236], "szorst": .8}   # tynk z listy właściciela (TYNKI_SKANY jasne)
+P["mk_sciana"] = {"tex": "white_stucco", "m": 2.5, "kol": [240, 240, 236], "szorst": .8}   # 10.12: wnętrze przedsionka czyste (gładki skan z listy, bez zacieków)
 P["mk_oprawa"] = {"tex": None, "kol": [255, 250, 240], "szorst": .4, "emisja": 2.2}
 P["mk_szyba"] = {"tex": None, "kol": [190, 206, 210], "szorst": .04, "metal": .1, "przezr": .25}
 for _k in ("gsm_sciana", "gsm_szyld", "gazetka"):
@@ -1262,6 +1273,19 @@ if "p38_sufit" in P and not P["p38_sufit"].get("tex"):                     # 8.1
     P["p38_sufit"]["tint"] = tint(P["p38_sufit"])
 if "zywoplot_donica" in P: P["zywoplot_donica"] = dict(P["zywoplot"])
 
+
+
+# 10.12 04:35 (wzór właściciela, pomiar: płyty górnego pasa RGB 190/180/173 przy bieli wieży 206/207/219 → ×0,92/0,87/0,79
+# bieli skanu): gładkie płyty elewacyjne ze skanu white_stucco, każda płyta osobno 2,5 cm przed licem z fugą 12 mm (cień w fudze
+# z geometrii, nie z tekstury); moduł z wzoru: 1,125 m × ok. 0,55 m; tło fug ciemne
+P["market_plytki"] = {"tex": "white_stucco", "m": 2.5, "kol": [198, 183, 164], "szorst": .6}
+P["market_fuga"] = {"tex": "white_stucco", "m": 2.5, "kol": [92, 88, 82], "szorst": .9}
+# upływ czasu (rynek_bdg/brud.py): mapy zabrudzeń lica frontu, białej wieży i przychodni (market_szyldy_wzor.py jawne)
+P["market_plytki_front"] = dict(P["market_plytki"], brud_uv2="market_brud_front.png")
+P["market_bialy_wieza"] = dict(P["market_bialy"], brud_uv2="market_brud_wieza.png")
+P["market_bialy_przych"] = dict(P["market_bialy"], brud_uv2="market_brud_przych.png")
+for _k in ("market_plytki", "market_fuga", "market_plytki_front", "market_bialy_wieza", "market_bialy_przych"):
+    P[_k]["tint"] = tint(P[_k])
 
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "."); out.mkdir(parents=True, exist_ok=True)

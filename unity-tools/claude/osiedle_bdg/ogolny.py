@@ -952,6 +952,113 @@ def market_przedsionek(S, g, f):
     S.quad(g, "mk_sciana", Pq(u0, d1 - .2, 2.74), Pq(u1, d1 - .2, 2.74), Pq(u1, d1 - .2, hh), Pq(u0, d1 - .2, hh), kier=n_)  # nadproże od hali
 
 
+
+# 10.12 04:11 (właściciel: „dostałeś instrukcję, jak masz robić od Miasta Mistrzów… okna wyglądają słabo”): okna jak w banku
+# Mistrzów — szyba przezroczysta z odbiciem 0,6, rama z realną głębią (7 cm × 12 cm, osobno słupki i rygle), ościeże ze ściany,
+# parapet z blachy z kapinosem; za szybą zbudowane wnętrze (posadzka, sufit z panelami LED, ściany, meble) zamiast ciemnej płyty.
+def _odejmij(r, h):
+    """Prostokąt r=(u0,u1,v0,v1) minus otwór h — do 4 kawałków (lewy, prawy, dół, góra)."""
+    if h[0] >= r[1] or h[1] <= r[0] or h[2] >= r[3] or h[3] <= r[2]: return [r]
+    w = []
+    if h[0] > r[0]: w.append((r[0], h[0], r[2], r[3]))
+    if h[1] < r[1]: w.append((h[1], r[1], r[2], r[3]))
+    um0, um1 = max(r[0], h[0]), min(r[1], h[1])
+    if h[2] > r[2]: w.append((um0, um1, r[2], h[2]))
+    if h[3] < r[3]: w.append((um0, um1, h[3], r[3]))
+    return w
+
+
+def _plyty(S, g, P, t, n, u0, u1, v0, v1, dziury, mat, pw, ph, ua, va, fuga=.012, gr=.025, uvf=None):
+    """Płyty elewacyjne jak na wzorze — każda płyta osobną bryłą gr przed licem (d = 0 → −gr), fuga `fuga` między płytami
+    (w fudze widać ciemne tło lica), siatka od (ua, va) co pw × ph, płyty przycięte do [u0,u1]×[v0,v1] i omijające `dziury`
+    (okna, wejście, pilastry, pasy). uvf(u, v) → UV2 mapy zabrudzeń na licu płyty."""
+    import math as _m
+    e = fuga / 2
+    ku = [ua + i * pw for i in range(_m.floor((u0 - ua) / pw), _m.ceil((u1 - ua) / pw) + 1)]
+    kv = [va + j * ph for j in range(_m.floor((v0 - va) / ph), _m.ceil((v1 - va) / ph) + 1)]
+    for j in range(len(kv) - 1):
+        for i in range(len(ku) - 1):
+            r = (max(u0, ku[i]), min(u1, ku[i + 1]), max(v0, kv[j]), min(v1, kv[j + 1]))
+            if r[1] - r[0] < .05 or r[3] - r[2] < .05: continue
+            cz = [r]
+            for h in dziury:
+                cz = [q for c in cz for q in _odejmij(c, h)]
+            for (a0, a1, b0, b1) in cz:
+                a0, a1, b0, b1 = a0 + e, a1 - e, b0 + e, b1 - e
+                if a1 - a0 < .04 or b1 - b0 < .04: continue
+                uv1 = [uvf(a0, b0), uvf(a1, b0), uvf(a1, b1), uvf(a0, b1)] if uvf else None
+                S.quad(g, mat, P(a0, b0, -gr), P(a1, b0, -gr), P(a1, b1, -gr), P(a0, b1, -gr), uv1=uv1, t=t, kier=n)
+                for q, kk in (((P(a0, b0, 0), P(a0, b0, -gr), P(a0, b1, -gr), P(a0, b1, 0)), -t), ((P(a1, b0, 0), P(a1, b1, 0), P(a1, b1, -gr), P(a1, b0, -gr)), t),
+                              ((P(a0, b0, 0), P(a1, b0, 0), P(a1, b0, -gr), P(a0, b0, -gr)), -UP), ((P(a0, b1, 0), P(a0, b1, -gr), P(a1, b1, -gr), P(a1, b1, 0)), UP)):
+                    S.quad(g, mat, *q, kier=kk)
+
+
+def _okno_alu(S, g, Q, t, n, o0, o1, v0, v1, kol, rygle, mat_sc, mat_rama="market_rama_okna", szyba="market_szyba", gl=.25):
+    """Okno w otworze o0..o1 × v0..v1 ściany o licu Q(u, v, 0) (Q(u, v, d): d > 0 w głąb): ościeże gl z materiału ściany,
+    rama 7 × 12 cm z osią na gl − 0,08, kol pól (słupki), rygle na podanych wysokościach, szyba w osi ramy, parapet."""
+    w, h = .07, .12; dr = gl - .08
+    for q, kk in (((Q(o0, v0), Q(o0, v1), Q(o0, v1, gl), Q(o0, v0, gl)), t), ((Q(o1, v0), Q(o1, v1), Q(o1, v1, gl), Q(o1, v0, gl)), -t),
+                  ((Q(o0, v1), Q(o1, v1), Q(o1, v1, gl), Q(o0, v1, gl)), -UP), ((Q(o0, v0), Q(o1, v0), Q(o1, v0, gl), Q(o0, v0, gl)), UP)):
+        S.quad(g, mat_sc, *q, kier=kk)
+    S.quad(g, szyba, Q(o0, v0, dr), Q(o1, v0, dr), Q(o1, v1, dr), Q(o0, v1, dr), t=t, kier=n)
+    o = lambda u, v: Q(u, v, dr + h / 2)
+    S.box(g, mat_rama, o(o0, v0), t, UP, n, o1 - o0, w, h); S.box(g, mat_rama, o(o0, v1 - w), t, UP, n, o1 - o0, w, h)
+    S.box(g, mat_rama, o(o0, v0 + w), t, UP, n, w, v1 - v0 - 2 * w, h); S.box(g, mat_rama, o(o1 - w, v0 + w), t, UP, n, w, v1 - v0 - 2 * w, h)
+    for j in range(1, kol):
+        uj = o0 + j * (o1 - o0) / kol
+        S.box(g, mat_rama, Q(uj - w / 2, v0 + w, dr + .05), t, UP, n, w, v1 - v0 - 2 * w, .1)
+    for v_ in rygle:
+        S.box(g, mat_rama, Q(o0 + w, v_ - w / 2, dr + .045), t, UP, n, o1 - o0 - 2 * w, w, .09)
+    S.box(g, "obrobka", Q(o0 - .04, v0 - .045, dr - h / 2), t, UP, n, o1 - o0 + .08, .045, dr - h / 2 + .06)      # parapet
+    S.box(g, "obrobka", Q(o0 - .04, v0 - .075, -.02), t, UP, n, o1 - o0 + .08, .03, .04)                          # kapinos
+
+
+def _wnetrze_biura(S, g, P, t, n, u0, u1, y0, y1, d0, d1, sciany=(), pola=()):
+    """Pomieszczenie za szybami (P(u, v, d): d > 0 w głąb): posadzka, sufit z panelami LED nad każdym polem okna, ściana tylna,
+    boczne, ścianki działowe na u w `sciany`; w każdym polu biurka z monitorami i krzesłami przodem do okna."""
+    S.quad(g, "biuro_podloga", P(u0, y0, d0), P(u1, y0, d0), P(u1, y0, d1), P(u0, y0, d1), t=t, kier=UP)
+    S.quad(g, "market_bialy", P(u0, y1, d0), P(u1, y1, d0), P(u1, y1, d1), P(u0, y1, d1), t=t, kier=-UP)
+    S.quad(g, "biuro_sciana", P(u0, y0, d1), P(u1, y0, d1), P(u1, y1, d1), P(u0, y1, d1), t=t, kier=n)
+    for (uu, kk) in ((u0, t), (u1, -t)):
+        S.quad(g, "biuro_sciana", P(uu, y0, d0), P(uu, y0, d1), P(uu, y1, d1), P(uu, y1, d0), kier=kk)
+    for uu in sciany:
+        for kk in (t, -t):
+            S.quad(g, "biuro_sciana", P(uu + (.005 if kk[0] == t[0] else -.005), y0, d0), P(uu, y0, d1), P(uu, y1, d1), P(uu, y1, d0), kier=kk)
+    for (p0, p1) in pola:
+        for c_ in np.linspace(p0 + .7, p1 - .7, max(1, int((p1 - p0) / 1.6))):
+            for dd in (d0 + .9, d0 + 2.2):
+                if dd + .3 > d1: continue
+                # oprawa LED 60 × 60 cm w obudowie 3,5 cm pod sufitem (zasada migotania: ≥ 2 cm od sufitu)
+                S.box(g, "market_rama_okna", P(c_ - .3, y1 - .035, dd - .3), t, UP, -n, .6, .035, .6, bez=("-y", "+y"))
+                S.quad(g, "mk_oprawa", P(c_ - .29, y1 - .035, dd - .29), P(c_ + .29, y1 - .035, dd - .29), P(c_ + .29, y1 - .035, dd + .29), P(c_ - .29, y1 - .035, dd + .29), t=t, kier=-UP)
+        for c_ in np.arange(p0 + .55, p1 - 1.0, 1.75):
+            S.box(g, "biuro_biurko", P(c_, y0 + .72, d0 + .55), t, UP, -n, 1.4, .04, .7)                 # blat
+            for uu in (c_ + .05, c_ + 1.3):
+                S.box(g, "rama_ciemna", P(uu, y0, d0 + .6), t, UP, -n, .05, .72, .6)                    # nogi (płyty boczne)
+            S.box(g, "rama_ciemna", P(c_ + .45, y0 + .78, d0 + 1.05), t, UP, -n, .5, .32, .03)            # monitor
+            S.box(g, "rama_ciemna", P(c_ + .6, y0 + .76, d0 + 1.08), t, UP, -n, .2, .02, .12)
+            S.box(g, "fotel_biuro", P(c_ + .45, y0 + .42, d0 + 1.45), t, UP, -n, .5, .1, .5)                # krzesło: siedzisko
+            S.box(g, "fotel_biuro", P(c_ + .45, y0 + .52, d0 + 1.88), t, UP, -n, .5, .5, .07)               # oparcie
+            S.box(g, "rama_ciemna", P(c_ + .68, y0, d0 + 1.68), t, UP, -n, .04, .42, .04)
+
+
+def _klatka_schodowa(S, g, X, u0, u1, d0, d1, y_top, kond=3.6):
+    """Klatka schodowa za przeszkloną ścianą (X(u, d, y)): spoczniki przy obu końcach, biegi dwuramienne między nimi,
+    balustrada z poręczą — widoczna przez szybę jak w prawdziwej klatce."""
+    um = (u0 + u1) / 2; L_ = d1 - d0 - 3.0; nb = max(8, int(round(kond / 2 / .175)))
+    y = 0.0
+    while y + kond <= y_top + .01:
+        S.box(g, "cokol", X(u0, d0, y + kond / 2 - .2), X(u1, d0, 0) - X(u0, d0, 0), UP, X(u0, d0 + 1, 0) - X(u0, d0, 0), u1 - u0, .2, 1.4)
+        S.box(g, "cokol", X(u0, d1 - 1.4, y + kond - .2), X(u1, d0, 0) - X(u0, d0, 0), UP, X(u0, d0 + 1, 0) - X(u0, d0, 0), u1 - u0, .2, 1.4)
+        for k in range(nb):                                     # bieg 1: od spocznika przedniego w górę ku tyłowi (połowa szerokości)
+            dd = d0 + 1.4 + k * L_ / nb; yy = y + kond / 2 + (k + 1) * (kond / 2) / nb
+            S.box(g, "lastryko", X(u0, dd, yy - .175), X(u1, d0, 0) - X(u0, d0, 0), UP, X(u0, d0 + 1, 0) - X(u0, d0, 0), um - u0 - .05, .175, L_ / nb)
+        for k in range(nb):                                     # bieg 2: z parteru/spocznika tylnego niżej (druga połowa szerokości)
+            dd = d1 - 1.4 - (k + 1) * L_ / nb; yy = y + (k + 1) * (kond / 2) / nb
+            S.box(g, "lastryko", X(um + .05, dd, yy - .175), X(u1, d0, 0) - X(u0, d0, 0), UP, X(u0, d0 + 1, 0) - X(u0, d0, 0), u1 - um - .05, .175, L_ / nb)
+        S.rura(g, "stal_ocynk", X(um, d0 + 1.4, y + kond / 2 + .95), X(um, d1 - 1.4, y + kond + .95), .025, seg=6)
+        y += kond
+
 def market_pergola(S, g, P, U, yt, t, n):
     """Pergola na dachu wg wzoru: ciągła szara belka (wzór y 255–290) od okrągłej wieży (x 250) do szarej części nad
     przeszkleniem (x 1376), na krótkich słupkach 0,58 m w miejscach ze wzoru (x 448, 592, 725, 921, 1090, 1250); tylna
@@ -1007,11 +1114,24 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     # --- ściana z płyt: okna 4 pól, wnęka wejścia (od uG0 do początku klatki)
     OV0, OV1 = V(450), V(387)
     otw = [(o0 - uC1, o1 - uC1, OV0 - Y0, OV1 - Y0) for (o0, o1) in U["przesla"]] + [(uG0 - uC1, us0 - uC1, 0, 3.9 - Y0)]
-    S.sciana(g, T, P(uC1, Y0), t, us0 - uC1, yt - Y0, otw, uv1_skala=(us0 - uC1, yt - Y0))
+    # upływ czasu (rynek_bdg/brud.py, instrukcja Mistrzów): ściana lica z UV2 w układzie mapy zabrudzeń (market_brud_front)
+    Lw_, Hw_ = us0 - uC1, yt - Y0; k_ = 1 - 2 * .02
+    S.sciana(g, "market_fuga", P(uC1, Y0), t, Lw_, Hw_, otw)                                       # tło fug (cień w szczelinach)
+    # płyty jak na wzorze (moduł 1,125 m × ok. 0,55 m, siatka od nadproża okien), omijają okna, wejście, pilastry i jasny pas
+    ph_ = (yt - OV1) / max(1, round((yt - OV1) / .55))
+    dz_ = [(o0, o1, OV0, OV1) for (o0, o1) in U["przesla"]] + [(uG0, us0, Y0, 3.9)] + \
+          [(p0_, p1_, 3.9 if p1_ > uG0 else Y0, yt) for (p0_, p1_) in U["pil"]] + [(uC1, uG0, V(598), V(572))]
+    _plyty(S, g, P, t, n, uC1, us0, .27, yt, dz_, "market_plytki_front", 1.125, ph_, uC1, OV1,
+           uvf=lambda u_, v_: ((.02 * Lw_ / k_ + u_ - uC1) / (Lw_ / k_), (.02 * Hw_ / k_ + v_ - Y0) / (Hw_ / k_)))
     S.box(g, "obrobka", P(uC1, yt, .32), t, UP, n, us0 - uC1, .05, .48)                                        # obróbka szczytu
     for (p0_, p1_) in U["pil"]:                                    # pilastry 10 cm przed licem, na całą wysokość (nad wejściem od +3,9)
         v0p = 3.9 if p1_ > uG0 else Y0
-        S.box(g, T, P(p0_, v0p, 0), t, UP, n, p1_ - p0_, yt - v0p, .1, bez=("-z",))
+        S.box(g, T, P(p0_, v0p, 0), t, UP, n, p1_ - p0_, yt - v0p, .1, bez=("-z", "+z"))
+        # lico pilastra też z płyt (wzór: fugi poziome przechodzą przez pilastry), tło fug 10 cm przed licem ściany
+        Pp_ = lambda u_, v_, d_=0.0: P(u_, v_, d_ - .1)
+        S.quad(g, "market_fuga", Pp_(p0_, v0p), Pp_(p1_, v0p), Pp_(p1_, yt), Pp_(p0_, yt), t=t, kier=n)
+        _plyty(S, g, Pp_, t, n, p0_, p1_, max(v0p, .27), yt, [], "market_plytki_front", 1.125, ph_, p0_, OV1,
+               uvf=lambda u_, v_: ((.02 * Lw_ / k_ + u_ - uC1) / (Lw_ / k_), (.02 * Hw_ / k_ + v_ - Y0) / (Hw_ / k_)))
     market_pergola(S, g, P, U, yt, t, n)
     # parter: cokół, jasny pas nad parterem (wzór y 572–598), BEZ plakatów; biały panel powitalny (x 1075–1230)
     S.box(g, "cokol", P(uC1, Y0, 0), t, UP, n, uG0 - uC1, .27 - Y0, .03, bez=("-z",))
@@ -1025,18 +1145,11 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
         u0_ = b0 + i * (bw + bg_)
         S.box(g, "market_rama", P(u0_ - .04, bt - bh - .04, -.105), t, UP, n, bw + .08, bh + .08, .045)   # przed pilastrami (lico −0,1)
         nakl("baner_f%d" % (i + 1), u0_, u0_ + bw, bt - bh, bt, -.175)
-    # okna: ościeża, szkło, białe ramy 4 × 3 kwatery (wzór: rzędy y 389 / 407 / 430 / 449), parapet
+    # okna: 4 × 3 kwatery (wzór: rzędy y 389 / 407 / 430 / 449) — rama aluminiowa z głębią, szyba przezroczysta, za nią biura
     for (o0, o1) in U["przesla"]:
-        v0_, v1_ = OV0, OV1
-        for q, kk in (((P(o0, v0_), P(o0, v1_), P(o0, v1_, .15), P(o0, v0_, .15)), t), ((P(o1, v0_), P(o1, v1_), P(o1, v1_, .15), P(o1, v0_, .15)), -t),
-                      ((P(o0, v1_), P(o1, v1_), P(o1, v1_, .15), P(o0, v1_, .15)), -UP), ((P(o0, v0_), P(o1, v0_), P(o1, v0_, .15), P(o0, v0_, .15)), UP)):
-            S.quad(g, T, *q, kier=kk)
-        S.quad(g, "market_szklo", P(o0, v0_, .15), P(o1, v0_, .15), P(o1, v1_, .15), P(o0, v1_, .15), t=t, kier=n)
-        for v_ in (v0_, V(430) - .035, V(407) - .035, v1_ - .07):
-            S.box(g, MB, P(o0, v_, .15), t, UP, n, o1 - o0, .07, .07, bez=("-z",))
-        for j in range(5):
-            S.box(g, MB, P(o0 + j * (o1 - o0) / 4 - (0 if j == 0 else (.07 if j == 4 else .035)), v0_, .15), t, UP, n, .07, v1_ - v0_, .07, bez=("-z",))
-        S.box(g, "obrobka", P(o0 - .05, v0_ - .05, 0), t, UP, n, o1 - o0 + .1, .05, .07, bez=("-z",))
+        _okno_alu(S, g, P, t, n, o0, o1, OV0, OV1, 4, (V(430), V(407)), T)
+    pil_u = [(p0_ + p1_) / 2 for (p0_, p1_) in U["pil"][1:-1]]
+    _wnetrze_biura(S, g, P, t, n, uC1 + .15, us0 - .15, OV0 - .85, OV1 + .35, .32, 4.3, sciany=pil_u, pola=U["przesla"])
     # --- przeszklona klatka nad wejściem (us0..uP, +4,03…+10,56): białe lamele (tekstura z mipmapami — cienkie pasy z
     # geometrii migoczą), w środku okno 2 × 3 z czystego szkła; białe słupki ram, góra w białej obróbce
     kv0, kv1 = V(570), V(332); cw0, cw1, cv0, cv1 = X(1285), X(1385), V(450), V(392)
@@ -1044,7 +1157,8 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     for (ua_, ub_, va_, vb_) in ((us0, uP, kv0, cv0), (us0, uP, cv1, kv1), (us0, cw0, cv0, cv1), (cw1, uP, cv0, cv1)):
         S.quad(g, "market_lamele", P(ua_, va_, .145), P(ub_, va_, .145), P(ub_, vb_, .145), P(ua_, vb_, .145),
                uv1=[fr(ua_, va_), fr(ub_, va_), fr(ub_, vb_), fr(ua_, vb_)], t=t, kier=n)
-    S.quad(g, "market_szklo", P(cw0, cv0, .15), P(cw1, cv0, .15), P(cw1, cv1, .15), P(cw0, cv1, .15), t=t, kier=n)
+    S.quad(g, "market_szyba", P(cw0, cv0, .17), P(cw1, cv0, .17), P(cw1, cv1, .17), P(cw0, cv1, .17), t=t, kier=n)
+    _wnetrze_biura(S, g, P, t, n, us0 + .12, uP - .12, cv0 - .9, cv1 + .4, .35, 3.2)                   # spocznik klatki za szybą
     for v_ in np.linspace(cv0, cv1 - .07, 4):
         S.box(g, MB, P(cw0, v_, .145), t, UP, n, cw1 - cw0, .07, .07, bez=("-z",))
     for u_ in (cw0, (cw0 + cw1) / 2 - .035, cw1 - .07):
@@ -1065,9 +1179,9 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
                   ((P(uG0, 3.9), P(uG1, 3.9), P(uG1, 3.9, gl), P(uG0, 3.9, gl)), -UP)):
         S.quad(g, MB, *q, kier=kk)
     dd_, hd_ = U["dd"], U["hd"]                                                                 # pół szerokości i wysokość drzwi
-    S.quad(g, "szyba_drzwi", P(uG0, hd_ + .08, gl + .03), P(uG1, hd_ + .08, gl + .03), P(uG1, 3.88, gl + .03), P(uG0, 3.88, gl + .03), t=t, kier=n)   # nadświetle
-    S.quad(g, "szyba_drzwi", P(uG0, .12, gl + .03), P(ud - dd_, .12, gl + .03), P(ud - dd_, hd_, gl + .03), P(uG0, hd_, gl + .03), t=t, kier=n)
-    S.quad(g, "szyba_drzwi", P(ud + dd_, .12, gl + .03), P(uG1, .12, gl + .03), P(uG1, hd_, gl + .03), P(ud + dd_, hd_, gl + .03), t=t, kier=n)
+    S.quad(g, "market_szyba", P(uG0, hd_ + .08, gl + .03), P(uG1, hd_ + .08, gl + .03), P(uG1, 3.88, gl + .03), P(uG0, 3.88, gl + .03), t=t, kier=n)   # nadświetle
+    S.quad(g, "market_szyba", P(uG0, .12, gl + .03), P(ud - dd_, .12, gl + .03), P(ud - dd_, hd_, gl + .03), P(uG0, hd_, gl + .03), t=t, kier=n)
+    S.quad(g, "market_szyba", P(ud + dd_, .12, gl + .03), P(uG1, .12, gl + .03), P(uG1, hd_, gl + .03), P(ud + dd_, hd_, gl + .03), t=t, kier=n)
     nakl("plakat_wejscie", ud + dd_ + .07, uG1 - .08, .2, min(hd_ - .05, .2 + 2.2), gl + .005)
     S.box(g, "market_rama", P(uG0, hd_, gl), t, UP, -n, uG1 - uG0, .08, .08)
     S.box(g, "market_rama", P(uG0, 3.86, gl), t, UP, -n, uG1 - uG0, .06, .08)
@@ -1100,7 +1214,9 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
         S.box(g, MB, P(u_, sv0, .1), t, UP, n, .07, sv1 - sv0, .06, bez=("-z",))
     for v_ in np.arange(sv0, sv1 + .01, (sv1 - sv0) / 18):
         S.box(g, MB, P(uS1, v_ - .03, .1), t, UP, n, uW - uS1, .06, .06, bez=("-z",))
-    S.box(g, MB, P(uW, Y0, DF), t, UP, n, L - uW, yw - Y0, DF + .5, bez=("-y", "+y"))
+    S.box(g, MB, P(uW, Y0, DF), t, UP, n, L - uW, yw - Y0, DF + .5, bez=("-y", "+y", "+z"))
+    S.sciana(g, "market_bialy_wieza", P(uW, Y0, -.5), t, L - uW, yw - Y0, (), uv1_skala=((L - uW) / .96, (yw - Y0) / .96),
+             uv1_o=(.02 * (L - uW) / .96, .02 * (yw - Y0) / .96))
     S.quad(g, "papa", P(uW, yw, -.5), P(L, yw, -.5), P(L, yw, DF), P(uW, yw, DF), t=t, kier=UP)
     S.box(g, "obrobka", P(uW - .02, yw, DF + .02), t, UP, n, L - uW + .04, .1, DF + .56)
     nakl("szyld_wieza", X(1472), X(1640), V(288), V(242), -.53)
@@ -1152,13 +1268,13 @@ def market_przychodnia(S, g, a, t, n, P, Y0, U, P_obrys=None):
     g1, g2 = (X(265), X(385)), (X(407), X(579)); ov0, ov1 = V(450), V(398)
     otw = [(dz[0] - u0, dz[1] - u0, 0, vd - Y0), (db_[0] - u0, db_[1] - u0, 0, vd - Y0),
            (g1[0] - u0, g1[1] - u0, ov0 - Y0, ov1 - Y0), (g2[0] - u0, g2[1] - u0, ov0 - Y0, ov1 - Y0)]
-    S.sciana(g, MB, Q(u0, Y0), t, W, yk - Y0, otw)
+    S.sciana(g, "market_bialy_przych", Q(u0, Y0), t, W, yk - Y0, otw, uv1_skala=(W / .96, (yk - Y0) / .96), uv1_o=(.02 * W / .96, .02 * (yk - Y0) / .96))
     # parter: drzwi przychodni (szklane dwuskrzydłowe w białej ramie) i boczne drzwi z tabliczką i domofonem
     for (ua_, ub_) in (dz, db_):
         for q_, kk in (((Q(ua_, Y0), Q(ua_, vd), Q(ua_, vd, .18), Q(ua_, Y0, .18)), t), ((Q(ub_, Y0), Q(ub_, vd), Q(ub_, vd, .18), Q(ub_, Y0, .18)), -t),
                        ((Q(ua_, vd), Q(ub_, vd), Q(ub_, vd, .18), Q(ua_, vd, .18)), -UP)):
             S.quad(g, MB, *q_, kier=kk)
-        S.quad(g, "szyba_drzwi", Q(ua_, .1, .15), Q(ub_, .1, .15), Q(ub_, vd, .15), Q(ua_, vd, .15), t=t, kier=n)
+        S.quad(g, "market_szyba", Q(ua_, .1, .15), Q(ub_, .1, .15), Q(ub_, vd, .15), Q(ua_, vd, .15), t=t, kier=n)
         for u_ in (ua_, ub_ - .08) + (((ua_ + ub_) / 2 - .04,) if ub_ - ua_ > 1.5 else ()):
             S.box(g, MB, Q(u_, .05, .15), t, UP, n, .08, vd - .05, .08, bez=("-z",))
         for v_ in (.05, vd - .4, vd - .08):
@@ -1167,6 +1283,7 @@ def market_przychodnia(S, g, a, t, n, P, Y0, U, P_obrys=None):
         c_ = (dz[0] + dz[1]) / 2 + s_ * .12
         S.rura(g, "stal_ocynk", Q(c_, .9, .05), Q(c_, 1.25, .05), .015, seg=6)
     S.box(g, "rama_ciemna", Q(db_[1] - .3, 1.3, -.02), t, UP, n, .18, .3, .04)                   # domofon
+    _wnetrze_biura(S, g, Q, t, n, dz[0] + .05, db_[1] - .05, .1, vd + .45, .3, 3.4)                 # hol przychodni za drzwiami
     S.box(g, MB, Q(db_[0] + .15, 1.2, .1), t, UP, n, .4, .55, .02)                               # kartka na drzwiach
     # szyld nad drzwiami, zielona tablica gabinetów, panel apteki (wzór x 257–375, 385–466, 470–585)
     S.box(g, MB, Q(X(257), V(625), 0), t, UP, n, X(375) - X(257), V(575) - V(625), .06, bez=("-z",))
@@ -1182,16 +1299,10 @@ def market_przychodnia(S, g, a, t, n, P, Y0, U, P_obrys=None):
     bw = X(586) - X(251); bh = bw * 329 / 1830; bc = (V(463) + V(520)) / 2
     S.box(g, "market_rama", Q(X(251) - .04, bc - bh / 2 - .04, -.005), t, UP, n, bw + .08, bh + .08, .045, bez=("-z",))
     nakl("baner_przychodnia", X(251), X(586), bc - bh / 2, bc + bh / 2, -.075)
-    # piętro: dwa pasy okien (3 × 2 i 5 × 2 kwatery w białych ramach), półka pod oknami i balustrada
+    # piętro: dwa pasy okien (3 × 2 i 5 × 2 kwatery) — rama aluminiowa z głębią, szyba przezroczysta, za nią gabinety
     for (o0, o1), kol in ((g1, 3), (g2, 5)):
-        for q_, kk in (((Q(o0, ov0), Q(o0, ov1), Q(o0, ov1, .15), Q(o0, ov0, .15)), t), ((Q(o1, ov0), Q(o1, ov1), Q(o1, ov1, .15), Q(o1, ov0, .15)), -t),
-                       ((Q(o0, ov1), Q(o1, ov1), Q(o1, ov1, .15), Q(o0, ov1, .15)), -UP), ((Q(o0, ov0), Q(o1, ov0), Q(o1, ov0, .15), Q(o0, ov0, .15)), UP)):
-            S.quad(g, MB, *q_, kier=kk)
-        S.quad(g, "market_szklo", Q(o0, ov0, .15), Q(o1, ov0, .15), Q(o1, ov1, .15), Q(o0, ov1, .15), t=t, kier=n)
-        for v_ in (ov0, (ov0 + ov1) / 2 - .035, ov1 - .07):
-            S.box(g, MB, Q(o0, v_, .15), t, UP, n, o1 - o0, .07, .07, bez=("-z",))
-        for j in range(kol + 1):
-            S.box(g, MB, Q(o0 + j * (o1 - o0) / kol - (0 if j == 0 else (.07 if j == kol else .035)), ov0, .15), t, UP, n, .07, ov1 - ov0, .07, bez=("-z",))
+        _okno_alu(S, g, Q, t, n, o0, o1, ov0, ov1, kol, ((ov0 + ov1) / 2,), MB)
+    _wnetrze_biura(S, g, Q, t, n, X(252) + .1, X(581) - .1, ov0 - .85, ov1 + .4, .32, db - .35, sciany=((g1[1] + g2[0]) / 2,), pola=(g1, g2))
     S.box(g, MB, Q(X(252), ov0 - .15, 0), t, UP, n, X(581) - X(252), .15, .32, bez=("-z",))
     for h_ in (.12, .55):
         S.rura(g, "balustrada_biala", Q(X(252), ov0 + h_, -.25), Q(X(581), ov0 + h_, -.25), .02, seg=6)
@@ -1217,8 +1328,13 @@ def market_przychodnia(S, g, a, t, n, P, Y0, U, P_obrys=None):
     gu0, gu1, gu2 = X(17), X(120), X(145); gd1 = 7.5; gv = V(320); pv0 = V(570)
     S.box(g, MB, P(gu1, pv0, gd1), t, UP, n, gu2 - gu1, gv - pv0, gd1 + db)
     for (ua_, ub_, va_, vb_) in ((gu0, gu2, .27, pv0), (gu0, gu1, pv0, gv)):
-        S.quad(g, "market_szklo_klatka", Q(ua_, va_), Q(ub_, va_), Q(ub_, vb_), Q(ua_, vb_), t=t, kier=n)
-    S.quad(g, "market_szklo_klatka", P(gu0, .27, F), P(gu0, .27, gd1), P(gu0, gv, gd1), P(gu0, gv, F), kier=-t)        # bok od uliczki
+        S.quad(g, "market_szyba", Q(ua_, va_), Q(ub_, va_), Q(ub_, vb_), Q(ua_, vb_), t=t, kier=n)
+    S.quad(g, "market_szyba", P(gu0, .27, F), P(gu0, .27, gd1), P(gu0, gv, gd1), P(gu0, gv, F), kier=-t)              # bok od uliczki
+    # w środku prawdziwa klatka schodowa (obrys marketu w tym miejscu wycięty: osiedle.market_do_wiezy)
+    S.quad(g, "lastryko", P(gu0, .12, F), P(gu2, .12, F), P(gu2, .12, gd1), P(gu0, .12, gd1), t=t, kier=UP)
+    S.quad(g, "biuro_sciana", P(gu2 - .02, 0, F), P(gu2 - .02, 0, gd1), P(gu2 - .02, gv, gd1), P(gu2 - .02, gv, F), kier=-t)
+    S.quad(g, "market_bialy", P(gu0, gv - .02, F), P(gu1, gv - .02, F), P(gu1, gv - .02, gd1), P(gu0, gv - .02, gd1), t=t, kier=-UP)
+    _klatka_schodowa(S, g, lambda u_, d_, y_: P(u_, y_, d_), gu0 + .12, gu2 - .1, F + .25, gd1 - .25, gv - 1.0)
     S.box(g, "cokol", P(gu0, Y0, gd1), t, UP, n, gu2 - gu0, .27 - Y0, gd1 + db + .02)
     rzedy = np.arange(.27, gv + .01, (gv - .27) / 16)
     for v_ in rzedy:
