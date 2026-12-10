@@ -353,6 +353,11 @@ public static class BraxGymBuild
         }
         animation.clip=animation.GetClip("Idle");animation.Play("Idle");animation.Sample();
         var camera=new GameObject("Player camera").AddComponent<Camera>();camera.tag="MainCamera";camera.fieldOfView=55;camera.nearClipPlane=.1f;camera.farClipPlane=100;camera.allowHDR=false;camera.allowMSAA=true;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.14f,.18f,.20f);camera.gameObject.AddComponent<AudioListener>();
+        // 10.12 (właściciel 21:26–21:42: „całe rysowanie … taką jak jest z Miasta Mistrzów”, „tam bryła uproszczona stoi z daleka, a nie
+        // że nie ma nic jak u ciebie”): zasięg kamery jak w Mieście Mistrzów — ten sam komponent (BraxChampionsZasiegWidzenia, plik
+        // 1:1 z ich gałęzi, 18 km). Od 7.12 R1 miał tylko liczby z BraxGrafika (220 / 420 / 700 na telefonie), bez tego komponentu:
+        // kopie z daleka kwadratów stały, ale kamera ich nie rysowała — za zasięgiem była pustka.
+        if(fullCity&&!osiedle)camera.gameObject.AddComponent<BraxChampionsZasiegWidzenia>();
         RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.68f,.70f,.72f);RenderSettings.ambientEquatorColor=new Color(.43f,.44f,.44f);RenderSettings.ambientGroundColor=new Color(.25f,.23f,.20f);RenderSettings.fog=false;
         var light=new GameObject("Soft neutral light for moving character").AddComponent<Light>();light.type=LightType.Directional;light.color=new Color(1,.96f,.9f);light.intensity=.75f;light.transform.rotation=Quaternion.Euler(55,-25,0);light.shadows=LightShadows.None;
         // 9.11 (zasada 1 D, właściciel: „ma być jak najlepsza jakość… nawet na średnim cieni nie ma”): to światło jest SŁOŃCEM

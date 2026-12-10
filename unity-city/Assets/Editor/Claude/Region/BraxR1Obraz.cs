@@ -60,6 +60,14 @@ public static class BraxR1Obraz
         {
             QualitySettings.SetQualityLevel(q, false);
             if (QualitySettings.antiAliasing < 4) { QualitySettings.antiAliasing = 4; msaaPoziomy++; }
+            // 10.12 (właściciel: ustawienia rysowania 1:1 z Miasta Mistrzów): te same liczby co BraxChampionsBuild na KAŻDYM poziomie
+            // jakości — dociąganie tekstur z pulą 768 MB, najwyżej 2 poziomy w dół, dla wszystkich kamer; lodBias 2 na starcie
+            // (tryb grafiki ustawia potem swój, jak u nich). Do 10.12 R1 włączał dociąganie sam w BraxGrafika (640 / 1024 MB).
+            QualitySettings.streamingMipmapsActive = true;
+            QualitySettings.lodBias = 2f;
+            QualitySettings.streamingMipmapsMemoryBudget = 768;
+            QualitySettings.streamingMipmapsMaxLevelReduction = 2;
+            QualitySettings.streamingMipmapsAddAllCameras = true;
             msaaOpis.Add(QualitySettings.names[q] + " " + QualitySettings.antiAliasing + "×");
         }
         QualitySettings.SetQualityLevel(poziomBylo, false);
