@@ -396,6 +396,35 @@ public sealed class BraxVessel : MonoBehaviour
     // skuter — wysoki dwusuw, motorówka — V8 niżej, jacht — diesel z dudnieniem; ton i głośność rosną z prędkością.
     // Gra, gdy ktoś płynie; łódź zacumowana — cicho. Pętla 2 s (całe okresy tonu + przenikanie końców).
     AudioSource silnikA;
+    // 10.12 (owner 9.12 21:31: "I daje im takie zajebiste dźwięki, nie? Pod te konie. Każda inne"): a motorboat with its own
+    // engine - three loops synthesised for its card (silniki_lodzi.py: idle, cruise, full; twin engines), crossfaded and
+    // pitched with the speed; without them the old synthesised tone by its label
+    public AudioClip silnikBieg, silnikSredni, silnikPelny;
+    AudioSource[] silnikiW;
+    void DzwiekWlasny(bool plynie)
+    {
+        if (silnikiW == null)
+        {
+            silnikiW = new AudioSource[3]; var klipy = new[] { silnikBieg, silnikSredni, silnikPelny };
+            for (int i = 0; i < 3; i++)
+            {
+                var a = gameObject.AddComponent<AudioSource>(); a.clip = klipy[i]; a.loop = true; a.spatialBlend = 1f; a.playOnAwake = false;
+                a.rolloffMode = AudioRolloffMode.Logarithmic; a.minDistance = 5f; a.maxDistance = 160f; a.dopplerLevel = .3f; a.priority = 90;
+                a.timeSamples = (i * 3917) % Mathf.Max(1, klipy[i].samples);           // (the loops not in step)
+                silnikiW[i] = a;
+            }
+        }
+        if (!plynie) { foreach (var a in silnikiW) if (a.isPlaying) a.Pause(); return; }
+        float v = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(.1f, maxSpeed));
+        // idle -> cruise over the first 30 %, cruise -> full to 70 %, then full revving up; equal-power crossfades
+        float a1 = Mathf.Clamp01(v / .3f), a2 = Mathf.Clamp01((v - .3f) / .4f);
+        float wB = Mathf.Cos(a1 * Mathf.PI * .5f), wS = Mathf.Sin(a1 * Mathf.PI * .5f) * Mathf.Cos(a2 * Mathf.PI * .5f), wP = Mathf.Sin(a2 * Mathf.PI * .5f);
+        float glos = Mathf.Lerp(.45f, 1f, v);
+        silnikiW[0].volume = glos * wB; silnikiW[0].pitch = Mathf.Lerp(1f, 1.35f, a1);
+        silnikiW[1].volume = glos * wS; silnikiW[1].pitch = Mathf.Lerp(.8f, 1.25f, Mathf.Clamp01(v / .7f));
+        silnikiW[2].volume = glos * wP; silnikiW[2].pitch = Mathf.Lerp(.82f, 1.15f, Mathf.Clamp01((v - .3f) / .7f));
+        foreach (var a in silnikiW) if (!a.isPlaying) a.Play();
+    }
     static readonly System.Collections.Generic.Dictionary<string, AudioClip> klipySilnika = new System.Collections.Generic.Dictionary<string, AudioClip>();
     static AudioClip KlipSilnika(string typ)
     {
@@ -418,6 +447,7 @@ public sealed class BraxVessel : MonoBehaviour
     void DzwiekSilnika()
     {
         bool plynie = rider || Mathf.Abs(speed) > .3f;
+        if (silnikBieg && silnikSredni && silnikPelny) { DzwiekWlasny(plynie); return; }
         if (!plynie) { if (silnikA && silnikA.isPlaying) silnikA.Pause(); return; }
         if (!silnikA)
         {

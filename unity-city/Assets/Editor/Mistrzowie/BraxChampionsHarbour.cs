@@ -214,6 +214,7 @@ public static class BraxChampionsHarbour
     {
         int i=Miejsce(bay.id);
         v.maxSpeed=PredkoscGry(i);v.accel=v.maxSpeed/BraxChampionsMotorowkiKarty.Karty[i].doMax;          // (its label stays "MOTORÓWKA": BraxVessel seats the helm by it)
+        BraxChampionsSilnikiLodzi.Ustaw(v,i);                                     // 10.12 its own engine for its card ("Każda inne")
         KartyUstawione++;
     }
     public static int MotorowkiRivy,KartyUstawione,NumeryNaBurtach;
@@ -1211,7 +1212,7 @@ public static class BraxChampionsHarbour
             throw new InvalidOperationException("Owner-approved port berth counts changed");
 
         Materials();SignsPlaced=SignsMissing=0;signs=null;signMeshes.Clear();
-        LiveriesApplied=YachtNamesBuilt=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
+        LiveriesApplied=YachtNamesBuilt=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;BraxChampionsSilnikiLodzi.Ustawione=BraxChampionsSilnikiLodzi.Brak=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
         var sources=new Dictionary<string,GameObject>();
         PrepareOriginalLibrary(sources);
         var root=new GameObject("MIASTO MISTRZÓW | PORT 10.11 | 15 yachts | 10 motorboats | 10 jetskis | ferry berth | the owner's ships B (W01) and C (W02)").transform;
@@ -1253,7 +1254,7 @@ public static class BraxChampionsHarbour
             +" yachtLiveries="+LiveriesApplied+"/15 yachtNames3D="+YachtNamesBuilt
             +" cruiseShipB="+CruiseShips+" cruiseNames3D="+CruiseNames+" sunDeckLoungers="+CruiseLoungers+" linerC="+LinersPlaced
             +" motorboats: rivaRepainted="+MotorowkiRivy+" rivaBraxhorn="+RivaZnakiZmienione+" rivaFlagsWaving="+RivaFlagi+" cards="+KartyUstawione+"/10 hullNumbers="+NumeryNaBurtach+"/20"
-            +" ownerNew="+Motorowki02+"/7 missing="+Motorowki02Brak+" screws="+Sruby02+"/14 braxhorn="+Znaki02+"/14 flags="+Flagi02+"/7 lod1="+Lody02+"/7");
+            +" engines="+BraxChampionsSilnikiLodzi.Ustawione+"/10 ownerNew="+Motorowki02+"/7 missing="+Motorowki02Brak+" screws="+Sruby02+"/14 braxhorn="+Znaki02+"/14 flags="+Flagi02+"/7 lod1="+Lody02+"/7");
         return placed;
     }
 }
