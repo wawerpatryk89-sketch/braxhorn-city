@@ -943,6 +943,7 @@ jobs:
           WORLD_BEFORE: ${{ runner.temp }}/mistrzowie-przed.txt
         run: |
           sudo chown -R "$(id -u):$(id -g)" unity-city/Assets unity-city/ProjectSettings unity-city/mistrzowie-czesc-1.json
+          [ -e unity-city/mistrzowie-postep.json ] && sudo chown "$(id -u):$(id -g)" unity-city/mistrzowie-postep.json
           df -h /
           bash unity-tools/mistrzowie/world_store.sh save unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
           echo "### Część 1 zapisana przed częścią 2 (klucz ${{ steps.swiat_klucz.outputs.klucz }}). Jeśli część 2 padnie, następny przebieg tego commitu robi tylko część 2." >> "$GITHUB_STEP_SUMMARY"
@@ -1030,7 +1031,12 @@ jobs:
           WORLD_START: ${{ runner.temp }}/mistrzowie-start.marker
           WORLD_BEFORE: ${{ runner.temp }}/mistrzowie-przed.txt
         run: |
-          sudo chown -R "$(id -u):$(id -g)" unity-city/Assets unity-city/ProjectSettings unity-city/mistrzowie-swiat-gotowy.txt
+          # 10.12 16:55: a partial world has no mistrzowie-swiat-gotowy.txt - chown on the missing file failed this step
+          # before the save (a part 2 cut off would have saved nothing); only the files that exist
+          for f in unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-czesc-1.json unity-city/mistrzowie-postep.json; do
+            [ -e "$f" ] && sudo chown "$(id -u):$(id -g)" "$f"
+          done
+          sudo chown -R "$(id -u):$(id -g)" unity-city/Assets unity-city/ProjectSettings
           df -h /
           bash unity-tools/mistrzowie/world_store.sh save unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
           echo "### Etap 1 z 2: świat zapisany (klucz ${{ steps.swiat_klucz.outputs.klucz }}). Następny przebieg tego commitu robi tylko APK." >> "$GITHUB_STEP_SUMMARY"

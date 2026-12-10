@@ -41,6 +41,12 @@ class SwiatCzesciowy(unittest.TestCase):
         self.assertIn("continue-on-error: true", krok)                     # a failed save never stops part 2
         self.assertIn('bash unity-tools/mistrzowie/world_store.sh save unity-city "${{ steps.swiat_klucz.outputs.klucz }}"', krok)
 
+    def test_zapis_koncowy_bez_znacznika_gotowego_swiata(self):
+        # a partial world has no mistrzowie-swiat-gotowy.txt: chown on the missing file failed the step before the save
+        i = WF.index("id: world_save\n"); krok = WF[i:WF.index("- name:", i)]
+        self.assertNotIn("unity-city/ProjectSettings unity-city/mistrzowie-swiat-gotowy.txt", krok)
+        self.assertIn('[ -e "$f" ] && sudo chown "$(id -u):$(id -g)" "$f"', krok)
+
 
 if __name__ == "__main__":
     unittest.main()
