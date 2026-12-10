@@ -182,11 +182,15 @@ public static class BraxChampionsHarbour
     // śmietnik") removed with their pack and tool. 23:12-23:16 his two new models made with GPT ("Tekstury dodaj, nie? ...
     // Śmigło, żeby się ruszało"; "popraw, tekstury daj"): the racer (sterndrives) and the Apex X12 catamaran, each in two
     // colours (22:12 "zrobić z niej dwie, pomalować na inny kolor") - unity-tools/mistrzowie/motorowki/motorowki_02.py, the
-    // encrypted pack braxhorn-sklep-motorowki-02 -> motorowki_02 (PlaceMotorowka02); berths 08-10 wait for his next ones
+    // encrypted pack braxhorn-sklep-motorowki-02 -> motorowki_02 (PlaceMotorowka02). 22:31-22:32 (his speed_boat_05 and
+    // fast_boat_13 from Sketchfab, agt14032013, CC BY 4.0: "pokombinuj coś z tych, pomaluj ... daj napisy nasze ... te
+    // chorągiewki powiewne"): the two classic runabouts in mahogany (their photographed textures replaced by Poly Haven's),
+    // their own twin screws turning, on berths 08-10 (the speedster twice: in mahogany, and dark with a white boot top and red
+    // seats - 10.12 the GT's red seats alone did not tell two boats apart in the photograph)
     public static readonly (string model,string wariant)[] Motorowki=
     {
         ("riva","mahon"),("riva","heban"),("riva","jasna"),("racer","czerwony"),("racer","czarny"),
-        ("apex","kobalt"),("apex","pomarancz"),("riva","mahon"),("riva","heban"),("riva","jasna"),
+        ("apex","kobalt"),("apex","pomarancz"),("speedster","mahon"),("gt","heban"),("speedster","heban"),
     };
     public const string PaczkaMotorowek="motorowki_02";
     // the second colour of each: his material (by its name) -> its new colour; the lacquer's gloss, the leather's grain stay
@@ -194,6 +198,7 @@ public static class BraxChampionsHarbour
     {
         {"racer_czarny",new Dictionary<string,Color>{{"Crimson lacquer",new Color(.03f,.03f,.035f)},{"Crimson highlight",new Color(.80f,.60f,.25f)},{"Red stitching",new Color(.80f,.60f,.25f)}}},
         {"apex_pomarancz",new Dictionary<string,Color>{{"Electric cobalt",new Color(1f,.40f,.04f)},{"Ice blue accent",new Color(1f,.74f,.30f)},{"Lower hull navy",new Color(.06f,.06f,.07f)}}},
+        {"speedster_heban",new Dictionary<string,Color>{{"Hull mahogany",new Color(.42f,.28f,.22f)},{"Deck mahogany",new Color(.42f,.28f,.22f)},{"Boot top lacquer",new Color(.92f,.92f,.90f)},{"Seat leather",new Color(.62f,.06f,.06f)}}},
     };
     // the marks in dark graphite where steel would vanish on a light hull (checked 10.12 on the photographs: 06 on the pale
     // cobalt barely read)
@@ -220,11 +225,11 @@ public static class BraxChampionsHarbour
         return Motorowki[((nr%Motorowki.Length)+Motorowki.Length)%Motorowki.Length];
     }
 
-    [Serializable] sealed class Znak02 { public string nazwa; public float[] p,n; public float h; }
-    [Serializable] sealed class Profil02 { public float dlugosc,szerokosc,wysokosc,wieniec,dno; public float[] piasta,biodra,rufa; public string[] sruby; public Znak02[] znaki; }
+    [Serializable] sealed class Znak02 { public string nazwa; public float[] p,n; public float h,cap; }
+    [Serializable] sealed class Profil02 { public float dlugosc,szerokosc,wysokosc,wieniec,dno,zanurzenie; public float[] piasta,biodra,rufa; public string[] sruby; public Znak02[] znaki; }
 
     /// <summary>One of the owner's new motorboats at a berth (the pack motorowki_02: glTF metres, bow +z, keel on y 0; glTFast
-    /// mirrors x): in its colour, its hull's bottom (the drives apart) 0.50 m under the waterline, its hull solid (a kinematic
+    /// mirrors x): in its colour, its hull's bottom (the drives apart) its draft under the waterline, its hull solid (a kinematic
     /// body: it moves with the helm), the driver's hips on his cushion and the hands on the wheel's rim at 10 and 2 (on the wheel:
     /// they turn with it), the wheel turning with the helm, the screws with the speed, BRAXHORN and the berth's number on both
     /// its sides, the waving BRAXHORN flag on a staff at its stern, its card, its far LOD. False when his pack is not in this
@@ -256,7 +261,8 @@ public static class BraxChampionsHarbour
             r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;
         }
         var b=BraxRegion.Bounds(mdl);
-        mdl.transform.position+=new Vector3(centre.x-b.center.x,centre.y-(b.min.y+(prof.dno+.50f)*K),centre.z-b.center.z);
+        float zanurzenie=prof.zanurzenie>.05f?prof.zanurzenie:.50f;                // a third of its hull's depth (motorowki_02.py)
+        mdl.transform.position+=new Vector3(centre.x-b.center.x,centre.y-(b.min.y+(prof.dno+zanurzenie)*K),centre.z-b.center.z);
         Vector3 Lok(float[] p)=>root.InverseTransformPoint(mdl.transform.TransformPoint(new Vector3(-p[0],p[1],p[2])));
         Vector3 Kier(float[] n)=>root.InverseTransformDirection(mdl.transform.TransformDirection(new Vector3(-n[0],n[1],n[2]))).normalized;
         // the hull solid (its own meshes; the drives, the wheel and the screws apart)
@@ -273,7 +279,7 @@ public static class BraxChampionsHarbour
         {
             if(z==null||z.p==null||z.p.Length!=3||z.n==null||z.n.Length!=3||string.IsNullOrEmpty(z.nazwa))continue;
             bool napis=z.nazwa.StartsWith("napis",StringComparison.Ordinal);
-            float cap=Mathf.Min(napis?.20f:.30f,z.h*.42f);
+            float cap=z.cap>0f?z.cap:Mathf.Min(napis?.20f:.30f,z.h*.42f);              // (the profile's: small on the speedster)
             FaceText(root,model+": "+(napis?"BRAXHORN":"numer "+nr)+" na burcie ("+z.nazwa+")",napis?"BRAXHORN":nr,Lok(z.p),Kier(z.n),
                      cap,napis?prof.dlugosc*.24f:.62f,ciemne?Graphite:Steel,ciemne?Steel:Graphite,K,.014f,.006f);
             if(napis)Znaki02++;else NumeryNaBurtach++;
@@ -1247,7 +1253,7 @@ public static class BraxChampionsHarbour
             +" yachtLiveries="+LiveriesApplied+"/15 yachtNames3D="+YachtNamesBuilt
             +" cruiseShipB="+CruiseShips+" cruiseNames3D="+CruiseNames+" sunDeckLoungers="+CruiseLoungers+" linerC="+LinersPlaced
             +" motorboats: rivaRepainted="+MotorowkiRivy+" rivaBraxhorn="+RivaZnakiZmienione+" rivaFlagsWaving="+RivaFlagi+" cards="+KartyUstawione+"/10 hullNumbers="+NumeryNaBurtach+"/20"
-            +" ownerGpt="+Motorowki02+"/4 missing="+Motorowki02Brak+" screws="+Sruby02+"/8 braxhorn="+Znaki02+"/8 flags="+Flagi02+"/4 lod1="+Lody02+"/4");
+            +" ownerNew="+Motorowki02+"/7 missing="+Motorowki02Brak+" screws="+Sruby02+"/14 braxhorn="+Znaki02+"/14 flags="+Flagi02+"/7 lod1="+Lody02+"/7");
         return placed;
     }
 }

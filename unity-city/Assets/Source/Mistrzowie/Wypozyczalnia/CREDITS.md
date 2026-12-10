@@ -17,5 +17,19 @@ trzech motorówkach, jak w marinie (19:47 „zrób Braxhorn ... nie żadnej ten.
 zdjęte obce napisy modelu (chromowany podpis na pawęży, napisy na burtach, desce i materacu) i obca flaga na rufie; w ich
 miejscu napis BRAXHORN w polerowanej stali (Montserrat SemiBold, SIL OFL) i powiewająca bandera BRAXHORN (`../Flagi`).
 
-Łodzie Tripo właściciela (SPORT, LUXURY, FUTURA) zdjęte z mariny 9.12 21:35 („do wyjebania”) - bez zdjęć; jego nowe modele dołączą
-z własnymi zdjęciami w zaszyfrowanej paczce.
+Łodzie Tripo właściciela (SPORT, LUXURY, FUTURA) zdjęte z mariny 9.12 21:35 („do wyjebania”) - bez zdjęć.
+
+Nowe łodzie mariny (miejsca 04-10) i ich zdjęcia są tylko w zaszyfrowanej paczce `braxhorn-sklep-motorowki-02`
+(`unity-tools/mistrzowie/motorowki/motorowki_02.py`, zdjęcia: `obrazy_lodzi.py --motorowki02 --zdjecia`):
+
+| Zdjęcia | Model | Skąd | Autor | Licencja |
+|---|---|---|---|---|
+| racer_czerwony.jpg, racer_czarny.jpg | Braxhorn_Crimson_Racer_v2.glb | model właściciela (9.12 23:12) | właściciel | jego |
+| apex_kobalt.jpg, apex_pomarancz.jpg | Braxhorn_Apex_X12.glb | model właściciela (9.12 23:16) | właściciel | jego |
+| speedster_mahon.jpg, speedster_heban.jpg | Speed Boat 05 | https://sketchfab.com/3d-models/speed-boat-05-4642235bd4b94480a1cd797484fb879a | agt14032013 | CC BY 4.0 |
+| gt_heban.jpg | Fast Boat 13 | https://sketchfab.com/3d-models/fast-boat-13-103ea93e5f6f4d8b95af626c08e60421 | agt14032013 | CC BY 4.0 |
+
+Zmiany w Speed Boat 05 i Fast Boat 13: wszystkie ich tekstury-zdjęcia (sęczna sosna, siedziska jak beton, szczotkowana stal)
+zastąpione mapami Poly Haven (CC0: smoked_walnut_veneer, lacquered_cherry_wood, teak_veneer, leather_white) albo gładkim
+wykończeniem; siatki uproszczone do 8 %; ich śruby i koło sterowe na własnych węzłach (kręcą się w grze); napis BRAXHORN,
+numer miejsca i bandera BRAXHORN; dziób +z, metry, stępka na y = 0. Czcionka napisów: Montserrat SemiBold (SIL OFL).

@@ -93,7 +93,7 @@ class Karty(unittest.TestCase):
         harb = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
         mot = harb[harb.index("Motorowki=\n"):harb.index("};", harb.index("Motorowki=\n"))]
         pary = re.findall(r'\("(\w+)","(\w+)"\)', mot)
-        nazwy = {"riva": "KLASYK", "racer": "RACER", "apex": "APEX X12"}
+        nazwy = {"riva": "KLASYK", "racer": "RACER", "apex": "APEX X12", "speedster": "SPEEDSTER", "gt": "GRAN TURISMO"}
         for (model, _), (nazwa, *_) in zip(pary, karty):
             self.assertTrue(nazwa.startswith(nazwy[model]), (model, nazwa))                         # the card fits its berth's boat
         self.assertIn("v.maxSpeed=PredkoscGry(i);v.accel=v.maxSpeed/BraxChampionsMotorowkiKarty.Karty[i].doMax;", harb)
@@ -117,7 +117,7 @@ class Karty(unittest.TestCase):
         start = WY.index("Lodzie =\n"); blok = WY[start:WY.index("};", start)]
         import re
         miejsca = [int(x) for x in re.findall(r'\("\w+", (-?\d+),', blok)]
-        self.assertEqual(miejsca, [0, 1, 2, 3, 4, 5, 6, -1, -1])                                  # 23:16 his four in their numbers
+        self.assertEqual(miejsca, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, -1, -1])                         # every berth's boat in its number
         self.assertIn('BraxChampionsLetters3D.Text(m, passe, rama, osiagi, new Vector3(x, y0 - .205f, z), 90f, .042f,', WY)
 
 
@@ -135,7 +135,7 @@ class Oferty(unittest.TestCase):
         # 18:13-18:14 "obrazki ... na ścianach, jakie mamy łodzie i motorówki. Jachty"; 18:38 "porobić zdjęcia ... Każdego"
         start = WY.index("public static readonly (string plik, int miejsce, string podpis, bool wlasciciela)[] Lodzie =")
         blok = WY[start:WY.index("};", start)]
-        self.assertEqual(blok.count("true)"), 4); self.assertEqual(blok.count("false)"), 5)         # his four: only encrypted
+        self.assertEqual(blok.count("true)"), 7); self.assertEqual(blok.count("false)"), 5)         # his seven: only encrypted
         self.assertIn('public const string ObrazyWlasciciela = "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/";', WY)
         self.assertIn("ObrazyLodzi(m, graf, zloto, biel);", WY)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MARINA_WYPOZYCZALNIA_OBRAZ: brak "', WY)

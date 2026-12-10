@@ -45,6 +45,136 @@ GOLE = (                                                                  # (par
 LAKIER = ("lacquer", "hull", "graphite", "cobalt", "white", "accent", "highlight", "navy")
 
 
+# 22:31-22:32 (owner, speed_boat_05.glb and fast_boat_13.glb: "nie wiem, pokombinuj coś z tych, pomaluj jeszcze coś, daj
+# napisy nasze ... te chorągiewki powiewne"): two Sketchfab runabouts by agt14032013 (CC BY 4.0), checked close up 10.12 -
+# clean hulls, twin inboard screws and a rudder of their own, one helm seat; their textures were photographs (knotted pine
+# on the hull, seats looking like concrete, brushed-steel pictures): every one replaced (Poly Haven, or a plain finish),
+# their dense meshes (0.55-0.61 M triangles) brought down for the phone, their own screws (loose parts of the chrome mesh by
+# the stern) and their wheel put on BX_Sruba_L/P and BX_Kierownica. (source material) -> (new name, Poly Haven slug or None,
+# tile m, roughness, metallic, tint / colour)
+MAHON = (.80, .40, .24)
+SZKLO = ("Windscreen glass", None, 0, .05, 0., (.32, .38, .44))         # (10.12: lighter it read as white plastic)
+CHROM = ("Chrome alloy", None, 0, .16, 1., (.86, .87, .89))
+CZARNY = ("Black alloy", None, 0, .3, .9, (.05, .05, .06))
+KONFIG = {
+    "speedster": dict(
+        mats={"acmat_3": ("Hull mahogany", "smoked_walnut_veneer", 1.4, .2, 0., MAHON),
+              "acmat_9": ("Deck mahogany", "smoked_walnut_veneer", 1.4, .2, 0., MAHON),
+              "acmat_4": ("Seat leather", "leather_white", .55, .5, 0., (.86, .82, .72)),
+              "acmat_14": ("Wheel leather", "leather_white", .3, .45, 0., (.16, .16, .17)),
+              "acmat_10": ("Floor teak", "teak_veneer", 1.2, .6, 0., None),
+              "acmat_6": ("Boot top lacquer", None, 0, .16, .1, (.42, .03, .05)),
+              "acmat_12": SZKLO, "acmat_1": CHROM, "acmat_2": CHROM,
+              "acmat_0": CZARNY, "acmat_13": CZARNY, "acmat_15": CZARNY, "acmat_16": CZARNY, "acmat_17": CZARNY,
+              "acmat_7": ("Switch blue", None, 0, .3, .5, (.1, .45, .6)), "acmat_11": ("Plate white", None, 0, .4, 0., (.9, .9, .9))},
+        ster=("Object_6", "Object_7"), znaki_male=True),
+    "gt": dict(
+        mats={"acmat_1": ("Hull dark mahogany", "lacquered_cherry_wood", 1.4, .18, 0., None),
+              "acmat_6": ("Platform teak", "teak_veneer", 1.2, .6, 0., None),
+              "acmat_5": ("Seat leather", "leather_white", .55, .5, 0., (.86, .82, .72)),
+              "acmat_11": ("Wheel mahogany", "smoked_walnut_veneer", .4, .25, 0., MAHON),
+              "acmat_10": SZKLO, "acmat_0": CHROM, "acmat_2": CHROM, "acmat_7": CZARNY,
+              "acmat_3": ("Lamp red", None, 0, .3, 0., (.7, .05, .05)), "acmat_8": ("Switch blue", None, 0, .3, .5, (.1, .3, .7))},
+        ster=("Object_3",)),
+}
+
+
+def zamien_material(m, spec):
+    """his photograph texture out: a Poly Haven map (its tile size returned) or a plain finish (None)"""
+    nazwa, slug, tile, rough, metal, kolor = spec
+    nt = m.node_tree; b = nt.nodes.get("Principled BSDF")
+    for n in [n for n in nt.nodes if n.type == "TEX_IMAGE"]:
+        nt.nodes.remove(n)
+    m.name = nazwa
+    b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
+    b.inputs["Base Color"].default_value = (*(kolor or (1, 1, 1)), 1)
+    if nazwa == SZKLO[0]:
+        b.inputs["Alpha"].default_value = .28; m.blend_method = "BLEND"
+    if not slug:
+        return None
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = obraz(slug, "diff")
+    if kolor:
+        mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1
+        nt.links.new(t.outputs["Color"], mix.inputs[6]); mix.inputs[7].default_value = (*kolor, 1)
+        nt.links.new(mix.outputs[2], b.inputs["Base Color"])
+    else:
+        nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = obraz(slug, "nor")
+    nm = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(tn.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    return tile
+
+
+def wydziel_sruby(material):
+    """his own screws: loose parts of the meshes in `material` (merged first at 0.2 mm), near the stern and low, grouped
+    within 0.25 m, each group a disc (its thinnest axis the shaft's); one per side, its own object"""
+    lo, hi = bb(meshe()); L = hi.y - lo.y; H = hi.z - lo.z
+    grupy = []
+    for x in [x for x in meshe() if any(m and m.name == material for m in x.data.materials)]:
+        me = x.data; n = len(me.vertices)
+        co = np.empty(n * 3); me.vertices.foreach_get("co", co); co = co.reshape(n, 3)
+        ev = np.empty(len(me.edges) * 2, dtype=np.int64); me.edges.foreach_get("vertices", ev); ev = ev.reshape(-1, 2)
+        rodzic = np.arange(n)
+        def korz(a):
+            while rodzic[a] != a:
+                rodzic[a] = rodzic[rodzic[a]]; a = rodzic[a]
+            return a
+        for a, b in ev:
+            ra, rb = korz(a), korz(b)
+            if ra != rb:
+                rodzic[ra] = rb
+        k = np.array([korz(i) for i in range(n)])
+        wyspy = []
+        for r in np.unique(k):
+            idx = np.where(k == r)[0]; c = co[idx].mean(0)
+            if c[1] > hi.y - .3 * L and c[2] < lo.z + .45 * H and np.ptp(co[idx], 0).max() < .6:
+                wyspy.append((idx, c))
+        while wyspy:                                                      # the islands of one screw: within 0.25 m
+            idx, c = wyspy.pop(0); razem = [idx]
+            for w in list(wyspy):
+                if np.linalg.norm(w[1] - c) < .25:
+                    razem.append(w[0]); wyspy.remove(w)
+            idx = np.concatenate(razem); pts = co[idx]; c = pts.mean(0)
+            if len(idx) < 40 or not (.08 < np.ptp(pts, 0).max() < .6):
+                continue
+            _, sv, vt = np.linalg.svd(pts - c, full_matrices=False)
+            if sv[2] < .55 * sv[1] and sv[1] > .5 * sv[0]:                   # a disc, not the shaft or the rudder
+                grupy.append((x, idx, Vector(c), Vector(vt[2])))
+    wynik = {}
+    wybrane = {}
+    for strona, znak in (("L", 1), ("P", -1)):                           # Blender +x = glTF +x = port
+        kand = [g for g in grupy if znak * g[2].x > .05]
+        if kand:
+            wybrane[strona] = max(kand, key=lambda g: g[2].y)              # the aft-most on its side
+            x, idx = wybrane[strona][:2]                                  # (marked by a vertex group: the first separation
+            x.vertex_groups.new(name="BX_" + strona).add(idx.tolist(), 1., "REPLACE")   # renumbers the mesh - 10.12 the
+    for strona, (x, idx, c, n) in wybrane.items():                        # GT's second screw took its whole chrome mesh)
+        bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = x; x.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="DESELECT")
+        x.vertex_groups.active_index = x.vertex_groups["BX_" + strona].index
+        bpy.ops.object.vertex_group_select()
+        bpy.ops.mesh.separate(type="SELECTED"); bpy.ops.object.mode_set(mode="OBJECT")
+        nowy = [o for o in bpy.context.selected_objects if o is not x][0]
+        nowy.name = "BX_Sruba_%s_lopaty" % strona
+        for g in list(nowy.vertex_groups):
+            nowy.vertex_groups.remove(g)
+        # the hub on the screw's own axis: the middle of its extent across the shaft (a bit of shaft in the group moved the mean)
+        v = np.array([tuple(nowy.matrix_world @ w.co) for w in nowy.data.vertices]); nn = np.array(n)
+        q = v - np.outer((v - np.array(c)) @ nn, nn)                      # onto the disc's plane through c
+        u = np.cross(nn, [0, 0, 1.]); u /= np.linalg.norm(u); w_ = np.cross(nn, u)
+        su, sw = (q - np.array(c)) @ u, (q - np.array(c)) @ w_
+        c = Vector(np.array(c) + u * (su.max() + su.min()) / 2 + w_ * (sw.max() + sw.min()) / 2)
+        if n.y > 0:
+            n = -n
+        Y = -n; Z = (Vector((0, 0, 1)) - Vector((0, 0, 1)).dot(Y) * Y).normalized(); X = Y.cross(Z)
+        e = bpy.data.objects.new("BX_Sruba_" + strona, None); bpy.context.scene.collection.objects.link(e)
+        e.matrix_world = Matrix.Translation(c) @ Matrix((X, Y, Z)).transposed().to_4x4()   # glTF +z (Blender -Y) along the shaft
+        bpy.context.view_layer.update()
+        mw = nowy.matrix_world.copy(); nowy.parent = e; nowy.matrix_world = mw
+        wynik[strona] = e
+    print("MOTOROWKA_02 sruby wlasne:", sorted(wynik), "z", len(grupy), "tarcz", flush=True)
+    return wynik
+
+
 def DWUSTRONNE(glb):
     """the source's materials (most of them) marked double-sided in its glTF JSON"""
     import struct
@@ -144,7 +274,8 @@ def uv_pudelko(o, tile):
     for f in bm.faces:
         n = (mw.to_3x3() @ f.normal); ax = max(range(3), key=lambda i: abs(n[i]))
         for l in f.loops:
-            p = mw @ l.vert.co; a, b = [p[i] for i in range(3) if i != ax]
+            p = mw @ l.vert.co
+            a, b = (p.y, p.x) if ax == 2 else (p.y, p.z) if ax == 0 else (p.x, p.z)   # the grain along the boat's length
             l[uv].uv = (a / tile, b / tile)
     bm.to_mesh(me); bm.free()
 
@@ -199,16 +330,19 @@ def przygotuj(key, glb, out):
         bpy.data.objects.remove(x)
     bpy.context.view_layer.update()
     # the bow: the end whose top is narrower (a pointed bow, a broad transom); turned to -y (glTF +z)
-    lo, hi = bb(meshe()); L = hi.y - lo.y
+    korzen = bpy.data.objects.new(key, None); bpy.context.scene.collection.objects.link(korzen)
+    for x in meshe():
+        x.parent = korzen
+    lo, hi = bb(meshe())
+    if hi.x - lo.x > hi.y - lo.y:                                         # (a model long along x: its length onto y)
+        korzen.rotation_euler.z = math.pi / 2; bpy.context.view_layer.update(); lo, hi = bb(meshe())
+    L = hi.y - lo.y
     pts = [x.matrix_world @ v.co for x in meshe() for v in x.data.vertices]
     def szer(znak):
         sel = [p.x for p in pts if znak * (p.y - (lo.y + hi.y) / 2) > L * .38 and p.z > lo.z + (hi.z - lo.z) * .35]
         return (max(sel) - min(sel)) if sel else 0
-    korzen = bpy.data.objects.new(key, None); bpy.context.scene.collection.objects.link(korzen)
-    for x in meshe():
-        x.parent = korzen
     if szer(1) < szer(-1):                                                # the bow at +y: turned round
-        korzen.rotation_euler.z = math.pi
+        korzen.rotation_euler.z += math.pi
     bpy.context.view_layer.update()
     lo, hi = bb(meshe()); s = min(1., DLUGOSC_MAX / (hi.y - lo.y)); korzen.scale = (s, s, s); bpy.context.view_layer.update()
     lo, hi = bb(meshe()); korzen.location -= Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z)); bpy.context.view_layer.update()
@@ -225,13 +359,42 @@ def przygotuj(key, glb, out):
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             bm.to_mesh(x.data); bm.free()
         obroc_niewidoczne()
+    kon = KONFIG.get(key)
+    sruby_wlasne = {}
+    if kon:
+        # the Sketchfab runabouts: merged at 0.2 mm, their own screws apart, their dense meshes down to 8 % (at least 1500)
+        for x in meshe():
+            bm = bmesh.new(); bm.from_mesh(x.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0002)
+            bm.to_mesh(x.data); bm.free()
+        chrom = [m for m in bpy.data.materials if m.name in kon["mats"] and kon["mats"][m.name] is CHROM]
+        for m in chrom:
+            sruby_wlasne.update(wydziel_sruby(m.name))
+        for x in meshe():
+            n = len(x.data.polygons)
+            if n > 3000 and not (x.parent and x.parent.name.startswith("BX_")):
+                d = x.modifiers.new("lzej", "DECIMATE"); d.ratio = max(1500, n * .08) / n
+                bpy.context.view_layer.objects.active = x; bpy.ops.object.modifier_apply(modifier="lzej")
+        for x in meshe():                                                 # named by their material (the hull's "hull...")
+            if x.name.startswith("Object_") and x.data.materials and x.data.materials[0]:
+                spec = kon["mats"].get(x.data.materials[0].name)
+                if spec:
+                    x["zrodlo"] = x.name; x.name = spec[0].replace(" ", "_") + "_" + x.name
     # the materials and the UVs
-    kafle = {m.name: ustaw_material(m) for m in bpy.data.materials if m.node_tree}
-    for x in meshe():
-        t = [kafle.get(m.name) for m in x.data.materials if m]
-        t = [v for v in t if v]
-        if t and not x.data.uv_layers:                                    # his own UVs (where he made them) kept
-            uv_pudelko(x, min(t))
+    if kon:
+        kafle = {m.name: zamien_material(m, kon["mats"][m.name]) for m in list(bpy.data.materials) if m.node_tree and m.name in kon["mats"]}
+        kafle = {m.name: t for m in bpy.data.materials for k, t in kafle.items() if m.name == kon["mats"][k][0]}
+        for x in meshe():
+            t = [kafle.get(m.name) for m in x.data.materials if m]
+            t = [v for v in t if v]
+            if t:                                                         # his UVs fitted his photographs: ours in metres
+                uv_pudelko(x, min(t))
+    else:
+        kafle = {m.name: ustaw_material(m) for m in bpy.data.materials if m.node_tree}
+        for x in meshe():
+            t = [kafle.get(m.name) for m in x.data.materials if m]
+            t = [v for v in t if v]
+            if t and not x.data.uv_layers:                                # his own UVs (where he made them) kept
+                uv_pudelko(x, min(t))
     # the propellers: his gone, real ones in their place
     for strona, pref in (("L", "Port_propeller"), ("P", "Starboard_propeller")):
         stare = [x for x in meshe() if x.name.startswith(pref)]
@@ -242,7 +405,7 @@ def przygotuj(key, glb, out):
             bpy.data.objects.remove(x)
         sruba("BX_Sruba_" + strona, hub, r, 1 if strona == "P" else -1)
     # the steering wheel on its node
-    ster = [x for x in meshe() if x.name.startswith("Steering_wheel")]
+    ster = [x for x in meshe() if x.name.startswith("Steering_wheel") or (kon and x.get("zrodlo", x.name) in kon["ster"])]
     piasta = wieniec = None
     if ster:
         v = np.array([tuple(x.matrix_world @ w.co) for x in ster for w in x.data.vertices])
@@ -285,9 +448,12 @@ def przygotuj(key, glb, out):
             biodra = Vector((piasta.x, y, z + .11))
     # the hull (its own meshes: the drives, the wheel and the screws apart), its bottom, the stern's deck, the topsides' bands
     kadlub = [x for x in meshe() if ("hull" in x.name.lower() or "lacquer" in x.name.lower())
-              and not any(k in x.name.lower() for k in ("drive", "steer", "propel"))]
+              and not any(k in x.name.lower() for k in ("drive", "steer", "propel", "bx_"))]
     lo, hi = bb(meshe())
     dno = min((x.matrix_world @ v.co).z for x in kadlub for v in x.data.vertices) if kadlub else lo.z
+    # the draft at rest: a third of the hull's depth (its deck's edge over its bottom), at most 0.50 m (10.12: the small
+    # runabouts sank to their decks at the racer's 0.50 m)
+    wierzch = max((x.matrix_world @ v.co).z for x in kadlub for v in x.data.vertices) if kadlub else hi.z
     srodek = (lo + hi) * .5; L = hi.y - lo.y
     rufa = None
     for i in range(30):
@@ -295,13 +461,14 @@ def przygotuj(key, glb, out):
         h = promien(Vector((srodek.x, y, hi.z + 2)))
         if h and h[2] in kadlub and h[1].z > .5 and h[0].z > dno + .45 * (hi.z - dno) * .5:
             rufa = h[0]; break
-    def pas(y, strona):
+    def pas(y, strona, stromo):
         trafy = []
         z = hi.z
         while z > dno:
             h = promien(Vector((srodek.x + strona * 6, y, z)), Vector((-strona, 0, 0)))
-            # the painted topsides: the hull's own faces looking out, not its dark bottom, rubbing strake or a carbon trim
-            if h and h[2] in kadlub and strona * h[1].x > .55 and not any(k in h[3] for k in ("graphite", "navy", "shadow", "rubber", "carbon")):
+            # the painted topsides: the hull's own faces looking out, not its dark bottom, rubbing strake or a carbon trim, and
+            # not facing the water (at most `stromo` of its normal downward)
+            if h and h[2] in kadlub and strona * h[1].x > .55 and abs(h[1].z) < stromo and not any(k in h[3] for k in ("graphite", "navy", "shadow", "rubber", "carbon")):
                 trafy.append(h)
             else:
                 trafy.append(None)
@@ -319,10 +486,20 @@ def przygotuj(key, glb, out):
         m = best[len(best) // 2]
         return dict(p=m[0], n=m[1], h=len(best) * .02)
     znaki = {}
-    for nazwa, y in (("napis", srodek.y + .10 * L), ("numer", lo.y + .27 * L)):
-        for strona, s_ in ((1, "lewa"), (-1, "prawa")):                # Blender +x = glTF +x = the boat's port (left) side
-            r = pas(y, strona)
+    # (10.12 the speedster: its topsides flare and curve so that letters of the usual size cut into them, garbled - small
+    # ones, 9 cm, on its upper, most upright band, both by the middle of its length where it runs straightest)
+    male = bool(kon and kon.get("znaki_male"))
+    miejsca = (("napis", [srodek.y + .10 * L, srodek.y + .04 * L, srodek.y + .16 * L]),
+               ("numer", [srodek.y - k * L for k in (.12, .08, .16, .20)] if male else [lo.y + .27 * L, lo.y + .32 * L, lo.y + .22 * L]))
+    for nazwa, ys in miejsca:
+        proby = [(y, st) for st in ((.55, .72) if male else (.72,)) for y in ys]
+        for y, st in proby:                                               # the first place where both its sides have a band
+            para = [pas(y, strona, st) for strona in (1, -1)]
+            if all(para):
+                break
+        for r, s_ in zip(para, ("lewa", "prawa")):                        # Blender +x = glTF +x = the boat's port (left) side
             if r:
+                r["cap"] = min(.09, r["h"] * .6) if male else min(.20 if nazwa == "napis" else .30, r["h"] * .42)
                 znaki[nazwa + "_" + s_] = r
     for m in bpy.data.materials:
         if m.node_tree and "Principled BSDF" in m.node_tree.nodes and "Emission Strength" in m.node_tree.nodes["Principled BSDF"].inputs:
@@ -334,8 +511,8 @@ def przygotuj(key, glb, out):
                 trojkaty=sum(len(p.vertices) - 2 for x in meshe() for p in x.data.polygons),
                 piasta=g(piasta), wieniec=round(wieniec, 3) if wieniec else None, biodra=g(biodra),
                 sruby=[x.name for x in bpy.data.objects if x.name.startswith("BX_Sruba_") and x.type == "EMPTY"],
-                dno=round(dno, 3), rufa=g(rufa),
-                znaki=[dict(nazwa=k, p=g(v["p"]), n=g(v["n"]), h=round(v["h"], 3)) for k, v in znaki.items()])   # (a list: Unity's JsonUtility)
+                dno=round(dno, 3), rufa=g(rufa), zanurzenie=round(min(.50, .35 * (wierzch - dno)), 3),
+                znaki=[dict(nazwa=k, p=g(v["p"]), n=g(v["n"]), h=round(v["h"], 3), cap=round(v["cap"], 3)) for k, v in znaki.items()])   # (a list: Unity's JsonUtility)
     (out / (key + ".json")).write_text(json.dumps(prof, ensure_ascii=False, indent=1), encoding="utf-8")
     # the far level (LOD1): every part decimated to 30 %, nothing moving (the screws and the wheel stay on LOD0)
     for x in meshe():

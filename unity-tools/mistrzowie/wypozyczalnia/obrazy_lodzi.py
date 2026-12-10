@@ -201,7 +201,9 @@ def riva_braxhorn(s):
 # sides, the waving BRAXHORN flag on its stern staff (PlaceMotorowka02's sizes), its hull's bottom 0.50 m under the water. His
 # boats' photographs only into the encrypted pack (--motorowki02=DIR --zdjecia=OUT_DIR).
 NOWE = (("racer_czerwony", "racer", "czerwony"), ("racer_czarny", "racer", "czarny"),
-        ("apex_kobalt", "apex", "kobalt"), ("apex_pomarancz", "apex", "pomarancz"))
+        ("apex_kobalt", "apex", "kobalt"), ("apex_pomarancz", "apex", "pomarancz"),
+        # 10.12 his two Sketchfab runabouts (agt14032013, CC BY 4.0), berths 08-10
+        ("speedster_mahon", "speedster", "mahon"), ("gt_heban", "gt", "heban"), ("speedster_heban", "speedster", "heban"))
 
 
 def kolory02():
@@ -253,16 +255,22 @@ def nowa_lodz(s, katalog, model, wariant):
     for o in nowe:
         if o.parent is None:
             o.parent = korzen
-    korzen.location.z = -(prof["dno"] + .50)
+    korzen.location.z = -(prof["dno"] + (prof.get("zanurzenie") or .50))            # its draft (a third of its hull's depth)
     bpy.context.view_layer.update()
     for mt in bpy.data.materials:                                 # the berth's colour (his material by its name)
         kol = kolory02().get(model + "_" + wariant, {}).get(mt.name.split(".")[0]) if mt.node_tree else None
         b = mt.node_tree.nodes.get("Principled BSDF") if kol else None
         if b:
             inp = b.inputs["Base Color"]
-            for l in list(inp.links):
-                mt.node_tree.links.remove(l)
-            inp.default_value = (*kol, 1)
+            mix = inp.links[0].from_node if inp.links else None
+            if mix is not None and mix.type in ("MIX", "MIX_RGB") and getattr(mix, "blend_type", "") == "MULTIPLY":
+                for i in mix.inputs:                                      # a map times its colour: the colour changes, the grain stays
+                    if i.type == "RGBA" and not i.is_linked:
+                        i.default_value = (*kol, 1)
+            else:
+                for l in list(inp.links):
+                    mt.node_tree.links.remove(l)
+                inp.default_value = (*kol, 1)
     B = lambda g: korzen.matrix_world @ Vector((g[0], -g[2], g[1]))             # glTF -> Blender (the boat's place)
     Bn = lambda g: Vector((g[0], -g[2], g[1])).normalized()
     stal = farba("stal_znaki", (.93, .93, .95), .14, 1)
@@ -272,7 +280,7 @@ def nowa_lodz(s, katalog, model, wariant):
     nr = numer_lodzi(model, wariant)
     for z in prof.get("znaki", []):
         tekst = "BRAXHORN" if z["nazwa"].startswith("napis") else nr
-        cap = min(.20 if tekst == "BRAXHORN" else .30, z["h"] * .42)
+        cap = z.get("cap") or min(.20 if tekst == "BRAXHORN" else .30, z["h"] * .42)
         napis(s, tekst, B(z["p"]), Bn(z["n"]), cap, prof["dlugosc"] * .24 if tekst == "BRAXHORN" else .62, .014, znaki, "znak_" + z["nazwa"])
     if prof.get("rufa"):
         stopa = B(prof["rufa"]); szczyt = stopa + Vector((0, 0, .95))
@@ -366,7 +374,8 @@ def main():
                 continue
             s = scena()
             dziob, h, L = nowa_lodz(s, katalog02, model, wariant)
-            kadr(s, dziob, h, L, 36, 1.12, 2.8, 45, Path(zdjecia) / (nazwa + ".jpg"))
+            # (the camera lower by a small boat: 10.12 the runabout's flared sides and its number were hidden from 2.8 m)
+            kadr(s, dziob, h, L, 36, 1.12, 2.8 * min(1., L / 8.5), 45, Path(zdjecia) / (nazwa + ".jpg"))
         return
     for nazwa, plik, dlugosc, zanurzenie, kat, odl, wys, obiektyw in LODZIE:
         if tylko and nazwa not in tylko:

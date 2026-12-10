@@ -58,6 +58,7 @@ public static class BraxChampionsWypozyczalnia
     {
         ("motorowka", 0, "", false), ("motorowka_heban", 1, "", false), ("motorowka_jasna", 2, "", false),
         ("racer_czerwony", 3, "", true), ("racer_czarny", 4, "", true), ("apex_kobalt", 5, "", true), ("apex_pomarancz", 6, "", true),
+        ("speedster_mahon", 7, "", true), ("gt_heban", 8, "", true), ("speedster_heban", 9, "", true),
         ("skuter_wodny", -1, "SKUTER WODNY", false), ("jacht", -1, "JACHT", false),
     };
     public static string PodpisObrazu(int i) => Lodzie[i].miejsce < 0 ? Lodzie[i].podpis

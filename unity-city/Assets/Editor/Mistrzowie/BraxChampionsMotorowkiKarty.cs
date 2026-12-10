@@ -5,7 +5,7 @@
 // (BraxChampionsHarbour.Motorowki): the number is the berth's, its engines x horsepower, its top speed (km/h) and the seconds it
 // takes to reach it. 21:35: his Tripo boats off ("do wyjebania"). 23:12-23:16 his two new models (the racer and the Apex X12
 // catamaran, two colours each) on berths 04-07: the racer a step over the classics, the catamaran the fastest of the marina;
-// berths 08-10 the classic again (his next models will take them). Every boat its own power and speed.
+// 10.12 berths 08-10 the two runabouts he sent from Sketchfab (22:31-22:32). Every boat its own power and speed.
 // BraxChampionsHarbour runs each boat by its card and paints its number on both sides by the bow;
 // BraxChampionsWypozyczalnia hangs the card under the boat's photograph.
 public static class BraxChampionsMotorowkiKarty
@@ -15,7 +15,7 @@ public static class BraxChampionsMotorowkiKarty
         ("KLASYK MAHOŃ", 2, 320, 82, 11f), ("KLASYK HEBAN", 2, 360, 88, 10.7f), ("KLASYK JASNY", 2, 400, 94, 10.4f),
         ("RACER CZERWONY", 2, 600, 118, 8.6f), ("RACER CZARNY", 2, 700, 126, 8.2f),
         ("APEX X12 KOBALT", 2, 1100, 150, 7.4f), ("APEX X12 POMARAŃCZ", 2, 1350, 165, 6.9f),
-        ("KLASYK MAHOŃ", 2, 450, 100, 10.1f), ("KLASYK HEBAN", 2, 500, 105, 9.8f), ("KLASYK JASNY", 2, 550, 110, 9.5f),
+        ("SPEEDSTER MAHOŃ", 2, 450, 100, 9.6f), ("GRAN TURISMO HEBAN", 2, 500, 106, 9.3f), ("SPEEDSTER HEBAN", 2, 550, 112, 9f),
     };
     /// <summary>The card of a berth id ("L01" -> 0).</summary>
     public static int Miejsce(string id) => id != null && id.Length > 1 && int.TryParse(id.Substring(1), out int n) ? ((n - 1) % Karty.Length + Karty.Length) % Karty.Length : 0;
