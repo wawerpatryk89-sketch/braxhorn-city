@@ -274,7 +274,9 @@ public static class BraxChampionsBeachFurnishings
         foreach(float xb in ClubX)Club(root,xb,ref n);
         Public(root,ref n);
         SwimBuoys(root);
-        BraxChampionsOgnisko.Zbuduj(root);                                  // 9.12 the west end: the fire with its logs (owner's pick)
+        // 9.12 the west end: the fire with its logs (owner's pick) - 10.12 audit: on its own, a failure there must not take the
+        // whole beach club with it (this step's Optional removes everything it built)
+        BraxChampionsFoundation.Optional("plaża: ognisko",()=>BraxChampionsOgnisko.Zbuduj(root));
         if(Loungers<180||Parasols!=Loungers/2||Seats!=Loungers)
             throw new InvalidOperationException("Beach club incomplete: loungers="+Loungers+" parasols="+Parasols+" seats="+Seats);
         Debug.Log("CHAMPIONS_BEACH_CLUB_10_11 depth=63-77m loungers="+Loungers+" parasols="+Parasols+" lieSeats="+Seats+

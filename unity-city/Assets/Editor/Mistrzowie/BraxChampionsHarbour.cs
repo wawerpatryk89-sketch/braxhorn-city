@@ -293,8 +293,9 @@ public static class BraxChampionsHarbour
             var maszt=new BraxChampionsMeshBatch();
             maszt.Tube(Steel,stopa/K,szczyt/K,.014f,10);
             maszt.Build(root,bay.id+" | "+model+": drzewce bandery",Out+"/Meshes/Harbour");
-            if(BraxChampionsFlagi.NaMaszcie(root,model+": bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,
-                szczyt-Vector3.up*(.01f*K),Vector3.back,.45f,.30f,K,.10f,4.2f))Flagi02++;
+            try{if(BraxChampionsFlagi.NaMaszcie(root,model+": bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,
+                szczyt-Vector3.up*(.01f*K),Vector3.back,.45f,.30f,K,.10f,4.2f))Flagi02++;}
+            catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": bandera nie powstała ("+e.Message+")");}
         }
         else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" bez rufy w profilu - bez bandery");
         root.rotation=Quaternion.Euler(0,bay.yaw,0);
@@ -451,8 +452,10 @@ public static class BraxChampionsHarbour
         var lot=root.InverseTransformDirection(fb.center-sb.center);lot.y=0f;
         float szer=Mathf.Abs(Vector3.Dot(root.InverseTransformVector(fb.size),lot.normalized))/K;
         if(!(szer>.1f&&szer<1.5f)){BraxBuildQuality.Warn("DO POPRAWKI RIVA_FLAGA: dziwna szerokość starej flagi "+szer+" m - przyjęte 0.32 m");szer=.32f;}
-        var go=BraxChampionsFlagi.NaMaszcie(root,"Riva: bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,
-            root.InverseTransformPoint(new Vector3(sb.center.x,sb.max.y-.008f*K,sb.center.z)),lot,szer,szer*2f/3f,K,.10f,4.2f);
+        GameObject go=null;                                                       // (10.12 audit: the flag alone may fail, never the boat)
+        try{go=BraxChampionsFlagi.NaMaszcie(root,"Riva: bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,
+            root.InverseTransformPoint(new Vector3(sb.center.x,sb.max.y-.008f*K,sb.center.z)),lot,szer,szer*2f/3f,K,.10f,4.2f);}
+        catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI RIVA_FLAGA: "+e.Message+" - stara flaga zostaje");}
         if(!go)return;
         foreach(var r in fr)r.enabled=false;
         RivaFlagi++;
@@ -1234,7 +1237,19 @@ public static class BraxChampionsHarbour
             if(bay.kind=="motorboat")
             {
                 var (model,wariant)=MotorowkaMiejsca(bay.id);
-                if(model!="riva"&&PlaceMotorowka02(boats,bay,model,wariant,pierY)){placed++;continue;}
+                // (10.12 audit: one boat's failure must not take the whole fleet - this step's Optional removes it all)
+                bool postawiona=false;
+                if(model!="riva")
+                {
+                    var przed=boats.childCount;
+                    try{postawiona=PlaceMotorowka02(boats,bay,model,wariant,pierY);}
+                    catch(Exception e)
+                    {
+                        while(boats.childCount>przed)UnityEngine.Object.DestroyImmediate(boats.GetChild(boats.childCount-1).gameObject);
+                        BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" nie postawiona ("+e.GetType().Name+": "+e.Message+") - na tym miejscu Riva");
+                    }
+                }
+                if(postawiona){placed++;continue;}
                 rivaWariant=model=="riva"?wariant:"mahon";                         // the classic in its berth's colour
             }
             placed+=PlaceBoat(boats,bay,sources[file],pierY);

@@ -34,8 +34,9 @@ class Miejsce(unittest.TestCase):
         self.assertGreater(x, 60)
         self.assertLess(z, -161 - 20)                                   # 20 m and more past the promenade's edge
         self.assertGreater(z, brzeg(x) + 25)                            # 25 m and more from the water
-        self.assertIn("BraxChampionsOgnisko.Zbuduj(root);", PLAZA)
-        self.assertLess(PLAZA.index("SwimBuoys(root);"), PLAZA.index("BraxChampionsOgnisko.Zbuduj(root);"))
+        # (10.12 audit: on its own Optional - a failure of the fire never takes the beach club with it)
+        self.assertIn('BraxChampionsFoundation.Optional("plaża: ognisko",()=>BraxChampionsOgnisko.Zbuduj(root));', PLAZA)
+        self.assertLess(PLAZA.index("SwimBuoys(root);"), PLAZA.index("BraxChampionsOgnisko.Zbuduj(root)"))
         self.assertIn("static float Y(float x, float z) => BraxChampionsBeachFurnishings.SandY(x, z);", OG)
 
     def test_tylko_ognisko(self):

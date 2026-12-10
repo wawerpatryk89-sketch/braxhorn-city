@@ -71,7 +71,8 @@ class Marina(unittest.TestCase):
             self.assertIn('{"%s",new Dictionary<string,Color>' % k, HARB)
 
     def test_postawienie(self):
-        self.assertIn('if(model!="riva"&&PlaceMotorowka02(boats,bay,model,wariant,pierY)){placed++;continue;}', HARB)
+        self.assertIn("try{postawiona=PlaceMotorowka02(boats,bay,model,wariant,pierY);}", HARB)        # 10.12 audit: one boat alone
+        self.assertIn("if(postawiona){placed++;continue;}", HARB)
         self.assertIn("vessel.sruby=(prof.sruby??new string[0]).Select(n=>wezly.FirstOrDefault(t=>t.name==n)).Where(t=>t).ToArray();", HARB)
         self.assertIn('var kolo=wezly.FirstOrDefault(t=>t.name=="BX_Kierownica");', HARB)
         self.assertIn("vessel.kolo=kolo;", HARB)
