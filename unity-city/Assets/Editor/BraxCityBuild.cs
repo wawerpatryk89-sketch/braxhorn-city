@@ -193,16 +193,29 @@ public static class BraxCityBuild
         world.sourceColliders=(data.collision.boxes?.Length??0)+(data.collision.circles?.Length??0)+meshColliders-(hideStaticCars?omittedCarBoxes:0);
         world.points=(data.points??Array.Empty<Point>()).Where(p=>p.id!=null&&!p.id.Contains("camera")&&!p.id.Contains("enemy")&&!p.id.Contains("item")).Select(p=>new BraxCityPoint{id=p.id,label=p.label,position=Convert(p.x,p.y,p.z)}).ToArray();
         player.cityWorld=world;
-        if(renovation && area=="city")BraxCityRebuild.Apply(world,root.transform,physics);
+        // 10.12 (BraxPostep): raport obszaru przed renowacją (te same liczby — renowacja ich nie zmienia), żeby kontynuacja
+        // z zapisu postępu (BraxCityRebuild.Ogon) miała go w zapisanym stanie
         reports.Add(new AreaReport{area=area,originalMeshes=data.meshCount,importedMeshes=count,originalTriangles=(int)data.triangles,sourceBoxes=data.collision.boxes?.Length??0,sourceCircles=data.collision.circles?.Length??0,sourcePits=data.collision.pits?.Length??0,meshColliders=meshColliders,doors=doors.Count,bakedMaterials=baked,sourcePoints=world.points.Length});
         Debug.Log("ORIGINAL_CITY_AREA_IMPORTED "+JsonUtility.ToJson(reports.Last()));
+        if(renovation && area=="city")BraxCityRebuild.Apply(world,root.transform,physics);
         return world;
     }
     public static void AttachCity(BraxGymPlayer player,bool hideStaticCars=false,bool renovation=false)
     {
         reports.Clear();disabledCarMeshes=0;disabledCarRenderers=0;omittedCarBoxes=0;
         sourceCarFilterRequested=hideStaticCars;
-        AddArea("city",player,hideStaticCars,renovation);player.worldSpawn=new Vector3(1.5f,.08f,2.8f);player.view.farClipPlane=320;player.view.backgroundColor=new Color(.67f,.75f,.81f);
+        AddArea("city",player,hideStaticCars,renovation);
+        if(!BraxPostep.Zatrzymano)PoMiescie(player,renovation);   // zatrzymany przebieg (zapis postępu): reszta w kontynuacji
+    }
+    /// <summary>Kontynuacja z zapisu postępu (BraxPostep): dalsze kroki rejonu i odbiór renowacji, potem to samo co AttachCity.</summary>
+    public static void KontynuujMiasto(BraxGymPlayer player,bool renovation)
+    {
+        if(renovation)BraxCityRebuild.Ogon();
+        if(!BraxPostep.Zatrzymano)PoMiescie(player,renovation);
+    }
+    static void PoMiescie(BraxGymPlayer player,bool renovation)
+    {
+        player.worldSpawn=new Vector3(1.5f,.08f,2.8f);player.view.farClipPlane=320;player.view.backgroundColor=new Color(.67f,.75f,.81f);
         if(renovation){player.view.farClipPlane=600;BraxCitySkyAuthoring.ApplyToCity(player.view);BraxClaudeSky.Upgrade();}
     }
     public static string CreateEstate(string commit)

@@ -792,6 +792,40 @@ jobs:
           fi
           rm -f "$P"
         fi
+    - name: Zapis postepu miasta - odczyt (gdy nie ma gotowego swiata; generowanie kontynuowane od przerwanego kroku)
+      # 10.12 (właściciel: „przed każdym padnięciem ma robić zapis… żeby kontynuować”): Unity zapisuje postęp generowania
+      # (BraxPostep), wysyłacz w tle wysyła każdy zapis do ukrytego wydania. Tu: zapis z tym samym kluczem świata (ten sam kod
+      # i źródła) wraca do projektu, a Unity otwiera go i robi tylko niezrobione kroki. Inny klucz = generowanie od początku.
+      id: postep_restore
+      if: steps.rejon.outputs.pamiec == 'tak' && steps.rejon.outputs.rejon == 'miasto' && steps.world_restore.outputs.restored != 'true'
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+      run: |
+        set -o pipefail
+        P="$RUNNER_TEMP/postep.tar.zst.enc"
+        [ -n "$KLUCZ" ] || { echo 'Brak klucza: bez zapisu postępu'; exit 0; }
+        python3 unity-tools/updates/postep_miasta.py pobierz --key "$WORLD_KEY" --archive "$P"
+        [ -f "$P" ] || exit 0
+        J="$RUNNER_TEMP/restored-postep-files.txt"; : > "$J"
+        if openssl enc -d -aes-256-cbc -pbkdf2 -in "$P" -pass env:KLUCZ | zstd -d -T2 | \
+          python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-miasto-postep" --key "$WORLD_KEY" --journal "$J"; then
+          python3 unity-tools/updates/postep_miasta.py sprawdz --key "$WORLD_KEY" | tee "$RUNNER_TEMP/postep-restore.txt"
+          if grep -q 'valid=true' "$RUNNER_TEMP/postep-restore.txt"; then
+            echo 'restored=true' >> "$GITHUB_OUTPUT"
+            echo '::notice::Zapis postępu miasta przywrócony — Unity kontynuuje generowanie od pierwszego niezrobionego kroku.'
+          else
+            python3 unity-tools/claude/android_build_cache.py rollback --journal "$J"
+            echo '::warning::Zapis postępu niekompletny — odrzucony; generowanie od początku.'
+          fi
+        else
+          python3 unity-tools/claude/android_build_cache.py rollback --journal "$J"
+          echo '::warning::Uszkodzony zapis postępu odrzucony; generowanie od początku.'
+        fi
+        rm -f "$P"
+        du -sh unity-city/Assets/PlayableGenerated 2>/dev/null || true
     - name: Plik wymiany 10 GB (edytor Unity + kompilacja IL2CPP na 16 GB RAM, exit 137)
       run: |
         df -h / | tail -1
@@ -802,6 +836,10 @@ jobs:
         [ -f /swapfile-unity ] && sudo chmod 600 /swapfile-unity && sudo mkswap /swapfile-unity && sudo swapon /swapfile-unity || echo 'brak miejsca na swap'
         free -g
         df -h / | tail -1
+        # 10.12 (bolid 48451123164: „The runner has received a shutdown signal” po 3 h — padła maszyna, nie tylko Unity):
+        # procesy runnera chronione przed zabójcą OOM (przy braku pamięci jądro zabija Unity, a runner zostaje i zapisuje postęp)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        pgrep -fa 'Runner.Listener|Runner.Worker' | cut -c1-120 || true
         # pomiar pamięci co minutę przez cały build (raport w kroku po kompilacji): czas, RAM użyty, swap użyty, największy proces
         cat > "$RUNNER_TEMP/pamiec.sh" <<'SH'
         #!/bin/bash
@@ -874,6 +912,18 @@ jobs:
         chmod +x "$RUNNER_TEMP/straznik.sh"
         nohup "$RUNNER_TEMP/straznik.sh" > "$RUNNER_TEMP/straznik.out" 2>&1 &
         echo "straznik uruchomiony"
+    - name: Wysylacz zapisow postepu w tle (kazdy zapis Unity od razu do ukrytego wydania - przetrwa wylaczenie maszyny CI)
+      if: steps.rejon.outputs.pamiec == 'tak' && steps.rejon.outputs.rejon == 'miasto'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+      run: |
+        mkdir -p build/postep "$RUNNER_TEMP/postep"
+        [ -n "$KLUCZ" ] || { echo 'Brak klucza: zapisy postępu zostaną tylko na dysku tej maszyny'; exit 0; }
+        nohup python3 unity-tools/updates/postep_miasta.py pilnuj --katalog build/postep --key "$WORLD_KEY" --tmp "$RUNNER_TEMP/postep" > "$RUNNER_TEMP/postep-wysylacz.log" 2>&1 &
+        echo $! > "$RUNNER_TEMP/postep-wysylacz.pid"
+        echo "wysylacz zapisow postepu uruchomiony (pid $(cat "$RUNNER_TEMP/postep-wysylacz.pid"))"
     - name: Termin kroku Unity i regula etapow (zimny start - etap 1 konczy sie czysto po generowaniu, zapis miasta i Library)
       # 12.11 (bolidy 43195552389 i 43287609038): zimny start (bez Library) trwa dluzej niz limit zadania. Znacznik gotowego
       # miasta Unity pisalo dopiero PO obrobce tekstur (~309. minuta kroku), czyli po limicie kroku 285 min - przerwany build
@@ -926,13 +976,42 @@ jobs:
       id: etap
       if: always()
       run: |
-        if [ -f build/Android/etap-1.txt ]; then
+        if [ -f build/Android/etap-postep.txt ]; then
+          cat build/Android/etap-postep.txt
+          echo 'postep=true' >> "$GITHUB_OUTPUT"
+          echo '::notice::ETAP Z ZAPISEM POSTĘPU: generowanie miasta zatrzymane przed brakiem pamięci / czasu i zapisane. Następny przebieg kontynuuje od przerwanego kroku (bez APK w tym przebiegu).'
+        elif [ -f build/Android/etap-1.txt ]; then
           cat build/Android/etap-1.txt
           echo 'etap1=true' >> "$GITHUB_OUTPUT"
           echo '::notice::ETAP 1 z 2: miasto wygenerowane, APK nie powstalo w tym przebiegu (zimny start nie miesci sie w limicie zadania). Zapisuje miasto i Library - nastepny przebieg startuje z nich i daje APK.'
         else
           echo 'BRAXHORN_ETAP zwykly przebieg (bez znacznika etapu 1): APK z tego buildu albo blad kompilacji'
         fi
+    - name: Zapis postepu - ostatnia migawka do wydania (takze po awarii Unity)
+      id: postep_save
+      if: always() && steps.rejon.outputs.pamiec == 'tak' && steps.rejon.outputs.rejon == 'miasto'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+      run: |
+        mkdir -p "$RUNNER_TEMP/postep"
+        touch "$RUNNER_TEMP/postep/postep-koniec"
+        pid=$(cat "$RUNNER_TEMP/postep-wysylacz.pid" 2>/dev/null || true)
+        if [ -f unity-city/Assets/PlayableGenerated/pamiec-rejonu.json ]; then
+          echo 'BRAXHORN_POSTEP_CI świat gotowy (znacznik zapisany) — zapis postępu niepotrzebny'
+          [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
+        else
+          # wysyłacz robi ostatnie przejście po znaczniku końca (do 30 min); gdy nie działał — jedno przejście tutaj
+          if [ -n "$pid" ]; then for i in $(seq 1 120); do kill -0 "$pid" 2>/dev/null || break; sleep 15; done; fi
+          if [ -n "$KLUCZ" ]; then python3 unity-tools/updates/postep_miasta.py pilnuj --katalog build/postep --key "$WORLD_KEY" --tmp "$RUNNER_TEMP/postep" --co 1 || true; fi
+        fi
+        cat "$RUNNER_TEMP/postep-wysylacz.log" 2>/dev/null || true
+        ls -la build/postep 2>/dev/null || true
+        if [ -f "$RUNNER_TEMP/postep/postep-wyslany.json" ]; then
+          echo "wyslany=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("wyslany",0))' "$RUNNER_TEMP/postep/postep-wyslany.json")" >> "$GITHUB_OUTPUT"
+        fi
+        sudo rm -rf build/postep || true
     - name: Pamiec RAM i swap w czasie buildu (szczyt i ostatnie pomiary, takze przy awarii)
       if: always()
       run: |
@@ -981,7 +1060,7 @@ jobs:
         cat unity-city/Assets/PlayableGenerated/ClaudeNova/venues.json || echo 'BRAK raportu drzwi'
         cat unity-city/Assets/PlayableGenerated/ClaudeRegion/region.json || echo 'BRAK raportu regionu'
     - name: Wgraj APK do ukrytego wydania (instalacja na Androidzie)
-      if: always() && !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') && steps.etap.outputs.etap1 != 'true'
+      if: always() && !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.postep != 'true'
       env:
         GH_TOKEN: ${{ github.token }}
         REL: claude-region-preview
@@ -1106,8 +1185,13 @@ jobs:
         WORLD: ${{ steps.world_restore.outputs.restored }}
         CHECKPOINT: ${{ steps.generation_checkpoint.outputs.valid }}
         ETAP1: ${{ steps.etap.outputs.etap1 }}
+        POSTEP: ${{ steps.etap.outputs.postep }}
+        POSTEP_ODCZYT: ${{ steps.postep_restore.outputs.restored }}
+        POSTEP_WYSLANY: ${{ steps.postep_save.outputs.wyslany }}
       run: |
         {
+          [ "$POSTEP" != true ] || echo '### Generowanie miasta zapisane w trakcie (zapis postępu) — następny przebieg kontynuuje od przerwanego kroku'
+          echo "- Kontynuacja z zapisu postępu w tym przebiegu: ${POSTEP_ODCZYT:-false}; ostatni wysłany zapis postępu: ${POSTEP_WYSLANY:-brak}"
           [ "$ETAP1" != true ] || echo '### ETAP 1 z 2: miasto wygenerowane, APK powstanie w następnym przebiegu (zimny start bez Library)'
           echo '### Pamięć budowania'
           echo "- Przywrócona Library: ${RESTORED:-false}"

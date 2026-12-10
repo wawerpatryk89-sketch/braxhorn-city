@@ -263,6 +263,11 @@ public static class BraxGymBuild
         try{BraxClaudeGlbTekstury.Sprawdz();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola tekstur .glb: "+e);}
         // PAMIĘĆ PODRĘCZNA REJONU: trafienie = sceny i zasoby rejonu z buildu o tym samym kluczu → bez generowania.
         if(!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci(target,out var zPamieci)){BuildZPamieci(rejon,target,zPamieci,t0);return;}
+        // ZAPIS POSTĘPU (10.12, właściciel: „przed każdym padnięciem ma robić zapis… żeby kontynuować”): miasto na Androida z CI —
+        // gdy jest zapis postępu z tym samym kluczem, kontynuacja od pierwszego niezrobionego kroku; inaczej generowanie z zapisem
+        bool postepMozliwy=miasto&&target==BuildTarget.Android&&renovation&&fullCity&&!sceneOnly;
+        if(postepMozliwy&&BraxPostep.JestPostep()){BuildZPostepu(rejon,integrated,renovation,target,t0);return;}
+        BraxPostep.Start(postepMozliwy);
         if(renovation&&!osiedle)BraxNutritionShopBuild.ValidateSources();
         var tGym=DateTime.UtcNow;
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -372,7 +377,35 @@ public static class BraxGymBuild
         BraxRejonBuildu.Czas("silownia_baza",tGym);   // siłownia: materiały, animacje i postać Braxa (baza także dla osiedla)
         var tMiasto=DateTime.UtcNow;
         // osiedle: bez miasta i bez remontu siłowni (siłownia jest częścią rejonu miasto; osiedle bierze z niej tylko bazę postaci)
+        // 10.12 (BraxPostep — właściciel: „za każdym razem ma robić zapis i kontynuujemy”): odwołania i liczby z siłowni w stanie
+        // zapisu postępu (kontynuacja w nowym procesie Unity nie powtarza siłowni), potem miasto z zapisem po krokach rejonu
+        BraxPostepRefs.Ustaw(gym,solids,runtime,renderers.Length,imported.Length,n,tuned,mappings.Values.ToArray());
         if(fullCity&&!osiedle)BraxCityBuild.AttachCity(runtime,integrated,renovation);
+        // strażnik pamięci / terminu zatrzymał generowanie: świat zapisany, czyste wyjście (CI wysyła zapis, następny przebieg kontynuuje)
+        if(BraxPostep.Zatrzymano){BraxPostep.KoniecPrzebiegu(rejon,t0);return;}
+        OgonBuildu(scene,gym,solids,runtime,fullCity,integrated,renovation,target,sceneOnly,rejon,osiedle,tMiasto,t0,renderers.Length,imported.Length,n,tuned,mappings.Values.ToArray());
+    }
+
+    // Kontynuacja z zapisu postępu (BraxPostep): zapisana scena i stan generatora → niezrobione kroki rejonu → reszta buildu
+    // (ta sama co po pełnym generowaniu). Siłownia i głowa miasta są już w zapisanej scenie.
+    static void BuildZPostepu(string rejon,bool integrated,bool renovation,BuildTarget target,DateTime t0)
+    {
+        var tW=DateTime.UtcNow;
+        var scene=BraxPostep.Wczytaj();
+        BraxRejonBuildu.Czas("postep_wczytanie",tW);
+        var gym=BraxPostepRefs.Silownia;var solids=BraxPostepRefs.Kolizje;var runtime=BraxPostepRefs.Gracz;
+        if(!gym||!solids||!runtime)throw new InvalidOperationException("BRAXHORN_POSTEP: w zapisanej scenie brak siłowni / kolizji / gracza ("+(gym?"":"siłownia ")+(solids?"":"kolizje ")+(runtime?"":"gracz")+")");
+        if(renovation)BraxNutritionShopBuild.ValidateSources();
+        var tMiasto=DateTime.UtcNow;
+        BraxCityBuild.KontynuujMiasto(runtime,renovation);
+        if(BraxPostep.Zatrzymano){BraxPostep.KoniecPrzebiegu(rejon,t0);return;}
+        OgonBuildu(scene,gym,solids,runtime,true,integrated,renovation,target,false,rejon,false,tMiasto,t0,BraxPostepRefs.GymMeshes,BraxPostepRefs.OriginalClips,BraxPostepRefs.Colliders,BraxPostepRefs.MatteSurfaces,BraxPostepRefs.AnimationNames);
+    }
+
+    // Reszta buildu po mieście (remont siłowni, supermarket, kontrole, zapis scen, obszary i kwadraty, paczka) — wspólna dla
+    // pełnego generowania i kontynuacji z zapisu postępu.
+    static void OgonBuildu(UnityEngine.SceneManagement.Scene scene,GameObject gym,GameObject solids,BraxGymPlayer runtime,bool fullCity,bool integrated,bool renovation,BuildTarget target,bool sceneOnly,string rejon,bool osiedle,DateTime tMiasto,DateTime t0,int gymMeshes,int originalClips,int colliders,int matteSurfaces,string[] animationNames)
+    {
         if(renovation&&!osiedle)
         {
             // Exact accepted mural/ring/annex authoring; one original player.
@@ -540,7 +573,7 @@ public static class BraxGymBuild
                     ? WithAreas(BraxUnityDistrictRegistry.Resolve(scenePath,estate))
                     : new[]{estate})
             : new[]{scenePath};
-        var report=new Report{unity=Application.unityVersion,commit=sourceCommit,gymMeshes=renderers.Length,originalClips=imported.Length,colliders=n,matteSurfaces=tuned,animationNames=mappings.Values.ToArray()};
+        var report=new Report{unity=Application.unityVersion,commit=sourceCommit,gymMeshes=gymMeshes,originalClips=originalClips,colliders=colliders,matteSurfaces=matteSurfaces,animationNames=animationNames};
         if(sceneOnly)
         {
             EditorBuildSettings.scenes=scenePaths.Where(p=>!string.IsNullOrEmpty(p)&&File.Exists(p))
@@ -627,6 +660,7 @@ public static class BraxGymBuild
         if(!zPamieci&&rejon!="oba"&&target==BuildTarget.Android&&BraxRejonBuildu.KoniecEtapu(out string etapOpis))
         {
             BraxRejonBuildu.ZapiszZnacznik(target,scenePaths,sourceCommit,t0);
+            BraxPostep.Sprzatnij();   // świat gotowy i oznaczony — zapisy postępu niepotrzebne
             File.WriteAllText(Path.Combine(output,"etap-1.txt"),"ETAP 1 z 2: rejon "+rejon+" wygenerowany w commicie "+sourceCommit+", APK nie powstało w tym przebiegu — "+etapOpis+"\n");
             BraxRejonBuildu.Czas("unity_razem",t0,"rejon="+rejon+" z_pamięci=nie etap=1_bez_apk");
             Debug.Log("BRAXHORN_ETAP_1 rejon="+rejon+" wygenerowany, znacznik zapisany, APK w następnym przebiegu — "+etapOpis);
@@ -641,7 +675,7 @@ public static class BraxGymBuild
         CapFacadeTextures(target);
         BraxRejonBuildu.Czas("obrobka_tekstur",tTex);
         // Shared checkpoint contract 1d83c1a: validated generation survives a later APK failure.
-        if(!zPamieci&&rejon!="oba")BraxRejonBuildu.ZapiszZnacznik(target,scenePaths,sourceCommit,t0);
+        if(!zPamieci&&rejon!="oba"){BraxRejonBuildu.ZapiszZnacznik(target,scenePaths,sourceCommit,t0);BraxPostep.Sprzatnij();}
         BuildReport result;
         // osiedle / miasto: zawsze osobne APK (ekran startowy + rejon, wariant wg rejonu); oba: jak dotąd
         if(target==BuildTarget.Android&&renovation&&fullCity&&(rejon!="oba"||(!cityOnly&&scenePaths.Length>=2)))

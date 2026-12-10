@@ -353,6 +353,9 @@ public static class BraxBydgoszcz
         int siatek = 0, trojkatow = 0, kolizji = 0, bledowZapisu = 0;
         var maty = new Dictionary<string, Material>();
         var napisy = new HashSet<Material>();      // 8.12: materiały z napisem / szyldem (naklejka) — grupa z napisem widoczna jak budynek (Zasiegi)
+        // 10.12 (audyt bolidu 48451123164): każda siatka zapisywana osobno = osobne odświeżenie bazy zasobów (~0,3 s) — Stary Rynek
+        // 7805 siatek = 46 min z 57 kroku. Siatki zbierane i zapisywane razem (jeden import) po wczytaniu pliku, jak „utrwalenie siatek”.
+        var doZapisu = new List<KeyValuePair<Mesh, string>>();
         using (var plik = File.OpenRead(sciezka))
         using (var gz = new GZipStream(plik, CompressionMode.Decompress))
         using (var pamiec = new MemoryStream())
@@ -389,8 +392,7 @@ public static class BraxBydgoszcz
                     var mesh = new Mesh { name = "Bydgoszcz " + g + " " + mn, indexFormat = nv > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                     mesh.vertices = v; mesh.normals = n; mesh.tangents = tg; mesh.uv = uv; mesh.uv2 = uv2;
                     mesh.SetTriangles(idx, 0); mesh.RecalculateBounds();
-                    try { BraxZapisAssetu.Utworz(mesh, katalogSiatek + "/" + g.Replace('#', '_') + "_" + mn + ".asset"); }
-                    catch (Exception e) { if (bledowZapisu++ < 5) Debug.LogWarning("DO POPRAWKI: BRAXHORN_BYDGOSZCZ zapis siatki " + g + "/" + mn + ": " + e.Message); }
+                    doZapisu.Add(new KeyValuePair<Mesh, string>(mesh, katalogSiatek + "/" + g.Replace('#', '_') + "_" + mn + ".asset"));
                     var go = new GameObject(g + " [" + mn + "]"); go.transform.SetParent(Grupa(g), false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
@@ -403,6 +405,16 @@ public static class BraxBydgoszcz
                 }
             }
         }
+        var tZapis = DateTime.UtcNow;
+        AssetDatabase.StartAssetEditing();
+        try
+        {
+            foreach (var kv in doZapisu)
+                try { BraxZapisAssetu.Utworz(kv.Key, kv.Value); }
+                catch (Exception e) { if (bledowZapisu++ < 5) Debug.LogWarning("DO POPRAWKI: BRAXHORN_BYDGOSZCZ zapis siatki " + kv.Value + ": " + e.Message); }
+        }
+        finally { AssetDatabase.StopAssetEditing(); }
+        Debug.Log("BRAXHORN_BYDGOSZCZ_ZAPIS " + przedrostek + ": siatek " + doZapisu.Count + " zapisanych razem w " + Math.Round((DateTime.UtcNow - tZapis).TotalSeconds) + " s (błędów " + bledowZapisu + ")");
         string punkty = Obok(sciezka, przedrostek, "punkty.json");
         int barier = Bezpiecznie(przedrostek + " bariery", () => Bariery(root, Swiat, punkty));
         int drzew = Bezpiecznie(przedrostek + " drzewa", () => Drzewa(root, Swiat, punkty));

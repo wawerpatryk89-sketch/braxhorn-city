@@ -256,8 +256,23 @@ public static class BraxCityRebuild
         // Wyposażenie klubu NOVA (tylko testowy build Claude, ENABLE_TEST_BUILD.txt).
         BraxClaudeNovaClub.Apply();
         BraxClaudeVenues.Apply();
+        // 10.12 (BraxPostep — zapis postępu i kontynuacja): od kroków rejonu dalej osobna metoda Ogon(); dane głowy w polach
+        // statycznych (wracają z zapisu postępu), więc kontynuacja w nowym procesie Unity wchodzi prosto w Ogon().
+        ogonSwiat=world;ogonKorzen=root;ogonUkryteAuta=hiddenVehicleMeshes;ogonDrzwi=gymDoor;
+        ogonDrzwiPoz=gymDoorPosition;ogonDrzwiObr=gymDoorRotation;ogonDrzwiSkala=gymDoorScale;
+        Ogon();
+    }
+    static BraxCityWorld ogonSwiat;static Transform ogonKorzen;static int ogonUkryteAuta;static GameObject ogonDrzwi;
+    static Vector3 ogonDrzwiPoz,ogonDrzwiSkala;static Quaternion ogonDrzwiObr;
+    /// <summary>Kroki rejonu i odbiór renowacji (druga połowa Apply). Kontynuacja z zapisu postępu wchodzi tutaj.</summary>
+    public static void Ogon()
+    {
+        var world=ogonSwiat;var root=ogonKorzen;int hiddenVehicleMeshes=ogonUkryteAuta;var gymDoor=ogonDrzwi;
+        var gymDoorPosition=ogonDrzwiPoz;var gymDoorRotation=ogonDrzwiObr;var gymDoorScale=ogonDrzwiSkala;
+        if(!world||!root)throw new InvalidOperationException("BRAXHORN_POSTEP: brak świata / korzenia renowacji do dalszych kroków");
         // Region R1 na gotowo (Claude, gałąź claude/region-20261030): pawilon, taras, wnętrza, zieleń, anty-migotanie.
         BraxRegion.Apply(world,root);
+        if(BraxPostep.Zatrzymano)return;   // zapis postępu i koniec przebiegu — reszta w następnym
         if (BraxRegion.Enabled) BraxR1MorzeMistrzow.ZastosujMorze(root);
         BraxClaudeGround.Save();
         if(gymDoor&&(Vector3.Distance(gymDoorPosition,gymDoor.transform.position)>.0001f||Quaternion.Angle(gymDoorRotation,gymDoor.transform.rotation)>.0001f||Vector3.Distance(gymDoorScale,gymDoor.transform.lossyScale)>.0001f))

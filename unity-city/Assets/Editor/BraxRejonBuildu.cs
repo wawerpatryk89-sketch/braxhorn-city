@@ -89,6 +89,28 @@ public static class BraxRejonBuildu
         return zostalo < potrzeba;
     }
 
+    /// <summary>Minuty do terminu kroku Unity w CI (linia „termin” w rejon-ci.txt); bez terminu (lokalnie) — double.MaxValue.</summary>
+    public static double MinutDoTerminu()
+    {
+        if (!long.TryParse(Wartosc("termin") ?? "", NumberStyles.Integer, CultureInfo.InvariantCulture, out long termin) || termin <= 0) return double.MaxValue;
+        return (termin - DateTimeOffset.UtcNow.ToUnixTimeSeconds()) / 60.0;
+    }
+
+    // Zapis postępu (BraxPostep, 10.12): ustawienia projektu w stanie postępu — CI nie nadpisuje ProjectSettings z checkoutu,
+    // więc przy kontynuacji ustawiamy je ze stanu (to samo zabezpieczenie co przy trafieniu pamięci świata).
+    public static string UstawieniaJson() => JsonUtility.ToJson(Teraz());
+    public static void UstawZJson(string json, string skad)
+    {
+        if (string.IsNullOrEmpty(json)) return;
+        Ustawienia u = null;
+        try { u = JsonUtility.FromJson<Ustawienia>(json); } catch (Exception e) { Debug.LogWarning("DO POPRAWKI: " + skad + " — ustawienia nieczytelne: " + e.Message); }
+        if (u == null) return;
+        var roz = Roznice(u, Teraz());
+        if (roz.Count == 0) { Debug.Log(skad + ": ustawienia projektu zgodne"); return; }
+        Ustaw(u); AssetDatabase.SaveAssets();
+        Debug.Log(skad + ": ustawienia projektu ustawione ze stanu: " + string.Join(", ", roz));
+    }
+
     // Pomiar etapów do logu CI: BRAXHORN_CZAS etap=<nazwa> [rejon=… z_pamięci=…] s=<sekundy>
     public static void Czas(string etap, DateTime od, string dodatek = null) { Sekundy(etap, (DateTime.UtcNow - od).TotalSeconds, dodatek); }
     public static void Sekundy(string etap, double s, string dodatek = null)

@@ -38,9 +38,13 @@ public static class BraxRegion
     public static void Apply(BraxCityWorld world, Transform root)
     {
         if (!Enabled) return;
-        Rep = new Report();
-        Rnd = new System.Random(20261030);
-        cityMaterials.Clear(); converted = 0; keptForeign = 0;
+        // 10.12 (BraxPostep): przy kontynuacji raport, losowanie i pamięć materiałów wracają z zapisu — bez zerowania
+        if (!BraxPostep.Wznowienie)
+        {
+            Rep = new Report();
+            Rnd = new System.Random(20261030);
+            cityMaterials.Clear(); converted = 0; keptForeign = 0;
+        }
         Directory.CreateDirectory(Out);
         Directory.CreateDirectory(Out + "/Materials");
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -144,6 +148,10 @@ public static class BraxRegion
         Step("utrwalenie siatek", () => PersistMeshes(root));
         // Budżet: nic wyłączonego nie jedzie do paczki (397 siatek aut, zastąpione elewacje, atrapy), kompresja siatek.
         Step("odchudzenie danych: wyłączone renderery i kompresja siatek", () => Slim(root));
+        // 10.12 (BraxPostep): po krokach rejonu reszta buildu (morze, obróbka miasta, zapis scen, obszary) potrzebuje ~1 h —
+        // gdy do terminu kroku CI zostaje mniej, zapis tutaj i koniec przebiegu (następny zaczyna od razu od obróbki)
+        BraxPostep.PrzedKrokiem("(po krokach rejonu: morze, obróbka miasta, zapis scen i obszarów)", BraxPostep.OgonMin);
+        if (BraxPostep.Zatrzymano) return;
         Note("materiały modeli → CityStaticPBR: " + converted + ", bez konwersji: " + keptForeign + "; liście matowe (bez odbicia nieba): " + liscieMatowe + ", korony lasu z odcieniem zieleni: " + koronyLasu);
         Rep.status = "BUILT";
         File.WriteAllText(Out + "/region.json", JsonUtility.ToJson(Rep, true));
@@ -227,12 +235,20 @@ public static class BraxRegion
 
     static void Step(string name, Action action)
     {
+        // 10.12 (właściciel: „przed każdym padnięciem ma robić zapis… żeby kontynuować”): krok zrobiony w poprzednim przebiegu
+        // pomijany; przed krokiem strażnik pamięci i terminu (może zapisać świat i zakończyć przebieg); po kroku zapis co 40 min
+        if (BraxPostep.Pomin(name)) return;
+        BraxPostep.PrzedKrokiem(name);
+        if (BraxPostep.Zatrzymano) return;
+        var t0 = DateTime.UtcNow;
         try { action(); Rep.steps.Add(name + ": OK"); }
         catch (Exception e)
         {
             Rep.steps.Add(name + ": BŁĄD " + e.Message);
             Debug.LogError("BRAXHORN_CLAUDE_REGION " + name + ": " + e);
         }
+        Debug.Log("BRAXHORN_KROK s=" + Math.Round((DateTime.UtcNow - t0).TotalSeconds).ToString(System.Globalization.CultureInfo.InvariantCulture) + " „" + name + "” " + BraxPostep.Pamiec());
+        BraxPostep.PoKroku(name);
     }
 
     public static void Note(string text) { Rep.notes.Add(text); Debug.Log("BRAXHORN_CLAUDE_REGION " + text); }
