@@ -1,4 +1,4 @@
-powitanie|Dzień dobry państwu! Witamy na stadionie żużlowym w Bydgoszczy. Za chwilę bieg na czterech okrążeniach.
+powitanie|Dzień dobry państwu! Witamy na stadionie żużlowym [[vbɨdɡˈɔʃtʃɨ.]] Za chwilę bieg na czterech okrążeniach.
 pod_tasme|Zawodnik podjeżdża pod taśmę. Cztery okrążenia, walczymy z rekordem toru.
 zielone|Zielone światło. Uwaga!
 start|Taśma w górę! Poszli!
@@ -7,7 +7,7 @@ okr3|Trzecie okrążenie, tempo jest bardzo dobre!
 ostatnie|Ostatnie okrążenie! Teraz albo nigdy!
 meta|Meta! Zawodnik kończy bieg.
 meta_najlepszy|Meta! I to jest nowy najlepszy czas!
-meta_rekord|Fantastycznie! Nowy rekord toru w Bydgoszczy!
+meta_rekord|Fantastycznie! Nowy rekord toru [[vbɨdɡˈɔʃtʃɨ!]]
 ostrzezenie|Niewłaściwy start. Ostrzeżenie dla zawodnika, powtórka startu.
 wykluczenie_tasma|Dotknięcie taśmy! Zawodnik wykluczony z biegu.
 wykluczenie_kraweznik|Wyjazd za krawężnik. Sędzia wyklucza zawodnika.
