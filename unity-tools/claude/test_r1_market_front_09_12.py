@@ -230,6 +230,13 @@ class MarketFront(unittest.TestCase):
         self.assertAlmostEqual(og.PASAZ_HALA_DRZWI[0] - 4.8, g_("HalaOsiedleBokZ0"), places=3)
         self.assertAlmostEqual(og.PASAZ_HALA_DRZWI[1] - 4.8, g_("HalaOsiedleBokZ1"), places=3)
         self.assertIn("wejscieBokiem = true;", cs)
+        # leki z paczki (BraxSupermarket.AptekaPasazu) na blacie i półkach regału z ogolny._regal_scienny — te same wymiary
+        ap_ = [x for x in og.PASAZ_SKLEPY if x[0] == "apteka"][0]
+        self.assertAlmostEqual(g_("PasazAptekaD0"), ap_[1]); self.assertAlmostEqual(g_("PasazAptekaD1"), ap_[2])
+        self.assertAlmostEqual(g_("PasazLokalTyl"), (L - .3) - U["ud"], places=2)
+        pol = [float(x) for x in re.search(r"PasazAptekaPolki = \{ ([^}]*) \}", cs).group(1).replace("f", "").split(",")]
+        self.assertEqual([round(x, 3) for x in pol], [.94, 1.275, 1.625, 1.975, 2.325])
+        pb = self.v("polka_biala"); self.assertTrue(any(abs(float(y) - 2.325) < .002 for y in pb[:, 1]))
         # pasaż i lokale w obrysie uciętego marketu
         import osiedle as O
         from shapely.geometry import Point

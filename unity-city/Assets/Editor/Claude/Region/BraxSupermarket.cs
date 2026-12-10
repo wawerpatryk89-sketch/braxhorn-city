@@ -102,8 +102,32 @@ public static class BraxSupermarket
         wejscieBokiem = true;
         try { towar = Zbuduj(t, false, 1); }
         finally { wM = w0; dM = d0; hM = h0; wejscieM = e0; wejscieBokiem = false; }
+        try { AptekaPasazu(root.transform, front, yaw); } catch (Exception e) { Debug.LogWarning("BRAXHORN_SUPERMARKET apteka w pasażu DO POPRAWKI: " + e.Message); }
         Physics.SyncTransforms();
         Debug.Log("BRAXHORN_SUPERMARKET osiedle: wejście " + front.ToString("F2") + ", obrót " + yaw + "°, hala " + HalaOsiedleW + " × " + HalaOsiedleD + " × " + HalaOsiedleH + " m, towar modeli " + towar);
+    }
+
+    // 10.12 (właściciel 05:27: „wyposażenie wiesz skąd brać”): apteka w pasażu marketu (ogolny.market_pasaz, _regal_scienny przy
+    // ścianie tylnej lokalu) — leki BRAXHORN PHARMA z paczki miasto_sklepy na blacie szafek i na 4 półkach, w każdym module 1 m osobno
+    // (bez wchodzenia w boki regału). Wymiary w metrach osiedla (× K): d od lica frontu, u od osi pasażu (SklepFront).
+    public const float PasazAptekaD0 = 5.2f, PasazAptekaD1 = 13.0f, PasazLokalTyl = 9.35f, PasazRegalGl = .45f;
+    static readonly float[] PasazAptekaPolki = { .94f, 1.275f, 1.625f, 1.975f, 2.325f };   // wierzch blatu i półek nad posadzką osiedla
+    static void AptekaPasazu(Transform root, Vector3 front, float yaw)
+    {
+        if (!BraxSklepyTowar.Ma("apteka")) { Debug.Log("BRAXHORN_SUPERMARKET apteka w pasażu: brak paczki miasto_sklepy — półki puste"); return; }
+        var rot = Quaternion.Euler(0f, yaw, 0f); Vector3 prawo = rot * Vector3.right, wglab = rot * Vector3.forward;
+        Vector3 Swiat(float u, float d, float y) { var p = front + prawo * (u * K) + wglab * ((d - 4.8f) * K); p.y = y * K + .004f; return p; }
+        var tw = BraxSklepyTowar.Korzen(root, "apteka w pasażu marketu"); var rng = new System.Random(2612);
+        float d0 = PasazAptekaD0 + .3f, d1 = PasazAptekaD1 - .3f; int k = Mathf.Max(1, Mathf.RoundToInt(d1 - d0)); float m = (d1 - d0) / k;
+        float uSr = PasazLokalTyl - (PasazRegalGl - .03f) * .5f;               // połowa głębokości półki
+        for (int j = 0; j < PasazAptekaPolki.Length; j++)
+        {
+            float wolne = j + 1 < PasazAptekaPolki.Length ? PasazAptekaPolki[j + 1] - PasazAptekaPolki[j] - .055f : .45f;
+            for (int i = 0; i < k; i++)
+                BraxSklepyTowar.Polka("apteka", tw, Swiat(uSr, d0 + i * m + .04f, PasazAptekaPolki[j]), wglab, prawo, (m - .08f) * K, rng, wolne * K);
+        }
+        BraxSklepyTowar.Zakoncz(tw, "apteka w pasażu marketu");
+        Debug.Log("BRAXHORN_SUPERMARKET apteka w pasażu: leków " + tw.GetComponentsInChildren<Renderer>(true).Length + " (" + k + " modułów × " + PasazAptekaPolki.Length + " półek)");
     }
 
     // ================================================================================================================
