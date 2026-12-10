@@ -350,6 +350,7 @@ public static partial class BraxChampionsD2
         PSign(G1WestX1+1.5f,G1WestZ0+8f);PSign(-74.5f,G1SiteZ0+5f);PSign(23.5f,G1SiteZ0+5f);
         TaxiSign(G1TaxiX0+9f,G1TaxiZ1-1.2f,"TAXI");
         // flags in front of the main entrance (navy, red, white cloth on black masts)
+        flagN=0;
         for(int i=0;i<4;i++){Flag(-44f+i*5f,G1HD+3.2f,i);Flag(29f+i*5f,G1HD+3.2f,i+1);}
     }
     // the tower plots T15 (west) and T14 (east) by the square stay for their towers; until they are built the foundation's
@@ -411,6 +412,9 @@ public static partial class BraxChampionsD2
     }
     // a flag on a black mast: the city's flag or its banner by i (owner 10.12), G1's navy / red / white without them
     static Material flagNavy,flagRed,flagWhite;
+    static int flagN;
+    static readonly string[] G1Obrazy={BraxChampionsFlagi.Miasto,BraxChampionsFlagi.Market,BraxChampionsFlagi.BraxhornCity,BraxChampionsFlagi.MiastoBaner,
+                                       BraxChampionsFlagi.Market,BraxChampionsFlagi.BraxhornCity,BraxChampionsFlagi.MiastoBaner,BraxChampionsFlagi.Miasto};
     static void Flag(float x,float z,int i)
     {
         m.Cylinder(frame,new Vector3(x,WalkY,z),.06f,10.5f,12,Quaternion.identity,true,false,.04f);
@@ -420,8 +424,10 @@ public static partial class BraxChampionsD2
         // 10.12 02:56 / 03:06 (owner: the city's flag "możesz powiesić w paru miejscach ... gdzieś na mieście, podublować,
         // fajnie, że powiewały"): the main square flies the city's own - his flag MIASTO MISTRZÓW and his banner BRAXHORN
         // MIASTO MISTRZÓW in turn (BraxChampionsFlagi.Flaga, 2.6 m their longer side); without his pictures G1's colours
+        // (03:16 his BRAXHORN CITY and MARKET BRAXHORN join them: the gallery's anchor is BRAXHORN MARKET) - in the masts' order
+        // as they are put up, west then east in turn
         string zapas=i%3==0?BraxChampionsFlagi.G1Granat:i%3==1?BraxChampionsFlagi.G1Czerwien:BraxChampionsFlagi.G1Biel;
-        string obraz=i%2==0?BraxChampionsFlagi.Miasto:BraxChampionsFlagi.MiastoBaner;
+        string obraz=G1Obrazy[flagN++%G1Obrazy.Length];
         BraxChampionsFlagi.Flaga(root,"G1: flaga miasta "+obraz+" "+i+" (powiewa)",obraz,zapas,
             new Vector3(x+.07f,WalkY+10.2f,z)*K,Vector3.right,2.6f,K,.07f,3.0f);
         Col(x-.08f,x+.08f,WalkY,WalkY+3f,z-.08f,z+.08f,"maszt");

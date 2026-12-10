@@ -25,7 +25,9 @@ public static class BraxChampionsFlagi
     public const string AutoCzerwona="braxhorn_auto_czerwona",AutoZlota="braxhorn_auto_zlota",PulsClub="puls_club",
         ArenaCzarna="champion_arena_czarna",ArenaCzerwona="champion_arena_czerwona",KasynoT11="kasyno_t11",KasynoWawer="kasyno_wawer",
         PortMarina="port_i_marina",TorQuadow="tor_quadow",Miasto="miasto_mistrzow",ArenaAtlas="champion_arena_atlas",
-        MiastoBaner="braxhorn_miasto_mistrzow";                           // (03:06 the city's banner: BRAXHORN MIASTO MISTRZÓW)
+        MiastoBaner="braxhorn_miasto_mistrzow",                           // (03:06 the city's banner: BRAXHORN MIASTO MISTRZÓW)
+        // 03:16 of his two collages only these two (the rest are R1's), 03:18 the last two ("Dobra, tych flag już starczy")
+        BraxhornCity="braxhorn_city",Market="market_braxhorn",Plaza="plaza_braxhorn",SkyKasyno="braxhorn_tower_sky_kasyno";
     public static int Wlasnych;
 
     /// <summary>His picture's path when it is staged, else null.</summary>
@@ -71,13 +73,14 @@ public static class BraxChampionsFlagi
     /// its top and the flag (Flaga) from it. Not built - null and a DO POPRAWKI - when anything solid stands where the pole
     /// would rise (a wall, a lamp, a planter): no pole through a roof or a sign.</summary>
     public static GameObject Maszt(Transform parent,string label,Material poleMat,Material ballMat,Vector3 foot,float height,
-                                   string nazwa,string zapas,Vector3 fly,float bok,float unit,float radius=.065f)
+                                   string nazwa,string zapas,Vector3 fly,float bok,float unit,float radius=.065f,bool sprawdz=true)
     {
         try
         {
             Physics.SyncTransforms();
             var w0=parent.TransformPoint((foot+Vector3.up*.6f)*unit);var w1=parent.TransformPoint((foot+Vector3.up*(height-.2f))*unit);
-            if(Physics.CheckCapsule(w0,w1,(radius+.12f)*unit*parent.lossyScale.x,~0,QueryTriggerInteraction.Ignore))
+            // (sprawdz false: a building made at the origin and moved onto its plot afterwards - nothing to test against yet)
+            if(sprawdz&&Physics.CheckCapsule(w0,w1,(radius+.12f)*unit*parent.lossyScale.x,~0,QueryTriggerInteraction.Ignore))
             {
                 Missing++;BraxBuildQuality.Warn("DO POPRAWKI FLAGA "+label+": miejsce masztu zajęte ("+foot.ToString("F1")+") - maszt nie stoi");
                 return null;

@@ -10,7 +10,9 @@ ED = ROOT / "unity-city/Assets/Editor/Mistrzowie"
 PACK = ROOT / "unity-city/Prywatne/braxhorn-mistrzowie-flagi-20261210"
 NAMES = ("braxhorn_auto_czerwona", "braxhorn_auto_zlota", "puls_club", "champion_arena_czarna", "champion_arena_czerwona",
          "kasyno_t11", "port_i_marina", "tor_quadow", "kasyno_wawer", "braxhorn_miasto_mistrzow", "miasto_mistrzow",
-         "champion_arena_atlas")
+         "champion_arena_atlas", "braxhorn_city", "market_braxhorn", "plaza_braxhorn", "braxhorn_tower_sky_kasyno")
+# 03:16 of his two collages R1's flags are never cut or packed
+R1 = ("bdg", "komis", "silownia", "bydgoszcz")
 
 
 def czytaj(n):
@@ -23,6 +25,9 @@ class FlagiWlasciciela(unittest.TestCase):
         for n in NAMES:
             self.assertIn("flagi/" + n + ".png", man["files"], n)
         self.assertTrue(any(f.startswith("zrodlo/") for f in man["files"]))
+        for f in man["files"]:
+            if f.startswith("flagi/"):
+                self.assertFalse(any(r in f for r in R1), f)
         for part in man["parts"]:
             self.assertNotEqual((PACK / part["name"]).read_bytes()[:4], b"\x89PNG")
         # his pictures never in the clear in the public repository
@@ -55,7 +60,17 @@ class FlagiWlasciciela(unittest.TestCase):
         port = czytaj("BraxChampionsHarbour.cs")
         self.assertIn("BraxChampionsFlagi.PortMarina", port)
         self.assertIn("BraxChampionsFlagi.MiastoBaner", port)
-        self.assertIn("string obraz=i%2==0?BraxChampionsFlagi.Miasto:BraxChampionsFlagi.MiastoBaner;", czytaj("BraxChampionsG1.cs"))
+        g1 = czytaj("BraxChampionsG1.cs")
+        self.assertIn("string obraz=G1Obrazy[flagN++%G1Obrazy.Length];", g1)
+        for n in ("Miasto", "Market", "BraxhornCity", "MiastoBaner"):
+            self.assertIn("BraxChampionsFlagi." + n + ",", g1)
+        wie = czytaj("BraxChampionsWiezowce.cs")
+        self.assertIn('if(t.id=="T09")', wie)
+        self.assertIn("BraxChampionsFlagi.SkyKasyno", wie)
+        self.assertIn("3.2f,1f,.065f,false);", wie)                  # made at the origin in nominal metres: unit 1, no test
+        plaza = czytaj("BraxChampionsBeachFurnishings.cs")
+        self.assertIn('BraxChampionsFoundation.Optional("plaża: flagi PLAŻA BRAXHORN",()=>', plaza)
+        self.assertIn("BraxChampionsFlagi.Plaza", plaza)
         arena = czytaj("BraxChampionsArenaFront.cs")
         self.assertIn("BraxChampionsFlagi.Wlasna(BraxChampionsFlagi.ArenaAtlas)", arena)
         self.assertIn("float bw=BannerW,bh=BannerH;", arena)

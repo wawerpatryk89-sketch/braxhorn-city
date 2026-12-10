@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -277,6 +278,21 @@ public static class BraxChampionsBeachFurnishings
         // 9.12 the west end: the fire with its logs (owner's pick) - 10.12 audit: on its own, a failure there must not take the
         // whole beach club with it (this step's Optional removes everything it built)
         BraxChampionsFoundation.Optional("plaża: ognisko",()=>BraxChampionsOgnisko.Zbuduj(root));
+        // 10.12 03:18 (owner, his PLAŻA BRAXHORN banner; 02:55 "po parę sztuk ... podubluj"): a mast either side of both city
+        // walks where they step onto the sand (1.5 m outside the entries) and either side of the lifeguard tower (5 m), on
+        // the sand's own level; 8 m stainless (a taken place leaves its mast out: BraxChampionsFlagi.Maszt)
+        BraxChampionsFoundation.Optional("plaża: flagi PLAŻA BRAXHORN",()=>
+        {
+            var flagi=new GameObject("PLAŻA BRAXHORN | flagi (powiewają)").transform;flagi.SetParent(root,false);
+            var miejsca=new List<Vector2>();
+            foreach(float xb in ClubX){miejsca.Add(new Vector2(xb-EntryHalf-1.5f,EntryZ0-1.5f));miejsca.Add(new Vector2(xb+EntryHalf+1.5f,EntryZ0-1.5f));}
+            float tz=Shore(TowerX)+30f;miejsca.Add(new Vector2(TowerX-5f,tz));miejsca.Add(new Vector2(TowerX+5f,tz));
+            int nf=0;
+            foreach(var m in miejsca)
+                if(BraxChampionsFlagi.Maszt(flagi,"PLAŻA FLAGA | x "+m.x.ToString("0"),BraxChampionsHarbour.Steel,BraxChampionsHarbour.Steel,
+                                            new Vector3(m.x,SandY(m.x,m.y),m.y),8f,BraxChampionsFlagi.Plaza,BraxChampionsFlagi.Braxhorn,Vector3.right,2.8f,K))nf++;
+            Debug.Log("PLAZA_FLAGI masts="+nf+"/"+miejsca.Count);
+        });
         if(Loungers<180||Parasols!=Loungers/2||Seats!=Loungers)
             throw new InvalidOperationException("Beach club incomplete: loungers="+Loungers+" parasols="+Parasols+" seats="+Seats);
         Debug.Log("CHAMPIONS_BEACH_CLUB_10_11 depth=63-77m loungers="+Loungers+" parasols="+Parasols+" lieSeats="+Seats+

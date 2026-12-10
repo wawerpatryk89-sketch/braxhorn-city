@@ -1,34 +1,42 @@
 {
- "source": "owner 10.12.2026 02:54 - 03:06: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW; champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
+ "source": "owner 10.12.2026 02:54 - 03:18: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW, BRAXHORN CITY, MARKET BRAXHORN (of 03:16 only these two: the rest are R1's), PLAŻA BRAXHORN, BRAXHORN TOWER SKY KASYNO; champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
  "target": "Assets/Source/Mistrzowie/FlagiWlasciciel/flagi (install_owner_media.py; BraxChampionsFlagi.Wlasna)",
  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
- "tarSha256": "5357cc4f6a7007756ff296f05317555f1045fe760db33af9ec274a6cb9b886c2",
- "cmsSha256": "b703056303ec332e01ac00f534357e10c12031d291de5160d47c5ba2077bf521",
+ "tarSha256": "d761fcbf8865a541247ed61d866b7756f6b6ccb12e44c54870f4bf8eab8abc61",
+ "cmsSha256": "c89e976359ee9bf11f7f6a3061d4fcbaa1db556a22333aba899d07041a2017e7",
  "parts": [
   {
    "name": "part-000.cms",
-   "bytes": 34611781,
-   "sha256": "b703056303ec332e01ac00f534357e10c12031d291de5160d47c5ba2077bf521"
+   "bytes": 52070981,
+   "sha256": "c89e976359ee9bf11f7f6a3061d4fcbaa1db556a22333aba899d07041a2017e7"
   }
  ],
  "files": {
   "flagi/braxhorn_auto_czerwona.png": "176b9975b8c795e591a4196b3860a9364503eedceccbd4080c3c8042bdc2136d",
   "flagi/braxhorn_auto_zlota.png": "e065c188bb3c3faba4f2478dd7467650b8e92985693672e90252d36ae052cc29",
+  "flagi/braxhorn_city.png": "292d356ab7a8987885ce8f86085b1868346fa6f634101795c23581b5a1e0b6b9",
   "flagi/braxhorn_miasto_mistrzow.png": "4be2640fbab6a492320a09dbbb1459789523cca78f7b9bcb0e73aed057bae88d",
+  "flagi/braxhorn_tower_sky_kasyno.png": "8a1aad08f6db0dee6c51b3df74404134b49e6256f08a60598c5339307e50ae91",
   "flagi/champion_arena_atlas.png": "e87234988eed1cb47380d312b0c55c4ce957d356e645e37bbfb3e63679b7969c",
   "flagi/champion_arena_czarna.png": "f8259a93957aa20ecff4203fff69ecb59b20e7bf3d6c46095d61a85ea757ca4b",
   "flagi/champion_arena_czerwona.png": "f823afcf5aee7a262bb41d4af7ed00dabd5b82edb54475bd2deb568b4973a7fa",
   "flagi/kasyno_t11.png": "00685d7cb378c7ac3d6b7acb4bb5986ae0a5e88aadaaabd1ad7557f514280658",
   "flagi/kasyno_wawer.png": "c6a710862514fbe84be9cd8ce12601efad5bd8d772e42c29a8b1ef6d0811fc1a",
+  "flagi/market_braxhorn.png": "7043d3c83c8b39713c56a3996f03bbd22a9bbe23c520d05a83f605ecb1f04d10",
   "flagi/miasto_mistrzow.png": "b11bbf7485d960b13d138bcfea869d59d8deea35123e2825be0e0f2e9111b1ed",
+  "flagi/plaza_braxhorn.png": "2c343c1880acff630d9eb903fa4a42584dbf2444ab4e8b5fe542995a9700ca4d",
   "flagi/port_i_marina.png": "6a1dfd082d53bea578a45cdde870857bb48767a68f09888182f1bae5d676ca79",
   "flagi/puls_club.png": "be6dcffcc7919156f92123504e99a781d981be1dc859d59d6a933c0ef5f535db",
   "flagi/tor_quadow.png": "4050e171367dfea670afbc21e604edfbc78ed623092f7db940a9cac0c4d53710",
   "zrodlo/braxhorn_miasto_mistrzow.png": "9597e2735d20811d16c4b214d7ff3c6019c7fa00df9e98ce61bf59ae0f9e8129",
+  "zrodlo/braxhorn_tower_sky_kasyno.png": "f91615939ffed66dd5b8fd58ee5d7a6611bbd632d26b1e9611454eeb973b8336",
   "zrodlo/kasyno_t11.png": "c839831098e64f1d9ccfdd8c7e7b428e34ed544b114c42a8f22faf120e51af2b",
   "zrodlo/kasyno_wawer.png": "e28dbf9f2c464039fa685bb8cf9a2d5ff5915399848fea9af229f31d6112737b",
   "zrodlo/kolaz_piec_flag.png": "a5bc455f305de228c8913f013005bbe6daf0d05598ef7079b1581c89648b61e2",
+  "zrodlo/kolaz_r1_a.png": "d399196e8212a56ac640ec8689a9f0028245100e1b1ceeb1a06b24cacb218e45",
+  "zrodlo/kolaz_r1_b.png": "49498daf76e4aa195470cd3ea18ee4dc49c97749d036429b925542ea36348f61",
   "zrodlo/miasto_mistrzow.png": "5bd95e34a321badeb9faacb3ccd62e1fb1f58159eb93e7efb98d186a5ff1526c",
+  "zrodlo/plaza_braxhorn.png": "f754097b0fed18a9425a902a70d05826c552adb86a63f41d3cd588e82acb7a21",
   "zrodlo/port_i_marina.png": "1fdf29ef4cb74d010aecda4aa237a3529b802acc88faea8d3181c5bd69410850",
   "zrodlo/tor_quadow.png": "d2e32412f6208635b7762b63ac96bf93761fe22edb4b36a0c1a0a8bb3e5f292e"
  },

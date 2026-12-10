@@ -12,7 +12,8 @@ media.py -> Assets/Source/Mistrzowie/FlagiWlasciciel/flagi/; BraxChampionsFlagi.
 FOLDER: kolaz_piec_flag.png (five banners side by side: BRAXHORN AUTO red, BRAXHORN AUTO gold, PULS CLUB, CHAMPION ARENA
 black, CHAMPION ARENA red), kasyno_t11.png, port_i_marina.png, tor_quadow.png, kasyno_wawer.png (banners) and
 miasto_mistrzow.png (the city's flag, 2 : 1), braxhorn_miasto_mistrzow.png (03:06, the city's banner BRAXHORN MIASTO
-MISTRZÓW). Never starts Unity, a build or a workflow."""
+MISTRZÓW), kolaz_r1_a.png and kolaz_r1_b.png (03:16, only BRAXHORN CITY and MARKET BRAXHORN taken), plaza_braxhorn.png and
+braxhorn_tower_sky_kasyno.png (03:18, the last: "Dobra, tych flag już starczy"). Never starts Unity, a build or a workflow."""
 import json
 import shutil
 import subprocess
@@ -30,18 +31,27 @@ from felgi_wlasciciela import ROOT, sha256                       # noqa: E402
 
 PACK = "braxhorn-mistrzowie-flagi-20261210"
 KOLAZ = ("braxhorn_auto_czerwona", "braxhorn_auto_zlota", "puls_club", "champion_arena_czarna", "champion_arena_czerwona")
-BANERY = ("kasyno_t11", "port_i_marina", "tor_quadow", "kasyno_wawer", "braxhorn_miasto_mistrzow")
+# 03:16 (owner: "Tu są flagi, ale tylko bierzesz te, które są dla Ciebie, bo tam są też dla miasta R1"): two collages - of
+# them only BRAXHORN CITY (the first's fifth) and MARKET BRAXHORN (the second's fourth; G1 has BRAXHORN MARKET) are this
+# region's; BDG KLUB ŻUŻLOWY, KOMIS, SIŁOWNIA and BYDGOSZCZ are R1's (None: never cut, never packed)
+KOLAZE = {"kolaz_piec_flag.png": (KOLAZ, .018),
+          "kolaz_r1_a.png": ((None, None, None, None, "braxhorn_city"), .045),     # (brass grommets in their corners)
+          "kolaz_r1_b.png": ((None, None, None, "market_braxhorn"), .045)}
+WLASNE_Z_KOLAZY = ("braxhorn_city", "market_braxhorn")
+BANERY = ("kasyno_t11", "port_i_marina", "tor_quadow", "kasyno_wawer", "braxhorn_miasto_mistrzow",
+          "plaza_braxhorn", "braxhorn_tower_sky_kasyno")                     # (03:18, with "Dobra, tych flag już starczy")
 MIASTO = "miasto_mistrzow"
 # the arena's ten poles fly his two CHAMPION ARENA banners from one atlas: cell 0 the red (where the bordeaux hung), cell 1
 # the black, each squeezed into 512 x 1024 (the banner's mesh takes his picture's own proportions back: BraxChampionsArenaFront)
 ATLAS = "champion_arena_atlas"
-NAMES = KOLAZ + BANERY + (MIASTO, ATLAS)
+NAMES = KOLAZ + WLASNE_Z_KOLAZY + BANERY + (MIASTO, ATLAS)
 # a banner's long side in the game (its picture is 2 : 3 or so; the texture importer keeps it, the phone gets 1024 at most)
 DLUGI_BOK = 1024
 # pictures with no transparent ground, their cloth's own inner frame (left, top, right, bottom: share of the picture):
 # kasyno_wawer.png fills the frame up to a dark glow; braxhorn_miasto_mistrzow.png (03:06, BRAXHORN MIASTO MISTRZÓW) has
 # brass grommets in its four corners - cut above and below them (BRAXHORN runs nearly from edge to edge)
-RAMKI = {"kasyno_wawer": (.035, .03, .035, .03), "braxhorn_miasto_mistrzow": (.014, .042, .014, .042)}
+RAMKI = {"kasyno_wawer": (.035, .03, .035, .03), "braxhorn_miasto_mistrzow": (.014, .042, .014, .042),
+         "plaza_braxhorn": (.02, .012, .02, .012), "braxhorn_tower_sky_kasyno": (.012, .008, .012, .008)}
 
 
 def maska(a):
@@ -74,17 +84,19 @@ def wytnij(im, box, zapas=.018):
 def wytnij_wszystkie(src, out):
     src, out = Path(src), Path(out); out.mkdir(parents=True, exist_ok=True)
     zrobione = {}
-    im = Image.open(src / "kolaz_piec_flag.png").convert("RGBA"); a = np.asarray(im).astype(int); m = maska(a)
-    kol = m.mean(0) > .3; biegi = []; s = None                       # the five banners: the runs of cloth across
-    for x, k in enumerate(list(kol) + [False]):
-        if k and s is None: s = x
-        if not k and s is not None:
-            if x - s > 100: biegi.append((s, x))
-            s = None
-    if len(biegi) != 5: raise SystemExit("FLAGI_WLASCICIELA: the collage has %d banners, not 5" % len(biegi))
-    for nazwa, (x0, x1) in zip(KOLAZ, biegi):
-        ys = np.where(m[:, x0:x1].mean(1) > .3)[0]
-        zrobione[nazwa] = wytnij(im, wnetrze(m, x0, ys.min(), x1, ys.max() + 1))
+    for plik, (nazwy, zapas) in KOLAZE.items():
+        im = Image.open(src / plik).convert("RGBA"); a = np.asarray(im).astype(int); m = maska(a)
+        kol = m.mean(0) > .3; biegi = []; s = None                   # the banners: the runs of cloth across
+        for x, k in enumerate(list(kol) + [False]):
+            if k and s is None: s = x
+            if not k and s is not None:
+                if x - s > 100: biegi.append((s, x))
+                s = None
+        if len(biegi) != len(nazwy): raise SystemExit("FLAGI_WLASCICIELA: %s has %d banners, not %d" % (plik, len(biegi), len(nazwy)))
+        for nazwa, (x0, x1) in zip(nazwy, biegi):
+            if nazwa is None: continue                                 # R1's
+            ys = np.where(m[:, x0:x1].mean(1) > .3)[0]
+            zrobione[nazwa] = wytnij(im, wnetrze(m, x0, ys.min(), x1, ys.max() + 1), zapas)
     for nazwa in BANERY:
         im = Image.open(src / (nazwa + ".png")).convert("RGBA"); a = np.asarray(im).astype(int); m = maska(a)
         if nazwa in RAMKI:
@@ -128,7 +140,7 @@ def spakuj(src, out):
         for i in range(0, len(data), S):
             name = "part-%03d.cms" % (i // S); (pack / name).write_bytes(data[i:i + S])
             parts.append({"name": name, "bytes": len(data[i:i + S]), "sha256": sha256(pack / name)})
-        manifest = {"source": "owner 10.12.2026 02:54 - 03:06: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW; champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
+        manifest = {"source": "owner 10.12.2026 02:54 - 03:18: his flags (made by GPT for him) - BRAXHORN AUTO red and gold, PULS CLUB, CHAMPION ARENA black and red, KASYNO T11, PORT I MARINA, TOR QUADÓW, KASYNO WAWER, the city's flag MIASTO MISTRZÓW and its banner BRAXHORN MIASTO MISTRZÓW, BRAXHORN CITY, MARKET BRAXHORN (of 03:16 only these two: the rest are R1's), PLAŻA BRAXHORN, BRAXHORN TOWER SKY KASYNO; champion_arena_atlas = his two CHAMPION ARENA banners side by side for the arena's poles",
                     "target": "Assets/Source/Mistrzowie/FlagiWlasciciel/flagi (install_owner_media.py; BraxChampionsFlagi.Wlasna)",
                     "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
                     "tarSha256": sha256(tar), "cmsSha256": sha256(cms), "parts": parts, "files": files,

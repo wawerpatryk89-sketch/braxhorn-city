@@ -533,6 +533,15 @@ public static class BraxChampionsWiezowce
                 }
             }
         if(t.shape==Shape.Setback)Fountain(new Vector3(0f,SiteY,z1-Mathf.Min(22f,depth*.6f)));
+        // 10.12 03:18 (owner, his BRAXHORN TOWER SKY KASYNO banner; 02:55 "po parę sztuk ... podubluj"): before BRAXHORN TOWER
+        // four masts on the forecourt 2 m off the plot, either side of the doors (x +-7, +-11: clear of the canopy, the
+        // avenue's planters at +-18 and the fountain) - SKY KASYNO inside, BRAXHORN CITY outside; 10 m black, a gold ball
+        if(t.id=="T09")
+            foreach(var (x,obraz) in new[]{(-11f,BraxChampionsFlagi.BraxhornCity),(-7f,BraxChampionsFlagi.SkyKasyno),(7f,BraxChampionsFlagi.SkyKasyno),(11f,BraxChampionsFlagi.BraxhornCity)})
+                // (the tower is made in its own nominal metres at the origin and scaled by K onto its plot afterwards: unit 1, no
+                // physics test - the forecourt's planters, benches and fountain stand at known places clear of these)
+                BraxChampionsFlagi.Maszt(outside,"BRAXHORN TOWER FLAGA | "+obraz+" | x "+x.ToString("0"),black,steel,new Vector3(x,SiteY,z1-2f),10f,
+                                         obraz,BraxChampionsFlagi.Braxhorn,new Vector3(Mathf.Sign(x),0,0),3.2f,1f,.065f,false);
     }
     // a round granite basin R 6 (coping 45 cm, 60 cm wide), a dark floor, the water, a rose of jets and an inner ring
     // (BraxChampionsFontanna runs the water every frame; the same build as the D2 forecourt fountain)
