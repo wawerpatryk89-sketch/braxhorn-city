@@ -1,6 +1,6 @@
 """MIASTO MISTRZÓW - the owner's Work cars VANTA X and R9 SPYDER (10.12.2026 12:15 "Masz Spidera ... kot w chuj"; 12:28
 "na kierownicy też dawaj ... Znaczek nasz"; 13:01 "lampy przednie dopasować ... Od razu moje znaczki robić ... I zapisz"; 13:19 "Lampy trzeba wszędzie sprawdzać ...
-Lampy odstają")."""
+Lampy odstają"; 16:23 "czarną uszczelkę na lampie ... Nie chcę jej widzieć"; 16:24 "Lampa wmontowana w karoserię")."""
 import json
 import unittest
 from pathlib import Path
@@ -22,7 +22,8 @@ class Auta04(unittest.TestCase):
 
     def test_narzedzie(self):
         for s in ("def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):", 'raport["lampy"] = lampy_licuj(meshe)',
-                  "if pod_farba < .95:", "def ekran_wyzej(obj, podnies=.11, pochyl=12.0):", '"BX_DoorPivot_" + strona',
+                  "if pod_farba < .95:", "def uszczelka_w_lakier(o, nad):", 'wynik[nazwa]["uszczelka_w_lakier"] = uszczelka_w_lakier(o, nad)',
+                  'bpy.data.materials.new("BX_Reflektor")', "def ekran_wyzej(obj, podnies=.11, pochyl=12.0):", '"BX_DoorPivot_" + strona',
                   '"BX_Kierownica"', 'znaczek("BX_Znaczek_Kierownica"', '"BX_Znaczek_Przod"', '"BX_Znaczek_Tyl"', "if trojkaty > 220000:"):
             self.assertIn(s, NARZ)
         self.assertNotIn("drl_cienszy", NARZ)                                   # the thick black frame of 4a8669c: gone

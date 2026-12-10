@@ -1,19 +1,19 @@
 {
- "source": "Właściciel 10.12.2026: Braxhorn_Vanta_X.glb (13:01) i Braxhorn_R9_Spyder.glb (12:15) z jego narzędzia Work; przygotowane auta_salonu_04.py (lampy przednie dosunięte do karoserii, 13:19)",
+ "source": "Właściciel 10.12.2026: Braxhorn_Vanta_X.glb (13:01) i Braxhorn_R9_Spyder.glb (12:15) z jego narzędzia Work; przygotowane auta_salonu_04.py (lampy przednie wmontowane w karoserię, bez czarnej uszczelki, 16:24)",
  "target": "pojazdy_salon_04",
  "staging": "unity-city/Assets/Source/Prywatne/Miasto/pojazdy_salon_04 (BraxMiastoAssety.Model; BraxChampionsSalonAuto)",
  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
- "tarSha256": "bde33a7e7a53d184d43d1e26c006a6a2fb9b7d979f7c2a44edff84782c9d1059",
- "cmsSha256": "38918516aaefc2757cd5c7a7c678d038df112b538c75c6da554d7af3895c3580",
+ "tarSha256": "7a7c72c0ef1b66f9c9c4541ea22ce934bb84fcc4853db1ba789766a10267e9d8",
+ "cmsSha256": "5c19c21edc339ce182031171bcb6a22ab839f72f72e9c074460d63230dc7372e",
  "parts": [
   {
    "name": "part-000.cms",
-   "bytes": 20173381,
-   "sha256": "38918516aaefc2757cd5c7a7c678d038df112b538c75c6da554d7af3895c3580"
+   "bytes": 20224581,
+   "sha256": "5c19c21edc339ce182031171bcb6a22ab839f72f72e9c074460d63230dc7372e"
   }
  ],
  "files": {
-  "oryginal/zrodlo.txt": "a006e512056eb1a4b5f0505e4d6d5dd052e8cd9556ba254644d73c6666744a46",
+  "oryginal/zrodlo.txt": "51d2ffce6838a0b3fee0f5d244f8a05b50f6ec7cdccb8e29465fb8fc415f8cff",
   "pojazdy_salon_04/_tekstury/r9_bx10021/r9_bx10021_04fb01894b.jpg": "04fb01894b7979d4a323c012d7e1dfda076c9ecdb6f67bd12aa91d6ea3278ebd",
   "pojazdy_salon_04/_tekstury/r9_bx10021/r9_bx10021_08fe4e118d__lin.jpg": "08fe4e118dd7649e78dd8dd052b116d53c1d44481d036ccbc3c1bf48a3910b38",
   "pojazdy_salon_04/_tekstury/r9_bx10021/r9_bx10021_24385f28a0__lin.jpg": "24385f28a0dd5a48f9b8e6817b9a73d5661b04416ecac979c79121c69d769ef6",
@@ -60,11 +60,11 @@
   "pojazdy_salon_04/_tekstury/vanta_bx10020/vanta_bx10020_ce178f31ed.jpg": "ce178f31edacec27ce485ae3ca636c41a51cea1c10f5423bf6a67be3b19a73a7",
   "pojazdy_salon_04/_tekstury/vanta_bx10020/vanta_bx10020_e8f102cbcf__lin.jpg": "e8f102cbcf2ded2ee22476df86b6f3f9089e0c2b8f8bf51f08118d1f81b53737",
   "pojazdy_salon_04/_tekstury/vanta_bx10020/vanta_bx10020_f491f06c12__lin.jpg": "f491f06c12159a2dbe47c4946645ae623a144733d45e5187e61df1087ce8cf0e",
-  "pojazdy_salon_04/katalog.json": "3be6c3210d39d8ea8af7530f32957e75f7e2164ed10699b3e9c33a51eea68810",
-  "pojazdy_salon_04/r9_bx10021.glb": "085d4413fb207f42e1427bac71ca12af275c0d42a388bc977bfa5453bd7398af",
-  "pojazdy_salon_04/r9_bx10021_lod1.glb": "855285087d2cf5aa76c0e9c50064c8cc7ad0a5f934781990334d305bfac7a611",
-  "pojazdy_salon_04/vanta_bx10020.glb": "394fbdccec368d159091fc5fa892b262775e14d22b358111480612ce59271f92",
-  "pojazdy_salon_04/vanta_bx10020_lod1.glb": "81b1ed931f402901c2f4cbf35227e28971f9240c25ae684394af112cf8304a06"
+  "pojazdy_salon_04/katalog.json": "ae2b01f49414fe4740ea53947e4090c5fbe026066f56f034f5d7f8d60d23ff52",
+  "pojazdy_salon_04/r9_bx10021.glb": "7ea726522825c5f1913e22eef657553eca42847d58266dc70d22a3eaa022972b",
+  "pojazdy_salon_04/r9_bx10021_lod1.glb": "1b7ccccfdab347abdc7e214941813d571c09ccdd414c159292d4582059c29d92",
+  "pojazdy_salon_04/vanta_bx10020.glb": "ccb849ecae622e37106871e3735bae7c3f6cdb235c45ad09ab74482df2017123",
+  "pojazdy_salon_04/vanta_bx10020_lod1.glb": "11395c532b72fd49296013927698a87a1164c45f67dadaa7206dbd7442dc468d"
  },
  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
 }

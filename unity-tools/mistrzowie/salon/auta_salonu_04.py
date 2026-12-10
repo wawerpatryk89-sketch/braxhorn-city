@@ -5,7 +5,9 @@ dopasować, bo to stają uszczelki ... Weź się od razu dopasuj ... I zapisz ..
 zostawić"), made ready for the salon's gallery (pack pojazdy_salon_04, encrypted - the repository is public):
   - every car's lamps (13:18 "Chuja tam przerobiłeś"; 13:19 "Lampy trzeba wszędzie sprawdzać ... Lampy odstają"): each
     lamp unit (the source's "Front"/"Back") measured against the body's paint; VANTA X's headlamps stood 1-5 cm proud of
-    it (the "uszczelki"): pressed flush (lampy_licuj; the lamps' own look as the owner made it, nothing recoloured);
+    it (the "uszczelki"): pressed flush (lampy_licuj); 16:23 "czarną uszczelkę na lampie ... Nie chcę jej widzieć": the
+    lamp's dark frame outside its glass takes the body's paint (uszczelka_w_lakier: the lamp set into the body, 16:24
+    "Lampa wmontowana w karoserię"); its dark inside behind the glass a silver reflector's (no black ring left);
   - r9_bx10021 BRAXHORN R9 SPYDER: its navigation screen sat low in the console: the screen's own piece (with its frame, if
     it is a piece of its own) raised 11 cm and tilted a little towards the driver;
   - both: each wheel under "Wheel FL/FR/RL/RR" at its centre (the calipers stay: they don't roll), each door under
@@ -64,6 +66,59 @@ def znaczek(nazwa, srodek, normalna, rodzic=None):
     p = wezel(nazwa, Matrix.Translation(srodek), [], rodzic)
     wezel(nazwa + "_N", Matrix.Translation(srodek + normalna.normalized() * .1), [], p)
     return p
+
+
+def uszczelka_w_lakier(o, nad):
+    """16:23 "Ty widzisz czarną uszczelkę na lampie ... Nie chcę jej widzieć": the lamp unit's dark frame (its dark, opaque,
+    untextured pieces) where no glass (Lens) lies over it takes the body's paint - the configurator's colour, the frame
+    gone into the body; what is behind the glass stays dark, as a real lamp's inside. Returns the faces repainted."""
+    mats = [m.name if m else "" for m in o.data.materials]
+    if "Lens" not in mats or "Paint" not in bpy.data.materials:
+        return 0
+    ciemne = set()
+    for i, m in enumerate(o.data.materials):
+        b = m.node_tree.nodes.get("Principled BSDF") if m and m.node_tree else None
+        if b is None or b.inputs["Base Color"].links:
+            continue
+        c = b.inputs["Base Color"].default_value
+        if b.inputs["Alpha"].default_value > .9 and .2126 * c[0] + .7152 * c[1] + .0722 * c[2] < .05:
+            ciemne.add(i)
+    if "Paint" not in mats:
+        o.data.materials.append(bpy.data.materials["Paint"]); mats.append("Paint")
+    i_p, i_l = mats.index("Paint"), mats.index("Lens")
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world)
+    sz = bm.copy()
+    for f in [f for f in sz.faces if f.material_index != i_l]:
+        sz.faces.remove(f)
+    szklo = BVHTree.FromBMesh(sz); sz.free()
+    odkryte = []
+    for f in bm.faces:
+        if f.material_index not in ciemne:
+            continue
+        c = f.calc_center_median(); r = nad(c)
+        if r is None:
+            continue
+        if szklo.ray_cast(c + r[2] * .0005, r[2], .08)[0] is None:
+            odkryte.append(f.index)
+    bm.free()
+    # behind the glass the same dark pieces read as a black ring round the light (16:23 again): the lamp's inside goes a
+    # silver reflector's (no black left in the lamp; cut along the pieces' own edges - repainting part of them left ragged
+    # dark teeth, 10.12 16:30)
+    r = bpy.data.materials.get("BX_Reflektor")
+    if r is None:
+        r = bpy.data.materials.new("BX_Reflektor"); r.use_nodes = True
+        b = r.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = (.62, .64, .68, 1); b.inputs["Metallic"].default_value = .95
+        b.inputs["Roughness"].default_value = .22
+    o.data.materials.append(r); i_r = len(o.data.materials) - 1
+    odkryte = set(odkryte); wnetrze = 0
+    for p in o.data.polygons:
+        if p.index in odkryte:
+            p.material_index = i_p
+        elif p.material_index in ciemne:
+            p.material_index = i_r; wnetrze += 1
+    o.data.update()
+    return {"rama_w_lakier": len(odkryte), "wnetrze_srebrne": wnetrze}
 
 
 def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):
@@ -129,6 +184,7 @@ def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):
         po = [r[0] for r in (nad(mw @ v.co) for v in o.data.vertices) if r is not None and r[1] <= .01]
         wynik[nazwa] = {"przed_mm": [round(float(np.percentile(przed, q)) * 1000, 1) for q in (50, 100)],
                         "po_mm": [round(float(np.percentile(po, q)) * 1000, 1) for q in (50, 100)], "zmienione": len(W)}
+        wynik[nazwa]["uszczelka_w_lakier"] = uszczelka_w_lakier(o, nad)
     return wynik
 
 
