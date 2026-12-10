@@ -551,6 +551,31 @@ def budynek_glowny(S, v0, v1, wt, gl, H1, H2):
     return Hb + .6
 
 
+def stanowisko_komentatora(S, g, P3, ea, eb, vk, wk, yp, dl=4.0):
+    """10.12 (właściciel 05:02: „stanowisko komentatora… którego będzie zawsze słychać, jak będzie jakiś Grand Prix”; 07:27:
+    „z komentatorem”): w przeszklonym pawilonie nad rzędami trybuny głównej, przy szybie od toru — czarny pulpit 4 × 0,7 m,
+    dwa monitory, dwa mikrofony na wysięgnikach, dwa fotele przodem do toru. Spikera słychać przez kolumny na masztach
+    (gra: BraxZuzelBieg — kwestie Assets/Claude/Audio/Zuzel). eb = w stronę toru, wk = lico pulpitu od szyby."""
+    v0 = vk - dl / 2
+    S.box(g, "dj_czarny", P3(v0, wk - .7, yp + .72), ea, UP, eb, dl, .05, .7)              # blat
+    S.box(g, "dj_czarny", P3(v0, wk - .12, yp), ea, UP, eb, dl, .72, .06)                 # front pulpitu od szyby
+    for vv in (v0, vk + dl / 2 - .06):
+        S.box(g, "dj_czarny", P3(vv, wk - .7, yp), ea, UP, eb, .06, .72, .64)            # boki
+    for s_ in (-1, 1):
+        u = vk + s_ * 1.0
+        S.box(g, "st_rama", P3(u - .1, wk - .32, yp + .77), ea, UP, eb, .2, .02, .14)      # stopa monitora
+        S.box(g, "st_rama", P3(u - .025, wk - .27, yp + .79), ea, UP, eb, .05, .22, .03)   # noga
+        S.box(g, "dj_czarny", P3(u - .3, wk - .29, yp + .98), ea, UP, eb, .6, .36, .03)    # ekran
+        a = P3(u + .45, wk - .55, yp + .77)                                              # mikrofon na wysięgniku
+        b = a + UP * .32; c = b - eb * .28 + UP * .05
+        S.rura(g, "st_rama", a, b, .012); S.rura(g, "st_rama", b, c, .01)
+        S.box(g, "dj_czarny", c - ea * .03 - UP * .03, ea, UP, eb, .06, .06, .06)        # kapsuła z gąbką
+        w0 = wk - 1.55                                                                    # fotel przodem do toru
+        S.box(g, "st_krzeslo_szare", P3(u - .26, w0, yp + .42), ea, UP, eb, .52, .07, .5)
+        S.box(g, "st_krzeslo_szare", P3(u - .26, w0 - .06, yp + .42), ea, UP, eb, .52, .6, .07)
+        S.box(g, "st_rama", P3(u - .03, w0 + .22, yp), ea, UP, eb, .06, .42, .06)
+
+
 def trybuna_glowna(S, poly, ZP, B_osm):
     """Trybuna główna (zachód): od toru ściana frontowa 2,6 m (jasna, w południowej części czerwona — IMG_3942),
     nad nią 18 rzędów zielonych krzesełek, w północnym sektorze białe; trzy wejścia z czerwonymi murkami; schody
@@ -612,6 +637,7 @@ def trybuna_glowna(S, poly, ZP, B_osm):
     S.box(gp, "st_rama", P3(pv0 + blok, wp1 - .02, yp + 1.1), ea, UP, eb, pv1 - pv0 - blok, .08, .12)
     S.box(gp, "st_pawilon", P3(pv1, wp0, yp), ea, UP, eb, .3, 3.4, wp1 - wp0 + .2)
     S.quad(gp, "st_szklo", P3(pv0, wp0, yp), P3(pv1, wp0, yp), P3(pv1, wp0, yp + 3.4), P3(pv0, wp0, yp + 3.4), kier=-eb)
+    stanowisko_komentatora(S, gp, P3, ea, eb, (pv0 + blok + pv1) / 2, wp1 - .2, yp)
     # dach łukowy: od 2 m za tylną ścianą budynku do 3 m za pierwszym rzędem; 12 m dłuższy niż trybuna z każdej strony
     wb, wfr = wt - 2.0, wf - 3.0; Ld = Lb + 24.0; Dd = wfr - wb
     c_tyl = P3(vm, wb, 0.0)

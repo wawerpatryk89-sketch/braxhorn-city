@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -53,9 +54,39 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         Bieg.Tor(s);
     }
 
+    // ------------------------------------------------------------------ spiker zawodów (komentator)
+    // Głos na całym stadionie (2D): pełny do 100 m od środka toru, cichnie do 170 m. Kolumny BRAXHORN AUDIO na masztach toru
+    // (BraxMembrany, grupa „tor”) pracują w rytm głosu spikera.
+    readonly Dictionary<string, AudioClip> kwestie = new Dictionary<string, AudioClip>();
+    AudioSource glos; static bool powitano; float pod_tasmeDo, glosnosc = .95f;
+
+    void Mow(string klucz)
+    {
+        if (!kwestie.TryGetValue(klucz, out var c) || !c) return;
+        if (!glos)
+        {
+            glos = new GameObject("BRAXHORN żużel: spiker zawodów").AddComponent<AudioSource>();
+            glos.transform.SetParent(transform, false);
+            glos.playOnAwake = false; glos.loop = false; glos.spatialBlend = 0f; glos.priority = 40; glos.dopplerLevel = 0f;
+        }
+        glos.Stop(); glos.clip = c; glos.volume = glosnosc * Slyszalnosc(); glos.Play();
+        foreach (var mb in FindObjectsByType<BraxMembrany>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            if (mb && mb.grupa == "tor") mb.zrodlo = glos;
+        Debug.Log("BRAXHORN_ZUZEL spiker: " + klucz);
+    }
+
+    float Slyszalnosc()
+    {
+        var g = BraxSport.Gracz; if (!g) return 0f;
+        var d = g.transform.position - srodek; d.y = 0f;
+        return 1f - Mathf.InverseLerp(100f * skala, 170f * skala, d.magnitude);
+    }
+
     void Tor(BraxZuzelStart s)
     {
         start = s;
+        kwestie.Clear();
+        for (int i = 0; i < Mathf.Min(s.komentarz.Length, s.komentarzKlucze.Length); i++) if (s.komentarz[i]) kwestie[s.komentarzKlucze[i]] = s.komentarz[i];
         srodek = s.srodek; osA = s.osA.normalized; osB = s.osB.normalized;
         hs = s.hs; ae = Mathf.Max(.1f, s.ae); bw = Mathf.Max(.1f, s.bw); szProsta = s.szProsta; startV = s.startV;
         skala = Mathf.Max(.01f, s.skala); okrazen = Mathf.Max(1, s.okrazen); rekord = s.rekordToru; torOk = true;
@@ -91,25 +122,26 @@ public sealed class BraxZuzelBieg : MonoBehaviour
 
     static string Sek(float s) { return s.ToString("F2", CultureInfo.InvariantCulture).Replace('.', ','); }
 
-    void Przerwij(string powod, float t)
+    void Przerwij(string powod, float t, string mowa = "upadek")
     {
+        Mow(mowa);
         Stan = Faza.Przerwany; tKoniec = t; Zielone = false; TasmaWGorze = true; Zolte = false;
         Czerwone = true; tCzerwone = t + 4f; stoiOd = -1f; pozaOd = -1f; uzbrojona = false;
         panel = powod; Kom(powod, 4f);
         Debug.Log("BRAXHORN_ZUZEL bieg przerwany: " + powod);
     }
 
-    void Wyklucz(string powod, float t)
+    void Wyklucz(string powod, float t, string mowa = "wykluczenie_tasma")
     {
         Wykluczony = start && motor ? start.IndeksKoloru(motor.zuzelKolor) : -1;
-        Przerwij(powod + " — WYKLUCZENIE", t);
+        Przerwij(powod + " — WYKLUCZENIE", t, mowa);
     }
 
     void Ostrzez(string powod, float t)
     {
         Ostrzezenia++;
-        if (Ostrzezenia >= 2) { Wyklucz(powod + " · DRUGIE PRZEWINIENIE", t); return; }
-        Przerwij(powod + " — OSTRZEŻENIE · POWTÓRKA STARTU", t);
+        if (Ostrzezenia >= 2) { Wyklucz(powod + " · DRUGIE PRZEWINIENIE", t, "wykluczenie_drugie"); return; }
+        Przerwij(powod + " — OSTRZEŻENIE · POWTÓRKA STARTU", t, "ostrzezenie");
     }
 
     // ------------------------------------------------------------------ przebieg
@@ -117,6 +149,9 @@ public sealed class BraxZuzelBieg : MonoBehaviour
     {
         if (!torOk) return;
         float t = Time.time;
+        if (glos && glos.isPlaying) glos.volume = glosnosc * Slyszalnosc();
+        // powitanie na stadionie — raz na grę, gdy gracz pierwszy raz wejdzie na stadion
+        if (!powitano && BraxSport.Gracz && Slyszalnosc() >= .999f) { powitano = true; Mow("powitanie"); }
         if (Czerwone && t > tCzerwone) Czerwone = false;
         if (Zielone && Stan != Faza.Zielone && t > tStart + 10f) Zielone = false;
         var gracz = BraxSport.Gracz;
@@ -124,7 +159,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         if (m && !m.zuzel) m = null;
         if (!m)
         {
-            if (Stan == Faza.Jazda) Kom("ZAWODNIK ZSZEDŁ Z MOTORU — BIEG PRZERWANY", 3f);
+            if (Stan == Faza.Jazda) { Kom("ZAWODNIK ZSZEDŁ Z MOTORU — BIEG PRZERWANY", 3f); Mow("zszedl"); }
             if (Stan != Faza.Brak) Debug.Log("BRAXHORN_ZUZEL koniec: gracz bez motoru żużlowego (faza " + Stan + ")");
             Stan = Faza.Brak; Zielone = false; Zolte = false; TasmaWGorze = true; motor = null; panel = ""; stoiOd = -1f; poprzOk = false; uzbrojona = false;
             return;
@@ -166,6 +201,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
                     panel = wStrefie && doTasmy > -3f * skala ? "ŻUŻEL · COFNIJ MOTOR ZA LINIĘ STARTU" : "";
                     break;
                 }
+                if (Stan == Faza.Brak && t > pod_tasmeDo) { pod_tasmeDo = t + 30f; Mow("pod_tasme"); }
                 uzbrojona = true; TasmaWGorze = false; Zolte = Stan != Faza.PodTasma;
                 if (doTasmy < -.02f * skala) { Ostrzez("DOTKNIĘCIE TAŚMY PRZED ZIELONYM ŚWIATŁEM", t); break; }
                 bool ustawiony = doTasmy <= .6f * skala && predkosc < .25f * skala;
@@ -182,6 +218,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
                     Stan = Faza.Zielone; Zielone = true; Zolte = false; Wykluczony = -1;
                     zwolnienie = t + Random.Range(1.2f, 3.2f); miejsce = pos; tStart = t;
                     panel = "ZIELONE ŚWIATŁO · CZEKAJ NA TAŚMĘ";
+                    Mow("zielone");
                 }
                 break;
             }
@@ -194,7 +231,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
                 {
                     Stan = Faza.Jazda; TasmaWGorze = true; tStart = t; Czas = 0f; Okrazenie = 1; sektory = 0;
                     poprzVf = vf; poprzOk = true; pozaOd = -1f; uderzenie = m.UderzenieCzas;
-                    Kom("START!", 1.2f);
+                    Kom("START!", 1.2f); Mow("start");
                     Debug.Log("BRAXHORN_ZUZEL start: motor " + m.zuzelKolor + " nr " + m.zuzelNumer);
                 }
                 break;
@@ -212,18 +249,19 @@ public sealed class BraxZuzelBieg : MonoBehaviour
                     {
                         if (Okrazenie >= okrazen) { Meta(t); break; }
                         Okrazenie++;
-                        if (Okrazenie == okrazen) Kom("OSTATNIE OKRĄŻENIE", 2.5f);
+                        if (Okrazenie == okrazen) { Kom("OSTATNIE OKRĄŻENIE", 2.5f); Mow("ostatnie"); }
+                        else Mow("okr" + Okrazenie);
                     }
                     sektory = 0;
                 }
                 poprzVf = vf; poprzOk = true;
-                if (m.UderzenieCzas > uderzenie) { uderzenie = m.UderzenieCzas; Przerwij("UPADEK — BIEG PRZERWANY", t); break; }
+                if (m.UderzenieCzas > uderzenie) { uderzenie = m.UderzenieCzas; Przerwij("UPADEK — BIEG PRZERWANY", t, "upadek"); break; }
                 // dwa koła za krawężnikiem (krawężnik ma 35 cm)
                 bool poza = OdKraweznika(pos + przod * pol) < -.35f * skala && OdKraweznika(pos - przod * pol) < -.35f * skala;
                 if (!poza) pozaOd = -1f;
                 else if (pozaOd < 0f) pozaOd = t;
-                else if (t - pozaOd > .25f) { Wyklucz("WYJAZD DWOMA KOŁAMI ZA KRAWĘŻNIK", t); break; }
-                if (Czas > 180f) { Przerwij("LIMIT 3 MINUT — BIEG NIEUKOŃCZONY", t); break; }
+                else if (t - pozaOd > .25f) { Wyklucz("WYJAZD DWOMA KOŁAMI ZA KRAWĘŻNIK", t, "wykluczenie_kraweznik"); break; }
+                if (Czas > 180f) { Przerwij("LIMIT 3 MINUT — BIEG NIEUKOŃCZONY", t, "limit"); break; }
                 panel = "OKR. " + Okrazenie + "/" + okrazen + " · " + Sek(Czas) + " s · " + Mathf.RoundToInt(predkosc / skala * 3.6f) + " km/h";
                 break;
             }
@@ -237,6 +275,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         if (nowy) { Najlepszy = Czas; PlayerPrefs.SetFloat(Zapis, Czas); PlayerPrefs.Save(); }
         panel = "META · " + Sek(Czas) + " s · NAJLEPSZY " + Sek(Najlepszy) + " s · REKORD TORU " + Sek(rekord) + " s";
         Kom(nowy ? "META · " + Sek(Czas) + " s · NOWY NAJLEPSZY CZAS" : "META · " + Sek(Czas) + " s", 5f);
+        Mow(Czas < rekord ? "meta_rekord" : nowy ? "meta_najlepszy" : "meta");
         Debug.Log("BRAXHORN_ZUZEL meta: " + Sek(Czas) + " s, najlepszy " + Sek(Najlepszy) + " s, ostrzeżeń " + Ostrzezenia);
     }
 

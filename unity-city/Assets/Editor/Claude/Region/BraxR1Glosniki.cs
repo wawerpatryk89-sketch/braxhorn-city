@@ -15,7 +15,7 @@ using UnityEngine;
 // Przód modelu = +Z (README właściciela), stawiany przodem w (kier_x, kier_z), pochylony w dół o podany kąt.
 // Membrany (węzły MEMBRANE_*) bez flag statycznych (inaczej APK skleja je w blok i stoją — lekcja Mistrzów 23.11) i z BraxMembrany:
 // grupa „balkon” — rytm z muzyki balkonu (BraxClaudeMuzyka; kolumny dopisane do jej głośników, przy nich głośniej),
-// grupa „tor” — na razie bez dźwięku (komentator później), membrany stoją.
+// grupa „tor” — głos spikera zawodów (BraxZuzelBieg.Mow podpina źródło), membrany w rytm komentarza.
 // Bez paczki (brak klucza): miejsca bez kolumn (bez zamienników z kodu).
 public static class BraxR1Glosniki
 {
@@ -77,7 +77,7 @@ public static class BraxR1Glosniki
                 // znika z daleka (ok. 50 tys. trójkątów przed odchudzaniem): poniżej 1,5 % wysokości ekranu
                 var rs = o.GetComponentsInChildren<Renderer>(true);
                 var lod = o.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.015f, rs) }); lod.RecalculateBounds();
-                var mb = o.AddComponent<BraxMembrany>(); mb.membrany = mem.ToArray();
+                var mb = o.AddComponent<BraxMembrany>(); mb.membrany = mem.ToArray(); mb.grupa = grupa;   // „tor”: głos spikera (BraxZuzelBieg)
                 if (grupa == "balkon")
                 {
                     BraxClaudeMuzyka bliska = null; float best = float.MaxValue;

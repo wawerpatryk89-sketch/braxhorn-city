@@ -10,6 +10,8 @@ public class BraxMembrany : MonoBehaviour
 {
     public Transform[] membrany = new Transform[0];
     public BraxClaudeMuzyka muzyka;
+    public AudioSource zrodlo;           // 10.12: źródło podane wprost (NOVA — BraxNovaMusic.venueSource, podpina BraxNovaMusicBuild)
+    public string grupa = "";            // „balkon”, „tor”, „nova”
     public float skok = .012f;           // m w układzie modelu (obiekt ma skalę × K) — wychylenie przy pełnym basie
     public float zasieg = 70f;           // m: dalej nie liczymy (i tak nie widać)
 
@@ -40,6 +42,7 @@ public class BraxMembrany : MonoBehaviour
         if (baza == null || membrany.Length == 0) return;
         var kam = Camera.main;
         if (kam && (kam.transform.position - transform.position).sqrMagnitude > zasieg * zasieg) return;
+        if (!src && zrodlo) src = zrodlo;
         if (!src && muzyka && Time.unscaledTime > szukaj) { src = muzyka.GetComponent<AudioSource>(); szukaj = Time.unscaledTime + 1f; }
         float cel = src && src.isPlaying && src.volume > .002f ? Bas(src) : 0f;
         float dt = Time.deltaTime;

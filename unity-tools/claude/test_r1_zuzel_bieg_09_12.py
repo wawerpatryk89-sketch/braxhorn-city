@@ -169,7 +169,7 @@ class Bieg(unittest.TestCase):
         self.assertIn('if (doTasmy < -.02f * skala) { Wyklucz("DOTKNIĘCIE TAŚMY PO ZIELONYM ŚWIETLE", t); break; }', b)
         self.assertIn('if (doTasmy < -.02f * skala) { Ostrzez("DOTKNIĘCIE TAŚMY PRZED ZIELONYM ŚWIATŁEM", t); break; }', b)
         self.assertIn('{ Ostrzez("RUCH POD TAŚMĄ", t); break; }', b)
-        self.assertIn('if (Ostrzezenia >= 2) { Wyklucz(powod + " · DRUGIE PRZEWINIENIE", t); return; }', b)
+        self.assertIn('if (Ostrzezenia >= 2) { Wyklucz(powod + " · DRUGIE PRZEWINIENIE", t, "wykluczenie_drugie"); return; }', b)   # 10.12: + kwestia spikera
         # po niewłaściwym starcie taśma nie spada na motor stojący za linią — najpierw trzeba go cofnąć
         self.assertIn("bool dojazd = wStrefie && (uzbrojona ? doTasmy > -.3f * skala : doTasmy > .05f * skala);", b)
         # zielone gaśnie 10 s po starcie
@@ -183,10 +183,10 @@ class Bieg(unittest.TestCase):
         self.assertIn("else if (w > 0f && (sektory & 1) != 0) sektory |= 2;", b)
         self.assertIn("if (prostaStartu && poprzOk && poprzVf < startV && vf >= startV)", b)      # linię mija przód przedniego koła
         self.assertIn("float vf = Vector3.Dot(pos + przod * (pol + m.rKola) - srodek, osA);", b)
-        self.assertIn('if (Okrazenie == okrazen) Kom("OSTATNIE OKRĄŻENIE", 2.5f);', b)
-        self.assertIn('Wyklucz("WYJAZD DWOMA KOŁAMI ZA KRAWĘŻNIK", t)', b)
-        self.assertIn('Przerwij("UPADEK — BIEG PRZERWANY", t)', b)
-        self.assertIn('if (Czas > 180f) { Przerwij("LIMIT 3 MINUT — BIEG NIEUKOŃCZONY", t); break; }', b)
+        self.assertIn('if (Okrazenie == okrazen) { Kom("OSTATNIE OKRĄŻENIE", 2.5f); Mow("ostatnie"); }', b)
+        self.assertIn('Wyklucz("WYJAZD DWOMA KOŁAMI ZA KRAWĘŻNIK", t, "wykluczenie_kraweznik")', b)
+        self.assertIn('Przerwij("UPADEK — BIEG PRZERWANY", t, "upadek")', b)
+        self.assertIn('if (Czas > 180f) { Przerwij("LIMIT 3 MINUT — BIEG NIEUKOŃCZONY", t, "limit"); break; }', b)
         self.assertIn("if (m && !m.zuzel) m = null;", b)                              # bieg tylko na motorze żużlowym
         # ten sam kształt toru co w generatorze i w symulacji: odległość od krawężnika
         import jazda

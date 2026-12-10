@@ -846,6 +846,9 @@ internal static class BraxMiastoNova
             BraxUliceKit.S(siatka).Box(new Vector3(x - .58f, F + .07f, RZ0 - 1.07f), new Vector3(x + .58f, F + .68f, RZ0 - 1.05f));
             BraxMiastoA.Kol(kol, "subwoofer", new Vector3(x - .65f, F, RZ0 - 1.07f), new Vector3(x + .65f, F + .75f, RZ0 - .05f));
         }
+        // 10.12 (właściciel 07:25–07:26: „dyskoteka… czy tam dałeś te głośniki”, „dodaj te głośniki tak samo w NOVA”): kolumny
+        // BRAXHORN AUDIO właściciela przy DJ-u i w narożnikach sali, membrany w rytm muzyki NOVA; bez paczki — głośniki z kodu jak dotąd
+        if (KolumnyAudio()) return;
         // głośniki narożne na wspornikach
         // (10.11: bez głośnika w narożniku przy ścianie z muralem — wisiał na rogu muralu)
         foreach (var p in new[] { new Vector3(HX0 + .4f, 3.5f, HZ0 + .4f), new Vector3(HX1 - .4f, 3.5f, HZ0 + .4f) })
@@ -853,6 +856,58 @@ internal static class BraxMiastoNova
             var d = (new Vector3((DX0 + DX1) * .5f, 1.5f, (DZ0 + DZ1) * .5f) - p).normalized; var r = Vector3.Cross(Vector3.up, d).normalized; var u = Vector3.Cross(d, r);
             BraxUliceKit.S(glosnik).OBox(p, r, u, d, .5f, .75f, .45f); BraxUliceKit.S(siatka).OBox(p + d * .23f, r, u, d, .44f, .69f, .01f);
         }
+    }
+
+    // Kolumny BRAXHORN AUDIO (paczka szyfrowana bydgoszcz_glosniki, modele właściciela z 10.12 — te same co na balkonie przy Rynku):
+    //  • przy DJ-u dwa stosy na posadzce po bokach podestu (STAGE 1800, na niej THUNDER XL), przodem na środek parkietu — między
+    //    podestem a stosem przejście ≥ 1,1 m (schodki podestu od wschodu wolne), stos przed muralem tylko do ~2,1 m;
+    //  • w narożnikach od wejścia dwie PULSE 1200 na stalowych półkach 2,7 m nad posadzką, pochylone 15° na parkiet.
+    // Membrany ruchome (bez flag statycznych), BraxMembrany z grupą „nova” — źródło muzyki NOVA podpina BraxNovaMusicBuild.
+    static bool KolumnyAudio()
+    {
+        if (!BraxMiastoAssety.Jest(BraxR1Glosniki.Paczka)) { BraxMiastoA.Log("NOVA: brak paczki " + BraxR1Glosniki.Paczka + " — głośniki z kodu"); return false; }
+        var stal = BraxMiastoA.Mat("NOVA: aluminium sprzętu", new Color(.35f, .36f, .38f), .4f, .8f);
+        var cel = new Vector3((DX0 + DX1) * .5f, F, (DZ0 + DZ1) * .5f);
+        int n = 0;
+        GameObject Kolumna(string plik, Vector3 p, float pochyl)
+        {
+            var m = BraxMiastoAssety.Model(BraxR1Glosniki.Paczka, plik);
+            if (!m) return null;
+            var d = cel - p; float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            var o = BraxMiastoAssety.Postaw(root, m, "NOVA: kolumna BRAXHORN AUDIO · " + plik, p, yaw, 1f, true, true);
+            if (!o) return null;
+            o.transform.rotation = Quaternion.Euler(pochyl, yaw, 0f);
+            var mem = new List<Transform>();
+            foreach (var t in o.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("MEMBRANE", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    mem.Add(t);
+                    foreach (var r in t.GetComponentsInChildren<Renderer>(true)) GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0);
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                }
+            var mb = o.AddComponent<BraxMembrany>(); mb.membrany = mem.ToArray(); mb.grupa = "nova"; mb.zasieg = 40f;
+            n++;
+            Debug.Log("BRAXHORN_GLOSNIKI NOVA " + plik + " " + p.ToString("F2") + " membran " + mem.Count);
+            return o;
+        }
+        foreach (float x in new[] { RX0 - 1.0f, RX1 + 1.5f })
+        {
+            var p = new Vector3(x, F, RZ0 + .4f);
+            var dol = Kolumna("stage_1800", p, 0f);
+            if (dol) BraxMiastoAssety.Kolizja(root, dol, "kolizja: kolumna NOVA stage_1800", .01f);
+            Kolumna("thunder_xl", p + Vector3.up * (1.04f * K), 0f);
+        }
+        foreach (var p in new[] { new Vector3(HX0 + .7f, 2.7f, HZ0 + .7f), new Vector3(HX1 - .7f, 2.7f, HZ0 + .7f) })
+        {
+            // stalowa półka w narożniku (do obu ścian), kolumna na niej
+            float sx = p.x < (HX0 + HX1) * .5f ? HX0 : HX1;
+            var a = new Vector3(Mathf.Min(sx, p.x + (sx == HX0 ? .55f : -.55f)), p.y - .06f, HZ0);
+            var b = new Vector3(Mathf.Max(sx, p.x + (sx == HX0 ? .55f : -.55f)), p.y, p.z + .55f);
+            BraxUliceKit.S(stal).Box(a, b);
+            Kolumna("pulse_1200", p + Vector3.up * .08f, 15f);   // 8 cm nad półką: pochylony przód nie wchodzi w półkę
+        }
+        BraxMiastoA.Log("NOVA: kolumny BRAXHORN AUDIO " + n + " (2 stosy przy DJ-u, 2 w narożnikach), membrany w rytm muzyki NOVA");
+        return n > 0;
     }
 
     // Mural właściciela (szyldy/mural_nova.jpg) na prostokącie ściany x0…x1, y0…y1 w płaszczyźnie z (lico do sali: −z).

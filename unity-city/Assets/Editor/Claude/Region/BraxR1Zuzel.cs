@@ -37,6 +37,7 @@ public static class BraxR1Zuzel
     public const string PaczkaSkret = "bydgoszcz_zuzel_skret";
     public const string Katalog = "Assets/Source/Claude/Zuzel/";
     public static int Postawione;
+    const string Komentator = "Assets/Claude/Audio/Zuzel";
     static float K => BraxClaudeOsiedle.K;
     // jazda (metry, sekundy): do ok. 112 km/h na prostej (źródła: do 70 mil/h), 0–60 mil/h w ok. 3 s, 4 okrążenia toru 348 m
     // ok. 60–61 s przy dobrej jeździe (rekord toru w Bydgoszczy 59,64 s)
@@ -356,7 +357,17 @@ public static class BraxR1Zuzel
         s.kolory = (string[])Kolory.Clone();
         s.wykluczenia = new Material[Kolory.Length];
         for (int k = 0; k < Kolory.Length; k++) s.wykluczenia[k] = MaterialGrupy(root, "stadion_sygnaly", "st_wykl_" + Kolory[k]);
-        Debug.Log("BRAXHORN_R1_ZUZEL start: tor " + f[4] + "/" + f[5] + "/" + f[6] + " m, taśmy " + (tasma ? "są" : "BRAK") + ", światła zielone " + (s.zielone ? "są" : "BRAK") +
+        // 10.12: spiker zawodów — kwestie z Assets/Claude/Audio/Zuzel (Piper, głos CC0; teksty unity-tools/claude/zuzel/komentator.txt)
+        var klucze = new List<string>(); var klipy = new List<AudioClip>();
+        foreach (var plik in Directory.Exists(Komentator) ? Directory.GetFiles(Komentator, "komentator_*.ogg") : new string[0])
+        {
+            string sciezka = plik.Replace('\\', '/');
+            var c = AssetDatabase.LoadAssetAtPath<AudioClip>(sciezka);
+            if (!c) continue;
+            klucze.Add(Path.GetFileNameWithoutExtension(sciezka).Substring("komentator_".Length)); klipy.Add(c);
+        }
+        s.komentarz = klipy.ToArray(); s.komentarzKlucze = klucze.ToArray();
+        Debug.Log("BRAXHORN_R1_ZUZEL start: tor " + f[4] + "/" + f[5] + "/" + f[6] + " m, kwestii spikera " + klipy.Count + ", taśmy " + (tasma ? "są" : "BRAK") + ", światła zielone " + (s.zielone ? "są" : "BRAK") +
                   ", czerwone " + (s.czerwone ? "są" : "BRAK") + ", pomarańczowe " + (s.zolte ? "są" : "BRAK"));
         return 1;
     }

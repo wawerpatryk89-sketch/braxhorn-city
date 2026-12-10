@@ -25,6 +25,11 @@ public sealed class BraxZuzelStart : MonoBehaviour
     public Material zielone, czerwone, zolte;
     public Material[] wykluczenia = new Material[0];
     public string[] kolory = new string[0];   // kolory zawodników w kolejności świateł wykluczenia
+    [Header("Spiker zawodów (komentator)")]
+    // 10.12 (właściciel 05:02 „stanowisko komentatora… którego będzie zawsze słychać, jak będzie jakiś Grand Prix”, 07:27 „z komentatorem”):
+    // kwestie spikera (Assets/Claude/Audio/Zuzel/komentator_*.ogg, klucze jak w unity-tools/claude/zuzel/komentator.txt) — gra BraxZuzelBieg
+    public AudioClip[] komentarz = new AudioClip[0];
+    public string[] komentarzKlucze = new string[0];
 
     static readonly int Emisja = Shader.PropertyToID("_EmissionColor");
     Vector3 tasmaDol; bool tasmaOk; float tasmaY; int stanSwiatel = -1;
