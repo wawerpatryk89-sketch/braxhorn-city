@@ -83,12 +83,13 @@ public sealed class BraxSilnikZuzelSynth
             if (Math.Abs(rpm - ostatniRpmFiltrow) > 120f) Filtry(rpm);
             float fz = rpm / 120f;                                       // zapłony na sekundę (czterosuw, 1 cylinder)
             // nierówność pracy: na wolnych duża (jednocylindrowiec), na pełnym gazie mała
-            float nier = .30f * (1f - Math.Min(1f, (rpm - 2000f) / 5000f)) + .14f + .10f * (1f - gazS);   // metanol pali „szarpanie” — chropowato też na pełnym
+            // właściciel 08:29 („harczenie słychać”): na obrotach praca równa (nierówność tylko na wolnych), bez charczenia
+            float nier = .30f * (1f - Math.Min(1f, (rpm - 2000f) / 5000f)) + .04f + .06f * (1f - gazS);
             faza += fz * jitter / sr;
             if (faza >= 1.0)
             {
                 faza -= 1.0;
-                jitter = 1f + Szum() * .045f * (nier + .3f);
+                jitter = 1f + Szum() * .03f * nier;
                 bool wypadniecie = gazS < .15f && rpm < 3200f && rnd.NextDouble() < .05;   // na wolnych czasem nie zapali
                 float a = wypadniecie ? .15f : (.55f + .55f * gazS) * (1f + Szum() * nier * .5f);
                 envP = a; envN = a * (.55f + .75f * gazS);
@@ -100,14 +101,14 @@ public sealed class BraxSilnikZuzelSynth
             lpN += (Szum() - lpN) * aLpN;
             // impuls ciśnienia: wygładzony dwoma filtrami (kształt fali w rurze — dudnienie i harmoniczne zapłonów, bez trzasku)
             lpP1 += (envP - lpP1) * aLpP; lpP2 += (lpP1 - lpP2) * aLpP;
-            float pobudzenie = lpP2 * 3.2f + lpN * envN * .22f;
+            float pobudzenie = lpP2 * 3.2f + lpN * envN * .12f;
             // formanty równolegle ze zmiennym znakiem: między sąsiednimi rezonansami fazy się nie znoszą (bez „dziury” w paśmie)
             // „ryk”: na gazie mocniej górne rezonanse rury (1,3–1,7 i ~3 kHz), mniej samego dudnienia
             float s = f1.Krok(pobudzenie) * .75f - f2.Krok(pobudzenie) * 1.5f + f3.Krok(pobudzenie) * (1.0f + 1.0f * gazS) - f4.Krok(pobudzenie) * (.35f + .55f * gazS);
             s += lpP2 * (.7f - .35f * gazS);                                                // dudnienie wprost (podstawa i niskie harmoniczne zapłonów)
             float surowy = lpN * envN;
             hpOut = aHp * (hpOut + surowy - hpPrev); hpPrev = surowy;         // górnoprzepustowy ~1,5 kHz
-            s += hpOut * (.16f + .30f * gazS);                               // chrypa metanolu
+            s += hpOut * (.07f + .12f * gazS);                               // chrypa metanolu
             // napęd łańcucha i rozrząd: cichy wysoki ton z obrotami (słychać przy pełnych obrotach z bliska)
             fazaLanc += rpm / 60f * 3.1f / sr; if (fazaLanc > 1.0) fazaLanc -= 1.0;
             s += (float)Math.Sin(2 * Math.PI * fazaLanc) * .012f * Math.Max(0f, (rpm - 6000f) / 7000f);
