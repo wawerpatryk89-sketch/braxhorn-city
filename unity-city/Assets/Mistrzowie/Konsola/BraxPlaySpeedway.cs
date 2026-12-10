@@ -1213,8 +1213,32 @@ public sealed class BraxPlaySpeedway : BraxPlayGra
         if (f44 != null) f44.PiszCien(e, ((int)(g.v * 3.6f)).ToString(), gx + 14, gy - 116, bial, 1f, 1, 2f);
         if (f14 != null) f14.Pisz(e, "KM/H", gx + 20, gy - 92, szary);
         Mapa(e, 14, 446, 170, 84);
+        ZaPlecami(e, g);
         Komunikaty(e);
         if (ostatnieOkr && !g.skonczyl && f14 != null) Szachownica(e, 316, 18, .8f);
+    }
+    // owner 08:33 ("Dobra, akceptacja. Wklejaj to"): a rival close behind, out of the camera's sight - his name and how far, on
+    // his side of the screen (left: inside, right: outside), its colour his helmet's; two at most
+    void ZaPlecami(BraxPlayEkran e, Jezdziec g)
+    {
+        if (g.skonczyl || g.lezy > 0f) return;
+        var f = sys.F("sb22"); if (f == null) return;
+        int pokazane = 0; float[] zajete = { -1f, -1f };
+        for (int m = 0; m < 4 && pokazane < 2; m++)
+        {
+            var r = j[kolejnosc[m]]; if (r.gracz || r.lezy > 0f || r.skonczyl) continue;
+            float dp = Roznica(r.prog - g.prog); if (dp >= -.5f || dp < -14f) continue;
+            int strona = r.l < g.l - .05f ? 0 : 1; if (zajete[strona] > 0f) strona = 1 - strona; if (zajete[strona] > 0f) continue;
+            zajete[strona] = 1f; pokazane++;
+            float x = strona == 0 ? 300f : 660f, y = 388f, puls = .65f + .35f * (float)Math.Sin(czasAnim * (10f - dp * .3f));
+            uint c = BraxPlayEkran.Alfa(r.kask, Math.Max(.5f, puls));
+            string t = r.imie + " ZA TOBĄ  " + (int)Math.Ceiling(-dp) + " M";
+            float w = f.Szerokosc(t) + 40f;
+            e.Zaokr(x - w * .5f, y - 4f, w, 34f, 10f, C(0, 0, 0, 150));
+            e.Kolo(x - w * .5f + 16f, y + 13f, 7f, r.kask);
+            f.PiszCien(e, t, x + 10f, y, c, 1f, 0, 2f);
+            e.Trojkat(x - 9f, y + 36f, x + 9f, y + 36f, x, y + 48f, c);
+        }
     }
     void Mapa(BraxPlayEkran e, float x0, float y0, float w, float h)
     {
