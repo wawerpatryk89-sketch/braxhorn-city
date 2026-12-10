@@ -177,7 +177,7 @@ def przygotuj(out):
     d = Path(out) / TARGET
     kat = json.loads((d / "katalog.json").read_text(encoding="utf-8"))
     for key in kat["auta"]:
-        for f in (d / (key + ".glb"), d / (key + "_lod1.glb")):
+        for f in [d / (key + ".glb"), d / (key + "_lod1.glb")] + ([d / (key + "_lod2.glb")] if (d / (key + "_lod2.glb")).exists() else []):
             n = osobno(f, d / "_tekstury" / key, key)
             print("AUTA_SALONU %-24s images %d -> %.1f MB" % (f.name, n, f.stat().st_size / 1e6))
         kat["auta"][key]["tekstury"] = sorted(p.name for p in (d / "_tekstury" / key).iterdir())

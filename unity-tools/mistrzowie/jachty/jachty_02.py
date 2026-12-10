@@ -16,7 +16,8 @@ salon, galley, cabins, baths, engine room, one material per part, plain colours)
     in the game (BraxChampionsHarbour: the letters on the transom and both sides by the stern, the profile's places);
   - his screws on BX_Sruba_L / BX_Sruba_P (glTF +z along the shaft: BraxVessel turns them), the highest helm wheel on
     BX_Kierownica (it turns with the helm), the helmsman's hips on his seat (rays);
-  - nothing glowing (his LED strips keep their warm colour); LOD1 every part at 25 %.
+  - nothing glowing (his LED strips keep their warm colour); LOD1 her outside alone at 35 %, LOD2 at 10 % (04:18: the
+    game's weight).
 Blender (bpy) only; never starts Unity, a build or a workflow.
 
     python jachty_02.py OUT_DIR KEY=GLB [KEY=GLB ...]      (OUT_DIR/<key>.glb, <key>_lod1.glb, <key>.json, katalog.json)
@@ -53,6 +54,10 @@ METAL = {"chrome": (.10, 1.), "mirror": (.04, 1.), "gold": (.20, .95), "bronze":
          "titanium": (.22, .8)}
 SZKLO = ("glazing", "glass")
 NAPISY = ("transom_brand", "side_nameplate", "branding")                    # his garbled lettering's parts (text, not plate)
+# her inside (left out of the far levels: nothing of it shows from the pontoons)
+WNETRZE = ("salon", "galley", "dining", "cabin", "suite", "bath", "shower", "bulkhead", "_wall", "lower_deck", "interior", "utility",
+           "engine", "lining", "liner", "headliner", "door", "media", "coffee", "rug", "corridor", "ceiling_lights", "lower_details",
+           "stair_guard", "partition", "ensuite", "led", "service_ladder", "master", "vip", "guest")
 TLO_NAPISU = ("matte_black", "midnight", "obsidian", "graphite")             # a plate behind it stays
 
 
@@ -263,11 +268,26 @@ def przygotuj(key, glb, out):
                 znaki=[dict(nazwa=z["nazwa"], p=g(z["p"]), n=g(z["n"]), h=round(z["h"], 3), cap=round(z["cap"], 3), ciemne=z["ciemne"])
                        for z in znaki])
     (out / (key + ".json")).write_text(json.dumps(prof, ensure_ascii=False, indent=1), encoding="utf-8")
-    for x in M.meshe():                                                       # the far level
+    # (04:18 owner: "czy tam trochę za dużo tych jachtów ... Czy nie obciąża za bardzo gry?" - his yachts carry whole interiors,
+    # 126-149 k triangles; the old one 8.5 k): LOD0 (with her interior) only close by; LOD1 her outside alone (cabins,
+    # salon, galley, baths, engine room, their furniture and doors out) at 35 %; LOD2 that at 10 % (lighter than his old one)
+    for x in [x for x in M.meshe() if any(k in czesc(x) for k in WNETRZE)]:
+        bpy.data.objects.remove(x)
+    for x in M.meshe():
         if len(x.data.polygons) > 40:
-            d = x.modifiers.new("lod1", "DECIMATE"); d.ratio = .25
+            d = x.modifiers.new("lod", "DECIMATE"); d.ratio = .35
     bpy.ops.export_scene.gltf(filepath=str(out / (key + "_lod1.glb")), export_format="GLB", export_image_format="JPEG",
                               export_jpeg_quality=88, export_apply=True, export_yup=True)
+    lod1 = sum(len(p.vertices) - 2 for x in M.meshe() for p in x.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
+    for x in M.meshe():
+        for d in x.modifiers:
+            if d.type == "DECIMATE":
+                d.ratio = .10
+    bpy.ops.export_scene.gltf(filepath=str(out / (key + "_lod2.glb")), export_format="GLB", export_image_format="JPEG",
+                              export_jpeg_quality=88, export_apply=True, export_yup=True)
+    lod2 = sum(len(p.vertices) - 2 for x in M.meshe() for p in x.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
+    prof["trojkaty_lod1"], prof["trojkaty_lod2"] = lod1, lod2
+    (out / (key + ".json")).write_text(json.dumps(prof, ensure_ascii=False, indent=1), encoding="utf-8")
     kat = out / "katalog.json"
     k = json.loads(kat.read_text(encoding="utf-8")) if kat.exists() else {"auta": {}}
     k["auta"][key] = dict(prof)

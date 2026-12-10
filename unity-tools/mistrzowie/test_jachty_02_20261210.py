@@ -38,7 +38,7 @@ class Paczka(unittest.TestCase):
         m = json.loads((PACZKA / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(m["target"], "jachty_02")
         for k in ("imperial", "obsidian"):
-            for f in (k + ".glb", k + "_lod1.glb", k + ".json"):
+            for f in (k + ".glb", k + "_lod1.glb", k + "_lod2.glb", k + ".json"):      # (04:18 "Czy nie obciąża za bardzo gry?")
                 self.assertIn("jachty_02/" + f, m["files"])
         for part in m["parts"]:
             self.assertNotEqual((PACZKA / part["name"]).read_bytes()[:4], b"glTF")
@@ -62,6 +62,9 @@ class Port(unittest.TestCase):
         self.assertIn('FaceText(root,nazwa+": nazwa ("+z.nazwa+")",nazwa,', J)
         self.assertIn('string bandera=BraxChampionsFlagi.Bandera(index);', J)
         self.assertIn("vessel.pokladChodzony=true;", J)
+        self.assertIn('var l1=Poziom("_lod1");var l2=Poziom("_lod2");', J)                      # her inside only close by
+        self.assertIn("new LOD(.25f,mdl.GetComponentsInChildren<Renderer>(true))", J)
+        self.assertIn('WNETRZE = ("salon", "galley",', NARZ)
         self.assertIn("vessel.kolo=kolo;vessel.hipsSeat=true;", J)
         self.assertIn("try{stoi=PlaceJacht02(boats,bay,jm,jw,jIdx,pierY);}", HARB)
         self.assertIn("public static partial class BraxChampionsHarbour", HARB)

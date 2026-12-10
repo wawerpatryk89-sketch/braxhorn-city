@@ -1,15 +1,15 @@
 {
- "source": "Właściciel 10.12.2026 03:01-03:22: jego jachty zrobione z GPT (Braxhorn_Imperial_24.glb, Braxhorn_Obsidian_36.glb: jego). jachty_02.py: dziób +z, prawdziwe metry, linia wody zmierzona, mapy Poly Haven (teak_veneer, smoked_walnut_veneer, wood_table, marble_01, leather_white, stretch_poplin, velour_velvet, poly_wool_herringbone, white_stucco_02, long_white_tiles), lakier bezbarwny, jego zniekształcone napisy usunięte (nazwa każdego jachtu w grze), śruby na BX_Sruba_L/P, koło sterowe na BX_Kierownica, profil nazw, rufy i steru, LOD1",
+ "source": "Właściciel 10.12.2026 03:01-03:22: jego jachty zrobione z GPT (Braxhorn_Imperial_24.glb, Braxhorn_Obsidian_36.glb: jego). jachty_02.py: dziób +z, prawdziwe metry, linia wody zmierzona, mapy Poly Haven (teak_veneer, smoked_walnut_veneer, wood_table, marble_01, leather_white, stretch_poplin, velour_velvet, poly_wool_herringbone, white_stucco_02, long_white_tiles), lakier bezbarwny, jego zniekształcone napisy usunięte (nazwa każdego jachtu w grze), śruby na BX_Sruba_L/P, koło sterowe na BX_Kierownica, profil nazw, rufy i steru; LOD1 sam wygląd zewnętrzny 35 %, LOD2 10 % (04:18 waga gry)",
  "target": "jachty_02",
  "staging": "unity-city/Assets/Source/Prywatne/Miasto/jachty_02 (BraxMiastoAssety.Model; BraxChampionsSalonAuto)",
  "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
- "tarSha256": "cbfba57904e933c5f7632a436b66aad79b7bcb05cda2bbe919ee7fbc2c819d60",
- "cmsSha256": "3176e0301130d6f956bb8f3d80a08c972479d309d82cf89b02b491fc18125ca0",
+ "tarSha256": "71f5011315745ea42642faf66081b1b2c26d286dafdd46a7ae413976c2e07b16",
+ "cmsSha256": "da67c93e860fc07d0ea9427ccce539df21cf7ccd4ec17b880876ecf1c473fe47",
  "parts": [
   {
    "name": "part-000.cms",
-   "bytes": 16067136,
-   "sha256": "3176e0301130d6f956bb8f3d80a08c972479d309d82cf89b02b491fc18125ca0"
+   "bytes": 16159296,
+   "sha256": "da67c93e860fc07d0ea9427ccce539df21cf7ccd4ec17b880876ecf1c473fe47"
   }
  ],
  "files": {
@@ -52,13 +52,15 @@
   "jachty_02/_tekstury/obsidian/obsidian_db7390e640__lin.jpg": "db7390e64049513b22bcf07114d4be11a75abb845fe7a7d9bef327d6592d18aa",
   "jachty_02/_tekstury/obsidian/obsidian_fcf92a2867.jpg": "fcf92a2867f5631fdd4fe27721268316800f74833c28ff8a1e0ff79a35b785ef",
   "jachty_02/imperial.glb": "a6686932b6f0389b8e3032bdcb2286882b878dacfad792c9c6ad1f5de0fd23d9",
-  "jachty_02/imperial.json": "c10e236827848eb2857962c5d791ad7d82e5d6b040ddf64302e9492030810aa2",
-  "jachty_02/imperial_lod1.glb": "7bba65f7043273b654f18bb36d30ac5d6b161e90d0c7092c2c512282e0d37cc8",
-  "jachty_02/katalog.json": "e25e7603a7056667bba2bbff98158bb02f5b246d401897e7dc07970e65bcd348",
+  "jachty_02/imperial.json": "b170df39a8c9d58309a594c7c1601f0c54047169f7cdb077d39a71a24875f438",
+  "jachty_02/imperial_lod1.glb": "3d6374a38ef6c54218d8fc7952960502de6b9da2878ef16ffed18dc40d605184",
+  "jachty_02/imperial_lod2.glb": "93c6a91c9cd04c4d7672a3d928005ebf0fcb78e43ae50a7df065c4a84a1fccf1",
+  "jachty_02/katalog.json": "bf9e6882c816c9536fe315c102294051fd20552c973bcdd45b5da00350f556c1",
   "jachty_02/obsidian.glb": "056a51dc22405d88ec03b9decf655eac521ed38fac4a02b4e5218aca1041d959",
-  "jachty_02/obsidian.json": "29e974d768c7bdcd678cd91b330cb8b9c71a553cc1444089182f9906c7a9a6fe",
-  "jachty_02/obsidian_lod1.glb": "cdb5aa37c6ab64da9e26ab44f181d7d89832d0000e1e165337861ae227f2cda6",
-  "oryginal/zrodlo.txt": "2e1a464caff0d989c7fdf3549191185e8ef5e7e590ce0da194535bb480f60c2c"
+  "jachty_02/obsidian.json": "d4b44eb94e2787a16ade97f6c1996f0f9a988bc90ecb05fd33dcdc5360e37b46",
+  "jachty_02/obsidian_lod1.glb": "91ccd806374000d52159363b87288466f9ab2a901cdb53410eae3657b7d4e4fc",
+  "jachty_02/obsidian_lod2.glb": "31680d37e68762a58f762794235f6c66e80b66a11d5b72b3b8fc1f9fc36ec8b6",
+  "oryginal/zrodlo.txt": "f3763cbd217eb62d956a238d716b002b72a9aac9e36a9eb3a475ad4c80804f91"
  },
  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
 }

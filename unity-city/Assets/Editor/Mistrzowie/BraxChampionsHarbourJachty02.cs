@@ -162,12 +162,14 @@ public static partial class BraxChampionsHarbour
             vessel.seat=new Vector3(0,(prof.wysokosc-woda)*.55f*K,.1f*prof.dlugosc*K);vessel.wejscie=vessel.seat;
             BraxBuildQuality.Warn("DO POPRAWKI JACHT "+bay.id+": "+model+" bez steru w profilu - ster na środku");
         }
-        // the far LOD: LOD0 while she is 8 % of the screen, LOD1 to 0.8 %
-        var lodSrc=BraxMiastoAssety.Model(PaczkaJachtow,model+"_lod1");
-        if(lodSrc)
+        // (04:18 owner: "Czy nie obciąża za bardzo gry?") three levels: LOD0 - her whole self, inside too - only while she fills a
+        // quarter of the screen (one stands by her or on her); LOD1 her outside alone (35 %) to 6 %; LOD2 (10 %, lighter than
+        // his first yacht) to 0.6 %
+        GameObject Poziom(string n)
         {
-            var lod=UnityEngine.Object.Instantiate(lodSrc,mdl.transform.parent,false);
-            lod.name=bay.id+" | "+model+" "+wariant+" LOD1";
+            var s0=BraxMiastoAssety.Model(PaczkaJachtow,model+n);if(!s0)return null;
+            var lod=UnityEngine.Object.Instantiate(s0,mdl.transform.parent,false);
+            lod.name=bay.id+" | "+model+" "+wariant+n.ToUpperInvariant();
             lod.transform.localPosition=mdl.transform.localPosition;lod.transform.localRotation=mdl.transform.localRotation;lod.transform.localScale=mdl.transform.localScale;
             foreach(var r in lod.GetComponentsInChildren<Renderer>(true))
             {
@@ -175,9 +177,15 @@ public static partial class BraxChampionsHarbour
                 r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;
             }
             foreach(var c in lod.GetComponentsInChildren<Collider>(true))UnityEngine.Object.DestroyImmediate(c);
+            return lod;
+        }
+        var l1=Poziom("_lod1");var l2=Poziom("_lod2");
+        if(l1)
+        {
+            var poziomy=new List<LOD>{new LOD(.25f,mdl.GetComponentsInChildren<Renderer>(true)),new LOD(l2?.06f:.006f,l1.GetComponentsInChildren<Renderer>(true))};
+            if(l2)poziomy.Add(new LOD(.006f,l2.GetComponentsInChildren<Renderer>(true)));
             var grupa=root.gameObject.AddComponent<LODGroup>();
-            grupa.SetLODs(new[]{new LOD(.08f,mdl.GetComponentsInChildren<Renderer>(true)),new LOD(.008f,lod.GetComponentsInChildren<Renderer>(true))});
-            grupa.RecalculateBounds();Lody02Jachtow++;
+            grupa.SetLODs(poziomy.ToArray());grupa.RecalculateBounds();Lody02Jachtow++;
         }
         Jachty02++;
         Debug.Log("MISTRZOWIE_JACHT_02 "+bay.id+" "+nazwa+" "+model+" ("+wariant+") "+prof.dlugosc.ToString("F1")+" m, solid="+stale+" screws="+vessel.sruby.Length+" wheel="+(bool)kolo+" card="+karta.nazwa+" "+karta.kmh+" km/h");
