@@ -497,6 +497,31 @@ public static class BraxGymBuild
             // bryła marketu zostaje w swoim kwadracie i stoi od razu, wnętrze czyta się przy podejściu, jedno naraz (BraxObszary)
             try{BraxClaudeObszary.Wnetrze(scene,"Market",BraxClaudeObszary.PoNazwach(scene,"SUPERMARKET BRAXHORN (w markecie osiedla Bydgoszcz)"),Generated);}
             catch(Exception e){Debug.LogWarning("DO POPRAWKI: wnętrze marketu jako osobny obszar: "+e);}
+            // 10.12 (właściciel 21:26–21:58, APK 0a912b9 na telefonie: 10 kl./s na NISKIEJ przy pamięci 604 z 2393 MB, „rysowanie…
+            // wyrzuca z gry”; „całą mechanikę robisz taką jak jest z Miasta Mistrzów”): TOWAR SKLEPÓW JAKO WNĘTRZA — osobne obszary
+            // czytane przy podejściu, jedno naraz (Miasto Mistrzów: BraxChampionsPodzial.WnetrzeGrup — wnętrze po nazwie grupy).
+            // Pomiar z APK 0a912b9: kwadrat K_x-1_z0 miał 17,6 mln trójkątów, z tego ok. 10 mln to towar dziesięciu lokali przy
+            // jednej ulicy (warsztat rowerowy, cukiernia, dwie kawiarnie, poczta, warzywa, kwiaciarnia, pizzeria, bistro, bar),
+            // rysowany z ulicy cały czas; w K_x0_z0 piekarnia, delikatesy i towar BRAXHORN SPORT. Lokal (ściany, meble, kasa,
+            // witryna) zostaje w swoim kwadracie i stoi od razu. Nazwa sceny z położenia towaru (stała między buildami).
+            try
+            {
+                var towary=BraxClaudeObszary.PoNazwach(scene,"Towar: *","BRAXHORN SPORT: towar właściciela (Tripo)");
+                var zajete=new HashSet<string>();int nt=0;
+                foreach(var tw in towary)
+                {
+                    if(!tw)continue;
+                    var rr=tw.GetComponentsInChildren<Renderer>(true);if(rr.Length==0)continue;
+                    var bt=rr[0].bounds;foreach(var r1 in rr)bt.Encapsulate(r1.bounds);
+                    string baza="T_x"+Mathf.RoundToInt(bt.center.x).ToString(System.Globalization.CultureInfo.InvariantCulture)+"_z"+Mathf.RoundToInt(bt.center.z).ToString(System.Globalization.CultureInfo.InvariantCulture),nazwaT=baza;
+                    for(int dod=2;!zajete.Add(nazwaT);dod++)nazwaT=baza+"_"+dod;
+                    string coT=tw.name;
+                    try{if(BraxClaudeObszary.Wnetrze(scene,nazwaT,new List<Transform>{tw},Generated)!=null)nt++;}
+                    catch(Exception e){Debug.LogWarning("DO POPRAWKI: towar sklepu jako wnętrze ("+coT+"): "+e);}
+                }
+                Debug.Log("BRAXHORN_WNETRZA towar sklepów jako osobne obszary: "+nt+" z "+towary.Count);
+            }
+            catch(Exception e){Debug.LogWarning("DO POPRAWKI: towar sklepów jako wnętrza: "+e);}
             try{BraxClaudeObszary.Wydziel(scene,"BraxhornCity_Wyspa",BraxClaudeObszary.PoNazwach(scene,"CLAUDE wyspa*"),450f,600f,Generated,1.5f,150000);}
             catch(Exception e){Debug.LogWarning("DO POPRAWKI: wyspa jako osobny obszar: "+e);}
             try{BraxClaudeObszary.Wydziel(scene,"BraxhornCity_Nabrzeze",BraxClaudeObszary.PoNazwach(scene,"BRAXHORN PORT + BEACH [LIBRARY 3D UNITY6]","CLAUDE plaża*","CLAUDE las za plażą","CLAUDE stacja metra BRAXHORN NABRZEŻE"),45f,110f,Generated,.5f,120000);}
