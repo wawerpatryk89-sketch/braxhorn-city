@@ -407,7 +407,11 @@ public static class BraxBydgoszcz
                     mr.shadowCastingMode = mn.StartsWith("okno") || g.StartsWith("teren") ? ShadowCastingMode.Off : ShadowCastingMode.On;
                     mr.receiveShadows = true;
                     if (mn == "trawa") BraxRegionTrawa.Teren(mr, false, false);   // kępy z maski (TrawaMaska), nie z limitu miasta
-                    if (Kolizja(mn)) { go.AddComponent<MeshCollider>().sharedMesh = mesh; kolizji++; }
+                    // 10.12 (właściciel 22:38: „mówiłem, kolizja białych pasów” — zgłoszone 3.12): asfalt i parking mają wycięte dziury pod
+                    // liniami (teren.py: ASF = JEZ − LIN, przeciw migotaniu), a linia była bez kolizji — w kolizji jezdni zostawały szczeliny
+                    // dokładnie pod pasami, motor wpadał w krawędź. Linia NA TERENIE (płaska, równo z jezdnią) dostaje kolizję i domyka
+                    // jezdnię; litery i napisy z tego materiału na ścianach (inne grupy) jak dotąd bez kolizji.
+                    if (Kolizja(mn) || (mn == "linia_biala" && g.StartsWith("teren"))) { go.AddComponent<MeshCollider>().sharedMesh = mesh; kolizji++; }
                     GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
                     siatek++; trojkatow += ni / 3;
                 }
