@@ -16,6 +16,7 @@ Shader "Braxhorn/MistrzowieFlagSource"
         _SunColor ("Sun colour", Color) = (1,.96,.9,1)
         _Ambient ("Ambient", Color) = (.50,.53,.58,1)
         _Emission ("Self light", Range(0,1)) = .14
+        _TwoSidedPrint ("Print read the right way from both faces (0 = the back mirrors it)", Float) = 0
     }
     SubShader
     {
@@ -34,7 +35,7 @@ Shader "Braxhorn/MistrzowieFlagSource"
 
             sampler2D _MainTex;
             float4 _MainTex_ST;
-            half _Cutoff, _WaveAmp, _WaveLen, _WaveSpeed, _Emission;
+            half _Cutoff, _WaveAmp, _WaveLen, _WaveSpeed, _Emission, _TwoSidedPrint;
             float4 _SunDirection;
             half4 _SunColor, _Ambient;
 
@@ -80,7 +81,12 @@ Shader "Braxhorn/MistrzowieFlagSource"
 
             fixed4 frag (v2f i, fixed facing : VFACE) : SV_Target
             {
-                fixed4 c = tex2D(_MainTex, i.uv);
+                // 10.12 (the owner's own flags carry writing): a printed flag reads the right way from both sides, as a
+                // two-sided print does - the back face samples the picture mirrored across (a city flag's material: 1;
+                // the arena's atlas of two cells keeps 0, its left banners mirror in their own uv)
+                float2 uv = i.uv;
+                if (_TwoSidedPrint > .5 && facing <= 0) uv.x = _MainTex_ST.x + 2.0 * _MainTex_ST.z - uv.x;
+                fixed4 c = tex2D(_MainTex, uv);
                 clip(c.a - _Cutoff);
                 float3 n = normalize(i.n) * (facing > 0 ? 1.0 : -1.0);
                 half ndl = saturate(dot(n, normalize(_SunDirection.xyz)));

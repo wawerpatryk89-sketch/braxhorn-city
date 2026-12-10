@@ -29,6 +29,7 @@ public static class BraxChampionsHarbour
         {"jetski_even","jetski_02.glb"}
     };
     public static Material Steel,Graphite,Rubber,PedestalWhite,Led,SignFace,SignDark,Fender,Rope,CastIron,ShelterGlass,GateStone;
+    public static int FlagiBram;
     // gangway portal (owner 10.11 10:17 "zakaz tanich napisów"): white marble pylons + lintel, graphite sign band
     public const float GatePylon=.9f,GateTop=4.4f,GateLintel=1.15f,GateFront=-148.75f,GateBack=-149.95f;
 
@@ -1161,6 +1162,8 @@ public static class BraxChampionsHarbour
     {
         var m=new BraxChampionsMeshBatch();
         var signs=new GameObject("Bramy pomostów - portale z nazwą 3D").transform;signs.SetParent(harbour,false);
+        var flagi=new GameObject("Bramy pomostów - flagi PORT I MARINA i miasta (powiewają)").transform;flagi.SetParent(harbour,false);
+        FlagiBram=0;
         const float P=GatePylon,zf=GateFront,zb=GateBack,top=GateTop,lin=GateLintel,band0=.14f;
         float y0=QuayY,lb=y0+top-lin,cz=(zf+zb)*.5f,depth=zf-zb;
         foreach(var o in openings)
@@ -1196,8 +1199,16 @@ public static class BraxChampionsHarbour
             float yb=by0+((by1-by0)-lockH*scale)*.5f;
             Letters(signs,id,new Vector3(cx,yb,zf+.017f),0f,scale);
             Letters(signs,id,new Vector3(cx,yb,zb-.017f),180f,scale);
+            // 10.12 (owner 02:57 his PORT I MARINA banner, 02:55 "po parę sztuk ... podubluj", 02:56 / 03:06 the city's flag and
+            // banner "w paru miejscach"): a mast either side of every gangway gate on the promenade, 1.2 m before the
+            // pylons - PORT I MARINA west, the city's banner BRAXHORN MIASTO MISTRZÓW east; 8 m stainless, flying away from
+            // the gate (a taken place leaves its mast out: BraxChampionsFlagi.Maszt)
+            foreach(var (fx,obraz,fly) in new[]{(L0-1.2f,BraxChampionsFlagi.PortMarina,-1f),(L1+1.2f,BraxChampionsFlagi.MiastoBaner,1f)})
+                if(BraxChampionsFlagi.Maszt(flagi,"PORT FLAGA | "+id+" | "+obraz,Steel,Steel,new Vector3(fx,y0,zf+1.2f),8f,obraz,
+                                            BraxChampionsFlagi.Braxhorn,new Vector3(fly,0,0),2.6f,K))FlagiBram++;
         }
         m.Build(harbour,"Bramy pomostów - portale",Out+"/Meshes/Harbour",true);
+        Debug.Log("PORT_FLAGI masts="+FlagiBram+" gates="+openings.Length);
     }
 
     public static int PlaceOriginalFleet(Transform foundation,BraxChampionsFoundation.Berth[] berths,

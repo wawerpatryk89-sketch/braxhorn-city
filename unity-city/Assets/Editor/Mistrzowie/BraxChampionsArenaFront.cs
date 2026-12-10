@@ -496,11 +496,20 @@ public static partial class BraxChampionsArenaArrival
     // bull of the owner's entrance mural, CHAMPION ARENA, B R A X H O R N - make_arena_flags.py) that waves in the
     // wind in the vertex shader (BraxChampionsFlag.shader). Both sides of the walkway to the doors + the forecourt.
     const string FlagAtlas="Assets/Source/Mistrzowie/ArenaFlags/arena_flags.png";
+    // 10.12 (owner 02:54, his CHAMPION ARENA banners black and red, made by GPT for him: "tych flag to porób w jednym miejscu
+    // ... po parę sztuk"): his two banners side by side in one atlas (flagi_wlasciciela.py, cell 0 the red one where the
+    // bordeaux hung, cell 1 the black one), staged from his encrypted pack; the banners take his pictures' proportions
+    // (2.45 x 4.4 m, rectangular) on the same ten poles. Without his atlas the swallowtails fly as before.
+    static string FlagAtlasUsed=FlagAtlas;
+    static float BannerW=1.5f,BannerH=6.0f;
     static Material FlagMaterial()
     {
         const string template="Assets/Editor/Mistrzowie/BraxChampionsFlag.shader",path="Assets/PlayableGenerated/Mistrzowie/Buildings/MistrzowieFlag.shader";
         const string sourceName="Shader \"Braxhorn/MistrzowieFlagSource\"";
-        var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(FlagAtlas);
+        string own=BraxChampionsFlagi.Wlasna(BraxChampionsFlagi.ArenaAtlas);
+        FlagAtlasUsed=own??FlagAtlas;BannerW=own!=null?2.45f:1.5f;BannerH=own!=null?4.4f:6.0f;
+        var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(FlagAtlasUsed);
+        if(!tex&&own!=null){FlagAtlasUsed=FlagAtlas;BannerW=1.5f;BannerH=6.0f;tex=AssetDatabase.LoadAssetAtPath<Texture2D>(FlagAtlas);}
         if(!tex){BraxBuildQuality.Warn("A1_FLAGS_ATLAS_MISSING: "+FlagAtlas);return null;}
         if(!System.IO.File.Exists(template))throw new System.IO.FileNotFoundException("Flag source shader missing",template);
         string src=System.IO.File.ReadAllText(template);
@@ -521,7 +530,7 @@ public static partial class BraxChampionsArenaArrival
     // print readable from the street.
     static Mesh BannerMesh(int cell,float dir)
     {
-        const int nx=6,ny=24;const float bw=1.5f,bh=6.0f;
+        const int nx=6,ny=24;float bw=BannerW,bh=BannerH;
         var v=new List<Vector3>();var n=new List<Vector3>();var uv=new List<Vector2>();var uv2=new List<Vector2>();var t=new List<int>();
         for(int j=0;j<=ny;j++)for(int i=0;i<=nx;i++)
         {
@@ -539,7 +548,7 @@ public static partial class BraxChampionsArenaArrival
         }
         var mesh=new Mesh{name="A1 banner flag "+cell+(dir>0?" R":" L")};
         mesh.SetVertices(v);mesh.SetNormals(n);mesh.SetUVs(0,uv);mesh.SetUVs(1,uv2);mesh.SetTriangles(t,0);
-        var b2=new Bounds(new Vector3(dir*.75f,-3f,0)*K,new Vector3(2.2f,6.6f,1.2f)*K);mesh.bounds=b2;   // room for the wave
+        var b2=new Bounds(new Vector3(dir*bw*.5f,-bh*.5f,0)*K,new Vector3(bw+.7f,bh+.6f,1.2f)*K);mesh.bounds=b2;   // room for the wave
         AssetDatabase.CreateAsset(mesh,"Assets/PlayableGenerated/Mistrzowie/Buildings/Meshes/A1_banner_flag_"+cell+(dir>0?"_R":"_L")+".asset");
         return mesh;
     }
@@ -569,18 +578,19 @@ public static partial class BraxChampionsArenaArrival
             RoundedCylinder(root,"A1 FLAG | gold collar",gold,new Vector3(at.x,y+plinth+.20f,at.y),.13f,.30f,.03f,false);
             RoundedCylinder(root,"A1 FLAG | gold ball finial",gold,new Vector3(at.x,y+plinth+poleH+.16f,at.y),.17f,.34f,.16f,false);
             float top=y+plinth+poleH-.45f;
-            Box(root,"A1 FLAG | gold banner arm",gold,new Vector3(at.x+dir*.83f,top+.03f,at.y),new Vector3(1.66f,.05f,.05f),false);
+            float arm=BannerW+.16f;                                                   // the arm the banner's top hangs from
+            Box(root,"A1 FLAG | gold banner arm",gold,new Vector3(at.x+dir*arm*.5f,top+.03f,at.y),new Vector3(arm,.05f,.05f),false);
             Box(root,"A1 FLAG | warm uplight",led,new Vector3(at.x,y+plinth+.012f,at.y-.30f),new Vector3(.22f,.012f,.22f),false);
             int cell=k%2;string key=cell+(dir>0?"R":"L");
             if(!meshes.TryGetValue(key,out var mesh)){mesh=BannerMesh(cell,dir);meshes[key]=mesh;}
-            var go=new GameObject("A1 FLAG | waving banner "+(cell==0?"bordeaux":"black"));
+            var go=new GameObject("A1 FLAG | waving banner "+(cell==0?"bordeaux":"black")+(FlagAtlasUsed!=FlagAtlas?" | CHAMPION ARENA (owner)":""));
             go.transform.SetParent(root,false);
             go.transform.localPosition=new Vector3(at.x+dir*.12f,top,at.y)*K;
             go.AddComponent<MeshFilter>().sharedMesh=mesh;
             var r=go.AddComponent<MeshRenderer>();r.sharedMaterial=mat;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             k++;
         }
-        Debug.Log("A1_ARENA_FLAGS poles="+spots.Count+" height="+poleH+" banners=1.5x6 swallowtail wave=vertexShader atlas="+FlagAtlas);
+        Debug.Log("A1_ARENA_FLAGS poles="+spots.Count+" height="+poleH+" banners="+BannerW+"x"+BannerH+(FlagAtlasUsed!=FlagAtlas?" owner CHAMPION ARENA":" swallowtail")+" wave=vertexShader atlas="+FlagAtlasUsed);
     }
 
     // ---- entrance lobby furniture behind the front glass (both sides) ----

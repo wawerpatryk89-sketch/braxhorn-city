@@ -8,10 +8,13 @@ using UnityEditor;
 public sealed class BraxChampionsFlagiTextureImport : AssetPostprocessor
 {
     public const string Folder = BraxChampionsFlagi.Folder;
-    public override uint GetVersion() => 1;
+    // 10.12 the owner's own flags (his encrypted pack braxhorn-mistrzowie-flagi-20261210, staged by install_owner_media.py)
+    public const string Wlasne = BraxChampionsFlagi.Wlasne;
+    public override uint GetVersion() => 2;
     void OnPreprocessTexture()
     {
-        if (!assetPath.Replace('\\', '/').StartsWith(Folder, StringComparison.Ordinal)) return;
+        string p = assetPath.Replace('\\', '/');
+        if (!p.StartsWith(Folder, StringComparison.Ordinal) && !p.StartsWith(Wlasne, StringComparison.Ordinal)) return;
         var t = (TextureImporter)assetImporter;
         t.textureType = TextureImporterType.Default;
         t.textureShape = TextureImporterShape.Texture2D;

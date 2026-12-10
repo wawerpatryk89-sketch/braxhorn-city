@@ -866,6 +866,25 @@ public static partial class BraxChampionsCasinoT11
                 x,.24f,38f,2.7f,2.9f,count++);
     }
 
+    // 10.12 (owner 02:57 "Kasyno T11 to może być te przy tym wieżowcu, nie? Za chwilę dostaniesz kasyno Wawer", 02:55 "po parę
+    // sztuk, tak jak to się robi ... podubluj", 02:56 the city's flag "w paru miejscach"; 03:06 its banner): six masts on the
+    // stone apron before the two wings (their faces at z -28.3), in the planters' line z -33, either side of the rotunda
+    // (x +-8.26) and clear of the palms' planters (x +-26): his KASYNO WAWER next to the doors, KASYNO T11, the city's
+    // banner west and its flag east at the ends. 9 m graphite poles with a gold ball, the banners 3 m tall flying away from
+    // the doors; a pole whose place is taken by anything solid is not built (BraxChampionsFlagi.Maszt).
+    static void Flagi()
+    {
+        var g=Group(root,"T11 FLAGI | KASYNO WAWER, KASYNO T11, MIASTO MISTRZÓW (owner 10.12, powiewają)");
+        const float y=.2075f,z=-33f,h=9f;
+        int n=0;
+        foreach(var (x,obraz) in new[]{(-19f,BraxChampionsFlagi.MiastoBaner),(-15f,BraxChampionsFlagi.KasynoT11),(-11f,BraxChampionsFlagi.KasynoWawer),
+                                       (11f,BraxChampionsFlagi.KasynoWawer),(15f,BraxChampionsFlagi.KasynoT11),(19f,BraxChampionsFlagi.Miasto)})
+            if(BraxChampionsFlagi.Maszt(g,"T11 FLAGA | "+obraz+" | x "+x.ToString("0"),graphite,gold,new Vector3(x,y,z),h,
+                                        obraz,BraxChampionsFlagi.Braxhorn,new Vector3(Mathf.Sign(x),0,0),3.0f,K))n++;
+        Debug.Log("T11_FLAGI masts="+n+"/6 owner="+BraxChampionsFlagi.Wlasnych);
+        if(n<6)BraxBuildQuality.Warn("DO POPRAWKI T11_FLAGI "+n+"/6");
+    }
+
     static void Site()
     {
         // Original 120x100 lot. Below grade T11 ramp starts at Z=-22 and
@@ -1405,6 +1424,7 @@ public static partial class BraxChampionsCasinoT11
         Site();ReferenceFacades();RoofAndSkylight();CurvedFoyer();
         BraxChampionsFoundation.Optional("kasyno T11: lobby rotundy z żyrandolem",RotundaLobby);
         BraxChampionsFoundation.Optional("kasyno T11: otwarta sala kasyna",CasinoHall);
+        BraxChampionsFoundation.Optional("kasyno T11: flagi przed wejściem",Flagi);
         // Owner board 9.11 shows no rooftop $: kept in code, off until the owner decides.
         // The 120 m office tower on the board is "docelowo" (later, separate building).
         if(RoofDollarOnOwnerBoard)RoofDollar();

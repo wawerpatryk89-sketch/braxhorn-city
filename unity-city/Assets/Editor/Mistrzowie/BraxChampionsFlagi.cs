@@ -16,6 +16,127 @@ public static class BraxChampionsFlagi
     // 10.12 (owner 02:44 "flagi przed salonem samochodu, na przykład przed dyskoteką, jak są gdzieś jeszcze"): the city's flags'
     // pictures (unity-tools/mistrzowie/flagi/flagi_miasta.py): G1's three colours, the discotheque's banner
     public const string G1Granat=Folder+"g1_granat.png",G1Czerwien=Folder+"g1_czerwien.png",G1Biel=Folder+"g1_biel.png",PulsBaner=Folder+"puls_baner.png";
+    // 10.12 02:54 - 02:58 the owner's own flags (made by GPT for him: "GPT robi mi flagi, żebyś miał flagi fajne"; "tych flag
+    // to porób w jednym miejscu, jak jest puls ... po parę sztuk ... podubluj"; "Tu masz flagę miasta mistrzów, możesz
+    // powiesić w paru miejscach ... fajnie, że powiewały"; "Kasyno T11 to może być te przy tym wieżowcu"): his pictures cut
+    // from their grounds (unity-tools/mistrzowie/flagi/flagi_wlasciciela.py), the encrypted pack braxhorn-mistrzowie-flagi-
+    // 20261210 staged by install_owner_media.py. A missing picture never leaves a bare mast: the place's old flag flies.
+    public const string Wlasne="Assets/Source/Mistrzowie/FlagiWlasciciel/flagi/";
+    public const string AutoCzerwona="braxhorn_auto_czerwona",AutoZlota="braxhorn_auto_zlota",PulsClub="puls_club",
+        ArenaCzarna="champion_arena_czarna",ArenaCzerwona="champion_arena_czerwona",KasynoT11="kasyno_t11",KasynoWawer="kasyno_wawer",
+        PortMarina="port_i_marina",TorQuadow="tor_quadow",Miasto="miasto_mistrzow",ArenaAtlas="champion_arena_atlas",
+        MiastoBaner="braxhorn_miasto_mistrzow";                           // (03:06 the city's banner: BRAXHORN MIASTO MISTRZÓW)
+    public static int Wlasnych;
+
+    /// <summary>His picture's path when it is staged, else null.</summary>
+    public static string Wlasna(string nazwa)
+    {
+        string p=Wlasne+nazwa+".png";
+        return System.IO.File.Exists(p)?p:null;
+    }
+
+    /// <summary>A picture's width / height, read from its PNG header (the imported texture may be scaled to a power of two).</summary>
+    public static float Proporcja(string picture)
+    {
+        try
+        {
+            using(var f=System.IO.File.OpenRead(picture))
+            {
+                var h=new byte[24];
+                if(f.Read(h,0,24)==24&&h[1]=='P'&&h[2]=='N'&&h[3]=='G')
+                {
+                    int w=(h[16]<<24)|(h[17]<<16)|(h[18]<<8)|h[19],hh=(h[20]<<24)|(h[21]<<16)|(h[22]<<8)|h[23];
+                    if(w>0&&hh>0)return w/(float)hh;
+                }
+            }
+        }
+        catch(Exception){}
+        return 1.5f;
+    }
+
+    /// <summary>A flag from a staff: his picture `nazwa` (or `zapas` when his is not staged), its longer side `bok` metres
+    /// and its own proportions (a banner hangs tall, the city's flag flies 2 : 1).</summary>
+    public static GameObject Flaga(Transform parent,string label,string nazwa,string zapas,Vector3 top,Vector3 fly,float bok,float unit,
+                                   float amp=.06f,float speed=3.0f)
+    {
+        string picture=nazwa==null?null:Wlasna(nazwa);
+        if(picture!=null)Wlasnych++;else picture=zapas;
+        if(picture==null){Missing++;BraxBuildQuality.Warn("DO POPRAWKI FLAGA "+label+": brak obrazu "+nazwa+" (paczka braxhorn-mistrzowie-flagi-20261210)");return null;}
+        float a=Proporcja(picture),w=a>=1f?bok:bok*a,h=a>=1f?bok/a:bok;
+        return NaMaszcie(parent,label,picture,top,fly,w,h,unit,amp,speed);
+    }
+
+    static Mesh pole,ball;
+    /// <summary>A free-standing flagpole (`foot` parent-local, nominal metres x unit): a round pole `height` high, a ball on
+    /// its top and the flag (Flaga) from it. Not built - null and a DO POPRAWKI - when anything solid stands where the pole
+    /// would rise (a wall, a lamp, a planter): no pole through a roof or a sign.</summary>
+    public static GameObject Maszt(Transform parent,string label,Material poleMat,Material ballMat,Vector3 foot,float height,
+                                   string nazwa,string zapas,Vector3 fly,float bok,float unit,float radius=.065f)
+    {
+        try
+        {
+            Physics.SyncTransforms();
+            var w0=parent.TransformPoint((foot+Vector3.up*.6f)*unit);var w1=parent.TransformPoint((foot+Vector3.up*(height-.2f))*unit);
+            if(Physics.CheckCapsule(w0,w1,(radius+.12f)*unit*parent.lossyScale.x,~0,QueryTriggerInteraction.Ignore))
+            {
+                Missing++;BraxBuildQuality.Warn("DO POPRAWKI FLAGA "+label+": miejsce masztu zajęte ("+foot.ToString("F1")+") - maszt nie stoi");
+                return null;
+            }
+            var go=new GameObject(label);go.transform.SetParent(parent,false);go.transform.localPosition=foot*unit;
+            if(!pole)pole=ZapiszSiatke(Walec(16),"maszt_walec");
+            if(!ball)ball=ZapiszSiatke(Kula(8,12),"maszt_kula");
+            var p=new GameObject("maszt");p.transform.SetParent(go.transform,false);
+            p.transform.localScale=new Vector3(radius,height,radius)*unit;
+            p.AddComponent<MeshFilter>().sharedMesh=pole;p.AddComponent<MeshRenderer>().sharedMaterial=poleMat;
+            var c=p.AddComponent<BoxCollider>();c.center=new Vector3(0,.5f,0);c.size=new Vector3(2f,1f,2f);
+            var k=new GameObject("kula");k.transform.SetParent(go.transform,false);
+            k.transform.localPosition=Vector3.up*(height+radius*1.2f)*unit;k.transform.localScale=Vector3.one*radius*1.9f*unit;
+            k.AddComponent<MeshFilter>().sharedMesh=ball;k.AddComponent<MeshRenderer>().sharedMaterial=ballMat?ballMat:poleMat;
+            fly.y=0f;if(fly.sqrMagnitude<1e-8f)fly=Vector3.right;fly.Normalize();
+            Flaga(go.transform,label+" | flaga (powiewa)",nazwa,zapas,Vector3.up*(height-.15f)+fly*radius,fly,bok,unit,.07f,2.9f);
+            return go;
+        }
+        catch(Exception e){Missing++;BraxBuildQuality.Warn("DO POPRAWKI FLAGA "+label+": "+e.GetType().Name+": "+e.Message);return null;}
+    }
+
+    static Mesh ZapiszSiatke(Mesh m,string nazwa)
+    {
+        System.IO.Directory.CreateDirectory(Out+"Meshes");
+        AssetDatabase.CreateAsset(m,Out+"Meshes/"+nazwa+".asset");
+        return m;
+    }
+    // a unit pole: radius 1, from y 0 to 1, with its top cap
+    static Mesh Walec(int n)
+    {
+        var v=new List<Vector3>();var nn=new List<Vector3>();var t=new List<int>();
+        for(int i=0;i<=n;i++)
+        {
+            float a=i*Mathf.PI*2f/n;var d=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+            v.Add(d);nn.Add(d);v.Add(d+Vector3.up);nn.Add(d);
+        }
+        for(int i=0;i<n;i++){int a=i*2;t.AddRange(new[]{a,a+1,a+2,a+2,a+1,a+3});}
+        int c0=v.Count;v.Add(Vector3.up);nn.Add(Vector3.up);
+        for(int i=0;i<=n;i++){float a=i*Mathf.PI*2f/n;v.Add(new Vector3(Mathf.Cos(a),1,Mathf.Sin(a)));nn.Add(Vector3.up);}
+        for(int i=0;i<n;i++)t.AddRange(new[]{c0,c0+2+i,c0+1+i});
+        var m=new Mesh{name="FLAGA maszt"};m.SetVertices(v);m.SetNormals(nn);m.SetTriangles(t,0);m.RecalculateBounds();
+        return m;
+    }
+    static Mesh Kula(int rings,int segs)
+    {
+        var v=new List<Vector3>();var t=new List<int>();
+        for(int r=0;r<=rings;r++)for(int s=0;s<=segs;s++)
+        {
+            float th=r*Mathf.PI/rings,ph=s*Mathf.PI*2f/segs;
+            v.Add(new Vector3(Mathf.Sin(th)*Mathf.Cos(ph),Mathf.Cos(th),Mathf.Sin(th)*Mathf.Sin(ph)));
+        }
+        for(int r=0;r<rings;r++)for(int s=0;s<segs;s++)
+        {
+            int a=r*(segs+1)+s,b=a+segs+1;
+            t.AddRange(new[]{a,b,a+1,b,b+1,a+1});                          // outward (Unity's front: Cross(b-a,c-a))
+        }
+        var m=new Mesh{name="FLAGA kula masztu"};m.SetVertices(v);m.SetNormals(v);m.SetTriangles(t,0);m.RecalculateBounds();
+        return m;
+    }
     // the arena's waving shader (BraxChampionsFlag.shader) as a player shader of its own, in this helper's own folder: build
     // 48413931155 (10.12) failed because the harbour's flags wrote it into the buildings' generated folder before
     // BraxChampionsBuildings.Generate, which refuses to start when its folder exists ("Existing building assets must be
@@ -28,7 +149,7 @@ public static class BraxChampionsFlagi
     static readonly Dictionary<int,Mesh> meshes=new Dictionary<int,Mesh>();
     public static int Placed,Missing;
 
-    public static void Reset(){materials.Clear();meshes.Clear();Placed=Missing=0;}
+    public static void Reset(){materials.Clear();meshes.Clear();pole=ball=null;Placed=Missing=Wlasnych=0;}
 
     static Shader FlagShader()
     {
@@ -59,6 +180,7 @@ public static class BraxChampionsFlagi
         m.SetTexture("_MainTex",tex);m.SetFloat("_Cutoff",.5f);
         m.SetFloat("_WaveAmp",amp);m.SetFloat("_WaveLen",1.15f);m.SetFloat("_WaveSpeed",speed);
         m.SetVector("_SunDirection",BraxCityMaterials.SunDirection);
+        m.SetFloat("_TwoSidedPrint",1f);                                  // its writing reads right from both sides
         System.IO.Directory.CreateDirectory(Out+"Materials");
         AssetDatabase.CreateAsset(m,Out+"Materials/flaga_"+System.IO.Path.GetFileNameWithoutExtension(picture)+"_"+materials.Count+".mat");
         materials[key]=m;

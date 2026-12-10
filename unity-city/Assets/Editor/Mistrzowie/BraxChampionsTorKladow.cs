@@ -1290,14 +1290,19 @@ public static class BraxChampionsTorKladow
                 b.Tube(czern, new Vector3(cx, y + 3.9f, cz - .1f), new Vector3(cx, ry - .06f, gz - .6f), .07f, 8);
                 W.Kolizja(new Vector3(cx, y + 3.1f, cz) * K, new Vector3(.24f, 6.2f, .24f) * K, Quaternion.identity);
             }
-            foreach (float fx in new[] { gx1 + 2.2f, gx1 + 4.6f })
+            // 10.12 (owner 02:55 "po parę sztuk ... podubluj", 02:56 the city's flag "w paru miejscach"): three masts, his TOR
+            // QUADÓW banners either side of the city's flag MIASTO MISTRZÓW (the BRAXHORN ensign without his pictures)
+            var obrazy = new[] { BraxChampionsFlagi.TorQuadow, BraxChampionsFlagi.Miasto, BraxChampionsFlagi.TorQuadow };
+            int nf = 0;
+            foreach (float fx in new[] { gx1 + 2.2f, gx1 + 4.6f, gx1 + 7.0f })
             {
                 float fz = gz - .8f;
                 b.Cylinder(stal, new Vector3(fx, y, fz), .06f, 9f, 10);
                 // 10.12 (owner 9.12 19:47 "każda flaga ma powiewać"): the BRAXHORN ensign waving from the mast (BraxChampionsFlagi),
                 // 1.8 x 1.2 m, instead of the still black banner with the gold bull
-                BraxChampionsFlagi.NaMaszcie(g, "TOR KŁADÓW: flaga BRAXHORN (powiewa) " + (fx < gx1 + 3f ? "1" : "2"), BraxChampionsFlagi.Braxhorn,
-                    new Vector3(fx + .06f, y + 8.9f, fz) * K, Vector3.right, 1.8f, 1.2f, K, .08f, 3.0f);
+                string obraz = obrazy[nf]; nf++;
+                BraxChampionsFlagi.Flaga(g, "TOR KŁADÓW: flaga " + obraz + " " + nf + " (powiewa)", obraz, BraxChampionsFlagi.Braxhorn,
+                    new Vector3(fx + .06f, y + 8.9f, fz) * K, Vector3.right, 2.2f, K, .08f, 3.0f);
                 W.Kolizja(new Vector3(fx, y + 4.5f, fz) * K, new Vector3(.14f, 9f, .14f) * K, Quaternion.identity);
             }
         }

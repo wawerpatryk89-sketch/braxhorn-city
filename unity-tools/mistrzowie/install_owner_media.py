@@ -47,6 +47,9 @@ assety od właściciela pakować od razu):
                                                         flames keyed into a 4 x 3 flipbook -> Assets/Source/Mistrzowie/
                                                         OgniskoWlasciciel/ogien/ogien_klatki.png (the beach fire); zrodlo/ (his
                                                         GIF) stays in the pack
+  unity-city/Prywatne/braxhorn-mistrzowie-flagi-20261210/ his flags (10.12 02:54 - 03:06, made by GPT for him), cut from their
+                                                        grounds -> Assets/Source/Mistrzowie/FlagiWlasciciel/flagi/*.png
+                                                        (BraxChampionsFlagi.Wlasna); zrodlo/ (his originals) stays in the pack
   unity-city/Prywatne/braxhorn-mistrzowie-puls-muzyka-20261208/ his music for PULS (8.12 21:12: five tracks, each with its
                                                         kick drums' map, and the playlist) -> Assets/Source/Prywatne/Miasto/
                                                         puls_muzyka/ (outside Git; BraxChampionsPulsEfekty.Playlista)
@@ -94,7 +97,11 @@ PLAKATY = (("braxhorn-mistrzowie-lototo-20261116", "LototoWlasciciel", "the LOTO
            # 9.12 10:51: his picture for the quad track's TOP 10 board - its background (tablica_grafiki_wlasciciela.py)
            ("braxhorn-mistrzowie-tablica-top-20261209", "TablicaWlasciciel", "the TOP 10 board has its dark ground without the picture"),
            # 9.12 17:26: his animated campfire - its flames as the beach fire's flipbook (ognisko/ogien_wlasciciela.py)
-           ("braxhorn-mistrzowie-ognisko-20261209", "OgniskoWlasciciel", "the beach fire has its wood, coals and light, no flames"))
+           ("braxhorn-mistrzowie-ognisko-20261209", "OgniskoWlasciciel", "the beach fire has its wood, coals and light, no flames"),
+           # 10.12 02:54 - 03:06: his flags (made by GPT for him) cut from their grounds - BRAXHORN AUTO, PULS CLUB, CHAMPION ARENA
+           # (and their atlas for the arena's poles), KASYNO T11, KASYNO WAWER, PORT I MARINA, TOR QUADÓW, the city's flag and
+           # banner (flagi/flagi_wlasciciela.py; BraxChampionsFlagi.Wlasna); his originals (zrodlo/) stay in the pack
+           ("braxhorn-mistrzowie-flagi-20261210", "FlagiWlasciciel", "every place flies its old flag: the BRAXHORN ensign, PULS's violet banner, the arena's swallowtails, G1's colours"))
 # 8.12 21:12 (owner: "Tu masz muzykę, którą musimy dać do pulsa"): his tracks for the discotheque, played in turn
 PULS_MUZYKA = "braxhorn-mistrzowie-puls-muzyka-20261208"
 PULS_MUZYKA_DIR = ROOT / "unity-city/Assets/Source/Prywatne/Miasto/puls_muzyka"
@@ -270,6 +277,7 @@ def main():
             if pk:
                 n = 0
                 for f in sorted(pk.rglob("*.png")):
+                    if "zrodlo" in f.relative_to(pk).parts: continue          # his originals stay in the pack (never imported)
                     dst = MISTRZOWIE_SRC / folder / f.relative_to(pk)
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(f, dst); n += 1

@@ -391,16 +391,20 @@ public static class BraxChampionsSalonAuto
         Pylon(b, 1036.5f, 309.6f);                                                    // at the car park's mouth, facing the road
         Billboard(b, yg);
         int nf = 0;
-        foreach (float fz in new[] { 286f, 291f, 296f })
+        // 10.12 (owner 02:55 "tych flag to porób w jednym miejscu ... po parę sztuk, tak jak to się robi ... podubluj"; 02:56 the
+        // city's flag "możesz powiesić w paru miejscach"): five masts, his BRAXHORN AUTO PREMIUM banners gold and red either side,
+        // the city's flag MIASTO MISTRZÓW in the middle (BraxChampionsFlagi.Flaga: his picture, the BRAXHORN ensign without it)
+        var obrazy = new[] { BraxChampionsFlagi.AutoZlota, BraxChampionsFlagi.AutoCzerwona, BraxChampionsFlagi.Miasto, BraxChampionsFlagi.AutoCzerwona, BraxChampionsFlagi.AutoZlota };
+        foreach (float fz in new[] { 281f, 286f, 291f, 296f, 301f })
         {
             float fx = 1110.5f, fy = yg;
             b.Cylinder(stal, new Vector3(fx, fy, fz), .06f, 8f, 12);
             b.Cylinder(stal, new Vector3(fx, fy, fz), .16f, .1f, 12);
             // 10.12 (owner 02:44 "flagi przed salonem samochodu"; 9.12 19:47 "każda flaga ma powiewać"): the BRAXHORN ensign
             // 2.4 x 1.6 m flying from the mast's top (BraxChampionsFlagi: the arena's waving shader), no still cloth
-            nf++;
-            BraxChampionsFlagi.NaMaszcie(g, "SALON AUTO: flaga BRAXHORN " + nf + " (powiewa)", BraxChampionsFlagi.Braxhorn,
-                new Vector3(fx, fy + 7.9f, fz) * K, Vector3.back, 2.4f, 1.6f, K, .08f, 2.8f);
+            string obraz = obrazy[nf]; nf++;
+            BraxChampionsFlagi.Flaga(g, "SALON AUTO: flaga " + obraz + " " + nf + " (powiewa)", obraz, BraxChampionsFlagi.Braxhorn,
+                new Vector3(fx, fy + 7.9f, fz) * K, Vector3.back, 2.6f, K, .08f, 2.8f);
             W.Kolizja(new Vector3(fx, fy + 4f, fz) * K, new Vector3(.14f, 8f, .14f) * K, Quaternion.identity);
         }
     }

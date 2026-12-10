@@ -10,10 +10,11 @@ FLAGI = ROOT / "unity-city/Assets/Source/Mistrzowie/Flagi"
 
 class FlagiMiasta(unittest.TestCase):
     def test_powiewaja(self):
-        for plik, napis in (("BraxChampionsSalonAuto.cs", 'BraxChampionsFlagi.NaMaszcie(g, "SALON AUTO: flaga BRAXHORN "'),
-                            ("BraxChampionsPuls.cs", 'BraxChampionsFlagi.NaMaszcie(g, "PULS: baner (powiewa) "'),
-                            ("BraxChampionsG1.cs", 'BraxChampionsFlagi.NaMaszcie(root,"G1: flaga "'),
-                            ("BraxChampionsTorKladow.cs", 'BraxChampionsFlagi.NaMaszcie(g, "TOR KŁADÓW: flaga BRAXHORN (powiewa) "')):
+        # 10.12 02:54 - 03:06 their pictures his own (BraxChampionsFlagi.Flaga: his picture, the old flag without it)
+        for plik, napis in (("BraxChampionsSalonAuto.cs", 'BraxChampionsFlagi.Flaga(g, "SALON AUTO: flaga "'),
+                            ("BraxChampionsPuls.cs", 'BraxChampionsFlagi.Flaga(g, "PULS: baner PULS CLUB (powiewa) "'),
+                            ("BraxChampionsG1.cs", 'BraxChampionsFlagi.Flaga(root,"G1: flaga miasta "'),
+                            ("BraxChampionsTorKladow.cs", 'BraxChampionsFlagi.Flaga(g, "TOR KŁADÓW: flaga "')):
             self.assertIn(napis, (ED / plik).read_text(encoding="utf-8"), plik)
         sal = (ED / "BraxChampionsSalonAuto.cs").read_text(encoding="utf-8")
         self.assertNotIn("b.Quad(cloth, a, e0, d0, c0)", sal)                                    # no still cloth left

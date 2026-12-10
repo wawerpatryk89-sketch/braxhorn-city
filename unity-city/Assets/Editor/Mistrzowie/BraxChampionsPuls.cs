@@ -2507,14 +2507,17 @@ public static class BraxChampionsPuls
     static void Zielen(Transform g, BraxChampionsMeshBatch b)
     {
         float cx = PX((DoorX0 + DoorX1) * .5f), yl = FFL0 + .31f;
-        foreach (float dx in new[] { -24f, 24f })                                       // (16:48: clear of the sign - they stood before its letters)
+        // 10.12 (owner 02:55 "tych flag to porób w jednym miejscu, jak jest puls, na przykład ... po parę sztuk ... podubluj"):
+        // two masts either side of the carpet, 3 m apart (the outer pair as far from the palms before the front as the inner)
+        foreach (float dx in new[] { -27f, -24f, 24f, 27f })                            // (16:48: clear of the sign - they stood before its letters)
         {
             var p = new Vector3(cx + dx, FFL0, Z0 + 7.5f);
             b.Cylinder(stal, p, .07f, 10f, 12); W.Kolizja((p + Vector3.up * 1.2f) * K, new Vector3(.3f, 2.4f, .3f) * K, Quaternion.identity);
             // 10.12 (owner 02:44 "na przykład przed dyskoteką"): the violet banner with its white pulse line and PULS waving from
             // the mast (BraxChampionsFlagi, its picture flagi_miasta.py), 1.3 x 4.6 m as it hung
-            BraxChampionsFlagi.NaMaszcie(g, "PULS: baner (powiewa) " + (dx < 0f ? "zachodni" : "wschodni"), BraxChampionsFlagi.PulsBaner,
-                new Vector3(p.x + .07f, FFL0 + 9.8f, p.z) * K, Vector3.right, 1.3f, 4.6f, K, .05f, 2.4f);
+            // his PULS CLUB banner (BraxChampionsFlagi.Flaga), 3.4 m tall; without his picture the violet pulse banner as it hung
+            BraxChampionsFlagi.Flaga(g, "PULS: baner PULS CLUB (powiewa) " + (dx < 0f ? "zachodni " : "wschodni ") + Mathf.Abs(dx).ToString("0"),
+                BraxChampionsFlagi.PulsClub, BraxChampionsFlagi.PulsBaner, new Vector3(p.x + .07f, FFL0 + 9.8f, p.z) * K, Vector3.right, 3.4f, K, .05f, 2.4f);
             Flag++;
         }
         // (17:03, his picture of the entrance) gold rope posts either side of the carpet, a red rope between them - made as

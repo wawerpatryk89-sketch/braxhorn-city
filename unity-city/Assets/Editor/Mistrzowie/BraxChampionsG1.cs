@@ -409,7 +409,7 @@ public static partial class BraxChampionsD2
         m.Cylinder(led,new Vector3(x,WalkY+.74f,z),.115f,.04f,16,Quaternion.identity,true,true);   // a lit ring 15 mm proud
         Col(x-.11f,x+.11f,WalkY,WalkY+.9f,z-.11f,z+.11f,"słupek");
     }
-    // a flag on a black mast: the cloth a gently waved strip (navy / red / white by i)
+    // a flag on a black mast: the city's flag or its banner by i (owner 10.12), G1's navy / red / white without them
     static Material flagNavy,flagRed,flagWhite;
     static void Flag(float x,float z,int i)
     {
@@ -417,9 +417,13 @@ public static partial class BraxChampionsD2
         m.Cylinder(frame,new Vector3(x,WalkY+10.5f,z),.07f,.08f,12,Quaternion.identity,true,true);
         // 10.12 (owner 9.12 19:47 "każda flaga ma powiewać"; 10.12 02:44 "jak są gdzieś jeszcze"): its cloth no longer a still
         // strip - the flag waves from the mast (BraxChampionsFlagi), its colour as it had (navy / red / white by i), 2.2 x 1.4 m
-        string obraz=i%3==0?BraxChampionsFlagi.G1Granat:i%3==1?BraxChampionsFlagi.G1Czerwien:BraxChampionsFlagi.G1Biel;
-        BraxChampionsFlagi.NaMaszcie(root,"G1: flaga "+(i%3==0?"granatowa":i%3==1?"czerwona":"biała")+" (powiewa)",obraz,
-            new Vector3(x+.07f,WalkY+10.2f,z)*K,Vector3.right,2.2f,1.4f,K,.07f,3.0f);
+        // 10.12 02:56 / 03:06 (owner: the city's flag "możesz powiesić w paru miejscach ... gdzieś na mieście, podublować,
+        // fajnie, że powiewały"): the main square flies the city's own - his flag MIASTO MISTRZÓW and his banner BRAXHORN
+        // MIASTO MISTRZÓW in turn (BraxChampionsFlagi.Flaga, 2.6 m their longer side); without his pictures G1's colours
+        string zapas=i%3==0?BraxChampionsFlagi.G1Granat:i%3==1?BraxChampionsFlagi.G1Czerwien:BraxChampionsFlagi.G1Biel;
+        string obraz=i%2==0?BraxChampionsFlagi.Miasto:BraxChampionsFlagi.MiastoBaner;
+        BraxChampionsFlagi.Flaga(root,"G1: flaga miasta "+obraz+" "+i+" (powiewa)",obraz,zapas,
+            new Vector3(x+.07f,WalkY+10.2f,z)*K,Vector3.right,2.6f,K,.07f,3.0f);
         Col(x-.08f,x+.08f,WalkY,WalkY+3f,z-.08f,z+.08f,"maszt");
     }
     // the pylon: a 9 m anthracite blade on a granite foot, GALERIA GŁÓWNA / KINO MULTIPLEX / P in 3D (lit), a red edge
