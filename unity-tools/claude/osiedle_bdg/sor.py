@@ -206,7 +206,7 @@ def front(S, g, f, H, att=.6, P=None):
     Q = shapely.geometry.Polygon(obw)
     for tri in shapely.constrained_delaunay_triangles(Q).geoms:
         c = list(tri.exterior.coords)[:3]
-        for mat, yy, kier in (("sor_daszek", None, 1), ("sor_podbitka", Y_WIT, -1)):
+        for mat, yy, kier in (("sor_daszek", None, 1), ("sor_podbitka", Y_WIT - .03, -1)):   # 10.12: podbitka 3 cm pod spodem ściany (migotanie)
             p3 = [X(u, yd(d) if yy is None else yy, d) for u, d in c]
             if np.cross(p3[1] - p3[0], p3[2] - p3[0])[1] * kier < 0: p3 = [p3[0], p3[2], p3[1]]
             S.tri_list(g, mat, p3, (0., float(kier), 0.), tuple(t), [(float(np.dot(q, t)), float(np.dot(q, n))) for q in p3], None, [0, 1, 2])

@@ -531,8 +531,8 @@ def budynek_glowny(S, v0, v1, wt, gl, H1, H2):
     for (vv, kk) in ((v0 + s0, -ex3), (v0 + s1, ex3)):          # boki wysunięcia (szkło)
         S.quad(g, "st_szklo", P3(vv, wt, .3), P3(vv, wv, .3), P3(vv, wv, .3 + hh), P3(vv, wt, .3 + hh), kier=kk)
     S.box(g, "st_rama", P3(v0 + s0, wv - .1, .3 + hh), ex3, UP, ez3, s1 - s0, .25, .9)               # gzyms nad szkłem
-    S.quad(g, "st_szklo", P3(v0 + s0 + .5, wt - .02, Hb - .7), P3(v0 + s1 - .5, wt - .02, Hb - .7), P3(v0 + s1 - .5, wt - .02, Hb - .1),
-           P3(v0 + s0 + .5, wt - .02, Hb - .1), kier=-ez3)
+    S.quad(g, "st_szklo", P3(v0 + s0 + .5, wt - .035, Hb - .7), P3(v0 + s1 - .5, wt - .035, Hb - .7), P3(v0 + s1 - .5, wt - .035, Hb - .1),
+           P3(v0 + s0 + .5, wt - .035, Hb - .1), kier=-ez3)                              # 10.12: 3,5 cm przed ścianą (migotanie)
     # szczyty, ściana od trybuny (pod rzędami) i dach
     for (vv, kk) in ((v0, -ex3), (v1, ex3)):
         sc2 = Siatka()

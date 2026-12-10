@@ -500,8 +500,8 @@ def pas_pld_wyposazenie(d):
     t = (B_ - A) / np.linalg.norm(B_ - A); n = np.array([-t[1], t[0]]); n = n if n @ (A - np.array([101.0, -183.0])) > 0 else -n
     n3 = W_.X3(n[0], 0, n[1]); prawo = np.cross(UP, -n3)                # w prawo dla patrzącego na ścianę
     def graffiti(S, A=A, n3=n3, prawo=prawo):
-        L_ = float(np.linalg.norm(B_ - A)); a0 = W_.X3(A[0], 0, A[1]) + n3 * .02
-        a0 = a0 if prawo @ (W_.X3(B_[0], 0, B_[1]) - W_.X3(A[0], 0, A[1])) > 0 else W_.X3(B_[0], 0, B_[1]) + n3 * .02
+        L_ = float(np.linalg.norm(B_ - A)); a0 = W_.X3(A[0], 0, A[1]) + n3 * .035
+        a0 = a0 if prawo @ (W_.X3(B_[0], 0, B_[1]) - W_.X3(A[0], 0, A[1])) > 0 else W_.X3(B_[0], 0, B_[1]) + n3 * .035
         a = a0 + prawo * .6 + UP * 2.7; b = a + prawo * (L_ - 1.2); q = [a, b, b + UP * 2.65, a + UP * 2.65]   # ~7,3 × 2,65 m (p55)
         uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
         idx = [0, 1, 2, 0, 2, 3] if np.dot(np.cross(q[1] - q[0], q[3] - q[0]), n3) > 0 else [0, 2, 1, 0, 3, 2]

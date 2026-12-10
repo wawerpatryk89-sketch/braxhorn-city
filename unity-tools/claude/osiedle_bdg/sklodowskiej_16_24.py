@@ -316,7 +316,7 @@ def aneks(S, g="aneks"):
     bw0, bw1 = -.35, wf + rE + .15
     a = P3(s0, 1.2, bw0) - t3 * .03; b_ = P3(s0, 1.2, bw1) - t3 * .03
     S.box(g, "r14_listwa", a - UP * .04 - n3 * .04 + t3 * .01, n3, UP, -t3, float(np.linalg.norm(b_ - a)) + .08, 2.9 + .08, .02, bez=("-z",))
-    karta(S, g, "gd_baner", a - t3 * .03, b_ - t3 * .03, 2.9, -t3)
+    karta(S, g, "gd_baner", a - t3 * .035, b_ - t3 * .035, 2.9, -t3)
     S.box(g, "lampa", Pq(22.65, 3.05, -.02), t3, UP, n3, .12, .12, .1)
     # 30.11 18:23 (właściciel: „lepiej szyld 3D na wejściu”): nad oknem czarna listwa na całą szerokość lica i złote litery
     # przestrzenne GOLDEN DRAGON (5 cm grubości, 3 cm przed listwą)
@@ -737,7 +737,7 @@ def budynek_24(P_osm, nazwa="b24"):
         for u in np.arange(u0 + .08, u1 - .02, .1): S.box(g, "kratka", Pq(u - .008, v0, .0), t, UP, n, .016, v1 - v0, .02)
         S.box(g, "r14_cegla_24", Pq(0., Hs - .55, 0), t, UP, n, L, .12, .03, bez=("-z",))                    # ceglany gzyms pod attyką (o151)
         # graffiti na dole gładkiej części (wycinana karta 1,5 cm przed tynkiem — tynk zostaje pod spodem)
-        karta(S, g, "r14_graffiti", Pq(uC - 1.0, .25, -.015), Pq(L - .25, .25, -.015), 2.0, n)
+        karta(S, g, "r14_graffiti", Pq(uC - 1.0, .25, -.025), Pq(L - .25, .25, -.025), 2.0, n)
         # klimatyzator, dwie szafki przy cokole (o150, o151)
         S.box(g, "r14_klima", Pq(uE - .65, 3.1, 0), t, UP, n, .8, .55, .3)
         S.box(g, "kratka", Pq(uE - .55, 3.17, -.3), t, UP, n, .42, .42, .01)

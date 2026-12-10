@@ -319,8 +319,8 @@ def kontener_kebab(S, o, tw, nn, g="budki"):
     w trawie czerwony hydrant, na zachód ogródek z palet. o — środek, tw — na zachód, nn — do ulicy."""
     L, D, H = 6.1, 2.4, 2.6; t, n = nrm(tw), nrm(nn); s = -n
     _B(S, g, "kontener_czarny", o, t, n, L, H, D)
-    for (y, h) in ((.08, .5), (H - .45, .45)):
-        _B(S, g, "przyczepa_czerwona", o + UP * y, t, n, L + .02, h, D + .02)
+    for (y, h) in ((.08, .5), (H - .45, .42)):
+        _B(S, g, "przyczepa_czerwona", o + UP * y, t, n, L + .05, h, D + .05)       # pasy 2,5 cm przed ścianą, górny 3 cm pod dachem (migotanie)
     _B(S, g, "kiosk_wnetrze", o + t * .8 + s * (D / 2 + .01) + UP * 1.0, t, s, 1.8, .95, .03)   # okno wydawcze od parkingu
     _B(S, g, "stal", o + t * .8 + s * (D / 2 + .13) + UP * .98, t, s, 1.9, .04, .26)
     _B(S, g, "kiosk_dach", o + t * -1.9 + s * (D / 2 + .012), t, s, .9, 2.05, .03)              # drzwi od parkingu
