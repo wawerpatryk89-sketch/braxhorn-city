@@ -40,6 +40,23 @@ class R1RysowanieJakMistrzowie(unittest.TestCase):
         self.assertNotIn("androidBuildSubtarget=MobileTextureSubtarget.ETC2", BUILD)
         self.assertIn("customParameters: -setDefaultPlatformTextureFormat astc", WORKFLOW)
 
+    def test_towar_sklepow_jako_wnetrza(self):
+        # pomiar APK 0a912b9: towar lokali = 22,9 z 44,4 mln trójkątów trzech scen przy starcie; jak wnętrza w Mieście Mistrzów
+        self.assertIn('var towary=BraxClaudeObszary.PoNazwach(scene,"Towar: *","BRAXHORN SPORT: towar właściciela (Tripo)");', BUILD)
+        self.assertIn("BraxClaudeObszary.Wnetrze(scene,nazwaT,new List<Transform>{tw},Generated)", BUILD)
+        self.assertLess(BUILD.index('PoNazwach(scene,"Towar: *"'), BUILD.index("BraxCityZoneRegistry.SectorSceneName("))   # przed kwadratami
+
+    def test_budynki_ze_sceny_glownej_osobno(self):
+        ob = (ROOT / "unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs").read_text(encoding="utf-8")
+        reg = (ROOT / "unity-city/Assets/Editor/CityUpdates/BraxCityZoneRegistry.cs").read_text(encoding="utf-8")
+        self.assertIn('BraxClaudeObszary.BudynkiOsobno(scene,Generated,"Budynek *","Budynek: *","MUZEUM BRAXHORN*","Building *");', BUILD)
+        self.assertLess(BUILD.index("BRAXHORN_KWADRATY miasto: "), BUILD.index("BraxClaudeObszary.BudynkiOsobno("))                 # po kwadratach
+        self.assertIn("if (trz.Contains(t) || Przodek(t, trz) || MaZostajace(t))", ob)                                              # z odwołaniami zostaje
+        self.assertIn("BraxCityZoneRegistry.BuildingSceneName(nazwa), new List<Transform> { t }, 150f, 280f, folder, .5f, 60000)", ob)
+        self.assertIn('public const string BuildingPrefix = "BraxhornCity_KB_";', reg)                                              # w spisie scen BraxhornCity_K*
+        self.assertIn('return "miasto/scenes/budynki/" + name.Substring(BuildingPrefix.Length).ToLowerInvariant();', reg)
+        self.assertLess(reg.index("name.StartsWith(BuildingPrefix"), reg.index("var match = Sector.Match(name);"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -557,6 +557,10 @@ public static class BraxGymBuild
                         if(BraxClaudeObszary.Wydziel(scene,sectorName,w,120f,250f,Generated,.5f,100000)!=null)nk++;
                     }
                 Debug.Log("BRAXHORN_KWADRATY miasto: "+nk+" kwadratów, granice miasta "+all.min.ToString("F0")+" … "+all.max.ToString("F0"));
+                // 10.12: budynki, które zostały w scenie głównej (niepodzielne na granicy kwadratu), jako własne obszary z kopią z daleka
+                // — jak każdy duży budynek w Mieście Mistrzów (BraxClaudeObszary.BudynkiOsobno; opis i pomiar tam)
+                try{BraxClaudeObszary.BudynkiOsobno(scene,Generated,"Budynek *","Budynek: *","MUZEUM BRAXHORN*","Building *");}
+                catch(Exception e){Debug.LogWarning("DO POPRAWKI: budynki ze sceny głównej jako osobne obszary: "+e);}
                 // stare sylwetki z daleka (pudła wieżowców CENTRUM i nowych dzielnic, teren wyspy z ośmiokątem) zastąpione kopiami
                 // obszarów — wyłączone, żeby nie stały w kopii (właściciel 9.11: „zobacz jak to się rysuje” — klockowate wieżowce)
                 if(BraxClaudeZDaleka.Obszary>0)

@@ -154,7 +154,12 @@ public sealed class BraxObszary : MonoBehaviour
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(cam.transform.position));
             o.odleglosc = Mathf.Sqrt(d2);
             // obszar „od startu” (Osiedle): zawsze potrzebny, ale w tle — za planszą tylko wtedy, gdy gracz jest tuż przy nim
-            float zasieg = wMieszkaniu ? -1f : start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;   // w mieszkaniu: nic
+            // 10.12 (właściciel 21:27: mieszkanie „rozjebane… nie można z niego wyjść”; pomiar APK 0a912b9): w mieszkaniu nie czytało
+            // się NIC, więc za oknami stała kopia z daleka własnego budynku i ulicy (bryły w komórkach ok. 1 m — z 2 m wyglądają jak
+            // gruz), a przy wyjściu gracz stał, aż wczyta się cały kwadrat. Start zostaje szybki (za planszą nadal nic), ale zaraz po
+            // nim obszary, W KTÓRYCH gracz stoi (budynek mieszkania i jego kwadrat), czytają się w tle — podłoga mieszkania jest
+            // w scenie głównej, więc gracz chodzi normalnie. Zanim zejdzie po klatce, ulica już jest.
+            float zasieg = wMieszkaniu ? (start ? -1f : .01f) : start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
             if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && (doWczytania == null || o.odleglosc < doWczytania.odleglosc)) doWczytania = o;
             if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
         }

@@ -202,6 +202,40 @@ public static class BraxClaudeObszary
         return Wydziel(main, BraxCityZoneRegistry.InteriorSceneName(nazwa), wezly, wczytaj, zwolnij, folder, 0f, 0, true);
     }
 
+    /// <summary>10.12 — BUDYNKI, KTÓRE PO KWADRATACH ZOSTAŁY W SCENIE GŁÓWNEJ (właściciel 21:26–21:42: „całą mechanikę robisz taką
+    /// jak jest z Miasta Mistrzów”, „tam bryła uproszczona stoi z daleka… duże budynki wczytują środek, jak się podchodzi”).
+    /// Pomiar APK 0a912b9: scena główna (zawsze wczytana) miała 21,1 mln trójkątów — budynek ze skryptami (drzwi lokali) leżący
+    /// na granicy kwadratu jest niepodzielny i zostawał w niej w całości (nowe dzielnice 1,27 mln, muzeum 1,07 mln, pierzeje alej).
+    /// Jak BraxChampionsPodzial: każdy taki budynek idzie do własnej sceny (wczytaj 150, zwolnij 280 → w praktyce 210), w scenie
+    /// głównej zostaje jego kopia z daleka (do 60 tys. trójkątów). Bezpiecznie jak u nich: budynek, w którym coś jest wskazywane
+    /// przez skrypty spoza niego albo który ma obiekty zawsze zostające (gracz, świat, windy, łodzie), ZOSTAJE w scenie głównej
+    /// i jest wypisany w logu. Wywołać PO podziale na kwadraty. Zwraca liczbę wydzielonych budynków.</summary>
+    public static int BudynkiOsobno(Scene main, string folder, params string[] nazwy)
+    {
+        var trz = Trzymane(main); int n = 0, zostaly = 0; long trojkaty = 0; var zajete = new HashSet<string>();
+        foreach (var t in PoNazwach(main, nazwy))
+        {
+            if (!t || t.gameObject.scene != main) continue;
+            string co = t.name;
+            try
+            {
+                if (!Granice(t, out var b) || b.size.x > 220f || b.size.z > 220f) continue;   // budynek, nie dzielnica
+                long tris = 0;
+                foreach (var mf in t.GetComponentsInChildren<MeshFilter>(true))
+                    if (mf.sharedMesh) for (int s = 0; s < mf.sharedMesh.subMeshCount; s++) tris += mf.sharedMesh.GetIndexCount(s) / 3;
+                if (tris < 20000) continue;                                                   // drobne zostają
+                if (trz.Contains(t) || Przodek(t, trz) || MaZostajace(t))
+                { zostaly++; Debug.Log("BRAXHORN_BUDYNEK_ZOSTAJE w scenie głównej (odwołania skryptów albo obiekty zawsze zostające): " + co + ", trójkątów " + tris); continue; }
+                string baza = "x" + Mathf.RoundToInt(b.center.x).ToString(System.Globalization.CultureInfo.InvariantCulture) + "_z" + Mathf.RoundToInt(b.center.z).ToString(System.Globalization.CultureInfo.InvariantCulture), nazwa = baza;
+                for (int dod = 2; !zajete.Add(nazwa); dod++) nazwa = baza + "_" + dod;
+                if (Wydziel(main, BraxCityZoneRegistry.BuildingSceneName(nazwa), new List<Transform> { t }, 150f, 280f, folder, .5f, 60000) != null) { n++; trojkaty += tris; }
+            }
+            catch (Exception e) { Debug.LogWarning("DO POPRAWKI: budynek jako osobny obszar (" + co + "): " + e.Message); }
+        }
+        Debug.Log("BRAXHORN_BUDYNKI_OSOBNO ze sceny głównej: " + n + " budynków, " + trojkaty + " trójkątów; zostało w scenie głównej " + zostaly);
+        return n;
+    }
+
     static int KosztMb(List<Transform> wezly)
     {
         long bajty = 0; var siatki = new HashSet<Mesh>(); var tekstury = new HashSet<Texture>();

@@ -32,7 +32,10 @@ class StartMieszkanie(unittest.TestCase):
 
     def test_czytanie_od_klatki(self):
         self.assertIn("public Bounds startWnetrze, startKlatka;", self.ob)
-        self.assertIn("float zasieg = wMieszkaniu ? -1f :", self.ob)
+        # 10.12 (właściciel 21:27: mieszkanie „rozjebane… nie można z niego wyjść”): za planszą startu nadal nic, ale zaraz po starcie
+        # obszary, w których gracz stoi (budynek mieszkania, jego kwadrat), czytają się w tle — za oknami prawdziwa ulica, nie kopia
+        self.assertIn("float zasieg = wMieszkaniu ? (start ? -1f : .01f) : start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;", self.ob)
+        self.assertIn('GUI.Label(new Rect(0, Screen.height * .42f, Screen.width, Screen.height * .16f), "wczytywanie okolicy…", styl);', self.ob)
         self.assertIn("if (!wMieszkaniu && !naKlatce)\n        foreach (var o in obszary)", self.ob)
 
     @unittest.skipUnless(importlib.util.find_spec("tree_sitter_c_sharp"), "brak tree-sitter-c-sharp")

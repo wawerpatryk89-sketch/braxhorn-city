@@ -15,6 +15,9 @@ public static class BraxCityZoneRegistry
     static readonly Regex Sector = new Regex(@"^BraxhornCity_K_x(-?\d+)_z(-?\d+)$");
     public const string InteriorPrefix = "BraxhornCity_KW_";
     public static string InteriorSceneName(string nazwa) => InteriorPrefix + nazwa;
+    // 10.12: budynek, który po podziale na kwadraty został w scenie głównej, jako własny obszar (BraxClaudeObszary.BudynkiOsobno)
+    public const string BuildingPrefix = "BraxhornCity_KB_";
+    public static string BuildingSceneName(string nazwa) => BuildingPrefix + nazwa;
 
     [Serializable] class Dependency { public string path, guid, hash; }
     [Serializable] class Entry { public string address, scenePath, guid, hash; public Dependency[] dependencies; }
@@ -43,6 +46,8 @@ public static class BraxCityZoneRegistry
         // 8.12: wnętrze dużego budynku jako osobny obszar (BraxClaudeObszary.Wnetrze) — scena BraxhornCity_KW_<nazwa>
         if (name.StartsWith(InteriorPrefix, StringComparison.Ordinal) && name.Length > InteriorPrefix.Length)
             return "miasto/scenes/wnetrza/" + name.Substring(InteriorPrefix.Length).ToLowerInvariant();
+        if (name.StartsWith(BuildingPrefix, StringComparison.Ordinal) && name.Length > BuildingPrefix.Length)
+            return "miasto/scenes/budynki/" + name.Substring(BuildingPrefix.Length).ToLowerInvariant();
         var match = Sector.Match(name);
         if (match.Success) return "miasto/scenes/sektory/x" + match.Groups[1].Value + "_z" + match.Groups[2].Value;
         throw new InvalidOperationException("City scene has no stable update address: " + path);
