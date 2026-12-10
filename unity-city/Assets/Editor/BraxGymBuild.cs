@@ -257,6 +257,9 @@ public static class BraxGymBuild
         BraxRejonBuildu.Sekundy("edytor_i_import_startowy",EditorApplication.timeSinceStartup);   // od startu Unity do tej metody
         if(fullCity&&target==BuildTarget.WebGL)EditorUserBuildSettings.webGLBuildSubtarget=WebGLTextureSubtarget.ETC2;
         Directory.CreateDirectory(Generated);AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        // 10.12 (ETAP 1 zabity: exit 137 na imporcie 71-min seta DJ po 2 h generowania): długie utwory z paczek prywatnych
+        // importowane teraz, przy pustej pamięci, od razu z docelowymi ustawieniami (BraxPrywatnaMuzykaImport)
+        try{BraxPrywatnaMuzykaImport.ImportujWczesnie();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: wczesny import muzyki: "+e);}
         try{BraxClaudeGlbTekstury.Sprawdz();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola tekstur .glb: "+e);}
         // PAMIĘĆ PODRĘCZNA REJONU: trafienie = sceny i zasoby rejonu z buildu o tym samym kluczu → bez generowania.
         if(!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci(target,out var zPamieci)){BuildZPamieci(rejon,target,zPamieci,t0);return;}

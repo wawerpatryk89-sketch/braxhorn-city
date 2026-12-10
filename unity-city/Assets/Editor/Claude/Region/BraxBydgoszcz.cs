@@ -666,7 +666,7 @@ public static class BraxBydgoszcz
             if (zSetu) { sciezka = SetBalkonu; mapa = MapaUderzen(SetBalkonuMapa); }
             if (!File.Exists(sciezka)) { BraxRegion.Note("Bydgoszcz: brak utworu " + sciezka + " — balkon bez muzyki"); continue; }
             AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
-            float jakosc = zSetu ? .3f : .6f;
+            float jakosc = zSetu ? BraxPrywatnaMuzykaImport.JakoscSetu : .6f;   // 10.12: set ma te ustawienia od pierwszego importu (bez reimportu)
             if (AssetImporter.GetAtPath(sciezka) is AudioImporter imp)
             {
                 var st = imp.defaultSampleSettings;                       // strumień z pliku (telefon: bez całego utworu w RAM)
