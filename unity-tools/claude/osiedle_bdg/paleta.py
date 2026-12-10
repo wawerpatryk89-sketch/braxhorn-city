@@ -1221,11 +1221,14 @@ P.update({
 # w siatce (skan sandstone_blocks_08, rząd ok. 0,6 m — zamiast poziomych listew cladding_03), parter przęseł z czystych jasnych
 # płyt kompozytowych (lakier_blacha — wcześniej white_rough_plaster z zaciekami, na zdjęciach tego nie ma), biała wieża
 # i przychodnia z tych samych płyt, pergola na dachu i jej lamele z lakierowanej blachy; banery, plakaty i szyldy jako naklejki
-P["market_plytki"] = {"tex": "exterior_wall_cladding_03", "m": 6.0, "kol": [214, 204, 190], "szorst": .75}   # 10.12 (wzór właściciela): gładkie beżowe płyty z cienką fugą
-P["market_szklo_klatka"] = {"tex": None, "kol": [138, 160, 172], "szorst": .05, "metal": .45}      # 10.12: jaśniejsze szkło klatki (wzór)
+P["market_plytki"] = {"tex": "sandstone_blocks_08", "m": 4.0, "kol": [214, 196, 164], "szorst": .85}   # 10.12 03:34–03:36 („za szary… nie płaskie”): ciepły kamień z reliefem   # 10.12 (wzór właściciela): gładkie beżowe płyty z cienką fugą
+P["market_szklo_klatka"] = {"tex": None, "kol": [138, 160, 172], "szorst": .05, "metal": .45, "okno": True}   # 10.12: szyba jak na Rynku (BydgoszczOkno)
+# 10.12 03:35 (właściciel: „szyby zjebałeś… nie trzymasz jak na Starym Rynku”): szyby okien marketu i przychodni jak okna
+# Rynku — shader BydgoszczOkno (ciemny pokój za szybą, odbicie nieba i ulicy z Fresnelem); w podglądzie ten sam węzeł
+P["market_szklo"] = dict(P["market_szklo"], okno=True)
 P["market_kontener"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [228, 150, 20], "szorst": .5}      # 10.12: żółty kontener przy białej wieży (wzór)
-P["market_parter"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .55}
-P["market_bialy"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [244, 244, 242], "szorst": .45}       # białe płyty kompozytowe (jaśniejszy skan niż tynk)
+P["market_parter"] = {"tex": "white_stucco", "m": 2.5, "kol": [236, 236, 232], "szorst": .55}
+P["market_bialy"] = {"tex": "white_stucco", "m": 2.5, "kol": [246, 244, 240], "szorst": .55}        # 10.12: jasny gładki skan (jak Długa 76, 9.12 „Może być 3”) — biel jak na wzorze
 P["market_pergola"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [148, 150, 154], "szorst": .55}
 P["market_lamela"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [206, 208, 208], "szorst": .45}
 P["rama_zielona"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [34, 128, 74], "szorst": .45}

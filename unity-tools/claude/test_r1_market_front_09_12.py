@@ -95,10 +95,12 @@ class MarketFront(unittest.TestCase):
     def test_skany_i_pliki(self):
         import paleta
         P = paleta.P
-        self.assertEqual(P["market_plytki"]["tex"], "exterior_wall_cladding_03")
-        self.assertEqual(P["market_parter"]["tex"], "lakier_blacha")
+        # 10.12 03:34–03:36 („za szary… nie płaskie… tekstury jak na Starym Rynku”): surowe skany, bez przeróbek; szyby jak na Rynku
+        self.assertEqual(P["market_plytki"]["tex"], "sandstone_blocks_08")
+        self.assertEqual(P["market_bialy"]["tex"], "white_stucco"); self.assertEqual(P["market_parter"]["tex"], "white_stucco")
+        self.assertTrue(P["market_szklo"].get("okno") and P["market_szklo_klatka"].get("okno"))
         fr = (T / "fetch_region.py").read_text(encoding="utf-8")
-        for skan in ("exterior_wall_cladding_03", "lakier_blacha"):
+        for skan in ("sandstone_blocks_08", "white_stucco"):
             self.assertIn('"%s"' % skan, fr)
         for k in NAKLEJKI:
             self.assertEqual(P[k]["nakl"], k + ".png")

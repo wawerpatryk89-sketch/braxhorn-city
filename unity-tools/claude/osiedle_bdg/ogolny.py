@@ -892,8 +892,10 @@ def market_uklad(L):
     ud = L - MARKET_WEJSCIE_B
     pil = [(X(606), X(612)), (X(739), X(766)), (X(899), X(924)), (X(1090), X(1117)), (X(1247), X(1267))]
     przesla = [(pil[i][1], pil[i + 1][0]) for i in range(4)]
-    return dict(uC1=X(610), us0=X(1267), uP=X(1402), uW=X(1452), uG0=ud - 1.7, uG1=ud + 1.7, u26=X(1390), pil=pil, przesla=przesla,
-                ud=ud, dw=1.58, dp=1.6, gl=1.2, yt=V(330), X=X, V=V)
+    # 10.12 03:35 (właściciel: „wejście trochę za małe… słupek stoi w drzwiach”): wnęka od ud − 2,0 do prawego brzegu wejścia
+    # ze wzoru (x 1390), drzwi rozsuwane 2,4 × 2,7 m w osi ud, przedsionek 3,8 m
+    return dict(uC1=X(610), us0=X(1267), uP=X(1402), uW=X(1452), uG0=ud - 2.0, uG1=X(1390), u26=X(1390), pil=pil, przesla=przesla,
+                ud=ud, dw=1.88, dp=1.6, gl=1.2, yt=V(330), X=X, V=V, dd=1.2, hd=2.75)
 
 
 def market_przedsionek(S, g, f):
@@ -946,8 +948,8 @@ def market_przedsionek(S, g, f):
             S.box(g, "market_rama", Pq(uu, d1 - .14, .14), t_, UP, -n_, .05, 2.2, .06)
         for yy in (.14, 2.3):
             S.box(g, "market_rama", Pq(ua, d1 - .14, yy), t_, UP, -n_, ub - ua, .06, .06)
-    S.box(g, "market_rama", Pq(u0, d1 - .2, 2.36), t_, UP, -n_, u1 - u0, .22, .2)
-    S.quad(g, "mk_sciana", Pq(u0, d1 - .2, 2.58), Pq(u1, d1 - .2, 2.58), Pq(u1, d1 - .2, hh), Pq(u0, d1 - .2, hh), kier=n_)  # nadproże od hali
+    S.box(g, "market_rama", Pq(u0, d1 - .2, 2.52), t_, UP, -n_, u1 - u0, .22, .2)            # kaseta napędu nad przejściem (> 2,5 m)
+    S.quad(g, "mk_sciana", Pq(u0, d1 - .2, 2.74), Pq(u1, d1 - .2, 2.74), Pq(u1, d1 - .2, hh), Pq(u0, d1 - .2, hh), kier=n_)  # nadproże od hali
 
 
 def market_pergola(S, g, P, U, yt, t, n):
@@ -1007,8 +1009,9 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     otw = [(o0 - uC1, o1 - uC1, OV0 - Y0, OV1 - Y0) for (o0, o1) in U["przesla"]] + [(uG0 - uC1, us0 - uC1, 0, 3.9 - Y0)]
     S.sciana(g, T, P(uC1, Y0), t, us0 - uC1, yt - Y0, otw, uv1_skala=(us0 - uC1, yt - Y0))
     S.box(g, "obrobka", P(uC1, yt, .32), t, UP, n, us0 - uC1, .05, .48)                                        # obróbka szczytu
-    for (p0_, p1_) in U["pil"]:                                    # pilastry 10 cm przed licem, na całą wysokość
-        S.box(g, T, P(p0_, Y0, 0), t, UP, n, p1_ - p0_, yt - Y0, .1, bez=("-z",))
+    for (p0_, p1_) in U["pil"]:                                    # pilastry 10 cm przed licem, na całą wysokość (nad wejściem od +3,9)
+        v0p = 3.9 if p1_ > uG0 else Y0
+        S.box(g, T, P(p0_, v0p, 0), t, UP, n, p1_ - p0_, yt - v0p, .1, bez=("-z",))
     market_pergola(S, g, P, U, yt, t, n)
     # parter: cokół, jasny pas nad parterem (wzór y 572–598), BEZ plakatów; biały panel powitalny (x 1075–1230)
     S.box(g, "cokol", P(uC1, Y0, 0), t, UP, n, uG0 - uC1, .27 - Y0, .03, bez=("-z",))
@@ -1061,16 +1064,20 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     for q, kk in (((P(uG0, Y0), P(uG0, 3.9), P(uG0, 3.9, gl), P(uG0, Y0, gl)), t), ((P(uG1, Y0), P(uG1, 3.9), P(uG1, 3.9, gl), P(uG1, Y0, gl)), -t),
                   ((P(uG0, 3.9), P(uG1, 3.9), P(uG1, 3.9, gl), P(uG0, 3.9, gl)), -UP)):
         S.quad(g, MB, *q, kier=kk)
-    S.quad(g, "szyba_drzwi", P(uG0, 2.55, gl + .03), P(uG1, 2.55, gl + .03), P(uG1, 3.88, gl + .03), P(uG0, 3.88, gl + .03), t=t, kier=n)   # nadświetle
-    S.quad(g, "szyba_drzwi", P(uG0, .12, gl + .03), P(ud - .75, .12, gl + .03), P(ud - .75, 2.47, gl + .03), P(uG0, 2.47, gl + .03), t=t, kier=n)
-    S.quad(g, "szyba_drzwi", P(ud + .75, .12, gl + .03), P(uG1, .12, gl + .03), P(uG1, 2.47, gl + .03), P(ud + .75, 2.47, gl + .03), t=t, kier=n)
-    nakl("plakat_wejscie", ud + .82, uG1 - .1, .2, 2.4, gl + .005)
-    S.box(g, "market_rama", P(uG0, 2.47, gl), t, UP, -n, uG1 - uG0, .08, .08)
+    dd_, hd_ = U["dd"], U["hd"]                                                                 # pół szerokości i wysokość drzwi
+    S.quad(g, "szyba_drzwi", P(uG0, hd_ + .08, gl + .03), P(uG1, hd_ + .08, gl + .03), P(uG1, 3.88, gl + .03), P(uG0, 3.88, gl + .03), t=t, kier=n)   # nadświetle
+    S.quad(g, "szyba_drzwi", P(uG0, .12, gl + .03), P(ud - dd_, .12, gl + .03), P(ud - dd_, hd_, gl + .03), P(uG0, hd_, gl + .03), t=t, kier=n)
+    S.quad(g, "szyba_drzwi", P(ud + dd_, .12, gl + .03), P(uG1, .12, gl + .03), P(uG1, hd_, gl + .03), P(ud + dd_, hd_, gl + .03), t=t, kier=n)
+    nakl("plakat_wejscie", ud + dd_ + .07, uG1 - .08, .2, min(hd_ - .05, .2 + 2.2), gl + .005)
+    S.box(g, "market_rama", P(uG0, hd_, gl), t, UP, -n, uG1 - uG0, .08, .08)
     S.box(g, "market_rama", P(uG0, 3.86, gl), t, UP, -n, uG1 - uG0, .06, .08)
-    for u_ in (uG0 + .04, ud - .75, ud, ud + .75, uG1 - .04):
+    for u_ in (uG0 + .04, ud - dd_, ud + dd_, uG1 - .04):
         S.box(g, "market_rama", P(u_ - .04, .12, gl), t, UP, -n, .08, 3.76, .1)
-    for s_ in (-1, 1):                                                                         # skrzydła drzwi (otwarte do boków)
-        S.box(g, "market_rama", P(ud + s_ * .72 - .03, .12, gl - .06), t, UP, -n, .06, 2.33, .04)
+    S.box(g, "market_rama", P(ud - .04, hd_, gl), t, UP, -n, .08, 3.88 - hd_, .1)              # słupek tylko w nadświetlu (03:35: nie w drzwiach)
+    for s_ in (-1, 1):                                                                         # skrzydła drzwi (rozsunięte do boków)
+        S.box(g, "market_rama", P(ud + s_ * (dd_ - .03) - .03, .12, gl - .06), t, UP, -n, .06, hd_ - .12, .04)
+    S.box(g, "rama_ciemna", P(ud - dd_, .12, .3), t, UP, -n, 2 * dd_, .015, .8)                # wycieraczka przed drzwiami
+    S.box(g, "rama_ciemna", P(ud - .6, 3.62, gl - .02), t, UP, n, 1.2, .2, .18)                # kaseta czujnika i napędu nad drzwiami
     # od uG1 do szarego pilastra: ciemna szyba w licu, przed nią bankomat i niebieski automat (wzór x 1375–1418)
     S.quad(g, "szyba_drzwi", P(uG1, .12, .145), P(uP, .12, .145), P(uP, 3.9, .145), P(uG1, 3.9, .145), t=t, kier=n)
     S.box(g, "market_rama", P(uG1, Y0, .1), t, UP, -n, .1, 3.9 - Y0, .1)
@@ -1112,6 +1119,7 @@ def market_front_glowny(S, g, f, H, att, P_obrys=None):
     db_ = getattr(S, "_market_db", 4.15)
     for x_ in (35, 90, 170, 225, 393, 480, 565, 650, 695, 754, 800, 849, 895, 947, 1021, 1093, 1119, 1203, 1247, 1281, 1397, 1428, 1460, 1641):
         u_ = X(x_)
+        if uG0 - .35 < u_ < uG1 + .35: continue                                                # 03:35: „słupek stoi w drzwiach”
         lico = -db_ if u_ < uC1 else (-.6 if u_ > uW else (-.1 if u_ > uP else 0.0))
         S.rura(g, "slupek_zolty", P(u_, 0, lico - .55), P(u_, .9, lico - .55), .08, seg=8)
     # --- przed przychodnią (m0, m4, m5): billboard na dwóch słupach z naświetlaczami i parkomat

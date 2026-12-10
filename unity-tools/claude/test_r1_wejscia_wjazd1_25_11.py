@@ -204,7 +204,7 @@ def test_front_marketu_wg_zdjec_m21_m25():
     assert not np.any((u > .5) & (u < L - .5) & (dd > .5) & (dd < 4.0)), "podcień z kolumnami przed frontem głównym"
     # wejście: pas 1,2 m na osi drzwi wolny od parkingu (3 m przed elewacją) do frontu hali (4,8 m w głąb); oś = L − MARKET_WEJSCIE_B
     U = ogolny.market_uklad(L); ud = U["ud"]
-    assert abs((L - ud) - ogolny.MARKET_WEJSCIE_B) < 1e-6 and U["uG0"] < ud - U["dw"] and ud + U["dw"] < U["uG1"] and abs(ud - (U["uG0"] + U["uG1"]) / 2) < .01
+    assert abs((L - ud) - ogolny.MARKET_WEJSCIE_B) < 1e-6 and U["uG0"] < ud - U["dw"] and ud + U["dw"] < U["uG1"] and U["uG1"] - U["uG0"] > 4.0   # 10.12: szersze
     for (g, m), c in S.cz.items():
         if m in ("posadzka",): continue
         vv = np.array(c["v"]).reshape(-1, 3); ii = np.array(c["i"]).reshape(-1, 3)
