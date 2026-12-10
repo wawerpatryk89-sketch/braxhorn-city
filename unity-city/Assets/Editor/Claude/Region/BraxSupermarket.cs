@@ -17,13 +17,16 @@ public static class BraxSupermarket
 {
     static float K => BraxClaudeOsiedle.K;
     // 8.12 (właściciel 02:44: „market… od razu go w środku zrób, żeby był funkcjonalny. Duży market”): wymiary hali ustawiane —
-    // moduł Miasta B 28 × 20 × 4,6 m, hala w Leclercu osiedla (WOsiedlu) 43 × 40 × 5,6 m: największy prostokąt w obrysie OSM
-    // za frontem głównym (u −15…28 m od osi wejścia, głębia 0…40 m — ogolny.MARKET_WEJSCIE_B, test_sklep_w_markecie)
+    // moduł Miasta B 28 × 20 × 4,6 m, hala w Leclercu osiedla (WOsiedlu) 37,5 × 40 × 5,6 m (do 10.12: 43 m): największy prostokąt
+    // w obrysie za frontem głównym (u −28,1…9,4 m od osi wejścia, głębia 0…40 m — ogolny.MARKET_WEJSCIE_B, test_sklep_w_markecie)
     static float wM = 28f, dM = 20f, hM = 4.6f, wejscieM = 0f;
     static float W => wM * K;
     static float D => dM * K;
     static float H => hM * K;
-    public const float HalaOsiedleW = 43f, HalaOsiedleD = 40f, HalaOsiedleH = 5.6f, HalaOsiedleWejscie = 6.5f;   // m, wejście od środka hali
+    // 10.12 (właściciel 02:31: część marketu za białą wieżą „nie istnieje”; osiedle.market_do_wiezy ucina obrys OSM równo z wieżą):
+    // hala 37,5 m szeroka, od ściany wschodniej (u −3,0 od wschodniego końca frontu) do 0,2 m przed nową ścianą zachodnią (u 34,5);
+    // wejście (SklepFront, u 25,08) 9,33 m na zachód od środka hali
+    public const float HalaOsiedleW = 37.5f, HalaOsiedleD = 40f, HalaOsiedleH = 5.6f, HalaOsiedleWejscie = 9.33f;   // m, wejście od środka hali
     const float Podloga = .12f, Grub = .3f;
 
     // segmenty regału-wyspy regal_sklep (sklepy_przetworz.py, metry modelu przed × K): z0, z1, poziomy półek, asortyment

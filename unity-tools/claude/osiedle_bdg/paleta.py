@@ -1221,7 +1221,9 @@ P.update({
 # w siatce (skan sandstone_blocks_08, rząd ok. 0,6 m — zamiast poziomych listew cladding_03), parter przęseł z czystych jasnych
 # płyt kompozytowych (lakier_blacha — wcześniej white_rough_plaster z zaciekami, na zdjęciach tego nie ma), biała wieża
 # i przychodnia z tych samych płyt, pergola na dachu i jej lamele z lakierowanej blachy; banery, plakaty i szyldy jako naklejki
-P["market_plytki"] = {"tex": "sandstone_blocks_08", "m": 3.0, "kol": [214, 200, 172], "szorst": .85}
+P["market_plytki"] = {"tex": "exterior_wall_cladding_03", "m": 6.0, "kol": [214, 204, 190], "szorst": .75}   # 10.12 (wzór właściciela): gładkie beżowe płyty z cienką fugą
+P["market_szklo_klatka"] = {"tex": None, "kol": [138, 160, 172], "szorst": .05, "metal": .45}      # 10.12: jaśniejsze szkło klatki (wzór)
+P["market_kontener"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [228, 150, 20], "szorst": .5}      # 10.12: żółty kontener przy białej wieży (wzór)
 P["market_parter"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [236, 236, 232], "szorst": .55}
 P["market_bialy"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [244, 244, 242], "szorst": .45}       # białe płyty kompozytowe (jaśniejszy skan niż tynk)
 P["market_pergola"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [148, 150, 154], "szorst": .55}
@@ -1239,7 +1241,8 @@ for _k in ("gsm_sciana", "gsm_szyld", "gazetka"):
 for _k in ("fasada_szklo_5", "fasada_szklo_1"):                                                        # m5: ściana kurtynowa klatki
     P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [150, 170, 190], "szorst": .15, "nakl": _k + ".png"}
 for _k in ("baner_f1", "baner_f2", "baner_f3", "baner_f4", "baner_f5", "market_witamy", "apteka_szyld", "przychodnia_tablica",
-           "baner_przychodnia", "szyld_przychodnia", "billboard_market") + tuple("plakat_m%d" % _i for _i in range(1, 7)):
+           "baner_przychodnia", "szyld_przychodnia", "billboard_market", "szyld_wieza", "przychodnia_drzwi_szyld", "przychodnia_gabinety", "apteka_panel",
+           "numer_26n", "plakat_wejscie") + tuple("plakat_m%d" % _i for _i in range(1, 7)):   # 10.12: szyldy wg wzoru właściciela
     P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [240, 240, 240], "szorst": .6, "nakl": _k + ".png"}
 
 for _k, _v in P.items():

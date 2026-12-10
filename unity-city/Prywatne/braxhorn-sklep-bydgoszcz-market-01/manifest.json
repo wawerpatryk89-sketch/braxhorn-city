@@ -1,0 +1,38 @@
+{
+ "source": "Właściciel 10.12.2026 02:41–02:47 — wzór frontu marketu i szyldy 1:1 (banery ALKOHOLE, EV, ZDROWA ŻYWNOŚĆ, WSZYSTKO I BLISKO, pasy przychodni); szyld na wieży, powitanie i baner dowozu złożone z jego plików",
+ "target": "bydgoszcz_market",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/bydgoszcz_market (BraxMiastoAssety.Model)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "b93a71fd71a557aeae1580b606239848dad8648acedec9000d33ad56a19c3855",
+ "cmsSha256": "01fccb3abe91c294907df49e73b5cc7c177ef28607c9cea646f43e5f0eb872a9",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 21453381,
+   "sha256": "01fccb3abe91c294907df49e73b5cc7c177ef28607c9cea646f43e5f0eb872a9"
+  }
+ ],
+ "files": {
+  "bydgoszcz_market/baner_f1.png": "4715e43b721e5805035995da99693e076ff18c6ad1aa9b469595c042f0600553",
+  "bydgoszcz_market/baner_f2.png": "b9479765b79281debdb369706932a2e2fbfbdc59e59d1e1c80b44762dfdd6e18",
+  "bydgoszcz_market/baner_f3.png": "187d38a893295af8fd8a3432a78b0f72d0adfea9b21548c23960511ad9712b98",
+  "bydgoszcz_market/baner_f4.png": "6463c5ce534f3c37555d3a9c8b7d4c66ac3793d1e5398c606d42a63d5754652b",
+  "bydgoszcz_market/baner_f5.png": "fe894f04bd73eba5d9f41c72ea971b11320d55cea3d317bf7f093cf61570c0d2",
+  "bydgoszcz_market/baner_przychodnia.png": "f96c2e238ba8595c96cb5de258faf489de5349ac24d948ca06be45d4e5e85edb",
+  "bydgoszcz_market/market_witamy.png": "ad22716a1cd60df0c6beab1f41fb8aa277f79197cacb65a357e82a8b7c5920dd",
+  "bydgoszcz_market/przychodnia_drzwi_szyld.png": "637626571d07152b1676ab8726852f651b1901e3c37f9ad2ebc70e10875f8f3d",
+  "bydgoszcz_market/przychodnia_gabinety.png": "aea55852ba226aa2dbb4aa01d65e8b30e3ca47c1626f56d8a9fdc8ef3b3e81ec",
+  "bydgoszcz_market/szyld_przychodnia.png": "463e7de08e85c78f94320b77721b98470ba66932060ceadc864873eaed9fdf74",
+  "bydgoszcz_market/szyld_wieza.png": "b0c43d528f6a541905edea2c4a643a19cc9219e130ad0a0330743e825ccbd374",
+  "oryginal/alkohole.png": "15df889715d72169e102baeb995271950a4088ad98e3e2d15721b642cfbec9b4",
+  "oryginal/baner_rejestracji.png": "e432fa7c8e4307b71e5ebc34f7d8ca064091b6feb7ae6b707c6b7ac340d78be2",
+  "oryginal/ev.png": "379137751ad1871d6b8303801e171f1f6105d78ff84b3f53d1359eec4eae3539",
+  "oryginal/spec.json": "45e4014acf03a04a3484d7ba82c2bf235f4309e35bccb9a6193b2dce3d36a129",
+  "oryginal/szyld_przychodni.png": "ca428e6eb4877c85eb59193122d3b13d8d882b1e5c3e00868d25b6c4b51fed37",
+  "oryginal/teksty.json": "2cc486caff2ee9f0f4ac08a7fd569ef893f3af7960865aba99da4c0438727d32",
+  "oryginal/wszystko_i_blisko.png": "4a8c81231e68ee5ac6d8856d8b36cbe1fa527836f9d9e35f86923126d4aa17ca",
+  "oryginal/wzor_front.png": "d00c349aa9114231baec7683464e63b7c774513b9dbc14af9b2fdc86e7d962bc",
+  "oryginal/zdrowa_zywnosc.png": "6e622212756d9ed1bccf7cd614ed42bd925bf36d59b5a3b0b14fbd9a05757145"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

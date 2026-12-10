@@ -48,6 +48,11 @@ public static class BraxBydgoszcz
     const string Prywatne = "Assets/Source/Prywatne/Miasto/bydgoszcz_mural/";
     const string PrywatneSzyldy = "Assets/Source/Prywatne/Miasto/bydgoszcz_szyldy/";
     static readonly string[] SzyldyWlasciciela = { "szyld_zabka", "szyld_market" };
+    // 10.12 (właściciel 02:41–02:47: „tak ma z przodu wyglądać… szyldy masz 1 do 1”): naklejki frontu marketu z jego plików —
+    // paczka szyfrowana braxhorn-sklep-bydgoszcz-market-01 (osiedle_bdg/market_szyldy_wzor.py prywatne); bez klucza Naklejki
+    const string PrywatneMarket = "Assets/Source/Prywatne/Miasto/bydgoszcz_market/";
+    static readonly string[] SzyldyMarketu = { "baner_f1", "baner_f2", "baner_f3", "baner_f4", "baner_f5", "baner_przychodnia", "szyld_przychodnia",
+                                               "szyld_wieza", "market_witamy", "przychodnia_drzwi_szyld", "przychodnia_gabinety" };
     // 30.11 18:23: mural GOLDEN DRAGON (plik właściciela) — paczka braxhorn-sklep-bydgoszcz-golden-dragon-01; bez klucza napis z kodu (Naklejki)
     const string PrywatneGoldenDragon = "Assets/Source/Prywatne/Miasto/bydgoszcz_golden_dragon/";
     // 1.12 01:26: mural z niskiego bloku Wyszyńskiego 5 (plik właściciela, zdjęcia p53, p55) — paczka
@@ -167,6 +172,9 @@ public static class BraxBydgoszcz
             string plik = (nazwa == "mural_zawisza" ? Prywatne : nazwa == "gd_mural" ? PrywatneGoldenDragon : nazwa == "napis_mural_wysz5" ? PrywatneMuralWysz5
                            : nazwa == "pw_mural" ? PrywatnePodwale
                            : System.Array.IndexOf(SzyldyWlasciciela, nazwa) >= 0 ? PrywatneSzyldy : Naklejki) + nazwa + ".png";
+            // 10.12 (właściciel 02:41–02:47): front marketu wg jego wzoru — banery i szyldy z jego plików z paczki szyfrowanej
+            // braxhorn-sklep-bydgoszcz-market-01; bez klucza jawny zamiennik z Naklejki (bez nazw sieci i firm)
+            if (System.Array.IndexOf(SzyldyMarketu, nazwa) >= 0 && File.Exists(PrywatneMarket + nazwa + ".png")) plik = PrywatneMarket + nazwa + ".png";
             var t = Obraz(plik);
             if (!t && (nazwa == "gd_mural" || nazwa == "napis_mural_wysz5")) t = Obraz(Naklejki + nazwa + ".png");
             if (!t)

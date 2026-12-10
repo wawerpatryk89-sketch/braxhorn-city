@@ -139,7 +139,7 @@ def test_zaplecze_marketu_rampy():
     import json
     o = (ROOT / "unity-tools/claude/osiedle_bdg/ogolny.py").read_text(encoding="utf-8")
     assert "def market_tyl(" in o and 'if sp.get("zaplecze"):' in o and 'not sp.get("zaplecze")' in o
-    assert "def market_bok_zach(" in o and "market_bok_zach(S, nazwa, P, H, att)" in o        # podcień boczny, paczkomat, schody
+    assert "def market_bok_zach(" in o and "market_bok_zach(S, nazwa, P, H, att)" not in o    # 10.12: części za białą wieżą nie ma
     op = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json").read_text(encoding="utf-8"))["inne"]
     assert any("zaplecze marketu" in v.get("zrodlo", "") for v in op.values())
 
@@ -188,9 +188,13 @@ def test_front_marketu_wg_zdjec_m21_m25():
     sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1])
     S = ogolny.zbuduj(b["poly"], sp, "m")
     mats = {m for (g, m) in S.cz}
-    for m in ("market_plytki", "market_parter", "market_pergola", "market_lamela", "wozek_siatka", "numer_26", "bankomat", "bankomat_ekran", "skrzynka_czerwona", "znak_p",
-              "market_bialy", "plakat_m1", "plakat_m2", "plakat_m3", "szyld_market", "przyczepa_biala"):
+    # 10.12 (właściciel 02:41–02:47): front wg jego wzoru — bez plakatów parteru, przyczepy, wózków, skrzynki i znaku P (nie ma
+    # ich na wzorze), szyld sieci na białej wieży, tabliczka „26” niebieska, żółty kontener (test_r1_market_front_09_12)
+    for m in ("market_plytki", "market_parter", "market_pergola", "numer_26n", "bankomat", "bankomat_ekran", "market_bialy", "szyld_wieza",
+              "market_kontener", "plakat_wejscie", "market_witamy"):
         assert m in mats, m
+    for m in ("plakat_m1", "przyczepa_biala", "wozek_siatka", "skrzynka_czerwona", "market_lamela"):
+        assert m not in mats, m
     for k in range(1, 6): assert "baner_f%d" % k in mats
     # front główny: a = wschód, t na zachód; bez słupów podcienia przed nim (słupy grafitowe tylko na cofniętych frontach)
     a = np.array([-174.53, 0, 10.24]); bw = np.array([-208.09, 0, 1.31]); L = np.linalg.norm(bw - a); t = (bw - a) / L
@@ -212,11 +216,11 @@ def test_front_marketu_wg_zdjec_m21_m25():
     # wschodni koniec (m07, 10.2025; 9.12 m0/m1/m4): biała bryła przychodni przed linią frontu, z zielonym szyldem i niebieskim
     # banerem (test_r1_market_front_09_12)
     vr = np.array(S.cz[("m", "szyld_przychodnia")]["v"])
-    assert ((vr - a) @ t).max() < 1.5 and ((vr - a) @ n).min() > 2.0 and ("m", "baner_przychodnia") in S.cz
+    assert ((vr - a) @ t).max() < ogolny.market_uklad(L)["uC1"] and ((vr - a) @ n).min() > 2.0 and ("m", "baner_przychodnia") in S.cz
     cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "SklepFront = new Vector3(-401.50f" in cs
     # nad dachem otwarta rama (IMG_2192): brak attyki od środka na froncie głównym — między słupkami widać niebo
-    va = np.array(S.cz[("m", "tynk_attyka")]["v"]); ua_ = (va - a) @ t; da_ = (va - a) @ n
+    va = np.array(S.cz[("m", "tynk_attyka")]["v"]) if ("m", "tynk_attyka") in S.cz else np.zeros((0, 3)); ua_ = (va - a) @ t; da_ = (va - a) @ n
     assert not np.any((ua_ > 1) & (ua_ < U["uG0"] - 1) & (np.abs(da_ + .25) < .03) & (va[:, 1] > 8.9)), "attyka zasłania ramę nad dachem"
 
 
@@ -264,9 +268,10 @@ def test_szyld_marketu_nie_jest_zasloniety():
     sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(b["poly"], sp, "m")
     a = np.array([-174.53, 0, 10.24]); bw = np.array([-208.09, 0, 1.31]); t = (bw - a) / np.linalg.norm(bw - a)
     n = np.array([-t[2], 0, t[0]]); n = n if n[2] > 0 else -n
-    v = np.array(S.cz[("m", "szyld_market")]["v"]); u = (v - a) @ t; dn = float(((v - a) @ n).min()); y0, y1 = v[:, 1].min(), v[:, 1].max()
+    # 10.12: szyld sieci na szczycie białej wieży wg wzoru właściciela (szyld_wieza)
+    v = np.array(S.cz[("m", "szyld_wieza")]["v"]); u = (v - a) @ t; dn = float(((v - a) @ n).min()); y0, y1 = v[:, 1].min(), v[:, 1].max()
     for (g, m), c in S.cz.items():
-        if m == "szyld_market": continue
+        if m == "szyld_wieza": continue
         vv = np.array(c["v"]).reshape(-1, 3); ii = np.array(c["i"]).reshape(-1, 3)
         for tri in vv[ii]:
             cu = (tri - a) @ t; cd = (tri - a) @ n
@@ -274,20 +279,17 @@ def test_szyld_marketu_nie_jest_zasloniety():
             assert cd.max() <= dn + 1e-6, "szyld zasłania: %s" % m
 
 
-def test_schody_zewnetrzne_marketu_maja_dojscie():
-    """25.11 19:42 (właściciel: „jak są schody, to musi do czegoś być dojście”; m11): podest górny schodów przy boku marketu
-    leży pod drzwiami piętra i sięga do ściany."""
+def test_za_biala_wieza_nie_ma_schodow_ani_podcienia():
+    """10.12 02:31–02:34 (właściciel: „takiego czegoś tam nie ma… na żadnym zdjęciu marketu nie ma takiej części”): market kończy
+    się na białej wieży (osiedle.market_do_wiezy) — bez podcienia, paczkomatu i schodów zewnętrznych dawnego boku zachodniego
+    (25.11 m10/m11 stały na części, której nie ma)."""
     import ogolny
     import osiedle as O
     d = O.wczytaj(); b = [x for x in d["budynki"] if "Leclerc" in (x.get("nazwa") or "")][0]
-    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(b["poly"], sp, "m")
-    drzwi = [p for p in _pudla(S, "m", "drzwi_stal") if abs(p[:, 1].min() - 3.62) < .02]
-    assert len(drzwi) == 1, "drzwi piętra przy schodach zewnętrznych"
-    dz = drzwi[0]; c = dz.mean(0)
-    pod = [p for p in _pudla(S, "m", "market_bialy") if abs(p[:, 1].max() - 3.62) < .02 and p[:, 1].min() > 3.4]
-    assert pod, "podest górny"
-    p = pod[0]
-    assert p[:, 0].min() - .05 <= dz[:, 0].min() and dz[:, 0].max() <= p[:, 0].max() + .05 and p[:, 2].min() - .05 <= dz[:, 2].min() and dz[:, 2].max() <= p[:, 2].max() + .05
+    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(O.market_do_wiezy(b["poly"]), sp, "m")
+    assert ("m", "drzwi_stal") not in S.cz and ("m", "paczkomat") not in S.cz
+    src = (ROOT / "unity-tools/claude/osiedle_bdg/ogolny.py").read_text(encoding="utf-8")
+    assert "market_bok_zach(S, nazwa" not in src
 
 
 def test_bok_wschodni_marketu_i_ulica_przy_markecie():
@@ -303,7 +305,7 @@ def test_bok_wschodni_marketu_i_ulica_przy_markecie():
     assert len(wsch) > 50
     # każdy słupek pionowy: wierzchołki o tej samej pozycji w planie co ±promień
     pary = np.round(wsch[:, [0, 2]], 2); assert len({tuple(p) for p in pary}) <= len(pary) / 2 + 1
-    assert ("m", "market_pas_szkla") in S.cz
+    assert ("m", "market_szklo") in S.cz                                     # 10.12: pas szkła przy białej wieży wg wzoru (szkło + ramy)
     u = [x for x in d["ulice"] if x.get("osm") == "w380056417"][0]; assert u.get("szer") == 10.5
     t = [x for x in d["tereny"] if x.get("osm") == "w997347789"][0]
     assert len(t["linia"]) == 5 and t.get("bez_linii") and t.get("nawierzchnia") == "asphalt"

@@ -259,6 +259,7 @@ def inne(d, dst):
                     for f_ in ("v", "n", "t", "uv", "uv1"): dd_[f_] += cz_[f_]
                     dd_["i"] += [b0_ + q_ for q_ in cz_["i"]]
         else:
+            if sp.get("market"): P = market_do_wiezy(P)
             S = ogolny.zbuduj(P, sp, "o%d" % i)
         if sp.get("market"):        # 25.11 (IMG_2139–2141): pod podcieniem bocznym i do uliczki — kostka od ściany
             from shapely.geometry.polygon import orient as _or
@@ -293,6 +294,23 @@ from shapely.geometry import Polygon, LineString, Point  # noqa: E402
 K = 1.294
 O = np.array([-145.9, 508.8])
 DANE = Path(__file__).resolve().parent / "dane" / "osiedle-sklodowskiej-32a.json"
+
+
+def market_do_wiezy(P):
+    """10.12 02:31 (właściciel na porównaniu MARKET_1_m4: „takiego czegoś tam nie ma w ogóle, nie istnieje… weź sobie na
+    zdjęcia, popatrz”): na zdjęciach Street View 10.2025 (m2, m4) front marketu kończy się na białej wieży przy wejściu „26” —
+    za nią są drzewa i parking. Część obrysu OSM na zachód od wieży (ok. 20 m: cofnięte fronty z podcieniem na słupach,
+    dwie kondygnacje okien) jest ucięta prostą prostopadłą do frontu przez zachodni narożnik wieży."""
+    from shapely.geometry import Polygon as _P
+    a_, b_ = np.array(MARKET_FRONT[0]), np.array(MARKET_FRONT[1]); t_ = (b_ - a_) / np.linalg.norm(b_ - a_); n_ = np.array([-t_[1], t_[0]])
+    pol = _P([tuple(b_ - n_ * 200 - t_ * 300), tuple(b_ + n_ * 200 - t_ * 300), tuple(b_ + n_ * 200 + t_ * .02), tuple(b_ - n_ * 200 + t_ * .02)])
+    Q = P.intersection(pol)
+    if Q.geom_type != "Polygon": Q = max(Q.geoms, key=lambda q: q.area)
+    return Q
+
+
+# front główny marketu z OSM (wschodni koniec przy przychodni, zachodni przy białej wieży) — m, układ osiedla
+MARKET_FRONT = ((-174.53, 10.24), (-208.09, 1.31))
 
 
 def rzad_budek(d):
