@@ -3,11 +3,10 @@ zobacz, ten jest kot w chuj"; 12:16 "Ta lakier w konfiguratorze, no ten jest dob
 Znaczek nasz"; 12:56 the orange one's screen "bardzo nisko wyświetlacz"; 13:01 Braxhorn_Vanta_X.glb "trzeba lampy przednie
 dopasować, bo to stają uszczelki ... Weź się od razu dopasuj ... I zapisz ... Od razu moje znaczki robić ... Znaczki
 zostawić"), made ready for the salon's gallery (pack pojazdy_salon_04, encrypted - the repository is public):
-  - every car's lamps (13:18 "Chuja tam przerobiłeś"; 13:19 "Lampy trzeba wszędzie sprawdzać ... Lampy odstają"): each
-    lamp unit (the source's "Front"/"Back") measured against the body's paint; VANTA X's headlamps stood 1-5 cm proud of
-    it (the "uszczelki"): pressed flush (lampy_licuj); 16:23 "czarną uszczelkę na lampie ... Nie chcę jej widzieć": the
-    lamp's dark frame outside its glass takes the body's paint (uszczelka_w_lakier: the lamp set into the body, 16:24
-    "Lampa wmontowana w karoserię"); its dark inside behind the glass a silver reflector's (no black ring left);
+  - every car's lamps (13:19 "Lampy trzeba wszędzie sprawdzać ... Lampy odstają"; 16:35 "Dlaczego ta lampa jest uszkodzona
+    teraz?"; 16:36 "ta czarna uszczelka powinna być minimalna"): each lamp unit (the source's "Front"/"Back") measured
+    against the body's paint; VANTA X's headlamps stood 1-5 cm proud of it: set towards the body without crushing their
+    inside (lampy_licuj), their own pieces and colours kept - the black seal thin on the paint, covering the joint;
   - r9_bx10021 BRAXHORN R9 SPYDER: its navigation screen sat low in the console: the screen's own piece (with its frame, if
     it is a piece of its own) raised 11 cm and tilted a little towards the driver;
   - both: each wheel under "Wheel FL/FR/RL/RR" at its centre (the calipers stay: they don't roll), each door under
@@ -68,65 +67,16 @@ def znaczek(nazwa, srodek, normalna, rodzic=None):
     return p
 
 
-def uszczelka_w_lakier(o, nad):
-    """16:23 "Ty widzisz czarną uszczelkę na lampie ... Nie chcę jej widzieć": the lamp unit's dark frame (its dark, opaque,
-    untextured pieces) where no glass (Lens) lies over it takes the body's paint - the configurator's colour, the frame
-    gone into the body; what is behind the glass stays dark, as a real lamp's inside. Returns the faces repainted."""
-    mats = [m.name if m else "" for m in o.data.materials]
-    if "Lens" not in mats or "Paint" not in bpy.data.materials:
-        return 0
-    ciemne = set()
-    for i, m in enumerate(o.data.materials):
-        b = m.node_tree.nodes.get("Principled BSDF") if m and m.node_tree else None
-        if b is None or b.inputs["Base Color"].links:
-            continue
-        c = b.inputs["Base Color"].default_value
-        if b.inputs["Alpha"].default_value > .9 and .2126 * c[0] + .7152 * c[1] + .0722 * c[2] < .05:
-            ciemne.add(i)
-    if "Paint" not in mats:
-        o.data.materials.append(bpy.data.materials["Paint"]); mats.append("Paint")
-    i_p, i_l = mats.index("Paint"), mats.index("Lens")
-    bm = bmesh.new(); bm.from_mesh(o.data); bm.transform(o.matrix_world)
-    sz = bm.copy()
-    for f in [f for f in sz.faces if f.material_index != i_l]:
-        sz.faces.remove(f)
-    szklo = BVHTree.FromBMesh(sz); sz.free()
-    odkryte = []
-    for f in bm.faces:
-        if f.material_index not in ciemne:
-            continue
-        c = f.calc_center_median(); r = nad(c)
-        if r is None:
-            continue
-        if szklo.ray_cast(c + r[2] * .0005, r[2], .08)[0] is None:
-            odkryte.append(f.index)
-    bm.free()
-    # behind the glass the same dark pieces read as a black ring round the light (16:23 again): the lamp's inside goes a
-    # silver reflector's (no black left in the lamp; cut along the pieces' own edges - repainting part of them left ragged
-    # dark teeth, 10.12 16:30)
-    r = bpy.data.materials.get("BX_Reflektor")
-    if r is None:
-        r = bpy.data.materials.new("BX_Reflektor"); r.use_nodes = True
-        b = r.node_tree.nodes["Principled BSDF"]
-        b.inputs["Base Color"].default_value = (.62, .64, .68, 1); b.inputs["Metallic"].default_value = .95
-        b.inputs["Roughness"].default_value = .22
-    o.data.materials.append(r); i_r = len(o.data.materials) - 1
-    odkryte = set(odkryte); wnetrze = 0
-    for p in o.data.polygons:
-        if p.index in odkryte:
-            p.material_index = i_p
-        elif p.material_index in ciemne:
-            p.material_index = i_r; wnetrze += 1
-    o.data.update()
-    return {"rama_w_lakier": len(odkryte), "wnetrze_srebrne": wnetrze}
-
-
-def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):
+def lampy_licuj(meshe, k=.22, baza=.0015, prog=.004):
     """Every lamp unit (the source's "Front" and "Back" pieces) checked against the body's paint: where it stood proud of
-    it (VANTA X's headlamps 1-5 cm, the owner's "stają uszczelki ... Lampy odstają"), its depth over the paint pressed to
-    a tenth (the lens a few millimetres over the paint, its frame 1-3 mm: flush, as a real car's), its order of layers
-    kept. What lies over the paint's hole (no paint straight under it) moves as its nearest neighbours on the paint do;
-    what is inside the body stays. Returns per piece the protrusion before and after (mm, median and the most)."""
+    it (VANTA X's headlamps 1-5 cm, the owner's "stają uszczelki ... Lampy odstają"), it is set towards the body.
+    10.12 16:35 "Dlaczego ta lampa jest uszkodzona teraz?": the first way (each point along its own nearest normal, to a
+    tenth, then thinned with the rest of the car) crushed the lamp's inside. Now, per lamp (left, right): ONE direction
+    (the paint's mean normal there), each point's height over the paint measured along it by a ray and pressed to k of it -
+    points on one line keep their order, nothing moves sideways, so no layer can cross another; the unit is marked
+    (bx_lampa) and never thinned afterwards. The lamp's own pieces and colours stay as the owner made them: its black seal
+    lies thin on the paint and covers the joint (16:36 "ta czarna uszczelka powinna być minimalna").
+    A unit set in an opening of the body (under 95 % of it over the paint: both cars' tail lamps) is left as it is."""
     shell = meshe.get("Shell")
     if shell is None:
         return {}
@@ -135,14 +85,6 @@ def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):
     for f in [f for f in t.faces if mats[f.material_index] != "Paint"]:
         t.faces.remove(f)
     drzewo = BVHTree.FromBMesh(t); t.free()
-
-    def nad(w):
-        loc, nor, _, _ = drzewo.find_nearest(w)
-        if loc is None:
-            return None
-        s = (w - loc).dot(nor)
-        return s, ((w - loc) - nor * s).length, nor
-
     wynik = {}
     for nazwa in ("Front", "Back"):
         o = meshe.get(nazwa)
@@ -150,41 +92,55 @@ def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):
             continue
         mw = o.matrix_world; odw = mw.inverted()
         W = [mw @ v.co for v in o.data.vertices]
-        ruch, przed = {}, []
+        blisko = {}
         for i, w in enumerate(W):
-            r = nad(w)
-            if r is None or r[1] > .01:
-                continue                                                 # no paint straight under it
-            s, _, nor = r; przed.append(s)
-            cel = s if s <= 0 else k * s + baza * min(1.0, s / .003)
-            ruch[i] = nor * (cel - s)
-        pod_farba = len(ruch) / max(1, len(W))
+            loc, nor, _, _ = drzewo.find_nearest(w)
+            if loc is None:
+                continue
+            s = (w - loc).dot(nor)
+            if ((w - loc) - nor * s).length <= .01:
+                blisko[i] = (s, nor)
+        pod_farba = len(blisko) / max(1, len(W))
         if pod_farba < .95:
-            # a unit set in an opening of the body (VANTA X's and R9's tail lamps, 10.12 13:25: pressed they came out
-            # crumpled): the paint under it is the opening's walls, not its face - left as the owner made it
             wynik[nazwa] = {"pod_farba": round(pod_farba, 2), "zmienione": 0, "uwaga": "w otworze nadwozia - bez zmian"}
             continue
-        if len(przed) < 50 or float(np.percentile(przed, 50)) < prog:
-            wynik[nazwa] = {"przed_mm": round(float(np.percentile(przed, 50)) * 1000, 1) if przed else None, "zmienione": 0}
+        przed = [s for s, _ in blisko.values()]
+        if float(np.percentile(przed, 50)) < prog:
+            wynik[nazwa] = {"przed_mm": round(float(np.percentile(przed, 50)) * 1000, 1), "zmienione": 0}
             continue
-        kd = KDTree(len(ruch))
-        for i in ruch:
-            kd.insert(W[i], i)
-        kd.balance()
-        for i, w in enumerate(W):
-            if i in ruch:
+        po = []
+        for strona in (-1, 1):
+            idx = [i for i, w in enumerate(W) if (w.y > 0) == (strona > 0)]
+            n = Vector()
+            for i in idx:
+                if i in blisko:
+                    n += blisko[i][1]
+            if not idx or n.length < 1e-6:
                 continue
-            bl = kd.find_n(w, 8); suma = Vector(); wagi = 0.0
-            for _, j, d in bl:
-                g = 1.0 / (d + .002); suma += ruch[j] * g; wagi += g
-            ruch[i] = suma / wagi if wagi else Vector()
-        for i, v in enumerate(o.data.vertices):
-            v.co = odw @ (W[i] + ruch[i])
-        o.data.update()
-        po = [r[0] for r in (nad(mw @ v.co) for v in o.data.vertices) if r is not None and r[1] <= .01]
+            n.normalize()
+            wys, brak = {}, []
+            for i in idx:
+                hit = drzewo.ray_cast(W[i] + n * .3, -n, .6)
+                if hit[0] is None:
+                    brak.append(i)
+                else:
+                    wys[i] = (W[i] - hit[0]).dot(n)
+            if len(wys) < 50:
+                continue
+            kd = KDTree(len(wys))
+            for i in wys:
+                kd.insert(W[i], i)
+            kd.balance()
+            for i in brak:                                               # no paint on its line: as its neighbours
+                bl = kd.find_n(W[i], 8); g = [1.0 / (d + .002) for _, _, d in bl]
+                wys[i] = sum(wys[j] * x for (_, j, _), x in zip(bl, g)) / sum(g)
+            for i in idx:
+                d = wys[i]
+                cel = d if d <= 0 else k * d + baza * min(1.0, d / .003)
+                o.data.vertices[i].co = odw @ (W[i] - n * (d - cel)); po.append(cel)
+        o.data.update(); o["bx_lampa"] = 1
         wynik[nazwa] = {"przed_mm": [round(float(np.percentile(przed, q)) * 1000, 1) for q in (50, 100)],
-                        "po_mm": [round(float(np.percentile(po, q)) * 1000, 1) for q in (50, 100)], "zmienione": len(W)}
-        wynik[nazwa]["uszczelka_w_lakier"] = uszczelka_w_lakier(o, nad)
+                        "po_mm": [round(float(np.percentile(po, q)) * 1000, 1) for q in (50, 100)], "zmienione": len(po)}
     return wynik
 
 
@@ -300,12 +256,12 @@ def przygotuj(key, src, out):
     if trojkaty > 220000:
         r = 220000 / trojkaty
         for x in [x for x in bpy.data.objects if x.type == "MESH"]:
-            if len(x.data.polygons) > 2000:
+            if len(x.data.polygons) > 2000 and not x.get("bx_lampa"):  # a pressed lamp is never thinned: its layers would cross
                 md = x.modifiers.new("lod0", "DECIMATE"); md.ratio = r
         raport["trojkaty_lod0"] = 220000
     eksport(out / (key + ".glb"))
     for x in [x for x in bpy.data.objects if x.type == "MESH"]:
-        if len(x.data.polygons) > 200:
+        if len(x.data.polygons) > 200 and not x.get("bx_lampa"):
             md = x.modifiers.new("lod", "DECIMATE"); md.ratio = .3
     eksport(out / (key + "_lod1.glb"))
     lo, hi = bb([x for x in bpy.data.objects if x.type == "MESH"])

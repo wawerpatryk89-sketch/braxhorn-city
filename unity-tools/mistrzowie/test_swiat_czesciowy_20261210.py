@@ -32,6 +32,15 @@ class SwiatCzesciowy(unittest.TestCase):
         self.assertIn("(hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '')", WF)
         self.assertIn("""for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done""", WF)
 
+    def test_zapis_zaraz_po_czesci_1(self):
+        # owner 10.12 16:37 "A kazałem ci prędzej zrobić to co R1": build 99 lost part 1 (3.5 h) with the runner in part 2
+        i = WF.index("id: world_save_1"); j = WF.index("id: czas_2"); k = WF.index("id: unity_build\n")
+        self.assertLess(k, i); self.assertLess(i, j)                       # after part 1, before part 2
+        krok = WF[i:j]
+        self.assertIn("steps.unity_build.outcome == 'success' && hashFiles('unity-city/mistrzowie-czesc-1.json') != ''", krok)
+        self.assertIn("continue-on-error: true", krok)                     # a failed save never stops part 2
+        self.assertIn('bash unity-tools/mistrzowie/world_store.sh save unity-city "${{ steps.swiat_klucz.outputs.klucz }}"', krok)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -927,6 +927,25 @@ jobs:
           sudo rm -rf build/Android/gradle-export gradle-checkpoint unity-city/Library/Bee/Android unity-city/Temp
           python3 unity-tools/updates/content_snapshot.py publish-base
           echo 'ready=true' >> "$GITHUB_OUTPUT"
+      # 10.12.2026 (owner 16:37 "A kazałem ci prędzej zrobić to co R1"; build 99: part 1 done after 3.5 h, then the runner
+      # was lost in part 2 and nothing was saved - the only save stood after part 2): part 1's world is saved right after
+      # part 1, before part 2 starts. A part 2 that dies, even with its machine, now costs only part 2: the next run of this
+      # commit restores this save and runs part 2 alone (world_store.sh: the partial world). A failed save never stops part 2.
+      - name: Zapisz świat po części 1 (od razu, przed częścią 2 - padnięcie części 2 nie traci części 1)
+        id: world_save_1
+        if: ${{ success() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && steps.world_restore.outputs.czesciowy != 'true' && steps.unity_build.outcome == 'success' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' && hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') == '' }}
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+          WORLD_START: ${{ runner.temp }}/mistrzowie-start.marker
+          WORLD_BEFORE: ${{ runner.temp }}/mistrzowie-przed.txt
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" unity-city/Assets unity-city/ProjectSettings unity-city/mistrzowie-czesc-1.json
+          df -h /
+          bash unity-tools/mistrzowie/world_store.sh save unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
+          echo "### Część 1 zapisana przed częścią 2 (klucz ${{ steps.swiat_klucz.outputs.klucz }}). Jeśli część 2 padnie, następny przebieg tego commitu robi tylko część 2." >> "$GITHUB_STEP_SUMMARY"
       # Unity 3 of 3: part 1 saved the city through T03 and its process ended; a fresh process opens it and does the rest as
       # before - Brax and the cars, the grass, the texture compression, the areas, the world saved, then the APK or the end
       # of stage 1 (BraxChampionsEtapy). Only after part 1 of this commit (its file), so stage 2 and the scene check skip it.

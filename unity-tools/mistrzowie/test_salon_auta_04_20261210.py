@@ -1,6 +1,7 @@
 """MIASTO MISTRZÓW - the owner's Work cars VANTA X and R9 SPYDER (10.12.2026 12:15 "Masz Spidera ... kot w chuj"; 12:28
 "na kierownicy też dawaj ... Znaczek nasz"; 13:01 "lampy przednie dopasować ... Od razu moje znaczki robić ... I zapisz"; 13:19 "Lampy trzeba wszędzie sprawdzać ...
-Lampy odstają"; 16:23 "czarną uszczelkę na lampie ... Nie chcę jej widzieć"; 16:24 "Lampa wmontowana w karoserię")."""
+Lampy odstają"; 16:23 "czarną uszczelkę na lampie ... Nie chcę jej widzieć"; 16:24 "Lampa wmontowana w karoserię"; 16:35 "Dlaczego ta lampa jest
+uszkodzona teraz?"; 16:36 "ta czarna uszczelka powinna być minimalna")."""
 import json
 import unittest
 from pathlib import Path
@@ -21,12 +22,15 @@ class Auta04(unittest.TestCase):
         self.assertFalse(any(p.suffix == ".glb" for p in PACZKA.iterdir()))          # only encrypted: the repository is public
 
     def test_narzedzie(self):
-        for s in ("def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):", 'raport["lampy"] = lampy_licuj(meshe)',
-                  "if pod_farba < .95:", "def uszczelka_w_lakier(o, nad):", 'wynik[nazwa]["uszczelka_w_lakier"] = uszczelka_w_lakier(o, nad)',
-                  'bpy.data.materials.new("BX_Reflektor")', "def ekran_wyzej(obj, podnies=.11, pochyl=12.0):", '"BX_DoorPivot_" + strona',
+        for s in ("def lampy_licuj(meshe, k=.22, baza=.0015, prog=.004):", 'raport["lampy"] = lampy_licuj(meshe)', "if pod_farba < .95:",
+                  "hit = drzewo.ray_cast(W[i] + n * .3, -n, .6)", 'o.data.update(); o["bx_lampa"] = 1',
+                  'if len(x.data.polygons) > 2000 and not x.get("bx_lampa"):', 'if len(x.data.polygons) > 200 and not x.get("bx_lampa"):',
+                  "def ekran_wyzej(obj, podnies=.11, pochyl=12.0):", '"BX_DoorPivot_" + strona',
                   '"BX_Kierownica"', 'znaczek("BX_Znaczek_Kierownica"', '"BX_Znaczek_Przod"', '"BX_Znaczek_Tyl"', "if trojkaty > 220000:"):
             self.assertIn(s, NARZ)
         self.assertNotIn("drl_cienszy", NARZ)                                   # the thick black frame of 4a8669c: gone
+        # 16:35 "Dlaczego ta lampa jest uszkodzona teraz?": no recolouring of the lamp, no silver inside (6d03793: gone)
+        self.assertNotIn("def uszczelka_w_lakier", NARZ); self.assertNotIn("BX_Reflektor", NARZ)
 
     def test_w_salonie(self):
         self.assertIn('public const string PaczkaAut4 = "pojazdy_salon_04";', SALON)
