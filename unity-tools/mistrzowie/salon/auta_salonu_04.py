@@ -1,0 +1,269 @@
+"""MIASTO MISTRZÓW - the owner's new BRAXHORN cars from his "Work" (10.12.2026 12:15 Braxhorn_R9_Spyder.glb "Masz Spidera,
+zobacz, ten jest kot w chuj"; 12:16 "Ta lakier w konfiguratorze, no ten jest dobry"; 12:28 "na kierownicy też dawaj ...
+Znaczek nasz"; 12:56 the orange one's screen "bardzo nisko wyświetlacz"; 13:01 Braxhorn_Vanta_X.glb "trzeba lampy przednie
+dopasować, bo to stają uszczelki ... Weź się od razu dopasuj ... I zapisz ... Od razu moje znaczki robić ... Znaczki
+zostawić"), made ready for the salon's gallery (pack pojazdy_salon_04, encrypted - the repository is public):
+  - vanta_bx10020 BRAXHORN VANTA X: its daytime-running-light rings were a thick white band round each headlamp (the
+    "seals"): the outer half of each ring goes the lamp's black frame (Seal), what stays a thin cool light guide (DRL: a
+    glassy ice grey instead of flat white - nothing glows in the game, the owner's rule);
+  - r9_bx10021 BRAXHORN R9 SPYDER: its navigation screen sat low in the console: the screen's own piece (with its frame, if
+    it is a piece of its own) raised 11 cm and tilted a little towards the driver;
+  - both: each wheel under "Wheel FL/FR/RL/RR" at its centre (the calipers stay: they don't roll), each door under
+    "BX_DoorPivot_FL/FR" at its front edge (the salon opens them), the steering wheel under "BX_Kierownica" at its centre;
+    the BRAXHORN badge's places as pairs of empty nodes (BX_Znaczek_<where> at its middle, its child BX_Znaczek_<where>_N
+    10 cm out along the surface's normal): the nose, the tail and the steering wheel's hub (under BX_Kierownica, so it turns
+    with it) - the salon puts its BRAXHORN cap there (BraxChampionsSalonAuto: BraxChampionsFelgiKod.Znaczek);
+  - the root: the real length, front -y (glTF +z), the middle over the origin, the tyres on the ground; textures 2048 at
+    most; near about 220k triangles (the big pieces thinned evenly); a far LOD (<key>_lod1.glb, about 30 % of that).
+
+    /tmp/bpyenv/.venv/bin/python auta_salonu_04.py VANTA_GLB R9_GLB OUT_DIR
+    python3 przygotuj_auta_salonu.py OUT_DIR --target pojazdy_salon_04 --pack-name braxhorn-sklep-salon-auta-04 --pack
+
+Never starts Unity, a build or a workflow."""
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy  # noqa: I001 (the bpy module first: bmesh and mathutils come with it)
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+AUTA = {
+    "vanta_bx10020": {"nazwa": "BRAXHORN VANTA X", "farba": "Paint"},
+    "r9_bx10021": {"nazwa": "BRAXHORN R9 SPYDER", "farba": "Paint"},
+}
+KOLA = ("FL", "FR", "RL", "RR")
+
+
+def bb(obj):
+    lo = Vector((1e9,) * 3); hi = Vector((-1e9,) * 3)
+    for x in obj:
+        for c in x.bound_box:
+            w = x.matrix_world @ Vector(c); lo = Vector(map(min, lo, w)); hi = Vector(map(max, hi, w))
+    return lo, hi
+
+
+def wezel(nazwa, macierz, dzieci, rodzic=None):
+    e = bpy.data.objects.new(nazwa, None); bpy.context.scene.collection.objects.link(e)
+    e.empty_display_size = .05
+    if rodzic is not None:
+        e.parent = rodzic
+    e.matrix_world = macierz
+    bpy.context.view_layer.update()
+    for d in dzieci:
+        mw = d.matrix_world.copy(); d.parent = e; d.matrix_world = mw
+    return e
+
+
+def znaczek(nazwa, srodek, normalna, rodzic=None):
+    """The badge's middle and a point 10 cm out along its normal (the salon reads the normal from the two)."""
+    p = wezel(nazwa, Matrix.Translation(srodek), [], rodzic)
+    wezel(nazwa + "_N", Matrix.Translation(srodek + normalna.normalized() * .1), [], p)
+    return p
+
+
+def drl_cienszy(obj):
+    """VANTA X: the outer half of each daytime-light ring becomes the lamp's black frame; the rest a thin glassy guide."""
+    mats = [m.name if m else "" for m in obj.data.materials]
+    if "DRL" not in mats or "Seal" not in mats:
+        return 0
+    i_drl, i_seal = mats.index("DRL"), mats.index("Seal")
+    bm = bmesh.new(); bm.from_mesh(obj.data); bm.faces.ensure_lookup_table()
+    drl = {f for f in bm.faces if f.material_index == i_drl}
+    zmienione = 0
+    # the rings: connected DRL regions
+    nieodwiedzone = set(drl)
+    while nieodwiedzone:
+        start = nieodwiedzone.pop(); wyspa = {start}; stos = [start]
+        while stos:
+            f = stos.pop()
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g in nieodwiedzone:
+                        nieodwiedzone.discard(g); wyspa.add(g); stos.append(g)
+        # its boundary edges, joined into loops; the longest loop is the ring's outer edge
+        brzegi = [e for f in wyspa for e in f.edges if sum(1 for g in e.link_faces if g in wyspa) == 1]
+        if not brzegi:
+            continue
+        sasiedzi = {}
+        for e in brzegi:
+            for v in e.verts:
+                sasiedzi.setdefault(v, []).append(e)
+        petle, uzyte = [], set()
+        for e in brzegi:
+            if e in uzyte:
+                continue
+            petla, stos = [], [e]
+            while stos:
+                k = stos.pop()
+                if k in uzyte:
+                    continue
+                uzyte.add(k); petla.append(k)
+                for v in k.verts:
+                    stos.extend(x for x in sasiedzi[v] if x not in uzyte)
+            petle.append(petla)
+        zewn = max(petle, key=lambda p: sum(e.calc_length() for e in p))
+        if len(petle) < 2:
+            continue                                                     # not a ring: left as it is
+        # faces by their steps from the outer edge: the outer half goes the black frame
+        odl = {}; fala = [f for e in zewn for f in e.link_faces if f in wyspa]
+        for f in fala:
+            odl[f] = 0
+        while fala:
+            nowa = []
+            for f in fala:
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g in wyspa and g not in odl:
+                            odl[g] = odl[f] + 1; nowa.append(g)
+            fala = nowa
+        mx = max(odl.values()) if odl else 0
+        for f, d in odl.items():
+            if d < (mx + 1) * .5:
+                f.material_index = i_seal; zmienione += 1
+    bm.to_mesh(obj.data); bm.free()
+    m = bpy.data.materials["DRL"]
+    if m.node_tree and "Principled BSDF" in m.node_tree.nodes:
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = (.40, .48, .56, 1)
+        b.inputs["Roughness"].default_value = .12
+        b.inputs["Metallic"].default_value = .35
+    return zmienione
+
+
+def ekran_wyzej(obj, podnies=.11, pochyl=12.0):
+    """R9 SPYDER: the navigation screen's piece raised and tilted towards the driver."""
+    mats = [m.name if m else "" for m in obj.data.materials]
+    if "Nav" not in mats:
+        return 0
+    i_nav = mats.index("Nav")
+    bm = bmesh.new(); bm.from_mesh(obj.data); bm.faces.ensure_lookup_table()
+    start = [f for f in bm.faces if f.material_index == i_nav]
+    wyspa = set(start); stos = list(start)
+    while stos:
+        f = stos.pop()
+        for e in f.edges:
+            for g in e.link_faces:
+                if g not in wyspa:
+                    wyspa.add(g); stos.append(g)
+    if len(wyspa) > 4000:
+        bm.free(); print("R9 ekran: kawałek ekranu sklejony z kabiną (" + str(len(wyspa)) + " ścian) - nie ruszony"); return 0
+    verts = {v for f in wyspa for v in f.verts}
+    c = sum((v.co for v in verts), Vector()) / len(verts)
+    # tilted about the screen's own width axis (local y), its top back towards the driver (+x in the source: the front is -x)
+    obr = Matrix.Rotation(math.radians(pochyl), 3, "Y")
+    for v in verts:
+        v.co = c + obr @ (v.co - c) + Vector((.0, 0, podnies))
+    bm.to_mesh(obj.data); bm.free()
+    return len(wyspa)
+
+
+def przygotuj(key, src, out):
+    cfg = AUTA[key]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(src))
+    meshe = {x.name: x for x in bpy.data.objects if x.type == "MESH"}
+    raport = {}
+    if key.startswith("vanta") and "Front" in meshe:
+        raport["drl_scian_na_ramke"] = drl_cienszy(meshe["Front"])
+    if key.startswith("r9") and "Cabin" in meshe:
+        raport["ekran_scian"] = ekran_wyzej(meshe["Cabin"])
+    for m in bpy.data.materials:                                         # nothing glowing (the owner's rule)
+        if m.node_tree and "Principled BSDF" in m.node_tree.nodes:
+            b = m.node_tree.nodes["Principled BSDF"]
+            if "Emission Strength" in b.inputs:
+                b.inputs["Emission Strength"].default_value = 0
+    for x in meshe.values():                                             # free of the source's nodes, world kept
+        mw = x.matrix_world.copy(); x.parent = None; x.matrix_world = mw
+    for x in [x for x in bpy.data.objects if x.type in ("EMPTY", "ARMATURE")]:
+        bpy.data.objects.remove(x)
+    bpy.context.view_layer.update()
+    # turned: the source's front is -x; the salon's frame (as auta_salonu_03) wants it -y (glTF +z)
+    for x in meshe.values():
+        x.matrix_world = Matrix.Rotation(math.radians(90), 4, "Z") @ x.matrix_world
+    bpy.context.view_layer.update()
+    # the wheels (the calipers stay where they are), the doors, the steering wheel
+    for r in KOLA:
+        k = meshe.get("Wheel_" + r)
+        if k is None:
+            raise SystemExit(key + ": brak koła Wheel_" + r)
+        lo, hi = bb([k]); wezel("Wheel " + r, Matrix.Translation((lo + hi) * .5), [k])
+    for strona, nazwa, lewe in (("FL", "Door_L", True), ("FR", "Door_R", False)):
+        d = meshe.get(nazwa)
+        if d is None:
+            continue
+        lo, hi = bb([d])
+        zawias = Vector((hi.x if (lo.x + hi.x) > 0 else lo.x, lo.y + .02, lo.z + (hi.z - lo.z) * .55))
+        wezel("BX_DoorPivot_" + strona, Matrix.Translation(zawias), [d])
+    ster = meshe.get("Steering")
+    kier = None
+    if ster is not None:
+        v = np.array([tuple(ster.matrix_world @ w.co) for w in ster.data.vertices])
+        c = v.mean(0); _, _, vt = np.linalg.svd(v - c); n = Vector(vt[2]).normalized()
+        if n.y > 0:
+            n = -n                                                       # along the column away from the driver (towards -y)
+        Y = -n; Z = (Vector((0, 0, 1)) - Vector((0, 0, 1)).dot(Y) * Y).normalized(); X = Y.cross(Z)
+        kier = wezel("BX_Kierownica", Matrix.Translation(Vector(c)) @ Matrix((X, Y, Z)).transposed().to_4x4(), [ster])
+        # the hub's face towards the driver (+y): the farthest point of the wheel near its middle along the column
+        d = (v - c) @ np.array(tuple(-n)); r = np.linalg.norm((v - c) - np.outer(d, np.array(tuple(-n))), axis=1)
+        piasta = d[r < .05].max() if (r < .05).any() else .03
+        znaczek("BX_Znaczek_Kierownica", Vector(c) + (-n) * (piasta + .002), -n, kier)
+    # the nose and the tail: rays along the car's axis at mid height of the lamps' line
+    nadwozie = [x for x in meshe.values() if x.name in ("Shell", "Front", "Back")]
+    lo, hi = bb(list(meshe.values()))
+    for nazwa, start, kierunek, wys in (("BX_Znaczek_Przod", -20.0, 1.0, .52), ("BX_Znaczek_Tyl", 20.0, -1.0, .60)):
+        najb = None
+        for x in nadwozie:
+            bm = bmesh.new(); bm.from_mesh(x.data); bm.transform(x.matrix_world)
+            t = BVHTree.FromBMesh(bm); bm.free()
+            for dz in (0.0, .03, -.03, .06):
+                hit = t.ray_cast(Vector((0, start, lo.z + (hi.z - lo.z) * wys + dz)), Vector((0, kierunek, 0)))
+                if hit[0] is not None and (najb is None or abs(hit[0].y - start) < abs(najb[0].y - start)):
+                    najb = hit
+        if najb is not None:
+            nrm = najb[1] if najb[1].y * kierunek < 0 else -najb[1]
+            znaczek(nazwa, najb[0] + nrm.normalized() * .002, nrm)
+            raport[nazwa] = [round(v, 3) for v in najb[0]]
+    # the root: real length, the middle over the origin, the tyres on the ground
+    korzen = bpy.data.objects.new(cfg["nazwa"], None); bpy.context.scene.collection.objects.link(korzen)
+    for x in [x for x in bpy.data.objects if x.parent is None and x is not korzen]:
+        x.parent = korzen
+    bpy.context.view_layer.update()
+    lo, hi = bb([x for x in bpy.data.objects if x.type == "MESH"])
+    korzen.location -= Vector(((lo.x + hi.x) * .5, (lo.y + hi.y) * .5, lo.z)); bpy.context.view_layer.update()
+    for im in bpy.data.images:                                           # the phone's budget: 2048 at most
+        if im.size[0] > 2048:
+            im.scale(2048, int(2048 * im.size[1] / im.size[0]))
+    trojkaty = sum(len(p.vertices) - 2 for x in bpy.data.objects if x.type == "MESH" for p in x.data.polygons)
+
+    def eksport(plik):
+        bpy.ops.export_scene.gltf(filepath=str(plik), export_format="GLB", export_image_format="JPEG", export_jpeg_quality=88,
+                                  export_apply=True, export_yup=True, export_extras=False)
+    out.mkdir(parents=True, exist_ok=True)
+    # the phone's budget: about 220k triangles near (the salon's other cars 160k), the big pieces thinned evenly
+    if trojkaty > 220000:
+        r = 220000 / trojkaty
+        for x in [x for x in bpy.data.objects if x.type == "MESH"]:
+            if len(x.data.polygons) > 2000:
+                md = x.modifiers.new("lod0", "DECIMATE"); md.ratio = r
+        raport["trojkaty_lod0"] = 220000
+    eksport(out / (key + ".glb"))
+    for x in [x for x in bpy.data.objects if x.type == "MESH"]:
+        if len(x.data.polygons) > 200:
+            md = x.modifiers.new("lod", "DECIMATE"); md.ratio = .3
+    eksport(out / (key + "_lod1.glb"))
+    lo, hi = bb([x for x in bpy.data.objects if x.type == "MESH"])
+    return dict(nazwa=cfg["nazwa"], dlugosc=round(hi.y - lo.y, 3), szerokosc=round(hi.x - lo.x, 3), wysokosc=round(hi.z - lo.z, 3),
+                trojkaty=trojkaty, lakier=cfg["farba"], kola=["Wheel " + r for r in KOLA], drzwi=["BX_DoorPivot_FL", "BX_DoorPivot_FR"],
+                kierownica="BX_Kierownica" if kier else None, **raport)
+
+
+if __name__ == "__main__":
+    a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    vanta, r9, wy = Path(a[0]), Path(a[1]), Path(a[2]) / "pojazdy_salon_04"
+    katalog = {"cel": "pojazdy_salon_04", "auta": {"vanta_bx10020": przygotuj("vanta_bx10020", vanta, wy), "r9_bx10021": przygotuj("r9_bx10021", r9, wy)}}
+    (wy / "katalog.json").write_text(json.dumps(katalog, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("AUTA_SALONU_04", json.dumps(katalog, ensure_ascii=False))

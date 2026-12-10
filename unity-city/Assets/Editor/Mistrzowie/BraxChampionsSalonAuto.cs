@@ -124,6 +124,7 @@ public static class BraxChampionsSalonAuto
     public const string PaczkaAut = "pojazdy_salon_01";
     public const string PaczkaAut2 = "pojazdy_salon_02";                              // his new bodies for the gallery (30.11 23:06)
     public const string PaczkaAut3 = "pojazdy_salon_03";                              // 9.12 22:38-22:46: two more (auta_salonu_03.py)
+    public const string PaczkaAut4 = "pojazdy_salon_04";                              // 10.12 12:15-13:01: his Work cars (auta_salonu_04.py)
     public static readonly Auto[] Auta =
     {
         new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
@@ -150,6 +151,15 @@ public static class BraxChampionsSalonAuto
                    kola = "Wheel ", opis = "Hipersamochód z centralnym silnikiem, żółty lakier i czarny węgiel, tylne skrzydło. BX 10018." },
         new Auto { plik = "grancoupe_bx10019", paczka = PaczkaAut3, nazwa = "BRAXHORN GRAN COUPÉ", dlugosc = 4.73f, x = 1058.6f, z = 282f, yaw = -25f, pietro = true,
                    farba = "car-body", kola = "Wheel ", opis = "Gran turismo w srebrnym metaliku, długa maska, czerwone zaciski. BX 10019." },
+        // 10.12 (owner 12:15 Braxhorn_R9_Spyder.glb "ten jest kot w chuj"; 12:16 "Ta lakier w konfiguratorze, no ten jest dobry";
+        // 13:01 Braxhorn_Vanta_X.glb "lampy przednie dopasować ... Od razu moje znaczki robić"): his cars from his Work, made ready
+        // by unity-tools/mistrzowie/salon/auta_salonu_04.py (the VANTA X's light rings thinned, the R9's screen raised; wheels,
+        // doors and the steering wheel on their nodes; the BRAXHORN badge's places on the nose, the tail and the wheel's hub) -
+        // the two free plinths of the gallery either side of the GRAN COUPÉ; their paint the configurator's ("Paint")
+        new Auto { plik = "vanta_bx10020", paczka = PaczkaAut4, nazwa = "BRAXHORN VANTA X", dlugosc = 4.765f, x = 1046.6f, z = 283.4f, yaw = 25f, pietro = true,
+                   farba = "Paint", kola = "Wheel ", opis = "Supersamochód w morskiej zieleni, cienkie światła LED, kokpit z dwoma ekranami. BX 10020." },
+        new Auto { plik = "r9_bx10021", paczka = PaczkaAut4, nazwa = "BRAXHORN R9 SPYDER", dlugosc = 4.78f, x = 1070.2f, z = 283.4f, yaw = 25f, pietro = true,
+                   farba = "Paint", kola = "Wheel ", opis = "Otwarty roadster w pomarańczowym lakierze, tylne skrzydło, żółte zaciski. BX 10021." },
         // 9.12 22:10 (owner: "wstawiasz te dobre wszystkie do salonu ... Najważniejsze do salonu postawiać najlepsze auta"; 21:36
         // "w salonie ... takie połatane, że na pewno ich nie puszczę"): compared close up 9.12 - out of the salon the three Tripo
         // bodies of the gallery (STORM, HYPER, TITAN: pack salon-auta-02 stays, the workflow installs it) and the L8 (its front
@@ -1861,6 +1871,30 @@ public static class BraxChampionsSalonAuto
         }
     }
 
+    // 10.12 (owner 12:12 "Wszystkim to dać nasze znaczki"; 12:28 "na kierownicy też dawaj ... Znaczek nasz"; 13:01 "Znaczki
+    // zostawić"): the BRAXHORN cap (the rims' badge, his picture) where the model marks it - BX_Znaczek_<where> at its middle,
+    // its child BX_Znaczek_<where>_N out along the surface (auta_salonu_04.py): the normal from the two (no axis convention in
+    // between); built under the mark in a frame turned and scaled back to the world's, so the steering wheel's turns it
+    static void Znaczki(GameObject copy, Auto a)
+    {
+        foreach (var t in copy.GetComponentsInChildren<Transform>(true).ToArray())
+        {
+            if (!t.name.StartsWith("BX_Znaczek_", StringComparison.Ordinal) || t.name.EndsWith("_N", StringComparison.Ordinal)) continue;
+            var tn = t.Find(t.name + "_N");
+            if (!tn) { BraxBuildQuality.Warn("DO POPRAWKI SALON_ZNACZEK " + a.plik + " " + t.name + ": brak " + t.name + "_N"); continue; }
+            var n = tn.position - t.position; if (n.sqrMagnitude < 1e-8f) continue; n.Normalize();
+            var h = new GameObject("znaczek BRAXHORN").transform; h.SetParent(t, false); h.rotation = Quaternion.identity;
+            var ls = t.lossyScale; h.localScale = new Vector3(1f / Mathf.Max(1e-5f, ls.x), 1f / Mathf.Max(1e-5f, ls.y), 1f / Mathf.Max(1e-5f, ls.z));
+            bool ster = t.name.IndexOf("Kierownica", StringComparison.Ordinal) >= 0;
+            var zb = new BraxChampionsMeshBatch();
+            BraxChampionsFelgiKod.Znaczek(zb, n * .001f, n, ster ? .055f : .075f);
+            var zt = zb.Build(h, "SALON AUTO | " + a.nazwa + " | znaczek BRAXHORN " + t.name.Substring("BX_Znaczek_".Length), Folder, false, K);
+            if (zt && ster) foreach (var x in zt.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(x.gameObject, 0);
+            ZnaczkiAut++;
+        }
+    }
+    public static int ZnaczkiAut;
+
     static bool ZbudujModel(Transform root, GameObject source, Auto a, float y, bool konfModel)
     {
         // Both GLB packs use metres, y=0 at the floor and +Z towards the front. Apply
@@ -1893,6 +1927,7 @@ public static class BraxChampionsSalonAuto
             }
         }
         BraxChampionsCarBuilder.ApplyCarPbr(copy);
+        Znaczki(copy, a);
         if (km != null && string.IsNullOrEmpty(a.farba)) LakierAtlasu(a, km);
         SwiatloWnetrza(copy);                                                          // the car lit as inside the hall
         var bounds = ObwiedniaSiatki(root, copy.GetComponentsInChildren<Renderer>(true));
@@ -1946,6 +1981,8 @@ public static class BraxChampionsSalonAuto
             case "shooting_bx10012": return 1100000;
             case "hypergt_bx10018": return 3900000;    // the hypercar (9.12)
             case "grancoupe_bx10019": return 1550000;
+            case "vanta_bx10020": return 2150000;     // 10.12 his Work cars
+            case "r9_bx10021": return 1890000;
             case "storm_bx10016": return 890000;
             case "hyper_bx10017": return 4900000;      // the hypercar
             case "titan_bx10015": return 690000;       // the pickup

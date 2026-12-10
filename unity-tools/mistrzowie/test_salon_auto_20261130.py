@@ -174,7 +174,7 @@ class Auta(unittest.TestCase):
         # (owner 30.11 17:37 "w tym salonie mają być wszystkie Braxhorn"; 5.12 "W salonie samochodów ponoć miały być tylko auta
         # Braxhorn"): no car of another make - every car on display is a BRAXHORN
         self.assertEqual(auta, [])
-        nazwy = re.findall(r'new Auto \{ plik = "[a-z0-9_]+", paczka = PaczkaAut[23]?, nazwa = "([^"]+)"', SRC)
+        nazwy = re.findall(r'new Auto \{ plik = "[a-z0-9_]+", paczka = PaczkaAut[234]?, nazwa = "([^"]+)"', SRC)
         self.assertEqual(len(nazwy), SRC.count("new Auto { plik ="))
         self.assertTrue(all(n.startswith("BRAXHORN ") for n in nazwy), nazwy)
         bx = re.findall(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = ([0-9.]+)f, x = ([0-9.]+|TurnX)f?, z = ([0-9.]+|TurnZ)f?, yaw = (-?[0-9.]+)f', SRC)
@@ -201,7 +201,7 @@ class Auta(unittest.TestCase):
         # the KOMIS / SKUP AUT wall stays (the board's buy-back desk), no other make before it
         self.assertIn('"KOMIS · SKUP AUT", "Skup aut za gotówkę - wycena na miejscu. W salonie i komisie tylko auta BRAXHORN', SRC)
         # (30.11 23:06: his three new bodies stand on the gallery - test_salon_auta_tripo_20261130.py; no car of the first pack or of KOMIS there)
-        self.assertEqual(len(re.findall(r"paczka = PaczkaAut[23],[^\n]*pietro = true", SRC)), SRC.count("pietro = true"))
+        self.assertEqual(len(re.findall(r"paczka = PaczkaAut[234],[^\n]*pietro = true", SRC)), SRC.count("pietro = true"))
         osiedle = (ROOT / "unity-city/Assets/Editor/Claude/BraxClaudeOsiedleAutaModel.cs").read_text(encoding="utf-8")
         for plik, _, dl in auta:
             self.assertIn('{ "%s", %sf }' % (plik, dl), osiedle)              # the estate's own real lengths

@@ -19,7 +19,7 @@ class Auta03(unittest.TestCase):
         self.assertIn('public const string PaczkaAut3 = "pojazdy_salon_03";', SALON)
         self.assertIn('new Auto { plik = "hypergt_bx10018", paczka = PaczkaAut3, nazwa = "BRAXHORN HYPER GT", dlugosc = 4.6f, x = 1070f, z = 294.5f, yaw = -30f,', SALON)
         self.assertIn('new Auto { plik = "grancoupe_bx10019", paczka = PaczkaAut3, nazwa = "BRAXHORN GRAN COUPÉ", dlugosc = 4.73f, x = 1058.6f, z = 282f, yaw = -25f, pietro = true,', SALON)
-        self.assertEqual(SALON.count('kola = "Wheel ", opis'), 2)
+        self.assertEqual(SALON.count('kola = "Wheel ", opis'), 4)     # 10.12: + VANTA X, R9 SPYDER (auta_salonu_04)
         self.assertIn('case "hypergt_bx10018": return 3900000;', SALON)
         self.assertNotIn("PHOENIX", SALON.upper())                                         # BRAXHORN only
 
