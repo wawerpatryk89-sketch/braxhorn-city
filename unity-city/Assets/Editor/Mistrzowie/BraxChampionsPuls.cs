@@ -378,7 +378,7 @@ public static class BraxChampionsPuls
         Kolizje = W.Kolizje - k0;
         Debug.Log("MISTRZOWIE_PULS site=" + X0 + ".." + X1 + "x" + Z0 + ".." + Z1 + " building=" + PW * Skala + "x" + PD * Skala + " m (plan " + PW + "x" + PD + " x " + Skala + ") levels=3 boxes=" + Loz + " bays=" + Miejsc +
                   " balustradeBays=" + Przesel + " slats=" + Lamel + " stools=" + Hokerow + " balconyArmchairs=" + Fotele + " ownerBackBars=" + RegalyWlasciciela + " ownerBottleSets=" + ZestawowButelek + " (" + TrojkatyButelek + " tris) ownerBarLamps=" + LampyWlasciciela + " bottles=" + Butelek +
-                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " ropePosts=" + Slupkow + " barBottles=" + Flaszek + " doors=" + Drzwi_ + " hallWallLights=" + Kinkietow + " flags=" + Flag + " ledFloor=" + BraxChampionsPulsEfekty.ParkietLedow + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
+                  " plants=" + Roslin + " palms=" + Palm + " beams=" + Snopow + " sofas=" + Sof + " novaModels=" + Nowa + " carParkLamps=" + Latarni + " speakers=" + Glosnikow + " ownerSpeakers=" + GlosnikowWlasciciela + " ropePosts=" + Slupkow + " barBottles=" + Flaszek + " doors=" + Drzwi_ + " hallWallLights=" + Kinkietow + " flags=" + Flag + " ledFloor=" + BraxChampionsPulsEfekty.ParkietLedow + " lights=" + Lampy + " triangles=" + Trojkaty + " colliders=" + Kolizje + " (owner 1.12 03:56, his plan)");
         return g;
     }
 
@@ -2699,6 +2699,9 @@ public static class BraxChampionsPuls
     static void Naglosnienie(BraxChampionsMeshBatch b)
     {
         membrany.Clear(); skoki.Clear(); pasma.Clear(); zrodla.Clear(); stozki.Clear(); Kolumn = Membran = 0;
+        // (10.12 04:52) his speakers in place of the PA from code (GlosnikiWlasciciela); without his pack the PA from code
+        if (!GlosnikiWlasciciela(b))
+        {
         float yr = RoofB - FFL0 - 2.6f, linaDo = FFL0 + yr - .15f;                    // the stage truss's bottom chord
         foreach (bool prawa in new[] { false, true })
         {
@@ -2740,6 +2743,7 @@ public static class BraxChampionsPuls
             Wypelnienie(VoidX0 - .45f, z, P(20f, 0f, (z + 16.5f) * .5f));                                       // the sides: under the galleries
             Wypelnienie(VoidX1 + .45f, z, P(20f, 0f, (z + 16.5f) * .5f));
         }
+        }
         // THE MUSIC and the cones that move with it: one source for the whole building (BraxClaudeMuzyka: full inside,
         // muffled through the walls outside, louder near a speaker), one component reading it for every cone. (owner 2.12
         // 04:04 "W miasto R1 na Starym Rynku na balkonie jest set. Puść go w tej dyskotece") the SET from R1's balcony - the
@@ -2777,6 +2781,138 @@ public static class BraxChampionsPuls
         mz.glosniki = zrodla.Select(v => v * K).ToArray();
         var mem = g.gameObject.AddComponent<BraxChampionsMembrany>();
         mem.muzyka = mz; mem.membrany = membrany.ToArray(); mem.skok = skoki.ToArray(); mem.pasmo = pasma.ToArray(); mem.zasieg = 75f * K;
+    }
+
+    // ================================================================ HIS SPEAKERS (owner 10.12 04:52)
+    /// <summary>(owner 10.12.2026 04:52 "Masz tutaj głośniki, które masz podmienić w tej imprezie Puls, co mamy. I mają być
+    /// większe, mniejsze, masz ładnie porozmieszczać i przy głośniku ma być zawsze głośniej") his BRAXHORN AUDIO party
+    /// speakers (his encrypted pack braxhorn-sklep-glosniki-01 -> glosniki_01: unity-tools/mistrzowie/glosniki/glosniki_01.py)
+    /// in place of the PA from code, in four sizes:
+    ///   - the two BIG ones hung where the mains hung (1.12 17:52 "wiszące dwa duże wyżej"): STAGE 1800 x 2.3 (2.4 m), on the
+    ///     same rigid steel from the stage's truss (ZawieszenieSztywne), tilted 12 degrees to the floor, turned 8 degrees in;
+    ///   - a TOWER on each of the stage's front corners where the standing subs stood: THUNDER XL x 2.0 (2.9 m);
+    ///   - the dance floor's back corners: STAGE 1800 x 1.6 (1.7 m), aimed at its middle;
+    ///   - the FILLS under the link and the galleries: PULSE 1200 x 1.0 (1.24 m) in their yokes from the soffit;
+    /// their cones pump with the music (BraxChampionsMembrany: his MEMBRANE parts, their origin on the rim, Z out), each its
+    /// far level (LOD1, 10 %), each a source of the hall's music - loud by any of them (przyGlosniku 1.8). False (and the PA
+    /// from code) when his pack is not in this checkout.</summary>
+    const string PaczkaGlosnikow = "glosniki_01";
+    public static int GlosnikowWlasciciela;
+    [Serializable] class MembranaGl { public string nazwa; public float[] c; public float r, glebokosc; }
+    [Serializable] class ProfilGl { public float szerokosc, wysokosc, glebokosc, przod; public float[] min, max; public MembranaGl[] membrany; }
+    static readonly Dictionary<string, ProfilGl> profileGl = new Dictionary<string, ProfilGl>();
+
+    static ProfilGl ProfilGlosnika(string m)
+    {
+        if (profileGl.TryGetValue(m, out var p)) return p;
+        string json = BraxMiastoAssety.Baza + PaczkaGlosnikow + "/" + m + ".json";
+        p = File.Exists(json) && BraxMiastoAssety.Model(PaczkaGlosnikow, m) ? JsonUtility.FromJson<ProfilGl>(File.ReadAllText(json)) : null;
+        if (p != null && (p.min == null || p.min.Length != 3 || p.max == null || p.max.Length != 3 || p.wysokosc < .3f)) p = null;
+        profileGl[m] = p; return p;
+    }
+
+    static bool GlosnikiWlasciciela(BraxChampionsMeshBatch b)
+    {
+        profileGl.Clear(); GlosnikowWlasciciela = 0;
+        if (ProfilGlosnika("pulse_1200") == null || ProfilGlosnika("thunder_xl") == null || ProfilGlosnika("stage_1800") == null)
+        {
+            BraxBuildQuality.Warn("DO POPRAWKI PULS_GLOSNIKI: brak głośników właściciela (paczka braxhorn-sklep-glosniki-01, install_sklep_modele.py) - nagłośnienie z kodu jak było");
+            return false;
+        }
+        float yr = RoofB - FFL0 - 2.6f, linaDo = FFL0 + yr - .15f;                    // the stage truss's bottom chord (as the PA from code)
+        var stage = ProfilGlosnika("stage_1800"); var thunder = ProfilGlosnika("thunder_xl"); var pulse = ProfilGlosnika("pulse_1200");
+        float zsS = (stage.min[2] + stage.max[2]) * .5f, zsP = (pulse.min[2] + pulse.max[2]) * .5f;
+        foreach (bool prawa in new[] { false, true })
+        {
+            float sg = prawa ? 1f : -1f;
+            // the big one hung: its top's middle where the main's was, tilted 12 degrees to the floor, turned 8 degrees in
+            {
+                var q = Quaternion.Euler(12f, 180f + sg * 8f, 0f);
+                var wierzch = new Vector3(PX(prawa ? 26.8f : 13.2f), linaDo - 3.2f, PZ(StageZ0 + .3f));
+                var t = GlosnikWlasciciela("stage_1800", new Vector3(0f, stage.wysokosc, zsS), wierzch, q, 2.3f, false, "wiszący duży " + (prawa ? "prawy" : "lewy"));
+                var pL = t.TransformPoint(new Vector3(-stage.szerokosc * .3f, stage.wysokosc + .01f, zsS)) / K;
+                var pP = t.TransformPoint(new Vector3(stage.szerokosc * .3f, stage.wysokosc + .01f, zsS)) / K;
+                var przod = t.TransformPoint(new Vector3(0f, stage.wysokosc + .01f, stage.przod - .06f)) / K;
+                ZawieszenieSztywne(b, pL, pP, przod, linaDo);
+            }
+            // the tower on the stage's front corner (where the standing subs stood), facing the dance floor
+            GlosnikWlasciciela("thunder_xl", new Vector3(0f, 0f, thunder.przod), new Vector3(PX(prawa ? 29.4f : 10.6f), FFL0, PZ(StageZ0 - 1f)),
+                               Quaternion.Euler(0f, 180f, 0f), 2.0f, true, "wieża przy scenie " + (prawa ? "prawa" : "lewa"));
+            // the dance floor's back corner, aimed at its middle
+            {
+                var c = P(prawa ? 30.6f : 9.4f, 0f, 9.4f); var k = P(20f, 0f, 16.5f) - c; k.y = 0f; k.Normalize();
+                GlosnikWlasciciela("stage_1800", new Vector3(0f, 0f, stage.przod), c + k * .4f, Quaternion.LookRotation(k, Vector3.up), 1.6f, true, "tylny róg parkietu " + (prawa ? "prawy" : "lewy"));
+            }
+        }
+        // the fills: in a yoke under the soffit 3.1..4.3 m over the floor, tilted 10 degrees, aimed at the dance floor
+        float sufit = FFL0 + Levels[1] - FFL0 - Slab;
+        void Wypelnienie(float x, float z, Vector3 cel)
+        {
+            var c = P(x, 3.7f, z); var k = cel - c; float yaw = Mathf.Atan2(k.x, k.z) * Mathf.Rad2Deg;
+            var t = GlosnikWlasciciela("pulse_1200", new Vector3(0f, pulse.wysokosc * .5f, zsP), c, Quaternion.Euler(10f, yaw, 0f), 1.0f, false, "wypełnienie");
+            // the yoke: two arms on pivots at its sides, a bar over it, a pipe to the soffit with its plate
+            var yq = Quaternion.Euler(0f, yaw, 0f); var prawo = yq * Vector3.right; var pc = t.TransformPoint(new Vector3(0f, pulse.wysokosc * .5f, zsP)) / K;
+            float W2 = pulse.szerokosc * .5f, hy = pulse.wysokosc * .5f + .12f;
+            foreach (float su in new[] { -1f, 1f })
+            {
+                var a0 = pc + prawo * su * (W2 + .035f);
+                b.Box(czern, a0 + Vector3.up * hy * .5f, new Vector3(.05f, hy, .05f), yq);
+                b.Cylinder(stal, pc + prawo * su * W2, .04f, .06f, 12, yq * Quaternion.Euler(0f, 0f, su < 0f ? 90f : -90f), true);
+            }
+            b.Box(czern, pc + Vector3.up * hy, new Vector3(pulse.szerokosc + .12f, .05f, .05f), yq);
+            b.Tube(czern, pc + Vector3.up * hy, new Vector3(pc.x, sufit, pc.z), .03f, 8);
+            b.Box(czern, new Vector3(pc.x, sufit - .01f, pc.z), new Vector3(.18f, .02f, .18f), yq);
+        }
+        foreach (float x in new[] { 11f, 16f, 24f, 29f }) Wypelnienie(x, 7.72f, P((x + 20f) * .5f, 0f, 16f));
+        foreach (float z in new[] { 14f, 22f })
+        {
+            Wypelnienie(VoidX0 - .45f, z, P(20f, 0f, (z + 16.5f) * .5f));
+            Wypelnienie(VoidX1 + .45f, z, P(20f, 0f, (z + 16.5f) * .5f));
+        }
+        Debug.Log("MISTRZOWIE_PULS_GLOSNIKI_WLASCICIELA " + GlosnikowWlasciciela + " (2 wiszące STAGE 1800 x2.3, 2 wieże THUNDER XL x2.0, 2 tylne STAGE 1800 x1.6, 8 wypełnień PULSE 1200 x1.0) membran=" + Membran + " zrodel=" + zrodla.Count);
+        return true;
+    }
+
+    /// <summary>His speaker `m` x s turned by q: its point `kotwica` (its own metres: across, up from its feet, forward) on
+    /// `gdzie` (nominal world). Its cones to the hall's membranes, its far level, a box round it (kolizja), a source of the
+    /// hall's music at its front's middle.</summary>
+    static Transform GlosnikWlasciciela(string m, Vector3 kotwica, Vector3 gdzie, Quaternion q, float s, bool kolizja, string opis)
+    {
+        var p = ProfilGlosnika(m); var src = BraxMiastoAssety.Model(PaczkaGlosnikow, m);
+        var g = UnityEngine.Object.Instantiate(src);
+        g.name = "PULS nagłośnienie | " + opis + " (" + m + " x" + s.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + ", głośnik właściciela)";
+        var t = g.transform; t.SetParent(korzen, false); t.localScale = Vector3.one * s * K; t.rotation = q;
+        t.position = gdzie * K - q * (kotwica * s * K);
+        foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+        {
+            r.sharedMaterials = r.sharedMaterials.Select(BraxRegion.CityMaterial).ToArray();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        // his cones: their origin on the rim, Z out of the speaker - the hall's BraxChampionsMembrany pumps them with the bass
+        foreach (var x in g.GetComponentsInChildren<Transform>(true))
+            if (x.name.StartsWith("MEMBRANE", StringComparison.OrdinalIgnoreCase))
+            {
+                GameObjectUtility.SetStaticEditorFlags(x.gameObject, (StaticEditorFlags)0);   // it moves: never batched
+                membrany.Add(x); skoki.Add(1f); pasma.Add(0); Membran++;
+            }
+        var l1 = BraxMiastoAssety.Model(PaczkaGlosnikow, m + "_lod1");
+        if (l1)
+        {
+            var d = UnityEngine.Object.Instantiate(l1, t, false); d.name = m + " LOD1";
+            foreach (var r in d.GetComponentsInChildren<Renderer>(true))
+            {
+                r.sharedMaterials = r.sharedMaterials.Select(BraxRegion.CityMaterial).ToArray();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var lod0 = g.GetComponentsInChildren<Renderer>(true).Where(r => !r.transform.IsChildOf(d.transform)).ToArray();
+            var grupa = g.AddComponent<LODGroup>();
+            grupa.SetLODs(new[] { new LOD(.18f, lod0), new LOD(.008f, d.GetComponentsInChildren<Renderer>(true)) }); grupa.RecalculateBounds();
+        }
+        if (kolizja)
+            W.Kolizja(t.TransformPoint(new Vector3(0f, p.wysokosc * .5f, (p.min[2] + p.max[2]) * .5f)), new Vector3(p.szerokosc, p.wysokosc, p.glebokosc) * s * K, q);
+        zrodla.Add(t.TransformPoint(new Vector3(0f, p.wysokosc * .5f, p.przod)) / K);
+        Kolumn++; Glosnikow++; GlosnikowWlasciciela++;
+        return t;
     }
 
     /// <summary>A stack (x SkalaStosu, 4.1 m high): two subs and a top, its fronts in one plane through `stopa` (the front's
