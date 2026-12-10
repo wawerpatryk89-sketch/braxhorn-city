@@ -1232,7 +1232,7 @@ public static partial class BraxChampionsHarbour
             throw new InvalidOperationException("Owner-approved port berth counts changed");
 
         Materials();SignsPlaced=SignsMissing=0;signs=null;signMeshes.Clear();
-        LiveriesApplied=YachtNamesBuilt=0;Jachty02=Jachty02Brak=NazwyJachtow02=BanderyJachtow02=Lody02Jachtow=0;Skutery02=Skutery02Brak=Lody02Skuterow=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;BraxChampionsSilnikiLodzi.Ustawione=BraxChampionsSilnikiLodzi.Brak=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
+        LiveriesApplied=YachtNamesBuilt=0;Jachty02=Jachty02Brak=NazwyJachtow02=BanderyJachtow02=Lody02Jachtow=0;Skutery02=Skutery02Brak=Lody02Skuterow=0;Wycieczkowce02=Wycieczkowce02Brak=NazwyWycieczkowcow02=Baseny02=Trapy02=Dyskoteki02=Plytki02=Lody02Wycieczkowcow=Stale02Wycieczkowcow=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;BraxChampionsSilnikiLodzi.Ustawione=BraxChampionsSilnikiLodzi.Brak=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
         var sources=new Dictionary<string,GameObject>();
         PrepareOriginalLibrary(sources);
         var root=new GameObject("MIASTO MISTRZÓW | PORT 10.11 | 15 yachts | 10 motorboats | 10 jetskis | ferry berth | the owner's ships B (W01) and C (W02)").transform;
@@ -1243,6 +1243,9 @@ public static partial class BraxChampionsHarbour
         int placed=0,skisPlaced=0;
         foreach(var bay in berths)
         {
+            // 10.12 (owner 03:14-03:25 "Tamte wycieczkowce obydwa wypierdalać ... Daj jeszcze nasze"): his P&M DIVINA (W01) and
+            // P&M AURELIA (W02), explorable (BraxChampionsHarbourWycieczkowce02); a failure or a missing pack leaves the ship before
+            if(bay.kind=="cruise_ship"&&PlaceWycieczkowiecBezpiecznie(boats,bay)){placed++;continue;}
             if(bay.kind=="cruise_ship"&&bay.id=="W01"){placed+=PlaceCruiseShip(boats,bay);continue;}
             if(bay.kind=="cruise_ship"&&bay.id=="W02"){placed+=PlaceLinerC(boats,bay);continue;}
             if(bay.kind!="yacht"&&bay.kind!="motorboat"&&bay.kind!="jetski")continue;
@@ -1322,7 +1325,8 @@ public static partial class BraxChampionsHarbour
             +" motorboats: rivaRepainted="+MotorowkiRivy+" rivaBraxhorn="+RivaZnakiZmienione+" rivaFlagsWaving="+RivaFlagi+" cards="+KartyUstawione+"/10 hullNumbers="+NumeryNaBurtach+"/20"
             +" engines="+BraxChampionsSilnikiLodzi.Ustawione+"/10 ownerNew="+Motorowki02+"/8 missing="+Motorowki02Brak+" screws="+Sruby02+"/16 braxhorn="+Znaki02+"/16 flags="+Flagi02+"/8 lod1="+Lody02+"/8"
             +" yachts02="+Jachty02+"/12 missing="+Jachty02Brak+" names="+NazwyJachtow02+"/36 ensigns="+BanderyJachtow02+"/12 lod1="+Lody02Jachtow+"/12"
-            +" jetskis02="+Skutery02+"/9 missing="+Skutery02Brak+" lod1="+Lody02Skuterow+"/9");
+            +" jetskis02="+Skutery02+"/9 missing="+Skutery02Brak+" lod1="+Lody02Skuterow+"/9"
+            +" cruise02="+Wycieczkowce02+"/2 missing="+Wycieczkowce02Brak+" names="+NazwyWycieczkowcow02+"/5 pools="+Baseny02+"/5 gangways="+Trapy02+"/4 disco="+Dyskoteki02+"/1 ledTiles="+Plytki02+"/36 solidParts="+Stale02Wycieczkowcow+" lod="+Lody02Wycieczkowcow+"/2");
         return placed;
     }
 }
