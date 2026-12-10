@@ -645,7 +645,13 @@ public static class BraxGymBuild
             // Audyt 31.10: globalny limit tekstur i tak był zerowany niżej (i reimportowałby ~1400 tekstur), a tekstury wewnątrz .glb
             // (jacht, skutery, dźwig, pociąg) są nieskompresowane — na telefonie tnie je limit mip w BraxGrafika (ustawiany przed
             // pierwszą sceną). Kanały siatek bez zmian (stripUnusedMeshComponents niesprawdzone na telefonie — trawa z kodu).
-            EditorUserBuildSettings.androidBuildSubtarget=MobileTextureSubtarget.ETC2;   // build 5: z powrotem ETC2 jak w działającym APK 5739547 (d260250 z ASTC zamykał się na starcie u właściciela); ASTC wróci po teście na telefonie
+            // 10.12 (właściciel 21:26, 21:39: „całe rysowanie … taką jak jest z Miasta Mistrzów”, „ustawienia … miałem je kopiować do R1
+            // i miało wszystko tak samo działać”): format tekstur na telefon jak w Mieście Mistrzów (BraxChampionsBuild) — ASTC,
+            // a workflow startuje Unity z -setDefaultPlatformTextureFormat astc, więc tekstury nie importują się dwa razy.
+            // Do 10.12 R1 miał ETC2 (31.10: APK z ASTC zamykał się na starcie — wtedy bez limitu mip na telefonie; teraz limit
+            // mip ≥ 1 na telefonie przychodzi z BraxGrafika wziętego 1:1 z Mistrzów).
+            Debug.Log("BRAX_ANDROID_TEXTURE_SUBTARGET before="+EditorUserBuildSettings.androidBuildSubtarget);
+            EditorUserBuildSettings.androidBuildSubtarget=MobileTextureSubtarget.ASTC;
             output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../build/Android"));Directory.CreateDirectory(output);
             location=Path.Combine(output,"braxhorn-city.apk");
         }

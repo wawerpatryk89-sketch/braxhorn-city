@@ -126,7 +126,8 @@ class R1CienieIMgielka(unittest.TestCase):
         # globalna wartość BraxGrafika zostaje dla innych rejonów, scena R1 ustawia 0, tło i teren za granicą bez mgiełki
         self.assertIn("_BraxMgielkaGestosc", SHADER)
         self.assertIn("1.0 - exp(-odl * _BraxMgielkaGestosc)", SHADER)
-        self.assertIn('Shader.SetGlobalFloat("_BraxMgielkaGestosc", .00042f);', GRAF)
+        # 10.12: BraxGrafika 1:1 z Miasta Mistrzów — globalnej mgiełki nie ustawia nikt (gęstość 0 = brak, jak chciał właściciel)
+        self.assertNotIn("_BraxMgielkaGestosc", GRAF)
         sky = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxRegionHoryzont.cs").read_text(encoding="utf-8")
         self.assertIn('m.SetFloat("_MgielkaGestosc", 0f)', sky)
         self.assertNotIn('m.SetFloat("_MgielkaGestosc", .00042f)', sky)

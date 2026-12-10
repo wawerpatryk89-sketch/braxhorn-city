@@ -967,6 +967,8 @@ jobs:
         unityVersion: 6000.0.58f2
         targetPlatform: Android
         buildMethod: BraxGymBuild.BuildRenovationAndroid
+        # 10.12: format tekstur jak w Miescie Mistrzow (ASTC od startu edytora - bez podwojnego importu tekstur)
+        customParameters: -setDefaultPlatformTextureFormat astc
         androidExportType: androidPackage
         versioning: None
         allowDirtyBuild: true

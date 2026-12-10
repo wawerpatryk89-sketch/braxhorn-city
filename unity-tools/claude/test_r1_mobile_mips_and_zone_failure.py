@@ -42,18 +42,16 @@ class CityR1MobileTextureBudget(unittest.TestCase):
         self.assertNotIn("CompressWithLz4",code,"LZ4 pogarsza kompresję APK (55 % → 76 %); zdjęte 9.11")
         self.assertNotIn("CompressWithLz4HC",code)
 
-    def test_mobile_texture_memory_guarded_without_halving_quality(self):
-        # 9.11 17:42 (właściciel: „zobacz jak to się rysuje”, „ma być jak najlepsza jakość”): wymuszona połowa tekstur na
-        # telefonie zdjęta — zamykanie gry 31.10 było przy 2K + mip 0; od 9.11 import Androida = 1K, więc pełne 1K zajmuje
-        # tyle co dawne 2K/2. Połowa tylko w trybie NISKA; pamięć pilnuje budżet streamingu mipmap.
+    def test_mobile_texture_memory_jak_miasto_mistrzow(self):
+        # 10.12 21:26, 21:39 (właściciel: „całe rysowanie … taką jak jest z Miasta Mistrzów … nic nie robisz po swojemu”,
+        # „ustawienia … miałem je kopiować do R1 i miało wszystko tak samo działać”): BraxGrafika.cs wzięty 1:1 z Miasta
+        # Mistrzów (988aff0) — na telefonie limit mip ≥ 1 w każdym trybie, bez własnego strumieniowania mipmap R1 (9.11–10.12).
         code=strip_comments(GRAPHICS)
         m=re.search(r'static\s+void\s+Mip\s*\(\s*int\s+n\s*\)\s*\{([^}]*)\}',code)
         self.assertIsNotNone(m)
-        self.assertNotIn("Mathf.Max(n, 1)",m.group(1))
-        self.assertIn("Mip(1);",code.split("case Tryb.Srednia")[0] if "case Tryb.Srednia" in code else code)
-        self.assertIn("QualitySettings.streamingMipmapsActive = true;",code)
-        self.assertRegex(code,r'streamingMipmapsMaxLevelReduction\s*=\s*2\s*;')
-        self.assertRegex(code,r'streamingMipmapsMemoryBudget\s*=\s*SystemInfo\.systemMemorySize\s*>=\s*6144\s*\?\s*1024f\s*:\s*640f')
+        self.assertIn("if (Application.isMobilePlatform) n = Mathf.Max(n, 1);",m.group(1))
+        self.assertNotIn("streamingMipmapsActive",code)
+        self.assertNotIn("streamingMipmapsMemoryBudget",code)
 
     def test_no_unused_addressables_package(self):
         self.assertNotIn("com.unity.addressables",MANIFEST,"pakiet bez użycia w C# — wydłuża import i zmienia klucz pamięci Library")
