@@ -80,6 +80,9 @@ public static class BraxChampionsBuild
         public bool dociskWille,dociskTor;
         // 7.12 the estate's houses north of Z935 (BraxChampionsOsiedlePolnoc) press it too
         public bool dociskOsiedlePolnoc,dociskOsiedleMorze,dociskDomWawerow;
+        // 10.12 (BraxChampionsPostep) part 1 stopped early (the memory guard): part 2's process first finishes part 1 from the
+        // saved world (mistrzowie-postep.json), then goes on as part 2
+        public bool niedokonczona;
     }
     // The manual Actions launcher can live on main; record the checked-out game.
     static string Commit()=>File.Exists("mistrzowie.source-commit")
@@ -107,12 +110,14 @@ public static class BraxChampionsBuild
     }
 
     /// <summary>End of part 1: the scene is saved; the report so far and the far land's press go to the next process.</summary>
-    static void ZapiszCzesc1(Report report)
+    static void ZapiszCzesc1(Report report,bool niedokonczona=false)
     {
-        report.status="STAGE_1_PART_1_OF_2_CITY_THROUGH_T03_SAVED_PART_2_IN_THE_NEXT_UNITY_PROCESS";
-        report.checks.Add("Part 1 of 2 (own Unity process): the city through the hotel T03 generated and saved; part 2 opens it in a fresh process");
+        report.status=niedokonczona?"STAGE_1_PART_1_STOPPED_BY_THE_MEMORY_GUARD_WORLD_SAVED_PART_2_FINISHES_IT"
+            :"STAGE_1_PART_1_OF_2_CITY_THROUGH_T03_SAVED_PART_2_IN_THE_NEXT_UNITY_PROCESS";
+        report.checks.Add(niedokonczona?"Part 1 stopped early by the memory guard after "+BraxChampionsPostep.Gotowych+" steps saved; part 2's process finishes it from the saved world"
+            :"Part 1 of 2 (own Unity process): the city through the hotel T03 generated and saved; part 2 opens it in a fresh process");
         AssetDatabase.SaveAssets();
-        var c=new Czesc1{commit=report.sourceCommit,raport=JsonUtility.ToJson(report),
+        var c=new Czesc1{commit=report.sourceCommit,raport=JsonUtility.ToJson(report),niedokonczona=niedokonczona,
             dociskWille=BraxChampionsWilleDzialki.DociskUstawiony,dociskTor=BraxChampionsTorKladow.DociskUstawiony};
         c.dociskOsiedlePolnoc=BraxChampionsOsiedlePolnoc.DociskUstawiony;
         c.dociskOsiedleMorze=BraxChampionsOsiedleMorze.DociskUstawiony;
@@ -150,7 +155,7 @@ public static class BraxChampionsBuild
         if(czesc==2)File.AppendAllText(jakosc,"--- PART 2 OF 2 (own Unity process) ---"+Environment.NewLine);
         else File.WriteAllText(jakosc,"BRAX MISTRZOWIE SCENE ASSET QUALITY (advisory only)"+Environment.NewLine);
         var report=new Report{walkChecksSkipped=skipWalkChecks,unity=Application.unityVersion,sourceCommit=Commit()};
-        Czesc1 czesc1=null;
+        Czesc1 czesc1=null;bool kontynuuj1=false;
         try
         {
             if(czesc!=0)BraxChampionsZasoby.Zwolnij("start części "+czesc+" z 2 (osobny proces Unity)",false);
@@ -161,6 +166,8 @@ public static class BraxChampionsBuild
                     throw new InvalidOperationException("BRAX_CZESC 2: no saved part 1 of this commit ("+Czesc1Plik+")");
                 JsonUtility.FromJsonOverwrite(czesc1.raport,report);
                 report.status="STARTED_PART_2_OF_2";
+                kontynuuj1=czesc1.niedokonczona;
+                if(kontynuuj1)Debug.Log("BRAX_CZESC 2: część 1 przerwana przez strażnika pamięci - najpierw jej dokończenie z zapisu");
             }
             if(skipWalkChecks&&czesc!=2)
                 report.checks.Add("OWNER_REQUESTED_DIAGNOSTIC: metro and exterior walking checks SKIPPED; physical colliders unchanged; traversability NOT VALIDATED");
@@ -190,7 +197,7 @@ public static class BraxChampionsBuild
                 return;
             }
             Scene scene;
-            if(czesc==2)
+            if(czesc==2&&!kontynuuj1)
             {
                 // part 1 (the previous Unity process) generated and saved the city through T03; the same reopening as below
                 PlayerSettings.colorSpace=ColorSpace.Linear;
@@ -198,6 +205,19 @@ public static class BraxChampionsBuild
                 report.checks.Add("Part 2 of 2 (own Unity process): the city through the hotel T03 opened from part 1's saved scene");
             }
             else
+            {
+            // 10.12 (owner 06:29-06:34, BraxChampionsPostep): the generation in steps, saved as it goes; a later process (part 2,
+            // or the next run of this commit) opens the saved world and goes on from the first step not done
+            bool postep=czesc!=0;
+            if(postep&&BraxChampionsPostep.Wczytaj(report.sourceCommit))
+            {
+                if(!string.IsNullOrEmpty(BraxChampionsPostep.Raport))JsonUtility.FromJsonOverwrite(BraxChampionsPostep.Raport,report);
+                report.status=czesc==2?"STARTED_PART_2_OF_2":"STARTED";
+                report.checks.Add("RESUMED: the saved world of this commit opened, "+BraxChampionsPostep.Gotowych+" steps done skipped (process "+czesc+")");
+                BraxChampionsPostep.PrzywrocStan();
+            }
+            Func<string> stanRaportu=()=>JsonUtility.ToJson(report);
+            try
             {
             // Fail fast on 21 original casino maps before generating the world.
             BraxChampionsCasinoPbr2K.VerifyOriginalSourceMaps();
@@ -208,33 +228,62 @@ public static class BraxChampionsBuild
             report.checks.Add("T11/P1 source images + HOTEL SOBCZAK official Poly Haven source set verified before scene generation");
             // Same linear lighting as the main game's Android build.
             PlayerSettings.colorSpace=ColorSpace.Linear;
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-            BraxChampionsFoundation.Generate();
+            if(!BraxChampionsPostep.Zrobiony("fundament"))
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+                BraxChampionsFoundation.Generate();
+                BraxChampionsPostep.Oznacz("fundament");
+            }
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
-            var d=BraxChampionsInfrastructure.Generate();report.counts=d.counts;
-            BraxChampionsZasoby.Zwolnij("po infrastrukturze",true);                                   // (2.12, build 71)
-            Physics.SyncTransforms();
-            CheckStations(BraxChampionsInfrastructure.Stations,report);
-            report.foundationPassedBeforeBuildings=CheckAssets(scene)>=0;
-            report.checks.Add("Foundation and metro structure checked; walking validation status is recorded separately");
-            report.buildingExteriors=BraxChampionsBuildings.Generate();
-            // (2.12, build 71: the machine hung of memory in T03, right after the buildings) the buildings' leftovers given back
-            // before the hotel - every generator has returned, the scene and the static caches keep what is still used
-            BraxChampionsZasoby.Zwolnij("po budynkach, przed hotelem T03",true);
+            if(!BraxChampionsPostep.Zrobiony("infrastruktura"))
+            {
+                var d=BraxChampionsInfrastructure.Generate();report.counts=d.counts;
+                BraxChampionsZasoby.Zwolnij("po infrastrukturze",true);                                   // (2.12, build 71)
+                Physics.SyncTransforms();
+                CheckStations(BraxChampionsInfrastructure.Stations,report);
+                report.foundationPassedBeforeBuildings=CheckAssets(scene)>=0;
+                report.checks.Add("Foundation and metro structure checked; walking validation status is recorded separately");
+                BraxChampionsPostep.Oznacz("infrastruktura");
+                BraxChampionsPostep.Zapisz(stanRaportu(),"");
+            }
+            if(!BraxChampionsPostep.Zrobiony("budynki"))
+            {
+                report.buildingExteriors=BraxChampionsBuildings.Generate();
+                // (2.12, build 71: the machine hung of memory in T03, right after the buildings) the buildings' leftovers given back
+                // before the hotel - every generator has returned, the scene and the static caches keep what is still used
+                BraxChampionsZasoby.Zwolnij("po budynkach, przed hotelem T03",true);
+                BraxChampionsPostep.Oznacz("budynki");
+                BraxChampionsPostep.Zapisz(stanRaportu(),"");
+            }
             // T03 stays isolated from Arena/Casino/P1 building-count contracts.
             // It is mandatory for this Hotel Sobczak branch and must fail loudly.
-            BraxChampionsHotelSobczakT03.Generate();
-            report.buildingExteriors++;
-            report.checks.Add("HOTEL SOBCZAK T03 rebuilt 9.11 (owner board): podium 42x38 + brick tower 34x32, 110 m, 26 guest floors, 260 finished rooms, 3 lifts / 29 stops, 2 stairs, automatic entrance doors, 3D SOBCZAK HOTEL sign");
+            if(!BraxChampionsPostep.Zrobiony("hotel T03"))
+            {
+                BraxChampionsHotelSobczakT03.Generate();
+                report.buildingExteriors++;
+                report.checks.Add("HOTEL SOBCZAK T03 rebuilt 9.11 (owner board): podium 42x38 + brick tower 34x32, 110 m, 26 guest floors, 260 finished rooms, 3 lifts / 29 stops, 2 stairs, automatic entrance doors, 3D SOBCZAK HOTEL sign");
+                BraxChampionsPostep.Oznacz("hotel T03");
+            }
             Physics.SyncTransforms();
-            report.arenaSeats=BraxChampionsArena.SeatCount;
-            report.arenaVipSeats=BraxChampionsVIPSeats.SeatCount;
+            if(BraxChampionsArena.SeatCount>0)report.arenaSeats=BraxChampionsArena.SeatCount;
+            if(BraxChampionsVIPSeats.SeatCount>0)report.arenaVipSeats=BraxChampionsVIPSeats.SeatCount;
             report.ownerVip2kSourcePresent=BraxChampionsVIPSeats.HasSource;
             if(!report.ownerVip2kSourcePresent)
                 BraxBuildQuality.Issue(new InvalidOperationException(
                     "The owner-supplied premium VIP 2K GLB must be imported before final arena acceptance: "+BraxChampionsVIPSeats.SourcePath));
             if(!skipWalkChecks)CheckExteriorAccess();CheckAssets(scene);AssetDatabase.SaveAssets();
             if(!EditorSceneManager.SaveScene(scene))throw new IOException("Scene save failed");
+            if(postep)BraxChampionsPostep.Czesc1Gotowa(stanRaportu());
+            }
+            catch(BraxChampionsPostep.Przerwij p)
+            {
+                // the memory guard: the world is saved up to the last step; part 2's process finishes part 1 from it. In part 2's
+                // own process there is no further Unity process in this run: the run ends here, the saved progress stays.
+                Debug.LogWarning("BRAX_POSTEP PRZERWANIE: "+p.Message);
+                if(czesc==1){ZapiszCzesc1(report,true);return;}
+                throw;
+            }
             // (2.12) the city through T03 is on disk: with -braxCzesc 1 this Unity process ends here, the next one reopens it
             if(czesc==1){ZapiszCzesc1(report);return;}
             }

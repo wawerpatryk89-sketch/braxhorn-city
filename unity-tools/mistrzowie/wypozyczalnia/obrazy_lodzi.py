@@ -293,6 +293,35 @@ def nowa_lodz(s, katalog, model, wariant):
     return -1, prof["wysokosc"], prof["dlugosc"]
 
 
+# 10.12 (owner 03:31 "jak zrobisz te jachty, motorówki wszystkie i wycieczkowce, tak? To masz porobić ich zdjęcia i jeszcze raz
+# zrobić tam, gdzie jest wypożyczalnia motorówek i jachtów. I jeszcze masz zrobić przy wycieczki statkiem wycieczkowym oferty"):
+# his new yachts, jet skis and cruise ships as their packs have them (jachty/jachty_02.py, skutery/skutery_02.py,
+# wycieczkowce/wycieczkowce_02.py: OUT_DIR/<key>.glb and its profile), sitting on their measured waterline, three quarters
+# from the bow; their photographs only into their encrypted packs (--modele02=DIR --rodzaj=jacht|skuter|statek --zdjecia=OUT)
+# (rodzaj: camera angle from the bow, distance in lengths, height over the water in lengths, lens)
+KADRY02 = {"jacht": (34, 1.08, .25, 42), "skuter": (40, 1.95, .45, 50), "statek": (30, .84, .13, 35)}
+
+
+def model02(s, katalog, key, rodzaj):
+    """his model at its waterline (the profile's: woda from its keel; a jet ski's dno + zanurzenie); (bow sign, height, length)"""
+    import json
+    przed = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(Path(katalog) / (key + ".glb")))
+    nowe = [o for o in bpy.data.objects if o not in przed]
+    prof = json.loads((Path(katalog) / (key + ".json")).read_text(encoding="utf-8"))
+    korzen = bpy.data.objects.new('lodz', None); s.collection.objects.link(korzen)
+    for o in nowe:
+        if o.parent is None:
+            o.parent = korzen
+    bpy.context.view_layer.update()
+    lo, hi = granice([o for o in nowe if o.type == 'MESH'])
+    woda = (prof.get("dno", 0) + (prof.get("zanurzenie") or .25)) if rodzaj == "skuter" else (prof.get("woda") or (hi.z - lo.z) * .15)
+    korzen.location = Vector((-(lo.x + hi.x) * .5, -(lo.y + hi.y) * .5, -(lo.z + woda)))
+    bpy.context.view_layer.update()
+    print("MODEL02", key, rodzaj, "%.1f m" % (hi.y - lo.y), "woda %.2f" % woda, flush=True)
+    return -1, hi.z - lo.z - woda, hi.y - lo.y                                     # (his bow: glTF +z = Blender -y)
+
+
 W, H, PROBKI = 1536, 1024, int(os.environ.get('OBRAZY_PROBKI', 96))   # (denoised: 64 reads the same, two thirds of the time)
 if os.environ.get('OBRAZY_PROBA'):                      # a quick look at the framing: small and noisy, into /tmp
     W, H, PROBKI = 768, 512, 16; OUT = Path('/tmp/obrazy_proba')
@@ -369,6 +398,19 @@ def main():
     tylko = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--tylko=")]
     opc = lambda k: next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith(k + "=")), None)
     katalog02, zdjecia = opc("--motorowki02"), opc("--zdjecia")
+    modele02, rodzaj = opc("--modele02"), opc("--rodzaj")
+    if modele02 and rodzaj and zdjecia:
+        import json
+        Path(zdjecia).mkdir(parents=True, exist_ok=True)
+        for key in json.loads((Path(modele02) / "katalog.json").read_text(encoding="utf-8"))["auta"]:
+            if tylko and key not in tylko:
+                continue
+            s = scena()
+            dziob, h, L = model02(s, modele02, key, rodzaj)
+            kat, odl, wys, obiektyw = KADRY02[rodzaj]
+            kadr(s, dziob, h, L, kat, odl, wys * L, obiektyw, Path(zdjecia) / (key + ".jpg"))
+            print("OBRAZ_MODELU02", key, s.render.filepath, flush=True)
+        return
     if katalog02 and zdjecia:
         Path(zdjecia).mkdir(parents=True, exist_ok=True)
         for nazwa, model, wariant in NOWE:

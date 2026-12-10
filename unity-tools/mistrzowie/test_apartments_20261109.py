@@ -154,7 +154,7 @@ class Apartments20261109(unittest.TestCase):
             self.assertFalse(slug.startswith("sobczak"))
         self.assertFalse(any(i.startswith("sobczak") for i in re.findall(r'M\("([a-z_]+)"', SRC)))
         buildings = (EDITOR / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertRegex(buildings, r'Optional\("apartamentowiec "\+apt,\(\)=>\s*\{\s*BraxChampionsApartments.Generate\(apt,materials,Out\);')
+        self.assertRegex(buildings, r'(?:Optional|Krok)\("apartamentowiec "\+apt,\(\)=>\s*\{\s*BraxChampionsApartments.Generate\(apt,materials,Out\);')
         self.assertIn("d.buildings.Length+(casinoGenerated?1:0)+apartmentBuildings", buildings)
         meta = (EDITOR / "BraxChampionsApartments.cs.meta").read_text(encoding="utf-8")
         guid = re.search(r"guid: ([0-9a-f]{32})", meta).group(1)

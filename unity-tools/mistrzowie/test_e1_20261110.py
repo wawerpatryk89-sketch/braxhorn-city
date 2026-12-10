@@ -92,7 +92,7 @@ class E1(unittest.TestCase):
         self.assertNotIn("granite_tile_02", self.cs)
 
     def test_built_with_the_buildings(self):
-        self.assertIn('BraxChampionsFoundation.Optional("E1 centrum rozrywki",()=>', self.buildings)
+        self.assertIn('BraxChampionsPostep.Krok("E1 centrum rozrywki",()=>', self.buildings)
         self.assertIn("BraxChampionsE1.Generate(Out);", self.buildings)
         self.assertIn(" if any(inside((x,z),r) for r in MOUTH_CUTS):return None", self.legacy)
         self.assertTrue((ED / "BraxChampionsE1.cs.meta").exists())

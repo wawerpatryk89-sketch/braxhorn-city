@@ -54,6 +54,10 @@ assety od właściciela pakować od razu):
                                                         kick drums' map, and the playlist) -> Assets/Source/Prywatne/Miasto/
                                                         puls_muzyka/ (outside Git; BraxChampionsPulsEfekty.Playlista)
 
+  unity-city/Prywatne/braxhorn-mistrzowie-konsola-20261210/ the BRAXHORN PLAY console (10.12 05:14-05:38): Konsola/wlasciciel.dat
+                                                        (his menu's pieces, the cars from his models) and Konsola/start.mp4 (his
+                                                        intro) -> Assets/StreamingAssets/Mistrzowie/Konsola/; zrodlo/ stays in the pack
+
 Each pack: tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (the owner's CI transfer certificate "Braxhorn camp
 input transfer", release oboz-transfer-key-41749904696) -> parts <= 90 MB with SHA-256 in manifest.json. The private key
 recipient.pem.enc is itself encrypted with the KLUCZ secret (openssl enc, Salted__), so only Actions can open the packs.
@@ -110,6 +114,10 @@ PULS_MUZYKA_DIR = ROOT / "unity-city/Assets/Source/Prywatne/Miasto/puls_muzyka"
 # original) - never staged, so never imported and never in the APK; the hall plays his four short tracks and the balcony's set
 PULS_MUZYKA_BEZ = ("hysteria_bydgoszcz_team_chomentowo_2003",)
 SA = ROOT / "unity-city/Assets/StreamingAssets/Mistrzowie"
+# 10.12 (owner 05:14-05:38, 06:04): the BRAXHORN PLAY console's own files - his menu's pieces and the cars photographed from his
+# models (wlasciciel.dat) and his intro film (start.mp4) - read by the console in villa 1 (BraxChampionsKonsolaSalon) from
+# StreamingAssets; publiczne.dat (the fonts, OFL) is in the repository beside them
+KONSOLA = "braxhorn-mistrzowie-konsola-20261210"
 WIDEO = ROOT / "unity-city/Assets/StreamingAssets/BraxhornWideo"
 TELEWIZOR = ROOT / "unity-city/Assets/BraxhornWideo/BraxTelewizor.cs"
 OPENSSL_VARIANTS = [
@@ -291,6 +299,15 @@ def main():
             print("BRAX_PULS_MUZYKA_OK files=%d tracks=%d (left out: %s) -> %s" % (n, ile, ", ".join(PULS_MUZYKA_BEZ), PULS_MUZYKA_DIR.relative_to(ROOT)))
         else:
             print("BRAX_PULS_MUZYKA_MISSING " + PULS_MUZYKA + " (PULS plays the set from R1's balcony alone)")
+        kon = open_pack(KONSOLA, tmp)
+        if kon and (kon / "Konsola").is_dir():
+            (SA / "Konsola").mkdir(parents=True, exist_ok=True)
+            n = 0
+            for f in sorted((kon / "Konsola").iterdir()):
+                if f.is_file(): shutil.copy2(f, SA / "Konsola" / f.name); n += 1
+            print("BRAX_KONSOLA_OK files=%d -> %s" % (n, (SA / "Konsola").relative_to(ROOT)))
+        else:
+            print("BRAX_KONSOLA_MISSING " + KONSOLA + " (the console in villa 1 runs on its public fonts: no covers, no cars' photos, no intro film)")
         ads = open_pack("mistrzowie-kino-reklamy-20261112", tmp)
         if ads:
             (SA / "Kino").mkdir(parents=True, exist_ok=True)

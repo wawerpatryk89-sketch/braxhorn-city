@@ -1,0 +1,23 @@
+{
+ "source": "Właściciel 10.12.2026 05:14-05:38: jego menu konsoli BRAXHORN PLAY (zrobione przez GPT), jego intro BRAXHORN_PLAY_START.mov (05:38 'Masz petarda'), auta konsoli sfotografowane z jego modeli (salon: HYPER GT, GRAN COUPÉ; miasto: taxi, policja, ambulans) - Konsola/wlasciciel.dat (konsola_grafika.py + konsola_auta.py + konsola_pakuj.py) i Konsola/start.mp4 (1280x720 H.264, AAC); zrodlo/ = jego oryginały (nigdy nie importowane)",
+ "target": "Konsola",
+ "staging": "unity-city/Assets/StreamingAssets/Mistrzowie/Konsola (install_owner_media.py; BraxChampionsKonsolaSalon)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "6dcca20f9e8f23ff6f7d4e2a6db0771926508e7ee56c8840e3f52775d457567d",
+ "cmsSha256": "65f06490892c967887c8e057b740f9d3c8d4dfa46d5e070d13ffc33dd699bd39",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 10578496,
+   "sha256": "65f06490892c967887c8e057b740f9d3c8d4dfa46d5e070d13ffc33dd699bd39"
+  }
+ ],
+ "files": {
+  "Konsola/start.mp4": "ab3f8716386255d352778801e4b0930d2ba7795b36d415f6c8cc07b60e087dd4",
+  "Konsola/wlasciciel.dat": "edcf059dea7ea904d5a53a0faef298790b353666ae1dd49c20ad04b3f6e90895",
+  "zrodlo/BRAXHORN_PLAY_START.mov": "79ab4c8aa84685d34456009db710185b5fe15bf3999b6801d8b9b07969d1268f",
+  "zrodlo/menu_wlasciciela.png": "79df9149c7c0eabb61b5fe3df902b9830eb7e94696df723336cc4066f11d4b94",
+  "zrodlo/pad_pudelko_wlasciciela.png": "93aae4139c87aff1eb04d891c0c6b0a08f95e2499277260e048982c88a4677f8"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

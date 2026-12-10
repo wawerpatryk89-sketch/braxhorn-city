@@ -1,0 +1,21 @@
+{
+ "source": "Właściciel 10.12.2026 04:55: jego BRAXHORN_Elektronika_QA_V2.zip (GPT): BRAXHORN_PLAY_CONSOLE, BRAXHORN_PLAY_CONTROLLER, BRAXHORN_VISION_REMOTE; 05:00 'Ten joystick trzeba poprawić' (jego obrazek pudełka); konsola/konsola_modele.py: pad - krzyżak w jednym kawałku, gałki z obręczą, przyciski w kolorach menu, części ruchome osobno (BX_A/B/X/Y, BX_START, BX_Krzyzak, BX_GalkaL/P), leży licem do góry (+Y), barki +Z; konsola - góra satynowe srebro, niebieska linia BX_Dioda; pilot leży",
+ "target": "konsola_01",
+ "staging": "unity-city/Assets/Source/Prywatne/Miasto/konsola_01 (BraxMiastoAssety.Model; BraxChampionsWille.KonsolaWSalonie)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "54c2cddb5d4770bc22ae2f3039682b18e51aba7d0686842a48bf9179aec13699",
+ "cmsSha256": "7723a3d405b96418fbbff17cb5cdfd298515b3e73874fc3eca835a7a3a827b0c",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 2150976,
+   "sha256": "7723a3d405b96418fbbff17cb5cdfd298515b3e73874fc3eca835a7a3a827b0c"
+  }
+ ],
+ "files": {
+  "konsola_01/konsola_braxhorn_play.glb": "ce3488d82cdc2bb50751ef5c0b87717ff054bd05572bea88b52f4a6765311b35",
+  "konsola_01/pad_braxhorn_play.glb": "cd9319bde01f920de259dabdc41cf662212ec57315572f306b1cd11d1c02e1fa",
+  "konsola_01/pilot_braxhorn_vision.glb": "32aa04278fc7d4605e31fd71df20c6016a9a66f3d33755a2ec04bc08841a2d10"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

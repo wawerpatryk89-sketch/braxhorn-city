@@ -170,14 +170,16 @@ class Unity(unittest.TestCase):
         end = BUILD.index("if(czesc==1){ZapiszCzesc1(report);return;}", save)
         reopen = BUILD.index("// Reopen the actual serialized scene; live editor objects are not proof of saved references.", end)
         self.assertLess(i, save); self.assertLess(save, end); self.assertLess(end, reopen)
-        z = BUILD[BUILD.index("static void ZapiszCzesc1(Report report)"):BUILD.index("static void DociskZCzesci1")]
+        # 10.12 ZapiszCzesc1 also writes an incomplete part 1 (the memory guard, BraxChampionsPostep: test_postep_krokow_20261210.py)
+        z = BUILD[BUILD.index("static void ZapiszCzesc1(Report report"):BUILD.index("static void DociskZCzesci1")]
         for t in ("AssetDatabase.SaveAssets();", "raport=JsonUtility.ToJson(report)",
                   "dociskWille=BraxChampionsWilleDzialki.DociskUstawiony,dociskTor=BraxChampionsTorKladow.DociskUstawiony",
                   "File.WriteAllText(Czesc1Plik,", "quality-review-czesc-1.json"):
             self.assertIn(t, z)
 
     def test_part_2_generates_nothing_before_the_reopen(self):
-        a = BUILD.index("            if(czesc==2)\n            {\n                // part 1")
+        # 10.12 part 2 skips the generation unless part 1 was stopped early (kontynuuj1: then it finishes part 1 from the save)
+        a = BUILD.index("            if(czesc==2&&!kontynuuj1)\n            {\n                // part 1")
         b = BUILD.index("            else\n            {", a)
         dwa = BUILD[a:b]
         self.assertNotIn("Generate(", dwa)
@@ -205,7 +207,7 @@ class Unity(unittest.TestCase):
         # the restored world builds the APK before any part logic can end the process
         restored = BUILD.index("if(apk&&!validationOnly&&BraxChampionsEtapy.SwiatPrzywrocony(report.sourceCommit))")
         self.assertLess(restored, BUILD.index("if(czesc==1){ZapiszCzesc1(report);return;}"))
-        self.assertLess(restored, BUILD.index("            Scene scene;\n            if(czesc==2)"))
+        self.assertLess(restored, BUILD.index("            Scene scene;\n            if(czesc==2&&!kontynuuj1)"))
 
 
 class Docisk(unittest.TestCase):
@@ -222,7 +224,8 @@ class Docisk(unittest.TestCase):
         # the same day: the second estate, on the coast (BraxChampionsOsiedleMorze, the same file: its second setter;
         # Czesc1.dociskOsiedleMorze, test_osiedle_morze_20261207.py)
         # and the Wawer family's hill (BraxChampionsDomWawerow.cs; Czesc1.dociskDomWawerow, test_dom_wawerow_20261207.py)
-        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsDomWawerow.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs", "BraxChampionsZOsiedla.cs"])
+        # 10.12 a world resumed from its checkpoint gets the press back from the saved flags (BraxChampionsPostep.PrzywrocStan)
+        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsDomWawerow.cs", "BraxChampionsPostep.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs", "BraxChampionsZOsiedla.cs"])
 
     def test_flags_right_after_the_press(self):
         self.assertRegex(WILLE, r"BraxChampionsHorizon\.Docisk = Docisk;[^\n]*\n\s*DociskUstawiony = true;")

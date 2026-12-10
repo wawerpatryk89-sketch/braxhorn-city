@@ -31,7 +31,8 @@ public static class BraxChampionsBuildings
     }
     public static int Generate()
     {
-        if(Directory.Exists(Out))throw new InvalidOperationException("Existing building assets must be updated without replacing GUIDs or manual edits");
+        // 10.12 (BraxChampionsPostep): a world resumed from its checkpoint has this folder already - its assets stay (GUIDs kept)
+        if(Directory.Exists(Out)&&!BraxChampionsPostep.Wznowienie)throw new InvalidOperationException("Existing building assets must be updated without replacing GUIDs or manual edits");
         // owner 8.12.2026 22:10 "Usuń hotel": one exterior from Exteriors.bytes - the arena A1; the T01 HOTEL BRAXHORN shell is gone
         var d=Read<ExteriorData>("Exteriors.bytes");var signs=Read<SignData>("Signs.bytes");
         if(d==null||signs==null||d.buildings.Length!=1||Mathf.Abs(d.scaleK-K)>.00001f||Mathf.Abs(signs.scaleK-K)>.00001f)
@@ -39,6 +40,7 @@ public static class BraxChampionsBuildings
         Directory.CreateDirectory(Out+"/Meshes");Directory.CreateDirectory(Out+"/Materials");Directory.CreateDirectory(Out+"/Prefabs");
         var materials=Materials();
         foreach(var b in d.buildings)
+        BraxChampionsPostep.Krok("budynek "+b.id,()=>
         {
             var root=new GameObject(b.id+" | "+b.name+" | exterior").transform;root.position=new Vector3(b.x,0,b.z)*K;
             var levels=new List<LOD>();
@@ -93,115 +95,115 @@ public static class BraxChampionsBuildings
             }
             var prefab=PrefabUtility.SaveAsPrefabAssetAndConnect(root.gameObject,Out+"/Prefabs/"+b.id+"_Exterior.prefab",InteractionMode.AutomatedAction);
             root.position=at;if(!prefab)throw new IOException("Exterior prefab save failed: "+b.id);
-        }
+        },true);
         // Approved T11/WAWER plot at (495,465) is a third independent exterior.
         // It must NOT change the existing A1 meshes, prefabs or positions.
         // Kasyno i basen nigdy nie przeszły pełnego Unity w tej gałęzi: błąd = ostrzeżenie
         // z pełnym wyjątkiem w logu, reszta miasta i APK budują się dalej.
-        bool casinoGenerated=false;
-        BraxChampionsFoundation.Optional("kasyno T11",()=>
+        bool casinoGenerated=BraxChampionsPostep.Wartosc("T11")==1;
+        BraxChampionsPostep.Krok("kasyno T11",()=>
         {
             BraxChampionsCasinoT11.Generate(Out);
-            casinoGenerated=true;
+            casinoGenerated=true;BraxChampionsPostep.Licznik("T11",1);
         });
         // Owner 10.11 19:18-20:12 (board "E1 CENTRUM ROZRYWKI", "rób od podstaw E1 dokładnie, parking podziemny", "na
         // taksówki przed E1"): the entertainment centre by the promenade with its B1 garage, taxi lay-by and site.
-        bool e1Generated=false;
-        BraxChampionsFoundation.Optional("E1 centrum rozrywki",()=>
+        bool e1Generated=BraxChampionsPostep.Wartosc("E1")==1;
+        BraxChampionsPostep.Krok("E1 centrum rozrywki",()=>
         {
             BraxChampionsE1.Generate(Out);
-            e1Generated=true;
+            e1Generated=true;BraxChampionsPostep.Licznik("E1",1);
         });
         // Owner 11.11 12:56-13:09 (board "D2 DWORZEC KOLEJOWO-AUTOBUSOWY", the railway out of the city on a viaduct and into
         // a tunnel): the station, its platforms, the bus terminal and the forecourt.
-        bool d2Generated=false;
-        BraxChampionsFoundation.Optional("D2 dworzec kolejowo-autobusowy",()=>
+        bool d2Generated=BraxChampionsPostep.Wartosc("D2")==1;
+        BraxChampionsPostep.Krok("D2 dworzec kolejowo-autobusowy",()=>
         {
             BraxChampionsD2.Generate(Out);
-            d2Generated=true;
+            d2Generated=true;BraxChampionsPostep.Licznik("D2",1);
         });
         // Owner 11.11 16:33-16:36 (board "G1 GALERIA GŁÓWNA + KINO", "zrób galerię na gotowo ... zadbaj o detale wszystkie",
         // "kino ... żeby leciały nasze filmy ... recepcja ... wybór repertuarów"): the mall, the cinema, the square, the car
         // parks, the deliveries.
-        bool g1Generated=false;
-        BraxChampionsFoundation.Optional("G1 galeria główna + kino",()=>
+        bool g1Generated=BraxChampionsPostep.Wartosc("G1")==1;
+        BraxChampionsPostep.Krok("G1 galeria główna + kino",()=>
         {
             BraxChampionsD2.GenerateG1(Out);
-            g1Generated=true;
+            g1Generated=true;BraxChampionsPostep.Licznik("G1",1);
         });
         // Owner 12.11 01:59-02:33: the girls at the doors of E1 and the casino, the walkers on the promenade (after E1/T11:
         // they stand on their real forecourts)
-        BraxChampionsFoundation.Optional("postacie: chodzące po promenadzie",()=>BraxChampionsPostacie.Generate());
+        BraxChampionsPostep.Krok("postacie: chodzące po promenadzie",()=>BraxChampionsPostacie.Generate());
         // Owner 12.11 02:25-02:37: BRAXHORN NUTRITION posters with his two friends - G1 SPORT ARENA, promenade, E1
-        BraxChampionsFoundation.Optional("plakaty BRAXHORN NUTRITION",()=>BraxChampionsPlakaty.Generate());
+        BraxChampionsPostep.Krok("plakaty BRAXHORN NUTRITION",()=>BraxChampionsPlakaty.Generate());
         // 12.11 owner (02:47-02:56): AQUAPARK BRAXHORN on the old P1 lot - lagoon, the slide tower with rides, kids, SPA
-        BraxChampionsFoundation.Optional("aquapark BRAXHORN",()=>BraxChampionsAquapark.Generate());
+        BraxChampionsPostep.Krok("aquapark BRAXHORN",()=>BraxChampionsAquapark.Generate());
         // Owner 17.11 ("Na wzgórzu jedna, druga mała wyspa z willą. Trzecia gdzieś tam"): the three villas for sale on their own
         // land - the hill north of A1, the island in the bay, the seafront east of the promenade (BraxChampionsWilleDzialki)
-        BraxChampionsFoundation.Optional("wille na sprzedaż: wzgórze, wyspa, nabrzeże",()=>BraxChampionsWilleDzialki.Zbuduj(null));
+        BraxChampionsPostep.Krok("wille na sprzedaż: wzgórze, wyspa, nabrzeże",()=>BraxChampionsWilleDzialki.Zbuduj(null));
         // Owner 24.11 11:31-11:45 ("tor do kładów ... zachód", "górki, pagórki, wyskoki", "budkę ... wypożyczanie ... minimum 4
         // kłady"): the BRAXHORN quad track west of the city - after the villas (its press joins theirs), before the far land
-        BraxChampionsFoundation.Optional("tor do kładów BRAXHORN (zachód) + wypożyczalnia 6 kładów",()=>BraxChampionsTorKladow.Zbuduj(null));
+        BraxChampionsPostep.Krok("tor do kładów BRAXHORN (zachód) + wypożyczalnia 6 kładów",()=>BraxChampionsTorKladow.Zbuduj(null));
         // Owner 30.11 01:35 ("salon samochodowy Braxhorn Auto Premium piętrowy"): the two-storey showroom on the corner of X1130 /
         // Z330, east of the gallery's square (layout.SALON_SITE), six cars of the collection on display
-        BraxChampionsFoundation.Optional("salon BRAXHORN AUTO PREMIUM (piętrowy, X1130 / Z330)",()=>BraxChampionsSalonAuto.Zbuduj(null));
+        BraxChampionsPostep.Krok("salon BRAXHORN AUTO PREMIUM (piętrowy, X1130 / Z330)",()=>BraxChampionsSalonAuto.Zbuduj(null));
         // Owner 7.12 17:56-18:03 ("te wszystkie domki ... masz z osiedla przenieść do miasta mistrzów", "ten park ... jest zajebisty
         // ... najpierw zrób na park miejsce, żeby nie był gdzieś z tyłu", "No, pasuje"): the estate's Park Centralny, built by
         // the estate's own generator and moved whole into the station's block by road Z330 (layout.PARK_SITE)
-        BraxChampionsFoundation.Optional("Park Centralny z osiedla (kwartał dworca przy Z330)",()=>BraxChampionsParkCentralny.Zbuduj(null));
+        BraxChampionsPostep.Krok("Park Centralny z osiedla (kwartał dworca przy Z330)",()=>BraxChampionsParkCentralny.Zbuduj(null));
         // Owner 8.12 21:40-21:43 ("między parkiem a dworcem ma być las", "ma być wyjście z parku na dworzec, mają być ścieżki i gdzieś
         // zrób miejsce na ustawki"): the forest between the park and the station, its paths and the clearing (site cut out of
         // the foundation: its ground is always laid)
-        BraxChampionsFoundation.Optional("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));
+        BraxChampionsPostep.Krok("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));
         // owner 8.12 22:10 ("Usuń hotel", "Bank" with his picture): the bank with its exchange office on the T01 plot
-        BraxChampionsFoundation.Optional("bank BRAXHORN z kantorem (działka T01)",()=>BraxChampionsBank.Zbuduj(null));
+        BraxChampionsPostep.Krok("bank BRAXHORN z kantorem (działka T01)",()=>BraxChampionsBank.Zbuduj(null));
         // owner 8.12 22:23-22:45: the place for the ustawki under the railway viaduct west of X70 (secret, realistic)
-        BraxChampionsFoundation.Optional("pod mostem kolejowym (ustawki)",()=>BraxChampionsPodMostem.Zbuduj(null));
+        BraxChampionsPostep.Krok("pod mostem kolejowym (ustawki)",()=>BraxChampionsPodMostem.Zbuduj(null));
         // Owner 7.12 18:00-18:01 ("wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i też musi dać tam tę ławkę"):
         // the estate's shelter with its bench, bin and sign at every bus stop of the city, both sides of the road
-        BraxChampionsFoundation.Optional("wiaty przystanków autobusowych z osiedla (16 przystanków, obie strony)",()=>BraxChampionsWiaty.Zbuduj(null));
+        BraxChampionsPostep.Krok("wiaty przystanków autobusowych z osiedla (16 przystanków, obie strony)",()=>BraxChampionsWiaty.Zbuduj(null));
         // Owner 7.12 17:56-18:05 ("te wszystkie domki ... z osiedla przenieść ... z płotami, ze wszystkim", "z tyłu gdzieś domki",
         // "trzeba poprowadzić drogi też do nich", "perfekcyjnie zrób drogi"): 13 villas of the estate on its own street north
         // of road Z935, east of the villa's hill - after the villas' land and the quad track (its press joins theirs)
-        BraxChampionsFoundation.Optional("osiedle domów PÓŁNOC z osiedla (13 willi, ulica, wjazd z Z935)",()=>BraxChampionsOsiedlePolnoc.Zbuduj(null));
+        BraxChampionsPostep.Krok("osiedle domów PÓŁNOC z osiedla (13 willi, ulica, wjazd z Z935)",()=>BraxChampionsOsiedlePolnoc.Zbuduj(null));
         // Owner 7.12 18:03 ("zrób wzdłuż jeszcze te domki, wzdłuż tej willi nad morzem ... porób drogi", "więcej domków"): 13 more
         // on the coast east of the city, north of the seafront villa; the way in from road X1130
-        BraxChampionsFoundation.Optional("osiedle domów NAD MORZEM z osiedla (13 willi, ulica, wjazd z X1130)",()=>BraxChampionsOsiedleMorze.Zbuduj(null));
+        BraxChampionsPostep.Krok("osiedle domów NAD MORZEM z osiedla (13 willi, ulica, wjazd z X1130)",()=>BraxChampionsOsiedleMorze.Zbuduj(null));
         // Owner 7.12 17:59-20:12 ("dom rodziny Wawer tak samo przenieść ... bez działki ... działkę zaplanować nową", "na wzgórzu",
         // "bez podwórka, bez ogrodzenia?"): the family's house on a hill of its own north of Z935, a fenced yard, a drive
-        BraxChampionsFoundation.Optional("dom rodziny Wawerów z osiedla na nowej działce (wzgórze za Z935, x 300)",()=>BraxChampionsDomWawerow.Zbuduj(null));
+        BraxChampionsPostep.Krok("dom rodziny Wawerów z osiedla na nowej działce (wzgórze za Z935, x 300)",()=>BraxChampionsDomWawerow.Zbuduj(null));
         // Owner 7.12 17:56-18:56 ("stację benzynową z myjnią trzeba przenieść", "na środku ... stację benzynową daje z myjnią",
         // "Zrób to, co masz. Stację ..."): the estate's petrol station with its car wash on Z330's north side, under Arena 2's plot
-        BraxChampionsFoundation.Optional("stacja paliw z myjnią z osiedla (Z330, pod Areną 2)",()=>BraxChampionsStacjaPaliw.Zbuduj(null));
+        BraxChampionsPostep.Krok("stacja paliw z myjnią z osiedla (Z330, pod Areną 2)",()=>BraxChampionsStacjaPaliw.Zbuduj(null));
         // Owner 7.12 18:25-18:56 ("Kopiuj z miasta R1 szpital i komisariat. Tylko coś tam trochę zmieni ... że nie był taki sam",
         // "Zrób to, co masz. Stację, szpital, policję"): R1's own generator builds both on the south side of Z935
-        BraxChampionsFoundation.Optional("szpital i komisariat policji z miasta R1 (Z935, strona południowa)",()=>BraxChampionsSzpitalPolicja.Zbuduj(null));
+        BraxChampionsPostep.Krok("szpital i komisariat policji z miasta R1 (Z935, strona południowa)",()=>BraxChampionsSzpitalPolicja.Zbuduj(null));
         // Owner 7.12 ("Na środku tam daje arenę tą drugą", "trochę bardziej premium"; 18:03 "2 salki bokserskie ... Jedną gdzieś
         // w drugim końcu miasta"): the estate's octagon hall as Arena 2 (plot A2) and its boxing hall twice, new shells
-        BraxChampionsFoundation.Optional("Arena 2 i dwie sale bokserskie z osiedla (A2; X1130; Z70)",()=>BraxChampionsHale.Zbuduj(null));
+        BraxChampionsPostep.Krok("Arena 2 i dwie sale bokserskie z osiedla (A2; X1130; Z70)",()=>BraxChampionsHale.Zbuduj(null));
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
         // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)
-        if(BraxChampionsPuls.WSwiecie)BraxChampionsFoundation.Optional("dyskoteka PULS (Z70 / X800)",()=>BraxChampionsPuls.Zbuduj(null));
+        if(BraxChampionsPuls.WSwiecie)BraxChampionsPostep.Krok("dyskoteka PULS (Z70 / X800)",()=>BraxChampionsPuls.Zbuduj(null));
         // 9.11 owner: "Ten basen usuń całkowicie" - P1 removed from the game.
         // 9.11 owner: apartment buildings on the rental plots, one at a time,
         // each finished A-Z inside and out (empty, no furniture).
-        int apartmentBuildings=0;
+        int apartmentBuildings=BraxChampionsPostep.Wartosc("apartamentowce");
         foreach(string apt in BraxChampionsApartments.Ids)
-            BraxChampionsFoundation.Optional("apartamentowiec "+apt,()=>
+            BraxChampionsPostep.Krok("apartamentowiec "+apt,()=>
             {
                 BraxChampionsApartments.Generate(apt,materials,Out);
-                apartmentBuildings++;
+                apartmentBuildings++;BraxChampionsPostep.Licznik("apartamentowce",apartmentBuildings);
             });
         // Owner 16.11 14:50 ("Zacznij budować wieżowce i bukmachera, minimum 4 wieżowce premium blisko siebie"): downtown,
         // the five free tower plots round the casino - T08 BANK, T09 BRAXHORN TOWER (heliport, BRAXHORN BET downstairs), T10,
         // T12, T13. Each one on its own: a failure is a warning, the city and the APK build on.
-        int towers=0;
+        int towers=BraxChampionsPostep.Wartosc("wiezowce");
         foreach(string tower in BraxChampionsWiezowce.Ids)
-            BraxChampionsFoundation.Optional("wieżowiec "+tower,()=>
+            BraxChampionsPostep.Krok("wieżowiec "+tower,()=>
             {
                 BraxChampionsWiezowce.Generate(tower,materials,Out);
-                towers++;
+                towers++;BraxChampionsPostep.Licznik("wiezowce",towers);
             });
         AssetDatabase.SaveAssets();
         int generated=d.buildings.Length+(casinoGenerated?1:0)+apartmentBuildings+(e1Generated?1:0)+(d2Generated?1:0)+(g1Generated?1:0)+towers;
@@ -255,10 +257,11 @@ public static class BraxChampionsBuildings
         var light=Surface("light",new Color(.91f,.78f,.52f),.4f,0);light.SetColor("_EmissionColor",new Color(.45f,.31f,.14f));
         var sea=AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/sea.mat");
         if(!sea)throw new InvalidOperationException("Existing water shader must be generated by foundation first");
-        var water=new Material(sea){name="Mistrzowie rooftop pool"};
+        var wodaIstn=AssetDatabase.LoadAssetAtPath<Material>(Out+"/Materials/pool_water.mat");
+        var water=wodaIstn?wodaIstn:new Material(sea){name="Mistrzowie rooftop pool"};
         water.SetColor("_DeepColor",new Color(.045f,.27f,.31f));water.SetColor("_EdgeColor",new Color(.08f,.38f,.40f));
         water.SetFloat("_SwellStrength",0);water.SetFloat("_RippleStrength",.18f);water.SetFloat("_ReflectionMip",1.8f);
-        AssetDatabase.CreateAsset(water,Out+"/Materials/pool_water.mat");
+        if(wodaIstn)EditorUtility.SetDirty(water);else AssetDatabase.CreateAsset(water,Out+"/Materials/pool_water.mat");
         return new Dictionary<string,Material>{{"stone",stone},{"dark_stone",dark},{"bronze",bronze},{"steel",steel},{"roof",roof},
             {"teak",teak},{"pool_tile",tile},{"pool_water",water},{"facade_glass",glass},{"clear_glass",clear},{"spandrel",spandrel},
             {"ivory",ivory},{"gold",gold},{"arena_gold",arenaGold},{"arena_black",arenaBlack},
@@ -277,8 +280,12 @@ public static class BraxChampionsBuildings
     static Material Surface(string id,Color color,float roughness,float metallic)
     {
         var shader=Shader.Find(BraxCityMaterials.ShaderName);if(!shader)throw new InvalidOperationException("Existing city shader unavailable");
-        var m=new Material(shader){name="Mistrzowie exterior "+id,enableInstancing=true};
+        // 10.12 a resumed world (BraxChampionsPostep): the material already saved is updated in place, its GUID kept
+        string sciezka=Out+"/Materials/"+id+".mat";var istn=AssetDatabase.LoadAssetAtPath<Material>(sciezka);
+        var m=istn?istn:new Material(shader){name="Mistrzowie exterior "+id,enableInstancing=true};
+        if(istn){m.shader=shader;m.enableInstancing=true;}
         m.SetColor("_Color",color);m.SetFloat("_Roughness",roughness);m.SetFloat("_Metallic",metallic);m.SetFloat("_VertexTint",0);
-        m.SetVector("_SunDirection",BraxCityMaterials.SunDirection);AssetDatabase.CreateAsset(m,Out+"/Materials/"+id+".mat");return m;
+        m.SetVector("_SunDirection",BraxCityMaterials.SunDirection);
+        if(istn)EditorUtility.SetDirty(m);else AssetDatabase.CreateAsset(m,sciezka);return m;
     }
 }

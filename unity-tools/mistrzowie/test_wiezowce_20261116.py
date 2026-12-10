@@ -236,7 +236,7 @@ class Wiring(unittest.TestCase):
     def test_generated_with_the_region(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
         self.assertIn('foreach(string tower in BraxChampionsWiezowce.Ids)', b)
-        self.assertIn('BraxChampionsFoundation.Optional("wieżowiec "+tower,()=>', b)
+        self.assertIn('BraxChampionsPostep.Krok("wieżowiec "+tower,()=>', b)
         self.assertIn('" TOWERS="+towers+"/"+BraxChampionsWiezowce.Ids.Length', b)
 
     def test_each_tower_its_own_area_scene(self):

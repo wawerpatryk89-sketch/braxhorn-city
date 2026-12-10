@@ -134,7 +134,7 @@ class Przenosiny(unittest.TestCase):
 class WBudowie(unittest.TestCase):
     def test_in_the_build_and_streamed(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertIn('BraxChampionsFoundation.Optional("Park Centralny z osiedla (kwartał dworca przy Z330)",()=>BraxChampionsParkCentralny.Zbuduj(null));', b)
+        self.assertIn('BraxChampionsPostep.Krok("Park Centralny z osiedla (kwartał dworca przy Z330)",()=>BraxChampionsParkCentralny.Zbuduj(null));', b)
         p = (ED / "BraxChampionsPodzial.cs").read_text(encoding="utf-8")
         self.assertIn('Strefa("Mistrzowie_Park_Centralny", "MIASTO MISTRZÓW | PARK CENTRALNY", 150f, 280f, 60000),', p)
         self.assertIn('public const string Nazwa = "MIASTO MISTRZÓW | PARK CENTRALNY";', SRC)

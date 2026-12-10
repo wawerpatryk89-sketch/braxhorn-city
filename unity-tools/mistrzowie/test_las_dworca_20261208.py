@@ -89,7 +89,7 @@ class Teren(unittest.TestCase):
         lf = (ROOT / "unity-tools/mistrzowie/legacy_foundation.py").read_text(encoding="utf-8")
         self.assertIn("PARK_REPLACES+STACJA_REPLACES+ARENA2_REPLACES+LAS_DWORCA_REPLACES+BANK_REPLACES]", lf)
         self.assertNotIn('"DB"', (ROOT / "unity-tools/mistrzowie/mapa_miasta.py").read_text(encoding="utf-8").split("WOLNE = [", 1)[1].split("]", 1)[0])
-        self.assertIn('BraxChampionsFoundation.Optional("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));',
+        self.assertIn('BraxChampionsPostep.Krok("las między parkiem a dworcem (ścieżki, polana na ustawki)",()=>BraxChampionsLasDworca.Zbuduj(null));',
                       (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8"))
         # the park itself stays (owner 21:42 "park ma być")
         self.assertIn("BraxChampionsParkCentralny.Zbuduj(null)", (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8"))

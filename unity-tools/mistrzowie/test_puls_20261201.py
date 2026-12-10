@@ -625,7 +625,7 @@ class Puls(unittest.TestCase):
             poza = b["x"] + b["w"] / 2 <= x or b["x"] - b["w"] / 2 >= x + w or b["z"] + b["d"] / 2 <= z or b["z"] - b["d"] / 2 >= z + d
             self.assertTrue(poza, b["id"])
         builds = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertEqual(builds.count("if(BraxChampionsPuls.WSwiecie)BraxChampionsFoundation.Optional(\"dyskoteka PULS (Z70 / X800)\",()=>BraxChampionsPuls.Zbuduj(null));"), 1)
+        self.assertEqual(builds.count("if(BraxChampionsPuls.WSwiecie)BraxChampionsPostep.Krok(\"dyskoteka PULS (Z70 / X800)\",()=>BraxChampionsPuls.Zbuduj(null));"), 1)
         self.assertTrue((ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsPuls.cs.meta").exists())
 
     def test_nothing_faked_and_every_surface_a_scan(self):

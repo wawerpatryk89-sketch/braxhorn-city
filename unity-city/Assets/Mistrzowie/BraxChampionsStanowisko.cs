@@ -19,6 +19,9 @@ public interface IBraxStanowisko
 }
 /// <summary>A place that is not a casino game (the showroom's configurator): the top bar shows no casino credit.</summary>
 public interface IBraxStanowiskoBezKredytu { }
+/// <summary>A place whose own controls cover the bottom of the screen (the living room's console pad): no glass panel drawn
+/// there while BezPanelu says so.</summary>
+public interface IBraxStanowiskoBezPanelu { bool BezPanelu(int i); }
 /// <summary>A paid place that is not a casino game (E1: the bowling lane, the billiards table): the top bar shows the player's
 /// cash (BraxPortfel), not the casino's chips.</summary>
 public interface IBraxStanowiskoGotowka { }
@@ -203,6 +206,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         GUI.depth = -20;
         ui.Zacznij(kam);
         bool gotowka = gra is IBraxStanowiskoGotowka;
+        ui.bezPanelu = gra is IBraxStanowiskoBezPanelu bp && bp.BezPanelu(indeks);
         ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu) && !gotowka, gotowka);
         if (ui.Przycisk(ui.wstan, "WSTAŃ", Ui.Szklo, Ui.Krem, true, false, Ui.Zloto)) { Koniec(true); if (Event.current.isMouse) Event.current.Use(); return; }
         try { gra.Panel(indeks, ui); } catch (Exception e) { Debug.LogException(e); }
@@ -267,6 +271,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         // a new game: a tap counts only when it was also pressed here (the finger that pressed USIĄDŹ / GRAJ lifts over the
         // ZAKRĘĆ button - it must not spin) and not in the first moment
         public bool klika;                                               // its buttons click (the casino's games)
+        public bool bezPanelu;                                           // 10.12 no glass panel at the bottom (the console's pad)
         public void Nowa() { trzyma = false; od = Time.unscaledTime; wymiana = false; }
         bool Gotowy => trzyma && Time.unscaledTime - od > .35f;
 
@@ -364,6 +369,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         {
             var t = new Rect(wstan.xMax + m, gora.y, gora.width - 2f * (wstan.width + m), gora.height);
             BraxGui.Napis(t, tytul, BraxGui.Styl(Mathf.RoundToInt(s * .028f), true, TextAnchor.MiddleCenter), Krem);
+            if (bezPanelu) return;
             BraxGui.Zaokraglony(new Rect(dol.x, dol.y + s * .006f, dol.width, dol.height), s * .03f, new Color(0, 0, 0, .30f));
             BraxGui.Zaokraglony(dol, s * .03f, Szklo);
             BraxGui.ObrysZaokraglony(dol, s * .03f, new Color(1f, 1f, 1f, .35f));

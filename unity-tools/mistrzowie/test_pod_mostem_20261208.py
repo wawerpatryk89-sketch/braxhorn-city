@@ -44,7 +44,7 @@ class Miejsce(unittest.TestCase):
         self.assertAlmostEqual(X1, c("BridgeX0", D2) + CENTRE - 1.1, places=4)  # the bridge pier's west face
         self.assertEqual(c("FilarX"), X1)                                       # the lamp on that face
         self.assertLess(X1, 70 - 17)                                            # off road X70's sidewalk
-        self.assertIn('BraxChampionsFoundation.Optional("pod mostem kolejowym (ustawki)",()=>BraxChampionsPodMostem.Zbuduj(null));', BUD)
+        self.assertIn('BraxChampionsPostep.Krok("pod mostem kolejowym (ustawki)",()=>BraxChampionsPodMostem.Zbuduj(null));', BUD)
 
     def test_grunt_najpierw(self):
         self.assertLess(PM.index("Grunt(g, kol);"), PM.index("try { Rzeczy(g, kol); }"))

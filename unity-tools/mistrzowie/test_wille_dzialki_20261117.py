@@ -27,7 +27,7 @@ class Sites(unittest.TestCase):
         # its patch wholly in the far sea south of the region's own (z -500); the clearances: test_wyspa_morze_20261123
         self.assertIn("x0 = 572f, x1 = 852f, z0 = -780f, z1 = -510f, woda = true", SITES)
         self.assertGreater(-150 - (-640), 400)
-        self.assertIn('BraxChampionsFoundation.Optional("wille na sprzedaż: wzgórze, wyspa, nabrzeże",()=>BraxChampionsWilleDzialki.Zbuduj(null));', BUILDINGS)
+        self.assertIn('BraxChampionsPostep.Krok("wille na sprzedaż: wzgórze, wyspa, nabrzeże",()=>BraxChampionsWilleDzialki.Zbuduj(null));', BUILDINGS)
 
     def test_roads_leave_the_city_by_street_mouths(self):
         self.assertEqual(layout.WILLE_DRIVE_MOUTHS, [("WILLA1", 594.0, 945.0, 607.0, 945.0), ("WILLA3", 1140.0, -3.0, 1140.0, 10.0)])

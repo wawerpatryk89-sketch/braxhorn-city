@@ -214,7 +214,7 @@ class Wnetrze(unittest.TestCase):
         self.assertIn("GameObjectUtility.SetStaticEditorFlags(r.gameObject, 0);", BANK)  # moving parts are never static
         self.assertIn("l.renderMode = LightRenderMode.ForceVertex; Swiatel++;", BANK)
         self.assertIn("BraxChampionsLatarnieBudowa.Grupa(n.gameObject, lista, false);", BANK)
-        self.assertIn('BraxChampionsFoundation.Optional("bank BRAXHORN z kantorem (działka T01)",()=>BraxChampionsBank.Zbuduj(null));', BUD)
+        self.assertIn('BraxChampionsPostep.Krok("bank BRAXHORN z kantorem (działka T01)",()=>BraxChampionsBank.Zbuduj(null));', BUD)
 
 
 class Szeryf(unittest.TestCase):

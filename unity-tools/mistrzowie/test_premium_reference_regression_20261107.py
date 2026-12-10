@@ -169,8 +169,9 @@ class PremiumReferenceRegressions(unittest.TestCase):
 
     def test_optional_buildings_count_only_after_success(self):
         text = source('BraxChampionsBuildings.cs')
-        self.assertIn('bool casinoGenerated=false;', text)
-        self.assertRegex(text, r'Optional\("kasyno T11",\(\)=>\s*\{\s*BraxChampionsCasinoT11.Generate\(Out\);\s*casinoGenerated=true;')
+        # 10.12 a resumed world starts from the saved count of a casino that came out before (BraxChampionsPostep), never from true
+        self.assertRegex(text, r'bool casinoGenerated=(?:false|BraxChampionsPostep\.Wartosc\("T11"\)==1);')
+        self.assertRegex(text, r'(?:Optional|Krok)\("kasyno T11",\(\)=>\s*\{\s*BraxChampionsCasinoT11.Generate\(Out\);\s*casinoGenerated=true;')
         # 9.11 owner: pool P1 removed completely.
         self.assertNotIn('BraxChampionsPoolP1', text)
         self.assertIn('d.buildings.Length+(casinoGenerated?1:0)', text)

@@ -742,9 +742,19 @@ public static partial class BraxChampionsWille
     {
         string tag = Nazwy[nr - 1]; Out_(false); float y = FFL1;
         // ---- living: two armchairs facing each other across the round table, two lounge chairs at the glass, side tables
+        // 10.12 (owner 06:04-06:05 "na fotelu ... jakbym siedział i oglądał telewizor"): in villa 1 this armchair turns to the TV
+        // over the fireplace (its front at the screen's centre) - the console's chair; elsewhere it faces its pair as before
+        if (nr == 1)
+        {
+            var doTv = new Vector3(GX0 + T + .12f - (-10.4f), 0f, -.6f - (-2.9f)); doTv.Normalize();
+            float yawTv = Mathf.Atan2(doTv.x, doTv.z) * Mathf.Rad2Deg;
+            Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel do konsoli", new Vector3(-10.4f, .012f, -2.9f), yawTv), new Vector3(-10.4f, .45f, -2.9f), doTv, "FOTEL");
+        }
+        else
         Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel", new Vector3(-10.4f, .012f, -2.9f), 0f), new Vector3(-10.4f, .45f, -2.9f), Vector3.forward, "FOTEL");
         Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel", new Vector3(-10.4f, .012f, 1.7f), 180f), new Vector3(-10.4f, .45f, 1.7f), Vector3.back, "FOTEL");
         Model("HotelSobczak/coffee_table_round_01/coffee_table_round_01_2k.gltf", "stolik kawowy", new Vector3(-10.4f, .012f, -.6f), 0f);
+        if (nr == 1) KonsolaWSalonie(tag);
         W.Kolizja(new Vector3(-10.4f, .2f, -.6f), new Vector3(1.0f, .4f, 1.0f), Quaternion.identity);
         foreach (float z in new[] { -2.5f, 1.3f }) Model("HotelSobczak/side_table_01/side_table_01_1k.gltf", "stolik boczny", new Vector3(-8.2f, .012f, z), 0f);
         foreach (float x in new[] { -11.2f, -8.6f })
@@ -798,6 +808,42 @@ public static partial class BraxChampionsWille
         var r = Vector3.Cross(n, Vector3.up).normalized * (w * .5f); var u = Vector3.up * (h * .5f); var p = c + n * .038f;
         b.QuadUV(photo, p - r - u, p - r + u, p + r + u, p + r - u, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
     }
+    // 10.12 BRAXHORN PLAY in villa 1's living room (owner 06:04 "tą konsolę mi wstawisz w willi jakiejś na próbę ... musi być
+    // pilot"): the console, its pad and the TV's remote on the stone bench under the 85" TV (beyond the fire's end), and the
+    // living room's TV, remote and console (BraxChampionsKonsolaSalon): the sofa's places and the turned armchair open its view.
+    // His models from the pack konsola_01 (konsola/konsola_modele.py); without the pack the bench stays bare and the remote
+    // still works (TV, films), the console's pad only on the phone's screen.
+    public static int KonsoleWSalonie;
+    static void KonsolaWSalonie(string tag)
+    {
+        float fx = GX0 + T, lawa = .40f, x = fx + .37f;
+        var konsola = ModelKonsoli("konsola_braxhorn_play", tag + " | BRAXHORN PLAY konsola", new Vector3(x, lawa, 1.55f), 90f, true);
+        var pad = ModelKonsoli("pad_braxhorn_play", tag + " | BRAXHORN PLAY pad", new Vector3(x, lawa, 1.05f), 90f, false);
+        ModelKonsoli("pilot_braxhorn_vision", tag + " | pilot BRAXHORN VISION", new Vector3(x, lawa, 1.95f), 180f, true);
+        var k = Punkt(tag + " | salon: telewizor, pilot, konsola BRAXHORN PLAY (BraxChampionsKonsolaSalon)", Vector3.zero);
+        var c = k.gameObject.AddComponent<BraxChampionsKonsolaSalon>();
+        c.nazwa = tag;
+        c.tvLokal = new Vector3(fx + .12f, 1.95f, -.6f);
+        c.miejscaLokalne = new[] { new Vector3(-8.9f, .45f, -1.6f), new Vector3(-8.9f, .45f, -.6f), new Vector3(-8.9f, .45f, .4f), new Vector3(-10.4f, .45f, -2.9f) };
+        c.pad = pad ? pad.transform : null;
+        if (konsola) foreach (var r in konsola.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("BX_Dioda")) { c.diodaKonsoli = r; r.enabled = false; }
+        KonsoleWSalonie++;
+        Debug.Log("MISTRZOWIE_WILLA_KONSOLA " + tag + " konsola=" + (konsola != null) + " pad=" + (pad != null));
+    }
+    static GameObject ModelKonsoli(string plik, string nazwa, Vector3 at, float yaw, bool statyczny)
+    {
+        var src = BraxMiastoAssety.Model("konsola_01", plik);
+        if (!src) return null;
+        var go = (GameObject)UnityEngine.Object.Instantiate(src, g, false);
+        go.name = nazwa;
+        go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); go.transform.localScale = Vector3.one; go.transform.localPosition = at;
+        foreach (var col in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(col);
+        BraxMiastoAssety.Przygotuj(go, statyczny, true);
+        var rs = go.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length > 0) { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); go.transform.position += Vector3.up * (at.y - bb.min.y); }
+        Modele++; return go;
+    }
+
     static void Siedz(GameObject o, Vector3 at, Vector3 f, string label)
     {
         if (!o) return;
