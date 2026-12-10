@@ -3,9 +3,9 @@ zobacz, ten jest kot w chuj"; 12:16 "Ta lakier w konfiguratorze, no ten jest dob
 Znaczek nasz"; 12:56 the orange one's screen "bardzo nisko wyświetlacz"; 13:01 Braxhorn_Vanta_X.glb "trzeba lampy przednie
 dopasować, bo to stają uszczelki ... Weź się od razu dopasuj ... I zapisz ... Od razu moje znaczki robić ... Znaczki
 zostawić"), made ready for the salon's gallery (pack pojazdy_salon_04, encrypted - the repository is public):
-  - vanta_bx10020 BRAXHORN VANTA X: its daytime-running-light rings were a thick white band round each headlamp (the
-    "seals"): the outer half of each ring goes the lamp's black frame (Seal), what stays a thin cool light guide (DRL: a
-    glassy ice grey instead of flat white - nothing glows in the game, the owner's rule);
+  - every car's lamps (13:18 "Chuja tam przerobiłeś"; 13:19 "Lampy trzeba wszędzie sprawdzać ... Lampy odstają"): each
+    lamp unit (the source's "Front"/"Back") measured against the body's paint; VANTA X's headlamps stood 1-5 cm proud of
+    it (the "uszczelki"): pressed flush (lampy_licuj; the lamps' own look as the owner made it, nothing recoloured);
   - r9_bx10021 BRAXHORN R9 SPYDER: its navigation screen sat low in the console: the screen's own piece (with its frame, if
     it is a piece of its own) raised 11 cm and tilted a little towards the driver;
   - both: each wheel under "Wheel FL/FR/RL/RR" at its centre (the calipers stay: they don't roll), each door under
@@ -30,6 +30,7 @@ import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 AUTA = {
     "vanta_bx10020": {"nazwa": "BRAXHORN VANTA X", "farba": "Paint"},
@@ -65,73 +66,70 @@ def znaczek(nazwa, srodek, normalna, rodzic=None):
     return p
 
 
-def drl_cienszy(obj):
-    """VANTA X: the outer half of each daytime-light ring becomes the lamp's black frame; the rest a thin glassy guide."""
-    mats = [m.name if m else "" for m in obj.data.materials]
-    if "DRL" not in mats or "Seal" not in mats:
-        return 0
-    i_drl, i_seal = mats.index("DRL"), mats.index("Seal")
-    bm = bmesh.new(); bm.from_mesh(obj.data); bm.faces.ensure_lookup_table()
-    drl = {f for f in bm.faces if f.material_index == i_drl}
-    zmienione = 0
-    # the rings: connected DRL regions
-    nieodwiedzone = set(drl)
-    while nieodwiedzone:
-        start = nieodwiedzone.pop(); wyspa = {start}; stos = [start]
-        while stos:
-            f = stos.pop()
-            for e in f.edges:
-                for g in e.link_faces:
-                    if g in nieodwiedzone:
-                        nieodwiedzone.discard(g); wyspa.add(g); stos.append(g)
-        # its boundary edges, joined into loops; the longest loop is the ring's outer edge
-        brzegi = [e for f in wyspa for e in f.edges if sum(1 for g in e.link_faces if g in wyspa) == 1]
-        if not brzegi:
+def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):
+    """Every lamp unit (the source's "Front" and "Back" pieces) checked against the body's paint: where it stood proud of
+    it (VANTA X's headlamps 1-5 cm, the owner's "stają uszczelki ... Lampy odstają"), its depth over the paint pressed to
+    a tenth (the lens a few millimetres over the paint, its frame 1-3 mm: flush, as a real car's), its order of layers
+    kept. What lies over the paint's hole (no paint straight under it) moves as its nearest neighbours on the paint do;
+    what is inside the body stays. Returns per piece the protrusion before and after (mm, median and the most)."""
+    shell = meshe.get("Shell")
+    if shell is None:
+        return {}
+    mats = [m.name if m else "" for m in shell.data.materials]
+    t = bmesh.new(); t.from_mesh(shell.data); t.transform(shell.matrix_world)
+    for f in [f for f in t.faces if mats[f.material_index] != "Paint"]:
+        t.faces.remove(f)
+    drzewo = BVHTree.FromBMesh(t); t.free()
+
+    def nad(w):
+        loc, nor, _, _ = drzewo.find_nearest(w)
+        if loc is None:
+            return None
+        s = (w - loc).dot(nor)
+        return s, ((w - loc) - nor * s).length, nor
+
+    wynik = {}
+    for nazwa in ("Front", "Back"):
+        o = meshe.get(nazwa)
+        if o is None:
             continue
-        sasiedzi = {}
-        for e in brzegi:
-            for v in e.verts:
-                sasiedzi.setdefault(v, []).append(e)
-        petle, uzyte = [], set()
-        for e in brzegi:
-            if e in uzyte:
+        mw = o.matrix_world; odw = mw.inverted()
+        W = [mw @ v.co for v in o.data.vertices]
+        ruch, przed = {}, []
+        for i, w in enumerate(W):
+            r = nad(w)
+            if r is None or r[1] > .01:
+                continue                                                 # no paint straight under it
+            s, _, nor = r; przed.append(s)
+            cel = s if s <= 0 else k * s + baza * min(1.0, s / .003)
+            ruch[i] = nor * (cel - s)
+        pod_farba = len(ruch) / max(1, len(W))
+        if pod_farba < .95:
+            # a unit set in an opening of the body (VANTA X's and R9's tail lamps, 10.12 13:25: pressed they came out
+            # crumpled): the paint under it is the opening's walls, not its face - left as the owner made it
+            wynik[nazwa] = {"pod_farba": round(pod_farba, 2), "zmienione": 0, "uwaga": "w otworze nadwozia - bez zmian"}
+            continue
+        if len(przed) < 50 or float(np.percentile(przed, 50)) < prog:
+            wynik[nazwa] = {"przed_mm": round(float(np.percentile(przed, 50)) * 1000, 1) if przed else None, "zmienione": 0}
+            continue
+        kd = KDTree(len(ruch))
+        for i in ruch:
+            kd.insert(W[i], i)
+        kd.balance()
+        for i, w in enumerate(W):
+            if i in ruch:
                 continue
-            petla, stos = [], [e]
-            while stos:
-                k = stos.pop()
-                if k in uzyte:
-                    continue
-                uzyte.add(k); petla.append(k)
-                for v in k.verts:
-                    stos.extend(x for x in sasiedzi[v] if x not in uzyte)
-            petle.append(petla)
-        zewn = max(petle, key=lambda p: sum(e.calc_length() for e in p))
-        if len(petle) < 2:
-            continue                                                     # not a ring: left as it is
-        # faces by their steps from the outer edge: the outer half goes the black frame
-        odl = {}; fala = [f for e in zewn for f in e.link_faces if f in wyspa]
-        for f in fala:
-            odl[f] = 0
-        while fala:
-            nowa = []
-            for f in fala:
-                for e in f.edges:
-                    for g in e.link_faces:
-                        if g in wyspa and g not in odl:
-                            odl[g] = odl[f] + 1; nowa.append(g)
-            fala = nowa
-        mx = max(odl.values()) if odl else 0
-        for f, d in odl.items():
-            if d < (mx + 1) * .5:
-                f.material_index = i_seal; zmienione += 1
-    bm.to_mesh(obj.data); bm.free()
-    m = bpy.data.materials["DRL"]
-    if m.node_tree and "Principled BSDF" in m.node_tree.nodes:
-        b = m.node_tree.nodes["Principled BSDF"]
-        b.inputs["Base Color"].default_value = (.40, .48, .56, 1)
-        b.inputs["Roughness"].default_value = .12
-        b.inputs["Metallic"].default_value = .35
-    return zmienione
+            bl = kd.find_n(w, 8); suma = Vector(); wagi = 0.0
+            for _, j, d in bl:
+                g = 1.0 / (d + .002); suma += ruch[j] * g; wagi += g
+            ruch[i] = suma / wagi if wagi else Vector()
+        for i, v in enumerate(o.data.vertices):
+            v.co = odw @ (W[i] + ruch[i])
+        o.data.update()
+        po = [r[0] for r in (nad(mw @ v.co) for v in o.data.vertices) if r is not None and r[1] <= .01]
+        wynik[nazwa] = {"przed_mm": [round(float(np.percentile(przed, q)) * 1000, 1) for q in (50, 100)],
+                        "po_mm": [round(float(np.percentile(po, q)) * 1000, 1) for q in (50, 100)], "zmienione": len(W)}
+    return wynik
 
 
 def ekran_wyzej(obj, podnies=.11, pochyl=12.0):
@@ -167,8 +165,7 @@ def przygotuj(key, src, out):
     bpy.ops.import_scene.gltf(filepath=str(src))
     meshe = {x.name: x for x in bpy.data.objects if x.type == "MESH"}
     raport = {}
-    if key.startswith("vanta") and "Front" in meshe:
-        raport["drl_scian_na_ramke"] = drl_cienszy(meshe["Front"])
+    raport["lampy"] = lampy_licuj(meshe)                                 # every car: the lamps flush with the body
     if key.startswith("r9") and "Cabin" in meshe:
         raport["ekran_scian"] = ekran_wyzej(meshe["Cabin"])
     for m in bpy.data.materials:                                         # nothing glowing (the owner's rule)

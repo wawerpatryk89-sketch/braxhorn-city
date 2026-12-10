@@ -1,5 +1,6 @@
 """MIASTO MISTRZÓW - the owner's Work cars VANTA X and R9 SPYDER (10.12.2026 12:15 "Masz Spidera ... kot w chuj"; 12:28
-"na kierownicy też dawaj ... Znaczek nasz"; 13:01 "lampy przednie dopasować ... Od razu moje znaczki robić ... I zapisz")."""
+"na kierownicy też dawaj ... Znaczek nasz"; 13:01 "lampy przednie dopasować ... Od razu moje znaczki robić ... I zapisz"; 13:19 "Lampy trzeba wszędzie sprawdzać ...
+Lampy odstają")."""
 import json
 import unittest
 from pathlib import Path
@@ -20,9 +21,11 @@ class Auta04(unittest.TestCase):
         self.assertFalse(any(p.suffix == ".glb" for p in PACZKA.iterdir()))          # only encrypted: the repository is public
 
     def test_narzedzie(self):
-        for s in ("def drl_cienszy(obj):", "def ekran_wyzej(obj, podnies=.11, pochyl=12.0):", '"BX_DoorPivot_" + strona',
+        for s in ("def lampy_licuj(meshe, k=.1, baza=.0015, prog=.004):", 'raport["lampy"] = lampy_licuj(meshe)',
+                  "if pod_farba < .95:", "def ekran_wyzej(obj, podnies=.11, pochyl=12.0):", '"BX_DoorPivot_" + strona',
                   '"BX_Kierownica"', 'znaczek("BX_Znaczek_Kierownica"', '"BX_Znaczek_Przod"', '"BX_Znaczek_Tyl"', "if trojkaty > 220000:"):
             self.assertIn(s, NARZ)
+        self.assertNotIn("drl_cienszy", NARZ)                                   # the thick black frame of 4a8669c: gone
 
     def test_w_salonie(self):
         self.assertIn('public const string PaczkaAut4 = "pojazdy_salon_04";', SALON)
