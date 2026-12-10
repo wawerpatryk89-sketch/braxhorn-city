@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BRAXHORN: the data files' packing and unpacking (BraxContentDanePaczka, the very file the game uses) run outside Unity -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><Compile Include="../../../unity-city/Assets/Updates/BraxContentDanePaczka.cs" /></ItemGroup>
+</Project>

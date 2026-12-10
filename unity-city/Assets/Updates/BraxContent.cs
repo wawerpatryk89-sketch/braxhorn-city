@@ -51,6 +51,8 @@ public sealed class BraxContent : MonoBehaviour
         initializing = true;
         try
         {
+            // 10.12.2026: an APK built with its world beside it (BraxContentDane) waits here until its data files are in
+            yield return BraxContentDane.Przygotuj();
             current = ReadPointer("active");
             if (File.Exists(Path.Combine(root, "trial")))
             {
@@ -161,6 +163,9 @@ public sealed class BraxContent : MonoBehaviour
             if (File.Exists(installed)) return new Uri(installed).AbsoluteUri;
         }
         if (!basis.files.Any(f => f.name == name)) throw new FileNotFoundException("Zasób spoza bazy i aktualizacji", name);
+        // 10.12.2026: the base's bundle unpacked from a data file (a plain path - read straight from the file); else the APK's
+        string dane = BraxContentDane.Sciezka(name);
+        if (dane != null) return dane;
         return Application.streamingAssetsPath + "/BraxContent/" + name;
     }
 

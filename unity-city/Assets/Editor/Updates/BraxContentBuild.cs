@@ -77,10 +77,13 @@ public static class BraxContentBuild
         File.WriteAllLines(Base + "/scene-guids.txt", guids);
         string bundled = "Assets/StreamingAssets/BraxContent";
         Directory.CreateDirectory(bundled); Directory.CreateDirectory(Path.GetDirectoryName(Config));
-        foreach (var f in m.files) File.Copy(Output + "/" + f.name, bundled + "/" + f.name, true);
+        // 10.12.2026: with BraxContentDaneBuild.PozaApk the base's bundles go into data files beside the APK (Android
+        // installs no APK over 4 GiB); what is in that set is not copied into the APK. Off or failed: all inside, as before.
+        var pozaApk = BraxContentDaneBuild.Zapisz(m, Output);
+        foreach (var f in m.files) if (!pozaApk.Contains(f.name)) File.Copy(Output + "/" + f.name, bundled + "/" + f.name, true);
         File.WriteAllText(Config, JsonUtility.ToJson(m, true));
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        Debug.Log("BRAX_CONTENT_BASE " + id + " files=" + m.files.Length + " bytes=" + m.files.Sum(f => f.bytes));
+        Debug.Log("BRAX_CONTENT_BASE " + id + " files=" + m.files.Length + " bytes=" + m.files.Sum(f => f.bytes) + " pozaApk=" + pozaApk.Count);
     }
 
     // the asset's folder, up to three levels below Assets/ (Assets/PlayableGenerated/Mistrzowie/Meshes/x.asset ->

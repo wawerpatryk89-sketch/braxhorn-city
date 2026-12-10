@@ -743,6 +743,9 @@ public static class BraxChampionsBuild
         // The main scene first (BraxStart opens it), then the area scenes BraxChampionsObszary reads on approach.
         var areaScenes=BraxChampionsPodzial.Sceny();
         Debug.Log("BRAX_MISTRZOWIE_CONTENT scenes=1+"+areaScenes.Length);
+        // 10.12.2026 (owner 17:19 "Jeżeli tak jest ok to tak"): the world's bundles in data files beside the APK - the last
+        // APK was 4.19 GB of Android's 4.29, and the game only grows (the shared mechanism: BraxContentDaneBuild)
+        BraxContentDaneBuild.PozaApk = true;
         BraxContentBuild.Baseline("mistrzowie", new[] { BraxChampionsExplorer.ScenePath }.Concat(areaScenes).ToArray());
         // Apply to every selectable quality tier of this separate APK, not to other region builders.
         int previousQuality=QualitySettings.GetQualityLevel();

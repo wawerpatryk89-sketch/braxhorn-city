@@ -1040,6 +1040,48 @@ jobs:
           df -h /
           bash unity-tools/mistrzowie/world_store.sh save unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
           echo "### Etap 1 z 2: świat zapisany (klucz ${{ steps.swiat_klucz.outputs.klucz }}). Następny przebieg tego commitu robi tylko APK." >> "$GITHUB_STEP_SUMMARY"
+      # 10.12.2026 (owner 17:16 "będziemy jeszcze więksi ważyć ... a na jakości nie tracimy"; 17:19 "Jeżeli tak jest ok to
+      # tak"): Android installs no APK over 4 GiB and the last one was 4.19 GB, so the world's bundles leave the APK
+      # (BraxContentDaneBuild): data files of under 1.9 GB each, which the game unpacks at its first start (BraxContentDane).
+      # They are delivered here, right after Unity wrote them - an artifact and a test release, as the APK itself;
+      # each file's SHA-256 is checked against the list first. Never stops the build.
+      - name: Pliki danych gry obok APK - kontrola sum
+        id: dane_gry
+        if: ${{ always() && !cancelled() && hashFiles('unity-city/BraxContentBuild/dane/spis.json') != '' }}
+        continue-on-error: true
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" unity-city/BraxContentBuild/dane
+          python3 unity-tools/updates/dane_poza_apk.py sprawdz unity-city/BraxContentBuild/dane
+          ls -la unity-city/BraxContentBuild/dane
+      - name: Pliki danych gry obok APK - artefakt
+        id: dane_artefakt
+        if: ${{ always() && !cancelled() && steps.dane_gry.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mistrzowie-dane-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.source.outputs.sha }}
+          path: unity-city/BraxContentBuild/dane/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+      - name: Pliki danych gry obok APK - wydanie testowe
+        id: dane_wydanie
+        if: ${{ always() && !cancelled() && steps.dane_gry.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mistrzowie-dane-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${SOURCE_SHA:0:7}"
+          python3 unity-tools/updates/dane_poza_apk.py opis unity-city/BraxContentBuild/dane > "$RUNNER_TEMP/dane-opis.txt"
+          gh release create "$tag" unity-city/BraxContentBuild/dane/*.zip unity-city/BraxContentBuild/dane/spis.json --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --title "Miasto Mistrzów — dane gry ${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}" --notes-file "$RUNNER_TEMP/dane-opis.txt"
+          cat "$RUNNER_TEMP/dane-opis.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Pliki danych gry - zwolnij dysk po dostawie
+        if: ${{ always() && !cancelled() && (steps.dane_artefakt.outcome == 'success' || steps.dane_wydanie.outcome == 'success') }}
+        continue-on-error: true
+        run: find unity-city/BraxContentBuild/dane -name '*.zip' -type f -delete; df -h / | tail -1
+      - name: Pliki danych gry - zgłoś brak dostawy (APK bez danych nie uruchomi gry)
+        if: ${{ always() && !cancelled() && hashFiles('unity-city/BraxContentBuild/dane/spis.json') != '' && steps.dane_artefakt.outcome != 'success' && steps.dane_wydanie.outcome != 'success' }}
+        run: echo '::error title=DANE GRY NIEDOSTARCZONE::Pliki danych gry nie trafiły ani do artefaktu, ani do wydania. APK z tego przebiegu potrzebuje tych plików - bez nich gra nie wystartuje.'
       - name: Save generated scene audit JSON and Markdown as downloadable evidence
         if: ${{ always() && inputs.etap == 'sceny' && inputs.zapisz_audyt }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
