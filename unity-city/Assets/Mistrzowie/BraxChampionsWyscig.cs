@@ -54,6 +54,13 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     public float Dystans => sMety + okrazen * dlugosc;
     public bool Trwa => faza == Faza.Odliczanie || faza == Faza.Jazda;
     public bool Odlicza => faza == Faza.Odliczanie;                     // (the live big screen shows the start then)
+    // (10.12 the track's commentator, BraxKomentatorToru): the phase (0 free, 1 countdown, 2 riding, 3 results), the player's
+    // place and lap while riding, his result
+    public int FazaNr => (int)faza;
+    public int MiejsceGracza => ja != null && faza == Faza.Jazda ? Miejsce(ja) : 0;
+    public int OkrazenieGracza => ja != null && faza == Faza.Jazda ? Okrazenie(ja) : 0;
+    public int WynikMiejsce => wynikMiejsce;
+    public bool WynikRekord => wynikRekord;
 
     const string KluczRekordu = "BRAX_TOR_WYSCIG_REKORD";
     float rekord = -1f;

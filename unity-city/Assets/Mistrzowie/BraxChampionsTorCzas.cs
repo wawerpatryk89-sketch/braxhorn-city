@@ -27,6 +27,7 @@ public sealed class BraxChampionsTorCzas : MonoBehaviour
     const string Klucz = "BRAX_TOR_KLADOW_NAJLEPSZE";
     BraxChampionsKlad jedzie;
     int indeks = -1, zaliczone; float startOkr; bool liczy;
+    public bool Jedzie => jedzie;                // (10.12 the commentator: someone rides the track)
     public bool PodPrad => jedzie && przeciw > 1.2f;
     public bool ProsiPowrotu => jedzie && ostatni >= 0 && ((poza > 2f && poza < 60f) || przeciw > 3f);   // (a minute off it: left on purpose)
     float przeciw, poza, zgodnie; int ostatni = -1; Vector3 bylo;

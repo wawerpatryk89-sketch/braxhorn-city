@@ -1313,6 +1313,10 @@ public static class BraxChampionsTorKladow
         int im = IndeksMety();
         float my = Tor(im, 0f), half = Szer * .5f + Pobocze + .8f, mz = o.z[im];
         BramaMety(b, my, mz, half);
+        // 10.12 (owner 04:53 "głośniki dać też na kładach, żeby jakiś komentator był"; 05:07 "daj tą 2"): his speakers round the
+        // start / finish - under the grandstand's roof, under the gantry, on the light masts - and the commentator over them
+        try { BraxChampionsKomentatorToru.Zbuduj(g, czas, y, gx0, gx1, gz, my, mz, half, MetaX); }
+        catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI TOR_KOMENTATOR: " + e.GetType().Name + ": " + e.Message); }
         // the finish line itself: a white band across the track
         b.BoxMinMax(biel, MetaX - .25f, MetaX + .25f, my + .04f, my + .07f, mz - Szer * .5f, mz + Szer * .5f);
         // the start gate: a concrete pad (the five places behind the bars, the bars lying on it in front when no race is on)
