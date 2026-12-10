@@ -76,6 +76,7 @@ public sealed class BraxVessel : MonoBehaviour
 
     public bool Occupied { get { return rider; } }
     public float Speed { get { return speed; } }
+    public float Gaz { get; private set; }               // 10.12: gaz 0…1 (żużel — syntezator silnika BraxSilnikZuzel)
     BraxGymPlayer rider;
     bool onDeck, returnedToDeck;
     UnityEngine.SceneManagement.Scene riderScene;
@@ -463,7 +464,7 @@ public sealed class BraxVessel : MonoBehaviour
         float gazZ = 0f;
         if (zuzel)
         {   // jeden bieg, bez hamulca: przyspieszenie maleje z prędkością; zamknięty gaz = samo hamowanie silnikiem
-            gazZ = Mathf.Clamp01(move.y);
+            gazZ = Mathf.Clamp01(move.y); Gaz = gazZ;
             float vz = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(.1f, maxSpeed));
             if (gazZ > .05f) { target = gazZ * maxSpeed; a = target > speed ? accel * (1f - .6f * vz * vz) : accel * .35f; }
             else if (move.y < -.05f && speed < .6f) { target = move.y * maxSpeed * .04f; a = accel * .3f; }   // odpychanie nogami do tyłu
@@ -580,6 +581,7 @@ public sealed class BraxVessel : MonoBehaviour
     // skuter — wysoki dwusuw, motorówka — V8 niżej, jacht — diesel z dudnieniem; ton i głośność rosną z prędkością.
     // Gra, gdy ktoś płynie; łódź zacumowana — cicho. Pętla 2 s (całe okresy tonu + przenikanie końców).
     AudioSource silnikA;
+    public BraxSilnikZuzel silnikZuzel;   // 10.12: ustawia BraxR1Zuzel (motor żużlowy)
     static readonly System.Collections.Generic.Dictionary<string, AudioClip> klipySilnika = new System.Collections.Generic.Dictionary<string, AudioClip>();
     static AudioClip KlipSilnika(string typ)
     {
@@ -602,6 +604,7 @@ public sealed class BraxVessel : MonoBehaviour
     void DzwiekSilnika()
     {
         if (lad && string.IsNullOrEmpty(dzwiek)) return;   // rower: bez silnika
+        if (zuzel && silnikZuzel) return;                   // 10.12: żużel — własny syntezator silnika (BraxSilnikZuzel)
         bool plynie = rider || Mathf.Abs(speed) > .3f;
         if (!plynie) { if (silnikA && silnikA.isPlaying) silnikA.Pause(); return; }
         if (!silnikA)

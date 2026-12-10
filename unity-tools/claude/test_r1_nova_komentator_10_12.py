@@ -67,6 +67,23 @@ class Kask(unittest.TestCase):
         self.assertIn("var miejsce = s.srodek + Vector3.down * (4f * K);", z)
 
 
+class SilnikZuzel(unittest.TestCase):
+    def test_syntezator_podpiety(self):
+        syn = cs("Claude/Runtime/BraxSilnikZuzelSynth.cs")
+        self.assertNotIn("using UnityEngine", syn, "rdzeń bez Unity — ta sama synteza renderuje próbkę (zuzel/silnik_probka)")
+        self.assertIn("float fz = rpm / 120f;", syn, "czterosuw jednocylindrowy: zapłon co 2 obroty")
+        k = cs("Claude/Runtime/BraxSilnikZuzel.cs")
+        self.assertIn("void OnAudioFilterRead(float[] data, int kanaly)", k)
+        self.assertIn("s.Generuj(data, kanaly, true);", k)
+        self.assertIn("bieg.Motor == v", k)
+        v = cs("Claude/BraxVessel.cs")
+        self.assertIn("if (zuzel && silnikZuzel) return;", v)
+        self.assertIn("gazZ = Mathf.Clamp01(move.y); Gaz = gazZ;", v)
+        z = cs("Editor/Claude/Region/BraxR1Zuzel.cs")
+        self.assertIn("v.silnikZuzel = vg.AddComponent<BraxSilnikZuzel>();", z)
+        self.assertTrue((R / "unity-tools/claude/zuzel/silnik_probka/Program.cs").is_file())
+
+
 class Spiker(unittest.TestCase):
     def test_kwestie_i_pliki(self):
         teksty = dict(l.split("|", 1) for l in (R / "unity-tools/claude/zuzel/komentator.txt").read_text(encoding="utf-8").splitlines() if l)

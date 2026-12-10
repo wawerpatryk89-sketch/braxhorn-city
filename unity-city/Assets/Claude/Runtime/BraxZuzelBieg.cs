@@ -35,6 +35,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
     public float Czas { get; private set; }
     public float Najlepszy { get; private set; }
     public int Ostrzezenia { get; private set; }
+    public BraxVessel Motor => motor;   // 10.12: motor gracza w procedurze startu (BraxSilnikZuzel — obroty pod taśmą)
 
     const string Zapis = "braxhorn_zuzel_najlepszy_czas";
     Vector3 srodek, osA = Vector3.forward, osB = Vector3.right;
