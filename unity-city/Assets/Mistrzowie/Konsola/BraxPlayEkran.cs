@@ -197,7 +197,7 @@ public sealed class BraxPlayEkran
         if (bx1 <= bx0) return;
         for (int yy = y0; yy < y1; yy++)
         {
-            Array.Clear(pokrycie, bx0, bx1 - bx0 + 1);
+            Array.Clear(pokrycie, 0, bx1 - bx0 + 1);
             for (int s = 0; s < 4; s++)
             {
                 float sy = yy + (s + .5f) * .25f; int m = 0;

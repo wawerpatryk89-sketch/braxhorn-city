@@ -57,16 +57,33 @@ case "$mode" in
   save)
     start=${WORLD_START:?marker touched right before Unity}
     before=${WORLD_BEFORE:?files under Assets and ProjectSettings before Unity}
-    if [[ ! -f "$project/mistrzowie-swiat-gotowy.txt" ]]; then echo "BRAX_WORLD_STORE nothing to save: the world was not completed"; exit 0; fi
+    # 10.12.2026 (owner: "przed każdym padnięciem ma robić zapis miasta, żeby kontynuację robić, nie od nowa"; build 97 lost
+    # 2 h 47 min of part 1 when part 2 ran out of time): a world not completed is saved too once part 1 wrote its state
+    # (mistrzowie-czesc-1.json, its steps in mistrzowie-postep.json) - marked partial; the next run of this commit restores
+    # it and runs only part 2, which continues from the first step not done (BraxChampionsPostep).
+    czesciowy=0
+    if [[ ! -f "$project/mistrzowie-swiat-gotowy.txt" ]]; then
+      if [[ ! -f "$project/mistrzowie-czesc-1.json" ]]; then echo "BRAX_WORLD_STORE nothing to save: part 1 did not save its state"; exit 0; fi
+      czesciowy=1; cat "$project/mistrzowie.source-commit" > "$project/mistrzowie-swiat-czesciowy.txt" 2>/dev/null || echo "${SOURCE_SHA:-unknown}" > "$project/mistrzowie-swiat-czesciowy.txt"
+      echo "BRAX_WORLD_STORE partial world (part 1 done, part 2 not finished): saved to continue"
+    fi
     cd "$project"
     find Assets ProjectSettings -type f | sort > "$work/after.txt"
     comm -23 "$before" "$work/after.txt" > mistrzowie-swiat-usuniete.txt
-    pbr_inventory "$project" > mistrzowie-swiat-pbr.sha256
+    if [[ $czesciowy = 1 ]]; then : > mistrzowie-swiat-pbr.sha256; : > mistrzowie-swiat-pbr-expected.txt; else pbr_inventory "$project" > mistrzowie-swiat-pbr.sha256; fi
     { find Assets ProjectSettings -type f ! -path 'Assets/StreamingAssets/*' \
         \( -newer "$start" -o -cnewer "$start" -o -path 'Assets/PlayableGenerated/Mistrzowie/*' -o -path 'Assets/PlayableGenerated/Mistrzowie.meta' \) -print0
       # New paths must be included even if their mtime predates the marker.
       comm -13 "$before" "$work/after.txt" | awk '!/^Assets\/StreamingAssets\//' | tr '\n' '\0'
-      printf 'mistrzowie-swiat-gotowy.txt\0mistrzowie-swiat-usuniete.txt\0mistrzowie-swiat-pbr.sha256\0mistrzowie-swiat-pbr-expected.txt\0'; } | sort -zu > "$work/files"
+      if [[ $czesciowy = 1 ]]; then
+        printf 'mistrzowie-swiat-czesciowy.txt\0mistrzowie-czesc-1.json\0mistrzowie-swiat-usuniete.txt\0'
+        [[ -f mistrzowie-postep.json ]] && printf 'mistrzowie-postep.json\0'
+        # a partial world saved again: the files restored from the last save stay in it
+        [[ -f mistrzowie-swiat-pliki.txt ]] && while IFS= read -r f; do [[ -f "$f" ]] && printf '%s\0' "$f"; done < mistrzowie-swiat-pliki.txt
+        true
+      else
+        printf 'mistrzowie-swiat-gotowy.txt\0mistrzowie-swiat-usuniete.txt\0mistrzowie-swiat-pbr.sha256\0mistrzowie-swiat-pbr-expected.txt\0'
+      fi; } | sort -zu > "$work/files"
     files=$(tr -cd '\0' < "$work/files" | wc -c)
     run="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
     # Build 77 (3.12.2026): the world was built and then lost - "split: ...part10: No space left on device". The archive
@@ -108,6 +125,16 @@ case "$mode" in
       echo "BRAX_WORLD_STORE miss: the archive did not decode; full run"; exit 0
     fi
     (cd "$work" && rm -f $parts)
+    if [[ ! -f "$work/x/mistrzowie-swiat-gotowy.txt" && -f "$work/x/mistrzowie-swiat-czesciowy.txt" && -f "$work/x/mistrzowie-czesc-1.json" ]]; then
+      # the partial world: part 1's result and its steps - Unity runs only part 2, from the first step not done
+      (cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort) > "$work/pliki.txt"
+      restored=$(cd "$work/x" && find . -type f | wc -l)
+      if command -v rsync >/dev/null 2>&1; then rsync -a --remove-source-files "$work/x/" "$project/"; else cp -a "$work/x/." "$project/"; fi
+      cp "$work/pliki.txt" "$project/mistrzowie-swiat-pliki.txt"
+      cp "$project/mistrzowie-swiat-czesciowy.txt" "$project/mistrzowie-swiat-czesciowy-przywrocony.txt"
+      echo "BRAX_WORLD_STORE restored PARTIAL key=$key files=$restored - part 1 done, part 2 continues"
+      exit 0
+    fi
     test -f "$work/x/mistrzowie-swiat-gotowy.txt" || { echo "BRAX_WORLD_STORE miss: no world marker in the archive; full run"; exit 0; }
     if ! test -s "$work/x/mistrzowie-swiat-pbr.sha256" ||
        ! pbr_inventory "$work/x" > "$work/restored-pbr.sha256" ||
