@@ -29,12 +29,12 @@ public sealed class BraxSilnikZuzelSynth
         }
     }
 
-    readonly float sr, aHp, aLpN, aLpP, aLpW;
+    readonly float sr, aHp, aLpN, aLpP, aLpW, aNis;
     readonly Random rnd;
     readonly Rez f1 = new Rez(), f2 = new Rez(), f3 = new Rez(), f4 = new Rez(), popF = new Rez();
     double faza, fazaLanc;
     float rpm = 2200f, gazS, jitter = 1f;
-    float lpP1, lpP2, lpW, envP, envN, envPop, hpPrev, hpOut, lpN, dcX, dcY, ostatniRpmFiltrow = -1f;
+    float lpP1, lpP2, lpW, lpNis, envP, envN, envPop, hpPrev, hpOut, lpN, dcX, dcY, ostatniRpmFiltrow = -1f;
     public float ObrotyCel = 2200f, Gaz;                 // ustawia gra (wątek główny); czyta wątek audio
     public float Glosnosc = 1f;
     public float Obroty => rpm;
@@ -45,8 +45,9 @@ public sealed class BraxSilnikZuzelSynth
         rnd = new Random(ziarno);
         aHp = (float)Math.Exp(-2 * Math.PI * 1500.0 / sr);          // górnoprzepustowy ~1,5 kHz (chrypa)
         aLpN = 1f - (float)Math.Exp(-2 * Math.PI * 4500.0 / sr);    // szum spalin do ~4,5 kHz
-        aLpP = 1f - (float)Math.Exp(-2 * Math.PI * 1300.0 / sr);    // impuls ciśnienia wygładzony (fala w rurze, nie trzask)
+        aLpP = 1f - (float)Math.Exp(-2 * Math.PI * 2200.0 / sr);    // impuls ciśnienia wygładzony (fala w rurze, nie trzask)
         aLpW = 1f - (float)Math.Exp(-2 * Math.PI * 6500.0 / sr);    // wyjście bez syczenia powyżej ~6,5 kHz
+        aNis = 1f - (float)Math.Exp(-2 * Math.PI * 220.0 / sr);     // półka: mniej samego dudnienia poniżej ~220 Hz (ryk, nie buczenie)
         Filtry(rpm);
         popF.Ustaw(950f, 1.2f, sr);
     }
@@ -82,7 +83,7 @@ public sealed class BraxSilnikZuzelSynth
             if (Math.Abs(rpm - ostatniRpmFiltrow) > 120f) Filtry(rpm);
             float fz = rpm / 120f;                                       // zapłony na sekundę (czterosuw, 1 cylinder)
             // nierówność pracy: na wolnych duża (jednocylindrowiec), na pełnym gazie mała
-            float nier = .30f * (1f - Math.Min(1f, (rpm - 2000f) / 5000f)) + .06f + .10f * (1f - gazS);
+            float nier = .30f * (1f - Math.Min(1f, (rpm - 2000f) / 5000f)) + .14f + .10f * (1f - gazS);   // metanol pali „szarpanie” — chropowato też na pełnym
             faza += fz * jitter / sr;
             if (faza >= 1.0)
             {
@@ -101,11 +102,12 @@ public sealed class BraxSilnikZuzelSynth
             lpP1 += (envP - lpP1) * aLpP; lpP2 += (lpP1 - lpP2) * aLpP;
             float pobudzenie = lpP2 * 3.2f + lpN * envN * .22f;
             // formanty równolegle ze zmiennym znakiem: między sąsiednimi rezonansami fazy się nie znoszą (bez „dziury” w paśmie)
-            float s = f1.Krok(pobudzenie) * 1.5f - f2.Krok(pobudzenie) * 1.0f + f3.Krok(pobudzenie) * .45f - f4.Krok(pobudzenie) * (.10f + .16f * gazS);
-            s += lpP2 * 2.4f;                                                // dudnienie wprost (podstawa i niskie harmoniczne zapłonów)
+            // „ryk”: na gazie mocniej górne rezonanse rury (1,3–1,7 i ~3 kHz), mniej samego dudnienia
+            float s = f1.Krok(pobudzenie) * .75f - f2.Krok(pobudzenie) * 1.5f + f3.Krok(pobudzenie) * (1.0f + 1.0f * gazS) - f4.Krok(pobudzenie) * (.35f + .55f * gazS);
+            s += lpP2 * (.7f - .35f * gazS);                                                // dudnienie wprost (podstawa i niskie harmoniczne zapłonów)
             float surowy = lpN * envN;
             hpOut = aHp * (hpOut + surowy - hpPrev); hpPrev = surowy;         // górnoprzepustowy ~1,5 kHz
-            s += hpOut * (.06f + .12f * gazS);                               // chrypa metanolu
+            s += hpOut * (.16f + .30f * gazS);                               // chrypa metanolu
             // napęd łańcucha i rozrząd: cichy wysoki ton z obrotami (słychać przy pełnych obrotach z bliska)
             fazaLanc += rpm / 60f * 3.1f / sr; if (fazaLanc > 1.0) fazaLanc -= 1.0;
             s += (float)Math.Sin(2 * Math.PI * fazaLanc) * .012f * Math.Max(0f, (rpm - 6000f) / 7000f);
@@ -119,8 +121,10 @@ public sealed class BraxSilnikZuzelSynth
                 s += popF.Krok(trzask) * 1.6f + trzask * .25f;
             }
             // nasycenie: na gazie mocniej przesterowany, „brudny” dźwięk
-            float naped = 1.2f + 2.0f * gazS;
-            float y = s * naped; y = y / (1f + Math.Abs(y));
+            // nasycenie niesymetryczne (jak przesterowana rura): parzyste harmoniczne = „ryk”, nie samo „bzyczenie”
+            float naped = 1.6f + 3.6f * gazS;
+            float y = s * naped + .25f * gazS; y = y / (1f + Math.Abs(y)) - .25f * gazS / (1f + .25f * gazS);
+            lpNis += (y - lpNis) * aNis; y -= lpNis * .55f;                // −7 dB poniżej ~220 Hz
             lpW += (y - lpW) * aLpW;
             // filtr DC
             float d = lpW - dcX + .995f * dcY; dcX = lpW; dcY = d;
