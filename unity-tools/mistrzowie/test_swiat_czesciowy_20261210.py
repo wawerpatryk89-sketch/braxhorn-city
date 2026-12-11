@@ -76,6 +76,16 @@ class SwiatCzesciowy(unittest.TestCase):
         self.assertIn("raise SystemExit('BRAX_BEZ_AUT_SLUZB_SOURCE_MISMATCH')", krok)
         self.assertIn("default: false", WF[WF.index("bez_aut_sluzb:"):WF.index("permissions:")])
 
+    def test_odczyt_kasuje_czesci_po_drodze(self):
+        # build 105: the 30.4 GB world did not fit twice on the disk while it was restored
+        i = WF.index("python3 - <<'PY_RESTORE'"); j = WF.index('world_store.sh restore unity-city', i)
+        krok = WF[i:j]
+        self.assertIn("""stare = '(cd "$work" && cat $parts | openssl enc -d'""", krok)
+        self.assertIn("""nowe = '(cd "$work" && for p in $parts; do cat "$p"; rm -f "$p"; done | openssl enc -d'""", krok)
+        self.assertIn('(cd "$work" && cat $parts | openssl enc -d', STORE)             # the patch still finds its line
+        self.assertIn("""nowe2 = '(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)'""", krok)
+        self.assertIn('(cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort)', STORE)
+
 
 if __name__ == "__main__":
     unittest.main()

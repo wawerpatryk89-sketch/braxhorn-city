@@ -634,6 +634,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           rm -f unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-swiat-przywrocony.txt unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt unity-city/mistrzowie-swiat-pliki.txt
+          # 11.12.2026 (build 105: "No space left on device" while restoring - the world is 30.4 GB now and the restore kept
+          # every downloaded part AND the whole decoded world on the disk at once; 25.5 GB in build 102 still fitted): in the
+          # runner's copy of the script each part is deleted as soon as it has been decoded (all parts' SHA-256 are checked
+          # before, as always) - the disk holds the decoded world and one part, not both whole. The game's commit, the
+          # saved world and its key are unchanged.
+          python3 - <<'PY_RESTORE'
+          from pathlib import Path
+          p = Path('unity-tools/mistrzowie/world_store.sh')
+          s = p.read_text(encoding='utf-8')
+          stare = '(cd "$work" && cat $parts | openssl enc -d'
+          nowe = '(cd "$work" && for p in $parts; do cat "$p"; rm -f "$p"; done | openssl enc -d'
+          if nowe not in s:
+              if s.count(stare) != 1:
+                  raise SystemExit('BRAX_RESTORE_STREAM_SOURCE_MISMATCH')
+              s = s.replace(stare, nowe)
+          # (a partial world whose archive has no ProjectSettings: find's error ended the restore under pipefail)
+          stare2 = '(cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort)'
+          nowe2 = '(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)'
+          if s.count(stare2) == 1:
+              s = s.replace(stare2, nowe2)
+          p.write_text(s, encoding='utf-8')
+          print('BRAX_RESTORE_STREAM każda część kasowana po rozpakowaniu (kopia robocza tego przebiegu)')
+          PY_RESTORE
+          df -h / | tail -1
           bash unity-tools/mistrzowie/world_store.sh restore unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
           # 10.12 (owner 07:53 "wpuść ze wszystkimi poprawkami i na zasadach nowych", 08:10 "Tak, masz zrobić tak jak ten to zrobił,
           # żeby nie padały bolidy"): a partial world (part 1 done, part 2 cut off) restored - part 1 is skipped, part 2
