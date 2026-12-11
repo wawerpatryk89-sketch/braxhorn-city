@@ -23,13 +23,16 @@ class LibraryStore(unittest.TestCase):
         apk = WF[WF.index("  exploration-apk:"):WF.index("\n  champions-content-update:")] if "\n  champions-content-update:" in WF else WF
         self.assertIn('library_store.sh save unity-city "${{ steps.preflight.outputs.unity }}"', apk)
 
-    def test_saved_after_every_unity_run_before_the_photos(self):
+    def test_saved_after_verified_world_before_the_photos(self):
         save = WF.index('library_store.sh save unity-city "${{ steps.preflight.outputs.unity }}"')
         self.assertLess(WF.index('id: apk_delivery'), save)
         self.assertLess(save, WF.index('- name: Optional real player for visual review after APK delivery'))
         block = WF[WF.rindex('- name: Save Champions import memory', 0, save):save]
         self.assertNotIn('inputs.zdjecia', block)          # photos on or off, the memory is kept
-        self.assertIn("steps.unity_build.outcome == 'failure'", block)
+        self.assertIn("steps.verify_world.outcome == 'success'", block)
+        self.assertNotIn("steps.unity_build.outcome == 'failure'", block)
+        self.assertIn("steps.gradle_mode.outputs.enabled != 'true'", block)
+        self.assertIn("mistrzowie-swiat-gotowy.txt", block)
 
     def test_store_is_safe(self):
         self.assertIn('split -b "${LIBRARY_PART_SIZE:-1900m}"', ST)                 # release assets < 2 GiB

@@ -1,0 +1,395 @@
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
+index b3eacb7..0fadf4d 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
+@@ -145,4 +145,27 @@ public static class BraxChampionsBuild
+     }
+
++    // These files are private to this job. Never infer success from a .unity file alone.
++    public static bool Cienie2A => Environment.GetCommandLineArgs().Contains("-braxCienie");
++    const string ReportA = "mistrzowie-2a.json", ReportB = "mistrzowie-2b.json";
++    static void SaveStep(Report report, string file)
++    {
++        if (!File.Exists(BraxChampionsExplorer.ScenePath)) throw new IOException("BRAX_2 missing exploration scene");
++        report.status = file;
++        File.WriteAllText(file + ".tmp", JsonUtility.ToJson(report));
++        File.Move(file + ".tmp", file);
++        Debug.Log("BRAX_2 saved " + file + " source=" + report.sourceCommit);
++    }
++    static void ResumeStep(Report report, string file)
++    {
++        string source = report.sourceCommit;
++        var saved = JsonUtility.FromJson<Report>(File.ReadAllText(file));
++        if (saved == null || saved.sourceCommit != source || saved.status != file ||
++            saved.unity != Application.unityVersion || !File.Exists(BraxChampionsExplorer.ScenePath))
++            throw new IOException("BRAX_2 invalid checkpoint " + file);
++        JsonUtility.FromJsonOverwrite(File.ReadAllText(file), report);
++        PlayerSettings.colorSpace = ColorSpace.Linear;
++        Debug.Log("BRAX_2 resume " + file + " source=" + source);
++    }
++
+     static void BuildInternal(bool apk,bool validationOnly=false,bool skipWalkChecks=false)
+     {
+@@ -198,4 +221,20 @@ public static class BraxChampionsBuild
+             }
+             Scene scene;
++            if (czesc == 2 && !Cienie2A)
++            {
++                if (Environment.GetCommandLineArgs().Contains("-braxTrawa"))
++                {
++                    ResumeStep(report, ReportA);
++                    scene = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
++                    Physics.SyncTransforms();
++                    BraxChampionsExplorer.FinishGrass(scene);
++                    SaveStep(report, ReportB);
++                    return;
++                }
++                ResumeStep(report, ReportB);
++                BraxChampionsZasoby.Guard2("start 2C");
++            }
++            else
++            {
+             if(czesc==2&&!kontynuuj1)
+             {
+@@ -302,4 +341,6 @@ public static class BraxChampionsBuild
+             BraxChampionsExplorer.Generate(report.sourceCommit);
+             report.playerCharacter=BraxChampionsExplorer.Bohater;
++            if (czesc == 2 && Cienie2A) { SaveStep(report, ReportA); return; }
++            }
+             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+             scene=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
+@@ -324,5 +365,7 @@ public static class BraxChampionsBuild
+             if(apk)
+             {
++                BraxChampionsZasoby.Guard2("kompresja tekstur");
+                 CompressGlbTextures(scene,report);
++                BraxChampionsZasoby.Guard2("podział na obszary");
+                 SplitIntoAreas(report);
+                 // the world is complete: saved, marked, packed by the workflow even if the APK below fails or runs out of time
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
+index ee1622b..dbc8b50 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
+@@ -114,14 +114,30 @@ public static class BraxChampionsExplorer
+         // owner 8.12 20:18 ("Alkochol ... ma być ten mój prawdziwy"): where his bottles stand, in the build's log
+         BraxChampionsFoundation.Optional("alkohol właściciela: podsumowanie", BraxChampionsAlkohol.Podsumuj);
++        BraxChampionsZasoby.Guard2("przed cieniami");
+         SunShadows(scene);
+         SmallThingsLayers(scene);
+         // 23.11 (owner "trawa ... nie płaska", "długa", "to jest dobra trawa"): every lawn grows 3D Bermuda grass near the camera
+-        BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);
++        if (!BraxChampionsBuild.Cienie2A) BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);
+         rig.AddComponent<BraxChampionsWydajnosc>().kamera = camera;
+-        Physics.SyncTransforms(); Validate(scene);
++        if (BraxChampionsBuild.Cienie2A) BraxChampionsZasoby.Guard2("zapis 2A");
++        else { Physics.SyncTransforms(); Validate(scene); }
+         AssetDatabase.SaveAssets();
+         if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Exploration scene save failed.");
+     }
+
++    public static void FinishGrass(Scene scene)
++    {
++        var player = All<BraxGymPlayer>(scene).Single();
++        var rig = player.transform.parent;
++        if (!rig || !rig.GetComponent<BraxChampionsWydajnosc>() || All<BraxChampionsTrawa3D>(scene).Length != 0)
++            throw new InvalidOperationException("BRAX_2B invalid or already processed scene");
++        BraxChampionsZasoby.Guard2("start trawy");
++        BraxChampionsTrawa3DBuild.Generate(scene, rig);
++        Physics.SyncTransforms(); Validate(scene);
++        BraxChampionsZasoby.Guard2("zapis 2B");
++        AssetDatabase.SaveAssets();
++        if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("BRAX_2B scene save failed");
++    }
++
+     // Owner 12.11 12:21 / 12:55 (photo: Brax "sits" under the ceiling of a flat, "siedziałem na suficie"): the interior kit
+     // writes a seat's height (BraxSeat.surfaceY, a world height) when the piece is built - before the building's root is
+@@ -300,45 +316,139 @@ public static class BraxChampionsExplorer
+             return;
+         }
++        // Avoid retaining cooked collision data on shared meshes after temporary collider
++        // components are gone. Keep the original five PhysX queries, including existing colliders.
++        // Only unanswered rays need any temporary geometry. Cook disposable copies, never the originals.
+         var all = All<MeshRenderer>(scene);
+-        var temp = new List<MeshCollider>();
++        var duze = new List<MeshRenderer>();
++        var badane = new List<MeshRenderer>();
++        var opaque = new List<bool>();
++        var seen = new HashSet<Material>();
++        int moved = 0, open = 0, casters = 0, covered = 0, cooked = 0, peak = 0;
+         foreach (var r in all)
+         {
+-            if (!r.gameObject.activeInHierarchy || r.GetComponent<Collider>()) continue;
+-            var size = r.bounds.size; if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < 6f * K) continue;
+-            var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || mf.sharedMesh.vertexCount < 3) continue;
+-            var mc = r.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; temp.Add(mc);
++            var size = r.bounds.size;
++            if (r.gameObject.activeInHierarchy && !r.GetComponent<Collider>() &&
++                Mathf.Max(size.x, Mathf.Max(size.y, size.z)) >= 6f * K)
++            {
++                var mf = r.GetComponent<MeshFilter>();
++                if (mf && mf.sharedMesh && mf.sharedMesh.vertexCount >= 3) duze.Add(r);
++            }
++            bool region = false, solid = true;
++            foreach (var m in r.sharedMaterials)
++            {
++                if (!m) continue;
++                if (m.shader == from && seen.Add(m)) { int q = m.renderQueue; m.shader = to; m.renderQueue = q; EditorUtility.SetDirty(m); moved++; }
++                region |= m.shader == to; solid &= m.renderQueue < 3000;
++            }
++            if (region) { badane.Add(r); opaque.Add(solid); }
+         }
+-        bool backfaces = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true; Physics.SyncTransforms();
+-        int moved = 0, open = 0, casters = 0, covered = 0; var seen = new HashSet<Material>();
++        var points = new[] { (0f, 0f), (-.25f, -.25f), (.25f, -.25f), (-.25f, .25f), (.25f, .25f) };
++        float length = 150f * K, cell = 32f * K;
++        var origins = new List<Vector3>();
++        var owners = new List<int>();
++        var hits = new int[badane.Count];
++        var grid = new Dictionary<(int x, int z), List<int>>();
++        int Cell(float p) => Mathf.FloorToInt(p / cell);
++        bool backfaces = Physics.queriesHitBackfaces;
++        Physics.queriesHitBackfaces = true;
+         try
+         {
+-            foreach (var r in all)
++            Physics.SyncTransforms();
++            for (int n = 0; n < badane.Count; n++)
++            {
++                var r = badane[n];
++                if (!r.gameObject.activeInHierarchy || !opaque[n]) continue;
++                var b = r.bounds;
++                foreach (var (dx, dz) in points)
++                {
++                    var p = new Vector3(b.center.x + dx * b.size.x, b.max.y + .05f, b.center.z + dz * b.size.z);
++                    if (Physics.Raycast(p, Vector3.up, length, ~0, QueryTriggerInteraction.Ignore)) { hits[n]++; continue; }
++                    var key = (Cell(p.x), Cell(p.z));
++                    if (!grid.TryGetValue(key, out var ids)) grid[key] = ids = new List<int>();
++                    ids.Add(origins.Count); origins.Add(p); owners.Add(n);
++                }
++            }
++            var candidates = new HashSet<int>();
++            var objects = new List<GameObject>();
++            var meshes = new List<Mesh>();
++            int vertices = 0;
++            void ClearBatch()
++            {
++                foreach (var go in objects) if (go) UnityEngine.Object.DestroyImmediate(go);
++                foreach (var copy in meshes) if (copy) UnityEngine.Object.DestroyImmediate(copy);
++                objects.Clear(); meshes.Clear(); candidates.Clear(); vertices = 0;
++            }
++            void QueryBatch()
++            {
++                if (objects.Count == 0) return;
++                peak = Mathf.Max(peak, objects.Count);
++                Physics.SyncTransforms();
++                foreach (int id in candidates)
++                {
++                    int n = owners[id];
++                    if (n < 0 || hits[n] >= 4) continue;
++                    if (Physics.Raycast(origins[id], Vector3.up, length, ~0, QueryTriggerInteraction.Ignore))
++                    { hits[n]++; owners[id] = -1; }
++                }
++                ClearBatch();
++            }
++            try
+             {
+-                bool region = false, opaque = true;
+-                foreach (var m in r.sharedMaterials)
++                for (int j = 0; j < duze.Count; j++)
+                 {
+-                    if (!m) continue;
+-                    if (m.shader == from && seen.Add(m)) { int queue = m.renderQueue; m.shader = to; m.renderQueue = queue; EditorUtility.SetDirty(m); moved++; }
+-                    region |= m.shader == to; opaque &= m.renderQueue < 3000;
++                    if ((j & 511) == 0) BraxChampionsZasoby.Guard2("cienie " + j + "/" + duze.Count);
++                    var d = duze[j]; var mesh = d.GetComponent<MeshFilter>().sharedMesh;
++                    if (objects.Count >= 16 || vertices + (long)mesh.vertexCount > 250000) QueryBatch();
++                    var b = d.bounds; var lo = b.min; var hi = b.max;
++                    // A vertical ray can only meet geometry within its XZ footprint and height range.
++                    const float margin = .005f;
++                    int x0 = Cell(lo.x - margin), x1 = Cell(hi.x + margin);
++                    int z0 = Cell(lo.z - margin), z1 = Cell(hi.z + margin);
++                    bool needed = false;
++                    void Visit(List<int> ids)
++                    {
++                        foreach (int id in ids)
++                        {
++                            int n = owners[id];
++                            if (n < 0 || hits[n] >= 4) continue;
++                            var p = origins[id];
++                            if (p.x < lo.x - margin || p.x > hi.x + margin || p.z < lo.z - margin || p.z > hi.z + margin ||
++                                p.y > hi.y + margin || p.y + length < lo.y - margin) continue;
++                            candidates.Add(id); needed = true;
++                        }
++                    }
++                    if (((long)x1 - x0 + 1) * ((long)z1 - z0 + 1) > grid.Count)
++                    {
++                        foreach (var pair in grid)
++                            if (pair.Key.x >= x0 && pair.Key.x <= x1 && pair.Key.z >= z0 && pair.Key.z <= z1) Visit(pair.Value);
++                    }
++                    else
++                    {
++                        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
++                            if (grid.TryGetValue((x,z), out var group)) Visit(group);
++                    }
++                    if (!needed) continue;
++                    // No MeshFilter here: AddComponent must not implicitly cook the shared city mesh.
++                    var go = new GameObject("BRAX_CI_ROOF"); objects.Add(go);
++                    go.layer = d.gameObject.layer; go.transform.SetParent(d.transform, false);
++                    var copy = UnityEngine.Object.Instantiate(mesh); meshes.Add(copy);
++                    go.AddComponent<MeshCollider>().sharedMesh = copy;
++                    vertices += mesh.vertexCount; cooked++;
+                 }
+-                if (!region) continue;
+-                var b = r.bounds; int over = 0;
+-                if (r.gameObject.activeInHierarchy)
+-                    foreach (var (dx, dz) in new[] { (0f, 0f), (-.25f, -.25f), (.25f, -.25f), (-.25f, .25f), (.25f, .25f) })
+-                        if (Physics.Raycast(new Vector3(b.center.x + dx * b.size.x, b.max.y + .05f, b.center.z + dz * b.size.z), Vector3.up, 150f * K, ~0, QueryTriggerInteraction.Ignore)) over++;
+-                bool roofed = !r.gameObject.activeInHierarchy || over >= 4;      // streamed floors and rooms are interiors
+-                if (roofed || !opaque) { r.receiveShadows = false; r.shadowCastingMode = ShadowCastingMode.Off; covered++; continue; }
+-                r.receiveShadows = true; open++;
+-                bool flat = b.size.y < .5f * K;
+-                r.shadowCastingMode = flat ? ShadowCastingMode.Off : ShadowCastingMode.On; if (!flat) casters++;
++                QueryBatch();
+             }
++            finally { ClearBatch(); }
+         }
+-        finally
++        finally { Physics.queriesHitBackfaces = backfaces; Physics.SyncTransforms(); }
++        for (int n = 0; n < badane.Count; n++)
+         {
+-            Physics.queriesHitBackfaces = backfaces;
+-            foreach (var mc in temp) if (mc) UnityEngine.Object.DestroyImmediate(mc);
+-            Physics.SyncTransforms();
++            var r = badane[n];
++            if (!r.gameObject.activeInHierarchy || !opaque[n] || hits[n] >= 4)
++            { r.receiveShadows = false; r.shadowCastingMode = ShadowCastingMode.Off; covered++; continue; }
++            r.receiveShadows = true; open++;
++            bool flat = r.bounds.size.y < .5f * K;
++            r.shadowCastingMode = flat ? ShadowCastingMode.Off : ShadowCastingMode.On; if (!flat) casters++;
+         }
+-        Debug.Log("A1_SUN_SHADOWS shader=" + ShadowShader + " materials=" + moved + " open=" + open + " casters=" + casters + " underRoofOrGlass=" + covered + " testColliders=" + temp.Count);
++        Debug.Log("A1_SUN_SHADOWS shader=" + ShadowShader + " materials=" + moved + " open=" + open + " casters=" + casters + " underRoofOrGlass=" + covered + " testColliders=" + cooked + " peak=" + peak + " tiles=" + grid.Count);
+     }
+
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsPostep.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsPostep.cs
+index b9ef5c7..5c9a9dc 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsPostep.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsPostep.cs
+@@ -177,5 +177,5 @@ public static class BraxChampionsPostep
+
+     /// <summary>The runner's memory (Linux): MemAvailable and SwapFree in kB; low when either is under its floor.</summary>
+-    public static bool MaloPamieci(out string opis)
++    public static bool MaloPamieci(out string opis, bool emergency = false)
+     {
+         opis = "";
+@@ -189,4 +189,5 @@ public static class BraxChampionsPostep
+             }
+             opis = "mem_avail=" + dost + " kB swap_free=" + swap + " kB";
++            if (emergency) return dost >= 0 && dost < MinPamiecKb && (swapAll == 0 || (swap >= 0 && swap < MinSwapKb));
+             bool malo = (dost >= 0 && dost < MinPamiecKb) || (swapAll > 0 && swap >= 0 && swap < MinSwapKb);
+             return malo;
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
+index 152bf32..a28ab1b 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
+@@ -78,29 +78,37 @@ public static class BraxChampionsTrawa3DBuild
+         var maska = new BraxChampionsTrawa3DMaska(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z, Kawalek, Przeszkody);
+         int unreadable = 0;
+-        var cache = new Dictionary<Mesh, (Vector3[] v, int[][] t)>();
+-        (Vector3[] v, int[][] t) Siatka(Mesh mesh)
++        // Stream a single mesh at a time. Reuse the backing storage, including for repeated
++        // lawns and obstacles, with the same triangle order, submesh base vertex and fallback.
++        var v = new List<Vector3>();
++        var t = new List<List<int>>();
++        int submeshes = 0, scanned = 0;
++        Mesh last = null;
++        bool ReadMesh(Mesh mesh)
+         {
+-            if (cache.TryGetValue(mesh, out var d)) return d;
++            if ((++scanned & 2047) == 0) BraxChampionsZasoby.Guard2("trawa " + scanned);
++            if (mesh == last) return true;
++            last = null;
+             try
+             {
+-                var t = new int[mesh.subMeshCount][];
+-                for (int i = 0; i < t.Length; i++) t[i] = mesh.GetTriangles(i);
+-                d = (mesh.vertices, t);
++                mesh.GetVertices(v);
++                submeshes = mesh.subMeshCount;
++                while (t.Count < submeshes) t.Add(new List<int>());
++                for (int i = 0; i < submeshes; i++) mesh.GetTriangles(t[i], i);
++                last = mesh;
++                return true;
+             }
+-            catch (Exception) { unreadable++; d = (null, null); }
+-            if (mesh.vertexCount < 60000) cache[mesh] = d;
+-            return d;
++            catch (Exception) { unreadable++; return false; }
+         }
+         foreach (var r in lawnR)
+         {
+             var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
+-            var (v, t) = Siatka(mf.sharedMesh); if (v == null) continue;
++            if (!ReadMesh(mf.sharedMesh)) continue;
+             var mats = r.sharedMaterials; var m = r.localToWorldMatrix;
+-            for (int s = 0; s < t.Length && s < mats.Length; s++)
++            for (int s = 0; s < submeshes && s < mats.Length; s++)
+             {
+                 if (!Trawnik(mats[s], zdjecie)) continue;
+                 bool zMaska = mats[s].HasProperty("_SoilMix") && mats[s].GetFloat("_SoilMix") > 0f && mats[s].GetTexture("_Mask");
+                 var tri = t[s];
+-                for (int i = 0; i + 2 < tri.Length; i += 3)
++                for (int i = 0; i + 2 < tri.Count; i += 3)
+                 {
+                     Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), b = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
+@@ -123,6 +131,5 @@ public static class BraxChampionsTrawa3DBuild
+             var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
+             var mats = r.sharedMaterials; var m = r.localToWorldMatrix;
+-            var (v, t) = Siatka(mf.sharedMesh);
+-            if (v == null)
++            if (!ReadMesh(mf.sharedMesh))
+             {
+                 // unreadable model: its box, if it stands on the lawn at all
+@@ -134,9 +141,9 @@ public static class BraxChampionsTrawa3DBuild
+             }
+             bool counted = false;
+-            for (int s = 0; s < t.Length; s++)
++            for (int s = 0; s < submeshes; s++)
+             {
+                 if (s < mats.Length && Trawnik(mats[s], zdjecie)) continue;           // a lawn is no obstacle to itself
+                 var tri = t[s];
+-                for (int i = 0; i + 2 < tri.Length; i += 3)
++                for (int i = 0; i + 2 < tri.Count; i += 3)
+                 {
+                     Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), bb = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
+@@ -147,4 +154,6 @@ public static class BraxChampionsTrawa3DBuild
+             if (counted) obstacleRenderers++;
+         }
++        v = null; t = null; last = null;
++        BraxChampionsZasoby.Guard2("trawa po przeszkodach");
+         // 3. the soil under the trees: the lawn shader's own mask, read the way the shader samples it
+         var maskTex = grass.GetTexture("_Mask") as Texture2D; Texture2D gleba = null;
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs
+index 138c699..0366ce9 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs
+@@ -48,4 +48,19 @@ static class BraxChampionsZasoby
+     }
+
++    // A transient low MemAvailable is common during import. Only stop in part 2 if
++    // both RAM and swap are tight after collection, before the host stops responding.
++    public static void Guard2(string stage)
++    {
++        if (!Application.isBatchMode) return;
++        if (!BraxChampionsPostep.MaloPamieci(out string status, true))
++        {
++            Debug.Log("BRAX_GUARD_2 " + stage + " " + status);
++            return;
++        }
++        Zwolnij(stage, false);
++        if (BraxChampionsPostep.MaloPamieci(out status, true))
++            throw new BraxChampionsPostep.Przerwij("BRAX_GUARD_2 preserving previous checkpoint: " + stage + " " + status);
++    }
++
+     static void Log()
+     {

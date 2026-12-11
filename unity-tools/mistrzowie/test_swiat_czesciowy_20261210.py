@@ -1,7 +1,14 @@
 """MIASTO MISTRZÓW - the partial world (owner 10.12.2026: "przed każdym padnięciem ma robić zapis miasta, żeby kontynuację
 robić, nie od nowa"; 08:10 "Tak, masz zrobić tak jak ten to zrobił, żeby nie padały bolidy"): a world not completed is saved
 once part 1 wrote its state, restored as partial, part 1 skipped and part 2 continues; the runner kept out of the OOM killer."""
+import hashlib
+import json
+import os
 import re
+import shutil
+import sys
+import tempfile
+import textwrap
 import subprocess
 import unittest
 from pathlib import Path
@@ -86,16 +93,59 @@ class SwiatCzesciowy(unittest.TestCase):
         self.assertIn("""nowe2 = '(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)'""", krok)
         self.assertIn('(cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort)', STORE)
 
-    def test_cienie_slonca_kafelkami(self):
-        # build 106: the sun-shadows pass cooked 16 099 mesh colliders at once (14 GB -> 15 GB + 23 GB swap, exit 137)
-        i = WF.index("- name: Cienie słońca kafelkami"); j = WF.index("- name: Termin kroku Unity i reguła etapów")
-        self.assertLess(WF.index("id: world_restore"), i); self.assertLess(i, j)
-        krok = WF[i:j]
-        self.assertIn("raise SystemExit('BRAX_SUN_SHADOWS_TILES_SOURCE_MISMATCH')", krok)
-        self.assertIn("finally { foreach (var mc in temp) if (mc) UnityEngine.Object.DestroyImmediate(mc); Physics.SyncTransforms(); }", krok)
-        self.assertIn("if (b.max.x < x0 || b.min.x > x1 || b.max.z < z0 || b.min.z > z1) continue;", krok)
-        kod = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs").read_text(encoding="utf-8")
-        self.assertEqual(kod.count("        var all = All<MeshRenderer>(scene);\n        var temp = new List<MeshCollider>();"), 1)
+    def test_build_108_editor_patch(self):
+        patch = ROOT / "unity-tools/mistrzowie/ci_czesc2.patch"
+        self.assertIn(hashlib.sha256(patch.read_bytes()).hexdigest() + "  ci_czesc2.patch", WF)
+        self.assertLess(WF.index("id: world_restore"), WF.index("git apply --check"))
+        self.assertLess(WF.index("git apply --check"), WF.index("id: unity_import"))
+        with tempfile.TemporaryDirectory() as tmp:
+            editor = Path("unity-city/Assets/Editor/Mistrzowie")
+            dest = Path(tmp) / editor
+            dest.mkdir(parents=True)
+            for name in ("Build", "Explorer", "Postep", "Zasoby", "Trawa3DBuild"):
+                shutil.copy(ROOT / editor / ("BraxChampions" + name + ".cs"), dest)
+            subprocess.run(["git", "apply", str(patch)], cwd=tmp, check=True)
+            code = (dest / "BraxChampionsExplorer.cs").read_text()
+            self.assertIn("BraxChampionsPojazdyMiasta.Generate(rig.transform);", code)
+            self.assertIn("objects.Count >= 16", code)
+            self.assertIn("Instantiate(mesh)", code)
+            self.assertIn("DestroyImmediate(copy)", code)
+            self.assertIn("finally { ClearBatch(); }", code)
+            self.assertIn("owners[id] = -1", code)
+            self.assertIn("hits[n] >= 4", code)
+            self.assertIn("Physics.queriesHitBackfaces = backfaces", code)
+            grass = (dest / "BraxChampionsTrawa3DBuild.cs").read_text()
+            self.assertIn("mesh.GetVertices(v)", grass)
+            self.assertIn("mesh.GetTriangles(t[i], i)", grass)
+            build = (dest / "BraxChampionsBuild.cs").read_text()
+            for stage in ("ReportA", "ReportB"):
+                self.assertIn(f"SaveStep(report, {stage})", build)
+                self.assertIn(f"ResumeStep(report, {stage})", build)
+            self.assertIn("saved.unity != Application.unityVersion", build)
+
+    def test_phase_transition_rejects_wrong_game_or_stage(self):
+        checks = re.findall(r"<<'PY_STEP'\n(.*?)\n          PY_STEP", WF, re.S)
+        self.assertEqual(len(checks), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "unity-city").mkdir()
+            for check, stage in zip(checks, ("2a", "2b")):
+                report = Path(tmp) / "unity-city" / f"mistrzowie-{stage}.json"
+                for sha, status, ok in [("game", report.name, True), ("wrong", report.name, False),
+                                        ("game", "wrong", False)]:
+                    report.write_text(json.dumps(dict(sourceCommit=sha, status=status)))
+                    result = subprocess.run([sys.executable, "-c", textwrap.dedent(check)], cwd=tmp,
+                                            env=dict(os.environ, SOURCE_SHA="game"), capture_output=True)
+                    self.assertEqual(result.returncode == 0, ok, result.stderr)
+
+    def test_continuation_requires_verified_world_and_import(self):
+        saved = next(line for line in WF.splitlines() if "full_world_saved:" in line)
+        for step in ("verify_world", "world_save", "library_store"):
+            self.assertIn("steps." + step + ".outcome == 'success'", saved)
+        follow = WF[WF.index("  finish-apk:"):WF.index("  package-exported-android:")]
+        for check in ("github.actor != 'github-actions[bot]'", "inputs.commit == github.sha",
+                      "full_world_saved == 'true'", "github.run_attempt == '1'", "[mm:finish-apk-108]"):
+            self.assertIn(check, follow)
+        self.assertEqual(follow.count("gh workflow run "), 1)
 
 
 if __name__ == "__main__":

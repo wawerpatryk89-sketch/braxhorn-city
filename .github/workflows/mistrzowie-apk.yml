@@ -112,6 +112,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     outputs:
+      full_world_saved: ${{ steps.world_restore.outputs.czesc1_gotowa == 'true' && steps.verify_world.outcome == 'success' && steps.etap.outputs.etap1 == 'true' && steps.world_save.outcome == 'success' && steps.library_store.outcome == 'success' }}
       gradle_checkpoint: ${{ steps.gradle_pack.outputs.name }}
       gradle_uploaded: ${{ steps.gradle_upload.outputs.artifact-id }}
       gradle_source: ${{ steps.source.outputs.sha }}
@@ -194,10 +195,12 @@ jobs:
               d = json.loads(subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/commits/' + c], text=True))
               pliki = [f['filename'] for f in d.get('files', [])]
               ok = bool(pliki) and len(pliki) < 300 and all(
+                  f == 'unity-tools/mistrzowie/ci_czesc2.patch' or
                   f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
               return ok, [x['sha'] for x in d.get('parents', [])]
           gra = sha
-          if stage == 'apk' and not selected and selected != recovery_sha:
+          # Pin the dispatch to the workflow SHA, but keep the data key of the actual game.
+          if stage == 'apk' and selected in ('', sha) and selected != recovery_sha:
               for _ in range(20):
                   ok, rodzice = tylko_workflow(gra)
                   if not ok or len(rodzice) != 1:
@@ -649,6 +652,19 @@ jobs:
               if s.count(stare) != 1:
                   raise SystemExit('BRAX_RESTORE_STREAM_SOURCE_MISMATCH')
               s = s.replace(stare, nowe)
+          # Keep the immutable part-1 archive and its manifest. Publish a finished world under
+          # its own name only after verification. A failed part 2 can never displace part 1.
+          anchor = 'name="mistrzowie-world-$key"'
+          cleanup = next(line for line in s.splitlines() if line.startswith('    for a in $old;'))
+          if s.count(anchor) != 1:
+              raise SystemExit('BRAX_WORLD_STORE_NAME_MISMATCH')
+          s = s.replace(anchor, anchor + """
+          if [[ "$mode" == save && -f "$project/mistrzowie-swiat-gotowy.txt" ]]; then
+            name="$name-full"
+          elif [[ "$mode" == restore ]]; then
+            assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' || true)
+            if grep -Fxq "$name-full.sha256" <<< "$assets"; then name="$name-full"; fi
+          fi""").replace(cleanup, '    # keep previous known-good parts and the part-1 manifest')
           # (a partial world whose archive has no ProjectSettings: find's error ended the restore under pipefail)
           stare2 = '(cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort)'
           nowe2 = '(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)'
@@ -678,11 +694,23 @@ jobs:
             test "$(cat unity-city/mistrzowie-swiat-gotowy.txt)" = "$SOURCE_SHA"
             echo 'restored=true' >> "$GITHUB_OUTPUT"
           fi
+          # Archives from earlier runs may also contain their temporary Editor edits
+          # (e.g. the no-vehicles experiment in #106). Only source-controlled scripts win.
+          for f in Build Explorer Trawa3DBuild Postep Zasoby; do
+            p="unity-city/Assets/Editor/Mistrzowie/BraxChampions$f.cs"
+            git show "$SOURCE_SHA:$p" > "$p"
+          done
+          grep -Fq 'BraxChampionsPojazdyMiasta.Generate(rig.transform);' unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
           df -h /
       - name: Reject failed world restore instead of using a partially overlaid project
         if: ${{ steps.world_restore.outcome == 'failure' }}
         run: |
           echo '::error::BRAX_WORLD_RESTORE_FAILED - restore did not complete; do not start Unity on a partially restored world.'
+          exit 1
+      - name: Wymagaj zgodnego zapisu po awarii 108
+        if: ${{ inputs.etap == 'apk' && steps.source.outputs.sha == '988aff0c67a3bf4872e35e001aa17973f4a71701' && steps.world_restore.outputs.restored != 'true' && (github.actor == 'github-actions[bot]' || steps.world_restore.outputs.czesc1_gotowa != 'true') }}
+        run: |
+          echo "::error::BRAX_108_WORLD_UNAVAILABLE Nie udało się odtworzyć wymaganego zapisu. Nie uruchamiam generowania miasta od początku."
           exit 1
       - name: Require exact saved world for the #79 retry (no city regeneration)
         if: ${{ inputs.etap == 'apk' && steps.source.outputs.sha == 'b5cba542ba325f4888335fbe044e9bc3a8675663' && steps.world_restore.outputs.restored != 'true' }}
@@ -770,6 +798,10 @@ jobs:
             fi
             echo "BRAX_STAGE2_LIBRARY_KEPT free_bytes=$avail"
             du -sh unity-city/Library unity-city/Assets
+          elif [ '${{ steps.world_restore.outputs.czesc1_gotowa }}' = true ] && [ "$LIBRARY_OUTCOME" = success ] &&
+               [ -s unity-city/Library/SourceAssetDB ] && [ -s unity-city/Library/ArtifactDB ] &&
+               [ -d unity-city/Library/Artifacts ] && [ "$avail" -ge "$((38*gib))" ]; then
+            echo "BRAX_PART2_LIBRARY_KEPT free_bytes=$avail"
           elif [ "$avail" -lt "$((85*gib))" ] && [ -d unity-city/Library ]; then
             # Existing full-world generation policy; never applies to stage 2.
             rm -rf unity-city/Library
@@ -820,107 +852,21 @@ jobs:
           print('BRAX_BEZ_AUT_SLUZB patch: wywołanie aut służb wyjęte (tylko kopia robocza tego przebiegu)')
           PY_AUTA
           echo '::notice title=PRÓBA BEZ AUT SŁUŻB::W tym przebiegu nie ma policji, karetek, busa i taksówki (kod gry bez zmian).'
-      # 11.12.2026 (build 106, the trial without the service vehicles: the vehicles were innocent - part 2 went past them in
-      # 2 min; then the sun-shadows pass gave 16 099 big renderers a temporary mesh collider AT ONCE, Unity went from 14 GB to
-      # 15 GB + 23 GB of swap and was killed, exit 137, 8 min later): in the runner's copy the pass runs tile by tile (200 m) -
-      # only the big renderers over a tile's points are cooked, tested against and freed. The rays go straight up, so every
-      # renderer gets the very same answer. The game's commit and the saved world's key are unchanged; nothing is committed.
-      - name: Cienie słońca kafelkami (mniej pamięci, kopia robocza)
-        if: ${{ inputs.etap == 'apk' }}
+      # Run the versioned editor-only patch on the runner copy. The pinned game and
+      # part 1 are unchanged. A complete world goes straight through the Gradle exporter.
+      - name: Cienie słońca i trawa w osobnych procesach Unity
+        if: ${{ inputs.etap == 'apk' && steps.world_restore.outputs.restored != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cat > "$RUNNER_TEMP/sun_tiles.cs" <<'CS_SUN'
-                  var all = All<MeshRenderer>(scene);
-                  // BRAX_SUN_SHADOWS_TILES (11.12.2026, build 106: the 16 099 temporary mesh colliders cooked at once took Unity from 14 GB
-                  // to 15 GB + 23 GB of swap and the machine killed it, exit 137): the same test, tile by tile - for each tile only the big
-                  // renderers over its rays' points get a collider, are tested against, and are freed before the next tile. The rays go
-                  // straight up, so a tile needs nothing else: every renderer gets the very same answer as before.
-                  var duze = new List<MeshRenderer>();
-                  foreach (var r in all)
-                  {
-                      if (!r.gameObject.activeInHierarchy || r.GetComponent<Collider>()) continue;
-                      var size = r.bounds.size; if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < 6f * K) continue;
-                      var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || mf.sharedMesh.vertexCount < 3) continue;
-                      duze.Add(r);
-                  }
-                  bool backfaces = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true;
-                  int moved = 0, open = 0, casters = 0, covered = 0, testColliders = 0, tiles = 0; var seen = new HashSet<Material>();
-                  var punkty = new[] { (0f, 0f), (-.25f, -.25f), (.25f, -.25f), (-.25f, .25f), (.25f, .25f) };
-                  var badane = new List<MeshRenderer>(); var nieprzezroczyste = new Dictionary<MeshRenderer, bool>(); var nad = new Dictionary<MeshRenderer, int>();
-                  var kafle = new Dictionary<long, List<MeshRenderer>>(); float bok = 200f * K;
-                  foreach (var r in all)
-                  {
-                      bool region = false, opaque = true;
-                      foreach (var m in r.sharedMaterials)
-                      {
-                          if (!m) continue;
-                          if (m.shader == from && seen.Add(m)) { int queue = m.renderQueue; m.shader = to; m.renderQueue = queue; EditorUtility.SetDirty(m); moved++; }
-                          region |= m.shader == to; opaque &= m.renderQueue < 3000;
-                      }
-                      if (!region) continue;
-                      badane.Add(r); nieprzezroczyste[r] = opaque;
-                      if (!r.gameObject.activeInHierarchy) continue;
-                      var c = r.bounds.center; long klucz = ((long)Mathf.FloorToInt(c.x / bok) << 32) ^ (uint)Mathf.FloorToInt(c.z / bok);
-                      if (!kafle.TryGetValue(klucz, out var lista)) kafle[klucz] = lista = new List<MeshRenderer>();
-                      lista.Add(r);
-                  }
-                  try
-                  {
-                      foreach (var kafel in kafle.Values)
-                      {
-                          float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
-                          foreach (var r in kafel)
-                          {
-                              var b = r.bounds;
-                              x0 = Mathf.Min(x0, b.center.x - .25f * b.size.x); x1 = Mathf.Max(x1, b.center.x + .25f * b.size.x);
-                              z0 = Mathf.Min(z0, b.center.z - .25f * b.size.z); z1 = Mathf.Max(z1, b.center.z + .25f * b.size.z);
-                          }
-                          var temp = new List<MeshCollider>();
-                          try
-                          {
-                              foreach (var d in duze)
-                              {
-                                  var b = d.bounds; if (b.max.x < x0 || b.min.x > x1 || b.max.z < z0 || b.min.z > z1) continue;
-                                  var mc = d.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = d.GetComponent<MeshFilter>().sharedMesh; temp.Add(mc);
-                              }
-                              Physics.SyncTransforms(); testColliders += temp.Count; tiles++;
-                              foreach (var r in kafel)
-                              {
-                                  var b = r.bounds; int over = 0;
-                                  foreach (var (dx, dz) in punkty)
-                                      if (Physics.Raycast(new Vector3(b.center.x + dx * b.size.x, b.max.y + .05f, b.center.z + dz * b.size.z), Vector3.up, 150f * K, ~0, QueryTriggerInteraction.Ignore)) over++;
-                                  nad[r] = over;
-                              }
-                          }
-                          finally { foreach (var mc in temp) if (mc) UnityEngine.Object.DestroyImmediate(mc); Physics.SyncTransforms(); }
-                      }
-                      foreach (var r in badane)
-                      {
-                          var b = r.bounds; bool opaque = nieprzezroczyste[r];
-                          bool roofed = !r.gameObject.activeInHierarchy || (nad.TryGetValue(r, out int o) && o >= 4);  // streamed floors and rooms are interiors
-                          if (roofed || !opaque) { r.receiveShadows = false; r.shadowCastingMode = ShadowCastingMode.Off; covered++; continue; }
-                          r.receiveShadows = true; open++;
-                          bool flat = b.size.y < .5f * K;
-                          r.shadowCastingMode = flat ? ShadowCastingMode.Off : ShadowCastingMode.On; if (!flat) casters++;
-                      }
-                  }
-                  finally { Physics.queriesHitBackfaces = backfaces; Physics.SyncTransforms(); }
-                  Debug.Log("A1_SUN_SHADOWS shader=" + ShadowShader + " materials=" + moved + " open=" + open + " casters=" + casters + " underRoofOrGlass=" + covered + " testColliders=" + testColliders + " tiles=" + tiles + " (BRAX_SUN_SHADOWS_TILES)");
-          CS_SUN
-          python3 - <<'PY_SUN'
-          import os
-          from pathlib import Path
-          p = Path('unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs')
-          s = p.read_text(encoding='utf-8')
-          if 'BRAX_SUN_SHADOWS_TILES' in s:
-              print('BRAX_SUN_SHADOWS_TILES już w kodzie'); raise SystemExit(0)
-          poczatek = '        var all = All<MeshRenderer>(scene);\n        var temp = new List<MeshCollider>();'
-          if s.count(poczatek) != 1 or s.count('        Debug.Log("A1_SUN_SHADOWS shader="') != 1:
-              raise SystemExit('BRAX_SUN_SHADOWS_TILES_SOURCE_MISMATCH')
-          a = s.index(poczatek); b = s.index('        Debug.Log("A1_SUN_SHADOWS shader="'); b = s.index('\n', b) + 1
-          nowy = Path(os.environ['RUNNER_TEMP'], 'sun_tiles.cs').read_text(encoding='utf-8')
-          p.write_text(s[:a] + nowy + s[b:], encoding='utf-8')
-          print('BRAX_SUN_SHADOWS_TILES patch: cienie słońca kafelkami (tylko kopia robocza tego przebiegu)')
-          PY_SUN
+          set -euo pipefail
+          file=unity-tools/mistrzowie/ci_czesc2.patch
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ci_czesc2.patch"
+          (cd "$RUNNER_TEMP" && echo '2b63e2031c461e5a9b11f5f71d2ae4d971804f4e3996066ce13541e30f5f1fd3  ci_czesc2.patch' | sha256sum -c -)
+          git apply --check "$RUNNER_TEMP/ci_czesc2.patch"
+          git apply "$RUNNER_TEMP/ci_czesc2.patch"
+          python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
+          echo 'BRAX_PART2_PATCH_OK 2A = cienie, 2B = trawa, 2C = obszary'
       - name: Termin kroku Unity i reguła etapów (etap 1 kończy się czysto po zbudowaniu świata)
         id: termin
         env:
@@ -931,6 +877,10 @@ jobs:
           RESZTA_MIN: 140
         run: |
           teraz=$(date +%s)
+          # The Android export for a completed city needs its own fresh runner and disk.
+          if [ '${{ steps.world_restore.outputs.czesc1_gotowa }}' = true ]; then
+            RESZTA_MIN=360
+          fi
           # #79: restore succeeded but redundant standalone import consumed 155 minutes.
           # For the exact recovered world, reserve 20 minutes for delivery/cleanup.
           if [ "${WORLD_RESTORED:-}" = true ]; then
@@ -989,7 +939,7 @@ jobs:
           if [ -n "$ids" ]; then echo "BRAX_KONTENER stop: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAX_KONTENER none running"; fi
       - name: Start resource diagnostics before Unity
         id: resource_watch
-        if: ${{ steps.world_restore.outputs.restored == 'true' }}
+        if: ${{ inputs.etap == 'apk' }}
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/brax-build-diagnostics"
@@ -1126,9 +1076,92 @@ jobs:
           df -h /
           bash unity-tools/mistrzowie/world_store.sh save unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
           echo "### Część 1 zapisana przed częścią 2 (klucz ${{ steps.swiat_klucz.outputs.klucz }}). Jeśli część 2 padnie, następny przebieg tego commitu robi tylko część 2." >> "$GITHUB_STEP_SUMMARY"
-      # Unity 3 of 3: part 1 saved the city through T03 and its process ended; a fresh process opens it and does the rest as
-      # before - Brax and the cars, the grass, the texture compression, the areas, the world saved, then the APK or the end
-      # of stage 1 (BraxChampionsEtapy). Only after part 1 of this commit (its file), so stage 2 and the scene check skip it.
+      # Share the original job deadline between all three processes. A marker must be
+      # committed after each saved scene before the next process can use it.
+      - name: Czas Unity na część 2A
+        id: czas_2a
+        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        run: |
+          koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
+          echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2A: $m min do końca kroków Unity"
+      - name: Unity 6 - część 2A - Brax, pojazdy, cienie, zapis sceny
+        id: unity_build_2a
+        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        timeout-minutes: ${{ fromJSON(steps.czas_2a.outputs.min) }}
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: ${{ inputs.etap == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (inputs.kontrola_tras == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxCienie
+          dockerMemoryLimit: 22g
+      - name: Sprawdź zapis fazy 2A
+        if: ${{ steps.unity_build_2a.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          test -s unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity
+          test -s unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity.meta
+          python3 - <<'PY_STEP'
+          import json, os, pathlib
+          p = pathlib.Path('unity-city/mistrzowie-2a.json')
+          report = json.loads(p.read_text())
+          if report['sourceCommit'] != os.environ['SOURCE_SHA'] or report['status'] != p.name:
+              raise SystemExit("BRAX_PART2_CHECKPOINT_INVALID")
+          print("BRAX_PART2_CHECKPOINT_OK", p.name, report['sourceCommit'])
+          PY_STEP
+          df -h /
+          free -h
+      - name: Czas Unity na część 2B
+        id: czas_2b
+        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        run: |
+          koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
+          echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2B: $m min do końca kroków Unity"
+      - name: Unity 6 - część 2B - trawa 3D i ponowny zapis sceny
+        id: unity_build_2b
+        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        timeout-minutes: ${{ fromJSON(steps.czas_2b.outputs.min) }}
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: ${{ inputs.etap == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (inputs.kontrola_tras == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa
+          dockerMemoryLimit: 22g
+      - name: Sprawdź zapis fazy 2B
+        if: ${{ steps.unity_build_2b.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          test -s unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity
+          test -s unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity.meta
+          python3 - <<'PY_STEP'
+          import json, os, pathlib
+          p = pathlib.Path('unity-city/mistrzowie-2b.json')
+          report = json.loads(p.read_text())
+          if report['sourceCommit'] != os.environ['SOURCE_SHA'] or report['status'] != p.name:
+              raise SystemExit("BRAX_PART2_CHECKPOINT_INVALID")
+          print("BRAX_PART2_CHECKPOINT_OK", p.name, report['sourceCommit'])
+          PY_STEP
+          df -h /
+          free -h
       - name: Czas Unity na część 2
         id: czas_2
         if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
@@ -1155,8 +1188,14 @@ jobs:
           allowDirtyBuild: true
           customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2
           dockerMemoryLimit: 22g
+      - name: Sprawdź kompletność świata przed archiwizacją
+        id: verify_world
+        if: ${{ steps.unity_build_2.outcome == 'success' }}
+        run: |
+          test "$(cat unity-city/mistrzowie-swiat-gotowy.txt)" = "$SOURCE_SHA"
+          test -s unity-city/mistrzowie-swiat-pbr-expected.txt
       - name: Zatrzymaj kontener Unity po przerwanym kroku (żeby nie pisał do Library i świata w czasie zapisu)
-        if: ${{ always() && (steps.unity_build.outcome != 'success' || (steps.unity_build_2.outcome != 'success' && steps.unity_build_2.outcome != 'skipped')) }}
+        if: ${{ always() && (steps.unity_build.outcome != 'success' || steps.unity_build_2a.outcome == 'failure' || steps.unity_build_2b.outcome == 'failure' || (steps.unity_build_2.outcome != 'success' && steps.unity_build_2.outcome != 'skipped')) }}
         run: |
           ids=$(docker ps -q || true)
           # gently first (SIGTERM, 45 s to close the import database), only then docker kill
@@ -1203,13 +1242,18 @@ jobs:
       # ran out of the step's time (owner: "zapis świata, także po przerwaniu"). Before the import memory and the photos.
       - name: Zapisz zbudowany świat (zaszyfrowany, magazyn mistrzowie-world-cache)
         id: world_save
-        if: ${{ always() && !cancelled() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && (hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '') && hashFiles('build/Android/braxhorn-mistrzowie.gotowe') == '' }}
+        if: ${{ always() && !cancelled() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && (steps.verify_world.outcome == 'success' || (steps.world_restore.outputs.czesc1_gotowa != 'true' && steps.world_save_1.outcome != 'success' && steps.unity_build_2a.outcome == 'skipped')) && (hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '') && hashFiles('build/Android/braxhorn-mistrzowie.gotowe') == '' }}
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
           WORLD_START: ${{ runner.temp }}/mistrzowie-start.marker
           WORLD_BEFORE: ${{ runner.temp }}/mistrzowie-przed.txt
         run: |
+          # The Unity processes have stopped. Leave the primary swap alone and free
+          # only our temporary reserve when the archive would otherwise run out of disk.
+          if [ -f /swapfile-mistrzowie-reserve ] && [ "$(df --output=avail -B1 / | tail -1)" -lt "$((44*1024*1024*1024))" ]; then
+            if sudo swapoff /swapfile-mistrzowie-reserve; then sudo rm -- /swapfile-mistrzowie-reserve; fi
+          fi
           # 10.12 16:55: a partial world has no mistrzowie-swiat-gotowy.txt - chown on the missing file failed this step
           # before the save (a part 2 cut off would have saved nothing); only the files that exist
           for f in unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-czesc-1.json unity-city/mistrzowie-postep.json; do
@@ -1364,7 +1408,7 @@ jobs:
       - name: Save Champions import memory (durable encrypted release storage, before the photos)
         id: library_store
         # The shared production cache must never be overwritten by a scene-only or partially generated test run.
-        if: always() && !cancelled() && inputs.etap == 'apk' && steps.gradle_mode.outputs.enabled != 'true' && (steps.unity_build.outcome == 'success' || steps.unity_build.outcome == 'failure') && hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != ''
+        if: always() && !cancelled() && inputs.etap == 'apk' && steps.gradle_mode.outputs.enabled != 'true' && (steps.verify_world.outcome == 'success' || steps.world_restore.outputs.restored == 'true') && hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != ''
         continue-on-error: true
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1373,6 +1417,22 @@ jobs:
           test -d unity-city/Library
           sudo chown -R "$(id -u):$(id -g)" unity-city/Library
           df -h /
+          # Stream the encrypted cache into parts. No second archive-sized disk allocation.
+          python3 - <<'PY_LIBRARY'
+          from pathlib import Path
+          p = Path('unity-tools/mistrzowie/library_store.sh')
+          src = p.read_text()
+          start = src.index('    bash "$here/library_cache.sh" save')
+          end = src.index('    (cd "$work" && { echo "# profile', start)
+          src = src[:start] + r"""    run="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
+              (cd "$project"; find Assets -type f -name '*.meta' ! -path 'Assets/PlayableGenerated/*' -print0; printf 'Library\0') > "$work/files"
+              tar -C "$project" --exclude=Library/Bee --exclude=Library/Il2cppBuildCache -cf - --null -T "$work/files" |
+                zstd -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ |
+                split -b "${LIBRARY_PART_SIZE:-1900m}" -d -a 2 - "$work/champions-library-$run.part"
+          """ + src[end:]
+          cleanup = next(line for line in src.splitlines() if line.startswith('    for a in $old;'))
+          p.write_text(src.replace(cleanup, '    # retain previous import parts'))
+          PY_LIBRARY
           bash unity-tools/mistrzowie/library_store.sh save unity-city "${{ steps.preflight.outputs.unity }}"
       # All optional geometry/pathing diagnostics follow delivered APK.
       # Their warnings and execution time NEVER delay signed APK delivery.
@@ -1567,6 +1627,33 @@ jobs:
           if 'INTEGRATION_FAIL' in status:
               print('::error::' + status); sys.exit(1)
           PYVERDICT
+  # One continuation for the approved repair of #108. Never rerun failed generation.
+  finish-apk:
+    needs: exploration-apk
+    if: >-
+      ${{ success() && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' &&
+          github.actor != 'github-actions[bot]' && inputs.etap == 'apk' && inputs.commit == github.sha &&
+          !inputs.bez_aut_sluzb && !inputs.zdjecia && !inputs.kontrola_tras && inputs.recovery_run == '' &&
+          github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' &&
+          needs.exploration-apk.outputs.gradle_source == '988aff0c67a3bf4872e35e001aa17973f4a71701' &&
+          needs.exploration-apk.outputs.full_world_saved == 'true' }}
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Jeden przebieg APK z pełnego zapisu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.commit.message')
+          if ! grep -Fxq '[mm:finish-apk-108]' <<< "$message"; then exit 0; fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh workflow run mistrzowie-apk.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f "commit=$GITHUB_SHA" -f etap=apk
+          echo "BRAX_108_APK_DISPATCHED $GITHUB_SHA"
+
   # Independent machine; retry only failed jobs to reuse the saved export.
   package-exported-android:
     needs: exploration-apk

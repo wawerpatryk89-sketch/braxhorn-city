@@ -32,6 +32,8 @@ HORYZONT = (ED / "BraxChampionsHorizon.cs").read_text(encoding="utf-8")
 ZASOBY = (ED / "BraxChampionsZasoby.cs").read_text(encoding="utf-8")
 IMPORT = "Unity 6 - import projektu (osobny proces, jego pamięć oddana przed generowaniem)"
 CZESC1 = "Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania"
+CIENIE = "Unity 6 - część 2A"
+TRAWA = "Unity 6 - część 2B"
 CZESC2 = "Unity 6 - część 2 z 2 (osobny proces) - Brax, trawa, kompresja, obszary, zapis świata, APK"
 
 
@@ -51,15 +53,15 @@ def run_block(name):
 class Workflow(unittest.TestCase):
     def test_order(self):
         order = ["Termin kroku Unity i reguła etapów", IMPORT, "Zatrzymaj kontener po przerwanym imporcie",
-                 "Czas Unity na część 1", CZESC1, "Czas Unity na część 2", CZESC2,
+                 "Czas Unity na część 1", CZESC1, "Czas Unity na część 2", CIENIE, "Sprawdź zapis fazy 2A", TRAWA, "Sprawdź zapis fazy 2B", CZESC2,
                  "Zatrzymaj kontener Unity po przerwanym kroku", "Etap 1 z 2 - świat zbudowany i zapisywany",
                  "Zapisz zbudowany świat", "Save Champions import memory"]
         pos = [WF.index("      - name: " + n) for n in order]
         self.assertEqual(pos, sorted(pos))
-        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 5)  # + photos, updates
+        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 7)  # + shadows, grass, photos, updates
 
-    def test_the_three_unity_steps_are_the_same_unity(self):
-        steps = [step(IMPORT), step(CZESC1), step(CZESC2)]
+    def test_the_unity_steps_are_the_same_unity(self):
+        steps = [step(IMPORT), step(CZESC1), step(CZESC2), step(CIENIE), step(TRAWA)]
         for s in steps:
             for t in ("projectPath: unity-city", "unityVersion: ${{ steps.preflight.outputs.unity }}",
                       "customImage: ${{ steps.preflight.outputs.androidImage }}", "targetPlatform: Android",
@@ -83,6 +85,10 @@ class Workflow(unittest.TestCase):
         # part 2 only after part 1 of this commit (stage 2 and the scene check never write it)
         # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): ... and never when the saved world of this commit was restored
         warunek = "if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}"
+        for name, flag in [(CIENIE, "-braxCienie"), (TRAWA, "-braxTrawa")]:
+            self.assertIn("-braxCzesc 2 " + flag, step(name))
+            self.assertIn(warunek, step(name))
+            self.assertNotIn("continue-on-error", step(name))
         self.assertIn(warunek, c2)
         self.assertIn(warunek, step("Czas Unity na część 2"))
         self.assertIn('public const string Czesc1Plik="mistrzowie-czesc-1.json";', BUILD)
