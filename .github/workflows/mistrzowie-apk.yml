@@ -93,6 +93,10 @@ on:
         description: 'Po manualnym etap=sceny zapisz audit JSON/MD do repo (zero APK)'
         type: boolean
         default: false
+      bez_aut_sluzb:
+        description: 'Próba 11.12: bez aut służb miasta (policja, karetki, bus, taksówka) - tylko w tym przebiegu, kod gry bez zmian'
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: read
@@ -772,6 +776,26 @@ jobs:
           print('BRAX_SPLIT_EXPORT_PATCH_VERIFIED')
           PY_SPLIT
           echo 'enabled=true' >> "$GITHUB_OUTPUT"
+      # 11.12.2026 02:23 (owner "Rób"; no paid machine: "Nie będę płacił za niepewną pracę"): every build with the city's
+      # service vehicles (BraxChampionsPojazdyMiasta, 10.12 01:35) lost its machine in part 2 - 97, 99, 100, 102 (99 and
+      # 102 with the log ending inside the vehicles); the last APK (95) had none. A trial: for THIS run only the vehicles'
+      # call is taken out of the scene generator, in the runner's copy, after the world was restored - the game's commit
+      # and the saved world's key are unchanged (as the split export's patch above). Nothing is committed.
+      - name: Próba bez aut służb (tylko ten przebieg, kopia robocza)
+        if: ${{ inputs.bez_aut_sluzb == true && inputs.etap == 'apk' }}
+        run: |
+          python3 - <<'PY_AUTA'
+          from pathlib import Path
+          p = Path('unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs')
+          s = p.read_text(encoding='utf-8')
+          stare = 'BraxChampionsPojazdyMiasta.Generate(rig.transform);'
+          if s.count(stare) != 1:
+              raise SystemExit('BRAX_BEZ_AUT_SLUZB_SOURCE_MISMATCH')
+          s = s.replace(stare, 'UnityEngine.Debug.LogWarning("BRAX_BEZ_AUT_SLUZB próba 11.12: auta służb pominięte w tym przebiegu");')
+          p.write_text(s, encoding='utf-8')
+          print('BRAX_BEZ_AUT_SLUZB patch: wywołanie aut służb wyjęte (tylko kopia robocza tego przebiegu)')
+          PY_AUTA
+          echo '::notice title=PRÓBA BEZ AUT SŁUŻB::W tym przebiegu nie ma policji, karetek, busa i taksówki (kod gry bez zmian).'
       - name: Termin kroku Unity i reguła etapów (etap 1 kończy się czysto po zbudowaniu świata)
         id: termin
         env:

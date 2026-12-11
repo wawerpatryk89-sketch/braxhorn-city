@@ -66,6 +66,16 @@ class SwiatCzesciowy(unittest.TestCase):
         i = WF.index("id: world_save_1"); krok = WF[i:WF.index("- name:", i)]
         self.assertNotIn("czesciowy", krok)                                # a resumed part 1 saves its progress too
 
+    def test_proba_bez_aut_sluzb(self):
+        # owner 11.12 02:23 "Rób": the service vehicles out for one run, in the runner's copy, after the world's restore
+        i = WF.index("- name: Próba bez aut służb"); j = WF.index("- name: Termin kroku Unity i reguła etapów")
+        self.assertLess(WF.index("id: world_restore"), i); self.assertLess(i, j)
+        krok = WF[i:j]
+        self.assertIn("if: ${{ inputs.bez_aut_sluzb == true && inputs.etap == 'apk' }}", krok)
+        self.assertIn("stare = 'BraxChampionsPojazdyMiasta.Generate(rig.transform);'", krok)
+        self.assertIn("raise SystemExit('BRAX_BEZ_AUT_SLUZB_SOURCE_MISMATCH')", krok)
+        self.assertIn("default: false", WF[WF.index("bez_aut_sluzb:"):WF.index("permissions:")])
+
 
 if __name__ == "__main__":
     unittest.main()
