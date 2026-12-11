@@ -155,6 +155,9 @@ public static class BraxPostep
 
     // Zapisy po oprawach nie mogą drugi raz tworzyć miasta, wyposażenia ani świateł.
     public const string PoOprawach = "R1: po oprawach, przed siatkami";
+    public const string PoWejsciuNova = "R1: gotowe wejście NOVA";
+    public const string PoSiatkach = "R1: gotowe siatki przed zapisem obszarów";
+
     public static bool OddzielSiatki()
     {
         if (!aktywny || Pomin(PoOprawach)) return false;
@@ -179,7 +182,7 @@ public static class BraxPostep
                 Zatrzymano = true;
                 Debug.Log("BRAXHORN_POSTEP ETAP " + przebieg + " zapisany: " + krok);
             }
-            else Debug.LogWarning("BRAXHORN_POSTEP bez nowej migawki, kontynuacja w tym samym procesie: " + krok);
+            else throw new InvalidOperationException("BRAXHORN_POSTEP brak zapisu na granicy etapu: " + krok);
             return;
         }
         if ((DateTime.UtcNow - ostatniZapis).TotalMinutes >= ZapisCoMin) Zapisz("co " + ZapisCoMin + " min, po „" + krok + "”");

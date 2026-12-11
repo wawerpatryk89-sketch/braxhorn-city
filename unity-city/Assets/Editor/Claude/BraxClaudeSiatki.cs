@@ -16,13 +16,18 @@ using UnityEngine.SceneManagement;
 // Kolizje: PlayerSettings.bakeCollisionMeshes — dane kolizji liczone przy buildzie, nie przy wczytywaniu sceny.
 public static class BraxClaudeSiatki
 {
-    public static void Apply(Scene scene, string label)
+    public static void WykonczWejscie(Scene scene, string label)
     {
         // MIASTO R1: ostatnie wykończenie wejścia NOVA, po wszystkich kontrolach
         // kolizji z BraxGymBuild; musi poprzedzać odebranie odczytu siatkom.
         if (label == "miasto")
             try { BraxNovaEntranceFinish.Apply(scene); }
             catch (System.Exception e) { Debug.LogWarning("DO POPRAWKI: BRAXHORN_NOVA_ENTRANCE: " + e); }
+    }
+
+    public static void Apply(Scene scene, string label, bool wejscieGotowe = false)
+    {
+        if (!wejscieGotowe) WykonczWejscie(scene, label);
         var keep = new HashSet<Mesh>();
         var roots = scene.GetRootGameObjects();
         foreach (var root in roots)

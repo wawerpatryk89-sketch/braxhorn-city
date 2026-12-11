@@ -33,10 +33,10 @@ class Etapy(unittest.TestCase):
     def test_granice_i_zapis(self):
         kod = (R/'BraxRegion.cs').read_text(encoding='utf-8')
         granice = [x.strip() for x in kod.splitlines() if x.strip().startswith('Step(') and x.endswith(', true);')]
-        self.assertEqual(len(granice), 3, granice)
-        self.assertIn('BraxBydgoszcz.Apply', granice[0])
-        self.assertIn('BraxBydgoszcz.Rynek', granice[1])
-        self.assertIn('Slim(root)', granice[2])
+        oczekiwane = ['BraxRegionVegetation.Apply', 'BraxMiastoDworzec.Apply', 'BraxBydgoszcz.Apply', 'BraxBydgoszcz.Rynek', 'Slim(root)']
+        self.assertEqual(len(granice), len(oczekiwane))
+        for granica, krok in zip(granice, oczekiwane):
+            self.assertIn(krok, granica)
         step = kod[kod.index('static void Step('):]
         self.assertLess(step.index('BraxPostep.Pomin(name)'), step.index('action();'))
         self.assertLess(step.index('action();'), step.index('BraxPostep.PoKroku(name, koniecEtapu)'))

@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "unity-tools" / "claude"))
+import etap_r1
 import postep_miasta as pm  # noqa: E402
 import android_build_cache as abc  # noqa: E402
 
@@ -38,6 +39,26 @@ def zrob_postep(projekt, klucz=KLUCZ, zapis=3, scena=True, stat=True, meta=True)
 
 
 class Sprawdz(unittest.TestCase):
+    def test_przejscie_na_nowy_runner_wymaga_postepu(self):
+        with tempfile.TemporaryDirectory() as d:
+            projekt = Path(d)
+            zrob_postep(projekt)
+            znacznik = projekt / "numer-postepu.txt"
+            znacznik.write_text("3")
+            self.assertEqual(etap_r1.nastepny(projekt, KLUCZ, "2:1", "3", znacznik), "3:2")
+            etap_r1.wznow(projekt, KLUCZ, "3:2", False)
+            for start in ("3:2", "2:2", "swiat"):
+                with self.subTest(start=start), self.assertRaises(ValueError):
+                    etap_r1.nastepny(projekt, KLUCZ, start, "3", znacznik)
+            with self.assertRaises(ValueError):
+                etap_r1.nastepny(projekt, KLUCZ, "", "2", znacznik)
+            with self.assertRaises(ValueError):
+                etap_r1.wznow(projekt, KLUCZ, "4:2", False)
+            with self.assertRaises(ValueError):
+                etap_r1.wznow(projekt, "inny-klucz", "3:2", False)
+            with self.assertRaises((OSError, ValueError)):
+                etap_r1.wznow(projekt, KLUCZ, "swiat", False)
+
     def test_kompletny(self):
         with tempfile.TemporaryDirectory() as d:
             zrob_postep(Path(d))

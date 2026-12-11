@@ -14,6 +14,14 @@ name: Miasto R1 — APK Unity 6 (bez długiego testu wstępnego)
         description: 'Pamiec podreczna wygenerowanego rejonu (odznacz = wymus pelne generowanie)'
         type: boolean
         default: true
+      zrodlo:
+        description: 'SHA przypięty do kontynuacji R1'
+        type: string
+        required: false
+      wznow:
+        description: 'Etap wymagany przez poprzedni runner R1 (ustawiany automatycznie)'
+        type: string
+        required: false
 permissions:
   contents: read
   actions: read
@@ -440,6 +448,9 @@ jobs:
     needs: [source-imports, cc0-assets]
 
   android-apk:
+    outputs:
+      nastepny: ${{ steps.etap_r1.outputs.nastepny }}
+      eksport: ${{ steps.gradle_upload.outputs.artifact-id }}
     permissions:
       contents: write
       actions: read
@@ -481,6 +492,13 @@ jobs:
           '
         persist-credentials: false
         lfs: false
+    - name: Potwierdź źródła kontynuacji R1
+      env:
+        SOURCE_SHA: ${{ inputs.zrodlo }}
+        WZNOW: ${{ inputs.wznow }}
+      run: |
+        test -z "$SOURCE_SHA" || test "$SOURCE_SHA" = "$GITHUB_SHA"
+        test -z "$WZNOW" || test "$SOURCE_SHA" = "$GITHUB_SHA"
     - name: Sprawdz staly podpis i numer aktualizacji PRZED kompilacja
       env:
         KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
@@ -826,6 +844,17 @@ jobs:
         fi
         rm -f "$P"
         du -sh unity-city/Assets/PlayableGenerated 2>/dev/null || true
+    - name: Sprawdź zapis poprzedniego etapu przed uruchomieniem Unity
+      if: steps.rejon.outputs.rejon == 'miasto' && inputs.wznow != ''
+      env:
+        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+        WZNOW: ${{ inputs.wznow }}
+        SWIAT: ${{ steps.world_restore.outputs.restored }}
+      run: |
+        set -euo pipefail
+        python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW" --swiat "$SWIAT"
+        if [ "$SWIAT" = true ]; then WZNOW=swiat; fi
+        printf 'wymagany_etap=%s\n' "$WZNOW" >> unity-city/rejon-ci.txt
     - name: Plik wymiany 10 GB (edytor Unity + kompilacja IL2CPP na 16 GB RAM, exit 137)
       run: |
         df -h / | tail -1
@@ -941,6 +970,7 @@ jobs:
         termin=$(( a < b ? a : b ))
         printf 'termin=%s\nreszta_min=%s\n' "$termin" "$RESZTA_MIN" >> unity-city/rejon-ci.txt
         echo "BRAXHORN_ETAP termin Unity $(date -u -d "@$termin" +%H:%M:%SZ) (za $(( (termin - teraz) / 60 )) min); po generowaniu potrzeba $RESZTA_MIN min na tekstury i APK, inaczej etap 1 konczy sie zapisem"
+        if [ "${{ steps.rejon.outputs.rejon }}" = miasto ]; then echo 'gradle_osobno=tak' >> unity-city/rejon-ci.txt; fi
         grep -v '^klucz=' unity-city/rejon-ci.txt
     # 10.12 (run 48534521833, „Archive's size exceeds the limit of 4GByte” w :unityLibrary:bundleReleaseLocalLintAar):
     # lint Androida przy release pakował dane gry bez kompresji do osobnego archiwum > 4 GB. Poprawka pakowania (lint wyłączony,
@@ -1032,6 +1062,22 @@ jobs:
           echo "::notice::Wysłano i zweryfikowano zapis $wymagany. Można wznowić ten sam kod R1."
         fi
         sudo rm -rf build/postep || true
+    - name: Zaszyfruj gotowy eksport Gradle R1
+      id: gradle_pack
+      if: steps.rejon.outputs.rejon == 'miasto' && steps.unity_android.outcome == 'success' && steps.etap.outputs.postep != 'true' && steps.etap.outputs.etap1 != 'true'
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: bash unity-tools/claude/gradle/eksport_r1.sh pack
+    - name: Zachowaj eksport przed końcem pracy maszyny Unity
+      id: gradle_upload
+      if: steps.gradle_pack.outcome == 'success'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: r1-gradle-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/r1-gradle/
+        compression-level: 0
+        if-no-files-found: error
+        retention-days: 7
     - name: Pamiec RAM i swap w czasie buildu (szczyt i ostatnie pomiary, takze przy awarii)
       if: always()
       run: |
@@ -1080,7 +1126,7 @@ jobs:
         cat unity-city/Assets/PlayableGenerated/ClaudeNova/venues.json || echo 'BRAK raportu drzwi'
         cat unity-city/Assets/PlayableGenerated/ClaudeRegion/region.json || echo 'BRAK raportu regionu'
     - name: Wgraj APK do ukrytego wydania (instalacja na Androidzie)
-      if: always() && !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.postep != 'true'
+      if: steps.rejon.outputs.rejon != 'miasto' && always() && !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.postep != 'true'
       env:
         GH_TOKEN: ${{ github.token }}
         REL: claude-region-preview
@@ -1234,7 +1280,112 @@ jobs:
           echo '::error::Nie potwierdzono zapisu gotowego świata R1 przed etapem APK.'
           exit 1
         fi
+    - name: Wyznacz kolejny etap dopiero po potwierdzeniu zapisu
+      id: etap_r1
+      if: success() && steps.rejon.outputs.rejon == 'miasto'
+      env:
+        POSTEP: ${{ steps.etap.outputs.postep }}
+        WYSLANY_ZAPIS: ${{ steps.postep_save.outputs.wyslany }}
+        SWIAT: ${{ steps.etap.outputs.etap1 }}
+        ZAPIS_SWIATA: ${{ steps.world_save.outcome }}
+        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+        WZNOW: ${{ inputs.wznow }}
+      run: |
+        set -euo pipefail
+        if [ "$POSTEP" = true ]; then
+          python3 unity-tools/updates/etap_r1.py nastepny --klucz "$WORLD_KEY" --start "$WZNOW" --wyslany "$WYSLANY_ZAPIS" >> "$GITHUB_OUTPUT"
+        elif [ "$SWIAT" = true ]; then
+          test "$ZAPIS_SWIATA" = success && test "$WZNOW" != swiat || exit 1
+          echo 'nastepny=swiat' >> "$GITHUB_OUTPUT"
+        fi
     needs: [source-imports, cc0-assets]
+
+  kontynuacja-r1:
+    needs: android-apk
+    if: success() && needs.android-apk.outputs.nastepny != '' && github.ref == 'refs/heads/claude/miasto-opus-20261031'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+    - name: Uruchom kolejny etap tego samego wydania na świeżej maszynie
+      env:
+        GH_TOKEN: ${{ github.token }}
+        WZNOW: ${{ needs.android-apk.outputs.nastepny }}
+      run: |
+        set -euo pipefail
+        test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
+        next=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/claude-region-build.yml/runs" -f branch="$GITHUB_REF_NAME" -f head_sha="$GITHUB_SHA" -f per_page=100 --jq "[.workflow_runs[] | select(.id > $GITHUB_RUN_ID)] | length")
+        if [ "$next" -eq 0 ]; then
+          gh workflow run claude-region-build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f rejon=miasto -f pamiec=true -f zrodlo="$GITHUB_SHA" -f wznow="$WZNOW"
+        fi
+
+  gradle-r1:
+    needs: android-apk
+    if: ${{ !cancelled() && needs.android-apk.outputs.eksport != '' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    permissions:
+      contents: write
+      actions: read
+    env:
+      ANDROID_IMAGE: unityci/editor@sha256:80a6e7bbb82f7fbc9048c9a09c5acf15e9b32971d033c1efc0c934a3f0bfc3fd
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout: unity-tools/claude
+    - name: Miejsce na SDK i eksport Android
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME/ndk" "$ANDROID_HOME/system-images" /usr/local/share/boost
+        df -h /
+    - name: Odczytaj konkretny eksport z zadania Unity
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        artifact-ids: ${{ needs.android-apk.outputs.eksport }}
+        merge-multiple: true
+        path: ${{ runner.temp }}/r1-gradle
+    - name: Sprawdź sumę oraz SHA eksportu
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: bash unity-tools/claude/gradle/eksport_r1.sh restore
+    - name: Zbuduj release na osobnej maszynie bez uruchamiania edytora Unity
+      timeout-minutes: 175
+      run: bash unity-tools/claude/gradle/zbuduj_r1.sh
+    - name: Narzedzie kontroli serializacji gotowego APK miasta
+      run: |
+        python3 -m pip install --disable-pip-version-check UnityPy==1.25.4
+        UDT_ZIP="$RUNNER_TEMP/UnityDataTool-linux-x64.zip"
+        UDT_DIR="$RUNNER_TEMP/unity-data-tool-v2.4.0"
+        curl --fail --location --retry 3 \
+          --output "$UDT_ZIP" \
+          https://github.com/Unity-Technologies/UnityDataTools/releases/download/v2.4.0/UnityDataTool-linux-x64.zip
+        printf '%s  %s\n' '0534036123353a2b69a93e7da9658f319e4056d9cb6ec45926d5449ab65bf22f' "$UDT_ZIP" | sha256sum --check --strict
+        rm -rf "$UDT_DIR"
+        mkdir -p "$UDT_DIR"
+        unzip -q "$UDT_ZIP" -d "$UDT_DIR"
+        chmod +x "$UDT_DIR/UnityDataTool"
+        echo "UNITY_DATA_TOOL=$UDT_DIR/UnityDataTool" >> "$GITHUB_ENV"
+        "$UDT_DIR/UnityDataTool" --version
+    - name: Podpisz i sprawdź pakiet, numer aktualizacji, certyfikat i dane morza
+      env:
+        KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
+        KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: bash unity-tools/claude/gradle/podpisz_r1.sh
+    - name: Udostępnij jeden sprawdzony APK R1
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        gh release upload claude-region-preview build/Android/dostawa/*.apk --repo "$GITHUB_REPOSITORY" --clobber
+        if compgen -G 'build/Android/dostawa/*.txt' >/dev/null; then
+          gh release upload claude-region-preview build/Android/dostawa/*.txt --repo "$GITHUB_REPOSITORY" --clobber
+        fi
+        expected="braxhorn-miastogl-${GITHUB_SHA:0:7}.apk"
+        bytes=$(stat -c %s "build/Android/dostawa/$expected")
+        gh release view claude-region-preview --repo "$GITHUB_REPOSITORY" --json assets | jq -e --arg n "$expected" --argjson b "$bytes" 'any(.assets[]; .name == $n and .size == $b and .state == "uploaded")'
 
   scene-only-unity6:
     # Właściciel 08.11.2026: długie testy scene-only są zabronione w tym workflow.

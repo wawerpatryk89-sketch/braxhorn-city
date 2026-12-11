@@ -97,6 +97,16 @@ public static class BraxGymBuild
         else if(rejon=="miasto")wybrane=new[]{"miastogl"}.Concat(wybrane.Contains("miasto")?new[]{"miasto"}:new string[0]).ToArray();
         // kolejność budowania jak w pliku (pierwszy wariant idzie do pobrania najwcześniej)
         if(wybrane.Length>0){var wszystkie=variants;variants=wybrane.Select(w=>wszystkie.FirstOrDefault(v=>v.tag==w)).Where(v=>v!=null).ToArray();Debug.Log("BRAXHORN_APK wybrane warianty: "+string.Join(", ",variants.Select(v=>v.tag))+" (rejon "+rejon+")");}
+        bool osobnyGradle = rejon == "miasto" && BraxRejonBuildu.EksportGradleR1;
+        if (osobnyGradle)
+        {
+            if (variants.Length != 1 || variants[0].tag != "miastogl")
+                throw new InvalidOperationException("Etap Gradle R1 wymaga pojedynczego wariantu miastogl.");
+            EditorUserBuildSettings.exportAsGoogleAndroidProject = true;
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = "";
+            PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = "";
+        }
         bool useDefault=PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android);
         var apis=PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
         BuildReport last=null,ok=null;var summary=new List<string>();
@@ -112,7 +122,7 @@ public static class BraxGymBuild
             else{PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,useDefault);if(!useDefault)PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,apis);}
             AssetDatabase.SaveAssets();
             var tApk=DateTime.UtcNow;
-            var r=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=v.scenes,target=BuildTarget.Android,locationPathName=Path.Combine(output,"braxhorn-"+v.tag+".apk"),options=BuildOptions.None});
+            var r=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=v.scenes,target=BuildTarget.Android,locationPathName=Path.Combine(output,osobnyGradle?"gradle-export":"braxhorn-"+v.tag+".apk"),options=BuildOptions.None});
             BraxRejonBuildu.Czas("apk_"+v.tag,tApk);
             SizeReport(r);
             try{File.Copy(Path.Combine(Generated,"build-size.txt"),Path.Combine(Generated,"build-size-"+v.tag+".txt"),true);}catch{}
@@ -120,7 +130,9 @@ public static class BraxGymBuild
             Debug.Log("BRAXHORN_APK "+v.tag+" "+r.summary.result+" "+(r.summary.totalSize/(1024*1024))+" MB id="+v.id+(v.gl?" OpenGLES3":" Vulkan+GLES3"));
             last=r;if(r.summary.result==BuildResult.Succeeded)ok=r;
             // Znacznik gotowości: CI wysyła ten APK od razu (strażnik w tle), nie czeka na kolejne warianty (lekcja z 1.11).
-            if(r.summary.result==BuildResult.Succeeded)try{File.WriteAllText(Path.Combine(output,"braxhorn-"+v.tag+".gotowe"),v.tag);}catch{}
+            if (r.summary.result==BuildResult.Succeeded && osobnyGradle)
+                File.WriteAllText(Path.Combine(output,"gradle-export.gotowe"),PlayerSettings.Android.bundleVersionCode.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            else if(r.summary.result==BuildResult.Succeeded)try{File.WriteAllText(Path.Combine(output,"braxhorn-"+v.tag+".gotowe"),v.tag);}catch{}
         }
         PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,useDefault);if(!useDefault)PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,apis);
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android,"com.braxhorn.city");PlayerSettings.productName="Braxhorn City";
@@ -262,11 +274,15 @@ public static class BraxGymBuild
         try{BraxPrywatnaMuzykaImport.ImportujWczesnie();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: wczesny import muzyki: "+e);}
         try{BraxClaudeGlbTekstury.Sprawdz();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola tekstur .glb: "+e);}
         // PAMIĘĆ PODRĘCZNA REJONU: trafienie = sceny i zasoby rejonu z buildu o tym samym kluczu → bez generowania.
-        if(!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci(target,out var zPamieci)){BuildZPamieci(rejon,target,zPamieci,t0);return;}
+        string wymaganyEtap = miasto && !sceneOnly && target==BuildTarget.Android ? BraxRejonBuildu.WymaganyEtapR1 : "";
+        bool wymaganaMigawka = wymaganyEtap.Length>0 && wymaganyEtap!="swiat";
+        if(!wymaganaMigawka&&!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci(target,out var zPamieci)){BuildZPamieci(rejon,target,zPamieci,t0);return;}
         // ZAPIS POSTĘPU (10.12, właściciel: „przed każdym padnięciem ma robić zapis… żeby kontynuować”): miasto na Androida z CI —
         // gdy jest zapis postępu z tym samym kluczem, kontynuacja od pierwszego niezrobionego kroku; inaczej generowanie z zapisem
         bool postepMozliwy=miasto&&target==BuildTarget.Android&&renovation&&fullCity&&!sceneOnly&&BraxRejonBuildu.EtapamiR1;
+        if(wymaganyEtap=="swiat") throw new InvalidOperationException("Unity odrzuciło wymagany zapis gotowego świata R1.");
         if(postepMozliwy&&BraxPostep.JestPostep()){BuildZPostepu(rejon,integrated,renovation,target,t0);return;}
+        if(wymaganaMigawka) throw new InvalidOperationException("Unity nie przywróciło wymaganej migawki R1: "+wymaganyEtap);
         BraxPostep.Start(postepMozliwy);
         if(renovation&&!osiedle)BraxNutritionShopBuild.ValidateSources();
         var tGym=DateTime.UtcNow;
@@ -485,9 +501,21 @@ public static class BraxGymBuild
                 return;
             }
         }
-        var tObr=DateTime.UtcNow;
-        if(!osiedle)try{BraxClaudeSiatki.Apply(scene,fullCity?"miasto":"silownia");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: siatki bez odczytu: "+e);}
-        if(!osiedle)BraxRejonBuildu.Czas("obrobka_siatek",tObr,fullCity?"rejon=miasto":"rejon=silownia");
+        if(fullCity && !osiedle && !BraxPostep.Pomin(BraxPostep.PoWejsciuNova))
+        {
+            BraxClaudeSiatki.WykonczWejscie(scene, "miasto");
+            BraxPostep.PoKroku(BraxPostep.PoWejsciuNova, true);
+            if(BraxPostep.Zatrzymano) { BraxPostep.KoniecPrzebiegu(rejon,t0); return; }
+        }
+        if(!osiedle && !BraxPostep.Pomin(BraxPostep.PoSiatkach))
+        {
+            var tObr=DateTime.UtcNow;
+            try { BraxClaudeSiatki.Apply(scene,fullCity?"miasto":"silownia",wejscieGotowe:fullCity); }
+            catch(Exception e) { Debug.LogWarning("DO POPRAWKI: siatki bez odczytu: "+e); }
+            BraxRejonBuildu.Czas("obrobka_siatek",tObr,fullCity?"rejon=miasto":"rejon=silownia");
+            BraxPostep.PoKroku(BraxPostep.PoSiatkach, true);
+            if(BraxPostep.Zatrzymano) { BraxPostep.KoniecPrzebiegu(rejon,t0); return; }
+        }
         // C1 (2.11, różowe jachty/żurawie/budka): kontrola końcowa — renderery z materiałem NULL / bez shadera (cel 0), przed zapisem.
         if(fullCity&&!osiedle)try{BraxKontrolaBrakMaterialow.Pamiec(scene,"przed_zapisem_sceny");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola braku materiałów (pamięć): "+e);}
         if(fullCity&&!osiedle)BraxWyspaOdbior.SprawdzScene(scene);   // 9.11: odbiór wyspy — tylko ostrzeżenia i JSON, bez throw

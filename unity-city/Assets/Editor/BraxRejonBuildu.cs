@@ -72,6 +72,8 @@ public static class BraxRejonBuildu
     static bool PamiecWlaczona => Wartosc("pamiec") == "tak" && Klucz.Length > 10;
 
     // Dzielimy tylko przebiegi R1 w CI z włączonym przenoszeniem stanu.
+    public static string WymaganyEtapR1 => Wartosc("wymagany_etap") ?? "";
+    public static bool EksportGradleR1 => Rejon == "miasto" && Wartosc("gradle_osobno") == "tak";
     public static bool EtapamiR1 => Rejon == "miasto" && PamiecWlaczona && MinutDoTerminu() < 100000;
 
     // ETAPY BUILDU (12.11, bolid 43195552389: start bez pamięci podręcznej — import 40 min, baza siłowni 70, generowanie 113,

@@ -42,7 +42,7 @@ class R1UnitySceneOnlySourceContract(unittest.TestCase):
 
     def test_scene_only_bypasses_stale_cache(self):
         self.assertIn('string rejon=sceneOnly?"miasto"',BUILD)
-        self.assertIn('if(!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci', BUILD)
+        self.assertIn('!wymaganaMigawka&&!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci', BUILD)
 
     def test_editor_receipt_before_scene_partition(self):
         self.assertIn("BraxR1SceneAcceptance.Run(scene)", BUILD)

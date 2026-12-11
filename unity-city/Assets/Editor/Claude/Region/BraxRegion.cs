@@ -75,7 +75,7 @@ public static class BraxRegion
         Step("A: ulica główna — wyposażenie (drzewa w kratach, ławki, kosze, stojaki, słupki, tablice nazw) i ekrany LED", () => BraxMiastoUlica.Apply(root));
         Step("A: kontrola migotania pierzei i lokali (pary < 2 cm → stara powierzchnia wycięta)", () => BraxMiastoA.KontrolaUlicy(root));
         Step("stare drzewa-atrapy (kule na patykach) → prawdziwe drzewa", () => BraxRegionOldTrees.Apply(root));
-        Step("zieleń naturalna i mała architektura", () => BraxRegionVegetation.Apply(root));
+        Step("zieleń naturalna i mała architektura", () => BraxRegionVegetation.Apply(root), true);
         // ROZBUDOWA MIASTA (B, 2.11): wiadukt usunięty → skrzyżowanie w poziomie ulic + rondo, aleje w prawo i w lewo, pierzeje.
         // Po zieleni (jej resztki na terenie rozbudowy są wycinane), przed siedziskami, horyzontem i trawnikiem miasta.
         // (Dzielnica zachodnia z WIP — ETAP 2, po dopasowaniu do ronda i alej; do tego czasu krok wyłączony.)
@@ -87,7 +87,7 @@ public static class BraxRegion
         // 11.11 (właściciel: „rozdziel te fawele od miasta dworcem, torami i lasem”): fawela odsunięta o 115 m; w pasie między nią
         // a miastem: las, dworzec autobusowo-kolejowy, tory pod pociąg MIASTA MISTRZÓW. Po faweli (jej plan i krawędź), przed
         // ruchem i ludźmi (obsada kas), przed horyzontem (teren za granicą przedłuża pas i fawelę).
-        Step("dworzec R1: las, dworzec autobusowo-kolejowy, tory, przejazdy", () => BraxMiastoDworzec.Apply(root));
+        Step("dworzec R1: las, dworzec autobusowo-kolejowy, tory, przejazdy", () => BraxMiastoDworzec.Apply(root), true);
         // 23.11 (właściciel 14:46–15:38): osiedle bydgoskie od nowa (osiedle_bdg) — wyłączone do odsunięcia granicy północnej i wzgórz
         if (BraxBydgoszcz.Wlaczone)
         {
