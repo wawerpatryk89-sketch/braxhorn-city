@@ -1,12 +1,13 @@
 diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
-index b3eacb7..0fadf4d 100644
+index b3eacb7..d081cfd 100644
 --- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
 +++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
-@@ -145,4 +145,27 @@ public static class BraxChampionsBuild
+@@ -145,4 +145,28 @@ public static class BraxChampionsBuild
      }
 
 +    // These files are private to this job. Never infer success from a .unity file alone.
-+    public static bool Cienie2A => Environment.GetCommandLineArgs().Contains("-braxCienie");
++    public static bool Gracz2A => Environment.GetCommandLineArgs().Contains("-braxGracz");
++    const string ReportPlayer = "mistrzowie-gracz.json";
 +    const string ReportA = "mistrzowie-2a.json", ReportB = "mistrzowie-2b.json";
 +    static void SaveStep(Report report, string file)
 +    {
@@ -30,11 +31,19 @@ index b3eacb7..0fadf4d 100644
 +
      static void BuildInternal(bool apk,bool validationOnly=false,bool skipWalkChecks=false)
      {
-@@ -198,4 +221,20 @@ public static class BraxChampionsBuild
+@@ -198,4 +222,28 @@ public static class BraxChampionsBuild
              }
              Scene scene;
-+            if (czesc == 2 && !Cienie2A)
++            if (czesc == 2 && !Gracz2A)
 +            {
++                if (Environment.GetCommandLineArgs().Contains("-braxCienie"))
++                {
++                    ResumeStep(report, ReportPlayer);
++                    scene = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
++                    BraxChampionsExplorer.FinishShadows(scene);
++                    SaveStep(report, ReportA);
++                    return;
++                }
 +                if (Environment.GetCommandLineArgs().Contains("-braxTrawa"))
 +                {
 +                    ResumeStep(report, ReportA);
@@ -51,14 +60,14 @@ index b3eacb7..0fadf4d 100644
 +            {
              if(czesc==2&&!kontynuuj1)
              {
-@@ -302,4 +341,6 @@ public static class BraxChampionsBuild
+@@ -302,4 +350,6 @@ public static class BraxChampionsBuild
              BraxChampionsExplorer.Generate(report.sourceCommit);
              report.playerCharacter=BraxChampionsExplorer.Bohater;
-+            if (czesc == 2 && Cienie2A) { SaveStep(report, ReportA); return; }
++            if (czesc == 2 && Gracz2A) { SaveStep(report, ReportPlayer); return; }
 +            }
              EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
              scene=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
-@@ -324,5 +365,7 @@ public static class BraxChampionsBuild
+@@ -324,5 +374,7 @@ public static class BraxChampionsBuild
              if(apk)
              {
 +                BraxChampionsZasoby.Guard2("kompresja tekstur");
@@ -67,22 +76,37 @@ index b3eacb7..0fadf4d 100644
                  SplitIntoAreas(report);
                  // the world is complete: saved, marked, packed by the workflow even if the APK below fails or runs out of time
 diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
-index ee1622b..dbc8b50 100644
+index ee1622b..0b53ad7 100644
 --- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
 +++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
-@@ -114,14 +114,30 @@ public static class BraxChampionsExplorer
+@@ -114,14 +114,43 @@ public static class BraxChampionsExplorer
          // owner 8.12 20:18 ("Alkochol ... ma być ten mój prawdziwy"): where his bottles stand, in the build's log
          BraxChampionsFoundation.Optional("alkohol właściciela: podsumowanie", BraxChampionsAlkohol.Podsumuj);
++        if (!BraxChampionsBuild.Gracz2A)
++        {
++            SunShadows(scene);
++            SmallThingsLayers(scene);
++            BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);
++        }
++        rig.AddComponent<BraxChampionsWydajnosc>().kamera = camera;
++        if (!BraxChampionsBuild.Gracz2A) { Physics.SyncTransforms(); Validate(scene); }
++        SaveExploration(scene);
++    }
++
++    public static void FinishShadows(Scene scene)
++    {
 +        BraxChampionsZasoby.Guard2("przed cieniami");
          SunShadows(scene);
          SmallThingsLayers(scene);
-         // 23.11 (owner "trawa ... nie płaska", "długa", "to jest dobra trawa"): every lawn grows 3D Bermuda grass near the camera
+-        // 23.11 (owner "trawa ... nie płaska", "długa", "to jest dobra trawa"): every lawn grows 3D Bermuda grass near the camera
 -        BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);
-+        if (!BraxChampionsBuild.Cienie2A) BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);
-         rig.AddComponent<BraxChampionsWydajnosc>().kamera = camera;
+-        rig.AddComponent<BraxChampionsWydajnosc>().kamera = camera;
 -        Physics.SyncTransforms(); Validate(scene);
-+        if (BraxChampionsBuild.Cienie2A) BraxChampionsZasoby.Guard2("zapis 2A");
-+        else { Physics.SyncTransforms(); Validate(scene); }
++        SaveExploration(scene);
++    }
++
++    static void SaveExploration(Scene scene)
++    {
          AssetDatabase.SaveAssets();
          if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Exploration scene save failed.");
      }
@@ -103,7 +127,42 @@ index ee1622b..dbc8b50 100644
 +
      // Owner 12.11 12:21 / 12:55 (photo: Brax "sits" under the ceiling of a flat, "siedziałem na suficie"): the interior kit
      // writes a seat's height (BraxSeat.surfaceY, a world height) when the piece is built - before the building's root is
-@@ -300,45 +316,139 @@ public static class BraxChampionsExplorer
+@@ -291,4 +320,34 @@ public static class BraxChampionsExplorer
+     // length of this test only). Flat ground and paint (under 0.5 m high) take shadows but do not cast; blended glass
+     // neither. The graphics modes decide the rest as in R1 (BraxGrafika: ŚREDNIA hard shadows to 35 m, WYSOKA soft further).
++    // The release archive binds the scene and workflow. Check the traversal order as well:
++    // the partial hit counts and answered rays use integer indices, never instance IDs.
++    static string ShadowOrder(List<MeshRenderer> roofs, List<MeshRenderer> targets, int[] hits,
++        List<Vector3> origins, List<int> owners)
++    {
++        using var sha = System.Security.Cryptography.SHA256.Create();
++        using var stream = new System.Security.Cryptography.CryptoStream(Stream.Null, sha,
++            System.Security.Cryptography.CryptoStreamMode.Write);
++        using var writer = new BinaryWriter(stream);
++        void Identity(MeshRenderer renderer)
++        {
++            for (var t = renderer.transform; t; t = t.parent) writer.Write(t.GetSiblingIndex());
++            writer.Write(-1);
++            writer.Write(Array.IndexOf(renderer.GetComponents<MeshRenderer>(), renderer));
++        }
++        writer.Write(roofs.Count);
++        foreach (var roof in roofs) Identity(roof);
++        writer.Write(targets.Count);
++        for (int i = 0; i < targets.Count; i++) { Identity(targets[i]); writer.Write(hits[i]); }
++        writer.Write(origins.Count);
++        for (int i = 0; i < origins.Count; i++)
++        {
++            var p = origins[i];
++            writer.Write(p.x); writer.Write(p.y); writer.Write(p.z); writer.Write(owners[i]);
++        }
++        writer.Flush();
++        stream.FlushFinalBlock();
++        return Convert.ToBase64String(sha.Hash);
++    }
++
+     public const string ShadowShader = "Braxhorn/ChampionsPBR";
+     static void SunShadows(Scene scene)
+@@ -300,45 +359,181 @@ public static class BraxChampionsExplorer
              return;
          }
 +        // Avoid retaining cooked collision data on shared meshes after temporary collider
@@ -178,29 +237,81 @@ index ee1622b..dbc8b50 100644
 +                objects.Clear(); meshes.Clear(); candidates.Clear(); vertices = 0;
 +            }
 +            void QueryBatch()
-+            {
+             {
+-                bool region = false, opaque = true;
+-                foreach (var m in r.sharedMaterials)
 +                if (objects.Count == 0) return;
 +                peak = Mathf.Max(peak, objects.Count);
 +                Physics.SyncTransforms();
 +                foreach (int id in candidates)
-+                {
-+                    int n = owners[id];
-+                    if (n < 0 || hits[n] >= 4) continue;
-+                    if (Physics.Raycast(origins[id], Vector3.up, length, ~0, QueryTriggerInteraction.Ignore))
-+                    { hits[n]++; owners[id] = -1; }
-+                }
-+                ClearBatch();
-+            }
-+            try
-             {
--                bool region = false, opaque = true;
--                foreach (var m in r.sharedMaterials)
-+                for (int j = 0; j < duze.Count; j++)
                  {
 -                    if (!m) continue;
 -                    if (m.shader == from && seen.Add(m)) { int queue = m.renderQueue; m.shader = to; m.renderQueue = queue; EditorUtility.SetDirty(m); moved++; }
 -                    region |= m.shader == to; opaque &= m.renderQueue < 3000;
-+                    if ((j & 511) == 0) BraxChampionsZasoby.Guard2("cienie " + j + "/" + duze.Count);
++                    int n = owners[id];
++                    if (n < 0 || hits[n] >= 4) continue;
++                    if (Physics.Raycast(origins[id], Vector3.up, length, ~0, QueryTriggerInteraction.Ignore))
++                    { hits[n]++; owners[id] = -1; }
+                 }
+-                if (!region) continue;
+-                var b = r.bounds; int over = 0;
+-                if (r.gameObject.activeInHierarchy)
+-                    foreach (var (dx, dz) in new[] { (0f, 0f), (-.25f, -.25f), (.25f, -.25f), (-.25f, .25f), (.25f, .25f) })
+-                        if (Physics.Raycast(new Vector3(b.center.x + dx * b.size.x, b.max.y + .05f, b.center.z + dz * b.size.z), Vector3.up, 150f * K, ~0, QueryTriggerInteraction.Ignore)) over++;
+-                bool roofed = !r.gameObject.activeInHierarchy || over >= 4;      // streamed floors and rooms are interiors
+-                if (roofed || !opaque) { r.receiveShadows = false; r.shadowCastingMode = ShadowCastingMode.Off; covered++; continue; }
+-                r.receiveShadows = true; open++;
+-                bool flat = b.size.y < .5f * K;
+-                r.shadowCastingMode = flat ? ShadowCastingMode.Off : ShadowCastingMode.On; if (!flat) casters++;
++                ClearBatch();
+             }
++            // A completed batch can be replayed on the exact serialized player scene.
++            // Never persist temporary colliders, Unity object references or an open asset database.
++            const string directory = "mistrzowie-shadow-progress";
++            string signature = ShadowOrder(duze, badane, hits, origins, owners);
++            int first = 0;
++            string resume = Path.Combine(directory, "resume.bin");
++            if (File.Exists(resume))
++            {
++                using var reader = new BinaryReader(File.OpenRead(resume));
++                if (reader.ReadString() != signature) throw new IOException("Shadow checkpoint scene or ray order differs");
++                first = reader.ReadInt32();
++                if (first < 0 || first > duze.Count) throw new IOException("Invalid shadow checkpoint index");
++                for (int n = 0; n < hits.Length; n++) hits[n] = reader.ReadByte();
++                for (int n = 0; n < owners.Count; n++) if (reader.ReadBoolean()) owners[n] = -1;
++                if (reader.BaseStream.Position != reader.BaseStream.Length) throw new IOException("Invalid shadow checkpoint length");
++                Debug.Log("BRAX_SHADOW_RESUMED " + first + "/" + duze.Count);
++            }
++            var elapsed = System.Diagnostics.Stopwatch.StartNew();
++            int lastSaved = first;
++            void SaveProgress(int next)
++            {
++                if (next <= lastSaved) return;
++                QueryBatch();
++                Directory.CreateDirectory(directory);
++                string path = Path.Combine(directory, next.ToString("D9") + ".bin");
++                using (var writer = new BinaryWriter(File.Create(path + ".tmp")))
++                {
++                    writer.Write(signature);
++                    writer.Write(next);
++                    foreach (int count in hits) writer.Write((byte)count);
++                    foreach (int owner in owners) writer.Write(owner < 0);
++                }
++                File.Move(path + ".tmp", path);
++                lastSaved = next;
++                elapsed.Restart();
++                Debug.Log("BRAX_SHADOW_CHECKPOINT " + next + "/" + duze.Count);
++            }
++            try
++            {
++                for (int j = first; j < duze.Count; j++)
++                {
++                    if (j == 256 || elapsed.Elapsed.TotalMinutes >= 25) SaveProgress(j);
++                    if ((j & 511) == 0)
++                    {
++                        try { BraxChampionsZasoby.Guard2("cienie " + j + "/" + duze.Count); }
++                        catch (BraxChampionsPostep.Przerwij) { SaveProgress(j); throw; }
++                    }
 +                    var d = duze[j]; var mesh = d.GetComponent<MeshFilter>().sharedMesh;
 +                    if (objects.Count >= 16 || vertices + (long)mesh.vertexCount > 250000) QueryBatch();
 +                    var b = d.bounds; var lo = b.min; var hi = b.max;
@@ -238,19 +349,9 @@ index ee1622b..dbc8b50 100644
 +                    var copy = UnityEngine.Object.Instantiate(mesh); meshes.Add(copy);
 +                    go.AddComponent<MeshCollider>().sharedMesh = copy;
 +                    vertices += mesh.vertexCount; cooked++;
-                 }
--                if (!region) continue;
--                var b = r.bounds; int over = 0;
--                if (r.gameObject.activeInHierarchy)
--                    foreach (var (dx, dz) in new[] { (0f, 0f), (-.25f, -.25f), (.25f, -.25f), (-.25f, .25f), (.25f, .25f) })
--                        if (Physics.Raycast(new Vector3(b.center.x + dx * b.size.x, b.max.y + .05f, b.center.z + dz * b.size.z), Vector3.up, 150f * K, ~0, QueryTriggerInteraction.Ignore)) over++;
--                bool roofed = !r.gameObject.activeInHierarchy || over >= 4;      // streamed floors and rooms are interiors
--                if (roofed || !opaque) { r.receiveShadows = false; r.shadowCastingMode = ShadowCastingMode.Off; covered++; continue; }
--                r.receiveShadows = true; open++;
--                bool flat = b.size.y < .5f * K;
--                r.shadowCastingMode = flat ? ShadowCastingMode.Off : ShadowCastingMode.On; if (!flat) casters++;
++                }
 +                QueryBatch();
-             }
++            }
 +            finally { ClearBatch(); }
          }
 -        finally

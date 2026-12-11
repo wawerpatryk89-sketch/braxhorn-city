@@ -169,8 +169,8 @@ class Unity(unittest.TestCase):
 
 class Workflow(unittest.TestCase):
     def step(self, name):
-        i = WF.index("      - name: " + name)
-        j = WF.find("\n      - name:", i + 1)
+        i = WF.index("name: " + name)
+        j = WF.find("\n      - ", i + 1)
         return WF[i:j if j > 0 else len(WF)]
 
     def test_order_before_unity(self):
@@ -178,7 +178,7 @@ class Workflow(unittest.TestCase):
                  "Klucz zapisanego świata", "Przywróć zapisany świat tego commitu",
                  "Preserve restored-world Library and verify disk before Unity", "Termin kroku Unity i reguła etapów",
                  "Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania"]
-        pos = [WF.index("      - name: " + n) for n in order]
+        pos = [WF.index("name: " + n) for n in order]
         self.assertEqual(pos, sorted(pos))
         # 8.12.2026 (właściciel 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the Library's disk rule now comes AFTER the world and the
         # Library are restored (it has to know whether this is stage 2, which keeps its Library) and before Unity's time
@@ -212,10 +212,10 @@ class Workflow(unittest.TestCase):
                   "world_store.sh save unity-city"):
             self.assertIn(s, save)
         self.assertNotIn("continue-on-error: true", save)
-        unity = WF.index("      - name: Unity 6 - Miasto Mistrzów")
-        self.assertLess(unity, WF.index("      - name: Zatrzymaj kontener Unity"))
-        self.assertLess(WF.index("      - name: Zatrzymaj kontener Unity"), WF.index("      - name: Zapisz zbudowany świat"))
-        self.assertLess(WF.index("      - name: Zapisz zbudowany świat"), WF.index("      - name: Save Champions import memory"))
+        unity = WF.index("name: Unity 6 - Miasto Mistrzów")
+        self.assertLess(unity, WF.index("name: Zatrzymaj kontener Unity"))
+        self.assertLess(WF.index("name: Zatrzymaj kontener Unity"), WF.index("name: Zapisz zbudowany świat"))
+        self.assertLess(WF.index("name: Zapisz zbudowany świat"), WF.index("name: Save Champions import memory"))
         restore = self.step("Przywróć zapisany świat tego commitu")
         self.assertIn("continue-on-error: true", restore)
         self.assertIn("rm -f unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-swiat-przywrocony.txt", restore)

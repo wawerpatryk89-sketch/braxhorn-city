@@ -21,8 +21,8 @@ BUILD = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs").rea
 
 class CzasBuildu(unittest.TestCase):
     def test_textures_imported_once_in_the_apk_format(self):
-        step = WF[WF.index("      - name: Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania"):]
-        step = step[:step.index("      - name: Save generated scene audit JSON")]
+        step = WF[WF.index("name: Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania"):]
+        step = step[:step.index("name: Save generated scene audit JSON")]
         self.assertIn("uses: game-ci/unity-builder@", step)
         self.assertIn("targetPlatform: Android", step)
         self.assertIn("customParameters: -setDefaultPlatformTextureFormat astc", step)
@@ -47,8 +47,8 @@ class Maszyna(unittest.TestCase):
     def test_a_copy_on_write_root_stops_the_build_first(self):
         job = WF[WF.index("  exploration-apk:"):]
         steps = job[job.index("    steps:"):]
-        first = steps[:steps.index("      - name: Resolve the selected Champions source")]
-        self.assertIn("- name: Runner disk check - a copy-on-write root stops the build in two minutes", first)
+        first = steps[:steps.index("name: Resolve the selected Champions source")]
+        self.assertIn("name: Runner disk check - a copy-on-write root stops the build in two minutes", first)
         self.assertIn("src=$(findmnt -no SOURCE / || true)", first)
         self.assertIn("sudo dmsetup status", first)
         # #50 (cow-root, 218 GB free in its overlay) still died: Unity 10.2 GB, 3.9 GB left, swap onto the dm-snapshot
@@ -58,7 +58,7 @@ class Maszyna(unittest.TestCase):
         self.assertIn("exit 1 ;;", cow)
         self.assertNotIn("if ", cow)
         # it is the job's first step: nothing is downloaded or written before it
-        self.assertEqual(steps.index("      - name: Runner disk check"), steps.index("      - name:"))
+        self.assertEqual(steps.index("name: Runner disk check"), steps.index("name:"))
 
     def test_unity_logs_what_runs_out(self):
         src = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs").read_text(encoding="utf-8")

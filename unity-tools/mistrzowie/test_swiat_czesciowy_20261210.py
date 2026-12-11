@@ -75,7 +75,7 @@ class SwiatCzesciowy(unittest.TestCase):
 
     def test_proba_bez_aut_sluzb(self):
         # owner 11.12 02:23 "Rób": the service vehicles out for one run, in the runner's copy, after the world's restore
-        i = WF.index("- name: Próba bez aut służb"); j = WF.index("- name: Termin kroku Unity i reguła etapów")
+        i = WF.index("name: Próba bez aut służb"); j = WF.index("name: Termin kroku Unity i reguła etapów")
         self.assertLess(WF.index("id: world_restore"), i); self.assertLess(i, j)
         krok = WF[i:j]
         self.assertIn("if: ${{ inputs.bez_aut_sluzb == true && inputs.etap == 'apk' }}", krok)

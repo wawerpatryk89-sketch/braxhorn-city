@@ -88,7 +88,7 @@ class Swap(unittest.TestCase):
         self.assertIn('make_swap "$swap" 24G 10', WF)
         self.assertIn('make_swap "$swap" 12G 10\n            make_swap /swapfile-mistrzowie-reserve 12G 5', WF)
         self.assertNotIn("fallocate -l 12G", WF)
-        self.assertIn("- name: Prepare runner disk and 24 GiB Unity swap", WF)
+        self.assertIn("name: Prepare runner disk and 24 GiB Unity swap", WF)
 
 
 if __name__ == "__main__":

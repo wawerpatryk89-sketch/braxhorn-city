@@ -38,8 +38,8 @@ CZESC2 = "Unity 6 - część 2 z 2 (osobny proces) - Brax, trawa, kompresja, obs
 
 
 def step(name):
-    i = WF.index("      - name: " + name)
-    j = WF.find("\n      - name:", i + 1)
+    i = WF.index("name: " + name)
+    j = WF.find("\n      - ", i + 1)
     return WF[i:j if j > 0 else len(WF)]
 
 
@@ -56,9 +56,9 @@ class Workflow(unittest.TestCase):
                  "Czas Unity na część 1", CZESC1, "Czas Unity na część 2", CIENIE, "Sprawdź zapis fazy 2A", TRAWA, "Sprawdź zapis fazy 2B", CZESC2,
                  "Zatrzymaj kontener Unity po przerwanym kroku", "Etap 1 z 2 - świat zbudowany i zapisywany",
                  "Zapisz zbudowany świat", "Save Champions import memory"]
-        pos = [WF.index("      - name: " + n) for n in order]
+        pos = [WF.index("name: " + n) for n in order]
         self.assertEqual(pos, sorted(pos))
-        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 7)  # + shadows, grass, photos, updates
+        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 8)  # + player, shadows, grass, photos, updates
 
     def test_the_unity_steps_are_the_same_unity(self):
         steps = [step(IMPORT), step(CZESC1), step(CZESC2), step(CIENIE), step(TRAWA)]
@@ -87,10 +87,11 @@ class Workflow(unittest.TestCase):
         warunek = "if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}"
         for name, flag in [(CIENIE, "-braxCienie"), (TRAWA, "-braxTrawa")]:
             self.assertIn("-braxCzesc 2 " + flag, step(name))
-            self.assertIn(warunek, step(name))
+            self.assertIn("steps.phases.outputs[", step(name))
+            self.assertIn(warunek.split("steps.world_restore", 1)[1], step(name))
             self.assertNotIn("continue-on-error", step(name))
         self.assertIn(warunek, c2)
-        self.assertIn(warunek, step("Czas Unity na część 2"))
+        self.assertIn(warunek, step("Czas Unity na część 2\n"))
         self.assertIn('public const string Czesc1Plik="mistrzowie-czesc-1.json";', BUILD)
 
     def test_limits(self):

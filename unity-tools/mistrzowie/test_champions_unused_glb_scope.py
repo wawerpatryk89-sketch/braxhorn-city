@@ -16,10 +16,10 @@ class ChampionsUnusedUvImportScope(unittest.TestCase):
         workflow=read(".github/workflows/mistrzowie-apk.yml")
         hook="python3 unity-tools/mistrzowie/isolate_unused_glb_champions.py --apply-runner-only"
         index=workflow.index(hook)
-        block_start=workflow.rfind("      - name: ",0,index)
+        block_start=workflow.rfind("name: ",0,index)
         block=workflow[block_start:index]
         self.assertIn("continue-on-error: true",block)
-        self.assertLess(index,workflow.index("      - name: Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania"))
+        self.assertLess(index,workflow.index("name: Unity 6 - Miasto Mistrzów, Brax i APK do zwiedzania"))
         self.assertIn("MISTRZOWIE_PIPELINE",workflow)
 
     def test_runner_backup_and_exact_provenance(self):

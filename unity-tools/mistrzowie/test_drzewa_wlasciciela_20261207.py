@@ -68,7 +68,7 @@ class Drzewa(unittest.TestCase):
         line = next(l for l in wf.splitlines() if "drzewa_wlasciciela.py" in l)
         self.assertIn('python3 unity-tools/mistrzowie/drzewa_wlasciciela.py || echo "::warning::', line)
         self.assertIn("unity-city/Prywatne/braxhorn-*/", wf)                 # the pack is in the build's checkout
-        self.assertIn("KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}", wf[wf.index("- name: Geometry and source preparation"):wf.index(line)])
+        self.assertIn("KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}", wf[wf.index("name: Geometry and source preparation"):wf.index(line)])
         self.assertIn("out = iom.open_pack(nazwa, Path(tmp))", text(ROOT / "unity-tools" / "mistrzowie" / "drzewa_wlasciciela.py"))
         self.assertIn(PACZKA, self.kod)
 

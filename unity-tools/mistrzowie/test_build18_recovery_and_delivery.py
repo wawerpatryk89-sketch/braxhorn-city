@@ -63,12 +63,12 @@ class Build18Regression(unittest.TestCase):
             "Archive immutable generated Champions scene and Addressables baseline",
             "Activate immutable Addressables base only after signed APK delivery",
         )
-        locations = [wf.index("      - name: " + name) for name in names]
+        locations = [wf.index("name: " + name) for name in names]
         self.assertEqual(locations, sorted(locations))
         self.assertIn("steps.apk_delivery.outcome == 'success' && hashFiles('unity-city/BraxContentBuild/base/manifest.json')", wf)
         self.assertNotIn("steps.content_baseline.outcome == 'success' && hashFiles('build/Android/braxhorn-mistrzowie.gotowe')", wf)
-        self.assertIn("      - name: Archive immutable generated Champions scene and Addressables baseline\n        id: content_baseline\n        continue-on-error: true", wf)
-        self.assertIn("      - name: Activate immutable Addressables base only after signed APK delivery\n        continue-on-error: true", wf)
+        self.assertIn("name: Archive immutable generated Champions scene and Addressables baseline\n        id: content_baseline\n        continue-on-error: true", wf)
+        self.assertIn("name: Activate immutable Addressables base only after signed APK delivery\n        continue-on-error: true", wf)
         self.assertIn("if-no-files-found: error", wf, "Real APK must remain a required deliverable")
 
     def test_quality_is_report_only_but_compilation_failures_are_not_masked(self):
@@ -84,8 +84,8 @@ class Build18Regression(unittest.TestCase):
 
     def test_all_geometry_and_walk_quality_reports_are_nonblocking(self):
         wf = read(".github/workflows/mistrzowie-apk.yml")
-        preparation = wf[wf.index("      - name: Geometry and source preparation"):
-                         wf.index("      - name: Prepare durable Addressables content baseline mode")]
+        preparation = wf[wf.index("name: Geometry and source preparation"):
+                         wf.index("name: Prepare durable Addressables content baseline mode")]
         self.assertIn("prepare_casino_textures_2k.py", preparation)
         self.assertIn("build_infrastructure.py", preparation)
         self.assertIn("build_exteriors.py", preparation)
@@ -93,10 +93,10 @@ class Build18Regression(unittest.TestCase):
                       "validate_contract.py", "audit_layout.py",
                       "unittest discover"):
             self.assertNotIn(check, preparation)
-        advisory = wf[wf.index("      - name: Advisory geometry and code reports"):
-                      wf.index("      - name: Archive immutable generated Champions scene")]
-        self.assertLess(wf.index("      - name: Confirm at least one real APK delivery"),
-                        wf.index("      - name: Advisory geometry and code reports"))
+        advisory = wf[wf.index("name: Advisory geometry and code reports"):
+                      wf.index("name: Archive immutable generated Champions scene")]
+        self.assertLess(wf.index("name: Confirm at least one real APK delivery"),
+                        wf.index("name: Advisory geometry and code reports"))
         self.assertIn("continue-on-error: true", advisory)
         self.assertIn("'blocksApk':False", advisory)
         for check in ("audit_metro.py", "audit_metro_network.py",

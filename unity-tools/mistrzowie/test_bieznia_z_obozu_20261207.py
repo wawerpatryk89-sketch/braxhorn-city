@@ -49,7 +49,7 @@ class Bieznia(unittest.TestCase):
         wf = text(ROOT / ".github" / "workflows" / "mistrzowie-apk.yml")
         line = next(l for l in wf.splitlines() if "silownia_wlasciciela.py" in l)
         self.assertIn('python3 unity-tools/mistrzowie/silownia_wlasciciela.py || echo "::warning::', line)   # never stops the build
-        krok = wf[wf.index("- name: Geometry and source preparation"):wf.index(line)]
+        krok = wf[wf.index("name: Geometry and source preparation"):wf.index(line)]
         self.assertIn("GH_TOKEN: ${{ github.token }}", krok)
         self.assertIn("contents: write", wf)                                                       # a draft release's files need it
 

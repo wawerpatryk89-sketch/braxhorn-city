@@ -93,6 +93,10 @@ on:
         description: 'Po manualnym etap=sceny zapisz audit JSON/MD do repo (zero APK)'
         type: boolean
         default: false
+      wznow_po_110:
+        description: 'Odtwórz część 1 po #110. Import i gracz na osobnej maszynie.'
+        type: boolean
+        default: false
       bez_aut_sluzb:
         description: 'Próba 11.12: bez aut służb miasta (policja, karetki, bus, taksówka) - tylko w tym przebiegu, kod gry bez zmian'
         type: boolean
@@ -106,7 +110,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   exploration-apk:
-    if: ${{ github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
+    needs: prepare-player
+    if: ${{ !cancelled() && (needs.prepare-player.result == 'skipped' || needs.prepare-player.result == 'success') && github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
     # Both #61 attempts on Ubuntu 24.04 landed on a copy-on-write root without a separate swap disk.
     # Use another supported x64 runner image and keep the early swap-disk check.
     runs-on: ubuntu-22.04
@@ -119,9 +124,11 @@ jobs:
       gradle_image: ${{ steps.preflight.outputs.androidImage }}
       gradle_base_ready: ${{ steps.gradle_candidate.outputs.ready }}
     env:
+      REQUIRE_PLAYER: ${{ needs.prepare-player.outputs.player }}
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
     steps:
-      - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      - &mm_disk
+        name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
         run: |
           # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
           # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
@@ -144,11 +151,13 @@ jobs:
               echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
               exit 1 ;;
           esac
-      - name: Set up Python 3.12 for Champions asset preparation
+      - &mm_python
+        name: Set up Python 3.12 for Champions asset preparation
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
-      - name: Resolve the selected Champions source
+      - &mm_selected
+        name: Resolve the selected Champions source
         id: selected
         env:
           SOURCE_COMMIT: ${{ inputs.commit }}
@@ -195,7 +204,7 @@ jobs:
               d = json.loads(subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/commits/' + c], text=True))
               pliki = [f['filename'] for f in d.get('files', [])]
               ok = bool(pliki) and len(pliki) < 300 and all(
-                  f == 'unity-tools/mistrzowie/ci_czesc2.patch' or
+                  f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh') or
                   f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
               return ok, [x['sha'] for x in d.get('parents', [])]
           gra = sha
@@ -217,7 +226,8 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('ref=' + value + '\n')
           PYREF
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - &mm_checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           # Pin the selected branch run to the event SHA. From main, use the
           # requested game commit (or the current Champions branch if blank).
@@ -264,7 +274,8 @@ jobs:
             unity-tools/claude/import_patryk_transfer.py
             unity-tools/claude/import_patryk_animations.py
             unity-tools/claude/tekstury_b5.py
-      - name: Zapisz dokładną wersję gry przed generowaniem
+      - &mm_source
+        name: Zapisz dokładną wersję gry przed generowaniem
         id: source
         run: |
           sha="$(git rev-parse HEAD)"
@@ -274,10 +285,12 @@ jobs:
           printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
           printf 'SOURCE_SHA=%s\n' "$sha" >> "$GITHUB_ENV"
           printf '## Miasto Mistrzów — wersja do zbudowania\n\nKod gry: `%s`\n\nWorkflow: `%s`\n' "$sha" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-      - name: Verify source, workflow and pinned Unity configuration
+      - &mm_preflight
+        name: Verify source, workflow and pinned Unity configuration
         id: preflight
         run: python3 unity-tools/mistrzowie/pipeline.py
-      - name: Cheap static C# and Python preflight BEFORE importing bulky owner assets
+      - &mm_static
+        name: Cheap static C# and Python preflight BEFORE importing bulky owner assets
         run: |
           python3 unity-tools/validation/check_unity_meta_guids.py --champions
           python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
@@ -285,7 +298,8 @@ jobs:
           python3 -m py_compile unity-tools/mistrzowie/import_selected_a1_t11.py
           python3 -m py_compile unity-tools/mistrzowie/prepare_car_and_mixamo.py
           python3 -m py_compile unity-tools/mistrzowie/verify_previous_apk.py
-      - name: Verify and import original A1 arena assets before any expensive Unity build
+      - &mm_arena
+        name: Verify and import original A1 arena assets before any expensive Unity build
         if: ${{ hashFiles('unity-tools/mistrzowie/verify_champion_assets.py') != '' }}
         env:
           A1_ASSET_TAG: ${{ inputs.arena_assets_tag }}
@@ -386,26 +400,30 @@ jobs:
           test -s unity-city/Assets/Source/Mistrzowie/Brax/CarAnimations/Driving.fbx
           test -s unity-city/Assets/Source/Mistrzowie/Brax/CarAnimations/Exiting\ Car.fbx
           echo "MISTRZOWIE_A1_T11_ASSET_GATE PASS; owner original belt/VIP/3 murals/3 signs/cabinet plaque/estate car/3 Mixamo clips"
-      - name: A1 — stage EXACT owner HD murals IMG_0264/0265/0266 from pinned release
+      - &mm_murals
+        name: A1 — stage EXACT owner HD murals IMG_0264/0265/0266 from pinned release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 unity-tools/mistrzowie/install_arena_murals_hd.py
           python3 unity-tools/mistrzowie/verify_arena_three_murals.py
 
-      - name: Verify and stage owner's unchanged K1-K12 signage atlas before Unity
+      - &mm_signs
+        name: Verify and stage owner's unchanged K1-K12 signage atlas before Unity
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 unity-tools/mistrzowie/prepare_promenade_atlas.py
 
-      - name: G1 KINO — stage the owner's two films (release mistrzowie-kino-filmy, SHA-256 pinned; missing = BRAK PLIKU)
+      - &mm_films
+        name: G1 KINO — stage the owner's two films (release mistrzowie-kino-filmy, SHA-256 pinned; missing = BRAK PLIKU)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 unity-tools/mistrzowie/install_kino_films.py
 
-      - name: Verify key and sign a real tiny APK before the expensive Unity build
+      - &mm_signing
+        name: Verify key and sign a real tiny APK before the expensive Unity build
         if: inputs.etap != 'sceny'
         env:
           KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
@@ -420,7 +438,8 @@ jobs:
           # Identity from the signed, delivered Champions #14 APK. Fatal only
           # on incompatible Android package/certificate/version, not aesthetics.
           python3 unity-tools/mistrzowie/verify_previous_apk.py
-      - name: Prepare runner disk and 24 GiB Unity swap
+      - &mm_swap
+        name: Prepare runner disk and 24 GiB Unity swap
         run: |
           # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
           # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
@@ -469,7 +488,8 @@ jobs:
           swapon --show
           df -h / /mnt 2>/dev/null || df -h /
           free -h
-      - name: Cache original public PBR source maps
+      - &mm_pbr
+        name: Cache original public PBR source maps
         continue-on-error: true
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
@@ -479,20 +499,23 @@ jobs:
           # downloads only what is missing, so an older cache is a safe start.
           restore-keys: |
             mistrzowie-pbr-4k-
-      - name: Cache T11 provider-native Poly Haven 2K source maps
+      - &mm_pbr_t11
+        name: Cache T11 provider-native Poly Haven 2K source maps
         if: ${{ hashFiles('unity-tools/mistrzowie/prepare_casino_textures_2k.py') != '' }}
         continue-on-error: true
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: unity-city/Assets/Source/Mistrzowie/CasinoT11/Textures2K
           key: mistrzowie-casino-t11-2k-${{ hashFiles('unity-tools/mistrzowie/prepare_casino_textures_2k.py') }}
-      - name: Cache original Poly Haven 2K promenade stock
+      - &mm_pbr_promenade
+        name: Cache original Poly Haven 2K promenade stock
         continue-on-error: true
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: unity-city/Assets/Source/Mistrzowie/PolyHaven
           key: mistrzowie-promenade-verified-polyhaven-2k-${{ hashFiles('unity-tools/mistrzowie/promenade_polyhaven_models.json') }}
-      - name: Geometry and source preparation
+      - &mm_geometry
+        name: Geometry and source preparation
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
@@ -561,14 +584,16 @@ jobs:
           # Owner 8.12.2026 22:03 ("latarnie światła, znaki na ulicach"): the official Polish sign faces D-6 / D-18 (Wikimedia
           # Commons, public domain) where BraxZnakiPL reads them. Not fatal: without them the signs are not put up (logged).
           python3 unity-tools/mistrzowie/znaki_pl.py || echo "::warning::Polish road sign faces not fetched - no D-6 / D-18 signs"
-      - name: Prepare durable Addressables content baseline mode
+      - &mm_content
+        name: Prepare durable Addressables content baseline mode
         if: ${{ inputs.etap != 'sceny' }}
         run: |
           # This runs ONLY for the next intentionally built base APK, not an update.
           # It must finish recording stable GUIDs, catalog and content state.
           printf 'baseline\n' > unity-city/content-mode.txt
           printf '{"edits":[]}\n' > unity-city/content-patch.json
-      - name: Compile Android file picker for future content-only patches
+      - &mm_picker
+        name: Compile Android file picker for future content-only patches
         if: ${{ inputs.etap != 'sceny' }}
         run: |
           docker run --rm --entrypoint bash -v "$PWD:/project" \
@@ -584,7 +609,8 @@ jobs:
       # (four regions); this Library is 6.2 GB and the PBR maps 5.6 GB, so it was evicted before every next build and since
       # build 38 every build imported from zero (~1 h 40 min). It now lives as encrypted parts of the release
       # mistrzowie-library-cache (library_store.sh): verified, profile-checked, a miss is a clean import as before.
-      - name: Release obsolete temporary input archives and report remaining space
+      - &mm_clean
+        name: Release obsolete temporary input archives and report remaining space
         run: |
           # All approved originals have already been verified and staged into Assets.
           # Delete only the temporary ZIP copies, not the sources or their .meta files.
@@ -597,7 +623,8 @@ jobs:
           du -sh unity-city/Library unity-city/Assets 2>/dev/null || true
           # #80 restored Library successfully, then this step deleted it at 45 GB free.
           # Decide the disk policy only AFTER checking whether the saved world exists.
-      - name: Check single Android picker provider before world restore
+      - &mm_verify_picker
+        name: Check single Android picker provider before world restore
         if: ${{ inputs.etap != 'sceny' }}
         run: |
           # Initial check before restoring the saved world; repeated after the overlay.
@@ -608,7 +635,8 @@ jobs:
       # so they do not trigger unrelated import errors. No tracked asset
       # is changed, no visual replacement is generated, no other zone affected.
       # This is a diagnostic/compatibility step, NOT a build-stopping gate.
-      - name: Advisory - isolate only unused UV-incompatible GLBs in temporary runner
+      - &mm_uv
+        name: Advisory - isolate only unused UV-incompatible GLBs in temporary runner
         continue-on-error: true
         run: |
           python3 unity-tools/mistrzowie/isolate_unused_glb_champions.py --apply-runner-only
@@ -618,9 +646,11 @@ jobs:
       # in #52 and #57, and #54 / #57 were killed for memory there. Miasto R1's way, which works: before Unity, on this
       # runner's copy only, each image is written beside its model and the .glb points at it; Unity imports it compressed
       # (ASTC 6x6, BraxChampionsGlbOsobnoImport) like any texture. The repository's files are not changed.
-      - name: Tekstury z .glb jako osobne pliki (jak Miasto R1, tylko na tej maszynie)
+      - &mm_textures
+        name: Tekstury z .glb jako osobne pliki (jak Miasto R1, tylko na tej maszynie)
         run: python3 unity-tools/mistrzowie/tekstury_glb_osobno.py
-      - name: Klucz zapisanego świata (commit, Unity, pipeline, pakiety)
+      - &mm_swiat_klucz
+        name: Klucz zapisanego świata (commit, Unity, pipeline, pakiety)
         id: swiat_klucz
         run: |
           k=$(printf '%s|%s|%s|%s' "$SOURCE_SHA" "${{ steps.preflight.outputs.unity }}" "$MISTRZOWIE_PIPELINE" \
@@ -628,7 +658,8 @@ jobs:
           echo "klucz=$k" >> "$GITHUB_OUTPUT"; echo "BRAX_WORLD_KEY $k commit=$SOURCE_SHA"
       # Stage 2 of 2 (as Miasto R1): the previous run of this very commit generated the world and saved it - restored here,
       # Unity builds only the APK (BraxChampionsEtapy). A miss or any mismatch = a normal full run.
-      - name: Przywróć zapisany świat tego commitu (etap 2 z 2 - tylko APK)
+      - &mm_world_restore
+        name: Przywróć zapisany świat tego commitu (etap 2 z 2 - tylko APK)
         id: world_restore
         if: ${{ inputs.etap != 'sceny' }}
         continue-on-error: true
@@ -670,6 +701,9 @@ jobs:
           nowe2 = '(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)'
           if s.count(stare2) == 1:
               s = s.replace(stare2, nowe2)
+          anchor = '      cp "$work/pliki.txt" "$project/mistrzowie-swiat-pliki.txt"'
+          assert s.count(anchor) == 1
+          s = s.replace(anchor, anchor + '\n      sha256sum "$work/$name.sha256" | cut -d" " -f1 > "$RUNNER_TEMP/mm-part1-digest"')
           p.write_text(s, encoding='utf-8')
           print('BRAX_RESTORE_STREAM każda część kasowana po rozpakowaniu (kopia robocza tego przebiegu)')
           PY_RESTORE
@@ -702,29 +736,40 @@ jobs:
           done
           grep -Fq 'BraxChampionsPojazdyMiasta.Generate(rig.transform);' unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
           df -h /
-      - name: Reject failed world restore instead of using a partially overlaid project
+      - &mm_restore_check
+        name: Reject failed world restore instead of using a partially overlaid project
         if: ${{ steps.world_restore.outcome == 'failure' }}
         run: |
           echo '::error::BRAX_WORLD_RESTORE_FAILED - restore did not complete; do not start Unity on a partially restored world.'
           exit 1
-      - name: Wymagaj zgodnego zapisu po awarii 108
+      - &mm_exact_repair
+        name: Sprawdź źródło i klucz wznowienia po 110
+        if: ${{ inputs.wznow_po_110 }}
+        run: |
+          test "$SOURCE_SHA" = 988aff0c67a3bf4872e35e001aa17973f4a71701
+          test '${{ steps.swiat_klucz.outputs.klucz }}' = 8e22366b46dec7cc12867270b69790a2
+      - &mm_require_partial
+        name: Wymagaj zgodnego zapisu po awarii 108
         if: ${{ inputs.etap == 'apk' && steps.source.outputs.sha == '988aff0c67a3bf4872e35e001aa17973f4a71701' && steps.world_restore.outputs.restored != 'true' && (github.actor == 'github-actions[bot]' || steps.world_restore.outputs.czesc1_gotowa != 'true') }}
         run: |
           echo "::error::BRAX_108_WORLD_UNAVAILABLE Nie udało się odtworzyć wymaganego zapisu. Nie uruchamiam generowania miasta od początku."
           exit 1
-      - name: Require exact saved world for the #79 retry (no city regeneration)
+      - &mm_require_full
+        name: Require exact saved world for the #79 retry (no city regeneration)
         if: ${{ inputs.etap == 'apk' && steps.source.outputs.sha == 'b5cba542ba325f4888335fbe044e9bc3a8675663' && steps.world_restore.outputs.restored != 'true' }}
         run: |
           echo "::error::Saved #79 world not restored; refusing to regenerate the city."
           exit 1
-      - name: Restore Champions import memory (durable encrypted release storage)
+      - &mm_library
+        name: Restore Champions import memory (durable encrypted release storage)
         id: library
         continue-on-error: true
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
         run: bash unity-tools/mistrzowie/library_store.sh restore unity-city "${{ steps.preflight.outputs.unity }}"
-      - name: Preserve restored-world Library and verify disk before Unity
+      - &mm_library_check
+        name: Preserve restored-world Library and verify disk before Unity
         env:
           WORLD_RESTORED: ${{ steps.world_restore.outputs.restored }}
           LIBRARY_OUTCOME: ${{ steps.library.outcome }}
@@ -812,7 +857,8 @@ jobs:
       # 1 h 50 min, the APK 2 h 07 min) - the whole job's limit, so every slower runner was cut with nothing saved. Unity now
       # gets the step's deadline: when the world is done and less than RESZTA_MIN is left, stage 1 ends cleanly (no APK),
       # the steps below save the world and the import memory, and the next run of the same commit builds only the APK.
-      - name: Prepare split Android export only for the exact restored world
+      - &mm_gradle_mode
+        name: Prepare split Android export only for the exact restored world
         id: gradle_mode
         if: ${{ inputs.etap == 'apk' && !inputs.zdjecia && steps.world_restore.outputs.restored == 'true' }}
         run: |
@@ -837,7 +883,8 @@ jobs:
       # 102 with the log ending inside the vehicles); the last APK (95) had none. A trial: for THIS run only the vehicles'
       # call is taken out of the scene generator, in the runner's copy, after the world was restored - the game's commit
       # and the saved world's key are unchanged (as the split export's patch above). Nothing is committed.
-      - name: Próba bez aut służb (tylko ten przebieg, kopia robocza)
+      - &mm_cars
+        name: Próba bez aut służb (tylko ten przebieg, kopia robocza)
         if: ${{ inputs.bez_aut_sluzb == true && inputs.etap == 'apk' }}
         run: |
           python3 - <<'PY_AUTA'
@@ -854,7 +901,8 @@ jobs:
           echo '::notice title=PRÓBA BEZ AUT SŁUŻB::W tym przebiegu nie ma policji, karetek, busa i taksówki (kod gry bez zmian).'
       # Run the versioned editor-only patch on the runner copy. The pinned game and
       # part 1 are unchanged. A complete world goes straight through the Gradle exporter.
-      - name: Cienie słońca i trawa w osobnych procesach Unity
+      - &mm_editor_patch
+        name: Cienie słońca i trawa w osobnych procesach Unity
         if: ${{ inputs.etap == 'apk' && steps.world_restore.outputs.restored != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -862,12 +910,13 @@ jobs:
           set -euo pipefail
           file=unity-tools/mistrzowie/ci_czesc2.patch
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ci_czesc2.patch"
-          (cd "$RUNNER_TEMP" && echo '2b63e2031c461e5a9b11f5f71d2ae4d971804f4e3996066ce13541e30f5f1fd3  ci_czesc2.patch' | sha256sum -c -)
+          (cd "$RUNNER_TEMP" && echo '94c89f2dde50ee07803c1d64e3f3cfb960de961951ec105bc78de57ccf2df379  ci_czesc2.patch' | sha256sum -c -)
           git apply --check "$RUNNER_TEMP/ci_czesc2.patch"
           git apply "$RUNNER_TEMP/ci_czesc2.patch"
           python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
-          echo 'BRAX_PART2_PATCH_OK 2A = cienie, 2B = trawa, 2C = obszary'
-      - name: Termin kroku Unity i reguła etapów (etap 1 kończy się czysto po zbudowaniu świata)
+          echo 'BRAX_PART2_PATCH_OK gracz, cienie, trawa, obszary'
+      - &mm_termin
+        name: Termin kroku Unity i reguła etapów (etap 1 kończy się czysto po zbudowaniu świata)
         id: termin
         env:
           LIMIT_ZADANIA_MIN: 355
@@ -911,9 +960,27 @@ jobs:
       # glTFast's 1251 models; #70 the same, 1.9 -> 8.7 GB) and only the end of the process gives it back (GC and
       # UnloadUnusedAssets gave 0 MB, e37bce5). Unity 1 of 3: the project's import and the .glb check, then the process ends.
       # Not fatal: without it the next step imports as before.
-      - name: Unity 6 - import projektu (osobny proces, jego pamięć oddana przed generowaniem)
+      - &mm_phases
+        name: Przywróć zweryfikowane etapy tego workflow
+        id: phases
+        if: ${{ inputs.etap == 'apk' && !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia && steps.world_restore.outputs.czesc1_gotowa == 'true' && steps.world_restore.outputs.restored != 'true' && steps.source.outputs.sha == '988aff0c67a3bf4872e35e001aa17973f4a71701' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file=unity-tools/mistrzowie/ci_phase_store.sh
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/mm-phases.sh"
+          (cd "$RUNNER_TEMP" && echo "1f51be4cb8ab0e4019dc6904a4e672561f69e1868c9ddb5f3dfee89fb37bd632  mm-phases.sh" | sha256sum -c -)
+          test "$(cat unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt)" = "$SOURCE_SHA"
+          bash "$RUNNER_TEMP/mm-phases.sh" restore
+          if [[ "${REQUIRE_PLAYER:-false}" == true ]]; then
+            grep -Fxq 'gracz=true' "$GITHUB_OUTPUT"
+          fi
+      - &mm_unity_import
+        name: Unity 6 - import projektu (osobny proces, jego pamięć oddana przed generowaniem)
         id: unity_import
-        if: ${{ steps.world_restore.outputs.restored != 'true' }}
+        if: ${{ steps.world_restore.outputs.restored != 'true' && steps.phases.outputs.import != 'true' }}
         continue-on-error: true
         timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
@@ -932,11 +999,21 @@ jobs:
           # the same switch as the build's own process: every texture imported once, already ASTC
           customParameters: -setDefaultPlatformTextureFormat astc
           dockerMemoryLimit: 22g
-      - name: Zatrzymaj kontener po przerwanym imporcie
+      - &mm_stop_import
+        name: Zatrzymaj kontener po przerwanym imporcie
         if: ${{ always() && steps.unity_import.outcome == 'failure' }}
         run: |
           ids=$(docker ps -q || true)
           if [ -n "$ids" ]; then echo "BRAX_KONTENER stop: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAX_KONTENER none running"; fi
+      - &mm_store_import
+        name: Zapisz poza maszyną — import
+        if: ${{ steps.phases.outcome == 'success' && steps.phases.outputs.import != 'true' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test '${{ steps.unity_import.outcome }}' = success
+          bash "$RUNNER_TEMP/mm-phases.sh" save import
       - name: Start resource diagnostics before Unity
         id: resource_watch
         if: ${{ inputs.etap == 'apk' }}
@@ -1078,15 +1155,60 @@ jobs:
           echo "### Część 1 zapisana przed częścią 2 (klucz ${{ steps.swiat_klucz.outputs.klucz }}). Jeśli część 2 padnie, następny przebieg tego commitu robi tylko część 2." >> "$GITHUB_STEP_SUMMARY"
       # Share the original job deadline between all three processes. A marker must be
       # committed after each saved scene before the next process can use it.
+      - &mm_czas_gracz
+        name: Czas Unity na przygotowanie gracza
+        id: czas_gracz
+        if: ${{ success() && steps.phases.outputs.gracz != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        run: |
+          koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
+          echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity przygotowanie gracza: $m min do końca kroków Unity"
+      - &mm_unity_gracz
+        name: Unity 6 - przygotowanie gracza - Brax, pojazdy, cienie, zapis sceny
+        id: unity_gracz
+        if: ${{ success() && (github.job != 'prepare-player' || steps.phases.outcome == 'success') && steps.phases.outputs.gracz != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        timeout-minutes: ${{ fromJSON(steps.czas_gracz.outputs.min) }}
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: ${{ inputs.etap == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (inputs.kontrola_tras == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxGracz
+          dockerMemoryLimit: 22g
+      - &mm_persist_gracz
+        name: Zapisz poza maszyną — gracz
+        id: persist_gracz
+        if: ${{ steps.phases.outcome == 'success' && steps.unity_gracz.outcome == 'success' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/mm-phases.sh" save gracz
       - name: Czas Unity na część 2A
         id: czas_2a
-        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        if: ${{ success() && steps.phases.outputs['2a'] != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         run: |
           koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2A: $m min do końca kroków Unity"
-      - name: Unity 6 - część 2A - Brax, pojazdy, cienie, zapis sceny
+      - name: Przesyłaj ukończone partie cieni poza maszynę
+        id: shadow_watch
+        if: ${{ steps.phases.outcome == 'success' && steps.phases.outputs['2a'] != 'true' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nohup bash "$RUNNER_TEMP/mm-phases.sh" watch > "$RUNNER_TEMP/shadow-upload.log" 2>&1 < /dev/null &
+          echo $! > "$RUNNER_TEMP/shadow-upload.pid"
+      - name: Unity 6 - część 2A - cienie, zapis sceny
         id: unity_build_2a
-        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        if: ${{ success() && steps.phases.outputs['2a'] != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         timeout-minutes: ${{ fromJSON(steps.czas_2a.outputs.min) }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
@@ -1104,6 +1226,16 @@ jobs:
           allowDirtyBuild: true
           customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxCienie
           dockerMemoryLimit: 22g
+      - name: Potwierdź wysłanie ostatniej ukończonej partii
+        if: ${{ always() && steps.shadow_watch.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          touch "$RUNNER_TEMP/mm-phases/shadow-stop"
+          while [[ ! -e "$RUNNER_TEMP/mm-phases/shadow-done" ]]; do
+            kill -0 "$(cat "$RUNNER_TEMP/shadow-upload.pid")" 2>/dev/null || { cat "$RUNNER_TEMP/shadow-upload.log"; exit 1; }
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/shadow-upload.log"
       - name: Sprawdź zapis fazy 2A
         if: ${{ steps.unity_build_2a.outcome == 'success' }}
         run: |
@@ -1120,15 +1252,21 @@ jobs:
           PY_STEP
           df -h /
           free -h
+      - name: Zapisz poza maszyną — 2a
+        if: ${{ steps.phases.outcome == 'success' && steps.unity_build_2a.outcome == 'success' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/mm-phases.sh" save 2a
       - name: Czas Unity na część 2B
         id: czas_2b
-        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        if: ${{ success() && steps.phases.outputs['2b'] != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         run: |
           koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2B: $m min do końca kroków Unity"
       - name: Unity 6 - część 2B - trawa 3D i ponowny zapis sceny
         id: unity_build_2b
-        if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
+        if: ${{ success() && steps.phases.outputs['2b'] != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         timeout-minutes: ${{ fromJSON(steps.czas_2b.outputs.min) }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
@@ -1162,6 +1300,12 @@ jobs:
           PY_STEP
           df -h /
           free -h
+      - name: Zapisz poza maszyną — 2b
+        if: ${{ steps.phases.outcome == 'success' && steps.unity_build_2b.outcome == 'success' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/mm-phases.sh" save 2b
       - name: Czas Unity na część 2
         id: czas_2
         if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
@@ -1628,6 +1772,72 @@ jobs:
               print('::error::' + status); sys.exit(1)
           PYVERDICT
   # One continuation for the approved repair of #108. Never rerun failed generation.
+  # Expensive import and scene generation have a separate six-hour runner.
+  prepare-player:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' && inputs.wznow_po_110 && inputs.etap == 'apk' &&
+          inputs.commit == github.sha && github.actor != 'github-actions[bot]' && inputs.recovery_run == '' &&
+          !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia &&
+          github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+    outputs:
+      player: ${{ steps.phases.outputs.gracz == 'true' || steps.persist_gracz.outcome == 'success' }}
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_selected
+      - *mm_checkout
+      - *mm_source
+      - *mm_preflight
+      - *mm_static
+      - *mm_arena
+      - *mm_murals
+      - *mm_signs
+      - *mm_films
+      - *mm_signing
+      - *mm_swap
+      - *mm_pbr
+      - *mm_pbr_t11
+      - *mm_pbr_promenade
+      - *mm_geometry
+      - *mm_content
+      - *mm_picker
+      - *mm_clean
+      - *mm_verify_picker
+      - *mm_uv
+      - *mm_textures
+      - *mm_swiat_klucz
+      - *mm_world_restore
+      - *mm_restore_check
+      - *mm_exact_repair
+      - *mm_require_partial
+      - *mm_require_full
+      - *mm_library
+      - *mm_library_check
+      - *mm_gradle_mode
+      - *mm_cars
+      - *mm_editor_patch
+      - *mm_termin
+      - *mm_phases
+      - *mm_unity_import
+      - *mm_stop_import
+      - *mm_store_import
+      - *mm_czas_gracz
+      - *mm_unity_gracz
+      - *mm_persist_gracz
+      - name: Zachowaj raport Unity z przygotowania gracza
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mistrzowie-player-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            mistrzowie-evidence/unity-validation.json
+            unity-city/Logs/
+          if-no-files-found: warn
+
   finish-apk:
     needs: exploration-apk
     if: >-
