@@ -150,6 +150,7 @@ class Dojazd(unittest.TestCase):
         import dojazd
         w = dojazd.sprawdz(T / "osiedle_bdg/gen/osiedle.bin", T / "osiedle_bdg/gen/osiedle_punkty.json")
         self.assertTrue(w["tor_wolny"]); self.assertTrue(w["pod_tasme"])
+        self.assertEqual(w["wejscia"], {"Sportowa": True, "trybuna_B": True}, w)
         self.assertEqual(w["boksy_z_dojazdem"], list(range(1, 21)), w)                # każdy z 20 motorów wyjedzie z boksu na tor
         self.assertEqual(w["bez_bramy_dojezdza"], [])                                 # jedyna droga to brama wjazdowa — banda jest szczelna (szczelina na taśmy ma 6 cm)
 

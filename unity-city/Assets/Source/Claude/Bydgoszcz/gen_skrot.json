@@ -1,13 +1,13 @@
 {
- "unity-tools/claude/osiedle_bdg/gen/osiedle.bin": "2495a7d95544ba73267886b4049381a0e52a4fddde3411d7f30ecd6d4c371d15",
+ "unity-tools/claude/osiedle_bdg/gen/osiedle.bin": "f7cf627463729d187fc58221e98a8ffb0c3b2b850c77c2b1641bfaba8a40a9ca",
  "unity-tools/claude/osiedle_bdg/gen/osiedle_akcje.json": "a1dc5d298f93930104174a50301be4c8483949d262ce1111e786ce66733d4026",
- "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json": "699dc22f985f37b2db0c57acbdd8783afd0e78dc3b37ed09d9af42d6a773e8bd",
- "unity-tools/claude/osiedle_bdg/gen/osiedle_punkty.json": "5ca46893bc842dbdc1ac7b577502184502a453baa5c5cc6967ebc873faa33892",
- "unity-tools/claude/osiedle_bdg/gen/osiedle_trawa_maska.bin": "f2f9e07a8b995020ff43e98f8b52831733a51174ebeeb3629edc705b5c427885",
- "unity-tools/claude/rynek_bdg/gen/rynek.bin": "682d5bc0c7e16bcfee22797143d3bc11fdb167ac3abcc3529b9d87d7d4efe548",
+ "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json": "fa68ee60261f9ca18d71a6d7002992f32292a9a71187b85652d4cbc7afbe31d2",
+ "unity-tools/claude/osiedle_bdg/gen/osiedle_punkty.json": "8439845145045c5931b9ac403b18393072b87f0ee5a71f1d55936b78b7fb7df5",
+ "unity-tools/claude/osiedle_bdg/gen/osiedle_trawa_maska.bin": "c81e2ee25440ca7fd199c4cc642e0c1cefad2a49d7cd250afa5b5fa95e11d6d4",
+ "unity-tools/claude/rynek_bdg/gen/rynek.bin": "997e21ef43309bfe3b6b5f65dce593453c6b20a9bb9f99b1d2a4d98ab5f5e5cd",
  "unity-tools/claude/rynek_bdg/gen/rynek_akcje.json": "1cbac6ce7f2aa9b1e9e389ed89070bc8f5f645565947e3b22465dd3167eddec6",
- "unity-tools/claude/rynek_bdg/gen/rynek_opis.json": "274cc42e2884f399c9d9f241e71ce620bd60c0ad7db2ae82cefe3d984d685ac1",
- "unity-tools/claude/rynek_bdg/gen/rynek_punkty.json": "98bccb62418bb5fe9ad90f95c23bec46ddab5c15867e9c14b520f0e7084f95de",
+ "unity-tools/claude/rynek_bdg/gen/rynek_opis.json": "953b30af7dd3e3dccd5af88027c8147cfff897b1e6083cdaf4c6c45eedba7500",
+ "unity-tools/claude/rynek_bdg/gen/rynek_punkty.json": "50068701fc018b5ff2e4c797eb4c478b27930d2349fe73b223008b11a936c8b7",
  "unity-tools/claude/rynek_bdg/gen/rynek_tramwaj_t2.json": "59e6d7ea281f4315b579f1bad9e741c95d92836921cf7fafd97c7f6c5c45f233",
- "unity-tools/claude/rynek_bdg/gen/rynek_trawa_maska.bin": "6e1be918cc1199e234070e7aef7fc0cbb2afd4241c664fe04c2e7ec84c1b8794"
+ "unity-tools/claude/rynek_bdg/gen/rynek_trawa_maska.bin": "3a5dc2f6625c59326e71948a5f4950977fc190ab0210e078492143f262f11a0c"
 }

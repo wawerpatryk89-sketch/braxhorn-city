@@ -26,7 +26,8 @@ class OsiedleDrogi(unittest.TestCase):
 
     def test_luki_poza_scianami(self):
         self.assertIn("kliny_ = zaokraglij(J_).difference(J_).difference(SCIANY)", self.t)
-        self.assertIn("KOS = zaokraglij(unary_union(jezdnie_kostka)).intersection(JEZ)", self.t)
+        self.assertIn("ASF = JEZ.difference(LIN)", self.t)
+        self.assertNotIn("jezdnie_kostka", self.t)
         self.assertIn("LUK_R = 6.0", self.t)
 
     @unittest.skipUnless(importlib.util.find_spec("shapely"), "brak shapely")

@@ -79,6 +79,10 @@ public static class BraxMiastoGranice
     public const float AlejaPnKoniecZ = 151f;          // koniec jezdni Alei Północnej (wjazd 1 osiedla od tego z)
     public static readonly Rect[] Wyciecia =
     {
+        // Te same granice co teren.SKROT i rynek.SKROT, w jednostkach Unity.
+        // Siatka horyzontu, ogrodzenie i kolizja korzystają z jednej listy.
+        Rect.MinMaxRect(OsiedleX0, Z1Miasta, -145.9f - 261f * 1.294f, 508.8f - 128f * 1.294f),
+        Rect.MinMaxRect(-328.5f - 345f * 1.294f, 1481.35f + 107f * 1.294f, -328.5f - 44f * 1.294f, Z1),
         // 23.11 (osiedle bydgoskie na północ od miasta): las miasta tylko do dawnej krawędzi z 180; działka po starym sklepie
         // (x −152…−100) od z 162 to wjazd 1 na osiedle (siatka osiedla); na zachód od osiedla i na wschód od brzegu — teren za granicą
         // 30.11: pasy lasu x −262…−152 i −100…−40 (z 126…180) i część x OsiedlePoludnieX0…−262 (z 156…180) są osiedlem

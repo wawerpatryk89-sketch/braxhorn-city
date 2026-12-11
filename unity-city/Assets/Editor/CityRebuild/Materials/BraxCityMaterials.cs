@@ -201,6 +201,7 @@ public static partial class BraxCityMaterials
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = 2048;
             importer.anisoLevel = 8;                                      // 7.12: jak Miasto Mistrzów (było 4)
+            importer.filterMode = FilterMode.Trilinear; // również w sektorach dogrywanych po Awake
             importer.streamingMipmaps = true;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             bool alpha = colour && importer.DoesSourceTextureHaveAlpha();
@@ -235,11 +236,11 @@ public static partial class BraxCityMaterials
     {
         var a = importer.GetPlatformTextureSettings("Android");
         bool zmiana = !a.overridden || a.maxTextureSize != 2048 || a.format != TextureImporterFormat.ASTC_6x6 || a.compressionQuality != 50
-                      || importer.anisoLevel != 8 || !importer.streamingMipmaps;
+                      || importer.anisoLevel != 8 || !importer.streamingMipmaps || importer.filterMode != FilterMode.Trilinear;
         if (!zmiana) return false;
         a.name = "Android"; a.overridden = true; a.maxTextureSize = 2048; a.format = TextureImporterFormat.ASTC_6x6; a.compressionQuality = 50;
         importer.SetPlatformTextureSettings(a);
-        importer.anisoLevel = 8; importer.streamingMipmaps = true;
+        importer.anisoLevel = 8; importer.streamingMipmaps = true; importer.filterMode = FilterMode.Trilinear;
         return true;
     }
 

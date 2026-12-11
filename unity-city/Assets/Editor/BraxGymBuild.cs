@@ -265,7 +265,7 @@ public static class BraxGymBuild
         if(!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci(target,out var zPamieci)){BuildZPamieci(rejon,target,zPamieci,t0);return;}
         // ZAPIS POSTĘPU (10.12, właściciel: „przed każdym padnięciem ma robić zapis… żeby kontynuować”): miasto na Androida z CI —
         // gdy jest zapis postępu z tym samym kluczem, kontynuacja od pierwszego niezrobionego kroku; inaczej generowanie z zapisem
-        bool postepMozliwy=miasto&&target==BuildTarget.Android&&renovation&&fullCity&&!sceneOnly;
+        bool postepMozliwy=miasto&&target==BuildTarget.Android&&renovation&&fullCity&&!sceneOnly&&BraxRejonBuildu.EtapamiR1;
         if(postepMozliwy&&BraxPostep.JestPostep()){BuildZPostepu(rejon,integrated,renovation,target,t0);return;}
         BraxPostep.Start(postepMozliwy);
         if(renovation&&!osiedle)BraxNutritionShopBuild.ValidateSources();
@@ -402,14 +402,12 @@ public static class BraxGymBuild
         if(!gym||!solids||!runtime)throw new InvalidOperationException("BRAXHORN_POSTEP: w zapisanej scenie brak siłowni / kolizji / gracza ("+(gym?"":"siłownia ")+(solids?"":"kolizje ")+(runtime?"":"gracz")+")");
         if(renovation)BraxNutritionShopBuild.ValidateSources();
         var tMiasto=DateTime.UtcNow;
-        BraxCityBuild.KontynuujMiasto(runtime,renovation);
+        if(!BraxPostep.Pomin(BraxPostep.PoOprawach)) BraxCityBuild.KontynuujMiasto(runtime,renovation);
         if(BraxPostep.Zatrzymano){BraxPostep.KoniecPrzebiegu(rejon,t0);return;}
         OgonBuildu(scene,gym,solids,runtime,true,integrated,renovation,target,false,rejon,false,tMiasto,t0,BraxPostepRefs.GymMeshes,BraxPostepRefs.OriginalClips,BraxPostepRefs.Colliders,BraxPostepRefs.MatteSurfaces,BraxPostepRefs.AnimationNames);
     }
 
-    // Reszta buildu po mieście (remont siłowni, supermarket, kontrole, zapis scen, obszary i kwadraty, paczka) — wspólna dla
-    // pełnego generowania i kontynuacji z zapisu postępu.
-    static void OgonBuildu(UnityEngine.SceneManagement.Scene scene,GameObject gym,GameObject solids,BraxGymPlayer runtime,bool fullCity,bool integrated,bool renovation,BuildTarget target,bool sceneOnly,string rejon,bool osiedle,DateTime tMiasto,DateTime t0,int gymMeshes,int originalClips,int colliders,int matteSurfaces,string[] animationNames)
+    static void PrzygotujPrzedSiatkami(UnityEngine.SceneManagement.Scene scene,GameObject gym,GameObject solids,BraxGymPlayer runtime,bool fullCity,bool renovation,bool osiedle)
     {
         if(renovation&&!osiedle)
         {
@@ -441,7 +439,6 @@ public static class BraxGymBuild
         // try{BraxClaudeSufity.Renderery(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: sufity dla kamery: "+e.Message);}
         // (osiedle: scena siłowni nie idzie do paczki — bez obróbki i bez zapisu)
         if(!osiedle){var zn=new GameObject("BRAXHORN znacznik dziennika startu");UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(zn,scene);zn.AddComponent<BraxStartZnacznik>();}
-        var tObr=DateTime.UtcNow;
         // MIASTO (2.11, właściciel: „wszystko do poprawy… migotanie, miasto”): te same kontrole co na osiedlu — skala względem bohatera,
         // umieszczenie, kolizje, MIGOTANIE (rozsunięcie płaskich warstw), listy pomieszczeń, robot kolizji. Przed BezSwiecenia/Siatki (siatki do odczytu).
         // 3.11 (właściciel 13:39–13:46): SUPERMARKET BRAXHORN — jeden moduł, 2 kopie w mieście (druga lustrzana), przed kontrolami jakości
@@ -473,6 +470,22 @@ public static class BraxGymBuild
         if(!osiedle)try{BraxClaudeBezSwiecenia.Apply(scene,fullCity?"miasto":"silownia");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: bez świecenia (miasto): "+e);}
         // 9.11 (właściciel: wyspa/arena z buildu 6.11): oprawy areny po globalnej obróbce świateł (metoda nie rzuca; Krok loguje ostrzeżenie).
         if(fullCity&&!osiedle)BraxWyspaOdbior.Krok("oprawy areny po globalnej obróbce",()=>BraxMiastoWyspa.WykonczOprawy(scene));
+    }
+
+    // Reszta buildu po mieście (remont siłowni, supermarket, kontrole, zapis scen, obszary i kwadraty, paczka) — wspólna dla
+    // pełnego generowania i kontynuacji z zapisu postępu.
+    static void OgonBuildu(UnityEngine.SceneManagement.Scene scene,GameObject gym,GameObject solids,BraxGymPlayer runtime,bool fullCity,bool integrated,bool renovation,BuildTarget target,bool sceneOnly,string rejon,bool osiedle,DateTime tMiasto,DateTime t0,int gymMeshes,int originalClips,int colliders,int matteSurfaces,string[] animationNames)
+    {
+        if(!BraxPostep.Pomin(BraxPostep.PoOprawach))
+        {
+            PrzygotujPrzedSiatkami(scene,gym,solids,runtime,fullCity,renovation,osiedle);
+            if(fullCity&&!osiedle&&!sceneOnly&&BraxPostep.OddzielSiatki())
+            {
+                BraxPostep.KoniecPrzebiegu(rejon,t0);
+                return;
+            }
+        }
+        var tObr=DateTime.UtcNow;
         if(!osiedle)try{BraxClaudeSiatki.Apply(scene,fullCity?"miasto":"silownia");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: siatki bez odczytu: "+e);}
         if(!osiedle)BraxRejonBuildu.Czas("obrobka_siatek",tObr,fullCity?"rejon=miasto":"rejon=silownia");
         // C1 (2.11, różowe jachty/żurawie/budka): kontrola końcowa — renderery z materiałem NULL / bez shadera (cel 0), przed zapisem.

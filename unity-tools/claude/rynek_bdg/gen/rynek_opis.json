@@ -1241,16 +1241,6 @@
    "kond": 2,
    "zrodlo": "OSM 2 p."
   },
-  "k161": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k162": {
-   "nazwa": "Dworcowa 9",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Dworcowa)"
-  },
   "k163": {
    "nazwa": "Muzeum Okręgowe im. Leona Wyczółkowskiego",
    "kond": 5,
@@ -1276,20 +1266,10 @@
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
-  "k168": {
-   "nazwa": "",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (bez adresu)"
-  },
   "k169": {
    "nazwa": "",
    "kond": 4,
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k170": {
-   "nazwa": "Marszałka Ferdynanda Focha 16",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
   "k171": {
    "nazwa": "",
@@ -1356,31 +1336,6 @@
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Marszałka Ferdynanda Focha)"
   },
-  "k184": {
-   "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
-  },
-  "k185": {
-   "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
-  },
-  "k186": {
-   "nazwa": "",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (bez adresu)"
-  },
-  "k187": {
-   "nazwa": "",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (bez adresu)"
-  },
-  "k188": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
   "k189": {
    "nazwa": "Drukarska 10",
    "kond": 3,
@@ -1431,21 +1386,6 @@
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k199": {
-   "nazwa": "Doktora Emila Warmińskiego 6",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k200": {
-   "nazwa": "Doktora Emila Warmińskiego 6",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k201": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
   "k202": {
    "nazwa": "Marszałka Ferdynanda Focha 22",
    "kond": 3,
@@ -1460,16 +1400,6 @@
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k205": {
-   "nazwa": "Doktora Emila Warmińskiego 6c",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k206": {
-   "nazwa": "Doktora Emila Warmińskiego 6c",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k207": {
    "nazwa": "",
@@ -1490,16 +1420,6 @@
    "nazwa": "Gdańska 9",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
-  },
-  "k211": {
-   "nazwa": "Doktora Emila Warmińskiego 4",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k212": {
-   "nazwa": "Doktora Emila Warmińskiego 4",
-   "kond": 2,
-   "zrodlo": "ZAŁ 2 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k213": {
    "nazwa": "",
@@ -1551,20 +1471,10 @@
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
-  "k223": {
-   "nazwa": "Doktora Emila Warmińskiego 6b",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
   "k224": {
    "nazwa": "Gdańska 9",
    "kond": 5,
    "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
-  },
-  "k225": {
-   "nazwa": "Doktora Emila Warmińskiego 6a",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
   },
   "k226": {
    "nazwa": "Kamienica Augusta Mentzla",
@@ -1575,11 +1485,6 @@
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k228": {
-   "nazwa": "Gdańska 9",
-   "kond": 5,
-   "zrodlo": "ZAŁ 5 kond. wg zdjęć (Gdańska)"
   },
   "k229": {
    "nazwa": "Opera Hostel",
@@ -1751,26 +1656,6 @@
    "kond": 3,
    "zrodlo": "OSM 3 p."
   },
-  "k263": {
-   "nazwa": "Doktora Emila Warmińskiego 3",
-   "kond": 3,
-   "zrodlo": "OSM 3 p."
-  },
-  "k264": {
-   "nazwa": "Doktora Emila Warmińskiego 5",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k265": {
-   "nazwa": "Doktora Emila Warmińskiego 5",
-   "kond": 4,
-   "zrodlo": "ZAŁ 4 kond. wg zdjęć (Doktora Emila Warmińskiego)"
-  },
-  "k266": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
   "k267": {
    "nazwa": "",
    "kond": 3,
@@ -1807,11 +1692,6 @@
    "zrodlo": "ZAŁ 4 kond. wg zdjęć (Plac Kościeleckich)"
   },
   "k274": {
-   "nazwa": "",
-   "kond": 3,
-   "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
-  },
-  "k275": {
    "nazwa": "",
    "kond": 3,
    "zrodlo": "ZAŁ 3 kond. wg zdjęć (bez adresu)"
@@ -2563,18 +2443,20 @@
   }
  },
  "teren": {
-  "jezdnie": 71685,
-  "rynek": 7383,
-  "chodniki": 84133,
-  "trawa": 81323,
+  "jezdnie": 59074,
+  "parkingi": 8005,
+  "nowe_wjazdy_parkingowe": 1,
+  "rynek": 7060,
+  "chodniki": 79673,
+  "trawa": 77344,
   "woda": 33970,
-  "latarnie": 267,
+  "latarnie": 266,
   "lawki": 40,
-  "drzewa": 108,
+  "drzewa": 102,
   "slupki": 162,
   "mury": 30,
-  "ploty": 55,
-  "zywoploty": 23,
+  "ploty": 50,
+  "zywoploty": 20,
   "kioski": 2,
   "kioski_miejsca": [
    [
@@ -2670,15 +2552,8 @@
   }
  },
  "mostow": 6,
- "trojkatow": 2638051,
+ "trojkatow": 2561881,
  "zakonczenia": [
-  [
-   "w921846407",
-   null,
-   "zawrotka",
-   48.2,
-   -451.6
-  ],
   [
    "w607858200",
    "Marszałka Ferdynanda Focha",
@@ -2689,30 +2564,23 @@
   [
    "w748619660",
    "Doktora Emila Warmińskiego",
-   "zawrotka",
-   -240.6,
-   160.0
+   "koniec odsunięty od granicy",
+   -258.8,
+   107.0
   ],
   [
-   "w139749944",
+   "w139749962",
    null,
    "zawrotka",
-   -102.8,
-   160.0
+   -163.0,
+   107.0
   ],
   [
-   "w139881231",
+   "w139881230",
    null,
-   "wylot zdjęty do skrzyżowania",
-   -83.4,
-   160.0
-  ],
-  [
-   "w139881232",
-   null,
-   "wylot zdjęty do skrzyżowania",
-   -48.4,
-   160.0
+   "koniec odsunięty od granicy",
+   -44.0,
+   110.1
   ],
   [
    "w903438529",
@@ -2722,9 +2590,16 @@
    160.0
   ],
   [
-   "w660894092",
+   "w660894088",
    null,
-   "koniec odsunięty od granicy",
+   "wylot zdjęty do skrzyżowania",
+   103.6,
+   160.0
+  ],
+  [
+   "w378873933",
+   null,
+   "zawrotka",
    160.0,
    31.4
   ],
@@ -2764,6 +2639,13 @@
    -125.6
   ],
   [
+   "w46236348",
+   "Świętego Floriana",
+   "zawrotka",
+   352.0,
+   -198.8
+  ],
+  [
    "w165911490",
    null,
    "wylot zdjęty do skrzyżowania",
@@ -2782,6 +2664,13 @@
    "Bernardyńska",
    "zawrotka",
    179.7,
+   -451.6
+  ],
+  [
+   "w921846407",
+   null,
+   "wylot zdjęty do skrzyżowania",
+   49.8,
    -451.6
   ]
  ]

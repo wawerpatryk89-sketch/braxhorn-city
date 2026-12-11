@@ -117,8 +117,45 @@ public static class BraxSklepyTowar
         return g;
     }
 
+    // Wymiary nominalne w metrach. Wariant opakowania zachowuje proporcje modelu.
+    static float WysokoscOpakowania(string spec)
+    {
+        if (spec.Length < 2 || !int.TryParse(spec.Substring(spec.Length - 2), out int numer)) return 0f;
+        float wariant = ((numer * 7) % 11) / 10f;
+        if (spec.StartsWith("sk:lek_")) return Mathf.Lerp(.105f, .195f, wariant);
+        if (spec.StartsWith("sk:pud_")) return Mathf.Lerp(.15f, .30f, wariant);
+        if (spec.StartsWith("sk:pus_")) return Mathf.Lerp(.085f, .16f, wariant);
+        if (spec.StartsWith("sk:but_")) return Mathf.Lerp(.20f, .32f, wariant);
+        if (spec.StartsWith("sk:kar_")) return Mathf.Lerp(.16f, .245f, wariant);
+        if (spec.StartsWith("sk:tor_")) return Mathf.Lerp(.145f, .26f, wariant);
+        return 0f;
+    }
+
+    // Rzut ośmiu narożników lokalnych bounds na osie regału, również dla hali obróconej o 165,1°.
+    internal static Bounds GranicePolki(Renderer[] renderery, Vector3 punkt, Vector3 wzdl, Vector3 wglab)
+    {
+        if (renderery.Length == 0) return new Bounds();
+        Vector3 dol = Vector3.positiveInfinity, gora = Vector3.negativeInfinity;
+        foreach (var r in renderery)
+        {
+            var b = r.localBounds;
+            for (int i = 0; i < 8; i++)
+            {
+                var rog = new Vector3((i & 1) == 0 ? b.min.x : b.max.x,
+                    (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                var v = r.transform.TransformPoint(rog) - punkt;
+                var q = new Vector3(Vector3.Dot(v, wzdl), v.y, Vector3.Dot(v, wglab));
+                dol = Vector3.Min(dol, q);
+                gora = Vector3.Max(gora, q);
+            }
+        }
+        var wynik = new Bounds();
+        wynik.SetMinMax(dol, gora);
+        return wynik;
+    }
+
     /// <summary>Stawia spec (z „*n”) od punktu p w kierunku wzdl; wglab = w głąb (od klienta). Zwraca zajętą długość.</summary>
-    static float Postaw(string spec, Transform parent, Vector3 p, Vector3 wzdl, Vector3 wglab, float zostalo, System.Random rng, float maxWys = 99f)
+    static float Postaw(string spec, Transform parent, Vector3 p, Vector3 wzdl, Vector3 wglab, float zostalo, System.Random rng, float maxWys = 99f, float glebokosc = 0f)
     {
         int n = 1, gw = spec.IndexOf('*');
         if (gw > 0) { n = int.Parse(spec.Substring(gw + 1)); spec = spec.Substring(0, gw); }
@@ -126,33 +163,63 @@ public static class BraxSklepyTowar
         float yaw = Quaternion.LookRotation(-wglab, Vector3.up).eulerAngles.y, uzyte = 0f;
         for (int k = 0; k < n; k++)
         {
-            float y = yaw + (float)(rng.NextDouble() - .5) * 14f;
+            float y = yaw + (float)(rng.NextDouble() - .5) * (glebokosc > 0f ? 3f : 14f);
             string nazwa = "Towar: " + spec.Substring(3) + (n > 1 ? " " + (k + 1) : "");
             var o = spec.StartsWith("sk:") ? BraxMiastoAssety.Postaw(parent, src, nazwa, p, y, 1f, true, false)
                                            : BraxRegion.Put(parent, src, nazwa, p, y, K, false);
             if (!o) break;
-            var b = BraxRegion.Bounds(o);
-            float ext = Mathf.Abs(b.size.x * wzdl.x) + Mathf.Abs(b.size.z * wzdl.z);
-            if (uzyte + ext > zostalo || b.size.y > maxWys) { UnityEngine.Object.DestroyImmediate(o); break; }
-            Vector3 cel = p + wzdl * (uzyte + ext * .5f);
-            o.transform.position += new Vector3(cel.x - b.center.x, p.y - b.min.y, cel.z - b.center.z);
-            foreach (var r in o.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+            var rs = o.GetComponentsInChildren<Renderer>(true);
+            float ext;
+            if (glebokosc > 0f)
+            {
+                var bb = GranicePolki(rs, o.transform.position, wzdl, wglab);
+                if (Mathf.Min(bb.size.x, Mathf.Min(bb.size.y, bb.size.z)) <= .0001f)
+                { UnityEngine.Object.DestroyImmediate(o); break; }
+                float wys = WysokoscOpakowania(spec);
+                float skala = wys > 0f ? wys * K / bb.size.y : 1f;
+                if (spec.StartsWith("sk:lek_")) skala = Mathf.Min(skala, .22f * K / bb.size.x);
+                ext = bb.size.x * skala;
+                if (uzyte + ext > zostalo || bb.size.y * skala > maxWys || bb.size.z * skala > glebokosc)
+                { UnityEngine.Object.DestroyImmediate(o); break; }
+                o.transform.localScale *= skala;
+                o.transform.position = p + wzdl * (uzyte - bb.min.x * skala)
+                    - Vector3.up * (bb.min.y * skala) - wglab * (bb.min.z * skala);
+            }
+            else
+            {
+                var b = BraxRegion.Bounds(o);
+                ext = Mathf.Abs(b.size.x * wzdl.x) + Mathf.Abs(b.size.z * wzdl.z);
+                if (uzyte + ext > zostalo || b.size.y > maxWys) { UnityEngine.Object.DestroyImmediate(o); break; }
+                Vector3 cel = p + wzdl * (uzyte + ext * .5f);
+                o.transform.position += new Vector3(cel.x - b.center.x, p.y - b.min.y, cel.z - b.center.z);
+            }
+            foreach (var r in rs) r.shadowCastingMode = ShadowCastingMode.Off;
             uzyte += ext + .01f; Postawione++; if (naLokal.ContainsKey(parent)) naLokal[parent]++;
         }
         return uzyte;
     }
 
-    static void Rzad(string[] a, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab, float dl, float odstep, System.Random rng, float maxWys = 99f)
+    static void Rzad(string[] a, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab, float dl, float odstep, System.Random rng, float maxWys = 99f, float glebokosc = 0f)
     {
         if (a == null || a.Length == 0) return;
         float x = 0f; int i = rng.Next(a.Length), puste = 0;
         while (x < dl - .08f && puste < a.Length)
         {
-            float u = Postaw(a[i++ % a.Length], parent, start + wzdl * x, wzdl, wglab, dl - x, rng, maxWys);
-            if (u <= 0f) { puste++; x += .05f; continue; }
+            float u = Postaw(a[i++ % a.Length], parent, start + wzdl * x, wzdl, wglab, dl - x, rng, maxWys, glebokosc);
+            if (u <= 0f)
+            {
+                puste++;
+                if (glebokosc <= 0f) x += .05f;
+                else if (puste >= 4 && dl - x < .135f * K) break;
+                continue;
+            }
             puste = 0; x += u + odstep;
         }
     }
+
+    public static void PolkaOdFrontu(string typ, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab,
+        float dl, System.Random rng, float maxWys, float glebokosc)
+        => Rzad(Polki(typ), parent, start, wzdl, wglab, dl, .018f * K, rng, maxWys, glebokosc);
 
     /// <summary>Jedna półka regału: start = lewy koniec półki na wierzchu, w połowie głębokości.</summary>
     public static void Polka(string typ, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab, float dl, System.Random rng, float maxWys = 99f)

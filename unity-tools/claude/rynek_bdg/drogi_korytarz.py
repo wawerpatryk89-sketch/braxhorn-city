@@ -164,6 +164,35 @@ def w_kon(g):
     return g.length
 
 
+def dojazdy_parkingow(jezdnia, parkingi, okno, przeszkody):
+    """Łączy rzeczywiste parkingi z drogą poza budynkami, na poziomie jezdni.
+    Za wąskie resztki i niedostępne place nie stają się stanowiskami w grze.
+    """
+    from shapely.ops import nearest_points
+    place, wjazdy = [], []
+    wolne = okno.difference(przeszkody)
+    for p in getattr(parkingi, "geoms", [parkingi]):
+        if p.geom_type != "Polygon" or p.area < 12:
+            continue
+        if p.intersection(jezdnia).area >= 4 or p.boundary.intersection(jezdnia).length >= 3.5:
+            place.append(p)
+            continue
+        a, b = nearest_points(p, jezdnia)
+        if a.distance(b) > 22:
+            continue
+        if a.distance(b) < 1e-5:
+            a = p.representative_point()
+            b = nearest_points(a, jezdnia)[1]
+        linia = LineString([a, b])
+        # Pełna szerokość wjazdu (4,8 m), również na obu końcach.
+        wjazd = linia.buffer(2.4, quad_segs=8)
+        if wolne.covers(wjazd):
+            wjazdy.append(wjazd)
+            place.append(p)
+    droga = jezdnia.union(unary_union(wjazdy))
+    return droga, unary_union(place).difference(droga), wjazdy
+
+
 def zakoncz(J, okno, ulice, y_szew, konce_osiedla, bud, woda=None, glowne=False, pomin=None):
     """9.12 (właściciel 20:12: „nie może być tak, że idzie droga prosto i płot, i koniec… musi być za zakręt, dalej, albo
     pętla”): koniec ulicy na granicy okna (płot granicy albo szew bez drogi po drugiej stronie):
@@ -175,7 +204,7 @@ def zakoncz(J, okno, ulice, y_szew, konce_osiedla, bud, woda=None, glowne=False,
     Zwraca (jezdnia, [(osm, zawrotka)], raport, pasy usunięte za zawrotkami — do przycięcia szyn)."""
     from shapely.ops import nearest_points
     wew = okno.buffer(-3.0)
-    linie = [(u, LineString(u["linia"])) for u in ulice if len(u["linia"]) > 1 and u.get("klasa") != "tory_tram"]
+    linie = [(u, LineString(u["linia"])) for u in ulice if len(u["linia"]) > 1 and u.get("klasa") in JEZDNE]
     cut = J.buffer(.01).intersection(okno.boundary)
     dodaj, usun, zaw, raport = [], [], [], []
     for g in getattr(cut, "geoms", [cut]):

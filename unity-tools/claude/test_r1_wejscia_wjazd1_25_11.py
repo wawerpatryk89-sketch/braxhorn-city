@@ -116,8 +116,8 @@ def test_okolice_32_i_parking_bez_paska():
     for f in ("def plot_zielony", "def wiata_smietnikowa", "def kontener_odziez", "def blokada", "def kontener_1100"):
         assert f in w
     t = (ROOT / "unity-tools/claude/osiedle_bdg/teren.py").read_text(encoding="utf-8")
-    assert "JEZ = unary_union(jezdnie).difference(alejki)" in t
-    assert "KOS = unary_union(jezdnie_kostka).intersection(JEZ)" in t
+    assert "JEZ = unary_union([J_, kliny_]).difference(bud).intersection(OKNO)" in t
+    assert "ASF = JEZ.difference(LIN)" in t and "jezdnie_kostka" not in t
     import json
     op = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_opis.json").read_text(encoding="utf-8"))["wyposazenie"]
     # 30.11 (o140): płot przy 32 jest jeden — przy wschodnich garażach (plot_zielony_32_wsch), nie przy zachodnich
@@ -265,11 +265,16 @@ def test_szyld_marketu_nie_jest_zasloniety():
     import ogolny
     import osiedle as O
     d = O.wczytaj(); b = [x for x in d["budynki"] if "Leclerc" in (x.get("nazwa") or "")][0]
-    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(b["poly"], sp, "m")
+    sp = dict([s for s in O.SPEC if s[0] == "E.Leclerc"][0][1]); S = ogolny.zbuduj(O.market_do_wiezy(b["poly"]), sp, "m")
     a = np.array([-174.53, 0, 10.24]); bw = np.array([-208.09, 0, 1.31]); t = (bw - a) / np.linalg.norm(bw - a)
     n = np.array([-t[2], 0, t[0]]); n = n if n[2] > 0 else -n
     # 10.12: szyld sieci na szczycie białej wieży wg wzoru właściciela (szyld_wieza)
-    v = np.array(S.cz[("m", "szyld_wieza")]["v"]); u = (v - a) @ t; dn = float(((v - a) @ n).min()); y0, y1 = v[:, 1].min(), v[:, 1].max()
+    szyldy = S.cz[("m", "szyld_wieza")]
+    v = np.array(szyldy["v"])[np.array(szyldy["n"]) @ n > .99]
+    assert len(v) == 4 and v[:, 1].min() > 10
+    u = (v - a) @ t
+    dn = float(((v - a) @ n).min())
+    y0, y1 = v[:, 1].min(), v[:, 1].max()
     for (g, m), c in S.cz.items():
         if m == "szyld_wieza": continue
         vv = np.array(c["v"]).reshape(-1, 3); ii = np.array(c["i"]).reshape(-1, 3)
@@ -469,6 +474,14 @@ def test_plac_przed_garazami_34_36_z_betonu_wg_o22():
     assert 'plaski(S, "teren", "plac_beton"' in t and paleta.P["plac_beton"]["kol"][0] > 160
 
 
+def sprawdz_barwe_tynku(nazwa, wzorzec, rodzina):
+    import paleta
+    mat = paleta.P[nazwa]
+    assert mat["tex"] in paleta.TYNKI_SKANY[rodzina]
+    srednia = paleta.SREDNIE[mat["tex"]]
+    assert mat["kol"] == [min(c, round(255 * a * 1.15)) for c, a in zip(wzorzec, srednia)]
+
+
 def test_bloki_32_34_36_40_przed_klatkami_wg_zdjec_30_11():
     """30.11 (o133–o141, Street View 09–10.2025; właściciel 14:30: „32 i 30 mają takie same wejścia, tu nie widać, bo płotek”):
     32 i 34 — klatki od wschodu (od garaży); przed klatkami kostka zamiast placu 12 m; 32 — zielony płot z bramą przesuwną
@@ -480,7 +493,8 @@ def test_bloki_32_34_36_40_przed_klatkami_wg_zdjec_30_11():
     import teren
     import wyposazenie as W
     assert O.FRONT_ZDJ["32"][0] > 0 and O.FRONT_ZDJ["34"][0] > 0 and O.PAS_DOL_ZDJ["32"] > 3.1
-    assert paleta.P["szczyt4_2"]["kol"][2] > 200 and paleta.P["szczyt4_3"]["kol"][2] > 200   # białe szczyty 32 i 34
+    sprawdz_barwe_tynku("szczyt4_2", (238, 236, 232), "jasne")
+    sprawdz_barwe_tynku("szczyt4_3", (236, 236, 232), "jasne")
     for m in ("plot_rama_szara", "plot_rama_ciemnoziel", "zamek_furtki", "brama_siatka", "tablica_czerwona", "murek", "barierka",
               "plyty_szesc", "plot_rama_ziel", "klatka_wrzos"):
         assert paleta.P[m].get("tex"), m
@@ -509,7 +523,8 @@ def test_bloki_30_32_34_elewacje_wg_o140_o141_o133():
     assert all(abs((b - a) - .6) < 1e-6 for a, b in ok) and len(ok) == 2 * (1 + 3 + 3 + 1)
     assert O.OKNA_WASKIE >= {"30", "32", "34"} and O.PAS_DOL_ZDJ["30"] == O.PAS_DOL_ZDJ["32"] == 3.7
     assert O.KLATKI_OD_PLD["34"][0] < 5
-    assert paleta.P["pas_dol_3"]["kol"] == paleta.P["pole_a_3"]["kol"] and min(paleta.P["szczyt4_3"]["kol"]) > 225
+    assert paleta.P["pas_dol_3"]["kol"] == paleta.P["pole_a_3"]["kol"]
+    sprawdz_barwe_tynku("szczyt4_3", (236, 236, 232), "jasne")
     for m in ("tablica_bar", "wiata_smiec_panel", "market_bialy", "p38_sufit", "b40_okap"): assert paleta.P[m].get("tex"), m
     assert paleta.P["zywoplot_donica"].get("wlasna")
 
@@ -523,7 +538,8 @@ def test_blok_36_wg_o134_pasy_szczyt_rowki_balkony_plac():
     import teren
     import blok4
     assert O.PAS_DOL_ZDJ["36"] == 3.4 and "pas_zolty_36" in paleta.P and "rowek_36" in paleta.P and "cokol_36" in paleta.P
-    assert paleta.P["pas_dol_6"]["kol"] == paleta.P["pas_zolty_36"]["kol"] == paleta.P["klatka_bez"]["kol"]
+    for nazwa in ("pas_dol_6", "pas_zolty_36", "klatka_bez"):
+        sprawdz_barwe_tynku(nazwa, (224, 206, 156), "zolte")
     for m in ("pas_zolty_36", "rowek_36", "cokol_36"): assert paleta.P[m].get("tex"), m
     assert hasattr(teren, "PLAC_KOSTKA") and blok4.PASY_KOND is None and blok4.SZCZYT_BAL_TYP == "blacha_biala"
     src = (ROOT / "unity-tools/claude/osiedle_bdg/osiedle.py").read_text(encoding="utf-8")
@@ -628,7 +644,8 @@ def test_golden_dragon_sala_z_ringiem_wejscie_i_plac_przy_24():
         if m[1] == "worek_wiszacy_czarno_zloty": assert abs(m[6] - (GD.BELKA_WORKOW - 1.75)) < .01 and abs(m[6] - GD.F - .9) < .01
     assert len(swiatla) == 21 and all(len(x) == 5 for x in swiatla)                  # 18:23: + korytarz (L), szatnie, łazienka
     pk = json.loads((ROOT / "unity-tools/claude/osiedle_bdg/gen/osiedle_punkty.json").read_text())
-    assert len(pk["swiatla"]) == 21 and sum(1 for m in pk["modele"] if m[0].startswith("silownia_") or m[0].startswith("sklep_")) == len(modele)
+    # Osobno światła stadionu na zachodzie, 21 punktów sali zostaje przy swoim budynku.
+    assert sum(x[0] > -500 for x in pk["swiatla"]) == 21 and sum(1 for m in pk["modele"] if m[0].startswith("silownia_") or m[0].startswith("sklep_")) == len(modele)
     cs = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "static int Swiatla(" in cs and 'IndexOf("\\"swiatla\\""' in cs and "LightRenderMode.ForceVertex" in cs and "LightShadows.None" in cs
     for m in sorted(mats):
@@ -755,7 +772,7 @@ def test_golden_dragon_mural_w_scianie_na_wprost_wejscia_18_52():
     # napis DYSCYPLINA w sali nad portalem; w aneksie go nie ma
     na = [(g_, np.array(cz["v"])) for (g_, m), cz in S.dane().items() if m == "gd_napis_aneks"]
     assert [g_ for g_, _ in na] == ["gd_sala_a"]
-    qn = sw(na[0][1]); assert np.abs(qn[:, 1] - w0).max() < .02 and na[0][1][:, 1].min() > GD.PORTAL[2]
+    qn = sw(na[0][1]); assert np.allclose(qn[:, 1] - w0, .025, atol=1e-5) and na[0][1][:, 1].min() > GD.PORTAL[2]
     assert abs(qn[:, 0].mean() - (GD.PORTAL[0] + GD.PORTAL[1]) / 2) < .05                          # nad środkiem portalu
     # przejście do szatni wolne: żaden model właściciela w pasie 1 m przed drzwiami
     for m in modele:

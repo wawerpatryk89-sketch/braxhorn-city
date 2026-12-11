@@ -100,15 +100,23 @@ public static class BraxBydgoszcz
     static Texture2D Obraz(string sciezka, bool srgb = true)
     {
         if (!File.Exists(sciezka)) return null;
-        var t = BraxRegion.TeksturaRaz(sciezka);
         var imp = AssetImporter.GetAtPath(sciezka) as TextureImporter;
-        if (imp && (imp.sRGBTexture != srgb || imp.maxTextureSize > 2048))
+        if (!imp)
         {
-            imp.sRGBTexture = srgb; imp.maxTextureSize = 2048; imp.mipmapEnabled = true; imp.alphaIsTransparency = true;
-            imp.textureCompression = TextureImporterCompression.Compressed; imp.SaveAndReimport();
-            t = AssetDatabase.LoadAssetAtPath<Texture2D>(sciezka);
+            AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
+            imp = AssetImporter.GetAtPath(sciezka) as TextureImporter;
         }
-        return t;
+        if (imp && (imp.textureType != TextureImporterType.Default || imp.textureShape != TextureImporterShape.Texture2D ||
+                    imp.sRGBTexture != srgb || imp.maxTextureSize > 2048 || !imp.mipmapEnabled))
+        {
+            imp.textureType = TextureImporterType.Default; imp.textureShape = TextureImporterShape.Texture2D;
+            imp.sRGBTexture = srgb; imp.maxTextureSize = Mathf.Min(2048, imp.maxTextureSize);
+            imp.mipmapEnabled = true; imp.alphaIsTransparency = srgb;
+            imp.textureCompression = TextureImporterCompression.Compressed;
+            AssetDatabase.WriteImportSettingsIfDirty(sciezka);
+            AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
+        }
+        return BraxRegion.TeksturaRaz(sciezka);
     }
 
     /// <summary>8.12 („w grze się nie pokazuje ten napis”): naklejka leży na UV2 (0..1 na całym polu), a strumieniowanie mipmap
@@ -117,12 +125,14 @@ public static class BraxBydgoszcz
     /// dostają pierwszeństwo +2 (Unity: priorytet działa też jak przesunięcie o tyle poziomów w górę) — zostają ostre; tekstur
     /// naklejek jest ok. 40 MP, czyli kilkadziesiąt MB nawet w pełnej rozdzielczości.</summary>
     internal const int PierwszenstwoNapisu = 2;
-    static void NapisOstry(Texture kopia)
+    static void NapisOstry(Texture kopia, bool szyld = false)
     {
         string p = kopia ? AssetDatabase.GetAssetPath(kopia) : null;
         if (string.IsNullOrEmpty(p)) return;
-        if (AssetImporter.GetAtPath(p) is TextureImporter imp && imp.streamingMipmapsPriority != PierwszenstwoNapisu)
+        if (AssetImporter.GetAtPath(p) is TextureImporter imp &&
+            (imp.streamingMipmapsPriority != PierwszenstwoNapisu || (szyld && imp.wrapMode != TextureWrapMode.Clamp)))
         {
+            if (szyld) imp.wrapMode = TextureWrapMode.Clamp;
             imp.streamingMipmapsPriority = PierwszenstwoNapisu; imp.SaveAndReimport();
         }
     }
@@ -138,15 +148,17 @@ public static class BraxBydgoszcz
         if (okna.TryGetValue(klucz, out var m) && m) return m;
         var sh = Shader.Find("Braxhorn/BydgoszczOkno");
         var atlas = File.Exists(Pokoje) ? AssetDatabase.LoadAssetAtPath<Texture2D>(Pokoje) : null;
-        if (!sh || !atlas)
+        if (!sh)
         {
-            BraxRegion.Note("Bydgoszcz: brak shadera okna lub atlasu pokoi — szyba przyciemniana");
+            BraxRegion.Note("Bydgoszcz: brak shadera okna — szyba przyciemniana");
             m = BraxRegionMeble.Gladki("Bydgoszcz: szyba (bez pokoju)", new Color(.10f, .13f, .15f), .1f, .5f);
         }
         else
         {
             m = new Material(sh) { name = "Bydgoszcz: okno " + klucz };
-            m.SetTexture("_Rooms", atlas); m.SetFloat("_Meble", meble ? 1f : 0f);
+            if (atlas) m.SetTexture("_Rooms", atlas);
+            else BraxRegion.Note("Bydgoszcz: brak atlasu pokoi — zachowano szybę, odbicia i wnętrze bez mebli");
+            m.SetFloat("_Meble", meble && atlas ? 1f : 0f);
             m.SetFloat("_CellW", (meble ? 2.6f : 1.8f) * K); m.SetFloat("_CellH", 2.7f * K); m.SetFloat("_Depth", 3.6f * K);
             // 9.12 (właściciel 05:34 przy Długiej 76: „szyby… tragedia”; na zdjęciu okna to ciemne wnętrza z odbiciem nieba,
             // tylko część z firanką): pokój ciemniejszy (w dzień wnętrze ma kilka–kilkanaście % jasności elewacji), firanki
@@ -158,9 +170,33 @@ public static class BraxBydgoszcz
         okna[klucz] = m; return m;
     }
 
-    static Material Material(string nazwa, Mat d)
+    static readonly HashSet<string> TynkiOsiedla = new HashSet<string> {
+        "medieval_wall_01", "white_rough_plaster", "rough_concrete", "preconcrete_wall_001",
+        "rough_plaster_broken", "red_plaster_weathered", "blue_plaster_weathered",
+        "blue_plaster_wall", "rough_plaster_brick", "rough_plaster_brick_02", "rough_plaster_03"
+    };
+
+    static Material SkanTynku(string n, Mat d, Color kolor)
+    {
+        if (BraxRegion.HasTexture(d.tex))
+        {
+            try { return BraxRegion.Pbr(n, d.m * K, kolor, d.tex); }
+            catch (Exception ex) { BraxRegion.Note("Bydgoszcz: nie udało się wczytać skanu " + d.tex + " dla " + n + " — " + ex.Message); }
+        }
+        return BraxRegionMeble.Tex(n, d.m, kolor, d.szorst, d.tex);
+    }
+
+    static Material Material(string nazwa, Mat d, bool osiedle)
     {
         if (d.okno || nazwa == "okno" || nazwa == "okno_klatka") return Okno(nazwa == "okno");
+        if (nazwa == "ogien_beczki")
+        {
+            var shader = Shader.Find("Braxhorn/PlomienBeczki");
+            if (!shader) { BraxRegion.Note("Bydgoszcz: brak shadera płomienia w zaułku Łużyckiej"); return null; }
+            var plomien = new Material(shader) { name = "Łużycka — płomień w beczce" };
+            BraxZapisAssetu.Utworz(plomien, Out + "/ogien_beczki.mat");
+            return plomien;
+        }
         if (d.gra == "BraxRegionTrawa") return BraxRegionTrawa.Material;
         if (!string.IsNullOrEmpty(d.woda)) { var w = Rzeka(nazwa); if (w) return w; }
         string n = "Bydgoszcz: " + nazwa;
@@ -174,8 +210,22 @@ public static class BraxBydgoszcz
                            : System.Array.IndexOf(SzyldyWlasciciela, nazwa) >= 0 ? PrywatneSzyldy : Naklejki) + nazwa + ".png";
             // 10.12 (właściciel 02:41–02:47): front marketu wg jego wzoru — banery i szyldy z jego plików z paczki szyfrowanej
             // braxhorn-sklep-bydgoszcz-market-01; bez klucza jawny zamiennik z Naklejki (bez nazw sieci i firm)
-            if (System.Array.IndexOf(SzyldyMarketu, nazwa) >= 0 && File.Exists(PrywatneMarket + nazwa + ".png")) plik = PrywatneMarket + nazwa + ".png";
+            if (nazwa.StartsWith("st_nr_", StringComparison.Ordinal)) plik = BraxR1Zuzel.Katalog + "numery/" + d.nakl;
+            bool market = System.Array.IndexOf(SzyldyMarketu, nazwa) >= 0;
+            bool szyld = market || nazwa.StartsWith("st_nr_", StringComparison.Ordinal) || nazwa == "szyld_market" || nazwa == "st_baner_klub" || nazwa == "st_szyld_klub";
+            if (market && File.Exists(PrywatneMarket + nazwa + ".png")) plik = PrywatneMarket + nazwa + ".png";
             var t = Obraz(plik);
+            if (!t && szyld && File.Exists(plik))
+            {
+                AssetDatabase.ImportAsset(plik, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                t = AssetDatabase.LoadAssetAtPath<Texture2D>(plik);
+            }
+            if (!t && market && plik != Naklejki + nazwa + ".png")
+            {
+                Debug.LogWarning("BRAXHORN_SZYLD nie udał się import " + plik + ", próba wariantu zapasowego");
+                plik = Naklejki + nazwa + ".png";
+                t = Obraz(plik);
+            }
             if (!t && (nazwa == "gd_mural" || nazwa == "napis_mural_wysz5")) t = Obraz(Naklejki + nazwa + ".png");
             if (!t)
             {
@@ -185,8 +235,37 @@ public static class BraxBydgoszcz
             var m = BraxCityMaterials.Textured(n, t, null, null, 1f);
             m.SetFloat("_MainTex_texCoord", 1f); m.SetTextureScale("_MainTex", Vector2.one);
             m.SetFloat("_Roughness", d.szorst); m.SetFloat("_Metallic", 0f);
-            NapisOstry(m.GetTexture("_MainTex"));
-            if (System.Array.IndexOf(SzyldyMarketu, nazwa) >= 0)
+            // Tylko pięć pól malowanych na tynku wieżowców. Napis zajmuje UV2 całego
+            // pola, a normalna i szorstkość zachowują metrową skalę sąsiedniej ściany.
+            if (nazwa == "napis_28a" || nazwa == "napis_30a" || nazwa == "napis_32a" ||
+                nazwa == "napis_34a" || nazwa == "graffiti_32a")
+            {
+                var tynk = SkanTynku("Tynk pod napisem " + d.tex, d, Color.white);
+                m.SetFloat("_BumpScale", 1.15f);
+                foreach (var slot in new[] { "_BumpMap", "_ARM", "_OcclusionMap" })
+                    if (tynk && tynk.HasProperty(slot) && tynk.GetTexture(slot))
+                    {
+                        m.SetTexture(slot, tynk.GetTexture(slot));
+                        m.SetTextureScale(slot, tynk.GetTextureScale(slot));
+                    }
+                foreach (var pole in new[] { "_NormalEncoding", "_UseARMForAO", "_OcclusionStrength" })
+                    if (tynk && tynk.HasProperty(pole)) m.SetFloat(pole, tynk.GetFloat(pole));
+                if (!m.GetTexture("_BumpMap") || !m.GetTexture("_ARM"))
+                    BraxRegion.Note("Bydgoszcz: niepełny skan tynku " + d.tex + " dla " + nazwa);
+            }
+            if (szyld)
+            {
+                // Płyta i grafika leżą 25 mm od siebie. Osobny offset jest zachowywany przez BraxRegionFlicker.
+                m.SetFloat("_OffsetFactor", -1f);
+                m.SetFloat("_OffsetUnits", -3f);
+                NapisOstry(m.GetTexture("_MainTex"), true);
+                var obraz = m.GetTexture("_MainTex");
+                if (!obraz) Debug.LogWarning("BRAXHORN_SZYLD brak kopii " + nazwa);
+                else Debug.Log("BRAXHORN_SZYLD " + nazwa + " " + obraz.width + "x" + obraz.height + " " + plik);
+                EditorUtility.SetDirty(m);
+            }
+            else NapisOstry(m.GetTexture("_MainTex"));
+            if (market)
             {
                 // Widok z parkingu: znak na wieży jest 3 cm od tynku. Bez cienia na licu i redukcji UV.
                 if (m.HasProperty("_AmbientIntensity")) m.SetFloat("_AmbientIntensity", .88f);
@@ -232,11 +311,31 @@ public static class BraxBydgoszcz
             // 9.12 (właściciel 06:32: „żeby odbijały światło tak jak on tam robi”): szkło jak w banku Miasta Mistrzów —
             // odbicie nieba 0,6 (Fresnel w CityStaticPBR), szyby gładkie
             if (mg && mg.HasProperty("_ReflectionStrength")) { mg.SetFloat("_ReflectionStrength", .6f); EditorUtility.SetDirty(mg); }
+            if (mg && nazwa == "st_szklo" && mg.HasProperty("_Cull"))
+            {
+                mg.SetFloat("_Cull", (float)CullMode.Off);
+                EditorUtility.SetDirty(mg);
+            }
             return mg;
         }
         if (!string.IsNullOrEmpty(d.tex))
         {
-            var mt = BraxRegionMeble.Tex(n, d.m, C(d.tint), d.szorst, d.tex);
+            bool tynkElewacji = osiedle && TynkiOsiedla.Contains(d.tex) && d.szorst >= .8f && d.metal < .05f;
+            // Pakiet regionu zawiera kolor + normalną + ARM. Starsze zestawy osiedla
+            // mają gładkość w innym pliku i przy wspólnej nazwie mogły przesłonić pełny skan.
+            var mt = tynkElewacji ? SkanTynku(n, d, C(d.tint))
+                : BraxRegionMeble.Tex(n, d.m, C(d.tint), d.szorst, d.tex);
+            if (tynkElewacji && mt)
+            {
+                if (mt.HasProperty("_BumpScale")) mt.SetFloat("_BumpScale", 1.15f);
+                if (!mt.GetTexture("_BumpMap") || !mt.GetTexture("_ARM"))
+                    BraxRegion.Note("Bydgoszcz: niepełna normalna lub mapa szorstkości " + d.tex + " dla " + nazwa);
+            }
+            if (mt && d.metal > 0 && nazwa.StartsWith("st_", StringComparison.Ordinal))
+            {
+                mt.SetFloat("_Metallic", d.metal);
+                EditorUtility.SetDirty(mt);
+            }
             // Światło rozproszone tylko na matowych skanach obu dzielnic. Nie podbijaj
             // albedo, słońca, szyb, ekranów ani nocnej emisji. Zachowaj relief i zabrudzenia.
             if (mt && d.szorst >= .55f && d.metal < .25f && mt.HasProperty("_AmbientIntensity"))
@@ -259,7 +358,7 @@ public static class BraxBydgoszcz
     }
 
     static bool Kolizja(string mat) =>
-        !(mat.StartsWith("okno") || mat.StartsWith("balustrada") || mat == "pcv" || mat == "opaska" || mat == "parapet" || mat == "stal" ||
+        !(mat == "ogien_beczki" || mat.StartsWith("okno") || mat.StartsWith("balustrada") || mat == "pcv" || mat == "opaska" || mat == "parapet" || mat == "stal" ||
           mat == "stal_balustrada" || mat == "rura_gaz" || mat == "linia_biala" || mat == "lampa" || mat == "tabliczka" || mat == "domofon" ||
           mat == "kratka" || mat == "obrobka" || mat == "szyba_drzwi" || mat == "szyba_piwnica" || mat.StartsWith("dj_") || mat == "kp_alu" ||   // kiosk Ruchu: daszek, zastrzały, półki — bez kolizji (bryła ma)
           mat.StartsWith("ej_") || mat == "kub_folia" || mat.StartsWith("pz_ros_") || mat == "pw_kwiaty" || mat == "pw_bambus" || mat == "pw_trawa_ozd" || mat == "pw_drzewko" ||   // 1.12: karty roślin Rynku (pnie i donice mają kolizję)
@@ -398,6 +497,8 @@ public static class BraxBydgoszcz
                 for (int s = 0; s < ns; s++)
                 {
                     string g = Tekst(r), mn = Tekst(r);
+                    bool asfaltSieci = (mn == "asfalt" || mn == "asfalt_parking") && !g.StartsWith("teren_plac_chroniony");
+                    string kluczMatu = asfaltSieci ? "R1/" + mn : mn;
                     int nv = r.ReadInt32(), ni = r.ReadInt32();
                     var v = new Vector3[nv]; var n = new Vector3[nv]; var tg = new Vector4[nv]; var uv = new Vector2[nv]; var uv2 = new Vector2[nv];
                     for (int i = 0; i < nv; i++)
@@ -406,35 +507,49 @@ public static class BraxBydgoszcz
                         n[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                         tg[i] = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                         uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle()) * K;      // metry -> jednostki gry (kafel tekstury = metry × K)
+                        // Jedno położenie ziarna na styku osiedla, Rynku, mostu i ulicy miejskiej.
+                        if (asfaltSieci) uv[i] = new Vector2(v[i].x, v[i].z);
                         uv2[i] = new Vector2(r.ReadSingle(), r.ReadSingle());         // pokój za szybą / naklejka 0..1
                     }
                     var idx = new int[ni]; for (int i = 0; i < ni; i++) idx[i] = (int)r.ReadUInt32();
-                    if (!maty.TryGetValue(mn, out var mat))
+                    if (!maty.TryGetValue(kluczMatu, out var mat))
                     {
                         paleta.TryGetValue(mn, out var d);
-                        mat = Material(mn, d ?? new Mat { kol = new[] { 200f, 200f, 200f }, szorst = .9f });
-                        maty[mn] = mat;
+                        mat = asfaltSieci ? BraxMiastoDrogi.Wspolny() : null;
+                        if (!mat) mat = Material(mn, d ?? new Mat { kol = new[] { 200f, 200f, 200f }, szorst = .9f }, przedrostek == "osiedle");
+                        maty[kluczMatu] = mat;
                         if (mat && d != null && !string.IsNullOrEmpty(d.nakl)) napisy.Add(mat);
                     }
                     if (nv == 0 || ni == 0 || !mat) continue;
                     var mesh = new Mesh { name = "Bydgoszcz " + g + " " + mn, indexFormat = nv > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                    // Szyldy nie mają mapy normalnej w metrach. Także w UV0 daj 0..1 dla mipmap
+                    // i dla wariantu materiału po scaleniu. UV2 zachowuje kanał używany przez CityStaticPBR.
+                    if (System.Array.IndexOf(SzyldyMarketu, mn) >= 0 || mn == "szyld_market" ||
+                        mn == "st_szyld_klub" || mn == "st_baner_klub" || mn.StartsWith("st_nr_", StringComparison.Ordinal)) uv = uv2;
                     mesh.vertices = v; mesh.normals = n; mesh.tangents = tg; mesh.uv = uv; mesh.uv2 = uv2;
                     mesh.SetTriangles(idx, 0); mesh.RecalculateBounds();
+                    bool jestPlomieniem = mn == "ogien_beczki";
+                    if (jestPlomieniem)
+                    {
+                        var obrys = mesh.bounds;
+                        obrys.Expand(new Vector3(0, 0, .55f * K));
+                        mesh.bounds = obrys;
+                    }
                     doZapisu.Add(new KeyValuePair<Mesh, string>(mesh, katalogSiatek + "/" + g.Replace('#', '_') + "_" + mn + ".asset"));
                     var go = new GameObject(g + " [" + mn + "]"); go.transform.SetParent(Grupa(g), false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
                     mr.shadowCastingMode = mn.StartsWith("okno") || g.StartsWith("teren") ? ShadowCastingMode.Off : ShadowCastingMode.On;
                     bool szyldMarketu = System.Array.IndexOf(SzyldyMarketu, mn) >= 0;
-                    if (szyldMarketu) mr.shadowCastingMode = ShadowCastingMode.Off;
-                    mr.receiveShadows = !szyldMarketu;
+                    if (szyldMarketu || jestPlomieniem || mn == "st_szklo") mr.shadowCastingMode = ShadowCastingMode.Off;
+                    mr.receiveShadows = !szyldMarketu && !jestPlomieniem;
                     if (mn == "trawa") BraxRegionTrawa.Teren(mr, false, false);   // kępy z maski (TrawaMaska), nie z limitu miasta
                     // 10.12 (właściciel 22:38: „mówiłem, kolizja białych pasów” — zgłoszone 3.12): asfalt i parking mają wycięte dziury pod
                     // liniami (teren.py: ASF = JEZ − LIN, przeciw migotaniu), a linia była bez kolizji — w kolizji jezdni zostawały szczeliny
                     // dokładnie pod pasami, motor wpadał w krawędź. Linia NA TERENIE (płaska, równo z jezdnią) dostaje kolizję i domyka
                     // jezdnię; litery i napisy z tego materiału na ścianach (inne grupy) jak dotąd bez kolizji.
                     if (Kolizja(mn) || (mn == "linia_biala" && g.StartsWith("teren"))) { go.AddComponent<MeshCollider>().sharedMesh = mesh; kolizji++; }
-                    GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
+                    GameObjectUtility.SetStaticEditorFlags(go, jestPlomieniem ? StaticEditorFlags.OccludeeStatic : (StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic));
                     siatek++; trojkatow += ni / 3;
                 }
             }

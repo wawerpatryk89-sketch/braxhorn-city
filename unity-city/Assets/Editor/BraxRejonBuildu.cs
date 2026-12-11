@@ -71,6 +71,9 @@ public static class BraxRejonBuildu
     public static string Klucz => Wartosc("klucz") ?? "";
     static bool PamiecWlaczona => Wartosc("pamiec") == "tak" && Klucz.Length > 10;
 
+    // Dzielimy tylko przebiegi R1 w CI z włączonym przenoszeniem stanu.
+    public static bool EtapamiR1 => Rejon == "miasto" && PamiecWlaczona && MinutDoTerminu() < 100000;
+
     // ETAPY BUILDU (12.11, bolid 43195552389: start bez pamięci podręcznej — import 40 min, baza siłowni 70, generowanie 113,
     // tekstury 82, kompilacja 29+ = więcej niż limit zadania 355 min; ucięty w Gradle, NIC się nie zapisało i cały dzień przepadł).
     // Workflow dopisuje do rejon-ci.txt: termin=<sekundy Unix, do kiedy Unity ma skończyć, żeby zostało ~40 min na zapisy>
@@ -83,6 +86,12 @@ public static class BraxRejonBuildu
         opis = null;
         if (!long.TryParse(Wartosc("termin") ?? "", NumberStyles.Integer, CultureInfo.InvariantCulture, out long termin) || termin <= 0) return false;
         if (!int.TryParse(Wartosc("reszta_min") ?? "", NumberStyles.Integer, CultureInfo.InvariantCulture, out int potrzeba) || potrzeba <= 0) return false;
+        if (EtapamiR1)
+        {
+            opis = "R1: świat ukończony, obróbka tekstur i APK w osobnym przebiegu z pamięci";
+            Debug.Log("BRAXHORN_ETAP " + opis);
+            return true;
+        }
         double zostalo = (termin - DateTimeOffset.UtcNow.ToUnixTimeSeconds()) / 60.0;
         opis = "do terminu kroku zostało " + Math.Round(zostalo).ToString(CultureInfo.InvariantCulture) + " min, a obróbka tekstur i kompilacja APK potrzebują do " + potrzeba.ToString(CultureInfo.InvariantCulture) + " min";
         Debug.Log("BRAXHORN_ETAP po generowaniu: " + opis + (zostalo < potrzeba ? " — ETAP 1 kończy się tutaj (zapis miasta i Library)" : " — budujemy dalej w tym samym przebiegu"));

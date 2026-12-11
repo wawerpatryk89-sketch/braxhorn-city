@@ -3,6 +3,7 @@ import gzip
 import json
 import struct
 import unittest
+import tempfile
 from pathlib import Path
 
 T = Path(__file__).resolve().parent
@@ -11,6 +12,24 @@ R = E / 'Region'
 
 
 class Etapy(unittest.TestCase):
+    def test_klucz_stadionu_i_pozycji(self):
+        from rejon_buildu import klucz
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            gen = root / "unity-tools/claude/osiedle_bdg/gen"
+            gen.mkdir(parents=True)
+            def key():
+                return klucz(root/"unity-city", "miasto", "android", "6000.0.58f2")
+            (gen/"osiedle.bin").write_bytes(b"BYD2-A")
+            a = key()
+            (gen/"osiedle.bin").write_bytes(b"BYD2-B")
+            b = key()
+            self.assertNotEqual(a, b)
+            (gen/"osiedle_punkty.json").write_text('{"zuzel_motory":[]}')
+            self.assertNotEqual(b, key())
+            (gen/"osiedle_punkty.json").unlink()
+            self.assertEqual(b, key())
+
     def test_granice_i_zapis(self):
         kod = (R/'BraxRegion.cs').read_text(encoding='utf-8')
         granice = [x.strip() for x in kod.splitlines() if x.strip().startswith('Step(') and x.endswith(', true);')]

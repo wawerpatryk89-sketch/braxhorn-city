@@ -112,6 +112,11 @@ def brud(out, W_m, H_m, sila, pas_srodek=None, seed=1, px_m=24):
     noise = np.array(Image.fromarray((rng.random((H // 4 + 1, W // 4 + 1)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255
     m -= .06 * sila * noise
     m = np.clip(m, .45, 1)
+    # Niektóre gzymsy i wąskie boki nie mają osobnych UV ściany (0,0).
+    # Białe narożniki są neutralne także przy filtrowaniu i powtarzaniu mapy.
+    X = np.minimum(np.arange(W), np.arange(W)[::-1])[None, :]
+    Y = np.minimum(np.arange(H), np.arange(H)[::-1])[:, None]
+    m = 1 - (1-m)*np.clip((X+Y-8)/8, 0, 1)
     Image.fromarray((m * 255).astype(np.uint8), "L").save(out)
 
 

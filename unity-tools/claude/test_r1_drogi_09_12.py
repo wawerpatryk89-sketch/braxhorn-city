@@ -1,6 +1,6 @@
 """MIASTO R1 — drogi Starówki ze zdjęć (9.12.2026, właściciel 14:17 na arkuszu Podwala 15: „Zwróć uwagę na drogi!!!”).
 
-Sprawdzane: jezdnie z szarej kostki granitowej (skan pobierany w CI), parkingi Starówki z kostki zamiast trawnika (z dojazdami),
+Sprawdzane: asfaltowe jezdnie i granit na deptaku (skan pobierany w CI), parkingi Starówki z kostki zamiast trawnika (z dojazdami),
 deptak Długiej: kostka na całej szerokości w poziomie jezdni bez krawężników w środku, płyty przy domach i na placyku przy Podwalu.
 """
 import sys
@@ -23,8 +23,8 @@ class Drogi(unittest.TestCase):
     def test_teren(self):
         ry = (T / "rynek_bdg" / "rynek.py").read_text(encoding="utf-8")
         self.assertIn('DEPTAKI = ("w923208219",)', ry)
-        self.assertIn('PARK_O.append(q_p)', ry)
-        self.assertIn('plaski("dl_plyty", PLY_.simplify(.05), 0.0); plaski("bruk", DEP.difference(PLY_).simplify(.05), 0.0)', ry)
+        self.assertIn('plaski("rr_parking", PARK_K, 0.0)', ry)
+        self.assertIn('plaski("dl_plyty", PLY_, 0.0); plaski("bruk", DEP.difference(PLY_), 0.0)', ry)
         self.assertIn('TRAWA = OKNO.difference(unary_union([JEZ, PLAC, CHOD, W, bud, NABRZEZE, DEP]))', ry)
         self.assertIn('(PLAC.union(PAS), CHOD.union(PLY_), NABRZEZE)', ry)
         # 16:00 („zlekceważyłeś”): krawężnik i jego czoło także między deptakiem (poziom jezdni) a chodnikiem — bez szczelin

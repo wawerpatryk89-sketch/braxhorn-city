@@ -136,12 +136,12 @@ def czytaj(rel):
 class KodUnity(unittest.TestCase):
     def test_kroki_rejonu_z_zapisem(self):
         s = czytaj("Editor/Claude/Region/BraxRegion.cs")
-        step = s[s.index("static void Step(string name, Action action)"):]
+        step = s[s.index("static void Step(string name, Action action, bool koniecEtapu"):]
         step = step[:step.index("\n    }\n")]
         self.assertLess(step.index("BraxPostep.Pomin(name)"), step.index("BraxPostep.PrzedKrokiem(name)"))
         self.assertLess(step.index("BraxPostep.PrzedKrokiem(name)"), step.index("action()"))
         self.assertIn("if (BraxPostep.Zatrzymano) return;", step)
-        self.assertLess(step.index("action()"), step.index("BraxPostep.PoKroku(name)"))
+        self.assertLess(step.index("action()"), step.index("BraxPostep.PoKroku(name, koniecEtapu)"))
         # kontynuacja nie zeruje raportu i losowania
         self.assertRegex(s, r"if \(!BraxPostep\.Wznowienie\)\s*\{\s*Rep = new Report\(\);\s*Rnd = new System\.Random\(20261030\);")
         # przed ogonem rejonu strażnik z zapasem na obróbkę miasta
@@ -173,6 +173,18 @@ class KodUnity(unittest.TestCase):
         self.assertEqual(g.count("BraxPostep.Sprzatnij()"), 2)
         for m in re.finditer(r"BraxPostep\.Sprzatnij\(\)", g):
             self.assertIn("ZapiszZnacznik", g[max(0, m.start() - 200):m.start()], "sprzątanie postępu dopiero po znaczniku gotowego świata")
+
+    def test_wznowienie_przed_siatkami(self):
+        g = czytaj("Editor/BraxGymBuild.cs")
+        etap = g[g.index("static void BuildZPostepu("):g.index("static void PrzygotujPrzedSiatkami(")]
+        self.assertIn("if(!BraxPostep.Pomin(BraxPostep.PoOprawach)) BraxCityBuild.KontynuujMiasto", etap)
+        ogon = g[g.index("static void OgonBuildu("):]
+        granice = ["if(!BraxPostep.Pomin(BraxPostep.PoOprawach))", "PrzygotujPrzedSiatkami(",
+                   "BraxPostep.OddzielSiatki()", "BraxPostep.KoniecPrzebiegu(", "return;", "BraxClaudeSiatki.Apply("]
+        miejsca = [ogon.index(m) for m in granice]
+        self.assertEqual(miejsca, sorted(miejsca))
+        self.assertIn("BraxRejonBuildu.EtapamiR1", g)
+        self.assertIn("PoKroku(PoOprawach, true)", czytaj("Editor/Claude/BraxPostep.cs"))
 
     def test_zapis_postepu(self):
         p = czytaj("Editor/Claude/BraxPostep.cs")
@@ -210,6 +222,26 @@ except ImportError:  # pragma: no cover
 
 @unittest.skipIf(yaml is None, "PyYAML")
 class Workflow(unittest.TestCase):
+    def test_numer_wyslanego_zapisu_w_bash(self):
+        step = next(s["run"] for s in self.steps if s.get("id") == "postep_save")
+        start = step.index("if [ -f build/Android/etap-postep.txt ]; then")
+        check = step[start:step.index("sudo rm -rf build/postep", start)]
+        for nr, wyslany, ok in [(12, 12, True), (12, 11, False), (12, None, False),
+                               (0, 0, False), (None, 2, False), ("abc", "abc", False)]:
+            with self.subTest(nr=nr, wyslany=wyslany), tempfile.TemporaryDirectory() as d:
+                a = Path(d) / "build/Android"
+                a.mkdir(parents=True)
+                (a / "etap-postep.txt").touch()
+                if nr is not None:
+                    (a / "numer-postepu.txt").write_text(str(nr))
+                if wyslany is not None:
+                    p = Path(d) / "postep/postep-wyslany.json"
+                    p.parent.mkdir()
+                    p.write_text(json.dumps({"wyslany": wyslany}))
+                proc = subprocess.run(["bash", "-e", "-c", check], cwd=d, capture_output=True,
+                                      env=dict(os.environ, RUNNER_TEMP=d))
+                self.assertEqual(proc.returncode == 0, ok, proc.stderr)
+
     def setUp(self):
         d = yaml.safe_load((ROOT / ".github/workflows/claude-region-build.yml").read_text())
         self.steps = d["jobs"]["android-apk"]["steps"]

@@ -207,6 +207,8 @@ def zbuduj(d, G, szer, okno, drzewa, latarnie):
         latarnia(S, X3(x, .12, z), n, typ == "ulica"); ile("latarnie")
     for (x, z, typ) in drzewa:
         if typ == "mlode": paliki(S, X3(x, .08, z)); ile("paliki")
+    import zaulek
+    zaulek.wyposaz(S); opis["bale_luzycka"] = len(zaulek.BALE); opis["beczka_luzycka"] = 1
     return S, opis
 
 

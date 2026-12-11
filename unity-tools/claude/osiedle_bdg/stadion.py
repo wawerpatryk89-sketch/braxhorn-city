@@ -153,7 +153,16 @@ def tor(S, start_v=0.0):
     # linie są częścią nawierzchni, nie nakładką (nakładka 12 mm nad torem migotała w podglądzie)
     pole = {i for i in range(n) if ws[i] < 0 and ws[(i + 1) % n] < 0 and abs(vs[i]) < HS - 5 and abs(vs[(i + 1) % n]) < HS - 5
             and max(vs[i], vs[(i + 1) % n]) > START_V - 1.3 and min(vs[i], vs[(i + 1) % n]) < START_V + .06}
-    _pas(S, "stadion_tor", "st_zuzel", W, Z, Y_TOR, yz, mats=lambda i: None if i in pole else "st_zuzel")
+    # Wytarta ścieżka i luźniejszy żużel na zewnętrznej. Jeden profil kolizji,
+    # wspólne krawędzie i UV wszystkich pasów, bez nakładających się powierzchni.
+    a, ya = W, Y_TOR
+    falowanie = np.sin(np.arange(n) * (4 * np.pi / n)) * .028
+    for f, material in ((.12, "st_zuzel"), (.18, "st_koleina"), (.31, "st_zuzel"),
+                        (.34, "st_koleina"), (.77, "st_zuzel"), (1., "st_luzny")):
+        r = f + falowanie if f < 1 else np.ones(n)
+        b, yb = W + (Z - W) * r[:, None], Y_TOR + (yz - Y_TOR) * r
+        _pas(S, "stadion_tor", material, a, b, ya, yb, mats=lambda i: None if i in pole else material)
+        a, ya = b, yb
     if pole: pole_startowe(S, min(min(vs[i], vs[(i + 1) % n]) for i in pole), max(max(vs[i], vs[(i + 1) % n]) for i in pole))
     # krawężnik (IMG_3942: biały, płaski, ~0,35 m) — od wewnętrznej krawędzi do środka
     P = Polygon([tuple(p) for p in W])
@@ -301,7 +310,7 @@ def front_trybuny(poly, ZP):
 
 
 def _linie(F):
-    return [F] if F.geom_type == "LineString" else [g for g in F.geoms if g.geom_type == "LineString"]
+    return [F] if F.geom_type == "LineString" else [g for g in getattr(F, "geoms", ()) if g.geom_type == "LineString"]
 
 
 def _ciecia(F, krok=1.5, zasieg=60.0):
@@ -361,11 +370,55 @@ def balustrada(S, g, m, linia, y_fn, h=1.0, krok=1.6, r=.03):
         S.rura(g, m, P(a, h), P(b, h), r * 1.4, seg=6); S.rura(g, m, P(a, h * .5), P(b, h * .5), r, seg=5)
 
 
+def fotel(S, g, m, c, h, t, n):
+    """Profil jednoczęściowej skorupy. Wspólne wierzchołki kolejnych załamań, bez osobnych obiektów Unity."""
+    # (głębokość, wysokość, półszerokość) od przedniej krawędzi przez oparcie do spodu
+    profil = [(-.21, .39, .20), (-.17, .435, .225), (.13, .403, .226), (.18, .455, .222),
+              (.235, .785, .213), (.255, .83, .185), (.30, .818, .185), (.24, .415, .22),
+              (.17, .35, .215), (-.175, .37, .20)]
+    A = _p3(t, 0); B = _p3(n, 0); o = _p3(c, h)
+    # t x góra = n, a przekrój obiegamy od przodu do tyłu.
+    if np.dot(np.cross(A, UP), B) < 0: A = -A
+    pkt = []; ns = []; uv = []; idx = []
+    for j, (z, y, r) in enumerate(profil):
+        z0, y0, _ = profil[j-1]; k = (j + 1) % len(profil); z1, y1, _ = profil[k]
+        norm = nrm(nrm(UP * (z-z0) - B * (y-y0)) + nrm(UP * (z1-z) - B * (y1-y)))
+        for sg in (-1, 1):
+            pkt.append(o + B * z + UP * y + A * (sg * r))
+            ns.append(norm); uv.append((sg * r, j * .12))
+        i, l = 2*j, 2*k
+        idx.extend((i, l, i+1, l, l+1, i+1))
+    S.tri_list(g, m, pkt, ns, A, uv, None, idx)
+    for l, sg in ((0, -1), (1, 1)):
+        # Dekiel wklęsłego profilu, bez wielokąta rozpiętego nad siedziskiem.
+        ids = [0,1,9, 1,2,9, 2,8,9, 2,3,8, 3,7,8, 3,4,7, 4,6,7, 4,5,6]
+        S.tri_list(g, m, pkt[l::2], sg * A, B, [(z, y) for z, y, _ in profil], None, ids if sg == 1 else ids[::-1])
+    # Wspornik przykręcony do stopnia
+    S.box(g, "st_park_panel", o - A * .076 + B * .01, A, UP, B, .152, .38, .138, bez=("-y", "+y"))
+
+
+def fotele_rzedu(S, g, k, h, linia, miejsce, F, kolor):
+    ile = 0
+    for ln in _linie(linia):
+        szt = int(ln.length / .505)
+        for j in range(szt):
+            s = ln.length * (j + .5) / szt
+            c = np.array(ln.interpolate(s).coords[0])
+            t = nrm2(np.array(ln.interpolate(s + .21).coords[0]) - np.array(ln.interpolate(s - .21).coords[0]))
+            n = np.array([-t[1], t[0]])
+            if F.distance(Point(c + n * .18)) < F.distance(Point(c - n * .18)): n = -n
+            rog = [c + t * x + n * z for x, z in ((-.23,-.21),(.23,-.21),(.23,.30),(-.23,.30))]
+            if not miejsce.covers(Polygon(rog)): continue
+            fotel(S, g + "/fotele_%02d" % k, kolor(k, j, c), c, h, t, n)
+            ile += 1
+    return ile
+
+
 def trybuna(S, nazwa, poly, ZP, styl, przejscia=None, tyl=None, pod=None, wejscia=()):
     """Trybuna w obrysie OSM. styl: y0 (wysokość pierwszego rzędu nad terenem = ściana frontowa), rise (wzniesienie
     rzędu), kol(k, idx, p) → materiał krzesełek odcinka (k = rząd, idx = numer odcinka 1,5 m wzdłuż frontu, p = środek),
     front(p) → materiał ściany frontowej, porecz → materiał balustrady na ścianie frontowej (albo None).
-    Rzędy co 0,8 m równolegle do frontu; krzesełko = siedzisko (0,42 m) i oparcie (0,8 m) w odcinkach po 1,5 m.
+    Rzędy co 0,8 m. Na prostych fotele kubełkowe, na starszych łukach odcinki ławek jak na zdjęciu.
     pod = obrys pomieszczeń pod trybuną (garaże) — tam rzędy kończą się na stropie; wejscia = [(p, t, n, k0, k1, mat)]:
     wnęki wejść (vomitoria) z murkami po bokach w kolorze mat."""
     g = "stadion_" + nazwa
@@ -374,7 +427,8 @@ def trybuna(S, nazwa, poly, ZP, styl, przejscia=None, tyl=None, pod=None, wejsci
     poly = poly.buffer(0)
     B = lambda r: F.buffer(r, 8, cap_style=2, join_style=2) if r > 0 else Polygon()
     przejscia = przejscia if przejscia is not None else Polygon()
-    CI = _ciecia(F)
+    fotele = nazwa in ("glowna", "wschodnia")
+    CI = None if fotele else _ciecia(F)
     y0, rise = styl["y0"], styl["rise"]; H = lambda k: y0 + k * rise
     # wnęki wejść: prostokąty od rzędu k0 do k1 (włącznie)
     wn = []
@@ -385,6 +439,7 @@ def trybuna(S, nazwa, poly, ZP, styl, przejscia=None, tyl=None, pod=None, wejsci
     WN = unary_union([x[0] for x in wn]) if wn else Polygon()
     POD = pod.buffer(0) if pod is not None else Polygon()
     opis = {"rzedow": 0, "odcinkow_krzesel": 0}; zajete = []
+    if fotele: opis["foteli"] = 0
     for k in range(styl.get("rzedow_max", 30)):
         band = B((k + 1) * RZAD_GL).difference(B(k * RZAD_GL)).intersection(poly)
         if zajete: band = band.difference(unary_union(zajete))
@@ -397,15 +452,22 @@ def trybuna(S, nazwa, poly, ZP, styl, przejscia=None, tyl=None, pod=None, wejsci
             if czesc.is_empty: continue
             teren.plaski(S, g, "st_beton_trybuny", czesc, h)
             teren.boki(S, g, "st_beton_trybuny", czesc, h, dol)
-        # krzesełka: siedzisko 0,05–0,45 m od przodu stopnia, oparcie 0,45–0,52 m
-        siedz = band_r.intersection(B(k * RZAD_GL + .45)).difference(B(k * RZAD_GL + .05)).difference(przejscia).difference(CI)
-        opar = band_r.intersection(B(k * RZAD_GL + .52)).difference(B(k * RZAD_GL + .45)).difference(przejscia).difference(CI)
-        for geo, yt in ((siedz, h + .42), (opar, h + .82)):
-            for q in teren.polys(geo.buffer(0)):
-                if q.area < .02: continue
-                c = q.centroid.coords[0]; m = styl["kol"](k, _indeks(F, c), c)
-                teren.plaski(S, g, m, q, yt); teren.boki(S, g, m, q, yt, h + (.30 if yt < h + .5 else .42))
-                opis["odcinkow_krzesel"] += 1
+        if fotele:
+            miejsce = band_r.difference(przejscia).buffer(0)
+            linia = B(k * RZAD_GL + .31).boundary.intersection(miejsce)
+            ile = fotele_rzedu(S, g, k, h, linia, miejsce, F, styl["kol"])
+            opis["foteli"] += ile
+            opis["odcinkow_krzesel"] += ile
+        else:
+            # krzesełka: siedzisko 0,05–0,45 m od przodu stopnia, oparcie 0,45–0,52 m
+            siedz = band_r.intersection(B(k * RZAD_GL + .45)).difference(B(k * RZAD_GL + .05)).difference(przejscia).difference(CI)
+            opar = band_r.intersection(B(k * RZAD_GL + .52)).difference(B(k * RZAD_GL + .45)).difference(przejscia).difference(CI)
+            for geo, yt in ((siedz, h + .42), (opar, h + .82)):
+                for q in teren.polys(geo.buffer(0)):
+                    if q.area < .02: continue
+                    c = q.centroid.coords[0]; m = styl["kol"](k, _indeks(F, c), c)
+                    teren.plaski(S, g, m, q, yt); teren.boki(S, g, m, q, yt, h + (.30 if yt < h + .5 else .42))
+                    opis["odcinkow_krzesel"] += 1
         # schodki w przejściach: połowa stopnia na tylnej połowie
         sch = band_r.intersection(przejscia).difference(B(k * RZAD_GL + .4)).buffer(0)
         if not sch.is_empty and k > 0:
@@ -414,12 +476,16 @@ def trybuna(S, nazwa, poly, ZP, styl, przejscia=None, tyl=None, pod=None, wejsci
     hmax = H(opis["rzedow"] - 1) if opis["rzedow"] else y0
     reszta = poly.difference(unary_union(zajete)).difference(WN).buffer(-.02).buffer(.02) if zajete else Polygon()
     if not reszta.is_empty and reszta.area > 1.0:        # promenada za ostatnim rzędem (stare łuki na nasypie)
-        teren.plaski(S, g, "st_beton_trybuny", reszta, hmax + rise); teren.boki(S, g, "st_beton_trybuny", reszta, hmax + rise, 0.0)
+        teren.plaski(S, g, "st_beton_trybuny", reszta, hmax + rise)
+        for cz, spod in ((reszta.difference(POD), 0.), (reszta.intersection(POD), styl.get("strop",3.4))):
+            if not cz.is_empty: teren.boki(S, g, "st_beton_trybuny", cz, hmax + rise, spod)
     # wnęki wejść: podest na poziomie rzędu przed wnęką, murki po bokach (góra wzdłuż rzędów + 0,9 m), ściana w głębi
     for (R, p, t, n, k0, k1, mw) in wn:
         yl = H(k0 - 1) if k0 > 0 else y0
         Rp = R.intersection(poly)
-        teren.plaski(S, g, "st_schody", Rp, yl); teren.boki(S, g, "st_beton_trybuny", Rp, yl, 0.0)
+        teren.plaski(S, g, "st_schody", Rp, yl)
+        for cz, spod in ((Rp.difference(POD), 0.), (Rp.intersection(POD), styl.get("strop",3.4))):
+            if not cz.is_empty: teren.boki(S, g, "st_beton_trybuny", cz, yl, spod)
         for sg in (-1, 1):
             a = p + t * sg * 1.4 + n * (k0 * RZAD_GL); b = p + t * sg * 1.4 + n * ((k1 + 1) * RZAD_GL)
             _sciana_pas(S, g, mw, a, b, yl, H(k0) + .9, yl, H(k1) + .9, gr=.2)
@@ -429,7 +495,7 @@ def trybuna(S, nazwa, poly, ZP, styl, przejscia=None, tyl=None, pod=None, wejsci
                np.array([b[0], yl + 2.2, b[1]]) - np.array([n[0], 0, n[1]]) * .11, np.array([a[0], yl + 2.2, a[1]]) - np.array([n[0], 0, n[1]]) * .11,
                kier=-np.array([n[0], 0, n[1]]))
     # ściana frontowa (od terenu do pierwszego rzędu) i balustrada na niej
-    for ln in _linie(F):
+    for ln in _linie(F.difference(POD)):
         pts = list(ln.coords)
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
             a, b = np.array([x0, z0]), np.array([x1, z1]); L = float(np.linalg.norm(b - a))
@@ -440,7 +506,8 @@ def trybuna(S, nazwa, poly, ZP, styl, przejscia=None, tyl=None, pod=None, wejsci
                 p0 = a + (b - a) * j / kk + nt * .03; p1 = a + (b - a) * (j + 1) / kk + nt * .03; pm = (p0 + p1) / 2
                 S.quad(g, styl["front"](pm), np.array([p0[0], 0, p0[1]]), np.array([p1[0], 0, p1[1]]), np.array([p1[0], y0 + .05, p1[1]]),
                        np.array([p0[0], y0 + .05, p0[1]]), kier=np.array([nt[0], 0, nt[1]]))
-        if styl.get("porecz"):
+    if styl.get("porecz"):
+        for ln in _linie(F):
             balustrada(S, g, styl["porecz"], ln, lambda p: y0, h=1.0)
     opis["wys_m"] = round(hmax, 2); opis["front"] = F
     return opis
@@ -488,6 +555,11 @@ def dach_lukowy(S, g, c_tyl, ea, eb, L, D, y_tyl, strzalka, spadek, krok=3.6, h=
     return G, Dn, nx, nz
 
 
+def os_wejscia(v0, v1):
+    # Wspólna oś furtki, dwóch środkowych modułów drzwi i tunelu, obok podpory dachu.
+    return v0 + (v1 - v0) * (.27 + .43 * 9 / 16)
+
+
 def budynek_glowny(S, v0, v1, wt, gl, H1, H2):
     """Budynek pod trybuną główną od placu (IMG_3945): jasny tynk (plastered_wall_02), w środku dwukondygnacyjna,
     wysunięta ściana szklana w siatce ram; skrzydła z oknami w białych ramach; nad przeszkleniem pas okien."""
@@ -496,14 +568,14 @@ def budynek_glowny(S, v0, v1, wt, gl, H1, H2):
     P3 = lambda v, w, y: np.array([L2(v, w)[0], y, L2(v, w)[1]])
     Lb = v1 - v0; Hb = H1 + H2
     s0, s1 = Lb * .27, Lb * .70                         # przeszklenie (od północy)
-    otw = [(s0, s1, .3, Hb - .9)]
+    otw = [(s0, s1, 0, Hb - .9)]
     for u in (3.0, 7.5):                                # skrzydło północne
         otw += [(u, u + 1.8, 1.0, 2.6), (u, u + 1.8, H1 + .8, H1 + 2.4)]
     for u in np.arange(s1 + 3.0, Lb - 2.5, 4.2):         # skrzydło południowe
         otw += [(u, u + 1.8, 1.0, 2.6), (u, u + 1.8, H1 + .8, H1 + 2.4)]
     otw += [(s0 + .5, s1 - .5, Hb - .7, Hb - .2)]         # pas okien nad przeszkleniem — w ścianie cofniętej
     sc = Siatka()
-    sc.sciana(g, "st_tynk_klub", P3(v0, wt, 0.0), ex3, Lb, Hb + .6, otwory=otw[:-1] + [(s0, s1, .3, Hb + .6)])
+    sc.sciana(g, "st_tynk_klub", P3(v0, wt, 0.0), ex3, Lb, Hb + .6, otwory=otw)
     for (gg, m), cz in sc.dane().items():
         d = S._c(gg, m); b0 = len(d["v"])
         for f in ("v", "n", "t", "uv", "uv1"): d[f] += cz[f]
@@ -521,18 +593,60 @@ def budynek_glowny(S, v0, v1, wt, gl, H1, H2):
         for yy in (y0, y0 + hh * .62, y1 - .06):
             S.box(g, "st_rama_biala", P3(v0 + u0, wt + .06, yy), ex3, UP, ez3, u1 - u0, .06, .06)
         S.box(g, "st_parapet", P3(v0 + u0 - .05, wt - .12, y0 - .06), ex3, UP, ez3, u1 - u0 + .1, .06, .2)
-    # przeszklenie: wysunięte 0,8 m, szkło w siatce ram co 1,5 m × 1,3 m, nad nim pas okien w ścianie cofniętej
-    wv = wt - .8; hh = Hb - .9 - .3
-    S.quad(g, "st_szklo", P3(v0 + s0, wv, .3), P3(v0 + s1, wv, .3), P3(v0 + s1, wv, .3 + hh), P3(v0 + s0, wv, .3 + hh), kier=-ez3)
-    for u in np.arange(s0, s1 + .01, 1.5):
-        S.box(g, "st_rama", P3(v0 + min(u, s1 - .08), wv - .08, .3), ex3, UP, ez3, .08, hh, .16)
-    for y in np.arange(.3, .3 + hh + .01, 1.3):
-        S.box(g, "st_rama", P3(v0 + s0, wv - .08, min(y, .3 + hh - .08)), ex3, UP, ez3, s1 - s0, .08, .16)
-    for (vv, kk) in ((v0 + s0, -ex3), (v0 + s1, ex3)):          # boki wysunięcia (szkło)
-        S.quad(g, "st_szklo", P3(vv, wt, .3), P3(vv, wv, .3), P3(vv, wv, .3 + hh), P3(vv, wt, .3 + hh), kier=kk)
-    S.box(g, "st_rama", P3(v0 + s0, wv - .1, .3 + hh), ex3, UP, ez3, s1 - s0, .25, .9)               # gzyms nad szkłem
-    S.quad(g, "st_szklo", P3(v0 + s0 + .5, wt - .035, Hb - .7), P3(v0 + s1 - .5, wt - .035, Hb - .7), P3(v0 + s1 - .5, wt - .035, Hb - .1),
-           P3(v0 + s0 + .5, wt - .035, Hb - .1), kier=-ez3)                              # 10.12: 3,5 cm przed ścianą (migotanie)
+    # Łuk kurtyny z przyciemnionych tafli, aluminiowe podziały i dwa otwarte pola drzwi.
+    # Otwór ma ~2,9 m szerokości i 2,6 m wysokości, bez progu i bez środkowego słupka.
+    dv = (s1 - s0) / 16
+    def front(i, y=0.):
+        return P3(v0 + s0 + dv * i, wt - .40 - 1.23 * (1 - ((i - 8) / 8) ** 2), y)
+    for i in range(17):
+        dol = 2.62 if i == 9 else 0.
+        S.box(g, "st_rama", front(i, dol) - .034 * ex3 - .08 * ez3, ex3, UP, ez3, .068, Hb - .9 - dol, .16)
+        if i == 16: break
+        a, b = front(i), front(i + 1)
+        os = nrm(b - a); normal = np.cross(UP, os)
+        start = 2.62 if i in (8, 9) else .0
+        S.quad(g, "st_szklo", a + UP * start, b + UP * start, b + UP * (Hb - .9), a + UP * (Hb - .9), kier=normal)
+        for y in (0., 1.25, 2.62, 4.18, 5.65, Hb - .94):
+            if y >= start:
+                S.box(g, "st_rama", a + UP * y + .07 * normal, os, UP, -normal, np.linalg.norm(b - a), .065, .14)
+        # Gzyms i domknięcie poziome do cofniętej elewacji.
+        a1, b1 = P3(v0 + s0 + dv * i, wt, Hb - .9), P3(v0 + s0 + dv * (i + 1), wt, Hb - .9)
+        S.quad(g, "st_rama", front(i, Hb - .9), front(i + 1, Hb - .9), b1, a1, kier=-UP)
+        S.quad(g, "st_parapet", front(i, Hb - .84), front(i + 1, Hb - .84), b1 + .06 * UP, a1 + .06 * UP, kier=UP)
+    for i, kk in ((0, -ex3), (16, ex3)):
+        a = front(i); b = a + .4 * ez3
+        S.quad(g, "st_szklo", a, b, b + UP * (Hb - .9), a + UP * (Hb - .9), kier=kk)
+    S.quad(g, "st_szklo", P3(v0 + s0 + .5, wt, Hb - .7), P3(v0 + s1 - .5, wt, Hb - .7),
+           P3(v0 + s1 - .5, wt, Hb - .2), P3(v0 + s0 + .5, wt, Hb - .2), kier=-ez3)
+    # Rozsunięte skrzydła po bokach i podświetlony daszek.
+    vc = os_wejscia(v0, v1)
+    for znak in (-1, 1):
+        a = P3(vc + znak * dv, wt - 1.09, .09); b = a + znak * ex3 * dv
+        S.quad(g, "st_szklo", a, b, b + UP * 2.45, a + UP * 2.45, kier=-ez3)
+        for pt in (a, b):
+            S.box(g, "st_park_stal", pt - ex3 * .027 - ez3 * .03, ex3, UP, ez3, .054, 2.45, .06)
+        S.rura(g, "st_park_stal", a + .77 * UP - ez3 * .06, a + 1.46 * UP - ez3 * .06, .025, seg=8, kapsle=True)
+    S.box(g, "st_rama", P3(vc - 2.55, wt - 3.6, 2.70), ex3, UP, ez3, 5.1, .17, 2.38)
+    S.box(g, "st_wejscie_czerw", P3(vc - 2.56, wt - 3.65, 2.74), ex3, UP, ez3, 5.12, .14, .09)
+    S.box(g, "lampa", P3(vc - 2.32, wt - 3.38, 2.68), ex3, UP, ez3, 4.64, .025, .07)
+    # Hol z kamienną posadzką, sufitem, drewnianymi lamelami i przejściem pośrodku.
+    S.quad(g, "st_hol", P3(v0, wt, .072), P3(v1, wt, .072), P3(v1, wt + gl, .072), P3(v0, wt + gl, .072), kier=UP)
+    S.box(g, "st_pawilon", P3(v0, wt, H1 - .16), ex3, UP, ez3, Lb, .16, gl)
+    for znak in (-1, 1):
+        x = vc + znak * 3.60
+        S.box(g, "st_front_tryb", P3(x - .08, wt + 2, .06), ex3, UP, ez3, .16, H1 - .22, gl - 2)
+        for i in range(14):
+            S.box(g, "st_park_dab", P3(x - .06, wt + 2 + .17 * i, .07) - znak * ex3 * .11,
+                  ex3, UP, ez3, .12, H1 - .23, .076)
+        S.box(g, "lampa", P3(vc + znak * 2., wt + .48, H1 - .19), ex3, UP, ez3, .09, .03, gl - 1)
+        S.box(g, "st_wejscie_czerw", P3(vc + znak * 1.61 - .09, wt + gl - .32, .06), ex3, UP, ez3, .18, 2.5, .32)
+    S.box(g, "st_rama", P3(vc - 1.7, wt + gl - .32, 2.56), ex3, UP, ez3, 3.4, .24, .32)
+    for z in (2., gl - 1.5):
+        oswietlenie(P3(vc, wt + z, H1 - .46), 1.2, 5.0)
+    # Kasy po bokach holu. Oś wejścia i tunelu pozostaje otwarta.
+    for znak in (-1, 1):
+        S.box(g, "st_pawilon", P3(vc + znak * 4.7, wt + .85, .072), ex3 * znak, UP, ez3, 5.7, 1.05, .75)
+        S.box(g, "st_park_dab", P3(vc + znak * 4.64, wt + .80, 1.122), ex3 * znak, UP, ez3, 5.82, .06, .85)
     # szczyty, ściana od trybuny (pod rzędami) i dach
     for (vv, kk) in ((v0, -ex3), (v1, ex3)):
         sc2 = Siatka()
@@ -545,9 +659,6 @@ def budynek_glowny(S, v0, v1, wt, gl, H1, H2):
             d["i"] += [b0 + q for q in cz["i"]]
     S.quad(g, "st_dach_plaski", P3(v0, wt, Hb + .6), P3(v1, wt, Hb + .6), P3(v1, wt + gl, Hb + .6), P3(v0, wt + gl, Hb + .6), kier=UP)
     S.box(g, "st_tynk_klub", P3(v0, wt - .05, Hb + .6), ex3, UP, ez3, Lb, .5, .3)                       # attyka
-    # drzwi wejściowe w przeszkleniu (dwa skrzydła, ciemna rama)
-    for u in (s0 + (s1 - s0) * .3, s0 + (s1 - s0) * .62):
-        S.box(g, "st_rama", P3(v0 + u, wv - .12, .3), ex3, UP, ez3, 2.0, 2.3, .06, bez=("+z",))
     return Hb + .6
 
 
@@ -596,7 +707,13 @@ def trybuna_glowna(S, poly, ZP, B_osm):
             "kol": lambda k, i, c: "st_krzeslo_ziel",
             "front": lambda p: "st_wejscie_czerw" if lok(p)[0] > vm + Lb * .08 else "st_front_tryb",
             "porecz": "st_porecz_biala"}
-    op = trybuna(S, "glowna", poly, ZP, styl, przejscia=PR, tyl=tyl, wejscia=wej)
+    vc = os_wejscia(v0, v1)
+    tunel = _obszar(((vc - 1.55, wt + gl_bud - 1), (vc + 1.55, wt + gl_bud - 1),
+                     (vc + 1.55, wf + 1), (vc - 1.55, wf + 1)))
+    styl.update(strop=2.48, tunel=tunel)
+    op = trybuna(S, "glowna", poly, ZP, styl, przejscia=PR, tyl=tyl, pod=tunel, wejscia=wej)
+    op["wejscie"] = {"os_v": round(vc, 3), "plac_w": round(wt - 9, 3), "wyjscie_w": round(wf + 2, 3),
+                     "szerokosc_tunelu_m": 3., "wysokosc_m": 2.37}
     hR = op["wys_m"]
     # balustrady wzdłuż przejść (IMG_3942: białe)
     nf = lambda p: 0.0
@@ -611,6 +728,18 @@ def trybuna_glowna(S, poly, ZP, B_osm):
     g = "stadion_glowna"
     ea = np.array([OS_A[0], 0, OS_A[1]]); eb = np.array([OS_B[0], 0, OS_B[1]])
     P3 = lambda v, w, y: np.array([L2(v, w)[0], y, L2(v, w)[1]])
+    # Bezprogowa oś od parkingu do obejścia toru. Okładzina tunelu poniżej stopni trybuny.
+    S.quad(g, "st_hol", P3(vc - 1.5, wt - 8, .072), P3(vc + 1.5, wt - 8, .072), P3(vc + 1.5, wt, .072), P3(vc - 1.5, wt, .072), kier=UP)
+    wa, wb = wt + gl_bud, wf - .11
+    for z in np.arange(wa + 1., wb, 3.5):
+        oswietlenie(P3(vc, z, 2.24), 1.15, 4.3)
+    S.quad(g, "st_hol", P3(vc - 1.5, wa, .072), P3(vc + 1.5, wa, .072), P3(vc + 1.5, wf + 1, .072), P3(vc - 1.5, wf + 1, .072), kier=UP)
+    S.box(g, "st_pawilon", P3(vc - 1.54, wa, 2.45), ea, UP, eb, 3.08, .03, wb - wa)
+    for znak in (-1, 1):
+        v = vc + znak * 1.52
+        S.box(g, "st_pawilon", P3(v - .02, wa, .04), ea, UP, eb, .04, 2.41, wb - wa)
+        S.box(g, "st_wejscie_czerw", P3(v - .025 - znak * .01, wa, .06), ea, UP, eb, .05, .94, wb - wa)
+        S.box(g, "lampa", P3(v - znak * .31, wa, 2.42), ea, UP, eb, .075, .03, wb - wa)
     n_st = int(math.ceil(hR / .2)); run = (wf - (wt + gl_bud)) / n_st
     for vs_ in (v0 - 2.6, v1):
         for k in range(n_st):
@@ -709,23 +838,100 @@ def maszt(S, p, cel, h=30.0):
                lambda q: h - .3, h=1.0, krok=1.0)
 
 
-def garaze(S, nazwa, v0, v1, w_przod, w_tyl, szer=3.4, H=3.2, zamkniete=(2, 7, 11, 16, 20)):
-    """Park maszyn pod trybuną wschodnią (internet: trybuna B z 2020 r. — „park maszyn obejmujący boksy i garaże” pod
-    trybuną; IMG_3943: niebieskie bramy w tylnej ścianie od strony placu przy miniżużlu). Boksy otwarte na plac (brama
-    zwinięta pod nadprożem), część zamknięta bramą rolowaną; w boksie stół warsztatowy, skrzynka i koło."""
+SWIATLA_STADIONU = []
+
+
+def oswietlenie(p, moc, zasieg):
+    SWIATLA_STADIONU.append([*(round(float(x), 3) for x in p), moc, zasieg])
+
+
+def warsztat(S, g, o, ea, eb, szer, gl, H, kolor):
+    """Oś przejazdu i dojście do kasku wolne. Wyposażenie przy obu ścianach bocznych."""
+    P = lambda x, z, y: o + ea * x + eb * z + UP * y
+    def element(m, x, z, y, dx, dz, dy, bez=()):
+        S.box(g, m, P(x, z, y), ea, UP, eb, dx, dy, dz, bez=bez)
+    panel, stal, akcent = "st_park_panel", "st_park_stal", "st_park_" + kolor
+    # Lamperia, cokół odporny na zabrudzenie, pas drużyny i łączenia kasetonów.
+    for x, znak in ((.1, 1), (szer - .1, -1)):
+        for y, h, m, dyst in ((.06, .12, "st_opona", .033), (.18, .99, panel, .024),
+                               (1.17, .10, akcent, .024), (1.27, .018, stal, .024)):
+            a = P(x + znak * dyst, .03, y)
+            b = P(x + znak * dyst, gl - .22, y)
+            S.quad(g, m, a, b, b + UP * h, a + UP * h, kier=ea * znak, t=eb)
+        for z in (1.4, 2.8, 4.2):
+            element(stal, x + znak * .028 - .003, z, .18, .006, .012, .99, bez=("-y","+y"))
+    element(panel, .13, 0, .06, szer - .26, .032, 1.11)
+    element(akcent, .13, 0, 1.17, szer - .26, .034, .10)
+    # Szafki wiszące nad blatem i wieszaki na kombinezony.
+    element(panel, .19, .04, 1.80, 3.02, .37, .62)
+    for j in range(4):
+        x = .21 + j * .75
+        element(stal, x, .415, 1.82, .728, .038, .58)
+        element(panel, x + .22, .453, 1.89, .28, .038, .025)
+        element(stal, .15, 2.3 + j * .52, 1.68, .11, .035, .052)
+    element(stal, .115, 2.2, 1.66, .05, 1.8, .085)
+    element("lampa", .32, .32, 1.765, 2.76, .075, .035)
+    oswietlenie(P(1.7, 2.30, 2.73), 1.45, 3.85)
+    # Siedzisko z czterech oddzielnych listew i oparcie, nogi z giętego profilu.
+    for z in (2.36, 3.95):
+        element(panel, .155, z, .06, .045, .05, .92)
+        element(panel, .47, z, .06, .045, .05, .37)
+        element(stal, .155, z, .43, .375, .05, .045)
+    for i in range(4):
+        element("st_park_dab", .155 + .099 * i, 2.18, .475, .09, 2.0, .039)
+    for i in range(2):
+        element("st_park_dab", .20, 2.18, .75 + .13 * i, .038, 2.0, .11)
+    # Szafa ze szczelinami wentylacyjnymi i zamkiem. Lico skierowane do środka boksu.
+    x = szer - .62
+    element(panel, x, .98, .06, .47, .65, 1.94)
+    element(stal, x - .018, 1., .13, .018, .61, 1.84)
+    for y in (.23, 1.68):
+        for j in range(4):
+            a = P(x - .022, 1.1, y + .052 * j)
+            S.quad(g, "st_opona", a, a + .41 * eb, a + .41 * eb + .021 * UP, a + .021 * UP, kier=-ea)
+    element(akcent, x - .05, 1.48, .94, .035, .035, .18)
+    # Wózek na czterech rolkach, pięć frontów z aluminiowymi uchwytami.
+    x = szer - .72
+    for z in (2.18, 2.73):
+        for dx in (.09, .44):
+            a = P(x + dx, z, .125)
+            S.rura(g, "st_opona", a, a + ea * .055, .065, seg=8, kapsle=True)
+    element(panel, x, 2.06, .19, .54, .8, .75)
+    element(stal, x - .04, 2.04, .94, .60, .84, .04)
+    for i in range(5):
+        y = .215 + .143 * i
+        element(akcent, x - .026, 2.08, y, .026, .76, .13, bez=("+x",))
+        element(stal, x - .059, 2.16, y + .085, .033, .60, .022)
+    # Mata i barwione krawędzie są płaskie, bez progów pod oponami.
+    for dx, w, m in ((-.67, .04, akcent), (-.63, 1.26, "st_park_mata"), (.63, .04, akcent)):
+        a = P(szer / 2 + dx, 1.96, .069)
+        S.quad(g, m, a, a + ea * w, a + ea * w + eb * 2.68, a + eb * 2.68, kier=UP, t=ea)
+    for z in (1.06, 4.36):
+        element(panel, .62, z, H - .085, szer - 1.24, .15, .085)
+        element("lampa", .66, z + .02, H - .10, szer - 1.32, .11, .015)
+
+
+def garaze(S, nazwa, v0, v1, w_front, w_sciana, szer=3.4, H=3.2, zamkniete=(2, 7, 11, 16, 20)):
+    """Boksy pod trybuną B. Lokalna oś głębokości biegnie od stołu ku torowi."""
     g = "stadion_" + nazwa
-    ea = np.array([OS_A[0], 0, OS_A[1]]); eb = np.array([OS_B[0], 0, OS_B[1]])          # eb: na wschód (z trybuny na plac)
-    P3 = lambda v, w, y: np.array([L2(v, w)[0], y, L2(v, w)[1]])
-    n = int((v1 - v0) // szer); gl = w_tyl - w_przod
+    ea = _p3(OS_A,0); eb = -_p3(OS_B,0)
+    P3 = lambda v,w,y: _p3(L2(v,w_sciana-w),y)
+    w_przod = 0.; w_tyl = gl = w_sciana-w_front
+    n = int(round((v1-v0)/szer))
+    obrys = _obszar(((v0,w_front),(v0+n*szer,w_front),(v0+n*szer,w_sciana),(v0,w_sciana)))
     for k in range(n + 1):                                                                  # przegrody
         S.box(g, "st_park_sciana", P3(v0 + k * szer - .1, w_przod, 0), ea, UP, eb, .2, H, gl)
     S.box(g, "st_beton_trybuny", P3(v0 - .1, w_przod, H), ea, UP, eb, n * szer + .2, .25, gl, bez=())  # strop
-    teren.plaski(S, g, "st_park_posadzka", Polygon([tuple(L2(v, w)) for v, w in ((v0, w_przod), (v0 + n * szer, w_przod), (v0 + n * szer, w_tyl + 6), (v0, w_tyl + 6))]), .06)
+    teren.plaski(S, g, "st_park_posadzka", obrys, .06)
     S.box(g, "st_park_sciana", P3(v0, w_przod - .2, 0), ea, UP, eb, n * szer, H + .25, .2)        # ściana w głębi
     del ZUZEL_MOTORY[:]; del ZUZEL_KASKI[:]
     for k in range(n):
         u = v0 + k * szer
         S.box(g, "st_beton_trybuny", P3(u, w_tyl - .3, H - .5), ea, UP, eb, szer, .5, .32)       # nadproże
+        # Opaska w barwie zespołu, cokół i odbojniki przy bramach.
+        barwa = ("st_banda_czerw", "st_banda_granat", "st_krzeslo_ziel", "st_banda_zolta")[min(3,len(ZUZEL_MOTORY)//5)]
+        S.box(g,barwa,P3(u,w_tyl+.03,H-.36),ea,UP,eb,szer,.24,.05)
+        S.box(g,"st_park_belka",P3(u-.11,w_tyl-.2,.06),ea,UP,eb,.22,.75,.25)
         if k in zamkniete:
             S.quad(g, "st_brama_garaz", P3(u + .1, w_tyl - .1, 0), P3(u + szer - .1, w_tyl - .1, 0), P3(u + szer - .1, w_tyl - .1, H - .5),
                    P3(u + .1, w_tyl - .1, H - .5), kier=eb)
@@ -736,18 +942,51 @@ def garaze(S, nazwa, v0, v1, w_przod, w_tyl, szer=3.4, H=3.2, zamkniete=(2, 7, 1
         for (a, b) in ((0, 0), (1, 0), (0, 1), (1, 1)):
             S.box(g, "st_park_belka", c + ea * (a * (szer - .9)) + eb * (b * .6), ea, UP, eb, .05, .85, .05)
         S.box(g, "st_skrzynka", c + ea * .2 + UP * .91, ea, UP, eb, .6, .3, .35)
-        S.box(g, "st_skrzynka", c + ea * (szer - 1.5) + eb * .05, ea, UP, eb, .7, .9, .5)           # wózek narzędziowy
-        S.rura(g, "st_opona", c + ea * 1.2 + eb * 1.4 + UP * .34, c + ea * 1.32 + eb * 1.4 + UP * .34, .34, seg=12, kapsle=True)
-        # motor w boksie: środek boksu, 3,3 m od ściany w głębi, przodem do placu
+        warsztat(S, g, P3(u, w_przod, 0), ea, eb, szer, gl, H, ZUZEL_DRUZYNY[len(ZUZEL_MOTORY) // 5])
+        # Koło przy lewej ścianie zostawia przejście do stołu i kasku.
+        a = c - ea * .12 + eb * 1.35 + UP * .4
+        S.rura(g, "st_opona", a, a + ea * .12, .34, seg=16)
+        S.rura(g, "st_park_stal", a + ea * .012, a + ea * .108, .233, seg=16)
+        S.rura(g, "st_stol", a - ea * .01, a + ea * .14, .05, seg=10)
+        for j in range(16):
+            d0 = UP * math.sin(j * math.pi / 8) + eb * math.cos(j * math.pi / 8)
+            d1 = UP * math.sin((j+1) * math.pi / 8) + eb * math.cos((j+1) * math.pi / 8)
+            for pos, nm in ((a, -ea), (a + ea * .12, ea)):
+                S.quad(g, "st_opona", pos + d0 * .34, pos + d1 * .34, pos + d1 * .255, pos + d0 * .255, kier=nm)
+                S.quad(g, "st_park_stal", pos + d0 * .255, pos + d1 * .255, pos + d1 * .233, pos + d0 * .233, kier=nm)
+            S.rura(g, "st_stol", a + ea * .06 + d1 * .046, a + ea * .06 + d0 * .235, .005, seg=4)
+        # motor w boksie: środek boksu, 3,3 m od ściany w głębi, przodem do toru
         i_m = len(ZUZEL_MOTORY)
         if i_m < 5 * len(ZUZEL_DRUZYNY):
             pm = P3(u + szer / 2, w_przod + 3.3, .06)
             ZUZEL_MOTORY.append([round(float(pm[0]), 2), round(float(pm[2]), 2), round(float(eb[0]), 4), round(float(eb[2]), 4), .06,
                                  ZUZEL_DRUZYNY[i_m // 5], zuzel_numery(i_m // 5)[i_m % 5]])
+            numer = ZUZEL_MOTORY[-1][6]
+            S.box(g, "st_park_belka", P3(u + 1.35, gl + .10, 2.675), ea, UP, eb, .7, .08, .54)
+            a = P3(u + 1.38, gl + .19, 2.70)
+            b = a + ea * .64
+            S.quad(g, "st_nr_%02d" % numer, a, b, b + UP * .49, a + UP * .49, kier=eb,
+                   uv1=[(0,0),(1,0),(1,1),(0,1)])
             ph = c + ea * 1.45 + eb * .35                                    # kask na stole (blat 0,91 m), między skrzynką a wózkiem
             ZUZEL_KASKI.append([round(float(ph[0]), 2), round(float(ph[2]), 2), round(float(eb[0]), 4), round(float(eb[2]), 4), .91,
                                 KASK_DRUZYNY[ZUZEL_DRUZYNY[i_m // 5]]])
-    return Polygon([tuple(L2(v, w)) for v, w in ((v0, w_przod), (v0 + n * szer, w_przod), (v0 + n * szer, w_tyl), (v0, w_tyl))]), n
+    return obrys, n
+
+
+def droga_boksow(S, Z, yz, brama, teren_wolny):
+    """Płaska alejka między bandą a garażami, przy otworze w bandzie podjazd
+    do nachylonego toru. Szczelina taśmy na przeciwległej prostej nie jest wjazdem."""
+    alejka = _obszar(((-37,48),(59,48),(59,57),(-37,57))).intersection(teren_wolny)
+    zjazdy = []
+    for i in sorted(brama):
+        a,b = Z[i], Z[(i+1)%len(Z)]
+        c,d = L2(lok(b)[0],55.35), L2(lok(a)[0],55.35)
+        S.quad("stadion_wjazd","st_pas_ziemia",_p3(a,yz[i]),_p3(b,yz[(i+1)%len(Z)]),
+               _p3(c,Y_TOR),_p3(d,Y_TOR),kier=UP,uv_o=np.zeros(3))
+        zjazdy.append(Polygon([a,b,c,d]))
+    rampa = unary_union(zjazdy)
+    teren.plaski(S,"stadion_wjazd","st_park_posadzka",alejka.difference(rampa),Y_TOR)
+    return teren_wolny.difference(alejka.union(rampa))
 
 
 def namiot(S, poly):
@@ -966,9 +1205,25 @@ def _hash(*a):
     return h / 4294967295.0
 
 
+MIASTO = "BYDGOSZCZ"
+SEKTOR, SRODEK_B = 9.55, 15.4
+# Po jednym znaku na sektor, widziane od trybuny głównej. Rzędy od góry.
+LITERY_B = {
+    "B": (30, 17, 17, 30, 17, 17, 30), "Y": (17, 17, 10, 4, 4, 4, 4),
+    "D": (30, 17, 17, 17, 17, 17, 30), "G": (15, 16, 16, 23, 17, 17, 15),
+    "O": (14, 17, 17, 17, 17, 17, 14), "S": (15, 16, 16, 14, 1, 1, 30),
+    "Z": (31, 1, 2, 4, 8, 16, 31), "C": (15, 16, 16, 16, 16, 16, 15),
+}
+
+
 def _kol_wschod(k, i, c):
-    """Trybuna wschodnia (IMG_3943): mozaika czerwonych i białych krzesełek — z przodu więcej czerwonych."""
-    return "st_krzeslo_czerw" if _hash(k, i, 7) < max(.3, .66 - .022 * k) else "st_krzeslo_biale"
+    v, _ = lok(c)
+    sektor = int(math.floor((v - SRODEK_B) / SEKTOR + 4.5))
+    x = int(math.floor((v - SRODEK_B - (sektor - 4) * SEKTOR) / 1.47 + 2.5))
+    if 9 <= k <= 15 and 0 <= sektor < len(MIASTO) and 0 <= x < 5:
+        if LITERY_B[MIASTO[sektor]][15 - k] & (16 >> x): return "st_krzeslo_biale"
+    if k in (1, 2) or (k in (3, 4) and _hash(k, i, 7) < .28): return "st_krzeslo_biale"
+    return "st_krzeslo_czerw"
 
 
 def _kol_pn(k, i, c):
@@ -1013,6 +1268,7 @@ def zbuduj(d):
     """Cały stadion. Zwraca (Siatka, opis, obrysy do MODELE, wyłączenia nawierzchni osiedla, plac z kostki)."""
     T = {t["osm"]: t for t in d["tereny"]}; B = {b["osm"]: b for b in d["budynki"]}
     if OSM_STADION not in T: return None
+    SWIATLA_STADIONU.clear()
     S = Siatka(); opis = {"zrodla": "OSM w181838623, w1159341967, trybuny w128527111/w128463611/w128527110, hala w129806028; "
                                     "ZDJ IMG_3941–3945; internet: trybuna B 2,5 tys. miejsc z parkiem maszyn (boksy i garaże) pod spodem",
                           "tor": {"dl_wewn_m": 0, "szer_prosta": SZ_PROSTA, "szer_luk": SZ_LUK, "nach_prosta": NACH_PROSTA, "nach_luk": NACH_LUK}}
@@ -1051,21 +1307,27 @@ def zbuduj(d):
         east = PN.intersection(E_reg).buffer(0); se = PN.intersection(SE_reg).buffer(0); north = PN.difference(E_reg).difference(SE_reg).buffer(0)
         ws_ = [lok(p)[1] for p in east.exterior.coords] if east.geom_type == "Polygon" else [69.3]
         w_tyl = max(ws_) - .1
-        GAR, n_gar = garaze(S, "wschodnia", -27.0, 58.0, w_tyl - 5.8, w_tyl)
-        opis["park_maszyn"] = {"boksow": n_gar, "miejsce": "pod trybuną wschodnią (B), bramy na plac od wschodu"}
+        GAR, n_gar = garaze(S, "wschodnia", -27.0, 58.0, 56.1, 62.3)
+        opis["park_maszyn"] = {"boksow": n_gar, "otwartych": len(ZUZEL_MOTORY), "stanowiska_z_lawka": len(ZUZEL_MOTORY), "miejsce": "pod trybuną wschodnią (B), bramy i aleja serwisowa od strony toru"}
         PRZEDPOLA_PM.append((np.array(L2(-31.0, w_tyl + .1)), np.array(L2(62.0, w_tyl + .1)), np.array(OS_B), 26.0, "plac_beton"))
         Fe = front_trybuny(east, BP); ln_e = max(_linie(Fe), key=lambda l: l.length)
-        _, kor_e = korytarze(Fe, list(np.arange(8.0, ln_e.length - 4.0, 14.0)))
+        # Przejścia trafiają pomiędzy litery i na osie wejść.
+        przej_e, kor_e = korytarze(Fe, [ln_e.project(Point(L2(SRODEK_B + (i - 4.5) * SEKTOR, 56.5))) for i in range(10)])
         wej_e = [(p, t, (nn if np.dot(nn, np.array(L2(0, 90)) - p) > 0 else -nn), 6, 8, "st_beton_trybuny") for (p, t, nn) in kor_e]
-        styl_e = {"y0": 1.6, "rise": .55, "rzedow_max": 30, "strop": 3.45, "kol": _kol_wschod,
+        styl_e = {"y0": 3.55, "rise": .40, "rzedow_max": 30, "strop": 3.45, "kol": _kol_wschod,
                   "front": lambda p: "st_front_szary", "porecz": "st_porecz_szara"}
-        opis["trybuna_wschodnia"] = trybuna(S, "wschodnia", east, BP, styl_e, przejscia=przej, pod=GAR, wejscia=wej_e)
+        opis["trybuna_wschodnia"] = trybuna(S, "wschodnia", east, BP, styl_e, przejscia=przej_e, pod=GAR.buffer(.18, join_style=2), wejscia=wej_e)
+        opis["trybuna_wschodnia"]["napis"] = MIASTO
         hE = opis["trybuna_wschodnia"]["wys_m"]
         balustrada(S, "stadion_wschodnia", "st_porecz_ciemna", LineString([tuple(L2(-30.0, w_tyl - .3)), tuple(L2(61.0, w_tyl - .3))]),
                    lambda q: hE + .55, h=1.1, krok=1.8)
         opis["trybuna_wschodnia"].pop("front", None)
         styl_se = {"y0": .5, "rise": .38, "rzedow_max": 24, "kol": _kol_pd_wsch, "front": lambda p: "st_front_szary", "porecz": None}
         opis["trybuna_pd_wsch"] = trybuna(S, "pd_wsch", se, BP, styl_se, przejscia=przej); opis["trybuna_pd_wsch"].pop("front", None)
+        # Przejście z placu za trybuną B. W starym obrysie zamykał je ostatni rząd.
+        furtka = _obszar(((-35.85,59),(-30.99,59),(-30.99,77),(-35.85,77)))
+        north = north.difference(furtka)
+        tryb[-1] = PN.difference(furtka)
         styl_n = {"y0": .45, "rise": .34, "rzedow_max": 22, "kol": _kol_pn, "front": lambda p: "st_front_szary", "porecz": None}
         opis["trybuna_pn"] = trybuna(S, "pn", north, BP, styl_n, przejscia=przej); opis["trybuna_pn"].pop("front", None)
     if OSM_TRYB_PLD in B:
@@ -1107,8 +1369,9 @@ def zbuduj(d):
     # podłoże: pas ziemi 4 m za bandą, od południa droga 7 m, plac z ziemi w narożniku pd.-wsch. (pojazdy, IMG_3943);
     # droga do bramy toru
     POD = STAD.difference(BP).difference(TR).difference(NAM).difference(GAR)
+    if not GAR.is_empty: POD = droga_boksow(S, Z, yz, brama_wjazd, POD)
     plac_pdw = _obszar(((40, 20), (128, 20), (128, 80), (40, 80)))
-    bz = [Z[k] for k in sorted(brama)]; gm = np.mean(bz, axis=0) if bz else BRAMA_P
+    bz = [Z[k] for k in sorted(brama_wjazd)]; gm = np.mean(bz, axis=0) if bz else BRAMA_P
     DR = LineString([tuple(gm), tuple(L2(HS + 16.0, BW + 30.0)), tuple(L2(HS + 26.0, w_tyl + 6.0 if OSM_TRYB_PN in B else 76.0))]).buffer(3.0, 8)
     ZIEMIA = unary_union([BP.buffer(4.0, 24).difference(BP), BP.buffer(7.0, 24).difference(BP).intersection(_obszar(((30, -60), (140, -60), (140, 60), (30, 60)))),
                           plac_pdw, DR]).intersection(POD)
@@ -1122,8 +1385,10 @@ def zbuduj(d):
         opis["minizuzel"] = {"dl_m": round(mini_tor.length, 1)}
     # ogrodzenie po obrysie stadionu od zachodu (IMG_3945: niebieskie panele, przy wejściach żółte)
     obw = STAD.exterior.difference(TR.buffer(2.0)).difference(NAM.buffer(1.0))
+    wejscie = opis.get("trybuna_glowna", {}).get("wejscie", {})
     def kolor(k, p):
         v, w = lok(p)
+        if wejscie and abs(v - wejscie["os_v"]) < 3.1: return None
         if w > -30: return None
         if abs(v - 30) < 2.2 or abs(v + 34) < 2.2: return None
         if abs(v - 30) < 7 or abs(v + 34) < 7: return "st_plot_zolty"
@@ -1136,14 +1401,22 @@ def zbuduj(d):
     if OSM_TRYB_GL in B:
         vs = [lok(p)[0] for p in B[OSM_TRYB_GL]["poly"].exterior.coords]; wt = min(lok(p)[1] for p in B[OSM_TRYB_GL]["poly"].exterior.coords)
         v0_, v1_ = min(vs) - 3, max(vs) + 3; vm = (v0_ + v1_) / 2
-        ln = LineString([tuple(L2(v0_, wt - 6)), tuple(L2(v1_, wt - 6))])
-        def kol_front(k, p):
-            v, _ = lok(p)
-            if abs(v - (vm - 9)) < 1.8 or abs(v - (vm + 9)) < 1.8: return None
-            return "st_plot_zolty" if abs(v - vm) < 13 else "st_plot_nieb"
-        ogrodzenie(S, ln, kol_front)
+        vm = wejscie["os_v"]
+        # Widok od Sportowej. Przerwa w obu ogrodzeniach, otwarte bramki
+        # naprzeciwko drzwi i poręcze prowadzące do holu.
+        for a,b in ((v0_,vm-3.6),(vm+3.6,v1_)):
+            ogrodzenie(S,LineString([L2(a,wt-8),L2(b,wt-8)]),
+                       lambda k,p: "st_plot_zolty" if abs(lok(p)[0]-vm)<7 else
+                       ("st_wejscie_czerw" if k%3==0 else "st_porecz_biala"))
+        for v in (-3.55,-1.85,1.85,3.55):
+            a,b = _p3(L2(vm+v,wt-8),0), _p3(L2(vm+v,wt-14),0)
+            S.rura("stadion_plot","st_wejscie_czerw",a,a+UP*2.48,.115,seg=8,kapsle=True)
+            for j in range(3):
+                c = a+(b-a)*(j+1)/3
+                S.rura("stadion_plot","st_wejscie_czerw",c,c+UP,.048)
+            for h in (.45,1.): S.rura("stadion_plot","st_porecz_biala",a+UP*h,b+UP*h,.05)
         for v_ in (v0_, v1_):
-            ogrodzenie(S, LineString([tuple(L2(v_, wt - 6)), tuple(L2(v_, wt + .5))]), lambda k, p: "st_plot_nieb")
+            ogrodzenie(S, LineString([tuple(L2(v_, wt - 8)), tuple(L2(v_, wt + .5))]), lambda k, p: "st_porecz_biala")
         PLAC = Polygon([tuple(L2(v, w)) for v, w in ((v0_ - 8, wt - 22), (v1_ + 8, wt - 22), (v1_ + 8, wt), (v0_ - 8, wt))])
     # drzewa
     zakaz = [TR.buffer(2.0), BP.buffer(6.0), NAM.buffer(3.0), PLAC.buffer(2.0), STAD.buffer(1.5)]

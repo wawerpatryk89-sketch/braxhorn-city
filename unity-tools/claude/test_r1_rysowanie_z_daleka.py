@@ -81,7 +81,8 @@ class R1RysowanieZDaleka(unittest.TestCase):
         self.assertIn("float kom = Mathf.Clamp(komorka, .05f, MaxKomorka);", HLOD)
         self.assertIn("ProgiRozmiaru = { MinRozmiar, 4f, 6f, 9f, 14f, 20f }", HLOD)
         self.assertIn("int budzetDokl = Mathf.Max(1, maxTris / 3);", HLOD)
-        self.assertIn("OrderByDescending(z => z.rozmiar)", HLOD)
+        self.assertIn("OrderByDescending(z => z.szyld).ThenByDescending(z => z.rozmiar)", HLOD)
+        self.assertIn("k.i.Count > 0 && Szyld(k.mat)", HLOD)
         self.assertIn("k.v[j] = k.suma[j] / k.ile[j];", HLOD)
         self.assertNotIn("for (; przejscia < 6; przejscia++)", HLOD)
 

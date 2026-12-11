@@ -72,11 +72,22 @@ def sprawdz(bin_path, punkty_path):
     tor = kom(S.L2(-10.0, S.BW + 6.0)); tasma = kom(S.L2(S.START_V - 3.0, -S.BW - 6.0))
     odw = obszar(gr, tor)
     motory = json.loads(Path(punkty_path).read_text(encoding="utf-8"))["zuzel_motory"]
-    boksy = {w[6]: bool(odw[kom((w[0] + w[2] * 4.5, w[1] + w[3] * 4.5))]) for w in motory}           # 4,5 m przed motorem = przed boksem
+    # Sprawdź środek całej drogi od stojaka przez bramę boksu. Sam plac (4,5 m
+    # przed motorem) nie ujawniał betonu przecinającego wyloty 14, 15, 16 i 20.
+    def wyjazd(w):
+        for s in np.arange(0., 4.51, KRATKA / 2):
+            if not odw[kom((w[0] + w[2] * s, w[1] + w[3] * s))]: return False
+        return True
+    boksy = {w[6]: wyjazd(w) for w in motory}
+    # Przejścia sprawdzamy od strony ulicy i z miasta za trybuną, na szerokości pieszego.
+    wejscia = {}
+    os_v = json.loads(Path(punkty_path).with_name("osiedle_opis.json").read_text(encoding="utf-8"))["stadion"]["trybuna_glowna"]["wejscie"]["os_v"]
+    for nazwa, v, w0, w1 in (("Sportowa", os_v, -108., -56.), ("trybuna_B", -33.6, 53., 75.)):
+        wejscia[nazwa] = all(odw[kom(S.L2(v + dv, w))] for w in np.arange(w0, w1, KRATKA / 2) for dv in (-.33, 0., .33))
     g2 = gr.copy(); bx, bz = kom(S.L2(S.HS + 9.0, S.BW + 16.0)); r = int(6 / KRATKA)                  # brama wjazdowa zamknięta
     g2[max(0, bx - r):bx + r, max(0, bz - r):bz + r] = True
     odw2 = obszar(g2, tor)
-    return {"tor_wolny": not bool(gr[tor]), "pod_tasme": bool(odw[tasma]), "boksy_z_dojazdem": sorted(n for n, o in boksy.items() if o),
+    return {"wejscia": wejscia, "tor_wolny": not bool(gr[tor]), "pod_tasme": bool(odw[tasma]), "boksy_z_dojazdem": sorted(n for n, o in boksy.items() if o),
             "boksy_bez_dojazdu": sorted(n for n, o in boksy.items() if not o),
             "bez_bramy_dojezdza": sorted(w[6] for w in motory if odw2[kom((w[0] + w[2] * 4.5, w[1] + w[3] * 4.5))])}
 

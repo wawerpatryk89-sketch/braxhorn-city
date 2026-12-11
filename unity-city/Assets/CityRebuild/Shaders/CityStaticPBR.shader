@@ -278,6 +278,10 @@ Shader "Braxhorn/CityStaticPBR"
                              * (_SunIntensity * swiatlo.x * nl * min(saturate(i.baked.x), cienSlonca));
                 half3 sky = WorkingColour(_SkyColor.rgb) * swiatlo.y, ground = WorkingColour(_GroundColor.rgb) * swiatlo.y;
                 half3 ambient = lerp(ground,sky,n.y*.5+.5) * _AmbientIntensity;
+                // R1: odbicie nieba rozjaśnia przede wszystkim zacienione ściany.
+                // Składowa z jest zerowa w sali siłowni i poza R1. AO działa nadal.
+                half cienR1 = 1.0h - saturate(nl * min(saturate(i.baked.x), cienSlonca));
+                ambient += sky * (_AmbientIntensity * _ChampionsSwiatlo.z * cienR1 * (1.0h - .65h * abs(n.y)));
                 half ekspozycja = _BraxEkspozycja > 0 ? _BraxEkspozycja : 1;
                 half3 colour = (direct + albedo*(1-metallic)*ambient*ambientAO) * ekspozycja;
                 #ifdef VERTEXLIGHT_ON

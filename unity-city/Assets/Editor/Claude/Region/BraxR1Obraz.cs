@@ -119,6 +119,7 @@ public static class BraxR1Obraz
         var o = g.AddComponent<BraxObrazRejonu>(); o.ekspozycja = Ekspozycja; o.slonce = sun; o.slonceZewnatrz = sun ? sun.intensity : 1f;
         o.swiatloSlonce = SloncePion / (PbrSlonce / Mathf.PI * Lum(PbrBarwaSlonca.linear));
         o.swiatloNiebo = NieboGora / (PbrNiebo * Lum(PbrBarwaNieba.linear));
+        o.odbicieNiebaWCieniu = .24f; // dodatkowy udział światła rozproszonego na pionowej ścianie w pełnym cieniu
         o.slonceWewnatrz = staraMoc > 0f ? staraMoc : .75f; o.bezZmian = bezZmian;
         // porównanie z minimum (ZASADA-OBRAZ-MINIMUM-OSIEDLE pkt 1)
         void P(string co, bool ok, string ile) => l.Add((ok ? "OK " : "PONIŻEJ ") + co + " " + ile);

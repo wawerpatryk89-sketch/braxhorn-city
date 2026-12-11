@@ -1048,7 +1048,9 @@ SREDNIE.update({"gravelly_sand": [.572, .434, .299], "dirt_floor": [.715, .547, 
 _T = lambda tex, kol, sz=.95, m=1.5, met=0.0: {"tex": tex, "m": m, "kol": kol, "szorst": sz, **({"metal": met} if met else {})}
 _BIEL = lambda kol, sz=.95, m=1.5: _T("painted_plaster_wall", kol, sz, m)
 P.update({
-    "st_zuzel": {"tex": "gravelly_sand", "m": 3.0, "kol": [140, 106, 74], "szorst": 1.0},
+    "st_zuzel": {"tex": "gravelly_sand", "m": 3.0, "kol": [155, 123, 91], "szorst": 1.0},
+    "st_koleina": _T("gravelly_sand", [126, 97, 71], .91, 3.0),
+    "st_luzny": _T("gravelly_sand", [167, 134, 103], 1., 3.0),
     "st_pas_ziemia": {"tex": "dirt_floor", "m": 3.0, "kol": [170, 140, 108], "szorst": 1.0},
     "st_murawa": {"tex": "grass004", "m": 3.0, "kol": [84, 132, 52], "szorst": 1.0},
     "st_linia_startu": {"tex": "white_rough_plaster", "m": 1.5, "kol": [232, 230, 222], "szorst": .95},   # 9.12: wapno na żużlu — jasny skan
@@ -1059,9 +1061,9 @@ P.update({
     "st_front_szary": _T("painted_concrete_02", [176, 174, 168], .9, 2.5),
     "st_wejscie_czerw": _T("rusty_painted_metal", [176, 36, 38], .95, 2.0),               # IMG_3942: czerwone murki wejść
     "st_otwor": _T("metal_plate_02", [38, 38, 40], .95, 1.5),
-    "st_krzeslo_ziel": _T("green_metal_rust", [34, 96, 66], .95, 1.0),                   # IMG_3942: ciemnozielone
-    "st_krzeslo_biale": _BIEL([228, 228, 224], .95, 1.0),
-    "st_krzeslo_czerw": _BIEL([192, 30, 40], .95, 1.0),
+    "st_krzeslo_ziel": _T("leather_white", [32, 115, 96], .42, .65),                   # IMG_3942: ciemnozielone
+    "st_krzeslo_biale": _T("leather_white", [239, 240, 234], .44, .65),
+    "st_krzeslo_czerw": _T("leather_white", [203, 33, 55], .43, .65),
     "st_krzeslo_nieb": _T("blue_metal_plate", [44, 76, 146], .95, 1.0),
     "st_krzeslo_szare": _T("painted_concrete_02", [150, 150, 152], .95, 1.0),
     "st_krzeslo_bordo": _T("rusty_painted_metal", [138, 50, 40], .95, 1.0),              # IMG_3943: stare, czerwonobrązowe
@@ -1074,7 +1076,7 @@ P.update({
     "st_tynk_klub": _T("plastered_wall_02", [196, 190, 160], .95, 3.0),                  # IMG_3945: kremowy z zielonkawym odcieniem
     "st_pawilon": _BIEL([236, 236, 232], .95, 2.0),
     "st_dach_plaski": {"tex": "bitumen", "m": 4.0, "kol": [70, 70, 72], "szorst": 1.0},
-    "st_szklo": _T("blue_metal_plate", [44, 88, 92], .4, 3.0, .3),                     # IMG_3945: zielononiebieskie, lustrzane
+    "st_szklo": {"tex": None, "kol": [72, 117, 126], "szorst": .055, "metal": .17, "przezr": .39},                     # IMG_3945: zielononiebieskie, lustrzane
     "st_rama": _T("metal_plate_02", [62, 64, 66], .95, 1.0, .2), "st_rama_biala": _BIEL([236, 236, 232], .95, 1.0),
     "st_parapet": _T("metal_plate_02", [150, 150, 148], .95, 1.0, .2),
     "st_kratownica": _T("painted_concrete", [40, 100, 94], .95, 1.0),                    # IMG_3941/3942/3945: morska
@@ -1095,7 +1097,17 @@ P.update({
     "st_wykl_zielony": _T("blue_metal_plate", [24, 96, 44], .35, .5), "st_wykl_zolty": _T("blue_metal_plate", [140, 122, 20], .35, .5),
     "st_porecz_biala": _BIEL([236, 236, 234], .95, .2), "st_porecz_szara": _T("painted_concrete_02", [150, 152, 154], .95, .2),
     "st_porecz_ciemna": _T("metal_plate_02", [60, 60, 62], .95, .5, .2),
-    "st_park_sciana": _T("painted_concrete_02", [190, 188, 182], .9, 2.0),
+    "st_hol": _T("large_floor_tiles_02", [146, 147, 148], .46, 2.4),
+    "st_park_sciana": _T("white_rough_plaster", [222, 222, 215], .85, 1.8),
+    "st_park_panel": _T("metal_plate_02", [55, 62, 71], .56, 1.2, .28),
+    "st_park_mata": _T("rubber_tiles", [29, 31, 33], .93, .95),
+    "st_park_stal": _T("metal_plate", [174, 180, 186], .29, .65, .65),
+    "st_park_czerwony": _BIEL([198, 32, 38], .48),
+    "st_park_niebieski": _BIEL([30, 88, 187], .48),
+    "st_park_zielony": _BIEL([32, 142, 89], .48),
+    "st_park_zolty": _BIEL([242, 184, 34], .48),
+    **{"st_nr_%02d"%n: {"tex": "metal_plate_02", "kol": [255,255,255], "m": 1., "szorst": .54,
+                           "nakl": "nr_%02d.png"%n} for n in range(1,21)},
     "st_brama_garaz": _T("painted_metal_shutter", [52, 94, 170], .95, 1.5, .2),          # IMG_3943: niebieskie bramy od placu
     "st_park_belka": _T("metal_plate_02", [60, 62, 66], .95, 1.0, .2), "st_park_posadzka": {"tex": BET, "m": 2.5, "kol": [150, 150, 148], "szorst": .9},
     "st_stol": {"tex": "metal_plate", "m": 1.0, "kol": [120, 122, 126], "szorst": .4, "metal": .6},
@@ -1259,6 +1271,7 @@ for _k in ("baner_f1", "baner_f2", "baner_f3", "baner_f4", "baner_f5", "market_w
            "numer_26n", "plakat_wejscie") + tuple("plakat_m%d" % _i for _i in range(1, 7)):   # 10.12: szyldy wg wzoru właściciela
     P[_k] = {"tex": "lakier_blacha", "m": 2.5, "kol": [240, 240, 240], "szorst": .6, "nakl": _k + ".png"}
 
+P["st_park_dab"] = {"tex": "oak_wood_planks", "m": 1.6, "kol": [168, 121, 78], "szorst": .52}
 for _k, _v in P.items():
     _v["tint"] = tint(_v)
 
@@ -1302,6 +1315,16 @@ P["drzwi_wc"] = {"tex": "lakier_blacha", "m": 2.5, "kol": [226, 228, 226], "szor
 for _k in ("pasaz_apteka", "pasaz_rtv", "pasaz_wc", "wc_damska", "wc_meska", "wc_niepeln", "apteka_krzyz", "polka_biala", "polka_biala_front",
            "rtv_panel", "rtv_podloga", "szafki_bagaz", "szafki_drzwi", "lawka_drewno", "drzwi_wc"):
     P[_k]["tint"] = tint(P[_k])
+
+for _nr in ("28a", "30a", "32a", "34a"):
+    for _typ in ("tynk_", "szczyt_"):
+        _sciana = P[_typ + _nr]
+        _sciana["brud_uv2"] = _sciana["brud"]
+    # Skan pod farbą adresu ten sam co na przyległej ścianie szczytowej.
+    P["napis_" + _nr]["tex"] = P["szczyt_" + _nr]["tex"]
+P["graffiti_32a"]["tex"] = P["tynk_32a"]["tex"]
+
+P["ogien_beczki"] = {"kol": [255, 116, 35], "szorst": 1.0}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "."); out.mkdir(parents=True, exist_ok=True)

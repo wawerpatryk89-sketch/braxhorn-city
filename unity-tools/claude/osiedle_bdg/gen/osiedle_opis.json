@@ -302,8 +302,16 @@
   },
   "trybuna_glowna": {
    "rzedow": 19,
-   "odcinkow_krzesel": 1333,
+   "odcinkow_krzesel": 1632,
+   "foteli": 1632,
    "wys_m": 9.8,
+   "wejscie": {
+    "os_v": 2.779,
+    "plac_w": -97.731,
+    "wyjscie_w": -60.003,
+    "szerokosc_tunelu_m": 3.0,
+    "wysokosc_m": 2.37
+   },
    "szyld": {
     "tekst": "BDG KLUB ŻUŻLOWY",
     "baner_dachu_m": [
@@ -325,12 +333,16 @@
   },
   "park_maszyn": {
    "boksow": 25,
-   "miejsce": "pod trybuną wschodnią (B), bramy na plac od wschodu"
+   "otwartych": 20,
+   "stanowiska_z_lawka": 20,
+   "miejsce": "pod trybuną wschodnią (B), bramy i aleja serwisowa od strony toru"
   },
   "trybuna_wschodnia": {
    "rzedow": 17,
-   "odcinkow_krzesel": 1929,
-   "wys_m": 10.4
+   "odcinkow_krzesel": 2323,
+   "foteli": 2323,
+   "wys_m": 9.95,
+   "napis": "BYDGOSZCZ"
   },
   "trybuna_pd_wsch": {
    "rzedow": 17,
@@ -339,7 +351,7 @@
   },
   "trybuna_pn": {
    "rzedow": 16,
-   "odcinkow_krzesel": 4273,
+   "odcinkow_krzesel": 4252,
    "wys_m": 5.55
   },
   "trybuna_pld": {
@@ -358,7 +370,7 @@
   },
   "ogrodzenie_odcinkow": 1,
   "drzew_wokol": 136,
-  "trojkatow": 203502
+  "trojkatow": 376325
  },
  "inne": {
   "o0": {
@@ -426,12 +438,6 @@
    "kond": 2,
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 8784
-  },
-  "o14": {
-   "nazwa": "Romek. Dom Studenta nr 1 Uniwersytetu Kazimierza Wielkiego",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 8464
   },
   "o15": {
    "nazwa": "",
@@ -528,12 +534,6 @@
    "kond": 2,
    "zrodlo": "ZAL 2 p. (brak zdjęcia)",
    "trojkatow": 9264
-  },
-  "o53": {
-   "nazwa": "Karola Kurpińskiego 9",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 8986
   },
   "o54": {
    "nazwa": "Łużycka 40",
@@ -721,12 +721,6 @@
    "zrodlo": "ZDJ o114–o117 (internet), Street View 10.2025 o44–o46, o95, satelita o80: biały, 5 kond. nad podjazdem, wklęsły front z szarym panelem i napisem, wejście na +1 pod daszkiem, rampy",
    "trojkatow": 37699
   },
-  "o98": {
-   "nazwa": "Mieczysława Karłowicza 19",
-   "kond": 2,
-   "zrodlo": "ZAL 2 p. (brak zdjęcia)",
-   "trojkatow": 6713
-  },
   "o99": {
    "nazwa": "Wojewódzka Przychodnia Dermatologiczna",
    "kond": 2,
@@ -840,18 +834,6 @@
    "kond": 2,
    "zrodlo": "ZDJ p16–p18, p43, p44: żółta hala, 2 kond., duże okna",
    "trojkatow": 3758
-  },
-  "o129": {
-   "nazwa": "Łużycka 19",
-   "kond": 1,
-   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
-   "trojkatow": 1012
-  },
-  "o130": {
-   "nazwa": "",
-   "kond": 1,
-   "zrodlo": "ZAL 1 p. (brak zdjęcia)",
-   "trojkatow": 1134
   },
   "o131": {
    "nazwa": "Jana Pestalozziego 19",
@@ -1024,52 +1006,26 @@
  },
  "budki": 4,
  "teren": {
-  "jezdnie": 63519,
-  "parkingi": 28767,
-  "chodniki": 64957,
-  "trawa": 206064,
-  "boiska": 15958,
+  "jezdnie": 69236,
+  "parkingi": 19013,
+  "chodniki": 62545,
+  "trawa": 195225,
+  "boiska": 15956,
   "place_zabaw": 2272,
-  "krawezniki": 3747,
+  "krawezniki": 3580,
+  "nowe_wjazdy_parkingowe": 15,
+  "wyspa_zawrotki_m2": 10.2,
   "boiska_asfalt": 720
  },
- "drzew": 1058,
- "latarni": 357,
+ "drzew": 1020,
+ "latarni": 334,
  "zakonczenia": [
-  [
-   "w217962109",
-   "Łużycka",
-   "zawrotka",
-   -278.2,
-   -254.0
-  ],
-  [
-   "w550301682",
-   null,
-   "zawrotka",
-   -333.3,
-   -254.0
-  ],
-  [
-   "w46237435",
-   "Mieczysława Karłowicza",
-   "wylot zdjęty do skrzyżowania",
-   -430.0,
-   -242.4
-  ],
-  [
-   "w185502231",
-   null,
-   "zawrotka",
-   -430.0,
-   -130.6
-  ],
   [
    "w394450373",
    null,
    "koniec zaokrąglony",
    -430.0,
-   -103.9
+   -103.8
   ],
   [
    "w394450373",
@@ -1133,22 +1089,36 @@
    "zawrotka",
    228.0,
    130.3
+  ],
+  [
+   "w217962109",
+   "Łużycka",
+   "zawrotka",
+   -247.5,
+   -174.0
+  ],
+  [
+   "w184012513",
+   "Karola Kurpińskiego",
+   "zawrotka",
+   -391.0,
+   -115.5
   ]
  ],
  "wyposazenie": {
   "przystanki": 3,
   "sygnalizacje": 10,
-  "hydranty_pominiete": 30,
+  "hydranty_pominiete": 27,
   "lawki": 14,
   "szlabany": 7,
   "kontenery": 3,
   "paczkomaty": 7,
-  "ploty": 66,
+  "ploty": 64,
   "zywoploty_na_plot": 20,
   "slupki": 3,
   "ploty_szpital": 15,
   "wiaty_smietnikowe": 1,
-  "latarnie": 358,
+  "latarnie": 335,
   "pojemniki_odziez": 2,
   "murek_cegla_p8": 5,
   "zywoplot_p8": 5,
@@ -1174,7 +1144,9 @@
   "sygnalizator_pieszy_24": 1,
   "latarnia_24": 1,
   "krzewy_24": 1,
-  "paliki": 59
+  "paliki": 78,
+  "bale_luzycka": 2,
+  "beczka_luzycka": 1
  },
- "trojkatow": 1480624
+ "trojkatow": 1647026
 }

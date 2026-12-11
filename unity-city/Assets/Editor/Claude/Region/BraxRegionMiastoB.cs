@@ -289,9 +289,8 @@ public static partial class BraxRegionMiastoB   // partial: nowe dzielnice ze Sk
     // materiały — fotoskany (CC0): asfalt i płyty jak ulica główna (ciągłość), granit, beton
     static void Materialy()
     {
-        try { asfalt = BraxCityArchitecture.SurfaceTexture("Miasto B: asfalt (jak ulica główna)", "clean_asphalt", "clean_asphalt_diff_2k.jpg", 2.1f); }
-        catch (Exception) { asfalt = BraxRegionMeble.Tex("Miasto B: asfalt", 3.0f, new Color(.55f, .55f, .55f), .92f, "asphalt_04"); }
-        asfalt.SetFloat("_Roughness", Mathf.Max(.75f, asfalt.GetFloat("_Roughness")));
+        // Również wariant z oznakowaniem ma ten sam odcień, skalę i relief co dojazdy z dzielnic.
+        asfalt = BraxMiastoDrogi.Wspolny();
         string dir = "Assets/Source/CityRebuild/textures/concrete_pavement_02/";
         plyty = BraxRegionMeble.Tex("Miasto B: płyty chodnika", 1.4f, new Color(.80f, .77f, .72f), .88f, "concrete_pavers_02", "concrete_pavement_02");
         plytyCiemne = BraxRegionMeble.Tex("Miasto B: płyty placu (granit)", 1.2f, new Color(.70f, .68f, .65f), .82f, "granite_tile_02", "concrete_pavers_03", "concrete_pavement_02");

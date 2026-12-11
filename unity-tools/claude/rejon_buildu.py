@@ -248,6 +248,14 @@ def klucz(uc: pathlib.Path, rejon: str, platforma: str, unity: str):
         calosc.update((s + '\n').encode())
     skrypt = pathlib.Path(__file__).resolve()
     calosc.update(('skrypt=' + sha(skrypt) + '\n').encode())
+    # BYD2 jest czytane bezpośrednio z repo, poza Assets. Zmiana np. samego
+    # osiedle.bin lub położenia motorów musi unieważnić także częściowy zapis.
+    if rejon == "miasto":
+        for dzielnica in ("osiedle_bdg", "rynek_bdg"):
+            gen = uc.parent / "unity-tools" / "claude" / dzielnica / "gen"
+            for plik in sorted(gen.glob("*")):
+                if plik.suffix in (".bin", ".json") and plik.is_file() and not plik.name.endswith("_opis.json"):
+                    calosc.update(f'{dzielnica}/{plik.name}\0{sha(plik)}\n'.encode())
     for r in w_kluczu:
         p = uc / r
         s = sha(p)

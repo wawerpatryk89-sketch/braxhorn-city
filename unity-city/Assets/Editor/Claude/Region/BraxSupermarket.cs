@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 // drugiej stronie, kasy obrócone). Miejsce: automatyczne szukanie wolnej, płaskiej działki na lądzie — bez jezdni pod halą
 // (z marginesem 4 m), z jezdnią przed frontem (6–16 m), bez kolizji nad gruntem; kopie ≥ 150 m od siebie.
 // Twarde ściany bez nakładania równoległych ścian (bez migotania). Log BRAXHORN_SUPERMARKET.
-public static class BraxSupermarket
+public static partial class BraxSupermarket
 {
     static float K => BraxClaudeOsiedle.K;
     // 8.12 (właściciel 02:44: „market… od razu go w środku zrób, żeby był funkcjonalny. Duży market”): wymiary hali ustawiane —
@@ -102,6 +102,8 @@ public static class BraxSupermarket
         wejscieBokiem = true;
         try { towar = Zbuduj(t, false, 1); }
         finally { wM = w0; dM = d0; hM = h0; wejscieM = e0; wejscieBokiem = false; }
+        try { WykonczPasaz(root.transform, front, yaw); }
+        catch (Exception e) { Debug.LogWarning("BRAXHORN_MARKET_R1 okładziny pasażu: " + e); }
         try { AptekaPasazu(root.transform, front, yaw); } catch (Exception e) { Debug.LogWarning("BRAXHORN_SUPERMARKET apteka w pasażu DO POPRAWKI: " + e.Message); }
         try { RtvPasazu(root.transform, front, yaw); } catch (Exception e) { Debug.LogWarning("BRAXHORN_SUPERMARKET RTV·GSM w pasażu DO POPRAWKI: " + e.Message); }
         Physics.SyncTransforms();
@@ -120,13 +122,20 @@ public static class BraxSupermarket
         Vector3 Swiat(float u, float d, float y) { var p = front + prawo * (u * K) + wglab * ((d - 4.8f) * K); p.y = y * K + .004f; return p; }
         var tw = BraxSklepyTowar.Korzen(root, "apteka w pasażu marketu"); var rng = new System.Random(2612);
         float d0 = PasazAptekaD0 + .3f, d1 = PasazAptekaD1 - .3f; int k = Mathf.Max(1, Mathf.RoundToInt(d1 - d0)); float m = (d1 - d0) / k;
-        float uSr = PasazLokalTyl - (PasazRegalGl - .03f) * .5f;               // połowa głębokości półki
+        float uFront = PasazLokalTyl - PasazRegalGl + .05f;
+        int zajete = 0;
         for (int j = 0; j < PasazAptekaPolki.Length; j++)
         {
             float wolne = j + 1 < PasazAptekaPolki.Length ? PasazAptekaPolki[j + 1] - PasazAptekaPolki[j] - .055f : .45f;
             for (int i = 0; i < k; i++)
-                BraxSklepyTowar.Polka("apteka", tw, Swiat(uSr, d0 + i * m + .04f, PasazAptekaPolki[j]), wglab, prawo, (m - .08f) * K, rng, wolne * K);
+            {
+                int przed = tw.childCount;
+                BraxSklepyTowar.PolkaOdFrontu("apteka", tw, Swiat(uFront, d0 + i * m + .04f, PasazAptekaPolki[j]), wglab, prawo, (m - .08f) * K, rng, wolne * K, (PasazRegalGl - .07f) * K);
+                if (tw.childCount > przed) zajete++;
+            }
         }
+        Debug.Log($"BRAXHORN_MARKET_R1 apteka: {zajete}/{k * PasazAptekaPolki.Length} sekcji, {tw.childCount} opakowań");
+        if (zajete != k * PasazAptekaPolki.Length) Debug.LogWarning("BRAXHORN_MARKET_R1 puste sekcje apteki");
         BraxSklepyTowar.Zakoncz(tw, "apteka w pasażu marketu");
         Debug.Log("BRAXHORN_SUPERMARKET apteka w pasażu: leków " + tw.GetComponentsInChildren<Renderer>(true).Length + " (" + k + " modułów × " + PasazAptekaPolki.Length + " półek)");
     }
@@ -162,14 +171,26 @@ public static class BraxSupermarket
         foreach (var w in RtvTowar)
         {
             var m = BraxMiastoAssety.Model(PaczkaElektroniki, w.plik);
-            if (!m) continue;
+            if (!m) { Debug.LogWarning("BRAXHORN_MARKET_R1 brak modelu " + w.plik); continue; }
             var o = BraxMiastoAssety.Postaw(grupa, m, "RTV·GSM: " + w.plik, Swiat(w.u, w.d, w.y), yawTowar, 1f, true, false);
             if (!o) continue;
             o.transform.rotation = Quaternion.Euler(w.pochyl, yawTowar, 0f);
             var rs = o.GetComponentsInChildren<Renderer>(true);
-            var lod = o.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.008f, rs) }); lod.RecalculateBounds();
+            if (w.plik.StartsWith("phone") || w.plik.StartsWith("tab_"))
+            {
+                // Telefony i tablety mają różne pivoty. Po obrocie postaw dolną krawędź na podparciu.
+                var b = BraxSklepyTowar.GranicePolki(rs, o.transform.position, prawo, wglab);
+                var oparcie = Swiat(w.u, w.d, .945f);
+                o.transform.position += Vector3.up * (oparcie.y - o.transform.position.y - b.min.y);
+            }
+            var lod = o.GetComponent<LODGroup>();
+            if (!lod) lod = o.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(.008f, rs) }); lod.RecalculateBounds();
             n++;
         }
+        int boczne = UzupelnijPolkiRtv(grupa, front, yaw);
+        Debug.Log($"BRAXHORN_MARKET_R1 RTV: ekspozycja główna {n}/{RtvTowar.Length}, ściany boczne {boczne}/24");
+        if (n != RtvTowar.Length || boczne != 24) Debug.LogWarning("BRAXHORN_MARKET_R1 niepełna ekspozycja RTV");
         Debug.Log("BRAXHORN_SUPERMARKET RTV·GSM w pasażu: modeli " + n + " z " + RtvTowar.Length);
     }
 
@@ -631,13 +652,13 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         float bz0 = HalaOsiedleBokZ0 * K, bz1 = HalaOsiedleBokZ1 * K;
 
         var mPos = BraxNabrzeze.Mat("Supermarket: posadzka (gres jasny)", 1.0f, new Color(.95f, .95f, .93f), "floor_tiles_06");
-        var mSc = BraxUliceKit.Mat("Supermarket: ściany (tynk biały)", new Color(.90f, .90f, .88f), .9f);
+        var mSc = bok ? MaterialSklepu("tynk hali", 1.35f, new Color(.89f,.88f,.84f), .84f, "plastered_wall_05", "white_stucco") : BraxUliceKit.Mat("Supermarket: ściany (tynk biały)", new Color(.90f, .90f, .88f), .9f);
         var mFas = BraxUliceKit.Mat("Supermarket: elewacja (panel kompozytowy grafit)", new Color(.14f, .15f, .17f), .35f, .5f);
         var mRam = BraxUliceKit.Mat("Supermarket: ramy witryny (aluminium grafit)", new Color(.20f, .21f, .23f), .3f, .8f);
         var mSz = BraxUliceKit.SzkloPrzezroczyste;
         var mLamp = BraxMiastoA.Swieci("Supermarket: oprawy LED", new Color(.97f, .97f, .95f), new Color(1.5f, 1.5f, 1.45f));
         var mPas = BraxMiastoA.Swieci("Supermarket: podświetlenie szyldu (biel ciepła)", new Color(.98f, .95f, .88f), new Color(2.2f, 2.0f, 1.6f));
-        var mDrew = BraxUliceKit.Mat("Supermarket: stoły warzyw (dąb)", new Color(.55f, .38f, .22f), .7f);
+        var mDrew = bok ? MaterialSklepu("fornir dębowy", 1.2f, new Color(.88f,.82f,.72f), .56f, "oak_veneer_01") : BraxUliceKit.Mat("Supermarket: stoły warzyw (dąb)", new Color(.55f, .38f, .22f), .7f);
 
         var sP = new UlSiatka(); var sS = new UlSiatka(); var sF = new UlSiatka(); var sR = new UlSiatka(); var sG = new UlSiatka(); var sL = new UlSiatka(); var sPas = new UlSiatka(); var sT = new UlSiatka();
         var kol = new GameObject("Kolizje supermarketu " + nr).transform; kol.SetParent(t, false);
@@ -730,7 +751,7 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         int nAlej = Mathf.Max(1, Mathf.FloorToInt((W - 4f * K) / (3f * K)));
         var rzedy = new List<float>();
         for (float zr = 12.8f * K; zr + 2.3f * K < D - 4.6f * K || rzedy.Count == 0; zr += 6.2f * K) { rzedy.Add(zr); if (rzedy.Count >= 3) break; }
-        int nr_ = 0;
+        int nr_ = 0, sekcje = 0, zajeteSekcje = 0;
         for (int i = 0; regal && i < nAlej; i++)
             foreach (float zc in rzedy)
             {
@@ -740,17 +761,38 @@ static int Zbuduj(Transform t, bool lustro, int nr)
                 BraxMiastoAssety.LodyZWezlow(o, new[] { .22f, .05f });
                 BraxMiastoAssety.Kolizja(kol, o, "kolizja: regał-wyspa " + nr_, .03f);
                 var tw = BraxSklepyTowar.Korzen(wyp, "supermarket " + nr + " regał " + nr_);
+                int dzial = bok ? (rzedy.IndexOf(zc) * nAlej + i) % 9 : i % 9;
+                var brzeg = bok ? BraxSklepyTowar.GranicePolki(o.GetComponentsInChildren<Renderer>(true),
+                    o.transform.position, t.forward, t.right) : default;
                 foreach (var sg in new[] { -1f, 1f })
                     foreach (var s in Segmenty)
                         for (int k = 0; k < s.y.Length; k++)
                         {
                             float wolne = (k + 1 < s.y.Length ? s.y[k + 1] - s.y[k] - .03f : .45f) * K;
                             var start = Swiat(x + sg * .22f * K, Podloga + s.y[k] * K + .004f, zc + (s.z0 + .03f) * K);
-                            BraxSklepyTowar.Polka(BraxSklepyTowar.Ma("sm_g" + (i % 9)) ? "sm_g" + (i % 9) : s.typ, tw, start, t.forward, -sg * t.right, (s.z1 - s.z0 - .06f) * K, rng, wolne);
+                            string typ = BraxSklepyTowar.Ma("sm_g" + dzial) ? "sm_g" + dzial : s.typ;
+                            float dl = (s.z1 - s.z0 - .06f) * K;
+                            if (bok)
+                            {
+                                int przed = tw.childCount;
+                                float krawedz = Mathf.Min(.39f * K, sg > 0f ? brzeg.max.z : -brzeg.min.z);
+                                var frontPolki = start + sg * (krawedz - .24f * K) * t.right;
+                                BraxSklepyTowar.PolkaOdFrontu(typ, tw, frontPolki, t.forward, -sg * t.right, dl, rng, wolne,
+                                    Mathf.Max(.01f * K, krawedz - .05f * K));
+                                sekcje++;
+                                if (tw.childCount > przed) zajeteSekcje++;
+                            }
+                            else BraxSklepyTowar.Polka(typ, tw, start, t.forward, -sg * t.right, dl, rng, wolne);
                         }
                 BraxSklepyTowar.Zakoncz(tw, "supermarket " + nr + " regał " + nr_);
                 towar += tw.GetComponentsInChildren<Renderer>(true).Length;
             }
+        if (bok)
+        {
+            Debug.Log($"BRAXHORN_MARKET_R1 hala: {nr_} regałów, {zajeteSekcje}/{sekcje} sekcji");
+            if (nr_ != nAlej * rzedy.Count || sekcje == 0 || zajeteSekcje != sekcje)
+                Debug.LogWarning("BRAXHORN_MARKET_R1 brak regału lub towaru w hali");
+        }
         BraxMiastoA.Log("Supermarket " + nr + ": hala " + (W / K).ToString("F0") + " × " + (D / K).ToString("F0") + " m, regałów " + nr_ + " (" + nAlej + " alejek × " + rzedy.Count + " rzędy)");
         // lodówki pod tylną ścianą (front modelu = −z → w stronę sklepu)
         // REGAŁ CHŁODNICZY (otwarty, wielopółkowy) przy tylnej ścianie: mięso, wędliny, sery, ryby (właściciel 13:56); reszta ściany — lodówki
@@ -795,9 +837,23 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         // 8.12: kasy rzędem od ściany bocznej do wejścia (co 4,4 m, 3 m wolne przy wejściu na wejście bez kas); moduł: 3
         var kasa = BraxMiastoAssety.Model("miasto_sklepy", "kasa");
         int nKas = 0;
-        for (float xk = -hw + 4f * K; kasa && xk < (W > 30f * K ? Mathf.Abs(xe) - 3.5f * K : -hw + 4f * K + 2.5f * 4.4f * K); xk += 4.4f * K)
+        Transform wzorKasy = null;
+        for (float xk = -hw + 4f * K; (bok || kasa) && xk < (W > 30f * K ? Mathf.Abs(xe) - 3.5f * K : -hw + 4f * K + 2.5f * 4.4f * K); xk += 4.4f * K)
         {
-            var o = BraxMiastoAssety.Postaw(wyp, kasa, "Kasa " + (++nKas), Swiat(L(xk), Podloga, 3f * K + 3.969f * K * .5f), yaw0 + (lustro ? 180f : 0f), 1f, true, true);
+            nKas++;
+            if (bok)
+            {
+                var punkt = new Vector3(L(xk), Podloga, 4.9845f * K);
+                if (!wzorKasy) wzorKasy = KasaR1(wyp, punkt);
+                else
+                {
+                    var kopia = UnityEngine.Object.Instantiate(wzorKasy, wyp, false);
+                    kopia.name = "Kasa " + nKas + " R1";
+                    kopia.localPosition = punkt;
+                }
+                continue;
+            }
+            var o = BraxMiastoAssety.Postaw(wyp, kasa, "Kasa " + nKas, Swiat(L(xk), Podloga, 3f * K + 3.969f * K * .5f), yaw0 + (lustro ? 180f : 0f), 1f, true, true);
             if (o) { BraxMiastoAssety.LodyZWezlow(o, new[] { .2f, .05f }); BraxMiastoAssety.Kolizja(kol, o, "kolizja: kasa " + nKas, .1f); }
         }
         if (W > 30f * K)

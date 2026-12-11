@@ -39,7 +39,7 @@ public static class BraxClaudeZDaleka
     public const float MaxKomorka = 2f;
     public static readonly float[] ProgiRozmiaru = { MinRozmiar, 4f, 6f, 9f, 14f, 20f };
 
-    struct Zrodlo { public Renderer r; public Mesh m; public Matrix4x4 l2w; public bool dokladne; public float rozmiar; }
+    struct Zrodlo { public Renderer r; public Mesh m; public Matrix4x4 l2w; public bool dokladne, szyld; public float rozmiar; }
 
     sealed class Kubel
     {
@@ -70,6 +70,13 @@ public static class BraxClaudeZDaleka
             || r.GetComponentInParent<BraxAuto>(true) || r.GetComponentInParent<BraxRuchAut>(true) || r.GetComponentInParent<BraxTramT1>(true) || r.GetComponentInParent<BraxPieszy>(true)
             || r.GetComponentInParent<BraxMieszkaniec>(true) || r.GetComponentInParent<BraxVessel>(true);
     }
+
+    // Pojedynczy baner ma tylko dwa trójkąty. Ocal jego UV i materiał, bez
+    // zwiększania budżetu na geometrię całego obszaru.
+    static bool Szyld(Material m) => m
+        && (m.name.StartsWith("Bydgoszcz:", StringComparison.Ordinal)
+            || m.name.StartsWith("Bydgoszcz__", StringComparison.Ordinal)) // SafeName po ponownym imporcie .mat
+        && m.HasProperty("_MainTex_texCoord") && m.GetFloat("_MainTex_texCoord") > .5f && m.GetTexture("_MainTex");
 
     static bool Alfa(Material m)
     {
@@ -126,9 +133,10 @@ public static class BraxClaudeZDaleka
                     var b = r.bounds; rozmiar = Mathf.Max(b.size.x, b.size.y, b.size.z);
                     if (rozmiar < MinRozmiar) { pominieteMale++; continue; }
                 }
-                bool dokladne = lod || mats.Any(Alfa);
+                bool szyld = Tris(mf.sharedMesh) <= 64 && mats.Any(Szyld);
+                bool dokladne = lod || szyld || mats.Any(Alfa);
                 if (dokladne && !lod && Tris(mf.sharedMesh) > MaxTrisLodNaObiekt) { pominieteLod++; continue; }
-                res.Add(new Zrodlo { r = r, m = mf.sharedMesh, l2w = r.transform.localToWorldMatrix, dokladne = dokladne, rozmiar = rozmiar });
+                res.Add(new Zrodlo { r = r, m = mf.sharedMesh, l2w = r.transform.localToWorldMatrix, dokladne = dokladne, szyld = szyld, rozmiar = rozmiar });
             }
         return res;
     }
@@ -224,7 +232,7 @@ public static class BraxClaudeZDaleka
         // obiekty dokładne (drzewa — ostatni LOD, alfa): osobny budżet, największe pierwsze
         int budzetDokl = Mathf.Max(1, maxTris / 3); long dokl = 0; int odpadDokl = 0;
         var dokladne = new List<Zrodlo>();
-        foreach (var z in zr.Where(z => z.dokladne).OrderByDescending(z => z.rozmiar))
+        foreach (var z in zr.Where(z => z.dokladne).OrderByDescending(z => z.szyld).ThenByDescending(z => z.rozmiar))
         {
             int t = Tris(z.m);
             if (dokl + t > budzetDokl) { odpadDokl++; continue; }
@@ -251,7 +259,7 @@ public static class BraxClaudeZDaleka
             if (ok) break;
         }
         cache.Clear();
-        var kubly = kub.Values.Where(k => k.i.Count / 3 >= MinTrisNaMaterial).ToList();
+        var kubly = kub.Values.Where(k => k.i.Count / 3 >= MinTrisNaMaterial || (k.i.Count > 0 && Szyld(k.mat))).ToList();
         if (kubly.Count == 0) { Debug.Log("BRAXHORN_Z_DALEKA " + scena + ": po uproszczeniu nic nie zostało — bez kopii"); return null; }
         var mesh = new Mesh { name = "Z daleka: " + scena };
         int nv = kubly.Sum(k => k.v.Count);

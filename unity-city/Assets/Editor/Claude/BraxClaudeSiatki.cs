@@ -41,11 +41,13 @@ public static class BraxClaudeSiatki
             string path = AssetDatabase.GetAssetPath(m);
             if (!string.IsNullOrEmpty(path) && (AssetImporter.GetAtPath(path) is ModelImporter || !path.EndsWith(".asset") && !path.EndsWith(".unity")))
             { imported++; continue; }
-            var so = new SerializedObject(m);
-            var p = so.FindProperty("m_IsReadable");
-            if (p == null || !p.boolValue) continue;
-            p.boolValue = false;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            using (var so = new SerializedObject(m))
+            {
+                var p = so.FindProperty("m_IsReadable");
+                if (p == null || !p.boolValue) continue;
+                p.boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             if (!string.IsNullOrEmpty(path)) EditorUtility.SetDirty(m);
             bytes += (long)m.vertexCount * 32 + (long)Indices(m) * 4;
             changed++;
@@ -54,12 +56,13 @@ public static class BraxClaudeSiatki
         AssetDatabase.SaveAssets();
         Debug.Log("BRAXHORN_SIATKI " + label + ": bez kopii do odczytu " + changed + " (ok. " + (bytes / (1024 * 1024)) +
                   " MB mniej w pamięci telefonu), zostawione do odczytu: kolizje/postać " + kept + ", z importu modeli " + imported);
+        done.Clear();
+        if (label == "miasto") EditorUtility.UnloadUnusedAssetsImmediate();
         try { KopieZImportu(roots, keep, label); }
         catch (System.Exception e) { Debug.LogWarning("DO POPRAWKI: kopie siatek z importu (" + label + "): " + e.Message); }
     }
 
     const string Folder = "Assets/PlayableGenerated/SiatkiBezOdczytu";
-    static readonly Dictionary<Mesh, Mesh> kopie = new Dictionary<Mesh, Mesh>();
 
     static void KopieZImportu(GameObject[] roots, HashSet<Mesh> keep, string label)
     {
@@ -69,6 +72,7 @@ public static class BraxClaudeSiatki
             AssetDatabase.CreateFolder("Assets/PlayableGenerated", "SiatkiBezOdczytu");
         }
         int swapped = 0, created = 0, skipped = 0; long bytes = 0;
+        var kopie = new Dictionary<Mesh, Mesh>();  // tylko na czas zamiany w tej scenie
         var policzone = new HashSet<Mesh>();
         foreach (var root in roots)
         foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
@@ -87,9 +91,11 @@ public static class BraxClaudeSiatki
                 {
                     c = UnityEngine.Object.Instantiate(m);
                     c.name = m.name;
-                    var so = new SerializedObject(c);
-                    var p = so.FindProperty("m_IsReadable");
-                    if (p != null) { p.boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); }
+                    using (var so = new SerializedObject(c))
+                    {
+                        var p = so.FindProperty("m_IsReadable");
+                        if (p != null) { p.boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); }
+                    }
                     BraxZapisAssetu.Utworz(c, file);
                     created++;
                 }

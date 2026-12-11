@@ -786,6 +786,30 @@ public static class BraxRegionHoryzont
         if (model)
         {
             var p3 = new GameObject("Drzewa przy granicy").transform; p3.SetParent(lasy, false);
+            // Niewielkie grupy w pierwszym planie za nową granicą. Przerwa na osi
+            // placu i zróżnicowana głębokość zamiast rzędu drzew przy samym płocie.
+            // Wchodzą do tego samego budżetu 70 drzew i używają tego samego modelu.
+            var nasadzenia = new[] {
+                BraxBydgoszcz.PunktZerowy + BraxClaudeOsiedle.K * new Vector2(-271f, -184f),
+                BraxBydgoszcz.PunktZerowy + BraxClaudeOsiedle.K * new Vector2(-282f, -178f),
+                BraxBydgoszcz.PunktZerowy + BraxClaudeOsiedle.K * new Vector2(-279f, -194f),
+                BraxBydgoszcz.PunktZerowy + BraxClaudeOsiedle.K * new Vector2(-404f, -139f),
+                BraxBydgoszcz.PunktZerowy + BraxClaudeOsiedle.K * new Vector2(-396f, -148f),
+                BraxBydgoszcz.PunktZerowy + BraxClaudeOsiedle.K * new Vector2(-380f, -142f),
+                BraxBydgoszcz.PunktZerowyRynku + BraxClaudeOsiedle.K * new Vector2(-269f, 119f),
+                BraxBydgoszcz.PunktZerowyRynku + BraxClaudeOsiedle.K * new Vector2(-259f, 127f),
+                BraxBydgoszcz.PunktZerowyRynku + BraxClaudeOsiedle.K * new Vector2(-247f, 118f)
+            };
+            for (int j = 0; j < nasadzenia.Length; j++)
+            {
+                Vector2 v = nasadzenia[j];
+                if (BraxMiastoGranice.Grywalny(v.x, v.y)) continue;
+                var drzewo = BraxRegion.Put(p3, model, "Zagajnik za końcem ulicy", new Vector3(v.x, Wys(v.x, v.y) - .1f, v.y),
+                    (j * 137f) % 360f, 1f + (j % 3) * .075f, false, 0f, .05f);
+                if (!drzewo) continue;
+                foreach (var renderer in drzewo.GetComponentsInChildren<Renderer>(true)) renderer.shadowCastingMode = ShadowCastingMode.Off;
+                drzewa.Add(new Vector3(v.x, 0f, v.y)); drzewa3D++;
+            }
             var G = BraxMiastoGranice.ProstokatCaly;
             for (int k = 0; k < 9000 && drzewa3D < 70; k++)
             {

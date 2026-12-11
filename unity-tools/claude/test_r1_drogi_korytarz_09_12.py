@@ -68,9 +68,9 @@ class Korytarz(unittest.TestCase):
             self.assertGreaterEqual(-z, 413.5)                               # nie od strony parkingu
             self.assertFalse(-30 - 1.6 < x < -10 and -440 < z < -430 + 1.6 and x < -30 + 1.6)
 
-    def test_bruk_na_calej_jezdni(self):
+    def test_asfalt_poza_parkingiem(self):
         src = (T / "rynek_bdg" / "rynek.py").read_text(encoding="utf-8")
-        self.assertIn("JEZD_U[u[\"osm\"]].buffer(DK.PROMIEN + .5) if u[\"osm\"] in JEZD_U", src)
+        self.assertIn('plaski("asfalt", JEZ.difference(PARK_K), 0.0)', src)
         self.assertIn("PLACYK_KOSC = box(-24.0, -426.0, -14.0, -412.0)", src)
 
     def test_wpiecie_w_generator(self):

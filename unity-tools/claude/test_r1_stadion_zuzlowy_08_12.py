@@ -42,6 +42,10 @@ class Paleta(unittest.TestCase):
         self.assertIn('"gravelly_sand", "dirt_floor"', f)
         for k, v in paleta.P.items():
             if not k.startswith("st_"): continue
+            if k == "st_szklo":   # przezroczysta tafla z odbiciem nieba zamiast blachy
+                self.assertIsNone(v["tex"])
+                self.assertTrue(0 < v["przezr"] < .6 and v["szorst"] < .1)
+                continue
             self.assertTrue(v.get("tex"), k)
             self.assertNotIn(v["tex"], ("lakier_blacha", "blacha_rabek"), k)
             if v["tex"] != "grass004": self.assertIn('"%s"' % v["tex"], f, k)
@@ -89,6 +93,22 @@ class Tor(unittest.TestCase):
 @unittest.skipUnless(MA_GEO, "brak numpy/shapely")
 class StadionZeZdjec(unittest.TestCase):
     """8.12 wieczór: przebudowa wg IMG_3941–3945 i internetu (park maszyn pod trybuną B, sześć masztów, hala łukowa)."""
+    def test_park_otwarty_w_strone_toru(self):
+        sys.path.insert(0, str(BDG))
+        import stadion
+        import numpy as np
+        gen = BDG / "gen"
+        punkty = json.loads((gen / "osiedle_punkty.json").read_text(encoding="utf-8"))
+        opis = json.loads((gen / "osiedle_opis.json").read_text(encoding="utf-8"))["stadion"]
+        self.assertEqual(opis["park_maszyn"]["otwartych"], 20)
+        self.assertEqual(opis["trybuna_wschodnia"]["napis"], "BYDGOSZCZ")
+        self.assertGreater(opis["trybuna_glowna"]["wejscie"]["wysokosc_m"], 2.1)
+        for x, z, dx, dz, _, kolor, numer in punkty["zuzel_motory"]:
+            self.assertLess(np.dot([dx, dz], stadion.OS_B), -.99, numer)
+            self.assertTrue(56.1 < stadion.lok([x, z])[1] < 62.3)
+            self.assertTrue(any(np.hypot(x - l[0], z - l[2]) < 1.2 for l in punkty["swiatla"]), numer)
+            self.assertTrue((ROOT / "unity-city/Assets/Source/Claude/Zuzel/numery" / f"nr_{numer:02d}.png").is_file())
+
     def test_bez_linii_boiska_i_z_parkiem_pod_trybuna_b(self):
         src = (BDG / "stadion.py").read_text(encoding="utf-8")
         self.assertNotIn("st_linia_boiska", src)

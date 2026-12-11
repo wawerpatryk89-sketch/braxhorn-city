@@ -440,7 +440,7 @@ def poludnie(d):
         if u.get("osm") == "w165806052": u["klasa"] = "residential"; u["nawierzchnia"] = "asphalt"
     nowe = {x["osm"] for x in json.loads((DANE.parent / "osiedle_osm_poludnie.json").read_text(encoding="utf-8"))["budynki"]} \
         if (DANE.parent / "osiedle_osm_poludnie.json").exists() else set()
-    okno = teren.OKNO.buffer(.6)
+    okno = teren.OKNO_DANYCH.buffer(.6)  # nie zmieniaj indeksów o*/garaży poza cięciem
     d["budynki"] = [b for b in d["budynki"] if not (b["osm"] in POMIN_POLUDNIE or (b["osm"] in nowe and not okno.contains(b["poly"])))]
     # Wyszyńskiego: obie jezdnie do z −246 m
     for u in d["ulice"]:
@@ -587,6 +587,14 @@ def wczytaj():
                 u2 = dict(u, osm="w165842394_wsch", linia=pk[:i_ + 1], nawierzchnia="asphalt"); u["linia"] = pk[i_:]
                 d["ulice"].append(u2)
         poludnie(d)
+        for u in d["ulice"]:
+            if u["osm"] == "w217962109":  # Łużycka: zostają oba zjazdy do bloków
+                u["linia"] = [p for p in u["linia"] if p[1] >= -163.30]
+                u["linia"] += [(-255.75, -165.5), (-254.7, -167.8), (-252.7, -170.2), (-247.5, -174.0)]
+                u["promien_zawrotki"] = 6.5
+            elif u["osm"] == "w184012513":  # poniżej skrzyżowania, między ścianą a granicą
+                u["linia"] = [u["linia"][0], (-391.0, -115.5)]
+                u.update(promien_zawrotki=9.3, wyspa=1.8)
         for t in d["tereny"]: t["linia"] = [tuple(p) for p in t["linia"]]
         # 30.11 (właściciel 25.11 19:08–19:09: „co to za kształt, co to za nachodzenie… parking do zmiany”; satelita
         # IMG_2164/2165, Street View IMG_2128 i 10.2025): parking przy uliczce ze szlabanem między barem a 32A to prosty
@@ -1077,6 +1085,7 @@ if __name__ == "__main__":
         S_, opis["stadion"], obr_, wyl_, plac_ = wyn_
         # 9.12: taśmy maszyny startowej (podnosi je gra) i klosze świateł toru (zapala je gra) jako osobne grupy
         przenies(S_, D, "stadion", 0.0, 0.0, 0.0, osobno=("stadion_tasma", "stadion_sygnaly")); MODELE.extend(obr_); teren.WYLACZ.append(wyl_); PRZEDPOLA.extend(stadion.PRZEDPOLA_PM)
+        SWIATLA.extend(stadion.SWIATLA_STADIONU)
         ZIELEN_EXTRA.extend(stadion.ZIELEN)                 # 8.12 wieczór: drzewa wokół stadionu (IMG_3943)
         if not plac_.is_empty: teren.KOSTKA_EXTRA.append(plac_)
         d["ulice"] = [u for u in d["ulice"] if len(u["linia"]) < 2 or LineString(u["linia"]).intersection(wyl_).length < .5 * LineString(u["linia"]).length]
@@ -1091,6 +1100,9 @@ if __name__ == "__main__":
     drzewa, latarnie = teren.punkty(d, G)
     if BEZ_DRZEW:
         bez_ = unary_union(BEZ_DRZEW).buffer(1.0); drzewa = [x_ for x_ in drzewa if not bez_.contains(Point(x_[0], x_[1]))]
+    import zaulek
+    bez_lamp = zaulek.PLAC.union(zaulek.DOJSCIE).buffer(1.0)
+    latarnie = [p for p in latarnie if not bez_lamp.covers(Point(*p[:2])) and teren.OKNO.covers(Point(*p[:2]))]
     import sor as _sor2                                  # 30.11: zieleń przy podjeździe SOR wg zdjęć (drzewa stawia gra z punktów)
     drzewa += [[x_, z_, r_] for (x_, z_, r_) in _sor2.ZIELEN]
     drzewa += [[round(float(x_), 2), round(float(z_), 2), r_] for (x_, z_, r_) in ZIELEN_EXTRA]      # 30.11: zieleń przy nr 24 (o150, o151)

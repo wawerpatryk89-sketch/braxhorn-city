@@ -30,6 +30,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
     // 5.12) — mnożniki słońca (x) i nieba (y) shadera miasta CityStaticPBR (globalne _ChampionsSwiatlo), tak żeby materiały miasta
     // świeciły dokładnie słońcem i otoczeniem sceny; w sali siłowni (`bezZmian`) wyłączone (0 = shader jak dawniej)
     public float swiatloSlonce = 0f, swiatloNiebo = 0f;
+    [Range(0f, .3f)] public float odbicieNiebaWCieniu = 0f; // tylko tam, gdzie ustawi to generator R1
 
     [Header("Doba (noc i dzień)")]
     public bool doba = false;   // 25.11, 15:24 właściciel: „obecnie żadnej nocy nie chcę […] do testów niepotrzebne” — zawsze dzień
@@ -92,7 +93,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
             int st = wewnatrz ? 1 : 0; if (st == stan) return;
             stan = st;
             Shader.SetGlobalFloat(Id, wewnatrz ? 1f : ekspozycja);
-            Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, 0f, 0f));
+            Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, odbicieNiebaWCieniu, 0f));
             if (slonce) slonce.intensity = wewnatrz ? slonceWewnatrz : slonceZewnatrz;
             return;
         }
@@ -103,7 +104,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
         if (!zmiana) return;
         stan = nowy; ostatnieS = s; ostatniKolor = barwa; Swiatlo = s;
         Shader.SetGlobalFloat(Id, wewnatrz ? 1f : ekspozycja * s);
-        Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, 0f, 0f));
+        Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, odbicieNiebaWCieniu, 0f));
         Shader.SetGlobalFloat(IdSwiatlo, s);
         Shader.SetGlobalColor(IdKolor, new Color(barwa.r, barwa.g, barwa.b, 1f));
         if (slonce)

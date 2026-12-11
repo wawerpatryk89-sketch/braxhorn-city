@@ -989,11 +989,11 @@ jobs:
         if [ -f build/Android/etap-postep.txt ]; then
           cat build/Android/etap-postep.txt
           echo 'postep=true' >> "$GITHUB_OUTPUT"
-          echo '::notice::ETAP Z ZAPISEM POSTĘPU: generowanie miasta zatrzymane przed brakiem pamięci / czasu i zapisane. Następny przebieg kontynuuje od przerwanego kroku (bez APK w tym przebiegu).'
+          echo '::notice::ETAP Z ZAPISEM POSTĘPU: Unity zakończyło część generowania. Trwa potwierdzanie wysyłki zapisu. Ten przebieg nie tworzy APK.'
         elif [ -f build/Android/etap-1.txt ]; then
           cat build/Android/etap-1.txt
           echo 'etap1=true' >> "$GITHUB_OUTPUT"
-          echo '::notice::ETAP 1 z 2: miasto wygenerowane, APK nie powstalo w tym przebiegu (zimny start nie miesci sie w limicie zadania). Zapisuje miasto i Library - nastepny przebieg startuje z nich i daje APK.'
+          echo '::notice::Miasto wygenerowane. Trwa zapis całego świata przed osobnym przebiegiem APK.'
         else
           echo 'BRAXHORN_ETAP zwykly przebieg (bez znacznika etapu 1): APK z tego buildu albo blad kompilacji'
         fi
@@ -1020,6 +1020,16 @@ jobs:
         ls -la build/postep 2>/dev/null || true
         if [ -f "$RUNNER_TEMP/postep/postep-wyslany.json" ]; then
           echo "wyslany=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("wyslany",0))' "$RUNNER_TEMP/postep/postep-wyslany.json")" >> "$GITHUB_OUTPUT"
+        fi
+        # Samo zakończenie procesu Unity nie gwarantuje, że następny runner ma skąd wznowić.
+        if [ -f build/Android/etap-postep.txt ]; then
+          wymagany=$(cat build/Android/numer-postepu.txt)
+          potwierdzony=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1])).get("wyslany",0))' "$RUNNER_TEMP/postep/postep-wyslany.json" 2>/dev/null || echo 0)
+          if ! [[ "$wymagany" =~ ^[1-9][0-9]*$ && "$potwierdzony" == "$wymagany" ]]; then
+            echo "::error::Nie potwierdzono wysyłki zapisu $wymagany. Ostatni potwierdzony w tym przebiegu: $potwierdzony."
+            exit 1
+          fi
+          echo "::notice::Wysłano i zweryfikowano zapis $wymagany. Można wznowić ten sam kod R1."
         fi
         sudo rm -rf build/postep || true
     - name: Pamiec RAM i swap w czasie buildu (szczyt i ostatnie pomiary, takze przy awarii)
@@ -1138,6 +1148,7 @@ jobs:
           openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -out "$RUNNER_TEMP/city-world.tar.zst.enc"
         echo 'saved=true' >> "$GITHUB_OUTPUT"
     - name: Zapisz zaszyfrowany checkpoint miasta
+      id: world_save
       if: ${{ !cancelled() && steps.world_pack.outputs.saved == 'true' }}
       continue-on-error: true
       uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -1198,11 +1209,17 @@ jobs:
         POSTEP: ${{ steps.etap.outputs.postep }}
         POSTEP_ODCZYT: ${{ steps.postep_restore.outputs.restored }}
         POSTEP_WYSLANY: ${{ steps.postep_save.outputs.wyslany }}
+        POSTEP_WYNIK: ${{ steps.postep_save.outcome }}
+        SWIAT_WYNIK: ${{ steps.world_save.outcome }}
+        REJON_ETAPU: ${{ steps.rejon.outputs.rejon }}
       run: |
         {
-          [ "$POSTEP" != true ] || echo '### Generowanie miasta zapisane w trakcie (zapis postępu) — następny przebieg kontynuuje od przerwanego kroku'
+          if [ "$POSTEP" = true ]; then
+            echo "### Etap generowania R1 bez APK. Wynik wysłania zapisu: $POSTEP_WYNIK"
+            cat build/Android/etap-postep.txt
+          fi
           echo "- Kontynuacja z zapisu postępu w tym przebiegu: ${POSTEP_ODCZYT:-false}; ostatni wysłany zapis postępu: ${POSTEP_WYSLANY:-brak}"
-          [ "$ETAP1" != true ] || echo '### ETAP 1 z 2: miasto wygenerowane, APK powstanie w następnym przebiegu (zimny start bez Library)'
+          [ "$ETAP1" != true ] || echo "### Etap świata bez APK. Wynik zapisu całego świata: $SWIAT_WYNIK"
           echo '### Pamięć budowania'
           echo "- Przywrócona Library: ${RESTORED:-false}"
           echo "- Gotowy świat z identycznych źródeł: ${WORLD:-false}"
@@ -1213,6 +1230,10 @@ jobs:
           echo '- To są wyniki pamięci CI, nie potwierdzenie uruchomienia gry ani małej aktualizacji telefonu.'
         } >> "$GITHUB_STEP_SUMMARY"
         [ "$SAVED" != failure ] || echo '::warning::Zapis Library nie powiódł się. Następny build może wymagać pełnego importu.'
+        if [ "$REJON_ETAPU" = miasto ] && [ "$ETAP1" = true ] && [ "$WORLD" != true ] && [ "$SWIAT_WYNIK" != success ]; then
+          echo '::error::Nie potwierdzono zapisu gotowego świata R1 przed etapem APK.'
+          exit 1
+        fi
     needs: [source-imports, cc0-assets]
 
   scene-only-unity6:

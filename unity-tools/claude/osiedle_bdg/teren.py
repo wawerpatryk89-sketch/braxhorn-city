@@ -62,7 +62,11 @@ POLUDNIE = POLUDNIE.difference(ALEJA_MIASTA)
 # (x −561,13 m = granica X0 −872 j. sprzed 8.12) — północny łuk trybun sięga z 315 m
 STADION_X0, STADION_Z0, STADION_Z1, RYNEK_X0 = -768.0, -64.0, 318.0, (-872 + 145.9) / 1.294
 STADION = unary_union([box(STADION_X0, STADION_Z0, -430, 300), box(STADION_X0, 300, RYNEK_X0, STADION_Z1)])
-OKNO = unary_union([box(-430, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250), POLUDNIE, STADION]).difference(ALEJA_MIASTA)
+OKNO_DANYCH = unary_union([box(-430, -254, 228, 300), box((-152 + 145.9) / 1.294, -268, (-100 + 145.9) / 1.294, -250), POLUDNIE, STADION]).difference(ALEJA_MIASTA)
+# Zaplecze Łużyckiej i Kurpińskiego. Granica między całymi działkami, poza
+# garażami i budynkami ze zdjęć. W Unity odpowiada jej Wyciecia w BraxMiastoGranice.
+SKROT = box(-430, -254, -261, -128)
+OKNO = OKNO_DANYCH.difference(SKROT)
 Y_JEZDNIA, Y_CHODNIK, Y_TRAWA = 0.0, 0.12, 0.08
 
 
@@ -92,7 +96,7 @@ def plaski(S, grupa, mat, geom, y, kier=1):
 def boki(S, grupa, mat, geom, y_gora, y_dol):
     """Pionowe ścianki po obwodzie (krawężnik, obrzeże), skierowane na zewnątrz wielokąta."""
     for p in polys(geom):
-        for ring in [p.exterior] + list(p.interiors):
+        for nr, ring in enumerate([p.exterior] + list(p.interiors)):
             pts = list(ring.coords)
             ccw = ring.is_ccw
             for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
@@ -100,8 +104,7 @@ def boki(S, grupa, mat, geom, y_gora, y_dol):
                 e = b - a; L = np.linalg.norm(e)
                 if L < 1e-3: continue
                 n = np.array([e[2], 0, -e[0]]) / L          # prawa normalna kierunku krawędzi (x,z)
-                if ring is p.exterior and ccw: n = -n
-                if ring is not p.exterior and not ccw: n = -n
+                if (nr == 0 and not ccw) or (nr > 0 and ccw): n = -n
                 S.quad(grupa, mat, a, b, b + UP * (y_gora - y_dol), a + UP * (y_gora - y_dol), kier=n)
 
 
@@ -177,26 +180,21 @@ def zaokraglij(J, r=LUK_R, maks=24.0):
     return unary_union([J] + kliny) if kliny else J
 
 
-def czy_kostka(u):
-    """Jezdnia z kostki: uliczki osiedlowe/dojazdy bez asfaltu w OSM (zdjęcia właściciela IMG_1758–1765)."""
-    if u.get("nawierzchnia") in ("asphalt", "concrete"): return False
-    if u.get("nawierzchnia") in ("paving_stones", "sett", "cobblestone"): return True
-    return u["klasa"] in ("service", "residential", "living_street", "unclassified")
-
-
 def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     S = Siatka()
     jezdnie, glowne, piesze, parkingi, boiska, place, rowery = [], [], [], [], [], [], []
+    import zaulek
+    piesze.extend([zaulek.PLAC, zaulek.DOJSCIE])
     asf_piesze = list(ASF_EXTRA)
-    jezdnie_kostka, parkingi_kostka, parkingi_czerwone = [], [], []
-    serwis = []; parkingi_asfalt = []
+    parkingi_kostka = []
+    parkingi_asfalt = []
     SCIANY = unary_union([b_["poly"] for b_ in d["budynki"] if "poly" in b_] + list(budynki_poly)).buffer(.4)
     for u in d["ulice"]:
         if len(u["linia"]) < 2: continue
         ln = LineString(u["linia"])
         if u["klasa"] in SZER:
             w = (u.get("szer") or SZER[u["klasa"]])
-            jedno = u.get("jednokier") == "yes"
+            jedno = u.get("jednokier") in ("yes", "-1")
             if jedno and (u.get("pasy") or "").isdigit(): w = int(u["pasy"]) * 3.4
             w0 = SZER_DAWNA.get(u["klasa"]) if not u.get("szer") else None
             if jedno and w0: w = w0                                       # jednokierunkowa: jeden pas wystarcza
@@ -205,8 +203,6 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
                 g0 = ln.buffer(w0 / 2, cap_style=2, join_style=1)
                 g = unary_union([g0, g.difference(SCIANY)]).buffer(0)
             jezdnie.append(g)
-            if u["klasa"] == "service": serwis.append(g)
-            if czy_kostka(u): jezdnie_kostka.append(g)
             if u["klasa"] in GLOWNE: glowne.append(g)
         elif u["klasa"] == "cycleway":
             rowery.append(ln.buffer(1.0, cap_style=1, join_style=1))
@@ -235,14 +231,11 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
         elif t["rodzaj"] == "pitch": boiska.append(p)
         elif t["rodzaj"] == "playground": place.append(p)
     bud = unary_union(budynki_poly)
-    # 25.11 18:18 (właściciel: „po co ten parking z tym paskiem?”): alejka dojazdowa (droga serwisowa z mapy) w obrębie
-    # parkingu jest nawierzchnią parkingu — bez osobnego pasa jezdni przez środek parkingu
-    alejki = unary_union(serwis).intersection(unary_union(parkingi)) if serwis and parkingi else Polygon()
     # 9.12 (właściciel 20:33: „drogi zaokrąglone, a nie kanciate”): łuki krawężnika na narożach skrzyżowań (promień
     # LUK_R, tylko małe kliny w narożach — jak Stary Rynek, drogi_korytarz.zaokraglij); klin nigdy nie wchodzi w ścianę
     J_ = unary_union(jezdnie)
     kliny_ = zaokraglij(J_).difference(J_).difference(SCIANY)
-    JEZ = unary_union([J_, kliny_]).difference(alejki).intersection(OKNO)
+    JEZ = unary_union([J_, kliny_]).difference(bud).intersection(OKNO)
     # 9.12 (właściciel 20:12: „nie może być, że droga idzie prosto i płot”): końce dróg na granicy osiedla (płot, las przy
     # mieście, brzeg morza, granica pasu stadionu) — zawrotki / zdjęte krótkie wyloty jak na Starym Rynku (drogi_korytarz.zakoncz).
     # Bez zmian: szew ze Starym Rynkiem (łączniki robi rynek.py), wjazdy 1 i 2 z miasta, Zamenhofa przy Alei Północnej, zawrotka
@@ -252,12 +245,29 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     POMIN_KONCE = unary_union([box(-562.0, 298.5, 100.0, 301.5)] + [Point(x_, z_).buffer(r_) for x_, z_, r_ in
                                ((11.0, -277.0, 10.0), (-119.0, -273.0, 10.0), (31.0, -277.0, 10.0), (159.0, -254.0, 30.0))])
     JEZ, zaw_, rap_, _ = DK_.zakoncz(JEZ, OKNO, d["ulice"], -1e9, [], SCIANY, None, glowne=True, pomin=POMIN_KONCE)
-    po_osm = {u_["osm"]: u_ for u_ in d["ulice"] if "osm" in u_}
-    for osm_, g_ in zaw_:
-        if osm_ in po_osm and czy_kostka(po_osm[osm_]): jezdnie_kostka.append(g_)
+    import szew_drog
+    JEZ = JEZ.union(szew_drog.pas(osiedle=True).intersection(OKNO).difference(bud))
     ZAKONCZENIA[:] = rap_
-    GLOW = unary_union(glowne).intersection(OKNO)
-    PARK = unary_union(parkingi).difference(JEZ).intersection(OKNO)
+    # Uprość wspólną oś obrysu przed wyznaczeniem parkingów i krawężników.
+    # Współdzielone brzegi pasują, także na łukach. Maksymalne odchylenie 3 cm.
+    JEZ = JEZ.simplify(.03).intersection(OKNO).difference(bud)
+    GLOW = unary_union(glowne).intersection(JEZ)
+    PARK0 = unary_union(parkingi).intersection(OKNO).difference(bud)
+    # Droga i jej wjazd mają jeden asfalt. Stanowiska zaczynają się poza pasem manewrowym.
+    JEZ, PARK, wjazdy = DK_.dojazdy_parkingow(JEZ, PARK0, OKNO, bud.union(las) if las is not None else bud)
+    # Po ostatnim czynnym zjeździe Łużycka skręca na plac do zawracania.
+    # Kurpińskiego kończy się pętlą o szerokości 7,5 m wokół wyspy.
+    WYSPY = Polygon()
+    for u in d["ulice"]:
+        if "promien_zawrotki" not in u: continue
+        x, z = u["linia"][-1]
+        glowa = Point(x, z).buffer(u["promien_zawrotki"], 24)
+        JEZ = JEZ.union(glowa.intersection(OKNO).difference(bud))
+        if u.get("wyspa"):
+            WYSPY = WYSPY.union(Point(x, z).buffer(u["wyspa"], 24))
+        ZAKONCZENIA.append((u["osm"], u["nazwa"], "zawrotka", x, z))
+    PARK = PARK.difference(JEZ)
+    JEZ = JEZ.difference(WYSPY)
     POZIOM0 = unary_union([JEZ, PARK])
     # chodnik: ścieżki z mapy + opaska 1,2 m wokół budynków (kostka pod ścianami jak na zdjęciach) + 2 m wzdłuż głównej
     opaska = bud.buffer(1.2, join_style=2).difference(bud)
@@ -273,7 +283,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     prz_b = [przedpole(A, B, n, m, POZIOM0) for (A, B, n, m, mat) in przedpola if mat == "plac_beton"]
     PLAC_B = unary_union(prz_b).difference(POZIOM0).difference(bud).difference(PLAC_G).intersection(OKNO) if prz_b else Polygon()
     PLAC_G = unary_union([PLAC_G, PLAC_B])                 # dalej (chodniki, trawa, drzewa) oba place liczą się razem
-    CHOD = unary_union(piesze + [opaska, wzdluz, przy_uliczkach] + prz_k).difference(POZIOM0).difference(bud).difference(PLAC_G).intersection(OKNO)
+    CHOD = unary_union(piesze + [opaska, wzdluz, przy_uliczkach] + [Point(*u["linia"][-1]).buffer(u["promien_zawrotki"] + 1.8, 24) for u in d["ulice"] if "promien_zawrotki" in u] + prz_k).difference(POZIOM0).difference(bud).difference(PLAC_G).intersection(OKNO)
     BOI = unary_union(boiska).difference(POZIOM0).difference(CHOD).difference(bud).intersection(OKNO)
     ROW = unary_union(rowery).difference(POZIOM0).difference(bud).intersection(OKNO) if rowery else Polygon()
     CHOD = CHOD.difference(ROW)
@@ -291,7 +301,7 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
         W_ = unary_union(WYLACZ)
         JEZ = JEZ.difference(W_); PARK = PARK.difference(W_); POZIOM0 = POZIOM0.difference(W_); PA = PA.difference(W_)
         CHOD = CHOD.difference(W_); BOI = BOI.difference(W_); ROW = ROW.difference(W_); GLOW = GLOW.difference(W_)
-    BA = [boisko(S, p) for p in boiska_asf]
+    BA = [boisko(S, p) for p in boiska_asf if OKNO.covers(p)]
     BOI_A = unary_union([x[0] for x in BA]).difference(POZIOM0).difference(bud) if BA else Polygon()
     CHOD = CHOD.difference(BOI_A); BOI = BOI.difference(BOI_A)
     place = [p.difference(unary_union(boiska_asf)) for p in place]
@@ -302,18 +312,20 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
     CHOD = CHOD.difference(KRAW); TRAWA = TRAWA.difference(KRAW)
     # 25.11 (właściciel 15:16: „chodniki zarośnięte, bez krawężników”): obrzeże betonowe 6 cm wzdłuż każdego chodnika przy
     # trawniku, 2 cm nad kostką (na zdjęciach osiedla obrzeża są przy wszystkich alejkach); trawa 3D odsunięta od krawędzi (osiedle.py)
+    # Płaskie powierzchnie mają wspólne krawędzie, również przy wlocie parkingu.
+    CHOD = CHOD.difference(WYSPY).difference(PA).difference(ROW)
+    TRAWA = TRAWA.union(WYSPY.buffer(-.15, join_style=2))
+    PA = PA.difference(KRAW).difference(ROW).difference(SZ).difference(PLAC_G)
+    ROW = ROW.difference(KRAW).difference(SZ).difference(PLAC_G)
+    SZ = SZ.difference(KRAW).difference(PLAC_G)
+    BOI = BOI.difference(KRAW).difference(ROW).difference(PA).difference(SZ).difference(PLAC_G)
+    PLAC = PLAC.difference(KRAW).difference(ROW).difference(PA).difference(SZ).difference(PLAC_G)
     OBRZ = CHOD.buffer(.06, join_style=2).difference(CHOD).intersection(TRAWA).buffer(0)
     TRAWA = TRAWA.difference(OBRZ)
-    LIN = linie_glownej(d, GLOW)
+    LIN = linie_glownej(d, GLOW).intersection(JEZ)
     if zebry: LIN = unary_union([LIN, unary_union(zebry).intersection(JEZ)])   # przejścia z OSM, wycięte z asfaltu
     ASF = JEZ.difference(LIN)
-    # nawierzchnia (właściciel 23.11, 18:03, IMG_1758–1765): uliczki osiedlowe i dojazdy bez znacznika surface w OSM to
-    # szara kostka, zatoki parkingowe przy blokach — czerwona kostka; asfalt tam, gdzie OSM mówi asphalt, i na głównych
-    KOS = zaokraglij(unary_union(jezdnie_kostka)).intersection(JEZ).difference(GLOW).difference(LIN) if jezdnie_kostka else Polygon()   # 25.11: tylko jezdnia (alejka w parkingu = parking)
-    if las is not None: KOS = KOS.difference(las)
-    ASF = ASF.difference(KOS)
     PARK_K = unary_union(parkingi_kostka).intersection(PARK) if parkingi_kostka else Polygon()
-    PARK_C = unary_union(parkingi_czerwone).intersection(PARK_K) if parkingi_czerwone else Polygon()
     # białe linie miejsc postojowych (IMG_1760–1761): co 2,5 m prostopadle do dłuższego boku, 5 m w głąb od obu brzegów;
     # wycięte z nawierzchni (żadnych nakładających się płaszczyzn)
     lp = []
@@ -374,45 +386,47 @@ def zbuduj(d, budynki_poly, przedpola=(), boiska_asf=(), zebry=(), las=None):
         Lr, Wr = np.linalg.norm(e1), np.linalg.norm(e2); a_, b_ = e1 / Lr, e2 / Wr; o_ = np.array(r[0])
         for brzeg, kier in ((o_, b_), (o_ + e2, -b_)):
             for u in np.arange(1.0, Lr - .9, 2.5):
-                p0 = brzeg + a_ * u; lp.append(LineString([tuple(p0), tuple(p0 + kier * min(5.0, Wr / 2 - .5))]).buffer(.06, cap_style=2))
+                p0 = brzeg + a_ * u; lp.append(LineString([tuple(p0), tuple(p0 + kier * min(5.0, max(0.0, (Wr - 5.4) / 2)))]).buffer(.06, cap_style=2))
             if Wr < 11: break
     LINP = unary_union(lp).intersection(PARK).buffer(0) if lp else Polygon()
     if BEZ_LINII and not LINP.is_empty: LINP = LINP.difference(unary_union(BEZ_LINII)).buffer(0)
-    PARK = PARK.difference(LINP); PARK_K = PARK_K.difference(LINP); PARK_C = PARK_C.difference(LINP)
-    plaski(S, "teren", "asfalt", ASF.simplify(.05), Y_JEZDNIA)
-    plaski(S, "teren", "kostka_jezdnia", KOS.simplify(.05), Y_JEZDNIA)
-    plaski(S, "teren", "linia_biala", LIN.simplify(.01), Y_JEZDNIA)
-    plaski(S, "teren", "linia_biala", LINP.simplify(.01), Y_JEZDNIA)
-    plaski(S, "teren", "asfalt_parking", PARK.difference(PARK_K).simplify(.05), Y_JEZDNIA)
-    plaski(S, "teren", "kostka_jezdnia", PARK_K.difference(PARK_C).simplify(.05), Y_JEZDNIA)
-    plaski(S, "teren", "asfalt_parking", PLAC_G.difference(PLAC_B).difference(KRAW_PRE := POZIOM0.buffer(.15, join_style=2)).simplify(.05), Y_JEZDNIA + .01)
+    PARK_PELNY = PARK
+    PARK = PARK.difference(LINP); PARK_K = PARK_K.difference(LINP)
+    plaski(S, "teren", "asfalt", ASF, Y_JEZDNIA)
+    plaski(S, "teren", "linia_biala", LIN, Y_JEZDNIA)
+    plaski(S, "teren", "linia_biala", LINP, Y_JEZDNIA)
+    plaski(S, "teren", "asfalt_parking", PARK.difference(PARK_K), Y_JEZDNIA)
+    plaski(S, "teren", "kostka_jezdnia", PARK_K, Y_JEZDNIA)
+    plaski(S, "teren", "asfalt_parking", PLAC_G.difference(PLAC_B).difference(KRAW_PRE := POZIOM0.buffer(.15, join_style=2)), Y_JEZDNIA + .01)
     if not PLAC_B.is_empty:
         PK = unary_union(PLAC_KOSTKA).intersection(PLAC_B) if PLAC_KOSTKA else Polygon()
-        plaski(S, "teren", "plac_beton", PLAC_B.difference(PK).difference(KRAW_PRE).simplify(.05), Y_JEZDNIA + .01)
-        if not PK.is_empty: plaski(S, "teren", "kostka_jezdnia", PK.difference(KRAW_PRE).simplify(.05), Y_JEZDNIA + .01)
-    plaski(S, "teren", "kostka", CHOD.simplify(.05), Y_CHODNIK)
-    plaski(S, "teren", "asfalt_czerwony", ROW.simplify(.05), Y_CHODNIK)
+        plaski(S, "teren", "plac_beton", PLAC_B.difference(PK).difference(KRAW_PRE), Y_JEZDNIA + .01)
+        if not PK.is_empty: plaski(S, "teren", "kostka_jezdnia", PK.difference(KRAW_PRE), Y_JEZDNIA + .01)
+    plaski(S, "teren", "kostka", CHOD, Y_CHODNIK)
+    plaski(S, "teren", "asfalt_czerwony", ROW, Y_CHODNIK)
     if not SZ.is_empty:
-        plaski(S, "teren", "plyty_szesc", SZ.simplify(.05), Y_CHODNIK); boki(S, "teren", "plyty_szesc", SZ.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)
-    plaski(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK); boki(S, "teren", "asfalt", PA.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)
-    plaski(S, "teren", "kraweznik", KRAW.simplify(.02), Y_CHODNIK + .01)
-    boki(S, "teren", "kraweznik", KRAW.simplify(.02), Y_CHODNIK + .01, Y_JEZDNIA - .02)
-    boki(S, "teren", "kostka", CHOD.simplify(.05), Y_CHODNIK, Y_TRAWA - .02)
-    plaski(S, "teren", "kraweznik", OBRZ.simplify(.01), Y_CHODNIK + .02)
-    boki(S, "teren", "kraweznik", OBRZ.simplify(.01), Y_CHODNIK + .02, Y_TRAWA - .02)
-    plaski(S, "teren", "boisko", BOI.simplify(.05), Y_CHODNIK - .02)
+        plaski(S, "teren", "plyty_szesc", SZ, Y_CHODNIK); boki(S, "teren", "plyty_szesc", SZ, Y_CHODNIK, Y_TRAWA - .02)
+    plaski(S, "teren", "asfalt", PA, Y_CHODNIK); boki(S, "teren", "asfalt", PA, Y_CHODNIK, Y_TRAWA - .02)
+    plaski(S, "teren", "kraweznik", KRAW, Y_CHODNIK + .01)
+    boki(S, "teren", "kraweznik", KRAW, Y_CHODNIK + .01, Y_JEZDNIA - .02)
+    boki(S, "teren", "kostka", CHOD, Y_CHODNIK, Y_TRAWA - .02)
+    plaski(S, "teren", "kraweznik", OBRZ, Y_CHODNIK + .02)
+    boki(S, "teren", "kraweznik", OBRZ, Y_CHODNIK + .02, Y_TRAWA - .02)
+    plaski(S, "teren", "boisko", BOI, Y_CHODNIK - .02)
     for (pole, lin, bramki) in BA:
         pl = pole.difference(POZIOM0).difference(bud)
-        plaski(S, "teren", "asfalt", pl.difference(lin).simplify(.01), Y_TRAWA + .01)
-        plaski(S, "teren", "linia_biala", lin.intersection(pl).simplify(.005), Y_TRAWA + .01)
+        plaski(S, "teren", "asfalt", pl.difference(lin), Y_TRAWA + .01)
+        plaski(S, "teren", "linia_biala", lin.intersection(pl), Y_TRAWA + .01)
         boki(S, "teren", "kraweznik", pl, Y_TRAWA + .01, Y_TRAWA - .03)
         for (A, B, w) in bramki: bramka(S, A, B, w, Y_TRAWA + .01)
-    plaski(S, "teren", "plac_zabaw", PLAC.simplify(.05), Y_TRAWA + .01)
-    plaski(S, "trawa", "trawa", TRAWA.simplify(.1), Y_TRAWA)
+    plaski(S, "teren", "plac_zabaw", PLAC, Y_TRAWA + .01)
+    plaski(S, "trawa", "trawa", TRAWA, Y_TRAWA)
     pola = {k: round(v.area) for k, v in (("jezdnie", JEZ), ("parkingi", PARK), ("chodniki", CHOD), ("trawa", TRAWA),
                                            ("boiska", BOI), ("place_zabaw", PLAC), ("krawezniki", KRAW))}
+    pola["nowe_wjazdy_parkingowe"] = len(wjazdy)
+    pola["wyspa_zawrotki_m2"] = round(WYSPY.area, 1)
     pola["boiska_asfalt"] = round(BOI_A.area) if BA else 0
-    return S, pola, {"LAS": las, "JEZ": JEZ, "GLOW": GLOW, "PARK": PARK, "CHOD": CHOD, "TRAWA": TRAWA, "bud": bud,
+    return S, pola, {"LAS": las, "JEZ": JEZ, "GLOW": GLOW, "PARK": PARK_PELNY, "CHOD": CHOD, "TRAWA": TRAWA, "bud": bud,
                      "BEZ_DRZEW": unary_union([JEZ, PARK, CHOD, BOI, PLAC, PLAC_G, BOI_A, SZ, bud.buffer(3)])}
 
 

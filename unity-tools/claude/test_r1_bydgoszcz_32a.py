@@ -211,10 +211,10 @@ def test_stary_rynek_podpiety_do_gry():
     R = Path(__file__).resolve().parents[2]
     rz = json.loads((R / "unity-tools/claude/rynek_bdg/dane/rynek_rzut.json").read_text(encoding="utf-8"))
     K = rz["K"]; gx, gz = rz["gra_a"]
-    b = gzip.open(R / "unity-tools/claude/rynek_bdg/gen/rynek.bin").read(1 << 16)
-    assert b[:4] == b"BYD2"
-    n = struct.unpack("<i", b[4:8])[0]; nag = b[8:8 + n].decode("utf-8")
-    assert re.search(r'"punkt_zerowy_gry":\s*\[\s*%s,\s*%s\s*\]' % (re.escape(repr(gx)), re.escape(repr(gz))), nag), nag[:200]
+    with gzip.open(R / "unity-tools/claude/rynek_bdg/gen/rynek.bin", "rb") as f:
+        assert f.read(4) == b"BYD2"
+        size, = struct.unpack("<I", f.read(4))
+        assert json.loads(f.read(size))["kotwica"]["punkt_zerowy_gry"] == [gx, gz]
     cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "PunktZerowyRynku = new Vector2(%sf, %sf)" % (gx, gz) in cs and 'rynek_bdg/gen/rynek.bin' in cs and "Wczytaj(cityRoot, PlikRynku" in cs
     gr = (R / "unity-city/Assets/Claude/Runtime/BraxMiastoGranice.cs").read_text(encoding="utf-8")
@@ -268,7 +268,10 @@ def test_build_45304516914_poprawki():
     R = Path(__file__).resolve().parents[2]
     cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
     assert "static void Folder(string sciezka)" in cs and "AssetDatabase.CreateFolder(rodzic, nazwa)" in cs
-    assert cs.index("Folder(katalogSiatek);") < cs.index("BraxZapisAssetu.Utworz(mesh")
+    folder = cs.index("Folder(katalogSiatek);")
+    kolejka = cs.index("doZapisu.Add(new KeyValuePair<Mesh, string>(mesh, katalogSiatek")
+    zapis = cs.index("BraxZapisAssetu.Utworz(kv.Key, kv.Value);")
+    assert folder < kolejka < cs.index("foreach (var kv in doZapisu)") < zapis
     assert 'Bezpiecznie("osiedle"' in cs and 'Bezpiecznie("Stary Rynek"' in cs
     wf = (R / ".github/workflows/claude-region-build.yml").read_text(encoding="utf-8")
     i = wf.index("python3 unity-tools/claude/fetch_region.py"); krok = wf[wf.rindex("- name:", 0, i):i]

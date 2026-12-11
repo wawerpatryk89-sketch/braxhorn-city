@@ -87,7 +87,7 @@ public static class BraxPostep
     /// <summary>Włącza zapis postępu w tym przebiegu (tylko rejon miasto, Android, z kluczem i terminem z CI).</summary>
     public static void Start(bool wlacz)
     {
-        aktywny = wlacz && BraxRejonBuildu.Klucz.Length > 10 && BraxRejonBuildu.MinutDoTerminu() < 100000;
+        aktywny = wlacz && BraxRejonBuildu.EtapamiR1;
         Zatrzymano = false; Powod = ""; Wznowienie = false; przebieg = 1;
         ostatniZapis = DateTime.UtcNow;
         stan = new Stan { klucz = BraxRejonBuildu.Klucz, rejon = "miasto", przebieg = 1 };
@@ -109,7 +109,7 @@ public static class BraxPostep
         Wznowienie = true;
         przebieg = wczytany.przebieg + 1;
         stan = new Stan { klucz = wczytany.klucz, rejon = wczytany.rejon, przebieg = przebieg, zapis = wczytany.zapis, kroki = new List<string>(wczytany.kroki), ostatniKrok = wczytany.ostatniKrok, katalog = wczytany.katalog, scena = wczytany.scena };
-        aktywny = BraxRejonBuildu.Klucz.Length > 10 && BraxRejonBuildu.MinutDoTerminu() < 100000;
+        aktywny = BraxRejonBuildu.EtapamiR1;
         ostatniZapis = DateTime.UtcNow; Zatrzymano = false; Powod = "";
         Debug.Log("BRAXHORN_POSTEP KONTYNUACJA przebieg " + przebieg + ": scena " + wczytany.scena + " (zapis " + wczytany.zapis + " z " + wczytany.utworzono
                   + ", commit " + wczytany.commit + "), gotowych kroków " + wczytany.kroki.Count + ", ostatni „" + wczytany.ostatniKrok + "”, pola statyczne " + pola
@@ -138,6 +138,8 @@ public static class BraxPostep
         if (wolne < StopPonizejGB) powod = "mało pamięci przed „" + krok + "”: wolne " + F(wolne) + " GB (próg " + StopPonizejGB + " GB)";
         else if (doTerminu < zapasMin) powod = "do terminu kroku CI " + doTerminu.ToString("F0", CultureInfo.InvariantCulture) + " min, a „" + krok + "” potrzebuje zapasu " + zapasMin + " min";
         else if (ciezki && wolne < CiezkiKrokGB) powod = "krok ciężki „" + krok + "” bez zapasu pamięci: wolne " + F(wolne) + " GB (wymagane " + CiezkiKrokGB + " GB)";
+        else if (ciezki && stan.kroki.Count > (Wznowienie ? wczytany.kroki.Count : 0))
+            powod = "oddzielny przebieg przed: " + krok;
         if (powod != null)
         {
             // bez nowego kroku w tym przebiegu zatrzymanie nic by nie dało (następny przebieg stanąłby w tym samym miejscu) —
@@ -149,6 +151,15 @@ public static class BraxPostep
         }
         if (ciezki && stan.kroki.Count > 0 && (DateTime.UtcNow - ostatniZapis).TotalMinutes > 5) { Zapisz("przed krokiem ciężkim „" + krok + "”"); return; }
         if (wolne < ZapisPonizejGB && (DateTime.UtcNow - ostatniZapis).TotalMinutes > 15 && stan.kroki.Count > 0) Zapisz("mało pamięci (" + F(wolne) + " GB) przed „" + krok + "”");
+    }
+
+    // Zapisy po oprawach nie mogą drugi raz tworzyć miasta, wyposażenia ani świateł.
+    public const string PoOprawach = "R1: po oprawach, przed siatkami";
+    public static bool OddzielSiatki()
+    {
+        if (!aktywny || Pomin(PoOprawach)) return false;
+        PoKroku(PoOprawach, true);
+        return Zatrzymano;
     }
 
     /// <summary>Po kroku: krok na liście gotowych; zapis co ZapisCoMin minut.</summary>
@@ -241,6 +252,7 @@ public static class BraxPostep
         {
             foreach (var f in g.GetComponentsInChildren<MeshFilter>(true)) Dodaj(f ? f.sharedMesh : null);
             foreach (var c in g.GetComponentsInChildren<MeshCollider>(true)) Dodaj(c ? c.sharedMesh : null);
+            foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Dodaj(r ? r.sharedMesh : null);
         }
         if (siatki.Count == 0) return 0;
         AssetDatabase.StartAssetEditing();
@@ -311,8 +323,11 @@ public static class BraxPostep
             { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
             using (var p = Process.Start(psi))
             {
-                string wyj = p.StandardOutput.ReadToEnd(), bl = p.StandardError.ReadToEnd();
+                // Opróżniaj oba potoki równolegle, inaczej pełny stderr blokuje nawet sprawdzenie limitu czasu.
+                var wyjscie = p.StandardOutput.ReadToEndAsync();
+                var bledy = p.StandardError.ReadToEndAsync();
                 if (!p.WaitForExit(20 * 60 * 1000)) { try { p.Kill(); } catch { } Debug.LogWarning("DO POPRAWKI: BRAXHORN_POSTEP migawka " + zn + " — przekroczony czas"); return false; }
+                string wyj = wyjscie.GetAwaiter().GetResult(), bl = bledy.GetAwaiter().GetResult();
                 if (p.ExitCode != 0) { Debug.LogWarning("DO POPRAWKI: BRAXHORN_POSTEP migawka " + zn + " — kod " + p.ExitCode + ": " + bl.Trim()); return false; }
                 Debug.Log("BRAXHORN_POSTEP_MIGAWKA " + zn + " gotowa w build/postep (" + wyj.Trim() + ")");
                 return true;
@@ -329,6 +344,7 @@ public static class BraxPostep
         string opis = "ETAP z zapisem postępu: rejon " + rejon + ", przebieg " + przebieg + ", gotowych kroków " + (stan?.kroki.Count ?? 0)
                       + ", ostatni „" + (stan?.ostatniKrok ?? "") + "”, zapis " + (stan?.zapis ?? 0) + " — " + Powod + ". Następny przebieg kontynuuje od pierwszego niezrobionego kroku.";
         File.WriteAllText(Path.Combine(output, "etap-postep.txt"), opis + "\n");
+        File.WriteAllText(Path.Combine(output, "numer-postepu.txt"), stan.zapis.ToString(CultureInfo.InvariantCulture));
         AssetDatabase.SaveAssets();
         BraxRejonBuildu.Czas("unity_razem", t0, "rejon=" + rejon + " z_pamięci=nie etap=postep");
         Debug.Log("BRAXHORN_ETAP_POSTEP " + opis);
