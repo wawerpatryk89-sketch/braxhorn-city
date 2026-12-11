@@ -181,18 +181,21 @@ class ParkMaszyn(unittest.TestCase):
         self.assertIn("Quaternion q1 = Quaternion.FromToRotation(d.normalized, cel);", cs)
         self.assertIn('Katalog + "numery/nr_" + numer.ToString("00") + ".png"', cs)
         self.assertIn('Znajdz(k.transform, "tablica_numer")', cs)
-        # każdy motor jest pojazdem gracza w trybie żużlowym; siodło i uchwyty z pomiaru czterech modeli (rozrzut do 8 cm)
+        # każdy motor jest pojazdem gracza w trybie żużlowym; osobne siodło i uchwyty z dokładnego pomiaru każdego modelu
         self.assertIn("v.lad = true; v.zuzel = true; v.zuzelNumer = numer; v.zuzelKolor = kolor;", cs)
         self.assertIn("v.stopka = 0f;", cs); self.assertIn("g.transform.SetParent(vg.transform, true);", cs)
         import re
-        wek = lambda n: [float(x) for x in re.search(n + r" = new Vector3\(([^)]*)\)", cs).group(1).replace("f", "").split(",")]
         ust_ = json.loads((Z / "zuzel_ustawienie.json").read_text(encoding="utf-8"))
-        for nazwa_cs, klucz in (("Siodlo", "siodlo"), ("UchwytPrawy", "uchwyt_prawy"), ("UchwytLewy", "uchwyt_lewy")):
-            x, y, z = wek(nazwa_cs)                                                   # C#: [w prawo, w górę, do przodu]
-            for kol_, m_ in ust_["motory"].items():
-                f_, u_, r_ = m_["jezdziec"][klucz]                                   # pomiar: [do przodu, w górę, w prawo]
-                self.assertLess(max(abs(x - r_), abs(y - u_), abs(z - f_)), .08, (nazwa_cs, kol_))
-        self.assertGreater(wek("UchwytPrawy")[0], 0); self.assertLess(wek("UchwytLewy")[0], 0)
+        self.assertEqual(len(ust_["motory"]), 4)
+        for kol_, m_ in ust_["motory"].items():
+            profil = cs.split('case "' + kol_ + '":', 1)[1].split('return;', 1)[0]
+            for nazwa_cs, klucz in (("siodlo", "siodlo"), ("prawy", "uchwyt_prawy"), ("lewy", "uchwyt_lewy")):
+                pomiar = re.search(nazwa_cs + r" = new Vector3\(([^)]*)\)", profil)
+                self.assertIsNotNone(pomiar, kol_)
+                x, y, z = (float(x.replace("f", "")) for x in pomiar.group(1).split(","))
+                self.assertEqual([z, y, x], m_["jezdziec"][klucz], (kol_, klucz))
+            self.assertGreater(m_["jezdziec"]["uchwyt_prawy"][2], 0)
+            self.assertLess(m_["jezdziec"]["uchwyt_lewy"][2], 0)
         b = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
         self.assertIn('Bezpiecznie(przedrostek + " żużel", () => BraxR1Zuzel.Postaw(root, Swiat, punkty));', b)
         # ta sama matematyka w liczbach: motor z pliku ustawień staje na obu kołach

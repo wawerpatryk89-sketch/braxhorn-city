@@ -20,6 +20,13 @@ public sealed class BraxPose : MonoBehaviour
     // Celów nie przypinamy do kości ręki: oba pochodzą z nieruchomych punktów
     // uchwytu w oryginalnym modelu jachtu / skutera / motorówki.
     public Transform leftGrip, rightGrip;
+    BraxVessel zuzel;
+    Transform lBark, rBark, lPalce, rPalce;
+    Vector3 biodraPrzedJazda;
+    bool biodraZapisane;
+    Quaternion osGlowy;
+    bool glowaSkalibrowana;
+    readonly Transform[] palceL = new Transform[16], palceP = new Transform[16];
     // klip = gra klip „Jazda” (siedzenie i ręce z animacji właściciela). Skuter: z klipu tułów i ręce, nogi okrakiem z kodu.
     public bool klip;
 
@@ -38,7 +45,11 @@ public sealed class BraxPose : MonoBehaviour
 
     public void Set(Mode m, Transform a)
     {
+        if (biodraZapisane && hips) hips.localPosition = biodraPrzedJazda;
+        biodraZapisane = false; glowaSkalibrowana = false;
         mode = m; anchor = m == Mode.None ? null : a;
+        zuzel = m == Mode.Ride && a ? a.GetComponent<BraxVessel>() : null;
+        if (zuzel && !zuzel.zuzel) zuzel = null;
         if (m == Mode.None) { SetGrips(null, null); klip = false; }
     }
     public void SetGrips(Transform left, Transform right)
@@ -68,6 +79,22 @@ public sealed class BraxPose : MonoBehaviour
         rUp = Find("RightUpLeg"); rLeg = Find("RightLeg"); rFoot = Find("RightFoot");
         lArm = Find("LeftArm"); lFore = Find("LeftForeArm"); lHand = Find("LeftHand");
         rArm = Find("RightArm"); rFore = Find("RightForeArm"); rHand = Find("RightHand");
+        lBark = Find("LeftShoulder"); rBark = Find("RightShoulder");
+        lPalce = Find("LeftToeBase"); rPalce = Find("RightToeBase");
+        // Tylko przy rozpoznaniu rigu. Nie wyszukuj kości i nie alokuj w każdej klatce.
+        if (visual) foreach (var t in visual.GetComponentsInChildren<Transform>(true))
+        {
+            string n = t.name;
+            if (n.Length == 0) continue;
+            int j = n[n.Length - 1] - '1';
+            if (j < 0 || j > 3) continue;
+            int k = n.LastIndexOf("Hand", System.StringComparison.Ordinal);
+            if (k < 0 || n.Length < k + 5) continue;
+            string palec = n.Substring(k + 4, n.Length - k - 5);
+            int i = palec == "Index" ? 0 : palec == "Middle" ? 1 : palec == "Ring" ? 2 : palec == "Pinky" ? 3 : -1;
+            if (i >= 0 && n.Contains("RightHand")) palceP[i*4+j] = t;
+            if (i >= 0 && n.Contains("LeftHand")) palceL[i*4+j] = t;
+        }
         Debug.Log("BRAXHORN_POSE kości: hips=" + (bool)hips + " spine=" + (bool)spine + " nogi=" + ((bool)lUp && (bool)lLeg && (bool)rUp && (bool)rLeg) + " ręce=" + ((bool)lArm && (bool)lFore && (bool)rArm && (bool)rFore));
     }
 
@@ -113,6 +140,111 @@ public sealed class BraxPose : MonoBehaviour
         }
     }
 
+    // Ramię i przedramię (lub udo i goleń) mają stałe długości. Łokieć pozostaje po
+    // wybranej stronie płaszczyzny nawet przy zmianie znaku kontry. Brak skalowania kości.
+    static void DwaCzlony(Transform a, Transform b, Transform c, Vector3 cel, Vector3 biegun, float w)
+    {
+        if (!a || !b || !c) return;
+        float u = Vector3.Distance(b.position, a.position), v = Vector3.Distance(c.position, b.position);
+        Vector3 d = cel - a.position;
+        if (u < .001f || v < .001f || d.sqrMagnitude < .000001f) return;
+        float z = Mathf.Clamp(d.magnitude, Mathf.Abs(u - v) + .0005f, u + v - .0005f);
+        Vector3 os = d.normalized;
+        Vector3 bok = Vector3.ProjectOnPlane(biegun, os);
+        if (bok.sqrMagnitude < .00001f) bok = Vector3.ProjectOnPlane(b.position - a.position, os);
+        float x = (u*u - v*v + z*z) / (2f*z);
+        Vector3 doLokcia = os * x + bok.normalized * Mathf.Sqrt(Mathf.Max(0f, u*u - x*x));
+        Aim(a, b, doLokcia, w);
+        Aim(b, c, a.position + os*z - b.position, w);
+    }
+
+    static Vector3 Nadgarstek(Transform dlon, Transform[] palce, Transform chwyt)
+    {
+        float dl = palce[4] ? Vector3.Distance(dlon.position, palce[4].position) : .11f;
+        // Środek dłoni leży na gumie, nie przegub. Przegub kreśli łuk razem z manetką.
+        return chwyt.position + chwyt.up * (.32f * dl) - chwyt.forward * (.78f * dl);
+    }
+
+    static void Reka(Transform bark, Transform ramie, Transform lokiec, Transform dlon, Transform[] palce,
+                     Transform chwyt, float strona, Vector3 bok, Vector3 gora, Vector3 przod, float w)
+    {
+        if (!dlon || !chwyt) return;
+        Vector3 cel = Nadgarstek(dlon, palce, chwyt);
+        float zasieg = Vector3.Distance(ramie.position, lokiec.position) + Vector3.Distance(lokiec.position, dlon.position);
+        if (bark && Vector3.Distance(ramie.position, cel) > zasieg - .02f)
+            Aim(bark, ramie, cel - bark.position, w);
+        DwaCzlony(ramie, lokiec, dlon, cel, bok * (strona * .82f) - gora * .55f - przod * .38f, w);
+        if (!palce[0] || !palce[4] || !palce[12]) return;
+        // Kalibracja w przestrzeni świata, także dla lustrzanych osi lewego nadgarstka Mixamo.
+        Vector3 dl = palce[4].position - dlon.position;
+        Vector3 szer = (palce[12].position - palce[0].position) * strona;
+        Vector3 normalna = Vector3.Cross(dl, szer);
+        if (normalna.sqrMagnitude < 1e-9f) return;
+        Quaternion baza = Quaternion.LookRotation(dl, normalna);
+        dlon.rotation = Quaternion.Slerp(Quaternion.identity, chwyt.rotation * Quaternion.Inverse(baza), w) * dlon.rotation;
+        for (int i = 0; i < 16; i += 4)
+        {
+            Aim(palce[i], palce[i+1], chwyt.forward * .28f - chwyt.up, w);
+            Aim(palce[i+1], palce[i+2], -chwyt.forward - chwyt.up * .55f, w);
+            Aim(palce[i+2], palce[i+3], -chwyt.forward * .6f + chwyt.up, w);
+        }
+    }
+
+    void JazdaZuzlowa(Transform a, float w)
+    {
+        if (!biodraZapisane) { biodraPrzedJazda = hips.localPosition; biodraZapisane = true; }
+        Vector3 F = a.forward, U = a.up, R = a.right;
+        // Nie zakładaj, że lokalne +Z kości głowy to kierunek wzroku.
+        if (!glowaSkalibrowana && head)
+        {
+            var czubek = Find("HeadTop_End");
+            Vector3 pion = czubek ? (czubek.position - head.position).normalized : U;
+            Vector3 wzrok = Vector3.ProjectOnPlane(F, pion);
+            osGlowy = Quaternion.Inverse(wzrok.sqrMagnitude > .01f ? Quaternion.LookRotation(wzrok, pion) : a.rotation) * head.rotation;
+            glowaSkalibrowana = true;
+        }
+        float v = Mathf.Clamp01(Mathf.Abs(zuzel.Speed) / Mathf.Max(.1f, zuzel.maxSpeed));
+        float lewyLuk = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2f, 16f, -zuzel.Slizg)) * Mathf.Clamp01(v * 4f);
+        float gaz = Mathf.Clamp01(-zuzel.ObrotManetki / 38f);
+        float skret = Mathf.Clamp(zuzel.SkretZuzla / 45f, -1f, 1f);
+        float skala = Mathf.Max(.5f, zuzel.rozstaw / 1.57f);
+        Vector3 siodlo = a.TransformPoint(zuzel.seat);
+        // Przy kontrze barki podążają za kierownicą. W łuku lewa stopa idzie do przodu,
+        // prawa na podnóżku. Na postoju zawodnik podpiera się lewą nogą.
+        Vector3 biodra = siodlo + U * .08f + F * ((.045f + .07f * gaz + .07f * Mathf.Abs(skret)) * skala);
+        hips.position = Vector3.Lerp(hips.position, biodra, w);
+        Vector3 celP = a.TransformPoint(new Vector3(.19f, .31f, -.24f) * skala);
+        Vector3 celL = a.TransformPoint(Vector3.Lerp(new Vector3(-.28f, .125f, .03f),
+            new Vector3(-.19f, .31f, -.22f), Mathf.Clamp01(v * 8f)) * skala);
+        celL = Vector3.Lerp(celL, a.TransformPoint(new Vector3(-.43f, .12f, .38f) * skala), lewyLuk);
+        celL.y = Mathf.Max(celL.y, a.position.y + .105f * skala);
+        celP.y = Mathf.Max(celP.y, a.position.y + .105f * skala);
+        DwaCzlony(lUp, lLeg, lFoot, celL, F - R * .42f, w);
+        DwaCzlony(rUp, rLeg, rFoot, celP, F + R * .42f, w);
+        Aim(lFoot, lPalce, Vector3.ProjectOnPlane(F - R * (.22f * lewyLuk), Vector3.up) - Vector3.up * .22f, w);
+        Aim(rFoot, rPalce, F - U * .27f, w);
+        Vector3 kier = (U * .70f + F * (.78f + .35f * gaz + .20f * v + .18f * Mathf.Abs(skret)) - R * (.12f * lewyLuk)).normalized;
+        if (spine && chest)
+        {
+            Aim(spine, chest, kier, w);
+            Vector3 linia = Vector3.ProjectOnPlane(rArm.position - lArm.position, kier);
+            Vector3 reka = Vector3.ProjectOnPlane(rightGrip.position - leftGrip.position, kier);
+            if (linia.sqrMagnitude > .001f && reka.sqrMagnitude > .001f)
+            {
+                float kat = Mathf.Clamp(Vector3.SignedAngle(linia, reka, kier), -60f, 60f);
+                spine.rotation = Quaternion.AngleAxis(kat * w, kier) * spine.rotation;
+            }
+        }
+        Reka(lBark, lArm, lFore, lHand, palceL, leftGrip, -1f, R, U, F, w);
+        Reka(rBark, rArm, rFore, rHand, palceP, rightGrip, 1f, R, U, F, w);
+        if (head)
+        {
+            Vector3 widok = Quaternion.AngleAxis(-zuzel.Slizg, Vector3.up) * Vector3.ProjectOnPlane(F, Vector3.up);
+            if (widok.sqrMagnitude > .01f)
+                head.rotation = Quaternion.Slerp(head.rotation, Quaternion.LookRotation(widok, Vector3.Lerp(Vector3.up, U, .35f)) * osGlowy, w);
+        }
+    }
+
     void LateUpdate()
     {
         if (!searched) Search();
@@ -125,6 +257,12 @@ public sealed class BraxPose : MonoBehaviour
         Vector3 F = Vector3.ProjectOnPlane(a.forward, Vector3.up).normalized, U = Vector3.up, R = Vector3.Cross(U, F);
         if (F.sqrMagnitude < .01f) F = transform.forward;
         float w = weight;
+        if (zuzel && leftGrip && rightGrip && lHand && rHand)
+        {
+            JazdaZuzlowa(a, w);
+            if (shaker) { Destroy(shaker); shaker = null; }
+            return;
+        }
         switch (mode)
         {
             case Mode.Ride:   // SKUTER (właściciel 3.11: „ma normalnie siedzieć”): okrakiem — uda na boki siodła i w dół, łydki w dół

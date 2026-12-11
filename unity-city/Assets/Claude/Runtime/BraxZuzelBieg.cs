@@ -70,12 +70,12 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         Mow(k != null && kwestie.ContainsKey(k) ? k : klucz);
     }
 
-    void Mow(string klucz, bool przerwij = true)
+    bool Mow(string klucz, bool przerwij = true)
     {
-        if (!kwestie.TryGetValue(klucz, out var lista) || lista.Count == 0) return;
-        if (!przerwij && glos && glos.isPlaying) return;           // komentarz poboczny nie przerywa ważnego
+        if (!kwestie.TryGetValue(klucz, out var lista) || lista.Count == 0) return false;
+        if (!przerwij && glos && glos.isPlaying) return false;           // komentarz poboczny nie przerywa ważnego
         var c = lista[Random.Range(0, lista.Count)];
-        if (!c) return;
+        if (!c) return false;
         if (!glos)
         {
             glos = new GameObject("BRAXHORN żużel: spiker zawodów").AddComponent<AudioSource>();
@@ -86,6 +86,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         foreach (var mb in FindObjectsByType<BraxMembrany>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             if (mb && mb.grupa == "tor") mb.zrodlo = glos;
         Debug.Log("BRAXHORN_ZUZEL spiker: " + klucz);
+        return true;
     }
 
     float Slyszalnosc()
@@ -252,7 +253,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         }
         if (m != motor)
         {   // inny motor = nowe zawody; kask na głowę (tylko ludzie), spiker przedstawia zawodnika kolorem motocykla
-            motor = m; Ostrzezenia = 0; Wykluczony = -1; uderzenie = m.UderzenieCzas;
+            motor = m; treningDo = 0f; Ostrzezenia = 0; Wykluczony = -1; uderzenie = m.UderzenieCzas;
             if (kaskNa != m) ZalozKask(m);
             if (t > wsiadaDo) { wsiadaDo = t + 20f; MowKolor("wsiada"); }
         }
@@ -291,7 +292,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
                     Stan = Faza.Brak; TasmaWGorze = true; Zolte = false; stoiOd = -1f; uzbrojona = false;
                     panel = wStrefie && doTasmy > -3f * skala ? "ŻUŻEL · COFNIJ MOTOR ZA LINIĘ STARTU" : "";
                     if (panel.Length > 0 && t > cofnijDo) { cofnijDo = t + 20f; Mow("cofnij", false); }
-                    else if (naTorze && predkosc > 8f * skala && t > treningDo) { treningDo = t + 45f; Mow("trening", false); }   // jazda poza biegiem
+                    else if (naTorze && predkosc > 8f * skala && t > treningDo) { treningDo = t + (Mow("trening", false) ? 45f : .25f); }   // jazda poza biegiem
                     break;
                 }
                 if (Stan == Faza.Brak && t > pod_tasmeDo) { pod_tasmeDo = t + 30f; Mow("pod_tasme"); }

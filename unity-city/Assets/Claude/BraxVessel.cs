@@ -64,6 +64,9 @@ public sealed class BraxVessel : MonoBehaviour
     // (unity-tools/claude/zuzel/jazda.py): 4 okrążenia ze startu zatrzymanego ok. 60–61 s przy dobrej jeździe (rekord toru
     // w Bydgoszczy 59,64 s), ok. 111 km/h na prostej, ok. 89 km/h na łuku, ślizg średnio 16°.
     public bool zuzel;
+    public Quaternion spoczynkowaManetki = Quaternion.identity;
+    public float ObrotManetki { get; private set; }
+    public float SkretZuzla => skretS;
     public int zuzelNumer; public string zuzelKolor = "";
     public float zuzelBok0 = 12f, zuzelBok1 = 8f;      // przyspieszenie dośrodkowe bez gazu i dodatek na pełnym gazie (jednostki/s²)
     public float zuzelTarcie = .78f, zuzelSlizgMax = 40f;
@@ -465,6 +468,10 @@ public sealed class BraxVessel : MonoBehaviour
         if (zuzel)
         {   // jeden bieg, bez hamulca: przyspieszenie maleje z prędkością; zamknięty gaz = samo hamowanie silnikiem
             gazZ = Mathf.Clamp01(move.y); Gaz = gazZ;
+            // Oś X uchwytu w lokalnym układzie skręcającej kierownicy. Dłoń czyta ten sam
+            // transform po animacji, bez drugiego filtra, opóźnienia ani kumulacji obrotu.
+            ObrotManetki = Mathf.MoveTowards(ObrotManetki, -38f * Gaz, 310f * dt);
+            if (rightGrip) rightGrip.localRotation = spoczynkowaManetki * Quaternion.AngleAxis(ObrotManetki, Vector3.right);
             float vz = Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(.1f, maxSpeed));
             if (gazZ > .05f) { target = gazZ * maxSpeed; a = target > speed ? accel * (1f - .6f * vz * vz) : accel * .35f; }
             else if (move.y < -.05f && speed < .6f) { target = move.y * maxSpeed * .04f; a = accel * .3f; }   // odpychanie nogami do tyłu
@@ -627,6 +634,11 @@ public sealed class BraxVessel : MonoBehaviour
         if (speed != 0) speed = 0;
         if (lad)
         {   // zaparkowany: stoi tam, gdzie go zostawiono, przechylony na stopce
+            if (zuzel && (Gaz != 0f || ObrotManetki != 0f))
+            {
+                Gaz = ObrotManetki = 0f;
+                if (rightGrip) rightGrip.localRotation = spoczynkowaManetki;
+            }
             rollS = 0f; pitchS = 0f; ladOk = false; kursOk = false; Slizg = 0f;
             transform.SetPositionAndRotation(home, Quaternion.Euler(0f, baseYaw, stopka));
             return;

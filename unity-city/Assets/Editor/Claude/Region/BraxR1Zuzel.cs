@@ -43,10 +43,19 @@ public static class BraxR1Zuzel
     // ok. 60–61 s przy dobrej jeździe (rekord toru w Bydgoszczy 59,64 s)
     public const float PredkoscMax = 31f, Przyspieszenie = 10.5f, Skret = 95f, Bok0 = 12f, Bok1 = 8f, Tarcie = .78f, SlizgMax = 40f, Przechyl = 48f;
     public const float RekordToru = 59.64f;
-    // miejsce jeźdźca zmierzone na czterech motorach właściciela (zuzel_ustawienie.json → jezdziec; średnie, rozrzut do 7 cm):
-    // [w prawo, w górę, do przodu] od punktu na posadzce w połowie między kołami, metry. Kierownica modeli jest skręcona w prawo:
-    // prawy uchwyt przy siodle, lewy wysunięty do przodu.
-    static readonly Vector3 Siodlo = new Vector3(0f, .865f, -.15f), UchwytPrawy = new Vector3(.541f, 1.074f, .424f), UchwytLewy = new Vector3(-.49f, 1.122f, .412f);
+    // Pomiar z zuzel_ustawienie.json po wyprostowaniu przodu. Osie Unity: prawo, góra, przód.
+    static void Pozycja(string kolor, out Vector3 siodlo, out Vector3 prawy, out Vector3 lewy)
+    {
+        switch (kolor)
+        {
+            case "zolty": siodlo = new Vector3(0.000f, 0.873f, -0.150f); prawy = new Vector3(0.541f, 1.072f, 0.408f); lewy = new Vector3(-0.510f, 1.131f, 0.395f); return;
+            case "niebieski": siodlo = new Vector3(0.000f, 0.862f, -0.150f); prawy = new Vector3(0.525f, 1.063f, 0.451f); lewy = new Vector3(-0.480f, 1.107f, 0.445f); return;
+            case "czerwony": siodlo = new Vector3(0.000f, 0.860f, -0.150f); prawy = new Vector3(0.542f, 1.082f, 0.422f); lewy = new Vector3(-0.466f, 1.119f, 0.423f); return;
+            case "zielony": siodlo = new Vector3(0.000f, 0.864f, -0.150f); prawy = new Vector3(0.557f, 1.079f, 0.416f); lewy = new Vector3(-0.506f, 1.129f, 0.385f); return;
+            default: throw new ArgumentException("Brak pomiaru motocykla " + kolor);
+        }
+    }
+
     static readonly string[] Kolory = { "czerwony", "niebieski", "zielony", "zolty" };
     /// <summary>Kask drużyny motoru (plik kask_&lt;kolor&gt; w paczce): żółtego nie ma — pomarańczowy.</summary>
     public static string KaskDruzyny(string kolorMotoru) => kolorMotoru == "zolty" ? "pomaranczowy" : kolorMotoru;
@@ -169,9 +178,10 @@ public static class BraxR1Zuzel
         v.rozstaw = rozstaw; v.rKola = rt; v.length = rozstaw + rp + rt; v.width = .7f * K;
         v.maxSpeed = PredkoscMax * K; v.accel = Przyspieszenie * K; v.turnRate = Skret; v.maxPrzechyl = Przechyl;
         v.zuzelBok0 = Bok0 * K; v.zuzelBok1 = Bok1 * K; v.zuzelTarcie = Tarcie; v.zuzelSlizgMax = SlizgMax;
-        v.seat = Siodlo * K;
-        v.rightGrip = Znacznik(vg.transform, "uchwyt prawy", UchwytPrawy * K);
-        v.leftGrip = Znacznik(vg.transform, "uchwyt lewy", UchwytLewy * K);
+        Pozycja(kolor, out var siodlo, out var prawyChwyt, out var lewyChwyt);
+        v.seat = siodlo * K;
+        v.rightGrip = Znacznik(vg.transform, "uchwyt prawy", prawyChwyt * K);
+        v.leftGrip = Znacznik(vg.transform, "uchwyt lewy", lewyChwyt * K);
         g.transform.SetParent(vg.transform, true);
         // koła kręcą się wokół swoich osi (BraxVessel obraca kolP / kolT wokół lokalnego X)
         Vector3 prawo = Vector3.Cross(Vector3.up, kierunek);
@@ -188,8 +198,13 @@ public static class BraxR1Zuzel
             if (v.kolP) v.kolP.SetParent(zawias, true);
             if (tab) tab.SetParent(zawias, true);
             v.przod = zawias;
+            v.leftGrip.SetParent(zawias, true);
+            v.rightGrip.SetParent(zawias, true);
+            try { Manetka(v, przodM, kolor); }
+            catch (Exception ex) { Debug.LogWarning("BRAXHORN_R1_ZUZEL manetka " + kolor + ": " + ex); }
         }
         else Debug.LogWarning("DO POPRAWKI: BRAXHORN_R1_ZUZEL " + kolor + " nr " + numer + ": kierownica bez skrętu (" + (!osS ? "brak węzła os_skretu w pliku kół" : "brak paczki " + PaczkaSkret) + ")");
+        v.spoczynkowaManetki = v.rightGrip.localRotation;
         // kolizja: prostopadłościan wzdłuż motoru (gracz nie przechodzi przez motor; własnej kolizji pojazd nie widzi)
         var kol = new GameObject("kolizja pojazdu").AddComponent<BoxCollider>(); kol.transform.SetParent(vg.transform, false);
         kol.center = new Vector3(0f, .58f * K, (rp - rt) * .5f); kol.size = new Vector3(.5f * K, .85f * K, rozstaw + rp + rt);
@@ -197,6 +212,74 @@ public static class BraxR1Zuzel
         // 3 % wysokości ekranu (ok. 70 m na średniej jakości), nie z odległości budynków (krok Zasiegi pomija obiekty z LODGroup)
         Zasieg(vg, .03f);
         return vg;
+    }
+
+    // Skret.py zapisuje "przod" jako jedną siatkę. Używamy tylko jej indeksów:
+    // współdzielony bufor GLB zawiera też nieużywane wierzchołki ramy. Dwie kości obracają
+    // gumę na oryginalnym modelu bez szpar, dodatkowych nakładek i zmian materiałów.
+    static void Manetka(BraxVessel v, Transform przod, string kolor)
+    {
+        var filtr = przod.GetComponentInChildren<MeshFilter>(true);
+        if (!filtr || !filtr.sharedMesh) { Debug.LogWarning("BRAXHORN_R1_ZUZEL brak siatki przodu " + kolor); return; }
+        var stary = filtr.GetComponent<MeshRenderer>();
+        if (!stary) return;
+        Mesh src = filtr.sharedMesh;
+        var punkty = src.vertices;
+        var doMotoru = v.transform.worldToLocalMatrix * filtr.transform.localToWorldMatrix;
+        var uzyte = new HashSet<int>(src.triangles);
+        foreach (int i in uzyte) punkty[i] = doMotoru.MultiplyPoint3x4(punkty[i]) / K;
+        // Skoryguj odchylenie osi przedniej względem tylnej i przesunięcie środka kół.
+        void Zmierz(Transform uchwyt, float strona)
+        {
+            Vector3 wzor = v.transform.InverseTransformPoint(uchwyt.position) / K;
+            float koniec = 0f;
+            foreach (int i in uzyte)
+                if ((punkty[i] - wzor).sqrMagnitude < .18f * .18f)
+                    koniec = Mathf.Max(koniec, strona * punkty[i].x);
+            Vector3 suma = Vector3.zero; int ile = 0;
+            foreach (int i in uzyte)
+                if (punkty[i].x * strona >= koniec - .10f && (punkty[i] - wzor).sqrMagnitude < .18f * .18f)
+                { suma += punkty[i]; ile++; }
+            if (ile >= 4) uchwyt.position = v.transform.TransformPoint(K * (suma / ile));
+        }
+        Zmierz(v.rightGrip, 1f); Zmierz(v.leftGrip, -1f);
+        Vector3 os = (v.rightGrip.position - v.leftGrip.position).normalized;
+        var q = Quaternion.LookRotation(Vector3.Cross(os, v.transform.up), v.transform.up);
+        v.rightGrip.rotation = q; v.leftGrip.rotation = q;
+        string plik = BraxRegion.Out + "/Bydgoszcz/manetka_" + kolor + ".asset";
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(plik);
+        if (!mesh)
+        {
+            var wagi = new BoneWeight[punkty.Length]; int ruchome = 0;
+            Vector3 centrum = v.transform.InverseTransformPoint(v.rightGrip.position) / K;
+            Vector3 kier = v.transform.InverseTransformDirection(os);
+            for (int i = 0; i < punkty.Length; i++)
+            {
+                Vector3 d = punkty[i] - centrum;
+                float x = Vector3.Dot(d, kier);
+                float r = (d - x * kier).magnitude;
+                float w = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-.094f, -.055f, x))
+                        * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.046f, .080f, r)));
+                wagi[i] = new BoneWeight { boneIndex0 = w >= .5f ? 1 : 0, weight0 = Mathf.Max(w, 1f - w),
+                    boneIndex1 = w >= .5f ? 0 : 1, weight1 = Mathf.Min(w, 1f - w) };
+                if (w > .5f && uzyte.Contains(i)) ruchome++;
+            }
+            if (ruchome < 3) { Debug.LogWarning("BRAXHORN_R1_ZUZEL nie znaleziono końcówki " + kolor); return; }
+            mesh = Object.Instantiate(src); mesh.name = "Manetka " + kolor;
+            mesh.bindposes = new[] { Matrix4x4.identity, v.rightGrip.worldToLocalMatrix * filtr.transform.localToWorldMatrix };
+            mesh.boneWeights = wagi;
+            BraxZapisAssetu.Utworz(mesh, plik);
+            Debug.Log("BRAXHORN_R1_ZUZEL manetka " + kolor + " wierzchołków " + ruchome);
+        }
+        var dziecko = new GameObject("Kierownica z obrotową manetką");
+        dziecko.transform.SetParent(filtr.transform, false);
+        dziecko.layer = filtr.gameObject.layer;
+        var skora = dziecko.AddComponent<SkinnedMeshRenderer>();
+        skora.sharedMesh = mesh; skora.sharedMaterials = stary.sharedMaterials;
+        skora.rootBone = filtr.transform; skora.bones = new[] { filtr.transform, v.rightGrip };
+        skora.quality = SkinQuality.Bone2; skora.localBounds = src.bounds;
+        skora.shadowCastingMode = stary.shadowCastingMode; skora.receiveShadows = stary.receiveShadows;
+        Object.DestroyImmediate(stary); Object.DestroyImmediate(filtr);
     }
 
     static void Zasieg(GameObject o, float prog)
