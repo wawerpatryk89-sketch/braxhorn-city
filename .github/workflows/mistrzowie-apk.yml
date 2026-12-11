@@ -636,6 +636,13 @@ jobs:
           # continues from the first step not done (BraxChampionsPostep)
           if [ -f unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt ]; then
             echo 'czesciowy=true' >> "$GITHUB_OUTPUT"
+            # 11.12 02:17 (build 102: part 1 finished every building and was saved, part 2 lost its machine): a part 1 that is
+            # complete in the saved world is not run again - its own progress file marks it whole, so a part 1 process would
+            # start the city from nothing; part 2 opens the saved city straight away
+            if python3 -c "import json,sys; c=json.load(open('unity-city/mistrzowie-czesc-1.json')); sys.exit(0 if c.get('niedokonczona') is False else 1)" 2>/dev/null; then
+              echo 'czesc1_gotowa=true' >> "$GITHUB_OUTPUT"
+              echo '::notice title=CZĘŚĆ 1 GOTOWA::Zapisany świat ma całą część 1 - ta próba robi od razu część 2.'
+            fi
             echo '::notice title=ZAPIS CZĘŚCIOWY::Przywrócony świat po części 1 - ta próba robi tylko część 2 (kontynuacja, nie od nowa).'
           fi
           if [ -f unity-city/mistrzowie-swiat-przywrocony.txt ]; then
@@ -860,7 +867,9 @@ jobs:
         id: unity_build
         # 10.12.2026 22:03 (build 100: part 2 finished part 1's buildings and went on in the same process - 14 GB + 17.5 GB of
         # swap, the machine lost): with a partial world restored, part 1 runs as well - it resumes from the saved steps
-        # (BraxChampionsPostep), ends its process, and part 2 opens the finished city with all of its memory
+        # (BraxChampionsPostep), ends its process, and part 2 opens the finished city with all of its memory; a part 1
+        # already complete in the saved world is not run again (11.12, build 102)
+        if: ${{ steps.world_restore.outputs.czesc1_gotowa != 'true' }}
         # Own limit below the job's 355 (as Miasto R1): a run that does not finish ends here and the ~55 min left save the
         # world and the import memory - the job's own limit would skip every saving step. (2.12) The limit is what is left to
         # koniec (mistrzowie-ci.txt): the three Unity processes together stop where the one step's 285 min did.

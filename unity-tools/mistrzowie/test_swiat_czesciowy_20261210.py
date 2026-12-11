@@ -29,7 +29,12 @@ class SwiatCzesciowy(unittest.TestCase):
     def test_workflow(self):
         self.assertIn("echo 'czesciowy=true' >> \"$GITHUB_OUTPUT\"", WF)
         # 10.12 22:03 (build 100): with a partial world part 1 runs too - it resumes the saved steps in its own process
-        i = WF.index("id: unity_build\n"); self.assertNotIn("czesciowy", WF[i:WF.index("timeout-minutes", i)])
+        i = WF.index("id: unity_build\n"); krok = WF[i:WF.index("timeout-minutes", i)]
+        self.assertNotIn("czesciowy", krok)
+        # 11.12 (build 102): a part 1 already complete in the saved world is not run again (it would start the city anew)
+        self.assertIn("if: ${{ steps.world_restore.outputs.czesc1_gotowa != 'true' }}", krok)
+        self.assertIn("sys.exit(0 if c.get('niedokonczona') is False else 1)", WF)
+        self.assertIn("echo 'czesc1_gotowa=true' >> \"$GITHUB_OUTPUT\"", WF)
         self.assertIn("(hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '')", WF)
         self.assertIn("""for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done""", WF)
 
