@@ -86,6 +86,17 @@ class SwiatCzesciowy(unittest.TestCase):
         self.assertIn("""nowe2 = '(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)'""", krok)
         self.assertIn('(cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort)', STORE)
 
+    def test_cienie_slonca_kafelkami(self):
+        # build 106: the sun-shadows pass cooked 16 099 mesh colliders at once (14 GB -> 15 GB + 23 GB swap, exit 137)
+        i = WF.index("- name: Cienie słońca kafelkami"); j = WF.index("- name: Termin kroku Unity i reguła etapów")
+        self.assertLess(WF.index("id: world_restore"), i); self.assertLess(i, j)
+        krok = WF[i:j]
+        self.assertIn("raise SystemExit('BRAX_SUN_SHADOWS_TILES_SOURCE_MISMATCH')", krok)
+        self.assertIn("finally { foreach (var mc in temp) if (mc) UnityEngine.Object.DestroyImmediate(mc); Physics.SyncTransforms(); }", krok)
+        self.assertIn("if (b.max.x < x0 || b.min.x > x1 || b.max.z < z0 || b.min.z > z1) continue;", krok)
+        kod = (ROOT / "unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs").read_text(encoding="utf-8")
+        self.assertEqual(kod.count("        var all = All<MeshRenderer>(scene);\n        var temp = new List<MeshCollider>();"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

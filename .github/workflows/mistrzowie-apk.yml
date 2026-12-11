@@ -820,6 +820,107 @@ jobs:
           print('BRAX_BEZ_AUT_SLUZB patch: wywołanie aut służb wyjęte (tylko kopia robocza tego przebiegu)')
           PY_AUTA
           echo '::notice title=PRÓBA BEZ AUT SŁUŻB::W tym przebiegu nie ma policji, karetek, busa i taksówki (kod gry bez zmian).'
+      # 11.12.2026 (build 106, the trial without the service vehicles: the vehicles were innocent - part 2 went past them in
+      # 2 min; then the sun-shadows pass gave 16 099 big renderers a temporary mesh collider AT ONCE, Unity went from 14 GB to
+      # 15 GB + 23 GB of swap and was killed, exit 137, 8 min later): in the runner's copy the pass runs tile by tile (200 m) -
+      # only the big renderers over a tile's points are cooked, tested against and freed. The rays go straight up, so every
+      # renderer gets the very same answer. The game's commit and the saved world's key are unchanged; nothing is committed.
+      - name: Cienie słońca kafelkami (mniej pamięci, kopia robocza)
+        if: ${{ inputs.etap == 'apk' }}
+        run: |
+          cat > "$RUNNER_TEMP/sun_tiles.cs" <<'CS_SUN'
+                  var all = All<MeshRenderer>(scene);
+                  // BRAX_SUN_SHADOWS_TILES (11.12.2026, build 106: the 16 099 temporary mesh colliders cooked at once took Unity from 14 GB
+                  // to 15 GB + 23 GB of swap and the machine killed it, exit 137): the same test, tile by tile - for each tile only the big
+                  // renderers over its rays' points get a collider, are tested against, and are freed before the next tile. The rays go
+                  // straight up, so a tile needs nothing else: every renderer gets the very same answer as before.
+                  var duze = new List<MeshRenderer>();
+                  foreach (var r in all)
+                  {
+                      if (!r.gameObject.activeInHierarchy || r.GetComponent<Collider>()) continue;
+                      var size = r.bounds.size; if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) < 6f * K) continue;
+                      var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh || mf.sharedMesh.vertexCount < 3) continue;
+                      duze.Add(r);
+                  }
+                  bool backfaces = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true;
+                  int moved = 0, open = 0, casters = 0, covered = 0, testColliders = 0, tiles = 0; var seen = new HashSet<Material>();
+                  var punkty = new[] { (0f, 0f), (-.25f, -.25f), (.25f, -.25f), (-.25f, .25f), (.25f, .25f) };
+                  var badane = new List<MeshRenderer>(); var nieprzezroczyste = new Dictionary<MeshRenderer, bool>(); var nad = new Dictionary<MeshRenderer, int>();
+                  var kafle = new Dictionary<long, List<MeshRenderer>>(); float bok = 200f * K;
+                  foreach (var r in all)
+                  {
+                      bool region = false, opaque = true;
+                      foreach (var m in r.sharedMaterials)
+                      {
+                          if (!m) continue;
+                          if (m.shader == from && seen.Add(m)) { int queue = m.renderQueue; m.shader = to; m.renderQueue = queue; EditorUtility.SetDirty(m); moved++; }
+                          region |= m.shader == to; opaque &= m.renderQueue < 3000;
+                      }
+                      if (!region) continue;
+                      badane.Add(r); nieprzezroczyste[r] = opaque;
+                      if (!r.gameObject.activeInHierarchy) continue;
+                      var c = r.bounds.center; long klucz = ((long)Mathf.FloorToInt(c.x / bok) << 32) ^ (uint)Mathf.FloorToInt(c.z / bok);
+                      if (!kafle.TryGetValue(klucz, out var lista)) kafle[klucz] = lista = new List<MeshRenderer>();
+                      lista.Add(r);
+                  }
+                  try
+                  {
+                      foreach (var kafel in kafle.Values)
+                      {
+                          float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+                          foreach (var r in kafel)
+                          {
+                              var b = r.bounds;
+                              x0 = Mathf.Min(x0, b.center.x - .25f * b.size.x); x1 = Mathf.Max(x1, b.center.x + .25f * b.size.x);
+                              z0 = Mathf.Min(z0, b.center.z - .25f * b.size.z); z1 = Mathf.Max(z1, b.center.z + .25f * b.size.z);
+                          }
+                          var temp = new List<MeshCollider>();
+                          try
+                          {
+                              foreach (var d in duze)
+                              {
+                                  var b = d.bounds; if (b.max.x < x0 || b.min.x > x1 || b.max.z < z0 || b.min.z > z1) continue;
+                                  var mc = d.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = d.GetComponent<MeshFilter>().sharedMesh; temp.Add(mc);
+                              }
+                              Physics.SyncTransforms(); testColliders += temp.Count; tiles++;
+                              foreach (var r in kafel)
+                              {
+                                  var b = r.bounds; int over = 0;
+                                  foreach (var (dx, dz) in punkty)
+                                      if (Physics.Raycast(new Vector3(b.center.x + dx * b.size.x, b.max.y + .05f, b.center.z + dz * b.size.z), Vector3.up, 150f * K, ~0, QueryTriggerInteraction.Ignore)) over++;
+                                  nad[r] = over;
+                              }
+                          }
+                          finally { foreach (var mc in temp) if (mc) UnityEngine.Object.DestroyImmediate(mc); Physics.SyncTransforms(); }
+                      }
+                      foreach (var r in badane)
+                      {
+                          var b = r.bounds; bool opaque = nieprzezroczyste[r];
+                          bool roofed = !r.gameObject.activeInHierarchy || (nad.TryGetValue(r, out int o) && o >= 4);  // streamed floors and rooms are interiors
+                          if (roofed || !opaque) { r.receiveShadows = false; r.shadowCastingMode = ShadowCastingMode.Off; covered++; continue; }
+                          r.receiveShadows = true; open++;
+                          bool flat = b.size.y < .5f * K;
+                          r.shadowCastingMode = flat ? ShadowCastingMode.Off : ShadowCastingMode.On; if (!flat) casters++;
+                      }
+                  }
+                  finally { Physics.queriesHitBackfaces = backfaces; Physics.SyncTransforms(); }
+                  Debug.Log("A1_SUN_SHADOWS shader=" + ShadowShader + " materials=" + moved + " open=" + open + " casters=" + casters + " underRoofOrGlass=" + covered + " testColliders=" + testColliders + " tiles=" + tiles + " (BRAX_SUN_SHADOWS_TILES)");
+          CS_SUN
+          python3 - <<'PY_SUN'
+          import os
+          from pathlib import Path
+          p = Path('unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs')
+          s = p.read_text(encoding='utf-8')
+          if 'BRAX_SUN_SHADOWS_TILES' in s:
+              print('BRAX_SUN_SHADOWS_TILES już w kodzie'); raise SystemExit(0)
+          poczatek = '        var all = All<MeshRenderer>(scene);\n        var temp = new List<MeshCollider>();'
+          if s.count(poczatek) != 1 or s.count('        Debug.Log("A1_SUN_SHADOWS shader="') != 1:
+              raise SystemExit('BRAX_SUN_SHADOWS_TILES_SOURCE_MISMATCH')
+          a = s.index(poczatek); b = s.index('        Debug.Log("A1_SUN_SHADOWS shader="'); b = s.index('\n', b) + 1
+          nowy = Path(os.environ['RUNNER_TEMP'], 'sun_tiles.cs').read_text(encoding='utf-8')
+          p.write_text(s[:a] + nowy + s[b:], encoding='utf-8')
+          print('BRAX_SUN_SHADOWS_TILES patch: cienie słońca kafelkami (tylko kopia robocza tego przebiegu)')
+          PY_SUN
       - name: Termin kroku Unity i reguła etapów (etap 1 kończy się czysto po zbudowaniu świata)
         id: termin
         env:
