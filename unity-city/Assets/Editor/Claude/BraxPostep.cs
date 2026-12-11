@@ -40,7 +40,7 @@ public static class BraxPostep
     public const float CiezkiKrokMin = 110f;        // … i z takim zapasem czasu (osiedle Bydgoszcz: 1–1,5 h)
     public const float OgonMin = 80f;               // po krokach rejonu: obróbka miasta, zapis scen, obszary (~45–60 min)
     // kroki ciężkie (zapis przed nimi zawsze): duże wczytanie siatek i modeli właściciela
-    static readonly string[] Ciezkie = { "Bydgoszcz: osiedle" };
+    static readonly string[] Ciezkie = { "Bydgoszcz: osiedle", "Bydgoszcz: Stary Rynek" };
 
     [Serializable]
     public sealed class Stan
@@ -152,11 +152,25 @@ public static class BraxPostep
     }
 
     /// <summary>Po kroku: krok na liście gotowych; zapis co ZapisCoMin minut.</summary>
-    public static void PoKroku(string krok)
+    public static void PoKroku(string krok, bool koniecEtapu = false)
     {
         if (!aktywny || Zatrzymano) return;
         if (!stan.kroki.Contains(krok)) stan.kroki.Add(krok);
         stan.ostatniKrok = krok;
+        // Granica tylko dla NOWEGO kroku. Po wznowieniu Pomin pomija i pracę, i zatrzymanie.
+        // Nie kończymy przebiegu sukcesem, jeśli nie powstała migawka na potrzeby CI.
+        if (koniecEtapu)
+        {
+            string powod = "koniec etapu po: " + krok;
+            if (Zapisz(powod))
+            {
+                Powod = powod;
+                Zatrzymano = true;
+                Debug.Log("BRAXHORN_POSTEP ETAP " + przebieg + " zapisany: " + krok);
+            }
+            else Debug.LogWarning("BRAXHORN_POSTEP bez nowej migawki, kontynuacja w tym samym procesie: " + krok);
+            return;
+        }
         if ((DateTime.UtcNow - ostatniZapis).TotalMinutes >= ZapisCoMin) Zapisz("co " + ZapisCoMin + " min, po „" + krok + "”");
     }
 
@@ -206,7 +220,7 @@ public static class BraxPostep
                       + " MB, siatki zapisane teraz " + siatki + ", tekstury z pamięci w materiałach-plikach " + tekstury + ", pola statyczne " + pola + ", migawka CI " + (mig ? "gotowa" : "NIE") + " (" + (DateTime.UtcNow - tM).TotalSeconds.ToString("F0", CultureInfo.InvariantCulture)
                       + " s), razem " + (DateTime.UtcNow - t).TotalSeconds.ToString("F0", CultureInfo.InvariantCulture) + " s, " + Pamiec() + ", do terminu " + DoTerminu());
             BraxRejonBuildu.Czas("postep_zapis", t, "zapis=" + nr);
-            return true;
+            return mig;
         }
         catch (Exception e)
         {

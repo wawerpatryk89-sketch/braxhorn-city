@@ -101,8 +101,13 @@ internal static class BraxMiastoBillboardy
         string[] slowa = { "billboard", "plakat", "baner", "banner", "poster", "reklam", "artwork" };
         var t = root.GetComponentsInChildren<Transform>(true).Where(x =>
         {
+            // Dekoracje z generatora Bydgoszczy zawierają m.in. „[baner_f1]” i „[plakat_wejscie]”.
+            // Zostały zbudowane w tym przebiegu i należą do fasady. To nie stare reklamy źródła.
             string n = x.name.ToLowerInvariant();
-            return slowa.Any(n.Contains) && !n.Contains("nośnik") && !n.Contains("citylight") && !n.Contains("mural") && x.GetComponentInChildren<Renderer>(true);
+            if (!slowa.Any(n.Contains)) return false;
+            for (var p = x; p && p != root; p = p.parent)
+                if (p.name.StartsWith("BYDGOSZCZ ", StringComparison.Ordinal)) return false;
+            return !n.Contains("nośnik") && !n.Contains("citylight") && !n.Contains("mural") && x.GetComponentInChildren<Renderer>(true);
         }).ToList();
         var zb = new HashSet<Transform>(t);
         t = t.Where(x => { for (var q = x.parent; q; q = q.parent) if (zb.Contains(q)) return false; return true; }).ToList();

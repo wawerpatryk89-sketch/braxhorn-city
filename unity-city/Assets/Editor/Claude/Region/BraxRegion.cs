@@ -89,7 +89,11 @@ public static class BraxRegion
         // ruchem i ludźmi (obsada kas), przed horyzontem (teren za granicą przedłuża pas i fawelę).
         Step("dworzec R1: las, dworzec autobusowo-kolejowy, tory, przejazdy", () => BraxMiastoDworzec.Apply(root));
         // 23.11 (właściciel 14:46–15:38): osiedle bydgoskie od nowa (osiedle_bdg) — wyłączone do odsunięcia granicy północnej i wzgórz
-        if (BraxBydgoszcz.Wlaczone) Step("Bydgoszcz: osiedle przy Skłodowskiej-Curie (z mapy, od nowa)", () => BraxBydgoszcz.Apply(root));
+        if (BraxBydgoszcz.Wlaczone)
+        {
+            Step("Bydgoszcz: osiedle, market i stadion", () => BraxBydgoszcz.Apply(root), true);
+            Step("Bydgoszcz: Stary Rynek i tramwaj", () => BraxBydgoszcz.Rynek(root), true);
+        }
         // 9.11 (właściciel: „te niebieskie… ma poznikać”, teren za siłownią → port → wulkanizacja): po WSZYSTKICH krokach, które
         // kładą nawierzchnie — zmierzone dziury w gruncie (pod nimi woda y −1.7) zamknięte płytą, trawniki z obrzeżem.
         // 9.11 (właściciel: „z siłowni w lewo, potem w lewo — za budynkiem woda… cały budynek prześwietl”): siłownia od zewnątrz
@@ -147,7 +151,7 @@ public static class BraxRegion
         // Siatki zrobione po BraxCityArchitecture.Finish nie mają plików: zapisujemy je, żeby build był deterministyczny.
         Step("utrwalenie siatek", () => PersistMeshes(root));
         // Budżet: nic wyłączonego nie jedzie do paczki (397 siatek aut, zastąpione elewacje, atrapy), kompresja siatek.
-        Step("odchudzenie danych: wyłączone renderery i kompresja siatek", () => Slim(root));
+        Step("odchudzenie danych: wyłączone renderery i kompresja siatek", () => Slim(root), true);
         // 10.12 (BraxPostep): po krokach rejonu reszta buildu (morze, obróbka miasta, zapis scen, obszary) potrzebuje ~1 h —
         // gdy do terminu kroku CI zostaje mniej, zapis tutaj i koniec przebiegu (następny zaczyna od razu od obróbki)
         BraxPostep.PrzedKrokiem("(po krokach rejonu: morze, obróbka miasta, zapis scen i obszarów)", BraxPostep.OgonMin);
@@ -233,7 +237,7 @@ public static class BraxRegion
         Note("utrwalone siatki: " + saved);
     }
 
-    static void Step(string name, Action action)
+    static void Step(string name, Action action, bool koniecEtapu = false)
     {
         // 10.12 (właściciel: „przed każdym padnięciem ma robić zapis… żeby kontynuować”): krok zrobiony w poprzednim przebiegu
         // pomijany; przed krokiem strażnik pamięci i terminu (może zapisać świat i zakończyć przebieg); po kroku zapis co 40 min
@@ -248,7 +252,7 @@ public static class BraxRegion
             Debug.LogError("BRAXHORN_CLAUDE_REGION " + name + ": " + e);
         }
         Debug.Log("BRAXHORN_KROK s=" + Math.Round((DateTime.UtcNow - t0).TotalSeconds).ToString(System.Globalization.CultureInfo.InvariantCulture) + " „" + name + "” " + BraxPostep.Pamiec());
-        BraxPostep.PoKroku(name);
+        BraxPostep.PoKroku(name, koniecEtapu);
     }
 
     public static void Note(string text) { Rep.notes.Add(text); Debug.Log("BRAXHORN_CLAUDE_REGION " + text); }

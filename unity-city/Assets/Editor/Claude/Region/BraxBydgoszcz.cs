@@ -186,6 +186,13 @@ public static class BraxBydgoszcz
             m.SetFloat("_MainTex_texCoord", 1f); m.SetTextureScale("_MainTex", Vector2.one);
             m.SetFloat("_Roughness", d.szorst); m.SetFloat("_Metallic", 0f);
             NapisOstry(m.GetTexture("_MainTex"));
+            if (System.Array.IndexOf(SzyldyMarketu, nazwa) >= 0)
+            {
+                // Widok z parkingu: znak na wieży jest 3 cm od tynku. Bez cienia na licu i redukcji UV.
+                if (m.HasProperty("_AmbientIntensity")) m.SetFloat("_AmbientIntensity", .88f);
+                if (m.HasProperty("_Cull")) m.SetFloat("_Cull", (float)CullMode.Off);
+                EditorUtility.SetDirty(m);
+            }
             if (System.Array.IndexOf(KioskNoca, nazwa) >= 0)
             {
                 // kiosk Ruchu (24.11): wystawa i szyld świecą nocą własnym obrazem — mapa emisji = naklejka (UV2),
@@ -230,6 +237,14 @@ public static class BraxBydgoszcz
         if (!string.IsNullOrEmpty(d.tex))
         {
             var mt = BraxRegionMeble.Tex(n, d.m, C(d.tint), d.szorst, d.tex);
+            // Światło rozproszone tylko na matowych skanach obu dzielnic. Nie podbijaj
+            // albedo, słońca, szyb, ekranów ani nocnej emisji. Zachowaj relief i zabrudzenia.
+            if (mt && d.szorst >= .55f && d.metal < .25f && mt.HasProperty("_AmbientIntensity"))
+            {
+                mt.SetFloat("_AmbientIntensity", .80f);
+                if (mt.HasProperty("_OcclusionStrength")) mt.SetFloat("_OcclusionStrength", .70f);
+                EditorUtility.SetDirty(mt);
+            }
             // 9.12 (właściciel: „ma być widać upływ czasu”; Długa 76): mapa zabrudzeń fasady na UV2 (rynek_bdg/brud.py) — mnoży barwę
             // skanu w shaderze (słowo _BRAX_BRUD); bez pliku: czysty skan + DO POPRAWKI w logu
             if (mt && !string.IsNullOrEmpty(d.brud_uv2))
@@ -271,6 +286,12 @@ public static class BraxBydgoszcz
         // każda część osobno: błąd osiedla nie zatrzymuje Rynku (i odwrotnie) — w logu DO POPRAWKI z przyczyną
         Bezpiecznie("osiedle: pas południowy (źródło miasta wycięte)", () => PasPoludniowy(cityRoot));
         Bezpiecznie("osiedle", () => { Wczytaj(cityRoot, Plik, PunktZerowy, "BYDGOSZCZ osiedle Skłodowskiej-Curie", "osiedle", Out); return 1; });
+    }
+
+    // Każdy obszar ma własny strumień BYD2. Rynek może ruszyć w świeżym procesie po wczytaniu zapisu.
+    public static void Rynek(Transform cityRoot)
+    {
+        Folder(Out); Folder(Out + "/Rynek");
         Bezpiecznie("Stary Rynek", () => { Wczytaj(cityRoot, PlikRynku, PunktZerowyRynku, "BYDGOSZCZ Stary Rynek (Mostowa, Focha, Brda)", "rynek", Out + "/Rynek"); return 1; });
         Bezpiecznie("tramwaj T2 Starego Rynku", () => BraxRynekTramwajT2.Buduj(cityRoot));     // 9.12: T2 po torach Bernardyńskiej
     }
@@ -366,10 +387,9 @@ public static class BraxBydgoszcz
         var doZapisu = new List<KeyValuePair<Mesh, string>>();
         using (var plik = File.OpenRead(sciezka))
         using (var gz = new GZipStream(plik, CompressionMode.Decompress))
-        using (var pamiec = new MemoryStream())
+        using (var bufor = new BufferedStream(gz, 256 * 1024))
         {
-            gz.CopyTo(pamiec); pamiec.Position = 0;
-            using (var r = new BinaryReader(pamiec))
+            using (var r = new BinaryReader(bufor))
             {
                 if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "BYD2") { BraxRegion.Note("Bydgoszcz: inny format pliku " + plikBin + " — pominięty"); return; }
                 string naglowek = Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()));
@@ -405,7 +425,9 @@ public static class BraxBydgoszcz
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
                     mr.shadowCastingMode = mn.StartsWith("okno") || g.StartsWith("teren") ? ShadowCastingMode.Off : ShadowCastingMode.On;
-                    mr.receiveShadows = true;
+                    bool szyldMarketu = System.Array.IndexOf(SzyldyMarketu, mn) >= 0;
+                    if (szyldMarketu) mr.shadowCastingMode = ShadowCastingMode.Off;
+                    mr.receiveShadows = !szyldMarketu;
                     if (mn == "trawa") BraxRegionTrawa.Teren(mr, false, false);   // kępy z maski (TrawaMaska), nie z limitu miasta
                     // 10.12 (właściciel 22:38: „mówiłem, kolizja białych pasów” — zgłoszone 3.12): asfalt i parking mają wycięte dziury pod
                     // liniami (teren.py: ASF = JEZ − LIN, przeciw migotaniu), a linia była bez kolizji — w kolizji jezdni zostawały szczeliny
