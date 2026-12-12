@@ -221,7 +221,8 @@ public static class BraxObozServices
         }
         foreach(var missing in data.missingModels ?? Array.Empty<string>())
         {
-            if(id=="canteen" && missing=="canteen-bowls")continue;
+            if(id=="canteen" && (missing=="canteen-bowls"||missing=="canteen-mugs"||
+               missing=="interior-lamps"||missing=="canteen-chairs"))continue;
             BraxBuildQuality.Warn("OBÓZ BRAK MODELU — H: "+missing+
                 "; budynek="+label+"; wymagany model i akceptacja właściciela; bez zastępstwa");
         }

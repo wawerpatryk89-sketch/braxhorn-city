@@ -93,6 +93,9 @@ def restore(data, owner):
         key.touch(mode=0o600)
         run(assets.OPENSSL+['-d', '-in', str(wrapped), '-out', str(key), '-pass', 'env:KLUCZ'])
         stage = folder/'sources'; stage.mkdir()
+        if __name__ == "__main__":
+            import dining_assets
+            dining_assets.restore(cert, key, assets.PRIVATE / "Menu")
         # Verify BOTH deliveries before replacing any existing source. There is
         # no silent fallback to the old movement if the owner's delivery fails.
         for index, (receipt, cipher) in enumerate(((data, folder/data['package']['name']), (owner, owner_cipher))):

@@ -13,7 +13,7 @@ GEAR = (EDITOR/'BraxObozWyposazenie.cs').read_text(encoding='utf8')
 class Services(unittest.TestCase):
     def test_each_place_fits_both_long_sides(self):
         self.assertIn('F*.58f', GEAR)
-        self.assertIn('R*.15f-F*.064f', GEAR)
+        self.assertIn('R*.227f-F*.064f', GEAR)
         self.assertIn('Euler(0,31f,0)', GEAR)
         slots = set()
         for centre in (-2.7, 2.7):
@@ -23,10 +23,10 @@ class Services(unittest.TestCase):
                         x = centre+offset
                         z = row+face*(.93-.58)
                         slots.add((x, z))
-                        self.assertGreater(abs(row-z)-.084, .425/2)
-                        self.assertLess(abs(row-z)+.084, .5)
+                        self.assertGreater(abs(row-z)-.122, .425/2)
+                        self.assertLess(abs(row-z)+.122, .5)
                         for end in (-.070, .218):
-                            spoon_x = offset + .15 + end*sin(radians(31))
+                            spoon_x = offset + .227 + end*sin(radians(31))
                             spoon_z = .93-.58+.064-end*cos(radians(31))
                             self.assertLess(abs(spoon_x)+.024, 1.8)
                             self.assertLess(spoon_z+.013, .5)
@@ -48,6 +48,6 @@ class Services(unittest.TestCase):
         self.assertIn('PowierzchniaLozka(originalBed)', cabins)
         self.assertIn('collider.Raycast(ray', SERVICES)
         meal = (RUNTIME/'BraxObozPosilek.cs').read_text(encoding='utf8')
-        self.assertIn('lyzki[numer].localPosition=odlozona;', meal)
+        self.assertIn('widelec.localPosition=odlozona;', meal)
         self.assertIn('if(gracz.Paused)return;', meal)
         self.assertIn('void OnDisable()=>Wyczysc();', meal)

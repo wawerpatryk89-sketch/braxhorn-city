@@ -119,4 +119,7 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # Same pinned Chef as the estate. Only the chef and her walk/idle.
+    import camp_chef
+    camp_chef.restore()
 

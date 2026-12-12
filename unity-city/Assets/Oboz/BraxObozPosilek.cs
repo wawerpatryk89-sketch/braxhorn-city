@@ -4,60 +4,234 @@ using UnityEngine;
 // Only the canteen adds this component. Other seats keep their existing pose.
 // The pose is solved after the actor's rest clip and the shared seated pose.
 [DefaultExecutionOrder(245)]
-public sealed class BraxObozPosilek : MonoBehaviour
+public sealed partial class BraxObozPosilek : MonoBehaviour
 {
     const float K=BraxObozZawodnik.K;
     const float CzasKesa=2.55f;
     public BraxGymPlayer gracz;
     public BraxSeat[] miejsca;
-    public Transform[] lyzki;
+    public Transform[] sztucce;
     static BraxObozPosilek aktywny;
     int numer=-1;
-    float czas,siadanie;
-    bool jem;
-    Vector3 odlozona;
-    Quaternion kierunek;
-    Transform biodra,kregoslup,glowa,bark,lokiec;
-    Transform[] uda,kolana,stopy,palce,ramiona,przedramiona,nadgarstki,srodkowe;
-    BraxObozRuchStanowiska.Dlon dlon;
-    readonly BraxObozKadr kamera=new BraxObozKadr();
-
-    bool ZnajdzKosci()
+    public BraxObozObsluga obsluga;
+    public BraxObozNyxa nyxa;
+    public Transform szablon,pustyTalerz,pustaSzklanka;
+    [Serializable] public sealed class Produkt
     {
-        if(!gracz.visual)return false;
-        var kosci=gracz.visual.GetComponentsInChildren<Transform>(true);
-        Transform Kosc(string n)=>Array.Find(kosci,t=>t.name=="mixamorig"+n);
-        Transform[] Para(string n)=>new[]{Kosc("Left"+n),Kosc("Right"+n)};
-        biodra=Kosc("Hips");kregoslup=Kosc("Spine");glowa=Kosc("Head");
-        bark=Kosc("RightArm");lokiec=Kosc("RightForeArm");
-        uda=Para("UpLeg");kolana=Para("Leg");stopy=Para("Foot");palce=Para("ToeBase");
-        ramiona=Para("Arm");przedramiona=Para("ForeArm");
-        nadgarstki=Para("Hand");srodkowe=Para("HandMiddle1");
-        dlon=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigRightHand");
-        for(int i=0;i<2;i++)if(!uda[i]||!kolana[i]||!stopy[i]||!palce[i]||
-            !ramiona[i]||!przedramiona[i]||!nadgarstki[i]||!srodkowe[i])return false;
-        return biodra && kregoslup && glowa && bark && lokiec && dlon.Gotowa;
+        public string nazwa,opis;
+        public Transform model;
+        public Texture2D miniatura;
+        public float wysokosc;
     }
+    public Produkt[] dania,napoje;
+    readonly BraxObozKadr kamera=new BraxObozKadr();
+    Gosc brax,drugi,wDrodze;
+    readonly int[] danie={0,1},napoj={0,1};
+    int osoba;
+    bool menu,razem;
+    float kadrPodania,kadrKesa;
+    sealed class Gosc
+    {
+        float czas,siadanie;
+        bool jem;
+        Vector3 odlozona;
+        Quaternion kierunek;
+        Transform biodra,kregoslup,glowa,bark,lokiec;
+        Transform[] uda,kolana,stopy,palce,ramiona,przedramiona,nadgarstki,srodkowe;
+        BraxObozRuchStanowiska.Dlon dlon,lewa;
+        bool kot;
+        Vector3 warga;
+
+
+        internal Transform lawka,widelec,zestaw,kubek,miska,czysty,szklo;
+        SkinnedMeshRenderer porcja;
+        int ksztalty;
+        internal BraxObozTwarzRuch twarz;
+        internal bool podano,pije,zjedzone,wypite;
+        internal bool Zajety=>jem||pije;
+        internal float Gotowy=>siadanie;
+        internal int Kes=>1+(int)(czas/CzasKesa);
+        internal void Jedz(){ if(podano&&!Zajety&&!zjedzone){jem=true;czas=0;} }
+        internal void Pij(){ if(podano&&!Zajety&&!wypite){pije=true;czas=0;} }
+        Vector3 szklanka;
+        float wysokosc,poziom;
+        internal bool Usiadz(Transform visual, Transform miejsce, Transform sztucce)
+        {
+            if(!visual||!miejsce||!sztucce)return false;
+            lawka=miejsce;widelec=sztucce;
+            odlozona=widelec.localPosition;kierunek=widelec.localRotation;
+            twarz=visual.GetComponentInChildren<BraxObozTwarzRuch>(true);
+            var kosci=visual.GetComponentsInChildren<Transform>(true);
+            Transform Kosc(string n)=>Array.Find(kosci,t=>t.name=="mixamorig"+n);
+            Transform[] Para(string n)=>new[]{Kosc("Left"+n),Kosc("Right"+n)};
+            biodra=Kosc("Hips");kregoslup=Kosc("Spine");glowa=Kosc("Head");
+            bark=Kosc("RightArm");lokiec=Kosc("RightForeArm");
+            uda=Para("UpLeg");kolana=Para("Leg");stopy=Para("Foot");palce=Para("ToeBase");
+            ramiona=Para("Arm");przedramiona=Para("ForeArm");
+            nadgarstki=Para("Hand");srodkowe=Para("HandMiddle1");
+            // Lip seam at the centre of each v271 muzzle, transformed from
+            // the face exporter into the local Head frame (Unity mirrors Z).
+            kot=twarz && twarz.kto=="NYXA" || visual.GetComponentInParent<BraxObozNyxa>();
+            warga=kot?new Vector3(9.705987f,-.629152f,2.229672f):new Vector3(9.371142f,-.064632f,4.473421f);
+            lewa=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigLeftHand");
+            dlon=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigRightHand");
+            for(int i=0;i<2;i++)if(!uda[i]||!kolana[i]||!stopy[i]||!palce[i]||
+                !ramiona[i]||!przedramiona[i]||!nadgarstki[i]||!srodkowe[i])return false;
+            return biodra && kregoslup && glowa && bark && lokiec && dlon.Gotowa && lewa.Gotowa;
+        }
+
+        internal void Zwolnij()
+        {
+            if(twarz)twarz.Kęs(-1);
+            if(widelec){widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
+            if(zestaw)UnityEngine.Object.Destroy(zestaw.gameObject);
+        }
+        internal void Przygotuj(Transform taca,Produkt danie,Produkt napoj,BraxObozPosilek stol)
+        {
+            zestaw=taca;
+            miska=UnityEngine.Object.Instantiate(danie.model,taca,false);
+            miska.localPosition=Vector3.up*.009f;
+            porcja=miska.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            ksztalty=porcja && porcja.sharedMesh?Mathf.Min(3,porcja.sharedMesh.blendShapeCount):0;
+            czysty=UnityEngine.Object.Instantiate(stol.pustyTalerz,taca,false);
+            czysty.localPosition=miska.localPosition;czysty.gameObject.SetActive(false);
+            miska.gameObject.SetActive(true);
+            poziom=danie.wysokosc+.009f;
+            kubek=UnityEngine.Object.Instantiate(napoj.model,taca,false);
+            szklanka=new Vector3(-.157f,.009f,-.005f);
+            kubek.localPosition=szklanka;wysokosc=napoj.wysokosc;
+            szklo=UnityEngine.Object.Instantiate(stol.pustaSzklanka,taca,false);
+            szklo.localPosition=szklanka;
+            szklo.localScale=new Vector3(1.08f,wysokosc/.133f,1.08f);
+            szklo.gameObject.SetActive(false);
+            kubek.gameObject.SetActive(true);
+        }
+        internal void Pozuj()
+        {
+            Vector3 przod=lawka.forward,bok=lawka.right,gora=Vector3.up;
+            siadanie=Mathf.Min(1f,siadanie+Time.deltaTime/.38f);
+            float siad=Mathf.SmoothStep(0,1,siadanie);
+            // A bench is 45 cm above the floor. Anchor the pelvis above the
+            // cushion contact plane, not inside the plank. Keep both soles level.
+            biodra.position=lawka.position+K*(gora*Mathf.Lerp(.58f,kot?.165f:.300f,siad)+przod*Mathf.Lerp(.29f,kot?-.035f:.005f,siad));
+            if(kot)biodra.rotation=Quaternion.AngleAxis(28f*siad,bok)*biodra.rotation;
+            for(int i=0;i<2;i++)
+            {
+                float znak=i==0?-1f:1f;
+                var kostka=lawka.position+K*(przod*(kot?.37f:.354f)+bok*(znak*.172f)-gora*(kot?.306f:.332f));
+                Ustaw(uda[i],kolana[i],stopy[i],kostka,przod-bok*znak*.161f);
+                Celuj(stopy[i],palce[i],przod-gora*.455f+bok*(znak*.09f));
+            }
+            if(jem)
+            {
+                czas+=Time.deltaTime;
+                if(czas>=3*CzasKesa){jem=false;czas=0;zjedzone=true;miska.gameObject.SetActive(false);czysty.gameObject.SetActive(true);}
+            }
+            if(pije)
+            {
+                czas+=Time.deltaTime;
+                if(czas>=3.42f){pije=false;czas=0;wypite=true;kubek.gameObject.SetActive(false);szklo.gameObject.SetActive(true);}
+            }
+            float t=jem?czas%CzasKesa:0;
+            float otworz=Przejscie(t,1.26f,1.54f)*(1-Przejscie(t,1.8f,1.99f));
+            float zucie=Przejscie(t,1.93f,2.03f)*(1-Przejscie(t,2.29f,2.4f));
+            float polknij=Przejscie(t,2.3f,2.4f)*(1-Przejscie(t,2.4f,2.54f));
+            float picie=pije?Przejscie(czas,.65f,1.51f)*(1-Przejscie(czas,2.11f,2.93f)):0;
+            if(pije)polknij=Przejscie(czas,1.83f,1.98f)*(1-Przejscie(czas,2.06f,2.36f));
+            if(twarz)twarz.Kęs(.48f*otworz+zucie*(.106f+.071f*Mathf.Cos(31*t))+.098f*picie);
+            if(jem && ksztalty>0)
+            {
+                float stopien=(int)(czas/CzasKesa)+Przejscie(t,.89f,1.28f);
+                for(int i=0;i<ksztalty;i++)
+                    porcja.SetBlendShapeWeight(i,100f*Mathf.Clamp01(1-Mathf.Abs(stopien-i-1)));
+            }
+            float chwyt=jem?Przejscie(czas,0,.48f)*(1-Przejscie(czas,3*CzasKesa-.29f,3*CzasKesa)):0;
+            float doMiski=Przejscie(czas,.48f,.79f)*(1-Przejscie(czas,3*CzasKesa-.57f,3*CzasKesa-.29f));
+            float unies=Przejscie(t,.86f,1.58f)*(1-Przejscie(t,1.8f,2.22f));
+            float lyk=Przejscie(t,1.42f,1.72f)*(1-Przejscie(t,1.87f,2.17f));
+            Celuj(kregoslup,glowa,gora+przod*(.095f+.18f*chwyt+.065f*lyk));
+            for(int i=0;i<2;i++)
+            {
+                float znak=i==0?-1f:1f;
+                Vector3 przyUdzie=lawka.position+K*(bok*znak*.286f+gora*.33f+przod*.19f);
+                Ustaw(ramiona[i],przedramiona[i],nadgarstki[i],przyUdzie,bok*znak*.63f-gora);
+                Celuj(nadgarstki[i],srodkowe[i],-bok*znak*.93f+przod*.32f-gora*.35f);
+            }
+            Vector3 pysk=glowa.TransformVector(warga);
+            var spojrzenie=przod-gora*(.35f+.41f*chwyt-.19f*lyk-.13f*polknij-.30f*picie);
+            glowa.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(pysk,spojrzenie),siad)*glowa.rotation;
+            if(jem)
+            {
+
+                var start=lawka.TransformPoint(odlozona);
+                var ust=glowa.TransformPoint(warga)-gora*(.004f*K);
+                int kes=(int)(czas/CzasKesa);
+                var jedzenie=lawka.position+K*(przod*.58f+gora*(.30f+poziom*(1-.10f*kes))+bok*((kes-1)*.045f));
+                var obrot=Quaternion.Slerp(lawka.rotation*kierunek,lawka.rotation*Quaternion.Euler(32,-47,0),doMiski);
+                obrot=Quaternion.Slerp(obrot,lawka.rotation*Quaternion.Euler(-4,-139,0),unies);
+                var cel=Vector3.Lerp(jedzenie,ust,unies)-obrot*Vector3.forward*(.179f*K);
+                float nadRantem=.08f*4*doMiski*(1-doMiski)+.105f*4*unies*(1-unies);
+                var uchwyt=Vector3.Lerp(start,cel,doMiski)+gora*K*nadRantem;
+                // The thick padded palm reaches the handle from above. Blend
+                // the handle into the grip instead of snapping it off the table.
+                uchwyt+=gora*(K*.111f*chwyt*(1-doMiski));
+                var nad=dlon.nadgarstek;
+                Quaternion orientacja=Quaternion.FromToRotation(dlon.srodkowy.position-nad.position,
+                    przod*(1f-unies*.6f)-bok*(.18f+.8f*unies)+gora*(.48f*unies-.06f))*nad.rotation;
+                var odstep=(orientacja*Quaternion.Inverse(nad.rotation))*(dlon.Srodek(.005f)-nad.position);
+                var docelowy=Vector3.Lerp(nad.position,uchwyt-odstep,chwyt)+gora*(K*.6f*chwyt*(1-chwyt));
+                var obrotDloni=Quaternion.Slerp(nad.rotation,orientacja,chwyt);
+                Ustaw(bark,lokiec,nad,docelowy,bok*.66f-gora);
+                nad.rotation=obrotDloni;
+                widelec.SetPositionAndRotation(Vector3.Lerp(start,dlon.Srodek(.005f),Przejscie(chwyt,.75f,1)),obrot);
+            }
+            else {widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
+            if(kubek)
+            {
+                if(pije)
+                {
+                    float podnies=Przejscie(czas,0,.61f)*(1-Przejscie(czas,2.97f,3.42f));
+
+                    var rot=lawka.rotation*Quaternion.Euler(-47*picie,0,0);
+                    var start=zestaw.TransformPoint(szklanka);
+                    var usta=glowa.TransformPoint(warga)-gora*(.004f*K);
+                    var szczyt=usta-rot*(Vector3.up*wysokosc-Vector3.forward*.033f)*K;
+                    var dno=Vector3.Lerp(start,szczyt,picie)+K*(gora*.19f-bok*.07f)*(4*picie*(1-picie));
+                    var chwytSzkla=dno+rot*(Vector3.up*(wysokosc*.51f)-Vector3.right*.036f)*K;
+                    var r=nadgarstki[0];
+                    var orient=Quaternion.FromToRotation(srodkowe[0].position-r.position,rot*Vector3.forward)*r.rotation;
+                    var nad=chwytSzkla-(orient*Quaternion.Inverse(r.rotation))*(lewa.Srodek(.008f)-r.position);
+                    var poza=Quaternion.Slerp(r.rotation,orient,podnies);
+                    Ustaw(ramiona[0],przedramiona[0],r,Vector3.Lerp(r.position,nad,podnies)+gora*(K*.42f*podnies*(1-podnies)),-bok*.74f-gora);
+                    r.rotation=poza;
+                    kubek.SetPositionAndRotation(dno,rot);
+                }
+                else {kubek.localPosition=szklanka;kubek.localRotation=Quaternion.identity;}
+            }
+        }
+    }
+
     void OnDisable()=>Wyczysc();
     void Wyczysc()
     {
-        if(numer>=0 && lyzki[numer])
-        {
-            lyzki[numer].localPosition=odlozona;
-            lyzki[numer].localRotation=kierunek;
-        }
+        WyzerujKarte();
+        if(obsluga && wDrodze!=null)obsluga.Anuluj();
+        wDrodze=null;
+        if(drugi!=null && nyxa)nyxa.WstanOdStolu();
+        drugi?.Zwolnij();brax?.Zwolnij();
+        drugi=null;brax=null;menu=false;razem=false;
         if(aktywny==this)aktywny=null;
         if(numer>=0 && gracz && gracz.ready && gracz.view && !gracz.seat)gracz.PrzywrocPoBiezni();
-        numer=-1;jem=false;czas=siadanie=0f;kamera.Reset();
+        numer=-1;kadrKesa=kadrPodania=0;kamera.Reset();
     }
-    static void Celuj(Transform a,Transform b,Vector3 cel)
+    internal static void Celuj(Transform a,Transform b,Vector3 cel)
     {
         var kier=b.position-a.position;
         if(kier.sqrMagnitude>1e-8f && cel.sqrMagnitude>1e-8f)
             a.rotation=Quaternion.FromToRotation(kier,cel)*a.rotation;
     }
     // Two-bone IK with a fixed pole. Both lengths come from the actual rig.
-    static void Ustaw(Transform a,Transform b,Transform c,Vector3 koniec,Vector3 biegun)
+    internal static void Ustaw(Transform a,Transform b,Transform c,Vector3 koniec,Vector3 biegun)
     {
         Vector3 v=koniec-a.position;
         float x=(b.position-a.position).magnitude,y=(c.position-b.position).magnitude;
@@ -70,6 +244,36 @@ public sealed class BraxObozPosilek : MonoBehaviour
         Celuj(b,c,a.position+os*d-b.position);
     }
     static float Przejscie(float t,float a,float b)=>Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(a,b,t));
+
+    int Naprzeciw()
+    {
+        var punkt=brax.lawka.TransformPoint(new Vector3(0,0,1.86f));
+        for(int j=0;j<miejsca.Length;j++)
+            if((miejsca[j].transform.position-punkt).sqrMagnitude<.0025f)return j;
+        return -1;
+    }
+    void Zamow(Gosc g)
+    {
+        var taca=Instantiate(szablon,transform,false);
+        int kto=g==brax?0:1;
+        g.Przygotuj(taca,dania[danie[kto]],napoje[napoj[kto]],this);
+        wDrodze=g;obsluga.Zamow(g.lawka,taca);
+    }
+    void Przyjmij()
+    {
+        if(!obsluga||!obsluga.Wolna||brax.zestaw)return;
+        if(razem)
+        {
+            int i=Naprzeciw();
+            var g=new Gosc();
+            if(i<0||!nyxa||!g.Usiadz(nyxa.ramka,miejsca[i].transform,sztucce[i])||!nyxa.UsiadzDoStolu(g.lawka))
+            {
+                razem=false;osoba=0;Przewin();BraxSport.Pokaz("NYXA JEST ZAJĘTA",1.7f);return;
+            }
+            drugi=g;
+        }
+        menu=false;Zamow(brax);
+    }
     void LateUpdate()
     {
         if(!gracz || !gracz.seat || !gracz.ready)
@@ -82,87 +286,40 @@ public sealed class BraxObozPosilek : MonoBehaviour
         {
             Wyczysc();
             int k=Array.IndexOf(miejsca,gracz.seat);
-            if(k<0 || !lyzki[k] || !ZnajdzKosci())return;
-            numer=k;aktywny=this;
-            odlozona=lyzki[k].localPosition;kierunek=lyzki[k].localRotation;
+            if(k<0 || !sztucce[k])return;
+            var g=new Gosc();
+            if(!g.Usiadz(gracz.visual,miejsca[k].transform,sztucce[k]))return;
+            brax=g;numer=k;aktywny=this;menu=true;
         }
-        Transform lawka=miejsca[numer].transform;
-        Vector3 przod=lawka.forward,bok=lawka.right,gora=Vector3.up;
-        siadanie=Mathf.Min(1f,siadanie+Time.deltaTime/.38f);
-        float siad=Mathf.SmoothStep(0,1,siadanie);
-        // A bench is 45 cm above the floor. Anchor the pelvis above the
-        // cushion contact plane, not inside the plank. Keep both soles level.
-        biodra.position=lawka.position+K*(gora*Mathf.Lerp(.58f,.300f,siad)+przod*Mathf.Lerp(.29f,.005f,siad));
-        for(int i=0;i<2;i++)
+        if(wDrodze!=null && obsluga.Podano)
         {
-            float znak=i==0?-1f:1f;
-            var kostka=lawka.position+K*(przod*.354f+bok*(znak*.172f)-gora*.332f);
-            Ustaw(uda[i],kolana[i],stopy[i],kostka,przod-bok*znak*.161f);
-            Celuj(stopy[i],palce[i],przod-gora*.455f+bok*(znak*.09f));
+            wDrodze.podano=true;wDrodze=null;
         }
-        if(jem)
+        if(drugi!=null)
         {
-            czas+=Time.deltaTime;
-            if(czas>=3*CzasKesa){jem=false;czas=0;}
+            if(!nyxa||!nyxa.PrzyStole){Wyczysc();return;}
+            nyxa.PrzyStoleKrok(Time.deltaTime);
+            if(!drugi.zestaw && obsluga.Wolna)Zamow(drugi);
+            if(drugi.podano && !drugi.Zajety){if(!drugi.zjedzone)drugi.Jedz();else drugi.Pij();}
+            drugi.Pozuj();
         }
-        float t=czas%CzasKesa;
-        float chwyt=Przejscie(czas,0,.48f)*(1-Przejscie(czas,3*CzasKesa-.29f,3*CzasKesa));
-        float doMiski=Przejscie(czas,.48f,.79f)*(1-Przejscie(czas,3*CzasKesa-.57f,3*CzasKesa-.29f));
-        float unies=Przejscie(t,.86f,1.58f)*(1-Przejscie(t,1.8f,2.22f));
-        float lyk=Przejscie(t,1.42f,1.72f)*(1-Przejscie(t,1.87f,2.17f));
-        Celuj(kregoslup,glowa,gora+przod*(.095f+.18f*chwyt+.065f*lyk));
-        for(int i=0;i<2;i++)
-        {
-            float znak=i==0?-1f:1f;
-            Vector3 przyUdzie=lawka.position+K*(bok*znak*.286f+gora*.33f+przod*.19f);
-            Ustaw(ramiona[i],przedramiona[i],nadgarstki[i],przyUdzie,bok*znak*.63f-gora);
-            Celuj(nadgarstki[i],srodkowe[i],-bok*znak*.93f+przod*.32f-gora*.35f);
-        }
-        if(jem)
-        {
-            glowa.rotation=Quaternion.AngleAxis(8f*chwyt+7f*lyk,bok)*glowa.rotation;
-            Transform lyzka=lyzki[numer];
-            var start=lawka.TransformPoint(odlozona);
-            var ust=glowa.position+K*(przod*.213f-gora*.148f);
-            var zupa=lawka.position+K*(przod*.58f+gora*.357f);
-            var obrot=Quaternion.Slerp(lawka.rotation*kierunek,lawka.rotation*Quaternion.Euler(32,-47,0),doMiski);
-            obrot=Quaternion.Slerp(obrot,lawka.rotation*Quaternion.Euler(-4,-139,0),unies);
-            var cel=Vector3.Lerp(zupa,ust,unies)-obrot*Vector3.forward*(.179f*K);
-            float nadRantem=.08f*4*doMiski*(1-doMiski)+.105f*4*unies*(1-unies);
-            var uchwyt=Vector3.Lerp(start,cel,doMiski)+gora*K*nadRantem;
-            // The thick padded palm reaches the handle from above. Blend
-            // the handle into the grip instead of snapping it off the table.
-            uchwyt+=gora*(K*.111f*chwyt*(1-doMiski));
-            var nad=dlon.nadgarstek;
-            Quaternion orientacja=Quaternion.FromToRotation(dlon.srodkowy.position-nad.position,
-                przod*(1f-unies*.6f)-bok*(.18f+.8f*unies)+gora*(.48f*unies-.06f))*nad.rotation;
-            var odstep=(orientacja*Quaternion.Inverse(nad.rotation))*(dlon.Srodek(.005f)-nad.position);
-            var docelowy=Vector3.Lerp(nad.position,uchwyt-odstep,chwyt)+gora*(K*.6f*chwyt*(1-chwyt));
-            var obrotDloni=Quaternion.Slerp(nad.rotation,orientacja,chwyt);
-            Ustaw(bark,lokiec,nad,docelowy,bok*.66f-gora);
-            nad.rotation=obrotDloni;
-            lyzka.SetPositionAndRotation(Vector3.Lerp(start,dlon.Srodek(.005f),Przejscie(chwyt,.75f,1)),obrot);
-        }
-        else {lyzki[numer].localPosition=odlozona;lyzki[numer].localRotation=kierunek;}
+        brax.Pozuj();
+
         if(gracz.view)
         {
-            var obrys=new Bounds(lawka.position+(gora*.37f+przod*.18f)*K,new Vector3(1.04f,1.8f,1.04f)*K);
-            kamera.Show(gracz,obrys,-bok+przod*.54f+gora*.42f,lawka,.72f,1.65f*K);
+            var lawka=brax.lawka;
+            // Widen for service. Move to a closer three-quarter view as the player eats.
+            float dt=Time.deltaTime;
+            bool serwis=obsluga && obsluga.Wydaje;
+            kadrPodania=Mathf.MoveTowards(kadrPodania,serwis?1:0,dt*1.9f);
+            kadrKesa=Mathf.MoveTowards(kadrKesa,brax.Zajety&&!serwis?1:0,dt*1.16f);
+            float podaj=Mathf.SmoothStep(0,1,kadrPodania),blisko=Mathf.SmoothStep(0,1,kadrKesa);
+            float srodek=Mathf.Lerp(drugi!=null?.93f:.18f,.25f,blisko);
+            float glebokosc=Mathf.Lerp(drugi!=null?2.65f:1.04f,1.04f,blisko)+.84f*podaj;
+            var spojrzenie=lawka.position+K*(Vector3.up*(.37f+.24f*blisko)+lawka.forward*srodek);
+            var obrys=new Bounds(spojrzenie,new Vector3(1.04f+.57f*podaj,1.8f-.78f*blisko,glebokosc)*K);
+            var kierunek=-lawka.right+lawka.forward*((drugi!=null?.08f:.54f)+blisko*.50f)+Vector3.up*(.42f-.14f*blisko);
+            kamera.Show(gracz,obrys,kierunek,lawka,.72f,(1.65f-blisko*.45f)*K);
         }
-    }
-    static Rect Pole()
-    {
-        var r=BraxGui.BezpiecznyProstokat();float h=Mathf.Min(r.height,r.width);
-        return new Rect(r.center.x-h*.17f,r.yMax-h*.18f,h*.34f,h*.105f);
-    }
-    public static bool Zajmuje(Vector2 p)=>aktywny && BraxDotyk.W(p,Pole());
-    void OnGUI()
-    {
-        if(numer<0||!gracz||gracz.Paused||gracz.seat!=miejsca[numer]||siadanie<1)return;
-        Rect r=Pole();
-        BraxGui.Pigulka(r,jem?BraxGui.Ciemny:BraxGui.AkcentCiemny);
-        BraxGui.Napis(r,jem?"POSIŁEK  "+(1+(int)(czas/CzasKesa))+" / 3":"ZJEDZ",
-            BraxGui.Styl(Mathf.RoundToInt(r.height*.29f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
-        if(!jem && BraxDotyk.Klik(r)){czas=0f;jem=true;}
     }
 }

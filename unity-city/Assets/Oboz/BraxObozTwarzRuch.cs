@@ -36,6 +36,17 @@ public sealed class BraxObozTwarzRuch : MonoBehaviour
         mowaDo = Mathf.Max(mowaDo, Time.time + sekundy);
     }
 
+    float posilek=-1f;
+    public void Kęs(float rozwarcie)
+    {
+        posilek=rozwarcie<0?-1f:Mathf.Clamp01(rozwarcie);
+        if(skora && usta>=0 && !Mowi && !(glos && glos.isPlaying))
+        {
+            otwarcie=Mathf.Max(0,posilek);
+            skora.SetBlendShapeWeight(usta,otwarcie*100);
+        }
+    }
+
     public bool Mowi => Time.time < mowaDo;
 
     float Sylaby(float t)
@@ -66,7 +77,7 @@ public sealed class BraxObozTwarzRuch : MonoBehaviour
         if (usta >= 0)
         {
             float cel = Glosnosc();
-            if (cel < 0f) cel = t < mowaDo ? Sylaby(t) : 0f;
+            if (cel < 0f) cel = t < mowaDo ? Sylaby(t) : Mathf.Max(0,posilek);
             otwarcie = Mathf.MoveTowards(otwarcie, cel * silaMowy, Time.deltaTime * 9f);
             skora.SetBlendShapeWeight(usta, otwarcie * 100f);
         }

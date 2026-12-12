@@ -1,8 +1,9 @@
 using System;
+using UnityEditor;
 using UnityEngine;
 
 // Mesh profiles are expressed in local metres. The building already carries K.
-public sealed class BraxObozWyposazenie : BraxObozProfilSprzetu
+public sealed partial class BraxObozWyposazenie : BraxObozProfilSprzetu
 {
     static readonly Vector3 U=Vector3.up,F=Vector3.forward,R=Vector3.right;
     Mesh Finish(string title,int count)
@@ -91,54 +92,74 @@ public sealed class BraxObozWyposazenie : BraxObozProfilSprzetu
         var splashes=spray.emission;splashes.rateOverTime=135;
     }
 
-    Mesh Bowl()
+    Mesh Talerz()
     {
-        Turn(0,Vector3.zero,U,36,0,0,.046f,0,.05f,.005f,.059f,.015f,.079f,.058f,
-            .084f,.063f,.084f,.066f,.079f,.068f,.075f,.064f,.05f,.017f,0,.017f);
-        Turn(1,Vector3.zero,U,36,0,.047f,.066f,.047f,.071f,.055f,0,.055f);
-        for(int i=0;i<8;i++)
-        {
-            var a=Quaternion.AngleAxis(i*137.5f,U);
-            var p=U*.055f+a*F*(.018f+.005f*i);
-            Shaft(2,p-a*R*.005f,p+a*R*.005f,.0026f,7);
-        }
-        return Finish("Porcelana i zupa",3);
+        Turn(0,Vector3.zero,U,48,0,0,.069f,0,.071f,.002f,.104f,.016f,.108f,.019f,.108f,.021f,.10f,.021f,.069f,.007f,0,.007f);
+        return Finish("Pusty talerz",1);
     }
-    Mesh Spoon()
+    Mesh Widelec()
     {
-        // Local pivot is the grip, the tip points along positive Z.
-        Shaft(0,-F*.065f,F*.149f,.0065f);
-        Turn(0,-F*.065f,F,16,0,-.005f,.007f,0,.007f,.011f,.005f,.026f,0,.027f);
-        int start=vertices.Count;
-        Turn(0,F*.179f,U,24,0,-.008f,.016f,-.006f,.024f,.001f,.023f,.002f,.012f,-.004f,0,-.006f);
-        for(int i=start;i<vertices.Count;i++)
-        {
-            var p=vertices[i];p.z=.179f+(p.z-.179f)*1.62f;vertices[i]=p;
-        }
-        return Finish("Łyżka stołowa",1);
+        Shaft(0,-F*.065f,F*.131f,.0065f);
+        Shaft(0,F*.133f-R*.014f,F*.133f+R*.014f,.0042f);
+        for(int i=-3;i<=3;i+=2)
+            Shaft(0,F*.133f+R*i*.0042f,F*.18f+R*i*.0042f-U*.003f,.0018f,9);
+        return Finish("Widelec",1);
     }
     public static void Nakrycia(Transform room)
     {
         var seats=room.GetComponentsInChildren<BraxSeat>(true);
         var ceramic=BraxObozMaterials.Plain("stolowka-porcelana",new Color(.87f,.9f,.93f),.71f);
-        var soup=BraxObozMaterials.Plain("stolowka-krem-pomidorowy",new Color(.76f,.18f,.047f),.6f);
-        var leaf=BraxObozMaterials.Plain("stolowka-ziola",new Color(.11f,.35f,.046f),.24f);
         var stainless=BraxObozMaterials.Plain("stolowka-stal",new Color(.74f,.78f,.84f),.78f,.84f);
-        var bowl=new BraxObozWyposazenie().Bowl();
-        var spoon=new BraxObozWyposazenie().Spoon();
+        var spoon=new BraxObozWyposazenie().Widelec();
         var meal=room.gameObject.AddComponent<BraxObozPosilek>();
         meal.miejsca=Array.FindAll(seats,s=>s.label=="STOŁÓWKA" && !s.lie);
-        meal.lyzki=new Transform[meal.miejsca.Length];
+        meal.sztucce=new Transform[meal.miejsca.Length];
+        var templates=new GameObject("Karta • modele porcji").transform;
+        templates.SetParent(room,false);templates.gameObject.SetActive(false);
+        BraxObozPosilek.Produkt Pozycja(string id,string tytul,string opis,float miara,float poziom)
+        {
+            string path="Assets/Source/Prywatne/Oboz/Menu/"+id;
+            var src=AssetDatabase.LoadAssetAtPath<GameObject>(path+".glb");
+            var foto=AssetDatabase.LoadAssetAtPath<Texture2D>(path+".png");
+            if(!src||!foto)throw new InvalidOperationException("Brak produktu Tripo "+id);
+            var ob=new GameObject(tytul).transform;ob.SetParent(templates,false);
+            var model=UnityEngine.Object.Instantiate(src,ob,false);
+            model.transform.localScale*=miara;
+            return new BraxObozPosilek.Produkt{model=ob,nazwa=tytul,opis=opis,miniatura=foto,wysokosc=poziom};
+        }
+        meal.dania=new[]{
+            Pozycja("stek","Stek z grilla","Szparagi, ziemniaki i masło ziołowe",.216f,.033f),
+            Pozycja("losos","Łosoś z ryżem","Brokuły i cytryna",.216f,.04f),
+            Pozycja("kurczak","Pieczony kurczak","Frytki i surówka",.216f,.032f),
+            Pozycja("schabowy","Kotlet panierowany","Ziemniaki z koperkiem i buraczki",.216f,.044f),
+            Pozycja("spaghetti","Spaghetti bolognese","Sos mięsny, ser i bazylia",.216f,.079f)};
+        meal.napoje=new[]{
+            Pozycja("woda","Woda gazowana","Z kostkami lodu",.106f,.106f),
+            Pozycja("sok","Sok pomarańczowy","Na zimno",.14f,.14f),
+            Pozycja("kawa","Kawa mrożona","Z mlekiem i lodem",.155f,.155f),
+            Pozycja("koktajl","Koktajl truskawkowy","Z kawałkiem truskawki",.166f,.166f)};
+        meal.pustyTalerz=Mount(templates,Vector3.zero,"Talerz po posiłku",new BraxObozWyposazenie().Talerz(),ceramic);
+        var glass=BraxObozMaterials.Plain("stolowka-szklo",new Color(.76f,.93f,.97f,.235f),.8f);
+        glass.SetFloat("_Mode",3);glass.SetInt("_SrcBlend",(int)UnityEngine.Rendering.BlendMode.One);
+        glass.SetInt("_DstBlend",(int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        glass.SetInt("_ZWrite",0);glass.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+        glass.SetOverrideTag("RenderType","Transparent");glass.renderQueue=3000;
+        meal.pustaSzklanka=Mount(templates,Vector3.zero,"Pusta szklanka",new BraxObozWyposazenie().Szklanka(),glass);
+        var drewno=BraxObozMaterials.Pbr("wood");
+        meal.szablon=Mount(templates,Vector3.zero,"Taca",new BraxObozWyposazenie().Taca(),drewno,stainless);
+        meal.szablon.gameObject.SetActive(false);
         for(int i=0;i<meal.miejsca.Length;i++)
         {
             var seat=meal.miejsca[i].transform;
             // Table centre is 93 cm away. Stay on the near plank and clear
             // the existing trays by at least 51 mm on either side.
             Vector3 spot=U*.30f+F*.58f;
-            Mount(seat,spot,"Zupa pomidorowa",bowl,ceramic,soup,leaf);
-            var handle=Mount(seat,spot+R*.15f-F*.064f+U*.008f,"Łyżka",spoon,stainless);
+
+            var handle=Mount(seat,spot+R*.227f-F*.064f+U*.008f,"Widelec",spoon,stainless);
             handle.localRotation=Quaternion.Euler(0,31f,0);
-            meal.lyzki[i]=handle;
+            meal.sztucce[i]=handle;
         }
+        Wnetrze(room,0);
+        BraxObozKuchnia.Obsluga(room,meal);
     }
 }

@@ -67,10 +67,13 @@ public static class BraxObozValidation
                     cabin.effect.GetComponentsInChildren<ParticleSystem>(true).Length!=2)
                     errors.Add("Łaźnia · sprawdź kierunek wody, zawór i rozbryzg");
             var meals=scene.GetComponentsInChildren<BraxObozPosilek>(true);
-            if(meals.Length!=1 || meals.Any(m=>!m.gracz || m.miejsca==null || m.lyzki==null ||
-                m.miejsca.Length!=24 || m.lyzki.Length!=24 ||
-                m.miejsca.Any(s=>!s||s.lie) || m.lyzki.Any(t=>!t) || m.lyzki.Distinct().Count()!=24))
-                errors.Add("Stołówka · sprawdź 24 miejsca, łyżki i sterowanie posiłkiem");
+            if(meals.Length!=1 || meals.Any(m=>!m.gracz || m.miejsca==null || m.sztucce==null ||
+                m.miejsca.Length!=24 || m.sztucce.Length!=24 || !m.szablon || !m.pustyTalerz || !m.pustaSzklanka ||
+                !m.obsluga || !m.obsluga.krok || !m.obsluga.postoj || !m.nyxa ||
+                m.dania==null || m.dania.Length!=5 || m.napoje==null || m.napoje.Length!=4 ||
+                m.dania.Concat(m.napoje).Any(p=>p==null||!p.model||!p.miniatura||p.wysokosc<=0) ||
+                m.miejsca.Any(s=>!s||s.lie) || m.sztucce.Any(t=>!t) || m.sztucce.Distinct().Count()!=24))
+                errors.Add("Stołówka · sprawdź 24 miejsca, widelce, kartę i obsługę zamówień");
             if(sanitaryControls.Count(f=>f.kind==BraxObozFacility.Kind.Toilet)!=2)
                 errors.Add("Dwa WC muszą posiadać działające przyciski spłukiwania");
             if(sanitaryControls.Count(f=>f.kind==BraxObozFacility.Kind.Sink && f.effect)!=2)

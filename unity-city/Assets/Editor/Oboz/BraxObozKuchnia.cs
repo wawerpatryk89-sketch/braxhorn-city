@@ -1,0 +1,96 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEditor;
+using Object=UnityEngine.Object;
+
+public static class BraxObozKuchnia
+{
+    const string Folder="Assets/Source/Rocketbox/";
+    const string Chef=Folder+"Avatars/Chef_Female_01/";
+    static Material Uniform(bool head)
+    {
+        string part=head?"head":"body",suffix=head?"_a":"";
+        Texture2D Map(string name)
+        {
+            var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(Chef+"Textures/f110_"+part+"_"+name+suffix+".png");
+            if(!tex)throw new InvalidOperationException("Chef · brak mapy "+part+" "+name);
+            return tex;
+        }
+        var mat=BraxObozMaterials.Plain("chef-"+part,Color.white,.27f);
+        mat.mainTexture=Map("color");
+        mat.SetTexture("_BumpMap",Map("normal"));mat.EnableKeyword("_NORMALMAP");
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+    // Same Biped and clips as the estate. Keep local sway but consume forward
+    // displacement only once, in the path controller. Original FBX stays intact.
+    static AnimationClip Ruch(string nazwa, out float speed,float scale)
+    {
+        var src=AssetDatabase.LoadAllAssetsAtPath(Folder+"Animations/"+nazwa+".fbx")
+            .OfType<AnimationClip>().First(c=>!c.name.StartsWith("__preview"));
+        var dst=new AnimationClip{name=nazwa,legacy=true,frameRate=src.frameRate,wrapMode=WrapMode.Loop};
+        float travel=0,len=Mathf.Max(.001f,src.length);
+        foreach(var b in AnimationUtility.GetCurveBindings(src))
+        {
+            if(b.type!=typeof(Transform)||b.propertyName.StartsWith("m_LocalScale"))continue;
+            string path=b.path.Replace("Bip02","Bip01");
+            if(path.EndsWith("Nub")||path.Contains("Footsteps")||path.Contains("MotionExtraction"))continue;
+            var c=AnimationUtility.GetEditorCurve(src,b);
+            if(c==null||c.length==0)continue;
+            if(path=="Bip01" && (b.propertyName=="m_LocalPosition.x"||b.propertyName=="m_LocalPosition.z"))
+            {
+                float d=c.Evaluate(len)-c.Evaluate(0);
+                var keys=c.keys;
+                for(int i=0;i<keys.Length;i++)
+                {
+                    keys[i].value-=d*keys[i].time/len;
+                    keys[i].inTangent-=d/len;keys[i].outTangent-=d/len;
+                }
+                c.keys=keys;travel+=d*d;
+            }
+            AnimationUtility.SetEditorCurve(dst,EditorCurveBinding.FloatCurve(path,typeof(Transform),b.propertyName),c);
+        }
+        speed=Mathf.Sqrt(travel)*scale/len;
+        dst.EnsureQuaternionContinuity();
+        string file=BraxObozCharacters.Generated+"/chef-"+nazwa+".anim";
+        var old=AssetDatabase.LoadAssetAtPath<AnimationClip>(file);
+        if(!old){AssetDatabase.CreateAsset(dst,file);return dst;}
+        EditorUtility.CopySerialized(dst,old);EditorUtility.SetDirty(old);Object.DestroyImmediate(dst);return old;
+    }
+    public static void Obsluga(Transform room,BraxObozPosilek meal)
+    {
+        var src=AssetDatabase.LoadAssetAtPath<GameObject>(Chef+"Chef_Female_01.fbx");
+        if(!src)throw new InvalidOperationException("Stołówka · brak Chef_Female_01");
+        var root=new GameObject("Kucharka — obsługa stolików").transform;
+        root.SetParent(room,false);root.localPosition=new Vector3(-2.14f,.16f,3.09f);
+        var pod=Object.Instantiate(src,root,false);
+        foreach(var anim in pod.GetComponentsInChildren<Animation>(true))Object.DestroyImmediate(anim);
+        var smr=pod.GetComponentInChildren<SkinnedMeshRenderer>(true);
+        smr.sharedMaterials=smr.sharedMaterials.Select(m=>Uniform(m.name.ToLowerInvariant().Contains("head"))).ToArray();
+        var kosci=pod.GetComponentsInChildren<Transform>(true);
+        Transform T(string key)=>kosci.First(t=>t.name=="Bip01 "+key);
+        Transform[] Para(string key)=>new[]{T("L "+key),T("R "+key)};
+        var f=T("L Toe0").position-T("L Foot").position+T("R Toe0").position-T("R Foot").position;
+        f.y=0;
+        pod.transform.rotation=Quaternion.AngleAxis(Vector3.SignedAngle(f,root.forward,Vector3.up),Vector3.up)*pod.transform.rotation;
+        // Height includes the chef's hat. Measure the actual soles on the bind mesh.
+        var baked=new Mesh();
+        try
+        {
+            smr.BakeMesh(baked);
+            float dol=baked.vertices.Min(v=>root.InverseTransformPoint(smr.transform.TransformPoint(v)).y);
+            pod.transform.localPosition-=Vector3.up*dol;
+        }
+        finally{Object.DestroyImmediate(baked);}
+        var ob=root.gameObject.AddComponent<BraxObozObsluga>();
+        ob.sala=room;ob.model=pod.transform;ob.stol=meal;
+        ob.grzbiet=T("Spine");ob.glowa=T("Head");
+        ob.bark=Para("UpperArm");ob.lokiec=Para("Forearm");ob.dlon=Para("Hand");ob.palec=Para("Finger2");
+        float scale=Mathf.Abs(pod.transform.localScale.x);
+        ob.postoj=Ruch("f_idle_neutral_01",out _,scale);
+        ob.krok=Ruch("f_walk_neutral_01",out ob.metryNaSekunde,scale);
+        if(ob.metryNaSekunde<.35f||ob.metryNaSekunde>2.3f)ob.metryNaSekunde=1.21f;
+        meal.obsluga=ob;
+    }
+}

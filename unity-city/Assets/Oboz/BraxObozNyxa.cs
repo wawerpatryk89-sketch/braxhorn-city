@@ -34,7 +34,25 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public bool Gotowa { get; private set; }
     public bool PrzyLinie { get; private set; }
     bool wWalce;
-    public bool Przejeta { get => wWalce || PrzyLinie || NaBiegu; private set => wWalce=value; }
+    public bool Przejeta { get => wWalce || PrzyLinie || NaBiegu || PrzyStole; private set => wWalce=value; }
+
+    public bool PrzyStole { get; private set; }
+    public bool UsiadzDoStolu(Transform miejsce)
+    {
+        if(!isActiveAndEnabled||!Gotowa||Przejeta||NaLapach||WDrodze||!poza||!miejsce||BraxObozWalka.Trwa)return false;
+        domPozycja=transform.position;domObrot=transform.rotation;
+        PrzyStole=true;Widoczna(true);akcja=null;
+        transform.SetPositionAndRotation(miejsce.position-Vector3.up*.45f*K,miejsce.rotation);
+        return true;
+    }
+    public void PrzyStoleKrok(float dt){if(PrzyStole)Graj(Rest,dt,false);}
+    public void WstanOdStolu()
+    {
+        if(!PrzyStole)return;
+        transform.SetPositionAndRotation(domPozycja,domObrot);
+        PrzyStole=false;akcja=null;jednorazowa=null;
+        if(Gotowa && poza)Graj(Stand,.14f,false);
+    }
 
     public bool NaBiegu { get; private set; }
     public bool ZajmijBieg()

@@ -683,6 +683,11 @@ public static partial class BraxObozEnvironment
         // Floor top is .16 m. Put the threshold ON that surface instead of
         // embedding its lower 12.5 cm in the cabin/terrain.
         Box(t,"Próg szczelny pod skrzydłem",new Vector3(0,.23f,-4.18f),new Vector3(1.10f,.14f,.26f),metal,false);
+        Optional("Wnętrze "+name,()=>{
+            var pokoj=Group("Wyposażenie sypialni",t,Vector3.zero);
+            pokoj.localScale=Vector3.one*K;
+            BraxObozWyposazenie.Wnetrze(pokoj,name[name.Length-1]-'0');
+        });
         var entranceStep=Box(t,"Stopień wejścia",new Vector3(0,.05f,-4.5f),new Vector3(1.6f,.1f,.8f),wood);
         BraxObozPlacement.OnGround(entranceStep.transform,
             entranceStep.GetComponentsInChildren<Renderer>(true),
