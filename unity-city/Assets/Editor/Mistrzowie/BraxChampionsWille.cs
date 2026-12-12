@@ -742,19 +742,9 @@ public static partial class BraxChampionsWille
     {
         string tag = Nazwy[nr - 1]; Out_(false); float y = FFL1;
         // ---- living: two armchairs facing each other across the round table, two lounge chairs at the glass, side tables
-        // 10.12 (owner 06:04-06:05 "na fotelu ... jakbym siedział i oglądał telewizor"): in villa 1 this armchair turns to the TV
-        // over the fireplace (its front at the screen's centre) - the console's chair; elsewhere it faces its pair as before
-        if (nr == 1)
-        {
-            var doTv = new Vector3(GX0 + T + .12f - (-10.4f), 0f, -.6f - (-2.9f)); doTv.Normalize();
-            float yawTv = Mathf.Atan2(doTv.x, doTv.z) * Mathf.Rad2Deg;
-            Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel do konsoli", new Vector3(-10.4f, .012f, -2.9f), yawTv), new Vector3(-10.4f, .45f, -2.9f), doTv, "FOTEL");
-        }
-        else
         Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel", new Vector3(-10.4f, .012f, -2.9f), 0f), new Vector3(-10.4f, .45f, -2.9f), Vector3.forward, "FOTEL");
         Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel", new Vector3(-10.4f, .012f, 1.7f), 180f), new Vector3(-10.4f, .45f, 1.7f), Vector3.back, "FOTEL");
         Model("HotelSobczak/coffee_table_round_01/coffee_table_round_01_2k.gltf", "stolik kawowy", new Vector3(-10.4f, .012f, -.6f), 0f);
-        if (nr == 1) KonsolaWSalonie(tag);
         W.Kolizja(new Vector3(-10.4f, .2f, -.6f), new Vector3(1.0f, .4f, 1.0f), Quaternion.identity);
         foreach (float z in new[] { -2.5f, 1.3f }) Model("HotelSobczak/side_table_01/side_table_01_1k.gltf", "stolik boczny", new Vector3(-8.2f, .012f, z), 0f);
         foreach (float x in new[] { -11.2f, -8.6f })
@@ -811,20 +801,21 @@ public static partial class BraxChampionsWille
     // 10.12 BRAXHORN PLAY in villa 1's living room (owner 06:04 "tą konsolę mi wstawisz w willi jakiejś na próbę ... musi być
     // pilot"): the console, its pad and the TV's remote on the stone bench under the 85" TV (beyond the fire's end), and the
     // living room's TV, remote and console (BraxChampionsKonsolaSalon): the sofa's places and the turned armchair open its view.
-    // His models from the pack konsola_01 (konsola/konsola_modele.py); without the pack the bench stays bare and the remote
-    // still works (TV, films), the console's pad only on the phone's screen.
+    // Villa 1 only. Keep the console in the house's local coordinates, like the TV and seats.
     public static int KonsoleWSalonie;
-    static void KonsolaWSalonie(string tag)
+    static void KonsolaWSalonie(string tag, Vector3[] miejsca)
     {
-        float fx = GX0 + T, lawa = .40f, x = fx + .37f;
-        var konsola = ModelKonsoli("konsola_braxhorn_play", tag + " | BRAXHORN PLAY konsola", new Vector3(x, lawa, 1.55f), 90f, true);
-        var pad = ModelKonsoli("pad_braxhorn_play", tag + " | BRAXHORN PLAY pad", new Vector3(x, lawa, 1.05f), 90f, false);
-        ModelKonsoli("pilot_braxhorn_vision", tag + " | pilot BRAXHORN VISION", new Vector3(x, lawa, 1.95f), 180f, true);
+        const float lawa = .40f, x = -4.33f;
+        var konsola = ModelKonsoli("konsola_braxhorn_play", tag + " | BRAXHORN PLAY konsola", new Vector3(x, lawa, -4.86f), 90f, true);
+        var pad = ModelKonsoli("pad_braxhorn_play", tag + " | BRAXHORN PLAY pad", new Vector3(x, lawa, -5.23f), 90f, false);
+        var pilot = ModelKonsoli("pilot_braxhorn_vision", tag + " | pilot BRAXHORN VISION", new Vector3(x, lawa, -4.49f), 180f, true);
+        if (!konsola || !pilot || !pad || miejsca.Length < 2)
+            throw new System.InvalidOperationException("Willa 1: brak wyposażenia BRAXHORN PLAY lub miejsc przed TV");
         var k = Punkt(tag + " | salon: telewizor, pilot, konsola BRAXHORN PLAY (BraxChampionsKonsolaSalon)", Vector3.zero);
         var c = k.gameObject.AddComponent<BraxChampionsKonsolaSalon>();
         c.nazwa = tag;
-        c.tvLokal = new Vector3(fx + .12f, 1.95f, -.6f);
-        c.miejscaLokalne = new[] { new Vector3(-8.9f, .45f, -1.6f), new Vector3(-8.9f, .45f, -.6f), new Vector3(-8.9f, .45f, .4f), new Vector3(-10.4f, .45f, -2.9f) };
+        c.tvLokal = new Vector3(-4.58f, 2.2f, -6.4f);
+        c.miejscaLokalne = miejsca;
         c.pad = pad ? pad.transform : null;
         if (konsola) foreach (var r in konsola.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("BX_Dioda")) { c.diodaKonsoli = r; r.enabled = false; }
         KonsoleWSalonie++;

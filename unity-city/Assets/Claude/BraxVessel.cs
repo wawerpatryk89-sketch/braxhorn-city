@@ -43,6 +43,7 @@ public sealed class BraxVessel : MonoBehaviour
     // lies still (kolysanie: the share of the small boats' rocking her 40 m hull keeps).
     public bool pokladChodzony;
     public bool waterBoard, waterLadder;
+    public bool sterZRufy; // MM 02: powrót do steru także z platformy po wejściu po drabince
     public Vector3 waterLip;
     public float wGlabPlatformy = .50f;   // standing feet measured forward from the original lip
     public float odsuniecieDrabinki;      // fitted rung behind the platform lip, in local world units
@@ -176,7 +177,7 @@ public sealed class BraxVessel : MonoBehaviour
         if (riderScene.IsValid() && riderScene.isLoaded && p.gameObject.scene != riderScene)
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(p.gameObject, riderScene);
         p.transform.position = transform.TransformPoint(wyjscie) + Vector3.up * .05f;
-        p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
+        p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + (sterZRufy ? 180f : 0f), 0);
         p.body.enabled = true;
         p.vessel = null;
         rider = null; speed = 0; side = 0;
@@ -237,7 +238,7 @@ public sealed class BraxVessel : MonoBehaviour
         if (riderScene.IsValid() && riderScene.isLoaded && p.gameObject.scene != riderScene)
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(p.gameObject, riderScene);
         p.transform.position = best + Vector3.up * .08f;
-        p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
+        p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + (sterZRufy ? 180f : 0f), 0);
         p.body.enabled = true;
         p.vessel = null;
         rider = null; speed = 0; side = 0;

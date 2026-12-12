@@ -63,7 +63,7 @@ class Port(unittest.TestCase):
         self.assertIn('string bandera=BraxChampionsFlagi.Bandera(index);', J)
         self.assertIn("vessel.pokladChodzony=true;", J)
         self.assertIn('var l1=Poziom("_lod1");var l2=Poziom("_lod2");', J)                      # her inside only close by
-        self.assertIn("new LOD(.25f,mdl.GetComponentsInChildren<Renderer>(true))", J)
+        self.assertIn("new LOD(.25f,mdl.GetComponentsInChildren<Renderer>(true).Concat(osprzet.GetComponentsInChildren<Renderer>(true)).ToArray())", J)
         self.assertIn('WNETRZE = ("salon", "galley",', NARZ)
         self.assertIn("vessel.kolo=kolo;vessel.hipsSeat=true;", J)
         self.assertIn("try{stoi=PlaceJacht02(boats,bay,jm,jw,jIdx,pierY);}", HARB)

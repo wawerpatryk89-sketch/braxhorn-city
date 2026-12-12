@@ -134,7 +134,8 @@ class Przenosiny(unittest.TestCase):
 class WBudowie(unittest.TestCase):
     def test_in_the_build_and_streamed(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertIn('BraxChampionsPostep.Krok("Park Centralny z osiedla (kwartał dworca przy Z330)",()=>BraxChampionsParkCentralny.Zbuduj(null));', b)
+        self.assertIn("BraxChampionsParkCentralny.Zbuduj(null);", b)
+        self.assertIn("if(BraxChampionsParkCentralny.Zbudowane!=1) throw", b)
         p = (ED / "BraxChampionsPodzial.cs").read_text(encoding="utf-8")
         self.assertIn('Strefa("Mistrzowie_Park_Centralny", "MIASTO MISTRZÓW | PARK CENTRALNY", 150f, 280f, 60000),', p)
         self.assertIn('public const string Nazwa = "MIASTO MISTRZÓW | PARK CENTRALNY";', SRC)
@@ -148,7 +149,9 @@ class WBudowie(unittest.TestCase):
 
     def test_sources_fetched_before_unity_and_not_fatal(self):
         w = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text(encoding="utf-8")
-        self.assertIn('python3 unity-tools/claude/fetch_osiedle.py || echo "::warning::estate sources not fetched', w)
+        self.assertIn('            unity-tools/claude/fetch_osiedle.py\n', w)
+        self.assertIn('python3 unity-tools/claude/fetch_osiedle.py\n', w)
+        self.assertNotIn('python3 unity-tools/claude/fetch_osiedle.py ||', w)
         self.assertLess(w.index("unity-tools/claude/fetch_osiedle.py"), w.index("unity-tools/mistrzowie/tekstury_glb_osobno.py"))
         self.assertTrue((ROOT / "unity-tools/claude/fetch_osiedle.py").is_file())
 

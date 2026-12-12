@@ -84,7 +84,7 @@ class Marina(unittest.TestCase):
         self.assertIn("vessel.kolo=kolo;", HARB)
         self.assertIn("var g=new GameObject(nazwa).transform;g.SetParent(kolo,false);", HARB)      # the hands turn with the wheel
         self.assertIn("vessel.seat=Lok(prof.biodra);vessel.hipsSeat=true;", HARB)
-        self.assertIn('BraxChampionsFlagi.NaMaszcie(root,model+": bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,', HARB)
+        self.assertIn('BraxChampionsFlagi.NaMaszcie(osprzet,model+": bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,', HARB)
         self.assertIn("var grupa=root.gameObject.AddComponent<LODGroup>();", HARB)
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": brak łodzi właściciela "+model+" (paczka braxhorn-sklep-motorowki-02', HARB)
         self.assertIn("(prof.dno+zanurzenie)*K", HARB)                                             # its own draft

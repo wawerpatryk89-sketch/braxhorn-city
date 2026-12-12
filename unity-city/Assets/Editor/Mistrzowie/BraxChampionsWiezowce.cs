@@ -39,8 +39,11 @@ public static class BraxChampionsWiezowce
         new Tower{id="T10",name="MEDIA",x=725,z=570,yaw=180f,shape=Shape.Ellipse,floors=34},
         new Tower{id="T12",name="KLUB / BIURA",x=610,z=465,yaw=0f,shape=Shape.Stacked,floors=33},
         new Tower{id="T13",name="USŁUGI / KLUB",x=725,z=465,yaw=0f,shape=Shape.Taper,floors=36},
+        new Tower{id="T15",name="HANDEL / BIURA",x=885,z=280,yaw=180f,shape=Shape.Ellipse,floors=38},
+        new Tower{id="T16",name="RESTAURACJA / BIURA",x=1080,z=175,yaw=270f,shape=Shape.Taper,floors=44},
+        new Tower{id="T19",name="BIURA / USŁUGI",x=150,z=385,yaw=0f,shape=Shape.Ellipse,floors=35},
     };
-    public static readonly string[] Ids={"T08","T09","T10","T12","T13"};
+    public static readonly string[] Ids={"T08","T09","T10","T12","T13","T15","T16","T19"};
     // the lift core in plan: x from x0, z from z0, w wide, d deep (local metres)
     struct Core{public float xMin,yMin,width,height;public float xMax=>xMin+width;public float yMax=>yMin+height;
         public Core(float x0,float z0,float w,float d){xMin=x0;yMin=z0;width=w;height=d;}}
@@ -417,7 +420,7 @@ public static class BraxChampionsWiezowce
         // 6 m (the BRAXHORN TOWER 0.6 x 0.8 m on its blades' lines, every 3 m) - the piers of a premium tower's base
         podiumEvery=t.shape==Shape.Setback?2:4;podiumW=t.shape==Shape.Setback?.60f:1.0f;podiumD=.80f;
         palmSpots.Clear();
-        Site();
+        Site(t);
         Forecourt(t);
         float roof;
         switch(t.shape)
@@ -475,17 +478,22 @@ public static class BraxChampionsWiezowce
     }
 
     // ---------------- the plot: granite plaza over the whole 55 x 55 m, planters, the tower stands on it ----------------
-    static void Site()
+    // Local -Z faces the entrance. On the eastern plot the 70 m frontage runs along world Z.
+    static float HalfDepth(Tower t)=>t.id=="T15"||t.id=="T16"||t.id=="T19"?25f:PlotHalf;
+    static float HalfWidth(Tower t)=>t.id=="T16"?35f:HalfDepth(t);
+    static void Site(Tower t)
     {
+        float halfX=HalfWidth(t),halfZ=HalfDepth(t);
         W.Grupa=outside;W.Wnetrze=false;
-        W.MM(plaza,-PlotHalf,PlotHalf,PlotBaseY,SiteY,-PlotHalf,PlotHalf,true);
+        W.MM(plaza,-halfX,halfX,PlotBaseY,SiteY,-halfZ,halfZ,true);
         // granite planters with lawn at the four corners of the plaza (each its own body: granite sides, lawn top)
         foreach(float sx in new[]{-1f,1f})foreach(float sz in new[]{-1f,1f})
         {
-            float cx=sx*(PlotHalf-4f),cz=sz*(PlotHalf-4f);
-            var bed=Box4(3f,3f,cx,cz);
+            float r=halfZ<PlotHalf?1.75f:3f;
+            float cx=sx*(halfX-r-1f),cz=sz*(halfZ-r-1f);
+            var bed=Box4(r,r,cx,cz);
             Prism(granite,null,grass,bed,SiteY,SiteY+.45f);
-            W.KolizjaMM(cx-3f,cx+3f,SiteY,SiteY+.45f,cz-3f,cz+3f);
+            W.KolizjaMM(cx-r,cx+r,SiteY,SiteY+.45f,cz-r,cz+r);
             palmSpots.Add(new Vector3(cx,SiteY+.45f,cz));
         }
     }
@@ -499,22 +507,31 @@ public static class BraxChampionsWiezowce
     // between them; before BRAXHORN TOWER a fountain with running water (BraxChampionsFontanna).
     public const float SidewalkNorthZ=633.022f,SidewalkSouthZ=347.012f;
     /// <summary>The forecourts in world nominal metres (x0, x1, z0, z1): the plot's width, from the plot to the sidewalk.</summary>
+    static Vector4 Apron(Tower t)
+    {
+        float w=HalfWidth(t),d=HalfDepth(t);
+        if(t.id=="T16")return new Vector4(t.x+d,1113.022f,t.z-w,t.z+w);
+        if(t.id=="T15")return new Vector4(t.x-w,t.x+w,t.z+d,313.022f);
+        return t.yaw==180f?new Vector4(t.x-w,t.x+w,t.z+d,SidewalkNorthZ):new Vector4(t.x-w,t.x+w,SidewalkSouthZ,t.z-d);
+    }
     public static List<Vector4> Forecourts()
     {
         var r=new List<Vector4>();
         foreach(var t in Towers)
-            r.Add(t.yaw==180f?new Vector4(t.x-PlotHalf,t.x+PlotHalf,t.z+PlotHalf,SidewalkNorthZ):new Vector4(t.x-PlotHalf,t.x+PlotHalf,SidewalkSouthZ,t.z-PlotHalf));
+            r.Add(Apron(t));
         return r;
     }
     static Material fountainWater,fountainJet;
     static int forecourtPlanters;
     static void Forecourt(Tower t)
     {
-        float depth=t.yaw==180f?SidewalkNorthZ-(t.z+PlotHalf):(t.z-PlotHalf)-SidewalkSouthZ;
+        var a=Apron(t);
+        float depth=t.id=="T16"?a.y-a.x:a.w-a.z;
+        float halfX=HalfWidth(t),halfZ=HalfDepth(t);
         if(depth<2f)return;
         W.Grupa=outside;W.Wnetrze=false;
-        float z0=-PlotHalf-depth,z1=-PlotHalf;                                // local: the front is -z
-        W.MM(plaza,-PlotHalf,PlotHalf,PlotBaseY,SiteY,z0,z1,true);
+        float z0=-halfZ-depth,z1=-halfZ;                                // local: the front is -z
+        W.MM(plaza,-halfX,halfX,PlotBaseY,SiteY,z0,z1,true);
         // the avenue: planters 2.4 x 2.4 m (granite sides, lawn top 45 cm) at x +-18, every 11 m from 5 m off the plot
         forecourtPlanters=0;
         for(float d=5f;d<=depth-3f;d+=11f)
@@ -525,9 +542,9 @@ public static class BraxChampionsWiezowce
                 W.KolizjaMM(cx-1.2f,cx+1.2f,SiteY,SiteY+.45f,cz-1.2f,cz+1.2f);
                 palmSpots.Add(new Vector3(cx,SiteY+.45f,cz));forecourtPlanters++;
                 // a granite bench facing the avenue's axis, half-way to the next planter
-                if(d+5.5f<=depth-3f)
+                if(depth<10f || d+5.5f<=depth-3f)
                 {
-                    float bz=cz-5.5f;
+                    float bz=depth<10f?cz+3f:cz-5.5f;
                     W.MM(granite,cx-.25f,cx+.25f,SiteY,SiteY+.45f,bz-1.2f,bz+1.2f,true);
                     for(int i=-1;i<=1;i++){W.Grupa=outside;W.Siedzisko(new Vector3(cx,SiteY+.45f,bz+i*.75f),new Vector3(-sx,0,0),"ŁAWKA NA PLACU");seats++;}
                 }

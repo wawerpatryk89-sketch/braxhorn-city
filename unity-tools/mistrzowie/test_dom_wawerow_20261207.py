@@ -174,7 +174,8 @@ class Miejsce(unittest.TestCase):
 
     def test_in_the_build_streamed_and_never_a_hole(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertIn("()=>BraxChampionsDomWawerow.Zbuduj(null));", b)
+        self.assertIn("BraxChampionsDomWawerow.Zbuduj(null);", b)
+        self.assertIn("if(BraxChampionsDomWawerow.Zbudowane!=1) throw", b)
         p = (ED / "BraxChampionsPodzial.cs").read_text(encoding="utf-8")
         self.assertIn('Strefa("Mistrzowie_Dom_Wawerow", "MIASTO MISTRZÓW | DOM RODZINY WAWERÓW", 150f, 280f, 60000),', p)
         self.assertFalse("MIASTO MISTRZÓW | WJAZD DO DOMU WAWERÓW".startswith("MIASTO MISTRZÓW | DOM RODZINY WAWERÓW"))

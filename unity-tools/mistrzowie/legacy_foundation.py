@@ -414,6 +414,8 @@ STREET_PALM_STEP,STREET_PALM_OFF,STREET_PALM_JUNCTION=20,21,25
 _TOWERS={b['id']:b for b in buildings if b['id'] in ('T08','T09','T10','T12','T13')}
 STREET_PALM_SKIP=[(t['x']-27.5-2,t['z']+27.5,59,633.022-(t['z']+27.5)+2) for k,t in _TOWERS.items() if k in ('T08','T09','T10')]
 STREET_PALM_SKIP+=[(t['x']-27.5-2,347.012-2,59,(t['z']-27.5)-347.012+2) for k,t in _TOWERS.items() if k in ('T12','T13')]
+# T15 and T19 face Z330, T16 faces X1130. Leave the three entrance plazas clear.
+STREET_PALM_SKIP += [(858,303,54,12.1),(1103,138,12.1,74),(123,345,54,17)]
 STREET_PALM_SKIP+=[(600-185,655,370,70)]
 assert len(STREET_PALM_SKIP)==6,'three north towers, two south towers, the arena'
 def street_palm(x,z):

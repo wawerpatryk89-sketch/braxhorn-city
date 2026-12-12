@@ -44,6 +44,9 @@ ZBUDOWANE = [
     ("T08", dzialka("T08"), None, "BraxChampionsWiezowce"), ("T09", dzialka("T09"), None, "BraxChampionsWiezowce"),
     ("T10", dzialka("T10"), None, "BraxChampionsWiezowce"), ("T12", dzialka("T12"), None, "BraxChampionsWiezowce"),
     ("T13", dzialka("T13"), None, "BraxChampionsWiezowce"),
+    ("T15", dzialka("T15"), None, "BraxChampionsWiezowce"),
+    ("T16", dzialka("T16"), None, "BraxChampionsWiezowce"),
+    ("T19", dzialka("T19"), None, "BraxChampionsWiezowce"),
     ("T11 KASYNO\nWAWER", dzialka("T11"), None, "BraxChampionsCasinoT11"),
     ("G1 GALERIA\n+ KINO", dzialka("G1"), (817, 1113, 87, 313), "BraxChampionsG1 (G1Site)"),
     ("D2 DWORZEC", (180, 290, 105, 165), (95, 375, 87, 204), "BraxChampionsD2 (Site)"),
@@ -62,9 +65,9 @@ ZBUDOWANE = [
     ("OSIEDLE\nNAD MORZEM\n13 domków", (1201.5, 1268.0, 139.9, 316.0), (1201.5, 1268.0, 139.9, 316.0), "BraxChampionsOsiedleMorze (domki z osiedla)"),
     # 7.12 the estate's petrol station with its car wash under Arena 2's plot (layout.STACJA_SITE; the plan's plot T20 under it)
     ("STACJA\n+ MYJNIA", (255.7, 294.3, 347.0, 376.8), (255.7, 294.3, 347.0, 376.8), "BraxChampionsStacjaPaliw (stacja z osiedla)"),
-    # 7.12 the hospital and the police station copied from Miasto R1, south side of Z935 (layout.SLUZBY_SITES)
-    ("SZPITAL", (850.0, 880.9, 901.0, 918.0), None, "BraxChampionsSzpitalPolicja (z miasta R1)"),
-    ("POLICJA", (1010.0, 1036.3, 902.5, 918.0), None, "BraxChampionsSzpitalPolicja (z miasta R1)"),
+    # 7.12 the hospital and the police station from Osiedle, south side of Z935 (layout.SLUZBY_SITES)
+    ("SZPITAL", (850.0, 884.0, 890.2, 918.0), None, "BraxChampionsSzpitalPolicja (z Osiedla)"),
+    ("POLICJA", (1010.0, 1044.0, 890.2, 918.0), None, "BraxChampionsSzpitalPolicja (z Osiedla)"),
     # 7.12 the estate's octagon hall as Arena 2 on plot A2 (its paved plot; the avenue from Z330) and its boxing hall twice
     # (layout.HALE_SITES; BraxChampionsHale: the estate's interiors, new shells)
     ("ARENA 2", (199.4, 230.6, 455.0, 478.5), (196.3, 233.7, 447.3, 480.8), "BraxChampionsHale (hala walk z osiedla, nowa bryła)"),
@@ -78,7 +81,7 @@ SKORUPA = []          # owner 8.12 22:10 "Usuń hotel": the T01 HOTEL BRAXHORN s
 TOR = (-530, 0, 650, 1050)                                                                      # BraxChampionsTorKladow: tor + las
 BUNKIER = (-445, -379, 797, 827)                                                                # BraxChampionsBunkier: hala pod ziemią
 WILLE = [("WILLA\nWZGÓRZE", (470, 830, 1000, 1400)), ("WILLA\nWYSPA", (572, 852, -780, -510)), ("WILLA\nNABRZEŻE", (1200, 1350, -215, 60))]
-WOLNE = ["H1", "H2", "H3", "H4", "K12", "T02", "T14", "T15", "T16", "T17", "T18", "T19"]      # 8.12: DB is the forest now
+WOLNE = ["H1", "H2", "H3", "H4", "K12", "T02", "T14", "T17", "T18"]      # 8.12: DB is the forest now
 REGION = (0, 1200, -120, 1000)                                                                  # land of the street grid (the promenade z -150..-120)
 # 8.12 (owner 21:39 "Za promenadą dokładnie, przed drogą są kurwa działki. Jakieś kawiarnie czy coś, a tego u Ciebie nie
 # widzę"): the strip between the promenade and road Z-70 - the kiosks K1-K12, the dining islands, the five recreation

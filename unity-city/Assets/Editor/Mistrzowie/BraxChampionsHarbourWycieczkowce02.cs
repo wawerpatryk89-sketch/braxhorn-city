@@ -129,13 +129,16 @@ public static partial class BraxChampionsHarbour
         }
         if(prof.znaki==null||prof.znaki.Length<2)BraxBuildQuality.Warn("DO POPRAWKI WYCIECZKOWIEC "+bay.id+": "+nazwa+" ma "+(prof.znaki==null?0:prof.znaki.Length)+" miejsc na nazwę");
         // her ensign: a staff 3.5 m over her stern's top deck, his flag 2.4 m flying aft
+        // Railing, cloth and step must disappear together with the detailed hull.
+        var osprzet=new GameObject(bay.id+" | osprzęt rufowy").transform;
+        osprzet.SetParent(root,false);
         if(prof.rufa!=null&&prof.rufa.Length==3)
         {
             var stopa=Lok(prof.rufa);var szczyt=stopa+Vector3.up*(3.5f*K);
             var maszt=new BraxChampionsMeshBatch();
             maszt.Tube(Steel,stopa/K,szczyt/K,.045f,12);
-            maszt.Build(root,bay.id+" | "+nazwa+": drzewce bandery",Out+"/Meshes/Harbour");
-            BraxChampionsFlagi.Flaga(root,nazwa+": bandera na rufie (powiewa)",BraxChampionsFlagi.Bandera(bandera),BraxChampionsFlagi.Braxhorn,szczyt-Vector3.up*(.03f*K),Vector3.back,2.4f,K,.09f,2.6f);
+            maszt.Build(osprzet,bay.id+" | "+nazwa+": drzewce bandery",Out+"/Meshes/Harbour");
+            BraxChampionsFlagi.Flaga(osprzet,nazwa+": bandera na rufie (powiewa)",BraxChampionsFlagi.Bandera(bandera),BraxChampionsFlagi.Braxhorn,szczyt-Vector3.up*(.03f*K),Vector3.back,2.4f,K,.09f,2.6f);
         }
         // her pools: a swim zone in each (the region's BraxChampionsPoolSwimVolume, as the villas' pools)
         var wPoziomie0=new List<Renderer>();
@@ -207,7 +210,7 @@ public static partial class BraxChampionsHarbour
         var l1=Poziom("_lod1");var l2=Poziom("_lod2");
         if(l1)
         {
-            var poziom0=mdl.GetComponentsInChildren<Renderer>(true).Concat(wPoziomie0).ToArray();
+            var poziom0=mdl.GetComponentsInChildren<Renderer>(true).Concat(wPoziomie0).Concat(osprzet.GetComponentsInChildren<Renderer>(true)).ToArray();
             var poziomy=new List<LOD>{new LOD(.5f,poziom0),new LOD(l2?.08f:.004f,l1.GetComponentsInChildren<Renderer>(true))};
             if(l2)poziomy.Add(new LOD(.004f,l2.GetComponentsInChildren<Renderer>(true)));
             var grupa=root.gameObject.AddComponent<LODGroup>();

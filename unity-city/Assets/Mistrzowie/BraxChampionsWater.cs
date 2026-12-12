@@ -38,7 +38,12 @@ public sealed class BraxChampionsWater : MonoBehaviour
         // Head is a joint on the real animated Brax, near the base of the skull.
         // Follow the sampled pose during the transition between tread and swim.
         float y = head ? head.position.y : transform.position.y + player.body.height * .60f;
-        return Wypor(taflaLubCel, y, player.body.height);
+        // In the prone stroke the head joint dips as the arms rotate. Respond faster
+        // on the way up, without adding the stroke correction to deliberate dives.
+        float h = player.body.height;
+        float prog = taflaLubCel + h * .055f;
+        if (BraxChampionsPodWoda.Glebokosc <= 0f && y < prog) return Mathf.Min(3.6f,(prog-y)*11f);
+        return Wypor(taflaLubCel, y, h);
     }
 
     public static float Wypor(float taflaLubCel, float wysokoscGlowy, float wysokoscPostaci)
@@ -134,7 +139,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
                 bool deck = d.z >= -.25f && Mathf.Abs(d.y) < .42f && player.body.isGrounded
                     && PodpartaLodz() == v;
                 if (!deck && (!player.Swimming || d.y >= 0f || d.y < -3.2f || d.z > .15f)) continue;
-                if (deck && !OtwartaWoda(v, anchor, transform.position)) continue;
+                if (deck && !DoSteru(v) && !OtwartaWoda(v, anchor, transform.position)) continue;
                 float score = d.x * d.x + d.z * d.z;
                 if (score >= best) continue;
                 best = score; selected = v; lip = anchor; atLadder = side == 0 && v.waterLadder; aboard = deck;
@@ -163,20 +168,28 @@ public sealed class BraxChampionsWater : MonoBehaviour
 
     public string Prompt()
     {
-        if (!Find(out _, out _, out bool atLadder, out bool deck))
+        if (!Find(out var przyBurcie, out _, out bool atLadder, out bool deck))
         {
             // (owner 7.12 23:34 "w basenie tak samo") a pool's edge
             if (!FindBasen(out var brzegBasenu, out _, out bool naBrzegu)) return null;
             return naBrzegu ? "SKOCZ DO WODY" : brzegBasenu.drabinka ? "WEJDŹ PO DRABINCE" : "WYJDŹ Z WODY";
         }
+        if (deck && DoSteru(przyBurcie)) return "STERUJ · " + przyBurcie.label;
         return deck ? "SKOCZ DO WODY" : atLadder ? "WEJDŹ PO DRABINCE" : "PODCIĄGNIJ SIĘ NA POKŁAD";
     }
+
+    bool DoSteru(BraxVessel v) => v.sterZRufy && Vector3.Dot(transform.forward, v.transform.forward) > .25f;
 
     public bool TryAction(string key)
     {
         if (Busy) return true;
         if (key != "action" && key != "jump") return false;
         if (!Find(out var picked, out var lip, out bool atLadder, out bool deck)) return AkcjaBasenu(key);
+        if (deck && DoSteru(picked))
+        {
+            if (key == "action") { picked.Board(player); return true; }
+            if (!OtwartaWoda(picked, lip, transform.position)) return true;
+        }
         if (key == "jump" && !deck) return false;
         if (!deck && !DeckUnderFeet(picked, lip, out landingOnBoat)) return false;
         boat = picked; rama = picked.transform; brzeg = null; edge = lip; ladder = atLadder; skok = 1f;

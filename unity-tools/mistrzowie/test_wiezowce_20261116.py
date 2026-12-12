@@ -29,13 +29,14 @@ TOWERS = {m.group(1): dict(name=m.group(2), x=float(m.group(3)), z=float(m.group
 
 
 class Plan(unittest.TestCase):
-    def test_five_towers_on_the_plan_plots(self):
-        self.assertEqual(sorted(TOWERS), ["T08", "T09", "T10", "T12", "T13"])
-        self.assertIn('Ids={"T08","T09","T10","T12","T13"}', SRC)
+    def test_eight_towers_on_the_plan_plots(self):
+        self.assertEqual(sorted(TOWERS), ["T08", "T09", "T10", "T12", "T13", "T15", "T16", "T19"])
+        self.assertIn('Ids={"T08","T09","T10","T12","T13","T15","T16","T19"}', SRC)
         plan = {p["id"]: p for p in json.loads((TOOLS / "plan_inventory.json").read_text(encoding="utf-8"))["buildings"]}
         for tid, t in TOWERS.items():
             self.assertEqual((plan[tid]["x"], plan[tid]["z"]), (t["x"], t["z"]), tid)
-            self.assertEqual((plan[tid]["w"], plan[tid]["d"]), (55, 55), tid)
+            size = {"T15": (50, 50), "T16": (50, 70), "T19": (50, 50)}.get(tid, (55, 55))
+            self.assertEqual((plan[tid]["w"], plan[tid]["d"]), size, tid)
             self.assertEqual(plan[tid]["kind"], "tower")
         # close together: neighbours 115 m apart (centre to centre), round the casino T11 at (495,465)
         self.assertEqual(TOWERS["T09"]["x"] - TOWERS["T08"]["x"], 115)
@@ -151,8 +152,8 @@ class CurtainWall(unittest.TestCase):
         # towers' plots and forecourts; the grey granite only as the named fallback
         self.assertIn('plaza=AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/paving.mat");', SRC)
         self.assertIn('if(!plaza){BraxBuildQuality.Warn("DO POPRAWKI TOWER_PLAZA_CHODNIK', SRC)
-        self.assertIn("W.MM(plaza,-PlotHalf,PlotHalf,PlotBaseY,SiteY,-PlotHalf,PlotHalf,true);", SRC)
-        self.assertIn("W.MM(plaza,-PlotHalf,PlotHalf,PlotBaseY,SiteY,z0,z1,true);", SRC)
+        self.assertIn("W.MM(plaza,-halfX,halfX,PlotBaseY,SiteY,-halfZ,halfZ,true);", SRC)
+        self.assertIn("W.MM(plaza,-halfX,halfX,PlotBaseY,SiteY,z0,z1,true);", SRC)
         self.assertNotIn("granite_tile_03", SRC)
         for r, g, b in re.findall(r"W\.Lampa\([^;]*new Color\(([0-9.]+)f,([0-9.]+)f,([0-9.]+)f\)", SRC):
             self.assertGreaterEqual(float(b), float(r), "lights must be neutral / cool white")
@@ -248,7 +249,14 @@ class Wiring(unittest.TestCase):
     def test_a_walk_to_every_door(self):
         sys.path.insert(0, str(TOOLS))
         import layout
-        self.assertEqual(len(layout.TOWER_WALKS), 6)
+        self.assertEqual(len(layout.TOWER_WALKS), 9)
+        for tid, walk in {"T15": (882,305,6,8), "T16": (1105,172,8,6), "T19": (147,347,6,13)}.items():
+            self.assertIn(walk, layout.TOWER_WALKS)
+            t = TOWERS[tid]
+            a = math.radians(t["yaw"])
+            x, z, w, d = walk
+            self.assertAlmostEqual(x + w/2, t["x"] - (25 + w/2) * math.sin(a))
+            self.assertAlmostEqual(z + d/2, t["z"] - (25 + d/2) * math.cos(a))
         for w in layout.TOWER_WALKS:
             self.assertIn(w, layout.BUILDING_ACCESS)
         doors = {"T08": [0.0], "T09": [-10.5, 4.5], "T10": [0.0], "T12": [0.0], "T13": [0.0]}

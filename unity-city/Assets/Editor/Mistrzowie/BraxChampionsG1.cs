@@ -346,45 +346,12 @@ public static partial class BraxChampionsD2
         foreach(float x in new[]{100f,140f})BraxChampionsPromenadeFurniture.Lamp(m,cols,x,G1YardZ1-1f);
         // the gallery's pylon at the corner of the square by the road (GALERIA GŁÓWNA, KINO, P), parking and taxi signs
         G1Pylon(-27f,G1SiteZ1-4f);
-        G1TowerParks();
+        // T15 now owns its plaza, corner planting and street benches.
         PSign(G1WestX1+1.5f,G1WestZ0+8f);PSign(-74.5f,G1SiteZ0+5f);PSign(23.5f,G1SiteZ0+5f);
         TaxiSign(G1TaxiX0+9f,G1TaxiZ1-1.2f,"TAXI");
         // flags in front of the main entrance (navy, red, white cloth on black masts)
         flagN=0;
         for(int i=0;i<4;i++){Flag(-44f+i*5f,G1HD+3.2f,i);Flag(29f+i*5f,G1HD+3.2f,i+1);}
-    }
-    // the tower plots T15 (west) and T14 (east) by the square stay for their towers; until they are built the foundation's
-    // plot base lies 25 cm under the ground with open edges (the owner saw the sky through the gap, 19:47): each plot gets a
-    // raised park - a granite edge 45 cm (a seat all round), lawn, a granite cross of paths, trees on a 10 m grid, benches
-    static void G1TowerParks()
-    {
-        // (30.11: T14 is the showroom BRAXHORN AUTO PREMIUM's now - BraxChampionsSalonAuto, layout.SALON_SITE - only T15's park)
-        foreach(var (x0,x1,z0,z1) in new[]{(-80f,-30f,80f,130f)})
-        {
-            const float e=.40f,yb=-.25f,ye=WalkY+.45f,yl=WalkY+.40f;
-            float xm=(x0+x1)*.5f,zm=(z0+z1)*.5f,pw=1.6f;
-            // the edge with an entrance at each path's end: two granite steps (20 cm) up from the square
-            B(granite,x0,xm-pw,yb,ye,z0,z0+e,true);B(granite,xm+pw,x1,yb,ye,z0,z0+e,true);B(granite,x0,xm-pw,yb,ye,z1-e,z1,true);B(granite,xm+pw,x1,yb,ye,z1-e,z1,true);
-            B(granite,x0,x0+e,yb,ye,z0+e,zm-pw,true);B(granite,x0,x0+e,yb,ye,zm+pw,z1-e,true);B(granite,x1-e,x1,yb,ye,z0+e,zm-pw,true);B(granite,x1-e,x1,yb,ye,zm+pw,z1-e,true);
-            B(granite,xm-pw,xm+pw,yb,yl,z0,z0+e,true);B(granite,xm-pw,xm+pw,yb,yl,z1-e,z1,true);B(granite,x0,x0+e,yb,yl,zm-pw,zm+pw,true);B(granite,x1-e,x1,yb,yl,zm-pw,zm+pw,true);
-            foreach(var (sx,sz) in new[]{(0f,-1f),(0f,1f),(-1f,0f),(1f,0f)})
-            {
-                // the steps outside the edge (on the square: z0 / z1 / x0 / x1 side), never into the tower plot's neighbours
-                for(int k=0;k<2;k++)
-                {
-                    float o0=k*.32f,o1=(k+1)*.32f,yt=WalkY+(2-k)*.20f;
-                    if(sz!=0f){float za=sz<0?z0-o1:z1+o0,zb=sz<0?z0-o0:z1+o1;B(granite,xm-pw,xm+pw,WalkY,yt,za,zb,true);}
-                    else{float xa=sx<0?x0-o1:x1+o0,xb=sx<0?x0-o0:x1+o1;B(granite,xa,xb,WalkY,yt,zm-pw,zm+pw,true);}
-                }
-            }
-            // the lawn in four fields round the paths; the paths' granite at the lawn level
-            foreach(var (a,b,c,d) in new[]{(x0+e,xm-pw,z0+e,zm-pw),(xm+pw,x1-e,z0+e,zm-pw),(x0+e,xm-pw,zm+pw,z1-e),(xm+pw,x1-e,zm+pw,z1-e)})B(lawn,a,b,yb,yl,c,d,true);
-            B(granite,xm-pw,xm+pw,yb,yl,z0+e,z1-e,true);B(granite,x0+e,xm-pw,yb,yl,zm-pw,zm+pw,true);B(granite,xm+pw,x1-e,yb,yl,zm-pw,zm+pw,true);
-            for(float x=x0+6f;x<x1-3f;x+=10f)for(float z=z0+6f;z<z1-3f;z+=10f){if(Mathf.Abs(x-xm)<3f||Mathf.Abs(z-zm)<3f)continue;Tree(x,z,yl);}
-            foreach(var (bx,bz,fx,fz) in new[]{(xm-4f,zm+2.6f,0f,-1f),(xm+4f,zm-2.6f,0f,1f),(xm+2.6f,zm+4f,-1f,0f),(xm-2.6f,zm-4f,1f,0f)})
-                StationBench(new Vector3(bx,yl,bz),new Vector3(fx,0,fz),3,"ławka park przy galerii",0,false);
-            for(float x=x0+1f;x<x1-.5f;x+=2.5f){if(Mathf.Abs(x-xm)<pw+.4f)continue;Seat(x,ye,z0+e*.5f,Vector3.back,"murek parku");Seat(x,ye,z1-e*.5f,Vector3.forward,"murek parku");}
-        }
     }
     static void BedG1(float x0,float x1,float z0,float z1)
     {
@@ -429,7 +396,7 @@ public static partial class BraxChampionsD2
         string zapas=i%3==0?BraxChampionsFlagi.G1Granat:i%3==1?BraxChampionsFlagi.G1Czerwien:BraxChampionsFlagi.G1Biel;
         string obraz=G1Obrazy[flagN++%G1Obrazy.Length];
         BraxChampionsFlagi.Flaga(root,"G1: flaga miasta "+obraz+" "+i+" (powiewa)",obraz,zapas,
-            new Vector3(x+.07f,WalkY+10.2f,z)*K,Vector3.right,2.6f,K,.07f,3.0f);
+            new Vector3(x+.039f,WalkY+10.2f,z)*K,Vector3.right,2.6f,K,.07f,3.0f);
         Col(x-.08f,x+.08f,WalkY,WalkY+3f,z-.08f,z+.08f,"maszt");
     }
     // the pylon: a 9 m anthracite blade on a granite foot, GALERIA GŁÓWNA / KINO MULTIPLEX / P in 3D (lit), a red edge

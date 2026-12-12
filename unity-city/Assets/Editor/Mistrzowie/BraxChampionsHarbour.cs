@@ -294,13 +294,16 @@ public static partial class BraxChampionsHarbour
         }
         if(prof.znaki==null||prof.znaki.Length<4)BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" ma "+(prof.znaki==null?0:prof.znaki.Length)+"/4 miejsc na napisy w profilu");
         // the stern flag: a steel staff 0.95 m over the stern's deck, the BRAXHORN flag 0.45 x 0.30 m flying aft
+        // Railing, cloth and step must disappear together with the detailed hull.
+        var osprzet=new GameObject(bay.id+" | osprzęt rufowy").transform;
+        osprzet.SetParent(root,false);
         if(prof.rufa!=null&&prof.rufa.Length==3)
         {
             var stopa=Lok(prof.rufa);var szczyt=stopa+Vector3.up*(.95f*K);
             var maszt=new BraxChampionsMeshBatch();
             maszt.Tube(Steel,stopa/K,szczyt/K,.014f,10);
-            maszt.Build(root,bay.id+" | "+model+": drzewce bandery",Out+"/Meshes/Harbour");
-            try{if(BraxChampionsFlagi.NaMaszcie(root,model+": bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,
+            maszt.Build(osprzet,bay.id+" | "+model+": drzewce bandery",Out+"/Meshes/Harbour");
+            try{if(BraxChampionsFlagi.NaMaszcie(osprzet,model+": bandera BRAXHORN na rufie (powiewa)",BraxChampionsFlagi.Braxhorn,
                 szczyt-Vector3.up*(.01f*K),Vector3.back,.45f,.30f,K,.10f,4.2f))Flagi02++;}
             catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": bandera nie powstała ("+e.Message+")");}
         }
@@ -338,6 +341,7 @@ public static partial class BraxChampionsHarbour
             MotorboatHelms++;
         }
         else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" bez steru (BX_Kierownica="+(bool)kolo+") - siedzi na środku");
+        Platforma02(osprzet,bay,vessel,pierY);
         // the far LOD (every part decimated to 30 %, nothing moving): LOD0 while it is a fifth of the screen, LOD1 to 1.5 %
         var lodSrc=BraxMiastoAssety.Model(PaczkaMotorowek,model+"_lod1");
         if(lodSrc)
@@ -351,7 +355,7 @@ public static partial class BraxChampionsHarbour
                 r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=true;
             }
             var grupa=root.gameObject.AddComponent<LODGroup>();
-            grupa.SetLODs(new[]{new LOD(.2f,mdl.GetComponentsInChildren<Renderer>(true)),new LOD(.015f,lod.GetComponentsInChildren<Renderer>(true))});
+            grupa.SetLODs(new[]{new LOD(.2f,mdl.GetComponentsInChildren<Renderer>(true).Concat(osprzet.GetComponentsInChildren<Renderer>(true)).ToArray()),new LOD(.015f,lod.GetComponentsInChildren<Renderer>(true))});
             grupa.RecalculateBounds();
             Lody02++;
         }
@@ -837,11 +841,38 @@ public static partial class BraxChampionsHarbour
         return 1;
     }
 
-    static void WejscieRufoweRivy(Transform root, string id, Vector3 lip, float aftOffset)
+    // One frame on the stern for the support, takeoff, grips and landing. The imported
+    // meshes are centred on their measured bounds. No world coordinates baked into a moving boat.
+    static void Platforma02(Transform root,BraxChampionsFoundation.Berth bay,BraxVessel v,float pierY)
     {
-        if (!Steel || !Rubber) Materials();
-        var fittings = new BraxChampionsMeshBatch();
-        // Mount each rail on the original step, bending it outside the transom.
+        if(!Steel || !Rubber) Materials();
+        float rufa=-.5f*v.length/K, szer=Mathf.Clamp(.82f*v.width/K,1.65f,3.3f);
+        const float glebokosc=1.22f, wys=.29f;
+        var lip=new Vector3(-.43f,wys,rufa-glebokosc);
+        var center=new Vector3(0f,wys-.055f,rufa-glebokosc*.5f);
+        var size=new Vector3(szer,.11f,glebokosc);
+        var m=new BraxChampionsMeshBatch();
+        m.RoundedBox(Steel,center-Vector3.up*.012f,size-Vector3.up*.024f,.036f,3);
+        m.Box(Rubber,center+Vector3.up*.043f,new Vector3(szer-.06f,.024f,glebokosc-.045f));
+        foreach(float side in new[]{-1f,1f})
+        {
+            float x=side*szer*.29f;
+            m.Box(Steel,new Vector3(x,wys-.153f,rufa+.12f),new Vector3(.09f,.09f,2.14f));
+            m.Tube(Steel,new Vector3(x,wys-.18f,rufa-.72f),new Vector3(x,-.21f,rufa+.68f),.035f);
+        }
+        DrabinkaRufowa(m,lip,.17f);
+        var platform=m.Build(root,bay.id+" | platforma kąpielowa i drabinka",Out+"/Meshes/Harbour");
+        var step=platform.gameObject.AddComponent<BoxCollider>();
+        step.center=center*K;step.size=size*K;
+        v.wejscieZKei=new Vector3(bay.accessX*K,pierY*K+.03f,bay.accessZ*K);
+        v.waterBoard=v.waterLadder=v.pokladChodzony=v.sterZRufy=true;
+        v.waterLip=lip*K;v.odsuniecieDrabinki=.17f*K;v.wGlabPlatformy=.62f*K;
+        v.wyjscie=new Vector3(.34f,wys,lip.z+.62f)*K;
+    }
+
+    static void DrabinkaRufowa(BraxChampionsMeshBatch fittings,Vector3 lip,float aftOffset)
+    {
+        // Mount each rail on the step, bending it outside the transom.
         float railZ = lip.z - aftOffset;
         const int rungs = 4;
         float pitch = BraxChampionsWater.RungPitch / K;
@@ -856,6 +887,13 @@ public static partial class BraxChampionsHarbour
             float y=lip.y-i*pitch;
             fittings.Tube(Steel,new Vector3(lip.x-.22f,y,railZ),new Vector3(lip.x+.22f,y,railZ),.022f);
         }
+    }
+
+    static void WejscieRufoweRivy(Transform root, string id, Vector3 lip, float aftOffset)
+    {
+        if (!Steel || !Rubber) Materials();
+        var fittings = new BraxChampionsMeshBatch();
+        DrabinkaRufowa(fittings,lip,aftOffset);
         // The original transom rises about 45 cm in one step. This single grip
         // tread leaves each rise below the player's actual stepOffset.
         var center = new Vector3(.38f,.425f,-3.59f);

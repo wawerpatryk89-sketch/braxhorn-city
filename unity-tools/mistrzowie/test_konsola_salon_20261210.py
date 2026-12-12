@@ -100,12 +100,17 @@ class Salon(unittest.TestCase):
         self.assertIn("System.Array.Copy(src, zuzyte, src, 0, srcLen - zuzyte)", GLOS)   # streaming: nothing dropped
 
     def test_villa_one_only(self):
-        self.assertIn("if (nr == 1) KonsolaWSalonie(tag);", WILLE)
+        hill = (A / "Editor/Mistrzowie/BraxChampionsWillaWzgorze.cs").read_text(encoding="utf-8")
+        self.assertIn("PlanWzgorze();", WILLE)
+        self.assertIn("AWnetrze(c, tag);", hill)
+        self.assertEqual(hill.count("KonsolaWSalonie(tag, miejscaTv.ToArray());"), 1)
+        self.assertIn("miejscaTv.Add(punkt)", hill)
+        self.assertIn("c.miejscaLokalne = miejsca;", WILLE)
         self.assertIn('BraxMiastoAssety.Model("konsola_01", plik)', WILLE)
         for m in ("konsola_braxhorn_play", "pad_braxhorn_play", "pilot_braxhorn_vision"):
             self.assertIn('"' + m + '"', WILLE)
-        self.assertIn('"fotel do konsoli"', WILLE)
-        self.assertIn("c.tvLokal = new Vector3(fx + .12f, 1.95f, -.6f);", WILLE)
+        self.assertIn('"fotel do konsoli"', hill)
+        self.assertIn("c.tvLokal = new Vector3(-4.58f, 2.2f, -6.4f);", WILLE)
 
 
 class Paczki(unittest.TestCase):

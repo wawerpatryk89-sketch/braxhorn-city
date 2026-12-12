@@ -63,7 +63,7 @@ BUILDING_ACCESS=[(595,667,10,58),(817,805,8,20),(710,790,73,12)]
 # Owner 16.11 14:50 (downtown towers, BraxChampionsWiezowce): a 6 m walk from the sidewalk to every tower door across the
 # city lawn - T08/T09/T10 face road Z650 (sidewalk edge z633, plot edge z597.5), T12/T13 face road Z330 (sidewalk edge
 # z347, plot edge z437.5). T09 has two doors: BRAXHORN BET (world x620.5) and the lobby (x605.5).
-TOWER_WALKS=[(492,597.5,6,35.5),(602.5,597.5,6,35.5),(617.5,597.5,6,35.5),(722,597.5,6,35.5),(607,347,6,90.5),(722,347,6,90.5)]
+TOWER_WALKS=[(492,597.5,6,35.5),(602.5,597.5,6,35.5),(617.5,597.5,6,35.5),(722,597.5,6,35.5),(607,347,6,90.5),(722,347,6,90.5),(882,305,6,8),(1105,172,8,6),(147,347,6,13)]
 BUILDING_ACCESS+=TOWER_WALKS
 # A1 side car parks are centred at world X535/X665. Their 6.4m vehicle lanes
 # must cross ONLY the north sidewalk of Z650 (world z660..667). These two
@@ -334,8 +334,8 @@ MOUTH_CUTS=MOUTH_CUTS+[STACJA_SITE]+STACJA_STRIPS+STACJA_CORNERS
 # their fronts on the sidewalk's inner edge (z 918). R1's floor lies 0.15 high, under the city's lawn (0.16 x K): the
 # foundation lays nothing under them. Must match the C# (BraxChampionsSzpitalPolicja; test_szpital_policja_20261207.py).
 SLUZBY_FRONT_Z=918.0
-SZPITAL_SITE=(850.0,SLUZBY_FRONT_Z-22.0/K,40.0/K,22.0/K)
-POLICJA_SITE=(1010.0,SLUZBY_FRONT_Z-20.0/K,34.0/K,20.0/K)
+SZPITAL_SITE=(850.0,SLUZBY_FRONT_Z-36.0/K,44.0/K,36.0/K)
+POLICJA_SITE=(1010.0,SLUZBY_FRONT_Z-36.0/K,44.0/K,36.0/K)
 SLUZBY_SITES=[SZPITAL_SITE,POLICJA_SITE]
 MOUTH_CUTS=MOUTH_CUTS+SLUZBY_SITES
 

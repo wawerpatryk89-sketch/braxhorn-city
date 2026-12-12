@@ -283,6 +283,9 @@ jobs:
             unity-tools/claude/import_patryk_transfer.py
             unity-tools/claude/import_patryk_animations.py
             unity-tools/claude/tekstury_b5.py
+            unity-tools/claude/fetch_osiedle.py
+            unity-tools/claude/panorama_osiedla.py
+            unity-tools/claude/tekstury_uslugi.py
       - &mm_source
         name: Zapisz dokładną wersję gry przed generowaniem
         id: source
@@ -529,7 +532,7 @@ jobs:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m pip install numpy==2.2.6 shapely==2.1.2 pillow==11.3.0 matplotlib==3.10.7
+          python3 -m pip install numpy==2.2.6 shapely==2.1.2 pillow==11.3.0 matplotlib==3.10.7 opencv-python-headless==4.11.0.86
           test -f /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf
           python3 -m py_compile unity-tools/updates/content_snapshot.py
           python3 unity-tools/mistrzowie/prepare_assets.py
@@ -585,11 +588,14 @@ jobs:
           # Not fatal: without them every yacht keeps the original white hull (the 3D transom names stay).
           python3 unity-tools/mistrzowie/build_yacht_liveries.py || echo "::warning::yacht liveries not made, white hulls"
           python3 unity-tools/mistrzowie/prepare_arena.py
-          # Owner 7.12 17:56-18:03 ("te wszystkie domki ... masz z osiedla przenieść do miasta mistrzów", the park first): the
-          # estate's own sources (Poly Haven / ambientCG CC0 textures and models) for the parts its generator builds in this
-          # region (BraxChampionsZOsiedla). Not fatal: without them the park is not built - the city's lawn lies on its site
-          # (DO POPRAWKI PARK_CENTRALNY in the log) and the city builds on.
-          python3 unity-tools/claude/fetch_osiedle.py || echo "::warning::estate sources not fetched - Park Centralny not built, lawn on its site"
+          # Wspólne źródła obu dzielnic, areny, klubów i usług. Sprawdź je przed startem Unity.
+          python3 unity-tools/claude/fetch_osiedle.py
+          python3 unity-tools/mistrzowie/osiedle_uslugi.py
+          estate=unity-city/Assets/Source/Claude/Osiedle
+          for asset in osiedle-sources.json models/drzewo_verdant/drzewo_verdant.glb models/metal_office_desk/metal_office_desk.gltf \
+              textures/{large_grey_tiles,white_stucco_02,wood_floor,weathered_planks,asphalt_04}/{albedo.jpg,normal.jpg,mg.png}; do
+            test -s "$estate/$asset" || { echo "::error::Brak źródła Osiedla $asset"; exit 1; }
+          done
           # Owner 8.12.2026 22:03 ("latarnie światła, znaki na ulicach"): the official Polish sign faces D-6 / D-18 (Wikimedia
           # Commons, public domain) where BraxZnakiPL reads them. Not fatal: without them the signs are not put up (logged).
           python3 unity-tools/mistrzowie/znaki_pl.py || echo "::warning::Polish road sign faces not fetched - no D-6 / D-18 signs"

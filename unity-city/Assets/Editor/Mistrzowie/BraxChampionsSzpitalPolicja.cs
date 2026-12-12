@@ -1,89 +1,127 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// SZPITAL I KOMISARIAT POLICJI in Miasto Mistrzów, copied from Miasto R1 (owner 7.12.2026 18:25-18:26: "Szpital skopiował z
-// miasta R1. Tam jest fajny szpital", "tak samo komisariat tam jest ... też możesz go wziąć, skopiować", "Dobra, ustalone.
-// Bierz komisariat i szpital z miasta R1. Znaczy ... skopiuj, bo tam zostaw ... Tylko coś tam trochę zmieni, żeby troszeczkę
-// inaczej to było ... że nie był taki sam"; 18:56 "Zrób to, co masz. Stację, szpital, policję").
-//
-// R1's own generator builds them here (BraxRegionTylyB.BudynkiZachodu, Assets/Editor/Claude/Region - not changed; R1 keeps
-// its two): the glass curtain wall with fins, automatic doors, the hall with its desk (REJESTRACJA / DYŻURNY), the lift
-// with every floor on its panel, the furnished floors (wards with beds, rehabilitation; the criminal department, the
-// briefing room), WCs and the escape stair; the hospital's red cross on its crown. Its fronts face +z: both stand on the
-// SOUTH side of road Z935 (north of the two hotels' plots), their fronts on the sidewalk's inner edge.
-// Not the same as in R1 (what its public door lets a caller choose, and what can be changed after it has built):
-//   - their sizes: R1's are both 28 x 17.5 m; here the hospital is 40 x 22 m, the police station 34 x 20 m;
-//   - the colour of the facade's fins: R1's hospital light grey, its police navy; here the hospital's fins are white with a
-//     green cast, the police station's graphite.
-// The number of floors (hospital 4, police 3) and the floors' use are R1's - they are set inside its generator.
-// R1's ground is 0.15 high, the city's sidewalk 0.16 x K = 0.207: one steps 5.7 cm down through the doors (a granite
-// threshold closes the edge). Their footprints are cut out of the foundation (layout.SLUZBY_SITES).
-// Not run in Unity when it was written.
+// Both sites are in plan units. The imported Estate is already in player metres.
+// Leave 2 m down each side, 2 m behind and a 4 m entrance apron touching Z935.
 public static class BraxChampionsSzpitalPolicja
 {
     static float K => BraxClaudeOsiedle.K;
-    // plan units: the fronts on the south sidewalk's inner edge of Z935; each building's west side
-    public const float FrontZ = 918f, SzpitalX0 = 850f, PolicjaX0 = 1010f;
-    // metres of the world (R1's generator works in them)
-    public const float SzpitalSzer = 40f, SzpitalGleb = 22f, PolicjaSzer = 34f, PolicjaGleb = 20f;
-    public const float PoziomR1 = .15f, ChodnikMiasta = .16f;                             // BraxRegionTylyB.YC; layout.PAVING_Y
-    public static readonly Color LizenySzpitala = new Color(.84f, .92f, .88f), LizenyPolicji = new Color(.13f, .15f, .19f);
     public const string Nazwa = "MIASTO MISTRZÓW | SZPITAL I KOMISARIAT";
+    public const float FrontZ = 918f, SzpitalX0 = 850f, PolicjaX0 = 1010f;
+    public const float SzpitalSzer = 44f, SzpitalGleb = 36f, PolicjaSzer = 44f, PolicjaGleb = 36f;
+    public const float ChodnikMiasta = .16f;
     public static int Zbudowane;
-
     public static Rect Szpital => Rect.MinMaxRect(SzpitalX0 * K, FrontZ * K - SzpitalGleb, SzpitalX0 * K + SzpitalSzer, FrontZ * K);
     public static Rect Policja => Rect.MinMaxRect(PolicjaX0 * K, FrontZ * K - PolicjaGleb, PolicjaX0 * K + PolicjaSzer, FrontZ * K);
-    static Vector4 Plan(Rect r) => new Vector4(r.xMin / K, r.yMin / K, r.width / K, r.height / K);
 
     public static Transform Zbuduj(Transform parent)
     {
         Zbudowane = 0;
-        var g = new GameObject(Nazwa + " (z miasta R1, zmienione; owner 7.12) | Z935, strona południowa").transform; g.SetParent(parent, false);
-        string brak = null;
-        if (!BraxClaudeOsiedle.ZrodlaOsiedla) brak = "brak źródeł tekstur (unity-tools/claude/fetch_osiedle.py)";
-        else
+        var g = new GameObject(Nazwa + " | Osiedle A, Z935").transform;
+        g.SetParent(parent, false);
+        try
         {
-            try { BraxRegionTylyB.BudynkiZachodu(null, g, Policja, Szpital); }
-            catch (Exception ex) { brak = ex.GetType().Name + ": " + ex.Message; }
-        }
-        // R1's generator catches its own steps' errors: what stands is counted here
-        var budynki = g.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Wieżowiec ") && t.GetComponentsInChildren<MeshRenderer>(true).Length > 0).ToList();
-        if (brak == null && budynki.Count != 2) brak = "generator R1 postawił " + budynki.Count + " z 2 budynków (błąd w logu: BRAXHORN_MIASTO_B)";
-        if (brak != null)
-        {
-            // the footprints are cut out of the foundation: nobody may fall through them
-            BraxBuildQuality.Warn("DO POPRAWKI SZPITAL_POLICJA " + brak + " - na brakujących działkach sam trawnik miasta");
-            if (!budynki.Any(t => t.name.Contains("SZPITAL"))) { var p = Plan(Szpital); BraxChampionsParkCentralny.TrawnikMiasta(g, "szpital: sam trawnik", "szpital_trawnik_zastepczy", p.x, p.y, p.z, p.w); }
-            if (!budynki.Any(t => t.name.Contains("KOMISARIAT"))) { var p = Plan(Policja); BraxChampionsParkCentralny.TrawnikMiasta(g, "komisariat: sam trawnik", "komisariat_trawnik_zastepczy", p.x, p.y, p.z, p.w); }
-        }
-        Zbudowane = budynki.Count;
-        // not the same as in R1: the fins' colour (their material is this building's own, named after it)
-        int przemalowane = 0;
-        foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
-            foreach (var m in r.sharedMaterials)
+            void Ustaw(string id, Rect site, float cz)
             {
-                if (!m || !m.name.Contains("lizeny")) continue;
-                var kolor = m.name.Contains("SZPITAL") ? LizenySzpitala : m.name.Contains("KOMISARIAT") ? LizenyPolicji : m.color;
-                if (m.color != kolor) { m.color = kolor; EditorUtility.SetDirty(m); przemalowane++; }
+                var move = new Vector3(site.center.x + 86f, ChodnikMiasta*K, site.yMax - 19f - cz);
+                var obiekt = BraxClaudeOsiedle.UslugaMistrzow(id, cz, move);
+                obiekt.SetParent(g, true);
+                Zbudowane++;
             }
-        // the granite threshold along each front: the city's sidewalk ends on stone over R1's lower floor
-        var granit = BraxChampionsPromenadeFurniture.Kerb;
-        if (!granit) granit = BraxChampionsFoundation.SourceMaterial("sluzby_prog_granit", "granite_tile_03", 1.6f, new Color(.80f, .82f, .86f));
-        foreach (var t in budynki)
-        {
-            var r = t.name.Contains("SZPITAL") ? Szpital : Policja;
-            var prog = GameObject.CreatePrimitive(PrimitiveType.Cube); prog.name = "próg przy chodniku miasta (granit)"; prog.transform.SetParent(t, false);
-            float y0 = PoziomR1 - .10f, y1 = ChodnikMiasta * K;
-            prog.transform.position = new Vector3(r.center.x, (y0 + y1) * .5f, r.yMax - .03f);
-            prog.transform.localScale = new Vector3(r.width, y1 - y0, .06f);
-            prog.GetComponent<MeshRenderer>().sharedMaterial = granit;
+            Ustaw("szpital", Szpital, 14f);
+            Ustaw("komisariat", Policja, -42f);
+            Debug.Log("MISTRZOWIE_USLUGI_OSIEDLE 2/2 oryginalna skala, wejścia od Z935");
+            return g;
         }
-        Debug.Log("MISTRZOWIE_SZPITAL_POLICJA buildings=" + budynki.Count + "/2 hospital " + SzpitalSzer + "x" + SzpitalGleb + " m at plan x " + SzpitalX0 + " police " + PolicjaSzer + "x" + PolicjaGleb
-                  + " m at plan x " + PolicjaX0 + " fronts on z " + FrontZ + " (Z935 south sidewalk) finsRepainted=" + przemalowane + " floor y " + PoziomR1 + " sidewalk y " + (ChodnikMiasta * K).ToString("F3"));
-        return g;
+        catch
+        {
+            UnityEngine.Object.DestroyImmediate(g.gameObject);
+            throw;
+        }
+    }
+}
+
+public static partial class BraxClaudeOsiedle
+{
+    [Serializable] sealed class DaneUslugMM
+    {
+        public BrylaMM[] boxes;
+        public WejscieMM[] doors;
+        public string[] collisionMeshes;
+    }
+    [Serializable] sealed class BrylaMM { public float minX,maxX,minZ,maxZ,bottom,top; }
+    [Serializable] sealed class SkrzydloMM { public string name; public float side,center,height,width; }
+    [Serializable] sealed class WejscieMM { public string id,label; public float x,y,z,yaw; public SkrzydloMM[] leaves; }
+
+    // Import only the selected original meshes, before applying Osiedle's own facade, signage
+    // and office passes. glTFast already mirrors X on geometry, the JSON still needs the mirror.
+    public static Transform UslugaMistrzow(string id, float cz, Vector3 move)
+    {
+        string path = "Assets/Source/Claude/Osiedle/Uslugi/" + id;
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(path+".gltf");
+        if (!model) throw new FileNotFoundException("Brak bryły Osiedla " + path);
+        var dane = JsonUtility.FromJson<DaneUslugMM>(File.ReadAllText(path + ".json"));
+        if (dane == null || dane.boxes == null || dane.boxes.Length == 0 || dane.doors == null || dane.doors.Length == 0)
+            throw new InvalidDataException("Brak kolizji lub drzwi Osiedla " + id);
+        return CzescDlaMiasta("Osiedle A | "+id, move, () =>
+        {
+            var estate = UnityEngine.Object.Instantiate(model, root, false).transform;
+            var nodes = estate.GetComponentsInChildren<Transform>(true).GroupBy(t=>t.name).ToDictionary(x=>x.Key,x=>x.First());
+            var physics = new GameObject("kolizje oryginału").transform;
+            physics.SetParent(colliders,false);
+            foreach (var key in dane.collisionMeshes)
+            {
+                if (!nodes.TryGetValue(key,out var obj)) throw new InvalidDataException("Brak siatki "+key);
+                foreach (var f in obj.GetComponentsInChildren<MeshFilter>(true))
+                    if (f.sharedMesh && !f.GetComponent<Collider>()) f.gameObject.AddComponent<MeshCollider>().sharedMesh=f.sharedMesh;
+            }
+            foreach (var b in dane.boxes)
+            {
+                if (b.maxX<=b.minX || b.maxZ<=b.minZ || b.top<=b.bottom) continue;
+                var o = new GameObject("kolizja "+id);
+                o.transform.SetParent(physics,false);
+                o.transform.localPosition = new Vector3(-b.minX-b.maxX,b.top+b.bottom,b.minZ+b.maxZ)*.5f;
+                o.AddComponent<BoxCollider>().size = new Vector3(b.maxX-b.minX,b.top-b.bottom,b.maxZ-b.minZ);
+            }
+            foreach (var d in dane.doors)
+            {
+                var door = new GameObject("Osiedle "+id+" | "+d.id).AddComponent<BraxCityDoor>();
+                door.transform.SetParent(root,false);
+                door.transform.SetPositionAndRotation(new Vector3(-d.x,d.y,d.z), Quaternion.Euler(0,-d.yaw*Mathf.Rad2Deg,0));
+                door.id="MM_"+id+"_"+d.id; door.label=d.label;
+                door.leaves=new Transform[d.leaves.Length]; door.sides=new float[d.leaves.Length];
+                for (int i=0;i<d.leaves.Length;i++)
+                {
+                    var leaf=d.leaves[i];
+                    if (!nodes.TryGetValue(leaf.name,out var pivot)) throw new InvalidDataException("Brak drzwi "+leaf.name);
+                    pivot.SetParent(door.transform,true);
+                    door.leaves[i]=pivot; door.sides[i]=leaf.side;
+                    var box=pivot.gameObject.AddComponent<BoxCollider>();
+                    box.center=new Vector3(-leaf.center,leaf.height*.5f,0);
+                    box.size=new Vector3(leaf.width,leaf.height,.14f);
+                }
+            }
+            Physics.SyncTransforms();
+            CivicFacades(id);
+            SzyldyBudynkowA(estate,physics,id);
+            if (id=="komisariat")
+            {
+                offDesk=Model("metal_office_desk"); offChair=Model("dining_chair_02"); offArm=Model("modern_arm_chair_01");
+                offSofa=Model("sofa_02"); offLamp=Model("modern_ceiling_lamp_01"); offShelf=Model("drawer_cabinet");
+                offPads=Model("office_notepads"); offBoard=Model("standing_chalkboard_01");
+                PoliceInterior(estate,physics);
+            }
+            if (!estate.GetComponentsInChildren<MeshRenderer>(true).Any(m=>m.bounds.size.y>2f))
+                throw new InvalidDataException("Brak ścian z Osiedla "+id);
+            foreach (var mr in estate.GetComponentsInChildren<MeshRenderer>(true))
+                mr.sharedMaterials=mr.sharedMaterials.Select(m=>m ? BraxRegion.CityMaterial(m) : m).ToArray();
+            // Original interior floors are above zero. Keep the underfloor solid at both exits.
+            group = id+" / dojście od Z935";
+            var stone=Pbr("wejście usługi Osiedle", "concrete_pavement_02",2.4f,new Color(.78f,.78f,.77f));
+            BoxMinMax(stone,-108f,-64f,-.30f,-.008f,cz-17f,cz+19f);
+        });
     }
 }

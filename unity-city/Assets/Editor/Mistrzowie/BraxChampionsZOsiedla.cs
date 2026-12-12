@@ -30,7 +30,8 @@ public static partial class BraxClaudeOsiedle
     public static readonly List<string> UwagiCzesci = new List<string>();
     public const string MaskaZiemi = "Assets/PlayableGenerated/ClaudeOsiedle/maska_ziemi.png";
 
-    public static bool ZrodlaOsiedla => Directory.Exists(Tex) && Directory.Exists(Mdl);
+    public static bool ZrodlaOsiedla => File.Exists(Tex + "white_stucco_02/albedo.jpg") && File.Exists(Tex + "large_grey_tiles/albedo.jpg")
+        && File.Exists(Mdl + "metal_office_desk/metal_office_desk.gltf") && File.Exists(Mdl + "drzewo_verdant/drzewo_verdant.glb");
 
     static Transform CzescDlaMiasta(string nazwa, Vector3 przesuniecie, Action budowa) => CzescDlaMiasta(nazwa, przesuniecie, false, budowa);
 
@@ -279,7 +280,7 @@ public static partial class BraxClaudeOsiedle
                     float u0 = a + k * (w - ZakladkaDzialek); int index = pierwszyDom + nr++;
                     string dom = "DOM " + (index + 1).ToString("00");
                     var gt = Group(dom); colliders = new GameObject("kolizje").transform; colliders.SetParent(gt, false);
-                    Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true));
+                    Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true);
                     domy.Add(gt);
                 }
                 colliders = wspolne;

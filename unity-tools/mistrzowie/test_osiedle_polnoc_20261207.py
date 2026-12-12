@@ -103,7 +103,7 @@ class Plan(unittest.TestCase):
 
 class Domy(unittest.TestCase):
     def test_thirteen_finished_villas_by_the_estates_own_code(self):
-        self.assertIn("Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true));", BRIDGE)
+        self.assertIn("Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true);", BRIDGE)
         rows = re.findall(r"Rzad\(([^;]+), (\d), (north|south), (-?1)f\);", BRIDGE)
         self.assertEqual([(int(n), side) for _, n, side, _ in rows], [(3, "north"), (4, "north"), (6, "south")])
         self.assertEqual(sum(int(n) for _, n, _, _ in rows), int(const("Domow", CITY.replace("public const int Domow = 13", "Domow = 13f"))))

@@ -120,14 +120,17 @@ public static partial class BraxChampionsHarbour
         }
         if(prof.znaki==null||prof.znaki.Length<3)BraxBuildQuality.Warn("DO POPRAWKI JACHT "+bay.id+": "+model+" ma "+(prof.znaki==null?0:prof.znaki.Length)+"/3 miejsc na nazwę w profilu");
         // her ensign: a staff 1.6 m over her stern's deck, his flag 1.2 x 0.8 m flying aft
+        // Railing, cloth and step must disappear together with the detailed hull.
+        var osprzet=new GameObject(bay.id+" | osprzęt rufowy").transform;
+        osprzet.SetParent(root,false);
         if(prof.rufa!=null&&prof.rufa.Length==3)
         {
             var stopa=Lok(prof.rufa);var szczyt=stopa+Vector3.up*(1.6f*K);
             var maszt=new BraxChampionsMeshBatch();
             maszt.Tube(Steel,stopa/K,szczyt/K,.022f,12);
-            maszt.Build(root,bay.id+" | "+nazwa+": drzewce bandery",Out+"/Meshes/Harbour");
+            maszt.Build(osprzet,bay.id+" | "+nazwa+": drzewce bandery",Out+"/Meshes/Harbour");
             string bandera=BraxChampionsFlagi.Bandera(index);
-            if(BraxChampionsFlagi.Flaga(root,nazwa+": bandera na rufie (powiewa)",bandera,BraxChampionsFlagi.Braxhorn,szczyt-Vector3.up*(.02f*K),Vector3.back,1.25f,K,.09f,3.4f))
+            if(BraxChampionsFlagi.Flaga(osprzet,nazwa+": bandera na rufie (powiewa)",bandera,BraxChampionsFlagi.Braxhorn,szczyt-Vector3.up*(.02f*K),Vector3.back,1.25f,K,.09f,3.4f))
                 BanderyJachtow02++;
         }
         root.rotation=Quaternion.Euler(0,bay.yaw,0);
@@ -162,6 +165,7 @@ public static partial class BraxChampionsHarbour
             vessel.seat=new Vector3(0,(prof.wysokosc-woda)*.55f*K,.1f*prof.dlugosc*K);vessel.wejscie=vessel.seat;
             BraxBuildQuality.Warn("DO POPRAWKI JACHT "+bay.id+": "+model+" bez steru w profilu - ster na środku");
         }
+        Platforma02(osprzet,bay,vessel,pierY);
         // (04:18 owner: "Czy nie obciąża za bardzo gry?") three levels: LOD0 - her whole self, inside too - only while she fills a
         // quarter of the screen (one stands by her or on her); LOD1 her outside alone (35 %) to 6 %; LOD2 (10 %, lighter than
         // his first yacht) to 0.6 %
@@ -182,7 +186,7 @@ public static partial class BraxChampionsHarbour
         var l1=Poziom("_lod1");var l2=Poziom("_lod2");
         if(l1)
         {
-            var poziomy=new List<LOD>{new LOD(.25f,mdl.GetComponentsInChildren<Renderer>(true)),new LOD(l2?.06f:.006f,l1.GetComponentsInChildren<Renderer>(true))};
+            var poziomy=new List<LOD>{new LOD(.25f,mdl.GetComponentsInChildren<Renderer>(true).Concat(osprzet.GetComponentsInChildren<Renderer>(true)).ToArray()),new LOD(l2?.06f:.006f,l1.GetComponentsInChildren<Renderer>(true))};
             if(l2)poziomy.Add(new LOD(.006f,l2.GetComponentsInChildren<Renderer>(true)));
             var grupa=root.gameObject.AddComponent<LODGroup>();
             grupa.SetLODs(poziomy.ToArray());grupa.RecalculateBounds();Lody02Jachtow++;

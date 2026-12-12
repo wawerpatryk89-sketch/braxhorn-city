@@ -2729,7 +2729,7 @@ public static partial class BraxClaudeOsiedle
     // Elewacje budynków Codexa (kasyno, dyskoteka, komisariat, szpital, sala bokserska, hala walk):
     // okładzina 3 cm przed starymi ścianami (bez kolizji, stare ściany zostają), z otworami wejść,
     // obłożone pilastry i nowy gzyms. Okna, szyldy, daszek i drzwi zostają na wierzchu.
-    static void CivicFacades()
+    static void CivicFacades(string tylkoObiekt = null)
     {
         group = "Osiedle A / elewacje budynków";
         var panel = Plain("panele kompozytowe antracyt", new Color(.15f, .16f, .17f), .5f, .2f);
@@ -2741,6 +2741,7 @@ public static partial class BraxClaudeOsiedle
         const float w = 40f, d = 30f, t = .03f, off = .2f;   // okładzina 15.185..15.215: między starą ścianą (15.175) a czołem okien (15.24)
         foreach (var (id, cx, cz, h, m) in list)
         {
+            if (tylkoObiekt != null && id != tylkoObiekt) continue;
             foreach (int side in new[] { -1, 1 })   // ściany boczne
                 BoxMinMax(m, cx + side * (w * .5f + off) - t * .5f, cx + side * (w * .5f + off) + t * .5f, 0, h, cz - d * .5f - off, cz + d * .5f + off, false);
             foreach (int face in new[] { -1, 1 })   // przód i tył: dwa skrzydła + nadproże nad wejściem (otwór 4 x 3.1 m)

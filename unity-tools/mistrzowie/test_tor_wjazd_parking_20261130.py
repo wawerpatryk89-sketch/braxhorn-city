@@ -48,8 +48,8 @@ class Wjazd(unittest.TestCase):
         self.assertGreater(const("DrogaZ") - const("DrogaPol") - (915 + const("Start") / 2 + const("Pobocze")), 1.5)
 
     def test_asphalt_kerbs_lines_lamps(self):
-        # one asphalt from the city's kerb to the bunker's gate (owner 30.11 16:11 "wszystko … idealnie"): Asphalt Pit Lane
-        self.assertIn('asfalt = BraxChampionsFoundation.SourceMaterial("tor_kladow_asfalt", "asphalt_pit_lane", 2.0f,', TOR)
+        # one asphalt from the city's kerb to the bunker's gate (owner 30.11 16:11 "wszystko … idealnie"): shared street asphalt
+        self.assertIn('asfalt = AssetDatabase.LoadAssetAtPath<Material>(Out + "/Materials/asphalt.mat");', TOR)
         self.assertIn('"tor_kladow_asfalt", v.ToArray(), n.ToArray(), uv.ToArray(), t, asfalt, true);', TOR)
         self.assertNotIn('"tor_kladow_szuter", v.ToArray()', TOR)                         # no gravel road, no gravel paddock
         self.assertIn('kraweznik = BraxChampionsFoundation.SourceMaterial("tor_kladow_kraweznik", "granite_tile_03"', TOR)

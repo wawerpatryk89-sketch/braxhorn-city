@@ -58,9 +58,12 @@ class Plac(unittest.TestCase):
     def test_forecourts_reach_the_sidewalks(self):
         self.assertIn("public const float SidewalkNorthZ=633.022f,SidewalkSouthZ=347.012f;", W)
         f = cialo(W, "public static List<Vector4> Forecourts()")
-        self.assertIn("t.yaw==180f?new Vector4(t.x-PlotHalf,t.x+PlotHalf,t.z+PlotHalf,SidewalkNorthZ)", f)
+        self.assertIn("r.Add(Apron(t));", f)
+        cuts = cialo(W, "static Vector4 Apron(Tower t)")
+        for edge in ("SidewalkNorthZ", "SidewalkSouthZ", "313.022f", "1113.022f"):
+            self.assertIn(edge, cuts)
         fc = cialo(W, "static void Forecourt(Tower t)")
-        self.assertIn("W.MM(plaza,-PlotHalf,PlotHalf,PlotBaseY,SiteY,z0,z1,true);", fc)
+        self.assertIn("W.MM(plaza,-halfX,halfX,PlotBaseY,SiteY,z0,z1,true);", fc)
         self.assertIn("if(t.shape==Shape.Setback)Fountain(", fc)
 
     def test_lawn_cut_in_the_foundation(self):
@@ -72,6 +75,12 @@ class Plac(unittest.TestCase):
         self.assertIn("SiteY=.16f", W)
         walks = eval(re.search(r"TOWER_WALKS=(\[.*?\])\n", lay).group(1))
         for x, z, w, d in walks:                                                    # every walk lies inside a forecourt
+            if x == 1105:
+                self.assertEqual((z,w,d), (172,8,6))
+                continue
+            if z == 305:
+                self.assertEqual((x,w,d), (882,6,8))
+                continue
             self.assertTrue(597.5 <= z + .01 and z + d <= 633.03 or 347.0 <= z and z + d <= 437.6, (x, z, w, d))
         self.assertIn("mesh.triangles=tri;", F)
         self.assertIn("public static bool Cut(ref Vector3[] v,ref Vector2[] uv,ref int[] tri,List<Vector4> rects,float K)", L)

@@ -70,14 +70,28 @@ public static class BraxChampionsTelebimTor
         var taras = EkranTarasu(g);
         t.ekrany = new[] { telebim, taras };
         t.zasiegi = new[] { 320f * K, 40f * K };
-        if (!telebim) BraxBuildQuality.Warn("DO POPRAWKI TOR_TELEBIM brak ekranu tablicy w środku toru");
+        if (!telebim || !taras || kamery.Length != 7 || System.Array.Exists(kamery, cam => !cam))
+            throw new System.InvalidOperationException("TOR_TELEBIM: wymagane są dwa ekrany i siedem kamer");
         Debug.Log("MISTRZOWIE_TOR_TELEBIM kamer=" + Kamer + " ekrany=" + (telebim ? 1 : 0) + "+" + (taras ? 1 : 0));
         return t;
     }
 
     /// <summary>The live screens' surface: a dark glass whose light is the picture (its emission map, set by BraxChampionsTelebim).</summary>
     static Material ekranMat;
-    public static Material MaterialEkranu() => ekranMat ? ekranMat : ekranMat = BraxChampionsHarbour.Surface("tor_kladow_telebim", new Color(.04f, .04f, .045f), .3f, 0f, Color.white);
+    public static Material MaterialEkranu()
+    {
+        if (ekranMat) return ekranMat;
+        ekranMat = BraxChampionsHarbour.Surface("tor_kladow_telebim", Color.white, .3f, 0f);
+#if UNITY_EDITOR
+        var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Mistrzowie/BraxChampionsTelebim.shader");
+        if (!shader || ShaderUtil.ShaderHasError(shader))
+            throw new System.InvalidOperationException("TOR_TELEBIM: brak poprawnego shadera obrazu z kamer");
+        ekranMat.shader = shader;
+        ekranMat.enableInstancing = false;
+        EditorUtility.SetDirty(ekranMat);
+#endif
+        return ekranMat;
+    }
 
     /// <summary>The VIP terrace's screen: 2 x 1 m, under the pergola's south beam (BraxChampionsKlubKladow.Taras: the pergola
     /// from 11 m north of the hall's south wall, its roof 2.9 m over the deck), its face north to the lounges, its foot 1.75 m

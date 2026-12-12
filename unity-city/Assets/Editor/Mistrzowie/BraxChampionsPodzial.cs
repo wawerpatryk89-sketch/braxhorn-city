@@ -139,6 +139,12 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_T12_Wiezowiec", "T12 | ", 150f, 280f, 80000),
         WnetrzeGrup("Mistrzowie_T13_Wiezowiec_Wnetrze", "T13 | ", Lobby),
         Strefa("Mistrzowie_T13_Wiezowiec", "T13 | ", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_T15_Wiezowiec_Wnetrze", "T15 | ", Lobby),
+        Strefa("Mistrzowie_T15_Wiezowiec", "T15 | ", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_T16_Wiezowiec_Wnetrze", "T16 | ", Lobby),
+        Strefa("Mistrzowie_T16_Wiezowiec", "T16 | ", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_T19_Wiezowiec_Wnetrze", "T19 | ", Lobby),
+        Strefa("Mistrzowie_T19_Wiezowiec", "T19 | ", 150f, 280f, 80000),
         Strefa("Mistrzowie_M1_Metro", "M1 | ", 120f, 250f, 30000, "| reused city metro"),
         Strefa("Mistrzowie_M2_Metro", "M2 | ", 120f, 250f, 30000, "| reused city metro"),
         Strefa("Mistrzowie_M3_Metro", "M3 | ", 120f, 250f, 30000, "| reused city metro"),
@@ -508,6 +514,10 @@ public static class BraxChampionsPodzial
                 var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
                 var mats = r.sharedMaterials;
                 if (mats.Length == 0 || mats.All(m => !m)) continue;
+                // Area proxies drop slender poles. Keep moving cloth and live TV in the detailed scene only.
+                if (mats.Any(m => m && m.shader && (m.shader.name == "Braxhorn/MistrzowieFlagiMobile" ||
+                    m.shader.name == "Braxhorn/MistrzowieFlagMobile" ||
+                    m.shader.name == "Braxhorn/Mistrzowie/Telebim"))) continue;
                 bool lod = wLod.Contains(r);
                 if (lod && !ostatni.Contains(r)) continue;                       // nearer LOD levels are not seen from far
                 var b = r.bounds; if (Mathf.Max(b.size.x, b.size.y, b.size.z) < MinRozmiar) continue;

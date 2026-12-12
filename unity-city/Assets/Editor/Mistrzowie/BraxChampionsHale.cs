@@ -93,14 +93,14 @@ public static partial class BraxClaudeOsiedle
                     foreach (float sx in new[] { -1f, 1f }) { HalaDonica(new Vector3(cx + sx * (alejaPol - .9f), HalaPlacY, z), 2.6f, donice * 47f); donice++; }
                 HaleDetale += donice;
             }
-            Guard(co + ": parking i dojazd", () => HalaParking(co, strona > 0 ? px1 : px0 - ParkingSzer, pz0, pz1, strona, dojazdDl));
-            Guard(co + ": nowa bryła (ściany, dach, portal, daszek, litery)", () => HalaSkorupa(arena, napis, front));
+            HalaParking(co, strona > 0 ? px1 : px0 - ParkingSzer, pz0, pz1, strona, dojazdDl);
+            HalaSkorupa(arena, napis, front);
             HalaTekstury(arena);
             // wnętrze z Osiedla: jego kod wycina stare wnętrze ze starego modelu - tu modelu nie ma (pusty obiekt, bez kolizji)
             var pusty = new GameObject("(brak starego modelu Osiedla)").transform;
             try
             {
-                if (arena) Guard("hala walk — oktagon premium (wnętrze z Osiedla)", () => ArenaInterior(pusty, null));
+                if (arena) ArenaInterior(pusty, null);
                 else
                 {
                     // worki premium: ich siatkę i materiały robi kod siłowni Osiedla (GymAWorki), wieszając przy tym cztery worki
@@ -113,7 +113,7 @@ public static partial class BraxClaudeOsiedle
                         groups.Remove(silownia);
                         rep.notes.RemoveAll(n => n.StartsWith("siłownia A: 4 worki premium"));
                     });
-                    Guard("sala bokserska — klub (wnętrze z Osiedla: ring z linami, worki, szatnia z WC)", () => SalaBokserska(pusty, null));
+                    SalaBokserska(pusty, null);
                 }
             }
             finally { UnityEngine.Object.DestroyImmediate(pusty.gameObject); }
@@ -255,6 +255,22 @@ public static partial class BraxClaudeOsiedle
             if (x > cxd - dw && x < cxd + dw) continue;
             BoxMinMax(arena ? mosiadz : Frame, x - .03f, x + .03f, .7f, H - 2.1f, zf, zf + .22f, false); zyletki++;
         }
+        if (arena)
+        {
+            // Dwa symetryczne kasetony poza światłem wejścia. Trzy uskoki mosiądzu nad głęboką czerwienią.
+            var rubin = Plain("Arena 2 / emalia bordowa", new Color(.32f, .022f, .041f), .64f, .23f);
+            foreach (float strona in new[] { -1f, 1f })
+            {
+                float cx = cxd + strona * 5.65f;
+                BoxMinMax(rubin, cx - .71f, cx + .71f, .71f, H - 2.12f, zf, zf + .075f, false);
+                for (int i = -2; i <= 2; i++)
+                {
+                    float x = cx + i * .31f;
+                    float uskok = Mathf.Abs(i) * .22f;
+                    BoxMinMax(mosiadz, x - .025f, x + .025f, .72f + uskok, H - 2.13f - uskok, zf + .075f, zf + .16f, false);
+                }
+            }
+        }
         // portal: opaska otworu, próg, szklane boczne tafle (stałe, z kolizją), rozsunięte skrzydła za nimi, kaseta napędu.
         // Przejście zawsze otwarte: 2.2 m szerokości, 2.85 m wysokości
         BoxMinMax(Frame, dA - .2f, dA, 0f, dH + .2f, zf, zf + .08f, false); BoxMinMax(Frame, dB, dB + .2f, 0f, dH + .2f, zf, zf + .08f, false);
@@ -387,19 +403,14 @@ public static class BraxChampionsHale
             {
                 var g = BraxClaudeOsiedle.HalaDlaMiasta(nazwa + dopisek, przesuniecie, obrot, arena, front, alejaDl, alejaPol, napis, strona, dojazdDl);
                 if (parent) g.SetParent(parent, true);
-                Zbudowane++;
                 // owner 7.12 22:13: the camp's treadmill (working, its screen live) and exercise bike in the boxing halls
                 if (!arena) BraxChampionsSprzetObozu.DoSali(g, przesuniecie, obrot, nazwa);
                 foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
                     if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("nie zaimportował")) BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + u);
+                Zbudowane++;
                 return;
             }
-            catch (Exception ex) { brak = ex.GetType().Name + ": " + ex.Message; }
-        // the plots are cut out of the foundation: without the hall the city's lawn closes them
-        BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + brak + " - hali nie ma, na jej placu sam trawnik miasta");
-        BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | sam trawnik (hali nie zbudowano)", "hala_" + plik + "_trawnik_zastepczy", plac.x, plac.y, plac.z, plac.w);
-        if (aleja is Vector4 a) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | aleja: sam trawnik", "hala_" + plik + "_aleja_trawnik_zastepczy", a.x, a.y, a.z, a.w);
-        BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | parking: sam trawnik", "hala_" + plik + "_parking_trawnik_zastepczy", parking.x, parking.y, parking.z, parking.w);
-        if (droga is Vector4 d) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | droga: sam trawnik", "hala_" + plik + "_droga_trawnik_zastepczy", d.x, d.y, d.z, d.w);
+            catch (Exception ex) { throw new InvalidOperationException("Nie udało się przenieść hali " + nazwa, ex); }
+        throw new InvalidOperationException(nazwa + ": " + brak);
     }
 }

@@ -85,7 +85,13 @@ class Hale(unittest.TestCase):
         self.assertGreaterEqual(88 - 84 - 2 * .9, 2.2 - 1e-6)
         # the plot has a floor under the whole of it
         self.assertIn("pod.AddComponent<BoxCollider>().size = new Vector3(px1 - px0, .4f, pz1 - pz0);", self.h)
-        self.assertNotIn("throw", self.h)
+        self.assertNotIn("throw", self.h.split("public static class BraxChampionsHale")[0])
+
+    def test_missing_hall_stops_the_world_instead_of_keeping_an_empty_lawn(self):
+        placement = self.h.split("static void Jedna(")[1]
+        self.assertLess(placement.index("DoSali("), placement.index("Zbudowane++;"))
+        self.assertIn("throw new InvalidOperationException", placement)
+        self.assertNotIn("TrawnikMiasta", placement)
 
     def test_the_plots_are_the_ones_cut_out_of_the_foundation(self):
         c = lambda n: const(self.h, n)
@@ -255,7 +261,8 @@ class Hale(unittest.TestCase):
 
     def test_the_halls_are_built_streamed_and_on_the_map(self):
         bud = text(ED / "Mistrzowie" / "BraxChampionsBuildings.cs")
-        self.assertIn("()=>BraxChampionsHale.Zbuduj(null));", bud)
+        self.assertIn("BraxChampionsHale.Zbuduj(null);", bud)
+        self.assertIn("if(BraxChampionsHale.Zbudowane!=3) throw", bud)
         self.assertLess(bud.index("BraxChampionsSzpitalPolicja.Zbuduj(null)"), bud.index("BraxChampionsHale.Zbuduj(null)"))
         pod = text(ED / "Mistrzowie" / "BraxChampionsPodzial.cs")
         for scena, nazwa in (("Mistrzowie_Arena_2", "NazwaAreny"), ("Mistrzowie_Sala_Bokserska_1", "NazwaBoks1"), ("Mistrzowie_Sala_Bokserska_2", "NazwaBoks2")):

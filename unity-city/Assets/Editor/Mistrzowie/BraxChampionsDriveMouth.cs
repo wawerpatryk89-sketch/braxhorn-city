@@ -27,6 +27,7 @@ public static class BraxChampionsDriveMouth
         public float edge;         // the road edge's local coordinate across the road
         public float dir;          // +1: the plot lies towards +v in local coordinates, -1 towards -v
         public float u0,u1;        // the drive between these along the road
+        public bool ciagly;        // uninterrupted asphalt across the full width
         public float R;            // corner radius
         public float depth;        // sidewalk depth (where the plot's own drive takes over)
         public float topEnd;       // the drive's height at the far edge of the sidewalk
@@ -45,9 +46,16 @@ public static class BraxChampionsDriveMouth
         Up(drive,s.P(s.u0,0f,0f),s.P(s.u1,s.H(s.R),s.R),s.P(s.u0,s.H(s.R),s.R));
         // across the rest of the sidewalk between the edging stones
         float a=s.u0+Edging,b=s.u1-Edging;
+        if(s.ciagly){a=s.u0;b=s.u1;}
         Up(drive,s.P(a,s.H(s.R),s.R),s.P(b,s.H(s.R),s.R),s.P(b,s.topEnd,s.depth));
         Up(drive,s.P(a,s.H(s.R),s.R),s.P(b,s.topEnd,s.depth),s.P(a,s.topEnd,s.depth));
         Make(parent,s,s.id+" | drive across the sidewalk",asphalt,drive,true);
+        if(s.ciagly)
+        {
+            foreach(float side in new[]{-1f,1f})Corner(parent,s,side,asphalt,walk,kerb);
+            Mouths++;
+            return;
+        }
         var stones=new List<Vector3>();
         foreach(var (e0,e1) in new[]{(s.u0,a),(b,s.u1)})
         {

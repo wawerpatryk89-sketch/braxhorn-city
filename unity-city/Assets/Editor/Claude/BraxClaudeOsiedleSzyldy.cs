@@ -205,7 +205,7 @@ public static partial class BraxClaudeOsiedle
     // zasłaniał szyld (zdjęcia 2.11: „HALA WALK · OKTAGON”, komisariat) i blokował kamerę — wycięty z siatek, kolizje słupków
     // wyłączone; w jego miejscu szklany daszek na wspornikach (wierzch 3.32 m, bez słupów, bez kolizji). Szyld zawsze nad nim.
     // Tablica „WEJŚCIE” Codexa (1.6 × 0.3 m na 3.45–3.75 m) też precz — miejsce na szyld.
-    static void SzyldyBudynkowA(Transform estate, Transform physics)
+    static void SzyldyBudynkowA(Transform estate, Transform physics, string tylkoObiekt = null)
     {
         var g0 = group;
         var list = new (string id, float cx, float cz, float h)[]
@@ -215,6 +215,7 @@ public static partial class BraxClaudeOsiedle
         int slupki = 0, tablice = 0;
         foreach (var (id, cx, cz, h) in list)
         {
+            if (tylkoObiekt != null && id != tylkoObiekt) continue;
             float front = cz + 15f, lico = cz + 15.215f, pil = cz + 15.56f;
             // stare tablice: napis budynku (13 × 2.44 m, 2.83–5.27 m) i „WEJŚCIE”
             tablice += UsunTablice(estate, b => b.size.x > 6f && b.size.x < 14.5f && b.size.z < .8f && b.min.y > 2.6f && b.max.y < 5.8f && Mathf.Abs(b.center.x - cx) < 1.5f && b.center.z > front - .2f && b.center.z < front + 1f);

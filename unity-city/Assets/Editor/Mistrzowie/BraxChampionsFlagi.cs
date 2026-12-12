@@ -101,7 +101,7 @@ public static class BraxChampionsFlagi
             k.transform.localPosition=Vector3.up*(height+radius*1.2f)*unit;k.transform.localScale=Vector3.one*radius*1.9f*unit;
             k.AddComponent<MeshFilter>().sharedMesh=ball;k.AddComponent<MeshRenderer>().sharedMaterial=ballMat?ballMat:poleMat;
             fly.y=0f;if(fly.sqrMagnitude<1e-8f)fly=Vector3.right;fly.Normalize();
-            Flaga(go.transform,label+" | flaga (powiewa)",nazwa,zapas,Vector3.up*(height-.15f)+fly*radius,fly,bok,unit,.07f,2.9f);
+            Flaga(go.transform,label+" | flaga (powiewa)",nazwa,zapas,(Vector3.up*(height-.15f)+fly*radius)*unit,fly,bok,unit,.07f,2.9f);
             return go;
         }
         catch(Exception e){Missing++;BraxBuildQuality.Warn("DO POPRAWKI FLAGA "+label+": "+e.GetType().Name+": "+e.Message);return null;}

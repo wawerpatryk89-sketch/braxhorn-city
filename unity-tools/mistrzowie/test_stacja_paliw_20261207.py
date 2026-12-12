@@ -144,7 +144,8 @@ class Myjnia(unittest.TestCase):
 
     def test_in_the_build_and_streamed(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertIn('()=>BraxChampionsStacjaPaliw.Zbuduj(null));', b)
+        self.assertIn("BraxChampionsStacjaPaliw.Zbuduj(null);", b)
+        self.assertIn("if(BraxChampionsStacjaPaliw.Zbudowane!=1) throw", b)
         p = (ED / "BraxChampionsPodzial.cs").read_text(encoding="utf-8")
         self.assertIn('Strefa("Mistrzowie_Stacja_Paliw", "MIASTO MISTRZÓW | STACJA PALIW", 150f, 280f, 60000),', p)
         self.assertFalse("MIASTO MISTRZÓW | ZJAZDY NA STACJĘ PALIW".startswith("MIASTO MISTRZÓW | STACJA PALIW"))
