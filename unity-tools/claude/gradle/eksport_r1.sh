@@ -23,10 +23,17 @@ for f in root.rglob("*"):
         if secret in data or b"braxhorn.keystore" in data:
             sys.exit("W eksporcie pozostały dane podpisu")
 PY
-    printf '%s\n' "$GITHUB_SHA" > build/Android/gradle-export.sha
-    files=("$root" "$marker" build/Android/gradle-export.sha)
+    # Unity może zostawić build/Android tylko do odczytu dla konta runnera.
+    meta=$(mktemp -d "${RUNNER_TEMP}/r1-meta.XXXXXXXX")
+    trap 'rm -rf "$meta"' EXIT
+    mkdir -p "$meta/build/Android"
+    printf '%s\n' "$GITHUB_SHA" > "$meta/build/Android/gradle-export.sha"
+    files=("$root" "$marker" -C "$meta" build/Android/gradle-export.sha)
     size=unity-city/Assets/PlayableGenerated/build-size-miastogl.txt
-    if [ -s "$size" ]; then cp "$size" build/Android/gradle-size.txt; files+=(build/Android/gradle-size.txt); fi
+    if [ -s "$size" ]; then
+        cp "$size" "$meta/build/Android/gradle-size.txt"
+        files+=(build/Android/gradle-size.txt)
+    fi
     tar -cf - "${files[@]}" | zstd -q -T2 -1 -c | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -out "$dir/project.tar.zst.enc"
     (cd "$dir" && sha256sum project.tar.zst.enc > SHA256SUMS)
     ;;
