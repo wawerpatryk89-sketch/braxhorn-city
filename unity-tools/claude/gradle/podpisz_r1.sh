@@ -25,7 +25,9 @@ echo "Wyrównanie i podpis APK"
 rm -f "$RUNNER_TEMP/r1-aligned.apk"
 echo "Weryfikacja podpisu APK"
 "$tools/apksigner" verify --verbose --print-certs "$out" | tee "$RUNNER_TEMP/r1-signature.txt"
-grep -Fxq 'Signer #1 certificate SHA-256 digest: f3829d496e1bf4890ec64af78170c7e8b8696d1e49d4122df2b4fc1c80bd5ffe' "$RUNNER_TEMP/r1-signature.txt"
+grep -Fxq 'Number of signers: 1' "$RUNNER_TEMP/r1-signature.txt"
+certs=$(sed -nE 's/^(Signer #[0-9]+|V[0-9]+(\.[0-9]+)* Signer:?) certificate SHA-256 digest: ([[:xdigit:]]{64})$/\3/p' "$RUNNER_TEMP/r1-signature.txt" | sort -u)
+test "$certs" = f3829d496e1bf4890ec64af78170c7e8b8696d1e49d4122df2b4fc1c80bd5ffe
 "$tools/aapt" dump badging "$out" > "$RUNNER_TEMP/r1-badging.txt"
 grep -E '^(package:|application-label:)' "$RUNNER_TEMP/r1-badging.txt"
 grep -Fq "package: name='com.braxhorn.miastogl' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/r1-badging.txt"
