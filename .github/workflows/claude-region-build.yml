@@ -1392,9 +1392,11 @@ jobs:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: GITHUB_SHA="$R1_SOURCE" GITHUB_RUN_NUMBER="$R1_VERSION" bash unity-tools/claude/gradle/eksport_r1.sh restore
     - name: Zbuduj release na osobnej maszynie bez uruchamiania edytora Unity
+      id: assemble_r1
       timeout-minutes: 175
       run: bash unity-tools/claude/gradle/zbuduj_r1.sh
     - name: Podpisz i sprawdź pakiet, numer aktualizacji, certyfikat i dane morza
+      id: verify_r1
       env:
         KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
         KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1404,6 +1406,28 @@ jobs:
         grep -E '^Verified using|^Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/r1-signature.txt"
         grep '^package:' "$RUNNER_TEMP/r1-badging.txt"
         cat "$RUNNER_TEMP/r1-sea.json"
+    - name: Po błędzie kontroli zabezpiecz wyjście Gradle do dalszej diagnostyki
+      if: failure() && steps.assemble_r1.outcome == 'success' && steps.verify_r1.outcome == 'failure'
+      id: save_candidate
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        apks=(build/Android/gradle-export/launcher/build/outputs/apk/release/*.apk)
+        test "${#apks[@]}" -eq 1
+        test -s "${apks[0]}"
+        sha256sum "${apks[0]}"
+        openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -in "${apks[0]}" -out "$RUNNER_TEMP/r1-gradle-output.enc"
+    - name: Zachowaj zaszyfrowany wynik Gradle bez klucza podpisu
+      if: failure() && steps.save_candidate.outcome == 'success'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: r1-diagnostyka-${{ env.R1_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/r1-gradle-output.enc
+        compression-level: 0
+        retention-days: 3
+        if-no-files-found: error
     - name: Zachowaj podpisany APK także w Actions
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
