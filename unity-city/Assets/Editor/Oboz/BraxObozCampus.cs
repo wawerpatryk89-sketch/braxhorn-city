@@ -156,7 +156,7 @@ public static partial class BraxObozEnvironment
             build(t);
             // 1.12 wieczór: tablica stanowiska = tablica premium z części „szyldy” (oboz_nowe.py: SZYLDY_STANOWISK,
             // ta sama pozycja: północna krawędź maty, przodem na południe). Tu bez drewnianej tablicy.
-            // This marker records geometry only. Exercise animations are not implemented.
+            // Animation and prop bindings are resolved after the athlete has been imported.
             var station=t.gameObject.AddComponent<BraxObozTrainingStation>();station.label=label;
             station.footprint=new Vector2(width,depth)*K;
         });

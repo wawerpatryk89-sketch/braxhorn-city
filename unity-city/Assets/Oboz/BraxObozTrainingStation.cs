@@ -11,7 +11,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public float sessionSeconds = 10f;
     public int completedSets;
     public bool placZadan;          // stanowisko z placu zadań 30.11 (BraxObozNowe), nie z pierwotnych dziewięciu
-    public AnimationClip ruchStanowiska;
+    public AnimationClip ruchStanowiska, ruchPartnerki;
+    public BraxObozNyxa partnerka;
     public BraxObozRuchStanowiska wykonawca;
     public Vector3 punktSprzetu, kierunekSprzetu;
     public Transform[] ciezary;
@@ -21,6 +22,21 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public Vector3 korbaRoweru,gornyPedal;
     public Transform opona, bal, worek, linaDoPrzeciagania;
     public Bounds obrysOpony;
+    public Transform[] sanie,opony;
+    public Bounds[] obrysyOpon;
+    public Vector3[] stanowiska, trasaSkrzyn;
+    public BraxObozLinyFalowe liny;
+    public BraxObozTarcze tarcze;
+    public int Najblizsze(Vector3 p)
+    {
+        int best=-1;float distance=float.PositiveInfinity;
+        if(stanowiska!=null)for(int i=0;i<stanowiska.Length;i++)
+        {
+            Vector3 d=stanowiska[i]-p;d.y=0f;
+            if(d.sqrMagnitude<distance){best=i;distance=d.sqrMagnitude;}
+        }
+        return best;
+    }
     public bool maPunktSprzetu;
     bool exercising;
 
@@ -68,7 +84,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         string n=(nazwa??"").ToUpperInvariant();
         if(n.Contains("OPON")) return new Seria("PODWAŻ","PRZETOCZ",1.0f,.52f,6,"OPONA");
-        if(n.Contains("SAŃ")) return new Seria("LEWA NOGA","PRAWA NOGA",.42f,.42f,12,"SANIE");
+        if(n.Contains("SAŃ")||n.Contains("SANIE")) return new Seria("LEWA NOGA","PRAWA NOGA",.42f,.42f,12,"SANIE");
         if(n.Contains("BALI")) return new Seria("PODNIEŚ","ODŁÓŻ",.8f,.9f,6,"BALE");
         if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","PRZECHWYĆ",.62f,.42f,10,"PRZECIAGANIE");
         if(n.Contains("PORĘCZ")) return new Seria("OPUŚĆ","WYPCHNIJ",.78f,.52f,8,"PORECZE");
@@ -109,7 +125,17 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     }
     bool Nearby(Vector3 p)
     {
-        Vector3 d=p-transform.position;
+        if(tarcze)return tarcze.NaMacie(p);
+        int nearest=Najblizsze(p);
+        Vector3 d=p-(nearest<0?transform.position:stanowiska[nearest]);
+        if(nearest>=0)
+        {
+            if(Mathf.Abs(d.y)>1.35f*BraxObozZawodnik.K)return false;
+            d.y=0;
+            if(trasaSkrzyn!=null && trasaSkrzyn.Length>0)return d.magnitude<1.46f*BraxObozZawodnik.K;
+            if(program.ruch=="STOPIEN")return d.magnitude<1.48f*BraxObozZawodnik.K;
+            return d.magnitude<(program.ruch=="OPONA"?2.35f:1.95f)*BraxObozZawodnik.K;
+        }
         d.y=0;
         float radius=Mathf.Clamp(Mathf.Min(footprint.x,footprint.y)*.38f,1.3f,3.2f);
         return d.sqrMagnitude<(radius*radius);
@@ -119,25 +145,34 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         if (!player || !player.ready || player.Paused || !Nearby(p))return "";
         if (exercising || BraxMinigra.Trwa || BraxObozWahadlo.Trwa || BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWalka.Trwa) return "";
         // Stanowisko jest dostępne, gdy ćwiczenie odbywa się w świecie gry.
-        if (program.cykle==0 && Zaplanuj(label).rodzaj != BraxMinigra.Rodzaj.Tarcze) return "";
+        if (program.cykle==0 && (!tarcze || Zaplanuj(label).rodzaj != BraxMinigra.Rodzaj.Tarcze)) return "";
         return "TRENUJ · "+Krotko(label);           // energia widoczna stale pod pigułką ZAWODNIK
     }
     public bool Wykonaj(Vector3 p)
     {
         if (string.IsNullOrEmpty(Kontekst(p)))return false;
+        if(tarcze&&!tarcze.WybierzMate(p))return false;
         if (!BraxStatystyki.MaEnergie())
         {
             BraxSport.Pokaz("ZA MAŁO ENERGII · ŚPIJ W DOMKU ALBO ODPOCZNIJ",3);
             return true;
         }
         var plan=Zaplanuj(label);
+        if(program.ruch=="PRZECIAGANIE" && (!partnerka || !partnerka.isActiveAndEnabled ||
+            !partnerka.Gotowa || partnerka.Przejeta || partnerka.NaLapach || !ruchPartnerki))
+        {
+            BraxSport.Pokaz("NYXA NIE JEST GOTOWA DO PRZECIĄGANIA LINY",2f);
+            return true;
+        }
         if(program.cykle>0 && (!wykonawca || !ruchStanowiska || !wykonawca.Rozpocznij(this,program.ruch)))
         {
             BraxSport.Pokaz("BRAK RUCHU · "+Krotko(label),2f);
             return true;
         }
         exercising=true;
-        if(label.StartsWith("SKOKI NA SKRZYNIE")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Skrzynie,true,wynik=>Wynik(plan,wynik));
+        if(trasaSkrzyn!=null && trasaSkrzyn.Length>0)
+            BraxMinigra.RozpocznijTrase(transform,"SKOKI 30 / 45 / 60",trasaSkrzyn,true,wynik=>Wynik(plan,wynik));
+        else if(label.StartsWith("SKOKI NA SKRZYNIE")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Skrzynie,true,wynik=>Wynik(plan,wynik));
         else if(label.StartsWith("DRABINKA I PŁOTKI")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Plotki,false,wynik=>Wynik(plan,wynik));
         else if(program.cykle>0) BraxMinigra.RozpocznijSerie(program,Krotko(label),wynik=>Wynik(plan,wynik));
         else BraxMinigra.Rozpocznij(plan.rodzaj,Krotko(label),wynik=>Wynik(plan,wynik));
@@ -152,6 +187,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         float b=BraxStatystyki.Dodaj(plan.drugi,plan.punkty*.5f*wynik);
         if(plan.stat==BraxStatystyki.Stat.Sila)BraxObozPlan.Stanowisko(wynik);   // plan dnia: SIŁA · 2 stanowiska
         string ocena=wynik>=.85f?"ŚWIETNIE":wynik>=.5f?"DOBRZE":"SŁABO";
+        if(program.ruch=="PRZECIAGANIE")
+            ocena=wynik>.5f?"WYGRYWA BRAX":wynik<.5f?"WYGRYWA NYXA":"REMIS";
         BraxSport.Pokaz(ocena+" · +"+a.ToString("0.0")+" "+BraxStatystyki.Nazwy[(int)plan.stat]+" · +"+b.ToString("0.0")+" "+BraxStatystyki.Nazwy[(int)plan.drugi],4);
     }
     void Update()

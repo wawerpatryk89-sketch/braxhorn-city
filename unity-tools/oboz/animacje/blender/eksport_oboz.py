@@ -160,6 +160,16 @@ def main():
         bake_slips(source.parent,output)
         # Full camp character export only. Pull-up-only and isolated rigs stay independent.
         if source.parent.name == 'BRAX' and (source.parent.parent/'NYXA/model.bytes').is_file():
+            # Bake against Nyxa's own rest transforms. Reusing Brax's
+            # position curves would change her bone lengths.
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            with gzip.open(source.parent.parent/'NYXA/model.bytes', 'rt') as file:
+                partner_rows=json.load(file)["nodes"]
+            partner_rig, partner_rest, partner_bones=build_rig(partner_rows)
+            bpy.context.scene.render.fps=FPS
+            bake_stations(partner_rig, partner_rows, partner_rest, partner_bones, output, write_clip, partner=True)
+            if validate(output/"OBOZ_PRZECIAGANIE_NYXA.bytes")[:2] != (len(partner_bones),25):
+                raise ValueError("Invalid tug-of-war partner clip")
             from camp_motion import bake_movements
             bake_movements(source.parent.parent, output.parent/'CampMotion')
     print(f"CAMP_EXERCISE_FILES verified={len(CYCLES)} bones={len(indices)}")

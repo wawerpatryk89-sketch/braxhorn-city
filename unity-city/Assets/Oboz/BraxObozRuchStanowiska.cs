@@ -51,7 +51,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     bool tor, poprzedniKontroler, wLocie, ruszylSkok;
     float czasLotu, dlugoscLotu;
     Transform ladunek;
-    Vector3 pozycjaLadunku, skalaLadunku, koniecLiny, kierunekLadunku;
+    Vector3 pozycjaLadunku, skalaLadunku, kierunekLadunku;
+    BraxObozPrzeciaganie para;
     Quaternion obrotLadunku;
     const float DystansPrzenoszenia=1.8f*K;
     Vector3 pozycjaOpony;
@@ -61,6 +62,27 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     float fazaPoczatkowaPedalow;
     string ruch;
     Vector3 kotwica, offsetKamery;
+    readonly BraxObozKadr kadr=new BraxObozKadr();
+    Transform sanie;
+    Vector3 startSan;
+    Bounds obszar;
+    Collider[] ruchomeKolizje;
+    bool[] kolizjeWlaczone;
+    void OdlaczKolizje(Transform model)
+    {
+        if(!model)return;
+        ruchomeKolizje=model.GetComponentsInChildren<Collider>(true);
+        kolizjeWlaczone=new bool[ruchomeKolizje.Length];
+        for(int i=0;i<ruchomeKolizje.Length;i++)
+        {
+            kolizjeWlaczone[i]=ruchomeKolizje[i].enabled;
+            ruchomeKolizje[i].enabled=false;
+        }
+    }
+    Transform bazaKadru;
+    Vector3 ChwytLiny=>(chwytL.Srodek(BraxObozPrzeciaganie.ChwytBraxa)+chwytP.Srodek(BraxObozPrzeciaganie.ChwytBraxa))*.5f;
+    Vector3 ChwytSan=>(chwytL.Srodek(.046f)+chwytP.Srodek(.055f))*.5f;
+
     const float K = BraxObozZawodnik.K;
 
     bool ZnajdzSzkielet()
@@ -97,7 +119,23 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     {
         if (stacja || !gracz || !gracz.body || !brax || !brax.Gotowy || brax.Przejete || !ZnajdzSzkielet()) return false;
         skalaLadunku=Vector3.one;
-        ladunek=null;
+        ladunek=null;sanie=null;kadr.Reset();
+        int index=obiekt.Najblizsze(gracz.transform.position);
+        if(nazwa=="SANIE")
+        {
+            if(index<0||obiekt.sanie==null||index>=obiekt.sanie.Length||!obiekt.sanie[index])return false;
+            sanie=obiekt.sanie[index];startSan=sanie.position;
+        }
+        if(nazwa=="OPONA")
+        {
+            if(index<0||obiekt.opony==null||obiekt.obrysyOpon==null||index>=obiekt.obrysyOpon.Length||index>=obiekt.opony.Length||!obiekt.opony[index])return false;
+            obiekt.opona=obiekt.opony[index];obiekt.obrysOpony=obiekt.obrysyOpon[index];
+        }
+        if(nazwa=="FALE"&&!obiekt.liny)return false;
+        if(nazwa=="ROWER"&&(!obiekt.rower||!obiekt.zrodloPedalow||obiekt.czesciPedalow==null||
+            obiekt.czesciPedalow.Length!=obiekt.zrodloPedalow.vertexCount))return false;
+        if((nazwa=="HANTLE"||nazwa=="WYCISKANIE"||nazwa=="KETTLEBELL")&&
+            (obiekt.ciezary==null||obiekt.ciezary.Length==0||!obiekt.ciezary[0]))return false;
         if(nazwa=="BALE")
         {
             ladunek=obiekt.bal;
@@ -108,7 +146,10 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         else if(nazwa=="PRZECIAGANIE")
         {
             ladunek=obiekt.linaDoPrzeciagania;
-            if(!ladunek)return false;
+            if(!ladunek||!obiekt.partnerka||!obiekt.partnerka.poza||!obiekt.ruchPartnerki)return false;
+            var duet=new BraxObozPrzeciaganie(obiekt,gracz.transform.position);
+            if(!duet.Zacznij())return false;
+            para=duet;
         }
         stacja=obiekt; ruch=nazwa; tor=ruch=="SKOK_TOR";
         wLocie=ruszylSkok=false;
@@ -118,25 +159,33 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         poprzedniKontroler=gracz.body.enabled;
         brax.WrocDoSwobodnegoRuchu();
         brax.NaStanowisku=true; gracz.body.enabled=false;
-        kotwica=stacja.maPunktSprzetu ? stacja.punktSprzetu : powrot;
+        kotwica=index>=0?stacja.stanowiska[index]:stacja.maPunktSprzetu ? stacja.punktSprzetu : powrot;
         Vector3 przod=Vector3.ProjectOnPlane(stacja.kierunekSprzetu,Vector3.up);
         if(przod.sqrMagnitude<.001f)przod=gracz.transform.forward;
         if(ruch=="SANIE")
         {
-            kierunekLadunku=przod.normalized;
-            kotwica-=kierunekLadunku*(8f*K);
+            przod=kierunekLadunku=sanie.forward;
+            OdlaczKolizje(sanie);
+        }
+        if(stacja.opona)
+        {
+            var b=stacja.obrysOpony;
+            kotwica=b.center-przod*(b.extents.z+.55f*K);
+            kotwica.y=b.min.y;
+            OdlaczKolizje(stacja.opona);
         }
         if(ladunek)
         {
             pozycjaLadunku=ladunek.position;
             obrotLadunku=ladunek.rotation;
             skalaLadunku=ladunek.localScale;
-            przod=ruch=="PRZECIAGANIE" ? ladunek.right :
-                Vector3.ProjectOnPlane(ladunek.position-stacja.transform.position,Vector3.up).normalized;
+            przod=para!=null ? para.Kierunek :
+                stacja.transform.forward*Mathf.Sign(Vector3.Dot(ladunek.position-stacja.transform.position,stacja.transform.forward));
+            OdlaczKolizje(ladunek);
             kierunekLadunku=przod;
-            kotwica=ladunek.position-przod*(.43f*K);
+            kotwica=ladunek.position-przod*((ruch=="BALE"?.57f:.43f)*K);
             kotwica.y=stacja.punktSprzetu.y;
-            koniecLiny=ladunek.position+ladunek.right*(8.4f*K);
+
         }
         Orientuj(przod);
         gracz.transform.position=kotwica;
@@ -146,8 +195,12 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         else if(ruch=="PORECZE") podpory=(chwytL.Srodek(.040f)+chwytP.Srodek(.040f))*.5f;
         else podpory=(stopaL.position+stopaP.position)*.5f;
         if(ruch!="ROWER" && ruch!="WYCISKANIE" && ruch!="BRZUSZKI" && ruch!="PORECZE")
-            podpory.y=Mathf.Min(stopaL.position.y,stopaP.position.y)-.065f*K;
+            podpory.y=para!=null ? gracz.transform.position.y :
+                BraxObozCwiczenie.PoziomPodeszwy(brax,Mathf.Min(stopaL.position.y,stopaP.position.y));
         gracz.transform.position+=kotwica-podpory;
+        if(sanie)gracz.transform.position+=Vector3.ProjectOnPlane(startSan-ChwytSan,Vector3.up);
+        if(para!=null)
+            para.UstawBraxa(gracz.transform,(stopaL.position+stopaP.position)*.5f,ChwytLiny);
         polozeniePozy=gracz.transform.position;
         if(stacja.opona)
         {
@@ -196,8 +249,73 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             fazaPoczatkowaPedalow=Vector3.Dot(Vector3.ProjectOnPlane(stacja.gornyPedal-stacja.korbaRoweru,Vector3.up),stopaL.position-stopaP.position)>=0f?0f:180f;
             stacja.rower.sharedMesh=rowerRuch;
         }
-        offsetKamery=(Vector3.Cross(Vector3.up,przod.normalized)*2.65f + przod.normalized*2.7f + Vector3.up*1.6f)*K;
+        bazaKadru=stacja.placZadan?ladunek:stacja.transform;
+        if(stacja.GetComponentInParent<BraxObozEquipmentGeometry>())bazaKadru=stacja.transform.parent;
+        PrzygotujKadr(przod.normalized);
+        if(stacja.liny)stacja.liny.Grip(chwytL.Srodek(.023f),chwytP.Srodek(.023f),0f);
         return true;
+    }
+
+    void PrzygotujKadr(Vector3 przod)
+    {
+        var bok=Vector3.Cross(Vector3.up,przod);
+        float high=2.18f;
+        offsetKamery=bok*.62f+przod+Vector3.up*.18f;
+        switch(ruch)
+        {
+            case "BALE":offsetKamery=bok*.44f-przod+Vector3.up*.32f;break;
+            case "OPONA":offsetKamery=bok-przod*.33f+Vector3.up*.24f;break;
+            case "SANIE":offsetKamery=bok-przod*.38f+Vector3.up*.26f;break;
+            case "FALE":offsetKamery=bok+przod*.72f+Vector3.up*.45f;break;
+            case "PRZECIAGANIE":offsetKamery=bok+Vector3.up*.22f;break;
+            case "PORECZE":offsetKamery=bok*.61f+przod+Vector3.up*.2f;high=2.42f;break;
+            case "ROWER":offsetKamery=bok+przod*.33f+Vector3.up*.17f;high=1.93f;break;
+            case "WYCISKANIE":offsetKamery=bok+przod*.54f+Vector3.up*.50f;high=1.66f;break;
+            case "BRZUSZKI":offsetKamery=bok+przod*.25f+Vector3.up*.22f;high=1.72f;break;
+            case "STOPIEN":offsetKamery=bok+przod*.46f+Vector3.up*.16f;high=2.48f;break;
+            case "ROZGRZEWKA":high=2.51f;break;
+            case "HANTLE":offsetKamery=przod+bok*.34f+Vector3.up*.12f;break;
+            case "KETTLEBELL":offsetKamery=bok+przod*.55f+Vector3.up*.15f;break;
+        }
+        float floor=kotwica.y;
+        if(ruch=="PORECZE")floor-=1.30f*K;
+        if(ruch=="ROWER")floor-=.808f*K;
+        if(ruch=="WYCISKANIE")floor-=.481f*K;
+        if(ruch=="BRZUSZKI")floor-=.45f*K;
+        Vector3 start=new Vector3(kotwica.x,floor,kotwica.z);
+        obszar=new Bounds(start+Vector3.up*(high*.5f*K),new Vector3(1.04f,high+.13f,1.04f)*K);
+        void Include(Vector3 point,float radius=.22f)
+        {
+            point.y=floor+.28f*K;
+            obszar.Encapsulate(new Bounds(point,Vector3.one*(radius*2f*K)));
+        }
+        if(sanie)Include(startSan+przod*1.08f*K);
+        if(stacja.opona)
+        {
+            var b=stacja.obrysOpony;
+            obszar.Encapsulate(b);
+            obszar.Encapsulate(b.center+Vector3.up*b.extents.z);
+        }
+        if(ruch=="BALE")
+        {
+            float span=ladunek==stacja.bal?2f:.34f;
+            for(int i=-1;i<=1;i+=2)
+            {
+                Vector3 end=ladunek.position+bok*i*span*K;
+                Include(end);Include(end-przod*DystansPrzenoszenia);
+            }
+            Include(start-przod*DystansPrzenoszenia,.4f);
+        }
+        if(ruch=="FALE")Include(stacja.liny.transform.position);
+
+        if(ruch=="PORECZE"){Include(start+przod*1.5f*K);Include(start-przod*1.5f*K);}
+        if(ruch=="ROWER"){Include(start+przod*1.30f*K);Include(start-przod*.47f*K);}
+        if(ruch=="BRZUSZKI"||ruch=="WYCISKANIE")
+        {
+            Include(start-przod*1.14f*K);Include(start+przod*.82f*K);
+            if(ruch=="WYCISKANIE")
+                foreach(var weight in stacja.ciezary)Include(weight.GetComponent<Renderer>().bounds.center);
+        }
     }
 
     void Orientuj(Vector3 przod)
@@ -260,20 +378,18 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         }
         else if(ruch=="SANIE")
         {
-            float krok=BraxMinigra.PelneCykleSerii+faza;
-            gracz.transform.position=polozeniePozy+kierunekLadunku*(16f*K*krok/stacja.LiczbaCykli);
+            var delta=kierunekLadunku*(BraxMinigra.MetrySan*K);
+            gracz.transform.position=polozeniePozy+delta;
+            sanie.position=startSan+delta;
+        }
+        else if(ruch=="FALE")
+        {
+            stacja.liny.Grip(chwytL.Srodek(.023f),chwytP.Srodek(.023f),Time.deltaTime);
         }
         else if(ruch=="PRZECIAGANIE")
         {
-            // The opposite end stays planted. Both original mesh sections,
-            // including the red centre mark, share this grip transform.
-            Vector3 srodek=(chwytL.Srodek(.030f)+chwytP.Srodek(.030f))*.5f;
-            Vector3 chwyt=srodek-(koniecLiny-srodek).normalized*(.18f*K);
-            Vector3 doKonca=koniecLiny-chwyt;
-            Vector3 skala=skalaLadunku;
-            skala.x*=doKonca.magnitude/(8.4f*K);
-            ladunek.SetPositionAndRotation(chwyt,Quaternion.FromToRotation(kierunekLadunku,doKonca.normalized)*obrotLadunku);
-            ladunek.localScale=skala;
+            if(para==null||!para.Gotowa){BraxMinigra.Przerwij();return;}
+            para.Krok(gracz.transform,stopaL,stopaP,ChwytLiny,faza);
         }
         if(stacja.opona)
         {
@@ -297,13 +413,13 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         if(rowerRuch)ObrocPedaly(faza);
         if(pozycjeCiezarow.Length>0)UstawCiezarWChwycie();
         if(!gracz.view)return;
-        Vector3 target=gracz.transform.position+Vector3.up*.90f*K;
-        Vector3 arm=offsetKamery;
-        if(Physics.SphereCast(target,.12f,arm.normalized,out var wall,arm.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
-            arm=arm.normalized*Mathf.Max(.6f,wall.distance-.10f);
-        Transform cameraTransform=gracz.view.transform;
-        cameraTransform.position=Vector3.Lerp(cameraTransform.position,target+arm,1f-Mathf.Exp(-9f*Time.deltaTime));
-        cameraTransform.LookAt(target);
+        var frame=para!=null?para.Kadr():obszar;
+        if(sanie)frame.center+=sanie.position-startSan;
+        // Fixed envelope per apparatus. Hands and head can expand it, never
+        // recenter on the hips every time the athlete crouches.
+        frame.Encapsulate(lewa.position);frame.Encapsulate(prawa.position);
+        if(glowa)frame.Encapsulate(glowa.position+Vector3.up*.25f*K);
+        kadr.Show(gracz,frame,offsetKamery,bazaKadru);
     }
 
     void ObrocPedaly(float faza)
@@ -364,6 +480,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             Destroy(drugaHantla.gameObject);
             drugaHantla=null;
         }
+        if(para!=null){para.Zwolnij();para=null;}
         if(!tor)
         {
             for(int i=0;pozycjeCiezarow!=null && i<pozycjeCiezarow.Length;i++)
@@ -375,6 +492,12 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
                 ladunek.localScale=skalaLadunku;
                 ladunek=null;
             }
+            if(sanie){sanie.position=startSan;sanie=null;}
+            if(stacja.liny)stacja.liny.Release();
+            if(ruchomeKolizje!=null)
+                for(int i=0;i<ruchomeKolizje.Length;i++)
+                    if(ruchomeKolizje[i])ruchomeKolizje[i].enabled=kolizjeWlaczone[i];
+            ruchomeKolizje=null;kolizjeWlaczone=null;kadr.Reset();
             if(brax)brax.NaStanowisku=false;
             if(gracz && gracz.body && gracz.view)
             {

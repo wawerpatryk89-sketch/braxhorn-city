@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 // Camp station interiors only. The existing campus positions and rubber bases
-// stay with the main generator; equipment comes from verified owner meshes.
+// stay with the main generator. The new stations complement the owner meshes.
 public static partial class BraxObozEnvironment
 {
     static void OwnerStationEquipment(Transform parent,string item,Vector3 at,float yaw=0f)
@@ -32,29 +32,30 @@ public static partial class BraxObozEnvironment
         Station("Stopnie treningowe",35,4,12,10,t=>{
             for(int i=0;i<3;i++)OwnerStationEquipment(t,"step_platform",
                 new Vector3(-3.2f+i*3.2f,.08f,0));
-            BraxBuildQuality.Warn("OBÓZ H: dostarczono step_platform 0,20 m. "+
-                "Brak oryginalnych skrzyń plyometrycznych 0,30/0,45/0,60 m; nie zbudowano atrap.");
+            BraxObozSkrzynie.Place(t,campusRubber,burgundy,campusMark,metal);
         });
         Station("Pchanie sań — dwa tory",35,-18,12,26,t=>{
             for(int i=0;i<3;i++)Box(t,"Linia toru",new Vector3(-5+i*5,.086f,0),
                 new Vector3(.06f,.004f,23),campusMark,false);
             for(int i=0;i<5;i++)Box(t,"Oznaczenie odległości",new Vector3(0,.088f,-10+i*5),
                 new Vector3(10,.004f,.05f),campusMark,false);
-            BraxBuildQuality.Warn("OBÓZ H: brak dostarczonego modelu sań treningowych; "+
-                "pozostawiono zatwierdzone tory, bez zastępczych płóz, uchwytów i ciężarów.");
+            BraxObozSanie.Place(t,campusSteel,metal,campusRubber,burgundy);
         });
         Station("Opony do przewracania — ORYGINALNY MODEL 3D",35,-45,12,10,t=>{
             foreach(float x in new[]{-2.5f,2.5f})
                 Optional("oryginalna opona",()=>BraxObozServices.OwnerFixtureSourceMetres(t,"OwnerExtras/tractor_tire.glb",
                     new Vector3(x,.08f,0),new Vector3(1.90f,.95f,1.90f)));
-            BraxBuildQuality.Warn("OBÓZ TRENING OPON: oryginalne modele; interakcja przewracania wymaga osobnego testu.");
+
         });
         Station("Liny treningowe",12,28,12,10,t=>{
             foreach(float x in new[]{-3f,3f})
                 Optional("oryginalny zwój liny",()=>BraxObozServices.OwnerFixtureSourceMetres(t,"rope-coil.glb",
                     new Vector3(x,.08f,.3f),new Vector3(2.15f,.85f,2.15f)));
-            BraxBuildQuality.Warn("OBÓZ H: rope-coil jest prawdziwym zwojem liny. "+
-                "Brak dostarczonej rozwiniętej battle rope i mocowania; nie wstawiono atrap.");
+            var anchor=new GameObject("Liny falowe · mocowanie");
+            anchor.transform.SetParent(t,false);
+            anchor.transform.localPosition=new Vector3(0,.08f,3.55f)*K;
+            var lines=anchor.AddComponent<BraxObozLinyFalowe>();
+            lines.splot=rope;lines.okucie=metal;lines.uchwyt=campusRubber;
         });
     }
 

@@ -19,6 +19,47 @@ public sealed class BraxObozTarcze : MonoBehaviour
     public Transform lapaL, lapaP;                 // łapy bokserskie (zostają na stojaku — trening z trenerem)
     public Vector3 punktNyxy, punktBraxa;          // miejsca na macie (świat)
     public string stanowisko = "TARCZE";
+    public Transform[] maty;
+    Transform wybrana;
+    Vector3 powrot;
+    float yawPowrotu;
+    static BraxObozTarcze aktywne;
+
+    Transform Mata(Vector3 p)
+    {
+        if(maty==null)return null;
+        foreach(Transform t in maty)
+        {
+            if(!t)continue;
+            Vector3 d=Quaternion.Inverse(t.rotation)*(p-t.position);
+            if(Mathf.Abs(d.x)<=3.02f*K&&Mathf.Abs(d.z)<=3.02f*K&&Mathf.Abs(d.y)<.75f*K)return t;
+        }
+        return null;
+    }
+    public bool NaMacie(Vector3 p)=>Mata(p);
+    public bool WybierzMate(Vector3 p)
+    {
+        wybrana=Mata(p);
+        if(!wybrana)return false;
+        Transform a=wybrana.Find("Zawodnik"),b=wybrana.Find("Partner");
+        if(!a||!b)return false;
+        punktBraxa=a.position;punktNyxy=b.position;
+        return true;
+    }
+    Vector3 Wewnatrz(Vector3 p,float margin)
+    {
+        if(!wybrana)return p;
+        var q=Quaternion.Inverse(wybrana.rotation)*(p-wybrana.position);
+        float limit=(3f-margin)*K;
+        q.x=Mathf.Clamp(q.x,-limit,limit);q.z=Mathf.Clamp(q.z,-limit,limit);
+        return wybrana.position+wybrana.rotation*q;
+    }
+    public static Vector3 Krok(BraxGymPlayer player,Vector3 delta)
+    {
+        if(!aktywne||aktywne.gracz!=player)return delta;
+        Vector3 start=player.transform.position;
+        return aktywne.Wewnatrz(start+delta,.43f)-start;
+    }
     public bool Trwa { get; private set; }
 
     Vector3 korzen, przod, prawo;                  // ramka Braxa na macie: przód = do Nyxy
@@ -80,7 +121,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
     void Start_(BraxMinigra.Rodzaj rodzaj, string tytul)
     {
         if (Trwa || rodzaj != BraxMinigra.Rodzaj.Tarcze || tytul == null || !tytul.Contains(stanowisko)) return;
-        if (!nyxa || !brax || !brax.Gotowy || !gracz || !tarczaJedna) return;
+        if (!nyxa || !nyxa.Gotowa || nyxa.Przejeta || !brax || !brax.Gotowy || !gracz || !tarczaJedna) return;
+        if(!WybierzMate(gracz.transform.position))return;
+        powrot=gracz.transform.position;yawPowrotu=gracz.transform.eulerAngles.y+180f;
         korzen = Podloga(punktBraxa);
         przod = punktNyxy - punktBraxa; przod.y = 0f;
         if (przod.sqrMagnitude < 1e-4f) return;
@@ -90,6 +133,9 @@ public sealed class BraxObozTarcze : MonoBehaviour
         // Nyxa stoi barkami bardziej równolegle do Braxa niż w postawie bokserskiej (kierunek z danych, ramka Braxa)
         var patrzy = -przod; // Nyxa faces the actual 3D player, never the Arena screen axis.
         obrotNyxy = Quaternion.LookRotation(patrzy.normalized, Vector3.up);
+        bool success=false;
+        try
+        {
         gracz.TravelTo(korzen, Quaternion.LookRotation(-przod).eulerAngles.y);
         brax.WrocDoSwobodnegoRuchu();
         if(!PrepareCampStrikes())
@@ -117,6 +163,16 @@ public sealed class BraxObozTarcze : MonoBehaviour
         Trwa = true; tarczaJedna.gameObject.SetActive(true);BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = false;
         brax.DoGardy();gracz.UstawKamereTarcz(przod);
         pokazuje = -1; biezacy = oczekujacy = null;recoil=0f;
+        aktywne=this;success=true;
+        }
+        finally
+        {
+            if(!success)
+            {
+                Trwa=false;nyxa.KoniecLap();tarczaJedna.gameObject.SetActive(false);
+                brax.WrocDoSwobodnegoRuchu();gracz.TravelTo(powrot,yawPowrotu);
+            }
+        }
     }
 
     Transform[] Reka_(string s, out Quaternion ukladDloni)
@@ -390,6 +446,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     {
         if (!Trwa) return;
         Trwa = false;
+        if(aktywne==this)aktywne=null;
         if (gracz) gracz.WylaczKamereTarcz();
         biezacy = oczekujacy = null; pokazuje = -1;
         if (brax) { brax.BezPrzesuniecia = false; brax.WrocDoSwobodnegoRuchu(); }
@@ -436,7 +493,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         float turn=Mathf.Clamp(angle,-120f*Mathf.Max(0f,dt),120f*Mathf.Max(0f,dt));
         if(Mathf.Abs(angle)>5f)dir=Quaternion.AngleAxis(turn,Vector3.up)*dir;
         float step=2.0f*K*Mathf.Max(0f,dt);
-        Vector3 celKroku=korzen+dir*targetDistance;
+        Vector3 celKroku=Wewnatrz(korzen+dir*targetDistance,.38f);
         Vector3 krok=Vector3.MoveTowards(kotwicaNyxy,new Vector3(celKroku.x,kotwicaNyxy.y,celKroku.z),step);
         // Sweep the existing NPC body against scenery (not Brax's layer).
         // A blocked step leaves Nyxa in a safe position rather than teleporting.
@@ -671,7 +728,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     }
 
     /// <summary>Dwukostkowe IK nóg przy przysiadzie (jak BraxObozLina): udo celuje w kolano, podudzie w stopę.</summary>
-    static void IK(Transform a, Transform b, Transform c, Vector3 cel, Vector3 biegun)
+    internal static void IK(Transform a, Transform b, Transform c, Vector3 cel, Vector3 biegun)
     {
         float la = Vector3.Distance(a.position, b.position), lb = Vector3.Distance(b.position, c.position);
         var doCelu = cel - a.position; float d = Mathf.Clamp(doCelu.magnitude, Mathf.Abs(la - lb) + 1e-3f, la + lb - 1e-3f);

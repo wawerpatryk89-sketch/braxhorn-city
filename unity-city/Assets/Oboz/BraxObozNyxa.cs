@@ -32,7 +32,26 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public bool WDrodze => wDrodze;
     public bool NaMiejscu { get; private set; }
     public bool Gotowa { get; private set; }
-    public bool Przejeta { get; private set; }
+    public bool PrzyLinie { get; private set; }
+    bool wWalce;
+    public bool Przejeta { get => wWalce || PrzyLinie; private set => wWalce=value; }
+
+    public bool ZajmijLine()
+    {
+        if(!isActiveAndEnabled||!Gotowa||Przejeta||NaLapach||!poza)return false;
+        domPozycja=transform.position;domObrot=transform.rotation;
+        PrzyLinie=true;Widoczna(true);
+        return true;
+    }
+
+    public void OddajLine()
+    {
+        if(!PrzyLinie)return;
+        transform.SetPositionAndRotation(domPozycja,domObrot);
+        PrzyLinie=false;akcja=null;jednorazowa=null;
+        if(poza && Gotowa)Graj(Stand,.14f,false);
+        if(wDrodze)drogaOd=Time.time;
+    }
 
     const string Rest = BraxObozCyklKroku.Rest, Guard = BraxObozCyklKroku.Guard;
     const string Walk = BraxObozCyklKroku.Walk, Run = BraxObozCyklKroku.Run;
@@ -93,7 +112,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public float zasiegRysowania = 70f;
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); }
+    void OnDisable() { BraxInterakcje.Usun(this); if(PrzyLinie)BraxMinigra.Przerwij(); }
 
     void Start()
     {
@@ -298,7 +317,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public bool Lapy(Vector3 pozycja, Vector3 doBraxa)
     {
         if (!Gotowa || Przejeta || NaLapach) return false;
-        wDrodze = false; cien = false;
+        // Update already suspends the route while NaLapach is true.
         domPozycja = transform.position; domObrot = transform.rotation;
         transform.position = pozycja; doBraxa.y = 0f;
         if (doBraxa.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(doBraxa);
@@ -315,6 +334,8 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         if (!NaLapach) return;
         KroczyZTarczami = false; NaLapach = false; transform.position = domPozycja; transform.rotation = domObrot; akcja = null; jednorazowa = null;
         campPadPose=null; campPadSeconds=0f;
+        if(wDrodze)drogaOd=Time.time;
+        if(Gotowa && poza)Graj(Stand,.14f,false);
     }
 
     /// <summary>Jednorazowy ruch Areny (np. zamach łapą przy „DÓŁ”), potem z powrotem garda.</summary>
@@ -409,17 +430,20 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         if (Gotowa && poza) { Graj(Rest, .14f, false); }
     }
 
+    public BraxObozTrainingStation stanowiskoTarcz;
     public string Kontekst(Vector3 p)
     {
         if (!Gotowa || Przejeta || NaLapach || !walka || walka.Aktywna || !gracz || !gracz.ready || gracz.Paused || BraxMinigra.Trwa) return "";
         var d = p - transform.position; d.y = 0f;
         if (d.sqrMagnitude > zasieg * zasieg) return "";
-        return walka.Napis(dom);
+        // Only the physical venue opens a fight. Proximity to Nyxa can
+        // never send a pad session to her tournament venue.
+        return stanowiskoTarcz?stanowiskoTarcz.Kontekst(p):"";
     }
 
     public bool Wykonaj(Vector3 p)
     {
         if (string.IsNullOrEmpty(Kontekst(p))) return false;
-        return walka.Rozpocznij(dom, walka.RodzajDla(dom));
+        return stanowiskoTarcz && stanowiskoTarcz.Wykonaj(p);
     }
 }

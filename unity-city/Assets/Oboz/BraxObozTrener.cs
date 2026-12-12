@@ -534,6 +534,7 @@ public sealed class BraxObozTrener : MonoBehaviour
     {
         if (Event.current.type != EventType.Repaint || !gracz || !gracz.ready || BraxEkranStartowy.Czeka || !zawodnicyByli) return;
         bool wWalce = walka && walka.Aktywna;
+        if (BraxObozBieznia.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxMinigra.SeriaTrwa || BraxMinigra.TrasaTrwa) return;
         if (BraxMinigra.Trwa && !(Time.time < odpowiedzDo)) return;
         if (wWalce && !(sedzia && Time.time < mowaDo)) return;
         string tekst = Time.time < mowaDo ? mowa : BraxMinigra.Trwa ? "" : Status();

@@ -681,9 +681,43 @@ public static class BraxObozSceneAudit
             foreach(string id in new[]{"PREFIGHT_IDLE","ADVENTURE_WALK","ENTRY_RUN","LIGHT_PUNCH","DOUBLE_PUNCH","HOOK","UPPERCUT","HEAVY_KICK","LIGHT_KICK"})
                 Require(b.HasClip(id),"Brax original clip "+id);
         }
+        // Report missing optional equipment without stopping the generation
+        // of other activities. Count the actual serialized bindings, including
+        // three courses with distinct targets but the same take-off clip.
+        var stations=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozTrainingStation>(true)).ToArray();
+        var series=stations.Where(st=>BraxObozTrainingStation.Program(st.label).cykle>0).ToArray();
+        void Training(bool ok,string label){if(!ok)BraxBuildQuality.Warn("OBÓZ · DO POPRAWKI · "+label);}
+        foreach(var id in new[]{"OPONA","SANIE","BALE","PRZECIAGANIE","PORECZE","FALE","SKOK_TOR","STOPIEN",
+                                 "ROZGRZEWKA","ROWER","WYCISKANIE","BRZUSZKI","HANTLE","KETTLEBELL"})
+        {
+            var group=series.Where(st=>BraxObozTrainingStation.Program(st.label).ruch==id).ToArray();
+            Training(group.Length==(id=="SKOK_TOR"?3:1),id+" · liczba stanowisk "+group.Length);
+            foreach(var st in group)
+            {
+                Training(st.player && st.wykonawca && st.ruchStanowiska && st.ruchStanowiska.length>0f,st.label+" · animacja");
+                if(id=="PRZECIAGANIE")Training(st.partnerka && nyxa.Contains(st.partnerka) && st.ruchPartnerki &&
+                    st.ruchPartnerki!=st.ruchStanowiska && st.ruchPartnerki.length>0f && st.linaDoPrzeciagania,st.label+" · przeciwniczka i lina");
+                if(id=="SANIE")Training(st.sanie!=null && st.sanie.Length==2 && st.sanie.All(t=>t) &&
+                    st.stanowiska!=null && st.stanowiska.Length==2,st.label+" · oba tory");
+                if(id=="OPONA")Training(st.opony!=null && st.opony.Length==2 && st.obrysyOpon!=null &&
+                    st.obrysyOpon.Length==st.opony.Length,st.label+" · obie opony");
+                if(id=="BALE")Training(st.bal && st.worek,st.label+" · bal i worek");
+                if(id=="FALE")Training(st.liny && st.liny.splot && st.liny.uchwyt && st.liny.okucie,st.label+" · liny");
+                if(id=="WYCISKANIE" || id=="HANTLE" || id=="KETTLEBELL")
+                    Training(st.ciezary!=null && st.ciezary.Length>0 && st.ciezary.All(t=>t),st.label+" · obciążenie");
+                if(id=="ROWER")Training(st.rower && st.zrodloPedalow && st.czesciPedalow!=null &&
+                    st.czesciPedalow.Length==st.zrodloPedalow.vertexCount && st.czesciPedalow.Any(v=>v==2) &&
+                    st.czesciPedalow.Any(v=>v==3),st.label+" · pedały");
+            }
+        }
+        Training(series.Count(st=>st.trasaSkrzyn!=null && st.trasaSkrzyn.Length==6 &&
+            st.GetComponentsInChildren<BoxCollider>(true).Length==3)==1,"Trzy skrzynie 30, 45, 60 cm");
         Require(pads.Length==1,"one kick-shield station");
         foreach(var p in pads)
         {
+            Training(p.maty!=null && p.maty.Length==5 && p.maty.Distinct().Count()==5 &&
+                p.maty.All(t=>t && t.Find("Zawodnik") && t.Find("Partner")) &&
+                stations.Any(s=>s.tarcze==p && p.nyxa && p.nyxa.stanowiskoTarcz==s),"Tarcze · pięć mat i powiązanie Nyxy");
             Require(p.brax && p.nyxa && p.gracz && p.tarczaL && p.tarczaP && p.tarczaL!=p.tarczaP,"Brax, Nyxa and original rack equipment/material sources");
             // Single shield is created at runtime. Scene binding is not grip/contact proof.
             if(p.tarczaL)

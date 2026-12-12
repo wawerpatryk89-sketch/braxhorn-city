@@ -22,7 +22,7 @@ public sealed class BraxStatystykiHud : MonoBehaviour
 
     void OnGUI()
     {
-        if (BraxMinigra.Trwa || BraxObozWalka.Trwa) { Obszar = ObszarPanelu = new Rect(-1000, -1000, 0, 0); return; }
+        if (BraxMinigra.Trwa || BraxObozWalka.Trwa || BraxObozBieznia.Trwa || BraxObozWahadlo.Trwa || BraxObozCwiczenie.Trwa) { Obszar = ObszarPanelu = new Rect(-1000, -1000, 0, 0); return; }
         var sa = BraxGui.BezpiecznyProstokat();
         float s = Mathf.Min(Screen.width, Screen.height);
         var b = new Rect(sa.x + s * .03f, sa.y + s * .03f, s * .3f, s * .075f);

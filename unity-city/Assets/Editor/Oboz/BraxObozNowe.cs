@@ -539,9 +539,11 @@ public static class BraxObozNowe
             if (uchwyty.TryGetValue("lapa_l", out var l)) t.lapaL = l;
             if (uchwyty.TryGetValue("lapa_p", out var pr)) t.lapaP = pr;
             t.punktNyxy = Pkt(pkt, "zadania/tarcze/nyxa"); t.punktBraxa = Pkt(pkt, "zadania/tarcze/brax");
+            t.maty=new Transform[5];
             for (int i = 1; i <= 5; i++)
             {
                 var mat = new GameObject("Mata tarcz " + i).transform;
+                t.maty[i-1]=mat;
                 mat.SetParent(t.transform, false);
                 mat.position = Pkt(pkt, "zadania/tarcze/para_" + i);
                 foreach (var role in new[] { "Zawodnik", "Partner" })

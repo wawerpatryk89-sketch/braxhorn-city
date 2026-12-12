@@ -67,6 +67,8 @@ def station_pose(rig, exercise, phase, rest):
         rad = math.radians(angle)
         return (front * math.sin(rad) - up * math.cos(rad) + side * lateral).normalized()
 
+    if exercise=="PRZECIAGANIE" and rig.reach<=.54:
+        angles[0]=6.+(angles[0]-6.)*(21./31.)
     spine = rig.point("Neck") - rig.point("Hips")
     rig.turn("Hips", spine, -direction(-angles[0]))
     for j, (hand, sign) in enumerate((("Left", 1), ("Right", -1))):
@@ -189,27 +191,70 @@ def station_pose(rig, exercise, phase, rest):
             rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
     # Fixed grip on handlebars and sled. Stay within reach on the measured rig.
     if exercise == "PRZECIAGANIE":
-        chest=(rig.point("LeftArm")+rig.point("RightArm"))*.5
+        # Both players brace on the mat. The rope runs beside the hip,
+        # through both palms at a common height, even with different rigs.
         pull=.5-.5*math.cos(2*math.pi*phase)
-        center=chest+front*(.235-.14*pull)*rig.unit-up*((.19+.03*pull)*rig.unit)
+        hips=rig.point("Hips")
+        base=rig.origin+up*(.865-rig.origin.dot(up)-.065*pull)
+        rig.shift(base-hips-front*.048*pull)
+        # Clearance determined from the textured athlete meshes. Account
+        # for padded fingers and the palm skin beyond the skeletal socket.
+        thick=rig.reach>.54
+        socket=.062 if thick else .032
+        center=rig.origin+front*(.315-.188*pull)-side*(.265 if thick else .21)
+        center+=up*(1.005-rig.origin.dot(up))
         for hand, sign in (("Left",1),("Right",-1)):
-            grip = center + front*(sign*.055*rig.unit)
-            supported_grip(rig,hand,grip,front*sign,.030,-up+side*(sign*.5),up+side*sign*.35)
+            ankle=rig.origin+side*(sign*.155)+front*(sign*.155+.04)
+            ankle+=up*(rest[hand+"Foot"]-rig.origin).dot(up)
+            foot_error=rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",ankle,front+side*sign*.25)
+            shoe=rig.bones[hand+"Foot"]
+            fixed=shoe.bone.matrix_local.copy()
+            fixed.translation=shoe.matrix.translation
+            shoe.matrix=fixed
+            bpy.context.view_layer.update()
+            grip=center+front*(sign*.079)
+            error=supported_grip(rig,hand,grip,front*sign,socket,-up+side*(sign*.50),up+side*sign*.35)
+            if error>.003 or foot_error>.003:
+                raise ValueError(f"Rope contact {phase=} {hand=} error={error:.5f} foot={foot_error:.5f}")
+    if exercise=="SANIE":
+        # The two lanes are 16 m. One complete clip is a left and a right
+        # stride. Cancel the exact sled travel under the supporting sole.
+        stride=16./24.
+        bend=math.sin(phase*2*math.pi)**2
+        hips=rig.origin-up*rig.origin.dot(up)+up*(.837+.025*bend)
+        rig.shift(hips-rig.point("Hips")+side*(.022*math.sin(phase*2*math.pi)))
+        for hand,sign in (("Left",1),("Right",-1)):
+            u=(phase+(0. if sign==1 else .5))%1.
+            t=min(1.,2*u)
+            swing=t*t*(3.-2.*t)
+            z=-.09+stride*((-.5-2.*u+2.*swing) if u<.5 else (1.5-2.*u))
+            ankle=rig.origin+side*(sign*.121)+front*z
+            ankle+=up*((rest[hand+"Foot"]-rig.origin).dot(up)+.136*math.sin(math.pi*t)**2)
+            error=rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",ankle,front+side*sign*.13)
+            shoe=rig.bones[hand+"Foot"]
+            fixed=shoe.bone.matrix_local.copy()
+            fixed.translation=shoe.matrix.translation
+            shoe.matrix=fixed
+            bpy.context.view_layer.update()
+            if error>.002:
+                raise ValueError(f"Sled foot {phase=} {hand=} missed by {error:.4f}")
     if exercise in ("ROWER","SANIE"):
         for hand,sign in (("Left",1),("Right",-1)):
             if exercise=="ROWER":
                 grip=rig.point("Hips")+front*.951+up*.116+side*(sign*.35)
                 supported_grip(rig,hand,grip,side*sign,.021,-up+side*(sign*.45),front-up*.25)
             else:
-                grip=rig.origin+side*(sign*.24)+front*.84+up*1.07
-                supported_grip(rig,hand,grip,up*sign,.022,-up+side*(sign*.5),front)
+                grip=rig.origin+side*(sign*.24)+front*.88+up*(1.085-rig.origin.dot(up))
+                error=supported_grip(rig,hand,grip,up*sign,.046 if sign==1 else .055,-up+side*(sign*.5),front)
+                if error>.002:
+                    raise ValueError(f"Sled grip {phase=} {hand=} missed by {error:.4f}")
     exercise_grip(rig,exercise,phase)
 
 
-def bake_stations(rig, rows, matrices, indices, output, write_clip):
-    for exercise in CYCLES:
+def bake_stations(rig, rows, matrices, indices, output, write_clip, partner=False):
+    for exercise in (("PRZECIAGANIE",) if partner else CYCLES):
         frames = 48 if exercise in ("BALE","HANTLE") else 24
-        name = "OBOZ_" + exercise
+        name = "OBOZ_" + exercise + ("_NYXA" if partner else "")
         rig.obj.animation_data_create()
         rig.obj.animation_data.action = None
         rig.reset()

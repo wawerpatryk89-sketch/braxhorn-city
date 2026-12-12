@@ -117,7 +117,15 @@ public static class BraxObozActors
             BraxObozGlosyBudowa.Podepnij(info.gameObject);   // głosy kwestii (2.12.2026) — brak nagrań = napisy i ruch ust
 
             info.gameObject.AddComponent<BraxObozFootprintTrail>().Configure(player, Array.Empty<BraxObozNpc>());
-            foreach (var station in info.GetComponentsInChildren<BraxObozTrainingStation>(true)) station.player = player;
+            foreach (var station in info.GetComponentsInChildren<BraxObozTrainingStation>(true))
+            {
+                station.player = player;
+                if(station.label!=null && station.label.StartsWith("TARCZE",StringComparison.OrdinalIgnoreCase))
+                {
+                    station.tarcze=info.GetComponentInChildren<BraxObozTarcze>(true);
+                    nyxa.stanowiskoTarcz=station;
+                }
+            }
             world.points = new[] {
                 Point("octagon","OKTAGON",0,-5), Point("rings","RINGI",0,15),
                 Point("cabins","DOMKI",-51,-27), Point("bags","WORKI",-23,-40),

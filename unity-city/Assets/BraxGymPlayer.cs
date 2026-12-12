@@ -177,16 +177,34 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public void SkoczNaTorze()
     {
         if(!BraxMinigra.TrasaTrwa || paused || !body || !body.enabled || !body.isGrounded || vertical>0f)return;
+        BraxMinigra.StartSkoku();
         vertical=Mathf.Sqrt(2f*18f*1.05f*BraxObozZawodnik.K);
         if(!BraxObozRuchStanowiska.SkokNaTrasie(this,vertical)) ruchy?.Polecenie("jump");
     }
     public void Command(string key)
     {
         if(!ready)return;
-        if(key=="pause"){paused=!paused;move=Vector2.zero;if(clips)foreach(AnimationState st in clips)st.speed=paused?0:1;Report();return;}
+        if(key=="pause")
+        {
+            paused=!paused;move=Vector2.zero;
+            if(paused)BraxObozBieznia.Pauza(this);
+            if(clips)foreach(AnimationState st in clips)st.speed=paused?0:1;
+            Report();return;
+        }
         if(key=="reset")
         {
-            BraxObozBieznia.Przerwij(this);
+            if(ruchy is BraxObozZawodnik)
+            {
+                BraxObozBieznia.Przerwij(this);
+                BraxMinigra.Przerwij();
+                BraxObozCwiczenie.Przerwij(this);
+                BraxObozWahadlo.Przerwij(this);
+                if(BraxObozWalka.Trwa)
+                {
+                    var walka=FindAnyObjectByType<BraxObozWalka>();
+                    if(walka && walka.gracz==this)walka.Zakoncz();
+                }
+            }
             if(autoGracza)autoGracza.PrzedTeleportem();
             if(vessel){transform.SetParent(null,true);vessel=null;}
             if(seat){seat.Leave();}
@@ -306,6 +324,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // is aligned to the capsule by the camp pose player, not by steering sideways.
         Vector3 startRuchu=transform.position;
         Vector3 step=(moveDir*predkoscKroku+Vector3.up*vertical)*dt;
+        if(kameraTarcz)step=BraxObozTarcze.Krok(this,step);
         int n=Mathf.Max(1,Mathf.CeilToInt(step.magnitude/.16f));for(int i=0;i<n;i++)body.Move(step/n);
         if(transform.position.y<(cityWorld?-20f:-3f))Command("reset");
         if(!cityWorld&&transform.position.z>20.2f){body.enabled=false;var q=transform.position;q.z=20.2f;transform.position=q;body.enabled=true;}
@@ -376,13 +395,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
             float dt = Mathf.Min(Time.deltaTime,.1f);
             if(!kameraTarcz && !paused && BraxObozWahadlo.KameraCwiczenia(this,out var cel,out var bok))
             {
+                if(kadrGruszki==null)kadrGruszki=new BraxObozKadr();
+                if(!kameraGruszki)kadrGruszki.Reset();
                 kameraGruszki=true;
-                // A bag-specific view, with collision handling and no change to city camera.
-                Vector3 offset = (bok * 3.6f + Vector3.up * .8f) * BraxObozZawodnik.K;
-                if(Physics.SphereCast(cel,.18f,offset.normalized,out var obstacle,offset.magnitude,~(1<<8),QueryTriggerInteraction.Ignore))
-                    offset = offset.normalized * Mathf.Max(.5f,obstacle.distance-.15f);
-                view.transform.position=Vector3.Lerp(view.transform.position,cel+offset,1-Mathf.Exp(-dt*10f));
-                view.transform.LookAt(cel);
+                const float K=BraxObozZawodnik.K;
+                var obrys=new Bounds(cel,new Vector3(1.48f,1.94f,1.48f)*K);
+                obrys.Encapsulate(transform.position-Vector3.up*.06f*K);
+                obrys.Encapsulate(transform.position+Vector3.up*2.05f*K);
+                kadrGruszki.Show(this,obrys,bok+Vector3.up*.22f,BraxObozWahadlo.Wybrana?.transform,.69f);
             }
             else if(kameraGruszki)
             {
@@ -393,7 +413,15 @@ public sealed class BraxGymPlayer : MonoBehaviour
         }
         if(reviewEnabled||Time.unscaledTime>=stateAt){stateAt=Time.unscaledTime+.16f;Report();}
     }
+    BraxObozKadr kadrGruszki;
     private bool hiddenClose;
+    internal void UstawWidocznoscGracza(bool ukryj)
+    {
+        if(ukryj==hiddenClose||!visual)return;
+        hiddenClose=ukryj;
+        foreach(var r in visual.GetComponentsInChildren<Renderer>(true))
+            r.shadowCastingMode=ukryj?UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly:UnityEngine.Rendering.ShadowCastingMode.On;
+    }
     // KAMERA ZA PLECAMI (build 14; właściciel 20:45, zmiana zasady „kamerę obraca tylko gracz”): kamera sama, płynnie
     // obraca się za postacią w ruchu (pieszo, łodzią); gracz może ją obracać palcem, a 1.5 s po ostatnim obrocie ręcznym
     // dociąganie za plecy wraca stopniowo (0.8 s narastania). Przy staniu kamera się nie kręci (właściciel). Pieszo siła
@@ -508,13 +536,28 @@ public sealed class BraxGymPlayer : MonoBehaviour
         for(int k=0;k<4&&near>.36f&&CameraBlocked(position,mask);k++){near=Mathf.Max(.35f,near*.72f);position=cameraTarget+dir*near;}
         // przeszkoda znika (minięty pień, róg) — kamera odjeżdża płynnie (3.5 m/s), a nie skokiem; do przeszkody — od razu
         if(snap||camNear<0f||near<camNear)camNear=near;else{camNear=Mathf.MoveTowards(camNear,near,dt*3.5f);near=camNear;position=cameraTarget+dir*near;}
+        if(kameraTarcz)
+        {
+            const float K=BraxObozZawodnik.K;
+            var srodek=transform.position+celKameryTarcz+Vector3.up*1.03f*K;
+            var sylwetki=new Bounds(srodek+celKameryTarcz,new Vector3(1.04f,2.15f,1.04f)*K);
+            sylwetki.Encapsulate(new Bounds(srodek-celKameryTarcz,new Vector3(1.04f,2.15f,1.04f)*K));
+            float potrzebne=BraxObozKadr.Fit(sylwetki,dir,view.fieldOfView,view.aspect,view.nearClipPlane,.72f);
+            if(near<potrzebne)
+            {
+                kadrTarcz.Show(this,sylwetki,dir,null,.72f);
+                position=view.transform.position;near=Vector3.Distance(position,srodek);
+                cameraTarget=srodek;camNear=near;
+            }
+            else kadrTarcz.Reset();
+        }
         view.transform.position=position;view.transform.LookAt(cameraTarget);
         // build 45 (E8, nagranie: kamera „w głowie” Patryka przy drzwiach): postać chowana też wtedy, gdy kamera jest blisko CIAŁA
         // (kapsuła od stóp do czubka głowy), a nie tylko blisko celu na 1.65 m — Patryk 2.27 m ma głowę wyżej niż cel kamery
         bool close=near<1.1f||(!autoGracza&&OdlegloscOdCiala(view.transform.position)<.55f);
         if(ruchy!=null && hiddenClose && !close)
             close=near<1.23f || (!autoGracza && OdlegloscOdCiala(view.transform.position)<.65f);
-        if(close!=hiddenClose){hiddenClose=close;foreach(var r in visual.GetComponentsInChildren<Renderer>(true))r.shadowCastingMode=close?UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly:UnityEngine.Rendering.ShadowCastingMode.On;}
+        UstawWidocznoscGracza(close);
         if(contactShadow){var p=transform.position;
             if(cityWorld&&Physics.Raycast(p+Vector3.up*.25f,Vector3.down,out RaycastHit floor,30,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))p.y=floor.point.y+.018f;
             else p.y=body.isGrounded?transform.position.y+.018f:.018f;
@@ -563,9 +606,12 @@ public sealed class BraxGymPlayer : MonoBehaviour
         camNear=-1f;camPrevOk=false;lastLook=-99f;joyHeld=false;
         UpdateCamera(1f);
     }
+    BraxObozKadr kadrTarcz;
     Vector3 celKameryTarcz;
     public void UstawKamereTarcz(Vector3 przod)
     {
+        if(kadrTarcz==null)kadrTarcz=new BraxObozKadr();
+        kadrTarcz.Reset();
         kameraTarcz=true;
         camNear=-1f;camPrevOk=false;joyHeld=false;
         distance=Mathf.Max(5.8f,defaultCameraDistance+1.2f);

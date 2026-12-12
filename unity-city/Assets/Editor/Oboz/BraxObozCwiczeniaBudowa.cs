@@ -158,6 +158,14 @@ public static class BraxObozCwiczeniaBudowa
             }
             st.wykonawca=ruch;st.ruchStanowiska=clip;
             UstawSprzet(st,ruchId);
+            if(ruchId=="PRZECIAGANIE")
+            {
+                st.partnerka=info.GetComponentInChildren<BraxObozNyxa>(true);
+                const string partner="OBOZ_PRZECIAGANIE_NYXA";
+                string source=Input+partner+".bytes";
+                if(File.Exists(source))st.ruchPartnerki=ImportujKlip(source,partner);
+                else BraxBuildQuality.Warn("OBÓZ: brak animacji Nyxy do przeciągania liny.");
+            }
         }
     }
 
@@ -171,28 +179,69 @@ public static class BraxObozCwiczeniaBudowa
         st.kierunekSprzetu=st.transform.forward;
         st.punktSprzetu=PoziomMaty(st.transform.position);
         st.maPunktSprzetu=true;
+        if(id=="SANIE")
+        {
+            st.sanie=st.GetComponentsInChildren<MeshFilter>(true).Where(m=>m.name.StartsWith("Sanie · tor ",StringComparison.Ordinal)).Select(m=>m.transform).ToArray();
+            st.stanowiska=st.sanie.Select(t=>t.position-t.forward*.78f*K).ToArray();
+            return;
+        }
+        if(id=="FALE")
+        {
+            st.liny=st.GetComponentInChildren<BraxObozLinyFalowe>(true);
+            if(st.liny)st.stanowiska=new[]{st.liny.Stan};
+            return;
+        }
         if(id=="BALE" || id=="PRZECIAGANIE")
         {
             var plac=st.transform.parent;
             st.bal=plac.Find("Sprzęt · bal_treningowy");
             st.worek=plac.Find("Sprzęt · worek_treningowy");
             st.linaDoPrzeciagania=plac.Find("Sprzęt · lina_do_przeciagania");
+            if(id=="BALE"&&st.bal&&st.worek)st.stanowiska=new[]{st.bal.position,st.worek.position};
+            if(id=="PRZECIAGANIE"&&st.linaDoPrzeciagania)
+            {
+                var line=st.linaDoPrzeciagania;
+                st.stanowiska=new Vector3[5];
+                for(int i=0;i<5;i++)st.stanowiska[i]=line.position+line.right*(2.1f*i*K);
+            }
+            // Use the known top of the exercise mat. A ray through the middle
+            // would otherwise hit the moving rope or the original rack.
+            st.punktSprzetu=st.transform.position+Vector3.up*.07f*K;
             return;
         }
         if(id=="OPONA")
         {
-            var tire=st.GetComponentsInChildren<BraxObozPlacementRecord>(true)
-                .FirstOrDefault(p=>p.name.EndsWith("tractor_tire.glb",StringComparison.Ordinal) && p.members.Length>0);
-            if(tire)
+            var tires=st.GetComponentsInChildren<BraxObozPlacementRecord>(true)
+                .Where(p=>p.name.EndsWith("tractor_tire.glb",StringComparison.Ordinal) && p.members.Length>0).ToArray();
+            st.opony=tires.Select(p=>p.transform).ToArray();
+            st.obrysyOpon=tires.Select(p=>BraxObozPlacement.Bounds(p.members)).ToArray();
+            st.stanowiska=st.obrysyOpon.Select(b=>new Vector3(b.center.x,b.min.y,b.center.z)).ToArray();
+            if(tires.Length>0)
             {
-                st.opona=tire.transform;
-                st.obrysOpony=BraxObozPlacement.Bounds(tire.members);
-                Vector3 edge=st.obrysOpony.center-st.kierunekSprzetu*(st.obrysOpony.extents.z+.22f*K);
-                st.punktSprzetu=PoziomMaty(edge);
+                st.opona=st.opony[0];st.obrysOpony=st.obrysyOpon[0];
             }
             return;
         }
         if(!geometry || !geometry.TryMeasureBounds(out var bounds))return;
+        if(id=="STOPIEN"||id=="PORECZE"||id=="ROZGRZEWKA")
+        {
+            var stations=new System.Collections.Generic.List<Vector3>();
+            foreach(var part in st.GetComponentsInChildren<BraxObozEquipmentGeometry>(true))
+            {
+                if(!part.TryMeasureBounds(out var b))continue;
+                Vector3 pos=b.center;
+                if(id=="PORECZE")pos.y=b.max.y-.04f*K;
+                else if(id=="ROZGRZEWKA")pos.y=b.max.y;
+                else
+                {
+                    Vector3 width=b.size.x>b.size.z?Vector3.right:Vector3.forward;
+                    pos-=Vector3.Cross(Vector3.up,width)*.34f*K;
+                    pos.y=b.min.y;
+                }
+                stations.Add(pos);
+            }
+            st.stanowiska=stations.ToArray();
+        }
         var meshes=geometry.geometry;
         Vector3 along=bounds.size.x>bounds.size.z?Vector3.right:Vector3.forward;
         Vector3 centre=bounds.center;
@@ -230,6 +279,7 @@ public static class BraxObozCwiczeniaBudowa
         else if(id=="STOPIEN"){along=Vector3.Cross(Vector3.up,along);centre=PoziomMaty(centre-along*.34f*K);}
         else centre=PoziomMaty(centre);
         st.punktSprzetu=centre;st.kierunekSprzetu=along;
+        if(st.stanowiska==null||st.stanowiska.Length==0)st.stanowiska=new[]{centre};
     }
 
     static void PrzygotujPedaly(BraxObozTrainingStation st,MeshFilter f,Bounds b,Vector3 przod)

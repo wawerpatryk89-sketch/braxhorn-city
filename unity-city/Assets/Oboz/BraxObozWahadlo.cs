@@ -441,6 +441,11 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         oczekiwanyUnik=-1;wybranyUnik=0;falaGotowa=probaFali=false;
     }
 
+    public static void Przerwij(BraxGymPlayer player)
+    {
+        foreach(var bag in Gruszki)if(bag && bag.gracz==player)bag.ZakonczSerie();
+    }
+
     void ZakonczSerie()
     {
         aktywnaKamera = false; przejscie = poprzedniaProba = false;
@@ -532,7 +537,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             BraxGui.Napis(new Rect(r.xMin+h*.03f,r.yMin+h*.06f,r.width*.65f,h*.07f),
                 "GRUSZKA SPRĘŻYNOWA · TRAFIENIA "+trafienia,
                 BraxGui.Styl(Mathf.RoundToInt(h*.032f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
-            if(Przycisk(new Rect(r.xMax-h*.27f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
+            if(Przycisk(new Rect(r.xMax-h*.43f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
             bool before=GUI.enabled;GUI.enabled=before&&GotowyDoAkcji;
             if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.36f,h*.13f),"UDERZ",h))Uderz();
             GUI.enabled=before;return;
@@ -548,7 +553,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         BraxGui.Napis(new Rect(pasek.x,pasek.yMax,h*.95f,h*.055f),
             !pierwszeRozbujanie?"UDERZ, ABY ROZBUJAĆ":Rozbujanie<ProgRozbujania?"ROZBUJAJ POWYŻEJ CZERWONEJ LINII":"NASTĘPNY UNIK: "+(oczekiwanyUnik<0?"LEWY":"PRAWY")+" · "+czasSerii.ToString("0.0")+" s",
             BraxGui.Styl(Mathf.RoundToInt(h*.026f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
-        if(Przycisk(new Rect(r.xMax-h*.27f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
+        if(Przycisk(new Rect(r.xMax-h*.43f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
         bool old=GUI.enabled;
         GUI.enabled=old&&GotowyDoAkcji;
         if(Przycisk(new Rect(r.center.x-h*.16f,r.yMax-h*.18f,h*.32f,h*.13f),"UDERZ",h))Uderz();
@@ -665,22 +670,20 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             }
         }
 
-        float dt = Mathf.Min(Time.deltaTime, .035f);
-        if (tryb == Tryb.Refleks)
+        // The two interactive variants were handled above. Use the entire
+        // frame for the speed bag, with short, stable integration steps.
+        float elapsed=Mathf.Min(Time.deltaTime,.12f);
+        int steps=Mathf.Max(1,Mathf.CeilToInt(elapsed/.01f));
+        float dt=elapsed/steps;
+        for(int i=0;i<steps;i++)
         {
-            Vector3 odchylenie = transform.position - punktSpoczynku;
-            predkoscGumy -= (90f * odchylenie + 4.5f * predkoscGumy) * dt;
-            transform.position = punktSpoczynku + Vector3.ClampMagnitude(odchylenie + predkoscGumy * dt, .48f);
-            UstawGumy();
-            return;
-        }
-
-        predkosc -= (9.81f / dlugosc * Mathf.Sin(kat * Mathf.Deg2Rad) * Mathf.Rad2Deg + 1.1f * predkosc) * dt;
-        kat += predkosc * dt;
-        if (tryb == Tryb.Szybka && Mathf.Abs(kat) > 76f)
-        {
-            kat = Mathf.Sign(kat) * 76f;
-            predkosc *= -.76f;
+            predkosc -= (9.81f / dlugosc * Mathf.Sin(kat * Mathf.Deg2Rad) * Mathf.Rad2Deg + 1.1f * predkosc) * dt;
+            kat += predkosc * dt;
+            if (tryb == Tryb.Szybka && Mathf.Abs(kat) > 76f)
+            {
+                kat = Mathf.Sign(kat) * 76f;
+                predkosc *= -.76f;
+            }
         }
         if (Mathf.Abs(kat) < .1f && Mathf.Abs(predkosc) < .25f) kat = predkosc = 0f;
         if (tryb == Tryb.Uniki && aktywnaKamera && Mathf.Abs(kat) < 4f && Mathf.Abs(predkosc) < 12f)

@@ -54,6 +54,15 @@ public static class BraxObozBiezniaBudowa
     }
     public static void Podepnij(Transform root,BraxObozZawodnik brax,BraxGymPlayer player)
     {
+        var importer=AssetImporter.GetAtPath(TexturePath) as TextureImporter;
+        if(importer && (importer.textureType!=TextureImporterType.Default || importer.textureShape!=TextureImporterShape.Texture2D || importer.npotScale!=TextureImporterNPOTScale.None))
+        {
+            importer.textureType=TextureImporterType.Default;
+            importer.textureShape=TextureImporterShape.Texture2D;
+            importer.npotScale=TextureImporterNPOTScale.None;
+            importer.SaveAndReimport();
+        }
+        AssetDatabase.ImportAsset(TexturePath,ImportAssetOptions.ForceSynchronousImport);
         var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
         foreach(var equipment in root.GetComponentsInChildren<BraxObozEquipmentGeometry>(true))
         {
@@ -80,6 +89,9 @@ public static class BraxObozBiezniaBudowa
             // Fit 4:3 without stretching the approved decal.
             w=Mathf.Min(w,h*4f/3f)*.96f;h=w*.75f;
             var t=equipment.transform;var drill=equipment.gameObject.AddComponent<BraxObozBieznia>();
+            // Explicit references keep both unlit variants in the Android player.
+            drill.surfaceShader=Shader.Find("Unlit/Texture");
+            drill.displayShader=Shader.Find("Unlit/Transparent");
             drill.gracz=player;drill.brax=brax;drill.monitor=texture;
             drill.beltCenter=t.InverseTransformPoint(belt.center);drill.beltForward=t.InverseTransformDirection(front);drill.beltRight=t.InverseTransformDirection(right);
             drill.beltLength=Mathf.Max(belt.width,belt.height)*.98f;drill.beltWidth=Mathf.Min(belt.width,belt.height)*.94f;

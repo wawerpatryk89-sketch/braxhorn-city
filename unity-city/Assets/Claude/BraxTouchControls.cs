@@ -39,6 +39,7 @@ public sealed class BraxTouchControls : MonoBehaviour
     float trybZdjecOd, nextFind, podpowiedzDo;
     // palce
     int joyId = -1, lookId = -1;
+    bool naBiezni;
     Vector2 joyOrigin, joyNow, lookLast;            // ekran (y w górę)
     const int PCios = 0, PKop = 1, PSkok = 2, PAkcja = 3, PMenu = 4;
     readonly int[] palec = { -1, -1, -1, -1, -1 };
@@ -167,7 +168,7 @@ public sealed class BraxTouchControls : MonoBehaviour
     }
 
     bool OnFoot => player && !player.vessel && !player.seat && !player.autoGracza;
-    bool AkcjaWidoczna => kontekstEkran.Length > 0 && !BezJoysticka && !BraxMinigra.TarczeTrwaja;
+    bool AkcjaWidoczna => kontekstEkran.Length > 0 && !BezJoysticka && !BraxMinigra.TarczeTrwaja && !BraxObozBieznia.Trwa && !BraxMinigra.TrasaTrwa;
     static bool W(Vector2 p, Vector2 c, float r) => (p - c).sqrMagnitude <= r * r;
     bool WAkcji(Vector2 p) { var g = new Vector2(p.x, Screen.height - p.y); var r = akcjaG; r.xMin -= gap * .4f; r.yMin -= gap * .4f; r.xMax += gap * .4f; r.yMax += gap * .4f; return r.Contains(g); }
 
@@ -192,6 +193,11 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (Qa) return;
         if (Input.GetKeyDown(KeyCode.Escape)) { if (!paused) Pauza(true); else if (menu.Wstecz()) Pauza(false); return; }
         if (paused) { joyId = lookId = -1; return; }
+        if(naBiezni!=BraxObozBieznia.Trwa)
+        {
+            naBiezni=BraxObozBieznia.Trwa;
+            joyId=lookId=-1;Stop();
+        }
         // Release fingers acquired in TPP when a station or ring takes ownership.
         if (BezJoysticka) { if (joyId >= 0) Stop(); joyId = lookId = -1; }
         if (trybZdjec)
@@ -261,9 +267,16 @@ public sealed class BraxTouchControls : MonoBehaviour
         player.gameObject.SendMessage("Command", key, SendMessageOptions.DontRequireReceiver);
     }
 
+    Vector2 Wychylenie()
+    {
+        Vector2 d=joyNow-joyOrigin;
+        if(BraxObozBieznia.Trwa)d=new Vector2(0f,Mathf.Max(0f,d.y));
+        return Vector2.ClampMagnitude(d,R);
+    }
+
     void WyslijRuch()
     {
-        var d = Vector2.ClampMagnitude((joyNow - joyOrigin) / R, 1f);
+        var d = Wychylenie() / R;
         if (d.magnitude < .08f) d = Vector2.zero;
         int qx = Mathf.RoundToInt(d.x * 50f), qy = Mathf.RoundToInt(d.y * 50f);
         if (qx == ruchX && qy == ruchY) return;
@@ -383,7 +396,7 @@ public sealed class BraxTouchControls : MonoBehaviour
         // joystick
         bool akt = joyId >= 0;
         Vector2 jc = akt ? joyOrigin : joyRest;
-        Vector2 knob = akt ? jc + Vector2.ClampMagnitude(joyNow - joyOrigin, R) : jc;
+        Vector2 knob = akt ? jc + Wychylenie() : jc;
         float a = akt ? 1f : .6f;
         BraxGui.Kolo(G(jc), R * 1.08f, BraxIkony.Cien, new Color(0f, 0f, 0f, .16f * a));
         BraxGui.Kolo(G(jc), R, BraxIkony.Kolo, new Color(BraxGui.Szklo.r, BraxGui.Szklo.g, BraxGui.Szklo.b, .2f * a));
@@ -404,6 +417,7 @@ public sealed class BraxTouchControls : MonoBehaviour
         // podpowiedź na start, licznik
         // OBÓZ (2.12 noc, film IMG_3339): u góry leżą pigułki ZAWODNIK i PLAN — podpowiedź na nie nachodziła. W obozie
         // (WlasneCiosy) podpowiedź i licznik są na dole, między joystickiem a przyciskami walki. Miasto i osiedle bez zmian.
+        if(BraxObozBieznia.Trwa||BraxMinigra.TrasaTrwa||BraxMinigra.TarczeTrwaja)return;
         bool dol = WlasneCiosy;
         float y = dol ? ukSafe.yMax - m * .5f - s * .046f : ukSafe.y + m * .5f, krok = dol ? -s * .055f : s * .055f;
         if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += krok; }

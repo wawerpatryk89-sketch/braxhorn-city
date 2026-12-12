@@ -84,7 +84,11 @@ public sealed class BraxMinigra : MonoBehaviour
     Transform stacjaTrasy;
     Vector3[] trasa;
     float czasTrasy,limitTrasy;
-    bool skokiNaSkrzynie, przeskoczonyPlotek;
+    bool skokiNaSkrzynie, przeskoczonyPlotek, wybicie, lot;
+    public static void StartSkoku()
+    {
+        if(TrasaTrwa && instancja.skokiNaSkrzynie){instancja.wybicie=true;instancja.lot=false;}
+    }
     Vector3 poprzedniKrok;
     Vector3 PozycjaNaTorze => Quaternion.Inverse(stacjaTrasy.rotation) *
         (gracz.transform.position-stacjaTrasy.position)/BraxObozZawodnik.K;
@@ -93,7 +97,7 @@ public sealed class BraxMinigra : MonoBehaviour
         Rozpocznij(Rodzaj.Trasa,nazwa,zakoncz);
         instancja.stacjaTrasy=stacja;instancja.trasa=punkty;instancja.cel=punkty.Length*2;
         instancja.czasTrasy=0f;instancja.limitTrasy=skrzynie?60f:45f;instancja.skokiNaSkrzynie=skrzynie;
-        instancja.przeskoczonyPlotek=false;
+        instancja.wybicie=instancja.lot=instancja.przeskoczonyPlotek=false;
         if(instancja.gracz)instancja.poprzedniKrok=instancja.PozycjaNaTorze;
     }
     Vector3 CelTrasy => stacjaTrasy.position+stacjaTrasy.rotation*(trasa[proby%trasa.Length]*BraxObozZawodnik.K);
@@ -123,7 +127,13 @@ public sealed class BraxMinigra : MonoBehaviour
         poprzedniKrok=krok;
         if(!skokiNaSkrzynie && punkt>=5 && !przeskoczonyPlotek)return;
         Vector3 d=gracz.transform.position-CelTrasy;
-        float promien=skokiNaSkrzynie?.36f:.55f;
+        // Jump input can arrive before the controller has left the ground.
+        // Consume the landing only after an airborne frame, even on a miss.
+        if(wybicie && !gracz.body.isGrounded)lot=true;
+        bool ladowanie=skokiNaSkrzynie && gracz.body.isGrounded && lot && wybicie;
+        if(ladowanie)wybicie=lot=false;
+        if(skokiNaSkrzynie && trasa[punkt].y>.20f && !ladowanie)return;
+        float promien=skokiNaSkrzynie?.29f:.55f;
         if(d.x*d.x+d.z*d.z>Mathf.Pow(promien*BraxObozZawodnik.K,2f))return;
         if(skokiNaSkrzynie && (!gracz.body.isGrounded || Mathf.Abs(d.y)>.15f*BraxObozZawodnik.K))return;
         przeskoczonyPlotek=false;
@@ -133,7 +143,7 @@ public sealed class BraxMinigra : MonoBehaviour
     static Rect PrzerwijTraseRect()
     {
         var safe=BraxGui.BezpiecznyProstokat();float s=Mathf.Min(Screen.width,Screen.height);
-        return new Rect(safe.xMax-s*.27f,safe.yMin+s*.02f,s*.25f,s*.08f);
+        return new Rect(safe.xMax-s*.44f,safe.yMin+s*.02f,s*.25f,s*.08f);
     }
     static Rect SkokTrasyRect()
     {
@@ -146,7 +156,7 @@ public sealed class BraxMinigra : MonoBehaviour
         if(!gracz || !gracz.view || !stacjaTrasy)return;
         var safe=BraxGui.BezpiecznyProstokat();
         var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
-        var naglowek=new Rect(safe.center.x-s*.5f,safe.yMin+s*.02f,s,s*.1f);
+        var naglowek=new Rect(Mathf.Min(safe.center.x-s*.5f,safe.xMax-s*1.46f),safe.yMin+s*.02f,s,s*.1f);
         BraxGui.Pigulka(naglowek,BraxGui.Panel);
         BraxGui.Napis(naglowek,tytul+" · "+trafione+"/"+cel+" · "+Mathf.CeilToInt(limitTrasy-czasTrasy)+" s",styl,BraxGui.Biel);
         Vector3 ekran=gracz.view.WorldToScreenPoint(CelTrasy+Vector3.up*.12f);
@@ -163,6 +173,24 @@ public sealed class BraxMinigra : MonoBehaviour
     float czasFazy, czekanieNaRuch;
     bool fazaRuszyla, czystaFaza;
     public static bool SeriaTrwa => Trwa && instancja.rodzaj == Rodzaj.Seria;
+    bool lina => seria.ruch=="PRZECIAGANIE";
+    // +/- 10 clean half-strokes reaches a painted line (1.50 m).
+    // An unanswered input concedes one stroke, without moving the clock on pause.
+    const float KrokMetry=.15f;
+    int przewaga;
+    float rozstrzygniecie;
+    bool KoniecLiny=>lina && (Mathf.Abs(przewaga)>=10 || proby>=cel);
+    bool Zaliczy=>czystaFaza && (proby==0 || czekanieNaRuch<=DlugoscFazy+OknoSerii);
+    public static float PostepLiny=>SeriaTrwa && instancja.lina?
+        Mathf.SmoothStep(0f,1f,instancja.czasFazy/instancja.DlugoscFazy):0f;
+    public static float KrokLiny=>SeriaTrwa && instancja.lina && instancja.fazaRuszyla?
+        (instancja.Zaliczy?KrokMetry:-KrokMetry):0f;
+    public static float PrzewagaLiny=>SeriaTrwa && instancja.lina?
+        instancja.przewaga*KrokMetry+KrokLiny*PostepLiny:0f;
+    bool sanie=>seria.ruch=="SANIE";
+    bool KoniecSan=>sanie && proby>=cel;
+    public static float MetrySan=>SeriaTrwa && instancja.sanie?
+        16f*Mathf.Clamp01((PelneCykleSerii+FazaRuchuSerii)/instancja.seria.cykle):0f;
     bool transport => seria.ruch=="BALE";
     bool hantle => seria.ruch=="HANTLE";
     int liczbaFaz => transport ? 3 : hantle ? 4 : 2;
@@ -178,30 +206,61 @@ public sealed class BraxMinigra : MonoBehaviour
     public static void RozpocznijSerie(BraxObozTrainingStation.Seria program,string nazwa,Action<float> zakoncz)
     {
         Rozpocznij(Rodzaj.Seria,nazwa,zakoncz);
+        instancja.przewaga=0;instancja.rozstrzygniecie=0f;
         instancja.seria=program;instancja.cel=program.cykle*instancja.liczbaFaz;instancja.czasFazy=0f;
         instancja.czekanieNaRuch=0f;instancja.fazaRuszyla=false;instancja.czystaFaza=true;
     }
     void OcenFaze(bool trafienie)
     {
         if(trafienie)trafione++;
+        if(lina)przewaga+=trafienie?1:-1;
         proby++;czasFazy=czekanieNaRuch=0f;fazaRuszyla=false;czystaFaza=true;
         Pokaz(trafienie?"DOBRZE!":"STRATA TEMPA");
+        if(KoniecLiny || KoniecSan){rozstrzygniecie=1.25f;return;}
         if(proby>=cel)Zakoncz();
     }
 
     void RysujSerie(float s)
     {
         Rect safe=BraxGui.BezpiecznyProstokat();
-        var top=new Rect(safe.center.x-s*.46f,safe.yMin+s*.02f,s*.92f,s*.2f);
+        var top=new Rect(Mathf.Min(safe.center.x-s*.46f,safe.xMax-s*1.38f),safe.yMin+s*.02f,s*.92f,s*.2f);
         BraxGui.Pigulka(top,BraxGui.Panel);
         var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
-        BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),tytul+" · "+(1+proby/liczbaFaz)+"/"+seria.cykle,styl,BraxGui.Biel);
+        string naglowek=lina?"BRAX     ·     "+Mathf.Abs(PrzewagaLiny).ToString("0.00")+" m     ·     NYXA":
+            sanie?"PCHANIE SAŃ   ·   "+MetrySan.ToString("0.0")+" / 16 m":
+            tytul+" · "+(1+proby/liczbaFaz)+"/"+seria.cykle;
+        BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),naglowek,styl,BraxGui.Biel);
         var bar=new Rect(top.x+s*.06f,top.y+s*.085f,top.width-s*.12f,s*.038f);
         float postep=Mathf.Clamp01(czasFazy/DlugoscFazy);
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
-        BraxGui.Prostokat(new Rect(bar.x,bar.y,bar.width*postep,bar.height),BraxGui.Akcent);
         string wskazowka = fazaRuszyla ? "W RUCHU" : NazwaFazy;
+        if(lina)
+        {
+            float znacznik=bar.center.x-bar.width*PrzewagaLiny/3f;
+            BraxGui.Prostokat(new Rect(Mathf.Min(bar.center.x,znacznik),bar.y,
+                Mathf.Abs(bar.center.x-znacznik),bar.height),PrzewagaLiny>=0?BraxGui.Akcent:BraxGui.Trafienie);
+            BraxGui.Prostokat(new Rect(znacznik-.006f*s,bar.y-.005f*s,.012f*s,bar.height+.01f*s),Color.white);
+            if(KoniecLiny)wskazowka=przewaga>0?"WYGRYWA BRAX":przewaga<0?"WYGRYWA NYXA":"REMIS";
+            else if(fazaRuszyla)wskazowka=Zaliczy?"BRAX CIĄGNIE":"NYXA CIĄGNIE";
+            else if(proby==0)wskazowka="CIĄGNIJ  ·  CEL 1,50 m";
+            else postep=Mathf.Clamp01(1f-czekanieNaRuch/(DlugoscFazy+OknoSerii));
+        }
+        else if(!fazaRuszyla && proby>0)
+            postep=Mathf.Clamp01(1f-czekanieNaRuch/(DlugoscFazy+OknoSerii));
+        if(KoniecSan)
+        {
+            wskazowka="META   ·   "+trafione+" / "+cel+" KROKÓW W TEMPIE";
+            BraxGui.Prostokat(bar,BraxGui.Akcent);
+        }
+        if(!KoniecLiny && !KoniecSan)
+        {
+            Rect czas=lina?new Rect(bar.x,top.yMax-.019f*s,bar.width,.009f*s):bar;
+            BraxGui.Prostokat(new Rect(czas.x,czas.y,czas.width*postep,czas.height),BraxGui.Akcent);
+            if(!fazaRuszyla && !czystaFaza)wskazowka="ZMIEŃ RUCH · "+NazwaFazy;
+            else if(!fazaRuszyla && proby>0 && postep<=0f)wskazowka="ZA PÓŹNO · "+NazwaFazy;
+        }
         BraxGui.Napis(new Rect(top.x,top.y+s*.13f,top.width,s*.055f),wskazowka,styl,BraxGui.Biel);
+        if(KoniecLiny||KoniecSan)return;
         if(transport)
         {
             var pole=new Rect(safe.xMax-s*.41f,safe.yMax-s*.18f,s*.38f,s*.14f);
@@ -219,8 +278,10 @@ public sealed class BraxMinigra : MonoBehaviour
                 fazaRuszyla=true;return;
             }
         }
-        if(Przycisk(new Rect(safe.xMax-s*.27f,safe.yMin+s*.02f,s*.25f,s*.08f),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
+        if(Przycisk(new Rect(safe.xMax-s*.44f,safe.yMin+s*.02f,s*.25f,s*.08f),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
     }
+
+    void OnDisable(){if(instancja==this)Przerwij();}
 
     public static void Przerwij()
     {
@@ -249,6 +310,7 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         aktywna = false;
         float wynik = rodzaj == Rodzaj.Sila ? Mathf.Clamp01(trafione / (float)cel) : Mathf.Clamp01(trafione / (float)Mathf.Max(1, cel));
+        if(rodzaj==Rodzaj.Seria && lina)wynik=Mathf.Clamp01(.5f+.05f*przewaga);
         var k = koniec; koniec = null;
         k?.Invoke(wynik);
         Zakonczona?.Invoke(wynik);
@@ -267,12 +329,20 @@ public sealed class BraxMinigra : MonoBehaviour
         if(rodzaj==Rodzaj.Trasa){KrokTrasy();return;}
         if(rodzaj==Rodzaj.Seria)
         {
+            if(KoniecLiny || KoniecSan)
+            {
+                rozstrzygniecie-=Time.deltaTime;
+                if(rozstrzygniecie<=0f)Zakoncz();
+                return;
+            }
             if(fazaRuszyla)
             {
                 czasFazy=Mathf.Min(DlugoscFazy,czasFazy+Time.deltaTime);
-                if(czasFazy>=DlugoscFazy)OcenFaze(czystaFaza && (proby==0 || czekanieNaRuch<=DlugoscFazy+OknoSerii));
+                if(czasFazy>=DlugoscFazy)OcenFaze(Zaliczy);
             }
             else czekanieNaRuch+=Time.deltaTime;
+            if(lina && !fazaRuszyla && proby>0 && czekanieNaRuch>DlugoscFazy+OknoSerii)
+            {czystaFaza=false;fazaRuszyla=true;}
         }
         else if (rodzaj == Rodzaj.Rytm)
         {
