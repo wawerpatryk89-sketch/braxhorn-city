@@ -4,7 +4,7 @@ from pathlib import Path
 
 import bpy
 from mathutils import Quaternion
-from chwyt_sprzetu import exercise_grip, supported_grip, check_loaded_grip, palm
+from chwyt_sprzetu import exercise_grip, supported_grip, check_loaded_grip, palm, cylinder
 
 # Absolute sagittal angles in the character's anatomical frame. Zero on a
 # limb is straight down. Positive angles point towards the toes.
@@ -20,7 +20,7 @@ CYCLES = {
     "OPONA": (pose(48, 94, -46, 34, 55), pose(12, 12, -9, 75, 120), pose(30, (38, 6), (-16, -24), 105, 97)),
     "SANIE": (pose(45, (71, 0), (-22, -34), 83, 90), pose(45, (0, 71), (-34, -22), 83, 90)),
     "BALE": (pose(40, 76, -41, 28, 52), pose(-6, 12, -9, 34, 105)),
-    "PRZECIAGANIE": (pose(6, (46, 15), (-22, -32), (72, 86), (88, 98)), pose(-25, (68, 34), (-28, -35), (14, 33), (75, 92))),
+    "PRZECIAGANIE": (),  # Dedicated underhand pose solved by rope_stance.
     "PORECZE": (pose(5, 0, -55, -7, 0), pose(15, 5, -76, -56, 12)),
     "FALE": (pose(25, 44, -30, (58, 8), (92, 54)), pose(25, 44, -30, (8, 58), (54, 92))),
     "STOPIEN": (pose(8, (68, 8), (-9, -5), (0, 22), (54, 73)), pose(5, (9, 35), (-4, -45), (24, 0), (71, 45))),
@@ -44,7 +44,79 @@ def interpolate(keys, phase):
     return [a + (b - a) * u for a, b in zip(poses[i], poses[i + 1])]
 
 
+def rope_stance(rig,phase,rest):
+    """Two underhand grips on one shaft. The drive comes from the legs."""
+    up,front,side=rig.up,rig.forward,rig.side
+    thick=rig.reach>.54
+    socket=.052 if thick else .028
+    wave=math.sin(math.tau*phase)
+    drive=.5-.5*math.cos(math.tau*phase)
+    floor=rig.origin-up*rig.origin.dot(up)
+    def rotate(name,axis,angle):
+        bone=rig.bones[name]
+        m=rig.world@bone.matrix
+        t=Quaternion(axis,math.radians(angle)).to_matrix().to_4x4()@m
+        t.translation=m.translation
+        bone.matrix=rig.inverse@t
+        bpy.context.view_layer.update()
+
+    back=(.463 if thick else .416)+.044*drive
+    level=(.801 if thick else .808)+.033*drive
+    tilt=34.-2.8*drive
+    twist=29.+1.8*wave
+    theta=math.radians(tilt)
+    rig.turn("Hips",rig.point("Neck")-rig.point("Hips"),up*math.cos(theta)-front*math.sin(theta))
+    rig.shift(floor+up*level-front*back-side*(.012*wave)-rig.point("Hips"))
+    for name,weight in (("Spine",.28),("Spine1",.35),("Spine2",.37)):
+        rotate(name,up,-twist*weight)
+    rotate("Neck",up,.58*twist)
+    rotate("Head",up,.32*twist)
+    rotate("Neck",side,tilt*.45)
+    rotate("Head",side,tilt*.32)
+    for hand,sign in (("Left",1),("Right",-1)):
+        ankle=floor+up*(rest[hand+"Foot"].dot(up)+(.0064 if thick else .002))+side*(sign*.159)+front*(sign*.016)
+        err=rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",ankle,front+side*sign*.18)
+        shoe=rig.bones[hand+"Foot"]
+        fixed=shoe.bone.matrix_local.copy()
+        fixed.translation=shoe.matrix.translation
+        shoe.matrix=fixed
+        bpy.context.view_layer.update()
+        if err>.002:raise ValueError(f"missed foot {hand} {phase} {err}")
+    # Both palms face up and the thumbs point down the same loaded span.
+    # A diagonal grip allows a neutral wrist instead of aligning the knuckle
+    # row to the shaft and forcing the rear elbow up past the shoulder.
+    x,z,w,y,dy=(.213,-.21,.162,.966,.063) if thick else (.158,-.209,.154,.955,.052)
+    grip=floor-side*x+front*z+up*(y+dy*drive)
+    for hand,sign in (("Left",1),("Right",-1)):
+        if thick:
+            yaw,pitch,splay,advance=(31.8,-14.,-.32,.18) if sign==1 else (49.,-12.,2.35,.05)
+        else:
+            yaw,pitch,splay,advance=(35.75,-15.,-.476,.2) if sign==1 else (57.,-2.,1.7,.15)
+        a,b=math.radians(yaw),math.radians(pitch)
+        across=front*math.cos(a)+side*(sign*math.sin(a))
+        along=(front*math.sin(a)-side*(sign*math.cos(a)))*math.cos(b)+up*math.sin(b)
+        radius=socket-(.002 if thick and sign==1 else .007 if not thick and sign==1 else 0.)
+        goal=grip+front*(sign*w*.5)
+        _,long,inward=palm(rig,hand,across,along)
+        offset=rig.point(hand+"HandMiddle1")-rig.point(hand+"Hand")+inward*(radius+.018)-long*.005
+        wrist=goal-offset
+        pole=front*advance-side*splay-up
+        error=rig.limb(hand+"Arm",hand+"ForeArm",hand+"Hand",wrist,pole)
+        center=cylinder(rig,hand,across,along,radius,front,wrap=.022 if thick else .0187)
+        if error>.002 or (center-goal).length>.002:
+            raise ValueError(f"grip {hand} {phase} {error}")
+        elbow=rig.point(hand+"ForeArm")
+        forearm=rig.point(hand+"Hand")-elbow
+        knuckles=rig.point(hand+"HandMiddle1")-rig.point(hand+"Hand")
+        if ((rig.point(hand+"Arm")-elbow).dot(up)<.04 or inward.dot(up)<.88
+                or forearm.angle(knuckles)>math.radians(22)):
+            raise ValueError(f"unsafe pull pose: {hand} at {phase}")
+
+
 def station_pose(rig, exercise, phase, rest):
+    if exercise=="PRZECIAGANIE":
+        rope_stance(rig,phase,rest)
+        return
     angles = interpolate(CYCLES[exercise], phase)
     if exercise == "HANTLE":
         stroke = (phase*2.) % 1.
@@ -67,18 +139,15 @@ def station_pose(rig, exercise, phase, rest):
         rad = math.radians(angle)
         return (front * math.sin(rad) - up * math.cos(rad) + side * lateral).normalized()
 
-    if exercise=="PRZECIAGANIE" and rig.reach<=.54:
-        angles[0]=6.+(angles[0]-6.)*(21./31.)
     spine = rig.point("Neck") - rig.point("Hips")
     rig.turn("Hips", spine, -direction(-angles[0]))
-    if exercise in ("SANIE","PRZECIAGANIE"):
+    if exercise=="SANIE":
         # Load passes from the planted foot through the trunk to the opposite
         # shoulder. Solve both chains afterwards, so the contacts stay fixed.
         swing=math.sin(2*math.pi*phase)
-        driving=exercise=="SANIE"
-        yaw=(10. if driving else 5.)*swing
-        pitch=(6.*swing*swing-2.) if driving else 3.*swing
-        roll=(-4. if driving else 2.)*swing
+        yaw=10.*swing
+        pitch=6.*swing*swing-2.
+        roll=-4.*swing
         for name, weight in (("Spine",.35),("Spine1",.38),("Spine2",.27),("Neck",-.56),("Head",-.23)):
             bone=rig.bones[name]
             matrix=rig.world@bone.matrix
@@ -207,33 +276,6 @@ def station_pose(rig, exercise, phase, rest):
             target+=up*(rest[hand+"Foot"]-rig.origin).dot(up)
             rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",target,front)
             rig.turn(hand+"Foot",rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
-    # Fixed grip on handlebars and sled. Stay within reach on the measured rig.
-    if exercise == "PRZECIAGANIE":
-        # Both players brace on the mat. The rope runs beside the hip,
-        # through each calibrated grip. Nyxa has a longer hip attachment.
-        pull=.5-.5*math.cos(2*math.pi*phase)
-        hips=rig.point("Hips")
-        base=rig.origin+up*(.865-rig.origin.dot(up)-(.065 if rig.reach>.54 else .042)*pull)
-        rig.shift(base-hips-front*.048*pull)
-        # Clearance determined from the textured athlete meshes. Account
-        # for padded fingers and the palm skin beyond the skeletal socket.
-        thick=rig.reach>.54
-        socket=.062 if thick else .036
-        center=rig.origin+front*(.315-.188*pull)-side*(.265 if thick else .21)
-        center+=up*(1.065-.14*pull+.022*swing-rig.origin.dot(up))
-        for hand, sign in (("Left",1),("Right",-1)):
-            ankle=rig.origin+side*(sign*.155)+front*(sign*.155+.04)
-            ankle+=up*(rest[hand+"Foot"]-rig.origin).dot(up)
-            foot_error=rig.limb(hand+"UpLeg",hand+"Leg",hand+"Foot",ankle,front+side*sign*.25)
-            shoe=rig.bones[hand+"Foot"]
-            fixed=shoe.bone.matrix_local.copy()
-            fixed.translation=shoe.matrix.translation
-            shoe.matrix=fixed
-            bpy.context.view_layer.update()
-            grip=center+front*(sign*.079)+up*(sign*.014*(pull-.5))
-            error=supported_grip(rig,hand,grip,front*sign,socket-(.006 if thick and sign==1 else 0.),-up+side*(sign*.50),up+side*sign*.35)
-            if error>.003 or foot_error>.003:
-                raise ValueError(f"Rope contact {phase=} {hand=} error={error:.5f} foot={foot_error:.5f}")
     if exercise=="SANIE":
         # The two lanes are 16 m. One complete clip is a left and a right
         # stride. Cancel the exact sled travel under the supporting sole.

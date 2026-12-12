@@ -6,13 +6,13 @@ internal sealed class BraxObozPrzeciaganie
 {
     const float K=BraxObozZawodnik.K;
     // Offsets include the distance from each skeleton to the padded palm.
-    public const float ChwytBraxa=.062f;
-    public const float LewyChwytBraxa=ChwytBraxa-.006f;
-    const float ChwytNyxy=.036f;
-    const float PolowaLiny=4.2f, Rozstaw=2.57f;
+    public const float ChwytBraxa=.052f;
+    public const float LewyChwytBraxa=ChwytBraxa-.002f;
+    const float ChwytNyxy=.028f, LewyChwytNyxy=ChwytNyxy-.007f;
+    const float PolowaLiny=4.2f, Rozstaw=2.04f;
     readonly BraxObozNyxa nyxa;
     readonly AnimationClip klip;
-    readonly Transform model, barkL, barkP, stopaL, stopaP;
+    readonly Transform model, stopaL, stopaP;
     readonly BraxObozRuchStanowiska.Dlon lewa, prawa;
     readonly Transform lina;
     readonly Vector3 srodek, os, bok;
@@ -36,7 +36,6 @@ internal sealed class BraxObozPrzeciaganie
         var bones=model.GetComponentsInChildren<Transform>(true);
         lewa=BraxObozRuchStanowiska.Dlon.Znajdz(bones,"mixamorigLeftHand");
         prawa=BraxObozRuchStanowiska.Dlon.Znajdz(bones,"mixamorigRightHand");
-        barkL=nyxa.Kosc("mixamorigLeftArm");barkP=nyxa.Kosc("mixamorigRightArm");
         stopaL=nyxa.Kosc("mixamorigLeftFoot");stopaP=nyxa.Kosc("mixamorigRightFoot");
     }
 
@@ -44,15 +43,17 @@ internal sealed class BraxObozPrzeciaganie
     public bool Gotowa=>nyxa && nyxa.isActiveAndEnabled && nyxa.PrzyLinie && model && lina;
     public bool Zacznij()
     {
-        if(!splot||!tkanina||!lewa.Gotowa||!prawa.Gotowa||!barkL||!barkP||!stopaL||!stopaP||!nyxa.ZajmijLine())return false;
+        if(!splot||!tkanina||!lewa.Gotowa||!prawa.Gotowa||!stopaL||!stopaP||!nyxa.ZajmijLine())return false;
         nyxa.transform.SetPositionAndRotation(srodek+os*Rozstaw*K,Quaternion.LookRotation(-os));
         obrot=Quaternion.identity;
         Probkuj(0f);
-        var front=Vector3.Cross(barkP.position-barkL.position,Vector3.up);
-        obrot=Quaternion.AngleAxis(Vector3.SignedAngle(front,-os,Vector3.up),Vector3.up);
+        // The shoulders turn into the load. Calibrate yaw from the two
+        // contact points on the rope, independent of upper body rotation.
+        var front=Vector3.ProjectOnPlane(lewa.Srodek(LewyChwytNyxy)-prawa.Srodek(ChwytNyxy),Vector3.up);
+        obrot=Quaternion.AngleAxis(Vector3.SignedAngle(front,-os,Vector3.up),model.parent.InverseTransformDirection(Vector3.up));
         model.localRotation=obrot;
         var stopy=(stopaL.position+stopaP.position)*.5f;
-        var chwyt=(lewa.Srodek(ChwytNyxy)+prawa.Srodek(ChwytNyxy))*.5f;
+        var chwyt=(lewa.Srodek(LewyChwytNyxy)+prawa.Srodek(ChwytNyxy))*.5f;
         startNyxy=nyxa.transform.position+os*Vector3.Dot(srodek+os*(Rozstaw*K)-stopy,os)
             +bok*Vector3.Dot(srodek-chwyt,bok);
         nyxa.transform.position=startNyxy;
@@ -104,10 +105,14 @@ internal sealed class BraxObozPrzeciaganie
         var tLiny=widok.transform;
         tLiny.position=srodek+delta;
         profil.Ustaw(tLiny.InverseTransformPoint(chwytP+d),tLiny.InverseTransformPoint(chwytL+d),
-            tLiny.InverseTransformPoint(lewa.Srodek(ChwytNyxy)),tLiny.InverseTransformPoint(prawa.Srodek(ChwytNyxy)),
+            tLiny.InverseTransformPoint(lewa.Srodek(LewyChwytNyxy)),tLiny.InverseTransformPoint(prawa.Srodek(ChwytNyxy)),
             faza,Time.deltaTime,PolowaLiny);
         siatka.vertices=profil.v;siatka.normals=profil.n;siatka.RecalculateBounds();
-        if(!widok.activeSelf){lina.gameObject.SetActive(false);widok.SetActive(true);}
+        if(!widok.activeSelf)
+        {
+            siatka.uv=profil.uv;
+            lina.gameObject.SetActive(false);widok.SetActive(true);
+        }
     }
 
     static void Przestap(Transform pierwsza,Transform druga,float t,float krok,Vector3 kierunek,Vector3 przod)
@@ -130,8 +135,8 @@ internal sealed class BraxObozPrzeciaganie
     {
         var cel=srodek-os*BraxMinigra.PrzewagaLiny*K+Vector3.up*.87f*K;
         var kadr=new Bounds(cel,new Vector3(1.32f,2.06f,1.32f)*K);
-        kadr.Encapsulate(cel-os*(PolowaLiny+.05f)*K);
-        kadr.Encapsulate(cel+os*(PolowaLiny+.05f)*K);
+        kadr.Encapsulate(cel-os*(Rozstaw+1.32f)*K);
+        kadr.Encapsulate(cel+os*(Rozstaw+1.32f)*K);
         return kadr;
     }
 

@@ -268,7 +268,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             case "OPONA":offsetKamery=bok-przod*.33f+Vector3.up*.24f;break;
             case "SANIE":offsetKamery=bok-przod*.38f+Vector3.up*.26f;break;
             case "FALE":offsetKamery=bok+przod*.72f+Vector3.up*.45f;break;
-            case "PRZECIAGANIE":offsetKamery=bok+Vector3.up*.22f;break;
+            case "PRZECIAGANIE":offsetKamery=bok+przod*.15f+Vector3.up*.16f;break;
             case "PORECZE":offsetKamery=bok*.61f+przod+Vector3.up*.2f;high=2.42f;break;
             case "ROWER":offsetKamery=bok+przod*.33f+Vector3.up*.17f;high=1.93f;break;
             case "WYCISKANIE":offsetKamery=bok+przod*.54f+Vector3.up*.50f;high=1.66f;break;
@@ -324,7 +324,9 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         var root=brax.poza.transform;
         root.localPosition=Vector3.zero; root.localRotation=Quaternion.identity; root.localScale=Vector3.one;
         stacja.ruchStanowiska.SampleAnimation(root.gameObject,0f);
-        Vector3 front=Vector3.Cross(barkP.position-barkL.position,Vector3.up);
+        Vector3 front=para!=null
+            ? chwytL.Srodek(BraxObozPrzeciaganie.LewyChwytBraxa)-chwytP.Srodek(BraxObozPrzeciaganie.ChwytBraxa)
+            : Vector3.Cross(barkP.position-barkL.position,Vector3.up);
         float angle=Vector3.SignedAngle(Vector3.ProjectOnPlane(front,Vector3.up),przod,Vector3.up);
         orientacja=Quaternion.AngleAxis(angle,root.parent.InverseTransformDirection(Vector3.up));
     }

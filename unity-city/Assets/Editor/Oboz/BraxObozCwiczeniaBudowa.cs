@@ -136,6 +136,44 @@ public static class BraxObozCwiczeniaBudowa
         return zapisany;
     }
 
+    static Material SplotLiny()
+    {
+        // Seamless 12 cm repeat, generated once in the editor. Three plies
+        // with finer counter-twisted fibres, filtered with mipmaps on phones.
+        const int size=256;
+        const string path=Output+"SplotLiny.asset";
+        var mat=BraxObozMaterials.Plain("oboz-splot-konopny",new Color(.93f,.73f,.46f),.19f);
+        var tex=new Texture2D(size,size,TextureFormat.RGB24,true)
+        {
+            name="Splot liny",wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Trilinear
+        };
+        var pixels=new Color32[size*size];
+        for(int y=0;y<size;y++)
+        for(int x=0;x<size;x++)
+        {
+            float u=(x+.5f)*2f*Mathf.PI/size, v=(y+.5f)*2f*Mathf.PI/size;
+            float skret=3f*(u+v);
+            float rowek=.5f+.5f*Mathf.Cos(skret);
+            float wlokna=Mathf.Sin(13f*u-32f*v+1.7f*Mathf.Sin(skret));
+            byte c=(byte)(208f+21f*Mathf.Sin(skret)-69f*rowek*rowek*rowek+12f*wlokna);
+            pixels[y*size+x]=new Color32(c,c,c,255);
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(true);
+        Directory.CreateDirectory(Output);
+        var zapis=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if(zapis)
+        {
+            EditorUtility.CopySerialized(tex,zapis);
+            UnityEngine.Object.DestroyImmediate(tex);
+            EditorUtility.SetDirty(zapis);
+        }
+        else { AssetDatabase.CreateAsset(tex,path); zapis=tex; }
+        mat.mainTexture=zapis;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
     static void PodepnijSerie(BraxObozSceneInfo info,BraxObozZawodnik brax,BraxGymPlayer gracz)
     {
         var ruch=gracz.gameObject.AddComponent<BraxObozRuchStanowiska>();
@@ -212,7 +250,7 @@ public static class BraxObozCwiczeniaBudowa
             if(id=="BALE"&&st.bal&&st.worek)st.stanowiska=new[]{st.bal.position,st.worek.position};
             if(id=="PRZECIAGANIE"&&st.linaDoPrzeciagania)
             {
-                st.splotLiny=BraxObozMaterials.Plain("oboz-splot-konopny",new Color(.77f,.56f,.31f),.19f);
+                st.splotLiny=SplotLiny();
                 st.znakLiny=BraxObozMaterials.Plain("oboz-tasma-liny",new Color(.92f,.055f,.042f),.24f);
                 var line=st.linaDoPrzeciagania;
                 st.stanowiska=new Vector3[5];

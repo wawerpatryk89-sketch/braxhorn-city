@@ -1178,10 +1178,20 @@ def noszenie_bali(s, g, c):
 
 
 def przeciaganie_liny(s, g, c):
-    poczatek = c + np.array([-4.2, .12, 0])
+    # Unloaded rope on the mat. Keep the interaction origin and painted centre.
+    poczatek = c + np.array([-4.2, .091, 0])
     grupa = rekwizyt_cwiczenia("lina_do_przeciagania", poczatek)
-    walec(s, grupa, "materac", poczatek, c + np.array([4.2, .12, 0]), .03, 8)
-    bx(s, grupa, "skora_czerwona", c + np.array([0, .12, 0]), (.12, .08, .08))
+    promien = .0187
+    x = np.linspace(-4.2, 4.2, 65)
+    z = .095 * np.sin(np.pi*x/2.1) * (1.0 - np.cos(np.pi*x/4.2))
+    # Centre the rope and distribute the slack symmetrically without stretching it.
+    dx = np.sqrt((8.4 / 64)**2 - np.diff(z)**2)
+    x = np.r_[0., np.cumsum(dx)] - dx.sum()*.5
+    punkty = c + np.column_stack((x, np.full_like(x, .091), z))
+    for i, (a, b) in enumerate(zip(punkty, punkty[1:])):
+        walec(s, grupa, "materac", a, b, promien, 12, kapsle=i in (0, 63))
+    walec(s, grupa, "skora_czerwona", c + np.array([-.06, .092, 0]),
+          c + np.array([.06, .092, 0]), .024, 12)
     for x in (-1.5, 1.5):
         bx_dol(s, g, "skora_biala", c + np.array([x, .075, 0]), (.06, .01, 3.0))
     stos_opon(s, g, c + np.array([3.2, .07, 2.6]), 2)

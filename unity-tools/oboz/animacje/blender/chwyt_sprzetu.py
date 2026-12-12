@@ -71,13 +71,17 @@ def supported_grip(rig,hand,goal,axis,radius,pole,reference):
     return (cylinder(rig,hand,axis,q@along,radius)-goal).length
 
 
-def cylinder(rig,hand,across,long,radius,shaft_axis=None):
+def cylinder(rig,hand,across,long,radius,shaft_axis=None,wrap=None):
     axis,along,inward=palm(rig,hand,across,long)
     prefix=hand+"Hand"
     middle=rig.point(prefix+"Middle1")
     center=middle+inward*(radius+.018)-along*.005
     if shaft_axis is not None:
         axis=shaft_axis.normalized()
+    # Bulky gloves place the skeletal socket deeper in the palm. Use the
+    # real shaft and finger pad radius to close the fingers independently.
+    if wrap is not None:
+        radius=wrap
     def in_plane(v):return v-axis*v.dot(axis)
     for finger in DIGITS:
         root=prefix+finger
@@ -98,6 +102,10 @@ def cylinder(rig,hand,across,long,radius,shaft_axis=None):
     distal=(rig.point(thumb+"4")-rig.point(thumb+"3")).length
     direction=(-axis*.78+along*.48+inward*.4).normalized()
     tip=center+axis*.028-along*(radius+.012)+inward*.008
+    if wrap is not None:
+        # End the thumb against the fingers on top of the rope.
+        radial=in_plane(tip-center)
+        tip+=radial.normalized()*max(0.,wrap+.014-radial.length)
     last=tip-direction*distal
     rig.limb(thumb+"1",thumb+"2",thumb+"3",last,axis-inward*.3)
     rig.turn(thumb+"3",rig.point(thumb+"4")-rig.point(thumb+"3"),tip-rig.point(thumb+"3"))

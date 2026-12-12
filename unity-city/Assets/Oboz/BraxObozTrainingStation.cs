@@ -115,7 +115,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         if(n.Contains("OPON")) return new Seria("PODWAŻ","PRZETOCZ",1.0f,.52f,6,"OPONA");
         if(n.Contains("SAŃ")||n.Contains("SANIE")) return new Seria("LEWA NOGA","PRAWA NOGA",.42f,.42f,12,"SANIE");
         if(n.Contains("BALI")) return new Seria("PODNIEŚ","ODŁÓŻ",.8f,.9f,6,"BALE");
-        if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","PRZECHWYĆ",.62f,.42f,10,"PRZECIAGANIE");
+        if(n.Contains("PRZECIĄGANIE")) return new Seria("CIĄGNIJ","ZAPRZYJ SIĘ",.62f,.42f,10,"PRZECIAGANIE");
         if(n.Contains("PORĘCZ")) return new Seria("OPUŚĆ","WYPCHNIJ",.78f,.52f,8,"PORECZE");
         if(n.Contains("LINY TRENINGOWE")) return new Seria("LEWA FALA","PRAWA FALA",.32f,.32f,14,"FALE");
         if(n.Contains("SKOKI")) return new Seria("WYBICIE","LĄDOWANIE",.85f,.65f,8,"SKOK_TOR");

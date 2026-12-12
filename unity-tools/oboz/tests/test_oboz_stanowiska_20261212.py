@@ -48,7 +48,9 @@ class TrainingStations(unittest.TestCase):
         sides=int(number(r'Boki=(\d+)',src))
         count=2*(rings+1+half)+1
         self.assertEqual(len(set([rings,rings+1,count-2-rings,count-1-rings])),4)
-        self.assertLess(count*sides,65536)
+        self.assertLess(count*(sides+1),65536)
+        self.assertIn("Pierscien=Boki+1",src)
+        self.assertIn("siatka.uv=profil.uv", read("ObozPrzeciaganie"))
         self.assertIn("p[Ogon]=tylA;p[N-1-Ogon]=tylB",src)
         self.assertIn("p[Ogon+1]=przodA;p[N-2-Ogon]=przodB",src)
         self.assertIn("siatka.RecalculateBounds()",read("ObozPrzeciaganie"))
@@ -100,6 +102,22 @@ class TrainingStations(unittest.TestCase):
         self.assertIn("nyxa.ZajmijLine()", pair)
         self.assertIn("nyxa.OddajLine()", pair)
         self.assertIn("para.Zwolnij()", read("ObozRuchStanowiska"))
+
+    def test_tug_underhand_pose_and_unloaded_diameter(self):
+        pose = (TOOLS / "animacje/blender/serie_obozu.py").read_text()
+        special = pose.split("def rope_stance(", 1)[1].split("def station_pose(", 1)[0]
+        self.assertIn("forearm.angle(knuckles)", special)
+        self.assertIn("inward.dot(up)", special)
+        self.assertIn('rig.point(hand+"Arm")-elbow', special)
+        # The front hand must be calibrated with its own glove offset on both rigs.
+        match = re.search(r"socket-\(([.0-9]+) if thick and sign==1 else ([.0-9]+)", special)
+        for actor, offset in zip(("Braxa","Nyxy"), match.groups()):
+            actual = number("LewyChwyt"+actor+"=Chwyt"+actor+r"-([.0-9]+)f", read("ObozPrzeciaganie"))
+            self.assertAlmostEqual(actual, float(offset))
+        world = (TOOLS / "nowe/oboz_nowe.py").read_text().split("def przeciaganie_liny(", 1)[1]
+        radius = number(r"promien = ([.0-9]+)", world)
+        self.assertAlmostEqual(radius, number(r"\?\.024f:([.0-9]+)f", read("ObozProfilLiny")))
+        self.assertTrue(.100 <= math.tau * radius <= .125)
 
     def test_belt_speed_changes_are_independent_of_the_thumb(self):
         belt = read("ObozBieznia")
