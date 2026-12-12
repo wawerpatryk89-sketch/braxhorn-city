@@ -664,11 +664,17 @@ public static partial class BraxObozEnvironment
             var originalBed=BraxObozServices.OwnerSingleBed(t,
                 new Vector3(side*2.05f,.16f,1.6f));
             originalBed.name="ORYGINAŁ IKEA IDANAS — łóżko jednoosobowe "+(side<0?"A":"B");
+            var surface=BraxObozServices.PowierzchniaLozka(originalBed);
+            if(!surface.HasValue)
+            {
+                BraxBuildQuality.Warn("OBÓZ · "+name+" · brak pomiaru posłania "+originalBed.name);
+                continue;
+            }
             var bedSpot=Group("Połóż się — "+name+" / IDANAS "+(side<0?"A":"B"),
-                t,P(side*2.05f,0,1.6f)).gameObject.AddComponent<BraxSeat>();
+                t,t.InverseTransformPoint(surface.Value)).gameObject.AddComponent<BraxSeat>();
             bedSpot.label=name+" · oryginalne łóżko IDANAS";
             bedSpot.lie=true;
-            bedSpot.surfaceY=.69f*K;
+            bedSpot.surfaceY=surface.Value.y;
             bedSpot.hipsAboveRoot=.9f*K;
         }
         // Nie zostawiaj pionowej szpary na nadprozu ani pod skrzydlem.

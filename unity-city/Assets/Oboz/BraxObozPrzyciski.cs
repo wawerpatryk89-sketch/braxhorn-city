@@ -53,6 +53,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         if (BraxObozWyscig.Trwa) return BraxObozWyscig.Dotyk(p);
         if (BraxObozBieznia.Trwa) return BraxObozBieznia.ZajmujeDotyk(p);
         if (BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) return true;
+        if (BraxObozPosilek.Zajmuje(p)) return true;
         if (plan && plan.Zajmuje(p)) return true;
         if (!(walka && walka.Aktywna) && (BraxDotyk.W(p, BraxStatystykiHud.Obszar) || BraxDotyk.W(p, BraxStatystykiHud.ObszarPanelu))) return true;
         if (walka && walka.Aktywna && walka.Zajmuje(p)) return true;

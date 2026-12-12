@@ -14,7 +14,7 @@ public sealed class BraxObozFacility : MonoBehaviour, IBraxInterakcja
     float remaining, nextFlushTime;
     void OnEnable() => BraxInterakcje.Dodaj(this);
     void OnDisable() { BraxInterakcje.Usun(this); Stop(); }
-    void Stop() { active=false;remaining=0;if(effect)effect.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear); }
+    void Stop() { active=paused=false;remaining=0;if(effect)effect.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear); }
     bool Near(Vector3 p)
     {
         Vector3 delta=p-transform.position;

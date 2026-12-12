@@ -208,8 +208,7 @@ public static class BraxObozServices
         }
         foreach(var f in data.facilities)
         {
-            // Meal and storage markers reserve the supplied layout. They are
-            // not exposed as working actions until their behavior is supplied.
+            // Meals are bound to individual bench seats, not the old marker.
             if(!Enum.TryParse(f.kind,out BraxObozFacility.Kind kind))continue;
             var t=Node(f.name,group,V(f.position));var facility=t.gameObject.AddComponent<BraxObozFacility>();facility.kind=kind;
             if(kind!=BraxObozFacility.Kind.Drink)facility.effect=Effect(group,V(f.effectPosition),kind==BraxObozFacility.Kind.Sauna);
@@ -221,8 +220,11 @@ public static class BraxObozServices
             t.gameObject.AddComponent<BraxObozLocalLight>().source=light;
         }
         foreach(var missing in data.missingModels ?? Array.Empty<string>())
+        {
+            if(id=="canteen" && missing=="canteen-bowls")continue;
             BraxBuildQuality.Warn("OBÓZ BRAK MODELU — H: "+missing+
                 "; budynek="+label+"; wymagany model i akceptacja właściciela; bez zastępstwa");
+        }
         if(id=="canteen")FurnishCanteen(group);
         if(id=="medical")FurnishMedical(group);
         // The owner also delivered a real 4K Blender drawer cabinet.
@@ -238,42 +240,48 @@ public static class BraxObozServices
             });
         }
     }
+    public static Vector3? PowierzchniaLozka(GameObject bed)
+    {
+        var bounds=BraxObozPlacement.Bounds(bed.GetComponentsInChildren<Renderer>(true));
+        // Measure the original visible mattress/blanket at the bed's
+        // centre. A headboard's maximum Y is not a lying surface.
+        var temporary=new List<MeshCollider>();float? surface=null;
+        try
+        {
+            var colliders=new List<MeshCollider>();
+            foreach(var filter in bed.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if(!filter.sharedMesh)continue;
+                var collider=filter.GetComponent<MeshCollider>();
+                if(!collider){collider=filter.gameObject.AddComponent<MeshCollider>();
+                    collider.sharedMesh=filter.sharedMesh;temporary.Add(collider);}
+                colliders.Add(collider);
+            }
+            Physics.SyncTransforms();
+            var ray=new Ray(new Vector3(bounds.center.x,bounds.max.y+.2f*K,bounds.center.z),Vector3.down);
+            foreach(var collider in colliders)
+                if(collider.Raycast(ray,out var hit,bounds.size.y+.5f*K) && hit.normal.y>.7f &&
+                   (!surface.HasValue || hit.point.y>surface.Value))surface=hit.point.y;
+        }
+        finally {foreach(var collider in temporary)Object.DestroyImmediate(collider);}
+        if(!surface.HasValue)return null;
+        return new Vector3(bounds.center.x,surface.Value,bounds.center.z);
+    }
+
     static void FurnishMedical(Transform room)
     {
         foreach(float x in new[]{-2.4f,2.4f})
             OptionalBuilding("oryginalne łóżko punktu medycznego "+x,room,()=>{
                 var bed=OwnerSingleBed(room,new Vector3(x,.16f,.7f));
                 bed.name="ORYGINAŁ IKEA IDANAS — punkt medyczny "+x;
-                var bounds=BraxObozPlacement.Bounds(bed.GetComponentsInChildren<Renderer>(true));
-                // Measure the original visible mattress/blanket at the bed's
-                // centre. A headboard's maximum Y is not a lying surface.
-                var temporary=new List<MeshCollider>();float? surface=null;
-                try
+                var seatPoint=PowierzchniaLozka(bed);
+                if(!seatPoint.HasValue)
                 {
-                    var colliders=new List<MeshCollider>();
-                    foreach(var filter in bed.GetComponentsInChildren<MeshFilter>(true))
-                    {
-                        if(!filter.sharedMesh)continue;
-                        var collider=filter.GetComponent<MeshCollider>();
-                        if(!collider){collider=filter.gameObject.AddComponent<MeshCollider>();
-                            collider.sharedMesh=filter.sharedMesh;temporary.Add(collider);}
-                        colliders.Add(collider);
-                    }
-                    Physics.SyncTransforms();
-                    var ray=new Ray(new Vector3(bounds.center.x,bounds.max.y+.2f*K,bounds.center.z),Vector3.down);
-                    foreach(var collider in colliders)
-                        if(collider.Raycast(ray,out var hit,bounds.size.y+.5f*K) && hit.normal.y>.7f &&
-                           (!surface.HasValue || hit.point.y>surface.Value))surface=hit.point.y;
+                    BraxBuildQuality.Warn("OBÓZ PUNKT MEDYCZNY: brak pomiaru powierzchni oryginalnego łóżka");return;
                 }
-                finally {foreach(var collider in temporary)Object.DestroyImmediate(collider);}
-                if(!surface.HasValue)
-                {
-                    BraxBuildQuality.Warn("OBÓZ PUNKT MEDYCZNY: brak pomiaru powierzchni oryginalnego łóżka; bez fikcyjnego miejsca leżenia");return;
-                }
-                var seatPoint=new Vector3(bounds.center.x,surface.Value,bounds.center.z);
-                var seat=Node("LEŻANKA — oryginalna powierzchnia IDANAS",room,room.InverseTransformPoint(seatPoint))
+                var seat=Node("LEŻANKA — oryginalna powierzchnia IDANAS",room,room.InverseTransformPoint(seatPoint.Value))
                     .gameObject.AddComponent<BraxSeat>();
-                seat.label="LEŻANKA";seat.lie=true;seat.surfaceY=surface.Value;seat.hipsAboveRoot=.95f*K;
+                seat.label="LEŻANKA";seat.lie=true;seat.surfaceY=seatPoint.Value.y;seat.hipsAboveRoot=.95f*K;
             });
         OptionalBuilding("oryginalna metalowa szafa punktu medycznego",room,()=>
             OwnerFixture(room,"metal_cabinet_low_poly.glb",new Vector3(0,.16f,2.5f),new Vector3(1.6f,2f,.65f)));
@@ -556,6 +564,7 @@ public static class BraxObozServices
                     ()=>{if(DiningPlaceSetting(room,table,at,sourceSet))completeSets++;});
             }
         }
+        OptionalBuilding("nakrycia na ławkach",room,()=>BraxObozWyposazenie.Nakrycia(room));
         Debug.Log("BRAXHORN_OBOZ_CANTEEN: generatedPlankTables="+tables.Length+
             " attemptedSets="+set+" completeOwnerCutlerySets="+completeSets+
             " tableHeightAboveFloor=.75 benchHeightAboveFloor=.45"+
@@ -840,9 +849,19 @@ public static class BraxObozServices
             var sinkRenderers=originalSink.GetComponentsInChildren<Renderer>(true);
             BraxObozPlacement.ToWall(originalSink.transform,sinkRenderers,
                 BraxObozPlacement.Bounds(sinkRenderers).center,cabin.right,"zlew polowy przy ścianie");
-            var faucet=originalSink.AddComponent<BraxObozFacility>();
+            // Wall placement moved the whole imported sink. Derive the jet
+            // and accessible handle from the post-placement source bounds.
+            var sinkLocal=BraxObozPlacement.BoundsInFrame(region,sinkRenderers);
+            var tapLocal=BraxObozPlacement.BoundsInFrame(region,SourceBody(originalSink,"Faucet_LP.001_"));
+            var drain=BraxObozPlacement.BoundsInFrame(region,SourceBody(originalSink,"Sink_Drain_LP.001_"));
+            var jet=tapLocal.ClosestPoint(drain.center);
+            jet.y=tapLocal.max.y-.035f*K;
+            var tapAt=new Vector3(sinkLocal.min.x-.12f*K,.24f*K,tapLocal.center.z);
+            var faucet=Node("Kran przy zlewie w domku",region,tapAt).gameObject.AddComponent<BraxObozFacility>();
             faucet.kind=BraxObozFacility.Kind.Sink;
-            faucet.effect=Effect(region,new Vector3(2.1f,1.20f,-.78f)*1.294f,false,true);
+            faucet.effect=Effect(region,jet,false,true);
+            var water=faucet.effect.main;
+            water.startLifetime=Mathf.Clamp((jet.y-drain.max.y)/1.1f,.08f,.52f);
             CabinWasteBin(region);
             Debug.Log("BRAXHORN_OBOZ_CABIN_KITCHEN: cabin="+cabin.name+
                 " realOwnerCookingTable=true realOwnerStove=true realOwnerSink=true"+
@@ -1152,12 +1171,10 @@ public static class BraxObozServices
         {
             OptionalBuilding("wyposażenie prysznica "+x,building,()=>{
             var shower=Node("Kabina prysznicowa — "+x,building,new Vector3(x,0,-2.95f));
-            OwnerFixture(shower,"shower-tray-square.glb",
+            var tray=OwnerFixture(shower,"shower-tray-square.glb",
                 new Vector3(0,.24f,0),new Vector3(1.65f,.14f,1.65f));
-            // The supplied tray keeps its own drain geometry. No authored
-            // shower column/head was supplied: list that asset in H rather
-            // than inventing fixtures or emitting water from an empty point.
-            BraxBuildQuality.Warn("OBÓZ BRAK MODELU — H: shower-column; bez zastępczego panelu i deszczownicy");
+            var bounds=BraxObozPlacement.BoundsInFrame(shower,tray.GetComponentsInChildren<Renderer>(true));
+            BraxObozWyposazenie.Prysznic(shower,bounds,rubber,Effect);
             // Ścianka przeciwbryzgowa, otwarte przejście 1.2 m.
             FixtureBox(shower,"Szkło przy wejściu do prysznica",new Vector3(1.02f,1.28f,1.43f),
                 new Vector3(.72f,2.08f,.04f),mats["glass"],false);
@@ -1349,6 +1366,7 @@ public static class BraxObozServices
     }
     public static void BindPlayer(BraxObozSceneInfo info)
     {
+        foreach(var meal in info.GetComponentsInChildren<BraxObozPosilek>(true))meal.gracz=info.player;
         foreach(var f in info.GetComponentsInChildren<BraxObozFacility>(true))f.player=info.player;
         foreach(var f in info.GetComponentsInChildren<BraxObozLocalLight>(true))f.player=info.player;
         var hips=info.player.visual.GetComponentsInChildren<Transform>().FirstOrDefault(t=>t.name.EndsWith("Hips",StringComparison.Ordinal));

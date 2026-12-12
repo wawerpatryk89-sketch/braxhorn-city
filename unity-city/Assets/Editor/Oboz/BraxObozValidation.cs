@@ -61,6 +61,16 @@ public static class BraxObozValidation
                 : Array.Empty<BraxObozFacility>();
             var showerControls=sanitaryControls.Count(f=>f.kind==BraxObozFacility.Kind.Shower && f.effect);
             if(showerControls<2) errors.Add("Brakuje dwóch działających pryszniców w łaźni");
+            foreach(var cabin in sanitaryControls.Where(f=>f.kind==BraxObozFacility.Kind.Shower))
+                if(!cabin.effect || cabin.effect.main.playOnAwake ||
+                    Vector3.Dot(cabin.effect.transform.forward,Vector3.down)<.99f ||
+                    cabin.effect.GetComponentsInChildren<ParticleSystem>(true).Length!=2)
+                    errors.Add("Łaźnia · sprawdź kierunek wody, zawór i rozbryzg");
+            var meals=scene.GetComponentsInChildren<BraxObozPosilek>(true);
+            if(meals.Length!=1 || meals.Any(m=>!m.gracz || m.miejsca==null || m.lyzki==null ||
+                m.miejsca.Length!=24 || m.lyzki.Length!=24 ||
+                m.miejsca.Any(s=>!s||s.lie) || m.lyzki.Any(t=>!t) || m.lyzki.Distinct().Count()!=24))
+                errors.Add("Stołówka · sprawdź 24 miejsca, łyżki i sterowanie posiłkiem");
             if(sanitaryControls.Count(f=>f.kind==BraxObozFacility.Kind.Toilet)!=2)
                 errors.Add("Dwa WC muszą posiadać działające przyciski spłukiwania");
             if(sanitaryControls.Count(f=>f.kind==BraxObozFacility.Kind.Sink && f.effect)!=2)
