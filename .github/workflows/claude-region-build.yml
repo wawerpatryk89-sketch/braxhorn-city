@@ -19,7 +19,7 @@ name: Miasto R1 — APK Unity 6 (bez długiego testu wstępnego)
         type: string
         required: false
       wznow:
-        description: 'Etap wymagany przez poprzedni runner R1 (ustawiany automatycznie)'
+        description: 'Etap R1 lub gradle:49000438112 dla samego pakowania eksportu #197'
         type: string
         required: false
 permissions:
@@ -34,7 +34,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source-imports:
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031') && !startsWith(inputs.wznow, 'gradle:')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -57,7 +57,7 @@ jobs:
         retention-days: 3
         if-no-files-found: error
   cc0-assets:
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031') && !startsWith(inputs.wznow, 'gradle:')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -456,7 +456,7 @@ jobs:
       actions: read
     # Właściciel 08.11.2026: ten workflow służy wyłącznie do właściwego APK R1.
     # Zakaz osobnego długiego scene-only przed APK; szybki preflight ma być częścią jednego przebiegu buildu.
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031') && !startsWith(inputs.wznow, 'gradle:')
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -885,7 +885,7 @@ jobs:
         echo "pomiar pamieci uruchomiony"
     - name: Narzedzie kontroli serializacji gotowego APK miasta
       run: |
-        python3 -m pip install --disable-pip-version-check UnityPy==1.25.4
+        python3 -m pip install --disable-pip-version-check tpk_ar==0.2.4 UnityPy==1.25.4
         UDT_ZIP="$RUNNER_TEMP/UnityDataTool-linux-x64.zip"
         UDT_DIR="$RUNNER_TEMP/unity-data-tool-v2.4.0"
         curl --fail --location --retry 3 \
@@ -1323,13 +1323,20 @@ jobs:
 
   gradle-r1:
     needs: android-apk
-    if: ${{ !cancelled() && needs.android-apk.outputs.eksport != '' }}
+    if: >-
+      !cancelled() && (needs.android-apk.outputs.eksport != '' ||
+      (github.repository == 'wawerpatryk89-sketch/braxhorn-city' && github.ref == 'refs/heads/claude/miasto-opus-20261031' &&
+      inputs.rejon == 'miasto' && inputs.wznow == 'gradle:49000438112' &&
+      inputs.zrodlo == 'e9105cd7d5d4163746652c9aad0cb89c7dc5a188'))
     runs-on: ubuntu-22.04
     timeout-minutes: 240
     permissions:
       contents: write
       actions: read
     env:
+      # Numer aktualizacji i SHA pochodzą z eksportu, niezależnie od numeru zadania pakującego.
+      R1_SOURCE: ${{ inputs.wznow == 'gradle:49000438112' && 'e9105cd7d5d4163746652c9aad0cb89c7dc5a188' || github.sha }}
+      R1_VERSION: ${{ inputs.wznow == 'gradle:49000438112' && '197' || github.run_number }}
       ANDROID_IMAGE: unityci/editor@sha256:80a6e7bbb82f7fbc9048c9a09c5acf15e9b32971d033c1efc0c934a3f0bfc3fd
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -1339,24 +1346,17 @@ jobs:
         sparse-checkout: unity-tools/claude
     - name: Miejsce na SDK i eksport Android
       run: |
-        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME/ndk" "$ANDROID_HOME/system-images" /usr/local/share/boost
+        sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME/ndk" "$ANDROID_HOME/system-images" /usr/local/share/boost
         df -h /
-    - name: Odczytaj konkretny eksport z zadania Unity
-      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+    - name: Python 3.12 do kontroli APK
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
       with:
-        artifact-ids: ${{ needs.android-apk.outputs.eksport }}
-        merge-multiple: true
-        path: ${{ runner.temp }}/r1-gradle
-    - name: Sprawdź sumę oraz SHA eksportu
-      env:
-        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
-      run: bash unity-tools/claude/gradle/eksport_r1.sh restore
-    - name: Zbuduj release na osobnej maszynie bez uruchamiania edytora Unity
-      timeout-minutes: 175
-      run: bash unity-tools/claude/gradle/zbuduj_r1.sh
+        python-version: '3.12'
     - name: Narzedzie kontroli serializacji gotowego APK miasta
       run: |
-        python3 -m pip install --disable-pip-version-check UnityPy==1.25.4
+        python3 -m pip install --disable-pip-version-check pip==25.3
+        python3 -m pip install --disable-pip-version-check tpk_ar==0.2.4 UnityPy==1.25.4
+        python3 -c 'import UnityPy, tpk_ar; print("UnityPy", UnityPy.__version__, "tpk_ar", tpk_ar.__version__)'
         UDT_ZIP="$RUNNER_TEMP/UnityDataTool-linux-x64.zip"
         UDT_DIR="$RUNNER_TEMP/unity-data-tool-v2.4.0"
         curl --fail --location --retry 3 \
@@ -1369,11 +1369,49 @@ jobs:
         chmod +x "$UDT_DIR/UnityDataTool"
         echo "UNITY_DATA_TOOL=$UDT_DIR/UnityDataTool" >> "$GITHUB_ENV"
         "$UDT_DIR/UnityDataTool" --version
+    - name: Odczytaj konkretny eksport z zadania Unity
+      if: inputs.wznow != 'gradle:49000438112'
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        artifact-ids: ${{ needs.android-apk.outputs.eksport }}
+        merge-multiple: true
+        path: ${{ runner.temp }}/r1-gradle
+    - name: Pobierz i zweryfikuj zaszyfrowany eksport R1 z przebiegu 197
+      if: inputs.wznow == 'gradle:49000438112'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16629709229/zip" > r1-export.zip
+        echo '3835b0ef03508c5f3e300e4d420021b0c4a61036a7a03788c0724964a6e60a25  r1-export.zip' | sha256sum -c -
+        unzip -q r1-export.zip -d r1-gradle
+        rm r1-export.zip
+    - name: Sprawdź sumę oraz SHA eksportu
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: GITHUB_SHA="$R1_SOURCE" GITHUB_RUN_NUMBER="$R1_VERSION" bash unity-tools/claude/gradle/eksport_r1.sh restore
+    - name: Zbuduj release na osobnej maszynie bez uruchamiania edytora Unity
+      timeout-minutes: 175
+      run: bash unity-tools/claude/gradle/zbuduj_r1.sh
     - name: Podpisz i sprawdź pakiet, numer aktualizacji, certyfikat i dane morza
       env:
         KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
         KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
-      run: bash unity-tools/claude/gradle/podpisz_r1.sh
+      run: |
+        set -euo pipefail
+        GITHUB_SHA="$R1_SOURCE" GITHUB_RUN_NUMBER="$R1_VERSION" bash unity-tools/claude/gradle/podpisz_r1.sh
+        grep -E '^Verified using|^Signer #1 certificate SHA-256 digest:' "$RUNNER_TEMP/r1-signature.txt"
+        grep '^package:' "$RUNNER_TEMP/r1-badging.txt"
+        cat "$RUNNER_TEMP/r1-sea.json"
+    - name: Zachowaj podpisany APK także w Actions
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: r1-apk-${{ env.R1_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: build/Android/dostawa/*.apk
+        compression-level: 0
+        retention-days: 7
+        if-no-files-found: error
     - name: Udostępnij jeden sprawdzony APK R1
       env:
         GH_TOKEN: ${{ github.token }}
@@ -1383,7 +1421,7 @@ jobs:
         if compgen -G 'build/Android/dostawa/*.txt' >/dev/null; then
           gh release upload claude-region-preview build/Android/dostawa/*.txt --repo "$GITHUB_REPOSITORY" --clobber
         fi
-        expected="braxhorn-miastogl-${GITHUB_SHA:0:7}.apk"
+        expected="braxhorn-miastogl-${R1_SOURCE:0:7}.apk"
         bytes=$(stat -c %s "build/Android/dostawa/$expected")
         gh release view claude-region-preview --repo "$GITHUB_REPOSITORY" --json assets | jq -e --arg n "$expected" --argjson b "$bytes" 'any(.assets[]; .name == $n and .size == $b and .state == "uploaded")'
 
