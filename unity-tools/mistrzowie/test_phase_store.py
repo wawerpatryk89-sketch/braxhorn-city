@@ -94,6 +94,56 @@ esac
                     following = runner('following')
                     run(following, 'restore')
                     self.assertEqual((following/scene).read_text(), 'new shadows')
+                    # Exercise the exact checkpoint migration in a sandbox with matching test digests.
+                    import hashlib
+                    import gzip
+                    import re
+                    script = SCRIPT.read_text().replace(
+                        '33d88084bcc5886d0d93f85ea70284b90a8c6a96', 'e' * 40).replace(
+                        '52740aba1b704a1e8ca283a3a5177a6fffe429b50c4a10774975b7979a67828c', 'd' * 64)
+                    for key in ('import', 'gracz', '2a'):
+                        f = next((root/'release').glob('*-' + key + '.sha256'))
+                        checksum = hashlib.sha256(f.read_bytes()).hexdigest()
+                        script, changes = re.subn(key + r'\) expected=[0-9a-f]{64}', key + ') expected=' + checksum, script)
+                        self.assertEqual(changes, 1)
+                    fix = root/'migration.sh'
+                    fix.write_text(script)
+                    def migration(name, bad=False):
+                        work = root/('temp-' + name)
+                        work.mkdir()
+                        shutil.copy(root/'state/mm-part1-digest', work)
+                        config = dict(env, GITHUB_SHA='a'*40, MM_RESTORE_113='true',
+                                      GITHUB_OUTPUT=str(work/'outputs'), RUNNER_TEMP=str(work))
+                        proj = runner(name)
+                        def call(mode, ok=True):
+                            result = subprocess.run(['bash', str(fix), mode], cwd=proj.parent,
+                                env=config, capture_output=True, text=True)
+                            self.assertEqual(result.returncode == 0, ok, result.stderr)
+                        call('restore', not bad)
+                        return proj, call
+                    new, call = migration('new')
+                    self.assertEqual((new/scene).read_text(), 'new shadows')
+                    grass = new/'mistrzowie-grass-progress'
+                    grass.mkdir()
+                    for number in (1, 2):
+                        (grass/f'{number:09}.bin').write_bytes(gzip.compress(bytes([number])))
+                        call('grass-save')
+                    call('grass-save')
+                    self.assertEqual(len(list((root/'release').glob('*-grass-*.enc'))), 2)
+                    again, _ = migration('newer')
+                    restored = again/'mistrzowie-grass-progress'/'000000002.bin'
+                    self.assertEqual(gzip.decompress(restored.read_bytes()), b'\x02')
+                    bad = next((root/'release').glob('*-grass-000000002-*.enc'))
+                    bad.write_bytes(b'truncated')
+                    migration('corrupt', True)
+                    manifest = next((root/'release').glob('*-2a.sha256'))
+                    data = manifest.read_bytes()
+                    manifest.write_bytes(data + b'\n')
+                    migration('wrong-manifest', True)
+                    manifest.write_bytes(data)
+                    manifest.rename(manifest.with_suffix('.missing'))
+                    migration('missing-2a', True)
+                    manifest.with_suffix('.missing').rename(manifest)
                     env['GITHUB_SHA'] = old_sha
                     env['RUNNER_TEMP'] = str(root/'state')
             other = runner('second')

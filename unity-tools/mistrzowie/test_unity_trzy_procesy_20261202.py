@@ -58,12 +58,12 @@ class Workflow(unittest.TestCase):
                  "Zapisz zbudowany świat", "Save Champions import memory"]
         pos = [WF.index("name: " + n) for n in order]
         self.assertEqual(pos, sorted(pos))
-        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 8)  # + player, shadows, grass, photos, updates
+        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 9)  # + player, shadows, grass, photos, updates
 
     def test_the_unity_steps_are_the_same_unity(self):
         steps = [step(IMPORT), step(CZESC1), step(CZESC2), step(CIENIE), step(TRAWA)]
         for stage, s in zip((IMPORT, CZESC1, CZESC2, CIENIE, TRAWA), steps):
-            limit = "36g" if stage == CIENIE else "22g"
+            limit = "36g" if stage in (CIENIE, TRAWA, CZESC2) else "22g"
             for t in ("projectPath: unity-city", "unityVersion: ${{ steps.preflight.outputs.unity }}",
                       "customImage: ${{ steps.preflight.outputs.androidImage }}", "targetPlatform: Android",
                       f"dockerMemoryLimit: {limit}", "UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}",

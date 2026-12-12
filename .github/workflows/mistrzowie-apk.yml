@@ -702,7 +702,8 @@ jobs:
           if [[ "$mode" == save && -f "$project/mistrzowie-swiat-gotowy.txt" ]]; then
             name="$name-full"
           elif [[ "$mode" == restore ]]; then
-            assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' || true)
+            rid=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)
+            assets=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" --jq '.[].name')
             if grep -Fxq "$name-full.sha256" <<< "$assets"; then name="$name-full"; fi
           fi""").replace(cleanup, '    # keep previous known-good parts and the part-1 manifest')
           # (a partial world whose archive has no ProjectSettings: find's error ended the restore under pipefail)
@@ -739,7 +740,7 @@ jobs:
           fi
           # Archives from earlier runs may also contain their temporary Editor edits
           # (e.g. the no-vehicles experiment in #106). Only source-controlled scripts win.
-          for f in Build Explorer Trawa3DBuild Postep Zasoby; do
+          for f in Build Explorer Trawa3DBuild Trawa3DMaska TeksturyGlb Postep Zasoby; do
             p="unity-city/Assets/Editor/Mistrzowie/BraxChampions$f.cs"
             git show "$SOURCE_SHA:$p" > "$p"
           done
@@ -919,10 +920,10 @@ jobs:
           set -euo pipefail
           file=unity-tools/mistrzowie/ci_czesc2.patch
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ci_czesc2.patch"
-          (cd "$RUNNER_TEMP" && echo 'a23d803b7b1780ca370ca8822f155192c1c532ace1dc74c75d630480e5cedfeb  ci_czesc2.patch' | sha256sum -c -)
+          (cd "$RUNNER_TEMP" && echo '8764ebaab1613f5df047c75050e60d4def83ae7550382611a0c737d35dc35ad1  ci_czesc2.patch' | sha256sum -c -)
           git apply --check "$RUNNER_TEMP/ci_czesc2.patch"
           git apply "$RUNNER_TEMP/ci_czesc2.patch"
-          sha256sum unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Zasoby}.cs > "$RUNNER_TEMP/mm-editor.sha256"
+          sha256sum unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Trawa3DMaska,TeksturyGlb,Zasoby}.cs > "$RUNNER_TEMP/mm-editor.sha256"
           python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
           echo 'BRAX_PART2_PATCH_OK gracz, cienie, trawa, obszary'
       - &mm_termin
@@ -939,6 +940,7 @@ jobs:
           # The Android export for a completed city needs its own fresh runner and disk.
           if [ '${{ steps.world_restore.outputs.czesc1_gotowa }}' = true ]; then
             RESZTA_MIN=360
+            ZAPISY_MIN=75
           fi
           # #79: restore succeeded but redundant standalone import consumed 155 minutes.
           # For the exact recovered world, reserve 20 minutes for delivery/cleanup.
@@ -981,12 +983,15 @@ jobs:
           set -euo pipefail
           file=unity-tools/mistrzowie/ci_phase_store.sh
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/mm-phases.sh"
-          (cd "$RUNNER_TEMP" && echo "6b5769a34d43b8be000212c6201c36c0c114789b2f4165db72b07fad6ee8f838  mm-phases.sh" | sha256sum -c -)
+          (cd "$RUNNER_TEMP" && echo "221fb3e9f0ec4e2b47cd09c04c7a63cf8d53af79bf13f837f6b71d80b502f8b2  mm-phases.sh" | sha256sum -c -)
           test "$(cat unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt)" = "$SOURCE_SHA"
-          bash "$RUNNER_TEMP/mm-phases.sh" restore
+          MM_RESTORE_113=true bash "$RUNNER_TEMP/mm-phases.sh" restore
+          grep -Fxq '2a=true' "$GITHUB_OUTPUT"
+          # Bind the scan to the exact restored source, editor patch and scene bytes.
+          sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity "$RUNNER_TEMP/ci_czesc2.patch" | cut -d' ' -f1 | sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
           if ! sha256sum -c "$RUNNER_TEMP/mm-editor.sha256"; then
-            # A legacy delta may carry editor files. Rebuild just these five runner copies from the pinned game.
-            git restore --source=HEAD --worktree -- unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Zasoby}.cs
+            # A legacy delta may carry editor files. Rebuild only these runner copies from the pinned game.
+            git restore --source=HEAD --worktree -- unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Trawa3DMaska,TeksturyGlb,Zasoby}.cs
             git apply "$RUNNER_TEMP/ci_czesc2.patch"
             sha256sum -c "$RUNNER_TEMP/mm-editor.sha256"
           fi
@@ -1299,16 +1304,34 @@ jobs:
         run: |
           koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2B: $m min do końca kroków Unity"
+      - name: Zarezerwuj dodatkowy swap na trawę i końcowy podział
+        id: swap_2bc
+        if: ${{ success() && steps.phases.outcome == 'success' && steps.world_restore.outputs.restored != 'true' }}
+        run: |
+          set -euo pipefail
+          test -s unity-city/mistrzowie-2a.json
+          test -s unity-city/mistrzowie-grass-key.txt
+          gib=$((1024*1024*1024))
+          extra=$(( $(df --output=avail -B1 / | tail -1) / gib - 20 ))
+          if (( extra > 12 )); then extra=12; fi
+          if (( extra > 0 )); then
+            path=/swapfile-mistrzowie-2bc
+            sudo install -m 600 /dev/null "$path"
+            sudo fallocate -l "${extra}G" "$path"
+            sudo mkswap "$path"
+            sudo swapon -p 4 "$path"
+          fi
+          swapon --show; free -h; df -h /
       - name: Unity 6 - część 2B - trawa 3D i ponowny zapis sceny
         id: unity_build_2b
         if: ${{ success() && steps.phases.outputs['2b'] != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         timeout-minutes: ${{ fromJSON(steps.czas_2b.outputs.min) }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
-        env:
+        env: &mm_grass_env
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
+        with: &mm_grass_args
           projectPath: unity-city
           unityVersion: ${{ steps.preflight.outputs.unity }}
           customImage: ${{ steps.preflight.outputs.androidImage }}
@@ -1317,8 +1340,52 @@ jobs:
           androidExportType: androidPackage
           versioning: None
           allowDirtyBuild: true
-          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa
-          dockerMemoryLimit: 22g
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.phases.outcome == 'success' && '-braxGrassBatches' || '' }}
+          dockerMemoryLimit: 36g
+      - &mm_grass_store
+        name: Wyślij zamkniętą partię poza maszynę i sprawdź czas
+        if: ${{ always() && !cancelled() && steps.czas_2b.outcome == 'success' && steps.phases.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+          end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+          minutes=$(( (end - $(date +%s)) / 60 ))
+          if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME saved last completed batch"; exit 1; fi
+          echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+          df -h /; free -h
+      - &mm_grass_next
+        name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+        if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.phases.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+        timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env: *mm_grass_env
+        with: *mm_grass_args
+      - *mm_grass_store
+      # Usual path: materials, lawns, four quarters of obstacles, final save.
+      # Additional steps can run only when an earlier batch stopped short under pressure.
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
       - name: Sprawdź zapis fazy 2B
         if: ${{ steps.unity_build_2b.outcome == 'success' }}
         run: |
@@ -1366,7 +1433,15 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2
-          dockerMemoryLimit: 22g
+          dockerMemoryLimit: 36g
+      - name: Oddaj miejsce po zakończeniu procesów 2B i 2C
+        if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' }}
+        run: |
+          path=/swapfile-mistrzowie-2bc
+          if [ -f "$path" ]; then
+            if sudo swapoff "$path"; then sudo rm -- "$path"; else echo "::warning::Swap 2BC still busy"; fi
+          fi
+          df -h /; free -h
       - name: Sprawdź kompletność świata przed archiwizacją
         id: verify_world
         if: ${{ steps.unity_build_2.outcome == 'success' }}
@@ -1430,7 +1505,7 @@ jobs:
         run: |
           # The Unity processes have stopped. Leave the primary swap alone and free
           # only our temporary reserve when the archive would otherwise run out of disk.
-          if [ -f /swapfile-mistrzowie-reserve ] && [ "$(df --output=avail -B1 / | tail -1)" -lt "$((44*1024*1024*1024))" ]; then
+          if [ -f /swapfile-mistrzowie-reserve ] && [ "$(df --output=avail -B1 / | tail -1)" -lt "$((56*1024*1024*1024))" ]; then
             if sudo swapoff /swapfile-mistrzowie-reserve; then sudo rm -- /swapfile-mistrzowie-reserve; fi
           fi
           # 10.12 16:55: a partial world has no mistrzowie-swiat-gotowy.txt - chown on the missing file failed this step
@@ -1635,7 +1710,7 @@ jobs:
           for label,argv in checks:
               print('BRAXHORN_QUALITY_ADVISORY_START '+label,flush=True)
               try:
-                  code=subprocess.run(argv,check=False,timeout=90).returncode
+                  code=subprocess.run(argv,check=False,timeout=210 if label=="champions-source-tests" else 90).returncode
                   status='PASS' if code==0 else 'WARNING'
               except subprocess.TimeoutExpired:
                   code=124

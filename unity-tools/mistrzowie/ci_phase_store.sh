@@ -66,6 +66,26 @@ upload_shadows() {
         echo "BRAX_SHADOW_UPLOADED $index"
     done
 }
+grass=mistrzowie-grass-progress
+if [[ $1 == grass-save ]]; then
+    # Every published object is a full, immutable scan snapshot. Never push a half-written temp file.
+    shopt -s nullglob
+    files=("$grass"/[0-9]*.bin)
+    (( ${#files[@]} )) || { echo 'BRAX_GRASS no completed batch'; exit 1; }
+    file=${files[-1]}
+    idx=${file##*/}; idx=${idx%.bin}
+    [[ $idx =~ ^[0-9]{9}$ && -s $file ]]
+    if [[ -e $state/grass-$idx.sent ]]; then exit 0; fi
+    openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -in "$file" -out "$state/grass.enc"
+    digest=$(sha256sum "$state/grass.enc" | cut -d' ' -f1)
+    asset="$stem-grass-$idx-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$digest.enc"
+    mv "$state/grass.enc" "$state/$asset"
+    gh release upload "$tag" "${repo[@]}" "$state/$asset"
+    touch "$state/grass-$idx.sent"
+    rm "$state/$asset"
+    echo "BRAX_GRASS_UPLOADED $idx"
+    exit 0
+fi
 if [[ $1 == watch ]]; then
     while [[ ! -e "$state/shadow-stop" ]]; do upload_shadows; sleep 15; done
     upload_shadows
@@ -86,13 +106,33 @@ if [[ $1 == restore ]]; then
        grep -Fxq "$previous-gracz.sha256" "$state/assets"; then
         player_stem=$previous
     fi
+    prefix_2a=$stem
+    if [[ ${MM_RESTORE_113:-false} == true ]]; then
+        [[ $SOURCE_SHA == 988aff0c67a3bf4872e35e001aa17973f4a71701 ]]
+        [[ $base == 52740aba1b704a1e8ca283a3a5177a6fffe429b50c4a10774975b7979a67828c ]]
+        player_stem=$previous
+        prefix_2a="mm-phase-33d88084bcc5886d0d93f85ea70284b90a8c6a96-$base"
+        # Verify existence of the complete chain before extracting even the import.
+        for required in "$previous-import" "$previous-gracz" "$prefix_2a-2a"; do
+            grep -Fxq "$required.sha256" "$state/assets" || { echo "BRAX_113_MISSING $required"; exit 1; }
+        done
+    fi
     for phase in "${phases[@]}"; do
         prefix="$stem-$phase"
         if [[ $phase == import || $phase == gracz ]]; then prefix="$player_stem-$phase"; fi
+        if [[ $phase == 2a ]]; then prefix="$prefix_2a-2a"; fi
         manifest="$prefix.sha256"
         grep -Fxq "$manifest" "$state/assets" || break
         gh release download "$tag" "${repo[@]}" -p "$manifest" -D "$state"
         test -s "$state/$manifest"
+        if [[ ${MM_RESTORE_113:-false} == true && $phase != 2b ]]; then
+            case "$phase" in
+                import) expected=84d29af31f8007e446761801db11e315eca988d28aa0681ca08ea86e5354b5bd ;;
+                gracz) expected=f03314b1988ed8bf8280ccf5615011db632cdabcfcf80bc9be59b95062da9bef ;;
+                2a) expected=1f4cf7ad42e7e89a55b2a16ecc9809b10a3d075081fc381a168c2c53dd2ac8b1 ;;
+            esac
+            echo "$expected  $state/$manifest" | sha256sum -c -
+        fi
         # Local disposable checkout only. A failed stream aborts this job before Unity.
         if [[ $phase == import ]]; then
             sudo rm -rf Library
@@ -107,7 +147,26 @@ if [[ $1 == restore ]]; then
         echo "$phase=true" >> "$GITHUB_OUTPUT"
         echo "BRAX_PHASE_RESTORED $phase"
     done
-    if grep -Fxq "$player_stem-gracz.sha256" "$state/assets" && ! grep -Fxq "$stem-2a.sha256" "$state/assets"; then
+    if [[ ${MM_RESTORE_113:-false} == true ]]; then
+        grep -Fxq '2a=true' "$GITHUB_OUTPUT"
+        echo 'BRAX_113_CHAIN_VERIFIED import gracz 2a'
+    fi
+    if [[ -s $GITHUB_OUTPUT ]] && grep -Fxq '2a=true' "$GITHUB_OUTPUT" && ! grep -Fxq '2b=true' "$GITHUB_OUTPUT"; then
+        asset=$(awk -v p="$stem-grass-" 'index($0,p)==1' "$state/assets" | sort | tail -1)
+        if [[ -n $asset ]]; then
+            [[ $asset =~ ^${stem}-grass-([0-9]{9})-[0-9]+-[0-9]+-([0-9a-f]{64})\.enc$ ]]
+            idx=${BASH_REMATCH[1]}; digest=${BASH_REMATCH[2]}
+            gh release download "$tag" "${repo[@]}" -p "$asset" -D "$state"
+            echo "$digest  $state/$asset" | sha256sum -c -
+            mkdir -p "$grass"
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KLUCZ -in "$state/$asset" -out "$grass/$idx.tmp"
+            gzip -t "$grass/$idx.tmp"
+            mv "$grass/$idx.tmp" "$grass/$idx.bin"
+            touch "$state/grass-$idx.sent"
+            echo "BRAX_GRASS_RESTORED $idx"
+        fi
+    fi
+    if grep -Fxq "$player_stem-gracz.sha256" "$state/assets" && ! grep -Fxq "$prefix_2a-2a.sha256" "$state/assets"; then
         asset=$(awk -v prefix="$stem-shadow-" 'index($0,prefix)==1' "$state/assets" | sort | tail -1)
         if [[ -n $asset ]]; then
             [[ $asset =~ ^[a-z0-9-]+-([0-9a-f]{64})\.enc$ ]]

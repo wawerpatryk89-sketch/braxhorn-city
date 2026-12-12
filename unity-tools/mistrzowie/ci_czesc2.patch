@@ -1,5 +1,5 @@
 diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
-index b3eacb7..d081cfd 100644
+index b3eacb7..8db1c95 100644
 --- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
 +++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs
 @@ -145,4 +145,28 @@ public static class BraxChampionsBuild
@@ -31,7 +31,7 @@ index b3eacb7..d081cfd 100644
 +
      static void BuildInternal(bool apk,bool validationOnly=false,bool skipWalkChecks=false)
      {
-@@ -198,4 +222,28 @@ public static class BraxChampionsBuild
+@@ -198,4 +222,33 @@ public static class BraxChampionsBuild
              }
              Scene scene;
 +            if (czesc == 2 && !Gracz2A)
@@ -50,6 +50,11 @@ index b3eacb7..d081cfd 100644
 +                    scene = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
 +                    Physics.SyncTransforms();
 +                    BraxChampionsExplorer.FinishGrass(scene);
++                    if (BraxChampionsTrawa3DBuild.Paused)
++                    {
++                        report.status = "GRASS_BATCH_SAVED";
++                        return;
++                    }
 +                    SaveStep(report, ReportB);
 +                    return;
 +                }
@@ -60,14 +65,14 @@ index b3eacb7..d081cfd 100644
 +            {
              if(czesc==2&&!kontynuuj1)
              {
-@@ -302,4 +350,6 @@ public static class BraxChampionsBuild
+@@ -302,4 +355,6 @@ public static class BraxChampionsBuild
              BraxChampionsExplorer.Generate(report.sourceCommit);
              report.playerCharacter=BraxChampionsExplorer.Bohater;
 +            if (czesc == 2 && Gracz2A) { SaveStep(report, ReportPlayer); return; }
 +            }
              EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
              scene=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
-@@ -324,5 +374,7 @@ public static class BraxChampionsBuild
+@@ -324,7 +379,14 @@ public static class BraxChampionsBuild
              if(apk)
              {
 +                BraxChampionsZasoby.Guard2("kompresja tekstur");
@@ -75,11 +80,30 @@ index b3eacb7..d081cfd 100644
 +                BraxChampionsZasoby.Guard2("podział na obszary");
                  SplitIntoAreas(report);
                  // the world is complete: saved, marked, packed by the workflow even if the APK below fails or runs out of time
++                if (czesc == 2)
++                {
++                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
++                    BraxChampionsZasoby.Zwolnij("po podziale przed PBR", true);
++                }
+                 VerifyGeneratedPbr();
+                 BraxChampionsEtapy.SwiatGotowy(report.sourceCommit);
+@@ -408,4 +470,5 @@ public static class BraxChampionsBuild
+         {
+             var rows = new List<string>();
++            int checkedMaterials = 0;
+             foreach (string path in Directory.GetFiles(region, "*.mat", SearchOption.AllDirectories))
+             {
+@@ -429,4 +492,5 @@ public static class BraxChampionsBuild
+                         rows.Add(string.Join("\t", asset, slot, map));
+                 }
++                if ((++checkedMaterials & 511) == 0) BraxChampionsZasoby.Zwolnij("PBR " + checkedMaterials, true);
+             }
+             if (rows.Count == 0) throw new IOException("Empty generated PBR material inventory");
 diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
-index ee1622b..be49063 100644
+index ee1622b..1d6125c 100644
 --- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
 +++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsExplorer.cs
-@@ -114,14 +114,43 @@ public static class BraxChampionsExplorer
+@@ -114,14 +114,45 @@ public static class BraxChampionsExplorer
          // owner 8.12 20:18 ("Alkochol ... ma być ten mój prawdziwy"): where his bottles stand, in the build's log
          BraxChampionsFoundation.Optional("alkohol właściciela: podsumowanie", BraxChampionsAlkohol.Podsumuj);
 +        if (!BraxChampionsBuild.Gracz2A)
@@ -119,6 +143,8 @@ index ee1622b..be49063 100644
 +            throw new InvalidOperationException("BRAX_2B invalid or already processed scene");
 +        BraxChampionsZasoby.Guard2("start trawy");
 +        BraxChampionsTrawa3DBuild.Generate(scene, rig);
++        if (BraxChampionsTrawa3DBuild.Paused) return;
++        if (All<BraxChampionsTrawa3D>(scene).Length != 1) throw new InvalidOperationException("BRAX_2B missing 3D grass");
 +        Physics.SyncTransforms(); Validate(scene);
 +        BraxChampionsZasoby.Guard2("zapis 2B");
 +        AssetDatabase.SaveAssets();
@@ -127,7 +153,7 @@ index ee1622b..be49063 100644
 +
      // Owner 12.11 12:21 / 12:55 (photo: Brax "sits" under the ceiling of a flat, "siedziałem na suficie"): the interior kit
      // writes a seat's height (BraxSeat.surfaceY, a world height) when the piece is built - before the building's root is
-@@ -291,4 +320,35 @@ public static class BraxChampionsExplorer
+@@ -291,4 +322,35 @@ public static class BraxChampionsExplorer
      // length of this test only). Flat ground and paint (under 0.5 m high) take shadows but do not cast; blended glass
      // neither. The graphics modes decide the rest as in R1 (BraxGrafika: ŚREDNIA hard shadows to 35 m, WYSOKA soft further).
 +    // The release archive binds the scene and workflow. Check the traversal order as well:
@@ -163,7 +189,7 @@ index ee1622b..be49063 100644
 +
      public const string ShadowShader = "Braxhorn/ChampionsPBR";
      static void SunShadows(Scene scene)
-@@ -300,45 +360,217 @@ public static class BraxChampionsExplorer
+@@ -300,45 +362,217 @@ public static class BraxChampionsExplorer
              return;
          }
 +        // Avoid retaining cooked collision data on shared meshes after temporary collider
@@ -427,14 +453,183 @@ index b9ef5c7..5c9a9dc 100644
              bool malo = (dost >= 0 && dost < MinPamiecKb) || (swapAll > 0 && swap >= 0 && swap < MinSwapKb);
              return malo;
 diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
-index 152bf32..a28ab1b 100644
+index 152bf32..10ffa4d 100644
 --- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
 +++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
-@@ -78,29 +78,37 @@ public static class BraxChampionsTrawa3DBuild
-         var maska = new BraxChampionsTrawa3DMaska(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z, Kawalek, Przeszkody);
-         int unreadable = 0;
+@@ -35,4 +35,102 @@ public static class BraxChampionsTrawa3DBuild
+     }
+
++    public static bool Paused { get; private set; }
++    const string FolderCI = "mistrzowie-grass-progress";
++
++    // Equality of asset references without decompressing every ASTC map on the headless Editor.
++    static bool SamePhoto(Material mat, Texture photo)
++    {
++        if (!photo || !mat.HasProperty("_MainTex")) return false;
++        if (!mat.isVariant)
++        {
++            using var so = new SerializedObject(mat);
++            var slots = so.FindProperty("m_SavedProperties.m_TexEnvs");
++            if (slots != null && slots.isArray)
++            for (int i = 0; i < slots.arraySize; i++)
++            {
++                var entry = slots.GetArrayElementAtIndex(i);
++                if (entry.FindPropertyRelative("first")?.stringValue != "_MainTex") continue;
++                var field = entry.FindPropertyRelative("second.m_Texture");
++                if (field != null && field.propertyType == SerializedPropertyType.ObjectReference)
++                    return field.objectReferenceInstanceIDValue == photo.GetInstanceID();
++            }
++        }
++        return mat.GetTexture("_MainTex") == photo;
++    }
++
++    // The fixed 2A scene, ordered renderer list and shader slots are the identity of this scan.
++    // No Unity instance IDs cross process boundaries.
++    sealed class Scan
++    {
++        public bool enabled = Application.isBatchMode && Environment.GetCommandLineArgs().Contains("-braxGrassBatches");
++        public readonly Dictionary<int, List<int>> lawns = new Dictionary<int, List<int>>();
++        public int step, cursor, serial, unreadable, obstacles;
++        public BraxChampionsTrawa3DMaska mask;
++        string key;
++        int total;
++
++        public Scan(int count)
++        {
++            if (!enabled) return;
++            total = count;
++            key = File.ReadAllText("mistrzowie-grass-key.txt").Trim();
++            Directory.CreateDirectory(FolderCI);
++            string latest = Directory.GetFiles(FolderCI, "?????????.bin").OrderBy(x => x, StringComparer.Ordinal).LastOrDefault();
++            if (latest == null) return;
++            using var r = new BinaryReader(new System.IO.Compression.GZipStream(File.OpenRead(latest), System.IO.Compression.CompressionMode.Decompress));
++            if (r.ReadString() != "MMG1" || r.ReadString() != key || r.ReadInt32() != total)
++                throw new InvalidDataException("BRAX_GRASS incompatible scene");
++            serial = r.ReadInt32(); step = r.ReadInt32(); cursor = r.ReadInt32();
++            unreadable = r.ReadInt32(); obstacles = r.ReadInt32();
++            int size = r.ReadInt32();
++            if (serial.ToString("D9") != Path.GetFileNameWithoutExtension(latest) || step < 0 || step > 3 ||
++                size < 0 || size > total || cursor < 0 || cursor > (step == 1 ? size : total))
++                throw new InvalidDataException("BRAX_GRASS invalid cursor");
++            for (int i = 0; i < size; i++)
++            {
++                int index = r.ReadInt32(), slots = r.ReadInt32();
++                if (index < 0 || index >= total || slots < 1 || slots > 65536) throw new InvalidDataException("BRAX_GRASS invalid renderer");
++                var list = new List<int>();
++                for (int j = 0; j < slots; j++) list.Add(r.ReadInt32());
++                lawns.Add(index, list);
++            }
++            if (step != 0)
++            {
++                mask = new BraxChampionsTrawa3DMaska(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), Kawalek, Przeszkody);
++                mask.ReadProgress(r);
++            }
++            if (r.ReadString() != "END" || r.BaseStream.ReadByte() != -1) throw new InvalidDataException("BRAX_GRASS truncated");
++            Debug.Log($"BRAX_GRASS_RESUME serial={serial} step={step} cursor={cursor}");
++        }
++
++        public Bounds bounds;
++        public void Save(int phase, int next, bool pause)
++        {
++            if (!enabled) return;
++            string name = Path.Combine(FolderCI, (++serial).ToString("D9") + ".bin");
++            using (var w = new BinaryWriter(new System.IO.Compression.GZipStream(File.Create(name + ".tmp"), System.IO.Compression.CompressionLevel.Fastest)))
++            {
++                w.Write("MMG1"); w.Write(key); w.Write(total); w.Write(serial); w.Write(phase); w.Write(next);
++                w.Write(unreadable); w.Write(obstacles); w.Write(lawns.Count);
++                foreach (var pair in lawns.OrderBy(x => x.Key))
++                {
++                    w.Write(pair.Key); w.Write(pair.Value.Count);
++                    foreach (int slot in pair.Value) w.Write(slot);
++                }
++                if (phase != 0)
++                {
++                    w.Write(bounds.min.x); w.Write(bounds.min.z); w.Write(bounds.max.x); w.Write(bounds.max.z);
++                    mask.WriteProgress(w);
++                }
++                w.Write("END");
++            }
++            File.Move(name + ".tmp", name);
++            foreach (var f in Directory.GetFiles(FolderCI, "?????????.bin").OrderByDescending(x => x, StringComparer.Ordinal).Skip(3))
++                File.Delete(f);
++            Debug.Log($"BRAX_GRASS_SAVE serial={serial} step={phase} cursor={next} pause={pause}");
++            Paused = pause;
++        }
++    }
++
+     // a lawn: the lawn shader (not its blade mode), or any material painted with the same grass photo
+     static bool Trawnik(Material m, Texture zdjecie)
+@@ -40,5 +138,5 @@ public static class BraxChampionsTrawa3DBuild
+         if (!m) return false;
+         if (m.shader && m.shader.name == "Braxhorn/ChampionsGrass") return !m.HasProperty("_Blade") || m.GetFloat("_Blade") < .5f;
+-        if (zdjecie && m.HasProperty("_MainTex") && m.GetTexture("_MainTex") == zdjecie) return true;
++        if (SamePhoto(m, zdjecie)) return true;
+         string n = m.name;
+         return n.EndsWith("willa_trawnik", StringComparison.Ordinal) || n.EndsWith("prom_planter_lawn", StringComparison.Ordinal) ||
+@@ -60,91 +158,158 @@ public static class BraxChampionsTrawa3DBuild
+         // 1. every lawn surface (upward triangles of lawn materials) and its extent
+         var renderers = All<MeshRenderer>(scene).Where(r => r.enabled && r.gameObject.activeInHierarchy && r.shadowCastingMode != ShadowCastingMode.ShadowsOnly).ToList();
+-        var lawnMats = new SortedDictionary<string, int>(); var suspects = new SortedSet<string>();
+-        var lawnR = new List<MeshRenderer>(); var bounds = new Bounds(); bool any = false;
+-        foreach (var r in renderers)
++        Paused = false;
++        var scan = new Scan(renderers.Count);
++        var lawnMats = new SortedDictionary<string, int>();
++        if (scan.step == 0)
+         {
+-            var mats = r.sharedMaterials; bool lawn = false;
+-            foreach (var m in mats)
++            var cache = new Dictionary<Material, bool>(); var materials = new List<Material>();
++            for (int ri = scan.cursor; ri < renderers.Count; ri++)
+             {
+-                if (Trawnik(m, zdjecie)) { lawn = true; lawnMats[m.name] = lawnMats.TryGetValue(m.name, out int c) ? c + 1 : 1; }
+-                else if (m && (m.name.IndexOf("lawn", StringComparison.OrdinalIgnoreCase) >= 0 || m.name.IndexOf("trawn", StringComparison.OrdinalIgnoreCase) >= 0 ||
+-                               m.name.IndexOf("grass", StringComparison.OrdinalIgnoreCase) >= 0)) suspects.Add(m.name + " (" + (m.shader ? m.shader.name : "-") + ")");
++                renderers[ri].GetSharedMaterials(materials);
++                for (int slot = 0; slot < materials.Count; slot++)
++                {
++                    var material = materials[slot];
++                    if (!material) continue;
++                    if (!cache.TryGetValue(material, out bool lawn)) cache.Add(material, lawn = Trawnik(material, zdjecie));
++                    if (!lawn) continue;
++                    if (!scan.lawns.TryGetValue(ri, out var list)) scan.lawns.Add(ri, list = new List<int>());
++                    list.Add(slot);
++                    lawnMats[material.name] = lawnMats.TryGetValue(material.name, out int c) ? c + 1 : 1;
++                }
++                if (scan.enabled && ((ri + 1) & 4095) == 0)
++                {
++                    bool pressure = BraxChampionsPostep.MaloPamieci(out _, true);
++                    if (pressure || ((ri + 1) & 65535) == 0) scan.Save(0, ri + 1, pressure);
++                    if (pressure) return;
++                }
+             }
+-            if (!lawn) continue;
+-            lawnR.Add(r);
+-            if (!any) { bounds = r.bounds; any = true; } else bounds.Encapsulate(r.bounds);
+         }
+-        if (!any) { BraxBuildQuality.Warn("A1_TRAWA_3D_NO_LAWN no lawn surface in the scene"); return; }
+-        var maska = new BraxChampionsTrawa3DMaska(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z, Kawalek, Przeszkody);
+-        int unreadable = 0;
 -        var cache = new Dictionary<Mesh, (Vector3[] v, int[][] t)>();
 -        (Vector3[] v, int[][] t) Siatka(Mesh mesh)
++        var lawnR = scan.lawns.Keys.OrderBy(i => i).Select(i => renderers[i]).ToList();
++        if (lawnR.Count == 0)
+         {
+-            if (cache.TryGetValue(mesh, out var d)) return d;
++            if (scan.enabled) throw new InvalidDataException("BRAX_GRASS missing lawn");
++            BraxBuildQuality.Warn("A1_TRAWA_3D_NO_LAWN no lawn surface in the scene"); return;
++        }
++        var bounds = lawnR[0].bounds;
++        for (int i = 1; i < lawnR.Count; i++) bounds.Encapsulate(lawnR[i].bounds);
++        scan.bounds = bounds;
++        var maska = scan.mask ?? (scan.mask = new BraxChampionsTrawa3DMaska(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z, Kawalek, Przeszkody));
++        if (scan.step == 0)
++        {
++            Debug.Log("BRAX_GRASS_MATERIALS " + string.Join(", ", lawnMats.Keys));
++            scan.Save(1, 0, true);
++            if (Paused) return;
++            scan.step = 1; scan.cursor = 0;
++        }
 +        // Stream a single mesh at a time. Reuse the backing storage, including for repeated
 +        // lawns and obstacles, with the same triangle order, submesh base vertex and fallback.
 +        var v = new List<Vector3>();
@@ -442,9 +637,8 @@ index 152bf32..a28ab1b 100644
 +        int submeshes = 0, scanned = 0;
 +        Mesh last = null;
 +        bool ReadMesh(Mesh mesh)
-         {
--            if (cache.TryGetValue(mesh, out var d)) return d;
-+            if ((++scanned & 2047) == 0) BraxChampionsZasoby.Guard2("trawa " + scanned);
++        {
++            scanned++;
 +            if (mesh == last) return true;
 +            last = null;
              try
@@ -462,51 +656,208 @@ index 152bf32..a28ab1b 100644
 -            catch (Exception) { unreadable++; d = (null, null); }
 -            if (mesh.vertexCount < 60000) cache[mesh] = d;
 -            return d;
-+            catch (Exception) { unreadable++; return false; }
++            catch (Exception) { scan.unreadable++; return false; }
++        }
++        int batchStart = scan.cursor, polled = -1;
++        bool Batch(int step, int current)
++        {
++            if (!scan.enabled || current <= batchStart) return false;
++            bool poll = (scanned != polled && (scanned & 31) == 0) || ((current - batchStart) & 2047) == 0;
++            polled = scanned;
++            bool pressure = poll && BraxChampionsPostep.MaloPamieci(out _, true);
++            if (!pressure && scanned < 512 && current - batchStart < 32768) return false;
++            last = null; v = new List<Vector3>(); t = new List<List<int>>();
++            scanned = 0; batchStart = current;
++            scan.Save(step, current, pressure);
++            GC.Collect(0);
++            return pressure;
          }
-         foreach (var r in lawnR)
+-        foreach (var r in lawnR)
++        if (scan.step == 1)
          {
-             var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
+-            var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
 -            var (v, t) = Siatka(mf.sharedMesh); if (v == null) continue;
-+            if (!ReadMesh(mf.sharedMesh)) continue;
-             var mats = r.sharedMaterials; var m = r.localToWorldMatrix;
+-            var mats = r.sharedMaterials; var m = r.localToWorldMatrix;
 -            for (int s = 0; s < t.Length && s < mats.Length; s++)
-+            for (int s = 0; s < submeshes && s < mats.Length; s++)
++            for (int ri = scan.cursor; ri < lawnR.Count; ri++)
              {
-                 if (!Trawnik(mats[s], zdjecie)) continue;
-                 bool zMaska = mats[s].HasProperty("_SoilMix") && mats[s].GetFloat("_SoilMix") > 0f && mats[s].GetTexture("_Mask");
-                 var tri = t[s];
+-                if (!Trawnik(mats[s], zdjecie)) continue;
+-                bool zMaska = mats[s].HasProperty("_SoilMix") && mats[s].GetFloat("_SoilMix") > 0f && mats[s].GetTexture("_Mask");
+-                var tri = t[s];
 -                for (int i = 0; i + 2 < tri.Length; i += 3)
-+                for (int i = 0; i + 2 < tri.Count; i += 3)
++                if (Batch(1, ri)) return;
++                var r = lawnR[ri];
++                var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
++                if (!ReadMesh(mf.sharedMesh)) continue;
++                var mats = r.sharedMaterials; var m = r.localToWorldMatrix;
++                for (int s = 0; s < submeshes && s < mats.Length; s++)
                  {
-                     Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), b = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
-@@ -123,6 +131,5 @@ public static class BraxChampionsTrawa3DBuild
-             var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
-             var mats = r.sharedMaterials; var m = r.localToWorldMatrix;
+-                    Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), b = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
+-                    var n = Vector3.Cross(b - a, c - a); float len = n.magnitude;
+-                    if (len < 1e-8f || Mathf.Abs(n.y) / len < .95f) continue;          // the lawn's top only
+-                    maska.Trawnik(a, b, c, zMaska);
++                    if (!Trawnik(mats[s], zdjecie)) continue;
++                    bool zMaska = mats[s].HasProperty("_SoilMix") && mats[s].GetFloat("_SoilMix") > 0f && mats[s].GetTexture("_Mask");
++                    var tri = t[s];
++                    for (int i = 0; i + 2 < tri.Count; i += 3)
++                    {
++                        Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), b = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
++                        var n = Vector3.Cross(b - a, c - a); float len = n.magnitude;
++                        if (len < 1e-8f || Mathf.Abs(n.y) / len < .95f) continue;          // the lawn's top only
++                        maska.Trawnik(a, b, c, zMaska);
++                    }
+                 }
+             }
++            if (scan.enabled && maska.komorekTrawnika == 0) throw new InvalidDataException("BRAX_GRASS empty mask");
++            scan.Save(2, 0, true);
++            if (Paused) return;
++            scan.step = 2; scan.cursor = 0;
+         }
+         // 2. everything else standing on a lawn (renderers reaching from the lawn up to Przeszkody over it)
+         var old = new HashSet<GameObject>(All<BraxClaudeTrawa>(scene).Select(c => c.gameObject));
+         var players = All<BraxGymPlayer>(scene).Select(c => c.transform).ToList();      // the player walks through the grass
+-        int obstacleRenderers = 0;
+-        foreach (var r in renderers)
++        if (scan.step == 2)
+         {
+-            var b = r.bounds;
+-            if (b.max.y <= maska.minY + .005f || b.min.y >= maska.maxY + Przeszkody) continue;
+-            if (b.max.x < bounds.min.x || b.min.x > bounds.max.x || b.max.z < bounds.min.z || b.min.z > bounds.max.z) continue;
+-            if (old.Contains(r.gameObject) || players.Any(p => r.transform.IsChildOf(p))) continue;
+-            var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
+-            var mats = r.sharedMaterials; var m = r.localToWorldMatrix;
 -            var (v, t) = Siatka(mf.sharedMesh);
 -            if (v == null)
-+            if (!ReadMesh(mf.sharedMesh))
-             {
-                 // unreadable model: its box, if it stands on the lawn at all
-@@ -134,9 +141,9 @@ public static class BraxChampionsTrawa3DBuild
-             }
-             bool counted = false;
+-            {
+-                // unreadable model: its box, if it stands on the lawn at all
+-                var c = b.center; var e = b.extents;
+-                Vector3 p0 = new Vector3(c.x - e.x, b.min.y, c.z - e.z), p1 = new Vector3(c.x + e.x, b.min.y, c.z - e.z),
+-                        p2 = new Vector3(c.x + e.x, b.max.y, c.z + e.z), p3 = new Vector3(c.x - e.x, b.max.y, c.z + e.z);
+-                maska.Przeszkoda(p0, p1, p2); maska.Przeszkoda(p0, p2, p3); obstacleRenderers++;
+-                continue;
+-            }
+-            bool counted = false;
 -            for (int s = 0; s < t.Length; s++)
-+            for (int s = 0; s < submeshes; s++)
++            batchStart = scan.cursor;
++            int end = scan.enabled ? Math.Min(renderers.Count, scan.cursor + (renderers.Count + 3) / 4) : renderers.Count;
++            for (int ri = scan.cursor; ri < end; ri++)
              {
-                 if (s < mats.Length && Trawnik(mats[s], zdjecie)) continue;           // a lawn is no obstacle to itself
-                 var tri = t[s];
+-                if (s < mats.Length && Trawnik(mats[s], zdjecie)) continue;           // a lawn is no obstacle to itself
+-                var tri = t[s];
 -                for (int i = 0; i + 2 < tri.Length; i += 3)
-+                for (int i = 0; i + 2 < tri.Count; i += 3)
++                if (Batch(2, ri)) return;
++                var r = renderers[ri];
++                var b = r.bounds;
++                if (b.max.y <= maska.minY + .005f || b.min.y >= maska.maxY + Przeszkody) continue;
++                if (b.max.x < bounds.min.x || b.min.x > bounds.max.x || b.max.z < bounds.min.z || b.min.z > bounds.max.z) continue;
++                if (!maska.NearLawn(b.min.x, b.min.z, b.max.x, b.max.z)) continue;
++                if (old.Contains(r.gameObject) || players.Any(p => r.transform.IsChildOf(p))) continue;
++                var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
++                scan.lawns.TryGetValue(ri, out var lawnSlots); var m = r.localToWorldMatrix;
++                if (!ReadMesh(mf.sharedMesh))
++                {
++                    // unreadable model: its box, if it stands on the lawn at all
++                    var c = b.center; var e = b.extents;
++                    Vector3 p0 = new Vector3(c.x - e.x, b.min.y, c.z - e.z), p1 = new Vector3(c.x + e.x, b.min.y, c.z - e.z),
++                            p2 = new Vector3(c.x + e.x, b.max.y, c.z + e.z), p3 = new Vector3(c.x - e.x, b.max.y, c.z + e.z);
++                    maska.Przeszkoda(p0, p1, p2); maska.Przeszkoda(p0, p2, p3); scan.obstacles++;
++                    continue;
++                }
++                bool counted = false;
++                for (int s = 0; s < submeshes; s++)
                  {
-                     Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), bb = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
-@@ -147,4 +154,6 @@ public static class BraxChampionsTrawa3DBuild
-             if (counted) obstacleRenderers++;
+-                    Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), bb = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
+-                    maska.Przeszkoda(a, bb, c);
++                    if (lawnSlots != null && lawnSlots.Contains(s)) continue;           // a lawn is no obstacle to itself
++                    var tri = t[s];
++                    for (int i = 0; i + 2 < tri.Count; i += 3)
++                    {
++                        Vector3 a = m.MultiplyPoint3x4(v[tri[i]]), bb = m.MultiplyPoint3x4(v[tri[i + 1]]), c = m.MultiplyPoint3x4(v[tri[i + 2]]);
++                        maska.Przeszkoda(a, bb, c);
++                    }
++                    counted = true;
+                 }
+-                counted = true;
++                if (counted) scan.obstacles++;
+             }
+-            if (counted) obstacleRenderers++;
++            scan.Save(end == renderers.Count ? 3 : 2, end, true);
++            if (Paused) return;
          }
 +        v = null; t = null; last = null;
 +        BraxChampionsZasoby.Guard2("trawa po przeszkodach");
          // 3. the soil under the trees: the lawn shader's own mask, read the way the shader samples it
          var maskTex = grass.GetTexture("_Mask") as Texture2D; Texture2D gleba = null;
+@@ -165,4 +330,5 @@ public static class BraxChampionsTrawa3DBuild
+         else BraxBuildQuality.Warn("A1_TRAWA_3D_SOIL_MASK unreadable - grass may grow on the soil rings under the trees");
+         maska.Zakoncz();
++        if (scan.enabled && maska.komorekTrawy == 0) throw new InvalidDataException("BRAX_GRASS no cells after filtering");
+
+         // 4. the data, the clump, the material
+@@ -195,8 +361,7 @@ public static class BraxChampionsTrawa3DBuild
+                   " lawnTriangles=" + maska.trojkatyTrawnika + " lawnCells=" + maska.komorekTrawnika + " blocked=" + maska.komorekZablokowanych +
+                   " soil=" + maska.komorekGleby + " edge=" + maska.komorekKrawedzi + " grassCells=" + cells + " grassArea=" + Mathf.RoundToInt(area) +
+-                  " units2 obstacleRenderers=" + obstacleRenderers + " obstacleTriangles=" + maska.trojkatyPrzeszkod + " unreadable=" + unreadable +
++                  " units2 obstacleRenderers=" + scan.obstacles + " obstacleTriangles=" + maska.trojkatyPrzeszkod + " unreadable=" + scan.unreadable +
+                   " patches=" + latki + " full=" + pelne + " partial=" + czesciowe + " bytes=" + dane.bity.Length +
+                   " card=" + info.plants + " plants replacedOldBlades=" + oldObjects + " (" + oldTufts + " tufts)");
+-        if (suspects.Count > 0) Debug.Log("A1_TRAWA_3D_NOT_LAWN (named like a lawn, not grown): " + string.Join(", ", suspects));
+         if (cells == 0) BraxBuildQuality.Warn("A1_TRAWA_3D_EMPTY no lawn cell left for the grass");
+         if (gleba) UnityEngine.Object.DestroyImmediate(gleba);
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DMaska.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DMaska.cs
+index 2cc7b0f..551e9c9 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DMaska.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DMaska.cs
+@@ -55,4 +55,49 @@ public sealed class BraxChampionsTrawa3DMaska
+     }
+
++    // Save the unfiltered rows, including exact float heights. Soil and edge tests run once, after the last obstacle.
++    public void WriteProgress(System.IO.BinaryWriter w)
++    {
++        w.Write(x0); w.Write(z0); w.Write(nx); w.Write(nz); w.Write(N);
++        w.Write(minY); w.Write(maxY); w.Write(trojkatyTrawnika); w.Write(trojkatyPrzeszkod);
++        w.Write(komorekTrawnika); w.Write(latki.Count);
++        foreach (var l in latki.Values)
++        {
++            w.Write(l.k); w.Write(l.yq); w.Write(l.y); w.Write(l.gleba);
++            for (int i = 0; i < N; i++) { w.Write(l.trawnik[i]); w.Write(l.blok[i]); }
++        }
++    }
++
++    public void ReadProgress(System.IO.BinaryReader r)
++    {
++        if (r.ReadSingle() != x0 || r.ReadSingle() != z0 || r.ReadInt32() != nx ||
++            r.ReadInt32() != nz || r.ReadInt32() != N || latki.Count != 0)
++            throw new System.IO.InvalidDataException("BRAX_GRASS grid mismatch");
++        minY = r.ReadSingle(); maxY = r.ReadSingle(); trojkatyTrawnika = r.ReadInt32();
++        trojkatyPrzeszkod = r.ReadInt32(); komorekTrawnika = r.ReadInt32();
++        int count = r.ReadInt32();
++        if (count < 0 || count > komorekTrawnika) throw new System.IO.InvalidDataException("BRAX_GRASS tile count");
++        for (int i = 0; i < count; i++)
++        {
++            int k = r.ReadInt32(), yq = r.ReadInt32(); float y = r.ReadSingle();
++            if (k < 0 || k >= nx * nz || latki.ContainsKey(Klucz(k, yq)))
++                throw new System.IO.InvalidDataException("BRAX_GRASS tile key");
++            var l = Daj(k, yq, y); l.gleba = r.ReadBoolean();
++            for (int row = 0; row < N; row++) { l.trawnik[row] = r.ReadUInt32(); l.blok[row] = r.ReadUInt32(); }
++        }
++    }
++
++    // A conservative one-tile margin, including the boundary touched by a triangle.
++    public bool NearLawn(float minx, float minz, float maxx, float maxz)
++    {
++        int left = Mathf.Max(0, Mathf.FloorToInt((minx - x0) / kawalek) - 1);
++        int right = Mathf.Min(nx - 1, Mathf.FloorToInt((maxx - x0) / kawalek) + 1);
++        int bottom = Mathf.Max(0, Mathf.FloorToInt((minz - z0) / kawalek) - 1);
++        int top = Mathf.Min(nz - 1, Mathf.FloorToInt((maxz - z0) / kawalek) + 1);
++        for (int z = bottom; z <= top; z++)
++            for (int x = left; x <= right; x++)
++                if (poKawalku.ContainsKey(z * nx + x)) return true;
++        return false;
++    }
++
+     // the x extent of the triangle (xz) inside the strip z0..z1 (z0 == z1: on the line); false if it does not reach it
+     static bool PasX(Vector2 a, Vector2 b, Vector2 c, float za, float zb, out float xmin, out float xmax)
 diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs
 index 138c699..0366ce9 100644
 --- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsZasoby.cs
@@ -531,3 +882,54 @@ index 138c699..0366ce9 100644
 +
      static void Log()
      {
+diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTeksturyGlb.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTeksturyGlb.cs
+index 1b06733..70f6309 100644
+--- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTeksturyGlb.cs
++++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTeksturyGlb.cs
+@@ -116,4 +116,24 @@ public static class BraxChampionsTeksturyGlb
+     }
+
++    // Resolve disk paths without forcing Unity to decompress unrelated 2K textures.
++    // Unknown paths and material variants retain the original per-slot inspection.
++    static bool MayContainGlb(Material m)
++    {
++        if (m.isVariant) return true;
++        using var serialized = new SerializedObject(m);
++        var slots = serialized.FindProperty("m_SavedProperties.m_TexEnvs");
++        if (slots == null || !slots.isArray) return true;
++        for (int i = 0; i < slots.arraySize; i++)
++        {
++            var field = slots.GetArrayElementAtIndex(i).FindPropertyRelative("second.m_Texture");
++            if (field == null || field.propertyType != SerializedPropertyType.ObjectReference) return true;
++            int id = field.objectReferenceInstanceIDValue;
++            if (id == 0) continue;
++            string path = AssetDatabase.GetAssetPath(id);
++            if (string.IsNullOrEmpty(path) || Glb(path)) return true;
++        }
++        return false;
++    }
++
+     /// <summary>Swaps the uncompressed .glb textures of the scene's renderers for compressed copies and saves the scene.
+     /// Returns the number of textures swapped.</summary>
+@@ -124,4 +144,6 @@ public static class BraxChampionsTeksturyGlb
+
+         // 1. every uncompressed .glb texture used by a material of the scene
++        var inspected = new HashSet<Material>();
++        var candidates = new HashSet<Material>();
+         var pliki = new Dictionary<string, Plik>();
+         var plan = new Dictionary<Texture2D, string>();                     // texture -> image file to write
+@@ -130,5 +152,6 @@ public static class BraxChampionsTeksturyGlb
+         foreach (var m in r.sharedMaterials)
+         {
+-            if (!m) continue;
++            if (!m || !inspected.Add(m) || !MayContainGlb(m)) continue;
++            candidates.Add(m);
+             foreach (int id in m.GetTexturePropertyNameIDs())
+             {
+@@ -180,5 +203,5 @@ public static class BraxChampionsTeksturyGlb
+         foreach (var m in r.sharedMaterials)
+         {
+-            if (!m || kopie.ContainsKey(m)) continue;
++            if (!m || !candidates.Contains(m) || kopie.ContainsKey(m)) continue;
+             Material c = null;
+             foreach (int id in m.GetTexturePropertyNameIDs())

@@ -102,7 +102,7 @@ class SwiatCzesciowy(unittest.TestCase):
             editor = Path("unity-city/Assets/Editor/Mistrzowie")
             dest = Path(tmp) / editor
             dest.mkdir(parents=True)
-            for name in ("Build", "Explorer", "Postep", "Zasoby", "Trawa3DBuild"):
+            for name in ("Build", "Explorer", "Postep", "Zasoby", "Trawa3DBuild", "Trawa3DMaska", "TeksturyGlb"):
                 shutil.copy(ROOT / editor / ("BraxChampions" + name + ".cs"), dest)
             subprocess.run(["git", "apply", str(patch)], cwd=tmp, check=True)
             code = (dest / "BraxChampionsExplorer.cs").read_text()
