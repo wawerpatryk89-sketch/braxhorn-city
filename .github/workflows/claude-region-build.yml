@@ -19,7 +19,7 @@ name: Miasto R1 — APK Unity 6 (bez długiego testu wstępnego)
         type: string
         required: false
       wznow:
-        description: 'Etap R1 lub gradle:49000438112 dla samego pakowania eksportu #197'
+        description: 'Etap R1, gradle:49000438112 dla eksportu lub gradle:49014060533 dla podpisania wyniku #199'
         type: string
         required: false
 permissions:
@@ -1326,7 +1326,7 @@ jobs:
     if: >-
       !cancelled() && (needs.android-apk.outputs.eksport != '' ||
       (github.repository == 'wawerpatryk89-sketch/braxhorn-city' && github.ref == 'refs/heads/claude/miasto-opus-20261031' &&
-      inputs.rejon == 'miasto' && inputs.wznow == 'gradle:49000438112' &&
+      inputs.rejon == 'miasto' && (inputs.wznow == 'gradle:49000438112' || inputs.wznow == 'gradle:49014060533') &&
       inputs.zrodlo == 'e9105cd7d5d4163746652c9aad0cb89c7dc5a188'))
     runs-on: ubuntu-22.04
     timeout-minutes: 240
@@ -1335,8 +1335,8 @@ jobs:
       actions: read
     env:
       # Numer aktualizacji i SHA pochodzą z eksportu, niezależnie od numeru zadania pakującego.
-      R1_SOURCE: ${{ inputs.wznow == 'gradle:49000438112' && 'e9105cd7d5d4163746652c9aad0cb89c7dc5a188' || github.sha }}
-      R1_VERSION: ${{ inputs.wznow == 'gradle:49000438112' && '197' || github.run_number }}
+      R1_SOURCE: ${{ startsWith(inputs.wznow, 'gradle:') && 'e9105cd7d5d4163746652c9aad0cb89c7dc5a188' || github.sha }}
+      R1_VERSION: ${{ startsWith(inputs.wznow, 'gradle:') && '197' || github.run_number }}
       ANDROID_IMAGE: unityci/editor@sha256:80a6e7bbb82f7fbc9048c9a09c5acf15e9b32971d033c1efc0c934a3f0bfc3fd
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -1370,7 +1370,7 @@ jobs:
         echo "UNITY_DATA_TOOL=$UDT_DIR/UnityDataTool" >> "$GITHUB_ENV"
         "$UDT_DIR/UnityDataTool" --version
     - name: Odczytaj konkretny eksport z zadania Unity
-      if: inputs.wznow != 'gradle:49000438112'
+      if: needs.android-apk.outputs.eksport != ''
       uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:
         artifact-ids: ${{ needs.android-apk.outputs.eksport }}
@@ -1387,12 +1387,29 @@ jobs:
         echo '3835b0ef03508c5f3e300e4d420021b0c4a61036a7a03788c0724964a6e60a25  r1-export.zip' | sha256sum -c -
         unzip -q r1-export.zip -d r1-gradle
         rm r1-export.zip
+    - name: Odtwórz sprawdzony wynik Gradle z przebiegu 199
+      if: inputs.wznow == 'gradle:49014060533'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16635000427/zip" > r1-apk.zip
+        echo '3f04d7f351c6c3299c1635366d58c2fcfbb45fba8133ea90f0bb9ec7bf0602ff  r1-apk.zip' | sha256sum --check --strict
+        apk="$GITHUB_WORKSPACE/build/Android/gradle-export/launcher/build/outputs/apk/release/launcher-release.apk"
+        mkdir -p "$(dirname "$apk")"
+        unzip -p r1-apk.zip r1-gradle-output.enc | openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KLUCZ -out "$apk"
+        printf '%s  %s\n' 1979421072460148a8b23f1f4ba4566668fdb7e652711843b740ffaf929d6b13 "$apk" | sha256sum --check --strict
+        rm r1-apk.zip
     - name: Sprawdź sumę oraz SHA eksportu
+      if: inputs.wznow != 'gradle:49014060533'
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: GITHUB_SHA="$R1_SOURCE" GITHUB_RUN_NUMBER="$R1_VERSION" bash unity-tools/claude/gradle/eksport_r1.sh restore
     - name: Zbuduj release na osobnej maszynie bez uruchamiania edytora Unity
       id: assemble_r1
+      if: inputs.wznow != 'gradle:49014060533'
       timeout-minutes: 175
       run: bash unity-tools/claude/gradle/zbuduj_r1.sh
     - name: Podpisz i sprawdź pakiet, numer aktualizacji, certyfikat i dane morza
