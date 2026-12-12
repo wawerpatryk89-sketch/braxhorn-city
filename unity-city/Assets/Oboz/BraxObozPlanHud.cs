@@ -28,7 +28,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
     /// <summary>Dotyk na pigułce / panelu planu (ekran, y w górę) — nie rusza joysticka ani kamery.</summary>
     public bool Zajmuje(Vector2 ekran) => isActiveAndEnabled && Widoczny && (BraxDotyk.W(ekran, pigulka) || otwarty && BraxDotyk.W(ekran, panel));
 
-    bool Widoczny => !BraxObozBieznia.Trwa && !BraxMinigra.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWahadlo.Trwa && !(walka && walka.Aktywna) && !BraxEkranStartowy.Czeka;
+    bool Widoczny => !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa && !BraxMinigra.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWahadlo.Trwa && !(walka && walka.Aktywna) && !BraxEkranStartowy.Czeka;
 
     void OnGUI()
     {

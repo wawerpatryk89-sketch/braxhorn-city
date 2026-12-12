@@ -172,7 +172,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public string Kontekst(Vector3 p)
     {
         if (!player || !player.ready || player.Paused || !Nearby(p))return "";
-        if (exercising || BraxMinigra.Trwa || BraxObozWahadlo.Trwa || BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWalka.Trwa) return "";
+        if (exercising || BraxMinigra.Trwa || BraxObozWahadlo.Trwa || BraxObozCwiczenie.Trwa || BraxObozWyscig.Trwa || BraxObozBieznia.Trwa || BraxObozWalka.Trwa) return "";
         // Stanowisko jest dostępne, gdy ćwiczenie odbywa się w świecie gry.
         if (program.cykle==0 && (!tarcze || Zaplanuj(label).rodzaj != BraxMinigra.Rodzaj.Tarcze)) return "";
         return "TRENUJ · "+Krotko(label);           // energia widoczna stale pod pigułką ZAWODNIK

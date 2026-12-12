@@ -14,6 +14,7 @@ public static class BraxObozCwiczeniaBudowa
     public static void Podepnij(BraxObozSceneInfo info, BraxObozZawodnik brax, BraxGymPlayer gracz)
     {
         Physics.SyncTransforms();
+        PodepnijBiegi(info,brax,gracz);
         string lewy=Input+BraxObozZawodnik.UnikLewy+".bytes";
         string prawy=Input+BraxObozZawodnik.UnikPrawy+".bytes";
         if(File.Exists(lewy) && File.Exists(prawy))
@@ -134,6 +135,36 @@ public static class BraxObozCwiczeniaBudowa
         else { AssetDatabase.CreateAsset(clip, path); zapisany = clip; }
 
         return zapisany;
+    }
+
+    static void PodepnijBiegi(BraxObozSceneInfo info,BraxObozZawodnik brax,BraxGymPlayer gracz)
+    {
+        const string id="OBOZ_START_BIEGU";
+        var nyxa=info.GetComponentInChildren<BraxObozNyxa>(true);
+        if(!nyxa || !File.Exists(Input+id+".bytes") || !File.Exists(Input+id+"_NYXA.bytes"))
+        {
+            BraxBuildQuality.Warn("OBÓZ · brak pary startów biegu lub partnerki");
+            return;
+        }
+        var start=ImportujKlip(Input+id+".bytes",id);
+        var rywal=ImportujKlip(Input+id+"_NYXA.bytes",id+"_NYXA");
+        foreach(bool sprint in new[]{false,true})
+        {
+            var o=new GameObject(sprint?"Wyścig · sprint 100 m":"Wyścig · pełna pętla");
+            o.transform.SetParent(info.transform,false);
+            var bieg=o.AddComponent<BraxObozWyscig>();
+            bieg.sprint=sprint;
+            bieg.a=sprint?68f:BraxObozCampusLayout.PlotRadiusX-8.8f;
+            bieg.b=sprint?BraxObozEnvironment.actualLengthMetres:BraxObozCampusLayout.PlotRadiusZ-8.8f;
+            bieg.srodekZ=sprint?-24f:BraxObozCampusLayout.PlotCenterZ;
+            bieg.szerokosc=sprint?BraxObozEnvironment.actualLaneWidthMetres:1.2f;
+            bieg.poziom=BraxObozEnvironment.TrackSurfaceY+.005f;
+            bieg.odcinki=BraxObozEnvironment.TrackSegments;
+            bieg.gracz=gracz;bieg.brax=brax;bieg.nyxa=nyxa;
+            bieg.startBraxa=start;bieg.startNyxy=rywal;
+            var p=bieg.Tor.Pozycja(0,0);
+            o.transform.position=new Vector3((float)p.X,bieg.poziom,(float)p.Z)*K;
+        }
     }
 
     static Material SplotLiny()

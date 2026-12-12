@@ -55,7 +55,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     { Vector3 d=p-punktSpoczynku;d.y=0f;return d.sqrMagnitude; }
     public string Kontekst(Vector3 p)
     {
-        if((tryb!=Tryb.Uniki && tryb!=Tryb.Refleks) || Trwa || BraxObozBieznia.Trwa || !kolizjaGruszki || !kolizjaGruszki.enabled || !gracz || !gracz.ready || gracz.Paused ||
+        if((tryb!=Tryb.Uniki && tryb!=Tryb.Refleks) || Trwa || BraxObozWyscig.Trwa || BraxObozBieznia.Trwa || !kolizjaGruszki || !kolizjaGruszki.enabled || !gracz || !gracz.ready || gracz.Paused ||
             gracz.seat || gracz.vessel || gracz.autoGracza || !brax || !brax.Gotowy || brax.Przejete ||
             brax.BezPrzesuniecia || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWalka.Trwa)return "";
         float d=DystansPoziomy(p);

@@ -1,0 +1,54 @@
+"""Source-level contracts. RaceRegression.cs drives the real simulator offline."""
+import math
+from pathlib import Path
+import unittest
+
+ASSETS = Path(__file__).resolve().parents[3] / "unity-city" / "Assets"
+def src(name):
+    return (ASSETS / (name + ".cs")).read_text(encoding="utf8")
+
+
+class TrackAndRhythm(unittest.TestCase):
+    def test_single_oval_equal_distances_at_common_finish(self):
+        geometry = src("Editor/Oboz/BraxObozTrackGeometry")
+        self.assertIn("TrackSegments=128", geometry)
+        self.assertIn("laneWidth=1.2f", geometry)
+        self.assertIn("actualLengthMetres=100f", geometry)
+        self.assertIn("actualLaneWidthMetres=1.5f", geometry)
+        lengths = []
+        for lane in range(4):
+            x = 81.2 + (lane + .5) * 1.2
+            points = [(x * math.cos(i * math.pi / 64),
+                       (x + 13) * math.sin(i * math.pi / 64)) for i in range(129)]
+            lengths.append(sum(math.dist(a, b) for a, b in zip(points, points[1:])))
+        self.assertAlmostEqual(lengths[0], 555.50134, places=4)
+        self.assertAlmostEqual(lengths[1] - lengths[0], 7.53, places=2)
+        self.assertIn("Wyrownanie(pas)+", src("Oboz/BraxObozTorBiegu"))
+        self.assertIn("przebieg.Pozycja(pas,0)", geometry)
+
+    def test_input_and_partner_ownership(self):
+        race = src("Oboz/BraxObozWyscig")
+        self.assertIn("Mathf.Clamp01(ruch.y)", race)
+        self.assertNotIn("ruch.x", race)
+        self.assertIn("followHeading:true", race)
+        self.assertIn("Vector3.Slerp(direction,desired", src("Oboz/BraxObozKadr"))
+        for token in ["nyxa.ZajmijBieg()", "nyxa.OddajBieg()",
+                      "Ustaw(0,proba.Gracz", "Ustaw(1,proba.Rywal", "if(gracz.Paused)return;"]:
+            self.assertIn(token, race)
+        for method in ["Steruj", "Pauza", "Przerwij"]:
+            self.assertIn("BraxObozWyscig." + method, src("BraxGymPlayer"))
+
+    def test_climb_is_driven_by_accepted_hands(self):
+        rope = src("Oboz/BraxObozCwiczenie")
+        self.assertIn("!OstatniChwyt", rope)
+        self.assertIn("klip.length*.5f/odstepChwytow", rope)
+        self.assertIn("dt-=krok;", rope)
+        self.assertIn("KrokChwytu(przed,granica,krok)", rope)
+        self.assertIn('ZapiszCzasObozu("LINA"', rope)
+
+    def test_each_solo_program_has_a_hint(self):
+        game = src("Oboz/BraxMinigra")
+        for name in ("OPONA SANIE BALE PORECZE FALE STOPIEN ROZGRZEWKA ROWER "
+                     "WYCISKANIE BRZUSZKI HANTLE KETTLEBELL").split():
+            self.assertIn('case "' + name + '"', game)
+        self.assertIn("!lina && fazaRuszyla && proby+1<cel", game)

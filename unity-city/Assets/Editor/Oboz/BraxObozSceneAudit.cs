@@ -687,6 +687,15 @@ public static class BraxObozSceneAudit
         var stations=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozTrainingStation>(true)).ToArray();
         var series=stations.Where(st=>BraxObozTrainingStation.Program(st.label).cykle>0).ToArray();
         void Training(bool ok,string label){if(!ok)BraxBuildQuality.Warn("OBÓZ · DO POPRAWKI · "+label);}
+        var races=roots.SelectMany(r=>r.GetComponentsInChildren<BraxObozWyscig>(true)).ToArray();
+        Training(races.Length==2 && races.Count(r=>r.sprint)==1,"sprint i jedna pętla");
+        foreach(var race in races)
+        {
+            Training(race.gracz && race.brax && race.nyxa,"obsada biegu");
+            Training(race.startBraxa && race.startNyxy && race.startBraxa!=race.startNyxy &&
+                race.startBraxa.length>.9f && race.startNyxy.length>.9f,"dwa niezależne starty");
+            Training(race.szerokosc>0 && race.b>0 && (race.sprint || race.odcinki>=16 && race.a>0),"wymiary bieżni");
+        }
         foreach(var id in new[]{"OPONA","SANIE","BALE","PRZECIAGANIE","PORECZE","FALE","SKOK_TOR","STOPIEN",
                                  "ROZGRZEWKA","ROWER","WYCISKANIE","BRZUSZKI","HANTLE","KETTLEBELL"})
         {

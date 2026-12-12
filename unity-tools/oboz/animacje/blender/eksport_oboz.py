@@ -146,10 +146,11 @@ def main():
     name = "OBOZ_SKAKANKA"
     frames = bake_jump_rope(rig, name)
     write_clip(output / (name + ".bytes"), rig, rows, rest, indices, name, frames)
-    from serie_obozu import CYCLES, bake_stations
+    from serie_obozu import CYCLES, bake_stations, bake_race_start
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from use_verified_pullup import validate
     bake_stations(rig, rows, rest, indices, output, write_clip)
+    bake_race_start(rig, rows, rest, indices, output, write_clip)
     for exercise in CYCLES:
         bones, count, duration = validate(output / ("OBOZ_" + exercise + ".bytes"))
         frames = 48 if exercise in ("BALE","HANTLE") else 24
@@ -168,6 +169,7 @@ def main():
             partner_rig, partner_rest, partner_bones=build_rig(partner_rows)
             bpy.context.scene.render.fps=FPS
             bake_stations(partner_rig, partner_rows, partner_rest, partner_bones, output, write_clip, partner=True)
+            bake_race_start(partner_rig, partner_rows, partner_rest, partner_bones, output, write_clip, "_NYXA")
             if validate(output/"OBOZ_PRZECIAGANIE_NYXA.bytes")[:2] != (len(partner_bones),25):
                 raise ValueError("Invalid tug-of-war partner clip")
             from camp_motion import bake_movements

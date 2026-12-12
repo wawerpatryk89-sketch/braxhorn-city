@@ -159,10 +159,16 @@ public sealed class BraxMinigra : MonoBehaviour
         var naglowek=new Rect(Mathf.Min(safe.center.x-s*.5f,safe.xMax-s*1.46f),safe.yMin+s*.02f,s,s*.1f);
         BraxGui.Pigulka(naglowek,BraxGui.Panel);
         BraxGui.Napis(naglowek,tytul+" · "+trafione+"/"+cel+" · "+Mathf.CeilToInt(limitTrasy-czasTrasy)+" s",styl,BraxGui.Biel);
+        int krok=proby%trasa.Length;
+        string celKroku=skokiNaSkrzynie ? (trasa[krok].y>.2f?"SKOCZ NA WSKAZANĄ SKRZYNIĘ":"WRÓĆ NA MATĘ") :
+            krok<5?"PRZEBIEGNIJ PRZEZ KOLEJNE POLA":"PRZESKOCZ PŁOTEK I TRAF W POLE";
+        var opis=new Rect(naglowek.x,naglowek.yMax,naglowek.width,s*.055f);
+        BraxGui.Pigulka(opis,BraxGui.Ciemny);
+        BraxGui.Napis(opis,celKroku,BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         Vector3 ekran=gracz.view.WorldToScreenPoint(CelTrasy+Vector3.up*.12f);
         float x=ekran.z>0f?ekran.x:(ekran.x<Screen.width*.5f?safe.xMax:safe.xMin);
         x=Mathf.Clamp(x,safe.xMin+s*.1f,safe.xMax-s*.1f);
-        float y=Mathf.Clamp(Screen.height-ekran.y,safe.yMin+s*.18f,safe.yMax-s*.22f);
+        float y=Mathf.Clamp(Screen.height-ekran.y,safe.yMin+s*.22f,safe.yMax-s*.22f);
         var znak=new Rect(x-s*.08f,y-s*.038f,s*.16f,s*.076f);
         BraxGui.Pigulka(znak,BraxGui.AkcentCiemny);
         BraxGui.Napis(znak,(proby+1).ToString(),styl,Color.white);
@@ -180,7 +186,7 @@ public sealed class BraxMinigra : MonoBehaviour
     int przewaga;
     float rozstrzygniecie;
     bool KoniecLiny=>lina && (Mathf.Abs(przewaga)>=10 || proby>=cel);
-    bool Zaliczy=>czystaFaza && (proby==0 || czekanieNaRuch<=DlugoscFazy+OknoSerii);
+    bool Zaliczy=>czystaFaza && (proby==0 || czekanieNaRuch<=LimitOdpowiedzi);
     public static float PostepLiny=>SeriaTrwa && instancja.lina?
         Mathf.SmoothStep(0f,1f,instancja.czasFazy/instancja.DlugoscFazy):0f;
     public static float KrokLiny=>SeriaTrwa && instancja.lina && instancja.fazaRuszyla?
@@ -199,7 +205,62 @@ public sealed class BraxMinigra : MonoBehaviour
     public static float FazaRuchuSerii => !SeriaTrwa ? 0f :
         (instancja.indeksFazy+Mathf.Clamp01(instancja.czasFazy/instancja.DlugoscFazy))/instancja.liczbaFaz;
     bool drugaFaza => (indeksFazy&1)==1;
-    float DlugoscFazy => transport && indeksFazy==1 ? 1.75f : (indeksFazy==0 || hantle && indeksFazy==2) ? seria.praca : seria.powrot;
+    // One input can be buffered near the end of a movement. Earlier taps
+    // cannot skip the lift or the controlled return of the equipment.
+    bool bufor;
+    bool pedaly=>seria.ruch=="ROWER";
+    bool fale=>seria.ruch=="FALE";
+    bool rytmiczne=>pedaly || fale || sanie;
+    float DlugoscFazy
+    {
+        get
+        {
+            if(transport && indeksFazy==1)return 1.75f;
+            float t=(indeksFazy==0 || hantle && indeksFazy==2) ? seria.praca : seria.powrot;
+            if(pedaly)return t*(proby<8?1.25f:proby<18?.92f:proby<26?1.12f:.78f);
+            if(sanie)return t*(proby<4?1.25f:proby>=16?.82f:1f);
+            if(fale)return t*(proby<8?1.18f:proby<20?1f:.84f);
+            return t;
+        }
+    }
+    float LimitOdpowiedzi=>lina?DlugoscFazy+OknoSerii:rytmiczne?.23f:
+        transport?.56f:seria.ruch=="OPONA" && drugaFaza?.28f:seria.ruch=="ROZGRZEWKA"?.6f:.36f;
+    float OknoNastepnego=>rytmiczne?.105f:.155f;
+    bool MoznaZlecic=>!lina && fazaRuszyla && proby+1<cel && DlugoscFazy-czasFazy<=OknoNastepnego;
+    string CelSerii
+    {
+        get
+        {
+            switch(seria.ruch)
+            {
+                case "OPONA":return "PODWAŻ OPONĘ I SZYBKO PRZETOCZ";
+                case "SANIE":return proby<4?"ROZPĘDŹ SANIE · KROKI NA ZMIANĘ":proby<16?"UTRZYMAJ KROK":"FINISZ · PRZYSPIESZ";
+                case "BALE":return "PODNIEŚ · PRZENIEŚ · ODŁÓŻ";
+                case "PORECZE":return "ZEJDŹ POWOLI I WYPCHNIJ SIĘ";
+                case "FALE":return proby<8?"NA ZMIANĘ · LEWA I PRAWA FALA":proby<20?"TRZYMAJ RYTM FAL":"SZYBKIE FALE";
+                case "STOPIEN":return "WEJDŹ I WRÓĆ NA MATĘ";
+                case "ROZGRZEWKA":return "ROZCIĄGNIJ I ROZLUŹNIJ MIĘŚNIE";
+                case "ROWER":return proby<8?"ROZGRZEWKA · PEDAŁY NA ZMIANĘ":proby<18?"PRZYSPIESZ":proby<26?"ODPOCZNIJ · ZWOLNIJ":"SPRINT DO METY";
+                case "WYCISKANIE":return "OPUŚĆ SZTANGĘ I WYCIŚNIJ";
+                case "BRZUSZKI":return "UNIEŚ TUŁÓW · WRÓĆ POWOLI";
+                case "HANTLE":return indeksFazy<2?"PRAWA RĘKA · PEŁNE POWTÓRZENIE":"LEWA RĘKA · PEŁNE POWTÓRZENIE";
+                case "KETTLEBELL":return "WYMACH · KONTROLUJ POWRÓT";
+                default:return "";
+            }
+        }
+    }
+    void RuchSerii(bool druga)
+    {
+        if(fazaRuszyla)
+        {
+            if(!MoznaZlecic || bufor)return;
+            if(!transport && druga==drugaFaza){Pokaz("ZMIEŃ RUCH");return;}
+            bufor=true;
+            return;
+        }
+        if(druga!=drugaFaza){czystaFaza=false;Pokaz("ZMIEŃ RUCH");return;}
+        fazaRuszyla=true;
+    }
     string Reka => hantle ? (indeksFazy<2 ? " PRAWĄ" : " LEWĄ") : "";
     string NazwaFazy => hantle ? (drugaFaza ? seria.drugi : seria.pierwszy)+Reka : indeksFazy==0 ? seria.pierwszy : transport && indeksFazy==1 ? "PRZENIEŚ" : seria.drugi;
     const float OknoSerii=.22f;
@@ -208,7 +269,7 @@ public sealed class BraxMinigra : MonoBehaviour
         Rozpocznij(Rodzaj.Seria,nazwa,zakoncz);
         instancja.przewaga=0;instancja.rozstrzygniecie=0f;
         instancja.seria=program;instancja.cel=program.cykle*instancja.liczbaFaz;instancja.czasFazy=0f;
-        instancja.czekanieNaRuch=0f;instancja.fazaRuszyla=false;instancja.czystaFaza=true;
+        instancja.bufor=false;instancja.czekanieNaRuch=0f;instancja.fazaRuszyla=false;instancja.czystaFaza=true;
     }
     void OcenFaze(bool trafienie)
     {
@@ -232,6 +293,12 @@ public sealed class BraxMinigra : MonoBehaviour
         BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),naglowek,styl,BraxGui.Biel);
         var bar=new Rect(top.x+s*.06f,top.y+s*.085f,top.width-s*.12f,s*.038f);
         float postep=Mathf.Clamp01(czasFazy/DlugoscFazy);
+        if(!lina && !KoniecSan)
+        {
+            var celRuchu=new Rect(top.x,top.yMax,top.width,s*.055f);
+            BraxGui.Pigulka(celRuchu,BraxGui.Ciemny);
+            BraxGui.Napis(celRuchu,CelSerii,BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+        }
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
         string wskazowka = fazaRuszyla ? "W RUCHU" : NazwaFazy;
         if(lina)
@@ -246,7 +313,14 @@ public sealed class BraxMinigra : MonoBehaviour
             else postep=Mathf.Clamp01(1f-czekanieNaRuch/(DlugoscFazy+OknoSerii));
         }
         else if(!fazaRuszyla && proby>0)
-            postep=Mathf.Clamp01(1f-czekanieNaRuch/(DlugoscFazy+OknoSerii));
+            postep=Mathf.Clamp01(1f-czekanieNaRuch/LimitOdpowiedzi);
+        else if(fazaRuszyla)
+        {
+            if(!Zaliczy)wskazowka="STRATA TEMPA";
+            else if(bufor)wskazowka="PRZYJĘTO RUCH";
+            else if(MoznaZlecic)wskazowka="TERAZ!";
+            else wskazowka=NazwaFazy;
+        }
         if(KoniecSan)
         {
             wskazowka="META   ·   "+trafione+" / "+cel+" KROKÓW W TEMPIE";
@@ -256,6 +330,12 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             Rect czas=lina?new Rect(bar.x,top.yMax-.019f*s,bar.width,.009f*s):bar;
             BraxGui.Prostokat(new Rect(czas.x,czas.y,czas.width*postep,czas.height),BraxGui.Akcent);
+            if(!lina && fazaRuszyla && proby+1<cel)
+            {
+                float w=bar.width*OknoNastepnego/DlugoscFazy;
+                BraxGui.Prostokat(new Rect(bar.xMax-w,bar.y,w,bar.height),new Color(.12f,.77f,.39f,.82f));
+                BraxGui.Prostokat(new Rect(bar.x+bar.width*postep-.003f*s,bar.y,.006f*s,bar.height),Color.white);
+            }
             if(!fazaRuszyla && !czystaFaza)wskazowka="ZMIEŃ RUCH · "+NazwaFazy;
             else if(!fazaRuszyla && proby>0 && postep<=0f)wskazowka="ZA PÓŹNO · "+NazwaFazy;
         }
@@ -264,19 +344,19 @@ public sealed class BraxMinigra : MonoBehaviour
         if(transport)
         {
             var pole=new Rect(safe.xMax-s*.41f,safe.yMax-s*.18f,s*.38f,s*.14f);
-            if(Przycisk(pole,NazwaFazy,fazaRuszyla?BraxGui.Ciemny:BraxGui.AkcentCiemny,s) && !fazaRuszyla)
-                fazaRuszyla=true;
+            string nazwa=MoznaZlecic?(indeksFazy==0?"PRZENIEŚ":indeksFazy==1?seria.drugi:seria.pierwszy):NazwaFazy;
+            if(Przycisk(pole,nazwa,fazaRuszyla && (!MoznaZlecic||bufor)?BraxGui.Ciemny:BraxGui.AkcentCiemny,s))
+                RuchSerii(drugaFaza);
         }
         else for(int i=0;i<2;i++)
         {
             bool druga=i==1;
             var pole=new Rect(druga?safe.xMax-s*.39f:safe.xMin+s*.03f,safe.yMax-s*.18f,s*.36f,s*.14f);
-            if(Przycisk(pole,(druga?seria.drugi:seria.pierwszy)+Reka,druga==drugaFaza?BraxGui.AkcentCiemny:BraxGui.Ciemny,s))
-            {
-                if(fazaRuszyla)return;
-                if(druga!=drugaFaza){czystaFaza=false;Pokaz("ZMIEŃ RUCH");return;}
-                fazaRuszyla=true;return;
-            }
+            bool celRuchu=MoznaZlecic?!drugaFaza:drugaFaza;
+            string reka=hantle && MoznaZlecic?((indeksFazy+1)%4<2?" PRAWĄ":" LEWĄ"):Reka;
+            bool aktywny=druga==celRuchu && (lina || !fazaRuszyla || MoznaZlecic && !bufor);
+            if(Przycisk(pole,(druga?seria.drugi:seria.pierwszy)+reka,aktywny?BraxGui.AkcentCiemny:BraxGui.Ciemny,s))
+            {RuchSerii(druga);return;}
         }
         if(Przycisk(new Rect(safe.xMax-s*.44f,safe.yMin+s*.02f,s*.25f,s*.08f),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
     }
@@ -337,8 +417,16 @@ public sealed class BraxMinigra : MonoBehaviour
             }
             if(fazaRuszyla)
             {
-                czasFazy=Mathf.Min(DlugoscFazy,czasFazy+Time.deltaTime);
-                if(czasFazy>=DlugoscFazy)OcenFaze(Zaliczy);
+                float nowyCzas=czasFazy+Time.deltaTime;
+                float koniecFazy=DlugoscFazy;
+                czasFazy=Mathf.Min(koniecFazy,nowyCzas);
+                if(czasFazy>=koniecFazy)
+                {
+                    bool dalej=bufor;
+                    bufor=false;
+                    OcenFaze(Zaliczy);
+                    if(dalej){fazaRuszyla=true;czasFazy=nowyCzas-koniecFazy;}
+                }
             }
             else czekanieNaRuch+=Time.deltaTime;
             if(lina && !fazaRuszyla && proby>0 && czekanieNaRuch>DlugoscFazy+OknoSerii)

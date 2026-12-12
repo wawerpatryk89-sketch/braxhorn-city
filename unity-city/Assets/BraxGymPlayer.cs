@@ -187,7 +187,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(key=="pause")
         {
             paused=!paused;move=Vector2.zero;
-            if(paused)BraxObozBieznia.Pauza(this);
+            if(paused){BraxObozBieznia.Pauza(this);BraxObozWyscig.Pauza(this);}
             if(clips)foreach(AnimationState st in clips)st.speed=paused?0:1;
             Report();return;
         }
@@ -195,6 +195,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         {
             if(ruchy is BraxObozZawodnik)
             {
+                BraxObozWyscig.Przerwij(this);
                 BraxObozBieznia.Przerwij(this);
                 BraxMinigra.Przerwij();
                 BraxObozCwiczenie.Przerwij(this);
@@ -265,6 +266,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             action="Idle";actionEnd=0;
             return;
         }
+        if(BraxObozWyscig.Steruj(this,move,dt)){speed=vertical=0f;hitPending=jumpPending=false;return;}
         if(BraxObozBieznia.Steruj(this,move,dt)){speed=vertical=0f;hitPending=false;return;}
         // OBÓZ: walka w ringu przejęła postać i kamerę — gracz stoi w miejscu, nic go nie przesuwa.
         if(ruchy!=null&&ruchy.Przejete){speed=0;vertical=0;move=Vector2.zero;hitPending=false;return;}

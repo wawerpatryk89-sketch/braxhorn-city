@@ -117,6 +117,12 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     {
         if (Gotowy && NaLinie) PlayRawLocomotion(predkoscSwiata / K, dt);
     }
+    public void KrokBiegowy(float ms,float dt)
+    {
+        if(!Gotowy||!NaStanowisku)return;
+        Predkosc=ms;
+        PlayRawLocomotion(ms,dt);
+    }
     public void RuchBiezni(float metresPerSecond,float dt)
     {
         if(!Gotowy||!NaBiezni)return;

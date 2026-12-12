@@ -168,7 +168,7 @@ public sealed class BraxTouchControls : MonoBehaviour
     }
 
     bool OnFoot => player && !player.vessel && !player.seat && !player.autoGracza;
-    bool AkcjaWidoczna => kontekstEkran.Length > 0 && !BezJoysticka && !BraxMinigra.TarczeTrwaja && !BraxObozBieznia.Trwa && !BraxMinigra.TrasaTrwa;
+    bool AkcjaWidoczna => kontekstEkran.Length > 0 && !BezJoysticka && !BraxMinigra.TarczeTrwaja && !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa && !BraxMinigra.TrasaTrwa;
     static bool W(Vector2 p, Vector2 c, float r) => (p - c).sqrMagnitude <= r * r;
     bool WAkcji(Vector2 p) { var g = new Vector2(p.x, Screen.height - p.y); var r = akcjaG; r.xMin -= gap * .4f; r.yMin -= gap * .4f; r.xMax += gap * .4f; r.yMax += gap * .4f; return r.Contains(g); }
 
@@ -193,9 +193,10 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (Qa) return;
         if (Input.GetKeyDown(KeyCode.Escape)) { if (!paused) Pauza(true); else if (menu.Wstecz()) Pauza(false); return; }
         if (paused) { joyId = lookId = -1; return; }
-        if(naBiezni!=BraxObozBieznia.Trwa)
+        bool prowadzenie=BraxObozBieznia.Trwa||BraxObozWyscig.Trwa;
+        if(naBiezni!=prowadzenie)
         {
-            naBiezni=BraxObozBieznia.Trwa;
+            naBiezni=prowadzenie;
             joyId=lookId=-1;Stop();
         }
         // Release fingers acquired in TPP when a station or ring takes ownership.
@@ -270,7 +271,7 @@ public sealed class BraxTouchControls : MonoBehaviour
     Vector2 Wychylenie()
     {
         Vector2 d=joyNow-joyOrigin;
-        if(BraxObozBieznia.Trwa)d=new Vector2(0f,Mathf.Max(0f,d.y));
+        if(BraxObozBieznia.Trwa||BraxObozWyscig.Trwa)d=new Vector2(0f,Mathf.Max(0f,d.y));
         return Vector2.ClampMagnitude(d,R);
     }
 
@@ -417,7 +418,7 @@ public sealed class BraxTouchControls : MonoBehaviour
         // podpowiedź na start, licznik
         // OBÓZ (2.12 noc, film IMG_3339): u góry leżą pigułki ZAWODNIK i PLAN — podpowiedź na nie nachodziła. W obozie
         // (WlasneCiosy) podpowiedź i licznik są na dole, między joystickiem a przyciskami walki. Miasto i osiedle bez zmian.
-        if(BraxObozBieznia.Trwa||BraxMinigra.TrasaTrwa||BraxMinigra.TarczeTrwaja)return;
+        if(BraxObozWyscig.Trwa||BraxObozBieznia.Trwa||BraxMinigra.TrasaTrwa||BraxMinigra.TarczeTrwaja)return;
         bool dol = WlasneCiosy;
         float y = dol ? ukSafe.yMax - m * .5f - s * .046f : ukSafe.y + m * .5f, krok = dol ? -s * .055f : s * .055f;
         if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += krok; }

@@ -260,6 +260,19 @@ public static partial class BraxObozEnvironment
             SolidTrackBand(oval,"Biała linia pętli "+lane,x+lo,z+lo,x+hi,z+hi,
                 TrackSurfaceY+TrackPaintOffset*.5f,TrackSurfaceY+TrackPaintOffset,white);
         }
+        // A shared finish line and staggered starts match distances on the
+        // polygon, not a circular approximation. The sprint has its own paint.
+        var przebieg=new BraxObozTorBiegu(false,innerX,innerZ,BraxObozCampusLayout.PlotCenterZ,laneWidth,TrackSegments);
+        Box(oval,"Meta pętli",new Vector3(innerX+laneWidth*2,TrackSurfaceY+.005f,0),
+            new Vector3(4*laneWidth-.12f,.004f,.11f),white,false);
+        for(int pas=1;pas<BraxObozTorBiegu.Pasy;pas++)
+        {
+            var p=przebieg.Pozycja(pas,0);
+            var kreska=Box(oval,"Start · pas "+(pas+1),
+                new Vector3((float)p.X,TrackSurfaceY+.005f,(float)p.Z-BraxObozCampusLayout.PlotCenterZ),
+                new Vector3(laneWidth-.14f,.004f,.11f),white,false);
+            kreska.transform.localRotation=Quaternion.Euler(0,(float)p.Kat,0);
+        }
         CombineDecoration(oval);
         foreach(var filter in oval.GetComponentsInChildren<MeshFilter>())
             if(filter.GetComponent<MeshRenderer>().sharedMaterial==red)

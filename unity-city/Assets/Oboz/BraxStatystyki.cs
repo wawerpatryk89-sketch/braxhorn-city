@@ -28,7 +28,7 @@ public static class BraxStatystyki
         public int sparingiWygrane;
         public int drazekPoziomZaliczony, drazekRekord, drazekDzienNagrody;
         public int skakankaRekord, skakankaNajlepszyWynik;
-        public float drazekRekordCzas;
+        public float drazekRekordCzas, linaSekundy, sprintSekundy, petlaSekundy;
         public int drazekDzienWyniku,drazekDzisPowt;
         public float drazekDzisCzas;
         public long zapisanoTicks;
@@ -120,6 +120,18 @@ public static class BraxStatystyki
         if(rekord)wynik+=" · REKORD";
         Zapisz();Zmiana?.Invoke();return wynik;
     }
+    public static float CzasObozu(string tor) => tor=="LINA"?D.linaSekundy:tor=="SPRINT"?D.sprintSekundy:D.petlaSekundy;
+    public static bool ZapiszCzasObozu(string tor,float sekundy)
+    {
+        float stary=CzasObozu(tor);
+        if(!(sekundy>0f) || float.IsInfinity(sekundy) || (stary>0f && sekundy>=stary))return false;
+        if(tor=="LINA")D.linaSekundy=sekundy;
+        else if(tor=="SPRINT")D.sprintSekundy=sekundy;
+        else if(tor=="PETLA")D.petlaSekundy=sekundy;
+        else return false;
+        Zapisz();Zmiana?.Invoke();return true;
+    }
+
     public static int RekordSkakanki=>D.skakankaRekord;
     public static string ZapiszSkakanke(int punkty,int seria)
     {

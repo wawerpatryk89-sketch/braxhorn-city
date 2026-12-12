@@ -92,7 +92,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     Vector3 startChwytuLiny;
     float czasChwytuLiny, czasBlokadyPodejscia;
     const float CzasChwytuLiny = .32f;
-    int pomylkiLiny;
+    int pomylkiLiny, potrzebneChwyty;
+    float ostatniChwyt, odstepChwytow, poczatekZasiegu;
+    // The clip has two equal rises. Do not ask for a new hand while
+    // the already accepted last reach is about to touch the finish.
+    bool OstatniChwyt => potrzebneChwyty>0 && zleconeFazyLiny>=potrzebneChwyty;
     float predkoscUpadkuLiny;
     float startowaWysZjazdu, czasZjazdu, dlugoscZjazdu;
     Transform[] kosciZjazdu;
@@ -103,7 +107,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     public bool ZjezdzaPoLinie => Lina && zjazd;
     public bool NastepnaLewa => zleconeFazyLiny % 2 == 0;
     public bool MozePrzechwycic => Lina && aktywne == this && wejscieLiny == WejscieLiny.Gotowy && !zjazd && !anulujLine &&
-        zleconeFazyLiny - fazyLiny < MaksKolejkaLiny;
+        zleconeFazyLiny - fazyLiny < MaksKolejkaLiny && !OstatniChwyt;
 
     // One accepted input = one half of the existing two-hand animation.
     // A wrong hand resets the current ascent, preserving the running timer.
@@ -120,6 +124,10 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             RozpocznijZjazdLiny(false);
             return false;
         }
+        float odstep=zegarLiny-ostatniChwyt;
+        odstepChwytow=zleconeFazyLiny==0 || odstep>.9f ? 0f :
+            odstepChwytow<=0f ? odstep : Mathf.Lerp(odstepChwytow,odstep,.55f);
+        ostatniChwyt=zegarLiny;
         zleconeFazyLiny++;
         return true;
     }
@@ -438,7 +446,15 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             Zwolnij();
             return;
         }
+        poczatekZasiegu=NajwyzszaDlon();
+        UstalCelLiny();
         wejscieLiny = WejscieLiny.Gotowy;
+    }
+
+    void UstalCelLiny()
+    {
+        potrzebneChwyty=Mathf.Max(1,Mathf.CeilToInt((limitLiny-poczatekZasiegu)*2f/wzrostCyklu));
+        odstepChwytow=ostatniChwyt=0f;
     }
 
     void ZjazdLiny(float dt)
@@ -464,6 +480,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (wysZjazduLiny > .001f || blendZjazduLiny < 1f) return;
         PrzesunGracza(pozycjaCwiczenia); Probkuj(0f);
         zjazd = false;
+        UstalCelLiny();
         if (anulujLine) { Zwolnij(); return; }
         if (bladLiny)
         {
@@ -480,7 +497,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         {
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             BraxStatystyki.Dodaj(BraxStatystyki.Stat.Sila, 5f);
-            string wynik = "LINA 3/3 · " + zegarLiny.ToString("0.00") + " s";
+            bool rekord=BraxStatystyki.ZapiszCzasObozu("LINA",zegarLiny);
+            BraxObozPlan.Stanowisko(1f);
+            string wynik = "LINA 3/3 · " + zegarLiny.ToString("0.00") + " s · BŁĘDY " + pomylkiLiny + (rekord?" · REKORD":"");
             Debug.Log("BRAXHORN_OBOZ_LINA " + wynik + " pomylki=" + pomylkiLiny + " serie=" +
                 czasySeriiLiny[0].ToString("0.00") + "," + czasySeriiLiny[1].ToString("0.00") + "," + czasySeriiLiny[2].ToString("0.00"));
             BraxSport.Pokaz(wynik, 6f);
@@ -525,14 +544,26 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if (czasLinyRuszył && !anulujLine) zegarLiny += dt;
         if (zjazd) { ZjazdLiny(dt); return; }
         if (fazyLiny >= zleconeFazyLiny) return;
-        // More correctly alternating taps mean a larger bounded queue and faster
-        // continuous playback. No teleport per tap, no skipped half-cycle.
-        int kolejka = zleconeFazyLiny - fazyLiny;
-        tempoLiny = Mathf.MoveTowards(tempoLiny,
-            Mathf.Lerp(TempoLinyMin, TempoLinyMax, (kolejka - 1f) / (MaksKolejkaLiny - 1f)), dt * 12f);
-        float granica = fazyLiny % 2 == 0 ? klip.length * .5f : klip.length;
-        float przed = czas;
-        czas = Mathf.Min(czas + dt * tempoLiny, granica);
+        // Carry unused time over a hand boundary. A low frame rate must
+        // not cost the player up to a whole frame on every single reach.
+        while(dt>0f && fazyLiny<zleconeFazyLiny && !zjazd)
+        {
+            float granica = fazyLiny % 2 == 0 ? klip.length * .5f : klip.length;
+            float cel=odstepChwytow>0f ? Mathf.Clamp(klip.length*.5f/odstepChwytow,TempoLinyMin,TempoLinyMax) : TempoLinyMin;
+            if(zleconeFazyLiny-fazyLiny==MaksKolejkaLiny)cel=TempoLinyMax;
+            float krok=Mathf.Min(dt,1f/30f);
+            tempoLiny=Mathf.MoveTowards(tempoLiny,cel,12f*krok);
+            krok=Mathf.Min(krok,(granica-czas)/tempoLiny);
+            float przed=czas;
+            czas=Mathf.Min(granica,czas+tempoLiny*krok);
+            if(granica-czas<.00001f)czas=granica;
+            dt-=krok;
+            KrokChwytu(przed,granica,krok);
+        }
+    }
+
+    void KrokChwytu(float przed,float granica,float dt)
+    {
         Probkuj(czas);
         if (NajwyzszaDlon() >= limitLiny)
         {
@@ -556,6 +587,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         }
         if (czas < granica) return;
         fazyLiny++;
+        // A different body can have a slightly shorter first reach.
+        if(fazyLiny>=potrzebneChwyty)potrzebneChwyty++;
         if (fazyLiny % 2 == 0)
         {
             // The authored cycle ends with the same relative pose translated
@@ -1290,11 +1323,25 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         var status = new Rect(safe.xMin + s * .03f, safe.yMin + s * .08f, s * .4f, s * .08f);
         if (Lina)
         {
-            status.width = s * .85f;
+            status=new Rect(safe.xMin+.03f*s,safe.yMin+.025f*s,Mathf.Min(1.04f*s,safe.width-.53f*s),.176f*s);
+            BraxGui.Pigulka(status,BraxGui.Panel);
+            bool wGorze=wejscieLiny==WejscieLiny.Gotowy && !zjazd;
+            float wysokosc=wGorze?Mathf.Clamp01((NajwyzszaDlon()-poczatekZasiegu)/Mathf.Max(.001f,limitLiny-poczatekZasiegu)):0f;
             string stan = wejscieLiny == WejscieLiny.Marsz ? "PODEJŚCIE" :
-                wejscieLiny == WejscieLiny.Chwyt ? "CHWYT Z MATY" : zjazd ? (bladLiny ? "POMYŁKA · SPADASZ" : "ZJAZD") : !MozePrzechwycic ? "KOLEJKA PEŁNA" : NastepnaLewa ? "LEWA" : "PRAWA";
-            BraxGui.Napis(status, "SERIA " + Mathf.Min(powtorzenia + 1, SerieLiny) + "/3 · " + zegarLiny.ToString("0.0") + " s · " + stan,
-                BraxGui.Styl(Mathf.RoundToInt(s * .035f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
+                wejscieLiny == WejscieLiny.Chwyt ? "CHWYT Z MATY" : zjazd ? (bladLiny ? "POMYŁKA · SPADASZ" : "ZJAZD") :
+                OstatniChwyt?"OSTATNI CHWYT":!MozePrzechwycic?"UTRZYMAJ RYTM":NastepnaLewa?"LEWA":"PRAWA";
+            float rekord=BraxStatystyki.CzasObozu("LINA");
+            string tempo=odstepChwytow>0f && zegarLiny-ostatniChwyt<.95f ?
+                (1f/Mathf.Max(.3f,odstepChwytow)).ToString("0.0")+" chw./s" : "L / P";
+            var styl=BraxGui.Styl(Mathf.RoundToInt(s*.032f),true,TextAnchor.MiddleCenter);
+            BraxGui.Napis(new Rect(status.x,status.y,status.width,.065f*s),
+                "SERIA "+Mathf.Min(powtorzenia+1,SerieLiny)+"/3  ·  "+zegarLiny.ToString("0.0")+" s  ·  "+stan,styl,BraxGui.Biel);
+            var pasek=new Rect(status.x+.05f*s,status.y+.076f*s,status.width-.1f*s,.019f*s);
+            BraxGui.Prostokat(pasek,BraxGui.Ciemny);
+            BraxGui.Prostokat(new Rect(pasek.x,pasek.y,pasek.width*wysokosc,pasek.height),BraxGui.Akcent);
+            BraxGui.Napis(new Rect(status.x,status.y+.103f*s,status.width,.058f*s),
+                !czasLinyRuszył ? "LEWA / PRAWA   ·   TRZYMAJ RYTM" :
+                tempo+"  ·  BŁĘDY "+pomylkiLiny+(rekord>0f?"  ·  REKORD "+rekord.ToString("0.0")+" s":""),styl,BraxGui.Biel);
             if (Przycisk(new Rect(safe.xMax - s * .46f, safe.yMin + s * .03f, s * .27f, s * .08f), "PRZERWIJ", s))
             {
                 if (wejscieLiny != WejscieLiny.Gotowy) Zwolnij();
@@ -1306,9 +1353,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             // is a real gameplay mistake. Both are locked during descent/full queue.
             bool enabled = GUI.enabled;
             GUI.enabled = enabled && MozePrzechwycic;
-            if (Przycisk(new Rect(safe.xMin + s * .04f, safe.yMax - s * .18f, s * .34f, s * .13f), "LEWA ↑", s)) PrzechwytLiny(true);
+            if (Przycisk(new Rect(safe.xMin + s * .04f, safe.yMax - s * .18f, s * .34f, s * .13f), "LEWA ↑", s,NastepnaLewa)) PrzechwytLiny(true);
             GUI.enabled = enabled && MozePrzechwycic;
-            if (Przycisk(new Rect(safe.xMax - s * .38f, safe.yMax - s * .18f, s * .34f, s * .13f), "PRAWA ↑", s)) PrzechwytLiny(false);
+            if (Przycisk(new Rect(safe.xMax - s * .38f, safe.yMax - s * .18f, s * .34f, s * .13f), "PRAWA ↑", s,!NastepnaLewa)) PrzechwytLiny(false);
             GUI.enabled = enabled;
             return;
         }
@@ -1365,9 +1412,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         }
     }
 
-    static bool Przycisk(Rect obszar, string napis, float s)
+    static bool Przycisk(Rect obszar, string napis, float s,bool podswietl=false)
     {
-        BraxGui.Pigulka(obszar, BraxGui.Ciemny);
+        BraxGui.Pigulka(obszar, GUI.enabled && podswietl ? BraxGui.AkcentCiemny : BraxGui.Ciemny);
         BraxGui.Napis(obszar, napis, BraxGui.Styl(Mathf.RoundToInt(s * .04f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
         return GUI.enabled&&BraxDotyk.Klik(obszar);
     }

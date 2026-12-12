@@ -358,3 +358,64 @@ def bake_stations(rig, rows, matrices, indices, output, write_clip, partner=Fals
             raise ValueError(f"{name}: torso stayed rigid during the curl")
         write_clip(Path(output)/(name+".bytes"),rig,rows,matrices,indices,name,frames)
         print(f"CAMP_EXERCISE {name} frames={frames+1} motion={motion:.3f} closure={closure:.4f}")
+
+
+def bake_race_start(rig, rows, matrices, indices, output, write_clip, suffix=""):
+    """A two-point start with a planted lead foot, load transfer and first drive.
+    The player's acceleration takes over at frame 22. Source units are metres.
+    """
+    name="OBOZ_START_BIEGU"+suffix
+    rig.reset()
+    rest={n:rig.point(n).copy() for n in rig.bones}
+    rig.obj.animation_data_create()
+    rig.obj.animation_data.action=bpy.data.actions.new(name)
+    up,front,side=rig.up,rig.forward,rig.side
+    floor=rig.origin-up*rig.origin.dot(up)
+    big=rig.reach>.54
+    def smooth(x):
+        u=max(0.,min(1.,x))
+        return u*u*(3-2*u)
+    def tilt(name,angle):
+        bone=rig.bones[name]
+        m=rig.world@bone.matrix
+        a=Quaternion(side,math.radians(angle)).to_matrix().to_4x4()@m
+        a.translation=m.translation
+        bone.matrix=rig.inverse@a
+        bpy.context.view_layer.update()
+    for i in range(31):
+        rig.reset()
+        load=smooth(i/22)
+        push=smooth((i-22)/8)
+        lean=math.radians(12+30*load-16*push)
+        rig.turn("Hips",rig.point("Neck")-rig.point("Hips"),up*math.cos(lean)+front*math.sin(lean))
+        level=(.91 if big else .899)-.17*load+.105*push
+        hip=floor+up*level-front*(.47-.088*load-.174*push)
+        rig.shift(hip-rig.point("Hips"))
+        tilt("Neck",-math.degrees(lean)*.50)
+        tilt("Head",-math.degrees(lean)*.27)
+        for h,sign in (("Left",1),("Right",-1)):
+            back=sign<0
+            z=(-.72+.64*push) if back else (-.233-.165*push)
+            angle=18+14*load+12*push if back else 9*push
+            lift=(.067+.043*load+.164*push if back else .029*push)
+            foot=floor+up*(rest[h+"Foot"].dot(up)+(.006 if big else .002)+lift)+front*z+side*(sign*.12)
+            err=rig.limb(h+"UpLeg",h+"Leg",h+"Foot",foot,front+side*(sign*.16))
+            shoe=rig.bones[h+"Foot"]
+            bind=shoe.bone.matrix_local.copy()
+            bind.translation=shoe.matrix.translation
+            shoe.matrix=bind
+            bpy.context.view_layer.update()
+            tilt(h+"Foot",angle)
+            if err>.006:raise ValueError(f"{name} foot {h} {i} {err}")
+            swing=sign*(1-2*push)
+            a=math.radians(-13-load*13-(33+13*load)*swing)
+            b=a+math.radians(79+12*load)
+            for key,end,ang in (("Arm","ForeArm",a),("ForeArm","Hand",b)):
+                direction=front*math.sin(ang)-up*math.cos(ang)+side*(sign*(.17 if key=="Arm" else -.15))
+                rig.turn(h+key,rig.point(h+end)-rig.point(h+key),direction)
+            long=rig.point(h+"Hand")-rig.point(h+"ForeArm")
+            across=side.cross(long).normalized()
+            palm(rig,h,across,long)
+        rig.keys(i)
+    write_clip(output/(name+".bytes"),rig,rows,matrices,indices,name,30)
+    print("CAMP_START",name,31)

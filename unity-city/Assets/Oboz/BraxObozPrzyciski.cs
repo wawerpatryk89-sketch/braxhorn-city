@@ -50,6 +50,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         if (BraxMinigra.TarczeTrwaja) return BraxMinigra.DotykTarcz(p);
         if (BraxMinigra.TrasaTrwa) return BraxMinigra.DotykTrasy(p);
         if (BraxMinigra.Trwa) return true;
+        if (BraxObozWyscig.Trwa) return BraxObozWyscig.Dotyk(p);
         if (BraxObozBieznia.Trwa) return BraxObozBieznia.ZajmujeDotyk(p);
         if (BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa) return true;
         if (plan && plan.Zajmuje(p)) return true;
@@ -99,12 +100,12 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         ring = nowyRing;
         bool wolny = zawodnik && zawodnik.Gotowy && !zawodnik.WRingu && PieszoBezPojazdu;
         bool teraz = (ring && gracz && !gracz.Paused && !walka.WynikNaEkranie) || wolny;
-        if (BraxEkranStartowy.Czeka || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWahadlo.Trwa) teraz = false;
+        if (BraxEkranStartowy.Czeka || BraxObozWyscig.Trwa || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozBieznia.Trwa || BraxObozWahadlo.Trwa) teraz = false;
         if (teraz != aktywne) { aktywne = teraz; if (!teraz) Puszczone(); }
         // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
         // Obóz ma tylko własne przyciski walki — stare nigdy.
         BraxTouchControls.WlasneCiosy = true;
-        BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && (ring || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
+        BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && !BraxObozWyscig.Trwa && (ring || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
         if (!aktywne) return;
         Uklad();
         // Collect every held modifier first. Touch ordering on Android must

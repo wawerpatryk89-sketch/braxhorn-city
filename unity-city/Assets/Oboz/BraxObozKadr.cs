@@ -45,7 +45,7 @@ public sealed class BraxObozKadr
         return free;
     }
 
-    public void Show(BraxGymPlayer player,Bounds bounds,Vector3 preferred,Transform apparatus,float fill=.62f,float minimum=0f)
+    public void Show(BraxGymPlayer player,Bounds bounds,Vector3 preferred,Transform apparatus,float fill=.62f,float minimum=0f,bool followHeading=false)
     {
         Camera cam=player.view;
         if(!cam||preferred.sqrMagnitude<1e-6f)return;
@@ -61,12 +61,16 @@ public sealed class BraxObozKadr
         }
         else centre=focus;
         Vector3 desired=preferred.normalized;
+        // Static stations retain their chosen side. A running camera must
+        // follow the tangent, including the transition out of the start.
+        Vector3 previous=ready && followHeading ?
+            Vector3.Slerp(direction,desired,1f-Mathf.Exp(-9f*step)) : direction;
         float near=cam.nearClipPlane+.16f*K;
         float chosenDistance=0f,best=-1f;
         Vector3 selected=desired;
         for(int i=ready?-1:0;i<alternatives.Length;i++)
         {
-            Vector3 ray=i<0?direction:Quaternion.AngleAxis(alternatives[i],Vector3.up)*desired;
+            Vector3 ray=i<0?previous:Quaternion.AngleAxis(alternatives[i],Vector3.up)*desired;
             float need=Mathf.Max(minimum,Fit(bounds,ray,cam.fieldOfView,cam.aspect,near,fill)+.16f*K);
             float free=Clearance(centre,ray,need,player.transform,apparatus);
             float ratio=free/need;
