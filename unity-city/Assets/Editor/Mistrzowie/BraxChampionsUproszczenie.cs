@@ -119,6 +119,25 @@ public static class BraxChampionsUproszczenie
         var przy = new List<int>[np]; for (int i = 0; i < np; i++) przy[i] = new List<int>(6);
         var q = new double[np * 10];
         var nrm = new Vector3[nt];
+        // Keep one real corner per axis extreme of each part. Ignore unused vertices
+        // and zero-area faces (including the collapsed pebble in potted_plant_01).
+        var skrajne = new Dictionary<int, int[]>();
+        void Uwzglednij(int i)
+        {
+            int id = czesc == null ? 0 : czesc[tri[i]];
+            if (!skrajne.TryGetValue(id, out var s))
+            {
+                skrajne[id] = new[] { i, i, i, i, i, i };
+                return;
+            }
+            var p = v[tri[i]];
+            if (p.x < v[tri[s[0]]].x) s[0] = i;
+            if (p.x > v[tri[s[1]]].x) s[1] = i;
+            if (p.y < v[tri[s[2]]].y) s[2] = i;
+            if (p.y > v[tri[s[3]]].y) s[3] = i;
+            if (p.z < v[tri[s[4]]].z) s[4] = i;
+            if (p.z > v[tri[s[5]]].z) s[5] = i;
+        }
         for (int f = 0; f < nt; f++)
         {
             int a = pkt[tri[f * 3]], b = pkt[tri[f * 3 + 1]], c = pkt[tri[f * 3 + 2]];
@@ -126,6 +145,7 @@ public static class BraxChampionsUproszczenie
             zywy[f] = true; przy[a].Add(f); przy[b].Add(f); przy[c].Add(f);
             var n = Vector3.Cross(poz[b] - poz[a], poz[c] - poz[a]); float area = n.magnitude * .5f;
             if (area < 1e-14f) continue;
+            for (int k = 0; k < 3; k++) Uwzglednij(f * 3 + k);
             n /= (2f * area); nrm[f] = n;
             double d = -Vector3.Dot(n, poz[a]);
             Dodaj(q, a * 10, n.x, n.y, n.z, d, area); Dodaj(q, b * 10, n.x, n.y, n.z, d, area); Dodaj(q, c * 10, n.x, n.y, n.z, d, area);
@@ -172,12 +192,22 @@ public static class BraxChampionsUproszczenie
                 Dodaj(q, a * 10, pn.x, pn.y, pn.z, d, w); Dodaj(q, b * 10, pn.x, pn.y, pn.z, d, w);
             }
         }
+        // Pin the welded point and keep one incident face alive. Its other two
+        // corners can still move. Pinning the point alone could leave it orphaned.
+        var staly = new bool[np]; var podpora = new bool[nt];
+        foreach (var s in skrajne.Values) foreach (int i in s)
+        {
+            staly[pkt[tri[i]]] = true;
+            podpora[i / 3] = true;
+        }
         var stamp = new int[np]; var kol = new Kolejka();
         void Wstaw(int a, int b)
         {
+            if (staly[a] && staly[b]) return;
             // a onto b or b onto a, whichever costs less (each at its own place: half-edge)
             double ca = Blad(q, a * 10, b * 10, poz[b]), cb = Blad(q, b * 10, a * 10, poz[a]);
-            if (ca <= cb) kol.Push(((float)ca, a, b, stamp[a], stamp[b])); else kol.Push(((float)cb, b, a, stamp[b], stamp[a]));
+            if (staly[b] || (!staly[a] && ca <= cb)) kol.Push(((float)ca, a, b, stamp[a], stamp[b]));
+            else kol.Push(((float)cb, b, a, stamp[b], stamp[a]));
         }
         foreach (long k in krawedzie) Wstaw((int)(k / np), (int)(k % np));
         int zostalo = 0; for (int f = 0; f < nt; f++) if (zywy[f]) zostalo++;
@@ -201,6 +231,8 @@ public static class BraxChampionsUproszczenie
             bool zle = false;
             // an outline or seam point moves only along its outline / seam
             int rAB = Rodzaj(a, b), naEdge = wspolne.Count;
+            foreach (int f in wspolne) if (podpora[f]) { zle = true; break; }
+            if (zle) { Odrzucone++; continue; }
             if (rAB != 1)
             {
                 sasA.Clear();

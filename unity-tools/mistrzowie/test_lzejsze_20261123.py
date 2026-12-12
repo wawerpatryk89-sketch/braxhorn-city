@@ -40,9 +40,16 @@ class Uproszczenie(unittest.TestCase):
         if not scan or not Path(scan).exists() or not shutil.which("dotnet"):
             self.skipTest("set LZEJSZE_SCAN to a potted_plant_0x_1k.gltf (and have dotnet) to run the real simplifier on it")
         r = subprocess.run(["dotnet", "run", "-c", "Release", "--", scan, "5000"], cwd=SIM, capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
         self.assertIn("LZEJSZE_SIM OK", r.stdout, r.stdout[-2000:] + r.stderr[-2000:])
         kept = int(re.search(r"-> (\d+) triangles \(budget 5000\)", r.stdout).group(1))
         self.assertLessEqual(kept, 5000)
+        # At 5000 triangles part 0.0 of potted_plant_01 used to shrink by 4.6%.
+        # Check every part separately, including small ones inside the whole plant.
+        parts = [line for line in r.stdout.splitlines() if line.startswith("LZEJSZE_SIM mesh ")]
+        self.assertTrue(parts)
+        for line in parts:
+            self.assertRegex(line, r"bounds moved 0[.,]0\s*%$")
 
 
 if __name__ == "__main__":

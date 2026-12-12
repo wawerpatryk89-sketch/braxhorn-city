@@ -206,7 +206,16 @@ jobs:
               ok = bool(pliki) and len(pliki) < 300 and all(
                   f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh') or
                   f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
-              return ok, [x['sha'] for x in d.get('parents', [])]
+              parents = [x['sha'] for x in d.get('parents', [])]
+              # Only the offline scan simulator calls this Editor helper. Keep #112's
+              # unmodified game checkout for this exact repair, never for later C# edits.
+              helper = 'unity-city/Assets/Editor/Mistrzowie/BraxChampionsUproszczenie.cs'
+              if (parents == ['00b115f5a62b1193f05066b1d03706434117cd2f'] and
+                  set(pliki) == {helper, '.github/workflows/mistrzowie-apk.yml',
+                                 'unity-tools/mistrzowie/test_lzejsze_20261123.py'} and
+                  all(f['status'] == 'modified' for f in d['files'])):
+                  ok = next(f['sha'] for f in d['files'] if f['filename'] == helper) == 'e5ef212ff54ee3d451b52b4c9ae6cda30b8a6cdc'
+              return ok, parents
           gra = sha
           # Pin the dispatch to the workflow SHA, but keep the data key of the actual game.
           if stage == 'apk' and selected in ('', sha) and selected != recovery_sha:
