@@ -71,8 +71,8 @@ public static class BraxObozValidation
                 errors.Add("Dwie kabiny WC muszą mieć oddzielne ruchome drzwi");
             var stations=scene.GetComponentsInChildren<BraxObozTrainingStation>(true);
             // 30.11: plac zadań (BraxObozNowe) dokłada swoje stanowiska — liczą się osobno, ale też muszą mieć gracza.
-            if(stations.Count(s=>!s.placZadan)!=9||stations.Any(s=>!s.player))
-                errors.Add("Wymagane sześć stanowisk plenerowych i trzy aktywne stanowiska pod dachem");
+            if(stations.Count(s=>!s.placZadan)!=13||stations.Any(s=>!s.player))
+                errors.Add("Wymagane 7 stanowisk plenerowych, osobny tor skrzyń i 5 stanowisk siłowni");
             int placZadan=stations.Count(s=>s.placZadan);
             if(placZadan!=0&&placZadan!=9)errors.Add("Plac zadań: "+placZadan+" stanowisk zamiast 9");
             var buses=scene.GetComponentsInChildren<Transform>(true).Where(t=>t.name==BraxObozParkedBus.Name).ToArray();
@@ -118,8 +118,18 @@ public static class BraxObozValidation
             if (gyms != 1) sourceIssues.Add("Siłownia: wymagany jeden obszar gym_environment FBX, znaleziono " + gyms);
             var originalEquipment=nodes.Select(t=>t.GetComponent<BraxObozEquipmentGeometry>()).Where(e=>e).ToArray();
             var originalParts=originalEquipment.SelectMany(e=>e.sourceParts??Array.Empty<string>()).ToArray();
-            foreach(string part in new[]{"treadmill","exercise_bike","weight_bench","barbell_bar",
-                "weight_rack","dumbbell_1","kettlebell_1","pull_up_rack","parallel_bars_1","yoga_mat_1"})
+            foreach(string part in new[]{"treadmill","exercise_bike","dumbbell_1","kettlebell_1"})
+            {
+                var model=nodes.FirstOrDefault(t=>t.name=="BRAXHORN · "+part);
+                bool complete=model && model.GetComponentInChildren<MeshCollider>() &&
+                    model.GetComponentsInChildren<MeshFilter>().Any(f=>f.sharedMesh && f.sharedMesh.vertexCount>0);
+                if(complete && part=="treadmill")complete=model.GetComponent<BraxObozBieznia>();
+                if(complete && part=="exercise_bike")complete=model.GetComponent<BraxObozTrainingStation>() &&
+                    model.GetComponent<BraxObozTrainingStation>().Naped;
+                if(!complete && !originalParts.Contains(part))sourceIssues.Add("Siłownia: brak kompletnego urządzenia / "+part);
+            }
+            foreach(string part in new[]{"weight_bench","barbell_bar",
+                "weight_rack","pull_up_rack","parallel_bars_1","yoga_mat_1"})
                 if(!originalParts.Contains(part))sourceIssues.Add("Siłownia: brak oryginalnej części gym_environment FBX / "+part);
             if (tyres != 2) sourceIssues.Add("Trening opon: wymagane dwa oryginalne tractor_tire GLB, znaleziono " + tyres);
         }

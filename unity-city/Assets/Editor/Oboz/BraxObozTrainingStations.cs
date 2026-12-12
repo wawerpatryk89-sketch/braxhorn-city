@@ -61,9 +61,11 @@ public static partial class BraxObozEnvironment
 
     static void OwnerStrengthInteriors(Transform gym)
     {
+        var silownia=new BraxObozSilowniaBudowa();
         void Place(string item,float x,float z,float yaw=0f)
         {
-            Optional("oryginalne urządzenie "+item,()=>{
+            Optional("urządzenie "+item,()=>{
+                if(silownia.Place(gym,item,new Vector3(x,.22f,z),yaw))return;
                 var equipment=BraxObozGymEquipment.Place(gym,item,new Vector3(x,.22f,z),yaw);
                 string nazwa=item=="bench_press"?"WYCISKANIE":item=="exercise_bike"?"ROWER STACJONARNY":
                     item=="abdominal_bench"?"BRZUSZKI":item=="kettlebell_1"?"KETTLEBELL":item=="dumbbell_1"?"HANTLE":null;

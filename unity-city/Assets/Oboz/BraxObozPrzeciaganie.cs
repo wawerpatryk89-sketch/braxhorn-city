@@ -7,7 +7,8 @@ internal sealed class BraxObozPrzeciaganie
     const float K=BraxObozZawodnik.K;
     // Offsets include the distance from each skeleton to the padded palm.
     public const float ChwytBraxa=.062f;
-    const float ChwytNyxy=.032f;
+    public const float LewyChwytBraxa=ChwytBraxa-.006f;
+    const float ChwytNyxy=.036f;
     const float PolowaLiny=4.2f, Rozstaw=2.57f;
     readonly BraxObozNyxa nyxa;
     readonly AnimationClip klip;
@@ -17,10 +18,15 @@ internal sealed class BraxObozPrzeciaganie
     readonly Vector3 srodek, os, bok;
     Quaternion obrot;
     Vector3 startNyxy, startBraxa;
-    float chwytStart;
+    readonly BraxObozProfilLiny profil=new BraxObozProfilLiny();
+    readonly Material splot, tkanina;
+    GameObject widok;
+    Mesh siatka;
+    bool widoczna;
 
     public BraxObozPrzeciaganie(BraxObozTrainingStation st,Vector3 gracz)
     {
+        splot=st.splotLiny;tkanina=st.znakLiny;
         nyxa=st.partnerka;klip=st.ruchPartnerki;lina=st.linaDoPrzeciagania;
         srodek=lina.position+lina.right*(PolowaLiny*K);
         srodek.y=st.punktSprzetu.y;
@@ -38,7 +44,7 @@ internal sealed class BraxObozPrzeciaganie
     public bool Gotowa=>nyxa && nyxa.isActiveAndEnabled && nyxa.PrzyLinie && model && lina;
     public bool Zacznij()
     {
-        if(!lewa.Gotowa||!prawa.Gotowa||!barkL||!barkP||!stopaL||!stopaP||!nyxa.ZajmijLine())return false;
+        if(!splot||!tkanina||!lewa.Gotowa||!prawa.Gotowa||!barkL||!barkP||!stopaL||!stopaP||!nyxa.ZajmijLine())return false;
         nyxa.transform.SetPositionAndRotation(srodek+os*Rozstaw*K,Quaternion.LookRotation(-os));
         obrot=Quaternion.identity;
         Probkuj(0f);
@@ -50,6 +56,18 @@ internal sealed class BraxObozPrzeciaganie
         startNyxy=nyxa.transform.position+os*Vector3.Dot(srodek+os*(Rozstaw*K)-stopy,os)
             +bok*Vector3.Dot(srodek-chwyt,bok);
         nyxa.transform.position=startNyxy;
+        widoczna=lina.gameObject.activeSelf;
+        widok=new GameObject("Przeciąganie · lina w dłoniach");
+        widok.transform.SetPositionAndRotation(srodek,Quaternion.LookRotation(-bok,Vector3.up));
+        widok.transform.localScale=Vector3.one*K;
+        siatka=new Mesh{name="Lina 8,4 m"};
+        siatka.MarkDynamic();
+        siatka.vertices=profil.v;
+        siatka.subMeshCount=2;
+        siatka.SetTriangles(profil.splot,0);siatka.SetTriangles(profil.znak,1);
+        widok.AddComponent<MeshFilter>().sharedMesh=siatka;
+        widok.AddComponent<MeshRenderer>().sharedMaterials=new[]{splot,tkanina};
+        widok.SetActive(false);
         return true;
     }
 
@@ -61,17 +79,14 @@ internal sealed class BraxObozPrzeciaganie
 
     public void UstawBraxa(Transform gracz,Vector3 stopy,Vector3 chwyt)
     {
-        chwytStart=Vector3.Dot(chwyt-gracz.position,os);
         startBraxa=gracz.position + os*Vector3.Dot(srodek-os*(Rozstaw*K)-stopy,os)
             +bok*Vector3.Dot(srodek-chwyt,bok)+Vector3.up*(srodek.y-gracz.position.y);
         gracz.position=startBraxa;
     }
 
-    public void Krok(Transform gracz,Transform lewaStopa,Transform prawaStopa,Vector3 chwyt,float faza)
+    public void Krok(Transform gracz,Transform lewaStopa,Transform prawaStopa,Vector3 chwytL,Vector3 chwytP,float faza)
     {
-        // Both grips travel along the same world axis with a half-cycle
-        // offset. Measure before moving the capsule to avoid double travel.
-        float ruchRak=Vector3.Dot(chwyt-gracz.position,os)-chwytStart;
+        var przed=gracz.position;
         Probkuj(faza);
         float metry=BraxMinigra.PrzewagaLiny;
         var delta=-os*(metry*K);
@@ -85,14 +100,14 @@ internal sealed class BraxObozPrzeciaganie
             Przestap(lewaStopa,prawaStopa,t,krok,-os,os);
             Przestap(stopaP,stopaL,t,krok,-os,-os);
         }
-        var chwytNyxy=(lewa.Srodek(ChwytNyxy)+prawa.Srodek(ChwytNyxy))*.5f;
-        // Near the finish, leave the last centimetres to the scored step.
-        float luz=Mathf.Max(0f,(1.5f-Mathf.Abs(metry))*K);
-        Vector3 znak=srodek+delta+os*Mathf.Clamp(ruchRak,-.92f*luz,.92f*luz);
-        znak.y=(chwyt.y+chwytNyxy.y)*.5f;
-        // Original mesh is 8.4 m long with a painted centre at local X=4.2 m.
-        // Never stretch the rope or the mark.
-        lina.position=znak-lina.right*(PolowaLiny*K);
+        var d=gracz.position-przed;
+        var tLiny=widok.transform;
+        tLiny.position=srodek+delta;
+        profil.Ustaw(tLiny.InverseTransformPoint(chwytP+d),tLiny.InverseTransformPoint(chwytL+d),
+            tLiny.InverseTransformPoint(lewa.Srodek(ChwytNyxy)),tLiny.InverseTransformPoint(prawa.Srodek(ChwytNyxy)),
+            faza,Time.deltaTime,PolowaLiny);
+        siatka.vertices=profil.v;siatka.normals=profil.n;siatka.RecalculateBounds();
+        if(!widok.activeSelf){lina.gameObject.SetActive(false);widok.SetActive(true);}
     }
 
     static void Przestap(Transform pierwsza,Transform druga,float t,float krok,Vector3 kierunek,Vector3 przod)
@@ -120,5 +135,11 @@ internal sealed class BraxObozPrzeciaganie
         return kadr;
     }
 
-    public void Zwolnij(){if(nyxa)nyxa.OddajLine();}
+    public void Zwolnij()
+    {
+        if(widok){widok.SetActive(false);Object.Destroy(widok);}
+        if(siatka)Object.Destroy(siatka);
+        if(lina)lina.gameObject.SetActive(widoczna);
+        if(nyxa)nyxa.OddajLine();
+    }
 }

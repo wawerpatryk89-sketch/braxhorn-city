@@ -120,7 +120,16 @@ class StatystykiObozu(unittest.TestCase):
 
     def test_walidacja_liczy_plac_zadan_osobno(self):
         v = czytaj(EDITOR / "BraxObozValidation.cs")
-        self.assertIn("stations.Count(s=>!s.placZadan)!=9", v)
+        # Each outdoor mat owns a station. The box course is independent,
+        # and the treadmill has its own interaction outside the series.
+        src = czytaj(EDITOR / "BraxObozTrainingStations.cs")
+        maty = len(re.findall(r'^        Station\("', src, re.M))
+        self.assertEqual(maty, 7)
+        self.assertIn("BraxObozSkrzynie.Place(", src)
+        self.assertIn("AddComponent<BraxObozTrainingStation>", czytaj(EDITOR / "BraxObozSkrzynie.cs"))
+        for item in ("bench_press","abdominal_bench","exercise_bike","kettlebell_1","dumbbell_1"):
+            self.assertIn('"'+item+'"',src)
+        self.assertIn(f"stations.Count(s=>!s.placZadan)!={maty+1+5}", v)
         self.assertIn("stations.Any(s=>!s.player)", v)
         self.assertIn("s.placZadan = true", czytaj(EDITOR / "BraxObozNowe.cs"))
 

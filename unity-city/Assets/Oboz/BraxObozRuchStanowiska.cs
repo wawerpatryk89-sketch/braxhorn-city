@@ -80,7 +80,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         }
     }
     Transform bazaKadru;
-    Vector3 ChwytLiny=>(chwytL.Srodek(BraxObozPrzeciaganie.ChwytBraxa)+chwytP.Srodek(BraxObozPrzeciaganie.ChwytBraxa))*.5f;
+    Vector3 ChwytLiny=>(chwytL.Srodek(BraxObozPrzeciaganie.LewyChwytBraxa)+chwytP.Srodek(BraxObozPrzeciaganie.ChwytBraxa))*.5f;
     Vector3 ChwytSan=>(chwytL.Srodek(.046f)+chwytP.Srodek(.055f))*.5f;
 
     const float K = BraxObozZawodnik.K;
@@ -132,7 +132,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             obiekt.opona=obiekt.opony[index];obiekt.obrysOpony=obiekt.obrysyOpon[index];
         }
         if(nazwa=="FALE"&&!obiekt.liny)return false;
-        if(nazwa=="ROWER"&&(!obiekt.rower||!obiekt.zrodloPedalow||obiekt.czesciPedalow==null||
+        if(nazwa=="ROWER"&&!obiekt.Naped&&(!obiekt.rower||!obiekt.zrodloPedalow||obiekt.czesciPedalow==null||
             obiekt.czesciPedalow.Length!=obiekt.zrodloPedalow.vertexCount))return false;
         if((nazwa=="HANTLE"||nazwa=="WYCISKANIE"||nazwa=="KETTLEBELL")&&
             (obiekt.ciezary==null||obiekt.ciezary.Length==0||!obiekt.ciezary[0]))return false;
@@ -224,6 +224,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             Vector3 osDloni=ruch=="WYCISKANIE" ? chwytL.Srodek(.0192f)-chwytP.Srodek(.0192f) : chwytP.Os;
             if(Vector3.Dot(osDloni,osSprzetu)<0f)osSprzetu=-osSprzetu;
         }
+        if(ruch=="HANTLE"||ruch=="KETTLEBELL")OdlaczKolizje(ciezary[0]);
         if(ruch=="HANTLE" && pozycjeCiezarow.Length>0)
         {
             var oryginal=ciezary[0];
@@ -279,7 +280,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         }
         float floor=kotwica.y;
         if(ruch=="PORECZE")floor-=1.30f*K;
-        if(ruch=="ROWER")floor-=.808f*K;
+        if(ruch=="ROWER")floor=stacja.Naped?stacja.transform.position.y:floor-.808f*K;
         if(ruch=="WYCISKANIE")floor-=.481f*K;
         if(ruch=="BRZUSZKI")floor-=.45f*K;
         Vector3 start=new Vector3(kotwica.x,floor,kotwica.z);
@@ -389,7 +390,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         else if(ruch=="PRZECIAGANIE")
         {
             if(para==null||!para.Gotowa){BraxMinigra.Przerwij();return;}
-            para.Krok(gracz.transform,stopaL,stopaP,ChwytLiny,faza);
+            para.Krok(gracz.transform,stopaL,stopaP,chwytL.Srodek(BraxObozPrzeciaganie.LewyChwytBraxa),
+                chwytP.Srodek(BraxObozPrzeciaganie.ChwytBraxa),faza);
         }
         if(stacja.opona)
         {
@@ -410,7 +412,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             float strona=((Mathf.FloorToInt(czasJazdy/7.5f)&1)==0 ? 1f : -1f);
             glowa.rotation=Quaternion.AngleAxis(7f*spojrzenie*strona,Vector3.up)*glowa.rotation;
         }
-        if(rowerRuch)ObrocPedaly(faza);
+        if(stacja.Naped)stacja.UstawKorbe(faza,BraxMinigra.PelneCykleSerii);
+        else if(rowerRuch)ObrocPedaly(faza);
         if(pozycjeCiezarow.Length>0)UstawCiezarWChwycie();
         if(!gracz.view)return;
         var frame=para!=null?para.Kadr():obszar;
@@ -504,6 +507,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
                 gracz.TravelTo(powrot,obrotPowrotu.eulerAngles.y+180f);
                 gracz.body.enabled=poprzedniKontroler;
             }
+            if(stacja.Naped)stacja.UstawKorbe(0f,0);
             if(rowerRuch)
             {
                 if(stacja.rower)stacja.rower.sharedMesh=rowerOryginal;

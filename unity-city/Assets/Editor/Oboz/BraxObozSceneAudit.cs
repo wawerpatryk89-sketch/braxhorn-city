@@ -696,7 +696,7 @@ public static class BraxObozSceneAudit
             {
                 Training(st.player && st.wykonawca && st.ruchStanowiska && st.ruchStanowiska.length>0f,st.label+" · animacja");
                 if(id=="PRZECIAGANIE")Training(st.partnerka && nyxa.Contains(st.partnerka) && st.ruchPartnerki &&
-                    st.ruchPartnerki!=st.ruchStanowiska && st.ruchPartnerki.length>0f && st.linaDoPrzeciagania,st.label+" · przeciwniczka i lina");
+                    st.ruchPartnerki!=st.ruchStanowiska && st.ruchPartnerki.length>0f && st.linaDoPrzeciagania && st.splotLiny && st.znakLiny,st.label+" · przeciwniczka i lina");
                 if(id=="SANIE")Training(st.sanie!=null && st.sanie.Length==2 && st.sanie.All(t=>t) &&
                     st.stanowiska!=null && st.stanowiska.Length==2,st.label+" · oba tory");
                 if(id=="OPONA")Training(st.opony!=null && st.opony.Length==2 && st.obrysyOpon!=null &&
@@ -705,7 +705,7 @@ public static class BraxObozSceneAudit
                 if(id=="FALE")Training(st.liny && st.liny.splot && st.liny.uchwyt && st.liny.okucie,st.label+" · liny");
                 if(id=="WYCISKANIE" || id=="HANTLE" || id=="KETTLEBELL")
                     Training(st.ciezary!=null && st.ciezary.Length>0 && st.ciezary.All(t=>t),st.label+" · obciążenie");
-                if(id=="ROWER")Training(st.rower && st.zrodloPedalow && st.czesciPedalow!=null &&
+                if(id=="ROWER")Training((st.Naped && st.licznikRoweru && st.ekranRoweru) || st.rower && st.zrodloPedalow && st.czesciPedalow!=null &&
                     st.czesciPedalow.Length==st.zrodloPedalow.vertexCount && st.czesciPedalow.Any(v=>v==2) &&
                     st.czesciPedalow.Any(v=>v==3),st.label+" · pedały");
             }

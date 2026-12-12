@@ -21,6 +21,39 @@ def number(pattern, text):
 
 
 class TrainingStations(unittest.TestCase):
+    def test_pedal_path_and_bar_share_the_rider_coordinate_frame(self):
+        model=(EDIT / "BraxObozSilownia.cs").read_text()
+        poses=(TOOLS / "animacje/blender/serie_obozu.py").read_text()
+        radius=number(r'up\*math.cos\(a\)\)\*([.\d]+)',poses)
+        pedal=number(r'new Vector3\(\.218f\*s,-([.\d]+)f\*s,0\)',model)
+        hip=number(r'Hip=([.\d]+)f',model)
+        axis=number(r'Axis=P\(([.\d]+)f',model)
+        bar=number(r'var bar=P\(([.\d]+)f',model)
+        ankle=number(r'front\*\.34 - up\*([.\d]+)',poses)
+        hand=number(r'front\*\.79\+up\*([.\d]+)',poses)
+        self.assertAlmostEqual(hip+hand,bar)
+        for i in range(97):
+            for sign in (-1,1):
+                angle=math.tau*i/96
+                foot=hip-ankle+sign*radius*math.cos(angle)
+                top=axis+sign*pedal*math.cos(angle)+.020
+                self.assertAlmostEqual(foot-top,.115)
+                self.assertGreater(top,.14)
+                self.assertAlmostEqual(sign*radius*math.sin(angle),sign*pedal*math.sin(angle))
+
+    def test_tug_contact_indices_cover_all_rings_and_tape(self):
+        src=read("ObozProfilLiny")
+        rings=int(number(r'Ogon=(\d+)',src))
+        half=int(number(r'Pol=(\d+)',src))
+        sides=int(number(r'Boki=(\d+)',src))
+        count=2*(rings+1+half)+1
+        self.assertEqual(len(set([rings,rings+1,count-2-rings,count-1-rings])),4)
+        self.assertLess(count*sides,65536)
+        self.assertIn("p[Ogon]=tylA;p[N-1-Ogon]=tylB",src)
+        self.assertIn("p[Ogon+1]=przodA;p[N-2-Ogon]=przodB",src)
+        self.assertIn("siatka.RecalculateBounds()",read("ObozPrzeciaganie"))
+        self.assertIn("lina.gameObject.SetActive(widoczna)",read("ObozPrzeciaganie"))
+
     def test_five_separate_surfaces_and_partner_positions(self):
         source = (TOOLS / "nowe/oboz_nowe.py").read_text()
         mats = source.split("def tarcze(", 1)[1].split("def ", 1)[0]

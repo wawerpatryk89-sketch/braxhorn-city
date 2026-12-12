@@ -16,6 +16,35 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public BraxObozRuchStanowiska wykonawca;
     public Vector3 punktSprzetu, kierunekSprzetu;
     public Transform[] ciezary;
+    public Material splotLiny,znakLiny;
+    public Transform kolo,korba,pedalL,pedalP;
+    public MeshRenderer licznikRoweru;
+    public Shader ekranRoweru;
+    Material odczyt;
+    BraxObozMonitor licznik;
+    void Start()
+    {
+        if(!Naped||!licznikRoweru||!ekranRoweru)return;
+        licznik=new BraxObozMonitor();
+        licznik.Numbers.name="Rower · obroty";
+        licznik.Obroty(0,program.cykle);
+        odczyt=new Material(ekranRoweru){mainTexture=licznik.Numbers};
+        licznikRoweru.sharedMaterial=odczyt;
+    }
+    void OnDestroy()
+    {
+        if(odczyt)Destroy(odczyt);
+        if(licznik!=null && licznik.Numbers)Destroy(licznik.Numbers);
+    }
+    public bool Naped=>kolo && korba && pedalL && pedalP && pedalL.parent==korba && pedalP.parent==korba;
+    public void UstawKorbe(float faza,int obroty)
+    {
+        licznik?.Obroty(obroty,program.cykle);
+        float kat=faza*360f;
+        korba.localRotation=Quaternion.AngleAxis(kat,Vector3.right);
+        pedalL.localRotation=pedalP.localRotation=Quaternion.AngleAxis(-kat,Vector3.right);
+        kolo.localRotation=Quaternion.AngleAxis(kat*3f,Vector3.right);
+    }
     public MeshFilter rower;
     public Mesh zrodloPedalow;
     public byte[] czesciPedalow;

@@ -56,6 +56,24 @@ internal sealed class BraxObozMonitor
             right-=t;
         }
     }
+    // Count complete turns only, including after the player pauses between taps.
+    int obroty=-1,cel=-1;
+    public void Obroty(int ile,int razem)
+    {
+        ile=Mathf.Clamp(ile,0,razem);
+        if(obroty==ile && cel==razem)return;
+        obroty=ile;cel=razem;
+        Fill(0,0,W,H,new Color32(10,15,21,255));
+        var red=new Color32(231,36,55,255);
+        Fill(25,25,462,9,red);
+        Number(ile,143,163,2,14);
+        Number(razem,373,179,2,10);
+        for(int j=0;j<14;j++)Fill(271-4*j,94+10*j,9,11,red);
+        for(int j=0;j<razem;j++)Fill(27+j*458/razem,290,Mathf.Max(1,458/razem-5),45,
+            j<ile?green:new Color32(65,79,96,255));
+        Numbers.SetPixels32(pixels);Numbers.Apply(false,false);
+    }
+
     public void Refresh(float belt,float seconds,float metres,float kcal,bool running,bool inTempo,
         float lo,float hi,float runner)
     {

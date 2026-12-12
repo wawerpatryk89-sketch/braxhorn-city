@@ -25,7 +25,7 @@ CYCLES = {
     "FALE": (pose(25, 44, -30, (58, 8), (92, 54)), pose(25, 44, -30, (8, 58), (54, 92))),
     "STOPIEN": (pose(8, (68, 8), (-9, -5), (0, 22), (54, 73)), pose(5, (9, 35), (-4, -45), (24, 0), (71, 45))),
     "ROZGRZEWKA": (pose(4, 10, -6, -8, 8), pose(2, 19, -10, 128, 150)),
-    "ROWER": (pose(67, (78, 35), (-36, -18), 50, 79), pose(67, (35, 78), (-18, -36), 50, 79)),
+    "ROWER": (pose(37, (78, 35), (-36, -18), 50, 79), pose(37, (35, 78), (-18, -36), 50, 79)),
     "WYCISKANIE": (pose(-86, 85, 0, 173, 176), pose(-86, 85, 0, 106, 170)),
     "BRZUSZKI": (pose(-112, 72, -15, 98, 147), pose(-12, 72, -15, 92, 141)),
     "HANTLE": (pose(4, 12, -9, 3, 14), pose(1, 10, -7, (3, 9), (14, 147))),
@@ -71,6 +71,24 @@ def station_pose(rig, exercise, phase, rest):
         angles[0]=6.+(angles[0]-6.)*(21./31.)
     spine = rig.point("Neck") - rig.point("Hips")
     rig.turn("Hips", spine, -direction(-angles[0]))
+    if exercise in ("SANIE","PRZECIAGANIE"):
+        # Load passes from the planted foot through the trunk to the opposite
+        # shoulder. Solve both chains afterwards, so the contacts stay fixed.
+        swing=math.sin(2*math.pi*phase)
+        driving=exercise=="SANIE"
+        yaw=(10. if driving else 5.)*swing
+        pitch=(6.*swing*swing-2.) if driving else 3.*swing
+        roll=(-4. if driving else 2.)*swing
+        for name, weight in (("Spine",.35),("Spine1",.38),("Spine2",.27),("Neck",-.56),("Head",-.23)):
+            bone=rig.bones[name]
+            matrix=rig.world@bone.matrix
+            turn=(Quaternion(up,math.radians(weight*yaw)) @
+                  Quaternion(up.cross(front),math.radians(weight*pitch)) @
+                  Quaternion(front,math.radians(weight*roll)))
+            posed=turn.to_matrix().to_4x4()@matrix
+            posed.translation=matrix.translation
+            bone.matrix=rig.inverse@posed
+            bpy.context.view_layer.update()
     for j, (hand, sign) in enumerate((("Left", 1), ("Right", -1))):
         def aim(bone, child, goal):
             rig.turn(hand + bone, rig.point(hand + child) - rig.point(hand + bone), goal)
@@ -88,7 +106,7 @@ def station_pose(rig, exercise, phase, rest):
         # along the track; the head responds slightly to the pedal stroke.
         tilt = up.cross(front).normalized()
         nod = math.sin(2*math.pi*phase)
-        for name, degrees in (("Spine2",-9),("Neck",-25+1.6*nod),("Head",-23+.8*nod)):
+        for name, degrees in (("Spine2",-4),("Neck",-12+1.6*nod),("Head",-11+.8*nod)):
             bone = rig.bones[name]
             m = rig.world@bone.matrix
             corrected = Quaternion(tilt,math.radians(degrees)).to_matrix().to_4x4()@m
@@ -103,9 +121,9 @@ def station_pose(rig, exercise, phase, rest):
         middle = rig.point("Hips") + front*.34 - up*.565
         for hand, sign in (("Left", 1), ("Right", -1)):
             a = 2*math.pi*phase + (0 if sign==1 else math.pi)
-            pedal = middle + side * (sign*.345)
+            pedal = middle + side * (sign*.19)
             pedal += (front*math.sin(a)+up*math.cos(a))*.217
-            rig.limb(hand+"UpLeg", hand+"Leg", hand+"Foot", pedal, front)
+            rig.limb(hand+"UpLeg", hand+"Leg", hand+"Foot", pedal, front+side*(sign*.22))
             rig.turn(hand+"Foot", rig.point(hand+"ToeBase")-rig.point(hand+"Foot"),rest[hand+"ToeBase"]-rest[hand+"Foot"])
     elif exercise == "BRZUSZKI":
         # The original decline bench drops 25 degrees toward the head. Set the
@@ -192,17 +210,17 @@ def station_pose(rig, exercise, phase, rest):
     # Fixed grip on handlebars and sled. Stay within reach on the measured rig.
     if exercise == "PRZECIAGANIE":
         # Both players brace on the mat. The rope runs beside the hip,
-        # through both palms at a common height, even with different rigs.
+        # through each calibrated grip. Nyxa has a longer hip attachment.
         pull=.5-.5*math.cos(2*math.pi*phase)
         hips=rig.point("Hips")
-        base=rig.origin+up*(.865-rig.origin.dot(up)-.065*pull)
+        base=rig.origin+up*(.865-rig.origin.dot(up)-(.065 if rig.reach>.54 else .042)*pull)
         rig.shift(base-hips-front*.048*pull)
         # Clearance determined from the textured athlete meshes. Account
         # for padded fingers and the palm skin beyond the skeletal socket.
         thick=rig.reach>.54
-        socket=.062 if thick else .032
+        socket=.062 if thick else .036
         center=rig.origin+front*(.315-.188*pull)-side*(.265 if thick else .21)
-        center+=up*(1.005-rig.origin.dot(up))
+        center+=up*(1.065-.14*pull+.022*swing-rig.origin.dot(up))
         for hand, sign in (("Left",1),("Right",-1)):
             ankle=rig.origin+side*(sign*.155)+front*(sign*.155+.04)
             ankle+=up*(rest[hand+"Foot"]-rig.origin).dot(up)
@@ -212,8 +230,8 @@ def station_pose(rig, exercise, phase, rest):
             fixed.translation=shoe.matrix.translation
             shoe.matrix=fixed
             bpy.context.view_layer.update()
-            grip=center+front*(sign*.079)
-            error=supported_grip(rig,hand,grip,front*sign,socket,-up+side*(sign*.50),up+side*sign*.35)
+            grip=center+front*(sign*.079)+up*(sign*.014*(pull-.5))
+            error=supported_grip(rig,hand,grip,front*sign,socket-(.006 if thick and sign==1 else 0.),-up+side*(sign*.50),up+side*sign*.35)
             if error>.003 or foot_error>.003:
                 raise ValueError(f"Rope contact {phase=} {hand=} error={error:.5f} foot={foot_error:.5f}")
     if exercise=="SANIE":
@@ -222,7 +240,7 @@ def station_pose(rig, exercise, phase, rest):
         stride=16./24.
         bend=math.sin(phase*2*math.pi)**2
         hips=rig.origin-up*rig.origin.dot(up)+up*(.837+.025*bend)
-        rig.shift(hips-rig.point("Hips")+side*(.022*math.sin(phase*2*math.pi)))
+        rig.shift(hips-rig.point("Hips")+side*(.033*swing)+front*(.037*bend-.016))
         for hand,sign in (("Left",1),("Right",-1)):
             u=(phase+(0. if sign==1 else .5))%1.
             t=min(1.,2*u)
@@ -241,8 +259,10 @@ def station_pose(rig, exercise, phase, rest):
     if exercise in ("ROWER","SANIE"):
         for hand,sign in (("Left",1),("Right",-1)):
             if exercise=="ROWER":
-                grip=rig.point("Hips")+front*.951+up*.116+side*(sign*.35)
-                supported_grip(rig,hand,grip,side*sign,.021,-up+side*(sign*.45),front-up*.25)
+                grip=rig.point("Hips")+front*.79+up*.235+side*(sign*.29)
+                error=supported_grip(rig,hand,grip,side*sign,.049 if sign==1 else .052,-up+side*(sign*.45),front-up*.25)
+                if error>.002:
+                    raise ValueError(f"Bike grip {phase=} {hand=} missed by {error:.4f}")
             else:
                 grip=rig.origin+side*(sign*.24)+front*.88+up*(1.085-rig.origin.dot(up))
                 error=supported_grip(rig,hand,grip,up*sign,.046 if sign==1 else .055,-up+side*(sign*.5),front)

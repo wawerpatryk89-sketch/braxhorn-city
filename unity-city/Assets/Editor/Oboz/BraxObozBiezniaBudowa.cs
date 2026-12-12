@@ -64,9 +64,15 @@ public static class BraxObozBiezniaBudowa
         }
         AssetDatabase.ImportAsset(TexturePath,ImportAssetOptions.ForceSynchronousImport);
         var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(TexturePath);
+        foreach(var t in root.GetComponentsInChildren<BraxObozBieznia>(true))
+        {
+            t.surfaceShader=Shader.Find("Unlit/Texture");
+            t.displayShader=Shader.Find("Unlit/Transparent");
+            t.gracz=player;t.brax=brax;t.monitor=texture;
+        }
         foreach(var equipment in root.GetComponentsInChildren<BraxObozEquipmentGeometry>(true))
         {
-            if(equipment.sourceParts==null||!equipment.sourceParts.Contains("treadmill"))continue;
+            if(equipment.GetComponent<BraxObozBieznia>()||equipment.sourceParts==null||!equipment.sourceParts.Contains("treadmill"))continue;
             if(!texture){Debug.LogError("BRAX_CAMP_TREADMILL monitor missing");continue;}
             if(!equipment.TryMeasureBounds(out var bounds))continue;
             var patches=Patches(equipment);

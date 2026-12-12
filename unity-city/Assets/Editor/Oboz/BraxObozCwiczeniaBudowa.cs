@@ -179,6 +179,18 @@ public static class BraxObozCwiczeniaBudowa
         st.kierunekSprzetu=st.transform.forward;
         st.punktSprzetu=PoziomMaty(st.transform.position);
         st.maPunktSprzetu=true;
+        if(id=="ROWER"&&st.Naped)
+        {
+            st.punktSprzetu=st.transform.TransformPoint(new Vector3(0,BraxObozSilownia.Hip-.08f,-.34f));
+            st.stanowiska=new[]{st.punktSprzetu};
+            return;
+        }
+        if(!geometry && (id=="HANTLE"||id=="KETTLEBELL")&&st.ciezary!=null&&st.ciezary.Length>0)
+        {
+            st.punktSprzetu=PoziomMaty(st.transform.position-st.transform.forward*(.45f*K));
+            st.stanowiska=new[]{st.punktSprzetu};
+            return;
+        }
         if(id=="SANIE")
         {
             st.sanie=st.GetComponentsInChildren<MeshFilter>(true).Where(m=>m.name.StartsWith("Sanie · tor ",StringComparison.Ordinal)).Select(m=>m.transform).ToArray();
@@ -200,6 +212,8 @@ public static class BraxObozCwiczeniaBudowa
             if(id=="BALE"&&st.bal&&st.worek)st.stanowiska=new[]{st.bal.position,st.worek.position};
             if(id=="PRZECIAGANIE"&&st.linaDoPrzeciagania)
             {
+                st.splotLiny=BraxObozMaterials.Plain("oboz-splot-konopny",new Color(.77f,.56f,.31f),.19f);
+                st.znakLiny=BraxObozMaterials.Plain("oboz-tasma-liny",new Color(.92f,.055f,.042f),.24f);
                 var line=st.linaDoPrzeciagania;
                 st.stanowiska=new Vector3[5];
                 for(int i=0;i<5;i++)st.stanowiska[i]=line.position+line.right*(2.1f*i*K);
