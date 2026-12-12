@@ -24,10 +24,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // Chwila trafienia CIOSU / KOPU (ta sama co trening na workach siłowni): pozycja gracza, kierunek, true = kopnięcie.
     // Słuchają worki, liny ringu i piłki osiedla (BraxWorek, BraxLina, BraxPilka) — bez zależności gracza od nich.
     public static event Action<Vector3,Vector3,bool> OnCios;
-    // OBÓZ (właściciel 1.12, 19:11: „Brax ma być ten z areny, z tym stylem walki”): chwila trafienia z klatki ciosu Areny
+    // OBÓZ: chwila trafienia z klipu postaci
     // zgłaszana przez zewnętrznego wykonawcę ruchów — ci sami słuchacze (worki, liny, piłki) co przy klipach Punch/Kick.
     public static void ZglosCios(Vector3 skad,Vector3 kierunek,bool kop)=>OnCios?.Invoke(skad,kierunek,kop);
-    // OBÓZ: zewnętrzny wykonawca ruchów (Brax z Areny: FighterPosePlayer i akcje Areny) zamiast klipów Animation.
+    // OBÓZ: ruch postaci 3D w obozie i przekazanie sterowania przy sparingu.
     // Gdy null (miasto, osiedle, siłownia) — BraxGymPlayer działa dokładnie jak wcześniej.
     public interface IRuchy
     {
@@ -36,12 +36,12 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float Chod { get; }                 // prędkość pełnego chodu (jednostki świata / s)
         float Bieg { get; }                 // prędkość pełnego biegu
         void Ruch(float predkosc,bool naZiemi,float dt);   // co klatkę: lokomocja i zegar akcji
-        Vector3 ZabierzPrzesuniecie();      // ruch zapisany w akcji (wypad, odskok) od ostatniego odczytu, w świecie
         bool Polecenie(string key);         // punch / kick / jump z dotyku i strony WWW
         bool Reakcja(string name);
     }
     [NonSerialized] public IRuchy ruchy;
     private Vector2 move;
+    public Vector2 KierunekObozu => move;
     private float yaw, pitch = 19f, distance = BraxKameraStandard.Pieszo, vertical, speed;
     [SerializeField] private float defaultCameraDistance=BraxKameraStandard.Pieszo, cameraTargetHeight=1.65f;
     public void ConfigureCamera(float metres,float targetHeight)
@@ -268,7 +268,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         bool jumping=ruchy==null&&acting&&action=="Jump";   // w skoku: pęd zostaje, sterowanie lekkie
         float mag=move.magnitude;   // 1.11: chód przy lekkim wychyleniu (0.9–2.1 m/s), płynnie w bieg przy mocnym (do 5.2 m/s), bez przycisku BIEG
         float naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(.9f,2.1f,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(2.1f,5.2f,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):2.1f);
-        // OBÓZ: Brax z Areny — chód i bieg w tempie jego klipów (ADVENTURE_WALK / ENTRY_RUN), żeby stopy nie ślizgały się.
+        // OBÓZ: Brax — chód i bieg w tempie klipów obozu, żeby stopy nie ślizgały się.
         if(ruchy!=null)naJoy=mag<.12f?0f:mag<.7f?Mathf.Lerp(ruchy.Chod*.5f,ruchy.Chod,(mag-.12f)/.58f):(runEnabled?Mathf.Lerp(ruchy.Chod,ruchy.Bieg,Mathf.SmoothStep(0f,1f,(mag-.7f)/.22f)):ruchy.Chod);
         float target=jumping?speed:!acting?naJoy:0;
         speed=Mathf.MoveTowards(speed,target,dt*15f);
@@ -283,6 +283,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         joyHeld=joy;
         if((AutoCamera || ruchy!=null)&&joy){var q=Quaternion.Euler(0,joyRefYaw,0);right=q*Vector3.right;forward=q*Vector3.forward;}
         Vector3 direction=right*move.x+forward*move.y;
+        // Ignore tiny stick noise for turning too, using the same threshold as walking.
+        if(ruchy!=null && !joy && !kameraTarcz)direction=Vector3.zero;
         if(direction.sqrMagnitude>.01f && (!acting||jumping))transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-dt*12f));
         if(jumpPending)
         {
@@ -305,7 +307,6 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // is aligned to the capsule by the camp pose player, not by steering sideways.
         Vector3 startRuchu=transform.position;
         Vector3 step=(moveDir*predkoscKroku+Vector3.up*vertical)*dt;
-        if(ruchy!=null)step+=ruchy.ZabierzPrzesuniecie();   // wypad w ciosie, odskok — z danych akcji Areny
         int n=Mathf.Max(1,Mathf.CeilToInt(step.magnitude/.16f));for(int i=0;i<n;i++)body.Move(step/n);
         if(transform.position.y<(cityWorld?-20f:-3f))Command("reset");
         if(!cityWorld&&transform.position.z>20.2f){body.enabled=false;var q=transform.position;q.z=20.2f;transform.position=q;body.enabled=true;}
@@ -361,7 +362,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     bool pierwszaKlatkaKameryObozu = true;
     private void LateUpdate()
     {
-        if(ruchy==null)JumpHips();   // biodra Braxa z Areny prowadzi wyłącznie FighterPosePlayer
+        if(ruchy==null)JumpHips();   // w obozie pozycję bioder ustala tylko klip zawodnika
         if(!ready)return;
         // The camp pause is not Time.timeScale: do not reset or move its camera while paused.
         if(ruchy!=null && paused)return;
@@ -466,8 +467,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(kameraTarcz)want+=celKameryTarcz;
         float previousHeight=cameraTarget.y;
         cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));
-        if(ruchy!=null && !kameraTarcz && !snap && body && body.isGrounded)
-            cameraTarget.y=Mathf.Lerp(previousHeight,want.y,1f-Mathf.Exp(-dt*4f));   // build 14: lekkie opóźnienie za postacią (10/s)
+        if(ruchy!=null && !kameraTarcz && !snap && !autoGracza && !vessel && !seat)
+        {
+            // In free 3D the camera and capsule travel the same distance this
+            // frame. A filtered XZ target changes the screen offset with FPS.
+            cameraTarget.x=want.x;cameraTarget.z=want.z;
+            if(body && body.isGrounded)
+                cameraTarget.y=Mathf.Lerp(previousHeight,want.y,1f-Mathf.Exp(-dt*4f));
+        }
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
         float viewDistance=autoGracza?BraxKameraStandard.Auto(autoGracza.Predkosc):distance;
         Vector3 offset=new Vector3(Mathf.Sin(ya)*Mathf.Cos(pi),Mathf.Sin(pi),Mathf.Cos(ya)*Mathf.Cos(pi))*viewDistance;

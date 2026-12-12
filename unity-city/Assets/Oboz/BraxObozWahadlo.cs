@@ -57,7 +57,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     {
         if((tryb!=Tryb.Uniki && tryb!=Tryb.Refleks) || Trwa || BraxObozBieznia.Trwa || !kolizjaGruszki || !kolizjaGruszki.enabled || !gracz || !gracz.ready || gracz.Paused ||
             gracz.seat || gracz.vessel || gracz.autoGracza || !brax || !brax.Gotowy || brax.Przejete ||
-            brax.BezPrzesuniecia || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || (BraxObozArena.AnyActive||BraxObozWalka.Trwa))return "";
+            brax.BezPrzesuniecia || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWalka.Trwa)return "";
         float d=DystansPoziomy(p);
         if(d>1.55f*1.55f*BraxObozZawodnik.K*BraxObozZawodnik.K)return "";
         foreach(var inna in Gruszki)

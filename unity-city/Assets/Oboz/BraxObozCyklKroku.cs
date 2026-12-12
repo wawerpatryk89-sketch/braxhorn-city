@@ -10,28 +10,11 @@ public sealed class BraxObozCyklKroku
     public Vector3 Travel { get; private set; }
     public float Floor { get; private set; }
     public float StrideSpeed { get; private set; }
-    public const float SecondsAtRest = 3.2f;
-    float restStart, restEnd;
-    public float RestTime(float seconds)
-    {
-        float blend = .5f - .5f * Mathf.Cos(seconds * (2f * Mathf.PI / SecondsAtRest));
-        return Mathf.Lerp(restStart, restEnd, blend);
-    }
+    public const string Rest = "CAMP_REST", Guard = "CAMP_GUARD", Walk = "CAMP_WALK", Run = "CAMP_RUN";
+    public const float GuardSeconds = 8f;
 
-    Transform chest, neck;
-    public void Breathe(Transform actor, float seconds)
-    {
-        if (!actor || !chest) return;
-        // The camp's standing rhythm also works when the source has no quiet
-        // interval between footfalls. Clip sampling restores these bones every frame.
-        float phase = seconds * (2f * Mathf.PI / SecondsAtRest);
-        float pitch = 1.15f * Mathf.Sin(phase);
-        float roll = .55f * Mathf.Sin(phase + .45f);
-        chest.rotation = Quaternion.AngleAxis(roll, actor.forward) *
-                         Quaternion.AngleAxis(pitch, actor.right) * chest.rotation;
-        if (neck) neck.rotation = Quaternion.AngleAxis(-.55f * pitch, actor.right) * neck.rotation;
-    }
-
+    // A complete motion loop is baked on the actor. No extra breathing layer,
+    // ping-ponging or resetting an attack clip to simulate standing.
     public Vector3 Offset(float phase) => -Travel * Mathf.Clamp01(phase);
 
     public static BraxObozCyklKroku Measure(AnimationClip clip, Transform rig, Vector3 scale,
@@ -44,7 +27,7 @@ public sealed class BraxObozCyklKroku
         Vector3 target = Vector3.ProjectOnPlane(parent.InverseTransformDirection(worldForward), Vector3.up).normalized;
         var left = new Vector3[Samples+1];
         var right = new Vector3[Samples+1];
-        var pelvis = new Vector3[Samples+1];
+
         Vector3 sum = Vector3.zero, start = Vector3.zero, end = Vector3.zero;
         float lowL = float.PositiveInfinity, lowR = float.PositiveInfinity;
         for (int i = 0; i <= Samples; i++)
@@ -56,9 +39,9 @@ public sealed class BraxObozCyklKroku
             Vector3 side = parent.InverseTransformDirection(rightArm.position - leftArm.position);
             side.y = 0f;
             if (i < Samples && side.sqrMagnitude > .0025f) sum += Vector3.Cross(side.normalized, Vector3.up);
-            pelvis[i] = parent.InverseTransformPoint(hips.position);
-            if (i == 0) start = pelvis[i];
-            if (i == Samples) end = pelvis[i];
+            var pelvis = parent.InverseTransformPoint(hips.position);
+            if (i == 0) start = pelvis;
+            if (i == Samples) end = pelvis;
             left[i] = parent.InverseTransformPoint(leftFoot.position);
             right[i] = parent.InverseTransformPoint(rightFoot.position);
             lowL = Mathf.Min(lowL, left[i].y);
@@ -83,33 +66,6 @@ public sealed class BraxObozCyklKroku
             Floor = Mathf.Min(lowL, lowR)
         };
         gait.Travel = gait.Facing * travel;
-        if (!alignToStride)
-        {
-            // Free standing keeps both feet down. Reuse a quiet interval of the original
-            // body performance instead of looping its pre-fight lunges at the meeting.
-            foreach (Transform bone in rig.GetComponentsInChildren<Transform>(true))
-            {
-                if (bone.name == "mixamorigSpine2") gait.chest = bone;
-                if (bone.name == "mixamorigNeck") gait.neck = bone;
-            }
-            float best = float.NegativeInfinity;
-            for (int first = 0; first < Samples; first++)
-            {
-                float lift = Mathf.Max(left[first].y - lowL, right[first].y - lowR);
-                int last = first;
-                while (last < Samples &&
-                       Vector3.Distance(left[last+1], left[first]) <= .012f &&
-                       Vector3.Distance(right[last+1], right[first]) <= .012f &&
-                       Vector3.Distance(pelvis[last+1], pelvis[first]) <= .025f)
-                    last++;
-                float score = Mathf.Min(.85f, (last-first)*clip.length/Samples) - 6f*lift;
-                if (score <= best) continue;
-                best = score;
-                gait.restStart = clip.length * first / Samples;
-                gait.restEnd = Mathf.Min(clip.length * last / Samples, gait.restStart + .85f);
-                gait.Floor = Mathf.Min(left[first].y, right[first].y);
-            }
-        }
         var speeds = new List<float>();
         int Collect(Vector3[] foot, float low)
         {

@@ -41,7 +41,7 @@ class CampStrideContract(unittest.TestCase):
             self.assertNotIn(fixed_target,M)
 
     def test_pause_jump_action_and_blend_exclusions(self):
-        for guard in ("player.Paused","body.isGrounded","npc.Busy","BraxObozArena.AnyActive",
+        for guard in ("player.Paused","body.isGrounded","npc.Busy","BraxObozWalka.Trwa",
                       "ActionActive()","state.weight>=.999f","Active(walk)&&Active(run)"):
             self.assertIn(guard,M)
         self.assertIn("ReleaseRates()",M)

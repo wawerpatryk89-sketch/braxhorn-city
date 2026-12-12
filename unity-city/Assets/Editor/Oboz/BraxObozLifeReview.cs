@@ -202,8 +202,9 @@ public static partial class BraxObozCharacters
                 lifePlayerFightSuspended|=lifeRoutine.SuspendedForPlayer;
                 if(time-lifePlayerFightAt>=8)
                 {
-                    if(!lifePlayerArena.Active||!BraxInterakcje.Wykonaj(lifeScene.player.transform.position)||lifePlayerArena.Active)
-                        throw new InvalidOperationException("Nie zakończono sparingu Moniki istniejącą AKCJĄ");
+                    if(!lifePlayerArena.Active)throw new InvalidOperationException("Sparing zakończył się przed próbą wyjścia");
+                    lifePlayerArena.miejsce.walka.Zakoncz();
+                    if(lifePlayerArena.Active)throw new InvalidOperationException("Nie zakończono sparingu");
                     lifePlayerArenas[lifeRoutine.ArenaIndex]=true;
                     int hits=lifeRoutine.BagStrikes-lifeFightBagStart;
                     if(hits<1)throw new InvalidOperationException("Trening worków zatrzymał się podczas sparingu Moniki");

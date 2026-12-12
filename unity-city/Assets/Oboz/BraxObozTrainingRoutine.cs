@@ -85,7 +85,7 @@ public sealed class BraxObozTrainingRoutine : MonoBehaviour
     public bool OrderNext(BraxObozNpc npc)
     {
         int slot = RoleOf(npc);
-        if (!Running || slot < 0 || player.Paused || BraxObozArena.AnyActive || SuspendedForPlayer) return false;
+        if (!Running || slot < 0 || player.Paused || BraxObozWalka.Trwa || SuspendedForPlayer) return false;
         int target = slot < 2 ? 4 : slot < 4 ? 0 : 2;
         int other = occupants[target]; occupants[target] = occupants[slot]; occupants[slot] = other;
         Orders++; RoleChanges += 2; AssignPlaces();
@@ -112,25 +112,25 @@ public sealed class BraxObozTrainingRoutine : MonoBehaviour
     {
         if (!Running || !player || !player.ready || player.Paused) return;
         float dt = Mathf.Min(Time.deltaTime, .05f);
-        if (BraxObozArena.AnyActive)
+        if (BraxObozWalka.Trwa)
         {
             if (!SuspendedForPlayer)
             {
                 SuspendedForPlayer = true;
                 if(audio)audio.FinishCurrentTurn();
-                // Only the automatic fighting pair yields to Monika. The rest of
-                // camp keeps walking, training on bags and resting during her round.
+                // Only the automatic pair yields to the active match. The rest of
+                // camp keeps walking, training on bags and resting during the round.
                 for(int slot=0;slot<2;slot++)
                 {
                     var npc=participants[occupants[slot]];
-                    if(!BraxObozArena.Uses(npc))npc.HoldRoute();
+                    npc.HoldRoute();
                 }
             }
             TickOtherStations(dt);
             for(int slot=0;slot<2;slot++)
             {
                 var npc=participants[occupants[slot]];
-                if(!BraxObozArena.Uses(npc))npc.Face(player.transform.position,dt);
+                npc.Face(player.transform.position,dt);
             }
             return;
         }

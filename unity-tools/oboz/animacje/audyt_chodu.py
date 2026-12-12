@@ -19,7 +19,12 @@ def measure(person, action):
     shoulder = (right_arm - left_arm) * [1, 0, 1]
     forward = np.cross(shoulder / np.linalg.norm(shoulder, axis=1)[:, None], [0, 1, 0]).mean(axis=0)
     forward /= np.linalg.norm(forward)
-    toes = ((ltoe-left) + (rtoe-right)).mean(axis=0) * [1, 0, 1]
+    # The trailing shoe points backwards in the air during a sprint. Measure
+    # both shoes at support, where their orientation indicates travel.
+    toes = sum((toe-foot)[foot[:,1] <= foot[:,1].min()+.05].mean(axis=0)
+               for foot,toe in ((left,ltoe),(right,rtoe))) * [1, 0, 1]
+    if np.linalg.norm(toes) < .01:
+        raise ValueError(f'{action}: no stable planted toe axis')
     toes /= np.linalg.norm(toes)
     angle = np.degrees(np.arccos(np.clip(forward @ toes, -1, 1)))
     offset = progress * travel
@@ -80,52 +85,48 @@ def measure(person, action):
     return (len(times), np.linalg.norm(travel), seam, angle, np.median(speeds), support_angles, legacy, corrected)
 
 
-def measure_rest(person):
-    times = person.akcja('PREFIGHT_IDLE')[1]
-    bones = ('LeftFoot', 'RightFoot', 'Hips', 'Head', 'LeftHand', 'RightHand')
+def load_motions(person):
+    directory = Path(person.kat)
+    folder = directory.parents[2] / "CampMotion" / directory.name
+    for name in ("REST", "GUARD", "WALK", "RUN", "FORWARD", "BACK"):
+        action = "CAMP_" + name
+        paths, times, values = person.akcja(action, folder / (action + ".bytes"))
+        if not set(paths).issubset(person.po_sciezce) or not np.isfinite(values).all():
+            raise ValueError(f'{action}: invalid path or value')
+        if np.any(np.diff(times) <= 0) or not np.isfinite(times).all():
+            raise ValueError(f'{action}: invalid time samples')
+        first = np.array(person.swiat(person.lokal(action,0)))
+        last = np.array(person.swiat(person.lokal(action,len(times)-1)))
+        if np.max(np.abs(first-last)) > .0001:
+            raise ValueError(f'{action}: discontinuous loop')
+
+
+def measure_stance(person, action):
+    times = person.akcja(action)[1]
+    bones = ('LeftFoot','RightFoot','Hips','Head')
     poses = []
     for frame in range(len(times)):
-        world = person.swiat(person.lokal('PREFIGHT_IDLE', frame))
-        poses.append([person.pozycja(world, bone) for bone in bones])
-    poses = np.asarray(poses)
-    grid = np.linspace(times[0], times[-1], 49)
-    sampled = np.array([np.interp(grid, times, col) for col in poses.reshape(len(times), -1).T]).T.reshape(49,-1,3)
-    low = sampled[:,:2,1].min(axis=0)
-    best = -np.inf
-    for first in range(48):
-        last = first
-        while last < 48:
-            offsets = np.linalg.norm(sampled[last+1,:3]-sampled[first,:3], axis=1)
-            if np.any(offsets > [.012,.012,.025]):
-                break
-            last += 1
-        length = min(.85, grid[last]-grid[first])
-        score = length-6*np.max(sampled[first,:2,1]-low)
-        if score > best:
-            best, start, stop = score, grid[first], grid[first]+length
-    # When all intervals contain a step, the lower body holds the chosen pose;
-    # standing breathing rotates chest and neck only. Measure even a single pose.
-    timeline = np.unique(np.r_[start, times[(times>start) & (times<stop)], stop])
-    feet = poses[:,:2]
-    selected = np.array([np.interp(timeline, times, col) for col in feet.reshape(len(times),-1).T]).T.reshape(len(timeline),2,3)
-    def excursion(seq):
-        return max(np.linalg.norm(seq-seq[j], axis=2).max() for j in range(len(seq)))
-    rest_motion = excursion(selected)
-    for bone in ('Spine2', 'Neck'):
-        if person.i(bone) is None:
-            raise ValueError(f'No standing breathing bone {bone}')
-    if rest_motion > .035:
-        raise ValueError(f'Foot drift in the camp idle exceeds 35 mm: {rest_motion}')
-    return excursion(feet), rest_motion, stop-start
+        world = person.swiat(person.lokal(action, frame))
+        poses.append([person.pozycja(world,bone) for bone in bones])
+    poses = np.array(poses)
+    drift = np.linalg.norm(np.ptp(poses[:,:2],axis=0),axis=1).max()
+    lift = np.ptp(poses[:,:2,1],axis=0)
+    if action == "CAMP_REST" and drift > .035:
+        raise ValueError(f'{action}: foot travel exceeds 35 mm: {drift}')
+    if action == "CAMP_GUARD" and min(lift) < .01:
+        raise ValueError(f'{action}: missing weight transfer: {lift}')
+    return times[-1], drift, lift
 
 
 if __name__ == '__main__':
     for name in ('BRAX', 'NYXA'):
         person = postac(name)
-        original, rest, window = measure_rest(person)
-        print(f'CAMP_REST {name} full_clip_foot_travel_m={original:.3f} active_window_s={window:.3f} '
-              f'camp_foot_travel_m={rest:.3f}', flush=True)
-        for action in ('ADVENTURE_WALK', 'ENTRY_RUN'):
+        load_motions(person)
+        for action in ('CAMP_REST', 'CAMP_GUARD'):
+            duration, travel, lift = measure_stance(person, action)
+            print(f'{action} {name} duration={duration:.3f} foot_travel_m={travel:.3f} '
+                  f'left_lift_m={lift[0]:.3f} right_lift_m={lift[1]:.3f}', flush=True)
+        for action in ('CAMP_WALK', 'CAMP_RUN'):
             n, drift, seam, angle, speed, axes, legacy, corrected = measure(person, action)
             print(f'CAMP_GAIT {name} {action} samples={n} loop_travel_m={drift:.4f} corrected_seam_m={seam:.5f} '
                   f'toes_to_forward_deg={angle:.1f} stride_mps={speed:.2f} '

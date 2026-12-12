@@ -14,8 +14,12 @@ FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 white = (244,246,242)
 sections = (
-    ('Bieżnia i dojście','Chód','ADVENTURE_WALK'),
-    ('Bieżnia i dojście','Bieg','ENTRY_RUN'),
+    ('Obóz','Stanie swobodne','CAMP_REST'),
+    ('Obóz','Chód swobodny','CAMP_WALK'),
+    ('Obóz','Bieg','CAMP_RUN'),
+    ('Ring i klatka','Garda bokserska','CAMP_GUARD'),
+    ('Ring i klatka','Podejście','CAMP_FORWARD'),
+    ('Ring i klatka','Wycofanie','CAMP_BACK'),
     ('Tarcze i walka','Lekki cios ręką','LIGHT_PUNCH'),
     ('Tarcze','Dwa ciosy rękami','DOUBLE_PUNCH'),
     ('Ring i klatka','Mocny cios ręką','HEAVY_PUNCH'),
@@ -42,13 +46,17 @@ def clip_frames(person, tex, action):
     first = person.swiat(person.lokal(action,0))
     forward = sum((person.pozycja(first,side+'ToeBase')-person.pozycja(first,side+'Foot')
                    for side in ('Left','Right')),np.zeros(3))
+    if action.startswith("CAMP_"):
+        # Same motion basis for guard, forward step and retreat.
+        walk=person.swiat(person.lokal("CAMP_WALK",0))
+        forward=np.cross([0,1,0],person.pozycja(walk,"RightArm")-person.pozycja(walk,"LeftArm"))
     forward[1]=0
     front=normalize(forward)
     side=normalize(np.cross([0,1,0],front))
     eye=normalize(.77*front+.87*side+[0,.14,0])
     right=normalize(np.cross([0,1,0],eye))
     view=np.column_stack((right,np.cross(eye,right),eye))
-    gait = action in ('ADVENTURE_WALK','ENTRY_RUN')
+    gait = action.startswith('CAMP_')
     if gait:
         end = person.swiat(person.lokal(action,len(times)-1))
         start_hip = person.pozycja(first,'Hips')
@@ -91,6 +99,8 @@ def main(output):
     people=[postac(k) for k in ('BRAX','NYXA')]
     textures=[tekstura(k) for k in ('BRAX','NYXA')]
     for person in people:
+        from audyt_chodu import load_motions
+        load_motions(person)
         directory=Path(person.kat)
         poses=(directory.parents[2]/"ExercisePoses" if directory.name=="BRAX"
                else Path(os.environ["RUNNER_TEMP"])/"nyxa-camp-exercises")

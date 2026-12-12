@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 //  • NYXA z gry Arena — partnerka do treningu, sparingów i turnieju (BraxObozNyxa, BraxObozWalka),
 //  • bez Moniki i bez sześciu NPC (ich źródła zostają nietknięte w prywatnych paczkach — nic nie jest kasowane),
 //  • miejsca walki: Ring 1, Ring 2, Oktagon, Arena 2 (ring w hali) i Arena 3 (leśna); turniejowa — Arena 2,
-//  • plan obozu 7 dni z turniejem (BraxObozPlan + BraxObozPlanHud), przyciski walki Areny (BraxObozPrzyciski).
+//  • plan obozu 7 dni z turniejem (BraxObozPlan + BraxObozPlanHud), sterowanie walką obozową (BraxObozPrzyciski).
 // OD 2.12.2026 (właściciel 01:08, 01:43): TRENER z paczki właściciela — wydaje polecenia (worki / tarcze / sparing),
 //  sprawdza, poprawia i ocenia (BraxObozTrener, BraxObozTrenerBudowa). Nie jest „starym NPC” (BraxObozNpc).
 public static class BraxObozActors
@@ -41,7 +41,7 @@ public static class BraxObozActors
             if (!info.GetComponent<BraxStartZnacznik>()) info.gameObject.AddComponent<BraxStartZnacznik>();
             if (info.player || info.npcs.Length != 0) throw new InvalidOperationException("Scena zawiera już obsadę; odtwórz bazową zabudowę, zamiast dublować postacie");
             var world = info.gameObject.AddComponent<BraxCityWorld>(); world.area = "oboz"; world.doors = info.cabinDoors;
-            var progress = info.gameObject.AddComponent<BraxObozProgress>();
+            info.gameObject.AddComponent<BraxObozProgress>();
 
             // ---------------- BRAX — gracz ----------------
             var hero = Postac("BRAX — gracz (Arena v271)", braxDef, new Vector3(0, .06f, -18), info.transform, 1.846f, out var body, out var ramkaBraxa, out var pozaBraxa);
@@ -68,10 +68,9 @@ public static class BraxObozActors
             var miejsca = new System.Collections.Generic.List<BraxObozMiejsceWalki>();
             foreach (var arena in info.arenas.Where(a => a))
             {
-                arena.enabled = false; // Only the camp fight registers an interaction.
-                arena.player = player; arena.progress = progress; arena.opponent = null; arena.trainingRoutine = null;
                 string nazwa = arena.label == "OKTAGON" ? "OKTAGON" : arena.label.ToUpperInvariant();
-                miejsca.Add(Miejsce(info.transform, nazwa, arena.transform.position, arena.transform.eulerAngles.y, arena.halfSize.x * .9f, arena.halfSize, false, walka, player));
+                arena.miejsce = Miejsce(info.transform, nazwa, arena.transform.position, arena.transform.eulerAngles.y, arena.halfSize.x * .9f, arena.halfSize, false, walka, player);
+                miejsca.Add(arena.miejsce);
             }
             if (info.transform.Find("OBÓZ NOWE · arena2") != null || ExistsNamed(info.transform, "arena2"))
                 // 1.12 wieczór: obszar AKCJI obejmuje fartuch, schody i podłogę przy ringu (5 m od środka) — gracz idzie
@@ -106,7 +105,7 @@ public static class BraxObozActors
             BraxObozCwiczeniaBudowa.Podepnij(info, zawodnik, player);
             BraxObozBiezniaBudowa.Podepnij(info.transform,zawodnik,player);
 
-            // ---------------- HUD: przyciski walki Areny, plan obozu ----------------
+            // ---------------- HUD: sterowanie walką obozową, plan obozu ----------------
             var hud = new GameObject("OBÓZ · HUD walki i planu").transform; hud.SetParent(info.transform, false);
             var planHud = hud.gameObject.AddComponent<BraxObozPlanHud>(); planHud.zawodnik = zawodnik; planHud.walka = walka;
             var przyciski = hud.gameObject.AddComponent<BraxObozPrzyciski>();

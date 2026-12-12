@@ -93,8 +93,8 @@ class RuchKamera(unittest.TestCase):
 
     def test_nyxa_uses_raw_camp_clips(self):
         self.assertIn("public const float BiegMs = 4.0f, ChodMs = 1.35f;", self.n)
-        self.assertIn('cykle.ContainsKey("ADVENTURE_WALK")', self.n)
-        self.assertIn("float sampleTime = spoczywa ? gait.RestTime(campTime) : campTime", self.n)
+        self.assertIn('cykle.ContainsKey(Walk) && cykle.ContainsKey(Run)', self.n)
+        self.assertIn("float sampleTime = campTime;", self.n)
         self.assertIn("clip.SampleAnimation(poza.gameObject,sampleTime)", self.n)
         self.assertIn("predkosc / naturalna", self.n)
         self.assertIn("dystans / (dt * K)", self.n)

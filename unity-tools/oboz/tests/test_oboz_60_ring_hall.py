@@ -11,7 +11,7 @@ class RingElastic(unittest.TestCase):
         s=(R/"Oboz/BraxObozWalka.cs").read_text()
         self.assertIn("Physics.CapsuleCast",s)
         self.assertIn("next.x=Mathf.Clamp",s)
-        self.assertIn("next.z=Mathf.Clamp",s)
+        self.assertIn("next.z=0f;",s)
         self.assertIn("lina.NaciskZawodnikow(kosciWalki)",s)
         self.assertFalse((R/"Oboz/Arena/Domain").exists())
     def test_spawn(self):

@@ -158,6 +158,10 @@ def main():
     if source.name=="model.bytes" or (source.parent/"actions"/"LEAN.bytes").is_file():
         from uniki_gruszki import bake_slips
         bake_slips(source.parent,output)
+        # Full camp character export only. Pull-up-only and isolated rigs stay independent.
+        if source.parent.name == 'BRAX' and (source.parent.parent/'NYXA/model.bytes').is_file():
+            from camp_motion import bake_movements
+            bake_movements(source.parent.parent, output.parent/'CampMotion')
     print(f"CAMP_EXERCISE_FILES verified={len(CYCLES)} bones={len(indices)}")
 
 

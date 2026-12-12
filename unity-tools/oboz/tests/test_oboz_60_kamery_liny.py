@@ -20,7 +20,7 @@ class CameraRing(unittest.TestCase):
         self.assertIn("lina.PrzejmijNaciskWalki(false)",w)
         self.assertIn("Physics.CapsuleCast",w)
         self.assertIn("next.x=Mathf.Clamp",w)
-        self.assertIn("next.z=Mathf.Clamp",w)
+        self.assertIn("next.z=0f;",w)
         self.assertNotIn("ArenaMatch",w)
         self.assertIn("foreach(var zestaw in kosci)",l)
         self.assertIn("!prowadziWalka && gracz",l)

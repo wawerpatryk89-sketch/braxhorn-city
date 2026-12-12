@@ -1,6 +1,6 @@
 """OBÓZ 1.12.2026 — Brax z Areny jako gracz, Nyxa do treningu / sparingu / turnieju, plan obozu 7 dni.
 
-Testy statyczne (bez Unity): kopia kodu Areny 1:1, haki w BraxGymPlayer / BraxTouchControls, logika walki i planu,
+Testy statyczne (bez Unity): zgodność zasobów i oddzielenie walki od Areny, haki w BraxGymPlayer / BraxTouchControls, logika walki i planu,
 dotyk w minigrach, dostawa paczki postaci i krok w workflow. Kompilacja Unity i telefon — osobno (build właściciela).
 """
 import hashlib
@@ -66,7 +66,8 @@ class PlayerIsArenaBrax(unittest.TestCase):
         self.assertIn("if(ruchy==null)UpdateCamera(Mathf.Min(Time.deltaTime,.1f));", g)
         self.assertIn("else if(!ruchy.Przejete && !BraxObozBieznia.Trwa && !BraxObozCwiczenie.Trwa)", g)
         self.assertIn("else UpdateCamera(dt);", g)
-        self.assertIn("step+=ruchy.ZabierzPrzesuniecie()", g)
+        self.assertNotIn("ZabierzPrzesuniecie", g)
+        self.assertIn("cameraTarget.x=want.x;cameraTarget.z=want.z;", g)
         # Teleporty, reset i start przy braku klipów (Brax z Areny) nie dotykają Animation.
         self.assertEqual(g.count('if(clips)clips.Play("Idle");'), 3)
         self.assertIn("if (clips)\n        {\n            clips.playAutomatically = false;", g)
@@ -106,21 +107,26 @@ class PlayerIsArenaBrax(unittest.TestCase):
 class FightWithNyxa(unittest.TestCase):
     def test_match_uses_camp_3d_contact(self):
         w = load(OBOZ / "BraxObozWalka.cs")
-        for token in ("Physics.CapsuleCast", "Contact(f.Previous[k],f.Current[k]", "clip.SampleAnimation", "Vector3.ClampMagnitude(fightAxis*x+FightDepth*z", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
+        for token in ("Physics.CapsuleCast", "Contact(f.Previous[k],f.Current[k]", "clip.SampleAnimation", "Move(0,fightAxis*", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
             self.assertIn(token,w)
         for token in ("new ArenaMatch(", "mecz.Presentation(", "ApplyMovingGait(", "ApplyClinchContact(", "ObozArenaWidok."):
             self.assertNotIn(token,w)
 
     def test_anatomical_contact_and_swept_bodies(self):
         w=load(OBOZ/"BraxObozWalka.cs")
-        for token in ("PrepareFighter(0)", "PrepareFighter(1)", "Vector3.SignedAngle(sum,Vector3.forward,Vector3.up)", "CalibrateStrike(i,id)", "profile.Active(k,f.Time)", "f.Armed[k]", "SeparateTorso();", "StrikeContact a=DetectContact(0),b=DetectContact(1)", "Physics.CapsuleCastNonAlloc", "Physics.OverlapCapsuleNonAlloc", "MaKrokiBoczne", "float disc=bb*bb-4f*aa*cc"):
+        for token in ("PrepareFighter(0)", "PrepareFighter(1)", "Vector3.SignedAngle(sum,Vector3.forward,Vector3.up)", "CalibrateStrike(i,id)", "profile.Active(k,f.Time)", "f.Armed[k]", "SeparateTorso();", "StrikeContact a=DetectContact(0),b=DetectContact(1)", "Physics.CapsuleCastNonAlloc", "Physics.OverlapCapsuleNonAlloc", "BraxObozSeria.StopAtOpponent", "aktor[i].localPosition=new Vector3(x,0f,0f)"):
             self.assertIn(token,w)
         self.assertNotIn("poza[i].transform.localRotation=Quaternion.Euler(0f,-90f,0f)",w)
 
-    def test_buttons_mirror_arena(self):
+    def test_three_actions_and_directional_input(self):
         b = load(OBOZ / "BraxObozPrzyciski.cs")
-        for label in ("\"P1\"", "\"P2\"", "\"K1\"", "\"K2\"", "\"COMBO\"", "\"ENERGIA\"", "\"UNIK\"", "\"GARDA\"", "\"DÓŁ\"", "\"BIEG\"", "\"CHWYT\""):
-            self.assertIn(label, b)
+        layout = b.split("void Uklad()",1)[1].split("return;\n        }",1)[0]
+        self.assertEqual(re.findall(r"Ustaw\((\w+),",layout), ["P1","K1","Garda"])
+        self.assertIn('if (ring) CzytajKierunek();',b)
+        self.assertLess(b.index('CzytajKierunek();'),b.index('walka.Nacisniety(b)'))
+        self.assertIn('palecKierunku=-1;wychylenie=Vector2.zero;',b)
+        self.assertIn('"PIĘŚĆ", "KOP", "BLOK"',b)
+        self.assertNotIn('"ENERGIA"',b)
         t = load(CITY / "Assets/Claude/BraxTouchControls.cs")
         self.assertIn("if (PunktZajety != null && PunktZajety(p)) continue;", t)
         self.assertIn("if (OnFoot && !WlasneCiosy)", t)

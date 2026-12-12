@@ -55,7 +55,7 @@ public sealed class BraxObozStrideMatch : MonoBehaviour
     bool ActionActive()
     {
         if(npc && npc.Busy)return true;
-        if(!npc && BraxObozArena.AnyActive)return true;
+        if(!npc && BraxObozWalka.Trwa)return true;
         foreach(var state in actions)
             if(state.enabled && state.weight>.001f)return true;
         return false;

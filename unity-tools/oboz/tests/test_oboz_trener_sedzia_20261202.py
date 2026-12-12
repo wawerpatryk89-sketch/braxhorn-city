@@ -95,7 +95,8 @@ class TrenerSedzia(unittest.TestCase):
 
     def test_nyxa_biegnie_tam_gdzie_kaze_trener(self):
         self.assertIn("public bool Idz(Vector3 cel, Vector3 patrz, bool potemCien = false)", self.n)
-        self.assertIn('HasClip("ENTRY_RUN") ? "ENTRY_RUN" : "RUN"', self.n)                    # ruch z Areny, nie z biblioteki
+        self.assertIn('Run = BraxObozCyklKroku.Run', self.n)
+        self.assertIn("predkosc > (akcja==Run ? 2.1f : 2.5f) ? Run : Walk", self.n)
         self.assertIn("Physics.SphereCast(", self.n)                               # przeszkoda = obejście, nie przenikanie
         # znika (pojawia się na miejscu) tylko poza kadrem: zablokowana, za długo w drodze albo daleko od Braxa (2.12 noc)
         self.assertIn("if (!Widac() && (zablokowana > .4f || Time.time - drogaOd > 25f || dl > 7f * K && DalekoOdBraxa(ZnikaDalejNiz)))", self.n)

@@ -41,7 +41,7 @@ public sealed class BraxObozGrafika : MonoBehaviour
     void Kamery()
     {
         var kamera = Camera.main;
-        if (!kamera || kamera.targetTexture != null) return;
+        if (!kamera || kamera.targetTexture != null || BraxObozWalka.Trwa) return;
         // The ring disables this helper when it owns the camera near plane.
         // Never overwrite its fighter-safe clipping later in the same frame.
         var helper = kamera.GetComponent<BraxClaudeKamera>();

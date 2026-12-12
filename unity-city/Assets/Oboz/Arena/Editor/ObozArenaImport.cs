@@ -47,9 +47,15 @@ namespace Braxhorn.Arena.Editor
             return BitConverter.ToString(sha.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
         }
 
+        static readonly string[] CampClips = { "CAMP_REST", "CAMP_GUARD", "CAMP_WALK", "CAMP_RUN", "CAMP_FORWARD", "CAMP_BACK" };
+        static string MotionFile(string id, string clip)
+            => "Assets/Source/Prywatne/Oboz/CampMotion/" + id + "/" + clip + ".bytes";
+
         static string Odcisk(string directory)
         {
-            var sb = new StringBuilder("oboz-character-assets-only-v2");
+            var sb = new StringBuilder("oboz-motion-v3");
+            foreach (var clip in CampClips)
+                sb.Append('|').Append(clip).Append('=').Append(Sha(MotionFile(Path.GetFileName(directory), clip)));
             foreach (var name in new[] { "fighter.json", "model.bytes", "material.json", "color.png", "normal.png", "metallicSmoothness.png" })
                 sb.Append('|').Append(name).Append('=').Append(Sha(directory + "/" + name));
             return sb.ToString();
@@ -63,7 +69,7 @@ namespace Braxhorn.Arena.Editor
             var stamp = output + "/import-stamp.txt";
             var odcisk = Odcisk(directory);
             var gotowa = Definicja(id);
-            if (gotowa && gotowa.complete && File.Exists(stamp) && File.ReadAllText(stamp) == odcisk)
+            if (gotowa && gotowa.complete && gotowa.actions != null && CampClips.All(name => gotowa.actions.Any(a => a.id == name && a.clip)) && File.Exists(stamp) && File.ReadAllText(stamp) == odcisk)
             {
                 Debug.Log("BRAXHORN_OBOZ_ARENA import pominięty (bez zmian): " + id + ", " + gotowa.actions.Length + " akcji");
                 return gotowa;
@@ -142,6 +148,15 @@ namespace Braxhorn.Arena.Editor
                 definition.npc = (bool)info["npc"];
                 definition.complete = (bool)info["complete"];
                 definition.prefab = prefab;
+                foreach (var name in CampClips)
+                {
+                    var path = output + "/Actions/" + name + ".anim";
+                    var motion = ImportAnimation(MotionFile(id, name), name);
+                    Upsert(motion, path);
+                    var saved = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+                    if (!saved || saved.length <= 0f) throw new InvalidDataException(id + "/" + name);
+                    entries.Add(new FighterActionClip { id = name, clip = saved, duration = saved.length });
+                }
                 definition.actions = entries.ToArray();
                 Upsert(definition, output + "/" + id + ".asset");
                 File.WriteAllText(stamp, odcisk);
@@ -305,7 +320,7 @@ namespace Braxhorn.Arena.Editor
             var values = new float[checked(nodeCount * frameCount * 10)];
             for (var i = 0; i < values.Length; i++) { values[i] = reader.ReadSingle(); if (float.IsNaN(values[i]) || float.IsInfinity(values[i])) throw new InvalidDataException("Nonfinite pose."); }
             if (reader.Read() != -1) throw new InvalidDataException("Unexpected pose data.");
-            var clip = new AnimationClip { name = name, frameRate = 60, legacy = false };
+            var clip = new AnimationClip { name = name, frameRate = CampClips.Contains(name) ? 30 : 60, legacy = false };
             var properties = new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w", "m_LocalScale.x", "m_LocalScale.y", "m_LocalScale.z" };
             for (var node = 0; node < nodeCount; node++)
                 for (var component = 0; component < 10; component++)

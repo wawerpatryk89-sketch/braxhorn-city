@@ -100,10 +100,12 @@ class StatystykiObozu(unittest.TestCase):
         self.assertIn("Mathf.Min(100f", s)
 
     def test_sparing_i_worek_podnosza_statystyki(self):
-        arena = czytaj(OBOZ / "BraxObozArena.cs")
-        fin = arena[arena.index("void Finish(int result)"):arena.index("public void Cancel()")]
-        self.assertIn("BraxStatystyki.Sparing(result > 0)", fin)
-        self.assertIn("if (result != 0)", fin, "remis nie daje punktów")
+        fight = czytaj(OBOZ / "BraxObozWalka.cs")
+        fin = fight[fight.index("void Wynik()"):fight.index("void Status(")]
+        self.assertIn("if (rodzaj == Rodzaj.Sparing)",fin)
+        self.assertIn('if (!remis) tekst += "\\n" + BraxStatystyki.Sparing(wygrana);',fin)
+        self.assertEqual(fight.count("BraxStatystyki.Sparing("),1)
+        self.assertNotIn("BraxStatystyki.Sparing(",czytaj(OBOZ / "BraxObozArena.cs"))
         worek = czytaj(A / "Claude/Runtime/BraxWorek.cs")
         self.assertIn("if (TryStrike(kto, kierunek, kop)) TrafionyPrzezGracza?.Invoke(this, kop);", worek)
         self.assertNotIn("TrafionyPrzezGracza", worek[worek.index("public bool StrikeFromNpc"):worek.index("bool TryStrike")],
