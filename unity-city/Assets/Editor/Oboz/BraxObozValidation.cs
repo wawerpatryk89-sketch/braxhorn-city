@@ -86,7 +86,7 @@ public static class BraxObozValidation
             int placZadan=stations.Count(s=>s.placZadan);
             if(placZadan!=0&&placZadan!=9)errors.Add("Plac zadań: "+placZadan+" stanowisk zamiast 9");
             var buses=scene.GetComponentsInChildren<Transform>(true).Where(t=>t.name==BraxObozParkedBus.Name).ToArray();
-            if(buses.Length!=1||!buses[0].GetComponent<BoxCollider>()||buses[0].GetComponentsInChildren<BraxAutobus>(true).Length!=0)
+            if(buses.Length!=1||!BraxObozParkedBus.Equipped(buses[0])||!buses[0].GetComponent<BoxCollider>()||buses[0].GetComponentsInChildren<BraxAutobus>(true).Length!=0)
                 errors.Add("Wymagany jeden zaparkowany autobus z kolizją, bez sterownika jazdy");
             var gates=scene.GetComponentsInChildren<BraxObozSlidingGate>(true);
             if(gates.Length!=2||gates.Any(g=>!g.leaf||!g.player))errors.Add("Brama i furtka muszą mieć skrzydło oraz gracza");
