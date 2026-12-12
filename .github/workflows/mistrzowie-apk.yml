@@ -910,9 +910,10 @@ jobs:
           set -euo pipefail
           file=unity-tools/mistrzowie/ci_czesc2.patch
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ci_czesc2.patch"
-          (cd "$RUNNER_TEMP" && echo '94c89f2dde50ee07803c1d64e3f3cfb960de961951ec105bc78de57ccf2df379  ci_czesc2.patch' | sha256sum -c -)
+          (cd "$RUNNER_TEMP" && echo 'a23d803b7b1780ca370ca8822f155192c1c532ace1dc74c75d630480e5cedfeb  ci_czesc2.patch' | sha256sum -c -)
           git apply --check "$RUNNER_TEMP/ci_czesc2.patch"
           git apply "$RUNNER_TEMP/ci_czesc2.patch"
+          sha256sum unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Zasoby}.cs > "$RUNNER_TEMP/mm-editor.sha256"
           python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
           echo 'BRAX_PART2_PATCH_OK gracz, cienie, trawa, obszary'
       - &mm_termin
@@ -971,9 +972,15 @@ jobs:
           set -euo pipefail
           file=unity-tools/mistrzowie/ci_phase_store.sh
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/mm-phases.sh"
-          (cd "$RUNNER_TEMP" && echo "1f51be4cb8ab0e4019dc6904a4e672561f69e1868c9ddb5f3dfee89fb37bd632  mm-phases.sh" | sha256sum -c -)
+          (cd "$RUNNER_TEMP" && echo "6b5769a34d43b8be000212c6201c36c0c114789b2f4165db72b07fad6ee8f838  mm-phases.sh" | sha256sum -c -)
           test "$(cat unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt)" = "$SOURCE_SHA"
           bash "$RUNNER_TEMP/mm-phases.sh" restore
+          if ! sha256sum -c "$RUNNER_TEMP/mm-editor.sha256"; then
+            # A legacy delta may carry editor files. Rebuild just these five runner copies from the pinned game.
+            git restore --source=HEAD --worktree -- unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Zasoby}.cs
+            git apply "$RUNNER_TEMP/ci_czesc2.patch"
+            sha256sum -c "$RUNNER_TEMP/mm-editor.sha256"
+          fi
           if [[ "${REQUIRE_PLAYER:-false}" == true ]]; then
             grep -Fxq 'gracz=true' "$GITHUB_OUTPUT"
           fi
@@ -1197,6 +1204,18 @@ jobs:
         run: |
           koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2A: $m min do końca kroków Unity"
+          gib=$((1024*1024*1024))
+          free_bytes=$(df --output=avail -B1 / | tail -1)
+          extra=$((free_bytes / gib - 20))
+          if (( extra > 12 )); then extra=12; fi
+          if (( extra > 0 )); then
+            path=/swapfile-mistrzowie-2a
+            sudo install -m 600 /dev/null "$path"
+            sudo fallocate -l "${extra}G" "$path"
+            sudo mkswap "$path"
+            sudo swapon -p 4 "$path"
+            echo "BRAX_SHADOW_SWAP added ${extra} GiB"; swapon --show
+          fi
       - name: Przesyłaj ukończone partie cieni poza maszynę
         id: shadow_watch
         if: ${{ steps.phases.outcome == 'success' && steps.phases.outputs['2a'] != 'true' }}
@@ -1225,7 +1244,7 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxCienie
-          dockerMemoryLimit: 22g
+          dockerMemoryLimit: 36g
       - name: Potwierdź wysłanie ostatniej ukończonej partii
         if: ${{ always() && steps.shadow_watch.outcome == 'success' }}
         timeout-minutes: 5
@@ -1236,6 +1255,13 @@ jobs:
             sleep 2
           done
           cat "$RUNNER_TEMP/shadow-upload.log"
+      - name: Zwolnij tymczasowy swap cieni przed zapisem i trawą
+        if: ${{ always() && steps.czas_2a.outcome == 'success' }}
+        run: |
+          path=/swapfile-mistrzowie-2a
+          if [[ -f $path ]]; then
+            sudo swapoff "$path" && sudo rm -- "$path"
+          fi
       - name: Sprawdź zapis fazy 2A
         if: ${{ steps.unity_build_2a.outcome == 'success' }}
         run: |

@@ -76,8 +76,19 @@ if [[ $1 == restore ]]; then
     # Distinguish a missing checkpoint from an unavailable GitHub API.
     rid=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)
     gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" --jq '.[].name' > "$state/assets"
+    player_stem=$stem
+    # #112 and this runner share only the unchanged import and player stages.
+    # Require the same game, base archive digest and both verified predecessors.
+    previous="mm-phase-0edbead21956a22b29fd4e29906f588d4375db44-$base"
+    if [[ $SOURCE_SHA == 988aff0c67a3bf4872e35e001aa17973f4a71701 ]] &&
+       ! grep -Fxq "$stem-import.sha256" "$state/assets" &&
+       grep -Fxq "$previous-import.sha256" "$state/assets" &&
+       grep -Fxq "$previous-gracz.sha256" "$state/assets"; then
+        player_stem=$previous
+    fi
     for phase in "${phases[@]}"; do
         prefix="$stem-$phase"
+        if [[ $phase == import || $phase == gracz ]]; then prefix="$player_stem-$phase"; fi
         manifest="$prefix.sha256"
         grep -Fxq "$manifest" "$state/assets" || break
         gh release download "$tag" "${repo[@]}" -p "$manifest" -D "$state"
@@ -96,7 +107,7 @@ if [[ $1 == restore ]]; then
         echo "$phase=true" >> "$GITHUB_OUTPUT"
         echo "BRAX_PHASE_RESTORED $phase"
     done
-    if grep -Fxq "$stem-gracz.sha256" "$state/assets" && ! grep -Fxq "$stem-2a.sha256" "$state/assets"; then
+    if grep -Fxq "$player_stem-gracz.sha256" "$state/assets" && ! grep -Fxq "$stem-2a.sha256" "$state/assets"; then
         asset=$(awk -v prefix="$stem-shadow-" 'index($0,prefix)==1' "$state/assets" | sort | tail -1)
         if [[ -n $asset ]]; then
             [[ $asset =~ ^[a-z0-9-]+-([0-9a-f]{64})\.enc$ ]]

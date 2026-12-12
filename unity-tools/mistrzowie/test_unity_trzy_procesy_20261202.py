@@ -62,10 +62,11 @@ class Workflow(unittest.TestCase):
 
     def test_the_unity_steps_are_the_same_unity(self):
         steps = [step(IMPORT), step(CZESC1), step(CZESC2), step(CIENIE), step(TRAWA)]
-        for s in steps:
+        for stage, s in zip((IMPORT, CZESC1, CZESC2, CIENIE, TRAWA), steps):
+            limit = "36g" if stage == CIENIE else "22g"
             for t in ("projectPath: unity-city", "unityVersion: ${{ steps.preflight.outputs.unity }}",
                       "customImage: ${{ steps.preflight.outputs.androidImage }}", "targetPlatform: Android",
-                      "dockerMemoryLimit: 22g", "UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}",
+                      f"dockerMemoryLimit: {limit}", "UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}",
                       "customParameters: -setDefaultPlatformTextureFormat astc"):     # every texture imported once, ASTC
                 self.assertIn(t, s)
         metoda = re.compile(r"buildMethod: (.*)")

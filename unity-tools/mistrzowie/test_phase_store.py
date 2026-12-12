@@ -33,7 +33,7 @@ esac
                 exe.write_text('#!/bin/bash\n' + body)
                 exe.chmod(0o755)
             env = dict(os.environ, PATH=str(root/'bin')+':'+os.environ['PATH'],
-                       GITHUB_SHA='a'*40, SOURCE_SHA='b'*40, GITHUB_RUN_ID='1',
+                       GITHUB_SHA='0edbead21956a22b29fd4e29906f588d4375db44', SOURCE_SHA='988aff0c67a3bf4872e35e001aa17973f4a71701', GITHUB_RUN_ID='1',
                        GITHUB_RUN_ATTEMPT='1', GITHUB_REPOSITORY='fixture/city',
                        REMOTE=str(root/'release'), RUNNER_TEMP=str(root/'state'),
                        GITHUB_OUTPUT=str(root/'outputs'), KLUCZ='fixture', PHASE_PART_BYTES='512')
@@ -75,6 +75,26 @@ esac
                     resumed = runner('shadow')
                     run(resumed, 'restore')
                     self.assertEqual((resumed/'mistrzowie-shadow-progress/resume.bin').read_bytes(), b'finished batch')
+                    # A repaired workflow can reuse the player and import from #112.
+                    # Its shadow indices and all later outputs have a separate namespace.
+                    old_sha = env['GITHUB_SHA']
+                    env['GITHUB_SHA'] = 'e'*40
+                    shutil.rmtree(root/'resume-state/mm-phases')
+                    migrated = runner('migrated')
+                    run(migrated, 'restore')
+                    self.assertEqual((migrated/scene).read_text(), 'gracz')
+                    self.assertFalse((migrated/'mistrzowie-shadow-progress/resume.bin').exists())
+                    self.assertEqual((migrated/'Library/SourceAssetDB').read_bytes(), (project/'Library/SourceAssetDB').read_bytes())
+                    # Write under the new workflow only; restore its 2A delta on top of the old player.
+                    (migrated/scene).write_text('new shadows')
+                    (migrated/'mistrzowie-2a.json').write_text(json.dumps(dict(
+                        sourceCommit=env['SOURCE_SHA'], status='mistrzowie-2a.json', unity='6000.0.85f2')))
+                    run(migrated, 'save', '2a')
+                    shutil.rmtree(root/'resume-state/mm-phases')
+                    following = runner('following')
+                    run(following, 'restore')
+                    self.assertEqual((following/scene).read_text(), 'new shadows')
+                    env['GITHUB_SHA'] = old_sha
                     env['RUNNER_TEMP'] = str(root/'state')
             other = runner('second')
             shutil.rmtree(root/'state/mm-phases')
