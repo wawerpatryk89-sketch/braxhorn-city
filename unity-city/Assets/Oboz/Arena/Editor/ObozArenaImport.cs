@@ -61,6 +61,33 @@ namespace Braxhorn.Arena.Editor
             return sb.ToString();
         }
 
+        // A stamp alone cannot detect a missing or incorrectly linked .anim in
+        // the imported Unity project. Check the two sets independently.
+        static bool Complete(FighterDefinition fighter, string id, JArray poses)
+        {
+            if (!fighter || !fighter.complete || !fighter.prefab || fighter.id != id ||
+                fighter.actions == null || fighter.actions.Length != poses.Count + CampClips.Length) return false;
+            var expected = new Dictionary<string, float>(StringComparer.Ordinal);
+            foreach (var pose in poses)
+            {
+                var key = (string)pose["id"];
+                if (string.IsNullOrEmpty(key) || expected.ContainsKey(key)) return false;
+                expected.Add(key, (float)pose["duration"]);
+            }
+            var camp = new HashSet<string>(CampClips, StringComparer.Ordinal);
+            foreach (var action in fighter.actions)
+            {
+                if (action == null || string.IsNullOrEmpty(action.id) || !action.clip ||
+                    action.clip.name != action.id || !(action.clip.length > 0f) ||
+                    !(Mathf.Abs(action.clip.length - action.duration) < .0005f)) return false;
+                if (camp.Remove(action.id)) continue;
+                if (!expected.TryGetValue(action.id, out var duration) ||
+                    !(Mathf.Abs(duration - action.duration) < .0005f)) return false;
+                expected.Remove(action.id);
+            }
+            return expected.Count == 0 && camp.Count == 0;
+        }
+
         public static FighterDefinition Importuj(string id)
         {
             if (!Postacie.Contains(id)) throw new ArgumentException("Obóz importuje tylko BRAX i NYXA");
@@ -68,14 +95,15 @@ namespace Braxhorn.Arena.Editor
             var output = Imported + "/" + id;
             var stamp = output + "/import-stamp.txt";
             var odcisk = Odcisk(directory);
+            var info = JObject.Parse(File.ReadAllText(directory + "/fighter.json"));
+            if ((string)info["id"] != id || !(bool)info["complete"]) throw new InvalidDataException(id + ": niepełna paczka akcji");
+            var poses = (JArray)info["actions"];
             var gotowa = Definicja(id);
-            if (gotowa && gotowa.complete && gotowa.actions != null && CampClips.All(name => gotowa.actions.Any(a => a.id == name && a.clip)) && File.Exists(stamp) && File.ReadAllText(stamp) == odcisk)
+            if (File.Exists(stamp) && File.ReadAllText(stamp) == odcisk && Complete(gotowa, id, poses))
             {
                 Debug.Log("BRAXHORN_OBOZ_ARENA import pominięty (bez zmian): " + id + ", " + gotowa.actions.Length + " akcji");
                 return gotowa;
             }
-            var info = JObject.Parse(File.ReadAllText(directory + "/fighter.json"));
-            if ((string)info["id"] != id || !(bool)info["complete"]) throw new InvalidDataException(id + ": niepełna paczka akcji");
             Directory.CreateDirectory(output + "/Actions");
             AssetDatabase.Refresh();
             var model = ReadPacked(directory + "/model.bytes");
@@ -131,7 +159,7 @@ namespace Braxhorn.Arena.Editor
                 root.AddComponent<FighterPosePlayer>();
                 var prefab = PrefabUtility.SaveAsPrefabAsset(root, output + "/" + id + ".prefab");
                 var entries = new List<FighterActionClip>();
-                foreach (var action in (JArray)info["actions"])
+                foreach (var action in poses)
                 {
                     var actionId = (string)action["id"];
                     var clipPath = output + "/Actions/" + actionId + ".anim";
@@ -159,9 +187,15 @@ namespace Braxhorn.Arena.Editor
                 }
                 definition.actions = entries.ToArray();
                 Upsert(definition, output + "/" + id + ".asset");
-                File.WriteAllText(stamp, odcisk);
+                var imported = Definicja(id);
+                if (Complete(imported, id, poses)) File.WriteAllText(stamp, odcisk);
+                else
+                {
+                    if (File.Exists(stamp)) File.Delete(stamp);
+                    Debug.LogWarning("BRAXHORN_OBOZ_ARENA " + id + " — niepełny import animacji, wymagane ponowne sprawdzenie");
+                }
                 Debug.Log("BRAXHORN_OBOZ_ARENA zaimportowano: " + id + ", " + entries.Count + " akcji (Arena v271)");
-                return Definicja(id);
+                return imported;
             }
             finally { if (root) UnityEngine.Object.DestroyImmediate(root); }
         }

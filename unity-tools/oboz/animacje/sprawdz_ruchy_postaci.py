@@ -1,6 +1,7 @@
 """Read the actual restored BAP samples for both camp fighters, including held poses."""
 from array import array
 import gzip
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -44,7 +45,18 @@ def motion(path):
 
 def check(folder):
     actions = json.loads((folder/'fighter.json').read_text())['actions']
-    result = {a['id']:motion(folder/a['file']) for a in actions}
+    expected = {'BRAX': 194, 'NYXA': 171}[folder.name]
+    if len(actions) != expected or len({a['id'] for a in actions}) != expected:
+        raise ValueError(f'{folder.name}: expected {expected} unique v271 clips')
+    result = {}
+    for action in actions:
+        path = folder/action['file']
+        if hashlib.sha256(path.read_bytes()).hexdigest() != action['sha256']:
+            raise ValueError(f'{path.name}: animation differs from v271 manifest')
+        sample = motion(path)
+        if sample[0] != action['frames'] or abs(sample[1]-action['duration']) > 1e-5:
+            raise ValueError(f'{path.name}: inconsistent frames or duration')
+        result[action['id']] = sample
     # Only the movement IDs actually used by the 2.5D controller count here.
     # A present adventure walk or entry run cannot stand in for a missing fight clip.
     groups = {
@@ -62,11 +74,14 @@ def check(folder):
     for name in specials + (tuple(key+'_vs_NYXA' for key in own) if brax else nyxa):
         groups[name] = (name,)
     required = {'BLOCK','BLOCK_LOW','CLINCH_HOLD','LAND','DOWN','KO_HOLD','FLY','FLY_LAND','FLY_DOWN',
-                'WIN_ROUND','WIN_MATCH','LOSE_MATCH','GROUND_COMBO_ATTACK','GROUND_COMBO_REACT_A','GROUND_COMBO_DOWN_A'}
+                'WIN_ROUND','WIN_MATCH','LOSE_MATCH','GROUND_COMBO_ATTACK','APPROACH','AUTO_TAUNT','AUTO_ANGER','AUTO_JOY'}
+    for variant in 'ABC':
+        required.update(('GROUND_COMBO_REACT_'+variant, 'GROUND_COMBO_DOWN_'+variant))
     for name in (nyxa if brax else own):
         required.update((name+'_React',name+'_React_DOWN235'))
     for mode in ('NORMAL','COMBO'):
-        for zone in ('HEAD_HIT','HIT_TO_BODY','RIB_HIT'):
+        for zone in ('HEAD_HIT','HIT_TO_BODY','RIB_HIT','HEAD_HIT_1_','HIT_ON_SIDE_OF_BODY',
+                     'HIT_ON_SIDE_OF_HEAD','KIDNEY_HIT','BIG_HIT_TO_HEAD'):
             name = f'HIT_{mode}_{zone}'
             required.update((name,name+'_MIRROR'))
     missing = sorted(key for key in required if key not in result or result[key][1] <= 0)

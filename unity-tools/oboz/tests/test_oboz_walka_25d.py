@@ -120,3 +120,63 @@ class CampCombat(unittest.TestCase):
         self.assertIn("guardStart-t.position.y",buttons)
         self.assertIn("if (nowyRing != ring) Puszczone()",buttons)
         self.assertIn("duel.Press(0,button,forward,guard,grab)",read("BraxObozWalka"))
+
+    def test_v271_presentation_keys_are_monotone(self):
+        code = read('BraxAnimacjeWalki')
+        anchors = {
+            'BRAX': {'LIGHT_PUNCH': .74578916, 'HEAVY_PUNCH': .89184555, 'COMBO': 2.70212139,
+                     'GT_RearArchDrop_vs_NYXA': 2.58666665, 'GETUP': .91666666},
+            'NYXA': {'LIGHT_PUNCH': .62028986, 'HEAVY_PUNCH': .90750916, 'COMBO': 2.80308484,
+                     'PAIR207_NYXA_ClimbCrush': 1.42528729, 'GETUP': 2.16450208},
+        }
+        for fighter, expected in anchors.items():
+            block = code.split(f'if(fighter=="{fighter}")',1)[1].split('}',1)[0]
+            found = {}
+            for clip, args in re.findall(r'case "([^"]+)": return new Timing\(([^)]+)\)',block):
+                numbers = [float(a.strip().rstrip('f')) for a in args.split(',')]
+                self.assertIn(len(numbers), (1,3,5))
+                for seq in ([0]+numbers[1::2]+[numbers[0]], [0]+numbers[2::2]):
+                    self.assertTrue(all(a<b for a,b in zip(seq,seq[1:])), (fighter,clip,seq))
+                found[clip] = numbers[0]
+            for clip, duration in expected.items():
+                self.assertAlmostEqual(found[clip],duration)
+        fight = read('BraxPojedynek3D')
+        self.assertIn('Time=Timing.Sample(Elapsed,Clip.length)',fight)
+        self.assertIn('b.Timing=a.Timing',fight)
+
+    def test_two_original_3d_paths_per_pair(self):
+        code = read('BraxTorChwytu')
+        mapping = dict(re.findall(r'case "([^"]+)": return (\w+);',code))
+        self.assertEqual(set(mapping),set(re.findall(r'new Pair\("([^"]+)"',read('BraxWalka25D'))))
+        sizes = {'RearArchDrop':(195,98),'PunchSlam':(149,75),'ClinchKnee':(131,66),
+                 'Armbreak':(195,195),'ClimbCrush':(125,125),'DropBack':(107,107)}
+        self.assertEqual(set(mapping.values()),set(sizes))
+        for take, counts in sizes.items():
+            block = code.split(take+'=new BraxTorChwytu(',1)[1].split(');',1)[0]
+            initial = float(block.split('f,',1)[0])
+            tracks = [[float(a) for a in re.findall(r'(-?[\d.]+)f',group)]
+                      for group in re.findall(r'new float\[\] \{([^}]+)\}',block)]
+            self.assertEqual(tuple(map(len,tracks)),counts)
+            self.assertEqual([t[0] for t in tracks],[0.,0.])
+            final = initial - sum(t[-1] for t in tracks)
+            self.assertEqual(final<0,take in ('RearArchDrop','ClimbCrush','DropBack','Armbreak'))
+        fight = read('BraxPojedynek3D')
+        self.assertIn('a.ChangeSide(FacingRight(holder))',fight)
+        self.assertIn('b.ChangeSide(FacingRight(other))',fight)
+        self.assertIn('duel.FacingRight(0)',read('BraxObozWalka'))
+
+    def test_both_finishers_end_with_throw_and_recovery(self):
+        code = read('BraxPojedynek3D')
+        section = code.split('void PairStep(',1)[1].split('void FollowPair(',1)[0]
+        self.assertIn('a.Play("WALK_BACK",State.Free)',section)
+        self.assertIn('b.Play("GETUP",State.Rising)',section)
+        self.assertNotIn('GROUND_COMBO',code+read('BraxWalka25D'))
+        for forbidden in ('ArenaMatch','CombatRules','CombatConfiguration','ActionClock','config.bytes','gait-layers'):
+            self.assertNotIn(forbidden,read('BraxAnimacjeWalki')+read('BraxTorChwytu'))
+
+    def test_motion_cache_checks_every_entry_before_reuse(self):
+        code = read('Arena/Editor/ObozArenaImport')
+        self.assertIn('Complete(gotowa, id, poses)',code)
+        self.assertIn('Complete(imported, id, poses)',code)
+        self.assertIn('action.clip.name != action.id',code)
+        self.assertIn('expected.Count == 0 && camp.Count == 0',code)

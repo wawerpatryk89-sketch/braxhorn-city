@@ -23,8 +23,13 @@ public sealed class BraxPojedynek3D
     public bool Knockout=>this[0].Hp<=0f||this[1].Hp<=0f;
     int holder=-1, pairIndex;
     float gripTime;
-    bool connected, ground;
+    bool connected;
     Pair pair;
+    BraxTorChwytu trajectory;
+    float entryGap, pairOrigin, pairDirection;
+    readonly float leftLimit,rightLimit;
+    public bool FacingRight(int side)=>rigs[side].Root.localPosition.x<rigs[1-side].Root.localPosition.x;
+    public bool TakingExitStep(int side)=>rigs[side].ExitStep;
 
     // Only skeleton measurements are shared with free movement. Checking
     // contact outside a bout never creates a fighter, a score or an AI.
@@ -70,6 +75,14 @@ public sealed class BraxPojedynek3D
         public float Time, Blend, Floor, Step, Yield, ContactDepth;
         public int ContactLimb=-1;
         public bool Fly;
+        public bool ReverseDown;
+        public readonly BraxAnimacjeWalki.Reactions Reactions=new BraxAnimacjeWalki.Reactions();
+        public BraxAnimacjeWalki.Timing Timing;
+        public float Elapsed;
+        public float Remaining=>Mathf.Max(0f,Timing.Duration-Elapsed);
+        public bool Gesture=>Id=="AUTO_JOY"||Id=="AUTO_TAUNT"||Id=="AUTO_ANGER";
+        public bool ExitStep;
+        public float StillSeconds;
         readonly Vector3[] positions, scales;
         readonly Quaternion[] rotations;
         public Rig(FighterDefinition data,Transform model,float hp,bool training) : base(model)
@@ -105,6 +118,7 @@ public sealed class BraxPojedynek3D
         public void Play(string id,State state,bool instant=false)
         {
             Player.Enter(state);
+            if(state!=State.Down&&state!=State.Out)ReverseDown=false;
             SetClip(id,instant);
         }
         public void SetClip(string id,bool instant=false)
@@ -114,7 +128,8 @@ public sealed class BraxPojedynek3D
                 positions[i]=nodes[i].localPosition; rotations[i]=nodes[i].localRotation; scales[i]=nodes[i].localScale;
             }
             Id=id; Clip=Data.FindAction(id).clip;
-            Time=Step=Yield=0f; ContactLimb=-1;
+            Timing=BraxAnimacjeWalki.For(Player.Style.Id,id,Clip.length);
+            Time=Elapsed=Step=Yield=StillSeconds=0f; ContactLimb=-1; ExitStep=false;
             Blend=instant?1f:0f;
             Sample(); Remember();
         }
@@ -128,6 +143,8 @@ public sealed class BraxPojedynek3D
             Clip.SampleAnimation(Model.gameObject,Time);
             Model.localRotation=ToForward*Model.localRotation;
             Model.localPosition=ToForward*Model.localPosition+Vector3.up*Floor;
+            if(ReverseDown&&(Player.Phase==State.Down||Player.Phase==State.Out))
+                RotatePose();
             if(Blend<1f)
             {
                 float w=Mathf.SmoothStep(0f,1f,Blend);
@@ -140,18 +157,35 @@ public sealed class BraxPojedynek3D
                 }
             }
         }
+        static readonly Quaternion HalfTurn=Quaternion.Euler(0f,180f,0f);
+        void RotatePose()
+        {
+            Model.localRotation=HalfTurn*Model.localRotation;
+            Model.localPosition=HalfTurn*Model.localPosition;
+        }
+        public void ChangeSide(bool faceRight)
+        {
+            // Preserve the last sampled world pose at the orientation change.
+            Root.localRotation=Quaternion.Euler(0f,faceRight?90f:-90f,0f);
+            RotatePose();
+        }
         public void Advance(float dt,float gap)
         {
-            Time+=dt;
+            Elapsed+=dt;
             Blend=Mathf.Min(1f,Blend+dt/(Player.Phase==State.Hit?.055f:.095f));
-            if(Player.Free && !Player.Guard)Time%=Clip.length;
-            else if(Player.Guard)Time=Mathf.Min(Time,Clip.length*.5f);
-            else Time=Mathf.Min(Time,Clip.length);
+            if(Player.Free && !Gesture && !ExitStep)Elapsed%=Timing.Duration;
+            else Elapsed=Mathf.Min(Elapsed,Timing.Duration);
+            // Collision probes use source seconds. Input buffering and venue
+            // movement use elapsed seconds, including the faster recovery.
+            Time=Timing.Sample(Elapsed,Clip.length);
             Sample();
             // Bound root travel, never rotate individual joints to aim a strike.
             var hip=Root.InverseTransformPoint(Body[3].position);
             var off=Vector3.zero;
-            off.x=Mathf.Clamp(hip.x,-.15f,.15f)-hip.x;
+            // A paired take can send the receiver to the side. Preserve the
+            // depth already in its skeleton, including the matching down pose.
+            if(Player.Phase!=State.Paired&&Player.Phase!=State.Down&&Player.Phase!=State.Out)
+                off.x=(Mathf.Clamp(hip.x,-.15f,.15f)-hip.x)*Blend;
             off.z=Mathf.Clamp(hip.z,-.28f,Mathf.Clamp(gap-.54f,0f,.38f))-hip.z;
             Model.localPosition+=off;
             if(ContactLimb>=0)
@@ -168,11 +202,13 @@ public sealed class BraxPojedynek3D
             ContactLimb=bone;
             ContactDepth=Root.InverseTransformPoint(Points[bone].position).z;
         }
-        public bool Ended=>Time>=Clip.length;
+        public bool Ended=>Elapsed>=Timing.Duration;
     }
 
-    public BraxPojedynek3D(float unitsPerMetre,bool training,Action<int,float> displacement,Action<int,Zone,bool> onHit)
+    public BraxPojedynek3D(float unitsPerMetre,bool training,Action<int,float> displacement,Action<int,Zone,bool> onHit,
+        float leftLimit=float.NegativeInfinity,float rightLimit=float.PositiveInfinity)
     {
+        this.leftLimit=leftLimit;this.rightLimit=rightLimit;
         scale=unitsPerMetre; practice=training; move=displacement; impact=onHit;
     }
     public bool Begin(FighterDefinition first,Transform modelA,FighterDefinition second,Transform modelB,float firstHp)
@@ -190,11 +226,16 @@ public sealed class BraxPojedynek3D
         f.Guard=guard; f.Low=guard&&low;
         string id="IDLE";
         if(guard)id=low?"BLOCK_LOW":"BLOCK";
+        else if((rig.Gesture||rig.ExitStep)&&Mathf.Abs(distance)<=.000001f)return;
         else if(Mathf.Abs(distance)>.000001f)
         {
             var start=rig.Root.position;
             move(side,distance);
-            if((rig.Root.position-start).sqrMagnitude>1e-10f)id=distance<0f?"WALK_BACK":run?"RUN":"WALK_FORWARD";
+            if((rig.Root.position-start).sqrMagnitude>1e-10f)
+            {
+                bool far=Gap>(rig.Id=="APPROACH"?2.1f:2.4f);
+                id=distance<0f?"WALK_BACK":run?"RUN":far?"APPROACH":"WALK_FORWARD";
+            }
         }
         if(id!=rig.Id)rig.SetClip(id);
     }
@@ -222,7 +263,7 @@ public sealed class BraxPojedynek3D
             return TryPair(side,button==Button.P1?0:1);
         var attack=f.Style.Choose(button,forward,guard,Gap);
         if(attack==null)return false;
-        if(!f.Free)return f.Queue(attack,rig.Clip.length-rig.Time);
+        if(!f.Free)return f.Queue(attack,rig.Remaining);
         return Strike(side,attack);
     }
 
@@ -237,7 +278,7 @@ public sealed class BraxPojedynek3D
 
     void Release()
     {
-        holder=-1; connected=ground=false;
+        holder=-1; connected=false;
         foreach(var r in rigs)r.Play("IDLE",State.Free);
     }
     bool TryPair(int side,int index)
@@ -245,8 +286,11 @@ public sealed class BraxPojedynek3D
         var opponent=this[1-side];
         if(!this[side].Free||!opponent.Targetable||opponent.Phase==State.Evade||opponent.Phase==State.Strike)return false;
         if(Gap>.94f)return false;
-        holder=side; pairIndex=index; pair=this[side].Style.Throws[index];
-        connected=ground=false; gripTime=0f;
+        pair=this[side].Style.Throws[index];
+        trajectory=BraxTorChwytu.For(pair.Actor);
+        if(trajectory==null)return false;
+        holder=side; pairIndex=index;
+        connected=false; gripTime=0f;
         foreach(var r in rigs)r.Play("CLINCH_HOLD",State.Grip);
         return true;
     }
@@ -267,26 +311,54 @@ public sealed class BraxPojedynek3D
                    Contact(b.Points[k].position,b.Points[k].position,a,.125f,true)!=Zone.None)touch=true;
             if(!touch||Gap>.74f){Release();return;}
             connected=true;
+            pairDirection=FacingRight(holder)?1f:-1f;
+            pairOrigin=(a.Root.localPosition.x+b.Root.localPosition.x)*.5f;
+            entryGap=Gap;
             a.Play(pair.Actor,State.Paired); b.Play(pair.Other,State.Paired);
+            b.Timing=a.Timing;
             return;
         }
         // The two authored clips share a clock. Clamp the shorter terminal sample.
         a.Advance(dt,Gap); b.Advance(dt,Gap);
+        FollowPair(a,b);
         if(!a.Ended||!b.Ended)return;
-        b.Player.Damage(ground?5f:pairIndex==2?8f:12f,practice);
-        if(!ground&&pairIndex!=2)a.Player.Charge(15);
-        impact(holder,Zone.Body,false);
-        if(pairIndex==2&&!ground&&b.Player.Hp>0f)
+        if(FacingRight(holder)!=(pairDirection>0f))
         {
-            ground=true;
-            a.Play("GROUND_COMBO_ATTACK",State.Paired);
-            b.Play("GROUND_COMBO_REACT_A",State.Paired);
-            return;
+            a.ChangeSide(FacingRight(holder));
+            b.ChangeSide(FacingRight(other));
+            b.ReverseDown=true;
         }
+        bool finisher=pairIndex==2;
+        b.Player.Damage(finisher?8f:12f,practice);
+        if(!finisher)a.Player.Charge(15);
+        impact(holder,Zone.Body,false);
         holder=-1; connected=false;
-        a.Play("IDLE",State.Free);
-        b.Play(ground?"GROUND_COMBO_DOWN_A":pair.Down,b.Player.Hp>0f?State.Down:State.Out);
-        ground=false;
+        // These two finishers end with the throw. The ground-combo set
+        // exists in the library, but belongs to neither of these sequences.
+        if(finisher&&b.Player.Hp>0f)
+        {
+            a.Play("WALK_BACK",State.Free);
+            a.ExitStep=true;
+            b.Play("GETUP",State.Rising);
+        }
+        else
+        {
+            a.Play("IDLE",State.Free);
+            b.Play(pair.Down,b.Player.Hp>0f?State.Down:State.Out);
+        }
+    }
+
+    void FollowPair(Rig a,Rig b)
+    {
+        float phase=a.Elapsed/a.Timing.Duration;
+        trajectory.Position(phase,entryGap,Mathf.SmoothStep(0f,1f,a.Blend),out float first,out float second);
+        float x=pairOrigin+first*pairDirection;
+        float y=pairOrigin+second*pairDirection;
+        // Constrain the entire take as one unit. Never clamp just one actor
+        // against a rope: that separates the hands from the other body.
+        float shift=Mathf.Max(0f,leftLimit-Mathf.Min(x,y))+Mathf.Min(0f,rightLimit-Mathf.Max(x,y));
+        a.Root.localPosition=new Vector3(Mathf.Clamp(x+shift,leftLimit,rightLimit),0f,0f);
+        b.Root.localPosition=new Vector3(Mathf.Clamp(y+shift,leftLimit,rightLimit),0f,0f);
     }
 
     static V Point(Vector3 p)=>new V(p.x,p.y,p.z);
@@ -386,24 +458,33 @@ public sealed class BraxPojedynek3D
             other.Play(other.Fly?"FLY":"FALL",State.Falling); return;
         }
         bool combo=hit.Attack==this[side].Style.Combo;
-        string id=hit.Region==Zone.Head?(combo?"HIT_COMBO_HEAD_HIT":"HIT_NORMAL_HEAD_HIT"):
-                  hit.Region==Zone.Leg?(combo?"HIT_COMBO_RIB_HIT":"HIT_NORMAL_RIB_HIT"):
-                  combo?"HIT_COMBO_HIT_TO_BODY":"HIT_NORMAL_HIT_TO_BODY";
-        if(hit.Limb%2==0)id+="_MIRROR";
+        string id=other.Reactions.Select(combo,hit.Region==Zone.Head,hit.Limb%2==0);
         other.Play(id,State.Hit);
     }
 
     void Finish(int side)
     {
         var r=rigs[side]; var f=r.Player;
-        if(!r.Ended||f.Free||InPair)return;
+        if(!r.Ended||InPair)return;
+        if(f.Free)
+        {
+            if(r.Gesture||r.ExitStep)r.SetClip("IDLE");
+            return;
+        }
         switch(f.Phase)
         {
             case State.Out:
                 if(r.Id=="KO")r.Play("KO_HOLD",State.Out);
                 return;
             case State.Result:return;
-            case State.Falling:r.Play(r.Fly?"FLY_LAND":"LAND",State.Landing);return;
+            case State.Falling:
+                r.Play(r.Fly?"FLY_LAND":"LAND",State.Landing);
+                ShowGesture(1-side,"AUTO_JOY");
+                return;
+            case State.Rising:
+                r.Play("IDLE",State.Free);
+                ShowGesture(side,"AUTO_ANGER");
+                return;
             case State.Landing:r.Play(r.Fly?"FLY_DOWN":"DOWN",State.Down);return;
             case State.Down:r.Play("GETUP",State.Rising);return;
         }
@@ -413,6 +494,14 @@ public sealed class BraxPojedynek3D
         if(finisher&&TryPair(side,2))return;
         if(next!=null&&Strike(side,next))return;
         r.SetClip("IDLE");
+    }
+    // Cosmetic actions are a variation of free stance. They never consume
+    // an input, lock a fighter or interrupt an attack or defensive action.
+    void ShowGesture(int side,string clip)
+    {
+        var r=rigs[side];
+        if(r.Player.Free&&r.Id=="IDLE"&&Gap>1.6f&&this[1-side].Attack==null)
+            r.SetClip(clip);
     }
     void SeparateTorso()
     {
@@ -433,6 +522,13 @@ public sealed class BraxPojedynek3D
         for(int side=0;side<2;side++)
         {
             var r=rigs[side];var f=r.Player;
+            if(f.Phase==State.Rising&&Gap<.60f)
+            {
+                float start=Gap, step=Mathf.Min(.60f-start,.65f*dt);
+                move(side,-step);
+                float remaining=step-(Gap-start);
+                if(remaining>1e-5f)move(1-side,-remaining);
+            }
             if(f.Attack!=null && r.Step>0f && r.Time<f.Attack.Swings[0].Peak)
             {
                 float stride=Mathf.Min(r.Step,dt*1.5f);
@@ -446,10 +542,30 @@ public sealed class BraxPojedynek3D
                     if(swing.Bone>=4 && r.Time>swing.Peak-.36f && r.Time<swing.Peak-.05f && Gap>.61f)
                         move(side,Mathf.Min(dt*.86f,Gap-.61f));
             }
-            if(f.Phase==State.Evade && r.Id==f.Style.Retreat && r.Time<r.Clip.length*.8f)
-                move(side,-1.05f*dt/(r.Clip.length*.8f));
+            if(r.Gesture&&(Gap<=1.6f||this[1-side].Attack!=null))
+                r.SetClip("IDLE");
+            if(r.Id=="IDLE"&&f.Free&&Gap>2.4f&&this[1-side].Free)
+            {
+                r.StillSeconds+=dt;
+                if(r.StillSeconds>=6f*r.Timing.Duration)ShowGesture(side,"AUTO_TAUNT");
+            }
+            else r.StillSeconds=0f;
+            if(r.ExitStep)
+            {
+                // A single interruptible backward step. The host still resolves
+                // the ropes, the cage wall, and any obstacles in world space.
+                var before=r.Root.position;
+                move(side,-Mathf.Min(dt,r.Remaining)*.7f/r.Timing.Duration);
+                if((r.Root.position-before).sqrMagnitude<1e-10f)r.SetClip("IDLE");
+            }
+            if(f.Phase==State.Evade && r.Id==f.Style.Retreat)
+            {
+                float travelTime=r.Timing.Duration*.8f;
+                float part=Mathf.Clamp(travelTime-r.Elapsed,0f,dt)/travelTime;
+                if(part>0f)move(side,-1.05f*part);
+            }
             if((r.Id=="KO"||r.Id=="FLY")&&r.Time<r.Clip.length*.65f)
-                move(side,-.85f*dt);
+                move(side,-.85f*dt*r.Clip.length/r.Timing.Duration);
             r.Advance(dt,Gap);
         }
         SeparateTorso();
@@ -467,7 +583,7 @@ public sealed class BraxPojedynek3D
             var r=rigs[i];
             if(r.Player.Hp>0f)
                 r.Play(winningSide<0?"IDLE":i==winningSide?(last?"WIN_MATCH":"WIN_ROUND"):last?"LOSE_MATCH":"IDLE",State.Result);
-            wait=Mathf.Max(wait,r.Clip.length+.08f);
+            wait=Mathf.Max(wait,r.Remaining+.08f);
         }
         return wait;
     }

@@ -65,8 +65,8 @@ public static class BraxWalka25D
         }
         public bool Complete(Func<string,bool> own,Func<string,bool> other)
         {
-            foreach(var id in Required)
-                if(!own(id)||(id.StartsWith("HIT_",StringComparison.Ordinal)&&!own(id+"_MIRROR")))return false;
+            if(!BraxAnimacjeWalki.Complete(own))return false;
+            foreach(var id in Required)if(!own(id))return false;
             foreach(var m in Attacks)if(!own(m.Clip))return false;
             foreach(var pair in Throws)if(!own(pair.Actor)||!other(pair.Other)||!other(pair.Down))return false;
             return own(Retreat)&&own(Combo.Clip)&&(Special==null||own(Special.Clip))&&(Close==null||own(Close.Clip));
@@ -74,10 +74,9 @@ public static class BraxWalka25D
     }
     static readonly string[] Required={
         "IDLE","BLOCK","BLOCK_LOW","RUN","WALK_FORWARD","WALK_BACK","LEAN","CLINCH_HOLD",
-        "HIT_NORMAL_HEAD_HIT","HIT_NORMAL_HIT_TO_BODY","HIT_NORMAL_RIB_HIT",
-        "HIT_COMBO_HEAD_HIT","HIT_COMBO_HIT_TO_BODY","HIT_COMBO_RIB_HIT",
+        "APPROACH","AUTO_JOY","AUTO_ANGER","AUTO_TAUNT",
         "FALL","LAND","DOWN","GETUP","KO","KO_HOLD","WIN_ROUND","WIN_MATCH","LOSE_MATCH",
-        "FLY","FLY_LAND","FLY_DOWN","GROUND_COMBO_ATTACK","GROUND_COMBO_REACT_A","GROUND_COMBO_DOWN_A"
+        "FLY","FLY_LAND","FLY_DOWN"
     };
     // Bone order matches the physical probes on a fighter, regardless of side.
     public static readonly string[] Bones={"LeftHandMiddle1","RightHandMiddle1","LeftToeBase","RightToeBase",

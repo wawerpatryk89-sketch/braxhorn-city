@@ -151,7 +151,8 @@ public sealed class BraxObozWalka : MonoBehaviour
             aktor[i].localPosition=new Vector3(i==0?-.85f:.85f,0f,0f);
             aktor[i].localRotation=Quaternion.Euler(0f,i==0?90f:-90f,0f);
         }
-        duel=new BraxPojedynek3D(K,rodzaj==Rodzaj.Trening,MoveMetres,Impact);
+        duel=new BraxPojedynek3D(K,rodzaj==Rodzaj.Trening,MoveMetres,Impact,
+            -graniceLin[0]+BodyRadius,graniceLin[1]-BodyRadius);
         float initial=rodzaj==Rodzaj.Turniej?BraxObozPlan.ZdrowieNaTurniej:100f;
         if(!duel.Begin(brax.postac,poza[0].transform,nyxa.postac,poza[1].transform,initial))
         {
@@ -217,7 +218,9 @@ public sealed class BraxObozWalka : MonoBehaviour
         if(!Aktywna||duel==null||gracz.Paused||countdown>0f||roundBreak>0f||wynik.Length>0)return;
         if(b==BraxObozPrzyciski.Prawo||b==BraxObozPrzyciski.Lewo)
         {
-            if(taps.Tap(b==BraxObozPrzyciski.Prawo?1:-1,Time.unscaledTime))
+            if(duel.InPair)return;
+            bool toward=(b==BraxObozPrzyciski.Prawo)==duel.FacingRight(0);
+            if(taps.Tap(toward?1:-1,Time.unscaledTime))
                 duel.Press(0,Duel.Button.Retreat);
             return;
         }
@@ -235,11 +238,13 @@ public sealed class BraxObozWalka : MonoBehaviour
         }
         bool grab=Held(BraxObozPrzyciski.Chwyt,KeyCode.G);
         bool guard=Held(BraxObozPrzyciski.Garda,KeyCode.LeftControl);
-        bool forward=Held(BraxObozPrzyciski.Prawo,KeyCode.D);
+        bool forward=TowardOpponent();
         if(duel.Press(0,button,forward,guard,grab))return;
         if(button==Duel.Button.Combo && EnergiaCombo<(guard?50:100))Status("ENERGIA "+EnergiaCombo+"%",.65f);
         if(grab && (button==Duel.Button.P1||button==Duel.Button.P2) && duel.Gap>.94f)Status("PODEJDŹ BLIŻEJ",.65f);
     }
+    bool TowardOpponent()=>duel.FacingRight(0)?Held(BraxObozPrzyciski.Prawo,KeyCode.D):Held(BraxObozPrzyciski.Lewo,KeyCode.A);
+    bool AwayFromOpponent()=>duel.FacingRight(0)?Held(BraxObozPrzyciski.Lewo,KeyCode.A):Held(BraxObozPrzyciski.Prawo,KeyCode.D);
     void MoveMetres(int i,float metres)=>Move(i,aktor[i].forward*(metres*K));
     Vector3 FightDepth=>Vector3.Cross(fightAxis,Vector3.up).normalized;
     bool RingObstacle(Collider c)
@@ -257,7 +262,10 @@ public sealed class BraxObozWalka : MonoBehaviour
         next.x=Mathf.Clamp(next.x,-graniceLin[0]+BodyRadius,graniceLin[1]-BodyRadius);
         next.z=0f;
         float opponent=aktor[1-i].localPosition.x;
-        next.x=Duel.StopAtOpponent(i,next.x,opponent,BodyGap);
+        // At the end of a takedown the two roots may be closer than two
+        // upright bodies. Allow separation without an instant corrective jump.
+        float gap=Mathf.Min(BodyGap,Mathf.Abs(aktor[i].localPosition.x-opponent));
+        next.x=Duel.StopAtOpponent(duel.FacingRight(i)?0:1,next.x,opponent,gap);
         next.y=0f;delta=ramka.TransformPoint(next)-p;delta.y=0f;
         float length=delta.magnitude;if(length<1e-6f)return;
         Vector3 low=p+Vector3.up*(radius+.08f*K),high=p+Vector3.up*(1.55f*K-radius);
@@ -293,9 +301,9 @@ public sealed class BraxObozWalka : MonoBehaviour
             if(Input.GetKeyDown(KeyCode.L))Nacisniety(BraxObozPrzyciski.Unik);
             if(Input.GetKeyDown(KeyCode.O))Nacisniety(BraxObozPrzyciski.Combo);
         }
-        bool forward=Held(BraxObozPrzyciski.Prawo,KeyCode.D);
+        bool forward=TowardOpponent();
         if(!forward)taps.Release();
-        int dir=(forward?1:0)-(Held(BraxObozPrzyciski.Lewo,KeyCode.A)?1:0);
+        int dir=(forward?1:0)-(AwayFromOpponent()?1:0);
         bool low=BraxObozPrzyciski.NiskiBlok||(!Application.isMobilePlatform&&Input.GetKey(KeyCode.S));
         duel.Walk(0,dir*(taps.Running?RunRate:WalkRate)*dt,taps.Running,Held(BraxObozPrzyciski.Garda,KeyCode.LeftControl),low);
     }
@@ -303,7 +311,7 @@ public sealed class BraxObozWalka : MonoBehaviour
     void Ai(float dt)
     {
         var f=duel[1];
-        if(!f.Free||duel.InPair)return;
+        if(!f.Free||duel.InPair||duel.TakingExitStep(1))return;
         var mode=rodzaj==Rodzaj.Trening?Tryby[tryb]:CampTraining.Spar;
         bool active=duel[0].Attack!=null;
         aiDelay=Mathf.Max(0f,aiDelay-dt);guardTime=Mathf.Max(0f,guardTime-dt);
@@ -355,6 +363,7 @@ public sealed class BraxObozWalka : MonoBehaviour
             duel.Step(dt); countdown-=dt;
             Status(countdown>0f?Mathf.CeilToInt(countdown).ToString():"WALKA!",.25f);return;
         }
+        if(duel.InPair)taps.Reset();
         PlayerInput(dt);Ai(dt);
         // Substep only active exchanges. Both rigs share each simulation instant.
         int steps=(duel[0].Attack!=null||duel[1].Attack!=null||duel.InPair)?Mathf.Max(1,Mathf.CeilToInt(dt*90f)):1;
@@ -474,16 +483,18 @@ public sealed class BraxObozWalka : MonoBehaviour
         // Frame both full bodies with a primarily side-on fighting camera.
         float top = ramka.position.y + 1.95f*K;
         for (int i=0;i<2;i++) if(glowy[i]) top=Mathf.Max(top,glowy[i].position.y+.30f*K);
-        float height=Mathf.Max(2.64f*K,top-ramka.position.y+.36f*K);
+        bool paired=duel!=null&&duel.InPair;
         float pole=Mathf.Max(3.8f*K,odstep+2.0f*K);
         // Account for actual outstretched limbs, never inflated renderer bounds.
         float halfWidth=0f,maxDepth=.78f*K;
         for(int i=0;i<2;i++)if(kosciWalki[i]!=null)foreach(var bone in kosciWalki[i])
         {
             if(!bone)continue;Vector3 v=bone.position-srodek;
+            if(paired)top=Mathf.Max(top,bone.position.y+.20f*K);
             halfWidth=Mathf.Max(halfWidth,Mathf.Abs(Vector3.Dot(v,fightAxis)));
             maxDepth=Mathf.Max(maxDepth,Mathf.Abs(Vector3.Dot(v,FightDepth)));
         }
+        float height=Mathf.Max(2.64f*K,top-ramka.position.y+.36f*K);
         pole=Mathf.Max(pole,2f*(halfWidth+.35f*K));
         float tanV=Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad);
         float tanH=tanV*Mathf.Max(.5f,cam.aspect);
@@ -500,6 +511,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         // A fast separation has priority over smoothing at the frame edge.
         float centerLag=Mathf.Abs(Vector3.Dot(srodek-kamCel,fightAxis));
         distance=Mathf.Max(distance,(halfWidth+centerLag)/tanH+maxDepth+.18f*K);
+        if(paired)distance=Mathf.Max(distance,(top-kamCel.y)/tanV+maxDepth+.10f*K);
         kamPoz=kamCel+bok*distance+Vector3.up*(.24f*K);
         cam.transform.position = kamPoz; cam.transform.LookAt(kamCel);
         float depth=NajblizszyZawodnik(cam);
