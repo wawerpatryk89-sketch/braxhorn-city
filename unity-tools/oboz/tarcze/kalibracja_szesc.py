@@ -12,11 +12,9 @@ def main():
     chosen={}
     d.CIOSY={}; d.KONIEC={}; d.TYP={}; d.NAPIS={}; d.WGN_CEL={}
     for i,(key,name,bone,label,frame,end) in enumerate(SPEC):
-        a=d.B.conf.get(name)
-        if not a or not a.get("attack") or not Path(d.B.kat,"actions",name+".bytes").is_file():
+        if not Path(d.B.kat,"actions",name+".bytes").is_file():
             raise SystemExit("BRAK ORYGINALNEGO KLIPU: "+name)
-        hits=sorted((int(f), h) for f,h in a.get("hits",{}).items())
-        if not hits or hits[0][1].get("bone")!=bone:
+        if not "mixamorig"+bone in d.B.po_nazwie:
             raise SystemExit("NIEZGODNA KONCZYNA: "+name)
         times=d.B.akcja(name)[1]
         if not 3<=frame<=end<len(times): raise SystemExit("BLEDNE KLATKI: "+name)

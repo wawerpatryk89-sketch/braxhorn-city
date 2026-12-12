@@ -47,7 +47,7 @@ namespace Braxhorn.Arena.Editor
             return BitConverter.ToString(sha.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
         }
 
-        static readonly string[] CampClips = { "CAMP_REST", "CAMP_GUARD", "CAMP_WALK", "CAMP_RUN", "CAMP_FORWARD", "CAMP_BACK" };
+        static readonly string[] CampClips = { "CAMP_REST", "CAMP_GUARD", "CAMP_WALK", "CAMP_RUN" };
         static string MotionFile(string id, string clip)
             => "Assets/Source/Prywatne/Oboz/CampMotion/" + id + "/" + clip + ".bytes";
 

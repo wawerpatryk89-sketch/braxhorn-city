@@ -3,7 +3,7 @@
 ciosami wszystkimi”, przeciwniczka do treningu i sparingów: Nyxa).
 
 Źródło: artefakt CI Areny `arena-native-assets-46546478265` (ten sam eksport, z którego buduje się APK Areny;
-kod braxhorn-arena bb39e2e9). Z niego bierzemy TYLKO katalogi BRAX i NYXA (model, PBR, konfiguracja walki, akcje).
+kod braxhorn-arena bb39e2e9). Z niego bierzemy TYLKO katalogi BRAX i NYXA (model, PBR, szkielet, klipy 3D).
 Artefakt Actions wygasa (31.12.2026), więc przy pierwszym przywróceniu w CI zapisujemy zaszyfrowaną kopię
 (KLUCZ, ten sam co inne prywatne zasoby obozu) w istniejącym DRAFT wydaniu obozu; kolejne buildy biorą ją stamtąd.
 Nic nie trafia do gita ani publicznie. Każdy plik sprawdzany sumą SHA-256 (przypięte niżej + sumy akcji z fighter.json).
@@ -34,21 +34,17 @@ RELEASE_TAG = "oboz-review-latest"
 ASSET = "oboz-arena-postacie-v271.tar.gz.enc"
 OPENSSL = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-md", "sha256"]
 FIGHTERS = {"BRAX": 194, "NYXA": 171}
-FILES = ["fighter.json", "model.bytes", "config.bytes", "gait-layers.json", "material.json",
+FILES = ["fighter.json", "model.bytes", "material.json",
          "color.png", "normal.png", "metallicSmoothness.png"]
 PINNED = {
     "BRAX/fighter.json": "b5195e1bc263f1d32978be0d050cf43d4b86bf56473bac9314dfa378b4e40bde",
     "BRAX/model.bytes": "ab1ceb48d7a07b6b8d650e7e84a0d49c968eb3c653d147d5a8e389ecf7524b53",
-    "BRAX/config.bytes": "e29e7a14a6ece982eb2a6b6ddb576176df9e6654602c65b82429218c42ad403a",
-    "BRAX/gait-layers.json": "446ec361ec1ce34943b42b9cd8b7d86d183f9788f18a476d88166303e77b4959",
     "BRAX/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
     "BRAX/color.png": "7f1d2022105179478aa21fda8559c72cda7211927fb978a31dcd60b954ff412c",
     "BRAX/normal.png": "5f6fc8e86806b80a70f0ae4176432305cd632cda39c482a45df9d46ddeada052",
     "BRAX/metallicSmoothness.png": "e09b3fe7a07d49f8053b049d16c1d505be7187d10f3674e8955f43b867776cbe",
     "NYXA/fighter.json": "173aceee69ae3a34753ea2fa6493e12fb4892c591525ac893914b920a501c142",
     "NYXA/model.bytes": "7444361df644ad62fb6df8c7736bc802cf77aac15af5292f683fd3dc1f2f402a",
-    "NYXA/config.bytes": "0451387c9b1995076e1b1762741929a51a38c386ba4f55b95e745a7add94a0ea",
-    "NYXA/gait-layers.json": "b0b9d9252c628cb7da5337c4785a20d85ba14910f1bc59d68cc84a2ed2ccc12d",
     "NYXA/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
     "NYXA/color.png": "af07926459186a7961e44496e3378a1fdb795de37c9933a7704b89f3d232e512",
     "NYXA/normal.png": "441edd2538270a134a4bc739c9874ae7fb3be82b80c20af8dc183120ecafe8d3",
@@ -106,6 +102,9 @@ def extract(tar_path: Path, stage: Path, prefix: str) -> None:
                 continue
             rel = PurePosixPath(name[len(prefix):])
             if not rel.parts or rel.parts[0] not in FIGHTERS or ".." in rel.parts or rel.is_absolute():
+                continue
+            # Ignore simulation data even in older encrypted backups.
+            if len(rel.parts) < 2 or (rel.parts[1] not in FILES and rel.parts[1] != "actions"):
                 continue
             if m.isdir():
                 continue
@@ -183,6 +182,9 @@ def restore(repo: str) -> None:
     if TARGET.is_dir():
         try:
             n = verify(TARGET)
+            for fid in FIGHTERS:
+                for legacy in ("config.bytes", "gait-layers.json"):
+                    (TARGET / fid / legacy).unlink(missing_ok=True)
             print(f"BRAXHORN_OBOZ_ARENA już przywrócone: BRAX + NYXA, {n} akcji, sumy OK")
             return
         except Exception:

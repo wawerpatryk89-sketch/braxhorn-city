@@ -88,7 +88,7 @@ def measure(person, action):
 def load_motions(person):
     directory = Path(person.kat)
     folder = directory.parents[2] / "CampMotion" / directory.name
-    for name in ("REST", "GUARD", "WALK", "RUN", "FORWARD", "BACK"):
+    for name in ("REST", "GUARD", "WALK", "RUN"):
         action = "CAMP_" + name
         paths, times, values = person.akcja(action, folder / (action + ".bytes"))
         if not set(paths).issubset(person.po_sciezce) or not np.isfinite(values).all():

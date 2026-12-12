@@ -22,13 +22,12 @@ WALK_FILE = 'TrainerCamp_Walk_a87c79f90322.fbx'
 WALK_SHA = 'a87c79f903222e09fc6b56ef11d7154715cb5d58825432d816f1b6061422cb67'
 GUARD_SHA = '06dc7d7a149bbdaafcecccabc94ddde5542f4027685382e7c137bf956d1372fc'
 MOTIONS = {'CAMP_REST': IDLE_FILE, 'CAMP_GUARD': 'CombatIdle.fbx',
-           'CAMP_WALK': WALK_FILE, 'CAMP_RUN': 'Run.fbx',
-           'CAMP_FORWARD': 'CombatForward.fbx', 'CAMP_BACK': 'CombatBackward.fbx'}
+           'CAMP_WALK': WALK_FILE, 'CAMP_RUN': 'Run.fbx'}
 
 
 def sources(folder, package=None):
     if package is None:
-        # Same private draft as the city. Only read the four motion files.
+        # Same private draft as the city. Only read the two motion files.
         repo = os.environ['GITHUB_REPOSITORY']
         url = f'repos/{repo}/releases'
         release = json.loads(subprocess.check_output(['gh', 'api', url + '/443180649']))
@@ -134,7 +133,7 @@ def retarget(rows, take, clip):
     # The original gloves are open in bind pose. Curl in the local palm
     # plane only for the boxing loops. Do not scale or translate finger bones.
     grip = {}
-    if clip in ('CAMP_GUARD', 'CAMP_FORWARD', 'CAMP_BACK'):
+    if clip == 'CAMP_GUARD':
         for hand,sign in [('mixamorigLeftHand',1),('mixamorigRightHand',-1)]:
             if not all(hand+k in target for k in ('', 'Middle1','Index1','Pinky1')):
                 continue

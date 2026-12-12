@@ -17,9 +17,10 @@ sections = (
     ('Obóz','Stanie swobodne','CAMP_REST'),
     ('Obóz','Chód swobodny','CAMP_WALK'),
     ('Obóz','Bieg','CAMP_RUN'),
-    ('Ring i klatka','Garda bokserska','CAMP_GUARD'),
-    ('Ring i klatka','Podejście','CAMP_FORWARD'),
-    ('Ring i klatka','Wycofanie','CAMP_BACK'),
+    ('Obóz','Garda po wymianie','CAMP_GUARD'),
+    ('Ring i klatka','Garda','IDLE'),
+    ('Ring i klatka','Podejście','WALK_FORWARD'),
+    ('Ring i klatka','Wycofanie','WALK_BACK'),
     ('Tarcze i walka','Lekki cios ręką','LIGHT_PUNCH'),
     ('Tarcze','Dwa ciosy rękami','DOUBLE_PUNCH'),
     ('Ring i klatka','Mocny cios ręką','HEAVY_PUNCH'),
@@ -47,7 +48,7 @@ def clip_frames(person, tex, action):
     forward = sum((person.pozycja(first,side+'ToeBase')-person.pozycja(first,side+'Foot')
                    for side in ('Left','Right')),np.zeros(3))
     if action.startswith("CAMP_"):
-        # Same motion basis for guard, forward step and retreat.
+        # Use the free-roam basis only outside combat.
         walk=person.swiat(person.lokal("CAMP_WALK",0))
         forward=np.cross([0,1,0],person.pozycja(walk,"RightArm")-person.pozycja(walk,"LeftArm"))
     forward[1]=0

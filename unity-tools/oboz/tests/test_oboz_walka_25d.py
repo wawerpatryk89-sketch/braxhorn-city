@@ -29,7 +29,7 @@ class CampCombat(unittest.TestCase):
         code = read('Arena/Editor/ObozArenaImport')
         names = set(re.findall(r'"(CAMP_[A-Z]+)"',code))
         self.assertEqual(names,set(motion.MOTIONS))
-        self.assertEqual(len(names),6)
+        self.assertEqual(names,{"CAMP_REST","CAMP_WALK","CAMP_RUN","CAMP_GUARD"})
         self.assertIn('Sha(MotionFile(',code)
         self.assertIn('bake_movements(source.parent.parent', (TOOLS/'animacje/blender/eksport_oboz.py').read_text())
 
@@ -40,21 +40,40 @@ class CampCombat(unittest.TestCase):
         self.assertIn('BraxObozWalka.Trwa) return;',read('BraxObozGrafika'))
         self.assertIn('Vector3 bok=-FightDepth;',fight)
         self.assertIn('i==0?90f:-90f',fight)
-        for forbidden in ('ENERGY_SPECIAL','BACKFLIP','BACK_ROLL','ArenaMatch','ActionClock','MaKrokiBoczne'):
-            self.assertNotIn(forbidden,fight+read('BraxObozZawodnik'))
+        engine=read("BraxPojedynek3D")+read("BraxWalka25D")
+        for forbidden in ('ArenaMatch','ActionClock','CombatRules','MaKrokiBoczne','CombatConfiguration','gait-layers','config.bytes'):
+            self.assertNotIn(forbidden,fight+engine+read('BraxObozZawodnik'))
+        for forbidden in ('CAMP_', 'BraxObozCyklKroku', 'BraxObozPlan', 'BraxObozPrzyciski', 'Time.deltaTime'):
+            self.assertNotIn(forbidden,engine)
+
+    def test_distinct_styles_six_primary_and_paired_finishers(self):
+        code=read('BraxWalka25D')
+        for name,extra,throws in [
+            ("Brax",["DOUBLE_PUNCH","UPPERCUT"],["GT_PunchSlam_vs_NYXA","GT_ClinchKnee_vs_NYXA","GT_RearArchDrop_vs_NYXA"]),
+            ("Nyxa",["ELBOW","CLINCH_KNEE"],["PAIR210_NYXA_DropBack","PAIR207_NYXA_Armbreak","PAIR207_NYXA_ClimbCrush"])
+        ]:
+            section=code.split('readonly Style '+name+'=',1)[1].split(';',1)[0]
+            self.assertEqual(re.findall(r'new Move\("([A-Z_]+)"',section)[:7],
+                             ["LIGHT_PUNCH","HEAVY_PUNCH","LIGHT_KICK","HEAVY_KICK"]+extra+["COMBO"])
+            self.assertEqual(re.findall(r'new Pair\("([^"]+)"',section),throws)
 
     def test_strike_guard_and_interrupt_contract(self):
-        fight=read('BraxObozWalka')
+        fight=read('BraxPojedynek3D')
+        rules=read('BraxWalka25D')
         self.assertIn('GuardSeconds = 8f;',read('BraxObozCyklKroku'))
-        self.assertIn('f.GuardLeft=BraxObozCyklKroku.GuardSeconds;',fight.split('void Attack(')[1].split('void Evade(')[0])
-        hit=fight.split('void ApplyContact(')[1].split('void SeparateTorso(')[0]
-        self.assertLess(hit.index('attacker.GuardLeft=enemy.GuardLeft='),hit.index('if(contact.blocked)'))
-        self.assertIn('enemy.Chain.Reset();enemy.BufferedStrike=null;',hit)
-        self.assertIn('if(f.Hit)return default;',fight)
-        self.assertIn('LimitTravel(i,true);',fight)
-        self.assertIn('LimitTravel(i,f.Attack || f.Reaction || f.Evade);',fight)
-        self.assertIn('BraxObozSeria.CanQueue(',fight)
-        self.assertIn('SetPose(i,Stance(i),false)',fight)
+        self.assertIn('Attack=Queued=null',rules)
+        self.assertIn('remaining>.18f',rules)
+        self.assertIn('spent|=1<<n',rules)
+        self.assertIn('Hits==Attack.Swings.Length',rules)
+        self.assertIn('if(!f.Register(n,blocked))continue;',fight)
+        self.assertIn('if(!touch||Gap>',fight)
+        self.assertIn('if(finisher&&TryPair(side,2))',fight)
+        self.assertIn('r.Play("GETUP",State.Rising)',fight)
+        self.assertIn('r.SetClip("IDLE")',fight)
+        self.assertIn('ToForward*Model.localRotation',fight)
+        for token in ("ContactTime","PoseRate","Recovering","f.Hit)return","GuardSeconds","BraxObozSeria"):
+            self.assertNotIn(token,fight)
+        self.assertFalse((ACTORS/"BraxObozSeria.cs").exists())
 
     def test_camera_and_avatar_use_same_dead_zone(self):
         camera = read('../BraxGymPlayer')
@@ -62,3 +81,42 @@ class CampCombat(unittest.TestCase):
         self.assertIn('if(ruchy!=null && !joy && !kameraTarcz)direction=Vector3.zero;',camera)
         self.assertIn('cameraTarget.x=want.x;cameraTarget.z=want.z;',camera)
         self.assertIn('float natural = rawGait[id].StrideSpeed;',read('BraxObozZawodnik'))
+
+    def test_old_backup_restores_animation_without_2d_rules(self):
+        from io import BytesIO
+        import tarfile
+        from tempfile import TemporaryDirectory
+        module = importlib.util.spec_from_file_location("fighters", TOOLS/"arena_fighters.py")
+        fighters = importlib.util.module_from_spec(module)
+        module.loader.exec_module(fighters)
+        with TemporaryDirectory() as temp:
+            path = Path(temp)/"archive.tar.gz"
+            stage = Path(temp)/"staging"
+            with tarfile.open(path,"w:gz") as archive:
+                for name in ("BRAX/actions/IDLE.bytes", "BRAX/config.bytes", "NYXA/gait-layers.json",
+                             "NYXA/actions/COMBO.bytes", "NYXA/fighter.json", "OTHER/actions/IDLE.bytes"):
+                    item = tarfile.TarInfo("SourceData/"+name)
+                    item.size = 1
+                    archive.addfile(item,BytesIO(b"x"))
+            fighters.extract(path,stage,"SourceData/")
+            self.assertEqual({p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()},
+                             {"BRAX/actions/IDLE.bytes","NYXA/actions/COMBO.bytes","NYXA/fighter.json"})
+
+    def test_guards_outside_a_bout_use_only_actual_contacts(self):
+        nyxa = read("BraxObozNyxa")
+        self.assertIn("BraxWalka25D.Nyxa.Attacks",nyxa)
+        self.assertIn("kosciBraxa.Touches(odBraxa,brax.CzasCiosu,kosciNyxy,K)",nyxa)
+        self.assertIn("kosciNyxy.Touches(odNyxy,campTime,kosciBraxa,K)",nyxa)
+        self.assertIn("guardLeft > 0f ? Guard : Rest",nyxa)
+        self.assertIn("Garda || WPostawie",read("BraxObozZawodnik"))
+        self.assertNotIn("CAMP_GUARD",read("BraxPojedynek3D"))
+
+    def test_modifiers_processed_before_attacks(self):
+        buttons = read('BraxObozPrzyciski')
+        attack = buttons.index("if(pressed[b])Nacisniety(b)")
+        for held in ("Chwyt","Lewo","Prawo"):
+            self.assertLess(buttons.index(f"if(pressed[{held}])Nacisniety({held})"),attack)
+        self.assertIn("NiskiBlok",buttons)
+        self.assertIn("guardStart-t.position.y",buttons)
+        self.assertIn("if (nowyRing != ring) Puszczone()",buttons)
+        self.assertIn("duel.Press(0,button,forward,guard,grab)",read("BraxObozWalka"))

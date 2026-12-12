@@ -45,25 +45,40 @@ def motion(path):
 def check(folder):
     actions = json.loads((folder/'fighter.json').read_text())['actions']
     result = {a['id']:motion(folder/a['file']) for a in actions}
+    # Only the movement IDs actually used by the 2.5D controller count here.
+    # A present adventure walk or entry run cannot stand in for a missing fight clip.
     groups = {
-        'walk':('ADVENTURE_WALK','WALK_FORWARD'), 'run':('ENTRY_RUN','RUN'),
+        'stance':('IDLE',), 'walk':('WALK_FORWARD',), 'back':('WALK_BACK',), 'run':('RUN',),
         'light_punch':('LIGHT_PUNCH',), 'heavy_punch':('HEAVY_PUNCH',),
         'light_kick':('LIGHT_KICK',), 'heavy_kick':('HEAVY_KICK',),
-        'dodge':('LEAN',), 'reaction':('HIT_R1_HEAD','HIT_HEAD','HIT_HEAVY','HIT_BODY'),
+        'dodge':('LEAN',), 'reaction':('HIT_NORMAL_HEAD_HIT',), 'combo':('COMBO',),
+        'fall':('FALL',), 'rise':('GETUP',), 'ko':('KO',),
     }
-    if folder.name == 'BRAX':
-        groups['pads_double'] = ('DOUBLE_PUNCH',)
+    brax = folder.name == 'BRAX'
+    own = ('GT_PunchSlam', 'GT_ClinchKnee', 'GT_RearArchDrop')
+    nyxa = ('PAIR210_NYXA_DropBack','PAIR207_NYXA_Armbreak','PAIR207_NYXA_ClimbCrush')
+    specials = ('DOUBLE_PUNCH','UPPERCUT','LIGHT_PUNCH_CLOSE','ENERGY_SPECIAL','BACKFLIP') if brax else (
+        'ELBOW','CLINCH_KNEE','QUICK_BACK')
+    for name in specials + (tuple(key+'_vs_NYXA' for key in own) if brax else nyxa):
+        groups[name] = (name,)
+    required = {'BLOCK','BLOCK_LOW','CLINCH_HOLD','LAND','DOWN','KO_HOLD','FLY','FLY_LAND','FLY_DOWN',
+                'WIN_ROUND','WIN_MATCH','LOSE_MATCH','GROUND_COMBO_ATTACK','GROUND_COMBO_REACT_A','GROUND_COMBO_DOWN_A'}
+    for name in (nyxa if brax else own):
+        required.update((name+'_React',name+'_React_DOWN235'))
+    for mode in ('NORMAL','COMBO'):
+        for zone in ('HEAD_HIT','HIT_TO_BODY','RIB_HIT'):
+            name = f'HIT_{mode}_{zone}'
+            required.update((name,name+'_MIRROR'))
+    missing = sorted(key for key in required if key not in result or result[key][1] <= 0)
+    if missing:
+        raise ValueError(f'{folder.name}: missing or empty combat clips {missing}')
     for group, ids in groups.items():
         selected = next((i for i in ids if i in result),None)
         if not selected or result[selected][2] < 5 or result[selected][1] <= 0:
             raise ValueError(f'{folder.name}/{group}: missing or motionless body action ({selected})')
         n, seconds, arc = result[selected]
         print(f'CAMP_ACTIVE {folder.name} {group} {selected} samples={n} seconds={seconds:.3f} max_joint_arc={arc:.1f}')
-    guards = [i for i in ('BLOCK','BLOCK_LOW') if i in result]
-    if guards:
-        print(f'CAMP_GUARD {folder.name}: '+', '.join(guards))
-    else:
-        print(f'CAMP_GUARD {folder.name}: runtime guard uses idle fallback')
+    print(f'CAMP_GUARD {folder.name}: BLOCK, BLOCK_LOW')
     still = [k for k, v in result.items() if v[2] < 1]
     print(f'CAMP_ACTIONS {folder.name} files={len(result)} frames={sum(v[0] for v in result.values())} held_or_under_one_degree={len(still)} '+','.join(still))
 

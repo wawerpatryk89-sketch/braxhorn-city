@@ -41,7 +41,6 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     [NonSerialized] public IRuchy ruchy;
     private Vector2 move;
-    public Vector2 KierunekObozu => move;
     private float yaw, pitch = 19f, distance = BraxKameraStandard.Pieszo, vertical, speed;
     [SerializeField] private float defaultCameraDistance=BraxKameraStandard.Pieszo, cameraTargetHeight=1.65f;
     public void ConfigureCamera(float metres,float targetHeight)

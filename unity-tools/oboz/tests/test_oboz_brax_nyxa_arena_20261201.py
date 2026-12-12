@@ -107,26 +107,31 @@ class PlayerIsArenaBrax(unittest.TestCase):
 class FightWithNyxa(unittest.TestCase):
     def test_match_uses_camp_3d_contact(self):
         w = load(OBOZ / "BraxObozWalka.cs")
-        for token in ("Physics.CapsuleCast", "Contact(f.Previous[k],f.Current[k]", "clip.SampleAnimation", "Move(0,fightAxis*", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
+        for token in ("Physics.CapsuleCast", "new BraxPojedynek3D(", "duel.Step(dt/steps)", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
             self.assertIn(token,w)
         for token in ("new ArenaMatch(", "mecz.Presentation(", "ApplyMovingGait(", "ApplyClinchContact(", "ObozArenaWidok."):
             self.assertNotIn(token,w)
 
     def test_anatomical_contact_and_swept_bodies(self):
         w=load(OBOZ/"BraxObozWalka.cs")
-        for token in ("PrepareFighter(0)", "PrepareFighter(1)", "Vector3.SignedAngle(sum,Vector3.forward,Vector3.up)", "CalibrateStrike(i,id)", "profile.Active(k,f.Time)", "f.Armed[k]", "SeparateTorso();", "StrikeContact a=DetectContact(0),b=DetectContact(1)", "Physics.CapsuleCastNonAlloc", "Physics.OverlapCapsuleNonAlloc", "BraxObozSeria.StopAtOpponent", "aktor[i].localPosition=new Vector3(x,0f,0f)"):
+        e=load(OBOZ/"BraxPojedynek3D.cs")
+        for token in ("Physics.CapsuleCastNonAlloc", "Physics.OverlapCapsuleNonAlloc", "Duel.StopAtOpponent", "aktor[i].localPosition=new Vector3(x,0f,0f)"):
             self.assertIn(token,w)
-        self.assertNotIn("poza[i].transform.localRotation=Quaternion.Euler(0f,-90f,0f)",w)
+        for token in ("Clip.SampleAnimation(Model.gameObject,Time)", "Distance(a,b,c,d)", "Contact(from,to,b", "SeparateTorso();", "f.Available(n)", "a.Previous[k]", "a.Points[k].position"):
+            self.assertIn(token,e)
+        self.assertLess(e.index('var second=DetectContact(1)'),e.index('ApplyContact(0,first)'))
+        self.assertNotIn("poza[i].transform.localRotation=Quaternion.Euler(0f,-90f,0f)",w+e)
 
-    def test_three_actions_and_directional_input(self):
+    def test_two_thumb_modifiers_and_five_attack_buttons(self):
         b = load(OBOZ / "BraxObozPrzyciski.cs")
-        layout = b.split("void Uklad()",1)[1].split("return;\n        }",1)[0]
-        self.assertEqual(re.findall(r"Ustaw\((\w+),",layout), ["P1","K1","Garda"])
-        self.assertIn('if (ring) CzytajKierunek();',b)
-        self.assertLess(b.index('CzytajKierunek();'),b.index('walka.Nacisniety(b)'))
-        self.assertIn('palecKierunku=-1;wychylenie=Vector2.zero;',b)
-        self.assertIn('"PIĘŚĆ", "KOP", "BLOK"',b)
+        layout = b.split("void Uklad()",1)[1].split("// Free camp",1)[0]
+        self.assertEqual(re.findall(r"Ustaw\((\w+),",layout), ["Unik","Chwyt","Garda","Lewo","Prawo","P1","P2","K1","K2","Combo"])
+        self.assertLess(b.index('pressed[b]=true'),b.index('if(pressed[Chwyt])'))
+        self.assertLess(b.index('if(pressed[Chwyt])'),b.index('if(pressed[b])Nacisniety(b)'))
+        self.assertIn('NiskiBlok',b)
+        self.assertIn('OnApplicationFocus',b)
         self.assertNotIn('"ENERGIA"',b)
+        self.assertNotIn('PIĘŚĆ   ›',load(OBOZ / "BraxObozWalka.cs"))
         t = load(CITY / "Assets/Claude/BraxTouchControls.cs")
         self.assertIn("if (PunktZajety != null && PunktZajety(p)) continue;", t)
         self.assertIn("if (OnFoot && !WlasneCiosy)", t)
@@ -176,7 +181,9 @@ class DeliveryAndBuild(unittest.TestCase):
         s = load(ROOT / "unity-tools/oboz/arena_fighters.py")
         self.assertIn('FIGHTERS = {"BRAX": 194, "NYXA": 171}', s)
         self.assertIn("TARBALL_SHA256 = \"dbd956f4e4de9d5b50980c2e0988f80e0fe8157da2f041f000ae1608f61b629c\"", s)
-        self.assertEqual(len(re.findall(r'"(BRAX|NYXA)/[^"]+": "[0-9a-f]{64}"', s)), 16)
+        self.assertEqual(len(re.findall(r'"(BRAX|NYXA)/[^"]+": "[0-9a-f]{64}"', s)), 12)
+        self.assertNotIn("config.bytes",s.split("FILES =",1)[1].split("def sha",1)[0])
+        self.assertNotIn("gait-layers.json",s.split("FILES =",1)[1].split("def sha",1)[0])
         self.assertIn('RELEASE_TAG = "oboz-review-latest"', s)
         self.assertNotIn("--clobber", s)
 

@@ -43,7 +43,6 @@ class Postac:
     def __init__(self, kat):
         self.kat = kat
         self.model = json.loads(gzip.open(kat + '/model.bytes').read())
-        self.conf = json.loads(gzip.open(kat + '/config.bytes').read())
         self.nodes = self.model['nodes']
         self.po_sciezce = {nd['path']: i for i, nd in enumerate(self.nodes)}
         self.po_nazwie = {nd['name']: i for i, nd in enumerate(self.nodes)}

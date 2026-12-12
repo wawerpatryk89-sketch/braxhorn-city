@@ -1,12 +1,15 @@
 using UnityEngine;
 
-// Fingers are owned from touch-down until release. Read the pad before the
-// action touches, including when both thumbs land on the very same frame.
+// Obsługa dotyku Obozu. Zmiana miejsca zwalnia także przytrzymane przyciski.
 [DefaultExecutionOrder(-90)]
 public sealed class BraxObozPrzyciski : MonoBehaviour
 {
-    public const int P1=0, K1=1, Garda=2, Combo=3, Unik=4, Ile=5;
-    static readonly string[] Napisy = { "PIĘŚĆ", "KOP", "BLOK", "SERIA", "UNIK" };
+    public const int P1=0,P2=1,K1=2,K2=3,Combo=4,Unik=5,Chwyt=6,Garda=7,Lewo=8,Prawo=9,Ile=10;
+    static readonly string[] Napisy={"P1","P2","K1","K2","COMBO","U","CHWYT","GARDA","◀","▶"};
+    readonly bool[] pressed=new bool[Ile];
+    bool low;
+    float guardStart;
+    public static bool NiskiBlok=>inst && inst.low && Trzymany(Garda);
     static BraxObozPrzyciski inst;
 
     public BraxObozZawodnik zawodnik;
@@ -18,10 +21,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     readonly Vector2[] srodek = new Vector2[Ile];      // ekran, y w górę
     readonly float[] promien = new float[Ile];
     readonly bool[] widoczny = new bool[Ile];
-    readonly int[] palec = { -1, -1, -1, -1, -1 };
-    Vector2 centrum, wychylenie;
-    float zasieg;
-    public static Vector2 Kierunek => inst && inst.ring && inst.aktywne ? inst.wychylenie : Vector2.zero;
+    readonly int[] palec = new int[Ile];
     readonly float[] blysk = new float[Ile];
     int palecKierunku = -1;
     int ukW, ukH, ukWersja = -1; Rect ukSafe; bool ukRing;
@@ -32,14 +32,13 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     public static bool Trzymany(int b) => inst && b >= 0 && b < Ile && inst.palec[b] >= 0;
     public static bool Aktywne => inst && inst.aktywne;
 
-    void Awake() { inst = this; useGUILayout = false; }
+    void Awake() { inst = this; useGUILayout = false; Puszczone(); }
     void OnEnable() { inst = this; BraxTouchControls.PunktZajety = Zajety; }
     void OnDisable()
     {
         if (BraxTouchControls.PunktZajety == (System.Func<Vector2, bool>)Zajety) BraxTouchControls.PunktZajety = null;
         BraxTouchControls.WlasneCiosy = false; BraxTouchControls.BezJoysticka = false;
         Puszczone(); aktywne=false;
-        if (inst==this) inst=null;
     }
     void OnApplicationFocus(bool focus) { if (!focus) Puszczone(); }
     void OnApplicationPause(bool paused) { if (paused) Puszczone(); }
@@ -108,60 +107,78 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && (ring || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
         if (!aktywne) return;
         Uklad();
-        if (ring) CzytajKierunek();
-        for (int i=0;i<Input.touchCount;i++)
+        // Collect every held modifier first. Touch ordering on Android must
+        // not change forward + P1, grab + P2 or guard + combo.
+        System.Array.Clear(pressed,0,Ile);
+        for (int i = 0; i < Input.touchCount; i++)
         {
-            var t=Input.GetTouch(i);
-            if (t.phase!=TouchPhase.Ended && t.phase!=TouchPhase.Canceled) continue;
-            for (int b=0;b<Ile;b++) if (palec[b]==t.fingerId) palec[b]=-1;
-        }
-        for (int i=0;i<Input.touchCount;i++)
-        {
-            var t=Input.GetTouch(i);
-            if (t.phase!=TouchPhase.Began || t.fingerId==palecKierunku) continue;
-            int b=Trafia(t.position);
-            if (b<0 || palec[b]>=0) continue;
-            palec[b]=t.fingerId;
-            blysk[b]=Time.unscaledTime+.13f;
-            if(ring) walka.Nacisniety(b);
-            else if(zawodnik)
+            var t = Input.GetTouch(i);
+            if (t.phase == TouchPhase.Began)
             {
-                switch (b)
-                {
-                    case P1: zawodnik.Uderz(false,gracz.KierunekObozu); break;
-                    case K1: zawodnik.Uderz(true,gracz.KierunekObozu); break;
-                    case Combo: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Combo); break;
-                    case Unik: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Evade); break;
-                }
+                int b = Trafia(t.position);
+                if (b < 0 || palec[b]>=0) continue;
+                if(ring && Kierunek(b) && palecKierunku<0)palecKierunku=t.fingerId;
+                palec[b] = t.fingerId; blysk[b] = Time.unscaledTime + .16f;
+                pressed[b]=true;
+                if(b==Garda){guardStart=t.position.y;low=false;}
+            }
+            else if(ring && t.phase==TouchPhase.Moved && palec[Garda]==t.fingerId)
+            {
+                low=guardStart-t.position.y>promien[Garda]*(low?.32f:.65f);
+            }
+            else if(t.phase == TouchPhase.Moved && ring && t.fingerId==palecKierunku)
+            {
+                int next=Trafia(t.position);
+                for(int b=0;b<Ile;b++)if(Kierunek(b) && palec[b]==t.fingerId && b!=next)palec[b]=-1;
+                if(Kierunek(next) && palec[next]<0)palec[next]=t.fingerId;
+            }
+            else if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+            {
+                if(t.fingerId==palecKierunku)palecKierunku=-1;
+                if(t.fingerId==palec[Garda])low=false;
+                for (int b = 0; b < Ile; b++) if (palec[b] == t.fingerId) { palec[b] = -1; }
             }
         }
-        if (Input.touchCount==0) Puszczone();
-        if (!ring && zawodnik && Application.isMobilePlatform)
+        if (Input.touchCount == 0) Puszczone(false);
+        if(ring)
         {
-            zawodnik.Garda=Trzymany(Garda);
+            if(pressed[Lewo])Nacisniety(Lewo);
+            if(pressed[Prawo])Nacisniety(Prawo);
+            if(pressed[Chwyt])Nacisniety(Chwyt);
+        }
+        for(int b=0;b<=Unik;b++)if(pressed[b])Nacisniety(b);
+        if (!ring && zawodnik)
+        {
+            // W edytorze klawiatura dokłada swoje (BraxObozZawodnik.LateUpdate); na telefonie tylko dotyk.
+            if (Application.isMobilePlatform) zawodnik.Garda = Trzymany(Garda);
         }
     }
-    void CzytajKierunek()
+
+    void Nacisniety(int b)
     {
-        bool widocznyPalec=false;
-        for(int i=0;i<Input.touchCount;i++)
+        if (ring) { walka.Nacisniety(b); return; }
+        if (!zawodnik) return;
+        switch (b)
         {
-            var t=Input.GetTouch(i);
-            if(t.phase==TouchPhase.Ended || t.phase==TouchPhase.Canceled)continue;
-            Vector2 d=(t.position-centrum)/Mathf.Max(1f,zasieg);
-            if(palecKierunku<0 && t.phase==TouchPhase.Began && d.sqrMagnitude<=1.45f)
-                palecKierunku=t.fingerId;
-            if(palecKierunku!=t.fingerId)continue;
-            widocznyPalec=true;
-            wychylenie=d.sqrMagnitude<.035f ? Vector2.zero : Vector2.ClampMagnitude(d,1f);
+            case P1: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Punch); break;
+            case P2: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Heavy); break;
+            case K1: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Kick); break;
+            case K2: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.HeavyKick); break;
+            case Combo: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Combo); break;
+            case Unik: zawodnik.Przycisk(BraxObozZawodnik.CampStrike.Evade); break;
         }
-        if(!widocznyPalec){palecKierunku=-1;wychylenie=Vector2.zero;}
     }
-    void Puszczone()
+
+
+    static bool Kierunek(int b) => b==Lewo || b==Prawo;
+
+    void Puszczone(bool reset=true)
     {
-        palecKierunku=-1;wychylenie=Vector2.zero;
-        for (int b=0;b<Ile;b++) palec[b]=-1;
-        if (zawodnik && Application.isMobilePlatform) zawodnik.Garda=false;
+        if(reset && walka)walka.ResetInput();
+        low=false;
+        palecKierunku=-1;
+        for (int b = 0; b < Ile; b++) if (palec[b] >= 0) { palec[b] = -1; }
+        if (zawodnik && Application.isMobilePlatform) zawodnik.Garda = false;
     }
 
     int Trafia(Vector2 p)
@@ -195,30 +212,44 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         int w = Screen.width, h = Screen.height, ver = BraxUstawienia.Wersja;
         bool unik = !ring && zawodnik && BraxObozWahadlo.Blisko(zawodnik.transform.position);
         bool comboWorki = !ring && zawodnik && zawodnik.Gotowy && zawodnik.HasClip("COMBO") && PrzyWorku();
-        if (w==ukW && h==ukH && ver==ukWersja && saG==ukSafe && ring==ukRing && unik==ukUnik && comboWorki==ukComboWorki) return;
+        if(w==ukW && h==ukH && ver==ukWersja && saG==ukSafe && ring==ukRing && unik==ukUnik && comboWorki==ukComboWorki)return;
+        if(w!=ukW||h!=ukH||saG!=ukSafe)Puszczone();
         ukW=w; ukH=h; ukWersja=ver; ukSafe=saG; ukRing=ring; ukUnik=unik; ukComboWorki=comboWorki;
-        var sa = new Rect(saG.x,h-saG.yMax,saG.width,saG.height);
-        s = Mathf.Min(sa.width,sa.height);
-        float k = BraxUstawienia.SkalaPrzyciskow, m=s*.045f;
-        float r = Mathf.Min(s*(ring?.078f:.062f)*k, s*.088f);
-        float step=2.22f*r;
-        var a = new Vector2(sa.xMax-m-r,sa.yMin+m+r);
+        var sa=new Rect(saG.x,h-saG.yMax,saG.width,saG.height);
+        s=Mathf.Min(w,h);
+        float k=BraxUstawienia.SkalaPrzyciskow,m=s*.045f,g=s*.018f*k,r=s*.062f*k;
         System.Array.Clear(widoczny,0,Ile);
-        Ustaw(P1,a+new Vector2(-step,.20f*r),r);
-        Ustaw(K1,a+new Vector2(0,.70f*r),r);
-        Ustaw(Garda,a+new Vector2(-1.52f*r,2.36f*r),.91f*r);
         if(ring)
         {
-            zasieg=1.72f*r;
-            centrum=new Vector2(sa.xMin+m+zasieg,sa.yMin+m+zasieg);
+            r=Mathf.Min(r,(sa.width-2*m)/14f,(sa.height*.48f-m)/6.5f);
+            float step=r*2.22f;
+            Vector2 left=new Vector2(sa.xMin+m+r,sa.yMin+m+r);
+            Vector2 top=left+Vector2.up*step;
+            Ustaw(Unik,top,r);
+            Ustaw(Chwyt,top+Vector2.right*step,r);
+            Ustaw(Garda,top+Vector2.right*step*2f,r);
+            Ustaw(Lewo,left+Vector2.right*step*.34f,r);
+            Ustaw(Prawo,left+Vector2.right*step*1.66f,r);
+            Vector2 center=new Vector2(sa.xMax-m-r-step,left.y+step);
+            Ustaw(P1,center+Vector2.left*step,r);
+            Ustaw(P2,center+Vector2.up*step,r);
+            Ustaw(K1,center+Vector2.down*step,r);
+            Ustaw(K2,center+Vector2.right*step,r);
+            Ustaw(Combo,center,r*1.04f);
             return;
         }
-        // Extra gestures are available only beside the corresponding equipment.
-        if(comboWorki)Ustaw(Combo,srodek[Garda]+Vector2.left*step,r*.78f);
-        if(unik)Ustaw(Unik,srodek[Garda]+Vector2.up*step,r*.78f);
+        // Free camp and the bag keep their former controls.
+        var a=new Vector2(sa.xMax-m-r,sa.yMin+m+r);
+        float rm=r*.78f;
+        Ustaw(K2,a,r);
+        Ustaw(K1,a+new Vector2(-(2f*r+g),0f),r);
+        Ustaw(P1,a+new Vector2(0f,2f*r+g),r);
+        Ustaw(Garda,srodek[K1]-new Vector2(r+g+rm,0f),rm);
+        if(comboWorki)Ustaw(Combo,srodek[Garda]+new Vector2(0f,2f*rm+g),rm);
+        if(unik)Ustaw(Unik,srodek[P1]+new Vector2(0f,r+g+rm),rm);
     }
 
-    void Ustaw(int b, Vector2 c, float r) { srodek[b] = c; promien[b] = r; widoczny[b] = true; }
+    void Ustaw(int b, Vector2 c, float r) { srodek[b] = c; promien[b] = r; widoczny[b]=true; }
 
     void OnGUI()
     {
@@ -226,27 +257,33 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         if (Zaslona) { RysujZaslone(); return; }
         if (!aktywne) return;
         GUI.depth = 1;
-        if (ring)
-        {
-            var c=new Vector2(centrum.x,Screen.height-centrum.y);
-            BraxGui.PrzyciskKolowy(c,zasieg,null,false,BraxGui.Biel,.54f);
-            var v=new Vector2(wychylenie.x,-wychylenie.y);
-            BraxGui.PrzyciskKolowy(c+v*zasieg*.64f,zasieg*.36f,null,palecKierunku>=0,BraxGui.Akcent,.88f);
-        }
         for (int b = 0; b < Ile; b++)
         {
             if (!widoczny[b]) continue;
             bool wc = palec[b] >= 0 || Time.unscaledTime < blysk[b];
-            bool cios = b == P1 || b == K1 || b == Combo;
+            bool cios = b <= Combo || b == Chwyt;
             var c = new Vector2(srodek[b].x, Screen.height - srodek[b].y);
             Color akcent = cios ? BraxGui.Trafienie : BraxGui.Akcent;
-            bool reka = b == P1, noga = b == K1;
+            bool reka = b == P1 || b == P2, noga = b == K1 || b == K2;
             float r = promien[b];
+            if(ring)
+            {
+                bool ready=b==Combo && walka.EnergiaCombo>=(Trzymany(Garda)?50:100);
+                var gold=new Color(.94f,.78f,.48f);
+                BraxGui.Kolo(c,r,BraxIkony.Kolo,wc||ready?new Color(.04f,.46f,.18f,.94f):new Color(.018f,.074f,.053f,.92f));
+                BraxGui.Kolo(c,r,BraxIkony.PierscienCienki,wc||ready?BraxGui.Akcent:gold);
+                BraxGui.Kolo(c,r*.9f,BraxIkony.PierscienCienki,new Color(.38f,.9f,.46f,.42f));
+                string label=b==Garda&&low?"NISKO":Napisy[b];
+                float size=label.Length>=5?.38f:label.Length==1?.88f:.70f;
+                BraxGui.Napis(new Rect(c.x-r,c.y-r,2f*r,2f*r),label,
+                    BraxGui.Styl(Mathf.RoundToInt(r*size),true,TextAnchor.MiddleCenter),b==Combo&&!ready?BraxGui.Szary:BraxGui.Biel);
+                continue;
+            }
             BraxGui.PrzyciskKolowy(c, r, null, wc, akcent, .95f);
             if (reka || noga)
             {
                 BraxGui.Kolo(c + Vector2.up * (.24f*r), .46f*r, reka ? BraxIkony.Piesc : BraxIkony.But, wc ? akcent : BraxGui.Biel);
-                string sila = Napisy[b];
+                string sila = b == P1 || b == K1 ? "LEKKI" : "MOCNY";
                 BraxGui.Napis(new Rect(c.x-r,c.y+.17f*r,2f*r,.55f*r),sila,
                     BraxGui.Styl(Mathf.RoundToInt(r*.36f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
             }

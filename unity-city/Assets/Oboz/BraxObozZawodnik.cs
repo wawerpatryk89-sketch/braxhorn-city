@@ -39,13 +39,15 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     float campActionTime, campContactTime;
     float campBagSegmentEnd=-1f; // Only the selected, measured half of original LEAN.
     bool campContactSent;
-    public enum CampStrike { Punch, Heavy, Kick, HeavyKick, Combo, Evade, Jump }
+    public enum CampStrike { Punch, Heavy, Kick, HeavyKick, Combo, Energy, Evade, Retreat, Jump }
     // Free camp locomotion is independent of the Arena action clock and screen-space pose offsets.
     const string RawIdle = BraxObozCyklKroku.Rest, RawWalk = BraxObozCyklKroku.Walk, RawRun = BraxObozCyklKroku.Run;
     const string RawGuard = BraxObozCyklKroku.Guard, PadBasis = "PREFIGHT_IDLE";
     float guardLeft, filteredSpeed;
     public bool WPostawie => guardLeft > 0f;
-    void Walcz() => guardLeft = BraxObozCyklKroku.GuardSeconds;
+    internal BraxWalka25D.Move SwobodnyCios => zablokowany && campPadStrike==null ? BraxWalka25D.Brax.StrikeClip(akcja) : null;
+    internal float CzasCiosu => campActionTime;
+    internal void Walcz() => guardLeft = BraxObozCyklKroku.GuardSeconds;
     readonly Dictionary<string,float> contactTimes = new Dictionary<string,float>();
     readonly Dictionary<string, Quaternion> rawFacing = new Dictionary<string, Quaternion>();
     readonly Dictionary<string, float> rawGround = new Dictionary<string, float>();
@@ -245,18 +247,12 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             case "kick": return Przycisk(CampStrike.Kick);
             case "kick2": return Przycisk(CampStrike.HeavyKick);
             case "combo": return Przycisk(CampStrike.Combo);
+            case "energy": return Przycisk(CampStrike.Energy);
+            case "retreat": return Przycisk(CampStrike.Retreat);
             case "evade": return Przycisk(CampStrike.Evade);
             case "jump": return Przycisk(CampStrike.Jump);
         }
         return false;
-    }
-
-    readonly BraxObozSeria freeChain = new BraxObozSeria();
-    public bool Uderz(bool kick, Vector2 d)
-    {
-        string id = freeChain.Select(kick,d.x,d.y);
-        if(!Has(id))id=kick?"LIGHT_KICK":"LIGHT_PUNCH";
-        return Przyjmij(id);
     }
 
     float Predkosc { get; set; }
@@ -271,6 +267,8 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
             case CampStrike.Kick:id="LIGHT_KICK";break;
             case CampStrike.HeavyKick:id="HEAVY_KICK";break;
             case CampStrike.Combo:id="COMBO";break;
+            case CampStrike.Energy:id="ENERGY_SPECIAL";break;
+            case CampStrike.Retreat:id="BACKFLIP";break;
             case CampStrike.Evade:id="LEAN";break;
             case CampStrike.Jump:id="JUMP";break;
         }
@@ -365,7 +363,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     {
         if(!Gotowy||WRingu||NaLinie)return;
         bufor=null;zablokowany=false;campPadStrike=null;Garda=false;campBagSegmentEnd=-1f;
-        freeChain.Reset();filteredSpeed=0f;Predkosc=0f;akcja=null;rawAction=null;PlayRawLocomotion(0f,0f);
+        filteredSpeed=0f;Predkosc=0f;akcja=null;rawAction=null;PlayRawLocomotion(0f,0f);
     }
     public void PozaRecznie(string id,double seconds)
     {
@@ -423,7 +421,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     }
 
     static bool Strike(string id) => id.Contains("PUNCH") || id.Contains("KICK") ||
-        id=="TEEP" || id=="HOOK" || id=="UPPERCUT" || id=="COMBO";
+        id=="TEEP" || id=="HOOK" || id=="UPPERCUT" || id=="COMBO" || id=="ENERGY_SPECIAL";
 
     // Camp action timer uses seconds of the original 3D clip.
     void Zacznij(string id,bool locked)
@@ -432,7 +430,6 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         CaptureCampPose();rawAction=null;campPadStrike=null;
         akcja=id;zablokowany=locked;campActionTime=0f;campContactSent=false;GranicaPozy=-1;campBagSegmentEnd=-1f;
         if(Strike(id) || id.StartsWith("HIT_",StringComparison.Ordinal))Walcz();
-        freeChain.Started(id);
         if(contactTimes.TryGetValue(id,out campContactTime))return;
         campContactTime=Klip(id).length*.5f;
         if(id.Contains("PUNCH")||id=="HOOK"||id=="UPPERCUT")
@@ -447,7 +444,6 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if(!zablokowany && campPadStrike==null)
         {
             guardLeft=Mathf.Max(0f,guardLeft-dt);
-            freeChain.Tick(dt);
         }
         Predkosc=predkosc/K;
         if(campPadStrike!=null){GrajCiosTarcz(dt);return;}
@@ -489,7 +485,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // Walka w ringu oddaje postać — zegar obozu startuje od spokojnej postawy.
     public void PoWalce()
     {
-        freeChain.Reset();guardLeft=0f;filteredSpeed=0f;WRingu = false; bufor = null; zablokowany = false; Garda = false;
+        guardLeft=0f;filteredSpeed=0f;WRingu = false; bufor = null; zablokowany = false; Garda = false;
         if (!Gotowy) return;
         if (poza.transform.parent != ramka) { poza.transform.SetParent(ramka, false); }
         WrocDoSwobodnegoRuchu();
@@ -500,9 +496,13 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         if (NaStanowisku) return;
         if (!Gotowy || WRingu || NaLinie || NaBiezni || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;
         Garda = Input.GetKey(KeyCode.LeftControl) || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Garda);
-        var d = gracz ? gracz.KierunekObozu : Vector2.zero;
-        if (Input.GetKeyDown(KeyCode.J)) Uderz(false,d);
-        if (Input.GetKeyDown(KeyCode.K)) Uderz(true,d);
+        if (Input.GetKeyDown(KeyCode.J)) Przycisk(CampStrike.Punch);
+        if (Input.GetKeyDown(KeyCode.K)) Przycisk(CampStrike.Heavy);
+        if (Input.GetKeyDown(KeyCode.U)) Przycisk(CampStrike.Kick);
+        if (Input.GetKeyDown(KeyCode.I)) Przycisk(CampStrike.HeavyKick);
         if (Input.GetKeyDown(KeyCode.L)) Przycisk(CampStrike.Evade);
+        if (Input.GetKeyDown(KeyCode.O)) Przycisk(CampStrike.Combo);
+        if (Input.GetKeyDown(KeyCode.P)) Przycisk(CampStrike.Energy);
+        if (Input.GetKeyDown(KeyCode.B)) Przycisk(CampStrike.Retreat);
     }
 }

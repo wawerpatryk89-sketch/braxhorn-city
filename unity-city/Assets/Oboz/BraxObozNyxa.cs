@@ -67,6 +67,21 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
             joints[i].localRotation=Quaternion.Slerp(rotations[i],joints[i].localRotation,w);
         }
     }
+    BraxPojedynek3D.ContactBones kosciNyxy, kosciBraxa;
+    void LateUpdate()
+    {
+        if(!Gotowa||Przejeta||NaLapach||!gracz||gracz.Paused||BraxObozWalka.Trwa||BraxMinigra.Trwa)return;
+        if(!(gracz.ruchy is BraxObozZawodnik brax)||!brax.Gotowy||brax.Przejete||brax.BezPrzesuniecia)return;
+        if((gracz.transform.position-transform.position).sqrMagnitude>4f*K*K)return;
+        var odBraxa=brax.SwobodnyCios;
+        var odNyxy=cien && jednorazowa!=null ? BraxWalka25D.Nyxa.StrikeClip(jednorazowa) : null;
+        if(odBraxa==null&&odNyxy==null)return;
+        if(kosciNyxy==null)kosciNyxy=new BraxPojedynek3D.ContactBones(poza.transform);
+        if(kosciBraxa==null)kosciBraxa=new BraxPojedynek3D.ContactBones(brax.poza.transform);
+        if(kosciBraxa.Touches(odBraxa,brax.CzasCiosu,kosciNyxy,K))guardLeft=BraxObozCyklKroku.GuardSeconds;
+        if(kosciNyxy.Touches(odNyxy,campTime,kosciBraxa,K))brax.Walcz();
+    }
+
     string akcja;
     string campPadPose;
     float campPadSeconds;
@@ -231,8 +246,8 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     {
         if (jednorazowa == null && Time.time >= cienCo)
         {
-            string[] ciosy = { "LIGHT_PUNCH", "DOUBLE_PUNCH", "LIGHT_KICK", "HOOK", "LIGHT_PUNCH", "TEEP" };
-            var c = ciosy[UnityEngine.Random.Range(0, ciosy.Length)];
+            var ciosy = BraxWalka25D.Nyxa.Attacks;
+            var c = ciosy[UnityEngine.Random.Range(0, ciosy.Length)].Clip;
             if (HasClip(c)) { jednorazowa = c; guardLeft=BraxObozCyklKroku.GuardSeconds; }
             cienCo = Time.time + UnityEngine.Random.Range(1.6f, 3.2f);
         }

@@ -12,6 +12,10 @@ import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arena_rig import Postac
+from sprawdz_szesc import SPEC
+
+KONCZYNY = {name: bone for _, name, bone, *_ in SPEC}
+KONCZYNY["COMBO"] = "LeftHand"  # starszy pomiar pięciu tarcz
 
 TU = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(TU, '..', '..', '..'))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData')
@@ -64,7 +68,7 @@ class Ust:
 
 
 def kontakt(P, akcja, fr):
-    kosc = sorted(((int(f), h['bone']) for f, h in P.conf[akcja]['hits'].items()))[0][1]
+    kosc = KONCZYNY[akcja]
     def pkt(k):
         sw = P.swiat(P.lokal(akcja, k)); nazwa = 'mixamorig' + kosc
         if 'Foot' in kosc:
