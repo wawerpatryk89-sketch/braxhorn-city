@@ -415,9 +415,21 @@ public static class BraxGymBuild
         try{BraxPrywatnaMuzykaImport.ImportujWczesnie();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: wczesny import muzyki: "+e);}
         if (miasto && target == BuildTarget.Android) ModeleAndroidR1("import");
         try{BraxClaudeGlbTekstury.Sprawdz();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola tekstur .glb: "+e);}
+        // #203: Gamma -> Linear po starcie zużywało kolejne 139 minut na import.
+        // CI dostarcza docelowe Linear przed pierwszym wczytaniem zasobów.
+        string katalogImportu = Path.Combine("..", "build", "Android");
+        if (miasto && target == BuildTarget.Android && !sceneOnly && BraxRejonBuildu.EtapamiR1)
+        {
+            if (PlayerSettings.colorSpace != ColorSpace.Linear)
+                throw new InvalidOperationException("R1: import musi zacząć się w docelowej przestrzeni Linear.");
+            Directory.CreateDirectory(katalogImportu);
+            AssetDatabase.SaveAssets();
+            File.WriteAllText("Library/BraxR1ImportReady.txt", BraxRejonBuildu.Klucz);
+            File.WriteAllText(Path.Combine(katalogImportu, "import-ready.txt"), BraxRejonBuildu.Klucz);
+        }
         // PAMIĘĆ PODRĘCZNA REJONU: trafienie = sceny i zasoby rejonu z buildu o tym samym kluczu → bez generowania.
         string wymaganyEtap = miasto && !sceneOnly && target==BuildTarget.Android ? BraxRejonBuildu.WymaganyEtapR1 : "";
-        bool wymaganaMigawka = wymaganyEtap.Length>0 && wymaganyEtap!="swiat";
+        bool wymaganaMigawka = wymaganyEtap.Length>0 && wymaganyEtap!="swiat" && wymaganyEtap!="import";
         if(!wymaganaMigawka&&!sceneOnly&&rejon!="oba"&&BraxRejonBuildu.ZPamieci(target,out var zPamieci)){BuildZPamieci(rejon,target,zPamieci,t0);return;}
         // ZAPIS POSTĘPU (10.12, właściciel: „przed każdym padnięciem ma robić zapis… żeby kontynuować”): miasto na Androida z CI —
         // gdy jest zapis postępu z tym samym kluczem, kontynuacja od pierwszego niezrobionego kroku; inaczej generowanie z zapisem
@@ -425,6 +437,12 @@ public static class BraxGymBuild
         if(wymaganyEtap=="swiat") throw new InvalidOperationException("Unity odrzuciło wymagany zapis gotowego świata R1.");
         if(postepMozliwy&&BraxPostep.JestPostep()){BuildZPostepu(rejon,integrated,renovation,target,t0);return;}
         if(wymaganaMigawka) throw new InvalidOperationException("Unity nie przywróciło wymaganej migawki R1: "+wymaganyEtap);
+        if (postepMozliwy && wymaganyEtap.Length == 0)
+        {
+            File.WriteAllText(Path.Combine(katalogImportu, "etap-import.txt"), BraxRejonBuildu.Klucz);
+            Debug.Log("BRAXHORN_ETAP import ukończony; czyste wyjście, zapis Library i generowanie na świeżej maszynie");
+            return;
+        }
         BraxPostep.Start(postepMozliwy);
         if(renovation&&!osiedle)BraxNutritionShopBuild.ValidateSources();
         var tGym=DateTime.UtcNow;

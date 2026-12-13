@@ -886,9 +886,10 @@ jobs:
         WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
         WZNOW: ${{ inputs.wznow }}
         SWIAT: ${{ steps.world_restore.outputs.restored }}
+        LIBRARY: ${{ steps.library_restore.outputs.restored }}
       run: |
         set -euo pipefail
-        python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW" --swiat "$SWIAT"
+        python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW" --swiat "$SWIAT" --library "$LIBRARY"
         if [ "$SWIAT" = true ]; then WZNOW=swiat; fi
         printf 'wymagany_etap=%s\n' "$WZNOW" >> unity-city/rejon-ci.txt
     - name: Plik wymiany 10 GB (edytor Unity + kompilacja IL2CPP na 16 GB RAM, exit 137)
@@ -989,6 +990,29 @@ jobs:
         nohup python3 unity-tools/updates/postep_miasta.py pilnuj --katalog build/postep --key "$WORLD_KEY" --tmp "$RUNNER_TEMP/postep" > "$RUNNER_TEMP/postep-wysylacz.log" 2>&1 &
         echo $! > "$RUNNER_TEMP/postep-wysylacz.pid"
         echo "wysylacz zapisow postepu uruchomiony (pid $(cat "$RUNNER_TEMP/postep-wysylacz.pid"))"
+    - name: Przygotuj Linear przed importem zasobów R1
+      id: r1_settings
+      if: steps.rejon.outputs.rejon == 'miasto'
+      run: python3 unity-tools/updates/r1_import_settings.py prepare
+    - name: Domyślne ustawienia tej samej Unity w pustym projekcie (tylko gdy brak pliku)
+      if: steps.r1_settings.outputs.bootstrap == 'true'
+      timeout-minutes: 15
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: build/r1-settings-bootstrap
+        unityVersion: 6000.0.58f2
+        targetPlatform: Android
+        buildMethod: BraxR1ImportSettings.Prepare
+        customParameters: -setDefaultPlatformTextureFormat astc
+        versioning: None
+        allowDirtyBuild: true
+    - name: Potwierdź Linear przed właściwym Unity R1
+      if: steps.rejon.outputs.rejon == 'miasto'
+      run: python3 unity-tools/updates/r1_import_settings.py finish
     - name: Termin kroku Unity i regula etapow (zimny start - etap 1 konczy sie czysto po generowaniu, zapis miasta i Library)
       # 12.11 (bolidy 43195552389 i 43287609038): zimny start (bez Library) trwa dluzej niz limit zadania. Znacznik gotowego
       # miasta Unity pisalo dopiero PO obrobce tekstur (~309. minuta kroku), czyli po limicie kroku 285 min - przerwany build
@@ -1048,11 +1072,29 @@ jobs:
         ids=$(docker ps -q || true)
         # najpierw lagodnie (SIGTERM, 45 s na domkniecie bazy importu Library), dopiero potem docker kill
         if [ -n "$ids" ]; then echo "BRAXHORN_KONTENER zatrzymuje: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAXHORN_KONTENER brak dzialajacych"; fi
+    - name: Potwierdź zamknięcie Unity przed zapisem Library
+      id: unity_quiet
+      if: ${{ !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') }}
+      env:
+        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+      run: |
+        set -euo pipefail
+        if [ -n "$(docker ps -q)" ] || pgrep -x Unity >/dev/null; then
+          echo '::error::Unity nadal pracuje. Nie wolno archiwizować otwartej Library.'
+          exit 1
+        fi
+        echo 'quiet=true' >> "$GITHUB_OUTPUT"
+        if [ -f build/Android/import-ready.txt ] && [ "$(cat build/Android/import-ready.txt)" = "$WORLD_KEY" ]; then
+          echo 'imported=true' >> "$GITHUB_OUTPUT"
+        fi
     - name: Etap 1 z 2 - miasto wygenerowane i zapisywane, APK w nastepnym przebiegu (tylko zimny start)
       id: etap
       if: always()
       run: |
-        if [ -f build/Android/etap-postep.txt ]; then
+        if [ -f build/Android/etap-import.txt ]; then
+          echo 'import=true' >> "$GITHUB_OUTPUT"
+          echo '::notice::Import R1 ukończony; trwa zapis Library przed generowaniem miasta. Ten etap nie tworzy APK.'
+        elif [ -f build/Android/etap-postep.txt ]; then
           cat build/Android/etap-postep.txt
           echo 'postep=true' >> "$GITHUB_OUTPUT"
           echo '::notice::ETAP Z ZAPISEM POSTĘPU: Unity zakończyło część generowania. Trwa potwierdzanie wysyłki zapisu. Ten przebieg nie tworzy APK.'
@@ -1100,7 +1142,7 @@ jobs:
         sudo rm -rf build/postep || true
     - name: Zaszyfruj gotowy eksport Gradle R1
       id: gradle_pack
-      if: steps.rejon.outputs.rejon == 'miasto' && steps.unity_android.outcome == 'success' && steps.etap.outputs.postep != 'true' && steps.etap.outputs.etap1 != 'true'
+      if: steps.rejon.outputs.rejon == 'miasto' && steps.unity_android.outcome == 'success' && steps.etap.outputs.postep != 'true' && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.import != 'true'
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: bash unity-tools/claude/gradle/eksport_r1.sh pack
@@ -1162,7 +1204,7 @@ jobs:
         cat unity-city/Assets/PlayableGenerated/ClaudeNova/venues.json || echo 'BRAK raportu drzwi'
         cat unity-city/Assets/PlayableGenerated/ClaudeRegion/region.json || echo 'BRAK raportu regionu'
     - name: Wgraj APK do ukrytego wydania (instalacja na Androidzie)
-      if: steps.rejon.outputs.rejon != 'miasto' && always() && !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.postep != 'true'
+      if: steps.rejon.outputs.rejon != 'miasto' && always() && !cancelled() && (steps.unity_android.outcome == 'success' || steps.unity_android.outcome == 'failure') && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.import != 'true' && steps.etap.outputs.postep != 'true'
       env:
         GH_TOKEN: ${{ github.token }}
         REL: claude-region-preview
@@ -1241,8 +1283,9 @@ jobs:
       id: library_pack
       # 12.11: zapis także po nieudanej / przerwanej limitem kompilacji, gdy miasto zostało w całości wygenerowane
       # (checkpoint ważny) ALBO gdy przebieg ruszał bez Library (zimny start: nawet częściowy import jest lepszy niż
-      # kolejne 4 godziny od zera). Po błędzie z przywróconą Library i bez gotowego miasta nie nadpisujemy dobrej kopii.
-      if: ${{ !cancelled() && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true'))) }}
+      # kolejne 4 godziny od zera). Po #203 zachowujemy też zakończony import bieżących źródeł,
+      # nawet z przywróconą Library. Najpierw potwierdzamy, że żaden proces Unity już do niej nie pisze.
+      if: ${{ !cancelled() && steps.unity_quiet.outputs.quiet == 'true' && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true')) || (steps.unity_android.outcome == 'failure' && steps.unity_quiet.outputs.imported == 'true')) }}
       continue-on-error: true
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1320,6 +1363,9 @@ jobs:
       id: etap_r1
       if: success() && steps.rejon.outputs.rejon == 'miasto'
       env:
+        IMPORT: ${{ steps.etap.outputs.import }}
+        LIBRARY_PACK: ${{ steps.library_pack.outputs.saved }}
+        LIBRARY_DURABLE: ${{ steps.durable_upload.outputs.saved }}
         POSTEP: ${{ steps.etap.outputs.postep }}
         WYSLANY_ZAPIS: ${{ steps.postep_save.outputs.wyslany }}
         SWIAT: ${{ steps.etap.outputs.etap1 }}
@@ -1328,7 +1374,11 @@ jobs:
         WZNOW: ${{ inputs.wznow }}
       run: |
         set -euo pipefail
-        if [ "$POSTEP" = true ]; then
+        if [ "$IMPORT" = true ]; then
+          test "$LIBRARY_PACK" = true && test "$LIBRARY_DURABLE" = true && test -z "$WZNOW" || exit 1
+          test "$(cat build/Android/etap-import.txt)" = "$WORLD_KEY"
+          echo 'nastepny=import' >> "$GITHUB_OUTPUT"
+        elif [ "$POSTEP" = true ]; then
           python3 unity-tools/updates/etap_r1.py nastepny --klucz "$WORLD_KEY" --start "$WZNOW" --wyslany "$WYSLANY_ZAPIS" >> "$GITHUB_OUTPUT"
         elif [ "$SWIAT" = true ]; then
           test "$ZAPIS_SWIATA" = success && test "$WZNOW" != swiat || exit 1
