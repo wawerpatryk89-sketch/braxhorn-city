@@ -1,0 +1,188 @@
+{
+  "scope": "Android Miasto R1 only; BRAXHORN_R1_SOURCE_2K=1",
+  "resolution": "2k",
+  "verified_utc": "2026-12-13",
+  "assets": {
+    "fabric_leather_01": {
+      "official_api": "https://api.polyhaven.com/files/fabric_leather_01",
+      "source": "https://polyhaven.com/a/fabric_leather_01",
+      "files": {
+        "LeatherAlbedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_01/fabric_leather_01_diff_2k.jpg",
+          "md5": "f9c0c71ebadf92071d5779257c12d73a",
+          "size": 2467670,
+          "sha256": "ca8123e6c031365fd782323bee05ce9da8bf05cc2ed57a83a66f0874923648d8",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "LeatherNormal.png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/fabric_leather_01/fabric_leather_01_nor_gl_2k.png",
+          "md5": "5fa326e4afdda028382507f7e9710af1",
+          "size": 6870649,
+          "sha256": "043ae65f4f6c64e9827a9f8c75a88ea9da51ba1c8651e5a94c0a5d8def27a3a0",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "LeatherARM.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fabric_leather_01/fabric_leather_01_arm_2k.jpg",
+          "md5": "6426fdb7f3b4c39f5c1e4cc490d17aaa",
+          "size": 1644121,
+          "sha256": "c0b6006cea2ab6a2b013e8213a390de11cd04d77936e87689bf53ba195cc0413",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    "fine_grained_wood": {
+      "official_api": "https://api.polyhaven.com/files/fine_grained_wood",
+      "source": "https://polyhaven.com/a/fine_grained_wood",
+      "files": {
+        "WoodAlbedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_col_2k.jpg",
+          "md5": "cfbfbf2cc0e0633af9b959a0e6e17182",
+          "size": 1327517,
+          "sha256": "d97b1ab2c5206ac43bc0c42f21878da14f4d02497fd21396399406c03f3755a9",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "WoodNormal.png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/fine_grained_wood/fine_grained_wood_nor_gl_2k.png",
+          "md5": "c29616d3509274d1ba7c3fa7a111045f",
+          "size": 3210822,
+          "sha256": "8bf311cca68565541749b32c91960e6e40fd9bfce651b923512394d571e21759",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "WoodARM.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_arm_2k.jpg",
+          "md5": "0fe2817c6f6005cdcbd934bba6aa6aa0",
+          "size": 1073682,
+          "sha256": "69fa4899a24fe3383bd8573c3068b107b387a576ab44adcc6b3bda2bac1dd43f",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    "rubber_tiles": {
+      "official_api": "https://api.polyhaven.com/files/rubber_tiles",
+      "source": "https://polyhaven.com/a/rubber_tiles",
+      "files": {
+        "RubberAlbedo.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rubber_tiles/rubber_tiles_diff_2k.jpg",
+          "md5": "5bfab6657e8b95310d22cb40b81fe42e",
+          "size": 1685204,
+          "sha256": "a14ed9c9b8235a71ce2d7d0d5d0d949a07b8e895d2b78cb3589a6c755bd95215",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "RubberNormal.png": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rubber_tiles/rubber_tiles_nor_gl_2k.png",
+          "md5": "b658088d38ad6fd71fc99630a6ce4557",
+          "size": 23762462,
+          "sha256": "029256b28982f1000218a8f18da9e99a8d180cbbf1d4e9487bdb2c9cf5f543fa",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "RubberARM.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rubber_tiles/rubber_tiles_arm_2k.jpg",
+          "md5": "850148bf24361a97c2d73ae17017c76a",
+          "size": 3011030,
+          "sha256": "45e82627303e16525b1c52266608ceb8db1468339fe214d715219468affaa6ef",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        }
+      }
+    },
+    "hanging_industrial_lamp": {
+      "official_api": "https://api.polyhaven.com/files/hanging_industrial_lamp",
+      "source": "https://polyhaven.com/a/hanging_industrial_lamp",
+      "files": {
+        "PendantLamp.gltf": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/hanging_industrial_lamp/hanging_industrial_lamp_2k.gltf",
+          "md5": "64634e8343f1d5135f5087472f976df6",
+          "size": 5436,
+          "sha256": "318ec454902dd49a11c219acf47b59f7a2bd3f20a23c5b26fa7b59e9183f9f98"
+        },
+        "textures/hanging_industrial_lamp_emissive_2k.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hanging_industrial_lamp/hanging_industrial_lamp_emissive_2k.jpg",
+          "md5": "a1f82c6646641bb3336e540ef731c585",
+          "size": 129864,
+          "sha256": "5ae69e4060495a429b43cd49180b3fcc7d4402e6fe672d0e04691185885b8685",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "textures/hanging_industrial_lamp_nor_gl_2k.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hanging_industrial_lamp/hanging_industrial_lamp_nor_gl_2k.jpg",
+          "md5": "52095697199ad9f560ec8a6195d1bda3",
+          "size": 3184982,
+          "sha256": "eb5196dd618ae777d0cb163ad8ab0e1bcd9b18c44253064ad0f1d3ebf86fd784",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "textures/hanging_industrial_lamp_diff_2k.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hanging_industrial_lamp/hanging_industrial_lamp_diff_2k.jpg",
+          "md5": "bec827d30fddd04f7d92511bfe47e851",
+          "size": 2822561,
+          "sha256": "cdee2c7c2af9d46f4ff4eac94ffacbe63b64ead655655355c1b9bca28045dfff",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "textures/hanging_industrial_lamp_arm_2k.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hanging_industrial_lamp/hanging_industrial_lamp_arm_2k.jpg",
+          "md5": "ae581c944b8eb27c7621d8948d9c1cf1",
+          "size": 3131470,
+          "sha256": "71ced5d117238513bf17015d6e987501e6491828f107da21e57ff05e0cf905ec",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "textures/hanging_industrial_lamp_glass_nor_gl_2k.jpg": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/hanging_industrial_lamp/hanging_industrial_lamp_glass_nor_gl_2k.jpg",
+          "md5": "844feacf83c4883523d3a6868a2d7adc",
+          "size": 2355589,
+          "sha256": "0f5ad2e149c5ca34606521904dbdd9b7368bbb8e0ebd61d8af76f4e300b3ac61",
+          "dimensions": [
+            2048,
+            2048
+          ]
+        },
+        "hanging_industrial_lamp.bin": {
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/hanging_industrial_lamp/hanging_industrial_lamp.bin",
+          "md5": "7148574f0db05abe68f7e51565abe2ce",
+          "size": 344252,
+          "sha256": "12e8293535e816f1e8bebc94e95da092599909d3c1b9b6cc7384d90307db06ca"
+        }
+      },
+      "same_geometry_as_1k": {
+        "bin_md5": "7148574f0db05abe68f7e51565abe2ce",
+        "bin_sha256": "12e8293535e816f1e8bebc94e95da092599909d3c1b9b6cc7384d90307db06ca",
+        "gltf_difference": "Image URI resolution suffixes only; all geometry, materials, transforms and other fields identical"
+      }
+    }
+  }
+}

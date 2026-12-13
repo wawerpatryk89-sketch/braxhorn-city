@@ -34,24 +34,72 @@ def fetch(url):
 
 def save_source(spec, destination, source, author, license_url):
     data = fetch(spec['url'])
+    if spec.get('size') is not None and len(data) != spec['size']:
+        raise RuntimeError('Official source size mismatch: ' + str(destination))
     if spec.get('md5') and hashlib.md5(data).hexdigest() != spec['md5']:
         raise RuntimeError('Official source digest mismatch: ' + str(destination))
     if spec.get('sha256') and hashlib.sha256(data).hexdigest() != spec['sha256']:
         raise RuntimeError('Reviewed source was changed upstream: ' + str(destination))
+    dimensions = spec.get('dimensions')
+    if dimensions:
+        with Image.open(io.BytesIO(data)) as image:
+            if list(image.size) != dimensions or min(image.size) < 2048:
+                raise RuntimeError('Reviewed original is not the expected 2K image: ' + str(destination))
+            image.verify()
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
     RECEIPT.append({'file': str(destination.relative_to(ROOT)), 'bytes': len(data),
                     'sha256': hashlib.sha256(data).hexdigest(), 'source': source,
                     'download': spec['url'], 'author': author, 'license': 'CC0-1.0',
                     'license_url': license_url})
+    if dimensions:
+        RECEIPT[-1]['source_dimensions'] = dimensions
 
 
-def polyhaven_maps(asset_id, label, size, author):
+def source_profile():
+    # This script is shared by several regions and WebGL. Only the Android R1
+    # preparation step opts into the reviewed original 2K maps.
+    if os.environ.get('BRAXHORN_R1_SOURCE_2K') == '1':
+        review = json.loads(pathlib.Path(__file__).with_name('r1-polyhaven-2k.json').read_text())
+        return '2k', review
+    return '1k', None
+
+
+def reviewed_polyhaven_spec(asset_id, name, spec, review):
+    if review is None:
+        return spec
+    expected = review['assets'][asset_id]['files'][name]
+    if any(spec.get(key) != expected[key] for key in ('url', 'md5', 'size')):
+        raise RuntimeError('Reviewed Poly Haven source changed: ' + asset_id + '/' + name)
+    return {**spec, **expected}
+
+
+def polyhaven_maps(asset_id, label, size, author, review=None):
     data = json.loads(fetch('https://api.polyhaven.com/files/' + asset_id))
     diffuse = next(k for k in data if k.lower() in ('diff', 'diffuse'))
     for channel, suffix, ext in [(diffuse, 'Albedo', 'jpg'), ('nor_gl', 'Normal', 'png'), ('arm', 'ARM', 'jpg')]:
-        save_source(data[channel][size][ext], TEXTURES / (label + suffix + '.' + ext),
+        name = label + suffix + '.' + ext
+        spec = reviewed_polyhaven_spec(asset_id, name, data[channel][size][ext], review)
+        save_source(spec, TEXTURES / name,
                     'https://polyhaven.com/a/' + asset_id, author, 'https://polyhaven.com/license')
+
+
+def polyhaven_lamp(size, review=None):
+    # The reviewed 2K glTF differs only in image URIs; its binary geometry and
+    # all material/transform values are identical to the original 1K glTF.
+    asset_id = 'hanging_industrial_lamp'
+    lamp = json.loads(fetch('https://api.polyhaven.com/files/' + asset_id))['gltf'][size]['gltf']
+    lamp_root = MODELS / 'PendantLamp'
+    source = 'https://polyhaven.com/a/' + asset_id
+    files = {'PendantLamp.gltf': lamp, **lamp['include']}
+    if review is not None and set(files) != set(review['assets'][asset_id]['files']):
+        raise RuntimeError('Reviewed Poly Haven lamp dependencies changed')
+    for name, spec in files.items():
+        path = pathlib.PurePosixPath(name)
+        if path.is_absolute() or '..' in path.parts:
+            raise RuntimeError('Unsafe source path')
+        spec = reviewed_polyhaven_spec(asset_id, name, spec, review)
+        save_source(spec, lamp_root / path, source, 'Kuutti Siitonen / Poly Haven', 'https://polyhaven.com/license')
 
 
 def model(asset_id, filename):
@@ -61,10 +109,11 @@ def model(asset_id, filename):
 
 
 def main():
+    size, review = source_profile()
     polyhaven_maps('brick_wall_10', 'Brick', '2k', 'Dimitrios Savva / Poly Haven')
-    polyhaven_maps('fabric_leather_01', 'Leather', '1k', 'Rob Tuytel / Poly Haven')
-    polyhaven_maps('fine_grained_wood', 'Wood', '1k', 'Rob Tuytel / Poly Haven')
-    polyhaven_maps('rubber_tiles', 'Rubber', '1k', 'Amal Kumar / Poly Haven')
+    polyhaven_maps('fabric_leather_01', 'Leather', size, 'Rob Tuytel / Poly Haven', review)
+    polyhaven_maps('fine_grained_wood', 'Wood', size, 'Rob Tuytel / Poly Haven', review)
+    polyhaven_maps('rubber_tiles', 'Rubber', size, 'Amal Kumar / Poly Haven', review)
     model('compact-wc-close-coupled-toilet-84214efd', 'Toilet.glb')
     model('basin-pedestal-sink-cabinet-81678fc4', 'Sink.glb')
     if os.environ.get('BRAXHORN_RESTORE_REVIEWED_BAG') == '1':
@@ -90,15 +139,7 @@ def main():
             image.convert('RGBA').save(TEXTURES / target_name)
     # Keep the original separate glTF dependencies: no Blender round trip or
     # texture re-encoding is needed to import the real Poly Haven mesh in Unity.
-    lamp = json.loads(fetch('https://api.polyhaven.com/files/hanging_industrial_lamp'))['gltf']['1k']['gltf']
-    lamp_root = MODELS / 'PendantLamp'
-    source = 'https://polyhaven.com/a/hanging_industrial_lamp'
-    save_source(lamp, lamp_root / 'PendantLamp.gltf', source, 'Kuutti Siitonen / Poly Haven', 'https://polyhaven.com/license')
-    for name, spec in lamp['include'].items():
-        path = pathlib.PurePosixPath(name)
-        if path.is_absolute() or '..' in path.parts:
-            raise RuntimeError('Unsafe source path')
-        save_source(spec, lamp_root / path, source, 'Kuutti Siitonen / Poly Haven', 'https://polyhaven.com/license')
+    polyhaven_lamp(size, review)
 
     # Pinned owner-approved original composition. Static Unity JPEG, no web
     # request during gameplay; only resizing and JPEG compression was applied.

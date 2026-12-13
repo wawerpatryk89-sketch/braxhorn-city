@@ -228,9 +228,9 @@ class KodUnity(unittest.TestCase):
         b = czytaj("Editor/Claude/Region/BraxBydgoszcz.cs")
         w = b[b.index("static void Wczytaj(Transform cityRoot"):]
         w = w[:w.index("int barier = Bezpiecznie(")]
-        petla = w[w.index("for (int s = 0; s < ns; s++)"):w.index("AssetDatabase.StartAssetEditing();")]
-        self.assertNotIn("BraxZapisAssetu.Utworz(mesh", petla, "siatki Bydgoszczy zapisywane razem po pętli, nie po jednej")
-        self.assertIn("doZapisu.Add(new KeyValuePair<Mesh, string>(mesh", petla)
+        przygotowanie = w[:w.index("AssetDatabase.StartAssetEditing();")]
+        self.assertNotIn("BraxZapisAssetu.Utworz(mesh", przygotowanie, "siatki Bydgoszczy zapisywane razem po pętli, nie po jednej")
+        self.assertIn("doZapisu.Add(new KeyValuePair<Mesh, string>(mesh", przygotowanie)
         self.assertLess(w.index("AssetDatabase.StartAssetEditing();"), w.index("BraxZapisAssetu.Utworz(kv.Key, kv.Value)"))
         self.assertIn("finally { AssetDatabase.StopAssetEditing(); }", w)
 

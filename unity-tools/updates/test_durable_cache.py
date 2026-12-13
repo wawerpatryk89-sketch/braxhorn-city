@@ -94,6 +94,25 @@ class DurableCacheTests(unittest.TestCase):
             durable.upload("owner/repo", "cache-tag", self.archive(b"secret"), self.expected)
         self.assertEqual(self.fake.assets, {})
 
+    def test_new_durable_import_replaces_an_older_actions_archive(self):
+        durable.upload("owner/repo", "cache-tag", self.archive(b"completed current import"), self.expected)
+        target = self.root / "library-android.tar.zst.enc"
+        target.write_bytes(b"older Actions cache")
+        durable.download("owner/repo", "cache-tag", target, self.expected)
+        self.assertEqual(target.read_bytes(), b"completed current import")
+        self.assertFalse(target.with_name(target.name + ".partial").exists())
+
+    def test_invalid_durable_download_preserves_existing_actions_archive(self):
+        durable.upload("owner/repo", "cache-tag", self.archive(b"completed current import"), self.expected)
+        name = self.fake.body["current"]["parts"][0]["name"]
+        self.fake.assets[name] = b"incomplete download"
+        target = self.root / "library-android.tar.zst.enc"
+        target.write_bytes(b"older Actions cache")
+        with self.assertRaises(ValueError):
+            durable.download("owner/repo", "cache-tag", target, self.expected)
+        self.assertEqual(target.read_bytes(), b"older Actions cache")
+        self.assertFalse(target.with_name(target.name + ".partial").exists())
+
     def test_profile_and_branch_isolation(self):
         self.assertNotEqual(durable.release_tag(self.expected, "branch-a"), durable.release_tag(self.expected, "branch-b"))
         self.fake.body["profile"] = {"key": "wrong-zone"}

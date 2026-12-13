@@ -209,6 +209,7 @@ public static class BraxGymReferenceRebuild
             importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             importer.sRGBTexture = !(normal || linear); importer.mipmapEnabled = true; importer.anisoLevel = 4;
             importer.maxTextureSize = 2048;
+            PreserveOriginal2KForR1(importer);
             // The owner-approved 1536x614 JPEG has a non-4-aligned height.
             // Explicit ETC2_RGB4 override made Unity 6000.0.58f2 import return
             // no Texture2D. Use native RGB24 for this single mural only; retain
@@ -261,9 +262,23 @@ public static class BraxGymReferenceRebuild
             UnityEngine.Object.DestroyImmediate(image); AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.sRGBTexture = false; importer.mipmapEnabled = true; importer.isReadable = false;
-            importer.maxTextureSize = 1024; importer.textureCompression = TextureImporterCompression.Compressed;
+            importer.maxTextureSize = 1024;
+            PreserveOriginal2KForR1(importer);
+            importer.textureCompression = TextureImporterCompression.Compressed;
             importer.wrapMode = TextureWrapMode.Repeat; importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static void PreserveOriginal2KForR1(TextureImporter importer)
+        {
+            if (!BraxMiastoAssetyTekstury.AndroidR1) return;
+            importer.maxTextureSize = Math.Max(2048, importer.maxTextureSize);
+            // A restored platform override can otherwise win over the default
+            // cap before AddArm reads the original pixels, or on its PNG output.
+            var android = importer.GetPlatformTextureSettings("Android");
+            if (!android.overridden || android.maxTextureSize >= 2048) return;
+            android.maxTextureSize = 2048;
+            importer.SetPlatformTextureSettings(android);
         }
 
         void CutAnnexDoorway()
