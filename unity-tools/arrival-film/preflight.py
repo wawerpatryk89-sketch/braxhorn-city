@@ -54,6 +54,15 @@ def verify_workflow(path: Path, project_name: str) -> dict:
     require(event is not None, "Film workflow has no explicit on: section")
     events = re.findall(r"(?m)^  ([A-Za-z_][A-Za-z0-9_]*):", event.group("body"))
     require(events == ["workflow_dispatch"], "Film workflow must have workflow_dispatch only")
+    mode_input = re.search(r"(?m)^      capture_mode:\s*\n(?P<body>(?: {8,}.*\n|\s*\n)*)", clean + "\n")
+    require(mode_input is not None, "Missing explicit diagnostic/movie choice")
+    mode_text = mode_input.group("body")
+    require(re.search(r"(?m)^        type:\s*choice\s*$", mode_text) is not None and
+            re.search(r"(?m)^        default:\s*keyframes\s*$", mode_text) is not None and
+            re.findall(r"(?m)^          -\s*(\w+)\s*$", mode_text) == ["keyframes", "movie"],
+            "Capture mode must default to keyframes and offer only keyframes/movie")
+    require("-arrivalMode ${{ inputs.capture_mode }}" in clean, "Selected capture mode is not passed to Unity")
+    require("--capture-mode \"$ARRIVAL_MODE\"" in clean, "Selected capture mode is not checked before Unity")
     for key, value in (("projectPath", project_name), ("unityVersion", "6000.0.58f2"),
                        ("targetPlatform", "StandaloneLinux64"), ("buildMethod", "BraxhornArrivalCapture.Run"),
                        ("manualExit", "true"), ("enableGpu", "true")):
@@ -65,10 +74,23 @@ def verify_workflow(path: Path, project_name: str) -> dict:
             "Film workflow lacks isolated branch/SHA guard")
     require(not re.search(r"(?i)buildMethod:\s*[^\n]*(BuildPlayer|BuildAndroid)|-nographics|targetPlatform:\s*Android|gh\s+(?:workflow\s+run|run\s+rerun|release\s+(?:create|upload|edit|delete))", clean),
             "Film workflow contains a Player build, other dispatch, graphics suppression or publication")
-    return dict(path=str(path), sha256=digest(path), trigger="workflow_dispatch", playerBuild=False)
+    steps = re.split(r"(?m)^      - name:", clean)
+    for script in ("soundtrack.py", "encodeFilm.py"):
+        matching = [step for step in steps if script in step]
+        require(len(matching) == 1 and "inputs.capture_mode == 'movie'" in matching[0] and "success()" in matching[0],
+                "Audio/encoding must only run after a successful movie capture: " + script)
+    matching = [step for step in steps if "collect_review_frames.py" in step]
+    require(len(matching) == 1 and "if: always()" in matching[0], "Review frames must be collected even after interruption")
+    matching = [step for step in steps if "arrival-render/review-frames/" in step]
+    require(len(matching) == 1 and "if: always()" in matching[0] and "arrival-render/*.csv" in matching[0],
+            "Bounded review frames and timing CSV must be preserved even after interruption")
+    matching = [step for step in steps if "path: arrival-render/frames/" in step]
+    require(len(matching) == 1 and "inputs.capture_mode == 'movie'" in matching[0] and
+            "steps.encode.outcome == 'failure'" in matching[0], "All source frames may only be uploaded after movie encoding failure")
+    return dict(path=str(path), sha256=digest(path), trigger="workflow_dispatch", defaultCaptureMode="keyframes", playerBuild=False)
 
 
-def verify_source(project: Path) -> dict:
+def verify_source(project: Path, capture_mode: str = "keyframes") -> dict:
     version = checked_file(project, "ProjectSettings/ProjectVersion.txt").read_text()
     require(re.search(r"(?m)^m_EditorVersion: 6000\.0\.58f2$", version) is not None,
             "Film must use the successful #72 Unity version")
@@ -76,7 +98,7 @@ def verify_source(project: Path) -> dict:
     require(packages.get("com.unity.cloud.gltfast") == "6.20.0", "Wrong glTFast pin")
     for module in ("animation", "audio", "imageconversion", "physics"):
         require(packages.get("com.unity.modules." + module) == "1.0.0", "Missing Unity module: " + module)
-    required = ("BraxhornArrivalCapture.cs", "ArrivalEnvironment.cs", "ArrivalDirector.cs", "ArrivalCast.cs",
+    required = ("BraxhornArrivalCapture.cs", "ArrivalEnvironment.cs", "ArrivalVegetation.cs", "ArrivalDirector.cs", "ArrivalCast.cs",
                 "ArrivalOriginalImporter.cs", "ArrivalSourceImport.cs", "ArrivalLuggage.cs", "ArrivalForestLayout.json")
     for filename in required:
         checked_file(project, "Assets/Editor/" + filename)
@@ -87,8 +109,14 @@ def verify_source(project: Path) -> dict:
             re.search(r"Frames\s*=\s*60\s*\*\s*Fps", capture) is not None,
             "Capture differs from approved 60 s, 24 fps, 1280x720")
     for call in ("ArrivalEnvironment.Create", "ArrivalCast.Create", "director.Sample", "cast.Sample",
-                 "camera.Render", "EncodeToPNG", "render-complete.json", "GraphicsDeviceType.Null"):
+                 "camera.Render", "EncodeToPNG", "render-complete.json", "keyframes-complete.json",
+                 "frame-times.csv", "frame-metrics.csv", "-arrivalMode", "GraphicsDeviceType.Null"):
         require(call in capture, "Missing capture integration/guard: " + call)
+    require(re.search(r'string\s+mode\s*=.*:\s*"keyframes"\s*;', capture) is not None,
+            "Unity capture must default to bounded keyframes")
+    keyframes = re.search(r"sampleTimes\s*=\s*keyframes\s*\?\s*new\[\]\s*\{([^}]+)\}", capture)
+    require(keyframes is not None and [re.sub(r"\s+", "", value) for value in keyframes.group(1).split(",")] ==
+            ["0f", "1f/Fps", "10f", "29f", "56f"], "Unexpected diagnostic frame schedule")
     require(re.search(r"antiAliasing\s*=\s*4", capture) is not None, "Capture requires 4x AA")
     require("using Braxhorn.Arrival;" in capture or "namespace Braxhorn.Arrival" in capture,
             "Capture cannot resolve the film classes' namespace")
@@ -108,7 +136,9 @@ def verify_source(project: Path) -> dict:
         script_hashes[relative] = digest(path)
     require(not list(project.rglob("*.apk")) and not list(project.rglob("*.aab")),
             "Unexpected Android deliverable in the separate film project")
-    return dict(unity="6000.0.58f2", frames=1440, fps=24, width=1280, height=720,
+    return dict(unity="6000.0.58f2", captureMode=capture_mode, frames=5 if capture_mode == "keyframes" else 1440,
+                sourceTimes=[0, 1 / 24, 10, 29, 56] if capture_mode == "keyframes" else [],
+                timelineSeconds=60, fps=24, width=1280, height=720,
                 msaaRequested=4, scriptSha256=script_hashes, compiled=False)
 
 
@@ -183,6 +213,7 @@ def main() -> None:
     parser.add_argument("--repo", type=Path, default=ROOT)
     parser.add_argument("--project", default="unity-camp-arrival-preview")
     parser.add_argument("--workflow", type=Path, default=Path(".github/workflows/postacie-proba.yml"))
+    parser.add_argument("--capture-mode", choices=("keyframes", "movie"), default="keyframes")
     parser.add_argument("--source-only", action="store_true")
     args = parser.parse_args()
     repo = args.repo.resolve()
@@ -191,7 +222,7 @@ def main() -> None:
     output = repo / "arrival-render"
     output.mkdir(parents=True, exist_ok=True)
     report = dict(schema=1, status="failed", checkedUtc=datetime.now(timezone.utc).isoformat(),
-                  mode="source-only" if args.source_only else "full-static", playerBuild=False,
+                  mode="source-only" if args.source_only else "full-static", captureMode=args.capture_mode, playerBuild=False,
                   unityExecuted=False, renderVerified=False, appearanceApproved=False)
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
@@ -202,7 +233,8 @@ def main() -> None:
                     "Not the isolated film branch")
         workflow = args.workflow if args.workflow.is_absolute() else repo / args.workflow
         report["workflow"] = verify_workflow(workflow, project.relative_to(repo).as_posix())
-        report["capture"] = verify_source(project)
+        checked_file(repo, "unity-tools/arrival-film/collect_review_frames.py")
+        report["capture"] = verify_source(project, args.capture_mode)
         if not args.source_only:
             report["environment"] = verify_environment(repo, project)
             report["cast"] = verify_cast(project)

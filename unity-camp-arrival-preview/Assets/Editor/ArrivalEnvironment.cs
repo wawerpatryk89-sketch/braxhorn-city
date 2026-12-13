@@ -181,12 +181,13 @@ namespace Braxhorn.Arrival
             BraxObozCampusLayout.Reload();
             var layout = JsonUtility.FromJson<TreeLayout>(File.ReadAllText("Assets/Editor/ArrivalForestLayout.json"));
             var forest = Group("Oryginalny las obozu — kadr wejścia", root, Vector3.zero);
+            ArrivalVegetation.Begin();
             var near = new GameObject[layout.prototypes.Length];
             var mid = new GameObject[layout.prototypes.Length];
             for (int i = 0; i < layout.prototypes.Length; i++)
             {
-                near[i] = AssetDatabase.LoadAssetAtPath<GameObject>(Private + "environment/vegetation/" + layout.prototypes[i] + "_LOD1__unity.glb");
-                mid[i] = AssetDatabase.LoadAssetAtPath<GameObject>(Private + "environment/vegetation/" + layout.prototypes[i] + "_LOD2__unity.glb");
+                near[i] = ArrivalVegetation.LoadSource(Private + "environment/vegetation/" + layout.prototypes[i] + "_LOD1__unity.glb");
+                mid[i] = ArrivalVegetation.LoadSource(Private + "environment/vegetation/" + layout.prototypes[i] + "_LOD2__unity.glb");
                 if (!near[i] || !mid[i]) throw new InvalidOperationException("Missing original fir LODs: " + layout.prototypes[i]);
             }
             int count = 0;
@@ -195,7 +196,8 @@ namespace Braxhorn.Arrival
                 if (Mathf.Abs(x) > 138 || Mathf.Abs(z) > 138 || z > -45 || BraxObozCampusLayout.Reserved(x, z, 3)) return;
                 var holder = Group(layout.prototypes[index], forest, P(x, 0, z));
                 holder.localRotation = Quaternion.Euler(0, yaw, 0); holder.localScale = Vector3.one * (scale * K);
-                var n = Object.Instantiate(near[index], holder, false); var m = Object.Instantiate(mid[index], holder, false);
+                var n = ArrivalVegetation.Model(AssetDatabase.GetAssetPath(near[index]), holder);
+                var m = ArrivalVegetation.Model(AssetDatabase.GetAssetPath(mid[index]), holder);
                 var nr = n.GetComponentsInChildren<Renderer>(); var mr = m.GetComponentsInChildren<Renderer>();
                 var b = ArrivalDirector.BoundsOf(nr);
                 holder.position += Vector3.up * -b.min.y;
@@ -214,6 +216,7 @@ namespace Braxhorn.Arrival
                 if (Mathf.Abs(x) > 135 || Mathf.Abs(z) > 135 || (z < -105 && Mathf.Abs(x) < 23)) continue;
                 Plant(x, z, seed % 359u, .74f + (seed % 37u) * .012f, (int)((seed >> 16) % 6));
             }
+            ArrivalVegetation.Finish(forest);
             Debug.Log("ARRIVAL_FOREST originalPositions=true originalLods=true visibleTrees=" + count);
         }
         Texture2D LoadMap(string path, bool normal, bool color)

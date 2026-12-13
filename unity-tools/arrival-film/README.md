@@ -44,8 +44,27 @@ MP4: H.264/AAC, stereo48kHz, original sound design mastered toward−18LUFS.
 - Blended bag pickup and the transition from rising to walking.
 - Preserved model bytes, texture hashes, rig proportions and original shader sources.
 - Trigger review found no APK push trigger matching this isolated branch prefix.
-- Actual Unity compilation, rendering, texture appearance, skin deformation,
-  seating/hand/foot contacts and continuous video still require observed render evidence.
+- Actual texture appearance, skin deformation, seating/hand/foot contacts and
+  continuous video still require observed render evidence.
+
+## First real Unity run and correction
+
+Film-only run #54 (49118765101), commit b3bb4d5d7b5a25eb57853013deff13580d74bfa7,
+compiled in Unity and created the eight fighters, driver and trainer. The source
+and preparation stages passed. The recording used OpenGLCore / Mesa llvmpipe,
+1280x720 and 4x MSAA, with 725 renderers. It was cancelled after 23m50s because
+it had not reported the first 120 saved frames. The only retained artifact
+contains environment, preflight and render-start receipts; it contains no MP4.
+The full import log also reported twelve tree-import errors requiring review.
+
+The next pass defaults to five diagnostic images at source times 0, 1/24, 10,
+29 and 56 seconds. It disables automatic camera rendering, removes the
+kilometre-wide skin bounds override and avoids four unsaved duplicate warm-up
+renders. Every diagnostic frame reports sample/render/readback/encode/write
+timings; CSV and a progress receipt are flushed after each saved frame. The
+collector retains a bounded selection of complete PNG files even after a
+failed or cancelled render. Full movie recording is selected explicitly only
+after reviewing these images and the observed rendering speed.
 
 The workflow produces a source manifest, render receipt, MP4 validation and contact
 sheet. Completion of encoding alone is not visual approval. Failure preserves

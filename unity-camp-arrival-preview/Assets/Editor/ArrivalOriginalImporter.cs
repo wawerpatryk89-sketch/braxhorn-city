@@ -67,7 +67,9 @@ namespace Braxhorn.Arrival
                         renderer.sharedMaterials = Enumerable.Repeat(material, mesh.subMeshCount).ToArray();
                         renderer.quality = SkinQuality.Auto;
                         renderer.updateWhenOffscreen = true;
-                        renderer.localBounds = new Bounds(mesh.bounds.center, Vector3.one * 1000);
+                        // Keep dynamic skin bounds; the former kilometre-wide override
+                        // defeated useful culling in the isolated cinematic.
+                        renderer.ResetLocalBounds();
                         renderer.shadowCastingMode = ShadowCastingMode.On; renderer.receiveShadows = true;
                     }
                     else

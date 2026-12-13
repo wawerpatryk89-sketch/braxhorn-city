@@ -28,6 +28,7 @@ SHELTER = "Meshy_AI_The_object_is_a_recta_1104160815_texture"
 TREES = tuple(f"{kind}_{letter}" for kind in ("fir_tree_01", "fir_sapling_medium") for letter in "abc")
 CODE_INPUTS = {
     "Assets/Oboz/ObozSurface.shader": "7161459e49d636350b8abe149c4f46052df1e4c5121fb47bd0604ac93ff022a5",
+    "Assets/CityRebuild/Shaders/CityStaticPBR.shader": "97b819c68ae7d65c2a2671e6ca304ef704fecf8206ea7fb9a5673e76f76caa86",
     "Assets/Editor/Oboz/BraxObozCampusLayout.cs": "a6e5deb9d5dccc6768f59554ecd2238f0e825ec6c06c7b70af41f483d65336b7",
     "Assets/Editor/Oboz/CampusLayout.json": "7f9a4cb9a1f4a99e8d4f4488a71d32061534315fae30ab22642b88db3dd43551",
 }

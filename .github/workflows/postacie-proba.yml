@@ -1,5 +1,5 @@
 name: Obóz — przyjazd autokaru, film Unity bez APK
-run-name: Film Obozu — 8 zawodników, kierowca i trener — ${{ inputs.expected_sha }}
+run-name: Film Obozu — ${{ inputs.capture_mode }} — 8 zawodników, kierowca i trener — ${{ inputs.expected_sha }}
 
 # Dedicated manual recording on the isolated film branch.
 # Stage/verification/encoding helpers are new film-only files supplied by root.
@@ -11,6 +11,14 @@ on:
         description: Dokładny 40-znakowy commit osobnej gałęzi filmowej
         type: string
         required: true
+      capture_mode:
+        description: Pięć klatek do przeglądu albo pełny film po ocenie klatek
+        type: choice
+        required: true
+        default: keyframes
+        options:
+          - keyframes
+          - movie
 
 permissions:
   # The existing repository setup requires push scope to READ private draft assets.
@@ -30,6 +38,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ARRIVAL_PROJECT: unity-camp-arrival-preview
+      ARRIVAL_MODE: ${{ inputs.capture_mode }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -45,6 +54,8 @@ jobs:
             /unity-tools/arrival-film/
             /unity-tools/validation/
             /unity-city/Assets/Oboz/
+            /unity-city/Assets/CityRebuild/Shaders/CityStaticPBR.shader
+            /unity-city/Assets/CityRebuild/Shaders/CityStaticPBR.shader.meta
             /unity-city/Assets/Editor/Oboz/
             /unity-city/Assets/Source/Prywatne/Oboz/environment/**/*.meta
 
@@ -61,10 +72,11 @@ jobs:
           assert os.environ['GITHUB_SHA'] == expected
           assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == expected
           assert os.environ['GITHUB_REF'].startswith('refs/heads/preview/oboz-arrival-film-')
+          assert os.environ['ARRIVAL_MODE'] in ('keyframes', 'movie')
           project = Path(os.environ['ARRIVAL_PROJECT'])
           assert 'm_EditorVersion: 6000.0.58f2' in (project/'ProjectSettings/ProjectVersion.txt').read_text()
           assert project.resolve().name == 'unity-camp-arrival-preview'
-          print('ARRIVAL_SCOPE_OK Unity 6000.0.58f2; film project only; no APK')
+          print('ARRIVAL_SCOPE_OK Unity 6000.0.58f2; mode=' + os.environ['ARRIVAL_MODE'] + '; film project only; no APK')
           PY
 
       - name: Oryginalne źródła Obozu — kontrola SHA, bez importowania gry
@@ -135,9 +147,9 @@ jobs:
         run: python3 unity-tools/arrival-film/stage_environment.py
 
       - name: Kontrola źródeł i zakresu przed właściwym renderem
-        run: python3 unity-tools/arrival-film/preflight.py
+        run: python3 unity-tools/arrival-film/preflight.py --capture-mode "$ARRIVAL_MODE"
 
-      - name: Nagraj prawdziwe klatki Unity — maksymalnie 60 s, 24 fps, 1280 × 720
+      - name: Unity — ${{ inputs.capture_mode }} — 1280 × 720, 4× MSAA
         id: render
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
@@ -153,17 +165,24 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           enableGpu: true
-          customParameters: -arrivalDuration 60 -arrivalFps 24 -arrivalWidth 1280 -arrivalHeight 720 -arrivalOutput ../arrival-render
+          customParameters: -arrivalMode ${{ inputs.capture_mode }} -arrivalDuration 60 -arrivalFps 24 -arrivalWidth 1280 -arrivalHeight 720 -arrivalOutput ../arrival-render
 
       - name: Udostępnij pliki renderu kolejnym krokom
         if: always()
         run: |
           if [ -d arrival-render ]; then sudo chown -R "$(id -u):$(id -g)" arrival-render; fi
 
+      - name: Zachowaj niewielki zestaw dostępnych klatek do przeglądu
+        if: always()
+        run: python3 unity-tools/arrival-film/collect_review_frames.py --capture-mode "$ARRIVAL_MODE"
+
       - name: Dźwięk bramy i autokaru zsynchronizowany z filmem
+        if: ${{ success() && inputs.capture_mode == 'movie' }}
         run: /usr/bin/python3 unity-tools/arrival-film/soundtrack.py
 
       - name: Złóż i sprawdź film MP4
+        id: encode
+        if: ${{ success() && inputs.capture_mode == 'movie' }}
         run: python3 unity-tools/arrival-film/encodeFilm.py
 
       - name: Film i raport — bez prywatnych źródeł, bez APK
@@ -174,13 +193,15 @@ jobs:
           path: |
             arrival-render/*.mp4
             arrival-render/*.json
+            arrival-render/*.csv
             arrival-render/contact-sheet*.jpg
             arrival-render/*error*.txt
+            arrival-render/review-frames/
           if-no-files-found: warn
           retention-days: 14
 
       - name: Zachowaj klatki po błędzie kodowania, żeby nie powtarzać renderu Unity
-        if: ${{ failure() && steps.render.outcome == 'success' }}
+        if: ${{ failure() && inputs.capture_mode == 'movie' && steps.render.outcome == 'success' && steps.encode.outcome == 'failure' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: braxhorn-oboz-arrival-frames-${{ github.run_id }}
