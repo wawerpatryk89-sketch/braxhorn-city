@@ -39,6 +39,8 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
         Vector3 odlozona;
         Quaternion kierunek;
         Transform biodra,kregoslup,glowa,bark,lokiec;
+        readonly WarstwaPosilku pozaPrzyStole=new WarstwaPosilku();
+        float oddech;
         Transform[] uda,kolana,stopy,palce,ramiona,przedramiona,nadgarstki,srodkowe;
         BraxObozRuchStanowiska.Dlon dlon,lewa;
         bool kot;
@@ -79,11 +81,14 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             dlon=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigRightHand");
             for(int i=0;i<2;i++)if(!uda[i]||!kolana[i]||!stopy[i]||!palce[i]||
                 !ramiona[i]||!przedramiona[i]||!nadgarstki[i]||!srodkowe[i])return false;
-            return biodra && kregoslup && glowa && bark && lokiec && dlon.Gotowa && lewa.Gotowa;
+            if(!biodra||!kregoslup||!glowa||!bark||!lokiec||!dlon.Gotowa||!lewa.Gotowa)return false;
+            pozaPrzyStole.Przygotuj(kosci);
+            return true;
         }
 
         internal void Zwolnij()
         {
+            pozaPrzyStole.Cofnij();
             if(twarz)twarz.Kęs(-1);
             if(kawalek)UnityEngine.Object.Destroy(kawalek.gameObject);
             if(widelec){widelec.gameObject.SetActive(false);widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
@@ -116,6 +121,8 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
         internal void Pozuj()
         {
             Vector3 przod=lawka.forward,bok=lawka.right,gora=Vector3.up;
+            pozaPrzyStole.Cofnij();
+            oddech+=Time.deltaTime;
             siadanie=Mathf.Min(1f,siadanie+Time.deltaTime/.38f);
             float siad=Mathf.SmoothStep(0,1,siadanie);
             // A bench is 45 cm above the floor. Anchor the pelvis above the
@@ -162,7 +169,19 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             float doMiski=Przejscie(czas,.48f,.79f)*(1-Przejscie(czas,3*CzasKesa-.57f,3*CzasKesa-.29f));
             float unies=Przejscie(t,.86f,1.58f)*(1-Przejscie(t,1.8f,2.22f));
             float lyk=Przejscie(t,1.42f,1.72f)*(1-Przejscie(t,1.87f,2.17f));
-            Celuj(kregoslup,glowa,gora+przod*(.095f+.18f*chwyt+.065f*lyk));
+            // Keep the seat and both feet fixed. Lead the fork with the chest,
+            // then meet it halfway, releasing the shoulders during chewing.
+            float nabieranie=Przejscie(t,.02f,.78f)*(1-Przejscie(t,1.05f,1.90f));
+            float sklon=Przejscie(t,1.09f,1.44f)*(1-Przejscie(t,1.73f,2.12f));
+            float wydech=Przejscie(t,1.93f,2.13f)*(1-Przejscie(t,2.23f,2.55f));
+            float podnies=pije?Przejscie(czas,0,.61f)*(1-Przejscie(czas,2.97f,3.42f)):0;
+            float doPrzodu=.108f+.011f*Mathf.Sin(2.05f*oddech+(kot?.9f:0))+
+                chwyt*(.105f+(kot?.18f:.225f)*nabieranie+.092f*sklon)+
+                .135f*podnies*(1-picie)+.12f*przejecie;
+            float naBok=chwyt*(.035f*nabieranie-.020f*sklon)+.058f*przejecie;
+            Celuj(kregoslup,glowa,gora+przod*doPrzodu+bok*naBok);
+            pozaPrzyStole.Tulow(bok,chwyt*(-4*nabieranie+2*sklon)-5*przejecie,
+                chwyt*(1.7f+2.6f*nabieranie-2.4f*wydech)+2.5f*przejecie);
             for(int i=0;i<2;i++)
             {
                 float znak=i==0?-1f:1f;
@@ -171,7 +190,8 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
                 Celuj(nadgarstki[i],srodkowe[i],-bok*znak*.93f+przod*.32f-gora*.35f);
             }
             Vector3 pysk=glowa.TransformVector(warga);
-            var spojrzenie=przod-gora*(.35f+.41f*chwyt-.19f*lyk-.13f*polknij-.30f*picie);
+            var spojrzenie=przod-gora*(.35f+.34f*chwyt*(1+nabieranie)-.17f*lyk
+                -.13f*polknij-.30f*picie+.31f*przejecie);
             glowa.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(pysk,spojrzenie),siad)*glowa.rotation;
             if(jem)
             {
@@ -187,16 +207,16 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
                 var uchwyt=Vector3.Lerp(start,cel,doMiski)+gora*K*nadRantem;
                 // The thick padded palm reaches the handle from above. Blend
                 // the handle into the grip instead of snapping it off the table.
-                uchwyt+=gora*(K*.111f*chwyt*(1-doMiski));
+                uchwyt+=gora*(K*.064f*chwyt*(1-doMiski));
                 var nad=dlon.nadgarstek;
-                Quaternion orientacja=Quaternion.FromToRotation(dlon.srodkowy.position-nad.position,
-                    przod*(1f-unies*.6f)-bok*(.18f+.8f*unies)+gora*(.48f*unies-.06f))*nad.rotation;
+                Quaternion orientacja=WarstwaPosilku.Widelec(dlon,obrot,unies,doMiski);
                 var odstep=(orientacja*Quaternion.Inverse(nad.rotation))*(dlon.Srodek(.005f)-nad.position);
                 var docelowy=Vector3.Lerp(nad.position,uchwyt-odstep,chwyt)+gora*(K*.6f*chwyt*(1-chwyt));
                 var obrotDloni=Quaternion.Slerp(nad.rotation,orientacja,chwyt);
                 Ustaw(bark,lokiec,nad,docelowy,bok*.66f-gora);
                 nad.rotation=obrotDloni;
                 widelec.SetPositionAndRotation(Vector3.Lerp(start,dlon.Srodek(.005f),Przejscie(chwyt,.75f,1)),obrot);
+                pozaPrzyStole.Palce(dlon,widelec.position,obrot,Przejscie(chwyt,.55f,1),false,kot);
             }
             else if(zestaw && !podano)
             {
@@ -204,12 +224,13 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
                 if(przejecie>0)
                 {
                     var nad=dlon.nadgarstek;
-                    var orient=Quaternion.FromToRotation(dlon.srodkowy.position-nad.position,przod-gora*.27f)*nad.rotation;
-                    var brzeg=zestaw.TransformPoint(new Vector3(-.018f,.029f,-.119f));
+                    var orient=WarstwaPosilku.Taca(dlon,lawka.rotation);
+                    var brzeg=zestaw.TransformPoint(new Vector3(-.018f,kot?.041f:.050f,-.153f));
                     var cel=brzeg-(orient*Quaternion.Inverse(nad.rotation))*(dlon.Srodek(.005f)-nad.position);
                     var poza=Quaternion.Slerp(nad.rotation,orient,przejecie);
-                    Ustaw(bark,lokiec,nad,Vector3.Lerp(nad.position,cel,przejecie)+gora*(K*.36f*przejecie*(1-przejecie)),bok*.66f-gora);
+                    Ustaw(bark,lokiec,nad,Vector3.Lerp(nad.position,cel,przejecie)+gora*(K*.46f*przejecie*(1-przejecie)),bok*.66f-gora);
                     nad.rotation=poza;
+                    pozaPrzyStole.Brzeg(przod,gora,przejecie,kot);
                 }
             }
             else {widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
@@ -217,21 +238,21 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             {
                 if(pije)
                 {
-                    float podnies=Przejscie(czas,0,.61f)*(1-Przejscie(czas,2.97f,3.42f));
-
                     var rot=lawka.rotation*Quaternion.Euler(-47*picie,0,0);
                     var start=zestaw.TransformPoint(szklanka);
                     var usta=glowa.TransformPoint(warga)-gora*(.004f*K);
                     var szczyt=usta-rot*(Vector3.up*wysokosc-Vector3.forward*.033f)*K;
                     var dno=Vector3.Lerp(start,szczyt,picie)+K*(gora*.19f-bok*.07f)*(4*picie*(1-picie));
-                    var chwytSzkla=dno+rot*(Vector3.up*(wysokosc*.51f)-Vector3.right*.036f)*K;
+                    var srodekSzkla=dno+rot*Vector3.up*(Mathf.Max(wysokosc*.51f,kot?.070f:.086f)*K);
+                    var chwytSzkla=srodekSzkla-rot*Vector3.right*(.036f*K);
                     var r=nadgarstki[0];
-                    var orient=Quaternion.FromToRotation(srodkowe[0].position-r.position,rot*Vector3.forward)*r.rotation;
+                    var orient=WarstwaPosilku.Szklanka(lewa,rot,picie);
                     var nad=chwytSzkla-(orient*Quaternion.Inverse(r.rotation))*(lewa.Srodek(.008f)-r.position);
                     var poza=Quaternion.Slerp(r.rotation,orient,podnies);
                     Ustaw(ramiona[0],przedramiona[0],r,Vector3.Lerp(r.position,nad,podnies)+gora*(K*.42f*podnies*(1-podnies)),-bok*.74f-gora);
                     r.rotation=poza;
                     kubek.SetPositionAndRotation(dno,rot);
+                    pozaPrzyStole.Palce(lewa,srodekSzkla,rot,Przejscie(podnies,.58f,1),true,kot);
                 }
                 else {kubek.localPosition=szklanka;kubek.localRotation=Quaternion.identity;}
             }

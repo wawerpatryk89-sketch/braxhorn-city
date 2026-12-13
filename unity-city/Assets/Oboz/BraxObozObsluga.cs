@@ -21,7 +21,50 @@ public sealed class BraxObozObsluga : MonoBehaviour
     float czas,faza,ramiona;
     Vector3 bazaMiednicy;
     public float Przejecie=>Wydaje?S(1.70f,2.14f,czas)*(1-S(2.96f,3.33f,czas)):0;
-    void Awake(){if(miednica)bazaMiednicy=miednica.localPosition;}
+    readonly Transform[] palce=new Transform[30];
+    void Awake()
+    {
+        if(miednica)bazaMiednicy=miednica.localPosition;
+        if(!model)return;
+        var szkielet=model.GetComponentsInChildren<Transform>(true);
+        for(int i=0;i<2;i++)for(int j=0;j<5;j++)for(int k=0;k<3;k++)
+        {
+            string n=(i==0?"Bip01 L Finger":"Bip01 R Finger")+j+(k==0?"":k.ToString());
+            palce[i*15+j*3+k]=System.Array.Find(szkielet,x=>x.name==n);
+        }
+    }
+    void ChwycBokTacy(int i,float znak,Vector3 brzeg,float sklon)
+    {
+        int start=i*15;
+        var bok=transform.right*znak;
+        var przod=transform.forward;
+        var kier=przod-bok*.37f-U*.205f;
+        var wskazujacy=palce[start+3];var maly=palce[start+12];
+        if(!wskazujacy||!maly)
+        {
+            BraxObozPosilek.Celuj(dlon[i],palec[i],Vector3.Lerp(palec[i].position-dlon[i].position,kier*(.088f*K),ramiona));
+            return;
+        }
+        var teraz=Quaternion.LookRotation(palec[i].position-dlon[i].position,wskazujacy.position-maly.position);
+        var zmiana=Quaternion.LookRotation(kier,U+bok*.22f)*Quaternion.Inverse(teraz);
+        dlon[i].rotation=Quaternion.Slerp(Quaternion.identity,zmiana,ramiona)*dlon[i].rotation;
+        for(int j=0;j<5;j++)
+        {
+            var punkt=j==0?bok*.202f+U*.043f-przod*(.025f+.042f*sklon):
+                bok*(.212f-.002f*j)+U*(.043f-.008f*j)+przod*(.051f-.012f*j-.046f*sklon);
+            for(int k=0;k<2;k++)
+            {
+                int n=start+j*3+k;
+                var a=palce[n];var b=palce[n+1];
+                if(!a||!b)continue;
+                var cel=brzeg+K*punkt-a.position;
+                if(k==0)cel+=(bok*.018f+U*.009f)*K;
+                if(cel.sqrMagnitude<1e-9f)continue;
+                var delta=Quaternion.FromToRotation(b.position-a.position,cel);
+                a.rotation=Quaternion.Slerp(Quaternion.identity,delta,ramiona)*a.rotation;
+            }
+        }
+    }
     Vector3 strona,cel,przod;
     public bool Wolna=>etap==Etap.Wolna;
     public bool Podano=>etap==Etap.Powrot || Wolna;
@@ -147,12 +190,10 @@ public sealed class BraxObozObsluga : MonoBehaviour
         for(int i=0;i<2;i++)
         {
             float bok=i==0?-1:1;
-            var nad=brzeg+K*(os*(.167f*bok)-transform.forward*(.079f+.071f*sklon)+U*.049f);
+            var nad=brzeg+K*(os*(.282f*bok)-transform.forward*(.093f+.046f*sklon)+U*.065f);
             var punktDlon=Vector3.Lerp(dlon[i].position,nad,ramiona);
-            var kier=Vector3.Lerp(palec[i].position-dlon[i].position,
-                (transform.forward-os*bok*.4f-U*.25f)*(.088f*K),ramiona);
             BraxObozPosilek.Ustaw(bark[i],lokiec[i],dlon[i],punktDlon,os*bok*.82f-U);
-            BraxObozPosilek.Celuj(dlon[i],palec[i],kier);
+            ChwycBokTacy(i,bok,brzeg,sklon);
         }
     }
 }

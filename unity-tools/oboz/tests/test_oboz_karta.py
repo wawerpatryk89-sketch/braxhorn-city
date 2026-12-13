@@ -98,8 +98,39 @@ class Karta(unittest.TestCase):
         self.assertIn('przod*.35f',source)
         self.assertIn('S(1.59f,2.16f,czas)',source)
         guest=(HERE.parents[1]/'unity-city/Assets/Oboz/BraxObozPosilek.cs').read_text()
-        self.assertIn('(-.018f,.029f,-.119f)',guest)
+        self.assertIn('(-.018f,kot?.041f:.050f,-.153f)',guest)
         self.assertIn('kawalek.gameObject.SetActive(jem && widoczny>',guest)
+
+    def test_lean_precedes_each_lift_and_releases(self):
+        def smooth(t,a,b):
+            x=max(0.,min(1.,(t-a)/(b-a)))
+            return x*x*(3.-2.*x)
+        for hz in (24,30,60,120):
+            for nyxa in (False,True):
+                for bite in range(3):
+                    poses=[]
+                    for i in range(math.ceil(7.65*hz)):
+                        sec=i/hz
+                        if int(sec/2.55)!=bite:continue
+                        t=sec%2.55
+                        hold=smooth(sec,0,.48)*(1-smooth(sec,7.36,7.65))
+                        lean=smooth(t,.02,.78)*(1-smooth(t,1.05,1.90))
+                        meet=smooth(t,1.09,1.44)*(1-smooth(t,1.73,2.12))
+                        forward=.108+hold*(.105+(.18 if nyxa else .225)*lean+.092*meet)
+                        poses.append((t,math.degrees(math.atan(forward))))
+                    peak=max(poses,key=lambda row:row[1])
+                    self.assertGreater(max(deg for sec,deg in poses if sec<.86),20.)
+                    self.assertGreater(peak[1]-poses[-1][1],8.)
+                    self.assertLess(peak[1],25.)
+                    self.assertLess(max(abs(a[1]-b[1]) for a,b in zip(poses,poses[1:])),2.1)
+        folder=HERE.parents[1]/'unity-city/Assets/Oboz'
+        meal=(folder/'BraxObozPosilek.cs').read_text()
+        self.assertIn('(.105f+(kot?.18f:.225f)*nabieranie+.092f*sklon)',meal)
+        self.assertIn('Przejscie(t,.02f,.78f)',meal)
+        self.assertLess(meal.index('pozaPrzyStole.Tulow('),meal.index('var ust=glowa.TransformPoint'))
+        self.assertEqual(meal.count('pozaPrzyStole.Cofnij();'),2)
+        for action in ('Taca','Widelec','Szklanka'):
+            self.assertIn('WarstwaPosilku.'+action+'(',meal)
 
     def test_all_drinks_fit_next_to_plate(self):
         for height,diameter in ((.106,.844),(.140,.616),(.155,.546),(.166,.498)):
