@@ -1,189 +1,176 @@
-name: Obóz — przyjazd autokaru, film Unity bez APK
-run-name: Film Obozu — 8 zawodników, kierowca i trener — ${{ inputs.expected_sha }}
+name: Obóz — plan zajęć w Play Mode
 
-# Dedicated manual recording on the isolated film branch.
-# Stage/verification/encoding helpers are new film-only files supplied by root.
-# No push trigger, workflow dispatch chaining, BuildPlayer, signing or publication.
 on:
   workflow_dispatch:
-    inputs:
-      expected_sha:
-        description: Dokładny 40-znakowy commit osobnej gałęzi filmowej
-        type: string
-        required: true
-
 permissions:
-  # The existing repository setup requires push scope to READ private draft assets.
-  # No step in this workflow writes a release, ref, APK or the game cache.
+  # GitHub only exposes draft releases to a token with push access.
+  # Reads prior checkpoints and keeps an encrypted cache scoped to this test branch.
   contents: write
-  actions: read
 
 concurrency:
-  group: oboz-arrival-film-${{ github.ref }}
+  group: oboz-camp-life-review
   cancel-in-progress: false
 
 jobs:
-  film:
-    if: github.event_name == 'workflow_dispatch'
+  camp-life:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 90
     env:
       GH_TOKEN: ${{ github.token }}
-      ARRIVAL_PROJECT: unity-camp-arrival-preview
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /AGENTS.md
-            /ZASADA-1-BUDOWA-I-WAGA.md
-            /.github/workflows/oboz-life-review.yml
-            /unity-camp-arrival-preview/
-            /unity-tools/oboz/
-            /unity-tools/arrival/
-            /unity-tools/arrival-film/
-            /unity-tools/validation/
-            /unity-city/Assets/Oboz/
-            /unity-city/Assets/Editor/Oboz/
-            /unity-city/Assets/Source/Prywatne/Oboz/environment/**/*.meta
-
-      - name: Sprawdź osobną gałąź i dokładny commit przed pobieraniem źródeł
-        env:
-          ARRIVAL_EXPECTED_SHA: ${{ inputs.expected_sha }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import os, re, subprocess
-          from pathlib import Path
-          expected = os.environ['ARRIVAL_EXPECTED_SHA']
-          assert re.fullmatch(r'[0-9a-f]{40}', expected), 'Expected full lowercase commit SHA'
-          assert os.environ['GITHUB_SHA'] == expected
-          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == expected
-          assert os.environ['GITHUB_REF'].startswith('refs/heads/preview/oboz-arrival-film-')
-          project = Path(os.environ['ARRIVAL_PROJECT'])
-          assert 'm_EditorVersion: 6000.0.58f2' in (project/'ProjectSettings/ProjectVersion.txt').read_text()
-          assert project.resolve().name == 'unity-camp-arrival-preview'
-          print('ARRIVAL_SCOPE_OK Unity 6000.0.58f2; film project only; no APK')
-          PY
-
-      - name: Oryginalne źródła Obozu — kontrola SHA, bez importowania gry
+      - name: Oryginalne źródła obozu z kontrolą SHA-256
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: python3 unity-tools/oboz/assets.py restore
-
-      - name: Tylko przypięte materiały otoczenia — bez obsługi kucharki
-        run: |
-          python3 - <<'PY'
-          import sys
-          sys.path.insert(0, 'unity-tools/oboz')
-          import public_materials
-          public_materials.main()
-          PY
-
-      - name: Oryginalny szyld, byk i wiata z istniejącej paczki właściciela
-        run: python3 unity-tools/oboz/owner_release_assets.py restore
-
-      - name: Jeden oryginalny autobus BRAXHORN BX 10006
+      - name: Zweryfikowane kandydaty spokojnego chodu, biegu i postoju
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/motion_candidates.py
+      - name: Zweryfikowane materiały obozu
+        run: python3 unity-tools/oboz/public_materials.py
+      - name: Oryginalny autobus osiedla — kopia do zatoki obozu
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: python3 unity-tools/oboz/shared_bus.py
-
-      - name: Blender 4.5.15 jak w udanym przebiegu Obozu — tylko przygotowanie animacji
+      - name: Te same zweryfikowane nagrania Pipera — bez ponownej generacji
+        run: python3 unity-tools/oboz/restore_dialogue.py
+      - name: Profil pamięci obozu
+        id: profile
+        run: python3 unity-tools/updates/unity_cache.py profile --zone oboz
+      - name: Przywróć zaszyfrowaną Library obozu
+        id: cache
+        continue-on-error: true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ${{ runner.temp }}/oboz-library.tar.zst.enc
+            ${{ runner.temp }}/oboz-library.tar.zst.enc.json
+          key: ${{ steps.profile.outputs.prefix }}${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.profile.outputs.prefix }}
+      - name: Odczytaj zgodną pamięć bazowej gałęzi obozu
+        if: ${{ steps.cache.outputs.cache-matched-key == '' }}
+        continue-on-error: true
         run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install --no-install-recommends -y xz-utils libgl1 libxi6 libxrender1 ffmpeg python3-numpy fonts-dejavu-core
-          ARRIVAL_BLENDER_ARCHIVE=blender-4.5.15-linux-x64.tar.xz
-          ARRIVAL_BLENDER_HASH=0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e
-          mkdir -p "$RUNNER_TEMP/arrival-blender"
-          cd "$RUNNER_TEMP/arrival-blender"
-          arrival_download() {
-            for arrival_host in \
-              https://download.blender.org/release/Blender4.5 \
-              https://mirrors.dotsrc.org/blender/blender-release/Blender4.5 \
-              https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.5; do
-              if curl --fail --location --silent --show-error --retry 2 --retry-all-errors \
-                --connect-timeout 30 --max-time "$2" --proto '=https' --proto-redir '=https' \
-                --output "$1" "$arrival_host/$1"; then return 0; fi
-            done
-            return 1
-          }
-          arrival_download blender-4.5.15.sha256 120
-          python3 - <<'PY'
-          import re
+          python3 - <<'PY_CACHE'
+          import os, sys
           from pathlib import Path
-          filename = 'blender-4.5.15-linux-x64.tar.xz'
-          hashes = [x.split()[0].lower() for x in Path('blender-4.5.15.sha256').read_text().splitlines()
-                    if len(x.split()) >= 2 and x.split()[-1].lstrip('*').split('/')[-1] == filename]
-          assert hashes == ['0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e']
-          PY
-          arrival_download "$ARRIVAL_BLENDER_ARCHIVE" 1200
-          printf '%s  %s\n' "$ARRIVAL_BLENDER_HASH" "$ARRIVAL_BLENDER_ARCHIVE" > arrival-blender.sha256
-          sha256sum --check arrival-blender.sha256
-          tar -xJf "$ARRIVAL_BLENDER_ARCHIVE"
-          test -x "$PWD/blender-4.5.15-linux-x64/blender"
-          printf 'ARRIVAL_BLENDER=%s\n' "$PWD/blender-4.5.15-linux-x64/blender" >> "$GITHUB_ENV"
-
-      - name: Obsada filmu — osiem oryginalnych postaci, osobny kierowca i trener
+          sys.path.insert(0,'unity-tools/updates')
+          from unity_cache import profile
+          from durable_cache import download, release_tag
+          expected=profile(Path('unity-city'),'oboz','6000.0.58f2')
+          tag=release_tag(expected,'refs/heads/gpt/oboz')
+          archive=Path(os.environ['RUNNER_TEMP'])/'oboz-library.tar.zst.enc'
+          if not download(os.environ['GITHUB_REPOSITORY'],tag,archive,expected):
+              tag=release_tag(expected,'refs/heads/codex/oboz-npc-life-20261104')
+              download(os.environ['GITHUB_REPOSITORY'],tag,archive,expected)
+          PY_CACHE
+      - name: Sprawdź i odszyfruj cache
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: |
-          python3 unity-tools/arrival/prepare_assets.py \
-            --repo . --project "$ARRIVAL_PROJECT" \
-            --cache "$RUNNER_TEMP/arrival-source-cache" --blender "$ARRIVAL_BLENDER"
-
-      - name: Przenieś tylko zweryfikowane źródła wejścia i autobusu do projektu filmu
-        run: python3 unity-tools/arrival-film/stage_environment.py
-
-      - name: Kontrola źródeł i zakresu przed właściwym renderem
-        run: python3 unity-tools/arrival-film/preflight.py
-
-      - name: Nagraj prawdziwe klatki Unity — maksymalnie 60 s, 24 fps, 1280 × 720
-        id: render
+          if [ -f "$RUNNER_TEMP/oboz-library.tar.zst.enc" ]; then
+            if ! python3 unity-tools/updates/unity_cache.py restore --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"; then
+              echo '::warning::Cache obozu odrzucony; nastąpi pełny import.'
+            fi
+          else
+            echo 'BRAXHORN_PAMIEC_LIBRARY oboz=nie — pierwsze uruchomienie lub brak kopii'
+          fi
+      - name: Przywróć trwałe sceny i GUID poprzedniego obozu
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous"
+          gh release download oboz-review-latest --repo "$GITHUB_REPOSITORY" --pattern release-identity.json --dir "$RUNNER_TEMP/previous"
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, 'unity-tools/oboz')
+          from assets import digest
+          previous=Path(os.environ['RUNNER_TEMP'])/'previous/release-identity.json'
+          if not previous.exists():
+              print('BRAXHORN_OBOZ_SCENA brak poprzedniego eksportu')
+              sys.exit(0)
+          data=json.loads(previous.read_text())
+          if not data.get('worldSha256'):
+              print('BRAXHORN_OBOZ_SCENA brak wcześniejszej kopii scen')
+              sys.exit(0)
+          tag=data['releaseTag']
+          if tag!='oboz-review-latest' and not re.fullmatch(r'oboz-review-[0-9]+',tag): raise ValueError('Invalid prior release tag')
+          folder=Path(os.environ['RUNNER_TEMP'])/'previous'
+          asset=data.get('worldAssetName','oboz-world.tar.gz.enc')
+          if not re.fullmatch(r'oboz-world(?:-[0-9]+-[0-9a-f]{7})?\.tar\.gz\.enc',asset): raise ValueError('Invalid world asset')
+          subprocess.run(['gh','release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],'--pattern',asset,'--dir',str(folder)],check=True)
+          path=folder/asset
+          if digest(path)!=data['worldSha256']: raise ValueError('World checksum mismatch')
+          subprocess.run(['python3','unity-tools/oboz/world.py','restore','--archive',str(path)],check=True)
+          PY
+      - name: Rzeczywista scena, trasy i rotacja NPC bez APK
+        id: unity
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          projectPath: unity-camp-arrival-preview
+          projectPath: unity-city
           unityVersion: 6000.0.58f2
-          targetPlatform: StandaloneLinux64
-          buildMethod: BraxhornArrivalCapture.Run
+          targetPlatform: Android
+          buildMethod: BraxObozCharacters.ReviewCampLife
           manualExit: true
           versioning: None
           allowDirtyBuild: true
           enableGpu: true
-          customParameters: -arrivalDuration 60 -arrivalFps 24 -arrivalWidth 1280 -arrivalHeight 720 -arrivalOutput ../arrival-render
-
-      - name: Udostępnij pliki renderu kolejnym krokom
-        if: always()
+      - name: Wynik ruchu, trafień, poleceń i pauzy
         run: |
-          if [ -d arrival-render ]; then sudo chown -R "$(id -u):$(id -g)" arrival-render; fi
-
-      - name: Dźwięk bramy i autokaru zsynchronizowany z filmem
-        run: /usr/bin/python3 unity-tools/arrival-film/soundtrack.py
-
-      - name: Złóż i sprawdź film MP4
-        run: python3 unity-tools/arrival-film/encodeFilm.py
-
-      - name: Film i raport — bez prywatnych źródeł, bez APK
+          python3 - <<'PY_REVIEW'
+          import json, os
+          from pathlib import Path
+          root=Path('build/CampLifeReview')
+          r=json.loads((root/'camp-life-review.json').read_text())
+          assert r['complete'] and r['playModeTested'] and not r['errors']
+          assert not r['phoneTested'] and not r['appearanceApproved']
+          assert r['commit']==os.environ['GITHUB_SHA'] and r['unity']=='6000.0.58f2'
+          assert r['rounds']>=3 and r['orders']==2
+          assert len(r['arenaRounds'])==3 and all(n>=1 for n in r['arenaRounds'])
+          assert r['playerSparringStarted'] and r['playerSparringEnded'] and r['routineSuspendedForPlayer']
+          assert len(r['playerSparringArenas'])==3 and all(r['playerSparringArenas'])
+          assert r['bagStrikesDuringPlayerSparring']>=3
+          assert r['bagStrikes']>=8 and r['sparringStrikes']>=6
+          assert r['spokenLines']>=2 and r['contactSounds']==r['sparringStrikes']
+          assert r['pauseDisplacement']<=.001 and r['pauseBagDegrees']<=.001
+          assert len(r['frames'])>=500 and len(list(root.glob('*.png')))>=100
+          print('Play Mode: trasy, rundy, trafienia, polecenia i pauza potwierdzone; wygląd wymaga oceny')
+          poses=json.loads((root/'final-pose-review.json').read_text())
+          assert poses['complete'] and len(poses['characters'])==7
+          assert all(len(c['cases'])==14 for c in poses['characters'])
+          PY_REVIEW
+      - name: Obrazy i pomiary — bez prywatnych źródeł i APK
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: braxhorn-oboz-arrival-film-${{ github.run_id }}
+          name: camp-life-${{ github.run_id }}
           path: |
-            arrival-render/*.mp4
-            arrival-render/*.json
-            arrival-render/contact-sheet*.jpg
-            arrival-render/*error*.txt
+            build/CampLifeReview/*.json
+            build/CampLifeReview/*.png
           if-no-files-found: warn
           retention-days: 14
-
-      - name: Zachowaj klatki po błędzie kodowania, żeby nie powtarzać renderu Unity
-        if: ${{ failure() && steps.render.outcome == 'success' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - name: Zachowaj zaszyfrowaną pamięć importu próby
+        id: save_cache
+        if: ${{ !cancelled() && steps.unity.outcome != 'skipped' && steps.unity.outcome != '' }}
+        continue-on-error: true
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/updates/unity_cache.py pack --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: ${{ !cancelled() && steps.save_cache.outputs.saved == 'true' }}
+        continue-on-error: true
         with:
-          name: braxhorn-oboz-arrival-frames-${{ github.run_id }}
-          path: arrival-render/frames/
-          if-no-files-found: warn
-          retention-days: 7
+          path: |
+            ${{ runner.temp }}/oboz-library.tar.zst.enc
+            ${{ runner.temp }}/oboz-library.tar.zst.enc.json
+          key: ${{ steps.profile.outputs.prefix }}${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Trwała zaszyfrowana pamięć tej gałęzi testowej
+        if: ${{ !cancelled() && steps.save_cache.outputs.saved == 'true' }}
+        continue-on-error: true
+        run: python3 unity-tools/updates/durable_cache.py upload --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"

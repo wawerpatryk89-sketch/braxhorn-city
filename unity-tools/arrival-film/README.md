@@ -9,7 +9,7 @@ The owner explicitly requested a separate film without APK.
 ## Isolation
 
 This branch adds `unity-camp-arrival-preview` and film-only preparation tools.
-Only this branch's manual `oboz-life-review.yml` is changed. It runs a custom
+Only this branch's manual `postacie-proba.yml` is changed. It runs a custom
 Unity Editor recording method, never Android, BuildPlayer or release publishing.
 Original camp, R1, Champions, build request files and game workflows are untouched.
 The film is based on successful Obóz #72 source b9aa8002135c9c5479e181bf0f2bf058ed7df1db.

@@ -182,7 +182,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=ROOT)
     parser.add_argument("--project", default="unity-camp-arrival-preview")
-    parser.add_argument("--workflow", type=Path, default=Path(".github/workflows/oboz-life-review.yml"))
+    parser.add_argument("--workflow", type=Path, default=Path(".github/workflows/postacie-proba.yml"))
     parser.add_argument("--source-only", action="store_true")
     args = parser.parse_args()
     repo = args.repo.resolve()
