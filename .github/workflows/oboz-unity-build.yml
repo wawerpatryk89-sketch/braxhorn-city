@@ -257,6 +257,24 @@ jobs:
       - name: OBÓZ nowe części 30.11 — tekstury Poly Haven z palety (areny, zadania, płot byka)
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/nowe/pobierz_do_unity.py
+      - name: Pobierz dwie istniejące zaszyfrowane paczki sprzętu z dokładnego SHA R1
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3517bfa41c3519b03c8b1cabd9ae837d3ba0a3c0
+          path: .oboz-shop-source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-city/Prywatne/braxhorn-sklep-sprzet-01/
+            /unity-city/Prywatne/braxhorn-sklep-boks-02/
+            /unity-tools/wideo/install_braxhorn_wideo.py
+      - name: Przywróć oryginalną skakankę i gruszkę — tylko dwa modele z mapami PBR
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/camp_shop_models.py --source .oboz-shop-source
       - name: Kontrola prawdziwych modeli GLB, FBX i PBR przed Unity — bez APK
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: |
@@ -836,6 +854,22 @@ jobs:
           python3 unity-tools/oboz/shared_bus.py
           python3 unity-tools/oboz/restore_dialogue.py
           python3 unity-tools/oboz/owner_geometry_preflight.py
+      - name: Pobierz dwie istniejące zaszyfrowane paczki sprzętu z dokładnego SHA R1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3517bfa41c3519b03c8b1cabd9ae837d3ba0a3c0
+          path: .oboz-shop-source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-city/Prywatne/braxhorn-sklep-sprzet-01/
+            /unity-city/Prywatne/braxhorn-sklep-boks-02/
+            /unity-tools/wideo/install_braxhorn_wideo.py
+      - name: Przywróć oryginalną skakankę i gruszkę — tylko dwa modele z mapami PBR
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/camp_shop_models.py --source .oboz-shop-source
       - name: Wskazane sosny i małe drzewa — autorskie LOD, bez LOD0 i APK
         continue-on-error: true
         run: |
@@ -1031,6 +1065,24 @@ jobs:
           python3 unity-tools/oboz/public_materials.py
           python3 unity-tools/oboz/shared_bus.py
           python3 unity-tools/oboz/restore_dialogue.py
+      - name: Pobierz dwie istniejące zaszyfrowane paczki sprzętu z dokładnego SHA R1
+        if: inputs.content_action == 'export-candidate'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3517bfa41c3519b03c8b1cabd9ae837d3ba0a3c0
+          path: .oboz-shop-source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-city/Prywatne/braxhorn-sklep-sprzet-01/
+            /unity-city/Prywatne/braxhorn-sklep-boks-02/
+            /unity-tools/wideo/install_braxhorn_wideo.py
+      - name: Przywróć oryginalną skakankę i gruszkę — tylko dwa modele z mapami PBR
+        if: inputs.content_action == 'export-candidate'
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: python3 unity-tools/oboz/camp_shop_models.py --source .oboz-shop-source
       - name: Przywroc animacje casual i Moniki (wymagane dla wszystkich 7 postaci)
         if: inputs.content_action == 'export-candidate'
         env:

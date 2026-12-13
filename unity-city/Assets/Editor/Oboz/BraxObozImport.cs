@@ -60,6 +60,26 @@ public sealed class BraxObozImport : AssetPostprocessor
     }
     void ApplyCampTextureSettings()
     {
+        // Only the two existing shop packs restored for the camp task yard.
+        // glTF reads ordinary XYZ normal and metallic/roughness data maps;
+        // the shared private importer must not turn them into Unity normals
+        // or treat the _mr map as sRGB. Original files remain unchanged.
+        if (assetPath.StartsWith("Assets/Source/Prywatne/Miasto/sklep_sprzet_01/_tekstury/", StringComparison.Ordinal) ||
+            assetPath.StartsWith("Assets/Source/Prywatne/Miasto/silownia_boks_02/_tekstury/", StringComparison.Ordinal))
+        {
+            if (!(assetImporter is TextureImporter shopMap)) return;
+            shopMap.textureShape=TextureImporterShape.Texture2D;
+            shopMap.textureType=TextureImporterType.Default;
+            shopMap.sRGBTexture=System.IO.Path.GetFileNameWithoutExtension(assetPath).EndsWith("_kolor", StringComparison.Ordinal);
+            shopMap.maxTextureSize=2048;shopMap.mipmapEnabled=true;shopMap.isReadable=false;
+            shopMap.textureCompression=TextureImporterCompression.CompressedHQ;
+            shopMap.filterMode=UnityEngine.FilterMode.Trilinear;shopMap.anisoLevel=4;
+            var androidShop=shopMap.GetPlatformTextureSettings("Android");
+            androidShop.name="Android";androidShop.overridden=true;androidShop.maxTextureSize=2048;
+            androidShop.format=TextureImporterFormat.ASTC_4x4;androidShop.compressionQuality=90;
+            shopMap.SetPlatformTextureSettings(androidShop);
+            return;
+        }
         // Generated, verified pilot PBR packs are linear data textures; never
         // run the private GLB/character importer over these new outputs.
         if (assetPath.StartsWith("Assets/PlayableGenerated/Oboz/PackedPbr/", StringComparison.Ordinal))

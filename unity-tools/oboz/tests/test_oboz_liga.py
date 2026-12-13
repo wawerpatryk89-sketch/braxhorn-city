@@ -55,8 +55,12 @@ class League(unittest.TestCase):
     def test_staff_separate(self):
         security = module('camp_security')
         actors = (ASSETS/'Editor/Oboz/BraxObozActors.cs').read_text()
+        pbr = (ASSETS/'Editor/Oboz/BraxObozPbrPack.cs').read_text()
+        registered = set(re.findall(r'case "([a-z0-9_]+)":',
+                                   pbr.split('public static Texture2D CharacterMR')[0]))
         for key in security.STAFF:
             self.assertIn('ochrona_'+key,actors)
+            self.assertIn('ochrona_'+key,registered)
             self.assertNotIn(key,src('BraxLigaTabela'))
         with self.assertRaises(ValueError):
             security.unpack(b'incomplete', next(iter(security.STAFF.values()))[2])
@@ -81,3 +85,30 @@ class League(unittest.TestCase):
             security.stage(Path(tmp),'unit',files,idle)
             self.assertEqual((Path(tmp)/'animations/ochrona_unit/Idle.fbx').read_bytes(),idle)
             self.assertEqual(len(set(x.read_text() for x in Path(tmp).rglob('*.meta'))),6)
+
+    def test_unity_metallic_smoothness_keeps_original_channels(self):
+        from PIL import Image
+        security = module('camp_security')
+        for mode in ('RGBA', 'RGB'):
+            with self.subTest(mode=mode):
+                texture = Image.new('RGBA',(3,1))
+                texture.putdata([(17,90,170,0),(37,100,180,192),(255,110,190,255)])
+                if mode == 'RGB':
+                    texture = texture.convert(mode)
+                tex, pack = BytesIO(), BytesIO()
+                texture.save(tex,'PNG')
+                with ZipFile(pack,'w') as z:
+                    z.writestr('model.fbx',b'Geometry Vertices mixamorig')
+                    for role in ('Color','Normal','MetalSmooth'):
+                        z.writestr(role+'.png',tex.getvalue())
+                data = pack.getvalue()
+                if mode == 'RGB':
+                    with self.assertRaisesRegex(ValueError,'roughness missing channel A'):
+                        security.unpack(data,sha256(data).hexdigest())
+                    continue
+                files, _ = security.unpack(data,sha256(data).hexdigest())
+                self.assertEqual(files['basecolor.png'],tex.getvalue())
+                self.assertEqual(files['model.fbx'],b'Geometry Vertices mixamorig')
+                for role, expected in [('metallic',[17,37,255]),('roughness',[255,63,0])]:
+                    with Image.open(BytesIO(files[role+'.png'])) as img:
+                        self.assertEqual([img.getpixel((x,0)) for x in range(3)],expected)

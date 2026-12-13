@@ -19,6 +19,8 @@ public static class BraxObozPbrPack
             case "monika": case "vorn": case "zyro": case "rakk":
             case "kade": case "gorr": case "mis":
             case "trener":   // 2.12.2026: trener z paczki właściciela — bez paczki MR, zostają jego dwie oryginalne mapy
+            case "ochrona_56f0f236": case "ochrona_1c96d333":
+                // Owner-supplied staff use their original maps when no verified pack exists.
                 return "Assets/PlayableGenerated/Oboz/PackedPbr/" + id + "-MR.png";
             default:
                 throw new ArgumentOutOfRangeException(nameof(id), "Unknown camp character");

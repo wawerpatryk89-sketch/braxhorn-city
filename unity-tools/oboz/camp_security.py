@@ -26,6 +26,8 @@ def maps(name, raw, out):
         role = 'normal'
     elif any(x in key for x in ('metallicroughness', 'ormmap')) or key.endswith(('orm', 'arm', 'rm')):
         role = 'orm'
+    elif any(x in key for x in ('metallicsmoothness', 'metalsmooth')):
+        role = 'metallicsmoothness'
     elif 'rough' in key:
         role = 'roughness'
     elif 'metal' in key:
@@ -65,21 +67,33 @@ def unpack(data, digest):
             if names:
                 maps(names[-1].decode(), model[pos:end+8], textures)
             pos = model.find(PNG, end+8)
-    from PIL import Image
+    from PIL import Image, ImageOps
     files = {'model.fbx': model}
     for role in ('basecolor', 'normal', 'roughness', 'metallic'):
         channel = None
+        invert = False
         raw = textures.get(role)
         if not raw and role in ('metallic', 'roughness'):
             raw = textures.get('orm')
-            channel = 'G' if role == 'roughness' else 'B'
+            if raw:
+                channel = 'G' if role == 'roughness' else 'B'
+            else:
+                # The owner's v3 guard stores metallic in R and smoothness
+                # in A. Recover roughness exactly; do not invent a flat map.
+                raw = textures.get('metallicsmoothness')
+                channel = 'A' if role == 'roughness' else 'R'
+                invert = role == 'roughness'
         if not raw:
             raise ValueError('PBR / '+role)
         with Image.open(BytesIO(raw)) as image:
             image.load()
+            if channel and channel not in image.getbands():
+                raise ValueError('PBR / '+role+' missing channel '+channel)
             if channel or image.format != 'PNG':
                 buf = BytesIO()
                 source = image.getchannel(channel) if channel else image
+                if invert:
+                    source = ImageOps.invert(source)
                 source.save(buf, 'PNG')
                 raw = buf.getvalue()
             files[role+'.png'] = raw

@@ -13,8 +13,24 @@ public static class BraxObozKuchnia
         string part=head?"head":"body",suffix=head?"_a":"";
         Texture2D Map(string name)
         {
-            var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(Chef+"Textures/f110_"+part+"_"+name+suffix+".png");
-            if(!tex)throw new InvalidOperationException("Chef · brak mapy "+part+" "+name);
+            string path=Chef+"Textures/f110_"+part+"_"+name+suffix+".png";
+            // The pinned source was downloaded and imported in #71, but its
+            // restored artifact was not available as Texture2D. Repair the
+            // importer before loading; never substitute or resize the pixels.
+            var importer=AssetImporter.GetAtPath(path) as TextureImporter;
+            if(!importer)throw new InvalidOperationException("Chef · brak importera mapy: "+path);
+            bool normal=name=="normal";
+            var type=normal?TextureImporterType.NormalMap:TextureImporterType.Default;
+            bool changed=importer.textureShape!=TextureImporterShape.Texture2D ||
+                importer.textureType!=type || importer.sRGBTexture==normal;
+            importer.textureShape=TextureImporterShape.Texture2D;
+            importer.textureType=type;importer.sRGBTexture=!normal;
+            if(changed)importer.SaveAndReimport();
+            AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
+            var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if(!tex)throw new InvalidOperationException("Chef · nie zaimportowano mapy jako Texture2D: "+
+                path+"; shape="+importer.textureShape+"; mainAsset="+
+                AssetDatabase.LoadMainAssetAtPath(path)?.GetType().FullName);
             return tex;
         }
         var mat=BraxObozMaterials.Plain("chef-"+part,Color.white,.27f);
