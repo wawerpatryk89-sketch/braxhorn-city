@@ -107,7 +107,7 @@ class PlayerIsArenaBrax(unittest.TestCase):
 class FightWithNyxa(unittest.TestCase):
     def test_match_uses_camp_3d_contact(self):
         w = load(OBOZ / "BraxObozWalka.cs")
-        for token in ("Physics.CapsuleCast", "new BraxPojedynek3D(", "duel.Step(dt/steps)", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing()", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
+        for token in ("Physics.CapsuleCast", "new BraxPojedynek3D(", "duel.Step(dt/steps)", "BraxObozPlan.Turniej(", "BraxObozPlan.Sparing(winner,dzienMeczu,numerSparingu,playerWins,opponentWins)", "liga.GotowiDoSparingu", "BraxObozPlan.Nyxa(", "BraxStatystyki.Sparing("):
             self.assertIn(token,w)
         for token in ("new ArenaMatch(", "mecz.Presentation(", "ApplyMovingGait(", "ApplyClinchContact(", "ObozArenaWidok."):
             self.assertNotIn(token,w)
@@ -150,7 +150,10 @@ class CampPlan(unittest.TestCase):
     def test_seven_days_and_tournament(self):
         p = load(OBOZ / "BraxObozPlan.cs")
         self.assertIn("DniObozu = 7, DzienTurnieju = 6", p)
-        self.assertIn("public static bool DzienSparingu => !DzienTurniejowy && D.dzien % 2 == 0;", p)
+        self.assertIn("public static bool DzienSparingu => !DzienTurniejowy;", p)
+        self.assertIn("BraxLigaTabela.CelSparingow(Dzien)", p)
+        self.assertIn("ZadaniaDniaWykonane", p)
+        self.assertIn("WerdyktyCzekaja", p)
         self.assertIn("ZdrowieNaTurniej => Mathf.Round(60f + 40f * Forma)", p)
         for t in ("MetryBiegu = 400f", "WorekTrafien = 30", "NyxaTrafien = 15", "Stanowisk = 2"):
             self.assertIn(t, p)
@@ -179,9 +182,12 @@ class TouchWorksOnPhone(unittest.TestCase):
 class DeliveryAndBuild(unittest.TestCase):
     def test_fighter_package_script(self):
         s = load(ROOT / "unity-tools/oboz/arena_fighters.py")
-        self.assertIn('FIGHTERS = {"BRAX": 194, "NYXA": 171}', s)
+        self.assertIn('ARENA_FIGHTERS = {"BRAX": 194, "NYXA": 171', s)
+        self.assertIn('"BOKSER": 57, "PITBULL": 47, "DEMON": 160', s)
         self.assertIn("TARBALL_SHA256 = \"dbd956f4e4de9d5b50980c2e0988f80e0fe8157da2f041f000ae1608f61b629c\"", s)
-        self.assertEqual(len(re.findall(r'"(BRAX|NYXA)/[^"]+": "[0-9a-f]{64}"', s)), 12)
+        self.assertEqual(len(re.findall(r'"(BRAX|NYXA)/[^"]+": "[0-9a-f]{64}"', s)), 10)
+        self.assertIn('"BRAX": "0af6b8ac36321d2130ae0dd1649b335ed2e20e68ce4c4d15387a88c10ae5896a"', s)
+        self.assertIn('"NYXA": "674d89454da316a86c1bc3ceb9f41a911ad6186c407cd95a4a8f43f6b169eb19"', s)
         self.assertNotIn("config.bytes",s.split("FILES =",1)[1].split("def sha",1)[0])
         self.assertNotIn("gait-layers.json",s.split("FILES =",1)[1].split("def sha",1)[0])
         self.assertIn('RELEASE_TAG = "oboz-review-latest"', s)

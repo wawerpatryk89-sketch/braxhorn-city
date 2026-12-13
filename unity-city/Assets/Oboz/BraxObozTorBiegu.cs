@@ -54,42 +54,86 @@ public sealed class BraxObozProbaBiegowa
 {
     public sealed class Biegacz
     {
+        public readonly int Uczestnik;
         public double Metry, Predkosc, Rezerwa=1, Meta=-1, Reakcja=-1;
-        public bool Wyczerpany;
+        public bool Wyczerpany,WynikZapisany;
+        public int Forma=90;
+        public Biegacz(int uczestnik=-1){Uczestnik=uczestnik;}
     }
-    public readonly Biegacz Gracz=new Biegacz(), Rywal=new Biegacz();
+    public readonly Biegacz[] Starterzy;
+    public Biegacz Gracz=>Starterzy[0];
+    public Biegacz Rywal=>Starterzy[1];
     public readonly BraxObozTorBiegu Tor;
     public double Czas {get;private set;}
     public bool Falstart {get;private set;}
-    public bool Koniec=>Gracz.Meta>=0 && Rywal.Meta>=0;
+    public bool Naprzemiennie=>!Tor.Sprint;
+    public int PoprawneKroki=>rytm.Kroki;
+    public int NastepnaStrona=>rytm.NastepnaStrona;
+    public bool Koniec
+    {
+        get {foreach(var b in Starterzy)if(b.Meta<0)return false;return true;}
+    }
     public bool Limit=>Czas>(Tor.Sprint?50:210) && !Koniec;
-    public const double Krok=1.0/120;
+    public const double Krok=1.0/120, MinimalnyOdstep=BraxObozRytmKrokow.MinimalnyOdstep;
     double reszta;
-    public int FormaRywala=90;
+    readonly BraxObozRytmKrokow rytm=new BraxObozRytmKrokow();
+    public int FormaRywala {get=>Rywal.Forma;set=>Rywal.Forma=value;}
+    public double RytmNaSekunde=>rytm.Tempo(Czas);
     public static double WynikAI(BraxObozTorBiegu tor,int forma)
     {
         var p=new BraxObozProbaBiegowa(tor,3){FormaRywala=forma};
         while(p.Rywal.Meta<0 && !p.Limit)p.Aktualizuj(.25,0);
         return p.Rywal.Meta;
     }
-    public BraxObozProbaBiegowa(BraxObozTorBiegu tor,double oczekiwanie)
-    {Tor=tor;Czas=-Math.Max(2.5,oczekiwanie);}
+    public BraxObozProbaBiegowa(BraxObozTorBiegu tor,double oczekiwanie,int[] uczestnicy=null)
+    {
+        Tor=tor??throw new ArgumentNullException(nameof(tor));
+        int count=uczestnicy==null?(tor.Sprint?2:BraxObozTorBiegu.Pasy):uczestnicy.Length;
+        if(count<2||count>BraxObozTorBiegu.Pasy)throw new ArgumentException("Liczba starterów musi odpowiadać istniejącym pasom");
+        Starterzy=new Biegacz[count];
+        for(int i=0;i<count;i++)
+        {
+            if(uczestnicy!=null)
+                for(int j=0;j<i;j++)if(uczestnicy[j]==uczestnicy[i])throw new ArgumentException("Powtórzony starter");
+            Starterzy[i]=new Biegacz(uczestnicy==null?-1:uczestnicy[i]);
+        }
+        Czas=-Math.Max(2.5,oczekiwanie);
+    }
+    // Called only on a fresh press/release click or KeyDown, never while held.
+    // Repeating one side does not refresh cadence or change the required side.
+    public bool Impuls(int strona)
+    {
+        if(!Naprzemiennie||strona<0||strona>1||Gracz.Meta>=0||Koniec||Limit)return false;
+        if(Czas< -1e-8)
+        {
+            if(Czas>=-1.25)Falstart=true;
+            return false;
+        }
+        if(Czas<(Falstart?.65:0)-1e-8)return false;
+        return rytm.Nacisnij(strona,Czas);
+    }
+    public void WyzerujRytm()=>rytm.WyczyscRytm();
     public void Aktualizuj(double dt,double wychylenie)
     {
         if(!(dt>0)||double.IsNaN(wychylenie)||Koniec||Limit)return;
         reszta+=Math.Min(.25,dt);
-        double gaz=Math.Max(0,Math.Min(1,(wychylenie-.10)/.90));
+        double joystick=Math.Max(0,Math.Min(1,(wychylenie-.10)/.90));
         while(reszta+1e-10>=Krok && !Koniec && !Limit)
         {
             reszta-=Krok;
-            if(Czas>=-1.25 && Czas< -1e-8 && gaz>.18)Falstart=true;
+            if(!Naprzemiennie&&Czas>=-1.25&&Czas< -1e-8&&joystick>.18)Falstart=true;
             if(Czas>=-1e-8)
             {
-                Biegnij(Gracz,Czas<(Falstart ? .65:0)-1e-8?0:gaz);
-                double zostalo=Tor.Dystans-Rywal.Metry;
-                double tempo=Tor.Sprint ? .98:(zostalo<79 ? .99:Rywal.Metry<26 ? .89:.759+.023*Math.Sin(Czas*.31));
-                double roznica=(FormaRywala-90)*.003;
-                Biegnij(Rywal,Czas<.245-roznica?0:Math.Min(1,tempo+roznica));
+                double rytm=RytmNaSekunde;
+                double gaz=Naprzemiennie?(rytm>0?Math.Min(1,.18+.18*rytm):0):joystick;
+                Biegnij(Gracz,Czas<(Falstart?.65:0)-1e-8?0:gaz);
+                for(int i=1;i<Starterzy.Length;i++)
+                {
+                    var rywal=Starterzy[i];double zostalo=Tor.Dystans-rywal.Metry;
+                    double tempo=Tor.Sprint?.98:zostalo<79?.97:.82+.017*Math.Sin(Czas*.31+i*.7);
+                    double roznica=(rywal.Forma-90)*.003;
+                    Biegnij(rywal,Czas<.245-roznica+(i-1)*.018?0:Math.Min(1,tempo+roznica));
+                }
             }
             Czas+=Krok;
         }
@@ -97,19 +141,22 @@ public sealed class BraxObozProbaBiegowa
     void Biegnij(Biegacz b,double gaz)
     {
         if(b.Meta>=0)return;
-        if(gaz>.02 && b.Reakcja<0)b.Reakcja=Math.Max(0,Czas);
-        // A full sprint is sustainable on the straight. The oval rewards
-        // steady running, recovery and saving a final acceleration.
-        double koszt=Math.Max(0,gaz-.8)*.29;
-        double odpoczynek=Math.Max(0,.78-gaz)*.15;
-        b.Rezerwa=Math.Max(0,Math.Min(1,b.Rezerwa+(odpoczynek-koszt)*Krok));
-        if(b.Rezerwa<=0)b.Wyczerpany=true;
-        if(b.Rezerwa>=.18)b.Wyczerpany=false;
-        double cel=6.4*Math.Min(gaz,b.Wyczerpany ? .57:1);
+        if(gaz>.02&&b.Reakcja<0)b.Reakcja=Math.Max(0,Czas);
+        if(Tor.Sprint)
+        {
+            double koszt=Math.Max(0,gaz-.8)*.29;
+            double odpoczynek=Math.Max(0,.78-gaz)*.15;
+            b.Rezerwa=Math.Max(0,Math.Min(1,b.Rezerwa+(odpoczynek-koszt)*Krok));
+            if(b.Rezerwa<=0)b.Wyczerpany=true;
+            if(b.Rezerwa>=.18)b.Wyczerpany=false;
+        }
+        // The oval is a cadence task. Faster correct alternation always raises
+        // target speed; no hidden 82% throttle or exhaustion penalty reverses it.
+        double cel=6.4*Math.Min(gaz,b.Wyczerpany?.57:1);
         double stara=b.Predkosc;
         b.Predkosc+=Math.Max(-7.2*Krok,Math.Min(cel-stara,5.4*Krok));
         double ds=(b.Predkosc+stara)*.5*Krok;
-        if(b.Metry+ds>=Tor.Dystans && ds>0)
+        if(b.Metry+ds>=Tor.Dystans&&ds>0)
         {
             b.Meta=Czas+Krok*(Tor.Dystans-b.Metry)/ds;
             b.Metry=Tor.Dystans;b.Predkosc=0;

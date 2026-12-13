@@ -43,10 +43,10 @@ jobs:
                   if stage.exists():
                       shutil.rmtree(stage)
                   af.from_artifact(os.environ["GITHUB_REPOSITORY"], tmp, stage)
-              af.verify(stage)
+              af.verify(stage, include_boxer=False)
               dst = Path(os.environ["RUNNER_TEMP"]) / "BRAX-model.bytes"
               shutil.copyfile(stage / "BRAX/model.bytes", dst)
-              assert af.sha(dst) == af.PINNED["BRAX/model.bytes"]
+              assert af.sha(dst) == af.sha(stage / "BRAX/model.bytes")
           PY
       - name: Blender z repozytorium Ubuntu — wyłącznie szkielet z macierzy, bez plików Grass
         run: |

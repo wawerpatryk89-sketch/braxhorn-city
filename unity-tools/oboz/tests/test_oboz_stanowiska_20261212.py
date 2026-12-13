@@ -119,25 +119,20 @@ class TrainingStations(unittest.TestCase):
         self.assertAlmostEqual(radius, number(r"\?\.024f:([.0-9]+)f", read("ObozProfilLiny")))
         self.assertTrue(.100 <= math.tau * radius <= .125)
 
-    def test_belt_speed_changes_are_independent_of_the_thumb(self):
+    def test_belt_speed_changes_are_independent_of_the_step_rhythm(self):
         belt = read("ObozBieznia")
         tick = belt.split("void Tick(", 1)[1].split("void UpdateMonitor(", 1)[0]
-        self.assertLess(tick.index("if(czekaNaJoystick)"), tick.index("stageRemaining-=step"))
+        self.assertLess(tick.index("if(czekaNaKrok)"), tick.index("stageRemaining-=step"))
         self.assertIn("MoveTowards(beltSpeed,targetBeltSpeed,", tick)
         self.assertIn("MoveTowards(runnerSpeed,runnerTarget,", tick)
-        tolerance = number(r"PaceTolerance=([.\d]+)f", belt)
-        accel = number(r"BeltAcceleration=([.\d]+)f", belt)
+        self.assertIn("BraxObozRytmKrokow.PredkoscBiezni",tick)
+        self.assertNotIn("joy.y",tick)
         steps = number(r"CeilToInt\(dt/([.\d]+)f", tick)
-        # One tick of delay plus rounding to the closest mobile joystick value.
         for fps in (15, 24, 30, 45, 60, 90, 120):
             dt = 1.0 / fps
             self.assertLessEqual(dt/math.ceil(dt/steps), steps)
-            for top in (2.5, 4.2, 5.2):
-                for i in range(101):
-                    speed = i*top/100
-                    joy = round((.08+.92*speed/top)*50)/50
-                    output = max(0, (joy-.08)/.92)*top
-                    self.assertLess(abs(output-speed)+accel*dt, tolerance)
+        # Cadence/inverse-speed and slow-step timing are executed against the
+        # production C# helper by RaceRegression, not a copied joystick formula.
         self.assertIn("if(InTempo)position=Mathf.MoveTowards(position,0f", tick)
         self.assertIn("display.Numbers", belt)
 

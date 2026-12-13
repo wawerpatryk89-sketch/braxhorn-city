@@ -8,15 +8,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Scena obozu z obsadą. OD 1.12.2026 (właściciel 19:01–19:11: „możesz wszystkich wypierdolić, masz stawić Braxa
-// i jeszcze jednego przeciwnika, z którym będę trenował sobie i robił sparingi”; „Brax ma być ten z areny”; wybór: Nyxa):
-//  • GRACZ = BRAX z gry Arena (FighterDefinition z eksportu v271, BraxObozZawodnik + BraxGymPlayer bez klipów Animation),
-//  • NYXA z gry Arena — partnerka do treningu, sparingów i turnieju (BraxObozNyxa, BraxObozWalka),
-//  • bez Moniki i bez sześciu NPC (ich źródła zostają nietknięte w prywatnych paczkach — nic nie jest kasowane),
-//  • miejsca walki: Ring 1, Ring 2, Oktagon, Arena 2 (ring w hali) i Arena 3 (leśna); turniejowa — Arena 2,
-//  • plan obozu 7 dni z turniejem (BraxObozPlan + BraxObozPlanHud), sterowanie walką obozową (BraxObozPrzyciski).
-// OD 2.12.2026 (właściciel 01:08, 01:43): TRENER z paczki właściciela — wydaje polecenia (worki / tarcze / sparing),
-//  sprawdza, poprawia i ocenia (BraxObozTrener, BraxObozTrenerBudowa). Nie jest „starym NPC” (BraxObozNpc).
+// Eight League participants share the daily briefing and station controllers.
+// Their own native clips are checked before the scene can be saved. The two
+// original actors remain the calibrated input/contact rigs for station play.
 public static class BraxObozActors
 {
     public const string ScenePath = "Assets/PlayableGenerated/Oboz/BraxhornObozReview.unity";
@@ -25,7 +19,7 @@ public static class BraxObozActors
     static readonly Vector3 Arena2 = new Vector3(44f, 0f, -74f), Arena3 = new Vector3(-54f, 0f, 5f);
     public static string ArenaTurniejowa = "ARENA 2 · HALA";
 
-    [MenuItem("BRAXHORN/Obóz/Połącz zabudowę z Braxem i Nyxą z Areny (podgląd, bez APK)")]
+    [MenuItem("BRAXHORN/Obóz/Połącz zabudowę z Ligą i trenerem (podgląd, bez APK)")]
     public static void Assemble()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Zakończ Play Mode");
@@ -105,7 +99,8 @@ public static class BraxObozActors
             for(int i=0;i<ids.Length;i++)
             {
                 var def=ObozArenaImport.Definicja(ids[i]);
-                if(!def||!def.complete||!def.prefab||new[]{"CAMP_REST","CAMP_GUARD","CAMP_RUN","CAMP_WALK"}.Any(clip=>!def.FindAction(clip)?.clip))
+                if(!def||!def.complete||!def.prefab||new[]{"CAMP_REST","CAMP_GUARD","CAMP_RUN","CAMP_WALK"}
+                    .Concat(BraxObozRuchLigi.Cwiczenia).Any(clip=>!def.FindAction(clip)?.clip))
                     throw new InvalidOperationException("Liga · niepełna postać "+ids[i]);
                 liga.dane[i]=def;
                 // No extra player, camera, colliders or input listeners for the reserve.
@@ -133,9 +128,10 @@ public static class BraxObozActors
             var przyciski = hud.gameObject.AddComponent<BraxObozPrzyciski>();
             przyciski.zawodnik = zawodnik; przyciski.walka = walka; przyciski.gracz = player; przyciski.plan = planHud; przyciski.worki = info.bags;
 
-            // ---------------- TRENER (właściciel 2.12.2026) — dodatek: brak paczki albo błąd budowy nie zatrzymuje obozu ----------------
-            try { BraxObozTrenerBudowa.Postaw(info, player, walka, K); }
-            catch (Exception e) { BraxBuildQuality.Warn("OBOZ_TRENER_POMINIETY " + e.Message); }
+            // The daily camp now starts with this coach's complete briefing.
+            BraxObozTrenerBudowa.Postaw(info, player, walka, K);
+            if(!info.GetComponentInChildren<BraxObozTrener>(true))
+                throw new InvalidOperationException("OBÓZ · brak trenera do obowiązkowej odprawy");
             Ochrona(info.transform,"ochrona_56f0f236",-1);
             Ochrona(info.transform,"ochrona_1c96d333",1);
             BraxObozGlosyBudowa.Podepnij(info.gameObject);   // głosy kwestii (2.12.2026) — brak nagrań = napisy i ruch ust
@@ -157,7 +153,9 @@ public static class BraxObozActors
                 Point("oval","BIEŻNIA PĘTLA",0,-22), Point("sprint","BIEŻNIA 100 M",68,-24),
                 Point("arena2","ARENA 2 · HALA",44,-66), Point("arena3","ARENA 3 · LEŚNA",-54,-3)
             };
+            BraxObozTablicaBudowa.Postaw(info,liga);
             BraxObozLocomotionCalibration.ConfigureAll(info);
+            BraxObozTrainingSetup.ConfigureLeague(info,liga);
             info.ownerAppearanceApproved = false; info.mobileRuntimeVerified = false;
             BraxObozMaterials.WriteTextureAudit(info.transform);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Nie zapisano podglądu obozu");

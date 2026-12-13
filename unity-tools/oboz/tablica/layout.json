@@ -1,0 +1,170 @@
+{
+  "width": 3840,
+  "height": 2160,
+  "rows": 10,
+  "table": {
+    "x": 1120,
+    "y": 380,
+    "header": 150,
+    "rowHeight": 132,
+    "columns": [
+      1120,
+      1300,
+      2230,
+      2950,
+      3696
+    ]
+  },
+  "profiles": [
+    {
+      "id": "Sprint",
+      "title": "SPRINT",
+      "subtitle": "100 METRÓW"
+    },
+    {
+      "id": "Petla",
+      "title": "OKRĄŻENIE",
+      "subtitle": "WYŚCIG NA CZTERY TORY"
+    },
+    {
+      "id": "Bieznia",
+      "title": "BIEŻNIA",
+      "subtitle": "UTRZYMANIE TEMPA"
+    },
+    {
+      "id": "Rower",
+      "title": "ROWER",
+      "subtitle": "OPÓR I OBROTY"
+    },
+    {
+      "id": "Drazek",
+      "title": "PODCIĄGANIE",
+      "subtitle": "DRĄŻEK"
+    },
+    {
+      "id": "Lina",
+      "title": "LINA",
+      "subtitle": "TRZY WEJŚCIA"
+    },
+    {
+      "id": "Skakanka",
+      "title": "SKAKANKA",
+      "subtitle": "RYTM I KOORDYNACJA"
+    },
+    {
+      "id": "Tarcze",
+      "title": "TARCZE",
+      "subtitle": "CZTERY CIOSY"
+    },
+    {
+      "id": "Uniki",
+      "title": "UNIKI",
+      "subtitle": "GRUSZKI TRENINGOWE"
+    },
+    {
+      "id": "Worki",
+      "title": "WORKI",
+      "subtitle": "CIOSY I KOMBINACJE"
+    },
+    {
+      "id": "Technika",
+      "title": "TECHNIKA",
+      "subtitle": "TRENING W RINGU"
+    },
+    {
+      "id": "Wyciskanie",
+      "title": "WYCISKANIE",
+      "subtitle": "ŁAWKA"
+    },
+    {
+      "id": "Hantle",
+      "title": "HANTLE",
+      "subtitle": "TRENING SIŁOWY"
+    },
+    {
+      "id": "Kettle",
+      "title": "KETTLEBELL",
+      "subtitle": "TRENING SIŁOWY"
+    },
+    {
+      "id": "Sanie",
+      "title": "SANIE",
+      "subtitle": "PCHANIE OBCIĄŻENIA"
+    },
+    {
+      "id": "Opona",
+      "title": "OPONA",
+      "subtitle": "PRZETACZANIE"
+    },
+    {
+      "id": "Bale",
+      "title": "BALE",
+      "subtitle": "PRZENOSZENIE"
+    },
+    {
+      "id": "LinaPara",
+      "title": "PRZECIĄGANIE",
+      "subtitle": "LINY W PARACH"
+    },
+    {
+      "id": "Porecze",
+      "title": "PORĘCZE",
+      "subtitle": "PEŁNE POWTÓRZENIA"
+    },
+    {
+      "id": "Fale",
+      "title": "LINY FALOWE",
+      "subtitle": "RYTM I SIŁA"
+    },
+    {
+      "id": "Skrzynie",
+      "title": "SKRZYNIE",
+      "subtitle": "SKOKI"
+    },
+    {
+      "id": "Plotki",
+      "title": "DRABINKA",
+      "subtitle": "I PŁOTKI"
+    },
+    {
+      "id": "Stopien",
+      "title": "STOPNIE",
+      "subtitle": "NAPRZEMIENNE WEJŚCIA"
+    },
+    {
+      "id": "Brzuszki",
+      "title": "BRZUSZKI",
+      "subtitle": "PEŁNE POWTÓRZENIA"
+    },
+    {
+      "id": "Rozgrzewka",
+      "title": "ROZGRZEWKA",
+      "subtitle": "PRZYGOTOWANIE DO TRENINGU"
+    },
+    {
+      "id": "Sparing",
+      "title": "SPARINGI",
+      "subtitle": "KLASYFIKACJA UCZESTNIKÓW"
+    },
+    {
+      "id": "Plan",
+      "title": "PLAN OBOZU",
+      "subtitle": "WYKONANIE ZADAŃ"
+    },
+    {
+      "id": "Walki",
+      "title": "TURNIEJ",
+      "subtitle": "KOŃCOWA KLASYFIKACJA"
+    },
+    {
+      "id": "SparingPary",
+      "title": "SPARINGI",
+      "subtitle": "PARY I REZULTATY"
+    },
+    {
+      "id": "TurniejPary",
+      "title": "TURNIEJ",
+      "subtitle": "PARY I REZULTATY"
+    }
+  ]
+}

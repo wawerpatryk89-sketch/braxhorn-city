@@ -1,0 +1,2034 @@
+{
+  "schema": 1,
+  "source_idle_sha256": "fb2ab37c561a82bb921267ed47b45e84305049b2a8dcaa3216b7b8491ef9504d",
+  "source_idle_range": [
+    36.657303370786515,
+    40.65628192032686
+  ],
+  "required_clips": [
+    "CAMP_REST",
+    "CAMP_GUARD",
+    "CAMP_WALK",
+    "CAMP_RUN",
+    "OBOZ_DRAZEK",
+    "OBOZ_LINA",
+    "OBOZ_SKAKANKA",
+    "OBOZ_SKOK_TOR",
+    "OBOZ_OPONA",
+    "OBOZ_SANIE",
+    "OBOZ_BALE",
+    "OBOZ_PRZECIAGANIE",
+    "OBOZ_PORECZE",
+    "OBOZ_FALE",
+    "OBOZ_STOPIEN",
+    "OBOZ_ROZGRZEWKA",
+    "OBOZ_ROWER",
+    "OBOZ_WYCISKANIE",
+    "OBOZ_BRZUSZKI",
+    "OBOZ_HANTLE",
+    "OBOZ_KETTLEBELL",
+    "OBOZ_START_BIEGU",
+    "OBOZ_UNIK_LEWY",
+    "OBOZ_UNIK_PRAWY",
+    "OBOZ_TARCZE_L_PROSTY",
+    "OBOZ_TARCZE_P_PROSTY",
+    "OBOZ_TARCZE_P_WYSOKI",
+    "OBOZ_TARCZE_P_NISKI"
+  ],
+  "required_participants": [
+    "BRAX",
+    "NYXA",
+    "VEXA",
+    "KROV",
+    "BEAR",
+    "NINA",
+    "DANNY",
+    "BOKSER",
+    "PITBULL",
+    "DEMON"
+  ],
+  "characters": {
+    "BRAX": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "1b16294dff2fb7d83c7f80993abe229880fbfc219e0fa79020e7194b3099b3ec"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9152,
+        "sha256": "47dd2a2f034316485aa76f83a5c2a11e25797c02c1222d6e9eabecb8bacd768f"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "c99c3f8850a1e4ae1aa1b6248800822ad62f79219fb058aa6235a678e33a559a"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8382,
+        "sha256": "73408735cd6a8ac8331911b374b183c1f869a7f362ee9275ddc08cc26adf2377"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 65,
+        "body_arc_degrees": 178.0101,
+        "sha256": "f6a096604f1234716ee1ae57ed39478668caa662914169cefacdb631650a9a6f"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 65,
+        "body_arc_degrees": 88.6292,
+        "sha256": "f37c732e4e91e64e6252015fe5ed07f13fe985799fa6b13ea37332ba68fd5d85"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 65,
+        "body_arc_degrees": 55.3272,
+        "sha256": "5fbcf2918bcc69e9c9621b33609b3a88bdfcceef33896882c56e263a08ef299e"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 106.3217,
+        "sha256": "30a8e88d882dc5d8bd62bcbb9bcdd63d1a6fce357e6c3a8d52b5512bb236dcf3"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 121.1201,
+        "sha256": "f2057d536cb71e000c5184212f05cc5e8451bd3ab66d63ee0e5e96d5f0054528"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 63.4132,
+        "sha256": "c14b96bdb1255a47d998aa3dbcbc22915156d7058a852f2e8ad42029ca1a1aa5"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 65,
+        "body_arc_degrees": 135.5389,
+        "sha256": "30989ca266b4e585ca7c34eedd164a0d73e5425e2810db1f88abe3c0e54135cc"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 18.6949,
+        "sha256": "2c84112d634d821a94d5f4c9ae13c8091dcd67f86cc89ebd88672148a58972bb"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 103.3212,
+        "sha256": "cb098be8390d6f3fe6fc85973bf409cea48bdc36b0d99b203b179199686b349b"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 54.7188,
+        "sha256": "6d2ce0bf185cc4b155e861823484896450bbcbf21b08f07584f2e875f6f4ce3a"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 57.0359,
+        "sha256": "f8631464d9cf32a3f9991628bbee93fa8982eff6b5eccb7c5037e626f9bc2f9d"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 115.7763,
+        "sha256": "961c44f760da22c1f3d355507734964bd877d150722bdca4ccf2b109e5d1d384"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 83.8272,
+        "sha256": "c373ec8f4c1e2b26942822a16df9d034437a35d07c8173e1698516770280ae98"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 124.0306,
+        "sha256": "9ac53ff154b6046d9576858c698bd70a8140556872acd7e9c74449d4b5f82bf4"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 110.2155,
+        "sha256": "27252bc8646c266b65a4766418d70101ae2ad0f51ac109a3dba18d0dbbb4d768"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 65,
+        "body_arc_degrees": 127.0719,
+        "sha256": "a713ac1ba0e622e29a03bef9a4afe706951b525c275991670da71d370770a878"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 91.448,
+        "sha256": "9925f10276663d897337ad97ffade419af0b91904dc8beaa9890aee62a89aab8"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 65,
+        "body_arc_degrees": 80.244,
+        "sha256": "2466b7ba69dc1c7ac0b653baa30eadf0304746bc20b7ac3196520921b6b418f2"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 65,
+        "body_arc_degrees": 68.315,
+        "sha256": "29479f2d448a0ff3a1ec5b791e7b7ed487b980be920268b3040de8be929e7243"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 65,
+        "body_arc_degrees": 98.4841,
+        "sha256": "6b662b20182cc03eb0541819c5bfad22aaa8be1d80377c9ca8c183068a0a9f78"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 69,
+        "body_arc_degrees": 89.7001,
+        "sha256": "c86d734b1b699b95afaf9df7f46f0c98dbeefb9b2ff441502cce19aaa4a9047b"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 69,
+        "body_arc_degrees": 99.5572,
+        "sha256": "503093ea8cfbe8ac19960edad8856085d9965d9797ed8ee3fb54641b3018e4ff"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 69,
+        "body_arc_degrees": 179.9672,
+        "sha256": "c64d39c9d5ba1594822006f56f41363e47cc6fe8f263ecd1884d2b1ced31690d"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 69,
+        "body_arc_degrees": 125.0908,
+        "sha256": "088fa93bea25e25b99a5747a9933edfa1a518645d4bd6595eeefb3752e47e491"
+      }
+    },
+    "NYXA": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5592,
+        "sha256": "a79d2cf1ea1ad70c2530d7d0a68f7e4a21eaceafdbd96fcb248884d4587de33b"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9153,
+        "sha256": "44d18975453acc88e53615c92f648d9366a326997bebe5ba131e3dd1864e9e94"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "77c700bf6cf86df82230e02a6a15f9b68426338e8323ed78091e5c9586520fb0"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "207f38335bbbf9f26708c81b2dd4daaad0cba6a4825835dc5010e25c45dfd69d"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "ba70498cfa9276038390bda5ad3eb9caa457cb10095ef91b1a5b0092e6aa45ab"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "54084dc16b880682cc919691ec08f35b611def9ee9a332f0a15c672d4e51e3b5"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "5c16dd364a296331a81eee89c76d4f524cdd669126b4307bfc2b0809a4ded248"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "19570b61c60b3149fea8ab1041a8c90868a925cbbf5b71b54e31092a3d4a877d"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1202,
+        "sha256": "6b6c290a5571dd35d448398951cf735bc0e37270ff85ee83e8db48e67cd7ca4d"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "60f15196a576522787fb8909f44e59710547803097dd2252970f6e0792b83361"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "35037bc4b60b815fca63f393206b7cd9ff121acda34a12861ebe03382282c43f"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 65,
+        "body_arc_degrees": 29.2153,
+        "sha256": "80f8c4cdbcdd1f39a14690751aecb11c6b38cb2364e495f3d58bb3685526d1de"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "fd6e790bc3341c1c5e203698d24ae4c363e819508e5124a1f8815dbbe0168aea"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "6261dcd6e6dabda11df937929efe9bfc2c82c91bfec182b797f6c05d0285126f"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "9a186156e526f759211e83862d6258f0cda1af737bd62f84ff45fd4881a450cf"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "92b82d0159b1aa2063d1b3f2f8ae8f04fd74dc597f444fad2afe29c5da43f0a1"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "aa5bb023461b1bb098c36fc5ac618c4b15db718a5bae3b07060af0806def87d1"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "1e67c45b0c0b580b7c631b8ded9b31b66343edd60dac850e61db0b38acfe0f1d"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "1cadd7a29abd967e6c409307762199ab0002cf05b5a3b462249f0a94fa7bcb87"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "5ac3eede8d38854e30515664b8d68f725eaee3d50e82e7541e7df5cf985bc93e"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.448,
+        "sha256": "c309d07fba7d926f8129928a8a8106c36916f9f168564661a9ba0642561eabfa"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 65,
+        "body_arc_degrees": 84.7654,
+        "sha256": "594f35cb9b6c0bf92926e84d0beec543e6fe4ffeca2f6b86bab52bcb5d6e9a45"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "6cd274c345a11ed0bf7fea18650c299836b543cf69cccd294170363d14fc3cde"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "587da54ba81c07d1226ef3ef7b5e24f13a2b8da336f14cb609f350828dfabbd5"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "97f6f021aa1b9a30dcca470b747780ad6be89007a5d3288c4fdd51ac6e2fa63e"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "f2e22f15ccaa6cd575c43f96636e5b49b3f49dc45d6eb9d26a40533343e03a44"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "35239f6708fbe1c1c5a4baf5450932af7d9290d7fba0c137fb3169fea4c449e4"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "5bb1c0d19e19b84edfdd3d91784b95641d07b5c2e5bcaf5b516946e371cd4f84"
+      }
+    },
+    "VEXA": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5592,
+        "sha256": "67f61a97e3ad8c251921cb7c09cb51407ddb37d8f36fc27288e2a412134f8212"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9152,
+        "sha256": "8c177515df70542261a174adb04f51266a97da40f62881bdf80714f29c8f07d1"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "4537f693b0e8fd0a4f52feff4cac9458501bc0af67f501a71378586fdc24f597"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "5bed4ac1788000939f5d3b9b9e911f57cd00bb5a2756f143bb398380e4818aac"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "33bd92a8b6f5dee4ed00c96e1715e541bfb92804aee544664d1fe33b92ad4b87"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "79412edf42c17846cb9b19393e6ee6e83159f9b6dfb3219eb9358ba9135d1228"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "8d163c0efefe9d3f264b1ef863657b714b5368882852876bf31a1643cff2ab68"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "84f25a752488bdcc9dc68865381029a1949e9e4673de03faf6081ece5100935e"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1201,
+        "sha256": "f9a6349ec4f1a24356cc7b846eab278cda4324e2f38e0971f312d196afcd60de"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "6b239d2ae7f93d408a96f6917562701eeb3592fbfc14db43ef980be71b29dec4"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "659e032cb7a305513f1824634e12edfa4ec86087ec5fbb7cf92ad30b8a506fef"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "283719103899c76a3ec0b12b3fc68c1cc8810b9c0a444a6d645f27774c78fe2d"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "edf546fc61152c67ee09bd8d05ebc4e7033a1280bbecc5b4a3d74e7ad52dbcda"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "1f050ae264bc74e5b4c259b044f828a506834e215acd9ec459a1f815b27a1d49"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "281647a1d59580cdff33f8cef518cd4fbd4a35590c9752f54cc948d699e3eba2"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "38033504cc3ec5e486449ac4f76f500f59ae8706ae4f73b39961c5eebb161784"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "1ba47786ea2f5d983dea859ece23fe329daec84197b1f54df91348c5ba95fd96"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "c84eb90a95cb3f47f105fc3275eaa18d0e6fa43ff4de6a0806ed7a206836caf4"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "25b4972d4385d122b13a307cbaa3f099138892af592e535ac8ec4ec1afc2002e"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "53d25a85f198409787b6a8340e5da9ec87d13a8aae3ac6827eb6fd7b257d1e6b"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.448,
+        "sha256": "650e4c6f1e0452f731dec6fb6985f8922784a00edb53336b663cfce0153bdc18"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "8c9de35dcadf4862dc8dd206b6ecee7be7e3aefae5d5e64c615568bed6007b7a"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "7236bb17922789671012c2a328f908ea3e71ad63c832013446c675202fa0a596"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "135b47d014b1e3b8dcfea8f29a36fcda40586e789e4d1fa1608fb91b0f5126d0"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "2f21beba3204a3a22308dc61ae3640494b93a0f188d4428482db12b4b38ea9b8"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "c78ef1198179b15c1e729cf3b539697fbebcb9787001aa4857ba68908e09451d"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "74379c3252358a2c525e7f13f7014fd5af918030f4defc69ef5e190c99e5661b"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "d7a7908c7f28c23fcf5873223ebeb558a3992f5db136f7a47d4c36959844b756"
+      }
+    },
+    "KROV": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "4533c78106de4669f6e231e75da3983d003fff7a41947170740cf0a67333c3d1"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9153,
+        "sha256": "c1f4d2613afbe7a7d3ab2fc93c42cb09b4d912d5ff43af6fa305c860c85f48f9"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "ace4a457347cb6cd812633bb6ea45177320bbf7c23472a1a3b7ad104bf0dda9a"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "37eb03483a1e5173557dd1f06041dcd670b9b76e5847d273b4494ed66f08b552"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.01,
+        "sha256": "1adca93d2731228f30a056dea50ce76cae5b94104ff12148d92bc861e626a35d"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "5bd2759e5dc74508cacb1cfdf92c63454a1ac1a746722364f5644adb54d0f165"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "e883d8d84e9962e0376c33aacbebeccde2a12deb75c1cd09fff89cc455a11713"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "784c3d0727d5e6a8a7a1b551c58f31131cab8232f5e9d9d57dd60e2cb18183b7"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1201,
+        "sha256": "7a62cc6268aa43635bb821418254a1585179fc16be1ebd97a4899776641a0211"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "d6b558d7179c9b48eaf9f8db3688370e7bea294a96e12c6e81e1055d72073d71"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "708e1ee28ad7915413326232ee36749b16a926fa4543ba30f81b1ad21dcbab47"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "be4566a65cbfa5a34b790fbee8d2c51d0f6fb28175e20618245c4a3fb26f2558"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "0ed35caa5c628b0c8e4b5e55ead2faed0d490a53c2b44f10e56eb6de30aa38da"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "dd66557f3fa374997eac07eaa1d7d34ad24b655a0ea27715b16d69e98a11d8df"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "911960328ed30a8107ae183d892f1f29e963d81ee616227faab85f7ef0dc991e"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "2c561818dadbce843525c61b88e40c43647722eb6e752e39f62ae14422c31665"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "021691feaca66f489f5f4014fb527295b623f03ebda14b84bbab355791a5cfc7"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "e64d7293a87cf3acd05b7dd9967fd458839eaa901ea3369c5f152741ea9e324e"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "577139129b6a123065b3cacf5ee65b65a1647b754a8c1c23d9c436009a2fe564"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "4e014af317165d1eef94d07b789266fd3f9ad8d84eabd863e709337aa8d91b18"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.448,
+        "sha256": "878359025c1da8ebf542d96c7cb674d47326bb9a036ada79a57d3a19b063c7ea"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "7e221e003e13ab5f3980849294018c8c9459a8d17495e9272dd0ba43ae64873e"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "ed6b1a467fc9a796098ed1336a5a7488f081ba5f8e510f383b4e380f1d798eb3"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "c79b6325a90dc5dd7500e58533448dfb8f2cb327eed0ac2c4b261b5383af391d"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "b1a8ad6f6f353ce4346ddfb71df0c5813a8033e255a5bddc85febeff6a99e74d"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "457733e814dd15544dfb7be37dcb06bcde1e5d28b89afd99d71af5c2627bb91c"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "06e8b79a33d7e501249f170df67e7f8809f490c09f3c082970874d93887d0dd8"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "0f8f5fe7d47a8714f7267fc9bbd02da78dbd0459840511dd6db6327974939059"
+      }
+    },
+    "BEAR": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "4e35d2e9357e0038fdebb50674e54ee7ff69abc5f024241f7b98e86eadd627c2"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9152,
+        "sha256": "f81df6d6c328a5f9cca85a306aaa51a78ce158c5ee1bcc669e8e43cee52d7646"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "f1c9abfa7ee9af40be50b7149a4e0d741b38d2840822f1aa9248ffe090770387"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8382,
+        "sha256": "46912367ee66b4e9a7ee12b84e900620518ebdbffdd9217d6623e369040cb512"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "cf7dc9cda8a4f0eb6d73c365f0469dde282528ebabe1f3448384073249a0a587"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "718639d740553003a9a287c8f0880bfef7151faee87dba010a5785598c0b09ea"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "b905e286a62214e989f0029917eb1a2494e19619e868096350beace1c68a8aff"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "5237072b02ea6b0e0a9a195675922ca74f23aa53bef51a057d699daa876f2817"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1202,
+        "sha256": "423d7a77bae2bc3a38cc7b4f3d79e857f6e1650cc43a25edb7fd117e455848b9"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "3c281106cde8f0e37f9c725e5e17ab16fb13ccd164f16181cf858b86f4c8118f"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "d998272ce7cfb7adfc220163124f1b0747af6ffd3b74ee53c115e58dad028a0a"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "88c4e770663f387377415622a930c5f58cf3552664b1cd9a901674af0f28a6b7"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "b6a6d17b32a5ba77389b042b4a95a5b90d488ba3fc637dfeff72f30f9858cb0e"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "20c94d9309c373d3874b3e4367384987cb2c136866e43ec7119e84d589194f95"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "4c426668547b8806452c04d6e2543c2de0f10ec287a834a845c984488cfd4e9d"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "6b4fb707d1879397dee396806ee698ac2d797cf734c38c7767c61382f81202fd"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "8c684baab5cb5d9b0869ae693ee7789d849a1d40f2907eee0525a5049ed556ed"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "f987e6186b01a96bfa6d6d89e4a8ce1fe44b6b003765d6c15c58ba544a47330f"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "9dec2e2092fe96fac3c31d810b1a3d76100c72cf2c6169f2d9f21f269a12421f"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "ea1f16748f383bb9f53ba76230df1237f436dc3d829aaf4be2827e0009cf90f7"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.448,
+        "sha256": "91bec72bdc49f73745fffcdd2641222184b11fcbcdfc0cda805adfa8fe2a3b59"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "919029a8e64135a3e83faa7eb23470f844338d029ddc47f2c0c73b9a645e3662"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "901d5d5759c321b85d6b169314cd173fa71c35015c2324ab771acf39e5f09994"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "02a6974d643b300fd38f59e211cd893df76786dc5f84575b87419525e67ebbbe"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "5d4ec6743cbe0ff2d3686afe70d1b71bd55834d0b420e9677a7ff3c74e17fc2b"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "54d17d089730bed61bddda94d3a52a4fa3d870655c7e5ca791d6c37964f58f88"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "710fc172435fcee9f67f0c9bb8633702d7bfccbb95e1401d57dbd76f1b8925f9"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "6d729442f4966547c74f7af5358848f09481561ff4bbd1fdd1171bb9a52470e3"
+      }
+    },
+    "NINA": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "b5afc32ddf769c8bd3c077efce02f8160ec4a3fd0b6c46a843a5009b3bae88f7"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9153,
+        "sha256": "010ac00bb684ac1e330a344e759df020dbcb20d2fb328daf9c392c9912c00509"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "98a98b123614b6dcef1c99fe2ce4270d135da142134499c6603dfeebd03bb64e"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "4de63274b8f65d0f150fbfc836ff4758c8ed6090cd73423bd57c4173391d7232"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "5737633354740026051ca5f82d919921345558e2d75a1208ee80fc9d13e8c009"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "6357274b9b7f8c7993cd1585097aaaf0b3d66df88fd4af0fed05bc4fea43507f"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "9a155a6ae0b04a60f4a7a2aaeecf7d66679728f3a1404c820ee5b9c2eb0e1fb3"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "78a5740aeac45b0f2228d9acd0ed0fe52bd932de67a7b8a1f083fbe79bd3063f"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1201,
+        "sha256": "aa8602a1ad2c5d200a31964207a4fcd0c5c9890a083506e786b069f411ead79f"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "41bd2fc0fa534715551cc1874c33ce732cc2a19069209ee264d0a3c4d4047261"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "fd4bffbd0d07ab2600be04cc7205d380240c1f73494c47b58f4ad417f25d118c"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "9d8577d11a5fc76658da09f94d729cf016b8cc5343c0194ac56a6e322f4ad6a3"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "e631ff068589a9a5c5345644ce015dcbf4a393cadd60cdfc65a26536b5e11f24"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "005d57efebbffc84a51cf9c1a0ea81850fe77e8a7178505b5fb9dd4cc92eaa23"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "d4dd0e1c7d7fc7f12d11ddafc6e83e68b99d18e051a068acd19057a6cbb92f0c"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "f5950dd1b166bb732be169cf298eefe6b65aada6d083ca4ef4f91965b255b131"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "39455479f68183fa46a4a40c51ee59f6cf1456a15fa703efb0b1cc7df9afc5a9"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "3c1157436fb350cdc7dab04368f2f270c6b0d219bc3e29def16f5988eb2a6acd"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "17914f80f25497c8c8bb0739b6cca1e5cd2ccad594576b5d7d6ace7c604ab602"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "c46fa6269874bdcf58bf2b03e0ad57fbfe1fd7bdca61208250a573f269e95846"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.448,
+        "sha256": "e80878374cd1ae803b09b0b770987d1ca0da9dc5b421ae164d1955e7cc82c9e6"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "27c34ff39efa259d60b062acf8145036dc1c959d325d718fc820df3d77e55997"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "294bff2a5b16dbb89e35595a1e36e4139b62809a94c3c0338b3f7b85202bc9e5"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "b8fd15991b6a1c90271ad4959a930c93937487bc54e7e1a5728f364749d7d0e2"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "fcdea1a7b0782f7cb1ca082c42c55df2fae8c4d8f07e4de3b551818821900bbe"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "36886001b1c5a0d3d65eb5d65b56867f5bea36e918c6a727060ffc7ac39a9e04"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "24dfa1ba9f0a08cfb3f15d4348a7ea2380eb77bcb08c3a5f481b0f745106ca8e"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "478a981c396cdc72528a24d0f6153f89c965dfe87b68f1b698fa9b12e0265f63"
+      }
+    },
+    "DANNY": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "7792d7917bdc9d1313f3893ac6287c31e2108b61bad17c3396975fe97ecdda3f"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9152,
+        "sha256": "ce16116125cd0987471ae6c8280ce79bb82c8a88dc44cacdedbdacd8ae2cf3f5"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "3a0430f54ee41a1b53559730e93d5d79ecf69d0ee5ffe172eb3b54f22027a908"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "5af15caf9d0e0ea4362c5ad95e6e8b4dac3964ceb7ba4ab2bf15033c0d732619"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "94501158ba8f41671a8d308c5158c67f16db3f76ab2f5e32e830c82ce218e3ec"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "080131c9530265e1e2e8015a65debf4182db815dc37868dc62acb60069007d0a"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "29453689759542d5cb3896e4ca72fd77b4d1d4562d15cb309887c46143cc2a93"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "1a1ec8f88d6aed2553111955cbf045bddb80cf71d500088b1c292d9f79d71794"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1201,
+        "sha256": "cd45f13c0e9c835f22fcabc054cf8ac9ebe7f8b9cede021439f3ab4a189fc8ed"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "1e17fffd53d846b706ad62d6e6e879fe54ef72d3080f7b9e068d74ee7568bbb2"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "55cd816ae5203b51c1799a3e051301dd1b6b6844ea20fb27106d1aefb8448557"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "08455d791365f417e7fe9822cbf843bf0641aad729693de16f1030cef6e25525"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "2568603c9bca078231d13687d8d817ddcecba4132d2b147fbe3ff2a022c1e1cf"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7189,
+        "sha256": "7590c840bca528944d89617c3dfcc0d3131491dfad3d571c1f7c8c05c2907005"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "9bf845848d9a385ffbb69e4bf15bcdb87bad2bc242a244f6f5419dcd195cfceb"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "0b9d895545f58f024d253892d88e6b6ea2776ed180ec33c2e4b438c4548b0495"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "5ee75be4da1ea95b2115fe0be2717802173bf2d3a7874f0d2ac854b9211ee6ce"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "3b736055e9cbaa04c7582a114117574c699dd8ccb848c941c96b5b3d5ea20c69"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "e43d8ada37defa21440fd19872e042d1f886a08158646ad38edab6db066b60b3"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "cccd65b628d0ca829e11c5cce7afcb3098c549f05874a3ecdec703148a1cb54f"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.448,
+        "sha256": "97780d5e6f27e90253574f38bbd57e162920afa6cf1418cf9bc109ac9305da70"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "104c4de306c981af7462db5acb1ab9a9ae33ee6098e8cca01aaedc3d89b0dbf0"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "e4faaff5042511182e957e9ed440a01afbcb0106c103a2e6eaeaf4f999c823f4"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "0664b442e67b6f2f93edd4425e493e0c2d0d22001f4c4bbd53954268f4b2ac93"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "1cfdf815e878e2435475b8916b504d8f631c52d46ffdb020c7cd0906f0e0e9dc"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "935d517b8f6638000b693715624b9aa5f19f9ba5557a8ff6300ea015695a6749"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "8e8902c128f8cbfcc8795a88614289f40b5d77adbe7aa9cf1b9baf015f910096"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "810e263c33f67e16f26db954e436b10e77268cc6715520dabd944a9aea3b953e"
+      }
+    },
+    "BOKSER": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "a314d97158d0f12f596e572084220eea01157be87cc25fe8ae26a8a08b4fa91f"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9152,
+        "sha256": "159dc8c55b918f002e4d7cdae3d0af9e9ec0b19afcd2c2ad175d85e0d2b86896"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "a5754fa095330f742c298c999b9113a30693e3b86d9da3f005efa33ddba6951e"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "2748d642adda7309ca6a04a075d7e68a2a9e49041b8eb0e74f30c811cfaf2e80"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "c735bc813dbb57bd6d848f24ccacaec665e038642a59ccd56684c9b679edcac9"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "0a4a168ba2e3bab6a812e34262f8ddaf2a33088db98222a784b0545550c5dc5c"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "295867f5f452294e233eef184e1e31806175d25c6ddc12962745e3bbb86ec0b5"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "2bbd21b45d624263e6d5e29cd36d5b21df8cb9d3b09fdf3eb0a436a049f08d06"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1201,
+        "sha256": "221da0ce17469e97f6dc5215b30fafb39952cb80134ec8e7794a336feb3ad22c"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "f0c6e1ccceb581bdd2dd34abc784ff358776587d9efba3c785f4594f6cb2a3f5"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "a21dcdd54f9c707c17b9f06cf0ca47849c9859b0e7ad1f237fafe461b17c306a"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "d690607d4156818eb8aaf2dec596037d13f1f69d497b7b386894043538957f81"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "58af2e35a5addb861ccbf4370078f01e75c4da1e0c2d580db4b7074015ef0b9e"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "1869afed1507747ea3206bbf4c1f89ee2828ba73736c4bafb05ac03927b33d7e"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "8ea316da5186bb3479e59cc975ef7ff7ae346739ec01dca14158594671eb267a"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "6d59a29759026154f81b4462231a78a86ac6f133d3720f2c744edc1de8c9f42d"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "f951639db2f93df53cc4643ccd82e016b3b2a71e00ad3d6ea961cb921a0c9756"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "394b889958311bdab44b81bfb779ed2d284a87831bb1997649e942ed7bf3b2ae"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "965737d84a251a09926cbfac4d74fe16de9b6b7e3400cdd887784939d1b8c56b"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "ab299446b92c8aa0612b18ae5b8129a0ada65a065429ebd84181e5ab6d79d81d"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.4479,
+        "sha256": "0f8a8c7d4f2669c40224462da4df129d60fcc0616d5729a476edf7448238d9b3"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "5a7fca577205148fb9e57e30d677a1e34d4bea32c653b01d27aaf65d4563eb29"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "b3a9ccbfebd51e342548db2042fc5ddd12676848083bf5446c84051fe8fe4a41"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "d299f26b49b1572ad24415676f5afede8f3d8e9abf4efa6faa569b6d2de94e68"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "e709df4f45ed2f09b5a9b8199adddb6a4387f0d59e574fdab18f39767041a87d"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "5cfa96cdbbf5cedebfcebbee9e64beafb39873a392aa2c06e340543b99638a6d"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "a1df69356990352ed686e205dd6717491739841be90a1f5560595e3b11e913bf"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "9660092c6b42e86ee95287ccaeb94e049a42fa337ed9d766c6151d245688a890"
+      }
+    },
+    "PITBULL": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "1a12477aaefd8fb46df732fbc89abe5b3c4cfe987d7f15233700c7b649a92d31"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9152,
+        "sha256": "28ff042f4c3574bd3cfcda6d7db8662855638b3241bc366008875861084298c7"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "692ed38125539728e83970a46fe75d74ac9376e4c0baae7fb786f173a13ed7b5"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "347a59e76d2164af5f8d78f34af4fbe1b99906851f7766bb8ad5c6d89ea5520e"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "36330d0fe6af9383e71e4860eb4df093f0b48bde6fc56797dc0ba3ad11f116ee"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "cd9bbaea89d1dbc7ed8587f55011c5f149068b5b39ea76835be81969649b5ca1"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "ca2e70812b1c8af79682a1672c3a1cc40b1cfd51a7ad2f6a1769502cc29b49d9"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "86136656d277cbffd28054ef785975b93a7ddf4679ce576134c621e95f1e2db4"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1201,
+        "sha256": "17b021e6ceb47a6ff07f4298bf09267836403fea298beb7508b3f3298893d5c2"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "8f6ce3e063959a975780f5c6fce816caa372746ebb2b12412f88fff740b3abde"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "4c6bc6e53f5daf1df1f0deb7296621d691524625f2c29dbd1ac356c33604225b"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "dda2e9ae6ce3820f8d947f5d643578357d7db998fe310d78b63bc3458c02326f"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "f07182a58ace16144909421221e2ec4d25b915ff844190f2f07a215d0a3a6ebf"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "2cc2a669a16e7dd430f482895bab2aabe3db848bc197201c14fdf059c5fc9400"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "7febcafca54aebb56493843b26730c96545ca7bb744aac71b5d2462f71ce9761"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "30eb2acff45f82089b03e3945ec4f37dcd19fcf6674c8af48e796cd61b0f9024"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "09f7161c3ffb647c7b2985243f1f63c11663394cd5534c8410453c774cdbb412"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "e9b47e627a0c27227b61dca29a1bc631a239f4135755e8e73391c0c6e2284fee"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "7d70b1918d5f3b29fa76744316ed28efdd910278d9a391b48c0158d473db56d4"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "c7eb31e94eff0f016ffecf691ed5779ff1856a7767a000db197f308b834f06a3"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.4479,
+        "sha256": "94100122dcc9c88a7d9980c516ff0f33bdbcde40ffe362b0bdfbc5b50c821d96"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "226a2554083fc337008733b5068ebc84434426da38caaf193ab24882c9b9d23a"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "fe94eea8fc6047859e32ed6f2a5d6c4a95358de732480a1d7b60b4135866f472"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "d606c097d1714e33ea29362ae43ecf474bdc6323fab063638499ce47d48e2a74"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "ee1697b0549db1705284f18470cfc7824a86cca8ae887b3c90257c29a9d52045"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "0092dc21c09198b3b3406df9ddb0504ce771a6c6e9240bc59e94f444939fc4c2"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "cb5fd23b09df74898b2a009c391a03ea2cdcd4248708464e981104945357ef8b"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "bbae10f489a4e972981ab3c05f0d195f3f3bcb254732d42bf9208b89279618d4"
+      }
+    },
+    "DEMON": {
+      "CAMP_REST": {
+        "frames": 121,
+        "duration": 3.998978614807129,
+        "bindings": 66,
+        "body_arc_degrees": 1.5591,
+        "sha256": "f1c0fea1840d2b0d92e31f005451f89af7d6a94cbb68d3209a2bebb996f49e51"
+      },
+      "CAMP_GUARD": {
+        "frames": 67,
+        "duration": 2.200000047683716,
+        "bindings": 66,
+        "body_arc_degrees": 32.9152,
+        "sha256": "136ee9287c9873d1b54ea713cd020916bf92e83c5f4a1895af6e7ac8cb1dab67"
+      },
+      "CAMP_WALK": {
+        "frames": 44,
+        "duration": 1.4333332777023315,
+        "bindings": 66,
+        "body_arc_degrees": 53.2356,
+        "sha256": "5b7c3d2654cdde3bd930c4abd1a80b29c3497b2f315621fac61e030d55178049"
+      },
+      "CAMP_RUN": {
+        "frames": 17,
+        "duration": 0.5166666507720947,
+        "bindings": 66,
+        "body_arc_degrees": 107.8381,
+        "sha256": "9cb9735e121b17de7ddf6c80a6c710b4b07c981a94516477a6befa454019c965"
+      },
+      "OBOZ_DRAZEK": {
+        "frames": 61,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 178.0101,
+        "sha256": "4ecfb6205f28716c5bd3f0ee53341bf998016af15a119bef2a583de10e81f3f6"
+      },
+      "OBOZ_LINA": {
+        "frames": 73,
+        "duration": 2.4000000953674316,
+        "bindings": 66,
+        "body_arc_degrees": 88.6292,
+        "sha256": "702ca1357fac1e72fa572abf01aef8da692348bc025239588faf5b90e22973cb"
+      },
+      "OBOZ_SKAKANKA": {
+        "frames": 18,
+        "duration": 0.5666666626930237,
+        "bindings": 66,
+        "body_arc_degrees": 55.3272,
+        "sha256": "0a5795ebb3dc28ba712028268cee2105a367c7ec20fcd88da5b2880880afaaa2"
+      },
+      "OBOZ_SKOK_TOR": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 106.3217,
+        "sha256": "a3a94657f609edd2bc3c59a39cc015949a3e52a5273bd77ee990be321172355f"
+      },
+      "OBOZ_OPONA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 121.1202,
+        "sha256": "dc17b556cdfba202402c739fef5f8bdd0f0381c872197bdacc0f98367f475b62"
+      },
+      "OBOZ_SANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 63.4132,
+        "sha256": "736080aa9c36e1454791b39dbcc7b4121af0aac56fbe305cb7bf2f7af4314b93"
+      },
+      "OBOZ_BALE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 135.5389,
+        "sha256": "68bed828d8b959cb869bc6ee952dd135357a37e93e775ebed1ef0fcdd9d1fea3"
+      },
+      "OBOZ_PRZECIAGANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 18.6949,
+        "sha256": "47b84599382de090a55a773c3179228825356117d428ed090337b599a63fdce3"
+      },
+      "OBOZ_PORECZE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 103.3212,
+        "sha256": "85e6124839b1709904d520c2dc8eb754026978297aa9cb715b19e5e5ca0eb2da"
+      },
+      "OBOZ_FALE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 54.7188,
+        "sha256": "6c24245d90bcc49001480741de247bdbdbeb18b13be2ab26a8683e4694621808"
+      },
+      "OBOZ_STOPIEN": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 57.0359,
+        "sha256": "465f8bfabcd9f7a5d6be33b3b0251728ea40c3f289504e9c17a626e2e2f80b63"
+      },
+      "OBOZ_ROZGRZEWKA": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 115.7763,
+        "sha256": "248075a9d3df0f6a974cd20e4a18350023c8696de834da62a927403575db0e64"
+      },
+      "OBOZ_ROWER": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 83.8272,
+        "sha256": "94d167cd96b0531ba2677b274750b496479e0d45812353c15f37ac4f600c765c"
+      },
+      "OBOZ_WYCISKANIE": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 124.0306,
+        "sha256": "a8ec56e21a50ac4ac67ec63f07311818c240ca601dbf964117d51376357ef350"
+      },
+      "OBOZ_BRZUSZKI": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 110.2155,
+        "sha256": "2f989c7f1821514dd3938af6a66e5274c25835f0056596b4d33f0e52ed66a0ec"
+      },
+      "OBOZ_HANTLE": {
+        "frames": 49,
+        "duration": 1.600000023841858,
+        "bindings": 66,
+        "body_arc_degrees": 127.0719,
+        "sha256": "4b1a9e5c0772fcf2f696f1e15627533e5a5270d187a965e74195e98cc22ba0cc"
+      },
+      "OBOZ_KETTLEBELL": {
+        "frames": 25,
+        "duration": 0.800000011920929,
+        "bindings": 66,
+        "body_arc_degrees": 91.448,
+        "sha256": "3bd923e0d5731a6da9a9b57e972e30d6e70b84651f12863028e80504a0f8f690"
+      },
+      "OBOZ_START_BIEGU": {
+        "frames": 31,
+        "duration": 1.0,
+        "bindings": 66,
+        "body_arc_degrees": 80.244,
+        "sha256": "a42a2030e92726f725993ac86d6c751beb20dc144098dc16a4468f215d020635"
+      },
+      "OBOZ_UNIK_LEWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 68.315,
+        "sha256": "35c43776cfe36a5bf710e028b91b400b428d1217b0eafca9c35dd63fc6b75b2d"
+      },
+      "OBOZ_UNIK_PRAWY": {
+        "frames": 31,
+        "duration": 0.6000000238418579,
+        "bindings": 66,
+        "body_arc_degrees": 98.4841,
+        "sha256": "3a8bca853b6df19d9b4c0f70478540c6b0b385e2f5d7f81bd6ca7611cb15aa31"
+      },
+      "OBOZ_TARCZE_L_PROSTY": {
+        "frames": 130,
+        "duration": 2.133333444595337,
+        "bindings": 66,
+        "body_arc_degrees": 89.7001,
+        "sha256": "ba7dca8b235825834aa9d1885e606ec01b076c6d9ff44a56c75176930f8ce439"
+      },
+      "OBOZ_TARCZE_P_PROSTY": {
+        "frames": 45,
+        "duration": 0.7200000286102295,
+        "bindings": 66,
+        "body_arc_degrees": 99.5572,
+        "sha256": "93a2f24df2be00e86e90d8062b03e337f95c121b345cc3b856e07c09355d71b1"
+      },
+      "OBOZ_TARCZE_P_WYSOKI": {
+        "frames": 121,
+        "duration": 2.0,
+        "bindings": 66,
+        "body_arc_degrees": 179.9672,
+        "sha256": "3d6c428139d8e113959c37ee07797082c20afb9e68298aaf1452b3a338ff5ab2"
+      },
+      "OBOZ_TARCZE_P_NISKI": {
+        "frames": 91,
+        "duration": 1.5,
+        "bindings": 66,
+        "body_arc_degrees": 125.0908,
+        "sha256": "48b64d6af7d7cbdfd8d5a8d1bcb91578efcb88a871261db5e27b2448a8f0e315"
+      }
+    }
+  },
+  "unity_sampled": false,
+  "phone_verified": false
+}

@@ -119,9 +119,17 @@ def measure_stance(person, action):
 
 
 if __name__ == '__main__':
-    for name in ('BRAX', 'NYXA'):
+    sys.path.insert(0,str(Path(__file__).resolve().parent/'blender'))
+    from camp_motion import participants, inspect_clip, EXERCISES, PAD_MOTIONS
+    for name in participants():
         person = postac(name)
         load_motions(person)
+        folder = Path(person.kat).parents[2] / 'CampMotion' / name
+        for action in ('CAMP_REST','CAMP_GUARD','CAMP_WALK','CAMP_RUN',
+                       *('OBOZ_'+exercise for exercise in EXERCISES), *PAD_MOTIONS):
+            result = inspect_clip(folder/(action+'.bytes'), person.nodes)
+            print(f'CAMP_BODY {name} {action} samples={result["frames"]} '
+                  f'body_arc_degrees={result["body_arc_degrees"]}', flush=True)
         for action in ('CAMP_REST', 'CAMP_GUARD'):
             duration, travel, lift = measure_stance(person, action)
             print(f'{action} {name} duration={duration:.3f} foot_travel_m={travel:.3f} '

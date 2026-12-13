@@ -1,0 +1,664 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using P=BraxLigaTabela.Proba;
+
+// The same League owns the roster, briefing and subsequent circuit. Equipment
+// is borrowed from the scene, reserved once and restored before the player uses it.
+public sealed partial class BraxObozLiga
+{
+    enum FazaZajec { Czeka, Idzie, Wchodzi, Cwiczy, Schodzi, Odpoczywa, Koniec }
+    sealed class MiejsceZajec
+    {
+        public P proba;
+        public Transform obiekt;
+        public BraxObozTrainingStation stacja;
+        public BraxWorek worek;
+        public BraxObozWyscig bieg;
+        public int pas,indeks,wlasciciel=-1;
+        public Vector3 kotwica,dojscie,przod;
+        public string klip;
+    }
+    sealed class Obwod
+    {
+        public FazaZajec faza;
+        public readonly List<P> plan=new List<P>();
+        public readonly NavMeshPath trasa=new NavMeshPath();
+        public Vector3[] zakrety=Array.Empty<Vector3>();
+        public int etap,zakret,cykle,trafienia,obciazenieCyklu;
+        public float czas,czekanie,bezPostepu,droga,stopaOdZiemi,odleglosc;
+        public Vector3 poprzednio,korekta,chwytL,chwytP,poprzedniaPiesc;
+        public bool kontakt,maPiesc,skonczyl,raport,sprzetPrzygotowany,blednaPodpora;
+        public MiejsceZajec miejsce;
+        public Transform ciezar;
+        public Vector3 ciezarStart,ciezarSrodek,ciezarOs;
+        public Quaternion ciezarObrot;
+        public Collider[] kolizje=Array.Empty<Collider>();
+        public bool[] kolizjeStan=Array.Empty<bool>();
+        public Quaternion korbaObrot,koloObrot,pedalLObrot,pedalPObrot;
+        public BraxObozRuchStanowiska.Dlon lewa,prawa;
+    }
+    BraxObozRuchLigi[] zajecRuch;
+    Obwod[] obwody;
+    CharacterController[] cialaZajec;
+    readonly List<MiejsceZajec> miejscaZajec=new List<MiejsceZajec>();
+    NavMeshDataInstance siatkaZajec;
+    bool zajeciaAktywne;
+    bool[] wZawodach;
+    BraxObozRuchLigi[] ruchZawodow;
+    int sprawdzonaKlatka=-1;
+    int dzienZajec,edycjaZajec;
+    const int WarstwyZajec=~((1<<8)|(1<<29));
+    public bool ZajeciaAktywne=>zajeciaAktywne;
+    public bool GrupaPoZadaniach
+    {
+        get
+        {
+            if(!zajeciaAktywne||obwody==null)return false;
+            for(int i=0;i<T.N;i++)if(i!=gra&&i!=rywal&&!obwody[i].skonczyl)return false;
+            return true;
+        }
+    }
+    bool PozostalyGotowy(int i)
+    {
+        // A completed first sparring is persistent proof that this day's
+        // group gate already passed. Reloading must not lock sparring two.
+        if(T.SparingiDzis(i,BraxObozPlan.Dzien)>0)return true;
+        return zajeciaAktywne&&dzienZajec==BraxObozPlan.Dzien&&edycjaZajec==BraxObozPlan.Oboz&&
+            obwody!=null&&i<obwody.Length&&obwody[i].skonczyl;
+    }
+    public bool GotowiDoSparingu
+    {
+        get
+        {
+            if(!BraxObozPlan.MoznaSparowac||ZbiorkaTrwa)return false;
+            for(int i=0;i<T.N;i++)if(i!=T.zawodnik&&i!=T.partner&&!PozostalyGotowy(i))return false;
+            return true;
+        }
+    }
+    public string StatusGotowosciDoSparingu
+    {
+        get
+        {
+            if(!BraxObozPlan.MoznaSparowac)return "NAJPIERW WYKONAJ SWOJE ZADANIA";
+            if(ZbiorkaTrwa||!zajeciaAktywne)return "ZACZEKAJ NA ZAKOŃCZENIE ODPRAWY";
+            int ready=0,pending=-1;
+            for(int i=0;i<T.N;i++)
+            {
+                if(i==T.zawodnik||i==T.partner)continue;
+                if(PozostalyGotowy(i))ready++;else if(pending<0)pending=i;
+            }
+            if(pending<0)return "GRUPA PO ZADANIACH · MOŻNA SPAROWAĆ";
+            var state=obwody[pending];string nazwa=state.etap<state.plan.Count?BraxLigaTabela.Nazwy[(int)state.plan[state.etap]]:"ODPOCZYNEK";
+            return "GRUPA PO ZADANIACH "+ready+"/"+(T.N-2)+" · "+BraxLigaTabela.Imiona[pending]+": "+nazwa;
+        }
+    }
+    public Transform Aktor(int i)=>i<0||i>=T.N||dom==null?null:i==gra?walka.gracz.transform:i==rywal?Partner.transform:dom[i];
+    public BraxObozRuchLigi RuchZawodnika(int i)=>zajecRuch!=null&&i>=0&&i<zajecRuch.Length?zajecRuch[i]:null;
+    public void Odpoczynek(int i,float dt){RuchZawodnika(i)?.Spoczynek(dt);}
+
+    void PrzygotujZajecia()
+    {
+        zajecRuch=new BraxObozRuchLigi[T.N];obwody=new Obwod[T.N];cialaZajec=new CharacterController[T.N];wZawodach=new bool[T.N];ruchZawodow=new BraxObozRuchLigi[T.N];
+        for(int i=0;i<T.N;i++)
+        {
+            var motion=zajecRuch[i]=new BraxObozRuchLigi(dane[i],modele[i].transform,i);
+            var state=obwody[i]=new Obwod();
+            var kosci=modele[i].GetComponentsInChildren<Transform>(true);
+            state.lewa=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigLeftHand");
+            state.prawa=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigRightHand");
+            var l=motion.Kosc("LeftFoot");var r=motion.Kosc("RightFoot");
+            state.stopaOdZiemi=l&&r?Mathf.Max(0f,Mathf.Min(l.position.y,r.position.y)-dom[i].position.y):.1f*K;
+            var body=dom[i].GetComponent<CharacterController>();
+            if(!body)body=dom[i].gameObject.AddComponent<CharacterController>();
+            body.height=1.82f;body.radius=.29f;body.center=Vector3.up*.91f;
+            body.stepOffset=.24f;body.skinWidth=.015f;body.slopeLimit=42f;body.enabled=false;
+            cialaZajec[i]=body;dom[i].gameObject.layer=8;
+        }
+        DodajSiatkeZajec();ZbierzStanowiskaZajec();ZaplanujZajecia();
+    }
+    void DodajSiatkeZajec()
+    {if(nawigacjaZajec&&!siatkaZajec.valid)siatkaZajec=NavMesh.AddNavMeshData(nawigacjaZajec);}
+    void OnEnable(){if(obwody!=null)DodajSiatkeZajec();}
+    void OnDisable(){ZatrzymajZajecia();if(siatkaZajec.valid)siatkaZajec.Remove();}
+
+    static bool ProbaStanowiska(string ruch,out P p)
+    {
+        // Only stations with a complete autonomous support/prop contract are
+        // assigned here. Paired drills remain owned by their calibrated controller.
+        switch(ruch)
+        {
+            case "ROZGRZEWKA":p=P.Rozgrzewka;return true;
+            case "STOPIEN":p=P.Stopien;return true;
+            case "PORECZE":p=P.Porecze;return true;
+            case "BRZUSZKI":p=P.Brzuszki;return true;
+            case "ROWER":p=P.Rower;return true;
+            case "KETTLEBELL":p=P.Kettle;return true;
+            case "FALE":p=P.Fale;return true;
+            default:p=default;return false;
+        }
+    }
+    void ZbierzStanowiskaZajec()
+    {
+        miejscaZajec.Clear();
+        foreach(var st in GetComponentsInChildren<BraxObozTrainingStation>(true))
+        {
+            var program=BraxObozTrainingStation.Program(st.label);
+            if(!ProbaStanowiska(program.ruch,out var p)||!st.ruchStanowiska||!st.maPunktSprzetu)continue;
+            if(p==P.Rower&&!st.Naped||p==P.Fale&&!st.liny)continue;
+            int count=st.stanowiska!=null&&st.stanowiska.Length>0?st.stanowiska.Length:1;
+            for(int n=0;n<count;n++)
+            {
+                var at=count>1||st.stanowiska!=null&&st.stanowiska.Length==1?st.stanowiska[n]:st.punktSprzetu;
+                var front=Vector3.ProjectOnPlane(st.kierunekSprzetu,Vector3.up).normalized;
+                if(front.sqrMagnitude<.5f)continue;
+                if(p==P.Kettle&&(st.rozmiary==null||n>=st.rozmiary.Length||!st.rozmiary[n]))continue;
+                var approach=at;
+                if(p==P.Rower||p==P.Brzuszki||p==P.Porecze)approach-=front*.75f*K;
+                if(!PodlozeZajec(ref approach,p==P.Rower||p==P.Brzuszki||p==P.Porecze?st.transform:null))continue;
+                miejscaZajec.Add(new MiejsceZajec{proba=p,obiekt=st.transform,stacja=st,indeks=n,
+                    kotwica=at,dojscie=approach,przod=front,klip="OBOZ_"+program.ruch});
+            }
+        }
+        foreach(var bag in GetComponentsInChildren<BraxWorek>(true))
+        {
+            // The bag Transform is its ceiling hook, not the floor anchor.
+            var at=bag.transform.position-Vector3.up*bag.dol+Vector3.back*1.05f*K;
+            if(!PodlozeZajec(ref at))continue;
+            miejscaZajec.Add(new MiejsceZajec{proba=P.Worki,obiekt=bag.transform,worek=bag,
+                kotwica=at,dojscie=at,przod=Vector3.forward,klip="LIGHT_PUNCH"});
+        }
+        foreach(var race in GetComponentsInChildren<BraxObozWyscig>(true))
+            for(int lane=2;lane<BraxObozTorBiegu.Pasy;lane++)
+            {
+                var p=race.Tor.Pozycja(lane,0);
+                var at=new Vector3((float)p.X,race.poziom,(float)p.Z)*K;
+                miejscaZajec.Add(new MiejsceZajec{proba=race.sprint?P.Sprint:P.Petla,obiekt=race.transform,bieg=race,pas=lane,
+                    kotwica=at,dojscie=at,przod=Quaternion.Euler(0,(float)p.Kat,0)*Vector3.forward,klip="CAMP_RUN"});
+            }
+    }
+    void ZaplanujZajecia()
+    {
+        dzienZajec=BraxObozPlan.Dzien;edycjaZajec=BraxObozPlan.Oboz;
+        var dzisiejsze=new List<P>();var dostepne=new List<P>();
+        foreach(var slot in miejscaZajec)
+        {
+            if(!dostepne.Contains(slot.proba))dostepne.Add(slot.proba);
+            if(BraxLigaTabela.Termin[(int)slot.proba]==dzienZajec&&!dzisiejsze.Contains(slot.proba))dzisiejsze.Add(slot.proba);
+        }
+        dzisiejsze.Sort();dostepne.Sort();
+        for(int i=0;i<T.N;i++)
+        {
+            var state=obwody[i];state.plan.Clear();state.etap=0;state.skonczyl=false;state.faza=FazaZajec.Czeka;
+            if(BraxObozPlan.DzienTurniejowy||T.SparingiDzis(i,dzienZajec)>0)
+            {state.skonczyl=true;state.faza=FazaZajec.Koniec;continue;}
+            var zadania=new List<P>();
+            P bieg=dostepne.Contains(P.Petla)?P.Petla:P.Sprint;
+            if(dostepne.Contains(bieg))zadania.Add(bieg);
+            if(dostepne.Contains(P.Worki)){zadania.Add(P.Worki);zadania.Add(P.Technika);}
+            P[] sila={P.Kettle,P.Porecze,P.Brzuszki};int dodane=0;
+            for(int n=0;n<sila.Length&&dodane<2;n++)
+            {var p=sila[(n+i+dzienZajec-1)%sila.Length];if(dostepne.Contains(p)){zadania.Add(p);dodane++;}}
+            foreach(var p in dzisiejsze)if(!zadania.Contains(p))zadania.Add(p);
+            // Every athlete keeps the same categories, while a rotation avoids
+            // sending the complete group to one piece of equipment at once.
+            for(int n=0;n<zadania.Count;n++)state.plan.Add(zadania[(n+i+dzienZajec-1)%zadania.Count]);
+        }
+    }
+    public string Przydzial(int i)
+    {
+        if(obwody==null||i<0||i>=obwody.Length)return "oczekuje na plan";
+        if(i==T.zawodnik)return BraxObozPlan.OpisZajec;
+        if(dzienZajec!=BraxObozPlan.Dzien||edycjaZajec!=BraxObozPlan.Oboz){ZatrzymajZajecia();ZaplanujZajecia();}
+        if(BraxObozPlan.DzienTurniejowy)return "rozgrzewka i walki turniejowe";
+        var state=obwody[i];var names=new List<string>();
+        if(state.skonczyl&&T.SparingiDzis(i,dzienZajec)>0)return "zadania wykonane · "+T.SparingiDzis(i,dzienZajec)+"/"+BraxObozPlan.WymaganeSparingi+" sparingów";
+        foreach(var p in state.plan)names.Add(BraxLigaTabela.Nazwy[(int)p]);
+        return names.Count>0?string.Join(" → ",names):"brak bezpiecznie podłączonego stanowiska";
+    }
+    public void RozdzielGrupe()
+    {
+        if(obwody==null)return;
+        ZatrzymajZajecia();ZaplanujZajecia();zajeciaAktywne=true;
+        for(int i=0;i<T.N;i++){obwody[i].czekanie=.35f*i;obwody[i].poprzednio=dom[i].position;}
+    }
+    public void ZatrzymajZajecia()
+    {
+        zajeciaAktywne=false;if(obwody==null)return;
+        for(int i=0;i<obwody.Length;i++){ZwolnijSprzet(i);if(cialaZajec[i])cialaZajec[i].enabled=false;Odpoczynek(i,0f);}
+    }
+    public void ZwolnijZajecia(int i)
+    {
+        if(obwody==null||i<0||i>=obwody.Length)return;
+        ZwolnijSprzet(i);cialaZajec[i].enabled=false;
+        if(!obwody[i].skonczyl){obwody[i].faza=FazaZajec.Czeka;obwody[i].czekanie=1f;}
+    }
+    public bool ZawodyPrzejely(int i)=>wZawodach!=null&&i>=0&&i<wZawodach.Length&&wZawodach[i];
+    public int[] Startujacy(BraxObozWyscig tor,int liczba)
+    {
+        if(obwody==null||liczba<2||liczba>T.N)return Array.Empty<int>();
+        var ids=new List<int>{T.zawodnik,T.partner};
+        var start=tor.Tor.Pozycja(0,0);var miejsceStartu=new Vector3((float)start.X,tor.poziom,(float)start.Z)*K;
+        // The two spare running lanes may already be in use by the circuit.
+        // Bring those real runners into the race before calling anyone else.
+        for(int i=0;i<T.N&&ids.Count<liczba;i++)
+            if(!ids.Contains(i)&&obwody[i].miejsce?.bieg==tor)ids.Add(i);
+        while(ids.Count<liczba)
+        {
+            int best=-1;float distance=float.PositiveInfinity;
+            for(int i=0;i<T.N;i++)
+            {
+                if(ids.Contains(i)||wZawodach[i]||!zajecRuch[i].Gotowy||!zajecRuch[i].MaKlip("OBOZ_START_BIEGU"))continue;
+                float d=(Aktor(i).position-miejsceStartu).sqrMagnitude;
+                if(d<distance){distance=d;best=i;}
+            }
+            if(best<0)return Array.Empty<int>();ids.Add(best);
+        }
+        return ids.ToArray();
+    }
+    public bool ZajmijDoBiegu(int i,out Transform aktor,out BraxObozRuchLigi motion)
+    {
+        aktor=null;motion=null;
+        if(obwody==null||i<0||i>=T.N||wZawodach[i]||wRingu||ZbiorkaTrwa)return false;
+        var rig=i==gra&&i==0?Gracz.poza.transform:i==rywal&&i==1?Partner.poza.transform:modele[i].transform;
+        if(ruchZawodow[i]==null)ruchZawodow[i]=rig==modele[i].transform?zajecRuch[i]:new BraxObozRuchLigi(dane[i],rig,i);
+        motion=ruchZawodow[i];
+        if(!motion.Gotowy||!motion.MaKlip("OBOZ_START_BIEGU")){motion=null;return false;}
+        ZwolnijZajecia(i);wZawodach[i]=true;aktor=Aktor(i);
+        if(rig==modele[i].transform)dom[i].gameObject.SetActive(true);
+        motion.Spoczynek(0f);obwody[i].bezPostepu=0f;return true;
+    }
+    public bool DrogaDoBiegu(int i,Vector3 cel)
+    {
+        if(!ZawodyPrzejely(i))return false;
+        var state=obwody[i];state.odleglosc=float.PositiveInfinity;state.bezPostepu=0f;
+        return TrasaDo(obwody[i],Aktor(i).position,cel);
+    }
+    public bool BiegZablokowany(int i)=>ZawodyPrzejely(i)&&obwody[i].bezPostepu>12f;
+    public bool PodejdzDoBiegu(int i,Vector3 cel,Quaternion obrot,float dt)
+    {
+        if(!ZawodyPrzejely(i))return false;
+        var state=obwody[i];var actor=Aktor(i);var motion=ruchZawodow[i];
+        var target=state.zakret<state.zakrety.Length?state.zakrety[state.zakret]:cel;
+        var delta=Vector3.ProjectOnPlane(target-actor.position,Vector3.up);
+        if(delta.magnitude<.12f*K)
+        {
+            if(state.zakret<state.zakrety.Length){state.zakret++;state.odleglosc=float.PositiveInfinity;return false;}
+            actor.rotation=Quaternion.RotateTowards(actor.rotation,obrot,300f*dt);
+            UstawDoBiegu(i,actor.position,actor.rotation);motion.Spoczynek(dt);
+            return Quaternion.Angle(actor.rotation,obrot)<2f;
+        }
+        float speed=Mathf.Clamp(motion.BiegMs,2.4f,3.2f);
+        var step=delta.normalized*Mathf.Min(delta.magnitude,speed*K*dt);
+        bool blocked=Physics.CapsuleCast(actor.position+Vector3.up*.36f*K,actor.position+Vector3.up*1.5f*K,
+            .29f*K,step.normalized,step.magnitude,WarstwyZajec,QueryTriggerInteraction.Ignore);
+        for(int j=0;j<T.N&&!blocked;j++)
+        {
+            var other=Aktor(j);if(j==i||!other||!other.gameObject.activeInHierarchy)continue;
+            blocked=Vector3.ProjectOnPlane(other.position-(actor.position+step),Vector3.up).sqrMagnitude<.64f*.64f*K*K&&Mathf.Abs(other.position.y-actor.position.y)<K;
+        }
+        var next=actor.position+(blocked?Vector3.zero:step);
+        if(!blocked&&(!PodlozeZajec(ref next)||Mathf.Abs(next.y-actor.position.y)>.25f*K))blocked=true;
+        if(!blocked)
+        {
+            var rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(step),360f*dt);
+            UstawDoBiegu(i,next,rotation);motion.Ruch(speed,dt);
+        }
+        else motion.Spoczynek(dt);
+        float left=Vector3.ProjectOnPlane(target-Aktor(i).position,Vector3.up).magnitude;
+        state.bezPostepu=left<state.odleglosc-.02f*K*dt?0f:state.bezPostepu+dt;state.odleglosc=left;
+        return false;
+    }
+    public void UstawDoBiegu(int i,Vector3 position,Quaternion rotation)
+    {
+        if(!ZawodyPrzejely(i))return;
+        Aktor(i).SetPositionAndRotation(position,rotation);
+        if(i==gra&&i!=0||i==rywal&&i!=1)dom[i].SetPositionAndRotation(position,rotation);
+        miejsca[i]=position;kierunki[i]=rotation;
+    }
+    public void OddajPoBiegu(int i,bool ukonczyl=false)
+    {
+        if(!ZawodyPrzejely(i))return;
+        var actor=Aktor(i);miejsca[i]=actor.position;kierunki[i]=actor.rotation;
+        ruchZawodow[i].Spoczynek(0f);wZawodach[i]=false;
+        var state=obwody[i];
+        if(ukonczyl&&state.etap<state.plan.Count&&state.plan[state.etap]==P.Petla)
+        {state.etap++;state.skonczyl=state.etap>=state.plan.Count;}
+        ZwolnijZajecia(i);
+    }
+    public void Zajecia(int i,float dt)
+    {
+        if(obwody==null||i<0||i>=T.N)return;
+        if(sprawdzonaKlatka!=Time.frameCount)
+        {
+            sprawdzonaKlatka=Time.frameCount;
+            // Obsada can select someone who was carrying a weight. Release it
+            // even when LateUpdate no longer calls this method for that slot.
+            for(int j=0;j<T.N;j++)if(j==gra||j==rywal)ZwolnijZajecia(j);
+        }
+        if(wZawodach[i])return;
+        if(i==gra||i==rywal){ZwolnijSprzet(i);cialaZajec[i].enabled=false;return;}
+        var state=obwody[i];var actor=dom[i];var motion=zajecRuch[i];
+        if(!zajeciaAktywne||ZbiorkaTrwa||!motion.Gotowy||state.skonczyl){Odpoczynek(i,dt);return;}
+        if(dzienZajec!=BraxObozPlan.Dzien||edycjaZajec!=BraxObozPlan.Oboz){ZatrzymajZajecia();return;}
+        if(state.miejsce!=null&&ZajetePrzezGracza(state.miejsce))
+        {
+            // Start yielding before the player reaches the interaction radius.
+            // Never change a prop already held by the player's minigame.
+            ZwolnijSprzet(i);state.faza=FazaZajec.Odpoczywa;state.czekanie=2f;
+        }
+        switch(state.faza)
+        {
+            case FazaZajec.Czeka:
+                Odpoczynek(i,dt);state.czekanie-=dt;
+                if(state.czekanie<=0f){state.czekanie=2f;if(WybierzMiejsce(i))state.faza=FazaZajec.Idzie;}
+                break;
+            case FazaZajec.Idzie:
+                if(IdzTrasa(i,dt))
+                {
+                    if(!PrzygotujCwiczenie(i)){ZwolnijSprzet(i);state.czekanie=3f;state.faza=FazaZajec.Czeka;break;}
+                    state.czas=0f;state.faza=FazaZajec.Wchodzi;
+                }
+                else if(state.bezPostepu>8f)
+                {if(!state.raport){state.raport=true;Debug.LogWarning("LIGA · brak bezpiecznego dojścia: "+BraxLigaTabela.Imiona[i]);}ZwolnijSprzet(i);state.czekanie=4f;state.faza=FazaZajec.Czeka;}
+                break;
+            case FazaZajec.Wchodzi:
+                state.czas+=dt;
+                if(state.miejsce.bieg||state.miejsce.worek){Odpoczynek(i,dt);}
+                else ProbkujStanowisko(i,0f,dt,Mathf.SmoothStep(0,1,Mathf.Clamp01(state.czas/.7f)));
+                if(state.czas>=.7f){state.czas=0;state.faza=FazaZajec.Cwiczy;}
+                break;
+            case FazaZajec.Cwiczy:
+                if(Cwicz(i,dt)){state.faza=FazaZajec.Schodzi;state.czas=0;}
+                if(state.blednaPodpora)
+                {
+                    if(!state.raport){state.raport=true;Debug.LogWarning("LIGA · nieosiągalna podpora sprzętu: "+BraxLigaTabela.Imiona[i]+" / "+state.miejsce.proba);}
+                    ZwolnijSprzet(i);Odpoczynek(i,dt);state.czekanie=4f;state.faza=FazaZajec.Czeka;
+                }
+                break;
+            case FazaZajec.Schodzi:
+                state.czas+=dt;Odpoczynek(i,dt);
+                modele[i].transform.localPosition+=actor.InverseTransformVector(state.korekta)*(1f-Mathf.SmoothStep(0,1,Mathf.Clamp01(state.czas/.7f)));
+                if(state.czas>=.7f){ZwolnijSprzet(i);state.etap++;state.czekanie=5f;state.faza=FazaZajec.Odpoczywa;}
+                break;
+            case FazaZajec.Odpoczywa:
+                Odpoczynek(i,dt);state.czekanie-=dt;
+                if(state.czekanie<=0f){state.skonczyl=state.etap>=state.plan.Count&&state.plan.Count>0;state.faza=state.skonczyl?FazaZajec.Koniec:FazaZajec.Czeka;}
+                break;
+            default:Odpoczynek(i,dt);break;
+        }
+        miejsca[i]=actor.position;kierunki[i]=actor.rotation;
+    }
+    bool WybierzMiejsce(int i)
+    {
+        var state=obwody[i];if(state.etap>=state.plan.Count)return false;
+        P proba=state.plan[state.etap];
+        for(int n=0;n<miejscaZajec.Count;n++)
+        {
+            var slot=miejscaZajec[(n+i*3)%miejscaZajec.Count];
+            if(slot.proba!=(proba==P.Technika?P.Worki:proba)||slot.wlasciciel>=0||!slot.obiekt||!slot.obiekt.gameObject.activeInHierarchy||ZajetePrzezGracza(slot)||!zajecRuch[i].MaKlip(slot.klip))continue;
+            bool shared=false;
+            foreach(var other in miejscaZajec)if(other.wlasciciel>=0&&(other.obiekt==slot.obiekt&&(slot.proba==P.Fale||slot.proba==P.Rower)))shared=true;
+            if(shared)continue;
+            if(slot.worek&&!UstawOdlegloscWorka(i,slot))continue;
+            if(!TrasaDo(i,slot.dojscie))continue;
+            slot.wlasciciel=i;state.miejsce=slot;state.czas=state.droga=state.bezPostepu=0;state.cykle=state.trafienia=0;state.kontakt=false;state.maPiesc=false;
+            state.sprzetPrzygotowany=state.blednaPodpora=false;state.odleglosc=float.PositiveInfinity;state.obciazenieCyklu=0;
+            return true;
+        }
+        return false;
+    }
+    bool ZajetePrzezGracza(MiejsceZajec slot)
+    {
+        if(!walka||!walka.gracz)return true;
+        if(slot.bieg&&BraxObozWyscig.TorZajety(slot.bieg))return true;
+        var p=walka.gracz.transform.position;
+        return Vector3.ProjectOnPlane(p-slot.dojscie,Vector3.up).sqrMagnitude<Mathf.Pow(3.25f*K,2f)&&Mathf.Abs(p.y-slot.dojscie.y)<2f*K;
+    }
+    static bool PodlozeZajec(ref Vector3 p,Transform pomin=null)
+    {
+        if(pomin)
+        {
+            float distance=float.PositiveInfinity;Vector3 floor=p;bool found=false;
+            foreach(var contact in Physics.RaycastAll(p+Vector3.up*1.5f*K,Vector3.down,4f*K,WarstwyZajec,QueryTriggerInteraction.Ignore))
+            {
+                if(contact.transform.IsChildOf(pomin)||contact.normal.y<.82f||contact.distance>=distance)continue;
+                floor=contact.point;distance=contact.distance;found=true;
+            }
+            if(!found)return false;p.y=floor.y+.012f*K;return true;
+        }
+        if(!Physics.Raycast(p+Vector3.up*1.5f*K,Vector3.down,out var hit,4f*K,WarstwyZajec,QueryTriggerInteraction.Ignore)||hit.normal.y<.82f)return false;
+        p.y=hit.point.y+.012f*K;return true;
+    }
+    bool UstawOdlegloscWorka(int i,MiejsceZajec slot)
+    {
+        var motion=zajecRuch[i];var hand=motion.Kosc("LeftHandMiddle1");if(!hand)return false;
+        var actor=dom[i];var saved=actor.rotation;actor.rotation=Quaternion.LookRotation(slot.przod);
+        float reach=0f,length=motion.Dlugosc(slot.klip);
+        for(int s=0;s<=16;s++)
+        {
+            motion.Odtworz(slot.klip,length*s/16f,1f,false);
+            reach=Mathf.Max(reach,Vector3.Dot(hand.position-actor.position,slot.przod));
+        }
+        actor.rotation=saved;motion.Spoczynek(1f);
+        if(reach<.3f*K)return false;
+        var at=slot.worek.transform.position-Vector3.up*slot.worek.dol-
+            slot.przod*(reach+slot.worek.promien-.035f*K);
+        if(!PodlozeZajec(ref at))return false;
+        slot.dojscie=slot.kotwica=at;return true;
+    }
+    static bool ChwytSprzetu(MiejsceZajec slot,Vector3 oczekiwany,out Vector3 chwyt)
+    {
+        chwyt=oczekiwany;float best=.28f*K;bool found=false;
+        var ignored=new HashSet<Collider>();
+        foreach(var geometry in slot.stacja.GetComponentsInChildren<BraxObozEquipmentGeometry>(true))
+            if(geometry.floorSupport)ignored.Add(geometry.floorSupport);
+        var directions=new[]{Vector3.up,Vector3.down,slot.przod,-slot.przod,
+            Vector3.Cross(Vector3.up,slot.przod),Vector3.Cross(slot.przod,Vector3.up)};
+        foreach(var collider in slot.stacja.GetComponentsInChildren<Collider>(true))
+        {
+            if(!collider.enabled||collider.isTrigger||ignored.Contains(collider))continue;
+            foreach(var direction in directions)
+            {
+                var ray=new Ray(oczekiwany+direction*.32f*K,-direction);
+                if(!collider.Raycast(ray,out var hit,.64f*K))continue;
+                float d=Vector3.Distance(hit.point,oczekiwany);
+                if(d>=best)continue;
+                chwyt=hit.point;best=d;found=true;
+            }
+        }
+        return found;
+    }
+    bool TrasaDo(int i,Vector3 goal)
+    {
+        return TrasaDo(obwody[i],dom[i].position,goal);
+    }
+    bool TrasaDo(Obwod state,Vector3 start,Vector3 goal)
+    {
+        if(NavMesh.SamplePosition(start,out var a,.65f*K,NavMesh.AllAreas)&&NavMesh.SamplePosition(goal,out var b,.65f*K,NavMesh.AllAreas)&&
+            Mathf.Abs(a.position.y-start.y)<.4f*K&&Mathf.Abs(b.position.y-goal.y)<.4f*K&&
+            NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,state.trasa)&&state.trasa.status==NavMeshPathStatus.PathComplete)
+        {state.zakrety=state.trasa.corners;state.zakret=state.zakrety.Length>1?1:0;return state.zakrety.Length>0;}
+        var d=goal-start;d.y=0;
+        if(d.sqrMagnitude<.01f){state.zakrety=new[]{goal};state.zakret=0;return true;}
+        if(Physics.CapsuleCast(start+Vector3.up*.35f*K,start+Vector3.up*1.5f*K,.30f*K,d.normalized,d.magnitude,WarstwyZajec,QueryTriggerInteraction.Ignore))return false;
+        state.zakrety=new[]{goal};state.zakret=0;return true;
+    }
+    bool IdzTrasa(int i,float dt)
+    {
+        var state=obwody[i];var actor=dom[i];
+        if(state.zakret>=state.zakrety.Length){Odpoczynek(i,dt);return true;}
+        var goal=state.zakrety[state.zakret];var d=Vector3.ProjectOnPlane(goal-actor.position,Vector3.up);
+        if(d.magnitude<.18f*K&&Mathf.Abs(goal.y-actor.position.y)<.5f*K){state.zakret++;state.odleglosc=float.PositiveInfinity;return state.zakret>=state.zakrety.Length;}
+        float speed=Mathf.Clamp(zajecRuch[i].ChodMs,.8f,1.8f);
+        KrokZajec(i,d.normalized*Mathf.Min(d.magnitude,speed*K*dt),dt);
+        float left=Vector3.ProjectOnPlane(goal-actor.position,Vector3.up).magnitude;
+        state.bezPostepu=left<state.odleglosc-.02f*K*dt?0f:state.bezPostepu+dt;
+        state.odleglosc=left;
+        return false;
+    }
+    float KrokZajec(int i,Vector3 step,float dt)
+    {
+        var actor=dom[i];var before=actor.position;
+        for(int j=0;j<T.N;j++)
+        {
+            var other=Aktor(j);if(j==i||!other||!other.gameObject.activeInHierarchy)continue;
+            if(Vector3.ProjectOnPlane(other.position-(before+step),Vector3.up).sqrMagnitude<.68f*.68f*K*K&&Mathf.Abs(other.position.y-before.y)<K)
+            {Odpoczynek(i,dt);return 0f;}
+        }
+        var body=cialaZajec[i];if(!body.enabled)body.enabled=true;
+        body.Move(step+Vector3.down*(2f*K*dt));
+        float moved=Vector3.ProjectOnPlane(actor.position-before,Vector3.up).magnitude;
+        if(moved>.0001f&&step.sqrMagnitude>1e-8f)actor.rotation=Quaternion.RotateTowards(actor.rotation,Quaternion.LookRotation(step),300f*dt);
+        zajecRuch[i].Ruch(dt>0f?moved/(K*dt):0f,dt);return moved;
+    }
+    bool PrzygotujCwiczenie(int i)
+    {
+        var state=obwody[i];var slot=state.miejsce;var motion=zajecRuch[i];
+        state.korekta=Vector3.zero;dom[i].rotation=Quaternion.LookRotation(slot.przod);
+        if(slot.bieg||slot.worek)return true;
+        if(!motion.Odtworz(slot.klip,0f,1f)||!state.lewa.Gotowa||!state.prawa.Gotowa)return false;
+        var left=motion.Kosc("LeftFoot");var right=motion.Kosc("RightFoot");var hip=motion.Kosc("Hips");
+        if(!left||!right||!hip)return false;
+        Vector3 support=(left.position+right.position)*.5f;support.y=Mathf.Min(left.position.y,right.position.y)-state.stopaOdZiemi;
+        if(slot.proba==P.Porecze)support=(state.lewa.Srodek(.040f)+state.prawa.Srodek(.040f))*.5f;
+        else if(slot.proba==P.Rower||slot.proba==P.Brzuszki)support=hip.position-Vector3.up*.08f*K;
+        state.korekta=slot.kotwica-support;
+        if(state.korekta.magnitude>2.5f*K)return false;
+        state.chwytL=state.lewa.nadgarstek.position+state.korekta;state.chwytP=state.prawa.nadgarstek.position+state.korekta;
+        if(slot.proba==P.Porecze||slot.proba==P.Rower)
+        {
+            if(!ChwytSprzetu(slot,state.lewa.Srodek(.04f)+state.korekta,out var l)||
+               !ChwytSprzetu(slot,state.prawa.Srodek(.04f)+state.korekta,out var r))return false;
+            state.chwytL+=l-(state.lewa.Srodek(.04f)+state.korekta);
+            state.chwytP+=r-(state.prawa.Srodek(.04f)+state.korekta);
+        }
+        if(slot.proba==P.Kettle)
+        {
+            // The mesh-size index is the same index used by the player's load
+            // picker. Only its actual mass is read; no invented NPC score.
+            state.obciazenieCyklu=new BraxObozObciazenie("KETTLEBELL",slot.indeks,0f,0f,100f).Wartosc;
+            if(state.obciazenieCyklu<=0)return false;
+            state.ciezar=slot.stacja.rozmiary[slot.indeks];
+            var r=state.ciezar.GetComponentInChildren<Renderer>();if(!r)return false;
+            state.ciezarStart=state.ciezar.position;state.ciezarObrot=state.ciezar.rotation;
+            state.ciezarSrodek=r.bounds.center;state.ciezarSrodek.y=r.bounds.max.y-.0125f*K;
+            state.ciezarOs=r.bounds.size.x>r.bounds.size.z?Vector3.right:Vector3.forward;
+            state.kolizje=state.ciezar.GetComponentsInChildren<Collider>(true);state.kolizjeStan=new bool[state.kolizje.Length];
+            for(int k=0;k<state.kolizje.Length;k++){state.kolizjeStan[k]=state.kolizje[k].enabled;state.kolizje[k].enabled=false;}
+        }
+        if(slot.proba==P.Rower)
+        {
+            var st=slot.stacja;state.korbaObrot=st.korba.localRotation;state.koloObrot=st.kolo.localRotation;
+            state.pedalLObrot=st.pedalL.localRotation;state.pedalPObrot=st.pedalP.localRotation;
+            state.obciazenieCyklu=(st.Wybor.Rower?st.Wybor:st.Opcja(0)).Wartosc;
+        }
+        state.sprzetPrzygotowany=true;
+        motion.Spoczynek(1f);return true;
+    }
+    bool Cwicz(int i,float dt)
+    {
+        var state=obwody[i];var slot=state.miejsce;var motion=zajecRuch[i];state.czas+=dt;
+        if(slot.bieg)
+        {
+            float speed=Mathf.Clamp(motion.BiegMs,2.5f,4.5f);float next=Mathf.Min((float)slot.bieg.Tor.Dystans,state.droga+speed*dt);
+            var point=slot.bieg.Tor.Pozycja(slot.pas,next);
+            var target=new Vector3((float)point.X,slot.bieg.poziom,(float)point.Z)*K;
+            var delta=Vector3.ProjectOnPlane(target-dom[i].position,Vector3.up);
+            float moved=KrokZajec(i,Vector3.ClampMagnitude(delta,speed*K*dt),dt);
+            state.droga=Mathf.Min(next,state.droga+moved/K);
+            state.bezPostepu=moved>.02f*K*dt?0f:state.bezPostepu+dt;
+            if(state.bezPostepu>8f){state.blednaPodpora=true;return false;}
+            if(state.droga+0.1f<(float)slot.bieg.Tor.Dystans)return false;
+            T.Wynik(i,slot.proba,Mathf.RoundToInt(state.czas*100f),dzienZajec);BraxObozPlan.ZapiszTeraz();return true;
+        }
+        if(slot.worek)
+        {
+            float length=Mathf.Max(.5f,motion.Dlugosc(slot.klip));float cycle=length+.55f;
+            int current=Mathf.FloorToInt(state.czas/cycle);float t=state.czas-current*cycle;
+            if(current!=state.cykle){state.cykle=current;state.kontakt=false;state.maPiesc=false;}
+            if(t<length)
+            {
+                motion.Odtworz(slot.klip,t,dt,false);var hand=motion.Kosc("LeftHandMiddle1");
+                if(hand&&!state.kontakt&&state.maPiesc)
+                {
+                    var movement=hand.position-state.poprzedniaPiesc;
+                    if(movement.sqrMagnitude>1e-7f&&Physics.SphereCast(state.poprzedniaPiesc,.045f*K,movement.normalized,out var hit,movement.magnitude,WarstwyZajec,QueryTriggerInteraction.Ignore)&&hit.collider.GetComponentInParent<BraxWorek>()==slot.worek)
+                    {state.kontakt=slot.worek.StrikeFromNpc(dom[i].position,dom[i].forward);if(state.kontakt)state.trafienia++;}
+                }
+                if(hand){state.poprzedniaPiesc=hand.position;state.maPiesc=true;}
+            }
+            else motion.Odtworz("CAMP_GUARD",t,dt);
+            if(current<12)return false;
+            if(state.trafienia==0){state.blednaPodpora=true;return false;}
+            var zadanie=state.plan[state.etap];
+            T.Wynik(i,zadanie,Mathf.RoundToInt(100f*state.trafienia/12f),dzienZajec);BraxObozPlan.ZapiszTeraz();return true;
+        }
+        var program=BraxObozTrainingStation.Program(slot.stacja.label);float period=Mathf.Max(.5f,program.praca+program.powrot);
+        float fraction=Mathf.Repeat(state.czas,period)/period;
+        state.cykle=Mathf.Min(program.cykle,Mathf.FloorToInt(state.czas/period));
+        ProbkujStanowisko(i,motion.Dlugosc(slot.klip)*fraction,dt,1f);
+        if(state.blednaPodpora)return false;
+        if(state.czas<period*program.cykle)return false;
+        // Use the held mesh's mass / the bike's current resistance, and only
+        // complete supported cycles. An aborted pose never reaches this score.
+        if(state.obciazenieCyklu>0)T.Wynik(i,slot.proba,state.obciazenieCyklu*state.cykle,dzienZajec);
+        else if(BraxLigaTabela.Procent(slot.proba))T.Wynik(i,slot.proba,Mathf.RoundToInt(100f*state.cykle/program.cykle),dzienZajec);
+        BraxObozPlan.ZapiszTeraz();return true;
+    }
+    void ProbkujStanowisko(int i,float time,float dt,float blend)
+    {
+        var state=obwody[i];var slot=state.miejsce;if(slot==null)return;
+        var motion=zajecRuch[i];motion.Odtworz(slot.klip,time,dt);
+        modele[i].transform.localPosition+=dom[i].InverseTransformVector(state.korekta)*blend;
+        if(slot.proba==P.Porecze&&blend>=1f)
+        {if(!ProwadzReke(i,"Left",state.chwytL)||!ProwadzReke(i,"Right",state.chwytP))state.blednaPodpora=true;}
+        if(state.ciezar)
+        {
+            var wrist=state.prawa.Srodek(.013f);
+            var rot=Quaternion.FromToRotation(state.ciezarOs,state.prawa.Os);
+            state.ciezar.SetPositionAndRotation(Vector3.Lerp(state.ciezarStart,wrist+rot*(state.ciezarStart-state.ciezarSrodek),blend),Quaternion.Slerp(state.ciezarObrot,rot*state.ciezarObrot,blend));
+        }
+        if(slot.proba==P.Fale&&blend>=1f)slot.stacja.liny.Grip(state.lewa.Srodek(.023f),state.prawa.Srodek(.023f),dt);
+        if(slot.proba==P.Rower&&blend>=1f)
+        {
+            var st=slot.stacja;float phase=time/Mathf.Max(.01f,motion.Dlugosc(slot.klip));st.UstawKorbe(phase,state.cykle);
+            bool supported=ProwadzReke(i,"Left",state.chwytL)&ProwadzReke(i,"Right",state.chwytP);
+            supported&=ProwadzNoge(i,"Left",st.pedalL.position+Vector3.up*state.stopaOdZiemi);
+            supported&=ProwadzNoge(i,"Right",st.pedalP.position+Vector3.up*state.stopaOdZiemi);
+            if(!supported)state.blednaPodpora=true;
+        }
+    }
+    bool ProwadzReke(int i,string side,Vector3 target)
+    {return ProwadzKonczyne(i,side+"Arm",side+"ForeArm",side+"Hand",target);}
+    bool ProwadzNoge(int i,string side,Vector3 target)
+    {return ProwadzKonczyne(i,side+"UpLeg",side+"Leg",side+"Foot",target);}
+    bool ProwadzKonczyne(int i,string a,string b,string c,Vector3 target)
+    {
+        var motion=zajecRuch[i];var start=motion.Kosc(a);var elbow=motion.Kosc(b);var end=motion.Kosc(c);
+        if(!start||!elbow||!end)return false;var rotation=end.rotation;
+        float reach=Vector3.Distance(start.position,elbow.position)+Vector3.Distance(elbow.position,end.position);
+        if(Vector3.Distance(start.position,target)>reach*.999f)return false;
+        BraxObozPosilek.Ustaw(start,elbow,end,target,elbow.position-start.position);end.rotation=rotation;
+        return Vector3.Distance(end.position,target)<.035f*K;
+    }
+    void ZwolnijSprzet(int i)
+    {
+        if(obwody==null||i<0||i>=obwody.Length)return;var state=obwody[i];var slot=state.miejsce;
+        if(state.ciezar){state.ciezar.SetPositionAndRotation(state.ciezarStart,state.ciezarObrot);state.ciezar=null;}
+        for(int n=0;n<state.kolizje.Length;n++)if(state.kolizje[n])state.kolizje[n].enabled=state.kolizjeStan[n];
+        state.kolizje=Array.Empty<Collider>();state.kolizjeStan=Array.Empty<bool>();
+        if(slot!=null)
+        {
+            if(state.sprzetPrzygotowany&&slot.proba==P.Fale&&slot.stacja&&slot.stacja.liny)slot.stacja.liny.Release();
+            if(state.sprzetPrzygotowany&&slot.proba==P.Rower&&slot.stacja&&slot.stacja.Naped)
+            {
+                var st=slot.stacja;st.korba.localRotation=state.korbaObrot;st.kolo.localRotation=state.koloObrot;
+                st.pedalL.localRotation=state.pedalLObrot;st.pedalP.localRotation=state.pedalPObrot;
+            }
+            if(slot.wlasciciel==i)slot.wlasciciel=-1;
+        }
+        state.miejsce=null;state.korekta=Vector3.zero;state.sprzetPrzygotowany=false;
+    }
+}

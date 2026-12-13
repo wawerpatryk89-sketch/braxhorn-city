@@ -246,6 +246,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     // Commands for the free-roam and training controllers.
     public bool Polecenie(string key)
     {
+        if(gracz&&gracz.BlokadaObozu)return false;
         switch (key)
         {
             case "punch": return Przycisk(CampStrike.Punch);
@@ -265,6 +266,9 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     public bool Przycisk(CampStrike b)
     {
+        if(gracz&&gracz.BlokadaObozu)return false;
+        if((b==CampStrike.Punch||b==CampStrike.Heavy||b==CampStrike.Kick||b==CampStrike.HeavyKick||b==CampStrike.Combo)&&
+            BraxObozPrzyciski.PrzedWorkiem(()=>Przycisk(b)))return true;
         string id=null;
         switch(b)
         {
@@ -499,6 +503,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     void LateUpdate()
     {
+        if(gracz&&gracz.BlokadaObozu){Garda=false;return;}
         if (NaStanowisku) return;
         if (!Gotowy || WRingu || NaLinie || NaBiezni || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;
         Garda = Input.GetKey(KeyCode.LeftControl) || BraxObozPrzyciski.Trzymany(BraxObozPrzyciski.Garda);

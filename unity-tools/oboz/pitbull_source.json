@@ -1,0 +1,389 @@
+{
+  "schema": 1,
+  "id": "PITBULL",
+  "displayName": "PITBULL",
+  "source_id": "liga_pitbull_db87aab0",
+  "repository": "wawerpatryk89-sketch/braxhorn-city",
+  "release_id": 443180649,
+  "asset_id": 740143807,
+  "archive": "pitbul.zip",
+  "archive_sha256": "5ad0658647a77b79f3d0e654d83e10e5f57d4cc1bd52a00eb43acb6292cd26ab",
+  "model": "tripo_convert_db87aab0-cbe7-4e15-b1e3-0b3c457aafa8.fbx",
+  "model_sha256": "6523822cfaea158fcb7532c69d29b1f99b8c8d611bf70b3d0115ca179245436c",
+  "source_vertices": 14623,
+  "source_bones": 65,
+  "height_metres": 1.82,
+  "motion_profile_source": "Postacie/ruchy/mixamo.json#liga_pitbull_79145b1e",
+  "motion_profile_commit": "1af798eba959ac7d656b4367dad7544916c7a02f",
+  "model_note": "Owner selected the actual db87aab0 pitbul.zip; this is not the missing 79145b1e model. The assigned T motion profile is retargeted to this actual native skeleton.",
+  "motion_archives": {
+    "T": {
+      "release_id": 443180649,
+      "tag": "postacie-globalne-20261112",
+      "name": "Pozycja_T_animacje_20261114.zip",
+      "sha256": "a4b9b57cd211f0362ee3da7882f21fef1a716ecf5226a3bfe49da933d608b7a5",
+      "asset_id": 748007669
+    },
+    "walk": {
+      "release_id": 443180649,
+      "tag": "postacie-globalne-20261112",
+      "name": "Chody_T_wlasciciela_5.zip",
+      "sha256": "ec7b209d00a6a8a3607f8c706dd5f7b4e68c04130f8f671215e0350b6b96848e",
+      "asset_id": 748456246
+    }
+  },
+  "actions": [
+    {
+      "id": "Idle",
+      "source": "Regular_Light_mixamo_a2d488d",
+      "sha256": "5e1ca321566a6b127f94cdc1c5f1c82cf67f36e656c1bae67a878ea6cfd576b2",
+      "file": "Ruchy/Regular_Light_mixamo_a2d488d_fb2ab37c561a82bb.fbx",
+      "archive": "T",
+      "original_source_sha256": "fb2ab37c561a82bb921267ed47b45e84305049b2a8dcaa3216b7b8491ef9504d",
+      "catalog_curves_sha256": "8cbfedc1f34d5c3ab640f6fc60b4cade816ff995d65f85fac0831b8b23eaa8a0",
+      "catalog_reference_sha256": "2d33b0876b99f700a6c549e81781a5a46988a78000703ce62dd9691d313f69a6"
+    },
+    {
+      "id": "Walk",
+      "source": "Strut Walking",
+      "sha256": "921f21be512f72a5d8e18040440cb686a1f24091abddfd58706ec564248eedc2",
+      "file": "Strut Walking.fbx",
+      "archive": "walk"
+    },
+    {
+      "id": "Run",
+      "source": "Fast Run",
+      "sha256": "b3d6070085efc6677db8899d48105687f3f1d174d3dcaaea42d0c2e1f888eb30",
+      "file": "Ruchy/Fast_Run_b3d6070085efc667.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Jump",
+      "source": "Jump",
+      "sha256": "42b4a316a6c17fb58754e471652ccbcb58821fd730ba0fbb4b7cdc1c06c3f843",
+      "file": "Ruchy/Jump_42b4a316a6c17fb5.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "SitDown",
+      "source": "Sitting",
+      "sha256": "513db4532dc710a04763bf9bf3f404fd0821e624b29341986f43cd2c3295fa06",
+      "file": "Ruchy/Sitting_513db4532dc710a0.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "SeatedIdle",
+      "source": "Seated Idle",
+      "sha256": "ca846248da90e9b9156200e1e5420a45880284b429f149a5f5c514da22341680",
+      "file": "Ruchy/Seated_Idle_ca846248da90e9b9.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "StandUp",
+      "source": "SitDown_UseLaptop_mixamo_57de780",
+      "sha256": "dbd4b1ad89f70a18ef8dd75f888f39a4a4267401a7393ac2fcbfba86e6c956bf",
+      "file": "Ruchy/SitDown_UseLaptop_mixamo_57de780_a282e334d67ded69.fbx",
+      "archive": "T",
+      "original_source_sha256": "a282e334d67ded69b3dd5488fb9bd596b755fb01524d5a8057181d490f7f121d",
+      "catalog_curves_sha256": "1f46cf6c676694432a891ca748eee8ff5cc0cb9dad3ba90883617837f72ed04a",
+      "catalog_reference_sha256": "896a9b8c2753354754684ee44f55494d46d558d4cfe9e3221a455dc190d41a1d"
+    },
+    {
+      "id": "Talk",
+      "source": "Talking (5)",
+      "sha256": "55c7299857c8439242089adca10333b6f9f5458c2c9a1c0feeff78cf4d16d0e5",
+      "file": "Ruchy/Talking_5_55c7299857c84392.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Wave",
+      "source": "Waving",
+      "sha256": "a461701d1ac04b185a42bd43f78d7ad893a9cb7656ec4b200b9c02ac1bdb6ef8",
+      "file": "Ruchy/Waving_a461701d1ac04b18.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Point",
+      "source": "Pointing (2)",
+      "sha256": "4b4287b76924c42b8c091a7c7cf8b732f0fef4fafdb501d6cd174d022f618b86",
+      "file": "Ruchy/Pointing_2_4b4287b76924c42b.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Jab",
+      "source": "Lead Jab (2)",
+      "sha256": "dc4d75012eb34c2a6400f46cdb5536046abc4fdb04ff296c7e0ccad2567461a5",
+      "file": "Ruchy/Lead_Jab_2_dc4d75012eb34c2a.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Cross",
+      "source": "Body Jab Cross",
+      "sha256": "565ff69c576ddfd94076de7b0e62d85876f0365b4ac99879534ede3bf2c7f233",
+      "file": "Ruchy/Body_Jab_Cross_565ff69c576ddfd9.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Hook",
+      "source": "Hook (6)",
+      "sha256": "9c7a13798bbe01f2b166e5fa3f67c050f38380a538aef9e44b8c74ac24fed3a8",
+      "file": "Ruchy/Hook_6_9c7a13798bbe01f2.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "SideKick",
+      "source": "Mma Kick (3)",
+      "sha256": "e0f032e911a3bc1f2b941a5775e5066b1585af6b65b9b05152e363daeef83747",
+      "file": "Ruchy/Mma_Kick_3_e0f032e911a3bc1f.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "RoundhouseKick",
+      "source": "Roundhouse Kick (2)",
+      "sha256": "b94fe23681a3ce1791781f376757e9c9dd1a5c27e757e9b5a82fe21889a3ecd3",
+      "file": "Ruchy/Roundhouse_Kick_2_b94fe23681a3ce17.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Knee",
+      "source": "Illegal Knee",
+      "sha256": "733fa119d6b2491fd21739ed12cd0a518304fce5b6fde151ee852fb917a75427",
+      "file": "Ruchy/Illegal_Knee_733fa119d6b2491f.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "CombatIdle",
+      "source": "Boxing (4)",
+      "sha256": "9c0b69efc00f127d66db1d2ade9714b587270dde95859e5f18f14e467bc78129",
+      "file": "Ruchy/Boxing_4_9c0b69efc00f127d.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Dodge",
+      "source": "Dodging",
+      "sha256": "8cf5158b9b8851ff5340bd570c72100f58c01eb7b1c15e549434e19076d7ecff",
+      "file": "Ruchy/Dodging_8cf5158b9b8851ff.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Block",
+      "source": "Right Block",
+      "sha256": "b947ccc9eb7b171eb1063e4e5539be9d0b0de4d1a0c331cbd6b234a4e7548655",
+      "file": "Ruchy/Right_Block_b947ccc9eb7b171e.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "BlockAlt",
+      "source": "Center Block (3)",
+      "sha256": "df63da14bc7cc776444d20456b0d31a52ca0efa30caf6069afe73e60265289f9",
+      "file": "Ruchy/Center_Block_3_df63da14bc7cc776.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "StepBack",
+      "source": "Step Backward",
+      "sha256": "7c26ff8b3dee2163b998858acf64047ba0d2413a9cb499f78dee042b27610355",
+      "file": "Ruchy/Step_Backward_7c26ff8b3dee2163.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "SideStep",
+      "source": "Medium Left Side Step",
+      "sha256": "4849b647922abf59ad19c6a953f1d79fe133ffd229e38a3a5ea8ccf83f43158f",
+      "file": "Ruchy/Medium_Left_Side_Step_4849b647922abf59.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "HitHead",
+      "source": "Medium Hit To Head (1)",
+      "sha256": "64694bc4b5ebbaa1d4ca1caa05e7a49268943419577113afef07b2f6226fe3f0",
+      "file": "Ruchy/Medium_Hit_To_Head_1_64694bc4b5ebbaa1.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "HitBody",
+      "source": "Big Side Hit",
+      "sha256": "e128da8bd1bd8abe9936d52284ac7b9b5ae81cf978424438cbded30415120235",
+      "file": "Ruchy/Big_Side_Hit_e128da8bd1bd8abe.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "HitHeavy",
+      "source": "Receiving An Uppercut",
+      "sha256": "0247c94298c7f9a7f3f4bf393d96efe2e8b02520bae24290d3a9d9df934af273",
+      "file": "Ruchy/Receiving_An_Uppercut_0247c94298c7f9a7.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Fall",
+      "source": "Dying (1)",
+      "sha256": "84f2d80d12c9d1c1877d9a510b03cf33a0aa3a7335c294e376b4c9a8bd455740",
+      "file": "Ruchy/Dying_1_84f2d80d12c9d1c1.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "GetUp",
+      "source": "Zombie Stand Up",
+      "sha256": "64fa0742fbe0ddf9a5d1fd5737444b4cab8cf06c6878228eb4daff728f57bb04",
+      "file": "Ruchy/Zombie_Stand_Up_64fa0742fbe0ddf9.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Victory",
+      "source": "Standing Clap (2)",
+      "sha256": "e4df07915031a79774fe203ccb0406edc931b9287d46515b97b326915b0730b6",
+      "file": "Ruchy/Standing_Clap_2_a61428be620be806.fbx",
+      "archive": "T",
+      "original_source_sha256": "a61428be620be806ea31954d52a83446fdb08b77766bb9bd08fa13a4a6da66e4",
+      "catalog_curves_sha256": "1018172ba02e97daf37fb3bd73f9bb5cb01e7998c418b5d2d2f6a74713509b00",
+      "catalog_reference_sha256": "70469800ffa6ece1bdf0c28d1b317e253e27d266f37b11865cce935f00b7918b"
+    },
+    {
+      "id": "Taunt",
+      "source": "Yelling",
+      "sha256": "d22b71e5cfb92c5c4badc22282e0e53f5b95c5391b875b40a5f3162360045a63",
+      "file": "Ruchy/Yelling_d22b71e5cfb92c5c.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "LegSweep",
+      "source": "Leg Sweep (3)",
+      "sha256": "265710f3abf4c802648d47c7faa9c9111d5c0cb701671f8721c2cd2992fcfea6",
+      "file": "Ruchy/Leg_Sweep_3_265710f3abf4c802.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Gym1",
+      "source": "Back Squat",
+      "sha256": "aa45ae073f1744e5b21aae5df5081b3a33ddecd1345b1e84e1d6b7e49bff6c16",
+      "file": "Ruchy/Back_Squat_aa45ae073f1744e5.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Gym2",
+      "source": "Bicep Curl",
+      "sha256": "7672ba471289139c7c7b70bc7bcc17801086373e5aed02d8c03f91d9a105b2d4",
+      "file": "Ruchy/Bicep_Curl_7672ba471289139c.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Gym3",
+      "source": "Kettlebell Swing",
+      "sha256": "9e419fb99cf4b469172e97b3ddb40e2b25308ae3efb2abf42a6e8fb88e177c67",
+      "file": "Ruchy/Kettlebell_Swing_9e419fb99cf4b469.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Combo",
+      "source": "Punch Combo (1)",
+      "sha256": "f4bf42ae7879557fcdf922aa11cdec5fa035299763b2ac9587c29a36f3be6303",
+      "file": "Ruchy/Punch_Combo_1_f4bf42ae7879557f.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "SignatureKick",
+      "source": "Mma Kick (4)",
+      "sha256": "f09e2e8ff8cfa8f7ed8673f64451f4a2efa4db87e59b5f6fd421a8c922075e3f",
+      "file": "Ruchy/Mma_Kick_4_f09e2e8ff8cfa8f7.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "KickAlt",
+      "source": "Kicking (5)",
+      "sha256": "db53103523fa7344d2886dc6124428ea7ebcae759a9f7c102a6a92207dd0769f",
+      "file": "Ruchy/Kicking_5_db53103523fa7344.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "FootworkAlt",
+      "source": "Short Step Forward",
+      "sha256": "fc73af8c7debec0570d0d761aa53e6b0a6af19ce25e7381e71563d4178e872c8",
+      "file": "Ruchy/Short_Step_Forward_fc73af8c7debec05.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "HitHeadAlt",
+      "source": "Head Hit (4)",
+      "sha256": "5f271f2f555c4728b58799a4517171ae676feaa02e735b8f02e3d9920b7a7bb8",
+      "file": "Ruchy/Head_Hit_4_5f271f2f555c4728.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "WarmUp",
+      "source": "Boxing (5)",
+      "sha256": "b7b7e1019afee2fed6dbfd9ce57253d370edcb1af3a7dea1cdfd01e4a76a95ab",
+      "file": "Ruchy/Boxing_5_b7b7e1019afee2fe.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "SuperCombo",
+      "source": "Jab Cross",
+      "sha256": "d319200a306bb50ddc53c406cf6c16422496a441b7f681aa329acc9d4f9c937e",
+      "file": "Ruchy/Jab_Cross_d319200a306bb50d.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "HeavyHitRecoil",
+      "source": "Big Stomach Hit",
+      "sha256": "ddee9edeffdcab5cb0552e480dc5eafedcfe74a263a6db4f167e41f52ef1114c",
+      "file": "Ruchy/Big_Stomach_Hit_ddee9edeffdcab5c.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "ComboFinisherRecoil",
+      "source": "Head Hit (2)",
+      "sha256": "83698da5e732d8c8665d2ab776ab6beb31be8af1470788147fcdce7f06002bf0",
+      "file": "Ruchy/Head_Hit_2_83698da5e732d8c8.fbx",
+      "archive": "T"
+    },
+    {
+      "id": "Defeat",
+      "source": "Defeat (1)",
+      "sha256": "fc83ed358b9cf02bd7e117a36d14d2d1d6a06b6c9cc442ccc43817a23a0bf7b4",
+      "file": "Ruchy/Defeat_1_fc83ed358b9cf02b.fbx",
+      "archive": "T"
+    }
+  ],
+  "recovery_source": {
+    "fighter": "BRAX",
+    "model_canonical_sha256": "0af6b8ac36321d2130ae0dd1649b335ed2e20e68ce4c4d15387a88c10ae5896a",
+    "fighter_manifest_sha256": "b5195e1bc263f1d32978be0d050cf43d4b86bf56473bac9314dfa378b4e40bde",
+    "reason": "The original T profile falls prone but its Zombie Stand Up starts supine. Preserve all 43 T takes. Retarget the actual Arena back-fall and get-up to the own rig, blend the final 0.4 seconds of landing to the first get-up pose and hold that exact pose while down. The transition is explicit and applies no root yaw.",
+    "actions": [
+      {
+        "id": "RECOVERY_FALL",
+        "source": "FLY",
+        "sha256": "0ad9a917bec081e11a933fb3cbcfa04fcf8fcbfe2436f5b02f7f598a3ba90133",
+        "file": "actions/FLY.bytes"
+      },
+      {
+        "id": "RECOVERY_LAND",
+        "source": "FLY_LAND",
+        "sha256": "1ce9d8178f67cfccd09536276e68cdf650084bd8216d945bd3669a6909805f21",
+        "file": "actions/FLY_LAND.bytes",
+        "transition": {
+          "target_id": "RECOVERY_GETUP",
+          "source": "GETUP",
+          "source_time": 0,
+          "seconds": 0.4,
+          "interpolation": "smoothstep-local-TRS-quaternion-slerp"
+        }
+      },
+      {
+        "id": "RECOVERY_DOWN",
+        "source": "GETUP",
+        "sha256": "916a55d19e212736d00f22e94652bfd94fcef3b431fec349a3b0d1753563745a",
+        "file": "actions/GETUP.bytes",
+        "mode": "hold",
+        "source_time": 0,
+        "duration": 0.35
+      },
+      {
+        "id": "RECOVERY_GETUP",
+        "source": "GETUP",
+        "sha256": "916a55d19e212736d00f22e94652bfd94fcef3b431fec349a3b0d1753563745a",
+        "file": "actions/GETUP.bytes"
+      }
+    ]
+  }
+}

@@ -27,19 +27,24 @@ TARBALL_SHA256 = "dbd956f4e4de9d5b50980c2e0988f80e0fe8157da2f041f000ae1608f61b62
 RELEASE_TAG = "oboz-review-latest"
 ASSET = "oboz-arena-liga-v271.tar.gz.enc"
 OPENSSL = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-md", "sha256"]
-FIGHTERS = {"BRAX": 194, "NYXA": 171}
-FIGHTERS.update({"VEXA": 161, "KROV": 161, "BEAR": 203, "NINA": 160, "DANNY": 161, "BOSS": 121})
+ARENA_FIGHTERS = {"BRAX": 194, "NYXA": 171, "VEXA": 161, "KROV": 161, "BEAR": 203, "NINA": 160, "DANNY": 161, "DEMON": 160}
+# Ten real league participants. BOSS and ZOMBIE are Arena staff, never camp fighters.
+FIGHTERS = {**{key:value for key,value in ARENA_FIGHTERS.items() if key != "DEMON"},
+            "BOKSER": 57, "PITBULL": 47, "DEMON": 160}
 FILES = ["fighter.json", "model.bytes", "material.json",
          "color.png", "normal.png", "metallicSmoothness.png"]
 PINNED = {
+    "DEMON/fighter.json": "2d0f313529a287d600454772215dfd1fc715fe98991fd15a97727773b71ed903",
+    "DEMON/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
+    "DEMON/color.png": "7e99cdb7e7226c07b1a0bc1ecbde71702ba2c2bd493eaed6cfaa702fea55914f",
+    "DEMON/normal.png": "68fb792236b5f26733925d17fd397b3c6e780df68ae0e7f6c25df249ce650a31",
+    "DEMON/metallicSmoothness.png": "16799dc2be6e19d8a720eb1f89aba1cea63732daa93d3c1f5aab1eba00ddc16b",
     "BRAX/fighter.json": "b5195e1bc263f1d32978be0d050cf43d4b86bf56473bac9314dfa378b4e40bde",
-    "BRAX/model.bytes": "ab1ceb48d7a07b6b8d650e7e84a0d49c968eb3c653d147d5a8e389ecf7524b53",
     "BRAX/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
     "BRAX/color.png": "7f1d2022105179478aa21fda8559c72cda7211927fb978a31dcd60b954ff412c",
     "BRAX/normal.png": "5f6fc8e86806b80a70f0ae4176432305cd632cda39c482a45df9d46ddeada052",
     "BRAX/metallicSmoothness.png": "e09b3fe7a07d49f8053b049d16c1d505be7187d10f3674e8955f43b867776cbe",
     "NYXA/fighter.json": "173aceee69ae3a34753ea2fa6493e12fb4892c591525ac893914b920a501c142",
-    "NYXA/model.bytes": "7444361df644ad62fb6df8c7736bc802cf77aac15af5292f683fd3dc1f2f402a",
     "NYXA/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
     "NYXA/color.png": "af07926459186a7961e44496e3378a1fdb795de37c9933a7704b89f3d232e512",
     "NYXA/normal.png": "441edd2538270a134a4bc739c9874ae7fb3be82b80c20af8dc183120ecafe8d3",
@@ -69,19 +74,16 @@ PINNED = {
     "BEAR/normal.png": "20994540e96a56d87e1c27cb86965e41b09418b7915b58142ea221c7c093b692",
     "BEAR/metallicSmoothness.png": "1c364b378429bddd76d339340e3f1f66a2f41e679c238068c18852df29578f70",
     "BEAR/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
-    "BOSS/fighter.json": "0ab6ae9b824e3b2db1eca4bb11d9d44196daeb2302273edb5bdbd354afeb5045",
-    "BOSS/color.png": "ceb68b0e7f0468327d1231b1ac8cd10afb9af64b65aa1f07808b32bafe06e1e9",
-    "BOSS/normal.png": "7b501b0cf1dd7e25e4a0abd0992249c3ee62d895877bdeb4c3d9fd19ef5c922a",
-    "BOSS/metallicSmoothness.png": "646f5cd1ef75d59d0f1bd3ebda71ea91a4fca71df3f9aca78fff90a266df4a2e",
-    "BOSS/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
 }
 MODELS = {
+    "DEMON": "f97d23fcae8c8f1c0b05e1488dcbad96c07b64d4679346020b1e83c9e9df2ba1",
+    "NYXA": "674d89454da316a86c1bc3ceb9f41a911ad6186c407cd95a4a8f43f6b169eb19",
+    "BRAX": "0af6b8ac36321d2130ae0dd1649b335ed2e20e68ce4c4d15387a88c10ae5896a",
     "VEXA": "034a81b496936ffe3a2edf1d52e4a8f36dd4d6cdebae427ea7313ff03798bc24",
     "KROV": "17bf86ca0c4ed6dc7c3f304043b52f3578da55dd3a6103e94822a846e8001bf4",
     "NINA": "b09c5ece33ef985cb927b13d78015ffc390f1b93f76083dac1a3d618eb247301",
     "DANNY": "0a8f03e04aaf06014e846afcce470777b726e7013f533b674c0f3cf0c022a2b5",
     "BEAR": "144653aa7232741464373fc21a75808c075a493b1b23baf36c4f96b2dd1f2cdb",
-    "BOSS": "bcff4326d6d8dc4b3948de9fe4fc11df12ca39a0f428b4fd151776b6c97b5d14"
 }
 
 
@@ -93,10 +95,10 @@ def sha(path: Path) -> str:
     return h.hexdigest()
 
 
-def wanted(folder: Path) -> list[str]:
+def wanted(folder: Path, include_boxer: bool = True) -> list[str]:
     """Ścieżki względne (FIGHTER/plik) wymagane w paczce: stałe pliki + akcje z fighter.json."""
     names = []
-    for fid, count in FIGHTERS.items():
+    for fid, count in (FIGHTERS if include_boxer else ARENA_FIGHTERS).items():
         names += [f"{fid}/{n}" for n in FILES]
         info = json.loads((folder / fid / "fighter.json").read_text(encoding="utf-8"))
         if info.get("id") != fid or info.get("complete") is not True or len(info.get("actions", [])) != count:
@@ -109,9 +111,11 @@ def wanted(folder: Path) -> list[str]:
     return names
 
 
-def verify(folder: Path) -> int:
+def verify(folder: Path, include_boxer: bool = True) -> int:
     import gzip
     import uuid
+    # Reproduced original exporter @176c6ed1b215a7994c6e67f6572fc5c87a8c5b74,
+    # v271 source-lock SHA3dfb80308061ef7f5cdf63b7bd77abcb9c0ae951539162845751ec09c7c91c98.
     # The exporter generates a new UUID for the empty Stage on every export.
     # Hash every other byte, including all mesh buffers and all bone IDs.
     for fid, expected in MODELS.items():
@@ -126,15 +130,19 @@ def verify(folder: Path) -> int:
         p = folder / rel
         if not p.is_file() or sha(p) != expected:
             raise ValueError(f"Suma SHA-256 nie zgadza się: {rel}")
-    wanted(folder)
+    wanted(folder, include_boxer)
     n = 0
-    for fid in FIGHTERS:
+    for fid in (FIGHTERS if include_boxer else ARENA_FIGHTERS):
         info = json.loads((folder / fid / "fighter.json").read_text(encoding="utf-8"))
         for a in info["actions"]:
             p = folder / fid / a["file"]
             if not p.is_file() or sha(p) != a["sha256"]:
                 raise ValueError(f"{fid}/{a['id']}: suma akcji nie zgadza się")
             n += 1
+    if include_boxer:
+        import bokser_fighter, pitbull_fighter
+        bokser_fighter.verify(folder/"BOKSER")
+        pitbull_fighter.verify(folder/"PITBULL")
     return n
 
 
@@ -147,7 +155,7 @@ def extract(tar_path: Path, stage: Path, prefix: str) -> None:
             if not name.startswith(prefix):
                 continue
             rel = PurePosixPath(name[len(prefix):])
-            if not rel.parts or rel.parts[0] not in FIGHTERS or ".." in rel.parts or rel.is_absolute():
+            if not rel.parts or rel.parts[0] not in ARENA_FIGHTERS or ".." in rel.parts or rel.is_absolute():
                 continue
             # Ignore simulation data even in older encrypted backups.
             if len(rel.parts) < 2 or (rel.parts[1] not in FILES and rel.parts[1] != "actions"):
@@ -162,9 +170,9 @@ def extract(tar_path: Path, stage: Path, prefix: str) -> None:
                 shutil.copyfileobj(src, out)
 
 
-def prune(stage: Path) -> None:
+def prune(stage: Path, include_boxer: bool = True) -> None:
     """Zostaw w etapie tylko pliki potrzebne obozowi (bez metalness/roughness — importer ich nie używa)."""
-    keep = {stage.joinpath(*PurePosixPath(r).parts) for r in wanted(stage)}
+    keep = {stage.joinpath(*PurePosixPath(r).parts) for r in wanted(stage, include_boxer)}
     for p in sorted(stage.rglob("*"), reverse=True):
         if p.is_file() and p not in keep:
             p.unlink()
@@ -184,7 +192,7 @@ def from_release(repo: str, tmp: Path, stage: Path) -> bool:
         plain = tmp / "arena-postacie.tar.gz"
         subprocess.run(OPENSSL + ["-d", "-in", str(tmp / ASSET), "-out", str(plain), "-pass", "env:KLUCZ"], check=True)
         extract(plain, stage, "")
-        verify(stage)
+        verify(stage, include_boxer=False)
     except Exception as e:  # noqa: BLE001 — uszkodzona kopia: wracamy do artefaktu Areny
         print("::warning::BRAXHORN_OBOZ_ARENA kopia w wydaniu nieczytelna: " + str(e))
         return False
@@ -214,7 +222,7 @@ def publish(repo: str, tmp: Path, stage: Path) -> None:
             return
         plain = tmp / "pack.tar.gz"
         with tarfile.open(plain, "w:gz", compresslevel=6) as tar:
-            for rel in sorted(wanted(stage)):
+            for rel in sorted(wanted(stage, include_boxer=False)):
                 tar.add(stage / rel, arcname=rel, recursive=False)
         enc = tmp / ASSET
         subprocess.run(OPENSSL + ["-salt", "-in", str(plain), "-out", str(enc), "-pass", "env:KLUCZ"], check=True)
@@ -234,7 +242,8 @@ def restore(repo: str) -> None:
             print(f"BRAXHORN_OBOZ_ARENA już przywrócone: {len(FIGHTERS)} zawodników, {n} akcji, sumy OK")
             return
         except Exception:
-            shutil.rmtree(TARGET)
+            # Keep the existing source cache intact until the complete replacement passes.
+            pass
     with tempfile.TemporaryDirectory(prefix="brx-arena-") as t:
         tmp = Path(t); stage = tmp / "stage"
         fresh = not from_release(repo, tmp, stage)
@@ -242,9 +251,14 @@ def restore(repo: str) -> None:
             if stage.exists():
                 shutil.rmtree(stage)
             from_artifact(repo, tmp, stage)
-        prune(stage)
+        prune(stage, include_boxer=False)
+        import bokser_fighter, pitbull_fighter
+        bokser_fighter.restore(stage/"BOKSER",repo)
+        pitbull_fighter.restore(stage/"PITBULL",repo)
         n = verify(stage)
         TARGET.parent.mkdir(parents=True, exist_ok=True)
+        if TARGET.exists():
+            shutil.rmtree(TARGET)
         shutil.copytree(stage, TARGET)
         if fresh:
             publish(repo, tmp, stage)
@@ -252,6 +266,9 @@ def restore(repo: str) -> None:
 
 
 def preflight(repo: str) -> None:
+    import bokser_fighter, pitbull_fighter
+    bokser_fighter.preflight(repo)
+    pitbull_fighter.preflight(repo)
     view = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", repo, "--json", "assets"], capture_output=True, text=True)
     if view.returncode == 0 and any(a.get("name") == ASSET for a in json.loads(view.stdout).get("assets", [])):
         print("BRAXHORN_OBOZ_ARENA preflight: zaszyfrowana kopia w wydaniu — OK")

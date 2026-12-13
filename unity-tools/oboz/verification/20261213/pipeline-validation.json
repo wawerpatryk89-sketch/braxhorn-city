@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-13",
+  "result": "PASS for static workflow checks; no fresh CI run",
+  "files": {
+    ".github/workflows/oboz-unity-build.yml": "Pillow11.2.1 installed on host before scene-only full restore. Existing production APK job unchanged.",
+    ".github/workflows/oboz-drazek-export-only.yml": "Verify Arena8 without the newly converted two characters; compare copied BRAX model with already strictly verified source.",
+    ".github/workflows/oboz-tarcze-kalibracja.yml": "Verify Arena8 and copy only BRAX/NYXA used by numerical pad calibration. Read real SPEC rather than nonexistent B.conf.",
+    ".github/workflows/oboz-animacje-real-preflight.yml": "Full10 restore plus Pillow before full BRAX exporter, which retargets all10. Track trainer ZIP source availability. Job-scoped contents:write for draft source access."
+  },
+  "tests": 7,
+  "test_file": "unity-tools/oboz/tests/test_animation_workflow_regression.py",
+  "trainer_idle_and_walk_actual_zip_hashes": "PASS",
+  "yaml_syntax": "PASS",
+  "bash_syntax": "PASS",
+  "python_heredoc_syntax": "PASS",
+  "on_if_concurrency_unchanged": true,
+  "build_request_changed": false,
+  "commit_skip_directive": "[skip ci]",
+  "player_build_started": false,
+  "manual_dispatch_called": false,
+  "limitation": "No GitHub token/account probe and no run on a fresh CI runner. Source dependency and permission configuration are not an executed runner result."
+}

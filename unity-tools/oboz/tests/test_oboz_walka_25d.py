@@ -166,6 +166,8 @@ class CampCombat(unittest.TestCase):
             'BEARBackClimb': (209, 209),
             'BEARHipSweep': (195, 195),
             'BEARKneeOver': (181, 181),
+            'DEMONKickStomp': (135, 135),
+            'DEMONChestSlam': (286, 286),
         })
         self.assertEqual(set(mapping.values()),set(sizes))
         for take, counts in sizes.items():
@@ -176,7 +178,7 @@ class CampCombat(unittest.TestCase):
             self.assertEqual(tuple(map(len,tracks)),counts)
             self.assertEqual([t[0] for t in tracks],[0.,0.])
             final = initial - sum(t[-1] for t in tracks)
-            self.assertEqual(final<0,take in ('RearArchDrop','ClimbCrush','DropBack','Armbreak','VEXASpinOver','VEXATumbleLaunch','KROVBackLift','KROVBackThrow','KROVBackSlam','NINAClimbRoll'))
+            self.assertEqual(final<0,take in ('RearArchDrop','ClimbCrush','DropBack','Armbreak','VEXASpinOver','VEXATumbleLaunch','KROVBackLift','KROVBackThrow','KROVBackSlam','NINAClimbRoll','DEMONKickStomp','DEMONChestSlam'))
         fight = read('BraxPojedynek3D')
         self.assertIn('a.ChangeSide(FacingRight(holder))',fight)
         self.assertIn('b.ChangeSide(FacingRight(other))',fight)

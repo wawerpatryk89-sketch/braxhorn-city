@@ -76,7 +76,7 @@ public sealed class BraxPojedynek3D
         public int ContactLimb=-1;
         public bool Fly;
         public bool ReverseDown;
-        public readonly BraxAnimacjeWalki.Reactions Reactions=new BraxAnimacjeWalki.Reactions();
+        public readonly BraxAnimacjeWalki.Reactions Reactions;
         public BraxAnimacjeWalki.Timing Timing;
         public float Elapsed;
         public float Remaining=>Mathf.Max(0f,Timing.Duration-Elapsed);
@@ -89,21 +89,11 @@ public sealed class BraxPojedynek3D
         {
             Player=new Fighter(For(data.id),hp,training); Data=data; Root=model.parent; Model=model;
             positions=new Vector3[nodes.Length]; scales=new Vector3[nodes.Length]; rotations=new Quaternion[nodes.Length];
+            Reactions=new BraxAnimacjeWalki.Reactions(data.headReactions,data.bodyReactions);
         }
-        // Boss is a non-playable league opponent in v271. His original set
-        // has three hit reactions per region and no taunt or dedicated clinch.
         string Key(string id)
         {
             if(Data.id=="NINA" && id=="BLOCK_LOW")return "BLOCK";
-            if(Data.id!="BOSS")return id;
-            if(id.StartsWith("HIT_NORMAL_",StringComparison.Ordinal))
-            {
-                string area=id.Contains("HEAD")?"HEAD":"BODY";
-                int variant=id.EndsWith("_MIRROR",StringComparison.Ordinal)?2:id.Contains("BIG_")?3:1;
-                return "HIT_R"+variant+"_"+area;
-            }
-            if(id=="CLINCH_HOLD")return "BLOCK";
-            if(id=="AUTO_TAUNT"||id=="AUTO_ANGER"||id=="AUTO_JOY")return "IDLE";
             return id;
         }
         public bool Has(string id)
@@ -114,6 +104,12 @@ public sealed class BraxPojedynek3D
         public bool Prepare(Rig other)
         {
             if(Player.Style==null || !Player.Style.Complete(Has,other.Has))return false;
+            if(Data.id=="BOKSER"&&(Data.headReactions==null||Data.bodyReactions==null||
+                Data.headReactions.Length!=3||Data.bodyReactions.Length!=3))return false;
+            if(Data.id=="PITBULL"&&(Data.headReactions==null||Data.bodyReactions==null||
+                Data.headReactions.Length!=4||Data.bodyReactions.Length!=2))return false;
+            if(Data.headReactions!=null)foreach(var id in Data.headReactions)if(!Has(id))return false;
+            if(Data.bodyReactions!=null)foreach(var id in Data.bodyReactions)if(!Has(id))return false;
             foreach(var bone in Points)if(!bone)return false;
             foreach(var bone in Body)if(!bone)return false;
             // v271 stores the front axis in the Stage track. Preserve the stage,
@@ -202,7 +198,9 @@ public sealed class BraxPojedynek3D
         public void Advance(float dt,float gap)
         {
             Elapsed+=dt;
-            Blend=Mathf.Min(1f,Blend+dt/(Player.Phase==State.Hit?.055f:.095f));
+            float blendSeconds=Player.Phase==State.Hit?.055f:
+                Data.id=="PITBULL"&&Player.Phase==State.Rising?.22f:.095f;
+            Blend=Mathf.Min(1f,Blend+dt/blendSeconds);
             if(Player.Free && !Gesture && !ExitStep)Elapsed%=Timing.Duration;
             else Elapsed=Mathf.Min(Elapsed,Timing.Duration);
             // Collision probes use source seconds. Input buffering and venue
@@ -318,6 +316,10 @@ public sealed class BraxPojedynek3D
         if(Gap>.94f)return false;
         if(index<0||index>=this[side].Style.Throws.Length)return false;
         pair=this[side].Style.Throws[index];
+        // A throw needs both actual takes, its terminal receiver pose and the
+        // entry hold. Missing pairs leave both fighters in their current state.
+        if(!rigs[side].Has(pair.Actor)||!rigs[1-side].Has(pair.Other)||!rigs[1-side].Has(pair.Down)||
+            !rigs[side].Has("CLINCH_HOLD")||!rigs[1-side].Has("CLINCH_HOLD"))return false;
         trajectory=BraxTorChwytu.For(pair.Actor);
         if(trajectory==null)return false;
         holder=side; pairIndex=index;
@@ -393,8 +395,8 @@ public sealed class BraxPojedynek3D
     }
 
     static V Point(Vector3 p)=>new V(p.x,p.y,p.z);
-    static bool Arm(int bone)=>bone==0||bone==1||bone==4||bone==5;
-    static float Radius(int bone)=>bone==2||bone==3||bone>=6?.11f:.095f;
+    static bool Arm(int bone)=>bone==0||bone==1||bone==4||bone==5||bone==8;
+    static float Radius(int bone)=>bone==8?.13f:bone==2||bone==3||bone>=6?.11f:.095f;
     static Zone BodyContact(V a,V b,ContactBones other,float radius,float scale,bool upperOnly)
     {
         float min=float.PositiveInfinity; Zone zone=Zone.None;
@@ -452,7 +454,7 @@ public sealed class BraxPojedynek3D
             if(!f.Available(n)||!swing.Open(a.Time)||a.Blend<1f)continue;
             int k=swing.Bone;
             var from=a.Previous[k]; var to=a.Points[k].position; var delta=to-from;
-            if(k>=6 && a.Root.InverseTransformPoint(to).y<.70f)continue;
+            if((k==6||k==7) && a.Root.InverseTransformPoint(to).y<.70f)continue;
             // Rasteira crosses the ankle sideways. On the second half of
             // this arc the foot can already be travelling back towards the hip.
             bool sweep=attack.Clip=="CRESCENT_KICK"&&k==3 &&
@@ -509,6 +511,10 @@ public sealed class BraxPojedynek3D
         switch(f.Phase)
         {
             case State.Out:
+                // Pitbull's own recovery includes the landing transition.
+                // Do not skip from its airborne fall to the final down pose.
+                if(r.Data.id=="PITBULL"&&r.Id=="KO"){r.Play("LAND",State.Out);return;}
+                if(r.Data.id=="PITBULL"&&r.Id=="LAND"){r.Play("KO_HOLD",State.Out);return;}
                 if(r.Id=="KO")r.Play("KO_HOLD",State.Out);
                 return;
             case State.Result:return;

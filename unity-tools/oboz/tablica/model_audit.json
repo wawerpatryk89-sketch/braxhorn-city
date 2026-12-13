@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "method": "Blender4.3.2 import of exported FBX, not a Unity import",
+  "screen_width": 4.800000190734863,
+  "screen_height": 2.6999999284744263,
+  "screen_centre_unity": [
+    0.0,
+    2.25,
+    -0.1800001859664917
+  ],
+  "screen_normal_unity": [
+    0.0,
+    -7.549790126404332e-08,
+    -1.0
+  ],
+  "mesh_count": 6,
+  "model_height": 3.7600000050343523,
+  "model_width": 5.119999885559082,
+  "fbx_bytes": 356700,
+  "maps": {
+    "BraxhornBoard_Albedo.png": {
+      "pixels": [
+        2048,
+        2048
+      ],
+      "bytes": 2976982
+    },
+    "BraxhornBoard_RMA.png": {
+      "pixels": [
+        2048,
+        2048
+      ],
+      "bytes": 4228542
+    },
+    "BraxhornBoard_Normal.png": {
+      "pixels": [
+        2048,
+        2048
+      ],
+      "bytes": 3812417
+    },
+    "BraxhornBoard_MetallicSmoothness.png": {
+      "pixels": [
+        2048,
+        2048
+      ],
+      "bytes": 4247420
+    }
+  }
+}

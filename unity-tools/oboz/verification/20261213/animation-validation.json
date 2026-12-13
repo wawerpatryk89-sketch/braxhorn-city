@@ -1,0 +1,593 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "timezone": "Europe/Berlin",
+  "status": "PASS for listed source and numerical checks; Unity/player not run",
+  "participants": [
+    "BRAX",
+    "NYXA",
+    "VEXA",
+    "KROV",
+    "BEAR",
+    "NINA",
+    "DANNY",
+    "BOKSER",
+    "PITBULL",
+    "DEMON"
+  ],
+  "excluded_npc": [
+    "BOSS",
+    "ZOMBIE"
+  ],
+  "native_entries": 1475,
+  "shared_motion_entries": 280,
+  "native_and_shared_entries": 1755,
+  "native_counts": {
+    "BRAX": 194,
+    "NYXA": 171,
+    "VEXA": 161,
+    "KROV": 161,
+    "BEAR": 203,
+    "NINA": 160,
+    "DANNY": 161,
+    "BOKSER": 57,
+    "PITBULL": 47,
+    "DEMON": 160
+  },
+  "studio_idle": {
+    "version": 71,
+    "commit": "6e884d05a9de1ca0af71f1e11c6ef723c83b1dd7",
+    "catalog": "public/przymiarka/ruch/baseline-catalog.json",
+    "slot": "defaults.idle / dailyIdle",
+    "source_sha256": "fb2ab37c561a82bb921267ed47b45e84305049b2a8dcaa3216b7b8491ef9504d",
+    "range_seconds": [
+      36.657303370786515,
+      40.65628192032686
+    ],
+    "target_clip": "CAMP_REST",
+    "same_source_and_trim": true
+  },
+  "coverage_file": "shared-motion-coverage.json",
+  "coverage_sha256": "81e06e691eb9e084de29c7a499cdb7f0cef55c0f2724550dc12fe447fb88f764",
+  "body_audit": {
+    "actual_clips_checked": 280,
+    "actual_frames_checked": 12790,
+    "checks": [
+      "Each BAP binding belongs to its actual recipient skeleton",
+      "Finite TRS values and strictly ordered sampling times",
+      "Body joint motion, excluding fingers-only or static pseudo-idle",
+      "Exact required 28 clip IDs on each of the 10 real recipients"
+    ],
+    "scope": "Bone binding and motion data; not a visual render of every full exercise mesh."
+  },
+  "locomotion_audit": {
+    "actual_walk_and_run_clips_checked": 20,
+    "method": "Per-recipient foot stance, heading, loop seam and stride measurement on actual exported bones",
+    "participants": {
+      "BRAX": {
+        "native_entries": 194,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.106,
+            "left_lift_m": 0.044,
+            "right_lift_m": 0.035
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 1.2,
+            "stride_mps": 0.99,
+            "left_stance_deg": 1.8,
+            "right_stance_deg": 1.2,
+            "prefab_only_stance_error_deg": 0.4,
+            "calibrated_stance_error_deg": 0.3
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 8.4,
+            "stride_mps": 6.31,
+            "left_stance_deg": 0.4,
+            "right_stance_deg": 0.4,
+            "prefab_only_stance_error_deg": 0.5,
+            "calibrated_stance_error_deg": 0.6
+          }
+        }
+      },
+      "NYXA": {
+        "native_entries": 171,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5592,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.097,
+            "left_lift_m": 0.038,
+            "right_lift_m": 0.037
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 2.4,
+            "stride_mps": 0.89,
+            "left_stance_deg": 2.5,
+            "right_stance_deg": 1.5,
+            "prefab_only_stance_error_deg": 0.7,
+            "calibrated_stance_error_deg": 0.6
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 7.2,
+            "stride_mps": 5.74,
+            "left_stance_deg": 0.7,
+            "right_stance_deg": 0.5,
+            "prefab_only_stance_error_deg": 0.2,
+            "calibrated_stance_error_deg": 0.6
+          }
+        }
+      },
+      "VEXA": {
+        "native_entries": 161,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5592,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.097,
+            "left_lift_m": 0.036,
+            "right_lift_m": 0.031
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 2.6,
+            "stride_mps": 0.9,
+            "left_stance_deg": 2.6,
+            "right_stance_deg": 1.4,
+            "prefab_only_stance_error_deg": 0.7,
+            "calibrated_stance_error_deg": 0.6
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 6.9,
+            "stride_mps": 5.84,
+            "left_stance_deg": 0.8,
+            "right_stance_deg": 0.5,
+            "prefab_only_stance_error_deg": 0.2,
+            "calibrated_stance_error_deg": 0.4
+          }
+        }
+      },
+      "KROV": {
+        "native_entries": 161,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.095,
+            "left_lift_m": 0.035,
+            "right_lift_m": 0.032
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 1.2,
+            "stride_mps": 0.9,
+            "left_stance_deg": 2.0,
+            "right_stance_deg": 0.8,
+            "prefab_only_stance_error_deg": 2.5,
+            "calibrated_stance_error_deg": 0.7
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 8.3,
+            "stride_mps": 5.72,
+            "left_stance_deg": 0.2,
+            "right_stance_deg": 0.1,
+            "prefab_only_stance_error_deg": 1.8,
+            "calibrated_stance_error_deg": 0.1
+          }
+        }
+      },
+      "BEAR": {
+        "native_entries": 203,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.099,
+            "left_lift_m": 0.031,
+            "right_lift_m": 0.039
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 1.4,
+            "stride_mps": 0.91,
+            "left_stance_deg": 2.5,
+            "right_stance_deg": 0.7,
+            "prefab_only_stance_error_deg": 1.3,
+            "calibrated_stance_error_deg": 1.0
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 8.1,
+            "stride_mps": 5.95,
+            "left_stance_deg": 0.4,
+            "right_stance_deg": 0.4,
+            "prefab_only_stance_error_deg": 0.0,
+            "calibrated_stance_error_deg": 0.3
+          }
+        }
+      },
+      "NINA": {
+        "native_entries": 160,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.105,
+            "left_lift_m": 0.036,
+            "right_lift_m": 0.04
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 1.2,
+            "stride_mps": 1.0,
+            "left_stance_deg": 2.0,
+            "right_stance_deg": 0.9,
+            "prefab_only_stance_error_deg": 0.8,
+            "calibrated_stance_error_deg": 0.7
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 8.4,
+            "stride_mps": 6.28,
+            "left_stance_deg": 0.0,
+            "right_stance_deg": 0.1,
+            "prefab_only_stance_error_deg": 0.2,
+            "calibrated_stance_error_deg": 0.2
+          }
+        }
+      },
+      "DANNY": {
+        "native_entries": 161,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.1,
+            "left_lift_m": 0.037,
+            "right_lift_m": 0.031
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 1.8,
+            "stride_mps": 0.92,
+            "left_stance_deg": 2.6,
+            "right_stance_deg": 1.6,
+            "prefab_only_stance_error_deg": 0.6,
+            "calibrated_stance_error_deg": 0.5
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 7.7,
+            "stride_mps": 5.85,
+            "left_stance_deg": 0.5,
+            "right_stance_deg": 0.7,
+            "prefab_only_stance_error_deg": 0.3,
+            "calibrated_stance_error_deg": 0.2
+          }
+        }
+      },
+      "BOKSER": {
+        "native_entries": 57,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.097,
+            "left_lift_m": 0.032,
+            "right_lift_m": 0.038
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 1.6,
+            "stride_mps": 0.91,
+            "left_stance_deg": 2.5,
+            "right_stance_deg": 1.2,
+            "prefab_only_stance_error_deg": 0.8,
+            "calibrated_stance_error_deg": 0.7
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 8.0,
+            "stride_mps": 5.82,
+            "left_stance_deg": 0.2,
+            "right_stance_deg": 0.6,
+            "prefab_only_stance_error_deg": 0.4,
+            "calibrated_stance_error_deg": 0.3
+          }
+        }
+      },
+      "PITBULL": {
+        "native_entries": 47,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.096,
+            "left_lift_m": 0.032,
+            "right_lift_m": 0.041
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 2.0,
+            "stride_mps": 0.92,
+            "left_stance_deg": 2.8,
+            "right_stance_deg": 1.6,
+            "prefab_only_stance_error_deg": 0.7,
+            "calibrated_stance_error_deg": 0.6
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 7.6,
+            "stride_mps": 5.98,
+            "left_stance_deg": 0.7,
+            "right_stance_deg": 0.7,
+            "prefab_only_stance_error_deg": 0.2,
+            "calibrated_stance_error_deg": 0.1
+          }
+        }
+      },
+      "DEMON": {
+        "native_entries": 160,
+        "shared_clips": 28,
+        "shared_frames": 1279,
+        "minimum_body_arc_degrees": 1.5591,
+        "stance": {
+          "CAMP_REST": {
+            "duration": 3.999,
+            "foot_travel_m": 0.002,
+            "left_lift_m": 0.0,
+            "right_lift_m": 0.0
+          },
+          "CAMP_GUARD": {
+            "duration": 2.2,
+            "foot_travel_m": 0.098,
+            "left_lift_m": 0.03,
+            "right_lift_m": 0.037
+          }
+        },
+        "gait": {
+          "CAMP_WALK": {
+            "samples": 44.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 1.4,
+            "stride_mps": 0.92,
+            "left_stance_deg": 2.4,
+            "right_stance_deg": 0.6,
+            "prefab_only_stance_error_deg": 1.1,
+            "calibrated_stance_error_deg": 0.9
+          },
+          "CAMP_RUN": {
+            "samples": 17.0,
+            "loop_travel_m": 0.0,
+            "corrected_seam_m": 0.0,
+            "toes_to_forward_deg": 8.3,
+            "stride_mps": 5.76,
+            "left_stance_deg": 1.0,
+            "right_stance_deg": 0.4,
+            "prefab_only_stance_error_deg": 0.7,
+            "calibrated_stance_error_deg": 0.7
+          }
+        }
+      }
+    }
+  },
+  "arena_source": {
+    "source_commit": "176c6ed1b215a7994c6e67f6572fc5c87a8c5b74",
+    "source_site_version": 271,
+    "original_source_commit": "f355fe6ac6af41518fde420382512d49bd27d51a",
+    "source_lock_sha256": "3dfb80308061ef7f5cdf63b7bd77abcb9c0ae951539162845751ec09c7c91c98",
+    "source_lock_entries": 152,
+    "original_exporter_sha256": "d8de1751d2edabf4c7c02bcbd3fef0279222a2297fc0d364c7e1f203fa0c00bb",
+    "selected_ids": [
+      "BRAX",
+      "NYXA",
+      "VEXA",
+      "KROV",
+      "BEAR",
+      "NINA",
+      "DANNY",
+      "DEMON"
+    ],
+    "native_actions_total": 1371
+  },
+  "arena_canonical_model_hashes": {
+    "BRAX": "0af6b8ac36321d2130ae0dd1649b335ed2e20e68ce4c4d15387a88c10ae5896a",
+    "NYXA": "674d89454da316a86c1bc3ceb9f41a911ad6186c407cd95a4a8f43f6b169eb19",
+    "VEXA": "034a81b496936ffe3a2edf1d52e4a8f36dd4d6cdebae427ea7313ff03798bc24",
+    "KROV": "17bf86ca0c4ed6dc7c3f304043b52f3578da55dd3a6103e94822a846e8001bf4",
+    "BEAR": "144653aa7232741464373fc21a75808c075a493b1b23baf36c4f96b2dd1f2cdb",
+    "NINA": "b09c5ece33ef985cb927b13d78015ffc390f1b93f76083dac1a3d618eb247301",
+    "DANNY": "0a8f03e04aaf06014e846afcce470777b726e7013f533b674c0f3cf0c022a2b5",
+    "DEMON": "f97d23fcae8c8f1c0b05e1488dcbad96c07b64d4679346020b1e83c9e9df2ba1"
+  },
+  "arena_hash_normalization": "Only the original exporter-generated 36-character empty Stage UUID is omitted; every other decompressed model byte is hashed.",
+  "native_core_csharp": {
+    "runtime": ".NET SDK 8.0.428",
+    "actual_checks": 1293,
+    "participants": 10,
+    "actual_entries": 1475,
+    "result": "PASS",
+    "source_files": [
+      "BraxWalka25D.cs",
+      "BraxAnimacjeWalki.cs",
+      "FighterDefinition.cs"
+    ],
+    "unity_type_stubs": true,
+    "scope": "Compiled native styles, actual action aliases and durations, attack contact times, reactions, own pair availability. Not Unity sampling."
+  },
+  "source_regression_tests": {
+    "test_oboz_liga.py": 5,
+    "test_oboz_brax_nyxa_arena_20261201.py": 17,
+    "test_oboz_walka_25d.py": 13,
+    "result": "35 PASS after final recovery change"
+  },
+  "previous_unchanged_motion_tests": {
+    "test_oboz_global_motion.py": 7,
+    "test_oboz_chod_3d.py": 6,
+    "result": "PASS; shared motion code and 280 clips unchanged during final recovery correction"
+  },
+  "exporter_versions": {
+    "local_blender": "4.3.2",
+    "shared_retarget_sha256": "27b33512114da5e0fabb6304cad250a6cd091f4ed5d1a7ee71a777b23789fd9b"
+  },
+  "unit_import": {
+    "BOKSER": {
+      "source_height_m": 0.9776580642031121,
+      "uniform_target_height_m": 1.82,
+      "uniform_scale": 1.8615915590932908,
+      "native_model_sha256": "f04805e3c84f493d706d0e2a4108d5d3f667ba8bab44ca4e0c37848b2049a39f",
+      "source_manifest_sha256": "c436932fa26fd76d7b0ccca3e8a54b2dad541d0d2c60ad7d346a7bd6411b7dc7"
+    },
+    "PITBULL": {
+      "source_height_m": 0.9760474556173833,
+      "uniform_target_height_m": 1.82,
+      "uniform_scale": 1.8646634336532213,
+      "native_model_sha256": "b5b27ff883789bda3a26f3917ddc0afb72355d180fd638ca4f82dbe7a5f28579",
+      "source_manifest_sha256": "17c1b9a9fd58f24dbedc7580eefe59a9b77de8fdf47d4d55972c7a33445c3604"
+    },
+    "existing_scene_scale_K": 1.294,
+    "proportions_preserved": true
+  },
+  "not_performed": [
+    "Unity Editor import or PlayMode",
+    "Android APK build",
+    "Phone joystick or touch playtest",
+    "Fresh CI execution"
+  ],
+  "private_assets_in_this_report": false
+}

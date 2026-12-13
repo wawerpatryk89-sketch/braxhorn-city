@@ -19,18 +19,38 @@ public sealed class BraxObozGlosy : MonoBehaviour
 
     public Postac[] postacie = new Postac[0];
     static BraxObozGlosy ten;
+    static AudioSource ostatnieZrodlo;
     readonly Dictionary<string, AudioClip> spis = new Dictionary<string, AudioClip>();
 
     void Awake()
     {
         ten = this;
-        foreach (var p in postacie)
+        ostatnieZrodlo = null;
+        spis.Clear();
+        foreach (var p in postacie ?? new Postac[0])
+        {
+            if (p == null || p.teksty == null || p.klipy == null) continue;
             for (int i = 0; i < p.teksty.Length && i < p.klipy.Length; i++)
-                if (p.klipy[i]) spis[Klucz(p.kto, p.teksty[i])] = p.klipy[i];
+                if (p.klipy[i] && p.klipy[i].length > .05f) spis[Klucz(p.kto, p.teksty[i])] = p.klipy[i];
+        }
         Debug.Log("BRAXHORN_OBOZ_GLOSY nagrań: " + spis.Count);
     }
 
+    void OnDestroy()
+    {
+        if (ten != this) return;
+        ten = null; ostatnieZrodlo = null;
+    }
+
     static string Klucz(string kto, string tekst) => kto + "|" + (tekst ?? "").Trim();
+
+    public static bool MowiKtos => ostatnieZrodlo && ostatnieZrodlo.isPlaying;
+    public static bool MaNagranie(string kto, string tekst) => ten &&
+        ten.spis.TryGetValue(Klucz(kto, tekst), out var klip) && klip;
+
+    /// Używane przez kolejkę rozmowy: odpowiedź zaczyna się po faktycznym końcu głosu.
+    public static float Dlugosc(string kto, string tekst) => ten &&
+        ten.spis.TryGetValue(Klucz(kto, tekst), out var klip) && klip ? klip.length : 0f;
 
     /// <summary>Puszcza nagranie kwestii (jeśli jest) ze źródła postaci; zwraca długość w sekundach albo 0.</summary>
     public static float Mow(string kto, string tekst, AudioSource zrodlo)
@@ -38,6 +58,7 @@ public sealed class BraxObozGlosy : MonoBehaviour
         if (!ten || !zrodlo || string.IsNullOrEmpty(tekst)) return 0f;
         if (!ten.spis.TryGetValue(Klucz(kto, tekst), out var klip) || !klip) return 0f;
         zrodlo.Stop(); zrodlo.clip = klip; zrodlo.Play();
+        ostatnieZrodlo = zrodlo;
         return klip.length;
     }
 

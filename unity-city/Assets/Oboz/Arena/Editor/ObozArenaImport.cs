@@ -24,7 +24,7 @@ namespace Braxhorn.Arena.Editor
     {
         public const string Source = "Assets/Source/Prywatne/Oboz/Arena/SourceData";
         public const string Imported = "Assets/PlayableGenerated/Oboz/Arena";
-        public static readonly string[] Postacie = { "BRAX", "NYXA", "VEXA", "KROV", "BEAR", "NINA", "DANNY", "BOSS" };
+        public static readonly string[] Postacie = { "BRAX", "NYXA", "VEXA", "KROV", "BEAR", "NINA", "DANNY", "BOKSER", "PITBULL", "DEMON" };
         static readonly Matrix4x4 Reflection = Matrix4x4.Scale(new Vector3(1, 1, -1));
 
         public static bool ZrodloJest => Postacie.All(id => File.Exists(Source + "/" + id + "/fighter.json"));
@@ -48,13 +48,14 @@ namespace Braxhorn.Arena.Editor
         }
 
         static readonly string[] CampClips = { "CAMP_REST", "CAMP_GUARD", "CAMP_WALK", "CAMP_RUN" };
+        static readonly string[] AllCampClips = CampClips.Concat(BraxObozRuchLigi.Cwiczenia).ToArray();
         static string MotionFile(string id, string clip)
             => "Assets/Source/Prywatne/Oboz/CampMotion/" + id + "/" + clip + ".bytes";
 
         static string Odcisk(string directory)
         {
-            var sb = new StringBuilder("oboz-motion-v3");
-            foreach (var clip in CampClips)
+            var sb = new StringBuilder("oboz-motion-v6-liga-own-actions-28-camp");
+            foreach (var clip in AllCampClips)
                 sb.Append('|').Append(clip).Append('=').Append(Sha(MotionFile(Path.GetFileName(directory), clip)));
             foreach (var name in new[] { "fighter.json", "model.bytes", "material.json", "color.png", "normal.png", "metallicSmoothness.png" })
                 sb.Append('|').Append(name).Append('=').Append(Sha(directory + "/" + name));
@@ -66,7 +67,7 @@ namespace Braxhorn.Arena.Editor
         static bool Complete(FighterDefinition fighter, string id, JArray poses)
         {
             if (!fighter || !fighter.complete || !fighter.prefab || fighter.id != id ||
-                fighter.actions == null || fighter.actions.Length != poses.Count + CampClips.Length) return false;
+                fighter.actions == null || fighter.actions.Length != poses.Count + AllCampClips.Length) return false;
             var expected = new Dictionary<string, float>(StringComparer.Ordinal);
             foreach (var pose in poses)
             {
@@ -74,7 +75,7 @@ namespace Braxhorn.Arena.Editor
                 if (string.IsNullOrEmpty(key) || expected.ContainsKey(key)) return false;
                 expected.Add(key, (float)pose["duration"]);
             }
-            var camp = new HashSet<string>(CampClips, StringComparer.Ordinal);
+            var camp = new HashSet<string>(AllCampClips, StringComparer.Ordinal);
             foreach (var action in fighter.actions)
             {
                 if (action == null || string.IsNullOrEmpty(action.id) || !action.clip ||
@@ -88,6 +89,29 @@ namespace Braxhorn.Arena.Editor
             return expected.Count == 0 && camp.Count == 0;
         }
 
+        static bool MetadataComplete(FighterDefinition fighter, JObject source)
+        {
+            if (!fighter) return false;
+            var aliases = source["aliases"] as JObject;
+            if ((fighter.aliases?.Length ?? 0) != (aliases?.Count ?? 0)) return false;
+            if (aliases != null)
+                foreach (var pair in aliases.Properties())
+                    if (!fighter.aliases.Any(a => a != null && a.id == pair.Name && a.source == (string)pair.Value)) return false;
+            foreach (var key in new[] { "headReactions", "bodyReactions" })
+            {
+                var expected = source[key]?.Values<string>().ToArray() ?? Array.Empty<string>();
+                var actual = key == "headReactions" ? fighter.headReactions : fighter.bodyReactions;
+                if (!(actual ?? Array.Empty<string>()).SequenceEqual(expected)) return false;
+            }
+            if (fighter.id == "BOKSER")
+            {
+                var skins = fighter.prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                if (skins.Length != 1 || !skins[0].sharedMesh || skins[0].sharedMesh.blendShapeCount != 5 ||
+                    skins[0].sharedMesh.uv2.Length != skins[0].sharedMesh.vertexCount) return false;
+            }
+            return true;
+        }
+
         public static FighterDefinition Importuj(string id)
         {
             if (!Postacie.Contains(id)) throw new ArgumentException("Obóz importuje skład z Ligi");
@@ -99,7 +123,7 @@ namespace Braxhorn.Arena.Editor
             if ((string)info["id"] != id || !(bool)info["complete"]) throw new InvalidDataException(id + ": niepełna paczka akcji");
             var poses = (JArray)info["actions"];
             var gotowa = Definicja(id);
-            if (File.Exists(stamp) && File.ReadAllText(stamp) == odcisk && Complete(gotowa, id, poses))
+            if (File.Exists(stamp) && File.ReadAllText(stamp) == odcisk && Complete(gotowa, id, poses) && MetadataComplete(gotowa, info))
             {
                 Debug.Log("BRAXHORN_OBOZ_ARENA import pominięty (bez zmian): " + id + ", " + gotowa.actions.Length + " akcji");
                 return gotowa;
@@ -166,6 +190,10 @@ namespace Braxhorn.Arena.Editor
                     var poseFile = directory + "/" + (string)action["file"];
                     if (Sha(poseFile) != (string)action["sha256"]) throw new InvalidDataException(id + "/" + actionId + ": pose hash mismatch.");
                     var clip = ImportAnimation(poseFile, actionId);
+                    foreach (string binding in AnimationUtility.GetCurveBindings(clip)
+                        .Where(b => b.type == typeof(Transform)).Select(b => b.path).Distinct())
+                        if (!string.IsNullOrEmpty(binding) && !root.transform.Find(binding))
+                            throw new InvalidDataException(id + "/" + actionId + ": unknown source bone " + binding);
                     Upsert(clip, clipPath);
                     entries.Add(new FighterActionClip { id = actionId, clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath), duration = (float)action["duration"] });
                 }
@@ -176,25 +204,40 @@ namespace Braxhorn.Arena.Editor
                 definition.npc = (bool)info["npc"];
                 definition.complete = (bool)info["complete"];
                 definition.prefab = prefab;
-                foreach (var name in CampClips)
+                definition.aliases = info["aliases"]?.Children<JProperty>()
+                    .Select(a => new FighterActionAlias { id = a.Name, source = (string)a.Value }).ToArray()
+                    ?? Array.Empty<FighterActionAlias>();
+                definition.headReactions = info["headReactions"]?.Values<string>().ToArray() ?? Array.Empty<string>();
+                definition.bodyReactions = info["bodyReactions"]?.Values<string>().ToArray() ?? Array.Empty<string>();
+                foreach (var name in AllCampClips)
                 {
                     var path = output + "/Actions/" + name + ".anim";
                     var motion = ImportAnimation(MotionFile(id, name), name);
+                    foreach (string binding in AnimationUtility.GetCurveBindings(motion)
+                        .Where(b => b.type == typeof(Transform)).Select(b => b.path).Distinct())
+                        if (!string.IsNullOrEmpty(binding) && !root.transform.Find(binding))
+                            throw new InvalidDataException(id + "/" + name + ": unknown target bone " + binding);
                     Upsert(motion, path);
                     var saved = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
                     if (!saved || saved.length <= 0f) throw new InvalidDataException(id + "/" + name);
                     entries.Add(new FighterActionClip { id = name, clip = saved, duration = saved.length });
                 }
                 definition.actions = entries.ToArray();
+                foreach (var alias in definition.aliases)
+                    if (!entries.Any(a => a.id == alias.source) || entries.Any(a => a.id == alias.id))
+                        throw new InvalidDataException(id + ": invalid source action alias " + alias.id);
+                foreach (var reaction in definition.headReactions.Concat(definition.bodyReactions))
+                    if (!entries.Any(a => a.id == reaction))
+                        throw new InvalidDataException(id + ": missing own reaction " + reaction);
                 Upsert(definition, output + "/" + id + ".asset");
                 var imported = Definicja(id);
-                if (Complete(imported, id, poses)) File.WriteAllText(stamp, odcisk);
+                if (Complete(imported, id, poses) && MetadataComplete(imported, info)) File.WriteAllText(stamp, odcisk);
                 else
                 {
                     if (File.Exists(stamp)) File.Delete(stamp);
                     Debug.LogWarning("BRAXHORN_OBOZ_ARENA " + id + " — niepełny import animacji, wymagane ponowne sprawdzenie");
                 }
-                Debug.Log("BRAXHORN_OBOZ_ARENA zaimportowano: " + id + ", " + entries.Count + " akcji (Arena v271)");
+                Debug.Log("BRAXHORN_OBOZ_ARENA zaimportowano: " + id + ", " + entries.Count + " akcji źródłowych i obozowych");
                 return imported;
             }
             finally { if (root) UnityEngine.Object.DestroyImmediate(root); }
@@ -244,6 +287,23 @@ namespace Braxhorn.Arena.Editor
                 for (var i = 0; i < values.Length; i++) values[i] = new Vector2(uv[i * 2], uv[i * 2 + 1]);
                 mesh.uv = values;
             }
+            var uv2 = attributes["uv2"]?["array"]?.Values<float>().ToArray();
+            if (uv2 != null)
+            {
+                if (uv2.Length != vertices.Length * 2) throw new InvalidDataException("Second UV map has invalid length.");
+                var values = new Vector2[vertices.Length];
+                for (var i = 0; i < values.Length; i++) values[i] = new Vector2(uv2[i * 2], uv2[i * 2 + 1]);
+                mesh.uv2 = values;
+            }
+            if (row["blendShapes"] is JArray shapes)
+                foreach (var shape in shapes)
+                {
+                    var delta = shape["deltaVertices"].Values<float>().ToArray();
+                    if (delta.Length != vertices.Length * 3) throw new InvalidDataException("Facial shape has invalid length.");
+                    var values = new Vector3[vertices.Length];
+                    for (var i = 0; i < values.Length; i++) values[i] = new Vector3(delta[i * 3], delta[i * 3 + 1], -delta[i * 3 + 2]);
+                    mesh.AddBlendShapeFrame((string)shape["name"], (float)shape["weight"], values, null, null);
+                }
             var indices = row["index"]?.Type == JTokenType.Array ? row["index"].Values<int>().ToArray() : Enumerable.Range(0, vertices.Length).ToArray();
             if (indices.Length % 3 != 0) throw new InvalidDataException("Triangle indices are incomplete.");
             for (var i = 0; i < indices.Length; i += 3) (indices[i + 1], indices[i + 2]) = (indices[i + 2], indices[i + 1]);

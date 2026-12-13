@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "PITBULL",
+  "model_sha256": "b5b27ff883789bda3a26f3917ddc0afb72355d180fd638ca4f82dbe7a5f28579",
+  "model_unchanged": true,
+  "original_T_performances": 43,
+  "original_performances_unchanged": true,
+  "explicit_recovery_clips": 4,
+  "native_entries": 47,
+  "checks": {
+    "RECOVERY_FALL": {
+      "frames": 142,
+      "duration": 2.3499999046325684,
+      "floor_error_max_m": 6.794269535870257e-08,
+      "standing_floor_relative_min_m": -3.54377424731378e-08,
+      "standing_floor_relative_max_m": 0.930317365237255,
+      "source": "FLY",
+      "mode": "take",
+      "transition": null
+    },
+    "RECOVERY_LAND": {
+      "frames": 41,
+      "duration": 0.6666666269302368,
+      "floor_error_max_m": 2.4125607522157422e-08,
+      "standing_floor_relative_min_m": -1.6309904843359035e-08,
+      "standing_floor_relative_max_m": 4.950088186572721e-08,
+      "source": "FLY_LAND",
+      "mode": "take",
+      "transition": {
+        "target_id": "RECOVERY_GETUP",
+        "source": "GETUP",
+        "source_time": 0,
+        "seconds": 0.4,
+        "interpolation": "smoothstep-local-TRS-quaternion-slerp"
+      }
+    },
+    "RECOVERY_DOWN": {
+      "frames": 2,
+      "duration": 0.3499999940395355,
+      "floor_error_max_m": 2.1749137907312033e-10,
+      "standing_floor_relative_min_m": 1.7868488938477256e-08,
+      "standing_floor_relative_max_m": 1.7868488938477256e-08,
+      "source": "GETUP",
+      "mode": "hold",
+      "transition": null
+    },
+    "RECOVERY_GETUP": {
+      "frames": 122,
+      "duration": 2.0166666507720947,
+      "floor_error_max_m": 3.451449037336629e-08,
+      "standing_floor_relative_min_m": -3.341950299481922e-08,
+      "standing_floor_relative_max_m": 0.12249069502616719,
+      "source": "GETUP",
+      "mode": "take",
+      "transition": null
+    },
+    "RECOVERY_FALL\u2192RECOVERY_LAND": {
+      "joint_position_max_difference_m": 3.456401200490807e-07,
+      "joint_count": 65
+    },
+    "RECOVERY_LAND\u2192RECOVERY_DOWN": {
+      "joint_position_max_difference_m": 0.0,
+      "joint_count": 65
+    },
+    "RECOVERY_DOWN\u2192RECOVERY_GETUP": {
+      "joint_position_max_difference_m": 0.0,
+      "joint_count": 65
+    },
+    "DOWN\u2192GETUP": {
+      "torso_axis_angle_degrees": 8.537736462515939e-07,
+      "hip_planar_difference_m": 0.0,
+      "max_joint_reposition_m": 0.0,
+      "joint_count": 65,
+      "root_yaw_applied_degrees": 0
+    },
+    "GETUP\u2192CAMP_GUARD": {
+      "facing_angle_degrees": 13.314567389188984,
+      "head_relative_hip_difference_m": 0.11938626789496194,
+      "max_joint_reposition_m": 0.5641418247436171,
+      "joint_count": 65,
+      "ends_upright": true,
+      "root_yaw_applied_degrees": 0,
+      "note": "Upright stance change, not an identical-pose seam; runtime blends the stance."
+    }
+  },
+  "source_manifest_sha256": "17c1b9a9fd58f24dbedc7580eefe59a9b77de8fdf47d4d55972c7a33445c3604",
+  "exporter_sha256": "995e1b9154ef0263e001a95a870270dad43eed63e175b955966a176a11e77885",
+  "unity_sampled": false,
+  "phone_verified": false
+}

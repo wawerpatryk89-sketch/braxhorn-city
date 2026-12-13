@@ -69,11 +69,11 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         float predkosc=cykle[ruch].StrideSpeed;
         Graj(ruch,dt,false,ms<.06f?1f:Mathf.Clamp(ms/Mathf.Max(.1f,predkosc),.2f,2f));
     }
-    public void OddajBieg()
+    public void OddajBieg(bool wroc=true)
     {
         if(!NaBiegu)return;
         NaBiegu=false;
-        transform.SetPositionAndRotation(domPozycja,domObrot);
+        if(wroc)transform.SetPositionAndRotation(domPozycja,domObrot);
         akcja=null;jednorazowa=null;
         if(poza && Gotowa)Graj(Stand,.14f,false);
         if(wDrodze)drogaOd=Time.time;

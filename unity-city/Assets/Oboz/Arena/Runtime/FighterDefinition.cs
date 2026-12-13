@@ -12,6 +12,13 @@ namespace Braxhorn.Arena
         public float duration;
     }
 
+    [Serializable]
+    public sealed class FighterActionAlias
+    {
+        public string id;
+        public string source;
+    }
+
     [CreateAssetMenu(menuName = "Braxhorn/Fighter definition")]
     public sealed class FighterDefinition : ScriptableObject
     {
@@ -22,14 +29,28 @@ namespace Braxhorn.Arena
         public bool complete;
         public GameObject prefab;
         public FighterActionClip[] actions;
+        // Semantics may share an existing source clip. Aliases never create
+        // extra assets or inflate the number of authored actions.
+        public FighterActionAlias[] aliases = Array.Empty<FighterActionAlias>();
+        public string[] headReactions = Array.Empty<string>();
+        public string[] bodyReactions = Array.Empty<string>();
         Dictionary<string, FighterActionClip> index;
 
         public FighterActionClip FindAction(string action)
         {
+            if (string.IsNullOrEmpty(action) || actions == null) return null;
             if (index == null)
             {
                 index = new Dictionary<string, FighterActionClip>(StringComparer.Ordinal);
                 foreach (var item in actions) index.Add(item.id, item);
+                if (aliases != null)
+                    foreach (var alias in aliases)
+                    {
+                        if (alias == null || string.IsNullOrEmpty(alias.id) || string.IsNullOrEmpty(alias.source) || index.ContainsKey(alias.id) ||
+                            !index.TryGetValue(alias.source, out var source))
+                            throw new InvalidOperationException(id + ": invalid source action alias");
+                        index.Add(alias.id, source);
+                    }
             }
             return index.TryGetValue(action, out var result) ? result : null;
         }

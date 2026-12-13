@@ -1,0 +1,272 @@
+{
+  "basePrompt": "Use case: photorealistic-natural. Asset type: individual photograph for an in-world BRAXHORN sports camp results billboard. Generate ONE finished square photograph for this specific discipline. Premium realistic sports editorial photography, detailed physical materials, clear central subject, restrained dark charcoal and deep red equipment, soft warm daylight, pine forest / timber athletic camp setting when applicable. High resolution, crisp 2K quality. No people, no characters, no text, no numbers, no typography, no logos, no watermark, no infographic, no border, no collage, no mockup screen. This is an illustration of the sporting discipline, not a new layout of the game world. Subject: ",
+  "images": [
+    {
+      "id": "Sprint",
+      "subject": "a realistic four lane red tartan 100 metre sprint starting line with four metal starting blocks, clear white parallel lane lines, low camera angle",
+      "file": "unity-tools/oboz/tablica/ilustracje/Sprint.png",
+      "sha256": "ac0139d0a719799559694470435c12eebed3818836aa7ad13b00f99ba170bf6a",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Petla",
+      "subject": "a realistic four lane red tartan oval running track winding around a forest sports camp, clearly curved parallel white lane markings, elevated oblique camera angle",
+      "file": "unity-tools/oboz/tablica/ilustracje/Petla.png",
+      "sha256": "1d14cbc1a3448d024f7a273f7e9649370f5272bd0553452f254e7fd83eb17e0a",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Bieznia",
+      "subject": "one professional black treadmill in a timber training gym, belt and handrails clearly visible, three quarter view",
+      "file": "unity-tools/oboz/tablica/ilustracje/Bieznia.png",
+      "sha256": "9c116264d27357d15653c09e56957a4f69f807a69960c0c45d855657520daeb8",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Rower",
+      "subject": "a professional black stationary exercise bicycle with visible pedals and flywheel in a timber athletic gym",
+      "file": "unity-tools/oboz/tablica/ilustracje/Rower.png",
+      "sha256": "a7019f52d85d289175fe0dafa03d2382c04f270fe66e4ab8be644b4392ac91fe",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Drazek",
+      "subject": "a sturdy outdoor pull up bar between two timber upright posts, full bar clearly visible, red rubber training ground, pine forest camp",
+      "file": "unity-tools/oboz/tablica/ilustracje/Drazek.png",
+      "sha256": "2c4f6631169b9764cb7c736e6dc50cdec7352c5ca90f6b519fc1a956e49fbf87",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Lina",
+      "subject": "a thick vertical climbing rope suspended from a tall safe timber exercise frame, small wooden starting platform, full climbing setup in a forest camp",
+      "file": "unity-tools/oboz/tablica/ilustracje/Lina.png",
+      "sha256": "147053687a76ac492c4cc4b771782776f0a496735a69101796e1f95df108b44c",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Skakanka",
+      "subject": "a neatly arranged black skipping rope with two deep red handles on a clean black gym mat, close editorial still life",
+      "file": "unity-tools/oboz/tablica/ilustracje/Skakanka.png",
+      "sha256": "c05f0dce16ad39b7ccf7d5f926e3307b45f3e79edee5cb2c3d534da450ddcc6c",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Tarcze",
+      "subject": "one red round boxing focus pad and one black boxing glove resting on a gym bench, detailed leather, sharply lit",
+      "file": "unity-tools/oboz/tablica/ilustracje/Tarcze.png",
+      "sha256": "782e5c5d8d40fac303a8c31ace3500ef0f625bb4825815d461a4d769b7f80a52",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Worki",
+      "subject": "two full size heavy boxing punching bags suspended in a timber forest gym, one deep red and one black, realistic leather and hanging chains",
+      "file": "unity-tools/oboz/tablica/ilustracje/Worki.png",
+      "sha256": "144413102149ddafc5268d29a596842be33fcbba8336a95e29664b31c8151ad3",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Technika",
+      "subject": "a compact boxing training ring with taut black and red ropes and a clean dark mat in a timber shelter, calm daylight",
+      "file": "unity-tools/oboz/tablica/ilustracje/Technika.png",
+      "sha256": "4fa2f96b9f0bd98d34aeaaa48569836fa988b185afcb8ff13bb046ff10c42709",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Wyciskanie",
+      "subject": "a realistic bench press station with a straight steel barbell supported on its rack over a black padded bench, balanced weights and safe supports in a timber gym",
+      "file": "unity-tools/oboz/tablica/ilustracje/Wyciskanie.png",
+      "sha256": "89ff482798cee4249f90e62f740f3e005b545cba2a11f32ed4f811560e4418b1",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Hantle",
+      "subject": "a pair of professional black metal dumbbells on a clean gym floor, sharply detailed handles and realistic rubber weights",
+      "file": "unity-tools/oboz/tablica/ilustracje/Hantle.png",
+      "sha256": "962204d8de73912b4da96bc3bfe01e001a598c596e7a7cd54f5a48dc7ed423a2",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Kettle",
+      "subject": "one robust black cast iron kettlebell with a subtle deep red accent beside a black exercise mat, premium natural product photograph",
+      "file": "unity-tools/oboz/tablica/ilustracje/Kettle.png",
+      "sha256": "c38cd5dbe9df428eb3862e2f8f98fc1a42e1bbb2acc93bdc1d3042d32e30e752",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Sanie",
+      "subject": "a weighted athletic push sled with two upright handles on a straight strip of forest camp training turf, balanced weight plates",
+      "file": "unity-tools/oboz/tablica/ilustracje/Sanie.png",
+      "sha256": "86fda89c72e22302c51ed20333572dc164bebbcdae813c5897671ed31100e359",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Opona",
+      "subject": "a large heavy tractor tire used for strength training, upright on an outdoor rubber training area beside pine trees, clear deep tread",
+      "file": "unity-tools/oboz/tablica/ilustracje/Opona.png",
+      "sha256": "e5d391098cbb5cecda424be8a42d67e98a90e13a015259a5ecd24fef9d011589",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Bale",
+      "subject": "two sturdy stripped wooden training logs with thick rope grips on a forest camp strength area, realistic timber grain",
+      "file": "unity-tools/oboz/tablica/ilustracje/Bale.png",
+      "sha256": "62dd4a0fb0636dbe620ebfc6d78edaa71addf629778c0f3a7e072578f63ae36a",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "LinaPara",
+      "subject": "a heavy tug of war rope stretched straight across a field with a central red cloth marker and two clear sides, no people",
+      "file": "unity-tools/oboz/tablica/ilustracje/LinaPara.png",
+      "sha256": "c22fbf04952ebc6b6300693618c1767adc7ffa06d7f789af3bd744de500909e6",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Porecze",
+      "subject": "a pair of parallel dip bars made of dark steel in an outdoor strength area, no added weights, pine trees in soft background",
+      "file": "unity-tools/oboz/tablica/ilustracje/Porecze.png",
+      "sha256": "fb28e3e92c25c6720b01feb47aea6dedacefd91de2d2ec3dc38214b78f767668",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Fale",
+      "subject": "a pair of thick black battle ropes anchored to a low steel fixture on a dark rubber gym floor, curved resting ropes with red handles",
+      "file": "unity-tools/oboz/tablica/ilustracje/Fale.png",
+      "sha256": "a85f26853f231e314ab9eaa2a5a8a7ea506924f500ff07ec2ed2830fc3349d43",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Skrzynie",
+      "subject": "a solid wooden plyometric box on a black rubber exercise floor, true stable geometry, timber forest gym",
+      "file": "unity-tools/oboz/tablica/ilustracje/Skrzynie.png",
+      "sha256": "9dd36dec0a3d5e8cd94c967f6b8eb5da25f8bc12b5bc5642ffef08d489060410",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Plotki",
+      "subject": "a straight training lane with a flat agility ladder and three low red hurdles clearly spaced in line, outdoor forest athletic camp",
+      "file": "unity-tools/oboz/tablica/ilustracje/Plotki.png",
+      "sha256": "1ab1b454f6da6461c118f2b3a6df255eb2b30f0c374dfcead7d756e48e2b14b4",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Stopien",
+      "subject": "a stable low aerobic step platform with dark textured tread and deep red base on a gym mat, three quarter view",
+      "file": "unity-tools/oboz/tablica/ilustracje/Stopien.png",
+      "sha256": "36441291a4c847af992a0b278b8b36623401417a125524588b01d3c1d92acebf",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Brzuszki",
+      "subject": "a padded black sit up bench with a clear ankle support and adjustable back platform, forest camp timber gym",
+      "file": "unity-tools/oboz/tablica/ilustracje/Brzuszki.png",
+      "sha256": "2e02809f7d8790d3fb52f46bcb81425ef28d086a4e871030b8dc1f1f46b499cb",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Rozgrzewka",
+      "subject": "a clean exercise mat, a foam roller and a neatly folded towel ready for an athletic warm up on a timber gym floor",
+      "file": "unity-tools/oboz/tablica/ilustracje/Rozgrzewka.png",
+      "sha256": "94aef1665b9c73f54ebdf51f861d290c278d14973f50846e4e3e85db9f9b11c1",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Sparing",
+      "subject": "two pairs of boxing gloves, one deep red and one black, resting on opposite sides of a boxing ring corner, realistic sparring training still life",
+      "file": "unity-tools/oboz/tablica/ilustracje/Sparing.png",
+      "sha256": "a11322546fe221cb3a3d43c50ab72b29f9d0da6311ce9308ddf7d43aaf5071f7",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Walki",
+      "subject": "a refined gold sports trophy and three unbranded medals beside black and red boxing ring ropes, tournament finale atmosphere in a forest gym",
+      "file": "unity-tools/oboz/tablica/ilustracje/Walki.png",
+      "sha256": "2272f91e206e5b1517f7b27e6b3229f3224eebd27cdb27049aa2f09e6fb408c9",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "id": "Uniki",
+      "subject": "Trzy gruszki treningowe do uników",
+      "file": "unity-tools/oboz/tablica/ilustracje/Uniki.png",
+      "sha256": "d1e4526c83d6b63ab3b0a7508d74749493db562346f4110adf5dd73d345d95cd",
+      "bytes": 2375497
+    }
+  ]
+}

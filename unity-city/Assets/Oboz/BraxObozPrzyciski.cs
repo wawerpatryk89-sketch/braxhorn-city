@@ -46,6 +46,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     // Dotyk na przyciskach walki, na panelu planu / zawodnika albo w czasie minigry nie rusza joysticka ani kamery.
     bool Zajety(Vector2 p)
     {
+        if(gracz && gracz.BlokadaObozu)return true;
         if (Zaslona) return true;
         if (BraxMinigra.TarczeTrwaja) return BraxMinigra.DotykTarcz(p);
         if (BraxMinigra.TrasaTrwa) return BraxMinigra.DotykTrasy(p);
@@ -96,6 +97,13 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
 
     void Update()
     {
+        if(gracz && gracz.BlokadaObozu)
+        {
+            Puszczone();aktywne=false;
+            BraxTouchControls.WlasneCiosy=true;BraxTouchControls.BezJoysticka=true;
+            return;
+        }
+        OdswiezPodejscieDoWorka();
         bool nowyRing = walka && walka.Aktywna;
         if (nowyRing != ring) Puszczone();
         ring = nowyRing;
@@ -106,7 +114,8 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
         // Obóz ma tylko własne przyciski walki — stare nigdy.
         BraxTouchControls.WlasneCiosy = true;
-        BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && !BraxObozWyscig.Trwa && (ring || BraxMinigra.Dobiera || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
+        BraxTouchControls.BezJoysticka = BraxObozBieznia.Trwa || BraxObozWyscig.NaprzemienneSterowanie ||
+            !BraxObozWyscig.Trwa && (ring || BraxMinigra.Dobiera || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
         if (!aktywne) return;
         Uklad();
         // Collect every held modifier first. Touch ordering on Android must
@@ -158,6 +167,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
 
     void Nacisniety(int b)
     {
+        if(gracz && gracz.BlokadaObozu)return;
         if (ring) { walka.Nacisniety(b); return; }
         if (!zawodnik) return;
         switch (b)
@@ -206,6 +216,46 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
                 odstep.x * odstep.x + odstep.z * odstep.z <= 2.5f * 2.5f) return true;
         }
         return false;
+    }
+
+    BraxWorek worekZInstrukcja;
+    Vector3 podejscieDoWorka;
+    int dzienWorka,obozWorka;
+    BraxWorek NajblizszyWorek()
+    {
+        if(!zawodnik || !gracz || !gracz.ready || ring)return null;
+        BraxWorek wybrany=null;float odleglosc=2.5f*2.5f;
+        foreach(var worek in worki)
+        {
+            if(!worek || !worek.isActiveAndEnabled)continue;
+            var d=worek.transform.position-zawodnik.transform.position;
+            if(d.y<worek.gora-2f || d.y>worek.dol+.5f)continue;
+            float kwadrat=d.x*d.x+d.z*d.z;
+            if(kwadrat<odleglosc){wybrany=worek;odleglosc=kwadrat;}
+        }
+        return wybrany;
+    }
+    void OdswiezPodejscieDoWorka()
+    {
+        if(!worekZInstrukcja)return;
+        if(!worekZInstrukcja.isActiveAndEnabled || !gracz || BraxObozPlan.Dzien!=dzienWorka || BraxObozPlan.Oboz!=obozWorka ||
+            (gracz.transform.position-podejscieDoWorka).sqrMagnitude>16f || !PrzyWorku())worekZInstrukcja=null;
+    }
+    public static bool PrzedWorkiem(System.Func<bool> rozpocznij)
+    {
+        if(!inst || !inst.isActiveAndEnabled || !inst.gracz || inst.ring || rozpocznij==null ||
+            BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxObozBieznia.Trwa || BraxObozWyscig.Trwa)return false;
+        inst.OdswiezPodejscieDoWorka();
+        var worek=inst.NajblizszyWorek();
+        if(!worek || worek==inst.worekZInstrukcja)return false;
+        var controls=inst;
+        return BraxObozInstrukcja.Przed(controls,controls.gracz,BraxObozInstrukcja.Typ.Worki,()=>
+        {
+            if(!controls || controls.NajblizszyWorek()!=worek)return false;
+            controls.worekZInstrukcja=worek;controls.podejscieDoWorka=controls.gracz.transform.position;
+            controls.dzienWorka=BraxObozPlan.Dzien;controls.obozWorka=BraxObozPlan.Oboz;
+            return rozpocznij();
+        });
     }
 
     void Uklad()

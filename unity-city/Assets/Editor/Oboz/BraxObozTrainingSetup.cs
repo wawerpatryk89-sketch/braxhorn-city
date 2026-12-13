@@ -25,6 +25,81 @@ public static class BraxObozTrainingSetup
         public List<RouteCheck> routes = new List<RouteCheck>();
     }
 
+    // Called by the League assembly, without creating the obsolete six-NPC
+    // routine. Only the subsequent normal world preparation bakes this data.
+    public static void ConfigureLeague(BraxObozSceneInfo scene,BraxObozLiga liga)
+    {
+        if(!scene||!liga||!scene.player)throw new InvalidOperationException("Brak sceny Ligi do przygotowania przejść");
+        Physics.SyncTransforms();
+        var destinations=new List<KeyValuePair<string,Vector3>>();
+        var coach=scene.GetComponentInChildren<BraxObozTrener>(true);
+        var start=coach?coach.transform.position+coach.transform.forward*(4f*K):scene.player.transform.position;
+        destinations.Add(new KeyValuePair<string,Vector3>("ZBIÓRKA",start));
+        var board=scene.GetComponentInChildren<BraxObozTablica>(true);
+        if(board)destinations.Add(new KeyValuePair<string,Vector3>("TABLICA WYNIKÓW",board.transform.position-board.transform.forward*(2.3f*K)));
+        foreach(var station in scene.GetComponentsInChildren<BraxObozTrainingStation>(true))
+        {
+            var p=station.maPunktSprzetu?station.punktSprzetu:station.transform.position;
+            destinations.Add(new KeyValuePair<string,Vector3>(station.label,p));
+        }
+        foreach(var bag in scene.GetComponentsInChildren<BraxWorek>(true))
+            destinations.Add(new KeyValuePair<string,Vector3>("WOREK",bag.transform.position+Vector3.back*1.05f*K));
+        var bounds=new Bounds(start,Vector3.one*4f*K);
+        foreach(var point in destinations)bounds.Encapsulate(point.Value);
+        foreach(var race in scene.GetComponentsInChildren<BraxObozWyscig>(true))
+        {
+            for(int n=0;n<=64;n++)
+            {
+                var p=race.Tor.Pozycja(BraxObozTorBiegu.Pasy-1,race.Tor.Dystans*n/64.0);
+                bounds.Encapsulate(new Vector3((float)p.X,race.poziom,(float)p.Z)*K);
+            }
+        }
+        bounds.Expand(new Vector3(12f,8f,12f)*K);
+        var sources=new List<NavMeshBuildSource>();
+        NavMeshBuilder.CollectSources(scene.transform,~((1<<8)|(1<<29)),NavMeshCollectGeometry.PhysicsColliders,0,
+            new List<NavMeshBuildMarkup>(),sources);
+        if(sources.Count==0)throw new InvalidOperationException("Brak kolizji do przejść zawodników");
+        var settings=NavMesh.GetSettingsByIndex(0);
+        settings.agentHeight=2.45f;settings.agentRadius=.43f;settings.agentClimb=.30f;settings.agentSlope=40f;
+        settings.overrideVoxelSize=true;settings.voxelSize=.09f;
+        foreach(var issue in settings.ValidationReport(bounds))BraxBuildQuality.Warn("OBOZ_LIGA_NAV_CONFIG "+issue);
+        Directory.CreateDirectory(BraxObozCharacters.Generated);
+        var data=AssetDatabase.LoadAssetAtPath<NavMeshData>(NavPath);
+        if(data)
+        {
+            if(!NavMeshBuilder.UpdateNavMeshData(data,settings,sources,bounds))throw new InvalidOperationException("Nie odświeżono przejść Ligi");
+            EditorUtility.SetDirty(data);
+        }
+        else
+        {
+            data=NavMeshBuilder.BuildNavMeshData(settings,sources,bounds,Vector3.zero,Quaternion.identity);
+            if(!data)throw new InvalidOperationException("Nie zbudowano przejść Ligi");
+            data.name="Obóz · przejścia Ligi zgodne z kolizją";AssetDatabase.CreateAsset(data,NavPath);
+        }
+        liga.nawigacjaZajec=data;
+        var report=new RouteReport{commit=Environment.GetEnvironmentVariable("GITHUB_SHA"),complete=true};
+        var instance=NavMesh.AddNavMeshData(data);
+        try
+        {
+            bool startOK=NavMesh.SamplePosition(start,out var from,2.2f*K,NavMesh.AllAreas);
+            var path=new NavMeshPath();
+            foreach(var point in destinations.Skip(1))
+            {
+                bool endOK=NavMesh.SamplePosition(point.Value,out var to,1.5f*K,NavMesh.AllAreas);
+                bool found=startOK&&endOK&&NavMesh.CalculatePath(from.position,to.position,NavMesh.AllAreas,path);
+                bool complete=found&&path.status==NavMeshPathStatus.PathComplete;
+                report.routes.Add(new RouteCheck{from="ZBIÓRKA",to=point.Key,start=start,end=point.Value,
+                    complete=complete,status=found?path.status.ToString():"NoPath"});
+                report.complete&=complete;
+                if(!complete)BraxBuildQuality.Warn("OBOZ_LIGA_BRAK_TRASY ZBIÓRKA → "+point.Key);
+            }
+        }
+        finally{if(instance.valid)instance.Remove();}
+        File.WriteAllText(BraxObozCharacters.Generated+"/league-navigation-review.json",JsonUtility.ToJson(report,true));
+        EditorUtility.SetDirty(liga);
+        Debug.Log("OBOZ_LIGA_NAV źródła="+sources.Count+" trasy="+report.routes.Count+" komplet="+report.complete+" telefon=false");
+    }
+
     public static void Configure(BraxObozSceneInfo scene)
     {
         var routine = scene.gameObject.AddComponent<BraxObozTrainingRoutine>(); routine.player = scene.player;

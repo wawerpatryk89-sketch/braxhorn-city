@@ -32,11 +32,26 @@ class TrackAndRhythm(unittest.TestCase):
         self.assertNotIn("ruch.x", race)
         self.assertIn("followHeading:true", race)
         self.assertIn("Vector3.Slerp(direction,desired", src("Oboz/BraxObozKadr"))
-        for token in ["nyxa.ZajmijBieg()", "nyxa.OddajBieg()",
+        for token in ["nyxa.ZajmijBieg()", "nyxa.OddajBieg(sprint)",
                       "Ustaw(0,proba.Gracz", "Ustaw(1,proba.Rywal", "if(gracz.Paused)return;"]:
             self.assertIn(token, race)
         for method in ["Steruj", "Pauza", "Przerwij"]:
             self.assertIn("BraxObozWyscig." + method, src("BraxGymPlayer"))
+
+    def test_oval_owns_four_native_starters_and_uses_input_edges(self):
+        race=src("Oboz/BraxObozWyscig")
+        for token in ("Liga.Startujacy(this,BraxObozTorBiegu.Pasy)",
+                      "Liga.ZajmijDoBiegu", "Liga.DrogaDoBiegu", "Liga.PodejdzDoBiegu",
+                      "Liga.OddajPoBiegu", "proba.Starterzy", 'motion.Odtworz("OBOZ_START_BIEGU"',
+                      "Input.GetKeyDown(KeyCode.A)", "Input.GetKeyDown(KeyCode.D)",
+                      "BraxDotyk.Klik(button))Impuls(strona)", "proba.WyzerujRytm()"):
+            self.assertIn(token,race)
+        tick=race.split("void Krok(Vector2",1)[1].split("void LateUpdate",1)[0]
+        oval=tick.split("if(!sprint)",1)[1].split("else",1)[0]
+        self.assertIn("proba.Aktualizuj(dt,0)",oval)
+        self.assertIn("if(zbieranie){ZbierzStarterow(dt);return;}",oval)
+        self.assertNotIn("ruch.",oval)
+        self.assertIn("NaprzemienneSterowanie",src("Oboz/BraxObozPrzyciski"))
 
     def test_climb_is_driven_by_accepted_hands(self):
         rope = src("Oboz/BraxObozCwiczenie")

@@ -38,6 +38,14 @@ public static class BraxObozValidation
             if (miejsca.Length < 3 || miejsca.Count(m => m.turniejowa) != 1) errors.Add("Wymagane miejsca walki z jedną areną turniejową");
             if (scene.GetComponentsInChildren<BraxObozPrzyciski>(true).Length != 1 || scene.GetComponentsInChildren<BraxObozPlanHud>(true).Length != 1)
                 errors.Add("Brak przycisków walki Areny albo planu obozu");
+            var liga=scene.GetComponent<BraxObozLiga>();
+            if(!liga||liga.dane==null||liga.dane.Length!=10||liga.modele==null||liga.modele.Length!=10||
+                liga.dane.Where(d=>d).Select(d=>d.id).Distinct().Count()!=10||liga.dane.Any(d=>!d||d.id=="BOSS"||!BraxLigaTabela.Id.Contains(d.id)))
+                errors.Add("Liga obozu wymaga dokładnie dziesięciu wskazanych zawodników, bez Bossa");
+            var tablice=scene.GetComponentsInChildren<BraxObozTablica>(true);
+            if(tablice.Length!=1||tablice.Any(b=>!b.ekran||!b.gracz||!b.liga||b.pola==null||b.pola.Length!=50||
+                b.pola.Any(p=>!p)||!b.termin||!b.stopka||!b.liderDnia||!b.liderTygodnia))
+                errors.Add("Tablica wyników wymaga ekranu 16:9, dziesięciu pełnych wierszy i połączenia z Ligą");
             var actual = UnityEngine.Object.FindObjectsByType<BraxObozNpc>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(n => n.gameObject.scene == scene.gameObject.scene).ToArray();
             if (actual.Length != 0 || scene.npcs.Length != 0) errors.Add("W obozie nie może być starych NPC (decyzja właściciela 1.12)");

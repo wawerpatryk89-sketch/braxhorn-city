@@ -212,7 +212,7 @@ public sealed class BraxTouchControls : MonoBehaviour
             var t = Input.GetTouch(i); var p = t.position;
             if (t.phase == TouchPhase.Began)
             {
-                if (W(p, cMenu, rMenu * 1.6f)) { blysk[PMenu] = Time.unscaledTime + .15f; Pauza(true); return; }
+                if (!BraxObozTablica.Otwarta && W(p, cMenu, rMenu * 1.6f)) { blysk[PMenu] = Time.unscaledTime + .15f; Pauza(true); return; }
                 if (PunktZajety != null && PunktZajety(p)) continue;
                 if (BezJoysticka) continue;
                 if (AkcjaWidoczna && WAkcji(p)) { palec[PAkcja] = t.fingerId; Polecenie("action", PAkcja); continue; }

@@ -7,11 +7,12 @@ using UnityEngine;
 // athlete follows them after station IK. Inside the ring the duel owns the
 // selected athlete's native model, clips and contact bones directly.
 [DefaultExecutionOrder(950)]
-public sealed class BraxObozLiga : MonoBehaviour
+public sealed partial class BraxObozLiga : MonoBehaviour
 {
     public BraxObozWalka walka;
     public FighterDefinition[] dane;
     public FighterPosePlayer[] modele;
+    public UnityEngine.AI.NavMeshData nawigacjaZajec;
     const float K=BraxObozZawodnik.K;
     BraxLigaTabela T=>BraxObozPlan.Liga;
     BraxObozZawodnik Gracz=>walka.brax;
@@ -21,12 +22,12 @@ public sealed class BraxObozLiga : MonoBehaviour
     Transform[] dom;
     Renderer[][] sterowniki;
     Ruch[,] ruch;
-    bool ustawieni,wRingu;
-    float zbiorDo;
+    bool ustawieni,wRingu,zbiorkaTrwa;
     int gra=-1,rywal=-1;
-    public bool ZbiorkaTrwa=>ustawieni&&Time.time<zbiorDo;
+    public bool ZbiorkaTrwa=>ustawieni&&zbiorkaTrwa;
+    public void ZakonczZbiorke(){zbiorkaTrwa=false;}
     public FighterDefinition Dane(int strona)=>dane[strona==0?T.zawodnik:T.partner];
-    public bool Wolni=>!wRingu && !BraxEkranStartowy.Czeka && Gracz.Gotowy && Partner.Gotowa && !Gracz.Przejete &&
+    public bool Wolni=>!wRingu && !ZbiorkaTrwa && !BraxObozInstrukcja.Trwa && !BraxEkranStartowy.Czeka && Gracz.Gotowy && Partner.Gotowa && !Gracz.Przejete &&
         !Gracz.Zajete && !Partner.Przejeta && !Partner.NaLapach && !Partner.WDrodze && !walka.gracz.seat &&
         !BraxMinigra.Trwa && !BraxObozWahadlo.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa;
 
@@ -109,9 +110,13 @@ public sealed class BraxObozLiga : MonoBehaviour
             ruch[i,1]=new Ruch(Partner.poza.transform,t);
             dom[i].gameObject.SetActive(false);
         }
+        // Calibration reads the bind pose first. Only then may the native
+        // sampler initialise the studio idle and the autonomous activities.
+        PrzygotujZajecia();
+        for(int i=0;i<T.N;i++)Odpoczynek(i,0f);
         Obsada();
     }
-    void Obsada()
+    void Obsada(bool umiesc=false)
     {
         gra=T.zawodnik;rywal=T.partner;
         for(int s=0;s<2;s++)
@@ -121,40 +126,42 @@ public sealed class BraxObozLiga : MonoBehaviour
             bool aktywny=i==gra||i==rywal;
             bool oryginal=i==gra&&i==0||i==rywal&&i==1;
             dom[i].gameObject.SetActive(!oryginal && (ustawieni||aktywny));
-            if(!aktywny&&ustawieni)dom[i].SetPositionAndRotation(miejsca[i],kierunki[i]);
+            if(!aktywny&&ustawieni&&umiesc)dom[i].SetPositionAndRotation(miejsca[i],kierunki[i]);
             var t=modele[i].transform;t.localPosition=Vector3.zero;t.localRotation=Quaternion.identity;t.localScale=Vector3.one;
         }
     }
     public bool Wybierz(int i,bool gracz)
     {
         if(!Wolni||i<0||i>=T.N||BraxObozPlan.DzienTurniejowy)return false;
+        if(!gracz&&i==T.zawodnik)return false;
+        if(gracz&&!BraxObozPlan.MoznaWybrac)return false;
+        ZachowajPozycje();
+        ZwolnijZajecia(gra);ZwolnijZajecia(rywal);ZwolnijZajecia(i);
         if(gracz)
         {
-            if(!BraxObozPlan.MoznaWybrac)return false;
             var tabela=T;
             if(i==tabela.partner)tabela.partner=tabela.zawodnik;
             tabela.zawodnik=i;
         }
         else if(i!=T.zawodnik)T.partner=i;
         else return false;
-        if(ustawieni)
-        {
-            Zamien(gra,T.zawodnik);
-            if(i!=rywal||!gracz)Zamien(rywal,T.partner);
-        }
-        Obsada();BraxObozPlan.ZapiszTeraz();return true;
+        Obsada(true);BraxObozPlan.ZapiszTeraz();return true;
     }
-    void Zamien(int a,int b)
+    void ZachowajPozycje()
     {
-        var p=miejsca[a];miejsca[a]=miejsca[b];miejsca[b]=p;
-        var q=kierunki[a];kierunki[a]=kierunki[b];kierunki[b]=q;
+        if(!ustawieni)return;
+        for(int i=0;i<T.N;i++)
+        {
+            var t=Aktor(i);if(!t)continue;
+            miejsca[i]=t.position;kierunki[i]=t.rotation;
+        }
     }
     public void UstawTurniej()
     {
         if(!wRingu&&BraxObozPlan.DzisWalki&&T.Nastepny!=T.partner)
         {
-            Zamien(rywal,T.Nastepny);
-            T.partner=T.Nastepny;Obsada();BraxObozPlan.ZapiszTeraz();
+            ZachowajPozycje();ZwolnijZajecia(rywal);ZwolnijZajecia(T.Nastepny);
+            T.partner=T.Nastepny;Obsada(true);BraxObozPlan.ZapiszTeraz();
         }
     }
     public FighterPosePlayer Wejdz(int strona,Transform aktor,FighterPosePlayer stary)
@@ -200,10 +207,11 @@ public sealed class BraxObozLiga : MonoBehaviour
             miejsca[i]=i==T.zawodnik?start:i==T.partner?miejscaWolne[0]:miejscaWolne[n++];
             kierunki[i]=Quaternion.LookRotation(Vector3.ProjectOnPlane(trener.position-miejsca[i],Vector3.up));
         }
-        ustawieni=true;zbiorDo=Time.time+6f;
+        ZatrzymajZajecia();
+        ustawieni=true;zbiorkaTrwa=true;
         walka.gracz.TravelTo(start,Mathf.Atan2(przod.x,przod.z)*Mathf.Rad2Deg);
         Partner.Postaw(miejsca[T.partner],trener.position);
-        Obsada();return true;
+        Obsada(true);return true;
     }
     static bool Wolne(ref Vector3 p)
     {
@@ -214,14 +222,15 @@ public sealed class BraxObozLiga : MonoBehaviour
     }
     void LateUpdate()
     {
-        if(walka.gracz.Paused)return;
-        if(wRingu)return;
+        if(walka.gracz.Paused||BraxEkranStartowy.Czeka)return;
         if(gra!=T.zawodnik||rywal!=T.partner)Obsada();
         for(int i=0;i<T.N;i++)
         {
+            if(ZawodyPrzejely(i))continue;
             bool lewy=i==gra;
             if(lewy||i==rywal)
             {
+                if(wRingu)continue;
                 if(lewy&&i==0||!lewy&&i==1)continue;
                 var z=lewy?Gracz.ramka:Partner.ramka;
                 bool pokaz=lewy||sterowniki[1].Length==0||sterowniki[1][0].enabled;
@@ -232,16 +241,10 @@ public sealed class BraxObozLiga : MonoBehaviour
                 continue;
             }
             if(!ustawieni)continue;
-            float d=(walka.gracz.transform.position-miejsca[i]).sqrMagnitude;
-            bool widac=d<52f*52f;
-            if(dom[i].gameObject.activeSelf!=widac)dom[i].gameObject.SetActive(widac);
-            if(!widac||d>18f*18f&&(Time.frameCount+i)%4!=0)continue;
-            bool garda=!ZbiorkaTrwa&&((int)(Time.time*.24f)+i)%3==0;
-            var clip=dane[i].FindAction(garda?"CAMP_GUARD":"CAMP_REST").clip;
-            var t=modele[i].transform;
-            clip.SampleAnimation(t.gameObject,Mathf.Repeat(Time.time*(.92f+.02f*i)+i*.53f,clip.length));
-            t.localRotation=Quaternion.identity;
-            t.localPosition=Vector3.zero;t.localScale=Vector3.one;
+            if(!dom[i].gameObject.activeSelf)dom[i].gameObject.SetActive(true);
+            // Routes, reservations and exercise progress continue outside the
+            // camera. Native idle also runs for the whole spoken briefing.
+            Zajecia(i,Time.deltaTime);
         }
     }
 }

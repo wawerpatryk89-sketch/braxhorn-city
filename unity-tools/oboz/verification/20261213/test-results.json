@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-13",
+  "timezone": "Europe/Berlin",
+  "status": "PASS for source, standalone C# and Blender checks; Unity and Android not run",
+  "base_commit": "df5f5043ee8a57d282333ad0a92d29fbc74b0a2d",
+  "source_gate": {
+    "command": "python3 unity-tools/oboz/run_source_tests_strict.py",
+    "test_groups": [
+      598,
+      2
+    ],
+    "total": 600,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "main_suite_seconds": 47.247,
+    "log": "source-tests.log",
+    "log_sha256": "6b521a4f9a404db7c9f2794fca7954363ce1c85f05bacabe1a7b4493cd9df8fd"
+  },
+  "csharp_scope": {
+    "command": "python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets",
+    "files": 378,
+    "errors": 0,
+    "unity_compilation": false
+  },
+  "league_logic": {
+    "command": "dotnet run --project unity-tools/oboz/tests/LigaSimulation.csproj",
+    "weeks": 30,
+    "tournament_pairs_per_week": 45,
+    "checks": 10675,
+    "result": "PASS",
+    "includes": "Daily tasks, 1/1/2/2/1 sparrings, verdict gate, 10-player schedule, day/week ranking, ties, actual rounds, migration and save/reload"
+  },
+  "race_logic": {
+    "command": "dotnet run --project unity-tools/oboz/tests/RaceRegression.csproj",
+    "checks": 193381,
+    "frame_rates": [
+      15,
+      24,
+      30,
+      45,
+      60,
+      90,
+      120
+    ],
+    "result": "PASS",
+    "scope": "Production cadence and lane geometry; not scene NavMesh or touch device"
+  },
+  "board_logic": {
+    "commands": [
+      "dotnet run --project unity-tools/oboz/tests/BoardSimulation.csproj",
+      "dotnet run --project unity-tools/oboz/tests/BoardSimulation.csproj -- --mips-only"
+    ],
+    "checks": 28,
+    "mipmap_lifecycle_checks": 8,
+    "result": "PASS",
+    "unity_api_stubs": true,
+    "scope": "Modal lifecycle, row/page data, 35-sparring pagination, screen-control bounds, pause and texture requests; not Unity rendering"
+  },
+  "briefing_and_cards": {
+    "dialogue_checks": 43,
+    "trainer_checks": 23,
+    "instruction_checks": 44,
+    "result": "PASS",
+    "unity_api_stubs": true,
+    "voiced_items_in_initial_briefing": 21
+  },
+  "native_motion_core": {
+    "checks": 1293,
+    "participants": 10,
+    "native_entries": 1475,
+    "result": "PASS",
+    "unity_api_stubs": true,
+    "details": "animation-validation.json"
+  },
+  "shared_motion": {
+    "actual_exported_clips": 280,
+    "actual_frames_checked": 12790,
+    "result": "PASS",
+    "details": "shared-motion-coverage.json",
+    "method": "Blender actual bone bindings and sampled motion; not 280 visual Unity playtests"
+  },
+  "board_assets": {
+    "templates": 30,
+    "template_dimensions": [
+      3840,
+      2160
+    ],
+    "illustrations": 27,
+    "illustration_dimensions": [
+      1254,
+      1254
+    ],
+    "pbr_maps": 4,
+    "pbr_dimensions": [
+      2048,
+      2048
+    ],
+    "model_meshes": 6,
+    "model_triangles": 15178,
+    "fbx_reimport": "Blender4.3.2 PASS, not Unity",
+    "details": "../../tablica/model_audit.json"
+  },
+  "runtime_not_performed": [
+    "Unity Editor import and complete C# Player compilation",
+    "Unity Play Mode, scene placement and physical contacts",
+    "Android APK, device FPS/RAM/VRAM and touch controls",
+    "Fresh GitHub Actions run"
+  ],
+  "runtime_warnings_count": null,
+  "source_warning_policy": "Do not infer a Unity warning count or device success from these checks.",
+  "pipeline_followup": {
+    "command": "python3 -m unittest discover -s unity-tools/oboz/tests -p 'test_animation_workflow_regression.py' -v",
+    "tests": 7,
+    "result": "PASS",
+    "timing": "After full 600-test gate; targeted final changes to workflow dependency wiring only",
+    "yaml_files": 4,
+    "shell_syntax": "PASS",
+    "python_heredoc_syntax": "PASS",
+    "on_and_if": "unchanged",
+    "job_permission_change": "original-rig-exports contents:write for existing draft release sources; global permissions unchanged",
+    "dispatch_performed": false,
+    "details": "pipeline-validation.json"
+  }
+}

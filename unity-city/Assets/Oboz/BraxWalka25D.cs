@@ -65,22 +65,25 @@ public static class BraxWalka25D
         }
         public bool Complete(Func<string,bool> own,Func<string,bool> other)
         {
-            if(!BraxAnimacjeWalki.Complete(own))return false;
+            if(!BraxAnimacjeWalki.Complete(Id,own))return false;
             foreach(var id in Required)if(!own(id))return false;
             foreach(var m in Attacks)if(!own(m.Clip))return false;
-            foreach(var pair in Throws)if(!own(pair.Actor)||!other(pair.Other)||!other(pair.Down))return false;
+            // A different opponent need not own this style's paired receiver.
+            // The concrete pair is checked before starting a grab, not before
+            // allowing the two genuine fighters to spar at all.
+            foreach(var pair in Throws)if(!own(pair.Actor))return false;
             return own(Retreat)&&own(Combo.Clip)&&(Special==null||own(Special.Clip))&&(Close==null||own(Close.Clip));
         }
     }
     static readonly string[] Required={
-        "IDLE","BLOCK","BLOCK_LOW","RUN","WALK_FORWARD","WALK_BACK","LEAN","CLINCH_HOLD",
+        "IDLE","BLOCK","BLOCK_LOW","RUN","WALK_FORWARD","WALK_BACK","LEAN",
         "APPROACH","AUTO_JOY","AUTO_ANGER","AUTO_TAUNT",
         "FALL","LAND","DOWN","GETUP","KO","KO_HOLD","WIN_ROUND","WIN_MATCH","LOSE_MATCH",
         "FLY","FLY_LAND","FLY_DOWN"
     };
     // Bone order matches the physical probes on a fighter, regardless of side.
     public static readonly string[] Bones={"LeftHandMiddle1","RightHandMiddle1","LeftToeBase","RightToeBase",
-        "LeftForeArm","RightForeArm","LeftLeg","RightLeg"};
+        "LeftForeArm","RightForeArm","LeftLeg","RightLeg","Head"};
     static Swing S(int i,float t)=>new Swing(i,t);
     public static readonly Style Brax=new Style("BRAX","BACKFLIP",new[]{
         new Move("LIGHT_PUNCH",4,.90f,S(0,.43f),S(1,.69f)),
@@ -170,15 +173,45 @@ public static class BraxWalka25D
             new Pair("PAIR254_BEAR_HipSweep","PAIR254_BEAR_HipSweep_React","PAIR254_BEAR_HipSweep_React_DOWN"),
             new Pair("PAIR254_BEAR_KneeOver","PAIR254_BEAR_KneeOver_React","PAIR254_BEAR_KneeOver_React_DOWN"),
         });
-    static readonly Style BOSS=new Style("BOSS","QUICK_BACK",new[]{
-            new Move("LIGHT_PUNCH",5,0.83f,S(1,0.833f)),
-            new Move("HEAVY_PUNCH",11,0.73f,S(1,1.028f),S(0,1.509f)),
-            new Move("LIGHT_KICK",9,1.1f,S(3,0.783f)),
-            new Move("HEAVY_KICK",12,0.72f,S(1,0.96f)),
-            new Move("CONTACT_PUSH",5,0.61f,S(0,0.117f)),
-            new Move("UPPERCUT",10,0.79f,S(1,0.977f))
-        },new Move("COMBO",4,.82f,S(0,0.547f),S(1,0.977f),S(1,1.94f)),new Pair[]{
-        });
+    // Original City Liga boxer. Peaks measured on his own 30 fps skeleton
+    // after the same bounded pelvis translation used by the contact solver.
+    // The supplied eight-punch Combo and seven-strike Super Combo stay intact.
+    static readonly Style BOKSER=new Style("BOKSER","WALK_BACK",new[]{
+            new Move("ATTACK_01",5,.90f,S(0,.4f)),
+            new Move("ATTACK_02",11,.86f,S(1,1.133333f)),
+            new Move("ATTACK_05",9,1.18f,S(3,.666667f)),
+            new Move("ATTACK_06",12,1.20f,S(2,1.1f)),
+            new Move("ATTACK_03",8,.70f,S(0,.866667f)),
+            new Move("ATTACK_04",10,.62f,S(6,1f))
+        },new Move("COMBO",3,.80f,S(0,.366667f),S(0,.633333f),S(1,.933333f),S(1,1.233333f),
+            S(0,1.633333f),S(1,1.866667f),S(0,2.133333f),S(1,2.366667f)),
+        Array.Empty<Pair>(),new Move("ENERGY_SPECIAL",4,1.05f,S(0,.266667f),S(3,.833333f),
+            S(0,1.833333f),S(1,2.066667f),S(3,2.5f),S(0,3.033333f),S(2,3.6f)));
+    // Actual db87aab0 native rig with the separately pinned T motion profile.
+    // Body Jab Cross contains both punches; the two left kicks remain distinct
+    // source takes. No clip is renamed to pretend it is the Brax fighting style.
+    static readonly Style PITBULL=new Style("PITBULL","WALK_BACK",new[]{
+            new Move("Jab",5,.93f,S(0,.4f)),
+            new Move("Cross",6,.83f,S(0,.366667f),S(1,.6f)),
+            new Move("SideKick",9,1.20f,S(2,.666667f)),
+            new Move("RoundhouseKick",12,1.26f,S(2,1.1f)),
+            new Move("Hook",8,.72f,S(0,.874405f)),
+            new Move("Knee",10,.72f,S(7,.860294f))
+        },new Move("COMBO",5,.78f,S(0,.628535f),S(1,.860101f),S(0,1.091667f),S(1,1.323232f)),
+        Array.Empty<Pair>(),new Move("ENERGY_SPECIAL",10,.94f,S(0,.403448f),S(1,.638793f)));
+    // AZRAK is DEMON, an actual league member in the original v271 roster.
+    // His historical SHOULDER key contains Headbutt: sample the real head,
+    // including the head contact in his original five-group combination.
+    static readonly Style DEMON=new Style("DEMON","QUICK_BACK",new[]{
+            new Move("LIGHT_PUNCH",5,.91f,S(1,.359615f)),
+            new Move("HEAVY_PUNCH",11,.78f,S(1,1.157761f)),
+            new Move("LIGHT_KICK",9,1.08f,S(3,.643229f)),
+            new Move("HEAVY_KICK",12,1.04f,S(2,1.008786f)),
+            new Move("SHOULDER",8,.62f,S(8,.75f)),
+            new Move("UPPERCUT",10,.85f,S(1,.433333f))
+        },new Move("COMBO",4,.82f,S(2,.499319f),S(8,1.081858f),S(1,1.697685f),S(2,2.846118f),S(1,3.445301f)),
+        new[]{new Pair("PAIR227_DEMON_KickStomp","PAIR227_DEMON_KickStomp_React","PAIR227_DEMON_KickStomp_React_DOWN235"),
+              new Pair("PAIR227_DEMON_ChestSlam","PAIR227_DEMON_ChestSlam_React","PAIR227_DEMON_ChestSlam_React_DOWN235")});
     public static Style For(string id)
     {
         switch(id)
@@ -190,7 +223,9 @@ public static class BraxWalka25D
             case "NINA": return NINA;
             case "DANNY": return DANNY;
             case "BEAR": return BEAR;
-            case "BOSS": return BOSS;
+            case "BOKSER": return BOKSER;
+            case "PITBULL": return PITBULL;
+            case "DEMON": return DEMON;
             default:return null;
         }
     }

@@ -34,11 +34,38 @@ class League(unittest.TestCase):
             self.assertEqual(ids, strings(next(s for s in text.splitlines() if pattern in s)))
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(len(ids) % 2, 0)
-        self.assertEqual(sum(af.FIGHTERS.values()), 1332)
+        self.assertEqual(ids, ['BRAX','NYXA','VEXA','KROV','BEAR','NINA','DANNY','BOKSER','PITBULL','DEMON'])
+        self.assertEqual(sum(af.FIGHTERS.values()), 1475)
         for fid in ids:
             self.assertIn('case "'+fid+'":',src('BraxWalka25D'))
+        for fid in af.ARENA_FIGHTERS:
             self.assertIn(fid+'/fighter.json', af.PINNED)
             self.assertTrue(fid in af.MODELS or fid+'/model.bytes' in af.PINNED)
+        boxer = module('bokser_fighter')
+        self.assertEqual(boxer.COUNT, 57)
+        self.assertEqual(boxer.SOURCE['source_id'], 'liga_bokser_f3f17f96')
+        self.assertEqual(boxer.SOURCE['asset_id'], 823703881)
+        self.assertEqual(boxer.SOURCE['archive_sha256'],
+                         '5c18b6f6373b00fc4e71297f4e517ea852ce9b66118155a5b8ed5914274c4b24')
+        self.assertEqual(boxer.SOURCE['blend_sha256'],
+                         '03b45a0b057cf8ea2283b1c245f7c2ece7d2567562f710c8d5b0d6f8f9f8d2ad')
+        pitbull = module('pitbull_fighter')
+        self.assertEqual(pitbull.COUNT, 47)
+        self.assertEqual(len(pitbull.SOURCE['actions']), 43)
+        self.assertEqual(pitbull.SOURCE['source_id'], 'liga_pitbull_db87aab0')
+        self.assertEqual(pitbull.SOURCE['asset_id'], 740143807)
+        self.assertEqual(pitbull.SOURCE['archive_sha256'],
+                         '5ad0658647a77b79f3d0e654d83e10e5f57d4cc1bd52a00eb43acb6292cd26ab')
+        self.assertEqual(pitbull.SOURCE['model_sha256'],
+                         '6523822cfaea158fcb7532c69d29b1f99b8c8d611bf70b3d0115ca179245436c')
+        self.assertEqual(pitbull.SOURCE['repository'], boxer.SOURCE['repository'])
+        self.assertEqual(pitbull.SOURCE['release_id'], boxer.SOURCE['release_id'])
+        self.assertEqual(af.ARENA_FIGHTERS['DEMON'], 160)
+        self.assertEqual(af.PINNED['DEMON/fighter.json'],
+                         '2d0f313529a287d600454772215dfd1fc715fe98991fd15a97727773b71ed903')
+        self.assertNotIn('BOSS', af.FIGHTERS)
+        self.assertNotIn('ZOMBIE', af.FIGHTERS)
+        self.assertNotIn('LWICA', af.FIGHTERS)
 
     def test_every_station_has_a_score(self):
         hooks = src('BraxObozTrainingStation')

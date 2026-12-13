@@ -16,22 +16,28 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     readonly System.Collections.Generic.List<Mesh> planes=new System.Collections.Generic.List<Mesh>();
     readonly BraxObozKadr kadr=new BraxObozKadr();
     BraxObozMonitor display;
+    readonly BraxObozRytmKrokow rytm=new BraxObozRytmKrokow(1.4);
     Texture2D rubber;
     float nextRefresh;
     Quaternion exitRotation;
     float beltSpeed,runnerSpeed,seconds,metres,kcal,phase,position,startGrace;
-    float targetBeltSpeed,stageRemaining,matchedSeconds;
+    float targetBeltSpeed,stageRemaining,matchedSeconds,outsideTempo;
     int stage;
-    bool czekaNaJoystick;
-    const float StageSeconds=12f, BeltAcceleration=.50f, RunnerAcceleration=3f, PaceTolerance=.20f;
+    bool czekaNaKrok,tempoLocked;
+    float czasKrokow,pulsRytmu,bladRytmu,blyskLewy,blyskPrawy;
+    const float StageSeconds=16f, BeltAcceleration=.50f, RunnerAcceleration=2.4f, PaceTolerance=.36f;
+    const float HoldTolerance=.46f, CorrectionSeconds=.65f, DriftScale=.38f;
+    const float StartGraceSeconds=4f, ChangeGraceSeconds=2f;
     // Alternating walking and running intervals; fractions interpolate within each gait range.
     static readonly float[] PaceStages={.25f,.75f,.30f,.90f,.48f,.65f,.15f,.84f};
     float WalkSpeed=>brax?brax.Chod/K:1.37f;
     float RunSpeed=>brax?brax.Bieg/K:4.2f;
     float GaitThreshold=>Mathf.Min(WalkSpeed*1.85f,(WalkSpeed+RunSpeed)*.5f);
     float MaxSpeed=>Mathf.Max(.1f,RunSpeed);
-    bool InTempo=>running&&Mathf.Abs(runnerSpeed-beltSpeed)<=PaceTolerance;
+    bool InTempo=>running&&tempoLocked;
+    float SafeTolerance=>tempoLocked?HoldTolerance:PaceTolerance;
     float Pace01(float speed)=>Mathf.Clamp01(speed/MaxSpeed);
+    float TempoDla(float speed)=>(float)BraxObozRytmKrokow.TempoBiezni(speed,GaitThreshold,MaxSpeed);
     Vector3 exit;
     bool running, widokMonitora;
     const float K=BraxObozZawodnik.K;
@@ -99,29 +105,33 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     public bool Wykonaj(Vector3 p)
     {
         if(string.IsNullOrEmpty(Kontekst(p)))return false;
+        if(BraxObozInstrukcja.Przed(this,gracz,BraxObozInstrukcja.Typ.Bieznia,
+            ()=>Wykonaj(gracz.transform.position)))return true;
         if(!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
         exit=p;exitRotation=gracz.transform.rotation;kadr.Reset();brax.WrocDoSwobodnegoRuchu();
         gracz.TravelTo(Center+Vector3.up*.015f*K,Quaternion.LookRotation(-Forward).eulerAngles.y);
         active=this;widokMonitora=true;brax.NaBiezni=true;brax.BezPrzesuniecia=true;gracz.body.enabled=false;
-        czekaNaJoystick=false;running=false;beltSpeed=runnerSpeed=seconds=metres=kcal=position=targetBeltSpeed=stageRemaining=matchedSeconds=phase=0f;stage=0;
+        czekaNaKrok=tempoLocked=false;running=false;beltSpeed=runnerSpeed=seconds=metres=kcal=position=targetBeltSpeed=stageRemaining=matchedSeconds=phase=outsideTempo=0f;stage=0;
+        rytm.Reset();czasKrokow=pulsRytmu=bladRytmu=blyskLewy=blyskPrawy=0f;
         if(beltMat)beltMat.mainTextureOffset=Vector2.zero;UpdateMonitor(true);return true;
     }
-    public static bool Steruj(BraxGymPlayer player,Vector2 joystick,float dt)
+    public static bool Steruj(BraxGymPlayer player,Vector2 pominiete,float dt)
     {
         if(!active||active.gracz!=player)return false;
-        active.Tick(joystick,Mathf.Max(0f,dt));return true;
+        active.Tick(Mathf.Max(0f,dt));return true;
     }
     public static void Przerwij(BraxGymPlayer player){if(active&&active.gracz==player)active.Stop();}
     public static void Pauza(BraxGymPlayer player)
     {
-        if(active&&active.gracz==player&&active.running)active.czekaNaJoystick=true;
+        if(active&&active.gracz==player&&active.running)
+        {active.czekaNaKrok=true;active.rytm.WyczyscRytm();}
     }
     float StageSpeed(int index)
     {
         float walk=WalkSpeed,run=RunSpeed,threshold=GaitThreshold;
         float f=PaceStages[index%PaceStages.Length];
         // Measured existing walk and run clips define the gait boundary.
-        // Leave acceleration reserve for the player's joystick correction.
+        // Leave acceleration reserve for the player's cadence correction.
         return index%2==0
             ?Mathf.Lerp(walk*.65f,Mathf.Min(walk*1.35f,threshold-.15f),f)
             :Mathf.Lerp(threshold+.18f,Mathf.Max(threshold+.18f,run*.88f),f);
@@ -130,28 +140,32 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     {
         running=true;widokMonitora=false;stage=0;stageRemaining=StageSeconds;
         targetBeltSpeed=StageSpeed(stage);
-        beltSpeed=runnerSpeed=0f;startGrace=2f;nextRefresh=0f;
+        beltSpeed=runnerSpeed=outsideTempo=0f;tempoLocked=false;
+        // START arms the exercise. The first deliberate LEFT tap starts time;
+        // there is no axis-dependent dead-man input or held-button throttle.
+        rytm.Reset();czasKrokow=pulsRytmu=0f;
+        czekaNaKrok=true;startGrace=StartGraceSeconds;nextRefresh=0f;
         Debug.Log("BRAX_CAMP_TREADMILL start target="+targetBeltSpeed);
         UpdateMonitor();
     }
-    void Tick(Vector2 joy,float dt)
+    void NacisnijKrok(int strona)
     {
+        if(!running||!gracz||gracz.Paused)return;
+        if(rytm.Nacisnij(strona,czasKrokow))
+        {
+            if(czekaNaKrok){czekaNaKrok=false;outsideTempo=0f;startGrace=Mathf.Max(startGrace,ChangeGraceSeconds);}
+            if(strona==0)blyskLewy=Time.unscaledTime+.13f;else blyskPrawy=Time.unscaledTime+.13f;
+        }
+        else bladRytmu=Time.unscaledTime+.45f;
+    }
+    void Tick(float dt)
+    {
+        if(gracz.Paused)return;
         if(!running){brax.RuchBiezni(0f,dt);return;}
-        if(!Application.isMobilePlatform)
-        {
-            if(Input.GetKey(KeyCode.W))joy.y=Mathf.Max(joy.y,.5f);
-            if(Input.GetKey(KeyCode.LeftShift)&&Input.GetKey(KeyCode.W))joy.y=1f;
-        }
-        float input=Mathf.Clamp01((joy.y-.08f)/.92f);
-        // Pause drops touch ownership. Wait for a fresh deliberate vertical
-        // input before letting the belt take the runner off the rear edge.
-        if(czekaNaJoystick)
-        {
-            if(input<=0f)return;
-            czekaNaJoystick=false;
-            startGrace=Mathf.Max(startGrace,1f);
-        }
-        float runnerTarget=input*MaxSpeed; // Joystick affects Brax only.
+        czasKrokow+=dt;
+        if(Input.GetKeyDown(KeyCode.A)||Input.GetKeyDown(KeyCode.LeftArrow))NacisnijKrok(0);
+        if(Input.GetKeyDown(KeyCode.D)||Input.GetKeyDown(KeyCode.RightArrow))NacisnijKrok(1);
+        if(czekaNaKrok){brax.RuchBiezni(0f,dt);return;}
         int steps=Mathf.Max(1,Mathf.CeilToInt(dt/.02f));
         float step=dt/steps;
         for(int i=0;i<steps;i++)
@@ -160,18 +174,33 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
             if(stageRemaining<=0f)
             {
                 stage++;stageRemaining+=StageSeconds;targetBeltSpeed=StageSpeed(stage);
+                startGrace=Mathf.Max(startGrace,ChangeGraceSeconds);
+                outsideTempo=0f;
                 Debug.Log("BRAX_CAMP_TREADMILL interval "+stage+" target="+targetBeltSpeed);
             }
             // Independent, automatically changing treadmill speed.
             beltSpeed=Mathf.MoveTowards(beltSpeed,targetBeltSpeed,BeltAcceleration*step);
+            double tempo=rytm.Tempo(czasKrokow-dt+(i+1)*step);
+            float runnerTarget=(float)BraxObozRytmKrokow.PredkoscBiezni(tempo,GaitThreshold,MaxSpeed);
             runnerSpeed=Mathf.MoveTowards(runnerSpeed,runnerTarget,RunnerAcceleration*step);
+            pulsRytmu=Mathf.Repeat(pulsRytmu+TempoDla(beltSpeed)*step,1f);
             startGrace=Mathf.Max(0f,startGrace-step);
             // The displayed green zone is the actual safe range. Staying green
             // cannot accumulate a hidden failure from a small permitted error.
             float error=runnerSpeed-beltSpeed;
+            // A wider exit band prevents rapid green/red flicker from tiny
+            // finger timing changes. HUD and the physical safety band share it.
+            tempoLocked=Mathf.Abs(error)<=(tempoLocked?HoldTolerance:PaceTolerance);
             if(InTempo)position=Mathf.MoveTowards(position,0f,.35f*K*step);
-            else position+=Mathf.Sign(error)*Mathf.Max(0f,Mathf.Abs(error)-PaceTolerance)*K*step;
-            if(startGrace>0f)position=Mathf.Clamp(position,-beltLength*.28f,beltLength*.20f);
+            if(InTempo)outsideTempo=0f;
+            else
+            {
+                outsideTempo+=step;
+                if(startGrace>0f)position=Mathf.MoveTowards(position,0f,.35f*K*step);
+                // Brief rhythm corrections are a warning before physical drift.
+                else if(outsideTempo>CorrectionSeconds)
+                    position+=Mathf.Sign(error)*Mathf.Max(0f,Mathf.Abs(error)-PaceTolerance)*K*step*DriftScale;
+            }
             if(position< -beltLength*.36f||position>beltLength*.26f)
             {
                 BraxSport.Pokaz(error<0f?"BIEŻNIA · ZA WOLNO":"BIEŻNIA · ZA SZYBKO",2f);Stop();return;
@@ -191,7 +220,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         if(display==null||(!force&&seconds<nextRefresh))return;
         nextRefresh=seconds+.08f;
         display.Refresh(beltSpeed,seconds,metres,kcal,running,InTempo,
-            Pace01(beltSpeed-PaceTolerance),Pace01(beltSpeed+PaceTolerance),Pace01(runnerSpeed));
+            Pace01(beltSpeed-SafeTolerance),Pace01(beltSpeed+SafeTolerance),Pace01(runnerSpeed));
     }
     void LateUpdate()
     {
@@ -205,13 +234,14 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     }
     // Keep the controls clear of the game's pause button at top right.
     static Rect CancelButton(Rect r,float h)=>new Rect(r.xMax-h*.49f,r.yMin+h*.035f,h*.29f,h*.09f);
-    static Rect StartButton(Rect r,float h)=>new Rect(r.xMax-h*.36f,r.yMax-h*.18f,h*.32f,h*.13f);
+    static Rect StartButton(Rect r,float h)=>new Rect(r.center.x-h*.16f,r.yMax-h*.18f,h*.32f,h*.13f);
+    static Rect StepButton(Rect r,float h,int strona)=>new Rect(strona==0?r.xMin+h*.065f:r.xMax-h*.415f,r.yMax-h*.285f,h*.35f,h*.19f);
     public static bool ZajmujeDotyk(Vector2 p)
     {
         if(!active)return false;
         var r=BraxGui.BezpiecznyProstokat();float h=Mathf.Min(r.width,r.height);
-        return BraxDotyk.W(p,MonitorButton(r,h))||BraxDotyk.W(p,StartButton(r,h))||
-            (!active.running&&BraxDotyk.W(p,CancelButton(r,h)));
+        return BraxDotyk.W(p,MonitorButton(r,h))||BraxDotyk.W(p,CancelButton(r,h))||
+            (active.running?BraxDotyk.W(p,StepButton(r,h,0))||BraxDotyk.W(p,StepButton(r,h,1)):BraxDotyk.W(p,StartButton(r,h)));
     }
     static Rect MonitorButton(Rect r,float h)=>new Rect(r.xMax-h*.36f,r.yMin+h*.18f,h*.32f,h*.10f);
     static void Button(Rect r,string label,float h,bool primary=false)
@@ -225,7 +255,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         GUI.depth=-2;
         var r=BraxGui.BezpiecznyProstokat();
         float h=Mathf.Min(r.width,r.height);
-        float w=widokMonitora?Mathf.Min(h*.94f,r.width-.84f*h):Mathf.Min(.49f*h,r.width*.34f);
+        float w=widokMonitora?Mathf.Min(h*(r.width<1.5f*h?.56f:.82f),r.width-.42f*h):Mathf.Min(.49f*h,r.width*.34f);
         if(w<.40f*h)w=Mathf.Min(r.width-.42f*h,.62f*h);
         Rect screen=new Rect(widokMonitora&&r.width>w+.84f*h?r.center.x-w/2:r.x+.025f*h,r.y+.028f*h,w,w*.75f);
         if(Event.current.type==EventType.Repaint)
@@ -234,33 +264,51 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
             BraxGui.Tekstura(screen,monitor,Color.white);
             BraxGui.Tekstura(screen,display.Numbers,Color.white);
         }
-        string hint=InTempo?"UTRZYMUJ":runnerSpeed<beltSpeed?"PRZYSPIESZ":"ZWOLNIJ";
-        string status=!running?"START  ·  TEMPO USTAWIASZ JOYSTICKIEM":hint+
-            "  ·  ZMIANA ZA "+Mathf.CeilToInt(stageRemaining)+" s";
-        bool preview=running&&stageRemaining<=3f;
+        string hint=InTempo?"UTRZYMUJ RYTM":runnerSpeed<beltSpeed?"KLIKAJ SZYBCIEJ":"KLIKAJ WOLNIEJ";
+        string status=!running?"START · POTEM LEWY / PRAWY":hint+" · ZMIANA ZA "+Mathf.CeilToInt(stageRemaining)+" s";
+        bool preview=running&&stageRemaining<=4f;
         float next=StageSpeed(stage+1);
-        if(preview)status=hint+"  · ZA "+Mathf.CeilToInt(stageRemaining)+" s  ·  "+(next>GaitThreshold?"BIEG":"CHÓD")+"  "+(next*3.6f).ToString("0.0")+" km/h";
-        if(czekaNaJoystick)status="WYCHYL JOYSTICK, ABY WZNOWIĆ";
+        if(preview)status="ZA "+Mathf.CeilToInt(stageRemaining)+" s · "+(next>GaitThreshold?"BIEG":"CHÓD")+" · "+TempoDla(next).ToString("0.0")+" KROKU/s";
+        if(running&&startGrace>0f&&!InTempo)status="DOPASUJ RYTM · "+hint;
+        if(running&&Time.unscaledTime<bladRytmu)status="NAPRZEMIENNIE · TERAZ "+(rytm.NastepnaStrona==0?"LEWY":"PRAWY");
+        if(czekaNaKrok)status=seconds<=0f?"LEWY · ZACZNIJ RYTM":"LEWY · WZNÓW RYTM";
         float panelWidth=Mathf.Min(r.width-.79f*h,h*.96f);
-        var panel=new Rect(r.center.x-panelWidth*.5f,r.yMax-.20f*h,panelWidth,.17f*h);
-        if(r.width<1.5f*h)panel=new Rect(r.x+.02f*h,r.yMax-.46f*h,r.width-.04f*h,.16f*h);
+        var panel=new Rect(r.center.x-panelWidth*.5f,r.yMax-(running?.24f:.40f)*h,panelWidth,.21f*h);
+        if(r.width<1.5f*h)panel=new Rect(r.x+.02f*h,r.yMax-.52f*h,r.width-.04f*h,.21f*h);
         BraxGui.Pigulka(panel,BraxGui.Panel);
-        var style=BraxGui.Styl(Mathf.RoundToInt(h*.026f),true,TextAnchor.MiddleCenter);
-        BraxGui.Napis(new Rect(panel.x,panel.y+.01f*h,panel.width,.045f*h),status,style,Color.white);
-        string speeds=running?(beltSpeed>GaitThreshold?"BIEG ":"CHÓD ")+(beltSpeed*3.6f).ToString("0.0")+"   ·   BRAX "+(runnerSpeed*3.6f).ToString("0.0")+" km/h":"BIAŁY ZNACZNIK W ZIELONYM POLU";
-        BraxGui.Napis(new Rect(panel.x,panel.y+.054f*h,panel.width,.043f*h),speeds,style,BraxGui.Biel);
-        Rect bar=new Rect(panel.x+panel.width*.12f,panel.y+.108f*h,panel.width*.76f,.028f*h);
+        var style=BraxGui.Styl(Mathf.RoundToInt(h*.025f),true,TextAnchor.MiddleCenter);
+        BraxGui.Napis(new Rect(panel.x,panel.y+.008f*h,panel.width,.044f*h),status,style,Color.white);
+        string speeds=running?(beltSpeed>GaitThreshold?"BIEG ":"CHÓD ")+(beltSpeed*3.6f).ToString("0.0")+" · TY "+(runnerSpeed*3.6f).ToString("0.0")+" km/h":"BIAŁY ZNACZNIK W ZIELONYM POLU";
+        BraxGui.Napis(new Rect(panel.x,panel.y+.051f*h,panel.width,.04f*h),speeds,style,BraxGui.Biel);
+        float celRytmu=TempoDla(running&&!czekaNaKrok?beltSpeed:StageSpeed(stage));
+        string rytmy="RYTM "+rytm.Tempo(czasKrokow).ToString("0.0")+" / CEL "+celRytmu.ToString("0.0")+" KROKU/s";
+        BraxGui.Napis(new Rect(panel.x,panel.y+.091f*h,panel.width,.04f*h),rytmy,style,BraxGui.Biel);
+        Rect bar=new Rect(panel.x+panel.width*.12f,panel.y+.148f*h,panel.width*.76f,.028f*h);
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
         float speed=running?beltSpeed:StageSpeed(0);
-        float lo=Pace01(speed-PaceTolerance),hi=Pace01(speed+PaceTolerance);
+        float lo=Pace01(speed-SafeTolerance),hi=Pace01(speed+SafeTolerance);
         BraxGui.Prostokat(new Rect(bar.x+bar.width*lo,bar.y,(hi-lo)*bar.width,bar.height),new Color(.20f,.8f,.32f));
         if(preview)
             BraxGui.Prostokat(new Rect(bar.x+bar.width*Pace01(next)-.008f*h,bar.yMax+.008f*h,.016f*h,.012f*h),BraxGui.Akcent);
         BraxGui.Prostokat(new Rect(bar.x+bar.width*Pace01(runnerSpeed)-.004f*h,bar.y-.008f*h,.008f*h,.044f*h),Color.white);
-        var button=StartButton(r,h);var toggle=MonitorButton(r,h);var cancel=CancelButton(r,h);
+        var button=running?CancelButton(r,h):StartButton(r,h);var toggle=MonitorButton(r,h);var cancel=CancelButton(r,h);
         Button(button,running?"STOP":"START",h,true);
         Button(toggle,widokMonitora?"ZAWODNIK":"MONITOR",h);
         if(!running)Button(cancel,"WYJDŹ",h);
+        if(running)
+            for(int strona=0;strona<2;strona++)
+            {
+                var key=StepButton(r,h,strona);bool nastepny=rytm.NastepnaStrona==strona;
+                bool blysk=Time.unscaledTime<(strona==0?blyskLewy:blyskPrawy);
+                bool takt=nastepny&&(czekaNaKrok||pulsRytmu<.18f);
+                BraxGui.Pigulka(key,blysk?BraxGui.Akcent:nastepny?BraxGui.AkcentCiemny:BraxGui.Panel);
+                BraxGui.Napis(new Rect(key.x,key.y,key.width,key.height*.63f),strona==0?"LEWY":"PRAWY",
+                    BraxGui.Styl(Mathf.RoundToInt(h*.036f),true,TextAnchor.MiddleCenter),Color.white);
+                BraxGui.Napis(new Rect(key.x,key.y+key.height*.60f,key.width,key.height*.34f),
+                    nastepny?(takt?"TERAZ":"TRZYMAJ RYTM"):"PUŚĆ I ZMIEŃ",style,Color.white);
+                if(takt)BraxGui.Prostokat(new Rect(key.x+.025f*h,key.yMax-.012f*h,key.width-.05f*h,.006f*h),BraxGui.Akcent);
+                if(BraxDotyk.Klik(key))NacisnijKrok(strona);
+            }
         if(BraxDotyk.Klik(toggle))widokMonitora=!widokMonitora;
         if(BraxDotyk.Klik(button)){if(running)Stop();else Begin();return;}
         if(!running&&BraxDotyk.Klik(cancel))Stop();
@@ -268,7 +316,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     void Stop()
     {
         if(active!=this)return;
-        active=null;running=false;beltSpeed=runnerSpeed=0f;UpdateMonitor(true);
+        active=null;running=false;czekaNaKrok=tempoLocked=false;beltSpeed=runnerSpeed=0f;UpdateMonitor(true);
         if(brax){brax.NaBiezni=false;brax.BezPrzesuniecia=false;brax.WrocDoSwobodnegoRuchu();}
         if(gracz){gracz.transform.rotation=exitRotation;gracz.body.enabled=true;gracz.TravelTo(exit);gracz.PrzywrocPoBiezni();}
         if(seconds>=10f){BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Bieznia,Mathf.RoundToInt(100f*matchedSeconds));BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,Mathf.Min(6f,metres/30f)*Mathf.Clamp01(matchedSeconds/seconds));}

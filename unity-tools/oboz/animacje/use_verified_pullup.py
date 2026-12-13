@@ -82,6 +82,12 @@ def main():
         if sha(plain) != CLIP_SHA or validate(plain) != (65, 61, 2.0):
             raise ValueError("Verified pull-up animation mismatch")
         TARGET.write_bytes(plain.read_bytes())
+        # All league recipients must use this exact approved source too. The
+        # ordinary exporter has already written CampMotion before this step.
+        subprocess.run(['blender','--background','--factory-startup','--disable-autoexec',
+            '--python-exit-code','1','--python',str(GEN/'camp_motion.py'),'--',
+            '--refresh-exercise','OBOZ_DRAZEK','--models',str(SOURCE.parent.parent),
+            '--output',str(TARGET.parent.parent/'CampMotion')],check=True)
         print("BRAX_PULLUP VERIFIED_ARTIFACT=PASS run=" + RUN + " sha256=" + CLIP_SHA)
 
 

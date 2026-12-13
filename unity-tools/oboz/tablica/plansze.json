@@ -1,0 +1,277 @@
+{
+  "rows": 10,
+  "columns_normal": 4,
+  "columns_bouts": 5,
+  "files": [
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Bale.png",
+      "sha256": "53a40fbd141e98a8e5d3b313f64448c2282b541e369cdd46d56f0f4b700fb684",
+      "bytes": 1442043,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Bieznia.png",
+      "sha256": "a110c6a52cc9b9e726f80b672a94a9e30cecd9509b50ddf97706e7222fc8e776",
+      "bytes": 1180969,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Brzuszki.png",
+      "sha256": "462ae07e7e8556b789f1ac7790c1cc794e075e28bf8ded244a189e5aef071f9c",
+      "bytes": 1386513,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Drazek.png",
+      "sha256": "19ed268ca5ab508e452089a3e80833e89eb0157dd7262a3a25f928d99a821ebc",
+      "bytes": 1375448,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Fale.png",
+      "sha256": "d0cd930fe1be4ab06a110266ed54befb12e2ed3177288796c601cb56459e9154",
+      "bytes": 1378122,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Hantle.png",
+      "sha256": "2d51b2352a18a6cc532a3adda9446859efb26e2e76c0ce3d34a00266d437bc40",
+      "bytes": 1269187,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Kettle.png",
+      "sha256": "7799d401a607ce9e0c20af0b11f9d79a3526ea9a0516acf6523a707b9b761f02",
+      "bytes": 1274032,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Lina.png",
+      "sha256": "ed81b2b55592223c5f4c1098a0f5f6efc76ff00cc8e6eb2cbd3919f79fd9196f",
+      "bytes": 1442793,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/LinaPara.png",
+      "sha256": "1432974c0fcf46f3f4c55e7a8f2148ed07f14d343e21668c927df30678588f5e",
+      "bytes": 1387206,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Opona.png",
+      "sha256": "8a12528f328c678cacda48a08b87e80637bb1c51e59c2d2ab27d77c9048e2d70",
+      "bytes": 1360866,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Petla.png",
+      "sha256": "4b7b4adb29229fac2dfad06f7db393b9a2bd15444f09fcf6f24c8f218bd4e941",
+      "bytes": 1511458,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Plan.png",
+      "sha256": "a643da1e9190893f0a01bf5e91f268d2d2856fab27ee2232b90974b039653755",
+      "bytes": 1259531,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Plotki.png",
+      "sha256": "c9219daa07744b5b04095da494473873229fabeefbc06ead73acc47dcf4fc237",
+      "bytes": 1610690,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Porecze.png",
+      "sha256": "768eebdbba1eb9deef464af9c5224e8f3d8fc26c376bfba5d4b9d2a5c7429baa",
+      "bytes": 1424300,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Rower.png",
+      "sha256": "31e344fbd16a15d66a4907024e040d23713def7bea9e80c83d0d11143e21c22e",
+      "bytes": 1240842,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Rozgrzewka.png",
+      "sha256": "d748f4c17b076c3ad4e82fec6535f966ddf5a849448bbb091cb1330a4ecc2000",
+      "bytes": 1264192,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Sanie.png",
+      "sha256": "7b4845ef54a805eac65f9670a83c99b4c76296c603eada22be6e0a84003ace01",
+      "bytes": 1395771,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Skakanka.png",
+      "sha256": "94efe89c233bc504cd8c28f1b966855a652313c7f427e9238e0b53fe2a430414",
+      "bytes": 1406815,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Skrzynie.png",
+      "sha256": "317ccf48dc31ea673573c9c727ec63407db620931d3c8089e815cb1edc60f00f",
+      "bytes": 1312974,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Sparing.png",
+      "sha256": "1d19338c6c20c6afb7dd723229ec30b9be16c183569a9c7435d8edbb43d6091f",
+      "bytes": 1231068,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/SparingPary.png",
+      "sha256": "366286ea8df79524627ed5e18cb3575770da73b2baa13e70ed98566177a41fc8",
+      "bytes": 1223559,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Sprint.png",
+      "sha256": "aa368ce95a4fe8568f84ed01698b38fc2676d084c43f649c6216f1fda918a654",
+      "bytes": 1394923,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Stopien.png",
+      "sha256": "65e541ad7e0b670a9e022d6fe05866800bb1aa02fcd85126379805ad8633727d",
+      "bytes": 1289158,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Tarcze.png",
+      "sha256": "d27de1b4708797762138d945e8695ad3914b74707793f954c3621b31699c105f",
+      "bytes": 1288259,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Technika.png",
+      "sha256": "312c89f770202e7753dade7e6b960a990aa44eec5e578cc5337ac61fc41c8537",
+      "bytes": 1327241,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/TurniejPary.png",
+      "sha256": "e3b9450b04aff8994b070cd2c0f60ab25cfe41f3bacfbae00ccd238b02d24289",
+      "bytes": 1296911,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Uniki.png",
+      "sha256": "fdb0356f5fd79b2a5e3733b127c4ab9be4ac47b1d4f3d3df85641bde96602665",
+      "bytes": 1145100,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Walki.png",
+      "sha256": "717a8e9ce2a22435bbdb02a05f3130205e221c24cd1a3368862dc785b79f4ebd",
+      "bytes": 1303433,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Worki.png",
+      "sha256": "963b8a8234280c7ccffe8285f5097870b70266298ae1a064790d09767dd22116",
+      "bytes": 1283197,
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "unity-city/Assets/Resources/Oboz/TablicaPlansze/Wyciskanie.png",
+      "sha256": "5f5a51ee41417c8caca5c5b45474833cfc1dd198b996f75a98aad2eb3a373d73",
+      "bytes": 1298670,
+      "size": [
+        3840,
+        2160
+      ]
+    }
+  ]
+}

@@ -22,6 +22,11 @@ jobs:
     if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      # The full motion batch reads pinned draft sources, as production does.
+      # Draft release visibility requires repository push access.
+      contents: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -83,11 +88,16 @@ jobs:
           test -x "$PWD/blender-${VERSION}-linux-x64/blender"
           "$PWD/blender-${VERSION}-linux-x64/blender" --version | head -2
           echo "$PWD/blender-${VERSION}-linux-x64" >> "$GITHUB_PATH"
-      - name: Brax i Nyxa z Areny (v271) — tylko te dwie postacie, sumy SHA-256, zaszyfrowana kopia w draft
+      - name: Pełna obsada ligi i źródła spoczynku studia przed wspólnym eksportem
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: |
+          set -euo pipefail
+          # camp_motion.sources reads this tracked archive directly; it checks
+          # the actual Studio idle/walk SHA and fetches the pinned Patryk source.
+          test -s unity-tools/oboz/trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip
+          python3 -m pip install --disable-pip-version-check Pillow==11.2.1
           python3 unity-tools/oboz/arena_fighters.py restore
           python3 unity-tools/oboz/tarcze/sprawdz_klipy_oboza.py
           blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "method": "Independent NumPy skin positions compared with Blender evaluated original source skin for the listed 25 native poses. UVs, topology, skin influences and source facial shapes checked by the source fixtures.",
+  "BOKSER": {
+    "schema": 1,
+    "source_blend_sha256": "03b45a0b057cf8ea2283b1c245f7c2ece7d2567562f710c8d5b0d6f8f9f8d2ad",
+    "source_exporter_sha256": "2f3e8d9198c8c90930c77f99b4a7f164ecba33a8025969be338ee31665498011",
+    "source_vertices": 14263,
+    "exported_vertices": 22838,
+    "triangles": 28255,
+    "own_actions": 57,
+    "shapes": 5,
+    "uv_channels": 2,
+    "poses": [
+      {
+        "action": "FIGHT_IDLE",
+        "frame": 1,
+        "max_vertex_error_m": 7.111128626942559e-07
+      },
+      {
+        "action": "FIGHT_IDLE",
+        "frame": 31,
+        "max_vertex_error_m": 1.0436104037815545e-06
+      },
+      {
+        "action": "ATTACK_01",
+        "frame": 13,
+        "max_vertex_error_m": 1.0611953944207805e-06
+      },
+      {
+        "action": "ATTACK_02",
+        "frame": 35,
+        "max_vertex_error_m": 1.0871215309967675e-06
+      },
+      {
+        "action": "ATTACK_03",
+        "frame": 27,
+        "max_vertex_error_m": 1.1275033862080544e-06
+      },
+      {
+        "action": "ATTACK_04",
+        "frame": 31,
+        "max_vertex_error_m": 8.050463212838775e-07
+      },
+      {
+        "action": "ATTACK_05",
+        "frame": 21,
+        "max_vertex_error_m": 1.2696011464250352e-06
+      },
+      {
+        "action": "ATTACK_06",
+        "frame": 34,
+        "max_vertex_error_m": 8.15612652504793e-07
+      },
+      {
+        "action": "COMBO",
+        "frame": 49,
+        "max_vertex_error_m": 8.62798232125508e-07
+      },
+      {
+        "action": "SUPER_COMBO",
+        "frame": 113,
+        "max_vertex_error_m": 8.935668990081347e-07
+      },
+      {
+        "action": "HIT_HEAD",
+        "frame": 8,
+        "max_vertex_error_m": 7.5236415030974e-07
+      },
+      {
+        "action": "CITY_RUN",
+        "frame": 12,
+        "max_vertex_error_m": 1.0425855236580316e-06
+      }
+    ],
+    "max_vertex_error_m": 1.2696011464250352e-06,
+    "unity_sampled": false,
+    "phone_verified": false
+  },
+  "PITBULL": {
+    "schema": 1,
+    "source_model_sha256": "6523822cfaea158fcb7532c69d29b1f99b8c8d611bf70b3d0115ca179245436c",
+    "source_vertices": 14623,
+    "exported_vertices": 23927,
+    "triangles": 28833,
+    "own_source_performances": 43,
+    "actions": 46,
+    "shapes": 0,
+    "uv_channels": 1,
+    "poses": [
+      {
+        "action": "CombatIdle",
+        "frame": 0,
+        "max_vertex_error_m": 1.402756217014232e-06
+      },
+      {
+        "action": "CombatIdle",
+        "frame": 33,
+        "max_vertex_error_m": 2.872210364271056e-06
+      },
+      {
+        "action": "Jab",
+        "frame": 12,
+        "max_vertex_error_m": 1.9962818785481383e-06
+      },
+      {
+        "action": "Cross",
+        "frame": 18,
+        "max_vertex_error_m": 8.227806957127585e-07
+      },
+      {
+        "action": "Hook",
+        "frame": 26,
+        "max_vertex_error_m": 8.649120735032713e-07
+      },
+      {
+        "action": "SideKick",
+        "frame": 20,
+        "max_vertex_error_m": 4.202326109686215e-06
+      },
+      {
+        "action": "RoundhouseKick",
+        "frame": 33,
+        "max_vertex_error_m": 4.854804787908403e-06
+      },
+      {
+        "action": "Knee",
+        "frame": 26,
+        "max_vertex_error_m": 2.4325768590105555e-06
+      },
+      {
+        "action": "Combo",
+        "frame": 40,
+        "max_vertex_error_m": 1.1094853268015795e-06
+      },
+      {
+        "action": "SuperCombo",
+        "frame": 19,
+        "max_vertex_error_m": 1.0992654276637599e-06
+      },
+      {
+        "action": "HitHead",
+        "frame": 12,
+        "max_vertex_error_m": 8.423519328249588e-07
+      },
+      {
+        "action": "Fall",
+        "frame": 100,
+        "max_vertex_error_m": 1.387419309149634e-06
+      },
+      {
+        "action": "GetUp",
+        "frame": 15,
+        "max_vertex_error_m": 6.666349179499477e-07
+      }
+    ],
+    "max_vertex_error_m": 4.854804787908403e-06,
+    "unity_sampled": false,
+    "phone_verified": false
+  },
+  "pitbull_note": "Original 43 performance geometry was measured before the final recovery change, when the draft export had 46 entries. Final export has 47; native model and original 43 clips are byte-identical. Four recovery clips are measured separately in pitbull-recovery-validation.json. The historical actions=46 field is retained as recorded, not rewritten.",
+  "unity_sampled": false,
+  "phone_verified": false
+}

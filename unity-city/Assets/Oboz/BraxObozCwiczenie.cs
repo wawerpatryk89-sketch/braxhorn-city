@@ -150,7 +150,10 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     public bool Wykonaj(Vector3 p)
     {
-        if (string.IsNullOrEmpty(Kontekst(p)) || !ZnajdzKosci()) return false;
+        if (string.IsNullOrEmpty(Kontekst(p))) return false;
+        var instrukcja=Lina?BraxObozInstrukcja.Typ.Lina:Skakanka?BraxObozInstrukcja.Typ.Skakanka:BraxObozInstrukcja.Typ.Drazek;
+        if(BraxObozInstrukcja.Przed(this,gracz,instrukcja,()=>Wykonaj(gracz.transform.position)))return true;
+        if(!ZnajdzKosci())return false;
         if (!BraxStatystyki.MaEnergie())
         {
             BraxSport.Pokaz("ZA MAŁO ENERGII", 2f);

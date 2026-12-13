@@ -69,6 +69,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     public bool Wykonaj(Vector3 p)
     {
         if(string.IsNullOrEmpty(Kontekst(p)))return false;
+        var instrukcja=tryb==Tryb.Refleks?BraxObozInstrukcja.Typ.Gruszka:BraxObozInstrukcja.Typ.Uniki;
+        if(BraxObozInstrukcja.Przed(this,gracz,instrukcja,()=>Wykonaj(gracz.transform.position)))return true;
         if(!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
         if(!ZnajdzRuchy()){BraxSport.Pokaz("BRAK KLIPU CIOSU LUB UNIKU",3f);return true;}
         if(tryb==Tryb.Refleks){predkoscGumy=Vector3.zero;transform.position=punktSpoczynku;UstawGumy();Physics.SyncTransforms();}

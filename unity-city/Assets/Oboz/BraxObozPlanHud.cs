@@ -32,7 +32,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
     /// <summary>Dotyk na pigułce / panelu planu (ekran, y w górę) — nie rusza joysticka ani kamery.</summary>
     public bool Zajmuje(Vector2 ekran) => isActiveAndEnabled && Widoczny && (BraxDotyk.W(ekran, pigulka) || otwarty && BraxDotyk.W(ekran, panel));
 
-    bool Widoczny => !(zawodnik && zawodnik.gracz && zawodnik.gracz.seat) && !(zawodnik && zawodnik.NaLinie) && !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa && !BraxMinigra.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWahadlo.Trwa && !(walka && walka.Aktywna) && !BraxEkranStartowy.Czeka;
+    bool Widoczny => !BraxObozTablica.Otwarta && !BraxObozInstrukcja.Trwa && !(zawodnik && zawodnik.gracz && zawodnik.gracz.seat) && !(zawodnik && zawodnik.NaLinie) && !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa && !BraxMinigra.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWahadlo.Trwa && !(walka && walka.Aktywna) && !BraxEkranStartowy.Czeka;
 
     void OnGUI()
     {
@@ -67,7 +67,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         var maly = BraxGui.Styl(Mathf.RoundToInt(s * .024f), false, TextAnchor.MiddleLeft);
         float x = panel.x + s * .03f, w = panel.width - s * .06f, y = panel.y + s * .104f;
         BraxGui.Napis(new Rect(x, y, w, s * .05f), "OBÓZ NR " + BraxObozPlan.Oboz + " · DZIEŃ " + BraxObozPlan.Dzien + " Z " + BraxObozPlan.DniObozu +
-            (BraxObozPlan.DzienSparingu ? " · DZIEŃ SPARINGU" : ""), st, BraxGui.Akcent);
+            (BraxObozPlan.DzienSparingu ? " · SPARINGI "+BraxObozPlan.SparingiDzis+"/"+BraxObozPlan.WymaganeSparingi : ""), st, BraxGui.Akcent);
         y += s * .065f;
         if (BraxObozPlan.DzienTurniejowy)
         {
@@ -79,16 +79,16 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         }
         else
         {
-            for (int i = 0; i < BraxObozPlan.Nazwy.Length; i++)
+            foreach (var z in BraxObozPlan.Kolejnosc)
             {
-                var z = (BraxObozPlan.Zadanie)i;
+                int i=(int)z;
                 if (z != BraxObozPlan.Zadanie.Sen && !BraxObozPlan.Dzisiaj(z)) continue;
                 bool ok = z != BraxObozPlan.Zadanie.Sen && BraxObozPlan.Zrobione(z);
                 float r = s * .016f;
                 BraxGui.Kolo(new Vector2(x + r, y + s * .024f), r, BraxIkony.Kolo, ok ? BraxGui.Akcent : new Color(1f, 1f, 1f, .25f));
                 BraxGui.Napis(new Rect(x + r * 3f, y, w * .45f, s * .048f), BraxObozPlan.Nazwy[i], st, ok ? BraxGui.Akcent : BraxGui.Biel);
                 BraxGui.Napis(new Rect(x + w * .47f, y, w * .53f, s * .048f), BraxObozPlan.Postep(z), maly, BraxGui.Szary);
-                y += s * .062f;
+                y += s * .054f;
             }
         }
         y += s * .01f;
@@ -96,19 +96,11 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         y += s * .045f;
         BraxGui.Napis(new Rect(x, y, w, s * .045f), "MEDALE: ZŁOTO " + BraxObozPlan.Zlote + " · SREBRO " + BraxObozPlan.Srebrne + " · BRĄZ "+BraxObozPlan.Brazowe+" · UMIEJĘTNOŚCI " + BraxObozPlan.PunktyUmiejetnosci, maly, BraxGui.Szary);
         y += s * .045f;
-        BraxGui.Napis(new Rect(x, y, w, s * .045f), "DRĄŻEK · "+BraxStatystyki.DrazekDzis+" · POZIOM "+(BraxStatystyki.PoziomDrazka+1), maly, BraxGui.Szary);
-        y += s * .045f;
-        BraxGui.Napis(new Rect(x,y,w,s*.045f), "REKORD · "+BraxStatystyki.RekordDrazkaOpis,maly,BraxGui.Szary);
+        BraxGui.Napis(new Rect(x, y, w, s * .045f),BraxObozPlan.NazwaDnia,maly,BraxGui.Akcent);
         if(!BraxObozPlan.DzienTurniejowy)
         {
-            string lista="";
-            for(int i=0;i<BraxLigaTabela.Termin.Length;i++)
-            {
-                if(BraxLigaTabela.Termin[i]!=BraxObozPlan.Dzien || i==9 || i==10 || i>=25)continue;
-                if(lista.Length!=0)lista+="  ·  ";
-                lista+=BraxLigaTabela.Nazwy[i].Split('·')[0].Trim();
-            }
-            BraxGui.Napis(new Rect(x,panel.yMax-.092f*s,w,.08f*s),lista,maly,BraxGui.Akcent);
+            var opis=BraxGui.Styl(Mathf.RoundToInt(s*.024f),false,TextAnchor.UpperLeft,true);
+            BraxGui.Napis(new Rect(x,panel.yMax-.118f*s,w,.106f*s),BraxObozPlan.OpisZajec,opis,BraxGui.Akcent);
         }
         else
         {
@@ -167,14 +159,14 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         }
         for(int j=0;j<t.N;j++)
         {
-            int i=kolejnosc[j];float r=.228f+.05f*j;
+            int i=kolejnosc[j];float r=.223f+.047f*j;
             bool ty=i==t.zawodnik;
-            Wiersz(.035f,r,.37f,(rank[i]==0?"—":rank[i]+".")+"    "+BraxLigaTabela.Imiona[i]+(ty?"  · TY":""),s,ty);
+            Wiersz(.035f,r,.37f,(rank[i]==0?"—":rank[i]+".")+"    "+t.Imie(i)+(ty?"  · TY":""),s,ty);
             int walki=t.Punkty(i,BraxLigaTabela.Proba.Walki);
             Wiersz(.43f,r,.40f,ogolna?(suma[i]-walki)+" + "+walki:t.Opis(i,p),s,ty);
             Wiersz(.855f,r,.125f,suma[i].ToString(),s,ty||rank[i]==1);
         }
-        Wiersz(.035f,.714f,.94f,p==BraxLigaTabela.Proba.Sparing?"Dni 2 i 4 · pierwszy sparing dnia · 3 / 1 / 0 pkt":
+        Wiersz(.035f,.714f,.94f,p==BraxLigaTabela.Proba.Sparing?"Codziennie po zadaniach · 1–2 sparingi · 3 / 1 / 0 pkt":
             p==BraxLigaTabela.Proba.Walki?"3 / 1 / 0 pkt za wynik. Dalej bilans rund i wygrane.":"Najlepsza próba · "+t.N+"–1 pkt za miejsce · turniej ×5",s);
         Wiersz(.035f,.764f,.67f,"Rywale poza kadrem · symulacja",s);
     }
@@ -187,11 +179,11 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         Wiersz(.53f,.098f,.44f,"WYBÓR PARY",s,true);
         for(int i=0;i<t.N;i++)
         {
-            float y=.16f+i*.064f;
+            float y=.155f+i*.054f;
             Wiersz(.04f,y,.40f,BraxLigaTabela.Imiona[i],s,i==t.zawodnik||i==t.partner);
-            if(Klawisz(new Rect(panel.x+panel.width*.44f,panel.y+y*s,panel.width*.21f,.059f*s),i==t.zawodnik?"TY":BraxObozPlan.MoznaWybrac?"GRAJ":"—",s,i==t.zawodnik)
+            if(Klawisz(new Rect(panel.x+panel.width*.44f,panel.y+y*s,panel.width*.21f,.050f*s),i==t.zawodnik?"TY":BraxObozPlan.MoznaWybrac?"GRAJ":"—",s,i==t.zawodnik)
                 &&mozna&&BraxObozPlan.MoznaWybrac)liga.Wybierz(i,true);
-            if(Klawisz(new Rect(panel.x+panel.width*.67f,panel.y+y*s,panel.width*.30f,.059f*s),i==t.partner?"RYWAL":mozna&&i!=t.zawodnik?"WYBIERZ":"—",s,i==t.partner)&&mozna)liga.Wybierz(i,false);
+            if(Klawisz(new Rect(panel.x+panel.width*.67f,panel.y+y*s,panel.width*.30f,.050f*s),i==t.partner?"RYWAL":mozna&&i!=t.zawodnik?"WYBIERZ":"—",s,i==t.partner)&&mozna)liga.Wybierz(i,false);
         }
         Wiersz(.04f,.722f,.93f,BraxObozPlan.DzienTurniejowy?"Pary turniejowe ustala terminarz.":mozna?"Wybór gracza do pierwszego wyniku.":"Poczekaj na zakończenie aktywności.",s);
         Wiersz(.04f,.771f,.93f,"Rywal · tarcze, bieg, lina, ring i stołówka",s);

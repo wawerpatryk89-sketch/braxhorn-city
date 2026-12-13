@@ -40,6 +40,21 @@ public sealed class BraxGymPlayer : MonoBehaviour
         bool Reakcja(string name);
     }
     [NonSerialized] public IRuchy ruchy;
+    BraxObozLiga ligaSterowania;
+    float szukajLigiPo;
+    // Only the camp actor opts into briefing/modal control ownership.
+    // Keep the cached lookup local: shared city/gym movement is unaffected.
+    public bool BlokadaObozu
+    {
+        get
+        {
+            if(!(ruchy is BraxObozZawodnik))return false;
+            if(BraxObozInstrukcja.Blokuje(this)||BraxObozTablica.Otwarta)return true;
+            if(!ligaSterowania && Time.unscaledTime>=szukajLigiPo)
+            {ligaSterowania=FindAnyObjectByType<BraxObozLiga>();szukajLigiPo=Time.unscaledTime+1f;}
+            return ligaSterowania && ligaSterowania.ZbiorkaTrwa;
+        }
+    }
     private Vector2 move;
     private float yaw, pitch = 19f, distance = BraxKameraStandard.Pieszo, vertical, speed;
     [SerializeField] private float defaultCameraDistance=BraxKameraStandard.Pieszo, cameraTargetHeight=1.65f;
@@ -139,14 +154,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     public void MoveInput(string values)
     {
-        if(paused){move=Vector2.zero;return;}
+        if(paused||BlokadaObozu){move=Vector2.zero;return;}
         var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float x) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float y))
             move=Vector2.ClampMagnitude(new Vector2(x,y),1);
     }
     public void LookInput(string values)
     {
-        if(paused || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;var p=values.Split(',');
+        if(paused || BlokadaObozu || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dx) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float dy))
         {if(ruchy!=null){LookDelta(-dx*.22f,dy*.16f);return;}yaw-=dx*.22f;pitch=Mathf.Clamp(pitch+dy*.16f,-32f,70f);lastLook=Time.unscaledTime;}   // 1.11: kamera wyżej w górę (patrzenie na budynki, niebo) i bardziej z góry
     }
@@ -156,7 +171,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     bool ciaglyObrot;
     public void LookDelta(float dYaw,float dPitch)
     {
-        if(paused || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;
+        if(paused || BlokadaObozu || (ruchy!=null && (ruchy.Przejete || kameraGruszki)))return;
         // Identical free-look input to Miasto R1 and Miasto Mistrzow.
         if(Mathf.Abs(dYaw)+Mathf.Abs(dPitch)<.0001f)return;
         if(ruchy!=null)
@@ -176,7 +191,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public const float AutoCameraDelay=1.5f;
     public void SkoczNaTorze()
     {
-        if(!BraxMinigra.TrasaTrwa || paused || !body || !body.enabled || !body.isGrounded || vertical>0f)return;
+        if(!BraxMinigra.TrasaTrwa || paused || BlokadaObozu || !body || !body.enabled || !body.isGrounded || vertical>0f)return;
         BraxMinigra.StartSkoku();
         vertical=Mathf.Sqrt(2f*18f*1.05f*BraxObozZawodnik.K);
         if(!BraxObozRuchStanowiska.SkokNaTrasie(this,vertical)) ruchy?.Polecenie("jump");
@@ -184,6 +199,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public void Command(string key)
     {
         if(!ready)return;
+        if(BlokadaObozu && key!="pause" && key!="sound")return;
         if(key=="pause")
         {
             paused=!paused;move=Vector2.zero;
@@ -258,6 +274,12 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         if(!ready||paused||(cityWorld&&cityWorld.loading))return;
         float dt=Mathf.Min(Time.deltaTime,.12f);
+        if(BlokadaObozu)
+        {
+            move=Vector2.zero;speed=vertical=0f;hitPending=jumpPending=false;
+            if(ruchy!=null&&!ruchy.Przejete)ruchy.Ruch(0f,body&&body.isGrounded,dt);
+            return;
+        }
         if(regionReactionLeft>0){regionReactionLeft=Mathf.Max(0,regionReactionLeft-dt);actionEnd=Time.time+regionReactionLeft;}
         simulationTime+=dt;
         if(autoGracza)
@@ -392,6 +414,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             PrzywrocKamereObozu();
             pierwszaKlatkaKameryObozu=false;
         }
+        if(BlokadaObozu)return;
         if(ruchy==null)UpdateCamera(Mathf.Min(Time.deltaTime,.1f));
         else if(!ruchy.Przejete && !BraxObozBieznia.Trwa && !BraxObozCwiczenie.Trwa)
         {

@@ -2,9 +2,13 @@
 
 Offline checks only: no Unity, private asset downloads, source changes or APK.
 """
+import hashlib
+import importlib.util
 import json
+import re
 from pathlib import Path
 import unittest
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[3]
 APK_WORKFLOW = ROOT / ".github/workflows/oboz-unity-build.yml"
@@ -70,6 +74,47 @@ class CampAnimationWorkflowRegression(unittest.TestCase):
         baseline = CONTENT_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("            .github/workflows/\n", content_only)
         self.assertIn("            .github/workflows/\n", baseline)
+
+    def test_full_league_restore_has_dependencies_in_its_own_job(self):
+        # Separate jobs do not share the Android job's Python environment.
+        # Pitbull textures need host Pillow; both native converters need Blender
+        # and their source manifests/exporters from the complete oboz directory.
+        restore = "python3 unity-tools/oboz/arena_fighters.py restore"
+        # This BRAX export also calls bake_movements -> load_models for the
+        # complete intake roster. Two copied models cannot satisfy that path.
+        export = ("unity-tools/oboz/animacje/blender/eksport_oboz.py -- "
+                  "unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes")
+        checked = 0
+        for path in APK_WORKFLOW.parent.glob("*oboz*.yml"):
+            for job in re.split(r"(?m)^  [\w-]+:\s*$", path.read_text(encoding="utf-8")):
+                if restore not in job and export not in job:
+                    continue
+                with self.subTest(workflow=path.name):
+                    if export in job:
+                        self.assertIn(restore, job.split(export, 1)[0])
+                    before = job.split(restore, 1)[0]
+                    self.assertRegex(before, r"python3 -m pip install[^\n]*Pillow==11\.2\.1")
+                    self.assertIn('echo "$PWD/blender-${VERSION}-linux-x64" >> "$GITHUB_PATH"', before)
+                    self.assertIn("            unity-tools/oboz/\n", before)
+                    checked += 1
+        self.assertGreaterEqual(checked, 4)
+
+    def test_full_motion_export_can_read_exact_studio_idle_from_checkout(self):
+        tool = ROOT / "unity-tools/oboz/animacje/blender/camp_motion.py"
+        spec = importlib.util.spec_from_file_location("workflow_camp_motion", tool)
+        motion = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(motion)
+        # sources() reads the ZIP directly, not owner_trainer_assets' installed
+        # character. No trainer model restore is needed for this dependency.
+        archive = ROOT / "unity-tools/oboz/trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip"
+        with ZipFile(archive) as source:
+            for name, expected in ((motion.IDLE_FILE, motion.IDLE_SHA),
+                                   (motion.WALK_FILE, motion.WALK_SHA)):
+                with self.subTest(source=name):
+                    self.assertEqual(hashlib.sha256(source.read("Animacje/" + name)).hexdigest(), expected)
+        workflow = (APK_WORKFLOW.parent / "oboz-animacje-real-preflight.yml").read_text(encoding="utf-8")
+        self.assertIn("            unity-tools/oboz/\n", workflow)
+        self.assertIn("      contents: write\n", workflow)
 
 
 if __name__ == "__main__":

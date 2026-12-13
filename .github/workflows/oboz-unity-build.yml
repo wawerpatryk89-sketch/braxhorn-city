@@ -841,6 +841,7 @@ jobs:
           python3 unity-tools/oboz/owner_blender_export.py
           python3 unity-tools/oboz/owner_extra_assets.py restore
           python3 unity-tools/oboz/owner_trainer_assets.py restore   # trener: brak paczki = obóz bez trenera
+          python3 -m pip install --disable-pip-version-check Pillow==11.2.1
           python3 unity-tools/oboz/arena_fighters.py restore
           blender --background --factory-startup --python-exit-code 1 --python unity-tools/oboz/animacje/blender/eksport_oboz.py -- unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData/BRAX/model.bytes unity-city/Assets/Source/Prywatne/Oboz/ExercisePoses
           python3 unity-tools/oboz/animacje/use_verified_pullup.py

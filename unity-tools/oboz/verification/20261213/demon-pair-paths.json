@@ -1,0 +1,30 @@
+{
+  "source_config_sha256": "735806beba392a31860f85ba5eb99e1c471e6fde501f2a84d357d27c9ac3e765",
+  "source_paired_clips": "paired-clips-e46d62d3fc52.json.gz",
+  "source_paired_clips_sha256": "e46d62d3fc52462c705712066289d03f356356658824b8b50324d6eaf3425a63",
+  "native_front_scale": 0.0185,
+  "pairs": {
+    "KickStomp": {
+      "actor": "PAIR227_DEMON_KickStomp",
+      "receiver": "PAIR227_DEMON_KickStomp_React",
+      "down": "PAIR227_DEMON_KickStomp_React_DOWN235",
+      "distance_m": 1.199907009172328,
+      "actor_samples": 135,
+      "receiver_samples": 135,
+      "actor_travel_m": 1.139442564012712,
+      "receiver_travel_m": 2.113321304308556,
+      "final_gap_m": -2.05285685914894
+    },
+    "ChestSlam": {
+      "actor": "PAIR227_DEMON_ChestSlam",
+      "receiver": "PAIR227_DEMON_ChestSlam_React",
+      "down": "PAIR227_DEMON_ChestSlam_React_DOWN235",
+      "distance_m": 1.199907009172328,
+      "actor_samples": 286,
+      "receiver_samples": 286,
+      "actor_travel_m": 2.72515869140625,
+      "receiver_travel_m": -1.4966288805007935,
+      "final_gap_m": -0.028622801733128478
+    }
+  }
+}

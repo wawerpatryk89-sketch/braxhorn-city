@@ -184,9 +184,12 @@ class TrenerWObozie(unittest.TestCase):
         self.assertIn("root.AddComponent<CapsuleCollider>()", self.b)             # gracz nie przejdzie przez trenera
         self.assertIn("Physics.CheckCapsule(", self.b)                            # trener nie staje w przedmiocie
 
-    def test_trener_jest_dodatkiem_i_nie_zatrzyma_buildu(self):
+    def test_trener_jest_wymagany_do_odprawy_calej_ligi(self):
         a = (U / "Editor/Oboz/BraxObozActors.cs").read_text("utf-8")
-        self.assertIn('try { BraxObozTrenerBudowa.Postaw(info, player, walka, K); }\n            catch (Exception e) { BraxBuildQuality.Warn("OBOZ_TRENER_POMINIETY " + e.Message); }', a)
+        self.assertIn('BraxObozTrenerBudowa.Postaw(info, player, walka, K);', a)
+        self.assertIn('if(!info.GetComponentInChildren<BraxObozTrener>(true))', a)
+        self.assertIn('throw new InvalidOperationException("OBÓZ · brak trenera do obowiązkowej odprawy")', a)
+        self.assertNotIn('OBOZ_TRENER_POMINIETY', a)
         self.assertIn("OBOZ_TRENER_BRAK", self.b)
         self.assertIn('case "trener":', (U / "Editor/Oboz/BraxObozPbrPack.cs").read_text("utf-8"))
         self.assertIn('requiredClips ?? new[] { "Idle", "CombatIdle", "Walk", "Run", "Punch", "Kick", "Jump", "GettingUp", "HeadHit" }', self.c)

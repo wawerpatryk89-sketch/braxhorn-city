@@ -1,0 +1,56 @@
+{
+  "units": "metres before Unity camp K",
+  "camp_scale_baked": false,
+  "front_unity": "-Z",
+  "screen_object": "Screen",
+  "screen_material": "Braxhorn_Screen",
+  "screen_width": 4.8,
+  "screen_height": 2.7,
+  "screen_centre_unity": [
+    0,
+    2.25,
+    -0.18
+  ],
+  "screen_uv": "0..1, upright viewed from -Z",
+  "body_width": 5.12,
+  "total_height": 3.76,
+  "mesh_objects": 6,
+  "triangles": 15178,
+  "texture_resolution": [
+    2048,
+    2048
+  ],
+  "materials": [
+    "Braxhorn_Frame",
+    "Braxhorn_Trim",
+    "Braxhorn_Rubber",
+    "Braxhorn_Hardware",
+    "Braxhorn_Screen",
+    "Braxhorn_LED"
+  ],
+  "maps": {
+    "base_color": "BraxhornBoard_Albedo.png",
+    "normal_opengl": "BraxhornBoard_Normal.png",
+    "R_roughness_G_metallic_B_AO": "BraxhornBoard_RMA.png",
+    "Unity_R_metallic_A_smoothness": "BraxhornBoard_MetallicSmoothness.png"
+  },
+  "atlas_quadrants": {
+    "Frame": [
+      0,
+      0
+    ],
+    "Trim": [
+      1,
+      0
+    ],
+    "Rubber": [
+      0,
+      1
+    ],
+    "Hardware": [
+      1,
+      1
+    ]
+  },
+  "preview": "studio render of this geometry, no simulated results"
+}

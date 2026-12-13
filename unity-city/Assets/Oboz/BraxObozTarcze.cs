@@ -77,7 +77,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     bool previousStrikeValid;
     public bool DostepnyCios(int i)=>i>=0 && i<campStrikes.Length && campStrikes[i]!=null;
     int pokazuje = -1;              // który cios z wołania Nyxa wystawia (−1 = garda)
-    Cios biezacy, oczekujacy; int krokBiezacy; bool trafil;
+    Cios biezacy, oczekujacy,polecony; int krokBiezacy,probaBiezaca; bool trafil;
     float startCiosu;
 
     Transform[] rekaL, rekaP;                       // ramię, przedramię, dłoń
@@ -162,7 +162,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         }
         Trwa = true; tarczaJedna.gameObject.SetActive(true);BraxMinigra.PodepnijTarcze(this); brax.BezPrzesuniecia = false;
         brax.DoGardy();gracz.UstawKamereTarcz(przod);
-        pokazuje = -1; biezacy = oczekujacy = null;recoil=0f;
+        pokazuje = -1; biezacy = oczekujacy = polecony = null;recoil=0f;
         aktywne=this;success=true;
         }
         finally
@@ -300,8 +300,12 @@ public sealed class BraxObozTarcze : MonoBehaviour
     void Kombinacja(int a, int b)
     {
         if (!Trwa) return;
-        wolane[0] = Wybierz(a); wolane[1] = Wybierz(b);
-        Pokaz(0, .25f);                                                  // Nyxa zna wołanie — od razu tarcza pod pierwszy cios
+        polecony=Wybierz(a);
+        // A new three-second prompt may arrive during the previous clip's
+        // recovery. Keep that shield steady until the original motion ends.
+        if(biezacy!=null||oczekujacy!=null)return;
+        wolane[0] = polecony; wolane[1] = null;
+        Pokaz(0, .25f);
     }
 
     /// <summary>Zmiana ułożenia Nyxy (−1 = garda): przejście trwa „trwa” sekund i wtedy się kończy.</summary>
@@ -346,6 +350,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         wolane[krok] = c;
         Pokaz(krok,.20f);
         oczekujacy=c; krokBiezacy=krok; trafil=false;
+        probaBiezaca=BraxMinigra.ProbaTarcz;
         startCiosu=Time.time+.20f; previousStrikeValid=false;
         return true;
     }
@@ -358,7 +363,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         if (!brax.ZagrajTarcze(c))
         {
             Dalej(krokBiezacy);
-            BraxMinigra.RozliczTarcze(this,false);
+            BraxMinigra.RozliczTarcze(this,false,probaBiezaca);
             return;
         }
         biezacy=c;
@@ -367,9 +372,10 @@ public sealed class BraxObozTarcze : MonoBehaviour
 
     void Dalej(int krok)
     {
-        // Drugie ułożenie musi stać, zanim drugi cios dojdzie: przejście kończy się w połowie czasu do jego trafienia.
-        if (krok == 0 && pokazuje == 0) Pokaz(1, wolane[1] != null ? Mathf.Clamp(.5f * wolane[1].klatka / 60f, .08f, .25f) : .25f);
-        else if (krok == 1 && pokazuje == 1) Pokaz(-1, .3f);
+        // Return to the current requested strike, including after a mistake.
+        // The minigame clock alone selects the next prompt.
+        wolane[0]=polecony;wolane[1]=null;
+        Pokaz(polecony!=null?0:-1,.25f);
     }
 
     void RozliczCiosPoUstawieniuTarcz()
@@ -380,12 +386,15 @@ public sealed class BraxObozTarcze : MonoBehaviour
         {
             trafil = true;
             Trafienie(biezacy);
+            // Score at real contact, not after the recovery finishes. A late
+            // callback from an older prompt cannot score a new prompt.
+            BraxMinigra.RozliczTarcze(this, trafil,probaBiezaca);
         }
         if (trwaAkcja && brax.Klatka < biezacy.klatkaKonca) return; // movement remains free; only actual contact scores
         biezacy = null;
         Dalej(krokBiezacy);
         brax.DoGardy();
-        BraxMinigra.RozliczTarcze(this, trafil);
+        if(!trafil)BraxMinigra.RozliczTarcze(this, trafil,probaBiezaca);
     }
 
     // Runtime proximity gate; the authored frame alone is not proof of contact.
@@ -448,7 +457,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
         Trwa = false;
         if(aktywne==this)aktywne=null;
         if (gracz) gracz.WylaczKamereTarcz();
-        biezacy = oczekujacy = null; pokazuje = -1;
+        biezacy = oczekujacy = polecony = null; pokazuje = -1;
         if (brax) { brax.BezPrzesuniecia = false; brax.WrocDoSwobodnegoRuchu(); }
         if (nyxa) nyxa.KoniecLap();
         if(tarczaJedna)tarczaJedna.gameObject.SetActive(false);

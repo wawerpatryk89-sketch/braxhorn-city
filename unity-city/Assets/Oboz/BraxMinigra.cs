@@ -7,9 +7,8 @@ using UnityEngine;
 ///  • RYTM — wskaźnik chodzi po pasku, „TERAZ” w zielonym polu (worek, skakanka, liny, skoki, drabinka, drążki);
 ///  • SIŁA — jak najwięcej uderzeń w przycisk w 6 s (opony, sanie, bale, lina, przeciąganie);
 ///  • REFLEKS — trener pokazuje LEWO / PRAWO / DÓŁ / CIOS, trzeba trafić, zanim czas minie (gruszki, wahadło);
-///  • TARCZE — trener woła dwa ciosy (RĘKA / NOGA, GÓRA / DÓŁ), trzeba je wybić po kolei (tarcze tajskie z Nyxą,
-///    właściciel 1.12, 21:36: „jeden trzyma tarczę … drugiemu dobierasz dwa ciosy … albo nogi, albo górna tarcza,
-///    albo dolna tarcza”). 6 kombinacji = 12 ciosów.
+///  • TARCZE — jeden z czterech przycisków świeci przez pełne 3 sekundy. W tym czasie należy raz trafić
+///    właściwym ciosem w tarczę. Pomyłkę można poprawić; następne polecenie zaczyna się po upływie okna.
 /// Wynik 0–1 trafia do zwrotki, stanowisko zamienia go na statystyki (BraxStatystyki).
 /// </summary>
 public sealed class BraxMinigra : MonoBehaviour
@@ -54,9 +53,11 @@ public sealed class BraxMinigra : MonoBehaviour
     };
     readonly int[] kombo = new int[2]; int krok = -1;
     BraxObozTarcze tarcze;
-    bool czekaNaCios;
+    bool czekaNaCios,trafienieOkna;
+    public const float SekundyPoleceniaTarcz=3f;
     int wybranyCios = -1;
     public static bool TarczeTrwaja => Trwa && instancja.rodzaj == Rodzaj.Tarcze;
+    public static int ProbaTarcz => TarczeTrwaja ? instancja.proby : -1;
 
     public static void PodepnijTarcze(BraxObozTarcze scena)
     {
@@ -64,9 +65,10 @@ public sealed class BraxMinigra : MonoBehaviour
             instancja.tarcze = scena;
     }
 
-    public static void RozliczTarcze(BraxObozTarcze scena, bool trafienie)
+    public static void RozliczTarcze(BraxObozTarcze scena, bool trafienie, int proba)
     {
-        if (!instancja || !instancja.aktywna || instancja.tarcze != scena || !instancja.czekaNaCios) return;
+        if (!instancja || !instancja.aktywna || instancja.tarcze != scena || !instancja.czekaNaCios ||
+            proba!=instancja.proby || Time.unscaledTime>=instancja.nastepny || instancja.trafienieOkna) return;
         instancja.OcenCios(trafienie && instancja.krok >= 0 && instancja.wybranyCios == instancja.kombo[instancja.krok]);
     }
 
@@ -527,7 +529,7 @@ public sealed class BraxMinigra : MonoBehaviour
         proby = trafione = 0; faza = 0; strefa = .22f; poczatek = Time.unscaledTime; polecenie = -1; komunikat = "";
         cel = r == Rodzaj.Rytm ? 10 : r == Rodzaj.Refleks || r == Rodzaj.Tarcze ? 12 : 40;     // Siła: 40 uderzeń w 6 s = wynik 1
         okno = 1.3f; nastepny = Time.unscaledTime + (r == Rodzaj.Tarcze ? 1.6f : .8f); krok = -1;
-        tarcze = null; czekaNaCios = false; wybranyCios = -1;
+        tarcze = null; czekaNaCios = trafienieOkna = false; wybranyCios = -1;
         odmowa=false;
         if(r==Rodzaj.Dobor)return;
         Rozpoczeta?.Invoke(r, t);
@@ -624,13 +626,25 @@ public sealed class BraxMinigra : MonoBehaviour
         }
         else if (rodzaj == Rodzaj.Tarcze)
         {
-            if (krok < 0 && proby < cel && t >= nastepny)
+            if(t>=nastepny)
             {
-                kombo[0] = kolejnoscTarcz[proby]; kombo[1] = kolejnoscTarcz[proby + 1];
-                krok = 0; Kombinacja?.Invoke(kombo[0], kombo[1]);
+                if(krok>=0)
+                {
+                    if(!trafienieOkna)
+                    {
+                        Pokaz("CZAS MINĄŁ");
+                        Cios?.Invoke(krok,-1,false);
+                    }
+                    proby++;
+                }
+                if(proby>=cel){krok=-1;Zakoncz();return;}
+                // Only the clock advances the prompt. A hit never shortens the
+                // three-second highlight and a wrong attempt can be corrected.
+                kombo[0]=kombo[1]=kolejnoscTarcz[proby];krok=0;
+                czekaNaCios=trafienieOkna=false;wybranyCios=-1;
+                nastepny=t+SekundyPoleceniaTarcz;
+                Kombinacja?.Invoke(kombo[0],kombo[1]);
             }
-
-            if (proby >= cel && krok < 0 && t >= nastepny) Zakoncz();
         }
         else
         {
@@ -653,13 +667,10 @@ public sealed class BraxMinigra : MonoBehaviour
     void OcenCios(bool trafienie)
     {
         czekaNaCios = false;
-        proby++;
-        if (trafienie) trafione++;
-        Pokaz(trafienie ? "DOBRZE!" : "PUDŁO");
+        if (trafienie) {trafione++;trafienieOkna=true;}
+        Pokaz(trafienie ? "DOBRZE!" : "POPRAW CIOS");
         Cios?.Invoke(krok, wybranyCios, trafienie);
         wybranyCios = -1;
-        if (krok == 0) krok = 1;
-        else { krok = -1; nastepny = Time.unscaledTime + .6f; }
     }
 
     static Rect PrzyciskCiosu(Rect safe,float s,int i)
@@ -692,23 +703,31 @@ public sealed class BraxMinigra : MonoBehaviour
         if (!tarcze) return;
         if(krok>=0)
         {
-            string polecenie = "TRENER: " + NazwyCiosow[kombo[krok]];
+            float zostalo=Mathf.Max(0f,nastepny-Time.unscaledTime);
+            string polecenie = NazwyCiosow[kombo[krok]]+" · "+zostalo.ToString("0.0")+" s";
             BraxGui.Napis(new Rect(safe.xMin+s*.20f,safe.yMin+s*.11f,s*.85f,s*.06f),
                 polecenie,BraxGui.Styl(Mathf.RoundToInt(s*.029f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+            var czas=new Rect(safe.xMin+s*.20f,safe.yMin+s*.18f,s*.85f,s*.018f);
+            BraxGui.Prostokat(czas,BraxGui.Ciemny);
+            BraxGui.Prostokat(new Rect(czas.x,czas.y,czas.width*Mathf.Clamp01(zostalo/SekundyPoleceniaTarcz),czas.height),BraxGui.Akcent);
+            BraxGui.Napis(new Rect(czas.x,czas.yMax+s*.01f,czas.width,s*.045f),
+                trafienieOkna?"TRAFIONE · CZEKAJ NA NASTĘPNY":"NACIŚNIJ PODŚWIETLONY PRZYCISK",
+                BraxGui.Styl(Mathf.RoundToInt(s*.024f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         }
-        bool dostepne = krok >= 0 && !czekaNaCios && tarcze.GotowaDoCiosu(krok);
+        bool dostepne = krok >= 0 && !trafienieOkna && Time.unscaledTime<nastepny && !czekaNaCios && tarcze.GotowaDoCiosu(krok);
         for (int i=0;i<NazwyCiosow.Length;i++)
         {
             if(!tarcze.DostepnyCios(i))continue;
+            bool podswietlony=krok>=0&&i==kombo[krok];
             bool klik=Przycisk(PrzyciskCiosu(safe,s,i),NazwyCiosow[i],
-                dostepne ? BraxGui.AkcentCiemny : BraxGui.Ciemny,s,.027f);
+                podswietlony ? BraxGui.AkcentCiemny : BraxGui.Ciemny,s,.027f);
             if (klik && dostepne) { WybierzCios(i); dostepne=false; }
         }
     }
 
     void WybierzCios(int wybor)
     {
-        if (krok < 0 || czekaNaCios || !tarcze || !tarcze.DostepnyCios(wybor) || !tarcze.GotowaDoCiosu(krok)) return;
+        if (krok < 0 || trafienieOkna || Time.unscaledTime>=nastepny || czekaNaCios || !tarcze || !tarcze.DostepnyCios(wybor) || !tarcze.GotowaDoCiosu(krok)) return;
         wybranyCios = wybor;
         // All four controls execute the selected calibrated strike. Nyxa presents
         // the appropriate pad first; the requested trainer strike alone scores.

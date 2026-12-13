@@ -33,6 +33,9 @@ internal static class BraxAnimacjeWalki
     // share the attacker's timeline, even if their file lengths differ.
     public static Timing For(string fighter, string id, float length)
     {
+        // The City boxer keeps the original 30 fps timing of all his clips.
+        // Arena's presentation remaps must not accelerate a different take.
+        if(fighter=="BOKSER"||fighter=="PITBULL")return new Timing(length);
         if(fighter=="BRAX")
         {
             switch(id)
@@ -117,8 +120,24 @@ internal static class BraxAnimacjeWalki
         return names;
     }
 
-    public static bool Complete(Func<string,bool> has)
+    internal static readonly string[] BoxerHead={"HIT_HEAD","HIT_HEAD_RIGHT","HIT_HEAD_HEAVY"};
+    internal static readonly string[] BoxerBody={"HIT_BODY","HIT_BODY_SIDE","HIT_BODY_HEAVY"};
+    internal static readonly string[] PitbullHead={"HitHead","HitHeadAlt","HitHeavy","ComboFinisherRecoil"};
+    internal static readonly string[] PitbullBody={"HitBody","HeavyHitRecoil"};
+    public static bool Complete(string fighter,Func<string,bool> has)
     {
+        if(fighter=="BOKSER")
+        {
+            foreach(var name in BoxerHead)if(!has(name))return false;
+            foreach(var name in BoxerBody)if(!has(name))return false;
+            return true;
+        }
+        if(fighter=="PITBULL")
+        {
+            foreach(var name in PitbullHead)if(!has(name))return false;
+            foreach(var name in PitbullBody)if(!has(name))return false;
+            return true;
+        }
         foreach(var group in variants)
             foreach(var name in group)
                 if(!has(name))return false;
@@ -128,8 +147,24 @@ internal static class BraxAnimacjeWalki
     internal sealed class Reactions
     {
         readonly int[] next=new int[variants.Length];
+        readonly string[] ownHead,ownBody;
+        public Reactions(string[] head=null,string[] body=null)
+        {
+            ownHead=head!=null&&head.Length>0?head:null;
+            ownBody=body!=null&&body.Length>0?body:null;
+        }
         public string Select(bool combo, bool head, bool mirror)
         {
+            var own=head?ownHead:ownBody;
+            if(own!=null)
+            {
+                // These are distinct source takes, not fabricated mirrored
+                // versions. The receiver owns its own variation counters.
+                int region=head?1:0;
+                string action=own[next[region]%own.Length];
+                next[region]=(next[region]+1)%own.Length;
+                return action;
+            }
             int i=(combo?4:0)+(head?2:0)+(mirror?1:0);
             var group=variants[i];
             var id=group[next[i]];

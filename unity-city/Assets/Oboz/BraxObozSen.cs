@@ -13,12 +13,13 @@ public sealed class BraxObozSen : MonoBehaviour, IBraxInterakcja
 
     public string Kontekst(Vector3 p)
     {
-        if (BraxMinigra.Trwa || BraxObozWalka.Trwa) return "";
+        if (BraxMinigra.Trwa || BraxObozWalka.Trwa || BraxObozInstrukcja.Trwa) return "";
         var d = p - transform.position; d.y = 0f;
         if (d.sqrMagnitude > promien * promien) return "";
         // 1.12 plan obozu: sen kończy dzień (BraxObozPlan). W dniu turnieju przed walką — tylko odpoczynek.
         if (BraxObozPlan.DzisWalki) return "ODPOCZNIJ · DZIŚ TURNIEJ";
         if (BraxObozPlan.TurniejRozegrany) return "ŚPIJ · NOWY OBÓZ";
+        if(!BraxObozPlan.DzienUkonczony)return "ODPOCZNIJ · DOKOŃCZ PLAN DNIA";
         return "ŚPIJ · KONIEC DNIA " + BraxObozPlan.Dzien + "/" + BraxObozPlan.DniObozu;
     }
 

@@ -217,6 +217,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     }
     bool Zacznij(BraxObozObciazenie opcja)
     {
+        if(!isActiveAndEnabled || !player || string.IsNullOrEmpty(Kontekst(player.transform.position)))return false;
+        if(BraxObozInstrukcja.Przed(this,player,BraxObozInstrukcja.DlaStanowiska(this,opcja),()=>Zacznij(opcja)))return true;
         if (!BraxStatystyki.MaEnergie(opcja.Koszt))
         {
             BraxSport.Pokaz("ZA MAŁO ENERGII · ŚPIJ W DOMKU ALBO ODPOCZNIJ",3);
