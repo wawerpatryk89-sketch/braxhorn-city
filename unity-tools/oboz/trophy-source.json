@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "archive": {
+    "name": "BRAXHORN_CAMP_Puchar_3D.zip",
+    "bytes": 11672140,
+    "sha256": "1f79b3ec87d640dca5f3d491ad4119bdf5e0e159c5e29a6abdbd80b89cc9b5dc",
+    "verifiedFrom": "owner attachment BRAXHORN_CAMP_Puchar_3D(1).zip"
+  },
+  "persistentAttachment": {
+    "libraryFileId": "libfile_802acafe100c8191a52d9d4418431382",
+    "name": "BRAXHORN_CAMP_Puchar_3D.zip",
+    "bytes": 11672140,
+    "sha256": "1f79b3ec87d640dca5f3d491ad4119bdf5e0e159c5e29a6abdbd80b89cc9b5dc",
+    "sha256IndependentlyVerified": true,
+    "byteComparisonWithCurrentAttachment": true,
+    "requirement": "Recheck recovered bytes against archive.sha256 on every restore. The downloaded Library file was also compared byte for byte with the current owner attachment."
+  },
+  "privateDelivery": {
+    "repository": "wawerpatryk89-sketch/braxhorn-city",
+    "releaseId": 435486352,
+    "tag": "oboz-owner-remodel-20261105",
+    "draftRequired": true,
+    "assetName": "BRAXHORN_CAMP_Puchar_3D.zip",
+    "assetId": 876184862,
+    "state": "uploaded to the existing private draft through the owner's authenticated GitHub UI",
+    "verifiedBytes": 11672140,
+    "verifiedGitHubDigest": "sha256:1f79b3ec87d640dca5f3d491ad4119bdf5e0e159c5e29a6abdbd80b89cc9b5dc",
+    "apiVerifiedDraft": true,
+    "recovery": "Use trophy_assets.restore_from_draft through the normal owner source pipeline. If this asset is unavailable, recover the verified Library copy and check archive.sha256. Never commit or publish the original in the public repository."
+  },
+  "pipeline": {
+    "entryPoint": "owner_release_assets.restore -> trophy_assets.restore_optional",
+    "destination": "unity-city/Assets/Source/Prywatne/Oboz/OwnerAssets/Trophy",
+    "missingSource": "warning and unfinished requirement; no substitute mesh; unrelated APK preparation may continue",
+    "localInstall": "python3 unity-tools/oboz/trophy_assets.py /path/to/BRAXHORN_CAMP_Puchar_3D.zip",
+    "unityRuntimeVerified": false
+  },
+  "preservedFiles": {
+    "BRAXHORN_CAMP_Trophy.glb": "227e9d85b11c5ae6e57cabfdfd40affcaa4720b7a286fc1ace0c4c405e10d973",
+    "BRAXHORN_CAMP_Trophy_Preview.png": "dabf14848a167b496e8d13d58f583d169793f86218e6af3e3ef66ebdfc75760a"
+  }
+}

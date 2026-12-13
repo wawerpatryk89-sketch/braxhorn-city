@@ -72,6 +72,7 @@ public static partial class BraxObozEnvironment
     }
     static void CampfireLogBenches(Transform camp)
     {
+        int nextSeat=0;
         for(int i=0;i<8;i++)
         {
             int number=i;
@@ -102,7 +103,7 @@ public static partial class BraxObozEnvironment
                 }
                 var seatRenderer=seat.GetComponent<Renderer>();
                 var finalSeatBounds=seatRenderer.bounds;
-                CampfireSolidLog(seat);
+                var seatSurface=CampfireSolidLog(seat);
                 var supportColliders=new List<MeshCollider>();
                 for(int end=0;end<supports.Length;end++)
                 {
@@ -135,7 +136,40 @@ public static partial class BraxObozEnvironment
                 placement.suspensionPoint=Group("Zmierzony styk siedziska z podporą",seat.transform,
                     seat.transform.InverseTransformPoint(suspensionWorld));
                 placement.suspensionSupport=supportColliders[0];
+                // Osiem nieprzestawionych bali mieści dziesięć osób: dwa
+                // miejsca na dwóch przeciwległych ławach, pozostałe po jednym.
+                // Odległość pary 1,04 m; oba punkty leżą w długości bala 2,10 m.
+                var offsets=number==0||number==4?new[]{-.52f,.52f}:new[]{0f};
+                int slot=number+(number>0?1:0)+(number>4?1:0);
+                foreach(float along in offsets)
+                {
+                    int seatId=slot++;
+                    var local=centre+tangent*along;
+                    var origin=camp.TransformPoint(local*K)+Vector3.up*(2*K);
+                    Physics.SyncTransforms();
+                    if(!seatSurface.Raycast(new Ray(origin,Vector3.down),out var contact,4*K) ||
+                        contact.normal.y<.7f)
+                    {
+                        BraxBuildQuality.Warn("OBÓZ OGNISKO: brak zmierzonej powierzchni miejsca na ławie "+number);
+                        continue;
+                    }
+                    // Stajemy od strony ognia, przed balem i podporami.
+                    if(!CampfireFloor(camp,local-radial*.78f,out var floorPoint))continue;
+                    var spot=Group("Usiądź przy ognisku — miejsce "+seatId,bench,
+                        bench.InverseTransformPoint(contact.point));
+                    var forward=camp.position-contact.point;forward.y=0;
+                    spot.rotation=Quaternion.LookRotation(forward.normalized,Vector3.up);
+                    var sit=spot.gameObject.AddComponent<BraxSeat>();
+                    sit.label="OGNISKO";sit.lie=false;sit.surfaceY=contact.point.y;sit.hipsAboveRoot=.95f*K;
+                    var exit=Group("Wstań przed ławą — miejsce "+seatId,bench,
+                        bench.InverseTransformPoint(floorPoint.point));
+                    exit.rotation=spot.rotation;
+                    var marker=spot.gameObject.AddComponent<BraxObozMiejsceOgniska>();
+                    marker.numer=seatId;marker.miejsce=sit;marker.wyjscie=exit;marker.ogien=camp.position;
+                    nextSeat++;
+                }
             });
         }
+        if(nextSeat!=10)BraxBuildQuality.Warn("OBÓZ OGNISKO: zmierzone miejsca="+nextSeat+"/10; wymagane źródłowe bale i grunt");
     }
 }

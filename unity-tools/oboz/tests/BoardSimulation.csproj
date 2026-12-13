@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="BoardSimulation.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxLigaTabela.cs" />
+    <Compile Include="../../../unity-city/Assets/Oboz/BraxObozHarmonogram.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozWidokTablicy.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozTablica.cs" />
     <Compile Include="../../../unity-city/Assets/Editor/Oboz/BraxObozTablicaBudowa.cs" />

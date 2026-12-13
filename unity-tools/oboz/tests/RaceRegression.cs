@@ -154,9 +154,41 @@ static class RaceRegression
         }
         Console.WriteLine("treadmill cadence PASS: 0.8–4.5 taps/s, stale/held inputs, pause, native-speed inverse mapping");
     }
+    static void DailyHeats()
+    {
+        var tor=Oval();
+        for(int count=2;count<=4;count+=2)
+        for(int player=-1;player<count;player++)
+        {
+            var ids=new int[count];var lanes=new int[count];
+            for(int i=0;i<count;i++){ids[i]=i+3;lanes[i]=(i+2)%4;}
+            var r=new BraxObozProbaBiegowa(tor,3,ids,lanes,player);
+            while(!r.Koniec&&!r.Limit)
+            {
+                if(player>=0&&r.Czas>=.2&&r.Gracz.Meta<0)
+                    r.Impuls(r.NastepnaStrona);
+                r.Aktualizuj(.2,0);
+            }
+            Check(r.Koniec&&!r.Limit,"a real 2/4-person heat failed to finish");
+            Check(r.MaGracza==(player>=0),"spectator heat stole player control");
+            for(int i=0;i<count;i++)
+            {
+                Check(r.Starterzy[i].Pas==lanes[i]&&r.Starterzy[i].Uczestnik==ids[i],"daily heat changed lane or athlete");
+                Check(r.Starterzy[i].Meta>0,"an AI or player has no measured finish");
+            }
+        }
+        var pausedPlayer=new BraxObozProbaBiegowa(tor,3,new[]{0,1,2,3},new[]{3,2,1,0},2);
+        while(!pausedPlayer.Limit)pausedPlayer.Aktualizuj(.2,0);
+        Check(pausedPlayer.Gracz.Meta<0&&pausedPlayer.Gracz.Metry==0,"idle real player was auto-completed as AI");
+        for(int i=0;i<4;i++)if(i!=2)Check(pausedPlayer.Starterzy[i].Meta>0,"AI stopped because player supplied no input");
+        bool duplicateLane=false;
+        try{new BraxObozProbaBiegowa(tor,3,new[]{0,1},new[]{2,2},1);}catch(ArgumentException){duplicateLane=true;}
+        Check(duplicateLane,"two athletes occupied the same assigned lane");
+        Console.WriteLine("DAILY_HEATS PASS: 2/4 runners, all player slots, AI-only heats, unique lanes, no completion without taps");
+    }
     static void Main()
     {
-        Geometry();Sprint();Cadence();InputEdges();TreadmillCadence();
+        Geometry();Sprint();Cadence();InputEdges();TreadmillCadence();DailyHeats();
         Console.WriteLine($"RACE_REGRESSION PASS checks={checks}; real geometry/simulation, not Unity scene or phone");
     }
 }

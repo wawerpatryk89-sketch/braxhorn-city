@@ -15,7 +15,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     const float K=BraxObozZawodnik.K;
     static BraxObozWyscig aktywny;
     public static bool Trwa=>aktywny;
-    public static bool NaprzemienneSterowanie=>aktywny&&!aktywny.sprint;
+    public static bool NaprzemienneSterowanie=>aktywny&&!aktywny.sprint&&aktywny.proba!=null&&aktywny.proba.MaGracza;
     public static bool TorZajety(BraxObozWyscig obiekt)=>aktywny==obiekt;
     BraxObozLiga Liga=>nyxa&&nyxa.walka?nyxa.walka.liga:null;
     public BraxObozTorBiegu Tor=>tor??(tor=new BraxObozTorBiegu(sprint,a,b,srodekZ,szerokosc,odcinki));
@@ -30,6 +30,8 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     Transform[] aktorzyStarterow;
     int[] numeryStarterow;
     bool zbieranie;
+    bool seriaPlanu;
+    public bool SeriaPlanu=>aktywny==this&&seriaPlanu;
     int naMiejscu;
     float czasZbiorki,bladRytmu,blyskLewy,blyskPrawy;
     string Dyscyplina=>sprint?"SPRINT":"PETLA";
@@ -72,12 +74,29 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             ()=>Wykonaj(gracz.transform.position)))return true;
         if(!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
         var tabela=BraxObozPlan.Liga;
-        numeryStarterow=sprint?new[]{tabela.zawodnik,tabela.partner}:Liga.Startujacy(this,BraxObozTorBiegu.Pasy);
-        if(numeryStarterow.Length!=(sprint?2:BraxObozTorBiegu.Pasy))
+        var uczestnicy=sprint?new[]{tabela.zawodnik,tabela.partner}:Liga.Startujacy(this,BraxObozTorBiegu.Pasy);
+        return RozpocznijBieg(uczestnicy,null,false);
+    }
+    public bool RozpocznijSerieDnia(int numer)
+    {
+        if(sprint||Trwa||!Liga||Liga.ScenaDnia||!gracz||!gracz.ready||gracz.Paused||!brax.Gotowy||!nyxa.Gotowa)return false;
+        var seria=BraxObozHarmonogram.SeriaBiegu(BraxObozPlan.Dzien,numer);
+        var ids=new int[seria.Length];var pasy=new int[seria.Length];
+        for(int i=0;i<seria.Length;i++){ids[i]=seria[i].uczestnik;pasy[i]=seria[i].pas;}
+        bool graczStartuje=System.Array.IndexOf(ids,BraxObozPlan.Liga.zawodnik)>=0;
+        if(graczStartuje&&BraxObozInstrukcja.Przed(this,gracz,BraxObozInstrukcja.Typ.Okrazenie,()=>RozpocznijSerieDnia(numer)))return true;
+        return RozpocznijBieg(ids,pasy,true);
+    }
+    bool RozpocznijBieg(int[] uczestnicy,int[] pasy,bool plan)
+    {
+        numeryStarterow=uczestnicy;
+        if(numeryStarterow==null||numeryStarterow.Length<2||numeryStarterow.Length>BraxObozTorBiegu.Pasy)
         {BraxSport.Pokaz("BRAK KOMPLETU ZAWODNIKÓW Z ANIMACJĄ STARTU",3f);return true;}
         if(!nyxa.ZajmijBieg())return false;
         powrot=gracz.transform.position;obrot=gracz.transform.rotation;
-        proba=new BraxObozProbaBiegowa(Tor,3f,numeryStarterow);
+        seriaPlanu=plan;
+        int graczNaStarcie=System.Array.IndexOf(numeryStarterow,BraxObozPlan.Liga.zawodnik);
+        proba=new BraxObozProbaBiegowa(Tor,3f,numeryStarterow,pasy,graczNaStarcie);
         foreach(var biegacz in proba.Starterzy)biegacz.Forma=BraxLigaTabela.Tempo(biegacz.Uczestnik);
         kamera.Reset();zapis=rekord=czekaNaDotyk=false;wynikCzas=gaz=czasZbiorki=bladRytmu=0f;naMiejscu=0;
         aktywny=this;brax.WrocDoSwobodnegoRuchu();brax.NaStanowisku=true;gracz.body.enabled=false;
@@ -94,7 +113,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             for(int i=0;i<numeryStarterow.Length;i++)
             {
                 if(Liga.ZajmijDoBiegu(numeryStarterow[i],out aktorzyStarterow[i],out ruchyStarterow[i])&&
-                   Liga.DrogaDoBiegu(numeryStarterow[i],Miejsce(Tor.Pozycja(i,0))))continue;
+                   Liga.DrogaDoBiegu(numeryStarterow[i],Miejsce(Tor.Pozycja(proba.Starterzy[i].Pas,0))))continue;
                 Zwolnij(false);BraxSport.Pokaz("BRAK BEZPIECZNEGO DOJŚCIA LUB WŁASNEGO STARTU ZAWODNIKA",3.5f);return true;
             }
         }
@@ -117,15 +136,17 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     public static bool Steruj(BraxGymPlayer kto,Vector2 ruch,float dt)
     {
         if(!aktywny || aktywny.gracz!=kto)return false;
-        aktywny.Krok(ruch,dt);return true;
+        if(aktywny.proba.MaGracza)aktywny.Krok(ruch,dt);return true;
     }
+    void Update()
+    {if(aktywny==this&&proba!=null&&!proba.MaGracza)Krok(Vector2.zero,Mathf.Min(Time.deltaTime,.05f));}
     public static void Przerwij(BraxGymPlayer kto)
     {
         if(aktywny && aktywny.gracz==kto)aktywny.Zwolnij(false);
     }
     public static void Pauza(BraxGymPlayer kto)
     {
-        if(aktywny&&aktywny.gracz==kto&&aktywny.proba.Gracz.Reakcja>=0&&aktywny.proba.Gracz.Meta<0)
+        if(aktywny&&aktywny.gracz==kto&&aktywny.proba.MaGracza&&aktywny.proba.Gracz.Reakcja>=0&&aktywny.proba.Gracz.Meta<0)
         {
             aktywny.czekaNaDotyk=true;
             if(!aktywny.sprint)aktywny.proba.WyzerujRytm();
@@ -133,7 +154,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     }
     void Impuls(int strona)
     {
-        if(sprint||zbieranie||gracz.Paused||proba.Gracz.Meta>=0)return;
+        if(sprint||zbieranie||gracz.Paused||!proba.MaGracza||proba.Gracz.Meta>=0)return;
         if(proba.Impuls(strona))
         {
             czekaNaDotyk=false;
@@ -143,7 +164,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     }
     void UstawStartera(int pas,float dt)
     {
-        var biegacz=proba.Starterzy[pas];var punkt=Tor.Pozycja(pas,biegacz.Metry);
+        var biegacz=proba.Starterzy[pas];var punkt=Tor.Pozycja(biegacz.Pas,biegacz.Metry);
         Liga.UstawDoBiegu(numeryStarterow[pas],Miejsce(punkt),Quaternion.Euler(0,(float)punkt.Kat,0));
         var motion=ruchyStarterow[pas];
         float odStartu=biegacz.Reakcja<0?-1f:(float)(proba.Czas-biegacz.Reakcja);
@@ -160,7 +181,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         czasZbiorki+=dt;naMiejscu=0;
         for(int i=0;i<numeryStarterow.Length;i++)
         {
-            var punkt=Tor.Pozycja(i,0);
+            var punkt=Tor.Pozycja(proba.Starterzy[i].Pas,0);
             if(Liga.PodejdzDoBiegu(numeryStarterow[i],Miejsce(punkt),Quaternion.Euler(0,(float)punkt.Kat,0),dt))naMiejscu++;
             if(!Liga.BiegZablokowany(numeryStarterow[i])&&czasZbiorki<150f)continue;
             Zwolnij(false);BraxSport.Pokaz("DOJŚCIE NA START ZABLOKOWANE · SPRÓBUJ PONOWNIE",3f);return false;
@@ -192,7 +213,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             Ustaw(0,proba.Gracz,gracz.transform,brax.poza.transform,startBraxa,osBraxa,dt);
             Ustaw(1,proba.Rywal,nyxa.transform,nyxa.poza.transform,startNyxy,osNyxy,dt);
         }
-        if(proba.Gracz.Meta>=0&&!zapis)
+        if(proba.MaGracza&&proba.Gracz.Meta>=0&&!zapis)
         {
             zapis=true;
             BraxObozPlan.Wyscig(proba);
@@ -203,6 +224,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         }
         if(proba.Koniec||proba.Limit)
         {
+            BraxObozPlan.Wyscig(proba);
             wynikCzas+=dt;
             if(wynikCzas>=4f)Zwolnij(zapis);
         }
@@ -212,14 +234,14 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         if(aktywny!=this)return;
         if(!gracz||!gracz.isActiveAndEnabled||!nyxa||!brax){Zwolnij(false);return;}
         if(!gracz.view||gracz.Paused)return;
-        var t=gracz.transform;
+        var t=proba.MaGracza?gracz.transform:aktorzyStarterow!=null&&aktorzyStarterow.Length>0?aktorzyStarterow[0]:gracz.transform;
         var obrys=new Bounds(t.position+Vector3.up*K,new Vector3(1.25f,2.3f,1.25f)*K);
         float start=zbieranie?1f:Mathf.SmoothStep(0,1,((float)proba.Czas+.38f)/1.55f);
         var d=nyxa.transform.position-t.position;
         var blisko=Vector3.ClampMagnitude(d,(1f-start)*8f*K+start*2.25f*K);
         obrys.Encapsulate(obrys.center+blisko);
         if(!sprint&&!zbieranie&&aktorzyStarterow!=null)
-            for(int i=1;i<aktorzyStarterow.Length;i++)
+            for(int i=0;i<aktorzyStarterow.Length;i++)
                 if(aktorzyStarterow[i])obrys.Encapsulate(t.position+Vector3.up*K+
                     Vector3.ClampMagnitude(aktorzyStarterow[i].position-t.position,((1f-start)*26f+start*3f)*K));
         Vector3 bok=t.right,przod=t.forward;
@@ -230,7 +252,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     {
         if(aktywny!=this)return;
         aktywny=null;
-        if(zapis&&proba!=null)BraxObozPlan.Wyscig(proba);
+        if(proba!=null)BraxObozPlan.Wyscig(proba);
         if(!sprint&&Liga&&numeryStarterow!=null)
             for(int i=0;i<numeryStarterow.Length;i++)Liga.OddajPoBiegu(numeryStarterow[i],proba.Starterzy[i].Meta>=0);
         if(nyxa)nyxa.OddajBieg(sprint);
@@ -265,9 +287,10 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         var maly=BraxGui.Styl(Mathf.RoundToInt(.023f*h),true,TextAnchor.MiddleCenter);
         var player=proba.Gracz;double czas=proba.Czas;
         BraxGui.Pigulka(r,BraxGui.Panel);
-        string stan="OKRĄŻENIE · TOR 1 / "+proba.Starterzy.Length;
+        string stan=proba.MaGracza?"OKRĄŻENIE · TWÓJ PAS "+(player.Pas+1):"SERIA POZOSTAŁYCH ZAWODNIKÓW";
         string rada;
         if(zbieranie)rada="ZAWODNICY IDĄ NA START · "+naMiejscu+" / "+proba.Starterzy.Length;
+        else if(!proba.MaGracza)rada=proba.Koniec?"WSZYSCY NA MECIE":"OBSERWUJ BIEG · KAŻDY TRZYMA SWÓJ PAS";
         else if(czekaNaDotyk)rada="LEWY · WZNÓW RYTM";
         else if(proba.Koniec||proba.Limit)rada=player.Meta>=0?"META · "+player.Meta.ToString("0.00")+" s"+(rekord?" · REKORD":""):"KONIEC CZASU";
         else if(proba.Falstart&&czas<.65&&czas>=0)rada="FALSTART · 0,65 s KARY";
@@ -284,7 +307,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         var bar=new Rect(r.x+.035f*h,r.y+.169f*h,r.width-.07f*h,.014f*h);
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
         BraxGui.Prostokat(new Rect(bar.x,bar.y,bar.width*Mathf.Clamp01((float)proba.RytmNaSekunde/5f),bar.height),BraxGui.Akcent);
-        for(int strona=0;strona<2;strona++)
+        for(int strona=0;proba.MaGracza&&strona<2;strona++)
         {
             var button=KrokPrzycisk(strona);
             bool nastepny=!zbieranie&&czas>=0&&player.Meta<0&&proba.NastepnaStrona==strona;
@@ -304,7 +327,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
                 if(rywal!=biegacz&&(rywal.Meta>=0&&(biegacz.Meta<0||rywal.Meta<biegacz.Meta)||rywal.Meta<0&&biegacz.Meta<0&&rywal.Metry>biegacz.Metry))miejsce++;
             string wynik=biegacz.Meta>=0?biegacz.Meta.ToString("0.0")+" s":biegacz.Metry.ToString("0")+" m";
             BraxGui.Napis(new Rect(lista.x,lista.y+i*.045f*h,lista.width,.045f*h),
-                miejsce+". "+BraxLigaTabela.Imiona[biegacz.Uczestnik]+" · "+wynik,maly,i==0?BraxGui.Akcent:BraxGui.Biel);
+                miejsce+". "+BraxLigaTabela.Imiona[biegacz.Uczestnik]+" · "+wynik,maly,i==proba.IndeksGracza?BraxGui.Akcent:BraxGui.Biel);
         }
         var wyj=Wyjscie();BraxGui.Pigulka(wyj,BraxGui.Ciemny);
         BraxGui.Napis(wyj,zapis?"ZAKOŃCZ":"PRZERWIJ",styl,BraxGui.Biel);

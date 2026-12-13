@@ -31,7 +31,9 @@ class TrackAndRhythm(unittest.TestCase):
         self.assertIn("Mathf.Clamp01(ruch.y)", race)
         self.assertNotIn("ruch.x", race)
         self.assertIn("followHeading:true", race)
-        self.assertIn("Vector3.Slerp(direction,desired", src("Oboz/BraxObozKadr"))
+        # Ownership contract only; projection and bounded angle transitions
+        # execute the production helper in test_oboz_camera_math.py.
+        self.assertIn("followHeading?Turn(direction,desired,dt)", src("Oboz/BraxObozKadr"))
         for token in ["nyxa.ZajmijBieg()", "nyxa.OddajBieg(sprint)",
                       "Ustaw(0,proba.Gracz", "Ustaw(1,proba.Rywal", "if(gracz.Paused)return;"]:
             self.assertIn(token, race)

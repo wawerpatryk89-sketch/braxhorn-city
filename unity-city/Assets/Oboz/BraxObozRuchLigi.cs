@@ -5,7 +5,8 @@ using UnityEngine;
 
 // One motion player per visible athlete. The camp owns the root's movement;
 // these clips only pose that athlete's original skeleton. No copied bone
-// lengths, shared animation clock or guard animation substituted for resting.
+// lengths or shared animation clock. Ordinary rest uses the studio clip;
+// a new strike/hit temporarily activates the actor's moving guard.
 public sealed class BraxObozRuchLigi
 {
     public static readonly string[] Cwiczenia={
@@ -25,12 +26,22 @@ public sealed class BraxObozRuchLigi
     readonly Transform[] stawy;
     readonly Vector3[] odPozycji,odSkali;
     readonly Quaternion[] odObrotu;
+    readonly Vector3[] odpPozycje;
+    readonly Quaternion[] odpObroty;
+    readonly Transform[,] konczyny=new Transform[4,4];
+    readonly Transform biodra,plecy,glowa;
     const float Blend=.14f;
     string akcja;
     float czas,przejscie=Blend;
+    string reakcja;
+    float czasReakcji,gardaDo,oddech;
     public bool Gotowy {get;private set;}
     public string Blad {get;private set;}="";
+    public Transform Model=>model;
     public string Akcja=>akcja??"";
+    public bool WReakcji=>reakcja!=null;
+    public bool WPostawie=>gardaDo>0f;
+    public bool MaNocleg {get;private set;}
     public float ChodMs=>cykle.TryGetValue(BraxObozCyklKroku.Walk,out var c)?c.StrideSpeed:0f;
     public float BiegMs=>cykle.TryGetValue(BraxObozCyklKroku.Run,out var c)?c.StrideSpeed:0f;
 
@@ -41,8 +52,21 @@ public sealed class BraxObozRuchLigi
         fazaSpoczynku=Mathf.Repeat(slot*.173f,1f);
         stawy=rig?rig.GetComponentsInChildren<Transform>(true):Array.Empty<Transform>();
         odPozycji=new Vector3[stawy.Length];odSkali=new Vector3[stawy.Length];odObrotu=new Quaternion[stawy.Length];
+        odpPozycje=new Vector3[stawy.Length];odpObroty=new Quaternion[stawy.Length];
         foreach(var t in stawy)
             if(t.name.StartsWith("mixamorig",StringComparison.Ordinal))kosci[t.name]=t;
+        biodra=Kosc("Hips");plecy=Kosc("Spine");glowa=Kosc("Head");
+        MaNocleg=biodra && plecy && glowa;
+        for(int i=0;i<4;i++)
+        {
+            string side=i%2==0?"Left":"Right";
+            bool noga=i<2;
+            konczyny[i,0]=Kosc(side+(noga?"UpLeg":"Arm"));
+            konczyny[i,1]=Kosc(side+(noga?"Leg":"ForeArm"));
+            konczyny[i,2]=Kosc(side+(noga?"Foot":"Hand"));
+            konczyny[i,3]=Kosc(side+(noga?"ToeBase":"HandMiddle1"));
+            for(int j=0;j<4;j++)MaNocleg &= konczyny[i,j]!=null;
+        }
         if(!postac||postac.actions==null||!rig||!rig.parent)
         {Blad="Brak definicji lub szkieletu zawodnika";return;}
         var animator=rig.GetComponent<Animator>();
@@ -124,7 +148,9 @@ public sealed class BraxObozRuchLigi
     public bool Spoczynek(float dt)
     {
         if(!Gotowy)return false;
-        string id=BraxObozCyklKroku.Rest;
+        if(KrokReakcji(dt))return true;
+        gardaDo=Mathf.Max(0f,gardaDo-Mathf.Max(0f,dt));
+        string id=WPostawie?BraxObozCyklKroku.Guard:BraxObozCyklKroku.Rest;
         if(akcja!=id)czas=fazaSpoczynku*Dlugosc(id);
         czas+=Mathf.Max(0f,dt);
         return Probkuj(id,czas,dt,true);
@@ -134,6 +160,8 @@ public sealed class BraxObozRuchLigi
         if(!Gotowy)return false;
         float speed=Mathf.Max(0f,metryNaSekunde);
         if(speed<.05f)return Spoczynek(dt);
+        if(KrokReakcji(dt))return true;
+        gardaDo=Mathf.Max(0f,gardaDo-Mathf.Max(0f,dt));
         float limit=(Mathf.Max(.5f,ChodMs)+Mathf.Max(2.5f,BiegMs))*.5f;
         string id=speed>limit+(akcja==BraxObozCyklKroku.Run?-.15f:.15f)?BraxObozCyklKroku.Run:BraxObozCyklKroku.Walk;
         if(akcja!=id)
@@ -156,9 +184,126 @@ public sealed class BraxObozRuchLigi
     // Missing actions return false; no unrelated clip is selected in their place.
     public bool Odtworz(string id,float sekundy,float dt=0f,bool petla=true)
         =>Probkuj(id,sekundy,dt,petla);
-    public void Reset()
+
+    // Called for a real strike/contact, never merely by entering a briefing.
+    public void ZadanyCios()=>gardaDo=BraxObozCyklKroku.GuardSeconds;
+    public bool OtrzymajCios(bool wGlowe=true,bool pokazReakcje=true)
     {
+        if(!Gotowy)return false;
+        ZadanyCios();
+        // A live bout already owns its native hit reaction. Remember guard
+        // without sampling a second pose inside the contact callback.
+        if(!pokazReakcje)return true;
+        string id=null;
+        var lista=wGlowe?dane.headReactions:dane.bodyReactions;
+        if(lista!=null)foreach(var n in lista)if(MaKlip(n)){id=n;break;}
+        if(id==null)foreach(var n in wGlowe?new[]{"HIT_R1_HEAD","HIT_HEAD","HIT_BODY"}:new[]{"HIT_R1_BODY","HIT_BODY","HIT_HEAD"})
+            if(MaKlip(n)){id=n;break;}
+        if(id==null)return false;
+        reakcja=id;czasReakcji=0f;
+        return Probkuj(id,0f,.001f,false);
+    }
+    bool KrokReakcji(float dt)
+    {
+        if(reakcja==null)return false;
+        string id=reakcja;
+        czasReakcji=Mathf.Min(Dlugosc(id),czasReakcji+Mathf.Max(0f,dt));
+        bool result=Probkuj(id,czasReakcji,dt,false);
+        if(!result || czasReakcji>=Dlugosc(id))reakcja=null;
+        return result;
+    }
+    // A one-shot transition into peace. Do not call every frame: a subsequent
+    // hit during the coach's briefing must still be allowed to raise guard.
+    public void PrzywrocSpoczynek()
+    {
+        reakcja=null;czasReakcji=0f;gardaDo=0f;
         akcja=null;czas=0f;przejscie=Blend;
         if(Gotowy)Spoczynek(0f);
+    }
+
+    // Regional adapter for the existing seat contract. The schedule keeps the
+    // actor root at its collision-checked standing point; this layer anchors
+    // the pelvis to the measured surface and solves the actor's own limbs.
+    // udzial: 0 = standing, 1 = seated/lying. A bed passes through sitting at
+    // its side before standing. No KO clip, root tilt, changed bone length or
+    // model scaling is used as a substitute for resting on the furniture.
+    public bool PozaOdpoczynku(BraxSeat seat,float udzial,float dt)
+    {
+        if(!Gotowy || !MaNocleg || !seat || float.IsNaN(udzial) || float.IsInfinity(udzial))return false;
+        if(!Spoczynek(dt))return false;
+        float u=Mathf.Clamp01(udzial);
+        if(u<=0f)return true;
+        oddech+=Mathf.Max(0f,dt);
+        for(int i=0;i<stawy.Length;i++)
+        {odpPozycje[i]=stawy[i].localPosition;odpObroty[i]=stawy[i].localRotation;}
+        Vector3 up=Vector3.up;
+        Vector3 forward=Vector3.ProjectOnPlane(seat.transform.forward,up).normalized;
+        if(forward.sqrMagnitude<.5f)return false;
+        Vector3 right=Vector3.Cross(up,forward).normalized;
+        Vector3 surface=seat.transform.position;surface.y=seat.surfaceY;
+        Vector3 toStanding=Vector3.ProjectOnPlane(model.parent.position-surface,up);
+        Vector3 face=seat.lie && toStanding.sqrMagnitude>.01f?toStanding.normalized:forward;
+        Vector3 side=Vector3.Cross(up,face).normalized;
+        float K=BraxObozZawodnik.K;
+        float recline=seat.lie?Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.55f,1f,u)):0f;
+        float weight=Mathf.SmoothStep(0f,1f,seat.lie?Mathf.Clamp01(u/.55f):u);
+        float hipWidth=(konczyny[1,0].position-konczyny[0,0].position).magnitude;
+        float leg=(konczyny[0,1].position-konczyny[0,0].position).magnitude+
+                  (konczyny[0,2].position-konczyny[0,1].position).magnitude;
+        Vector3 seated=surface+(seat.lie?face*Mathf.Min(.38f*K,toStanding.magnitude*.5f):Vector3.zero);
+        Vector3 hipsSit=seated+up*(Mathf.Clamp(leg*.19f,.11f*K,.22f*K));
+        Vector3 hipsLie=surface+up*(Mathf.Clamp(leg*.12f,.075f*K,.14f*K));
+        Vector3 torsoUp=(glowa.position-biodra.position).normalized;
+        Vector3 torsoRight=Vector3.ProjectOnPlane(konczyny[3,0].position-konczyny[2,0].position,torsoUp).normalized;
+        if(torsoUp.sqrMagnitude<.5f || torsoRight.sqrMagnitude<.5f)return false;
+        Quaternion source=Quaternion.LookRotation(Vector3.Cross(torsoRight,torsoUp),torsoUp);
+        Quaternion sit=Quaternion.LookRotation(face,up);
+        Quaternion lie=Quaternion.LookRotation(up,-forward);
+        Quaternion orientation=Quaternion.Slerp(sit,lie,recline);
+        Vector3 footL=konczyny[0,2].position,footR=konczyny[1,2].position;
+        biodra.position=Vector3.Lerp(hipsSit,hipsLie,recline)+up*(.002f*K*Mathf.Sin(oddech*1.6f));
+        biodra.rotation=orientation*Quaternion.Inverse(source)*biodra.rotation;
+        // The chest is supported by the mattress while lying and leans only
+        // slightly forward while seated. This is the same two-bone IK used
+        // by the camp's dining guests, with lengths measured on this rig.
+        BraxObozPosilek.Celuj(plecy,glowa,Vector3.Lerp(up+face*.06f,-forward,recline));
+        for(int i=0;i<2;i++)
+        {
+            float sign=i==0?-1f:1f;
+            var thigh=konczyny[i,0];var knee=konczyny[i,1];var foot=konczyny[i,2];
+            float thighLength=(knee.position-thigh.position).magnitude;
+            float shinLength=(foot.position-knee.position).magnitude;
+            float ankleY=i==0?footL.y:footR.y;
+            Vector3 footSit=seated+face*(thighLength*.85f)+side*(sign*Mathf.Max(hipWidth*.65f,.10f*K));
+            footSit.y=ankleY;
+            Vector3 footLie=surface+forward*((thighLength+shinLength)*.96f)+right*(sign*Mathf.Max(hipWidth*.6f,.09f*K));
+            footLie.y=surface.y+.09f*K;
+            Vector3 target=Vector3.Lerp(footSit,footLie,recline);
+            BraxObozPosilek.Ustaw(thigh,knee,foot,target,
+                Vector3.Lerp(face,up,recline)+side*(sign*.10f));
+            BraxObozPosilek.Celuj(foot,konczyny[i,3],Vector3.Lerp(face-up*.12f,forward+up*.35f,recline));
+            int arm=i+2;
+            Vector3 handSit=seated+up*(leg*.21f)+face*(thighLength*.48f)+side*(sign*(hipWidth*.5f+.09f*K));
+            Vector3 handLie=surface-forward*(leg*.13f)+up*(leg*.27f)+right*(sign*(hipWidth*.38f+.035f*K));
+            BraxObozPosilek.Ustaw(konczyny[arm,0],konczyny[arm,1],konczyny[arm,2],
+                Vector3.Lerp(handSit,handLie,recline),Vector3.Lerp(side*(sign*.8f)-up,right*(sign*.8f)-forward*.3f,recline));
+            BraxObozPosilek.Celuj(konczyny[arm,2],konczyny[arm,3],Vector3.Lerp(face-side*(sign*.6f),-forward-right*(sign*.4f),recline));
+        }
+        // Blend joint rotations and the pelvis translation only. Child-bone
+        // positions/scales keep their authored values, so limbs never stretch.
+        for(int i=0;i<stawy.Length;i++)
+        {
+            var joint=stawy[i];if(joint==model)continue;
+            joint.localRotation=Quaternion.Slerp(odpObroty[i],joint.localRotation,weight);
+            joint.localPosition=joint==biodra?Vector3.Lerp(odpPozycje[i],joint.localPosition,weight):odpPozycje[i];
+        }
+        return true;
+    }
+    public bool Sen(BraxSeat seat,float dt)=>seat && seat.lie && PozaOdpoczynku(seat,1f,dt);
+    public bool Wstawanie(BraxSeat seat,float postep,float dt)=>PozaOdpoczynku(seat,1f-Mathf.Clamp01(postep),dt);
+    public void KoniecNoclegu()=>PrzywrocSpoczynek();
+    public void Reset()
+    {
+        PrzywrocSpoczynek();
     }
 }

@@ -12,6 +12,13 @@ public static class BraxObozCampusLayout
     public const float PlotRadiusZ=103f;
     public const float PlotCenterZ=-22f;
     public const float GateZ=-125f;
+    // Wspólne źródło układu zabudowy oraz punktów snu. Cztery istniejące
+    // domki zachowują współrzędne; piąty przedłuża wschodni rząd na południe.
+    public static readonly (string nazwa,float x,float z,float yaw)[] Domki = {
+        ("Domek 1",-60,-18,-90), ("Domek 2",-60,-36,-90),
+        ("Domek 3",-42,-18,90), ("Domek 4",-42,-36,90),
+        ("Domek 5",-42,-53,90)
+    };
     public static bool InsidePlot(float x,float z,float margin=0f)
     {
         float rx=PlotRadiusX-margin,rz=PlotRadiusZ-margin;

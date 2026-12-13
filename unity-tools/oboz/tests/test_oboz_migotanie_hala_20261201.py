@@ -114,7 +114,7 @@ class PoprawkiWlasciciela2051(unittest.TestCase):
         self.assertTrue((OBOZ / "BraxObozDrabinka.cs.meta").is_file())
         p = czytaj(OBOZ / "BraxObozPlan.cs")
         self.assertIn("D.wynikTurnieju = r;", p)
-        self.assertIn("int r=t.Miejsce(t.zawodnik,P.Walki);", p)
+        self.assertIn("intr=t.Miejsce(t.zawodnik,P.Walki);", "".join(p.split()))
         self.assertIn("t.Porownaj(b,a,BraxLigaTabela.Proba.Walki)",d)
         n = czytaj(EDITOR / "BraxObozNowe.cs")
         self.assertIn("try { Drabinka(root); }", n)

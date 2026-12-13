@@ -43,8 +43,16 @@ class CampCombat(unittest.TestCase):
         engine=read("BraxPojedynek3D")+read("BraxWalka25D")
         for forbidden in ('ArenaMatch','ActionClock','CombatRules','MaKrokiBoczne','CombatConfiguration','gait-layers','config.bytes'):
             self.assertNotIn(forbidden,fight+engine+read('BraxObozZawodnik'))
-        for forbidden in ('CAMP_', 'BraxObozCyklKroku', 'BraxObozPlan', 'BraxObozPrzyciski', 'Time.deltaTime'):
+        for forbidden in ('BraxObozPlan', 'BraxObozPrzyciski', 'Time.deltaTime'):
             self.assertNotIn(forbidden,engine)
+        # Camp stance is now an explicit opt-in. Non-camp callers keep the
+        # native fighting idle; camp callers cannot raise guard on entry alone.
+        self.assertIn('bool campRest=false',engine)
+        self.assertIn('guard=guard&&rig.CombatStarted',engine)
+        self.assertIn('BraxObozCyklKroku.Rest',engine)
+        self.assertIn('true,ZaczalCios',fight)
+        self.assertIn('r.ActivateCombat();',engine)
+        self.assertIn('other.ActivateCombat();',engine)
 
     def test_distinct_styles_six_primary_and_paired_finishers(self):
         code=read('BraxWalka25D')

@@ -22,12 +22,13 @@ public sealed partial class BraxObozLiga : MonoBehaviour
     Transform[] dom;
     Renderer[][] sterowniki;
     Ruch[,] ruch;
-    bool ustawieni,wRingu,zbiorkaTrwa;
+    bool ustawieni,wRingu,zbiorkaTrwa,partnerSamodzielny;
+    float partnerWrocPo;
     int gra=-1,rywal=-1;
     public bool ZbiorkaTrwa=>ustawieni&&zbiorkaTrwa;
     public void ZakonczZbiorke(){zbiorkaTrwa=false;}
     public FighterDefinition Dane(int strona)=>dane[strona==0?T.zawodnik:T.partner];
-    public bool Wolni=>!wRingu && !ZbiorkaTrwa && !BraxObozInstrukcja.Trwa && !BraxEkranStartowy.Czeka && Gracz.Gotowy && Partner.Gotowa && !Gracz.Przejete &&
+    public bool Wolni=>!ScenaDnia && !wRingu && !ZbiorkaTrwa && !BraxObozInstrukcja.Trwa && !BraxEkranStartowy.Czeka && Gracz.Gotowy && Partner.Gotowa && !Gracz.Przejete &&
         !Gracz.Zajete && !Partner.Przejeta && !Partner.NaLapach && !Partner.WDrodze && !walka.gracz.seat &&
         !BraxMinigra.Trwa && !BraxObozWahadlo.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa;
 
@@ -120,22 +121,39 @@ public sealed partial class BraxObozLiga : MonoBehaviour
     {
         gra=T.zawodnik;rywal=T.partner;
         for(int s=0;s<2;s++)
-            foreach(var r in sterowniki[s])if(r)r.forceRenderingOff=(s==0?gra:rywal)!=s;
+            foreach(var r in sterowniki[s])if(r)r.forceRenderingOff=(s==0?gra:rywal)!=s||s==1&&partnerSamodzielny;
         for(int i=0;i<T.N;i++)
         {
+            if(ZawodnikWalczy(i))continue;
             bool aktywny=i==gra||i==rywal;
-            bool oryginal=i==gra&&i==0||i==rywal&&i==1;
+            bool oryginal=i==gra&&i==0||i==rywal&&i==1&&!partnerSamodzielny;
             dom[i].gameObject.SetActive(!oryginal && (ustawieni||aktywny));
             if(!aktywny&&ustawieni&&umiesc)dom[i].SetPositionAndRotation(miejsca[i],kierunki[i]);
             var t=modele[i].transform;t.localPosition=Vector3.zero;t.localRotation=Quaternion.identity;t.localScale=Vector3.one;
         }
     }
+    void RozpocznijSamodzielnegoPartnera()
+    {
+        if(partnerSamodzielny||rywal<0||wRingu||ScenaDnia||ZawodyPrzejely(rywal)||!Partner.Gotowa)return;
+        var p=Partner.transform.position;var q=Partner.transform.rotation;
+        Partner.Stoj();Partner.ProwadzonyPrzezLige=true;
+        dom[rywal].SetPositionAndRotation(p,q);partnerSamodzielny=true;Obsada();
+    }
+    void OddajSamodzielnegoPartnera()
+    {
+        if(!partnerSamodzielny)return;
+        ZwolnijZajecia(rywal);
+        Partner.transform.SetPositionAndRotation(dom[rywal].position,dom[rywal].rotation);
+        Partner.ProwadzonyPrzezLige=false;partnerSamodzielny=false;Obsada();
+    }
+    public void PrzygotujPartneraDoInterakcji()
+    {OddajSamodzielnegoPartnera();partnerWrocPo=Time.time+5f;}
     public bool Wybierz(int i,bool gracz)
     {
-        if(!Wolni||i<0||i>=T.N||BraxObozPlan.DzienTurniejowy)return false;
+        if(!Wolni||i<0||i>=T.N||BraxObozPlan.DzienTurniejowy||ZawodnikWalczy(rywal)||ZawodnikWalczy(i))return false;
         if(!gracz&&i==T.zawodnik)return false;
         if(gracz&&!BraxObozPlan.MoznaWybrac)return false;
-        ZachowajPozycje();
+        OddajSamodzielnegoPartnera();ZachowajPozycje();
         ZwolnijZajecia(gra);ZwolnijZajecia(rywal);ZwolnijZajecia(i);
         if(gracz)
         {
@@ -158,11 +176,14 @@ public sealed partial class BraxObozLiga : MonoBehaviour
     }
     public void UstawTurniej()
     {
-        if(!wRingu&&BraxObozPlan.DzisWalki&&T.Nastepny!=T.partner)
-        {
-            ZachowajPozycje();ZwolnijZajecia(rywal);ZwolnijZajecia(T.Nastepny);
-            T.partner=T.Nastepny;Obsada(true);BraxObozPlan.ZapiszTeraz();
-        }
+        var mecz = T.NastepnyMeczGracza(BraxObozPlan.Dzien);
+        if (wRingu || !BraxObozPlan.DzisWalki || !BraxObozPlan.MoznaWalke(mecz)) return;
+        int next = mecz.zawodnikA == T.zawodnik ? mecz.zawodnikB : mecz.zawodnikA;
+        if (next < 0 || ZawodnikWalczy(next) || ZawodnikWalczy(T.partner)) return;
+        OddajOczekiwanie(next);
+        if (T.partner == next) return;
+        PrzygotujPartneraDoInterakcji(); ZachowajPozycje(); ZwolnijZajecia(rywal); ZwolnijZajecia(next);
+        T.partner = next; Obsada(true); BraxObozPlan.ZapiszTeraz();
     }
     public FighterPosePlayer Wejdz(int strona,Transform aktor,FighterPosePlayer stary)
     {
@@ -177,11 +198,12 @@ public sealed partial class BraxObozLiga : MonoBehaviour
     public void Wyjdz()
     {
         for(int i=0;i<modele.Length;i++)
-            if(modele[i]&&modele[i].transform.parent!=dom[i])modele[i].transform.SetParent(dom[i],false);
+            if(!ZawodnikWalczy(i)&&modele[i]&&modele[i].transform.parent!=dom[i])modele[i].transform.SetParent(dom[i],false);
         wRingu=false;Obsada();UstawTurniej();
     }
     public bool Zbiorka(Transform trener)
     {
+        if(ScenaDnia)return trener&&GrupaNaMiejscu;
         if(!trener||!enabled||dom==null||wRingu)return false;
         var miejscaWolne=new List<Vector3>();
         var doGracza=Vector3.ProjectOnPlane(walka.gracz.transform.position-trener.position,Vector3.up);
@@ -228,7 +250,7 @@ public sealed partial class BraxObozLiga : MonoBehaviour
         {
             if(ZawodyPrzejely(i))continue;
             bool lewy=i==gra;
-            if(lewy||i==rywal)
+            if(lewy||i==rywal&&!partnerSamodzielny)
             {
                 if(wRingu)continue;
                 if(lewy&&i==0||!lewy&&i==1)continue;

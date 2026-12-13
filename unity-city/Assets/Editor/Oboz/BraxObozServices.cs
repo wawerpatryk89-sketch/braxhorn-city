@@ -206,6 +206,7 @@ public static class BraxObozServices
             var t=Node(s.name,group,V(s.position));t.localRotation=Quaternion.Euler(0,s.yaw,0);
             var seat=t.gameObject.AddComponent<BraxSeat>();seat.label=s.name;seat.lie=s.lie;seat.surfaceY=t.position.y;seat.hipsAboveRoot=.95f*K;
         }
+        if(id=="canteen")CanteenPlaces(group,model.transform,data);
         foreach(var f in data.facilities)
         {
             // Meals are bound to individual bench seats, not the old marker.
@@ -552,6 +553,8 @@ public static class BraxObozServices
             .OrderBy(t=>t.name,StringComparer.Ordinal).ToArray();
         if(tables.Length!=4)
             BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: stoły z desek="+tables.Length+"; oczekiwano 4; bez duplikowania");
+        var settings=Node("Zastawa poza porą posiłku",room,Vector3.zero);
+        foreach(var marker in room.GetComponentsInChildren<BraxObozMiejscePosilku>(true))marker.zastawa=settings;
         int set=0,completeSets=0;
         for(int i=0;i<tables.Length && set<6;i++)
         {
@@ -561,8 +564,8 @@ public static class BraxObozServices
             {
                 int sourceSet=++set;
                 var at=new Vector3(b.center.x+offset,b.max.y,b.center.z);
-                OptionalBuilding("oryginalna zastawa "+sourceSet,room,
-                    ()=>{if(DiningPlaceSetting(room,table,at,sourceSet))completeSets++;});
+                OptionalBuilding("oryginalna zastawa "+sourceSet,settings,
+                    ()=>{if(DiningPlaceSetting(settings,table,at,sourceSet))completeSets++;});
             }
         }
         OptionalBuilding("nakrycia na ławkach",room,()=>BraxObozWyposazenie.Nakrycia(room));
@@ -570,6 +573,83 @@ public static class BraxObozServices
             " attemptedSets="+set+" completeOwnerCutlerySets="+completeSets+
             " tableHeightAboveFloor=.75 benchHeightAboveFloor=.45"+
             " originalKitchen=true originalPlates=true originalTrays=true visualReview=pending");
+    }
+
+    // Odczyt rzeczywistych górnych powierzchni ław i stołów. Dodatkowe punkty
+    // nie zmieniają położenia ani wyglądu żadnego oryginalnego mebla.
+    static bool FurnitureSurface(Transform[] supports,Vector3 expected,out Vector3 surface)
+    {
+        surface=default;var temporary=new List<MeshCollider>();float highest=float.NegativeInfinity;
+        try
+        {
+            var colliders=new List<MeshCollider>();
+            foreach(var support in supports)
+            foreach(var filter in support.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if(!filter.sharedMesh)continue;
+                var collider=filter.GetComponent<MeshCollider>();
+                if(!collider)
+                {
+                    collider=filter.gameObject.AddComponent<MeshCollider>();
+                    collider.sharedMesh=filter.sharedMesh;temporary.Add(collider);
+                }
+                colliders.Add(collider);
+            }
+            Physics.SyncTransforms();
+            var ray=new Ray(expected+Vector3.up*(.20f*K),Vector3.down);
+            foreach(var collider in colliders)
+                if(collider.Raycast(ray,out var hit,.40f*K) && hit.normal.y>.7f && hit.point.y>highest)
+                {highest=hit.point.y;surface=hit.point;}
+        }
+        finally{foreach(var collider in temporary)Object.DestroyImmediate(collider);}
+        return !float.IsNegativeInfinity(highest);
+    }
+
+    static void CanteenPlaces(Transform room,Transform source,Model data)
+    {
+        var nodes=source.GetComponentsInChildren<Transform>(true);
+        Transform[] FindFurniture(string kind)=>(data.furniture??Array.Empty<Furniture>())
+            .Where(f=>f.kind==kind).Select(f=>nodes.FirstOrDefault(t=>t.name==f.node)).Where(t=>t).ToArray();
+        var benches=FindFurniture("Bench");var tables=FindFurniture("Table");
+        var seats=room.GetComponentsInChildren<BraxSeat>(true).Where(s=>s.label=="STOŁÓWKA"&&!s.lie).ToArray();
+        float floorY=room.TransformPoint(new Vector3(0,.16f,0)).y;
+        // The real south door is 0.90 m wide. Route through its centre,
+        // then along the 1.80 m aisle between the two columns of tables.
+        var approach=Node("Stołówka — przed wejściem",room,new Vector3(0,0,-6.2f));
+        var threshold=Node("Stołówka — środek otworu drzwi",room,new Vector3(0,.16f,-4.5f));
+        var inside=Node("Stołówka — za drzwiami",room,new Vector3(0,.16f,-3.8f));
+        var door=room.GetComponentsInChildren<BraxCityDoor>(true).Single(d=>d.id=="oboz-canteen");
+        int created=0;
+        for(int i=0;i<seats.Length;i++)
+        {
+            var seat=seats[i];
+            if(!FurnitureSurface(benches,seat.transform.position,out var surface) ||
+                !FurnitureSurface(tables,seat.transform.position+seat.transform.forward*(.58f*K)+Vector3.up*(.30f*K),out var tableTop))
+            {
+                BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: miejsce "+i+" bez pomiaru ławy lub blatu; bez markera podania");
+                continue;
+            }
+            seat.transform.position=surface;seat.surfaceY=surface.y;
+            var behind=surface-seat.transform.forward*(.70f*K);
+            var floorHit=Physics.RaycastAll(behind+Vector3.up*K,Vector3.down,2*K,~0,QueryTriggerInteraction.Ignore)
+                .Where(h=>h.collider && h.collider.gameObject.scene==room.gameObject.scene &&
+                    h.normal.y>.7f && Mathf.Abs(h.point.y-floorY)<.08f*K).OrderBy(h=>h.distance).FirstOrDefault();
+            if(!floorHit.collider)
+            {
+                BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: miejsce "+i+" bez zmierzonej podłogi dojścia");continue;
+            }
+            var exit=Node("Dojście do miejsca "+i,room,room.InverseTransformPoint(floorHit.point));
+            exit.rotation=seat.transform.rotation;
+            var serving=Node("Podanie na rzeczywistym blacie "+i,room,room.InverseTransformPoint(tableTop));
+            serving.rotation=seat.transform.rotation;
+            var marker=seat.gameObject.AddComponent<BraxObozMiejscePosilku>();
+            marker.numer=i;marker.miejsce=seat;marker.wyjscie=exit;marker.podanie=serving;
+            var aisleLocal=room.InverseTransformPoint(floorHit.point);aisleLocal.x=0;
+            marker.korytarz=Node("Stołówka — odejście z korytarza "+i,room,aisleLocal);
+            marker.podejscie=approach;marker.prog=threshold;marker.wewnatrz=inside;marker.drzwi=door;
+            created++;
+        }
+        if(created!=24)BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: zmierzone miejsca="+created+"/24; wymagane dla całej dziesiątki");
     }
 
     static bool DiningPlaceSetting(Transform room,Transform table,Vector3 centre,int sourceSet)
@@ -1367,6 +1447,7 @@ public static class BraxObozServices
     }
     public static void BindPlayer(BraxObozSceneInfo info)
     {
+        foreach(var trophy in info.GetComponentsInChildren<BraxObozPuchar>(true))trophy.gracz=info.player;
         foreach(var meal in info.GetComponentsInChildren<BraxObozPosilek>(true))meal.gracz=info.player;
         foreach(var f in info.GetComponentsInChildren<BraxObozFacility>(true))f.player=info.player;
         foreach(var f in info.GetComponentsInChildren<BraxObozLocalLight>(true))f.player=info.player;

@@ -121,6 +121,7 @@ public sealed class BraxObozTarcze : MonoBehaviour
     void Start_(BraxMinigra.Rodzaj rodzaj, string tytul)
     {
         if (Trwa || rodzaj != BraxMinigra.Rodzaj.Tarcze || tytul == null || !tytul.Contains(stanowisko)) return;
+        if(nyxa&&nyxa.walka&&nyxa.walka.liga)nyxa.walka.liga.PrzygotujPartneraDoInterakcji();
         if (!nyxa || !nyxa.Gotowa || nyxa.Przejeta || !brax || !brax.Gotowy || !gracz || !tarczaJedna) return;
         if(!WybierzMate(gracz.transform.position))return;
         powrot=gracz.transform.position;yawPowrotu=gracz.transform.eulerAngles.y+180f;

@@ -1,7 +1,7 @@
 """OBÓZ — co obóz daje (1.12.2026, właściciel 30.11: „ten obóz nic nie daje”): testy statyczne bez Unity.
 
 Pilnują: każde stanowisko (9 pierwotnych + 9 z placu zadań) ma minigrę i właściwą statystykę, trening kosztuje energię,
-sen w czterech domkach ją odnawia, sparing i worek podnoszą statystyki, drzewko 9 ciosów, egzamin ≥ 60, walidacja sceny
+sen w pięciu domkach ją odnawia, sparing i worek podnoszą statystyki, drzewko 9 ciosów, egzamin ≥ 60, walidacja sceny
 liczy plac zadań osobno, nowe skrypty mają stałe GUID i nie rzucają wyjątków.
 """
 import hashlib
@@ -79,10 +79,14 @@ class StatystykiObozu(unittest.TestCase):
         self.assertIn("BraxStatystyki.Sen()", sen)
         nowe = czytaj(EDITOR / "BraxObozNowe.cs")
         env = czytaj(EDITOR / "BraxObozEnvironment.cs")
-        domki_env = set(re.findall(r'Cabin\("(Domek \d)", (-?\d+), (-?\d+),', env))
-        domki_sen = set(re.findall(r'\("(Domek \d)", (-?\d+), (-?\d+)\)', nowe))
-        self.assertEqual(len(domki_env), 4)
-        self.assertEqual(domki_sen, domki_env, "sen musi stać w środku tych samych czterech domków")
+        layout=czytaj(EDITOR / "BraxObozCampusLayout.cs")
+        cabins=re.findall(r'\("(Domek \d)",(-?\d+),(-?\d+),(-?\d+)\)',layout)
+        self.assertEqual([c[0] for c in cabins],["Domek "+str(i) for i in range(1,6)])
+        self.assertEqual(len({(c[1],c[2]) for c in cabins}),5)
+        self.assertIn("BraxObozCampusLayout.Domki[i]",env)
+        self.assertIn("Cabin(d.nazwa,d.x,d.z,d.yaw,cabinId)",env)
+        self.assertIn("foreach (var d in BraxObozCampusLayout.Domki)",nowe)
+        self.assertIn("new Vector3(d.x, 0f, d.z) * K",nowe)
         self.assertIn("AddComponent<BraxObozSen>()", nowe)
         self.assertIn("AddComponent<BraxStatystykiHud>()", nowe)
 

@@ -43,22 +43,50 @@ public sealed class BraxLigaTabela
     public List<Wpis> historia=new List<Wpis>();
     public int poprzedniDzien;
     public int N=>sklad?.Length??Id.Length;
-    public int LiczbaWalk=>N-1;
-    public int LimitDnia(int dzien)=>dzien<6?0:dzien==6?N/2:LiczbaWalk;
-    public bool DzisKoniec(int dzien)=>rozegrane>=LimitDnia(dzien);
-    public int Nastepny=>rozegrane>=LiczbaWalk?-1:(zawodnik+1+rozegrane)%N;
+    // Format 1 remains readable for already started historical tournaments.
+    public int formatTurnieju = 2;
+    [Serializable] public sealed class MeczTurnieju
+    {
+        public int id, zawodnikA, zawodnikB, dzien, etap;
+        public int rundyA = -1, rundyB = -1;
+        public bool rozegrany, symulacja;
+    }
+    public List<MeczTurnieju> terminarzTurnieju = new List<MeczTurnieju>();
+    public int[] miejscaTurnieju = new int[Limit];
+    public int LiczbaWalk => formatTurnieju == 1 ? N - 1 : GrupyZakonczone ? 4 + (MiejsceWGrupie(zawodnik) <= 2 ? 2 : 1) : 6;
+    public int LimitDnia(int dzien) => dzien < 6 ? 0 : formatTurnieju == 1 ? (dzien == 6 ? N / 2 : LiczbaWalk) : dzien == 6 ? 4 : LiczbaWalk;
+    public bool DzisKoniec(int dzien)
+    {
+        if (dzien < 6 || dzien > 7) return false;
+        PrzygotujTurniej();
+        if (formatTurnieju == 2 && dzien == 7 && !GrupyZakonczone) return false;
+        foreach (var m in terminarzTurnieju) if (m.dzien == dzien && !m.rozegrany) return false;
+        return dzien == 6 || TurniejZakonczony;
+    }
+    public int Nastepny
+    {
+        get
+        {
+            if (formatTurnieju == 1) return rozegrane >= LiczbaWalk ? -1 : (zawodnik + 1 + rozegrane) % N;
+            PrzygotujTurniej();
+            foreach (var m in terminarzTurnieju)
+                if (!m.rozegrany && (m.zawodnikA == zawodnik || m.zawodnikB == zawodnik))
+                    return m.zawodnikA == zawodnik ? m.zawodnikB : m.zawodnikA;
+            return -1;
+        }
+    }
     public bool Poprawna=>N>=2&&N<=Limit&&N%2==0&&zawodnik>=0&&zawodnik<N&&partner>=0&&partner<N&&zawodnik!=partner&&
-        rozegrane>=0&&rozegrane<=LiczbaWalk&&wyniki?.Length==Nazwy.Length*Limit&&dni?.Length==wyniki.Length&&
+        rozegrane>=0&&rozegrane<=N-1&&wyniki?.Length==Nazwy.Length*Limit&&dni?.Length==wyniki.Length&&
         czasy?.Length==Limit&&mecze?.Length==Limit*Limit&&wygrane?.Length==Limit&&remisy?.Length==Limit&&
         przegrane?.Length==Limit&&bilans?.Length==Limit&&zadania?.Length==Limit&&sparingi?.Length==Limit&&sparingiDrugie?.Length==Limit&&forma?.Length==Limit;
-    public static int CelSparingow(int dzien)=>dzien>=1&&dzien<=5?(dzien==3||dzien==4?2:1):0;
+    public static int CelSparingow(int dzien)=>dzien>=1&&dzien<=5?2:0;
     public int SparingiDzis(int kto,int dzien)
     {
         if(kto<0||kto>=N||dzien<1||dzien>5)return 0;
         int mask=1<<(dzien-1);
         return ((sparingi[kto]&mask)!=0?1:0)+((sparingiDrugie[kto]&mask)!=0?1:0);
     }
-    public bool UkonczylProbe(int kto,Proba p,int dzien)=>kto>=0&&kto<N&&p>=0&&p<Proba.Sparing&&dzien>=1&&dzien<=5&&
+    public bool UkonczylProbe(int kto,Proba p,int dzien)=>kto>=0&&kto<N&&p>=0&&p<Proba.Sparing&&dzien>=1&&dzien<=7&&
         (dni[(int)p*Limit+kto]&(1<<(dzien-1)))!=0;
     public string Imie(int kto)=>sklad!=null&&kto<sklad.Length&&sklad[kto]!=Id[kto]?sklad[kto]:Imiona[kto];
 
@@ -112,13 +140,13 @@ public sealed class BraxLigaTabela
     public bool MaWynik(int kto,Proba p)=>kto>=0&&kto<N&&p>=0&&p<=Proba.Walki&&Udzial(kto,p);
     public bool Wynik(int kto,Proba p,int wartosc,int dzien,int czas=0,bool symulacja=false)
     {
-        if(kto<0||kto>=N||dzien<1||dzien>5||p<0||p>=Proba.Sparing||wartosc<0||(wartosc==0&&p!=Proba.LinaPara)||(p==Proba.Drazek&&czas<=0))return false;
+        if(kto<0||kto>=N||dzien<1||dzien>(p==Proba.Petla?7:5)||p<0||p>=Proba.Sparing||wartosc<0||(wartosc==0&&p!=Proba.LinaPara)||(p==Proba.Drazek&&czas<=0))return false;
         int i=(int)p*Limit+kto,stary=wyniki[i];
         if(Procent(p))wartosc=Math.Min(100,wartosc);
         if(historia==null)historia=new List<Wpis>();
         if(p!=Proba.Worki&&p!=Proba.Technika||wartosc==100&&!historia.Exists(w=>w.dzien==dzien&&w.zawodnik==kto&&w.proba==p&&w.wartosc==100))
             DodajWpis(new Wpis{dzien=dzien,zawodnik=kto,proba=p,wartosc=wartosc,czas=czas,symulacja=symulacja});
-        dni[i]|=1<<(dzien-1);
+        if (p != Proba.Worki && p != Proba.Technika || wartosc >= 100) dni[i] |= 1 << (dzien - 1);
         if(stary>0 && (NaCzas(p)?stary<=wartosc:stary>=wartosc) &&
             !(p==Proba.Drazek&&stary==wartosc&&czas>0&&czas<czasy[kto]))return false;
         if(p==Proba.Drazek)czasy[kto]=czas;
@@ -206,6 +234,8 @@ public sealed class BraxLigaTabela
     }
     public int Porownaj(int a,int b,Proba p)
     {
+        if (p == Proba.Walki && formatTurnieju == 2 && TurniejZakonczony)
+            return miejscaTurnieju[b].CompareTo(miejscaTurnieju[a]);
         int x=Surowy(a,p),y=Surowy(b,p);
         if(x!=y)return NaCzas(p)&&x>0&&y>0?y.CompareTo(x):x.CompareTo(y);
         if(p==Proba.Drazek)return czasy[b].CompareTo(czasy[a]);
@@ -219,6 +249,7 @@ public sealed class BraxLigaTabela
     }
     public int Miejsce(int kto,Proba p)
     {
+        if (p == Proba.Walki && formatTurnieju == 2 && TurniejZakonczony) return miejscaTurnieju[kto];
         if(!Udzial(kto,p))return 0;
         int r=1;
         for(int i=0;i<N;i++)if(i!=kto&&Udzial(i,p)&&Porownaj(i,kto,p)>0)r++;
@@ -296,63 +327,240 @@ public sealed class BraxLigaTabela
             Wynik(i,p,v,dzien,t,true);
         }
     }
+    public int ZadaniaWykonane(int kto, int dzien)
+    {
+        int n = 0;
+        for (int j = 0; j < BraxObozHarmonogram.LiczbaZadan(dzien); j++)
+            if (UkonczylProbe(kto, BraxObozHarmonogram.Zadanie(kto, dzien, j), dzien)) n++;
+        return n;
+    }
+    public bool WszyscyZadaniaWykonane(int dzien)
+    {
+        int n = BraxObozHarmonogram.LiczbaZadan(dzien);
+        if (n == 0) return false;
+        for (int i = 0; i < N; i++) if (ZadaniaWykonane(i, dzien) != n) return false;
+        return true;
+    }
+    public bool WszyscyPoSparingach(int dzien)
+    {
+        if (CelSparingow(dzien) == 0) return false;
+        for (int i = 0; i < N; i++) if (SparingiDzis(i, dzien) < CelSparingow(dzien)) return false;
+        return true;
+    }
     public void KoniecDnia(int dzien,int zrobione,int mozliwe)
     {
         if(dzien<1||dzien>5||poprzedniDzien>=dzien)return;
-        for(int r=0;r<CelSparingow(dzien);r++)ParySparingu(dzien,r,false,-1);
-        for(int k=0;k<Termin.Length;k++)if(Termin[k]==dzien)Uzupelnij((Proba)k,dzien);
         for(int i=0;i<N;i++)
         {
-            int n=zrobione;
-            if(i!=zawodnik)
-            {
-                n=0;
-                for(int j=0;j<mozliwe;j++)if(Los(i,100+dzien,j)<Styl[i,j%3])n++;
-            }
-            forma[i]+=n;
-            zadania[i]+=mozliwe;
+            int n = ZadaniaWykonane(i, dzien) + SparingiDzis(i, dzien);
+            int cel = BraxObozHarmonogram.LiczbaZadan(dzien) + CelSparingow(dzien);
+            forma[i] += n; zadania[i] += cel;
             if(zadania[i]>0)wyniki[(int)Proba.Plan*Limit+i]=100*forma[i]/zadania[i];
-            DodajWpis(new Wpis{dzien=dzien,zawodnik=i,proba=Proba.Plan,wartosc=mozliwe>0?100*n/mozliwe:0,symulacja=i!=zawodnik});
+            DodajWpis(new Wpis{dzien=dzien,zawodnik=i,proba=Proba.Plan,wartosc=100*n/cel,symulacja=false});
         }
         poprzedniDzien=dzien;
     }
+    public List<BraxObozHarmonogram.Para> PozostaleSparingi(int dzien)
+    {
+        var wynik = new List<BraxObozHarmonogram.Para>();
+        for (int r = 0; r < CelSparingow(dzien); r++)
+            foreach (var para in BraxObozHarmonogram.ParySparingu(dzien, r))
+                if (SparingiDzis(para.zawodnikA, dzien) <= r && SparingiDzis(para.zawodnikB, dzien) <= r) wynik.Add(para);
+        return wynik;
+    }
     public bool Sparing(int dzien,int wynik,int numer=-1,int rundyA=-1,int rundyB=-1)
     {
-        int n=SparingiDzis(zawodnik,dzien);
-        if(numer<0)numer=n;
-        if(dzien<1||dzien>5||wynik< -1||wynik>1||dzien<=poprzedniDzien||numer!=n||n>=CelSparingow(dzien)||
-            SparingiDzis(partner,dzien)!=n)return false;
-        ParySparingu(dzien,n,true,wynik,rundyA,rundyB);
+        if (numer < 0) numer = SparingiDzis(zawodnik, dzien);
+        return ZapiszSparing(zawodnik, partner, dzien, numer, wynik, rundyA, rundyB);
+    }
+    // One finished bout, one write. Never invent the other athletes' results.
+    public bool ZapiszSparing(int a, int b, int dzien, int numer, int wynik, int rundyA, int rundyB, bool symulacja = false)
+    {
+        if (a < 0 || b < 0 || a >= N || b >= N || a == b || dzien < 1 || dzien > 5 ||
+            numer < 0 || numer >= CelSparingow(dzien) || dzien <= poprzedniDzien || wynik < -1 || wynik > 1 ||
+            BraxObozHarmonogram.PartnerSparingu(a, dzien, numer) != b ||
+            SparingiDzis(a, dzien) != numer || SparingiDzis(b, dzien) != numer ||
+            symulacja && (a == zawodnik || b == zawodnik)) return false;
+        if (rundyA >= 0 || rundyB >= 0)
+        {
+            if (Math.Min(rundyA, rundyB) < 0 || Math.Max(rundyA, rundyB) > 2 || rundyA + rundyB > 3 ||
+                (rundyA == rundyB ? -1 : rundyA > rundyB ? 0 : 1) != wynik) return false;
+        }
+        int mask = 1 << (dzien - 1);
+        int[] rundy = numer == 0 ? sparingi : sparingiDrugie;
+        rundy[a] |= mask; rundy[b] |= mask;
+        int x = wynik < 0 ? 1 : wynik == 0 ? 3 : 0, y = wynik < 0 ? 1 : wynik == 1 ? 3 : 0;
+        wyniki[(int)Proba.Sparing * Limit + a] += x;
+        wyniki[(int)Proba.Sparing * Limit + b] += y;
+        DodajWpis(new Wpis { dzien = dzien, zawodnik = a, partner = b, proba = Proba.Sparing, runda = numer + 1,
+            wynik = wynik, wartosc = x, czas = y, rundyA = rundyA, rundyB = rundyB, symulacja = symulacja });
         return true;
     }
-    void ParySparingu(int dzien,int numer,bool gra,int wynik,int rundyA=-1,int rundyB=-1)
+    public int Grupa(int kto) => kto >= 0 && kto < N ? kto % 2 : -1;
+    public bool GrupyZakonczone
     {
-        int mask=1<<(dzien-1);
-        int[] rundy=numer==0?sparingi:sparingiDrugie;
-        if((rundy[zawodnik]&mask)!=0)return;
-        void Para(int a,int b,int rezultat)
+        get
         {
-            rundy[a]|=mask;rundy[b]|=mask;
-            wyniki[(int)Proba.Sparing*Limit+a]+=rezultat<0?1:rezultat==0?3:0;
-            wyniki[(int)Proba.Sparing*Limit+b]+=rezultat<0?1:rezultat==1?3:0;
-            bool symulacja=a!=zawodnik&&b!=zawodnik;
-            int x=symulacja?(rezultat<0?1:rezultat==0?2:Los(a,b,600+dzien+numer)%2):rundyA;
-            int y=symulacja?(rezultat<0?1:rezultat==1?2:Los(b,a,600+dzien+numer)%2):rundyB;
-            DodajWpis(new Wpis{dzien=dzien,zawodnik=a,partner=b,proba=Proba.Sparing,runda=numer+1,
-                wynik=rezultat,wartosc=rezultat<0?1:rezultat==0?3:0,czas=rezultat<0?1:rezultat==1?3:0,
-                rundyA=x,rundyB=y,symulacja=symulacja});
+            if (formatTurnieju != 2 || terminarzTurnieju == null || terminarzTurnieju.Count < 20) return false;
+            for (int i = 0; i < 20; i++) if (!terminarzTurnieju[i].rozegrany) return false;
+            return true;
         }
-        if(gra)Para(zawodnik,partner,wynik);
-        int lewy=-1;
-        for(int j=0;j<N;j++)
+    }
+    public bool TurniejZakonczony
+    {
+        get
         {
-            int i=(j+dzien+numer*3)%N;
-            if(i==zawodnik||(rundy[i]&mask)!=0)continue;
-            if(lewy<0){lewy=i;continue;}
-            int diff=Styl[lewy,1]-Styl[i,1]+Los(lewy,i,450+dzien+31*numer)-50;
-            Para(lewy,i,Math.Abs(diff)<4?-1:diff>0?0:1);
-            lewy=-1;
+            if (formatTurnieju == 1)
+            {
+                if (terminarzTurnieju == null || terminarzTurnieju.Count == 0) return rozegrane >= N - 1;
+                if (terminarzTurnieju.Count != N * (N - 1) / 2) return false;
+                foreach (var m in terminarzTurnieju) if (!m.rozegrany) return false;
+                return true;
+            }
+            if (!GrupyZakonczone || terminarzTurnieju.Count != 27 || miejscaTurnieju == null || miejscaTurnieju.Length != Limit) return false;
+            foreach (var m in terminarzTurnieju) if (!m.rozegrany) return false;
+            for (int i = 0; i < N; i++) if (miejscaTurnieju[i] < 1 || miejscaTurnieju[i] > N) return false;
+            return true;
         }
+    }
+    void DodajMecz(int a, int b, int dzien, int etap)
+    {
+        terminarzTurnieju.Add(new MeczTurnieju { id = terminarzTurnieju.Count, zawodnikA = a, zawodnikB = b, dzien = dzien, etap = etap });
+    }
+    public void PrzygotujTurniej()
+    {
+        if (formatTurnieju != 1 && formatTurnieju != 2 || formatTurnieju == 2 && N != 10) return;
+        if (terminarzTurnieju == null) terminarzTurnieju = new List<MeczTurnieju>();
+        if (miejscaTurnieju == null || miejscaTurnieju.Length != Limit) miejscaTurnieju = new int[Limit];
+        if (formatTurnieju == 1)
+        {
+            if (terminarzTurnieju.Count != 0) return;
+            for (int r = 0; r < N - 1; r++)
+                for (int j = 0; j < N / 2; j++)
+                {
+                    int a = j == 0 ? zawodnik : (zawodnik + 1 + (r + j) % (N - 1)) % N;
+                    int b = j == 0 ? (zawodnik + 1 + r) % N : (zawodnik + 1 + (r - j + N - 1) % (N - 1)) % N;
+                    int dzien = r < N / 2 ? 6 : 7;
+                    int etap = dzien == 6 ? (r < Math.Max(1, N / 2 - 2) ? 1 : 2) : (r < N / 2 + Math.Max(1, N - 1 - N / 2 - 2) ? 3 : 4);
+                    DodajMecz(a, b, dzien, etap);
+                    var mecz = terminarzTurnieju[terminarzTurnieju.Count - 1];
+                    // Migrate completed pairings without creating another result.
+                    mecz.rozegrany = mecze[a * Limit + b] != 0;
+                    if (historia != null) foreach (var w in historia)
+                        if (w.proba == Proba.Walki && (w.zawodnik == a && w.partner == b || w.zawodnik == b && w.partner == a))
+                        {
+                            bool odwrotnie = w.zawodnik != a;
+                            mecz.rundyA = odwrotnie ? w.rundyB : w.rundyA;
+                            mecz.rundyB = odwrotnie ? w.rundyA : w.rundyB;
+                            mecz.symulacja = w.symulacja; mecz.rozegrany = true; break;
+                        }
+                }
+            return;
+        }
+        if (terminarzTurnieju.Count == 0)
+        {
+            // Each five-person group is two edge-disjoint cycles: two bouts per
+            // athlete before lunch, two after lunch, every group pairing once.
+            for (int blok = 0; blok < 2; blok++)
+                for (int grupa = 0; grupa < 2; grupa++)
+                    for (int j = 0; j < 5; j++)
+                    {
+                        int a = (j * (blok + 1)) % 5, b = ((j + 1) * (blok + 1)) % 5;
+                        DodajMecz(a * 2 + grupa, b * 2 + grupa, 6, blok + 1);
+                    }
+        }
+        if (GrupyZakonczone && terminarzTurnieju.Count == 20)
+        {
+            var a = KolejnoscGrupy(0); var b = KolejnoscGrupy(1);
+            DodajMecz(a[0], b[1], 7, 3); // semifinal 1
+            DodajMecz(b[0], a[1], 7, 3); // semifinal 2
+            DodajMecz(a[4], b[4], 7, 3); // 9th / 10th
+            DodajMecz(a[3], b[3], 7, 3); // 7th / 8th
+            DodajMecz(a[2], b[2], 7, 4); // 5th / 6th
+        }
+        if (terminarzTurnieju.Count == 25 && terminarzTurnieju[20].rozegrany && terminarzTurnieju[21].rozegrany)
+        {
+            var a = terminarzTurnieju[20]; var b = terminarzTurnieju[21];
+            DodajMecz(Przegrany(a), Przegrany(b), 7, 4); // bronze
+            DodajMecz(Zwyciezca(a), Zwyciezca(b), 7, 4); // final
+        }
+    }
+    static int Zwyciezca(MeczTurnieju m) => m.rundyA > m.rundyB ? m.zawodnikA : m.zawodnikB;
+    static int Przegrany(MeczTurnieju m) => m.rundyA > m.rundyB ? m.zawodnikB : m.zawodnikA;
+    void WynikGrupy(int kto, out int punkty, out int roznica, out int zwyciestwa)
+    {
+        punkty = roznica = zwyciestwa = 0;
+        if (terminarzTurnieju == null) return;
+        foreach (var m in terminarzTurnieju)
+        {
+            if (m.dzien != 6 || !m.rozegrany || m.zawodnikA != kto && m.zawodnikB != kto) continue;
+            int x = m.zawodnikA == kto ? m.rundyA : m.rundyB, y = m.zawodnikA == kto ? m.rundyB : m.rundyA;
+            punkty += x > y ? 3 : x == y ? 1 : 0; roznica += x - y; if (x > y) zwyciestwa++;
+        }
+    }
+    int PorownajGrupe(int a, int b)
+    {
+        WynikGrupy(a, out int pa, out int ba, out int wa); WynikGrupy(b, out int pb, out int bb, out int wb);
+        int c = pb.CompareTo(pa); if (c != 0) return c;
+        c = bb.CompareTo(ba); if (c != 0) return c;
+        c = wb.CompareTo(wa); if (c != 0) return c;
+        // Final tie-break is the fixed roster seed, disclosed in the HUD. A
+        // deterministic total order cannot create tied playoff qualifications.
+        return a.CompareTo(b);
+    }
+    public int[] KolejnoscGrupy(int grupa)
+    {
+        if (grupa < 0 || grupa > 1 || N != 10) return new int[0];
+        var ids = new int[5]; for (int i = 0; i < 5; i++) ids[i] = i * 2 + grupa;
+        Array.Sort(ids, PorownajGrupe); return ids;
+    }
+    public int MiejsceWGrupie(int kto)
+    {
+        var ids = KolejnoscGrupy(Grupa(kto));
+        for (int i = 0; i < ids.Length; i++) if (ids[i] == kto) return i + 1;
+        return 0;
+    }
+    public bool BlokTurniejuZakonczony(int dzien, int blok)
+    {
+        PrzygotujTurniej();
+        int etap = dzien == 6 ? blok + 1 : dzien == 7 ? blok + 3 : -1;
+        bool jest = false;
+        foreach (var m in terminarzTurnieju) if (m.dzien == dzien && m.etap == etap)
+        { jest = true; if (!m.rozegrany) return false; }
+        return jest && (dzien != 7 || blok != 1 || TurniejZakonczony);
+    }
+    public List<MeczTurnieju> PozostaleWalki(int dzien)
+    {
+        PrzygotujTurniej();
+        var wynik = new List<MeczTurnieju>();
+        foreach (var m in terminarzTurnieju) if (m.dzien == dzien && !m.rozegrany) wynik.Add(m);
+        return wynik;
+    }
+    public MeczTurnieju NastepnyMeczGracza(int dzien)
+    {
+        PrzygotujTurniej();
+        foreach (var m in terminarzTurnieju)
+            if (m.dzien == dzien && !m.rozegrany && (m.zawodnikA == zawodnik || m.zawodnikB == zawodnik)) return m;
+        return null;
+    }
+    public bool ZapiszWalke(int id, int rundyA, int rundyB, bool symulacja = false)
+    {
+        PrzygotujTurniej();
+        if (id < 0 || id >= terminarzTurnieju.Count || Math.Min(rundyA, rundyB) < 0 ||
+            Math.Max(rundyA, rundyB) > 2 || rundyA + rundyB > 3) return false;
+        var m = terminarzTurnieju[id];
+        if (m.rozegrany || formatTurnieju == 2 && m.dzien == 7 && (rundyA == rundyB || !GrupyZakonczone) ||
+            symulacja && (m.zawodnikA == zawodnik || m.zawodnikB == zawodnik)) return false;
+        if (formatTurnieju == 1 && m.dzien == 7 && !DzisKoniec(6)) return false;
+        if (m.etap == 2 && !BlokTurniejuZakonczony(6, 0) || m.etap == 4 && !BlokTurniejuZakonczony(7, 0)) return false;
+        m.rundyA = rundyA; m.rundyB = rundyB; m.symulacja = symulacja; m.rozegrany = true;
+        ZapiszPare(m.zawodnikA, m.zawodnikB, rundyA, rundyB, m.dzien);
+        var wpis = historia[historia.Count - 1]; wpis.symulacja = symulacja; wpis.runda = id + 1;
+        if (m.zawodnikA == zawodnik || m.zawodnikB == zawodnik) rozegrane++;
+        int miejsce = formatTurnieju != 2 ? 0 : id == 22 ? 9 : id == 23 ? 7 : id == 24 ? 5 : id == 25 ? 3 : id == 26 ? 1 : 0;
+        if (miejsce > 0) { miejscaTurnieju[Zwyciezca(m)] = miejsce; miejscaTurnieju[Przegrany(m)] = miejsce + 1; }
+        PrzygotujTurniej();
+        return true;
     }
     void ZapiszPare(int a,int b,int x,int y,int dzien)
     {
@@ -365,25 +573,13 @@ public sealed class BraxLigaTabela
         DodajWpis(new Wpis{dzien=dzien,zawodnik=a,partner=b,proba=Proba.Walki,runda=rozegrane+1,
             wartosc=x,czas=y,rundyA=x,rundyB=y,wynik=s==0?-1:s>0?0:1,symulacja=a!=zawodnik&&b!=zawodnik});
     }
-    // Circle schedule. One real bout and N/2 - 1 simulated bouts per round.
-    // NPC results are committed only when the player's match was completed.
-    public bool Runda(int dzien,int przeciwnik,int a,int b)
+    // Compatibility entry point: one measured player bout, never a batch of
+    // manufactured NPC results. Legacy fixtures are migrated above.
+    public bool Runda(int dzien, int przeciwnik, int a, int b)
     {
-        if(dzien<6||dzien>7||DzisKoniec(dzien)||przeciwnik!=Nastepny||mecze[zawodnik*Limit+przeciwnik]!=0||
-           Math.Min(a,b)<0||Math.Max(a,b)>2||a+b>3)return false;
-        ZapiszPare(zawodnik,przeciwnik,a,b,dzien);
-        for(int j=1;j<N/2;j++)
-        {
-            int l=(zawodnik+1+(rozegrane+j)%(N-1))%N;
-            int r=(zawodnik+1+(rozegrane-j+N-1)%(N-1))%N;
-            int x=0,y=0;
-            for(int q=0;q<3&&x<2&&y<2;q++)
-            {
-                int roznica=Styl[l,q]-Styl[r,q]+forma[l]-forma[r]+Los(l,r,q)-50;
-                if(roznica>3)x++;else if(roznica< -3)y++;
-            }
-            ZapiszPare(l,r,x,y,dzien);
-        }
-        rozegrane++;return true;
+        foreach (var m in PozostaleWalki(dzien))
+            if (m.zawodnikA == zawodnik && m.zawodnikB == przeciwnik) return ZapiszWalke(m.id, a, b);
+            else if (m.zawodnikB == zawodnik && m.zawodnikA == przeciwnik) return ZapiszWalke(m.id, b, a);
+        return false;
     }
 }

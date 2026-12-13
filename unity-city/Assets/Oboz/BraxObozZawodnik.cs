@@ -13,6 +13,9 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public FighterPosePlayer poza;       // szkielet z prefabu Areny (dziecko ramki)
 
     public bool Gotowy { get; private set; }
+    // The camp schedule samples the visible native rig while walking to the
+    // briefing, resting in a cabin or sitting with the group.
+    public bool ProwadzonyPrzezLige { get; set; }
     public const string UnikLewy="OBOZ_UNIK_LEWY", UnikPrawy="OBOZ_UNIK_PRAWY";
     public AnimationClip unikLewy,unikPrawy;
     public bool MaOsobneUniki => unikLewy && unikPrawy;
@@ -112,7 +115,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     public bool BezPrzesuniecia { get; set; }
     public bool NaBiezni { get; set; }
     public bool NaStanowisku { get; set; }
-    public bool Przejete => WRingu || NaLinie || NaBiezni || NaStanowisku;
+    public bool Przejete => ProwadzonyPrzezLige || WRingu || NaLinie || NaBiezni || NaStanowisku;
     public void KrokDoLiny(float predkoscSwiata, float dt)
     {
         if (Gotowy && NaLinie) PlayRawLocomotion(predkoscSwiata / K, dt);
@@ -375,6 +378,16 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
         bufor=null;zablokowany=false;campPadStrike=null;Garda=false;campBagSegmentEnd=-1f;
         filteredSpeed=0f;Predkosc=0f;akcja=null;rawAction=null;PlayRawLocomotion(0f,0f);
     }
+    // Call once on entering a peaceful group activity. New hits after this
+    // reset still activate the ordinary reaction and the eight-second guard.
+    public void PrzywrocSpoczynek()
+    {
+        guardLeft=0f;Garda=false;bufor=null;zablokowany=false;
+        campPadStrike=null;campBagSegmentEnd=-1f;GranicaPozy=-1;
+        filteredSpeed=0f;Predkosc=0f;akcja=null;rawAction=null;
+        if(Gotowy && !Przejete)PlayRawLocomotion(0f,0f);
+    }
+    public bool OtrzymajCios(bool wGlowe=true)=>Reakcja(wGlowe?"HitToHead":"HitToBody");
     public void PozaRecznie(string id,double seconds)
     {
         if(!Gotowy||!Has(id))return;
@@ -423,7 +436,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     public bool Reakcja(string name)
     {
-        if (!Gotowy || WRingu) return false;
+        if (!Gotowy || WRingu || ProwadzonyPrzezLige) return false;
         string id = name == "HitToBody" ? "HIT_R1_BODY" : "HIT_R1_HEAD";
         if (!Has(id)) id = Has("HIT_BODY") ? "HIT_BODY" : null;
         if (id == null) return false;
@@ -450,7 +463,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
     }
     public void Ruch(float predkosc,bool naZiemi,float dt)
     {
-        if(!Gotowy||WRingu||NaLinie)return;
+        if(!Gotowy||WRingu||NaLinie||ProwadzonyPrzezLige)return;
         if(!zablokowany && campPadStrike==null)
         {
             guardLeft=Mathf.Max(0f,guardLeft-dt);
@@ -503,6 +516,7 @@ public sealed class BraxObozZawodnik : MonoBehaviour, BraxGymPlayer.IRuchy
 
     void LateUpdate()
     {
+        if(ProwadzonyPrzezLige)return;
         if(gracz&&gracz.BlokadaObozu){Garda=false;return;}
         if (NaStanowisku) return;
         if (!Gotowy || WRingu || NaLinie || NaBiezni || BezPrzesuniecia || !Application.isEditor && Application.isMobilePlatform) return;

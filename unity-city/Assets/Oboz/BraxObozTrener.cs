@@ -1,39 +1,11 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// OBÓZ — TRENER (właściciel 2.12.2026, 01:08: „on mówi: Brax, Nyxa na sparing, na worki, na tarcze i to musimy
-/// wykonywać, on sprawdza co robimy, poprawia nas, sędzi”; 01:43: „żebyśmy mogli zrobić test na Nyxa, Brax i trener”).
-///
-/// PIERWSZY TEST DZIAŁANIA — trener stoi na swoim miejscu przy starcie (nie chodzi: nie ma jeszcze sprawdzonych tras,
-/// a postać nie może przechodzić przez przedmioty) i prowadzi trening po kolei:
-///  1. WYDAJE POLECENIE, gdy Brax podejdzie: WORKI → TARCZE → SPARING → od nowa. Mówi (napis), potem wskazuje stanowisko.
-///  2. SPRAWDZA z prawdziwych zdarzeń gry, nie z zegara:
-///     • WORKI   — trafienia gracza w worek (BraxWorek.TrafionyPrzezGracza): 20 trafień, w tym 4 kopnięcia,
-///     • TARCZE  — minigra TARCZE z Nyxą (BraxMinigra.Rozpoczeta / Cios / Zakonczona): wynik = celność,
-///     • SPARING — walka z Nyxą w ringu (BraxObozWalka.Koniec), każdy ring i arena poza finałem turnieju.
-///  3. POPRAWIA: inne ćwiczenie niż kazał („NIE TO ĆWICZENIE, BRAX!”), 30 s bez żadnego ruchu w zadaniu („RUSZ SIĘ”), brak kopnięć
-///     na workach, przerwane tarcze.
-///  4. OCENIA 1–6: start od 6; −1 za każde złe stanowisko, −1 za każde ponaglenie, do tego czas (worki), celność
-///     (tarcze) albo wynik (sparing). Ocena 1–2 = to samo ćwiczenie jeszcze raz; od 3 w górę — następne.
-///
-/// Animacje: 8 klipów z paczki właściciela (Idle, Talk, Talk2, Point, Point2, Shout, Wave, Wave2), nałożone potokiem
-/// obozu z rozstawem ramion — w pomiarze na siatce ręce nie wchodzą w ciało (unity-tools/oboz/animacje/).
-///
-/// 2.12.2026, 04:14–04:48 (właściciel): „trener jako sędzia na sparingu”, „trenerowi masz charakter dać trenera, ma wołać
-/// zawodników, my musimy przybiegać, wykonywać polecenia, tam gdzie mówi mamy iść”:
-///  5. CHARAKTER: twardy, ale sprawiedliwy — woła na zbiórkę, dopinguje w trakcie (co 5 trafień na workach, czyste ciosy na
-///     tarczach), wytyka błędy, chwali krótko; kwestie losowane z kilku wariantów, żeby nie powtarzał się co chwilę.
-///  6. ZAWODNICY: Nyxa przybiega na zbiórkę i biegnie tam, gdzie trener każe (worki — trening w cieniu obok, tarcze — mata,
-///     sparing — ring); Brax i Nyxa odpowiadają (napis pod trenerem + ruch ust z mimiki na geometrii).
-///  7. SĘDZIA: na starcie każdej walki z Nyxą trener staje w ringu za linią walki (lokalne +Z ringu, poza zasięgiem ciosów),
-///     patrzy na parę, daje „BOKS!”, podpowiada w trakcie, na końcu ogłasza zwycięzcę; potem wraca na swoje miejsce, gdy
-///     gracz nie patrzy. Nie chodzi (brak sprawdzonych klipów chodu) — przestawia się tylko poza kadrem albo na starcie walki.
-/// NIEZWERYFIKOWANE: wygląd i ruch w Unity i na telefonie — ten kod nie był jeszcze uruchomiony w grze.
-/// 13.12.2026: w Lidze cały dzień prowadzi wspólny plan. Poranna odprawa obejmuje wszystkich uczestników,
-/// a grupa rozchodzi się dopiero po ostatniej odpowiedzi. Dawna pętla trzech ćwiczeń pozostaje tylko dla scen bez Ligi.
-/// </summary>
-public sealed class BraxObozTrener : MonoBehaviour
+// The League day is directed by BraxObozTrenerDzien: wake-up, real movement,
+// meals, assignments, observable bouts, the board and the night campfire.
+// This partial retains recorded dialogue, grading and the standalone demo.
+// Source validation is separate from the required Unity visual acceptance.
+public sealed partial class BraxObozTrener : MonoBehaviour
 {
     public const float K = 1.294f;
     public enum Zadanie { Worki, Tarcze, Sparing }
@@ -99,7 +71,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         BraxObozWalka.Koniec -= WalkaKoniec;
         BraxObozWalka.Startuje -= WalkaStart;
         if (rozmowy) rozmowy.Przerwij();
-        PrzerwijStareGlosy();
+        ZwolnijDzien();PrzerwijStareGlosy();
     }
     void Start()
     {
@@ -189,7 +161,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         if (BraxObozPrzyciski.Wczytuje) return false;
         if (brax && !brax.Gotowy) return false;
         if (nyxa && !nyxa.Gotowa && Time.timeSinceLevelLoad < BraxObozPrzyciski.NyxaMaksCzekania) return false;
-        if (!zawodnicyByli) { zawodnicyByli = true; Zbiorka(); stanDo = Mathf.Max(stanDo, Time.time + 1.5f); BraxPrzodemDoZbiorki(); }   // chwila na rozejrzenie się
+        if (!zawodnicyByli) { zawodnicyByli = true; if(TrybLigi)return true; Zbiorka(); stanDo = Mathf.Max(stanDo, Time.time + 1.5f); BraxPrzodemDoZbiorki(); }   // chwila na rozejrzenie się
         return true;
     }
 
@@ -241,7 +213,7 @@ public sealed class BraxObozTrener : MonoBehaviour
             if (Time.time < mowaDo || Time.time - ostatnieUpomnienie < 4f) return;
             if (!zgodny)
             {
-                ostatnieUpomnienie = Time.time;
+                ostatnieUpomnienie = Time.time;ZaplanujUpomnienie(BraxObozPlan.Liga.zawodnik);
                 Powiedz("TRENER: " + Los("SŁUCHAJ, CO WOŁAM!", "NIE TO! SKUP SIĘ!", "WOŁAM JEDNO, BIJESZ DRUGIE!"), 2.2f, "Shout");
             }
             else if (++doping % 4 == 0) Powiedz("TRENER: " + Los(BraxObozKwestie.DopingTarczeDobrze), 2f, "Talk");
@@ -309,6 +281,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         if (Time.time - ostatnieUpomnienie < 6f) return;
         ostatnieUpomnienie = Time.time; bledy++;
         Powiedz("TRENER: " + tekst, 4f, "Shout");
+        if(TrybLigi)ZaplanujUpomnienie(BraxObozPlan.Liga.zawodnik);
         Debug.Log("BRAXHORN_OBOZ_TRENER poprawia: " + tekst);
     }
 
@@ -319,6 +292,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         SynchronizujPauze();
         if (pauza) return;
         if (!gracz || !gracz.ready || BraxEkranStartowy.Czeka || !ZawodnicyGotowi()) return;
+        if(TrybLigi){ProwadzDzien(Mathf.Min(Time.deltaTime,.05f));return;}
         if((dzienZbiorki!=BraxObozPlan.Dzien||obozZbiorki!=BraxObozPlan.Oboz)&&!BraxObozWalka.Trwa)
         {
             if (rozmowy) rozmowy.Przerwij();
@@ -406,7 +380,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         if (rozmowy && rozmowy.Trwa) { GestRozmowy(dt); return; }
         odprawaLigi = false; planLigi = true;
         walka.liga.ZakonczZbiorke();
-        walka.liga.RozdzielGrupe();
+        if(!walka.liga.ScenaDnia)walka.liga.RozdzielGrupe();
         StanTeraz = Stan.Pilnuje;
         start = ostatniRuch = ostatnieWolanie = Time.time;
         Polecen += BraxObozPlan.Liga.N;
@@ -502,6 +476,9 @@ public sealed class BraxObozTrener : MonoBehaviour
         mowaDo += d; odpowiedzDo += d; odpowiedzPo += d; stanDo += d; sedziaNastepne += d;
         ostatniRuch += d; ostatnieWolanie += d; ostatnieUpomnienie += d; start += d;
         powtorZbiorkiPo += d; werdyktDo += d;
+        ponowienieDnia += d; przypomnienieDnia += d; trasaTreneraPo += d;
+        obchodPo += d; zaczepkaPo += d; upomnieniePo += d;
+        if (ciosTreneraOd >= 0f) ciosTreneraOd += d;
         if (klipDo < float.MaxValue) klipDo += d;
         if (ocenaOd >= 0f) ocenaOd += d;
         for (int i = 0; i < kwestie.Count; i++) { var k = kwestie[i]; k.kiedy += d; kwestie[i] = k; }
@@ -718,7 +695,7 @@ public sealed class BraxObozTrener : MonoBehaviour
             walczacyRywal = BraxObozPlan.Liga.partner;
         }
         sedzia = true; wrocDoDomu = false; ringSedziego = m;
-        transform.position = MiejsceSedziego(m);
+        if(!TrybLigi)transform.position = MiejsceSedziego(m);
         var naPare = m.transform.position - transform.position; naPare.y = 0f;
         if (naPare.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(naPare);
         Powiedz("SĘDZIA: " + (r == BraxObozWalka.Rodzaj.Turniej ? "WALKA TURNIEJOWA! " : r == BraxObozWalka.Rodzaj.Sparing ? "SPARING! " : "TRENING! ") +
@@ -802,13 +779,7 @@ public sealed class BraxObozTrener : MonoBehaviour
     {
         if (TrybLigi)
         {
-            if (odprawaLigi) return "DZIEŃ " + BraxObozPlan.Dzien + " · " + BraxObozPlan.NazwaDnia;
-            if (BraxObozPlan.WerdyktyCzekaja) return "PRZED TURNIEJEM · SPRAWDŹ TABLICĘ WYNIKÓW I POTWIERDŹ WERDYKTY PO PIĘCIU DNIACH PRÓB";
-            if (BraxObozPlan.DzienTurniejowy) return BraxObozPlan.NastepnaWalka;
-            if (!BraxObozPlan.ZadaniaDniaWykonane) return "DZIEŃ " + BraxObozPlan.Dzien + " · " + walka.liga.Przydzial(BraxObozPlan.Liga.zawodnik);
-            return BraxObozPlan.SparingiDzis < BraxObozPlan.WymaganeSparingi
-                ? "ZADANIA WYKONANE · SPARINGI " + BraxObozPlan.SparingiDzis + "/" + BraxObozPlan.WymaganeSparingi + " · RING CZEKA"
-                : "PLAN DNIA WYKONANY · ODPOCZYNEK I SEN W DOMKU";
+            return (poraDnia?poraDnia.Zegar+" · ":"")+BraxObozPlan.EtapDnia;
         }
         if (StanTeraz != Stan.Pilnuje) return "";
         string t = "ZADANIE TRENERA: " + Nazwy[(int)ZadanieTeraz];

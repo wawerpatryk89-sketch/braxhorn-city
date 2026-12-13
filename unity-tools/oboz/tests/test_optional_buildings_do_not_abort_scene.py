@@ -9,8 +9,11 @@ class OptionalBuilderContract(unittest.TestCase):
         self.assertIn("static void Optional(string label,Action action)",E)
         self.assertIn("Object.DestroyImmediate(child.gameObject)",E)
         self.assertIn("BraxBuildQuality.Warn(",E)
-        for item in ('Domek 1','Domek 2','Domek 3','Domek 4',
-            'Ring 1','las i murawa','oryginalne murale'):
+        # Every cabin from the shared five-building layout is its own optional
+        # section, so one missing owner model cannot remove the whole village.
+        self.assertIn('i<BraxObozCampusLayout.Domki.Length',E)
+        self.assertIn('Optional(d.nazwa,()=>Cabin(d.nazwa,d.x,d.z,d.yaw,cabinId));',E)
+        for item in ('Ring 1','las i murawa','oryginalne murale'):
             self.assertIn('Optional("'+item+'"',E)
         self.assertIn("Terrain(); // grunt jest kluczowy",E)
         self.assertRegex(E,r'if\s*\(\s*!\s*EditorSceneManager\.SaveScene\(scene,\s*ScenePath\)\s*\)')

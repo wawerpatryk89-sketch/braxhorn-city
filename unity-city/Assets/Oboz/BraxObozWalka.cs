@@ -43,6 +43,9 @@ public sealed class BraxObozWalka : MonoBehaviour
     BraxPojedynek3D duel;
     readonly Duel.Direction taps=new Duel.Direction();
     float aiDelay, guardTime;
+    readonly BraxObozAiWalki.Pamiec charakterAi = new BraxObozAiWalki.Pamiec();
+    bool PotrzebnaDogrywka => rodzaj == Rodzaj.Turniej && dzienMeczu == 7 && BraxObozPlan.Liga.formatTurnieju == 2 && playerWins == opponentWins;
+    bool KoniecMeczu => (playerWins >= 2 || opponentWins >= 2 || round >= 3) && !PotrzebnaDogrywka;
     bool sawAttack, lowGuard;
     int choice;
     public int EnergiaCombo=>duel==null?0:duel[0].Energy;
@@ -105,20 +108,28 @@ public sealed class BraxObozWalka : MonoBehaviour
     public string Napis(BraxObozMiejsceWalki m)
     {
         if (!m) return "";
+        if (liga && liga.MiejsceZajetePrzezNpc(m)) return "WALKA ZAWODNIKÓW · MOŻESZ OGLĄDAĆ PRZY RINGU";
+        if (BraxObozPlan.DzienTurniejowy && m.turniejowa && liga && !liga.KolejGracza(m)) return "TURNIEJ · OCZEKIWANIE NA SWOJĄ WALKĘ";
         if(BraxObozPlan.MoznaSparowac&&liga&&!liga.GotowiDoSparingu)return liga.StatusGotowosciDoSparingu;
         switch (RodzajDla(m))
         {
             case Rodzaj.Turniej: return BraxObozPlan.NastepnaWalka;
-            case Rodzaj.Sparing: return "SPARING · "+BraxObozPlan.Rywal+" · " + m.nazwa;
+            case Rodzaj.Sparing: return "SPARING · " + (BraxObozPlan.NastepnySparing >= 0 ? BraxObozPlan.Liga.Imie(BraxObozPlan.NastepnySparing) : BraxObozPlan.Rywal) + " · " + m.nazwa;
             default: return "TRENING · "+BraxObozPlan.Rywal+" · " + m.nazwa;
         }
     }
 
     public bool Rozpocznij(BraxObozMiejsceWalki m, Rodzaj r)
     {
+        if (liga && liga.MiejsceZajetePrzezNpc(m)) { BraxSport.Pokaz("TRWA WALKA · OGLĄDAJ ZZA KRAWĘDZI RINGU", 3f); return true; }
         if (Aktywna || !m || !gracz || !gracz.view || !brax || !nyxa || brax.Przejete || BraxMinigra.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxObozBieznia.Trwa) return false;
         if (!brax.Gotowy || !nyxa.Gotowa) { BraxSport.Pokaz("WCZYTYWANIE PARY", 2.5f); return true; }
         if(liga&&liga.ZbiorkaTrwa)return false;
+        if (r == Rodzaj.Turniej && liga && !liga.KolejGracza(m))
+        { BraxSport.Pokaz("NAJPIERW BIEŻĄCY BLOK DNIA I WCZEŚNIEJSZE PARY TURNIEJU", 3f); return true; }
+        if (r == Rodzaj.Sparing && liga && !liga.UstawSparing())
+        { BraxSport.Pokaz("CZEKAMY NA ZAPLANOWANEGO RYWALA I ZAKOŃCZENIE ZADAŃ", 3f); return true; }
+        if (liga) liga.PrzygotujPartneraDoInterakcji();
         if(r==Rodzaj.Sparing&&!BraxObozPlan.MoznaSparowac)
         {BraxSport.Pokaz(BraxObozPlan.DzienTurniejowy?"DZIŚ TURNIEJ NA ARENIE":"NAJPIERW ZADANIA DNIA · TECHNIKĘ ĆWICZ W TRYBIE TRENING",4f);return true;}
         if(r==Rodzaj.Sparing&&liga&&!liga.GotowiDoSparingu)
@@ -159,12 +170,14 @@ public sealed class BraxObozWalka : MonoBehaviour
     bool NowyMecz()
     {
         dzienMeczu=BraxObozPlan.Dzien;numerSparingu=BraxObozPlan.SparingiDzis;
-        sparingPunktowany=rodzaj==Rodzaj.Sparing&&BraxObozPlan.MoznaSparowac&&numerSparingu<BraxObozPlan.WymaganeSparingi;
-        matchActive=true; wynik=""; round=1; playerWins=opponentWins=0; winner=-1;
+        sparingPunktowany=rodzaj==Rodzaj.Sparing&&BraxObozPlan.MoznaSparowac&&numerSparingu<BraxObozPlan.WymaganeSparingi&&BraxObozPlan.Liga.partner==BraxObozPlan.NastepnySparing;
+        matchActive=true; wynik=""; round=1; playerWins=opponentWins=0; winner=-1; duel=null;
         return ResetRound();
     }
     bool ZmienTryb(bool trening)
     {
+        if (trening && BraxObozPlan.Liga.partner != BraxObozPlan.NastepnySparing)
+        { Status("ZAPLANOWANO INNEGO RYWALA · WYJDŹ I PRZEJDŹ DO WŁAŚCIWEJ PARY", 3f); return false; }
         if(trening&&!BraxObozPlan.MoznaSparowac)
         {Status(BraxObozPlan.DzienTurniejowy?"DZIŚ TURNIEJ":"SPARING PO WYKONANIU ZADAŃ DNIA",3f);return false;}
         if(trening&&liga&&!liga.GotowiDoSparingu){Status(liga.StatusGotowosciDoSparingu,4f);return false;}
@@ -174,6 +187,8 @@ public sealed class BraxObozWalka : MonoBehaviour
     }
     bool PowtorzMecz()
     {
+        if (rodzaj == Rodzaj.Sparing && BraxObozPlan.NastepnySparing >= 0 && BraxObozPlan.Liga.partner != BraxObozPlan.NastepnySparing)
+        { Status("KOLEJNY SPARING MA INNEGO RYWALA · WYJDŹ Z RINGU", 3f); return false; }
         if(!BraxStatystyki.MaEnergie()){Status("ZA MAŁO ENERGII · ODPOCZNIJ W DOMKU",2.5f);return false;}
         var typ=rodzaj==Rodzaj.Sparing?BraxObozInstrukcja.Typ.Sparing:BraxObozInstrukcja.Typ.Techniki;
         if(BraxObozInstrukcja.Przed(this,gracz,typ,PowtorzMecz))return true;
@@ -183,28 +198,35 @@ public sealed class BraxObozWalka : MonoBehaviour
     {
         remaining=90f;countdown=3f;roundBreak=0f;
         fightAxis=ramka.right;kamGotowa=false;
-        taps.Reset(); aiDelay=guardTime=0f; sawAttack=lowGuard=false; choice=0;
+        taps.Reset(); charakterAi.Reset(); aiDelay=guardTime=0f; sawAttack=lowGuard=false; choice=0;
         for(int i=0;i<2;i++)
         {
             aktor[i].localPosition=new Vector3(i==0?-.85f:.85f,0f,0f);
             aktor[i].localRotation=Quaternion.Euler(0f,i==0?90f:-90f,0f);
         }
+        bool readyA=duel!=null&&duel.CombatStarted(0),readyB=duel!=null&&duel.CombatStarted(1);
         duel=new BraxPojedynek3D(K,rodzaj==Rodzaj.Trening,MoveMetres,Impact,
-            -graniceLin[0]+BodyRadius,graniceLin[1]-BodyRadius);
+            -graniceLin[0]+BodyRadius,graniceLin[1]-BodyRadius,true,ZaczalCios);
         float initial=rodzaj==Rodzaj.Turniej?BraxObozPlan.ZdrowieNaTurniej:100f;
         var a=liga&&liga.enabled?liga.Dane(0):brax.postac;
         var b=liga&&liga.enabled?liga.Dane(1):nyxa.postac;
-        if(!duel.Begin(a,poza[0].transform,b,poza[1].transform,initial))
+        if(!duel.Begin(a,poza[0].transform,b,poza[1].transform,initial,readyA,readyB))
         {
             Debug.LogError("BRAX_CAMP_FIGHT missing rig or animation");
             Zakoncz();BraxSport.Pokaz("BRAK ANIMACJI LUB KOŚCI ZAWODNIKA",3f);return false;
         }
-        Status("RUNDA "+round,2f);
+        Status(round > 3 ? "DOGRYWKA · RUNDA " + round : "RUNDA " + round, 2f);
         return true;
     }
 
+    void ZaczalCios(int side)
+    {
+        if(liga)liga.RuchSceny(side==0?BraxObozPlan.Liga.zawodnik:przeciwnik)?.ZadanyCios();
+    }
     void Impact(int side,Duel.Zone zone,bool blocked)
     {
+        ZaczalCios(side);
+        if(liga&&!blocked)liga.RuchSceny(side==0?przeciwnik:BraxObozPlan.Liga.zawodnik)?.OtrzymajCios(zone==Duel.Zone.Head,false);
         if(blocked)
         {
             dzwiek.PlayOneShot(blok,.6f);Status("BLOK",.55f);
@@ -371,6 +393,8 @@ public sealed class BraxObozWalka : MonoBehaviour
         var f=duel[1];
         if(!f.Free||duel.InPair||duel.TakingExitStep(1))return;
         var mode=rodzaj==Rodzaj.Trening?Tryby[tryb]:CampTraining.Spar;
+        if (mode == CampTraining.Spar)
+        { BraxObozAiWalki.Krok(duel, 1, przeciwnik, charakterAi, dt, rodzaj == Rodzaj.Turniej); return; }
         bool active=duel[0].Attack!=null;
         aiDelay=Mathf.Max(0f,aiDelay-dt);guardTime=Mathf.Max(0f,guardTime-dt);
         if(mode==CampTraining.Spar && active && !sawAttack)
@@ -411,7 +435,7 @@ public sealed class BraxObozWalka : MonoBehaviour
             duel.ShowResult(dt);roundBreak-=dt;
             if(roundBreak<=0f)
             {
-                if(playerWins>=2||opponentWins>=2||round>=3)Wynik();
+                if(KoniecMeczu)Wynik();
                 else {round++;ResetRound();}
             }
             return;
@@ -437,7 +461,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         int won=duel[0].Hp==duel[1].Hp?-1:duel[0].Hp>duel[1].Hp?0:1;
         if(won==0)playerWins++;
         else if(won==1)opponentWins++;
-        bool last=playerWins>=2||opponentWins>=2||round>=3;
+        bool last=KoniecMeczu;
         if(last)winner=playerWins==opponentWins?-1:playerWins>opponentWins?0:1;
         roundBreak=duel.EndRound(last?winner:won,last);
         Status(duel.Knockout?"KO":"KONIEC RUNDY",2f);
@@ -620,7 +644,7 @@ public sealed class BraxObozWalka : MonoBehaviour
             Rect center=new Rect(l.xMax+s*.015f,top,p.x-l.xMax-s*.03f,s*.119f);
             BraxGui.Zaokraglony(center,s*.023f,ink);
             string mode=rodzaj==Rodzaj.Trening?"TRENING":rodzaj==Rodzaj.Sparing&&!sparingPunktowany?
-                "TOW. "+round+"/3":"RUNDA "+round+"/3";
+                "TOW. "+round+"/3":round > 3 ? "DOGRYWKA " + (round - 3) : "RUNDA "+round+"/3";
             BraxGui.Napis(new Rect(center.x,top,center.width,s*.037f),mode,maly,BraxGui.Biel);
             string clock=rodzaj==Rodzaj.Trening?"∞":Mathf.CeilToInt(remaining).ToString();
             BraxGui.Napis(new Rect(center.x,top+s*.031f,center.width,s*.052f),clock,BraxGui.Styl(Mathf.RoundToInt(s*.045f),true,TextAnchor.MiddleCenter),BraxGui.Akcent);

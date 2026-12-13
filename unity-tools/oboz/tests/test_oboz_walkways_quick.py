@@ -89,14 +89,17 @@ class QuickCampWalkways(unittest.TestCase):
 
     def test_ramps_start_on_network_and_end_at_real_floor(self):
         entries=authored_approaches()
-        self.assertEqual(len(entries),10,"Four cabins and six other entrances")
+        self.assertEqual(len(entries),11,"Five cabins and six other entrances")
+        self.assertEqual({row[0] for row in entries if row[0].startswith("Domek ")},
+                         {f"Domek {i}" for i in range(1,6)})
         for name,ax,az,bx,bz,width,height in entries:
             ax,az,bx,bz,width,height=map(float,(ax,az,bx,bz,width,height))
             self.assertTrue(any(p[0]<=ax<=p[2] and p[1]<=az<=p[3] for p in self.paths),name)
             length=math.hypot(bx-ax,bz-az)
             self.assertGreaterEqual(width,.9,name)
             self.assertLess((height-.016)/length,.12,name+" has a steep threshold")
-        expected={"Stołówka":(-40,-74.5,.16),"Sauna":(-47,-88,.16),
+        expected={"Domek 5":(-48.15,-53,.13),
+                  "Stołówka":(-40,-74.5,.16),"Sauna":(-47,-88,.16),
                   "Punkt medyczny":(-25,-88,.16),"Magazyn":(-25,-70,.16),
                   "WC / ŁAŹNIA":(-66,-47,.24)}
         for name,ax,az,bx,bz,width,height in entries:

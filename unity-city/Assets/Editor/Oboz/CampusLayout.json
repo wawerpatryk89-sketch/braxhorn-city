@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "clearances": [
+    {"id": "cabin-5-and-porch", "x": -42.8, "z": -53, "width": 12.5, "depth": 9},
+    {"id": "cabin-5-approach", "x": -50.25, "z": -51, "width": 2.5, "depth": 20},
     {"id": "tarcze-piec-par", "x": 16, "z": -54, "width": 28, "depth": 17},
     {
       "id": "pavilion",
@@ -130,6 +132,7 @@
     }
   ],
   "lawnClearances": [
+    {"id": "cabin-5", "x": -42.8, "z": -53, "width": 12.5, "depth": 9},
     {
       "id": "cabin-1",
       "x": -60,

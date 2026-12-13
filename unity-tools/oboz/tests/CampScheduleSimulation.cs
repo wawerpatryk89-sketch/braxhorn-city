@@ -1,0 +1,252 @@
+// Behavior checks for the actual persisted plan and tournament classes.
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Text.Json;
+using P = BraxLigaTabela.Proba;
+using Plan = BraxObozPlan;
+using Meal = BraxObozPlan.Posilek;
+namespace UnityEngine
+{
+    static class Mathf
+    {
+        public static float Clamp01(float n)=>Math.Clamp(n,0,1);
+        public static int FloorToInt(float n)=>(int)Math.Floor(n);
+        public static float Round(float n)=>MathF.Round(n);
+        public static int RoundToInt(float n)=>(int)Round(n);
+        public static float Min(float a,float b)=>Math.Min(a,b);
+        public static int Min(int a,int b)=>Math.Min(a,b);
+    }
+    static class Debug {public static void LogWarning(string text)=>throw new Exception(text);}
+    static class JsonUtility
+    {
+        static JsonSerializerOptions options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
+        public static T FromJson<T>(string json)=>JsonSerializer.Deserialize<T>(json,options);
+        public static string ToJson(object o)=>JsonSerializer.Serialize(o,options);
+    }
+    static class PlayerPrefs
+    {
+        public static readonly Dictionary<string,string> records=new Dictionary<string,string>();
+        public static string record {get=>GetString(Plan.Klucz,"");set=>SetString(Plan.Klucz,value);}
+        public static string GetString(string key,string fallback)=>records.TryGetValue(key,out var value)?value:fallback;
+        public static void SetString(string key,string raw)=>records[key]=raw;
+        public static void Save(){}
+    }
+}
+static class BraxSport {public static void Pokaz(string t,float s){}}
+static class BraxStatystyki
+{
+    public enum Stat {Kondycja,Technika,Odpornosc,Sila}
+    public static void Dodaj(Stat s,float a){}
+    public static float Wartosc(Stat s)=>50;
+}
+static class CampScheduleSimulation
+{
+    static int checks;
+    static void Check(bool ok, string why) { checks++; if (!ok) throw new Exception(why); }
+    static void Reload() => typeof(Plan).GetField("d", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, null);
+    static void New(int player = 0)
+    {
+        UnityEngine.PlayerPrefs.records.Clear(); Reload();
+        var tabela = Plan.Liga; tabela.zawodnik = player; tabela.partner = (player + 1) % 10;
+    }
+    static void Calendar()
+    {
+        var allowed = new HashSet<P> { P.Kettle, P.Porecze, P.Brzuszki, P.Rower, P.Fale, P.Stopien, P.Rozgrzewka };
+        for (int who = 0; who < 10; who++)
+        {
+            var opponents = new List<int>();
+            for (int day = 1; day <= 5; day++)
+            {
+                var tasks = BraxObozHarmonogram.Zadania(who, day);
+                Check(tasks.Length == 5 && tasks.Distinct().Count() == 5 && tasks[0] == P.Petla, "five distinct tasks with a daily lap");
+                Check(tasks.Skip(1).All(allowed.Contains), "every rotating task has a physical NPC controller");
+                if (day > 1) Check(!tasks.Skip(1).OrderBy(x => x).SequenceEqual(BraxObozHarmonogram.Zadania(who, day - 1).Skip(1).OrderBy(x => x)), "daily task rotation");
+                int a = BraxObozHarmonogram.PartnerSparingu(who, day, 0), b = BraxObozHarmonogram.PartnerSparingu(who, day, 1);
+                Check(a != who && b != who && a != b, "two different daily opponents");
+                Check(BraxObozHarmonogram.PartnerSparingu(a, day, 0) == who && BraxObozHarmonogram.PartnerSparingu(b, day, 1) == who, "symmetric pairing");
+                opponents.Add(a); opponents.Add(b);
+            }
+            Check(opponents.Count == 10 && opponents.Distinct().Count() == 9 && opponents.GroupBy(x => x).Count(g => g.Count() == 2) == 1, "nine opponents and exactly one rematch");
+        }
+        var previousLanes = new Dictionary<int, int>();
+        for (int day = 1; day <= 7; day++)
+        {
+            var all = new List<BraxObozHarmonogram.StartBiegu>();
+            for (int heat = 0; heat < 3; heat++)
+            {
+                var run = BraxObozHarmonogram.SeriaBiegu(day, heat); all.AddRange(run);
+                Check(run.Length == (heat == 2 ? 2 : 4), "4 + 4 + 2 starters, no phantom lane occupant");
+                Check(run.Select(x => x.pas).Distinct().Count() == run.Length && run.All(x => x.pas >= 0 && x.pas < 4), "distinct valid lanes");
+            }
+            Check(all.Select(x => x.uczestnik).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 10)), "every athlete runs exactly once daily");
+            foreach (var run in all)
+            {
+                if (previousLanes.TryGetValue(run.uczestnik, out int lane)) Check(lane != run.pas, "athlete changes lanes each day");
+                previousLanes[run.uczestnik] = run.pas;
+            }
+        }
+    }
+    static void Eat(Meal meal)
+    {
+        for (int who = 0; who < 10; who++)
+        {
+            Check(Plan.ZjedzPosilek(who, meal), "actual completed meal accepted");
+            Check(!Plan.ZjedzPosilek(who, meal), "meal is idempotent");
+            if (who < 9) Check(!Plan.WszyscyPoPosilku(meal), "missing athlete blocks group meal checkpoint");
+        }
+        Reload(); Check(Plan.WszyscyPoPosilku(meal), "meal survives reload");
+    }
+    static void Morning()
+    {
+        Check(!Plan.PoranekZakonczony && !Plan.ZapiszProbe(0, P.Petla, 10000), "sleep checkpoint blocks tasks");
+        Check(!Plan.ZjedzPosilek(0, Meal.Sniadanie), "no breakfast before lap");
+        Check(Plan.ZakonczPoranek() && !Plan.ZakonczPoranek(), "assembly completed exactly once");
+        Reload(); Check(Plan.PoranekZakonczony, "assembly persisted");
+        for (int who = 0; who < 10; who++)
+        {
+            Check(Plan.ZapiszProbe(who, P.Petla, 10000 + who), "measured daily lap accepted");
+            if (who < 9) Check(!Plan.MoznaJesc(Meal.Sniadanie), "all ten laps required");
+        }
+        int first = Plan.Liga.historia.Count;
+        Check(!Plan.ZapiszProbe(Plan.Liga.zawodnik, P.Petla, 9000, 0, true), "never fabricate player lap");
+        Check(Plan.Liga.historia.Count == first, "rejected measurement leaves history intact");
+        if (!Plan.DzienTurniejowy) Check(!Plan.MoznaWykonacProbe(0, BraxObozHarmonogram.Zadanie(0, Plan.Dzien, 1)), "breakfast before first tasks");
+        Eat(Meal.Sniadanie);
+    }
+    static void TaskBlock(int first, int last)
+    {
+        for (int who = 0; who < 10; who++) for (int index = first; index <= last; index++)
+        {
+            var p = BraxObozHarmonogram.Zadanie(who, Plan.Dzien, index);
+            Check(Plan.ZapiszProbe(who, p, 100), "completed physical task accepted");
+        }
+    }
+    static void Training()
+    {
+        TaskBlock(1, 2);
+        Check(!Plan.MoznaSparowac, "first two tasks do not unlock sparring");
+        Check(!Plan.MoznaWykonacProbe(0, BraxObozHarmonogram.Zadanie(0, Plan.Dzien, 3)), "lunch before second tasks");
+        Eat(Meal.Obiad); TaskBlock(3, 4);
+        Check(Plan.WszyscyZadaniaWykonane && Plan.MoznaSparowac, "all ten complete five tasks before any sparring");
+        var pairs = Plan.Liga.PozostaleSparingi(Plan.Dzien);
+        Check(pairs.Count == 10, "ten daily bouts");
+        int previous = Plan.Liga.historia.Count(w => w.proba == P.Sparing);
+        var first = pairs.First(p => p.zawodnikA == Plan.Liga.zawodnik || p.zawodnikB == Plan.Liga.zawodnik);
+        Check(Plan.ZapiszSparing(first.zawodnikA, first.zawodnikB, Plan.Dzien, first.numer, 0, 2, 0), "first actual sparring");
+        Check(Plan.Liga.historia.Count(w => w.proba == P.Sparing) == previous + 1, "player result does not invent any NPC bouts");
+        foreach (var p in Plan.Liga.PozostaleSparingi(Plan.Dzien))
+        {
+            Check(Plan.ZapiszSparing(p.zawodnikA, p.zawodnikB, Plan.Dzien, p.numer, 0, 2, 0), "scheduled bout accepted");
+            Check(!Plan.ZapiszSparing(p.zawodnikA, p.zawodnikB, Plan.Dzien, p.numer, 0, 2, 0), "bout cannot score twice");
+        }
+        Check(Enumerable.Range(0, 10).All(i => Plan.Liga.SparingiDzis(i, Plan.Dzien) == 2), "every athlete completed both sparrings");
+    }
+    static void TournamentBlock(int block, int mode)
+    {
+        int stage = Plan.Dzien == 6 ? block + 1 : block + 3;
+        foreach (var m in Plan.Liga.PozostaleWalki(Plan.Dzien).Where(m => m.etap == stage).ToArray())
+        {
+            bool a = mode == 0 ? m.zawodnikA < m.zawodnikB : m.zawodnikA > m.zawodnikB;
+            if (Plan.Dzien == 7) Check(!Plan.ZapiszWalke(m.id, 1, 1), "playoff draws need a real deciding round");
+            Check(Plan.ZapiszWalke(m.id, a ? 2 : 0, a ? 0 : 2), "one real tournament match accepted");
+            Check(!Plan.ZapiszWalke(m.id, a ? 2 : 0, a ? 0 : 2), "tournament result idempotent");
+        }
+        Check(Plan.Liga.BlokTurniejuZakonczony(Plan.Dzien, block), "entire tournament block complete");
+    }
+    static void Evening()
+    {
+        int day = Plan.Dzien;
+        Check(Plan.DzienUkonczony && Plan.TablicaCzeka, "all activities complete; board pending");
+        Plan.Sen(); Check(Plan.Dzien == day, "cannot skip board");
+        Check(!Plan.ZakonczOgnisko(), "cannot skip board and dinner");
+        Check(Plan.ZatwierdzDzien() && !Plan.ZatwierdzDzien(), "day board accepted once");
+        Reload(); Check(Plan.TablicaPrzyjeta, "board acknowledgement persisted");
+        Plan.Sen(); Check(Plan.Dzien == day && !Plan.OgniskoCzeka, "cannot skip dinner");
+        Eat(Meal.Kolacja);
+        Plan.Sen(); Check(Plan.Dzien == day && Plan.OgniskoCzeka, "cannot skip actual trainer speech");
+        Check(Plan.ZakonczOgnisko() && !Plan.ZakonczOgnisko(), "speech completion once");
+        Reload(); Check(Plan.OgniskoZakonczone, "evening speech persisted");
+        Plan.Sen(); Reload();
+        Check(Plan.Dzien == (day == 7 ? 1 : day + 1) && !Plan.PoranekZakonczony && !Plan.OgniskoZakonczone && !Plan.TablicaPrzyjeta, "sleep starts new 05:00 checkpoint");
+        Check(!Plan.WszyscyPoPosilku(Meal.Sniadanie), "next day has its own meals");
+    }
+    static void Week(int player, int mode)
+    {
+        New(player);
+        for (int day = 1; day <= 7; day++)
+        {
+            Check(Plan.Dzien == day, "calendar order"); Morning();
+            if (day < 6) Training();
+            else
+            {
+                Check(!Plan.WerdyktyCzekaja, "day five board already accepted the training verdicts");
+                TournamentBlock(0, mode);
+                var pending = Plan.Liga.PozostaleWalki(day).First(m => m.etap == (day == 6 ? 2 : 4));
+                Check(!Plan.ZapiszWalke(pending.id, 2, 0), "lunch gate applies to tournament too");
+                Eat(Meal.Obiad); TournamentBlock(1, mode);
+                if (day == 6)
+                {
+                    Check(Plan.Liga.GrupyZakonczone && !Plan.TurniejRozegrany, "group stage is not whole tournament");
+                    for (int who = 0; who < 10; who++) Check(Plan.Liga.historia.Count(w => w.proba == P.Walki && w.dzien == 6 && (w.zawodnik == who || w.partner == who)) == 4, "four group bouts per athlete");
+                }
+                else
+                {
+                    Check(Plan.TurniejRozegrany && Plan.Liga.TurniejZakonczony, "all placement bouts finished");
+                    Check(Plan.Liga.miejscaTurnieju.OrderBy(x => x).SequenceEqual(Enumerable.Range(1, 10)), "unique complete places one through ten");
+                    Check(Plan.Liga.historia.Count(w => w.proba == P.Walki) == 27, "twenty group and seven final-day bouts");
+                    Check(Plan.Liga.historia.Where(w => w.proba == P.Walki || w.proba == P.Sparing).All(w => !w.symulacja), "real callbacks remain labelled real");
+                    Check(Plan.WynikTurnieju == Plan.Liga.Miejsce(player, P.Walki), "medal rank matches actual playoff place");
+                }
+            }
+            Evening();
+        }
+        Check(Plan.Oboz == 2 && Plan.Liga.zawodnik == player && Plan.Poprzednia.TurniejZakonczony, "archive and selected athlete survive the next camp");
+        Check(Plan.Poprzednia.historia.Count(w => w.proba == P.Sparing) == 50, "fifty sparrings over the camp");
+    }
+    static void Migration()
+    {
+        New(); var previous = new BraxLigaTabela { edycja = 4, zawodnik = 3, partner = 2 };
+        previous.Wynik(3, P.Kettle, 140, 2);
+        previous.wyniki[(int)P.Worki * 10 + 3] = 25; previous.dni[(int)P.Worki * 10 + 3] = 1 << 2;
+        var fields = new Dictionary<string, object> { { "wersja", 2 }, { "oboz", 4 }, { "dzien", 3 }, { "liga", previous }, { "zlote", 2 }, { "worek", 17 } };
+        string raw = JsonSerializer.Serialize(fields, new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true });
+        UnityEngine.PlayerPrefs.record = raw; Reload();
+        Check(Plan.Liga.zawodnik == 3 && Plan.Liga.Surowy(3, P.Kettle) == 140 && Plan.Zlote == 2 && Plan.Dzien == 3, "old measured results, identity, medals and day retained");
+        Check(UnityEngine.PlayerPrefs.GetString("braxhorn_oboz_plan_przed_rytmem_0500_20261213", "") == raw, "original save preserved before migration");
+        Check(!Plan.PoranekZakonczony && !Plan.TablicaPrzyjeta && !Plan.OgniskoZakonczone, "migration does not fabricate unseen daily checkpoints");
+        Check(!Plan.Liga.UkonczylProbe(3, P.Worki, 3) && Plan.Liga.Surowy(3, P.Worki) == 25, "partial old hit counter retains score without fabricating a completed task");
+        Plan.ZakonczPoranek(); Reload(); Check(Plan.PoranekZakonczony && Plan.Liga.Surowy(3, P.Kettle) == 140, "resume does not wipe earlier work");
+        New(); previous = new BraxLigaTabela { formatTurnieju = 1 };
+        foreach (var m in previous.PozostaleWalki(6).Take(5).ToArray())
+            Check(previous.ZapiszWalke(m.id, 2, 0, m.zawodnikA != previous.zawodnik && m.zawodnikB != previous.zawodnik), "legacy tournament fixture");
+        previous.terminarzTurnieju.Clear();
+        fields = new Dictionary<string, object> { { "wersja", 2 }, { "dzien", 6 }, { "liga", previous } };
+        UnityEngine.PlayerPrefs.record = JsonSerializer.Serialize(fields, new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true }); Reload();
+        Check(Plan.Liga.formatTurnieju == 1 && Plan.Liga.rozegrane == 1 && Plan.Liga.historia.Count(w => w.proba == P.Walki) == 5, "already started old tournament is not rewritten or deleted");
+    }
+    static void DrawnGroupsAndPartialAttempts()
+    {
+        var league = new BraxLigaTabela();
+        foreach (var m in league.PozostaleWalki(6).ToArray()) Check(league.ZapiszWalke(m.id, 1, 1), "group draw accepted without fake tiebreak score");
+        Check(league.KolejnoscGrupy(0).SequenceEqual(new[] { 0, 2, 4, 6, 8 }) && league.KolejnoscGrupy(1).SequenceEqual(new[] { 1, 3, 5, 7, 9 }), "fully drawn groups use disclosed seed tie-break");
+        foreach (var m in league.PozostaleWalki(7).Where(m => m.etap == 3).ToArray()) Check(league.ZapiszWalke(m.id, 0, 2), "actual playoff upset");
+        foreach (var m in league.PozostaleWalki(7).Where(m => m.etap == 4).ToArray()) Check(league.ZapiszWalke(m.id, 0, 2), "actual placement upset");
+        Check(league.TurniejZakonczony && league.miejscaTurnieju.OrderBy(x => x).SequenceEqual(Enumerable.Range(1, 10)), "drawn groups still produce complete unique final places");
+        New(3); Morning();
+        for (int i = 0; i < 29; i++) Plan.Worek(true, true);
+        Check(!Plan.Liga.UkonczylProbe(3, P.Worki, 1), "partial bag counters cannot complete daily task");
+        Plan.ZapiszTeraz(); Reload();
+        Check(!Plan.Liga.UkonczylProbe(3, P.Worki, 1), "partial bag remains partial across reload");
+        Plan.Worek(true, true);
+        Check(Plan.Liga.UkonczylProbe(3, P.Worki, 1), "last required hit completes bag task");
+        Check(Plan.Liga.historia.Count(w => w.proba == P.Worki && w.zawodnik == 3 && w.dzien == 1) == 1, "one completion journal entry");
+    }
+    static void Main()
+    {
+        Calendar(); Migration(); DrawnGroupsAndPartialAttempts();
+        for (int player = 0; player < 10; player++) Week(player, player % 2);
+        Console.WriteLine("CampScheduleSimulation: " + checks + " behavior checks passed");
+    }
+}

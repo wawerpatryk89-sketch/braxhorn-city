@@ -132,9 +132,11 @@ class CompactOwnerRemodelTest(unittest.TestCase):
                         z=zone["z"]+zz*zone["depth"]
                         ratio=(x/rx)**2+((z-cz)/rz)**2
                         self.assertLessEqual(ratio,1.05,(kind,zone["id"],round(ratio,3)))
-        self.assertIn('new Rect(-51.5f,-41f,2.5f,28f)',self.env)
-        self.assertIn('Cabin("Domek 1", -60, -18, -90)',self.env)
-        self.assertIn('Cabin("Domek 3", -42, -18, 90)',self.env)
+        self.assertIn('new Rect(-51.5f,-61f,2.5f,48f)',self.env)
+        self.assertIn('("Domek 1",-60,-18,-90)',self.layout)
+        self.assertIn('("Domek 3",-42,-18,90)',self.layout)
+        self.assertIn('("Domek 5",-42,-53,90)',self.layout)
+        self.assertIn('Cabin(d.nazwa,d.x,d.z,d.yaw,cabinId)',self.env)
 
 
 if __name__=="__main__":

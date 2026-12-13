@@ -117,7 +117,10 @@ class FightWithNyxa(unittest.TestCase):
         e=load(OBOZ/"BraxPojedynek3D.cs")
         for token in ("Physics.CapsuleCastNonAlloc", "Physics.OverlapCapsuleNonAlloc", "Duel.StopAtOpponent", "aktor[i].localPosition=new Vector3(x,0f,0f)"):
             self.assertIn(token,w)
-        for token in ("Clip.SampleAnimation(Model.gameObject,Time)", "Distance(a,b,c,d)", "Contact(from,to,b", "SeparateTorso();", "f.Available(n)", "a.Previous[k]", "a.Points[k].position"):
+        # Combat contacts still sample the original source clock. Only native
+        # calm walking backwards reverses its locomotion sample before a strike.
+        self.assertIn('float source=calm&&Id=="WALK_BACK"?Clip.length-Time:Time;',e)
+        for token in ("Clip.SampleAnimation(Model.gameObject,source)", "Distance(a,b,c,d)", "Contact(from,to,b", "SeparateTorso();", "f.Available(n)", "a.Previous[k]", "a.Points[k].position"):
             self.assertIn(token,e)
         self.assertLess(e.index('var second=DetectContact(1)'),e.index('ApplyContact(0,first)'))
         self.assertNotIn("poza[i].transform.localRotation=Quaternion.Euler(0f,-90f,0f)",w+e)

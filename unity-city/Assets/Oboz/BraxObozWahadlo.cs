@@ -409,8 +409,12 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     // Only activate the dedicated camera during a deliberate bag interaction,
     // never merely because the player walks past the station.
     public static bool KameraCwiczenia(BraxGymPlayer player, out Vector3 target, out Vector3 side)
+        =>KameraCwiczenia(player,out target,out side,out _,out _,out _);
+    public static bool KameraCwiczenia(BraxGymPlayer player,out Vector3 target,out Vector3 side,
+        out Bounds envelope,out Transform apparatus,out Rect usableGui)
     {
         target = side = Vector3.zero;
+        envelope=default;apparatus=null;usableGui=default;
         if (!player || player.ruchy == null || player.ruchy.Przejete || BraxMinigra.Trwa) return false;
         foreach (var bag in Gruszki)
         {
@@ -419,18 +423,113 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             var delta = bag.punktSpoczynku - p; delta.y = 0f;
             if (delta.sqrMagnitude > 2.6f * 2.6f || delta.sqrMagnitude < .01f)
             { bag.ZakonczSerie(); continue; }
-            // Stable over-the-shoulder view: frame the standing player and
-            // the actual bag centre, not the overhead suspension point.
-            target = (p + Vector3.up*(1.15f*BraxObozZawodnik.K) + (aktywnaSeria==bag?bag.srodekKamerySerii:bag.SrodekGruszki()))*.5f;
+            // Include the complete original support, all bags on that frame,
+            // the permitted swing and the actual visible athlete.
+            envelope=bag.ObrysKamery(player);target=envelope.center;apparatus=bag.transform;
+            var safe=BraxGui.BezpiecznyProstokat();float h=Mathf.Min(Screen.width,Screen.height);
+            float top=bag.tryb==Tryb.Uniki?.28f:.16f;
+            usableGui=new Rect(safe.xMin+.02f*h,safe.yMin+top*h,safe.width-.04f*h,
+                Mathf.Max(.05f*h,safe.height-(top+.20f)*h));
             side = Quaternion.AngleAxis(22f, Vector3.up) * -delta.normalized;
             return true;
         }
         return false;
     }
 
+    Bounds obrysRamy;
+    bool ramaZmierzona;
+    readonly List<BraxObozWahadlo> wspolnaRama=new List<BraxObozWahadlo>();
+    BraxObozLiga ligaKadru;
+    Transform modelKadru;
+    Renderer[] rendereryKadru;
+    void ZmierzRame(BraxGymPlayer player)
+    {
+        const float K=BraxObozZawodnik.K;
+        wspolnaRama.Clear();var anchors=new Bounds(punktSpoczynku,Vector3.zero);
+        foreach(var bag in Gruszki)
+        {
+            if(!bag||bag.tryb!=tryb||bag.transform.parent!=transform.parent||
+                Vector3.ProjectOnPlane(bag.punktSpoczynku-punktSpoczynku,Vector3.up).sqrMagnitude>4f*4f*K*K)continue;
+            wspolnaRama.Add(bag);anchors.Encapsulate(bag.punktSpoczynku);
+            if(bag.gumaGora)anchors.Encapsulate(bag.gumaGora.position);
+            if(bag.gumaDol)anchors.Encapsulate(bag.gumaDol.position);
+        }
+        // The yard is batched by material, not by station. Measure the real
+        // mesh vertices inside the original support's local search envelope;
+        // taking the parent renderer bounds would include the entire camp.
+        var probe=anchors;
+        probe.Expand(tryb==Tryb.Uniki?new Vector3(.9f,.9f,3.8f)*K:new Vector3(2.6f,1.8f,1.3f)*K);
+        var min=probe.min;min.y=player.transform.position.y-.12f*K;
+        var max=probe.max;max.y=Mathf.Max(max.y,player.transform.position.y+3.35f*K);
+        probe.SetMinMax(min,max);
+        obrysRamy=anchors;bool measured=false,supportMeasured=false;
+        if(transform.parent)foreach(var filter in transform.parent.GetComponentsInChildren<MeshFilter>(true))
+        {
+            var renderer=filter.GetComponent<Renderer>();var mesh=filter.sharedMesh;
+            if(!renderer||!renderer.enabled||!renderer.gameObject.activeInHierarchy||!mesh||!mesh.isReadable||
+                !renderer.bounds.Intersects(probe))continue;
+            foreach(var vertex in mesh.vertices)
+            {
+                var world=filter.transform.TransformPoint(vertex);
+                if(!probe.Contains(world))continue;
+                obrysRamy.Encapsulate(world);measured=true;
+                if(filter.name.StartsWith("zadania#",System.StringComparison.Ordinal))supportMeasured=true;
+            }
+        }
+        if(!measured||!supportMeasured)
+        {
+            // A non-readable imported mesh cannot be measured here. Reserve
+            // the whole authored search envelope, never a small bag-only box.
+            obrysRamy=probe;
+            Debug.LogWarning("OBÓZ · gruszki: rama bez odczytu siatki; kadr zachowuje pełny obszar źródłowego stojaka",this);
+        }
+        ramaZmierzona=true;
+    }
+    Bounds ObrysKamery(BraxGymPlayer player)
+    {
+        const float K=BraxObozZawodnik.K;
+        if(!ramaZmierzona)ZmierzRame(player);
+        var frame=obrysRamy;
+        foreach(var bag in wspolnaRama)
+        {
+            if(!bag)continue;
+            frame.Encapsulate(bag.punktSpoczynku);
+            if(bag.tryb==Tryb.Refleks)
+            {
+                float radius=SpringTravel*K+.16f*K;
+                frame.Encapsulate(new Bounds(bag.punktSpoczynku,new Vector3(2f*radius,.34f*K,2f*radius)));
+                if(bag.gumaGora)frame.Encapsulate(bag.gumaGora.position);
+                if(bag.gumaDol)frame.Encapsulate(bag.gumaDol.position);
+            }
+            else
+            {
+                var axis=bag.os.sqrMagnitude>.5f?bag.os:Vector3.Cross(kierunekStanowiska,Vector3.up);
+                if(axis.sqrMagnitude<.5f)axis=Vector3.forward;
+                var rest=bag.transform.parent?bag.transform.parent.rotation*bag.spoczynek:bag.spoczynek;
+                float limit=bag.tryb==Tryb.Uniki?MaksKat:76f;
+                for(int sample=0;sample<=32;sample++)
+                {
+                    float angle=Mathf.Lerp(-limit,limit,sample/32f);
+                    var end=bag.punktSpoczynku+Quaternion.AngleAxis(angle,axis)*(rest*Vector3.down)*bag.dlugosc;
+                    frame.Encapsulate(new Bounds(end,Vector3.one*(.36f*K)));
+                }
+            }
+        }
+        if(!ligaKadru)ligaKadru=FindAnyObjectByType<BraxObozLiga>();
+        var visual=ligaKadru?ligaKadru.ModelZawodnika(BraxObozPlan.Liga.zawodnik):player.visual;
+        if(visual!=modelKadru)
+        {modelKadru=visual;rendereryKadru=visual?visual.GetComponentsInChildren<Renderer>(true):null;}
+        if(rendereryKadru!=null)foreach(var renderer in rendereryKadru)
+            if(renderer&&renderer.enabled&&renderer.gameObject.activeInHierarchy&&!renderer.forceRenderingOff)frame.Encapsulate(renderer.bounds);
+        frame.Encapsulate(player.transform.position-Vector3.up*.06f*K);
+        frame.Encapsulate(player.transform.position+Vector3.up*2.05f*K);
+        frame.Expand(.12f*K);return frame;
+    }
+
     bool aktywnaKamera;
     void ZacznijSerie()
     {
+        ramaZmierzona=false;
         if (aktywnaSeria && aktywnaSeria != this) aktywnaSeria.ZakonczSerie();
         aktywnaSeria = this;
         uniki = bledy = seria = najlepsza = rozbujania = 0;

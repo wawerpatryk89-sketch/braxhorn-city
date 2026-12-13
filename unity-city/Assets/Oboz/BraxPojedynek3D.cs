@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Braxhorn.Arena;
 using UnityEngine;
 using V = System.Numerics.Vector3;
@@ -15,7 +16,8 @@ public sealed class BraxPojedynek3D
     readonly Action<int,float> move;
     readonly Action<int,Zone,bool> impact;
     readonly float scale;
-    readonly bool practice;
+    readonly bool practice, campRest;
+    readonly Action<int> attackStarted;
     readonly Rig[] rigs=new Rig[2];
     public Fighter this[int side]=>rigs[side].Player;
     public float Gap=>Vector3.Distance(rigs[0].Root.position,rigs[1].Root.position)/scale;
@@ -30,6 +32,7 @@ public sealed class BraxPojedynek3D
     readonly float leftLimit,rightLimit;
     public bool FacingRight(int side)=>rigs[side].Root.localPosition.x<rigs[1-side].Root.localPosition.x;
     public bool TakingExitStep(int side)=>rigs[side].ExitStep;
+    public bool CombatStarted(int side)=>rigs[side].CombatStarted;
 
     // Only skeleton measurements are shared with free movement. Checking
     // contact outside a bout never creates a fighter, a score or an AI.
@@ -83,16 +86,27 @@ public sealed class BraxPojedynek3D
         public bool Gesture=>Id=="AUTO_JOY"||Id=="AUTO_TAUNT"||Id=="AUTO_ANGER";
         public bool ExitStep;
         public float StillSeconds;
+        public bool CombatStarted=true;
+        readonly bool campRest, initiallyReady;
+        readonly Dictionary<string,BraxObozCyklKroku> calmGaits=new Dictionary<string,BraxObozCyklKroku>();
+        float calmFloor;
         readonly Vector3[] positions, scales;
         readonly Quaternion[] rotations;
-        public Rig(FighterDefinition data,Transform model,float hp,bool training) : base(model)
+        public Rig(FighterDefinition data,Transform model,float hp,bool training,bool campRest,bool initiallyReady) : base(model)
         {
             Player=new Fighter(For(data.id),hp,training); Data=data; Root=model.parent; Model=model;
+            this.campRest=campRest; this.initiallyReady=initiallyReady;
             positions=new Vector3[nodes.Length]; scales=new Vector3[nodes.Length]; rotations=new Quaternion[nodes.Length];
             Reactions=new BraxAnimacjeWalki.Reactions(data.headReactions,data.bodyReactions);
         }
         string Key(string id)
         {
+            if(campRest&&!CombatStarted)
+            {
+                if(id=="IDLE")return BraxObozCyklKroku.Rest;
+                if(id=="WALK_FORWARD"||id=="WALK_BACK"||id=="APPROACH")return BraxObozCyklKroku.Walk;
+                if(id=="RUN")return BraxObozCyklKroku.Run;
+            }
             if(Data.id=="NINA" && id=="BLOCK_LOW")return "BLOCK";
             return id;
         }
@@ -125,7 +139,41 @@ public sealed class BraxPojedynek3D
             }
             UnityEngine.Object.Destroy(mesh);
             if(float.IsInfinity(low)||float.IsNaN(low))return false;
-            Floor=.004f-low; Sample(); return true;
+            Floor=.004f-low; Sample();
+            if(campRest&&!initiallyReady)
+            {
+                // The ordinary Rokoko takes retain their full native loop. A
+                // camp bout starts in the same stance as a briefing or queue.
+                foreach(var key in new[]{BraxObozCyklKroku.Rest,BraxObozCyklKroku.Walk,BraxObozCyklKroku.Run})
+                {
+                    var action=Data.FindAction(key);
+                    if(action==null||!action.clip||action.clip.length<.05f)return false;
+                    var gait=BraxObozCyklKroku.Measure(action.clip,Model,Model.localScale,Body[10],Body[11],Body[3],Body[8],Body[9],Root.forward,key!=BraxObozCyklKroku.Rest);
+                    if(gait==null)return false;
+                    calmGaits.Add(key,gait);
+                }
+                CombatStarted=false;
+                Play("IDLE",State.Free,true);
+                mesh=new Mesh(); low=float.PositiveInfinity;
+                foreach(var skin in Model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    if(!skin.sharedMesh)continue;
+                    skin.BakeMesh(mesh);
+                    var local=Root.worldToLocalMatrix*skin.transform.localToWorldMatrix;
+                    foreach(var v in mesh.vertices)low=Mathf.Min(low,local.MultiplyPoint3x4(v).y);
+                }
+                UnityEngine.Object.Destroy(mesh);
+                if(float.IsInfinity(low)||float.IsNaN(low))return false;
+                calmFloor=.004f-low;
+                Sample();
+            }
+            Remember(); return true;
+        }
+        public void ActivateCombat()
+        {
+            if(CombatStarted)return;
+            CombatStarted=true;
+            if(Player.Free)SetClip("IDLE");
         }
         public void Play(string id,State state,bool instant=false)
         {
@@ -139,8 +187,8 @@ public sealed class BraxPojedynek3D
             {
                 positions[i]=nodes[i].localPosition; rotations[i]=nodes[i].localRotation; scales[i]=nodes[i].localScale;
             }
-            Id=id; Clip=Data.FindAction(Key(id)).clip;
-            Timing=BraxAnimacjeWalki.For(Player.Style.Id,id,Clip.length);
+            Id=id; string key=Key(id); Clip=Data.FindAction(key).clip;
+            Timing=calmGaits.ContainsKey(key)?new BraxAnimacjeWalki.Timing(Clip.length):BraxAnimacjeWalki.For(Player.Style.Id,id,Clip.length);
             Time=Elapsed=Step=Yield=StillSeconds=0f; ContactLimb=-1; ExitStep=false;
             Blend=instant?1f:0f;
             Sample(); Remember();
@@ -152,8 +200,11 @@ public sealed class BraxPojedynek3D
         }
         public void Sample()
         {
-            Clip.SampleAnimation(Model.gameObject,Time);
-            Model.localRotation=ToForward*Model.localRotation;
+            BraxObozCyklKroku gait=null;
+            bool calm=!CombatStarted&&calmGaits.TryGetValue(Key(Id),out gait);
+            float source=calm&&Id=="WALK_BACK"?Clip.length-Time:Time;
+            Clip.SampleAnimation(Model.gameObject,source);
+            Model.localRotation=calm?gait.Facing:ToForward*Model.localRotation;
             // Recenter the lateral approaches in a few authored v271 takes.
             // Only yaw changes. Sweeps, contact radii and damage remain physical.
             if(Player.Attack!=null)
@@ -168,7 +219,7 @@ public sealed class BraxPojedynek3D
                     Model.localRotation=Quaternion.Euler(0f,yaw*blend,0f)*Model.localRotation;
                 }
             }
-            Model.localPosition=ToForward*Model.localPosition+Vector3.up*Floor;
+            Model.localPosition=calm?gait.Offset(source/Clip.length)+Vector3.up*calmFloor:ToForward*Model.localPosition+Vector3.up*Floor;
             if(ReverseDown&&(Player.Phase==State.Down||Player.Phase==State.Out))
                 RotatePose();
             if(Blend<1f)
@@ -207,6 +258,7 @@ public sealed class BraxPojedynek3D
             // movement use elapsed seconds, including the faster recovery.
             Time=Timing.Sample(Elapsed,Clip.length);
             Sample();
+            if(!CombatStarted&&calmGaits.ContainsKey(Key(Id)))return;
             // Bound root travel, never rotate individual joints to aim a strike.
             var hip=Root.InverseTransformPoint(Body[3].position);
             var off=Vector3.zero;
@@ -234,16 +286,17 @@ public sealed class BraxPojedynek3D
     }
 
     public BraxPojedynek3D(float unitsPerMetre,bool training,Action<int,float> displacement,Action<int,Zone,bool> onHit,
-        float leftLimit=float.NegativeInfinity,float rightLimit=float.PositiveInfinity)
+        float leftLimit=float.NegativeInfinity,float rightLimit=float.PositiveInfinity,bool campRest=false,Action<int> onAttackStarted=null)
     {
-        this.leftLimit=leftLimit;this.rightLimit=rightLimit;
+        this.leftLimit=leftLimit;this.rightLimit=rightLimit; this.campRest=campRest; attackStarted=onAttackStarted;
         scale=unitsPerMetre; practice=training; move=displacement; impact=onHit;
     }
-    public bool Begin(FighterDefinition first,Transform modelA,FighterDefinition second,Transform modelB,float firstHp)
+    public bool Begin(FighterDefinition first,Transform modelA,FighterDefinition second,Transform modelB,float firstHp,
+        bool firstCombatStarted=false,bool secondCombatStarted=false)
     {
         if(!first||!second||!modelA||!modelB||!modelA.parent||!modelB.parent)return false;
-        rigs[0]=new Rig(first,modelA,firstHp,practice);
-        rigs[1]=new Rig(second,modelB,100f,practice);
+        rigs[0]=new Rig(first,modelA,firstHp,practice,campRest,firstCombatStarted);
+        rigs[1]=new Rig(second,modelB,100f,practice,campRest,secondCombatStarted);
         return rigs[0].Prepare(rigs[1]) && rigs[1].Prepare(rigs[0]);
     }
 
@@ -251,6 +304,9 @@ public sealed class BraxPojedynek3D
     {
         var rig=rigs[side]; var f=rig.Player;
         if(!f.Free||InPair||Knockout)return;
+        // A scheduled bout does not raise an automatic guard just by entering
+        // the ring. The first accepted strike or physical hit changes stance.
+        guard=guard&&rig.CombatStarted;
         f.Guard=guard; f.Low=guard&&low;
         string id="IDLE";
         if(guard)id=low?"BLOCK_LOW":"BLOCK";
@@ -299,7 +355,9 @@ public sealed class BraxPojedynek3D
     {
         var r=rigs[side];
         if(!this[1-side].Targetable||!r.Player.Start(attack))return false;
+        r.ActivateCombat();
         r.SetClip(attack.Clip);
+        attackStarted?.Invoke(side);
         r.Step=Mathf.Clamp(Gap-attack.Distance,0f,.19f);
         return true;
     }
@@ -323,6 +381,8 @@ public sealed class BraxPojedynek3D
         trajectory=BraxTorChwytu.For(pair.Actor);
         if(trajectory==null)return false;
         holder=side; pairIndex=index;
+        rigs[side].ActivateCombat();
+        attackStarted?.Invoke(side);
         connected=false; gripTime=0f;
         foreach(var r in rigs)r.Play("CLINCH_HOLD",State.Grip);
         return true;
@@ -362,6 +422,7 @@ public sealed class BraxPojedynek3D
             b.ReverseDown=true;
         }
         bool finisher=pairIndex==2;
+        a.ActivateCombat(); b.ActivateCombat();
         b.Player.Damage(finisher?8f:12f,practice);
         if(!finisher)a.Player.Charge(15);
         impact(holder,Zone.Body,false);
@@ -484,6 +545,7 @@ public sealed class BraxPojedynek3D
     {
         if(hit.Region==Zone.None)return;
         var other=rigs[1-side]; var f=other.Player;
+        rigs[side].ActivateCombat(); other.ActivateCombat();
         impact(side,hit.Region,hit.Blocked);
         if(hit.Blocked){f.Charge(4);return;}
         f.Damage(hit.Attack.Damage,practice);
@@ -541,7 +603,7 @@ public sealed class BraxPojedynek3D
     void ShowGesture(int side,string clip)
     {
         var r=rigs[side];
-        if(r.Player.Free&&r.Id=="IDLE"&&Gap>1.6f&&this[1-side].Attack==null)
+        if(r.CombatStarted&&r.Player.Free&&r.Id=="IDLE"&&Gap>1.6f&&this[1-side].Attack==null)
             r.SetClip(clip);
     }
     void SeparateTorso()
@@ -585,7 +647,7 @@ public sealed class BraxPojedynek3D
             }
             if(r.Gesture&&(Gap<=1.6f||this[1-side].Attack!=null))
                 r.SetClip("IDLE");
-            if(r.Id=="IDLE"&&f.Free&&Gap>2.4f&&this[1-side].Free)
+            if(r.CombatStarted&&r.Id=="IDLE"&&f.Free&&Gap>2.4f&&this[1-side].Free)
             {
                 r.StillSeconds+=dt;
                 if(r.StillSeconds>=6f*r.Timing.Duration)ShowGesture(side,"AUTO_TAUNT");

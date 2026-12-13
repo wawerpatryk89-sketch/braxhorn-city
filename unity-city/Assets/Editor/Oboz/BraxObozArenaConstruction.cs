@@ -126,6 +126,9 @@ public static partial class BraxObozEnvironment
         Side(new Vector3(RingRopeAxis,0,-RingRopeAxis),new Vector3(RingRopeAxis,0,RingRopeAxis),Vector3.right);
         Side(new Vector3(-RingRopeAxis,0,RingRopeAxis),new Vector3(RingRopeAxis,0,RingRopeAxis),Vector3.forward);
         Side(new Vector3(-RingRopeAxis,0,-RingRopeAxis),new Vector3(RingRopeAxis,0,-RingRopeAxis),Vector3.back);
+        var wejscie = ring.gameObject.AddComponent<BraxObozWejscieRingu>();
+        wejscie.przed = Group("WEJŚCIE NPC · dół zachodnich schodów", ring, P(-RingDeckHalf - RingStairCount * RingStairRun - .6f, .01f, 0));
+        wejscie.za = Group("WEJŚCIE NPC · za przerwą między linami", ring, P(-RingRopeAxis + .70f, RingPlatformHeight + RingMatThickness, 0));
         var arena=ring.gameObject.AddComponent<BraxObozArena>();arena.label=name;
         arena.halfSize=new Vector2(2.95f,2.95f)*K;arenas.Add(arena);
         var ropeMeshes=root.GetComponentsInChildren<BraxLina>()
@@ -279,6 +282,10 @@ public static partial class BraxObozEnvironment
             Box(entry,"Drewniany stopień oktagonu",new Vector3(0,top*.5f,edge+.70f-i*.30f),
                 new Vector3(1.4f,top,.42f),wood);
         }
+        var wejscie = cage.gameObject.AddComponent<BraxObozWejscieRingu>();
+        var kierunekWejscia = Quaternion.Euler(0f, 3.5f * 45f, 0f) * Vector3.forward;
+        wejscie.przed = Group("WEJŚCIE NPC · dół schodów oktagonu", cage, (kierunekWejscia * (edge + 1.4f) + Vector3.up * .01f) * K);
+        wejscie.za = Group("WEJŚCIE NPC · za otworem klatki", cage, (kierunekWejscia * (edge - .7f) + Vector3.up * matTop) * K);
         var arena=cage.gameObject.AddComponent<BraxObozArena>();arena.label="OKTAGON";
         arena.halfSize=new Vector2(4.8f,4.8f)*K;arenas.Add(arena);
         BraxObozStructureAuthoring.Capture(cage,cage.GetComponentsInChildren<MeshFilter>(),cage.GetComponentsInChildren<Collider>());

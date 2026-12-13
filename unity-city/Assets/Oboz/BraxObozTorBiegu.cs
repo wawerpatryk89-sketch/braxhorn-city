@@ -54,14 +54,16 @@ public sealed class BraxObozProbaBiegowa
 {
     public sealed class Biegacz
     {
-        public readonly int Uczestnik;
+        public readonly int Uczestnik,Pas;
         public double Metry, Predkosc, Rezerwa=1, Meta=-1, Reakcja=-1;
         public bool Wyczerpany,WynikZapisany;
         public int Forma=90;
-        public Biegacz(int uczestnik=-1){Uczestnik=uczestnik;}
+        public Biegacz(int uczestnik=-1,int pas=0){Uczestnik=uczestnik;Pas=pas;}
     }
     public readonly Biegacz[] Starterzy;
-    public Biegacz Gracz=>Starterzy[0];
+    public readonly int IndeksGracza;
+    public bool MaGracza=>IndeksGracza>=0;
+    public Biegacz Gracz=>Starterzy[Math.Max(0,IndeksGracza)];
     public Biegacz Rywal=>Starterzy[1];
     public readonly BraxObozTorBiegu Tor;
     public double Czas {get;private set;}
@@ -85,17 +87,23 @@ public sealed class BraxObozProbaBiegowa
         while(p.Rywal.Meta<0 && !p.Limit)p.Aktualizuj(.25,0);
         return p.Rywal.Meta;
     }
-    public BraxObozProbaBiegowa(BraxObozTorBiegu tor,double oczekiwanie,int[] uczestnicy=null)
+    public BraxObozProbaBiegowa(BraxObozTorBiegu tor,double oczekiwanie,int[] uczestnicy=null,int[] pasy=null,int indeksGracza=0)
     {
         Tor=tor??throw new ArgumentNullException(nameof(tor));
         int count=uczestnicy==null?(tor.Sprint?2:BraxObozTorBiegu.Pasy):uczestnicy.Length;
         if(count<2||count>BraxObozTorBiegu.Pasy)throw new ArgumentException("Liczba starterów musi odpowiadać istniejącym pasom");
+        if(indeksGracza < -1 || indeksGracza>=count)throw new ArgumentOutOfRangeException(nameof(indeksGracza));
+        if(pasy!=null&&pasy.Length!=count)throw new ArgumentException("Każdy starter wymaga własnego pasa");
+        IndeksGracza=indeksGracza;
         Starterzy=new Biegacz[count];
         for(int i=0;i<count;i++)
         {
             if(uczestnicy!=null)
                 for(int j=0;j<i;j++)if(uczestnicy[j]==uczestnicy[i])throw new ArgumentException("Powtórzony starter");
-            Starterzy[i]=new Biegacz(uczestnicy==null?-1:uczestnicy[i]);
+            int pas=pasy==null?i:pasy[i];
+            if(pas<0||pas>=BraxObozTorBiegu.Pasy)throw new ArgumentOutOfRangeException(nameof(pasy));
+            for(int j=0;j<i;j++)if(Starterzy[j].Pas==pas)throw new ArgumentException("Powtórzony pas");
+            Starterzy[i]=new Biegacz(uczestnicy==null?-1:uczestnicy[i],pas);
         }
         Czas=-Math.Max(2.5,oczekiwanie);
     }
@@ -103,7 +111,7 @@ public sealed class BraxObozProbaBiegowa
     // Repeating one side does not refresh cadence or change the required side.
     public bool Impuls(int strona)
     {
-        if(!Naprzemiennie||strona<0||strona>1||Gracz.Meta>=0||Koniec||Limit)return false;
+        if(!MaGracza||!Naprzemiennie||strona<0||strona>1||Gracz.Meta>=0||Koniec||Limit)return false;
         if(Czas< -1e-8)
         {
             if(Czas>=-1.25)Falstart=true;
@@ -121,14 +129,15 @@ public sealed class BraxObozProbaBiegowa
         while(reszta+1e-10>=Krok && !Koniec && !Limit)
         {
             reszta-=Krok;
-            if(!Naprzemiennie&&Czas>=-1.25&&Czas< -1e-8&&joystick>.18)Falstart=true;
+            if(MaGracza&&!Naprzemiennie&&Czas>=-1.25&&Czas< -1e-8&&joystick>.18)Falstart=true;
             if(Czas>=-1e-8)
             {
                 double rytm=RytmNaSekunde;
                 double gaz=Naprzemiennie?(rytm>0?Math.Min(1,.18+.18*rytm):0):joystick;
-                Biegnij(Gracz,Czas<(Falstart?.65:0)-1e-8?0:gaz);
-                for(int i=1;i<Starterzy.Length;i++)
+                if(MaGracza)Biegnij(Gracz,Czas<(Falstart?.65:0)-1e-8?0:gaz);
+                for(int i=0;i<Starterzy.Length;i++)
                 {
+                    if(i==IndeksGracza)continue;
                     var rywal=Starterzy[i];double zostalo=Tor.Dystans-rywal.Metry;
                     double tempo=Tor.Sprint?.98:zostalo<79?.97:.82+.017*Math.Sin(Czas*.31+i*.7);
                     double roznica=(rywal.Forma-90)*.003;

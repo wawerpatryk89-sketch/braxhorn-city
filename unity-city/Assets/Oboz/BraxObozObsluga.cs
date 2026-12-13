@@ -15,10 +15,13 @@ public sealed class BraxObozObsluga : MonoBehaviour
     static readonly Vector3 podajnik=new Vector3(-2.14f,1.064f,3.74f);
     static readonly Vector3 U=Vector3.up, F=Vector3.forward, R=Vector3.right;
     readonly Vector3[] droga=new Vector3[5];
-    enum Etap { Wolna, Odbior, Droga, Podanie, Powrot }
+    enum Etap { Wolna, Odbior, Droga, Podanie, Powrot, Odlozenie }
     Etap etap;
     int punkt;
     float czas,faza,ramiona;
+    bool sprzata,naczyniaWRekach;
+    Vector3 odbiorNaczyn;
+    Quaternion obrotNaczyn;
     Vector3 bazaMiednicy;
     public float Przejecie=>Wydaje?S(1.70f,2.14f,czas)*(1-S(2.96f,3.33f,czas)):0;
     readonly Transform[] palce=new Transform[30];
@@ -67,12 +70,24 @@ public sealed class BraxObozObsluga : MonoBehaviour
     }
     Vector3 strona,cel,przod;
     public bool Wolna=>etap==Etap.Wolna;
-    public bool Podano=>etap==Etap.Powrot || Wolna;
-    public bool Wydaje=>etap==Etap.Podanie;
-    public string Status=>etap==Etap.Odbior?"W KUCHNI":etap==Etap.Droga?"W DRODZE":"PODAWANIE";
-    public void Zamow(Transform miejsce, Transform zestaw)
+    public bool Podano=>!sprzata && (etap==Etap.Powrot || Wolna);
+    public bool Wydaje=>!sprzata && etap==Etap.Podanie;
+    public bool Sprzata=>sprzata && !Wolna;
+    public bool Odebrano { get; private set; }
+    static bool ParaGotowa(Transform[] para)=>para!=null&&para.Length>=2&&para[0]&&para[1];
+    public bool Gotowa
     {
-        if(!Wolna)return;
+        get
+        {
+            if(!isActiveAndEnabled||!sala||!model||!postoj||!krok||!miednica||!grzbiet||!glowa)return false;
+            return ParaGotowa(uda)&&ParaGotowa(kolana)&&ParaGotowa(stopy)&&ParaGotowa(bark)&&
+                ParaGotowa(lokiec)&&ParaGotowa(dlon)&&ParaGotowa(palec);
+        }
+    }
+    public string Status=>sprzata?etap==Etap.Powrot?"ODNOSZENIE NACZYŃ":etap==Etap.Odlozenie?"ODKŁADANIE W KUCHNI":"SPRZĄTANIE":
+        etap==Etap.Odbior?"W KUCHNI":etap==Etap.Droga?"W DRODZE":"PODAWANIE";
+    void PrzygotujDroge(Transform miejsce,Transform punktPodania)
+    {
         var p=sala.InverseTransformPoint(miejsce.position);
         przod=sala.InverseTransformDirection(miejsce.forward);
         strona=sala.InverseTransformDirection(miejsce.right);
@@ -86,6 +101,13 @@ public sealed class BraxObozObsluga : MonoBehaviour
         droga[3]=new Vector3(p.x+strona.x*.465f,.16f,z);
         droga[4]=podloga+strona*.465f-przod*.35f;
         cel=p+przod*.58f+U*.30f;
+        if(punktPodania)cel=sala.InverseTransformPoint(punktPodania.position);
+    }
+    public void Zamow(Transform miejsce,Transform zestaw,Transform punktPodania=null)
+    {
+        if(!Wolna||!Gotowa||!miejsce||!zestaw)return;
+        PrzygotujDroge(miejsce,punktPodania);
+        sprzata=false;naczyniaWRekach=false;Odebrano=false;
         taca=zestaw;
         taca.SetParent(sala,false);
         taca.localPosition=podajnik;
@@ -93,12 +115,24 @@ public sealed class BraxObozObsluga : MonoBehaviour
         taca.gameObject.SetActive(true);
         punkt=1;czas=0;etap=Etap.Odbior;
     }
+    public bool Sprzatnij(Transform miejsce,Transform zestaw,Transform punktPodania=null)
+    {
+        if(!Wolna||!Gotowa||!miejsce||!zestaw)return false;
+        PrzygotujDroge(miejsce,punktPodania);
+        sprzata=true;naczyniaWRekach=false;Odebrano=false;
+        taca=zestaw;odbiorNaczyn=zestaw.position;obrotNaczyn=zestaw.rotation;
+        // The used tray remains on its measured tabletop while the chef
+        // walks out empty-handed. It moves only after both hands reach it.
+        punkt=1;czas=0;ramiona=0;etap=Etap.Droga;return true;
+    }
     public void Anuluj()
     {
-        if(etap==Etap.Powrot||Wolna)return;
+        if(etap==Etap.Powrot||Wolna)
+        {taca=null;sprzata=false;naczyniaWRekach=false;Odebrano=false;return;}
         if(etap==Etap.Odbior){etap=Etap.Wolna;ramiona=0;}
+        else if(etap==Etap.Odlozenie){etap=Etap.Wolna;ramiona=0;}
         else {punkt=etap==Etap.Podanie?3:Mathf.Max(0,punkt-1);etap=Etap.Powrot;}
-        taca=null;czas=0;
+        taca=null;czas=0;sprzata=false;naczyniaWRekach=false;Odebrano=false;
     }
     static float S(float a,float b,float x)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,x));
     void Obroc(Vector3 kier,float dt)
@@ -127,14 +161,14 @@ public sealed class BraxObozObsluga : MonoBehaviour
                 transform.localPosition=po;
                 if((po-droga[punkt]).sqrMagnitude<.00001f)
                 {
-                    if(etap==Etap.Powrot && punkt==0){etap=Etap.Wolna;czas=0;}
+                    if(etap==Etap.Powrot && punkt==0){etap=sprzata&&taca?Etap.Odlozenie:Etap.Wolna;czas=0;}
                     else if(etap==Etap.Droga && punkt==4){etap=Etap.Podanie;czas=0;}
                     else punkt+=etap==Etap.Powrot?-1:1;
                 }
             }
         }
         if(etap==Etap.Podanie)Obroc(przod,dt);
-        if(etap==Etap.Wolna||etap==Etap.Odbior)Obroc(F,dt);
+        if(etap==Etap.Wolna||etap==Etap.Odbior||etap==Etap.Odlozenie)Obroc(F,dt);
         var klip=idzie?krok:postoj;
         miednica.localPosition=bazaMiednicy;
         klip.SampleAnimation(model.gameObject,(idzie?faza:Time.time)%Mathf.Max(klip.length,.01f));
@@ -147,6 +181,14 @@ public sealed class BraxObozObsluga : MonoBehaviour
             sklon=.51f*ramiona*(1-S(.68f,1.19f,czas));
             brzeg=Vector3.Lerp(sala.TransformPoint(podajnik),niesiona,S(.59f,1.21f,czas));
             if(czas>=1.28f){etap=Etap.Droga;czas=0;}
+        }
+        else if(etap==Etap.Podanie && sprzata)
+        {
+            ramiona=S(.06f,.64f,czas);
+            sklon=.68f*S(.04f,.65f,czas)*(1-S(.85f,1.8f,czas));
+            brzeg=Vector3.Lerp(odbiorNaczyn,niesiona,S(.72f,1.94f,czas));
+            if(czas>=.72f)naczyniaWRekach=true;
+            if(czas>=2.2f){etap=Etap.Powrot;punkt=3;czas=0;}
         }
         else if(etap==Etap.Podanie)
         {
@@ -162,11 +204,26 @@ public sealed class BraxObozObsluga : MonoBehaviour
             brzeg=Vector3.Lerp(brzeg,sala.TransformPoint(cel),S(2.15f,2.95f,czas));
             if(czas>=3.39f){taca=null;etap=Etap.Powrot;punkt=3;czas=0;}
         }
+        else if(etap==Etap.Odlozenie)
+        {
+            // Return with the real empty plate, glass and fork, then place
+            // the complete tray back on the kitchen counter before release.
+            brzeg=Vector3.Lerp(niesiona,sala.TransformPoint(podajnik),S(.08f,.94f,czas));
+            sklon=.51f*S(.08f,.64f,czas)*(1-S(.96f,1.36f,czas));
+            ramiona=1-S(.97f,1.38f,czas);
+            if(czas>=1.42f)
+            {
+                if(taca){taca.position=sala.TransformPoint(podajnik);taca.rotation=sala.rotation;}
+                taca=null;naczyniaWRekach=false;Odebrano=true;etap=Etap.Wolna;
+            }
+        }
+        else if(etap==Etap.Powrot && sprzata && naczyniaWRekach)ramiona=1f;
         else if(etap==Etap.Powrot||Wolna)ramiona=Mathf.MoveTowards(ramiona,0,dt*3);
-        if(taca)
+        if(taca && (!sprzata||naczyniaWRekach))
         {
             taca.position=brzeg;
-            taca.rotation=etap==Etap.Podanie?Quaternion.Slerp(transform.rotation,
+            taca.rotation=sprzata&&etap==Etap.Podanie?Quaternion.Slerp(obrotNaczyn,transform.rotation,S(.72f,1.94f,czas)):
+                etap==Etap.Podanie?Quaternion.Slerp(transform.rotation,
                 Quaternion.LookRotation(sala.TransformDirection(przod)),S(.18f,.87f,czas)):transform.rotation;
         }
         if(ramiona<.001f)return;

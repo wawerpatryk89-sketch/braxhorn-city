@@ -56,19 +56,20 @@ def restore(local=None, assets=ASSETS):
             credits.parent.mkdir(parents=True, exist_ok=True)
             old=credits.read_text(encoding='utf8') if credits.exists() else 'BRAXHORN CITY — AUTORZY\nTekstury obozu: Poly Haven, ambientCG — CC0.\n'
             if 'Microsoft Rocketbox — Chef_Female_01' not in old:
-                credits.write_text(old+'\nMicrosoft Rocketbox — Chef_Female_01\n'+data.decode()+'\n',encoding='utf8')
+                credits.write_text(old.rstrip()+'\n\nMicrosoft Rocketbox — Chef_Female_01\n'+data.decode().rstrip()+'\n',encoding='utf8')
             continue
         if name.endswith('.tga'):
             target = avatar/'Textures'/(Path(name).stem+'.png')
-            edge = 512 if '_normal' in name else 1024
             if Image:
-                image = Image.open(BytesIO(data)).convert('RGB')
+                image = Image.open(BytesIO(data))
                 out = BytesIO()
-                image.resize((edge,edge), getattr(Image,'Resampling',Image).LANCZOS).save(out,'PNG')
+                # Preserve the pinned source's dimensions and pixel values.
+                # Texture import is separate from irreversible offline resizing.
+                image.save(out,'PNG')
                 data = out.getvalue()
             else:
                 import subprocess
-                data = subprocess.check_output(['convert','tga:-','-resize',f'{edge}x{edge}','png24:-'],input=data)
+                data = subprocess.check_output(['convert','tga:-','png:-'],input=data)
         elif '/Animations/' in key:
             target = dest/'Animations'/name.replace('.max.fbx','.fbx')
         else:

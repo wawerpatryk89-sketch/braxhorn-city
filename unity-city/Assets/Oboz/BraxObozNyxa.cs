@@ -32,13 +32,23 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     public bool WDrodze => wDrodze;
     public bool NaMiejscu { get; private set; }
     public bool Gotowa { get; private set; }
+    public bool ProwadzonyPrzezLige { get; set; }
     public bool PrzyLinie { get; private set; }
     bool wWalce;
-    public bool Przejeta { get => wWalce || PrzyLinie || NaBiegu || PrzyStole; private set => wWalce=value; }
+    public bool Przejeta { get => ProwadzonyPrzezLige || wWalce || PrzyLinie || NaBiegu || PrzyStole; private set => wWalce=value; }
 
     public bool PrzyStole { get; private set; }
+    BraxObozLiga ligaInterakcji;
+    void PrzygotujInterakcje()
+    {
+        if(!ligaInterakcji)ligaInterakcji=FindAnyObjectByType<BraxObozLiga>();
+        // A deliberate interaction can interrupt the partner's individual
+        // exercise, but never the director's assembly, race or group meal.
+        if(ligaInterakcji&&!ligaInterakcji.ScenaDnia)ligaInterakcji.PrzygotujPartneraDoInterakcji();
+    }
     public bool UsiadzDoStolu(Transform miejsce)
     {
+        PrzygotujInterakcje();
         if(!isActiveAndEnabled||!Gotowa||Przejeta||NaLapach||WDrodze||!poza||!miejsce||BraxObozWalka.Trwa)return false;
         domPozycja=transform.position;domObrot=transform.rotation;
         PrzyStole=true;Widoczna(true);akcja=null;
@@ -98,6 +108,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     const string Rest = BraxObozCyklKroku.Rest, Guard = BraxObozCyklKroku.Guard;
     const string Walk = BraxObozCyklKroku.Walk, Run = BraxObozCyklKroku.Run;
     float campTime, guardLeft, blendTime;
+    bool reakcjaNaCios;
     Transform[] joints;
     Quaternion[] rotations;
     Vector3[] positions;
@@ -170,10 +181,17 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     }
     void Update()
     {
+        if(ProwadzonyPrzezLige)return;
         if (!Gotowa || Przejeta || (gracz && gracz.Paused)) { Widoczna(true); return; }
         float dt = Mathf.Min(Time.deltaTime, .1f);
         if(jednorazowa==null)guardLeft=Mathf.Max(0f,guardLeft-dt);
-        if(walka&&walka.liga&&walka.liga.ZbiorkaTrwa){Graj(Rest,dt,false);return;}
+        if(reakcjaNaCios)
+        {
+            Graj(jednorazowa??Stand,dt,jednorazowa!=null);
+            if(jednorazowa==null)reakcjaNaCios=false;
+            return;
+        }
+        if(walka&&walka.liga&&walka.liga.ZbiorkaTrwa){Graj(Stand,dt,false);return;}
         if (NaLapach) return; // Stanowisko ustawia korzeń i próbkuje pozę raz, przed IK.
         if (wDrodze) { Droga(dt); return; }
         if (cien) { Cien(dt); return; }
@@ -195,6 +213,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     /// <summary>Nyxa biegnie na wskazane miejsce i staje przodem do punktu `patrz`. Po dojściu: cien = trening w cieniu.</summary>
     public bool Idz(Vector3 cel, Vector3 patrz, bool potemCien = false)
     {
+        PrzygotujInterakcje();
         if (!Gotowa || Przejeta || NaLapach) return false;
         celDrogi = cel; celPatrz = patrz; wDrodze = true; cien = potemCien; NaMiejscu = false;
         drogaOd = Time.time; zablokowana = 0f; akcja = null; jednorazowa = null; Widoczna(true);
@@ -202,6 +221,25 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     }
 
     public void Stoj() { wDrodze = false; cien = false; akcja = null; jednorazowa = null; }
+
+    public void PrzywrocSpoczynek()
+    {
+        Stoj();guardLeft=0f;campTime=0f;reakcjaNaCios=false;
+        if(Gotowa && !Przejeta && !NaLapach)Graj(Rest,0f,false);
+    }
+    public bool OtrzymajCios(bool wGlowe=true)
+    {
+        if(!Gotowa || Przejeta || NaLapach)return false;
+        guardLeft=BraxObozCyklKroku.GuardSeconds;
+        string id=null;
+        var lista=wGlowe?postac.headReactions:postac.bodyReactions;
+        if(lista!=null)foreach(var n in lista)if(HasClip(n)){id=n;break;}
+        if(id==null)foreach(var n in wGlowe?new[]{"HIT_R1_HEAD","HIT_HEAD","HIT_BODY"}:new[]{"HIT_R1_BODY","HIT_BODY","HIT_HEAD"})
+            if(HasClip(n)){id=n;break;}
+        if(id==null)return false;
+        wDrodze=false;cien=false;jednorazowa=id;akcja=null;campTime=0f;reakcjaNaCios=true;
+        Widoczna(true);Graj(id,0f,true);return true;
+    }
 
     /// <summary>Ustawienie na miejscu bez biegu (zbiórka przy trenerze na starcie obozu), przodem do punktu `patrz`.</summary>
     public bool Postaw(Vector3 miejsce, Vector3 patrz)
@@ -359,6 +397,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
     /// <summary>Nyxa przechodzi na matę stanowiska (pozycja, przodem do Braxa) i staje w gardzie z łapami.</summary>
     public bool Lapy(Vector3 pozycja, Vector3 doBraxa)
     {
+        PrzygotujInterakcje();
         if (!Gotowa || Przejeta || NaLapach) return false;
         // Update already suspends the route while NaLapach is true.
         domPozycja = transform.position; domObrot = transform.rotation;
@@ -486,6 +525,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
 
     public bool Wykonaj(Vector3 p)
     {
+        PrzygotujInterakcje();
         if (string.IsNullOrEmpty(Kontekst(p))) return false;
         return stanowiskoTarcz && stanowiskoTarcz.Wykonaj(p);
     }

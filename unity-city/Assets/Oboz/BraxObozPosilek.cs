@@ -36,6 +36,9 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
         internal float przejecie;
         Transform kawalek;
         bool jem;
+        bool pozycjaLigi;
+        internal bool sprzatany;
+        Transform rodzicSztuccow;
         Vector3 odlozona;
         Quaternion kierunek;
         Transform biodra,kregoslup,glowa,bark,lokiec;
@@ -59,10 +62,10 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
         internal void Pij(){ if(podano&&!Zajety&&!wypite){pije=true;czas=0;} }
         Vector3 szklanka;
         float wysokosc,poziom;
-        internal bool Usiadz(Transform visual, Transform miejsce, Transform sztucce)
+        internal bool Usiadz(Transform visual, Transform miejsce, Transform sztucce,string id=null,bool wspolnaPoza=false)
         {
             if(!visual||!miejsce||!sztucce)return false;
-            lawka=miejsce;widelec=sztucce;
+            lawka=miejsce;widelec=sztucce;rodzicSztuccow=widelec.parent;pozycjaLigi=wspolnaPoza;
             odlozona=widelec.localPosition;kierunek=widelec.localRotation;
             twarz=visual.GetComponentInChildren<BraxObozTwarzRuch>(true);
             var kosci=visual.GetComponentsInChildren<Transform>(true);
@@ -75,13 +78,26 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             nadgarstki=Para("Hand");srodkowe=Para("HandMiddle1");
             // Lip seam at the centre of each v271 muzzle, transformed from
             // the face exporter into the local Head frame (Unity mirrors Z).
-            kot=twarz && twarz.kto=="NYXA" || visual.GetComponentInParent<BraxObozNyxa>();
+            kot=id!=null?id=="NYXA":twarz && twarz.kto=="NYXA" || visual.GetComponentInParent<BraxObozNyxa>();
             warga=kot?new Vector3(9.705987f,-.629152f,2.229672f):new Vector3(9.371142f,-.064632f,4.473421f);
             lewa=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigLeftHand");
             dlon=BraxObozRuchStanowiska.Dlon.Znajdz(kosci,"mixamorigRightHand");
             for(int i=0;i<2;i++)if(!uda[i]||!kolana[i]||!stopy[i]||!palce[i]||
                 !ramiona[i]||!przedramiona[i]||!nadgarstki[i]||!srodkowe[i])return false;
             if(!biodra||!kregoslup||!glowa||!bark||!lokiec||!dlon.Gotowa||!lewa.Gotowa)return false;
+            if(id!=null && id!="BRAX" && id!="NYXA")
+            {
+                // Prefer an authored mouth marker. Other native rigs do not
+                // share Brax's local head axes or the cat's muzzle offsets.
+                var marker=Array.Find(kosci,t=>t.name=="OBÓZ · Usta" || t.name=="Mouth" || t.name=="Usta");
+                var neck=Kosc("Neck");var top=Kosc("HeadTop_End")??Kosc("Head_End");
+                float height=top?(top.position-glowa.position).magnitude:neck?(glowa.position-neck.position).magnitude*2f:0f;
+                if(!marker && height<.02f*K)return false;
+                // Bone-derived contact for rigs without a facial marker;
+                // its visual fit remains part of the ten-character review.
+                var mouth=marker?marker.position:glowa.position+Vector3.up*(height*.28f)+lawka.forward*(height*.45f);
+                warga=glowa.InverseTransformPoint(mouth);
+            }
             pozaPrzyStole.Przygotuj(kosci);
             return true;
         }
@@ -91,8 +107,20 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             pozaPrzyStole.Cofnij();
             if(twarz)twarz.Kęs(-1);
             if(kawalek)UnityEngine.Object.Destroy(kawalek.gameObject);
-            if(widelec){widelec.gameObject.SetActive(false);widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
+            if(widelec){widelec.SetParent(rodzicSztuccow,false);widelec.gameObject.SetActive(false);widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
             if(zestaw)UnityEngine.Object.Destroy(zestaw.gameObject);
+            zestaw=null;kawalek=null;
+        }
+        internal void PrzygotujSprzatanie()
+        {
+            if(!zestaw||!podano||!zjedzone||!wypite)return;
+            sprzatany=true;
+            if(widelec)
+            {
+                widelec.SetParent(zestaw,false);
+                widelec.localPosition=new Vector3(.146f,.019f,-.060f);
+                widelec.localRotation=Quaternion.identity;
+            }
         }
         internal void Przygotuj(Transform taca,Produkt danie,Produkt napoj,BraxObozPosilek stol)
         {
@@ -127,14 +155,17 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             float siad=Mathf.SmoothStep(0,1,siadanie);
             // A bench is 45 cm above the floor. Anchor the pelvis above the
             // cushion contact plane, not inside the plank. Keep both soles level.
-            biodra.position=lawka.position+K*(gora*Mathf.Lerp(.58f,kot?.165f:.300f,siad)+przod*Mathf.Lerp(.29f,kot?-.035f:.005f,siad));
-            if(kot)biodra.rotation=Quaternion.AngleAxis(28f*siad,bok)*biodra.rotation;
-            for(int i=0;i<2;i++)
+            if(!pozycjaLigi)
             {
-                float znak=i==0?-1f:1f;
-                var kostka=lawka.position+K*(przod*(kot?.37f:.354f)+bok*(znak*.172f)-gora*(kot?.306f:.332f));
-                Ustaw(uda[i],kolana[i],stopy[i],kostka,przod-bok*znak*.161f);
-                Celuj(stopy[i],palce[i],przod-gora*.455f+bok*(znak*.09f));
+                biodra.position=lawka.position+K*(gora*Mathf.Lerp(.58f,kot?.165f:.300f,siad)+przod*Mathf.Lerp(.29f,kot?-.035f:.005f,siad));
+                if(kot)biodra.rotation=Quaternion.AngleAxis(28f*siad,bok)*biodra.rotation;
+                for(int i=0;i<2;i++)
+                {
+                    float znak=i==0?-1f:1f;
+                    var kostka=lawka.position+K*(przod*(kot?.37f:.354f)+bok*(znak*.172f)-gora*(kot?.306f:.332f));
+                    Ustaw(uda[i],kolana[i],stopy[i],kostka,przod-bok*znak*.161f);
+                    Celuj(stopy[i],palce[i],przod-gora*.455f+bok*(znak*.09f));
+                }
             }
             if(jem)
             {
@@ -233,7 +264,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
                     pozaPrzyStole.Brzeg(przod,gora,przejecie,kot);
                 }
             }
-            else {widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
+            else if(!sprzatany){widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
             if(kubek)
             {
                 if(pije)
@@ -262,6 +293,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
     void OnDisable()=>Wyczysc();
     void Wyczysc()
     {
+        if(PosilekDniaTrwa || goscieDnia!=null){ZakonczPosilekDnia();return;}
         WyzerujKarte();
         if(obsluga && wDrodze!=null)obsluga.Anuluj();
         wDrodze=null;
@@ -310,6 +342,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
     void Przyjmij()
     {
         if(!obsluga||!obsluga.Wolna||brax.zestaw)return;
+        if(!ZrodlaPosilku(out var problem)){BladPosilku(problem);return;}
         if(razem)
         {
             int i=Naprzeciw();
@@ -324,6 +357,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
     }
     void LateUpdate()
     {
+        if(PosilekDniaTrwa){KrokPosilkuDnia();return;}
         if(!gracz || !gracz.seat || !gracz.ready)
         {
             if(numer>=0)Wyczysc();

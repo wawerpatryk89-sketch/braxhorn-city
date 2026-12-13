@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -111,30 +112,68 @@ public sealed partial class BraxObozWyposazenie : BraxObozProfilSprzetu
         var ceramic=BraxObozMaterials.Plain("stolowka-porcelana",new Color(.87f,.9f,.93f),.71f);
         var stainless=BraxObozMaterials.Plain("stolowka-stal",new Color(.74f,.78f,.84f),.78f,.84f);
         var spoon=new BraxObozWyposazenie().Widelec();
-        var meal=room.gameObject.AddComponent<BraxObozPosilek>();
+        var meal=room.GetComponent<BraxObozPosilek>();
+        if(!meal)meal=room.gameObject.AddComponent<BraxObozPosilek>();
         meal.miejsca=Array.FindAll(seats,s=>s.label=="STOŁÓWKA" && !s.lie);
         meal.sztucce=new Transform[meal.miejsca.Length];
+        meal.dania=Array.Empty<BraxObozPosilek.Produkt>();
+        meal.napoje=Array.Empty<BraxObozPosilek.Produkt>();
         var templates=new GameObject("Karta • modele porcji").transform;
         templates.SetParent(room,false);templates.gameObject.SetActive(false);
         BraxObozPosilek.Produkt Pozycja(string id,string tytul,string opis,float miara,float poziom)
         {
             string path="Assets/Source/Prywatne/Oboz/Menu/"+id;
+            if(!File.Exists(path+".glb"))
+            {
+                BraxBuildQuality.Warn("OBÓZ STOŁÓWKA BRAK PORCJI 3D: "+path+".glb; odtwórz oryginał przez dining_assets, bez zamiennika");
+                return null;
+            }
+            AssetDatabase.ImportAsset(path+".glb",ImportAssetOptions.ForceSynchronousImport);
             var src=AssetDatabase.LoadAssetAtPath<GameObject>(path+".glb");
-            var foto=AssetDatabase.LoadAssetAtPath<Texture2D>(path+".png");
-            if(!src||!foto)throw new InvalidOperationException("Brak produktu Tripo "+id);
+            if(!src || src.GetComponentsInChildren<Renderer>(true).Length==0)
+            {
+                BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: nie zaimportowano geometrii oryginalnej porcji "+path+".glb");
+                return null;
+            }
+            Texture2D foto=null;
+            if(File.Exists(path+".png"))
+            {
+                // Błąd obrazka karty nie może usuwać realnego dania ani kucharki.
+                // Zachowaj rozdzielczość i piksele; napraw tylko typ importera.
+                try
+                {
+                    AssetDatabase.ImportAsset(path+".png",ImportAssetOptions.ForceSynchronousImport);
+                    var importer=AssetImporter.GetAtPath(path+".png") as TextureImporter;
+                    if(importer && (importer.textureType!=TextureImporterType.Default ||
+                        importer.textureShape!=TextureImporterShape.Texture2D))
+                    {
+                        importer.textureType=TextureImporterType.Default;
+                        importer.textureShape=TextureImporterShape.Texture2D;
+                        importer.SaveAndReimport();
+                    }
+                    foto=AssetDatabase.LoadAssetAtPath<Texture2D>(path+".png");
+                }
+                catch(Exception e){BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: miniatura "+id+" — "+e.Message);}
+            }
+            if(!foto)BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: brak miniatury "+path+".png; oryginalna porcja 3D pozostaje dostępna");
             var ob=new GameObject(tytul).transform;ob.SetParent(templates,false);
             var model=UnityEngine.Object.Instantiate(src,ob,false);
             model.transform.localScale*=miara;
             return new BraxObozPosilek.Produkt{model=ob,nazwa=tytul,opis=opis,miniatura=foto,wysokosc=poziom};
         }
+        BraxObozPosilek.Produkt Load(string id,string title,string description,float size,float height)
+        {
+            try{return Pozycja(id,title,description,size,height);}
+            catch(Exception e){BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: oryginalny produkt "+id+" — "+e);return null;}
+        }
         var odcienie=new[]{new Color(.48f,.23f,.11f),new Color(.96f,.51f,.27f),new Color(.83f,.48f,.19f),
             new Color(.79f,.42f,.12f),new Color(.91f,.52f,.16f)};
-        meal.dania=new[]{
-            Pozycja("stek","Stek z grilla","Szparagi, ziemniaki i masło ziołowe",.216f,.033f),
-            Pozycja("losos","Łosoś z ryżem","Brokuły i cytryna",.216f,.04f),
-            Pozycja("kurczak","Pieczony kurczak","Frytki i surówka",.216f,.032f),
-            Pozycja("schabowy","Kotlet panierowany","Ziemniaki z koperkiem i buraczki",.216f,.044f),
-            Pozycja("spaghetti","Spaghetti bolognese","Sos mięsny, ser i bazylia",.216f,.079f)};
+        meal.dania=Array.FindAll(new[]{
+            Load("stek","Stek z grilla","Szparagi, ziemniaki i masło ziołowe",.216f,.033f),
+            Load("losos","Łosoś z ryżem","Brokuły i cytryna",.216f,.04f),
+            Load("kurczak","Pieczony kurczak","Frytki i surówka",.216f,.032f),
+            Load("schabowy","Kotlet panierowany","Ziemniaki z koperkiem i buraczki",.216f,.044f),
+            Load("spaghetti","Spaghetti bolognese","Sos mięsny, ser i bazylia",.216f,.079f)},p=>p!=null);
         for(int i=0;i<meal.dania.Length;i++)
         {
             var kes=new BraxObozWyposazenie();
@@ -142,11 +181,11 @@ public sealed partial class BraxObozWyposazenie : BraxObozProfilSprzetu
             meal.dania[i].kes=Mount(templates,Vector3.zero,"Kęs "+i,kes.Finish("Porcja na widelcu",1),
                 BraxObozMaterials.Plain("oboz-kes-"+i,odcienie[i],.21f));
         }
-        meal.napoje=new[]{
-            Pozycja("woda","Woda gazowana","Z kostkami lodu",.106f,.106f),
-            Pozycja("sok","Sok pomarańczowy","Na zimno",.14f,.14f),
-            Pozycja("kawa","Kawa mrożona","Z mlekiem i lodem",.155f,.155f),
-            Pozycja("koktajl","Koktajl truskawkowy","Z kawałkiem truskawki",.166f,.166f)};
+        meal.napoje=Array.FindAll(new[]{
+            Load("woda","Woda gazowana","Z kostkami lodu",.106f,.106f),
+            Load("sok","Sok pomarańczowy","Na zimno",.14f,.14f),
+            Load("kawa","Kawa mrożona","Z mlekiem i lodem",.155f,.155f),
+            Load("koktajl","Koktajl truskawkowy","Z kawałkiem truskawki",.166f,.166f)},p=>p!=null);
         meal.pustyTalerz=Mount(templates,Vector3.zero,"Talerz po posiłku",new BraxObozWyposazenie().Talerz(),ceramic);
         var glass=BraxObozMaterials.Plain("stolowka-szklo",new Color(.76f,.93f,.97f,.235f),.8f);
         glass.SetFloat("_Mode",3);glass.SetInt("_SrcBlend",(int)UnityEngine.Rendering.BlendMode.One);
@@ -168,7 +207,12 @@ public sealed partial class BraxObozWyposazenie : BraxObozProfilSprzetu
             handle.gameObject.SetActive(false);
             meal.sztucce[i]=handle;
         }
-        Wnetrze(room,0);
-        BraxObozKuchnia.Obsluga(room,meal);
+        try{Wnetrze(room,0);}
+        catch(Exception e){BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: dodatkowe wnętrze — "+e);}
+        // Obsługa jest niezależna od brakującego pojedynczego produktu/obrazka.
+        try{BraxObozKuchnia.Obsluga(room,meal);}
+        catch(Exception e){BraxBuildQuality.Warn("OBÓZ STOŁÓWKA BRAK KUCHARKI: "+e);}
+        Debug.Log("BRAXHORN_OBOZ_MEAL_SOURCES seats="+meal.miejsca.Length+" dishes="+meal.dania.Length+
+            "/5 drinks="+meal.napoje.Length+"/4 chef="+(meal.obsluga!=null)+" visualRuntimeVerified=false");
     }
 }

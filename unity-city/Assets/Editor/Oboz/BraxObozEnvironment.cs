@@ -123,10 +123,11 @@ public static partial class BraxObozEnvironment
             Optional("bieżnie",()=>{ RunningTracks(); });
             // Main activity area retained at real scale. Additional cabins/service areas
             // are reconstructed placements; appearance has not been approved.
-            Optional("Domek 1",()=>{ Cabin("Domek 1", -60, -18, -90); });
-            Optional("Domek 2",()=>{ Cabin("Domek 2", -60, -36, -90); });
-            Optional("Domek 3",()=>{ Cabin("Domek 3", -42, -18, 90); });
-            Optional("Domek 4",()=>{ Cabin("Domek 4", -42, -36, 90); });
+            for(int i=0;i<BraxObozCampusLayout.Domki.Length;i++)
+            {
+                int cabinId=i;var d=BraxObozCampusLayout.Domki[i];
+                Optional(d.nazwa,()=>Cabin(d.nazwa,d.x,d.z,d.yaw,cabinId));
+            }
             Optional("Ring 1",()=>{ Ring("Ring 1", -23, 15); });
             // 30.11: ARENA 1 (klatka pod wiatą z bali) w miejscu oktagonu — tylko po zgodzie właściciela na zamianę.
             if (!BraxObozNowe.Arena1ZamiastOktagonu) Optional("Oktagon",()=>{ Octagon(0, -5); });
@@ -151,6 +152,7 @@ public static partial class BraxObozEnvironment
             // Nie stawiamy fikcyjnych mostow wewnatrz zamknietego obozu.
             // 30.11 (właściciel 23:18–23:31): areny, plac zadań, płot byka, wnętrza domków — unity-tools/oboz/nowe.
             Optional("nowe części obozu 30.11",()=>{ BraxObozNowe.Buduj(root); });
+            Optional("oryginalny puchar CAMP",()=>{ BraxObozPucharBudowa.Buduj(root); });
             Optional("las i murawa",()=>{ BraxObozVegetation.Populate(root); });
             var anchors = Group("Kotwice planu R3 — do połączenia z oryginalnymi modelami", root, Vector3.zero);
             foreach (var a in new[] { ("Fort 3 na 3",83f,25f), ("Chata leśniczego i sklep",-105f,-103f), ("Tartak",76f,-105f), ("Kojce",39f,-94f) })
@@ -160,7 +162,7 @@ public static partial class BraxObozEnvironment
             Optional("wypalenie odbić luster łaźni",()=>{
                 BraxObozServices.BakeBathroomReflections(root);
             });
-            info.bags = bags.ToArray(); info.coveredBags = covered.ToArray(); info.cabinDoors = doors.Take(4).ToArray(); info.arenas = arenas.ToArray();
+            info.bags = bags.ToArray(); info.coveredBags = covered.ToArray(); info.cabinDoors = doors.Take(BraxObozCampusLayout.Domki.Length).ToArray(); info.arenas = arenas.ToArray();
             try { BraxObozMaterials.ValidateHierarchy(root); }
             catch(Exception ex) { BraxBuildQuality.Warn(
                 "OBÓZ PBR DO KONTROLI: "+ex.ToString()); }
@@ -563,9 +565,10 @@ public static partial class BraxObozEnvironment
             new Rect(-1.2f,16f,2.4f,41f),
             // Dziedziniec domków: wejścia naprzeciwko siebie, nie przez elewacje.
             // Lewa kolumna x=-60 i prawa x=-42; obrócone drzwi na środek.
-            new Rect(-51.5f,-41f,2.5f,28f),
+            new Rect(-51.5f,-61f,2.5f,48f),
             new Rect(-56.5f,-19.2f,11.5f,2.4f),
             new Rect(-56.5f,-37.2f,11.5f,2.4f),
+            new Rect(-50.5f,-54.2f,2.35f,2.4f), // domek 5: do krawędzi istniejącego typu ganku
             new Rect(-50.5f,-28f,50.5f,2.4f),
             // Sanitariaty, kuchnia, medyczny i magazyn.
             new Rect(-68f,-61f,68f,2.4f),
@@ -593,7 +596,7 @@ public static partial class BraxObozEnvironment
         paths.Add(new Rect(-26.2f,-90f,2.4f,2f));    // medyczny, próg z=-88
         return paths;
     }
-    static void Cabin(string name, float x, float z, float yaw)
+    static void Cabin(string name, float x, float z, float yaw, int cabinId)
     {
         var t = Group(name, root, P(x,0,z)); t.localRotation = Quaternion.Euler(0,yaw,0);
         Box(t,"Podłoga z desek",new Vector3(0,.08f,0),new Vector3(6.2f,.16f,8.2f),floor);
@@ -653,8 +656,14 @@ public static partial class BraxObozEnvironment
                 new Vector3(1.15f,2.05f,.78f));
         // Replace the fake cuboid table with actual source cooking table,
         // portable field stove, gas cylinder, cookware rack, plates and sink.
-        // This runs on all FOUR cabins; the central doorway stays clear.
+        // Ten sam oryginalny aneks w każdym domku; środkowe przejście wolne.
         BraxObozServices.OwnerCabinKitchenette(t);
+        var corridor=Group("Przejście środkiem domku",t,P(0,.16f,-3.15f));
+        var threshold=Group("Przejście środkiem futryny",t,P(0,.30f,-4.18f));
+        var outside=Group("Wyjście z ganku",t,P(0,.13f,-6.35f));
+        var footPoints=new List<Transform>{corridor,threshold,outside};
+        foreach(var point in new[]{corridor,threshold,outside})
+            point.localRotation=Quaternion.Euler(0,180,0);
         foreach(float side in new[]{-1f,1f})
         {
             // Owner uploaded the complete original single-bed GLB to the
@@ -676,10 +685,23 @@ public static partial class BraxObozEnvironment
             bedSpot.lie=true;
             bedSpot.surfaceY=surface.Value.y;
             bedSpot.hipsAboveRoot=.9f*K;
+            var bedBounds=BraxObozPlacement.BoundsInFrame(t,originalBed.GetComponentsInChildren<Renderer>(true));
+            // Wyjście od strony przejścia, z uwzględnieniem rzeczywistej
+            // szerokości łóżka z narzutą, nie samego materaca 0,90 m.
+            float innerEdge=side<0?bedBounds.max.x:bedBounds.min.x;
+            var exit=Group("Wstań obok łóżka "+(side<0?"A":"B"),t,
+                new Vector3(innerEdge-side*.42f*K,.16f*K,bedBounds.center.z));
+            exit.localRotation=Quaternion.Euler(0,180,0);
+            footPoints.Add(exit);
+            var marker=bedSpot.gameObject.AddComponent<BraxObozLozko>();
+            marker.domek=cabinId;marker.numer=side<0?0:1;marker.miejsce=bedSpot;
+            marker.wyjscie=exit;marker.drzwi=outside;marker.przejscie=corridor;marker.prog=threshold;
         }
         // Nie zostawiaj pionowej szpary na nadprozu ani pod skrzydlem.
         CabinEntranceTrim(t);
         Door(t,name+" — drzwi",new Vector3(-.45f,.17f,-4.18f),.90f,2.10f);
+        var door=t.GetComponentsInChildren<BraxCityDoor>(true).Single();
+        foreach(var marker in t.GetComponentsInChildren<BraxObozLozko>(true))marker.drzwiSterownik=door;
         // Floor top is .16 m. Put the threshold ON that surface instead of
         // embedding its lower 12.5 cm in the cabin/terrain.
         Box(t,"Próg szczelny pod skrzydłem",new Vector3(0,.23f,-4.18f),new Vector3(1.10f,.14f,.26f),metal,false);
@@ -692,6 +714,16 @@ public static partial class BraxObozEnvironment
         BraxObozPlacement.OnGround(entranceStep.transform,
             entranceStep.GetComponentsInChildren<Renderer>(true),
             t.TransformPoint(P(0,0,-4.5f)),name+" — stopień wejścia");
+        Physics.SyncTransforms();
+        foreach(var point in footPoints)
+        {
+            var contact=Physics.RaycastAll(point.position+Vector3.up*(.4f*K),Vector3.down,.8f*K,
+                ~0,QueryTriggerInteraction.Ignore).Where(h=>h.collider &&
+                    h.collider.gameObject.scene==t.gameObject.scene && h.normal.y>.7f &&
+                    h.point.y<=point.position.y+.1f*K).OrderBy(h=>h.distance).FirstOrDefault();
+            if(contact.collider)point.position=contact.point;
+            else BraxBuildQuality.Warn("OBÓZ DOMEK: brak pomiaru podłoża punktu "+name+" / "+point.name);
+        }
     }
     static void ColliderBox(Transform parent,Vector3 pos,Vector3 size){var g=Group("Kolizja zgodna z otworem",parent,pos*K).gameObject;g.AddComponent<BoxCollider>().size=size*K;}
     static void Door(Transform parent,string name,Vector3 hinge,float width,float height)

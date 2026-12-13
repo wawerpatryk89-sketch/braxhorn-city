@@ -54,12 +54,21 @@ class PerActivityInstructions(unittest.TestCase):
             ("BraxObozCwiczenie", "public bool Wykonaj(", "ZnajdzKosci()"),
             ("BraxObozWahadlo", "public bool Wykonaj(", "BraxStatystyki.MaEnergie"),
             ("BraxObozBieznia", "public bool Wykonaj(", "exit=p"),
-            ("BraxObozWyscig", "public bool Wykonaj(", "powrot=gracz.transform.position"),
+            ("BraxObozWyscig", "public bool Wykonaj(", "RozpocznijBieg("),
         ]:
             with self.subTest(component=name):
                 start = body(source(name), method)
                 self.assertLess(start.index("BraxObozInstrukcja.Przed"), start.index(mutation))
                 self.assertLess(start.index("Kontekst("), start.index("BraxObozInstrukcja.Przed"))
+        race=source("BraxObozWyscig")
+        scheduled=body(race,"public bool RozpocznijSerieDnia(")
+        self.assertIn("graczStartuje&&BraxObozInstrukcja.Przed",scheduled)
+        self.assertLess(scheduled.index("BraxObozInstrukcja.Przed"),scheduled.index("RozpocznijBieg("))
+        # Both entry points show the card before the shared method reserves
+        # actors, stores the return position or takes control of the player.
+        start=body(race,"bool RozpocznijBieg(")
+        self.assertIn("powrot=gracz.transform.position",start)
+        self.assertIn("gracz.body.enabled=false",start)
 
     def test_fight_restart_and_mode_change_also_have_cards(self):
         fight = source("BraxObozWalka")
@@ -118,7 +127,10 @@ class PerActivityInstructions(unittest.TestCase):
         day = body(trainer, "void DzienLigi(")
         self.assertLess(day.index("WerdyktyCzekaja"), day.index("!BraxObozPlan.DzisWalki"))
         self.assertIn("TABLICA WYNIKÓW", body(trainer, "void Zbiorka()"))
-        self.assertIn("TABLICĘ WYNIKÓW", body(trainer, "string Status()"))
+        self.assertIn("BraxObozPlan.EtapDnia", body(trainer, "string Status()"))
+        stage=source("BraxObozPlan").split("public static string EtapDnia",1)[1].split("public static int Zlote",1)[0]
+        self.assertIn("TABLICĘ WYNIKÓW",stage)
+        self.assertLess(stage.index("WerdyktyCzekaja"),stage.index("TURNIEJ · PIERWSZY BLOK"))
         self.assertNotIn("ZatwierdzWerdykty", trainer)
 
 

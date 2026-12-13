@@ -10,7 +10,7 @@ public sealed class BraxObozProgress : MonoBehaviour
     {
         public string schemaId = Schema;
         public int version = 2, trainingHits, wonSparrings, lostSparrings;
-        public float campMinutes = 16 * 60;
+        public float campMinutes = 5 * 60;
     }
     public SaveData Data { get; private set; } = new SaveData();
     public bool ReadOnly { get; private set; }

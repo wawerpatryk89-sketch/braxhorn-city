@@ -44,6 +44,15 @@ public static class BraxObozTrainingSetup
         }
         foreach(var bag in scene.GetComponentsInChildren<BraxWorek>(true))
             destinations.Add(new KeyValuePair<string,Vector3>("WOREK",bag.transform.position+Vector3.back*1.05f*K));
+        foreach (var ring in scene.GetComponentsInChildren<BraxObozMiejsceWalki>(true))
+        {
+            destinations.Add(new KeyValuePair<string,Vector3>(ring.nazwa + " · ŚRODEK MATY", ring.transform.position));
+            if (ring.wejscie && ring.wejscie.przed && ring.wejscie.za)
+            {
+                destinations.Add(new KeyValuePair<string,Vector3>(ring.nazwa + " · PRZED WEJŚCIEM", ring.wejscie.przed.position));
+                destinations.Add(new KeyValuePair<string,Vector3>(ring.nazwa + " · ZA WEJŚCIEM", ring.wejscie.za.position));
+            }
+        }
         var bounds=new Bounds(start,Vector3.one*4f*K);
         foreach(var point in destinations)bounds.Encapsulate(point.Value);
         foreach(var race in scene.GetComponentsInChildren<BraxObozWyscig>(true))
@@ -56,8 +65,13 @@ public static class BraxObozTrainingSetup
         }
         bounds.Expand(new Vector3(12f,8f,12f)*K);
         var sources=new List<NavMeshBuildSource>();
+        var ruchomePrzejscia = new List<NavMeshBuildMarkup>();
+        foreach (var entry in scene.GetComponentsInChildren<BraxObozWejscieRingu>(true))
+            if (entry.skrzydlo) ruchomePrzejscia.Add(new NavMeshBuildMarkup { root = entry.skrzydlo, ignoreFromBuild = true });
+        // Navigation sees the openable passage. Runtime sweeps still see the
+        // actual moving gate colliders and wait until the visible ropes open.
         NavMeshBuilder.CollectSources(scene.transform,~((1<<8)|(1<<29)),NavMeshCollectGeometry.PhysicsColliders,0,
-            new List<NavMeshBuildMarkup>(),sources);
+            ruchomePrzejscia,sources);
         if(sources.Count==0)throw new InvalidOperationException("Brak kolizji do przejść zawodników");
         var settings=NavMesh.GetSettingsByIndex(0);
         settings.agentHeight=2.45f;settings.agentRadius=.43f;settings.agentClimb=.30f;settings.agentSlope=40f;

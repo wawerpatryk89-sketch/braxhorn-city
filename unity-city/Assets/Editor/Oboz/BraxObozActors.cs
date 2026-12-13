@@ -285,6 +285,9 @@ public static class BraxObozActors
         go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         var m = go.AddComponent<BraxObozMiejsceWalki>();
         m.nazwa = nazwa; m.polowa = polowa; m.obszar = obszar; m.turniejowa = turniejowa; m.walka = walka; m.gracz = gracz;
+        foreach (var wejscie in parent.GetComponentsInChildren<BraxObozWejscieRingu>(true))
+            if (Vector3.ProjectOnPlane(wejscie.transform.position - m.transform.position, Vector3.up).magnitude < .20f * K)
+            { m.wejscie = wejscie; break; }
         return m;
     }
 }

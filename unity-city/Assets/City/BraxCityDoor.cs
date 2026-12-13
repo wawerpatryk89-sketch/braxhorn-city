@@ -13,6 +13,13 @@ public sealed class BraxCityDoor : MonoBehaviour
     private Quaternion[] rest;
     private float angle,target,swing=1;
     public bool IsOpen=>target>.5f;
+    float zajetePrzezNpcDo;
+    public void PodtrzymajOtwarcie(Vector3 pozycja,float sekundy=1f)
+    {
+        zajetePrzezNpcDo=Mathf.Max(zajetePrzezNpcDo,Time.time+Mathf.Max(.3f,sekundy));
+        if(!IsOpen)Toggle(pozycja);
+        pusto=0f;
+    }
     // DRZWI SAME SIĘ ZAMYKAJĄ (build 14, właściciel 1.11 20:50: „zawsze same się zamykają — otwierają się przy podejściu
     // (lub AKCJĄ), zamykają same po przejściu / gdy gracz odejdzie ok. 3 m, z dźwiękiem zamknięcia; wszystkie drzwi”):
     //  • otwarcie: gracz idzie w stronę drzwi i jest bliżej niż 1.7 m (albo AKCJA) — skrzydło odchyla się od gracza;
@@ -48,6 +55,7 @@ public sealed class BraxCityDoor : MonoBehaviour
     // samo otwieranie i zamykanie (co 0.2 s)
     private void Samo()
     {
+        if(Time.time<zajetePrzezNpcDo){pusto=0f;return;}
         var g=Gracz();if(!g)return;
         Vector3 v=g.position-transform.position;float dy=Mathf.Abs(v.y);v.y=0;float d=v.magnitude;
         bool blisko=dy<2.5f&&d<PromienPusto;

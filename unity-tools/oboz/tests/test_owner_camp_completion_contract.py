@@ -19,6 +19,7 @@ class OwnerCampCompletionContract(unittest.TestCase):
     def setUpClass(cls):
         cls.environment=load(EDITOR/"BraxObozEnvironment.cs")
         cls.campus=load(EDITOR/"BraxObozCampus.cs")
+        cls.layout=load(EDITOR/"BraxObozCampusLayout.cs")
         cls.services=load(EDITOR/"BraxObozServices.cs")
         cls.vegetation=load(EDITOR/"BraxObozVegetation.cs")
         cls.materials=load(EDITOR/"BraxObozMaterials.cs")
@@ -51,8 +52,12 @@ class OwnerCampCompletionContract(unittest.TestCase):
         self.assertNotIn("throw new", checks)
 
     def test_owner_bed_and_kitchen_in_every_cabin(self):
-        for i in range(1,5):
-            self.assertIn(f'Cabin("Domek {i}"',self.environment)
+        cabins=re.findall(r'\("Domek (\d+)",\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\)',self.layout)
+        self.assertEqual(cabins,[("1","-60","-18","-90"),("2","-60","-36","-90"),
+                                 ("3","-42","-18","90"),("4","-42","-36","90"),
+                                 ("5","-42","-53","90")])
+        self.assertIn('i<BraxObozCampusLayout.Domki.Length',self.environment)
+        self.assertIn('Cabin(d.nazwa,d.x,d.z,d.yaw,cabinId)',self.environment)
         self.assertIn('OwnerSingleBed(t,',self.environment)
         self.assertIn('OwnerCabinKitchenette(t)',self.environment)
         self.assertIn('foreach(float side in new[]{-1f,1f})',self.environment)
@@ -70,7 +75,11 @@ class OwnerCampCompletionContract(unittest.TestCase):
         self.assertNotIn('OwnerFieldDiningTable(room,',self.services)
         self.assertIn('Assets/PlayableGenerated/Oboz/ServiceModels/',self.services)
         self.assertIn('data.furniture',self.services)
-        self.assertIn('DiningPlaceSetting(room,table,at,sourceSet)',self.services)
+        # All six original sets retain the room's coordinate frame. The new
+        # identity parent lets the real delivery hide static empty crockery.
+        self.assertIn('Node("Zastawa poza porą posiłku",room,Vector3.zero)',self.services)
+        self.assertIn('marker.zastawa=settings',self.services)
+        self.assertIn('DiningPlaceSetting(settings,table,at,sourceSet)',self.services)
         self.assertIn('UseOriginalContactSurface(tray)',self.services)
         self.assertIn('PlaceOrRemove(utensil,tray.transform',self.services)
         self.assertIn('"24-piece-cutlery-set.glb"',self.services)

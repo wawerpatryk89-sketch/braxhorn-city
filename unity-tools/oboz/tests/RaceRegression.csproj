@@ -1,14 +1,1 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
-    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources>
-    <NuGetAudit>false</NuGetAudit>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="RaceRegression.cs" />
-    <Compile Include="../../../unity-city/Assets/Oboz/BraxObozTorBiegu.cs" />
-    <Compile Include="../../../unity-city/Assets/Oboz/BraxObozRytmKrokow.cs" />
-  </ItemGroup>
-</Project>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources><NuGetAudit>false</NuGetAudit></PropertyGroup><ItemGroup><Compile Include="RaceRegression.cs"/><Compile Include="../../../unity-city/Assets/Oboz/BraxObozTorBiegu.cs"/><Compile Include="../../../unity-city/Assets/Oboz/BraxObozRytmKrokow.cs"/></ItemGroup></Project>

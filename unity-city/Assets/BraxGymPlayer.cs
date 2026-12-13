@@ -15,6 +15,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public bool ready;
     // Read-only pause state for region-specific activities using these controls.
     public bool Paused => paused;
+    // Camp-only ownership. The schedule moves the capsule and samples its
+    // native athlete; ordinary city/estate input remains unchanged.
+    public bool ProwadzonyPrzezLige { get; set; }
     public BraxCityWorld cityWorld;
     public Vector3 worldSpawn=new Vector3(1.5f,.08f,2.8f);
     public int trainingHits;
@@ -48,8 +51,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
     {
         get
         {
+            if(ProwadzonyPrzezLige)return true;
             if(!(ruchy is BraxObozZawodnik))return false;
-            if(BraxObozInstrukcja.Blokuje(this)||BraxObozTablica.Otwarta)return true;
+            if(BraxObozInstrukcja.Blokuje(this)||BraxObozTablica.Otwarta||BraxObozPuchar.Otwarty)return true;
             if(!ligaSterowania && Time.unscaledTime>=szukajLigiPo)
             {ligaSterowania=FindAnyObjectByType<BraxObozLiga>();szukajLigiPo=Time.unscaledTime+1f;}
             return ligaSterowania && ligaSterowania.ZbiorkaTrwa;
@@ -273,6 +277,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private void Update()
     {
         if(!ready||paused||(cityWorld&&cityWorld.loading))return;
+        if(ProwadzonyPrzezLige)
+        {move=Vector2.zero;speed=vertical=0f;hitPending=jumpPending=false;return;}
         float dt=Mathf.Min(Time.deltaTime,.12f);
         if(BlokadaObozu)
         {
@@ -405,6 +411,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     bool pierwszaKlatkaKameryObozu = true;
     private void LateUpdate()
     {
+        if(ProwadzonyPrzezLige)return;
         if(ruchy==null)JumpHips();   // w obozie pozycję bioder ustala tylko klip zawodnika
         if(!ready)return;
         // The camp pause is not Time.timeScale: do not reset or move its camera while paused.
@@ -419,16 +426,12 @@ public sealed class BraxGymPlayer : MonoBehaviour
         else if(!ruchy.Przejete && !BraxObozBieznia.Trwa && !BraxObozCwiczenie.Trwa)
         {
             float dt = Mathf.Min(Time.deltaTime,.1f);
-            if(!kameraTarcz && !paused && BraxObozWahadlo.KameraCwiczenia(this,out var cel,out var bok))
+            if(!kameraTarcz && !paused && BraxObozWahadlo.KameraCwiczenia(this,out _,out var bok,out var obrys,out var sprzet,out var ekran))
             {
                 if(kadrGruszki==null)kadrGruszki=new BraxObozKadr();
                 if(!kameraGruszki)kadrGruszki.Reset();
                 kameraGruszki=true;
-                const float K=BraxObozZawodnik.K;
-                var obrys=new Bounds(cel,new Vector3(1.48f,1.94f,1.48f)*K);
-                obrys.Encapsulate(transform.position-Vector3.up*.06f*K);
-                obrys.Encapsulate(transform.position+Vector3.up*2.05f*K);
-                kadrGruszki.Show(this,obrys,bok+Vector3.up*.22f,BraxObozWahadlo.Wybrana?.transform,.69f);
+                kadrGruszki.Show(this,obrys,bok+Vector3.up*.22f,sprzet,.69f,usableGui:ekran);
             }
             else if(kameraGruszki)
             {

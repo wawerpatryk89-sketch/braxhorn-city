@@ -162,6 +162,11 @@ def remote_preflight(repo: str) -> None:
 
 def restore(repo: str) -> None:
     mode, bull_name = remote_preflight(repo)
+    # Always attempt the owner's exact CAMP trophy in the same source stage.
+    # Missing decorative sources remain a warning under AGENTS.md; never
+    # replace the original with a procedural cup or stop unrelated gameplay.
+    from trophy_assets import restore_optional
+    restore_optional(repo, TARGET / "Trophy")
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="brx-owner-delivery-") as tmp:
         temp = Path(tmp)

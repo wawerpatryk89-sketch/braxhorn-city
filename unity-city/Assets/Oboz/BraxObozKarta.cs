@@ -91,7 +91,7 @@ public sealed partial class BraxObozPosilek
             var p=lista[i];bool wybrany=nr==i;
             BraxGui.Zaokraglony(r,h*.017f,wybrany?new Color(.23f,.197f,.139f):karta);
             if(wybrany)BraxGui.Pigulka(W(r,.006f,.18f,.006f,.64f),bursztyn);
-            GUI.DrawTexture(W(r,.018f,.01f,.235f,.98f),p.miniatura,ScaleMode.ScaleToFit,true);
+            if(p.miniatura)GUI.DrawTexture(W(r,.018f,.01f,.235f,.98f),p.miniatura,ScaleMode.ScaleToFit,true);
             Tekst(W(r,.269f,.093f,.59f,.418f),p.nazwa,h*.038f,papier,true);
             Tekst(W(r,.269f,.525f,.61f,.343f),p.opis,h*.025f,wybrany?bursztyn:BraxGui.Szary,true);
             var znaczek=new Rect(r.xMax-.10f*r.width,r.center.y-h*.029f,h*.058f,h*.058f);
@@ -108,10 +108,15 @@ public sealed partial class BraxObozPosilek
     }
     void OnGUI()
     {
-        if(numer<0||!gracz||gracz.Paused||gracz.seat!=miejsca[numer]||brax.Gotowy<1)return;
+        if(numer<0||miejsca==null||numer>=miejsca.Length||!gracz||gracz.Paused||
+            gracz.seat!=miejsca[numer]||brax==null)return;
+        if(PosilekDniaTrwa){RysujPosilekDnia();return;}
+        if(brax.Gotowy<1)return;
         var r=Pole(menu);
         float h=r.height;
         if(!obsluga||dania==null||napoje==null||dania.Length==0||napoje.Length==0)return;
+        for(int i=0;i<danie.Length;i++)
+        {danie[i]=Mathf.Clamp(danie[i],0,dania.Length-1);napoj[i]=Mathf.Clamp(napoj[i],0,napoje.Length-1);}
         if(menu)
         {
             BraxGui.Zaokraglony(r,h*.046f,atrament);
@@ -157,5 +162,28 @@ public sealed partial class BraxObozPosilek
         if(!brax.wypite && Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))brax.Pij();
         if(brax.zjedzone && brax.wypite && obsluga.Wolna && (drugi==null || drugi.wypite))
             if(Guzik(r,"ZAMÓW PONOWNIE",h*.31f))Wyczysc();
+    }
+    void RysujPosilekDnia()
+    {
+        var r=Pole(false);float h=r.height;
+        if(BladPosilkuDnia.Length>0)
+        {BraxGui.Pigulka(r,atrament);Tekst(r,"POSIŁEK WSTRZYMANY · "+BladPosilkuDnia,h*.20f,bursztyn);return;}
+        if(siadanieDnia<1f||!brax.podano||brax.Zajety)
+        {
+            BraxGui.Pigulka(r,atrament);
+            string status=siadanieDnia<1f?"ZAJMUJEMY MIEJSCA":!brax.podano?
+                "CZEKAJ NA PODANIE · "+obsluga.Status:brax.pije?"PIJESZ":"KĘS "+brax.Kes+" / 3";
+            Tekst(r,status,h*.29f,papier);return;
+        }
+        if(!brax.zjedzone&&Guzik(W(r,0,0,.485f,1),"ZJEDZ",h*.34f,true))brax.Jedz();
+        if(!brax.wypite&&Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))brax.Pij();
+        if(brax.zjedzone&&brax.wypite)
+        {
+            int gotowi=0;foreach(bool z in zapisanoDnia)if(z)gotowi++;
+            BraxGui.Pigulka(r,atrament);
+            string status=PosilekDniaSkonczony?"WSZYSCY PO POSIŁKU · NACZYNIA ODNIESIONE":
+                gotowi<goscieDnia.Length?"PO POSIŁKU "+gotowi+" / "+goscieDnia.Length+" · CZEKAJ NA GRUPĘ":"OBSŁUGA ODNOSI NACZYNIA";
+            Tekst(r,status,h*.27f,papier);
+        }
     }
 }

@@ -171,7 +171,8 @@ public sealed class BraxObozTablica : MonoBehaviour, IBraxInterakcja
         if(BraxObozPlan.Poprzednia!=null&&Guzik(new Rect(panel.xMax-pad-bw*1.5f,y,bw*1.5f,h),archiwum?"BIEŻĄCY":"ARCHIWUM",f,archiwum))
         {archiwum=!archiwum;strona=0;brudna=true;}
         y+=h+pad;
-        float footer=2*h+3*pad;
+        bool przyjmij=!archiwum&&dzien==BraxObozPlan.Dzien&&BraxObozPlan.TablicaCzeka;
+        float footer=(przyjmij?3:2)*h+(przyjmij?4:3)*pad;
         var area=new Rect(panel.x+pad,y,w,panel.yMax-y-footer);
         if(area.width/Mathf.Max(1,area.height)>1.45f)Plansza(area,f);else TabelaTelefon(area,f);
         y=panel.yMax-footer+pad;
@@ -179,6 +180,12 @@ public sealed class BraxObozTablica : MonoBehaviour, IBraxInterakcja
             (widok.symulacja?"   ·   * SYMULACJA RYWALI":"");
         Napis(new Rect(panel.x+pad,y,w,h),info,f-1);
         y+=h+pad;
+        if(przyjmij)
+        {
+            if(Guzik(new Rect(panel.x+pad,y,w,h),"POTWIERDŹ WYNIKI DNIA · DALEJ NA KOLACJĘ",f,true))
+            {if(BraxObozPlan.ZatwierdzDzien()){brudna=true;Zamknij();}return;}
+            y+=h+pad;
+        }
         if(widok.strony>1)
         {
             if(Guzik(new Rect(panel.x+pad,y,2*h,h),"‹ PARY",f)){strona=(strona-1+widok.strony)%widok.strony;brudna=true;}

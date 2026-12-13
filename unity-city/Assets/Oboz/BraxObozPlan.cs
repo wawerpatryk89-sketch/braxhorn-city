@@ -8,7 +8,8 @@ using P = BraxLigaTabela.Proba;
 public static class BraxObozPlan
 {
     public enum Zadanie { Bieg, Worki, Technika, Sila, Sparing, Sen, Zajecia }
-    public static readonly string[] Nazwy = { "BIEG 400 M", "WORKI", "TECHNIKA W RINGU", "SIŁA · 2 STANOWISKA", "SPARINGI", "ODPOCZYNEK / SEN", "ZADANIA DNIA" };
+    public enum Posilek { Sniadanie, Obiad, Kolacja }
+    public static readonly string[] Nazwy = { "OKRĄŻENIE TORU", "WORKI", "TECHNIKA W RINGU", "SIŁA · 2 STANOWISKA", "SPARINGI", "ODPOCZYNEK / SEN", "ZADANIA DNIA" };
     public static readonly Zadanie[] Kolejnosc={Zadanie.Bieg,Zadanie.Worki,Zadanie.Technika,Zadanie.Sila,Zadanie.Zajecia,Zadanie.Sparing,Zadanie.Sen};
     static readonly string[] Dni={"START · TECHNIKA I SPRAWNOŚĆ","TEMPO I SIŁA","WYTRZYMAŁOŚĆ","MOC I KOORDYNACJA","PRZYGOTOWANIE DO TURNIEJU","TURNIEJ · PIERWSZE RUNDY","TURNIEJ · ROZSTRZYGNIĘCIE"};
     public const int DniObozu = 7, DzienTurnieju = 6;
@@ -18,7 +19,9 @@ public static class BraxObozPlan
 
     [Serializable] class Dane
     {
-        public int wersja = 2, oboz = 1, dzien = 1;
+        public int wersja = 3, oboz = 1, dzien = 1;
+        public bool poranekZakonczony, dzienPrzyjety, ogniskoZakonczone;
+        public int[] posilki = new int[BraxLigaTabela.Limit];
         public float bieg;
         public int worek, worekKop, worekCombo, nyxaTraf, nyxaObr, stanowiska;
         public bool sparing;
@@ -48,9 +51,19 @@ public static class BraxObozPlan
                 try
                 {
                     var z = JsonUtility.FromJson<Dane>(raw);
-                    if(z!=null&&(z.wersja==1||z.wersja==2)&&z.dzien>=1&&z.dzien<=DniObozu)
+                    if(z!=null&&(z.wersja>=1&&z.wersja<=3)&&z.dzien>=1&&z.dzien<=DniObozu)
                     {
+                        int wersja = z.wersja;
                         bool stary=z.wersja==1;
+                        if (wersja < 3)
+                        {
+                            const string kopiaPlanu = "braxhorn_oboz_plan_przed_rytmem_0500_20261213";
+                            if (string.IsNullOrEmpty(PlayerPrefs.GetString(kopiaPlanu, ""))) PlayerPrefs.SetString(kopiaPlanu, raw);
+                            // A tournament already played under the earlier rules keeps
+                            // its fixtures and standings. The following camp uses groups.
+                            if (z.liga != null) z.liga.formatTurnieju = z.liga.rozegrane > 0 || z.turniejRozegrany ? 1 : 2;
+                            if (z.poprzednia != null) z.poprzednia.formatTurnieju = 1;
+                        }
                         if(stary)
                         {
                             const string kopia="braxhorn_oboz_plan_przed_skladem_20261213";
@@ -77,8 +90,29 @@ public static class BraxObozPlan
                             }
                         }
                         z.liga?.UaktualnijSklad(false);z.poprzednia?.UaktualnijSklad(false,true);
-                        z.wersja=2;d=z;
-                        if(stary){PlayerPrefs.SetString(Klucz,JsonUtility.ToJson(d));PlayerPrefs.Save();}
+                        if (z.posilki == null || z.posilki.Length != BraxLigaTabela.Limit)
+                        {
+                            var posilki = new int[BraxLigaTabela.Limit];
+                            if (z.posilki != null) Array.Copy(z.posilki, posilki, Math.Min(z.posilki.Length, posilki.Length));
+                            z.posilki = posilki;
+                        }
+                        if (wersja < 3 && z.liga != null && z.dzien <= 5 && z.liga.Poprawna)
+                        {
+                            // Earlier hit counters set the completion bit after the
+                            // first hit. Preserve measurements, but never promote that
+                            // partial attempt to a finished daily task during migration.
+                            foreach (P proba in new[] { P.Worki, P.Technika })
+                                for (int kto = 0; kto < z.liga.N; kto++)
+                                {
+                                    int osoba = kto;
+                                    bool pelny = z.liga.historia.Exists(w => w.dzien == z.dzien && w.zawodnik == osoba && w.proba == proba && w.wartosc >= 100);
+                                    if (kto == z.liga.zawodnik) pelny |= proba == P.Worki ? z.worek >= WorekTrafien && z.worekKop >= WorekKopniec && z.worekCombo >= WorekCombo : z.nyxaTraf >= NyxaTrafien && z.nyxaObr >= NyxaObron;
+                                    int indeks = (int)proba * BraxLigaTabela.Limit + kto, maska = 1 << (z.dzien - 1);
+                                    if (pelny) z.liga.dni[indeks] |= maska; else z.liga.dni[indeks] &= ~maska;
+                                }
+                        }
+                        z.wersja=3;d=z;
+                        if(wersja < 3){PlayerPrefs.SetString(Klucz,JsonUtility.ToJson(d));PlayerPrefs.Save();}
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("BRAXHORN_OBOZ_PLAN zapis nieczytelny, nowy obóz: " + e.Message); }
@@ -101,35 +135,125 @@ public static class BraxObozPlan
         !Array.Exists(Liga.wyniki,x=>x!=0)&&Liga.sparingi[Liga.zawodnik]==0;
     public static string Gracz=>BraxLigaTabela.Imiona[Liga.zawodnik];
     public static string Rywal=>BraxLigaTabela.Imiona[Liga.partner];
-    public static bool WerdyktyCzekaja=>DzienTurniejowy&&!D.turniejRozegrany&&!D.werdyktyPrzyjete&&Liga.rozegrane==0;
-    public static bool DzisWalki=>DzienTurniejowy&&!WerdyktyCzekaja&&!TurniejRozegrany&&!Liga.DzisKoniec(Dzien);
-    public static string NastepnaWalka=>DzisWalki?"WALKA "+(Liga.rozegrane+1)+"/"+Liga.LiczbaWalk+" · "+BraxLigaTabela.Imiona[Liga.Nastepny]:
-        WerdyktyCzekaja?"WERDYKTY TRENINGU · PODEJDŹ DO TABLICY":TurniejRozegrany?OstatniWynik:"KONIEC WALK DNIA · ŚPIJ W DOMKU";
+    public static bool WerdyktyCzekaja => DzienTurniejowy && !D.werdyktyPrzyjete && Liga.rozegrane == 0;
+    public static bool DzisWalki => DzienTurniejowy && !WerdyktyCzekaja && !TurniejRozegrany && !Liga.DzisKoniec(Dzien);
+    public static string NastepnaWalka
+    {
+        get
+        {
+            if (WerdyktyCzekaja) return "WERDYKTY TRENINGU · PODEJDŹ DO TABLICY";
+            if (TurniejRozegrany) return OstatniWynik;
+            if (!DzisWalki) return "KONIEC WALK DNIA · TABLICA WYNIKÓW";
+            var m = Liga.NastepnyMeczGracza(Dzien);
+            int rywal = m == null ? Liga.formatTurnieju == 1 ? Liga.Nastepny : -1 : m.zawodnikA == Liga.zawodnik ? m.zawodnikB : m.zawodnikA;
+            return rywal < 0 ? "ARENA GŁÓWNA · WALKI POZOSTAŁYCH ZAWODNIKÓW" :
+                (Dzien == 6 ? "GRUPA " + (Liga.Grupa(Liga.zawodnik) == 0 ? "A" : "B") : "FAZA FINAŁOWA") + " · " + BraxLigaTabela.Imiona[rywal];
+        }
+    }
     public static string Podpis(string t)=>t.Replace("BRAXHORN","{B}").Replace("NYXĄ","{R}").Replace("NYXA","{R}").Replace("BRAX",Gracz).Replace("{R}",Rywal).Replace("{B}","BRAXHORN");
     public static int Oboz => D.oboz;
     public static int Dzien => D.dzien;
     public static bool DzienTurniejowy => D.dzien >= DzienTurnieju;
     public static bool DzienSparingu => !DzienTurniejowy;
-    public static string NazwaDnia=>Dni[Dzien-1];
-    public static int WymaganeSparingi=>BraxLigaTabela.CelSparingow(Dzien);
-    public static int SparingiDzis=>Liga.SparingiDzis(Liga.zawodnik,Dzien);
-    public static bool ZadaniaDniaWykonane=>!DzienTurniejowy&&Zrobione(Zadanie.Bieg)&&Zrobione(Zadanie.Worki)&&
-        Zrobione(Zadanie.Technika)&&Zrobione(Zadanie.Sila)&&Zrobione(Zadanie.Zajecia);
-    public static bool MoznaSparowac=>DzienSparingu&&ZadaniaDniaWykonane;
-    public static bool DzienUkonczony=>DzienTurniejowy?!WerdyktyCzekaja&&!DzisWalki:ZadaniaDniaWykonane&&SparingiDzis>=WymaganeSparingi;
-    public static bool ProbaDnia(P p)=>p>=0&&p<P.Sparing&&p!=P.Worki&&p!=P.Technika&&BraxLigaTabela.Termin[(int)p]==Dzien;
-    public static int ZajeciaWymagane {get{int n=0;for(int p=0;p<(int)P.Sparing;p++)if(ProbaDnia((P)p))n++;return n;}}
-    public static int ZajeciaWykonane {get{int n=0;var t=Liga;for(int p=0;p<(int)P.Sparing;p++)if(ProbaDnia((P)p)&&t.UkonczylProbe(t.zawodnik,(P)p,Dzien))n++;return n;}}
+    public static string NazwaDnia => Dni[Dzien-1];
+    public static int WymaganeSparingi => BraxLigaTabela.CelSparingow(Dzien);
+    public static int SparingiDzis => Liga.SparingiDzis(Liga.zawodnik,Dzien);
+    public static int NastepnySparing => BraxObozHarmonogram.PartnerSparingu(Liga.zawodnik, Dzien, SparingiDzis);
+    public static bool PoranekZakonczony => D.poranekZakonczony;
+    public static bool TablicaPrzyjeta => D.dzienPrzyjety;
+    public static bool OgniskoZakonczone => D.ogniskoZakonczone;
+    public static bool OgniskoCzeka => TablicaPrzyjeta && WszyscyPoPosilku(Posilek.Kolacja) && !OgniskoZakonczone;
+    public static bool TablicaCzeka => DzienUkonczony && !TablicaPrzyjeta;
+    public static P[] Zadania(int kto) => BraxObozHarmonogram.Zadania(kto, Dzien);
+    public static BraxObozHarmonogram.StartBiegu[] SeriaBiegu(int dzien, int seria) => BraxObozHarmonogram.SeriaBiegu(dzien, seria);
+    public static BraxObozHarmonogram.StartBiegu[] SeriaBiegu(int seria) => SeriaBiegu(Dzien, seria);
+    public static int ZadaniaWykonane(int kto) => Liga.ZadaniaWykonane(kto, Dzien);
+    public static bool ZadaniaDniaWykonane => ZadaniaWykonane(Liga.zawodnik) == BraxObozHarmonogram.LiczbaZadan(Dzien);
+    public static bool WszyscyZadaniaWykonane => Liga.WszyscyZadaniaWykonane(Dzien);
+    public static bool WszyscyPoSparingach => Liga.WszyscyPoSparingach(Dzien);
+    public static bool WszyscyPoBiegu
+    {
+        get { for (int i = 0; i < Liga.N; i++) if (!Liga.UkonczylProbe(i, P.Petla, Dzien)) return false; return true; }
+    }
+    public static bool WszyscyPoPierwszychZadaniach
+    {
+        get
+        {
+            if (DzienTurniejowy) return Liga.BlokTurniejuZakonczony(Dzien, 0);
+            for (int i = 0; i < Liga.N; i++) for (int j = 0; j < 3; j++)
+                if (!Liga.UkonczylProbe(i, BraxObozHarmonogram.Zadanie(i, Dzien, j), Dzien)) return false;
+            return true;
+        }
+    }
+    public static bool MoznaSparowac => DzienSparingu && PoranekZakonczony && WszyscyPoPosilku(Posilek.Obiad) && WszyscyZadaniaWykonane;
+    public static bool DzienUkonczony => PoranekZakonczony && WszyscyPoPosilku(Posilek.Obiad) &&
+        (DzienTurniejowy ? !WerdyktyCzekaja && Liga.DzisKoniec(Dzien) : WszyscyZadaniaWykonane && Liga.WszyscyPoSparingach(Dzien));
+    public static bool ProbaDnia(P p) => ProbaDnia(Liga.zawodnik, p);
+    public static bool ProbaDnia(int kto, P p) => BraxObozHarmonogram.IndeksZadania(kto, Dzien, p) >= 0;
+    public static bool MoznaWykonacProbe(int kto, P p)
+    {
+        if (!PoranekZakonczony || kto < 0 || kto >= Liga.N || TablicaPrzyjeta) return false;
+        int indeks = BraxObozHarmonogram.IndeksZadania(kto, Dzien, p);
+        return indeks == 0 || indeks > 0 && (indeks < 3 ? WszyscyPoPosilku(Posilek.Sniadanie) : WszyscyPoPosilku(Posilek.Obiad));
+    }
+    // Optional measured player practice remains available after breakfast. It
+    // cannot satisfy a different assigned task or bypass its lunch checkpoint.
+    public static bool MoznaZapisacProbe(int kto, P proba) => MoznaWykonacProbe(kto, proba) ||
+        kto == Liga.zawodnik && !DzienTurniejowy && PoranekZakonczony && !TablicaPrzyjeta &&
+        proba >= P.Sprint && proba < P.Sparing && !ProbaDnia(kto, proba) && WszyscyPoPosilku(Posilek.Sniadanie);
+    public static int ZajeciaWymagane => BraxObozHarmonogram.LiczbaZadan(Dzien);
+    public static int ZajeciaWykonane => ZadaniaWykonane(Liga.zawodnik);
     public static string OpisZajec
     {
         get
         {
-            string s="";var t=Liga;
-            for(int p=0;p<(int)P.Sparing;p++)if(ProbaDnia((P)p))
-            {if(s.Length>0)s+=" · ";s+=(t.UkonczylProbe(t.zawodnik,(P)p,Dzien)?"✓ ":"")+BraxLigaTabela.Nazwy[p].Split('·')[0].Trim();}
+            string s = "";
+            for (int j = 0; j < ZajeciaWymagane; j++)
+            {
+                var p = BraxObozHarmonogram.Zadanie(Liga.zawodnik, Dzien, j);
+                if (s.Length > 0) s += " · ";
+                s += (Liga.UkonczylProbe(Liga.zawodnik, p, Dzien) ? "✓ " : "") + BraxLigaTabela.Nazwy[(int)p].Split('·')[0].Trim();
+            }
             return s;
         }
     }
+    public static bool PosilekZjedzony(int kto, Posilek typ) => kto >= 0 && kto < Liga.N && typ >= Posilek.Sniadanie && typ <= Posilek.Kolacja && (D.posilki[kto] & (1 << (int)typ)) != 0;
+    public static bool WszyscyPoPosilku(Posilek typ)
+    {
+        for (int i = 0; i < Liga.N; i++) if (!PosilekZjedzony(i, typ)) return false;
+        return true;
+    }
+    public static bool MoznaJesc(Posilek typ) => PoranekZakonczony && (typ == Posilek.Sniadanie ? WszyscyPoBiegu :
+        typ == Posilek.Obiad ? WszyscyPoPosilku(Posilek.Sniadanie) && WszyscyPoPierwszychZadaniach :
+        typ == Posilek.Kolacja && TablicaPrzyjeta);
+    public static bool ZjedzPosilek(int kto, Posilek typ)
+    {
+        if (kto < 0 || kto >= Liga.N || !MoznaJesc(typ) || PosilekZjedzony(kto, typ)) return false;
+        D.posilki[kto] |= 1 << (int)typ; Zapisz(true); return true;
+    }
+    public static bool ZakonczPoranek()
+    {
+        if (PoranekZakonczony) return false;
+        D.poranekZakonczony = true; Zapisz(true); return true;
+    }
+    public static bool ZatwierdzDzien()
+    {
+        if (!TablicaCzeka) return false;
+        Liga.KoniecDnia(Dzien, DzisZrobione, DzisMozliwe);
+        D.dzienPrzyjety = true; Zapisz(true); return true;
+    }
+    public static bool ZakonczOgnisko()
+    {
+        if (!OgniskoCzeka) return false;
+        D.ogniskoZakonczone = true; Zapisz(true); return true;
+    }
+    public static bool MoznaWalke(BraxLigaTabela.MeczTurnieju mecz) => mecz != null && DzisWalki && mecz.dzien == Dzien &&
+        PoranekZakonczony && WszyscyPoPosilku(mecz.etap == 1 || mecz.etap == 3 ? Posilek.Sniadanie : Posilek.Obiad) && !mecz.rozegrany;
+    public static string EtapDnia => !PoranekZakonczony ? "05:00 · POBUDKA I ZBIÓRKA" : !WszyscyPoBiegu ? "PORANNY BIEG · SERIE 4 + 4 + 2" :
+        !WszyscyPoPosilku(Posilek.Sniadanie) ? "ŚNIADANIE" : WerdyktyCzekaja ? "WERDYKTY TRENINGU · POTWIERDŹ TABLICĘ WYNIKÓW" :
+        !WszyscyPoPierwszychZadaniach ? DzienTurniejowy ? "TURNIEJ · PIERWSZY BLOK" : "PIERWSZE DWA ZADANIA" :
+        !WszyscyPoPosilku(Posilek.Obiad) ? "OBIAD" : !DzienUkonczony ? DzienTurniejowy ? "TURNIEJ · DRUGI BLOK" : !WszyscyZadaniaWykonane ? "DWA ZADANIA PO OBIADZIE" : "DWA SPARINGI KAŻDEGO ZAWODNIKA" :
+        !TablicaPrzyjeta ? "ODCZYT I POTWIERDZENIE TABLICY" : !WszyscyPoPosilku(Posilek.Kolacja) ? "KOLACJA" : !OgniskoZakonczone ? "NOCNE OGNISKO · PRZEMOWA TRENERA" : "DOMKI · SEN DO 05:00";
     public static int Zlote => D.zlote;
     public static int Brazowe=>D.braz;
     public static int Srebrne => D.srebrne;
@@ -141,39 +265,40 @@ public static class BraxObozPlan
 
     public static bool Zrobione(Zadanie z)
     {
-        var x = D;
         switch (z)
         {
-            case Zadanie.Bieg: return x.bieg >= MetryBiegu;
-            case Zadanie.Worki: return x.worek >= WorekTrafien && x.worekKop >= WorekKopniec && x.worekCombo >= WorekCombo;
-            case Zadanie.Technika: return x.nyxaTraf >= NyxaTrafien && x.nyxaObr >= NyxaObron;
-            case Zadanie.Sila: return x.stanowiska >= Stanowisk;
-            case Zadanie.Sparing: return DzienSparingu&&SparingiDzis>=WymaganeSparingi;
-            case Zadanie.Zajecia: return !DzienTurniejowy&&ZajeciaWykonane>=ZajeciaWymagane;
+            case Zadanie.Bieg: return Liga.UkonczylProbe(Liga.zawodnik, P.Petla, Dzien);
+            case Zadanie.Worki: return Liga.UkonczylProbe(Liga.zawodnik, P.Worki, Dzien);
+            case Zadanie.Technika: return Liga.UkonczylProbe(Liga.zawodnik, P.Technika, Dzien);
+            case Zadanie.Sila: return D.stanowiska >= Stanowisk;
+            case Zadanie.Sparing: return DzienSparingu && SparingiDzis >= WymaganeSparingi;
+            case Zadanie.Zajecia: return ZadaniaDniaWykonane;
             default: return false;
         }
     }
-
-    /// <summary>Zadania dzisiejszego dnia (bez snu); w dniu turnieju — żadnych, tylko turniej.</summary>
-    public static bool Dzisiaj(Zadanie z) => !DzienTurniejowy && (z != Zadanie.Sparing || DzienSparingu) && z != Zadanie.Sen;
-
+    public static bool Dzisiaj(Zadanie z) => z == Zadanie.Bieg || !DzienTurniejowy &&
+        (z == Zadanie.Worki && ProbaDnia(P.Worki) || z == Zadanie.Technika && ProbaDnia(P.Technika) || z == Zadanie.Sparing || z == Zadanie.Zajecia);
     public static string Postep(Zadanie z)
     {
-        var x = D;
         switch (z)
         {
-            case Zadanie.Bieg: return Mathf.FloorToInt(Mathf.Min(x.bieg, MetryBiegu)) + " / " + MetryBiegu.ToString("0") + " m";
-            case Zadanie.Worki: return Mathf.Min(x.worek, WorekTrafien) + "/" + WorekTrafien + " · kopnięcia " + Mathf.Min(x.worekKop, WorekKopniec) + "/" + WorekKopniec + " · combo " + Mathf.Min(x.worekCombo, WorekCombo) + "/" + WorekCombo;
-            case Zadanie.Technika: return "trafienia " + Mathf.Min(x.nyxaTraf, NyxaTrafien) + "/" + NyxaTrafien + " · obrony " + Mathf.Min(x.nyxaObr, NyxaObron) + "/" + NyxaObron;
-            case Zadanie.Sila: return Mathf.Min(x.stanowiska, Stanowisk) + " / " + Stanowisk;
-            case Zadanie.Sparing: return SparingiDzis+" / "+WymaganeSparingi+(ZadaniaDniaWykonane?" · ring / arena":" · po zadaniach");
-            case Zadanie.Zajecia: return ZajeciaWykonane+" / "+ZajeciaWymagane+" · wykaz poniżej";
-            default: return DzienUkonczony?"koniec dnia":"regeneracja · ten sam dzień";
+            case Zadanie.Bieg: return Zrobione(z) ? "UKOŃCZONE OKRĄŻENIE" : "PEŁNE OKRĄŻENIE · WŁASNY PAS";
+            case Zadanie.Worki: return Mathf.Min(D.worek, WorekTrafien) + "/" + WorekTrafien + " · kopnięcia " + Mathf.Min(D.worekKop, WorekKopniec) + "/" + WorekKopniec + " · combo " + Mathf.Min(D.worekCombo, WorekCombo) + "/" + WorekCombo;
+            case Zadanie.Technika: return "trafienia " + Mathf.Min(D.nyxaTraf, NyxaTrafien) + "/" + NyxaTrafien + " · obrony " + Mathf.Min(D.nyxaObr, NyxaObron) + "/" + NyxaObron;
+            case Zadanie.Sparing: return SparingiDzis + " / " + WymaganeSparingi + (MoznaSparowac ? " · ring / arena" : " · po zadaniach całej dziesiątki");
+            case Zadanie.Zajecia: return ZajeciaWykonane + " / " + ZajeciaWymagane;
+            default: return EtapDnia;
         }
     }
-
-    public static int DzisZrobione { get { int n = 0; foreach (Zadanie z in Enum.GetValues(typeof(Zadanie))) if (Dzisiaj(z) && Zrobione(z)) n++; return n; } }
-    public static int DzisMozliwe { get { int n = 0; foreach (Zadanie z in Enum.GetValues(typeof(Zadanie))) if (Dzisiaj(z)) n++; return n; } }
+    public static string PostepProby(int kto, P proba)
+    {
+        if (Liga.WynikDnia(kto, proba, Dzien, out int wynik, out int czas)) return Liga.Formatuj(proba, wynik, czas);
+        if (kto == Liga.zawodnik && proba == P.Worki) return Postep(Zadanie.Worki);
+        if (kto == Liga.zawodnik && proba == P.Technika) return Postep(Zadanie.Technika);
+        return Liga.UkonczylProbe(kto, proba, Dzien) ? "UKOŃCZONE" : "DO WYKONANIA";
+    }
+    public static int DzisZrobione => ZajeciaWykonane + (DzienTurniejowy ? 0 : SparingiDzis);
+    public static int DzisMozliwe => ZajeciaWymagane + WymaganeSparingi;
 
     /// <summary>Forma 0–1: zadania zrobione w dniach 1–5 (do dziś) + średnia statystyk.</summary>
     public static float Forma
@@ -191,84 +316,59 @@ public static class BraxObozPlan
     // ---------------- zdarzenia z gry ----------------
     public static void Bieg(float metry)
     {
-        if (DzienTurniejowy || metry <= 0f) return;
-        bool przed = Zrobione(Zadanie.Bieg); D.bieg += metry;
-        if (!przed && Zrobione(Zadanie.Bieg)) Zaliczone(Zadanie.Bieg);
-        else if (Mathf.FloorToInt(D.bieg / 50f) != Mathf.FloorToInt((D.bieg - metry) / 50f)) Zapisz();
+        // Free walking/running cannot stand in for a measured lap on the track.
+        if (!MoznaWykonacProbe(Liga.zawodnik, P.Petla) || metry <= 0f) return;
+        D.bieg += metry;
     }
     public static void Worek(bool kop, bool combo)
     {
-        if (DzienTurniejowy) return;
+        if (!MoznaZapisacProbe(Liga.zawodnik, P.Worki)) return;
         bool przed = Zrobione(Zadanie.Worki);
         D.worek++; if (kop) D.worekKop++; if (combo) D.worekCombo++;
-        PostepLigi(P.Worki,Mathf.Min(1f,D.worek/(float)WorekTrafien)+Mathf.Min(1f,D.worekKop/(float)WorekKopniec)+Mathf.Min(1f,D.worekCombo/(float)WorekCombo),3);
+        PostepLigi(P.Worki, Mathf.Min(1f, D.worek/(float)WorekTrafien) + Mathf.Min(1f, D.worekKop/(float)WorekKopniec) + Mathf.Min(1f, D.worekCombo/(float)WorekCombo), 3);
         if (!przed && Zrobione(Zadanie.Worki)) Zaliczone(Zadanie.Worki); else Zapisz();
     }
     public static void Nyxa(bool trafienie, bool obrona)
     {
-        if (DzienTurniejowy) return;
+        if (!MoznaZapisacProbe(Liga.zawodnik, P.Technika)) return;
         bool przed = Zrobione(Zadanie.Technika);
         if (trafienie) D.nyxaTraf++; if (obrona) D.nyxaObr++;
-        PostepLigi(P.Technika,Mathf.Min(1f,D.nyxaTraf/(float)NyxaTrafien)+Mathf.Min(1f,D.nyxaObr/(float)NyxaObron),2);
+        PostepLigi(P.Technika, Mathf.Min(1f, D.nyxaTraf/(float)NyxaTrafien) + Mathf.Min(1f, D.nyxaObr/(float)NyxaObron), 2);
         if (!przed && Zrobione(Zadanie.Technika)) { BraxStatystyki.Dodaj(BraxStatystyki.Stat.Technika, 4f); Zaliczone(Zadanie.Technika); } else Zapisz();
     }
-    static void PostepLigi(P p,float suma,int n)
+    static void PostepLigi(P p, float suma, int n) => Liga.Wynik(Liga.zawodnik, p, Mathf.RoundToInt(100*suma/n), Dzien);
+    public static bool ZapiszProbe(int kto, P proba, int wartosc, int czas = 0, bool symulacja = false)
     {
-        Liga.Wynik(Liga.zawodnik,p,Mathf.RoundToInt(100*suma/n),Dzien);
+        if (!MoznaZapisacProbe(kto, proba) || wartosc < 0 || wartosc == 0 && proba != P.LinaPara ||
+            proba == P.Drazek && czas <= 0 || symulacja && kto == Liga.zawodnik) return false;
+        Liga.Wynik(kto, proba, wartosc, Dzien, czas, symulacja);
+        Zapisz(true); return true;
     }
-    public static void Zmierz(P p,int wartosc,int czas=0)
-    {
-        if(DzienTurniejowy||wartosc<0||(wartosc==0&&p!=P.LinaPara))return;
-        var t=Liga;
-        t.Wynik(t.zawodnik,p,wartosc,Dzien,czas);
-        t.Uzupelnij(p,Dzien);
-        Zapisz(true);
-    }
+    public static void Zmierz(P p, int wartosc, int czas = 0) => ZapiszProbe(Liga.zawodnik, p, wartosc, czas);
     static BraxObozTorBiegu sprint,petla;
     public static void ZarejestrujTor(BraxObozTorBiegu tor)
     {
         if(tor.Sprint)sprint=tor;else petla=tor;
     }
-    static void BiegiRywali(int dzien)
-    {
-        P p=dzien==BraxLigaTabela.Termin[(int)P.Sprint]?P.Sprint:P.Petla;
-        if(dzien!=BraxLigaTabela.Termin[(int)p])return;
-        var tor=p==P.Sprint?sprint:petla;
-        if(tor==null)return;
-        var t=Liga;
-        for(int i=0;i<t.N;i++)
-        {
-            if(i==t.zawodnik||t.Surowy(i,p)>0)continue;
-            double czas=BraxObozProbaBiegowa.WynikAI(tor,BraxLigaTabela.Tempo(i));
-            if(czas>0)t.Wynik(i,p,(int)Math.Round(czas*100),dzien);
-        }
-    }
     public static void Wyscig(BraxObozProbaBiegowa bieg)
     {
-        if(DzienTurniejowy || bieg.Gracz.Meta<0)return;
-        var t=Liga;
-        var p=bieg.Tor.Sprint?P.Sprint:P.Petla;
-        foreach(var starter in bieg.Starterzy)
-            if(!starter.WynikZapisany&&starter.Uczestnik>=0&&starter.Uczestnik<t.N&&starter.Meta>0)
-            {
-                t.Wynik(starter.Uczestnik,p,(int)Math.Round(starter.Meta*100),Dzien);
-                starter.WynikZapisany=true;
-            }
-        Zapisz(true);
+        if (bieg == null) return;
+        var p = bieg.Tor.Sprint ? P.Sprint : P.Petla;
+        foreach (var starter in bieg.Starterzy)
+            if (!starter.WynikZapisany && starter.Meta > 0 && ZapiszProbe(starter.Uczestnik, p, (int)Math.Round(starter.Meta * 100)))
+                starter.WynikZapisany = true;
     }
-    public static void Stanowisko(float wynik,P proba)
+    public static void Stanowisko(float wynik, P proba)
     {
-        if (DzienTurniejowy || wynik < .5f || (D.stacje&(1<<(int)proba))!=0) return;
-        D.stacje|=1<<(int)proba;
-        bool przed = Zrobione(Zadanie.Sila); D.stanowiska++;
-        if (!przed && Zrobione(Zadanie.Sila)) Zaliczone(Zadanie.Sila); else Zapisz();
+        if (!MoznaWykonacProbe(Liga.zawodnik, proba) || wynik < .5f || (D.stacje & (1 << (int)proba)) != 0) return;
+        D.stacje |= 1 << (int)proba; D.stanowiska++; Zapisz();
     }
-    public static bool Sparing(int wynik,int dzien,int numer,int rundyA=-1,int rundyB=-1)
+    public static bool Sparing(int wynik, int dzien, int numer, int rundyA = -1, int rundyB = -1) =>
+        ZapiszSparing(Liga.zawodnik, Liga.partner, dzien, numer, wynik, rundyA, rundyB);
+    public static bool ZapiszSparing(int a, int b, int dzien, int numer, int wynik, int rundyA, int rundyB, bool symulacja = false)
     {
-        if(dzien!=Dzien||!MoznaSparowac||!Liga.Sparing(dzien,wynik,numer,rundyA,rundyB))return false;
-        D.sparing=Zrobione(Zadanie.Sparing);
-        if(D.sparing)Zaliczone(Zadanie.Sparing);else Zapisz(true);
-        return true;
+        if (dzien != Dzien || !MoznaSparowac || !Liga.ZapiszSparing(a, b, dzien, numer, wynik, rundyA, rundyB, symulacja)) return false;
+        D.sparing = Zrobione(Zadanie.Sparing); Zapisz(true); return true;
     }
 
     static void Zaliczone(Zadanie z)
@@ -281,30 +381,31 @@ public static class BraxObozPlan
     /// <summary>Sen w domku: koniec dnia. Zwraca komunikat dla gracza.</summary>
     public static string Sen()
     {
-        if(WerdyktyCzekaja)return "NAJPIERW WERDYKTY TRENINGU · TABLICA PRZY PLACU ZBIÓRKI";
-        if (DzisWalki) return "DZIEŃ TURNIEJU — NAJPIERW TURNIEJ NA ARENIE";
-        if(!DzienTurniejowy&&!DzienUkonczony)
-            return "ODPOCZYNEK · ENERGIA 100 · "+(ZadaniaDniaWykonane?"SPARINGI "+SparingiDzis+"/"+WymaganeSparingi:"DOKOŃCZ PLAN DNIA "+DzisZrobione+"/"+DzisMozliwe);
+        if (!DzienUkonczony) return "ODPOCZYNEK · " + EtapDnia;
+        if (!TablicaPrzyjeta) return "NAJPIERW ODCZYT I POTWIERDZENIE DNIA NA TABLICY";
+        if (!WszyscyPoPosilku(Posilek.Kolacja)) return "NAJPIERW KOLACJA CAŁEJ DZIESIĄTKI";
+        if (!OgniskoZakonczone) return "NAJPIERW NOCNE OGNISKO I PRZEMOWA TRENERA";
         string wynik;
-        if (DzienTurniejowy && D.turniejRozegrany)
+        if (Dzien == DniObozu && D.turniejRozegrany)
         {
-            int nr = D.oboz + 1; int z = D.zlote, s = D.srebrne, p = D.punktyUmiejetnosci; string ost = D.ostatniWynik;
-            d = new Dane { poprzednia=Liga, braz=D.braz, oboz = nr, zlote = z, srebrne = s, punktyUmiejetnosci = p, ostatniWynik = ost };
-            wynik = "NOWY OBÓZ NR " + nr + " · DZIEŃ 1";
+            var archiwum = Liga;
+            d = new Dane { liga = new BraxLigaTabela { edycja = D.oboz + 1, zawodnik = archiwum.zawodnik, partner = (archiwum.zawodnik + 1) % BraxLigaTabela.Limit },
+                poprzednia = archiwum, oboz = D.oboz + 1, braz = D.braz, zlote = D.zlote, srebrne = D.srebrne,
+                punktyUmiejetnosci = D.punktyUmiejetnosci, ostatniWynik = D.ostatniWynik };
+            wynik = "NOWY OBÓZ NR " + D.oboz + " · DZIEŃ 1 · 05:00";
         }
         else
         {
-            int zrob = DzisZrobione, moz = DzisMozliwe;
-            Liga.KoniecDnia(Dzien,zrob,moz);
-            D.stacje=0;
-            D.zrobione += zrob; D.mozliwe += moz; D.dzien++;
-            D.bieg = 0; D.worek = D.worekKop = D.worekCombo = D.nyxaTraf = D.nyxaObr = D.stanowiska = 0; D.sparing = false;
-            if(Dzien==DzienTurnieju)PrzygotujWerdykty();
-            if(DzienTurniejowy && Liga.Nastepny>=0)Liga.partner=Liga.Nastepny;
-            wynik = DzienTurniejowy ? "DZIEŃ "+Dzien+" · "+NastepnaWalka : "PLAN "+zrob+"/"+moz+" · DZIEŃ "+Dzien+"/"+DniObozu;
+            if (!DzienTurniejowy) { D.zrobione += DzisZrobione; D.mozliwe += DzisMozliwe; }
+            D.dzien++;
+            D.stacje = 0; D.bieg = 0; D.worek = D.worekKop = D.worekCombo = D.nyxaTraf = D.nyxaObr = D.stanowiska = 0;
+            D.sparing = D.poranekZakonczony = D.dzienPrzyjety = D.ogniskoZakonczone = false;
+            D.posilki = new int[BraxLigaTabela.Limit];
+            if (Dzien == DzienTurnieju) { PrzygotujWerdykty(); D.werdyktyPrzyjete = true; }
+            if (DzienTurniejowy && Liga.Nastepny >= 0) Liga.partner = Liga.Nastepny;
+            wynik = "DZIEŃ " + Dzien + "/" + DniObozu + " · 05:00 · POBUDKA";
         }
-        Zapisz(true);
-        return wynik;
+        Zapisz(true); return wynik;
     }
 
     static void PrzygotujWerdykty()
@@ -328,25 +429,32 @@ public static class BraxObozPlan
     }
 
     /// <summary>Wynik meczu w turnieju ligowym. Zwraca komunikat.</summary>
-    public static string Turniej(int przeciwnik,int gracz,int rywal)
+    public static string Turniej(int przeciwnik, int gracz, int rywal)
     {
-        var t=Liga;
-        if(!DzisWalki || !t.Runda(Dzien,przeciwnik,gracz,rywal))return "WYNIK JUŻ ROZLICZONY";
-        if(t.rozegrane<t.LiczbaWalk)
-        {
-            Zapisz(true);
-            return "TURNIEJ · "+t.Opis(t.zawodnik,P.Walki)+" · "+NastepnaWalka;
-        }
-        int r=t.Miejsce(t.zawodnik,P.Walki);
-        D.turniejRozegrany=true;D.wynikTurnieju = r;
-        int punkty=r==1?3:r==2?2:r==3?1:0;
-        if(r==1)D.zlote++;else if(r==2)D.srebrne++;else if(r==3)D.braz++;
-        D.punktyUmiejetnosci+=punkty;
-        D.ostatniWynik="WALKI · "+r+". "+(r==1?"ZŁOTO":r==2?"SREBRO":r==3?"BRĄZ":"MIEJSCE")+
-            " · OBÓZ · "+t.Generalna(t.zawodnik)+". ("+t.Suma(t.zawodnik)+" pkt)";
-        BraxStatystyki.Dodaj(BraxStatystyki.Stat.Odpornosc,r==1?4f:3f);
-        Zapisz(true);
-        return D.ostatniWynik+" · +"+punkty+" PKT UMIEJĘTNOŚCI";
+        var t = Liga;
+        var m = t.NastepnyMeczGracza(Dzien);
+        if (m == null || (m.zawodnikA == t.zawodnik ? m.zawodnikB : m.zawodnikA) != przeciwnik) return "WYNIK NIEPRZYJĘTY";
+        bool zapisano = m.zawodnikA == t.zawodnik ? ZapiszWalke(m.id, gracz, rywal) : ZapiszWalke(m.id, rywal, gracz);
+        return zapisano ? TurniejRozegrany ? OstatniWynik : NastepnaWalka : "WYNIK NIEPRZYJĘTY · FAZA FINAŁOWA WYMAGA ROZSTRZYGNIĘCIA";
+    }
+    public static bool ZapiszWalke(int id, int rundyA, int rundyB, bool symulacja = false)
+    {
+        var t = Liga; t.PrzygotujTurniej();
+        if (id < 0 || id >= t.terminarzTurnieju.Count || !MoznaWalke(t.terminarzTurnieju[id]) || !t.ZapiszWalke(id, rundyA, rundyB, symulacja)) return false;
+        RozliczTurniej(); Zapisz(true); return true;
+    }
+    static void RozliczTurniej()
+    {
+        var t = Liga;
+        if (D.turniejRozegrany || !t.TurniejZakonczony) return;
+        int r = t.Miejsce(t.zawodnik, P.Walki);
+        D.turniejRozegrany = true; D.wynikTurnieju = r;
+        int punkty = r == 1 ? 3 : r == 2 ? 2 : r == 3 ? 1 : 0;
+        if (r == 1) D.zlote++; else if (r == 2) D.srebrne++; else if (r == 3) D.braz++;
+        D.punktyUmiejetnosci += punkty;
+        D.ostatniWynik = "TURNIEJ · " + r + ". " + (r == 1 ? "ZŁOTO" : r == 2 ? "SREBRO" : r == 3 ? "BRĄZ" : "MIEJSCE") +
+            " · OBÓZ · " + t.Generalna(t.zawodnik) + ". (" + t.Suma(t.zawodnik) + " pkt)";
+        BraxStatystyki.Dodaj(BraxStatystyki.Stat.Odpornosc, r == 1 ? 4f : 3f);
     }
 
     public static void ZapiszTeraz() { if (d != null) Zapisz(true); }

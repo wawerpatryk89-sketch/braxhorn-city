@@ -448,12 +448,8 @@ def turniej_hala(s, g, c):
     front, _, _ = szyld_premium(s, g + "/drabinka", t, np.array([0, 0, -1.]), 3.1, 1.9, .8, None, "DRABINKA TURNIEJU",
                                 kamien=False, lampy=True, daszek=False, id_="turniej/drabinka")
     drabinka(s, g + "/drabinka", front)
-    # --- puchar na stole sędziów ---
-    pu = c + np.array([1.1, .72 + .05, -5.2])
-    obrotowa(s, g + "/puchar", "mosiadz", pu, [(0, 0), (.08, 0), (.08, .035), (.03, .06), (.022, .15), (.05, .18), (.085, .26),
-                                                 (.095, .33), (.088, .335), (0, .335)], 18)
-    for e in (-1, 1):
-        torus(s, g + "/puchar", "mosiadz", pu + np.array([e * .1, .27, 0]), .035, .008, 12, 6, os_=np.array([0, 0, 1.]))
+    # Oryginalny puchar właściciela montuje BraxObozPucharBudowa w Unity.
+    # Nie dokładaj proceduralnego zamiennika na stół sędziów.
 
 
 # Uczestnicy turnieju obozu — dziś Brax i Nyxa (finał). Gdy dojdzie 10 zawodników z trenerem, wystarczy dopisać ich

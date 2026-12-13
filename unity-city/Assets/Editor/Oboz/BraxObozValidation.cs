@@ -52,7 +52,19 @@ public static class BraxObozValidation
             if (scene.bags.Length != 14 || scene.bags.Any(b => !b) || scene.bags.Distinct().Count() != 14) errors.Add("Wymagane 14 różnych worków (10 pod dachem + 4 w pawilonie)");
             if (scene.coveredBags.Length != 14 || scene.coveredBags.Any(b => !b) || scene.coveredBags.Distinct().Count() != 14) errors.Add("Wymagane 14 różnych worków pod zadaszeniem");
             foreach (var b in scene.coveredBags) if (b && !scene.bags.Any(x => x && x.transform == b)) errors.Add("Zadaszony worek nie należy do grupy worków obozu");
-            if (scene.cabinDoors.Length != 4 || scene.cabinDoors.Distinct().Count() != 4 || scene.cabinDoors.Any(d => !d || d.leaves == null || d.leaves.Length == 0)) errors.Add("Cztery domki potrzebują różnych działających drzwi");
+            if (scene.cabinDoors.Length != 5 || scene.cabinDoors.Distinct().Count() != 5 || scene.cabinDoors.Any(d => !d || d.leaves == null || d.leaves.Length == 0)) errors.Add("Pięć domków potrzebuje różnych działających drzwi");
+            var beds=scene.GetComponentsInChildren<BraxObozLozko>(true);
+            if(beds.Length!=10 || beds.Select(b=>b.domek*2+b.numer).Distinct().Count()!=10 ||
+                beds.Any(b=>b.domek<0||b.domek>=5||b.numer<0||b.numer>=2||!b.miejsce||!b.miejsce.lie||
+                    !b.wyjscie||!b.drzwi||!b.przejscie||!b.prog||!b.drzwiSterownik))
+                errors.Add("Zakwaterowanie wymaga pięciu domków po dwa zmierzone łóżka z punktami wyjścia i drzwiami");
+            var fireSeats=scene.GetComponentsInChildren<BraxObozMiejsceOgniska>(true);
+            if(fireSeats.Length!=10 || fireSeats.Select(s=>s.numer).Distinct().Count()!=10 ||
+                fireSeats.Any(s=>s.numer<0||s.numer>=10||!s.miejsce||s.miejsce.lie||!s.wyjscie))
+                errors.Add("Ognisko wymaga dziesięciu różnych miejsc na istniejących balach i zmierzonych punktów wstawania");
+            for(int i=0;i<fireSeats.Length;i++)for(int j=i+1;j<fireSeats.Length;j++)
+                if(Vector3.ProjectOnPlane(fireSeats[i].transform.position-fireSeats[j].transform.position,Vector3.up).magnitude<.65f*1.294f)
+                    errors.Add("Ognisko: miejsca "+fireSeats[i].numer+" i "+fireSeats[j].numer+" leżą zbyt blisko siebie");
             if (scene.arenas.Length != 3 || scene.arenas.Any(a => !a)) errors.Add("Wymagane dwa ringi i oktagon");
             // Obowiązkowe zaplecze sanitarne: rzeczywiste kabiny i wyposażenie,
             // osobne od modeli sauny i pryszniców otrzymanych od właściciela.
@@ -79,9 +91,14 @@ public static class BraxObozValidation
                 m.miejsca.Length!=24 || m.sztucce.Length!=24 || !m.szablon || !m.pustyTalerz || !m.pustaSzklanka ||
                 !m.obsluga || !m.obsluga.krok || !m.obsluga.postoj || !m.nyxa ||
                 m.dania==null || m.dania.Length!=5 || m.napoje==null || m.napoje.Length!=4 ||
-                m.dania.Concat(m.napoje).Any(p=>p==null||!p.model||!p.miniatura||p.wysokosc<=0) ||
+                m.dania.Concat(m.napoje).Any(p=>p==null||!p.model||p.wysokosc<=0) || m.dania.Any(p=>p==null||!p.kes) ||
                 m.miejsca.Any(s=>!s||s.lie) || m.sztucce.Any(t=>!t) || m.sztucce.Distinct().Count()!=24))
                 errors.Add("Stołówka · sprawdź 24 miejsca, widelce, kartę i obsługę zamówień");
+            var mealSeats=scene.GetComponentsInChildren<BraxObozMiejscePosilku>(true);
+            if(mealSeats.Length!=24 || mealSeats.Select(m=>m.numer).Distinct().Count()!=24 ||
+                mealSeats.Any(m=>m.numer<0||m.numer>=24||!m.miejsce||m.miejsce.lie||!m.wyjscie||!m.podanie||!m.zastawa||
+                    !m.podejscie||!m.prog||!m.wewnatrz||!m.korytarz||!m.drzwi))
+                errors.Add("Stołówka · wymagane 24 zmierzone miejsca przy stołach, punkty podania i przejścia dla obsługi");
             if(sanitaryControls.Count(f=>f.kind==BraxObozFacility.Kind.Toilet)!=2)
                 errors.Add("Dwa WC muszą posiadać działające przyciski spłukiwania");
             if(sanitaryControls.Count(f=>f.kind==BraxObozFacility.Kind.Sink && f.effect)!=2)
@@ -105,14 +122,18 @@ public static class BraxObozValidation
         }
         var structuralErrors = errors.ToArray();
         var sourceIssues = new List<string>();
-        // Owner's four real cabins, original gym and tyre stations must be
+        // Pięć domków z oryginalnymi łóżkami, siłownia i stanowiska opon muszą
         // present independently in the resulting Unity scene. A missing
         // mesh is reported for device review, never hidden behind a green
         // source preflight or used to abort an otherwise buildable APK.
         if (scene)
         {
+            var trophies=scene.GetComponentsInChildren<BraxObozPuchar>(true);
+            if(trophies.Length!=1||trophies.Any(t=>!t.model||!t.podium||!t.podpis||!t.gracz))
+                sourceIssues.Add("Puchar CAMP: wymagany jeden oryginalny model właściciela z postumentem, podpisem i interakcją");
+            else if(!trophies[0].podglad)sourceIssues.Add("Puchar CAMP: brak źródłowego renderu podglądu; sprawdź import PNG osobno od modelu 3D");
             var nodes = scene.GetComponentsInChildren<Transform>(true);
-            for (int i = 1; i <= 4; i++)
+            for (int i = 1; i <= 5; i++)
             {
                 string cabinName = "Domek " + i;
                 var cabins = nodes.Where(t => t.name == cabinName).ToArray();
@@ -134,6 +155,11 @@ public static class BraxObozValidation
                     if (!model.GetComponentsInChildren<Renderer>(true).Any(r => r && r.enabled))
                         sourceIssues.Add(cabinName + ": oryginalne łóżko nie ma aktywnej geometrii");
             }
+            foreach(var meal in scene.GetComponentsInChildren<BraxObozPosilek>(true))
+            foreach(var product in (meal.dania??Array.Empty<BraxObozPosilek.Produkt>())
+                .Concat(meal.napoje??Array.Empty<BraxObozPosilek.Produkt>()))
+                if(product!=null&&!product.miniatura)sourceIssues.Add("Stołówka: brak oryginalnego obrazka karty / "+product.nazwa+
+                    "; porcja 3D i kucharka są sprawdzane oddzielnie");
             int gyms = nodes.Count(t => t.name == "BRAXHORN · SIŁOWNIA 3D WŁAŚCICIELA");
             int tyres = nodes.Count(t => t.name == "Właściciel / oryginalny OwnerExtras/tractor_tire.glb");
             if (gyms != 1) sourceIssues.Add("Siłownia: wymagany jeden obszar gym_environment FBX, znaleziono " + gyms);

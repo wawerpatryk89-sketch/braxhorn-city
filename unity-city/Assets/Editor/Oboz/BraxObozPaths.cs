@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Construction in source metres, converted once by K. Existing buildings,
@@ -23,6 +24,7 @@ public static partial class BraxObozEnvironment
         new EntranceApproach("Domek 2",-52.75f,-36f,-53.85f,-36f,1.6f,.13f),
         new EntranceApproach("Domek 3",-49.25f,-18f,-48.15f,-18f,1.6f,.13f),
         new EntranceApproach("Domek 4",-49.25f,-36f,-48.15f,-36f,1.6f,.13f),
+        new EntranceApproach("Domek 5",-49.25f,-53f,-48.15f,-53f,1.6f,.13f),
         new EntranceApproach("Stołówka",-40f,-76.2f,-40f,-74.5f,1.10f,.16f),
         new EntranceApproach("Sauna",-47f,-89.7f,-47f,-88f,1.10f,.16f),
         new EntranceApproach("Punkt medyczny",-25f,-89.7f,-25f,-88f,1.10f,.16f),
@@ -70,6 +72,18 @@ public static partial class BraxObozEnvironment
             go.AddComponent<MeshCollider>().sharedMesh=mesh;
         }
         Physics.SyncTransforms();
+        // Domki powstają przed pochyłymi dojściami. Uaktualnij punkt końca
+        // wyjścia po powstaniu rzeczywistej powierzchni podejścia do ganku.
+        foreach(var point in root.GetComponentsInChildren<BraxObozLozko>(true)
+            .Select(b=>b.drzwi).Concat(root.GetComponentsInChildren<BraxObozMiejscePosilku>(true)
+                .Select(m=>m.podejscie)).Where(p=>p).Distinct())
+        {
+            var support=Physics.RaycastAll(point.position+Vector3.up*K,Vector3.down,2*K,
+                ~0,QueryTriggerInteraction.Ignore).Where(h=>h.collider &&
+                    h.collider.gameObject.scene==root.gameObject.scene && h.normal.y>.7f &&
+                    h.point.y<=point.position.y+.3f*K).OrderBy(h=>h.distance).FirstOrDefault();
+            if(support.collider)point.position=support.point;
+        }
         Debug.Log("BRAXHORN_OBOZ_APPROACHES count="+EntranceApproachPlan().Length+
             " sourceMetres=true continuousSlope=true phoneVerified=false");
     }

@@ -76,13 +76,18 @@ public static class BraxObozKuchnia
     }
     public static void Obsluga(Transform room,BraxObozPosilek meal)
     {
+        if(meal.obsluga)return;
+        AssetDatabase.ImportAsset(Chef+"Chef_Female_01.fbx",ImportAssetOptions.ForceSynchronousImport);
         var src=AssetDatabase.LoadAssetAtPath<GameObject>(Chef+"Chef_Female_01.fbx");
         if(!src)throw new InvalidOperationException("Stołówka · brak Chef_Female_01");
         var root=new GameObject("Kucharka — obsługa stolików").transform;
+        try
+        {
         root.SetParent(room,false);root.localPosition=new Vector3(-2.14f,.16f,3.09f);
         var pod=Object.Instantiate(src,root,false);
         foreach(var anim in pod.GetComponentsInChildren<Animation>(true))Object.DestroyImmediate(anim);
         var smr=pod.GetComponentInChildren<SkinnedMeshRenderer>(true);
+        if(!smr)throw new InvalidOperationException("Stołówka · Chef_Female_01 nie ma oryginalnej skóry");
         smr.sharedMaterials=smr.sharedMaterials.Select(m=>Uniform(m.name.ToLowerInvariant().Contains("head"))).ToArray();
         var kosci=pod.GetComponentsInChildren<Transform>(true);
         Transform T(string key)=>kosci.First(t=>t.name=="Bip01 "+key);
@@ -109,5 +114,11 @@ public static class BraxObozKuchnia
         ob.krok=Ruch("f_walk_neutral_01",out ob.metryNaSekunde,scale);
         if(ob.metryNaSekunde<.35f||ob.metryNaSekunde>2.3f)ob.metryNaSekunde=1.21f;
         meal.obsluga=ob;
+        }
+        catch
+        {
+            Object.DestroyImmediate(root.gameObject);
+            throw;
+        }
     }
 }

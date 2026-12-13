@@ -25,6 +25,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     {
         public int mowi, adresat;
         public string profil, tekst, przydzial;
+        public bool tekstowa;
     }
     readonly Queue<Kwestia> kolejka = new Queue<Kwestia>();
     readonly Dictionary<Transform, AudioSource> zrodla = new Dictionary<Transform, AudioSource>();
@@ -48,6 +49,34 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public string PrzydzialTeraz { get; private set; } = "";
     public bool NagraniaDostepne { get; private set; }
     public int BrakujaceNagrania => braki.Count;
+
+    public void Przygotuj(Transform prowadzacy,BraxObozLiga uczestnicy,BraxGymPlayer player)
+    {trener=prowadzacy;liga=uczestnicy;gracz=player;}
+
+    public void Pobudka(Transform prowadzacy,BraxObozLiga uczestnicy,BraxGymPlayer player)
+    {
+        Przerwij();Przygotuj(prowadzacy,uczestnicy,player);
+        if(!trener||!liga||!gracz)return;
+        Dodaj(-1,-1,"TRENER","ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!","05:00 · POBUDKA · WSZYSCY NA ZBIÓRKĘ");
+        Dodaj(-1,-1,"TRENER","HEJ, MISTRZOWIE! DO MNIE, ROBOTA CZEKA!","");
+    }
+
+    public void PrzyOgnisku()
+    {
+        if(!trener||!liga||Trwa)return;
+        Dodaj(-1,-1,"TRENER","WZOROWO. TAK SIĘ TRENUJE.","PODSUMOWANIE DNIA "+BraxObozPlan.Dzien);
+        // New individual lines are subtitles, not fabricated recordings of voices.
+        for(int i=0;i<BraxObozPlan.Liga.N;i++)
+            Dodaj(i,-1,"",BraxObozCharaktery.Tekst(i,BraxObozCharaktery.Sytuacja.Ognisko),"",true);
+        Dodaj(-1,-1,"TRENER","JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.","JUTRO POBUDKA O 05:00");
+        Dodaj(-1,-1,"TRENER",KoniecDnia,"");
+    }
+
+    public void Charakter(int uczestnik,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1)
+    {
+        if(!liga||uczestnik<0||uczestnik>=BraxObozPlan.Liga.N)return;
+        Dodaj(uczestnik,adresat,"",BraxObozCharaktery.Tekst(uczestnik,sytuacja,adresat),"",true);
+    }
 
     public static string ProfilGlosu(int uczestnik)
     {
@@ -77,6 +106,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         string profil = ProfilGlosu(uczestnik);
         var odpowiedzi = profil == "NYXA" ? OdpowiedziKobiet : OdpowiedziMezczyzn;
         Dodaj(uczestnik, -1, profil, odpowiedzi[(uczestnik + wariant) % odpowiedzi.Length], opis);
+        Charakter(uczestnik,BraxObozCharaktery.Sytuacja.Przydzial);
     }
 
     static string Polecenie(string opis, int wariant)
@@ -108,23 +138,21 @@ public sealed class BraxObozRozmowy : MonoBehaviour
             a == b || a < 0 || b < 0 || a >= BraxLigaTabela.Id.Length || b >= BraxLigaTabela.Id.Length) return false;
         var aa = liga.Aktor(a); var bb = liga.Aktor(b);
         if (!Slychac(aa) || !Slychac(bb) || (aa.position - bb.position).sqrMagnitude > 36f) return false;
-        string pierwszy = ProfilGlosu(a), drugi = ProfilGlosu(b);
         rozmowcaA = a; rozmowcaB = b;
-        Dodaj(a, b, pierwszy, pierwszy == "BRAX" ? "NASTĘPNA RUNDA?" : "TO WSZYSTKO, NA CO CIĘ STAĆ?", "");
-        Dodaj(b, a, drugi, pierwszy == "BRAX" ? (drugi == "NYXA" ? "JESTEM GOTOWA!" : "LECIMY!") :
-            (drugi == "NYXA" ? "NIE CIESZ SIĘ ZA BARDZO." : "TERAZ ZROBIĘ TO PORZĄDNIE."), "");
-        nastepnaRozmowa = 32f;
+        Charakter(a,BraxObozCharaktery.Sytuacja.Zaczepka,b);
+        Charakter(b,BraxObozCharaktery.Sytuacja.Odpowiedz,a);
+        nastepnaRozmowa = 32f+40f*(1f-BraxObozCharaktery.Dla(a).Zaczepnosc);
         return true;
     }
 
     bool Slychac(Transform t) => t && t.gameObject.activeInHierarchy && gracz &&
         (t.position - gracz.transform.position).sqrMagnitude < 18f * 18f;
 
-    void Dodaj(int mowi, int adresat, string profil, string tekst, string przydzial)
+    void Dodaj(int mowi, int adresat, string profil, string tekst, string przydzial,bool tekstowa=false)
     {
-        if (kolejka.Count >= 32) return; // odprawa: 1 + 2 × maks. 10 uczestników
+        if (kolejka.Count >= 32) return; // odprawa: 1 + 3 × maks. 10 uczestników
         kolejka.Enqueue(new Kwestia { mowi = mowi, adresat = adresat, profil = profil,
-            tekst = tekst, przydzial = przydzial });
+            tekst = tekst, przydzial = przydzial,tekstowa=tekstowa });
     }
 
     void SprawdzNagrania()
@@ -189,8 +217,8 @@ public sealed class BraxObozRozmowy : MonoBehaviour
             zrodla[aktor] = zrodlo = BraxObozGlosy.Zrodlo(aktor.gameObject, 45f * BraxObozZawodnik.K);
         if (!twarze.TryGetValue(aktor, out var twarz) || !twarz)
             twarze[aktor] = twarz = aktor.GetComponentInChildren<BraxObozTwarzRuch>(true);
-        float dlugosc = BraxObozGlosy.Mow(k.profil, k.tekst, zrodlo);
-        Sprawdz(k.profil, k.tekst);
+        float dlugosc = k.tekstowa?0f:BraxObozGlosy.Mow(k.profil, k.tekst, zrodlo);
+        if(!k.tekstowa)Sprawdz(k.profil, k.tekst);
         grajace = zrodlo;
         // Uszkodzone/niezaładowane audio ma jawny napis i czas na przeczytanie;
         // nie udajemy wtedy, że zostało odtworzone nagranie.

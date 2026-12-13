@@ -230,7 +230,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         frame.Encapsulate(Center-Forward*beltLength*.55f);
         frame.Encapsulate(Center+Forward*beltLength*.55f);
         frame.Encapsulate(transform.TransformPoint(screenCenter));
-        kadr.Show(gracz,frame,Right-Forward*.44f+Vector3.up*.19f,transform,.75f);
+        kadr.Show(gracz,frame,Right-Forward*.44f+Vector3.up*.19f,transform,.75f,usableGui:WolnyObszarKamery);
     }
     // Keep the controls clear of the game's pause button at top right.
     static Rect CancelButton(Rect r,float h)=>new Rect(r.xMax-h*.49f,r.yMin+h*.035f,h*.29f,h*.09f);
@@ -244,6 +244,38 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
             (active.running?BraxDotyk.W(p,StepButton(r,h,0))||BraxDotyk.W(p,StepButton(r,h,1)):BraxDotyk.W(p,StartButton(r,h)));
     }
     static Rect MonitorButton(Rect r,float h)=>new Rect(r.xMax-h*.36f,r.yMin+h*.18f,h*.32f,h*.10f);
+    Rect MonitorRect(Rect r,float h)
+    {
+        float w=widokMonitora?Mathf.Min(h*(r.width<1.5f*h?.56f:.82f),r.width-.42f*h):Mathf.Min(.49f*h,r.width*.34f);
+        if(w<.40f*h)w=Mathf.Min(r.width-.42f*h,.62f*h);
+        return new Rect(widokMonitora&&r.width>w+.84f*h?r.center.x-w/2:r.x+.025f*h,r.y+.028f*h,w,w*.75f);
+    }
+    Rect PanelRect(Rect r,float h)
+    {
+        float width=Mathf.Min(r.width-.79f*h,h*.96f);
+        return r.width<1.5f*h?new Rect(r.x+.02f*h,r.yMax-.52f*h,r.width-.04f*h,.21f*h):
+            new Rect(r.center.x-width*.5f,r.yMax-(running?.24f:.40f)*h,width,.21f*h);
+    }
+    Rect safeKadru,wolnePoleKadru;
+    int stanHudKadru=-1;
+    public Rect WolnyObszarKamery
+    {
+        get
+        {
+            var r=BraxGui.BezpiecznyProstokat();int state=(running?1:0)|(widokMonitora?2:0);
+            if(stanHudKadru==state&&safeKadru==r)return wolnePoleKadru;
+            float h=Mathf.Min(r.width,r.height),pad=.015f*h;
+            BraxObozKadrGeometria.Window Block(Rect q)=>new BraxObozKadrGeometria.Window(q.xMin-pad,q.yMin-pad,q.xMax+pad,q.yMax+pad);
+            var blocks=new System.Collections.Generic.List<BraxObozKadrGeometria.Window>{
+                Block(MonitorRect(r,h)),Block(PanelRect(r,h)),Block(CancelButton(r,h)),Block(MonitorButton(r,h)),
+                Block(new Rect(r.x,r.y,r.width,.12f*h))};
+            if(running){blocks.Add(Block(StepButton(r,h,0)));blocks.Add(Block(StepButton(r,h,1)));}
+            else blocks.Add(Block(StartButton(r,h)));
+            var free=BraxObozKadrGeometria.LargestFree(new BraxObozKadrGeometria.Window(r.xMin+pad,r.yMin+pad,r.xMax-pad,r.yMax-pad),blocks.ToArray());
+            wolnePoleKadru=Rect.MinMaxRect(free.Left,free.Bottom,free.Right,free.Top);safeKadru=r;stanHudKadru=state;
+            return wolnePoleKadru;
+        }
+    }
     static void Button(Rect r,string label,float h,bool primary=false)
     {
         BraxGui.Pigulka(r,primary?BraxGui.AkcentCiemny:BraxGui.Panel);
@@ -255,9 +287,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         GUI.depth=-2;
         var r=BraxGui.BezpiecznyProstokat();
         float h=Mathf.Min(r.width,r.height);
-        float w=widokMonitora?Mathf.Min(h*(r.width<1.5f*h?.56f:.82f),r.width-.42f*h):Mathf.Min(.49f*h,r.width*.34f);
-        if(w<.40f*h)w=Mathf.Min(r.width-.42f*h,.62f*h);
-        Rect screen=new Rect(widokMonitora&&r.width>w+.84f*h?r.center.x-w/2:r.x+.025f*h,r.y+.028f*h,w,w*.75f);
+        Rect screen=MonitorRect(r,h);
         if(Event.current.type==EventType.Repaint)
         {
             BraxGui.Prostokat(screen,Color.black);
@@ -272,9 +302,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         if(running&&startGrace>0f&&!InTempo)status="DOPASUJ RYTM · "+hint;
         if(running&&Time.unscaledTime<bladRytmu)status="NAPRZEMIENNIE · TERAZ "+(rytm.NastepnaStrona==0?"LEWY":"PRAWY");
         if(czekaNaKrok)status=seconds<=0f?"LEWY · ZACZNIJ RYTM":"LEWY · WZNÓW RYTM";
-        float panelWidth=Mathf.Min(r.width-.79f*h,h*.96f);
-        var panel=new Rect(r.center.x-panelWidth*.5f,r.yMax-(running?.24f:.40f)*h,panelWidth,.21f*h);
-        if(r.width<1.5f*h)panel=new Rect(r.x+.02f*h,r.yMax-.52f*h,r.width-.04f*h,.21f*h);
+        var panel=PanelRect(r,h);
         BraxGui.Pigulka(panel,BraxGui.Panel);
         var style=BraxGui.Styl(Mathf.RoundToInt(h*.025f),true,TextAnchor.MiddleCenter);
         BraxGui.Napis(new Rect(panel.x,panel.y+.008f*h,panel.width,.044f*h),status,style,Color.white);

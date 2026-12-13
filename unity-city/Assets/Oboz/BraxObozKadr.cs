@@ -1,102 +1,184 @@
 using UnityEngine;
 
-// Fit a complete exercise in the usable part of the screen. Angles are
-// relative to the apparatus. Never zoom into the athlete to avoid a handle.
+// Fit the requested complete envelope inside the actual usable screen area.
+// Geometry, scale and field of view stay unchanged. A confined room can make
+// the request impossible; PelnyKadr reports the resulting frame honestly.
 public sealed class BraxObozKadr
 {
     const float K=BraxObozZawodnik.K;
-    readonly RaycastHit[] hits=new RaycastHit[48];
-    static readonly float[] alternatives={0,180,45,-45,90,-90,135,-135};
+    const int CollisionMask=~(1<<8); // Layer 29 still contains physical surfaces.
+    readonly RaycastHit[] hits=new RaycastHit[64];
+    readonly Collider[] overlaps=new Collider[32];
+    static readonly float[] alternatives={0,20,-20,40,-40,65,-65,90,-90,120,-120,150,-150,180};
     Vector3 direction,centre;
     float distance;
-    bool ready;
-    public void Reset(){ready=false;}
+    bool ready,warned;
+    public bool PelnyKadr {get;private set;}
+    public bool BrakMiejsca {get;private set;}
+    public float WymaganyDystans {get;private set;}
+    public float DostepnyDystans {get;private set;}
+    public void Reset(){ready=false;warned=false;PelnyKadr=false;BrakMiejsca=false;}
 
-    public static float Fit(Bounds bounds,Vector3 dir,float vertical,float aspect,float near,float fill)
+    static Vector3 Corner(Bounds b,int i)=>b.center+new Vector3((i&1)==0?-b.extents.x:b.extents.x,
+        (i&2)==0?-b.extents.y:b.extents.y,(i&4)==0?-b.extents.z:b.extents.z);
+    static float Tangent(float vertical)=>Mathf.Max(.0001f,Mathf.Tan(Mathf.Clamp(vertical,.1f,179f)*Mathf.Deg2Rad*.5f));
+    static void Basis(Vector3 dir,out Vector3 right,out Vector3 up)
     {
-        Quaternion camera=Quaternion.LookRotation(-dir,Vector3.up);
-        Vector3 right=camera*Vector3.right,up=camera*Vector3.up;
-        float tan=Mathf.Max(.1f,Mathf.Tan(vertical*Mathf.Deg2Rad*.5f));
-        float d=0f;
-        Vector3 ext=bounds.extents;
+        var q=Quaternion.LookRotation(-dir,Vector3.up);right=q*Vector3.right;up=q*Vector3.up;
+    }
+    static Vector3 Ray(Vector3 dir,float tan,float aspect,Rect window)
+    {
+        Basis(dir,out var right,out var up);
+        return dir-right*((2f*window.center.x-1f)*tan*aspect)-up*((2f*window.center.y-1f)*tan);
+    }
+    public static float Fit(Bounds bounds,Vector3 dir,float vertical,float aspect,float near,float fill)
+        =>Fit(bounds,bounds.center,dir,vertical,aspect,near,new Rect(.07f,(1f-fill)*.5f,.86f,fill));
+    public static float Fit(Bounds bounds,Vector3 focus,Vector3 dir,float vertical,float aspect,float near,Rect window)
+    {
+        dir=dir.normalized;Basis(dir,out var right,out var up);
+        float need=0f,tan=Tangent(vertical);
         for(int i=0;i<8;i++)
         {
-            Vector3 v=new Vector3((i&1)==0?-ext.x:ext.x,(i&2)==0?-ext.y:ext.y,(i&4)==0?-ext.z:ext.z);
-            float verticalNeed=Mathf.Abs(Vector3.Dot(v,up))/(tan*fill);
-            float horizontalNeed=Mathf.Abs(Vector3.Dot(v,right))/(tan*Mathf.Max(.1f,aspect)*.86f);
-            d=Mathf.Max(d,Vector3.Dot(v,dir)+Mathf.Max(near,Mathf.Max(verticalNeed,horizontalNeed)));
+            var v=Corner(bounds,i)-focus;
+            need=Mathf.Max(need,BraxObozKadrGeometria.FitCorner(Vector3.Dot(v,right),Vector3.Dot(v,up),
+                Vector3.Dot(v,dir),tan,aspect,near,window.xMin,window.yMin,window.xMax,window.yMax));
         }
-        return d;
+        return need;
     }
-
-    float Clearance(Vector3 target,Vector3 dir,float range,Transform player,Transform apparatus)
+    public static Rect ViewportForGui(Rect gui,Rect pixels,float screenHeight,float fill)
     {
-        int n=Physics.SphereCastNonAlloc(target,.115f*K,dir,hits,range,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore);
+        var w=BraxObozKadrGeometria.WindowFromGui(gui.x,gui.y,gui.width,gui.height,
+            pixels.x,pixels.y,pixels.width,pixels.height,screenHeight,fill);
+        return Rect.MinMaxRect(w.Left,w.Bottom,w.Right,w.Top);
+    }
+    static Rect UsableGui(BraxGymPlayer player)
+    {
+        var r=BraxGui.BezpiecznyProstokat();float side=Mathf.Min(r.width,r.height);
+        float top=.20f,bottom=.22f;
+        if(player.seat){top=.12f;bottom=.19f;}
+        else if(BraxObozWyscig.Trwa){top=.25f;bottom=.31f;}
+        else if(BraxObozBieznia.Trwa){top=.36f;bottom=r.width<1.5f*side?.54f:.42f;}
+        else if(BraxMinigra.Trwa){top=.25f;bottom=.31f;}
+        return new Rect(r.xMin+.02f*side,r.yMin+top*side,r.width-.04f*side,
+            Mathf.Max(.05f*side,r.height-(top+bottom)*side));
+    }
+    static bool Own(Collider c,Transform player)=>!c||c.transform==player||c.transform.IsChildOf(player);
+    float Clearance(Vector3 origin,Vector3 dir,float range,float radius,Transform player)
+    {
+        if(range<=0f)return 0f;
+        int n=Physics.SphereCastNonAlloc(origin,radius,dir,hits,range,CollisionMask,QueryTriggerInteraction.Ignore);
         float free=range;
-        for(int i=0;i<n;i++)
-        {
-            var h=hits[i];var t=h.transform;
-            if(!t||t.IsChildOf(player))continue;
-            // Ignore only the target's own nearby surfaces. A column or a
-            // second machine further down the ray must still block the shot.
-            if(apparatus && t.IsChildOf(apparatus) && h.distance<1.15f*K)continue;
-            free=Mathf.Min(free,Mathf.Max(0f,h.distance-.10f*K));
-        }
+        // NonAlloc results are unordered. A full buffer cannot be assumed to
+        // contain the nearest physical hit, so retry that exceptional case.
+        var list=n==hits.Length?Physics.SphereCastAll(origin,radius,dir,range,CollisionMask,QueryTriggerInteraction.Ignore):hits;
+        if(list!=hits)n=list.Length;
+        for(int i=0;i<n;i++)if(!Own(list[i].collider,player))
+            free=Mathf.Min(free,BraxObozKadrGeometria.BeforeCollision(range,list[i].distance,.035f*K));
         return free;
     }
-
-    public void Show(BraxGymPlayer player,Bounds bounds,Vector3 preferred,Transform apparatus,float fill=.62f,float minimum=0f,bool followHeading=false)
+    bool ClearPosition(Vector3 point,float radius,Transform player)
     {
+        int n=Physics.OverlapSphereNonAlloc(point,radius,overlaps,CollisionMask,QueryTriggerInteraction.Ignore);
+        var list=n==overlaps.Length?Physics.OverlapSphere(point,radius,CollisionMask,QueryTriggerInteraction.Ignore):overlaps;
+        if(list!=overlaps)n=list.Length;
+        for(int i=0;i<n;i++)if(!Own(list[i],player))return false;
+        return true;
+    }
+    float FreeDistance(Vector3 focus,Vector3 ray,float wanted,float radius,Transform player)
+    {
+        float length=ray.magnitude;
+        float free=Clearance(focus,ray/length,wanted*length,radius,player)/length;
+        // SphereCast does not detect a starting overlap. Explicitly verify
+        // the chosen lens/near-plane volume and never force a near minimum.
+        if(!ClearPosition(focus+ray*free,radius,player))return 0f;
+        return free;
+    }
+    static Vector3 Turn(Vector3 from,Vector3 to,float dt)
+    {
+        float yaw=Mathf.Atan2(from.x,from.z)*Mathf.Rad2Deg,goal=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
+        yaw=BraxObozKadrGeometria.StepAngle(yaw,goal,80f*dt)*Mathf.Deg2Rad;
+        float pitch=Mathf.MoveTowards(Mathf.Asin(Mathf.Clamp(from.y,-1f,1f))*Mathf.Rad2Deg,
+            Mathf.Asin(Mathf.Clamp(to.y,-1f,1f))*Mathf.Rad2Deg,45f*dt)*Mathf.Deg2Rad;
+        return new Vector3(Mathf.Sin(yaw)*Mathf.Cos(pitch),Mathf.Sin(pitch),Mathf.Cos(yaw)*Mathf.Cos(pitch));
+    }
+    static bool Fits(Camera camera,Bounds bounds,Rect window)
+    {
+        var q=Quaternion.Inverse(camera.transform.rotation);float tan=Tangent(camera.fieldOfView);
+        for(int i=0;i<8;i++)
+        {
+            var v=q*(Corner(bounds,i)-camera.transform.position);
+            if(!BraxObozKadrGeometria.FitsCorner(v.x,v.y,v.z,tan,camera.aspect,camera.nearClipPlane,
+                window.xMin,window.yMin,window.xMax,window.yMax))return false;
+        }
+        return true;
+    }
+
+    public void Show(BraxGymPlayer player,Bounds bounds,Vector3 preferred,Transform apparatus,
+        float fill=.62f,float minimum=0f,bool followHeading=false,Rect? usableGui=null)
+    {
+        if(!player||!player.view||preferred.sqrMagnitude<1e-6f)return;
         Camera cam=player.view;
-        if(!cam||preferred.sqrMagnitude<1e-6f)return;
-        // A close wall in free walk may have left the rig in ShadowsOnly.
         if(!ready)player.UstawWidocznoscGracza(false);
-        float step=Mathf.Min(Time.deltaTime,.1f);
+        float dt=Mathf.Min(Time.deltaTime,.1f),tan=Tangent(cam.fieldOfView);
+        float radius=BraxObozKadrGeometria.NearPlaneRadius(cam.nearClipPlane,tan,cam.aspect,.115f*K);
+        var window=ViewportForGui(usableGui??UsableGui(player),cam.pixelRect,Screen.height,fill);
+        if(window.width<=0f||window.height<=0f){PelnyKadr=false;BrakMiejsca=true;return;}
         Vector3 focus=bounds.center;
+        centre=ready?focus+Vector3.ClampMagnitude(Vector3.Lerp(centre,focus,1f-Mathf.Exp(-10f*dt))-focus,.13f*K):focus;
+        Vector3 desired=preferred.normalized,selected=desired;
+        Vector3 reference=ready?direction:desired;
+        float best=float.NegativeInfinity;
+        bool anyFull=false,kept=false;
+        for(int elevation=0;elevation<3&&!kept;elevation++)
+        for(int i=ready?-1:0;i<alternatives.Length&&!kept;i++)
+        {
+            if(elevation>0&&i<0)continue;
+            Vector3 candidate=i<0?(followHeading?Turn(direction,desired,dt):direction):
+                (Quaternion.AngleAxis(alternatives[i],Vector3.up)*desired+Vector3.up*(elevation*.32f)).normalized;
+            if(Mathf.Abs(candidate.y)>.94f)continue;
+            Vector3 ray=Ray(candidate,tan,cam.aspect,window);
+            float need=Mathf.Max(minimum/ray.magnitude,Fit(bounds,centre,candidate,cam.fieldOfView,cam.aspect,
+                cam.nearClipPlane+.08f*K,window)+.10f*K);
+            float free=FreeDistance(centre,ray,need,radius,player.transform);
+            bool full=free>=need-.0001f;anyFull|=full;
+            float continuity=Vector3.Angle(reference,candidate)/180f;
+            float preference=Vector3.Angle(desired,candidate)/180f;
+            float score=full?10f-continuity-(followHeading?.45f:.08f)*preference:
+                free/Mathf.Max(.01f,need)-continuity*.10f;
+            if(score<=best)continue;
+            best=score;selected=candidate;
+            // Keep a collision-free current side. The ordinary frame uses
+            // one candidate; alternatives are searched only when needed.
+            if(full&&i<0)kept=true;
+        }
+        BrakMiejsca=!anyFull;
+        if(BrakMiejsca&&!warned)
+        {warned=true;Debug.LogWarning("OBÓZ · kamera: żadna sprawdzona pozycja nie mieści całego obrysu bez kolizji",apparatus);}
+        Vector3 next=ready?Turn(direction,selected,dt):selected;
+        Vector3 nextRay=Ray(next,tan,cam.aspect,window);
+        float wanted=Mathf.Max(minimum/nextRay.magnitude,Fit(bounds,centre,next,cam.fieldOfView,cam.aspect,
+            cam.nearClipPlane+.08f*K,window)+.10f*K);
+        float available=FreeDistance(centre,nextRay,Mathf.Max(wanted,ready?distance:0f),radius,player.transform);
+        WymaganyDystans=wanted*nextRay.magnitude;DostepnyDystans=available*nextRay.magnitude;
+        float nextDistance=ready?BraxObozKadrGeometria.SmoothDistance(distance,wanted,available,dt):available;
+        Vector3 position=centre+nextRay*nextDistance;
         if(ready)
         {
-            // Keep steady framing through reps, with limited lag during travel.
-            Vector3 smooth=Vector3.Lerp(centre,focus,1f-Mathf.Exp(-10f*step));
-            centre=focus+Vector3.ClampMagnitude(smooth-focus,.13f*K);
-        }
-        else centre=focus;
-        Vector3 desired=preferred.normalized;
-        // Static stations retain their chosen side. A running camera must
-        // follow the tangent, including the transition out of the start.
-        Vector3 previous=ready && followHeading ?
-            Vector3.Slerp(direction,desired,1f-Mathf.Exp(-9f*step)) : direction;
-        float near=cam.nearClipPlane+.16f*K;
-        float chosenDistance=0f,best=-1f;
-        Vector3 selected=desired;
-        for(int i=ready?-1:0;i<alternatives.Length;i++)
-        {
-            Vector3 ray=i<0?previous:Quaternion.AngleAxis(alternatives[i],Vector3.up)*desired;
-            float need=Mathf.Max(minimum,Fit(bounds,ray,cam.fieldOfView,cam.aspect,near,fill)+.16f*K);
-            float free=Clearance(centre,ray,need,player.transform,apparatus);
-            float ratio=free/need;
-            if(ratio>best){best=ratio;selected=ray;chosenDistance=free;}
-            if(ratio>=.999f)break;
-        }
-        if(best<.85f)
-        {
-            // Confined rooms with equipment at shoulder height. Look over it.
-            for(int i=0;i<4;i++)
+            // A changed HUD window may shift the optical centre sideways.
+            // Bound that translation as well as the orbit's angular speed.
+            position=Vector3.MoveTowards(cam.transform.position,position,12f*K*dt);
+            var travel=position-cam.transform.position;
+            if(travel.sqrMagnitude>.000001f)
             {
-                var ray=(Quaternion.AngleAxis(i*90f,Vector3.up)*desired+Vector3.up*.85f).normalized;
-                float need=Mathf.Max(minimum,Fit(bounds,ray,cam.fieldOfView,cam.aspect,near,fill)+.16f*K);
-                float free=Clearance(centre,ray,need,player.transform,apparatus);
-                float ratio=free/need;
-                if(ratio>best){best=ratio;selected=ray;chosenDistance=free;}
-                if(ratio>=.999f)break;
+                float allowed=Clearance(cam.transform.position,travel.normalized,travel.magnitude,radius,player.transform);
+                position=cam.transform.position+travel.normalized*allowed;
             }
         }
-        bool same=ready&&Vector3.Dot(direction,selected)>.9999f;
-        direction=selected;
-        float outward=same?Mathf.Max(chosenDistance,Mathf.Lerp(distance,chosenDistance,1f-Mathf.Exp(-5f*step))):chosenDistance;
-        if(outward>chosenDistance+.005f)
-            outward=Mathf.Min(outward,Clearance(centre,direction,outward,player.transform,apparatus));
-        distance=Mathf.Max(near,outward);
-        cam.transform.SetPositionAndRotation(centre+direction*distance,Quaternion.LookRotation(-direction,Vector3.up));
-        ready=true;
+        if(ClearPosition(position,radius,player.transform))
+        {
+            cam.transform.SetPositionAndRotation(position,Quaternion.LookRotation(-next,Vector3.up));
+            direction=next;distance=Mathf.Max(0f,Vector3.Dot(position-centre,next));ready=true;
+        }
+        PelnyKadr=Fits(cam,bounds,window)&&ClearPosition(cam.transform.position,radius,player.transform);
     }
 }

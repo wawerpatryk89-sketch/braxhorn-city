@@ -116,6 +116,7 @@ public sealed partial class BraxLigaTabela
     public static readonly string[] Id = { "BRAX", "NYXA", "VEXA", "KROV", "BEAR", "NINA", "DANNY", "BOKSER", "PITBULL", "DEMON" };
     public static readonly string[] Imiona = { "BRAX", "NYXA", "VEXA", "KROV", "MIŚ", "NINA", "DANNY", "BOKSER", "PITBULL", "AZRAK" };
     public int zawodnik;
+    public int N => Id.Length;
 }
 static class DialogueSimulation
 {
@@ -180,6 +181,18 @@ static class DialogueSimulation
         }
         Test(AudioSource.maximumConcurrent == 1, "no overlapping speech");
         Test(c.conversation.Napis == "" && !c.conversation.OdprawaTrwa, "briefing clears after final reply");
+
+        c = Create(); c.conversation.Pobudka(c.trainer, c.league, c.player); Drain(c);
+        Test(AudioSource.starts.Count == 2, "wake-up plays two real recordings");
+        Test(AudioSource.starts[0].Contains("ZBIÓRKA!"), "coach wake-up is voiced");
+        int beforeFire = AudioSource.starts.Count;
+        c.conversation.PrzyOgnisku();
+        var fireSpeakers = new HashSet<int>(); int fireFrames = 0;
+        while(c.conversation.Trwa && fireFrames++ < 2400)
+        { Tick(c); if(c.conversation.MowiZawodnik >= 0)fireSpeakers.Add(c.conversation.MowiZawodnik); }
+        Test(!c.conversation.Trwa && fireSpeakers.Count == 10, "all ten distinct personalities speak at campfire");
+        Test(AudioSource.starts.Count - beforeFire == 3, "campfire voices only the three existing coach recordings");
+        Test(AudioSource.maximumConcurrent == 1, "campfire has no overlapping voice");
 
         c = Create(); Tick(c); c.player.Paused = true; Tick(c, 80);
         Test(AudioSource.starts.Count == 1 && c.conversation.Trwa, "pause freezes dialogue progression");

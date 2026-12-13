@@ -65,16 +65,13 @@ public static class BraxObozNowe
         try { Gracz(root); } catch (Exception e) { BraxBuildQuality.Warn("OBÓZ NOWE: panel zawodnika / sen w domkach — " + e); }
     }
 
-    // Domki obozu (te same co BraxObozEnvironment.Cabin): nazwa, x, z w metrach.
-    static readonly (string nazwa, float x, float z)[] Domki = { ("Domek 1", -60, -18), ("Domek 2", -60, -36), ("Domek 3", -42, -18), ("Domek 4", -42, -36) };
-
     /// <summary>Panel zawodnika (statystyki, energia, ciosy) i „ŚPIJ” w środku każdego domku.</summary>
     static void Gracz(Transform root)
     {
         var t = new GameObject("OBÓZ NOWE · zawodnik").transform;
         t.SetParent(root, false);
         t.gameObject.AddComponent<BraxStatystykiHud>();
-        foreach (var d in Domki)
+        foreach (var d in BraxObozCampusLayout.Domki)
         {
             var go = new GameObject("Sen · " + d.nazwa);
             go.transform.SetParent(t, false);
@@ -122,6 +119,34 @@ public static class BraxObozNowe
                 }
                 var idx = new int[ni];
                 for (int k = 0; k < ni; k++) idx[k] = (int)r.ReadUInt32();
+                // Starszy zapis BYD2 łączy mały proceduralny puchar z innymi
+                // mosiężnymi detalami. Usuń tylko jego zmierzony obrys; nowy
+                // puchar jest oryginalnym GLB właściciela na osobnym postumencie.
+                if(nazwa=="arena2"&&mat=="mosiadz")
+                {
+                    bool OldCup(Vector3 vertex)
+                    {
+                        var p=vertex/K;
+                        return p.x>=44.95f&&p.x<=45.25f&&p.y>=.915f&&p.y<=1.30f&&p.z>=-79.35f&&p.z<=-79.05f;
+                    }
+                    var keep=new List<int>();
+                    for(int k=0;k+2<idx.Length;k+=3)
+                    {
+                        if(OldCup(v[idx[k]])&&OldCup(v[idx[k+1]])&&OldCup(v[idx[k+2]]))continue;
+                        keep.Add(idx[k]);keep.Add(idx[k+1]);keep.Add(idx[k+2]);
+                    }
+                    if(keep.Count!=idx.Length)
+                    {
+                        int removed=(idx.Length-keep.Count)/3;
+                        var used=keep.Distinct().OrderBy(k=>k).ToArray();
+                        var remap=new int[v.Length];for(int k=0;k<used.Length;k++)remap[used[k]]=k;
+                        v=used.Select(k=>v[k]).ToArray();no=used.Select(k=>no[k]).ToArray();
+                        ta=used.Select(k=>ta[k]).ToArray();uv=used.Select(k=>uv[k]).ToArray();uv1=used.Select(k=>uv1[k]).ToArray();
+                        idx=keep.Select(k=>remap[k]).ToArray();nv=v.Length;ni=idx.Length;
+                        Debug.Log("BRAXHORN_OBOZ_PUCHAR usunięto dawną atrapę trójkąty="+removed);
+                        if(ni==0)continue;
+                    }
+                }
                 // The old BYD2 includes a separate horizontal slip-line under all
                 // three hanging bags. Remove its triangles AND unused vertices before
                 // constructing either the renderer or the MeshCollider.
@@ -203,28 +228,62 @@ public static class BraxObozNowe
     }
     static void DodajSprezysteLinyHali(Transform t)
     {
-        Vector3 c=new Vector3(44f,0f,-74f)*K;
-        Material white=materialy["skora_biala"],red=materialy["skora_czerwona"];
-        foreach(Vector3 axis in new[]{Vector3.right,Vector3.forward})
-        foreach(float sign in new[]{-1f,1f})
+        Vector3 c = new Vector3(44f, 0f, -74f) * K;
+        Material white = materialy["skora_biala"], red = materialy["skora_czerwona"];
+        const float polWejscia = .65f;
+        void Odcinek(Vector3 axis, Vector3 side, float od, float do_, bool lacznik)
         {
-            Vector3 side=Vector3.Cross(Vector3.up,axis)*sign;
-            Vector3 center=c+side*(3.10f*K);
-            var go=new GameObject("ARENA 2 · sprężyste liny");go.transform.SetParent(t,false);
-            go.AddComponent<MeshRenderer>().sharedMaterials=new[]{white,red};
-            var line=go.AddComponent<BraxLina>();
-            line.a=center-axis*(3.10f*K);line.b=center+axis*(3.10f*K);
-            line.wysokosci=new[]{1.60f*K,1.95f*K,2.30f*K,2.65f*K};
-            line.naZewnatrz=side;line.promien=.028f*K;line.maksUgiecie=.20f*K;
-            line.oboz=true;line.czerwonyWierzch=true;line.srodkowyLacznik=true;line.szerokoscLacznika=.07f*K;
+            Vector3 center = c + side * (3.10f * K);
+            var go = new GameObject("ARENA 2 · sprężyste liny"); go.transform.SetParent(t, false);
+            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { white, red };
+            var line = go.AddComponent<BraxLina>();
+            line.a = center + axis * (od * K); line.b = center + axis * (do_ * K);
+            line.wysokosci = new[] { 1.60f * K, 1.95f * K, 2.30f * K, 2.65f * K };
+            line.naZewnatrz = side; line.promien = .028f * K; line.maksUgiecie = .20f * K;
+            line.oboz = true; line.czerwonyWierzch = true; line.srodkowyLacznik = lacznik; line.szerokoscLacznika = .07f * K;
             line.Zbuduj();
-            var filter=go.GetComponent<MeshFilter>();
-            filter.sharedMesh=BraxObozStableMesh.Save(filter.sharedMesh);
-            var guard=new GameObject("ARENA 2 · ogranicznik za liną");guard.transform.SetParent(t,false);
-            guard.transform.position=center+side*(.20f*K)+Vector3.up*(2.20f*K);
-            guard.transform.rotation=Quaternion.LookRotation(axis);
-            guard.AddComponent<BoxCollider>().size=new Vector3(.10f,2.1f,6.2f)*K;
+            var filter = go.GetComponent<MeshFilter>(); filter.sharedMesh = BraxObozStableMesh.Save(filter.sharedMesh);
+            var guard = new GameObject("ARENA 2 · ogranicznik za liną"); guard.transform.SetParent(t, false);
+            guard.transform.position = center + axis * ((od + do_) * .5f * K) + side * (.20f * K) + Vector3.up * (2.20f * K);
+            guard.transform.rotation = Quaternion.LookRotation(axis);
+            guard.AddComponent<BoxCollider>().size = new Vector3(.10f, 2.1f, do_ - od) * K;
         }
+        foreach (Vector3 axis in new[] { Vector3.right, Vector3.forward })
+        foreach (float sign in new[] { -1f, 1f })
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, axis) * sign;
+            if (Vector3.Dot(side, Vector3.forward) > .9f)
+            {
+                // The north stair is centred at x=44. The middle segment now
+                // opens visibly; the two stationary rope sections retain theirs.
+                Odcinek(axis, side, -3.10f, -polWejscia, false);
+                Odcinek(axis, side, polWejscia, 3.10f, false);
+            }
+            else Odcinek(axis, side, -3.10f, 3.10f, true);
+        }
+        var entry = new GameObject("ARENA 2 · rzeczywiste wejście po północnych schodach");
+        entry.transform.SetParent(t, false); entry.transform.position = c;
+        var wejscie = entry.AddComponent<BraxObozWejscieRingu>();
+        Transform Punkt(string nazwa, Vector3 local)
+        { var go = new GameObject(nazwa); go.transform.SetParent(entry.transform, false); go.transform.localPosition = local * K; return go.transform; }
+        wejscie.przed = Punkt("WEJŚCIE NPC · dół schodów", new Vector3(0f, .15f, 5.25f));
+        wejscie.za = Punkt("WEJŚCIE NPC · za otwartymi linami", new Vector3(0f, 1.15f, 2.35f));
+        wejscie.skrzydlo = Punkt("Ruchoma furtka lin · zachowany wygląd zamknięty", new Vector3(-polWejscia, 0f, 3.10f));
+        for (int i = 0; i < 4; i++)
+        {
+            var rope = GameObject.CreatePrimitive(PrimitiveType.Cylinder); rope.name = "Otwierany odcinek liny " + (i + 1);
+            rope.transform.SetParent(wejscie.skrzydlo, false);
+            rope.transform.localPosition = new Vector3(polWejscia, 1.60f + .35f * i, 0f) * K;
+            rope.transform.localRotation = Quaternion.FromToRotation(Vector3.up, Vector3.right);
+            rope.transform.localScale = new Vector3(.056f, polWejscia, .056f) * K;
+            rope.GetComponent<Renderer>().sharedMaterial = i == 3 ? red : white;
+        }
+        var strap = GameObject.CreatePrimitive(PrimitiveType.Cube); strap.name = "Oryginalny środkowy łącznik otwieranych lin";
+        strap.transform.SetParent(wejscie.skrzydlo, false); strap.transform.localPosition = new Vector3(polWejscia, 2.12f, 0f) * K;
+        strap.transform.localScale = new Vector3(.07f, 1.1f, .07f) * K; strap.GetComponent<Renderer>().sharedMaterial = white;
+        var collision = new GameObject("Ruchoma kolizja furtki lin"); collision.transform.SetParent(wejscie.skrzydlo, false);
+        collision.transform.localPosition = new Vector3(polWejscia, 2.20f, .20f) * K;
+        collision.AddComponent<BoxCollider>().size = new Vector3(2f * polWejscia, 2.1f, .10f) * K;
     }
 
     // Original upper pole/brace/beam endpoints, both rope tops and red markers.

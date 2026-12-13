@@ -11,6 +11,7 @@ public sealed class BraxObozMiejsceWalki : MonoBehaviour, IBraxInterakcja
     public float polowa = 3.6f;              // połowa używalnej linii walki (jednostki świata)
     public Vector2 obszar = new Vector2(3.8f, 3.8f);   // połowa obszaru AKCJI w lokalnym X/Z
     public bool turniejowa;
+    public BraxObozWejscieRingu wejscie;
     public BraxObozWalka walka;
     public BraxGymPlayer gracz;
 

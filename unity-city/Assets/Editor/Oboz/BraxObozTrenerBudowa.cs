@@ -26,12 +26,13 @@ public static class BraxObozTrenerBudowa
     const string Tekstury = Root + "characters/trener/tekstury/trainer_character_3d_model_";
     const string Animacje = Root + "animations/trener/TrainerCamp_";
     public const float Wzrost = 1.80f;
-    // Klipy do pierwszego testu: tylko te, w których po rozstawie ramion ręce nie wchodzą w ciało (pomiar 2.12.2026).
-    // Pozostałe 19 klipów z paczki (m.in. Clap, Disappointed, FirmInstruction, siedzące) czeka na poprawkę rąk.
-    public static readonly string[] Klipy = { "Idle", "Talk", "Talk2", "Point", "Point2", "Shout", "Wave", "Wave2" };
+    // Pierwszych osiem klipów ma raport rozstawu i przenikania rąk z 2.12.2026.
+    // Walk i PunchDemo są oryginalnymi ujęciami V4 potrzebnymi do obchodu oraz
+    // interwencji; wymagają oglądu na modelu. Starszy raport ich nie mierzył.
+    public static readonly string[] Klipy = { "Idle", "Talk", "Talk2", "Point", "Point2", "Shout", "Wave", "Wave2", "Walk", "PunchDemo" };
     static readonly string[] Pliki = { "Idle_fb2ab37c561a", "Talk_1253544b1844", "Talk2_a89bfa49f93e", "Point_3ff1aa0620cf",
-        "Point2_4b4287b76924", "Shout_d22b71e5cfb9", "Wave_a461701d1ac0", "Wave2_95561882e402" };
-    public static readonly float[] RozstawRamion = { 16f, 12f, 12f, 12f, 12f, 12f, 12f, 12f };
+        "Point2_4b4287b76924", "Shout_d22b71e5cfb9", "Wave_a461701d1ac0", "Wave2_95561882e402", "Walk_a87c79f90322", "PunchDemo_a5007f3098fb" };
+    public static readonly float[] RozstawRamion = { 16f, 12f, 12f, 12f, 12f, 12f, 12f, 12f, 12f, 12f };
     // Miejsca trenera przy starcie gracza (metry obozu, przed mnożeniem przez K): pierwsze wolne od przeszkód.
     static readonly Vector2[] Miejsca = { new Vector2(4f, -15f), new Vector2(-4f, -15f), new Vector2(4f, -21f), new Vector2(-4f, -21f),
         new Vector2(6f, -18f), new Vector2(-6f, -18f) };
@@ -49,7 +50,7 @@ public static class BraxObozTrenerBudowa
             string plik = i == 0 && idleZTalk ? Pliki[1] : Pliki[i];
             string sciezka = Animacje + plik + ".fbx";
             if (!File.Exists(sciezka)) { if (i == 0) return null; BraxBuildQuality.Warn("OBOZ_TRENER brak klipu " + Klipy[i]); continue; }
-            klipy.Add(new BraxObozCharacters.ClipSpec { name = Klipy[i], path = sciezka, loop = i == 0, inPlace = true,
+            klipy.Add(new BraxObozCharacters.ClipSpec { name = Klipy[i], path = sciezka, loop = i == 0 || Klipy[i] == "Walk", inPlace = true,
                 armSpace = i == 0 && idleZTalk ? RozstawRamion[1] : RozstawRamion[i] });
         }
         return new BraxObozCharacters.CharacterSpec
@@ -117,7 +118,7 @@ public static class BraxObozTrenerBudowa
             return null;
         }
         GameObject postac = null; string wariant = "";
-        string[] opisy = { "8 klipów", "Idle z klipu Talk", "tylko Idle z klipu Talk" };
+        string[] opisy = { "pełny zestaw klipów", "Idle z klipu Talk", "tylko Idle z klipu Talk" };
         for (int proba = 0; proba < 3 && !postac; proba++)
         {
             var spec = Spec(proba >= 1, proba == 2);

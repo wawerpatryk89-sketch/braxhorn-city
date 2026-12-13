@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-13",
+  "scope": "BRAXHORN CAMP — recovered source and new camp cycle",
+  "recovery": {
+    "original_commit": "0510cfcd22512befecd249bd4b3007df79ba335b",
+    "remote_commit": "e555d984733222ab83659183f44a5877c47676c6",
+    "branch": "codex/oboz-odzyskana-praca-20261213",
+    "tree": "54b6e2de27f9617acf680dee8bb228791e080187",
+    "tree_identical": true,
+    "changed_paths": 212
+  },
+  "feature_branch": "codex/oboz-pobudka-0500-20261213",
+  "checks": [
+    {
+      "name": "CampScheduleSimulation",
+      "kind": "actual C# schedule and persistence, lightweight adapters",
+      "checks": 13519,
+      "result": "PASS"
+    },
+    {
+      "name": "LigaSimulation",
+      "kind": "actual C# league results",
+      "checks": 156,
+      "result": "PASS"
+    },
+    {
+      "name": "RaceRegression",
+      "kind": "actual C# race/rhythm model, 2/4 runners, AI-only, pause, independent lanes",
+      "checks": 193454,
+      "result": "PASS"
+    },
+    {
+      "name": "BoardSimulation",
+      "kind": "actual C# board logic with engine/UI adapters",
+      "checks": 52,
+      "result": "PASS"
+    },
+    {
+      "name": "DialogueSimulation",
+      "kind": "actual C# voice queue with engine/audio adapters; wake-up, campfire, pause and cancellations",
+      "checks": 49,
+      "result": "PASS"
+    },
+    {
+      "name": "camera_math",
+      "kind": "actual pure C# camera projection and HUD helper",
+      "checks": 111436,
+      "result": "PASS"
+    },
+    {
+      "name": "changed_csharp_sources",
+      "kind": "syntax/local scope across changed Editor and runtime sources; not Unity/API/type compilation",
+      "files": 56,
+      "errors": 0,
+      "result": "PASS"
+    }
+  ],
+  "full_source_suite": {
+    "result": "PASS",
+    "tests": 620,
+    "seconds": 118.661,
+    "additional_compilation_contract_tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "trophy": {
+    "release_id": 435486352,
+    "draft": true,
+    "asset_id": 876184862,
+    "file": "BRAXHORN_CAMP_Puchar_3D.zip",
+    "bytes": 11672140,
+    "sha256": "1f79b3ec87d640dca5f3d491ad4119bdf5e0e159c5e29a6abdbd80b89cc9b5dc",
+    "uploaded": true,
+    "original_library_bytes_identical": true
+  },
+  "unity_compilation": "NOT_RUN",
+  "unity_scene_import": "NOT_RUN",
+  "visual_validation": "NOT_RUN",
+  "android_apk": "NOT_RUN",
+  "limitations": [
+    "Nine supplied meal/drink models remain encrypted locally; standard CI restore references the existing secret without exposing it.",
+    "Actual Unity Physics, NavMesh, character/food contacts, new coach Walk/PunchDemo, camera and trophy rendering require scene verification.",
+    "New character-specific dialogue has subtitles and personality parameters; no new voice recordings were fabricated.",
+    "Daily five scored tasks comprise the morning circuit run and four rotating tasks drawn from seven supported autonomous stations. Worki/Technika remain optional measured player activities.",
+    "Existing BraxGymPlayer.cs had no tracked .meta in the recovery tree; no new GUID was invented."
+  ]
+}

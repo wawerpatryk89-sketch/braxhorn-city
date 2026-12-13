@@ -185,10 +185,11 @@ public static class BraxObozCharacters
 {public static readonly string Generated=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"brax-board-simulation-generated");}
 public static class BraxObozPlan
 {
-    public static event Action Zmiana;public static int Dzien=1;public static int saves;public static bool WerdyktyCzekaja;
+    public static event Action Zmiana;public static int Dzien=1;public static int saves,accepted;public static bool WerdyktyCzekaja,TablicaCzeka;
     public static BraxLigaTabela Liga=new BraxLigaTabela(),Poprzednia;
     public static void ZapiszTeraz()=>saves++;public static void Change()=>Zmiana?.Invoke();
     public static bool ZatwierdzWerdykty(){bool w=WerdyktyCzekaja;WerdyktyCzekaja=false;return w;}
+    public static bool ZatwierdzDzien(){if(!TablicaCzeka)return false;TablicaCzeka=false;accepted++;Change();return true;}
     public static string Werdykt(P p)=>Liga.Lider(p);
 }
 public static class BraxEkranStartowy{public static bool Czeka;}
@@ -271,7 +272,34 @@ public static class BoardSimulation
         Test(last.destroyed&&material.destroyed&&material.mainTexture==null,"destroy releases active image and cloned material");
         Test(Resources.unloaded.Distinct().Count()==Resources.unloaded.Count,"no asset unloaded twice");
         StreamingLifecycle();
+        DailyAcceptance();
         Console.WriteLine("BOARD_SIMULATION PASS checks="+checks+" (C# stubs, not Unity)");
+    }
+    static void DailyAcceptance()
+    {
+        BraxObozPlan.Dzien=3;BraxObozPlan.WerdyktyCzekaja=false;BraxObozPlan.TablicaCzeka=false;
+        BraxObozPlan.Liga=new BraxLigaTabela();BraxObozPlan.Poprzednia=new BraxLigaTabela();
+        BraxObozPlan.accepted=0;
+        var b=Board();var p=new Vector3(0,0,-2);b.Wykonaj(p);Call(b,"Update");
+        bool Confirmation()=>BraxGui.labels.Values.Any(x=>x.StartsWith("POTWIERDŹ WYNIKI DNIA"));
+        void Draw(){BraxGui.labels.Clear();BraxDotyk.buttons.Clear();Call(b,"OnGUI");}
+        Draw();Test(!Confirmation(),"unfinished day cannot be accepted at board");
+        BraxObozPlan.TablicaCzeka=true;
+        Set(b,"dzien",2);Draw();Test(!Confirmation(),"past day does not accept current day");
+        Set(b,"dzien",3);Set(b,"archiwum",true);Draw();Test(!Confirmation(),"archived camp cannot accept current day");
+        Set(b,"archiwum",false);
+        foreach(var size in new[]{(360,640),(640,360),(390,844),(844,390),(1920,1080)})
+        {
+            Screen.width=size.Item1;Screen.height=size.Item2;BraxGui.safe=new Rect(0,0,size.Item1,size.Item2);
+            Draw();Test(Confirmation(),"current finished day exposes explicit acceptance "+size);
+            Test(BraxDotyk.buttons.All(r=>r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.xMax<=Screen.width&&r.yMax<=Screen.height),"acceptance controls remain inside safe area "+size);
+        }
+        Test(BraxObozPlan.accepted==0&&BraxObozPlan.TablicaCzeka,"reading and drawing do not accept results");
+        BraxDotyk.click=BraxGui.labels.Single(x=>x.Value.StartsWith("POTWIERDŹ WYNIKI DNIA")).Key;
+        Call(b,"OnGUI");
+        Test(BraxObozPlan.accepted==1&&!BraxObozPlan.TablicaCzeka&&!BraxObozTablica.Otwarta,"explicit acceptance commits once and closes modal");
+        Test(BraxObozPlan.Dzien==3,"board acceptance does not advance the day before dinner and campfire");
+        Call(b,"OnDisable");Call(b,"OnDestroy");BraxObozPlan.Poprzednia=null;
     }
     static void StreamingLifecycle()
     {

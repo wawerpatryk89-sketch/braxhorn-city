@@ -204,16 +204,30 @@ class TrenerWObozie(unittest.TestCase):
         klipy = re.search(r'Klipy = \{ ([^}]*) \}', self.b).group(1).replace('"', "").split(", ")
         pliki = re.findall(r'"([A-Za-z0-9]+_[0-9a-f]{12})"', re.search(r'Pliki = \{([^}]*)\}', self.b, re.S).group(1))
         rozstaw = [float(x.rstrip("f")) for x in re.search(r'RozstawRamion = \{ ([^}]*) \}', self.b).group(1).split(", ")]
-        self.assertEqual(klipy, ["Idle", "Talk", "Talk2", "Point", "Point2", "Shout", "Wave", "Wave2"])
+        measured=["Idle", "Talk", "Talk2", "Point", "Point2", "Shout", "Wave", "Wave2"]
+        self.assertEqual(klipy, measured+["Walk","PunchDemo"])
         self.assertEqual(len(klipy), len(pliki)); self.assertEqual(len(klipy), len(rozstaw))
         pom = json.loads((A / "trener_test_rozstaw_20261202.json").read_text("utf-8"))
         for n, p, r in zip(klipy, pliki, rozstaw):
             self.assertTrue(p.startswith(n + "_"), (n, p))
             self.assertIn("TrainerCamp_" + p, T.KLIPY)
-            v = pom["TrainerCamp_" + p]
-            self.assertEqual(v["rozstawRamionSt"], r, n)
-            self.assertEqual(v["rekaWCieleCm"], [0, 0], n)                          # zasada bez przenikania — pomiar wzorca
-            self.assertLessEqual(v["dlugoscKosciMm"], .01, n)
+            if n in measured:
+                v = pom["TrainerCamp_" + p]
+                self.assertEqual(v["rozstawRamionSt"], r, n)
+                self.assertEqual(v["rekaWCieleCm"], [0, 0], n)
+                self.assertLessEqual(v["dlugoscKosciMm"], .01, n)
+            else:
+                # Walking and the intervention are newly required. They are
+                # original V4 takes, not measured by the older eight-clip audit.
+                # Verify provenance without inventing penetration measurements.
+                with zipfile.ZipFile(R / "unity-tools/oboz/trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip") as pack:
+                    clip=pack.read("Animacje/TrainerCamp_"+p+".fbx")
+                self.assertEqual(hashlib.sha256(clip).hexdigest()[:12],p.rsplit("_",1)[1])
+                self.assertTrue(clip.startswith(b"Kaydara FBX Binary"))
+        director=(U / "Oboz/BraxObozTrenerDzien.cs").read_text("utf-8")
+        intervention=(U / "Oboz/BraxObozTrenerInterwencja.cs").read_text("utf-8")
+        self.assertIn('if(klipy["Walk"]==null)',director)
+        self.assertIn('if(klipy["PunchDemo"]==null)',intervention)
 
     def test_rozstaw_ramion_ten_sam_wzor_w_narzedziu_i_w_unity(self):
         h = (A / "naloz_mixamo.html").read_text("utf-8")

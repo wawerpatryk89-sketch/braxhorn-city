@@ -225,6 +225,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             return true;
         }
         var plan=Zaplanuj(label);
+        if(program.ruch=="PRZECIAGANIE"&&partnerka&&partnerka.walka&&partnerka.walka.liga)partnerka.walka.liga.PrzygotujPartneraDoInterakcji();
         if(program.ruch=="PRZECIAGANIE" && (!partnerka || !partnerka.isActiveAndEnabled ||
             !partnerka.Gotowa || partnerka.Przejeta || partnerka.NaLapach || !ruchPartnerki))
         {
