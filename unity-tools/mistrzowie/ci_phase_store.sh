@@ -188,9 +188,11 @@ prefix="$stem-$phase"
 find Assets ProjectSettings -type f -print0 | sort -z > "$state/after"
 comm -z -23 "$state/before" "$state/after" > "$state/deleted"
 sudo cp "$state/deleted" mistrzowie-phase-deleted
+# -cnewer is strict. Include files changed in the same clock tick as snapshot().
+touch -r "$state/start" -d '-0.000000001 seconds' "$state/inclusive"
 {
     comm -z -13 "$state/before" "$state/after"
-    find Assets ProjectSettings -type f -cnewer "$state/start" -print0
+    find Assets ProjectSettings -type f -cnewer "$state/inclusive" -print0
     printf 'mistrzowie-phase-deleted\0'
     if [[ $phase == import ]]; then
         find Assets -type f -name '*.meta' -print0

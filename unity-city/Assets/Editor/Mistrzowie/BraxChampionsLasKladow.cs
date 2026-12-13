@@ -289,7 +289,7 @@ public static class BraxChampionsLasKladow
         if (!shader) throw new InvalidOperationException("LAS: brak " + BraxCityMaterials.ShaderName);
         if (nowy) m = new Material(shader) { name = "tor kładów las (karty drzew Poly Haven)", enableInstancing = true };
 #if UNITY_EDITOR
-        else if (m.shader != shader) m.shader = shader;
+        if (!nowy && m.shader != shader) m.shader = shader;
 #endif
         m.mainTexture = tex; m.SetColor("_Color", LasBarwa);
         m.SetFloat("_VertexTint", 1f); m.SetFloat("_Metallic", 0f); m.SetFloat("_Roughness", LasSzorstkosc);
@@ -299,7 +299,7 @@ public static class BraxChampionsLasKladow
         Directory.CreateDirectory(Out + "/Materials");
         if (nowy) AssetDatabase.CreateAsset(m, SciezkaMaterialu);
 #if UNITY_EDITOR
-        else { EditorUtility.SetDirty(m); AssetDatabase.SaveAssetIfDirty(m); }
+        if (!nowy) { EditorUtility.SetDirty(m); AssetDatabase.SaveAssetIfDirty(m); }
 #endif
         wspolny = m;
         return m;

@@ -9,6 +9,12 @@ BUILD = (ED / "BraxChampionsBuild.cs").read_text(encoding="utf-8")
 
 
 class MaterialLasu(unittest.TestCase):
+    def test_dyrektywa_nie_rozdziela_if_od_else(self):
+        # Parser kontroli CI czyta również nieaktywne gałęzie preprocesora.
+        self.assertNotRegex(LAS, r"(?m)^[ \t]*#if\s+UNITY_EDITOR\s+else\b")
+        self.assertIn("if (!nowy && m.shader != shader) m.shader = shader;", LAS)
+        self.assertIn("if (!nowy) { EditorUtility.SetDirty(m); AssetDatabase.SaveAssetIfDirty(m); }", LAS)
+
     def test_zachowaj_guid_po_wznowieniu(self):
         kod = LAS.split("public static Material Material()", 1)[1].split("public static void SprawdzMaterial", 1)[0]
         self.assertIn('const string SciezkaMaterialu = Out + "/Materials/tor_kladow_las.mat"', LAS)

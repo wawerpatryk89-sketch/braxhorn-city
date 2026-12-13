@@ -60,6 +60,10 @@ esac
             (project/'Assets/obsolete').unlink()
             for phase in ('gracz','2a','2b'):
                 (project/scene).write_text(phase)
+                if phase == '2b':
+                    # Reproduce a scene update in the same clock tick as the snapshot.
+                    tick = (project/scene).stat().st_ctime_ns
+                    os.utime(root/'state/mm-phases/start', ns=(tick, tick))
                 marker = project/f'mistrzowie-{phase}.json'
                 marker.write_text(json.dumps(dict(sourceCommit=env['SOURCE_SHA'], status=marker.name, unity='6000.0.85f2')))
                 run(project, 'save', phase)
