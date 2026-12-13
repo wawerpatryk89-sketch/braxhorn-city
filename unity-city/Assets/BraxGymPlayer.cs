@@ -266,6 +266,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             action="Idle";actionEnd=0;
             return;
         }
+        if(BraxMinigra.Dobiera)move=Vector2.zero;
         if(BraxObozWyscig.Steruj(this,move,dt)){speed=vertical=0f;hitPending=jumpPending=false;return;}
         if(BraxObozBieznia.Steruj(this,move,dt)){speed=vertical=0f;hitPending=false;return;}
         // OBÓZ: walka w ringu przejęła postać i kamerę — gracz stoi w miejscu, nic go nie przesuwa.

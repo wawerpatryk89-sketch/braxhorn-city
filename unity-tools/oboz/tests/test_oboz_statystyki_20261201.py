@@ -71,8 +71,8 @@ class StatystykiObozu(unittest.TestCase):
 
     def test_trening_kosztuje_energie_a_sen_ja_odnawia(self):
         st = czytaj(OBOZ / "BraxObozTrainingStation.cs")
-        self.assertIn("BraxStatystyki.MaEnergie()", st)
-        self.assertIn("BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu)", st)
+        self.assertIn("BraxStatystyki.MaEnergie(opcja.Koszt)", st)
+        self.assertIn("BraxStatystyki.ZuzyjEnergie(Wybor.Koszt)", st)
         self.assertIn("BraxMinigra.Rozpocznij(", st)
         sen = czytaj(OBOZ / "BraxObozSen.cs")
         self.assertIn("IBraxInterakcja", sen)

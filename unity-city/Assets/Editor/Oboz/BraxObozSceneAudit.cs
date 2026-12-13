@@ -714,6 +714,16 @@ public static class BraxObozSceneAudit
                 if(id=="FALE")Training(st.liny && st.liny.splot && st.liny.uchwyt && st.liny.okucie,st.label+" · liny");
                 if(id=="WYCISKANIE" || id=="HANTLE" || id=="KETTLEBELL")
                     Training(st.ciezary!=null && st.ciezary.Length>0 && st.ciezary.All(t=>t),st.label+" · obciążenie");
+                if(id=="HANTLE" || id=="KETTLEBELL")
+                    Training(st.rozmiary!=null && st.rozmiary.Length==BraxObozObciazenie.Opcje(id) &&
+                        st.rozmiary.All(t=>t) && st.rozmiary.Distinct().Count()==st.rozmiary.Length &&
+                        st.stanowiska!=null && st.stanowiska.Length==st.rozmiary.Length,st.label+" · rozmiary i podejścia");
+                if(id=="WYCISKANIE")
+                    Training(st.ciezary!=null && st.ciezary.Length==11 &&
+                        Enumerable.Range(1,10).All(i=>st.ciezary[i] && st.ciezary[i].name=="weight_plate_"+i),st.label+" · pięć par");
+                if(id=="SANIE")
+                    Training(st.wariantySan!=null && st.wariantySan.Length==BraxObozObciazenie.Opcje(id) &&
+                        st.wariantySan.All(m=>m),st.label+" · obciążenie obu torów");
                 if(id=="ROWER")Training((st.Naped && st.licznikRoweru && st.ekranRoweru) || st.rower && st.zrodloPedalow && st.czesciPedalow!=null &&
                     st.czesciPedalow.Length==st.zrodloPedalow.vertexCount && st.czesciPedalow.Any(v=>v==2) &&
                     st.czesciPedalow.Any(v=>v==3),st.label+" · pedały");

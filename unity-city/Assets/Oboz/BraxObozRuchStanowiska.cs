@@ -14,6 +14,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     Quaternion[] obrotyCiezarow;
     Vector3 osSprzetu;
     Transform przedramieL,przedramieP;
+    Transform plecy,szyja,udoL,udoP,kolanoL,kolanoP;
     Dlon chwytL,chwytP;
     Transform drugaHantla, glowa;
     float czasJazdy;
@@ -64,6 +65,50 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     Vector3 kotwica, offsetKamery;
     readonly BraxObozKadr kadr=new BraxObozKadr();
     Transform sanie;
+    MeshFilter wybraneSanie;
+    Mesh pelneSanie;
+    Vector3[] ulozenieTalerzy;
+    bool[] widocznoscTalerzy;
+    Collider[] kolizjeGryfu;
+    bool[] stanKolizjiGryfu;
+
+    void ZalozTalerze()
+    {
+        // The plate pairs run from outside to inside in the source FBX.
+        // Pack selected discs against the inner collar, leaving no gaps.
+        var stos=stacja.ciezary;
+        ulozenieTalerzy=(Vector3[])pozycjeCiezarow.Clone();
+        widocznoscTalerzy=new bool[stos.Length];
+        kolizjeGryfu=new Collider[stos.Length];stanKolizjiGryfu=new bool[stos.Length];
+        for(int i=0;i<stos.Length;i++)
+        {
+            var c=kolizjeGryfu[i]=stos[i].GetComponent<Collider>();
+            if(c){stanKolizjiGryfu[i]=c.enabled;c.enabled=false;}
+        }
+        for(int strona=0;strona<2;strona++)
+        {
+            float odsun=0f;
+            for(int i=5+5*strona;i>5*strona;i--)
+            {
+                var r=stos[i].GetComponent<Renderer>();
+                Bounds b=r.bounds;
+                widocznoscTalerzy[i]=r.enabled;
+                r.enabled=stacja.Wybor.Talerz(i);
+                if(!r.enabled)odsun+=Mathf.Abs(Vector3.Dot(b.size,osSprzetu));
+                else ulozenieTalerzy[i]-=osSprzetu*(odsun*Mathf.Sign(Vector3.Dot(b.center-poczatekCiezaru,osSprzetu)));
+            }
+        }
+    }
+    void OdlozTalerze()
+    {
+        if(ulozenieTalerzy==null)return;
+        for(int i=0;i<kolizjeGryfu.Length;i++)
+        {
+            if(kolizjeGryfu[i])kolizjeGryfu[i].enabled=stanKolizjiGryfu[i];
+            if(i>0 && stacja.ciezary[i])stacja.ciezary[i].GetComponent<Renderer>().enabled=widocznoscTalerzy[i];
+        }
+        ulozenieTalerzy=null;widocznoscTalerzy=null;kolizjeGryfu=null;stanKolizjiGryfu=null;
+    }
     Vector3 startSan;
     Bounds obszar;
     Collider[] ruchomeKolizje;
@@ -93,6 +138,12 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             switch(t.name)
             {
                 case "mixamorigHips": biodra=t; break;
+                case "mixamorigSpine": plecy=t; break;
+                case "mixamorigNeck": szyja=t; break;
+                case "mixamorigLeftUpLeg": udoL=t; break;
+                case "mixamorigRightUpLeg": udoP=t; break;
+                case "mixamorigLeftLeg": kolanoL=t; break;
+                case "mixamorigRightLeg": kolanoP=t; break;
                 case "mixamorigHead": glowa=t; break;
                 case "mixamorigLeftHand": lewa=chwytL.nadgarstek=t; break;
                 case "mixamorigLeftForeArm": przedramieL=t; break;
@@ -118,6 +169,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     public bool Rozpocznij(BraxObozTrainingStation obiekt,string nazwa)
     {
         if (stacja || !gracz || !gracz.body || !brax || !brax.Gotowy || brax.Przejete || !ZnajdzSzkielet()) return false;
+        if(nazwa=="WYCISKANIE" && (!plecy||!szyja||!udoL||!udoP||!kolanoL||!kolanoP))return false;
         skalaLadunku=Vector3.one;
         ladunek=null;sanie=null;kadr.Reset();
         int index=obiekt.Najblizsze(gracz.transform.position);
@@ -125,6 +177,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         {
             if(index<0||obiekt.sanie==null||index>=obiekt.sanie.Length||!obiekt.sanie[index])return false;
             sanie=obiekt.sanie[index];startSan=sanie.position;
+            wybraneSanie=sanie.GetComponent<MeshFilter>();
+            if(!wybraneSanie || !obiekt.Wybor.NaSaniach)return false;
         }
         if(nazwa=="OPONA")
         {
@@ -164,6 +218,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         if(przod.sqrMagnitude<.001f)przod=gracz.transform.forward;
         if(ruch=="SANIE")
         {
+            pelneSanie=wybraneSanie.sharedMesh;
+            wybraneSanie.sharedMesh=stacja.wariantySan[stacja.Wybor.Indeks];
             przod=kierunekLadunku=sanie.forward;
             OdlaczKolizje(sanie);
         }
@@ -191,7 +247,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         gracz.transform.position=kotwica;
         Probkuj(0f);
         Vector3 podpory;
-        if(ruch=="ROWER" || ruch=="WYCISKANIE" || ruch=="BRZUSZKI") podpory=biodra.position-Vector3.up*(.08f*K);
+        if(ruch=="WYCISKANIE") podpory=biodra.position-Vector3.up*(.21f*K);
+        else if(ruch=="ROWER" || ruch=="BRZUSZKI") podpory=biodra.position-Vector3.up*(.08f*K);
         else if(ruch=="PORECZE") podpory=(chwytL.Srodek(.040f)+chwytP.Srodek(.040f))*.5f;
         else podpory=(stopaL.position+stopaP.position)*.5f;
         if(ruch!="ROWER" && ruch!="WYCISKANIE" && ruch!="BRZUSZKI" && ruch!="PORECZE")
@@ -224,6 +281,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             Vector3 osDloni=ruch=="WYCISKANIE" ? chwytL.Srodek(.0192f)-chwytP.Srodek(.0192f) : chwytP.Os;
             if(Vector3.Dot(osDloni,osSprzetu)<0f)osSprzetu=-osSprzetu;
         }
+        if(stacja.Wybor.Sztanga)ZalozTalerze();
         if(ruch=="HANTLE"||ruch=="KETTLEBELL")OdlaczKolizje(ciezary[0]);
         if(ruch=="HANTLE" && pozycjeCiezarow.Length>0)
         {
@@ -334,10 +392,33 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     void Probkuj(float faza)
     {
         var root=brax.poza.transform;
+        // The clip is symmetric about its lowest sample. Leave space for
+        // the 50 mm shaft and the athlete's shirt at the chest.
+        if(ruch=="WYCISKANIE")faza=Mathf.Min(faza,1f-faza)*(11f/12f);
         stacja.ruchStanowiska.SampleAnimation(root.gameObject,stacja.ruchStanowiska.length*Mathf.Clamp01(faza));
         root.localPosition=Vector3.zero;
         root.localRotation=orientacja;
         root.localScale=Vector3.one;
+        if(ruch=="WYCISKANIE")PozaNaLawce();
+    }
+
+    void PozaNaLawce()
+    {
+        // Apply after each fresh clip sample, in the bench basis. The
+        // player pivot moves on entry, so both targets use the hip origin.
+        Vector3 przod=stacja.kierunekSprzetu.normalized;
+        Vector3 bok=Vector3.Cross(Vector3.up,przod);
+        plecy.rotation=Quaternion.AngleAxis(-10f,bok)*plecy.rotation;
+        szyja.rotation=Quaternion.AngleAxis(-25f,bok)*szyja.rotation;
+        void Oprzyj(Transform udo,Transform kolano,Transform stopa,float znak)
+        {
+            var obrot=stopa.rotation;
+            var cel=biodra.position+(bok*(znak*.44f)+przod*.30f-Vector3.up*.561f)*K;
+            BraxObozPosilek.Ustaw(udo,kolano,stopa,cel,bok*(znak*.52f)+Vector3.up+przod*.66f);
+            stopa.rotation=obrot;
+        }
+        Oprzyj(udoL,kolanoL,stopaL,-1f);
+        Oprzyj(udoP,kolanoP,stopaP,1f);
     }
 
     public static bool SkokNaTrasie(BraxGymPlayer player,float predkosc)
@@ -398,7 +479,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         if(stacja.opona)
         {
             var b=stacja.obrysOpony;
-            float kat=180f*(BraxMinigra.PelneCykleSerii+faza);
+            float kat=180f*(BraxMinigra.PelneCykleSerii-BraxMinigra.PowrotyOpony+faza);
             float rad=kat*Mathf.Deg2Rad;
             float wysokosc=b.extents.z*Mathf.Abs(Mathf.Sin(rad))+b.extents.y*Mathf.Abs(Mathf.Cos(rad));
             var obrot=Quaternion.AngleAxis(kat,Vector3.Cross(Vector3.up,stacja.kierunekSprzetu));
@@ -444,6 +525,14 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         rowerRuch.vertices=wierzcholkiPedalow;rowerRuch.normals=normalnePedalow;
     }
 
+    static void ProwadzDlon(Transform ramie,Transform lokiec,Transform dlon,Vector3 ruch)
+    {
+        var nadgarstek=dlon.rotation;
+        var kierunek=lokiec.position-ramie.position;
+        BraxObozPosilek.Ustaw(ramie,lokiec,dlon,dlon.position+ruch,kierunek);
+        dlon.rotation=nadgarstek;
+    }
+
     void UstawCiezarWChwycie()
     {
         Vector3 uchwyt, os;
@@ -451,6 +540,14 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         {
             var l=chwytL.Srodek(.0192f);
             var p=chwytP.Srodek(.0192f);
+            float odloz=BraxMinigra.Odkladanie;
+            if(odloz>0f)
+            {
+                Vector3 ruch=(poczatekCiezaru-(l+p)*.5f)*odloz;
+                ProwadzDlon(barkL,przedramieL,lewa,ruch);
+                ProwadzDlon(barkP,przedramieP,prawa,ruch);
+                l=chwytL.Srodek(.0192f);p=chwytP.Srodek(.0192f);
+            }
             uchwyt=(l+p)*.5f;
             os=(l-p).normalized;
         }
@@ -470,8 +567,9 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             var lewyObrot=Quaternion.FromToRotation(osDrugiejHantli,chwytL.Os);
             drugaHantla.SetPositionAndRotation(chwytL.Srodek(.021f)+lewyObrot*(pozycjeCiezarow[0]-poczatekCiezaru),lewyObrot*obrotyCiezarow[0]);
         }
+        var uklad=ulozenieTalerzy??pozycjeCiezarow;
         for(int i=0;i<pozycjeCiezarow.Length;i++)
-            stacja.ciezary[i].SetPositionAndRotation(uchwyt+obrot*(pozycjeCiezarow[i]-poczatekCiezaru),obrot*obrotyCiezarow[i]);
+            stacja.ciezary[i].SetPositionAndRotation(uchwyt+obrot*(uklad[i]-poczatekCiezaru),obrot*obrotyCiezarow[i]);
     }
 
     void OnDisable(){if(stacja){BraxMinigra.Przerwij();Zakoncz(stacja);}}
@@ -497,7 +595,13 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
                 ladunek.localScale=skalaLadunku;
                 ladunek=null;
             }
-            if(sanie){sanie.position=startSan;sanie=null;}
+            OdlozTalerze();
+            if(sanie)
+            {
+                sanie.position=startSan;sanie=null;
+                if(wybraneSanie)wybraneSanie.sharedMesh=pelneSanie;
+                wybraneSanie=null;pelneSanie=null;
+            }
             if(stacja.liny)stacja.liny.Release();
             if(ruchomeKolizje!=null)
                 for(int i=0;i<ruchomeKolizje.Length;i++)

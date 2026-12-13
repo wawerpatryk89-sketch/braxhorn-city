@@ -106,7 +106,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
         // Obóz ma tylko własne przyciski walki — stare nigdy.
         BraxTouchControls.WlasneCiosy = true;
-        BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && !BraxObozWyscig.Trwa && (ring || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
+        BraxTouchControls.BezJoysticka = !BraxObozBieznia.Trwa && !BraxObozWyscig.Trwa && (ring || BraxMinigra.Dobiera || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
         if (!aktywne) return;
         Uklad();
         // Collect every held modifier first. Touch ordering on Android must

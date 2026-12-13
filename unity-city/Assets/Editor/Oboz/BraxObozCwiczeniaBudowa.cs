@@ -257,13 +257,26 @@ public static class BraxObozCwiczeniaBudowa
         if(!geometry && (id=="HANTLE"||id=="KETTLEBELL")&&st.ciezary!=null&&st.ciezary.Length>0)
         {
             st.punktSprzetu=PoziomMaty(st.transform.position-st.transform.forward*(.45f*K));
-            st.stanowiska=new[]{st.punktSprzetu};
+            // A common interaction and camera, but every physical size
+            // has its own approach point and can be picked up.
+            int n=BraxObozObciazenie.Opcje(id);
+            st.rozmiary=new Transform[n];st.stanowiska=new Vector3[n];
+            for(int i=0;i<n;i++)
+            {
+                var root=st.transform.parent.Find("BRAXHORN · "+(id=="HANTLE"?"dumbbell_":"kettlebell_")+(i+1));
+                var mesh=root?root.GetComponentInChildren<MeshFilter>(true):null;
+                st.rozmiary[i]=mesh?mesh.transform:null;
+                st.stanowiska[i]=mesh?PoziomMaty(root.position-root.forward*(.45f*K)):st.punktSprzetu;
+            }
             return;
         }
         if(id=="SANIE")
         {
             st.sanie=st.GetComponentsInChildren<MeshFilter>(true).Where(m=>m.name.StartsWith("Sanie · tor ",StringComparison.Ordinal)).Select(m=>m.transform).ToArray();
             st.stanowiska=st.sanie.Select(t=>t.position-t.forward*.78f*K).ToArray();
+            st.wariantySan=new Mesh[BraxObozObciazenie.Opcje(id)];
+            for(int i=0;i<st.wariantySan.Length;i++)
+                st.wariantySan[i]=BraxObozStableMesh.Save(new BraxObozSanie().Build(i));
             return;
         }
         if(id=="FALE")
@@ -336,9 +349,10 @@ public static class BraxObozCwiczeniaBudowa
             var barBounds=bar.GetComponent<Renderer>().bounds;
             var benchBounds=bench.GetComponent<Renderer>().bounds;
             along=Vector3.ProjectOnPlane(benchBounds.center-barBounds.center,Vector3.up).normalized;
-            centre=barBounds.center+along*(.42f*K);
+            centre=barBounds.center+along*(.765f*K);
             centre.y=benchBounds.min.y+.481f*K;
-            st.ciezary=new[]{bar.transform}.Concat(meshes.Where(m=>m.name.StartsWith("weight_plate_",StringComparison.Ordinal)).Select(m=>m.transform)).ToArray();
+            st.ciezary=new[]{bar.transform}.Concat(meshes.Where(m=>m.name.StartsWith("weight_plate_",StringComparison.Ordinal))
+                .OrderBy(m=>int.Parse(m.name.Substring("weight_plate_".Length))).Select(m=>m.transform)).ToArray();
         }
         else if(id=="ROWER" || id=="BRZUSZKI")
         {

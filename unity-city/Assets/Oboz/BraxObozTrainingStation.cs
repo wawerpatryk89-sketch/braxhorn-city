@@ -15,7 +15,26 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     public BraxObozNyxa partnerka;
     public BraxObozRuchStanowiska wykonawca;
     public Vector3 punktSprzetu, kierunekSprzetu;
-    public Transform[] ciezary;
+    public Transform[] ciezary,rozmiary;
+    public Mesh[] wariantySan;
+    public BraxObozObciazenie Wybor {get;private set;}
+    public BraxObozObciazenie Opcja(int i)=>new BraxObozObciazenie(program.ruch,i,
+        BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila),
+        BraxStatystyki.Wartosc(BraxStatystyki.Stat.Kondycja),BraxStatystyki.Energia);
+    public bool Dostepna(BraxObozObciazenie o)
+    {
+        if(!o.Aktywne || o.Ruch!=program.ruch)return false;
+        if(o.Wolne)return rozmiary!=null && o.Indeks<rozmiary.Length && rozmiary[o.Indeks] &&
+            stanowiska!=null && o.Indeks<stanowiska.Length && ciezary!=null && ciezary.Length==1;
+        if(o.NaSaniach)return wariantySan!=null && o.Indeks<wariantySan.Length && wariantySan[o.Indeks];
+        if(o.Sztanga)
+        {
+            if(ciezary==null || ciezary.Length!=11 || !ciezary[0])return false;
+            for(int i=1;i<=10;i++)
+                if(!ciezary[i] || ciezary[i].name!="weight_plate_"+i || !ciezary[i].GetComponent<Renderer>())return false;
+        }
+        return true;
+    }
     public Material splotLiny,znakLiny;
     public Transform kolo,korba,pedalL,pedalP;
     public MeshRenderer licznikRoweru;
@@ -181,7 +200,23 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         if (string.IsNullOrEmpty(Kontekst(p)))return false;
         if(tarcze&&!tarcze.WybierzMate(p))return false;
-        if (!BraxStatystyki.MaEnergie())
+        if(BraxObozObciazenie.Opcje(program.ruch)>0)
+        {
+            BraxMinigra.Dobierz(this,program.ruch,Najblizsze(p));
+            return true;
+        }
+        return Zacznij(default);
+    }
+    public bool Potwierdz(int indeks)
+    {
+        if(!isActiveAndEnabled || !player || string.IsNullOrEmpty(Kontekst(player.transform.position)))return false;
+        var opcja=Opcja(indeks);
+        if(!Dostepna(opcja)){BraxSport.Pokaz("BRAK WYBRANEGO SPRZĘTU",2f);return false;}
+        return Zacznij(opcja);
+    }
+    bool Zacznij(BraxObozObciazenie opcja)
+    {
+        if (!BraxStatystyki.MaEnergie(opcja.Koszt))
         {
             BraxSport.Pokaz("ZA MAŁO ENERGII · ŚPIJ W DOMKU ALBO ODPOCZNIJ",3);
             return true;
@@ -193,6 +228,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             BraxSport.Pokaz("NYXA NIE JEST GOTOWA DO PRZECIĄGANIA LINY",2f);
             return true;
         }
+        Wybor=opcja;
+        if(opcja.Wolne)ciezary[0]=rozmiary[opcja.Indeks];
         if(program.cykle>0 && (!wykonawca || !ruchStanowiska || !wykonawca.Rozpocznij(this,program.ruch)))
         {
             BraxSport.Pokaz("BRAK RUCHU · "+Krotko(label),2f);
@@ -203,15 +240,37 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             BraxMinigra.RozpocznijTrase(transform,"SKOKI 30 / 45 / 60",trasaSkrzyn,true,wynik=>Wynik(plan,wynik));
         else if(label.StartsWith("SKOKI NA SKRZYNIE")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Skrzynie,true,wynik=>Wynik(plan,wynik));
         else if(label.StartsWith("DRABINKA I PŁOTKI")) BraxMinigra.RozpocznijTrase(transform,Krotko(label),Plotki,false,wynik=>Wynik(plan,wynik));
-        else if(program.cykle>0) BraxMinigra.RozpocznijSerie(program,Krotko(label),wynik=>Wynik(plan,wynik));
+        else if(program.cykle>0)
+        {
+            float rezerwa=(BraxStatystyki.Wartosc(plan.stat)+BraxStatystyki.Energia)/200f;
+            BraxMinigra.RozpocznijSerie(program,Krotko(label),wynik=>Wynik(plan,wynik),opcja,rezerwa);
+        }
         else BraxMinigra.Rozpocznij(plan.rodzaj,Krotko(label),wynik=>Wynik(plan,wynik));
         return true;
     }
     void Wynik(Plan plan,float wynik)
     {
         if(wykonawca) wykonawca.Zakoncz(this);
-        exercising=false;completedSets++;
-        BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
+        exercising=false;
+        if(BraxMinigra.NieudanaProba)
+        {
+            int pelne=BraxMinigra.UkonczoneCykle;
+            // Only full cycles earn partial progress. No completed-set or
+            // daily-plan credit after a failed lift.
+            BraxStatystyki.ZuzyjEnergie(Mathf.Lerp(3f,Wybor.Koszt,wynik));
+            if(pelne>0)
+            {
+                BraxStatystyki.Dodaj(plan.stat,plan.punkty*wynik);
+                BraxStatystyki.Dodaj(plan.drugi,plan.punkty*.5f*wynik);
+            }
+            string wynikProby=Wybor.Opis+"   ·   "+(Wybor.NaSaniach?"PEŁNE CYKLE ":"POWTÓRZENIA ")+pelne+
+                "/"+program.cykle+"   ·   BRAK SIŁY";
+            BraxMinigra.Dobierz(this,program.ruch,Wybor.Indeks-1,wynikProby);
+            return;
+        }
+        completedSets++;
+        BraxStatystyki.ZuzyjEnergie(Wybor.Koszt);
+        plan.punkty*=Wybor.Punkty;
         float a=BraxStatystyki.Dodaj(plan.stat,plan.punkty*wynik);
         float b=BraxStatystyki.Dodaj(plan.drugi,plan.punkty*.5f*wynik);
         if(plan.stat==BraxStatystyki.Stat.Sila)BraxObozPlan.Stanowisko(wynik);   // plan dnia: SIŁA · 2 stanowiska

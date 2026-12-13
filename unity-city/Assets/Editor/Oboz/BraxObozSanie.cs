@@ -29,7 +29,7 @@ public sealed class BraxObozSanie : BraxObozProfilSprzetu
             }
         }
     }
-    public Mesh Build()
+    public Mesh Build(int talerze=4)
     {
         foreach(float sign in new[]{-1f,1f})
         {
@@ -61,7 +61,7 @@ public sealed class BraxObozSanie : BraxObozProfilSprzetu
         Shaft(0,centre+Vector3.up*.134f,centre+Vector3.up*.163f,.195f,32);
         Shaft(1,centre+Vector3.up*.163f,centre+Vector3.up*.62f,.024f);
         Turn(0,centre,Vector3.up,20,.022f,.609f,.026f,.609f,.026f,.620f,.022f,.623f,0,.623f);
-        for(int i=0;i<4;i++)
+        for(int i=0;i<talerze;i++)
         {
             var p=centre+Vector3.up*(.163f+i*.056f);
             Turn(i==2?3:2,p,Vector3.up,36,.025f,0,.204f,0,.216f,.006f,.222f,.012f,.222f,.044f,
