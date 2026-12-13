@@ -35,6 +35,46 @@ Nazwy dań wynikają z nazw dostarczonych plików. Powiązanie z konkretnymi prz
 
 Wersja wody z `(1)` ma 6 242 516 B, druga 154 308 864 B; koktajl ma 152 566 068 B. Obie wody i koktajl zachowano bez przetwarzania. Same liczby nie upoważniają do wyboru wariantu ani zmiany geometrii.
 
+## Rzeczywista kucharka — pliki, szkielet i animacje
+
+Status dodatkowego odczytu na bazie `6353edec0d2e6c43a8e408470e87eec14d8f2912`: **`SOURCE_ONLY_UnityNOT_RUN`**, wygląd niezweryfikowany. Źródło kucharki faktycznie istnieje lokalnie; nie jest wyłącznie odwołaniem w C#. Pełne wyniki zapisano w [chef-source-validation.json](../unity-tools/oboz/verification/20261213/chef-source-validation.json).
+
+Źródłem jest istniejący `Chef_Female_01` z Microsoft Rocketbox, przypięty przez `unity-tools/oboz/camp_chef.py` do rewizji `0943055db6ec570bcef9f2c8b41c9e5467c808f9`. Ponownie odczytano rzeczywiste pliki:
+
+| Plik względem `unity-city/Assets/Source/Rocketbox/` | Bajty | SHA-256 zgodny z manifestem |
+|---|---:|---|
+| `Avatars/Chef_Female_01/Chef_Female_01.fbx` | 544 192 | `b21b7d289e1eac379b3fd62aa06603013d8460f625874a276d0a548be533ece7` |
+| `Animations/f_idle_neutral_01.fbx` | 2 959 360 | `fd68b33ea9e290dc734ca8c3a71ef5842bb2dfe719853ff84f6336d06d39fdcb` |
+| `Animations/f_walk_neutral_01.fbx` | 993 792 | `20238709c689d46f5864aebaa58918cc1233cb9045b24aa4d58cf2752786a73b` |
+
+W folderze `Avatars/Chef_Female_01/Textures/` znajdują się cztery poprawnie dekodujące się obrazy **2048 × 2048 RGB**: `f110_body_color.png`, `f110_body_normal.png`, `f110_head_color_a.png`, `f110_head_normal_a.png`. JSON zapisuje ich bieżące hashe PNG osobno od oczekiwanych hashów oryginalnych TGA. TGA nie odczytano ponownie w tym audycie; standardowy restore weryfikuje je przed konwersją do PNG bez skalowania. Nie przypisujemy hashów różnych formatów temu samemu plikowi.
+
+Odczyt binarnych węzłów i połączeń FBX potwierdził **jedną geometrię**, **80 węzłów kości `LimbNode`**, 81 deformerów i materiały `f110_body`, `f110_A_head`. Oba klipy zawierają wszystkie **82 ścieżki Biped** występujące w modelu. Wszystkie **19 kości** wymaganych przez generator podawania — miednica, tułów, głowa oraz po obu stronach nogi, stopy, ramiona, dłonie i palce — są obecne. Porównano pełną hierarchię `Model → Model`, nie same nazwy kości ani połączenia skóry z deformerami.
+
+`BraxObozKuchnia.Obsluga(room, meal)` klonuje ten model jako „Kucharka — obsługa stolików”, dodaje `BraxObozObsluga`, przypisuje prawdziwe klipy Idle/Walk i wiąże ją z `meal.obsluga`. `BraxObozChefImport` zachowuje limit 2048 po wspólnym importerze Rocketbox. **Na podstawie dostępności źródła nie ma potrzeby zastępowania kucharki innym NPC ani zabierania zawodnika z dziesiątki.** Poprawny import Unity, gotowość komponentu i widoczne podanie nadal musi potwierdzić QA; sam zgodny FBX tego nie dowodzi.
+
+## Powiązania pięciu dań, czterech napojów i zdjęć
+
+Generator `BraxObozWyposazenie.Nakrycia()` wiąże każdy model i miniaturę tym samym identyfikatorem. Wspólny prefiks to `Assets/Source/Prywatne/Oboz/Menu/`; oczekiwane pliki to `<id>.glb` oraz `<id>.png`:
+
+| Sekcja | ID | Nazwa na karcie |
+|---|---|---|
+| Dania | `stek` | Stek z grilla |
+| Dania | `losos` | Łosoś z ryżem |
+| Dania | `kurczak` | Pieczony kurczak |
+| Dania | `schabowy` | Kotlet panierowany |
+| Dania | `spaghetti` | Spaghetti bolognese |
+| Napoje | `woda` | Woda gazowana |
+| Napoje | `sok` | Sok pomarańczowy |
+| Napoje | `kawa` | Kawa mrożona |
+| Napoje | `koktajl` | Koktajl truskawkowy |
+
+Źródłowa droga podania jest konkretna: `FurnishCanteen → Nakrycia → Produkt.model/miniatura → Gosc.Przygotuj → BraxObozObsluga.Zamow`. Nieaktywna grupa szablonów nie jest jedzeniem widocznym na stole: kopie dania i napoju są tworzone na rzeczywistej tacy, aktywowane, a kucharka aktywuje tacę i przenosi ją do mierzonego punktu podania. Po zakończeniu jedzenia i picia kontroler przełącza modele na pusty talerz i szklankę; plan zalicza posiłek dopiero przy `podano && zjedzone && wypite`. Koniec grupowego posiłku wymaga jeszcze odniesienia wszystkich użytych tac do kuchni.
+
+Nie znaleziono dodatkowej potwierdzonej blokady aktywowania tych kopii. Nadal możliwe są jawnie raportowane braki importu: brak GLB/geometrii, niegotowa kucharka, niekompletne miejsca lub kości. Generator odrzuca brakujące produkty, a runtime wymaga niepustej listy dań i napojów, **nie pełnych liczebności 5/4**. Dlatego QA sprawdza osobno wszystkie dziewięć nazw, oryginalne `Renderer/sharedMesh`, materiały, dziewięć przypisanych miniatur oraz gotową kucharkę; sam udany posiłek nie potwierdza pełnego menu.
+
+Kod `BraxObozKarta.cs` zawiera kartę ze zdjęciem, nazwą, opisem, sekcjami DANIA/NAPOJE, przewijaniem, zaznaczeniem i podsumowaniem zamówienia. W audytowanej bazie brak pól cenowych i cen w UI; nie deklarujemy ich istnienia. Odbiór wyglądu karty i działanie jej wyboru podczas planowych posiłków należą do osobnego sprawdzenia aktualnej integracji UI w Unity.
+
 ## Co mówi historia przygotowania
 
 Commit `ca3f9bf68a6ede8312b12279be313a268af36770`, 13.12.2026 00:54:03 CET, dodał `dining_assets.py`, dziesięć części szyfrowanych i `karta.json`. Jego opis jawnie stwierdza: **„Modele właściciela tylko w pakiecie szyfrowanym dla obozu, tekstury mobilne do 1K.”** Jest to zapis historycznej decyzji wykonawcy; nie dowód obecnej jakości 2K ani zgody na dalsze obniżanie jakości.

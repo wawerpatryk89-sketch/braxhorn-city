@@ -126,10 +126,14 @@ public sealed partial class BraxObozPosilek
     }
     void OnGUI()
     {
-        if(numer<0||miejsca==null||numer>=miejsca.Length||!gracz||gracz.Paused||
+        if(numer<0||miejsca==null||numer>=miejsca.Length||!gracz||!gracz.ready||gracz.Paused||
             gracz.seat!=miejsca[numer]||brax==null)return;
-        if(PosilekDniaTrwa){RysujPosilekDnia();return;}
-        if(brax.Gotowy<1)return;
+        bool dzienny=PosilekDniaTrwa;
+        if(dzienny)
+        {
+            if(!WyborPosilkuDniaGotowy()){RysujPosilekDnia();return;}
+        }
+        else if(brax.Gotowy<1)return;
         var r=Pole(menu);
         float h=r.height;
         if(!obsluga||dania==null||napoje==null||dania.Length==0||napoje.Length==0)return;
@@ -139,12 +143,15 @@ public sealed partial class BraxObozPosilek
         {
             BraxGui.Zaokraglony(r,h*.046f,atrament);
             Tekst(W(r,.039f,.015f,.54f,.092f),"BRAXHORN    /    KARTA",h*.035f,bursztyn,true);
-            if(Guzik(W(r,.552f,.022f,.173f,.086f),"BRAX",h*.03f,osoba==0)){osoba=0;Przewin();}
-            if(nyxa && Guzik(W(r,.735f,.022f,.166f,.086f),razem?"NYXA":"+ NYXA",h*.029f,osoba==1))
+            string imieGracza=dzienny?BraxObozPlan.Liga.Imie(graczDnia):"BRAX";
+            if(Guzik(W(r,.552f,.022f,.173f,.086f),imieGracza,h*.03f,osoba==0)){osoba=0;Przewin();}
+            if(!dzienny && nyxa && Guzik(W(r,.735f,.022f,.166f,.086f),razem?"NYXA":"+ NYXA",h*.029f,osoba==1))
             {
                 osoba=1;razem=true;
                 Przewin();
             }
+            if(dzienny)Tekst(W(r,.735f,.022f,.166f,.086f),rodzajPosilku==BraxObozPlan.Posilek.Sniadanie?
+                "ŚNIADANIE":rodzajPosilku==BraxObozPlan.Posilek.Obiad?"OBIAD":"KOLACJA",h*.024f,papier);
             if(Guzik(W(r,.911f,.022f,.07f,.086f),"×",h*.044f)){menu=false;return;}
             if(Guzik(W(r,.032f,.137f,.462f,.091f),"DANIA   ·   "+dania.Length,h*.032f,!napojeWidok))
             {napojeWidok=false;Przewin();}
@@ -155,16 +162,17 @@ public sealed partial class BraxObozPosilek
             else Lista(lista,dania,ref danie[osoba],h);
             for(int i=0;i<(razem?2:1);i++)
             {
-                var zestaw=(i==0?"Brax":"Nyxa")+"    /    "+dania[danie[i]].nazwa+"   +   "+napoje[napoj[i]].nazwa;
+                var zestaw=(dzienny?imieGracza:i==0?"Brax":"Nyxa")+"    /    "+dania[danie[i]].nazwa+"   +   "+napoje[napoj[i]].nazwa;
                 Tekst(W(r,.04f,.737f+i*.055f,.93f,.052f),zestaw,h*.0275f,osoba==i?papier:BraxGui.Szary,true);
             }
             if(razem && Guzik(W(r,.035f,.864f,.32f,.105f),"BEZ NYXY",h*.026f))
             {razem=false;osoba=0;Przewin();}
             if(!razem)Tekst(W(r,.035f,.864f,.30f,.105f),"MIEJSCE "+(numer+1).ToString("00"),h*.029f,BraxGui.Szary,true);
             var zamow=W(r,.375f,.862f,.59f,.11f);
-            if(obsluga.Wolna)
+            if(dzienny||obsluga.Wolna)
             {
-                if(Guzik(zamow,razem?"ZAMÓW DLA DWOJGA":"ZAMÓW DO STOŁU",h*.033f,true))Przyjmij();
+                if(Guzik(zamow,razem?"ZAMÓW DLA DWOJGA":"ZAMÓW DO STOŁU",h*.033f,true))
+                {if(dzienny)PotwierdzZamowienie();else Przyjmij();}
             }
             else Tekst(zamow,"OBSŁUGA WRACA",h*.03f,papier);
             return;

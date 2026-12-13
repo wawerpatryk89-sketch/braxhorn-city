@@ -14,10 +14,34 @@ public sealed partial class BraxObozPosilek
     bool[] zamowionoDnia,zapisanoDnia,sprzatnietoDnia;
     readonly Dictionary<Transform,bool> zastawaDnia=new Dictionary<Transform,bool>();
     int dostawaDnia=-1,sprzatanieDnia=-1,graczDnia,obozPosilku,dzienPosilku;
+    int danieGraczaDnia=-1,napojGraczaDnia=-1;
+    bool wyborGraczaPrzyjety;
     float siadanieDnia;
     public bool PosilekDniaTrwa { get; private set; }
     public bool PosilekDniaSkonczony { get; private set; }
     public string BladPosilkuDnia { get; private set; }="";
+
+    bool CzekaNaWyborPosilkuDnia=>PosilekDniaTrwa&&!wyborGraczaPrzyjety&&zapisanoDnia!=null&&
+        graczDnia>=0&&graczDnia<zapisanoDnia.Length&&!zapisanoDnia[graczDnia];
+    bool WyborPosilkuDniaGotowy()
+    {
+        return isActiveAndEnabled&&CzekaNaWyborPosilkuDnia&&aktywny==this&&siadanieDnia>=1f&&BladPosilkuDnia.Length==0&&
+            gracz&&gracz.ready&&!gracz.Paused&&brax!=null&&!brax.zestaw&&
+            miejsca!=null&&numer>=0&&numer<miejsca.Length&&gracz.seat&&gracz.seat==miejsca[numer]&&
+            ligaPosilku&&ligaPosilku.ScenaDnia&&BraxObozPlan.Oboz==obozPosilku&&
+            BraxObozPlan.Dzien==dzienPosilku&&BraxObozPlan.Liga.zawodnik==graczDnia&&
+            BraxObozPlan.MoznaJesc(rodzajPosilku)&&ZrodlaPosilku(out _);
+    }
+    // This is the visible, usable card, not the earlier sitting transition.
+    public bool KartaWyboruOtwarta=>menu&&WyborPosilkuDniaGotowy();
+    public bool PotwierdzZamowienie()
+    {
+        if(!KartaWyboruOtwarta||danie[0]<0||danie[0]>=dania.Length||napoj[0]<0||napoj[0]>=napoje.Length)return false;
+        // Snapshot the player's choice. Only the normal service queue creates
+        // and delivers a tray, even when the chef is currently serving an NPC.
+        danieGraczaDnia=danie[0];napojGraczaDnia=napoj[0];wyborGraczaPrzyjety=true;
+        menu=false;WyzerujKarte();return true;
+    }
 
     bool BladPosilku(string powod)
     {
@@ -96,7 +120,10 @@ public sealed partial class BraxObozPosilek
         }
         brax=nowi[graczDnia];numer=miejscaDnia[graczDnia].numer;
         gracz.seat=miejscaDnia[graczDnia].miejsce;
-        drugi=wDrodze=null;menu=razem=false;WyzerujKarte();aktywny=this;
+        wyborGraczaPrzyjety=zapisanoDnia[graczDnia];danieGraczaDnia=napojGraczaDnia=-1;
+        danie[0]=(graczDnia+(int)typ)%dania.Length;napoj[0]=(graczDnia+(int)typ)%napoje.Length;
+        drugi=wDrodze=null;razem=false;WyzerujKarte();menu=!wyborGraczaPrzyjety;aktywny=this;
+        if(menu)Przewin();
         PosilekDniaTrwa=true;return true;
     }
 
@@ -150,7 +177,9 @@ public sealed partial class BraxObozPosilek
         }
         if(siadanieDnia>=1f&&obsluga.Wolna&&dostawaDnia<0&&sprzatanieDnia<0)
         {
-            int doPodania=Array.FindIndex(zamowionoDnia,x=>!x);
+            int doPodania=-1;
+            for(int i=0;i<zamowionoDnia.Length;i++)
+                if(!zamowionoDnia[i]&&(i!=graczDnia||wyborGraczaPrzyjety)){doPodania=i;break;}
             if(doPodania>=0)PodajPosilekDnia(doPodania);
             else
             {
@@ -170,10 +199,13 @@ public sealed partial class BraxObozPosilek
     }
     void PodajPosilekDnia(int i)
     {
+        if(zamowionoDnia[i]||i==graczDnia&&!wyborGraczaPrzyjety)return;
         var m=miejscaDnia[i];var g=goscieDnia[i];
+        int jedzenie=i==graczDnia?danieGraczaDnia:(i+(int)rodzajPosilku)%dania.Length;
+        int picie=i==graczDnia?napojGraczaDnia:(i+(int)rodzajPosilku)%napoje.Length;
+        if(jedzenie<0||jedzenie>=dania.Length||picie<0||picie>=napoje.Length)
+        {BladPosilku("wybrane danie lub napój nie są już dostępne");return;}
         var tray=Instantiate(szablon,transform,false);
-        int jedzenie=(i+(int)rodzajPosilku)%dania.Length;
-        int picie=(i+(int)rodzajPosilku)%napoje.Length;
         g.Przygotuj(tray,dania[jedzenie],napoje[picie],this);
         obsluga.Zamow(g.lawka,tray,m.podanie);
         if(obsluga.Wolna){g.Zwolnij();BladPosilku("obsługa nie przyjęła zamówienia");return;}
@@ -203,6 +235,7 @@ public sealed partial class BraxObozPosilek
         goscieDnia=null;miejscaDnia=null;ligaPosilku=null;
         zamowionoDnia=zapisanoDnia=sprzatnietoDnia=null;
         dostawaDnia=sprzatanieDnia=-1;brax=drugi=wDrodze=null;
+        wyborGraczaPrzyjety=false;danieGraczaDnia=napojGraczaDnia=-1;
         PosilekDniaTrwa=false;menu=razem=false;numer=-1;
         if(aktywny==this)aktywny=null;
         WyzerujKarte();kadrKesa=kadrPodania=0f;kamera.Reset();

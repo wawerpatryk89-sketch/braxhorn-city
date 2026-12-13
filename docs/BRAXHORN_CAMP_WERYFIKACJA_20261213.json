@@ -99,22 +99,22 @@
   ],
   "full_source_suite": {
     "result": "PASS",
-    "tests": 635,
-    "seconds": 72.919,
+    "tests": 636,
+    "seconds": 74.446,
     "additional_compilation_contract_tests": 2,
     "failures": 0,
     "errors": 0,
     "skips": 0,
-    "log_sha256": "b4a799c15c39f59322ad3a5e86f691e0ca6b15aaa09b3cb3414fe82be79ef585",
-    "scope": "Current code; actual C# logic is executed with controlled engine adapters, not Unity"
+    "log_sha256": "aeb16dda42cada44fd3ab77c3d6ed8658eb4a51df85c6de1e848779047ca3c5e",
+    "scope": "Current daily meal-choice code; production C# logic is executed with controlled engine adapters, not Unity"
   },
   "checks": [
     {
-      "name": "csharp_source_syntax_and_scopes",
+      "name": "csharp_source_syntax",
       "files": 413,
       "errors": 0,
       "result": "PASS",
-      "kind": "All present tracked Assets C# and two new sources; not Unity/API/type compilation"
+      "kind": "All 413 present tracked Assets C# files; syntax only, not Unity/API/type compilation"
     },
     {
       "name": "DialogueSimulation_and_CharacterSimulation",
@@ -162,6 +162,24 @@
       "name": "runtime_hook_review",
       "result": "PASS",
       "kind": "Stable player ID, real match results, real service events, paused input gates and board closing reviewed against production callers"
+    },
+    {
+      "name": "MealChoiceSimulation",
+      "checks": 699,
+      "result": "PASS",
+      "kind": "Production meal card and daily meal C# through actual UI and confirmation handlers, with controlled Unity/service boundaries; all 10 player identities and three meals, frozen selection, NPC progress, manual eating, pause and restart; included in strict suite"
+    },
+    {
+      "name": "chef_source_validation",
+      "result": "PASS",
+      "kind": "Physical pinned Rocketbox FBX and both animation FBX hashes; four decoded 2048x2048 PNG maps; required serving bones; not Unity import or rendering",
+      "report": "unity-tools/oboz/verification/20261213/chef-source-validation.json"
+    },
+    {
+      "name": "mesh_snapshot_api_signatures",
+      "result": "CONFIRMED_IN_OFFICIAL_DOCS",
+      "kind": "Unity 6000.0 MeshUtility.AcquireReadOnlyMeshData and MeshData.GetVertices/GetUVs/GetIndices signatures checked; not Unity compilation",
+      "source": "https://docs.unity.com/en-us/engine/6000.0/script-reference/unityeditor/meshutility/acquirereadonlymeshdata"
     }
   ],
   "characters": {
@@ -185,10 +203,13 @@
     ],
     "processed_stage": "NOT_RESTORED_LOCALLY",
     "processed_2k_quality": "UNVERIFIED",
-    "details": "BRAXHORN_CAMP_ZRODLA_POSILKOW_20261213.md"
+    "details": "BRAXHORN_CAMP_ZRODLA_POSILKOW_20261213.md",
+    "chef_source_verified": true,
+    "chef_source_report": "unity-tools/oboz/verification/20261213/chef-source-validation.json",
+    "chef_replacement_needed_for_missing_source": false
   },
   "unity_review": {
-    "status": "PREPARED_NOT_RUN",
+    "status": "BLOCKED_WORKFLOW_REGISTRATION",
     "workflow": ".github/workflows/oboz-life-review.yml",
     "entry": "BraxObozDayReview.Run",
     "scopes": {
@@ -201,6 +222,42 @@
     "phone_tested": false,
     "appearance_approved": false,
     "hud_appearance_approved": false,
-    "owner_permission": "AGENTS.md section TESTY, line 159, requires a separate explicit instruction for a long full Unity/import diagnostic run. Source work is saved; no dispatch performed."
+    "owner_permission": "User response after the separate review question was treated as authorization for one week review without APK, and that interpretation was stated in commentary. No dispatch has occurred.",
+    "registration": {
+      "default_branch": "main",
+      "observed_main_commit": "ba517b77a1bfe314ea92ee94625166c0f1689218",
+      "workflow_missing_on_default": true,
+      "run_button_available": false,
+      "draft_pr": "https://github.com/wawerpatryk89-sketch/braxhorn-city/pull/35",
+      "candidate_commit": "9b1700b64d0deb202a75763689945f44bcc26ae6",
+      "changed_files": 1,
+      "additions": 28,
+      "merged": false,
+      "main_modified": false,
+      "permission_needed": "One explicit exception to AGENTS.md Nigdy main, only to merge the manual registration file; the actual game and review remain on the camp feature branch."
+    }
+  },
+  "meal_card": {
+    "planned_meals": "Player chooses from the original photo card during breakfast, lunch and dinner",
+    "production_input_handler": "PotwierdzZamowienie",
+    "selection_snapshotted": true,
+    "player_identity": "Actual selected athlete ID",
+    "player_auto_eating": false,
+    "unconfirmed_player_blocks_npc_service": false,
+    "prices_present": false,
+    "unfinished_choice_after_restart": "Choose again; completed real meals retain existing saved credit",
+    "unity_render_verified": false
+  },
+  "prior_character_source_suite": {
+    "result": "PASS",
+    "tests": 635,
+    "seconds": 72.919,
+    "additional_compilation_contract_tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "log_sha256": "b4a799c15c39f59322ad3a5e86f691e0ca6b15aaa09b3cb3414fe82be79ef585",
+    "scope": "Character, mip and menu-source changes published before the daily menu choice correction",
+    "commit": "6353edec0d2e6c43a8e408470e87eec14d8f2912"
   }
 }

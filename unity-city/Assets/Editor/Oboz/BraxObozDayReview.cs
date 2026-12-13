@@ -4,6 +4,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
+using Unity.Collections;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -64,6 +66,19 @@ public static class BraxObozDayReview
     { public string preset, platform; public int waitedFrames, mipLimit; public bool mobile, streaming; }
     [Serializable] public sealed class TextureInfo
     { public string product, material, property, asset, format; public int width, height, mipCount; public bool streaming, thumbnail, importerKnown, sRgbTexture; }
+    [Serializable] public sealed class MenuModel
+    {
+        public string id, title, source, sourceSha256, thumbnail, geometryAndUvSha256, servedInstance;
+        public int renderers, uniqueMeshes, vertices, materials, servedDay, servedAthlete = -1;
+        public long stageTrianglesPerPrimitive, importedTrianglesPerUniqueMesh;
+        public bool sourceBound, servedActive;
+    }
+    [Serializable] public sealed class ChefModel
+    { public string source, sha256; public bool sourceBound, skinnedMesh, bodyMaps, headMaps, idleClip, walkClip; public int renderers, vertices; }
+    [Serializable] sealed class MenuStage
+    { public string status; public int files_inspected, hashes_matched; public MenuStageFile[] files; }
+    [Serializable] sealed class MenuStageFile
+    { public string name, status, sha256; public bool hash_match; public long triangles; }
     [Serializable] public sealed class Report
     {
         public int schema = 1, requestedDays, completedDays, frames, tournamentBouts;
@@ -86,6 +101,8 @@ public static class BraxObozDayReview
         public List<CameraFrame> cameraFrames = new List<CameraFrame>();
         public List<Quality> quality = new List<Quality>();
         public List<TextureInfo> menuTextures = new List<TextureInfo>();
+        public List<MenuModel> menuModels = new List<MenuModel>();
+        public ChefModel chef;
         public List<string> hudCaptureRequests = new List<string>(), hudFiles = new List<string>();
         public List<Log> console = new List<Log>();
     }
@@ -139,6 +156,9 @@ public static class BraxObozDayReview
     static BraxObozMiejsceWalki activeVenue;
     static int venueEntryStep;
     static BraxGrafika.Tryb originalQuality;
+    static readonly Dictionary<int, string> meshFingerprints = new Dictionary<int, string>();
+    static readonly Dictionary<string, string[]> menuFingerprints = new Dictionary<string, string[]>();
+    static bool menuVerified;
 
     public static void Run()
     {
@@ -260,6 +280,7 @@ public static class BraxObozDayReview
                 return;
             }
             clock = coach.GetComponent<BraxObozPoraDnia>();
+            if (!menuVerified) { InventoryMenuTextures(); menuVerified = true; Save(); }
             if (Time.frameCount - readyFrame >= 4 && report.quality.Count == 0) RecordQuality("startup-after-four-frames", Time.frameCount - readyFrame);
             if (Time.time >= nextSample)
             { nextSample = Time.time + .25f; ObserveDay(); }
@@ -318,6 +339,7 @@ public static class BraxObozDayReview
         }
         var d = CurrentDay();
         if (d == null || dayScopeDone) return;
+        ObserveServedMenu();
         d.morning |= BraxObozPlan.PoranekZakonczony; d.board |= BraxObozPlan.TablicaPrzyjeta; d.campfire |= BraxObozPlan.OgniskoZakonczone;
         d.nightObserved |= stage == "Ognisko" && clock.Godzina >= 20.5f;
         d.seatedAtFire |= stage == "Ognisko" && TenActorsOnFireSeats();
@@ -463,6 +485,15 @@ public static class BraxObozDayReview
         if (meal.PosilekDniaTrwa)
         {
             StopNavigation();
+            if (meal.KartaWyboruOtwarta)
+            {
+                // Keep the real photo menu on screen through the screenshot's
+                // end-of-frame write, then press the same order button as UI.
+                // The selected valid dish/drink are left exactly as displayed.
+                if (!HoldForHud("meal-menu-day-" + BraxObozPlan.Dzien + "-" + BraxObozPlan.EtapDnia)) return;
+                if (!meal.PotwierdzZamowienie()) throw new InvalidOperationException("The visible production meal card rejected its valid current order");
+                return;
+            }
             if (Time.time >= nextInput)
             {
                 nextInput = Time.time + .25f;
@@ -542,6 +573,8 @@ public static class BraxObozDayReview
         Require(d.morning && d.board && d.campfire && d.nextMorningAtFive, "day-" + d.day + "-gates", "Morning, actual results, board, fire and sleep in order");
         Require(d.laps.All(x => x == 1) && d.heats.All(h => h.observedActive && h.completed) && d.heats.Select(h => h.athletes.Length).SequenceEqual(new[] { 4, 4, 2 }), "day-" + d.day + "-race", "All three real heats and ten finishers");
         Require(d.meals.All(x => x == 7), "day-" + d.day + "-meals", "Thirty persistent meal acknowledgements from the meal adapter");
+        if (d.day == 1) Require(report.menuModels.Count == 9 && report.menuModels.All(p => p.sourceBound && p.servedActive),
+            "menu-nine-real-served-products", "Five named original dishes and four drinks were imported and observed as active, served tray models; no placeholder or template-only pass");
         Require(d.nightObserved && d.seatedAtFire && d.wakeVoice && d.fireVoice, "day-" + d.day + "-presentation", "Night, ten seated actors, wake and campfire audio observed");
         if (d.day <= 5) Require(d.tasks.All(x => x == 5) && d.sparrings.All(x => x == 2) && d.actualBouts == 10,
             "day-" + d.day + "-assignments", "Five completed tasks and two real sparrings per athlete");
@@ -589,7 +622,7 @@ public static class BraxObozDayReview
         if (qualityIndex >= 0) RecordQuality(((BraxGrafika.Tryb)qualityIndex).ToString(), Time.frameCount - qualityFrame);
         qualityIndex++;
         if (qualityIndex < 3) { BraxGrafika.Ustaw((BraxGrafika.Tryb)qualityIndex); qualityFrame = Time.frameCount; return; }
-        BraxGrafika.Ustaw(originalQuality); InventoryMenuTextures();
+        BraxGrafika.Ustaw(originalQuality);
         Require(report.quality.All(x => x.mipLimit == 0), "camp-mip-after-presets", "Observed in Editor after four frames; this is not an Android device claim");
         BuildCameraCases(); mode = "cameras"; cameraAt = Time.time;
     }
@@ -598,31 +631,161 @@ public static class BraxObozDayReview
         mipLimit = QualitySettings.globalTextureMipmapLimit, streaming = QualitySettings.streamingMipmapsActive }); }
     static void InventoryMenuTextures()
     {
-        foreach (var product in meal.dania.Concat(meal.napoje))
+        string[] ids = { "stek", "losos", "kurczak", "schabowy", "spaghetti", "woda", "sok", "kawa", "koktajl" };
+        string[] names = { "Stek z grilla", "Łosoś z ryżem", "Pieczony kurczak", "Kotlet panierowany", "Spaghetti bolognese",
+            "Woda gazowana", "Sok pomarańczowy", "Kawa mrożona", "Koktajl truskawkowy" };
+        Require(meal.dania != null && meal.dania.Length == 5 && meal.napoje != null && meal.napoje.Length == 4,
+            "menu-exact-roster", "The production card requires exactly five dishes and four drinks");
+        string inventoryPath = Path.Combine(Output, "menu-stage-inventory.json");
+        Require(File.Exists(inventoryPath), "menu-stage-inventory", "The standard restore inspector must have produced its source-file hash comparison before Unity");
+        var stage = JsonUtility.FromJson<MenuStage>(File.ReadAllText(inventoryPath));
+        Require(stage != null && stage.status == "passed" && stage.files_inspected == 18 && stage.hashes_matched == 18,
+            "menu-stage-integrity", "All eighteen standard menu source files passed their existing manifest hashes");
+        var products = meal.dania.Concat(meal.napoje).ToArray();
+        for (int i = 0; i < products.Length; i++)
         {
-        if (product.miniatura)
-        {
-            string path = AssetDatabase.GetAssetPath(product.miniatura);
+            var product = products[i]; string id = ids[i], source = "Assets/Source/Prywatne/Oboz/Menu/" + id;
+            Require(product != null && product.nazwa == names[i] && product.model,
+                "menu-product-" + id, "Expected named production binding: " + names[i]);
+            var imported = AssetDatabase.LoadAssetAtPath<GameObject>(source + ".glb");
+            Require(imported, "menu-original-" + id, "The original GLB is imported: " + source);
+            var renderers = product.model.GetComponentsInChildren<Renderer>(true);
+            var sourceRenderers = imported.GetComponentsInChildren<Renderer>(true);
+            Require(ValidProductRenderers(renderers) && ValidProductRenderers(sourceRenderers), "menu-renderers-" + id,
+                "Actual nonempty meshes, supported shaders and assigned texture maps on the original and the production portion");
+            string[] original = ModelFingerprints(sourceRenderers), bound = ModelFingerprints(renderers);
+            Require(original.SequenceEqual(bound), "menu-source-binding-" + id,
+                "Base positions, UV0, triangle indices, shaders and texture bindings match the imported GLB; legal cloned/skinned meshes and added blend shapes are allowed");
+            menuFingerprints[id] = original;
+            var raw = stage.files.SingleOrDefault(f => f.name == id + ".glb");
+            Require(raw != null && raw.status == "passed" && raw.hash_match, "menu-stage-file-" + id, "This exact product has a verified GLB source entry");
+            var meshes = renderers.Select(RendererMesh).Distinct().ToArray();
+            var proof = new MenuModel { id = id, title = product.nazwa, source = source + ".glb", sourceSha256 = raw.sha256,
+                renderers = renderers.Length, uniqueMeshes = meshes.Length, vertices = meshes.Sum(m => m.vertexCount),
+                materials = renderers.SelectMany(r => r.sharedMaterials).Distinct().Count(), stageTrianglesPerPrimitive = raw.triangles,
+                importedTrianglesPerUniqueMesh = meshes.Sum(Triangles), sourceBound = true,
+                geometryAndUvSha256 = Digest(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", bound))) };
+            // JSON counts unique glTF primitives; the scene may instantiate
+            // them more than once. Keep both counts rather than equating them.
+            report.menuModels.Add(proof);
+            Require(product.miniatura, "menu-thumbnail-" + id, "QA requires the actual photograph; this does not change runtime meal availability");
+            string path = AssetDatabase.GetAssetPath(product.miniatura); proof.thumbnail = path;
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            report.menuTextures.Add(new TextureInfo { product = product.nazwa, property = "menu-thumbnail", thumbnail = true,
-                asset = path, format = product.miniatura.format.ToString(), width = product.miniatura.width, height = product.miniatura.height,
-                mipCount = product.miniatura.mipmapCount, streaming = product.miniatura.streamingMipmaps,
-                importerKnown = importer != null, sRgbTexture = importer != null && importer.sRGBTexture });
-            Require(importer != null && importer.sRGBTexture, "menu-thumbnail-srgb-" + product.nazwa, "Observed TextureImporter for the imported product thumbnail: " + path);
+            Require(path == source + ".png" && importer != null && importer.sRGBTexture,
+                "menu-thumbnail-srgb-" + id, "The correct source photograph is imported as an sRGB Texture2D: " + path);
+            AddTexture(product.nazwa, "", "menu-thumbnail", product.miniatura, true);
+            foreach (var material in renderers.SelectMany(r => r.sharedMaterials).Distinct()) RecordMaterialTextures(product.nazwa, material);
         }
-        else Require(false, "menu-thumbnail-" + product.nazwa, "The imported product has no thumbnail");
-        foreach (var renderer in product.model.GetComponentsInChildren<Renderer>(true))
-        foreach (var material in renderer.sharedMaterials.Where(m => m))
+        InventoryChef();
+    }
+    static void AddTexture(string product, string material, string property, Texture2D texture, bool thumbnail = false)
+    {
+        string path = AssetDatabase.GetAssetPath(texture); var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        report.menuTextures.Add(new TextureInfo { product = product, material = material, property = property, thumbnail = thumbnail,
+            asset = path, format = texture.format.ToString(), width = texture.width, height = texture.height,
+            mipCount = texture.mipmapCount, streaming = texture.streamingMipmaps,
+            importerKnown = importer != null, sRgbTexture = importer != null && importer.sRGBTexture });
+    }
+    static void RecordMaterialTextures(string product, Material material)
+    {
         foreach (var property in material.GetTexturePropertyNames())
         {
             var texture = material.GetTexture(property) as Texture2D; if (!texture) continue;
-            string path = AssetDatabase.GetAssetPath(texture);
-            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            report.menuTextures.Add(new TextureInfo { product = product.nazwa, material = material.name, property = property,
-                asset = path, format = texture.format.ToString(), width = texture.width, height = texture.height,
-                mipCount = texture.mipmapCount, streaming = texture.streamingMipmaps,
-                importerKnown = importer != null, sRgbTexture = importer != null && importer.sRGBTexture });
+            AddTexture(product, material.name, property, texture);
         }
+    }
+    static Mesh RendererMesh(Renderer renderer) => renderer is SkinnedMeshRenderer skin ? skin.sharedMesh : renderer.GetComponent<MeshFilter>()?.sharedMesh;
+    static long Triangles(Mesh mesh)
+    {
+        long n = 0;
+        for (int i = 0; i < mesh.subMeshCount; i++) if (mesh.GetTopology(i) == MeshTopology.Triangles) n += mesh.GetIndexCount(i) / 3;
+        return n;
+    }
+    static bool ValidProductRenderers(Renderer[] renderers) => renderers.Length > 0 && renderers.All(r =>
+        r && r.enabled && RendererMesh(r) && RendererMesh(r).vertexCount > 0 && Triangles(RendererMesh(r)) > 0 &&
+        r.sharedMaterials.Length > 0 && r.sharedMaterials.All(m => m && m.shader && m.shader.isSupported &&
+            m.shader.name != "Hidden/InternalErrorShader" && m.GetTexturePropertyNames().Any(p => m.GetTexture(p))));
+    static string[] ModelFingerprints(Renderer[] renderers) => renderers.Select(r => MeshFingerprint(RendererMesh(r)) + "|" +
+        string.Join(";", r.sharedMaterials.Select(m => m.shader.name + ":" + string.Join(",", m.GetTexturePropertyNames().OrderBy(p => p)
+            .Where(p => m.GetTexture(p)).Select(p => p + "=" + TextureBinding(m.GetTexture(p))))))).OrderBy(x => x).ToArray();
+    static string TextureBinding(Texture texture)
+    {
+        // Embedded GLB images share one asset path, but have different local
+        // file identifiers. The path alone would not detect a swapped map.
+        if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(texture, out string guid, out long local)) return guid + "/" + local;
+        return AssetDatabase.GetAssetPath(texture) + "/" + texture.name + "/" + texture.GetInstanceID();
+    }
+    static string MeshFingerprint(Mesh mesh)
+    {
+        if (meshFingerprints.TryGetValue(mesh.GetInstanceID(), out string cached)) return cached;
+        // Editor read-only snapshot works for imported meshes with Read/Write
+        // disabled. Base geometry/UVs are compared; blend shapes are preserved.
+        using (var buffer = MeshUtility.AcquireReadOnlyMeshData(mesh))
+        using (var bytes = new MemoryStream())
+        using (var writer = new BinaryWriter(bytes))
+        {
+            var data = buffer[0]; writer.Write(data.vertexCount); writer.Write(data.subMeshCount);
+            using (var positions = new NativeArray<Vector3>(data.vertexCount, Allocator.Temp))
+            {
+                data.GetVertices(positions);
+                foreach (var v in positions) { writer.Write(v.x); writer.Write(v.y); writer.Write(v.z); }
+            }
+            bool uv = mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0); writer.Write(uv);
+            if (uv) using (var coords = new NativeArray<Vector2>(data.vertexCount, Allocator.Temp))
+            { data.GetUVs(0, coords); foreach (var v in coords) { writer.Write(v.x); writer.Write(v.y); } }
+            for (int i = 0; i < data.subMeshCount; i++)
+            using (var indices = new NativeArray<int>(data.GetSubMesh(i).indexCount, Allocator.Temp))
+            { data.GetIndices(indices, i, true); writer.Write((int)data.GetSubMesh(i).topology); writer.Write(indices.Length); foreach (int index in indices) writer.Write(index); }
+            writer.Flush(); cached = Digest(bytes.ToArray()); meshFingerprints[mesh.GetInstanceID()] = cached; return cached;
+        }
+    }
+    static string Digest(byte[] bytes) { using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
+    static void InventoryChef()
+    {
+        const string folder = "Assets/Source/Rocketbox/Avatars/Chef_Female_01/";
+        const string path = folder + "Chef_Female_01.fbx";
+        const string expected = "b21b7d289e1eac379b3fd62aa06603013d8460f625874a276d0a548be533ece7";
+        var chef = meal.obsluga;
+        Require(chef && chef.model && chef.stol == meal && chef.Gotowa && File.Exists(path), "chef-source-present", "The production serving controller has its original Chef_Female_01 and real movement/hand bindings");
+        var source = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        var live = chef.model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        string hash = Digest(File.ReadAllBytes(path));
+        report.chef = new ChefModel { source = path, sha256 = hash, renderers = live.Length, skinnedMesh = live.Length > 0,
+            vertices = live.Where(r => r.sharedMesh).Sum(r => r.sharedMesh.vertexCount), idleClip = chef.postoj, walkClip = chef.krok };
+        var originalMeshes = source ? source.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => r.sharedMesh).Select(r => MeshFingerprint(r.sharedMesh)).OrderBy(x => x).ToArray() : Array.Empty<string>();
+        report.chef.sourceBound = hash == expected && live.Length > 0 && live.All(r => r.enabled && r.sharedMesh) &&
+            originalMeshes.SequenceEqual(live.Select(r => MeshFingerprint(r.sharedMesh)).OrderBy(x => x));
+        Require(report.chef.sourceBound, "chef-original-mesh", "Actual skinned geometry matches the pinned original FBX; hat/body model is not replaced");
+        foreach (var mat in live.SelectMany(r => r.sharedMaterials).Where(m => m).Distinct())
+        {
+            string color = AssetDatabase.GetAssetPath(mat.mainTexture), normal = mat.HasProperty("_BumpMap") ? AssetDatabase.GetAssetPath(mat.GetTexture("_BumpMap")) : "";
+            report.chef.bodyMaps |= color == folder + "Textures/f110_body_color.png" && normal == folder + "Textures/f110_body_normal.png";
+            report.chef.headMaps |= color == folder + "Textures/f110_head_color_a.png" && normal == folder + "Textures/f110_head_normal_a.png";
+            RecordMaterialTextures("Chef_Female_01", mat);
+        }
+        Require(report.chef.bodyMaps && report.chef.headMaps && report.chef.idleClip && report.chef.walkClip,
+            "chef-original-maps-and-motion", "Both original body/head color and normal pairs and actual idle/walk clips are assigned; imported map dimensions are recorded separately");
+    }
+    static void ObserveServedMenu()
+    {
+        if (!meal.PosilekDniaTrwa || report.menuModels.All(p => p.servedActive)) return;
+        var guests = Read<Array>(meal, "goscieDnia"); if (guests == null) return;
+        for (int i = 0; i < guests.Length; i++)
+        {
+            object guest = guests.GetValue(i); if (guest == null || !Read<bool>(guest, "podano")) continue;
+            foreach (string part in new[] { "miska", "kubek" })
+            {
+                var model = Read<Transform>(guest, part); if (!model || !model.gameObject.activeInHierarchy) continue;
+                var renderers = model.GetComponentsInChildren<Renderer>(false).Where(r => r.enabled && !r.forceRenderingOff).ToArray();
+                if (!ValidProductRenderers(renderers)) continue;
+                var signature = ModelFingerprints(renderers);
+                foreach (var proof in report.menuModels.Where(p => !p.servedActive))
+                {
+                    if (!menuFingerprints[proof.id].SequenceEqual(signature)) continue;
+                    proof.servedActive = true; proof.servedDay = BraxObozPlan.Dzien; proof.servedAthlete = i; proof.servedInstance = model.name;
+                    break;
+                }
+            }
         }
     }
     static void BuildCameraCases()

@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "zone": "oboz",
+  "inspection_date": "2026-12-13",
+  "audited_base_commit": "6353edec0d2e6c43a8e408470e87eec14d8f2912",
+  "status": "SOURCE_ONLY_UnityNOT_RUN",
+  "appearance_verified": false,
+  "scene_instance_verified": null,
+  "unity_editor_run": false,
+  "apk_built": false,
+  "assets_modified": false,
+  "secrets_read": false,
+  "source": {
+    "repository": "microsoft/Microsoft-Rocketbox",
+    "revision": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+    "manifest": "unity-tools/oboz/camp_chef.py",
+    "base_url": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/",
+    "license_expected_sha256": "17474e386e0b9e1a700cc3d06b2b0882a2c376d9c6b49c7f8274409b8f8d2352"
+  },
+  "fbx_files": [
+    {
+      "path": "unity-city/Assets/Source/Rocketbox/Animations/f_idle_neutral_01.fbx",
+      "source_path": "Assets/Animations/all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+      "bytes": 2959360,
+      "sha256": "fd68b33ea9e290dc734ca8c3a71ef5842bb2dfe719853ff84f6336d06d39fdcb",
+      "expected_sha256": "fd68b33ea9e290dc734ca8c3a71ef5842bb2dfe719853ff84f6336d06d39fdcb",
+      "matches_pinned_source": true,
+      "fbx_version": 7700,
+      "model_nodes": 124,
+      "limb_nodes": 121,
+      "geometry_objects": 0,
+      "deformers": 0,
+      "materials": [],
+      "animation_stacks": [
+        "Take 001"
+      ],
+      "animation_curve_nodes": 247,
+      "required_serving_bones_missing": [],
+      "is_chef": false,
+      "normalized_biped_path_count": 123,
+      "shared_paths_with_chef": 82,
+      "chef_biped_paths_missing_in_file": [],
+      "matched_chef_paths_sha256": "c3c16dd6d1f1ac8f1fce0cd6e4c746ee75661610567bcbf6ddb54e7d907dbd40"
+    },
+    {
+      "path": "unity-city/Assets/Source/Rocketbox/Animations/f_walk_neutral_01.fbx",
+      "source_path": "Assets/Animations/all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+      "bytes": 993792,
+      "sha256": "20238709c689d46f5864aebaa58918cc1233cb9045b24aa4d58cf2752786a73b",
+      "expected_sha256": "20238709c689d46f5864aebaa58918cc1233cb9045b24aa4d58cf2752786a73b",
+      "matches_pinned_source": true,
+      "fbx_version": 7700,
+      "model_nodes": 125,
+      "limb_nodes": 121,
+      "geometry_objects": 0,
+      "deformers": 0,
+      "materials": [],
+      "animation_stacks": [
+        "Take 001"
+      ],
+      "animation_curve_nodes": 248,
+      "required_serving_bones_missing": [],
+      "is_chef": false,
+      "normalized_biped_path_count": 123,
+      "shared_paths_with_chef": 82,
+      "chef_biped_paths_missing_in_file": [],
+      "matched_chef_paths_sha256": "c3c16dd6d1f1ac8f1fce0cd6e4c746ee75661610567bcbf6ddb54e7d907dbd40"
+    },
+    {
+      "path": "unity-city/Assets/Source/Rocketbox/Avatars/Chef_Female_01/Chef_Female_01.fbx",
+      "source_path": "Assets/Avatars/Professions/Chef_Female_01/Export/Chef_Female_01.fbx",
+      "bytes": 544192,
+      "sha256": "b21b7d289e1eac379b3fd62aa06603013d8460f625874a276d0a548be533ece7",
+      "expected_sha256": "b21b7d289e1eac379b3fd62aa06603013d8460f625874a276d0a548be533ece7",
+      "matches_pinned_source": true,
+      "fbx_version": 7400,
+      "model_nodes": 83,
+      "limb_nodes": 80,
+      "geometry_objects": 1,
+      "deformers": 81,
+      "materials": [
+        "f110_body",
+        "f110_A_head"
+      ],
+      "animation_stacks": [
+        "Take 001"
+      ],
+      "animation_curve_nodes": 6,
+      "required_serving_bones_missing": [],
+      "is_chef": true,
+      "normalized_biped_path_count": 82,
+      "shared_paths_with_chef": 82,
+      "chef_biped_paths_missing_in_file": [],
+      "matched_chef_paths_sha256": "c3c16dd6d1f1ac8f1fce0cd6e4c746ee75661610567bcbf6ddb54e7d907dbd40"
+    }
+  ],
+  "texture_files": [
+    {
+      "path": "unity-city/Assets/Source/Rocketbox/Avatars/Chef_Female_01/Textures/f110_body_color.png",
+      "bytes": 3747037,
+      "sha256": "940debab290ce2a4d62b10ca2ad439f8f085d1c5c602219a34d579e61e92ce96",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "source_tga_path": "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_body_color.tga",
+      "expected_source_tga_sha256": "1569cfef7176687409b8fe037110a18a760bdc093b355bd577adc71e7cecd0ab",
+      "source_tga_rehashed_in_this_audit": false,
+      "note": "Current PNG is a decoded source conversion, not the byte-identical TGA. The standard camp_chef restore verifies pinned TGA bytes before conversion and does not resize."
+    },
+    {
+      "path": "unity-city/Assets/Source/Rocketbox/Avatars/Chef_Female_01/Textures/f110_body_normal.png",
+      "bytes": 3864402,
+      "sha256": "c1341880cae2ef4e208dee153c4d8e4c193952c239547df17b0365608c63596a",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "source_tga_path": "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_body_normal.tga",
+      "expected_source_tga_sha256": "f2a3f0b7e1616b4ca6e14c03011d19899dc20a75ecdc51f3695070ed490b0bca",
+      "source_tga_rehashed_in_this_audit": false,
+      "note": "Current PNG is a decoded source conversion, not the byte-identical TGA. The standard camp_chef restore verifies pinned TGA bytes before conversion and does not resize."
+    },
+    {
+      "path": "unity-city/Assets/Source/Rocketbox/Avatars/Chef_Female_01/Textures/f110_head_color_a.png",
+      "bytes": 3701718,
+      "sha256": "16de0f0b4e681dadc9dce7e3b0403fbc7cca32b1565c280c8ab673dfcd9a7d1c",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "source_tga_path": "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_head_color_a.tga",
+      "expected_source_tga_sha256": "92030fb20c5e64469883a41bfcf249a221af48d0e35c1dcc68655a932b478e17",
+      "source_tga_rehashed_in_this_audit": false,
+      "note": "Current PNG is a decoded source conversion, not the byte-identical TGA. The standard camp_chef restore verifies pinned TGA bytes before conversion and does not resize."
+    },
+    {
+      "path": "unity-city/Assets/Source/Rocketbox/Avatars/Chef_Female_01/Textures/f110_head_normal_a.png",
+      "bytes": 3866835,
+      "sha256": "a31d9cd04c014d1d5655a3f9ba64472055fcc32798f5c34b7c9d8d09954c7cf4",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "source_tga_path": "Assets/Avatars/Professions/Chef_Female_01/Textures/f110_head_normal_a.tga",
+      "expected_source_tga_sha256": "6d32fca8c908c5bad7d6be7ff0b5ec5da043243ed3fc0b29247533d6597f764a",
+      "source_tga_rehashed_in_this_audit": false,
+      "note": "Current PNG is a decoded source conversion, not the byte-identical TGA. The standard camp_chef restore verifies pinned TGA bytes before conversion and does not resize."
+    }
+  ],
+  "rig_check": {
+    "method": "Read physical FBX binary node/property records and OO connections between Model objects only; compare full normalized Biped paths. FBX geometry skin links are not mistaken for hierarchy parents.",
+    "chef_biped_paths": 82,
+    "required_serving_bones": [
+      "Bip01 Spine",
+      "Bip01 Head",
+      "Bip01 Pelvis",
+      "Bip01 L Toe0",
+      "Bip01 R Toe0",
+      "Bip01 L Foot",
+      "Bip01 R Foot",
+      "Bip01 L Thigh",
+      "Bip01 R Thigh",
+      "Bip01 L Calf",
+      "Bip01 R Calf",
+      "Bip01 L UpperArm",
+      "Bip01 R UpperArm",
+      "Bip01 L Forearm",
+      "Bip01 R Forearm",
+      "Bip01 L Hand",
+      "Bip01 R Hand",
+      "Bip01 L Finger2",
+      "Bip01 R Finger2"
+    ],
+    "all_serving_bones_present": true,
+    "both_clips_contain_all_chef_paths": true,
+    "normalization": "Bip02 -> Bip01, exactly as existing BraxObozKuchnia.Ruch; observed source roots are Bip01",
+    "example_head_path": "Bip01/Bip01 Pelvis/Bip01 Spine/Bip01 Spine1/Bip01 Spine2/Bip01 Neck/Bip01 Head",
+    "unity_curve_binding_and_pose_verified": false
+  },
+  "generator_binding": {
+    "file": "unity-city/Assets/Editor/Oboz/BraxObozKuchnia.cs",
+    "method": "Obsluga(room, meal)",
+    "root_name": "Kucharka — obsługa stolików",
+    "component": "BraxObozObsluga",
+    "model": "Object.Instantiate(Chef_Female_01.fbx, root, false)",
+    "meal_binding": "ob.stol = meal; meal.obsluga = ob",
+    "local_position": [
+      -2.14,
+      0.16,
+      3.09
+    ],
+    "clips": [
+      "f_idle_neutral_01",
+      "f_walk_neutral_01"
+    ],
+    "material_selection": "source material name containing head -> head maps; otherwise body maps",
+    "texture_importer": "BraxObozChefImport order 210 preserves 2048 after shared Rocketbox importer; colour sRGB and normal NormalMap from shared importer.",
+    "source_available": true,
+    "fallback_npc_required_from_source_availability": false
+  },
+  "menu_bindings": [
+    {
+      "id": "stek",
+      "name": "Stek z grilla",
+      "category": "dish",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/stek.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/stek.png"
+    },
+    {
+      "id": "losos",
+      "name": "Łosoś z ryżem",
+      "category": "dish",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/losos.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/losos.png"
+    },
+    {
+      "id": "kurczak",
+      "name": "Pieczony kurczak",
+      "category": "dish",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/kurczak.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/kurczak.png"
+    },
+    {
+      "id": "schabowy",
+      "name": "Kotlet panierowany",
+      "category": "dish",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/schabowy.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/schabowy.png"
+    },
+    {
+      "id": "spaghetti",
+      "name": "Spaghetti bolognese",
+      "category": "dish",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/spaghetti.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/spaghetti.png"
+    },
+    {
+      "id": "woda",
+      "name": "Woda gazowana",
+      "category": "drink",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/woda.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/woda.png"
+    },
+    {
+      "id": "sok",
+      "name": "Sok pomarańczowy",
+      "category": "drink",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/sok.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/sok.png"
+    },
+    {
+      "id": "kawa",
+      "name": "Kawa mrożona",
+      "category": "drink",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/kawa.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/kawa.png"
+    },
+    {
+      "id": "koktajl",
+      "name": "Koktajl truskawkowy",
+      "category": "drink",
+      "glb": "Assets/Source/Prywatne/Oboz/Menu/koktajl.glb",
+      "thumbnail": "Assets/Source/Prywatne/Oboz/Menu/koktajl.png"
+    }
+  ],
+  "limits": [
+    "Exact encrypted Menu stage has not been restored in this local checkout.",
+    "Source presence and compatible rig paths do not prove successful Unity import or a visible serving chef.",
+    "Generator may warn and skip failed source imports; QA must observe 5 dishes, 4 drinks, 9 thumbnails and a ready chef.",
+    "No replacement NPC or supplied model was substituted."
+  ]
+}
