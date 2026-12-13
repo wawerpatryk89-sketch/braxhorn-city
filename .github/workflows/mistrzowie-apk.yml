@@ -94,7 +94,7 @@ on:
         type: boolean
         default: false
       wznow_po_110:
-        description: 'Odtwórz zgodną część 1 po #110 lub #117. Import i gracz na osobnej maszynie.'
+        description: 'Odtwórz zgodny checkpoint po #110 lub #117. Część 1, gracz i dalsze etapy na osobnych maszynach.'
         type: boolean
         default: false
       bez_aut_sluzb:
@@ -110,14 +110,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   exploration-apk:
-    needs: prepare-player
-    if: ${{ !cancelled() && (needs.prepare-player.result == 'skipped' || needs.prepare-player.result == 'success') && github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
+    needs: [prepare-part1, prepare-player]
+    if: ${{ !cancelled() && (needs.prepare-part1.result == 'skipped' || needs.prepare-part1.result == 'success') && (needs.prepare-player.result == 'skipped' || needs.prepare-player.result == 'success') && github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
     # Both #61 attempts on Ubuntu 24.04 landed on a copy-on-write root without a separate swap disk.
     # Use another supported x64 runner image and keep the early swap-disk check.
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     outputs:
-      full_world_saved: ${{ steps.world_restore.outputs.czesc1_gotowa == 'true' && steps.verify_world.outcome == 'success' && steps.etap.outputs.etap1 == 'true' && steps.world_save.outcome == 'success' && steps.library_store.outcome == 'success' }}
+      full_world_saved: ${{ steps.verify_world.outcome == 'success' && steps.etap.outputs.etap1 == 'true' && steps.world_save.outcome == 'success' && steps.library_store.outcome == 'success' }}
       gradle_checkpoint: ${{ steps.gradle_pack.outputs.name }}
       gradle_uploaded: ${{ steps.gradle_upload.outputs.artifact-id }}
       gradle_source: ${{ steps.source.outputs.sha }}
@@ -204,7 +204,8 @@ jobs:
               d = json.loads(subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/commits/' + c], text=True))
               pliki = [f['filename'] for f in d.get('files', [])]
               ok = bool(pliki) and len(pliki) < 300 and all(
-                  f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh') or
+                  f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh',
+                        'unity-tools/mistrzowie/ci_checkpoint.py') or
                   f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
               parents = [x['sha'] for x in d.get('parents', [])]
               # Only the offline scan simulator calls this Editor helper. Keep #112's
@@ -758,19 +759,15 @@ jobs:
           PY_RESTORE
           df -h / | tail -1
           bash unity-tools/mistrzowie/world_store.sh restore unity-city "${{ steps.swiat_klucz.outputs.klucz }}"
-          # 10.12 (owner 07:53 "wpuść ze wszystkimi poprawkami i na zasadach nowych", 08:10 "Tak, masz zrobić tak jak ten to zrobił,
-          # żeby nie padały bolidy"): a partial world (part 1 done, part 2 cut off) restored - part 1 is skipped, part 2
-          # continues from the first step not done (BraxChampionsPostep)
+          # #118 restored a valid but unfinished part 1. Validate its journal and
+          # distinguish a resumable checkpoint from a complete first part.
+          file=unity-tools/mistrzowie/ci_checkpoint.py
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/mm-checkpoint.py"
+          (cd "$RUNNER_TEMP" && echo 'd5d07eeee99457754bd5c00c025afcb2a221e85489be3adaf63a84e3ada433d7  mm-checkpoint.py' | sha256sum -c -)
           if [ -f unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt ]; then
+            python3 "$RUNNER_TEMP/mm-checkpoint.py" --project unity-city --source "$SOURCE_SHA" --require-restored --github-output "$GITHUB_OUTPUT"
             echo 'czesciowy=true' >> "$GITHUB_OUTPUT"
-            # 11.12 02:17 (build 102: part 1 finished every building and was saved, part 2 lost its machine): a part 1 that is
-            # complete in the saved world is not run again - its own progress file marks it whole, so a part 1 process would
-            # start the city from nothing; part 2 opens the saved city straight away
-            if python3 -c "import json,sys; c=json.load(open('unity-city/mistrzowie-czesc-1.json')); sys.exit(0 if c.get('niedokonczona') is False else 1)" 2>/dev/null; then
-              echo 'czesc1_gotowa=true' >> "$GITHUB_OUTPUT"
-              echo '::notice title=CZĘŚĆ 1 GOTOWA::Zapisany świat ma całą część 1 - ta próba robi od razu część 2.'
-            fi
-            echo '::notice title=ZAPIS CZĘŚCIOWY::Przywrócony świat po części 1 - ta próba robi tylko część 2 (kontynuacja, nie od nowa).'
+            echo '::notice title=ZAPIS CZĘŚCIOWY::Zgodny checkpoint przywrócony. Niedokończoną część 1 dokończy osobny proces Unity przed graczem.'
           fi
           if [ -f unity-city/mistrzowie-swiat-przywrocony.txt ]; then
             test "$(cat unity-city/mistrzowie-swiat-przywrocony.txt)" = "$SOURCE_SHA"
@@ -805,7 +802,7 @@ jobs:
           esac
       - &mm_require_partial
         name: Wymagaj zgodnego zapisu przed wznowieniem
-        if: ${{ inputs.etap == 'apk' && contains(fromJSON('["988aff0c67a3bf4872e35e001aa17973f4a71701","3b21b16c199a5ba8517770c68b175808e327173c"]'), steps.source.outputs.sha) && steps.world_restore.outputs.restored != 'true' && (github.actor == 'github-actions[bot]' || steps.world_restore.outputs.czesc1_gotowa != 'true') }}
+        if: ${{ inputs.etap == 'apk' && contains(fromJSON('["988aff0c67a3bf4872e35e001aa17973f4a71701","3b21b16c199a5ba8517770c68b175808e327173c"]'), steps.source.outputs.sha) && steps.world_restore.outputs.restored != 'true' && (github.actor == 'github-actions[bot]' || steps.world_restore.outputs.czesc1_zapisana != 'true') }}
         run: |
           echo "::error::BRAX_108_WORLD_UNAVAILABLE Nie udało się odtworzyć wymaganego zapisu. Nie uruchamiam generowania miasta od początku."
           exit 1
@@ -898,7 +895,7 @@ jobs:
             fi
             echo "BRAX_STAGE2_LIBRARY_KEPT free_bytes=$avail"
             du -sh unity-city/Library unity-city/Assets
-          elif [ '${{ steps.world_restore.outputs.czesc1_gotowa }}' = true ] && [ "$LIBRARY_OUTCOME" = success ] &&
+          elif [ '${{ steps.world_restore.outputs.czesc1_zapisana }}' = true ] && [ "$LIBRARY_OUTCOME" = success ] &&
                [ -s unity-city/Library/SourceAssetDB ] && [ -s unity-city/Library/ArtifactDB ] &&
                [ -d unity-city/Library/Artifacts ] && [ "$avail" -ge "$((38*gib))" ]; then
             echo "BRAX_PART2_LIBRARY_KEPT free_bytes=$avail"
@@ -983,7 +980,7 @@ jobs:
         run: |
           teraz=$(date +%s)
           # The Android export for a completed city needs its own fresh runner and disk.
-          if [ '${{ steps.world_restore.outputs.czesc1_gotowa }}' = true ]; then
+          if [ '${{ steps.world_restore.outputs.czesc1_zapisana }}' = true ]; then
             RESZTA_MIN=360
             ZAPISY_MIN=75
           fi
@@ -1020,7 +1017,7 @@ jobs:
       - &mm_phases
         name: Przywróć zweryfikowane etapy tego workflow
         id: phases
-        if: ${{ inputs.etap == 'apk' && !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia && steps.world_restore.outputs.czesc1_gotowa == 'true' && steps.world_restore.outputs.restored != 'true' && contains(fromJSON('["988aff0c67a3bf4872e35e001aa17973f4a71701","3b21b16c199a5ba8517770c68b175808e327173c"]'), steps.source.outputs.sha) }}
+        if: ${{ inputs.etap == 'apk' && !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia && steps.world_restore.outputs.czesc1_zapisana == 'true' && steps.world_restore.outputs.restored != 'true' && contains(fromJSON('["988aff0c67a3bf4872e35e001aa17973f4a71701","3b21b16c199a5ba8517770c68b175808e327173c"]'), steps.source.outputs.sha) }}
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
@@ -1028,20 +1025,18 @@ jobs:
           set -euo pipefail
           file=unity-tools/mistrzowie/ci_phase_store.sh
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/mm-phases.sh"
-          (cd "$RUNNER_TEMP" && echo "ed91adf98b32627cdcaf0f3eaf94296e4a3dddfa2bc9ff7946aec6083b13008a  mm-phases.sh" | sha256sum -c -)
+          (cd "$RUNNER_TEMP" && echo "1ae02a68faeb45fdebc24461cbb670ade7a1bc5ac1ac6729217b770007499585  mm-phases.sh" | sha256sum -c -)
           test "$(cat unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt)" = "$SOURCE_SHA"
           if [[ "$SOURCE_SHA" == 988aff0c67a3bf4872e35e001aa17973f4a71701 ]]; then
             MM_RESTORE_113=true bash "$RUNNER_TEMP/mm-phases.sh" restore
             grep -Fxq '2a=true' "$GITHUB_OUTPUT"
           else
-            # #117 completed part 1. Its import/player/shadows/grass were never
+            # #117 saved an unfinished part 1. Import/player/shadows/grass were never
             # uploaded because this step was restricted to the old #113 source.
             test "$SOURCE_SHA" = 3b21b16c199a5ba8517770c68b175808e327173c
             test "$(cat "$RUNNER_TEMP/mm-part1-digest")" = e946529a9213d97678a6a978c2fb9afa4e38efb8d0279156b6df9565da7a5d7c
             bash "$RUNNER_TEMP/mm-phases.sh" restore
           fi
-          # Bind the scan to the exact restored source, editor patch and scene bytes.
-          sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity "$RUNNER_TEMP/ci_czesc2.patch" | cut -d' ' -f1 | sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
           if ! sha256sum -c "$RUNNER_TEMP/mm-editor.sha256"; then
             # A legacy delta may carry editor files. Rebuild only these runner copies from the pinned game.
             git restore --source=HEAD --worktree -- unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Trawa3DMaska,TeksturyGlb,Zasoby}.cs
@@ -1088,6 +1083,52 @@ jobs:
         run: |
           test '${{ steps.unity_import.outcome }}' = success
           bash "$RUNNER_TEMP/mm-phases.sh" save import
+      - &mm_part1_state
+        name: Sprawdź stan części 1 po odtworzeniu etapów
+        id: part1_state
+        if: ${{ steps.phases.outcome == 'success' && steps.source.outputs.sha == '3b21b16c199a5ba8517770c68b175808e327173c' }}
+        run: |
+          python3 "$RUNNER_TEMP/mm-checkpoint.py" --project unity-city --source "$SOURCE_SHA" --github-output "$GITHUB_OUTPUT"
+          koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+          m=$(( (koniec - $(date +%s) + 59) / 60 ))
+          echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"
+      - &mm_resume_part1
+        name: Unity 6 — dokończ zapisaną część 1 w osobnym procesie
+        id: resume_part1
+        if: ${{ steps.part1_state.outcome == 'success' && steps.part1_state.outputs.czesc1_gotowa == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.part1_state.outputs.min) }}
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.BuildAndroidWithoutWalkChecks
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
+          dockerMemoryLimit: 22g
+      - &mm_store_part1
+        name: Zapisz poza maszyną — kolejny checkpoint części 1
+        id: persist_czesc1
+        if: ${{ steps.part1_state.outcome == 'success' && steps.phases.outputs.czesc1 != 'true' && (steps.part1_state.outputs.czesc1_gotowa == 'true' || steps.resume_part1.outcome == 'success') }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/mm-phases.sh" save czesc1
+      - &mm_part1_ready
+        name: Wymagaj ukończonej i trwale zapisanej części 1 przed graczem
+        id: part1_ready
+        if: ${{ steps.phases.outcome == 'success' && steps.source.outputs.sha == '3b21b16c199a5ba8517770c68b175808e327173c' }}
+        run: |
+          python3 "$RUNNER_TEMP/mm-checkpoint.py" --project unity-city --source "$SOURCE_SHA" --require-complete
+          test '${{ steps.phases.outputs.czesc1 }}' = true || test '${{ steps.persist_czesc1.outputs.czesc1 }}' = true
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Start resource diagnostics before Unity
         id: resource_watch
         if: ${{ inputs.etap == 'apk' }}
@@ -1119,7 +1160,7 @@ jobs:
         # swap, the machine lost): with a partial world restored, part 1 runs as well - it resumes from the saved steps
         # (BraxChampionsPostep), ends its process, and part 2 opens the finished city with all of its memory; a part 1
         # already complete in the saved world is not run again (11.12, build 102)
-        if: ${{ steps.world_restore.outputs.czesc1_gotowa != 'true' }}
+        if: ${{ steps.world_restore.outputs.czesc1_gotowa != 'true' && steps.phases.outputs.czesc1 != 'true' && steps.part1_ready.outputs.ready != 'true' && steps.phases.outputs.gracz != 'true' }}
         # Own limit below the job's 355 (as Miasto R1): a run that does not finish ends here and the ~55 min left save the
         # world and the import memory - the job's own limit would skip every saving step. (2.12) The limit is what is left to
         # koniec (mistrzowie-ci.txt): the three Unity processes together stop where the one step's 285 min did.
@@ -1351,6 +1392,12 @@ jobs:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
         run: bash "$RUNNER_TEMP/mm-phases.sh" save 2a
+      - name: Powiąż checkpoint trawy z gotową sceną po cieniach
+        if: ${{ steps.phases.outcome == 'success' && steps.phases.outputs['2b'] != 'true' && (steps.phases.outputs['2a'] == 'true' || steps.unity_build_2a.outcome == 'success') }}
+        run: |
+          set -euo pipefail
+          test -s unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity
+          sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity "$RUNNER_TEMP/ci_czesc2.patch" | cut -d' ' -f1 | sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
       - name: Czas Unity na część 2B
         id: czas_2b
         if: ${{ success() && steps.phases.outputs['2b'] != 'true' && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
@@ -1565,7 +1612,7 @@ jobs:
       # ran out of the step's time (owner: "zapis świata, także po przerwaniu"). Before the import memory and the photos.
       - name: Zapisz zbudowany świat (zaszyfrowany, magazyn mistrzowie-world-cache)
         id: world_save
-        if: ${{ always() && !cancelled() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && (steps.verify_world.outcome == 'success' || (steps.world_restore.outputs.czesc1_gotowa != 'true' && steps.world_save_1.outcome != 'success' && steps.unity_build_2a.outcome == 'skipped')) && (hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '') && hashFiles('build/Android/braxhorn-mistrzowie.gotowe') == '' }}
+        if: ${{ always() && !cancelled() && inputs.etap != 'sceny' && steps.world_restore.outputs.restored != 'true' && (steps.verify_world.outcome == 'success' || (steps.world_restore.outputs.czesc1_zapisana != 'true' && steps.world_save_1.outcome != 'success' && steps.unity_build_2a.outcome == 'skipped')) && (hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '') && hashFiles('build/Android/braxhorn-mistrzowie.gotowe') == '' }}
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
@@ -1933,6 +1980,8 @@ jobs:
           name: mistrzowie-validation-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             mistrzowie-evidence/*.json
+            unity-city/mistrzowie-czesc-1.json
+            unity-city/mistrzowie-postep.json
             unity-city/Assets/Source/Mistrzowie/source-materials.json
             unity-city/Logs/
             unity-city/Packages/packages-lock.json
@@ -1959,9 +2008,82 @@ jobs:
           PYVERDICT
   # One continuation for the approved repair of #108. Never rerun failed generation.
   # Expensive import and scene generation have a separate six-hour runner.
-  prepare-player:
+  prepare-part1:
     if: >-
       ${{ github.event_name == 'workflow_dispatch' && inputs.wznow_po_110 && inputs.etap == 'apk' &&
+          inputs.commit == github.sha && github.actor != 'github-actions[bot]' && inputs.recovery_run == '' &&
+          !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia &&
+          github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+    outputs:
+      ready: ${{ steps.part1_ready.outputs.ready == 'true' || steps.world_restore.outputs.restored == 'true' }}
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_selected
+      - *mm_checkout
+      - *mm_source
+      - *mm_preflight
+      - *mm_static
+      - *mm_arena
+      - *mm_murals
+      - *mm_signs
+      - *mm_films
+      - *mm_signing
+      - *mm_swap
+      - *mm_pbr
+      - *mm_pbr_t11
+      - *mm_pbr_promenade
+      - *mm_geometry
+      - *mm_gym
+      - *mm_estate
+      - *mm_estate_services
+      - *mm_road_signs
+      - *mm_content
+      - *mm_picker
+      - *mm_clean
+      - *mm_verify_picker
+      - *mm_uv
+      - *mm_textures
+      - *mm_swiat_klucz
+      - *mm_world_restore
+      - *mm_restore_check
+      - *mm_exact_repair
+      - *mm_require_partial
+      - *mm_require_full
+      - *mm_library
+      - *mm_library_check
+      - *mm_gradle_mode
+      - *mm_cars
+      - *mm_editor_patch
+      - *mm_termin
+      - *mm_phases
+      - *mm_unity_import
+      - *mm_stop_import
+      - *mm_store_import
+      - *mm_part1_state
+      - *mm_resume_part1
+      - *mm_store_part1
+      - *mm_part1_ready
+      - name: Zachowaj raport i checkpoint przygotowania części 1
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mistrzowie-part1-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            mistrzowie-evidence/unity-validation.json
+            unity-city/mistrzowie-czesc-1.json
+            unity-city/mistrzowie-postep.json
+            unity-city/Logs/
+          if-no-files-found: warn
+
+  prepare-player:
+    needs: prepare-part1
+    if: >-
+      ${{ !cancelled() && needs.prepare-part1.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.wznow_po_110 && inputs.etap == 'apk' &&
           inputs.commit == github.sha && github.actor != 'github-actions[bot]' && inputs.recovery_run == '' &&
           !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia &&
           github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' }}
@@ -2015,6 +2137,7 @@ jobs:
       - *mm_unity_import
       - *mm_stop_import
       - *mm_store_import
+      - *mm_part1_ready
       - *mm_czas_gracz
       - *mm_unity_gracz
       - *mm_persist_gracz
@@ -2025,6 +2148,8 @@ jobs:
           name: mistrzowie-player-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             mistrzowie-evidence/unity-validation.json
+            unity-city/mistrzowie-czesc-1.json
+            unity-city/mistrzowie-postep.json
             unity-city/Logs/
           if-no-files-found: warn
 

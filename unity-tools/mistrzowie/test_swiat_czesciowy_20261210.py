@@ -1,6 +1,7 @@
 """MIASTO MISTRZÓW - the partial world (owner 10.12.2026: "przed każdym padnięciem ma robić zapis miasta, żeby kontynuację
 robić, nie od nowa"; 08:10 "Tak, masz zrobić tak jak ten to zrobił, żeby nie padały bolidy"): a world not completed is saved
-once part 1 wrote its state, restored as partial, part 1 skipped and part 2 continues; the runner kept out of the OOM killer."""
+once part 1 wrote its state, restored as partial, unfinished part 1 resumed in its own process and completed part 1 skipped;
+part 2 continues after a durable checkpoint, with the runner kept out of the OOM killer."""
 import hashlib
 import json
 import os
@@ -16,6 +17,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 STORE = (ROOT / "unity-tools/mistrzowie/world_store.sh").read_text(encoding="utf-8")
 WF = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text(encoding="utf-8")
+
+
+def workflow_step(step_id):
+    return re.search(r"^        id: " + re.escape(step_id) + r"\s*\n.*?(?=^      - |\Z)",
+                     WF, re.M | re.S).group()
 
 
 class SwiatCzesciowy(unittest.TestCase):
@@ -34,16 +40,33 @@ class SwiatCzesciowy(unittest.TestCase):
         self.assertLess(i, j)                                              # a partial archive never reaches the full world's checks
 
     def test_workflow(self):
-        self.assertIn("echo 'czesciowy=true' >> \"$GITHUB_OUTPUT\"", WF)
+        restore = workflow_step("world_restore")
+        checkpoint = 'python3 "$RUNNER_TEMP/mm-checkpoint.py" --project unity-city --source "$SOURCE_SHA" --require-restored --github-output "$GITHUB_OUTPUT"'
+        self.assertIn("file=unity-tools/mistrzowie/ci_checkpoint.py", restore)
+        self.assertLess(restore.index(checkpoint), restore.index("echo 'czesciowy=true' >> \"$GITHUB_OUTPUT\""))
         # 10.12 22:03 (build 100): with a partial world part 1 runs too - it resumes the saved steps in its own process
         i = WF.index("id: unity_build\n"); krok = WF[i:WF.index("timeout-minutes", i)]
         self.assertNotIn("czesciowy", krok)
         # 11.12 (build 102): a part 1 already complete in the saved world is not run again (it would start the city anew)
-        self.assertIn("if: ${{ steps.world_restore.outputs.czesc1_gotowa != 'true' }}", krok)
-        self.assertIn("sys.exit(0 if c.get('niedokonczona') is False else 1)", WF)
-        self.assertIn("echo 'czesc1_gotowa=true' >> \"$GITHUB_OUTPUT\"", WF)
+        # #118: a later verified phase or the new completed-part-1 gate also protects the city from regeneration.
+        condition = re.search(r"if: \$\{\{\s*(.*?)\s*\}\}", krok).group(1)
+        self.assertEqual(set(re.split(r"\s*&&\s*", condition)), {
+            "steps.world_restore.outputs.czesc1_gotowa != 'true'",
+            "steps.phases.outputs.czesc1 != 'true'",
+            "steps.part1_ready.outputs.ready != 'true'",
+            "steps.phases.outputs.gracz != 'true'",
+        })
         self.assertIn("(hashFiles('unity-city/mistrzowie-swiat-gotowy.txt') != '' || hashFiles('unity-city/mistrzowie-czesc-1.json') != '')", WF)
         self.assertIn("""for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done""", WF)
+
+    def test_wznowienie_wymaga_zapisu_ale_nie_ukonczonej_czesci_1(self):
+        guard = WF[WF.index("- &mm_require_partial"):WF.index("- &mm_require_full")]
+        self.assertIn("steps.world_restore.outputs.restored != 'true'", guard)
+        self.assertIn("steps.world_restore.outputs.czesc1_zapisana != 'true'", guard)
+        self.assertNotIn("czesc1_gotowa", guard)
+        self.assertIn("BRAX_108_WORLD_UNAVAILABLE", guard)
+        self.assertIn("exit 1", guard)
+        self.assertLess(WF.index("- &mm_require_partial"), WF.index("id: unity_import"))
 
     def test_zapis_zaraz_po_czesci_1(self):
         # owner 10.12 16:37 "A kazałem ci prędzej zrobić to co R1": build 99 lost part 1 (3.5 h) with the runner in part 2
@@ -59,6 +82,15 @@ class SwiatCzesciowy(unittest.TestCase):
         i = WF.index("id: world_save\n"); krok = WF[i:WF.index("- name:", i)]
         self.assertNotIn("unity-city/ProjectSettings unity-city/mistrzowie-swiat-gotowy.txt", krok)
         self.assertIn('[ -e "$f" ] && sudo chown "$(id -u):$(id -g)" "$f"', krok)
+
+    def test_zapis_awaryjny_nie_nadpisuje_przywroconej_bazy(self):
+        save = workflow_step("world_save")
+        self.assertIn("steps.verify_world.outcome == 'success' || (steps.world_restore.outputs.czesc1_zapisana != 'true' && steps.world_save_1.outcome != 'success' && steps.unity_build_2a.outcome == 'skipped')", save)
+        self.assertNotIn("steps.world_restore.outputs.czesc1_gotowa", save)
+        # A finished world has its own archive name; the original partial checkpoint remains the fallback.
+        restore = workflow_step("world_restore")
+        self.assertIn('if [[ "$mode" == save && -f "$project/mistrzowie-swiat-gotowy.txt" ]]; then', restore)
+        self.assertIn('name="$name-full"', restore)
 
     def test_poprawka_workflow_nie_kasuje_swiata(self):
         # owner 10.12 22:03 "Działaj" (build 100 lost part 2's machine; part 1's world saved): commits that change only this
@@ -148,8 +180,16 @@ class SwiatCzesciowy(unittest.TestCase):
 
     def test_continuation_requires_verified_world_and_import(self):
         saved = next(line for line in WF.splitlines() if "full_world_saved:" in line)
-        for step in ("verify_world", "world_save", "library_store"):
-            self.assertIn("steps." + step + ".outcome == 'success'", saved)
+        condition = re.search(r"\$\{\{\s*(.*?)\s*\}\}", saved).group(1)
+        self.assertEqual(set(re.split(r"\s*&&\s*", condition)), {
+            "steps.verify_world.outcome == 'success'",
+            "steps.etap.outputs.etap1 == 'true'",
+            "steps.world_save.outcome == 'success'",
+            "steps.library_store.outcome == 'success'",
+        })
+        verify = workflow_step("verify_world")
+        self.assertIn("steps.unity_build_2.outcome == 'success'", verify)
+        self.assertIn('test "$(cat unity-city/mistrzowie-swiat-gotowy.txt)" = "$SOURCE_SHA"', verify)
         follow = WF[WF.index("  finish-apk:"):WF.index("  package-exported-android:")]
         for check in ("github.actor != 'github-actions[bot]'", "inputs.commit == github.sha",
                       "full_world_saved == 'true'", "github.run_attempt == '1'", "[mm:finish-apk-108]"):

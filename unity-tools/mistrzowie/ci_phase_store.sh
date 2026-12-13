@@ -11,13 +11,59 @@ base=$(cat "$RUNNER_TEMP/mm-part1-digest")
 stem="mm-phase-$GITHUB_SHA-$base"
 repo=(--repo "$GITHUB_REPOSITORY")
 phases=(import gracz 2a 2b)
+part1=false
+if [[ $SOURCE_SHA == 3b21b16c199a5ba8517770c68b175808e327173c ]]; then
+    [[ $base == e946529a9213d97678a6a978c2fb9afa4e38efb8d0279156b6df9565da7a5d7c ]] || {
+        echo 'BRAX_PART1_BASE_INVALID' >&2; exit 1;
+    }
+    part1=true
+    phases=(import czesc1 gracz 2a 2b)
+fi
+checkpoint_validator=${MM_CHECKPOINT_VALIDATOR:-$RUNNER_TEMP/mm-checkpoint.py}
+validate_part1() {
+    python3 "$checkpoint_validator" --project . --source "$SOURCE_SHA" "$@"
+}
+# The numbered manifests form one immutable chain above the untouched #117 archive.
+# Reject gaps before overlaying any delta; an orphaned upload without its manifest is ignored.
+list_part1() {
+    python3 - "$state/assets" "$stem" <<'PY'
+from pathlib import Path
+import re, sys
+names = Path(sys.argv[1]).read_text().splitlines()
+prefix = sys.argv[2] + '-czesc1-'
+manifests = sorted(name for name in names if name.startswith(prefix) and name.endswith('.sha256'))
+for expected, name in enumerate(manifests, 1):
+    match = re.fullmatch(re.escape(prefix) + r'([0-9]{9})\.sha256', name)
+    if not match or int(match[1]) != expected:
+        sys.exit('BRAX_PART1_CHAIN_GAP_OR_INVALID: ' + name)
+print('\n'.join(manifests), end='\n' if manifests else '')
+PY
+}
+part1_result() {
+    : > "$state/czesc1-validation.outputs"
+    validate_part1 --github-output "$state/czesc1-validation.outputs"
+    if grep -Fxq 'czesc1_gotowa=true' "$state/czesc1-validation.outputs"; then
+        if [[ $(cat "$state/czesc1-index") -gt 0 ]]; then
+            echo 'czesc1=true' >> "$GITHUB_OUTPUT"
+            echo complete > "$state/czesc1-complete"
+        fi
+    else
+        rm -f "$state/czesc1-complete"
+        echo 'czesc1_partial=true' >> "$GITHUB_OUTPUT"
+    fi
+}
 snapshot() {
     find Assets ProjectSettings -type f -print0 | sort -z > "$state/before"
     touch "$state/start"
 }
 validate() {
     local phase=$1
-    if [[ $phase == import ]]; then
+    if [[ $phase == czesc1 ]]; then
+        [[ $part1 == true ]]
+        # #117 has a journal even when completed. Never lose the evidence of its steps.
+        test -s mistrzowie-postep.json
+        validate_part1
+    elif [[ $phase == import ]]; then
         test "$(cat mistrzowie-import-gotowy.txt)" = "$SOURCE_SHA"
         test -s Library/SourceAssetDB && test -s Library/ArtifactDB && test -d Library/Artifacts || return 1
     else
@@ -96,6 +142,24 @@ if [[ $1 == restore ]]; then
     # Distinguish a missing checkpoint from an unavailable GitHub API.
     rid=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)
     gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" --jq '.[].name' > "$state/assets"
+    if [[ $part1 == true ]]; then
+        list_part1 > "$state/czesc1-manifests"
+        mapfile -t part1_manifests < "$state/czesc1-manifests"
+        printf '0\n' > "$state/czesc1-index"
+        rm -f "$state/czesc1-complete" "$state/czesc1-validation.outputs"
+        if (( ${#part1_manifests[@]} )); then
+            grep -Fxq "$stem-import.sha256" "$state/assets" || { echo 'BRAX_PART1_IMPORT_MISSING' >&2; exit 1; }
+        fi
+        if grep -Fxq "$stem-gracz.sha256" "$state/assets"; then
+            (( ${#part1_manifests[@]} )) || { echo 'BRAX_PART1_CHAIN_MISSING_BEFORE_PLAYER' >&2; exit 1; }
+        fi
+        if grep -Fxq "$stem-2a.sha256" "$state/assets"; then
+            grep -Fxq "$stem-gracz.sha256" "$state/assets" || { echo 'BRAX_PART1_PLAYER_MISSING_BEFORE_SHADOWS' >&2; exit 1; }
+        fi
+        if grep -Fxq "$stem-2b.sha256" "$state/assets"; then
+            grep -Fxq "$stem-2a.sha256" "$state/assets" || { echo 'BRAX_PART1_SHADOWS_MISSING_BEFORE_GRASS' >&2; exit 1; }
+        fi
+    fi
     player_stem=$stem
     # #112 and this runner share only the unchanged import and player stages.
     # Require the same game, base archive digest and both verified predecessors.
@@ -118,6 +182,33 @@ if [[ $1 == restore ]]; then
         done
     fi
     for phase in "${phases[@]}"; do
+        if [[ $phase == czesc1 ]]; then
+            for manifest in "${part1_manifests[@]}"; do
+                prefix=${manifest%.sha256}
+                gh release download "$tag" "${repo[@]}" -p "$manifest" -D "$state"
+                test -s "$state/$manifest"
+                download_parts "$state/$manifest" | openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KLUCZ | zstd -dc | sudo tar --no-same-owner -xf -
+                while IFS= read -r -d '' f; do
+                    case "$f" in Assets/*|ProjectSettings/*) ;; *) exit 2 ;; esac
+                    [[ "/$f/" != */../* ]] || exit 2
+                    sudo rm -f -- "$f"
+                done < mistrzowie-phase-deleted
+                validate czesc1
+                index=${prefix##*-}
+                printf '%s\n' "$((10#$index))" > "$state/czesc1-index"
+                echo "BRAX_PHASE_RESTORED czesc1 index=$index"
+            done
+            part1_result
+            if [[ ! -s $state/czesc1-complete ]]; then
+                # A partial journal may advance across many fresh runners. The player
+                # can only follow a complete, durably published part-1 delta.
+                if grep -Fxq "$stem-gracz.sha256" "$state/assets"; then
+                    echo 'BRAX_PART1_INCOMPLETE_BEFORE_PLAYER' >&2; exit 1
+                fi
+                break
+            fi
+            continue
+        fi
         prefix="$stem-$phase"
         if [[ $phase == import || $phase == gracz ]]; then prefix="$player_stem-$phase"; fi
         if [[ $phase == 2a ]]; then prefix="$prefix_2a-2a"; fi
@@ -147,6 +238,10 @@ if [[ $1 == restore ]]; then
         echo "$phase=true" >> "$GITHUB_OUTPUT"
         echo "BRAX_PHASE_RESTORED $phase"
     done
+    if [[ $part1 == true && $(cat "$state/czesc1-index") == 0 && ! -e $state/czesc1-validation.outputs ]]; then
+        # No import yet: validate the restored base, but do not claim a completed phase.
+        part1_result
+    fi
     if [[ ${MM_RESTORE_113:-false} == true ]]; then
         grep -Fxq '2a=true' "$GITHUB_OUTPUT"
         echo 'BRAX_113_CHAIN_VERIFIED import gracz 2a'
@@ -182,9 +277,31 @@ if [[ $1 == restore ]]; then
 fi
 [[ $1 == save ]]
 phase=${2:?phase}
-case "$phase" in import|gracz|2a|2b) ;; *) exit 2 ;; esac
+case "$phase" in import|czesc1|gracz|2a|2b) ;; *) exit 2 ;; esac
+if [[ $part1 == true && $phase == gracz ]]; then
+    test -s "$state/czesc1-complete" && [[ $(cat "$state/czesc1-index") -gt 0 ]] || {
+        echo 'BRAX_PART1_CHAIN_MISSING_BEFORE_PLAYER' >&2; exit 1;
+    }
+    validate_part1 --require-complete
+fi
 validate "$phase"
 prefix="$stem-$phase"
+if [[ $phase == czesc1 ]]; then
+    [[ ! -e $state/czesc1-complete ]] || { echo 'BRAX_PART1_ALREADY_COMPLETE' >&2; exit 1; }
+    rid=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)
+    gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" --jq '.[].name' > "$state/assets"
+    list_part1 > "$state/czesc1-manifests"
+    grep -Fxq "$stem-import.sha256" "$state/assets" || { echo 'BRAX_PART1_IMPORT_MISSING' >&2; exit 1; }
+    index=$(cat "$state/czesc1-index")
+    [[ $index =~ ^[0-9]+$ && $index -eq $(wc -l < "$state/czesc1-manifests") ]] || {
+        echo 'BRAX_PART1_CHAIN_CHANGED_SINCE_RESTORE' >&2; exit 1;
+    }
+    ! grep -Fxq "$stem-gracz.sha256" "$state/assets" || { echo 'BRAX_PART1_PLAYER_ALREADY_SAVED' >&2; exit 1; }
+    index=$((index + 1))
+    [[ $index -lt 1000000000 ]]
+    printf -v number '%09d' "$index"
+    prefix="$stem-czesc1-$number"
+fi
 find Assets ProjectSettings -type f -print0 | sort -z > "$state/after"
 comm -z -23 "$state/before" "$state/after" > "$state/deleted"
 sudo cp "$state/deleted" mistrzowie-phase-deleted
@@ -197,6 +314,9 @@ touch -r "$state/start" -d '-0.000000001 seconds' "$state/inclusive"
     if [[ $phase == import ]]; then
         find Assets -type f -name '*.meta' -print0
         printf 'Library\0mistrzowie-import-gotowy.txt\0'
+    elif [[ $phase == czesc1 ]]; then
+        printf 'mistrzowie-czesc-1.json\0mistrzowie-postep.json\0'
+        printf 'Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Foundation.unity\0Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Foundation.unity.meta\0'
     else
         printf 'mistrzowie-%s.json\0' "$phase"
     fi
@@ -217,4 +337,8 @@ sudo tar --exclude=Library/Bee --exclude=Library/Il2cppBuildCache -cf - --null -
 test -s "$manifest"
 gh release upload "$tag" "${repo[@]}" "$manifest"
 echo "BRAX_PHASE_SAVED $phase"
+if [[ $phase == czesc1 ]]; then
+    printf '%s\n' "$index" > "$state/czesc1-index"
+    part1_result
+fi
 snapshot

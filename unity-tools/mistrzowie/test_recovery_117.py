@@ -36,7 +36,7 @@ import json, os, sys
 head = 'a' * 40
 source = '3b21b16c199a5ba8517770c68b175808e327173c'
 if sys.argv[-1].endswith('/' + head):
-    files = ['.github/workflows/mistrzowie-apk.yml', 'unity-tools/mistrzowie/test_recovery_117.py']
+    files = ['.github/workflows/mistrzowie-apk.yml', 'unity-tools/mistrzowie/test_recovery_117.py', 'unity-tools/mistrzowie/ci_checkpoint.py']
     if os.environ.get('CHANGE_GAME') == 'true':
         files.append('unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs')
     parent = source
@@ -91,6 +91,7 @@ print(json.dumps({'files': [{'filename': f} for f in files], 'parents': [{'sha':
                     self.assertFalse(output.exists())
 
     def test_new_source_phase_chain_survives_a_fresh_runner(self):
+        from test_checkpoint_118 import fixture
         script = ROOT / 'unity-tools/mistrzowie/ci_phase_store.sh'
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -115,13 +116,15 @@ esac
                        SOURCE_SHA=SOURCE, GITHUB_SHA=HEAD, GITHUB_RUN_ID='118', GITHUB_RUN_ATTEMPT='1',
                        GITHUB_REPOSITORY='fixture/city', REMOTE=str(root / 'release'),
                        RUNNER_TEMP=str(root / 'state'), GITHUB_OUTPUT=str(root / 'output'),
-                       KLUCZ='test-only', PHASE_PART_BYTES='1024')
+                       KLUCZ='test-only', PHASE_PART_BYTES='1024',
+                       MM_CHECKPOINT_VALIDATOR=str(ROOT / 'unity-tools/mistrzowie/ci_checkpoint.py'))
             (root / 'state/mm-part1-digest').write_text(BASE)
 
             def runner(name):
                 project = root / name / 'unity-city'
                 for folder in ('Assets/PlayableGenerated/Mistrzowie', 'ProjectSettings', 'Library/Artifacts'):
                     (project / folder).mkdir(parents=True)
+                fixture(project)
                 return project
 
             def invoke(project, *args):
@@ -135,6 +138,8 @@ esac
             (first / 'Library/ArtifactDB').write_bytes(b'original artifact database')
             (first / 'mistrzowie-import-gotowy.txt').write_text(SOURCE)
             invoke(first, 'save', 'import')
+            fixture(first, complete=True)
+            invoke(first, 'save', 'czesc1')
             scene = Path('Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity')
             (first / scene).with_suffix('.unity.meta').write_text('unchanged GUID')
             for phase in ('gracz', '2a', '2b'):
@@ -148,7 +153,7 @@ esac
             invoke(second, 'restore')
             self.assertEqual((second / scene).read_text(), 'scene after 2b')
             self.assertEqual((second / 'Library/SourceAssetDB').read_bytes(), b'original import database')
-            self.assertEqual((root / 'output').read_text(), 'import=true\ngracz=true\n2a=true\n2b=true\n')
+            self.assertEqual((root / 'output').read_text(), 'import=true\nczesc1=true\ngracz=true\n2a=true\n2b=true\n')
             # A new, unrelated game cannot borrow the chain under the same workflow.
             shutil.rmtree(root / 'state/mm-phases')
             env['SOURCE_SHA'] = 'b' * 40
