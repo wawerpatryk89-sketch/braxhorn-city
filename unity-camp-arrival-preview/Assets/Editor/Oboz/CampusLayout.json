@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "clearances": [
+    {"id": "tarcze-piec-par", "x": 16, "z": -54, "width": 28, "depth": 17},
+    {
+      "id": "pavilion",
+      "x": 0,
+      "z": 51,
+      "width": 56,
+      "depth": 34
+    },
+    {
+      "id": "mobility-ropes",
+      "x": 0,
+      "z": 29,
+      "width": 40,
+      "depth": 12
+    },
+    {
+      "id": "strength-lanes",
+      "x": 35,
+      "z": 4,
+      "width": 16,
+      "depth": 76
+    },
+    {
+      "id": "bus-approach",
+      "x": 0,
+      "z": -128,
+      "width": 10,
+      "depth": 48
+    },
+    {
+      "id": "bus-turn",
+      "x": 0,
+      "z": -94,
+      "width": 38,
+      "depth": 38
+    },
+    {
+      "id": "bus-stop",
+      "x": 24,
+      "z": -94,
+      "width": 14,
+      "depth": 48
+    },
+    {
+      "id": "bus-connect",
+      "x": 14,
+      "z": -94,
+      "width": 14,
+      "depth": 26
+    },
+    {
+      "id": "sanitary-wc",
+      "x": -66,
+      "z": -52,
+      "width": 15,
+      "depth": 13
+    },
+    {
+      "id": "footpath",
+      "x": 16,
+      "z": -120,
+      "width": 24,
+      "depth": 4
+    },
+    {
+      "id": "footpath-external",
+      "x": 6.8,
+      "z": -130,
+      "width": 2,
+      "depth": 20
+    },
+    {
+      "id": "gate-pocket",
+      "x": -9,
+      "z": -125,
+      "width": 12,
+      "depth": 4
+    },
+    {
+      "id": "bieznia-100m",
+      "x": 68,
+      "z": -24,
+      "width": 7,
+      "depth": 102
+    },
+    {
+      "id": "silownia-zadaszona",
+      "x": -40,
+      "z": 34,
+      "width": 31,
+      "depth": 23
+    },
+    {
+      "id": "sanitary-entrance-path",
+      "x": -66,
+      "z": -43.5,
+      "width": 4,
+      "depth": 10
+    },
+    {
+      "id": "arena1-wiata",
+      "x": 0,
+      "z": -6,
+      "width": 34,
+      "depth": 34
+    },
+    {
+      "id": "arena2-hala",
+      "x": 44,
+      "z": -74,
+      "width": 26,
+      "depth": 30
+    },
+    {
+      "id": "arena3-lesna",
+      "x": -54,
+      "z": 5,
+      "width": 30,
+      "depth": 30
+    },
+    {
+      "id": "plac-zadan",
+      "x": 52,
+      "z": -12,
+      "width": 12,
+      "depth": 84
+    }
+  ],
+  "lawnClearances": [
+    {
+      "id": "cabin-1",
+      "x": -60,
+      "z": -18,
+      "width": 11,
+      "depth": 9
+    },
+    {
+      "id": "cabin-2",
+      "x": -60,
+      "z": -36,
+      "width": 11,
+      "depth": 9
+    },
+    {
+      "id": "cabin-3",
+      "x": -42,
+      "z": -18,
+      "width": 11,
+      "depth": 9
+    },
+    {
+      "id": "cabin-4",
+      "x": -42,
+      "z": -36,
+      "width": 11,
+      "depth": 9
+    },
+    {
+      "id": "ring-1-and-approach",
+      "x": -23,
+      "z": 14,
+      "width": 12,
+      "depth": 14
+    },
+    {
+      "id": "octagon-and-approach",
+      "x": 0,
+      "z": -5,
+      "width": 15,
+      "depth": 15
+    },
+    {
+      "id": "roofed-bags",
+      "x": -23,
+      "z": -40,
+      "width": 18,
+      "depth": 10
+    },
+    {
+      "id": "open-bags",
+      "x": 23,
+      "z": -40,
+      "width": 18,
+      "depth": 10
+    },
+    {
+      "id": "canteen",
+      "x": -40,
+      "z": -70,
+      "width": 16,
+      "depth": 14
+    },
+    {
+      "id": "sanitary-wc",
+      "x": -66,
+      "z": -52,
+      "width": 15,
+      "depth": 13
+    },
+    {
+      "id": "showers",
+      "x": -58,
+      "z": -71,
+      "width": 12,
+      "depth": 11
+    },
+    {
+      "id": "sauna",
+      "x": -47,
+      "z": -85,
+      "width": 11,
+      "depth": 11
+    },
+    {
+      "id": "medical",
+      "x": -25,
+      "z": -85,
+      "width": 12,
+      "depth": 11
+    },
+    {
+      "id": "storage",
+      "x": -25,
+      "z": -67,
+      "width": 12,
+      "depth": 11
+    },
+    {
+      "id": "bus-return-walkway",
+      "x": 15,
+      "z": -98,
+      "width": 25,
+      "depth": 3
+    },
+    {
+      "id": "bieznia-100m",
+      "x": 68,
+      "z": -24,
+      "width": 7,
+      "depth": 102
+    },
+    {
+      "id": "silownia-zadaszona",
+      "x": -40,
+      "z": 34,
+      "width": 31,
+      "depth": 23
+    },
+    {
+      "id": "sanitary-bathrooms",
+      "x": -66,
+      "z": -52,
+      "width": 13,
+      "depth": 11
+    },
+    {
+      "id": "arena1-wiata",
+      "x": 0,
+      "z": -6,
+      "width": 34,
+      "depth": 34
+    },
+    {
+      "id": "arena2-hala",
+      "x": 44,
+      "z": -74,
+      "width": 26,
+      "depth": 30
+    },
+    {
+      "id": "arena3-lesna",
+      "x": -54,
+      "z": 5,
+      "width": 30,
+      "depth": 30
+    },
+    {
+      "id": "plac-zadan",
+      "x": 52,
+      "z": -12,
+      "width": 12,
+      "depth": 84
+    }
+  ],
+  "busDesignEnvelope": {
+    "length": 12,
+    "width": 2.6,
+    "height": 4,
+    "routeRadius": 12,
+    "outerRadius": 18,
+    "islandRadius": 6,
+    "gateWidth": 8.4,
+    "roadWidth": 7
+  },
+  "runtimeVehicleTested": false
+}

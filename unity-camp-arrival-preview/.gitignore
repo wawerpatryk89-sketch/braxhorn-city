@@ -1,0 +1,17 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Assets/ArrivalSource/
+/Assets/ArrivalSource.meta
+/Assets/ArrivalGenerated/
+/Assets/ArrivalGenerated.meta
+/Assets/GeneratedArrival/
+/Assets/GeneratedArrival.meta
+/Assets/Source/
+/Assets/Source.meta
+/Assets/ArrivalShaders/
+/Assets/ArrivalShaders.meta
+/arrival-source-provenance.json
+/arrival-environment-provenance.json
