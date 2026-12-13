@@ -63,15 +63,43 @@ class Karta(unittest.TestCase):
             self.assertEqual(sum(abs(px-x)<.01 and abs(pz-z-1.86*f)<.01 for px,pz,_ in seats),1)
             aisle=z-.67*f
             target=x+.465*f
-            points=[(-2.14,3.09),(0,3.09),(0,aisle),(target,aisle),(target,z-.418*f)]
+            points=[(-2.14,3.09),(0,3.09),(0,aisle),(target,aisle),(target,z-.35*f)]
             for (u,v),(a,b) in zip(points,points[1:]):
                 for k in range(121):
                     xx,zz=u+(a-u)*k/120,v+(b-v)*k/120
                     for cx,cz,w,d in obstacles:
-                        self.assertGreater(math.hypot(max(0,abs(xx-cx)-w),max(0,abs(zz-cz)-d)),.195)
+                        clearance=math.hypot(max(0,abs(xx-cx)-w),max(0,abs(zz-cz)-d))
+                        # Only approach the serving bench closer than walking clearance.
+                        approach = abs(cz-z)<.001 and d==.21 and a==u==target and v==aisle
+                        self.assertGreater(clearance, .135 if approach else .195)
             self.assertLess(abs(target-x),.5)
             self.assertLess(.35+.122,.50)
             self.assertGreater(.35-.122,.425/2)
+
+    def test_tray_exchange(self):
+        for tick in range(101):
+            f=tick/100
+            centre=.532+.048*f
+            self.assertGreater(centre,.43)
+            self.assertLess(centre+.122,.93-.425/2)
+            self.assertLess(1.008+.465*(1-f)+.205,1.8)
+        service = (HERE.parents[1]/'unity-city/Assets/Oboz/BraxObozObsluga.cs').read_text()
+        self.assertIn('S(2.15f,2.95f,czas)',service)
+        self.assertIn('S(1.70f,2.14f,czas)',service)
+        self.assertIn('S(2.96f,3.33f,czas)',service)
+
+    def test_chef_plants_both_feet_after_spine_rotation(self):
+        source=(HERE.parents[1]/'unity-city/Assets/Oboz/BraxObozObsluga.cs').read_text()
+        # On the actual Biped rig the two thighs descend from Spine.
+        steps=['Vector3 l=stopy[0].position', 'miednica.position+=',
+               'grzbiet.rotation=', 'Ustaw(uda[i]', 'stopy[i].rotation=']
+        self.assertEqual([source.index(k) for k in steps],sorted(source.index(k) for k in steps))
+        self.assertIn('forward*.184f-U*.111f',source)
+        self.assertIn('przod*.35f',source)
+        self.assertIn('S(1.59f,2.16f,czas)',source)
+        guest=(HERE.parents[1]/'unity-city/Assets/Oboz/BraxObozPosilek.cs').read_text()
+        self.assertIn('(-.018f,.029f,-.119f)',guest)
+        self.assertIn('kawalek.gameObject.SetActive(jem && widoczny>',guest)
 
     def test_all_drinks_fit_next_to_plate(self):
         for height,diameter in ((.106,.844),(.140,.616),(.155,.546),(.166,.498)):

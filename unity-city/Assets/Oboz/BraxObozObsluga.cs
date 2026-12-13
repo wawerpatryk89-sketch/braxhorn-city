@@ -5,7 +5,8 @@ using UnityEngine;
 public sealed class BraxObozObsluga : MonoBehaviour
 {
     public Transform sala, model, taca, grzbiet, glowa;
-    public Transform[] bark, lokiec, dlon, palec;
+    public Transform miednica;
+    public Transform[] uda,kolana,stopy,bark, lokiec, dlon, palec;
     public AnimationClip postoj, krok;
     public float metryNaSekunde;
     public BraxObozPosilek stol;
@@ -18,6 +19,9 @@ public sealed class BraxObozObsluga : MonoBehaviour
     Etap etap;
     int punkt;
     float czas,faza,ramiona;
+    Vector3 bazaMiednicy;
+    public float Przejecie=>Wydaje?S(1.70f,2.14f,czas)*(1-S(2.96f,3.33f,czas)):0;
+    void Awake(){if(miednica)bazaMiednicy=miednica.localPosition;}
     Vector3 strona,cel,przod;
     public bool Wolna=>etap==Etap.Wolna;
     public bool Podano=>etap==Etap.Powrot || Wolna;
@@ -37,7 +41,7 @@ public sealed class BraxObozObsluga : MonoBehaviour
         droga[1]=new Vector3(0,.16f,kuchnia.z);
         droga[2]=new Vector3(0,.16f,z);
         droga[3]=new Vector3(p.x+strona.x*.465f,.16f,z);
-        droga[4]=podloga+strona*.465f-przod*.418f;
+        droga[4]=podloga+strona*.465f-przod*.35f;
         cel=p+przod*.58f+U*.30f;
         taca=zestaw;
         taca.SetParent(sala,false);
@@ -86,9 +90,10 @@ public sealed class BraxObozObsluga : MonoBehaviour
                 }
             }
         }
-        if(etap==Etap.Podanie)Obroc(przod-strona*.26f,dt);
+        if(etap==Etap.Podanie)Obroc(przod,dt);
         if(etap==Etap.Wolna||etap==Etap.Odbior)Obroc(F,dt);
         var klip=idzie?krok:postoj;
+        miednica.localPosition=bazaMiednicy;
         klip.SampleAnimation(model.gameObject,(idzie?faza:Time.time)%Mathf.Max(klip.length,.01f));
         float sklon=0f;
         var niesiona=transform.position+transform.forward*(.395f*K)+U*((1.055f+.009f*Mathf.Sin(10*faza))*K);
@@ -96,19 +101,23 @@ public sealed class BraxObozObsluga : MonoBehaviour
         if(etap==Etap.Odbior)
         {
             ramiona=S(.06f,.5f,czas);
-            sklon=.28f*ramiona*(1-S(.68f,1.19f,czas));
+            sklon=.51f*ramiona*(1-S(.68f,1.19f,czas));
             brzeg=Vector3.Lerp(sala.TransformPoint(podajnik),niesiona,S(.59f,1.21f,czas));
             if(czas>=1.28f){etap=Etap.Droga;czas=0;}
         }
         else if(etap==Etap.Podanie)
         {
+            // First rest the entire tray on the near plank. The seated guest
+            // pulls it in only after both serving hands have let go.
             float podaj=S(.48f,1.31f,czas), odloz=S(1.14f,1.55f,czas);
-            sklon=S(.38f,1.34f,czas)*(1-S(1.72f,2.37f,czas));
+            sklon=S(.21f,1.34f,czas)*(1-S(1.72f,2.37f,czas));
             ramiona=1-S(1.59f,2.16f,czas);
-            var nadStolem=cel+strona*.35f-przod*.031f+U*.052f;
+            var brzegStolu=cel+strona*.465f-przod*.048f;
+            var nadStolem=brzegStolu-przod*.056f+U*.045f;
             brzeg=Vector3.Lerp(niesiona,sala.TransformPoint(nadStolem),podaj);
-            brzeg=Vector3.Lerp(brzeg,sala.TransformPoint(cel),odloz);
-            if(czas>=2.4f){taca=null;etap=Etap.Powrot;punkt=3;czas=0;}
+            brzeg=Vector3.Lerp(brzeg,sala.TransformPoint(brzegStolu),odloz);
+            brzeg=Vector3.Lerp(brzeg,sala.TransformPoint(cel),S(2.15f,2.95f,czas));
+            if(czas>=3.39f){taca=null;etap=Etap.Powrot;punkt=3;czas=0;}
         }
         else if(etap==Etap.Powrot||Wolna)ramiona=Mathf.MoveTowards(ramiona,0,dt*3);
         if(taca)
@@ -119,12 +128,26 @@ public sealed class BraxObozObsluga : MonoBehaviour
         }
         if(ramiona<.001f)return;
         var os=transform.right;
-        grzbiet.rotation=Quaternion.AngleAxis(53f*sklon,os)*grzbiet.rotation;
-        glowa.rotation=Quaternion.AngleAxis(12*ramiona-28*sklon,os)*glowa.rotation;
+        if(sklon>0)
+        {
+            Vector3 l=stopy[0].position,r=stopy[1].position;
+            Quaternion ql=stopy[0].rotation,qr=stopy[1].rotation;
+            miednica.position+=(transform.forward*.184f-U*.111f)*(sklon*K);
+            miednica.rotation=Quaternion.AngleAxis(26f*sklon,os)*miednica.rotation;
+            // Both thighs are children of Bip01 Spine on this rig. Resolve
+            // the legs after bending the spine or the feet lift off the floor.
+            grzbiet.rotation=Quaternion.AngleAxis(51f*sklon,os)*grzbiet.rotation;
+            for(int i=0;i<2;i++)
+            {
+                BraxObozPosilek.Ustaw(uda[i],kolana[i],stopy[i],i==0?l:r,transform.forward);
+                stopy[i].rotation=i==0?ql:qr;
+            }
+        }
+        glowa.rotation=Quaternion.AngleAxis(12*ramiona-54*sklon,os)*glowa.rotation;
         for(int i=0;i<2;i++)
         {
             float bok=i==0?-1:1;
-            var nad=brzeg+K*(os*(.167f*bok)-transform.forward*(.075f+.062f*sklon)+U*.025f);
+            var nad=brzeg+K*(os*(.167f*bok)-transform.forward*(.079f+.071f*sklon)+U*.049f);
             var punktDlon=Vector3.Lerp(dlon[i].position,nad,ramiona);
             var kier=Vector3.Lerp(palec[i].position-dlon[i].position,
                 (transform.forward-os*bok*.4f-U*.25f)*(.088f*K),ramiona);

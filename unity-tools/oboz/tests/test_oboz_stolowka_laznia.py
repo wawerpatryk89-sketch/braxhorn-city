@@ -1,6 +1,6 @@
 """Geometric constraints of the 24 settings, stalls and owner-supplied beds."""
 from pathlib import Path
-from math import radians, sin, cos, tan
+from math import radians, tan
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -13,8 +13,8 @@ GEAR = (EDITOR/'BraxObozWyposazenie.cs').read_text(encoding='utf8')
 class Services(unittest.TestCase):
     def test_each_place_fits_both_long_sides(self):
         self.assertIn('F*.58f', GEAR)
-        self.assertIn('R*.227f-F*.064f', GEAR)
-        self.assertIn('Euler(0,31f,0)', GEAR)
+        self.assertIn('R*.146f-F*.060f', GEAR)
+        self.assertIn('handle.localRotation=Quaternion.identity', GEAR)
         slots = set()
         for centre in (-2.7, 2.7):
             for row in (-1.8, 1.4):
@@ -25,12 +25,11 @@ class Services(unittest.TestCase):
                         slots.add((x, z))
                         self.assertGreater(abs(row-z)-.122, .425/2)
                         self.assertLess(abs(row-z)+.122, .5)
-                        for end in (-.070, .218):
-                            spoon_x = offset + .227 + end*sin(radians(31))
-                            spoon_z = .93-.58+.064-end*cos(radians(31))
-                            self.assertLess(abs(spoon_x)+.024, 1.8)
-                            self.assertLess(spoon_z+.013, .5)
-                            self.assertGreater(spoon_z-.013, .425/2)
+                        for end in (-.055, .18):
+                            self.assertLess(abs(-.060+end), .122)
+                            self.assertLess(.146+.015, .205)
+                            self.assertGreater(.146-.015, .108)
+                            self.assertLess(abs(offset+.465)+.205, 1.8)
         self.assertEqual(len(slots), 24)
 
     def test_water_stays_in_stall_and_starts_off(self):

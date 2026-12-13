@@ -19,7 +19,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
     [Serializable] public sealed class Produkt
     {
         public string nazwa,opis;
-        public Transform model;
+        public Transform model,kes;
         public Texture2D miniatura;
         public float wysokosc;
     }
@@ -33,6 +33,8 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
     sealed class Gosc
     {
         float czas,siadanie;
+        internal float przejecie;
+        Transform kawalek;
         bool jem;
         Vector3 odlozona;
         Quaternion kierunek;
@@ -83,12 +85,17 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
         internal void Zwolnij()
         {
             if(twarz)twarz.Kęs(-1);
-            if(widelec){widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
+            if(kawalek)UnityEngine.Object.Destroy(kawalek.gameObject);
+            if(widelec){widelec.gameObject.SetActive(false);widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
             if(zestaw)UnityEngine.Object.Destroy(zestaw.gameObject);
         }
         internal void Przygotuj(Transform taca,Produkt danie,Produkt napoj,BraxObozPosilek stol)
         {
             zestaw=taca;
+            widelec.gameObject.SetActive(true);
+            kawalek=UnityEngine.Object.Instantiate(danie.kes,widelec,false);
+            kawalek.localPosition=Vector3.forward*.171f;
+            kawalek.gameObject.SetActive(false);
             miska=UnityEngine.Object.Instantiate(danie.model,taca,false);
             miska.localPosition=Vector3.up*.009f;
             porcja=miska.GetComponentInChildren<SkinnedMeshRenderer>(true);
@@ -138,6 +145,12 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             float polknij=Przejscie(t,2.3f,2.4f)*(1-Przejscie(t,2.4f,2.54f));
             float picie=pije?Przejscie(czas,.65f,1.51f)*(1-Przejscie(czas,2.11f,2.93f)):0;
             if(pije)polknij=Przejscie(czas,1.83f,1.98f)*(1-Przejscie(czas,2.06f,2.36f));
+            if(kawalek)
+            {
+                float widoczny=Przejscie(t,.86f,.98f)*(1-Przejscie(t,1.57f,1.8f));
+                kawalek.gameObject.SetActive(jem && widoczny>.001f);
+                kawalek.localScale=Vector3.one*widoczny;
+            }
             if(twarz)twarz.Kęs(.48f*otworz+zucie*(.106f+.071f*Mathf.Cos(31*t))+.098f*picie);
             if(jem && ksztalty>0)
             {
@@ -184,6 +197,20 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
                 Ustaw(bark,lokiec,nad,docelowy,bok*.66f-gora);
                 nad.rotation=obrotDloni;
                 widelec.SetPositionAndRotation(Vector3.Lerp(start,dlon.Srodek(.005f),Przejscie(chwyt,.75f,1)),obrot);
+            }
+            else if(zestaw && !podano)
+            {
+                widelec.SetPositionAndRotation(zestaw.TransformPoint(new Vector3(.146f,.019f,-.060f)),zestaw.rotation);
+                if(przejecie>0)
+                {
+                    var nad=dlon.nadgarstek;
+                    var orient=Quaternion.FromToRotation(dlon.srodkowy.position-nad.position,przod-gora*.27f)*nad.rotation;
+                    var brzeg=zestaw.TransformPoint(new Vector3(-.018f,.029f,-.119f));
+                    var cel=brzeg-(orient*Quaternion.Inverse(nad.rotation))*(dlon.Srodek(.005f)-nad.position);
+                    var poza=Quaternion.Slerp(nad.rotation,orient,przejecie);
+                    Ustaw(bark,lokiec,nad,Vector3.Lerp(nad.position,cel,przejecie)+gora*(K*.36f*przejecie*(1-przejecie)),bok*.66f-gora);
+                    nad.rotation=poza;
+                }
             }
             else {widelec.localPosition=odlozona;widelec.localRotation=kierunek;}
             if(kubek)
@@ -291,6 +318,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             if(!g.Usiadz(gracz.visual,miejsca[k].transform,sztucce[k]))return;
             brax=g;numer=k;aktywny=this;menu=true;
         }
+        if(wDrodze!=null)wDrodze.przejecie=obsluga.Przejecie;
         if(wDrodze!=null && obsluga.Podano)
         {
             wDrodze.podano=true;wDrodze=null;

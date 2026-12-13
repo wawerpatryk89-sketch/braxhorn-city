@@ -86,6 +86,7 @@ public static class BraxObozKuchnia
         var ob=root.gameObject.AddComponent<BraxObozObsluga>();
         ob.sala=room;ob.model=pod.transform;ob.stol=meal;
         ob.grzbiet=T("Spine");ob.glowa=T("Head");
+        ob.miednica=T("Pelvis");ob.uda=Para("Thigh");ob.kolana=Para("Calf");ob.stopy=Para("Foot");
         ob.bark=Para("UpperArm");ob.lokiec=Para("Forearm");ob.dlon=Para("Hand");ob.palec=Para("Finger2");
         float scale=Mathf.Abs(pod.transform.localScale.x);
         ob.postoj=Ruch("f_idle_neutral_01",out _,scale);

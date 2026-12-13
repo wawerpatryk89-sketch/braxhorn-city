@@ -99,7 +99,7 @@ public sealed partial class BraxObozWyposazenie : BraxObozProfilSprzetu
     }
     Mesh Widelec()
     {
-        Shaft(0,-F*.065f,F*.131f,.0065f);
+        Shaft(0,-F*.055f,F*.131f,.0065f);
         Shaft(0,F*.133f-R*.014f,F*.133f+R*.014f,.0042f);
         for(int i=-3;i<=3;i+=2)
             Shaft(0,F*.133f+R*i*.0042f,F*.18f+R*i*.0042f-U*.003f,.0018f,9);
@@ -127,12 +127,21 @@ public sealed partial class BraxObozWyposazenie : BraxObozProfilSprzetu
             model.transform.localScale*=miara;
             return new BraxObozPosilek.Produkt{model=ob,nazwa=tytul,opis=opis,miniatura=foto,wysokosc=poziom};
         }
+        var odcienie=new[]{new Color(.48f,.23f,.11f),new Color(.96f,.51f,.27f),new Color(.83f,.48f,.19f),
+            new Color(.79f,.42f,.12f),new Color(.91f,.52f,.16f)};
         meal.dania=new[]{
             Pozycja("stek","Stek z grilla","Szparagi, ziemniaki i masło ziołowe",.216f,.033f),
             Pozycja("losos","Łosoś z ryżem","Brokuły i cytryna",.216f,.04f),
             Pozycja("kurczak","Pieczony kurczak","Frytki i surówka",.216f,.032f),
             Pozycja("schabowy","Kotlet panierowany","Ziemniaki z koperkiem i buraczki",.216f,.044f),
             Pozycja("spaghetti","Spaghetti bolognese","Sos mięsny, ser i bazylia",.216f,.079f)};
+        for(int i=0;i<meal.dania.Length;i++)
+        {
+            var kes=new BraxObozWyposazenie();
+            kes.Turn(0,Vector3.zero,U,9,0,-.010f,.012f,-.009f,.016f,-.002f,.014f,.006f,.009f,.010f,0,.011f);
+            meal.dania[i].kes=Mount(templates,Vector3.zero,"Kęs "+i,kes.Finish("Porcja na widelcu",1),
+                BraxObozMaterials.Plain("oboz-kes-"+i,odcienie[i],.21f));
+        }
         meal.napoje=new[]{
             Pozycja("woda","Woda gazowana","Z kostkami lodu",.106f,.106f),
             Pozycja("sok","Sok pomarańczowy","Na zimno",.14f,.14f),
@@ -151,12 +160,12 @@ public sealed partial class BraxObozWyposazenie : BraxObozProfilSprzetu
         for(int i=0;i<meal.miejsca.Length;i++)
         {
             var seat=meal.miejsca[i].transform;
-            // Table centre is 93 cm away. Stay on the near plank and clear
-            // the existing trays by at least 51 mm on either side.
+            // The right side of the tray has a clear 8 cm strip for the fork.
             Vector3 spot=U*.30f+F*.58f;
 
-            var handle=Mount(seat,spot+R*.227f-F*.064f+U*.008f,"Widelec",spoon,stainless);
-            handle.localRotation=Quaternion.Euler(0,31f,0);
+            var handle=Mount(seat,spot+R*.146f-F*.060f+U*.019f,"Widelec",spoon,stainless);
+            handle.localRotation=Quaternion.identity;
+            handle.gameObject.SetActive(false);
             meal.sztucce[i]=handle;
         }
         Wnetrze(room,0);
