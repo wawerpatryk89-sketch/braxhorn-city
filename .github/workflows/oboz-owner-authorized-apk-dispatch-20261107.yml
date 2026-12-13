@@ -24,7 +24,7 @@ jobs:
       - name: Verify source and explicitly requested repaired APK
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: 04e57de87b762054863a331e0b5f840e113ecb10
+          SOURCE_SHA: 06d573d9b710a5233a368f2c5872393ab6207a14
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD^)" = "$SOURCE_SHA"
