@@ -1,0 +1,180 @@
+diff --git a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs b/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs
+--- a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs
++++ b/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs
+@@ -575,1 +575,60 @@
+-    static void Wczytaj(Transform cityRoot, string plikBin, Vector2 zero, string nazwaKorzenia, string przedrostek, string katalogSiatek)
++    // Stan wyłącznie przejściowy: serializator BPS1 zachowuje referencje
++    // sceny i materiałów, bez ponownego tworzenia siatek ani zmiany wyglądu.
++    sealed class EtapBydgoszczy
++    {
++        public Transform root;
++        public string sciezka, przedrostek, katalogSiatek;
++        public Vector2 zero;
++        public Dictionary<string, Material> maty;
++        public HashSet<Material> napisy;
++        public int siatek, trojkatow, kolizji, bledowZapisu;
++    }
++    static EtapBydgoszczy etapOsiedla, etapRynku;
++
++    static EtapBydgoszczy SprawdzEtap(EtapBydgoszczy etap, Transform cityRoot)
++    {
++        if (etap == null || !etap.root || etap.root.parent != cityRoot ||
++            etap.maty == null || etap.napisy == null || !File.Exists(etap.sciezka) ||
++            etap.siatek <= 0 || etap.bledowZapisu != 0)
++            throw new InvalidOperationException("BRAX_R1_BDG brak kompletnego etapu geometrii — nie wolno oznaczać jako ukończonego");
++        return etap;
++    }
++
++    public static void OsiedleGeometria(Transform cityRoot)
++    {
++        okna.Clear(); rzeka = null; rzekaProba = false;
++        Folder(Out); Folder(Out + "/Rynek");
++        PasPoludniowy(cityRoot);
++        etapOsiedla = SprawdzEtap(WczytajGeometrie(cityRoot, Plik, PunktZerowy,
++            "BYDGOSZCZ osiedle Skłodowskiej-Curie", "osiedle", Out), cityRoot);
++    }
++
++    public static void OsiedleWyposazenie(Transform cityRoot)
++    {
++        WykonczEtap(SprawdzEtap(etapOsiedla, cityRoot));
++        etapOsiedla = null;
++    }
++
++    public static void RynekGeometria(Transform cityRoot)
++    {
++        Folder(Out); Folder(Out + "/Rynek");
++        etapRynku = SprawdzEtap(WczytajGeometrie(cityRoot, PlikRynku, PunktZerowyRynku,
++            "BYDGOSZCZ Stary Rynek (Mostowa, Focha, Brda)", "rynek", Out + "/Rynek"), cityRoot);
++    }
++
++    public static void RynekWyposazenie(Transform cityRoot)
++    {
++        WykonczEtap(SprawdzEtap(etapRynku, cityRoot));
++        etapRynku = null;
++        Bezpiecznie("tramwaj T2 Starego Rynku", () => BraxRynekTramwajT2.Buduj(cityRoot));
++        Bezpiecznie("tor i najazdy T2", () => BraxTramR1.TorT2(cityRoot));
++        Bezpiecznie("tramwaj T-R1 przez osiedle", () => BraxTramR1.Buduj(cityRoot));
++    }
++
++    static void Wczytaj(Transform cityRoot, string plikBin, Vector2 zero, string nazwaKorzenia, string przedrostek, string katalogSiatek)
++    {
++        var etap = WczytajGeometrie(cityRoot, plikBin, zero, nazwaKorzenia, przedrostek, katalogSiatek);
++        if (etap != null) WykonczEtap(etap);
++    }
++
++    static EtapBydgoszczy WczytajGeometrie(Transform cityRoot, string plikBin, Vector2 zero, string nazwaKorzenia, string przedrostek, string katalogSiatek)
+@@ -578,1 +637,1 @@
+-        if (sciezka == null) { BraxRegion.Note("Bydgoszcz: brak pliku " + plikBin + " — " + przedrostek + " pominięte"); return; }
++        if (sciezka == null) { BraxRegion.Note("Bydgoszcz: brak pliku " + plikBin + " — " + przedrostek + " pominięte"); return null; }
+@@ -625,1 +684,1 @@
+-                if (Encoding.ASCII.GetString(daneBYD.ReadBytes(4)) != "BYD2") { BraxRegion.Note("Bydgoszcz: inny format pliku " + plikBin + " — pominięty"); return; }
++                if (Encoding.ASCII.GetString(daneBYD.ReadBytes(4)) != "BYD2") { BraxRegion.Note("Bydgoszcz: inny format pliku " + plikBin + " — pominięty"); return null; }
+@@ -733,1 +792,14 @@
+-        string punkty = Obok(sciezka, przedrostek, "punkty.json");
++        // Nie przechowuj buforów BYD2 ani listy doZapisu między procesami.
++        return new EtapBydgoszczy { root = root, sciezka = sciezka, zero = zero,
++            przedrostek = przedrostek, katalogSiatek = katalogSiatek, maty = maty, napisy = napisy,
++            siatek = siatek, trojkatow = trojkatow, kolizji = kolizji, bledowZapisu = bledowZapisu };
++    }
++
++    static void WykonczEtap(EtapBydgoszczy etap)
++    {
++        var root = etap.root; var sciezka = etap.sciezka; var zero = etap.zero;
++        var przedrostek = etap.przedrostek; var katalogSiatek = etap.katalogSiatek;
++        var maty = etap.maty; var napisy = etap.napisy;
++        int siatek = etap.siatek, trojkatow = etap.trojkatow, kolizji = etap.kolizji, bledowZapisu = etap.bledowZapisu;
++        Vector3 Swiat(float x, float y, float z) => new Vector3(zero.x + x * K, y * K, zero.y + z * K);
++        string punkty = Obok(sciezka, przedrostek, "punkty.json");
+diff --git a/unity-city/Assets/Editor/Claude/Region/BraxRegion.cs b/unity-city/Assets/Editor/Claude/Region/BraxRegion.cs
+--- a/unity-city/Assets/Editor/Claude/Region/BraxRegion.cs
++++ b/unity-city/Assets/Editor/Claude/Region/BraxRegion.cs
+@@ -94,2 +94,20 @@
+-            Step("Bydgoszcz: osiedle, market i stadion", () => BraxBydgoszcz.Apply(root), true);
+-            Step("Bydgoszcz: Stary Rynek i tramwaj", () => BraxBydgoszcz.Rynek(root), true);
++            // Zachowaj nazwy końcowych kroków dla zapisów wykonanych przed podziałem.
++            // Nowy zapis #6 kończy samą geometrię; wyposażenie rusza na świeżej maszynie.
++            if (BraxPostep.Aktywny)
++            {
++                if (!BraxPostep.Pomin("Bydgoszcz: osiedle, market i stadion"))
++                {
++                    Step("Bydgoszcz: osiedle — siatki i materiały", () => BraxBydgoszcz.OsiedleGeometria(root), true, true);
++                    Step("Bydgoszcz: osiedle, market i stadion", () => BraxBydgoszcz.OsiedleWyposazenie(root), true, true);
++                }
++                if (!BraxPostep.Pomin("Bydgoszcz: Stary Rynek i tramwaj"))
++                {
++                    Step("Bydgoszcz: Stary Rynek — siatki i materiały", () => BraxBydgoszcz.RynekGeometria(root), true, true);
++                    Step("Bydgoszcz: Stary Rynek i tramwaj", () => BraxBydgoszcz.RynekWyposazenie(root), true, true);
++                }
++            }
++            else
++            {
++                Step("Bydgoszcz: osiedle, market i stadion", () => BraxBydgoszcz.Apply(root), true);
++                Step("Bydgoszcz: Stary Rynek i tramwaj", () => BraxBydgoszcz.Rynek(root), true);
++            }
+@@ -240,1 +258,1 @@
+-    static void Step(string name, Action action, bool koniecEtapu = false)
++    static void Step(string name, Action action, bool koniecEtapu = false, bool wymagany = false)
+@@ -252,1 +270,2 @@
+-            Debug.LogError("BRAXHORN_CLAUDE_REGION " + name + ": " + e);
++            Debug.LogError("BRAXHORN_CLAUDE_REGION " + name + ": " + e);
++            if (wymagany) throw; // Nie zaliczaj niekompletnego podetapu Bydgoszczy.
+diff --git a/unity-city/Assets/Editor/Claude/BraxPostep.cs b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+--- a/unity-city/Assets/Editor/Claude/BraxPostep.cs
++++ b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+@@ -133,2 +133,4 @@
+-        double wolne = WolneGB(), doTerminu = BraxRejonBuildu.MinutDoTerminu();
+-        bool ciezki = Ciezkie.Any(c => krok.IndexOf(c, StringComparison.Ordinal) >= 0);
++        bool ciezki = Ciezkie.Any(c => krok.IndexOf(c, StringComparison.Ordinal) >= 0);
++        if (ciezki && Wznowienie && wczytany != null && stan.kroki.Count == wczytany.kroki.Count)
++            OczyscPamiec("przed ciężkim krokiem " + krok);
++        double wolne = WolneGB(), doTerminu = BraxRejonBuildu.MinutDoTerminu();
+@@ -194,1 +196,14 @@
+-    public static bool Zapisz(string dlaczego)
++    static void FazaZapisu(string faza) => Debug.Log("BRAXHORN_POSTEP_SAVE_PHASE " + faza + " " + Pamiec());
++
++    // Unity 6: true zachowuje aktywa wskazywane przez scenę, skrypty i pola statyczne.
++    // Wywołanie na granicy kroków, gdy lokalne bufory generatora zostały już zwolnione.
++    static void OczyscPamiec(string faza)
++    {
++        FazaZapisu("cleanup.begin " + faza);
++        GC.Collect();
++        EditorUtility.UnloadUnusedAssetsImmediate(true);
++        GC.Collect();
++        FazaZapisu("cleanup.done " + faza);
++    }
++
++    public static bool Zapisz(string dlaczego)
+@@ -205,4 +220,13 @@
+-            var migawka = BraxPostepStatyczne.Przygotuj();                 // przed zapisem sceny (obiekty z pamięci → pliki)
+-            int siatki = UtrwalSiatki(scene, "postep" + nr.ToString("D3", CultureInfo.InvariantCulture) + "_");
+-            int tekstury = UtrwalTeksturyMaterialow(scene, "postep" + nr.ToString("D3", CultureInfo.InvariantCulture) + "_");
+-            AssetDatabase.SaveAssets();
++            OczyscPamiec("zapis " + nr + " " + dlaczego);
++            FazaZapisu("static.begin " + nr);
++            var migawka = BraxPostepStatyczne.Przygotuj();                 // przed zapisem sceny (obiekty z pamięci → pliki)
++            FazaZapisu("static.done " + nr);
++            GC.Collect();
++            FazaZapisu("meshes.begin " + nr);
++            int siatki = UtrwalSiatki(scene, "postep" + nr.ToString("D3", CultureInfo.InvariantCulture) + "_");
++            FazaZapisu("textures.begin " + nr);
++            int tekstury = UtrwalTeksturyMaterialow(scene, "postep" + nr.ToString("D3", CultureInfo.InvariantCulture) + "_");
++            FazaZapisu("assets.begin " + nr);
++            AssetDatabase.SaveAssets();
++            GC.Collect();
++            FazaZapisu("assets.done " + nr);
+@@ -211,3 +235,7 @@
+-            if (!EditorSceneManager.SaveScene(scene, sciezka, true)) throw new Exception("zapis kopii sceny " + sciezka + " nieudany");
+-            AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
+-            int pola = BraxPostepStatyczne.Zapisz(migawka, kat + "/statyczne.bin", scene);
++            FazaZapisu("scene.begin " + nr);
++            if (!EditorSceneManager.SaveScene(scene, sciezka, true)) throw new Exception("zapis kopii sceny " + sciezka + " nieudany");
++            FazaZapisu("scene.done " + nr);
++            AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
++            FazaZapisu("scene.imported " + nr);
++            int pola = BraxPostepStatyczne.Zapisz(migawka, kat + "/statyczne.bin", scene);
++            FazaZapisu("static.write.done " + nr);
+@@ -232,1 +260,3 @@
+-            bool mig = Migawka(nr);
++            FazaZapisu("snapshot.begin " + nr);
++            bool mig = Migawka(nr);
++            FazaZapisu("snapshot.done " + nr);

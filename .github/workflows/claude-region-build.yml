@@ -944,8 +944,22 @@ jobs:
         # /swapfile (2 GB) już istnieje na runnerze GitHuba („Text file busy”), więc osobny plik.
         # 12.11 (bolid 43141049997: exit 137 przy 15 GB RAM + 14 GB swap, pełny import Library po zmianie manifestu):
         # 28 GB pliku wymiany (na dysku jest ~108 GB wolne po sprzątaniu), awaryjnie 12 GB jak dotąd.
-        sudo fallocate -l 28G /swapfile-unity || { sudo rm -f /swapfile-unity; sudo fallocate -l 12G /swapfile-unity; } || true
-        [ -f /swapfile-unity ] && sudo chmod 600 /swapfile-unity && sudo mkswap /swapfile-unity && sudo swapon /swapfile-unity || echo 'brak miejsca na swap'
+        if [ "${{ steps.rejon.outputs.rejon }}" = miasto ]; then
+          # #209: skok swap 12.6 -> 21.5 GB podczas zapisu Bydgoszczy.
+          # Rezerwa dysku obejmuje obraz Unity, przyrost Library i migawkę.
+          available=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
+          swap_gib=$(( available - 24 ))
+          if [ "$swap_gib" -gt 40 ]; then swap_gib=40; fi
+          if [ "$swap_gib" -lt 28 ]; then echo '::error::Za mało dysku na bezpieczne wznowienie R1 (28 GiB swap + 24 GiB rezerwy)'; exit 1; fi
+          sudo fallocate -l "${swap_gib}G" /swapfile-unity
+          sudo chmod 600 /swapfile-unity
+          sudo mkswap /swapfile-unity
+          sudo swapon /swapfile-unity
+          echo "BRAX_R1_CHECKPOINT_MEMORY swap_gib=$swap_gib reserve_gib=24"
+        else
+          sudo fallocate -l 28G /swapfile-unity || { sudo rm -f /swapfile-unity; sudo fallocate -l 12G /swapfile-unity; } || true
+          [ -f /swapfile-unity ] && sudo chmod 600 /swapfile-unity && sudo mkswap /swapfile-unity && sudo swapon /swapfile-unity || echo 'brak miejsca na swap'
+        fi
         free -g
         df -h / | tail -1
         # 10.12 (bolid 48451123164: „The runner has received a shutdown signal” po 3 h — padła maszyna, nie tylko Unity):
@@ -1086,6 +1100,27 @@ jobs:
         cel=unity-city/Assets/Editor/Claude/BraxGradleBezLintu.cs
         if [ -f "$cel" ]; then echo "BRAXHORN_GRADLE poprawka już w Assets"; else cp unity-tools/claude/gradle/BraxGradleBezLintu.cs "$cel"; echo "BRAXHORN_GRADLE poprawka skopiowana: $cel"; fi
         grep -q "checkReleaseBuilds false" "$cel"
+    # #209: nie unieważniaj klucza 22 gotowych kroków. Nakładka dotyczy
+    # wyłącznie niezrobionych etapów i zapisu, po normalnej walidacji checkpointu.
+    - name: R1 — podział Bydgoszczy i pomiary pamięci zapisu (po kluczu świata)
+      if: steps.rejon.outputs.rejon == 'miasto' && github.ref == 'refs/heads/claude/miasto-opus-20261031'
+      env:
+        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+        WZNOW: ${{ inputs.wznow }}
+        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
+      run: |
+        set -euo pipefail
+        if [ "$WZNOW" = '5:22' ] && [ "$SOURCE_RUN" = '49162567096' ]; then
+          test "$WORLD_KEY" = 'braxhorn-rejon-v1-miasto-android-ea624afa254dba4b920cc008c245679139335afd'
+          python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW"
+        fi
+        test "$(git hash-object 'unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs')" = 'e092fb8a5be55a92f5b57ed47940a0524154394d'
+        test "$(git hash-object 'unity-city/Assets/Editor/Claude/Region/BraxRegion.cs')" = 'e933035f51596d951fe062784774d2a61b927700'
+        test "$(git hash-object 'unity-city/Assets/Editor/Claude/BraxPostep.cs')" = 'fc4ee99de0f71fbcf915b91347af4745b3aa38f1'
+        git apply --unidiff-zero --check unity-tools/updates/r1-checkpoint-209.patch
+        git apply --unidiff-zero unity-tools/updates/r1-checkpoint-209.patch
+        python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor/Claude
+        echo 'BRAX_R1_CHECKPOINT_MEMORY overlay=applied original_source_verified=true'
     - name: Kompilacja aplikacji Android (APK) z tej samej sceny
       id: unity_android
       # 12.11 (bolid 43195552389: start bez pamięci, 5 h 40 min, ucięty limitem zadania 20 s po starcie Gradle — kroki zapisu
@@ -1111,7 +1146,7 @@ jobs:
         # 12.11 (bolid 43165930897): domyślnie game-ci daje kontenerowi --memory=95 % RAM (15183m), a Docker bez --memory-swap
         # pozwala wtedy na RAM + tyle samo swapu = ~30 GB — Unity zabity (137) przy 14,7 GB RAM + 15,5 GB swap, choć na hoście
         # było 30 GB pliku wymiany. 22g → limit kontenera ~44 GB (RAM 16 GB + swap hosta 30 GB).
-        dockerMemoryLimit: 22g
+        dockerMemoryLimit: ${{ steps.rejon.outputs.rejon == 'miasto' && '30g' || '22g' }}
     - name: Zatrzymaj kontener Unity po przerwanej kompilacji (zeby nie pisal do Library w czasie zapisu pamieci)
       if: ${{ always() && steps.unity_android.outcome != 'success' }}
       run: |
