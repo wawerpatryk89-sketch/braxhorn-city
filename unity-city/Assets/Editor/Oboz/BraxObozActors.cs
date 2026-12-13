@@ -97,6 +97,27 @@ public static class BraxObozActors
             var nyxa = nyxaGo.AddComponent<BraxObozNyxa>();
             nyxa.postac = nyxaDef; nyxa.poza = pozaNyxy; nyxa.ramka = ramkaNyxy; nyxa.gracz = player; nyxa.walka = walka; nyxa.dom = turniej;
             walka.nyxa = nyxa;
+            var liga=info.gameObject.AddComponent<BraxObozLiga>();
+            liga.walka=walka;walka.liga=liga;
+            var ids=BraxLigaTabela.Id;
+            liga.dane=new FighterDefinition[ids.Length];
+            liga.modele=new FighterPosePlayer[ids.Length];
+            for(int i=0;i<ids.Length;i++)
+            {
+                var def=ObozArenaImport.Definicja(ids[i]);
+                if(!def||!def.complete||!def.prefab||new[]{"CAMP_REST","CAMP_GUARD","CAMP_RUN","CAMP_WALK"}.Any(clip=>!def.FindAction(clip)?.clip))
+                    throw new InvalidOperationException("Liga · niepełna postać "+ids[i]);
+                liga.dane[i]=def;
+                // No extra player, camera, colliders or input listeners for the reserve.
+                var parent=new GameObject("LIGA · "+def.displayName).transform;
+                parent.SetParent(info.transform,false);parent.localScale=Vector3.one*K;
+                var go=(GameObject)PrefabUtility.InstantiatePrefab(def.prefab,parent);
+                go.transform.localPosition=Vector3.zero;go.transform.localRotation=Quaternion.identity;go.transform.localScale=Vector3.one;
+                Materialy(go,ids[i]);
+                liga.modele[i]=go.GetComponent<FighterPosePlayer>();
+                if(!liga.modele[i])throw new InvalidOperationException("Liga · brak szkieletu "+ids[i]);
+                parent.gameObject.SetActive(false);
+            }
             foreach(var posilek in info.GetComponentsInChildren<BraxObozPosilek>(true))posilek.nyxa=nyxa;
             // 1.12 wieczór: sceny placu zadań — Nyxa trzyma łapy Braxowi, Brax wspina się po linie (BraxObozNowe.Sceny).
             foreach (var t in info.GetComponentsInChildren<BraxObozTarcze>(true)) { t.nyxa = nyxa; t.brax = zawodnik; t.gracz = player; }
@@ -115,6 +136,8 @@ public static class BraxObozActors
             // ---------------- TRENER (właściciel 2.12.2026) — dodatek: brak paczki albo błąd budowy nie zatrzymuje obozu ----------------
             try { BraxObozTrenerBudowa.Postaw(info, player, walka, K); }
             catch (Exception e) { BraxBuildQuality.Warn("OBOZ_TRENER_POMINIETY " + e.Message); }
+            Ochrona(info.transform,"ochrona_56f0f236",-1);
+            Ochrona(info.transform,"ochrona_1c96d333",1);
             BraxObozGlosyBudowa.Podepnij(info.gameObject);   // głosy kwestii (2.12.2026) — brak nagrań = napisy i ruch ust
 
             info.gameObject.AddComponent<BraxObozFootprintTrail>().Configure(player, Array.Empty<BraxObozNpc>());
@@ -141,10 +164,60 @@ public static class BraxObozActors
             var report = BraxObozValidation.Check(info);
             Directory.CreateDirectory(BraxObozCharacters.Generated);
             File.WriteAllText(BraxObozCharacters.Generated + "/review-assembly.json", JsonUtility.ToJson(report, true));
-            Debug.Log("BRAXHORN_OBOZ zapisano scenę: BRAX (gracz) + NYXA z Areny, " + miejsca.Count + " miejsc walki, turniej: " + turniej.nazwa + ". Telefon i wygląd NIEZWERYFIKOWANE.");
+            Debug.Log("BRAXHORN_OBOZ zapisano scenę: Liga ("+liga.dane.Length+" zawodników), " + miejsca.Count + " miejsc walki, turniej: " + turniej.nazwa + ". Telefon i wygląd NIEZWERYFIKOWANE.");
         }
         finally { EditorSceneManager.CloseScene(scene, true); if (previous.IsValid()) SceneManager.SetActiveScene(previous); }
         AssetDatabase.SaveAssets();
+    }
+
+    static void Ochrona(Transform parent,string id,int strona)
+    {
+        const string src="Assets/Source/Prywatne/Oboz/";
+        string folder=src+"characters/"+id+"/",idle=src+"animations/"+id+"/Idle.fbx";
+        if(!File.Exists(idle))idle=src+"animations/trener/TrainerCamp_Idle_fb2ab37c561a.fbx";
+        if(!File.Exists(folder+"model.fbx")||!File.Exists(idle))
+        {
+            BraxBuildQuality.Warn("OBOZ_OCHRONA brak źródeł "+id);
+            return;
+        }
+        GameObject guard=null,root=null;
+        try
+        {
+            const float wzrost=1.88f;
+            var spec=new BraxObozCharacters.CharacterSpec{
+                id=id,name="Ochrona · "+id,role="ochrona",realHeight=wzrost,
+                modelPath=folder+"model.fbx",colorPath=folder+"basecolor.png",normalPath=folder+"normal.png",
+                metallicPath=folder+"metallic.png",roughnessPath=folder+"roughness.png",
+                glovesVerified=true,sourceIssues=Array.Empty<string>(),
+                clips=new[]{new BraxObozCharacters.ClipSpec{name="Idle",path=idle,loop=true,inPlace=true}}
+            };
+            Physics.SyncTransforms();
+            foreach(float z in new[]{-122.4f,-121.2f,-120f})
+            {
+                var p=new Vector3(strona*5.05f,0,z)*K;
+                if(!Physics.Raycast(p+Vector3.up*3.2f*K,Vector3.down,out var hit,7f*K,~(1<<8),QueryTriggerInteraction.Ignore)
+                    ||hit.normal.y<.9f||Mathf.Abs(hit.point.y)>.45f*K)continue;
+                p.y=hit.point.y+.004f*K;
+                if(Physics.CheckCapsule(p+Vector3.up*.45f*K,p+Vector3.up*(wzrost-.36f)*K,.36f*K,~(1<<8),QueryTriggerInteraction.Ignore))continue;
+                guard=BraxObozCharacters.CreateCached(spec,K,false,new[]{"Idle"});
+                var anim=guard.GetComponent<Animation>();
+                if(!anim||!anim.clip)throw new InvalidOperationException("brak Idle");
+                anim.playAutomatically=true;anim.cullingType=AnimationCullingType.BasedOnRenderers;
+                root=new GameObject("OCHRONA · "+id);root.layer=8;root.transform.SetParent(parent,false);
+                root.transform.SetPositionAndRotation(p,Quaternion.LookRotation(new Vector3(-.6f*strona,0,-1f)));
+                guard.transform.SetParent(root.transform,false);
+                var col=root.AddComponent<CapsuleCollider>();
+                col.height=wzrost*K;col.radius=.36f*K;col.center=Vector3.up*(col.height*.5f);
+                return;
+            }
+            BraxBuildQuality.Warn("OBOZ_OCHRONA brak miejsca przy bramie "+id);
+        }
+        catch(Exception e)
+        {
+            if(guard)UnityEngine.Object.DestroyImmediate(guard);
+            if(root)UnityEngine.Object.DestroyImmediate(root);
+            BraxBuildQuality.Warn("OBOZ_OCHRONA pominięto "+id+" "+e.Message);
+        }
     }
 
     static bool ExistsNamed(Transform root, string czesc) => root.GetComponentsInChildren<Transform>(true).Any(t => t.name == "OBÓZ NOWE · " + czesc);
@@ -161,6 +234,12 @@ public static class BraxObozActors
         rig.transform.localPosition = Vector3.zero; rig.transform.localRotation = Quaternion.identity; rig.transform.localScale = Vector3.one;
         poza = rig.GetComponent<FighterPosePlayer>();
         if (!poza) throw new InvalidOperationException(nazwa + ": prefab Areny bez FighterPosePlayer");
+        Materialy(rig,nazwa);
+        return Umiesc(root,rig,def,nazwa,wzrost,metry,out body);
+    }
+
+    static void Materialy(GameObject rig,string nazwa)
+    {
         foreach (var r in rig.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
         // STANDARD WYGLĄDU POSTACI (ZASADY 6.1: połysk 0, metal 0, faktura ×1,3): shader Areny jest kopią 1:1 i czyta połysk
         // z mapy, więc w scenie obozu materiały Braxa i Nyxy dostają shader obozu z tymi samymi teksturami.
@@ -179,6 +258,9 @@ public static class BraxObozActors
         }
         if (!standard) BraxBuildQuality.Warn("OBOZ_POSTAC_STANDARD brak shadera „Braxhorn/Oboz Postac Areny” — " + nazwa + " z połyskiem z mapy");
         Debug.Log("BRAX_POSTAC obóz: " + nazwa + " — materiałów BEZ standardu: " + bezStandardu);
+    }
+    static GameObject Umiesc(GameObject root,GameObject rig,FighterDefinition def,string nazwa,float wzrost,Vector3 metry,out CharacterController body)
+    {
         // MIMIKA NA GEOMETRII (2.12.2026): usta z zębami i wnętrzem pyska, powieki — dane z unity-tools/oboz/twarz (eksport.py)
         BraxObozMimika.Zaloz(rig, def.id, nazwa);
         float height = wzrost * K;

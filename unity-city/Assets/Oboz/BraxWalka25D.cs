@@ -11,9 +11,9 @@ public static class BraxWalka25D
     public readonly struct Pair
     {
         public readonly string Actor, Other, Down;
-        public Pair(string actor, string other)
+        public Pair(string actor, string other,string down=null)
         {
-            Actor=actor; Other=other; Down=other+"_DOWN235";
+            Actor=actor; Other=other; Down=down??(other+"_DOWN235");
         }
     }
 
@@ -109,7 +109,91 @@ public static class BraxWalka25D
         new Pair("PAIR207_NYXA_Armbreak","PAIR207_NYXA_Armbreak_React"),
         new Pair("PAIR207_NYXA_ClimbCrush","PAIR207_NYXA_ClimbCrush_React")
     });
-    public static Style For(string id)=>id=="BRAX"?Brax:id=="NYXA"?Nyxa:null;
+    // Source-time contact peaks. Each rig resolves its own animations.
+    static readonly Style VEXA=new Style("VEXA","QUICK_BACK",new[]{
+            new Move("LIGHT_PUNCH",5,0.85f,S(1,0.65f)),
+            new Move("HEAVY_PUNCH",11,0.74f,S(0,0.417f)),
+            new Move("LIGHT_KICK",9,1.1f,S(3,0.675f)),
+            new Move("HEAVY_KICK",12,1.12f,S(2,0.992f)),
+            new Move("SPIN_KICK",8,0.86f,S(2,1.283f)),
+            new Move("FLYING_KICK",10,1.02f,S(2,0.433f))
+        },new Move("COMBO",4,.82f,S(0,0.566f),S(2,1.33f),S(2,2.029f),S(2,2.91f),S(1,3.443f)),new Pair[]{
+            new Pair("PAIR227_VEXA_RollFlip","PAIR227_VEXA_RollFlip_React","PAIR227_VEXA_RollFlip_React_DOWN235"),
+            new Pair("PAIR227_VEXA_SpinOver","PAIR227_VEXA_SpinOver_React","PAIR227_VEXA_SpinOver_React_DOWN235"),
+            new Pair("PAIR227_VEXA_TumbleLaunch","PAIR227_VEXA_TumbleLaunch_React","PAIR227_VEXA_TumbleLaunch_React_DOWN235"),
+        });
+    static readonly Style KROV=new Style("KROV","QUICK_BACK",new[]{
+            new Move("LIGHT_PUNCH",5,0.81f,S(0,0.433f),S(1,0.70f)),
+            new Move("HEAVY_PUNCH",11,0.83f,S(1,1.158f)),
+            new Move("LIGHT_KICK",9,1.06f,S(3,0.643f)),
+            new Move("HEAVY_KICK",12,0.98f,S(3,1.358f)),
+            new Move("ELBOW",8,0.61f,S(5,0.767f)),
+            new Move("UPPERCUT",10,0.76f,S(0,0.461f))
+        },new Move("COMBO",4,.82f,S(3,0.398f),S(5,0.962f),S(0,1.46f),S(0,2.057f),S(1,2.737f)),new Pair[]{
+            new Pair("PAIR236_KROV_BackLift","PAIR236_KROV_BackLift_React","PAIR236_KROV_BackLift_React_DOWN236"),
+            new Pair("PAIR236_KROV_BackThrow","PAIR236_KROV_BackThrow_React","PAIR236_KROV_BackThrow_React_DOWN236"),
+            new Pair("PAIR236_KROV_BackSlam","PAIR236_KROV_BackSlam_React","PAIR236_KROV_BackSlam_React_DOWN236"),
+        });
+    static readonly Style NINA=new Style("NINA","BACK_ROLL",new[]{
+            new Move("LIGHT_PUNCH",5,0.8f,S(0,0.567f)),
+            new Move("HEAVY_PUNCH",11,0.80f,S(0,3.95f)),
+            new Move("LIGHT_KICK",9,1.05f,S(3,0.533f)),
+            new Move("HEAVY_KICK",12,0.93f,S(3,0.7f)),
+            new Move("CRESCENT_KICK",8,0.72f,S(3,1.235f)),
+            new Move("SPIN_KICK",10,0.88f,S(2,1.283f))
+        },new Move("COMBO",4,.82f,S(3,0.32f),S(3,0.723f),S(2,1.564f),S(3,1.98f),S(2,2.89f)),new Pair[]{
+            new Pair("PAIR227_NINA_RollOver","PAIR227_NINA_RollOver_React","PAIR227_NINA_RollOver_React_DOWN235"),
+            new Pair("PAIR227_NINA_ClimbRoll","PAIR227_NINA_ClimbRoll_React","PAIR227_NINA_ClimbRoll_React_DOWN235"),
+            new Pair("PAIR227_NINA_RollToss","PAIR227_NINA_RollToss_React","PAIR227_NINA_RollToss_React_DOWN235"),
+        });
+    static readonly Style DANNY=new Style("DANNY","QUICK_BACK",new[]{
+            new Move("LIGHT_PUNCH",5,0.89f,S(0,0.46f)),
+            new Move("HEAVY_PUNCH",11,0.84f,S(1,0.383f)),
+            new Move("LIGHT_KICK",9,1.1f,S(3,0.6f)),
+            new Move("HEAVY_KICK",12,1.1f,S(2,1.406f)),
+            new Move("HOOK",8,0.66f,S(0,0.867f)),
+            new Move("SIDE_KICK",10,1.12f,S(3,0.667f))
+        },new Move("COMBO",4,.82f,S(3,0.366f),S(3,0.92f),S(1,1.811f),S(0,2.426f),S(0,3.058f)),new Pair[]{
+            new Pair("PAIR227_DANNY_KneeKick","PAIR227_DANNY_KneeKick_React","PAIR227_DANNY_KneeKick_React_DOWN235"),
+            new Pair("PAIR227_DANNY_GroundSlaps","PAIR227_DANNY_GroundSlaps_React","PAIR227_DANNY_GroundSlaps_React_DOWN235"),
+            new Pair("PAIR227_DANNY_FaceSlam","PAIR227_DANNY_FaceSlam_React","PAIR227_DANNY_FaceSlam_React_DOWN235"),
+        });
+    static readonly Style BEAR=new Style("BEAR","QUICK_BACK",new[]{
+            new Move("LIGHT_PUNCH",5,0.88f,S(0,0.233f),S(1,0.50f)),
+            new Move("HEAVY_PUNCH",11,0.71f,S(5,0.7f)),
+            new Move("LIGHT_KICK",9,1f,S(3,0.567f)),
+            new Move("HEAVY_KICK",12,0.62f,S(7,0.59f)),
+            new Move("SHOULDER",8,1.02f,S(0,0.28f)),
+            new Move("UPPERCUT",10,0.90f,S(1,0.4f))
+        },new Move("COMBO",4,.82f,S(3,0.415f),S(5,1.246f),S(0,2.076f),S(1,2.56f),S(1,2.97f)),new Pair[]{
+            new Pair("PAIR254_BEAR_BackClimb","PAIR254_BEAR_BackClimb_React","PAIR254_BEAR_BackClimb_React_DOWN"),
+            new Pair("PAIR254_BEAR_HipSweep","PAIR254_BEAR_HipSweep_React","PAIR254_BEAR_HipSweep_React_DOWN"),
+            new Pair("PAIR254_BEAR_KneeOver","PAIR254_BEAR_KneeOver_React","PAIR254_BEAR_KneeOver_React_DOWN"),
+        });
+    static readonly Style BOSS=new Style("BOSS","QUICK_BACK",new[]{
+            new Move("LIGHT_PUNCH",5,0.83f,S(1,0.833f)),
+            new Move("HEAVY_PUNCH",11,0.73f,S(1,1.028f),S(0,1.509f)),
+            new Move("LIGHT_KICK",9,1.1f,S(3,0.783f)),
+            new Move("HEAVY_KICK",12,0.72f,S(1,0.96f)),
+            new Move("CONTACT_PUSH",5,0.61f,S(0,0.117f)),
+            new Move("UPPERCUT",10,0.79f,S(1,0.977f))
+        },new Move("COMBO",4,.82f,S(0,0.547f),S(1,0.977f),S(1,1.94f)),new Pair[]{
+        });
+    public static Style For(string id)
+    {
+        switch(id)
+        {
+            case "BRAX":return Brax;
+            case "NYXA":return Nyxa;
+            case "VEXA": return VEXA;
+            case "KROV": return KROV;
+            case "NINA": return NINA;
+            case "DANNY": return DANNY;
+            case "BEAR": return BEAR;
+            case "BOSS": return BOSS;
+            default:return null;
+        }
+    }
 
     public sealed class Fighter
     {

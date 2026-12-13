@@ -90,9 +90,25 @@ public sealed class BraxPojedynek3D
             Player=new Fighter(For(data.id),hp,training); Data=data; Root=model.parent; Model=model;
             positions=new Vector3[nodes.Length]; scales=new Vector3[nodes.Length]; rotations=new Quaternion[nodes.Length];
         }
+        // Boss is a non-playable league opponent in v271. His original set
+        // has three hit reactions per region and no taunt or dedicated clinch.
+        string Key(string id)
+        {
+            if(Data.id=="NINA" && id=="BLOCK_LOW")return "BLOCK";
+            if(Data.id!="BOSS")return id;
+            if(id.StartsWith("HIT_NORMAL_",StringComparison.Ordinal))
+            {
+                string area=id.Contains("HEAD")?"HEAD":"BODY";
+                int variant=id.EndsWith("_MIRROR",StringComparison.Ordinal)?2:id.Contains("BIG_")?3:1;
+                return "HIT_R"+variant+"_"+area;
+            }
+            if(id=="CLINCH_HOLD")return "BLOCK";
+            if(id=="AUTO_TAUNT"||id=="AUTO_ANGER"||id=="AUTO_JOY")return "IDLE";
+            return id;
+        }
         public bool Has(string id)
         {
-            var item=Data.FindAction(id);
+            var item=Data.FindAction(Key(id));
             return item!=null && item.clip && item.clip.length>0f;
         }
         public bool Prepare(Rig other)
@@ -127,7 +143,7 @@ public sealed class BraxPojedynek3D
             {
                 positions[i]=nodes[i].localPosition; rotations[i]=nodes[i].localRotation; scales[i]=nodes[i].localScale;
             }
-            Id=id; Clip=Data.FindAction(id).clip;
+            Id=id; Clip=Data.FindAction(Key(id)).clip;
             Timing=BraxAnimacjeWalki.For(Player.Style.Id,id,Clip.length);
             Time=Elapsed=Step=Yield=StillSeconds=0f; ContactLimb=-1; ExitStep=false;
             Blend=instant?1f:0f;
@@ -142,6 +158,20 @@ public sealed class BraxPojedynek3D
         {
             Clip.SampleAnimation(Model.gameObject,Time);
             Model.localRotation=ToForward*Model.localRotation;
+            // Recenter the lateral approaches in a few authored v271 takes.
+            // Only yaw changes. Sweeps, contact radii and damage remain physical.
+            if(Player.Attack!=null)
+            {
+                float yaw=0f;
+                if(Data.id=="BEAR")yaw=Id=="UPPERCUT"?-41f:Id=="HEAVY_KICK"?-29f:0f;
+                if(Data.id=="KROV")yaw=Id=="HEAVY_PUNCH"?-18f:Id=="ELBOW"?-23f:0f;
+                if(Data.id=="NINA"&&Id=="CRESCENT_KICK")yaw=11f;
+                if(yaw!=0f)
+                {
+                    float blend=Mathf.Clamp(Mathf.Min(Time,Clip.length-Time)*5f,0f,1f);
+                    Model.localRotation=Quaternion.Euler(0f,yaw*blend,0f)*Model.localRotation;
+                }
+            }
             Model.localPosition=ToForward*Model.localPosition+Vector3.up*Floor;
             if(ReverseDown&&(Player.Phase==State.Down||Player.Phase==State.Out))
                 RotatePose();
@@ -286,6 +316,7 @@ public sealed class BraxPojedynek3D
         var opponent=this[1-side];
         if(!this[side].Free||!opponent.Targetable||opponent.Phase==State.Evade||opponent.Phase==State.Strike)return false;
         if(Gap>.94f)return false;
+        if(index<0||index>=this[side].Style.Throws.Length)return false;
         pair=this[side].Style.Throws[index];
         trajectory=BraxTorChwytu.For(pair.Actor);
         if(trajectory==null)return false;
@@ -422,7 +453,11 @@ public sealed class BraxPojedynek3D
             int k=swing.Bone;
             var from=a.Previous[k]; var to=a.Points[k].position; var delta=to-from;
             if(k>=6 && a.Root.InverseTransformPoint(to).y<.70f)continue;
-            if(delta.sqrMagnitude<1e-10f||Vector3.Dot(delta,a.Root.forward)<-.0015f*scale)continue;
+            // Rasteira crosses the ankle sideways. On the second half of
+            // this arc the foot can already be travelling back towards the hip.
+            bool sweep=attack.Clip=="CRESCENT_KICK"&&k==3 &&
+                a.Root.InverseTransformPoint(to).z>.42f && Mathf.Abs(delta.x*a.Root.forward.z-delta.z*a.Root.forward.x)>.0005f*scale;
+            if(delta.sqrMagnitude<1e-10f||(!sweep&&Vector3.Dot(delta,a.Root.forward)<-.0015f*scale))continue;
             var zone=Contact(from,to,b,Radius(k),Arm(k));
             if(zone==Zone.None && (k==2||k==3) && a.Root.InverseTransformPoint(to).z>.32f)
             {

@@ -149,7 +149,7 @@ class FightWithNyxa(unittest.TestCase):
 class CampPlan(unittest.TestCase):
     def test_seven_days_and_tournament(self):
         p = load(OBOZ / "BraxObozPlan.cs")
-        self.assertIn("DniObozu = 7, DzienTurnieju = 7", p)
+        self.assertIn("DniObozu = 7, DzienTurnieju = 6", p)
         self.assertIn("public static bool DzienSparingu => !DzienTurniejowy && D.dzien % 2 == 0;", p)
         self.assertIn("ZdrowieNaTurniej => Mathf.Round(60f + 40f * Forma)", p)
         for t in ("MetryBiegu = 400f", "WorekTrafien = 30", "NyxaTrafien = 15", "Stanowisk = 2"):
@@ -157,7 +157,7 @@ class CampPlan(unittest.TestCase):
 
     def test_plan_is_fed_by_real_actions(self):
         self.assertIn("BraxObozPlan.Sen()", load(OBOZ / "BraxObozSen.cs"))
-        self.assertIn("BraxObozPlan.Stanowisko(wynik)", load(OBOZ / "BraxObozTrainingStation.cs"))
+        self.assertIn("BraxObozPlan.Stanowisko(wynik,dyscyplina)", load(OBOZ / "BraxObozTrainingStation.cs"))
         self.assertIn("BraxObozPlan.Worek(kop, zawodnik && zawodnik.Akcja == \"COMBO\")", load(OBOZ / "BraxObozPlanHud.cs"))
         self.assertIn("BraxSport.UpewnijHud()", load(OBOZ / "BraxObozPlanHud.cs"))
 

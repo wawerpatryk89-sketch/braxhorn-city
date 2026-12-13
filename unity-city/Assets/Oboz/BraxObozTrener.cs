@@ -113,9 +113,16 @@ public sealed class BraxObozTrener : MonoBehaviour
     bool zawodnicyByli;
     public static readonly float[] BokiZbiorki = { 1.7f, -1.7f, 2.4f, -2.4f, 3.1f, -3.1f };
 
+    int dzienZbiorki,obozZbiorki;
     void Zbiorka()
     {
         if (!gracz) return;
+        dzienZbiorki=BraxObozPlan.Dzien;obozZbiorki=BraxObozPlan.Oboz;
+        if(walka && walka.liga && walka.liga.Zbiorka(transform))
+        {
+            stanDo=Time.time+6f;
+            return;
+        }
         bool obok = nyxa && MiejsceObok(out var p) && nyxa.Postaw(p, gracz.transform.position);
         Debug.Log("BRAXHORN_OBOZ_TRENER zbiórka: Nyxa " + (!nyxa ? "brak" : obok ? (nyxa.transform.position - transform.position).magnitude.ToString("0.0") + " j. od trenera" : "BEZ WOLNEGO MIEJSCA OBOK TRENERA"));
     }
@@ -151,7 +158,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         if (BraxObozPrzyciski.Wczytuje) return false;
         if (brax && !brax.Gotowy) return false;
         if (nyxa && !nyxa.Gotowa && Time.timeSinceLevelLoad < BraxObozPrzyciski.NyxaMaksCzekania) return false;
-        if (!zawodnicyByli) { zawodnicyByli = true; stanDo = Mathf.Max(stanDo, Time.time + 1.5f); BraxPrzodemDoZbiorki(); }   // chwila na rozejrzenie się
+        if (!zawodnicyByli) { zawodnicyByli = true; Zbiorka(); stanDo = Mathf.Max(stanDo, Time.time + 1.5f); BraxPrzodemDoZbiorki(); }   // chwila na rozejrzenie się
         return true;
     }
 
@@ -221,6 +228,14 @@ public sealed class BraxObozTrener : MonoBehaviour
     void Update()
     {
         if (!gracz || !gracz.ready || BraxEkranStartowy.Czeka || !ZawodnicyGotowi()) return;
+        if((dzienZbiorki!=BraxObozPlan.Dzien||obozZbiorki!=BraxObozPlan.Oboz)&&!BraxObozWalka.Trwa)
+        {
+            sedzia=wrocDoDomu=false;kwestie.Clear();stanDo=0f;ostatnieWolanie=-60f;
+            StanTeraz=Stan.Czeka;transform.SetPositionAndRotation(domTrenera,domObrot);
+            if(nyxa){nyxa.Stoj();nyxa.dom=domTurniejowy;}
+            Zbiorka();BraxPrzodemDoZbiorki();
+        }
+        if(walka && walka.liga && walka.liga.ZbiorkaTrwa)return;
         if (pauza != gracz.Paused) { pauza = gracz.Paused; foreach (AnimationState s in klipy) s.speed = pauza ? 0f : 1f; }
         if (pauza) return;
         float dt = Mathf.Min(Time.deltaTime, .05f);
@@ -244,10 +259,10 @@ public sealed class BraxObozTrener : MonoBehaviour
             case Stan.Czeka:
                 Obroc(gracz.transform.position, dt);
                 if (zajety || Time.time < stanDo) break;
-                if (BraxObozPlan.DzienTurniejowy && !BraxObozPlan.TurniejRozegrany)
+                if (BraxObozPlan.DzienTurniejowy)
                 {
                     if (doGracza.magnitude <= zasiegRozmowy && Time.time - ostatnieWolanie > 20f)
-                    { ostatnieWolanie = Time.time; Powiedz("TRENER: " + Los(BraxObozKwestie.Turniej), 5f, "Point"); }
+                    { ostatnieWolanie = Time.time; Powiedz("TRENER: " + BraxObozPlan.NastepnaWalka, 5f, "Point"); }
                     break;
                 }
                 if (doGracza.magnitude <= zasiegRozmowy) Polecenie();
@@ -329,7 +344,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         int o = Ocena(ZadanieTeraz, bledy, ponaglenia, czas, celnosc, zwyciezca);
         string co = ZadanieTeraz == Zadanie.Worki ? trafienia + " TRAFIEŃ, " + kopniecia + " KOPNIĘĆ W " + Czas(czas)
             : ZadanieTeraz == Zadanie.Tarcze ? "CELNOŚĆ " + Mathf.RoundToInt(celnosc * 100f) + " %" + (ciosy > dobreCiosy ? ", POMYLONE CIOSY: " + (ciosy - dobreCiosy) : "")
-            : zwyciezca == 0 ? "WYGRAŁEŚ Z NYXĄ" : zwyciezca == 1 ? "NYXA BYŁA LEPSZA" : "REMIS";
+            : zwyciezca == 0 ? "WYGRYWASZ" : zwyciezca == 1 ? "WYGRYWA NYXA" : "REMIS";
         string uwagi = (bledy > 0 ? " · ZŁE STANOWISKO ×" + bledy : "") + (ponaglenia > 0 ? " · PONAGLANY ×" + ponaglenia : "");
         Powiedz("TRENER: OCENA " + o + "/6 · " + Nazwy[(int)ZadanieTeraz] + ": " + co + uwagi + " · " + Slowo(o) + " " +
                 Los(o >= 5 ? BraxObozKwestie.Pochwala : o >= 3 ? BraxObozKwestie.Srednio : BraxObozKwestie.Krytyka), 7f, o >= 5 ? "Wave2" : o >= 3 ? "Talk2" : "Shout");
@@ -429,10 +444,10 @@ public sealed class BraxObozTrener : MonoBehaviour
         {
             if (Time.time < kwestie[i].kiedy) continue;
             var k = kwestie[i]; kwestie.RemoveAt(i);
-            odpowiedz = k.tekst; odpowiedzDo = Time.time + k.sekundy + 1.2f;
+            odpowiedz = BraxObozPlan.Podpis(k.tekst); odpowiedzDo = Time.time + k.sekundy + 1.2f;
             int dwukropek = k.tekst.IndexOf(": ", System.StringComparison.Ordinal);
             string kto = dwukropek > 0 ? k.tekst.Substring(0, dwukropek) : "";
-            float nagranie = BraxObozGlosy.Mow(kto, dwukropek > 0 ? k.tekst.Substring(dwukropek + 2) : k.tekst, kto == "NYXA" ? glosNyxy : glosBraxa);
+            float nagranie = odpowiedz!=k.tekst ? 0f : BraxObozGlosy.Mow(kto, dwukropek > 0 ? k.tekst.Substring(dwukropek + 2) : k.tekst, kto == "NYXA" ? glosNyxy : glosBraxa);
             if (nagranie > 0f) odpowiedzDo = Mathf.Max(odpowiedzDo, Time.time + nagranie + .8f);
             if (k.twarz) k.twarz.Mow(nagranie > 0f ? nagranie : k.sekundy);
         }
@@ -448,7 +463,7 @@ public sealed class BraxObozTrener : MonoBehaviour
         transform.position = MiejsceSedziego(m);
         var naPare = m.transform.position - transform.position; naPare.y = 0f;
         if (naPare.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(naPare);
-        Powiedz("SĘDZIA: " + (r == BraxObozWalka.Rodzaj.Turniej ? "FINAŁ TURNIEJU! " : r == BraxObozWalka.Rodzaj.Sparing ? "SPARING! " : "TRENING! ") +
+        Powiedz("SĘDZIA: " + (r == BraxObozWalka.Rodzaj.Turniej ? "WALKA TURNIEJOWA! " : r == BraxObozWalka.Rodzaj.Sparing ? "SPARING! " : "TRENING! ") +
                 Los(BraxObozKwestie.SedziaStart), 3f, "Shout");
         sedziaNastepne = Time.time + 8f;
         Debug.Log("BRAXHORN_OBOZ_TRENER sędzia: " + m.nazwa + " · " + r);
@@ -504,6 +519,7 @@ public sealed class BraxObozTrener : MonoBehaviour
     }
     void Powiedz(string tekst, float sekundy, string klip)
     {
+        tekst=BraxObozPlan.Podpis(tekst);
         mowa = tekst; mowaDo = Time.time + sekundy;
         float nagranie = ostatniaKwestia != null && tekst.Contains(ostatniaKwestia) ? BraxObozGlosy.Mow("TRENER", ostatniaKwestia, glosTrenera) : 0f;
         ostatniaKwestia = null;

@@ -173,6 +173,7 @@ public sealed class BraxObozNyxa : MonoBehaviour, IBraxInterakcja
         if (!Gotowa || Przejeta || (gracz && gracz.Paused)) { Widoczna(true); return; }
         float dt = Mathf.Min(Time.deltaTime, .1f);
         if(jednorazowa==null)guardLeft=Mathf.Max(0f,guardLeft-dt);
+        if(walka&&walka.liga&&walka.liga.ZbiorkaTrwa){Graj(Rest,dt,false);return;}
         if (NaLapach) return; // Stanowisko ustawia korzeń i próbkuje pozę raz, przed IK.
         if (wDrodze) { Droga(dt); return; }
         if (cien) { Cien(dt); return; }

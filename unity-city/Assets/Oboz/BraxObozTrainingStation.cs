@@ -1,4 +1,5 @@
 using UnityEngine;
+using P = BraxLigaTabela.Proba;
 
 // Stanowiska sa dostepne bez opuszczania obozu i bez zmiany kontrolera postaci.
 // 1.12.2026 (właściciel 30.11, 23:18: „obóz nic nie daje”): trening to minigra (BraxMinigra), wynik daje statystyki
@@ -225,7 +226,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         if(program.ruch=="PRZECIAGANIE" && (!partnerka || !partnerka.isActiveAndEnabled ||
             !partnerka.Gotowa || partnerka.Przejeta || partnerka.NaLapach || !ruchPartnerki))
         {
-            BraxSport.Pokaz("NYXA NIE JEST GOTOWA DO PRZECIĄGANIA LINY",2f);
+            BraxSport.Pokaz("PARTNER NIEDOSTĘPNY · LINA",2f);
             return true;
         }
         Wybor=opcja;
@@ -248,6 +249,27 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
         else BraxMinigra.Rozpocznij(plan.rodzaj,Krotko(label),wynik=>Wynik(plan,wynik));
         return true;
     }
+    P Konkurencja()
+    {
+        switch(program.ruch)
+        {
+            case "OPONA":return P.Opona;
+            case "SANIE":return P.Sanie;
+            case "BALE":return P.Bale;
+            case "PRZECIAGANIE":return P.LinaPara;
+            case "PORECZE":return P.Porecze;
+            case "FALE":return P.Fale;
+            case "SKOK_TOR":return label.StartsWith("DRABINKA")?P.Plotki:P.Skrzynie;
+            case "STOPIEN":return P.Stopien;
+            case "ROZGRZEWKA":return P.Rozgrzewka;
+            case "ROWER":return P.Rower;
+            case "WYCISKANIE":return P.Wyciskanie;
+            case "BRZUSZKI":return P.Brzuszki;
+            case "HANTLE":return P.Hantle;
+            case "KETTLEBELL":return P.Kettle;
+            default:return P.Tarcze;
+        }
+    }
     void Wynik(Plan plan,float wynik)
     {
         if(wykonawca) wykonawca.Zakoncz(this);
@@ -260,6 +282,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             BraxStatystyki.ZuzyjEnergie(Mathf.Lerp(3f,Wybor.Koszt,wynik));
             if(pelne>0)
             {
+                BraxObozPlan.Zmierz(Konkurencja(),(Wybor.Wartosc+(Wybor.NaSaniach?20:0))*pelne);
                 BraxStatystyki.Dodaj(plan.stat,plan.punkty*wynik);
                 BraxStatystyki.Dodaj(plan.drugi,plan.punkty*.5f*wynik);
             }
@@ -269,14 +292,22 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             return;
         }
         completedSets++;
+        P dyscyplina=Konkurencja();
+        int punkty=Wybor.Aktywne?(Wybor.Wartosc+(Wybor.NaSaniach?20:0))*Mathf.RoundToInt(program.cykle*wynik):Mathf.RoundToInt(wynik*100);
+        if(dyscyplina==P.LinaPara)
+        {
+            var liga=BraxObozPlan.Liga;
+            liga.Wynik(liga.partner,dyscyplina,100-punkty,BraxObozPlan.Dzien);
+        }
+        BraxObozPlan.Zmierz(dyscyplina,punkty);
         BraxStatystyki.ZuzyjEnergie(Wybor.Koszt);
         plan.punkty*=Wybor.Punkty;
         float a=BraxStatystyki.Dodaj(plan.stat,plan.punkty*wynik);
         float b=BraxStatystyki.Dodaj(plan.drugi,plan.punkty*.5f*wynik);
-        if(plan.stat==BraxStatystyki.Stat.Sila)BraxObozPlan.Stanowisko(wynik);   // plan dnia: SIŁA · 2 stanowiska
+        if(plan.stat==BraxStatystyki.Stat.Sila)BraxObozPlan.Stanowisko(wynik,dyscyplina);   // plan dnia: SIŁA · 2 stanowiska
         string ocena=wynik>=.85f?"ŚWIETNIE":wynik>=.5f?"DOBRZE":"SŁABO";
         if(program.ruch=="PRZECIAGANIE")
-            ocena=wynik>.5f?"WYGRYWA BRAX":wynik<.5f?"WYGRYWA NYXA":"REMIS";
+            ocena=wynik>.5f?"WYGRYWA "+BraxObozPlan.Gracz:wynik<.5f?"WYGRYWA "+BraxObozPlan.Rywal:"REMIS";
         BraxSport.Pokaz(ocena+" · +"+a.ToString("0.0")+" "+BraxStatystyki.Nazwy[(int)plan.stat]+" · +"+b.ToString("0.0")+" "+BraxStatystyki.Nazwy[(int)plan.drugi],4);
     }
     void Update()

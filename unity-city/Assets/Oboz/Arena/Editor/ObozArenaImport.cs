@@ -16,7 +16,7 @@ namespace Braxhorn.Arena.Editor
     // OBÓZ (1.12): import Braxa i Nyxy z eksportu gry Arena (v271) do obozu. Własny plik obozu — wzory siatki, kości,
     // wag, materiału i animacji przepisane 1:1 z NativeFighterImporter Areny (ta sama konwersja osi Z, te same bindpose,
     // ta sama bezstratna redukcja stałych kanałów). Różnice obozowe:
-    //  • tylko BRAX i NYXA, źródło z prywatnej paczki (Assets/Source/Prywatne/Oboz/Arena/SourceData — poza gitem),
+    //  • skład z Ligi, źródło z prywatnej paczki (Assets/Source/Prywatne/Oboz/Arena/SourceData — poza gitem),
     //  • wynik w Assets/PlayableGenerated/Oboz/Arena (NIE w Resources — ZASADA-1 / AGENTS 0B.1.3),
     //  • tekstury postaci: Android 2048 ASTC 4×4 (ZASADA-1 B.1: główne postacie 2K), mipmapy + streaming, bez Read/Write,
     //  • import pomijany, gdy suma źródła się nie zmieniła (szybszy kolejny build).
@@ -24,14 +24,14 @@ namespace Braxhorn.Arena.Editor
     {
         public const string Source = "Assets/Source/Prywatne/Oboz/Arena/SourceData";
         public const string Imported = "Assets/PlayableGenerated/Oboz/Arena";
-        public static readonly string[] Postacie = { "BRAX", "NYXA" };
+        public static readonly string[] Postacie = { "BRAX", "NYXA", "VEXA", "KROV", "BEAR", "NINA", "DANNY", "BOSS" };
         static readonly Matrix4x4 Reflection = Matrix4x4.Scale(new Vector3(1, 1, -1));
 
         public static bool ZrodloJest => Postacie.All(id => File.Exists(Source + "/" + id + "/fighter.json"));
 
         public static FighterDefinition Definicja(string id) => AssetDatabase.LoadAssetAtPath<FighterDefinition>(Imported + "/" + id + "/" + id + ".asset");
 
-        [MenuItem("BRAXHORN/Obóz/Importuj Braxa i Nyxę z Areny")]
+        [MenuItem("BRAXHORN/Obóz/Importuj zawodników Ligi")]
         public static void ImportujWszystko()
         {
             if (!ZrodloJest) throw new FileNotFoundException("Brak paczki postaci Areny (unity-tools/oboz/arena_fighters.py restore)", Source);
@@ -90,7 +90,7 @@ namespace Braxhorn.Arena.Editor
 
         public static FighterDefinition Importuj(string id)
         {
-            if (!Postacie.Contains(id)) throw new ArgumentException("Obóz importuje tylko BRAX i NYXA");
+            if (!Postacie.Contains(id)) throw new ArgumentException("Obóz importuje skład z Ligi");
             var directory = Source + "/" + id;
             var output = Imported + "/" + id;
             var stamp = output + "/import-stamp.txt";

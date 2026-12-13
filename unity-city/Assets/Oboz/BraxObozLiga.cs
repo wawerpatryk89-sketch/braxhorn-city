@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using Braxhorn.Arena;
+using UnityEngine;
+
+// The two station controllers own the calibrated contact targets. The visible
+// athlete follows them after station IK. Inside the ring the duel owns the
+// selected athlete's native model, clips and contact bones directly.
+[DefaultExecutionOrder(950)]
+public sealed class BraxObozLiga : MonoBehaviour
+{
+    public BraxObozWalka walka;
+    public FighterDefinition[] dane;
+    public FighterPosePlayer[] modele;
+    const float K=BraxObozZawodnik.K;
+    BraxLigaTabela T=>BraxObozPlan.Liga;
+    BraxObozZawodnik Gracz=>walka.brax;
+    BraxObozNyxa Partner=>walka.nyxa;
+    readonly Vector3[] miejsca=new Vector3[BraxLigaTabela.Limit];
+    readonly Quaternion[] kierunki=new Quaternion[BraxLigaTabela.Limit];
+    Transform[] dom;
+    Renderer[][] sterowniki;
+    Ruch[,] ruch;
+    bool ustawieni,wRingu;
+    float zbiorDo;
+    int gra=-1,rywal=-1;
+    public bool ZbiorkaTrwa=>ustawieni&&Time.time<zbiorDo;
+    public FighterDefinition Dane(int strona)=>dane[strona==0?T.zawodnik:T.partner];
+    public bool Wolni=>!wRingu && !BraxEkranStartowy.Czeka && Gracz.Gotowy && Partner.Gotowa && !Gracz.Przejete &&
+        !Gracz.Zajete && !Partner.Przejeta && !Partner.NaLapach && !Partner.WDrodze && !walka.gracz.seat &&
+        !BraxMinigra.Trwa && !BraxObozWahadlo.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa;
+
+    sealed class Ruch
+    {
+        struct Kosc
+        {
+            public Transform od,do_;
+            public Quaternion korekta;
+        }
+        readonly List<Kosc> mapa=new List<Kosc>();
+        readonly Transform biodra,wzor;
+        readonly Transform[,] stawy=new Transform[4,5];
+        static Dictionary<string,Transform> Kosci(Transform model)
+        {
+            var wykaz=new Dictionary<string,Transform>();
+            foreach(var t in model.GetComponentsInChildren<Transform>(true))
+                if(t.name.StartsWith("mixamorig",StringComparison.Ordinal))wykaz[t.name]=t;
+            return wykaz;
+        }
+        static Vector3 Os(Transform t)
+        {
+            for(int i=0;i<t.childCount;i++)
+            {
+                var b=t.GetChild(i);
+                if(b.name.StartsWith("mixamorig",StringComparison.Ordinal) &&
+                   (!t.name.EndsWith("Hand",StringComparison.Ordinal)||b.name.EndsWith("Middle1",StringComparison.Ordinal)))
+                    return b.position-t.position;
+            }
+            return Vector3.zero;
+        }
+        public Ruch(Transform z,Transform doModelu)
+        {
+            var a=Kosci(z);var b=Kosci(doModelu);
+            wzor=a["mixamorigHips"];biodra=b["mixamorigHips"];
+            var doWspolnej=Quaternion.Inverse(z.parent.rotation);
+            var zCelu=Quaternion.Inverse(doModelu.parent.rotation);
+            // Bind matrices are read once, before any Start() samples an animation.
+            foreach(var t in doModelu.GetComponentsInChildren<Transform>(true))
+            {
+                if(!a.TryGetValue(t.name,out var s))continue;
+                var x=zCelu*Os(t);var y=doWspolnej*Os(s);
+                var obr=x.sqrMagnitude>1e-8f&&y.sqrMagnitude>1e-8f?Quaternion.FromToRotation(x,y):Quaternion.identity;
+                mapa.Add(new Kosc{od=s,do_=t,korekta=Quaternion.Inverse(doWspolnej*s.rotation)*obr*zCelu*t.rotation});
+            }
+            string[] pocz={"Arm","UpLeg"},srodek={"ForeArm","Leg"},koniec={"Hand","Foot"};
+            for(int i=0;i<4;i++)
+            {
+                var l="mixamorig"+(i%2==0?"Left":"Right");int j=i/2;
+                stawy[i,0]=b[l+pocz[j]];stawy[i,1]=b[l+srodek[j]];stawy[i,2]=b[l+koniec[j]];
+                stawy[i,3]=a[l+koniec[j]];stawy[i,4]=a[l+srodek[j]];
+            }
+        }
+        public void Pokaz(bool kontakt)
+        {
+            biodra.position=wzor.position;
+            foreach(var k in mapa)k.do_.rotation=k.od.rotation*k.korekta;
+            for(int i=kontakt?0:2;i<4;i++)
+            {
+                var a=stawy[i,0];var b=stawy[i,1];var c=stawy[i,2];
+                var q=c.rotation;
+                BraxObozPosilek.Ustaw(a,b,c,stawy[i,3].position,stawy[i,4].position-a.position);
+                c.rotation=q;
+            }
+        }
+    }
+
+    void Awake()
+    {
+        if(!walka||dane==null||modele==null||dane.Length!=T.N||modele.Length!=T.N)
+        {Debug.LogError("OBÓZ · niepełny skład Ligi");enabled=false;return;}
+        dom=new Transform[T.N];ruch=new Ruch[T.N,2];
+        sterowniki=new[]{Gracz.poza.GetComponentsInChildren<Renderer>(true),Partner.poza.GetComponentsInChildren<Renderer>(true)};
+        for(int i=0;i<T.N;i++)
+        {
+            if(!dane[i]||dane[i].id!=BraxLigaTabela.Id[i]||!modele[i])throw new InvalidOperationException("Skład Ligi "+i);
+            var t=modele[i].transform;dom[i]=t.parent;
+            var anim=t.GetComponent<Animator>();if(anim)anim.enabled=false;
+            ruch[i,0]=new Ruch(Gracz.poza.transform,t);
+            ruch[i,1]=new Ruch(Partner.poza.transform,t);
+            dom[i].gameObject.SetActive(false);
+        }
+        Obsada();
+    }
+    void Obsada()
+    {
+        gra=T.zawodnik;rywal=T.partner;
+        for(int s=0;s<2;s++)
+            foreach(var r in sterowniki[s])if(r)r.forceRenderingOff=(s==0?gra:rywal)!=s;
+        for(int i=0;i<T.N;i++)
+        {
+            bool aktywny=i==gra||i==rywal;
+            bool oryginal=i==gra&&i==0||i==rywal&&i==1;
+            dom[i].gameObject.SetActive(!oryginal && (ustawieni||aktywny));
+            if(!aktywny&&ustawieni)dom[i].SetPositionAndRotation(miejsca[i],kierunki[i]);
+            var t=modele[i].transform;t.localPosition=Vector3.zero;t.localRotation=Quaternion.identity;t.localScale=Vector3.one;
+        }
+    }
+    public bool Wybierz(int i,bool gracz)
+    {
+        if(!Wolni||i<0||i>=T.N||BraxObozPlan.DzienTurniejowy)return false;
+        if(gracz)
+        {
+            if(!BraxObozPlan.MoznaWybrac)return false;
+            var tabela=T;
+            if(i==tabela.partner)tabela.partner=tabela.zawodnik;
+            tabela.zawodnik=i;
+        }
+        else if(i!=T.zawodnik)T.partner=i;
+        else return false;
+        if(ustawieni)
+        {
+            Zamien(gra,T.zawodnik);
+            if(i!=rywal||!gracz)Zamien(rywal,T.partner);
+        }
+        Obsada();BraxObozPlan.ZapiszTeraz();return true;
+    }
+    void Zamien(int a,int b)
+    {
+        var p=miejsca[a];miejsca[a]=miejsca[b];miejsca[b]=p;
+        var q=kierunki[a];kierunki[a]=kierunki[b];kierunki[b]=q;
+    }
+    public void UstawTurniej()
+    {
+        if(!wRingu&&BraxObozPlan.DzisWalki&&T.Nastepny!=T.partner)
+        {
+            Zamien(rywal,T.Nastepny);
+            T.partner=T.Nastepny;Obsada();BraxObozPlan.ZapiszTeraz();
+        }
+    }
+    public FighterPosePlayer Wejdz(int strona,Transform aktor,FighterPosePlayer stary)
+    {
+        wRingu=true;
+        int i=strona==0?gra:rywal;
+        if(i==strona)return stary;
+        dom[i].gameObject.SetActive(true);
+        var t=modele[i].transform;t.SetParent(aktor,false);
+        t.localPosition=Vector3.zero;t.localRotation=Quaternion.identity;t.localScale=Vector3.one;
+        return modele[i];
+    }
+    public void Wyjdz()
+    {
+        for(int i=0;i<modele.Length;i++)
+            if(modele[i]&&modele[i].transform.parent!=dom[i])modele[i].transform.SetParent(dom[i],false);
+        wRingu=false;Obsada();UstawTurniej();
+    }
+    public bool Zbiorka(Transform trener)
+    {
+        if(!trener||!enabled||dom==null||wRingu)return false;
+        var miejscaWolne=new List<Vector3>();
+        var doGracza=Vector3.ProjectOnPlane(walka.gracz.transform.position-trener.position,Vector3.up);
+        var przod=trener.forward;
+        if(!ustawieni && doGracza.sqrMagnitude>.25f)przod=doGracza.normalized;
+        var prawo=Vector3.Cross(Vector3.up,przod);
+        // Leave a clear central aisle for the third person camera.
+        int[] boki={-1,1,-2,2,-3,3,-4,4};
+        for(int r=0;r<4 && miejscaWolne.Count<T.N-1;r++)
+            foreach(int x in boki)
+            {
+                if(Mathf.Abs(x)>2 && r<2)continue;
+                var p=trener.position+(przod*(2.7f+r*1.52f)+prawo*(x*1.46f))*K;
+                if(Wolne(ref p))miejscaWolne.Add(p);
+                if(miejscaWolne.Count>=T.N-1)break;
+            }
+        Vector3 start=trener.position+przod*(4.25f*K);
+        if(!Wolne(ref start)) { start=trener.position+przod*(2.7f*K);if(!Wolne(ref start))return false; }
+        if(miejscaWolne.Count<T.N-1){Debug.LogWarning("LIGA · za mało wolnych miejsc przed trenerem");return false;}
+        int n=1;
+        for(int i=0;i<T.N;i++)
+        {
+            miejsca[i]=i==T.zawodnik?start:i==T.partner?miejscaWolne[0]:miejscaWolne[n++];
+            kierunki[i]=Quaternion.LookRotation(Vector3.ProjectOnPlane(trener.position-miejsca[i],Vector3.up));
+        }
+        ustawieni=true;zbiorDo=Time.time+6f;
+        walka.gracz.TravelTo(start,Mathf.Atan2(przod.x,przod.z)*Mathf.Rad2Deg);
+        Partner.Postaw(miejsca[T.partner],trener.position);
+        Obsada();return true;
+    }
+    static bool Wolne(ref Vector3 p)
+    {
+        if(!Physics.Raycast(p+Vector3.up*1.25f*K,Vector3.down,out var hit,2f*K,~(1<<8),QueryTriggerInteraction.Ignore)
+            ||hit.normal.y<.89f||Mathf.Abs(hit.point.y-p.y)>.35f*K)return false;
+        p.y=hit.point.y+.005f*K;
+        return !Physics.CheckCapsule(p+Vector3.up*.46f*K,p+Vector3.up*1.55f*K,.36f*K,~(1<<8),QueryTriggerInteraction.Ignore);
+    }
+    void LateUpdate()
+    {
+        if(walka.gracz.Paused)return;
+        if(wRingu)return;
+        if(gra!=T.zawodnik||rywal!=T.partner)Obsada();
+        for(int i=0;i<T.N;i++)
+        {
+            bool lewy=i==gra;
+            if(lewy||i==rywal)
+            {
+                if(lewy&&i==0||!lewy&&i==1)continue;
+                var z=lewy?Gracz.ramka:Partner.ramka;
+                bool pokaz=lewy||sterowniki[1].Length==0||sterowniki[1][0].enabled;
+                if(dom[i].gameObject.activeSelf!=pokaz)dom[i].gameObject.SetActive(pokaz);
+                if(!pokaz)continue;
+                dom[i].SetPositionAndRotation(z.position,z.rotation);
+                ruch[i,lewy?0:1].Pokaz(Gracz.Przejete||Gracz.BezPrzesuniecia||Partner.NaLapach||Partner.Przejeta||walka.gracz.seat);
+                continue;
+            }
+            if(!ustawieni)continue;
+            float d=(walka.gracz.transform.position-miejsca[i]).sqrMagnitude;
+            bool widac=d<52f*52f;
+            if(dom[i].gameObject.activeSelf!=widac)dom[i].gameObject.SetActive(widac);
+            if(!widac||d>18f*18f&&(Time.frameCount+i)%4!=0)continue;
+            bool garda=!ZbiorkaTrwa&&((int)(Time.time*.24f)+i)%3==0;
+            var clip=dane[i].FindAction(garda?"CAMP_GUARD":"CAMP_REST").clip;
+            var t=modele[i].transform;
+            clip.SampleAnimation(t.gameObject,Mathf.Repeat(Time.time*(.92f+.02f*i)+i*.53f,clip.length));
+            t.localRotation=Quaternion.identity;
+            t.localPosition=Vector3.zero;t.localScale=Vector3.one;
+        }
+    }
+}

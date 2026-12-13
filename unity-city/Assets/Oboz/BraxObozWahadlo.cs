@@ -517,6 +517,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
                 if (uniki >= CelUnikow)
                 {
                     skonczone=true;
+                    BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Uniki,Mathf.RoundToInt(100f*uniki/(uniki+bledy)));
                     BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
                     BraxStatystyki.Dodaj(BraxStatystyki.Stat.Technika,6f);
                     BraxStatystyki.Dodaj(BraxStatystyki.Stat.Odpornosc,3f);

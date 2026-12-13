@@ -150,6 +150,23 @@ class CampCombat(unittest.TestCase):
         self.assertEqual(set(mapping),set(re.findall(r'new Pair\("([^"]+)"',read('BraxWalka25D'))))
         sizes = {'RearArchDrop':(195,98),'PunchSlam':(149,75),'ClinchKnee':(131,66),
                  'Armbreak':(195,195),'ClimbCrush':(125,125),'DropBack':(107,107)}
+        sizes.update({
+            'VEXARollFlip': (155, 155),
+            'VEXASpinOver': (149, 149),
+            'VEXATumbleLaunch': (158, 158),
+            'KROVBackLift': (90, 90),
+            'KROVBackThrow': (69, 69),
+            'KROVBackSlam': (73, 73),
+            'NINARollOver': (181, 181),
+            'NINAClimbRoll': (141, 141),
+            'NINARollToss': (135, 135),
+            'DANNYKneeKick': (146, 146),
+            'DANNYGroundSlaps': (220, 220),
+            'DANNYFaceSlam': (158, 158),
+            'BEARBackClimb': (209, 209),
+            'BEARHipSweep': (195, 195),
+            'BEARKneeOver': (181, 181),
+        })
         self.assertEqual(set(mapping.values()),set(sizes))
         for take, counts in sizes.items():
             block = code.split(take+'=new BraxTorChwytu(',1)[1].split(');',1)[0]
@@ -159,7 +176,7 @@ class CampCombat(unittest.TestCase):
             self.assertEqual(tuple(map(len,tracks)),counts)
             self.assertEqual([t[0] for t in tracks],[0.,0.])
             final = initial - sum(t[-1] for t in tracks)
-            self.assertEqual(final<0,take in ('RearArchDrop','ClimbCrush','DropBack','Armbreak'))
+            self.assertEqual(final<0,take in ('RearArchDrop','ClimbCrush','DropBack','Armbreak','VEXASpinOver','VEXATumbleLaunch','KROVBackLift','KROVBackThrow','KROVBackSlam','NINAClimbRoll'))
         fight = read('BraxPojedynek3D')
         self.assertIn('a.ChangeSide(FacingRight(holder))',fight)
         self.assertIn('b.ChangeSide(FacingRight(other))',fight)

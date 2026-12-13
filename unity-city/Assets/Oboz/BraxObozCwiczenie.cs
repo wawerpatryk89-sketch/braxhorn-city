@@ -498,7 +498,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             BraxStatystyki.Dodaj(BraxStatystyki.Stat.Sila, 5f);
             bool rekord=BraxStatystyki.ZapiszCzasObozu("LINA",zegarLiny);
-            BraxObozPlan.Stanowisko(1f);
+            BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Lina,Mathf.RoundToInt(zegarLiny*100));
+            BraxObozPlan.Stanowisko(1f,BraxLigaTabela.Proba.Lina);
             string wynik = "LINA 3/3 · " + zegarLiny.ToString("0.00") + " s · BŁĘDY " + pomylkiLiny + (rekord?" · REKORD":"");
             Debug.Log("BRAXHORN_OBOZ_LINA " + wynik + " pomylki=" + pomylkiLiny + " serie=" +
                 czasySeriiLiny[0].ToString("0.00") + "," + czasySeriiLiny[1].ToString("0.00") + "," + czasySeriiLiny[2].ToString("0.00"));
@@ -853,6 +854,8 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(ruszylDrazek)
         {
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
+            if(powtorzenia>0)BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Drazek,powtorzenia,Mathf.RoundToInt((czasTestuDrazka+karaDrazka)*100));
+            if(ukonczono)BraxObozPlan.Stanowisko(1f,BraxLigaTabela.Proba.Drazek);
             string wynik=BraxStatystyki.ZapiszDrazek(powtorzenia,czasTestuDrazka+karaDrazka,poziomDrazka,ukonczono);
             Debug.Log("BRAXHORN_OBOZ_DRAZEK "+wynik);
             BraxSport.Pokaz(wynik,5f);
@@ -1280,6 +1283,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,5f*Mathf.Clamp01(najlepszaSeriaSkakanki/12f));
         }
+        BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Skakanka,najlepszaSeriaSkakanki);
         string wynik=BraxStatystyki.ZapiszSkakanke(punktySeriiSkakanki,najlepszaSeriaSkakanki);
         BraxSport.Pokaz(wynik,4f);
         Zwolnij();

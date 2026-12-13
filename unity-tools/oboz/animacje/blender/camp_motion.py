@@ -1,4 +1,4 @@
-"""Bake camp motion in the two original bind spaces. No FBX or user data in Git."""
+"""Bake camp motion in the original bind space of each league member. No FBX or user data in Git."""
 import gzip
 import hashlib
 import json
@@ -226,7 +226,10 @@ def retarget(rows, take, clip):
 def bake_movements(model_root, output, package=None):
     import bpy
     models = {}
-    for actor in ('BRAX','NYXA'):
+    participants = ['BRAX','NYXA']
+    participants.extend(k for k in ('VEXA','KROV','NINA','DANNY','BEAR','BOSS')
+                        if (model_root / k / 'model.bytes').is_file())
+    for actor in participants:
         with gzip.open(model_root / actor / 'model.bytes','rt') as f:
             models[actor] = json.load(f)['nodes']
         (output / actor).mkdir(exist_ok=True, parents=True)

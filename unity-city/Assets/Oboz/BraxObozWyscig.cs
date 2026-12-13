@@ -25,6 +25,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     float wynikCzas,gaz;
     string Dyscyplina=>sprint?"SPRINT":"PETLA";
     Vector3 Miejsce(BraxObozTorBiegu.Punkt p)=>new Vector3((float)p.X,poziom,(float)p.Z)*K;
+    void Start()=>BraxObozPlan.ZarejestrujTor(Tor);
     void OnEnable()=>BraxInterakcje.Dodaj(this);
     void OnDisable(){BraxInterakcje.Usun(this);if(aktywny==this)Zwolnij(false);}
     public string Kontekst(Vector3 p)
@@ -62,6 +63,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         if(!nyxa.ZajmijBieg())return false;
         powrot=gracz.transform.position;obrot=gracz.transform.rotation;
         proba=new BraxObozProbaBiegowa(Tor,Random.Range(3.1f,3.75f));
+        proba.FormaRywala=BraxLigaTabela.Tempo(BraxObozPlan.Liga.partner);
         kamera.Reset();zapis=rekord=czekaNaDotyk=false;wynikCzas=gaz=0f;
         aktywny=this;brax.WrocDoSwobodnegoRuchu();brax.NaStanowisku=true;gracz.body.enabled=false;
         osBraxa=UstawOs(brax.poza.transform,startBraxa);
@@ -113,6 +115,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         if(proba.Gracz.Meta>=0 && !zapis)
         {
             zapis=true;
+            BraxObozPlan.Wyscig(proba);
             rekord=BraxStatystyki.ZapiszCzasObozu(Dyscyplina,(float)proba.Gracz.Meta);
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             BraxObozPlan.Bieg((float)Tor.Dystans);
@@ -176,8 +179,8 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         else if(proba.Koniec)
         {
             double delta=bieg.Meta-drugi.Meta;
-            stan=(System.Math.Abs(delta)<.005?"REMIS":delta<0?"WYGRYWA BRAX":"WYGRYWA NYXA")+(rekord?"  ·  REKORD":"");
-            tekst="BRAX  "+bieg.Meta.ToString("0.00")+" s    NYXA  "+drugi.Meta.ToString("0.00")+" s";
+            stan=(System.Math.Abs(delta)<.005?"REMIS":delta<0?"WYGRYWA "+BraxObozPlan.Gracz:"WYGRYWA "+BraxObozPlan.Rywal)+(rekord?"  ·  REKORD":"");
+            tekst=BraxObozPlan.Gracz+"  "+bieg.Meta.ToString("0.00")+" s    "+BraxObozPlan.Rywal+"  "+drugi.Meta.ToString("0.00")+" s";
         }
         else if(proba.Falstart && czas<.65)tekst="FALSTART  ·  0,65 s KARY";
         else if(czas<0)tekst=czas< -1.25?"NA MIEJSCA  ·  PUŚĆ JOYSTICK":"GOTÓW  ·  CZEKAJ";
@@ -187,7 +190,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             stan="TOR 1  ·  "+bieg.Metry.ToString("0")+"/"+Tor.Dystans.ToString("0")+" m  ·  "+(bieg.Meta>=0?bieg.Meta:czas).ToString("0.00")+" s";
             float roznica=(float)(bieg.Metry-drugi.Metry);
             string rada=bieg.Meta>=0?"META":bieg.Wyczerpany?"ZWOLNIJ":sprint?"PEŁNY GAZ":Tor.Dystans-bieg.Metry<85?"FINISZ":gaz>.83f?"ZWOLNIJ DO 82%":"TEMPO "+Mathf.RoundToInt(gaz*100)+"%";
-            tekst=rada+"  ·  "+(drugi.Meta>=0?"NYXA NA MECIE":(roznica>=0?"PROWADZISZ ":"TRACISZ ")+Mathf.Abs(roznica).ToString("0.0")+" m");
+            tekst=rada+"  ·  "+(drugi.Meta>=0?BraxObozPlan.Rywal+" NA MECIE":(roznica>=0?"PROWADZISZ ":"TRACISZ ")+Mathf.Abs(roznica).ToString("0.0")+" m");
         }
         BraxGui.Napis(new Rect(r.x,r.y,r.width,.062f*h),stan,styl,BraxGui.Biel);
         var maly=BraxGui.Styl(Mathf.RoundToInt(.023f*h),true,TextAnchor.MiddleCenter);

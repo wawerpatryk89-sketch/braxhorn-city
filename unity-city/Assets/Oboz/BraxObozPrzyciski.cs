@@ -89,7 +89,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         string tytul = string.IsNullOrEmpty(blad) ? "WCZYTUJĘ ZAWODNIKÓW" : "BŁĄD DANYCH BRAXA";
         int kropki = 1 + (int)(Time.unscaledTime * 2.5f) % 3;
         string opis = !string.IsNullOrEmpty(blad) ? blad
-            : (zawodnik && zawodnik.Gotowy ? "BRAX GOTOWY · NYXA" : "BRAX · NYXA") + new string('.', kropki);
+            : (zawodnik && zawodnik.Gotowy ? BraxObozPlan.Gracz+" ✓ · "+BraxObozPlan.Rywal : BraxObozPlan.Gracz+" · "+BraxObozPlan.Rywal) + new string('.', kropki);
         BraxGui.Napis(new Rect(0f, H * .40f, W, sk * .08f), tytul, BraxGui.Styl(Mathf.RoundToInt(sk * .052f), true, TextAnchor.MiddleCenter), BraxGui.Akcent);
         BraxGui.Napis(new Rect(W * .1f, H * .40f + sk * .09f, W * .8f, sk * .07f), opis, BraxGui.Styl(Mathf.RoundToInt(sk * .03f), true, TextAnchor.MiddleCenter, true), BraxGui.Biel);
     }

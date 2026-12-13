@@ -271,6 +271,6 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         active=null;running=false;beltSpeed=runnerSpeed=0f;UpdateMonitor(true);
         if(brax){brax.NaBiezni=false;brax.BezPrzesuniecia=false;brax.WrocDoSwobodnegoRuchu();}
         if(gracz){gracz.transform.rotation=exitRotation;gracz.body.enabled=true;gracz.TravelTo(exit);gracz.PrzywrocPoBiezni();}
-        if(seconds>=10f){BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,Mathf.Min(6f,metres/30f)*Mathf.Clamp01(matchedSeconds/seconds));}
+        if(seconds>=10f){BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Bieznia,Mathf.RoundToInt(100f*matchedSeconds));BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,Mathf.Min(6f,metres/30f)*Mathf.Clamp01(matchedSeconds/seconds));}
     }
 }

@@ -1,14 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// OBÓZ — drabinka turnieju na tablicy w hali turniejowej (właściciel 1.12, 20:51: „ta drabinka na jakiej zasadzie
-/// będzie funkcjonować?”). Tablicy się nie rysuje — WYPEŁNIA JĄ GRA ze stanu obozu (BraxObozPlan):
-///  • pola pierwszej rundy = zawodnicy turnieju (dziś BRAX i NYXA, finał), dalsze rundy „?”,
-///  • pasek stanu: ile dni do turnieju, „DZIŚ TURNIEJ”, a po walce zwycięzca i medal,
-///  • po turnieju: zwycięzca wpisany w pole ZWYCIĘZCA na złoto, przegrany wyszarzony; nowy obóz czyści tablicę.
-/// Układ pól liczy generator (oboz_nowe.py: uklad_drabinki) dla dowolnej liczby zawodników — gdy dojdzie 10 zawodników
-/// z trenerem, tablica rozrysuje się na 16 miejsc (wolne losy), a wyniki kolejnych walk dopisze ten komponent.
-/// </summary>
+// Arena scoreboard. Rank is shared with the portable results panel.
 public sealed class BraxObozDrabinka : MonoBehaviour
 {
     public string[] zawodnicy = { "BRAX", "NYXA" };
@@ -44,36 +36,34 @@ public sealed class BraxObozDrabinka : MonoBehaviour
             rozmiarPol = new float[pierwszaRunda.Length + (dalszeRundy?.Length ?? 0)];
             for (int i = 0; i < rozmiarPol.Length; i++)
             {
-                var t = i < pierwszaRunda.Length ? pierwszaRunda[i] : dalszeRundy[i - pierwszaRunda.Length];
-                rozmiarPol[i] = t ? t.characterSize : .05f;
+                var label = i < pierwszaRunda.Length ? pierwszaRunda[i] : dalszeRundy[i - pierwszaRunda.Length];
+                rozmiarPol[i] = label ? label.characterSize : .05f;
             }
             if (status) rozmiarStatusu = status.characterSize;
         }
-        for (int i = 0; i < pierwszaRunda.Length; i++)
-            if (pierwszaRunda[i]) { Wpisz(pierwszaRunda[i], i < zawodnicy.Length ? zawodnicy[i] : "WOLNY LOS", rozmiarPol[i], szerokoscPola); pierwszaRunda[i].color = Kreda; }
-        if (dalszeRundy != null)
-            for (int i = 0; i < dalszeRundy.Length; i++)
-                if (dalszeRundy[i]) { Wpisz(dalszeRundy[i], "?", rozmiarPol[pierwszaRunda.Length + i], szerokoscPola); dalszeRundy[i].color = Kreda; }
-        var zwyciezca = dalszeRundy != null && dalszeRundy.Length > 0 ? dalszeRundy[dalszeRundy.Length - 1] : null;
-        int wynik = BraxObozPlan.WynikTurnieju;                 // 0 = nie rozegrany, 1 = wygrał Brax, 2 = wygrała Nyxa
-        // Dziś turniej obozu = finał Brax–Nyxa (dwóch zawodników). Przy większej drabince wyniki dalszych walk dopisze
-        // kolejny etap (trener i 10 zawodników) — do tego czasu pola dalszych rund zostają „?”.
-        if (wynik != 0 && zawodnicy.Length == 2 && pierwszaRunda.Length >= 2 && zwyciezca)
+        var t=BraxObozPlan.Liga;
+        var order=new int[t.N];
+        for(int i=0;i<t.N;i++)order[i]=i;
+        System.Array.Sort(order,(a,b)=>{int diff=t.Porownaj(b,a,BraxLigaTabela.Proba.Walki);return diff!=0?diff:a.CompareTo(b);});
+        bool koniec=BraxObozPlan.WynikTurnieju!=0;
+        for(int j=0;j<pierwszaRunda.Length;j++)
         {
-            int w = wynik == 1 ? 0 : 1;
-            Wpisz(zwyciezca, zawodnicy[w], rozmiarPol[rozmiarPol.Length - 1], szerokoscPola); zwyciezca.color = Zloto;
-            if (pierwszaRunda[w]) pierwszaRunda[w].color = Zloto;
-            if (pierwszaRunda[1 - w]) pierwszaRunda[1 - w].color = Szary;
+            var pole=pierwszaRunda[j];if(!pole)continue;
+            int i=j<t.N?order[j]:-1;
+            string kto=i<0?"":BraxLigaTabela.Imiona[i]+"  "+t.Surowy(i,BraxLigaTabela.Proba.Walki);
+            Wpisz(pole,kto,rozmiarPol[j],szerokoscPola);
+            pole.color=koniec&&i>=0&&t.Miejsce(i,BraxLigaTabela.Proba.Walki)==1?Zloto:Kreda;
         }
-        if (!status) return;
-        status.color = Opis;
-        string tekst;
-        if (wynik != 0)
-            tekst = "1. " + (wynik == 1 ? "BRAX" : "NYXA") + " · ZŁOTO   2. " + (wynik == 1 ? "NYXA" : "BRAX") + " · SREBRO";
-        else if (BraxObozPlan.DzienTurniejowy)
-            tekst = "DZIŚ TURNIEJ · FINAŁ " + string.Join(" — ", zawodnicy);
-        else
-            tekst = "TURNIEJ: DZIEŃ " + BraxObozPlan.DzienTurnieju + " · DZIŚ DZIEŃ " + BraxObozPlan.Dzien + "/" + BraxObozPlan.DniObozu;
-        Wpisz(status, tekst, rozmiarStatusu, szerokoscStatusu);
+        if(dalszeRundy!=null)for(int i=0;i<dalszeRundy.Length;i++)
+        {
+            var pole=dalszeRundy[i];if(!pole)continue;
+            string opis=koniec?BraxLigaTabela.Imiona[order[0]]:t.Nastepny<0?"—":BraxLigaTabela.Imiona[t.Nastepny];
+            if(koniec&&t.N>1&&t.Miejsce(order[1],BraxLigaTabela.Proba.Walki)==1)opis="EX AEQUO";
+            Wpisz(pole,i==dalszeRundy.Length-1?opis:"",rozmiarPol[pierwszaRunda.Length+i],szerokoscPola);
+            pole.color=koniec?Zloto:Szary;
+        }
+        if(!status)return;
+        status.color=Opis;
+        Wpisz(status,BraxObozPlan.DzienTurniejowy?BraxObozPlan.NastepnaWalka:"LIGA · TURNIEJ W DNIACH 6 I 7",rozmiarStatusu,szerokoscStatusu);
     }
 }

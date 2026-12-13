@@ -114,7 +114,7 @@ public static class BraxStatystyki
         if(ukonczono&&powt==CeleDrazka[poziom]&&poziom==D.drazekPoziomZaliczony&&D.drazekDzienNagrody!=DzienDrazka)
         {
             D.drazekPoziomZaliczony++;D.drazekDzienNagrody=DzienDrazka;
-            float sila=Dodaj(Stat.Sila,5f);BraxObozPlan.Stanowisko(1f);
+            float sila=Dodaj(Stat.Sila,5f);
             wynik+=" · +"+sila.ToString("0.0")+" SIŁA";
         }
         if(rekord)wynik+=" · REKORD";

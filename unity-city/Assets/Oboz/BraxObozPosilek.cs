@@ -316,7 +316,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             var g=new Gosc();
             if(i<0||!nyxa||!g.Usiadz(nyxa.ramka,miejsca[i].transform,sztucce[i])||!nyxa.UsiadzDoStolu(g.lawka))
             {
-                razem=false;osoba=0;Przewin();BraxSport.Pokaz("NYXA JEST ZAJĘTA",1.7f);return;
+                razem=false;osoba=0;Przewin();BraxSport.Pokaz(BraxObozPlan.Rywal+" · TERAZ NIEDOSTĘPNY",1.7f);return;
             }
             drugi=g;
         }

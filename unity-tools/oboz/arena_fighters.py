@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
-"""OBÓZ — Brax i Nyxa z gry Arena (eksport v271) dla sceny obozu (właściciel 1.12.2026: „Brax z areny a jego
-ciosami wszystkimi”, przeciwniczka do treningu i sparingów: Nyxa).
-
-Źródło: artefakt CI Areny `arena-native-assets-46546478265` (ten sam eksport, z którego buduje się APK Areny;
-kod braxhorn-arena bb39e2e9). Z niego bierzemy TYLKO katalogi BRAX i NYXA (model, PBR, szkielet, klipy 3D).
-Artefakt Actions wygasa (31.12.2026), więc przy pierwszym przywróceniu w CI zapisujemy zaszyfrowaną kopię
-(KLUCZ, ten sam co inne prywatne zasoby obozu) w istniejącym DRAFT wydaniu obozu; kolejne buildy biorą ją stamtąd.
-Nic nie trafia do gita ani publicznie. Każdy plik sprawdzany sumą SHA-256 (przypięte niżej + sumy akcji z fighter.json).
-
+"""OBÓZ — źródła zawodników z katalogu Postacie/liga/BraxhornArena.
+Oryginalny eksport v271. Oddzielna nazwa zaszyfrowanej kopii chroni
+wcześniejszą paczkę dwóch zawodników. Źródła pozostają prywatne.
   python3 unity-tools/oboz/arena_fighters.py preflight   # czy paczka jest dostępna (bez pobierania)
   python3 unity-tools/oboz/arena_fighters.py restore     # → unity-city/Assets/Source/Prywatne/Oboz/Arena/SourceData
 """
@@ -31,9 +25,10 @@ ARTIFACT = "arena-native-assets-46546478265"
 TARBALL = "arena-native-assets.tar.gz"
 TARBALL_SHA256 = "dbd956f4e4de9d5b50980c2e0988f80e0fe8157da2f041f000ae1608f61b629c"
 RELEASE_TAG = "oboz-review-latest"
-ASSET = "oboz-arena-postacie-v271.tar.gz.enc"
+ASSET = "oboz-arena-liga-v271.tar.gz.enc"
 OPENSSL = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-md", "sha256"]
 FIGHTERS = {"BRAX": 194, "NYXA": 171}
+FIGHTERS.update({"VEXA": 161, "KROV": 161, "BEAR": 203, "NINA": 160, "DANNY": 161, "BOSS": 121})
 FILES = ["fighter.json", "model.bytes", "material.json",
          "color.png", "normal.png", "metallicSmoothness.png"]
 PINNED = {
@@ -49,6 +44,44 @@ PINNED = {
     "NYXA/color.png": "af07926459186a7961e44496e3378a1fdb795de37c9933a7704b89f3d232e512",
     "NYXA/normal.png": "441edd2538270a134a4bc739c9874ae7fb3be82b80c20af8dc183120ecafe8d3",
     "NYXA/metallicSmoothness.png": "d9dd9c0a3031a4092f27c22599daf0bd09e28dea1384c34cff3ccc41aa885e36",
+    "VEXA/fighter.json": "04176edc6562e1682d04f72efd87958ae11390cca875eb83112e6dfd0249c814",
+    "VEXA/color.png": "d6bf46449525785f92bf60e63c220ebc6b1bd95b22282c8b19b73d36a2fd1ef1",
+    "VEXA/normal.png": "d9aa789a97c65db046253bc8540a44d81d5a9d5e17c917bf0be7f83db0d0cc1b",
+    "VEXA/metallicSmoothness.png": "49e5038cd63345f28d7aacb20ed2fd1c66d023d2fb927ffda14fc02cb1326900",
+    "VEXA/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
+    "KROV/fighter.json": "69b8e0e8046882ce71e07c4ed8840de639e2679caf7357609a978f2a1a007509",
+    "KROV/color.png": "bf2a4460c2ea479e0dd41b50c993ddbf6334c7302bc12149383c6ed9dde77e55",
+    "KROV/normal.png": "05d969944bfc881a5454bef7466cc1ef90f453d3df992b630532abe8ab899992",
+    "KROV/metallicSmoothness.png": "5cecf018c10c6811b418566d9b1e2d81cfe6b71ce3560738698f64a6d9b90baf",
+    "KROV/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
+    "NINA/fighter.json": "e5424bc8b25661cc6a64950a053e465b0317136304db070dcef9d82ff23242a3",
+    "NINA/color.png": "e751eaf6c3c4cfbd20f9695e1ae8736cfa552127141ee176fcbd2cdb6dd9a885",
+    "NINA/normal.png": "425491df352916861f88a9304c032f9db54c629b2026334b397afdb6f77d7d1f",
+    "NINA/metallicSmoothness.png": "63c12de1a302ef9fd79ad202f95f993760857f0aca7daafbac1a0d292558b7f4",
+    "NINA/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
+    "DANNY/fighter.json": "c658e662595f58ddadbb7f5a642cb0915f5cbe09e2580311bdbc5c20dc17fe56",
+    "DANNY/color.png": "d252d45a877e88bcd33ef7e3aec2a697a2c5b5914c0e61562ab05ead1e1389f2",
+    "DANNY/normal.png": "fdfd43b540b7947107217e77890c9f3de53e07fe4accdc2d6ca78c3b50a034d0",
+    "DANNY/metallicSmoothness.png": "1114885ae6cdb3e8a9c6ad18e20ce7149a66c2df0ac48d808b7260b9493b331d",
+    "DANNY/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
+    "BEAR/fighter.json": "eea1ab99b49e80cbc408173909b65946bef1b3ffeec99e38637a4891fb8c20ae",
+    "BEAR/color.png": "fc472991325e7b65e1a3474132c634c0b48dff8606427cd289f03bc7a4a4e0a1",
+    "BEAR/normal.png": "20994540e96a56d87e1c27cb86965e41b09418b7915b58142ea221c7c093b692",
+    "BEAR/metallicSmoothness.png": "1c364b378429bddd76d339340e3f1f66a2f41e679c238068c18852df29578f70",
+    "BEAR/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
+    "BOSS/fighter.json": "0ab6ae9b824e3b2db1eca4bb11d9d44196daeb2302273edb5bdbd354afeb5045",
+    "BOSS/color.png": "ceb68b0e7f0468327d1231b1ac8cd10afb9af64b65aa1f07808b32bafe06e1e9",
+    "BOSS/normal.png": "7b501b0cf1dd7e25e4a0abd0992249c3ee62d895877bdeb4c3d9fd19ef5c922a",
+    "BOSS/metallicSmoothness.png": "646f5cd1ef75d59d0f1bd3ebda71ea91a4fca71df3f9aca78fff90a266df4a2e",
+    "BOSS/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
+}
+MODELS = {
+    "VEXA": "034a81b496936ffe3a2edf1d52e4a8f36dd4d6cdebae427ea7313ff03798bc24",
+    "KROV": "17bf86ca0c4ed6dc7c3f304043b52f3578da55dd3a6103e94822a846e8001bf4",
+    "NINA": "b09c5ece33ef985cb927b13d78015ffc390f1b93f76083dac1a3d618eb247301",
+    "DANNY": "0a8f03e04aaf06014e846afcce470777b726e7013f533b674c0f3cf0c022a2b5",
+    "BEAR": "144653aa7232741464373fc21a75808c075a493b1b23baf36c4f96b2dd1f2cdb",
+    "BOSS": "bcff4326d6d8dc4b3948de9fe4fc11df12ca39a0f428b4fd151776b6c97b5d14"
 }
 
 
@@ -77,10 +110,23 @@ def wanted(folder: Path) -> list[str]:
 
 
 def verify(folder: Path) -> int:
+    import gzip
+    import uuid
+    # The exporter generates a new UUID for the empty Stage on every export.
+    # Hash every other byte, including all mesh buffers and all bone IDs.
+    for fid, expected in MODELS.items():
+        raw = gzip.decompress((folder/fid/"model.bytes").read_bytes())
+        prefix = b'{"schema":1,"who":"' + fid.encode() + b'","nodes":[{"id":"'
+        i = len(prefix)
+        if not raw.startswith(prefix) or not raw[i+36:].startswith(b'","name":"Stage","parent":-1,'):
+            raise ValueError(fid + ": invalid Stage")
+        if uuid.UUID(raw[i:i+36].decode("ascii")).version != 4 or hashlib.sha256(raw[:i]+raw[i+36:]).hexdigest() != expected:
+            raise ValueError(fid + ": model differs from Liga source")
     for rel, expected in PINNED.items():
         p = folder / rel
         if not p.is_file() or sha(p) != expected:
             raise ValueError(f"Suma SHA-256 nie zgadza się: {rel}")
+    wanted(folder)
     n = 0
     for fid in FIGHTERS:
         info = json.loads((folder / fid / "fighter.json").read_text(encoding="utf-8"))
@@ -93,7 +139,7 @@ def verify(folder: Path) -> int:
 
 
 def extract(tar_path: Path, stage: Path, prefix: str) -> None:
-    """Rozpakuj tylko zwykłe pliki BRAX/ i NYXA/ (z przedrostkiem `prefix` w archiwum), bez dowiązań i '..'."""
+    """Rozpakuj tylko zwykłe pliki zawodników z listy (z przedrostkiem `prefix` w archiwum), bez dowiązań i '..'."""
     stage.mkdir(parents=True, exist_ok=True)
     with tarfile.open(tar_path, "r:gz") as tar:
         for m in tar:
@@ -185,7 +231,7 @@ def restore(repo: str) -> None:
             for fid in FIGHTERS:
                 for legacy in ("config.bytes", "gait-layers.json"):
                     (TARGET / fid / legacy).unlink(missing_ok=True)
-            print(f"BRAXHORN_OBOZ_ARENA już przywrócone: BRAX + NYXA, {n} akcji, sumy OK")
+            print(f"BRAXHORN_OBOZ_ARENA już przywrócone: {len(FIGHTERS)} zawodników, {n} akcji, sumy OK")
             return
         except Exception:
             shutil.rmtree(TARGET)
@@ -202,7 +248,7 @@ def restore(repo: str) -> None:
         shutil.copytree(stage, TARGET)
         if fresh:
             publish(repo, tmp, stage)
-    print(f"BRAXHORN_OBOZ_ARENA przywrócono BRAX ({FIGHTERS['BRAX']}) i NYXA ({FIGHTERS['NYXA']}): {n} akcji, sumy SHA-256 OK")
+    print(f"BRAXHORN_OBOZ_ARENA przywrócono ligę ({len(FIGHTERS)} zawodników): {n} akcji, sumy SHA-256 OK")
 
 
 def preflight(repo: str) -> None:
@@ -215,7 +261,7 @@ def preflight(repo: str) -> None:
     if art.returncode == 0 and art.stdout.strip() == "false":
         print("BRAXHORN_OBOZ_ARENA preflight: artefakt Areny dostępny — OK (kopia zapisze się przy restore)")
         return
-    print("::error::BRAXHORN_OBOZ_ARENA brak paczki Braxa i Nyxy: ani kopii w " + RELEASE_TAG + ", ani artefaktu " + ARTIFACT)
+    print("::error::BRAXHORN_OBOZ_ARENA brak paczki Ligi: ani kopii w " + RELEASE_TAG + ", ani artefaktu " + ARTIFACT)
     sys.exit(1)
 
 
@@ -229,6 +275,8 @@ def main() -> None:
         preflight(a.repo)
     elif a.mode == "restore":
         restore(a.repo)
+        import camp_security
+        camp_security.restore(a.repo)
     else:
         print("BRAXHORN_OBOZ_ARENA weryfikacja lokalna:", verify(a.folder), "akcji")
 

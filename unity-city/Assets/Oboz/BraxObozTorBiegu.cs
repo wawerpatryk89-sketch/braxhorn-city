@@ -65,6 +65,13 @@ public sealed class BraxObozProbaBiegowa
     public bool Limit=>Czas>(Tor.Sprint?50:210) && !Koniec;
     public const double Krok=1.0/120;
     double reszta;
+    public int FormaRywala=90;
+    public static double WynikAI(BraxObozTorBiegu tor,int forma)
+    {
+        var p=new BraxObozProbaBiegowa(tor,3){FormaRywala=forma};
+        while(p.Rywal.Meta<0 && !p.Limit)p.Aktualizuj(.25,0);
+        return p.Rywal.Meta;
+    }
     public BraxObozProbaBiegowa(BraxObozTorBiegu tor,double oczekiwanie)
     {Tor=tor;Czas=-Math.Max(2.5,oczekiwanie);}
     public void Aktualizuj(double dt,double wychylenie)
@@ -81,7 +88,8 @@ public sealed class BraxObozProbaBiegowa
                 Biegnij(Gracz,Czas<(Falstart ? .65:0)-1e-8?0:gaz);
                 double zostalo=Tor.Dystans-Rywal.Metry;
                 double tempo=Tor.Sprint ? .98:(zostalo<79 ? .99:Rywal.Metry<26 ? .89:.759+.023*Math.Sin(Czas*.31));
-                Biegnij(Rywal,Czas<.245?0:tempo);
+                double roznica=(FormaRywala-90)*.003;
+                Biegnij(Rywal,Czas<.245-roznica?0:Math.Min(1,tempo+roznica));
             }
             Czas+=Krok;
         }

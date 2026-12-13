@@ -604,6 +604,9 @@ public static class BraxObozNowe
     /// <summary>Sam napis (tablice turnieju, podium, logo na płótnie): TextMesh na powierzchni, 8 mm w stronę widza.</summary>
     static void SamNapis(Transform parent, Akcja a, Vector3 p, Font font)
     {
+        if(a.id=="turniej/drabinka/naglowek")a.napis="LIGA · TURNIEJ";
+        if(a.id=="turniej/drabinka/naglowek0")a.napis="LIDERZY";
+        if(a.id=="turniej/drabinka/naglowek1")a.napis="RYWAL / 1.";
         var go = new GameObject("Napis · " + a.id);
         go.transform.SetParent(parent, false);
         go.transform.rotation = Quaternion.Euler(a.pochyl, a.yaw, 0);

@@ -413,7 +413,7 @@ public sealed class BraxMinigra : MonoBehaviour
         var top=new Rect(Mathf.Min(safe.center.x-s*.46f,safe.xMax-s*1.38f),safe.yMin+s*.02f,s*.92f,s*.2f);
         BraxGui.Pigulka(top,BraxGui.Panel);
         var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
-        string naglowek=lina?"BRAX     ·     "+Mathf.Abs(PrzewagaLiny).ToString("0.00")+" m     ·     NYXA":
+        string naglowek=lina?BraxObozPlan.Gracz+"     ·     "+Mathf.Abs(PrzewagaLiny).ToString("0.00")+" m     ·     "+BraxObozPlan.Rywal:
             sanie?"PCHANIE SAŃ   ·   "+MetrySan.ToString("0.0")+" / 16 m":
             tytul+" · "+(1+proby/liczbaFaz)+"/"+seria.cykle;
         if(obciazenie.Aktywne)
@@ -458,8 +458,8 @@ public sealed class BraxMinigra : MonoBehaviour
             BraxGui.Prostokat(new Rect(Mathf.Min(bar.center.x,znacznik),bar.y,
                 Mathf.Abs(bar.center.x-znacznik),bar.height),PrzewagaLiny>=0?BraxGui.Akcent:BraxGui.Trafienie);
             BraxGui.Prostokat(new Rect(znacznik-.006f*s,bar.y-.005f*s,.012f*s,bar.height+.01f*s),Color.white);
-            if(KoniecLiny)wskazowka=przewaga>0?"WYGRYWA BRAX":przewaga<0?"WYGRYWA NYXA":"REMIS";
-            else if(fazaRuszyla)wskazowka=Zaliczy?"BRAX CIĄGNIE":"NYXA CIĄGNIE";
+            if(KoniecLiny)wskazowka=przewaga>0?"WYGRYWA "+BraxObozPlan.Gracz:przewaga<0?"WYGRYWA "+BraxObozPlan.Rywal:"REMIS";
+            else if(fazaRuszyla)wskazowka=Zaliczy?BraxObozPlan.Gracz+" CIĄGNIE":BraxObozPlan.Rywal+" CIĄGNIE";
             else if(proby==0)wskazowka="CIĄGNIJ  ·  CEL 1,50 m";
             else postep=Mathf.Clamp01(1f-czekanieNaRuch/(DlugoscFazy+OknoSerii));
         }
@@ -536,7 +536,7 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             aktywna = false; koniec = null;
             Zakonczona?.Invoke(-1f);
-            BraxSport.Pokaz("NYXA NIE JEST GOTOWA DO TARCZ", 2f);
+            BraxSport.Pokaz("PARTNER NIEDOSTĘPNY · TARCZE", 2f);
         }
     }
 
