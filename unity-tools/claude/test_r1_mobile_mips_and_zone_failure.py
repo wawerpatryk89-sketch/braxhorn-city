@@ -1,9 +1,4 @@
-"""Miasto R1: budżet tekstur i pakowania APK na telefon (decyzja właściciela 9.11: „te apk każda jedna ma straszną wagę”).
-
-Stan odniesienia: build 874f194 (3.11) = 743 MB. Zmiany 7.11 (2K na elewacjach, LZ4, mip 0 na telefonie) dały 1349 MB
-i zostały cofnięte 9.11. Test pilnuje ZACHOWANIA (limity i opcje), nie dokładnego brzmienia kodu.
-Source-only regression. Unity/Android and installed APK are NOT exercised.
-"""
+"""Android R1. Profile importu modeli, skanów i grafik oraz wspólne ustawienia telefonu."""
 import re
 import unittest
 from pathlib import Path
@@ -18,22 +13,29 @@ def strip_comments(src):
     return re.sub(r'//[^\n]*|/\*[\s\S]*?\*/', '', src)
 
 class CityR1MobileTextureBudget(unittest.TestCase):
-    def test_facade_textures_capped_at_1k_on_import(self):
+    def test_android_r1_przywraca_minimum_2k_takze_po_wznowieniu(self):
+        code=strip_comments(BUILD).split("static void CapFacadeTextures(",1)[1].split("static void SizeReport(",1)[0]
+        self.assertIn('target == BuildTarget.Android && BraxRejonBuildu.Rejon == "miasto"',code)
+        self.assertRegex(code,r'int\s+maxClosePixels\s*=\s*r1\s*\?\s*2048\s*:\s*1024;')
+        self.assertIn('if(!r1 && (lower.Contains("sand")',code)
+        self.assertIn("if (Math.Max(w,h) > 2048) limit = 4096;",code)
+        self.assertIn("imp.maxTextureSize = limit;",code)
+        self.assertIn("ps.maxTextureSize=limit",code)
+        self.assertIn("if(!r1 && ps.compressionQuality>50)",code)
+
+    def test_obrazy_glb_i_kopie_chronione_do_pakowania(self):
         code=strip_comments(BUILD)
-        m=re.search(r'int\s+maxClosePixels\s*=\s*([^;]+);',code)
-        self.assertIsNotNone(m,"CapFacadeTextures musi ustawiać maxClosePixels")
-        self.assertNotIn("2048",m.group(1),"elewacje/bruk/PBR Androida: limit 1K (9.11), nie 2K")
-        self.assertIn("1024",m.group(1))
-        self.assertIn("ps.maxTextureSize=maxClosePixels",code)
+        for etap in ('import','pakowanie'):
+            self.assertIn('target == BuildTarget.Android) ModeleAndroidR1("'+etap+'")',code)
+        self.assertLess(code.index('CapFacadeTextures(target)'),code.index('ModeleAndroidR1("pakowanie")'))
+        self.assertLess(code.index('ModeleAndroidR1("pakowanie")'),code.index('result=BuildAndroidSeparately('))
+        self.assertRegex(code,r'if \(r1 && \(BraxCityMaterials.KopiaModeluR1\(path\) \|\| BraxMiastoAssetyTekstury.ZrodloModelu\(path\)\)\)\s*\{\s*kept\+\+;\s*continue;')
+        self.assertIn('if (rozmiar < 2048) ponizej2K++',code)
+        self.assertIn('ponizej_2K_z_kopiami=',code)
 
-    def test_extracted_glb_and_city_pack_textures_capped_at_1k(self):
-        extracted=strip_comments((ROOT/"unity-city/Assets/Editor/Claude/BraxClaudeGlbTekstury.cs").read_text(encoding="utf-8"))
-        self.assertRegex(extracted,r'ps\.maxTextureSize\s*=\s*1024\s*;')
-        self.assertNotRegex(extracted,r'ps\.maxTextureSize\s*=\s*platform\s*==\s*"Android"\s*\?\s*2048')
-
-    def test_owner_graphics_only_murals_above_1k(self):
+    def test_grafiki_2k_i_mural_4k(self):
         bill=strip_comments((ROOT/"unity-city/Assets/Editor/Claude/BraxGrafikiImport.cs").read_text(encoding="utf-8"))
-        # mural 19 (cała szara ściana siłowni, właściciel) = jedyny 4K; murale z bliska / ekran = 2K; reszta billboardów = 1K
+        self.assertIn('bool zBliska = ekran || plik == "02" || BraxMiastoAssetyTekstury.AndroidR1;',bill)
         self.assertRegex(bill,r'plik\s*==\s*"19"\s*\?\s*4096')
         self.assertRegex(bill,r'zBliska\s*\?\s*2048\s*:\s*1024')
 

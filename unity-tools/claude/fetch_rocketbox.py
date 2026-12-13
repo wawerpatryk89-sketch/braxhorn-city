@@ -5,7 +5,7 @@ github.com/microsoft/Microsoft-Rocketbox, zatwierdzony commit 0943055d…, BEZ L
 Pobiera TYLKO potrzebne pliki (git: częściowy klon bez blobów + sparse checkout po ścieżkach, partiami; awaryjnie
 pojedyncze pliki z raw.githubusercontent.com tego samego commitu):
   • 24 postacie dorosłych (FBX bez mimiki — szkielet Bip01 z kośćmi twarzy, 81 kości, ok. 7,4 tys. trójkątów),
-  • tekstury *_color / *_normal (bez specular i „wrinkle”) — TGA 2048 → PNG: kolor i włosy 1024, normalne 512
+  • tekstury *_color / *_normal (bez specular i „wrinkle”) — TGA → PNG. W R1 zachowujemy rozmiar źródła do 4096 dla koloru, włosów i normalnych
     (telefon; Unity i tak kompresuje — BraxRocketboxImport),
   • ok. 60 animacji (chód, bieg, postój, rozmowa z gestami, telefon, picie, siedzenie na krześle / przy stole, doping,
     klaskanie, taniec, praca za ladą).
@@ -22,6 +22,7 @@ Uruchamiane w CI przed autorzy.py (CREDITS.md trafia na ekran AUTORZY) i przed U
 """
 import json, os, shutil, subprocess, sys, time, urllib.request
 from pathlib import Path
+from fetch_polyhaven import r1_android
 
 REPO = "https://github.com/microsoft/Microsoft-Rocketbox.git"
 COMMIT = "0943055db6ec570bcef9f2c8b41c9e5467c808f9"
@@ -29,8 +30,9 @@ RAW = "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/" + COMMI
 ROOT = Path(__file__).resolve().parents[2]
 DST = ROOT / "unity-city" / "Assets" / "Source" / "Rocketbox"
 TMP = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "rocketbox-src"
-WERSJA = 3            # zmiana = ponowne pobranie (manifest.json)
-KOLOR, NORMALNA = 1024, 512
+R1 = r1_android()
+WERSJA = 4 if R1 else 3   # nie uznajemy poprzedniego eksportu 1024/512 za pełne źródło
+KOLOR, NORMALNA = (4096, 4096) if R1 else (1024, 512)
 
 # postacie: (kategoria/nazwa, tekstury *_color / *_normal — lista do trybu awaryjnego z raw.githubusercontent.com)
 POSTACIE = {
@@ -133,7 +135,11 @@ def png(src: Path, dst: Path, rozmiar: int, alfa: bool, maska=None):
         from PIL import Image
         im = Image.open(src)
         im = im.convert("RGBA" if alfa else "RGB")
-        if im.size[0] > rozmiar:
+        if R1:
+            if max(im.size) < 2048:
+                log("NIE SPEŁNIA 2K", src.name, im.size)
+            im.thumbnail((rozmiar, rozmiar), Image.LANCZOS)
+        elif im.size[0] > rozmiar:
             im = im.resize((rozmiar, rozmiar), Image.LANCZOS)
         if maska is not None and not alfa:
             im = im.convert("RGBA"); im.putalpha(maska.resize(im.size))
@@ -167,7 +173,7 @@ def obrob_postac(klucz, zrodlo: Path):
         if "_body_color" in n and head is not None:
             try:
                 from PIL import Image
-                maska = maska_ubran(Image.open(t).convert("RGB").resize((KOLOR, KOLOR)), Image.open(head))
+                maska = maska_ubran(Image.open(t).convert("RGB").resize((1024, 1024)), Image.open(head))
             except Exception as e:
                 log("maska", t.name, e)
             if maska is not None: maski += 1
@@ -268,7 +274,7 @@ def main():
         "# Ludzie — Microsoft Rocketbox\n\n"
         "Postacie i animacje: Microsoft Rocketbox Avatar Library — Microsoft, licencja MIT "
         "(https://github.com/microsoft/Microsoft-Rocketbox, commit " + COMMIT[:12] + "). Pełny tekst licencji: LICENSE.md.\n"
-        "Zmiany: tekstury zmniejszone (kolor 1024 px, normalne 512 px), w kanale alfa tekstur ciała maska ubrań "
+        f"Limity map w pikselach — kolor {KOLOR}, normalne {NORMALNA}. W kanale alfa tekstur ciała maska ubrań "
         "(przebarwianie ubrań w grze); animacje chodu i biegu w grze „w miejscu” (ruch postaci prowadzi skrypt).\n",
         encoding="utf-8")
     man.write_text(json.dumps({"wersja": WERSJA, "commit": COMMIT, "tryb": tryb, "postacie": postacie,

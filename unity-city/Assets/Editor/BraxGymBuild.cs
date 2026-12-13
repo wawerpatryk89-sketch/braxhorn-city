@@ -142,14 +142,84 @@ public static class BraxGymBuild
         return ok;
     }
 
-    // 9.11 (właściciel: „te apk każda jedna ma straszną wagę”): powrót do limitu 1K na elewacjach/bruku/PBR Androida,
-    // jak w buildzie 874f194 (743 MB). Zmiana 7.11 na 2K (23e2c7b8, bez cytatu właściciela i bez pomiaru) dała +365 MB tekstur
-    // i strefę Nabrzeże 96→227 MB. 2K/4K zostają TYLKO dla murali, szyldów i grafik właściciela (wyjątki niżej + BraxGrafikiImport).
-    // LZ4 w BuildPlayerOptions (ten sam commit) zdjęte: APK/zawartość 55 % → 76 %, ok. +300 MB. Streaming mipmap na importerze zostaje.
+    // Poprzednia Library może zawierać prawidłowo podłączone obrazy z dawnym limitem 512/1024.
+    // Sprawdzamy profil także po wznowieniu. Nie ładujemy do RAM wszystkich tekstur naraz.
+    static void ModeleAndroidR1(string etap)
+    {
+        var mapy = new List<string>();
+        int zmienione = 0, uwagi = 0;
+        var sciezki = AssetDatabase.GetAllAssetPaths();
+        AssetDatabase.StartAssetEditing();
+        try
+        {
+            foreach (string path in sciezki)
+            {
+                if (!BraxMiastoAssetyTekstury.ZrodloModelu(path) && !BraxCityMaterials.KopiaModeluR1(path)) continue;
+                try
+                {
+                    var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                    if (!imp) continue;
+                    mapy.Add(path);
+                    if (!BraxMiastoAssetyTekstury.UstawModelR1(imp)) continue;
+                    imp.SaveAndReimport();
+                    zmienione++;
+                }
+                catch (Exception ex)
+                {
+                    uwagi++;
+                    Debug.LogWarning("BRAX_R1_GLB_IMPORT " + path + " " + ex.Message);
+                }
+            }
+        }
+        finally { AssetDatabase.StopAssetEditing(); }
+
+        int do512 = 0, do1K = 0, do2K = 0, do4K = 0, ponad4K = 0, ponizej2K = 0;
+        foreach (string path in mapy)
+        {
+            try
+            {
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (!imp) { uwagi++; Debug.LogWarning("BRAX_R1_GLB_IMPORT brak importera " + path); continue; }
+                imp.GetSourceTextureWidthAndHeight(out int w, out int h);
+                int rozmiar = Math.Max(w, h);
+                if (rozmiar < 2048) ponizej2K++;
+                if (rozmiar <= 512) do512++;
+                else if (rozmiar <= 1024) do1K++;
+                else if (rozmiar <= 2048) do2K++;
+                else if (rozmiar <= 4096) do4K++;
+                else ponad4K++;
+                var ps = imp.GetPlatformTextureSettings("Android");
+                if (!ps.overridden || ps.maxTextureSize != BraxMiastoAssetyTekstury.LimitModeluR1 ||
+                    imp.maxTextureSize != BraxMiastoAssetyTekstury.LimitModeluR1 ||
+                    ps.format != TextureImporterFormat.ASTC_6x6 || !imp.mipmapEnabled || !imp.streamingMipmaps ||
+                    imp.npotScale != TextureImporterNPOTScale.None || imp.filterMode != FilterMode.Trilinear ||
+                    imp.anisoLevel != 8 || imp.isReadable)
+                {
+                    uwagi++;
+                    Debug.LogWarning("BRAX_R1_GLB_IMPORT " + path + " zrodlo=" + w + "x" + h +
+                        " Android=" + ps.maxTextureSize + " format=" + ps.format);
+                }
+            }
+            catch (Exception ex)
+            {
+                uwagi++;
+                Debug.LogWarning("BRAX_R1_GLB_IMPORT odczyt " + path + " " + ex.Message);
+            }
+        }
+        if (ponizej2K != 0)
+            Debug.LogWarning("BRAX_R1_GLB_IMPORT etap=" + etap + " ponizej_2K_z_kopiami=" + ponizej2K);
+        Debug.Log("BRAX_R1_GLB_IMPORT etap=" + etap + " limit=" + BraxMiastoAssetyTekstury.LimitModeluR1 +
+            " mapy_z_kopiami=" + mapy.Count + " zrodla_do512=" + do512 + " 513-1024=" + do1K +
+            " 1025-2048=" + do2K + " 2049-4096=" + do4K + " ponad4096=" + ponad4K +
+            " poprawione=" + zmienione + " uwagi=" + uwagi);
+    }
+
+    // Android R1 zachowuje do 2K dla nawierzchni i fasad, osobny profil modeli i grafik.
     static void CapFacadeTextures(BuildTarget target)
     {
         string platform=target==BuildTarget.Android?"Android":"WebGL";
-        int maxClosePixels=1024;
+        bool r1 = target == BuildTarget.Android && BraxRejonBuildu.Rejon == "miasto";
+        int maxClosePixels = r1 ? 2048 : 1024;
         string[] folders={"Assets/Source/City/Images","Assets/PlayableGenerated/CityRebuild/Textures","Assets/Source/CityRebuild/textures","Assets/Source/Claude/PolyHaven/textures","Assets/Source/HarborBeach/Textures","Assets/CityRebuild/Brand"};
         folders=folders.Where(AssetDatabase.IsValidFolder).ToArray();
         if(folders.Length==0)return;
@@ -163,6 +233,11 @@ public static class BraxGymBuild
         foreach(var guid in AssetDatabase.FindAssets("t:Texture2D",folders))
         {
             string path=AssetDatabase.GUIDToAssetPath(guid);string lower=path.ToLowerInvariant();
+            if (r1 && (BraxCityMaterials.KopiaModeluR1(path) || BraxMiastoAssetyTekstury.ZrodloModelu(path)))
+            {
+                kept++;
+                continue;
+            }
             // Przed pakowaniem odtwórz profil skanu po wznowieniu świata.
             // Starsze generatory potrafiły zmienić wspólną kopię na 512 lub 1024.
             if(target==BuildTarget.Android && BraxCityMaterials.NapisR1(path)){kept++;continue;}
@@ -189,7 +264,7 @@ public static class BraxGymBuild
                 catch(Exception ex) { uwagiR1++; Debug.LogWarning("BRAX_R1_PBR_IMPORT "+path+" "+ex.Message); }
                 continue;
             }
-            if(lower.Contains("sand")||lower.Contains("tatami")||lower.Contains("leather")||lower.Contains("mural")||lower.Contains("terry")||lower.Contains("linen")||lower.Contains("gingham")){kept++;continue;}
+            if(!r1 && (lower.Contains("sand")||lower.Contains("tatami")||lower.Contains("leather")||lower.Contains("mural")||lower.Contains("terry")||lower.Contains("linen")||lower.Contains("gingham"))){kept++;continue;}
             var imp=AssetImporter.GetAtPath(path) as TextureImporter;if(!imp)continue;
             var ps=imp.GetPlatformTextureSettings(platform);
             // Streaming works only with generated mipmaps AND importer opt-in.
@@ -208,10 +283,22 @@ public static class BraxGymBuild
                 imp.mipmapEnabled=true;
                 imp.streamingMipmaps=true;
             }
-            bool platformChanged=!ps.overridden || ps.maxTextureSize!=maxClosePixels;
+            // Stare wyjątki (piasek, skóra, tkanina) też wymagają naprawy po wznowieniu.
+            // Zachowaj wyższy profil i nie zmniejszaj dostępnego oryginału 4K.
+            int limit = maxClosePixels;
+            bool defaultChanged = false;
+            if (r1)
+            {
+                imp.GetSourceTextureWidthAndHeight(out int w, out int h);
+                if (Math.Max(w,h) > 2048) limit = 4096;
+                limit = Math.Max(limit, ps.overridden ? ps.maxTextureSize : imp.maxTextureSize);
+                defaultChanged = imp.maxTextureSize < limit;
+                if (defaultChanged) imp.maxTextureSize = limit;
+            }
+            bool platformChanged=defaultChanged || !ps.overridden || ps.maxTextureSize!=limit;
             if(!platformChanged&&!streamingChanged)continue;
-            ps.name=platform;ps.overridden=true;ps.maxTextureSize=maxClosePixels;
-            if(ps.compressionQuality>50)ps.compressionQuality=50;
+            ps.name=platform;ps.overridden=true;ps.maxTextureSize=limit;
+            if(!r1 && ps.compressionQuality>50)ps.compressionQuality=50;
             imp.SetPlatformTextureSettings(ps);imp.SaveAndReimport();changed++;
         }
         }finally{AssetDatabase.StopAssetEditing();}
@@ -241,7 +328,7 @@ public static class BraxGymBuild
         if(skanyR1.Count>0 || uwagiR1>0)
             Debug.Log("BRAX_R1_PBR_IMPORT limit=2048 mapy="+skanyR1.Count+" zrodlo_ponad_1K="+ponad1K+
                 " naprawione="+poprawioneR1+" uwagi="+uwagiR1);
-        Debug.Log("BRAXHORN_TEXTURE_CAP "+platform+": limit="+maxClosePixels+
+        Debug.Log("BRAXHORN_TEXTURE_CAP "+platform+": bazowy limit="+maxClosePixels+
             " px dla pozostałych tekstur, zmienione="+changed+", pozostawione wyjątkowe tekstury="+kept);
     }
 
@@ -326,6 +413,7 @@ public static class BraxGymBuild
         // 10.12 (ETAP 1 zabity: exit 137 na imporcie 71-min seta DJ po 2 h generowania): długie utwory z paczek prywatnych
         // importowane teraz, przy pustej pamięci, od razu z docelowymi ustawieniami (BraxPrywatnaMuzykaImport)
         try{BraxPrywatnaMuzykaImport.ImportujWczesnie();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: wczesny import muzyki: "+e);}
+        if (miasto && target == BuildTarget.Android) ModeleAndroidR1("import");
         try{BraxClaudeGlbTekstury.Sprawdz();}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola tekstur .glb: "+e);}
         // PAMIĘĆ PODRĘCZNA REJONU: trafienie = sceny i zasoby rejonu z buildu o tym samym kluczu → bez generowania.
         string wymaganyEtap = miasto && !sceneOnly && target==BuildTarget.Android ? BraxRejonBuildu.WymaganyEtapR1 : "";
@@ -807,13 +895,12 @@ public static class BraxGymBuild
             Debug.Log("BRAXHORN_ETAP_1 rejon="+rejon+" wygenerowany, znacznik zapisany, APK w następnym przebiegu — "+etapOpis);
             return;
         }
-        // Budżet tekstur (decyzja właściciela 31.10): 2K tylko z bliska (rośliny, piasek, worki, tatami, skóra, mural),
-        // elewacje, place i billboardy oglądane z daleka do 1K. Globalny override (overrideMaxTextureSize) reimportował
-        // WSZYSTKIE ~1400 tekstur i build zdjęć przekroczył limit 2 h — dlatego per plik, tylko ~190 tekstur.
+        // Sprawdź również kopie powstałe podczas generowania i po odtworzeniu gotowego świata.
         EditorUserBuildSettings.overrideMaxTextureSize=0;
         EditorUserBuildSettings.overrideTextureCompression=UnityEditor.Build.OverrideTextureCompression.NoOverride;
         var tTex=DateTime.UtcNow;
         CapFacadeTextures(target);
+        if (rejon == "miasto" && target == BuildTarget.Android) ModeleAndroidR1("pakowanie");
         BraxRejonBuildu.Czas("obrobka_tekstur",tTex);
         // Shared checkpoint contract 1d83c1a: validated generation survives a later APK failure.
         if(!zPamieci&&rejon!="oba"){BraxRejonBuildu.ZapiszZnacznik(target,scenePaths,sourceCommit,t0);BraxPostep.Sprzatnij();}

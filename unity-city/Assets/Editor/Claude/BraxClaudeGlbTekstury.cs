@@ -6,7 +6,7 @@ using UnityEngine;
 
 // Tekstury wyjęte z modeli .glb przez unity-tools/claude/odchudzanie_modeli.py (folder _tekstury_glb obok modelu).
 // glTFast w edytorze bierze ten asset zamiast tworzyć nieskompresowaną kopię RGBA32 — tu ustawiamy kompresję platformy
-// (ETC2 na Androidzie, DXT w przeglądarce), limit 1K na telefonie i w przeglądarce (9.11: powrót z 2K — waga APK), mipmapy + streaming, brak kopii do odczytu.
+// R1 na Androidzie zachowuje natywną rozdzielczość do 4096, mipmapy i streaming, bez kopii CPU.
 // „__lin” w nazwie = obraz danych (normalne, chropowatość/metal, okluzja) → bez sRGB, tak jak oczekuje glTFast.
 // Normalne zostają typu Default (glTFast i CityStaticPBR czytają XYZ, nie DXT5nm).
 public sealed class BraxClaudeGlbTekstury : AssetPostprocessor
@@ -130,22 +130,18 @@ public sealed class BraxClaudeGlbTekstury : AssetPostprocessor
         t.maxTextureSize = 2048; t.textureCompression = TextureImporterCompression.Compressed;
         foreach (var platform in new[] { "Android", "WebGL" })
         {
+            if (platform == "Android" && BraxMiastoAssetyTekstury.AndroidR1)
+            {
+                BraxMiastoAssetyTekstury.UstawModelR1(t);
+                continue;
+            }
+            // Dotychczasowe limity dotyczą WebGL i pozostałych rejonów.
             var ps = t.GetPlatformTextureSettings(platform);
             ps.name = platform; ps.overridden = true; ps.maxTextureSize = 1024;
             // 10.12: drobna elektronika właściciela w sklepie RTV·GSM (26 modeli × do 13 obrazów) — 512 na telefonie
             if (assetPath.Contains("/bydgoszcz_elektronika/")) ps.maxTextureSize = 512;
             ps.format = TextureImporterFormat.Automatic; ps.textureCompression = TextureImporterCompression.Compressed;
             ps.compressionQuality = 50;
-            if (platform == "Android" && BraxMiastoAssetyTekstury.BliskieR1(assetPath))
-                BraxMiastoAssetyTekstury.ProfilAndroid(ps);
-            else if (platform == "Android" && BraxRejonBuildu.Rejon == "miasto" &&
-                     assetPath.StartsWith("Assets/Source/Prywatne/Miasto/bydgoszcz_elektronika/") && t.sRGBTexture)
-            {
-                // Napisy na urządzeniach zachowują do 1K, pomocnicze mapy danych pozostają przy 512.
-                ps.maxTextureSize = 1024;
-                ps.format = TextureImporterFormat.ASTC_6x6;
-                ps.compressionQuality = 100;
-            }
             t.SetPlatformTextureSettings(ps);
         }
     }

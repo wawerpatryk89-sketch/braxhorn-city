@@ -3,7 +3,7 @@
 
 Tekstury Poly Haven 2K -> Assets/Source/Claude/Osiedle/textures/<id>/
   albedo.jpg (kolor, sRGB), normal.jpg (OpenGL), mg.png (R=metal, A=gładkość), ao.jpg
-Modele Poly Haven glTF 1K -> Assets/Source/Claude/Osiedle/models/<id>/<id>.gltf (+bin, tekstury)
+Modele glTF 1K (R1 Android minimum 2K) -> Assets/Source/Claude/Osiedle/models/<id>/<id>.gltf
 Trawa ambientCG Grass004 (CC0) w tym samym układzie.
 Brak któregokolwiek pliku = błąd buildu (żadnych zamienników).
 """
@@ -238,9 +238,57 @@ def kasyno_extra(out_path):
     img.save(out_path)
 
 
+def _r1_maps(slug, sizes):
+    """Zachowaj wyższą jakość w pamięci, nawet jeśli z kompletu wypadła jedna mapa."""
+    from fetch_region import _dane_mapy
+    urls = files(slug)
+    color = next((k for k in ("Diffuse", "diff", "Color", "diffuse", "coll1", "coll2") if k in urls), "Diffuse")
+    channels = ["arm"] if "arm" in urls else ["Rough"] + (["AO"] if "AO" in urls else [])
+    minimum = max(2048, max(sizes.values()))
+    error = None
+    for res in (("4k",) if minimum > 2048 else ("2k", "4k")):
+        try:
+            maps = {}
+            for key in [color, "nor_gl"] + channels:
+                choices = urls[key][res]
+                fmt = next((ext for ext in ("jpg", "png", "exr") if ext in choices), None)
+                if fmt is None:
+                    raise ValueError(f"{slug} brak mapy {key} {res}")
+                maps[key] = img(_dane_mapy(choices[fmt], fmt, zachowaj_png=True))
+                maps[key].load()
+            size = maps[color].size
+            if max(size) < minimum or any(m.size != size for m in maps.values()):
+                raise ValueError(f"{slug} niespójne mapy lub spadek jakości")
+            if "arm" in maps:
+                ao, rough, metal = maps["arm"].convert("RGB").split()
+            else:
+                ao, rough, metal = maps.get("AO"), maps["Rough"], None
+            return maps[color], maps["nor_gl"], rough, metal, ao
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
+            error = exc
+    raise ValueError(f"{slug}: brak kompletu minimum 2K") from error
+
+
 def main() -> int:
+    from fetch_polyhaven import cached_edges, fetch_model_mm, r1_android
+    r1 = r1_android()
     report = {"source": "Poly Haven + ambientCG (CC0)", "textures": {}, "models": {}}
+    outputs = ("albedo.jpg", "normal.jpg", "mg.png", "ao.jpg")
     for t, role in TEXTURES.items():
+        if r1:
+            folder = ROOT / "textures" / t
+            sizes = cached_edges(folder, outputs)
+            if min(sizes.values()) < 2048:
+                try:
+                    save_set(folder, *_r1_maps(t, sizes))
+                except Exception as exc:
+                    report["textures"][t] = f"NIE SPEŁNIA 2K: {exc}"
+                    report.setdefault("texturesBelow2k", {})[t] = min(sizes.values())
+                    print("::warning::R1 TEX", t, report["textures"][t])
+                    continue
+            report["textures"][t] = role
+            print("TEX", t, "OK", role)
+            continue
         f = files(t)
         def m(key):
             # build 5: leather_red_02 nie ma klucza „Diffuse” (Poly Haven: „diff” / „Color”) — ten sam zapas co fetch_region.py
@@ -261,6 +309,9 @@ def main() -> int:
         report["textures"][t] = role
         print("TEX", t, "OK", role)
     for mid in MODELS:
+        if r1:
+            fetch_model_mm(ROOT / "models" / mid, mid, report, files, get)
+            continue
         f = files(mid)
         if "gltf" not in f:
             report["models"][mid] = "BRAK gltf"; print("MODEL", mid, "BRAK gltf"); continue
@@ -276,17 +327,24 @@ def main() -> int:
             n += 1
         report["models"][mid] = n
         print("MODEL", mid, "files", n)
-    z = zipfile.ZipFile(io.BytesIO(get("https://ambientcg.com/get?file=Grass004_2K-JPG.zip")))
-    names = z.namelist()
-    def member(token):
-        for n in names:
-            if token in n and n.lower().endswith((".jpg", ".png")):
-                return img(z.read(n))
-        return None
-    color, normal, rough, ao = member("_Color"), member("_NormalGL"), member("_Roughness"), member("_AmbientOcclusion")
-    if color is None or normal is None or rough is None:
-        raise RuntimeError("Grass004: brak map: " + ", ".join(names))
-    save_set(ROOT / "textures" / "grass004", color, normal, rough, None, ao)
+    grass = ROOT / "textures" / "grass004"
+    old = cached_edges(grass, outputs + ("arm.png",)) if r1 else {}
+    if not r1 or min(old.values()) < 2048:
+        quality = "4K" if max(old.values(), default=0) > 2048 else "2K"
+        z = zipfile.ZipFile(io.BytesIO(get(f"https://ambientcg.com/get?file=Grass004_{quality}-JPG.zip")))
+        names = z.namelist()
+        def member(token):
+            for n in names:
+                if token in n and n.lower().endswith((".jpg", ".png")):
+                    return img(z.read(n))
+            return None
+        color, normal, rough, ao = member("_Color"), member("_NormalGL"), member("_Roughness"), member("_AmbientOcclusion")
+        if color is None or normal is None or rough is None:
+            raise RuntimeError("Grass004: brak map: " + ", ".join(names))
+        if r1 and (max(color.size) < max(2048, max(old.values())) or any(
+                m is not None and m.size != color.size for m in (normal, rough, ao))):
+            raise ValueError("Grass004: niespójne mapy lub spadek jakości")
+        save_set(grass, color, normal, rough, None, ao)
     report["textures"]["grass004"] = "trawniki (ambientCG)"
     print("TEX grass004 OK")
     # Niebo dzienne z chmurami (to samo co w mieście): Poly Haven kloofendal_48d_partly_cloudy_puresky,

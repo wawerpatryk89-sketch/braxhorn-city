@@ -168,6 +168,10 @@ public static partial class BraxCityMaterials
     // stay referenced with glTFast's existing encoding; neither source nor importer is edited.
     // R1. Ten sam komplet w obu bibliotekach (kolor, normalna GL i ARM).
     // Znacznik kopii chroni mapy przed drugim limitem 1K po zapisie świata.
+    const string PrefiksModeluR1 = "r1_glb_";
+    public static bool KopiaModeluR1(string path) =>
+        path.StartsWith(TextureFolder + "/" + PrefiksModeluR1, StringComparison.Ordinal);
+
     const string PrefiksR1 = "r1_blisko_";
     public static bool BliskaKopiaR1(string path) =>
         path.StartsWith(TextureFolder + "/" + PrefiksR1, StringComparison.Ordinal);
@@ -196,6 +200,7 @@ public static partial class BraxCityMaterials
     // źródłowy nawet przy podglądzie ograniczonym do 1K w edytorze.
     static int LimitKopiiR1(string sourcePath, TextureImporter kopia)
     {
+        if (KopiaModeluR1(kopia.assetPath)) return BraxMiastoAssetyTekstury.LimitModeluR1;
         if (!NapisR1(kopia.assetPath)) return 2048;
         switch (Path.GetFileNameWithoutExtension(sourcePath))
         {
@@ -227,6 +232,7 @@ public static partial class BraxCityMaterials
         }
         if (!path.StartsWith("Assets/Source/CityRebuild/textures/", StringComparison.Ordinal)) return false;
         return path.EndsWith("_diff_2k.jpg", StringComparison.Ordinal)
+            || path.EndsWith("_diffuse_2k.jpg", StringComparison.Ordinal)
             || path.EndsWith("_nor_gl_2k.png", StringComparison.Ordinal)
             || path.EndsWith("_arm_2k.jpg", StringComparison.Ordinal);
     }
@@ -249,7 +255,11 @@ public static partial class BraxCityMaterials
         }
         EnsureFolder(TextureFolder);
         string version = AssetDatabase.GetAssetDependencyHash(sourcePath).ToString();
-        string destination = TextureFolder + "/" + (SkanR1(sourcePath, role) ? PrefiksR1 : GrafikaR1(sourcePath, role) ? PrefiksNapisuR1 : "") + SafeName(source.name) + "_" + role + "_"
+        // Nazwa kopii identyfikuje mapę modelu również po przywróceniu sceny na innej maszynie.
+        bool modelR1 = BraxMiastoAssetyTekstury.AndroidR1 && BraxMiastoAssetyTekstury.ZrodloModelu(sourcePath);
+        string prefiks = modelR1 ? PrefiksModeluR1 : SkanR1(sourcePath, role) ? PrefiksR1 :
+            GrafikaR1(sourcePath, role) ? PrefiksNapisuR1 : "";
+        string destination = TextureFolder + "/" + prefiks + SafeName(source.name) + "_" + role + "_"
                              + Hash128.Compute(key + "|" + version) + extension;
         bool nowy = !File.Exists(destination);
         if (nowy && !AssetDatabase.CopyAsset(sourcePath, destination))
@@ -333,6 +343,7 @@ public static partial class BraxCityMaterials
 
     static bool UstawAndroid(TextureImporter importer, int limit = 2048)
     {
+        if (KopiaModeluR1(importer.assetPath)) return BraxMiastoAssetyTekstury.UstawModelR1(importer);
         var a = importer.GetPlatformTextureSettings("Android");
         int jakosc = BliskaKopiaR1(importer.assetPath) ? 100 : 50;
         if (NapisR1(importer.assetPath)) jakosc = 100;

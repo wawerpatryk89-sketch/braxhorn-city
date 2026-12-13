@@ -3,7 +3,8 @@
 
 Każdy wpis jest OPCJONALNY: brak w katalogu lub błąd pobierania nie przerywa buildu, tylko trafia
 do raportu (kod C# ma zamienniki). Skany PBR w 2K z kopią 1K w razie braku 2K.
-Rozdzielczość modeli określają grupy MODELS_2K i MODELS_1K. Wynik: unity-city/Assets/Source/Claude/PolyHaven/{textures,models}/<id>/
+Grupy modeli mają ustawienia domyślne. R1 Android sprawdza wszystkie glTF na poziomie minimum 2K.
+Wynik: unity-city/Assets/Source/Claude/PolyHaven/{textures,models}/<id>/
 """
 import json
 import pathlib
@@ -295,8 +296,8 @@ def pick(res: dict, *keys):
     raise KeyError(f"brak rozdzielczości {keys} w {list(res)}")
 
 
-def texture(slug: str, report: dict, res=("2k", "1k")) -> None:
-    d = ROOT / "textures" / slug
+def texture(slug: str, report: dict, res=("2k", "1k"), root=None) -> None:
+    d = (root or ROOT) / "textures" / slug
     # Cache z poprzedniego przebiegu może zawierać nagłówki bez obrazu
     # albo stronę błędu zapisaną jako JPG. Sprawdzamy wszystkie trzy mapy.
     try:
@@ -310,15 +311,16 @@ def texture(slug: str, report: dict, res=("2k", "1k")) -> None:
                 _pobierz_teksture(slug, d, report, ("2k",), poprzednie=rozmiar)
             except Exception as exc:
                 _sprawdz_mapy(d)
-                report["textures"][slug] = "cache " + str(rozmiar)
-                print("::warning::R1 zostaje sprawdzona kopia", slug, exc)
+                report["textures"][slug] = "cache NIE SPEŁNIA 2K " + str(rozmiar)
+                report.setdefault("texturesBelow2k", {})[slug] = min(map(max, rozmiar))
+                print("::warning::R1 NIE SPEŁNIA 2K, pozostaje sprawdzona kopia", slug, exc)
             return
         report["textures"][slug] = "already"
         return
     _pobierz_teksture(slug, d, report, res)
 
 
-def _dane_mapy(item: dict, fmt: str) -> bytes:
+def _dane_mapy(item: dict, fmt: str, zachowaj_png=False) -> bytes:
     """Normalne OpenGL i ARM są danymi liniowymi. Pomijamy korekcję gamma."""
     import hashlib
     import io
@@ -328,7 +330,7 @@ def _dane_mapy(item: dict, fmt: str) -> bytes:
         raise ValueError("niepełny transfer mapy PBR")
     if item.get("md5") and hashlib.md5(dane).hexdigest() != item["md5"].lower():
         raise ValueError("suma pliku nie zgadza się z metadanymi Poly Haven")
-    if fmt == "jpg":
+    if fmt == "jpg" or (zachowaj_png and fmt == "png"):
         return dane
     if fmt == "exr":
         import os
@@ -349,7 +351,7 @@ def _dane_mapy(item: dict, fmt: str) -> bytes:
         return buf.getvalue()
 
 
-def _wybierz_mape(src, key, res, slug):
+def _wybierz_mape(src, key, res, slug, sprawdz=False):
     # Pierwszeństwo rozdzielczości przed formatem. Tu wcześniejszy filtr
     # potrafił pominąć 2K EXR i pobrać 1K JPG albo odrzucić cały zestaw.
     fmt = ("jpg", "png")
@@ -358,26 +360,48 @@ def _wybierz_mape(src, key, res, slug):
     elif key == "arm":
         fmt = ("png", "jpg")
     blad = None
+    rezerwa = None
     for r in res:
         for f in fmt:
             item = src.get(r, {}).get(f)
             if not item or not item.get("url"):
                 continue
             try:
-                return _dane_mapy(item, f)
+                dane = _dane_mapy(item, f)
+                if sprawdz:
+                    import io
+                    from PIL import Image
+                    with Image.open(io.BytesIO(dane)) as obraz:
+                        obraz.load()
+                        rozmiar = max(obraz.size)
+                    if rozmiar < 2048:
+                        if rezerwa is None or rozmiar > rezerwa[0]:
+                            rezerwa = (rozmiar, dane)
+                        continue
+                return dane
             except Exception as e:
                 blad = e
                 print(f"::warning::R1 {slug} {key} {r}/{f} — {e}")
+    if rezerwa is not None:
+        return rezerwa[1]
     if blad is not None:
         raise blad
     raise KeyError(f"{slug}: brak mapy {key} {res}")
 
 
 def _pobierz_teksture(slug, d, report, res, poprzednie=None):
+    from fetch_polyhaven import cached_edges, r1_android
+    r1 = r1_android()
+    stare = cached_edges(d, _MAPY_PBR) if r1 else {}
+    if r1:
+        res = ("4k", "2k") if max(stare.values()) > 2048 else ("2k", "4k")
     f = files(slug)
     d.mkdir(parents=True, exist_ok=True)
     maps = {}
     for key, out in (("Diffuse", "diffuse.jpg"), ("nor_gl", "normal.jpg"), ("arm", "arm.jpg")):
+        if stare.get(out, 0) > 2048:
+            maps[out] = (d / out).read_bytes()
+            continue
         src = f.get(key)
         if src is None and key == "Diffuse":
             src = f.get("diff") or f.get("Color")
@@ -388,7 +412,7 @@ def _pobierz_teksture(slug, d, report, res, poprzednie=None):
                 src = f.get("col_01") or f.get("col_02") or f.get("col_03")
         if src is None:
             raise KeyError(f"{slug}: brak mapy {key} ({list(f)})")
-        maps[out] = _wybierz_mape(src, key, res, slug)
+        maps[out] = _wybierz_mape(src, key, res, slug, sprawdz=r1)
     # Bez publikacji urwanych JPEG i bez pozostawiania plików .part w zasobach.
     from tempfile import TemporaryDirectory
     with TemporaryDirectory(dir=d.parent, prefix=".r1-pbr-") as temp:
@@ -396,6 +420,12 @@ def _pobierz_teksture(slug, d, report, res, poprzednie=None):
         for out in _MAPY_PBR:
             (stage / out).write_bytes(maps[out])
         nowe = _sprawdz_mapy(stage)
+        if r1 and min(map(max, nowe)) < 2048:
+            report["textures"][slug] = "NIE SPEŁNIA 2K " + str(nowe)
+            report.setdefault("texturesBelow2k", {})[slug] = min(map(max, nowe))
+            raise ValueError(f"{slug}: brak kompletu 2K, odrzucono {nowe}")
+        if any(max(size) < stare.get(name, 0) for name, size in zip(_MAPY_PBR, nowe)):
+            raise ValueError("Spadek jakości mapy R1")
         if poprzednie:
             if any(max(n) < max(2048, max(p)) for p,n in zip(poprzednie,nowe)):
                 raise ValueError("Brak pełnego kompletu 2K")
@@ -413,12 +443,17 @@ def _pobierz_teksture(slug, d, report, res, poprzednie=None):
                 for out in _MAPY_PBR:
                     (stage / ("old_" + out)).replace(d / out)
             raise
+    if "texturesBelow2k" in report:
+        report["texturesBelow2k"].pop(slug, None)
     report["textures"][slug] = "ok"
     print("TEX", slug, "OK")
 
 
 def model(mid: str, res: str, report: dict) -> None:
+    from fetch_polyhaven import fetch_model_mm, r1_android
     d = ROOT / "models" / mid
+    if r1_android():
+        return fetch_model_mm(d, mid, report, files, get)
     if (d / f"{mid}.gltf").exists() or (d / f"{mid}.glb").exists():
         report["models"][mid] = "already"
         return

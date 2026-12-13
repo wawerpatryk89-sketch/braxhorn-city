@@ -5,9 +5,9 @@ Właściciel 10.11 08:09: „mieliśmy normalne jedzenia, takie prawdziwe… że
 z etykiet”. Poly Haven ma skany pojedynczych owoców i warzyw (CC0): jabłko, cytryna, limonka, cebula, batat, awokado,
 kiwi, granat, gruszki, imbir, kiść bananów — każdy po 2–8 tys. trójkątów, za ciężkie, żeby na półce leżało ich po
 kilkadziesiąt. Ten skrypt:
-  1. pobiera skany (glTF 1K) z Poly Haven,
+  1. pobiera skany (glTF 2K lub 4K) z Poly Haven,
   2. upraszcza każdy owoc do 160–380 trójkątów (meshoptimizer, UV i szwy tekstury zachowane; tekstura i mapa normalnych
-     ze skanu, zmniejszone do 512 px — z odległości sklepu nie widać różnicy),
+     ze skanu, w oryginalnej rozdzielczości 2K lub 4K),
   3. układa je w drewnianej skrzynce z listewek (50 × 30 × 22 cm, drewno rough_wood z Poly Haven) jak na straganie:
      owoce „spadają” jeden po drugim w najniższe wolne miejsce (kule), półtorej warstwy, kopczyk na środku; pod spodem
      fałszywe dno w kolorze skórki (szpary między owocami nie świecą pustką),
@@ -15,13 +15,14 @@ kilkadziesiąt. Ten skrypt:
 Skrzynka ok. 6–9 tys. trójkątów (cały owocowy regał w lokalu i tak znika w LOD dalej niż 25 m).
 
 Użycie:  python3 -I unity-tools/claude/skrzynki_owocow.py [katalog_na_skany]
-Wymaga: numpy, trimesh, Pillow, meshoptimizer (pip).
+Wymaga: numpy, trimesh, Pillow, meshoptimizer, scipy (pip).
 """
 import io
 import json
 import math
 import pathlib
 import sys
+import tempfile
 import urllib.request
 
 import numpy as np
@@ -29,6 +30,10 @@ import trimesh
 import meshoptimizer as mo
 from PIL import Image, ImageDraw
 from scipy import ndimage
+
+# Uruchomienie z -I nie dodaje katalogu skryptu do sys.path.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from fetch_polyhaven import _download_model, _inspect_gltf, cached_edges
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LIB = ROOT / "unity-city" / "Assets" / "Source" / "Claude" / "Library"
@@ -83,29 +88,52 @@ def get(u):
 
 
 def pobierz_model(i, d):
-    p = d / i / (i + ".gltf")
-    if p.exists():
+    folder = d / i
+    p = folder / (i + ".gltf")
+    try:
+        sizes = _inspect_gltf(folder, i)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        sizes = []
+    if sizes and min(sizes) >= 2048:
         return p
-    f = json.loads(get(f"https://api.polyhaven.com/files/{i}"))
-    g = f["gltf"]["1k"]["gltf"]
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_bytes(get(g["url"]))
-    for rel, info in (g.get("include") or {}).items():
-        q = p.parent / rel
-        q.parent.mkdir(parents=True, exist_ok=True)
-        q.write_bytes(get(info["url"]))
-    return p
+    variants = json.loads(get(f"https://api.polyhaven.com/files/{i}"))["gltf"]
+    errors = []
+    for key in ("2k", "4k"):
+        try:
+            _download_model(folder, i, variants[key]["gltf"], get, 2048, sizes)
+            return p
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            errors.append(f"{key}: {exc}")
+    raise ValueError(f"{i}: brak kompletnego skanu min. 2K: {errors}")
 
 
 def pobierz_teksture(i, d):
     out = {}
-    f = json.loads(get(f"https://api.polyhaven.com/files/{i}"))
+    folder = d / i
+    folder.mkdir(parents=True, exist_ok=True)
+    variants = None
     for mapa, klucz in (("kolor", "Diffuse"), ("normalna", "nor_gl")):
-        q = d / i / (klucz + ".jpg")
-        if not q.exists():
-            q.parent.mkdir(parents=True, exist_ok=True)
-            q.write_bytes(get(f[klucz]["1k"]["jpg"]["url"]))
-        out[mapa] = Image.open(q).convert("RGB")
+        q = folder / (klucz + ".jpg")
+        if cached_edges(folder, [q.name])[q.name] < 2048:
+            if variants is None:
+                variants = json.loads(get(f"https://api.polyhaven.com/files/{i}"))
+            errors = []
+            for key in ("2k", "4k"):
+                try:
+                    data = get(variants[klucz][key]["jpg"]["url"])
+                    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+                        new = pathlib.Path(tmp) / q.name
+                        new.write_bytes(data)
+                        if cached_edges(new.parent, [new.name])[new.name] < 2048:
+                            raise ValueError("mapa uszkodzona lub poniżej 2K")
+                        new.replace(q)
+                    break
+                except (OSError, ValueError, TypeError, KeyError) as exc:
+                    errors.append(f"{key}: {exc}")
+            else:
+                raise ValueError(f"{i}/{klucz}: brak poprawnej mapy min. 2K: {errors}")
+        with Image.open(q) as im:
+            out[mapa] = im.convert("RGB")
     return out
 
 
@@ -287,18 +315,18 @@ def dno_owocowe(kawalki, dno, L=.50, W=.30):
     return np.array(V, np.float32), np.array(N, np.float32), np.array(UV, np.float32), np.array(F, np.uint32)
 
 
-def jpg(im, rozmiar, q=86):
-    """Zmniejszona tekstura jako JPEG (trimesh zapisuje do .glb w formacie obrazu — bez tego PNG, 4× większy)."""
+def jpg(im, q=86):
+    """Tekstura bez zmiany wymiarów jako JPEG (trimesh zapisuje do .glb w formacie obrazu — bez tego PNG, 4× większy)."""
     b = io.BytesIO()
-    im.resize((rozmiar, rozmiar), Image.LANCZOS).save(b, "JPEG", quality=q)
+    im.save(b, "JPEG", quality=q)
     b.seek(0)
     return Image.open(b)
 
 
-def material(tex, nrm, rough=.62, rozmiar=512):
+def material(tex, nrm, rough=.62):
     return trimesh.visual.material.PBRMaterial(
-        baseColorTexture=jpg(tex, rozmiar),
-        normalTexture=jpg(nrm, rozmiar, 92) if nrm is not None else None,
+        baseColorTexture=jpg(tex),
+        normalTexture=jpg(nrm, 92) if nrm is not None else None,
         metallicFactor=0.0, roughnessFactor=rough)
 
 
@@ -364,7 +392,7 @@ def rozen_kebaba():
     talerzyk u góry. Oś obrotu = oś Y modelu (x = z = 0), spód pręta y = 0 — gra kręci tym węzłem (BraxObrot). Tekstura i mapa
     normalnych z kodu (przypieczone warstwy, tłuszcz, zwęglone brzegi)."""
     rng = np.random.default_rng(1977)
-    n = 512
+    n = 2048
     s1, s2, s3 = szum2(n, 6, 4, rng), szum2(n, 24, 3, rng), szum2(n, 64, 2, rng)
     y = np.linspace(0, 1, n)[:, None]
     warstwy = (np.sin(y * 2 * math.pi * 31 + s1 * 9 + s2 * 4) * .5 + .5) ** 6                # warstwy nieregularne, słabe
@@ -378,10 +406,10 @@ def rozen_kebaba():
     a *= 1 - .55 * ((s1 > .74) * (s3 > .45))[..., None]                            # zwęglone brzegi
     kol = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
     h = (s3 * .5 + s2 * .3 + warstwy * .2)
-    gy, gx = np.gradient(h)
+    gy, gx = np.gradient(h, .25)  # czterokrotnie gęstsza siatka, ta sama skala wypukłości
     nrm = np.dstack([-gx * 6, -gy * 6, np.ones_like(h)]); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True)
     nrm_im = Image.fromarray(((nrm * .5 + .5) * 255).astype(np.uint8))
-    mat_m = material(kol, nrm_im, .55, 512)
+    mat_m = material(kol, nrm_im, .55)
     # stożek: pierścienie co 2 cm, obwód nieregularny (szum po kącie i wysokości), 2 płaskie „ścięcia” od strony grzałki
     V, N, UV, F = [], [], [], []
     seg, pier = 36, 26
@@ -427,7 +455,7 @@ def rozen_kebaba():
 def main():
     src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / ".skany_poly_haven"
     drewno = pobierz_teksture(DREWNO, src)
-    mat_d = material(drewno["kolor"], drewno["normalna"], .85, 512)
+    mat_d = material(drewno["kolor"], drewno["normalna"], .85)
     wynik = {}
     for nazwa, (ph, cel, ksztalt, dlug) in OWOCE.items():
         rng = np.random.default_rng(sum(map(ord, nazwa)) * 7919)
@@ -447,14 +475,14 @@ def main():
         for (v, n, uv, f), R, p in ul:
             vv = (v - (v.min(0) + v.max(0)) / 2) @ R.T + p
             V.append(vv); N.append(n @ R.T); UV.append(uv); F.append(f + k0); k0 += len(v)
-        mat_o = material(tex, nrm, .55, 512)
+        mat_o = material(tex, nrm, .55)
         owoce = siatka(np.vstack(V), np.vstack(N), np.vstack(UV), np.vstack(F), mat_o)
         skr = siatka(*skrzynka(), mat_d)
         # fałszywe dno: kolor skórki w cieniu (owoce niżej, w półmroku skrzynki) — osobny materiał 8 px
         mk = wyspy([(c[2], c[3]) for c in cz], 256)
         kol = np.asarray(tex.resize((256, 256)))[mk].mean(0) * .42
         cien = Image.new("RGB", (8, 8), tuple(int(x) for x in kol))
-        dno_m = siatka(*dno_owocowe(kaw, dno), trimesh.visual.material.PBRMaterial(baseColorTexture=jpg(cien, 8), metallicFactor=0.0, roughnessFactor=.9))
+        dno_m = siatka(*dno_owocowe(kaw, dno), trimesh.visual.material.PBRMaterial(baseColorTexture=jpg(cien), metallicFactor=0.0, roughnessFactor=.9))
         wynik[nazwa] = zapisz("skrzynka_" + nazwa, [("skrzynka", skr), (nazwa, owoce), ("dno", dno_m)])
         print(f"   {len(ul)} szt. ({ph}, {len(kaw)} kawałków w skanie, po ok. {np.mean([len(k[3]) for k in kaw]):.0f} trójkątów)")
     # kiść bananów (sama kiść, uproszczona)
@@ -466,7 +494,7 @@ def main():
     v, n = v @ Rz.T, n @ Rz.T
     v = v - np.array([(v[:, 0].min() + v[:, 0].max()) / 2, v[:, 1].min(), (v[:, 2].min() + v[:, 2].max()) / 2], np.float32)
     tex, nrm = tekstury(mat, [(c[2], c[3]) for c in cz])
-    zapisz("banany_kisc", [("banany", siatka(v, n, uv, f, material(tex, nrm, .5, 512)))])
+    zapisz("banany_kisc", [("banany", siatka(v, n, uv, f, material(tex, nrm, .5)))])
     for ph, (nazwa, cel) in LZEJSZE.items():
         sc = trimesh.load(str(pobierz_model(ph, src)), force="scene")
         wezly = [(node, *sc.graph[node]) for node in sc.graph.nodes_geometry]
@@ -487,7 +515,7 @@ def main():
                     mats[id(mat)] = trimesh.visual.material.PBRMaterial(baseColorFactor=mat.baseColorFactor, metallicFactor=0.0, roughnessFactor=rough)
                 else:
                     tex, nrm = tekstury(mat, wyspy_mat[id(mat)])
-                    mats[id(mat)] = material(tex, nrm, rough, 512)
+                    mats[id(mat)] = material(tex, nrm, rough)
                     # szkło butelek: w skanie przezroczyste (transmission) — w grze nieprzezroczyste, więc barwa szkła w kolorze
                     # (bez tego jasna tekstura = „butelki mleka”); zielone, brązowe, bursztynowe, przezroczyste lekko szare
                     nm = (getattr(mat, "name", "") or "").lower()
@@ -511,7 +539,7 @@ def main():
         v, n, uv, f = uprosc(v, n, uv, f, 700)
         bulki_s.append((v - np.array([(v[:, 0].min() + v[:, 0].max()) / 2, v[:, 1].min(), (v[:, 2].min() + v[:, 2].max()) / 2], np.float32), n, uv, f))
     texb, nrmb = tekstury(mat_bu, wysp_b)
-    mat_b = material(texb, nrmb, .7, 512)
+    mat_b = material(texb, nrmb, .7)
     for nazwa, (ile, sx, sy, sz) in PIECZYWO.items():
         rng = np.random.default_rng(sum(map(ord, nazwa)))
         V, N, UV, F, k0, x = [], [], [], [], 0, 0.0
@@ -541,7 +569,7 @@ def main():
         don.append(uprosc(v, n, np.asarray(m.visual.uv, np.float32), np.asarray(m.faces, np.uint32), cel_d // len(wezly_d)))
         mat_don = m.visual.material
     tex, nrm = tekstury(mat_don, [(np.asarray(sc_d.geometry[sc_d.graph[w][1]].visual.uv, np.float32), np.asarray(sc_d.geometry[sc_d.graph[w][1]].faces, np.uint32)) for w in sc_d.graph.nodes_geometry])
-    mat_don = material(tex, nrm, .8, 512)
+    mat_don = material(tex, nrm, .8)
     dv = np.vstack([d[0] for d in don]); d_min, d_max = dv.min(0), dv.max(0); d_sr = (d_min + d_max) / 2; d_fi = max(d_max[0] - d_min[0], d_max[2] - d_min[2])
     for nazwa, (ph, wezel, cel) in DONICZKI.items():
         sc = trimesh.load(str(pobierz_model(ph, src)), force="scene")
@@ -556,9 +584,9 @@ def main():
             vv = (dv2 - np.array([d_sr[0], d_min[1], d_sr[2]], np.float32)) * s_d
             czesci_p.append(("doniczka" if i == 0 else "ziemia", siatka(vv, dn2, duv2, df2, mat_don)))
         vp = v - np.array([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2], np.float32) + np.array([0, h_d * .9, 0], np.float32)
-        img = m.visual.material.baseColorTexture.convert("RGBA").resize((512, 512), Image.LANCZOS)
+        img = m.visual.material.baseColorTexture.convert("RGBA")
         nr = getattr(m.visual.material, "normalTexture", None)
-        mat_r = trimesh.visual.material.PBRMaterial(baseColorTexture=img, normalTexture=jpg(nr.convert("RGB"), 512, 92) if nr is not None else None,
+        mat_r = trimesh.visual.material.PBRMaterial(baseColorTexture=img, normalTexture=jpg(nr.convert("RGB"), 92) if nr is not None else None,
                                                      metallicFactor=0.0, roughnessFactor=.7, alphaMode="MASK", alphaCutoff=.5, doubleSided=True)
         czesci_p.append(("roslina", siatka(vp, n, uv, f, mat_r)))
         zapisz(nazwa, czesci_p)
@@ -566,7 +594,7 @@ def main():
         "# Skrzynki z owocami i warzywami, kiść bananów, lżejsze bułki / konsola / kanister / papierosy / wino, rośliny w doniczkach, mięso kebaba na pręcie (MIASTO R1, 10.11.2026)\n\n"
         "Zrobione skryptem `unity-tools/claude/skrzynki_owocow.py` ze skanów **Poly Haven (CC0)**: "
         + ", ".join(sorted({v[0] for v in OWOCE.values()} | {"bananas", DONICA[0], "hamburger_buns"} | set(LZEJSZE) | {v[0] for v in DONICZKI.values()})) +
-        "; drewno skrzynki: tekstura `" + DREWNO + "` (Poly Haven, CC0). Owoce uproszczone (meshoptimizer), tekstury 512 px.\n"
+        "; drewno skrzynki: tekstura `" + DREWNO + "` (Poly Haven, CC0). Owoce uproszczone (meshoptimizer), mapy ze skanów 2K lub 4K.\n"
         "Licencja CC0 — można rozpowszechniać w publicznym repozytorium.\n", encoding="utf-8")
 
 

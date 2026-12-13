@@ -91,6 +91,8 @@ class Glosniki(unittest.TestCase):
             self.assertTrue(s0 < float(dd) < s1, p); self.assertTrue(1.88 < float(u) < 9.35, p)   # w lokalu RTV
         self.assertIn("RtvPasazu(root.transform, front, yaw)", cs)
         gt = (R / "unity-city/Assets/Editor/Claude/BraxClaudeGlbTekstury.cs").read_text(encoding="utf-8")
+        # R1 kończy obsługę Androida przed dawnym ograniczeniem pozostałych platform.
+        self.assertRegex(gt, r"UstawModelR1\(t\);\s*continue;[\s\S]*?ps.maxTextureSize = 512;")
         self.assertIn('if (assetPath.Contains("/bydgoszcz_elektronika/")) ps.maxTextureSize = 512;', gt)
 
 

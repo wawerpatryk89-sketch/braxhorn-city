@@ -1,10 +1,8 @@
 using UnityEditor;
 using UnityEngine;
 
-// Tekstury modeli ze Sketchfaba w mieście (Assets/Source/Prywatne/Miasto/<paczka>/_tekstury/…, odszyfrowane w CI).
-// Obrazy są już zmniejszone offline (budynki ≤ 2048, pojazdy/wyposażenie/siłownia ≤ 1024) — tu kompresja platformy
-// (ETC2 na Androidzie, DXT w przeglądarce), mipmapy, bez kopii do odczytu, limit 2048. „__lin” w nazwie = obraz danych
-// (normalne, chropowatość/metal, okluzja) → bez sRGB (tak czyta glTFast). Alfa z pliku (PNG tylko tam, gdzie jest maska).
+// Modele z gotowymi mapami oraz obrazy wydzielone z GLB używają wspólnego profilu R1.
+// Limit 4096 chroni oryginał. Kompresja ani import nie powiększają mniejszych plików.
 public sealed class BraxMiastoAssetyTekstury : AssetPostprocessor
 {
     public override int GetPostprocessOrder() { return 100; }   // po ogólnych postprocesorach Prywatne/ (BraxPrywatneImport pomija Miasto/)
@@ -30,17 +28,60 @@ public sealed class BraxMiastoAssetyTekstury : AssetPostprocessor
         }
     }
 
-    internal static void ProfilAndroid(TextureImporterPlatformSettings ps)
+    internal const int LimitModeluR1 = 4096;
+    internal static bool AndroidR1 => BraxRejonBuildu.Rejon == "miasto" &&
+        EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android;
+
+    internal static bool ZrodloModelu(string path) =>
+        path.Contains("/_tekstury_glb/") ||
+        (path.StartsWith("Assets/Source/Prywatne/Miasto/", System.StringComparison.Ordinal) &&
+         path.Contains("/_tekstury/")) ||
+        // Kolejność 100 zachowuje typ normalnej i alfę nadane przez BraxRocketboxImport.
+        path.StartsWith("Assets/Source/Rocketbox/Avatars/", System.StringComparison.Ordinal) ||
+        path.StartsWith("Assets/Source/City/Images/", System.StringComparison.Ordinal) ||
+        path.StartsWith("Assets/Source/CityRebuild/models/", System.StringComparison.Ordinal) ||
+        path.StartsWith("Assets/Source/Claude/PolyHaven/models/", System.StringComparison.Ordinal) ||
+        path.StartsWith("Assets/Source/Claude/Osiedle/models/", System.StringComparison.Ordinal);
+
+    // Zachowujemy rolę obrazu, alfę, maskę krycia i sposób zawijania UV nadane przez importer modelu.
+    // Jak w Mistrzach dla GLB stosujemy ASTC 6x6. Dotychczasowe wyjątki jakości 100 pozostają.
+    internal static bool UstawModelR1(TextureImporter t)
     {
-        ps.maxTextureSize = 2048;
+        var ps = t.GetPlatformTextureSettings("Android");
+        bool blisko = BliskieR1(t.assetPath) ||
+            (t.assetPath.Contains("/bydgoszcz_elektronika/") && t.sRGBTexture);
+        int jakosc = blisko ? 100 : 50;
+        var kompresja = blisko ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
+        if (t.maxTextureSize == LimitModeluR1 && t.npotScale == TextureImporterNPOTScale.None &&
+            t.mipmapEnabled && t.streamingMipmaps && !t.isReadable && t.anisoLevel == 8 &&
+            t.filterMode == FilterMode.Trilinear && ps.overridden && ps.maxTextureSize == LimitModeluR1 &&
+            ps.format == TextureImporterFormat.ASTC_6x6 && ps.compressionQuality == jakosc &&
+            ps.textureCompression == kompresja) return false;
+        t.maxTextureSize = LimitModeluR1;
+        t.npotScale = TextureImporterNPOTScale.None;
+        t.mipmapEnabled = true;
+        t.streamingMipmaps = true;
+        t.isReadable = false;
+        t.anisoLevel = 8;
+        t.filterMode = FilterMode.Trilinear;
+        ps.name = "Android";
+        ps.overridden = true;
+        ps.maxTextureSize = LimitModeluR1;
         ps.format = TextureImporterFormat.ASTC_6x6;
-        ps.textureCompression = TextureImporterCompression.CompressedHQ;
-        ps.compressionQuality = 100;
+        ps.textureCompression = kompresja;
+        ps.compressionQuality = jakosc;
+        t.SetPlatformTextureSettings(ps);
+        return true;
     }
 
     void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith("Assets/Source/Prywatne/Miasto/") || !assetPath.Contains("/_tekstury/")) return;
+        if (!ZrodloModelu(assetPath) || assetPath.Contains("/_tekstury_glb/")) return;
+        if (!assetPath.Contains("/_tekstury/"))
+        {
+            if (AndroidR1 && assetImporter is TextureImporter model) UstawModelR1(model);
+            return;
+        }
         var t = (TextureImporter)assetImporter;
         t.textureType = TextureImporterType.Default;
         t.sRGBTexture = !System.IO.Path.GetFileNameWithoutExtension(assetPath).EndsWith("__lin");
@@ -54,13 +95,17 @@ public sealed class BraxMiastoAssetyTekstury : AssetPostprocessor
         t.maxTextureSize = maks; t.textureCompression = hd ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Compressed;
         foreach (var platform in new[] { "Android", "WebGL" })
         {
+            if (platform == "Android" && AndroidR1)
+            {
+                UstawModelR1(t);
+                continue;
+            }
             var ps = t.GetPlatformTextureSettings(platform);
             ps.name = platform; ps.overridden = true; ps.maxTextureSize = maks;
             ps.format = TextureImporterFormat.Automatic; ps.textureCompression = TextureImporterCompression.Compressed;
             // 3.11 18:35: jakość kompresji 100 („najlepsza”) liczyła JEDEN obraz statku 4K 10–12 min (log ed77a39: ~3 h z 6 h
             // buildu, APK ucięte limitem GitHuba). 50 = normalna — rozdzielczość 4K zostaje, różnica na telefonie niewidoczna.
             ps.compressionQuality = 50;
-            if (platform == "Android" && BliskieR1(assetPath)) ProfilAndroid(ps);
             t.SetPlatformTextureSettings(ps);
         }
     }

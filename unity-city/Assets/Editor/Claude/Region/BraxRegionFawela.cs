@@ -660,6 +660,8 @@ public static partial class BraxRegionFawela
         // Kopia PBR jest wspólna dla kilku dzielnic. Nie wolno tu zdejmować
         // ARM i mapy normalnej ani ponownie zmniejszać tych skanów do 512 px.
         if (BraxCityMaterials.BliskaKopiaR1(AssetDatabase.GetAssetPath(m.GetTexture("_MainTex")))) return;
+        // Także skany bez kopii mają zachować komplet map w całym R1.
+        if (BraxMiastoAssetyTekstury.AndroidR1) return;
         foreach (string prop in new[] { "_MainTex", "_BumpMap", "_ARM" })
         {
             if (!m.HasProperty(prop)) continue;

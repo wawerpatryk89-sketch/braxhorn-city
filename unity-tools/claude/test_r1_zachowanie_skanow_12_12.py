@@ -14,10 +14,10 @@ class ZachowanieSkanow(TestCase):
             self.assertIn('"Assets/Source/' + katalog + '/textures/"', SKANY)
         self.assertIn("SkanR1(sourcePath, role) ? PrefiksR1", SKANY)
         self.assertIn('TextureFolder + "/" + PrefiksR1', SKANY)
-        blok = CAP.split("BraxCityMaterials.BliskaKopiaR1(path)", 1)[1].split('if(lower.Contains("sand")', 1)[0]
+        blok = CAP.split("BraxCityMaterials.BliskaKopiaR1(path)", 1)[1].split('if(!r1 && (lower.Contains("sand")', 1)[0]
         self.assertNotIn("maxClosePixels", blok)
         self.assertRegex(blok, r"UstawSkanR1\(skan,kolor\)[\s\S]*?SaveAndReimport\(\)[\s\S]*continue;\s*}\s*$")
-        self.assertLess(CAP.index("BraxCityMaterials.BliskaKopiaR1(path)"), CAP.index("ps.maxTextureSize=maxClosePixels"))
+        self.assertLess(CAP.index("BraxCityMaterials.BliskaKopiaR1(path)"), CAP.index("ps.maxTextureSize=limit"))
 
     def test_sprawdzamy_ustawienia_po_reimporcie_rowniez_przy_wznowieniu(self):
         self.assertLess(BUILD.index("overrideMaxTextureSize=0"), BUILD.index("CapFacadeTextures(target)"))

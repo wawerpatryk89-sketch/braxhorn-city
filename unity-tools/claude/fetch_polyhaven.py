@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Pobiera prawdziwe materiały i modele CC0 z Poly Haven do testowego buildu Unity.
 
-Tekstury: 2K (kolor, normalna GL, ARM).  Modele: glTF z teksturami 1K (telefon).
+Modele glTF dla Androida w R1 wymagają minimum 2K. Weryfikujemy wymiary z plików.
 Wynik: unity-city/Assets/Source/Claude/PolyHaven/{textures,models}/<id>/
 Brak któregokolwiek pliku = błąd (żadnych zamienników).
 """
+import hashlib
 import json
+import os
 import pathlib
+import shutil
 import sys
+import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "BraxhornCity-UnityBuild/1.0 (github.com/wawerpatryk89-sketch/braxhorn-city)"}
@@ -63,10 +68,172 @@ def pick(res: dict, *keys):
     raise KeyError(f"brak rozdzielczości {keys} w {list(res)}")
 
 
+def r1_android():
+    """Wspólna bramka dla zadań CC0 i Android w przebiegu R1."""
+    if os.getenv("GITHUB_REF_NAME") != "claude/miasto-opus-20261031":
+        return False
+    if os.getenv("GITHUB_JOB") in {"combined-unity6", "shots"}:
+        return False
+    event = os.getenv("GITHUB_EVENT_PATH")
+    if not event:
+        return True
+    inputs = json.loads(pathlib.Path(event).read_bytes()).get("inputs") or {}
+    return inputs.get("rejon", "miasto") == "miasto"
+
+
+def cached_edges(folder, names):
+    """Dłuższa krawędź każdej poprawnej mapy. Uszkodzona lub brakująca mapa ma 0."""
+    from PIL import Image
+    result = {}
+    for name in names:
+        try:
+            with Image.open(folder / name) as image:
+                image.load()
+                result[name] = max(image.size)
+        except (OSError, ValueError):
+            result[name] = 0
+    return result
+
+
+def _relative_uri(uri):
+    if not isinstance(uri, str):
+        raise ValueError("Brak URI glTF")
+    name = urllib.parse.unquote(uri, errors="strict")
+    path = pathlib.PurePosixPath(name)
+    if (not path.parts or path.is_absolute() or ".." in path.parts
+            or any(char in name for char in ("\\", ":", "?", "#", "\0", "%"))):
+        raise ValueError(f"Nieprawidłowe URI glTF {uri!r}")
+    return path
+
+
+def _inspect_gltf(folder, mid, included=None):
+    """Sprawdź cały model i zmierz rzeczywiste mapy bez ponownego zapisu obrazów."""
+    from PIL import Image
+    model = json.loads((folder / (mid + ".gltf")).read_bytes())
+    if not model.get("images") or not model.get("buffers"):
+        raise ValueError("Niekompletny model glTF")
+    refs, sizes = set(), []
+    for kind in ("buffers", "images"):
+        for item in model[kind]:
+            rel = _relative_uri(item["uri"])
+            refs.add(rel)
+            path = folder / rel
+            if not path.resolve().is_relative_to(folder.resolve()):
+                raise ValueError("Plik poza katalogiem modelu")
+            if kind == "buffers":
+                if item["byteLength"] <= 0 or path.stat().st_size != item["byteLength"]:
+                    raise ValueError("Niekompletny bufor glTF")
+            else:
+                with Image.open(path) as image:
+                    image.load()
+                    # Warianty panoramiczne zachowują format źródła. 2K to dłuższa krawędź.
+                    sizes.append(max(image.size))
+    if included is not None and refs != included:
+        raise ValueError("Załączniki nie odpowiadają URI glTF")
+    return sizes
+
+
+def _download_model(folder, mid, variant, download, minimum, old_sizes):
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent, prefix=".r1-gltf-") as temp:
+        stage = pathlib.Path(temp) / mid
+        stage.mkdir()
+        manifest = pathlib.PurePosixPath(mid + ".gltf")
+        fileset = {manifest: variant}
+        for uri, info in variant["include"].items():
+            rel = _relative_uri(uri)
+            if rel in fileset or rel.suffix.lower() not in (".jpg", ".jpeg", ".png", ".bin"):
+                raise ValueError(f"Nieprawidłowy załącznik glTF {uri!r}")
+            fileset[rel] = info
+        for rel, info in fileset.items():
+            if not info["url"].startswith("https://dl.polyhaven.org/file/ph-assets/Models/"):
+                raise ValueError("Plik spoza katalogu modeli Poly Haven")
+            data = download(info["url"])
+            if (not data or len(data) != int(info["size"])
+                    or hashlib.md5(data).hexdigest() != info["md5"].lower()):
+                raise ValueError(f"Błąd weryfikacji Poly Haven {rel}")
+            path = stage / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        sizes = _inspect_gltf(stage, mid, set(fileset) - {manifest})
+        if min(sizes) < minimum or (old_sizes and (len(old_sizes) != len(sizes)
+                or any(new < old for old, new in zip(old_sizes, sizes)))):
+            raise ValueError("Spadek jakości map glTF")
+        # Unity rozpoznaje istniejące pliki po identyfikatorach w .meta.
+        for meta in folder.rglob("*.meta"):
+            new = stage / meta.relative_to(folder)
+            if new.with_suffix("").exists():
+                shutil.copy2(meta, new)
+        backup = folder.with_name("." + mid + ".r1-previous")
+        try:
+            if folder.exists():
+                folder.replace(backup)
+            stage.replace(folder)
+        except BaseException:
+            if backup.exists() and not folder.exists():
+                backup.replace(folder)
+            raise
+        if backup.exists():
+            shutil.rmtree(backup, ignore_errors=True)
+        return sizes
+
+
+def fetch_model_mm(folder, mid, report, metadata, download):
+    """Nie nadpisuj pełnego modelu niezweryfikowanym pobraniem lub niższą wersją."""
+    backup = folder.with_name("." + mid + ".r1-previous")
+    if backup.exists() and not folder.exists():
+        backup.replace(folder)
+    if (folder / (mid + ".glb")).is_file():
+        report["models"][mid] = "local GLB"
+        print("::warning::R1", mid, "lokalny GLB ma pierwszeństwo, rozmiar map nieznany")
+        return
+    try:
+        sizes = _inspect_gltf(folder, mid)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        sizes = []
+    origin = "cache"
+    if not sizes or min(sizes) < 2048:
+        try:
+            variants = metadata(mid)["gltf"]
+        except Exception as exc:
+            if not sizes:
+                raise
+            print("::warning::R1", mid, "pozostaje sprawdzony model", exc)
+            variants = {}
+        errors = []
+        for key in ("2k", "4k"):
+            if not variants.get(key, {}).get("gltf"):
+                continue
+            try:
+                sizes = _download_model(folder, mid, variants[key]["gltf"], download, 2048, sizes)
+                origin = "Poly Haven " + key
+                break
+            except Exception as exc:
+                errors.append(f"{key}: {exc}")
+        if not sizes:
+            raise ValueError(f"{mid}: brak poprawnego glTF minimum 2K. " + " | ".join(errors))
+        if errors:
+            print("::warning::R1", mid, "odrzucone warianty", " | ".join(errors))
+    pixels = min(sizes)
+    fallback = pixels < 2048
+    if fallback:
+        report.setdefault("modelsBelow2k", {})[mid] = pixels
+    elif "modelsBelow2k" in report:
+        report["modelsBelow2k"].pop(mid, None)
+    quality = ("NIE SPEŁNIA 2K" if fallback else ("4K+" if pixels >= 4096 else "2K+"))
+    status = quality + f" ({origin}, min={pixels} px)"
+    report["models"][mid] = status
+    print("::warning::R1 MODEL" if fallback else "R1 MODEL", mid, status)
+
+
 def main() -> int:
     report = {"source": "Poly Haven (CC0)", "textures": {}, "models": {}}
     for t in TEXTURES:
         d = ROOT / "textures" / t
+        if r1_android():
+            from fetch_region import texture
+            texture(t, report, root=ROOT)
+            continue
         if all((d / o).exists() for o in ("diffuse.jpg", "normal.jpg", "arm.jpg")):
             report["textures"][t] = "cached"; print("TEX", t, "SKIP (jest)"); continue
         f = files(t)
@@ -79,6 +246,9 @@ def main() -> int:
         print("TEX", t, "OK")
     for m in MODELS:
         d = ROOT / "models" / m
+        if r1_android():
+            fetch_model_mm(d, m, report, files, get)
+            continue
         if (d / f"{m}.gltf").exists() and len([q for q in d.rglob("*") if q.is_file()]) > 1:
             report["models"][m] = "cached"; print("MODEL", m, "SKIP (jest)"); continue
         f = files(m)
@@ -97,10 +267,13 @@ def main() -> int:
     import io, zipfile
     from PIL import Image
     d = ROOT / "textures" / "grass004"
-    if all((d / o).exists() for o in ("diffuse.jpg", "normal.jpg", "arm.jpg")):
+    grass = ("diffuse.jpg", "normal.jpg", "arm.jpg")
+    edges = cached_edges(d, grass) if r1_android() else {}
+    if (min(edges.values()) >= 2048 if edges else all((d / o).exists() for o in grass)):
         print("TEX grass004 SKIP (jest)"); z = None
     else:
-        z = zipfile.ZipFile(io.BytesIO(get("https://ambientcg.com/get?file=Grass004_2K-JPG.zip")))
+        size = "4K" if max(edges.values(), default=0) > 2048 else "2K"
+        z = zipfile.ZipFile(io.BytesIO(get(f"https://ambientcg.com/get?file=Grass004_{size}-JPG.zip")))
     names = z.namelist() if z else []
     def member(token):
         for n in names:
@@ -111,6 +284,9 @@ def main() -> int:
         color, normal, rough, ao = member("_Color"), member("_NormalGL"), member("_Roughness"), member("_AmbientOcclusion")
         if color is None or normal is None or rough is None:
             raise RuntimeError("Grass004: brak map w paczce: " + ", ".join(names))
+        if edges and (max(color.size) < max(2048, max(edges.values())) or any(
+                m is not None and m.size != color.size for m in (normal, rough, ao))):
+            raise ValueError("Grass004: niespójne mapy lub spadek jakości")
         d.mkdir(parents=True, exist_ok=True)
         color.convert("RGB").save(d / "diffuse.jpg", quality=92)
         normal.convert("RGB").save(d / "normal.jpg", quality=95)

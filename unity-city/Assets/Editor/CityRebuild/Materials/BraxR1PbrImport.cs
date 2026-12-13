@@ -11,6 +11,11 @@ public sealed class BraxR1PbrImport : AssetPostprocessor
         var t = assetImporter as TextureImporter;
         if (!t) return;
         if (BraxR1Niebo.Import(assetPath, t)) return;
+        if (BraxCityMaterials.KopiaModeluR1(assetPath) && BraxMiastoAssetyTekstury.AndroidR1)
+        {
+            BraxMiastoAssetyTekstury.UstawModelR1(t);
+            return;
+        }
         if (!BraxCityMaterials.BliskaKopiaR1(assetPath)) return;
         string nazwa = Path.GetFileNameWithoutExtension(assetPath);
         int i = nazwa.LastIndexOf('_');

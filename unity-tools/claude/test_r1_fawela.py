@@ -532,12 +532,33 @@ class SklepyPelne(unittest.TestCase):
     LIB = ROOT / "unity-city" / "Assets" / "Source" / "Claude" / "Library"
 
     def test_real_food_models_in_library(self):
+        import io
+        import json
+        import struct
+        from PIL import Image
+
         for nazwa in ("skrzynka_jablka", "skrzynka_cytryny", "skrzynka_limonki", "skrzynka_cebula", "skrzynka_bataty", "skrzynka_kiwi",
                       "skrzynka_granaty", "skrzynka_gruszki", "banany_kisc", "bulki", "chleb_bochenki", "bagietki", "chleb_okragly",
                       "kanister_mleka", "papierosy", "konsola", "doniczka_anturium_1", "doniczka_kalatea_3", "doniczka_paproc_2"):
             p = self.LIB / (nazwa + ".glb")
             self.assertTrue(p.exists(), nazwa)
-            self.assertLess(p.stat().st_size, 900_000, nazwa + ": tekstury 512 px JPEG, nie PNG 1K")
+            glb = p.read_bytes()
+            self.assertEqual(glb[:4], b"glTF", nazwa)
+            n = struct.unpack_from("<I", glb, 12)[0]
+            doc = json.loads(glb[20:20 + n])
+            sizes = []
+            for image in doc["images"]:
+                view = doc["bufferViews"][image["bufferView"]]
+                offset = 28 + n + view.get("byteOffset", 0)
+                with Image.open(io.BytesIO(glb[offset:offset + view["byteLength"]])) as im:
+                    sizes.append(im.size)
+            if nazwa.startswith("skrzynka_"):
+                sizes.remove((8, 8))  # jednolity kolor cienia na dnie skrzynki
+            self.assertTrue(sizes, nazwa)
+            if all(size == (512, 512) for size in sizes):
+                self.assertLess(len(glb), 900_000, nazwa + ": stary wariant 512 px")
+            else:
+                self.assertTrue(all(max(size) in (2048, 4096) for size in sizes), (nazwa, sizes))
         self.assertIn("CC0", (self.LIB / "skrzynki_owocow.CREDITS.md").read_text(encoding="utf-8"))
         self.assertTrue((ROOT / "unity-tools" / "claude" / "skrzynki_owocow.py").exists())
 

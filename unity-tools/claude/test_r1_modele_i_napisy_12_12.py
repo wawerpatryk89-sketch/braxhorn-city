@@ -34,11 +34,16 @@ class Modele(TestCase):
         for inna in ("miasto_statki", "miasto_pojazdy", "bydgoszcz_elektronika"):
             self.assertNotIn(inna, profile)
         for kod in (PAKIET, MODEL):
-            self.assertRegex(kod, r'platform == "Android" && (?:BraxMiastoAssetyTekstury\.)?BliskieR1\(assetPath\)')
-            self.assertLess(kod.index("ProfilAndroid(ps)"), kod.index("SetPlatformTextureSettings(ps)"))
-        for ustawienie in ("ps.maxTextureSize = 2048", "TextureImporterFormat.ASTC_6x6", "ps.compressionQuality = 100"):
+            self.assertRegex(kod, r'platform == "Android" && (?:BraxMiastoAssetyTekstury\.)?AndroidR1\)\s*\{\s*(?:BraxMiastoAssetyTekstury\.)?UstawModelR1\(t\);\s*continue;')
+            self.assertLess(kod.index("UstawModelR1(t);"), kod.index("GetPlatformTextureSettings(platform)"))
+        for ustawienie in ("LimitModeluR1 = 4096", "ps.maxTextureSize = LimitModeluR1",
+                           "t.maxTextureSize = LimitModeluR1", "TextureImporterFormat.ASTC_6x6",
+                           "t.npotScale = TextureImporterNPOTScale.None", "ps.compressionQuality = jakosc",
+                           "bool blisko = BliskieR1(t.assetPath)", "int jakosc = blisko ? 100 : 50",
+                           't.assetPath.Contains("/bydgoszcz_elektronika/") && t.sRGBTexture'):
             self.assertIn(ustawienie, PAKIET)
-        self.assertRegex(MODEL, r'bydgoszcz_elektronika/"\) && t.sRGBTexture\)[\s\S]*?ps.maxTextureSize = 1024;')
+        self.assertIn("BraxMiastoAssetyTekstury.ZrodloModelu(sourcePath)", PBR)
+        self.assertIn("KopiaModeluR1(importer.assetPath)) return BraxMiastoAssetyTekstury.UstawModelR1(importer)", PBR)
 
     def test_brak_jednego_kanalu_mimo_obecnosci_pozostalych(self):
         pakiety = (R / "BraxMiastoAssety.cs").read_text(encoding="utf-8")

@@ -6,7 +6,7 @@
    jako plik obok modelu (_tekstury_glb/<model>/…), a w .glb zostaje odnośnik (uri). glTFast przy imporcie w edytorze
    bierze wtedy zwykły asset tekstury z projektu (ImageConversionImageLoader: „Use the original texture at Editor
    import”), a ten Unity kompresuje (ETC2 na Androidzie, DXT w przeglądarce) — BraxClaudeGlbTekstury ustawia
-   limit 1K i sRGB. Obrazy danych (normalne, chropowatość/metal, okluzja) dostają w nazwie „__lin” (bez sRGB).
+   limit 4K dla R1 na Androidzie i sRGB. Obrazy danych (normalne, chropowatość/metal, okluzja) dostają w nazwie „__lin” (bez sRGB).
 2) UPROSZCZENIE CIĘŻKICH SKANÓW (.gltf z Poly Haven: skały 0,7–1,3 mln trójkątów, krzak 156 tys.) narzędziem
    gltfpack (meshoptimizer, MIT) do ~40 tys. trójkątów. Bez gltfpack (brak sieci) krok jest pomijany z ostrzeżeniem.
 
@@ -263,6 +263,12 @@ def glb_triangles(glb):
 
 def main():
     rep = {"glb": [], "uproszczone": [], "pominiete": [], "bledy": []}
+    # Odczyt przed uproszczeniem oraz wydzieleniem obrazów z GLB.
+    from fetch_polyhaven import r1_android
+    if r1_android():
+        from r1_kontrola_map import inspect_sources, summary
+        rep["r1_mapy"] = inspect_sources(ASSETS)
+        print(("" if rep["r1_mapy"]["ok"] else "::warning::") + summary(rep["r1_mapy"]))
     total_img = 0
     simp = [(ASSETS / k, v) for k, v in GLB_SIMPLIFY.items() if (ASSETS / k).is_file()]
     if simp:

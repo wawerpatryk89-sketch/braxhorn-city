@@ -347,11 +347,16 @@ public static class BraxNabrzeze
         var imp = AssetImporter.GetAtPath(path) as TextureImporter;
         if (imp && path.StartsWith(Piaski))
         {
-            bool zmiana = imp.textureType != TextureImporterType.Default || imp.maxTextureSize != 1024 || imp.isReadable || (normal && imp.sRGBTexture);
+            int limit = BraxMiastoAssetyTekstury.AndroidR1 ? 2048 : 1024;
+            bool zmiana = imp.textureType != TextureImporterType.Default || imp.maxTextureSize != limit ||
+                imp.isReadable || !imp.mipmapEnabled || imp.sRGBTexture == normal;
+            if (BraxMiastoAssetyTekstury.AndroidR1)
+                zmiana |= BraxCityMaterials.UstawSkanR1(imp, !normal);
             if (zmiana)
             {
-                imp.textureType = TextureImporterType.Default; imp.maxTextureSize = 1024; imp.isReadable = false; imp.mipmapEnabled = true;
-                imp.wrapMode = TextureWrapMode.Repeat; imp.textureCompression = TextureImporterCompression.Compressed;
+                imp.textureType = TextureImporterType.Default; imp.maxTextureSize = limit; imp.isReadable = false; imp.mipmapEnabled = true;
+                imp.wrapMode = TextureWrapMode.Repeat;
+                if (!BraxMiastoAssetyTekstury.AndroidR1) imp.textureCompression = TextureImporterCompression.Compressed;
                 imp.sRGBTexture = !normal;
                 imp.SaveAndReimport();
             }

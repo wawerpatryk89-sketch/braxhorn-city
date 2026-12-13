@@ -100,7 +100,7 @@ class Materialy(unittest.TestCase):
             mapy = {}
             for i, k in enumerate(warianty):
                 buf = BytesIO()
-                Image.new('RGB', (16, 16), (40 + 80*i, 128, 180)).save(buf, 'JPEG')
+                Image.new('RGB', (2048, 16), (40 + 80*i, 128, 180)).save(buf, 'JPEG')
                 mapy[k] = buf.getvalue()
             with TemporaryDirectory() as tmp, patch.object(fetch, 'ROOT', Path(tmp)), patch.object(fetch, 'files', return_value=warianty):
                 dst = Path(tmp) / 'textures' / nazwa
