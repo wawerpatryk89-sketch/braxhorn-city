@@ -90,7 +90,7 @@ public static partial class BraxChampionsCasinoT11
         W.MM(marble,VpX0,VpX1,HallFloor+.022f,y,VpZ0,VpZ1);                               // over the tiles' gold edge (HallFloor+.02)
         W.KolizjaMM(VpX0,VpX1,HallFloor,y,VpZ0,VpZ1);
         W.MM(wall,VpX0,VpX0+VpT,y,VpH,VpZ0,VpZ1,true);                                   // west
-        W.MM(wall,VpX0+VpT,VpX1-VpT,y,VpH,VpZ1-VpT,VpZ1,true);                           // north, the rear
+        PrivateRearPanel(wall,VpX0+VpT,VpX1-VpT,y,VpH,VpZ1-VpT,VpZ1,true);               // actual opening behind the sliding bar
         W.MM(wall,VpX0+VpT,VpX1-VpT,y,VpH,VpZ0,VpZ0+VpT,true);                           // south
         W.MM(wall,VpX1-VpT,VpX1,y,VpH,VpZ0,VpDrzwi0,true);                               // east, south of the door
         W.MM(wall,VpX1-VpT,VpX1,y,VpH,VpDrzwi1,VpZ1,true);                               // north of it
@@ -185,9 +185,9 @@ public static partial class BraxChampionsCasinoT11
 
             // ---- walls: the facades are windows; the rear wall and the front returns get walnut + gold + light ----
             float rear=HallZ1+.06f;
-            W.MM(wall,-HallX,HallX,HallFloor,HallCeiling,rear-.05f,rear,true);
-            W.MM(marble,-HallX,HallX,HallFloor,HallFloor+1.0f,rear-.07f,rear-.05f);
-            W.MM(gold,-HallX,HallX,HallFloor+1.0f,HallFloor+1.05f,rear-.08f,rear-.05f);
+            PrivateRearPanel(wall,-HallX,HallX,HallFloor,HallCeiling,rear-.05f,rear,true);
+            PrivateRearPanel(marble,-HallX,HallX,HallFloor,HallFloor+1.0f,rear-.07f,rear-.05f,false);
+            PrivateRearPanel(gold,-HallX,HallX,HallFloor+1.0f,HallFloor+1.05f,rear-.08f,rear-.05f,false);
             for(float x=-33f;x<=33.1f;x+=6f)
             {
                 W.MM(marble,x-.10f,x+.10f,HallFloor+1.05f,HallCeiling,rear-.09f,rear-.05f);
@@ -297,6 +297,8 @@ public static partial class BraxChampionsCasinoT11
             W.Grupa=g;W.Wnetrze=true;
             // owner 16.11 23:41 / 23:44, 17.11: his hidden office, its door a wardrobe (BiuroWlasciciela below)
             BraxChampionsFoundation.Optional("T11 ukryte biuro właściciela",()=>BiuroWlasciciela(g,marble,wall,ceiling,gold));
+            W.Grupa=g;W.Wnetrze=true;
+            BraxChampionsFoundation.Optional("T11 prywatny klub B2",()=>PrivateClub(g,marble,wall,gold,led));
             W.Grupa=g;W.Wnetrze=true;
             if(obsluga!=5)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL service points "+obsluga+"/5 (reception, cloakroom, three cashier windows)");
             if(slots!=128||carousels!=4)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL slot machines "+slots+"/128 carousels "+carousels+"/4");

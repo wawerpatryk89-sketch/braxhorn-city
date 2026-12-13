@@ -208,7 +208,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         bool gotowka = gra is IBraxStanowiskoGotowka;
         ui.bezPanelu = gra is IBraxStanowiskoBezPanelu bp && bp.BezPanelu(indeks);
         ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu) && !gotowka, gotowka);
-        if (ui.Przycisk(ui.wstan, gra is BraxRejsStatku ? BraxTeksty.T("rejs.zamknij") : "WSTAŃ", Ui.Szklo, Ui.Krem, true, false, Ui.Zloto)) { Koniec(true); if (Event.current.isMouse) Event.current.Use(); return; }
+        if (ui.Przycisk(ui.wstan, gra is BraxRejsStatku ? BraxTeksty.T("rejs.zamknij") : gra is BraxChampionsPrivateAccess ? "ZAMKNIJ" : "WSTAŃ", Ui.Szklo, Ui.Krem, true, false, Ui.Zloto)) { Koniec(true); if (Event.current.isMouse) Event.current.Use(); return; }
         try { gra.Panel(indeks, ui); } catch (Exception e) { Debug.LogException(e); }
         ui.Blysk();
         if (Event.current.isMouse) Event.current.Use();                   // every tap belongs to the game

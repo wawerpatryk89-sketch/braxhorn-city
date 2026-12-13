@@ -46,34 +46,43 @@ public static partial class BraxChampionsKasynoSprzet
 
         // ---- the bar on the rear wall
         float bx = -30.0f, bz = z1;                                                     // the back bar's back on the wall
-        b.RoundedBox(ciemnyOrzech, new Vector3(bx, y + .45f, bz - .225f), new Vector3(3.8f, .90f, .45f), .012f, Quaternion.identity, 2);
-        b.Box(marmur, new Vector3(bx, y + .915f, bz - .23f), new Vector3(3.84f, .03f, .48f), Quaternion.identity);
-        b.Box(mosiadz, new Vector3(bx, y + 1.75f, bz - .012f), new Vector3(3.6f, 1.6f, .02f), Quaternion.identity);        // the brass panel 2 mm off the wall
+        // Owner 13.12: the WHOLE liquor cabinet slides; no stationary collision or bottles left in the doorway.
+        var reg = new GameObject("T11 VIP | ruchomy regał z alkoholem").transform;
+        reg.SetParent(g, false);                       // closed pivot remains at local zero; vertices use the hall frame
+        var rb = new BraxChampionsMeshBatch();
+        rb.RoundedBox(ciemnyOrzech, new Vector3(bx, y + .45f, bz - .225f), new Vector3(3.8f, .90f, .45f), .012f, Quaternion.identity, 2);
+        rb.Box(marmur, new Vector3(bx, y + .915f, bz - .23f), new Vector3(3.84f, .03f, .48f), Quaternion.identity);
+        rb.Box(mosiadz, new Vector3(bx, y + 1.75f, bz - .012f), new Vector3(3.6f, 1.6f, .02f), Quaternion.identity);
         float[] polki = { 1.30f, 1.72f, 2.14f };
         var kolory = new[] { butelkaBursztyn, butelkaZielona, butelkaBiala, butelkaBursztyn, butelkaBiala };
         int butelki = 0;
         foreach (float py in polki)
         {
-            b.Box(szklo, new Vector3(bx, y + py - .006f, bz - .17f), new Vector3(3.5f, .012f, .26f), Quaternion.identity);
-            foreach (float sx in new[] { -1.70f, 0f, 1.70f }) b.Box(mosiadz, new Vector3(bx + sx, y + py - .03f, bz - .13f), new Vector3(.02f, .035f, .22f), Quaternion.identity);
+            rb.Box(szklo, new Vector3(bx, y + py - .006f, bz - .17f), new Vector3(3.5f, .012f, .26f), Quaternion.identity);
+            foreach (float sx in new[] { -1.70f, 0f, 1.70f }) rb.Box(mosiadz, new Vector3(bx + sx, y + py - .03f, bz - .13f), new Vector3(.02f, .035f, .22f), Quaternion.identity);
             // 8.12 (owner 20:18 "Alkochol ... wszędzie gdzie jest ma być ten mój prawdziwy"): his bottles along the shelf;
             // the turned ones only when his pack is not here (and the build says so)
-            int jego = BraxChampionsAlkohol.Wzdluz(g, new Vector3(bx - 1.68f, y + py, bz - .17f), new Vector3(bx + 1.68f, y + py, bz - .17f), VipButelkaWys, "KASYNO salon VIP | bar");
+            int jego = BraxChampionsAlkohol.Wzdluz(reg, new Vector3(bx - 1.68f, y + py, bz - .17f), new Vector3(bx + 1.68f, y + py, bz - .17f), VipButelkaWys, "KASYNO salon VIP | bar");
             butelki += jego;
             for (int i = 0; i < 16 && jego == 0; i++)
             {
                 var p = new Vector3(bx - 1.6f + i * .213f, y + py, bz - .17f + ((i % 2) - .5f) * .05f);
                 var m = kolory[(i + (int)(py * 10f)) % kolory.Length];
-                b.Cylinder(m, p, .036f, .21f, 12, Quaternion.identity, true);
-                b.Cylinder(m, p + Vector3.up * .21f, .036f, .05f, 12, Quaternion.identity, false, false, .014f);
-                b.Cylinder(m, p + Vector3.up * .26f, .014f, .06f, 8, Quaternion.identity, true);
-                b.Cylinder(czern, p + Vector3.up * .32f, .016f, .02f, 8, Quaternion.identity, true);
+                rb.Cylinder(m, p, .036f, .21f, 12, Quaternion.identity, true);
+                rb.Cylinder(m, p + Vector3.up * .21f, .036f, .05f, 12, Quaternion.identity, false, false, .014f);
+                rb.Cylinder(m, p + Vector3.up * .26f, .014f, .06f, 8, Quaternion.identity, true);
+                rb.Cylinder(czern, p + Vector3.up * .32f, .016f, .02f, 8, Quaternion.identity, true);
                 butelki++;
             }
         }
-        W.Kolizja(new Vector3(bx, y + 1.3f, bz - .23f), new Vector3(3.84f, 2.6f, .48f), Quaternion.identity);
+        rb.Build(reg, "T11 VIP | ruchome półki i szafka", Out + "/Meshes", false, 1f);
+        var regCollider = reg.gameObject.AddComponent<BoxCollider>();
+        regCollider.center = new Vector3(bx, y + 1.3f, bz - .23f);
+        regCollider.size = new Vector3(3.84f, 2.6f, .48f);
+        foreach (var t in reg.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+        BraxChampionsCasinoT11.PrivateAccess(g, reg, regCollider.bounds, mosiadz, czern, kasetonLed);
         // the counter: its front to the room, the black marble top, a brass foot rail on brass brackets
-        float cz = bz - 1.45f;
+        float cz = bz - 1.80f;                         // 99 cm working passage behind the fixed counter
         b.RoundedBox(ciemnyOrzech, new Vector3(bx, y + .53f, cz), new Vector3(4.0f, 1.06f, .60f), .015f, Quaternion.identity, 2);
         b.RoundedBox(marmur, new Vector3(bx, y + 1.08f, cz - .03f), new Vector3(4.1f, .04f, .72f), .01f, Quaternion.identity, 2);
         b.Box(mosiadz, new Vector3(bx, y + .90f, cz - .303f), new Vector3(4.0f, .03f, .006f), Quaternion.identity);
@@ -104,7 +113,7 @@ public static partial class BraxChampionsKasynoSprzet
         Mebel(g, "HotelSobczak/coffee_table_round_01/coffee_table_round_01_2k.gltf", "salon VIP | stolik", new Vector3(x1 - 1.55f, y + .012f, lzc), 0f);
         Mebel(g, "ArenaLobby/potted_plant_02/potted_plant_02_1k.gltf", "salon VIP | roślina", new Vector3(x1 - .45f, y, z1 - .45f), 30f);
         Mebel(g, "ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf", "salon VIP | roślina", new Vector3(x1 - .45f, y, drzwiZ1 + .45f), 120f);
-        Mebel(g, "ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf", "salon VIP | roślina", new Vector3(x0 + .45f, y, z1 - .45f), 200f);
+        Mebel(g, "ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf", "salon VIP | roślina", new Vector3(x0 + .45f, y, z0 + .45f), 200f);
 
         // ---- the vitrine of his gold south of the door: a walnut plinth, red velvet, his coins under glass
         var v = new Vector3(x1 - 1.0f, y, z0 + .75f); const float VW = 1.4f, VD = .6f, VH = .92f;

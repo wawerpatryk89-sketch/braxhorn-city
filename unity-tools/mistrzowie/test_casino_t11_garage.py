@@ -10,7 +10,8 @@ class CasinoT11UndergroundTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.ground=GROUND.read_text(encoding="utf-8")
-        cls.casino=T11.read_text(encoding="utf-8")
+        # T11's north apron is split around the private stairwell in the same partial class.
+        cls.casino=T11.read_text(encoding="utf-8") + T11.with_name("BraxChampionsCasinoPrivateClub.cs").read_text(encoding="utf-8")
 
     def test_real_ramp_and_street_openings_on_approved_plot(self):
         self.assertIn("T11_GARAGE_RAMP=(534.15,443.0,10.15,51.0)",self.ground)

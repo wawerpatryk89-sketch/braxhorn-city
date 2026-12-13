@@ -29,6 +29,9 @@ plots += list(DZIALKI_ZA_BUDKAMI)                                   # the four r
 # (the lane starts at local X49.5); the roof is a separate deliberate slab.
 # World x=534.15..544.30, z=443..494, on the existing T11 plot (495,465).
 T11_GARAGE_RAMP=(534.15,443.0,10.15,51.0)
+# Owner 13.12: the VIP bar opens onto a stairwell OUTSIDE the existing B1 garage.
+# Casino-local x=-32..-28.6, z=29.25..36.93. No plot_base triangle may seal its descent.
+T11_PRIVATE_STAIRS=(463.0,494.25,3.4,7.68)
 # Left STREET approach: remove only the 7m sidewalk strip at the old
 # X400 city road edge. The casino generator bridges this exact opening with
 # a single graded drivable mesh (city road y=.16 -> casino apron y=.2485).
@@ -74,6 +77,7 @@ def junction_rect(X,Z,sx,sz):
 def zone(x,z):
  if JUNCTION_CORNERS and any(inside((x,z),c[4]) for c in JUNCTION_CORNERS):return 'asphalt'
  if inside((x,z),T11_GARAGE_RAMP):return None
+ if inside((x,z),T11_PRIVATE_STAIRS):return None
  if inside((x,z),T11_STREET_ENTRANCE):return None
  if inside((x,z),T11_STREET_ENTRANCE_LAWN) or inside((x,z),T11_SOUTH_DRIVE):return None
  if any(inside((x,z),r) for r in MOUTH_CUTS):return None            # street mouths: casino, arena, hotel
@@ -170,7 +174,7 @@ for a in XROAD:
  xs.update([a-17,a-10,a,a+10,a+17])
 for a in ZROAD:
  zs.update([a-17,a-10,a,a+10,a+17])
-rects=plots+walks+greens+[p[:4] for p in piers]+PAVILION_PADS+PAVILION_FOOTPRINTS+[(PROM_X0,CYCLE_Z0,PROM_X1-PROM_X0,CYCLE_WIDTH)]+[T11_GARAGE_RAMP,T11_STREET_ENTRANCE,T11_STREET_ENTRANCE_LAWN,T11_SOUTH_DRIVE]+MOUTH_CUTS+A1_PARKING_ENTRANCES+APT_DRIVE_CUTS+HOTEL_GARAGE_CUTS+JUNCTION_CORNER_RECTS+ENTRANCE_HOLES+ENTRANCE_PATHS+BUILDING_ACCESS+[(50,-150,1100,30)]+PALM_BED_RECTS+DINING_BED_RECTS+QUAY_APRONS+QUAY_BED_RECTS
+rects=plots+walks+greens+[p[:4] for p in piers]+PAVILION_PADS+PAVILION_FOOTPRINTS+[(PROM_X0,CYCLE_Z0,PROM_X1-PROM_X0,CYCLE_WIDTH)]+[T11_GARAGE_RAMP,T11_STREET_ENTRANCE,T11_STREET_ENTRANCE_LAWN,T11_SOUTH_DRIVE]+[T11_PRIVATE_STAIRS]+MOUTH_CUTS+A1_PARKING_ENTRANCES+APT_DRIVE_CUTS+HOTEL_GARAGE_CUTS+JUNCTION_CORNER_RECTS+ENTRANCE_HOLES+ENTRANCE_PATHS+BUILDING_ACCESS+[(50,-150,1100,30)]+PALM_BED_RECTS+DINING_BED_RECTS+QUAY_APRONS+QUAY_BED_RECTS
 # owner 10.11 18:12 / 18:31: the promenade's recreation zones, their paths and the two public car parks
 rects+=ZONE_RECTS+ZONE_PATHS+PARKING_RECTS+PARKING_DRIVES+PARKING_PATHS
 rects+=[AQUAPARK_SITE]

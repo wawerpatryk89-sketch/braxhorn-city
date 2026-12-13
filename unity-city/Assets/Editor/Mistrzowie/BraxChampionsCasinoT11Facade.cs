@@ -114,10 +114,10 @@ public static partial class BraxChampionsCasinoT11
         }
 
         // ---- REAR (z=+28): service side, cream limestone, 6 m delivery opening at x -23..-17 ----
-        B(shell, "T11 rear cream limestone wall LEFT of 6m delivery opening", cream, -30.5f, YAttic * .5f, 27.84f, 15f, YAttic, .32f, true, true);
+        PrivateRearFacade(shell, "T11 rear cream limestone wall LEFT of 6m delivery opening", cream, -38f, -23f, 0f, YAttic, 27.68f, 28f, true);
         B(shell, "T11 rear cream limestone wall RIGHT of 6m delivery opening", cream, 10.5f, YAttic * .5f, 27.84f, 55f, YAttic, .32f, true, true);
         B(shell, "T11 rear cream limestone lintel above 6m delivery opening", cream, -20f, 9.775f, 27.84f, 6f, 8.45f, .32f, true, true);
-        B(trim, "T11 rear graphite plinth LEFT", graphite, -30.5f, YPlinth * .5f, 28.0f, 15f, YPlinth, .30f, false, true);
+        PrivateRearFacade(trim, "T11 rear graphite plinth LEFT", graphite, -38f, -23f, 0f, YPlinth, 27.85f, 28.15f, false);
         B(trim, "T11 rear graphite plinth RIGHT", graphite, 10.5f, YPlinth * .5f, 28.0f, 55f, YPlinth, .30f, false, true);
         foreach (float xx in new[] { -36f, -25f, -14f, -3f, 8f, 19f, 30f, 36f })
             B(shell, "T11 rear cream limestone pilaster", cream, xx, (YPlinth + YAttic) * .5f, 28.15f, .90f, YAttic - YPlinth, .30f, false, true);

@@ -895,8 +895,7 @@ public static partial class BraxChampionsCasinoT11
         // aligned with existing patio paving at y=.2075, 4.1m B1 headroom.
         B(shell,"T11 stone plot apron south",paving,
             0,.18f,-35.875f,119.6f,.055f,27.75f,true,true);
-        B(shell,"T11 stone plot apron north",paving,
-            0,.18f,39.375f,119.6f,.055f,20.75f,true,true);
+        PrivateApron();                         // real stairwell cut, no pavement collider over the descent
         B(shell,"T11 stone plot apron west of garage",paving,
             -10.325f,.18f,1f,98.95f,.055f,46f,true,true);
         B(shell,"T11 stone plot apron east of garage",paving,
