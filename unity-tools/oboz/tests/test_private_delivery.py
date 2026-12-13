@@ -173,6 +173,60 @@ class WorldTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):world.run('pack',self.project,package)
             self.assertEqual(assets.digest(package),before)
 
+    def test_checked_checkpoint_preserves_generated_assets_without_library(self):
+        # Retry needs the meshes/materials/prefabs as well as .unity scenes.
+        # Source binaries come from the normal owner intake, only their GUIDs
+        # belong in the encrypted authoring checkpoint.
+        files={self.STATE:b'{}',
+            'Assets/PlayableGenerated/Oboz/BraxhornObozReview.unity':b'scene',
+            'Assets/PlayableGenerated/Oboz/Environment/StableMeshes/ring.asset':b'mesh',
+            'Assets/PlayableGenerated/Oboz/Environment/ring.mat':b'material',
+            'Assets/PlayableGenerated/Oboz/monika/CharacterCached.prefab':b'prefab',
+            'Assets/PlayableGenerated/Oboz/ExerciseClips/pullup.anim':b'clip',
+            'Assets/Source/Prywatne/Oboz/model.fbx.meta':b'guid: original'}
+        for name,data in files.items():
+            path=self.project/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+        source=self.project/'Assets/Source/Prywatne/Oboz/model.fbx'
+        source.write_bytes(b'private source must not be copied')
+        library=self.project/'Library/Artifacts/cached'
+        library.parent.mkdir(parents=True);library.write_bytes(b'import cache')
+        other=self.root/'restored';other.mkdir()
+        package=self.root/'prepared.enc'
+        with patch.dict(os.environ,{'KLUCZ':'test-only-fixture-key'}):
+            world.run('pack',self.project,package)
+            world.run('restore-checked',other,package)
+        for name,data in files.items():
+            self.assertEqual((other/name).read_bytes(),data)
+        self.assertFalse((other/'Library').exists())
+        self.assertFalse((other/'Assets/Source/Prywatne/Oboz/model.fbx').exists())
+
+    def test_checked_checkpoint_rejects_tampering_before_installing_any_file(self):
+        state=self.project/self.STATE;state.parent.mkdir(parents=True);state.write_text('{}')
+        other=self.root/'restored';other.mkdir()
+        package=self.root/'prepared.enc'
+        with patch.dict(os.environ,{'KLUCZ':'test-only-fixture-key'}):
+            world.run('pack',self.project,package)
+            original=package.read_bytes()
+            package.write_bytes(original[:-1]+bytes([original[-1]^1]))
+            with self.assertRaisesRegex(ValueError,'checksum or size mismatch'):
+                world.run('restore-checked',other,package)
+            self.assertFalse((other/self.STATE).exists())
+            package.write_bytes(original+b'truncated-transfer-marker')
+            with self.assertRaisesRegex(ValueError,'checksum or size mismatch'):
+                world.run('restore-checked',other,package)
+            self.assertFalse((other/self.STATE).exists())
+
+    def test_checked_checkpoint_requires_checksum_receipt(self):
+        state=self.project/self.STATE;state.parent.mkdir(parents=True);state.write_text('{}')
+        other=self.root/'restored';other.mkdir()
+        package=self.root/'prepared.enc'
+        with patch.dict(os.environ,{'KLUCZ':'test-only-fixture-key'}):
+            world.run('pack',self.project,package)
+            package.with_suffix('.enc.json').unlink()
+            with self.assertRaises(FileNotFoundError):
+                world.run('restore-checked',other,package)
+            self.assertFalse((other/self.STATE).exists())
+
 
 if __name__ == '__main__':
     unittest.main()

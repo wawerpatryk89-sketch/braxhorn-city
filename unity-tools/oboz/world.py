@@ -44,6 +44,13 @@ def run(mode, project, archive):
         raise ValueError('Missing encryption key binding')
     project = project.resolve(); archive = archive.resolve()
     archive.parent.mkdir(parents=True, exist_ok=True)
+    if mode == 'restore-checked':
+        # Cache/artifact transport is not proof of checkpoint integrity. Check
+        # both fields before decrypting or touching the current generated world.
+        metadata = json.loads(archive.with_suffix(archive.suffix+'.json').read_text())
+        if (metadata.get('bytes') != archive.stat().st_size or
+                metadata.get('sha256') != digest(archive)):
+            raise ValueError('Prepared camp checkpoint checksum or size mismatch')
     with tempfile.TemporaryDirectory(dir=archive.parent) as tmp:
         plain = Path(tmp)/'world.tar.gz'
         if mode == 'pack':
@@ -68,5 +75,5 @@ def run(mode, project, archive):
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode',choices=['pack','restore']);p.add_argument('--project',type=Path,default=Path('unity-city'));p.add_argument('--archive',type=Path,required=True)
+    p.add_argument('mode',choices=['pack','restore','restore-checked']);p.add_argument('--project',type=Path,default=Path('unity-city'));p.add_argument('--archive',type=Path,required=True)
     a=p.parse_args();run(a.mode,a.project,a.archive)

@@ -21,13 +21,36 @@ class SingleApkDelivery(unittest.TestCase):
         self.assertIn("scenes = Scenes",BUILD)
         self.assertIn("BRAXHORN_REUSE_PREPARED_SCENE",BUILD)
 
-    def test_normal_apk_lane_has_no_external_base_and_no_long_scene_only(self):
+    def test_normal_apk_lane_has_no_external_base_and_splits_required_generation(self):
         android=WORKFLOW.split("  android-oboz:",1)[1].split("  oboz-scene-only:",1)[0]
         self.assertNotIn("ExportPreparedExternalInCI",android)
         self.assertNotIn("oboz-base.braxbase.zip",android)
         self.assertNotIn("--content-base",android)
-        self.assertNotIn("PrepareAndroidReviewScene",android)
-        self.assertIn('BRAXHORN_REUSE_PREPARED_SCENE: "1"',android)
+        # #71 was killed during scene serialization after generating and
+        # building in one editor. Generation is now the required first phase
+        # of this APK, not a separate optional long scene-review build.
+        prepare=android.index('buildMethod: BraxObozBuild.PrepareAndroidReviewScene')
+        checkpoint=android.index('world.py pack --archive "$RUNNER_TEMP/oboz-prepared-world-next.tar.gz.enc"')
+        artifact=android.index('name: oboz-prepared-world-${{ github.run_id }}-${{ github.run_attempt }}')
+        compile_apk=android.index('buildMethod: BraxObozBuild.BuildAndroidReviewPrepared')
+        self.assertLess(prepare,checkpoint)
+        self.assertLess(checkpoint,artifact)
+        self.assertLess(artifact,compile_apk)
+        self.assertIn('manualExit: true',android[prepare:checkpoint])
+        self.assertEqual(android.count('buildMethod: BraxObozBuild.PrepareAndroidReviewScene'),1)
+        self.assertEqual(android.count('buildMethod: BraxObozBuild.BuildAndroidReviewPrepared'),1)
+        self.assertIn('world.py restore-checked',android[:prepare])
+        self.assertIn('steps.prepare_world.outcome',android)
+
+    def test_apk_process_refuses_stale_prepared_world_before_any_regeneration(self):
+        method=BUILD.split('public static void BuildAndroidReviewPrepared()',1)[1].split('\n    }',1)[0]
+        self.assertIn('RunAndroidReview(false, true);',method)
+        guard=BUILD.index('if (requirePrepared)')
+        generator=BUILD.index('BraxObozEnvironment.Prepare();')
+        self.assertLess(guard,generator)
+        self.assertIn('throw new InvalidOperationException',BUILD[guard:generator])
+        self.assertIn('saved.inputs != Inputs()',BUILD)
+        self.assertIn('Hash(file.path) != file.sha256',BUILD)
 
 if __name__=="__main__":
     unittest.main()

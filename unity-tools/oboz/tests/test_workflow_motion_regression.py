@@ -23,7 +23,8 @@ class CampAnimationWorkflowRegression(unittest.TestCase):
         self.assertIn("run: python3 unity-tools/oboz/motion_candidates.py", step)
         self.assertNotIn("\n        if:", step, "motion restores must never be skipped on the rebuild branch")
         self.assertLess(start, text.index("      - name: Profil pamięci obozu"))
-        self.assertLess(start, text.index("Generowanie sceny i kompilacja tylko obozu"))
+        self.assertLess(start, text.index("buildMethod: BraxObozBuild.PrepareAndroidReviewScene"))
+        self.assertLess(start, text.index("buildMethod: BraxObozBuild.BuildAndroidReviewPrepared"))
 
     def test_manifest_clips_have_cheap_non_skippable_preflight(self):
         text = WORKFLOW.read_text(encoding="utf-8").split("  oboz-content-only:", 1)[0]

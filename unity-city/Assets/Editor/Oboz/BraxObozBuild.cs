@@ -44,7 +44,16 @@ public static class BraxObozBuild
         RunAndroidReview(false);
     }
 
-    static void RunAndroidReview(bool sceneOnly)
+    // CI calls this only after the preparation editor has exited and its
+    // complete generated world has been checkpointed. Never regenerate in the
+    // APK editor: avoid retaining generation allocations during serialization
+    // after the exit-137 failure in run #71.
+    public static void BuildAndroidReviewPrepared()
+    {
+        RunAndroidReview(false, true);
+    }
+
+    static void RunAndroidReview(bool sceneOnly, bool requirePrepared = false)
     {
         if (Application.unityVersion != "6000.0.58f2" || EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             throw new InvalidOperationException("Uruchom Unity 6000.0.58f2 z platformą Android");
@@ -80,6 +89,8 @@ public static class BraxObozBuild
                 receipt.generatedSceneReused = TryReuse();
                 if (!receipt.generatedSceneReused)
                 {
+                    if (requirePrepared)
+                        throw new InvalidOperationException("OBÓZ: przygotowany świat nie zgadza się z wejściami; kompilacja APK nie może generować go ponownie w tym samym procesie.");
                     BraxObozEnvironment.Prepare();
                     BraxObozActors.Assemble();
                     CreateStart();
