@@ -1,0 +1,28 @@
+name: Obóz — plan zajęć w Play Mode
+
+# Registration only. The complete review stays on the camp feature branch.
+# This default-branch entry never imports Unity, accesses secrets or builds APK.
+on:
+  workflow_dispatch:
+    inputs:
+      review_scope:
+        description: "Rzeczywisty dzień 1 do 05:00 dnia 2 albo cały obóz 1–7; oba zakresy kończą próby produkcyjnych kamer"
+        type: choice
+        required: true
+        default: day
+        options:
+          - day
+          - week
+
+permissions:
+  contents: read
+
+jobs:
+  choose-camp-review-branch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Wybierz przygotowaną gałąź próby Obozu
+        run: |
+          echo '::error::W Run workflow wybierz codex/oboz-pobudka-0500-20261213. Ten wpis main jedynie udostępnia ręczną próbę Obozu bez APK.'
+          exit 1
